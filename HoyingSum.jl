@@ -40,8 +40,12 @@ export make_params, hoying_ahat, hoying_brute, divisor_table, selftest
 const GL_CACHE = Dict{Tuple{Int,Int},Tuple{Vector{BigFloat},Vector{BigFloat}}}()
 const QERR = Ref(BigFloat(0))      # largest self-convergence difference seen
 
+const GL_LOCK = ReentrantLock()
+const QLOCK = ReentrantLock()
+
 function gl_rule(q::Int)
     key = (q, precision(BigFloat))
+    lock(GL_LOCK) do
     get!(GL_CACHE, key) do
         x = Vector{BigFloat}(undef, q)
         w = Vector{BigFloat}(undef, q)
@@ -69,6 +73,7 @@ function gl_rule(q::Int)
             w[i] = 2 / ((1 - z * z) * pp * pp)
         end
         (x, w)
+    end
     end
 end
 
@@ -101,7 +106,9 @@ function aquad(f, a, b; tol = BigFloat(10)^-12, q::Int = 24, p0::Int = 2, pmax::
         cur = quad_fixed(f, a, b, p2, q)
         err = abs(cur - prev)
         if err <= tol || p2 >= pmax
-            err > QERR[] && (QERR[] = err)
+            lock(QLOCK) do
+                err > QERR[] && (QERR[] = err)
+            end
             return (cur, err)
         end
         prev, p = cur, p2
@@ -239,11 +246,15 @@ function local_stage(P::Params)
     klast = ceil(Int, (P.s + P.L)^2) - 1
     (lo <= kfirst && klast < lo + len) ||
         error("correction window [$lo, $(lo + len)) does not cover [$kfirst, $klast]")
-    acc = BigFloat(0)
-    for i in 0:len-1                                 # locLoop
+    gl_rule(24)
+    wts = Vector{BigFloat}(undef, len)
+    Threads.@threads for i in 0:len-1                # locLoop, one weight per integer
         k = lo + i
-        k >= 1 || continue
-        acc += ndiv(k) * corr_weight(P, k)
+        wts[i + 1] = k >= 1 ? ndiv(k) * corr_weight(P, k) : BigFloat(0)
+    end
+    acc = BigFloat(0)
+    for w in wts                                     # fixed order => deterministic result
+        acc += w
     end
     S1 + acc
 end
@@ -277,7 +288,11 @@ function hoying_ahat(n::Int; A = 2.0, M = nothing, tol = 1e-12, prec = nothing, 
         QERR[] = BigFloat(0)
         P = make_params(n; A = A, M = M, tol = tol)
         P.delta <= 1 / 2 || @warn "delta = L/s = $(Float64(P.delta)) > 1/2 (Lean oracle hypothesis)"
-        ftab = [fdual(P, m) for m in 1:P.M]
+        gl_rule(24)                                  # fill the rule cache before threading
+        ftab = Vector{BigFloat}(undef, P.M)
+        Threads.@threads for m in 1:P.M
+            ftab[m] = fdual(P, m)
+        end
         f(m) = ftab[m]
         small = small_stage(f, P.X0)
         blk = block_stage(f, P)
