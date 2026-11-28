@@ -50,3 +50,7 @@ import DirichletDivisor.Quad8
 import DirichletDivisor.QuadFull
 import DirichletDivisor.QuadUniform
 import DirichletDivisor.QuadGeneric
+import DirichletDivisor.QuadJH
+import DirichletDivisor.QuadVk
+import DirichletDivisor.QuadPerturb
+import DirichletDivisor.Section4

@@ -17,7 +17,7 @@ approximation (§5, eq. 18).  Numerically sanity-checked (constants `2 M 2^{-d}`
 coefficient bound `2 M 2^{-k}` hold on test functions; ellipse has `Re t ≥ -1/8`,
 `|Im t| ≤ 3/8` as in the note).
 
-Structure: `laurent_cos` (the only `sorry`) is a statement purely about a function `g` on the
+Structure: `laurent_cos` (proved, via `unit_circle_series`) is a statement purely about a function `g` on the
 annulus `1/2 ≤ |z| ≤ 2` with `g(z) = g(1/z)`; `chebyshev_approx_E2` pulls `f` back along the
 Joukowski map and folds the Laurent series into a cosine series. -/
 
@@ -302,7 +302,7 @@ theorem liftIoc_apply_of_periodic (F : ℝ → ℂ) (hper : Function.Periodic F 
   calc F b = F (b + (n : ℝ) * (2 * Real.pi)) := ((hper.int_mul n) b).symm
     _ = F θ := by congr 1; linarith
 
-/-- **Fourier bridge (the only `sorry`).** On the unit circle `g(e^{iθ}) = ∑ a_k e^{ikθ}` where
+/-- **Fourier bridge.** On the unit circle `g(e^{iθ}) = ∑ a_k e^{ikθ}` where
 `a_k` are the Laurent coefficients (radius 2) and `a` is summable.
 Route: contour shift to radius 1, `circleIntegral_def_Icc`/`deriv_circleMap` to identify `a k`
 with `AddCircle.fourierCoeff` of `θ ↦ g(e^{iθ})` (period `2π`), then
@@ -352,8 +352,7 @@ theorem unit_circle_series (g : ℂ → ℂ) (V : Set ℂ) (hV : IsOpen V)
   simp only [hcoef, fourier_two_pi, smul_eq_mul] at hsum
   exact hsum
 
-/-- **Laurent / Fourier step** (assembled from the lemmas above; the only dependency on a
-`sorry` is `unit_circle_series`).
+/-- **Laurent / Fourier step** (assembled from the lemmas above and `unit_circle_series`).
 A function holomorphic near the closed annulus `1/2 ≤ |z| ≤ 2`, bounded by `M` there and
 symmetric under `z ↦ 1/z`, has a cosine expansion on the unit circle with coefficients
 `‖c k‖ ≤ 2 M 2^{-k}`.
