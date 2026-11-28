@@ -44,3 +44,4 @@ import DirichletDivisor.Bernstein
 import DirichletDivisor.GaussLegendre
 import DirichletDivisor.Composite
 import DirichletDivisor.PanelEllipse
+import DirichletDivisor.ChebCoeff
