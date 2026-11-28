@@ -97,11 +97,30 @@ theorem chebP_eval (j : ℕ) (t : ℂ) :
 theorem chebP_zero : chebP 0 = 1 := by
   simp [chebP]
 
-theorem chebP_one : chebP 1 = (C 2 * X + C (-1)) * chebP 0 := by
-  rw [chebP_zero]
+theorem C_two_eq : (C (2 : ℂ) : ℂ[X]) = 2 := by
   first
-    | (simp [chebP, Polynomial.Chebyshev.T_one]; done)
-    | (simp [chebP, Polynomial.Chebyshev.T_one]; ring)
+    | exact map_ofNat C 2
+    | simp
+    | norm_num
+
+theorem C_four_eq : (C (4 : ℂ) : ℂ[X]) = 4 := by
+  first
+    | exact map_ofNat C 4
+    | simp
+    | norm_num
+
+theorem comp_two (q : ℂ[X]) : (2 : ℂ[X]).comp q = 2 := by
+  have h : (C (2 : ℂ)).comp q = C 2 := Polynomial.C_comp
+  rwa [C_two_eq] at h
+
+theorem chebP_one : chebP 1 = (C 2 * X + C (-1)) * chebP 0 := by
+  have h : chebP 1 = 2 * X - 1 := by
+    first
+      | (unfold chebP
+         rw [Nat.cast_one, Polynomial.Chebyshev.T_one, Polynomial.X_comp])
+      | simp [chebP]
+  rw [chebP_zero, h, map_neg, map_one, C_two_eq]
+  ring
 
 theorem chebP_succ_succ (j : ℕ) :
     chebP (j + 1 + 1) = (C 4 * X + C (-2)) * chebP (j + 1) - chebP j := by
@@ -109,15 +128,15 @@ theorem chebP_succ_succ (j : ℕ) :
   rw [show ((j + 1 + 1 : ℕ) : ℤ) = (j : ℤ) + 2 by push_cast; ring,
     show ((j + 1 : ℕ) : ℤ) = (j : ℤ) + 1 by push_cast; ring,
     Polynomial.Chebyshev.T_add_two]
-  first
-    | (simp [Polynomial.sub_comp, Polynomial.mul_comp]; ring)
-    | (simp [Polynomial.sub_comp, Polynomial.mul_comp]; done)
+  simp only [Polynomial.sub_comp, Polynomial.mul_comp, Polynomial.X_comp, comp_two]
+  simp only [map_neg, C_two_eq, C_four_eq]
+  ring
 
 theorem lam_ge_six : 6 ≤ lam := by
   unfold lam
   have h : (3 : ℝ) ≤ Real.sqrt 10 := by
-    by_contra hlt
-    push_neg at hlt
+    by_contra hle
+    have hlt : Real.sqrt 10 < 3 := not_le.mp hle
     nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 10 by norm_num), Real.sqrt_nonneg 10,
       mul_pos (sub_pos.2 hlt) (show (0 : ℝ) < 3 + Real.sqrt 10 by positivity)]
   linarith
@@ -178,6 +197,14 @@ theorem geom_le (r : ℝ) (hr : 3 ≤ r) (D : ℕ) :
     rw [this]
     nlinarith [mul_le_mul_of_nonneg_right hr hp.le]
 
+theorem coeff_sum_chebP (c : ℕ → ℂ) (D i : ℕ) :
+    (∑ k ∈ range (D + 1), C (c k) * chebP k).coeff i
+      = ∑ k ∈ range (D + 1), (C (c k) * chebP k).coeff i := by
+  first
+    | exact Polynomial.finsetSum_coeff _ _ _
+    | exact Polynomial.finset_sum_coeff _ _ _
+    | simpa using map_sum (Polynomial.lcoeff ℂ i) (fun k => C (c k) * chebP k) (range (D + 1))
+
 theorem l1_cheb_sum (c : ℕ → ℂ) (D n : ℕ) :
     l1 n (∑ k ∈ range (D + 1), C (c k) * chebP k)
       ≤ ∑ k ∈ range (D + 1), ‖c k‖ * l1 n (chebP k) := by
@@ -185,7 +212,7 @@ theorem l1_cheb_sum (c : ℕ → ℂ) (D n : ℕ) :
   calc ∑ i ∈ range n, ‖(∑ k ∈ range (D + 1), C (c k) * chebP k).coeff i‖
       ≤ ∑ i ∈ range n, ∑ k ∈ range (D + 1), ‖c k‖ * ‖(chebP k).coeff i‖ := by
         refine Finset.sum_le_sum fun i _ => ?_
-        rw [Polynomial.finset_sum_coeff]
+        rw [coeff_sum_chebP]
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
         rw [Polynomial.coeff_C_mul, norm_mul]
     _ = ∑ k ∈ range (D + 1), ∑ i ∈ range n, ‖c k‖ * ‖(chebP k).coeff i‖ := Finset.sum_comm
@@ -230,10 +257,17 @@ theorem chebyshev_poly_approx (f : ℂ → ℂ) (U : Set ℂ) (hU : IsOpen U)
   obtain ⟨c, hc, happ⟩ := chebyshev_approx_E2 f U hU hf hsub M hM
   refine ⟨∑ k ∈ range (D + 1), C (c k) * chebP k, fun x h0 h1 => ?_,
     fun n => cheb_coeff_l1 c M hM0 hc D n⟩
+  have hs : (∑ k ∈ range (D + 1), C (c k) * chebP k).eval (x : ℂ)
+      = ∑ k ∈ range (D + 1), (C (c k) * chebP k).eval (x : ℂ) := by
+    first
+      | exact Polynomial.eval_finsetSum _ _ _
+      | exact Polynomial.eval_finset_sum _ _ _
+      | simpa using map_sum (Polynomial.evalRingHom (x : ℂ)) (fun k => C (c k) * chebP k)
+          (range (D + 1))
   have h : (∑ k ∈ range (D + 1), C (c k) * chebP k).eval (x : ℂ)
       = ∑ k ∈ range (D + 1),
           c k * (Polynomial.Chebyshev.T ℂ (k : ℤ)).eval (2 * (x : ℂ) - 1) := by
-    rw [Polynomial.eval_finset_sum]
+    rw [hs]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Polynomial.eval_mul, Polynomial.eval_C, chebP_eval]
   rw [h]
