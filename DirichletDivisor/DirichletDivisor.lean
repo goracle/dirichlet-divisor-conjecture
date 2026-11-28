@@ -64,3 +64,4 @@ import DirichletDivisor.BlockStage
 import DirichletDivisor.BlockSchedule
 import DirichletDivisor.BlockCost
 import DirichletDivisor.LocalStage
+import DirichletDivisor.LocalCover
