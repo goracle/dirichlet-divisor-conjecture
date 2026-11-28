@@ -58,3 +58,4 @@ import DirichletDivisor.CostLedger
 import DirichletDivisor.AlgorithmSpec
 import DirichletDivisor.CostModel
 import DirichletDivisor.Instance
+import DirichletDivisor.ProgramModel
