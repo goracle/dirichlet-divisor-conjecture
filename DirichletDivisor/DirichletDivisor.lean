@@ -54,3 +54,7 @@ import DirichletDivisor.QuadJH
 import DirichletDivisor.QuadVk
 import DirichletDivisor.QuadPerturb
 import DirichletDivisor.Section4
+import DirichletDivisor.CostLedger
+import DirichletDivisor.AlgorithmSpec
+import DirichletDivisor.CostModel
+import DirichletDivisor.Instance
