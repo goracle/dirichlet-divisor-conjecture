@@ -39,3 +39,8 @@ import DirichletDivisor.DualOracle
 import DirichletDivisor.DualQuad
 import DirichletDivisor.DualFinal
 import DirichletDivisor.ShellCost
+import DirichletDivisor.RealOutput
+import DirichletDivisor.Bernstein
+import DirichletDivisor.GaussLegendre
+import DirichletDivisor.Composite
+import DirichletDivisor.PanelEllipse
