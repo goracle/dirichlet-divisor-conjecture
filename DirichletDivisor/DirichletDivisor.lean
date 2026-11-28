@@ -59,3 +59,8 @@ import DirichletDivisor.AlgorithmSpec
 import DirichletDivisor.CostModel
 import DirichletDivisor.Instance
 import DirichletDivisor.ProgramModel
+import DirichletDivisor.Program
+import DirichletDivisor.BlockStage
+import DirichletDivisor.BlockSchedule
+import DirichletDivisor.BlockCost
+import DirichletDivisor.LocalStage
