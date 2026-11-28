@@ -660,6 +660,45 @@ pub fn hoying_ahat(
     Output { ahat, rounded, margin, qerr, m: p.m, window: (p.loc_lo(), p.loc_len()) }
 }
 
+/// Adaptive cutoff: start at M0 = max(16*floor(N^(9/28)), 64) and double M until two
+/// consecutive runs agree (same rounded value, |dAhat| < 0.05, margin < 0.25) or `max_m`
+/// is hit.  Returns (last output, converged?).
+/// HEURISTIC: agreement under doubling is evidence, not a bound on the truncation error.
+pub fn hoying_ahat_auto(
+    n: u64,
+    tol_exp: u32,
+    prec_opt: Option<u32>,
+    check: bool,
+    max_m: usize,
+    verbose: bool,
+) -> (Output, bool) {
+    let x0f = ((n + 1) as f64).powf(9.0 / 28.0).floor() as usize;
+    let mut m = (16 * x0f).max(64).min(max_m);
+    let mut prev: Option<Output> = None;
+    loop {
+        let out = hoying_ahat(n, 2.0, Some(m), tol_exp, prec_opt, check);
+        let mut converged = false;
+        if let Some(p) = &prev {
+            let prec = out.ahat.prec();
+            let dd = Float::with_val(prec, &out.ahat - &p.ahat).abs().to_f64();
+            converged = out.rounded == p.rounded && dd < 0.05 && out.margin < 0.25;
+            if verbose {
+                eprintln!("auto: M={} -> {}  round={} |dAhat|={:.3e} margin={:.3e}", p.m, m, out.rounded, dd, out.margin);
+            }
+        } else if verbose {
+            eprintln!("auto: M={m} round={} margin={:.3e}", out.rounded, out.margin);
+        }
+        if converged {
+            return (out, true);
+        }
+        if m >= max_m {
+            return (out, false);
+        }
+        prev = Some(out);
+        m = (m * 2).min(max_m);
+    }
+}
+
 fn selftest() {
     for &n in &[100u64, 500, 2000] {
         let want = hoying_sqrt(n);
@@ -680,8 +719,12 @@ fn selftest() {
 fn usage() {
     eprintln!(
         "usage: hoying928 --selftest\n       hoying928 --n N [--m M] [--a A] [--tol E] [--prec BITS] [--no-check]\n\
-         --m   truncate the dual cutoff (required in practice: the Lean M is ~1e8 already at N=1e4)\n\
-         --a   accuracy knob A (default 2.0, only used when --m is absent)\n\
+         (default) adaptive M: start at 16*floor(N^(9/28)), double until the result stabilises\n\
+         --m        fix the dual cutoff M (disables adaptive mode)\n\
+         --max-m    adaptive cap on M (default 4194304)\n\
+         --lean-m   use the Lean-model M = ((A+6) ln N)^4 N/(4 H^2) (usually astronomically large)\n\
+         --a        accuracy knob A (only used with --lean-m)\n\
+         --quiet    suppress per-step adaptive progress\n\
          --tol quadrature self-convergence target 10^-E (default 12)\n\
          --prec working precision in bits (default 192 + 4*log2(n))\n\
          set RAYON_NUM_THREADS to control the thread count"
@@ -709,7 +752,17 @@ fn main() {
     let tol = get("--tol").and_then(|s| s.parse::<u32>().ok()).unwrap_or(12);
     let prec = get("--prec").and_then(|s| s.parse::<u32>().ok());
     let check = !args.iter().any(|a| a == "--no-check");
-    let r = hoying_ahat(n, a, m, tol, prec, check);
+    let lean = args.iter().any(|a| a == "--lean-m");
+    let quiet = args.iter().any(|a| a == "--quiet");
+    let max_m = get("--max-m").and_then(|s| s.parse::<usize>().ok()).unwrap_or(1 << 22);
+    let (r, converged) = if m.is_some() || lean {
+        (hoying_ahat(n, a, m, tol, prec, check), true)
+    } else {
+        hoying_ahat_auto(n, tol, prec, check, max_m, !quiet)
+    };
+    if !converged {
+        eprintln!("warning: adaptive M hit --max-m = {max_m} without stabilising; raise --max-m");
+    }
     println!("n        = {n}");
     println!("M        = {}", r.m);
     println!("window   = start {}, length {}", r.window.0, r.window.1);
