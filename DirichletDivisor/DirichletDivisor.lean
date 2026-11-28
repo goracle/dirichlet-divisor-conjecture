@@ -49,3 +49,4 @@ import DirichletDivisor.Endpoint
 import DirichletDivisor.Quad8
 import DirichletDivisor.QuadFull
 import DirichletDivisor.QuadUniform
+import DirichletDivisor.QuadGeneric
