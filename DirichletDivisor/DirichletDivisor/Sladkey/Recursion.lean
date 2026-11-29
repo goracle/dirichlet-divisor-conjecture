@@ -1,8 +1,4 @@
-module
-
-public import DirichletDivisor.Sladkey.Basic
-
-@[expose] public section
+import DirichletDivisor.Sladkey.Basic
 
 set_option linter.style.whitespace false
 
@@ -80,15 +76,19 @@ inductive Outcome
   | leaf (k : LeafKind) (work : ℕ)
   | branch (work : ℕ) (L R : Node)
 
-/-- One node of the recursion (`_sr_local`).  `C` is the terminal threshold (`C2`). -/
-def step (n C : ℕ) (N : Node) : Outcome :=
-  if N.w = 0 ∨ N.h = 0 then .leaf .empty 0 else
-  -- remove the full row `v = 1` when its far endpoint is under the hyperbola
-  let N1 : Node := if N.H N.w 1 ≤ (n : ℤ) then { N with c2 := N.c2 + 1, h := N.h - 1 } else N
-  if N1.h = 0 then .leaf .empty 1 else
-  -- remove the full column `u = 1`
-  let N2 : Node := if N1.H 1 N1.h ≤ (n : ℤ) then { N1 with c1 := N1.c1 + 1, w := N1.w - 1 } else N1
-  if N2.w = 0 ∨ N2.h = 0 then .leaf .empty 2 else
+/-- Remove the full row `v = 1` when its far endpoint is under the hyperbola. -/
+def strip1 (n : ℕ) (N : Node) : Node :=
+  if N.H N.w 1 ≤ (n : ℤ) then { N with c2 := N.c2 + 1, h := N.h - 1 } else N
+
+/-- Remove the full column `u = 1` when its far endpoint is under the hyperbola. -/
+def strip2 (n : ℕ) (N1 : Node) : Node :=
+  if N1.H 1 N1.h ≤ (n : ℤ) then { N1 with c1 := N1.c1 + 1, w := N1.w - 1 } else N1
+
+/-- The node after both strips (the `N2` of `step`). -/
+def postStrip (n : ℕ) (N : Node) : Node := strip2 n (strip1 n N)
+
+/-- The part of `step` after stripping: terminal / fallback / branch, on the post-strip node. -/
+def stepCore (n C : ℕ) (N2 : Node) : Outcome :=
   if N2.w ≤ C then .leaf .terminal (1 + N2.w) else
   if N2.h ≤ C then .leaf .terminal (1 + N2.h) else
   let fb (r : FallbackReason) : Outcome := .leaf (.fallback r) (1 + min N2.w N2.h)
@@ -104,6 +104,22 @@ def step (n C : ℕ) (N : Node) : Outcome :=
   let u7 : ℕ := u5 + v5.toNat
   if N2.w ≤ u7 ∨ N2.h ≤ v6 then fb .degenerateChild else
   .branch 1 (N2.child1 u4 v6) (N2.child2 u7 v5.toNat)
+
+/-- One node of the recursion (`_sr_local`).  `C` is the terminal threshold (`C2`). -/
+def step (n C : ℕ) (N : Node) : Outcome :=
+  if N.w = 0 ∨ N.h = 0 then .leaf .empty 0 else
+  if (strip1 n N).h = 0 then .leaf .empty 1 else
+  if (postStrip n N).w = 0 ∨ (postStrip n N).h = 0 then .leaf .empty 2 else
+  stepCore n C (postStrip n N)
+
+theorem strip1_F (n : ℕ) (N : Node) : (strip1 n N).F = N.F := by
+  unfold strip1; split_ifs <;> rfl
+
+theorem strip2_F (n : ℕ) (N : Node) : (strip2 n N).F = N.F := by
+  unfold strip2; split_ifs <;> rfl
+
+theorem postStrip_F (n : ℕ) (N : Node) : (postStrip n N).F = N.F := by
+  unfold postStrip; rw [strip2_F, strip1_F]
 
 /-- Cost tally of a whole run. -/
 structure Tally where
@@ -151,12 +167,60 @@ theorem run_succ_branch (n C fuel : ℕ) (N L R : Node) (w : ℕ)
     run n C (fuel + 1) N = ⟨w, 1, 0, 0⟩ + run n C fuel L + run n C fuel R := by
   simp [run, h]
 
-/-- Every node of a run lies in `ℕ`-sized regions: the children of a branch have positive sides.
-(First structural fact about `step`; proof is `split_ifs`-heavy, left for the cleanup pass.) -/
+theorem stepCore_branch_pos (n C : ℕ) (N2 L R : Node) (w : ℕ)
+    (h : stepCore n C N2 = .branch w L R) :
+    0 < L.w ∧ 0 < L.h ∧ 0 < R.w ∧ 0 < R.h := by
+  unfold stepCore at h
+  dsimp only at h
+  split_ifs at h <;> first | (cases h; done) | skip
+  cases h
+  simp only [Node.child1, Node.child2]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
+
+/-- The children of a branch are exactly the Farey children of the post-strip node. -/
+theorem stepCore_branch_F (n C : ℕ) (N2 L R : Node) (w : ℕ)
+    (h : stepCore n C N2 = .branch w L R) :
+    L.F = N2.F.leftChild ∧ R.F = N2.F.rightChild := by
+  unfold stepCore at h
+  dsimp only at h
+  split_ifs at h <;> first | (cases h; done) | skip
+  cases h
+  exact ⟨rfl, rfl⟩
+
+/-- Facts about a fallback leaf on the post-strip node. -/
+theorem stepCore_fallback (n C : ℕ) (N2 : Node) (r : FallbackReason) (w : ℕ)
+    (h : stepCore n C N2 = .leaf (.fallback r) w) :
+    w = 1 + min N2.w N2.h ∧ C < N2.w ∧ C < N2.h := by
+  unfold stepCore at h
+  dsimp only at h
+  split_ifs at h <;>
+    first
+    | (cases h; done)
+    | (cases h; refine ⟨rfl, ?_, ?_⟩ <;> omega)
+
 theorem step_branch_pos (n C : ℕ) (N L R : Node) (w : ℕ)
     (h : step n C N = .branch w L R) :
     0 < L.w ∧ 0 < L.h ∧ 0 < R.w ∧ 0 < R.h := by
-  sorry
+  unfold step at h
+  split_ifs at h <;> first | (cases h; done) | skip
+  exact stepCore_branch_pos n C _ L R w h
+
+theorem step_branch_F (n C : ℕ) (N L R : Node) (w : ℕ)
+    (h : step n C N = .branch w L R) :
+    L.F = N.F.leftChild ∧ R.F = N.F.rightChild := by
+  unfold step at h
+  split_ifs at h <;> first | (cases h; done) | skip
+  have := stepCore_branch_F n C _ L R w h
+  rwa [postStrip_F] at this
+
+/-- Facts about a fallback leaf of `step`, on the post-strip node `P = postStrip n N`. -/
+theorem step_fallback (n C : ℕ) (N : Node) (r : FallbackReason) (w : ℕ)
+    (h : step n C N = .leaf (.fallback r) w) :
+    w = 1 + min (postStrip n N).w (postStrip n N).h ∧
+      C < (postStrip n N).w ∧ C < (postStrip n N).h := by
+  unfold step at h
+  split_ifs at h <;> first | (cases h; done) | skip
+  exact stepCore_fallback n C _ r w h
 
 end Sladkey
 end DirichletDivisor

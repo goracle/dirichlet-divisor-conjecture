@@ -73,3 +73,9 @@ import DirichletDivisor.Sladkey.Recursion
 import DirichletDivisor.Sladkey.Upper
 import DirichletDivisor.Sladkey.UpperSL
 import DirichletDivisor.Sladkey.Chain
+import DirichletDivisor.Sladkey.Tree
+import DirichletDivisor.Sladkey.Fold
+import DirichletDivisor.Sladkey.Lower
+import DirichletDivisor.Sladkey.Totient
+import DirichletDivisor.Sladkey.Coprime
+import DirichletDivisor.Sladkey.Final
