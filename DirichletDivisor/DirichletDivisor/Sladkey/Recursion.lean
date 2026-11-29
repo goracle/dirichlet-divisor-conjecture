@@ -1,0 +1,162 @@
+module
+
+public import DirichletDivisor.Sladkey.Basic
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Sladkey recursion: the local step and the cost tally
+
+A line-by-line model of `_sr_local` / `SR` from `weighted_sladkey.py`, as a
+*cost model*: we do not carry the weighted sums (their correctness is a separate
+theorem), only the control flow, because the complexity statement
+`O(n^(1/3) log n)` is about the shape of the recursion tree.
+
+* `floorLinSqrt`   : exact `⌊(A − √disc)/den⌋` (Python `floor_linear_minus_sqrt`).
+* `Node.H`, `Node.Vfloor`, `Node.Ufloor` : the hyperbola test and the two column/row floors.
+* `step n C N`     : one node; returns a leaf (with its kind and work) or a branch with two children.
+* `run n C fuel N` : the whole tree, with explicit fuel (no termination proof needed up front),
+  summing a `Tally` (work, nodes, fallbacks, leaves).
+
+Work accounting: each node costs `1`; a terminal-column / terminal-row leaf costs its axis
+length; a fallback costs `min w h` (the smaller axis).  `C` is the Python `C2` (default `10`).
+-/
+
+namespace DirichletDivisor
+namespace Sladkey
+
+/-- Exact `⌊(A − √disc)/den⌋` for `den > 0` (negative `disc` is clamped to `0`;
+the Python raises there, which is a separate invariant to prove). -/
+def floorLinSqrt (A disc den : ℤ) : ℤ :=
+  let r : ℤ := (Nat.sqrt disc.toNat : ℕ)
+  let q := (A - r) / den
+  let rem := (A - r) % den
+  if r * r ≠ disc ∧ rem = 0 then q - 1 else q
+
+namespace Node
+
+/-- `t = u + c₁`. -/
+def tt (N : Node) (u : ℕ) : ℤ := (u : ℤ) + N.c1
+/-- `s = v + c₂`. -/
+def ss (N : Node) (v : ℕ) : ℤ := (v : ℤ) + N.c2
+
+/-- The hyperbola form `H(u,v) = (b₂ t − b₁ s)(a₁ s − a₂ t)`. -/
+def H (N : Node) (u v : ℕ) : ℤ :=
+  ((N.F.b2 : ℤ) * N.tt u - (N.F.b1 : ℤ) * N.ss v) *
+    ((N.F.a1 : ℤ) * N.ss v - (N.F.a2 : ℤ) * N.tt u)
+
+/-- `Vfloor`: height of the hyperbola above column `u`, relative to `c₂`. -/
+def Vfloor (n : ℕ) (N : Node) (u : ℕ) : ℤ :=
+  let t := N.tt u
+  floorLinSqrt ((N.F.K : ℤ) * t) (t ^ 2 - 4 * (N.F.p : ℤ) * n) (2 * (N.F.p : ℤ)) - N.c2
+
+/-- `Ufloor`: width of the hyperbola in row `v`, relative to `c₁`. -/
+def Ufloor (n : ℕ) (N : Node) (v : ℕ) : ℤ :=
+  let s := N.ss v
+  floorLinSqrt ((N.F.K : ℤ) * s) (s ^ 2 - 4 * (N.F.q : ℤ) * n) (2 * (N.F.q : ℤ)) - N.c1
+
+end Node
+
+/-- Why a node fell back to the exact smaller-axis sum (Python `reason` strings). -/
+inductive FallbackReason
+  | u4Left | u4Right | nonposV | degenerateChild
+  deriving DecidableEq, Repr
+
+/-- What kind of leaf a node is. -/
+inductive LeafKind
+  | empty
+  | terminal
+  | fallback (r : FallbackReason)
+  deriving DecidableEq, Repr
+
+def LeafKind.isFallback : LeafKind → Bool
+  | .fallback _ => true
+  | _ => false
+
+/-- Result of one local step. -/
+inductive Outcome
+  | leaf (k : LeafKind) (work : ℕ)
+  | branch (work : ℕ) (L R : Node)
+
+/-- One node of the recursion (`_sr_local`).  `C` is the terminal threshold (`C2`). -/
+def step (n C : ℕ) (N : Node) : Outcome :=
+  if N.w = 0 ∨ N.h = 0 then .leaf .empty 0 else
+  -- remove the full row `v = 1` when its far endpoint is under the hyperbola
+  let N1 : Node := if N.H N.w 1 ≤ (n : ℤ) then { N with c2 := N.c2 + 1, h := N.h - 1 } else N
+  if N1.h = 0 then .leaf .empty 1 else
+  -- remove the full column `u = 1`
+  let N2 : Node := if N1.H 1 N1.h ≤ (n : ℤ) then { N1 with c1 := N1.c1 + 1, w := N1.w - 1 } else N1
+  if N2.w = 0 ∨ N2.h = 0 then .leaf .empty 2 else
+  if N2.w ≤ C then .leaf .terminal (1 + N2.w) else
+  if N2.h ≤ C then .leaf .terminal (1 + N2.h) else
+  let fb (r : FallbackReason) : Outcome := .leaf (.fallback r) (1 + min N2.w N2.h)
+  let u4i : ℤ := (N2.u4Raw n : ℤ) - N2.c1
+  if u4i ≤ 0 then fb .u4Left else
+  if (N2.w : ℤ) ≤ u4i then fb .u4Right else
+  let u4 : ℕ := u4i.toNat
+  let u5 : ℕ := u4 + 1
+  let v4 : ℤ := N2.Vfloor n u4
+  let v5 : ℤ := N2.Vfloor n u5
+  if v4 ≤ 0 ∨ v5 ≤ 0 then fb .nonposV else
+  let v6 : ℕ := u4 + v4.toNat
+  let u7 : ℕ := u5 + v5.toNat
+  if N2.w ≤ u7 ∨ N2.h ≤ v6 then fb .degenerateChild else
+  .branch 1 (N2.child1 u4 v6) (N2.child2 u7 v5.toNat)
+
+/-- Cost tally of a whole run. -/
+structure Tally where
+  work : ℕ
+  nodes : ℕ
+  fallbacks : ℕ
+  leaves : ℕ
+  deriving DecidableEq, Repr
+
+namespace Tally
+
+instance : Zero Tally := ⟨⟨0, 0, 0, 0⟩⟩
+
+instance : Add Tally :=
+  ⟨fun a b => ⟨a.work + b.work, a.nodes + b.nodes, a.fallbacks + b.fallbacks,
+    a.leaves + b.leaves⟩⟩
+
+@[simp] theorem zero_work : (0 : Tally).work = 0 := rfl
+@[simp] theorem add_work (a b : Tally) : (a + b).work = a.work + b.work := rfl
+@[simp] theorem add_nodes (a b : Tally) : (a + b).nodes = a.nodes + b.nodes := rfl
+@[simp] theorem add_fallbacks (a b : Tally) : (a + b).fallbacks = a.fallbacks + b.fallbacks := rfl
+@[simp] theorem add_leaves (a b : Tally) : (a + b).leaves = a.leaves + b.leaves := rfl
+
+end Tally
+
+/-- The whole recursion tree with explicit fuel (`SR`).  Fuel `0` returns an empty tally. -/
+def run (n C : ℕ) : ℕ → Node → Tally
+  | 0, _ => 0
+  | fuel + 1, N =>
+    match step n C N with
+    | .leaf k w =>
+        ⟨w, 1, if k.isFallback then 1 else 0, 1⟩
+    | .branch w L R =>
+        ⟨w, 1, 0, 0⟩ + run n C fuel L + run n C fuel R
+
+@[simp] theorem run_zero (n C : ℕ) (N : Node) : run n C 0 N = 0 := rfl
+
+theorem run_succ_leaf (n C fuel : ℕ) (N : Node) (k : LeafKind) (w : ℕ)
+    (h : step n C N = .leaf k w) :
+    run n C (fuel + 1) N = ⟨w, 1, if k.isFallback then 1 else 0, 1⟩ := by
+  simp [run, h]
+
+theorem run_succ_branch (n C fuel : ℕ) (N L R : Node) (w : ℕ)
+    (h : step n C N = .branch w L R) :
+    run n C (fuel + 1) N = ⟨w, 1, 0, 0⟩ + run n C fuel L + run n C fuel R := by
+  simp [run, h]
+
+/-- Every node of a run lies in `ℕ`-sized regions: the children of a branch have positive sides.
+(First structural fact about `step`; proof is `split_ifs`-heavy, left for the cleanup pass.) -/
+theorem step_branch_pos (n C : ℕ) (N L R : Node) (w : ℕ)
+    (h : step n C N = .branch w L R) :
+    0 < L.w ∧ 0 < L.h ∧ 0 < R.w ∧ 0 < R.h := by
+  sorry
+
+end Sladkey
+end DirichletDivisor
