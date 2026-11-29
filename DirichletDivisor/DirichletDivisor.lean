@@ -81,3 +81,7 @@ import DirichletDivisor.Sladkey.Coprime
 import DirichletDivisor.Sladkey.Final
 import DirichletDivisor.Sladkey.Theta
 import DirichletDivisor.Sladkey.Total
+import DirichletDivisor.Sladkey.Span
+import DirichletDivisor.Sladkey.Leaves
+import DirichletDivisor.Sladkey.Roots
+import DirichletDivisor.Sladkey.TotalTheta
