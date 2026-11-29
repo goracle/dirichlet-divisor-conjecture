@@ -79,3 +79,5 @@ import DirichletDivisor.Sladkey.Lower
 import DirichletDivisor.Sladkey.Totient
 import DirichletDivisor.Sladkey.Coprime
 import DirichletDivisor.Sladkey.Final
+import DirichletDivisor.Sladkey.Theta
+import DirichletDivisor.Sladkey.Total
