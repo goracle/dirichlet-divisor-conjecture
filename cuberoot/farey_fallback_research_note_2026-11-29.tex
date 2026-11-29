@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,enumitem,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\setlist{itemsep=3pt,topsep=4pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Farey-region recursion}
+\rhead{Fallback-work analysis}
+\cfoot{\thepage}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\fr}[1]{\left\{#1\right\}}
+\newcommand{\kap}{\kappa}
+\newcommand{\DL}{D_{\!L}}
+\newcommand{\DR}{D_{\!R}}
+\newcommand{\TL}{T_{\!L}}
+\newcommand{\QR}{Q_{\!R}}
+\title{Fallback Work in the Farey-Region Recursion\\[3pt]
+\large Exact Identities, Spine Structure, and the Remaining Gap}
+\author{Research note based on the stated Sladkey recursion}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note collects the deterministic progress on fallback work in the Farey-region recursion and audits a proposed global bound. The strongest fully supported conclusions here are: exact formulas and two-sided bounds for the tangent gaps; an exact product recurrence along a natural one-dimensional spine decomposition; a per-spine bound on the number of low-curvature nodes; and a Farey-weighted span budget giving a global $O(\sqrt n)$ fallback-work bound and an $O(n^{1/3}\log n)$ bound on the number of fallback leaves and recursion calls, subject to the stated valid-branch assumptions.
+
+A previous attempted argument for the stronger global estimate $F(n)=O(n^{1/3}\log n)$ is not complete and is withdrawn as a theorem. In particular, the right-child tangent calculation must use the vertical tangent coefficient, and the required initialization of the spine tail margins has not been proved for every spine start. A conditional route to the logarithmic work bound is recorded, but it is not promoted to an unconditional result.
+\end{abstract}
+
+\section{Setup and proof-status convention}
+A region has Farey vectors $(a_1,b_1)$ and $(a_2,b_2)$ with
+\[
+ a_1b_2-a_2b_1=1,
+\]
+integer offsets $c_1,c_2$, and positive dimensions $w,h$. Put
+\[
+ p=a_1b_1,\qquad q=a_2b_2,\qquad
+ K=a_1b_2+a_2b_1,\qquad
+ D=(a_1+a_2)(b_1+b_2)=p+q+K.
+\]
+The determinant identity gives
+\begin{equation}\label{eq:det}
+ K^2-4pq=1.
+\end{equation}
+Write
+\[
+ S=2\sqrt{nD},\qquad
+ T=(K+2p)\sqrt{\frac nD},\qquad
+ Q=(K+2q)\sqrt{\frac nD}.
+\]
+Then
+\begin{equation}\label{eq:TQ}
+ T+Q=S.
+\end{equation}
+The horizontal tangent coordinate after offsets is $t=T-c_1$, and the vertical tangent coordinate is $Q-c_2$. The standard shifted margin is
+\[
+ \sigma=S-c_1-c_2,\quad
+ \eta=\sigma-t=Q-c_2,\quad
+ d=w-\sigma,\quad g=h-\sigma.
+\]
+For the tangent chop, let $u_4=\floor t$, $u_5=u_4+1$, and $\theta=t-\floor t\in[0,1)$. Let $G(u)=u+V(u)$ be the real-valued boundary expression, and define
+\[
+ E^-=G(u_4)-\sigma,\qquad E^+=G(u_5)-\sigma,
+ \qquad \rho^+=\fr{\sigma+E^+}.
+\]
+All statements about accepted chops below assume the sampled radicals are real and the positive Farey branch is monotone, so $v_4\ge v_5$.
+
+\textbf{Status labels.} ``Exact'' means an algebraic identity following from the stated recursion. ``Conditional'' means it uses the valid-branch/nonempty-region conventions above. ``Open'' means no proof is supplied here.
+
+\section{Exact tangent-gap identities}
+The two child denominator products are
+\[
+ \DL=4p+2K+q,\qquad \DR=p+2K+4q.
+\]
+For the left child, its horizontal tangent coefficient is
+\[
+ \TL=(K+4p)\sqrt{\frac n{\DL}}.
+\]
+For the right child, its vertical tangent coefficient is
+\[
+ \QR=(K+4q)\sqrt{\frac n{\DR}}.
+\]
+Direct expansion, using \eqref{eq:det}, gives
+\begin{align}
+ (K+2p)^2\DL-(K+4p)^2D&=K+3p,\
+ (K+2q)^2\DR-(K+4q)^2D&=K+3q.
+\end{align}
+Consequently
+\begin{equation}\label{eq:gapsq}
+ T^2-\TL^2=\frac{n(K+3p)}{D\DL},\qquad
+ Q^2-\QR^2=\frac{n(K+3q)}{D\DR}.
+\end{equation}
+In particular $T>\TL$ and $Q>\QR$. Define
+\[
+ \Delta_L=T-\TL,\qquad \Delta_R=Q-\QR,
+ \qquad \kap=\frac{D^{3/2}}{\sqrt n}.
+\]
+
+\textbf{Proposition 1 (uniform tangent-gap bounds).} For every positive determinant-one Farey pair,
+\begin{equation}\label{eq:gapbounds}
+ \boxed{\frac{1}{8\kap}<\Delta_L<\frac{1}{2\kap},
+ \qquad \frac{1}{8\kap}<\Delta_R<\frac{1}{2\kap}.}
+\end{equation}
+
+\emph{Proof.} We have $D<\DL<4D$ and $D<\DR<4D$. For the left gap,
+\[
+ \Delta_L=\frac{T^2-\TL^2}{T+\TL}
+ >\frac{T^2-\TL^2}{2T}
+ =\frac{\sqrt n(K+3p)}{2\DL\sqrt D(K+2p)}
+ >\frac{\sqrt n}{2\DL\sqrt D}
+ >\frac{1}{8\kap}.
+\]
+For the upper bound, put
+\[
+ \epsilon_L=\frac{K+3p}{D(K+4p)^2},\qquad
+ \frac{T^2}{\TL^2}=1+\epsilon_L.
+\]
+Since $1-(1+x)^{-1/2}\le x/2$ for $x\ge0$,
+\[
+ \Delta_L=T\left(1-\frac1{\sqrt{1+\epsilon_L}}\right)
+ \le\frac{T\epsilon_L}{2}
+ =\frac{1}{2\kap}
+ \frac{(K+2p)(K+3p)}{(K+4p)^2}
+ <\frac1{2\kap}.
+\]
+The right-hand proof is the same with $p,q$ interchanged. \hfill$\square$
+
+For example, if $\kap\le1/64$, then both tangent gaps exceed $8$. This is a local geometric fact; by itself it does not imply that either child must fall back.
+
+\section{Exact child-boundary margins and phase condition}
+The left child has width $w_L=u_4$ and horizontal tangent coordinate $t_L=\TL-c_1$. Since $u_4=t-\theta$,
+\begin{equation}\label{eq:leftmargin}
+ \boxed{w_L-t_L=\Delta_L-\theta.}
+\end{equation}
+A column strip decreases both width and horizontal tangent coordinate by one, so this difference is unchanged by the child's strips. A row strip does not change either quantity. Thus, if $\Delta_L-\theta\le0$, the left child's tangent has reached/passed its right edge; it either terminates at the short-axis test or triggers the corresponding out-of-region chop test if it reaches chopping.
+
+For the right child, $h_R=v_5$. Since $u_5=t+1-\theta$ and
+\[
+ v_5=\floor{\sigma+E^+-u_5}
+ =\sigma+E^+-u_5-\rho^+,
+\]
+using $S=T+Q$ gives
+\begin{equation}\label{eq:rightmargin}
+ \boxed{h_R-(\QR-c_2)=\Delta_R-1+\theta+E^+-\rho^+.}
+\end{equation}
+A row strip decreases $h_R$ and increases $c_2$ by one, so this vertical margin is likewise unchanged by the child's strips.
+
+The exact conditions for the two tangent brackets to remain inside their corresponding child intervals are therefore
+\[
+ \theta<\Delta_L,\qquad
+ \theta>1-\Delta_R-E^++\rho^+.
+\]
+Consequently, if
+\begin{equation}\label{eq:phasecover}
+ \boxed{\Delta_L+\Delta_R+E^+-\rho^+\le1,}
+\end{equation}
+then at least one of the two children is blocked by its corresponding tangent-boundary condition (or terminates earlier). Equivalently, for both children to pass these two particular conditions, it is necessary that the left side of \eqref{eq:phasecover} exceed $1$. This is a deterministic phase relation; $\rho^+$ is not an independent random phase, since
+\[
+ \rho^+=\fr{\theta+\eta+E^+}.
+\]
+
+This condition is not, by itself, a work bound: it does not bound the shorter axis of the child that gets blocked.
+
+\section{The spine decomposition}
+The products of the two vectors in the children are
+\[
+ (p_L,q_L)=(p,D),\qquad (p_R,q_R)=(D,q).
+\]
+Also $p\ne q$: otherwise \eqref{eq:det} would give $(K-2p)(K+2p)=1$, impossible for positive $p$.
+Thus exactly one child preserves $m=\min(p,q)$: the left child if $p<q$, and the right child if $q<p$. Call it the \emph{spine child}. The other child starts a new spine.
+
+Along a fixed spine, $m$ is constant and the other product $M$ evolves by
+\begin{equation}\label{eq:spineM}
+ M_{j+1}=m+M_j+\sqrt{4mM_j+1}.
+\end{equation}
+Since $\sqrt{4mM+1}>2\sqrt{mM}$,
+\begin{equation}\label{eq:sqrtM}
+ \boxed{\sqrt{M_{j+1}}>\sqrt{M_j}+\sqrt m.}
+\end{equation}
+This recurrence is exact, not a random-graph approximation.
+
+\textbf{Proposition 2 (low-curvature length of one spine).} The number of nodes on a fixed spine with $\kap\le1/64$ is at most
+\begin{equation}\label{eq:spinelength}
+ \boxed{1+\frac{n^{1/6}}{4\sqrt m}.}
+\end{equation}
+
+\emph{Proof.} The condition $\kap=D^{3/2}/\sqrt n\le1/64$ is equivalent to $D\le n^{1/3}/16$. Since $M<D$, every such node satisfies $\sqrt M<n^{1/6}/4$. Iterating \eqref{eq:sqrtM},
+\[
+ \sqrt{M_j}>\sqrt{M_0}+j\sqrt m.
+\]
+There can therefore be at most $1+n^{1/6}/(4\sqrt m)$ such indices. \hfill$\square$
+
+This is only a per-spine count. It does not control how many spines start with a given $m$, nor does it show that a fallback can occur only at large curvature.
+
+\section{A Farey-weighted span budget}
+Let $b_1,b_2$ be the two denominators, and define the weighted span
+\[
+ X=b_2w+b_1h.
+\]
+A row strip reduces $X$ by $b_1$; a column strip reduces it by $b_2$. At a valid chop, the incoming child spans are
+\[
+ X_L=(b_1+b_2)u_4+b_1(h-v_6),\
+ X_R=b_2(w-u_7)+(b_1+b_2)v_5.
+\]
+Using $v_6=u_4+v_4$, $u_7=u_4+1+v_5$, one obtains the exact identity
+\begin{equation}\label{eq:spanloss}
+ \boxed{X-X_L-X_R=b_2+b_1(v_4-v_5)\ge b_2\ge1.}
+\end{equation}
+The inequality uses monotonicity of the positive Farey branch, hence $v_4\ge v_5$.
+
+It follows by induction that for any antichain of descendant regions, the sum of their incoming spans is at most the root's incoming span $A$. In particular, the sum of active spans of terminal fallback regions is at most $A$. Since every fallback is reached after the short-axis test, both active dimensions exceed the cutoff $C_2=10$, and
+\[
+ \min(w,h)\le\frac{b_2w+b_1h}{b_1+b_2}\le\frac X2.
+\]
+Therefore
+\begin{equation}\label{eq:rootwork}
+ \boxed{F_{\rm root}\le\frac A2.}
+\end{equation}
+The top-level root intervals are disjoint and their total span is at most $x_{\max}-x_{\min}<\sqrt n$. Summing \eqref{eq:rootwork} gives the conditional global bound
+\begin{equation}\label{eq:sqrtbound}
+ \boxed{F(n)<\frac{\sqrt n}{2}.}
+\end{equation}
+
+\subsection*{Fallback and node counts}
+At a mediant split, the Farey measure $\mu=1/(b_1b_2)$ is additive:
+\[
+ \frac1{b_1b_3}+\frac1{b_3b_2}=\frac1{b_1b_2},\qquad b_3=b_1+b_2.
+\]
+For a terminal leaf, its incoming span is at least $b_1+b_2\ge2\sqrt{b_1b_2}=2/\sqrt\mu$. If a root of span $A$ has $L$ terminal leaves, the span budget and Jensen's inequality give
+\[
+ A\ge2\sum_{i=1}^L\mu_i^{-1/2}
+ \ge2L^{3/2},\qquad
+ L\le(A/2)^{2/3}.
+\]
+Thus the number of fallback leaves is at most $(A/2)^{2/3}$, and the number of region calls is at most $2(A/2)^{2/3}-1$ for a full binary tree. For root index $a=r+1$,
+\[
+ A_a\le\frac{\sqrt n}{2r^{3/2}}.
+\]
+Summing over $r\ll n^{1/3}$ yields
+\begin{equation}\label{eq:counts}
+ \boxed{\#\{\text{fallback leaves}\},\ \#\{\text{region calls}\}
+ =O(n^{1/3}\log n).}
+\end{equation}
+The count estimate is rigorous under the same assumptions, but it does not imply an $O(n^{1/3}\log n)$ work bound because individual fallback axes are not yet uniformly bounded.
+
+\section{A global offset lower bound}
+The per-fallback estimate below uses the following invariant.
+
+\textbf{Lemma 3 (offset lower bound).} Every reachable region satisfies
+\begin{equation}\label{eq:offsetlower}
+ c_1>2\sqrt{pn}-1,\qquad c_2>2\sqrt{qn}-1.
+\end{equation}
+
+\emph{Proof.} At a top-level root indexed by $a$, the offsets are
+\[
+ c_1=ax_5+y_5,\qquad c_2=(a-1)x_2+y_2,
+\]
+with $x_5>\sqrt{n/a}$, $y_5=\floor{n/x_5}$, $x_2=\floor{\sqrt{n/(a-1)}}$, and $y_2=\floor{n/x_2}$. Since $\floor z\ge z-1$,
+\[
+ c_1\ge ax_5+\frac n{x_5}-1\ge2\sqrt{an}-1,
+\]
+and similarly $c_2\ge2\sqrt{(a-1)n}-1$. The strict versions follow from the strict inequality in the $x_5$ case and, in the square case for $x_2$, the integral value of $n/x_2$.
+
+At a left chop, the new second-vector offset is
+\[
+ c_2'=c_1+c_2+v_6=S+E^- -\rho^->S-1=2\sqrt{nD}-1,
+\]
+where $v_6=\floor{G(u_4)}=\sigma+E^- -\rho^-$ and $E^-\ge0$. The corresponding new first-vector offset at a right chop is $c_1'=S+E^+-\rho^+>S-1$. The unchanged offset retains its bound, and row/column strips only increase offsets. Induction proves \eqref{eq:offsetlower}. \hfill$\square$
+
+\section{A conditional route to a sharper work bound}
+There is a useful per-fallback estimate if one can first prove a global curvature threshold.
+
+\textbf{Lemma 4 (conditional per-fallback size).} Suppose every fallback region has $\kap>1/64$. Let a nonroot fallback be a child of a chopped parent with products $p,q,D$.
+
+If it is the left child, its width is at most $u_4\le t=T-c_1$. The offset bound $c_1>2\sqrt{pn}-1$ and
+\[
+ T^2-4pn=\frac nD
+\]
+give
+\[
+ w_{\rm fb}<1+T-2\sqrt{pn}
+ =1+\frac{n/D}{T+2\sqrt{pn}}
+ <1+\frac{\sqrt n}{4D\sqrt p}.
+\]
+If it is the right child, monotonicity gives $v_5\le V(t)=\eta=Q-c_2$, and similarly
+\[
+ h_{\rm fb}<1+\frac{\sqrt n}{4D\sqrt q}.
+\]
+The child denominator product satisfies $D_{\rm child}<4D$. The curvature hypothesis on the child therefore implies $D>n^{1/3}/64$. Hence, writing $m$ for the fixed product of the fallback child's spine,
+\begin{equation}\label{eq:conditionalcost}
+ \boxed{\min(w_{\rm fb},h_{\rm fb})
+ <1+16\frac{n^{1/6}}{\sqrt m}.}
+\end{equation}
+
+This lemma is conditional on the unproved premise that all fallback regions have $\kap>1/64$. A further summation would need a rigorous count of relevant spines by fixed primitive vector/product. The naive count of all primitive factor pairs gives divisor-function weights and naturally leaves a logarithm; it does not prove a better $O(n^{1/3})$ result.
+
+\section{Audit correction: why the stronger global claim is not proved}
+A previous attempted proof asserted that the spine tail margins propagate from every spine start and concluded $F(n)=O(n^{1/3}\log n)$. That conclusion is withdrawn here. There are two issues.
+
+\begin{enumerate}
+\item \textbf{Right-child coefficient must be vertical.} For a right child, the tangent coordinate associated with the preserved second vector is $Q-c_2$, not $T-c_1$. Accordingly the positive right-side increment is based on
+\[
+ \beta_R=Q+S-S_R,
+\]
+not $T+S-S_R$. The latter can be negative. For example, take $p=1,q=2,K=3,n=1$, so $D=6$ and $D_R=15$. Then
+\[
+ T=\frac5{\sqrt6},\quad Q=\frac7{\sqrt6},\quad
+ S=2\sqrt6,\quad S_R=2\sqrt{15}.
+\]
+Thus $T+S-S_R<0$, while $Q+S-S_R>0$. Any proof using the horizontal expression on the right side is invalid.
+\item \textbf{Spine-start margins are not established for every start.} Even after replacing the right coefficient by its vertical counterpart, the proposed two-step identities do not yet prove the required initial tail inequality for all off-spine children. In particular, one must connect the controlled tail margin on a parent spine to the tail margin of the other child spawned at that same node, with the correct orientation-specific tangent and phase. That propagation is not supplied here.
+\end{enumerate}
+
+Therefore the statement
+\[
+ F(n)=O(n^{1/3}\log n)
+\]
+is not claimed as a theorem in this note. The strongest global work bound retained here is \eqref{eq:sqrtbound}, under the stated nonempty-root and valid-branch assumptions. The spine results and conditional estimate \eqref{eq:conditionalcost} identify a plausible route to improvement, but the curvature threshold and the required spine-start initialization remain open.
+
+\clearpage
+\section{Boundary chains and remaining questions}
+Separate one-sided calculations for the two denominator-one boundary families give the following bounds under their stated root-margin hypotheses: repeated right-child chains with $b_2=1$ contribute at most $99n^{1/3}$, and repeated left-child chains with $b_1=1$ contribute at most $184n^{1/3}$. Thus the combined denominator-one boundary contribution is at most $283n^{1/3}$. These are boundary-family results only; they do not control the interior where $b_1,b_2\ge2$.
+
+The unresolved tasks are now quite specific:
+\begin{enumerate}
+\item Prove (or disprove) that every reachable fallback has curvature bounded below by an absolute positive constant.
+\item Prove the correct orientation-aware propagation of the spine tail margins to every new spine start, or find a reachable counterexample.
+\item Bound the fallback work summed over the interior spines. A count of all possible primitive vectors is too crude unless reachability or the floor phases eliminate a substantial portion.
+\item Determine whether the observed logarithmic growth in fallback work is real, or whether the large-axis tail can be charged more efficiently.
+\end{enumerate}
+
+\bigskip
+\hrule
+\smallskip
+\textbf{Bottom line.} The exact tangent-gap formulas and spine product recurrence are solid. They give a per-spine low-curvature length bound and sharpen the structural picture. They do not yet close the global fallback-work problem. In particular, this note deliberately does not present the attempted $O(n^{1/3}\log n)$ fallback-work bound as proved.
+
+\end{document}

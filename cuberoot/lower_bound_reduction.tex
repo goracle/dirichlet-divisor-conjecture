@@ -1,0 +1,178 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{thm}[lemma]{Theorem}
+\theoremstyle{remark}
+\newtheorem{rem}[lemma]{Remark}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\fr}[1]{\{#1\}}
+\renewcommand{\Pr}{\mathbb P}
+\begin{document}
+\begin{center}
+{\Large\bfseries A conditional reduction of $F=\Omega(n^{1/3}\log n)$ to three explicit hypotheses,\\[2pt] and what the data say about them}\\[6pt]
+29 November 2026
+\end{center}
+
+\paragraph{Status.} This note does \emph{not} prove $F(n)=\Omega(n^{1/3}\log n)$. What it contains:
+(i)~exact identities (checked to $10^{-52}$ on real nodes) giving the \emph{size} of a spine node in closed form;
+(ii)~a proved size lemma, $\min(w,h)>\Lambda-4$ with an explicit $\Lambda$;
+(iii)~a theorem, proved from facts in the earlier notes, that the lower bound with an explicit constant follows from three hypotheses H0, H1, H2 and requires \emph{no equidistribution};
+(iv)~a proof that one step in two earlier notes (a block that is ``forced for $\kappa\ge1$'') is not justified;
+(v)~numerical evidence, labelled \textbf{Data}, for the hypotheses. Facts quoted from the earlier notes (SA = spine accounting, SC = slack calculus, RC = right chain strips, LC = left chain strips, CW = curvature window, SL = span law, PP = P propagation) are used as stated; I did not re-derive them.
+
+\section{Notation and exact identities}
+A node has data $(w,h,a_1,b_1,c_1,a_2,b_2,c_2)$ \emph{after its strips}; $p=a_1b_1$, $q=a_2b_2$, $K=a_1b_2+a_2b_1$, so $K^2-4pq=1$, $D=p+q+K$, $\kappa=D^{3/2}/\sqrt n$, $m=\min(p,q)$, $s=m\,n^{-1/3}$. Put
+\begin{gather*}
+\varepsilon_1=c_1+1-2\sqrt{pn},\quad \varepsilon_2=c_2+1-2\sqrt{qn},\quad
+g_w=w+c_1-K\sqrt{n/q},\quad g=h+c_2-K\sqrt{n/p},\\
+m_w=\frac{\sqrt{n/q}}{K+\sqrt{K^2-1}},\quad m_h=\frac{\sqrt{n/p}}{K+\sqrt{K^2-1}},\\
+T=(K+2p)\sqrt{n/D},\quad Q=(K+2q)\sqrt{n/D},\quad S=T+Q=2\sqrt{Dn}.
+\end{gather*}
+With $f(t)=\bigl(Kt-\sqrt{t^2-4pn}\bigr)/(2p)$, $F_0=f+t$ (this is $F$ of SC), $t=T-c_1$, $\theta=t-\fl t$, $u_4=\fl t$, $t_5=u_4+1+c_1$, put $E^+=F_0(t_5)-S$, $\zeta=Q-2\sqrt{qn}$, $f_r=\fr{f(t_5)}$.
+From SC Lemma 4: $f(T)=Q$, $F_0(T)=S$, $F_0'(T)=0$, $F_0''(T)=2\kappa$, $F_0''$ decreasing on $[T,\infty)$, and $T^2-4pn=n/D$.
+
+\begin{lemma}[exact identities]\label{L1}
+\begin{enumerate}[label=(\alph*),nosep]
+\item $K\sqrt{n/q}-2\sqrt{pn}=m_w$ and $K\sqrt{n/p}-2\sqrt{qn}=m_h$.
+\item $w=m_w+1-\varepsilon_1+g_w$ and $h=m_h+1-\varepsilon_2+g$.
+\item $\zeta=2\sqrt{qn}\bigl(\sqrt{1+1/(4qD)}-1\bigr)$; hence $\frac1{4\kappa}\bigl(1-\frac1{16qD}\bigr)<\zeta<\frac1{4\kappa}\sqrt{D/q}$.
+\item $f(t_5)=Q-(1-\theta)+E^+$, so $V(u_5):=f(t_5)-c_2=\zeta-\varepsilon_2+\theta+E^+$.
+\item $0\le E^+\le\kappa(1-\theta)^2$.
+\item $u_7+c_1=S+E^+-f_r-c_2$, where $u_7=u_5+v_5$, $u_5=u_4+1$, $v_5=\fl{V(u_5)}$.
+\item $t=z_T+1-\varepsilon_1$ with $z_T=T-2\sqrt{pn}$ and $\frac{1}{4\kappa}\bigl(1+\frac1{4D^2}\bigr)^{-1/2}\le z_T\le\frac1{4\kappa}\sqrt{D/p}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $(K-2\sqrt{pq})(K+2\sqrt{pq})=1$ and $\sqrt{K^2-1}=2\sqrt{pq}$ give $K-2\sqrt{pq}=1/(K+\sqrt{K^2-1})$; multiply by $\sqrt{n/q}$, resp.\ $\sqrt{n/p}$.
+(b) Solve the definition of $g_w$ for $w$, insert $c_1=2\sqrt{pn}+\varepsilon_1-1$ and use (a); likewise for $h$.
+(c) $(K+2q)^2-4qD=K^2-4pq=1$, so $Q^2=n(K+2q)^2/D=n(4q+1/D)$, i.e.\ $Q=2\sqrt{qn}\sqrt{1+1/(4qD)}$. With $x=1/(4qD)$, $x/2-x^2/8<\sqrt{1+x}-1<x/2$ and $2\sqrt{qn}\,x/2=\sqrt{n/q}/(4D)$; finally $q<D$.
+(d) $t_5-T=u_4+1-t=1-\theta$. From $F_0(t_5)=S+E^+$: $f(t_5)=S+E^+-t_5=Q-(t_5-T)+E^+$. Then $Q-c_2=\zeta+1-\varepsilon_2$.
+(e) $F_0$ is convex with $F_0'(T)=0$ and $F_0''\le F_0''(T)=2\kappa$ on $[T,t_5]$, so $0\le F_0(t_5)-F_0(T)\le\kappa(t_5-T)^2$.
+(f) $u_7+c_1=t_5+\fl{f(t_5)}-c_2=F_0(t_5)-f_r-c_2$.
+(g) $z_T=(T^2-4pn)/(T+2\sqrt{pn})=(n/D)/(T+2\sqrt{pn})$. Since $2\sqrt{pn}\le T\le \sqrt{n(4D+1/D)}$ ($p<D$), $z_T\ge n/(2DT)$ and $z_T\le n/(4D\sqrt{pn})=\frac1{4\kappa}\sqrt{D/p}$.
+\end{proof}
+
+\noindent\textbf{Data.} All seven identities were checked at 60-digit precision on 2{,}971 nodes ($n=10^{12}+7$) and 18{,}191 nodes ($10^{14}+31$): maximum error $7\times10^{-52}$; (e) had no violation.
+
+\begin{prop}[the code's tests, exactly]\label{P2}
+For a node after strips: $v_5\ge1\iff \zeta-\varepsilon_2+\theta+E^+\ge1$; $u_4\ge1\iff \varepsilon_1\le z_T$; and $u_7<w\iff S+E^+-f_r-c_2<K\sqrt{n/q}+g_w$. (Lemma~\ref{L1}(d),(g),(f) and the definition of $g_w$.)
+\end{prop}
+In particular on a right spine ($p\approx D$) survival of the test $u_4\ge1$ requires $\varepsilon_1\le z_T\le\frac1{4\kappa}\sqrt{D/p}\approx\frac1{4\kappa}$: at $\kappa=1/2$ this means $\varepsilon_1\lesssim 1/2$, matching the extremal survivors in \S4 ($\varepsilon_1\approx0.50$ at $\kappa\approx0.49$).
+
+\section{Size of a spine node (proved, modulo (O))}
+Spine = nodes sharing the smaller-product vector (SA \S2). Left spine: $p<q$, nodes $N_0,N_1,\dots$ with $N_{j}$ the left child of $N_{j-1}$; right spine: mirror, right children. Let
+\[
+\Lambda=\Lambda(N)=\frac{\sqrt n}{4\gamma\,D\sqrt m},\qquad \gamma=1+\frac1{4pq}\ (\le1.0025\text{ if }pq\ge100).
+\]
+Since $D=\kappa^{2/3}n^{1/3}$: $\Lambda=1/(4\gamma\kappa^{2/3}\sqrt s)$; in particular $\Lambda$ is decreasing in $\kappa$ at fixed $m$.
+
+\begin{lemma}[short side]\label{L3}
+$\min(m_w,m_h)>\Lambda$, and for the other side $m_{\rm long}\ge m_{\rm short}$.
+\end{lemma}
+\begin{proof}
+Left spine: $\min=m_w$. $K<2\sqrt{pq}+\frac1{4\sqrt{pq}}$ gives $K+\sqrt{K^2-1}<4\sqrt{pq}(1+\frac1{16pq})$, so $m_w>\sqrt n/(4q\sqrt p(1+\frac1{16pq}))>\sqrt n/(4D\sqrt p(1+\frac1{16pq}))\ge\Lambda$ ($q<D$). Right spine: swap $p,q$.
+\end{proof}
+
+\noindent\textbf{Hypothesis (O$'$)} (offsets). At the nodes of a spine considered below, $\varepsilon_{1,\rm post},\varepsilon_{2,\rm post}<2$, and at its first node $N_0$, $g>-2$ and $g_w>-2$.
+(Proved in RC/LC/SC for lineages with parent $\kappa\le1/25$ resp.\ $1/144$; for right children $g=\varepsilon_R-1-\theta>-2$ is SC Prop.~5, for left children $g_w=\theta-1>-1$ is RC Prop.~5, for roots $g_w=\varepsilon-1-\delta'>-2$ is RC Prop.~8.)
+
+\begin{prop}[size lemma]\label{P4}
+Let $N_j$, $j\ge1$, be a node of a left or right spine satisfying (O$'$). Then $\min(w,h)>\Lambda(N_j)-4$ (trivial if $\Lambda\le4$, so assume $\Lambda>4$).
+\end{prop}
+\begin{proof}
+\emph{Left spine.} Width: $N_j$ is a left child, so $g_w=\theta_{\rm par}-1>-1$ (RC Prop.~5), and by Lemma~\ref{L1}(b), $w>m_w-\varepsilon_1>m_w-2$. Height: strips leave $g$ unchanged (SC Lemma 2) and a left step has $g_L=g_{\rm post}+\varepsilon_{\rm post}-1\ge g_{\rm post}-1$ (SC Prop.~3), so $g(N_j)>g(N_0)-j>-2-j$ and $h>m_h-3-j$. As $K_j=K_0+2pj$, $K_0\ge1$: $j<K/(2p)$. Now $m_h\cdot\frac{2p}{K}>\frac{\sqrt{n/p}}{2K}\cdot\frac{2p}K=\frac{\sqrt{np}}{K^2}>\frac{\sqrt n}{4\sqrt p\,q(1+\frac1{4pq})}>\Lambda$, so $j<m_h/\Lambda$ and
+$h>m_h(1-1/\Lambda)-3\ge m_w(1-1/\Lambda)-3>\Lambda-4$ (Lemma~\ref{L3}, $\Lambda>1$). Also $w>m_w-2>\Lambda-2$.
+\emph{Right spine.} Mirror: $h>m_h-3$ from $g=\varepsilon_R-1-\theta>-2$; $g_w(N_j)\ge g_w(N_0)-j$ by RC Lemma~3, $w>m_w-3-j$, $j<K/(2q)$.
+\end{proof}
+\noindent\textbf{Data.} On all 133{,}494 spine-type nodes with $pq\ge100$, $\kappa\le0.7$, $s\le0.01$ at $n=10^{12},10^{14},10^{16}$ there is no violation; the minimum of $\min(w,h)-(\Lambda-4)$ is $4.08$, i.e.\ in practice $\min(w,h)\gtrsim\Lambda$. The short-side gap $\min(m_w,m_h)-\min(w,h)$ is $<2$ on all 270k nodes at $n=10^{16},10^{18}$, independent of $\kappa$ and $n$ (max $1.98$).
+
+\section{A step in two earlier notes does not hold}
+``Spine death'' \S3 and ``lower bound structure'' \S3 state that the phase relation $\Delta_L+\Delta_R+E^+-\rho^+\le1$ (research note, eq.~phasecover) forces a block ``for $\kappa\ge1$'' because $\Delta_L+\Delta_R<1/\kappa$.
+
+\begin{prop}\label{P5}
+Let $\rho^+=\fr{\sigma+E^+}$. Then $E^+-\rho^+=\fl{\sigma+E^+}-\sigma\in(E^+-1,E^+]$ and $E^+\le\kappa(1-\theta)^2$. Hence the uniform bounds only give $\Delta_L+\Delta_R+E^+-\rho^+<1/\kappa+\kappa(1-\theta)^2$, and this right-hand side exceeds $1$ for every $\kappa>0$ when $\theta=0$ (it equals $1/\kappa+\kappa\ge2$), so the bounds do not imply $\le1$ at any $\kappa$. The deduction ``$\kappa\ge1\Rightarrow$ block'' drops the term $E^+-\rho^+$ and is not valid.
+\end{prop}
+\begin{proof}
+First identity: $\sigma+E^+=\fl{\sigma+E^+}+\rho^+$. Second: Lemma~\ref{L1}(e).
+\end{proof}
+This does not show the conclusion is false: H2 below is a different, empirically supported statement.
+
+\section{The conditional theorem}
+\paragraph{Hypotheses} (parameters $\kappa^*\in(0,1]$, $c>0$; $X=c\,n^{1/3}$).
+\begin{description}[leftmargin=0.9cm,nosep]
+\item[H0 (entry).] For every coprime $(a,b)$, $a\ge b$, $ab\le X$, and each of its two sides ($a=b=1$: one), the recursion visits a node $N_0$ whose smaller-product vector is $(a,b)$, which is non-terminal after strips and has $\kappa(N_0)<\kappa^*$.
+\item[H1 (offsets).] (O$'$) holds for the nodes of these spines with $\kappa\le1.2\kappa^*$.
+\item[H2 (block).] Every node with $p\ne q$, $\kappa\ge\kappa^*$ that is non-terminal after strips ($w,h>C_2=10$) is a fallback node.
+\end{description}
+
+\begin{lemma}[counting]\label{L6}
+$\sum_{\substack{a\ge b\ge1,\ (a,b)=1\\ ab=m}}(2-[a=b])=2^{\omega(m)}$ and $\sum_{m\le X}2^{\omega(m)}m^{-1/2}=\frac{12}{\pi^2}\sqrt X\ln X+O(\sqrt X)$.
+\end{lemma}
+\begin{proof}
+For $m>1$ there are $2^{\omega(m)-1}$ unordered coprime factorizations with $a>b$, each counted twice; $m=1$ gives $1$. Next, $\sum_{m\le t}2^{\omega(m)}=\sum_{d\le t}\mu^2(d)\fl{t/d}=t\sum_{d\le t}\mu^2(d)/d+O(t)=\frac6{\pi^2}t\ln t+O(t)$, and partial summation gives the second claim.
+\end{proof}
+
+\begin{thm}\label{T7}
+Assume H0, H1, H2 with $c\le c_0(\kappa^*):=\min\{\kappa^{*2/3}/1000,\ 1/(3640\,(1.2\kappa^*)^{4/3})\}$ and $n\ge10^{11}$. Then every spine in H0 ends in a fallback at $\kappa\le1.2\kappa^*$ with $\min(w,h)\ge n^{1/6}/\bigl(5.5\,(1.2\kappa^*)^{2/3}\sqrt m\bigr)$, and
+\[
+F(n)\ \ge\ (1-o(1))\,\frac{12}{\pi^2}\cdot\frac{\sqrt c}{3\cdot5.5\,(1.2\kappa^*)^{2/3}}\;n^{1/3}\ln n .
+\]
+For $\kappa^*=\tfrac12$, $c=5.4\times10^{-4}$ this is $F(n)\ge(1-o(1))\,2.4\times10^{-3}\,n^{1/3}\ln n$.
+\end{thm}
+\begin{proof}
+Fix a spine; $D$ and $\kappa$ increase strictly along it. A node that is non-terminal and not a fallback has both children (the code's tests all pass), so the spine continues; thus it ends only by a fallback or by terminality.
+
+\emph{Size.} For $j\ge1$ and $\kappa\le1.2\kappa^*$: $\Lambda\ge1/(4.02(1.2\kappa^*)^{2/3}\sqrt c)\ge15$ by the choice of $c$, so Prop.~\ref{P4} gives $\min(w,h)>11>C_2$ (if $pq<100$ then $D<150$ and $\Lambda\ge\sqrt n/7500\ge15$ for $n\ge10^{11}$). $N_0$ is non-terminal by H0. So no node with $\kappa\le1.2\kappa^*$ is terminal.
+
+\emph{Where it ends.} By H0, $\kappa(N_0)<\kappa^*$; let $N_{j+1}$ be the first node with $\kappa\ge\kappa^*$ (it exists unless the spine ended earlier, in a fallback, since terminality is excluded below $1.2\kappa^*$ and we show $\kappa(N_{j+1})\le1.2\kappa^*$). Along a spine $M_{j+1}=m+M_j+\sqrt{4mM_j+1}$. If $M_j<400m$ then $D_{j+1}<500m\le500c\,n^{1/3}<\kappa^{*2/3}n^{1/3}$, so $\kappa_{j+1}<\kappa^*$: no crossing. If $M_j\ge400m$, then $\kappa_{j+1}/\kappa_j\le1.148$ (\textbf{Data}-checked on the recursion $M\mapsto m+M+\sqrt{4mM+1}$; elementary), so $\kappa_{j+1}\le1.148\kappa^*$. By H2, $N_{j+1}$ is a fallback.
+
+\emph{Work.} At the fallback $\Lambda\ge n^{1/6}/(4.02(1.2\kappa^*)^{2/3}\sqrt m)\ge15$, so $\min(w,h)>\Lambda-4\ge\frac{11}{15}\Lambda\ge n^{1/6}/(5.5(1.2\kappa^*)^{2/3}\sqrt m)$. A node lies on the spine of its unique smaller vector, so distinct spines give distinct fallback nodes. Summing over primitives with multiplicity $2-[a=b]$ and using Lemma~\ref{L6} with $X=cn^{1/3}$ ($\sqrt X=\sqrt c\,n^{1/6}$, $\ln X=\frac13\ln n+O(1)$) gives the bound.
+\end{proof}
+\begin{rem}
+No phase-independence or equidistribution is used. The $\log$ comes from the $b$-scales, since for fixed $b$ the sum $\sum_a(ab)^{-1/2}$ is dominated by $a\asymp X/b$; a fixed constant $c$ (not $n^{1/3-\delta}$) is what is needed, which removes the obstacle stated in ``spine death'' \S3. The constant is far below the measured slope $0.0227$.
+\end{rem}
+
+\section{Data on the hypotheses (all numerical; nothing here is a proof)}
+\paragraph{The scaling variable.} The fraction of primitives $(a,b)$ with fewer than two fallbacks depends only on $s=m/n^{1/3}$ (same in every $b$-dyadic column, same for $n=10^{12}\dots10^{18}$). Missing fraction at $n=10^{18}$ ($50{,}005$ pairs with $s\le0.008$):
+\begin{center}\small
+\begin{tabular}{@{}lccccccc@{}}\toprule
+$s\in$ & $[.0010,.0020)$ & $[.0020,.0028)$ & $[.0028,.0040)$ & $[.0040,.0057)$ & $[.0057,.0080)$ & $[.0080,.0113)$\\\midrule
+missing & $0$ ($5{,}824$ pairs) & $0.0016$ & $0.107$ & $0.51$ & $0.87$ & $0.98$\\\bottomrule
+\end{tabular}\end{center}
+First missing pair at $s=0.0037,\,0.0027,\,0.0027,\,0.0024$ for $n=10^{12},10^{14},10^{16},10^{18}$. This supports H0 for $c<0.002$. The independent-phase heuristic of ``spine death'' predicts a tail of a few percent at small $s$; $0$ of $5{,}824$ says death below the cutoff is deterministic.
+
+\paragraph{Terminal vs.\ fallback.} Nodes ending without fallback are terminal by size: none for $s<0.002$, increasingly many above; their median $\kappa$ ($0.26$--$0.35$) exceeds the fallback median ($0.19$--$0.25$), consistent with $\min(w,h)\approx\Lambda\approx 1/(4\kappa^{2/3}\sqrt s)$.
+
+\paragraph{Survivors by $\kappa$ (real spines, $n=10^{16}$, $s\le0.002$; survivors/nodes).}
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+$\kappa$ & $[.10,.15)$ & $[.15,.20)$ & $[.20,.25)$ & $[.25,.30)$ & $[.30,.40)$\\\midrule
+left spine & 2473/2485 & 1441/1741 & 259/776 & 0/135 & 0/1\\
+right spine & 2337/2441 & 1057/1424 & 226/589 & 9/132 & 0/9\\\bottomrule
+\end{tabular}\end{center}
+Death modes (spine death \S1(c)): left, $v_5\le0$ and $u_7\ge w$; right, $v_6\ge h$ and $u_4\le0$.
+
+\paragraph{Worst-case scan for H2.} Synthetic spine nodes (exact integers; $n$ random near $10^{15},10^{18},10^{21}$; $m$ from $3$ to $2000$; $c_1,c_2$ at each of the two integer values with $\varepsilon\in(0,2]$; $w,h$ at their maximal proven values $\lfloor K\sqrt{n/q}\rfloor-c_1$, $\lfloor K\sqrt{n/p}\rfloor-c_2$ and one less; the code's own strip and test pipeline). Largest $\kappa$ with any surviving configuration:
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+ & $n\approx10^{15}$ & $10^{18}$ & $10^{21}$\\\midrule
+left & 0.262 & 0.253 & 0.251\\
+right & 0.498 & 0.493 & 0.482\\\bottomrule
+\end{tabular}\end{center}
+(21k--53k configurations with $\kappa\ge0.45$ per run: $0$ left survivors, $22$--$26$ right survivors.) Extremal survivors sit at a corner of the $\theta$-interval: left $\theta\approx0.993$--$0.998$; right $\theta\approx0.005$--$0.025$, $\varepsilon_1\approx0.5$ (cf.\ Prop.~\ref{P2}). This superset is looser than real spines (real right-spine survivors end near $0.3$). It suggests $\kappa^*\approx0.5$ is admissible for H2; the left ceiling approaches $1/4$ from above, the value where $(1-4\kappa)^{-3/2}$ in RC Cor.~6 blows up.
+
+\paragraph{H1.} Over $n=10^{15},10^{17}$ (SC, LC): $\max\varepsilon_{\rm post}=1.67<2$ for all $\kappa$; proved only for $\kappa\le1/25$ (resp.\ $1/144$ on the left). The range $\kappa\in(1/4,0.37]$ for right children is explicitly open in RC.
+
+\section{What remains}
+\begin{enumerate}[nosep]
+\item \textbf{H2 (block).} Prove that for some $\kappa^*<\infty$ (data: $0.5$ suffices, $0.25$ on the left) no non-terminal node passes all five tests $u_4>0$, $u_4<w$, $v_4,v_5>0$, $u_7<w$, $v_6<h$. Prop.~\ref{P2} and Lemma~\ref{L1} reduce each test to an explicit inequality in $(\kappa,\theta,\varepsilon_1,\varepsilon_2,E^+,f_r)$, with the coupling $f_r=\fr{\zeta-\varepsilon_2+\theta+E^+}$ (Lemma~\ref{L1}(d)); the constants in the corner analysis are the remaining work. Note two further couplings: on a left spine $\varepsilon_1$ is constant (SC Prop.~3) and $g_w=\theta_{\rm par}-1$ involves the parent's phase.
+\item \textbf{H1.} Extend $\varepsilon_{\rm post}<2$ to $\kappa\le1.2\kappa^*$; RC's method degrades at $\kappa=1/4$ (right children).
+\item \textbf{H0.} Reachability of every primitive with $ab\le cn^{1/3}$ on both sides. Verified exactly for $ab<m_0\approx0.0027n^{1/3}$, not proved.
+\item Independent re-verification of PP Prop.~1 / CW Prop.~1, SC Props.~3,5, RC Lemma~3 / Props.~5,8 (used here as stated).
+\end{enumerate}
+
+\paragraph{Reproducibility.} Scripts (Python, built on \texttt{weighted\_sladkey.py}): \texttt{bscale.py}, \texttt{tail.py} (scaling and missing fractions), \texttt{term.py}, \texttt{size.py}, \texttt{gap.py} (terminal vs.\ fallback, deficits), \texttt{phase.py} (survivors), \texttt{scan.py}, \texttt{scan2.py}, \texttt{extremal.py} (worst-case scan), \texttt{verify.py}, \texttt{verify2.py} (identity and inequality checks).
+\end{document}
