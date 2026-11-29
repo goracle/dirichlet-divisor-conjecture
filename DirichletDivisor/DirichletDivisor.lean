@@ -85,3 +85,6 @@ import DirichletDivisor.Sladkey.Span
 import DirichletDivisor.Sladkey.Leaves
 import DirichletDivisor.Sladkey.Roots
 import DirichletDivisor.Sladkey.TotalTheta
+import DirichletDivisor.Sladkey.RootModel
+import DirichletDivisor.Sladkey.RootSpan
+import DirichletDivisor.Sladkey.FloorMono
