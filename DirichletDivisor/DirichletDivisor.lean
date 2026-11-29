@@ -93,3 +93,6 @@ import DirichletDivisor.Sladkey.SizeArith
 import DirichletDivisor.Sladkey.HWH
 import DirichletDivisor.Sladkey.Offset
 import DirichletDivisor.Sladkey.Main
+import DirichletDivisor.Sladkey.Corollary
+import DirichletDivisor.Sladkey.Box
+import DirichletDivisor.Sladkey.SpanLaw

@@ -1,4 +1,4 @@
-import DirichletDivisor.Sladkey.Offset
+import DirichletDivisor.Sladkey.Box
 import DirichletDivisor.Sladkey.Theta
 
 set_option linter.style.whitespace false
@@ -11,7 +11,7 @@ open Finset
 `sladkey_total_theta` combines
 * the **fallback lower bound** (`fallback_theta'.1`, via `coprime_gI_lower`),
 * the **fallback upper bound** (`fallback_theta'.2`, via `run_fallback_bound`),
-* the **total-work upper bound** `total_work_upper_final_off`
+* the **total-work upper bound** `total_work_upper_final_box`
   (leaf count from the span budget; `hWH` and the radicals-real inequality are proved),
 
 for the concrete root family `mkRoot s (W s) (H s) (C1 s) (C2 s)`, `t = n^(1/3)`, `n = t³`:
@@ -19,7 +19,7 @@ for the concrete root family `mkRoot s (W s) (H s) (C1 s) (C2 s)`, `t = n^(1/3)`
 `A · t · ln n ≤ ∑_s work ≤ (1 + C) t (1 + ln c' + ln n / 3) + (7/6) U t ln n`.
 
 **Cited inputs** (hypotheses, not proved here): (DL), (SL) for the fallback upper bound; the
-`φ` / `hwork` lower-bound inputs; `TreeHq` (the branch is still decreasing at `t + 1`); the root
+`φ` / `hwork` lower-bound inputs; `TreeBox` (span law `q(w+c₁)² ≤ nK²` at every branch; implies the branch is decreasing at `t+1`); the root
 data `X2, Y2, Y5, C1, C2` (the Python's `x₂, y₂, y₅, c₅, c₂`).
 -/
 
@@ -47,9 +47,9 @@ theorem sladkey_total_theta (n C F : ℕ) (hC : C = 10) (hF : Nat.sqrt n ≤ F) 
       (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 s : ℤ)))
     (hH : ∀ s ∈ rs0, (H s : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 s : ℤ) -
       ((s : ℤ) * (X2 s : ℤ) + (Y2 s : ℤ)))
-    -- cited: monotonicity of the branch
+    -- cited: span-law box invariant g_w ≤ 0 at every branch (right_chain_strips Thm 11)
     (hT : ∀ s ∈ rs0, 0 < W s → 0 < H s →
-      TreeHq n C F (mkRoot s (W s) (H s) (C1 s) (C2 s)))
+      TreeBox n C F (mkRoot s (W s) (H s) (C1 s) (C2 s)))
     -- cited: (DL), (SL)
     (hDL : ∀ s ∈ posRoots W H rs0, ∀ l ∈ fbP n C F (mkRoot s (W s) (H s) (C1 s) (C2 s)),
       c * t < ((nodeF (s, l)).D : ℝ))
@@ -82,7 +82,7 @@ theorem sladkey_total_theta (n C F : ℕ) (hC : C = 10) (hF : Nat.sqrt n ≤ F) 
       (posRoots W H rs0) _ hth.1).trans
       (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
         (fun _ _ _ => Nat.cast_nonneg _))
-  · exact total_work_upper_final_off n C F hC1' hF hF1 W H C1 C2 X2 Y2 Y5 rs0 R hrs t c' hn hn0 ht
+  · exact total_work_upper_final_box n C F hC1' hF hF1 W H C1 C2 X2 Y2 Y5 rs0 R hrs t c' hn hn0 ht
       hR0 hRt hX2 hX2pos hY2 hY5 hC1 hC2 hW hH hT _ hth.2
 
 end Sladkey
