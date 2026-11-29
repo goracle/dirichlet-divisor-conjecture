@@ -86,6 +86,7 @@ theorem order_walk (s : ℕ) (l : List Bool) :
     omega
   · have hw : (rootS s).walk (L ++ [b]) = ((rootS s).walk L).child b := by
       rw [Farey.walk_append]; rfl
+    simp only [List.concat_eq_append]
     rw [hw]
     cases b with
     | false =>

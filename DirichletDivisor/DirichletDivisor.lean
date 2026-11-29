@@ -96,3 +96,9 @@ import DirichletDivisor.Sladkey.Main
 import DirichletDivisor.Sladkey.Corollary
 import DirichletDivisor.Sladkey.Box
 import DirichletDivisor.Sladkey.SpanLaw
+import DirichletDivisor.Sladkey.DL
+import DirichletDivisor.Sladkey.GRec
+import DirichletDivisor.Sladkey.RootEntry
+import DirichletDivisor.Sladkey.EPlusMinus
+import DirichletDivisor.Sladkey.EBound
+import DirichletDivisor.Sladkey.EMinus
