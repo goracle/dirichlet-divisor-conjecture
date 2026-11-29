@@ -88,3 +88,6 @@ import DirichletDivisor.Sladkey.TotalTheta
 import DirichletDivisor.Sladkey.RootModel
 import DirichletDivisor.Sladkey.RootSpan
 import DirichletDivisor.Sladkey.FloorMono
+import DirichletDivisor.Sladkey.TreeArith
+import DirichletDivisor.Sladkey.SizeArith
+import DirichletDivisor.Sladkey.HWH
