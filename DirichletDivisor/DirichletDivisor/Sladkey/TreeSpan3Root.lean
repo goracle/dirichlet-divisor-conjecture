@@ -263,6 +263,22 @@ theorem rctx_extend (n C : ℕ) (N L Rn : Node) (w : ℕ) (hs : step n C N = .br
       rw [extLe_le A j0 Rn (by omega : j ≤ j0), hj0, hA]
       exact hh
       
+/-- Root data supplies both spine starting configurations. -/
+theorem rootData_spine_start (n : ℕ) (N0 : Node)
+    (hR : RootData n N0) :
+    OffInv n N0 ∧ 0 < N0.F.p ∧ 0 < N0.F.q ∧
+      1 ≤ N0.w ∧ 1 ≤ N0.h := by
+  obtain ⟨hI, hp, hq, -⟩ := rootData_basic n N0 hR
+  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs1, ht, ht3, hst, hX2,
+    hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hR
+  refine ⟨hI, hp, hq, ?_, ?_⟩
+  · rw [hN]
+    exact hw0
+  · rw [hN]
+    exact hh0
+
+
+
 /-- Basic data at the head of a left chain: a root or a right child. -/
 theorem leftHead_spine_start (n C : ℕ) (N0 : Node)
     (hhead : LeftHead n C N0) :
@@ -307,20 +323,6 @@ theorem rightHead_spine_start (n C : ℕ) (N0 : Node)
       have hpos := step_branch_pos n C P N0 R0 w0 hP
       omega
     exact ⟨hI0, hp0, hq0, hw0⟩
-
-/-- Root data supplies both spine starting configurations. -/
-theorem rootData_spine_start (n : ℕ) (N0 : Node)
-    (hR : RootData n N0) :
-    OffInv n N0 ∧ 0 < N0.F.p ∧ 0 < N0.F.q ∧
-      1 ≤ N0.w ∧ 1 ≤ N0.h := by
-  obtain ⟨hI, hp, hq, -⟩ := rootData_basic n N0 hR
-  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs1, ht, ht3, hst, hX2,
-    hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hR
-  refine ⟨hI, hp, hq, ?_, ?_⟩
-  · rw [hN]
-    exact hw0
-  · rw [hN]
-    exact hh0
 
 /-- Extract an actual `IsLeftSpine` from a left-chain context. -/
 theorem lctx_spine_data (n C : ℕ) (N : Node)
