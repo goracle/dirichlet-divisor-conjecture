@@ -233,6 +233,155 @@ theorem dl_right_spine_hKA_of_endpoint
     n N S t c ht ht3 hc0 hc_small hmEnd hDEnd
   exact right_hKA_entry n hn_pos N S t ht ht3 hqt0 hmo0
     (fun j hj => (hcurv j hj).2.2)
+    
+
+
+/--
+A left-spine entry two generations below an ancestor has
+entry product at least 50. The path is right, then left.
+-/
+theorem dl_left_two_child_product (F : Farey)
+    (hD : 6 ≤ F.D) (hq : 1 ≤ F.q) :
+    50 ≤
+      (F.rightChild.leftChild.p *
+        F.rightChild.leftChild.q) := by
+  have hDstep :
+      F.rightChild.D = F.D + F.K + 3 * F.q := by
+    rw [F.rightChild_D, F.D_eq]
+    omega
+  have hK := F.K_pos
+  have hDnext : 10 ≤ F.rightChild.D := by
+    rw [hDstep]
+    omega
+  have hpEq :
+      F.rightChild.leftChild.p = F.D :=
+    (Farey.leftChild_p F.rightChild).trans
+      (Farey.rightChild_p F)
+  have hqEq :
+      F.rightChild.leftChild.q = F.rightChild.D :=
+    Farey.leftChild_q F.rightChild
+  rw [hpEq, hqEq]
+  calc
+    50 ≤ 6 * 10 := by norm_num
+    _ ≤ F.D * 10 :=
+      Nat.mul_le_mul_right 10 hD
+    _ ≤ F.D * F.rightChild.D :=
+      Nat.mul_le_mul_left F.D hDnext
+
+/--
+A right-spine entry two generations below an ancestor has
+entry product at least 50. The path is left, then right.
+-/
+theorem dl_right_two_child_product (F : Farey)
+    (hD : 6 ≤ F.D) (hp : 1 ≤ F.p) :
+    50 ≤
+      (F.leftChild.rightChild.p *
+        F.leftChild.rightChild.q) := by
+  have hDstep :
+      F.leftChild.D = F.D + F.K + 3 * F.p := by
+    rw [F.leftChild_D, F.D_eq]
+    omega
+  have hK := F.K_pos
+  have hDnext : 10 ≤ F.leftChild.D := by
+    rw [hDstep]
+    omega
+  have hpEq :
+      F.leftChild.rightChild.p = F.leftChild.D :=
+    Farey.rightChild_p F.leftChild
+  have hqEq :
+      F.leftChild.rightChild.q = F.q :=
+    (Farey.rightChild_q F).trans rfl
+  rw [hpEq, hqEq]
+  calc
+    50 ≤ 6 * 10 := by norm_num
+    _ ≤ F.D * 10 :=
+      Nat.mul_le_mul_right 10 hD
+    _ ≤ F.D * F.leftChild.D :=
+      Nat.mul_le_mul_left F.D hDnext
+      
+/--
+Left-spine HKA from endpoint bounds and a non-root entry:
+the two-generation entry product supplies `hmo0`.
+-/
+theorem dl_left_spine_hKA_of_two_generation_entry
+    (n hn_pos C : ℕ) (P L P0 R0 : Node)
+    (w1 w2 : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m)
+    (hP : step n C P = .branch w1 L P0)
+    (hP0 : step n C P0 = .branch w2 (N 0) R0)
+    (hD : 6 ≤ P.F.D) (hq : 1 ≤ P.F.q)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c)
+    (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hpqEnd : (N m).F.p ≤ (N m).F.q)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 *
+          Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hP0F :
+      P0.F = P.F.rightChild :=
+    (step_branch_F n C P L P0 w1 hP).2
+  have hN0F :
+      (N 0).F = P0.F.leftChild :=
+    (step_branch_F n C P0 (N 0) R0 w2 hP0).1
+  have hmoNat :=
+    dl_left_two_child_product P.F hD hq
+  have hmo0 :
+      50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ) := by
+    rw [hN0F, hP0F]
+    exact_mod_cast hmoNat
+  exact dl_left_spine_hKA_of_endpoint
+    n hn_pos N S t c ht ht3 hc0 hc_small
+    hpqEnd hmEnd hDEnd hmo0
+
+/--
+Right-spine HKA from endpoint bounds and a non-root entry:
+the two-generation entry product supplies `hmo0`.
+-/
+theorem dl_right_spine_hKA_of_two_generation_entry
+    (n hn_pos C : ℕ) (P L0 P0 R : Node)
+    (w1 w2 : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m)
+    (hP : step n C P = .branch w1 P0 R)
+    (hP0 : step n C P0 = .branch w2 L0 (N 0))
+    (hD : 6 ≤ P.F.D) (hp : 1 ≤ P.F.p)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c)
+    (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hqpEnd : (N m).F.q ≤ (N m).F.p)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 *
+          Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  have hP0F :
+      P0.F = P.F.leftChild :=
+    (step_branch_F n C P P0 R w1 hP).1
+  have hN0F :
+      (N 0).F = P0.F.rightChild :=
+    (step_branch_F n C P0 L0 (N 0) w2 hP0).2
+  have hmoNat :=
+    dl_right_two_child_product P.F hD hp
+  have hmo0 :
+      50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ) := by
+    rw [hN0F, hP0F]
+    have hmoNat' := hmoNat
+    rw [mul_comm] at hmoNat'
+    exact_mod_cast hmoNat'
+  exact dl_right_spine_hKA_of_endpoint
+    n hn_pos N S t c ht ht3 hc0 hc_small
+    hqpEnd hmEnd hDEnd hmo0
 
 end Sladkey
 end DirichletDivisor
