@@ -32,6 +32,29 @@ theorem farey_DL (F : Farey) (ct : ℝ)
   have hmD : (F.m : ℝ) ≤ F.D := by
     exact_mod_cast (farey_m_le_p F).trans F.p_lt_D.le
   exact ⟨hmD.trans hle, by linarith⟩
+  
+
+/-- (DL) from a disjunctive form of the survival statement.
+
+For every fallback leaf, either its smaller product exceeds c*t,
+or its Farey determinant parameter exceeds 9*c*t.
+-/
+theorem hDL_of_m_or_D_large
+    (n C : ℕ) (root : ℕ → Node) (rs : Finset ℕ) (F : ℕ)
+    (t c : ℝ) (ht : 0 < t) (hc : 0 < c)
+    (h : ∀ s ∈ rs, ∀ l ∈ fbP n C F (root s),
+      c * t < ((nodeF (s, l)).m : ℝ) ∨
+      9 * (c * t) < ((nodeF (s, l)).D : ℝ)) :
+    ∀ s ∈ rs, ∀ l ∈ fbP n C F (root s),
+      c * t < ((nodeF (s, l)).D : ℝ) := by
+  intro s hs l hl
+  rcases h s hs l hl with hm | hD
+  · have hmd : (nodeF (s, l)).m ≤ (nodeF (s, l)).D := by
+      exact (farey_m_le_p (nodeF (s, l))).trans
+        (nodeF (s, l)).p_lt_D.le
+    exact lt_of_lt_of_le hm (by exact_mod_cast hmd)
+  · have hct : 0 < c * t := mul_pos hc ht
+    linarith
 
 /-- **(DL) from survival.**  `Surv` is `h0_proved` Prop. 3, contraposed: no fallback leaf has
 both `m ≤ c t` and `D ≤ 9 c t`. -/
