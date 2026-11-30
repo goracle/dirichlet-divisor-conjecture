@@ -289,8 +289,8 @@ theorem dl_right_two_child_product (F : Farey)
       F.leftChild.rightChild.p = F.leftChild.D :=
     Farey.rightChild_p F.leftChild
   have hqEq :
-      F.leftChild.rightChild.q = F.q :=
-    (Farey.rightChild_q F).trans rfl
+      F.leftChild.rightChild.q = F.D := by
+    rw [Farey.rightChild_q, Farey.leftChild_q]
   rw [hpEq, hqEq]
   calc
     50 ≤ 6 * 10 := by norm_num
@@ -298,13 +298,15 @@ theorem dl_right_two_child_product (F : Farey)
       Nat.mul_le_mul_right 10 hD
     _ ≤ F.D * F.leftChild.D :=
       Nat.mul_le_mul_left F.D hDnext
-      
+    _ = F.leftChild.D * F.D :=
+      Nat.mul_comm _ _      
+
 /--
 Left-spine HKA from endpoint bounds and a non-root entry:
 the two-generation entry product supplies `hmo0`.
 -/
 theorem dl_left_spine_hKA_of_two_generation_entry
-    (n hn_pos C : ℕ) (P L P0 R0 : Node)
+    (n : ℕ) (hn_pos : 0 < n) (C : ℕ)
     (w1 w2 : ℕ) (N : ℕ → Node) {m : ℕ}
     (S : IsLeftSpine n N m)
     (hP : step n C P = .branch w1 L P0)
@@ -345,7 +347,7 @@ Right-spine HKA from endpoint bounds and a non-root entry:
 the two-generation entry product supplies `hmo0`.
 -/
 theorem dl_right_spine_hKA_of_two_generation_entry
-    (n hn_pos C : ℕ) (P L0 P0 R : Node)
+    (n : ℕ) (hn_pos : 0 < n) (C : ℕ) (P L P0 R0 : Node)   
     (w1 w2 : ℕ) (N : ℕ → Node) {m : ℕ}
     (S : IsRightSpine n N m)
     (hP : step n C P = .branch w1 P0 R)
