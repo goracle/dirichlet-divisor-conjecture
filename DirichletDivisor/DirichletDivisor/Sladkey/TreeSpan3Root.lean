@@ -2,6 +2,7 @@ import DirichletDivisor.Sladkey.LeftChainBox
 import DirichletDivisor.Sladkey.LeftStartAll
 import DirichletDivisor.Sladkey.RootBox
 import DirichletDivisor.Sladkey.RightBox
+import DirichletDivisor.Sladkey.SpineBridge
 
 set_option linter.style.whitespace false
 
@@ -261,6 +262,88 @@ theorem rctx_extend (n C : ℕ) (N L Rn : Node) (w : ℕ) (hs : step n C N = .br
     · have hj0 : j = j0 := by omega
       rw [extLe_le A j0 Rn (by omega : j ≤ j0), hj0, hA]
       exact hh
+      
+/-- Basic data at the head of a left chain: a root or a right child. -/
+theorem leftHead_spine_start (n C : ℕ) (N0 : Node)
+    (hhead : LeftHead n C N0) :
+    OffInv n N0 ∧ 0 < N0.F.p ∧ 1 ≤ N0.h := by
+  rcases hhead with hroot | ⟨P, L0, w0, hP, hI, hp⟩
+  · obtain ⟨hI0, hp0, hq0, hw0, hh0⟩ :=
+      rootData_spine_start n N0 hroot
+    exact ⟨hI0, hp0, hh0⟩
+  · have hI0 : OffInv n N0 :=
+      (step_branch_inv n C P L0 N0 w0 hP hI hp).2
+    have hD : 0 < P.F.D :=
+      lt_of_lt_of_le hp P.F.p_lt_D.le
+    have hp0 : 0 < N0.F.p := by
+      have hF := (step_branch_F n C P L0 N0 w0 hP).2
+      rw [hF, Farey.rightChild_p]
+      exact hD
+    have hh0 : 1 ≤ N0.h := by
+      have hpos := step_branch_pos n C P L0 N0 w0 hP
+      omega
+    exact ⟨hI0, hp0, hh0⟩
+
+/-- Basic data at the head of a right chain: a root or a left child. -/
+theorem rightHead_spine_start (n C : ℕ) (N0 : Node)
+    (hhead : RightHead n C N0) :
+    OffInv n N0 ∧ 0 < N0.F.p ∧ 0 < N0.F.q ∧ 1 ≤ N0.w := by
+  rcases hhead with hroot | ⟨P, R0, w0, hP, hI, hp⟩
+  · obtain ⟨hI0, hp0, hq0, hw0, hh0⟩ :=
+      rootData_spine_start n N0 hroot
+    exact ⟨hI0, hp0, hq0, hw0⟩
+  · have hI0 : OffInv n N0 :=
+      (step_branch_inv n C P N0 R0 w0 hP hI hp).1
+    have hF := (step_branch_F n C P N0 R0 w0 hP).1
+    have hp0 : 0 < N0.F.p := by
+      rw [hF, Farey.leftChild_p]
+      exact hp
+    have hD : 0 < P.F.D :=
+      lt_of_lt_of_le hp P.F.p_lt_D.le
+    have hq0 : 0 < N0.F.q := by
+      rw [hF, Farey.leftChild_q]
+      exact hD
+    have hw0 : 1 ≤ N0.w := by
+      have hpos := step_branch_pos n C P N0 R0 w0 hP
+      omega
+    exact ⟨hI0, hp0, hq0, hw0⟩
+
+/-- Root data supplies both spine starting configurations. -/
+theorem rootData_spine_start (n : ℕ) (N0 : Node)
+    (hR : RootData n N0) :
+    OffInv n N0 ∧ 0 < N0.F.p ∧ 0 < N0.F.q ∧
+      1 ≤ N0.w ∧ 1 ≤ N0.h := by
+  obtain ⟨hI, hp, hq, -⟩ := rootData_basic n N0 hR
+  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs1, ht, ht3, hst, hX2,
+    hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hR
+  refine ⟨hI, hp, hq, ?_, ?_⟩
+  · rw [hN]
+    exact hw0
+  · rw [hN]
+    exact hh0
+
+/-- Extract an actual `IsLeftSpine` from a left-chain context. -/
+theorem lctx_spine_data (n C : ℕ) (N : Node)
+    (hctx : LCtx n C 0 N) :
+    ∃ (A Rr : ℕ → Node) (w : ℕ → ℕ) (j0 : ℕ),
+      A j0 = N ∧ LeftHead n C (A 0) ∧ IsLeftSpine n A j0 := by
+  rcases hctx with ⟨A, Rr, w, j0, -, hA, hhead, hst, -⟩
+  obtain ⟨hI0, hp0, hh0⟩ :=
+    leftHead_spine_start n C (A 0) hhead
+  exact ⟨A, Rr, w, j0, hA, hhead,
+    isLeftSpine_of_chain n C j0 A Rr w hI0 hp0 hh0 hst⟩
+
+/-- Extract an actual `IsRightSpine` from a right-chain context. -/
+theorem rctx_spine_data (n C : ℕ) (N : Node)
+    (hctx : RCtx n C 0 N) :
+    ∃ (A Ls : ℕ → Node) (w : ℕ → ℕ) (j0 : ℕ),
+      A j0 = N ∧ RightHead n C (A 0) ∧ IsRightSpine n A j0 := by
+  rcases hctx with ⟨A, Ls, w, j0, -, hA, hhead, hst, -⟩
+  obtain ⟨hI0, hp0, hq0, hw0⟩ :=
+    rightHead_spine_start n C (A 0) hhead
+  exact ⟨A, Ls, w, j0, hA, hhead,
+    isRightSpine_of_chain n C j0 A Ls w hI0 hp0 hq0 hw0 hst⟩
+
 
 /-! ### The box facts at one node, and the induction -/
 
