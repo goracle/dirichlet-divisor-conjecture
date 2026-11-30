@@ -384,6 +384,61 @@ theorem dl_right_spine_hKA_of_two_generation_entry
   exact dl_right_spine_hKA_of_endpoint
     n hn_pos N S t c ht ht3 hc0 hc_small
     hqpEnd hmEnd hDEnd hmo0
+    
+
+/--
+Every node in a root tree with root index s ≥ 1 has
+D ≥ 6 and both Farey products positive.
+-/
+theorem dl_nodeF_root_bounds
+    (s : ℕ) (l : List Bool) (hs : 1 ≤ s) :
+    6 ≤ (nodeF (s, l)).D ∧
+    0 < (nodeF (s, l)).p ∧
+    0 < (nodeF (s, l)).q := by
+  have hwalk := dl_farey_walk_mono (rootS s) l
+  have hDroot : 6 ≤ (rootS s).D := by
+    simp [rootS, Farey.D]
+    omega
+  have hDwalk :
+      (rootS s).D ≤ (nodeF (s, l)).D := by
+    simpa [nodeF] using hwalk.2
+  rcases nodeF_inv (s, l) with
+    ⟨ha1, -, ha2, -, hb1, hb2⟩
+  have hb1pos : 0 < (nodeF (s, l)).b1 := by
+    omega
+  have hb2pos : 0 < (nodeF (s, l)).b2 := by
+    omega
+  have ha1pos : 0 < (nodeF (s, l)).a1 := by
+    have hprod : 0 < s * (nodeF (s, l)).b1 :=
+      Nat.mul_pos (by omega) hb1pos
+    omega
+  have ha2pos : 0 < (nodeF (s, l)).a2 := by
+    have hprod : 0 < s * (nodeF (s, l)).b2 :=
+      Nat.mul_pos (by omega) hb2pos
+    omega
+  have hp : 0 < (nodeF (s, l)).p := by
+    simpa [Farey.p] using Nat.mul_pos ha1pos hb1pos
+  have hq : 0 < (nodeF (s, l)).q := by
+    simpa [Farey.q] using Nat.mul_pos ha2pos hb2pos
+  exact ⟨hDroot.trans hDwalk, hp, hq⟩
+
+/--
+Transfer the root-tree bounds to an actual recursion node,
+using its path from the root.
+-/
+theorem dl_pathNode_root_bounds
+    (n C : ℕ) (root : ℕ → Node)
+    (hroot : ∀ s, (root s).F = rootS s)
+    (s : ℕ) (l : List Bool) (P : Node)
+    (hs : 1 ≤ s)
+    (hpath : pathNode n C (root s) l = some P) :
+    6 ≤ P.F.D ∧
+    0 < P.F.p ∧
+    0 < P.F.q := by
+  have hF : P.F = nodeF (s, l) :=
+    pathNode_nodeF n C root hroot (s, l) P hpath
+  rw [hF]
+  exact dl_nodeF_root_bounds s l hs
 
 end Sladkey
 end DirichletDivisor
