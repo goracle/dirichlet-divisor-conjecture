@@ -547,5 +547,42 @@ theorem dl_right_spine_hKA_from_root_path
     n hn_pos N S t c ht ht3 hc0 hc_small
     hqpEnd hmEnd hDEnd hmo0
 
+
+/--
+Left-spine HKA when the spine starts at a root with index s ≥ 7.
+The root's initial product supplies the required lower bound 50.
+-/
+theorem dl_left_root_spine_hKA_of_endpoint
+    (n : ℕ) (hn_pos : 0 < n) (s : ℕ)
+    (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m)
+    (hroot0 : (N 0).F = rootS s)
+    (hs : 7 ≤ s)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c)
+    (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hpqEnd : (N m).F.p ≤ (N m).F.q)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 *
+          Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hsR : (7 : ℝ) ≤ s := by
+    exact_mod_cast hs
+  have hmo0 :
+      50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ) := by
+    rw [hroot0]
+    simp only [rootS, Farey.p, Farey.q]
+    push_cast
+    nlinarith
+  exact dl_left_spine_hKA_of_endpoint
+    n hn_pos N S t c ht ht3 hc0 hc_small
+    hpqEnd hmEnd hDEnd hmo0
+
 end Sladkey
 end DirichletDivisor
