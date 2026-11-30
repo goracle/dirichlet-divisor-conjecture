@@ -440,6 +440,52 @@ theorem dl_pathNode_root_bounds
     pathNode_nodeF n C root hroot (s, l) P hpath
   rw [hF]
   exact dl_nodeF_root_bounds s l hs
+  
+
+set_option maxHeartbeats 800000 in
+/--
+Left-spine HKA with the ancestor bounds obtained from the
+actual root-to-ancestor path.
+-/
+theorem dl_left_spine_hKA_from_root_path
+    (n : ℕ) (hn_pos : 0 < n) (C : ℕ)
+    (root : ℕ → Node)
+    (hroot : ∀ s, (root s).F = rootS s)
+    (s : ℕ) (l : List Bool) (hs : 1 ≤ s)
+    (P L P0 R0 : Node)
+    (hpath : pathNode n C (root s) l = some P)
+    (w1 w2 : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m)
+    (hP : step n C P = .branch w1 L P0)
+    (hP0 : step n C P0 = .branch w2 (N 0) R0)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c)
+    (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hpqEnd : (N m).F.p ≤ (N m).F.q)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 *
+          Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hbounds :
+      6 ≤ P.F.D ∧ 0 < P.F.p ∧ 0 < P.F.q :=
+    dl_pathNode_root_bounds n C root hroot s l P hs hpath
+  have hq : 1 ≤ P.F.q :=
+    Nat.succ_le_of_lt hbounds.2.2
+  exact dl_left_spine_hKA_of_two_generation_entry
+    (n := n) (hn_pos := hn_pos) (C := C)
+    (P := P) (L := L) (P0 := P0) (R0 := R0)
+    (w1 := w1) (w2 := w2) (N := N) (S := S)
+    (hP := hP) (hP0 := hP0)
+    (hD := hbounds.1) (hq := hq)
+    (t := t) (c := c) (ht := ht) (ht3 := ht3)
+    (hc0 := hc0) (hc_small := hc_small)
+    (hpqEnd := hpqEnd) (hmEnd := hmEnd) (hDEnd := hDEnd)
 
 end Sladkey
 end DirichletDivisor
