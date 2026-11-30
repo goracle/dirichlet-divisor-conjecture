@@ -1,0 +1,139 @@
+import DirichletDivisor.Sladkey.Prop6Min
+
+set_option linter.style.whitespace false
+
+/-!
+# Sladkey: the Prop. 5 side conditions `hK`, `hA` from the size hypotheses
+
+For a spine with short product `m = p` (left) / `q` (right) and long product `ℓ`:
+`m ≤ t/10000`, `m·ℓ ≥ 50`, `ℓ³ ≤ (4/25) n` (`ℓ ≤ D_parent`, `κ_parent ≤ 2/5`), `n = t³` give
+
+* `hK : K ≤ (39/250) · √√(m n)`,
+* `hA : 3 + j < (92/100) · √√(m n) / m` whenever `2 m j ≤ K`.
+-/
+
+namespace DirichletDivisor
+namespace Sladkey
+
+theorem hK_core (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K) (hK2 : K ^ 2 = 4 * p * q + 1)
+    (ht : 0 < t) (hn : n = t ^ 3) (hpt : p ≤ t / 10000) (hmo : 50 ≤ p * q)
+    (hq3 : q ^ 3 ≤ 4 / 25 * n) :
+    K ≤ 39 / 250 * Real.sqrt (Real.sqrt (p * n)) := by
+  have hq : 0 < q := by
+    by_contra h
+    push_neg at h
+    nlinarith [mul_nonpos_of_nonneg_of_nonpos hp.le h]
+  have ht3 : 0 < t ^ 3 := pow_pos ht 3
+  have hqt : q ≤ 543 / 1000 * t := by
+    by_contra h
+    push_neg at h
+    have hpos : 0 < q ^ 2 + 543 / 1000 * t * q + (543 / 1000 * t) ^ 2 := by positivity
+    nlinarith [mul_pos (sub_pos.2 h) hpos, hq3, hn]
+  have hK2' : K ^ 2 ≤ 402 / 100 * (p * q) := by nlinarith [hK2, hmo]
+  have s1 : K ^ 4 ≤ (402 / 100 : ℝ) ^ 2 * (p * q) ^ 2 := by
+    have h := pow_le_pow_left₀ (sq_nonneg K) hK2' 2
+    calc K ^ 4 = (K ^ 2) ^ 2 := by ring
+      _ ≤ (402 / 100 * (p * q)) ^ 2 := h
+      _ = (402 / 100 : ℝ) ^ 2 * (p * q) ^ 2 := by ring
+  have s2 : (p * q) ^ 2 ≤ (543 / 1000 : ℝ) ^ 2 * (p ^ 2 * t ^ 2) := by
+    have h := pow_le_pow_left₀ (by positivity : 0 ≤ p * q)
+      (mul_le_mul_of_nonneg_left hqt hp.le) 2
+    calc (p * q) ^ 2 ≤ (p * (543 / 1000 * t)) ^ 2 := h
+      _ = (543 / 1000 : ℝ) ^ 2 * (p ^ 2 * t ^ 2) := by ring
+  have s3 : p ^ 2 * t ^ 2 ≤ 1 / 10000 * (p * t ^ 3) := by
+    have h := mul_le_mul_of_nonneg_left hpt (by positivity : 0 ≤ p * t ^ 2)
+    nlinarith [h]
+  have hpn : 0 < p * n := by rw [hn]; positivity
+  have hy2 : Real.sqrt (Real.sqrt (p * n)) ^ 2 = Real.sqrt (p * n) :=
+    Real.sq_sqrt (Real.sqrt_nonneg _)
+  have hy4 : Real.sqrt (Real.sqrt (p * n)) ^ 4 = p * n := by
+    calc Real.sqrt (Real.sqrt (p * n)) ^ 4 = (Real.sqrt (Real.sqrt (p * n)) ^ 2) ^ 2 := by ring
+      _ = p * n := by rw [hy2, Real.sq_sqrt hpn.le]
+  have hKfin : K ^ 4 ≤ (39 / 250 : ℝ) ^ 4 * (p * n) := by
+    have a1 := mul_le_mul_of_nonneg_left s2 (by positivity : (0 : ℝ) ≤ (402 / 100 : ℝ) ^ 2)
+    have a2 := mul_le_mul_of_nonneg_left s3
+      (by positivity : (0 : ℝ) ≤ (402 / 100 : ℝ) ^ 2 * (543 / 1000 : ℝ) ^ 2)
+    have a3 : 0 ≤ p * t ^ 3 := by positivity
+    rw [hn]
+    nlinarith [s1, a1, a2, a3]
+  by_contra hc
+  push_neg at hc
+  have hy0 : 0 ≤ Real.sqrt (Real.sqrt (p * n)) := Real.sqrt_nonneg _
+  have h4 := pow_lt_pow_left₀ hc (by positivity) (by norm_num : (4 : ℕ) ≠ 0)
+  have e : (39 / 250 * Real.sqrt (Real.sqrt (p * n))) ^ 4 = (39 / 250 : ℝ) ^ 4 * (p * n) := by
+    rw [mul_pow, hy4]
+  rw [e] at h4
+  linarith
+
+theorem hA_core (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t) (hn : n = t ^ 3)
+    (hpt : p ≤ t / 10000) (hj : 2 * p * j ≤ K)
+    (hKb : K ≤ 39 / 250 * Real.sqrt (Real.sqrt (p * n))) :
+    3 + j < 92 / 100 * Real.sqrt (Real.sqrt (p * n)) / p := by
+  have hpn : 0 < p * n := by rw [hn]; positivity
+  have hy2 : Real.sqrt (Real.sqrt (p * n)) ^ 2 = Real.sqrt (p * n) :=
+    Real.sq_sqrt (Real.sqrt_nonneg _)
+  have hy4 : Real.sqrt (Real.sqrt (p * n)) ^ 4 = p * n := by
+    calc Real.sqrt (Real.sqrt (p * n)) ^ 4 = (Real.sqrt (Real.sqrt (p * n)) ^ 2) ^ 2 := by ring
+      _ = p * n := by rw [hy2, Real.sq_sqrt hpn.le]
+  have hypos : 0 < Real.sqrt (Real.sqrt (p * n)) :=
+    Real.sqrt_pos.2 (Real.sqrt_pos.2 hpn)
+  have hy4p : 4 * p ≤ Real.sqrt (Real.sqrt (p * n)) := by
+    by_contra h
+    push_neg at h
+    have h4 := pow_lt_pow_left₀ h hypos.le (by norm_num : (4 : ℕ) ≠ 0)
+    rw [hy4, hn] at h4
+    have ht' : 10000 * p ≤ t := by linarith
+    have h5 : (10000 * p) ^ 3 ≤ t ^ 3 := pow_le_pow_left₀ (by positivity) ht' 3
+    have h6 := mul_le_mul_of_nonneg_left h5 hp.le
+    nlinarith [h6, pow_pos hp 4]
+  rw [lt_div_iff₀ hp]
+  nlinarith [hj, hKb, hy4p, hypos]
+
+/-- `hK` and `hA` for a left spine (the hypotheses of `left_spine_one_strip`). -/
+theorem left_hKA (n : ℕ) (N : ℕ → Node) (S : IsLeftSpine n N) (t : ℝ) (ht : 0 < t)
+    (ht3 : (n : ℝ) = t ^ 3) (hpt : ∀ j, ((N j).F.p : ℝ) ≤ t / 10000)
+    (hmo : ∀ j, 50 ≤ ((N j).F.p : ℝ) * ((N j).F.q : ℝ))
+    (hq3 : ∀ j, ((N j).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (∀ j : ℕ, ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, 3 + (j : ℝ) <
+      92 / 100 * (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) / ((N j).F.p : ℝ))) := by
+  have hK : ∀ j : ℕ, ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+    intro j
+    have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast S.hp j
+    have hKR : (0 : ℝ) < (N j).F.K := by exact_mod_cast (N j).F.K_pos
+    have hK2 : ((N j).F.K : ℝ) ^ 2 = 4 * ((N j).F.p : ℝ) * ((N j).F.q : ℝ) + 1 := by
+      exact_mod_cast (N j).F.K_sq
+    exact hK_core _ _ _ t _ hpR hKR hK2 ht ht3 (hpt j) (hmo j) (hq3 j)
+  refine ⟨hK, fun j => ?_⟩
+  have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast S.hp j
+  have hj : 2 * ((N j).F.p : ℝ) * j ≤ (N j).F.K := by
+    exact_mod_cast left_two_p_j_le n N S j
+  have := hA_core _ _ (j : ℝ) t _ hpR ht ht3 (hpt j) hj (hK j)
+  rwa [mul_div_assoc] at this
+
+/-- `hK` and `hA` for a right spine (the hypotheses of `right_spine_one_strip`). -/
+theorem right_hKA (n : ℕ) (N : ℕ → Node) (S : IsRightSpine n N) (t : ℝ) (ht : 0 < t)
+    (ht3 : (n : ℝ) = t ^ 3) (hqt : ∀ j, ((N j).F.q : ℝ) ≤ t / 10000)
+    (hmo : ∀ j, 50 ≤ ((N j).F.q : ℝ) * ((N j).F.p : ℝ))
+    (hp3 : ∀ j, ((N j).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (∀ j : ℕ, ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, 3 + (j : ℝ) <
+      92 / 100 * (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) / ((N j).F.q : ℝ))) := by
+  have hK : ∀ j : ℕ, ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+    intro j
+    have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast S.hq j
+    have hKR : (0 : ℝ) < (N j).F.K := by exact_mod_cast (N j).F.K_pos
+    have hK2 : ((N j).F.K : ℝ) ^ 2 = 4 * ((N j).F.q : ℝ) * ((N j).F.p : ℝ) + 1 := by
+      have h : ((N j).F.K : ℝ) ^ 2 = 4 * ((N j).F.p : ℝ) * ((N j).F.q : ℝ) + 1 := by
+        exact_mod_cast (N j).F.K_sq
+      linarith
+    exact hK_core _ _ _ t _ hqR hKR hK2 ht ht3 (hqt j) (hmo j) (hp3 j)
+  refine ⟨hK, fun j => ?_⟩
+  have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast S.hq j
+  have hj : 2 * ((N j).F.q : ℝ) * j ≤ (N j).F.K := by
+    exact_mod_cast right_two_q_j_le n N S j
+  have := hA_core _ _ (j : ℝ) t _ hqR ht ht3 (hqt j) hj (hK j)
+  rwa [mul_div_assoc] at this
+
+end Sladkey
+end DirichletDivisor

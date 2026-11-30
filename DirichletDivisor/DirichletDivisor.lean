@@ -115,3 +115,7 @@ import DirichletDivisor.Sladkey.Prop6Left
 import DirichletDivisor.Sladkey.Prop6Eps
 import DirichletDivisor.Sladkey.Prop6Final
 import DirichletDivisor.Sladkey.LamBound
+import DirichletDivisor.Sladkey.Crossing
+import DirichletDivisor.Sladkey.Prop6Big
+import DirichletDivisor.Sladkey.Prop6Min
+import DirichletDivisor.Sladkey.SpineArith
