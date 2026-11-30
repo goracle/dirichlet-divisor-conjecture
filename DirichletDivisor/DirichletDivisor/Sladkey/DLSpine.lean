@@ -486,6 +486,66 @@ theorem dl_left_spine_hKA_from_root_path
     (t := t) (c := c) (ht := ht) (ht3 := ht3)
     (hc0 := hc0) (hc_small := hc_small)
     (hpqEnd := hpqEnd) (hmEnd := hmEnd) (hDEnd := hDEnd)
+    
+
+set_option maxHeartbeats 800000 in
+/--
+Right-spine HKA with the ancestor bounds obtained from the
+actual root-to-ancestor path.
+-/
+theorem dl_right_spine_hKA_from_root_path
+    (n : ℕ) (hn_pos : 0 < n) (C : ℕ)
+    (root : ℕ → Node)
+    (hroot : ∀ s, (root s).F = rootS s)
+    (s : ℕ) (l : List Bool) (hs : 1 ≤ s)
+    (P L0 P0 R : Node)
+    (hpath : pathNode n C (root s) l = some P)
+    (w1 w2 : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m)
+    (hP : step n C P = .branch w1 P0 R)
+    (hP0 : step n C P0 = .branch w2 L0 (N 0))
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c)
+    (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hqpEnd : (N m).F.q ≤ (N m).F.p)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 *
+          Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  have hbounds :
+      6 ≤ P.F.D ∧ 0 < P.F.p ∧ 0 < P.F.q :=
+    dl_pathNode_root_bounds n C root hroot s l P hs hpath
+  have hp : 1 ≤ P.F.p :=
+    Nat.succ_le_of_lt hbounds.2.1
+  have hP0F :
+      P0.F = P.F.leftChild :=
+    (step_branch_F n C P P0 R w1 hP).1
+  have hN0F :
+      (N 0).F = P0.F.rightChild :=
+    (step_branch_F n C P0 L0 (N 0) w2 hP0).2
+  have hmoNat :=
+    dl_right_two_child_product P.F hbounds.1 hp
+  have hmoNat' :
+      50 ≤ P.F.leftChild.rightChild.q *
+        P.F.leftChild.rightChild.p := by
+    calc
+      50 ≤ P.F.leftChild.rightChild.p *
+        P.F.leftChild.rightChild.q := hmoNat
+      _ = P.F.leftChild.rightChild.q *
+        P.F.leftChild.rightChild.p := Nat.mul_comm _ _
+  have hmo0 :
+      50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ) := by
+    rw [hN0F, hP0F]
+    exact_mod_cast hmoNat'
+  exact dl_right_spine_hKA_of_endpoint
+    n hn_pos N S t c ht ht3 hc0 hc_small
+    hqpEnd hmEnd hDEnd hmo0
 
 end Sladkey
 end DirichletDivisor
