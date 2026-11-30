@@ -411,11 +411,11 @@ theorem dl_nodeF_root_bounds
   have ha1pos : 0 < (nodeF (s, l)).a1 := by
     have hprod : 0 < s * (nodeF (s, l)).b1 :=
       Nat.mul_pos (by omega) hb1pos
-    omega
+    exact lt_of_lt_of_le hprod ha1
   have ha2pos : 0 < (nodeF (s, l)).a2 := by
     have hprod : 0 < s * (nodeF (s, l)).b2 :=
       Nat.mul_pos (by omega) hb2pos
-    omega
+    exact lt_of_lt_of_le hprod ha2
   have hp : 0 < (nodeF (s, l)).p := by
     simpa [Farey.p] using Nat.mul_pos ha1pos hb1pos
   have hq : 0 < (nodeF (s, l)).q := by
