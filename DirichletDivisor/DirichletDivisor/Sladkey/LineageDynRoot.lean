@@ -27,7 +27,7 @@ namespace Sladkey
 theorem e_hi_root (X δ e0 : ℝ) (hX : 5 ≤ X) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
     (h : X ^ 2 * (e0 - 1) ≤ 1002 / 1000 * δ ^ 2) : e0 ≤ 1041 / 1000 := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have hX2 : 25 ≤ X ^ 2 := by nlinarith
   have hδsq : δ ^ 2 ≤ 1 := by nlinarith
   have h1 := mul_le_mul_of_nonneg_right hX2 (by linarith : (0 : ℝ) ≤ e0 - 1)
@@ -41,9 +41,9 @@ theorem gA_root (X δ e0 j : ℝ) (hX : 5 ≤ X) (hδ0 : 0 ≤ δ) (hδ1 : δ �
   · have : (j + 1) * (e0 - 1) ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
     linarith
-  · push_neg at he
+  · push Not at he
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have hX2 : 25 ≤ X ^ 2 := by nlinarith
     have hP : 0 ≤ (j + 1) * (e0 - 1) := mul_nonneg (by linarith) (by linarith)
     have h1 : X ^ 2 * ((j + 1) * (e0 - 1)) ≤ (j + 1) * (1002 / 1000 * δ ^ 2) := by
@@ -58,14 +58,15 @@ theorem gA_root (X δ e0 j : ℝ) (hX : 5 ≤ X) (hδ0 : 0 ≤ δ) (hδ1 : δ �
           mul_le_mul_of_nonneg_right (by linarith) hδ0
         linarith
       nlinarith [a1]
+    have hc' : δ < (j + 1) * (e0 - 1) := by linarith
     have h3 : X ^ 2 * δ ≤ X ^ 2 * ((j + 1) * (e0 - 1)) :=
-      mul_le_mul_of_nonneg_left hc.le (by positivity)
+      mul_le_mul_of_nonneg_left hc'.le (by positivity)
     have h4 : 0 ≤ δ * (X ^ 2 - 1002 / 1000 * (1 + 1613 / 10000 * X)) :=
       mul_nonneg hδ0 (by nlinarith)
     have h5 : X ^ 2 * ((j + 1) * (e0 - 1)) ≤ 1002 / 1000 * (1 + 1613 / 10000 * X) * δ :=
       h1.trans h2
     have h6 : X ^ 2 * δ < X ^ 2 * ((j + 1) * (e0 - 1)) := by
-      have := mul_lt_mul_of_pos_left hc (by positivity : (0 : ℝ) < X ^ 2)
+      have := mul_lt_mul_of_pos_left hc' (by positivity : (0 : ℝ) < X ^ 2)
       exact this
     nlinarith [h4, h5, h6]
 
@@ -76,7 +77,7 @@ theorem s0_small_root (X s0 μ0 : ℝ) (hX : 5 ≤ X) (hs0 : 0 ≤ s0) (hs1 : s0
   have h5 : 5 * s0 ≤ X * s0 := mul_le_mul_of_nonneg_right hX hs0
   have h1 : s0 ≤ 426 / 1000 := by
     by_contra h
-    push_neg at h
+    push Not at h
     nlinarith [mul_nonneg (sub_nonneg.2 h.le) (sub_nonneg.2 hs1.le)]
   have h2 : s0 ^ 2 ≤ 363 / 2000 :=
     calc s0 ^ 2 ≤ (426 / 1000 : ℝ) ^ 2 := pow_le_pow_left₀ hs0 h1 2
@@ -86,7 +87,7 @@ theorem s0_small_root (X s0 μ0 : ℝ) (hX : 5 ≤ X) (hs0 : 0 ≤ s0) (hs1 : s0
   linarith
 
 /-- Case B/C bound: first strip at `j₁` (`μ₀ ≤ j₁`), `j₁ < j ≤ 0.1613 X`. -/
-theorem gb_root (X s0 δ μ0 : ℝ) (j1 j : ℕ) (hX : 5 ≤ X) (hs0 : 0 ≤ s0) (hs1 : s0 < 1)
+theorem gb_root (X s0 δ μ0 : ℝ) (j1 j : ℕ) (_hX : 5 ≤ X) (hs0 : 0 ≤ s0) (hs1 : s0 < 1)
     (hδ : 0 ≤ δ) (hμ0 : X * s0 - 2 - s0 ^ 2 / 2 ≤ μ0) (hf : μ0 ≤ j1) (hj1 : j1 < j)
     (hjL : (j : ℝ) ≤ 1613 / 10000 * X) :
     (s0 ^ 2 - 1 - δ) + j * s0 ^ 2 - j1 ≤ 0 := by
@@ -96,7 +97,7 @@ theorem gb_root (X s0 δ μ0 : ℝ) (j1 j : ℕ) (hX : 5 ≤ X) (hs0 : 0 ≤ s0)
   have hXs : X * s0 ≤ j1 + 5 / 2 := by nlinarith
   have hs : s0 ≤ 4613 / 10000 := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have := mul_lt_mul_of_pos_left hcon (by linarith : (0 : ℝ) < X)
     nlinarith
   have hjs : ((j : ℝ) + 1) * s0 ≤ 4613 / 10000 + 1613 / 10000 * (j1 + 5 / 2) := by
@@ -168,14 +169,14 @@ theorem lineage_gw_le_root (X δ e0 s0 μ0 : ℝ) (M : ℕ) (g μ ε k : ℕ →
           have hjLj : (j : ℝ) ≤ 1613 / 10000 * X := hjbound j (by omega)
           have he1 : e0 < 1 := by
             by_contra hcon
-            push_neg at hcon
+            push Not at hcon
             have hs1 : 1 ≤ s0 := by
-              by_contra h; push_neg at h; nlinarith
+              by_contra h; push Not at h; nlinarith
             have h3 : X ≤ X * s0 := by nlinarith
             rw [hμjeq] at hμle
             linarith
           have hs1 : s0 < 1 := by
-            by_contra h; push_neg at h; nlinarith
+            by_contra h; push Not at h; nlinarith
           have hε1 := hεf j hj hfj
           have hμ1 := hμf j hj hfj
           have hg1 := hg j hj
@@ -190,9 +191,9 @@ theorem lineage_gw_le_root (X δ e0 s0 μ0 : ℝ) (M : ℕ) (g μ ε k : ℕ →
               refine ⟨h0, ?_⟩
               have hμ00le : μ0 ≤ 0 := by rw [h0] at hμ0j; simpa using hμ0j
               have hsm := s0_small_root X s0 μ0 hX hs0 hs1 hμ0' hμ00le
-              rw [hμ1, hεj, hμjeq, h0, hk1]
-              push_cast
-              linarith [hsm.2]
+              have hj0 : (j : ℝ) = 0 := by exact_mod_cast h0
+              rw [hμ1, hεj, hμjeq]
+              linarith [hsm.2, hk1, hkj, hj0]
             · right
               refine ⟨h0, ?_⟩
               have hμj1' := hμj1 h0
@@ -202,7 +203,7 @@ theorem lineage_gw_le_root (X δ e0 s0 μ0 : ℝ) (M : ℕ) (g μ ε k : ℕ →
           have hμ1 := hμn j hj hfj
           have hg1 := hg j hj
           have hμpos : 0 < μ j := by
-            by_contra h; push_neg at h
+            by_contra h; push Not at h
             exact hfj ((hfire j hj hgj).2 h)
           have hgeq : g (j + 1) = (e0 - 1 - δ) + ((j + 1 : ℕ) : ℝ) * (e0 - 1) := by
             rw [hg1, hε1, hgjeq, hεj]; push_cast; ring
@@ -223,7 +224,7 @@ theorem lineage_gw_le_root (X δ e0 s0 μ0 : ℝ) (M : ℕ) (g μ ε k : ℕ →
           rcases hBc with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · have hμ00le : μ0 ≤ 0 := by rw [h1] at hμ0j1; simpa using hμ0j1
             have hs1 : s0 < 1 := by
-              by_contra h; push_neg at h; nlinarith
+              by_contra h; push Not at h; nlinarith
             have hsm := s0_small_root X s0 μ0 hX hs0 hs1 hμ0' hμ00le
             have hR := hRf2 e0 (by rw [he0]; positivity) (by rw [he0]; exact hsm.1)
             linarith
@@ -234,7 +235,7 @@ theorem lineage_gw_le_root (X δ e0 s0 μ0 : ℝ) (M : ℕ) (g μ ε k : ℕ →
         have hμ1 := hμn j hj hfj
         have hg1 := hg j hj
         have hs1 : s0 < 1 := by
-          by_contra h; push_neg at h; nlinarith
+          by_contra h; push Not at h; nlinarith
         have hgeq : g (j + 1) = (e0 - 1 - δ) + ((j + 1 : ℕ) : ℝ) * e0 - j1 := by
           rw [hg1, hε1, hgjeq, hεj]; push_cast; ring
         refine ⟨?_, Or.inr ⟨j1, by omega, hμ0j1, he1, by rw [hε1, hεj], hgeq, ?_⟩⟩
