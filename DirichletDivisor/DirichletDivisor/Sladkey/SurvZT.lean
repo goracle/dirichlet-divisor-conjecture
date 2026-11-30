@@ -91,7 +91,7 @@ theorem zT_ge_9000 (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht : 0 < t)
 /-- Test (a) for a small-`D` node: the code's `u₄ ≤ 0` fallback does not fire. -/
 theorem not_u4Left_of_small (n : ℕ) (N2 : Node) (t c : ℝ) (hp : 0 < N2.F.p) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 10000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
-    (he : eps1 n N2 ≤ 7 / 2) :
+    (he : eps1 n N2 ≤ 15 / 2) :
     ¬ ((N2.u4Raw n : ℤ) - N2.c1 ≤ 0) :=
   not_u4Left n N2 (lt_of_lt_of_le hp N2.F.p_lt_D.le) he (zT_ge_9000 N2.F n t c hp ht ht3 hc hD)
 

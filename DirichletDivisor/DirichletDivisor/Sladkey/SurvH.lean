@@ -54,7 +54,7 @@ theorem gap_p_ge_9000 (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht : 0 <
 theorem h_gt_v6_right (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hc : c ≤ 1 / 10000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
-    (he1 : eps1 n N2 ≤ 7 / 2) (hg : -2 < gOf n N2)
+    (he1 : eps1 n N2 ≤ 15 / 2) (hg : -2 < gOf n N2)
     (u4 v4 : ℕ) (hu4 : u4 + N2.c1 = N2.u4Raw n)
     (hv4 : (v4 : ℤ) = N2.Vfloor n u4) :
     u4 + v4 < N2.h := by

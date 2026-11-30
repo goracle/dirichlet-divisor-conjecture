@@ -12,7 +12,7 @@ return `∃ w L R, step n C M = .branch w L R`, i.e. exactly the `hbr` shape of 
 
 Inputs still to be produced by the induction (not proved here):
 * `OffInv n (postStrip n M)`, `0 < p`, `0 < q`, side (`p < q` left child / `q < p` right child or root);
-* `eps1 ≤ 7/2`, `eps2 ≤ 15/2` after `postStrip` (Props 5, 6);
+* `eps1 ≤ 15/2`, `eps2 ≤ 15/2` after `postStrip` (Props 5, 6);
 * `C < w`, `C < h` after `postStrip` (non-terminal, `Prop6Min`);
 * `g`/`g_w` lower bounds (`-1 < gwOf`, `-3 - j < gOf` left; `-2 < gOf`, `-2 - j < gwOf` right).
 -/
@@ -25,7 +25,7 @@ theorem branch_of_inputs_left (n C : ℕ) (M : Node) (t c : ℝ)
     (hp : 0 < (postStrip n M).F.p) (hq : 0 < (postStrip n M).F.q)
     (hpq : (postStrip n M).F.p < (postStrip n M).F.q) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 10000) (hD : (M.F.D : ℝ) ≤ 9 * c * t)
-    (he1 : eps1 n (postStrip n M) ≤ 7 / 2) (he2 : eps2 n (postStrip n M) ≤ 15 / 2)
+    (he1 : eps1 n (postStrip n M) ≤ 15 / 2) (he2 : eps2 n (postStrip n M) ≤ 15 / 2)
     (hwC : C < (postStrip n M).w) (hhC : C < (postStrip n M).h)
     (hgw : -1 < gwOf n (postStrip n M))
     (j mh : ℝ) (hj : 40 * j ≤ mh) (hmh40 : 40 < mh)
@@ -47,7 +47,7 @@ theorem branch_of_inputs_right (n C : ℕ) (M : Node) (t c : ℝ)
     (hp : 0 < (postStrip n M).F.p) (hq : 0 < (postStrip n M).F.q)
     (hqp : (postStrip n M).F.q < (postStrip n M).F.p) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 10000) (hD : (M.F.D : ℝ) ≤ 9 * c * t)
-    (he1 : eps1 n (postStrip n M) ≤ 7 / 2) (he2 : eps2 n (postStrip n M) ≤ 15 / 2)
+    (he1 : eps1 n (postStrip n M) ≤ 15 / 2) (he2 : eps2 n (postStrip n M) ≤ 15 / 2)
     (hwC : C < (postStrip n M).w) (hhC : C < (postStrip n M).h)
     (hg : -2 < gOf n (postStrip n M))
     (j mw : ℝ) (hj : 40 * j ≤ mw) (hmw40 : 40 < mw)

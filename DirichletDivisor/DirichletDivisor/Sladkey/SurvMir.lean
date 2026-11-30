@@ -171,7 +171,7 @@ theorem gap_p_sharp (F : Farey) (n : ℕ) (hp : 0 < F.p) (hn : 0 < n) (hpq : F.p
 theorem w_gt_u7_right (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (hqp : N2.F.q < N2.F.p) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 10000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
-    (he1 : eps1 n N2 ≤ 7 / 2) (j mw : ℝ) (hj : 40 * j ≤ mw) (hmw40 : 40 < mw)
+    (he1 : eps1 n N2 ≤ 15 / 2) (j mw : ℝ) (hj : 40 * j ≤ mw) (hmw40 : 40 < mw)
     (hmw : mw * ((N2.F.K : ℝ) + Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
       Real.sqrt ((n : ℝ) / (N2.F.q : ℝ)))
     (hgw : -2 - j < gwOf n N2)
@@ -228,7 +228,7 @@ theorem w_gt_u7_right (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
 theorem h_gt_v6_left (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hpq : N2.F.p < N2.F.q) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hc : c ≤ 1 / 10000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
-    (he1 : eps1 n N2 ≤ 7 / 2) (j mh : ℝ) (hj : 40 * j ≤ mh) (hmh40 : 40 < mh)
+    (he1 : eps1 n N2 ≤ 15 / 2) (j mh : ℝ) (hj : 40 * j ≤ mh) (hmh40 : 40 < mh)
     (hmh : mh * ((N2.F.K : ℝ) + Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
       Real.sqrt ((n : ℝ) / (N2.F.p : ℝ)))
     (hg : -3 - j < gOf n N2)

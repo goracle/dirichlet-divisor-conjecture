@@ -104,7 +104,7 @@ theorem gap_q_ge_9000 (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 0 <
 theorem w_gt_u7_left (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hc : c ≤ 1 / 10000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
-    (he1 : eps1 n N2 ≤ 7 / 2) (hgw : -1 < gwOf n N2)
+    (he1 : eps1 n N2 ≤ 15 / 2) (hgw : -1 < gwOf n N2)
     (u4 v5 : ℕ) (hu4 : u4 + N2.c1 = N2.u4Raw n)
     (hv5 : (v5 : ℤ) = N2.Vfloor n (u4 + 1)) :
     u4 + 1 + v5 < N2.w := by

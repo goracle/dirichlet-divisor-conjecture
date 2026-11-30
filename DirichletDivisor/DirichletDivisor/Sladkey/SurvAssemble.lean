@@ -16,7 +16,7 @@ set_option linter.style.whitespace false
 * `surv_of_branch`          : if every path node in `A` (`m ≤ ct`, `D ≤ 9ct`) is a branch, then
   `Surv` (the hypothesis of `hDL_of_survival`) holds.
 
-What remains for `Surv` is to supply the per-node inputs (`ε₁ ≤ 7/2`, `ε₂ ≤ 15/2`, the `g`/`g_w`
+What remains for `Surv` is to supply the per-node inputs (`ε₁ ≤ 15/2`, `ε₂ ≤ 15/2`, the `g`/`g_w`
 ranges, `C <` sides) for every path node in `A`; that is the spine induction.
 -/
 
@@ -37,7 +37,7 @@ theorem step_eq_stepCore (n C : ℕ) (M : Node) (hw : 0 < (postStrip n M).w)
 theorem stepCore_branch_left (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (hpq : N2.F.p < N2.F.q) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 10000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
-    (he1 : eps1 n N2 ≤ 7 / 2) (he2 : eps2 n N2 ≤ 15 / 2)
+    (he1 : eps1 n N2 ≤ 15 / 2) (he2 : eps2 n N2 ≤ 15 / 2)
     (hwC : C < N2.w) (hhC : C < N2.h)
     (hgw : -1 < gwOf n N2)
     (j mh : ℝ) (hj : 40 * j ≤ mh) (hmh40 : 40 < mh)
@@ -65,7 +65,7 @@ theorem stepCore_branch_left (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n 
 theorem stepCore_branch_right (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (hqp : N2.F.q < N2.F.p) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 10000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
-    (he1 : eps1 n N2 ≤ 7 / 2) (he2 : eps2 n N2 ≤ 15 / 2)
+    (he1 : eps1 n N2 ≤ 15 / 2) (he2 : eps2 n N2 ≤ 15 / 2)
     (hwC : C < N2.w) (hhC : C < N2.h)
     (hg : -2 < gOf n N2)
     (j mw : ℝ) (hj : 40 * j ≤ mw) (hmw40 : 40 < mw)
