@@ -1,0 +1,238 @@
+import DirichletDivisor.Sladkey.DL
+import DirichletDivisor.Sladkey.SpineBridge
+
+set_option linter.style.whitespace false
+
+namespace DirichletDivisor
+namespace Sladkey
+
+/-- Along repeated children in one direction, both `m` and `D` are nondecreasing. -/
+theorem dl_chain_mono
+    (G : ℕ → Farey) (m : ℕ) (side : Bool)
+    (hstep : ∀ j, j < m → G (j + 1) = (G j).child side) :
+    ∀ j k, j ≤ k → k ≤ m →
+      (G j).m ≤ (G k).m ∧ (G j).D ≤ (G k).D := by
+  intro j k
+  induction k with
+  | zero =>
+      intro hj hk
+      have hj0 : j = 0 := by omega
+      subst j
+      exact ⟨le_rfl, le_rfl⟩
+  | succ k ih =>
+      intro hj hk
+      by_cases hjk : j ≤ k
+      · have hprev := ih hjk (by omega)
+        have hnext :
+            (G k).m ≤ (G (k + 1)).m ∧
+            (G k).D ≤ (G (k + 1)).D := by
+          rw [hstep k (by omega)]
+          exact dl_farey_child_mono (G k) side
+        exact ⟨hprev.1.trans hnext.1, hprev.2.trans hnext.2⟩
+      · have hjEq : j = k + 1 := by omega
+        subst j
+        exact ⟨le_rfl, le_rfl⟩
+
+/--
+Small `(m,D)` at the endpoint of a one-direction Farey chain
+propagates to every preceding node, including the curvature bound.
+-/
+theorem dl_chain_small_curvature
+    (n : ℕ) (t c : ℝ) (G : ℕ → Farey) (m : ℕ) (side : Bool)
+    (hstep : ∀ j, j < m → G (j + 1) = (G j).child side)
+    (hDpos : ∀ j, j ≤ m → 0 < (G j).D)
+    (ht : 0 < t) (hn : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hmEnd : ((G m).m : ℝ) ≤ c * t)
+    (hDEnd : ((G m).D : ℝ) ≤ 9 * c * t) :
+    ∀ j, j ≤ m →
+      ((G j).m : ℝ) ≤ c * t ∧
+      ((G j).D : ℝ) ≤ 9 * c * t ∧
+      ((G j).D : ℝ) ≤
+        (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / ((G j).D : ℝ)) := by
+  intro j hj
+  have hmono := dl_chain_mono G m side hstep j m hj le_rfl
+  have hmcast : ((G j).m : ℝ) ≤ ((G m).m : ℝ) := by
+    exact_mod_cast hmono.1
+  have hDcast : ((G j).D : ℝ) ≤ ((G m).D : ℝ) := by
+    exact_mod_cast hmono.2
+  have hmj : ((G j).m : ℝ) ≤ c * t := hmcast.trans hmEnd
+  have hDj : ((G j).D : ℝ) ≤ 9 * c * t := hDcast.trans hDEnd
+  have hcurv := small_D_curvature n t c (G j).D
+    ht hn hc0 hc_small (hDpos j hj) hDj
+  exact ⟨hmj, hDj, hcurv⟩
+
+/-- Farey data of consecutive nodes on a left spine follow left children. -/
+theorem dl_left_spine_F_step
+    (n : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m) :
+    ∀ j, j < m →
+      (N (j + 1)).F = (N j).F.leftChild := by
+  intro j hj
+  obtain ⟨u, v, hv, hN⟩ := S.step j hj
+  rw [hN]
+  simp [Node.child1, postStrip_F]
+
+/-- Farey data of consecutive nodes on a right spine follow right children. -/
+theorem dl_right_spine_F_step
+    (n : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m) :
+    ∀ j, j < m →
+      (N (j + 1)).F = (N j).F.rightChild := by
+  intro j hj
+  obtain ⟨u, v, hu, hN⟩ := S.step j hj
+  rw [hN]
+  simp [Node.child2, postStrip_F]
+
+/-- Small `(m,D)` at the end of a left spine gives curvature at every spine node. -/
+theorem dl_left_spine_curvature_of_endpoint
+    (n : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m)
+    (t c : ℝ) (ht : 0 < t) (hn : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    ∀ j, j ≤ m →
+      ((N j).F.m : ℝ) ≤ c * t ∧
+      ((N j).F.D : ℝ) ≤ 9 * c * t ∧
+      ((N j).F.D : ℝ) ≤
+        (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / ((N j).F.D : ℝ)) := by
+  have hstep :
+      ∀ j, j < m →
+        (N (j + 1)).F = (N j).F.child false := by
+    intro j hj
+    rw [dl_left_spine_F_step n N S j hj]
+    rfl
+  have hDpos : ∀ j, j ≤ m → 0 < (N j).F.D := by
+    intro j hj
+    exact lt_of_lt_of_le (S.hp j hj) ((N j).F.p_lt_D.le)
+  exact dl_chain_small_curvature n t c
+    (fun j => (N j).F) m false hstep hDpos
+    ht hn hc0 hc_small hmEnd hDEnd
+
+/-- Small `(m,D)` at the end of a right spine gives curvature at every spine node. -/
+theorem dl_right_spine_curvature_of_endpoint
+    (n : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m)
+    (t c : ℝ) (ht : 0 < t) (hn : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    ∀ j, j ≤ m →
+      ((N j).F.m : ℝ) ≤ c * t ∧
+      ((N j).F.D : ℝ) ≤ 9 * c * t ∧
+      ((N j).F.D : ℝ) ≤
+        (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / ((N j).F.D : ℝ)) := by
+  have hstep :
+      ∀ j, j < m →
+        (N (j + 1)).F = (N j).F.child true := by
+    intro j hj
+    rw [dl_right_spine_F_step n N S j hj]
+    rfl
+  have hDpos : ∀ j, j ≤ m → 0 < (N j).F.D := by
+    intro j hj
+    exact lt_of_lt_of_le (S.hq j hj) ((N j).F.q_lt_D.le)
+  exact dl_chain_small_curvature n t c
+    (fun j => (N j).F) m true hstep hDpos
+    ht hn hc0 hc_small hmEnd hDEnd
+
+/--
+Left-spine H1R entry estimates, with curvature supplied by the endpoint
+small-`D` bound. The endpoint orientation identifies `m` with `p`.
+-/
+theorem dl_left_spine_hKA_of_endpoint
+    (n : ℕ) (hn_pos : 0 < n)
+    (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hpqEnd : (N m).F.p ≤ (N m).F.q)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t)
+    (hmo0 : 50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ)) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hpconst : ∀ j, j ≤ m → (N j).F.p = (N 0).F.p := by
+    intro j
+    induction j with
+    | zero =>
+        intro hj
+        rfl
+    | succ j ih =>
+        intro hj
+        have hF := dl_left_spine_F_step n N S j (by omega)
+        rw [hF, Farey.leftChild_p]
+        exact ih (by omega)
+  have hmEq : (N m).F.m = (N m).F.p := by
+    unfold Farey.m
+    exact min_eq_left hpqEnd
+  have hct : c * t ≤ t / 10000 := by
+    nlinarith [hc_small, ht]
+  have hpt0 : ((N 0).F.p : ℝ) ≤ t / 10000 := by
+    calc
+      ((N 0).F.p : ℝ) = ((N m).F.p : ℝ) := by
+        exact_mod_cast (hpconst m le_rfl).symm
+      _ = ((N m).F.m : ℝ) := by
+        exact_mod_cast hmEq.symm
+      _ ≤ c * t := hmEnd
+      _ ≤ t / 10000 := hct
+  have hcurv := dl_left_spine_curvature_of_endpoint
+    n N S t c ht ht3 hc0 hc_small hmEnd hDEnd
+  exact left_hKA_entry n hn_pos N S t ht ht3 hpt0 hmo0
+    (fun j hj => (hcurv j hj).2.2)
+
+/--
+Right-spine H1R entry estimates, with curvature supplied by the endpoint
+small-`D` bound. The endpoint orientation identifies `m` with `q`.
+-/
+theorem dl_right_spine_hKA_of_endpoint
+    (n : ℕ) (hn_pos : 0 < n)
+    (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hqpEnd : (N m).F.q ≤ (N m).F.p)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t)
+    (hmo0 : 50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ)) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  have hqconst : ∀ j, j ≤ m → (N j).F.q = (N 0).F.q := by
+    intro j
+    induction j with
+    | zero =>
+        intro hj
+        rfl
+    | succ j ih =>
+        intro hj
+        have hF := dl_right_spine_F_step n N S j (by omega)
+        rw [hF, Farey.rightChild_q]
+        exact ih (by omega)
+  have hmEq : (N m).F.m = (N m).F.q := by
+    unfold Farey.m
+    exact min_eq_right hqpEnd
+  have hct : c * t ≤ t / 10000 := by
+    nlinarith [hc_small, ht]
+  have hqt0 : ((N 0).F.q : ℝ) ≤ t / 10000 := by
+    calc
+      ((N 0).F.q : ℝ) = ((N m).F.q : ℝ) := by
+        exact_mod_cast (hqconst m le_rfl).symm
+      _ = ((N m).F.m : ℝ) := by
+        exact_mod_cast hmEq.symm
+      _ ≤ c * t := hmEnd
+      _ ≤ t / 10000 := hct
+  have hcurv := dl_right_spine_curvature_of_endpoint
+    n N S t c ht ht3 hc0 hc_small hmEnd hDEnd
+  exact right_hKA_entry n hn_pos N S t ht ht3 hqt0 hmo0
+    (fun j hj => (hcurv j hj).2.2)
+
+end Sladkey
+end DirichletDivisor
