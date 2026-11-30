@@ -55,6 +55,69 @@ theorem hDL_of_m_or_D_large
     exact lt_of_lt_of_le hm (by exact_mod_cast hmd)
   · have hct : 0 < c * t := mul_pos hc ht
     linarith
+    
+
+
+/-- Small determinant implies the curvature hypothesis used by H1R. -/
+theorem small_D_curvature
+    (n : ℕ) (t c : ℝ) (D : ℕ)
+    (ht : 0 < t) (hn : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hDpos : 0 < D) (hD : (D : ℝ) ≤ 9 * c * t) :
+    (D : ℝ) ≤ (2 / 5 : ℝ) *
+      Real.sqrt ((n : ℝ) / (D : ℝ)) := by
+  have hDposR : (0 : ℝ) < (D : ℝ) := by
+    exact_mod_cast hDpos
+  have hc9 : 9 * c ≤ (9 / 10000 : ℝ) := by
+    nlinarith [hc_small]
+  have hcoef : (9 * c) ^ 3 ≤ (4 / 25 : ℝ) := by
+    calc
+      (9 * c) ^ 3 ≤ (9 / 10000 : ℝ) ^ 3 :=
+        pow_le_pow_left₀ (by positivity) hc9 3
+      _ ≤ 4 / 25 := by norm_num
+  have hcube : (D : ℝ) ^ 3 ≤ (4 / 25 : ℝ) * (n : ℝ) := by
+    calc
+      (D : ℝ) ^ 3 ≤ (9 * c * t) ^ 3 :=
+        pow_le_pow_left₀ (Nat.cast_nonneg D) hD 3
+      _ = (9 * c) ^ 3 * t ^ 3 := by ring
+      _ ≤ (4 / 25 : ℝ) * t ^ 3 :=
+        mul_le_mul_of_nonneg_right hcoef (by positivity)
+      _ = (4 / 25 : ℝ) * (n : ℝ) := by rw [← hn]
+  have hsq : ((5 / 2 : ℝ) * D) ^ 2 ≤
+      (n : ℝ) / (D : ℝ) := by
+    rw [le_div_iff₀ hDposR]
+    nlinarith [hcube]
+  by_contra hnot
+  have hlt : (2 / 5 : ℝ) *
+      Real.sqrt ((n : ℝ) / (D : ℝ)) < D :=
+    lt_of_not_ge hnot
+  have hlt' : Real.sqrt ((n : ℝ) / (D : ℝ)) <
+      (5 / 2 : ℝ) * D := by
+    nlinarith
+  have hsq' := mul_self_lt_mul_self
+    (Real.sqrt_nonneg ((n : ℝ) / (D : ℝ))) hlt'
+  have hsqrt_sq :
+      Real.sqrt ((n : ℝ) / (D : ℝ)) *
+          Real.sqrt ((n : ℝ) / (D : ℝ)) =
+        (n : ℝ) / (D : ℝ) := by
+    simpa [pow_two] using
+      (Real.sq_sqrt
+        (show 0 ≤ (n : ℝ) / (D : ℝ) by positivity))
+  nlinarith [hsq, hsqrt_sq, hsq']
+
+/-- Farey-pair version of the small-D curvature bound. -/
+theorem farey_small_D_curvature
+    (n : ℕ) (t c : ℝ) (F : Farey)
+    (ht : 0 < t) (hn : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hp : 0 < F.p)
+    (hD : (F.D : ℝ) ≤ 9 * c * t) :
+    (F.D : ℝ) ≤ (2 / 5 : ℝ) *
+      Real.sqrt ((n : ℝ) / (F.D : ℝ)) := by
+  have hDpos : 0 < F.D :=
+    lt_of_lt_of_le hp F.p_lt_D.le
+  exact small_D_curvature n t c F.D ht hn hc0 hc_small hDpos hD
+
 
 /-- **(DL) from survival.**  `Surv` is `h0_proved` Prop. 3, contraposed: no fallback leaf has
 both `m ≤ c t` and `D ≤ 9 c t`. -/
