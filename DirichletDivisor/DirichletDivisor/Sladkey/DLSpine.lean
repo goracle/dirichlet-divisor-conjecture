@@ -1145,8 +1145,9 @@ theorem dl_left_root_prefix_hKA
         _ ≤ 92 / 100 *
             Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) :=
           mul_le_mul_of_nonneg_left hy (by norm_num)
-    rw [lt_div_iff₀ hpR]
-    nlinarith
+    rw [← mul_div_assoc, lt_div_iff₀ hpR]
+    nlinarith [hprod, hLarge]
+  exact ⟨hK, hA⟩
 
 
 set_option maxHeartbeats 800000 in
@@ -1276,8 +1277,9 @@ theorem dl_right_root_prefix_hKA
         _ ≤ 92 / 100 *
             Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) :=
           mul_le_mul_of_nonneg_left hy (by norm_num)
-    rw [lt_div_iff₀ hqR]
-    nlinarith
+    rw [← mul_div_assoc, lt_div_iff₀ hqR]
+    nlinarith [hprod, hLarge]
+  exact ⟨hK, hA⟩
 
 
 set_option maxHeartbeats 800000 in
@@ -1395,8 +1397,10 @@ theorem dl_right_root_spine_hKA_of_endpoint_all
         50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ) := by
       rw [hroot0]
       simp only [rootS, Farey.q, Farey.p]
+      have hmoR : (50 : ℝ) ≤ (s : ℝ) * ((s : ℝ) + 1) := by
+        exact_mod_cast hmoNat
       push_cast
-      exact_mod_cast hmoNat
+      nlinarith [hmoR]
     exact dl_right_spine_hKA_of_endpoint
       n hn_pos N S t c ht ht3 hc0 hc_small
       hqpEnd hmEnd hDEnd hmo0
