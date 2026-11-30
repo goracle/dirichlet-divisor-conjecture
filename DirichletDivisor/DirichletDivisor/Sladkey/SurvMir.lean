@@ -10,13 +10,14 @@ The two "long-side" tests, mirror images of each other.
 * (c') `u₇ < w` at a right child or root (`q < p`), with `g_w > −2 − j`, `j < m_w/Λ`;
 * (d)  `v₆ < h` at a left child (`p < q`),            with `g   > −3 − j`, `j < m_h/Λ`.
 
-Here `m_w = √(n/q)/(K + K² − 1)` and `m_h = √(n/p)/(K + K² − 1)` enter only through the equations
-`m_w (K + K² − 1) = √(n/q)` (resp. `p`), and the bounds `40 < m` and `40 j ≤ m` (from `Λ > 40`).
+Here `m_w = mwOf n N2` and `m_h = mhOf n N2`, so
+`m_w (K + √(K²−1)) = √(n/q)` (resp. `p`).  The spine estimate `j Λ ≤ m_w` or `m_h`,
+combined with `Λ > 40`, gives `40 j ≤ m` and `40 < m`.
 
-The arithmetic: `X = (K+2P)·a`, `Z = 2√(nD)`, `a² = n/P`, so `X² − Z² = a²` and
-`X − Z ≥ a / (2(K+2P))`.  For `P` the smaller of `p, q` one has `K ≥ 2P + 1`, `K ≥ 3`, hence
-`K + 2P ≤ 2K` and `X − Z ≥ (11/12) m`.  Together with `E^± ≤ 4`, `ε > 0` this gives
-`w − u₇ > (11/12) m − 7 − j > 0` and `h − v₆ > (11/12) m − 8 − j > 0`.
+The arithmetic: `a = √(n/P)`, `Z = 2√(nD)`, and `k = K+2P` satisfy
+`(k a)² = Z² + a²`.  Since `K ≥ 2P+1` and `K ≥ 3`, the gap estimate gives
+`(1/4) m + Z ≤ (K+2P) a`.  Thus the remaining margin is at least
+`m/4 − j ≥ 9m/40 > 9`, which clears the constants in both survival inequalities.
 -/
 
 namespace DirichletDivisor
@@ -47,31 +48,37 @@ theorem gap_sharp (D q k n a Z : ℝ) (hq : 0 < q) (hD : 0 < D) (hk : 0 < k)
       _ = (2 * k * (k * a - Z)) * a := by ring
   exact le_of_mul_le_mul_right h2 ha0
 
-/-- From `m (K + K² − 1) = a ≤ 2 k G`, `k ≤ 2K`, `K ≥ 3`, `G ≥ 0`: `G ≥ (11/12) m`. -/
-theorem gap_ge_mw (K k m a G : ℝ) (hK : 3 ≤ K) (hk : k ≤ 2 * K) (hm : 0 ≤ m)
-    (ha : m * (K + K ^ 2 - 1) = a) (hG0 : 0 ≤ G) (hG : a ≤ 2 * k * G) :
-    11 / 12 * m ≤ G := by
+/-- From `m (K + √(K²−1)) = a ≤ 2 k G`, `k ≤ 2K`, and `K ≥ 3`:
+`G ≥ m/4`. -/
+theorem gap_ge_mw (K k m a G : ℝ)
+    (hK : 3 ≤ K) (hk : k ≤ 2 * K) (hm : 0 ≤ m)
+    (ha : m * (K + Real.sqrt (K ^ 2 - 1)) = a)
+    (hG0 : 0 ≤ G) (hG : a ≤ 2 * k * G) :
+    (1 / 4 : ℝ) * m ≤ G := by
   have hK0 : 0 < K := by linarith
-  by_contra hlt
-  push Not at hlt
+  have hma : K * m ≤ a := by
+    rw [← ha]
+    nlinarith [mul_nonneg hm (Real.sqrt_nonneg (K ^ 2 - 1))]
   have h1 : 2 * k * G ≤ 4 * K * G := by
-    have := mul_nonneg hG0 (sub_nonneg.2 hk)
-    nlinarith [this]
-  have h2 : 4 * K * G < 11 / 3 * K * m := by
-    have := mul_lt_mul_of_pos_left hlt (by linarith : (0 : ℝ) < 4 * K)
-    nlinarith [this]
-  have hq : 0 ≤ K ^ 2 - 8 / 3 * K - 1 := by
-    nlinarith [mul_nonneg (sub_nonneg.2 hK) (by linarith : (0 : ℝ) ≤ K + 1 / 3)]
-  have h3 : 11 / 3 * K * m ≤ m * (K + K ^ 2 - 1) := by
-    nlinarith [mul_nonneg hm hq]
-  linarith [ha, hG, h1, h2, h3]
+    have hk0 : 0 ≤ 2 * K - k := by linarith
+    nlinarith [mul_nonneg hk0 hG0]
+  by_contra hlt
+  push_neg at hlt
+  have h2 : 4 * K * G < K * m := by
+    have hlt' :=
+      mul_lt_mul_of_pos_left hlt (by positivity : (0 : ℝ) < 4 * K)
+    calc
+      4 * K * G = (4 * K) * G := by ring
+      _ < (4 * K) * ((1 / 4 : ℝ) * m) := hlt'
+      _ = K * m := by ring
+  linarith
 
-/-- The shared real inequality `(11/12) m + 2√(nD) ≤ (K + 2P) a`. -/
+/-- The shared real inequality with the `mwOf`/`mhOf` denominator. -/
 theorem gap_mw (D P K mw n a Z : ℝ) (hP : 0 < P) (hD : 0 < D) (hn : 0 < n) (hK : 3 ≤ K)
     (h2P : 2 * P + 1 ≤ K) (hk2 : (K + 2 * P) ^ 2 = 4 * P * D + 1) (hmw0 : 0 ≤ mw)
-    (hmw : mw * (K + K ^ 2 - 1) = a) (ha0 : 0 < a) (ha2 : a ^ 2 = n / P)
+    (hmw : mw * (K + Real.sqrt (K ^ 2 - 1)) = a) (ha0 : 0 < a) (ha2 : a ^ 2 = n / P)
     (hZ0 : 0 ≤ Z) (hZ2 : Z ^ 2 = 4 * D * n) :
-    11 / 12 * mw + Z ≤ (K + 2 * P) * a := by
+    (1 / 4 : ℝ) * mw + Z ≤ (K + 2 * P) * a := by
   have hk0 : 0 < K + 2 * P := by linarith
   have hg := gap_sharp D P (K + 2 * P) n a Z hP hD hk0 hk2 hn ha0 ha2 hZ0 hZ2
   have hZle : Z ≤ (K + 2 * P) * a := by
@@ -85,7 +92,8 @@ theorem gap_mw (D P K mw n a Z : ℝ) (hP : 0 < P) (hD : 0 < D) (hn : 0 < n) (hK
       sq_pos_of_pos ha0]
   have hG0 : 0 ≤ (K + 2 * P) * a - Z := by linarith
   have hkK : K + 2 * P ≤ 2 * K := by linarith
-  have := gap_ge_mw K (K + 2 * P) mw a ((K + 2 * P) * a - Z) hK hkK hmw0 hmw hG0 hg
+  have hgap := gap_ge_mw K (K + 2 * P) mw a
+    ((K + 2 * P) * a - Z) hK hkK hmw0 hmw hG0 hg
   linarith
 
 /-- `K ≥ 2a + 1` when `K² = 4ab + 1` and `a < b`. -/
@@ -98,11 +106,12 @@ theorem nat_K_ge (K a b : ℕ) (h : K ^ 2 = 4 * a * b + 1) (hab : a < b) : 2 * a
   have h3 : a * (a + 1) ≤ a * b := Nat.mul_le_mul_left a hab'
   nlinarith [h, h2, h3]
 
-/-- (c') numeric: `(11/12) m_w + 2√(nD) ≤ (K + 2q) √(n/q)` when `q < p`. -/
+/-- (c') numeric: `(1/4) m_w + 2√(nD) ≤ (K + 2q) √(n/q)` when `q < p`. -/
 theorem gap_q_sharp (F : Farey) (n : ℕ) (hq : 0 < F.q) (hn : 0 < n) (hqp : F.q < F.p)
     (mw : ℝ) (hmw0 : 0 ≤ mw)
-    (hmw : mw * ((F.K : ℝ) + (F.K : ℝ) ^ 2 - 1) = Real.sqrt ((n : ℝ) / (F.q : ℝ))) :
-    11 / 12 * mw + 2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) ≤
+    (hmw : mw * ((F.K : ℝ) + Real.sqrt ((F.K : ℝ) ^ 2 - 1)) =
+      Real.sqrt ((n : ℝ) / (F.q : ℝ))) :
+    (1 / 4 : ℝ) * mw + 2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) ≤
       ((F.K : ℝ) + 2 * (F.q : ℝ)) * Real.sqrt ((n : ℝ) / (F.q : ℝ)) := by
   have hqR : (0 : ℝ) < F.q := by exact_mod_cast hq
   have hK2R : (F.K : ℝ) ^ 2 = 4 * (F.p : ℝ) * (F.q : ℝ) + 1 := by exact_mod_cast F.K_sq
@@ -128,11 +137,12 @@ theorem gap_q_sharp (F : Farey) (n : ℕ) (hq : 0 < F.q) (hn : 0 < n) (hqp : F.q
   exact gap_mw (F.D : ℝ) (F.q : ℝ) (F.K : ℝ) mw n _ _ hqR hDpos hnpos hK3 h2P hT hmw0 hmw ha0
     ha2 (by positivity) hZ2
 
-/-- (d) numeric: `(11/12) m_h + 2√(nD) ≤ (K + 2p) √(n/p)` when `p < q`. -/
+/-- (d) numeric: `(1/4) m_h + 2√(nD) ≤ (K + 2p) √(n/p)` when `p < q`. -/
 theorem gap_p_sharp (F : Farey) (n : ℕ) (hp : 0 < F.p) (hn : 0 < n) (hpq : F.p < F.q)
     (mh : ℝ) (hmh0 : 0 ≤ mh)
-    (hmh : mh * ((F.K : ℝ) + (F.K : ℝ) ^ 2 - 1) = Real.sqrt ((n : ℝ) / (F.p : ℝ))) :
-    11 / 12 * mh + 2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) ≤
+    (hmh : mh * ((F.K : ℝ) + Real.sqrt ((F.K : ℝ) ^ 2 - 1)) =
+      Real.sqrt ((n : ℝ) / (F.p : ℝ))) :
+    (1 / 4 : ℝ) * mh + 2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) ≤
       ((F.K : ℝ) + 2 * (F.p : ℝ)) * Real.sqrt ((n : ℝ) / (F.p : ℝ)) := by
   have hpR : (0 : ℝ) < F.p := by exact_mod_cast hp
   have hK2R : (F.K : ℝ) ^ 2 = 4 * (F.p : ℝ) * (F.q : ℝ) + 1 := by exact_mod_cast F.K_sq
@@ -162,7 +172,7 @@ theorem w_gt_u7_right (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (hqp : N2.F.q < N2.F.p) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 10000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
     (he1 : eps1 n N2 ≤ 7 / 2) (j mw : ℝ) (hj : 40 * j ≤ mw) (hmw40 : 40 < mw)
-    (hmw : mw * ((N2.F.K : ℝ) + (N2.F.K : ℝ) ^ 2 - 1) =
+    (hmw : mw * ((N2.F.K : ℝ) + Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
       Real.sqrt ((n : ℝ) / (N2.F.q : ℝ)))
     (hgw : -2 - j < gwOf n N2)
     (u4 v5 : ℕ) (hu4 : u4 + N2.c1 = N2.u4Raw n)
@@ -219,7 +229,7 @@ theorem h_gt_v6_left (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hpq : N2.F.p < N2.F.q) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hc : c ≤ 1 / 10000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
     (he1 : eps1 n N2 ≤ 7 / 2) (j mh : ℝ) (hj : 40 * j ≤ mh) (hmh40 : 40 < mh)
-    (hmh : mh * ((N2.F.K : ℝ) + (N2.F.K : ℝ) ^ 2 - 1) =
+    (hmh : mh * ((N2.F.K : ℝ) + Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
       Real.sqrt ((n : ℝ) / (N2.F.p : ℝ)))
     (hg : -3 - j < gOf n N2)
     (u4 v4 : ℕ) (hu4 : u4 + N2.c1 = N2.u4Raw n)

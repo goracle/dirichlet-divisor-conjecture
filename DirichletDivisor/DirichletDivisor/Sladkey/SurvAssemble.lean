@@ -41,7 +41,9 @@ theorem stepCore_branch_left (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n 
     (hwC : C < N2.w) (hhC : C < N2.h)
     (hgw : -1 < gwOf n N2)
     (j mh : ℝ) (hj : 40 * j ≤ mh) (hmh40 : 40 < mh)
-    (hmh : mh * ((N2.F.K : ℝ) + (N2.F.K : ℝ) ^ 2 - 1) = Real.sqrt ((n : ℝ) / (N2.F.p : ℝ)))
+    (hmh : mh * ((N2.F.K : ℝ) +
+      Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
+      Real.sqrt ((n : ℝ) / (N2.F.p : ℝ)))
     (hg : -3 - j < gOf n N2) :
     ∃ (w : ℕ) (L R : Node), stepCore n C N2 = .branch w L R := by
   have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
@@ -67,7 +69,9 @@ theorem stepCore_branch_right (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n
     (hwC : C < N2.w) (hhC : C < N2.h)
     (hg : -2 < gOf n N2)
     (j mw : ℝ) (hj : 40 * j ≤ mw) (hmw40 : 40 < mw)
-    (hmw : mw * ((N2.F.K : ℝ) + (N2.F.K : ℝ) ^ 2 - 1) = Real.sqrt ((n : ℝ) / (N2.F.q : ℝ)))
+    (hmw : mw * ((N2.F.K : ℝ) +
+      Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
+      Real.sqrt ((n : ℝ) / (N2.F.q : ℝ)))
     (hgw : -2 - j < gwOf n N2) :
     ∃ (w : ℕ) (L R : Node), stepCore n C N2 = .branch w L R := by
   have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
