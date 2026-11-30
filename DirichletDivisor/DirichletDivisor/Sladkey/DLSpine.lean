@@ -984,6 +984,467 @@ theorem dl_right_spine_hKA_from_late_entry
         (hqt j hj) hjj (hK j hj)
     rwa [mul_div_assoc] at h
   exact ⟨hK, hA⟩
+  
+
+
+/-- A crude fourth-root lower bound used for the finite root prefixes. -/
+theorem dl_fourth_root_ge_1500 (x n : ℝ)
+    (hx : 1 ≤ x) (hn : (1500 : ℝ) ^ 4 ≤ n) :
+    1500 ≤ Real.sqrt (Real.sqrt (x * n)) := by
+  have hnpos : 0 < n := by nlinarith
+  have hxnpos : 0 < x * n :=
+    mul_pos (by linarith) hnpos
+  have hxnlo : (1500 : ℝ) ^ 4 ≤ x * n := by
+    calc
+      (1500 : ℝ) ^ 4 ≤ n := hn
+      _ = 1 * n := by ring
+      _ ≤ x * n :=
+        mul_le_mul_of_nonneg_right hx (le_of_lt hnpos)
+  let y := Real.sqrt (Real.sqrt (x * n))
+  have hy2 : y ^ 2 = Real.sqrt (x * n) := by
+    dsimp [y]
+    exact Real.sq_sqrt (Real.sqrt_nonneg _)
+  have hy4 : y ^ 4 = x * n := by
+    calc
+      y ^ 4 = (y ^ 2) ^ 2 := by ring
+      _ = (Real.sqrt (x * n)) ^ 2 := by rw [hy2]
+      _ = x * n := Real.sq_sqrt (le_of_lt hxnpos)
+  by_contra h
+  have hylt : y < 1500 := lt_of_not_ge h
+  have hpow := pow_lt_pow_left₀ hylt
+    (Real.sqrt_nonneg _) (by norm_num : (4 : ℕ) ≠ 0)
+  rw [hy4] at hpow
+  linarith
+
+
+set_option maxHeartbeats 800000 in
+/--
+The first three nodes of a small-root left spine satisfy HKA directly.
+For `s ≤ 6`, the spine coordinate `p` is at most `7` and `K` is at most `41`
+through index `2`.
+-/
+theorem dl_left_root_prefix_hKA
+    (n s : ℕ) (hs : 1 ≤ s) (hs6 : s ≤ 6)
+    (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m)
+    (hroot0 : (N 0).F = rootS s)
+    (t : ℝ) (ht3 : (n : ℝ) = t ^ 3)
+    (ht20000 : 20000 ≤ t) :
+    (∀ j : ℕ, j ≤ m → j ≤ 2 →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 *
+          Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → j ≤ 2 →
+      3 + (j : ℝ) <
+        92 / 100 *
+          (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+            ((N j).F.p : ℝ))) := by
+  have hp0 : (N 0).F.p = s + 1 := by
+    rw [hroot0]
+    simp [rootS, Farey.p]
+  have hK0 : (N 0).F.K = 2 * s + 1 := by
+    rw [hroot0]
+    simp [rootS, Farey.K]
+    omega
+  have hKformula : ∀ j, j ≤ m →
+      (N j).F.K = (N 0).F.K + 2 * j * (N 0).F.p := by
+    intro j
+    induction j with
+    | zero =>
+        intro hj
+        simp
+    | succ j ih =>
+        intro hj
+        have hF := dl_left_spine_F_step n N S j (by omega)
+        calc
+          (N (j + 1)).F.K =
+              (N j).F.K + 2 * (N j).F.p := by
+            rw [hF, Farey.leftChild_K]
+          _ = (N 0).F.K + 2 * (j + 1) * (N 0).F.p := by
+            rw [ih (by omega),
+              dl_left_spine_p_constant n N S j (by omega)]
+            ring
+  have hn1500 : (1500 : ℝ) ^ 4 ≤ (n : ℝ) := by
+    have ht3lo : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht20000 3
+    rw [ht3]
+    nlinarith [ht3lo]
+  have hKbounds : ∀ j, j ≤ m → j ≤ 2 →
+      (N j).F.K ≤ 41 := by
+    intro j hj hj2
+    have hKj :
+        (N j).F.K = 2 * s + 1 + 2 * j * (s + 1) := by
+      rw [hKformula j hj, hK0, hp0]
+    have hsK : 2 * s + 1 ≤ 13 := by omega
+    have hsP : s + 1 ≤ 7 := by omega
+    have hmul : j * (s + 1) ≤ 2 * 7 :=
+      Nat.mul_le_mul hj2 hsP
+    have hterm : 2 * j * (s + 1) ≤ 28 := by
+      calc
+        2 * j * (s + 1) = 2 * (j * (s + 1)) := by ring
+        _ ≤ 2 * (2 * 7) := Nat.mul_le_mul_left 2 hmul
+        _ = 28 := by norm_num
+    rw [hKj]
+    exact (Nat.add_le_add hsK hterm).trans (by norm_num)
+  have hK :
+      ∀ j : ℕ, j ≤ m → j ≤ 2 →
+        ((N j).F.K : ℝ) ≤
+          39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+    intro j hj hj2
+    have hpPos : 0 < (N j).F.p := S.hp j hj
+    have hpR : (1 : ℝ) ≤ ((N j).F.p : ℝ) := by
+      exact_mod_cast (Nat.succ_le_of_lt hpPos)
+    have hy := dl_fourth_root_ge_1500
+      ((N j).F.p : ℝ) (n : ℝ) hpR hn1500
+    have hKsmall : ((N j).F.K : ℝ) ≤ 41 := by
+      exact_mod_cast hKbounds j hj hj2
+    have hLarge :
+        (234 : ℝ) ≤
+          39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+      calc
+        234 = (39 / 250 : ℝ) * 1500 := by norm_num
+        _ ≤ 39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) :=
+          mul_le_mul_of_nonneg_left hy (by norm_num)
+    exact (le_trans hKsmall (by norm_num : (41 : ℝ) ≤ 234)).trans hLarge
+  have hA :
+      ∀ j : ℕ, j ≤ m → j ≤ 2 →
+        3 + (j : ℝ) <
+          92 / 100 *
+            (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+              ((N j).F.p : ℝ)) := by
+    intro j hj hj2
+    have hpPos : 0 < (N j).F.p := S.hp j hj
+    have hpR : 0 < ((N j).F.p : ℝ) := by exact_mod_cast hpPos
+    have hpNat : (N j).F.p ≤ 7 := by
+      rw [dl_left_spine_p_constant n N S j hj, hp0]
+      omega
+    have hpUpper : ((N j).F.p : ℝ) ≤ 7 := by
+      exact_mod_cast hpNat
+    have hjR : (j : ℝ) ≤ 2 := by exact_mod_cast hj2
+    have hjUpper : 3 + (j : ℝ) ≤ 5 := by linarith
+    have hprod :
+        (3 + (j : ℝ)) * ((N j).F.p : ℝ) ≤ 35 := by
+      calc
+        (3 + (j : ℝ)) * ((N j).F.p : ℝ) ≤
+            5 * ((N j).F.p : ℝ) :=
+          mul_le_mul_of_nonneg_right hjUpper (by positivity)
+        _ ≤ 5 * 7 := by nlinarith
+        _ = 35 := by norm_num
+    have hy := dl_fourth_root_ge_1500
+      ((N j).F.p : ℝ) (n : ℝ)
+      (by exact_mod_cast (Nat.succ_le_of_lt hpPos)) hn1500
+    have hLarge :
+        (1380 : ℝ) ≤
+          92 / 100 *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+      calc
+        1380 = (92 / 100 : ℝ) * 1500 := by norm_num
+        _ ≤ 92 / 100 *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) :=
+          mul_le_mul_of_nonneg_left hy (by norm_num)
+    rw [lt_div_iff₀ hpR]
+    nlinarith
+
+
+set_option maxHeartbeats 800000 in
+/--
+The first six nodes of a small-root right spine satisfy HKA directly.
+For `s ≤ 6`, the spine coordinate `q` is at most `6` and `K` is at most `73`
+through index `5`.
+-/
+theorem dl_right_root_prefix_hKA
+    (n s : ℕ) (hs : 1 ≤ s) (hs6 : s ≤ 6)
+    (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m)
+    (hroot0 : (N 0).F = rootS s)
+    (t : ℝ) (ht3 : (n : ℝ) = t ^ 3)
+    (ht20000 : 20000 ≤ t) :
+    (∀ j : ℕ, j ≤ m → j ≤ 5 →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 *
+          Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → j ≤ 5 →
+      3 + (j : ℝ) <
+        92 / 100 *
+          (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+            ((N j).F.q : ℝ))) := by
+  have hq0 : (N 0).F.q = s := by
+    rw [hroot0]
+    simp [rootS, Farey.q]
+  have hK0 : (N 0).F.K = 2 * s + 1 := by
+    rw [hroot0]
+    simp [rootS, Farey.K]
+    omega
+  have hKformula : ∀ j, j ≤ m →
+      (N j).F.K = (N 0).F.K + 2 * j * (N 0).F.q := by
+    intro j
+    induction j with
+    | zero =>
+        intro hj
+        simp
+    | succ j ih =>
+        intro hj
+        have hF := dl_right_spine_F_step n N S j (by omega)
+        calc
+          (N (j + 1)).F.K =
+              (N j).F.K + 2 * (N j).F.q := by
+            rw [hF, Farey.rightChild_K]
+          _ = (N 0).F.K + 2 * (j + 1) * (N 0).F.q := by
+            rw [ih (by omega),
+              dl_right_spine_q_constant n N S j (by omega)]
+            ring
+  have hn1500 : (1500 : ℝ) ^ 4 ≤ (n : ℝ) := by
+    have ht3lo : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht20000 3
+    rw [ht3]
+    nlinarith [ht3lo]
+  have hKbounds : ∀ j, j ≤ m → j ≤ 5 →
+      (N j).F.K ≤ 73 := by
+    intro j hj hj5
+    have hKj :
+        (N j).F.K = 2 * s + 1 + 2 * j * s := by
+      rw [hKformula j hj, hK0, hq0]
+    have hsK : 2 * s + 1 ≤ 13 := by omega
+    have hmul : j * s ≤ 5 * 6 :=
+      Nat.mul_le_mul hj5 hs6
+    have hterm : 2 * j * s ≤ 60 := by
+      calc
+        2 * j * s = 2 * (j * s) := by ring
+        _ ≤ 2 * (5 * 6) := Nat.mul_le_mul_left 2 hmul
+        _ = 60 := by norm_num
+    rw [hKj]
+    exact (Nat.add_le_add hsK hterm).trans (by norm_num)
+  have hK :
+      ∀ j : ℕ, j ≤ m → j ≤ 5 →
+        ((N j).F.K : ℝ) ≤
+          39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+    intro j hj hj5
+    have hqPos : 0 < (N j).F.q := S.hq j hj
+    have hqR : (1 : ℝ) ≤ ((N j).F.q : ℝ) := by
+      exact_mod_cast (Nat.succ_le_of_lt hqPos)
+    have hy := dl_fourth_root_ge_1500
+      ((N j).F.q : ℝ) (n : ℝ) hqR hn1500
+    have hKsmall : ((N j).F.K : ℝ) ≤ 73 := by
+      exact_mod_cast hKbounds j hj hj5
+    have hLarge :
+        (234 : ℝ) ≤
+          39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+      calc
+        234 = (39 / 250 : ℝ) * 1500 := by norm_num
+        _ ≤ 39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) :=
+          mul_le_mul_of_nonneg_left hy (by norm_num)
+    exact (le_trans hKsmall (by norm_num : (73 : ℝ) ≤ 234)).trans hLarge
+  have hA :
+      ∀ j : ℕ, j ≤ m → j ≤ 5 →
+        3 + (j : ℝ) <
+          92 / 100 *
+            (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+              ((N j).F.q : ℝ)) := by
+    intro j hj hj5
+    have hqPos : 0 < (N j).F.q := S.hq j hj
+    have hqR : 0 < ((N j).F.q : ℝ) := by exact_mod_cast hqPos
+    have hqNat : (N j).F.q ≤ 6 := by
+      rw [dl_right_spine_q_constant n N S j hj, hq0]
+      exact hs6
+    have hqUpper : ((N j).F.q : ℝ) ≤ 6 := by
+      exact_mod_cast hqNat
+    have hjR : (j : ℝ) ≤ 5 := by exact_mod_cast hj5
+    have hjUpper : 3 + (j : ℝ) ≤ 8 := by linarith
+    have hprod :
+        (3 + (j : ℝ)) * ((N j).F.q : ℝ) ≤ 48 := by
+      calc
+        (3 + (j : ℝ)) * ((N j).F.q : ℝ) ≤
+            8 * ((N j).F.q : ℝ) :=
+          mul_le_mul_of_nonneg_right hjUpper (by positivity)
+        _ ≤ 8 * 6 := by nlinarith
+        _ = 48 := by norm_num
+    have hy := dl_fourth_root_ge_1500
+      ((N j).F.q : ℝ) (n : ℝ)
+      (by exact_mod_cast (Nat.succ_le_of_lt hqPos)) hn1500
+    have hLarge :
+        (1380 : ℝ) ≤
+          92 / 100 *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+      calc
+        1380 = (92 / 100 : ℝ) * 1500 := by norm_num
+        _ ≤ 92 / 100 *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) :=
+          mul_le_mul_of_nonneg_left hy (by norm_num)
+    rw [lt_div_iff₀ hqR]
+    nlinarith
+
+
+set_option maxHeartbeats 800000 in
+/--
+Left-spine HKA for every root index `s ≥ 1`.
+For `s ≥ 7` the root itself has product at least `50`; for smaller roots
+we use the index-`3` entry and the direct prefix estimate.
+-/
+theorem dl_left_root_spine_hKA_of_endpoint_all
+    (n : ℕ) (hn_pos : 0 < n) (s : ℕ) (hs : 1 ≤ s)
+    (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m)
+    (hroot0 : (N 0).F = rootS s)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hst : (s : ℝ) + 1 ≤ t / 10000)
+    (hc0 : 0 ≤ c)
+    (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hpqEnd : (N m).F.p ≤ (N m).F.q)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 *
+          Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  by_cases hs7 : 7 ≤ s
+  · exact dl_left_root_spine_hKA_of_endpoint
+      n hn_pos s N S hroot0 hs7 t c ht ht3 hc0 hc_small
+      hpqEnd hmEnd hDEnd
+  · have hs6 : s ≤ 6 := by omega
+    have hsR : (2 : ℝ) ≤ (s : ℝ) + 1 := by
+      exact_mod_cast (show 2 ≤ s + 1 by omega)
+    have ht20000 : 20000 ≤ t := by
+      nlinarith [hst, hsR]
+    have hPrefix :=
+      dl_left_root_prefix_hKA n s hs hs6 N S hroot0 t ht3 ht20000
+    by_cases hm3 : 3 ≤ m
+    · have hp3 : (N 3).F.p = s + 1 := by
+        rw [dl_left_spine_p_constant n N S 3 hm3, hroot0]
+        simp [rootS, Farey.p]
+      have hq3 : (N 3).F.q = 16 * s + 12 := by
+        rw [dl_left_spine_q_formula n N S 3 hm3, hroot0]
+        simp [rootS, Farey.q, Farey.K, Farey.p]
+        ring
+      have hA : 2 ≤ s + 1 := by omega
+      have hB : 28 ≤ 16 * s + 12 := by omega
+      have hprod : 2 * 28 ≤ (s + 1) * (16 * s + 12) :=
+        Nat.mul_le_mul hA hB
+      have hmoNat :
+          50 ≤ (s + 1) * (16 * s + 12) := by omega
+      have hmoK :
+          50 ≤ ((N 3).F.p : ℝ) * ((N 3).F.q : ℝ) := by
+        rw [hp3, hq3]
+        exact_mod_cast hmoNat
+      have hLate :=
+        dl_left_spine_hKA_from_late_entry
+          (n := n) (hn_pos := hn_pos) (N := N) (S := S)
+          (k := 3) (hk := hm3) (hmoK := hmoK)
+          (t := t) (c := c) (ht := ht) (ht3 := ht3)
+          (hc0 := hc0) (hc_small := hc_small)
+          (hpqEnd := hpqEnd) (hmEnd := hmEnd) (hDEnd := hDEnd)
+      refine ⟨?_, ?_⟩
+      · intro j hj
+        by_cases hj2 : j ≤ 2
+        · exact hPrefix.1 j hj hj2
+        · exact hLate.1 j hj
+      · intro j hj
+        by_cases hj2 : j ≤ 2
+        · exact hPrefix.2 j hj hj2
+        · exact hLate.2 j hj
+    · have hm2 : m ≤ 2 := by omega
+      refine ⟨?_, ?_⟩
+      · intro j hj
+        exact hPrefix.1 j hj (by omega)
+      · intro j hj
+        exact hPrefix.2 j hj (by omega)
+
+
+set_option maxHeartbeats 800000 in
+/--
+Right-spine HKA for every root index `s ≥ 1`.
+For `s ≥ 7` the root itself has product at least `50`; for smaller roots
+we use the index-`6` entry and the direct prefix estimate.
+-/
+theorem dl_right_root_spine_hKA_of_endpoint_all
+    (n : ℕ) (hn_pos : 0 < n) (s : ℕ) (hs : 1 ≤ s)
+    (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m)
+    (hroot0 : (N 0).F = rootS s)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hst : (s : ℝ) + 1 ≤ t / 10000)
+    (hc0 : 0 ≤ c)
+    (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hqpEnd : (N m).F.q ≤ (N m).F.p)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 *
+          Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  by_cases hs7 : 7 ≤ s
+  · have hA : 7 ≤ s := hs7
+    have hB : 8 ≤ s + 1 := by omega
+    have hprod : 7 * 8 ≤ s * (s + 1) :=
+      Nat.mul_le_mul hA hB
+    have hmoNat : 50 ≤ s * (s + 1) := by omega
+    have hmo0 :
+        50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ) := by
+      rw [hroot0]
+      simp only [rootS, Farey.q, Farey.p]
+      push_cast
+      exact_mod_cast hmoNat
+    exact dl_right_spine_hKA_of_endpoint
+      n hn_pos N S t c ht ht3 hc0 hc_small
+      hqpEnd hmEnd hDEnd hmo0
+  · have hs6 : s ≤ 6 := by omega
+    have hsR : (2 : ℝ) ≤ (s : ℝ) + 1 := by
+      exact_mod_cast (show 2 ≤ s + 1 by omega)
+    have ht20000 : 20000 ≤ t := by
+      nlinarith [hst, hsR]
+    have hPrefix :=
+      dl_right_root_prefix_hKA n s hs hs6 N S hroot0 t ht3 ht20000
+    by_cases hm6 : 6 ≤ m
+    · have hq6 : (N 6).F.q = s := by
+        rw [dl_right_spine_q_constant n N S 6 hm6, hroot0]
+        simp [rootS, Farey.q]
+      have hp6 : (N 6).F.p = 49 * s + 7 := by
+        rw [dl_right_spine_p_formula n N S 6 hm6, hroot0]
+        simp [rootS, Farey.p, Farey.K, Farey.q]
+        ring
+      have hB : 56 ≤ 49 * s + 7 := by omega
+      have hprod : 1 * 56 ≤ s * (49 * s + 7) :=
+        Nat.mul_le_mul hs hB
+      have hmoNat : 50 ≤ s * (49 * s + 7) := by omega
+      have hmoK :
+          50 ≤ ((N 6).F.q : ℝ) * ((N 6).F.p : ℝ) := by
+        rw [hq6, hp6]
+        exact_mod_cast hmoNat
+      have hLate :=
+        dl_right_spine_hKA_from_late_entry
+          (n := n) (hn_pos := hn_pos) (N := N) (S := S)
+          (k := 6) (hk := hm6) (hmoK := hmoK)
+          (t := t) (c := c) (ht := ht) (ht3 := ht3)
+          (hc0 := hc0) (hc_small := hc_small)
+          (hqpEnd := hqpEnd) (hmEnd := hmEnd) (hDEnd := hDEnd)
+      refine ⟨?_, ?_⟩
+      · intro j hj
+        by_cases hj5 : j ≤ 5
+        · exact hPrefix.1 j hj hj5
+        · exact hLate.1 j hj
+      · intro j hj
+        by_cases hj5 : j ≤ 5
+        · exact hPrefix.2 j hj hj5
+        · exact hLate.2 j hj
+    · have hm5 : m ≤ 5 := by omega
+      refine ⟨?_, ?_⟩
+      · intro j hj
+        exact hPrefix.1 j hj (by omega)
+      · intro j hj
+        exact hPrefix.2 j hj (by omega)
 
 end Sladkey
 end DirichletDivisor
