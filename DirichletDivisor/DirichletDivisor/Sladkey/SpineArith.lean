@@ -90,49 +90,53 @@ theorem hA_core (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t) (hn : n = t ^ 3)
   nlinarith [hj, hKb, hy4p, hypos]
 
 /-- `hK` and `hA` for a left spine (the hypotheses of `left_spine_one_strip`). -/
-theorem left_hKA (n : ℕ) (N : ℕ → Node) (S : IsLeftSpine n N) (t : ℝ) (ht : 0 < t)
-    (ht3 : (n : ℝ) = t ^ 3) (hpt : ∀ j, ((N j).F.p : ℝ) ≤ t / 10000)
-    (hmo : ∀ j, 50 ≤ ((N j).F.p : ℝ) * ((N j).F.q : ℝ))
-    (hq3 : ∀ j, ((N j).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
-    (∀ j : ℕ, ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
-    (∀ j : ℕ, 3 + (j : ℝ) <
+theorem left_hKA (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m) (t : ℝ) (ht : 0 < t)
+    (ht3 : (n : ℝ) = t ^ 3) (hpt : ∀ j, j ≤ m → ((N j).F.p : ℝ) ≤ t / 10000)
+    (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.p : ℝ) * ((N j).F.q : ℝ))
+    (hq3 : ∀ j, j ≤ m → ((N j).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
       92 / 100 * (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) / ((N j).F.p : ℝ))) := by
-  have hK : ∀ j : ℕ, ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
-    intro j
-    have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast S.hp j
+  have hK : ∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+    intro j hj
+    have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast S.hp j hj
     have hKR : (0 : ℝ) < (N j).F.K := by exact_mod_cast (N j).F.K_pos
     have hK2 : ((N j).F.K : ℝ) ^ 2 = 4 * ((N j).F.p : ℝ) * ((N j).F.q : ℝ) + 1 := by
       exact_mod_cast (N j).F.K_sq
-    exact hK_core _ _ _ t _ hpR hKR hK2 ht ht3 (hpt j) (hmo j) (hq3 j)
-  refine ⟨hK, fun j => ?_⟩
-  have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast S.hp j
-  have hj : 2 * ((N j).F.p : ℝ) * j ≤ (N j).F.K := by
-    exact_mod_cast left_two_p_j_le n N S j
-  have := hA_core _ _ (j : ℝ) t _ hpR ht ht3 (hpt j) hj (hK j)
+    exact hK_core _ _ _ t _ hpR hKR hK2 ht ht3 (hpt j hj) (hmo j hj) (hq3 j hj)
+  refine ⟨hK, fun j hj => ?_⟩
+  have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast S.hp j hj
+  have hjj : 2 * ((N j).F.p : ℝ) * j ≤ (N j).F.K := by
+    exact_mod_cast left_two_p_j_le n N S j hj
+  have := hA_core _ _ (j : ℝ) t _ hpR ht ht3 (hpt j hj) hjj (hK j hj)
   rwa [mul_div_assoc] at this
 
 /-- `hK` and `hA` for a right spine (the hypotheses of `right_spine_one_strip`). -/
-theorem right_hKA (n : ℕ) (N : ℕ → Node) (S : IsRightSpine n N) (t : ℝ) (ht : 0 < t)
-    (ht3 : (n : ℝ) = t ^ 3) (hqt : ∀ j, ((N j).F.q : ℝ) ≤ t / 10000)
-    (hmo : ∀ j, 50 ≤ ((N j).F.q : ℝ) * ((N j).F.p : ℝ))
-    (hp3 : ∀ j, ((N j).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
-    (∀ j : ℕ, ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
-    (∀ j : ℕ, 3 + (j : ℝ) <
+theorem right_hKA (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m) (t : ℝ) (ht : 0 < t)
+    (ht3 : (n : ℝ) = t ^ 3) (hqt : ∀ j, j ≤ m → ((N j).F.q : ℝ) ≤ t / 10000)
+    (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.q : ℝ) * ((N j).F.p : ℝ))
+    (hp3 : ∀ j, j ≤ m → ((N j).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
       92 / 100 * (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) / ((N j).F.q : ℝ))) := by
-  have hK : ∀ j : ℕ, ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
-    intro j
-    have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast S.hq j
+  have hK : ∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+    intro j hj
+    have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast S.hq j hj
     have hKR : (0 : ℝ) < (N j).F.K := by exact_mod_cast (N j).F.K_pos
     have hK2 : ((N j).F.K : ℝ) ^ 2 = 4 * ((N j).F.q : ℝ) * ((N j).F.p : ℝ) + 1 := by
       have h : ((N j).F.K : ℝ) ^ 2 = 4 * ((N j).F.p : ℝ) * ((N j).F.q : ℝ) + 1 := by
         exact_mod_cast (N j).F.K_sq
       linarith
-    exact hK_core _ _ _ t _ hqR hKR hK2 ht ht3 (hqt j) (hmo j) (hp3 j)
-  refine ⟨hK, fun j => ?_⟩
-  have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast S.hq j
-  have hj : 2 * ((N j).F.q : ℝ) * j ≤ (N j).F.K := by
-    exact_mod_cast right_two_q_j_le n N S j
-  have := hA_core _ _ (j : ℝ) t _ hqR ht ht3 (hqt j) hj (hK j)
+    exact hK_core _ _ _ t _ hqR hKR hK2 ht ht3 (hqt j hj) (hmo j hj) (hp3 j hj)
+  refine ⟨hK, fun j hj => ?_⟩
+  have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast S.hq j hj
+  have hjj : 2 * ((N j).F.q : ℝ) * j ≤ (N j).F.K := by
+    exact_mod_cast right_two_q_j_le n N S j hj
+  have := hA_core _ _ (j : ℝ) t _ hqR ht ht3 (hqt j hj) hjj (hK j hj)
   rwa [mul_div_assoc] at this
 
 end Sladkey

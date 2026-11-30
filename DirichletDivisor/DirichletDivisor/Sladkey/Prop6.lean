@@ -107,21 +107,24 @@ theorem jbound_core (p q K D n j : ℝ) (hp : 0 < p) (hq : 0 < q) (hK : 0 < K)
   have hsa : 0 ≤ Real.sqrt n * Real.sqrt p := by positivity
   nlinarith [mul_le_mul_of_nonneg_left hkey hsa]
 
-theorem left_K_ge (n : ℕ) (N : ℕ → Node) (S : IsLeftSpine n N) :
-    ∀ j, (N j).F.p = (N 0).F.p ∧ (N j).F.K = (N 0).F.K + 2 * (N 0).F.p * j := by
+theorem left_K_ge (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m) :
+    ∀ j, j ≤ m → (N j).F.p = (N 0).F.p ∧ (N j).F.K = (N 0).F.K + 2 * (N 0).F.p * j := by
   intro j
   induction j with
-  | zero => simp
+  | zero => intro _; simp
   | succ j ih =>
-    obtain ⟨u, v, hv, hN⟩ := S.step j
+    intro hj
+    have ih := ih (by omega)
+    obtain ⟨u, v, hv, hN⟩ := S.step j (by omega)
     have hF : (N (j + 1)).F = (N j).F.leftChild := by
       rw [hN]; simp only [Node.child1, postStrip_F]
     rw [hF, Farey.leftChild_p, Farey.leftChild_K, ih.1, ih.2]
     refine ⟨rfl, by ring⟩
 
-theorem left_two_p_j_le (n : ℕ) (N : ℕ → Node) (S : IsLeftSpine n N) (j : ℕ) :
+theorem left_two_p_j_le (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m) (j : ℕ)
+    (hj : j ≤ m) :
     2 * (N j).F.p * j ≤ (N j).F.K := by
-  obtain ⟨h1, h2⟩ := left_K_ge n N S j
+  obtain ⟨h1, h2⟩ := left_K_ge n N S j hj
   rw [h1, h2]
   exact Nat.le_add_left _ _
 
@@ -130,14 +133,14 @@ theorem F_q_lt_D (F : Farey) (hp : 0 < F.p) : F.q < F.D := by
   rw [F.D_eq]; omega
 
 /-- **Height bound on a left spine.** -/
-theorem left_height (n : ℕ) (hn : 0 < n) (N : ℕ → Node) (S : IsLeftSpine n N)
-    (g0 : -3 < gOf n (N 0)) (B : ℝ) (j : ℕ)
+theorem left_height (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
+    (g0 : -3 < gOf n (N 0)) (B : ℝ) (j : ℕ) (hj : j ≤ m)
     (hpq : (N j).F.p ≤ (N j).F.q)
     (hΛ : 1 < LamOf n ((N j).F.p : ℝ) ((N j).F.q : ℝ) ((N j).F.D : ℝ))
     (hB : eps2 n (postStrip n (N j)) ≤ B) :
     LamOf n ((N j).F.p : ℝ) ((N j).F.q : ℝ) ((N j).F.D : ℝ) - 3 - B <
       ((postStrip n (N j)).h : ℝ) := by
-  have hp := S.hp j
+  have hp := S.hp j hj
   have hq : 0 < (N j).F.q := lt_of_lt_of_le hp hpq
   have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast hp
   have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast hq
@@ -150,7 +153,7 @@ theorem left_height (n : ℕ) (hn : 0 < n) (N : ℕ → Node) (S : IsLeftSpine n
   -- width side: m_w, m_h of the post-strip node (same Farey data)
   have hs := short_side_pq _ _ _ _ _ hpR hqR hKR hK2 hqD hnR
   have hjK := jbound_core _ _ _ ((N j).F.D : ℝ) _ (j : ℝ) hpR hqR hKR hK2 hqD.le
-    (by exact_mod_cast left_two_p_j_le n N S j) (Nat.cast_nonneg _) hnR
+    (by exact_mod_cast left_two_p_j_le n N S j hj) (Nat.cast_nonneg _) hnR
   have hmwh : mwOf n (postStrip n (N j)) ≤ mhOf n (postStrip n (N j)) := by
     unfold mwOf mhOf
     rw [hM]
@@ -165,8 +168,8 @@ theorem left_height (n : ℕ) (hn : 0 < n) (N : ℕ → Node) (S : IsLeftSpine n
     unfold mhOf; rw [hM]
   unfold LamOf at hΛ ⊢
   have hid := h_identity n (postStrip n (N j)) (by rw [hM]; exact hp) (by rw [hM]; exact hq)
-  rw [gOf_postStrip n _ (S.hpos j)] at hid
-  have hg := left_g_lower n N S g0 j
+  rw [gOf_postStrip n _ (S.hpos j hj)] at hid
+  have hg := left_g_lower n N S g0 j hj
   exact size_core (mhOf n (postStrip n (N j))) _ (j : ℝ) (gOf n (N j))
     (eps2 n (postStrip n (N j))) _ B hΛ (by rw [← hmw] at hs; linarith [hmwh, hs])
     (by rw [hmh]; exact hjK) hid hg hB

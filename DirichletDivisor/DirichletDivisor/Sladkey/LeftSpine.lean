@@ -33,11 +33,12 @@ def UpperOK (n : ℕ) (M : Node) : Prop :=
     ((M.F.K : ℝ) * ((M.c1 : ℝ) + 1) +
       Real.sqrt (((M.c1 : ℝ) + 1) ^ 2 - 4 * (M.F.p : ℝ) * n)) / (2 * (M.F.p : ℝ))
 
-structure IsLeftSpine (n : ℕ) (N : ℕ → Node) : Prop where
-  step : ∀ j, ∃ u v, v ≤ (postStrip n (N j)).h ∧ N (j + 1) = (postStrip n (N j)).child1 u v
-  inv : ∀ j, OffInv n (N j)
-  hpos : ∀ j, 1 ≤ (N j).h
-  hp : ∀ j, 0 < (N j).F.p
+structure IsLeftSpine (n : ℕ) (N : ℕ → Node) (m : ℕ) : Prop where
+  step : ∀ j, j < m →
+    ∃ u v, v ≤ (postStrip n (N j)).h ∧ N (j + 1) = (postStrip n (N j)).child1 u v
+  inv : ∀ j, j ≤ m → OffInv n (N j)
+  hpos : ∀ j, j ≤ m → 1 ≤ (N j).h
+  hp : ∀ j, j ≤ m → 0 < (N j).F.p
 
 theorem eps1_strip2_exact (n : ℕ) (N1 : Node) :
     eps1 n (strip2 n N1) = eps1 n N1 + (if N1.H 1 N1.h ≤ (n : ℤ) then 1 else 0) := by
@@ -74,35 +75,40 @@ theorem gOf_postStrip (n : ℕ) (N : Node) (hh : 1 ≤ N.h) :
   unfold postStrip
   rw [gOf_strip2, gOf_strip1 n N hh]
 
-theorem left_g_lower (n : ℕ) (N : ℕ → Node) (S : IsLeftSpine n N) (g0 : -3 < gOf n (N 0)) :
-    ∀ j : ℕ, -3 - (j : ℝ) < gOf n (N j) := by
+theorem left_g_lower (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
+    (g0 : -3 < gOf n (N 0)) :
+    ∀ j : ℕ, j ≤ m → -3 - (j : ℝ) < gOf n (N j) := by
   intro j
   induction j with
-  | zero => simpa using g0
+  | zero => intro _; simpa using g0
   | succ j ih =>
-    obtain ⟨u, v, hv, hN⟩ := S.step j
-    have hpP : 0 < (postStrip n (N j)).F.p := by rw [postStrip_F]; exact S.hp j
-    have hpe := (eps_pos_of_off n _ (postStrip_inv n _ (S.inv j))).1
-    rw [hN, g_left n _ u v hv hpP, gOf_postStrip n _ (S.hpos j)]
+    intro hj
+    have ih' := ih (by omega)
+    obtain ⟨u, v, hv, hN⟩ := S.step j (by omega)
+    have hpP : 0 < (postStrip n (N j)).F.p := by rw [postStrip_F]; exact S.hp j (by omega)
+    have hpe := (eps_pos_of_off n _ (postStrip_inv n _ (S.inv j (by omega)))).1
+    rw [hN, g_left n _ u v hv hpP, gOf_postStrip n _ (S.hpos j (by omega))]
     push_cast
     linarith
 
-theorem left_spine_one_strip (n : ℕ) (hn : 0 < n) (N : ℕ → Node) (S : IsLeftSpine n N)
+theorem left_spine_one_strip (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
     (e0 : eps1 n (N 0) ≤ 13 / 2) (g0 : -3 < gOf n (N 0))
-    (hup : ∀ j, FireCol n (N j) → UpperOK n (strip1 n (N j)))
-    (hK : ∀ j : ℕ, ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)))
-    (hA : ∀ j : ℕ, 3 + (j : ℝ) <
+    (hup : ∀ j, j ≤ m → FireCol n (N j) → UpperOK n (strip1 n (N j)))
+    (hK : ∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)))
+    (hA : ∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
       92 / 100 * (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) / ((N j).F.p : ℝ))) :
-    ∀ j, (eps1 n (N j) = eps1 n (N 0) ∨ eps1 n (N j) = eps1 n (N 0) + 1) ∧
+    ∀ j, j ≤ m → (eps1 n (N j) = eps1 n (N 0) ∨ eps1 n (N j) = eps1 n (N 0) + 1) ∧
       (FireCol n (N j) → eps1 n (N j) = eps1 n (N 0)) := by
-  have hpos0 : 0 < eps1 n (N 0) := (eps_pos_of_off n _ (S.inv 0)).1
+  have hpos0 : 0 < eps1 n (N 0) := (eps_pos_of_off n _ (S.inv 0 (Nat.zero_le _))).1
   have hg := left_g_lower n N S g0
   intro j
   induction j with
-  | zero => exact ⟨Or.inl rfl, fun _ => rfl⟩
+  | zero => intro _; exact ⟨Or.inl rfl, fun _ => rfl⟩
   | succ j ih =>
-    obtain ⟨ih1, ih2⟩ := ih
-    obtain ⟨u, v, hv, hN⟩ := S.step j
+    intro hj
+    obtain ⟨ih1, ih2⟩ := ih (by omega)
+    obtain ⟨u, v, hv, hN⟩ := S.step j (by omega)
     have he : eps1 n (N (j + 1)) = eps1 n (N j) + (if FireCol n (N j) then 1 else 0) := by
       rw [hN, eps1_left, eps1_post_exact]
     have hfirst : eps1 n (N (j + 1)) = eps1 n (N 0) ∨ eps1 n (N (j + 1)) = eps1 n (N 0) + 1 := by
@@ -117,12 +123,13 @@ theorem left_spine_one_strip (n : ℕ) (hn : 0 < n) (N : ℕ → Node) (S : IsLe
     rcases hfirst with h | h
     · exact h
     · exfalso
-      have hp1 : 0 < (strip1 n (N (j + 1))).F.p := by rw [strip1_F]; exact S.hp _
-      have hI1 := (strip1_inv n _ (S.inv (j + 1))).1
-      have hcrit := strip2_g_le n (strip1 n (N (j + 1))) hp1 hI1 hfire (hup (j + 1) hfire)
-      rw [gOf_strip1 n _ (S.hpos _), strip1_F, eps1_strip1] at hcrit
+      have hp1 : 0 < (strip1 n (N (j + 1))).F.p := by rw [strip1_F]; exact S.hp _ hj
+      have hI1 := (strip1_inv n _ (S.inv (j + 1) hj)).1
+      have hcrit := strip2_g_le n (strip1 n (N (j + 1))) hp1 hI1 hfire (hup (j + 1) hj hfire)
+      rw [gOf_strip1 n _ (S.hpos _ hj), strip1_F, eps1_strip1] at hcrit
       exact no_second_strip n (N (j + 1)).F.p (N (j + 1)).F.K (eps1 n (N (j + 1))) ((j + 1 : ℕ) : ℝ)
-        _ _ (S.hp _) hn (by rw [h]; linarith) (by rw [h]; linarith) (hK _) rfl (hA _) (hg _) hcrit
+        _ _ (S.hp _ hj) hn (by rw [h]; linarith) (by rw [h]; linarith) (hK _ hj) rfl (hA _ hj)
+        (hg _ hj) hcrit
 
 end Sladkey
 end DirichletDivisor

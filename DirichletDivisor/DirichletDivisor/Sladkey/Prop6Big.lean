@@ -72,8 +72,8 @@ theorem right_child_hk (F : Farey) (n : ℕ) (hn : 0 < n) (hq1 : 1 ≤ F.q) (hp 
     (cube_step _ _ _ hnR (rightChild_D_cube F hq1 hp) (cube_of_hk _ _ _ hD hnR hk))
 
 /-- **Left spine, height, numerics discharged**: `31 < h`. -/
-theorem left_height_big (n C : ℕ) (hn : 0 < n) (N : ℕ → Node) (S : IsLeftSpine n N)
-    (g0 : -3 < gOf n (N 0)) (i : ℕ) (R : Node) (w : ℕ)
+theorem left_height_big (n C : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
+    (g0 : -3 < gOf n (N 0)) (i : ℕ) (hi : i + 1 ≤ m) (R : Node) (w : ℕ)
     (hs : step n C (N i) = .branch w (N (i + 1)) R)
     (hk : ((N i).F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / ((N i).F.D : ℝ)))
     (hp1 : 1 ≤ (N i).F.p) (h400 : 400 * (N i).F.p ≤ (N i).F.q)
@@ -92,12 +92,12 @@ theorem left_height_big (n C : ℕ) (hn : 0 < n) (N : ℕ → Node) (S : IsLeftS
   have hlam := lam_gt_forty n ((N (i + 1)).F.p : ℝ) ((N (i + 1)).F.q : ℝ) ((N (i + 1)).F.D : ℝ) t
     (by exact_mod_cast hp0) (by exact_mod_cast hq0) (by exact_mod_cast hD0) ht ht3
     (by rw [hpp]; exact hmt) hmo hk'
-  have hfin := left_height_final n C hn N S g0 i R w hs hk hpq (by linarith)
+  have hfin := left_height_final n C hn N S g0 i hi R w hs hk hpq (by linarith)
   linarith
 
 /-- **Right spine, width, numerics discharged**: `31 < w`. -/
-theorem right_width_big (n C : ℕ) (hn : 0 < n) (N : ℕ → Node) (S : IsRightSpine n N)
-    (g0 : -3 < gwOf n (N 0)) (i : ℕ) (L : Node) (w : ℕ)
+theorem right_width_big (n C : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m)
+    (g0 : -3 < gwOf n (N 0)) (i : ℕ) (hi : i + 1 ≤ m) (L : Node) (w : ℕ)
     (hs : step n C (N i) = .branch w L (N (i + 1)))
     (hk : ((N i).F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / ((N i).F.D : ℝ)))
     (hq1 : 1 ≤ (N i).F.q) (h400 : 400 * (N i).F.q ≤ (N i).F.p)
@@ -117,7 +117,7 @@ theorem right_width_big (n C : ℕ) (hn : 0 < n) (N : ℕ → Node) (S : IsRight
     (by exact_mod_cast hq0) (by exact_mod_cast hp0) (by exact_mod_cast hD0) ht ht3
     (by rw [hqq]; exact hmt) hmo hk'
   have hpi : 0 < (N i).F.p := by omega
-  have hfin := right_width_final n C hn N S g0 i L w hs hpi hk hqp (by linarith)
+  have hfin := right_width_final n C hn N S g0 i hi L w hs hpi hk hqp (by linarith)
   linarith
 
 end Sladkey
