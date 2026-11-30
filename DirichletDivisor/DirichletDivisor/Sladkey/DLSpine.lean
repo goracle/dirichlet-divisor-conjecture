@@ -422,6 +422,7 @@ theorem dl_nodeF_root_bounds
     simpa [Farey.q] using Nat.mul_pos ha2pos hb2pos
   exact ⟨hDroot.trans hDwalk, hp, hq⟩
 
+
 /--
 Transfer the root-tree bounds to an actual recursion node,
 using its path from the root.
