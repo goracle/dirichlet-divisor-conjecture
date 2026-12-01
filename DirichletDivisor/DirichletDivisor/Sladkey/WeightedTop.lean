@@ -1010,6 +1010,14 @@ private theorem weightedTop_triSum_eq_columns
       have hend : d + 1 + L - 1 = d + L := by omega
       simpa [hend] using hshift
 
+
+/-- A node's weighted local point is its original product-coordinate weight. -/
+theorem weightedNodePoint_eq_originalProduct
+    (n : ℕ) (N : Node) (u v : ℕ) :
+    weightedPoint n N u v =
+      (n : ℤ) + 1 - N.weightedX u v * N.weightedY u v := by
+  rw [weightedPoint_eq_weight, Node.H_eq_weightedX_mul_weightedY]
+
 /--
 The signed triangle formula for polygon N cancels on the common columns:
 the remaining region is the disjoint union of a left triangle and a right
