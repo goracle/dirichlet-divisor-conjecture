@@ -206,7 +206,7 @@ def weightedRegionSpec (n : ℕ) (N : Node) : ℤ :=
 /-- The weight in the node specification can be read in original lattice coordinates. -/
 theorem weightedRegionSpec_eq_originalCoordinates (n : ℕ) (N : Node) :
     weightedRegionSpec n N =
-      ∑ p ∈ N.weightedPointSet n,
+      ∑ p ∈ weightedPointSet n N,
         (n : ℤ) + 1 - N.weightedX p.1 p.2 * N.weightedY p.1 p.2 := by
   unfold weightedRegionSpec
   apply Finset.sum_congr rfl
