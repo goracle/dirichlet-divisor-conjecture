@@ -335,9 +335,9 @@ private theorem weightedTop_s1_cast (r : ℕ) :
   · simp [hr]
   · have hrpos : 0 < r := Nat.pos_of_ne_zero hr
     have hprod :
-        (r * (r - 1) : ℕ) |> Int.ofNat =
+        ((r * (r - 1) : ℕ) : ℤ) =
           2 * (∑ k ∈ Finset.range r, (k : ℤ)) := by
-      rw [Nat.cast_mul, Nat.cast_sub hrpos]
+      rw [Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ r)]
       have hs := weightedTop_sum_range_id r
       nlinarith
     exact weightedTop_natdiv_cast (r * (r - 1)) 2
@@ -354,7 +354,9 @@ private theorem weightedTop_s2_cast (r : ℕ) :
     have hprod :
         ((r * (r - 1) * (2 * r - 1) : ℕ) : ℤ) =
           6 * (∑ k ∈ Finset.range r, (k : ℤ) ^ 2) := by
-      rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hrpos, Nat.cast_sub h2rpos]
+      simp only [Nat.cast_mul,
+        Nat.cast_sub (by omega : 1 ≤ r),
+        Nat.cast_sub (by omega : 1 ≤ 2 * r)]
       have hs := weightedTop_sum_range_sq r
       nlinarith
     exact weightedTop_natdiv_cast (r * (r - 1) * (2 * r - 1)) 6
