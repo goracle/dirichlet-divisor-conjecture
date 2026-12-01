@@ -223,11 +223,9 @@ theorem weightedRegionSpec_eq_row_add_strip1
   have hP1w : (strip1 n N).w = N.w := by
     unfold strip1
     rw [if_pos hstrip]
-    rfl
   have hP1h : (strip1 n N).h = N.h - 1 := by
     unfold strip1
     rw [if_pos hstrip]
-    rfl
   have hcolumn :
       ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
         (∑ v ∈ Finset.Icc (1 : ℕ) N.h,
@@ -308,11 +306,9 @@ theorem weightedRegionSpec_eq_col_add_strip2
   have hP2w : (strip2 n N).w = N.w - 1 := by
     unfold strip2
     rw [if_pos hstrip]
-    rfl
   have hP2h : (strip2 n N).h = N.h := by
     unfold strip2
     rw [if_pos hstrip]
-    rfl
   have hcolumnForm (Q : Node) :
       Node.weightedRegionSpec n Q =
         ∑ v ∈ Finset.Icc (1 : ℕ) Q.h,
