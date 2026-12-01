@@ -27,14 +27,12 @@ theorem triSum_succ (L d : ℕ) (f : ℕ → ℕ → ℤ) :
   unfold triSum
   rw [Finset.sum_range_succ']
   refine (add_comm _ _).trans ?_
-  congr 1
-  · simp
-  · apply Finset.sum_congr rfl
-    intro r hr
-    apply Finset.sum_congr rfl
-    intro s hs
-    have hu : r + 1 + 1 + d = r + 1 + (d + 1) := by omega
-    simp only [hu]
+  apply add_left_cancel
+  apply Finset.sum_congr rfl
+  intro r hr
+  apply Finset.sum_congr rfl
+  intro s hs
+  exact congrArg (fun u => f u (s + 1)) (by omega)
 
 private theorem tri_row_const (m : ℕ) (c : ℤ) :
     ∑ _s ∈ Finset.range m, c = (m : ℤ) * c := by
