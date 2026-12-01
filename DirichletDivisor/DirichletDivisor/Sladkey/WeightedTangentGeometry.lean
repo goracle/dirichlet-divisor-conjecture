@@ -1931,7 +1931,7 @@ right edge is immediate when the first row strip did not fire.
 -/
 theorem weightedRegionSpec_branch_eq_children_of_leftSpine
     (n : ℕ) (N : Node) (NL : ℕ → Node) (m j : ℕ)
-    (S : IsLeftSpine n NL m) (hj : j ≤ m)
+    (S : IsLeftSpine n NL m) (hj : j ≤ m) (hN : NL j = N)
     (hn : 0 < n) (hp : 0 < N.F.p) (hq : 0 < N.F.q)
     (hI : OffInv n N)
     (hBox : BoxAt n N) (hBox' : BoxAt' n N)
@@ -1956,11 +1956,15 @@ theorem weightedRegionSpec_branch_eq_children_of_leftSpine
       weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
         Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
         Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
-  have hTop :=
+  have hTop0 :=
     weightedLeftSpine_topOutside n NL m j S hj hn e0 g0 hBoxPost hK hA
+  have hTop : (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
+    simpa [hN] using hTop0
+  have hwN : 1 ≤ N.w := by
+    rw [← hN]
+    exact Nat.succ_le_of_lt (S.wpos j hj)
   have hRight :=
-    weightedPostStrip_rightOutside_of_noRowStrip n N
-      (by exact (S.wpos j hj)) hNoRow
+    weightedPostStrip_rightOutside_of_noRowStrip n N hwN hNoRow
   have hhp : OffInv n N := hI
   exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
     n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
@@ -1973,7 +1977,7 @@ immediate when the first column strip did not fire.
 -/
 theorem weightedRegionSpec_branch_eq_children_of_rightSpine
     (n : ℕ) (N : Node) (NR : ℕ → Node) (m j : ℕ)
-    (S : IsRightSpine n NR m) (hj : j ≤ m)
+    (S : IsRightSpine n NR m) (hj : j ≤ m) (hN : NR j = N)
     (hn : 0 < n) (hp : 0 < N.F.p) (hq : 0 < N.F.q)
     (hI : OffInv n N)
     (hBox : BoxAt n N) (hBox' : BoxAt' n N)
@@ -1999,8 +2003,10 @@ theorem weightedRegionSpec_branch_eq_children_of_rightSpine
       weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
         Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
         Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
-  have hRight :=
+  have hRight0 :=
     weightedRightSpine_rightOutside n NR m j S hj hn e0 gw0 hBoxPost hK hA
+  have hRight : (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 := by
+    simpa [hN] using hRight0
   have hTop :=
     weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
   exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
