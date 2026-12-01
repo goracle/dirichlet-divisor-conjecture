@@ -11,6 +11,63 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
+/-- Algebraic identity behind every tangent comparison. -/
+private theorem tangent_sq_identity
+    (p D n A t r : ℝ) (hA2 : A ^ 2 = 4 * p * D + 1)
+    (hr : r ^ 2 = t ^ 2 - 4 * p * n) :
+    t ^ 2 - (A * r) ^ 2 = 4 * p * (A ^ 2 * n - D * t ^ 2) := by
+  linear_combination (-(A ^ 2)) * hr + (-(t ^ 2)) * hA2
+
+private theorem root_mul_le_of_tangent
+    (p D n A t r : ℝ) (hp : 0 < p) (hA : 0 < A) (hr0 : 0 ≤ r)
+    (hA2 : A ^ 2 = 4 * p * D + 1) (hr : r ^ 2 = t ^ 2 - 4 * p * n)
+    (hT : D * t ^ 2 ≤ A ^ 2 * n) (ht : 0 < t) : A * r ≤ t := by
+  have hid := tangent_sq_identity p D n A t r hA2 hr
+  have hnn : 0 ≤ 4 * p * (A ^ 2 * n - D * t ^ 2) :=
+    mul_nonneg (by linarith) (by linarith)
+  have hsq : (A * r) ^ 2 ≤ t ^ 2 := by linarith
+  by_contra h
+  push_neg at h
+  nlinarith [mul_self_lt_mul_self ht.le h]
+
+private theorem le_root_mul_of_tangent
+    (p D n A t r : ℝ) (hp : 0 < p) (hA : 0 < A) (hr0 : 0 ≤ r)
+    (hA2 : A ^ 2 = 4 * p * D + 1) (hr : r ^ 2 = t ^ 2 - 4 * p * n)
+    (hT : A ^ 2 * n ≤ D * t ^ 2) : t ≤ A * r := by
+  have hid := tangent_sq_identity p D n A t r hA2 hr
+  have hnn : 0 ≤ 4 * p * (D * t ^ 2 - A ^ 2 * n) :=
+    mul_nonneg (by linarith) (by linarith)
+  have hsq : t ^ 2 ≤ (A * r) ^ 2 := by nlinarith
+  by_contra h
+  push_neg at h
+  nlinarith [mul_self_lt_mul_self (mul_nonneg hA.le hr0) h]
+
+private theorem lt_root_mul_of_tangent_lt
+    (p D n A t r : ℝ) (hp : 0 < p) (hA : 0 < A) (hr0 : 0 ≤ r)
+    (hA2 : A ^ 2 = 4 * p * D + 1) (hr : r ^ 2 = t ^ 2 - 4 * p * n)
+    (hT : A ^ 2 * n < D * t ^ 2) : t < A * r := by
+  have hid := tangent_sq_identity p D n A t r hA2 hr
+  have hneg : 4 * p * (A ^ 2 * n - D * t ^ 2) < 0 :=
+    mul_neg_of_pos_of_neg (by linarith) (by linarith)
+  have hsq : t ^ 2 < (A * r) ^ 2 := by linarith
+  by_contra h
+  push_neg at h
+  nlinarith [mul_self_le_mul_self (mul_nonneg hA.le hr0) h]
+
+private theorem tangent_bound_of_le (n : ℕ) (N : Node) (u u' : ℕ) (hu : u ≤ u')
+    (h : (N.F.D : ℝ) * ((u' : ℝ) + N.c1) ^ 2 ≤
+      ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) ^ 2 * n) :
+    (N.F.D : ℝ) * ((u : ℝ) + N.c1) ^ 2 ≤
+      ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) ^ 2 * n := by
+  have hle : (u : ℝ) + N.c1 ≤ (u' : ℝ) + N.c1 := by
+    have : (u : ℝ) ≤ u' := by exact_mod_cast hu
+    linarith
+  have h0 : (0 : ℝ) ≤ (u : ℝ) + N.c1 := by positivity
+  have hsq : ((u : ℝ) + N.c1) ^ 2 ≤ ((u' : ℝ) + N.c1) ^ 2 := by
+    nlinarith [mul_self_le_mul_self h0 hle]
+  have hD : (0 : ℝ) ≤ (N.F.D : ℝ) := by positivity
+  exact le_trans (mul_le_mul_of_nonneg_left hsq hD) h
+
 private theorem floorLinSqrt_shift_ge
     (A1 d1 A2 d2 den k : ℤ)
     (hd1 : 0 ≤ d1) (hd2 : 0 ≤ d2) (hden : 0 < den)
@@ -56,58 +113,39 @@ private theorem lowerRoot_shift_real
     K * t1 - Real.sqrt (t1 ^ 2 - 4 * p * n) ≥
       K * t2 - Real.sqrt (t2 ^ 2 - 4 * p * n) +
         2 * p * (t2 - t1) := by
-  let A : ℝ := K + 2 * p
-  let r1 : ℝ := Real.sqrt (t1 ^ 2 - 4 * p * n)
-  let r2 : ℝ := Real.sqrt (t2 ^ 2 - 4 * p * n)
-  have hA : 0 < A := by dsimp [A]; positivity
+  obtain ⟨A, hAd⟩ : ∃ A : ℝ, A = K + 2 * p := ⟨_, rfl⟩
+  have hA : 0 < A := by rw [hAd]; positivity
+  have hA2' : A ^ 2 = 4 * p * D + 1 := by rw [hAd]; exact hA2
+  have hTang2 : D * t2 ^ 2 ≤ A ^ 2 * n := by rw [hAd]; exact hTang
   have ht2 : 0 < t2 := lt_of_lt_of_le ht1 ht12
-  have htang1 : D * t1 ^ 2 ≤ A ^ 2 * n := by
-    dsimp [A] at *
-    have htSq : t1 ^ 2 ≤ t2 ^ 2 := by
-      nlinarith [mul_nonneg (t2 - t1) (t2 + t1)]
-    exact le_trans (mul_le_mul_of_nonneg_left htSq hD.le) hTang
+  have htSq : t1 ^ 2 ≤ t2 ^ 2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr ht12) (by linarith : (0 : ℝ) ≤ t2 + t1)]
+  have hTang1 : D * t1 ^ 2 ≤ A ^ 2 * n :=
+    le_trans (mul_le_mul_of_nonneg_left htSq hD.le) hTang2
+  obtain ⟨r1, hr1d⟩ : ∃ r : ℝ, r = Real.sqrt (t1 ^ 2 - 4 * p * n) := ⟨_, rfl⟩
+  obtain ⟨r2, hr2d⟩ : ∃ r : ℝ, r = Real.sqrt (t2 ^ 2 - 4 * p * n) := ⟨_, rfl⟩
   have hr1sq : r1 ^ 2 = t1 ^ 2 - 4 * p * n := by
-    dsimp [r1]
-    exact Real.sq_sqrt (le_of_lt hd1)
+    rw [hr1d]; exact Real.sq_sqrt hd1.le
   have hr2sq : r2 ^ 2 = t2 ^ 2 - 4 * p * n := by
-    dsimp [r2]
-    exact Real.sq_sqrt (le_of_lt hd2)
-  have hr1pos : 0 < r1 := by
-    dsimp [r1]
-    exact Real.sqrt_pos.2 hd1
-  have hr2pos : 0 < r2 := by
-    dsimp [r2]
-    exact Real.sqrt_pos.2 hd2
-  have hroot1 : A * r1 ≤ t1 := by
-    by_contra h
-    have hlt : t1 < A * r1 := lt_of_not_ge h
-    have hsq := mul_self_lt_mul_self (le_of_lt ht1) hlt
-    dsimp [A] at hA2 htang1
-    nlinarith [hr1sq, hsq, hA2, htang1]
-  have hroot2 : A * r2 ≤ t2 := by
-    by_contra h
-    have hlt : t2 < A * r2 := lt_of_not_ge h
-    have hsq := mul_self_lt_mul_self (le_of_lt ht2) hlt
-    dsimp [A] at hA2 hTang
-    nlinarith [hr2sq, hsq, hA2, hTang]
-  have hsum : A * (r1 + r2) ≤ t1 + t2 := by
-    nlinarith [hroot1, hroot2]
-  have hconj : (r2 - r1) * (r2 + r1) =
-      (t2 - t1) * (t2 + t1) := by
-    rw [hr1sq, hr2sq]
-    ring
+    rw [hr2d]; exact Real.sq_sqrt hd2.le
+  have hr1pos : 0 < r1 := by rw [hr1d]; exact Real.sqrt_pos.2 hd1
+  have hr2pos : 0 < r2 := by rw [hr2d]; exact Real.sqrt_pos.2 hd2
+  have hroot1 := root_mul_le_of_tangent p D n A t1 r1 hp hA hr1pos.le hA2' hr1sq hTang1 ht1
+  have hroot2 := root_mul_le_of_tangent p D n A t2 r2 hp hA hr2pos.le hA2' hr2sq hTang2 ht2
+  have hsum : A * (r1 + r2) ≤ t1 + t2 := by nlinarith [hroot1, hroot2]
+  have hconj : (r2 - r1) * (r2 + r1) = (t2 - t1) * (t1 + t2) := by
+    have h : (r2 - r1) * (r2 + r1) = r2 ^ 2 - r1 ^ 2 := by ring
+    rw [h, hr1sq, hr2sq]; ring
   have hmul := mul_le_mul_of_nonneg_left hsum (sub_nonneg.mpr ht12)
-  have hgapmul :
-      A * (t2 - t1) * (r2 + r1) ≤ (r2 - r1) * (r2 + r1) := by
-    calc
-      A * (t2 - t1) * (r2 + r1) =
-          (t2 - t1) * (A * (r1 + r2)) := by ring
+  have hgapmul : A * (t2 - t1) * (r2 + r1) ≤ (r2 - r1) * (r2 + r1) := by
+    calc A * (t2 - t1) * (r2 + r1)
+        = (t2 - t1) * (A * (r1 + r2)) := by ring
       _ ≤ (t2 - t1) * (t1 + t2) := hmul
       _ = (r2 - r1) * (r2 + r1) := hconj.symm
   have hgap : A * (t2 - t1) ≤ r2 - r1 :=
-    (le_of_mul_le_mul_right hgapmul (add_pos hr1pos hr2pos))
-  dsimp [A] at hgap
-  dsimp [r1, r2]
+    le_of_mul_le_mul_right hgapmul (add_pos hr2pos hr1pos)
+  rw [hAd] at hgap
+  rw [← hr1d, ← hr2d]
   nlinarith [hgap]
 
 /--
@@ -141,10 +179,12 @@ theorem weightedVfloor_shift_antitone_of_tangent
   have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hp
   have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast N.F.K_pos
   have hDR : 0 < DR := by
+    have hDn : 0 < N.F.D := by
+      have hDe := N.F.D_eq
+      have hK := N.F.K_pos
+      omega
     dsimp [DR]
-    have := N.F.D_eq
-    have hK := N.F.K_pos
-    omega
+    exact_mod_cast hDn
   have hnR : 0 ≤ nR := by positivity
   have ht1 : 0 < t1 := by
     dsimp [t1]
@@ -153,19 +193,23 @@ theorem weightedVfloor_shift_antitone_of_tangent
     dsimp [t1, t2]
     exact_mod_cast (show u1 + N.c1 ≤ u2 + N.c1 by omega)
   have hd1 : 0 < t1 ^ 2 - 4 * pR * nR := by
-    have hoff := hI.1
-    dsimp [pR, nR, t1]
-    exact_mod_cast (by
-      have ht : N.c1 + 1 ≤ u1 + N.c1 := by omega
-      have hs := Nat.pow_le_pow_left ht 2
-      omega)
+    have hoffR : 4 * pR * nR < ((N.c1 : ℝ) + 1) ^ 2 := by
+      have h := hI.1
+      dsimp [pR, nR]
+      exact_mod_cast h
+    have h1R : (1 : ℝ) ≤ u1 := by exact_mod_cast hu1
+    have hle : (N.c1 : ℝ) + 1 ≤ t1 := by dsimp [t1]; linarith
+    have h0 : (0 : ℝ) ≤ (N.c1 : ℝ) + 1 := by positivity
+    nlinarith [mul_self_le_mul_self h0 hle]
   have hd2 : 0 < t2 ^ 2 - 4 * pR * nR := by
-    have hoff := hI.1
-    dsimp [pR, nR, t2]
-    exact_mod_cast (by
-      have ht : N.c1 + 1 ≤ u2 + N.c1 := by omega
-      have hs := Nat.pow_le_pow_left ht 2
-      omega)
+    have hoffR : 4 * pR * nR < ((N.c1 : ℝ) + 1) ^ 2 := by
+      have h := hI.1
+      dsimp [pR, nR]
+      exact_mod_cast h
+    have h1R : (1 : ℝ) ≤ u2 := by exact_mod_cast (le_trans hu1 hu12)
+    have hle : (N.c1 : ℝ) + 1 ≤ t2 := by dsimp [t2]; linarith
+    have h0 : (0 : ℝ) ≤ (N.c1 : ℝ) + 1 := by positivity
+    nlinarith [mul_self_le_mul_self h0 hle]
   have hKsq : (KR + 2 * pR) ^ 2 = 4 * pR * DR + 1 := by
     have hk : (N.F.K : ℝ) ^ 2 =
         4 * (N.F.p : ℝ) * (N.F.q : ℝ) + 1 := by exact_mod_cast N.F.K_sq
@@ -203,10 +247,9 @@ theorem weightedVfloor_shift_antitone_of_tangent
     dsimp [k]
     omega
   have hkR : (k : ℝ) = t2 - t1 := by
-    have hcast : (u1 + k : ℕ) = u2 := hk
+    have hcast : (u1 : ℝ) + k = u2 := by exact_mod_cast hk
     dsimp [t1, t2]
-    push_cast
-    omega
+    linarith
   have hShiftR :
       (A1 : ℝ) - Real.sqrt (d1 : ℝ) ≥
         (A2 : ℝ) - Real.sqrt (d2 : ℝ) + (k : ℝ) * (den : ℝ) := by
@@ -233,27 +276,24 @@ theorem weightedU4Raw_tangent_bound
     (hu : u + N.c1 ≤ N.u4Raw n) :
     (N.F.D : ℝ) * ((u : ℝ) + N.c1) ^ 2 ≤
       ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) ^ 2 * n := by
-  let A : ℕ := (N.F.K + 2 * N.F.p) ^ 2 * n
-  let D : ℕ := N.F.D
-  have hD : 0 < D := by
-    dsimp [D]
-    have := N.F.D_eq
-    have hK := N.F.K_pos
-    omega
-  have hroot : (Nat.sqrt (A / D)) ^ 2 ≤ A / D :=
-    Nat.sqrt_le' (A / D)
-  have hdiv : A / D * D ≤ A := Nat.div_mul_le_self A D
+  have hroot :
+      (Nat.sqrt ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D)) ^ 2 ≤
+        (N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D :=
+    Nat.sqrt_le' _
+  have hdiv :
+      (N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D * N.F.D ≤
+        (N.F.K + 2 * N.F.p) ^ 2 * n :=
+    Nat.div_mul_le_self _ _
   have hraw :
-      D * (N.u4Raw n) ^ 2 ≤ A := by
-    dsimp [N.u4Raw, A, D] at *
+      N.F.D * (N.u4Raw n) ^ 2 ≤ (N.F.K + 2 * N.F.p) ^ 2 * n := by
+    unfold Node.u4Raw
     calc
       N.F.D * (Nat.sqrt ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D)) ^ 2 ≤
           N.F.D * ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D) :=
         Nat.mul_le_mul_left _ hroot
       _ = ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D) * N.F.D := by ring
       _ ≤ (N.F.K + 2 * N.F.p) ^ 2 * n := hdiv
-  have hle : u + N.c1 ≤ N.u4Raw n := hu
-  have hpow := Nat.pow_le_pow_left hle 2
+  have hpow := Nat.pow_le_pow_left hu 2
   have hmul := Nat.mul_le_mul_left N.F.D hpow
   have hfinal :
       N.F.D * (u + N.c1) ^ 2 ≤ (N.F.K + 2 * N.F.p) ^ 2 * n :=
@@ -284,9 +324,11 @@ theorem weightedPolyLeft_of_tangent
         N.H u v ≤ (n : ℤ) := by
   intro u hu v hv
   have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
-  have hu4 : u ≤ u4 := (Finset.mem_Icc.mp hu).2
+  have hu4u : u ≤ u4 := (Finset.mem_Icc.mp hu).2
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+  have hv2 : v ≤ u4 + v4 - u := (Finset.mem_Icc.mp hv).2
   have huMem : u ∈ Finset.Icc (1 : ℕ) N.w :=
-    Finset.mem_Icc.mpr ⟨hu1, le_trans hu4 hu4w⟩
+    Finset.mem_Icc.mpr ⟨hu1, le_trans hu4u hu4w⟩
   have hvLe : v ≤ N.h := by omega
   have hvMem : v ∈ Finset.Icc (1 : ℕ) N.h :=
     Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hv).1, hvLe⟩
@@ -294,7 +336,8 @@ theorem weightedPolyLeft_of_tangent
     weightedVfloor_iff_of_OffInv_BoxAt' n N u huMem hp hI hBox
   have hTang := weightedU4Raw_tangent_bound n N u4 hRaw
   have hShift :=
-    weightedVfloor_shift_antitone_of_tangent n N u u4 hu1 hu4 hp hI hTang
+    weightedVfloor_shift_antitone_of_tangent n N u u4 hu1 hu4u hp hI
+      (tangent_bound_of_le n N u u4 hu4u hTang)
   have hFloor4 : N.Vfloor n u4 = (v4 : ℤ) := by
     change (N.Vfloor n u4).toNat = v4 at hV4
     omega
@@ -303,7 +346,7 @@ theorem weightedPolyLeft_of_tangent
     have hv' := (Finset.mem_Icc.mp hv).2
     omega
   have hcut :=
-    (weighted_nat_le_toNat_iff v (by omega) (N.Vfloor n u)).2 hcutInt
+    (weighted_nat_le_toNat_iff v hv1 (N.Vfloor n u)).2 hcutInt
   exact (hViff v hvMem).mpr hcut
 
 
@@ -321,7 +364,11 @@ private theorem u4Raw_succ_tangent_lower
   have hsqrt :
       (N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D <
         (Nat.sqrt ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D) + 1) ^ 2 := by
-    exact Nat.lt_succ_sqrt _
+    have h : (N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D <
+        (Nat.sqrt ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D) + 1) *
+          (Nat.sqrt ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D) + 1) :=
+      Nat.lt_succ_sqrt _
+    exact lt_of_lt_of_eq h (by ring)
   have hdiv :
       (N.F.K + 2 * N.F.p) ^ 2 * n <
         N.F.D * ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D + 1) :=
@@ -365,10 +412,12 @@ theorem weightedRightPolyVertex_of_u4Raw
   have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hp
   have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast N.F.K_pos
   have hDR : 0 < DR := by
+    have hDn : 0 < N.F.D := by
+      have hDe := N.F.D_eq
+      have hK := N.F.K_pos
+      omega
     dsimp [DR]
-    have h := N.F.D_eq
-    have hK := N.F.K_pos
-    omega
+    exact_mod_cast hDn
   have hA : 0 < A := by dsimp [A]; positivity
   have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
     dsimp [KR, pR, qR]
@@ -390,9 +439,9 @@ theorem weightedRightPolyVertex_of_u4Raw
       exact_mod_cast hRawLower
     have htEq : ((N.u4Raw n + 1 : ℕ) : ℝ) = t := by
       dsimp [t]
-      exact_mod_cast hnatEq
+      exact_mod_cast hnatEq.symm
     rw [htEq] at hcast
-    dsimp [A, DR, nR]
+    dsimp [A, DR, nR, KR, pR]
     exact_mod_cast hcast
   have hdiscPos : 0 < t ^ 2 - 4 * pR * nR := by
     have hoff := hI.1
@@ -407,19 +456,8 @@ theorem weightedRightPolyVertex_of_u4Raw
   have hroot : t < A * Real.sqrt (t ^ 2 - 4 * pR * nR) := by
     have hsqrt : Real.sqrt (t ^ 2 - 4 * pR * nR) ^ 2 =
         t ^ 2 - 4 * pR * nR := Real.sq_sqrt hdiscPos.le
-    have hsq :
-        t ^ 2 < (A * Real.sqrt (t ^ 2 - 4 * pR * nR)) ^ 2 := by
-      rw [mul_pow, hsqrt]
-      dsimp [A, DR, pR, nR] at hRawReal hA2
-      nlinarith [hRawReal, hA2]
-    have hpos : 0 ≤ A * Real.sqrt (t ^ 2 - 4 * pR * nR) := by positivity
-    by_contra h
-    have hle : A * Real.sqrt (t ^ 2 - 4 * pR * nR) ≤ t :=
-      le_of_not_gt h
-    have hsqle :
-        (A * Real.sqrt (t ^ 2 - 4 * pR * nR)) ^ 2 ≤ t ^ 2 :=
-      mul_self_le_mul_self hpos.le hle
-    nlinarith [hsq, hsqle]
+    exact lt_root_mul_of_tangent_lt pR DR nR A t _ hpR hA
+      (Real.sqrt_nonneg _) hA2 hsqrt hRawReal
   have hFloorEq :
       floorLinSqrt radA radD den = (v5 : ℤ) + N.c2 := by
     have h := hV5
@@ -427,10 +465,17 @@ theorem weightedRightPolyVertex_of_u4Raw
       (floorLinSqrt radA radD den - (N.c2 : ℤ)).toNat = v5 at h
     omega
   have hdenPos : 0 < den := by dsimp [den]; omega
+  have hradAReal : (radA : ℝ) = KR * t := by
+    simp [radA, KR, t] <;> push_cast <;> ring
+  have hradDReal : (radD : ℝ) = t ^ 2 - 4 * pR * nR := by
+    simp [radD, t, pR, nR] <;> push_cast <;> ring
+  have hdenReal : (den : ℝ) = 2 * pR := by
+    simp [den, pR] <;> push_cast <;> ring
   have hdiscZ : 0 ≤ radD := by
-    have h := hdiscPos
-    dsimp [radD, pR, nR, t] at h
-    exact_mod_cast (le_of_lt h)
+    have h : (0 : ℝ) ≤ (radD : ℝ) := by
+      rw [hradDReal]
+      exact hdiscPos.le
+    exact_mod_cast h
   have hSpec := floorLinSqrt_spec radA radD den hdiscZ hdenPos
   have hSpecReal :
       s * (den : ℝ) + Real.sqrt (radD : ℝ) ≤ (radA : ℝ) := by
@@ -438,38 +483,37 @@ theorem weightedRightPolyVertex_of_u4Raw
     have h0 := hSpec.1
     dsimp [s]
     exact_mod_cast h0
-  have hradAReal : (radA : ℝ) = KR * t := by
-    simp [radA, KR, t] <;> push_cast <;> ring
-  have hradDReal : (radD : ℝ) = t ^ 2 - 4 * pR * nR := by
-    simp [radD, t, pR, nR] <;> push_cast <;> ring
-  have hdenReal : (den : ℝ) = 2 * pR := by
-    simp [den, pR] <;> push_cast <;> ring
   have hsBound :
       2 * pR * s + Real.sqrt (t ^ 2 - 4 * pR * nR) ≤ KR * t := by
-    rw [← hradAReal, ← hradDReal, ← hdenReal] at hSpecReal
-    exact hSpecReal
+    rw [hradAReal, hradDReal, hdenReal] at hSpecReal
+    linarith [hSpecReal]
   have hIdentity : A * KR - 2 * pR * B = 1 := by
     dsimp [A, B]
     nlinarith [hKsq]
   have hsLine : A * s ≤ B * t := by
     have hmul := mul_le_mul_of_nonneg_left hsBound (le_of_lt hA)
+    have hIdt : t * (A * KR - 2 * pR * B) = t := by
+      rw [hIdentity, mul_one]
     have hrel : (2 * pR) * (A * s) ≤ (2 * pR) * (B * t) := by
-      nlinarith [hmul, hIdentity, hroot]
-    exact le_of_mul_le_mul_right hrel (by positivity)
+      nlinarith [hmul, hIdt, hroot]
+    exact le_of_mul_le_mul_left hrel (by linarith)
   have hAB : A + B = 2 * DR := by
-    dsimp [A, B, DR]
+    dsimp [A, B]
+    rw [hDeq]
     ring
   have hFinal : A * (t + s) ≤ 2 * DR * t := by
-    nlinarith [hsLine, hAB]
+    have hABt : (A + B) * t = 2 * DR * t := by rw [hAB]
+    nlinarith [hsLine, hABt]
   have hCast :
       ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) *
           (((u4 + 1 + v5 : ℕ) : ℝ)) +
         ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) *
           ((N.c1 : ℝ) + N.c2) ≤
         2 * (N.F.D : ℝ) * (((u4 + 1 : ℕ) : ℝ) + N.c1) := by
-    dsimp [A, DR, t, s, KR, pR, qR]
-    push_cast
-    nlinarith [hFinal]
+    have h1 := hFinal
+    dsimp [A, DR, KR, pR, t, s] at h1
+    push_cast at h1 ⊢
+    linarith [h1]
   exact_mod_cast hCast
 
 
@@ -521,12 +565,11 @@ theorem weightedBranchCover_of_tangent_bound
       omega
     have hBaseCut : N.Vfloor n 1 < (N.h : ℤ) := by
       omega
-    have hTang := weightedU4Raw_tangent_bound n N u4 (by
-      rw [hu4raw]
-      omega)
+    have hTang := weightedU4Raw_tangent_bound n N u4 (le_of_eq hu4raw)
     have hShift :=
       weightedVfloor_shift_antitone_of_tangent n N 1 u
-        (by omega) (by omega) hp hI hTang
+        (by omega) (by omega) hp hI
+        (tangent_bound_of_le n N u u4 huLeft hTang)
     have hVcut : v ≤ (N.Vfloor n u).toNat :=
       (hViff v hv).mp hUnder
     have hVcutInt : (v : ℤ) ≤ N.Vfloor n u :=
@@ -568,7 +611,7 @@ theorem weightedBranchCover_of_tangent_bound
         have hsumT :
             2 * (((u4 + 1 : ℕ) : ℤ) + N.c1) ≤
               ((u : ℤ) + N.c1) + ((N.w : ℤ) + N.c1) := by
-          exact_mod_cast (by omega : 2 * (u4 + 1) ≤ u + N.w)
+          exact_mod_cast (by omega : 2 * (u4 + 1 + N.c1) ≤ u + N.c1 + (N.w + N.c1))
         have hmult := mul_le_mul_of_nonneg_left hsumT hD0
         have hvertex :
             ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
@@ -580,9 +623,7 @@ theorem weightedBranchCover_of_tangent_bound
           weightedDiag_H_monoOn_right N (N.w + 1) u N.w
             (by omega) (by omega) hvertex
         have hWsub : (N.w + 1) - N.w = 1 := by omega
-        have hv0eq : (N.w + 1) - u = v0 := by
-          dsimp [v0]
-          omega
+        have hv0eq : (N.w + 1) - u = v0 := rfl
         have hline : N.H N.w ((N.w + 1) - N.w) ≤
             N.H u ((N.w + 1) - u) := hDiag
         rw [hWsub, hv0eq] at hline
@@ -675,57 +716,39 @@ private theorem lowerRoot_shift_real_after
     K * t2 - Real.sqrt (t2 ^ 2 - 4 * p * n) +
         2 * p * (t2 - t1) ≥
       K * t1 - Real.sqrt (t1 ^ 2 - 4 * p * n) := by
-  let A : ℝ := K + 2 * p
-  let r1 : ℝ := Real.sqrt (t1 ^ 2 - 4 * p * n)
-  let r2 : ℝ := Real.sqrt (t2 ^ 2 - 4 * p * n)
+  obtain ⟨A, hAd⟩ : ∃ A : ℝ, A = K + 2 * p := ⟨_, rfl⟩
+  have hA : 0 < A := by rw [hAd]; positivity
+  have hA2' : A ^ 2 = 4 * p * D + 1 := by rw [hAd]; exact hA2
+  have hTang1 : A ^ 2 * n ≤ D * t1 ^ 2 := by rw [hAd]; exact hTang
   have ht2 : 0 < t2 := lt_of_lt_of_le ht1 ht12
-  have hTang2 : A ^ 2 * n ≤ D * t2 ^ 2 := by
-    dsimp [A] at *
-    have htSq : t1 ^ 2 ≤ t2 ^ 2 := by
-      nlinarith [mul_nonneg (t2 - t1) (t2 + t1)]
-    exact le_trans hTang (mul_le_mul_of_nonneg_left htSq hD.le)
+  have htSq : t1 ^ 2 ≤ t2 ^ 2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr ht12) (by linarith : (0 : ℝ) ≤ t2 + t1)]
+  have hTang2 : A ^ 2 * n ≤ D * t2 ^ 2 :=
+    le_trans hTang1 (mul_le_mul_of_nonneg_left htSq hD.le)
+  obtain ⟨r1, hr1d⟩ : ∃ r : ℝ, r = Real.sqrt (t1 ^ 2 - 4 * p * n) := ⟨_, rfl⟩
+  obtain ⟨r2, hr2d⟩ : ∃ r : ℝ, r = Real.sqrt (t2 ^ 2 - 4 * p * n) := ⟨_, rfl⟩
   have hr1sq : r1 ^ 2 = t1 ^ 2 - 4 * p * n := by
-    dsimp [r1]
-    exact Real.sq_sqrt (le_of_lt hd1)
+    rw [hr1d]; exact Real.sq_sqrt hd1.le
   have hr2sq : r2 ^ 2 = t2 ^ 2 - 4 * p * n := by
-    dsimp [r2]
-    exact Real.sq_sqrt (le_of_lt hd2)
-  have hr1pos : 0 < r1 := by
-    dsimp [r1]
-    exact Real.sqrt_pos.2 hd1
-  have hr2pos : 0 < r2 := by
-    dsimp [r2]
-    exact Real.sqrt_pos.2 hd2
-  have hroot1 : t1 ≤ A * r1 := by
-    by_contra h
-    have hlt : A * r1 < t1 := lt_of_not_ge h
-    have hsq := mul_self_lt_mul_self (by positivity : 0 ≤ A * r1) hlt
-    dsimp [A] at hA2 hTang
-    nlinarith [hr1sq, hsq, hA2, hTang]
-  have hroot2 : t2 ≤ A * r2 := by
-    by_contra h
-    have hlt : A * r2 < t2 := lt_of_not_ge h
-    have hsq := mul_self_lt_mul_self (by positivity : 0 ≤ A * r2) hlt
-    dsimp [A] at hA2 hTang2
-    nlinarith [hr2sq, hsq, hA2, hTang2]
-  have hsum : t1 + t2 ≤ A * (r1 + r2) := by
-    nlinarith [hroot1, hroot2]
-  have hconj : (r2 - r1) * (r2 + r1) =
-      (t2 - t1) * (t2 + t1) := by
-    rw [hr1sq, hr2sq]
-    ring
+    rw [hr2d]; exact Real.sq_sqrt hd2.le
+  have hr1pos : 0 < r1 := by rw [hr1d]; exact Real.sqrt_pos.2 hd1
+  have hr2pos : 0 < r2 := by rw [hr2d]; exact Real.sqrt_pos.2 hd2
+  have hroot1 := le_root_mul_of_tangent p D n A t1 r1 hp hA hr1pos.le hA2' hr1sq hTang1
+  have hroot2 := le_root_mul_of_tangent p D n A t2 r2 hp hA hr2pos.le hA2' hr2sq hTang2
+  have hsum : t1 + t2 ≤ A * (r1 + r2) := by nlinarith [hroot1, hroot2]
+  have hconj : (r2 - r1) * (r2 + r1) = (t2 - t1) * (t1 + t2) := by
+    have h : (r2 - r1) * (r2 + r1) = r2 ^ 2 - r1 ^ 2 := by ring
+    rw [h, hr1sq, hr2sq]; ring
   have hmul := mul_le_mul_of_nonneg_left hsum (sub_nonneg.mpr ht12)
-  have hgapmul :
-      (r2 - r1) * (r2 + r1) ≤
-        A * (t2 - t1) * (r2 + r1) := by
-    calc
-      (r2 - r1) * (r2 + r1) =
-          (t2 - t1) * (t2 + t1) := hconj
+  have hgapmul : (r2 - r1) * (r2 + r1) ≤ A * (t2 - t1) * (r2 + r1) := by
+    calc (r2 - r1) * (r2 + r1)
+        = (t2 - t1) * (t1 + t2) := hconj
       _ ≤ (t2 - t1) * (A * (r1 + r2)) := hmul
       _ = A * (t2 - t1) * (r2 + r1) := by ring
   have hgap : r2 - r1 ≤ A * (t2 - t1) :=
-    le_of_mul_le_mul_right hgapmul (add_pos hr1pos hr2pos)
-  dsimp [A, r1, r2] at hgap
+    le_of_mul_le_mul_right hgapmul (add_pos hr2pos hr1pos)
+  rw [hAd] at hgap
+  rw [← hr1d, ← hr2d]
   nlinarith [hgap]
 
 /-- The square-root choice puts the first post-tangent column strictly past
@@ -766,29 +789,35 @@ theorem weightedVfloor_shift_monotone_after_tangent
   have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hp
   have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast N.F.K_pos
   have hDR : 0 < DR := by
+    have hDn : 0 < N.F.D := by
+      have hDe := N.F.D_eq
+      have hK := N.F.K_pos
+      omega
     dsimp [DR]
-    have h := N.F.D_eq
-    have hK := N.F.K_pos
-    omega
+    exact_mod_cast hDn
   have hnR : 0 ≤ nR := by positivity
   have ht1 : 0 < t1 := by dsimp [t1]; positivity
   have ht12 : t1 ≤ t2 := by
     dsimp [t1, t2]
     exact_mod_cast (show u1 + N.c1 ≤ u2 + N.c1 by omega)
   have hd1 : 0 < t1 ^ 2 - 4 * pR * nR := by
-    have hoff := hI.1
-    dsimp [pR, nR, t1]
-    exact_mod_cast (by
-      have ht : N.c1 + 1 ≤ u1 + N.c1 := by omega
-      have hs := Nat.pow_le_pow_left ht 2
-      omega)
+    have hoffR : 4 * pR * nR < ((N.c1 : ℝ) + 1) ^ 2 := by
+      have h := hI.1
+      dsimp [pR, nR]
+      exact_mod_cast h
+    have h1R : (1 : ℝ) ≤ u1 := by exact_mod_cast hu1
+    have hle : (N.c1 : ℝ) + 1 ≤ t1 := by dsimp [t1]; linarith
+    have h0 : (0 : ℝ) ≤ (N.c1 : ℝ) + 1 := by positivity
+    nlinarith [mul_self_le_mul_self h0 hle]
   have hd2 : 0 < t2 ^ 2 - 4 * pR * nR := by
-    have hoff := hI.1
-    dsimp [pR, nR, t2]
-    exact_mod_cast (by
-      have ht : N.c1 + 1 ≤ u2 + N.c1 := by omega
-      have hs := Nat.pow_le_pow_left ht 2
-      omega)
+    have hoffR : 4 * pR * nR < ((N.c1 : ℝ) + 1) ^ 2 := by
+      have h := hI.1
+      dsimp [pR, nR]
+      exact_mod_cast h
+    have h1R : (1 : ℝ) ≤ u2 := by exact_mod_cast (le_trans hu1 hu12)
+    have hle : (N.c1 : ℝ) + 1 ≤ t2 := by dsimp [t2]; linarith
+    have h0 : (0 : ℝ) ≤ (N.c1 : ℝ) + 1 := by positivity
+    nlinarith [mul_self_le_mul_self h0 hle]
   have hKsq : (KR + 2 * pR) ^ 2 = 4 * pR * DR + 1 := by
     have hk : (N.F.K : ℝ) ^ 2 =
         4 * (N.F.p : ℝ) * (N.F.q : ℝ) + 1 := by exact_mod_cast N.F.K_sq
@@ -822,20 +851,20 @@ theorem weightedVfloor_shift_monotone_after_tangent
   let k : ℕ := u2 - u1
   have hk : u1 + k = u2 := by dsimp [k]; omega
   have hkR : (k : ℝ) = t2 - t1 := by
+    have hcast : (u1 : ℝ) + k = u2 := by exact_mod_cast hk
     dsimp [t1, t2]
-    push_cast
-    omega
+    linarith
   have hShiftR :
       (A2 : ℝ) - Real.sqrt (d2 : ℝ) ≥
         (A1 : ℝ) - Real.sqrt (d1 : ℝ) - (k : ℝ) * (den : ℝ) := by
     rw [hA1R, hA2R, hd1R, hd2R, hdenR, hkR]
-    exact hReal
+    linarith [hReal]
   have hFloor :
       floorLinSqrt A2 d2 den ≥ floorLinSqrt A1 d1 den - k := by
     have hFloor' :=
       floorLinSqrt_shift_ge A2 d2 A1 d1 den (-k) hd2Z hd1Z hDen
-        (by linarith [hShiftR])
-    exact_mod_cast hFloor'
+        (by push_cast; linarith [hShiftR])
+    omega
   change
     floorLinSqrt A2 d2 den - (N.c2 : ℤ) + (u2 : ℤ) ≥
       floorLinSqrt A1 d1 den - (N.c2 : ℤ) + (u1 : ℤ)
@@ -885,12 +914,11 @@ theorem weightedBranchCover_of_shifted_tangent
       have hFeasible := (hViff1 N.h hTopMem).mpr hcut
       omega
     have hBaseCut : N.Vfloor n 1 < (N.h : ℤ) := by omega
-    have hTang := weightedU4Raw_tangent_bound n N u4 (by
-      rw [hu4raw]
-      omega)
+    have hTang := weightedU4Raw_tangent_bound n N u4 (le_of_eq hu4raw)
     have hShift :=
       weightedVfloor_shift_antitone_of_tangent n N 1 u
-        (by omega) (by omega) hp hI hTang
+        (by omega) (by omega) hp hI
+        (tangent_bound_of_le n N u u4 huLeft hTang)
     have hVcut := (hViff v hv).mp hUnder
     have hVcutInt : (v : ℤ) ≤ N.Vfloor n u :=
       (weighted_nat_le_toNat_iff v (by omega) _).mp hVcut
@@ -934,7 +962,7 @@ theorem weightedBranchCover_of_shifted_tangent
       have hEq :
           ((N.u4Raw n + 1 : ℕ) : ℝ) =
             ((u4 + 1 : ℕ) : ℝ) + N.c1 := by
-        exact_mod_cast hnatEq
+        exact_mod_cast hnatEq.symm
       rw [hEq] at hcast
       exact le_of_lt hcast
     have hTangU :
@@ -945,7 +973,9 @@ theorem weightedBranchCover_of_shifted_tangent
           (((u4 + 1 : ℕ) : ℝ) + N.c1) ^ 2 ≤
             ((u : ℝ) + N.c1) ^ 2 := by
         have hle : ((u4 + 1 : ℕ) : ℝ) + N.c1 ≤ (u : ℝ) + N.c1 := by
-          exact_mod_cast (show u4 + 1 ≤ u by omega)
+          have h' : ((u4 + 1 : ℕ) : ℝ) ≤ (u : ℝ) := by
+            exact_mod_cast (show u4 + 1 ≤ u by omega)
+          linarith
         nlinarith [mul_nonneg (sub_nonneg.mpr hle)
           (by positivity : 0 ≤ (((u4 + 1 : ℕ) : ℝ) + N.c1) + ((u : ℝ) + N.c1))]
       exact le_trans hTang0
@@ -1057,17 +1087,22 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
     rw [postStrip_F]
     exact hp
   by_contra hTop
-  have hH : P.H 1 P.h ≤ (n : ℤ) := by omega
+  have hH : P.H 1 P.h ≤ (n : ℤ) := not_lt.mp hTop
   have hfire : N1.H 1 N1.h ≤ (n : ℤ) := by
     by_contra hnot
     have hP : P = N1 := by
-      dsimp [P, postStrip]
-      simp [strip2, hnot]
+      show strip2 n N1 = N1
+      unfold strip2
+      exact if_neg hnot
     rw [hP] at hH
     exact hnot hH
   have heq : eps1 n P = eps1 n N1 + 1 := by
-    change eps1 n (strip2 n N1) = _
-    simp [eps1, strip2, hfire]
+    show eps1 n (strip2 n N1) = _
+    unfold strip2
+    rw [if_pos hfire]
+    simp only [eps1]
+    push_cast
+    ring
   have hepos : 0 < eps1 n N1 :=
     (eps_pos_of_off n N1 hI1).1
   have he1 : 1 ≤ eps1 n P := by rw [heq]; linarith
@@ -1111,7 +1146,7 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
   let P := postStrip n N
   have hI1 : OffInv n N1 := strip1_inv n N hI
   by_contra hRight
-  have hH : P.H P.w 1 ≤ (n : ℤ) := by omega
+  have hH : P.H P.w 1 ≤ (n : ℤ) := not_lt.mp hRight
   by_cases hrow : N.H N.w 1 ≤ (n : ℤ)
   · have hIP : OffInv n P := postStrip_inv n N hI
     have hqP : 0 < P.F.q := by
@@ -1119,7 +1154,18 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
       rw [postStrip_F]
       exact hq
     have heq : eps2 n P = eps2 n N + 1 := by
-      simp [P, postStrip, N1, strip1, strip2, hrow, eps2]
+      have h1 : eps2 n P = eps2 n N1 := by
+        show eps2 n (strip2 n N1) = eps2 n N1
+        unfold strip2
+        split_ifs <;> rfl
+      have h2 : eps2 n N1 = eps2 n N + 1 := by
+        show eps2 n (strip1 n N) = _
+        unfold strip1
+        rw [if_pos hrow]
+        simp only [eps2]
+        push_cast
+        ring
+      rw [h1, h2]
     have hepos : 0 < eps2 n N :=
       (eps_pos_of_off n N hI).2
     have he1 : 1 ≤ eps2 n P := by rw [heq]; linarith
@@ -1149,7 +1195,7 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
 
 
 
-/--
+/-
 The branch recursion identity with both strip-boundary facts discharged by
 the existing no-second-strip estimates. The remaining analytic inputs are
 the upper-root inequalities and the entry bounds for g, g_w, and eps.
@@ -1158,7 +1204,8 @@ the upper-root inequalities and the entry bounds for g, g_w, and eps.
 private theorem weightedBoxAt_strip1
     (n : ℕ) (N : Node) :
     BoxAt n (strip1 n N) ↔ BoxAt n N := by
-  simp [BoxAt, strip1]
+  unfold BoxAt strip1
+  split_ifs <;> exact Iff.rfl
 
 /-- The vertical span box is unchanged by the first (row) strip, provided h>0. -/
 private theorem weightedBoxAt'_strip1
@@ -1196,14 +1243,15 @@ private theorem weightedBoxAt_strip2
 private theorem weightedBoxAt'_strip2
     (n : ℕ) (N : Node) :
     BoxAt' n (strip2 n N) ↔ BoxAt' n N := by
-  simp [BoxAt', strip2]
+  unfold BoxAt' strip2
+  split_ifs <;> exact Iff.rfl
 
 /-- Both span boxes are preserved by a nonempty post-strip operation. -/
 theorem weightedBoxAt_postStrip
     (n : ℕ) (N : Node) (hw : 1 ≤ N.w) :
     BoxAt n (postStrip n N) ↔ BoxAt n N := by
   unfold postStrip
-  rw [weightedBoxAt_strip2 n (strip1 n N) (by simpa [strip1] using hw)]
+  rw [weightedBoxAt_strip2 n (strip1 n N) (by unfold strip1; split_ifs <;> exact hw)]
   exact weightedBoxAt_strip1 n N
 
 theorem weightedBoxAt'_postStrip
@@ -1217,11 +1265,12 @@ theorem weightedBoxAt'_postStrip
 theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     (n : ℕ) (N : Node) (jLeft jRight : ℕ) (u4 v4 v5 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
-    (hv6h : u4 + v4 ≤ N.h)
-    (hu7w : u4 + 1 + v5 ≤ N.w)
-    (hu4raw : u4 + N.c1 = N.u4Raw n)
-    (hV4 : (N.Vfloor n u4).toNat = v4)
-    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hw : 1 ≤ N.w) (hh : 1 ≤ N.h)
+    (hv6h : u4 + v4 ≤ (postStrip n N).h)
+    (hu7w : u4 + 1 + v5 ≤ (postStrip n N).w)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5)
     (hn : 0 < n) (hp : 0 < N.F.p) (hq : 0 < N.F.q)
     (hI : OffInv n N)
     (hBox : BoxAt n N) (hBox' : BoxAt' n N)
@@ -1245,15 +1294,15 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
         (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
           ((postStrip n N).F.q : ℝ)))
     (heps2 : eps2 n (postStrip n N) ≤ 15 / 2) :
-    Node.weightedRegionSpec n N =
-      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
-        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
-        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+    Node.weightedRegionSpec n (postStrip n N) =
+      weightedPolygonN n (postStrip n N) (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n ((postStrip n N).child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n ((postStrip n N).child2 (u4 + 1 + v5) v5) := by
   have hIP : OffInv n (postStrip n N) := postStrip_inv n N hI
   have hBoxP : BoxAt n (postStrip n N) :=
-    (weightedBoxAt_postStrip n N (by omega)).2 hBox
+    (weightedBoxAt_postStrip n N hw).2 hBox
   have hBoxP' : BoxAt' n (postStrip n N) :=
-    (weightedBoxAt'_postStrip n N (by omega)).2 hBox'
+    (weightedBoxAt'_postStrip n N hh).2 hBox'
   have hpP : 0 < (postStrip n N).F.p := by
     rw [postStrip_F]
     exact hp
@@ -1271,8 +1320,8 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     weightedPostStrip_rightOutside_of_noSecondRowStrip n N jRight
       (by omega) hn hq hI hRightUpper hgw hρq hAq heps2
   exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
-    n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
-    hp hq hI hBox hBox' hTop hRight
+    n (postStrip n N) u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+    hpP hqP hIP hBoxP hBoxP' hTop hRight
 
 
 
@@ -1300,32 +1349,32 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
     (hKL : ∀ j, j ≤ mL →
       ((NL j).F.K : ℝ) ≤
-        (2 / 5 : ℝ) *
+        (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
     (hAL : ∀ j, j ≤ mL →
-      3 + (j : ℝ) < (4 / 5 : ℝ) *
+      3 + (j : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
           ((NL j).F.p : ℝ)))
     (hKR : ∀ j, j ≤ mR →
       ((NR j).F.K : ℝ) ≤
-        (2 / 5 : ℝ) *
+        (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
     (hAR : ∀ j, j ≤ mR →
-      3 + (j : ℝ) < (4 / 5 : ℝ) *
+      3 + (j : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
           ((NR j).F.q : ℝ)))
     (u4 v4 v5 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
-    (hv6h : u4 + v4 ≤ N.h)
-    (hu7w : u4 + 1 + v5 ≤ N.w)
-    (hu4raw : u4 + N.c1 = N.u4Raw n)
-    (hV4 : (N.Vfloor n u4).toNat = v4)
-    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hv6h : u4 + v4 ≤ (postStrip n N).h)
+    (hu7w : u4 + 1 + v5 ≤ (postStrip n N).w)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5)
     (hn : 0 < n) :
-    Node.weightedRegionSpec n N =
-      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
-        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
-        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+    Node.weightedRegionSpec n (postStrip n N) =
+      weightedPolygonN n (postStrip n N) (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n ((postStrip n N).child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n ((postStrip n N).child2 (u4 + 1 + v5) v5) := by
   have hI : OffInv n N := by
     rw [← hNL]
     exact SL.inv jL hjL
@@ -1371,10 +1420,10 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
       weightedU_upperRoot_of_OffInv_BoxAt n (NR j) hqj hIj hBj
     simpa [UpperOKRow] using hUpper
   have hOneL :=
-    left_spine_one_strip_survival_wide n hn NL SL eL gL hupL hKL hAL
+    left_spine_one_strip n hn NL SL eL gL hupL hKL hAL
   have hChoiceL := hOneL jL hjL
   have hOneR :=
-    right_spine_one_strip_survival_wide n hn NR SR eR gwR hupR hKR hAR
+    right_spine_one_strip n hn NR SR eR gwR hupR hKR hAR
   have hChoiceR := hOneR jR hjR
   have hG : -3 - (jL : ℝ) < gOf n (postStrip n N) := by
     have h := left_g_lower n NL SL gL jL hjL
