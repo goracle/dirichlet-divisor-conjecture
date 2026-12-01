@@ -191,6 +191,30 @@ theorem weightedPoint_eq_weight (n : ℕ) (N : Node) (u v : ℕ) :
   push_cast
   ring
 
+namespace Node
+
+/-- Exact finite region represented by a weighted SR node. -/
+def weightedPointSet (n : ℕ) (N : Node) : Finset (ℕ × ℕ) :=
+  (Finset.Icc 1 N.w ×ˢ Finset.Icc 1 N.h).filter
+    (fun p => N.H p.1 p.2 ≤ (n : ℤ))
+
+/-- The exact weighted sum over a node region, used as the correctness specification. -/
+def weightedRegionSpec (n : ℕ) (N : Node) : ℤ :=
+  ∑ p ∈ N.weightedPointSet n,
+    weightedPoint n N p.1 p.2
+
+/-- The weight in the node specification can be read in original lattice coordinates. -/
+theorem weightedRegionSpec_eq_originalCoordinates (n : ℕ) (N : Node) :
+    N.weightedRegionSpec n =
+      ∑ p ∈ N.weightedPointSet n,
+        (n : ℤ) + 1 - N.weightedX p.1 p.2 * N.weightedY p.1 p.2 := by
+  unfold weightedRegionSpec
+  apply Finset.sum_congr rfl
+  intro p hp
+  rw [weightedPoint_eq_weight, Node.H_eq_weightedX_mul_weightedY]
+
+end Node
+
 /-- Every point below the hyperbola has strictly positive A078567 weight. -/
 theorem weightedPoint_pos_of_under_hyperbola
     (n : ℕ) (N : Node) (u v : ℕ)
