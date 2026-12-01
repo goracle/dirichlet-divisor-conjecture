@@ -79,7 +79,9 @@ theorem weightedRegionSpec_eq_stripContribution_add_postStrip
       rw [if_pos hrow]
     by_cases hP1zero : P1.h = 0
     · have hPostZero : (postStrip n N).h = 0 := by
-        simp [postStrip, P1, strip2, hP1zero]
+        change (strip2 n P1).h = 0
+        unfold strip2
+        split_ifs <;> exact hP1zero
       have hP1Region :
           Node.weightedRegionSpec n P1 = 0 :=
         weightedRegionSpec_zero_of_height_zero n P1 hP1zero
@@ -91,14 +93,21 @@ theorem weightedRegionSpec_eq_stripContribution_add_postStrip
         simp [weightedStripContribution, hw.ne', hh.ne',
           P1, hrow, hP1zero]
       rw [hRowEq, hP1Region, hStrip, hPostRegion]
-      simp
     · have hP1pos : 0 < P1.h := Nat.pos_of_ne_zero hP1zero
       have hP1w : P1.w = N.w := by
-        simp [P1, strip1]
+        change (strip1 n N).w = N.w
+        unfold strip1
+        rw [if_pos hrow]
+        rfl
       have hIP1 : OffInv n P1 := by
         exact strip1_inv n N hI
+      have hP1F : P1.F = N.F := by
+        change (strip1 n N).F = N.F
+        unfold strip1
+        rw [if_pos hrow]
+        rfl
       have hp1 : 0 < P1.F.p := by
-        rw [show P1.F = N.F by simp [P1, strip1]]
+        rw [hP1F]
         exact hp
       have hBoxP1' : BoxAt' n P1 :=
         (weightedBoxAt'_strip1_local n N (by omega)).mpr hBox'
