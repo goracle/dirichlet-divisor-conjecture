@@ -1732,5 +1732,114 @@ theorem weightedBranchContributions_eq_parentStrips
   ring
 
 
+
+/--
+The top weighted polygon M is the sum of two original-coordinate strips.
+The first lies between the old line c₂-a₂x and the new line c₄-(a₂+1)x;
+the second lies between the old line and c₅-(a₂+1)x.
+-/
+theorem weightedTopM_eq_two_productStrips
+    (n xMin c2 a2 c4 c5 x5 : ℕ)
+    (hxMin : 0 < xMin) (hxMinX5 : xMin < x5)
+    (hx5c4 : x5 ≤ c4 - c2) (hx5c5 : x5 ≤ c5 - c2)
+    (hbase4 : ∀ x ∈ Finset.Icc xMin (c4 - c2 - 1),
+      a2 * x ≤ c2)
+    (hbase5 : ∀ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+      a2 * x ≤ c2) :
+    weightedTopM n xMin c2 a2 c4 c5 x5 =
+      (∑ x ∈ Finset.Icc xMin (c4 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  let L0 : ℕ := c4 - c2 - xMin
+  let L1 : ℕ := c4 - c2 - x5
+  let L2 : ℕ := c5 - c2 - x5
+  let d : ℕ := x5 - xMin
+  let S4 : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+        (c2 - a2 * x + (c4 - c2 - x)),
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  let S5 : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+        (c2 - a2 * x + (c5 - c2 - x)),
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  have hL0 : xMin + L0 = c4 - c2 := by
+    dsimp [L0]
+    exact Nat.add_sub_of_le (by omega)
+  have hD : xMin + d = x5 := by
+    dsimp [d]
+    exact Nat.add_sub_cancel (by omega)
+  have hL1 : x5 + L1 = c4 - c2 := by
+    dsimp [L1]
+    exact Nat.add_sub_of_le (by omega)
+  have hL2 : x5 + L2 = c5 - c2 := by
+    dsimp [L2]
+    exact Nat.add_sub_of_le (by omega)
+  have hEnd4 : xMin + L0 - 1 = c4 - c2 - 1 := by omega
+  have hEnd1 : xMin + d + L1 - 1 = c4 - c2 - 1 := by omega
+  have hEnd5 : xMin + d + L2 - 1 = c5 - c2 - 1 := by omega
+  have hbase0 :
+      ∀ x ∈ Finset.Icc (xMin + 0) (xMin + 0 + L0 - 1),
+        a2 * x ≤ c2 := by
+    intro x hx
+    apply hbase4 x
+    simpa [hEnd4] using hx
+  have hbase1 :
+      ∀ x ∈ Finset.Icc (xMin + d) (xMin + d + L1 - 1),
+        a2 * x ≤ c2 := by
+    intro x hx
+    apply hbase4 x
+    simpa [hD, hEnd1] using hx
+  have hbase2 :
+      ∀ x ∈ Finset.Icc (xMin + d) (xMin + d + L2 - 1),
+        a2 * x ≤ c2 := by
+    intro x hx
+    apply hbase5 x
+    simpa [hD, hEnd5] using hx
+  have h0 := weightedTop_triSum_eq_productStrip n xMin c2 a2 L0 0
+    (by simpa using hxMin) hbase0
+  have h1 := weightedTop_triSum_eq_productStrip n xMin c2 a2 L1 d
+    (by omega) hbase1
+  have h2 := weightedTop_triSum_eq_productStrip n xMin c2 a2 L2 d
+    (by omega) hbase2
+  have h0' :
+      triSum L0 0 (fun u v => weightedTopPoint n xMin c2 a2 u v) =
+        ∑ x ∈ Finset.Icc xMin (c4 - c2 - 1), S4 x := by
+    simpa [S4, L0, hL0, hEnd4] using h0
+  have h1' :
+      triSum L1 d (fun u v => weightedTopPoint n xMin c2 a2 u v) =
+        ∑ x ∈ Finset.Icc x5 (c4 - c2 - 1), S4 x := by
+    simpa [S4, d, L1, hD, hL1, hEnd1] using h1
+  have h2' :
+      triSum L2 d (fun u v => weightedTopPoint n xMin c2 a2 u v) =
+        ∑ x ∈ Finset.Icc x5 (c5 - c2 - 1), S5 x := by
+    simpa [S5, d, L2, hD, hL2, hEnd5] using h2
+  have hconcat :=
+    weightedTop_sum_Icc_concat xMin (x5 - 1) (c4 - c2 - x5)
+      (by omega) S4
+  have hstart : x5 - 1 + 1 = x5 := by omega
+  have hend : x5 - 1 + (c4 - c2 - x5) = c4 - c2 - 1 := by omega
+  rw [hstart, hend] at hconcat
+  have htotal :
+      (∑ x ∈ Finset.Icc xMin (c4 - c2 - 1), S4 x) =
+        (∑ x ∈ Finset.Icc xMin (x5 - 1), S4 x) +
+          (∑ x ∈ Finset.Icc x5 (c4 - c2 - 1), S4 x) :=
+    hconcat.symm
+  rw [weightedTopM_eq_signed_triMomentSums, h0', h1', h2']
+  calc
+    (∑ x ∈ Finset.Icc xMin (c4 - c2 - 1), S4 x) -
+        (∑ x ∈ Finset.Icc x5 (c4 - c2 - 1), S4 x) +
+        (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1), S5 x) =
+      (∑ x ∈ Finset.Icc xMin (x5 - 1), S4 x) +
+        (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1), S5 x) := by
+          rw [htotal]
+          ring
+    _ = _ := by rfl
+
+
 end Sladkey
 end DirichletDivisor
