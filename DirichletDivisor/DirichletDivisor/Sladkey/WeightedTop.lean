@@ -1258,6 +1258,71 @@ theorem weightedTopM_eq_signed_triMomentSums
 
 
 
+
+
+/--
+The signed top-level M formula cancels on the common columns.  What remains
+is a disjoint left triangle of width x5-xMin and a shifted right triangle.
+-/
+theorem weightedTopM_eq_two_triangle_region
+    (n xMin c2 a2 c4 c5 x5 : ℕ)
+    (hxMinX5 : xMin < x5)
+    (hx5c4 : x5 ≤ c4 - c2) :
+    weightedTopM n xMin c2 a2 c4 c5 x5 =
+      (∑ u ∈ Finset.Icc (1 : ℕ) (x5 - xMin),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (c4 - c2 - xMin + 1 - u),
+          weightedTopPoint n xMin c2 a2 u v) +
+      (∑ u ∈ Finset.Icc (x5 - xMin + 1)
+          (x5 - xMin + (c5 - c2 - x5)),
+        ∑ v ∈ Finset.Icc (1 : ℕ)
+          (x5 - xMin + (c5 - c2 - x5) + 1 - u),
+          weightedTopPoint n xMin c2 a2 u v) := by
+  let L0 : ℕ := c4 - c2 - xMin
+  let L1 : ℕ := c4 - c2 - x5
+  let L2 : ℕ := c5 - c2 - x5
+  let d : ℕ := x5 - xMin
+  let f : ℕ → ℕ → ℤ := fun u v => weightedTopPoint n xMin c2 a2 u v
+  let col0 : ℕ → ℤ := fun u =>
+    ∑ v ∈ Finset.Icc (1 : ℕ) (L0 + 1 - u), f u v
+  let col2 : ℕ → ℤ := fun u =>
+    ∑ v ∈ Finset.Icc (1 : ℕ) (d + L2 + 1 - u), f u v
+  have hdpos : 1 ≤ d := by
+    dsimp [d]
+    omega
+  have hEnd : d + L1 = L0 := by
+    dsimp [d, L1, L0]
+    omega
+  have hL0 :
+      triSum L0 0 f =
+        ∑ u ∈ Finset.Icc (1 : ℕ) L0, col0 u := by
+    rw [weightedTop_triSum_eq_columns]
+    simp [col0]
+  have hL1 :
+      triSum L1 d f =
+        ∑ u ∈ Finset.Icc (d + 1) L0, col0 u := by
+    rw [weightedTop_triSum_eq_columns]
+    rw [hEnd]
+    simp [col0, L0]
+  have hL2 :
+      triSum L2 d f =
+        ∑ u ∈ Finset.Icc (d + 1) (d + L2), col2 u := by
+    rw [weightedTop_triSum_eq_columns]
+    simp [col2]
+  have hsplit :
+      (∑ u ∈ Finset.Icc (1 : ℕ) d, col0 u) +
+        (∑ u ∈ Finset.Icc (d + 1) L0, col0 u) =
+      ∑ u ∈ Finset.Icc (1 : ℕ) L0, col0 u := by
+    have hend : d + L1 = L0 := hEnd
+    exact weightedTop_sum_Icc_concat 1 d L1 (by omega) col0
+  have hsigned :
+      weightedTopM n xMin c2 a2 c4 c5 x5 =
+        triSum L0 0 f - triSum L1 d f + triSum L2 d f := by
+    simpa [L0, L1, L2, d, f] using
+      weightedTopM_eq_signed_triMomentSums n xMin c2 a2 c4 c5 x5
+  rw [hsigned, hL0, hL1, hL2, ← hsplit]
+  simp [col0, col2, L0, L2, d, f]
+  ring
+
 /--
 The top-level moment polygon formula, written as signed sums of the
 original product weights in its affine lattice coordinates.
