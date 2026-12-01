@@ -137,6 +137,147 @@ theorem weightedS1_eq_nestedSum (n xMin : ℕ) :
   dsimp
   exact weightedS1_column_eq_sum n x (n / x)
 
+
+
+/-- Twice the general shifted first power sum. -/
+private theorem weightedTop_two_mul_p1 (q c : ℕ) :
+    2 * (weightedP1 q c : ℤ) =
+      2 * (q : ℤ) * (c : ℤ) + (q : ℤ) * ((q : ℤ) + 1) := by
+  have hNat : 2 * weightedP1 q c = 2 * q * c + q * (q + 1) := by
+    calc
+      2 * weightedP1 q c =
+          2 * (q * c) + 2 * (q + 1).choose 2 := by
+            simp [weightedP1]
+            ring
+      _ = 2 * q * c + q * (q + 1) := by
+            rw [two_mul_choose_succ_two]
+  exact_mod_cast hNat
+
+/-- The shifted first power sum on the interval from l+1 through q. -/
+private theorem weightedTop_p1_interval_twice (l q : ℕ) (hl : l ≤ q) :
+    2 * (weightedP1 (q - l) l : ℤ) =
+      (q : ℤ) * ((q : ℤ) + 1) -
+        (l : ℤ) * ((l : ℤ) + 1) := by
+  have h := weightedTop_two_mul_p1 (q - l) l
+  have hq : (q : ℤ) = (l : ℤ) + ((q - l : ℕ) : ℤ) := by omega
+  nlinarith [h, hq]
+
+/-- Division form of the shifted interval first-moment identity. -/
+private theorem weightedTop_p1_interval_div (l q : ℕ) (hl : l ≤ q) :
+    (weightedP1 (q - l) l : ℤ) =
+      ((q : ℤ) * ((q : ℤ) + 1) -
+        (l : ℤ) * ((l : ℤ) + 1)) / 2 := by
+  calc
+    (weightedP1 (q - l) l : ℤ) =
+        (2 * (weightedP1 (q - l) l : ℤ)) / 2 := by
+          symm
+          exact Int.mul_ediv_cancel_left _ (by norm_num)
+    _ = _ := by rw [weightedTop_p1_interval_twice l q hl]
+
+/-- Shift an interval of naturals down to the standard interval 1 through m. -/
+private theorem weightedTop_sum_Icc_shift
+    (l m : ℕ) (f : ℕ → ℤ) :
+    (∑ y ∈ Finset.Icc (l + 1) (l + m), f y) =
+      ∑ j ∈ Finset.Icc (1 : ℕ) m, f (l + j) := by
+  induction m with
+  | zero =>
+      simp
+  | succ m ih =>
+      rw [Nat.add_succ]
+      rw [Finset.sum_Icc_succ_top (by omega : l + 1 ≤ l + m + 1)]
+      rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1)]
+      rw [ih]
+      simp [Nat.add_succ]
+
+/--
+The weighted sum on an interval above a lower bound has the exact
+quadratic endpoint formula used in S3.
+-/
+private theorem weightedTop_interval_weight_sum
+    (n x l q : ℕ) (hl : l ≤ q) :
+    (∑ y ∈ Finset.Icc (l + 1) q,
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
+      ((q - l : ℕ) : ℤ) * ((n : ℤ) + 1) -
+        (x : ℤ) *
+          ((q : ℤ) * ((q : ℤ) + 1) -
+            (l : ℤ) * ((l : ℤ) + 1)) / 2 := by
+  let m : ℕ := q - l
+  have hq : l + m = q := by
+    simp [m, Nat.add_sub_of_le hl]
+  have hs :
+      (∑ j ∈ Finset.Icc (1 : ℕ) m, ((l + j : ℕ) : ℤ)) =
+        (weightedP1 m l : ℤ) := by
+    calc
+      (∑ j ∈ Finset.Icc (1 : ℕ) m, ((l + j : ℕ) : ℤ)) =
+          ∑ j ∈ Finset.Icc (1 : ℕ) m, ((j : ℤ) + (l : ℤ)) := by
+            apply Finset.sum_congr rfl
+            intro j hj
+            push_cast
+            ring
+      _ = (weightedP1 m l : ℤ) :=
+        (weightedP1_int_eq_sum m l).symm
+  calc
+    (∑ y ∈ Finset.Icc (l + 1) q,
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
+        ∑ y ∈ Finset.Icc (l + 1) (l + m),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by rw [hq]
+    _ = ∑ j ∈ Finset.Icc (1 : ℕ) m,
+          ((n : ℤ) + 1 - (x : ℤ) * ((l + j : ℕ) : ℤ)) :=
+        weightedTop_sum_Icc_shift l m _
+    _ = (m : ℤ) * ((n : ℤ) + 1) -
+          (x : ℤ) * (weightedP1 m l : ℤ) := by
+        calc
+          _ = (∑ j ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
+                (x : ℤ) *
+                  (∑ j ∈ Finset.Icc (1 : ℕ) m,
+                    ((l + j : ℕ) : ℤ)) := by
+                  rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+          _ = _ := by
+                rw [weightedTop_sum_Icc_one_const, hs]
+    _ = ((q - l : ℕ) : ℤ) * ((n : ℤ) + 1) -
+          (x : ℤ) *
+            ((q : ℤ) * ((q : ℤ) + 1) -
+              (l : ℤ) * ((l : ℤ) + 1)) / 2 := by
+        rw [weightedTop_p1_interval_div l q hl]
+        simp [m]
+
+/-- One column of S3 is exactly the weighted interval above its lower edge. -/
+private theorem weightedS3_column_eq_sum
+    (n x q lower : ℕ) :
+    (if q > lower then
+      ((q - lower : ℕ) : ℤ) * ((n : ℤ) + 1) -
+        (x : ℤ) *
+          ((q : ℤ) * ((q : ℤ) + 1) -
+            (lower : ℤ) * ((lower : ℤ) + 1)) / 2
+     else 0) =
+      ∑ y ∈ Finset.Icc (lower + 1) q,
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  by_cases h : q > lower
+  · have hl : lower ≤ q := by omega
+    simp only [if_pos h]
+    exact weightedTop_interval_weight_sum n x lower q hl
+  · have hset : Finset.Icc (lower + 1) q = ∅ := by
+      ext y
+      simp [Finset.mem_Icc]
+      omega
+    simp [h, hset]
+
+/--
+The residual S3 contribution is exactly the weighted sum over the
+columns between xMin and x2-1, above the specified affine lower edge.
+-/
+theorem weightedS3_eq_nestedSum
+    (n xMin x2 a2 y2 : ℕ) :
+    weightedS3 n xMin x2 a2 y2 =
+      ∑ x ∈ Finset.Icc xMin (x2 - 1),
+        ∑ y ∈ Finset.Icc (a2 * (x2 - x) + y2 + 1) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  unfold weightedS3
+  apply Finset.sum_congr rfl
+  intro x hx
+  dsimp
+  exact weightedS3_column_eq_sum n x (n / x) (a2 * (x2 - x) + y2)
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
     (xMin c2 a2 c4 c5 x5 : ℕ) : Moment6 :=
