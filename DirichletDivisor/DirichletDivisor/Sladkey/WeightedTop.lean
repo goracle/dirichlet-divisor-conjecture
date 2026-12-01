@@ -114,12 +114,6 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
   have hsum : (weightedP1 q 0 : ℤ) =
       ∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ) := by
     simpa using (weightedP1_int_eq_sum q 0)
-  have hsumDiff :
-      (∑ y ∈ Finset.Icc (1 : ℕ) q,
-        (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ))) =
-      (∑ _y ∈ Finset.Icc (1 : ℕ) q, ((n : ℤ) + 1)) -
-        (∑ y ∈ Finset.Icc (1 : ℕ) q, (x : ℤ) * (y : ℤ)) := by
-    rw [Finset.sum_sub_distrib]
   calc
     (q : ℤ) * ((n : ℤ) + 1) -
         (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 =
@@ -133,8 +127,8 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
           (∑ y ∈ Finset.Icc (1 : ℕ) q, (x : ℤ) * (y : ℤ))) := by
           rw [← Finset.mul_sum]
     _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
-          (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ)) :=
-          hsumDiff.symm
+          (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ)) := by
+          rw [Finset.sum_sub_distrib]
 
 /--
 The initial-column contribution S1 is exactly the weighted sum over all
@@ -150,8 +144,13 @@ theorem weightedS1_eq_nestedSum (n xMin : ℕ) :
   apply Finset.sum_congr rfl
   intro x hx
   dsimp
-  simpa only [Int.natCast_div] using
-    (weightedS1_column_eq_sum n x (n / x))
+  change
+    ((n / x : ℕ) : ℤ) * ((n : ℤ) + 1) -
+        (x : ℤ) * ((n / x : ℕ) : ℤ) *
+          (((n / x : ℕ) : ℤ) + 1) / 2 =
+      ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+        (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ))
+  exact weightedS1_column_eq_sum n x (n / x)
 
 
 
@@ -726,7 +725,7 @@ private theorem weightedTop_interval_weight_sum
                 (x : ℤ) *
                   (∑ j ∈ Finset.Icc (1 : ℕ) m,
                     ((l + j : ℕ) : ℤ)) := by
-                  rw [← Finset.mul_sum]
+                  simpa only [← Finset.mul_sum]
           _ = _ := by
                 rw [weightedTop_sum_Icc_one_const, hs]
                 ring_nf
@@ -1061,7 +1060,19 @@ theorem weightedS2_eq_diagonalSum
           (∑ k ∈ Finset.range r,
             ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
               (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
-    simp only [weightedS2, if_neg hnot]
+    change
+      ((n : ℤ) + 1) *
+          ((r : ℤ) * (Q : ℤ) - (s1 : ℤ)) -
+        ((xMin : ℤ) * ((Q : ℤ) * (Q : ℤ) + (Q : ℤ)) * (r : ℤ) +
+          ((Q : ℤ) * (Q : ℤ) + (Q : ℤ) -
+            (xMin : ℤ) * (2 * (Q : ℤ) + 1)) * (s1 : ℤ) +
+          ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) * (s2 : ℤ) +
+          (s3 : ℤ)) / 2 =
+        ((n : ℤ) + 1) *
+          (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) -
+          (∑ k ∈ Finset.range r,
+            ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+              (((Q - k : ℕ) : ℤ) + 1)) / 2
     rw [← hsumQ', ← hsumX']
   have hcolumn :
       (∑ k ∈ Finset.range r,
@@ -1107,8 +1118,15 @@ theorem weightedS2_eq_diagonalSum
           apply Finset.sum_congr rfl
           intro k hk
           rw [weightedTop_x_mul_p1_zero]
-          simpa only [Int.natCast_div] using
-            (weightedS1_column_eq_sum n (xMin + k) (Q - k))
+          change
+            ((Q - k : ℕ) : ℤ) * ((n : ℤ) + 1) -
+                ((xMin + k : ℕ) : ℤ) *
+                  ((Q - k : ℕ) : ℤ) *
+                    (((Q - k : ℕ) : ℤ) + 1) / 2 =
+              ∑ y ∈ Finset.Icc (1 : ℕ) (Q - k),
+                (((n : ℤ) + 1) -
+                  ((xMin + k : ℕ) : ℤ) * (y : ℤ))
+          exact weightedS1_column_eq_sum n (xMin + k) (Q - k)
 
 
 /-- Reindex a range of consecutive offsets as an inclusive interval. -/
@@ -1501,8 +1519,7 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
         (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ))) =
           (∑ _y ∈ Finset.Icc (1 : ℕ) m, ((n : ℤ) + 1)) -
             (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) m, (y : ℤ)) := by
-              rw [Finset.sum_sub_distrib]
-              rw [← Finset.mul_sum]
+              simpa only [Finset.sum_sub_distrib, ← Finset.mul_sum]
       _ = (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
             rw [hconst, ← hP]
             ring
