@@ -2543,8 +2543,9 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
       intro u hu hH
       have hvParent : v ∈ Finset.Icc (1 : ℕ) N.h :=
         Finset.mem_Icc.mpr ⟨hv1, le_trans hv5' hv5h⟩
-      rcases hCover u (Finset.mem_Icc.mpr (Finset.mem_Icc.mp hu))
-          v hvParent hH with hleft | hright
+      have huParent : u ∈ Finset.Icc (1 : ℕ) N.w :=
+        Finset.mem_Icc.mpr ⟨by omega, (Finset.mem_Icc.mp hu).2⟩
+      rcases hCover u huParent v hvParent hH with hleft | hright
       · omega
       · omega
     have hsplit := weightedTop_filtered_row_split n N v u4 u7
@@ -2586,8 +2587,9 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
       intro hH
       have hvParent : v ∈ Finset.Icc (1 : ℕ) N.h :=
         Finset.mem_Icc.mpr ⟨by omega, (Finset.mem_Icc.mp hv).2⟩
-      rcases hCover u (Finset.mem_Icc.mpr (Finset.mem_Icc.mp hu))
-          v hvParent hH with hleft | hright
+      have huParent : u ∈ Finset.Icc (1 : ℕ) N.w :=
+        Finset.mem_Icc.mpr ⟨by omega, (Finset.mem_Icc.mp hu).2⟩
+      rcases hCover u huParent v hvParent hH with hleft | hright
       · omega
       · omega
     simp [hnot, row]
@@ -2639,7 +2641,7 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
     have hRows :
         triSum v5 u4 f =
           ∑ v ∈ Finset.Icc (1 : ℕ) v5,
-            ∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5 + 1 - v),
+            ∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5 - v + 1),
               f u v := by
       simpa [f] using (weightedTop_triSum_eq_rows v5 u4 f)
     calc
