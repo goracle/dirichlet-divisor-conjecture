@@ -137,5 +137,94 @@ theorem weightedTerminalRows_eq_sum_floor (n : ℕ) (N : Node) :
   exact weightedTerminalRowSlice_eq_sum n N v
     (N.Ufloor n v).toNat
 
+
+/--
+The node region specification can be written as a nested column sum,
+with the hyperbola test represented by an indicator.
+-/
+theorem weightedRegionSpec_eq_columns (n : ℕ) (N : Node) :
+    Node.weightedRegionSpec n N =
+      ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
+        ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+  classical
+  simp only [Node.weightedRegionSpec, Node.weightedPointSet,
+    Finset.sum_filter, Finset.sum_product]
+
+/--
+If Vfloor gives the exact last point of every column, then the terminal
+column formula is exactly the weighted sum over the whole node region.
+The height bound ensures that the Vfloor cutoffs stay inside the node.
+-/
+theorem weightedTerminalColumns_eq_regionSpec_of_Vfloor
+    (n : ℕ) (N : Node)
+    (hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat))
+    (hVbound : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (N.Vfloor n u).toNat ≤ N.h) :
+    weightedTerminalColumns n N = Node.weightedRegionSpec n N := by
+  classical
+  rw [weightedTerminalColumns_eq_sum_floor, weightedRegionSpec_eq_columns]
+  apply Finset.sum_congr rfl
+  intro u hu
+  have hset :
+      (Finset.Icc (1 : ℕ) N.h).filter (fun v => N.H u v ≤ (n : ℤ)) =
+        Finset.Icc 1 (N.Vfloor n u).toNat := by
+    ext v
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · rintro ⟨⟨hv1, hvh⟩, hH⟩
+      exact ⟨hv1, (hV u hu v ⟨hv1, hvh⟩).mp hH⟩
+    · rintro ⟨hv1, hvq⟩
+      have hvh : v ≤ N.h := hvq.trans (hVbound u hu)
+      exact ⟨⟨hv1, hvh⟩, (hV u hu v ⟨hv1, hvh⟩).mpr hvq⟩
+  calc
+    (∑ v ∈ Finset.Icc 1 (N.Vfloor n u).toNat, weightedPoint n N u v) =
+        ∑ v ∈ (Finset.Icc (1 : ℕ) N.h).filter
+          (fun v => N.H u v ≤ (n : ℤ)), weightedPoint n N u v := by
+            rw [hset]
+    _ = ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+            rw [Finset.sum_filter]
+
+/--
+If Ufloor gives the exact last point of every row, then the terminal
+row formula is exactly the weighted sum over the whole node region.
+The width bound ensures that the Ufloor cutoffs stay inside the node.
+-/
+theorem weightedTerminalRows_eq_regionSpec_of_Ufloor
+    (n : ℕ) (N : Node)
+    (hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat))
+    (hUbound : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (N.Ufloor n v).toNat ≤ N.w) :
+    weightedTerminalRows n N = Node.weightedRegionSpec n N := by
+  classical
+  rw [weightedTerminalRows_eq_sum_floor, weightedRegionSpec_eq_columns]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro v hv
+  have hset :
+      (Finset.Icc (1 : ℕ) N.w).filter (fun u => N.H u v ≤ (n : ℤ)) =
+        Finset.Icc 1 (N.Ufloor n v).toNat := by
+    ext u
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · rintro ⟨⟨hu1, huw⟩, hH⟩
+      exact ⟨hu1, (hU v hv u ⟨hu1, huw⟩).mp hH⟩
+    · rintro ⟨hu1, huq⟩
+      have huw : u ≤ N.w := huq.trans (hUbound v hv)
+      exact ⟨⟨hu1, huw⟩, (hU v hv u ⟨hu1, huw⟩).mpr huq⟩
+  calc
+    (∑ u ∈ Finset.Icc 1 (N.Ufloor n v).toNat, weightedPoint n N u v) =
+        ∑ u ∈ (Finset.Icc (1 : ℕ) N.w).filter
+          (fun u => N.H u v ≤ (n : ℤ)), weightedPoint n N u v := by
+            rw [hset]
+    _ = ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+            rw [Finset.sum_filter]
+
 end Sladkey
 end DirichletDivisor
