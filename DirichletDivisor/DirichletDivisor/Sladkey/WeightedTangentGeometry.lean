@@ -2181,43 +2181,82 @@ The entire right boundary of a left child is outside the parent region:
 it maps to parent column u4 strictly above Vfloor(u4)=v4.
 This is the all-rows form needed to bound Ufloor by the child width.
 -/
+private theorem weightedLeftChild_H_parent_of_natBound
+    (P : Node) (u4 v6 u v : ℕ)
+    (hu4v6 : u4 ≤ v6) (hsub : u ≤ v + v6) :
+    (P.child1 u4 v6).H u v = P.H u (v + v6 - u) := by
+  have hX :
+      (P.child1 u4 v6).weightedX u v =
+        P.weightedX u (v + v6 - u) := by
+    simp [Node.weightedX, Node.tt, Node.ss, Node.child1, Farey.leftChild]
+    rw [Nat.cast_sub hsub]
+    push_cast
+    ring_nf
+  have hY :
+      (P.child1 u4 v6).weightedY u v =
+        P.weightedY u (v + v6 - u) := by
+    simp [Node.weightedY, Node.tt, Node.ss, Node.child1, Farey.leftChild]
+    rw [Nat.cast_sub hsub]
+    push_cast
+    ring_nf
+  calc
+    (P.child1 u4 v6).H u v =
+        (P.child1 u4 v6).weightedX u v *
+          (P.child1 u4 v6).weightedY u v :=
+      Node.H_eq_weightedX_mul_weightedY _ _ _
+    _ = P.weightedX u (v + v6 - u) *
+          P.weightedY u (v + v6 - u) := by rw [hX, hY]
+    _ = P.H u (v + v6 - u) :=
+      (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
+
+/--
+The entire column immediately to the right of a left child is outside the
+parent region, provided the adjacent tangent floors drop strictly
+(v5 < v4). Its points map to parent column u4+1 at or above v4.
+This is the all-rows boundary needed for the child's Ufloor cutoff.
+-/
 theorem weightedLeftChild_rightOutside
-    (n : ℕ) (P : Node) (u4 v4 : ℕ)
-    (hu4 : 0 < u4) (hv4 : 0 < v4)
-    (hu4w : u4 ≤ P.w) (hv6h : u4 + v4 ≤ P.h)
+    (n : ℕ) (P : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hu7w : u4 + 1 + v5 ≤ P.w)
+    (hv6h : u4 + v4 ≤ P.h)
+    (hv5ltv4 : v5 < v4)
     (hp : 0 < P.F.p) (hI : OffInv n P) (hBox' : BoxAt' n P)
-    (hV4 : (P.Vfloor n u4).toNat = v4) :
+    (hV5 : (P.Vfloor n (u4 + 1)).toNat = v5) :
     ∀ v ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).h,
       (n : ℤ) <
         (P.child1 u4 (u4 + v4)).H
-          (P.child1 u4 (u4 + v4)).w v := by
+          ((P.child1 u4 (u4 + v4)).w + 1) v := by
   intro v hv
-  have hu4mem : u4 ∈ Finset.Icc (1 : ℕ) P.w :=
-    Finset.mem_Icc.mpr ⟨by omega, hu4w⟩
-  have hvParent : v + v4 ∈ Finset.Icc (1 : ℕ) P.h := by
+  have huParent : u4 + 1 ∈ Finset.Icc (1 : ℕ) P.w := by
     apply Finset.mem_Icc.mpr
     constructor <;> omega
+  have vParent : ℕ := v + v4 - 1
+  have hvParent : vParent ∈ Finset.Icc (1 : ℕ) P.h := by
+    apply Finset.mem_Icc.mpr
+    constructor <;> dsimp [vParent] <;> omega
   have hiff :=
-    weightedVfloor_iff_of_OffInv_BoxAt' n P u4 hu4mem hp hI hBox'
-  have hNoV : ¬ v + v4 ≤ (P.Vfloor n u4).toNat := by
-    rw [hV4]
+    weightedVfloor_iff_of_OffInv_BoxAt' n P (u4 + 1) huParent hp hI hBox'
+  have hNoV : ¬ vParent ≤ (P.Vfloor n (u4 + 1)).toNat := by
+    rw [hV5]
+    dsimp [vParent]
     omega
-  have hOutside : (n : ℤ) < P.H u4 (v + v4) := by
+  have hOutside : (n : ℤ) < P.H (u4 + 1) vParent := by
     by_contra h
-    have hcut := (hiff (v + v4) hvParent).mp (le_of_not_gt h)
+    have hcut := (hiff vParent hvParent).mp (le_of_not_gt h)
     exact hNoV hcut
+  have hsub : u4 + 1 ≤ v + (u4 + v4) := by omega
   have hChild :
-      (P.child1 u4 (u4 + v4)).H u4 v =
-        P.H u4 (v + v4) := by
-    have hu4le : u4 ≤ u4 + v4 := by omega
-    rw [weightedLeftChild_H_parent P u4 (u4 + v4) u4 v
-      (by omega) hu4le]
+      (P.child1 u4 (u4 + v4)).H (u4 + 1) v =
+        P.H (u4 + 1) vParent := by
+    rw [weightedLeftChild_H_parent_of_natBound P u4 (u4 + v4)
+      (u4 + 1) v (by omega) hsub]
+    dsimp [vParent]
     congr 1
     omega
   have hWidth : (P.child1 u4 (u4 + v4)).w = u4 := rfl
   rw [hWidth, hChild]
   exact not_le_of_gt hOutside
-
 /--
 A branch cover propagates the complete outside strips bounding both
 children's terminal floor cutoffs.  For the left child the right strip is
@@ -2228,10 +2267,10 @@ theorem weightedChild_floorBoundary_of_branchCover
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
     (hv6h : u4 + v4 ≤ N.h)
     (hu7w : u4 + 1 + v5 ≤ N.w)
-    (hv5v4 : v5 ≤ v4)
+    (hv5v4 : v5 < v4)
     (hp : 0 < N.F.p) (hI : OffInv n N)
     (hBox' : BoxAt' n N)
-    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
     (hCover : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
       ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
         N.H u v ≤ (n : ℤ) →
@@ -2254,8 +2293,8 @@ theorem weightedChild_floorBoundary_of_branchCover
         (N.child2 (u4 + 1 + v5) v5).H u
           ((N.child2 (u4 + 1 + v5) v5).h + 1) ) := by
   have hLeftRight :=
-    weightedLeftChild_rightOutside n N u4 v4
-      hu4 hv4 (by omega) hv6h hp hI hBox' hV4
+    weightedLeftChild_rightOutside n N u4 v4 v5
+      hu4 hv4 hv5 hu7w hv6h hv5v4 hp hI hBox' hV5
   have hLeftTop :=
     weightedChild1_topOutside_of_hCover n N u4 v4 v5
       hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
