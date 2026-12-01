@@ -89,7 +89,7 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
     (q : ℤ) * ((n : ℤ) + 1) -
         (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 =
       ∑ y ∈ Finset.Icc (1 : ℕ) q,
-        ((n : ℤ) + 1) - (x : ℤ) * (y : ℤ) := by
+        (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ)) := by
   have hP : 2 * (weightedP1 q 0 : ℤ) =
       (q : ℤ) * ((q : ℤ) + 1) :=
     weightedTop_two_mul_p1_zero q
@@ -128,7 +128,7 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
           rw [← Finset.mul_sum]
     _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
           (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ)) := by
-          exact Finset.sum_sub_distrib.symm
+          rw [Finset.sum_sub_distrib]
 
 /--
 The initial-column contribution S1 is exactly the weighted sum over all
