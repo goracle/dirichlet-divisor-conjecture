@@ -67,9 +67,13 @@ private theorem weightedRun_postStrip_pos_of_nonempty_step
     have hEq : step n C N = .leaf .empty 2 := by
       simp [step, hNne, hStripNe, hp]
     exact hnotEmpty 2 (hstep.symm.trans hEq)
-  rcases hPostNe with hW | hH
-  · exact ⟨Nat.pos_of_ne_zero hW, by omega⟩
-  · exact ⟨by omega, Nat.pos_of_ne_zero hH⟩
+  have hW : (postStrip n N).w ≠ 0 := by
+    intro hw
+    exact hPostNe (Or.inl hw)
+  have hH : (postStrip n N).h ≠ 0 := by
+    intro hh
+    exact hPostNe (Or.inr hh)
+  exact ⟨Nat.pos_of_ne_zero hW, Nat.pos_of_ne_zero hH⟩
 
 /-- If `step` stops at its empty leaf, its post-strip region is empty. -/
 private theorem weightedRegionSpec_postStrip_zero_of_empty_step
