@@ -1365,8 +1365,7 @@ For the top-loop Farey basis ((a₂+1,1),(a₂,1)), the first original
 coordinate is c₁-c₂+u-v.
 -/
 theorem weightedTopNode_weightedX
-    (N : Node) (ha : N.F.a1 = N.F.a2 + 1)
-    (hb1 : N.F.b1 = 1) (hb2 : N.F.b2 = 1)
+    (N : Node) (hb1 : N.F.b1 = 1) (hb2 : N.F.b2 = 1)
     (u v : ℕ) :
     N.weightedX u v =
       (N.c1 : ℤ) - (N.c2 : ℤ) + (u : ℤ) - (v : ℤ) := by
@@ -1434,9 +1433,11 @@ theorem weightedTopNode_pointBounds
       y ≤ ((a2 : ℤ) + 1) * ((x2 : ℤ) - x) + (y2 : ℤ) := by
   dsimp
   have hA : N.F.a1 = N.F.a2 + 1 := by omega
-  have hX := weightedTopNode_weightedX N hA hB1 hB2 u v
+  have hX := weightedTopNode_weightedX N hB1 hB2 u v
   have hYold := weightedTopNode_weightedY_oldLine N hA hB1 hB2 u v
   have hYnew := weightedTopNode_weightedY_newLine N hA hB1 hB2 u v
+  rw [hF2Z] at hYold
+  rw [hF1Z] at hYnew
   have hC1Z : (N.c1 : ℤ) = (c5 : ℤ) := by exact_mod_cast hC1
   have hC2Z : (N.c2 : ℤ) = (c2 : ℤ) := by exact_mod_cast hC2
   have hF1Z : (N.F.a1 : ℤ) = (a2 : ℤ) + 1 := by exact_mod_cast hF1
@@ -1480,12 +1481,12 @@ theorem weightedTopNode_pointBounds
   have hyOldLo :
       (c2 : ℤ) - (a2 : ℤ) * N.weightedX u v + 1 ≤
         N.weightedY u v := by
-    rw [hYold]
-    exact_mod_cast hv1
+    rw [hYold, hC2Z]
+    omega
   have hyOldHi :
       N.weightedY u v ≤
         (a2 : ℤ) * ((x5 : ℤ) - N.weightedX u v) + (y5 : ℤ) := by
-    rw [hYold]
+    rw [hYold, hC2Z]
     have heq :
         (c2 : ℤ) - (a2 : ℤ) * N.weightedX u v + (N.h : ℤ) =
           (a2 : ℤ) * ((x5 : ℤ) - N.weightedX u v) + (y5 : ℤ) := by
@@ -1496,12 +1497,12 @@ theorem weightedTopNode_pointBounds
   have hyNewLo :
       (c5 : ℤ) - ((a2 : ℤ) + 1) * N.weightedX u v + 1 ≤
         N.weightedY u v := by
-    rw [hYnew]
-    exact_mod_cast hu1
+    rw [hYnew, hC1Z]
+    omega
   have hyNewHi :
       N.weightedY u v ≤
         ((a2 : ℤ) + 1) * ((x2 : ℤ) - N.weightedX u v) + (y2 : ℤ) := by
-    rw [hYnew]
+    rw [hYnew, hC1Z]
     have heq :
         (c5 : ℤ) - ((a2 : ℤ) + 1) * N.weightedX u v + (N.w : ℤ) =
           ((a2 : ℤ) + 1) * ((x2 : ℤ) - N.weightedX u v) + (y2 : ℤ) := by
