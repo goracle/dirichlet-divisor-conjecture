@@ -2138,11 +2138,6 @@ theorem weightedBranchLeftSet_sum
             weightedPoint n N u v := by
           apply Finset.sum_congr rfl
           intro u hu
-          have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
-          have hu4 : u ≤ u4 := (Finset.mem_Icc.mp hu).2
-          have huH : u ≤ N.h := by
-            have : u4 + 1 ≤ N.h := by omega
-            omega
           have hset :
               (Finset.Icc (1 : ℕ) N.h).filter (fun v => u + v ≤ N.h) =
                 Finset.Icc (1 : ℕ) (N.h - u) := by
