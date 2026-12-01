@@ -4,6 +4,9 @@ import DirichletDivisor.Sladkey.RightSpine
 import DirichletDivisor.Sladkey.SpineStripSurvivalWide
 import DirichletDivisor.Sladkey.WeightedSpineEntryBounds
 import DirichletDivisor.Sladkey.WeightedTop
+import DirichletDivisor.Sladkey.WeightedBranchBoundary
+import DirichletDivisor.Sladkey.WeightedFloorProofs
+import DirichletDivisor.Sladkey.WeightedTerminalProofs
 import DirichletDivisor.Sladkey.WeightedDiagonalGeometry
 
 set_option linter.style.whitespace false
@@ -336,8 +339,7 @@ theorem weightedPolyLeft_of_tangent
     weightedVfloor_iff_of_OffInv_BoxAt' n N u huMem hp hI hBox
   have hTang := weightedU4Raw_tangent_bound n N u4 hRaw
   have hShift :=
-    weightedVfloor_shift_antitone_of_tangent n N u u4 hu1 hu4u hp hI
-      (tangent_bound_of_le n N u u4 hu4u hTang)
+    weightedVfloor_shift_antitone_of_tangent n N u u4 hu1 hu4u hp hI hTang
   have hFloor4 : N.Vfloor n u4 = (v4 : ℤ) := by
     change (N.Vfloor n u4).toNat = v4 at hV4
     omega
@@ -1070,10 +1072,10 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
     (hg : -3 - (j : ℝ) < gOf n (postStrip n N))
     (hρ :
       ((postStrip n N).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
     (hA :
-      3 + (j : ℝ) < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
           ((postStrip n N).F.p : ℝ)))
     (hemax : eps1 n (postStrip n N) ≤ 15 / 2) :
@@ -1113,7 +1115,7 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
   have hStrip := strip2_g_le n P hpP hIP.1 hH (by
     simpa [P] using hUpper)
   have hNoSecond :=
-    no_second_strip n P.F.p P.F.K (eps1 n P) (j : ℝ) A (gOf n P)
+    no_second_strip_survival_wide n P.F.p P.F.K (eps1 n P) (j : ℝ) A (gOf n P)
       hpP hn he1 hemax hρ hAeq hA hg hStrip
   exact hNoSecond.elim
 
@@ -1134,10 +1136,10 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
     (hgw : -3 - (j : ℝ) < gwOf n (postStrip n N))
     (hρ :
       ((postStrip n N).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
     (hA :
-      3 + (j : ℝ) < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
           ((postStrip n N).F.q : ℝ)))
     (hemax : eps2 n (postStrip n N) ≤ 15 / 2) :
@@ -1176,7 +1178,7 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
     have hStrip := strip1_gw_le n P hqP hIP.2 hH (by
       simpa [P] using hUpper)
     have hNoSecond :=
-      no_second_strip n P.F.q P.F.K (eps2 n P) (j : ℝ) A (gwOf n P)
+      no_second_strip_survival_wide n P.F.q P.F.K (eps2 n P) (j : ℝ) A (gwOf n P)
         hqP hn he1 hemax hρ hAeq hA hgw hStrip
     exact hNoSecond.elim
   · have hN1 : N1 = N := by
@@ -1277,10 +1279,10 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     (hg : -3 - (jLeft : ℝ) < gOf n (postStrip n N))
     (hρp :
       ((postStrip n N).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
     (hAp :
-      3 + (jLeft : ℝ) < (92 / 100 : ℝ) *
+      3 + (jLeft : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
           ((postStrip n N).F.p : ℝ)))
     (heps1 : eps1 n (postStrip n N) ≤ 15 / 2)
@@ -1349,10 +1351,10 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
     (hKL : ∀ j, j ≤ mL →
       ((NL j).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
     (hAL : ∀ j, j ≤ mL →
-      3 + (j : ℝ) < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
           ((NL j).F.p : ℝ)))
     (hKR : ∀ j, j ≤ mR →
@@ -1420,10 +1422,10 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
       weightedU_upperRoot_of_OffInv_BoxAt n (NR j) hqj hIj hBj
     simpa [UpperOKRow] using hUpper
   have hOneL :=
-    left_spine_one_strip n hn NL SL eL gL hupL hKL hAL
+    left_spine_one_strip_survival_wide n hn NL SL eL gL hupL hKL hAL
   have hChoiceL := hOneL jL hjL
   have hOneR :=
-    right_spine_one_strip n hn NR SR eR gwR hupR hKR hAR
+    right_spine_one_strip_survival_wide n hn NR SR eR gwR hupR hKR hAR
   have hChoiceR := hOneR jR hjR
   have hG : -3 - (jL : ℝ) < gOf n (postStrip n N) := by
     have h := left_g_lower n NL SL gL jL hjL
@@ -1450,25 +1452,35 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
   have hRhoP : ((postStrip n N).F.K : ℝ) ≤
       (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) := by
-    rw [postStrip_F, hNL]
-    exact hKL jL hjL
+    have h := hKL jL hjL
+    rw [hNL] at h
+    simpa [postStrip_F] using h
   have hAp : 3 + (jL : ℝ) < (4 / 5 : ℝ) *
       (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
         ((postStrip n N).F.p : ℝ)) := by
-    rw [postStrip_F, hNL]
-    exact hAL jL hjL
+    have h := hAL jL hjL
+    rw [hNL] at h
+    simpa [postStrip_F] using h
   have hRhoQ : ((postStrip n N).F.K : ℝ) ≤
       (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) := by
-    rw [postStrip_F, hNR]
-    exact hKR jR hjR
+    have h := hKR jR hjR
+    rw [hNR] at h
+    simpa [postStrip_F] using h
   have hAq : 3 + (jR : ℝ) < (4 / 5 : ℝ) *
       (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
         ((postStrip n N).F.q : ℝ)) := by
-    rw [postStrip_F, hNR]
-    exact hAR jR hjR
+    have h := hAR jR hjR
+    rw [hNR] at h
+    simpa [postStrip_F] using h
+  have hw : 1 ≤ N.w := by
+    rw [← hNR]
+    exact Nat.succ_le_of_lt (SR.wpos jR hjR)
+  have hh : 1 ≤ N.h := by
+    rw [← hNL]
+    exact Nat.succ_le_of_lt (SL.hpos jL hjL)
   exact weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
-    n N jL jR u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+    n N jL jR u4 v4 v5 hu4 hv4 hv5 hw hh hv6h hu7w hu4raw hV4 hV5
     hn hp hq hI hBox hBox' hG hRhoP hAp hEps1 hGw hRhoQ hAq hEps2
 
 
@@ -1525,6 +1537,7 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
     have hh := SL.hpos 0 (by omega)
     rw [hNL0] at hh
     simpa [Node.child2] using hh
+    omega
   have hV5RInt : (vR5 : ℤ) = N2.Vfloor n (uR + 1) := by
     change (N2.Vfloor n (uR + 1)).toNat = vR5 at hV5R
     omega
@@ -1723,13 +1736,15 @@ theorem leftPath_Box2_of_TreeSpan
       omega
   | succ f =>
       rw [hfuel] at ht
-      obtain ⟨w, L, R, hstep⟩ := by
+      have hBranch : ∃ w L R,
+          step n C (N j) = Outcome.branch w L R := by
         by_cases hjm : j < m
         · obtain ⟨w, R, hstep⟩ := hBranchL j hjm
           exact ⟨w, N (j + 1), R, hstep⟩
         · have hjeq : j = m := by omega
           subst j
           exact hBranchEnd
+      rcases hBranch with ⟨w, L, R, hstep⟩
       simp only [TreeSpan, hstep] at ht
       exact ht.1
 
@@ -1766,13 +1781,15 @@ theorem rightPath_Box2_of_TreeSpan
       omega
   | succ f =>
       rw [hfuel] at ht
-      obtain ⟨w, L, R, hstep⟩ := by
+      have hBranch : ∃ w L R,
+          step n C (N j) = Outcome.branch w L R := by
         by_cases hjm : j < m
         · obtain ⟨w, L, hstep⟩ := hBranchR j hjm
           exact ⟨w, L, N (j + 1), hstep⟩
         · have hjeq : j = m := by omega
           subst j
           exact hBranchEnd
+      rcases hBranch with ⟨w, L, R, hstep⟩
       simp only [TreeSpan, hstep] at ht
       exact ht.1
 
@@ -1877,12 +1894,30 @@ theorem step_branch_dims_ge_11
     by_cases hw : (postStrip n N).w ≤ 10
     · simp [stepCore, hw] at hcore
     · simp [stepCore, hw, h] at hcore
+  have hstrip1W : (strip1 n N).w = N.w := by
+    unfold strip1
+    split_ifs <;> rfl
+  have hstrip1H : (strip1 n N).h ≤ N.h := by
+    unfold strip1
+    split_ifs <;> omega
+  have hstrip2W :
+      (strip2 n (strip1 n N)).w ≤ (strip1 n N).w := by
+    unfold strip2
+    split_ifs <;> simp <;> omega
+  have hstrip2H :
+      (strip2 n (strip1 n N)).h = (strip1 n N).h := by
+    unfold strip2
+    split_ifs <;> rfl
   have hpostW : (postStrip n N).w ≤ N.w := by
-    unfold postStrip strip2 strip1
-    split_ifs <;> omega
+    change (strip2 n (strip1 n N)).w ≤ N.w
+    calc
+      (strip2 n (strip1 n N)).w ≤ (strip1 n N).w := hstrip2W
+      _ = N.w := hstrip1W
   have hpostH : (postStrip n N).h ≤ N.h := by
-    unfold postStrip strip2 strip1
-    split_ifs <;> omega
+    change (strip2 n (strip1 n N)).h ≤ N.h
+    calc
+      (strip2 n (strip1 n N)).h = (strip1 n N).h := hstrip2H
+      _ ≤ N.h := hstrip1H
   constructor <;> omega
 
 /-- Every visited node of a left-child spine (including its branching
@@ -1942,7 +1977,8 @@ theorem weightedPostStrip_rightOutside_of_noRowStrip
   have hN1 : strip1 n N = N := by
     simp [strip1, hNoRow]
   have hw1 : 1 ≤ (strip1 n N).w := by
-    simpa [strip1] using hw
+    rw [hN1]
+    exact hw
   have hEdge :
       (postStrip n N).H (postStrip n N).w 1 = N.H N.w 1 := by
     calc
@@ -2015,19 +2051,67 @@ theorem weightedRegionSpec_branch_eq_children_of_leftSpine
       weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
         Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
         Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
-  have hTop0 :=
-    weightedLeftSpine_topOutside n NL m j S hj hn e0 g0 hBoxPost hK hA
-  have hTop : (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
-    simpa [hN] using hTop0
+  have hup : ∀ k, k ≤ m → FireCol n (NL k) →
+      UpperOK n (strip1 n (NL k)) := by
+    intro k hk hfire
+    have hIk : OffInv n (NL k) := S.inv k hk
+    have hpj : 0 < (strip1 n (NL k)).F.p := by
+      rw [strip1_F]
+      exact S.hp k hk
+    have hNodeBox : BoxAt' n (NL k) :=
+      (weightedBoxAt'_postStrip n (NL k) (S.hpos k hk)).1
+        (hBoxPost k hk)
+    have hBj : BoxAt' n (strip1 n (NL k)) :=
+      (weightedBoxAt'_strip1 n (NL k) (S.hpos k hk)).2 hNodeBox
+    have hUpper :=
+      weightedV_upperRoot_of_OffInv_BoxAt' n (strip1 n (NL k))
+        hpj (strip1_inv n (NL k) hIk) hBj
+    simpa [UpperOK] using hUpper
+  have hOne :=
+    left_spine_one_strip_survival_wide n hn NL S e0 g0 hup hK hA
+  have hChoice := hOne j hj
+  have hIP : OffInv n (postStrip n N) := postStrip_inv n N hI
+  have hpP : 0 < (postStrip n N).F.p := by
+    rw [postStrip_F]
+    exact hp
+  have hBoxP : BoxAt' n (postStrip n N) := by
+    simpa [← hN] using hBoxPost j hj
+  have hUpper :=
+    weightedV_upperRoot_of_OffInv_BoxAt' n (postStrip n N) hpP hIP hBoxP
+  have hg := left_g_lower n NL S g0 j hj
+  have hG : -3 - (j : ℝ) < gOf n (postStrip n N) := by
+    rw [← hN, gOf_postStrip n _ (S.hpos j hj)]
+    exact hg
+  have hEps1 : eps1 n (postStrip n N) ≤ 15 / 2 := by
+    rw [← hN, eps1_post_exact]
+    by_cases hf : FireCol n (NL j)
+    · rw [if_pos hf, hChoice.2 hf]
+      linarith
+    · rw [if_neg hf]
+      rcases hChoice.1 with he | he <;> linarith
+  have hKj := hK j hj
+  rw [hN] at hKj
+  have hRho : ((postStrip n N).F.K : ℝ) ≤
+      (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) := by
+    simpa [postStrip_F] using hKj
+  have hAj := hA j hj
+  rw [hN] at hAj
+  have hDepth : 3 + (j : ℝ) < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
+        ((postStrip n N).F.p : ℝ)) := by
+    simpa [postStrip_F] using hAj
+  have hTop :=
+    weightedPostStrip_topOutside_of_noSecondColumnStrip n N j
+      hn hp hI hUpper hg hRho hDepth hEps1
   have hwN : 1 ≤ N.w := by
     rw [← hN]
     exact Nat.succ_le_of_lt (S.wpos j hj)
   have hRight :=
     weightedPostStrip_rightOutside_of_noRowStrip n N hwN hNoRow
-  have hhp : OffInv n N := hI
   exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
     n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
-    hp hq hhp hBox hBox' hTop hRight
+    hp hq hI hBox hBox' hTop hRight
 
 /--
 Mirror weighted branch correctness for a node on a right-child spine. The
@@ -2062,17 +2146,62 @@ theorem weightedRegionSpec_branch_eq_children_of_rightSpine
       weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
         Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
         Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
-  have hRight0 :=
-    weightedRightSpine_rightOutside n NR m j S hj hn e0 gw0 hBoxPost hK hA
-  have hRight : (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 := by
-    simpa [hN] using hRight0
+  have hup : ∀ k, k ≤ m → FireRow n (NR k) →
+      UpperOKRow n (NR k) := by
+    intro k hk hfire
+    have hIk : OffInv n (NR k) := S.inv k hk
+    have hqk : 0 < (NR k).F.q := S.hq k hk
+    have hNodeBox : BoxAt n (NR k) :=
+      (weightedBoxAt_postStrip n (NR k) (S.wpos k hk)).1
+        (hBoxPost k hk)
+    have hUpper :=
+      weightedU_upperRoot_of_OffInv_BoxAt n (NR k) hqk hIk hNodeBox
+    simpa [UpperOKRow] using hUpper
+  have hOne :=
+    right_spine_one_strip_survival_wide n hn NR S e0 gw0 hup hK hA
+  have hChoice := hOne j hj
+  have hIP : OffInv n (postStrip n N) := postStrip_inv n N hI
+  have hqP : 0 < (postStrip n N).F.q := by
+    rw [postStrip_F]
+    exact hq
+  have hBoxP : BoxAt n (postStrip n N) := by
+    simpa [← hN] using hBoxPost j hj
+  have hUpper :=
+    weightedU_upperRoot_of_OffInv_BoxAt n (postStrip n N) hqP hIP hBoxP
+  have hgw := right_gw_lower n NR S gw0 j hj
+  have hGw : -3 - (j : ℝ) < gwOf n (postStrip n N) := by
+    rw [← hN, gwOf_postStrip n _ (S.wpos j hj)]
+    exact hgw
+  have hEps2 : eps2 n (postStrip n N) ≤ 15 / 2 := by
+    rw [← hN, eps2_post_exact]
+    by_cases hf : FireRow n (NR j)
+    · rw [if_pos hf, hChoice.2 hf]
+      linarith
+    · rw [if_neg hf]
+      rcases hChoice.1 with he | he <;> linarith
+  have hKj := hK j hj
+  rw [hN] at hKj
+  have hRho : ((postStrip n N).F.K : ℝ) ≤
+      (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) := by
+    simpa [postStrip_F] using hKj
+  have hAj := hA j hj
+  rw [hN] at hAj
+  have hDepth : 3 + (j : ℝ) < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
+        ((postStrip n N).F.q : ℝ)) := by
+    simpa [postStrip_F] using hAj
   have hTop :=
     weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
+  have hwN : 1 ≤ N.w := by
+    rw [← hN]
+    exact Nat.succ_le_of_lt (S.wpos j hj)
+  have hRight :=
+    weightedPostStrip_rightOutside_of_noSecondRowStrip n N j hwN
+      hn hq hI hUpper hGw hRho hDepth hEps2
   exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
     n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
     hp hq hI hBox hBox' hTop hRight
-
-
 
 /-- Hyperbola coordinate transport for a left Farey child. -/
 private theorem weightedLeftChild_H_parent
@@ -2099,7 +2228,7 @@ the exact Vfloor cutoff at column u4.
 theorem weightedLeftChild_firstRowOutside
     (n : ℕ) (P : Node) (u4 v4 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4)
-    (hu4w : u4 ≤ P.w) (hv6h : u4 + v4 < P.h)
+    (hu4w : u4 ≤ P.w) (hv6h : u4 + v4 ≤ P.h)
     (hp : 0 < P.F.p) (hI : OffInv n P) (hBox' : BoxAt' n P)
     (hV4 : (P.Vfloor n u4).toNat = v4) :
     ¬ (P.child1 u4 (u4 + v4)).H
@@ -2108,7 +2237,11 @@ theorem weightedLeftChild_firstRowOutside
     Finset.mem_Icc.mpr ⟨by omega, hu4w⟩
   have hvNext : v4 + 1 ∈ Finset.Icc (1 : ℕ) P.h := by
     apply Finset.mem_Icc.mpr
-    constructor <;> omega
+    constructor
+    · omega
+    · have hu4pos : 1 ≤ u4 := by omega
+      have hv4lt : v4 + 1 ≤ u4 + v4 := by omega
+      exact le_trans hv4lt hv6h
   have hiff :=
     weightedVfloor_iff_of_OffInv_BoxAt' n P u4 hu4mem hp hI hBox'
   have hNoV : ¬ v4 + 1 ≤ (P.Vfloor n u4).toNat := by
@@ -2162,7 +2295,7 @@ theorem weightedChild_boundaries_of_branchCover
         (N.child2 (u4 + 1 + v5) v5).h) := by
   have hLeftRight :=
     weightedLeftChild_firstRowOutside n N u4 v4
-      hu4 hv4 (by omega) (by omega) hp hI hBox' hV4
+      hu4 hv4 (by omega) hv6h hp hI hBox' hV4
   have hLeftTop :=
     weightedChild1_topOutside_of_hCover n N u4 v4 v5
       hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
@@ -2172,7 +2305,8 @@ theorem weightedChild_boundaries_of_branchCover
   have hRightRight :=
     weightedChild2_rightOutside_of_hCover n N u4 v4 v5
       hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
-  exact ⟨⟨hLeftRight, hLeftTop⟩, ⟨hRightRight, hRightTop⟩⟩
+  exact ⟨⟨lt_of_not_ge hLeftRight, hLeftTop⟩,
+    ⟨hRightRight, hRightTop⟩⟩
 
 
 
@@ -2231,7 +2365,7 @@ theorem weightedLeftChild_rightOutside
   have huParent : u4 + 1 ∈ Finset.Icc (1 : ℕ) P.w := by
     apply Finset.mem_Icc.mpr
     constructor <;> omega
-  have vParent : ℕ := v + v4 - 1
+  let vParent : ℕ := v + v4 - 1
   have hvParent : vParent ∈ Finset.Icc (1 : ℕ) P.h := by
     apply Finset.mem_Icc.mpr
     constructor <;> dsimp [vParent] <;> omega
@@ -2256,7 +2390,7 @@ theorem weightedLeftChild_rightOutside
     omega
   have hWidth : (P.child1 u4 (u4 + v4)).w = u4 := rfl
   rw [hWidth, hChild]
-  exact not_le_of_gt hOutside
+  exact hOutside
 /--
 A branch cover propagates the complete outside strips bounding both
 children's terminal floor cutoffs.  For the left child the right strip is
@@ -2318,19 +2452,24 @@ theorem weightedTerminalFormulas_eq_regionSpec_of_boundary
     (hp : 0 < N.F.p) (hq : 0 < N.F.q)
     (hI : OffInv n N)
     (hBox : BoxAt n N) (hBox' : BoxAt' n N)
-    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
-      (n : ℤ) < N.H u (N.h + 1))
-    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
-      (n : ℤ) < N.H (N.w + 1) v) :
+    (hVbound : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (N.Vfloor n u).toNat ≤ N.h)
+    (hUbound : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (N.Ufloor n v).toNat ≤ N.w) :
     weightedTerminalColumns n N = Node.weightedRegionSpec n N ∧
       weightedTerminalRows n N = Node.weightedRegionSpec n N := by
-  constructor
-  · exact weightedTerminalColumns_eq_regionSpec_of_OffInv_BoxAt'_topOutside
-      n N hp hI hBox' hTop
-  · exact weightedTerminalRows_eq_regionSpec_of_OffInv_BoxAt_rightOutside
-      n N hq hI hBox hRight
-
-
+  have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
+    intro u hu v hv
+    exact weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox' v hv
+  have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
+    intro v hv u hu
+    exact weightedUfloor_iff_of_OffInv_BoxAt n N v hv hq hI hBox u hu
+  exact ⟨weightedTerminalColumns_eq_regionSpec_of_Vfloor n N hV hVbound,
+    weightedTerminalRows_eq_regionSpec_of_Ufloor n N hU hUbound⟩
 
 /--
 The terminal branch of weightedRun chooses exactly one of the two closed
@@ -2342,15 +2481,15 @@ theorem weightedTerminalChoice_eq_regionSpec_of_boundary
     (hp : 0 < N.F.p) (hq : 0 < N.F.q)
     (hI : OffInv n N)
     (hBox : BoxAt n N) (hBox' : BoxAt' n N)
-    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
-      (n : ℤ) < N.H u (N.h + 1))
-    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
-      (n : ℤ) < N.H (N.w + 1) v) :
+    (hVbound : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (N.Vfloor n u).toNat ≤ N.h)
+    (hUbound : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (N.Ufloor n v).toNat ≤ N.w) :
     (if N.w ≤ C then weightedTerminalColumns n N
       else weightedTerminalRows n N) = Node.weightedRegionSpec n N := by
   have hBoth :=
     weightedTerminalFormulas_eq_regionSpec_of_boundary n N
-      hp hq hI hBox hBox' hTop hRight
+      hp hq hI hBox hBox' hVbound hUbound
   split_ifs
   · exact hBoth.1
   · exact hBoth.2
@@ -2367,14 +2506,14 @@ theorem weightedFallback_eq_regionSpec_of_boundary
     (hp : 0 < N.F.p) (hq : 0 < N.F.q)
     (hI : OffInv n N)
     (hBox : BoxAt n N) (hBox' : BoxAt' n N)
-    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
-      (n : ℤ) < N.H u (N.h + 1))
-    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
-      (n : ℤ) < N.H (N.w + 1) v) :
+    (hVbound : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (N.Vfloor n u).toNat ≤ N.h)
+    (hUbound : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (N.Ufloor n v).toNat ≤ N.w) :
     weightedFallback n N = Node.weightedRegionSpec n N := by
   have hBoth :=
     weightedTerminalFormulas_eq_regionSpec_of_boundary n N
-      hp hq hI hBox hBox' hTop hRight
+      hp hq hI hBox hBox' hVbound hUbound
   unfold weightedFallback
   split_ifs
   · exact hBoth.1
