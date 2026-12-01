@@ -200,12 +200,12 @@ def weightedPointSet (n : ℕ) (N : Node) : Finset (ℕ × ℕ) :=
 
 /-- The exact weighted sum over a node region, used as the correctness specification. -/
 def weightedRegionSpec (n : ℕ) (N : Node) : ℤ :=
-  ∑ p ∈ N.weightedPointSet n,
+  ∑ p ∈ weightedPointSet n N,
     weightedPoint n N p.1 p.2
 
 /-- The weight in the node specification can be read in original lattice coordinates. -/
 theorem weightedRegionSpec_eq_originalCoordinates (n : ℕ) (N : Node) :
-    N.weightedRegionSpec n =
+    weightedRegionSpec n N =
       ∑ p ∈ N.weightedPointSet n,
         (n : ℤ) + 1 - N.weightedX p.1 p.2 * N.weightedY p.1 p.2 := by
   unfold weightedRegionSpec
