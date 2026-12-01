@@ -2325,14 +2325,17 @@ theorem weightedChild_boundaries_of_branchCover
         N.H u v ≤ (n : ℤ) →
           (u ≤ u4 ∧ u + v ≤ N.h) ∨
             (u4 < u ∧ v ≤ v5 ∧ u + v ≤ N.w)) :
-    ((n : ℤ) < (N.child1 u4 (u4 + v4)).H
-        (N.child1 u4 (u4 + v4)).w 1 ∧
-      (n : ℤ) < (N.child1 u4 (u4 + v4)).H 1
-        (N.child1 u4 (u4 + v4)).h) ∧
-    ((n : ℤ) < (N.child2 (u4 + 1 + v5) v5).H
-        (N.child2 (u4 + 1 + v5) v5).w 1 ∧
-      (n : ℤ) < (N.child2 (u4 + 1 + v5) v5).H 1
-        (N.child2 (u4 + 1 + v5) v5).h) := by
+    (¬ (N.child1 u4 (u4 + v4)).H
+        (N.child1 u4 (u4 + v4)).w 1 ≤ (n : ℤ) ∧
+      (∀ u ∈ Finset.Icc (1 : ℕ) (N.child1 u4 (u4 + v4)).w,
+        (n : ℤ) < (N.child1 u4 (u4 + v4)).H u
+          ((N.child1 u4 (u4 + v4)).h + 1))) ∧
+    ((∀ v ∈ Finset.Icc (1 : ℕ) (N.child2 (u4 + 1 + v5) v5).h,
+        (n : ℤ) < (N.child2 (u4 + 1 + v5) v5).H
+          ((N.child2 (u4 + 1 + v5) v5).w + 1) v) ∧
+      (∀ u ∈ Finset.Icc (1 : ℕ) (N.child2 (u4 + 1 + v5) v5).w,
+        (n : ℤ) < (N.child2 (u4 + 1 + v5) v5).H u
+          ((N.child2 (u4 + 1 + v5) v5).h + 1))) := by
   have hLeftRight :=
     weightedLeftChild_firstRowOutside n N u4 v4
       hu4 hv4 (by omega) hv6h hp hI hBox' hV4
@@ -2345,7 +2348,7 @@ theorem weightedChild_boundaries_of_branchCover
   have hRightRight :=
     weightedChild2_rightOutside_of_hCover n N u4 v4 v5
       hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
-  exact ⟨⟨lt_of_not_ge hLeftRight, hLeftTop⟩,
+  exact ⟨⟨hLeftRight, hLeftTop⟩,
     ⟨hRightRight, hRightTop⟩⟩
 
 
@@ -2406,15 +2409,24 @@ theorem weightedLeftChild_rightOutside
     apply Finset.mem_Icc.mpr
     constructor <;> omega
   let vParent : ℕ := v + v4 - 1
+  have hvParentEq : vParent = v + v4 - 1 := rfl
   have hvParent : vParent ∈ Finset.Icc (1 : ℕ) P.h := by
     apply Finset.mem_Icc.mpr
-    constructor <;> dsimp [vParent] <;> omega
+    constructor
+    · rw [hvParentEq]
+      omega
+    · have hvBound : v ≤ P.h - (u4 + v4) := by
+        simpa [Node.child1] using (Finset.mem_Icc.mp hv).2
+      rw [hvParentEq]
+      omega
   have hiff :=
     weightedVfloor_iff_of_OffInv_BoxAt' n P (u4 + 1) huParent hp hI hBox'
   have hNoV : ¬ vParent ≤ (P.Vfloor n (u4 + 1)).toNat := by
     rw [hV5]
-    dsimp [vParent]
-    omega
+    have hparentGt : v5 < vParent := by
+      rw [hvParentEq]
+      omega
+    exact not_le_of_gt hparentGt
   have hOutside : (n : ℤ) < P.H (u4 + 1) vParent := by
     by_contra h
     have hcut := (hiff vParent hvParent).mp (le_of_not_gt h)
@@ -2425,7 +2437,7 @@ theorem weightedLeftChild_rightOutside
         P.H (u4 + 1) vParent := by
     rw [weightedLeftChild_H_parent_of_natBound P u4 (u4 + v4)
       (u4 + 1) v (by omega) hsub]
-    dsimp [vParent]
+    rw [hvParentEq]
     congr 1
     omega
   have hWidth : (P.child1 u4 (u4 + v4)).w = u4 := rfl
@@ -2453,7 +2465,7 @@ theorem weightedChild_floorBoundary_of_branchCover
     (∀ v ∈ Finset.Icc (1 : ℕ) (N.child1 u4 (u4 + v4)).h,
       (n : ℤ) <
         (N.child1 u4 (u4 + v4)).H
-          (N.child1 u4 (u4 + v4)).w v) ∧
+          ((N.child1 u4 (u4 + v4)).w + 1) v) ∧
     (∀ u ∈ Finset.Icc (1 : ℕ) (N.child1 u4 (u4 + v4)).w,
       (n : ℤ) <
         (N.child1 u4 (u4 + v4)).H u
@@ -2471,13 +2483,13 @@ theorem weightedChild_floorBoundary_of_branchCover
       hu4 hv4 hv5 hu7w hv6h hv5v4 hp hI hBox' hV5
   have hLeftTop :=
     weightedChild1_topOutside_of_hCover n N u4 v4 v5
-      hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
+      hu4 hv4 hv5 hv6h hu7w (le_of_lt hv5v4) hCover
   have hRightTop :=
     weightedChild2_topOutside_of_hCover n N u4 v4 v5
-      hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
+      hu4 hv4 hv5 hv6h hu7w (le_of_lt hv5v4) hCover
   have hRightRight :=
     weightedChild2_rightOutside_of_hCover n N u4 v4 v5
-      hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
+      hu4 hv4 hv5 hv6h hu7w (le_of_lt hv5v4) hCover
   exact ⟨hLeftRight, hLeftTop, hRightRight, hRightTop⟩
 
 
