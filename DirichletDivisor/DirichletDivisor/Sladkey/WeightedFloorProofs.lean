@@ -6,7 +6,7 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
-private theorem nat_le_int_toNat_iff (m : ℕ) (z : ℤ) :
+private theorem nat_le_int_toNat_iff (m : ℕ) (hm : 1 ≤ m) (z : ℤ) :
     m ≤ z.toNat ↔ (m : ℤ) ≤ z := by
   omega
 
@@ -103,7 +103,7 @@ private theorem sq_ge_iff_branches (x d : ℝ) (hd : 0 ≤ d) :
   constructor
   · intro h
     by_contra hc
-    push_neg at hc
+    rw [not_or, not_le, not_le] at hc
     obtain ⟨h1, h2⟩ := hc
     nlinarith [mul_pos (sub_pos.mpr h2)
       (show 0 < x + Real.sqrt d by linarith)]
@@ -187,6 +187,7 @@ theorem weightedVfloor_iff_of_OffInv_BoxAt'
   intro v hv
   have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
   have hvh : v ≤ N.h := (Finset.mem_Icc.mp hv).2
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
   let pR : ℝ := (N.F.p : ℝ)
   let qR : ℝ := (N.F.q : ℝ)
   let KR : ℝ := (N.F.K : ℝ)
@@ -245,7 +246,7 @@ theorem weightedVfloor_iff_of_OffInv_BoxAt'
   have hDR : (0 : ℝ) ≤ (D : ℝ) := by
     rw [hDI]
     exact hdisc
-  have hD : 0 ≤ D := Int.cast_nonneg.mp hDR
+  have hD : 0 ≤ D := by exact_mod_cast hDR
   have hden : 0 < den := by
     dsimp [den]
     omega
@@ -279,7 +280,7 @@ theorem weightedVfloor_iff_of_OffInv_BoxAt'
   have hNat :
       v ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat ↔
         (v : ℤ) ≤ floorLinSqrt A D den - (N.c2 : ℤ) :=
-    nat_le_int_toNat_iff v _
+    nat_le_int_toNat_iff v hv1 _
   have hCut :
       v ≤ (N.Vfloor n u).toNat ↔ x ≤ floorLinSqrt A D den := by
     change v ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat ↔ _
@@ -302,6 +303,7 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
   intro u hu
   have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
   have huw : u ≤ N.w := (Finset.mem_Icc.mp hu).2
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
   let pR : ℝ := (N.F.q : ℝ)
   let qR : ℝ := (N.F.p : ℝ)
   let KR : ℝ := (N.F.K : ℝ)
@@ -365,7 +367,7 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
   have hDR : (0 : ℝ) ≤ (D : ℝ) := by
     rw [hDI]
     exact hdisc
-  have hD : 0 ≤ D := Int.cast_nonneg.mp hDR
+  have hD : 0 ≤ D := by exact_mod_cast hDR
   have hden : 0 < den := by
     dsimp [den]
     omega
@@ -399,7 +401,7 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
   have hNat :
       u ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat ↔
         (u : ℤ) ≤ floorLinSqrt A D den - (N.c1 : ℤ) :=
-    nat_le_int_toNat_iff u _
+    nat_le_int_toNat_iff u hu1 _
   have hCut :
       u ≤ (N.Ufloor n v).toNat ↔ x ≤ floorLinSqrt A D den := by
     change u ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat ↔ _
