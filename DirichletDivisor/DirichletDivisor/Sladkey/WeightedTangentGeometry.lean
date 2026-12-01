@@ -1151,7 +1151,7 @@ the existing no-second-strip estimates. The remaining analytic inputs are
 the upper-root inequalities and the entry bounds for g, g_w, and eps.
 -/
 theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
-    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (n : ℕ) (N : Node) (jLeft jRight : ℕ) (u4 v4 v5 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
     (hv6h : u4 + v4 ≤ N.h)
     (hu7w : u4 + 1 + v5 ≤ N.w)
@@ -1167,13 +1167,13 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
           4 * ((postStrip n N).F.p : ℝ) * n)) /
         (2 * ((postStrip n N).F.p : ℝ)) >
       ((postStrip n N).h : ℝ) + (postStrip n N).c2)
-    (hg : -3 < gOf n (postStrip n N))
+    (hg : -3 - (jLeft : ℝ) < gOf n (postStrip n N))
     (hρp :
       ((postStrip n N).F.K : ℝ) ≤
         (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
     (hAp :
-      3 < (92 / 100 : ℝ) *
+      3 + (jLeft : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
           ((postStrip n N).F.p : ℝ)))
     (heps1 : eps1 n (postStrip n N) ≤ 15 / 2)
@@ -1183,13 +1183,13 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
           4 * ((postStrip n N).F.q : ℝ) * n)) /
         (2 * ((postStrip n N).F.q : ℝ)) >
       ((postStrip n N).w : ℝ) + (postStrip n N).c1)
-    (hgw : -3 < gwOf n (postStrip n N))
+    (hgw : -3 - (jRight : ℝ) < gwOf n (postStrip n N))
     (hρq :
       ((postStrip n N).F.K : ℝ) ≤
         (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
     (hAq :
-      3 < (92 / 100 : ℝ) *
+      3 + (jRight : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
           ((postStrip n N).F.q : ℝ)))
     (heps2 : eps2 n (postStrip n N) ≤ 15 / 2) :
@@ -1198,10 +1198,10 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
         Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
         Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
   have hTop :=
-    weightedPostStrip_topOutside_of_noSecondColumnStrip n N
+    weightedPostStrip_topOutside_of_noSecondColumnStrip n N jLeft
       hn hp hI hTopUpper hg hρp hAp heps1
   have hRight :=
-    weightedPostStrip_rightOutside_of_noSecondRowStrip n N
+    weightedPostStrip_rightOutside_of_noSecondRowStrip n N jRight
       (by omega) hn hq hI hRightUpper hgw hρq hAq heps2
   exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
     n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
