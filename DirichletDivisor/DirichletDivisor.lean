@@ -189,3 +189,6 @@ import DirichletDivisor.Sladkey.SurvChainWrap
 import DirichletDivisor.Sladkey.SurvSpineIter
 import DirichletDivisor.Sladkey.SurvSpineIterRight
 import DirichletDivisor.Sladkey.SurvSpineIter2
+import DirichletDivisor.Sladkey.SurvHexLam
+import DirichletDivisor.Sladkey.SurvHex
+import DirichletDivisor.Sladkey.SurvEntryDescent

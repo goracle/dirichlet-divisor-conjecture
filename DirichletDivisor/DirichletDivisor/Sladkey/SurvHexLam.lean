@@ -1,0 +1,92 @@
+import DirichletDivisor.Sladkey.SurvSpineIter2
+
+set_option linter.style.whitespace false
+
+/-!
+# Sladkey: real-number size facts for `hex`
+
+* `lam_work_lower` : for `1 ≤ m, o`, `m ≤ 9·10⁻⁷ t`, `D ≤ 0.62 t`, `t ≥ 800`:
+  `0.3 · √t/√m ≤ Λ − 19/2`.
+* `work_real_ge` : `Λ − 21/2 < w, h` gives `Λ − 19/2 ≤ 1 + min w h`.
+* `D_lt_fuel` : `D ≤ 0.62 t`, `t ≥ 800`, `√n ≤ F` give `D < F`.
+-/
+
+namespace DirichletDivisor
+namespace Sladkey
+
+theorem lam_work_lower (n : ℕ) (m o D t : ℝ) (ht800 : 800 ≤ t) (ht3 : (n : ℝ) = t ^ 3)
+    (hm : 1 ≤ m) (ho : 1 ≤ o) (hmt : m ≤ 9 / 10000000 * t) (hD : 0 < D)
+    (hDt : D ≤ 62 / 100 * t) :
+    3 / 10 * (Real.sqrt t / Real.sqrt m) ≤ LamOf n m o D - 19 / 2 := by
+  have ht : 0 < t := by linarith
+  have hm0 : 0 < m := by linarith
+  have ho0 : 0 < o := by linarith
+  have hσ : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hμ : 0 < Real.sqrt m := Real.sqrt_pos.2 hm0
+  have hμ0 : Real.sqrt m ≠ 0 := hμ.ne'
+  have hσ2 : Real.sqrt t * Real.sqrt t = t := Real.mul_self_sqrt ht.le
+  have hsn : Real.sqrt (n : ℝ) = t * Real.sqrt t := by
+    have : (n : ℝ) = (t * Real.sqrt t) ^ 2 := by
+      rw [ht3]; nlinarith [hσ2]
+    rw [this, Real.sqrt_sq (by positivity)]
+  have hμle : Real.sqrt m ≤ Real.sqrt t / 1000 := by
+    apply Real.sqrt_le_iff.2
+    refine ⟨by positivity, ?_⟩
+    have h1 : (Real.sqrt t / 1000) ^ 2 = t / 1000000 := by
+      rw [div_pow, Real.sq_sqrt ht.le]; norm_num
+    rw [h1]; linarith
+  obtain ⟨u, hu⟩ : ∃ u : ℝ, u = Real.sqrt t / Real.sqrt m := ⟨_, rfl⟩
+  have hσu : Real.sqrt t = u * Real.sqrt m := by
+    rw [hu]; field_simp
+  have hu1000 : 1000 ≤ u := by
+    rw [hu, le_div_iff₀ hμ]; linarith
+  have hu0 : 0 < u := by linarith
+  have hmo : 1 ≤ m * o := by nlinarith
+  have hγ : 1 + 1 / (4 * m * o) ≤ 5 / 4 := by
+    have : 1 / (4 * m * o) ≤ 1 / 4 :=
+      one_div_le_one_div_of_le (by norm_num) (by nlinarith)
+    linarith
+  have hγ0 : 0 ≤ 1 + 1 / (4 * m * o) := by positivity
+  have hLam : 10 / 31 * u ≤ LamOf n m o D := by
+    unfold LamOf
+    rw [hsn, le_div_iff₀ (by positivity)]
+    have key : (1 + 1 / (4 * m * o)) * D ≤ (5 / 4) * (62 / 100 * t) :=
+      mul_le_mul hγ hDt hD.le (by norm_num)
+    have h2 := mul_le_mul_of_nonneg_left key (mul_pos hu0 hμ).le
+    have h3 : t * Real.sqrt t = t * (u * Real.sqrt m) := by rw [← hσu]
+    rw [h3]
+    nlinarith [h2]
+  rw [← hu]
+  linarith
+
+theorem work_real_ge (Λ : ℝ) (w h : ℕ) (hw : Λ - 21 / 2 < (w : ℝ)) (hh : Λ - 21 / 2 < (h : ℝ)) :
+    Λ - 19 / 2 ≤ ((1 + min w h : ℕ) : ℝ) := by
+  rcases le_total w h with hle | hle
+  · rw [min_eq_left hle]
+    push_cast
+    linarith
+  · rw [min_eq_right hle]
+    push_cast
+    linarith
+
+theorem D_lt_fuel (n F D : ℕ) (t : ℝ) (ht3 : (n : ℝ) = t ^ 3) (ht800 : 800 ≤ t)
+    (hF : Nat.sqrt n ≤ F) (hD : (D : ℝ) ≤ 62 / 100 * t) : D < F := by
+  by_contra hcon
+  have hFD : F ≤ D := by omega
+  have hsD : Nat.sqrt n ≤ D := hF.trans hFD
+  have h1 : n < (Nat.sqrt n + 1) * (Nat.sqrt n + 1) := Nat.lt_succ_sqrt n
+  have h2 : (Nat.sqrt n + 1) * (Nat.sqrt n + 1) ≤ (D + 1) * (D + 1) :=
+    Nat.mul_le_mul (by omega) (by omega)
+  have h3 : n < (D + 1) * (D + 1) := lt_of_lt_of_le h1 h2
+  have h4 : (n : ℝ) < ((D : ℝ) + 1) * ((D : ℝ) + 1) := by exact_mod_cast h3
+  have ht : 0 < t := by linarith
+  have h5 : (D : ℝ) + 1 ≤ 63 / 100 * t := by linarith
+  have h6 : ((D : ℝ) + 1) * ((D : ℝ) + 1) ≤ (63 / 100 * t) * (63 / 100 * t) :=
+    mul_le_mul h5 h5 (by positivity) (by positivity)
+  have h7 : (63 / 100 * t) * (63 / 100 * t) ≤ t ^ 3 := by
+    nlinarith [mul_nonneg (sq_nonneg t) (by linarith : (0 : ℝ) ≤ t - 1)]
+  rw [ht3] at h4
+  linarith
+
+end Sladkey
+end DirichletDivisor
