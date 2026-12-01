@@ -2115,7 +2115,6 @@ theorem weightedBranchContributions_eq_twoWedges
     intro u hu
     have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
     have hu4 : u ≤ u4 := (Finset.mem_Icc.mp hu).2
-    have hb : u4 + v4 - u ≥ 1 := by omega
     have hend : (u4 + v4 - u) + (N.h - (u4 + v4)) = N.h - u := by omega
     have hconcat := weightedTop_sum_Icc_concat 1 (u4 + v4 - u)
       (N.h - (u4 + v4)) (by omega) (fun v => weightedPoint n N u v)
@@ -2143,15 +2142,13 @@ theorem weightedBranchContributions_eq_twoWedges
     intro v hv
     have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
     have hv5 : v ≤ v5 := (Finset.mem_Icc.mp hv).2
-    have hupper : u4 + 1 + v5 - v ≥ u4 + 1 := by omega
     have hend :
         (u4 + 1 + v5 - v) + (N.w - (u4 + 1 + v5)) = N.w - v := by omega
     have hconcat := weightedTop_sum_Icc_concat (u4 + 1)
       (u4 + 1 + v5 - v) (N.w - (u4 + 1 + v5))
       (by omega) (fun u => weightedPoint n N u v)
     simpa [hend] using hconcat
-  rw [weightedBranchContributions_eq_parentStrips n N u4 v4 v5
-    hv4 hv5 hv6h hu7w]
+  rw [hbase]
   change A + B + C + D = leftWedge + rightWedge
   calc
     A + B + C + D = (A + C) + (B + D) := by ring
