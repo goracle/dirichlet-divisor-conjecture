@@ -194,3 +194,6 @@ import DirichletDivisor.Sladkey.SurvHex
 import DirichletDivisor.Sladkey.SurvEntryDescent
 import DirichletDivisor.Sladkey.SurvHexAssembly
 import DirichletDivisor.Sladkey.SurvHexFinal
+import DirichletDivisor.Sladkey.SurvHexRootGap
+import DirichletDivisor.Sladkey.SurvHexFloorGap
+import DirichletDivisor.Sladkey.SurvHexSeparation
