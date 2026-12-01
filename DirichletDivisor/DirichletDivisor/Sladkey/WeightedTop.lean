@@ -1212,7 +1212,6 @@ private theorem weightedTop_triSum_eq_rows
             apply Finset.sum_congr rfl
             intro v hv
             have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
-            have hm : L - (v - 1) = L - v + 1 := by omega
             have hshift := weightedTop_sum_range_shift
               (d + 1) (L - (v - 1)) (by omega)
               (fun u => f u v)
@@ -1238,7 +1237,6 @@ private theorem weightedTop_triSum_eq_rows
                     intro r hr
                     simp [g, Nat.sub_add_cancel hv1]
               _ = _ := hshift'
-    exact hbase
   exact hbase
 
 /--
