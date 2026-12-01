@@ -1,4 +1,6 @@
 import DirichletDivisor.Sladkey.Prop5Core
+import DirichletDivisor.Sladkey.LeftSpine
+import DirichletDivisor.Sladkey.RightSpine
 import DirichletDivisor.Sladkey.WeightedTop
 import DirichletDivisor.Sladkey.WeightedDiagonalGeometry
 
@@ -1273,6 +1275,160 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
 
 
 
+
+
+
+
+/--
+Assemble exact branch correctness from a node's left- and right-spine
+certificates. The left spine controls the column-strip boundary and
+epsilon1; the right spine controls the row-strip boundary and epsilon2.
+The geometric upper-root inequalities are consequences of the corresponding
+span boxes, so they are not extra inputs here.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_spines
+    (n : ℕ) (N : Node)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
+    (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
+    (hBoxL : ∀ j, j ≤ mL → BoxAt' n (NL j))
+    (hBoxR : ∀ j, j ≤ mR → BoxAt n (NR j))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL →
+      3 + (j : ℝ) < (92 / 100 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR →
+      3 + (j : ℝ) < (92 / 100 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hn : 0 < n) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  have hI : OffInv n N := by
+    rw [← hNL]
+    exact SL.inv jL hjL
+  have hp : 0 < N.F.p := by
+    rw [← hNL]
+    exact SL.hp jL hjL
+  have hq : 0 < N.F.q := by
+    rw [← hNR]
+    exact SR.hq jR hjR
+  have hBox : BoxAt n N := by
+    rw [← hNR]
+    exact hBoxR jR hjR
+  have hBox' : BoxAt' n N := by
+    rw [← hNL]
+    exact hBoxL jL hjL
+  have hKLj : ((N.F.K : ℝ)) ≤
+      (39 / 250 : ℝ) *
+        Real.sqrt (Real.sqrt (((N.F.p : ℝ) * n))) := by
+    rw [← hNL]
+    exact hKL jL hjL
+  have hALj : 3 + (jL : ℝ) < (92 / 100 : ℝ) *
+      (Real.sqrt (Real.sqrt (((N.F.p : ℝ) * n)) / ((N.F.p : ℝ)))) := by
+    rw [← hNL]
+    exact hAL jL hjL
+  have hKRj : ((N.F.K : ℝ)) ≤
+      (39 / 250 : ℝ) *
+        Real.sqrt (Real.sqrt (((N.F.q : ℝ) * n))) := by
+    rw [← hNR]
+    exact hKR jR hjR
+  have hARj : 3 + (jR : ℝ) < (92 / 100 : ℝ) *
+      (Real.sqrt (Real.sqrt (((N.F.q : ℝ) * n)) / ((N.F.q : ℝ)))) := by
+    rw [← hNR]
+    exact hAR jR hjR
+  have hupL : ∀ j, j ≤ mL → FireCol n (NL j) →
+      UpperOK n (strip1 n (NL j)) := by
+    intro j hj hfire
+    have hIj := strip1_inv n (NL j) (SL.inv j hj)
+    have hpj : 0 < (strip1 n (NL j)).F.p := by
+      rw [strip1_F]
+      exact SL.hp j hj
+    have hBj : BoxAt' n (strip1 n (NL j)) :=
+      (weightedBoxAt'_strip1 n (NL j) (SL.hpos j hj)).2 (hBoxL j hj)
+    have hUpper :=
+      weightedV_upperRoot_of_OffInv_BoxAt' n (strip1 n (NL j)) hpj hIj hBj
+    simpa [UpperOK] using hUpper
+  have hupR : ∀ j, j ≤ mR → FireRow n (NR j) →
+      UpperOKRow n (NR j) := by
+    intro j hj hfire
+    have hIj := SR.inv j hj
+    have hqj : 0 < (NR j).F.q := SR.hq j hj
+    have hBj : BoxAt n (NR j) := hBoxR j hj
+    have hUpper :=
+      weightedU_upperRoot_of_OffInv_BoxAt n (NR j) hqj hIj hBj
+    simpa [UpperOKRow] using hUpper
+  have hOneL :=
+    left_spine_one_strip n hn NL SL eL gL hupL hKL hAL
+  have hChoiceL := hOneL jL hjL
+  have hOneR :=
+    right_spine_one_strip n hn NR SR eR gwR hupR hKR hAR
+  have hChoiceR := hOneR jR hjR
+  have hG : -3 - (jL : ℝ) < gOf n (postStrip n N) := by
+    have h := left_g_lower n NL SL gL jL hjL
+    rw [← hNL, gOf_postStrip n _ (SL.hpos jL hjL)]
+    exact h
+  have hGw : -3 - (jR : ℝ) < gwOf n (postStrip n N) := by
+    have h := right_gw_lower n NR SR gwR jR hjR
+    rw [← hNR, gwOf_postStrip n _ (SR.hpos jR hjR)]
+    exact h
+  have hEps1 : eps1 n (postStrip n N) ≤ 15 / 2 := by
+    rw [← hNL, eps1_post_exact]
+    by_cases hf : FireCol n (NL jL)
+    · rw [if_pos hf, hChoiceL.2 hf]
+      linarith
+    · rw [if_neg hf]
+      rcases hChoiceL.1 with he | he <;> linarith
+  have hEps2 : eps2 n (postStrip n N) ≤ 15 / 2 := by
+    rw [← hNR, eps2_post_exact]
+    by_cases hf : FireRow n (NR jR)
+    · rw [if_pos hf, hChoiceR.2 hf]
+      linarith
+    · rw [if_neg hf]
+      rcases hChoiceR.1 with he | he <;> linarith
+  have hRhoP : ((postStrip n N).F.K : ℝ) ≤
+      (39 / 250 : ℝ) *
+        Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) := by
+    rw [postStrip_F, hNL]
+    exact hKL jL hjL
+  have hAp : 3 + (jL : ℝ) < (92 / 100 : ℝ) *
+      (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
+        ((postStrip n N).F.p : ℝ)) := by
+    rw [postStrip_F, hNL]
+    exact hAL jL hjL
+  have hRhoQ : ((postStrip n N).F.K : ℝ) ≤
+      (39 / 250 : ℝ) *
+        Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) := by
+    rw [postStrip_F, hNR]
+    exact hKR jR hjR
+  have hAq : 3 + (jR : ℝ) < (92 / 100 : ℝ) *
+      (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
+        ((postStrip n N).F.q : ℝ)) := by
+    rw [postStrip_F, hNR]
+    exact hAR jR hjR
+  exact weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
+    n N jL jR u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+    hn hp hq hI hBox hBox' hG hRhoP hAp hEps1 hGw hRhoQ hAq hEps2
 
 
 end Sladkey
