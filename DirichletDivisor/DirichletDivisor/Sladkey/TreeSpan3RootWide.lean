@@ -287,7 +287,7 @@ theorem box2''_post_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
       · have hj : j = j0 := by omega
         rw [hj, hA]; exact hw11
     have hg := leftHead_g_wide n C hn6 (A 0) hhead A Rr w j0 rfl hs hh'
-      j0 (by omega) hj0
+      j0 hj0 le_rfl
     rw [hA] at hg
     exact ⟨Or.inl rfl, Or.inr (boxAt'_post_of_g n N hp (by omega) hg)⟩
   | right =>
@@ -349,17 +349,20 @@ theorem treeSpan3_ind_wide (n C : ℕ) (hC : C = 10)
           (rctxWide_mono n C Rn hRC1)
           (fun h => by cases h) (fun _ => hRC1) (fun h => by cases h)
 
+theorem rootDataWide_n_ge (n : ℕ) (R0 : Node) (hR : RootDataWide n R0) :
+    1000000 ≤ n := by
+  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs1, ht, ht3, hst,
+    hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hR
+  have ht' : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by norm_num) ht 3
+  have hnR : (1000000 : ℝ) ≤ (n : ℝ) := by rw [ht3]; norm_num at ht'; linarith
+  exact_mod_cast hnR
+
 theorem treeSpan3_root_wide (n C : ℕ) (hC : C = 10)
     (R0 : Node) (hR : RootDataWide n R0) (fuel : ℕ) :
     TreeSpan3 n C fuel Kind.root R0 := by
   obtain ⟨hI, hp, hq, -⟩ := rootDataWide_basic n R0 hR
-  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs1, ht, ht3, hst,
-    hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hR
-  have hn6 : 1000000 ≤ n := by
-    have ht' : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
-      pow_le_pow_left₀ (by norm_num) ht 3
-    have hnR : (1000000 : ℝ) ≤ (n : ℝ) := by rw [ht3]; norm_num at ht'; linarith
-    exact_mod_cast hnR
+  have hn6 : 1000000 ≤ n := rootDataWide_n_ge n R0 hR
   exact treeSpan3_ind_wide n C hC hn6 fuel Kind.root R0 hI hp hq
     (lctxWide_head n C R0 (Or.inl hR))
     (rctxWide_head n C R0 (Or.inl hR))
@@ -369,6 +372,7 @@ theorem treeSpan_root_wide (n C : ℕ) (hC : C = 10)
     (R0 : Node) (hR : RootDataWide n R0) (fuel : ℕ) :
     TreeSpan n C fuel R0 := by
   obtain ⟨-, -, -, hPos⟩ := rootDataWide_basic n R0 hR
+  have hn6 : 1000000 ≤ n := rootDataWide_n_ge n R0 hR
   have hTS := treeSpan3_root_wide n C hC R0 hR fuel
   exact treeSpan_of_treeSpan3 n C (by omega) fuel Kind.root R0 hPos
     (fun h => by cases h) (fun h => by cases h) hTS
