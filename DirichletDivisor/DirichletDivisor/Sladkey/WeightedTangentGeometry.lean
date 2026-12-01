@@ -1497,5 +1497,138 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
 
 
 
+/-- The left spine preserves the first Farey product p. -/
+theorem leftSpine_p_constant
+    (n : ℕ) (N : ℕ → Node) (m : ℕ)
+    (S : IsLeftSpine n N m) :
+    ∀ j, j ≤ m → (N j).F.p = (N 0).F.p := by
+  intro j
+  induction j with
+  | zero =>
+      intro _
+      rfl
+  | succ j ih =>
+      intro hj
+      have hjm : j < m := by omega
+      obtain ⟨u, v, hv, hstep⟩ := S.step j hjm
+      have hprev := ih (by omega)
+      calc
+        (N (j + 1)).F.p =
+            ((postStrip n (N j)).child1 u v).F.p := by rw [hstep]
+        _ = (postStrip n (N j)).F.p := by
+          simp [Node.child1]
+        _ = (N j).F.p := by rw [postStrip_F]
+        _ = (N 0).F.p := hprev
+
+/-- The right spine preserves the second Farey product q. -/
+theorem rightSpine_q_constant
+    (n : ℕ) (N : ℕ → Node) (m : ℕ)
+    (S : IsRightSpine n N m) :
+    ∀ j, j ≤ m → (N j).F.q = (N 0).F.q := by
+  intro j
+  induction j with
+  | zero =>
+      intro _
+      rfl
+  | succ j ih =>
+      intro hj
+      have hjm : j < m := by omega
+      obtain ⟨u, v, hu, hstep⟩ := S.step j hjm
+      have hprev := ih (by omega)
+      calc
+        (N (j + 1)).F.q =
+            ((postStrip n (N j)).child2 u v).F.q := by rw [hstep]
+        _ = (postStrip n (N j)).F.q := by
+          simp [Node.child2]
+        _ = (N j).F.q := by rw [postStrip_F]
+        _ = (N 0).F.q := hprev
+
+/--
+Use the quantitative outputs of the strengthened left/right lineage
+theorems directly. The Farey products p and q are constant along their
+respective spines, so the uniform bounds at each index become the
+pointwise hypotheses required by the weighted branch adapter.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_spines_and_lineageBounds
+    (n : ℕ) (N2 N : Node)
+    (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
+    (hκ : 25 * (N2.F.D : ℝ) ≤
+      Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+    (uR vR4 vR5 : ℕ) (huR : 0 < uR)
+    (hRawR : uR + N2.c1 = N2.u4Raw n)
+    (hV4R : (N2.Vfloor n uR).toNat = vR4)
+    (hV5R : (N2.Vfloor n (uR + 1)).toNat = vR5)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL0 : NL 0 = N2.child2 (uR + 1 + vR5) vR5)
+    (hNR0 : NR 0 = N2.child1 uR (uR + vR4))
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKLeft : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL 0).F.p : ℝ) * n)))
+    (hALeft : ∀ j, j ≤ mL → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL 0).F.p : ℝ) * n)) /
+          ((NL 0).F.p : ℝ)))
+    (hKRight : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR 0).F.q : ℝ) * n)))
+    (hARight : ∀ j, j ≤ mR → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR 0).F.q : ℝ) * n)) /
+          ((NR 0).F.q : ℝ)))
+    (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  have hpConst := leftSpine_p_constant n NL mL SL
+  have hqConst := rightSpine_q_constant n NR mR SR
+  have hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) := by
+    intro j hj
+    rw [hpConst j hj]
+    exact hKLeft j hj
+  have hAL : ∀ j, j ≤ mL → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)) := by
+    intro j hj
+    rw [hpConst j hj]
+    exact hALeft j hj
+  have hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) := by
+    intro j hj
+    rw [hqConst j hj]
+    exact hKRight j hj
+  have hAR : ∀ j, j ≤ mR → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)) := by
+    intro j hj
+    rw [hqConst j hj]
+    exact hARight j hj
+  exact weightedRegionSpec_branch_eq_children_of_spines_from_parent
+    n N2 N hn hI2 hp2 hκ uR vR4 vR5 huR hRawR hV4R hV5R
+    NL NR mL mR jL jR SL SR hNL0 hNR0 hNL hjL hNR hjR
+    hBoxLPost hBoxRPost hKL hAL hKR hAR
+    u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+
+
+
 end Sladkey
 end DirichletDivisor
