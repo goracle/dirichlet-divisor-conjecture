@@ -195,6 +195,127 @@ private theorem weightedTop_p1_interval_div (l q : ℕ) (hl : l ≤ q) :
           exact Int.mul_ediv_cancel_left _ (by norm_num)
     _ = _ := by rw [weightedTop_p1_interval_twice l q hl]
 
+
+/--
+The weighted points of the left child are the parent points in the
+upper-left diagonal strip: parent-local coordinates satisfy
+u'=u and v=v'+v6-u.
+-/
+theorem weightedChild1_eq_parentStrip
+    (n : ℕ) (N : Node) (u4 v6 : ℕ)
+    (hv6h : v6 ≤ N.h) (hu4v6 : u4 ≤ v6) :
+    (∑ u ∈ Finset.Icc (1 : ℕ) u4,
+      ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - v6),
+        weightedPoint n (N.child1 u4 v6) u v) =
+      ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+        ∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
+          weightedPoint n N u v := by
+  classical
+  calc
+    (∑ u ∈ Finset.Icc (1 : ℕ) u4,
+      ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - v6),
+        weightedPoint n (N.child1 u4 v6) u v) =
+      ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+        ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - v6),
+          weightedPoint n N u (v + v6 - u) := by
+            apply Finset.sum_congr rfl
+            intro u hu
+            apply Finset.sum_congr rfl
+            intro v hv
+            exact Node.child1_weightedPoint n N u4 v6 u v
+    _ = ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+          ∑ v ∈ Finset.Icc (v6 - u + 1) (v6 - u + (N.h - v6)),
+            weightedPoint n N u v := by
+          apply Finset.sum_congr rfl
+          intro u hu
+          have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+          have hu4 : u ≤ u4 := (Finset.mem_Icc.mp hu).2
+          have huv : u ≤ v6 := hu4.trans hu4v6
+          have hshift := (weightedTop_sum_Icc_shift
+            (v6 - u) (N.h - v6) (fun v => weightedPoint n N u v)).symm
+          calc
+            (∑ v ∈ Finset.Icc (1 : ℕ) (N.h - v6),
+              weightedPoint n N u (v + v6 - u)) =
+                ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - v6),
+                  weightedPoint n N u ((v6 - u) + v) := by
+                    apply Finset.sum_congr rfl
+                    intro v hv
+                    congr 1
+                    omega
+            _ = _ := hshift
+    _ = ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+          ∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
+            weightedPoint n N u v := by
+          apply Finset.sum_congr rfl
+          intro u hu
+          have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+          have hu4 : u ≤ u4 := (Finset.mem_Icc.mp hu).2
+          have huv : u ≤ v6 := hu4.trans hu4v6
+          have hEnd : v6 - u + (N.h - v6) = N.h - u := by omega
+          rw [hEnd]
+
+/--
+The weighted points of the right child are the parent points in the
+lower-right diagonal strip: parent-local coordinates satisfy
+u=u'+u7-v' and v=v'.
+-/
+theorem weightedChild2_eq_parentStrip
+    (n : ℕ) (N : Node) (u7 v5 : ℕ)
+    (hu7w : u7 ≤ N.w) (hv5u7 : v5 ≤ u7) :
+    (∑ u ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+      ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+        weightedPoint n (N.child2 u7 v5) u v) =
+      ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+        ∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
+          weightedPoint n N u v := by
+  classical
+  calc
+    (∑ u ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+      ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+        weightedPoint n (N.child2 u7 v5) u v) =
+      ∑ u ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+        ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+          weightedPoint n N (u + u7 - v) v := by
+            apply Finset.sum_congr rfl
+            intro u hu
+            apply Finset.sum_congr rfl
+            intro v hv
+            exact Node.child2_weightedPoint n N u7 v5 u v
+    _ = ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+          ∑ u ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+            weightedPoint n N (u + u7 - v) v := by
+          rw [Finset.sum_comm]
+    _ = ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+          ∑ u ∈ Finset.Icc (u7 - v + 1) (u7 - v + (N.w - u7)),
+            weightedPoint n N u v := by
+          apply Finset.sum_congr rfl
+          intro v hv
+          have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+          have hv5 : v ≤ v5 := (Finset.mem_Icc.mp hv).2
+          have hvu7 : v ≤ u7 := hv5.trans hv5u7
+          have hshift := (weightedTop_sum_Icc_shift
+            (u7 - v) (N.w - u7) (fun u => weightedPoint n N u v)).symm
+          calc
+            (∑ u ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+              weightedPoint n N (u + u7 - v) v) =
+                ∑ u ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+                  weightedPoint n N ((u7 - v) + u) v := by
+                    apply Finset.sum_congr rfl
+                    intro u hu
+                    congr 1
+                    omega
+            _ = _ := hshift
+    _ = ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+          ∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
+            weightedPoint n N u v := by
+          apply Finset.sum_congr rfl
+          intro v hv
+          have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+          have hv5 : v ≤ v5 := (Finset.mem_Icc.mp hv).2
+          have hvu7 : v ≤ u7 := hv5.trans hv5u7
+          have hEnd : u7 - v + (N.w - u7) = N.w - v := by omega
+          rw [hEnd]
+
 /-- Shift an interval of naturals down to the standard interval 1 through m. -/
 private theorem weightedTop_sum_Icc_shift
     (l m : ℕ) (f : ℕ → ℤ) :
