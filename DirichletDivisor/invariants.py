@@ -83,6 +83,32 @@ class Chk(WeightedSladkey):
         if u7 >= w or v6 >= h: return fb("degenerate")
         # --- C: branch geometry (hypotheses of weightedRegionSpec_eq_polygon_add_children_of_geometry)
         chk("C0 v5<=h", v5 <= h, ctx)
+        p_, q_ = a1*b1, a2*b2; K_ = a1*b2 + b1*a2; D_ = a3*b3; T_ = K_ + 2*p_
+        chk("H1 hTopBase   n < H(1,h)", n < Hf(1, h), ctx)
+        chk("H2 hRightBase n < H(w,1)", n < Hf(w, 1), ctx)
+        chk("H3 hLeftCoverVertex  D*(1+c1+u4+c1) <= T*(h+1+c1+c2)", D_*(1+c1+u4+c1) <= T_*(h+1+c1+c2), ctx)
+        chk("H4 hRightCoverVertex T*(w+1+c1+c2) <= 2D(u4+1+c1)", T_*(w+1+c1+c2) <= 2*D_*(u4+1+c1), ctx)
+        ML = u4+v4+c1+c2; MR = u4+1+v5+c1+c2
+        chk("T0 identity T^2-4pD == 1", T_*T_-4*p_*D_ == 1, ctx)
+        chk("T1 left poly diag max: (u4+v4+c1+c2)^2 <= 4Dn", ML*ML <= 4*D_*n, ctx)
+        chk("T2 right poly diag max: (u4+1+v5+c1+c2)^2 <= 4Dn", MR*MR <= 4*D_*n, ctx)
+        # concavity route for cover: endpoints of diagonals u+v=h+1 (u in [1,u4]) and u+v=w+1 (u in [u4+1,w])
+        chk("T3 left cover endpoint H(u4,h+1-u4)>n", n < Hf(u4, h+1-u4), ctx)
+        chk("T4 right cover endpoint H(u4+1,w-u4)>n", n < Hf(u4+1, w-u4), ctx)
+        chk("T5 left cover: h+1-u4 >= 1 and w-u4 >= 1", h+1-u4 >= 1 and w-u4 >= 1, ctx)
+        um = max(u4+1, w+1-h)
+        chk("H4r restricted to v0<=h: T*(w+1+c1+c2) <= D*((um+c1)+(w+c1)), um=max(u4+1,w+1-h)", T_*(w+1+c1+c2) <= D_*((um+c1)+(w+c1)), ctx)
+        chk("H4s endpoint H(um, w+1-um) > n", n < Hf(um, w+1-um), ctx)
+        chk("H4b corrected: T*(w+1+c1+c2) <= D*((u4+1+c1)+(w+c1))", T_*(w+1+c1+c2) <= D_*((u4+1+c1)+(w+c1)), ctx)
+        chk("H4c: T*(w+1+c1+c2) <= D*(u4+1+c1 + u4+1+c1)  [last step u=u4+1 -> w]", T_*(w+1+c1+c2) <= D_*(2*(u4+1+c1)+1), ctx)
+        m_ = u4+v4
+        chk("H5b weaker: D*((u4-1+c1)+(u4+c1)) <= T*(m+c1+c2)  [u=u4-1 step only]", u4 < 2 or D_*((u4-1+c1)+(u4+c1)) <= T_*(m_+c1+c2), ctx)
+        if not (2*D_*(u4+c1)-D_ <= T_*(u4+v4)+T_*(c1+c2)):
+            diag = [Hf(u, m_-u) for u in range(1, u4+1)]
+            chk("H5i diag max H over u<=u4 is at u4 (monotone)", diag[-1] == max(diag), ctx)
+            chk("H5ii all diag H <= n anyway", max(diag) <= n, ctx)
+        chk("H5 hLeftPolyVertex  2D(u4+c1)-D <= T(u4+v4)+T(c1+c2)", 2*D_*(u4+c1)-D_ <= T_*(u4+v4)+T_*(c1+c2), ctx)
+        chk("H6 hRightPolyVertex T(u4+1+v5)+T(c1+c2) <= 2D(u4+1+c1)", T_*(u4+1+v5)+T_*(c1+c2) <= 2*D_*(u4+1+c1), ctx)
         cov = True
         for u in range(1, w + 1):
             for v in range(1, h + 1):

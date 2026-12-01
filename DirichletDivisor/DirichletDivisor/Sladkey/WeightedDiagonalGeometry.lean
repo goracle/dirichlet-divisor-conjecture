@@ -1,5 +1,6 @@
 import DirichletDivisor.Sladkey.FloorMono
 import DirichletDivisor.Sladkey.WeightedFloorProofs
+import DirichletDivisor.Sladkey.WeightedTop
 
 set_option linter.style.whitespace false
 
@@ -74,8 +75,8 @@ theorem weightedDiag_H_monoOn_left
         (N.F.D : ℤ) *
           (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) := by
     linarith
-  have hmul : 0 ≤ (u2 : ℤ) - u1 :=
-    by exact_mod_cast (show u1 ≤ u2)
+  have hle12 : (u1 : ℤ) ≤ u2 := by exact_mod_cast hu1
+  have hmul : 0 ≤ (u2 : ℤ) - u1 := by linarith
   have hprod : ((u1 : ℤ) - u2) *
       (((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
           ((m : ℤ) + N.c1 + N.c2) -
@@ -83,6 +84,7 @@ theorem weightedDiag_H_monoOn_left
           (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1))) ≤ 0 := by
     have hnonneg := mul_nonneg hmul hsecond
     nlinarith
+  linarith [hdiff, hprod]
 
 /--
 If the vertex of the diagonal quadratic lies at or to the left of u1,
@@ -99,7 +101,8 @@ theorem weightedDiag_H_monoOn_right
     N.H u2 (m - u2) ≤ N.H u1 (m - u1) := by
   have hu1m : u1 ≤ m := le_trans hu1 hu2
   have hdiff := weightedDiag_H_sub N m u1 u2 hu1m hu2
-  have hfirst : (u1 : ℤ) - u2 ≤ 0 := by exact_mod_cast (show u1 ≤ u2)
+  have hle12 : (u1 : ℤ) ≤ u2 := by exact_mod_cast hu1
+  have hfirst : (u1 : ℤ) - u2 ≤ 0 := by linarith
   have hsecond : 0 ≤
       (N.F.D : ℤ) *
           (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) -
@@ -126,7 +129,7 @@ theorem weightedDiag_H_monoOn_right
               (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1))) :=
       mul_nonneg (by linarith) (by linarith [hfactor])
     nlinarith
-  omega
+  linarith [hdiff, hprod]
 
 /--
 The left triangle in a branch is feasible if the diagonal quadratic is
@@ -175,7 +178,7 @@ theorem weightedPolyLeft_of_diagonal_vertex
     weightedVfloor_iff_of_OffInv_BoxAt' n N u4 hu4Mem hp hI hBox
   have hCorner : N.H u4 v4 ≤ (n : ℤ) := by
     apply (hV4iff v4 hv4Mem).2
-    simp [hV4]
+    exact hV4.symm.le
   have hEnd : N.H u vend ≤ (n : ℤ) := by
     by_cases huEq : u = u4
     · subst u
@@ -190,13 +193,15 @@ theorem weightedPolyLeft_of_diagonal_vertex
             2 * ((u4 : ℤ) + N.c1) - 1 := by
         omega
       have hmult := mul_le_mul_of_nonneg_left hsum hD0
+      have hvertex2 := hvertex
+      push_cast at hvertex2
       have hvertex' :
           (N.F.D : ℤ) *
               (((u : ℤ) + N.c1) + ((u4 : ℤ) + N.c1)) ≤
             ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
               ((m : ℤ) + N.c1 + N.c2) := by
         dsimp [m]
-        nlinarith [hmult, hvertex]
+        nlinarith [hmult, hvertex2]
       have hDiag :=
         weightedDiag_H_monoOn_left N m u u4 hu4'
           (by dsimp [m]; omega) hvertex'
@@ -207,9 +212,7 @@ theorem weightedPolyLeft_of_diagonal_vertex
     weightedVfloor_iff_of_OffInv_BoxAt' n N u huMem hp hI hBox
   have hEndCut : vend ≤ (N.Vfloor n u).toNat :=
     (hViff vend hvEndMem).mp hEnd
-  have hvEndEq : vend = u4 + v4 - u := by
-    dsimp [vend, m]
-    omega
+  have hvEndEq : vend = u4 + v4 - u := rfl
   have hvle : v ≤ vend := by
     rw [hvEndEq]
     exact (Finset.mem_Icc.mp hv).2
@@ -270,13 +273,15 @@ theorem weightedPolyRight_of_diagonal_vertex
     Finset.mem_Icc.mpr ⟨hv5, hv5h⟩
   have hCorner : N.H u0 v5 ≤ (n : ℤ) := by
     apply (hV5iff v5 hv5Mem).2
-    simp [hV5]
+    exact hV5.symm.le
   have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
+  have hu0Z : ((u0 : ℕ) : ℤ) = (u4 : ℤ) + 1 := by simp [u0]
+  have hmZ : ((m : ℕ) : ℤ) = (u4 : ℤ) + 1 + (v5 : ℤ) := by simp [m]
   have hsum :
       2 * (((u0 : ℕ) : ℤ) + N.c1) ≤
         (((u0 : ℕ) : ℤ) + N.c1) + ((uend : ℕ) : ℤ) + N.c1 := by
-    have hu0uend : u0 ≤ uend := hu0
-    exact_mod_cast (by omega : 2 * u0 ≤ u0 + uend)
+    have hu0uend : (u0 : ℤ) ≤ (uend : ℤ) := by exact_mod_cast hu0
+    linarith
   have hmult := mul_le_mul_of_nonneg_left hsum hD0
   have hvertex' :
       ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
@@ -284,8 +289,11 @@ theorem weightedPolyRight_of_diagonal_vertex
         (N.F.D : ℤ) *
           ((((u0 : ℕ) : ℤ) + N.c1) +
             (((uend : ℕ) : ℤ) + N.c1)) := by
-    dsimp [m]
-    nlinarith [hmult, hvertex]
+    rw [hmZ, hu0Z]
+    rw [hu0Z] at hmult
+    have hvertex2 := hvertex
+    push_cast at hvertex2
+    nlinarith [hmult, hvertex2]
   have hDiag :=
     weightedDiag_H_monoOn_right N m u0 uend hu0
       (by dsimp [uend, m]; omega) hvertex'
@@ -304,14 +312,13 @@ theorem weightedPolyRight_of_diagonal_vertex
     weightedUfloor_iff_of_OffInv_BoxAt n N v hvMem hq hI hBox
   have hEndCut : uend ≤ (N.Ufloor n v).toNat :=
     (hUiff uend huEndMem).mp hEnd
-  have huEndEq : uend = u4 + 1 + v5 - v := by
-    dsimp [uend, m]
-    omega
+  have huEndEq : uend = u4 + 1 + v5 - v := rfl
   have hule : u ≤ uend := by
     rw [huEndEq]
     exact (Finset.mem_Icc.mp hu).2
   have huMem : u ∈ Finset.Icc (1 : ℕ) N.w :=
-    Finset.mem_Icc.mpr ⟨by omega, le_trans hule huEndW⟩
+    Finset.mem_Icc.mpr ⟨by have := (Finset.mem_Icc.mp hu).1; omega,
+      le_trans hule huEndW⟩
   have hcut : u ≤ (N.Ufloor n v).toNat := le_trans hule hEndCut
   exact (hUiff u huMem).mpr hcut
 
@@ -365,13 +372,27 @@ theorem weightedVfloor_step_mono_of_OffInv_BoxAt
       (N.F.q : ℤ) * (t + 1) ^ 2 ≤
         (n : ℤ) * (N.F.K : ℤ) ^ 2 := by
     have hmul := mul_le_mul_of_nonneg_left hTsquare hq0
+    push_cast at hmul
     dsimp [t]
     nlinarith [hmul, hboxZ]
   have hmono := floor_mono_core
     (N.F.K : ℤ) (N.F.p : ℤ) (N.F.q : ℤ) (n : ℤ) t
     hK2 hK hpZ hq0 ht0 hD hq
-  simpa [Node.Vfloor, Node.tt, t] using
-    (sub_le_sub_right hmono (N.c2 : ℤ))
+  have hshift : ((u + 1 : ℕ) : ℤ) + N.c1 = t + 1 := by
+    dsimp [t]
+    omega
+  have hV1 : N.Vfloor n (u + 1) =
+      floorLinSqrt ((N.F.K : ℤ) * (t + 1))
+        ((t + 1) ^ 2 - 4 * (N.F.p : ℤ) * (n : ℤ)) (2 * (N.F.p : ℤ)) -
+          (N.c2 : ℤ) := by
+    rw [← hshift]
+    rfl
+  have hV0 : N.Vfloor n u =
+      floorLinSqrt ((N.F.K : ℤ) * t)
+        (t ^ 2 - 4 * (N.F.p : ℤ) * (n : ℤ)) (2 * (N.F.p : ℤ)) -
+          (N.c2 : ℤ) := rfl
+  rw [hV1, hV0]
+  exact sub_le_sub_right hmono (N.c2 : ℤ)
 
 /--
 Vfloor is antitone between any two columns in the node rectangle, not merely
@@ -431,9 +452,11 @@ theorem weightedBranchCover_of_diagonal_boundaries
         ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
           (((N.h + 1 : ℕ) : ℤ) + N.c1 + N.c2))
     (hRightVertex :
-      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
-          (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
-        2 * (N.F.D : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1)) :
+      ∀ u : ℕ, u4 + 1 ≤ u → u ≤ N.w → N.w + 1 - u ≤ N.h →
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+            (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
+          (N.F.D : ℤ) *
+            (((u : ℤ) + N.c1) + ((N.w : ℤ) + N.c1))) :
     ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
       ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
         N.H u v ≤ (n : ℤ) →
@@ -465,7 +488,8 @@ theorem weightedBranchCover_of_diagonal_boundaries
       have hsumT :
           (((1 : ℕ) : ℤ) + N.c1) + ((u : ℤ) + N.c1) ≤
             (((1 : ℕ) : ℤ) + N.c1) + ((u4 : ℤ) + N.c1) := by
-        exact_mod_cast (by omega : 1 + u ≤ 1 + u4)
+        have hle : (u : ℤ) ≤ (u4 : ℤ) := by exact_mod_cast huLeft
+        linarith
       have hmult := mul_le_mul_of_nonneg_left hsumT hD0
       have hvertex :
           (N.F.D : ℤ) *
@@ -515,25 +539,12 @@ theorem weightedBranchCover_of_diagonal_boundaries
       have hv0mem : v0 ∈ Finset.Icc (1 : ℕ) N.h :=
         Finset.mem_Icc.mpr ⟨hv0pos, hv0le⟩
       have hRightDiag : N.H N.w 1 ≤ N.H u v0 := by
-        have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
-        have hsumT :
-            2 * (((u4 + 1 : ℕ) : ℤ) + N.c1) ≤
-              ((u : ℤ) + N.c1) + ((N.w : ℤ) + N.c1) := by
-          exact_mod_cast (by omega : 2 * (u4 + 1) ≤ u + N.w)
-        have hmult := mul_le_mul_of_nonneg_left hsumT hD0
-        have hvertex :
-            ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
-                (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
-              (N.F.D : ℤ) *
-                (((u : ℤ) + N.c1) + ((N.w : ℤ) + N.c1)) := by
-          nlinarith [hmult, hRightVertex]
+        have hvertex := hRightVertex u hu0 huw (by omega)
         have hDiag :=
           weightedDiag_H_monoOn_right N (N.w + 1) u N.w
             (by omega) (by omega) hvertex
         have hWsub : (N.w + 1) - N.w = 1 := by omega
-        have hv0eq : (N.w + 1) - u = v0 := by
-          dsimp [v0]
-          omega
+        have hv0eq : (N.w + 1) - u = v0 := rfl
         have hline : N.H N.w ((N.w + 1) - N.w) ≤
             N.H u ((N.w + 1) - u) := hDiag
         rw [hWsub, hv0eq] at hline
@@ -576,9 +587,11 @@ theorem weightedRegionSpec_branch_eq_children_of_diagonal_geometry
         ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
           (((N.h + 1 : ℕ) : ℤ) + N.c1 + N.c2))
     (hRightCoverVertex :
-      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
-          (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
-        2 * (N.F.D : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1))
+      ∀ u : ℕ, u4 + 1 ≤ u → u ≤ N.w → N.w + 1 - u ≤ N.h →
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+            (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
+          (N.F.D : ℤ) *
+            (((u : ℤ) + N.c1) + ((N.w : ℤ) + N.c1)))
     (hLeftPolyVertex :
       2 * (N.F.D : ℤ) * ((u4 : ℤ) + N.c1) -
           (N.F.D : ℤ) ≤
