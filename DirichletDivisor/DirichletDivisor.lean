@@ -215,3 +215,6 @@ import DirichletDivisor.Sladkey.SurvHexLoopRootSpan
 import DirichletDivisor.Sladkey.MainRootUpperWide
 import DirichletDivisor.Sladkey.SurvHexLoopTail11
 import DirichletDivisor.Sladkey.SurvHexLoopHeadTailUpper
+
+import DirichletDivisor.Sladkey.WeightedAlgebra
+import DirichletDivisor.Sladkey.WeightedRun
