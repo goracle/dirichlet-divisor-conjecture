@@ -9,19 +9,19 @@ namespace Sladkey
 
 private lemma strip1_w_le (n : ℕ) (N : Node) : (strip1 n N).w ≤ N.w := by
   unfold strip1
-  split_ifs <;> omega
+  split_ifs <;> simp <;> omega
 
 private lemma strip1_h_le (n : ℕ) (N : Node) : (strip1 n N).h ≤ N.h := by
   unfold strip1
-  split_ifs <;> omega
+  split_ifs <;> simp <;> omega
 
 private lemma strip2_w_le (n : ℕ) (N : Node) : (strip2 n N).w ≤ N.w := by
   unfold strip2
-  split_ifs <;> omega
+  split_ifs <;> simp <;> omega
 
 private lemma strip2_h_le (n : ℕ) (N : Node) : (strip2 n N).h ≤ N.h := by
   unfold strip2
-  split_ifs <;> omega
+  split_ifs <;> simp <;> omega
 
 
 private theorem loopTail_postStrip_w_le (n : ℕ) (N : Node) :
