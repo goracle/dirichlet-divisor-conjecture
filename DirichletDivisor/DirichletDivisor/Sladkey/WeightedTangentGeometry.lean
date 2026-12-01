@@ -1020,9 +1020,16 @@ theorem weightedRegionSpec_branch_eq_children_of_shifted_tangent
   have hVmono :=
     weightedVfloor_antitone_of_OffInv_BoxAt n N u4 (u4 + 1)
       (by omega) (by omega) (by omega) hp hI hBox
-  have hv5le : v5 ≤ v4 := by
-    rw [← hV4, ← hV5]
+  have hV4Int : N.Vfloor n u4 = (v4 : ℤ) := by
+    change (N.Vfloor n u4).toNat = v4 at hV4
     omega
+  have hV5Int : N.Vfloor n (u4 + 1) = (v5 : ℤ) := by
+    change (N.Vfloor n (u4 + 1)).toNat = v5 at hV5
+    omega
+  have hv5leZ : (v5 : ℤ) ≤ (v4 : ℤ) := by
+    rw [← hV5Int, ← hV4Int]
+    exact hVmono
+  have hv5le : v5 ≤ v4 := by exact_mod_cast hv5leZ
   have hv5h : v5 ≤ N.h := by omega
   apply weightedRegionSpec_eq_polygon_add_children_of_geometry
     n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hv5h
