@@ -2038,5 +2038,25 @@ theorem weightedTopM_eq_two_productStrips
     _ = _ := by rfl
 
 
+
+/--
+Base case for the top-level recursion: with zero loop fuel, the terminal
+S3 tail together with S1 and S2 is the full square-root half-hyperbola sum.
+-/
+theorem weightedTopLoop_zero_eq_sqrtHalfRegion
+    (n xMin C : ℕ) (hn : 0 < n) (hxMin : 1 ≤ xMin)
+    (hxMinMax : xMin ≤ Nat.sqrt n) :
+    weightedS1 n xMin +
+      weightedS2 n xMin (Nat.sqrt n) (n / Nat.sqrt n) +
+      weightedTopLoop n xMin C 0 1 (Nat.sqrt n) (n / Nat.sqrt n)
+        (Nat.sqrt n + n / Nat.sqrt n) =
+      ∑ x ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
+        ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  simpa [weightedTopLoop] using
+    (weightedS1_add_weightedS2_add_weightedS3_eq_sqrtHalfRegion
+      n xMin hn hxMin hxMinMax)
+
+
 end Sladkey
 end DirichletDivisor
