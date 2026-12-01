@@ -269,7 +269,8 @@ theorem leftStart_lineage_gw_le_and_K_bound
       have hjbound : (j : ℝ) ≤ (1613 / 10000 : ℝ) * X := by
         rw [hk j] at hsurvj
         linarith [hk0]
-      exact survival_depth_margin_wide X (j : ℝ) hX5 hjbound
+      have hdepth := survival_depth_margin_wide X (j : ℝ) hX5 hjbound
+      simpa [hXdef, Xof] using hdepth
 
 /-- Backwards-compatible scalar projection of the strengthened left-start theorem. -/
 theorem leftStart_lineage_gw_le
