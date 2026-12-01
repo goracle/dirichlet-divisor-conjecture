@@ -108,13 +108,15 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
             exact Int.mul_ediv_cancel_left _ (by norm_num)
       _ = (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 := by rw [hx']
   have hconst := weightedTop_sum_Icc_one_const q ((n : ℤ) + 1)
-  have hsum := weightedP1_int_eq_sum q 0
+  have hsum : (weightedP1 q 0 : ℤ) =
+      ∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ) := by
+    simpa using (weightedP1_int_eq_sum q 0)
   calc
     (q : ℤ) * ((n : ℤ) + 1) -
         (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 =
       (∑ _y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
         (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ)) := by
-          rw [hconst, ← hsum, hx]
+          rw [← hconst, ← hsum, hx]
     _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
           ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
           rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
