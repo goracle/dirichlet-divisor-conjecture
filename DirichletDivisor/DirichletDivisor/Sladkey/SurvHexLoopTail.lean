@@ -132,9 +132,12 @@ theorem rootLoop_span_le_20_of_emitted_tail11
     have hmul : 0 ≤ (A - 21) * (A + 21) :=
       mul_nonneg (by linarith) (by linarith)
     nlinarith [hA2', hmul]
+  have hA21Real :
+      ((rootLoopW n s + rootLoopH n s : ℕ) : ℝ) < 21 := by
+    simpa [A, Nat.cast_add] using hA21
   have hA21Nat :
-      (rootLoopW n s + rootLoopH n s : ℕ) < 21 := by
-    exact_mod_cast hA21
+      rootLoopW n s + rootLoopH n s < 21 := by
+    exact_mod_cast hA21Real
   omega
 
 /-- Every emitted root strictly beyond the s+1=t/11 split costs at most 11. -/
