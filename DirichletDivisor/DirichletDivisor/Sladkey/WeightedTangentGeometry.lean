@@ -254,5 +254,62 @@ theorem weightedU4Raw_tangent_bound
     le_trans hmul hraw
   exact_mod_cast hfinal
 
+
+
+private theorem weighted_nat_le_toNat_iff
+    (m : ℕ) (hm : 1 ≤ m) (z : ℤ) :
+    m ≤ z.toNat ↔ (m : ℤ) ≤ z := by
+  omega
+
+/--
+The entire left branch triangle is feasible from the tangent cutoff alone.
+The key comparison is between the two lower-root values after adding their
+column indices; no diagonal-vertex slack hypothesis is needed.
+-/
+theorem weightedPolyLeft_of_tangent
+    (n : ℕ) (N : Node) (u4 v4 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4)
+    (hv6h : u4 + v4 ≤ N.h) (hu4w : u4 ≤ N.w)
+    (hRaw : u4 + N.c1 ≤ N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hp : 0 < N.F.p) (hI : OffInv n N) (hBox : BoxAt' n N) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) u4,
+      ∀ v ∈ Finset.Icc (1 : ℕ) (u4 + v4 - u),
+        N.H u v ≤ (n : ℤ) := by
+  intro u hu v hv
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+  have hu4 : u ≤ u4 := (Finset.mem_Icc.mp hu).2
+  have huMem : u ∈ Finset.Icc (1 : ℕ) N.w :=
+    Finset.mem_Icc.mpr ⟨hu1, le_trans hu4 hu4w⟩
+  have hvLe : v ≤ N.h := by omega
+  have hvMem : v ∈ Finset.Icc (1 : ℕ) N.h :=
+    Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hv).1, hvLe⟩
+  have hu4Mem : u4 ∈ Finset.Icc (1 : ℕ) N.w :=
+    Finset.mem_Icc.mpr ⟨by omega, hu4w⟩
+  have hv4Mem : v4 ∈ Finset.Icc (1 : ℕ) N.h :=
+    Finset.mem_Icc.mpr ⟨hv4, by omega⟩
+  have hViff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n N u huMem hp hI hBox
+  have hV4iff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n N u4 hu4Mem hp hI hBox
+  have hCorner : N.H u4 v4 ≤ (n : ℤ) :=
+    (hV4iff v4 hv4Mem).2 (by simp [hV4])
+  have hTang := weightedU4Raw_tangent_bound n N u4 hRaw
+  have hShift :=
+    weightedVfloor_shift_antitone_of_tangent n N u u4 hu1 hu4 hp hI hTang
+  have hFloor4 : N.Vfloor n u4 = (v4 : ℤ) := by
+    change (N.Vfloor n u4).toNat = v4 at hV4
+    omega
+  have huv : u + v ≤ u4 + v4 := by
+    have hv' := (Finset.mem_Icc.mp hv).2
+    omega
+  have hcutInt : (v : ℤ) ≤ N.Vfloor n u := by
+    rw [hFloor4] at hShift
+    omega
+  have hcut :=
+    (weighted_nat_le_toNat_iff v (by omega) (N.Vfloor n u)).2 hcutInt
+  exact (hViff v hvMem).mpr hcut
+
+
 end Sladkey
 end DirichletDivisor
