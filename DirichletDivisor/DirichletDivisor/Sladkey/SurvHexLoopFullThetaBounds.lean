@@ -117,8 +117,7 @@ theorem rootLoopFullSum_theta_of_DL
           K * t * Real.log n + 11 * t := hupper
     _ ≤ 11 * t * (1 + Real.log n / 3) +
           K * t * Real.log n + 11 * t := by
-      exact add_le_add_right
-        (add_le_add_right hheadTerm (K * t * Real.log n)) (11 * t)
+      linarith [hheadTerm]
     _ ≤ ((77 / 3 : ℝ) + K) * t * Real.log n := hcoarse
 
 end Sladkey
