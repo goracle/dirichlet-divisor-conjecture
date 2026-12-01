@@ -794,6 +794,62 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
             ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
       rfl
 
+
+
+/--
+Combining S1 with the middle S2/S3 decomposition gives the exact weighted
+sum over the complete half-hyperbola region 1 ≤ x ≤ xMax.
+-/
+theorem weightedS1_add_weightedS2_add_weightedS3_eq_halfRegion
+    (n xMin xMax yMin : ℕ)
+    (hxMin : 1 ≤ xMin)
+    (hxRange : xMin ≤ xMax)
+    (hyMin : yMin = n / xMax)
+    (hline : ∀ x ∈ Finset.Icc xMin xMax,
+      yMin + xMax - x ≤ n / x) :
+    weightedS1 n xMin + weightedS2 n xMin yMin yMin +
+        weightedS3 n xMin xMax 1 yMin =
+      ∑ x ∈ Finset.Icc (1 : ℕ) xMax,
+        ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  let full : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  have hS1 :
+      weightedS1 n xMin =
+        ∑ x ∈ Finset.Icc (1 : ℕ) (xMin - 1), full x := by
+    rw [weightedS1_eq_nestedSum]
+    rfl
+  have hMiddle :=
+    weightedS2_add_weightedS3_eq_middleColumns
+      n xMin xMax yMin (by omega) hxRange hyMin hline
+  by_cases hEq : xMin = 1
+  · subst xMin
+    have hzero : weightedS1 n 1 = 0 := by
+      simp [weightedS1]
+    simpa [full, hzero] using hMiddle
+  · have hsmall : 1 < xMin := by omega
+    have hstart : (xMin - 1) + 1 = xMin :=
+      Nat.sub_add_cancel (by omega)
+    have hend : (xMin - 1) + (xMax - (xMin - 1)) = xMax := by
+      omega
+    have hconcat :=
+      weightedTop_sum_Icc_concat 1 (xMin - 1)
+        (xMax - (xMin - 1)) (by omega) full
+    rw [hstart, hend] at hconcat
+    calc
+      weightedS1 n xMin + weightedS2 n xMin xMax yMin +
+          weightedS3 n xMin xMax 1 yMin =
+        (∑ x ∈ Finset.Icc 1 (xMin - 1), full x) +
+          (∑ x ∈ Finset.Icc xMin xMax, full x) := by
+            rw [hS1, hMiddle]
+      _ = ∑ x ∈ Finset.Icc 1 xMax, full x := hconcat
+      _ = ∑ x ∈ Finset.Icc (1 : ℕ) xMax,
+            ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+              ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+            rfl
+
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
     (xMin c2 a2 c4 c5 x5 : ℕ) : Moment6 :=
