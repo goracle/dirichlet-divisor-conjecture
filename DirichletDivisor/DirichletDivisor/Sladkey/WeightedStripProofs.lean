@@ -1,5 +1,4 @@
 import DirichletDivisor.Sladkey.WeightedPowerSums
-import DirichletDivisor.Sladkey.WeightedTerminalProofs
 
 set_option linter.style.whitespace false
 
@@ -118,6 +117,21 @@ theorem weightedColU1_eq_sum (n : ℕ) (N : Node) :
       simp [weightedPoint]
       ring
 
+
+
+/--
+The region specification as a nested indicator sum. This local copy keeps
+the strip-conservation module below the terminal-formula module in the
+dependency graph.
+-/
+private theorem weightedRegionSpec_eq_columns_strip_strip (n : ℕ) (N : Node) :
+    Node.weightedRegionSpec n N =
+      ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
+        ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+  classical
+  simp only [Node.weightedRegionSpec, Node.weightedPointSet,
+    Finset.sum_filter, Finset.sum_product]
 
 /-! ### Exact conservation under the initial strips -/
 
@@ -243,13 +257,13 @@ theorem weightedRegionSpec_eq_row_add_strip1
           if (strip1 n N).H u v ≤ (n : ℤ) then
             weightedPoint n (strip1 n N) u v else 0) =
         Node.weightedRegionSpec n (strip1 n N) := by
-    rw [← hP1w, ← weightedRegionSpec_eq_columns n (strip1 n N)]
+    rw [← hP1w, ← weightedRegionSpec_eq_columns_strip n (strip1 n N)]
   calc
     Node.weightedRegionSpec n N =
       ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
         ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 :=
-      weightedRegionSpec_eq_columns n N
+      weightedRegionSpec_eq_columns_strip n N
     _ = ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
         (weightedPoint n N u 1 +
           ∑ v ∈ Finset.Icc (1 : ℕ) (strip1 n N).h,
@@ -292,7 +306,7 @@ theorem weightedRegionSpec_eq_col_add_strip2
         ∑ v ∈ Finset.Icc (1 : ℕ) Q.h,
           ∑ u ∈ Finset.Icc (1 : ℕ) Q.w,
             if Q.H u v ≤ (n : ℤ) then weightedPoint n Q u v else 0 := by
-    rw [weightedRegionSpec_eq_columns n Q, Finset.sum_comm]
+    rw [weightedRegionSpec_eq_columns_strip n Q, Finset.sum_comm]
   have hrow :
       ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
         (∑ u ∈ Finset.Icc (1 : ℕ) N.w,
