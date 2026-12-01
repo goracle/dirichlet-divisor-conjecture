@@ -118,9 +118,6 @@ theorem weightedColU1_eq_sum (n : ℕ) (N : Node) :
       simp [weightedPoint]
       ring
 
-end Sladkey
-end DirichletDivisor
-
 
 /-! ### Exact conservation under the initial strips -/
 
@@ -209,14 +206,12 @@ theorem weightedRegionSpec_eq_row_add_strip1
     simp [strip1]
   have hP1h : (strip1 n N).h = N.h - 1 := by
     simp [strip1, hstrip]
-  rw [weightedRegionSpec_eq_columns n N]
-  rw [weightedRegionSpec_eq_columns n (strip1 n N)]
   have hcolumn :
       ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
         (∑ v ∈ Finset.Icc (1 : ℕ) N.h,
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) =
         weightedPoint n N u 1 +
-          ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - 1),
+          ∑ v ∈ Finset.Icc (1 : ℕ) (strip1 n N).h,
             if (strip1 n N).H u v ≤ (n : ℤ) then
               weightedPoint n (strip1 n N) u v else 0 := by
     intro u hu
@@ -233,22 +228,31 @@ theorem weightedRegionSpec_eq_row_add_strip1
             (fun v => if N.H u v ≤ (n : ℤ) then
               weightedPoint n N u v else 0))
       _ = weightedPoint n N u 1 +
-          ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - 1),
+          ∑ v ∈ Finset.Icc (1 : ℕ) (strip1 n N).h,
             if (strip1 n N).H u v ≤ (n : ℤ) then
               weightedPoint n (strip1 n N) u v else 0 := by
-        rw [if_pos hrowu]
+        rw [← hP1h, if_pos hrowu]
         congr 1
         apply Finset.sum_congr rfl
         intro v hv
         rw [← strip1_H_shift n N u v hstrip,
           ← strip1_weightedPoint_shift n N u v hstrip]
+  have htail :
+      (∑ u ∈ Finset.Icc (1 : ℕ) N.w,
+        ∑ v ∈ Finset.Icc (1 : ℕ) (strip1 n N).h,
+          if (strip1 n N).H u v ≤ (n : ℤ) then
+            weightedPoint n (strip1 n N) u v else 0) =
+        Node.weightedRegionSpec n (strip1 n N) := by
+    rw [← hP1w, ← weightedRegionSpec_eq_columns n (strip1 n N)]
   calc
-    (∑ u ∈ Finset.Icc (1 : ℕ) N.w,
-        ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
-          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) =
+    Node.weightedRegionSpec n N =
       ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
+        ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 :=
+      weightedRegionSpec_eq_columns n N
+    _ = ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
         (weightedPoint n N u 1 +
-          ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - 1),
+          ∑ v ∈ Finset.Icc (1 : ℕ) (strip1 n N).h,
             if (strip1 n N).H u v ≤ (n : ℤ) then
               weightedPoint n (strip1 n N) u v else 0) := by
         apply Finset.sum_congr rfl
@@ -256,14 +260,14 @@ theorem weightedRegionSpec_eq_row_add_strip1
         exact hcolumn u hu
     _ = (∑ u ∈ Finset.Icc (1 : ℕ) N.w, weightedPoint n N u 1) +
         ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
-          ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - 1),
+          ∑ v ∈ Finset.Icc (1 : ℕ) (strip1 n N).h,
             if (strip1 n N).H u v ≤ (n : ℤ) then
               weightedPoint n (strip1 n N) u v else 0 := by
         rw [Finset.sum_add_distrib]
     _ = weightedRowV1 n N + Node.weightedRegionSpec n (strip1 n N) := by
-        rw [← weightedRowV1_eq_sum n N,
-          ← weightedRegionSpec_eq_columns n (strip1 n N),
-          hP1w, hP1h]
+        rw [← weightedRowV1_eq_sum n N]
+        exact congrArg
+          (fun z : ℤ => weightedRowV1 n N + z) htail
 
 /--
 If every point of the first column is under the hyperbola, removing that
@@ -289,13 +293,12 @@ theorem weightedRegionSpec_eq_col_add_strip2
           ∑ u ∈ Finset.Icc (1 : ℕ) Q.w,
             if Q.H u v ≤ (n : ℤ) then weightedPoint n Q u v else 0 := by
     rw [weightedRegionSpec_eq_columns n Q, Finset.sum_comm]
-  rw [hcolumnForm n N, hcolumnForm n (strip2 n N)]
   have hrow :
       ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
         (∑ u ∈ Finset.Icc (1 : ℕ) N.w,
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) =
         weightedPoint n N 1 v +
-          ∑ u ∈ Finset.Icc (1 : ℕ) (N.w - 1),
+          ∑ u ∈ Finset.Icc (1 : ℕ) (strip2 n N).w,
             if (strip2 n N).H u v ≤ (n : ℤ) then
               weightedPoint n (strip2 n N) u v else 0 := by
     intro v hv
@@ -312,22 +315,31 @@ theorem weightedRegionSpec_eq_col_add_strip2
             (fun u => if N.H u v ≤ (n : ℤ) then
               weightedPoint n N u v else 0))
       _ = weightedPoint n N 1 v +
-          ∑ u ∈ Finset.Icc (1 : ℕ) (N.w - 1),
+          ∑ u ∈ Finset.Icc (1 : ℕ) (strip2 n N).w,
             if (strip2 n N).H u v ≤ (n : ℤ) then
               weightedPoint n (strip2 n N) u v else 0 := by
-        rw [if_pos hcolv]
+        rw [← hP2w, if_pos hcolv]
         congr 1
         apply Finset.sum_congr rfl
         intro u hu
         rw [← strip2_H_shift n N u v hstrip,
           ← strip2_weightedPoint_shift n N u v hstrip]
+  have htail :
+      (∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+        ∑ u ∈ Finset.Icc (1 : ℕ) (strip2 n N).w,
+          if (strip2 n N).H u v ≤ (n : ℤ) then
+            weightedPoint n (strip2 n N) u v else 0) =
+        Node.weightedRegionSpec n (strip2 n N) := by
+    rw [← hP2h, ← hcolumnForm (strip2 n N)]
   calc
-    (∑ v ∈ Finset.Icc (1 : ℕ) N.h,
-        ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
-          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) =
+    Node.weightedRegionSpec n N =
       ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+        ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 :=
+      hcolumnForm N
+    _ = ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
         (weightedPoint n N 1 v +
-          ∑ u ∈ Finset.Icc (1 : ℕ) (N.w - 1),
+          ∑ u ∈ Finset.Icc (1 : ℕ) (strip2 n N).w,
             if (strip2 n N).H u v ≤ (n : ℤ) then
               weightedPoint n (strip2 n N) u v else 0) := by
         apply Finset.sum_congr rfl
@@ -335,10 +347,15 @@ theorem weightedRegionSpec_eq_col_add_strip2
         exact hrow v hv
     _ = (∑ v ∈ Finset.Icc (1 : ℕ) N.h, weightedPoint n N 1 v) +
         ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
-          ∑ u ∈ Finset.Icc (1 : ℕ) (N.w - 1),
+          ∑ u ∈ Finset.Icc (1 : ℕ) (strip2 n N).w,
             if (strip2 n N).H u v ≤ (n : ℤ) then
               weightedPoint n (strip2 n N) u v else 0 := by
         rw [Finset.sum_add_distrib]
     _ = weightedColU1 n N + Node.weightedRegionSpec n (strip2 n N) := by
-        rw [← weightedColU1_eq_sum n N, ← hcolumnForm (strip2 n N),
-          hP2w, hP2h]
+        rw [← weightedColU1_eq_sum n N]
+        exact congrArg
+          (fun z : ℤ => weightedColU1 n N + z) htail
+
+
+end Sladkey
+end DirichletDivisor
