@@ -78,9 +78,10 @@ theorem leftStart_gw_le' (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Node) (w0 
   exact leftStart_lineage_gw_le n C hn6 P L0 R0 w0 hP hI hp hκ N L w m h0
     (fun j hj => hs j (by omega)) hbox (fun j h1 hj => hh j h1 (by omega))
 
-theorem rootStart_gw_le' (n C : ℕ) (hn6 : 1000000 ≤ n)
+theorem rootStart_gw_le'_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
     (s wr h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
-    (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) ≤ t / 10000)
+    (ht1000 : 1000 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) ≤ t / 10)
     (hX2 : X2 = Nat.sqrt (n / s)) (hX2pos : 0 < X2) (hY2 : Y2 = n / X2)
     (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
     (hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5)
@@ -96,9 +97,32 @@ theorem rootStart_gw_le' (n C : ℕ) (hn6 : 1000000 ≤ n)
   have S := isRightSpine_of_chain n C M N L w hI0 hp0 hq0 hw0 hs
   refine lineage_box_free n C N L w M S ?_
   intro m hm hbox
-  exact rootStart_lineage_gw_le n C hn6 s wr h c1 c2 Y5 X2 Y2 t hs1 ht ht3 hst hX2 hX2pos hY2
+  exact rootStart_lineage_gw_le_wide n C hn6 s wr h c1 c2 Y5 X2 Y2 t hs1 ht ht1000 ht3 hst hX2 hX2pos hY2
     hY5 hC1 hC2 hW hwr N L w m h0 (fun j hj => hs j (by omega)) hbox
     (fun j h1 hj => hh j h1 (by omega))
+
+end Sladkey
+end DirichletDivisor
+
+/-- The original narrow-range statement, as a corollary of the wide one. -/
+theorem rootStart_gw_le' (n C : ℕ) (hn6 : 1000000 ≤ n)
+    (s wr h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) ≤ t / 10000)
+    (hX2 : X2 = Nat.sqrt (n / s)) (hX2pos : 0 < X2) (hY2 : Y2 = n / X2)
+    (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
+    (hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5)
+    (hC2 : c2 = s * X2 + Y2)
+    (hW : (wr : ℤ) = ((s : ℤ) + 1) * (X2 : ℤ) + (Y2 : ℤ) -
+      (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ)))
+    (hwr : 1 ≤ wr)
+    (N L : ℕ → Node) (w : ℕ → ℕ) (M : ℕ) (h0 : N 0 = mkRoot s wr h c1 c2)
+    (hI0 : OffInv n (N 0)) (hp0 : 0 < (N 0).F.p) (hq0 : 0 < (N 0).F.q) (hw0 : 1 ≤ (N 0).w)
+    (hs : ∀ j, j < M → step n C (N j) = .branch (w j) (L j) (N (j + 1)))
+    (hh : ∀ j, 1 ≤ j → j ≤ M → 11 ≤ (N j).h) :
+    ∀ j, j ≤ M → gwOf n (N j) ≤ 0 := by
+  have hs1R : (1 : ℝ) ≤ s := by exact_mod_cast hs1
+  exact rootStart_gw_le'_wide n C hn6 s wr h c1 c2 Y5 X2 Y2 t hs1 ht (by linarith) ht3
+    (by linarith) hX2 hX2pos hY2 hY5 hC1 hC2 hW hwr N L w M h0 hI0 hp0 hq0 hw0 hs hh
 
 end Sladkey
 end DirichletDivisor

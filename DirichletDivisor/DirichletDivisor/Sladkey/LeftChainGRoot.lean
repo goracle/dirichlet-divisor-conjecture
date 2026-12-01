@@ -37,8 +37,8 @@ theorem aux_div_le (a δ x σ : ℝ) (ha : 0 < a) (hx0 : 0 < x) (hσ : 0 < σ) (
   nlinarith [h1, h2]
 
 set_option maxHeartbeats 800000 in
-theorem rootStartH_data (n s w h c1 c2 Y5 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
-    (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) + 1 ≤ t / 10000)
+theorem rootStartH_data_wide (n s w h c1 c2 Y5 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) + 1 ≤ t / 10)
     (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
     (hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5)
     (X2 Y2 : ℕ)
@@ -92,11 +92,12 @@ theorem rootStartH_data (n s w h c1 c2 Y5 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht :
       exact_mod_cast this
     rw [hxdef]; exact h2
   -- size of `σ`
-  have hσ100 : 100 * t ≤ σ := by
-    have h : (100 * t) ^ 2 ≤ (n : ℝ) / ((s : ℝ) + 1) := by
+  have hσ3 : 3 * t ≤ σ := by
+    have h : (3 * t) ^ 2 ≤ (n : ℝ) / ((s : ℝ) + 1) := by
       rw [le_div_iff₀ ha, ht3]
-      nlinarith [mul_le_mul_of_nonneg_left hst (by positivity : (0 : ℝ) ≤ (100 * t) ^ 2)]
-    calc 100 * t = Real.sqrt ((100 * t) ^ 2) := (Real.sqrt_sq (by positivity)).symm
+      nlinarith [mul_le_mul_of_nonneg_left hst (by positivity : (0 : ℝ) ≤ (3 * t) ^ 2),
+        pow_nonneg (by linarith : (0 : ℝ) ≤ t) 3]
+    calc 3 * t = Real.sqrt ((3 * t) ^ 2) := (Real.sqrt_sq (by positivity)).symm
       _ ≤ σ := by rw [hσdef]; exact Real.sqrt_le_sqrt h
   have hσpos : 0 < σ := by linarith
   have hσne : σ ≠ 0 := hσpos.ne'
@@ -164,6 +165,25 @@ theorem rootStartH_data (n s w h c1 c2 Y5 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht :
   refine ⟨δ, hδ0, hδ1, hgid, hεb, he0pos, hX5, ?_⟩
   rw [hXe, hmu, hgid]
   linarith [hP, hKe, hδ1]
+
+/-- The original narrow-range statement, as a corollary of `rootStartH_data_wide`. -/
+theorem rootStartH_data (n s w h c1 c2 Y5 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) + 1 ≤ t / 10000)
+    (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
+    (hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5)
+    (X2 Y2 : ℕ)
+    (hH : (h : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
+      ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ)))
+    (hC2 : c2 = s * X2 + Y2) :
+    ∃ δ : ℝ, 0 ≤ δ ∧ δ ≤ 1 ∧
+      gOf n (mkRoot s w h c1 c2) = eps1 n (mkRoot s w h c1 c2) - 1 - δ ∧
+      eps1 n (mkRoot s w h c1 c2) ≤
+        1 + 2 * δ ^ 2 / (Xof n (mkRoot s w h c1 c2).F.p) ^ 2 ∧
+      0 < eps1 n (mkRoot s w h c1 c2) ∧
+      5 ≤ Xof n (mkRoot s w h c1 c2).F.p ∧
+      Xof n (mkRoot s w h c1 c2).F.p * Real.sqrt (eps1 n (mkRoot s w h c1 c2)) - 2 ≤
+        muH n (mkRoot s w h c1 c2) :=
+  rootStartH_data_wide n s w h c1 c2 Y5 t hs1 ht ht3 (by linarith) hY5 hC1 X2 Y2 hH hC2
 
 /-- The chain argument of `rightStart_lineage_g_le`, with the start data as hypotheses on `N 0`. -/
 theorem leftChain_g_le (n C : ℕ) (hn6 : 1000000 ≤ n)
@@ -298,9 +318,9 @@ theorem leftChain_g_le (n C : ℕ) (hn6 : 1000000 ≤ n)
   intro j hj
   exact key j hj
 
-theorem rootStart_lineage_g_le (n C : ℕ) (hn6 : 1000000 ≤ n)
+theorem rootStart_lineage_g_le_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
     (s w0 h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
-    (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) + 1 ≤ t / 10000)
+    (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) + 1 ≤ t / 10)
     (hX2pos : 0 < X2) (hY2 : Y2 = n / X2)
     (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
     (hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5)
@@ -321,9 +341,26 @@ theorem rootStart_lineage_g_le (n C : ℕ) (hn6 : 1000000 ≤ n)
     exact offInv_mkRoot n s w0 h c1 c2 X2 Y2 (Nat.sqrt (n / (s + 1)) + 1) Y5 hs1
       (Nat.succ_pos _) hY5 hC1 hX2pos hY2 hC2
   obtain ⟨δ, hδ0, hδ1, hgr, hεr, he0pos, hX5r, hμ0r⟩ :=
-    rootStartH_data n s w0 h c1 c2 Y5 t hs1 ht ht3 hst hY5 hC1 X2 Y2 hH hC2
+    rootStartH_data_wide n s w0 h c1 c2 Y5 t hs1 ht ht3 hst hY5 hC1 X2 Y2 hH hC2
   rw [← h0] at hgr hεr he0pos hX5r hμ0r
   exact leftChain_g_le n C hn6 N R w M hI0 hp0 δ hδ0 hδ1 hgr hεr he0pos hX5r hμ0r hs hh
+
+/-- The original narrow-range statement, as a corollary of the wide one. -/
+theorem rootStart_lineage_g_le (n C : ℕ) (hn6 : 1000000 ≤ n)
+    (s w0 h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) + 1 ≤ t / 10000)
+    (hX2pos : 0 < X2) (hY2 : Y2 = n / X2)
+    (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
+    (hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5)
+    (hC2 : c2 = s * X2 + Y2)
+    (hH : (h : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
+      ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ)))
+    (N R : ℕ → Node) (w : ℕ → ℕ) (M : ℕ) (h0 : N 0 = mkRoot s w0 h c1 c2)
+    (hs : ∀ j, j < M → step n C (N j) = .branch (w j) (N (j + 1)) (R j))
+    (hh : ∀ j, 1 ≤ j → j ≤ M → 11 ≤ (N j).w) :
+    ∀ j, j ≤ M → gOf n (N j) ≤ 0 :=
+  rootStart_lineage_g_le_wide n C hn6 s w0 h c1 c2 Y5 X2 Y2 t hs1 ht ht3 (by linarith) hX2pos hY2
+    hY5 hC1 hC2 hH N R w M h0 hs hh
 
 end Sladkey
 end DirichletDivisor
