@@ -2064,5 +2064,63 @@ theorem weightedRegionSpec_branch_eq_children_of_rightSpine
 
 
 
+/-- Hyperbola coordinate transport for a left Farey child. -/
+private theorem weightedLeftChild_H_parent
+    (P : Node) (u4 v6 u v : ℕ)
+    (hu : u ≤ u4) (hu4v6 : u4 ≤ v6) :
+    (P.child1 u4 v6).H u v = P.H u (v + v6 - u) := by
+  calc
+    (P.child1 u4 v6).H u v =
+        (P.child1 u4 v6).weightedX u v *
+          (P.child1 u4 v6).weightedY u v :=
+      Node.H_eq_weightedX_mul_weightedY _ _ _
+    _ = P.weightedX u (v + v6 - u) *
+          P.weightedY u (v + v6 - u) := by
+      rw [Node.child1_weightedX P u4 v6 u v hu hu4v6,
+        Node.child1_weightedY P u4 v6 u v hu hu4v6]
+    _ = P.H u (v + v6 - u) :=
+      (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
+
+/--
+On arrival at a genuine left child, its first row is outside the hyperbola.
+The endpoint of that row maps back to the parent point immediately above
+the exact Vfloor cutoff at column u4.
+-/
+theorem weightedLeftChild_firstRowOutside
+    (n : ℕ) (P : Node) (u4 v4 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4)
+    (hu4w : u4 ≤ P.w) (hv6h : u4 + v4 < P.h)
+    (hp : 0 < P.F.p) (hI : OffInv n P) (hBox' : BoxAt' n P)
+    (hV4 : (P.Vfloor n u4).toNat = v4) :
+    ¬ (P.child1 u4 (u4 + v4)).H
+        (P.child1 u4 (u4 + v4)).w 1 ≤ (n : ℤ) := by
+  have hu4mem : u4 ∈ Finset.Icc (1 : ℕ) P.w :=
+    Finset.mem_Icc.mpr ⟨by omega, hu4w⟩
+  have hvNext : v4 + 1 ∈ Finset.Icc (1 : ℕ) P.h := by
+    apply Finset.mem_Icc.mpr
+    constructor <;> omega
+  have hiff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n P u4 hu4mem hp hI hBox'
+  have hNoV : ¬ v4 + 1 ≤ (P.Vfloor n u4).toNat := by
+    rw [hV4]
+    omega
+  have hOutside : (n : ℤ) < P.H u4 (v4 + 1) := by
+    by_contra h
+    have hcut := (hiff (v4 + 1) hvNext).mp (le_of_not_gt h)
+    exact hNoV hcut
+  have hChild :
+      (P.child1 u4 (u4 + v4)).H u4 1 =
+        P.H u4 (v4 + 1) := by
+    have hu4le : u4 ≤ u4 + v4 := by omega
+    rw [weightedLeftChild_H_parent P u4 (u4 + v4) u4 1
+      (by omega) hu4le]
+    congr 1
+    omega
+  have hWidth : (P.child1 u4 (u4 + v4)).w = u4 := rfl
+  rw [hWidth, hChild]
+  exact not_le_of_gt hOutside
+
+
+
 end Sladkey
 end DirichletDivisor
