@@ -78,7 +78,7 @@ theorem weightedTerminalColumnSlice_eq_sum
   · apply Finset.sum_congr rfl
     intro v hv
     simp [weightedPoint]
-    ring
+    ring_nf
 
 /--
 For a fixed terminal row v, its closed formula is exactly the sum of
