@@ -178,11 +178,17 @@ The exact span identity for every root emitted by the modeled Python loop.
 It uses only the actual loop cutoff and floor/division definitions; positivity
 of either dimension is not assumed.
 -/
-theorem rootLoopWH_of_emitted
+theorem rootLoopSignedDimensions_of_emitted
     (n s : ℕ) (hn16 : 16 ≤ n) (hs : 1 ≤ s)
     (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n)) :
-    rootLoopW n s + rootLoopH n s +
-      (Nat.sqrt (n / (s + 1)) + 1) = rootLoopX2 n s := by
+    (rootLoopW n s : ℤ) =
+        ((s : ℤ) + 1) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ) -
+          (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
+            (rootLoopY5 n s : ℤ)) ∧
+      (rootLoopH n s : ℤ) =
+        (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
+          (rootLoopY5 n s : ℤ) -
+            ((s : ℤ) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ)) := by
   let x2 : ℕ := rootLoopX2 n s
   let x5 : ℕ := Nat.sqrt (n / (s + 1)) + 1
   let y2 : ℕ := rootLoopY2 n s
@@ -257,9 +263,18 @@ theorem rootLoopWH_of_emitted
     rw [Nat.cast_sub hHnat]
     push_cast
     ring
+  exact ⟨hWroot, hHroot⟩
+
+/-- Exact span identity for every root emitted by the modeled Python loop. -/
+theorem rootLoopWH_of_emitted
+    (n s : ℕ) (hn16 : 16 ≤ n) (hs : 1 ≤ s)
+    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n)) :
+    rootLoopW n s + rootLoopH n s +
+      (Nat.sqrt (n / (s + 1)) + 1) = rootLoopX2 n s := by
+  have heq := rootLoopSignedDimensions_of_emitted n s hn16 hs hsR
   exact hWH_of_top n s (rootLoopW n s) (rootLoopH n s)
     (rootLoopX2 n s) (rootLoopY2 n s) (rootLoopY5 n s)
-    rfl hWroot hHroot
+    rfl heq.1 heq.2
 
 end Sladkey
 end DirichletDivisor
