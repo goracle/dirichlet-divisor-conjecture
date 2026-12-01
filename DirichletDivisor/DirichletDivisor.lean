@@ -205,3 +205,6 @@ import DirichletDivisor.Sladkey.SurvHexLoopModel
 import DirichletDivisor.Sladkey.SurvHexLoopRoots
 import DirichletDivisor.Sladkey.SurvHexLoopParameters
 import DirichletDivisor.Sladkey.SurvHexLoopConcrete
+import DirichletDivisor.Sladkey.SurvHexLoopFullLower
+import DirichletDivisor.Sladkey.SurvHexLoopTheta
+import DirichletDivisor.Sladkey.SurvHexLoopFullTheta
