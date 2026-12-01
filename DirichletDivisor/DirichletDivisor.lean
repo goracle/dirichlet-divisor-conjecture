@@ -210,3 +210,8 @@ import DirichletDivisor.Sladkey.SurvHexLoopTheta
 import DirichletDivisor.Sladkey.SurvHexLoopFullTheta
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
 import DirichletDivisor.Sladkey.MainRootWide
+import DirichletDivisor.Sladkey.SurvHexLoopTail
+import DirichletDivisor.Sladkey.SurvHexLoopRootSpan
+import DirichletDivisor.Sladkey.MainRootUpperWide
+import DirichletDivisor.Sladkey.SurvHexLoopTail11
+import DirichletDivisor.Sladkey.SurvHexLoopHeadTailUpper

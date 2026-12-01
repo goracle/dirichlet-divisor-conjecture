@@ -122,56 +122,58 @@ theorem rootLoop_x5_le_x2_of_emitted
   have hceil : ceilCubeRoot (2 * n) < Nat.sqrt (n / (s + 1)) := by
     rw [← hxmin]
     exact hpass.1
-  let k : ℕ := Nat.sqrt (n / (s + 1))
-  have hceilR : (ceilCubeRoot (2 * n) : ℝ) ≤ (k : ℝ) := by
-    dsimp [k]
-    exact_mod_cast hceil.le
-  have hspec : (2 * n : ℝ) ≤ (ceilCubeRoot (2 * n) : ℝ) ^ 3 := by
-    exact_mod_cast ceilCubeRoot_spec (2 * n)
-  have hcubeR : (2 : ℝ) * n ≤ (k : ℝ) ^ 3 := by
-    have hpow := pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ (ceilCubeRoot (2 * n) : ℝ))
-      hceilR 3
-    exact hspec.trans hpow
-  have hkpos : 0 < k := by
-    dsimp [k]
-    omega
-  have hfloor : k * k ≤ n / (s + 1) := by
-    dsimp [k]
-    exact Nat.sqrt_le _
-  have hfloorN : (s + 1) * (k * k) ≤ n :=
-    (Nat.le_div_iff_mul_le (by omega : 0 < s + 1)).1 hfloor
-  have hfloorR : ((s : ℝ) + 1) * (k : ℝ) ^ 2 ≤ (n : ℝ) := by
-    have hcast : (((s + 1) * (k * k) : ℕ) : ℝ) ≤ (n : ℝ) := by
-      exact_mod_cast hfloorN
-    push_cast at hcast
-    nlinarith [hcast]
-  have hmul : (2 * ((s : ℝ) + 1)) * (k : ℝ) ^ 2 ≤ (k : ℝ) ^ 3 := by
-    nlinarith [hfloorR, hcubeR]
-  have hklarge : 2 * ((s : ℝ) + 1) ≤ (k : ℝ) := by
-    have hmul' : (2 * ((s : ℝ) + 1)) * (k : ℝ) ^ 2 ≤
-        (k : ℝ) * (k : ℝ) ^ 2 := by nlinarith [hmul]
-    exact le_of_mul_le_mul_right hmul' (sq_pos_of_pos (by exact_mod_cast hkpos))
-  have hkminus : 2 ≤ (k : ℝ) - 2 * s := by linarith [hklarge]
-  have hprod : 2 * (k : ℝ) ≤ (k : ℝ) * ((k : ℝ) - 2 * s) := by
-    exact mul_le_mul_of_nonneg_left hkminus (by positivity)
-  have htwok : (s : ℝ) ≤ 2 * (k : ℝ) := by linarith [hklarge]
-  have hsquare : 2 * (s : ℝ) * (k : ℝ) + s ≤ (k : ℝ) ^ 2 := by
-    nlinarith [hprod, htwok]
-  have hsqR : (s : ℝ) * ((k : ℝ) + 1) ^ 2 ≤
-      ((s : ℝ) + 1) * (k : ℝ) ^ 2 := by
-    nlinarith [hsquare]
-  have hsqN : s * (k + 1) ^ 2 ≤ (s + 1) * k ^ 2 := by
-    exact_mod_cast hsqR
-  have hsqN' : s * (k + 1) ^ 2 ≤ n := by
+  set k : ℕ := Nat.sqrt (n / (s + 1))
+  have hkpos : 0 < k := by omega
+  have hceil_le_k : ceilCubeRoot (2 * n) ≤ k := Nat.le_of_lt hceil
+  have hcube : 2 * n ≤ k ^ 3 := by
     calc
-      s * (k + 1) ^ 2 ≤ (s + 1) * k ^ 2 := hsqN
-      _ = (s + 1) * (k * k) := by ring
+      2 * n ≤ ceilCubeRoot (2 * n) ^ 3 := ceilCubeRoot_spec (2 * n)
+      _ ≤ k ^ 3 := Nat.pow_le_pow_left hceil_le_k 3
+  have hfloor : k * k ≤ n / (s + 1) := Nat.sqrt_le _
+  have hfloorN : (s + 1) * (k * k) ≤ n := by
+    rw [Nat.mul_comm]
+    exact (Nat.le_div_iff_mul_le (by omega : 0 < s + 1)).1 hfloor
+
+  -- Work in ℤ for the small polynomial inequalities to avoid ℝ overhead
+  have hZ : ((2 : ℤ) * ((s : ℤ) + 1)) ≤ (k : ℤ) := by
+    have h1 : (2 : ℤ) * (n : ℤ) ≤ (k : ℤ) ^ 3 := by exact_mod_cast hcube
+    have h2 : ((s : ℤ) + 1) * ((k : ℤ) * (k : ℤ)) ≤ (n : ℤ) := by
+      exact_mod_cast hfloorN
+    have h3 : (2 : ℤ) * (((s : ℤ) + 1) * ((k : ℤ) * (k : ℤ))) ≤ (k : ℤ) ^ 3 := by
+      linarith
+    have h4 : (2 : ℤ) * ((s : ℤ) + 1) * (k : ℤ) ^ 2 ≤ (k : ℤ) * (k : ℤ) ^ 2 := by
+      nlinarith
+    have hk2 : (0 : ℤ) < (k : ℤ) ^ 2 := by positivity
+    exact le_of_mul_le_mul_right h4 hk2
+
+  have hsqZ : (s : ℤ) * (((k : ℤ) + 1) ^ 2) ≤ ((s : ℤ) + 1) * ((k : ℤ) ^ 2) := by
+    have hsZ : (0 : ℤ) ≤ (s : ℤ) := by positivity
+    have hkZ : (0 : ℤ) ≤ (k : ℤ) := by positivity
+    -- Expand (k+1)^2 = k^2 + 2k + 1 and use k ≥ 2s + 2
+    nlinarith [hZ, hsZ, hkZ]
+
+  have hsqN : s * (k + 1) ^ 2 ≤ (s + 1) * k ^ 2 := by
+    exact_mod_cast hsqZ
+
+  have hsqN' : s * ((k + 1) * (k + 1)) ≤ n := by
+    have hpow : (k + 1) ^ 2 = (k + 1) * (k + 1) := by ring
+    have hkpow : k ^ 2 = k * k := by ring
+    calc
+      s * ((k + 1) * (k + 1)) = s * (k + 1) ^ 2 := by rw [← hpow]
+      _ ≤ (s + 1) * k ^ 2 := hsqN
+      _ = (s + 1) * (k * k) := by rw [hkpow]
       _ ≤ n := hfloorN
-  have hdiv : (k + 1) ^ 2 ≤ n / s := by
-    apply (Nat.le_div_iff_mul_le (by omega : 0 < s)).2
-    simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hsqN'
-  have hsqrt : k + 1 ≤ Nat.sqrt (n / s) := Nat.le_sqrt'.2 hdiv
-  simpa [k] using hsqrt
+
+  have hdiv : (k + 1) * (k + 1) ≤ n / s := by
+    rw [Nat.le_div_iff_mul_le (by omega : 0 < s)]
+    simpa [Nat.mul_comm, Nat.mul_left_comm] using hsqN'
+    
+  have hdiv' : (k + 1) ^ 2 ≤ n / s := by
+    simpa [Nat.pow_two] using hdiv
+  exact Nat.le_sqrt'.2 hdiv'
+
+
+
 
 /--
 The exact span identity for every root emitted by the modeled Python loop.
@@ -194,20 +196,11 @@ theorem rootLoopSignedDimensions_of_emitted
   let y2 : ℕ := rootLoopY2 n s
   let y5 : ℕ := rootLoopY5 n s
   have hx2 : x2 = Nat.sqrt (n / s) := rfl
-  have hx2pos : 0 < x2 := by
-    have hx5pos : 0 < x5 := by dsimp [x5]; omega
-    have hx5x2 := rootLoop_x5_le_x2_of_emitted n s hn16 hs hsR
-    dsimp [x2, x5] at hx5x2
-    omega
   have hx5pos : 0 < x5 := by dsimp [x5]; omega
-  have hx5x2 : x5 ≤ x2 := by
-    exact rootLoop_x5_le_x2_of_emitted n s hn16 hs hsR
-  have hy2 : y2 = n / x2 := by
-    dsimp [y2, x2, rootLoopY2, rootLoopX2]
-    rfl
-  have hy5 : y5 = n / x5 := by
-    dsimp [y5, x5, rootLoopY5]
-    rfl
+  have hx5x2 : x5 ≤ x2 := rootLoop_x5_le_x2_of_emitted n s hn16 hs hsR
+  have hx2pos : 0 < x2 := by omega
+  have hy2 : y2 = n / x2 := rfl
+  have hy5 : y5 = n / x5 := rfl
   have hSqLo : s * x2 * x2 ≤ n := by
     have hroot : x2 * x2 ≤ n / s := by
       dsimp [x2]
@@ -227,31 +220,30 @@ theorem rootLoopSignedDimensions_of_emitted
     nlinarith [hfin]
   have hgap := rootLoop_floor_gap_weak n s x2 x5 y2 y5
     (by omega) hx2pos hx5pos hx5x2 hy2 hy5 hSqLo hSqHi
-  let d : ℤ := (x2 : ℤ) - (x5 : ℤ)
-  let e : ℤ := (y5 : ℤ) - (y2 : ℤ)
-  have hWz : (0 : ℤ) ≤ ((s : ℤ) + 1) * d - e := by
-    exact sub_nonneg.mpr (by simpa [d, e] using hgap.2)
-  have hHz : (0 : ℤ) ≤ e - (s : ℤ) * d := by
-    exact sub_nonneg.mpr (by simpa [d, e] using hgap.1)
-  have hWz' : (0 : ℤ) ≤
-      (((s + 1) * x2 + y2 : ℕ) : ℤ) - (((s + 1) * x5 + y5 : ℕ) : ℤ) := by
-    push_cast
-    simpa [d, e] using hWz
-  have hHz' : (0 : ℤ) ≤
-      ((s * x5 + y5 : ℕ) : ℤ) - ((s * x2 + y2 : ℕ) : ℤ) := by
-    push_cast
-    simpa [d, e] using hHz
+
   have hWnat : (s + 1) * x5 + y5 ≤ (s + 1) * x2 + y2 := by
-    exact_mod_cast hWz'
+    have hgap2 : (y5 : ℤ) - (y2 : ℤ) ≤ ((s : ℤ) + 1) * ((x2 : ℤ) - (x5 : ℤ)) := hgap.2
+    have hlin : ((s : ℤ) + 1) * (x5 : ℤ) + (y5 : ℤ) ≤
+        ((s : ℤ) + 1) * (x2 : ℤ) + (y2 : ℤ) := by linarith
+    exact_mod_cast hlin
+
   have hHnat : s * x2 + y2 ≤ s * x5 + y5 := by
-    exact_mod_cast hHz'
+    have hgap1 : (s : ℤ) * ((x2 : ℤ) - (x5 : ℤ)) ≤ (y5 : ℤ) - (y2 : ℤ) := hgap.1
+    have hlin : (s : ℤ) * (x2 : ℤ) + (y2 : ℤ) ≤
+        (s : ℤ) * (x5 : ℤ) + (y5 : ℤ) := by linarith
+    exact_mod_cast hlin
+
   have hWroot :
       (rootLoopW n s : ℤ) =
         ((s : ℤ) + 1) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ) -
           (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
             (rootLoopY5 n s : ℤ)) := by
-    change (((s + 1) * x2 + y2 - ((s + 1) * x5 + y5) : ℕ) : ℤ) = _
-    rw [Nat.cast_sub hWnat]
+    have hW' : rootLoopW n s =
+        (s + 1) * rootLoopX2 n s + rootLoopY2 n s -
+          ((s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s) := rfl
+    have hle : (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s ≤
+        (s + 1) * rootLoopX2 n s + rootLoopY2 n s := hWnat
+    rw [hW', Nat.cast_sub hle]
     push_cast
     ring
   have hHroot :
@@ -259,8 +251,12 @@ theorem rootLoopSignedDimensions_of_emitted
         (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
           (rootLoopY5 n s : ℤ) -
             ((s : ℤ) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ)) := by
-    change ((s * x5 + y5 - (s * x2 + y2) : ℕ) : ℤ) = _
-    rw [Nat.cast_sub hHnat]
+    have hH' : rootLoopH n s =
+        s * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s -
+          (s * rootLoopX2 n s + rootLoopY2 n s) := rfl
+    have hle : s * rootLoopX2 n s + rootLoopY2 n s ≤
+        s * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s := hHnat
+    rw [hH', Nat.cast_sub hle]
     push_cast
     ring
   exact ⟨hWroot, hHroot⟩
