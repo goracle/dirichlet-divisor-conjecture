@@ -1161,12 +1161,6 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     (hn : 0 < n) (hp : 0 < N.F.p) (hq : 0 < N.F.q)
     (hI : OffInv n N)
     (hBox : BoxAt n N) (hBox' : BoxAt' n N)
-    (hTopUpper :
-      (((postStrip n N).F.K : ℝ) * (((postStrip n N).c1 : ℝ) + 1) +
-        Real.sqrt ((((postStrip n N).c1 : ℝ) + 1) ^ 2 -
-          4 * ((postStrip n N).F.p : ℝ) * n)) /
-        (2 * ((postStrip n N).F.p : ℝ)) >
-      ((postStrip n N).h : ℝ) + (postStrip n N).c2)
     (hg : -3 - (jLeft : ℝ) < gOf n (postStrip n N))
     (hρp :
       ((postStrip n N).F.K : ℝ) ≤
@@ -1177,12 +1171,6 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
         (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
           ((postStrip n N).F.p : ℝ)))
     (heps1 : eps1 n (postStrip n N) ≤ 15 / 2)
-    (hRightUpper :
-      (((postStrip n N).F.K : ℝ) * (((postStrip n N).c2 : ℝ) + 1) +
-        Real.sqrt ((((postStrip n N).c2 : ℝ) + 1) ^ 2 -
-          4 * ((postStrip n N).F.q : ℝ) * n)) /
-        (2 * ((postStrip n N).F.q : ℝ)) >
-      ((postStrip n N).w : ℝ) + (postStrip n N).c1)
     (hgw : -3 - (jRight : ℝ) < gwOf n (postStrip n N))
     (hρq :
       ((postStrip n N).F.K : ℝ) ≤
@@ -1197,6 +1185,21 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
       weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
         Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
         Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  have hIP : OffInv n (postStrip n N) := postStrip_inv n N hI
+  have hBoxP : BoxAt n (postStrip n N) :=
+    (weightedBoxAt_postStrip n N (by omega)).2 hBox
+  have hBoxP' : BoxAt' n (postStrip n N) :=
+    (weightedBoxAt'_postStrip n N (by omega)).2 hBox'
+  have hpP : 0 < (postStrip n N).F.p := by
+    rw [postStrip_F]
+    exact hp
+  have hqP : 0 < (postStrip n N).F.q := by
+    rw [postStrip_F]
+    exact hq
+  have hTopUpper :=
+    weightedV_upperRoot_of_OffInv_BoxAt' n (postStrip n N) hpP hIP hBoxP'
+  have hRightUpper :=
+    weightedU_upperRoot_of_OffInv_BoxAt n (postStrip n N) hqP hIP hBoxP
   have hTop :=
     weightedPostStrip_topOutside_of_noSecondColumnStrip n N jLeft
       hn hp hI hTopUpper hg hρp hAp heps1
