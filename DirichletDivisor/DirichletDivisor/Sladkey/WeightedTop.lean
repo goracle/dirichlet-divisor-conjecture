@@ -1359,6 +1359,52 @@ def weightedTopY (xMin c2 a2 u v : ℕ) : ℤ :=
   (c2 : ℤ) - (a2 : ℤ) * ((xMin : ℤ) - 1) -
     (a2 : ℤ) * (u : ℤ) + (v : ℤ)
 
+
+/--
+For the top-loop Farey basis ((a₂+1,1),(a₂,1)), the first original
+coordinate is c₁-c₂+u-v.
+-/
+theorem weightedTopNode_weightedX
+    (N : Node) (ha : N.F.a1 = N.F.a2 + 1)
+    (hb1 : N.F.b1 = 1) (hb2 : N.F.b2 = 1)
+    (u v : ℕ) :
+    N.weightedX u v =
+      (N.c1 : ℤ) - (N.c2 : ℤ) + (u : ℤ) - (v : ℤ) := by
+  simp [Node.weightedX, Node.tt, Node.ss, hb1, hb2]
+  ring
+
+/--
+The second original coordinate is the height above the old line
+y=c₂-a₂x, plus v.
+-/
+theorem weightedTopNode_weightedY_oldLine
+    (N : Node) (ha : N.F.a1 = N.F.a2 + 1)
+    (hb1 : N.F.b1 = 1) (hb2 : N.F.b2 = 1)
+    (u v : ℕ) :
+    N.weightedY u v =
+      (N.c2 : ℤ) - (N.F.a2 : ℤ) * N.weightedX u v + (v : ℤ) := by
+  have ha' : (N.F.a1 : ℤ) = (N.F.a2 : ℤ) + 1 := by
+    exact_mod_cast ha
+  simp [Node.weightedX, Node.weightedY, Node.tt, Node.ss, hb1, hb2]
+  rw [ha']
+  ring
+
+/--
+The same second coordinate is the height above the new line
+y=c₁-(a₂+1)x, plus u.
+-/
+theorem weightedTopNode_weightedY_newLine
+    (N : Node) (ha : N.F.a1 = N.F.a2 + 1)
+    (hb1 : N.F.b1 = 1) (hb2 : N.F.b2 = 1)
+    (u v : ℕ) :
+    N.weightedY u v =
+      (N.c1 : ℤ) - (N.F.a1 : ℤ) * N.weightedX u v + (u : ℤ) := by
+  have ha' : (N.F.a1 : ℤ) = (N.F.a2 : ℤ) + 1 := by
+    exact_mod_cast ha
+  simp [Node.weightedX, Node.weightedY, Node.tt, Node.ss, hb1, hb2]
+  rw [ha']
+  ring
+
 /-- The top-polygon local summand is the original product weight n+1-x*y. -/
 theorem weightedTopPoint_eq_productWeight
     (n xMin c2 a2 u v : ℕ) :
