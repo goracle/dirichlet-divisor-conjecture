@@ -199,3 +199,4 @@ import DirichletDivisor.Sladkey.SurvHexFloorGap
 import DirichletDivisor.Sladkey.SurvHexSeparation
 import DirichletDivisor.Sladkey.SurvHexRootBounds
 import DirichletDivisor.Sladkey.SurvHexRootGapSmall
+import DirichletDivisor.Sladkey.SurvHexAllRoots
