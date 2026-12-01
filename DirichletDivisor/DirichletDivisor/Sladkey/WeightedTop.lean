@@ -1155,15 +1155,17 @@ private theorem weightedTop_sum_Icc_concat
       · have hsecond :
             (∑ x ∈ Finset.Icc (b + 1) (b + (m + 1)), f x) =
               (∑ x ∈ Finset.Icc (b + 1) (b + m), f x) + f (b + m + 1) := by
-          rw [Nat.add_succ]
-          exact Finset.sum_Icc_succ_top
-            (by omega : b + 1 ≤ b + m + 1) f
+          change
+            (∑ x ∈ Finset.Icc (b + 1) ((b + m) + 1), f x) =
+              (∑ x ∈ Finset.Icc (b + 1) (b + m), f x) + f ((b + m) + 1)
+          exact Finset.sum_Icc_succ_top (by omega : b + 1 ≤ b + m + 1) f
         have hlast :
             (∑ x ∈ Finset.Icc a (b + (m + 1)), f x) =
               (∑ x ∈ Finset.Icc a (b + m), f x) + f (b + m + 1) := by
-          rw [Nat.add_succ]
-          exact Finset.sum_Icc_succ_top
-            (by omega : a ≤ b + m + 1) f
+          change
+            (∑ x ∈ Finset.Icc a ((b + m) + 1), f x) =
+              (∑ x ∈ Finset.Icc a (b + m), f x) + f ((b + m) + 1)
+          exact Finset.sum_Icc_succ_top (by omega : a ≤ b + m + 1) f
         calc
           (∑ x ∈ Finset.Icc a b, f x) +
               (∑ x ∈ Finset.Icc (b + 1) (b + (m + 1)), f x) =
@@ -2934,19 +2936,24 @@ theorem weightedTopM_eq_two_productStrips
         a2 * x ≤ c2 := by
     intro x hx
     apply hbase4 x
-    have hx' : x ∈ Finset.Icc xMin (c4 - c2 - 1) := by
-      simp only [Finset.mem_Icc] at hx ⊢
-      constructor <;> omega
-    exact hx'
+    rcases Finset.mem_Icc.mp hx with ⟨hxlo, hxhi⟩
+    have hxlo' : xMin ≤ x := by omega
+    have hxhi' : x ≤ c4 - c2 - 1 := by
+      rw [← hEnd1]
+      exact hxhi
+    exact Finset.mem_Icc.mpr ⟨hxlo', hxhi'⟩
   have hbase2 :
       ∀ x ∈ Finset.Icc (xMin + d) (xMin + d + L2 - 1),
         a2 * x ≤ c2 := by
     intro x hx
     apply hbase5 x
-    have hx' : x ∈ Finset.Icc x5 (c5 - c2 - 1) := by
-      simp only [Finset.mem_Icc] at hx ⊢
-      constructor <;> omega
-    exact hx'
+    rcases Finset.mem_Icc.mp hx with ⟨hxlo, hxhi⟩
+    have hxlo' : x5 ≤ x := by
+      simpa [hD] using hxlo
+    have hxhi' : x ≤ c5 - c2 - 1 := by
+      rw [← hEnd5]
+      exact hxhi
+    exact Finset.mem_Icc.mpr ⟨hxlo', hxhi'⟩
   have h0 := weightedTop_triSum_eq_productStrip n xMin c2 a2 L0 0
     (by simpa using hxMin) hbase0
   have h1 := weightedTop_triSum_eq_productStrip n xMin c2 a2 L1 d
