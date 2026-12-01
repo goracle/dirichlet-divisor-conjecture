@@ -2595,7 +2595,7 @@ theorem weightedStrip1_row_under_of_endpoint
   have hEnd : N.w ≤ (N.Ufloor n 1).toNat :=
     (hiff N.w (Finset.mem_Icc.mpr ⟨hw, le_rfl⟩)).mp hEndpoint
   intro u hu
-  exact (hiff u hu).mp (le_trans (Finset.mem_Icc.mp hu).2 hEnd) |>.mpr rfl
+  exact (hiff u hu).mpr (le_trans (Finset.mem_Icc.mp hu).2 hEnd)
 
 /--
 The column analogue: under the offset invariant and vertical span box, the
@@ -2613,7 +2613,7 @@ theorem weightedStrip2_column_under_of_endpoint
   have hEnd : N.h ≤ (N.Vfloor n 1).toNat :=
     (hiff N.h (Finset.mem_Icc.mpr ⟨hh, le_rfl⟩)).mp hEndpoint
   intro v hv
-  exact (hiff v hv).mp (le_trans (Finset.mem_Icc.mp hv).2 hEnd) |>.mpr rfl
+  exact (hiff v hv).mpr (le_trans (Finset.mem_Icc.mp hv).2 hEnd)
 
 
 end Sladkey
