@@ -231,3 +231,4 @@ import DirichletDivisor.Sladkey.WeightedBranchBoundary
 import DirichletDivisor.Sladkey.WeightedDiagonalGeometry
 import DirichletDivisor.Sladkey.WeightedTangentGeometry
 import DirichletDivisor.Sladkey.WeightedStripCorrectness
+import DirichletDivisor.Sladkey.WeightedRunCorrectness
