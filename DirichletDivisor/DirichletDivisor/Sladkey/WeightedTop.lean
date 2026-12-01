@@ -1,4 +1,5 @@
 import DirichletDivisor.Sladkey.WeightedRun
+import DirichletDivisor.Sladkey.WeightedPowerSums
 import DirichletDivisor.Sladkey.WeightedTriMoments
 import DirichletDivisor.Sladkey.SurvHexLoopModel
 
@@ -59,6 +60,82 @@ def weightedS3 (n xMin x2 a2 y2 : ℕ) : ℤ :=
            ((q : ℤ) * ((q : ℤ) + 1) -
              (lower : ℤ) * ((lower : ℤ) + 1)) / 2
      else 0)
+
+
+/-- Sum of a constant on the positive interval from 1 through q. -/
+private theorem weightedTop_sum_Icc_one_const (q : ℕ) (z : ℤ) :
+    (∑ _y ∈ Finset.Icc (1 : ℕ) q, z) = (q : ℤ) * z := by
+  induction q with
+  | zero =>
+      simp
+  | succ q ih =>
+      rw [Finset.sum_Icc_succ_top (by omega), ih]
+      simp
+      ring
+
+/-- Twice the first shifted power sum is q(q+1). -/
+private theorem weightedTop_two_mul_p1_zero (q : ℕ) :
+    2 * (weightedP1 q 0 : ℤ) = (q : ℤ) * ((q : ℤ) + 1) := by
+  have h := two_mul_choose_succ_two q
+  simpa [weightedP1] using (show
+    (2 * weightedP1 q 0) = q * (q + 1) by simpa [weightedP1] using h)
+  <;> push_cast
+  <;> ring
+
+/--
+The closed formula for one weighted column is exactly the sum of the
+weights n+1-x*y over its quotient-height interval.
+-/
+private theorem weightedS1_column_eq_sum (n x q : ℕ) :
+    (q : ℤ) * ((n : ℤ) + 1) -
+        (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 =
+      ∑ y ∈ Finset.Icc (1 : ℕ) q,
+        ((n : ℤ) + 1) - (x : ℤ) * (y : ℤ) := by
+  have hP : 2 * (weightedP1 q 0 : ℤ) =
+      (q : ℤ) * ((q : ℤ) + 1) :=
+    weightedTop_two_mul_p1_zero q
+  have hx :
+      (x : ℤ) * (weightedP1 q 0 : ℤ) =
+        (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 := by
+    have hx' : 2 * ((x : ℤ) * (weightedP1 q 0 : ℤ)) =
+        (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) := by
+      calc
+        2 * ((x : ℤ) * (weightedP1 q 0 : ℤ)) =
+            (x : ℤ) * (2 * (weightedP1 q 0 : ℤ)) := by ring
+        _ = (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) := by rw [hP]
+    calc
+      (x : ℤ) * (weightedP1 q 0 : ℤ) =
+          (2 * ((x : ℤ) * (weightedP1 q 0 : ℤ))) / 2 := by
+            symm
+            exact Int.mul_ediv_cancel_left _ (by norm_num)
+      _ = (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 := by rw [hx']
+  have hconst := weightedTop_sum_Icc_one_const q ((n : ℤ) + 1)
+  have hsum := weightedP1_int_eq_sum q 0
+  calc
+    (q : ℤ) * ((n : ℤ) + 1) -
+        (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 =
+      (∑ _y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
+        (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ)) := by
+          rw [hconst, ← hsum, hx]
+    _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+          rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+
+/--
+The initial-column contribution S1 is exactly the weighted sum over all
+positive pairs with x<xMin and y≤floor(n/x).
+-/
+theorem weightedS1_eq_nestedSum (n xMin : ℕ) :
+    weightedS1 n xMin =
+      ∑ x ∈ Finset.Icc (1 : ℕ) (xMin - 1),
+        ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  unfold weightedS1
+  apply Finset.sum_congr rfl
+  intro x hx
+  dsimp
+  exact weightedS1_column_eq_sum n x (n / x)
 
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
