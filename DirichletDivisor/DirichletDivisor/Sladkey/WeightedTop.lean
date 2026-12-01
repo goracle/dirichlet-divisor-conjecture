@@ -1124,7 +1124,7 @@ theorem weightedS2_eq_diagonalSum
             ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ)) :=
           hcolumn.symm
     _ = ∑ k ∈ Finset.range r,
-          ∑ y ∈ Finset.Icc (1 : ℕ) (Q - k),
+          ∑ (y : ℕ) ∈ Finset.Icc (1 : ℕ) (Q - k),
             ((n : ℤ) + 1 - ((xMin + k : ℕ) : ℤ) * (y : ℤ)) := by
           apply Finset.sum_congr rfl
           intro k hk
