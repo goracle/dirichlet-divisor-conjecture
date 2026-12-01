@@ -172,13 +172,19 @@ theorem weightedTerminalColumns_eq_regionSpec_of_Vfloor
       (Finset.Icc (1 : ℕ) N.h).filter (fun v => N.H u v ≤ (n : ℤ)) =
         Finset.Icc 1 (N.Vfloor n u).toNat := by
     ext v
-    simp only [Finset.mem_filter, Finset.mem_Icc]
     constructor
-    · rintro ⟨⟨hv1, hvh⟩, hH⟩
-      exact ⟨hv1, (hV u hu v ⟨hv1, hvh⟩).mp hH⟩
-    · rintro ⟨hv1, hvq⟩
+    · intro hv
+      rcases Finset.mem_filter.mp hv with ⟨hvIcc, hH⟩
+      rcases Finset.mem_Icc.mp hvIcc with ⟨hv1, hvh⟩
+      have hvq := (hV u hu v (Finset.mem_Icc.mpr ⟨hv1, hvh⟩)).mp hH
+      exact Finset.mem_Icc.mpr ⟨hv1, hvq⟩
+    · intro hvq
+      rcases Finset.mem_Icc.mp hvq with ⟨hv1, hvq⟩
       have hvh : v ≤ N.h := hvq.trans (hVbound u hu)
-      exact ⟨⟨hv1, hvh⟩, (hV u hu v ⟨hv1, hvh⟩).mpr hvq⟩
+      have hvIcc : v ∈ Finset.Icc (1 : ℕ) N.h :=
+        Finset.mem_Icc.mpr ⟨hv1, hvh⟩
+      have hH := (hV u hu v hvIcc).mpr hvq
+      exact Finset.mem_filter.mpr ⟨hvIcc, hH⟩
   calc
     (∑ v ∈ Finset.Icc 1 (N.Vfloor n u).toNat, weightedPoint n N u v) =
         ∑ v ∈ (Finset.Icc (1 : ℕ) N.h).filter
@@ -210,13 +216,19 @@ theorem weightedTerminalRows_eq_regionSpec_of_Ufloor
       (Finset.Icc (1 : ℕ) N.w).filter (fun u => N.H u v ≤ (n : ℤ)) =
         Finset.Icc 1 (N.Ufloor n v).toNat := by
     ext u
-    simp only [Finset.mem_filter, Finset.mem_Icc]
     constructor
-    · rintro ⟨⟨hu1, huw⟩, hH⟩
-      exact ⟨hu1, (hU v hv u ⟨hu1, huw⟩).mp hH⟩
-    · rintro ⟨hu1, huq⟩
+    · intro hu
+      rcases Finset.mem_filter.mp hu with ⟨huIcc, hH⟩
+      rcases Finset.mem_Icc.mp huIcc with ⟨hu1, huw⟩
+      have huq := (hU v hv u (Finset.mem_Icc.mpr ⟨hu1, huw⟩)).mp hH
+      exact Finset.mem_Icc.mpr ⟨hu1, huq⟩
+    · intro huq
+      rcases Finset.mem_Icc.mp huq with ⟨hu1, huq⟩
       have huw : u ≤ N.w := huq.trans (hUbound v hv)
-      exact ⟨⟨hu1, huw⟩, (hU v hv u ⟨hu1, huw⟩).mpr huq⟩
+      have huIcc : u ∈ Finset.Icc (1 : ℕ) N.w :=
+        Finset.mem_Icc.mpr ⟨hu1, huw⟩
+      have hH := (hU v hv u huIcc).mpr huq
+      exact Finset.mem_filter.mpr ⟨huIcc, hH⟩
   calc
     (∑ u ∈ Finset.Icc 1 (N.Ufloor n v).toNat, weightedPoint n N u v) =
         ∑ u ∈ (Finset.Icc (1 : ℕ) N.w).filter
