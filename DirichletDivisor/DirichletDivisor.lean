@@ -183,3 +183,4 @@ import DirichletDivisor.Sladkey.SurvCrossSize
 import DirichletDivisor.Sladkey.SurvCrossDims
 import DirichletDivisor.Sladkey.SurvSpineHKA
 import DirichletDivisor.Sladkey.SurvLeftCross
+import DirichletDivisor.Sladkey.SurvRightCross
