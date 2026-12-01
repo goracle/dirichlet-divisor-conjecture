@@ -404,5 +404,150 @@ theorem weightedVfloor_antitone_of_OffInv_BoxAt
   rw [← hd]
   exact hInd d (by omega)
 
+
+
+/--
+Branch-cover geometry from two diagonal boundary exclusions and the
+Vfloor antitonicity supplied by the span box.
+
+The two boundary hypotheses say that the top edge over the left wedge and
+the right edge over the right wedge are already outside the feasible region.
+The diagonal vertex bounds propagate those exclusions across the two edges.
+-/
+theorem weightedBranchCover_of_diagonal_boundaries
+    (n : ℕ) (N : Node) (u4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv5 : 0 < v5)
+    (hu4h : u4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hv5h : v5 ≤ N.h)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < N.F.p)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTopBase : (n : ℤ) < N.H 1 N.h)
+    (hRightBase : (n : ℤ) < N.H N.w 1)
+    (hLeftVertex :
+      (N.F.D : ℤ) *
+          (((1 : ℕ) : ℤ) + N.c1 + ((u4 : ℕ) : ℤ) + N.c1) ≤
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          (((N.h + 1 : ℕ) : ℤ) + N.c1 + N.c2))
+    (hRightVertex :
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
+        2 * (N.F.D : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1)) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        N.H u v ≤ (n : ℤ) →
+          (u ≤ u4 ∧ u + v ≤ N.h) ∨
+            (u4 < u ∧ v ≤ v5 ∧ u + v ≤ N.w) := by
+  intro u hu v hv hUnder
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+  have huw : u ≤ N.w := (Finset.mem_Icc.mp hu).2
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+  have hvh : v ≤ N.h := (Finset.mem_Icc.mp hv).2
+  have hViff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox'
+  by_cases huLeft : u ≤ u4
+  · have hsum : u + v ≤ N.h := by
+      by_contra hbad
+      let v0 : ℕ := N.h + 1 - u
+      have hv0pos : 1 ≤ v0 := by
+        dsimp [v0]
+        omega
+      have hv0le : v0 ≤ N.h := by
+        dsimp [v0]
+        omega
+      have hv0v : v0 ≤ v := by
+        dsimp [v0]
+        omega
+      have hv0mem : v0 ∈ Finset.Icc (1 : ℕ) N.h :=
+        Finset.mem_Icc.mpr ⟨hv0pos, hv0le⟩
+      have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
+      have hsumT :
+          (((1 : ℕ) : ℤ) + N.c1) + ((u : ℤ) + N.c1) ≤
+            (((1 : ℕ) : ℤ) + N.c1) + ((u4 : ℤ) + N.c1) := by
+        exact_mod_cast (by omega : 1 + u ≤ 1 + u4)
+      have hmult := mul_le_mul_of_nonneg_left hsumT hD0
+      have hvertex :
+          (N.F.D : ℤ) *
+              ((((1 : ℕ) : ℤ) + N.c1) + ((u : ℤ) + N.c1)) ≤
+            ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+              (((N.h + 1 : ℕ) : ℤ) + N.c1 + N.c2) := by
+        nlinarith [hmult, hLeftVertex]
+      have hDiag :=
+        weightedDiag_H_monoOn_left N (N.h + 1) 1 u
+          (by omega) (by omega) hvertex
+      have hEdge : N.H 1 N.h ≤ N.H u v0 := by
+        simpa [v0, Nat.add_sub_cancel] using hDiag
+      have hOutside : (n : ℤ) < N.H u v0 :=
+        lt_of_lt_of_le hTopBase hEdge
+      have hVcut : v ≤ (N.Vfloor n u).toNat :=
+        (hViff v hv).mp hUnder
+      have hNotCut : ¬ v0 ≤ (N.Vfloor n u).toNat := by
+        intro hcut
+        have hFeasible := (hViff v0 hv0mem).mpr hcut
+        omega
+      exact (hNotCut (le_trans hv0v hVcut)).elim
+    exact Or.inl ⟨huLeft, hsum⟩
+  · have huRight : u4 < u := by omega
+    have hu0 : u4 + 1 ≤ u := by omega
+    have hVanti :=
+      weightedVfloor_antitone_of_OffInv_BoxAt n N (u4 + 1) u
+        (by omega) huw hu0 hp hI hBox
+    have hVantiNat :
+        (N.Vfloor n u).toNat ≤ (N.Vfloor n (u4 + 1)).toNat := by
+      omega
+    have hVcut : v ≤ v5 := by
+      have hvcut := (hViff v hv).mp hUnder
+      rw [hV5] at hVantiNat
+      omega
+    have hsum : u + v ≤ N.w := by
+      by_contra hbad
+      let v0 : ℕ := N.w + 1 - u
+      have hv0pos : 1 ≤ v0 := by
+        dsimp [v0]
+        omega
+      have hv0le : v0 ≤ N.h := by
+        dsimp [v0]
+        omega
+      have hv0v : v0 ≤ v := by
+        dsimp [v0]
+        omega
+      have hv0mem : v0 ∈ Finset.Icc (1 : ℕ) N.h :=
+        Finset.mem_Icc.mpr ⟨hv0pos, hv0le⟩
+      have hRightDiag : N.H N.w 1 ≤ N.H u v0 := by
+        have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
+        have hsumT :
+            2 * (((u4 + 1 : ℕ) : ℤ) + N.c1) ≤
+              ((u : ℤ) + N.c1) + ((N.w : ℤ) + N.c1) := by
+          exact_mod_cast (by omega : 2 * (u4 + 1) ≤ u + N.w)
+        have hmult := mul_le_mul_of_nonneg_left hsumT hD0
+        have hvertex :
+            ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+                (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
+              (N.F.D : ℤ) *
+                (((u : ℤ) + N.c1) + ((N.w : ℤ) + N.c1)) := by
+          nlinarith [hmult, hRightVertex]
+        have hDiag :=
+          weightedDiag_H_monoOn_right N (N.w + 1) u N.w
+            (by omega) (by omega) hvertex
+        have hWsub : (N.w + 1) - N.w = 1 := by omega
+        have hv0eq : (N.w + 1) - u = v0 := by
+          dsimp [v0]
+          omega
+        have hline : N.H N.w ((N.w + 1) - N.w) ≤
+            N.H u ((N.w + 1) - u) := hDiag
+        rw [hWsub, hv0eq] at hline
+        exact hline
+      have hOutside : (n : ℤ) < N.H u v0 :=
+        lt_of_lt_of_le hRightBase hRightDiag
+      have hVcut' : v ≤ (N.Vfloor n u).toNat :=
+        (hViff v hv).mp hUnder
+      have hNotCut : ¬ v0 ≤ (N.Vfloor n u).toNat := by
+        intro hcut
+        have hFeasible := (hViff v0 hv0mem).mpr hcut
+        omega
+      exact (hNotCut (le_trans hv0v hVcut')).elim
+    exact Or.inr ⟨huRight, hVcut, hsum⟩
+
 end Sladkey
 end DirichletDivisor
