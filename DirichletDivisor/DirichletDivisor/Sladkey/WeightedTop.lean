@@ -401,9 +401,10 @@ theorem weightedTop_triSum_eq_productStrip
               strip (xlo + r) := by
             calc
               _ = ∑ v ∈ Finset.Icc (1 : ℕ) (L - r),
-                    weightedTopPoint n xMin c2 a2 (r + 1 + d) v :=
-                weightedTop_sum_range_shift 1 (L - r) (by omega)
-                  (fun v => weightedTopPoint n xMin c2 a2 (r + 1 + d) v)
+                    weightedTopPoint n xMin c2 a2 (r + 1 + d) v := by
+                simpa using
+                  (weightedTop_sum_range_shift 1 (L - r) (by omega)
+                    (fun v => weightedTopPoint n xMin c2 a2 (r + 1 + d) v))
               _ = ∑ v ∈ Finset.Icc (1 : ℕ) (L - r),
                     ((n : ℤ) + 1 -
                       ((xlo + r : ℕ) : ℤ) *
