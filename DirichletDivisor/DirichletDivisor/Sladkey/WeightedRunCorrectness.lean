@@ -1,0 +1,266 @@
+import DirichletDivisor.Sladkey.WeightedStripCorrectness
+
+set_option linter.style.whitespace false
+
+namespace DirichletDivisor
+namespace Sladkey
+
+/--
+The node hypotheses needed for the exact first-strip decomposition.
+The two span boxes and the offset invariant are stable under both strips.
+-/
+structure WeightedRunInvariant (n : ℕ) (N : Node) : Prop where
+  hp : 0 < N.F.p
+  hq : 0 < N.F.q
+  hInv : OffInv n N
+  hBox : BoxAt n N
+  hBox' : BoxAt' n N
+  hw : 0 < N.w
+  hh : 0 < N.h
+
+/-- The invariant transports to the post-strip node when that node is nonempty. -/
+private theorem weightedRunInvariant_postStrip
+    {n : ℕ} {N : Node}
+    (hN : WeightedRunInvariant n N)
+    (hw : 0 < (postStrip n N).w)
+    (hh : 0 < (postStrip n N).h) :
+    WeightedRunInvariant n (postStrip n N) := by
+  refine ⟨?_, ?_, postStrip_inv n N hN.hInv, ?_, ?_, hw, hh⟩
+  · rw [postStrip_F]
+    exact hN.hp
+  · rw [postStrip_F]
+    exact hN.hq
+  · exact (weightedBoxAt_postStrip n N (by omega)).2 hN.hBox
+  · exact (weightedBoxAt'_postStrip n N (by omega)).2 hN.hBox'
+
+private theorem weightedRegionSpec_zero_of_width_zero
+    (n : ℕ) (N : Node) (hw : N.w = 0) :
+    Node.weightedRegionSpec n N = 0 := by
+  simp [Node.weightedRegionSpec, Node.weightedPointSet, hw]
+
+private theorem weightedRegionSpec_zero_of_height_zero
+    (n : ℕ) (N : Node) (hh : N.h = 0) :
+    Node.weightedRegionSpec n N = 0 := by
+  simp [Node.weightedRegionSpec, Node.weightedPointSet, hh]
+
+/--
+A nonempty outcome of `step` forces the post-strip node to have both
+dimensions positive. This extracts the two early empty checks from `step`.
+-/
+private theorem weightedRun_postStrip_pos_of_nonempty_step
+    {n C : ℕ} {N : Node}
+    (hN : WeightedRunInvariant n N)
+    {o : Outcome}
+    (hstep : step n C N = o)
+    (hnotEmpty : ∀ k, o ≠ .leaf .empty k) :
+    0 < (postStrip n N).w ∧ 0 < (postStrip n N).h := by
+  have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
+    rintro (hw | hh) <;> omega
+  have hStripNe : (strip1 n N).h ≠ 0 := by
+    intro hs
+    have hEq : step n C N = .leaf .empty 1 := by
+      simp [step, hNne, hs]
+    exact hnotEmpty 1 (hstep.symm.trans hEq)
+  have hPostNe :
+      ¬ ((postStrip n N).w = 0 ∨ (postStrip n N).h = 0) := by
+    intro hp
+    have hEq : step n C N = .leaf .empty 2 := by
+      simp [step, hNne, hStripNe, hp]
+    exact hnotEmpty 2 (hstep.symm.trans hEq)
+  rcases hPostNe with hW | hH
+  · exact ⟨Nat.pos_of_ne_zero hW, by omega⟩
+  · exact ⟨by omega, Nat.pos_of_ne_zero hH⟩
+
+/-- If `step` stops at its empty leaf, its post-strip region is empty. -/
+private theorem weightedRegionSpec_postStrip_zero_of_empty_step
+    (n C : ℕ) (N : Node)
+    (hN : WeightedRunInvariant n N)
+    (hstep : ∃ k, step n C N = .leaf .empty k) :
+    Node.weightedRegionSpec n (postStrip n N) = 0 := by
+  rcases hstep with ⟨k, hstep⟩
+  have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
+    rintro (hw | hh) <;> omega
+  have hstep' : step n C N = .leaf .empty k := hstep
+  simp only [step, hNne, ↓reduceIte] at hstep'
+  by_cases hs : (strip1 n N).h = 0
+  · have hpost : (postStrip n N).h = 0 := by
+      simp [postStrip, strip2, hs]
+    exact weightedRegionSpec_zero_of_height_zero n (postStrip n N) hpost
+  · by_cases hp : (postStrip n N).w = 0 ∨ (postStrip n N).h = 0
+    · rcases hp with hw | hh
+      · exact weightedRegionSpec_zero_of_width_zero n (postStrip n N) hw
+      · exact weightedRegionSpec_zero_of_height_zero n (postStrip n N) hh
+    · simp [hs, hp, stepCore] at hstep'
+
+/--
+A certificate for the complete weighted recursion below one node.
+
+The terminal/fallback constructors carry the exact cutoff bounds needed by
+the floor lemmas. A branch constructor carries the geometric partition of
+the post-strip region and certificates for both recursive children. The
+branch partition is precisely the local geometric theorem proved from the
+spine/tree hypotheses in `WeightedTangentGeometry`.
+-/
+inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
+  | empty {fuel : ℕ} {N : Node}
+      (hInv : WeightedRunInvariant n N)
+      (hstep : ∃ k, step n C N = .leaf .empty k) :
+      WeightedRunCertificate n C (fuel + 1) N
+  | terminal {fuel : ℕ} {N : Node}
+      (hInv : WeightedRunInvariant n N)
+      (hstep : ∃ k, step n C N = .leaf .terminal k)
+      (hVbound : ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+        ((postStrip n N).Vfloor n u).toNat ≤ (postStrip n N).h)
+      (hUbound : ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+        ((postStrip n N).Ufloor n v).toNat ≤ (postStrip n N).w) :
+      WeightedRunCertificate n C (fuel + 1) N
+  | fallback {fuel : ℕ} {N : Node}
+      (hInv : WeightedRunInvariant n N)
+      (hstep : ∃ r k, step n C N = .leaf (.fallback r) k)
+      (hVbound : ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+        ((postStrip n N).Vfloor n u).toNat ≤ (postStrip n N).h)
+      (hUbound : ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+        ((postStrip n N).Ufloor n v).toNat ≤ (postStrip n N).w) :
+      WeightedRunCertificate n C (fuel + 1) N
+  | branch {fuel : ℕ} {N L R : Node}
+      (hInv : WeightedRunInvariant n N)
+      (hstep : ∃ k, step n C N = .branch k L R)
+      (hBranch :
+        Node.weightedRegionSpec n (postStrip n N) =
+          weightedBranchPolygon n (postStrip n N) +
+            Node.weightedRegionSpec n L +
+            Node.weightedRegionSpec n R)
+      (hLeft : WeightedRunCertificate n C fuel L)
+      (hRight : WeightedRunCertificate n C fuel R) :
+      WeightedRunCertificate n C (fuel + 1) N
+
+/--
+The weighted recursion is exact for every certified finite recursion tree.
+This isolates the remaining global work to constructing the local certificates:
+floor-boundary certificates at leaves and the spine-derived branch partition.
+-/
+theorem weightedRun_eq_regionSpec_of_certificate
+    (n C : ℕ) :
+    ∀ (fuel : ℕ) (N : Node),
+      WeightedRunCertificate n C fuel N →
+        weightedRun n C fuel N = Node.weightedRegionSpec n N := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro N hCert
+      cases hCert
+  | succ fuel ih =>
+      intro N hCert
+      cases hCert with
+      | empty hInv hstep =>
+          rcases hstep with ⟨k, hstep⟩
+          have hStrip :=
+            weightedRegionSpec_eq_stripContribution_add_postStrip n N
+              hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
+              (by omega) (by omega)
+          have hPost :=
+            weightedRegionSpec_postStrip_zero_of_empty_step n C N hInv
+              ⟨k, hstep⟩
+          have hRun : weightedRun n C (fuel + 1) N =
+              weightedStripContribution n N := by
+            simp [weightedRun, hstep]
+          calc
+            weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N := hRun
+            _ = weightedStripContribution n N +
+                Node.weightedRegionSpec n (postStrip n N) := by
+                  rw [hPost]
+                  ring
+            _ = Node.weightedRegionSpec n N := hStrip.symm
+      | terminal hInv hstep hVbound hUbound =>
+          rcases hstep with ⟨k, hstep⟩
+          have hPpos :=
+            weightedRun_postStrip_pos_of_nonempty_step hInv
+              hstep (by
+                intro j hj
+                cases hj)
+          have hPInv :=
+            weightedRunInvariant_postStrip hInv hPpos.1 hPpos.2
+          have hStrip :=
+            weightedRegionSpec_eq_stripContribution_add_postStrip n N
+              hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
+              (by omega) (by omega)
+          have hTerminal :=
+            weightedTerminalChoice_eq_regionSpec_of_boundary n C
+              (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
+              hPInv.hBox hPInv.hBox' hVbound hUbound
+          have hRun :
+              weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  (if (postStrip n N).w ≤ C then
+                    weightedTerminalColumns n (postStrip n N)
+                  else weightedTerminalRows n (postStrip n N)) := by
+            simp [weightedRun, hstep]
+          calc
+            weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  (if (postStrip n N).w ≤ C then
+                    weightedTerminalColumns n (postStrip n N)
+                  else weightedTerminalRows n (postStrip n N)) := hRun
+            _ = weightedStripContribution n N +
+                Node.weightedRegionSpec n (postStrip n N) := by
+                  rw [hTerminal]
+            _ = Node.weightedRegionSpec n N := hStrip.symm
+      | fallback hInv hstep hVbound hUbound =>
+          rcases hstep with ⟨r, k, hstep⟩
+          have hPpos :=
+            weightedRun_postStrip_pos_of_nonempty_step hInv
+              hstep (by
+                intro j hj
+                cases hj)
+          have hPInv :=
+            weightedRunInvariant_postStrip hInv hPpos.1 hPpos.2
+          have hStrip :=
+            weightedRegionSpec_eq_stripContribution_add_postStrip n N
+              hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
+              (by omega) (by omega)
+          have hFallback :=
+            weightedFallback_eq_regionSpec_of_boundary n
+              (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
+              hPInv.hBox hPInv.hBox' hVbound hUbound
+          have hRun :
+              weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  weightedFallback n (postStrip n N) := by
+            simp [weightedRun, hstep]
+          calc
+            weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  weightedFallback n (postStrip n N) := hRun
+            _ = weightedStripContribution n N +
+                Node.weightedRegionSpec n (postStrip n N) := by
+                  rw [hFallback]
+            _ = Node.weightedRegionSpec n N := hStrip.symm
+      | branch hInv hstep hBranch hLeft hRight =>
+          rcases hstep with ⟨k, hstep⟩
+          have hStrip :=
+            weightedRegionSpec_eq_stripContribution_add_postStrip n N
+              hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
+              (by omega) (by omega)
+          have hRun :
+              weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  weightedBranchPolygon n (postStrip n N) +
+                  weightedRun n C fuel _ + weightedRun n C fuel _ := by
+            simp [weightedRun, hstep]
+          calc
+            weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  weightedBranchPolygon n (postStrip n N) +
+                  weightedRun n C fuel _ + weightedRun n C fuel _ := hRun
+            _ = weightedStripContribution n N +
+                  weightedBranchPolygon n (postStrip n N) +
+                  Node.weightedRegionSpec n _ +
+                  Node.weightedRegionSpec n _ := by
+                    rw [ih _ hLeft, ih _ hRight]
+            _ = Node.weightedRegionSpec n N := by
+                  rw [hStrip, hBranch]
+                  ring
+
+end Sladkey
+end DirichletDivisor
