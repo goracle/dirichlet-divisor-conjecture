@@ -6,9 +6,9 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
-private theorem nat_le_int_toNat_iff (m : ℕ) (z : ℤ) :
+private theorem nat_le_int_toNat_iff (m : ℕ) (z : ℤ) (hm : 0 < m) :
     m ≤ z.toNat ↔ (m : ℤ) ≤ z := by
-  cases z <;> simp
+  cases z <;> simp_all
 
 /-- The integer floor is characterized by the lower-side inequality. -/
 private theorem floorLinSqrt_le_iff
@@ -307,7 +307,7 @@ theorem weightedVfloor_iff_of_OffInv_BoxAt'
   have hNat :
       v ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat ↔
         (v : ℤ) ≤ floorLinSqrt A D den - (N.c2 : ℤ) :=
-    nat_le_int_toNat_iff v _
+    nat_le_int_toNat_iff v _ (by omega)
   have hCut :
       v ≤ (N.Vfloor n u).toNat ↔ x ≤ floorLinSqrt A D den := by
     change v ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat ↔ _
@@ -420,7 +420,7 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
   have hNat :
       u ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat ↔
         (u : ℤ) ≤ floorLinSqrt A D den - (N.c1 : ℤ) :=
-    nat_le_int_toNat_iff u _
+    nat_le_int_toNat_iff u _ (by omega)
   have hCut :
       u ≤ (N.Ufloor n v).toNat ↔ x ≤ floorLinSqrt A D den := by
     change u ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat ↔ _
