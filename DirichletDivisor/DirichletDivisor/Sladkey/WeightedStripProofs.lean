@@ -7,7 +7,7 @@ namespace Sladkey
 
 /-- The sum of a constant over the positive integers through q. -/
 private theorem sum_Icc_one_const (q : ℕ) (z : ℤ) :
-    (∑ j ∈ Finset.Icc (1 : ℕ) q, z) = (q : ℤ) * z := by
+    (∑ _j ∈ Finset.Icc (1 : ℕ) q, z) = (q : ℤ) * z := by
   induction q with
   | zero =>
       simp
@@ -65,10 +65,21 @@ theorem weightedRowV1_eq_sum (n : ℕ) (N : Node) :
   classical
   dsimp [weightedRowV1]
   rw [weightedP1_int_eq_sum, weightedP2_int_eq_sum]
-  simpa [weightedPoint] using
-    (sum_shifted_quadratic_line N.w
-      ((n : ℤ) + 1) (N.F.q : ℤ) (N.F.K : ℤ) (N.F.p : ℤ)
-      (N.c1 : ℤ) ((N.c2 : ℤ) + 1)).symm
+  calc
+    _ = ∑ i ∈ Finset.Icc (1 : ℕ) N.w,
+        ((n : ℤ) + 1
+          + (N.F.q : ℤ) * ((i : ℤ) + (N.c1 : ℤ)) ^ 2
+          - (N.F.K : ℤ) * ((i : ℤ) + (N.c1 : ℤ)) *
+              ((N.c2 : ℤ) + 1)
+          + (N.F.p : ℤ) * ((N.c2 : ℤ) + 1) ^ 2) :=
+      (sum_shifted_quadratic_line N.w
+        ((n : ℤ) + 1) (N.F.q : ℤ) (N.F.K : ℤ) (N.F.p : ℤ)
+        (N.c1 : ℤ) ((N.c2 : ℤ) + 1)).symm
+    _ = ∑ u ∈ Finset.Icc (1 : ℕ) N.w, weightedPoint n N u 1 := by
+      apply Finset.sum_congr rfl
+      intro u hu
+      simp [weightedPoint]
+      ring
 
 /--
 The closed column formula is exactly the sum of weightedPoint over the
@@ -80,10 +91,31 @@ theorem weightedColU1_eq_sum (n : ℕ) (N : Node) :
   classical
   dsimp [weightedColU1]
   rw [weightedP1_int_eq_sum, weightedP2_int_eq_sum]
-  simpa [weightedPoint, mul_comm, mul_left_comm, mul_assoc] using
-    (sum_shifted_quadratic_line N.h
-      ((n : ℤ) + 1) (N.F.p : ℤ) (N.F.K : ℤ) (N.F.q : ℤ)
-      (N.c2 : ℤ) ((N.c1 : ℤ) + 1)).symm
+  calc
+    _ = (N.h : ℤ) *
+          ((n : ℤ) + 1
+            + (N.F.q : ℤ) * ((N.c1 : ℤ) + 1) ^ 2)
+          + (N.F.p : ℤ) *
+            (∑ j ∈ Finset.Icc (1 : ℕ) N.h,
+              ((j : ℤ) + (N.c2 : ℤ)) ^ 2)
+          - (N.F.K : ℤ) * ((N.c1 : ℤ) + 1) *
+            (∑ j ∈ Finset.Icc (1 : ℕ) N.h,
+              ((j : ℤ) + (N.c2 : ℤ)) := by
+          ring
+    _ = ∑ i ∈ Finset.Icc (1 : ℕ) N.h,
+        ((n : ℤ) + 1
+          + (N.F.p : ℤ) * ((i : ℤ) + (N.c2 : ℤ)) ^ 2
+          - (N.F.K : ℤ) * ((i : ℤ) + (N.c2 : ℤ)) *
+              ((N.c1 : ℤ) + 1)
+          + (N.F.q : ℤ) * ((N.c1 : ℤ) + 1) ^ 2) :=
+      (sum_shifted_quadratic_line N.h
+        ((n : ℤ) + 1) (N.F.p : ℤ) (N.F.K : ℤ) (N.F.q : ℤ)
+        (N.c2 : ℤ) ((N.c1 : ℤ) + 1)).symm
+    _ = ∑ v ∈ Finset.Icc (1 : ℕ) N.h, weightedPoint n N 1 v := by
+      apply Finset.sum_congr rfl
+      intro v hv
+      simp [weightedPoint]
+      ring
 
 end Sladkey
 end DirichletDivisor
