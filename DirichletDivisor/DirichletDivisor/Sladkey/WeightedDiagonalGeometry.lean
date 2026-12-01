@@ -74,8 +74,15 @@ theorem weightedDiag_H_monoOn_left
         (N.F.D : ℤ) *
           (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) := by
     linarith
-  have hprod := mul_nonpos_of_nonpos_of_nonneg hfirst hsecond
-  omega
+  have hmul : 0 ≤ (u2 : ℤ) - u1 :=
+    by exact_mod_cast (show u1 ≤ u2)
+  have hprod : ((u1 : ℤ) - u2) *
+      (((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((m : ℤ) + N.c1 + N.c2) -
+        (N.F.D : ℤ) *
+          (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1))) ≤ 0 := by
+    have hnonneg := mul_nonneg hmul hsecond
+    nlinarith
 
 /--
 If the vertex of the diagonal quadratic lies at or to the left of u1,
@@ -99,14 +106,22 @@ theorem weightedDiag_H_monoOn_right
         ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
           ((m : ℤ) + N.c1 + N.c2) := by
     linarith
-  have hprod : 0 ≤
-      ((u1 : ℤ) - u2) *
-        (((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
-            ((m : ℤ) + N.c1 + N.c2) -
-          (N.F.D : ℤ) *
-            (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1))) := by
-    have hmul := mul_nonneg_of_nonpos_of_nonpos hfirst (by linarith)
+  have hfactor :
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((m : ℤ) + N.c1 + N.c2) -
+        (N.F.D : ℤ) *
+          (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) ≤ 0 := by
+    linarith
+  have hprod : 0 ≤ ((u1 : ℤ) - u2) * hfactor := by
+    have hmul : 0 ≤ -((u1 : ℤ) - u2) * (-hfactor) :=
+      mul_nonneg (by linarith) (by linarith)
     nlinarith
+  have hdiff' := hdiff
+  rw [show
+    ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+        ((m : ℤ) + N.c1 + N.c2) -
+      (N.F.D : ℤ) *
+        (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) = hfactor by rfl] at hdiff'
   omega
 
 /--
@@ -119,6 +134,7 @@ theorem weightedPolyLeft_of_diagonal_vertex
     (n : ℕ) (N : Node) (u4 v4 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4)
     (hv6h : u4 + v4 ≤ N.h)
+    (hu4w : u4 ≤ N.w)
     (hV4 : (N.Vfloor n u4).toNat = v4)
     (hp : 0 < N.F.p)
     (hI : OffInv n N) (hBox : BoxAt' n N)
@@ -149,7 +165,7 @@ theorem weightedPolyLeft_of_diagonal_vertex
   have hv4Mem : v4 ∈ Finset.Icc (1 : ℕ) N.h :=
     Finset.mem_Icc.mpr ⟨hv4, by omega⟩
   have hu4Mem : u4 ∈ Finset.Icc (1 : ℕ) N.w :=
-    Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    Finset.mem_Icc.mpr ⟨by omega, hu4w⟩
   have hV4iff :=
     weightedVfloor_iff_of_OffInv_BoxAt' n N u4 hu4Mem hp hI hBox
   have hCorner : N.H u4 v4 ≤ (n : ℤ) := by
@@ -180,9 +196,10 @@ theorem weightedPolyLeft_of_diagonal_vertex
     (hViff vend hvEndMem).mp hEnd
   have hvEndEq : vend = u4 + v4 - u := by
     dsimp [vend, m]
-  have hvle : v ≤ vend := by
-    have hv' := (Finset.mem_Icc.mp hv).2
     omega
+  have hvle : v ≤ vend := by
+    rw [hvEndEq]
+    exact (Finset.mem_Icc.mp hv).2
   have hvMem : v ∈ Finset.Icc (1 : ℕ) N.h :=
     Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hv).1, le_trans hvle hvEndLe⟩
   have hcut : v ≤ (N.Vfloor n u).toNat := le_trans hvle hEndCut
@@ -274,9 +291,10 @@ theorem weightedPolyRight_of_diagonal_vertex
     (hUiff uend huEndMem).mp hEnd
   have huEndEq : uend = u4 + 1 + v5 - v := by
     dsimp [uend, m]
-  have hule : u ≤ uend := by
-    have hu' := (Finset.mem_Icc.mp hu).2
     omega
+  have hule : u ≤ uend := by
+    rw [huEndEq]
+    exact (Finset.mem_Icc.mp hu).2
   have huMem : u ∈ Finset.Icc (1 : ℕ) N.w :=
     Finset.mem_Icc.mpr ⟨by omega, le_trans hule huEndW⟩
   have hcut : u ≤ (N.Ufloor n v).toNat := le_trans hule hEndCut
