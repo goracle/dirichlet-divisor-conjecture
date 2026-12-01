@@ -1075,7 +1075,7 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
     simpa [P] using hUpper)
   have hNoSecond :=
     no_second_strip n P.F.p P.F.K (eps1 n P) (j : ℝ) A (gOf n P)
-      hpP hn he1 hemax hρ hAeq (by linarith) hA hg hStrip
+      hpP hn he1 hemax hρ hAeq hA hg hStrip
   exact hNoSecond.elim
 
 /--
@@ -1127,7 +1127,7 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
       simpa [P] using hUpper)
     have hNoSecond :=
       no_second_strip n P.F.q P.F.K (eps2 n P) (j : ℝ) A (gwOf n P)
-        hqP hn he1 hemax hρ hAeq (by linarith) hA hgw hStrip
+        hqP hn he1 hemax hρ hAeq hA hgw hStrip
     exact hNoSecond.elim
   · have hN1 : N1 = N := by
       dsimp [N1, strip1]
