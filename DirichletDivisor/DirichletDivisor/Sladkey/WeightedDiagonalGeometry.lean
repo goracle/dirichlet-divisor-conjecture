@@ -142,7 +142,8 @@ theorem weightedPolyLeft_of_diagonal_vertex
     (hp : 0 < N.F.p)
     (hI : OffInv n N) (hBox : BoxAt' n N)
     (hvertex :
-      2 * (N.F.D : ℤ) * ((u4 : ℤ) + N.c1) ≤
+      2 * (N.F.D : ℤ) * ((u4 : ℤ) + N.c1) -
+          (N.F.D : ℤ) ≤
         ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
           ((u4 + v4 : ℕ) : ℤ) +
         ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
@@ -174,25 +175,33 @@ theorem weightedPolyLeft_of_diagonal_vertex
   have hCorner : N.H u4 v4 ≤ (n : ℤ) := by
     apply (hV4iff v4 hv4Mem).2
     simp [hV4]
-  have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
-  have hsum :
-      ((u : ℤ) + N.c1) + ((u4 : ℤ) + N.c1) ≤
-        2 * ((u4 : ℤ) + N.c1) := by
-    exact_mod_cast (by omega : u + u4 ≤ 2 * u4)
-  have hmult := mul_le_mul_of_nonneg_left hsum hD0
-  have hvertex' :
-      (N.F.D : ℤ) *
-          (((u : ℤ) + N.c1) + ((u4 : ℤ) + N.c1)) ≤
-        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
-          ((m : ℤ) + N.c1 + N.c2) := by
-    dsimp [m]
-    nlinarith [hmult, hvertex]
-  have hDiag :=
-    weightedDiag_H_monoOn_left N m u u4 hu4' (by dsimp [m]; omega) hvertex'
-  have hCorner' : N.H u4 (m - u4) ≤ (n : ℤ) := by
-    simpa [m] using hCorner
   have hEnd : N.H u vend ≤ (n : ℤ) := by
-    simpa [vend] using le_trans hDiag hCorner'
+    by_cases huEq : u = u4
+    · subst u
+      have hvEq : vend = v4 := by
+        dsimp [vend, m]
+        omega
+      simpa [hvEq] using hCorner
+    · have huLt : u + 1 ≤ u4 := by omega
+      have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
+      have hsum :
+          ((u : ℤ) + N.c1) + ((u4 : ℤ) + N.c1) ≤
+            2 * ((u4 : ℤ) + N.c1) - 1 := by
+        omega
+      have hmult := mul_le_mul_of_nonneg_left hsum hD0
+      have hvertex' :
+          (N.F.D : ℤ) *
+              (((u : ℤ) + N.c1) + ((u4 : ℤ) + N.c1)) ≤
+            ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+              ((m : ℤ) + N.c1 + N.c2) := by
+        dsimp [m]
+        nlinarith [hmult, hvertex]
+      have hDiag :=
+        weightedDiag_H_monoOn_left N m u u4 hu4'
+          (by dsimp [m]; omega) hvertex'
+      have hCorner' : N.H u4 (m - u4) ≤ (n : ℤ) := by
+        simpa [m] using hCorner
+      simpa [vend] using le_trans hDiag hCorner'
   have hViff :=
     weightedVfloor_iff_of_OffInv_BoxAt' n N u huMem hp hI hBox
   have hEndCut : vend ≤ (N.Vfloor n u).toNat :=
