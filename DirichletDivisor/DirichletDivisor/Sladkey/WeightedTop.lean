@@ -473,6 +473,129 @@ private theorem weightedTop_sum_xqq1 (r Q xMin : ℕ) (hQ : r ≤ Q + 1) :
     _ = _ := by
           rw [weightedTop_sum_range_const, hs1, hs2, hs3]
 
+
+
+/--
+The closed S2 formula is the exact weighted sum over the diagonal
+region whose successive column heights are Q, Q-1, ..., Q-r+1.
+-/
+theorem weightedS2_eq_diagonalSum
+    (n xMin xMax yMin : ℕ) (h : xMin ≤ xMax) :
+    weightedS2 n xMin xMax yMin =
+      ∑ k ∈ Finset.range (xMax - xMin + 1),
+        ∑ y ∈ Finset.Icc (1 : ℕ)
+          (yMin + (xMax - xMin + 1) - 1 - k),
+          ((n : ℤ) + 1 - ((xMin + k : ℕ) : ℤ) * (y : ℤ)) := by
+  let r : ℕ := xMax - xMin + 1
+  let Q : ℕ := yMin + r - 1
+  have hr : 1 ≤ r := by dsimp [r]; omega
+  have hQ : r ≤ Q + 1 := by dsimp [Q]; omega
+  have hsumQ :
+      (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) =
+        (r : ℤ) * (Q : ℤ) - (r * (r - 1) / 2 : ℕ) :=
+    weightedTop_sum_q r Q hQ
+  have hsumX :
+      (∑ k ∈ Finset.range r,
+        ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+          (((Q - k : ℕ) : ℤ) + 1)) =
+        (xMin : ℤ) * ((Q : ℤ) ^ 2 + (Q : ℤ)) * (r : ℤ) +
+          ((Q : ℤ) ^ 2 + (Q : ℤ) -
+            (xMin : ℤ) * (2 * (Q : ℤ) + 1)) *
+            (r * (r - 1) / 2 : ℕ) +
+          ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) *
+            (r * (r - 1) * (2 * r - 1) / 6 : ℕ) +
+          ((r * (r - 1) / 2) * (r * (r - 1) / 2) : ℕ) :=
+    weightedTop_sum_xqq1 r Q xMin hQ
+  have hsumPdouble :
+      2 * (∑ k ∈ Finset.range r,
+        ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ)) =
+      ∑ k ∈ Finset.range r,
+        ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+          (((Q - k : ℕ) : ℤ) + 1) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hkQ : k ≤ Q := by
+      have hklt := Finset.mem_range.mp hk
+      omega
+    have hqcast : ((Q - k : ℕ) : ℤ) = (Q : ℤ) - (k : ℤ) :=
+      Nat.cast_sub hkQ
+    have htwo := weightedTop_two_mul_p1_zero (Q - k)
+    calc
+      2 * ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ) =
+          ((xMin + k : ℕ) : ℤ) *
+            (2 * (weightedP1 (Q - k) 0 : ℤ)) := by ring
+      _ = ((xMin + k : ℕ) : ℤ) *
+            ((Q - k : ℕ) : ℤ) *
+            (((Q - k : ℕ) : ℤ) + 1) := by
+              rw [htwo]
+              ring
+  have hsumP :
+      (∑ k ∈ Finset.range r,
+        ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ)) =
+        (∑ k ∈ Finset.range r,
+          ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+            (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
+    calc
+      _ = (2 * (∑ k ∈ Finset.range r,
+            ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ))) / 2 := by
+              symm
+              exact Int.mul_ediv_cancel_left _ (by norm_num)
+      _ = _ := by rw [hsumPdouble]
+  have hform :
+      weightedS2 n xMin xMax yMin =
+        ((n : ℤ) + 1) *
+          (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) -
+          (∑ k ∈ Finset.range r,
+            ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+              (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
+    simp [weightedS2, h, r, Q]
+    rw [← hsumQ, ← hsumX]
+  have hcolumn :
+      (∑ k ∈ Finset.range r,
+        (((Q - k : ℕ) : ℤ) * ((n : ℤ) + 1) -
+          ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ))) =
+        ((n : ℤ) + 1) *
+          (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) -
+          (∑ k ∈ Finset.range r,
+            ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ)) := by
+    calc
+      _ = (∑ k ∈ Finset.range r,
+            ((Q - k : ℕ) : ℤ) * ((n : ℤ) + 1)) -
+          (∑ k ∈ Finset.range r,
+            ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ)) := by
+              rw [Finset.sum_sub_distrib]
+      _ = _ := by
+        congr 1
+        calc
+          (∑ k ∈ Finset.range r,
+              ((Q - k : ℕ) : ℤ) * ((n : ℤ) + 1)) =
+            ∑ k ∈ Finset.range r,
+              (((n : ℤ) + 1) * ((Q - k : ℕ) : ℤ)) := by
+                apply Finset.sum_congr rfl
+                intro k hk
+                ring
+          _ = ((n : ℤ) + 1) *
+                (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) := by
+                rw [Finset.mul_sum]
+  calc
+    weightedS2 n xMin xMax yMin =
+        ((n : ℤ) + 1) *
+          (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) -
+          (∑ k ∈ Finset.range r,
+            ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ)) := by
+          rw [hform, hsumP]
+    _ = ∑ k ∈ Finset.range r,
+          (((Q - k : ℕ) : ℤ) * ((n : ℤ) + 1) -
+            ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ)) :=
+          hcolumn.symm
+    _ = ∑ k ∈ Finset.range r,
+          ∑ y ∈ Finset.Icc (1 : ℕ) (Q - k),
+            ((n : ℤ) + 1 - ((xMin + k : ℕ) : ℤ) * (y : ℤ)) := by
+          apply Finset.sum_congr rfl
+          intro k hk
+          rw [weightedTop_x_mul_p1_zero]
+          exact weightedS1_column_eq_sum n (xMin + k) (Q - k)
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
     (xMin c2 a2 c4 c5 x5 : ℕ) : Moment6 :=
