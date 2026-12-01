@@ -101,5 +101,97 @@ theorem spine_numeric (s j : ℝ) (hs : 10 ≤ s) (hj : j ≤ 39 / 50 * s ^ 2) :
   nlinarith [mul_nonneg (sq_nonneg s) (sub_nonneg.2 hs), sq_nonneg s,
     mul_nonneg (by linarith : (0 : ℝ) ≤ s - 10) (by linarith : (0 : ℝ) ≤ s + 10)]
 
+
+
+/--
+The survival-lineage bound is slightly weaker than the original 0.078
+strip constant: it gives rho <= 0.1613. The corresponding uniform lower
+bound on the radical expression is still 0.837, sufficient when the
+depth estimate is expressed as 3+j < 0.837 A.
+-/
+theorem sqrt_sub_ge_survival
+    (ρ e : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 1613 / 10000)
+    (he1 : 1 ≤ e) (he2 : e ≤ 15 / 2) :
+    (837 / 1000 : ℝ) ≤ Real.sqrt e - ρ * e := by
+  have he0 : 0 ≤ e := by linarith
+  have hy := Real.sqrt_nonneg e
+  have hy2 : Real.sqrt e ^ 2 = e := Real.sq_sqrt he0
+  have hy1 : 1 ≤ Real.sqrt e := by
+    by_contra h
+    push_neg at h
+    nlinarith
+  have hy3 : Real.sqrt e ≤ 11 / 4 := by
+    have h := Real.sqrt_le_sqrt he2
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ (15 : ℝ) / 2)]
+  have hsum : Real.sqrt e + 1 ≤ 15 / 4 := by linarith
+  have hprod : ρ * (Real.sqrt e + 1) ≤
+      (1613 / 10000 : ℝ) * (15 / 4) := by
+    exact mul_le_mul hρ hsum (by positivity) hρ0
+  have hnonneg :
+      0 ≤ 1 - ρ * (Real.sqrt e + 1) := by
+    norm_num at *
+    nlinarith
+  have hfactor : 0 ≤ (Real.sqrt e - 1) *
+      (1 - ρ * (Real.sqrt e + 1)) :=
+    mul_nonneg (by linarith) hnonneg
+  have hidentity :
+      Real.sqrt e - ρ * e =
+        (1 - ρ) + (Real.sqrt e - 1) *
+          (1 - ρ * (Real.sqrt e + 1)) := by
+    rw [← hy2]
+    ring
+  rw [hidentity]
+  have hρlarge : 1 - ρ ≥ (8387 / 10000 : ℝ) := by linarith
+  norm_num
+  linarith [hfactor, hρlarge]
+
+/-- Phi lower bound at the survival constant 0.1613. -/
+theorem Phi_gt_survival
+    (n P K : ℕ) (e j A : ℝ) (hP : 0 < P) (hn : 0 < n)
+    (he1 : 1 ≤ e) (he2 : e ≤ 15 / 2)
+    (hK : (K : ℝ) ≤ (3226 / 10000) *
+      Real.sqrt (Real.sqrt ((P : ℝ) * n)))
+    (hA : A = Real.sqrt (Real.sqrt ((P : ℝ) * n)) / (P : ℝ))
+    (hj : 3 + j < (837 / 1000 : ℝ) * A) :
+    3 + j < Phi n P K e := by
+  have hPR : (0 : ℝ) < P := by exact_mod_cast hP
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hY : 0 < Real.sqrt (Real.sqrt ((P : ℝ) * n)) :=
+    Real.sqrt_pos.2 (Real.sqrt_pos.2 (mul_pos hPR hnR))
+  have hApos : 0 < A := by rw [hA]; positivity
+  have hρ : (K : ℝ) /
+      (2 * Real.sqrt (Real.sqrt ((P : ℝ) * n))) ≤
+        (1613 / 10000 : ℝ) := by
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
+  have hRad := sqrt_sub_ge_survival
+    ((K : ℝ) / (2 * Real.sqrt (Real.sqrt ((P : ℝ) * n)))) e
+    (by positivity) hρ he1 he2
+  have hScaled := phi_ge_scaled n P K e hP hn (by linarith)
+  rw [← hA] at hScaled
+  have hmul :
+      A * (837 / 1000 : ℝ) ≤
+        A * (Real.sqrt e -
+          ((K : ℝ) /
+            (2 * Real.sqrt (Real.sqrt ((P : ℝ) * n))) * e)) :=
+    mul_le_mul_of_nonneg_left hRad hApos.le
+  linarith
+
+/-- The no-second-strip contradiction at the survival constant. -/
+theorem no_second_strip_survival
+    (n P K : ℕ) (e j A g : ℝ)
+    (hP : 0 < P) (hn : 0 < n)
+    (he1 : 1 ≤ e) (he2 : e ≤ 15 / 2)
+    (hK : (K : ℝ) ≤ (3226 / 10000) *
+      Real.sqrt (Real.sqrt ((P : ℝ) * n)))
+    (hA : A = Real.sqrt (Real.sqrt ((P : ℝ) * n)) / (P : ℝ))
+    (hj : 3 + j < (837 / 1000 : ℝ) * A)
+    (hg : -3 - j < g)
+    (hfire : g ≤ -Phi n P K e) :
+    False := by
+  have hPhi := Phi_gt_survival n P K e j A hP hn he1 he2 hK hA hj
+  linarith
+
+
 end Sladkey
 end DirichletDivisor
