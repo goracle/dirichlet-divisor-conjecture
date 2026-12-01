@@ -81,8 +81,10 @@ private theorem weighted_upper_root_excluded
   have hrootLt : 2 * Real.sqrt (p * n) < t := by
     by_contra h
     have hle : t ≤ 2 * Real.sqrt (p * n) := le_of_not_gt h
-    have hsq := mul_self_le_mul_self (le_of_lt htpos) hle
-    nlinarith [hsqrtSq, hoff, htSq]
+    have hsq : t ^ 2 ≤ (2 * Real.sqrt (p * n)) ^ 2 := by
+      nlinarith [mul_nonneg (2 * Real.sqrt (p * n) - t)
+        (2 * Real.sqrt (p * n) + t)]
+    nlinarith [hsq, hsqrtSq, hoff, htSq]
   have hmul : 2 * K * Real.sqrt (p * n) < K * t := by
     have h := mul_lt_mul_of_pos_left hrootLt hK
     nlinarith
@@ -161,10 +163,19 @@ private theorem weighted_quadratic_lower_root
         dsimp [d] at *
         nlinarith
     · rintro (h | h)
-      · have hsq := mul_self_le_mul_self hd0 (by dsimp [d] at *; linarith)
+      · have hnonneg : 0 ≤ - (K * t - 2 * p * s) - Real.sqrt d := by
+          dsimp [d] at *
+          linarith
+        have hsum : 0 ≤ - (K * t - 2 * p * s) + Real.sqrt d := by
+          linarith [hd0]
+        have hsq := mul_nonneg hnonneg hsum
         dsimp [d] at *
         nlinarith
-      · have hsq := mul_self_le_mul_self hd0 h
+      · have hnonneg : 0 ≤ K * t - 2 * p * s - Real.sqrt d := by
+          linarith
+        have hsum : 0 ≤ K * t - 2 * p * s + Real.sqrt d := by
+          linarith [hd0]
+        have hsq := mul_nonneg hnonneg hsum
         dsimp [d] at *
         nlinarith
   have hleft : ¬ K * t - 2 * p * s ≤ -Real.sqrt (t ^ 2 - 4 * p * n) := by
@@ -173,10 +184,12 @@ private theorem weighted_quadratic_lower_root
   · intro h
     rcases (hSquare.trans hBranches).mp h with hbad | hgood
     · exact (hleft (by simpa using hbad)).elim
-    · linarith
+    · dsimp [d] at hgood
+      linarith
   · intro h
     apply (hSquare.trans hBranches).mpr
     right
+    dsimp [d]
     linarith
 
 /-- The node hyperbola in real coordinates is the standard Farey quadratic. -/
@@ -185,9 +198,8 @@ private theorem node_H_cast_eq_quadratic (N : Node) (u v : ℕ) :
       (N.F.K : ℝ) * ((u : ℝ) + N.c1) * ((v : ℝ) + N.c2) -
         (N.F.q : ℝ) * ((u : ℝ) + N.c1) ^ 2 -
         (N.F.p : ℝ) * ((v : ℝ) + N.c2) ^ 2 := by
-  simp [Node.H, Node.tt, Node.ss, Farey.K, Farey.p, Farey.q]
-  push_cast
-  ring
+  simp [Node.H, Node.tt, Node.ss, Farey.K, Farey.p, Farey.q] <;>
+    push_cast <;> ring
 
 /--
 On a node satisfying OffInv and the vertical span box, Vfloor gives
@@ -202,7 +214,7 @@ theorem weightedVfloor_iff_of_OffInv_BoxAt'
     (hI : OffInv n N)
     (hBox : BoxAt' n N) :
     ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
-      (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n N u).toNat) := by
+      (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
   intro v hv
   let pR : ℝ := (N.F.p : ℝ)
   let qR : ℝ := (N.F.q : ℝ)
@@ -264,20 +276,16 @@ theorem weightedVfloor_iff_of_OffInv_BoxAt'
     omega
   have hAI : (A : ℝ) = KR * tR := by
     simp [A, KR, tR]
-    push_cast
-    ring
+    <;> push_cast <;> ring
   have hDI : (D : ℝ) = tR ^ 2 - 4 * pR * nR := by
     simp [D, tR, pR, nR]
-    push_cast
-    ring
+    <;> push_cast <;> ring
   have hdenR : (den : ℝ) = 2 * pR := by
     simp [den, pR]
-    push_cast
-    ring
+    <;> push_cast <;> ring
   have hxR : (x : ℝ) = sR := by
     simp [x, sR]
-    push_cast
-    ring
+    <;> push_cast <;> ring
   have hFloor :=
     floorLinSqrt_le_iff A D den x hD hden
   have hL : (x : ℝ) * (den : ℝ) = 2 * pR * sR := by
@@ -318,7 +326,7 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
     (hI : OffInv n N)
     (hBox : BoxAt n N) :
     ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
-      (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n N v).toNat) := by
+      (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
   intro u hu
   let pR : ℝ := (N.F.q : ℝ)
   let qR : ℝ := (N.F.p : ℝ)
@@ -356,10 +364,12 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
   obtain ⟨hdisc, hupper⟩ :=
     weighted_upper_root_excluded pR KR nR t0R tR s0R sR
       hpR hKR hnR ht0 ht0t hs0 hss hoff hbox
+  have hKsq0 : (N.F.K : ℝ) ^ 2 =
+      4 * (N.F.p : ℝ) * (N.F.q : ℝ) + 1 := by
+    exact_mod_cast N.F.K_sq
   have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
     dsimp [KR, pR, qR]
-    have hk := N.F.K_sq
-    exact_mod_cast (by nlinarith)
+    nlinarith [hKsq0]
   have hH :
       (N.H u v : ℝ) = KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
     have h0 := node_H_cast_eq_quadratic N u v
