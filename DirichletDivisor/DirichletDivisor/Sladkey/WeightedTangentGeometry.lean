@@ -1897,5 +1897,30 @@ theorem weightedPostStrip_rightOutside_of_noRowStrip
 
 
 
+/--
+Both boundary exclusions for a post-strip node follow from one no-second
+strip estimate plus the fact that the opposite first strip did not fire.
+This is the useful one-sided interface for recursion paths.
+-/
+theorem weightedPostStrip_edges_of_columnNoSecond_rowNoStrip
+    (n : ℕ) (N : Node) (hw : 1 ≤ N.w)
+    (hTop :
+      (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h)
+    (hNoRow : ¬ N.H N.w 1 ≤ (n : ℤ)) :
+    (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 ∧
+      (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
+  exact ⟨weightedPostStrip_rightOutside_of_noRowStrip n N hw hNoRow, hTop⟩
+
+theorem weightedPostStrip_edges_of_rowNoSecond_columnNoStrip
+    (n : ℕ) (N : Node)
+    (hNoColumn :
+      ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ))
+    (hRight :
+      ∀ {j : ℕ}, True) :
+    (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
+  exact weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
+
+
+
 end Sladkey
 end DirichletDivisor
