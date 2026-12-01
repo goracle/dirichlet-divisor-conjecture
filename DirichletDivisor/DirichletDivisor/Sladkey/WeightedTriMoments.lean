@@ -347,9 +347,31 @@ theorem weightedPolygonN_eq_triMomentSums
           A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
             q * (u : ℤ) ^ 2 - K * ((u : ℤ) * (v : ℤ)) +
             p * (v : ℤ) ^ 2) := by
-      symm
-      simpa only [triSum_sub] using
-        (triSum_quadratic L d A B C q (-K) p)
+      calc
+        A * triSum L d (fun _ _ => (1 : ℤ)) +
+            B * triSum L d (fun u _ => (u : ℤ)) +
+            C * triSum L d (fun _ v => (v : ℤ)) +
+            q * triSum L d (fun u _ => (u : ℤ) ^ 2) -
+            K * triSum L d (fun u v => (u : ℤ) * (v : ℤ)) +
+            p * triSum L d (fun _ v => (v : ℤ) ^ 2) =
+          A * triSum L d (fun _ _ => (1 : ℤ)) +
+            B * triSum L d (fun u _ => (u : ℤ)) +
+            C * triSum L d (fun _ v => (v : ℤ)) +
+            q * triSum L d (fun u _ => (u : ℤ) ^ 2) +
+            (-K) * triSum L d (fun u v => (u : ℤ) * (v : ℤ)) +
+            p * triSum L d (fun _ v => (v : ℤ) ^ 2) := by ring
+        _ = triSum L d (fun u v =>
+              A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
+                q * (u : ℤ) ^ 2 + (-K) * ((u : ℤ) * (v : ℤ)) +
+                p * (v : ℤ) ^ 2) :=
+          (triSum_quadratic L d A B C q (-K) p).symm
+        _ = triSum L d (fun u v =>
+              A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
+                q * (u : ℤ) ^ 2 - K * ((u : ℤ) * (v : ℤ)) +
+                p * (v : ℤ) ^ 2) := by
+          apply congrArg (triSum L d)
+          funext u v
+          ring
     _ = triSum L d (fun u v => weightedPoint n N u v) := by
       apply congrArg (triSum L d)
       funext u v
