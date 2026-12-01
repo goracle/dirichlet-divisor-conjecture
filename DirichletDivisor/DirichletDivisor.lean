@@ -168,3 +168,7 @@ import DirichletDivisor.Sladkey.SurvPath
 import DirichletDivisor.Sladkey.SurvLeftWire
 import DirichletDivisor.Sladkey.SurvLeftEntry
 import DirichletDivisor.Sladkey.SurvCtxG
+import DirichletDivisor.Sladkey.SurvRightWire
+import DirichletDivisor.Sladkey.SurvRightEntry
+import DirichletDivisor.Sladkey.SurvRoot
+import DirichletDivisor.Sladkey.SurvFinal
