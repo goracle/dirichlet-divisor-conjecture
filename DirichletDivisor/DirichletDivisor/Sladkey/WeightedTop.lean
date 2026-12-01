@@ -2266,7 +2266,7 @@ theorem weightedBranchChildren_all_under
                 rw [Node.child1_weightedX, Node.child1_weightedY]
         _ = N.H u (v + v6 - u) :=
           (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
-    simpa [v6] using hHchild ▸ hUnder
+    simpa [v6] using hHchild.symm ▸ hUnder
   · intro u hu v hv
     let u7 : ℕ := u4 + 1 + v5
     have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
@@ -2295,7 +2295,7 @@ theorem weightedBranchChildren_all_under
                 rw [Node.child2_weightedX, Node.child2_weightedY]
         _ = N.H (u + u7 - v) v :=
           (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
-    simpa [u7] using hHchild ▸ hUnder
+    simpa [u7] using hHchild.symm ▸ hUnder
 
 /--
 After combining each polygon triangle with its corresponding child strip,
