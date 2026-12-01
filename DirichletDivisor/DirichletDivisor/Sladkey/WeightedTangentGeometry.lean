@@ -467,5 +467,131 @@ theorem weightedRightPolyVertex_of_u4Raw
   exact_mod_cast hCast
 
 
+
+
+/--
+The branch cover follows from the tangent-controlled left edge, the
+right-edge diagonal bound, and the antitonicity of Vfloor. Only the right
+outer diagonal remains as a separate geometric input.
+-/
+theorem weightedBranchCover_of_tangent_bound
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w) (hv5h : v5 ≤ N.h)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < N.F.p)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTopBase : (n : ℤ) < N.H 1 N.h)
+    (hRightBase : (n : ℤ) < N.H N.w 1)
+    (hRightVertex :
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
+        2 * (N.F.D : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1)) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        N.H u v ≤ (n : ℤ) →
+          (u ≤ u4 ∧ u + v ≤ N.h) ∨
+            (u4 < u ∧ v ≤ v5 ∧ u + v ≤ N.w) := by
+  intro u hu v hv hUnder
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+  have huw : u ≤ N.w := (Finset.mem_Icc.mp hu).2
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+  have hvh : v ≤ N.h := (Finset.mem_Icc.mp hv).2
+  have hViff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox'
+  by_cases huLeft : u ≤ u4
+  · have hBaseMem : (1 : ℕ) ∈ Finset.Icc (1 : ℕ) N.w :=
+      Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    have hViff1 :=
+      weightedVfloor_iff_of_OffInv_BoxAt' n N 1 hBaseMem hp hI hBox'
+    have hTopMem : N.h ∈ Finset.Icc (1 : ℕ) N.h :=
+      Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩
+    have hBaseNot : ¬ N.h ≤ (N.Vfloor n 1).toNat := by
+      intro hcut
+      have hFeasible := (hViff1 N.h hTopMem).mpr hcut
+      omega
+    have hBaseCut : N.Vfloor n 1 < (N.h : ℤ) := by
+      omega
+    have hTang := weightedU4Raw_tangent_bound n N u4 (by
+      rw [hu4raw]
+      omega)
+    have hShift :=
+      weightedVfloor_shift_antitone_of_tangent n N 1 u
+        (by omega) huLeft hp hI hTang
+    have hVcut : v ≤ (N.Vfloor n u).toNat :=
+      (hViff v hv).mp hUnder
+    have hVcutInt : (v : ℤ) ≤ N.Vfloor n u :=
+      (weighted_nat_le_toNat_iff v (by omega) _).mp hVcut
+    have hsum : u + v ≤ N.h := by
+      have hShift' : N.Vfloor n u + (u : ℤ) ≤
+          N.Vfloor n 1 + 1 := by omega
+      have hsumInt : (u : ℤ) + v ≤ (N.h : ℤ) := by omega
+      exact_mod_cast hsumInt
+    exact Or.inl ⟨huLeft, hsum⟩
+  · have huRight : u4 < u := by omega
+    have hu0 : u4 + 1 ≤ u := by omega
+    have hVanti :=
+      weightedVfloor_antitone_of_OffInv_BoxAt n N (u4 + 1) u
+        (by omega) huw hu0 hp hI hBox
+    have hVantiNat :
+        (N.Vfloor n u).toNat ≤ (N.Vfloor n (u4 + 1)).toNat := by
+      omega
+    have hVcut : v ≤ v5 := by
+      have hvcut := (hViff v hv).mp hUnder
+      rw [hV5] at hVantiNat
+      omega
+    have hsum : u + v ≤ N.w := by
+      by_contra hbad
+      let v0 : ℕ := N.w + 1 - u
+      have hv0pos : 1 ≤ v0 := by
+        dsimp [v0]
+        omega
+      have hv0le : v0 ≤ N.h := by
+        dsimp [v0]
+        omega
+      have hv0v : v0 ≤ v := by
+        dsimp [v0]
+        omega
+      have hv0mem : v0 ∈ Finset.Icc (1 : ℕ) N.h :=
+        Finset.mem_Icc.mpr ⟨hv0pos, hv0le⟩
+      have hRightDiag : N.H N.w 1 ≤ N.H u v0 := by
+        have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
+        have hsumT :
+            2 * (((u4 + 1 : ℕ) : ℤ) + N.c1) ≤
+              ((u : ℤ) + N.c1) + ((N.w : ℤ) + N.c1) := by
+          exact_mod_cast (by omega : 2 * (u4 + 1) ≤ u + N.w)
+        have hmult := mul_le_mul_of_nonneg_left hsumT hD0
+        have hvertex :
+            ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+                (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
+              (N.F.D : ℤ) *
+                (((u : ℤ) + N.c1) + ((N.w : ℤ) + N.c1)) := by
+          nlinarith [hmult, hRightVertex]
+        have hDiag :=
+          weightedDiag_H_monoOn_right N (N.w + 1) u N.w
+            (by omega) (by omega) hvertex
+        have hWsub : (N.w + 1) - N.w = 1 := by omega
+        have hv0eq : (N.w + 1) - u = v0 := by
+          dsimp [v0]
+          omega
+        have hline : N.H N.w ((N.w + 1) - N.w) ≤
+            N.H u ((N.w + 1) - u) := hDiag
+        rw [hWsub, hv0eq] at hline
+        exact hline
+      have hOutside : (n : ℤ) < N.H u v0 :=
+        lt_of_lt_of_le hRightBase hRightDiag
+      have hVcut' : v ≤ (N.Vfloor n u).toNat :=
+        (hViff v hv).mp hUnder
+      have hNotCut : ¬ v0 ≤ (N.Vfloor n u).toNat := by
+        intro hcut
+        have hFeasible := (hViff v0 hv0mem).mpr hcut
+        omega
+      exact (hNotCut (le_trans hv0v hVcut')).elim
+    exact Or.inr ⟨huRight, hVcut, hsum⟩
+
+
 end Sladkey
 end DirichletDivisor
