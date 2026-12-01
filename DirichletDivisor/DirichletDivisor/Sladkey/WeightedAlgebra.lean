@@ -36,14 +36,21 @@ def sub (a b : Moment6) : Moment6 :=
 
 end Moment6
 
-/-- `p1(q,c) = sum_{j=1}^q (j+c)`, in the closed form used by Python. -/
+/--
+The first shifted power sum.  The binomial form is the exact closed form
+`q*c + q*(q+1)/2`, written without a truncated natural division.
+-/
 def weightedP1 (q c : ℕ) : ℕ :=
-  q * c + q * (q + 1) / 2
+  q * c + (q + 1).choose 2
 
-/-- `p2(q,c) = sum_{j=1}^q (j+c)^2`, in the closed form used by Python. -/
+/--
+The second shifted power sum.  This is
+`q*c^2 + 2*c*choose(q+1,2) + 2*choose(q+1,3) + choose(q+1,2)`,
+an exact division-free form of the Python square-sum formula.
+-/
 def weightedP2 (q c : ℕ) : ℕ :=
-  q * c * c + c * q * (q + 1) +
-    q * (q + 1) * (2 * q + 1) / 6
+  q * c * c + 2 * c * (q + 1).choose 2 +
+    2 * (q + 1).choose 3 + (q + 1).choose 2
 
 /--
 Moments on `{(u,v): u=r+d, v=s, r,s≥1, r+s≤L+1}`.
