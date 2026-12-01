@@ -868,10 +868,14 @@ theorem weightedTop_diagonalLine_le_quotient
     (hyMin : yMin = n / xMax) :
     yMin + xMax - x ≤ n / x := by
   have hline : yMin + xMax - x = yMin + (xMax - x) := by omega
+  have hXsub : (xMax - x) + x = xMax :=
+    Nat.sub_add_cancel hxMax
+  have hYsub : (yMin - x) + x =
+      yMin := Nat.sub_add_cancel (le_trans hxMax hroot)
   have hnonneg : 0 ≤ (xMax - x) * (yMin - x) := by positivity
   have hprod : x * (yMin + xMax - x) ≤ xMax * yMin := by
     rw [hline]
-    nlinarith
+    nlinarith [hXsub, hYsub, hnonneg]
   have htop : xMax * yMin ≤ n := by
     rw [hyMin]
     have hdiv := Nat.div_mul_le_self n xMax
@@ -900,15 +904,13 @@ theorem weightedS1_add_weightedS2_add_weightedS3_eq_sqrtHalfRegion
       ∑ x ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
         ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
           ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
-  have hsqrt : 0 < Nat.sqrt n := Nat.sqrt_pos.mpr hn
   have hroot : Nat.sqrt n ≤ n / Nat.sqrt n :=
     weightedTop_sqrt_le_quotient n hn
-  apply weightedS1_add_weightedS2_add_weightedS3_eq_halfRegion
-    n xMin (Nat.sqrt n) (n / Nat.sqrt n) hxMinMax
-      rfl
-  · exact fun x hx => weightedTop_diagonalLine_le_quotient n
+  exact weightedS1_add_weightedS2_add_weightedS3_eq_halfRegion
+    n xMin (Nat.sqrt n) (n / Nat.sqrt n) hxMin hxMinMax rfl
+    (fun x hx => weightedTop_diagonalLine_le_quotient n
       (Nat.sqrt n) (n / Nat.sqrt n) x
-      (by omega) (Finset.mem_Icc.mp hx).2 hroot rfl
+      (by omega) (Finset.mem_Icc.mp hx).2 hroot rfl)
 
 /-- The overlap of the half-hyperbola with its reflection is the square box. -/
 theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
