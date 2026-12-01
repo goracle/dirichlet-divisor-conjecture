@@ -1093,6 +1093,22 @@ theorem weightedPolygonN_eq_two_triangle_region
   simp [col6, col7, v6, u7, f]
   ring
 
+
+/-- The two-triangle description of N is a sum of the original product weights. -/
+theorem weightedPolygonN_eq_two_triangle_productWeights
+    (n : ℕ) (N : Node) (u4 v4 u5 v5 : ℕ)
+    (hu5 : 1 < u5)
+    (hu5v6 : u5 ≤ u4 + v4) :
+    weightedPolygonN n N (polygonNMoments u4 v4 u5 v5) =
+      (∑ u ∈ Finset.Icc (1 : ℕ) (u5 - 1),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + v4 - u),
+          ((n : ℤ) + 1 - N.weightedX u v * N.weightedY u v)) +
+      (∑ u ∈ Finset.Icc u5 (u5 + v5 - 1),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (u5 + v5 - u),
+          ((n : ℤ) + 1 - N.weightedX u v * N.weightedY u v)) := by
+  rw [weightedPolygonN_eq_two_triangle_region n N u4 v4 u5 v5 hu5 hu5v6]
+  simp only [weightedNodePoint_eq_originalProduct]
+
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
     (xMin c2 a2 c4 c5 x5 : ℕ) : Moment6 :=
