@@ -114,26 +114,27 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
   have hsum : (weightedP1 q 0 : ℤ) =
       ∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ) := by
     simpa using (weightedP1_int_eq_sum q 0)
+  have hsumDiff :
+      (∑ y ∈ Finset.Icc (1 : ℕ) q,
+        (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ))) =
+      (∑ _y ∈ Finset.Icc (1 : ℕ) q, ((n : ℤ) + 1)) -
+        (∑ y ∈ Finset.Icc (1 : ℕ) q, (x : ℤ) * (y : ℤ)) := by
+    rw [Finset.sum_sub_distrib]
   calc
     (q : ℤ) * ((n : ℤ) + 1) -
         (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 =
-      (∑ _y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
-        (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ)) := by
+      ((∑ _y ∈ Finset.Icc (1 : ℕ) q, ((n : ℤ) + 1)) -
+        (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ))) := by
           calc
             _ = (q : ℤ) * ((n : ℤ) + 1) -
                   (x : ℤ) * (weightedP1 q 0 : ℤ) := by rw [hx]
             _ = _ := by rw [← hconst, hsum]
+    _ = ((∑ _y ∈ Finset.Icc (1 : ℕ) q, ((n : ℤ) + 1)) -
+          (∑ y ∈ Finset.Icc (1 : ℕ) q, (x : ℤ) * (y : ℤ))) := by
+          rw [← Finset.mul_sum]
     _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
-          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
-          calc
-            (∑ y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
-                (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ)) =
-              (∑ y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
-                (∑ y ∈ Finset.Icc (1 : ℕ) q, (x : ℤ) * (y : ℤ)) := by
-                  rw [← Finset.mul_sum]
-            _ = _ := by
-                  symm
-                  exact Finset.sum_sub_distrib
+          (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ)) :=
+          hsumDiff.symm
 
 /--
 The initial-column contribution S1 is exactly the weighted sum over all
@@ -717,11 +718,11 @@ private theorem weightedTop_interval_weight_sum
     _ = (m : ℤ) * ((n : ℤ) + 1) -
           (x : ℤ) * (weightedP1 m l : ℤ) := by
         calc
-          _ = (∑ j ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
+          _ = (∑ j ∈ Finset.Icc (1 : ℕ) m, ((n : ℤ) + 1)) -
                 (∑ j ∈ Finset.Icc (1 : ℕ) m,
                   (x : ℤ) * ((l + j : ℕ) : ℤ)) := by
-                  exact Finset.sum_sub_distrib
-          _ = (∑ j ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
+                  rw [Finset.sum_sub_distrib]
+          _ = (∑ j ∈ Finset.Icc (1 : ℕ) m, ((n : ℤ) + 1)) -
                 (x : ℤ) *
                   (∑ j ∈ Finset.Icc (1 : ℕ) m,
                     ((l + j : ℕ) : ℤ)) := by
@@ -1060,8 +1061,7 @@ theorem weightedS2_eq_diagonalSum
           (∑ k ∈ Finset.range r,
             ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
               (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
-    unfold weightedS2
-    rw [if_neg hnot]
+    simp only [weightedS2, if_neg hnot]
     rw [← hsumQ', ← hsumX']
   have hcolumn :
       (∑ k ∈ Finset.range r,
@@ -1309,12 +1309,19 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
     by_cases hzero : ell x = 0
     · have hzero' : yMin + xMax - x = 0 := by
         simpa [ell] using hzero
+      have hxle : x ≤ xMax := (Finset.mem_Icc.mp hx).2
       have hy0 : yMin = 0 := by omega
       have hxMax : x = xMax := by omega
       have hqzero : n / x = 0 := by
         rw [hxMax, ← hyMin]
         exact hy0
-      simp [head, tail, full, wt, ell, hzero, hqzero]
+      have hxpos : 0 < x := by
+        have := (Finset.mem_Icc.mp hx).1
+        omega
+      have hqzeroZ : (n : ℤ) / (x : ℤ) = 0 := by
+        rw [← Int.natCast_div hxpos.ne']
+        exact_mod_cast hqzero
+      simp [head, tail, full, wt, ell, hzero, hqzero, hqzeroZ]
     · have hellPos : 1 ≤ ell x := by omega
       have hconcat :=
         weightedTop_sum_Icc_concat 1 (ell x) (n / x - ell x)
@@ -1489,18 +1496,15 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
     exact weightedTop_natdiv_cast (m * (m + 1)) 2 P (by norm_num) hprod
   have hrow (x : ℕ) :
       (∑ y ∈ Finset.Icc (1 : ℕ) m,
-        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
+        (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ))) =
         (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
     calc
       (∑ y ∈ Finset.Icc (1 : ℕ) m,
-        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
-          (∑ _y ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
+        (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ))) =
+          (∑ _y ∈ Finset.Icc (1 : ℕ) m, ((n : ℤ) + 1)) -
             (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) m, (y : ℤ)) := by
-              calc
-                _ = (∑ _y ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
-                      (∑ y ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * (y : ℤ)) :=
-                        Finset.sum_sub_distrib
-                _ = _ := by rw [← Finset.mul_sum]
+              rw [Finset.sum_sub_distrib]
+              rw [← Finset.mul_sum]
       _ = (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
             rw [hconst, ← hP]
             ring
@@ -1521,8 +1525,8 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
               calc
                 _ = (∑ _x ∈ Finset.Icc (1 : ℕ) m,
                       (m : ℤ) * ((n : ℤ) + 1)) -
-                    (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * P) :=
-                      Finset.sum_sub_distrib
+                    (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * P) := by
+                      rw [Finset.sum_sub_distrib]
                 _ = _ := by
                   congr 1
                   calc
@@ -1532,7 +1536,7 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
                           intro x hx
                           ring
                     _ = P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
-                          rw [← Finset.mul_sum]
+                          rw [Finset.mul_sum]
       _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
             rw [← hP]
             ring_nf
