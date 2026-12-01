@@ -1433,19 +1433,20 @@ theorem weightedTopNode_inverseCoordinates
       (v : ℤ) =
         (a2 : ℤ) * N.weightedX u v +
           N.weightedY u v - (N.c2 : ℤ) := by
-  have hA : N.F.a1 = N.F.a2 + 1 := by omega
   have hInv1 := (N.weightedCoordinates_inverse u v).1
   have hInv2 := (N.weightedCoordinates_inverse u v).2
   have hF1Z : (N.F.a1 : ℤ) = (a2 : ℤ) + 1 := by exact_mod_cast hF1
   have hF2Z : (N.F.a2 : ℤ) = (a2 : ℤ) := by exact_mod_cast hF2
+  have hB1Z : (N.F.b1 : ℤ) = 1 := by exact_mod_cast hB1
+  have hB2Z : (N.F.b2 : ℤ) = 1 := by exact_mod_cast hB2
   constructor
   · have htt : N.tt u = (u : ℤ) + (N.c1 : ℤ) := rfl
-    rw [hF1Z, hB1] at hInv1
+    rw [hF1Z, hB1Z] at hInv1
     rw [htt] at hInv1
     dsimp [Node.tt, Node.ss] at hInv1
     linarith
   · have hss : N.ss v = (v : ℤ) + (N.c2 : ℤ) := rfl
-    rw [hF2Z, hB2] at hInv2
+    rw [hF2Z, hB2Z] at hInv2
     rw [hss] at hInv2
     dsimp [Node.tt, Node.ss] at hInv2
     linarith
