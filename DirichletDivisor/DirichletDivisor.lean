@@ -228,3 +228,4 @@ import DirichletDivisor.Sladkey.WeightedMomentProofs
 import DirichletDivisor.Sladkey.WeightedTriMoments
 import DirichletDivisor.Sladkey.WeightedFloorProofs
 import DirichletDivisor.Sladkey.WeightedBranchBoundary
+import DirichletDivisor.Sladkey.WeightedDiagonalGeometry
