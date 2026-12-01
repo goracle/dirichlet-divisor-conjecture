@@ -193,5 +193,89 @@ theorem no_second_strip_survival
   linarith
 
 
+
+
+/-- The wider survival constant rho <= 1/5 still leaves a uniform 4/5
+margin in the radical expression for 1 <= e <= 15/2. -/
+theorem sqrt_sub_ge_survival_wide
+    (rho e : ℝ) (hrho0 : 0 ≤ rho) (hrho : rho ≤ 1 / 5)
+    (he1 : 1 ≤ e) (he2 : e ≤ 15 / 2) :
+    (4 / 5 : ℝ) ≤ Real.sqrt e - rho * e := by
+  have he0 : 0 ≤ e := by linarith
+  have hy0 : 0 ≤ Real.sqrt e := Real.sqrt_nonneg _
+  have hy2 : Real.sqrt e ^ 2 = e := Real.sq_sqrt he0
+  have hy1 : 1 ≤ Real.sqrt e := by
+    by_contra h
+    push_neg at h
+    nlinarith
+  have hy3 : Real.sqrt e ≤ 11 / 4 := by
+    have h := Real.sqrt_le_sqrt he2
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ (15 : ℝ) / 2)]
+  have hsum : Real.sqrt e + 1 ≤ 15 / 4 := by linarith
+  have hprod : rho * (Real.sqrt e + 1) ≤ (1 / 5 : ℝ) * (15 / 4) := by
+    exact mul_le_mul hrho hsum (by positivity) (by positivity)
+  have hnonneg : 0 ≤ 1 - rho * (Real.sqrt e + 1) := by
+    norm_num at *
+    nlinarith
+  have hfactor : 0 ≤ (Real.sqrt e - 1) *
+      (1 - rho * (Real.sqrt e + 1)) :=
+    mul_nonneg (by linarith) hnonneg
+  have hidentity :
+      Real.sqrt e - rho * e =
+        (1 - rho) + (Real.sqrt e - 1) *
+          (1 - rho * (Real.sqrt e + 1)) := by
+    rw [← hy2]
+    ring
+  rw [hidentity]
+  have hbase : 1 - rho ≥ (4 / 5 : ℝ) := by linarith
+  linarith [hfactor, hbase]
+
+/-- Phi lower bound for the uniform K <= 0.4 sqrt(sqrt(P*n)) condition. -/
+theorem Phi_gt_survival_wide
+    (n P K : ℕ) (e j A : ℝ) (hP : 0 < P) (hn : 0 < n)
+    (he1 : 1 ≤ e) (he2 : e ≤ 15 / 2)
+    (hK : (K : ℝ) ≤ (2 / 5 : ℝ) *
+      Real.sqrt (Real.sqrt ((P : ℝ) * n)))
+    (hA : A = Real.sqrt (Real.sqrt ((P : ℝ) * n)) / (P : ℝ))
+    (hj : 3 + j < (4 / 5 : ℝ) * A) :
+    3 + j < Phi n P K e := by
+  have hPR : (0 : ℝ) < P := by exact_mod_cast hP
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hY : 0 < Real.sqrt (Real.sqrt ((P : ℝ) * n)) :=
+    Real.sqrt_pos.2 (Real.sqrt_pos.2 (mul_pos hPR hnR))
+  have hApos : 0 < A := by rw [hA]; positivity
+  have hrho : (K : ℝ) /
+      (2 * Real.sqrt (Real.sqrt ((P : ℝ) * n))) ≤ (1 / 5 : ℝ) := by
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
+  have hRad := sqrt_sub_ge_survival_wide
+    ((K : ℝ) / (2 * Real.sqrt (Real.sqrt ((P : ℝ) * n)))) e
+    (by positivity) hrho he1 he2
+  have hScaled := phi_ge_scaled n P K e hP hn (by linarith)
+  rw [← hA] at hScaled
+  have hmul :
+      A * (4 / 5 : ℝ) ≤
+        A * (Real.sqrt e -
+          ((K : ℝ) /
+            (2 * Real.sqrt (Real.sqrt ((P : ℝ) * n))) * e)) :=
+    mul_le_mul_of_nonneg_left hRad hApos.le
+  linarith
+
+/-- No second strip under the uniform survival constant. -/
+theorem no_second_strip_survival_wide
+    (n P K : ℕ) (e j A g : ℝ)
+    (hP : 0 < P) (hn : 0 < n)
+    (he1 : 1 ≤ e) (he2 : e ≤ 15 / 2)
+    (hK : (K : ℝ) ≤ (2 / 5 : ℝ) *
+      Real.sqrt (Real.sqrt ((P : ℝ) * n)))
+    (hA : A = Real.sqrt (Real.sqrt ((P : ℝ) * n)) / (P : ℝ))
+    (hj : 3 + j < (4 / 5 : ℝ) * A)
+    (hg : -3 - j < g)
+    (hfire : g ≤ -Phi n P K e) :
+    False := by
+  have hPhi := Phi_gt_survival_wide n P K e j A hP hn he1 he2 hK hA hj
+  linarith
+
+
 end Sladkey
 end DirichletDivisor
