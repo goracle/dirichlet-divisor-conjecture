@@ -2436,6 +2436,266 @@ theorem weightedBranchContributions_eq_twoWedges
 
 
 
+/--
+Conditional exact correctness for a genuine SR split.
+
+The assumptions are now separated into the two geometric statements that
+the arithmetic development must establish:
+* every feasible parent point lies in one of the two child wedges;
+* the two polygon triangles are wholly feasible.
+
+Unlike an unfiltered-child argument, both child terms below retain their
+hyperbola predicates.
+-/
+theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hv5h : v5 ≤ N.h)
+    (hCover : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        N.H u v ≤ (n : ℤ) →
+          (u ≤ u4 ∧ u + v ≤ N.h) ∨
+            (u4 < u ∧ v ≤ v5 ∧ u + v ≤ N.w))
+    (hPolyLeft : ∀ u ∈ Finset.Icc (1 : ℕ) u4,
+      ∀ v ∈ Finset.Icc (1 : ℕ) (u4 + v4 - u),
+        N.H u v ≤ (n : ℤ))
+    (hPolyRight : ∀ v ∈ Finset.Icc (1 : ℕ) v5,
+      ∀ u ∈ Finset.Icc (u4 + 1) (u4 + 1 + v5 - v),
+        N.H u v ≤ (n : ℤ)) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  classical
+  let v6 : ℕ := u4 + v4
+  let u7 : ℕ := u4 + 1 + v5
+  let f : ℕ → ℕ → ℤ := fun u v => weightedPoint n N u v
+  let col : ℕ → ℤ := fun u =>
+    ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+      if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0
+  let row : ℕ → ℤ := fun v =>
+    ∑ u ∈ Finset.Icc (u4 + 1) N.w,
+      if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0
+  let leftPrefix : ℕ → ℤ := fun u =>
+    ∑ v ∈ Finset.Icc (1 : ℕ) (v6 - u), weightedPoint n N u v
+  let leftTail : ℕ → ℤ := fun u =>
+    ∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
+      if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0
+  let rightPrefix : ℕ → ℤ := fun v =>
+    ∑ u ∈ Finset.Icc (u4 + 1) (u7 - v), weightedPoint n N u v
+  let rightTail : ℕ → ℤ := fun v =>
+    ∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
+      if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0
+
+  have hv6h' : v6 ≤ N.h := by dsimp [v6]; omega
+  have hu7w' : u7 ≤ N.w := by dsimp [u7]; omega
+
+  have hLeftColumn (u : ℕ) (hu : u ∈ Finset.Icc (1 : ℕ) u4) :
+      col u = leftPrefix u + leftTail u := by
+    have hCoverColumn :
+        ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+          N.H u v ≤ (n : ℤ) → v ≤ N.h - u := by
+      intro v hv hH
+      rcases hCover u (by
+        simp only [Finset.mem_Icc]
+        exact ⟨(Finset.mem_Icc.mp hu).1, le_trans (Finset.mem_Icc.mp hu).2
+          (by omega)⟩) v hv hH with hleft | hright
+      · omega
+      · omega
+    have hsplit := weightedTop_filtered_column_split n N u v6
+      (Finset.mem_Icc.mp hu).1 hv6h'
+      (by
+        intro v hv
+        exact hPolyLeft u hu v (by simpa [v6] using hv))
+      hCoverColumn
+    simpa [col, leftPrefix, leftTail] using hsplit
+
+  have hLeft :
+      (∑ u ∈ Finset.Icc (1 : ℕ) u4, col u) =
+        (∑ u ∈ Finset.Icc (1 : ℕ) u4, leftPrefix u) +
+          Node.weightedRegionSpec n (N.child1 u4 v6) := by
+    calc
+      (∑ u ∈ Finset.Icc (1 : ℕ) u4, col u) =
+          ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+            (leftPrefix u + leftTail u) := by
+              apply Finset.sum_congr rfl
+              intro u hu
+              exact hLeftColumn u hu
+      _ = (∑ u ∈ Finset.Icc (1 : ℕ) u4, leftPrefix u) +
+            ∑ u ∈ Finset.Icc (1 : ℕ) u4, leftTail u := by
+              rw [Finset.sum_add_distrib]
+      _ = _ := by
+        have hChild :=
+          weightedChild1Region_eq_parentFilteredStrip n N u4 v6
+            hv6h' (by dsimp [v6]; omega)
+        rw [← hChild]
+        rfl
+
+  have hRightRow (v : ℕ) (hv : v ∈ Finset.Icc (1 : ℕ) v5) :
+      row v = rightPrefix v + rightTail v := by
+    have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+    have hv5' : v ≤ v5 := (Finset.mem_Icc.mp hv).2
+    have hCoverRow :
+        ∀ u ∈ Finset.Icc (u4 + 1) N.w,
+          N.H u v ≤ (n : ℤ) → u ≤ N.w - v := by
+      intro u hu hH
+      have hvParent : v ∈ Finset.Icc (1 : ℕ) N.h :=
+        Finset.mem_Icc.mpr ⟨hv1, le_trans hv5' hv5h⟩
+      rcases hCover u (Finset.mem_Icc.mpr (Finset.mem_Icc.mp hu))
+          v hvParent hH with hleft | hright
+      · omega
+      · omega
+    have hsplit := weightedTop_filtered_row_split n N v u4 u7
+      hv1 (by dsimp [u7]; omega)
+      (by
+        intro u hu
+        exact hPolyRight v hv u (by simpa [u7] using hu))
+      hCoverRow
+    simpa [row, rightPrefix, rightTail] using hsplit
+
+  have hRight :
+      (∑ v ∈ Finset.Icc (1 : ℕ) v5, row v) =
+        (∑ v ∈ Finset.Icc (1 : ℕ) v5, rightPrefix v) +
+          Node.weightedRegionSpec n (N.child2 u7 v5) := by
+    calc
+      (∑ v ∈ Finset.Icc (1 : ℕ) v5, row v) =
+          ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+            (rightPrefix v + rightTail v) := by
+              apply Finset.sum_congr rfl
+              intro v hv
+              exact hRightRow v hv
+      _ = (∑ v ∈ Finset.Icc (1 : ℕ) v5, rightPrefix v) +
+            ∑ v ∈ Finset.Icc (1 : ℕ) v5, rightTail v := by
+              rw [Finset.sum_add_distrib]
+      _ = _ := by
+        have hChild :=
+          weightedChild2Region_eq_parentFilteredStrip n N u7 v5
+            hu7w' (by dsimp [u7]; omega)
+        rw [← hChild]
+        rfl
+
+  have hRightTailZero :
+      (∑ v ∈ Finset.Icc (v5 + 1) N.h, row v) = 0 := by
+    apply Finset.sum_eq_zero
+    intro v hv
+    apply Finset.sum_eq_zero
+    intro u hu
+    have hnot : ¬ N.H u v ≤ (n : ℤ) := by
+      intro hH
+      have hvParent : v ∈ Finset.Icc (1 : ℕ) N.h :=
+        Finset.mem_Icc.mpr ⟨by omega, (Finset.mem_Icc.mp hv).2⟩
+      rcases hCover u (Finset.mem_Icc.mpr (Finset.mem_Icc.mp hu))
+          v hvParent hH with hleft | hright
+      · omega
+      · omega
+    simp [hnot, row]
+
+  have hRightAll :
+      (∑ v ∈ Finset.Icc (1 : ℕ) N.h, row v) =
+        ∑ v ∈ Finset.Icc (1 : ℕ) v5, row v := by
+    have hconcat := weightedTop_sum_Icc_concat 1 v5 (N.h - v5)
+      (by omega) row
+    have hEnd : v5 + (N.h - v5) = N.h :=
+      Nat.add_sub_of_le hv5h
+    rw [hEnd] at hconcat
+    calc
+      (∑ v ∈ Finset.Icc (1 : ℕ) N.h, row v) =
+          (∑ v ∈ Finset.Icc (1 : ℕ) v5, row v) +
+            (∑ v ∈ Finset.Icc (v5 + 1) N.h, row v) := hconcat.symm
+      _ = _ := by rw [hRightTailZero]; simp
+
+  have hSplitColumns :
+      Node.weightedRegionSpec n N =
+        (∑ u ∈ Finset.Icc (1 : ℕ) u4, col u) +
+          (∑ u ∈ Finset.Icc (u4 + 1) N.w, col u) := by
+    rw [weightedRegionSpec_eq_columns]
+    have hconcat := weightedTop_sum_Icc_concat 1 u4 (N.w - u4)
+      (by omega) col
+    have hEnd : u4 + (N.w - u4) = N.w :=
+      Nat.add_sub_of_le (by omega)
+    rw [hEnd] at hconcat
+    exact hconcat.symm
+
+  have hSwapRight :
+      (∑ u ∈ Finset.Icc (u4 + 1) N.w,
+        ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) =
+      ∑ v ∈ Finset.Icc (1 : ℕ) N.h, row v := by
+    rw [Finset.sum_comm]
+
+  have hPolyRightRows :
+      (∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + 1 + v5 - u),
+          weightedPoint n N u v) =
+      ∑ v ∈ Finset.Icc (1 : ℕ) v5, rightPrefix v := by
+    have hCols :
+        triSum v5 u4 f =
+          ∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5),
+            ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + v5 + 1 - u),
+              f u v := by
+      simpa [f] using (weightedTop_triSum_eq_columns v5 u4 f)
+    have hRows :
+        triSum v5 u4 f =
+          ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+            ∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5 + 1 - v),
+              f u v := by
+      simpa [f] using (weightedTop_triSum_eq_rows v5 u4 f)
+    calc
+      (∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + 1 + v5 - u),
+          weightedPoint n N u v) = triSum v5 u4 f := by
+            rw [hCols]
+            apply Finset.sum_congr rfl
+            intro u hu
+            apply Finset.sum_congr rfl
+            intro v hv
+            simp [f, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+      _ = _ := by
+        rw [hRows]
+        apply Finset.sum_congr rfl
+        intro v hv
+        apply Finset.sum_congr rfl
+        intro u hu
+        have hupper : u4 + v5 + 1 - v = u7 - v := by
+          dsimp [u7]
+          omega
+        simp [rightPrefix, f, hupper]
+
+  have hPoly :
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) =
+        (∑ u ∈ Finset.Icc (1 : ℕ) u4, leftPrefix u) +
+          (∑ v ∈ Finset.Icc (1 : ℕ) v5, rightPrefix v) := by
+    have hTriangles :=
+      weightedPolygonN_eq_two_triangle_region n N u4 v4 (u4 + 1) v5
+        (by omega) (by omega)
+    rw [hTriangles, hPolyRightRows]
+    rfl
+
+  calc
+    Node.weightedRegionSpec n N =
+        (∑ u ∈ Finset.Icc (1 : ℕ) u4, col u) +
+          (∑ u ∈ Finset.Icc (u4 + 1) N.w, col u) := hSplitColumns
+    _ = (∑ u ∈ Finset.Icc (1 : ℕ) u4, col u) +
+          (∑ v ∈ Finset.Icc (1 : ℕ) N.h, row v) := by
+            rw [hSwapRight]
+    _ = (∑ u ∈ Finset.Icc (1 : ℕ) u4, col u) +
+          (∑ v ∈ Finset.Icc (1 : ℕ) v5, row v) := by
+            rw [hRightAll]
+    _ = ((∑ u ∈ Finset.Icc (1 : ℕ) u4, leftPrefix u) +
+          Node.weightedRegionSpec n (N.child1 u4 v6)) +
+        ((∑ v ∈ Finset.Icc (1 : ℕ) v5, rightPrefix v) +
+          Node.weightedRegionSpec n (N.child2 u7 v5)) := by
+            rw [hLeft, hRight]
+    _ = weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+          Node.weightedRegionSpec n (N.child1 u4 v6) +
+          Node.weightedRegionSpec n (N.child2 u7 v5) := by
+            rw [hPoly]
+            ring
+
+
+
 
 /--
 The top weighted polygon M is the sum of two original-coordinate strips.
