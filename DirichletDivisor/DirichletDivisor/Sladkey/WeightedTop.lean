@@ -1827,10 +1827,12 @@ theorem weightedTopNode_pointBounds
       ((a2 : ℤ) + 1) * (x2 : ℤ) + (y2 : ℤ) - (c5 : ℤ) := by
     rw [hW, Nat.cast_sub hWpos]
     push_cast
+    ring
   have hHZ : (N.h : ℤ) =
       (a2 : ℤ) * (x5 : ℤ) + (y5 : ℤ) - (c2 : ℤ) := by
     rw [hH, Nat.cast_sub hHpos]
     push_cast
+    ring
   have hu1 : (1 : ℤ) ≤ (u : ℤ) := by
     exact_mod_cast (Finset.mem_Icc.mp hu).1
   have huW : (u : ℤ) ≤ (N.w : ℤ) := by
@@ -1845,7 +1847,7 @@ theorem weightedTopNode_pointBounds
     have heq :
         (c5 : ℤ) - (c2 : ℤ) + 1 - (N.h : ℤ) =
           (x5 : ℤ) + 1 := by
-      rw [hC2Z, hC1Z, hHZ, hC2form, hC5form]
+      rw [hHZ, hC2form, hC5form]
       push_cast
       ring
     omega
@@ -1855,7 +1857,7 @@ theorem weightedTopNode_pointBounds
     have heq :
         (c5 : ℤ) - (c2 : ℤ) + (N.w : ℤ) - 1 =
           (x2 : ℤ) - 1 := by
-      rw [hC2Z, hC1Z, hWZ, hC2form]
+      rw [hWZ, hC2form]
       push_cast
       ring
     omega
@@ -1871,7 +1873,7 @@ theorem weightedTopNode_pointBounds
     have heq :
         (c2 : ℤ) - (a2 : ℤ) * N.weightedX u v + (N.h : ℤ) =
           (a2 : ℤ) * ((x5 : ℤ) - N.weightedX u v) + (y5 : ℤ) := by
-      rw [hHZ, hC2Z, hC2form]
+      rw [hHZ, hC2form]
       push_cast
       ring
     omega
@@ -1887,12 +1889,12 @@ theorem weightedTopNode_pointBounds
     have heq :
         (c5 : ℤ) - ((a2 : ℤ) + 1) * N.weightedX u v + (N.w : ℤ) =
           ((a2 : ℤ) + 1) * ((x2 : ℤ) - N.weightedX u v) + (y2 : ℤ) := by
-      rw [hWZ, hC1Z, hC5form]
+      rw [hWZ, hC5form]
       push_cast
       ring
     omega
-  exact ⟨by simpa [hX] using hxlo,
-    by simpa [hX] using hxhi,
+  exact ⟨by simpa [hX, hC1Z, hC2Z] using hxlo,
+    by simpa [hX, hC1Z, hC2Z] using hxhi,
     hyOldLo, hyOldHi, hyNewLo, hyNewHi⟩
 
 
@@ -1976,7 +1978,6 @@ theorem weightedTopPoint_eq_productWeight
     weightedTopPoint n xMin c2 a2 u v =
       (n : ℤ) + 1 - weightedTopX xMin u * weightedTopY xMin c2 a2 u v := by
   simp [weightedTopPoint, weightedTopX, weightedTopY]
-  ring
 
 
 
@@ -2022,7 +2023,9 @@ theorem weightedTop_triSum_eq_productStrip
               (B (xlo + r) : ℤ) =
                 (c2 : ℤ) - (a2 : ℤ) * ((xlo + r : ℕ) : ℤ) := by
             dsimp [B]
-            exact_mod_cast (Nat.cast_sub hbase_x)
+            rw [Nat.cast_sub hbase_x]
+            push_cast
+            ring
           have hX :
               weightedTopX xMin (r + 1 + d) = (xlo + r : ℕ) := by
             simp [weightedTopX, xlo]
@@ -2435,7 +2438,6 @@ theorem weightedBranchContributions_eq_parentStrips
         N.w - (u4 + 1 + v5) := rfl
   rw [hpoly, hleft, hright, hchild1height, hchild2width]
   simp [Nat.add_sub_cancel_left]
-  ring
 
 
 
@@ -2502,7 +2504,7 @@ theorem weightedBranchContributions_eq_twoWedges
             f u v := by
     have hcols :
         triSum v5 u4 f = B := by
-      simpa [B, f] using
+      simpa [B, f, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
         (weightedTop_triSum_eq_columns v5 u4 f)
     rw [← hcols, weightedTop_triSum_eq_rows]
     apply Finset.sum_congr rfl
@@ -2627,7 +2629,6 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
           weightedChild1Region_eq_parentFilteredStrip n N u4 v6
             hv6h' (by dsimp [v6]; omega)
         rw [← hChild]
-        rfl
 
   have hRightRow (v : ℕ) (hv : v ∈ Finset.Icc (1 : ℕ) v5) :
       row v = rightPrefix v + rightTail v := by
@@ -2758,8 +2759,9 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
         intro u hu
         have hupper : u4 + v5 - v + 1 = u7 - v := by
           dsimp [u7]
+          have hvle : v ≤ v5 := (Finset.mem_Icc.mp hv).2
           omega
-        simp [rightPrefix, f, hupper]
+        simp [rightPrefix, f, hupper, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
 
   have hPoly :
       weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) =
@@ -2769,7 +2771,7 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
       weightedPolygonN_eq_two_triangle_region n N u4 v4 (u4 + 1) v5
         (by omega) (by omega)
     rw [hTriangles, hPolyRightRows]
-    rfl
+    simp [leftPrefix, v6, Nat.add_assoc]
 
   calc
     Node.weightedRegionSpec n N =
