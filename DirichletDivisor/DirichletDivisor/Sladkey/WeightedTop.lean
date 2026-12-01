@@ -956,10 +956,20 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
               apply Finset.sum_congr rfl
               intro x hx
               exact hrow x
-      _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) -
+      _ = (∑ _x ∈ Finset.Icc (1 : ℕ) m,
+              (m : ℤ) * ((n : ℤ) + 1)) -
             P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
-              rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
-              simp [weightedTop_sum_Icc_one_const]
+              rw [Finset.sum_sub_distrib]
+              congr 1
+              · rfl
+              · calc
+                  (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * P) =
+                      ∑ x ∈ Finset.Icc (1 : ℕ) m, P * (x : ℤ) := by
+                        apply Finset.sum_congr rfl
+                        intro x hx
+                        ring
+                  _ = P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
+                        rw [Finset.mul_sum]
       _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
             rw [hP]
             ring
