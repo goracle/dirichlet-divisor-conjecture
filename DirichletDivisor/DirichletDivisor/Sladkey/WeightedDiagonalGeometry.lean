@@ -112,16 +112,20 @@ theorem weightedDiag_H_monoOn_right
         (N.F.D : ℤ) *
           (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) ≤ 0 := by
     linarith
-  have hprod : 0 ≤ ((u1 : ℤ) - u2) * hfactor := by
-    have hmul : 0 ≤ -((u1 : ℤ) - u2) * (-hfactor) :=
-      mul_nonneg (by linarith) (by linarith)
+  have hprod : 0 ≤
+      ((u1 : ℤ) - u2) *
+        (((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+            ((m : ℤ) + N.c1 + N.c2) -
+          (N.F.D : ℤ) *
+            (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1))) := by
+    have hmul : 0 ≤
+        -((u1 : ℤ) - u2) *
+          -(((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+              ((m : ℤ) + N.c1 + N.c2) -
+            (N.F.D : ℤ) *
+              (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1))) :=
+      mul_nonneg (by linarith) (by linarith [hfactor])
     nlinarith
-  have hdiff' := hdiff
-  rw [show
-    ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
-        ((m : ℤ) + N.c1 + N.c2) -
-      (N.F.D : ℤ) *
-        (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) = hfactor by rfl] at hdiff'
   omega
 
 /--
