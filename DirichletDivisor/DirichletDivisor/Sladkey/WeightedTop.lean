@@ -332,6 +332,106 @@ theorem weightedChild2_eq_parentStrip
           rw [hEnd]
 
 
+
+/--
+A shifted triangle in the top affine coordinates is an ordinary lattice
+strip in the original coordinates
+x = xMin-1+u, y = c2-a2*x+v.
+-/
+theorem weightedTop_triSum_eq_productStrip
+    (n xMin c2 a2 L d : ℕ)
+    (hxlo : 0 < xMin + d)
+    (hbase : ∀ x ∈ Finset.Icc (xMin + d) (xMin + d + L - 1),
+      a2 * x ≤ c2) :
+    triSum L d
+        (fun u v => weightedTopPoint n xMin c2 a2 u v) =
+      ∑ x ∈ Finset.Icc (xMin + d) (xMin + d + L - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (xMin + d + L - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  let xlo : ℕ := xMin + d
+  let B : ℕ → ℕ := fun x => c2 - a2 * x
+  let strip : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (B x + 1) (B x + (xlo + L - x)),
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  have hxlo' : 0 < xlo := by simpa [xlo] using hxlo
+  have hupper (r : ℕ) (hr : r < L) :
+      xlo + r ≤ xlo + L - 1 := by omega
+  calc
+    triSum L d (fun u v => weightedTopPoint n xMin c2 a2 u v) =
+      ∑ r ∈ Finset.range L,
+        strip (xlo + r) := by
+          unfold triSum
+          apply Finset.sum_congr rfl
+          intro r hr
+          have hxmem : xlo + r ∈ Finset.Icc xlo (xlo + L - 1) := by
+            simp only [Finset.mem_Icc]
+            constructor
+            · omega
+            · exact hupper r (Finset.mem_range.mp hr)
+          have hbase_x := hbase (xlo + r) hxmem
+          have hbcast :
+              (B (xlo + r) : ℤ) =
+                (c2 : ℤ) - (a2 : ℤ) * ((xlo + r : ℕ) : ℤ) := by
+            dsimp [B]
+            exact_mod_cast (Nat.cast_sub hbase_x)
+          have hX :
+              weightedTopX xMin (r + 1 + d) = (xlo + r : ℕ) := by
+            simp [weightedTopX, xlo]
+            push_cast
+            ring
+          have hY (v : ℕ) :
+              weightedTopY xMin c2 a2 (r + 1 + d) v =
+                (B (xlo + r) + v : ℕ) := by
+            simp only [weightedTopY, Nat.cast_add]
+            push_cast
+            rw [hbcast]
+            dsimp [xlo]
+            ring
+          have hpoint (v : ℕ) :
+              weightedTopPoint n xMin c2 a2 (r + 1 + d) v =
+                (n : ℤ) + 1 -
+                  ((xlo + r : ℕ) : ℤ) *
+                    ((B (xlo + r) + v : ℕ) : ℤ) := by
+            rw [weightedTopPoint_eq_productWeight, hX, hY]
+          have hinner :
+              (∑ s ∈ Finset.range (L - r),
+                weightedTopPoint n xMin c2 a2 (r + 1 + d) (s + 1)) =
+              strip (xlo + r) := by
+            calc
+              _ = ∑ v ∈ Finset.Icc (1 : ℕ) (L - r),
+                    weightedTopPoint n xMin c2 a2 (r + 1 + d) v :=
+                weightedTop_sum_range_shift 1 (L - r) (by omega)
+                  (fun v => weightedTopPoint n xMin c2 a2 (r + 1 + d) v)
+              _ = ∑ v ∈ Finset.Icc (1 : ℕ) (L - r),
+                    ((n : ℤ) + 1 -
+                      ((xlo + r : ℕ) : ℤ) *
+                        ((B (xlo + r) + v : ℕ) : ℤ)) := by
+                  apply Finset.sum_congr rfl
+                  intro v hv
+                  exact hpoint v
+              _ = ∑ y ∈ Finset.Icc (B (xlo + r) + 1)
+                    (B (xlo + r) + (L - r)),
+                    ((n : ℤ) + 1 -
+                      ((xlo + r : ℕ) : ℤ) * (y : ℤ)) :=
+                  (weightedTop_sum_Icc_shift (B (xlo + r)) (L - r)
+                    (fun y => (n : ℤ) + 1 -
+                      ((xlo + r : ℕ) : ℤ) * (y : ℤ))).symm
+              _ = strip (xlo + r) := by
+                  dsimp [strip]
+                  congr 1
+                  congr 1
+                  simp [xlo]
+          simpa using hinner
+    _ = ∑ x ∈ Finset.Icc xlo (xlo + L - 1), strip x :=
+      weightedTop_sum_range_shift xlo L hxlo' strip
+    _ = ∑ x ∈ Finset.Icc (xMin + d) (xMin + d + L - 1),
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (xMin + d + L - x)),
+            ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+      simp [strip, B, xlo]
+
 /--
 The weighted sum on an interval above a lower bound has the exact
 quadratic endpoint formula used in S3.
