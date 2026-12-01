@@ -489,6 +489,7 @@ theorem weightedS2_eq_diagonalSum
   let r : ℕ := xMax - xMin + 1
   let Q : ℕ := yMin + r - 1
   have hQ : r ≤ Q + 1 := by dsimp [Q]; omega
+  have hnot : ¬ xMax < xMin := by omega
   have hsumQ :
       (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) =
         (r : ℤ) * (Q : ℤ) - (r * (r - 1) / 2 : ℕ) :=
@@ -546,7 +547,7 @@ theorem weightedS2_eq_diagonalSum
           (∑ k ∈ Finset.range r,
             ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
               (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
-    simp [weightedS2, h, r, Q]
+    simp [weightedS2, hnot, r, Q]
     rw [← hsumQ, ← hsumX]
   have hcolumn :
       (∑ k ∈ Finset.range r,
