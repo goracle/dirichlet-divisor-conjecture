@@ -2318,5 +2318,30 @@ theorem weightedTerminalChoice_eq_regionSpec_of_boundary
 
 
 
+/--
+The smaller-axis fallback is also exact under the boundary invariant:
+it selects the same terminal-column or terminal-row closed form proved
+above, according to which axis is shorter.
+-/
+theorem weightedFallback_eq_regionSpec_of_boundary
+    (n : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1))
+    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    weightedFallback n N = Node.weightedRegionSpec n N := by
+  have hBoth :=
+    weightedTerminalFormulas_eq_regionSpec_of_boundary n N
+      hp hq hI hBox hBox' hTop hRight
+  unfold weightedFallback
+  split_ifs
+  · exact hBoth.1
+  · exact hBoth.2
+
+
+
 end Sladkey
 end DirichletDivisor
