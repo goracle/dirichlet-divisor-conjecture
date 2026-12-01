@@ -195,17 +195,18 @@ theorem rightStart_lineage_g_le_and_K_bound
   · intro j hj
     by_cases hj0 : j = 0
     · subst j
+      have hp0D : (N 0).F.p = (postStrip n P).F.D := by
+        rw [hN0]
+        simp [Node.child2, Farey.rightChild_p]
       have hK0nat : (N 0).F.K ≤ 2 * (N 0).F.p := by
         rw [hN0]
         let F := (postStrip n P).F
         change F.rightChild.K ≤ 2 * F.rightChild.p
         rw [F.rightChild_K, F.rightChild_p, F.D_eq]
         omega
+      rw [hp0D] at hK0nat
       have hK0 := entry_K_le_of_parent_kappa n
         (postStrip n P).F.D (N 0).F.K hD hK0nat hκ'
-      have hp0D : (N 0).F.p = (postStrip n P).F.D := by
-        rw [hN0]
-        simp [Node.child2, Farey.rightChild_p]
       simpa [hp0D] using hK0
     · have hj1 : 1 ≤ j := by omega
       have hsurvj := hsurv j hj1 hj
@@ -221,12 +222,17 @@ theorem rightStart_lineage_g_le_and_K_bound
     by_cases hj0 : j = 0
     · subst j
       have hX5 : 5 ≤ X := by exact_mod_cast hX5r
-      norm_num
-      nlinarith
+      have hdepth : (3 : ℝ) < (4 / 5 : ℝ) * X := by
+        nlinarith
+      simpa [hXdef, Xof] using hdepth
     · have hj1 : 1 ≤ j := by omega
       have hsurvj := hsurv j hj1 hj
       have hX5 : 5 ≤ X := by exact_mod_cast hX5r
-      exact survival_depth_margin_wide X j hX5 hsurvj
+      have hjbound : (j : ℝ) ≤ (1613 / 10000 : ℝ) * X := by
+        rw [hk j] at hsurvj
+        linarith [hk0]
+      have hdepth := survival_depth_margin_wide X (j : ℝ) hX5 hjbound
+      simpa [hXdef, Xof] using hdepth
 
 /-- Backwards-compatible scalar projection of the strengthened lineage theorem. -/
 theorem rightStart_lineage_g_le
