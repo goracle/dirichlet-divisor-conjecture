@@ -100,7 +100,7 @@ theorem weightedColU1_eq_sum (n : ℕ) (N : Node) :
               ((j : ℤ) + (N.c2 : ℤ)) ^ 2)
           - (N.F.K : ℤ) * ((N.c1 : ℤ) + 1) *
             (∑ j ∈ Finset.Icc (1 : ℕ) N.h,
-              ((j : ℤ) + (N.c2 : ℤ)) := by
+              ((j : ℤ) + (N.c2 : ℤ))) := by
           ring
     _ = ∑ i ∈ Finset.Icc (1 : ℕ) N.h,
         ((n : ℤ) + 1
