@@ -976,6 +976,105 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
   rw [weightedDiagonalSquare, htri]
   simpa [m, P] using hbox.symm
 
+
+
+/--
+A shifted triangular sum can be written column-by-column.  Its u-coordinates
+run from d+1 through d+L, and the column at u has v from 1 through d+L+1-u.
+-/
+private theorem weightedTop_triSum_eq_columns
+    (L d : ℕ) (f : ℕ → ℕ → ℤ) :
+    triSum L d f =
+      ∑ u ∈ Finset.Icc (d + 1) (d + L),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (d + L + 1 - u), f u v := by
+  unfold triSum
+  let col : ℕ → ℤ := fun u =>
+    ∑ v ∈ Finset.Icc (1 : ℕ) (d + L + 1 - u), f u v
+  calc
+    (∑ r ∈ Finset.range L,
+      ∑ s ∈ Finset.range (L - r), f (r + 1 + d) (s + 1)) =
+      ∑ r ∈ Finset.range L, col (d + 1 + r) := by
+        apply Finset.sum_congr rfl
+        intro r hr
+        have hrl : r < L := Finset.mem_range.mp hr
+        have hupper :
+            1 + (L - r) - 1 = d + L + 1 - (d + 1 + r) := by omega
+        have hinner := weightedTop_sum_range_shift 1 (L - r)
+          (by omega) (f (d + 1 + r))
+        have hcomm : r + 1 + d = d + 1 + r := by omega
+        rw [hcomm]
+        simpa [col, Nat.add_comm, hupper] using hinner
+    _ = ∑ u ∈ Finset.Icc (d + 1) (d + L), col u := by
+      have hshift :=
+        weightedTop_sum_range_shift (d + 1) L (by omega) col
+      have hend : d + 1 + L - 1 = d + L := by omega
+      simpa [hend] using hshift
+
+/--
+The signed triangle formula for polygon N cancels on the common columns:
+the remaining region is the disjoint union of a left triangle and a right
+triangle in the original local (u,v)-coordinates.
+-/
+theorem weightedPolygonN_eq_two_triangle_region
+    (n : ℕ) (N : Node) (u4 v4 u5 v5 : ℕ)
+    (hu5 : 1 < u5)
+    (hu5v6 : u5 ≤ u4 + v4) :
+    weightedPolygonN n N (polygonNMoments u4 v4 u5 v5) =
+      (∑ u ∈ Finset.Icc (1 : ℕ) (u5 - 1),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + v4 - u),
+          weightedPoint n N u v) +
+      (∑ u ∈ Finset.Icc u5 (u5 + v5 - 1),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (u5 + v5 - u),
+          weightedPoint n N u v) := by
+  let v6 : ℕ := u4 + v4
+  let u7 : ℕ := u5 + v5
+  let f : ℕ → ℕ → ℤ := fun u v => weightedPoint n N u v
+  let col6 : ℕ → ℤ := fun u =>
+    ∑ v ∈ Finset.Icc (1 : ℕ) (v6 - u), f u v
+  let col7 : ℕ → ℤ := fun u =>
+    ∑ v ∈ Finset.Icc (1 : ℕ) (u7 - u), f u v
+  have hL0 :
+      triSum (v6 - 1) 0 f =
+        ∑ u ∈ Finset.Icc (1 : ℕ) (v6 - 1), col6 u := by
+    rw [weightedTop_triSum_eq_columns]
+    simp [col6, v6]
+  have hL1 :
+      triSum (v6 - u5) (u5 - 1) f =
+        ∑ u ∈ Finset.Icc u5 (v6 - 1), col6 u := by
+    rw [weightedTop_triSum_eq_columns]
+    have hupper : (u5 - 1) + (v6 - u5) = v6 - 1 := by omega
+    simp only [Nat.add_sub_cancel_left]
+    rw [hupper]
+    simp [col6, v6]
+  have hL2 :
+      triSum (u7 - u5) (u5 - 1) f =
+        ∑ u ∈ Finset.Icc u5 (u7 - 1), col7 u := by
+    rw [weightedTop_triSum_eq_columns]
+    have hupper : (u5 - 1) + (u7 - u5) = u7 - 1 := by omega
+    rw [hupper]
+    simp [col7, u7]
+  have hsplit :
+      (∑ u ∈ Finset.Icc (1 : ℕ) (u5 - 1), col6 u) +
+        (∑ u ∈ Finset.Icc u5 (v6 - 1), col6 u) =
+      ∑ u ∈ Finset.Icc (1 : ℕ) (v6 - 1), col6 u := by
+    have hstart : (u5 - 1) + 1 = u5 :=
+      Nat.sub_add_cancel (by omega)
+    have hend : (u5 - 1) + (v6 - u5) = v6 - 1 := by omega
+    have h := weightedTop_sum_Icc_concat 1 (u5 - 1) (v6 - u5)
+      (by omega) col6
+    rw [hstart, hend] at h
+    exact h
+  have hsigned :
+      weightedPolygonN n N (polygonNMoments u4 v4 u5 v5) =
+        triSum (v6 - 1) 0 f -
+          triSum (v6 - u5) (u5 - 1) f +
+          triSum (u7 - u5) (u5 - 1) f := by
+    simpa [v6, u7, f] using
+      weightedPolygonN_eq_signed_triMomentSums n N u4 v4 u5 v5
+  rw [hsigned, hL0, hL1, hL2, ← hsplit]
+  simp [col6, col7, v6, u7]
+  ring
+
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
     (xMin c2 a2 c4 c5 x5 : ℕ) : Moment6 :=
