@@ -1924,5 +1924,90 @@ theorem weightedPostStrip_edges_of_rowNoSecond_columnNoStrip
 
 
 
+/--
+Weighted branch correctness for a node on a left-child spine. The left
+spine's one-strip theorem proves the post-strip top edge. The opposite
+right edge is immediate when the first row strip did not fire.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_leftSpine
+    (n : ℕ) (N : Node) (NL : ℕ → Node) (m j : ℕ)
+    (S : IsLeftSpine n NL m) (hj : j ≤ m)
+    (hn : 0 < n) (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hBoxPost : ∀ k, k ≤ m → BoxAt' n (postStrip n (NL k)))
+    (e0 : eps1 n (NL 0) ≤ 13 / 2)
+    (g0 : -3 < gOf n (NL 0))
+    (hK : ∀ k, k ≤ m →
+      ((NL k).F.K : ℝ) ≤
+        (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NL k).F.p : ℝ) * n)))
+    (hA : ∀ k, k ≤ m → 3 + (k : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL k).F.p : ℝ) * n)) /
+          ((NL k).F.p : ℝ)))
+    (hNoRow : ¬ N.H N.w 1 ≤ (n : ℤ))
+    (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  have hTop :=
+    weightedLeftSpine_topOutside n NL m j S hj hn e0 g0 hBoxPost hK hA
+  have hRight :=
+    weightedPostStrip_rightOutside_of_noRowStrip n N
+      (by exact (S.wpos j hj)) hNoRow
+  have hhp : OffInv n N := hI
+  exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
+    n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+    hp hq hhp hBox hBox' hTop hRight
+
+/--
+Mirror weighted branch correctness for a node on a right-child spine. The
+right spine proves the post-strip right edge; the opposite top edge is
+immediate when the first column strip did not fire.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_rightSpine
+    (n : ℕ) (N : Node) (NR : ℕ → Node) (m j : ℕ)
+    (S : IsRightSpine n NR m) (hj : j ≤ m)
+    (hn : 0 < n) (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hBoxPost : ∀ k, k ≤ m → BoxAt n (postStrip n (NR k)))
+    (e0 : eps2 n (NR 0) ≤ 13 / 2)
+    (gw0 : -3 < gwOf n (NR 0))
+    (hK : ∀ k, k ≤ m →
+      ((NR k).F.K : ℝ) ≤
+        (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NR k).F.q : ℝ) * n)))
+    (hA : ∀ k, k ≤ m → 3 + (k : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR k).F.q : ℝ) * n)) /
+          ((NR k).F.q : ℝ)))
+    (hNoColumn :
+      ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ))
+    (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  have hRight :=
+    weightedRightSpine_rightOutside n NR m j S hj hn e0 gw0 hBoxPost hK hA
+  have hTop :=
+    weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
+  exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
+    n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+    hp hq hI hBox hBox' hTop hRight
+
+
+
 end Sladkey
 end DirichletDivisor
