@@ -196,6 +196,21 @@ private theorem weightedTop_p1_interval_div (l q : ℕ) (hl : l ≤ q) :
     _ = _ := by rw [weightedTop_p1_interval_twice l q hl]
 
 
+/-- Shift an interval of naturals down to the standard interval 1 through m. -/
+private theorem weightedTop_sum_Icc_shift
+    (l m : ℕ) (f : ℕ → ℤ) :
+    (∑ y ∈ Finset.Icc (l + 1) (l + m), f y) =
+      ∑ j ∈ Finset.Icc (1 : ℕ) m, f (l + j) := by
+  induction m with
+  | zero =>
+      simp
+  | succ m ih =>
+      rw [Nat.add_succ]
+      rw [Finset.sum_Icc_succ_top (by omega : l + 1 ≤ l + m + 1)]
+      rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1)]
+      rw [ih]
+      simp [Nat.add_succ]
+
 /--
 The weighted points of the left child are the parent points in the
 upper-left diagonal strip: parent-local coordinates satisfy
@@ -316,20 +331,6 @@ theorem weightedChild2_eq_parentStrip
           have hEnd : u7 - v + (N.w - u7) = N.w - v := by omega
           rw [hEnd]
 
-/-- Shift an interval of naturals down to the standard interval 1 through m. -/
-private theorem weightedTop_sum_Icc_shift
-    (l m : ℕ) (f : ℕ → ℤ) :
-    (∑ y ∈ Finset.Icc (l + 1) (l + m), f y) =
-      ∑ j ∈ Finset.Icc (1 : ℕ) m, f (l + j) := by
-  induction m with
-  | zero =>
-      simp
-  | succ m ih =>
-      rw [Nat.add_succ]
-      rw [Finset.sum_Icc_succ_top (by omega : l + 1 ≤ l + m + 1)]
-      rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1)]
-      rw [ih]
-      simp [Nat.add_succ]
 
 /--
 The weighted sum on an interval above a lower bound has the exact
