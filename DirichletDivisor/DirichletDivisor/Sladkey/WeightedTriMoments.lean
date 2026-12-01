@@ -295,7 +295,7 @@ private theorem triSum_mul_left (L d : ℕ) (c : ℤ) (f : ℕ → ℕ → ℤ) 
 The sum of a quadratic polynomial on a shifted triangle is determined
 by its six ordinary moments.
 -/
-private theorem triSum_quadratic (L d : ℕ) (A B C D E F : ℤ) :
+theorem triSum_quadratic (L d : ℕ) (A B C D E F : ℤ) :
     triSum L d (fun u v =>
       A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
         D * (u : ℤ) ^ 2 + E * ((u : ℤ) * (v : ℤ)) +
