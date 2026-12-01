@@ -2176,5 +2176,98 @@ theorem weightedChild_boundaries_of_branchCover
 
 
 
+/--
+The entire right boundary of a left child is outside the parent region:
+it maps to parent column u4 strictly above Vfloor(u4)=v4.
+This is the all-rows form needed to bound Ufloor by the child width.
+-/
+theorem weightedLeftChild_rightOutside
+    (n : ℕ) (P : Node) (u4 v4 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4)
+    (hu4w : u4 ≤ P.w) (hv6h : u4 + v4 ≤ P.h)
+    (hp : 0 < P.F.p) (hI : OffInv n P) (hBox' : BoxAt' n P)
+    (hV4 : (P.Vfloor n u4).toNat = v4) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).h,
+      (n : ℤ) <
+        (P.child1 u4 (u4 + v4)).H
+          (P.child1 u4 (u4 + v4)).w v := by
+  intro v hv
+  have hu4mem : u4 ∈ Finset.Icc (1 : ℕ) P.w :=
+    Finset.mem_Icc.mpr ⟨by omega, hu4w⟩
+  have hvParent : v + v4 ∈ Finset.Icc (1 : ℕ) P.h := by
+    apply Finset.mem_Icc.mpr
+    constructor <;> omega
+  have hiff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n P u4 hu4mem hp hI hBox'
+  have hNoV : ¬ v + v4 ≤ (P.Vfloor n u4).toNat := by
+    rw [hV4]
+    omega
+  have hOutside : (n : ℤ) < P.H u4 (v + v4) := by
+    by_contra h
+    have hcut := (hiff (v + v4) hvParent).mp (le_of_not_gt h)
+    exact hNoV hcut
+  have hChild :
+      (P.child1 u4 (u4 + v4)).H u4 v =
+        P.H u4 (v + v4) := by
+    have hu4le : u4 ≤ u4 + v4 := by omega
+    rw [weightedLeftChild_H_parent P u4 (u4 + v4) u4 v
+      (by omega) hu4le]
+    congr 1
+    omega
+  have hWidth : (P.child1 u4 (u4 + v4)).w = u4 := rfl
+  rw [hWidth, hChild]
+  exact not_le_of_gt hOutside
+
+/--
+A branch cover propagates the complete outside strips bounding both
+children's terminal floor cutoffs.  For the left child the right strip is
+obtained from Vfloor at u4; for the right child both strips come from hCover.
+-/
+theorem weightedChild_floorBoundary_of_branchCover
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hv5v4 : v5 ≤ v4)
+    (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hBox' : BoxAt' n N)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hCover : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        N.H u v ≤ (n : ℤ) →
+          (u ≤ u4 ∧ u + v ≤ N.h) ∨
+            (u4 < u ∧ v ≤ v5 ∧ u + v ≤ N.w)) :
+    (∀ v ∈ Finset.Icc (1 : ℕ) (N.child1 u4 (u4 + v4)).h,
+      (n : ℤ) <
+        (N.child1 u4 (u4 + v4)).H
+          (N.child1 u4 (u4 + v4)).w v) ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ) (N.child1 u4 (u4 + v4)).w,
+      (n : ℤ) <
+        (N.child1 u4 (u4 + v4)).H u
+          ((N.child1 u4 (u4 + v4)).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ) (N.child2 (u4 + 1 + v5) v5).h,
+      (n : ℤ) <
+        (N.child2 (u4 + 1 + v5) v5).H
+          ((N.child2 (u4 + 1 + v5) v5).w + 1) v) ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ) (N.child2 (u4 + 1 + v5) v5).w,
+      (n : ℤ) <
+        (N.child2 (u4 + 1 + v5) v5).H u
+          ((N.child2 (u4 + 1 + v5) v5).h + 1) ) := by
+  have hLeftRight :=
+    weightedLeftChild_rightOutside n N u4 v4
+      hu4 hv4 (by omega) hv6h hp hI hBox' hV4
+  have hLeftTop :=
+    weightedChild1_topOutside_of_hCover n N u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
+  have hRightTop :=
+    weightedChild2_topOutside_of_hCover n N u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
+  have hRightRight :=
+    weightedChild2_rightOutside_of_hCover n N u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
+  exact ⟨hLeftRight, hLeftTop, hRightRight, hRightTop⟩
+
+
+
 end Sladkey
 end DirichletDivisor
