@@ -1566,7 +1566,7 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
   exact weightedRegionSpec_branch_eq_children_of_spines
     n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
     heL hgL heR hgwR hBoxLPost hBoxRPost hKL hAL hKR hAR
-    u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hV4 hV5 hn
+    u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hn
 
 
 
@@ -2232,7 +2232,7 @@ theorem weightedRegionSpec_branch_eq_children_of_rightSpine
     weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
   have hwN : 0 < N.w := by
     rw [← hN]
-    omega
+    exact Nat.zero_lt_of_lt (S.hpos j hj)
   have hRight :=
     weightedPostStrip_rightOutside_of_noSecondRowStrip n N j hwN
       hn hq hI hUpper hGw hRho hDepth hEps2
@@ -2406,6 +2406,7 @@ theorem weightedLeftChild_rightOutside
         (P.child1 u4 (u4 + v4)).H
           ((P.child1 u4 (u4 + v4)).w + 1) v := by
   intro v hv
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
   have huParent : u4 + 1 ∈ Finset.Icc (1 : ℕ) P.w := by
     apply Finset.mem_Icc.mpr
     constructor <;> omega
