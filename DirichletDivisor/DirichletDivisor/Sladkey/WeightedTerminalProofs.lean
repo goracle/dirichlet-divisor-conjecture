@@ -226,5 +226,26 @@ theorem weightedTerminalRows_eq_regionSpec_of_Ufloor
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
             rw [Finset.sum_filter]
 
+
+/--
+When every point of the node rectangle is under the hyperbola, the node
+region specification is simply the full weighted rectangle sum.
+-/
+theorem weightedRegionSpec_eq_fullBox_of_all_under
+    (n : ℕ) (N : Node)
+    (hAll : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h, N.H u v ≤ (n : ℤ)) :
+    Node.weightedRegionSpec n N =
+      ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
+        ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+          weightedPoint n N u v := by
+  rw [weightedRegionSpec_eq_columns]
+  apply Finset.sum_congr rfl
+  intro u hu
+  apply Finset.sum_congr rfl
+  intro v hv
+  simp [hAll u hu v hv]
+
+
 end Sladkey
 end DirichletDivisor
