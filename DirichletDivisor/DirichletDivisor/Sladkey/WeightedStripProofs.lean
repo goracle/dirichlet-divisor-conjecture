@@ -124,7 +124,7 @@ The region specification as a nested indicator sum. This local copy keeps
 the strip-conservation module below the terminal-formula module in the
 dependency graph.
 -/
-private theorem weightedRegionSpec_eq_columns_strip_strip (n : ℕ) (N : Node) :
+private theorem weightedRegionSpec_eq_columns_strip (n : ℕ) (N : Node) :
     Node.weightedRegionSpec n N =
       ∑ u ∈ Finset.Icc (1 : ℕ) N.w,
         ∑ v ∈ Finset.Icc (1 : ℕ) N.h,
