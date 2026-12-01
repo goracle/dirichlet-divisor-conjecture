@@ -1,4 +1,5 @@
 import DirichletDivisor.Sladkey.WeightedRun
+import DirichletDivisor.Sladkey.WeightedTriMoments
 import DirichletDivisor.Sladkey.SurvHexLoopModel
 
 set_option linter.style.whitespace false
@@ -66,20 +67,136 @@ def weightedTopMMoments
   let L1 := c4 - c2 - x5
   let L2 := c5 - c2 - x5
   let d := x5 - xMin
-  (triMoments L0 0).sub (triMoments L1 d) |>.add (triMoments L2 d)
+  Moment6.add (Moment6.sub (triMoments L0 0) (triMoments L1 d))
+    (triMoments L2 d)
 
-/--
-The top-level weighted polygon contribution `weighted_top_M`.
-The moment expansion is performed in `ℤ), matching Python's signed
-intermediate arithmetic.
--/
-def weightedTopM (n xMin c2 a2 c4 c5 x5 : ℕ) : ℤ :=
-  let M := weightedTopMMoments xMin c2 a2 c4 c5 x5
+/-- The local weighted point in the affine coordinates of the top polygon. -/
+def weightedTopPoint (n xMin c2 a2 u v : ℕ) : ℤ :=
+  let r0 : ℤ := (xMin : ℤ) - 1
+  let s0 : ℤ := (c2 : ℤ) - (a2 : ℤ) * r0
+  (n : ℤ) + 1 -
+    (r0 + (u : ℤ)) * (s0 - (a2 : ℤ) * (u : ℤ) + (v : ℤ))
+
+/-- Apply the top-polygon quadratic weight to an arbitrary six-moment tuple. -/
+def weightedTopMomentValue
+    (n xMin c2 a2 : ℕ) (M : Moment6) : ℤ :=
   let r0 : ℤ := (xMin : ℤ) - 1
   let s0 : ℤ := (c2 : ℤ) - (a2 : ℤ) * r0
   (((n : ℤ) + 1 - r0 * s0) * M.m00) +
     ((a2 : ℤ) * r0 - s0) * M.m10 -
       r0 * M.m01 + (a2 : ℤ) * M.m20 - M.m11
+
+/--
+The top-level weighted polygon contribution weighted_top_M.
+The moment expansion is performed in ℤ, matching Python's signed
+intermediate arithmetic.
+-/
+def weightedTopM (n xMin c2 a2 c4 c5 x5 : ℕ) : ℤ :=
+  weightedTopMomentValue n xMin c2 a2
+    (weightedTopMMoments xMin c2 a2 c4 c5 x5)
+
+/-- weightedTopMomentValue is additive in its six-moment input. -/
+theorem weightedTopMomentValue_add
+    (n xMin c2 a2 : ℕ) (M M' : Moment6) :
+    weightedTopMomentValue n xMin c2 a2 (Moment6.add M M') =
+      weightedTopMomentValue n xMin c2 a2 M +
+        weightedTopMomentValue n xMin c2 a2 M' := by
+  simp [weightedTopMomentValue, Moment6.add]
+  ring
+
+/-- weightedTopMomentValue is subtractive in its six-moment input. -/
+theorem weightedTopMomentValue_sub
+    (n xMin c2 a2 : ℕ) (M M' : Moment6) :
+    weightedTopMomentValue n xMin c2 a2 (Moment6.sub M M') =
+      weightedTopMomentValue n xMin c2 a2 M -
+        weightedTopMomentValue n xMin c2 a2 M' := by
+  simp [weightedTopMomentValue, Moment6.sub]
+  ring
+
+/--
+The top moment functional on a literal shifted triangle is the exact
+nested sum of the original weighted points in that triangle.
+-/
+theorem weightedTopMomentValue_eq_triMomentSums
+    (n xMin c2 a2 L d : ℕ) :
+    weightedTopMomentValue n xMin c2 a2 (triMomentSums L d) =
+      triSum L d (fun u v => weightedTopPoint n xMin c2 a2 u v) := by
+  let r0 : ℤ := (xMin : ℤ) - 1
+  let s0 : ℤ := (c2 : ℤ) - (a2 : ℤ) * r0
+  let A : ℤ := (n : ℤ) + 1 - r0 * s0
+  let B : ℤ := (a2 : ℤ) * r0 - s0
+  let C : ℤ := -r0
+  let D : ℤ := a2
+  have hpoint (u v : ℕ) :
+      weightedTopPoint n xMin c2 a2 u v =
+        A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
+          D * (u : ℤ) ^ 2 + (-1 : ℤ) * ((u : ℤ) * (v : ℤ)) +
+          (0 : ℤ) * (v : ℤ) ^ 2 := by
+    simp [weightedTopPoint, A, B, C, D, r0, s0]
+    ring
+  calc
+    weightedTopMomentValue n xMin c2 a2 (triMomentSums L d) =
+        A * triSum L d (fun _ _ => (1 : ℤ)) +
+          B * triSum L d (fun u _ => (u : ℤ)) +
+          C * triSum L d (fun _ v => (v : ℤ)) +
+          D * triSum L d (fun u _ => (u : ℤ) ^ 2) -
+          triSum L d (fun u v => (u : ℤ) * (v : ℤ)) := by
+      simp [weightedTopMomentValue, triMomentSums, A, B, C, D, r0, s0]
+      ring
+    _ = triSum L d (fun u v =>
+          A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
+            D * (u : ℤ) ^ 2 + (-1 : ℤ) * ((u : ℤ) * (v : ℤ)) +
+            (0 : ℤ) * (v : ℤ) ^ 2) := by
+      calc
+        A * triSum L d (fun _ _ => (1 : ℤ)) +
+            B * triSum L d (fun u _ => (u : ℤ)) +
+            C * triSum L d (fun _ v => (v : ℤ)) +
+            D * triSum L d (fun u _ => (u : ℤ) ^ 2) -
+            triSum L d (fun u v => (u : ℤ) * (v : ℤ)) =
+          A * triSum L d (fun _ _ => (1 : ℤ)) +
+            B * triSum L d (fun u _ => (u : ℤ)) +
+            C * triSum L d (fun _ v => (v : ℤ)) +
+            D * triSum L d (fun u _ => (u : ℤ) ^ 2) +
+            (-1 : ℤ) * triSum L d (fun u v => (u : ℤ) * (v : ℤ)) +
+            (0 : ℤ) * triSum L d (fun _ v => (v : ℤ) ^ 2) := by ring
+        _ = triSum L d (fun u v =>
+              A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
+                D * (u : ℤ) ^ 2 + (-1 : ℤ) * ((u : ℤ) * (v : ℤ)) +
+                (0 : ℤ) * (v : ℤ) ^ 2) :=
+          (triSum_quadratic L d A B C D (-1) 0).symm
+    _ = triSum L d (fun u v => weightedTopPoint n xMin c2 a2 u v) := by
+      apply congrArg (triSum L d)
+      funext u v
+      exact (hpoint u v).symm
+
+/-- The top moment tuple is the signed sum of the three shifted triangles. -/
+theorem weightedTopMMoments_eq_signed_triMomentSums
+    (xMin c2 a2 c4 c5 x5 : ℕ) :
+    weightedTopMMoments xMin c2 a2 c4 c5 x5 =
+      Moment6.add
+        (Moment6.sub
+          (triMomentSums (c4 - c2 - xMin) 0)
+          (triMomentSums (c4 - c2 - x5) (x5 - xMin)))
+        (triMomentSums (c5 - c2 - x5) (x5 - xMin)) := by
+  simp [weightedTopMMoments, Moment6.add, Moment6.sub,
+    triMoments_eq_triMomentSums]
+
+/--
+The top weighted polygon is the signed sum of the three exact
+weighted shifted-triangle sums.
+-/
+theorem weightedTopM_eq_signed_triMomentSums
+    (n xMin c2 a2 c4 c5 x5 : ℕ) :
+    weightedTopM n xMin c2 a2 c4 c5 x5 =
+      triSum (c4 - c2 - xMin) 0
+          (fun u v => weightedTopPoint n xMin c2 a2 u v) -
+        triSum (c4 - c2 - x5) (x5 - xMin)
+          (fun u v => weightedTopPoint n xMin c2 a2 u v) +
+        triSum (c5 - c2 - x5) (x5 - xMin)
+          (fun u v => weightedTopPoint n xMin c2 a2 u v) := by
+  rw [weightedTopM, weightedTopMMoments_eq_signed_triMomentSums]
+  rw [weightedTopMomentValue_add, weightedTopMomentValue_sub]
+  simp only [weightedTopMomentValue_eq_triMomentSums]
 
 
 /--
