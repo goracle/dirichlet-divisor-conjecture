@@ -137,6 +137,7 @@ theorem weightedVfloor_shift_antitone_of_tangent
   have hDR : 0 < DR := by
     dsimp [DR]
     have := N.F.D_eq
+    have hK := N.F.K_pos
     omega
   have hnR : 0 ≤ nR := by positivity
   have ht1 : 0 < t1 := by
@@ -231,6 +232,7 @@ theorem weightedU4Raw_tangent_bound
   have hD : 0 < D := by
     dsimp [D]
     have := N.F.D_eq
+    have hK := N.F.K_pos
     omega
   have hroot : (Nat.sqrt (A / D)) ^ 2 ≤ A / D :=
     Nat.sqrt_le' (A / D)
