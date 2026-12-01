@@ -73,14 +73,18 @@ theorem Rf_ge_041 (n q : ℕ) (hq : 0 < q) (hqn : 1000000 ≤ q * n) (e : ℝ) (
   rw [le_div_iff₀ (mul_pos (by norm_num) hqR)]
   nlinarith [hR, hXy]
 
-theorem leftStart_lineage_gw_le (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Node) (w0 : ℕ)
+theorem leftStart_lineage_gw_le_and_K_bound
+    (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Node) (w0 : ℕ)
     (hP : step n C P = .branch w0 L0 R0) (hI : OffInv n P) (hp : 0 < P.F.p)
     (hκ : 25 * (P.F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (P.F.D : ℝ)))
     (N L : ℕ → Node) (w : ℕ → ℕ) (M : ℕ) (h0 : N 0 = L0)
     (hs : ∀ j, j < M → step n C (N j) = .branch (w j) (L j) (N (j + 1)))
     (hbox : ∀ j, j < M → BoxAt n (postStrip n (N j)))
     (hh : ∀ j, 1 ≤ j → j ≤ M → 11 ≤ (N j).h) :
-    ∀ j, j ≤ M → gwOf n (N j) ≤ 0 := by
+    (∀ j, j ≤ M → gwOf n (N j) ≤ 0) ∧
+    (∀ j, j ≤ M →
+      ((N j).F.K : ℝ) ≤ (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((N 0).F.q : ℝ) * n))) := by
   have hn0 : 0 < n := by omega
   -- the entry: `N 0` is the left child of the post-strip node of `P`
   obtain ⟨v4, hv4, hu4, hL, -⟩ := step_branch_L_le n C P L0 R0 w0 hP
@@ -219,8 +223,48 @@ theorem leftStart_lineage_gw_le (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Nod
     (fun j => FireRow n (N j)) Rf hX5r (by rw [hs0def]; exact Real.sqrt_nonneg _)
     hs0sq.symm he0r.2 rfl rfl rfl hg0 hg0' hμ0 (fun _ j hj => hGAr j hj) hRf hk hk0 hsurv
     hfire hεf hεn hgstep hμf hμn
-  intro j hj
-  exact key j hj
+  refine ⟨?_, ?_⟩
+  · intro j hj
+    exact key j hj
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      have hK0nat : (N 0).F.K ≤ 2 * (N 0).F.q := by
+        rw [hN0]
+        let F := (postStrip n P).F
+        change F.leftChild.K ≤ 2 * F.leftChild.q
+        rw [F.leftChild_K, F.leftChild_q, F.D_eq]
+        omega
+      have hK0 := entry_K_le_of_parent_kappa n
+        (postStrip n P).F.D (N 0).F.K hD hK0nat hκ'
+      have hq0D : (N 0).F.q = (postStrip n P).F.D := by
+        rw [hN0]
+        simp [Node.child1, Farey.leftChild_q]
+      simpa [hq0D] using hK0
+    · have hj1 : 1 ≤ j := by omega
+      have hsurvj := hsurv j hj1 hj
+      have hratio : ((N j).F.K : ℝ) /
+          (2 * ((N 0).F.q : ℝ)) ≤ (1613 / 10000 : ℝ) * X := by
+        calc
+          ((N j).F.K : ℝ) / (2 * ((N 0).F.q : ℝ)) =
+              k j := by rw [hKcast j hj, hkdef j]
+          _ ≤ (1613 / 10000 : ℝ) * X := hsurvj
+      have hmul := (div_le_iff₀ hq2).mp hratio
+      rw [hXy] at hmul
+      nlinarith
+
+/-- Backwards-compatible scalar projection of the strengthened left-start theorem. -/
+theorem leftStart_lineage_gw_le
+    (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Node) (w0 : ℕ)
+    (hP : step n C P = .branch w0 L0 R0) (hI : OffInv n P) (hp : 0 < P.F.p)
+    (hκ : 25 * (P.F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (P.F.D : ℝ)))
+    (N L : ℕ → Node) (w : ℕ → ℕ) (M : ℕ) (h0 : N 0 = L0)
+    (hs : ∀ j, j < M → step n C (N j) = .branch (w j) (L j) (N (j + 1)))
+    (hbox : ∀ j, j < M → BoxAt n (postStrip n (N j)))
+    (hh : ∀ j, 1 ≤ j → j ≤ M → 11 ≤ (N j).h) :
+    ∀ j, j ≤ M → gwOf n (N j) ≤ 0 := by
+  exact (leftStart_lineage_gw_le_and_K_bound n C hn6 P L0 R0 w0 hP hI hp hκ
+    N L w M h0 hs hbox hh).1
 
 end Sladkey
 end DirichletDivisor
