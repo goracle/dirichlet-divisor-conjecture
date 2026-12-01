@@ -44,7 +44,7 @@ theorem weightedP2_eq_sum (q c : ℕ) :
       simp only [weightedP2]
       rw [Nat.choose_succ_succ' (q + 1) 1,
         Nat.choose_succ_succ' (q + 1) 2]
-      simp only [Nat.choose_one_right]
+      simp only [Nat.choose_one_right, Nat.mul_add]
       rw [two_mul_choose_succ_two]
       ring
 
