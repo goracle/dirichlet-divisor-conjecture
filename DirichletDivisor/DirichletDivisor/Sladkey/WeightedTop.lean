@@ -1405,6 +1405,114 @@ theorem weightedTopNode_weightedY_newLine
   rw [ha']
   ring
 
+
+/--
+The top-loop node rectangle maps into the product-coordinate box bounded
+by the old/new tangent lines and the two endpoint lines.
+-/
+theorem weightedTopNode_pointBounds
+    (N : Node) (a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
+    (hB1 : N.F.b1 = 1) (hB2 : N.F.b2 = 1)
+    (hC1 : N.c1 = c5) (hC2 : N.c2 = c2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hW : N.w = (a2 + 1) * x2 + y2 - c5)
+    (hH : N.h = a2 * x5 + y5 - c2)
+    (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
+    (hHpos : c2 ≤ a2 * x5 + y5)
+    (u v : ℕ)
+    (hu : u ∈ Finset.Icc (1 : ℕ) N.w)
+    (hv : v ∈ Finset.Icc (1 : ℕ) N.h) :
+    let x := N.weightedX u v
+    let y := N.weightedY u v
+    (x5 : ℤ) + 1 ≤ x ∧
+      x ≤ (x2 : ℤ) - 1 ∧
+      (c2 : ℤ) - (a2 : ℤ) * x + 1 ≤ y ∧
+      y ≤ (a2 : ℤ) * ((x5 : ℤ) - x) + (y5 : ℤ) ∧
+      (c5 : ℤ) - ((a2 : ℤ) + 1) * x + 1 ≤ y ∧
+      y ≤ ((a2 : ℤ) + 1) * ((x2 : ℤ) - x) + (y2 : ℤ) := by
+  dsimp
+  have hA : N.F.a1 = N.F.a2 + 1 := by omega
+  have hX := weightedTopNode_weightedX N hA hB1 hB2 u v
+  have hYold := weightedTopNode_weightedY_oldLine N hA hB1 hB2 u v
+  have hYnew := weightedTopNode_weightedY_newLine N hA hB1 hB2 u v
+  have hC1Z : (N.c1 : ℤ) = (c5 : ℤ) := by exact_mod_cast hC1
+  have hC2Z : (N.c2 : ℤ) = (c2 : ℤ) := by exact_mod_cast hC2
+  have hF1Z : (N.F.a1 : ℤ) = (a2 : ℤ) + 1 := by exact_mod_cast hF1
+  have hF2Z : (N.F.a2 : ℤ) = (a2 : ℤ) := by exact_mod_cast hF2
+  have hWZ : (N.w : ℤ) =
+      ((a2 : ℤ) + 1) * (x2 : ℤ) + (y2 : ℤ) - (c5 : ℤ) := by
+    rw [hW, Nat.cast_sub hWpos]
+    push_cast
+  have hHZ : (N.h : ℤ) =
+      (a2 : ℤ) * (x5 : ℤ) + (y5 : ℤ) - (c2 : ℤ) := by
+    rw [hH, Nat.cast_sub hHpos]
+    push_cast
+  have hu1 : (1 : ℤ) ≤ (u : ℤ) := by
+    exact_mod_cast (Finset.mem_Icc.mp hu).1
+  have huW : (u : ℤ) ≤ (N.w : ℤ) := by
+    exact_mod_cast (Finset.mem_Icc.mp hu).2
+  have hv1 : (1 : ℤ) ≤ (v : ℤ) := by
+    exact_mod_cast (Finset.mem_Icc.mp hv).1
+  have hvH : (v : ℤ) ≤ (N.h : ℤ) := by
+    exact_mod_cast (Finset.mem_Icc.mp hv).2
+  have hxlo :
+      (x5 : ℤ) + 1 ≤
+        (c5 : ℤ) - (c2 : ℤ) + (u : ℤ) - (v : ℤ) := by
+    have heq :
+        (c5 : ℤ) - (c2 : ℤ) + 1 - (N.h : ℤ) =
+          (x5 : ℤ) + 1 := by
+      rw [hC2Z, hC1Z, hHZ, hC2form, hC5form]
+      push_cast
+      ring
+    omega
+  have hxhi :
+      (c5 : ℤ) - (c2 : ℤ) + (u : ℤ) - (v : ℤ) ≤
+        (x2 : ℤ) - 1 := by
+    have heq :
+        (c5 : ℤ) - (c2 : ℤ) + (N.w : ℤ) - 1 =
+          (x2 : ℤ) - 1 := by
+      rw [hC2Z, hC1Z, hWZ, hC2form]
+      push_cast
+      ring
+    omega
+  have hyOldLo :
+      (c2 : ℤ) - (a2 : ℤ) * N.weightedX u v + 1 ≤
+        N.weightedY u v := by
+    rw [hYold]
+    exact_mod_cast hv1
+  have hyOldHi :
+      N.weightedY u v ≤
+        (a2 : ℤ) * ((x5 : ℤ) - N.weightedX u v) + (y5 : ℤ) := by
+    rw [hYold]
+    have heq :
+        (c2 : ℤ) - (a2 : ℤ) * N.weightedX u v + (N.h : ℤ) =
+          (a2 : ℤ) * ((x5 : ℤ) - N.weightedX u v) + (y5 : ℤ) := by
+      rw [hHZ, hC2Z, hC2form]
+      push_cast
+      ring
+    omega
+  have hyNewLo :
+      (c5 : ℤ) - ((a2 : ℤ) + 1) * N.weightedX u v + 1 ≤
+        N.weightedY u v := by
+    rw [hYnew]
+    exact_mod_cast hu1
+  have hyNewHi :
+      N.weightedY u v ≤
+        ((a2 : ℤ) + 1) * ((x2 : ℤ) - N.weightedX u v) + (y2 : ℤ) := by
+    rw [hYnew]
+    have heq :
+        (c5 : ℤ) - ((a2 : ℤ) + 1) * N.weightedX u v + (N.w : ℤ) =
+          ((a2 : ℤ) + 1) * ((x2 : ℤ) - N.weightedX u v) + (y2 : ℤ) := by
+      rw [hWZ, hC1Z, hC5form]
+      push_cast
+      ring
+    omega
+  exact ⟨by simpa [hX] using hxlo,
+    by simpa [hX] using hxhi,
+    hyOldLo, hyOldHi, hyNewLo, hyNewHi⟩
+
 /-- The top-polygon local summand is the original product weight n+1-x*y. -/
 theorem weightedTopPoint_eq_productWeight
     (n xMin c2 a2 u v : ℕ) :
