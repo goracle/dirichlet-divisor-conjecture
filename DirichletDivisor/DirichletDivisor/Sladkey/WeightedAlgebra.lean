@@ -69,6 +69,46 @@ def polygonNMoments (u4 v4 u5 v5 : ℕ) : Moment6 :=
   (triMoments (v6 - 1) 0).sub (triMoments (v6 - u5) d) |>.add
     (triMoments (u7 - u5) d)
 
+namespace Node
+
+/-- The first original lattice coordinate represented by local coordinates `(u,v)`. -/
+def weightedX (N : Node) (u v : ℕ) : ℤ :=
+  (N.F.b2 : ℤ) * N.tt u - (N.F.b1 : ℤ) * N.ss v
+
+/-- The second original lattice coordinate represented by local coordinates `(u,v)`. -/
+def weightedY (N : Node) (u v : ℕ) : ℤ :=
+  (N.F.a1 : ℤ) * N.ss v - (N.F.a2 : ℤ) * N.tt u
+
+/-- The local hyperbola expression is the product of the original coordinates. -/
+theorem H_eq_weightedX_mul_weightedY (N : Node) (u v : ℕ) :
+    N.H u v = N.weightedX u v * N.weightedY u v := rfl
+
+/--
+The Farey coordinate transformation is unimodular: applying its inverse
+recovers the shifted local coordinates exactly.
+-/
+theorem weightedCoordinates_inverse (N : Node) (u v : ℕ) :
+    (N.F.a1 : ℤ) * N.weightedX u v +
+        (N.F.b1 : ℤ) * N.weightedY u v = N.tt u ∧
+      (N.F.a2 : ℤ) * N.weightedX u v +
+        (N.F.b2 : ℤ) * N.weightedY u v = N.ss v := by
+  have hdet : (N.F.a1 : ℤ) * N.F.b2 =
+      (N.F.a2 : ℤ) * N.F.b1 + 1 := by
+    exact_mod_cast N.F.det
+  constructor
+  · simp only [weightedX, weightedY]
+    rw [show (N.F.a1 : ℤ) * N.F.b2 -
+          (N.F.a2 : ℤ) * N.F.b1 = 1 by omega]
+    simp only [Node.tt, Node.ss]
+    ring
+  · simp only [weightedX, weightedY]
+    rw [show (N.F.a1 : ℤ) * N.F.b2 -
+          (N.F.a2 : ℤ) * N.F.b1 = 1 by omega]
+    simp only [Node.tt, Node.ss]
+    ring
+
+end Node
+
 /-- The quadratic summand in the local Farey coordinates. -/
 def weightedPoint (n : ℕ) (N : Node) (u v : ℕ) : ℤ :=
   let t : ℤ := (u : ℤ) + (N.c1 : ℤ)
