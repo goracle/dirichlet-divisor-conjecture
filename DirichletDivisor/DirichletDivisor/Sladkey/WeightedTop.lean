@@ -1729,7 +1729,7 @@ theorem weightedPolygonN_eq_two_triangle_region
 /-- The two-triangle description of N is a sum of the original product weights. -/
 theorem weightedPolygonN_eq_two_triangle_productWeights
     (n : ℕ) (N : Node) (u4 v4 u5 v5 : ℕ)
-    (hu5 : 1 < u5)
+    (hu5 : 1 ≤ u5)
     (hu5v6 : u5 ≤ u4 + v4) :
     weightedPolygonN n N (polygonNMoments u4 v4 u5 v5) =
       (∑ u ∈ Finset.Icc (1 : ℕ) (u5 - 1),
@@ -2527,14 +2527,17 @@ theorem weightedBranchContributions_eq_twoWedges
             f u v := by
     have hcols :
         triSum v5 u4 f = B := by
-      simpa [B, f, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
-        (weightedTop_triSum_eq_columns v5 u4 f)
+      rw [weightedTop_triSum_eq_columns]
+      dsimp [B]
+      have hupper : u4 + v5 + 1 = u4 + 1 + v5 := by omega
+      rw [hupper]
     rw [← hcols, weightedTop_triSum_eq_rows]
     apply Finset.sum_congr rfl
     intro v hv
     simp only [f]
-    congr 1
-    omega
+    have hvle : v ≤ v5 := (Finset.mem_Icc.mp hv).2
+    have hupper : u4 + v5 - v + 1 = u4 + 1 + v5 - v := by omega
+    rw [hupper]
   have hright : B + D = rightWedge := by
     dsimp [D, rightWedge, f]
     rw [hpolyRight]
@@ -2771,8 +2774,7 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
           ∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5),
             ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + v5 + 1 - u),
               f u v := by
-      simpa [f, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
-        (weightedTop_triSum_eq_columns v5 u4 f)
+      exact weightedTop_triSum_eq_columns v5 u4 f
     have hRows :
         triSum v5 u4 f =
           ∑ v ∈ Finset.Icc (1 : ℕ) v5,
@@ -2787,16 +2789,15 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
             rw [hCols]
             apply Finset.sum_congr rfl
             intro u hu
-            apply Finset.sum_congr rfl
-            intro v hv
-            simp [f, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+            have hupper : u4 + 1 + v5 - u = u4 + v5 + 1 - u := by omega
+            rw [hupper]
+            rfl
       _ = _ := by
         rw [hRows]
         apply Finset.sum_congr rfl
         intro v hv
         dsimp [rightPrefix]
-        have hupper : u4 + v5 - v + 1 = u7 - v := by
-          dsimp [u7]
+        have hupper : u4 + v5 - v + 1 = u4 + 1 + v5 - v := by
           have hvle : v ≤ v5 := (Finset.mem_Icc.mp hv).2
           omega
         rw [hupper]
