@@ -76,11 +76,9 @@ private theorem weightedTop_sum_Icc_one_const (q : ℕ) (z : ℤ) :
 /-- Twice the first shifted power sum is q(q+1). -/
 private theorem weightedTop_two_mul_p1_zero (q : ℕ) :
     2 * (weightedP1 q 0 : ℤ) = (q : ℤ) * ((q : ℤ) + 1) := by
-  have h := two_mul_choose_succ_two q
-  simpa [weightedP1] using (show
-    (2 * weightedP1 q 0) = q * (q + 1) by simpa [weightedP1] using h)
-  <;> push_cast
-  <;> ring
+  have hNat : 2 * weightedP1 q 0 = q * (q + 1) := by
+    simpa [weightedP1] using two_mul_choose_succ_two q
+  exact_mod_cast hNat
 
 /--
 The closed formula for one weighted column is exactly the sum of the
