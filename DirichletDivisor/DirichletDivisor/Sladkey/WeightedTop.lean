@@ -123,7 +123,7 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
           ring
     _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
           ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
-          rw [← Finset.mul_sum, ← Finset.sum_sub_distrib]
+          rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
 
 /--
 The initial-column contribution S1 is exactly the weighted sum over all
@@ -480,7 +480,6 @@ theorem weightedChild2Region_eq_parentFilteredStrip
                 dsimp [l]
                 omega
               rw [hEnd]
-              simp [l]
   calc
     Node.weightedRegionSpec n (N.child2 u7 v5) =
         ∑ v ∈ Finset.Icc (1 : ℕ) v5,
@@ -1955,12 +1954,10 @@ theorem weightedTopNode_inverseCoordinates
   · have htt : N.tt u = (u : ℤ) + (N.c1 : ℤ) := rfl
     rw [hF1Z, hB1Z] at hInv1
     rw [htt] at hInv1
-    dsimp [Node.tt, Node.ss] at hInv1
     linarith
   · have hss : N.ss v = (v : ℤ) + (N.c2 : ℤ) := rfl
     rw [hF2Z, hB2Z] at hInv2
     rw [hss] at hInv2
-    dsimp [Node.tt, Node.ss] at hInv2
     linarith
 
 /--
@@ -2149,7 +2146,6 @@ theorem weightedTopMomentValue_add
       weightedTopMomentValue n xMin c2 a2 M +
         weightedTopMomentValue n xMin c2 a2 M' := by
   simp [weightedTopMomentValue, Moment6.add]
-  ring
 
 /-- weightedTopMomentValue is subtractive in its six-moment input. -/
 theorem weightedTopMomentValue_sub
@@ -2158,7 +2154,6 @@ theorem weightedTopMomentValue_sub
       weightedTopMomentValue n xMin c2 a2 M -
         weightedTopMomentValue n xMin c2 a2 M' := by
   simp [weightedTopMomentValue, Moment6.sub]
-  ring
 
 /--
 The top moment functional on a literal shifted triangle is the exact
@@ -2180,7 +2175,6 @@ theorem weightedTopMomentValue_eq_triMomentSums
           D * (u : ℤ) ^ 2 + (-1 : ℤ) * ((u : ℤ) * (v : ℤ)) +
           (0 : ℤ) * (v : ℤ) ^ 2 := by
     simp [weightedTopPoint, A, B, C, D, r0, s0]
-    ring
   calc
     weightedTopMomentValue n xMin c2 a2 (triMomentSums L d) =
         A * triSum L d (fun _ _ => (1 : ℤ)) +
@@ -2312,7 +2306,6 @@ theorem weightedTopM_eq_two_triangle_region
       weightedTopM_eq_signed_triMomentSums n xMin c2 a2 c4 c5 x5
   rw [hsigned, hL0, hL1, hL2, ← hsplit]
   simp [col0, col2, L0, L2, d, f]
-  ring
 
 
 /-- The two-triangle description of M uses the original product weight. -/
@@ -2556,6 +2549,11 @@ theorem weightedBranchContributions_eq_twoWedges
       (u4 + 1 + v5 - v) (N.w - (u4 + 1 + v5))
       (by omega) (fun u => weightedPoint n N u v)
     simpa [hend] using hconcat
+  have hchild1width :
+      (N.child1 u4 (u4 + v4)).w = u4 := rfl
+  have hchild2height :
+      (N.child2 (u4 + 1 + v5) v5).h = v5 := rfl
+  rw [hchild1width, hchild2height]
   rw [hbase]
   change A + B + C + D = leftWedge + rightWedge
   calc
@@ -2626,6 +2624,7 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
         ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
           N.H u v ≤ (n : ℤ) → v ≤ N.h - u := by
       intro v hv hH
+      have hu4 : u ≤ u4 := (Finset.mem_Icc.mp hu).2
       rcases hCover u (by
         simp only [Finset.mem_Icc]
         exact ⟨(Finset.mem_Icc.mp hu).1, le_trans (Finset.mem_Icc.mp hu).2
@@ -2668,6 +2667,9 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
         ∀ u ∈ Finset.Icc (u4 + 1) N.w,
           N.H u v ≤ (n : ℤ) → u ≤ N.w - v := by
       intro u hu hH
+      have hu4lt : u4 < u := by
+        have huLower := (Finset.mem_Icc.mp hu).1
+        omega
       have hvParent : v ∈ Finset.Icc (1 : ℕ) N.h :=
         Finset.mem_Icc.mpr ⟨hv1, le_trans hv5' hv5h⟩
       have huParent : u ∈ Finset.Icc (1 : ℕ) N.w :=
@@ -2702,7 +2704,6 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
           weightedChild2Region_eq_parentFilteredStrip n N u7 v5
             hu7w' (by dsimp [u7]; omega)
         rw [← hChild]
-        rfl
 
   have hRightTailZero :
       (∑ v ∈ Finset.Icc (v5 + 1) N.h, row v) = 0 := by
@@ -2712,6 +2713,12 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
     intro u hu
     have hnot : ¬ N.H u v ≤ (n : ℤ) := by
       intro hH
+      have hv5lt : v5 < v := by
+        have hvLower := (Finset.mem_Icc.mp hv).1
+        omega
+      have hu4lt : u4 < u := by
+        have huLower := (Finset.mem_Icc.mp hu).1
+        omega
       have hvParent : v ∈ Finset.Icc (1 : ℕ) N.h :=
         Finset.mem_Icc.mpr ⟨by omega, (Finset.mem_Icc.mp hv).2⟩
       have huParent : u ∈ Finset.Icc (1 : ℕ) N.w :=
@@ -2764,13 +2771,15 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
           ∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5),
             ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + v5 + 1 - u),
               f u v := by
-      simpa [f] using (weightedTop_triSum_eq_columns v5 u4 f)
+      simpa [f, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
+        (weightedTop_triSum_eq_columns v5 u4 f)
     have hRows :
         triSum v5 u4 f =
           ∑ v ∈ Finset.Icc (1 : ℕ) v5,
             ∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5 - v + 1),
               f u v := by
-      simpa [f] using (weightedTop_triSum_eq_rows v5 u4 f)
+      simpa [f, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
+        (weightedTop_triSum_eq_rows v5 u4 f)
     calc
       (∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5),
         ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + 1 + v5 - u),
@@ -2785,13 +2794,12 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
         rw [hRows]
         apply Finset.sum_congr rfl
         intro v hv
-        apply Finset.sum_congr rfl
-        intro u hu
+        dsimp [rightPrefix]
         have hupper : u4 + v5 - v + 1 = u7 - v := by
           dsimp [u7]
           have hvle : v ≤ v5 := (Finset.mem_Icc.mp hv).2
           omega
-        simp [rightPrefix, f, hupper, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+        rw [hupper]
 
   have hPoly :
       weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) =
@@ -2800,8 +2808,10 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
     have hTriangles :=
       weightedPolygonN_eq_two_triangle_region n N u4 v4 (u4 + 1) v5
         (by omega) (by omega)
-    rw [hTriangles, hPolyRightRows]
-    simp [leftPrefix, v6, Nat.add_assoc]
+    have hfirst : u4 + 1 - 1 = u4 := by omega
+    have hsecond : u4 + 1 + v5 - 1 = u4 + v5 := by omega
+    rw [hTriangles, hPolyRightRows, hfirst, hsecond]
+    simp [leftPrefix, v6]
 
   calc
     Node.weightedRegionSpec n N =
