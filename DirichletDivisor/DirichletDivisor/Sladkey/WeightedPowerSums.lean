@@ -19,6 +19,7 @@ theorem two_mul_choose_succ_two (q : ℕ) :
   rw [Nat.choose_two_right]
   rw [Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self (q + 1))]
   simp
+  ring
 
 /-- The first shifted power sum is exactly its finite definition. -/
 theorem weightedP1_eq_sum (q c : ℕ) :
@@ -39,6 +40,7 @@ theorem weightedP2_eq_sum (q c : ℕ) :
   induction q with
   | zero =>
       simp [weightedP2]
+      exact Nat.choose_eq_zero_of_lt (by omega)
   | succ q ih =>
       rw [Finset.sum_Icc_succ_top (by omega), ← ih]
       simp only [weightedP2]
