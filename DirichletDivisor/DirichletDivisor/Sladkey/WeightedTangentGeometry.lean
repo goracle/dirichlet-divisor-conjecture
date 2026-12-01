@@ -946,7 +946,7 @@ theorem weightedBranchCover_of_shifted_tangent
         (mul_le_mul_of_nonneg_left hsq (by positivity))
     have hShift :=
       weightedVfloor_shift_monotone_after_tangent n N u N.w
-        hu1 huw hu0 hp hI hTangU
+        hu1 huw hp hI hTangU
     have hVcut := (hViff v hv).mp hUnder
     have hVcutInt : (v : ℤ) ≤ N.Vfloor n u :=
       (weighted_nat_le_toNat_iff v (by omega) _).mp hVcut
@@ -956,6 +956,41 @@ theorem weightedBranchCover_of_shifted_tangent
             N.Vfloor n N.w + (N.w : ℤ) := by omega
       omega
     exact Or.inr ⟨huRight, hVcutNat, hsum⟩
+
+
+
+
+/--
+The branch decomposition is now reduced to the two natural post-strip edge
+exclusions. Both polygon triangles and the full cover condition are proved
+from the tangent choice and the two span boxes.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_shifted_tangent
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTopBase : (n : ℤ) < N.H 1 N.h)
+    (hRightBase : (n : ℤ) < N.H N.w 1) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  apply weightedRegionSpec_eq_polygon_add_children_of_geometry
+    n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w (by omega)
+  · exact weightedBranchCover_of_shifted_tangent n N u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hu4raw hV5 hp hI hBox hBox'
+      hTopBase hRightBase
+  · exact weightedPolyLeft_of_tangent n N u4 v4
+      hu4 hv4 hv6h (by omega) hu4raw hV4 hp hI hBox'
+  · exact weightedPolyRight_of_u4Raw n N u4 v5
+      hu4 hv5 hu7w (by omega) hu4raw hV5 hp hq hI hBox hBox'
 
 
 end Sladkey
