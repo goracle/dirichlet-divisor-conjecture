@@ -28,12 +28,14 @@ theorem triSum_succ (L d : ℕ) (f : ℕ → ℕ → ℤ) :
   rw [Finset.sum_range_succ']
   refine (add_comm _ _).trans ?_
   congr 1
-  · first
-      | rfl
-      | simp
-  · refine Finset.sum_congr rfl (fun r _ => ?_)
-    refine Finset.sum_congr (by rw [show L + 1 - (r + 1) = L - r by omega]) (fun s _ => ?_)
-    rw [show r + 1 + 1 + d = r + 1 + (d + 1) by omega]
+  · simp
+  · apply Finset.sum_congr rfl
+    intro r hr
+    rw [show L + 1 - (r + 1) = L - r by omega]
+    apply Finset.sum_congr rfl
+    intro s hs
+    have hu : r + 1 + 1 + d = r + 1 + (d + 1) := by omega
+    simp only [hu]
 
 private theorem tri_row_const (m : ℕ) (c : ℤ) :
     ∑ _s ∈ Finset.range m, c = (m : ℤ) * c := by
