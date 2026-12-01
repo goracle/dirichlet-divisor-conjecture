@@ -101,7 +101,9 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
       calc
         2 * ((x : ℤ) * (weightedP1 q 0 : ℤ)) =
             (x : ℤ) * (2 * (weightedP1 q 0 : ℤ)) := by ring
-        _ = (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) := by rw [hP]
+        _ = (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) := by
+          rw [hP]
+          ring
     calc
       (x : ℤ) * (weightedP1 q 0 : ℤ) =
           (2 * ((x : ℤ) * (weightedP1 q 0 : ℤ))) / 2 := by
@@ -118,9 +120,10 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
       (∑ _y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
         (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ)) := by
           rw [← hconst, ← hsum, hx]
+          ring
     _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
           ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
-          rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+          rw [← Finset.mul_sum, ← Finset.sum_sub_distrib]
 
 /--
 The initial-column contribution S1 is exactly the weighted sum over all
@@ -136,7 +139,7 @@ theorem weightedS1_eq_nestedSum (n xMin : ℕ) :
   apply Finset.sum_congr rfl
   intro x hx
   dsimp
-  exact weightedS1_column_eq_sum n x (n / x)
+  simpa only [Int.natCast_div] using weightedS1_column_eq_sum n x (n / x)
 
 
 
@@ -152,6 +155,7 @@ private theorem weightedTop_two_mul_p1 (q c : ℕ) :
             ring
       _ = 2 * q * c + q * (q + 1) := by
             rw [two_mul_choose_succ_two]
+            ring
   exact_mod_cast hNat
 
 
@@ -168,6 +172,7 @@ private theorem weightedTop_x_mul_p1_zero (x q : ℕ) :
           (x : ℤ) * (2 * (weightedP1 q 0 : ℤ)) := by ring
       _ = (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) := by
         rw [weightedTop_two_mul_p1_zero]
+        ring
   calc
     (x : ℤ) * (weightedP1 q 0 : ℤ) =
         (2 * ((x : ℤ) * (weightedP1 q 0 : ℤ))) / 2 := by
@@ -206,11 +211,13 @@ private theorem weightedTop_sum_Icc_shift
   | zero =>
       simp
   | succ m ih =>
-      rw [Nat.add_succ]
+      change
+        (∑ y ∈ Finset.Icc (l + 1) (l + m + 1), f y) =
+          ∑ j ∈ Finset.Icc 1 (m + 1), f (l + j)
       rw [Finset.sum_Icc_succ_top (by omega : l + 1 ≤ l + m + 1)]
       rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1)]
       rw [ih]
-      simp [Nat.add_succ]
+      simp [Nat.add_assoc]
 
 /--
 The weighted points of the left child are the parent points in the
@@ -239,6 +246,7 @@ theorem weightedChild1_eq_parentStrip
             apply Finset.sum_congr rfl
             intro v hv
             exact Node.child1_weightedPoint n N u4 v6 u v
+              (Finset.mem_Icc.mp hu).2 hu4v6
     _ = ∑ u ∈ Finset.Icc (1 : ℕ) u4,
           ∑ v ∈ Finset.Icc (v6 - u + 1) (v6 - u + (N.h - v6)),
             weightedPoint n N u v := by
@@ -297,6 +305,7 @@ theorem weightedChild2_eq_parentStrip
             apply Finset.sum_congr rfl
             intro v hv
             exact Node.child2_weightedPoint n N u7 v5 u v
+              (Finset.mem_Icc.mp hv).2 hv5u7
     _ = ∑ v ∈ Finset.Icc (1 : ℕ) v5,
           ∑ u ∈ Finset.Icc (1 : ℕ) (N.w - u7),
             weightedPoint n N (u + u7 - v) v := by
@@ -396,7 +405,6 @@ theorem weightedChild1Region_eq_parentFilteredStrip
                 dsimp [l]
                 omega
               rw [hEnd]
-              simp [l]
   calc
     Node.weightedRegionSpec n (N.child1 u4 v6) =
         ∑ u ∈ Finset.Icc (1 : ℕ) u4,
