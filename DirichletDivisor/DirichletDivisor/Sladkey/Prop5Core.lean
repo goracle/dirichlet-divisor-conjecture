@@ -126,7 +126,7 @@ theorem sqrt_sub_ge_survival
   have hsum : Real.sqrt e + 1 ≤ 15 / 4 := by linarith
   have hprod : ρ * (Real.sqrt e + 1) ≤
       (1613 / 10000 : ℝ) * (15 / 4) := by
-    exact mul_le_mul hρ hsum (by positivity) hρ0
+    exact mul_le_mul hρ hsum (by positivity) (by positivity)
   have hnonneg :
       0 ≤ 1 - ρ * (Real.sqrt e + 1) := by
     norm_num at *
