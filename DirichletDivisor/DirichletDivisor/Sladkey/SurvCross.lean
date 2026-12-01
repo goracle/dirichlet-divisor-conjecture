@@ -8,10 +8,10 @@ set_option linter.style.whitespace false
 * `stepCore_fallback_of_not_branch` : a non-terminal node (`C < w`, `C < h`) that is not a branch
   is a fallback leaf;
 * `left_fallback_of_big`, `right_fallback_of_big` : a left (resp. right) child with
-  `1000 · m ≤ D`, `400 ≤ D` and `n ≤ 6 D³` that is non-terminal is a fallback (the blocks
-  `left_block_kappa`, `right_block_kappa`; `n ≤ 6 D³ < 14 D³`);
+  `1000 · m ≤ D`, `400 ≤ D` and `n ≤ (25/4) D³` that is non-terminal is a fallback (the blocks
+  `left_block_kappa`, `right_block_kappa`; `n ≤ (25/4) D³ < 14 D³`);
 * `left_D_ratio`, `right_D_ratio` : along a spine with `400 · m ≤ M`, one spine step multiplies `D`
-  by at most `28/25` (so the first node with `n ≤ 6 D³` has `D³ < (28/25)³ n / 6`).
+  by at most `28/25` (so the first node with `n ≤ (25/4) D³` has `D³ < (28/25)³ · 4n/25`).
 -/
 
 namespace DirichletDivisor
@@ -28,10 +28,10 @@ theorem stepCore_fallback_of_not_branch (n C : ℕ) (N2 : Node) (hwC : C < N2.w)
     | exact ⟨_, _, rfl⟩
     | exact (hnb ⟨_, _, _, rfl⟩).elim
 
-/-- A left child that is non-terminal, with `1000 p ≤ D`, `400 ≤ D`, `n ≤ 6 D³` is a fallback. -/
+/-- A left child that is non-terminal, with `1000 p ≤ D`, `400 ≤ D`, `n ≤ (25/4) D³` is a fallback. -/
 theorem left_fallback_of_big (n C : ℕ) (N2 : Node) (hp : 0 < N2.F.p) (hq : 0 < N2.F.q)
     (hn : 0 < n) (hgw : gwOf n N2 ≤ 0) (h1000 : 1000 * N2.F.p ≤ N2.F.D)
-    (h400 : 400 ≤ N2.F.D) (hbig : (n : ℝ) ≤ 6 * (N2.F.D : ℝ) ^ 3)
+    (h400 : 400 ≤ N2.F.D) (hbig : (n : ℝ) ≤ 25 / 4 * (N2.F.D : ℝ) ^ 3)
     (hwC : C < N2.w) (hhC : C < N2.h) :
     ∃ (r : FallbackReason) (w : ℕ), stepCore n C N2 = .leaf (.fallback r) w := by
   apply stepCore_fallback_of_not_branch n C N2 hwC hhC
@@ -43,11 +43,11 @@ theorem left_fallback_of_big (n C : ℕ) (N2 : Node) (hp : 0 < N2.F.p) (hq : 0 <
   nlinarith [pow_pos hD 3]
 
 /-- A right child (`g < ε₁ − 1`) that is non-terminal, with `1000 q ≤ D`, `400 ≤ D`,
-`n ≤ 6 D³` is a fallback. -/
+`n ≤ (25/4) D³` is a fallback. -/
 theorem right_fallback_of_big (n C : ℕ) (N2 : Node) (hI : OffInv n N2) (hp : 0 < N2.F.p)
     (hq : 0 < N2.F.q) (hn : 0 < n) (hg : gOf n N2 < eps1 n N2 - 1)
     (h1000 : 1000 * N2.F.q ≤ N2.F.D) (h400 : 400 ≤ N2.F.D)
-    (hbig : (n : ℝ) ≤ 6 * (N2.F.D : ℝ) ^ 3) (hwC : C < N2.w) (hhC : C < N2.h) :
+    (hbig : (n : ℝ) ≤ 25 / 4 * (N2.F.D : ℝ) ^ 3) (hwC : C < N2.w) (hhC : C < N2.h) :
     ∃ (r : FallbackReason) (w : ℕ), stepCore n C N2 = .leaf (.fallback r) w := by
   apply stepCore_fallback_of_not_branch n C N2 hwC hhC
   rintro ⟨w, L, R, hb⟩

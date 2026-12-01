@@ -13,7 +13,7 @@ set_option linter.style.whitespace false
 
 * `step_eq_core` : a node whose post-strip is non-terminal (`C < w`, `C < h`) steps as `stepCore`;
 * `left_child_fallback`  : the left child `L` of a branch `P`, with `1000 p ≤ D`, `400 ≤ D`,
-  `n ≤ 6 D³` and non-terminal post-strip, is a fallback leaf of work `1 + min w h`;
+  `n ≤ (25/4) D³` and non-terminal post-strip, is a fallback leaf of work `1 + min w h`;
 * `right_child_fallback` : the same for the right child `R` (needs `OffInv R`).
 
 The `gw ≤ 0` (left) and `g < ε₁ − 1` (right) inputs of `left_fallback_of_big` /
@@ -40,7 +40,7 @@ theorem step_eq_core (n C : ℕ) (N : Node) (hwC : C < (postStrip n N).w)
 theorem left_child_fallback (n C : ℕ) (P L R : Node) (w : ℕ)
     (hP : step n C P = .branch w L R) (hp : 0 < P.F.p) (hn : 0 < n)
     (h1000 : 1000 * L.F.p ≤ L.F.D) (h400 : 400 ≤ L.F.D)
-    (hbig : (n : ℝ) ≤ 6 * (L.F.D : ℝ) ^ 3)
+    (hbig : (n : ℝ) ≤ 25 / 4 * (L.F.D : ℝ) ^ 3)
     (hwC : C < (postStrip n L).w) (hhC : C < (postStrip n L).h) :
     ∃ r : FallbackReason,
       step n C L = .leaf (.fallback r) (1 + min (postStrip n L).w (postStrip n L).h) := by
@@ -73,7 +73,7 @@ theorem right_child_fallback (n C : ℕ) (P L R : Node) (w : ℕ)
     (hP : step n C P = .branch w L R) (hp : 0 < P.F.p) (hq : 0 < P.F.q) (hn : 0 < n)
     (hI : OffInv n R)
     (h1000 : 1000 * R.F.q ≤ R.F.D) (h400 : 400 ≤ R.F.D)
-    (hbig : (n : ℝ) ≤ 6 * (R.F.D : ℝ) ^ 3)
+    (hbig : (n : ℝ) ≤ 25 / 4 * (R.F.D : ℝ) ^ 3)
     (hwC : C < (postStrip n R).w) (hhC : C < (postStrip n R).h) :
     ∃ r : FallbackReason,
       step n C R = .leaf (.fallback r) (1 + min (postStrip n R).w (postStrip n R).h) := by

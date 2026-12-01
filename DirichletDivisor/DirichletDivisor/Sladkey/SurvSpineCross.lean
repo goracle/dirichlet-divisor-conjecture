@@ -11,8 +11,9 @@ set_option linter.style.whitespace false
 * `spineW_left_pq`, `spineW_right_pq` : along the left spine `p` is constant and `q` only grows
   (mirror on the right);
 * `left_spine_cross`, `right_spine_cross` : if `400 p ≤ q` (resp. `400 q ≤ p`) at the start and
-  `6 D₀³ < n`, there is `j` with `6 D_j³ < n ≤ 6 D_{j+1}³` and `93750 · D_{j+1}³ < 21952 · n`
-  (i.e. `D_{j+1}³ < (28/25)³ n / 6`).
+  `25 D₀³ < 4 n` (`κ₀ < 0.4 = κ*`, as in `right_block` §4), there is `j` with
+  `25 D_j³ < 4 n ≤ 25 D_{j+1}³` and `390625 · D_{j+1}³ < 87808 · n`
+  (i.e. `D_{j+1}³ < (28/25)³ · 4n/25 < 0.2248 n`, so `κ_{j+1} < 0.4742 ≤ 0.48`).
 -/
 
 namespace DirichletDivisor
@@ -61,21 +62,21 @@ theorem spineW_D_ge (F : Farey) (b : Bool) (k : ℕ) : F.D + k ≤ (spineW F b k
   have h := walk_D_ge (List.replicate k b) F
   simpa [spineW] using h
 
-theorem cube_ratio (a b n : ℕ) (hr : 25 * a ≤ 28 * b) (hb : 6 * b ^ 3 < n) :
-    93750 * a ^ 3 < 21952 * n := by
+theorem cube_ratio (a b n : ℕ) (hr : 25 * a ≤ 28 * b) (hb : 25 * b ^ 3 < 4 * n) :
+    390625 * a ^ 3 < 87808 * n := by
   have h5 := Nat.pow_le_pow_left hr 3
   have e1 : (25 * a) ^ 3 = 15625 * a ^ 3 := by ring
   have e2 : (28 * b) ^ 3 = 21952 * b ^ 3 := by ring
   rw [e1, e2] at h5
   linarith
 
-/-- Generic first crossing of `n ≤ 6 D³` along a `b`-spine, given the one-step ratio bound. -/
-theorem spine_cross_aux (F : Farey) (b : Bool) (n : ℕ) (hn : 6 * F.D ^ 3 < n)
+/-- Generic first crossing of `4 n ≤ 25 D³` along a `b`-spine, given the one-step ratio bound. -/
+theorem spine_cross_aux (F : Farey) (b : Bool) (n : ℕ) (hn : 25 * F.D ^ 3 < 4 * n)
     (hratio : ∀ j, 25 * (spineW F b (j + 1)).D ≤ 28 * (spineW F b j).D) :
-    ∃ j, 6 * (spineW F b j).D ^ 3 < n ∧ n ≤ 6 * (spineW F b (j + 1)).D ^ 3 ∧
-      93750 * (spineW F b (j + 1)).D ^ 3 < 21952 * n := by
+    ∃ j, 25 * (spineW F b j).D ^ 3 < 4 * n ∧ 4 * n ≤ 25 * (spineW F b (j + 1)).D ^ 3 ∧
+      390625 * (spineW F b (j + 1)).D ^ 3 < 87808 * n := by
   classical
-  have hex : ∃ k, n ≤ 6 * (spineW F b k).D ^ 3 := by
+  have hex : ∃ k, 4 * n ≤ 25 * (spineW F b k).D ^ 3 := by
     refine ⟨n, ?_⟩
     have h1 := spineW_D_ge F b n
     have h2 : n ≤ (spineW F b n).D := by omega
@@ -90,18 +91,18 @@ theorem spine_cross_aux (F : Farey) (b : Bool) (n : ℕ) (hn : 6 * F.D ^ 3 < n)
     rw [e] at hs
     exact absurd hs (not_le.2 hn)
   obtain ⟨j, hj⟩ : ∃ j, Nat.find hex = j + 1 := ⟨Nat.find hex - 1, by omega⟩
-  have hlt : ¬ n ≤ 6 * (spineW F b j).D ^ 3 := Nat.find_min hex (by omega)
-  have hk : n ≤ 6 * (spineW F b (j + 1)).D ^ 3 := by
+  have hlt : ¬ 4 * n ≤ 25 * (spineW F b j).D ^ 3 := Nat.find_min hex (by omega)
+  have hk : 4 * n ≤ 25 * (spineW F b (j + 1)).D ^ 3 := by
     have hs := Nat.find_spec hex
     rw [hj] at hs
     exact hs
-  have hlt' : 6 * (spineW F b j).D ^ 3 < n := not_le.1 hlt
+  have hlt' : 25 * (spineW F b j).D ^ 3 < 4 * n := not_le.1 hlt
   exact ⟨j, hlt', hk, cube_ratio _ _ _ (hratio j) hlt'⟩
 
 theorem left_spine_cross (F : Farey) (n : ℕ) (hp : 0 < F.p) (h400 : 400 * F.p ≤ F.q)
-    (hn : 6 * F.D ^ 3 < n) :
-    ∃ j, 6 * (spineW F false j).D ^ 3 < n ∧ n ≤ 6 * (spineW F false (j + 1)).D ^ 3 ∧
-      93750 * (spineW F false (j + 1)).D ^ 3 < 21952 * n := by
+    (hn : 25 * F.D ^ 3 < 4 * n) :
+    ∃ j, 25 * (spineW F false j).D ^ 3 < 4 * n ∧ 4 * n ≤ 25 * (spineW F false (j + 1)).D ^ 3 ∧
+      390625 * (spineW F false (j + 1)).D ^ 3 < 87808 * n := by
   apply spine_cross_aux F false n hn
   intro j
   obtain ⟨h1, h2⟩ := spineW_left_pq F j
@@ -112,9 +113,9 @@ theorem left_spine_cross (F : Farey) (n : ℕ) (hp : 0 < F.p) (h400 : 400 * F.p 
   exact hr
 
 theorem right_spine_cross (F : Farey) (n : ℕ) (hq : 0 < F.q) (h400 : 400 * F.q ≤ F.p)
-    (hn : 6 * F.D ^ 3 < n) :
-    ∃ j, 6 * (spineW F true j).D ^ 3 < n ∧ n ≤ 6 * (spineW F true (j + 1)).D ^ 3 ∧
-      93750 * (spineW F true (j + 1)).D ^ 3 < 21952 * n := by
+    (hn : 25 * F.D ^ 3 < 4 * n) :
+    ∃ j, 25 * (spineW F true j).D ^ 3 < 4 * n ∧ 4 * n ≤ 25 * (spineW F true (j + 1)).D ^ 3 ∧
+      390625 * (spineW F true (j + 1)).D ^ 3 < 87808 * n := by
   apply spine_cross_aux F true n hn
   intro j
   obtain ⟨h1, h2⟩ := spineW_right_pq F j

@@ -1,4 +1,5 @@
 import DirichletDivisor.Sladkey.LamBound
+import DirichletDivisor.Sladkey.Prop6Big
 import DirichletDivisor.Sladkey.SurvSpineCross
 
 set_option linter.style.whitespace false
@@ -6,11 +7,13 @@ set_option linter.style.whitespace false
 /-!
 # Sladkey: size of `Λ` at the crossing endpoint (step 4 of the `hex` plan, numerics)
 
-At the first spine node with `n ≤ 6 D³` we only know `93750 · D³ < 21952 · n`
-(`left_spine_cross`, `right_spine_cross`), i.e. `D ≤ 0.62 t` (`t³ = n`).  This is slightly weaker
-than the `κ ≤ 12/25` of `lam_gt_forty` (`D ≤ 0.6132 t`), so `Λ` is bounded directly:
+At the first spine node with `4 n ≤ 25 D³` we know `390625 · D³ < 87808 · n`
+(`left_spine_cross`, `right_spine_cross`), i.e. `D³ < 0.2248 n`, `D ≤ 0.6082 t` (`t³ = n`).  Here
+`κ ≤ 12/25` holds (`625 D³ ≤ 144 n`), so `lam_gt_forty` applies directly; the lemmas below give the
+quantitative bound `Λ √m ≥ (2/5) √t` that `hwork` needs:
 
-* `D_le_of_cross`      : `93750 D³ < 21952 n`, `n = t³` ⟹ `D ≤ (62/100) t`;
+* `D_le_of_cross`      : `390625 D³ < 87808 n`, `n = t³` ⟹ `D ≤ (62/100) t`;
+* `hk_of_cross`        : the same ⟹ `D ≤ (12/25) √(n/D)` (the hypothesis of `lam_gt_forty`);
 * `lam_lower_cross`    : `m·o ≥ 50`, `D ≤ 0.62 t` ⟹ `(2/5)·√t ≤ Λ·√m`;
 * `lam_ge_forty_cross` : if moreover `m ≤ t/10⁴` then `40 ≤ Λ`.
 -/
@@ -19,16 +22,24 @@ namespace DirichletDivisor
 namespace Sladkey
 
 theorem D_le_of_cross (n D : ℕ) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (h : 93750 * D ^ 3 < 21952 * n) : (D : ℝ) ≤ 62 / 100 * t := by
+    (h : 390625 * D ^ 3 < 87808 * n) : (D : ℝ) ≤ 62 / 100 * t := by
   by_contra hc
   have hc' : 62 / 100 * t < (D : ℝ) := not_le.1 hc
-  have hR : (93750 : ℝ) * (D : ℝ) ^ 3 < 21952 * (n : ℝ) := by exact_mod_cast h
+  have hR : (390625 : ℝ) * (D : ℝ) ^ 3 < 87808 * (n : ℝ) := by exact_mod_cast h
   have h3 : (62 / 100 * t) ^ 3 < (D : ℝ) ^ 3 :=
     pow_lt_pow_left₀ hc' (by positivity) (by norm_num)
   have e : (62 / 100 * t) ^ 3 = 238328 / 1000000 * t ^ 3 := by ring
   rw [e] at h3
   rw [ht3] at hR
   nlinarith [pow_pos ht 3]
+
+theorem hk_of_cross (n D : ℕ) (hD : 0 < D) (hn : 0 < n)
+    (h : 390625 * D ^ 3 < 87808 * n) : (D : ℝ) ≤ 12 / 25 * Real.sqrt ((n : ℝ) / (D : ℝ)) := by
+  have hR : (390625 : ℝ) * (D : ℝ) ^ 3 < 87808 * (n : ℝ) := by exact_mod_cast h
+  have hDR : (0 : ℝ) < D := by exact_mod_cast hD
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  refine hk_of_cube _ _ _ hDR hnR (by norm_num) ?_
+  nlinarith [pow_pos hDR 3]
 
 theorem lam_lower_cross (n : ℕ) (m o D t : ℝ) (hm : 0 < m) (ho : 0 < o) (hD : 0 < D)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3) (hmo : 50 ≤ m * o) (hDt : D ≤ 62 / 100 * t) :

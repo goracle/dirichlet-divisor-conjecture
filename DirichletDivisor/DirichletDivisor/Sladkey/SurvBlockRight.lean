@@ -13,7 +13,7 @@ Proof: `v₆ < h` and `v₄ > f(t₀) − c₂ − 1` give `h + c₂ > u₄ + f(
 `f(t₀) ≥ 2√(nD) − t₀`, and `g < ε₁ − 1` closes it (no `θ`, `f_r`, `E⁺` needed: they are inside
 `g < ε₁ − 1`, `g_right_child_lt_eps1`).  Then `Y_R ≤ √n/(2pD^{1/2})`, `z_T ≤ √n/(4 D √p)`
 (Lemma 4 mirror, `blkL_Y_aux` with `p ↔ q`; `blkR_zT_aux`), and for `1000 q ≤ D`, `400 ≤ D`:
-`6 D³ < n` (`κ² < 1/6`, `κ < 0.4083`; the note has `0.3964`).
+`(25/4) D³ < n` (`κ < 0.3964`, `right_block` Thm. 2).
 
 * `g_right_child_lt_eps1` : `g(child2) < ε₁(child2) − 1`;
 * `stepCore_branch_h`     : `u₄ ≥ 1`, `u₄ + v₄ < h` read off a branch;
@@ -121,12 +121,14 @@ theorem blkR_p_big (p q K D : ℝ) (hp : 0 < p) (hq : 0 < q) (hK0 : 0 ≤ K)
     nlinarith [h3, hK2, hqD, hD2]
   linarith
 
-/-- The arithmetic of the right block: `2 < x/(2 s² d) + x/(4 s d²)` gives `6 D³ < n`. -/
+/-- The arithmetic of the right block (`right_block` Thm. 2, eq. (2)):
+`2 < x/(2 s² d) + x/(4 s d²)` gives `(25/4) D³ < n`, i.e. `κ < 0.3964 < 0.4`.
+With `ρ = s/d ≥ 0.967` the condition reads `8 ρ² d⁴ < x d (2 + ρ)`, so `x > 2.52 d³`. -/
 theorem blkR_arith (p q K D n x s d : ℝ) (hs : 0 < s) (hd : 0 < d) (hx : 0 < x)
     (hs2 : s ^ 2 = p) (hd2 : d ^ 2 = D) (hx2 : x ^ 2 = n) (hq : 0 < q) (hK0 : 0 ≤ K)
     (hK : K ^ 2 = 4 * p * q + 1) (hD : D = p + q + K) (h1000 : 1000 * q ≤ D)
     (h400 : 400 ≤ D) (h2 : 2 < x / (2 * s ^ 2 * d) + x / (4 * s * d ^ 2)) :
-    6 * D ^ 3 < n := by
+    25 / 4 * D ^ 3 < n := by
   have hp : 0 < p := by rw [← hs2]; positivity
   have hD0 : 0 < D := by linarith
   have hpD : p ≤ D := by linarith
@@ -134,26 +136,28 @@ theorem blkR_arith (p q K D n x s d : ℝ) (hs : 0 < s) (hd : 0 < d) (hx : 0 < x
     by_contra h
     push Not at h
     nlinarith [mul_pos hs hd]
-  have h3 : x / (4 * s * d ^ 2) ≤ x / (4 * s ^ 2 * d) := by
-    rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    have := mul_nonneg (mul_nonneg (mul_nonneg hx.le hs.le) hd.le) (sub_nonneg.2 hsd)
-    nlinarith [this]
-  have h4 : x / (2 * s ^ 2 * d) + x / (4 * s ^ 2 * d) = 3 * x / (4 * s ^ 2 * d) := by
-    field_simp
-    ring
-  have h5 : 2 < 3 * x / (4 * s ^ 2 * d) := by linarith
-  have h6 : 2 * (4 * s ^ 2 * d) < 3 * x := (lt_div_iff₀ (by positivity)).1 h5
-  have a0 : 0 ≤ 2 * (4 * s ^ 2 * d) := by positivity
-  have h7 := mul_self_lt_mul_self a0 h6
-  have e1 : (2 * (4 * s ^ 2 * d)) * (2 * (4 * s ^ 2 * d)) = 64 * p ^ 2 * D := by
-    rw [← hs2, ← hd2]
-    ring
-  have e2 : (3 * x) * (3 * x) = 9 * n := by
-    rw [← hx2]
-    ring
   have hpb := blkR_p_big p q K D hp hq hK0 hK hD h1000 h400
-  have hp2 : (9357 / 10000 * D) ^ 2 ≤ p ^ 2 := pow_le_pow_left₀ (by positivity) hpb 2
-  nlinarith [mul_le_mul_of_nonneg_right hp2 hD0.le, pow_pos hD0 3, h7, e1, e2]
+  have hs967 : 967 / 1000 * d ≤ s := by
+    by_contra h
+    push Not at h
+    have h3 := mul_self_lt_mul_self hs.le h
+    nlinarith [h3, hpb, hs2, hd2, sq_nonneg d]
+  rw [div_add_div _ _ (by positivity) (by positivity), lt_div_iff₀ (by positivity)] at h2
+  have key : 8 * s ^ 2 * d ^ 2 < x * (2 * d + s) := by
+    by_contra hle
+    push Not at hle
+    have h3 := mul_le_mul_of_nonneg_left hle (by positivity : (0 : ℝ) ≤ 2 * s * d)
+    nlinarith [h2, h3]
+  have hin : 0 ≤ 8 * s ^ 2 - 252 / 100 * d * s - 504 / 100 * d ^ 2 := by
+    nlinarith [mul_nonneg (sub_nonneg.2 hs967) (sub_nonneg.2 hs967),
+      mul_nonneg (sub_nonneg.2 hs967) hd.le, sq_nonneg d]
+  have hpoly : 252 / 100 * d ^ 3 * (2 * d + s) ≤ 8 * s ^ 2 * d ^ 2 := by
+    nlinarith [mul_nonneg (sq_nonneg d) hin]
+  have h5 : 252 / 100 * d ^ 3 * (2 * d + s) < x * (2 * d + s) := lt_of_le_of_lt hpoly key
+  have h6 : 252 / 100 * d ^ 3 < x := lt_of_mul_lt_mul_right h5 (by positivity)
+  have h7 := mul_self_lt_mul_self (by positivity) h6
+  rw [← hd2, ← hx2]
+  nlinarith [h7, pow_pos hd 6]
 
 /-- **Right block.**  A right child (`g < ε₁ − 1`) of `stepCore` that is a branch has
 `Y_R + z_T > 2`. -/
@@ -193,11 +197,11 @@ theorem right_block_node (n C : ℕ) (N2 L R : Node) (w : ℕ) (hI : OffInv n N2
   linarith
 
 /-- **Right block, quantitative**: for `1000 q ≤ D`, `400 ≤ D`, a right-child branch has
-`6 D³ < n` (`κ² < 1/6`). -/
+`(25/4) D³ < n` (`κ < 0.3964 < 0.4`, as in `right_block` Thm. 2). -/
 theorem right_block_kappa (n C : ℕ) (N2 L R : Node) (w : ℕ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (hn : 0 < n) (hg : gOf n N2 < eps1 n N2 - 1)
     (h1000 : 1000 * N2.F.q ≤ N2.F.D) (h400 : 400 ≤ N2.F.D)
-    (h : stepCore n C N2 = .branch w L R) : 6 * (N2.F.D : ℝ) ^ 3 < n := by
+    (h : stepCore n C N2 = .branch w L R) : 25 / 4 * (N2.F.D : ℝ) ^ 3 < n := by
   have hY := right_block_node n C N2 L R w hI hp hn hg h
   have hpR : (0 : ℝ) < N2.F.p := by exact_mod_cast hp
   have hqR : (0 : ℝ) < N2.F.q := by exact_mod_cast hq
