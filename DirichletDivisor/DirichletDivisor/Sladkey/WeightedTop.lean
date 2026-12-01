@@ -2135,7 +2135,7 @@ theorem weightedBranchLeftSet_sum
           ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - u),
             weightedPoint n N u v := by
           apply Finset.sum_congr rfl
-          intro u hu
+          intro u _
           have hset :
               (Finset.Icc (1 : ℕ) N.h).filter (fun v => u + v ≤ N.h) =
                 Finset.Icc (1 : ℕ) (N.h - u) := by
