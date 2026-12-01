@@ -63,7 +63,7 @@ theorem run_work_le_11_of_span_le_18
       dsimp [N] at hwp hhp
       omega
   obtain ⟨k, cost, hstep, hk⟩ := hleaf
-  have hcost := step_leaf_work n C hC N k cost hstep hk
+  have hcost := step_leaf_work n C (by omega) N k cost hstep hk
   have hcost11 : cost ≤ 11 := by
     rw [hC] at hcost
     omega
