@@ -1478,7 +1478,7 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     exact SR.hpos jR hjR
   have hh : 1 ≤ N.h := by
     rw [← hNL]
-    exact Nat.succ_le_of_lt (SL.hpos jL hjL)
+    exact SL.hpos jL hjL
   exact weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     n N jL jR u4 v4 v5 hu4 hv4 hv5 hw hh hv6h hu7w hu4raw hV4 hV5
     hn hp hq hI hBox hBox' hG hRhoP hAp hEps1 hGw hRhoQ hAq hEps2
@@ -1657,14 +1657,15 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_and_lineageBounds
           ((NR 0).F.q : ℝ)))
     (u4 v4 v5 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
-    (hv6h : u4 + v4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w)
-    (hu4raw : u4 + N.c1 = N.u4Raw n)
-    (hV4 : (N.Vfloor n u4).toNat = v4)
-    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5) :
-    Node.weightedRegionSpec n N =
-      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
-        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
-        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+    (hv6h : u4 + v4 ≤ (postStrip n N).h)
+    (hu7w : u4 + 1 + v5 ≤ (postStrip n N).w)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5) :
+    Node.weightedRegionSpec n (postStrip n N) =
+      weightedPolygonN n (postStrip n N) (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n ((postStrip n N).child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n ((postStrip n N).child2 (u4 + 1 + v5) v5) := by
   have hpConst := leftSpine_p_constant n NL mL SL
   have hqConst := rightSpine_q_constant n NR mR SR
   have hKL : ∀ j, j ≤ mL →
