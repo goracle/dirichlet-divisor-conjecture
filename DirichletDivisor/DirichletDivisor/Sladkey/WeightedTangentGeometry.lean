@@ -2575,5 +2575,46 @@ theorem weightedFallback_eq_regionSpec_of_boundary
 
 
 
+/-! ### Turning strip endpoint tests into whole-strip feasibility -/
+
+/--
+On a node satisfying the offset invariant and the horizontal span box, the
+endpoint test used by `strip1` certifies every point of the first row.
+The exact Ufloor characterization makes the feasible part of that row an
+initial interval in u.
+-/
+theorem weightedStrip1_row_under_of_endpoint
+    (n : ℕ) (N : Node)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hq : 0 < N.F.q) (hI : OffInv n N) (hBox : BoxAt n N)
+    (hEndpoint : N.H N.w 1 ≤ (n : ℤ)) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      N.H u 1 ≤ (n : ℤ) := by
+  have hiff := weightedUfloor_iff_of_OffInv_BoxAt n N 1
+    (Finset.mem_Icc.mpr ⟨by omega, hh⟩) hq hI hBox
+  have hEnd : N.w ≤ (N.Ufloor n 1).toNat :=
+    (hiff N.w (Finset.mem_Icc.mpr ⟨hw, le_rfl⟩)).mp hEndpoint
+  intro u hu
+  exact (hiff u hu).mp (le_trans (Finset.mem_Icc.mp hu).2 hEnd) |>.mpr rfl
+
+/--
+The column analogue: under the offset invariant and vertical span box, the
+endpoint test used by `strip2` certifies every point of the first column.
+-/
+theorem weightedStrip2_column_under_of_endpoint
+    (n : ℕ) (N : Node)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hp : 0 < N.F.p) (hI : OffInv n N) (hBox' : BoxAt' n N)
+    (hEndpoint : N.H 1 N.h ≤ (n : ℤ)) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      N.H 1 v ≤ (n : ℤ) := by
+  have hiff := weightedVfloor_iff_of_OffInv_BoxAt' n N 1
+    (Finset.mem_Icc.mpr ⟨by omega, hw⟩) hp hI hBox'
+  have hEnd : N.h ≤ (N.Vfloor n 1).toNat :=
+    (hiff N.h (Finset.mem_Icc.mpr ⟨hh, le_rfl⟩)).mp hEndpoint
+  intro v hv
+  exact (hiff v hv).mp (le_trans (Finset.mem_Icc.mp hv).2 hEnd) |>.mpr rfl
+
+
 end Sladkey
 end DirichletDivisor
