@@ -1,3 +1,4 @@
+import DirichletDivisor.Sladkey.Prop5Core
 import DirichletDivisor.Sladkey.WeightedTop
 import DirichletDivisor.Sladkey.WeightedDiagonalGeometry
 
@@ -1001,6 +1002,146 @@ theorem weightedRegionSpec_branch_eq_children_of_shifted_tangent
       hu4 hv4 hv6h (by omega) (by omega) hV4 hp hI hBox'
   · exact weightedPolyRight_of_u4Raw n N u4 v5
       hu4 hv5 hu7w hv5h hu4raw hV5 hp hq hI hBox hBox'
+
+
+
+
+/-- The right edge is unchanged by a column strip: its new rightmost
+column is the old rightmost column in shifted coordinates. -/
+private theorem strip2_rightEdge_H
+    (n : ℕ) (N : Node) (hw : 1 ≤ N.w) :
+    (strip2 n N).H (strip2 n N).w 1 = N.H N.w 1 := by
+  unfold strip2
+  split_ifs with hfire
+  · simp only [Node.H, Node.tt, Node.ss]
+    rw [Nat.cast_sub (by omega : 1 ≤ N.w)]
+    push_cast
+    ring
+  · rfl
+
+/--
+A second column strip at the post-strip node is ruled out by the analytic
+no-second-strip criterion. If the original column strip did not fire, the
+post-strip edge is outside immediately; if it did fire, eps1 has gained one.
+-/
+theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
+    (n : ℕ) (N : Node)
+    (hn : 0 < n) (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hUpper :
+      (((postStrip n N).F.K : ℝ) * (((postStrip n N).c1 : ℝ) + 1) +
+        Real.sqrt ((((postStrip n N).c1 : ℝ) + 1) ^ 2 -
+          4 * ((postStrip n N).F.p : ℝ) * n)) /
+        (2 * ((postStrip n N).F.p : ℝ)) >
+      ((postStrip n N).h : ℝ) + (postStrip n N).c2)
+    (hg : -3 < gOf n (postStrip n N))
+    (hρ :
+      ((postStrip n N).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
+    (hA :
+      3 < (92 / 100 : ℝ) *
+        (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
+          ((postStrip n N).F.p : ℝ)))
+    (hemax : eps1 n (postStrip n N) ≤ 15 / 2) :
+    (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
+  let N1 := strip1 n N
+  let P := postStrip n N
+  have hI1 : OffInv n N1 := strip1_inv n N hI
+  have hIP : OffInv n P := postStrip_inv n N hI
+  have hpP : 0 < P.F.p := by
+    dsimp [P]
+    rw [postStrip_F]
+    exact hp
+  by_contra hTop
+  have hH : P.H 1 P.h ≤ (n : ℤ) := by omega
+  have hfire : N1.H 1 N1.h ≤ (n : ℤ) := by
+    by_contra hnot
+    have hP : P = N1 := by
+      dsimp [P, postStrip]
+      simp [strip2, hnot]
+    rw [hP] at hH
+    exact hnot hH
+  have heq : eps1 n P = eps1 n N1 + 1 := by
+    change eps1 n (strip2 n N1) = _
+    simp [eps1, strip2, hfire]
+  have hepos : 0 < eps1 n N1 :=
+    (eps_pos_of_off n N1 hI1).1
+  have he1 : 1 ≤ eps1 n P := by rw [heq]; linarith
+  let A : ℝ :=
+    Real.sqrt (Real.sqrt ((P.F.p : ℝ) * n)) / (P.F.p : ℝ)
+  have hAeq : A =
+      Real.sqrt (Real.sqrt ((P.F.p : ℝ) * n)) / (P.F.p : ℝ) := rfl
+  have hNoSecond :=
+    no_second_strip n P.F.p P.F.K (eps1 n P) 0 A (gOf n P)
+      hpP hn he1 hemax hρ hAeq (by linarith) hA hg
+  have hStrip := strip2_g_le n P hpP hIP.1 hH (by
+    simpa [P] using hUpper)
+  exact (hNoSecond hStrip).elim
+
+/--
+The row-side analogue. If the first-row strip did not fire, the right edge
+is unchanged by the subsequent column shift. If it fired, eps2 has gained
+one and a second row strip is forbidden by no_second_strip.
+-/
+theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
+    (n : ℕ) (N : Node) (hw : 0 < N.w)
+    (hn : 0 < n) (hq : 0 < N.F.q) (hI : OffInv n N)
+    (hUpper :
+      (((postStrip n N).F.K : ℝ) * (((postStrip n N).c2 : ℝ) + 1) +
+        Real.sqrt ((((postStrip n N).c2 : ℝ) + 1) ^ 2 -
+          4 * ((postStrip n N).F.q : ℝ) * n)) /
+        (2 * ((postStrip n N).F.q : ℝ)) >
+      ((postStrip n N).w : ℝ) + (postStrip n N).c1)
+    (hgw : -3 < gwOf n (postStrip n N))
+    (hρ :
+      ((postStrip n N).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
+    (hA :
+      3 < (92 / 100 : ℝ) *
+        (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
+          ((postStrip n N).F.q : ℝ)))
+    (hemax : eps2 n (postStrip n N) ≤ 15 / 2) :
+    (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 := by
+  let N1 := strip1 n N
+  let P := postStrip n N
+  have hI1 : OffInv n N1 := strip1_inv n N hI
+  by_cases hrow : N.H N.w 1 ≤ (n : ℤ)
+  · have hIP : OffInv n P := postStrip_inv n N hI
+    have hqP : 0 < P.F.q := by
+      dsimp [P]
+      rw [postStrip_F]
+      exact hq
+    have hH : P.H P.w 1 ≤ (n : ℤ) := by
+      by_contra hRight
+      have hPedge : P.H P.w 1 ≤ (n : ℤ) := by omega
+      exact hRight hPedge
+    have heq : eps2 n P = eps2 n N + 1 := by
+      simp [P, postStrip, N1, strip1, strip2, hrow, eps2]
+    have hepos : 0 < eps2 n N :=
+      (eps_pos_of_off n N hI).2
+    have he1 : 1 ≤ eps2 n P := by rw [heq]; linarith
+    let A : ℝ :=
+      Real.sqrt (Real.sqrt ((P.F.q : ℝ) * n)) / (P.F.q : ℝ)
+    have hAeq : A =
+        Real.sqrt (Real.sqrt ((P.F.q : ℝ) * n)) / (P.F.q : ℝ) := rfl
+    have hNoSecond :=
+      no_second_strip n P.F.q P.F.K (eps2 n P) 0 A (gwOf n P)
+        hqP hn he1 hemax hρ hAeq (by linarith) hA hgw
+    have hStrip := strip1_gw_le n P hqP hIP.2 hH (by
+      simpa [P] using hUpper)
+    exact (hNoSecond hStrip).elim
+  · have hN1 : N1 = N := by
+      dsimp [N1, strip1]
+      simp [hrow]
+    have hEdge :
+        P.H P.w 1 = N1.H N1.w 1 := by
+      dsimp [P, postStrip]
+      exact strip2_rightEdge_H n N1 (by rw [hN1]; omega)
+    have hOriginal : (n : ℤ) < N.H N.w 1 := by omega
+    rw [hN1] at hOriginal
+    rw [hEdge]
+    exact hOriginal
 
 
 end Sladkey
