@@ -839,11 +839,15 @@ theorem weightedS1_add_weightedS2_add_weightedS3_eq_halfRegion
         (xMax - (xMin - 1)) (by omega) full
     rw [hstart, hend] at hconcat
     calc
-      weightedS1 n xMin + weightedS2 n xMin xMax yMin +
+      (weightedS1 n xMin + weightedS2 n xMin xMax yMin) +
           weightedS3 n xMin xMax 1 yMin =
-        (∑ x ∈ Finset.Icc 1 (xMin - 1), full x) +
-          (∑ x ∈ Finset.Icc xMin xMax, full x) := by
-            rw [hS1, hMiddle]
+        weightedS1 n xMin +
+          (weightedS2 n xMin xMax yMin +
+            weightedS3 n xMin xMax 1 yMin) := by
+              exact add_assoc _ _ _
+      _ = (∑ x ∈ Finset.Icc 1 (xMin - 1), full x) +
+            (∑ x ∈ Finset.Icc xMin xMax, full x) := by
+              rw [hS1, hMiddle]
       _ = ∑ x ∈ Finset.Icc 1 xMax, full x := hconcat
       _ = ∑ x ∈ Finset.Icc (1 : ℕ) xMax,
             ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
