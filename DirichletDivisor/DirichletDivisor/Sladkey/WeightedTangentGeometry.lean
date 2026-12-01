@@ -1294,8 +1294,8 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     (hNR : NR jR = N) (hjR : jR ≤ mR)
     (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
     (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
-    (hBoxL : ∀ j, j ≤ mL → BoxAt' n (NL j))
-    (hBoxR : ∀ j, j ≤ mR → BoxAt n (NR j))
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
     (hKL : ∀ j, j ≤ mL →
       ((NL j).F.K : ℝ) ≤
         (39 / 250 : ℝ) *
@@ -1333,30 +1333,20 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
   have hq : 0 < N.F.q := by
     rw [← hNR]
     exact SR.hq jR hjR
+  have hBoxL : ∀ j, j ≤ mL → BoxAt' n (NL j) := by
+    intro j hj
+    exact (weightedBoxAt'_postStrip n (NL j) (SL.hpos j hj)).1
+      (hBoxLPost j hj)
+  have hBoxR : ∀ j, j ≤ mR → BoxAt n (NR j) := by
+    intro j hj
+    exact (weightedBoxAt_postStrip n (NR j) (SR.hpos j hj)).1
+      (hBoxRPost j hj)
   have hBox : BoxAt n N := by
     rw [← hNR]
     exact hBoxR jR hjR
   have hBox' : BoxAt' n N := by
     rw [← hNL]
     exact hBoxL jL hjL
-  have hKLj : ((N.F.K : ℝ)) ≤
-      (39 / 250 : ℝ) *
-        Real.sqrt (Real.sqrt (((N.F.p : ℝ) * n))) := by
-    rw [← hNL]
-    exact hKL jL hjL
-  have hALj : 3 + (jL : ℝ) < (92 / 100 : ℝ) *
-      (Real.sqrt (Real.sqrt (((N.F.p : ℝ) * n)) / ((N.F.p : ℝ)))) := by
-    rw [← hNL]
-    exact hAL jL hjL
-  have hKRj : ((N.F.K : ℝ)) ≤
-      (39 / 250 : ℝ) *
-        Real.sqrt (Real.sqrt (((N.F.q : ℝ) * n))) := by
-    rw [← hNR]
-    exact hKR jR hjR
-  have hARj : 3 + (jR : ℝ) < (92 / 100 : ℝ) *
-      (Real.sqrt (Real.sqrt (((N.F.q : ℝ) * n)) / ((N.F.q : ℝ)))) := by
-    rw [← hNR]
-    exact hAR jR hjR
   have hupL : ∀ j, j ≤ mL → FireCol n (NL j) →
       UpperOK n (strip1 n (NL j)) := by
     intro j hj hfire
