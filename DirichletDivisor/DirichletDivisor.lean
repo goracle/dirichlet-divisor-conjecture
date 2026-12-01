@@ -209,3 +209,4 @@ import DirichletDivisor.Sladkey.SurvHexLoopFullLower
 import DirichletDivisor.Sladkey.SurvHexLoopTheta
 import DirichletDivisor.Sladkey.SurvHexLoopFullTheta
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
+import DirichletDivisor.Sladkey.MainRootWide
