@@ -397,6 +397,7 @@ private theorem weightedTop_s3_cast (r : ℕ) :
   have hcube : (s1 : ℤ) ^ 2 =
       ∑ k ∈ Finset.range r, (k : ℤ) ^ 3 := by
     have hc := weightedTop_sum_range_cube r
+    have hsq := congrArg (fun z : ℤ => z ^ 2) hdouble
     nlinarith
   calc
     (((r * (r - 1) / 2) * (r * (r - 1) / 2) : ℕ) : ℤ) =
