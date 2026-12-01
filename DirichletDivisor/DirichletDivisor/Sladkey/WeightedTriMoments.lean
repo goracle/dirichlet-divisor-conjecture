@@ -31,7 +31,6 @@ theorem triSum_succ (L d : ℕ) (f : ℕ → ℕ → ℤ) :
   · simp
   · apply Finset.sum_congr rfl
     intro r hr
-    rw [show L + 1 - (r + 1) = L - r by omega]
     apply Finset.sum_congr rfl
     intro s hs
     have hu : r + 1 + 1 + d = r + 1 + (d + 1) := by omega
