@@ -720,7 +720,6 @@ private theorem weightedTop_interval_weight_sum
           (x : ℤ) *
             ((q : ℤ) * ((q : ℤ) + 1) -
               (l : ℤ) * ((l : ℤ) + 1)) / 2 := by
-        rw [weightedTop_p1_interval_div l q hl]
         have hdouble := weightedTop_p1_interval_twice l q hl
         have hmul :
             (x : ℤ) * (weightedP1 m l : ℤ) =
@@ -1759,7 +1758,7 @@ theorem weightedPolygonN_eq_two_triangle_productWeights
       (∑ u ∈ Finset.Icc u5 (u5 + v5 - 1),
         ∑ v ∈ Finset.Icc (1 : ℕ) (u5 + v5 - u),
           ((n : ℤ) + 1 - N.weightedX u v * N.weightedY u v)) := by
-  rw [weightedPolygonN_eq_two_triangle_region n N u4 v4 u5 v5 hu5 hu5v6]
+  rw [weightedPolygonN_eq_two_triangle_region n N u4 v4 u5 v5 (by omega) hu5v6]
   simp only [weightedNodePoint_eq_originalProduct]
 
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
