@@ -2132,5 +2132,49 @@ theorem weightedLeftChild_firstRowOutside
 
 
 
+/--
+A proved branch cover propagates all four edge exclusions needed by the
+children. For the left child, the top edge is inherited from hCover and
+the right edge is just beyond the parent's exact Vfloor cutoff at u4.
+For the right child, both edges map to parent points violating hCover.
+-/
+theorem weightedChild_boundaries_of_branchCover
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hv5v4 : v5 ≤ v4)
+    (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hBox' : BoxAt' n N)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hCover : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        N.H u v ≤ (n : ℤ) →
+          (u ≤ u4 ∧ u + v ≤ N.h) ∨
+            (u4 < u ∧ v ≤ v5 ∧ u + v ≤ N.w)) :
+    ((n : ℤ) < (N.child1 u4 (u4 + v4)).H
+        (N.child1 u4 (u4 + v4)).w 1 ∧
+      (n : ℤ) < (N.child1 u4 (u4 + v4)).H 1
+        (N.child1 u4 (u4 + v4)).h) ∧
+    ((n : ℤ) < (N.child2 (u4 + 1 + v5) v5).H
+        (N.child2 (u4 + 1 + v5) v5).w 1 ∧
+      (n : ℤ) < (N.child2 (u4 + 1 + v5) v5).H 1
+        (N.child2 (u4 + 1 + v5) v5).h) := by
+  have hLeftRight :=
+    weightedLeftChild_firstRowOutside n N u4 v4
+      hu4 hv4 (by omega) (by omega) hp hI hBox' hV4
+  have hLeftTop :=
+    weightedChild1_topOutside_of_hCover n N u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
+  have hRightTop :=
+    weightedChild2_topOutside_of_hCover n N u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
+  have hRightRight :=
+    weightedChild2_rightOutside_of_hCover n N u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hv5v4 hCover
+  exact ⟨⟨hLeftRight, hLeftTop⟩, ⟨hRightRight, hRightTop⟩⟩
+
+
+
 end Sladkey
 end DirichletDivisor
