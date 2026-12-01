@@ -6,15 +6,15 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
-/-- Stripping can only decrease the width. -/
-theorem postStrip_w_le (n : ℕ) (N : Node) :
+/-- Private copy: stripping never increases the width. -/
+private theorem loopTail_postStrip_w_le (n : ℕ) (N : Node) :
     (postStrip n N).w ≤ N.w := by
   unfold postStrip strip2 strip1
   dsimp only
   split_ifs <;> omega
 
-/-- Stripping can only decrease the height. -/
-theorem postStrip_h_le (n : ℕ) (N : Node) :
+/-- Private copy: stripping never increases the height. -/
+private theorem loopTail_postStrip_h_le (n : ℕ) (N : Node) :
     (postStrip n N).h ≤ N.h := by
   unfold postStrip strip2 strip1
   dsimp only
@@ -32,117 +32,122 @@ theorem step_branch_postStrip_dims_gt
   split_ifs at h <;> first | (cases h; done) | skip
   omega
 
-/--
-If the initial width plus height is at most 18, the actual recursion step
-cannot branch or fall back when C=10. It must be an empty or terminal leaf,
-whose charged work is at most 11.
--/
-theorem run_work_le_11_of_span_le_18
+/-- Any root of initial span at most 20 cannot fallback or branch at C=10. -/
+theorem run_work_le_11_of_span_le_20
     (n C F s w h c1 c2 : ℕ) (hC : C = 10) (hF : 1 ≤ F)
-    (hspan : w + h ≤ 18) :
+    (hspan : w + h ≤ 20) :
     (run n C F (mkRoot s w h c1 c2)).work ≤ 11 := by
   let N : Node := mkRoot s w h c1 c2
-  have hleaf : ∃ k cost, step n C N = .leaf k cost ∧ k.isFallback = false := by
-    rcases hs : step n C N with ⟨k, cost⟩ | ⟨cost, L, R⟩
-    · refine ⟨k, cost, hs, ?_⟩
-      rcases k with _ | _ | r
-      · simp [LeafKind.isFallback]
-      · simp [LeafKind.isFallback]
-      · exfalso
-        obtain ⟨_, hw, hh⟩ := step_fallback n C N r cost hs
-        rw [hC] at hw hh
-        have hwp := postStrip_w_le n N
-        have hhp := postStrip_h_le n N
-        dsimp [N] at hwp hhp
-        omega
-    · exfalso
-      obtain ⟨hw, hh⟩ := step_branch_postStrip_dims_gt n C N L R cost hs
+  have hwp : (postStrip n N).w ≤ w := by
+    simpa [N, mkRoot] using loopTail_postStrip_w_le n N
+  have hhp : (postStrip n N).h ≤ h := by
+    simpa [N, mkRoot] using loopTail_postStrip_h_le n N
+  have hnoFallback :
+      ∀ k cost, step n C N = .leaf k cost → k.isFallback = false := by
+    intro k cost hstep
+    cases k with
+    | empty => rfl
+    | terminal => rfl
+    | fallback r =>
+      obtain ⟨_, hw, hh⟩ := step_fallback n C N r cost hstep
       rw [hC] at hw hh
-      have hwp := postStrip_w_le n N
-      have hhp := postStrip_h_le n N
-      dsimp [N] at hwp hhp
+      have hwN : 11 ≤ w := by omega
+      have hhN : 11 ≤ h := by omega
       omega
-  obtain ⟨k, cost, hstep, hk⟩ := hleaf
-  have hcost := step_leaf_work n C (by omega) N k cost hstep hk
-  have hcost11 : cost ≤ 11 := by
-    rw [hC] at hcost
+  have hnoBranch :
+      ∀ cost L R, step n C N = .branch cost L R → False := by
+    intro cost L R hstep
+    obtain ⟨hw, hh⟩ := step_branch_postStrip_dims_gt n C N L R cost hstep
+    rw [hC] at hw hh
+    have hwN : 11 ≤ w := by omega
+    have hhN : 11 ≤ h := by omega
     omega
-  have hrun : (run n C F N).work = cost := by
+  rcases hstep : step n C N with ⟨k, cost⟩ | ⟨cost, L, R⟩
+  · have hk : k.isFallback = false := hnoFallback k cost hstep
+    have hcost := step_leaf_work n C (by omega) N k cost hstep hk
+    have hcost11 : cost ≤ 11 := by
+      rw [hC] at hcost
+      omega
     have hFsplit : F = (F - 1) + 1 := by omega
-    rw [hFsplit, run_succ_leaf n C (F - 1) N k cost hstep]
-    simp [hk]
-  dsimp [N]
-  rw [hrun]
-  exact hcost11
+    have hrun : (run n C F N).work = cost := by
+      rw [hFsplit, run_succ_leaf n C (F - 1) N k cost hstep]
+      simp [hk]
+    rw [hrun]
+    exact hcost11
+  · exact (hnoBranch cost L R hstep).elim
 
 /--
-For a root in the tail s+1 > t/10, the exact span identity forces
-W+H ≤ 18 once t ≥ 110. This is the integer form of
-(W+H)^2 s^3 ≤ n/4 and s > t/11.
+If s+1 > t/11 and t ≥ 132, then s > t/12. The exact emitted-root
+span identity and RootSpan.root_A_bound yield (W+H)^2 ≤ 432 < 21^2,
+so the natural-number span is at most 20.
 -/
-theorem rootLoop_span_le_18_of_emitted_tail
+theorem rootLoop_span_le_20_of_emitted_tail11
     (n s : ℕ) (t : ℝ)
-    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (ht110 : 110 ≤ t)
+    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (ht132 : 132 ≤ t)
     (hs : 1 ≤ s)
     (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n))
-    (hsTail : t / 10 < (s : ℝ) + 1) :
-    rootLoopW n s + rootLoopH n s ≤ 18 := by
+    (hsTail : t / 11 < (s : ℝ) + 1) :
+    rootLoopW n s + rootLoopH n s ≤ 20 := by
   have hn0 : 0 < n := by
     have hnR : (0 : ℝ) < n := by rw [hn]; positivity
     exact_mod_cast hnR
   have hn16 : 16 ≤ n := by
-    have hlarge : (110 : ℝ) ^ 3 ≤ t ^ 3 :=
-      pow_le_pow_left₀ (by norm_num) ht110 3
+    have hlarge : (132 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht132 3
     have hnR : (16 : ℝ) ≤ (n : ℝ) := by rw [hn]; nlinarith [hlarge]
     exact_mod_cast hnR
   have hWH := rootLoopWH_of_emitted n s hn16 hs hsR
   have hA := root_A_bound n s (rootLoopW n s) (rootLoopH n s) hs hn0 hWH
-  have hsLower : t / 11 < (s : ℝ) := by
-    have h1 : t / 11 ≤ t / 10 - 1 := by nlinarith [ht110]
-    have h2 : t / 10 - 1 < (s : ℝ) := by linarith
+  have hsLower : t / 12 < (s : ℝ) := by
+    have h1 : t / 12 ≤ t / 11 - 1 := by nlinarith [ht132]
+    have h2 : t / 11 - 1 < (s : ℝ) := by linarith
     exact h1.trans_lt h2
-  have hpow : (t / 11) ^ 3 ≤ (s : ℝ) ^ 3 :=
+  have hpow : (t / 12) ^ 3 ≤ (s : ℝ) ^ 3 :=
     pow_le_pow_left₀ (by positivity) hsLower.le 3
-  have hprod : ((rootLoopW n s : ℝ) + rootLoopH n s) ^ 2 * (t / 11) ^ 3
-      ≤ t ^ 3 / 4 := by
+  have hprod :
+      ((rootLoopW n s : ℝ) + rootLoopH n s) ^ 2 * (t / 12) ^ 3
+        ≤ t ^ 3 / 4 := by
     calc
-      ((rootLoopW n s : ℝ) + rootLoopH n s) ^ 2 * (t / 11) ^ 3
+      ((rootLoopW n s : ℝ) + rootLoopH n s) ^ 2 * (t / 12) ^ 3
           ≤ ((rootLoopW n s : ℝ) + rootLoopH n s) ^ 2 * (s : ℝ) ^ 3 :=
             mul_le_mul_of_nonneg_left hpow (sq_nonneg _)
       _ ≤ (n : ℝ) / 4 := hA
       _ = t ^ 3 / 4 := by rw [hn]
-  have hden : (0 : ℝ) < (t / 11) ^ 3 := by positivity
-  have hA2 : ((rootLoopW n s : ℝ) + rootLoopH n s) ^ 2 ≤ 1331 / 4 := by
+  have hden : (0 : ℝ) < (t / 12) ^ 3 := by positivity
+  have hA2 :
+      ((rootLoopW n s : ℝ) + rootLoopH n s) ^ 2 ≤ 432 := by
     have hdiv := (le_div_iff₀ hden).2 hprod
-    have hratio : (t : ℝ) ^ 3 / 4 / ((t / 11) ^ 3) = 1331 / 4 := by
+    have hratio : (t : ℝ) ^ 3 / 4 / ((t / 12) ^ 3) = 432 := by
       field_simp
       <;> ring
     rw [hratio] at hdiv
+    norm_num at hdiv
     exact hdiv
-  have hA2lt :
-      ((rootLoopW n s : ℝ) + rootLoopH n s) ^ 2 < (19 : ℝ) ^ 2 := by
-    norm_num at hA2 ⊢
-    linarith
-  have hA19 : ((rootLoopW n s : ℝ) + rootLoopH n s) < 19 := by
+  let A : ℝ := (rootLoopW n s : ℝ) + rootLoopH n s
+  have hA2' : A ^ 2 ≤ 432 := by simpa [A] using hA2
+  have hApos : 0 ≤ A := by dsimp [A]; positivity
+  have hA21 : A < 21 := by
     by_contra h
-    have h19 : (19 : ℝ) ≤ (rootLoopW n s : ℝ) + rootLoopH n s := by linarith
-    have hsq : (19 : ℝ) ^ 2 ≤
-        ((rootLoopW n s : ℝ) + rootLoopH n s) ^ 2 := by nlinarith
-    nlinarith [hA2lt, hsq]
-  have hA18 : ((rootLoopW n s : ℝ) + rootLoopH n s) ≤ 18 := by linarith
-  exact_mod_cast hA18
+    have h21 : 21 ≤ A := by linarith
+    have hmul : 0 ≤ (A - 21) * (A + 21) :=
+      mul_nonneg (by linarith) (by linarith)
+    nlinarith [hA2', hmul]
+  have hA21Nat :
+      (rootLoopW n s + rootLoopH n s : ℕ) < 21 := by
+    exact_mod_cast hA21
+  omega
 
-/-- Actual total work of any emitted tail root is at most 11. -/
-theorem rootLoop_tail_work_le_11
+/-- Every emitted root strictly beyond the s+1=t/11 split costs at most 11. -/
+theorem rootLoop_tail11_work_le_11
     (n s : ℕ) (t : ℝ)
-    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (ht110 : 110 ≤ t)
+    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (ht132 : 132 ≤ t)
     (hs : 1 ≤ s)
     (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n))
-    (hsTail : t / 10 < (s : ℝ) + 1) :
+    (hsTail : t / 11 < (s : ℝ) + 1) :
     (run n 10 (Nat.sqrt n)
       (mkRoot s (rootLoopW n s) (rootLoopH n s)
-        (rootLoopC1 n s) (rootLoopC2 n s))).work ≤ 11 := by
-  apply run_work_le_11_of_span_le_18 n 10 (Nat.sqrt n) s
+        (rootLoopC1 n s) (rootLoopC2 n s)).work ≤ 11 := by
+  apply run_work_le_11_of_span_le_20 n 10 (Nat.sqrt n) s
     (rootLoopW n s) (rootLoopH n s) (rootLoopC1 n s) (rootLoopC2 n s)
     rfl (by
       have hn0 : 0 < n := by
@@ -150,7 +155,7 @@ theorem rootLoop_tail_work_le_11
         exact_mod_cast hnR
       have hsqrtpos : 0 < Nat.sqrt n := Nat.sqrt_pos.2 hn0
       omega)
-    (rootLoop_span_le_18_of_emitted_tail n s t hn ht ht110 hs hsR hsTail)
+    (rootLoop_span_le_20_of_emitted_tail11 n s t hn ht ht132 hs hsR hsTail)
 
 end Sladkey
 end DirichletDivisor
