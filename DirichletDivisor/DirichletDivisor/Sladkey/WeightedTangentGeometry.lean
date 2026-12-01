@@ -2269,5 +2269,29 @@ theorem weightedChild_floorBoundary_of_branchCover
 
 
 
+/--
+A node with both outside boundary strips and the two span boxes has both
+closed terminal formulas equal to its filtered region specification.
+The column and row formulas therefore agree with the same region sum.
+-/
+theorem weightedTerminalFormulas_eq_regionSpec_of_boundary
+    (n : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1))
+    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    weightedTerminalColumns n N = Node.weightedRegionSpec n N ∧
+      weightedTerminalRows n N = Node.weightedRegionSpec n N := by
+  constructor
+  · exact weightedTerminalColumns_eq_regionSpec_of_OffInv_BoxAt'_topOutside
+      n N hp hI hBox' hTop
+  · exact weightedTerminalRows_eq_regionSpec_of_OffInv_BoxAt_rightOutside
+      n N hq hI hBox hRight
+
+
+
 end Sladkey
 end DirichletDivisor
