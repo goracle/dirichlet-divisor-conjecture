@@ -265,8 +265,9 @@ moment tuples used by Python's polygon_N_moments.
 theorem polygonNMoments_eq_signed_triMomentSums
     (u4 v4 u5 v5 : ℕ) :
     polygonNMoments u4 v4 u5 v5 =
-      (triMomentSums (u4 + v4 - 1) 0).sub
-        (triMomentSums (u4 + v4 - u5) (u5 - 1)) |>.add
+      Moment6.add
+        (Moment6.sub (triMomentSums (u4 + v4 - 1) 0)
+          (triMomentSums (u4 + v4 - u5) (u5 - 1)))
         (triMomentSums (u5 + v5 - u5) (u5 - 1)) := by
   simp [polygonNMoments, Moment6.sub, Moment6.add,
     triMoments_eq_triMomentSums]
