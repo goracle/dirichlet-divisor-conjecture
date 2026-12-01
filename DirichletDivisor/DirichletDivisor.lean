@@ -226,3 +226,4 @@ import DirichletDivisor.Sladkey.WeightedTerminalProofs
 import DirichletDivisor.Sladkey.WeightedFloorProofs
 import DirichletDivisor.Sladkey.WeightedMomentProofs
 import DirichletDivisor.Sladkey.WeightedTriMoments
+import DirichletDivisor.Sladkey.WeightedFloorProofs
