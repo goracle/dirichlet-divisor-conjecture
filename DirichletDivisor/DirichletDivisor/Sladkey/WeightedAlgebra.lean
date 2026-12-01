@@ -34,6 +34,21 @@ def sub (a b : Moment6) : Moment6 :=
   ⟨a.m00 - b.m00, a.m10 - b.m10, a.m01 - b.m01,
     a.m20 - b.m20, a.m11 - b.m11, a.m02 - b.m02⟩
 
+/-- Two six-moment tuples are equal when their six coordinates agree. -/
+@[ext]
+theorem ext {a b : Moment6}
+    (h00 : a.m00 = b.m00)
+    (h10 : a.m10 = b.m10)
+    (h01 : a.m01 = b.m01)
+    (h20 : a.m20 = b.m20)
+    (h11 : a.m11 = b.m11)
+    (h02 : a.m02 = b.m02) : a = b := by
+  cases a with
+  | mk a00 a10 a01 a20 a11 a02 =>
+    cases b with
+    | mk b00 b10 b01 b20 b11 b02 =>
+      simp_all
+
 end Moment6
 
 /--
