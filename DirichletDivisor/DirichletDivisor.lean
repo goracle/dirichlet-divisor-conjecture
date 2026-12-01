@@ -201,3 +201,5 @@ import DirichletDivisor.Sladkey.SurvHexRootBounds
 import DirichletDivisor.Sladkey.SurvHexRootGapSmall
 import DirichletDivisor.Sladkey.SurvHexAllRoots
 import DirichletDivisor.Sladkey.SurvHexLoopRange
+import DirichletDivisor.Sladkey.SurvHexLoopModel
+import DirichletDivisor.Sladkey.SurvHexLoopRoots
