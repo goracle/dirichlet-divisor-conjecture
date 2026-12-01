@@ -348,7 +348,7 @@ theorem weightedChild1Region_eq_parentFilteredStrip
         ∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
   classical
-  have hH (u v : ℕ) :
+  have hH (u v : ℕ) (hu : u ≤ u4) :
       (N.child1 u4 v6).H u v = N.H u (v + v6 - u) := by
     calc
       (N.child1 u4 v6).H u v =
@@ -357,7 +357,8 @@ theorem weightedChild1Region_eq_parentFilteredStrip
         Node.H_eq_weightedX_mul_weightedY _ _ _
       _ = N.weightedX u (v + v6 - u) *
             N.weightedY u (v + v6 - u) := by
-              rw [Node.child1_weightedX, Node.child1_weightedY]
+              rw [Node.child1_weightedX N u4 v6 u v hu hu4v6,
+                Node.child1_weightedY N u4 v6 u v hu hu4v6]
       _ = N.H u (v + v6 - u) :=
         (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
   have hInner (u : ℕ) (hu : u ∈ Finset.Icc (1 : ℕ) u4) :
@@ -382,7 +383,8 @@ theorem weightedChild1Region_eq_parentFilteredStrip
           weightedPoint n N u (l + j) else 0 := by
             apply Finset.sum_congr rfl
             intro j hj
-            rw [hH u j, Node.child1_weightedPoint, harg]
+            rw [hH u j hu4,
+              Node.child1_weightedPoint n N u4 v6 u j hu4 hu4v6, harg]
       _ = ∑ v ∈ Finset.Icc (l + 1) (l + (N.h - v6)),
             if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 :=
         (weightedTop_sum_Icc_shift l (N.h - v6)
@@ -422,7 +424,7 @@ theorem weightedChild2Region_eq_parentFilteredStrip
         ∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
   classical
-  have hH (u v : ℕ) :
+  have hH (u v : ℕ) (hv : v ≤ v5) :
       (N.child2 u7 v5).H u v = N.H (u + u7 - v) v := by
     calc
       (N.child2 u7 v5).H u v =
@@ -431,7 +433,8 @@ theorem weightedChild2Region_eq_parentFilteredStrip
         Node.H_eq_weightedX_mul_weightedY _ _ _
       _ = N.weightedX (u + u7 - v) v *
             N.weightedY (u + u7 - v) v := by
-              rw [Node.child2_weightedX, Node.child2_weightedY]
+              rw [Node.child2_weightedX N u7 v5 u v hv hv5u7,
+                Node.child2_weightedY N u7 v5 u v hv hv5u7]
       _ = N.H (u + u7 - v) v :=
         (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
   have hInner (v : ℕ) (hv : v ∈ Finset.Icc (1 : ℕ) v5) :
@@ -456,7 +459,8 @@ theorem weightedChild2Region_eq_parentFilteredStrip
           weightedPoint n N (l + j) v else 0 := by
             apply Finset.sum_congr rfl
             intro j hj
-            rw [hH j v, Node.child2_weightedPoint, harg]
+            rw [hH j v hv5,
+              Node.child2_weightedPoint n N u7 v5 j v hv5 hv5u7, harg]
       _ = ∑ u ∈ Finset.Icc (l + 1) (l + (N.w - u7)),
             if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 :=
         (weightedTop_sum_Icc_shift l (N.w - u7)
