@@ -434,15 +434,16 @@ theorem weightedV_upperRoot_of_OffInv_BoxAt'
     dsimp [pR, nR, tR]
     exact_mod_cast hI.1
   have hbox : pR * sR ^ 2 ≤ nR * KR ^ 2 := by
+    have hB : (N.F.p : ℤ) * ((N.h : ℤ) + (N.c2 : ℤ)) ^ 2 ≤ (n : ℤ) * (N.F.K : ℤ) ^ 2 := hBox
     dsimp [pR, nR, KR, sR]
-    exact_mod_cast hBox
+    exact_mod_cast hB
   obtain ⟨_, hupper⟩ :=
     weighted_upper_root_excluded pR KR nR tR tR sR sR
       hpR hKR hnR ht0 le_rfl (by positivity) le_rfl hoff hbox
   have hden : 0 < 2 * pR := by positivity
   have hupper' :
       sR < (KR * tR + Real.sqrt (tR ^ 2 - 4 * pR * nR)) / (2 * pR) :=
-    (lt_div_iff₀ hden).2 (by simpa using hupper)
+    (lt_div_iff₀ hden).2 (by linarith [hupper])
   simpa [pR, KR, nR, tR, sR] using hupper'
 
 /--
@@ -469,15 +470,16 @@ theorem weightedU_upperRoot_of_OffInv_BoxAt
     dsimp [pR, nR, tR]
     exact_mod_cast hI.2
   have hbox : pR * sR ^ 2 ≤ nR * KR ^ 2 := by
+    have hB : (N.F.q : ℤ) * ((N.w : ℤ) + (N.c1 : ℤ)) ^ 2 ≤ (n : ℤ) * (N.F.K : ℤ) ^ 2 := hBox
     dsimp [pR, nR, KR, sR]
-    exact_mod_cast hBox
+    exact_mod_cast hB
   obtain ⟨_, hupper⟩ :=
     weighted_upper_root_excluded pR KR nR tR tR sR sR
       hpR hKR hnR ht0 le_rfl (by positivity) le_rfl hoff hbox
   have hden : 0 < 2 * pR := by positivity
   have hupper' :
       sR < (KR * tR + Real.sqrt (tR ^ 2 - 4 * pR * nR)) / (2 * pR) :=
-    (lt_div_iff₀ hden).2 (by simpa using hupper)
+    (lt_div_iff₀ hden).2 (by linarith [hupper])
   simpa [pR, KR, nR, tR, sR] using hupper'
 
 
