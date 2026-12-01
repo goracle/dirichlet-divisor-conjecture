@@ -259,8 +259,8 @@ theorem weightedRun_eq_regionSpec_of_certificate
                   weightedRun n C fuel L + weightedRun n C fuel R := hRun
             _ = weightedStripContribution n N +
                   weightedBranchPolygon n (postStrip n N) +
-                  Node.weightedRegionSpec n _ +
-                  Node.weightedRegionSpec n _ := by
+                  Node.weightedRegionSpec n L +
+                  Node.weightedRegionSpec n R := by
                     rw [ih L hLeft, ih R hRight]
             _ = Node.weightedRegionSpec n N := by
                   rw [hStrip, hBranch]
