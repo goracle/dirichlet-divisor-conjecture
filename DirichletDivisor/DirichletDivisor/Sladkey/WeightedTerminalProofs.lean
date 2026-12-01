@@ -71,33 +71,14 @@ theorem weightedTerminalColumnSlice_eq_sum
       ∑ v ∈ Finset.Icc (1 : ℕ) q0, weightedPoint n N u v := by
   classical
   rw [weightedP1_int_eq_sum, weightedP2_int_eq_sum]
-  calc
-    (q0 : ℤ) *
-        ((n : ℤ) + 1 + (N.F.q : ℤ) * ((u : ℤ) + (N.c1 : ℤ)) ^ 2)
-      - (N.F.K : ℤ) * ((u : ℤ) + (N.c1 : ℤ)) *
-          (∑ v ∈ Finset.Icc (1 : ℕ) q0, (v : ℤ) + (N.c2 : ℤ))
-      + (N.F.p : ℤ) *
-          (∑ v ∈ Finset.Icc (1 : ℕ) q0, ((v : ℤ) + (N.c2 : ℤ)) ^ 2)
-      =
-        (q0 : ℤ) *
-          (((n : ℤ) + 1) + (N.F.q : ℤ) * ((u : ℤ) + (N.c1 : ℤ)) ^ 2)
-        + (N.F.p : ℤ) *
-            (∑ v ∈ Finset.Icc (1 : ℕ) q0, ((v : ℤ) + (N.c2 : ℤ)) ^ 2)
-        - (N.F.K : ℤ) * ((u : ℤ) + (N.c1 : ℤ)) *
-            (∑ v ∈ Finset.Icc (1 : ℕ) q0, (v : ℤ) + (N.c2 : ℤ)) := by ring
-    _ = ∑ v ∈ Finset.Icc (1 : ℕ) q0,
-          ((n : ℤ) + 1 + (N.F.p : ℤ) * ((v : ℤ) + (N.c2 : ℤ)) ^ 2
-            - (N.F.K : ℤ) * ((u : ℤ) + (N.c1 : ℤ)) *
-                ((v : ℤ) + (N.c2 : ℤ))
-            + (N.F.q : ℤ) * ((u : ℤ) + (N.c1 : ℤ)) ^ 2) :=
-      (terminal_sum_shifted_quadratic_line q0
-        ((n : ℤ) + 1) (N.F.p : ℤ) (N.F.K : ℤ) (N.F.q : ℤ)
-        (N.c2 : ℤ) ((u : ℤ) + (N.c1 : ℤ))).symm
-    _ = ∑ v ∈ Finset.Icc (1 : ℕ) q0, weightedPoint n N u v := by
-      apply Finset.sum_congr rfl
-      intro v hv
-      simp [weightedPoint]
-      ring
+  convert (terminal_sum_shifted_quadratic_line q0
+    ((n : ℤ) + 1) (N.F.p : ℤ) (N.F.K : ℤ) (N.F.q : ℤ)
+    (N.c2 : ℤ) ((u : ℤ) + (N.c1 : ℤ))).symm using 1
+  · ring
+  · apply Finset.sum_congr rfl
+    intro v hv
+    simp [weightedPoint]
+    ring
 
 /--
 For a fixed terminal row v, its closed formula is exactly the sum of
@@ -115,33 +96,14 @@ theorem weightedTerminalRowSlice_eq_sum
       ∑ u ∈ Finset.Icc (1 : ℕ) q0, weightedPoint n N u v := by
   classical
   rw [weightedP1_int_eq_sum, weightedP2_int_eq_sum]
-  calc
-    (q0 : ℤ) *
-        ((n : ℤ) + 1 + (N.F.p : ℤ) * ((v : ℤ) + (N.c2 : ℤ)) ^ 2)
-      + (N.F.q : ℤ) *
-          (∑ u ∈ Finset.Icc (1 : ℕ) q0, ((u : ℤ) + (N.c1 : ℤ)) ^ 2)
-      - (N.F.K : ℤ) * ((v : ℤ) + (N.c2 : ℤ)) *
-          (∑ u ∈ Finset.Icc (1 : ℕ) q0, (u : ℤ) + (N.c1 : ℤ))
-      =
-        (q0 : ℤ) *
-          (((n : ℤ) + 1) + (N.F.p : ℤ) * ((v : ℤ) + (N.c2 : ℤ)) ^ 2)
-        + (N.F.q : ℤ) *
-            (∑ u ∈ Finset.Icc (1 : ℕ) q0, ((u : ℤ) + (N.c1 : ℤ)) ^ 2)
-        - (N.F.K : ℤ) * ((v : ℤ) + (N.c2 : ℤ)) *
-            (∑ u ∈ Finset.Icc (1 : ℕ) q0, (u : ℤ) + (N.c1 : ℤ)) := by ring
-    _ = ∑ u ∈ Finset.Icc (1 : ℕ) q0,
-          ((n : ℤ) + 1 + (N.F.q : ℤ) * ((u : ℤ) + (N.c1 : ℤ)) ^ 2
-            - (N.F.K : ℤ) * ((u : ℤ) + (N.c1 : ℤ)) *
-                ((v : ℤ) + (N.c2 : ℤ))
-            + (N.F.p : ℤ) * ((v : ℤ) + (N.c2 : ℤ)) ^ 2) :=
-      (terminal_sum_shifted_quadratic_line q0
-        ((n : ℤ) + 1) (N.F.q : ℤ) (N.F.K : ℤ) (N.F.p : ℤ)
-        (N.c1 : ℤ) ((v : ℤ) + (N.c2 : ℤ))).symm
-    _ = ∑ u ∈ Finset.Icc (1 : ℕ) q0, weightedPoint n N u v := by
-      apply Finset.sum_congr rfl
-      intro u hu
-      simp [weightedPoint]
-      ring
+  convert (terminal_sum_shifted_quadratic_line q0
+    ((n : ℤ) + 1) (N.F.q : ℤ) (N.F.K : ℤ) (N.F.p : ℤ)
+    (N.c1 : ℤ) ((v : ℤ) + (N.c2 : ℤ))).symm using 1
+  · ring
+  · apply Finset.sum_congr rfl
+    intro u hu
+    simp [weightedPoint]
+    ring
 
 /--
 The complete terminal-column formula is the sum over the column slices
