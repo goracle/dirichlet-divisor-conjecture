@@ -408,5 +408,78 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
     exact hNat.trans hShift.symm
   exact hPoint.trans hCut.symm
 
+
+
+/--
+The offset invariant and vertical span box put the node's top coordinate
+strictly below the upper quadratic root in the first column.
+-/
+theorem weightedV_upperRoot_of_OffInv_BoxAt'
+    (n : ℕ) (N : Node) (hp : 0 < N.F.p)
+    (hI : OffInv n N) (hBox : BoxAt' n N) :
+    ((N.h : ℝ) + N.c2) <
+      ((N.F.K : ℝ) * ((N.c1 : ℝ) + 1) +
+        Real.sqrt (((N.c1 : ℝ) + 1) ^ 2 -
+          4 * (N.F.p : ℝ) * n)) / (2 * (N.F.p : ℝ)) := by
+  let pR : ℝ := (N.F.p : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let nR : ℝ := (n : ℝ)
+  let tR : ℝ := (N.c1 : ℝ) + 1
+  let sR : ℝ := (N.h : ℝ) + N.c2
+  have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hp
+  have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast N.F.K_pos
+  have hnR : 0 ≤ nR := by positivity
+  have ht0 : 0 < tR := by dsimp [tR]; positivity
+  have hoff : 4 * pR * nR < tR ^ 2 := by
+    dsimp [pR, nR, tR]
+    exact_mod_cast hI.1
+  have hbox : pR * sR ^ 2 ≤ nR * KR ^ 2 := by
+    dsimp [pR, nR, KR, sR]
+    exact_mod_cast hBox
+  obtain ⟨_, hupper⟩ :=
+    weighted_upper_root_excluded pR KR nR tR tR sR sR
+      hpR hKR hnR ht0 le_rfl (by positivity) le_rfl hoff hbox
+  have hden : 0 < 2 * pR := by positivity
+  have hupper' :
+      sR < (KR * tR + Real.sqrt (tR ^ 2 - 4 * pR * nR)) / (2 * pR) :=
+    (lt_div_iff₀ hden).2 (by simpa using hupper)
+  simpa [pR, KR, nR, tR, sR] using hupper'
+
+/--
+The symmetric upper-root exclusion for the right edge, from the horizontal
+span box and the second offset inequality.
+-/
+theorem weightedU_upperRoot_of_OffInv_BoxAt
+    (n : ℕ) (N : Node) (hq : 0 < N.F.q)
+    (hI : OffInv n N) (hBox : BoxAt n N) :
+    ((N.w : ℝ) + N.c1) <
+      ((N.F.K : ℝ) * ((N.c2 : ℝ) + 1) +
+        Real.sqrt (((N.c2 : ℝ) + 1) ^ 2 -
+          4 * (N.F.q : ℝ) * n)) / (2 * (N.F.q : ℝ)) := by
+  let pR : ℝ := (N.F.q : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let nR : ℝ := (n : ℝ)
+  let tR : ℝ := (N.c2 : ℝ) + 1
+  let sR : ℝ := (N.w : ℝ) + N.c1
+  have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hq
+  have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast N.F.K_pos
+  have hnR : 0 ≤ nR := by positivity
+  have ht0 : 0 < tR := by dsimp [tR]; positivity
+  have hoff : 4 * pR * nR < tR ^ 2 := by
+    dsimp [pR, nR, tR]
+    exact_mod_cast hI.2
+  have hbox : pR * sR ^ 2 ≤ nR * KR ^ 2 := by
+    dsimp [pR, nR, KR, sR]
+    exact_mod_cast hBox
+  obtain ⟨_, hupper⟩ :=
+    weighted_upper_root_excluded pR KR nR tR tR sR sR
+      hpR hKR hnR ht0 le_rfl (by positivity) le_rfl hoff hbox
+  have hden : 0 < 2 * pR := by positivity
+  have hupper' :
+      sR < (KR * tR + Real.sqrt (tR ^ 2 - 4 * pR * nR)) / (2 * pR) :=
+    (lt_div_iff₀ hden).2 (by simpa using hupper)
+  simpa [pR, KR, nR, tR, sR] using hupper'
+
+
 end Sladkey
 end DirichletDivisor
