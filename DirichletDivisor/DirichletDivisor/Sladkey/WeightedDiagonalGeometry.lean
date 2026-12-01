@@ -1,0 +1,286 @@
+import DirichletDivisor.Sladkey.WeightedFloorProofs
+
+set_option linter.style.whitespace false
+
+namespace DirichletDivisor
+namespace Sladkey
+
+/-- The node hyperbola in the quadratic Farey form. -/
+private theorem weightedDiag_H_quadratic (N : Node) (u v : ℕ) :
+    (N.H u v : ℤ) =
+      (N.F.K : ℤ) * ((u : ℤ) + N.c1) * ((v : ℤ) + N.c2) -
+        (N.F.q : ℤ) * ((u : ℤ) + N.c1) ^ 2 -
+        (N.F.p : ℤ) * ((v : ℤ) + N.c2) ^ 2 := by
+  simp [Node.H, Node.tt, Node.ss, Farey.K, Farey.p, Farey.q] <;>
+    push_cast <;> ring
+
+/--
+On the diagonal u+v=m, the Farey quadratic is a concave quadratic in
+t=u+c1, with leading coefficient -D. This is the exact identity behind
+the two triangle-containment arguments below.
+-/
+theorem weightedDiag_H_eq_vertex_form
+    (N : Node) (m u : ℕ) (hu : u ≤ m) :
+    (N.H u (m - u) : ℤ) =
+      -(N.F.D : ℤ) * ((u : ℤ) + N.c1) ^ 2 +
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((m : ℤ) + N.c1 + N.c2) * ((u : ℤ) + N.c1) -
+        (N.F.p : ℤ) * ((m : ℤ) + N.c1 + N.c2) ^ 2 := by
+  have hquad := weightedDiag_H_quadratic N u (m - u)
+  have hshift :
+      ((m - u : ℕ) : ℤ) + N.c2 =
+        ((m : ℤ) + N.c1 + N.c2) - ((u : ℤ) + N.c1) := by
+    rw [Nat.cast_sub hu]
+    ring
+  have hD : (N.F.D : ℤ) =
+      (N.F.p : ℤ) + (N.F.q : ℤ) + (N.F.K : ℤ) := by
+    exact_mod_cast N.F.D_eq
+  rw [hquad, hshift, hD]
+  ring
+
+/-- Difference of two values on the same diagonal. -/
+theorem weightedDiag_H_sub
+    (N : Node) (m u1 u2 : ℕ)
+    (hu1 : u1 ≤ m) (hu2 : u2 ≤ m) :
+    (N.H u1 (m - u1) : ℤ) - N.H u2 (m - u2) =
+      ((u1 : ℤ) - u2) *
+        (((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+            ((m : ℤ) + N.c1 + N.c2) -
+          (N.F.D : ℤ) *
+            (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1))) := by
+  rw [weightedDiag_H_eq_vertex_form N m u1 hu1,
+    weightedDiag_H_eq_vertex_form N m u2 hu2]
+  ring
+
+/--
+If the vertex of the diagonal quadratic lies at or to the right of u2,
+then its values are nondecreasing up to u2.
+-/
+theorem weightedDiag_H_monoOn_left
+    (N : Node) (m u1 u2 : ℕ)
+    (hu1 : u1 ≤ u2) (hu2 : u2 ≤ m)
+    (hvertex :
+      (N.F.D : ℤ) *
+          (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) ≤
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((m : ℤ) + N.c1 + N.c2)) :
+    N.H u1 (m - u1) ≤ N.H u2 (m - u2) := by
+  have hu1m : u1 ≤ m := le_trans hu1 hu2
+  have hdiff := weightedDiag_H_sub N m u1 u2 hu1m hu2
+  have hfirst : (u1 : ℤ) - u2 ≤ 0 := by exact_mod_cast (show u1 ≤ u2)
+  have hsecond : 0 ≤
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((m : ℤ) + N.c1 + N.c2) -
+        (N.F.D : ℤ) *
+          (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) := by
+    linarith
+  have hprod := mul_nonpos_of_nonpos_of_nonneg hfirst hsecond
+  omega
+
+/--
+If the vertex of the diagonal quadratic lies at or to the left of u1,
+then its values are nonincreasing from u1 onward.
+-/
+theorem weightedDiag_H_monoOn_right
+    (N : Node) (m u1 u2 : ℕ)
+    (hu1 : u1 ≤ u2) (hu2 : u2 ≤ m)
+    (hvertex :
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((m : ℤ) + N.c1 + N.c2) ≤
+        (N.F.D : ℤ) *
+          (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1))) :
+    N.H u2 (m - u2) ≤ N.H u1 (m - u1) := by
+  have hu1m : u1 ≤ m := le_trans hu1 hu2
+  have hdiff := weightedDiag_H_sub N m u1 u2 hu1m hu2
+  have hfirst : (u1 : ℤ) - u2 ≤ 0 := by exact_mod_cast (show u1 ≤ u2)
+  have hsecond : 0 ≤
+      (N.F.D : ℤ) *
+          (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1)) -
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((m : ℤ) + N.c1 + N.c2) := by
+    linarith
+  have hprod : 0 ≤
+      ((u1 : ℤ) - u2) *
+        (((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+            ((m : ℤ) + N.c1 + N.c2) -
+          (N.F.D : ℤ) *
+            (((u1 : ℤ) + N.c1) + ((u2 : ℤ) + N.c1))) := by
+    have hmul := mul_nonneg_of_nonpos_of_nonpos hfirst (by linarith)
+    nlinarith
+  omega
+
+/--
+The left triangle in a branch is feasible if the diagonal quadratic is
+increasing up to its upper-left corner. The corner is known feasible from
+Vfloor; the exact column-floor theorem propagates feasibility down each
+column.
+-/
+theorem weightedPolyLeft_of_diagonal_vertex
+    (n : ℕ) (N : Node) (u4 v4 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hp : 0 < N.F.p)
+    (hI : OffInv n N) (hBox : BoxAt' n N)
+    (hvertex :
+      2 * (N.F.D : ℤ) * ((u4 : ℤ) + N.c1) ≤
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((u4 + v4 : ℕ) : ℤ) +
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((N.c1 : ℤ) + N.c2)) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) u4,
+      ∀ v ∈ Finset.Icc (1 : ℕ) (u4 + v4 - u),
+        N.H u v ≤ (n : ℤ) := by
+  intro u hu v hv
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+  have hu4' : u ≤ u4 := (Finset.mem_Icc.mp hu).2
+  let m := u4 + v4
+  let vend := m - u
+  have hvEndPos : 1 ≤ vend := by
+    dsimp [vend, m]
+    omega
+  have hvEndLe : vend ≤ N.h := by
+    dsimp [vend, m]
+    omega
+  have hvEndMem : vend ∈ Finset.Icc (1 : ℕ) N.h :=
+    Finset.mem_Icc.mpr ⟨hvEndPos, hvEndLe⟩
+  have huMem : u ∈ Finset.Icc (1 : ℕ) N.w :=
+    Finset.mem_Icc.mpr ⟨hu1, by omega⟩
+  have hv4Mem : v4 ∈ Finset.Icc (1 : ℕ) N.h :=
+    Finset.mem_Icc.mpr ⟨hv4, by omega⟩
+  have hu4Mem : u4 ∈ Finset.Icc (1 : ℕ) N.w :=
+    Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  have hV4iff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n N u4 hu4Mem hp hI hBox
+  have hCorner : N.H u4 v4 ≤ (n : ℤ) := by
+    have h := (hV4iff v4 hv4Mem).2
+    simpa [hV4] using h
+  have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
+  have hsum :
+      ((u : ℤ) + N.c1) + ((u4 : ℤ) + N.c1) ≤
+        2 * ((u4 : ℤ) + N.c1) := by
+    exact_mod_cast (by omega : u + u4 ≤ 2 * u4)
+  have hmult := mul_le_mul_of_nonneg_left hsum hD0
+  have hvertex' :
+      (N.F.D : ℤ) *
+          (((u : ℤ) + N.c1) + ((u4 : ℤ) + N.c1)) ≤
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((m : ℤ) + N.c1 + N.c2) := by
+    dsimp [m]
+    nlinarith [hmult, hvertex]
+  have hDiag :=
+    weightedDiag_H_monoOn_left N m u u4 hu4' (by dsimp [m]; omega) hvertex'
+  have hCorner' : N.H u4 (m - u4) ≤ (n : ℤ) := by
+    simpa [m] using hCorner
+  have hEnd : N.H u vend ≤ (n : ℤ) := by
+    simpa [vend] using le_trans hDiag hCorner'
+  have hViff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n N u huMem hp hI hBox
+  have hEndCut : vend ≤ (N.Vfloor n u).toNat :=
+    (hViff vend hvEndMem).mp hEnd
+  have hvEndEq : vend = u4 + v4 - u := by
+    dsimp [vend, m]
+  have hvle : v ≤ vend := by
+    have hv' := (Finset.mem_Icc.mp hv).2
+    omega
+  have hvMem : v ∈ Finset.Icc (1 : ℕ) N.h :=
+    Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hv).1, le_trans hvle hvEndLe⟩
+  have hcut : v ≤ (N.Vfloor n u).toNat := le_trans hvle hEndCut
+  exact (hViff v hvMem).mpr hcut
+
+/--
+The right triangle in a branch is feasible if the diagonal quadratic is
+decreasing from its lower-right corner. Vfloor gives corner feasibility;
+Ufloor then propagates feasibility leftward along each row.
+-/
+theorem weightedPolyRight_of_diagonal_vertex
+    (n : ℕ) (N : Node) (u4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv5 : 0 < v5)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hv5h : v5 ≤ N.h)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hvertex :
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((u4 + 1 + v5 : ℕ) : ℤ) +
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((N.c1 : ℤ) + N.c2) ≤
+        2 * (N.F.D : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1)) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) v5,
+      ∀ u ∈ Finset.Icc (u4 + 1) (u4 + 1 + v5 - v),
+        N.H u v ≤ (n : ℤ) := by
+  intro v hv u hu
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+  have hv5' : v ≤ v5 := (Finset.mem_Icc.mp hv).2
+  let u0 := u4 + 1
+  let m := u4 + 1 + v5
+  let uend := m - v
+  have hu0 : u0 ≤ uend := by
+    dsimp [u0, uend, m]
+    omega
+  have huEndW : uend ≤ N.w := by
+    dsimp [uend, m]
+    omega
+  have huEndMem : uend ∈ Finset.Icc (1 : ℕ) N.w :=
+    Finset.mem_Icc.mpr ⟨by dsimp [u0] at hu0; omega, huEndW⟩
+  have hvMem : v ∈ Finset.Icc (1 : ℕ) N.h :=
+    Finset.mem_Icc.mpr ⟨hv1, le_trans hv5' hv5h⟩
+  have hu0Mem : u0 ∈ Finset.Icc (1 : ℕ) N.w := by
+    apply Finset.mem_Icc.mpr
+    constructor
+    · dsimp [u0]
+      omega
+    · dsimp [u0]
+      omega
+  have hV5iff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n N u0 hu0Mem hp hI hBox'
+  have hCorner : N.H u0 v5 ≤ (n : ℤ) := by
+    have h := (hV5iff v5 hvMem).2
+    simpa [hV5] using h
+  have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
+  have hsum :
+      2 * (((u0 : ℕ) : ℤ) + N.c1) ≤
+        (((u0 : ℕ) : ℤ) + N.c1) + ((uend : ℕ) : ℤ) + N.c1 := by
+    have hu0uend : u0 ≤ uend := hu0
+    exact_mod_cast (by omega : 2 * u0 ≤ u0 + uend)
+  have hmult := mul_le_mul_of_nonneg_left hsum hD0
+  have hvertex' :
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((m : ℤ) + N.c1 + N.c2) ≤
+        (N.F.D : ℤ) *
+          ((((u0 : ℕ) : ℤ) + N.c1) +
+            (((uend : ℕ) : ℤ) + N.c1)) := by
+    dsimp [m]
+    nlinarith [hmult, hvertex]
+  have hDiag :=
+    weightedDiag_H_monoOn_right N m u0 uend hu0
+      (by dsimp [uend, m]; omega) hvertex'
+  have hMu : m - uend = v := by
+    dsimp [uend]
+    omega
+  have hMu0 : m - u0 = v5 := by
+    dsimp [u0, m]
+    omega
+  have hCorner' : N.H u0 (m - u0) ≤ (n : ℤ) := by
+    simpa [hMu0] using hCorner
+  have hEnd : N.H uend v ≤ (n : ℤ) := by
+    rw [← hMu]
+    exact le_trans hDiag hCorner'
+  have hUiff :=
+    weightedUfloor_iff_of_OffInv_BoxAt n N v hvMem hq hI hBox
+  have hEndCut : uend ≤ (N.Ufloor n v).toNat :=
+    (hUiff uend huEndMem).mp hEnd
+  have huEndEq : uend = u4 + 1 + v5 - v := by
+    dsimp [uend, m]
+  have hule : u ≤ uend := by
+    have hu' := (Finset.mem_Icc.mp hu).2
+    omega
+  have huMem : u ∈ Finset.Icc (1 : ℕ) N.w :=
+    Finset.mem_Icc.mpr ⟨by omega, le_trans hule huEndW⟩
+  have hcut : u ≤ (N.Ufloor n v).toNat := le_trans hule hEndCut
+  exact (hUiff u huMem).mpr hcut
+
+end Sladkey
+end DirichletDivisor
