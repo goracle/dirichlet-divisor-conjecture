@@ -8,7 +8,7 @@ namespace DirichletDivisor
 namespace Sladkey
 
 /-- The head is chosen through ceil(t/11) so its endpoint fits the wide root theorem. -/
-def rootLoopHeadLimit (t : ℝ) : ℕ := Nat.ceil (t / 11)
+noncomputable def rootLoopHeadLimit (t : ℝ) : ℕ := Nat.ceil (t / 11)
 
 /--
 Every root index through X is emitted when X+1 ≤ t/10.
@@ -234,7 +234,7 @@ theorem rootLoopFullSum_upper
           (1 + (Real.log cHead + Real.log n / 3))) +
         (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n := by
     exact sladkey_total_work_upper_root_wide
-      n 10 (Nat.sqrt n) rfl rfl hF1
+      n 10 (Nat.sqrt n) rfl (Nat.le_refl _) hF1
       (rootLoopW n) (rootLoopH n) (rootLoopC1 n) (rootLoopC2 n)
       (rootLoopX2 n) (rootLoopY2 n) (rootLoopY5 n)
       (Finset.Icc 1 Rhead) Rhead (by intro s hs; exact hs)
