@@ -284,27 +284,17 @@ theorem weightedPolyLeft_of_tangent
   have hvLe : v ≤ N.h := by omega
   have hvMem : v ∈ Finset.Icc (1 : ℕ) N.h :=
     Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hv).1, hvLe⟩
-  have hu4Mem : u4 ∈ Finset.Icc (1 : ℕ) N.w :=
-    Finset.mem_Icc.mpr ⟨by omega, hu4w⟩
-  have hv4Mem : v4 ∈ Finset.Icc (1 : ℕ) N.h :=
-    Finset.mem_Icc.mpr ⟨hv4, by omega⟩
   have hViff :=
     weightedVfloor_iff_of_OffInv_BoxAt' n N u huMem hp hI hBox
-  have hV4iff :=
-    weightedVfloor_iff_of_OffInv_BoxAt' n N u4 hu4Mem hp hI hBox
-  have hCorner : N.H u4 v4 ≤ (n : ℤ) :=
-    (hV4iff v4 hv4Mem).2 (by simp [hV4])
   have hTang := weightedU4Raw_tangent_bound n N u4 hRaw
   have hShift :=
     weightedVfloor_shift_antitone_of_tangent n N u u4 hu1 hu4 hp hI hTang
   have hFloor4 : N.Vfloor n u4 = (v4 : ℤ) := by
     change (N.Vfloor n u4).toNat = v4 at hV4
     omega
-  have huv : u + v ≤ u4 + v4 := by
-    have hv' := (Finset.mem_Icc.mp hv).2
-    omega
   have hcutInt : (v : ℤ) ≤ N.Vfloor n u := by
     rw [hFloor4] at hShift
+    have hv' := (Finset.mem_Icc.mp hv).2
     omega
   have hcut :=
     (weighted_nat_le_toNat_iff v (by omega) (N.Vfloor n u)).2 hcutInt
