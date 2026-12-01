@@ -206,13 +206,15 @@ def weightedRegionSpec (n : ℕ) (N : Node) : ℤ :=
 /-- The weight in the node specification can be read in original lattice coordinates. -/
 theorem weightedRegionSpec_eq_originalCoordinates (n : ℕ) (N : Node) :
     weightedRegionSpec n N =
-      ∑ p ∈ weightedPointSet n N,
-        (n : ℤ) + 1 - N.weightedX p.1 p.2 * N.weightedY p.1 p.2 := by
+      Finset.sum (weightedPointSet n N)
+        (fun (p : ℕ × ℕ) =>
+          (n : ℤ) + 1 - N.weightedX p.1 p.2 * N.weightedY p.1 p.2) := by
   unfold weightedRegionSpec
+  change Finset.sum (weightedPointSet n N)
+      (fun (p : ℕ × ℕ) => weightedPoint n N p.1 p.2) = _
   apply Finset.sum_congr rfl
   intro p hp
   rw [weightedPoint_eq_weight, Node.H_eq_weightedX_mul_weightedY]
-
 end Node
 
 /-- Every point below the hyperbola has strictly positive A078567 weight. -/
