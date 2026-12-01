@@ -77,7 +77,7 @@ theorem rightHead_gw_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
     (N L : ℕ → Node) (w : ℕ → ℕ) (M : ℕ) (h0 : N 0 = N0)
     (hs : ∀ j, j < M → step n C (N j) = .branch (w j) (L j) (N (j + 1)))
     (hh : ∀ j, 1 ≤ j → j ≤ M → 11 ≤ (N j).h) :
-    ∀ j, j ≤ M → gwOf n (N j) ≤ 0 := by
+    ∀ j, 1 ≤ j → j ≤ M → gwOf n (N j) ≤ 0 := by
   rcases hhead with hr | ⟨P, R0, w0, hP, hI, hp⟩
   · obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t, hs1, ht, ht3, hst,
       hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hr
@@ -93,8 +93,10 @@ theorem rightHead_gw_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
       hs1 (by linarith : 6 ≤ t) (by linarith : 1000 ≤ t) ht3
       (by linarith : (s : ℝ) ≤ t / 10) hX2 hX2pos hY2 hY5 hC1 hC2 hW
       hw0 N L w M h0' hI0 hp0 hq0 hw0' hs hh
-    exact hresult
-  · have hpN : 0 < (postStrip n P).F.p := by rw [postStrip_F]; exact hp
+    intro j hj1 hj
+    exact hresult j hj
+  · intro j hj1 hj
+    have hpN : 0 < (postStrip n P).F.p := by rw [postStrip_F]; exact hp
     obtain ⟨v4, hv4, hu4, hL, -⟩ := step_branch_L_le n C P N0 R0 w0 hP
     have hu := step_branch_c1_lt n C P N0 R0 w0 hP
     have hD : 0 < (postStrip n P).F.D :=
@@ -112,7 +114,7 @@ theorem rightHead_gw_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
       show 1 ≤ u4of n (postStrip n P)
       omega
     exact leftStart_gw_le_all n C hn6 P N0 R0 w0 hP hI hp
-      N L w M h0 hI0 hp0 hq0 hw0 hs hh
+      N L w M h0 hI0 hp0 hq0 hw0 hs hh j hj
 
 /-! Wide chain contexts. -/
 
@@ -285,7 +287,7 @@ theorem box2''_post_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
       · have hj : j = j0 := by omega
         rw [hj, hA]; exact hw11
     have hg := leftHead_g_wide n C hn6 (A 0) hhead A Rr w j0 rfl hs hh'
-      j0 hj0 le_rfl
+      j0 (by omega) hj0
     rw [hA] at hg
     exact ⟨Or.inl rfl, Or.inr (boxAt'_post_of_g n N hp (by omega) hg)⟩
   | right =>
