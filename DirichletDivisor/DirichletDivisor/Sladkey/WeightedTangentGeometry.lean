@@ -1071,12 +1071,12 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
     Real.sqrt (Real.sqrt ((P.F.p : ℝ) * n)) / (P.F.p : ℝ)
   have hAeq : A =
       Real.sqrt (Real.sqrt ((P.F.p : ℝ) * n)) / (P.F.p : ℝ) := rfl
-  have hNoSecond :=
-    no_second_strip n P.F.p P.F.K (eps1 n P) 0 A (gOf n P)
-      hpP hn he1 hemax hρ hAeq (by linarith) hA hg
   have hStrip := strip2_g_le n P hpP hIP.1 hH (by
     simpa [P] using hUpper)
-  exact (hNoSecond hStrip).elim
+  have hNoSecond :=
+    no_second_strip n P.F.p P.F.K (eps1 n P) 0 A (gOf n P)
+      hpP hn he1 hemax hρ hAeq (by linarith) hg hStrip
+  exact hNoSecond.elim
 
 /--
 The row-side analogue. If the first-row strip did not fire, the right edge
@@ -1106,16 +1106,14 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
   let N1 := strip1 n N
   let P := postStrip n N
   have hI1 : OffInv n N1 := strip1_inv n N hI
+  by_contra hRight
+  have hH : P.H P.w 1 ≤ (n : ℤ) := by omega
   by_cases hrow : N.H N.w 1 ≤ (n : ℤ)
   · have hIP : OffInv n P := postStrip_inv n N hI
     have hqP : 0 < P.F.q := by
       dsimp [P]
       rw [postStrip_F]
       exact hq
-    have hH : P.H P.w 1 ≤ (n : ℤ) := by
-      by_contra hRight
-      have hPedge : P.H P.w 1 ≤ (n : ℤ) := by omega
-      exact hRight hPedge
     have heq : eps2 n P = eps2 n N + 1 := by
       simp [P, postStrip, N1, strip1, strip2, hrow, eps2]
     have hepos : 0 < eps2 n N :=
@@ -1125,12 +1123,12 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
       Real.sqrt (Real.sqrt ((P.F.q : ℝ) * n)) / (P.F.q : ℝ)
     have hAeq : A =
         Real.sqrt (Real.sqrt ((P.F.q : ℝ) * n)) / (P.F.q : ℝ) := rfl
-    have hNoSecond :=
-      no_second_strip n P.F.q P.F.K (eps2 n P) 0 A (gwOf n P)
-        hqP hn he1 hemax hρ hAeq (by linarith) hA hgw
     have hStrip := strip1_gw_le n P hqP hIP.2 hH (by
       simpa [P] using hUpper)
-    exact (hNoSecond hStrip).elim
+    have hNoSecond :=
+      no_second_strip n P.F.q P.F.K (eps2 n P) 0 A (gwOf n P)
+        hqP hn he1 hemax hρ hAeq (by linarith) hgw hStrip
+    exact hNoSecond.elim
   · have hN1 : N1 = N := by
       dsimp [N1, strip1]
       simp [hrow]
@@ -1139,9 +1137,10 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
       dsimp [P, postStrip]
       exact strip2_rightEdge_H n N1 (by rw [hN1]; omega)
     have hOriginal : (n : ℤ) < N.H N.w 1 := by omega
-    rw [hN1] at hOriginal
-    rw [hEdge]
-    exact hOriginal
+    have hTarget : (n : ℤ) < P.H P.w 1 := by
+      rw [hEdge, hN1]
+      exact hOriginal
+    exact hRight hTarget
 
 
 end Sladkey
