@@ -666,5 +666,39 @@ theorem weightedUfloor_le_of_rightOutside
     exact_mod_cast hUnderR
   exact (not_lt_of_ge hUnder) (hRight v hv)
 
+
+
+/--
+The existing closed terminal-column expression is the whole node-region
+sum once the span box and the outside-top boundary are known.
+-/
+theorem weightedTerminalColumns_eq_regionSpec_of_OffInv_BoxAt'_topOutside
+    (n : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hBox : BoxAt' n N)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1)) :
+    weightedTerminalColumns n N = Node.weightedRegionSpec n N := by
+  apply weightedTerminalColumns_eq_regionSpec_of_Vfloor n N
+  · intro u hu v hv
+    exact weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox v hv
+  · exact weightedVfloor_le_of_topOutside n N hp hI hTop
+
+/--
+The existing closed terminal-row expression is the whole node-region
+sum once the span box and the outside-right boundary are known.
+-/
+theorem weightedTerminalRows_eq_regionSpec_of_OffInv_BoxAt_rightOutside
+    (n : ℕ) (N : Node)
+    (hq : 0 < N.F.q) (hI : OffInv n N)
+    (hBox : BoxAt n N)
+    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    weightedTerminalRows n N = Node.weightedRegionSpec n N := by
+  apply weightedTerminalRows_eq_regionSpec_of_Ufloor n N
+  · intro v hv u hu
+    exact weightedUfloor_iff_of_OffInv_BoxAt n N v hv hq hI hBox u hu
+  · exact weightedUfloor_le_of_rightOutside n N hq hI hRight
+
 end Sladkey
 end DirichletDivisor
