@@ -1150,6 +1150,66 @@ The branch recursion identity with both strip-boundary facts discharged by
 the existing no-second-strip estimates. The remaining analytic inputs are
 the upper-root inequalities and the entry bounds for g, g_w, and eps.
 -/
+/-- The horizontal span box is unchanged by the first (row) strip. -/
+private theorem weightedBoxAt_strip1
+    (n : ℕ) (N : Node) :
+    BoxAt n (strip1 n N) ↔ BoxAt n N := by
+  simp [BoxAt, strip1]
+
+/-- The vertical span box is unchanged by the first (row) strip, provided h>0. -/
+private theorem weightedBoxAt'_strip1
+    (n : ℕ) (N : Node) (hh : 1 ≤ N.h) :
+    BoxAt' n (strip1 n N) ↔ BoxAt' n N := by
+  unfold BoxAt' strip1
+  split_ifs with h
+  · have hcast :
+        ((N.h - 1 : ℕ) : ℤ) + ((N.c2 + 1 : ℕ) : ℤ) =
+          (N.h : ℤ) + (N.c2 : ℤ) := by
+      rw [Nat.cast_sub hh]
+      push_cast
+      omega
+    simp only [Node.F, Node.h, Node.c2]
+    rw [hcast]
+  · rfl
+
+/-- The horizontal span box is unchanged by the second (column) strip, provided w>0. -/
+private theorem weightedBoxAt_strip2
+    (n : ℕ) (N : Node) (hw : 1 ≤ N.w) :
+    BoxAt n (strip2 n N) ↔ BoxAt n N := by
+  unfold BoxAt strip2
+  split_ifs with h
+  · have hcast :
+        ((N.w - 1 : ℕ) : ℤ) + ((N.c1 + 1 : ℕ) : ℤ) =
+          (N.w : ℤ) + (N.c1 : ℤ) := by
+      rw [Nat.cast_sub hw]
+      push_cast
+      omega
+    simp only [Node.F, Node.w, Node.c1]
+    rw [hcast]
+  · rfl
+
+/-- The vertical span box is unchanged by the second (column) strip. -/
+private theorem weightedBoxAt'_strip2
+    (n : ℕ) (N : Node) :
+    BoxAt' n (strip2 n N) ↔ BoxAt' n N := by
+  simp [BoxAt', strip2]
+
+/-- Both span boxes are preserved by a nonempty post-strip operation. -/
+theorem weightedBoxAt_postStrip
+    (n : ℕ) (N : Node) (hw : 1 ≤ N.w) :
+    BoxAt n (postStrip n N) ↔ BoxAt n N := by
+  unfold postStrip
+  rw [weightedBoxAt_strip2 n (strip1 n N) (by simpa [strip1] using hw)]
+  exact weightedBoxAt_strip1 n N
+
+theorem weightedBoxAt'_postStrip
+    (n : ℕ) (N : Node) (hh : 1 ≤ N.h) :
+    BoxAt' n (postStrip n N) ↔ BoxAt' n N := by
+  unfold postStrip
+  rw [weightedBoxAt'_strip2 n (strip1 n N)]
+  exact weightedBoxAt'_strip1 n N hh
+
+
 theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     (n : ℕ) (N : Node) (jLeft jRight : ℕ) (u4 v4 v5 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
@@ -1213,64 +1273,6 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
 
 
 
-/-- The horizontal span box is unchanged by the first (row) strip. -/
-private theorem weightedBoxAt_strip1
-    (n : ℕ) (N : Node) :
-    BoxAt n (strip1 n N) ↔ BoxAt n N := by
-  simp [BoxAt, strip1]
-
-/-- The vertical span box is unchanged by the first (row) strip, provided h>0. -/
-private theorem weightedBoxAt'_strip1
-    (n : ℕ) (N : Node) (hh : 1 ≤ N.h) :
-    BoxAt' n (strip1 n N) ↔ BoxAt' n N := by
-  unfold BoxAt' strip1
-  split_ifs with h
-  · have hcast :
-        ((N.h - 1 : ℕ) : ℤ) + ((N.c2 + 1 : ℕ) : ℤ) =
-          (N.h : ℤ) + (N.c2 : ℤ) := by
-      rw [Nat.cast_sub hh]
-      push_cast
-      omega
-    simp only [Node.F, Node.h, Node.c2]
-    rw [hcast]
-  · rfl
-
-/-- The horizontal span box is unchanged by the second (column) strip, provided w>0. -/
-private theorem weightedBoxAt_strip2
-    (n : ℕ) (N : Node) (hw : 1 ≤ N.w) :
-    BoxAt n (strip2 n N) ↔ BoxAt n N := by
-  unfold BoxAt strip2
-  split_ifs with h
-  · have hcast :
-        ((N.w - 1 : ℕ) : ℤ) + ((N.c1 + 1 : ℕ) : ℤ) =
-          (N.w : ℤ) + (N.c1 : ℤ) := by
-      rw [Nat.cast_sub hw]
-      push_cast
-      omega
-    simp only [Node.F, Node.w, Node.c1]
-    rw [hcast]
-  · rfl
-
-/-- The vertical span box is unchanged by the second (column) strip. -/
-private theorem weightedBoxAt'_strip2
-    (n : ℕ) (N : Node) :
-    BoxAt' n (strip2 n N) ↔ BoxAt' n N := by
-  simp [BoxAt', strip2]
-
-/-- Both span boxes are preserved by a nonempty post-strip operation. -/
-theorem weightedBoxAt_postStrip
-    (n : ℕ) (N : Node) (hw : 1 ≤ N.w) :
-    BoxAt n (postStrip n N) ↔ BoxAt n N := by
-  unfold postStrip
-  rw [weightedBoxAt_strip2 n (strip1 n N) (by simpa [strip1] using hw)]
-  exact weightedBoxAt_strip1 n N
-
-theorem weightedBoxAt'_postStrip
-    (n : ℕ) (N : Node) (hh : 1 ≤ N.h) :
-    BoxAt' n (postStrip n N) ↔ BoxAt' n N := by
-  unfold postStrip
-  rw [weightedBoxAt'_strip2 n (strip1 n N)]
-  exact weightedBoxAt'_strip1 n N hh
 
 
 end Sladkey
