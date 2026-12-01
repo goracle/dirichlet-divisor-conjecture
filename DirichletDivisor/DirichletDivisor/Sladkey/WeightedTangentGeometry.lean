@@ -836,5 +836,127 @@ theorem weightedVfloor_shift_monotone_after_tangent
   omega
 
 
+
+
+/--
+Full branch cover from the two post-strip edge exclusions. The tangent
+floor monotonicity controls the left side, the complementary monotonicity
+controls the right side, and the existing horizontal span box controls v5.
+-/
+theorem weightedBranchCover_of_shifted_tangent
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < N.F.p)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTopBase : (n : ℤ) < N.H 1 N.h)
+    (hRightBase : (n : ℤ) < N.H N.w 1) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        N.H u v ≤ (n : ℤ) →
+          (u ≤ u4 ∧ u + v ≤ N.h) ∨
+            (u4 < u ∧ v ≤ v5 ∧ u + v ≤ N.w) := by
+  intro u hu v hv hUnder
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+  have huw : u ≤ N.w := (Finset.mem_Icc.mp hu).2
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+  have hvh : v ≤ N.h := (Finset.mem_Icc.mp hv).2
+  have hViff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox'
+  by_cases huLeft : u ≤ u4
+  · have hBaseMem : (1 : ℕ) ∈ Finset.Icc (1 : ℕ) N.w :=
+      Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    have hViff1 :=
+      weightedVfloor_iff_of_OffInv_BoxAt' n N 1 hBaseMem hp hI hBox'
+    have hTopMem : N.h ∈ Finset.Icc (1 : ℕ) N.h :=
+      Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩
+    have hBaseNot : ¬ N.h ≤ (N.Vfloor n 1).toNat := by
+      intro hcut
+      have hFeasible := (hViff1 N.h hTopMem).mpr hcut
+      omega
+    have hBaseCut : N.Vfloor n 1 < (N.h : ℤ) := by omega
+    have hTang := weightedU4Raw_tangent_bound n N u4 (by
+      rw [hu4raw]
+      omega)
+    have hShift :=
+      weightedVfloor_shift_antitone_of_tangent n N 1 u
+        (by omega) (by omega) hp hI hTang
+    have hVcut := (hViff v hv).mp hUnder
+    have hVcutInt : (v : ℤ) ≤ N.Vfloor n u :=
+      (weighted_nat_le_toNat_iff v (by omega) _).mp hVcut
+    have hsum : u + v ≤ N.h := by
+      have hShift' : N.Vfloor n u + (u : ℤ) ≤
+          N.Vfloor n 1 + 1 := by omega
+      omega
+    exact Or.inl ⟨huLeft, hsum⟩
+  · have huRight : u4 < u := by omega
+    have hu0 : u4 + 1 ≤ u := by omega
+    have hVanti :=
+      weightedVfloor_antitone_of_OffInv_BoxAt n N (u4 + 1) u
+        (by omega) huw hu0 hp hI hBox
+    have hVantiNat :
+        (N.Vfloor n u).toNat ≤ (N.Vfloor n (u4 + 1)).toNat := by
+      omega
+    have hVcutNat : v ≤ v5 := by
+      have hvcut := (hViff v hv).mp hUnder
+      rw [hV5] at hVantiNat
+      omega
+    have hBaseMem : N.w ∈ Finset.Icc (1 : ℕ) N.w :=
+      Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩
+    have hViffW :=
+      weightedVfloor_iff_of_OffInv_BoxAt' n N N.w hBaseMem hp hI hBox'
+    have hOneMem : 1 ∈ Finset.Icc (1 : ℕ) N.h :=
+      Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    have hBaseNot : ¬ 1 ≤ (N.Vfloor n N.w).toNat := by
+      intro hcut
+      have hFeasible := (hViffW 1 hOneMem).mpr hcut
+      omega
+    have hBaseFloor : N.Vfloor n N.w ≤ 0 := by omega
+    have hRawLower := u4Raw_succ_tangent_lower n N
+    have hTang0 :
+        ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) ^ 2 * n ≤
+          (N.F.D : ℝ) * (((u4 + 1 : ℕ) : ℝ) + N.c1) ^ 2 := by
+      have hnatEq : u4 + 1 + N.c1 = N.u4Raw n + 1 := by omega
+      have hcast :
+          ((N.F.K + 2 * N.F.p) ^ 2 * n : ℝ) <
+            (N.F.D : ℝ) * ((N.u4Raw n + 1 : ℕ) : ℝ) ^ 2 := by
+        exact_mod_cast hRawLower
+      have hEq :
+          ((N.u4Raw n + 1 : ℕ) : ℝ) =
+            ((u4 + 1 : ℕ) : ℝ) + N.c1 := by
+        exact_mod_cast hnatEq
+      rw [hEq] at hcast
+      exact le_of_lt hcast
+    have hTangU :
+        ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) ^ 2 * n ≤
+          (N.F.D : ℝ) * ((u : ℝ) + N.c1) ^ 2 := by
+      have hu0le : u4 + 1 ≤ u := hu0
+      have hsq :
+          (((u4 + 1 : ℕ) : ℝ) + N.c1) ^ 2 ≤
+            ((u : ℝ) + N.c1) ^ 2 := by
+        have hle : ((u4 + 1 : ℕ) : ℝ) + N.c1 ≤ (u : ℝ) + N.c1 := by
+          exact_mod_cast (show u4 + 1 ≤ u by omega)
+        nlinarith [mul_nonneg (sub_nonneg.mpr hle)
+          (by positivity : 0 ≤ (((u4 + 1 : ℕ) : ℝ) + N.c1) + ((u : ℝ) + N.c1))]
+      exact le_trans hTang0
+        (mul_le_mul_of_nonneg_left hsq (by positivity))
+    have hShift :=
+      weightedVfloor_shift_monotone_after_tangent n N u N.w
+        hu1 huw hu0 hp hI hTangU
+    have hVcut := (hViff v hv).mp hUnder
+    have hVcutInt : (v : ℤ) ≤ N.Vfloor n u :=
+      (weighted_nat_le_toNat_iff v (by omega) _).mp hVcut
+    have hsum : u + v ≤ N.w := by
+      have hShift' :
+          N.Vfloor n u + (u : ℤ) ≤
+            N.Vfloor n N.w + (N.w : ℤ) := by omega
+      omega
+    exact Or.inr ⟨huRight, hVcutNat, hsum⟩
+
+
 end Sladkey
 end DirichletDivisor
