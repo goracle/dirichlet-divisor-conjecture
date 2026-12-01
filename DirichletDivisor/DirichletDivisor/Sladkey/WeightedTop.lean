@@ -486,6 +486,134 @@ theorem weightedChild2Region_eq_parentFilteredStrip
               exact hInner v hv
 
 
+
+/--
+Split one filtered column at a cutoff.  Every point below the cutoff is
+known feasible; every feasible point is known to lie below the node's
+diagonal upper edge.
+-/
+private theorem weightedTop_filtered_column_split
+    (n : ℕ) (N : Node) (u v6 : ℕ)
+    (hu1 : 1 ≤ u) (hv6h : v6 ≤ N.h)
+    (hPoly : ∀ v ∈ Finset.Icc (1 : ℕ) (v6 - u),
+      N.H u v ≤ (n : ℤ))
+    (hCover : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      N.H u v ≤ (n : ℤ) → v ≤ N.h - u) :
+    (∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+      if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) =
+      (∑ v ∈ Finset.Icc (1 : ℕ) (v6 - u),
+        weightedPoint n N u v) +
+      (∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
+        if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) := by
+  classical
+  let A : Finset ℕ := Finset.Icc 1 (v6 - u)
+  let B : Finset ℕ :=
+    (Finset.Icc (v6 - u + 1) (N.h - u)).filter
+      (fun v => N.H u v ≤ (n : ℤ))
+  have hEnd : v6 - u ≤ N.h - u := by omega
+  have hset :
+      (Finset.Icc (1 : ℕ) N.h).filter
+          (fun v => N.H u v ≤ (n : ℤ)) = A ∪ B := by
+    ext v
+    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_union,
+      A, B]
+    constructor
+    · rintro ⟨⟨hv1, hvh⟩, hH⟩
+      have hvbound := hCover v ⟨hv1, hvh⟩ hH
+      by_cases hcut : v ≤ v6 - u
+      · exact Or.inl ⟨hv1, hcut⟩
+      · exact Or.inr ⟨⟨by omega, hvbound⟩, hH⟩
+    · intro hv
+      rcases hv with ⟨hv1, hvcut⟩ | ⟨⟨hvlow, hvhigh⟩, hH⟩
+      · exact ⟨⟨hv1, by omega⟩, hPoly v ⟨hv1, hvcut⟩⟩
+      · exact ⟨⟨by omega, by omega⟩, hH⟩
+  have hdisj : Disjoint A B := by
+    apply Finset.disjoint_left.mpr
+    intro v hvA hvB
+    simp only [A, Finset.mem_Icc] at hvA
+    simp only [B, Finset.mem_filter, Finset.mem_Icc] at hvB
+    omega
+  calc
+    (∑ v ∈ Finset.Icc (1 : ℕ) N.h,
+      if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) =
+        ∑ v ∈ (Finset.Icc (1 : ℕ) N.h).filter
+          (fun v => N.H u v ≤ (n : ℤ)), weightedPoint n N u v := by
+            rw [← Finset.sum_filter]
+    _ = ∑ v ∈ A ∪ B, weightedPoint n N u v := by rw [hset]
+    _ = (∑ v ∈ A, weightedPoint n N u v) +
+          ∑ v ∈ B, weightedPoint n N u v := by
+            rw [Finset.sum_union hdisj]
+    _ = (∑ v ∈ Finset.Icc (1 : ℕ) (v6 - u),
+          weightedPoint n N u v) +
+        (∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) := by
+            congr 1
+            · rfl
+            · rw [Finset.sum_filter]
+
+/--
+Split one filtered row at its diagonal cutoff, with the same
+feasible-prefix / feasible-tail logic as the column version.
+-/
+private theorem weightedTop_filtered_row_split
+    (n : ℕ) (N : Node) (v u4 u7 : ℕ)
+    (hv1 : 1 ≤ v) (hv5 : v ≤ u7 - (u4 + 1))
+    (hPoly : ∀ u ∈ Finset.Icc (u4 + 1) (u7 - v),
+      N.H u v ≤ (n : ℤ))
+    (hCover : ∀ u ∈ Finset.Icc (u4 + 1) N.w,
+      N.H u v ≤ (n : ℤ) → u ≤ N.w - v) :
+    (∑ u ∈ Finset.Icc (u4 + 1) N.w,
+      if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) =
+      (∑ u ∈ Finset.Icc (u4 + 1) (u7 - v),
+        weightedPoint n N u v) +
+      (∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
+        if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) := by
+  classical
+  let A : Finset ℕ := Finset.Icc (u4 + 1) (u7 - v)
+  let B : Finset ℕ :=
+    (Finset.Icc (u7 - v + 1) (N.w - v)).filter
+      (fun u => N.H u v ≤ (n : ℤ))
+  have hEnd : u7 - v ≤ N.w - v := by omega
+  have hset :
+      (Finset.Icc (u4 + 1 : ℕ) N.w).filter
+          (fun u => N.H u v ≤ (n : ℤ)) = A ∪ B := by
+    ext u
+    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_union,
+      A, B]
+    constructor
+    · rintro ⟨⟨hu1, huw⟩, hH⟩
+      have hubound := hCover u ⟨hu1, huw⟩ hH
+      by_cases hcut : u ≤ u7 - v
+      · exact Or.inl ⟨hu1, hcut⟩
+      · exact Or.inr ⟨⟨by omega, hubound⟩, hH⟩
+    · intro hu
+      rcases hu with ⟨hu1, hucut⟩ | ⟨⟨hulow, huhigh⟩, hH⟩
+      · exact ⟨⟨hu1, by omega⟩, hPoly u ⟨hu1, hucut⟩⟩
+      · exact ⟨⟨by omega, by omega⟩, hH⟩
+  have hdisj : Disjoint A B := by
+    apply Finset.disjoint_left.mpr
+    intro u huA huB
+    simp only [A, Finset.mem_Icc] at huA
+    simp only [B, Finset.mem_filter, Finset.mem_Icc] at huB
+    omega
+  calc
+    (∑ u ∈ Finset.Icc (u4 + 1) N.w,
+      if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) =
+        ∑ u ∈ (Finset.Icc (u4 + 1 : ℕ) N.w).filter
+          (fun u => N.H u v ≤ (n : ℤ)), weightedPoint n N u v := by
+            rw [← Finset.sum_filter]
+    _ = ∑ u ∈ A ∪ B, weightedPoint n N u v := by rw [hset]
+    _ = (∑ u ∈ A, weightedPoint n N u v) +
+          ∑ u ∈ B, weightedPoint n N u v := by
+            rw [Finset.sum_union hdisj]
+    _ = (∑ u ∈ Finset.Icc (u4 + 1) (u7 - v),
+          weightedPoint n N u v) +
+        (∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) := by
+            congr 1
+            · rfl
+            · rw [Finset.sum_filter]
+
 /--
 The weighted sum on an interval above a lower bound has the exact
 quadratic endpoint formula used in S3.
