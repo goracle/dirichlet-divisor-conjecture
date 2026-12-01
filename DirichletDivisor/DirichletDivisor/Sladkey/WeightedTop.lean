@@ -1416,6 +1416,40 @@ theorem weightedTopNode_pointBounds
     hyOldLo, hyOldHi, hyNewLo, hyNewHi⟩
 
 
+
+/--
+The inverse local coordinates of a top-loop node are explicit affine
+functions of the original product coordinates:
+u = (a₂+1)x+y-c₁ and v = a₂x+y-c₂.
+-/
+theorem weightedTopNode_inverseCoordinates
+    (N : Node) (a2 : ℕ)
+    (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
+    (hB1 : N.F.b1 = 1) (hB2 : N.F.b2 = 1)
+    (u v : ℕ) :
+    (u : ℤ) =
+        ((a2 : ℤ) + 1) * N.weightedX u v +
+          N.weightedY u v - (N.c1 : ℤ) ∧
+      (v : ℤ) =
+        (a2 : ℤ) * N.weightedX u v +
+          N.weightedY u v - (N.c2 : ℤ) := by
+  have hA : N.F.a1 = N.F.a2 + 1 := by omega
+  have hInv1 := (N.weightedCoordinates_inverse u v).1
+  have hInv2 := (N.weightedCoordinates_inverse u v).2
+  have hF1Z : (N.F.a1 : ℤ) = (a2 : ℤ) + 1 := by exact_mod_cast hF1
+  have hF2Z : (N.F.a2 : ℤ) = (a2 : ℤ) := by exact_mod_cast hF2
+  constructor
+  · have htt : N.tt u = (u : ℤ) + (N.c1 : ℤ) := rfl
+    rw [hF1Z, hB1] at hInv1
+    rw [htt] at hInv1
+    dsimp [Node.tt, Node.ss] at hInv1
+    linarith
+  · have hss : N.ss v = (v : ℤ) + (N.c2 : ℤ) := rfl
+    rw [hF2Z, hB2] at hInv2
+    rw [hss] at hInv2
+    dsimp [Node.tt, Node.ss] at hInv2
+    linarith
+
 /--
 Every point counted by the top-loop node region lies in the original
 product-coordinate band cut out by the old and new tangent lines.
