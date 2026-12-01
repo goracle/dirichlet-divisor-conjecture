@@ -407,7 +407,13 @@ theorem weightedRightPolyVertex_of_u4Raw
       dsimp [A, DR, pR, nR] at hRawReal hA2
       nlinarith [hRawReal, hA2]
     have hpos : 0 ≤ A * Real.sqrt (t ^ 2 - 4 * pR * nR) := by positivity
-    exact (lt_of_sq_lt_sq hpos (le_of_lt htpos) hsq)
+    by_contra h
+    have hle : A * Real.sqrt (t ^ 2 - 4 * pR * nR) ≤ t :=
+      le_of_not_gt h
+    have hsqle :
+        (A * Real.sqrt (t ^ 2 - 4 * pR * nR)) ^ 2 ≤ t ^ 2 :=
+      mul_self_le_mul_self hpos.le hle
+    nlinarith [hsq, hsqle]
   have hFloorEq :
       floorLinSqrt radA radD den = (v5 : ℤ) + N.c2 := by
     have h := hV5
@@ -422,7 +428,7 @@ theorem weightedRightPolyVertex_of_u4Raw
   have hSpec := floorLinSqrt_spec radA radD den hdiscZ hdenPos
   have hSpecReal :
       s * (den : ℝ) + Real.sqrt (radD : ℝ) ≤ (radA : ℝ) := by
-    rw [← hFloorEq] at hSpec
+    rw [hFloorEq] at hSpec
     have h0 := hSpec.1
     dsimp [s]
     exact_mod_cast h0
@@ -441,8 +447,9 @@ theorem weightedRightPolyVertex_of_u4Raw
     nlinarith [hKsq]
   have hsLine : A * s ≤ B * t := by
     have hmul := mul_le_mul_of_nonneg_left hsBound (le_of_lt hA)
-    dsimp [A, B] at *
-    nlinarith [hmul, hIdentity, hroot]
+    have hrel : (2 * pR) * (A * s) ≤ (2 * pR) * (B * t) := by
+      nlinarith [hmul, hIdentity, hroot]
+    exact le_of_mul_le_mul_right hrel (by positivity)
   have hAB : A + B = 2 * DR := by
     dsimp [A, B, DR]
     ring
