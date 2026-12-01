@@ -99,11 +99,11 @@ theorem weightedTerminalRowSlice_eq_sum
   convert (terminal_sum_shifted_quadratic_line q0
     ((n : ℤ) + 1) (N.F.q : ℤ) (N.F.K : ℤ) (N.F.p : ℤ)
     (N.c1 : ℤ) ((v : ℤ) + (N.c2 : ℤ))).symm using 1
-  · ring
   · apply Finset.sum_congr rfl
     intro u hu
-    simp [weightedPoint]
-    ring
+    simp only [weightedPoint]
+    ring_nf
+  · ring
 
 /--
 The complete terminal-column formula is the sum over the column slices
