@@ -1,0 +1,188 @@
+import DirichletDivisor.Sladkey.TreeSpan3Root
+import DirichletDivisor.Sladkey.SurvPath
+import DirichletDivisor.Sladkey.DL
+
+set_option linter.style.whitespace false
+
+/-!
+# Sladkey: chain contexts that remember the head's parent
+
+`LeftHeadG` / `RightHeadG` are `LeftHead` / `RightHead` with the head's parent `P` additionally
+known to satisfy `0 < P.F.q` and `6 ≤ P.F.D` (needed by `dl_left_spine_hKA_of_two_generation_entry`
+and the curvature bound).  `LCtxG`, `RCtxG` are the chain contexts built on them (a verbatim copy of
+`LCtx`, `RCtx` and their lemmas), and `path_ctxG` carries them, with `6 ≤ D` and `0 < q`, along any
+path from a root.  No smallness is needed here.
+-/
+
+namespace DirichletDivisor
+namespace Sladkey
+
+def LeftHeadG (n C : ℕ) (N0 : Node) : Prop :=
+  RootData n N0 ∨ ∃ (P L0 : Node) (w0 : ℕ), step n C P = .branch w0 L0 N0 ∧ OffInv n P ∧
+    0 < P.F.p ∧ 0 < P.F.q ∧ 6 ≤ P.F.D
+
+def RightHeadG (n C : ℕ) (N0 : Node) : Prop :=
+  RootData n N0 ∨ ∃ (P R0 : Node) (w0 : ℕ), step n C P = .branch w0 N0 R0 ∧ OffInv n P ∧
+    0 < P.F.p ∧ 0 < P.F.q ∧ 6 ≤ P.F.D
+
+theorem leftHeadG_to (n C : ℕ) (N0 : Node) (h : LeftHeadG n C N0) : LeftHead n C N0 := by
+  rcases h with h | ⟨P, L0, w0, h1, h2, h3, -, -⟩
+  · exact Or.inl h
+  · exact Or.inr ⟨P, L0, w0, h1, h2, h3⟩
+
+theorem rightHeadG_to (n C : ℕ) (N0 : Node) (h : RightHeadG n C N0) : RightHead n C N0 := by
+  rcases h with h | ⟨P, R0, w0, h1, h2, h3, -, -⟩
+  · exact Or.inl h
+  · exact Or.inr ⟨P, R0, w0, h1, h2, h3⟩
+
+/-- The left chain through `N`: the path `A 0, …, A j0 = N` of left-child steps from an admissible
+head, with the survival bounds of the earlier nodes; `m ≤ j0` records that `N` is at least the
+`m`-th node of its chain. -/
+def LCtxG (n C m : ℕ) (N : Node) : Prop :=
+  ∃ (A Rr : ℕ → Node) (w : ℕ → ℕ) (j0 : ℕ), m ≤ j0 ∧ A j0 = N ∧ LeftHeadG n C (A 0) ∧
+    (∀ j, j < j0 → step n C (A j) = .branch (w j) (A (j + 1)) (Rr j)) ∧
+    (∀ j, 1 ≤ j → j < j0 → 11 ≤ (A j).w)
+
+/-- The right chain through `N`. -/
+def RCtxG (n C m : ℕ) (N : Node) : Prop :=
+  ∃ (A Ls : ℕ → Node) (w : ℕ → ℕ) (j0 : ℕ), m ≤ j0 ∧ A j0 = N ∧ RightHeadG n C (A 0) ∧
+    (∀ j, j < j0 → step n C (A j) = .branch (w j) (Ls j) (A (j + 1))) ∧
+    (∀ j, 1 ≤ j → j < j0 → 11 ≤ (A j).h)
+
+theorem lctxG_head (n C : ℕ) (N0 : Node) (h : LeftHeadG n C N0) : LCtxG n C 0 N0 :=
+  ⟨fun _ => N0, fun _ => N0, fun _ => 0, 0, le_rfl, rfl, h,
+    fun j hj => absurd hj (Nat.not_lt_zero _), fun j h1 hj => absurd hj (by omega)⟩
+
+theorem rctxG_head (n C : ℕ) (N0 : Node) (h : RightHeadG n C N0) : RCtxG n C 0 N0 :=
+  ⟨fun _ => N0, fun _ => N0, fun _ => 0, 0, le_rfl, rfl, h,
+    fun j hj => absurd hj (Nat.not_lt_zero _), fun j h1 hj => absurd hj (by omega)⟩
+
+theorem lctxG_mono (n C : ℕ) (N : Node) : LCtxG n C 1 N → LCtxG n C 0 N := by
+  rintro ⟨A, Rr, w, j0, h1, h2, h3, h4, h5⟩
+  exact ⟨A, Rr, w, j0, Nat.zero_le _, h2, h3, h4, h5⟩
+
+theorem rctxG_mono (n C : ℕ) (N : Node) : RCtxG n C 1 N → RCtxG n C 0 N := by
+  rintro ⟨A, Ls, w, j0, h1, h2, h3, h4, h5⟩
+  exact ⟨A, Ls, w, j0, Nat.zero_le _, h2, h3, h4, h5⟩
+
+/-- Descending to the left child extends the left chain. -/
+theorem lctxG_extend (n C : ℕ) (N L Rn : Node) (w : ℕ) (hs : step n C N = .branch w L Rn)
+    (hw : 11 ≤ N.w) : LCtxG n C 0 N → LCtxG n C 1 L := by
+  rintro ⟨A, Rr, w', j0, -, hA, hhead, hst, hh⟩
+  refine ⟨extLe A j0 L, extLt Rr j0 Rn, extLt w' j0 w, j0 + 1, by omega, ?_, ?_, ?_, ?_⟩
+  · exact extLe_gt A j0 L (Nat.lt_succ_self j0)
+  · rw [extLe_le A j0 L (Nat.zero_le _)]; exact hhead
+  · intro j hj
+    by_cases hjl : j < j0
+    · rw [extLe_le A j0 L hjl.le, extLe_le A j0 L (by omega : j + 1 ≤ j0),
+        extLt_lt w' j0 w hjl, extLt_lt Rr j0 Rn hjl]
+      exact hst j hjl
+    · have hj0 : j = j0 := by omega
+      rw [extLe_le A j0 L (by omega : j ≤ j0), extLe_gt A j0 L (by omega : j0 < j + 1),
+        extLt_ge w' j0 w (by omega : j0 ≤ j), extLt_ge Rr j0 Rn (by omega : j0 ≤ j), hj0, hA]
+      exact hs
+  · intro j hj1 hj
+    by_cases hjl : j < j0
+    · rw [extLe_le A j0 L hjl.le]; exact hh j hj1 hjl
+    · have hj0 : j = j0 := by omega
+      rw [extLe_le A j0 L (by omega : j ≤ j0), hj0, hA]
+      exact hw
+
+/-- Descending to the right child extends the right chain. -/
+theorem rctxG_extend (n C : ℕ) (N L Rn : Node) (w : ℕ) (hs : step n C N = .branch w L Rn)
+    (hh : 11 ≤ N.h) : RCtxG n C 0 N → RCtxG n C 1 Rn := by
+  rintro ⟨A, Ls, w', j0, -, hA, hhead, hst, hhs⟩
+  refine ⟨extLe A j0 Rn, extLt Ls j0 L, extLt w' j0 w, j0 + 1, by omega, ?_, ?_, ?_, ?_⟩
+  · exact extLe_gt A j0 Rn (Nat.lt_succ_self j0)
+  · rw [extLe_le A j0 Rn (Nat.zero_le _)]; exact hhead
+  · intro j hj
+    by_cases hjl : j < j0
+    · rw [extLe_le A j0 Rn hjl.le, extLe_le A j0 Rn (by omega : j + 1 ≤ j0),
+        extLt_lt w' j0 w hjl, extLt_lt Ls j0 L hjl]
+      exact hst j hjl
+    · have hj0 : j = j0 := by omega
+      rw [extLe_le A j0 Rn (by omega : j ≤ j0), extLe_gt A j0 Rn (by omega : j0 < j + 1),
+        extLt_ge w' j0 w (by omega : j0 ≤ j), extLt_ge Ls j0 L (by omega : j0 ≤ j), hj0, hA]
+      exact hs
+  · intro j hj1 hj
+    by_cases hjl : j < j0
+    · rw [extLe_le A j0 Rn hjl.le]; exact hhs j hj1 hjl
+    · have hj0 : j = j0 := by omega
+      rw [extLe_le A j0 Rn (by omega : j ≤ j0), hj0, hA]
+      exact hh
+      
+
+theorem rootData_D (n : ℕ) (N0 : Node) (hR : RootData n N0) : 6 ≤ N0.F.D := by
+  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs1, ht, ht3, hst, hX2, hX2pos, hY2, hY5, hC1, hC2,
+    hW, hH, hw0, hh0, hsn, hN⟩ := hR
+  subst hN
+  have hp := mkRoot_p s w0 h c1 c2
+  have hq := mkRoot_q s w0 h c1 c2
+  have hK0 : (((rootS s).K : ℕ) : ℝ) = 2 * (s : ℝ) + 1 := by
+    simp only [rootS, Farey.K]; push_cast; ring
+  have hK2 : (rootS s).K = 2 * s + 1 := by exact_mod_cast hK0
+  have hK : (mkRoot s w0 h c1 c2).F.K = 2 * s + 1 := hK2
+  rw [Farey.D_eq, hp, hq, hK]
+  omega
+
+theorem lctxG_to (n C m : ℕ) (N : Node) (h : LCtxG n C m N) : LCtx n C m N := by
+  obtain ⟨A, Rr, w, j0, h1, h2, h3, h4, h5⟩ := h
+  exact ⟨A, Rr, w, j0, h1, h2, leftHeadG_to n C _ h3, h4, h5⟩
+
+theorem rctxG_to (n C m : ℕ) (N : Node) (h : RCtxG n C m N) : RCtx n C m N := by
+  obtain ⟨A, Ls, w, j0, h1, h2, h3, h4, h5⟩ := h
+  exact ⟨A, Ls, w, j0, h1, h2, rightHeadG_to n C _ h3, h4, h5⟩
+
+theorem path_ctxG (n C : ℕ) (hC : C = 10) (N0 : Node) (hR : RootData n N0) :
+    ∀ (l : List Bool) (M : Node), pathNode n C N0 l = some M →
+      OffInv n M ∧ 0 < M.F.p ∧ 0 < M.F.q ∧ 6 ≤ M.F.D ∧ LCtxG n C 0 M ∧ RCtxG n C 0 M ∧
+      (∀ l', l = l' ++ [false] → LCtxG n C 1 M) ∧ (∀ l', l = l' ++ [true] → RCtxG n C 1 M) := by
+  intro l
+  induction l using List.reverseRecOn with
+  | nil =>
+    intro M hM
+    rw [pathNode_nil] at hM
+    cases hM
+    obtain ⟨hI, hp, hq, -⟩ := rootData_basic n N0 hR
+    refine ⟨hI, hp, hq, rootData_D n N0 hR, lctxG_head n C N0 (Or.inl hR),
+      rctxG_head n C N0 (Or.inl hR), ?_, ?_⟩
+    · intro l' h
+      simp at h
+    · intro l' h
+      simp at h
+  | append_singleton l' x ih =>
+    intro M hM
+    obtain ⟨P, L, R, w, hP, hs, hMeq⟩ := pathNode_snoc n C l' x N0 M hM
+    obtain ⟨hI, hp, hq, hD, hL0, hR0, -, -⟩ := ih P hP
+    have hd := step_branch_dims n C P L R w hs
+    rw [hC] at hd
+    have hw11 : 11 ≤ P.w := by have := postStrip_w_le n P; omega
+    have hh11 : 11 ≤ P.h := by have := postStrip_h_le n P; omega
+    obtain ⟨hIL, hIR⟩ := step_branch_inv n C P L R w hs hI hp
+    obtain ⟨⟨hpL, hqL⟩, ⟨hpR, hqR⟩⟩ := step_branch_pq n C P L R w hs hp hq
+    obtain ⟨hFL, hFR⟩ := step_branch_F n C P L R w hs
+    have hDL : 6 ≤ L.F.D := by
+      have h1 : P.F.D ≤ P.F.leftChild.D := (dl_farey_left_D_lt P.F).le
+      rw [hFL]; omega
+    have hDR : 6 ≤ R.F.D := by
+      have h1 : P.F.D ≤ P.F.rightChild.D := (dl_farey_right_D_lt P.F).le
+      rw [hFR]; omega
+    have hLC1 := lctxG_extend n C P L R w hs hw11 hL0
+    have hRC1 := rctxG_extend n C P L R w hs hh11 hR0
+    cases x
+    · have hML : M = L := hMeq
+      subst hML
+      refine ⟨hIL, hpL, hqL, hDL, lctxG_mono n C M hLC1,
+        rctxG_head n C M (Or.inr ⟨P, R, w, hs, hI, hp, hq, hD⟩), fun l'' _ => hLC1,
+        fun l'' h => ?_⟩
+      have h2 := (List.append_inj' h rfl).2
+      simp at h2
+    · have hMR : M = R := hMeq
+      subst hMR
+      refine ⟨hIR, hpR, hqR, hDR, lctxG_head n C M (Or.inr ⟨P, L, w, hs, hI, hp, hq, hD⟩),
+        rctxG_mono n C M hRC1, fun l'' h => ?_, fun l'' _ => hRC1⟩
+      have h2 := (List.append_inj' h rfl).2
+      simp at h2
+
+end Sladkey
+end DirichletDivisor
