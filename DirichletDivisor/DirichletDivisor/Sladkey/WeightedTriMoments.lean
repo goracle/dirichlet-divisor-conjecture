@@ -331,8 +331,7 @@ theorem weightedPolygonN_eq_triMomentSums
         A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
           q * (u : ℤ) ^ 2 - K * ((u : ℤ) * (v : ℤ)) +
           p * (v : ℤ) ^ 2 := by
-    simp [weightedPoint, Node.tt, Node.ss, A, B, C, c1, c2, p, q, K]
-    ring
+    simp [weightedPoint, A, B, C, c1, c2, p, q, K]
   calc
     weightedPolygonN n N (triMomentSums L d) =
         A * triSum L d (fun _ _ => (1 : ℤ)) +
