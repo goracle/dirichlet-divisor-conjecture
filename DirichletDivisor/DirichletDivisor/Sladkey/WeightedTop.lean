@@ -2401,6 +2401,63 @@ The top weighted polygon M is the sum of two original-coordinate strips.
 The first lies between the old line c₂-a₂x and the new line c₄-(a₂+1)x;
 the second lies between the old line and c₅-(a₂+1)x.
 -/
+
+/--
+Exact weighted SR branch decomposition: the parent filtered node region
+is its polygon contribution plus the two filtered child regions, provided
+the branch inequalities characterize the parent hyperbola region by the
+two complementary wedges.
+-/
+theorem weightedRegionSpec_eq_polygon_add_children
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hv5h : v5 ≤ N.h)
+    (hBranch : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (N.H u v ≤ (n : ℤ) ↔
+          (u ≤ u4 ∧ u + v ≤ N.h) ∨
+          (u4 < u ∧ v ≤ v5 ∧ u + v ≤ N.w))) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  let child1 : Node := N.child1 u4 (u4 + v4)
+  let child2 : Node := N.child2 (u4 + 1 + v5) v5
+  have hChildren :=
+    weightedBranchChildren_all_under n N u4 v4 v5
+      hv4 hv5 hv6h hu7w hv5h hBranch
+  have hChild1Spec :=
+    weightedRegionSpec_eq_fullBox_of_all_under n child1 hChildren.1
+  have hChild2Spec :=
+    weightedRegionSpec_eq_fullBox_of_all_under n child2 hChildren.2
+  have hParent :=
+    weightedRegionSpec_eq_twoWedges_of_branchCriterion
+      n N u4 v5 hu7w hv5h hBranch
+  have hAssembly :=
+    weightedBranchContributions_eq_twoWedges n N u4 v4 v5
+      hv4 hv5 hv6h hu7w
+  calc
+    Node.weightedRegionSpec n N =
+        (∑ u ∈ Finset.Icc (1 : ℕ) u4,
+          ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - u),
+            weightedPoint n N u v) +
+        (∑ v ∈ Finset.Icc (1 : ℕ) v5,
+          ∑ u ∈ Finset.Icc (u4 + 1) (N.w - v),
+            weightedPoint n N u v) := hParent
+    _ = weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+          (∑ u ∈ Finset.Icc (1 : ℕ) child1.w,
+            ∑ v ∈ Finset.Icc (1 : ℕ) child1.h,
+              weightedPoint n child1 u v) +
+          (∑ u ∈ Finset.Icc (1 : ℕ) child2.w,
+            ∑ v ∈ Finset.Icc (1 : ℕ) child2.h,
+              weightedPoint n child2 u v) := hAssembly.symm
+    _ = weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+          Node.weightedRegionSpec n child1 +
+          Node.weightedRegionSpec n child2 := by
+            rw [← hChild1Spec, ← hChild2Spec]
+
 theorem weightedTopM_eq_two_productStrips
     (n xMin c2 a2 c4 c5 x5 : ℕ)
     (hxMin : 0 < xMin) (hxMinX5 : xMin < x5)
