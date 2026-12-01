@@ -1524,7 +1524,6 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
               simpa only [Finset.sum_sub_distrib, ← Finset.mul_sum]
       _ = (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
             rw [hconst, ← hP]
-            ring
   have hbox :
       (∑ x ∈ Finset.Icc (1 : ℕ) m,
         ∑ y ∈ Finset.Icc (1 : ℕ) m,
