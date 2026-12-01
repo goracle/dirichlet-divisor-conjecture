@@ -101,7 +101,7 @@ theorem rootLoop_dimensions_of_small
           (rootLoopY5 n s : ℤ) -
             ((s : ℤ) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ)) := by
     change
-      (((s * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s -
+      ((s * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s -
         (s * rootLoopX2 n s + rootLoopY2 n s) : ℕ) : ℤ) =
         (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
           (rootLoopY5 n s : ℤ) -
