@@ -86,8 +86,12 @@ theorem rootLoop_dimensions_of_small
         ((s : ℤ) + 1) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ) -
           (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
             (rootLoopY5 n s : ℤ)) := by
-    change (((s + 1) * rootLoopX2 n s + rootLoopY2 n s -
-      ((s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s) : ℕ) : ℤ) = _
+    change
+      (((s + 1) * rootLoopX2 n s + rootLoopY2 n s -
+        ((s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s) : ℕ) : ℤ) =
+        ((s : ℤ) + 1) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ) -
+          (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
+            (rootLoopY5 n s : ℤ))
     rw [Nat.cast_sub (Nat.le_of_lt hWnat)]
     push_cast
     ring
@@ -96,12 +100,18 @@ theorem rootLoop_dimensions_of_small
         (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
           (rootLoopY5 n s : ℤ) -
             ((s : ℤ) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ)) := by
-    change (((s * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s -
-      (s * rootLoopX2 n s + rootLoopY2 n s) : ℕ) : ℤ) = _
+    change
+      (((s * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s -
+        (s * rootLoopX2 n s + rootLoopY2 n s) : ℕ) : ℤ) =
+        (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
+          (rootLoopY5 n s : ℤ) -
+            ((s : ℤ) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ))
     rw [Nat.cast_sub (Nat.le_of_lt hHnat)]
     push_cast
     ring
-  exact ⟨hWpos, hHpos, hWcast, hHcast⟩
+  refine ⟨hWpos, ?_⟩
+  refine ⟨hHpos, ?_⟩
+  exact ⟨hWcast, hHcast⟩
 
 /-- The actual loop emits every candidate in the interval `1,...,X` under the
 small-scale hypotheses: both strict tests in its `while` guard pass. -/
@@ -120,11 +130,12 @@ theorem rootLoop_emits_Icc_of_smallScale
       (hex_scale_thresholds n X t hn ht hXt2 hXsmall).1
     have hcube : (800 : ℝ) ^ 3 ≤ t ^ 3 :=
       pow_le_pow_left₀ (by norm_num) ht800 3
-    have hn3R : (3 : ℝ) ≤ (n : ℝ) := by
+    have hn9R : (9 : ℝ) ≤ (n : ℝ) := by
       rw [hn]
-      norm_num at hcube
-      linarith
-    exact_mod_cast hn3R
+      calc
+        (9 : ℝ) ≤ (800 : ℝ) ^ 3 := by norm_num
+        _ ≤ t ^ 3 := hcube
+    exact_mod_cast hn9R
   intro s hs
   have hs' := Finset.mem_Icc.mp hs
   exact rootLoop_candidate_emitted n (rootLoopXMin n) s hn9 hs'.1
@@ -171,24 +182,6 @@ theorem sladkey_total_theta_root_surv_hex_loop
   let Hv : ℕ → ℕ := rootLoopH n
   have ht800 : 800 ≤ t :=
     (hex_scale_thresholds n X t hn ht hXt2 hXsmall).1
-  have hXleN_R : (X : ℝ) ≤ (n : ℝ) := by
-    calc
-      (X : ℝ) ≤ (9 : ℝ) / 10000000 * t := hXsmall
-      _ ≤ t := by nlinarith [ht800]
-      _ ≤ t ^ 3 := by
-        have ht2 : (1 : ℝ) ≤ t ^ 2 := by nlinarith [ht800]
-        have hm := mul_le_mul_of_nonneg_left ht2 ht.le
-        nlinarith [hm]
-      _ = (n : ℝ) := hn.symm
-  have hXleN : X ≤ n := by exact_mod_cast hXleN_R
-  have hX2pos : ∀ s ∈ Finset.Icc 1 X, 0 < X2 s := by
-    intro s hs
-    have hs' := Finset.mem_Icc.mp hs
-    have hdiv : 1 ≤ n / s := by
-      apply (Nat.le_div_iff_mul_le (by omega : 0 < s)).2
-      omega
-    dsimp [X2, rootLoopX2]
-    exact Nat.sqrt_pos.mpr (by omega)
   have hRt : (X : ℝ) ≤ (1 / 20000 : ℝ) * t := by
     calc
       (X : ℝ) ≤ (9 : ℝ) / 10000000 * t := hXsmall
@@ -202,6 +195,17 @@ theorem sladkey_total_theta_root_surv_hex_loop
   have hcR : (1 / 20000 : ℝ) * t + 1 ≤ t / 10000 := by
     linarith [ht20000]
   have hLoop := rootLoop_emits_Icc_of_smallScale n X t hn ht hXt2 hXsmall
+  have hX2pos : ∀ s ∈ Finset.Icc 1 X, 0 < X2 s := by
+    intro s hs
+    have hs' := Finset.mem_Icc.mp hs
+    have hpass := hLoop s hs
+    have hmono0 := sqrt_div_antitone_index n (s - 1) s (by omega)
+    have hmono : Nat.sqrt (n / (s + 1)) ≤ Nat.sqrt (n / s) := by
+      simpa [Nat.sub_add_cancel hs'.1] using hmono0
+    have hgt : rootLoopXMin n < X2 s := by
+      dsimp [X2, rootLoopX2]
+      exact lt_of_lt_of_le hpass.1 hmono
+    omega
   have hX2' : ∀ s ∈ Finset.Icc 1 X, X2 s = Nat.sqrt (n / s) := by
     intro s hs
     rfl
@@ -236,13 +240,6 @@ theorem sladkey_total_theta_root_surv_hex_loop
     have hsSmall : (s : ℝ) ≤ (9 : ℝ) / 10000000 * t := hsR.trans hXsmall
     exact (rootLoop_dimensions_of_small n s t hn ht hs'.1 hsSmall).2.2.2
   have hR0 : 0 < X := by omega
-  have hn3R : (3 : ℝ) ≤ (n : ℝ) := by
-    rw [hn]
-    have hcube : (800 : ℝ) ^ 3 ≤ t ^ 3 :=
-      pow_le_pow_left₀ (by norm_num) ht800 3
-    norm_num at hcube
-    linarith
-  have hn3 : 3 ≤ n := by exact_mod_cast hn3R
   exact sladkey_total_theta_root_surv_hex_Icc
     n C F hC hF hF1 Wv Hv C1 C2 X2 Y2 Y5 X
     Nn t c (1 / 20000 : ℝ) hn hn3 ht hc hc4 hR0 hRt
