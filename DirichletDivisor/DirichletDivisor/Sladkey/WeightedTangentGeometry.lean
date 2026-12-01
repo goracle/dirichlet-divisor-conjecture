@@ -1916,9 +1916,11 @@ theorem weightedPostStrip_edges_of_rowNoSecond_columnNoStrip
     (hNoColumn :
       ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ))
     (hRight :
-      ∀ {j : ℕ}, True) :
-    (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
-  exact weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
+      (n : ℤ) < (postStrip n N).H (postStrip n N).w 1) :
+    (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 ∧
+      (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
+  exact ⟨hRight,
+    weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn⟩
 
 
 
