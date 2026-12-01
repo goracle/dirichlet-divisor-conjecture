@@ -102,8 +102,6 @@ theorem weightedTerminalRowSlice_eq_sum
   · apply Finset.sum_congr rfl
     intro u hu
     simp only [weightedPoint]
-    ring_nf
-  · ring
 
 /--
 The complete terminal-column formula is the sum over the column slices
