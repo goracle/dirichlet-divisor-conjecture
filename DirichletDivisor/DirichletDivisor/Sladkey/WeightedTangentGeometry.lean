@@ -1143,5 +1143,70 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
     exact hRight hTarget
 
 
+
+
+/--
+The branch recursion identity with both strip-boundary facts discharged by
+the existing no-second-strip estimates. The remaining analytic inputs are
+the upper-root inequalities and the entry bounds for g, g_w, and eps.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hn : 0 < n) (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTopUpper :
+      (((postStrip n N).F.K : ℝ) * (((postStrip n N).c1 : ℝ) + 1) +
+        Real.sqrt ((((postStrip n N).c1 : ℝ) + 1) ^ 2 -
+          4 * ((postStrip n N).F.p : ℝ) * n)) /
+        (2 * ((postStrip n N).F.p : ℝ)) >
+      ((postStrip n N).h : ℝ) + (postStrip n N).c2)
+    (hg : -3 < gOf n (postStrip n N))
+    (hρp :
+      ((postStrip n N).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
+    (hAp :
+      3 < (92 / 100 : ℝ) *
+        (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
+          ((postStrip n N).F.p : ℝ)))
+    (heps1 : eps1 n (postStrip n N) ≤ 15 / 2)
+    (hRightUpper :
+      (((postStrip n N).F.K : ℝ) * (((postStrip n N).c2 : ℝ) + 1) +
+        Real.sqrt ((((postStrip n N).c2 : ℝ) + 1) ^ 2 -
+          4 * ((postStrip n N).F.q : ℝ) * n)) /
+        (2 * ((postStrip n N).F.q : ℝ)) >
+      ((postStrip n N).w : ℝ) + (postStrip n N).c1)
+    (hgw : -3 < gwOf n (postStrip n N))
+    (hρq :
+      ((postStrip n N).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
+    (hAq :
+      3 < (92 / 100 : ℝ) *
+        (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
+          ((postStrip n N).F.q : ℝ)))
+    (heps2 : eps2 n (postStrip n N) ≤ 15 / 2) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  have hTop :=
+    weightedPostStrip_topOutside_of_noSecondColumnStrip n N
+      hn hp hI hTopUpper hg hρp hAp heps1
+  have hRight :=
+    weightedPostStrip_rightOutside_of_noSecondRowStrip n N
+      (by omega) hn hq hI hRightUpper hgw hρq hAq heps2
+  exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
+    n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+    hp hq hI hBox hBox' hTop hRight
+
+
 end Sladkey
 end DirichletDivisor
