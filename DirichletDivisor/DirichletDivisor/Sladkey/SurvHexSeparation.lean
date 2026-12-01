@@ -96,7 +96,6 @@ theorem rootFloorDominance_of_small
       _ = (n : ℝ) / ((s : ℝ) * ((s : ℝ) + 1)) := by
         rw [hA2]
         field_simp [ne_of_gt hsR, ne_of_gt hsp1]
-        ring
   have hgap : 2 * t / ((s : ℝ) + 1) ≤ A - B := by
     have hmul : (2 * t / ((s : ℝ) + 1)) * (A + B) ≤ (A - B) * (A + B) := by
       rw [hDelta]
@@ -114,12 +113,19 @@ theorem rootFloorDominance_of_small
   have hx2lower : A - 1 < (x2 : ℝ) := by
     dsimp [x2, A]
     linarith [hfloor2.2]
+  have hf5 : (Nat.sqrt (n / (s + 1)) : ℝ) ≤
+      Real.sqrt ((n : ℝ) / ((s : ℝ) + 1)) := by
+    simpa [Nat.cast_add] using hfloor5.1
   have hx5upper : (x5 : ℝ) ≤ B + 1 := by
-    dsimp [x5, B]
-    push_cast
-    exact add_le_add_right hfloor5.1 1
+    simpa [x5, B, Nat.cast_add] using add_le_add_right hf5 1
+
+  have hgapQ : 2 * (t / ((s : ℝ) + 1)) ≤ A - B := by
+    convert hgap using 1 <;> ring
   have hDreal : t / ((s : ℝ) + 1) < (x2 : ℝ) - (x5 : ℝ) := by
-    linarith [hgap, hqBig, hx2lower, hx5upper]
+    have hDlower :
+        2 * (t / ((s : ℝ) + 1)) - 2 < (x2 : ℝ) - (x5 : ℝ) := by
+      linarith [hgapQ, hx2lower, hx5upper]
+    linarith [hDlower, hqBig]
   have hx5x2 : x5 < x2 := by
     exact_mod_cast (show (x5 : ℝ) < (x2 : ℝ) by linarith [hDreal, hqBig])
   have hdpos : 0 < d := by
@@ -150,7 +156,7 @@ theorem rootFloorDominance_of_small
 
   have hprod : 0 < (s : ℝ) * t ^ 3 * (t - 16 * (s : ℝ)) := by
     have hdiff : 0 < t - 16 * (s : ℝ) := by linarith [hscale]
-    exact mul_pos hsR (mul_pos (pow_pos ht 3) hdiff)
+    exact mul_pos (mul_pos hsR (pow_pos ht 3)) hdiff
   have hqSq : (t ^ 2 / (4 * (s : ℝ))) ^ 2 = t ^ 4 / (16 * (s : ℝ) ^ 2) := by
     field_simp [ne_of_gt hsR]
     ring
