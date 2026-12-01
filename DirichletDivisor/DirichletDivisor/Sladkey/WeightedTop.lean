@@ -119,11 +119,19 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
         (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 =
       (∑ _y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
         (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ)) := by
-          rw [← hconst, ← hsum, hx]
-          ring
+          calc
+            _ = (q : ℤ) * ((n : ℤ) + 1) -
+                  (x : ℤ) * (weightedP1 q 0 : ℤ) := by rw [hx]
+            _ = _ := by rw [← hconst, ← hsum]
     _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
           ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
-          rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+          calc
+            (∑ _y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
+                (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ)) =
+              (∑ y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
+                (∑ y ∈ Finset.Icc (1 : ℕ) q, (x : ℤ) * (y : ℤ)) := by
+                  rw [Finset.mul_sum]
+            _ = _ := by rw [← Finset.sum_sub_distrib]
 
 /--
 The initial-column contribution S1 is exactly the weighted sum over all
@@ -139,7 +147,7 @@ theorem weightedS1_eq_nestedSum (n xMin : ℕ) :
   apply Finset.sum_congr rfl
   intro x hx
   dsimp
-  simpa only [Int.natCast_div] using weightedS1_column_eq_sum n x (n / x)
+  exact weightedS1_column_eq_sum n x (n / x)
 
 
 
@@ -580,9 +588,8 @@ private theorem weightedTop_filtered_column_split
         (∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) := by
             congr 1
-            · rfl
-            · dsimp [B]
-              rw [Finset.sum_filter]
+            dsimp [B]
+            rw [Finset.sum_filter]
 
 /--
 Split one filtered row at its diagonal cutoff, with the same
@@ -666,9 +673,8 @@ private theorem weightedTop_filtered_row_split
         (∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) := by
             congr 1
-            · rfl
-            · dsimp [B]
-              rw [Finset.sum_filter]
+            dsimp [B]
+            rw [Finset.sum_filter]
 
 /--
 The weighted sum on an interval above a lower bound has the exact
@@ -709,13 +715,17 @@ private theorem weightedTop_interval_weight_sum
           (x : ℤ) * (weightedP1 m l : ℤ) := by
         calc
           _ = (∑ j ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
+                (∑ j ∈ Finset.Icc (1 : ℕ) m,
+                  (x : ℤ) * ((l + j : ℕ) : ℤ)) := by
+                  rw [Finset.sum_sub_distrib]
+          _ = (∑ j ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
                 (x : ℤ) *
                   (∑ j ∈ Finset.Icc (1 : ℕ) m,
                     ((l + j : ℕ) : ℤ)) := by
-                  rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+                  rw [Finset.mul_sum]
           _ = _ := by
                 rw [weightedTop_sum_Icc_one_const, hs]
-                ring
+                ring_nf
     _ = ((q - l : ℕ) : ℤ) * ((n : ℤ) + 1) -
           (x : ℤ) *
             ((q : ℤ) * ((q : ℤ) + 1) -
@@ -740,7 +750,6 @@ private theorem weightedTop_interval_weight_sum
                     ((q : ℤ) * ((q : ℤ) + 1) -
                       (l : ℤ) * ((l : ℤ) + 1)) := by rw [hdouble]
         rw [hmul]
-        simp [m]
 
 /-- One column of S3 is exactly the weighted interval above its lower edge. -/
 private theorem weightedS3_column_eq_sum
@@ -756,7 +765,7 @@ private theorem weightedS3_column_eq_sum
   by_cases h : q > lower
   · have hl : lower ≤ q := by omega
     simp only [if_pos h]
-    exact weightedTop_interval_weight_sum n x lower q hl
+    exact (weightedTop_interval_weight_sum n x lower q hl).symm
   · have hset : Finset.Icc (lower + 1) q = ∅ := by
       ext y
       simp [Finset.mem_Icc]
@@ -1048,19 +1057,9 @@ theorem weightedS2_eq_diagonalSum
           (∑ k ∈ Finset.range r,
             ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
               (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
-    change
-      ((n : ℤ) + 1) *
-          ((r : ℤ) * (Q : ℤ) - (s1 : ℤ)) -
-        (((xMin : ℤ) * ((Q : ℤ) ^ 2 + (Q : ℤ)) * (r : ℤ) +
-          ((Q : ℤ) ^ 2 + (Q : ℤ) -
-            (xMin : ℤ) * (2 * (Q : ℤ) + 1)) * (s1 : ℤ) +
-          ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) * (s2 : ℤ) +
-          (s3 : ℤ)) / 2) =
-        ((n : ℤ) + 1) *
-          (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) -
-          (∑ k ∈ Finset.range r,
-            ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
-              (((Q - k : ℕ) : ℤ) + 1)) / 2
+    unfold weightedS2
+    rw [if_neg hnot]
+    dsimp
     rw [← hsumQ', ← hsumX']
   have hcolumn :
       (∑ k ∈ Finset.range r,
@@ -1106,8 +1105,7 @@ theorem weightedS2_eq_diagonalSum
           apply Finset.sum_congr rfl
           intro k hk
           rw [weightedTop_x_mul_p1_zero]
-          simpa only [sub_eq_add_neg] using
-            (weightedS1_column_eq_sum n (xMin + k) (Q - k))
+          exact weightedS1_column_eq_sum n (xMin + k) (Q - k)
 
 
 /-- Reindex a range of consecutive offsets as an inclusive interval. -/
@@ -1131,7 +1129,6 @@ private theorem weightedTop_sum_range_shift
       rw [Finset.sum_Icc_succ_top
         (show a ≤ (a + r - 1) + 1 by omega)]
       rw [ih]
-      simp [hend]
 
 /-- Concatenate two adjacent inclusive intervals in a finite sum. -/
 private theorem weightedTop_sum_Icc_concat
@@ -1159,12 +1156,14 @@ private theorem weightedTop_sum_Icc_concat
             (∑ x ∈ Finset.Icc (b + 1) (b + (m + 1)), f x) =
               (∑ x ∈ Finset.Icc (b + 1) (b + m), f x) + f (b + m + 1) := by
           rw [Nat.add_succ]
-          exact Finset.sum_Icc_succ_top (by omega : b + 1 ≤ b + m + 1)
+          exact Finset.sum_Icc_succ_top
+            (by omega : b + 1 ≤ b + m + 1) f
         have hlast :
             (∑ x ∈ Finset.Icc a (b + (m + 1)), f x) =
               (∑ x ∈ Finset.Icc a (b + m), f x) + f (b + m + 1) := by
           rw [Nat.add_succ]
-          exact Finset.sum_Icc_succ_top (by omega : a ≤ b + m + 1)
+          exact Finset.sum_Icc_succ_top
+            (by omega : a ≤ b + m + 1) f
         calc
           (∑ x ∈ Finset.Icc a b, f x) +
               (∑ x ∈ Finset.Icc (b + 1) (b + (m + 1)), f x) =
@@ -1268,6 +1267,7 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
     rw [weightedS3_eq_nestedSum]
     apply Finset.sum_congr rfl
     intro x hx
+    have hxIcc := Finset.mem_Icc.mp hx
     have hxle : x ≤ xMax := by omega
     have hlower :
         1 * (xMax - x) + yMin + 1 = ell x + 1 := by
@@ -1305,8 +1305,7 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
     have hellLe : ell x ≤ n / x := by
       simpa [ell] using hline x hx
     by_cases hzero : ell x = 0
-    · have hqzero : n / x = 0 := by omega
-      simp [head, tail, full, wt, hzero, hqzero]
+    · simp [head, tail, full, wt, hzero]
     · have hellPos : 1 ≤ ell x := by omega
       have hconcat :=
         weightedTop_sum_Icc_concat 1 (ell x) (n / x - ell x)
@@ -1448,8 +1447,8 @@ theorem weightedS1_add_weightedS2_add_weightedS3_eq_sqrtHalfRegion
     (fun x hx => weightedTop_diagonalLine_le_quotient n
       (Nat.sqrt n) (n / Nat.sqrt n) x
       (by
-        exact Nat.lt_of_lt_of_le (by decide : 0 < (1 : ℕ))
-          (Finset.mem_Icc.mp hx).1)
+        have hxMinPos : 0 < xMin := by omega
+        exact Nat.lt_of_lt_of_le hxMinPos (Finset.mem_Icc.mp hx).1)
       (Finset.mem_Icc.mp hx).2 hroot rfl)
 
 /-- The diagonal-square weight removed when reflecting the half-region. -/
@@ -1488,7 +1487,11 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
         ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
           (∑ _y ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
             (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) m, (y : ℤ)) := by
-              rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+              calc
+                _ = (∑ _y ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
+                      (∑ y ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * (y : ℤ)) := by
+                        rw [Finset.sum_sub_distrib]
+                _ = _ := by rw [Finset.mul_sum]
       _ = (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
             rw [hconst, ← hP]
             ring
@@ -1517,11 +1520,20 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
                         intro x hx
                         ring
                   _ = P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
-                        rw [← Finset.mul_sum]
+                        rw [Finset.mul_sum]
       _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
             rw [hP]
             ring_nf
-  rw [weightedDiagonalSquare, htri]
+  have htriCast :
+      ((m * (m + 1) / 2 : ℕ) : ℤ) = P := by
+    simpa [tri] using htri
+  change
+    (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) -
+        ((m * (m + 1) / 2 : ℕ) : ℤ) ^ 2 =
+      ∑ x ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
+        ∑ y ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  rw [htriCast]
   simpa [m, P] using hbox.symm
 
 
@@ -2166,6 +2178,7 @@ theorem weightedTopMomentValue_add
       weightedTopMomentValue n xMin c2 a2 M +
         weightedTopMomentValue n xMin c2 a2 M' := by
   simp [weightedTopMomentValue, Moment6.add]
+  ring
 
 /-- weightedTopMomentValue is subtractive in its six-moment input. -/
 theorem weightedTopMomentValue_sub
@@ -2174,6 +2187,7 @@ theorem weightedTopMomentValue_sub
       weightedTopMomentValue n xMin c2 a2 M -
         weightedTopMomentValue n xMin c2 a2 M' := by
   simp [weightedTopMomentValue, Moment6.sub]
+  ring
 
 /--
 The top moment functional on a literal shifted triangle is the exact
@@ -2195,6 +2209,7 @@ theorem weightedTopMomentValue_eq_triMomentSums
           D * (u : ℤ) ^ 2 + (-1 : ℤ) * ((u : ℤ) * (v : ℤ)) +
           (0 : ℤ) * (v : ℤ) ^ 2 := by
     simp [weightedTopPoint, A, B, C, D, r0, s0]
+    ring_nf
   calc
     weightedTopMomentValue n xMin c2 a2 (triMomentSums L d) =
         A * triSum L d (fun _ _ => (1 : ℤ)) +
@@ -2479,7 +2494,7 @@ theorem weightedBranchContributions_eq_parentStrips
   have hchild2width :
       (N.child2 (u4 + 1 + v5) v5).w =
         N.w - (u4 + 1 + v5) := rfl
-  rw [hpoly, hleft, hright, hchild1height, hchild2width]
+  rw [hpoly, hchild1height, hchild2width, hleft, hright]
   simp [Nat.add_sub_cancel_left]
 
 
@@ -2831,8 +2846,8 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
         (by omega) (by omega)
     have hfirst : u4 + 1 - 1 = u4 := by omega
     have hsecond : u4 + 1 + v5 - 1 = u4 + v5 := by omega
-    rw [hTriangles, hPolyRightRows, hfirst, hsecond]
-    simp [leftPrefix, v6]
+    rw [hTriangles, hfirst, hsecond, hPolyRightRows]
+    rfl
 
   calc
     Node.weightedRegionSpec n N =
@@ -2898,7 +2913,7 @@ theorem weightedTopM_eq_two_productStrips
     exact Nat.add_sub_of_le (by omega)
   have hD : xMin + d = x5 := by
     dsimp [d]
-    exact Nat.add_sub_cancel (by omega)
+    exact Nat.add_sub_of_le (by omega)
   have hL1 : x5 + L1 = c4 - c2 := by
     dsimp [L1]
     exact Nat.add_sub_of_le (by omega)
@@ -2919,13 +2934,19 @@ theorem weightedTopM_eq_two_productStrips
         a2 * x ≤ c2 := by
     intro x hx
     apply hbase4 x
-    simpa [hD, hEnd1] using hx
+    have hx' : x ∈ Finset.Icc xMin (c4 - c2 - 1) := by
+      simp only [Finset.mem_Icc] at hx ⊢
+      constructor <;> omega
+    exact hx'
   have hbase2 :
       ∀ x ∈ Finset.Icc (xMin + d) (xMin + d + L2 - 1),
         a2 * x ≤ c2 := by
     intro x hx
     apply hbase5 x
-    simpa [hD, hEnd5] using hx
+    have hx' : x ∈ Finset.Icc x5 (c5 - c2 - 1) := by
+      simp only [Finset.mem_Icc] at hx ⊢
+      constructor <;> omega
+    exact hx'
   have h0 := weightedTop_triSum_eq_productStrip n xMin c2 a2 L0 0
     (by simpa using hxMin) hbase0
   have h1 := weightedTop_triSum_eq_productStrip n xMin c2 a2 L1 d
@@ -2964,7 +2985,7 @@ theorem weightedTopM_eq_two_productStrips
         (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1), S5 x) := by
           rw [htotal]
           ring
-    _ = _ := by rfl
+    _ = _ := by simp [S4, S5]
 
 
 
