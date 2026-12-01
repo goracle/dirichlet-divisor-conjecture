@@ -222,3 +222,4 @@ import DirichletDivisor.Sladkey.WeightedTop
 import DirichletDivisor.Sladkey.WeightedTarget
 import DirichletDivisor.Sladkey.WeightedPowerSums
 import DirichletDivisor.Sladkey.WeightedStripProofs
+import DirichletDivisor.Sladkey.WeightedTerminalProofs
