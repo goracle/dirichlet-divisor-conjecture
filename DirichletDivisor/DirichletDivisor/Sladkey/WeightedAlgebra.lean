@@ -144,5 +144,26 @@ def weightedFallback (n : ℕ) (N : Node) : ℤ :=
   if N.w ≤ N.h then weightedTerminalColumns n N
   else weightedTerminalRows n N
 
+
+/--
+The weighted local-coordinate summand is exactly the original weight
+`n + 1 - H(u,v)`.  This is the algebraic bridge between the Farey
+coordinates used by the recursion and the A078567 lattice-point weight.
+-/
+theorem weightedPoint_eq_weight (n : ℕ) (N : Node) (u v : ℕ) :
+    weightedPoint n N u v = (n : ℤ) + 1 - N.H u v := by
+  simp only [weightedPoint, Node.H, Node.tt, Node.ss,
+    Farey.p, Farey.q, Farey.K]
+  push_cast
+  ring
+
+/-- Every point below the hyperbola has strictly positive A078567 weight. -/
+theorem weightedPoint_pos_of_under_hyperbola
+    (n : ℕ) (N : Node) (u v : ℕ)
+    (h : N.H u v ≤ (n : ℤ)) :
+    0 < weightedPoint n N u v := by
+  rw [weightedPoint_eq_weight]
+  omega
+
 end Sladkey
 end DirichletDivisor
