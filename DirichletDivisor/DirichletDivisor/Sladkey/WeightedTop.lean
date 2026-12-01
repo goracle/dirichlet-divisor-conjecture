@@ -527,18 +527,39 @@ private theorem weightedTop_filtered_column_split
       (Finset.Icc (1 : ℕ) N.h).filter
           (fun v => N.H u v ≤ (n : ℤ)) = A ∪ B := by
     ext v
-    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_union,
-      A, B]
     constructor
-    · rintro ⟨⟨hv1, hvh⟩, hH⟩
-      have hvbound := hCover v ⟨hv1, hvh⟩ hH
-      by_cases hcut : v ≤ v6 - u
-      · exact Or.inl ⟨hv1, hcut⟩
-      · exact Or.inr ⟨⟨by omega, hvbound⟩, hH⟩
     · intro hv
-      rcases hv with ⟨hv1, hvcut⟩ | ⟨⟨hvlow, hvhigh⟩, hH⟩
-      · exact ⟨⟨hv1, by omega⟩, hPoly v ⟨hv1, hvcut⟩⟩
-      · exact ⟨⟨by omega, by omega⟩, hH⟩
+      rcases Finset.mem_filter.mp hv with ⟨hvIcc, hH⟩
+      rcases Finset.mem_Icc.mp hvIcc with ⟨hv1, hvh⟩
+      have hvbound := hCover v (Finset.mem_Icc.mpr ⟨hv1, hvh⟩) hH
+      by_cases hcut : v ≤ v6 - u
+      · have hvA : v ∈ A := by
+          change v ∈ Finset.Icc 1 (v6 - u)
+          exact Finset.mem_Icc.mpr ⟨hv1, hcut⟩
+        exact Finset.mem_union.mpr (Or.inl hvA)
+      · have hvB : v ∈ B := by
+          change v ∈ (Finset.Icc (v6 - u + 1) (N.h - u)).filter
+            (fun v => N.H u v ≤ (n : ℤ))
+          exact Finset.mem_filter.mpr
+            ⟨Finset.mem_Icc.mpr ⟨by omega, hvbound⟩, hH⟩
+        exact Finset.mem_union.mpr (Or.inr hvB)
+    · intro hv
+      rcases Finset.mem_union.mp hv with hvA | hvB
+      · change v ∈ Finset.Icc 1 (v6 - u) at hvA
+        rcases Finset.mem_Icc.mp hvA with ⟨hv1, hvcut⟩
+        have hvh : v ≤ N.h := by omega
+        have hvIcc : v ∈ Finset.Icc (1 : ℕ) N.h :=
+          Finset.mem_Icc.mpr ⟨hv1, hvh⟩
+        exact Finset.mem_filter.mpr
+          ⟨hvIcc, hPoly v (Finset.mem_Icc.mpr ⟨hv1, hvcut⟩)⟩
+      · change v ∈ (Finset.Icc (v6 - u + 1) (N.h - u)).filter
+          (fun v => N.H u v ≤ (n : ℤ)) at hvB
+        rcases Finset.mem_filter.mp hvB with ⟨hvRange, hH⟩
+        rcases Finset.mem_Icc.mp hvRange with ⟨hvlow, hvhigh⟩
+        have hvh : v ≤ N.h := by omega
+        have hvIcc : v ∈ Finset.Icc (1 : ℕ) N.h :=
+          Finset.mem_Icc.mpr ⟨by omega, hvh⟩
+        exact Finset.mem_filter.mpr ⟨hvIcc, hH⟩
   have hdisj : Disjoint A B := by
     apply Finset.disjoint_left.mpr
     intro v hvA hvB
@@ -561,7 +582,8 @@ private theorem weightedTop_filtered_column_split
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) := by
             congr 1
             · rfl
-            · rw [Finset.sum_filter]
+            · dsimp [B]
+              rw [Finset.sum_filter]
 
 /--
 Split one filtered row at its diagonal cutoff, with the same
@@ -569,6 +591,7 @@ feasible-prefix / feasible-tail logic as the column version.
 -/
 private theorem weightedTop_filtered_row_split
     (n : ℕ) (N : Node) (v u4 u7 : ℕ)
+    (hu7w : u7 ≤ N.w)
     (hv1 : 1 ≤ v) (hv5 : v ≤ u7 - (u4 + 1))
     (hPoly : ∀ u ∈ Finset.Icc (u4 + 1) (u7 - v),
       N.H u v ≤ (n : ℤ))
@@ -590,18 +613,39 @@ private theorem weightedTop_filtered_row_split
       (Finset.Icc (u4 + 1 : ℕ) N.w).filter
           (fun u => N.H u v ≤ (n : ℤ)) = A ∪ B := by
     ext u
-    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_union,
-      A, B]
     constructor
-    · rintro ⟨⟨hu1, huw⟩, hH⟩
-      have hubound := hCover u ⟨hu1, huw⟩ hH
-      by_cases hcut : u ≤ u7 - v
-      · exact Or.inl ⟨hu1, hcut⟩
-      · exact Or.inr ⟨⟨by omega, hubound⟩, hH⟩
     · intro hu
-      rcases hu with ⟨hu1, hucut⟩ | ⟨⟨hulow, huhigh⟩, hH⟩
-      · exact ⟨⟨hu1, by omega⟩, hPoly u ⟨hu1, hucut⟩⟩
-      · exact ⟨⟨by omega, by omega⟩, hH⟩
+      rcases Finset.mem_filter.mp hu with ⟨huIcc, hH⟩
+      rcases Finset.mem_Icc.mp huIcc with ⟨hu1, huw⟩
+      have hubound := hCover u (Finset.mem_Icc.mpr ⟨hu1, huw⟩) hH
+      by_cases hcut : u ≤ u7 - v
+      · have huA : u ∈ A := by
+          change u ∈ Finset.Icc (u4 + 1) (u7 - v)
+          exact Finset.mem_Icc.mpr ⟨hu1, hcut⟩
+        exact Finset.mem_union.mpr (Or.inl huA)
+      · have huB : u ∈ B := by
+          change u ∈ (Finset.Icc (u7 - v + 1) (N.w - v)).filter
+            (fun u => N.H u v ≤ (n : ℤ))
+          exact Finset.mem_filter.mpr
+            ⟨Finset.mem_Icc.mpr ⟨by omega, hubound⟩, hH⟩
+        exact Finset.mem_union.mpr (Or.inr huB)
+    · intro hu
+      rcases Finset.mem_union.mp hu with huA | huB
+      · change u ∈ Finset.Icc (u4 + 1) (u7 - v) at huA
+        rcases Finset.mem_Icc.mp huA with ⟨hu1, hucut⟩
+        have huw : u ≤ N.w := by omega
+        have huIcc : u ∈ Finset.Icc (u4 + 1 : ℕ) N.w :=
+          Finset.mem_Icc.mpr ⟨hu1, huw⟩
+        exact Finset.mem_filter.mpr
+          ⟨huIcc, hPoly u (Finset.mem_Icc.mpr ⟨hu1, hucut⟩)⟩
+      · change u ∈ (Finset.Icc (u7 - v + 1) (N.w - v)).filter
+          (fun u => N.H u v ≤ (n : ℤ)) at huB
+        rcases Finset.mem_filter.mp huB with ⟨huRange, hH⟩
+        rcases Finset.mem_Icc.mp huRange with ⟨hulow, huhigh⟩
+        have huw : u ≤ N.w := by omega
+        have huIcc : u ∈ Finset.Icc (u4 + 1 : ℕ) N.w :=
+          Finset.mem_Icc.mpr ⟨by omega, huw⟩
+        exact Finset.mem_filter.mpr ⟨huIcc, hH⟩
   have hdisj : Disjoint A B := by
     apply Finset.disjoint_left.mpr
     intro u huA huB
@@ -624,7 +668,8 @@ private theorem weightedTop_filtered_row_split
           if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0) := by
             congr 1
             · rfl
-            · rw [Finset.sum_filter]
+            · dsimp [B]
+              rw [Finset.sum_filter]
 
 /--
 The weighted sum on an interval above a lower bound has the exact
@@ -2561,7 +2606,7 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
       · omega
       · omega
     have hsplit := weightedTop_filtered_row_split n N v u4 u7
-      hv1 (by dsimp [u7]; omega)
+      hu7w' hv1 (by dsimp [u7]; omega)
       (by
         intro u hu
         exact hPolyRight v hv u (by simpa [u7] using hu))
