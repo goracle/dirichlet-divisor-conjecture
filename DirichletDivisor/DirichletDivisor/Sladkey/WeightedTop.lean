@@ -1201,14 +1201,32 @@ private theorem weightedTop_triSum_eq_rows
             symm
             exact hrow
       _ = ∑ v ∈ Finset.Icc (1 : ℕ) L,
-            ∑ u ∈ Finset.Icc (d+1) (d+L-v+1), f u v := by
-            simp only [g]
-            rw [weightedTop_sum_range_shift]
+            ∑ r ∈ Finset.range (L - (v - 1)), g r (v - 1) := by
+            let H : ℕ → ℤ := fun v =>
+              ∑ r ∈ Finset.range (L - (v - 1)), g r (v - 1)
+            simpa [H, Nat.add_comm] using
+              (weightedTop_sum_range_shift 1 L (by omega) H)
+      _ = ∑ v ∈ Finset.Icc (1 : ℕ) L,
+            ∑ u ∈ Finset.Icc (d + 1) (d + L - v + 1), f u v := by
             apply Finset.sum_congr rfl
-            intro s hs
-            rw [weightedTop_sum_range_shift]
-            simp [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
-            all_goals omega
+            intro v hv
+            have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+            have hm : L - (v - 1) = L - v + 1 := by omega
+            have hshift := weightedTop_sum_range_shift
+              (d + 1) (L - (v - 1)) (by omega)
+              (fun u => f u v)
+            have hupper :
+                d + 1 + (L - (v - 1)) - 1 = d + L - v + 1 := by omega
+            rw [hupper] at hshift
+            calc
+              (∑ r ∈ Finset.range (L - (v - 1)), g r (v - 1)) =
+                  ∑ r ∈ Finset.range (L - (v - 1)), f (d + r + 1) v := by
+                    apply Finset.sum_congr rfl
+                    intro r hr
+                    simp [g, Nat.sub_add_cancel hv1]
+              _ = ∑ u ∈ Finset.Icc (d + 1)
+                    (d + 1 + (L - (v - 1)) - 1), f u v := hshift
+              _ = _ := by simpa using rfl
     exact hbase
   exact hbase
 
