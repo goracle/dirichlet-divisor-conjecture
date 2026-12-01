@@ -1040,10 +1040,10 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
     (hg : -3 - (j : ℝ) < gOf n (postStrip n N))
     (hρ :
       ((postStrip n N).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
     (hA :
-      3 + (j : ℝ) < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
           ((postStrip n N).F.p : ℝ)))
     (hemax : eps1 n (postStrip n N) ≤ 15 / 2) :
@@ -1078,8 +1078,8 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
   have hStrip := strip2_g_le n P hpP hIP.1 hH (by
     simpa [P] using hUpper)
   have hNoSecond :=
-    no_second_strip n P.F.p P.F.K (eps1 n P) (j : ℝ) A (gOf n P)
-      hpP hn he1 hemax hρ hAeq hA hg hStrip
+    no_second_strip_survival_wide n P.F.p P.F.K (eps1 n P) (j : ℝ)
+      A (gOf n P) hpP hn he1 hemax hρ hAeq hA hg hStrip
   exact hNoSecond.elim
 
 /--
@@ -1099,10 +1099,10 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
     (hgw : -3 - (j : ℝ) < gwOf n (postStrip n N))
     (hρ :
       ((postStrip n N).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
     (hA :
-      3 + (j : ℝ) < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
           ((postStrip n N).F.q : ℝ)))
     (hemax : eps2 n (postStrip n N) ≤ 15 / 2) :
@@ -1130,8 +1130,8 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
     have hStrip := strip1_gw_le n P hqP hIP.2 hH (by
       simpa [P] using hUpper)
     have hNoSecond :=
-      no_second_strip n P.F.q P.F.K (eps2 n P) (j : ℝ) A (gwOf n P)
-        hqP hn he1 hemax hρ hAeq hA hgw hStrip
+      no_second_strip_survival_wide n P.F.q P.F.K (eps2 n P) (j : ℝ)
+        A (gwOf n P) hqP hn he1 hemax hρ hAeq hA hgw hStrip
     exact hNoSecond.elim
   · have hN1 : N1 = N := by
       dsimp [N1, strip1]
@@ -1228,20 +1228,20 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     (hg : -3 - (jLeft : ℝ) < gOf n (postStrip n N))
     (hρp :
       ((postStrip n N).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
     (hAp :
-      3 + (jLeft : ℝ) < (92 / 100 : ℝ) *
+      3 + (jLeft : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
           ((postStrip n N).F.p : ℝ)))
     (heps1 : eps1 n (postStrip n N) ≤ 15 / 2)
     (hgw : -3 - (jRight : ℝ) < gwOf n (postStrip n N))
     (hρq :
       ((postStrip n N).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
     (hAq :
-      3 + (jRight : ℝ) < (92 / 100 : ℝ) *
+      3 + (jRight : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
           ((postStrip n N).F.q : ℝ)))
     (heps2 : eps2 n (postStrip n N) ≤ 15 / 2) :
@@ -1859,6 +1859,41 @@ theorem rightSpine_branch_height_ge_11
     subst j
     obtain ⟨w, L, R, hs⟩ := hEnd
     exact (step_branch_dims_ge_11 n (N m) w L R hs).2
+
+
+
+/-- If the second (column) strip does not fire, the post-strip top edge is
+already outside the region. -/
+theorem weightedPostStrip_topOutside_of_noColumnStrip
+    (n : ℕ) (N : Node)
+    (hNoColumn :
+      ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)) :
+    (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
+  have hP : postStrip n N = strip1 n N := by
+    simp [postStrip, strip2, hNoColumn]
+  rw [hP]
+  exact lt_of_not_ge hNoColumn
+
+/-- If the first (row) strip does not fire, the post-strip right edge is
+unchanged by the later column strip and is already outside the region. -/
+theorem weightedPostStrip_rightOutside_of_noRowStrip
+    (n : ℕ) (N : Node) (hw : 1 ≤ N.w)
+    (hNoRow : ¬ N.H N.w 1 ≤ (n : ℤ)) :
+    (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 := by
+  have hN1 : strip1 n N = N := by
+    simp [strip1, hNoRow]
+  have hw1 : 1 ≤ (strip1 n N).w := by
+    simpa [strip1] using hw
+  have hEdge :
+      (postStrip n N).H (postStrip n N).w 1 = N.H N.w 1 := by
+    calc
+      (postStrip n N).H (postStrip n N).w 1 =
+          (strip2 n (strip1 n N)).H (strip2 n (strip1 n N)).w 1 := rfl
+      _ = (strip1 n N).H (strip1 n N).w 1 :=
+        strip2_rightEdge_H n (strip1 n N) hw1
+      _ = N.H N.w 1 := by rw [hN1]
+  rw [hEdge]
+  exact lt_of_not_ge hNoRow
 
 
 
