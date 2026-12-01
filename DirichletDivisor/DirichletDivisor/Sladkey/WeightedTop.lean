@@ -1150,14 +1150,35 @@ private theorem weightedTop_sum_Icc_concat
   | succ m ih =>
       by_cases hm : m = 0
       · subst m
-        rw [Finset.sum_Icc_succ_top (by omega : a ≤ b + 1)]
-        simp
-      · have hmpos : 0 < m := Nat.pos_of_ne_zero hm
-        rw [Nat.add_succ]
-        rw [Finset.sum_Icc_succ_top (by omega : b + 1 ≤ b + m + 1)]
-        rw [Finset.sum_Icc_succ_top (by omega : a ≤ b + m + 1)]
-        rw [ih]
-        simp
+        calc
+          (∑ x ∈ Finset.Icc a b, f x) +
+              (∑ x ∈ Finset.Icc (b + 1) (b + 1), f x) =
+            (∑ x ∈ Finset.Icc a b, f x) + f (b + 1) := by simp
+          _ = ∑ x ∈ Finset.Icc a (b + 1), f x := by
+            rw [Finset.sum_Icc_succ_top (by omega : a ≤ b + 1)]
+      · have hsecond :
+            (∑ x ∈ Finset.Icc (b + 1) (b + (m + 1)), f x) =
+              (∑ x ∈ Finset.Icc (b + 1) (b + m), f x) + f (b + m + 1) := by
+          rw [Nat.add_succ]
+          exact Finset.sum_Icc_succ_top (by omega : b + 1 ≤ b + m + 1)
+        have hlast :
+            (∑ x ∈ Finset.Icc a (b + (m + 1)), f x) =
+              (∑ x ∈ Finset.Icc a (b + m), f x) + f (b + m + 1) := by
+          rw [Nat.add_succ]
+          exact Finset.sum_Icc_succ_top (by omega : a ≤ b + m + 1)
+        calc
+          (∑ x ∈ Finset.Icc a b, f x) +
+              (∑ x ∈ Finset.Icc (b + 1) (b + (m + 1)), f x) =
+            (∑ x ∈ Finset.Icc a b, f x) +
+              ((∑ x ∈ Finset.Icc (b + 1) (b + m), f x) + f (b + m + 1)) := by
+                rw [hsecond]
+          _ = (∑ x ∈ Finset.Icc a b, f x) +
+                (∑ x ∈ Finset.Icc (b + 1) (b + m), f x) +
+                f (b + m + 1) := by ring
+          _ = (∑ x ∈ Finset.Icc a (b + m), f x) +
+                f (b + m + 1) := by rw [ih]
+          _ = ∑ x ∈ Finset.Icc a (b + (m + 1)), f x := by
+                rw [hlast]
 
 /-- Adding a zero endpoint does not change an inclusive interval sum. -/
 private theorem weightedTop_sum_Icc_add_last
@@ -1526,7 +1547,7 @@ private theorem weightedTop_triSum_eq_columns
         intro r hr
         have hrl : r < L := Finset.mem_range.mp hr
         have hupper :
-            1 + (L - r) - 1 = d + L + 1 - (d + 1 + r) := by omega
+            L - r = d + L + 1 - (d + 1 + r) := by omega
         have hinner := weightedTop_sum_range_shift 1 (L - r)
           (by omega) (f (d + 1 + r))
         have hcomm : r + 1 + d = d + 1 + r := by omega
