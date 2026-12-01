@@ -1789,5 +1789,78 @@ theorem weightedRegionSpec_branch_eq_children_of_treeSpines
 
 
 
+/--
+If the local recursion takes a genuine branch at threshold 10, then the
+unstripped node has both dimensions at least 11. Each strip only decreases a
+dimension, while a branch requires both post-strip dimensions to exceed 10.
+-/
+theorem step_branch_dims_ge_11
+    (n : ℕ) (N : Node) (w : ℕ) (L R : Node)
+    (hstep : step n 10 N = .branch w L R) :
+    11 ≤ N.w ∧ 11 ≤ N.h := by
+  have hN0 : ¬ (N.w = 0 ∨ N.h = 0) := by
+    intro h
+    simp [step, h] at hstep
+  have hS0 : ¬ (strip1 n N).h = 0 := by
+    intro h
+    simp [step, hN0, h] at hstep
+  have hP0 : ¬ ((postStrip n N).w = 0 ∨ (postStrip n N).h = 0) := by
+    intro h
+    simp [step, hN0, hS0, h] at hstep
+  have hcore :
+      stepCore n 10 (postStrip n N) = .branch w L R := by
+    simpa [step, hN0, hS0, hP0] using hstep
+  have hW : ¬ (postStrip n N).w ≤ 10 := by
+    intro h
+    simp [stepCore, h] at hcore
+  have hH : ¬ (postStrip n N).h ≤ 10 := by
+    intro h
+    by_cases hw : (postStrip n N).w ≤ 10
+    · simp [stepCore, hw] at hcore
+    · simp [stepCore, hw, h] at hcore
+  have hpostW : (postStrip n N).w ≤ N.w := by
+    unfold postStrip strip2 strip1
+    split_ifs <;> omega
+  have hpostH : (postStrip n N).h ≤ N.h := by
+    unfold postStrip strip2 strip1
+    split_ifs <;> omega
+  constructor <;> omega
+
+/-- Every visited node of a left-child spine (including its branching
+endpoint) has width at least 11. -/
+theorem leftSpine_branch_width_ge_11
+    (n : ℕ) (N : ℕ → Node) (m : ℕ)
+    (hBranch : ∀ j, j < m →
+      ∃ w R, step n 10 (N j) = .branch w (N (j + 1)) R)
+    (hEnd : ∃ w L R, step n 10 (N m) = .branch w L R) :
+    ∀ j, 1 ≤ j → j ≤ m → 11 ≤ (N j).w := by
+  intro j hj1 hjm
+  by_cases hjlt : j < m
+  · obtain ⟨w, R, hs⟩ := hBranch j hjlt
+    exact (step_branch_dims_ge_11 n (N j) w (N (j + 1)) R hs).1
+  · have hjeq : j = m := by omega
+    subst j
+    obtain ⟨w, L, R, hs⟩ := hEnd
+    exact (step_branch_dims_ge_11 n (N m) w L R hs).1
+
+/-- Every visited node of a right-child spine (including its branching
+endpoint) has height at least 11. -/
+theorem rightSpine_branch_height_ge_11
+    (n : ℕ) (N : ℕ → Node) (m : ℕ)
+    (hBranch : ∀ j, j < m →
+      ∃ w L, step n 10 (N j) = .branch w L (N (j + 1)))
+    (hEnd : ∃ w L R, step n 10 (N m) = .branch w L R) :
+    ∀ j, 1 ≤ j → j ≤ m → 11 ≤ (N j).h := by
+  intro j hj1 hjm
+  by_cases hjlt : j < m
+  · obtain ⟨w, L, hs⟩ := hBranch j hjlt
+    exact (step_branch_dims_ge_11 n (N j) w L (N (j + 1)) hs).2
+  · have hjeq : j = m := by omega
+    subst j
+    obtain ⟨w, L, R, hs⟩ := hEnd
+    exact (step_branch_dims_ge_11 n (N m) w L R hs).2
+
+
+
 end Sladkey
 end DirichletDivisor
