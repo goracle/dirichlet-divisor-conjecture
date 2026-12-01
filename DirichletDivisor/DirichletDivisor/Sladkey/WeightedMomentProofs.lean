@@ -40,7 +40,7 @@ theorem weightedPolygonN_eq_sum_of_moments
       rw [h00, h10, h01, h20, h11, h02]
       ring_nf
       simp_rw [Finset.mul_sum]
-      simp_rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
       apply Finset.sum_congr rfl
       intro z hz
       ring
