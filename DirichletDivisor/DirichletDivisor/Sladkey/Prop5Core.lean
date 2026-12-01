@@ -138,8 +138,11 @@ theorem sqrt_sub_ge_survival
       Real.sqrt e - ρ * e =
         (1 - ρ) + (Real.sqrt e - 1) *
           (1 - ρ * (Real.sqrt e + 1)) := by
-    rw [← hy2]
-    ring
+    calc
+      Real.sqrt e - ρ * e =
+          Real.sqrt e - ρ * (Real.sqrt e) ^ 2 := by rw [hy2]
+      _ = (1 - ρ) + (Real.sqrt e - 1) *
+          (1 - ρ * (Real.sqrt e + 1)) := by ring
   rw [hidentity]
   have hρlarge : 1 - ρ ≥ (8387 / 10000 : ℝ) := by linarith
   norm_num
@@ -224,8 +227,11 @@ theorem sqrt_sub_ge_survival_wide
       Real.sqrt e - rho * e =
         (1 - rho) + (Real.sqrt e - 1) *
           (1 - rho * (Real.sqrt e + 1)) := by
-    rw [← hy2]
-    ring
+    calc
+      Real.sqrt e - rho * e =
+          Real.sqrt e - rho * (Real.sqrt e) ^ 2 := by rw [hy2]
+      _ = (1 - rho) + (Real.sqrt e - 1) *
+          (1 - rho * (Real.sqrt e + 1)) := by ring
   rw [hidentity]
   have hbase : 1 - rho ≥ (4 / 5 : ℝ) := by linarith
   linarith [hfactor, hbase]
@@ -318,7 +324,7 @@ theorem entry_K_le_of_parent_kappa
   have hKcast : (K : ℝ) ≤ 2 * d := by
     dsimp [d]
     exact_mod_cast hK
-  dsimp [Y]
+  change (K : ℝ) ≤ (2 / 5 : ℝ) * Y
   nlinarith [hKcast, h5]
 
 /-- The existing 0.1613 survival depth leaves the uniform 0.8 margin
