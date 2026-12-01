@@ -427,5 +427,244 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
     exact hNat.trans hShift.symm
   exact hPoint.trans hCut.symm
 
+
+
+/-- A point on the lower-root side is feasible, without any upper-root hypothesis. -/
+private theorem weighted_quadratic_lower_root_implies_under
+    (Hval n p q K t s : ℝ)
+    (hp : 0 < p)
+    (hKsq : K ^ 2 = 4 * p * q + 1)
+    (hdisc : 0 ≤ t ^ 2 - 4 * p * n)
+    (hH : Hval = K * t * s - q * t ^ 2 - p * s ^ 2)
+    (hlower : 2 * p * s ≤ K * t - Real.sqrt (t ^ 2 - 4 * p * n)) :
+    Hval ≤ n := by
+  have hcomp :
+      (K * t - 2 * p * s) ^ 2 - (t ^ 2 - 4 * p * n) =
+        4 * p * (n - Hval) := by
+    rw [hH]
+    calc
+      (K * t - 2 * p * s) ^ 2 - (t ^ 2 - 4 * p * n) =
+          (K ^ 2 - 1) * t ^ 2 - 4 * p * K * t * s +
+            4 * p ^ 2 * s ^ 2 + 4 * p * n := by ring
+      _ = 4 * p * (n - (K * t * s - q * t ^ 2 - p * s ^ 2)) := by
+        rw [show K ^ 2 - 1 = 4 * p * q by linarith [hKsq]]
+        ring
+  have hroot0 : 0 ≤ Real.sqrt (t ^ 2 - 4 * p * n) :=
+    Real.sqrt_nonneg _
+  have hleft : 0 ≤ K * t - 2 * p * s - Real.sqrt (t ^ 2 - 4 * p * n) := by
+    linarith
+  have hright : 0 ≤ K * t - 2 * p * s + Real.sqrt (t ^ 2 - 4 * p * n) := by
+    linarith
+  have hdiff :
+      0 ≤ (K * t - 2 * p * s) ^ 2 - (t ^ 2 - 4 * p * n) := by
+    have hmul := mul_nonneg hleft hright
+    nlinarith [Real.sq_sqrt hdisc]
+  have hprod : 0 ≤ 4 * p * (n - Hval) := by
+    rw [← hcomp]
+    exact hdiff
+  have hnH : 0 ≤ n - Hval := by
+    by_contra h
+    have hneg : n - Hval < 0 := by linarith
+    have hmul := mul_neg_of_pos_of_neg (by positivity : 0 < 4 * p) hneg
+    linarith
+  linarith
+
+/--
+If the row immediately above the node rectangle is outside the region,
+then every Vfloor cutoff lies inside the rectangle.  This is the exact
+extra boundary statement needed by the terminal-column sum theorem.
+-/
+theorem weightedVfloor_le_of_topOutside
+    (n : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1)) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (N.Vfloor n u).toNat ≤ N.h := by
+  intro u hu
+  by_contra hbound
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+  have hcut : N.h + 1 ≤ (N.Vfloor n u).toNat := by omega
+  let pR : ℝ := (N.F.p : ℝ)
+  let qR : ℝ := (N.F.q : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let nR : ℝ := (n : ℝ)
+  let tR : ℝ := (u : ℝ) + N.c1
+  let sR : ℝ := ((N.h + 1 : ℕ) : ℝ) + N.c2
+  let t0R : ℝ := (N.c1 : ℝ) + 1
+  have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hp
+  have hKNat : 0 < N.F.K := by
+    have h := N.F.K_sq
+    omega
+  have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast hKNat
+  have ht0 : 0 < t0R := by positivity
+  have ht0t : t0R ≤ tR := by
+    dsimp [t0R, tR]
+    exact_mod_cast (show N.c1 + 1 ≤ u + N.c1 by omega)
+  have hoff : 4 * pR * nR < t0R ^ 2 := by
+    dsimp [pR, nR, t0R]
+    exact_mod_cast hI.1
+  have hdisc : 0 ≤ tR ^ 2 - 4 * pR * nR := by
+    have htSq : t0R ^ 2 ≤ tR ^ 2 := by
+      nlinarith [mul_nonneg (tR - t0R) (tR + t0R)]
+    nlinarith [hoff, htSq]
+  have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
+    dsimp [KR, pR, qR]
+    exact_mod_cast N.F.K_sq
+  have hH :
+      (N.H u (N.h + 1) : ℝ) =
+        KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
+    simpa [pR, qR, KR, tR, sR] using
+      node_H_cast_eq_quadratic N u (N.h + 1)
+  let A : ℤ := (N.F.K : ℤ) * ((u : ℤ) + N.c1)
+  let D : ℤ := ((u : ℤ) + N.c1) ^ 2 - 4 * (N.F.p : ℤ) * (n : ℤ)
+  let den : ℤ := 2 * (N.F.p : ℤ)
+  let x : ℤ := ((N.h + 1 : ℕ) : ℤ) + N.c2
+  have hD : 0 ≤ D := by
+    dsimp [D, pR, nR, tR] at hdisc
+    exact_mod_cast hdisc
+  have hden : 0 < den := by dsimp [den]; omega
+  have hAI : (A : ℝ) = KR * tR := by
+    simp [A, KR, tR] <;> push_cast <;> ring
+  have hDI : (D : ℝ) = tR ^ 2 - 4 * pR * nR := by
+    simp [D, tR, pR, nR] <;> push_cast <;> ring
+  have hdenR : (den : ℝ) = 2 * pR := by
+    simp [den, pR] <;> push_cast <;> ring
+  have hxR : (x : ℝ) = sR := by
+    simp [x, sR] <;> push_cast <;> ring
+  have hcut' :
+      N.h + 1 ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat := by
+    simpa [Node.Vfloor, Node.tt, A, D, den] using hcut
+  have hIntCut :
+      x ≤ floorLinSqrt A D den :=
+    by
+      have hz := (nat_le_int_toNat_iff (N.h + 1)
+        (floorLinSqrt A D den - (N.c2 : ℤ)) (by omega)).mp hcut'
+      dsimp [x]
+      omega
+  have hFloor := floorLinSqrt_spec A D den hD hden
+  have hFloorLower := hFloor.1
+  rw [hAI, hDI] at hFloorLower
+  have hIntCutR : (x : ℝ) ≤ (floorLinSqrt A D den : ℝ) := by
+    exact_mod_cast hIntCut
+  have hmul :
+      2 * pR * sR ≤
+        (floorLinSqrt A D den : ℝ) * (den : ℝ) := by
+    calc
+      2 * pR * sR = (x : ℝ) * (den : ℝ) := by
+        rw [hxR, hdenR]
+        ring
+      _ ≤ (floorLinSqrt A D den : ℝ) * (den : ℝ) :=
+        mul_le_mul_of_nonneg_right hIntCutR (by exact_mod_cast (le_of_lt hden))
+  have hlower :
+      2 * pR * sR ≤ KR * tR - Real.sqrt (tR ^ 2 - 4 * pR * nR) := by
+    nlinarith [hFloorLower, hmul]
+  have hUnderR :=
+    weighted_quadratic_lower_root_implies_under (N.H u (N.h + 1) : ℝ)
+      nR pR qR KR tR sR hpR hKsq hdisc hH hlower
+  have hUnder : N.H u (N.h + 1) ≤ (n : ℤ) := by
+    exact_mod_cast hUnderR
+  exact (not_lt_of_ge hUnder) (hTop u hu)
+
+/--
+Symmetric to weightedVfloor_le_of_topOutside: if the column immediately
+to the right of the node rectangle is outside the region, every Ufloor
+cutoff lies inside the rectangle.
+-/
+theorem weightedUfloor_le_of_rightOutside
+    (n : ℕ) (N : Node)
+    (hq : 0 < N.F.q) (hI : OffInv n N)
+    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (N.Ufloor n v).toNat ≤ N.w := by
+  intro v hv
+  by_contra hbound
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+  have hcut : N.w + 1 ≤ (N.Ufloor n v).toNat := by omega
+  let pR : ℝ := (N.F.q : ℝ)
+  let qR : ℝ := (N.F.p : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let nR : ℝ := (n : ℝ)
+  let tR : ℝ := (v : ℝ) + N.c2
+  let sR : ℝ := ((N.w + 1 : ℕ) : ℝ) + N.c1
+  let t0R : ℝ := (N.c2 : ℝ) + 1
+  have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hq
+  have hKNat : 0 < N.F.K := by
+    have h := N.F.K_sq
+    omega
+  have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast hKNat
+  have ht0 : 0 < t0R := by positivity
+  have ht0t : t0R ≤ tR := by
+    dsimp [t0R, tR]
+    exact_mod_cast (show N.c2 + 1 ≤ v + N.c2 by omega)
+  have hoff : 4 * pR * nR < t0R ^ 2 := by
+    dsimp [pR, nR, t0R]
+    exact_mod_cast hI.2
+  have hdisc : 0 ≤ tR ^ 2 - 4 * pR * nR := by
+    have htSq : t0R ^ 2 ≤ tR ^ 2 := by
+      nlinarith [mul_nonneg (tR - t0R) (tR + t0R)]
+    nlinarith [hoff, htSq]
+  have hKsq0 : (N.F.K : ℝ) ^ 2 =
+      4 * (N.F.p : ℝ) * (N.F.q : ℝ) + 1 := by
+    exact_mod_cast N.F.K_sq
+  have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
+    dsimp [KR, pR, qR]
+    nlinarith [hKsq0]
+  have hH :
+      (N.H (N.w + 1) v : ℝ) =
+        KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
+    have h0 := node_H_cast_eq_quadratic N (N.w + 1) v
+    dsimp [KR, pR, qR, tR, sR]
+    nlinarith [h0]
+  let A : ℤ := (N.F.K : ℤ) * ((v : ℤ) + N.c2)
+  let D : ℤ := ((v : ℤ) + N.c2) ^ 2 - 4 * (N.F.q : ℤ) * (n : ℤ)
+  let den : ℤ := 2 * (N.F.q : ℤ)
+  let x : ℤ := ((N.w + 1 : ℕ) : ℤ) + N.c1
+  have hD : 0 ≤ D := by
+    dsimp [D, pR, nR, tR] at hdisc
+    exact_mod_cast hdisc
+  have hden : 0 < den := by dsimp [den]; omega
+  have hAI : (A : ℝ) = KR * tR := by
+    simp [A, KR, tR] <;> push_cast <;> ring
+  have hDI : (D : ℝ) = tR ^ 2 - 4 * pR * nR := by
+    simp [D, tR, pR, nR] <;> push_cast <;> ring
+  have hdenR : (den : ℝ) = 2 * pR := by
+    simp [den, pR] <;> push_cast <;> ring
+  have hxR : (x : ℝ) = sR := by
+    simp [x, sR] <;> push_cast <;> ring
+  have hcut' :
+      N.w + 1 ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat := by
+    simpa [Node.Ufloor, Node.ss, A, D, den] using hcut
+  have hIntCut :
+      x ≤ floorLinSqrt A D den := by
+    have hz := (nat_le_int_toNat_iff (N.w + 1)
+      (floorLinSqrt A D den - (N.c1 : ℤ)) (by omega)).mp hcut'
+    dsimp [x]
+    omega
+  have hFloor := floorLinSqrt_spec A D den hD hden
+  have hFloorLower := hFloor.1
+  rw [hAI, hDI] at hFloorLower
+  have hIntCutR : (x : ℝ) ≤ (floorLinSqrt A D den : ℝ) := by
+    exact_mod_cast hIntCut
+  have hmul :
+      2 * pR * sR ≤
+        (floorLinSqrt A D den : ℝ) * (den : ℝ) := by
+    calc
+      2 * pR * sR = (x : ℝ) * (den : ℝ) := by
+        rw [hxR, hdenR]
+        ring
+      _ ≤ (floorLinSqrt A D den : ℝ) * (den : ℝ) :=
+        mul_le_mul_of_nonneg_right hIntCutR (by exact_mod_cast (le_of_lt hden))
+  have hlower :
+      2 * pR * sR ≤ KR * tR - Real.sqrt (tR ^ 2 - 4 * pR * nR) := by
+    nlinarith [hFloorLower, hmul]
+  have hUnderR :=
+    weighted_quadratic_lower_root_implies_under (N.H (N.w + 1) v : ℝ)
+      nR pR qR KR tR sR hpR hKsq hdisc hH hlower
+  have hUnder : N.H (N.w + 1) v ≤ (n : ℤ) := by
+    exact_mod_cast hUnderR
+  exact (not_lt_of_ge hUnder) (hRight v hv)
+
 end Sladkey
 end DirichletDivisor
