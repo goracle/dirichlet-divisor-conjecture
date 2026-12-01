@@ -36,18 +36,43 @@ theorem weightedPolygonN_eq_sum_of_moments
             + (N.F.p : ℤ) *
                 ((z.2 : ℤ) ^ 2 + 2 * (N.c2 : ℤ) * (z.2 : ℤ)
                   + (N.c2 : ℤ) ^ 2)) := by
-      unfold weightedPolygonN
+      have hd :
+          (∑ z ∈ S,
+            ((n : ℤ) + 1
+              + (N.F.q : ℤ) *
+                  ((z.1 : ℤ) ^ 2 + 2 * (N.c1 : ℤ) * (z.1 : ℤ)
+                    + (N.c1 : ℤ) ^ 2)
+              - (N.F.K : ℤ) *
+                  ((z.1 : ℤ) * (z.2 : ℤ)
+                    + (N.c1 : ℤ) * (z.2 : ℤ)
+                    + (N.c2 : ℤ) * (z.1 : ℤ)
+                    + (N.c1 : ℤ) * (N.c2 : ℤ))
+              + (N.F.p : ℤ) *
+                  ((z.2 : ℤ) ^ 2 + 2 * (N.c2 : ℤ) * (z.2 : ℤ)
+                    + (N.c2 : ℤ) ^ 2))) =
+          ∑ z ∈ S,
+            (((n : ℤ) + 1) * 1
+              + (N.F.q : ℤ) * (z.1 : ℤ) ^ 2
+              + (2 * (N.F.q : ℤ) * (N.c1 : ℤ)) * (z.1 : ℤ)
+              + ((N.F.q : ℤ) * (N.c1 : ℤ) ^ 2) * 1
+              - (N.F.K : ℤ) * ((z.1 : ℤ) * (z.2 : ℤ))
+              - ((N.F.K : ℤ) * (N.c1 : ℤ)) * (z.2 : ℤ)
+              - ((N.F.K : ℤ) * (N.c2 : ℤ)) * (z.1 : ℤ)
+              - ((N.F.K : ℤ) * (N.c1 : ℤ) * (N.c2 : ℤ)) * 1
+              + (N.F.p : ℤ) * (z.2 : ℤ) ^ 2
+              + (2 * (N.F.p : ℤ) * (N.c2 : ℤ)) * (z.2 : ℤ)
+              + ((N.F.p : ℤ) * (N.c2 : ℤ) ^ 2) * 1) :=
+        Finset.sum_congr rfl (fun z _ => by ring)
+      refine Eq.trans ?_ hd.symm
+      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib,
+        ← Finset.mul_sum]
+      simp only [weightedPolygonN]
       rw [h00, h10, h01, h20, h11, h02]
-      ring_nf
-      simp_rw [Finset.mul_sum]
-      simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
-      intro z hz
       ring
     _ = ∑ z ∈ S, weightedPoint n N z.1 z.2 := by
       apply Finset.sum_congr rfl
-      intro z hz
-      simp [weightedPoint]
+      intro z _
+      simp only [weightedPoint]
       ring
 
 end Sladkey
