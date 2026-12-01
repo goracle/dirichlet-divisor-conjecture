@@ -84,7 +84,11 @@ theorem leftStart_lineage_gw_le_and_K_bound
     (∀ j, j ≤ M → gwOf n (N j) ≤ 0) ∧
     (∀ j, j ≤ M →
       ((N j).F.K : ℝ) ≤ (2 / 5 : ℝ) *
-        Real.sqrt (Real.sqrt (((N 0).F.q : ℝ) * n))) := by
+        Real.sqrt (Real.sqrt (((N 0).F.q : ℝ) * n))) ∧
+    (∀ j, j ≤ M → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N 0).F.q : ℝ) * n)) /
+          ((N 0).F.q : ℝ))) := by
   have hn0 : 0 < n := by omega
   -- the entry: `N 0` is the left child of the post-strip node of `P`
   obtain ⟨v4, hv4, hu4, hL, -⟩ := step_branch_L_le n C P L0 R0 w0 hP
@@ -223,7 +227,7 @@ theorem leftStart_lineage_gw_le_and_K_bound
     (fun j => FireRow n (N j)) Rf hX5r (by rw [hs0def]; exact Real.sqrt_nonneg _)
     hs0sq.symm he0r.2 rfl rfl rfl hg0 hg0' hμ0 (fun _ j hj => hGAr j hj) hRf hk hk0 hsurv
     hfire hεf hεn hgstep hμf hμn
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro j hj
     exact key j hj
   · intro j hj
@@ -252,6 +256,16 @@ theorem leftStart_lineage_gw_le_and_K_bound
       have hmul := (div_le_iff₀ hq2).mp hratio
       rw [hXy] at hmul
       nlinarith
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      have hX5 : 5 ≤ X := by exact_mod_cast hX5r
+      norm_num
+      nlinarith
+    · have hj1 : 1 ≤ j := by omega
+      have hsurvj := hsurv j hj1 hj
+      have hX5 : 5 ≤ X := by exact_mod_cast hX5r
+      exact survival_depth_margin_wide X j hX5 hsurvj
 
 /-- Backwards-compatible scalar projection of the strengthened left-start theorem. -/
 theorem leftStart_lineage_gw_le
