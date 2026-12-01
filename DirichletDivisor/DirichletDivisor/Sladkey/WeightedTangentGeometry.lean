@@ -1289,10 +1289,10 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     (hgw : -3 - (jRight : ℝ) < gwOf n (postStrip n N))
     (hρq :
       ((postStrip n N).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
     (hAq :
-      3 + (jRight : ℝ) < (92 / 100 : ℝ) *
+      3 + (jRight : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
           ((postStrip n N).F.q : ℝ)))
     (heps2 : eps2 n (postStrip n N) ≤ 15 / 2) :
@@ -1359,10 +1359,10 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
           ((NL j).F.p : ℝ)))
     (hKR : ∀ j, j ≤ mR →
       ((NR j).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
     (hAR : ∀ j, j ≤ mR →
-      3 + (j : ℝ) < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
           ((NR j).F.q : ℝ)))
     (u4 v4 v5 : ℕ)
@@ -1536,7 +1536,7 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
   have hvR5 : 0 < vR5 := by
     have hh := SL.hpos 0 (by omega)
     rw [hNL0] at hh
-    simpa [Node.child2] using hh
+    simp only [Node.child2] at hh
     omega
   have hV5RInt : (vR5 : ℤ) = N2.Vfloor n (uR + 1) := by
     change (N2.Vfloor n (uR + 1)).toNat = vR5 at hV5R
