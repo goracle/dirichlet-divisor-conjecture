@@ -593,5 +593,63 @@ theorem weightedBranchCover_of_tangent_bound
     exact Or.inr ⟨huRight, hVcut, hsum⟩
 
 
+
+
+/-- The right branch triangle follows from the u4Raw choice and the row floor. -/
+theorem weightedPolyRight_of_u4Raw
+    (n : ℕ) (N : Node) (u4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv5 : 0 < v5)
+    (hu7w : u4 + 1 + v5 ≤ N.w) (hv5h : v5 ≤ N.h)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) v5,
+      ∀ u ∈ Finset.Icc (u4 + 1) (u4 + 1 + v5 - v),
+        N.H u v ≤ (n : ℤ) := by
+  apply weightedPolyRight_of_diagonal_vertex n N u4 v5
+    hu4 hv5 hu7w hv5h hV5 hp hq hI hBox hBox'
+  exact weightedRightPolyVertex_of_u4Raw n N u4 v5 hu4raw hV5 hv5 hp hI
+
+/--
+Branch correctness with only the right outer diagonal bound left as an
+independent geometric input. The left cover edge and left polygon triangle
+come from the tangent-controlled shifted floor theorem; the right polygon
+triangle comes from the exact u4Raw floor.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_tangent_geometry
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hv5h : v5 ≤ N.h)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTopBase : (n : ℤ) < N.H 1 N.h)
+    (hRightBase : (n : ℤ) < N.H N.w 1)
+    (hRightCoverVertex :
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
+        2 * (N.F.D : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1)) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  apply weightedRegionSpec_eq_polygon_add_children_of_geometry
+    n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hv5h
+  · exact weightedBranchCover_of_tangent_bound n N u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hv5h hu4raw hV5 hp hI hBox hBox'
+      hTopBase hRightBase hRightCoverVertex
+  · exact weightedPolyLeft_of_tangent n N u4 v4
+      hu4 hv4 hv6h (by omega) (by omega) hV4 hp hI hBox'
+  · exact weightedPolyRight_of_u4Raw n N u4 v5
+      hu4 hv5 hu7w hv5h hu4raw hV5 hp hq hI hBox hBox'
+
+
 end Sladkey
 end DirichletDivisor
