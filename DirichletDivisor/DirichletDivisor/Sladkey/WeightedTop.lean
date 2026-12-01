@@ -1272,6 +1272,8 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
     have hxle : x ≤ xMax := by omega
     have hlower :
         1 * (xMax - x) + yMin + 1 = ell x + 1 := by
+      have hsub : xMax - x + x = xMax :=
+        Nat.sub_add_cancel hxle
       dsimp [ell]
       omega
     simp only [tail, wt]
