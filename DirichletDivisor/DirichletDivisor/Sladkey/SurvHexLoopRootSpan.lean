@@ -73,7 +73,7 @@ theorem rootLoop_floor_gap_weak
   have hBaseHi : (n : ℝ) / x5 - (n : ℝ) / x2 ≤
       ((s : ℝ) + 1) * d := by
     rw [hBase]
-    exact le_of_lt (mul_lt_mul_of_nonneg_right hRatioHi hd0)
+    exact mul_le_mul_of_nonneg_right hRatioHi.le hd0
 
   have hY2lo : (n : ℝ) / x2 < (y2 : ℝ) + 1 := by
     rw [hy2]
@@ -227,10 +227,18 @@ theorem rootLoopWH_of_emitted
     exact sub_nonneg.mpr (by simpa [d, e] using hgap.2)
   have hHz : (0 : ℤ) ≤ e - (s : ℤ) * d := by
     exact sub_nonneg.mpr (by simpa [d, e] using hgap.1)
+  have hWz' : (0 : ℤ) ≤
+      (((s + 1) * x2 + y2 : ℕ) : ℤ) - (((s + 1) * x5 + y5 : ℕ) : ℤ) := by
+    push_cast
+    simpa [d, e] using hWz
+  have hHz' : (0 : ℤ) ≤
+      ((s * x5 + y5 : ℕ) : ℤ) - ((s * x2 + y2 : ℕ) : ℤ) := by
+    push_cast
+    simpa [d, e] using hHz
   have hWnat : (s + 1) * x5 + y5 ≤ (s + 1) * x2 + y2 := by
-    exact_mod_cast hWz
+    exact_mod_cast hWz'
   have hHnat : s * x2 + y2 ≤ s * x5 + y5 := by
-    exact_mod_cast hHz
+    exact_mod_cast hHz'
   have hWroot :
       (rootLoopW n s : ℤ) =
         ((s : ℤ) + 1) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ) -
@@ -245,7 +253,7 @@ theorem rootLoopWH_of_emitted
         (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) +
           (rootLoopY5 n s : ℤ) -
             ((s : ℤ) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ)) := by
-    change (((s * x5 + y5 - (s * x2 + y2) : ℕ) : ℤ) : ℤ) = _
+    change ((s * x5 + y5 - (s * x2 + y2) : ℕ) : ℤ) = _
     rw [Nat.cast_sub hHnat]
     push_cast
     ring
