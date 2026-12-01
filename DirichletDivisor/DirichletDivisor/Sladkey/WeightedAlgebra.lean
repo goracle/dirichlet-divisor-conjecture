@@ -213,6 +213,63 @@ theorem weightedPoint_eq_weight (n : ℕ) (N : Node) (u v : ℕ) :
   push_cast
   ring
 
+
+namespace Node
+
+/--
+The left Farey child preserves the first original coordinate under the
+parent-local substitution (u,v)=(u',v'+v6-u').
+-/
+theorem child1_weightedX (N : Node) (u4 v6 u v : ℕ) :
+    (N.child1 u4 v6).weightedX u v =
+      N.weightedX u (v + v6 - u) := by
+  simp [weightedX, weightedY, tt, ss, child1, Farey.leftChild]
+  push_cast
+  ring
+
+/-- The same left-child substitution preserves the second coordinate. -/
+theorem child1_weightedY (N : Node) (u4 v6 u v : ℕ) :
+    (N.child1 u4 v6).weightedY u v =
+      N.weightedY u (v + v6 - u) := by
+  simp [weightedY, weightedX, tt, ss, child1, Farey.leftChild]
+  push_cast
+  ring
+
+/--
+The right Farey child preserves the first original coordinate under the
+parent-local substitution (u,v)=(u'+u7-v',v').
+-/
+theorem child2_weightedX (N : Node) (u7 v5 u v : ℕ) :
+    (N.child2 u7 v5).weightedX u v =
+      N.weightedX (u + u7 - v) v := by
+  simp [weightedX, weightedY, tt, ss, child2, Farey.rightChild]
+  push_cast
+  ring
+
+/-- The same right-child substitution preserves the second coordinate. -/
+theorem child2_weightedY (N : Node) (u7 v5 u v : ℕ) :
+    (N.child2 u7 v5).weightedY u v =
+      N.weightedY (u + u7 - v) v := by
+  simp [weightedY, weightedX, tt, ss, child2, Farey.rightChild]
+  push_cast
+  ring
+
+/-- The left-child point weight is the parent weight at its image. -/
+theorem child1_weightedPoint (n : ℕ) (N : Node) (u4 v6 u v : ℕ) :
+    weightedPoint n (N.child1 u4 v6) u v =
+      weightedPoint n N u (v + v6 - u) := by
+  rw [weightedPoint_eq_weight, weightedPoint_eq_weight]
+  rw [child1_weightedX, child1_weightedY]
+
+/-- The right-child point weight is the parent weight at its image. -/
+theorem child2_weightedPoint (n : ℕ) (N : Node) (u7 v5 u v : ℕ) :
+    weightedPoint n (N.child2 u7 v5) u v =
+      weightedPoint n N (u + u7 - v) v := by
+  rw [weightedPoint_eq_weight, weightedPoint_eq_weight]
+  rw [child2_weightedX, child2_weightedY]
+
+end Node
+
 namespace Node
 
 /-- Exact finite region represented by a weighted SR node. -/
