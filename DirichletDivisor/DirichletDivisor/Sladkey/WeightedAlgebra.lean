@@ -254,55 +254,103 @@ namespace Node
 
 /--
 The left Farey child preserves the first original coordinate under the
-parent-local substitution (u,v)=(u',v'+v6-u').
+parent-local substitution (u,v)=(u',v'+v6-u'), on its natural range.
 -/
-theorem child1_weightedX (N : Node) (u4 v6 u v : ℕ) :
+theorem child1_weightedX (N : Node) (u4 v6 u v : ℕ)
+    (hu : u ≤ u4) (hu4v6 : u4 ≤ v6) :
     (N.child1 u4 v6).weightedX u v =
       N.weightedX u (v + v6 - u) := by
-  simp [weightedX, weightedY, tt, ss, child1, Farey.leftChild]
+  have hsub : u ≤ v + v6 := by omega
+  simp [weightedX, tt, ss, child1, Farey.leftChild]
+  rw [Nat.cast_sub hsub]
   push_cast
-  ring
+  ring_nf
 
 /-- The same left-child substitution preserves the second coordinate. -/
-theorem child1_weightedY (N : Node) (u4 v6 u v : ℕ) :
+theorem child1_weightedY (N : Node) (u4 v6 u v : ℕ)
+    (hu : u ≤ u4) (hu4v6 : u4 ≤ v6) :
     (N.child1 u4 v6).weightedY u v =
       N.weightedY u (v + v6 - u) := by
-  simp [weightedY, weightedX, tt, ss, child1, Farey.leftChild]
+  have hsub : u ≤ v + v6 := by omega
+  simp [weightedY, tt, ss, child1, Farey.leftChild]
+  rw [Nat.cast_sub hsub]
   push_cast
-  ring
+  ring_nf
 
 /--
 The right Farey child preserves the first original coordinate under the
-parent-local substitution (u,v)=(u'+u7-v',v').
+parent-local substitution (u,v)=(u'+u7-v',v'), on its natural range.
 -/
-theorem child2_weightedX (N : Node) (u7 v5 u v : ℕ) :
+theorem child2_weightedX (N : Node) (u7 v5 u v : ℕ)
+    (hv : v ≤ v5) (hv5u7 : v5 ≤ u7) :
     (N.child2 u7 v5).weightedX u v =
       N.weightedX (u + u7 - v) v := by
-  simp [weightedX, weightedY, tt, ss, child2, Farey.rightChild]
+  have hsub : v ≤ u + u7 := by omega
+  simp [weightedX, tt, ss, child2, Farey.rightChild]
+  rw [Nat.cast_sub hsub]
   push_cast
-  ring
+  ring_nf
 
 /-- The same right-child substitution preserves the second coordinate. -/
-theorem child2_weightedY (N : Node) (u7 v5 u v : ℕ) :
+theorem child2_weightedY (N : Node) (u7 v5 u v : ℕ)
+    (hv : v ≤ v5) (hv5u7 : v5 ≤ u7) :
     (N.child2 u7 v5).weightedY u v =
       N.weightedY (u + u7 - v) v := by
-  simp [weightedY, weightedX, tt, ss, child2, Farey.rightChild]
+  have hsub : v ≤ u + u7 := by omega
+  simp [weightedY, tt, ss, child2, Farey.rightChild]
+  rw [Nat.cast_sub hsub]
   push_cast
-  ring
+  ring_nf
 
 /-- The left-child point weight is the parent weight at its image. -/
-theorem child1_weightedPoint (n : ℕ) (N : Node) (u4 v6 u v : ℕ) :
+theorem child1_weightedPoint (n : ℕ) (N : Node) (u4 v6 u v : ℕ)
+    (hu : u ≤ u4) (hu4v6 : u4 ≤ v6) :
     weightedPoint n (N.child1 u4 v6) u v =
       weightedPoint n N u (v + v6 - u) := by
-  rw [weightedPoint_eq_weight, weightedPoint_eq_weight]
-  rw [child1_weightedX, child1_weightedY]
+  have hH : (N.child1 u4 v6).H u v = N.H u (v + v6 - u) := by
+    calc
+      (N.child1 u4 v6).H u v =
+          (N.child1 u4 v6).weightedX u v *
+            (N.child1 u4 v6).weightedY u v :=
+        Node.H_eq_weightedX_mul_weightedY _ _ _
+      _ = N.weightedX u (v + v6 - u) *
+            N.weightedY u (v + v6 - u) := by
+              rw [child1_weightedX N u4 v6 u v hu hu4v6,
+                child1_weightedY N u4 v6 u v hu hu4v6]
+      _ = N.H u (v + v6 - u) :=
+        (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
+  calc
+    weightedPoint n (N.child1 u4 v6) u v =
+        (n : ℤ) + 1 - (N.child1 u4 v6).H u v :=
+      weightedPoint_eq_weight n (N.child1 u4 v6) u v
+    _ = (n : ℤ) + 1 - N.H u (v + v6 - u) := by rw [hH]
+    _ = weightedPoint n N u (v + v6 - u) :=
+      (weightedPoint_eq_weight n N u (v + v6 - u)).symm
 
 /-- The right-child point weight is the parent weight at its image. -/
-theorem child2_weightedPoint (n : ℕ) (N : Node) (u7 v5 u v : ℕ) :
+theorem child2_weightedPoint (n : ℕ) (N : Node) (u7 v5 u v : ℕ)
+    (hv : v ≤ v5) (hv5u7 : v5 ≤ u7) :
     weightedPoint n (N.child2 u7 v5) u v =
       weightedPoint n N (u + u7 - v) v := by
-  rw [weightedPoint_eq_weight, weightedPoint_eq_weight]
-  rw [child2_weightedX, child2_weightedY]
+  have hH : (N.child2 u7 v5).H u v = N.H (u + u7 - v) v := by
+    calc
+      (N.child2 u7 v5).H u v =
+          (N.child2 u7 v5).weightedX u v *
+            (N.child2 u7 v5).weightedY u v :=
+        Node.H_eq_weightedX_mul_weightedY _ _ _
+      _ = N.weightedX (u + u7 - v) v *
+            N.weightedY (u + u7 - v) v := by
+              rw [child2_weightedX N u7 v5 u v hv hv5u7,
+                child2_weightedY N u7 v5 u v hv hv5u7]
+      _ = N.H (u + u7 - v) v :=
+        (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
+  calc
+    weightedPoint n (N.child2 u7 v5) u v =
+        (n : ℤ) + 1 - (N.child2 u7 v5).H u v :=
+      weightedPoint_eq_weight n (N.child2 u7 v5) u v
+    _ = (n : ℤ) + 1 - N.H (u + u7 - v) v := by rw [hH]
+    _ = weightedPoint n N (u + u7 - v) v :=
+      (weightedPoint_eq_weight n N (u + u7 - v) v).symm
 
 end Node
 
