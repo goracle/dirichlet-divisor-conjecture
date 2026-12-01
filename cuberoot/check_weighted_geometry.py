@@ -166,7 +166,6 @@ class GeometryAudit(WeightedSladkey):
         q = a2 * b2
         K = a1 * b2 + b1 * a2
         D = a3 * b3
-        u4 = ( (K + 2 * p) ** 2 * self.n // D ) ** 0  # typed no-op
         from math import isqrt
         u4 = isqrt(((K + 2 * p) ** 2 * self.n) // D) - c1
 
@@ -214,7 +213,7 @@ def run_one(n: int, C1: int, C2: int, check_reference: bool) -> None:
     print(
         "  recursion:",
         f"nodes={audit.stats.sr_nodes}",
-        f"branches={audit.stats.sr_nodes - audit.stats.terminal_columns - audit.stats.terminal_rows - audit.stats.axis_fallbacks}",
+        f"branches={audit.geometry['branch_nodes_checked']}",
         f"fallbacks={audit.stats.axis_fallbacks}",
         f"max_depth={audit.stats.max_depth}",
     )
