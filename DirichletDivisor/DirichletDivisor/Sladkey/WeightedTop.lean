@@ -1141,6 +1141,77 @@ theorem weightedNodePoint_eq_originalProduct
       (n : ℤ) + 1 - N.weightedX u v * N.weightedY u v := by
   rw [weightedPoint_eq_weight, Node.H_eq_weightedX_mul_weightedY]
 
+
+/-- Convert a nested triangular sum to a rectangular sum with an indicator. -/
+private theorem weightedTop_sum_range_triangle_filter
+    (L : ℕ) (f : ℕ → ℕ → ℤ) :
+    (∑ r ∈ Finset.range L, ∑ s ∈ Finset.range (L - r), f r s) =
+      ∑ r ∈ Finset.range L, ∑ s ∈ Finset.range L,
+        if r + s < L then f r s else 0 := by
+  classical
+  apply Finset.sum_congr rfl
+  intro r hr
+  have hrL : r < L := Finset.mem_range.mp hr
+  have hset :
+      Finset.range (L - r) =
+        (Finset.range L).filter (fun s => r + s < L) := by
+    ext s
+    simp only [Finset.mem_range, Finset.mem_filter]
+    omega
+  rw [hset, Finset.sum_filter]
+
+/--
+A shifted triangular sum is equally the sum by rows.  This is the
+symmetry of the index condition r+s<L, not a symmetry of the summand.
+-/
+private theorem weightedTop_triSum_eq_rows
+    (L d : ℕ) (f : ℕ → ℕ → ℤ) :
+    triSum L d f =
+      ∑ v ∈ Finset.Icc (1 : ℕ) L,
+        ∑ u ∈ Finset.Icc (d + 1) (d + L - v + 1),
+          f u v := by
+  let g : ℕ → ℕ → ℤ := fun r s => f (d + r + 1) (s + 1)
+  have hcol := weightedTop_sum_range_triangle_filter L g
+  have hrow := weightedTop_sum_range_triangle_filter L
+    (fun s r => g r s)
+  have hcomm :
+      (∑ r ∈ Finset.range L, ∑ s ∈ Finset.range L,
+        if r + s < L then g r s else 0) =
+      (∑ s ∈ Finset.range L, ∑ r ∈ Finset.range L,
+        if s + r < L then g r s else 0) := by
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro s hs
+    apply Finset.sum_congr rfl
+    intro r hr
+    simp [Nat.add_comm]
+  have hbase :
+      triSum L d f =
+      ∑ v ∈ Finset.Icc (1 : ℕ) L,
+        ∑ u ∈ Finset.Icc (d + 1) (d + L - v + 1), f u v := by
+    calc
+      triSum L d f =
+          ∑ r ∈ Finset.range L, ∑ s ∈ Finset.range (L-r), g r s := by
+            simp [triSum, g, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+      _ = ∑ r ∈ Finset.range L, ∑ s ∈ Finset.range L,
+            if r+s<L then g r s else 0 := hcol
+      _ = ∑ s ∈ Finset.range L, ∑ r ∈ Finset.range L,
+            if s+r<L then g r s else 0 := hcomm
+      _ = ∑ s ∈ Finset.range L, ∑ r ∈ Finset.range (L-s), g r s := by
+            symm
+            exact hrow
+      _ = ∑ v ∈ Finset.Icc (1 : ℕ) L,
+            ∑ u ∈ Finset.Icc (d+1) (d+L-v+1), f u v := by
+            simp only [g]
+            rw [weightedTop_sum_range_shift]
+            apply Finset.sum_congr rfl
+            intro s hs
+            rw [weightedTop_sum_range_shift]
+            simp [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+            all_goals omega
+    exact hbase
+  exact hbase
+
 /--
 The signed triangle formula for polygon N cancels on the common columns:
 the remaining region is the disjoint union of a left triangle and a right
