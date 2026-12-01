@@ -595,6 +595,77 @@ theorem weightedS2_eq_diagonalSum
           intro k hk
           rw [weightedTop_x_mul_p1_zero]
           exact weightedS1_column_eq_sum n (xMin + k) (Q - k)
+
+
+/-- Reindex a range of consecutive offsets as an inclusive interval. -/
+private theorem weightedTop_sum_range_shift
+    (a r : ℕ) (ha : 0 < a) (f : ℕ → ℤ) :
+    (∑ k ∈ Finset.range r, f (a + k)) =
+      ∑ x ∈ Finset.Icc a (a + r - 1), f x := by
+  induction r with
+  | zero =>
+      have he : Finset.Icc a (a - 1) = ∅ := by
+        ext x
+        simp [Finset.mem_Icc]
+        omega
+      simp [he]
+  | succ r ih =>
+      rw [Finset.sum_range_succ]
+      by_cases hr : r = 0
+      · subst r
+        simp
+      · have hrpos : 0 < r := Nat.pos_of_ne_zero hr
+        have htop : a + (r + 1) - 1 = a + r := by omega
+        have hpre : a ≤ a + r - 1 := by omega
+        rw [htop, Finset.sum_Icc_succ_top hpre, ih]
+        simp
+
+/-- Concatenate two adjacent inclusive intervals in a finite sum. -/
+private theorem weightedTop_sum_Icc_concat
+    (a b m : ℕ) (hab : a ≤ b) (f : ℕ → ℤ) :
+    (∑ x ∈ Finset.Icc a b, f x) +
+        (∑ x ∈ Finset.Icc (b + 1) (b + m), f x) =
+      ∑ x ∈ Finset.Icc a (b + m), f x := by
+  induction m with
+  | zero =>
+      have he : Finset.Icc (b + 1) b = ∅ := by
+        ext x
+        simp [Finset.mem_Icc]
+        omega
+      simp [he]
+  | succ m ih =>
+      by_cases hm : m = 0
+      · subst m
+        rw [Finset.sum_Icc_succ_top hab]
+        simp
+      · have hmpos : 0 < m := Nat.pos_of_ne_zero hm
+        rw [Nat.add_succ]
+        rw [Finset.sum_Icc_succ_top (by omega : b + 1 ≤ b + m)]
+        rw [Finset.sum_Icc_succ_top (by omega : a ≤ b + m)]
+        rw [ih]
+        simp
+
+/-- Adding a zero endpoint does not change an inclusive interval sum. -/
+private theorem weightedTop_sum_Icc_add_last
+    (a b : ℕ) (hab : a ≤ b) (hb : 0 < b)
+    (f : ℕ → ℤ) (hfb : f b = 0) :
+    (∑ x ∈ Finset.Icc a (b - 1), f x) =
+      ∑ x ∈ Finset.Icc a b, f x := by
+  by_cases heq : a = b
+  · subst b
+    have he : Finset.Icc a (a - 1) = ∅ := by
+      ext x
+      simp [Finset.mem_Icc]
+      omega
+    simp [he, hfb]
+  · have hpre : a ≤ b - 1 := by omega
+    have hsucc : b - 1 + 1 = b := Nat.sub_add_cancel (by omega)
+    have hsum :
+        (∑ x ∈ Finset.Icc a b, f x) =
+          (∑ x ∈ Finset.Icc a (b - 1), f x) + f b := by
+      simpa [hsucc] using (Finset.sum_Icc_succ_top hpre)
+    rw [hsum, hfb, add_zero]
+
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
     (xMin c2 a2 c4 c5 x5 : ℕ) : Moment6 :=
