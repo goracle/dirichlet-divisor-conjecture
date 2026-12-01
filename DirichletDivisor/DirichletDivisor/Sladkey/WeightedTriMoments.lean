@@ -272,5 +272,122 @@ theorem polygonNMoments_eq_signed_triMomentSums
   simp [polygonNMoments, Moment6.sub, Moment6.add,
     triMoments_eq_triMomentSums]
 
+
+/-- Nested triangle sums distribute over addition. -/
+private theorem triSum_add (L d : ℕ) (f g : ℕ → ℕ → ℤ) :
+    triSum L d (fun u v => f u v + g u v) =
+      triSum L d f + triSum L d g := by
+  simp [triSum, Finset.sum_add_distrib]
+
+/-- Nested triangle sums distribute over subtraction. -/
+private theorem triSum_sub (L d : ℕ) (f g : ℕ → ℕ → ℤ) :
+    triSum L d (fun u v => f u v - g u v) =
+      triSum L d f - triSum L d g := by
+  simp [triSum, Finset.sum_sub_distrib]
+
+/-- A scalar can be pulled out of a nested triangle sum. -/
+private theorem triSum_mul_left (L d : ℕ) (c : ℤ) (f : ℕ → ℕ → ℤ) :
+    triSum L d (fun u v => c * f u v) =
+      c * triSum L d f := by
+  simp [triSum, ← Finset.mul_sum]
+
+/--
+The sum of a quadratic polynomial on a shifted triangle is determined
+by its six ordinary moments.
+-/
+private theorem triSum_quadratic (L d : ℕ) (A B C D E F : ℤ) :
+    triSum L d (fun u v =>
+      A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
+        D * (u : ℤ) ^ 2 + E * ((u : ℤ) * (v : ℤ)) +
+        F * (v : ℤ) ^ 2) =
+      A * triSum L d (fun _ _ => (1 : ℤ)) +
+        B * triSum L d (fun u _ => (u : ℤ)) +
+        C * triSum L d (fun _ v => (v : ℤ)) +
+        D * triSum L d (fun u _ => (u : ℤ) ^ 2) +
+        E * triSum L d (fun u v => (u : ℤ) * (v : ℤ)) +
+        F * triSum L d (fun _ v => (v : ℤ) ^ 2) := by
+  simp only [triSum_add, triSum_mul_left]
+  ring
+
+/--
+The recursive weighted polygon functional evaluated on the literal
+moments of one shifted triangle is exactly the sum of weightedPoint
+over that triangle.
+-/
+theorem weightedPolygonN_eq_triMomentSums
+    (n : ℕ) (N : Node) (L d : ℕ) :
+    weightedPolygonN n N (triMomentSums L d) =
+      triSum L d (fun u v => weightedPoint n N u v) := by
+  let c1 : ℤ := N.c1
+  let c2 : ℤ := N.c2
+  let p : ℤ := N.F.p
+  let q : ℤ := N.F.q
+  let K : ℤ := N.F.K
+  let A : ℤ := (n : ℤ) + 1 + q * c1 ^ 2 - K * c1 * c2 + p * c2 ^ 2
+  let B : ℤ := 2 * q * c1 - K * c2
+  let C : ℤ := -K * c1 + 2 * p * c2
+  have hpoint (u v : ℕ) :
+      weightedPoint n N u v =
+        A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
+          q * (u : ℤ) ^ 2 - K * ((u : ℤ) * (v : ℤ)) +
+          p * (v : ℤ) ^ 2 := by
+    simp [weightedPoint, Node.tt, Node.ss, A, B, C, c1, c2, p, q, K]
+    ring
+  calc
+    weightedPolygonN n N (triMomentSums L d) =
+        A * triSum L d (fun _ _ => (1 : ℤ)) +
+          B * triSum L d (fun u _ => (u : ℤ)) +
+          C * triSum L d (fun _ v => (v : ℤ)) +
+          q * triSum L d (fun u _ => (u : ℤ) ^ 2) -
+          K * triSum L d (fun u v => (u : ℤ) * (v : ℤ)) +
+          p * triSum L d (fun _ v => (v : ℤ) ^ 2) := by
+      simp [weightedPolygonN, triMomentSums, A, B, C, c1, c2, p, q, K]
+      ring
+    _ = triSum L d (fun u v =>
+          A * (1 : ℤ) + B * (u : ℤ) + C * (v : ℤ) +
+            q * (u : ℤ) ^ 2 - K * ((u : ℤ) * (v : ℤ)) +
+            p * (v : ℤ) ^ 2) := by
+      symm
+      simpa only [triSum_sub] using
+        (triSum_quadratic L d A B C q (-K) p)
+    _ = triSum L d (fun u v => weightedPoint n N u v) := by
+      apply congrArg (triSum L d)
+      funext u v
+      exact (hpoint u v).symm
+
+/-- weightedPolygonN is additive in its six-moment input. -/
+theorem weightedPolygonN_add
+    (n : ℕ) (N : Node) (M M' : Moment6) :
+    weightedPolygonN n N (Moment6.add M M') =
+      weightedPolygonN n N M + weightedPolygonN n N M' := by
+  simp [weightedPolygonN, Moment6.add]
+  ring
+
+/-- weightedPolygonN is subtractive in its six-moment input. -/
+theorem weightedPolygonN_sub
+    (n : ℕ) (N : Node) (M M' : Moment6) :
+    weightedPolygonN n N (Moment6.sub M M') =
+      weightedPolygonN n N M - weightedPolygonN n N M' := by
+  simp [weightedPolygonN, Moment6.sub]
+  ring
+
+/--
+The weighted recursive polygon is the signed sum of the three exact
+weighted shifted-triangle sums appearing in Python's polygon_N_moments.
+-/
+theorem weightedPolygonN_eq_signed_triMomentSums
+    (n : ℕ) (N : Node) (u4 v4 u5 v5 : ℕ) :
+    weightedPolygonN n N (polygonNMoments u4 v4 u5 v5) =
+      triSum (u4 + v4 - 1) 0
+          (fun u v => weightedPoint n N u v) -
+        triSum (u4 + v4 - u5) (u5 - 1)
+          (fun u v => weightedPoint n N u v) +
+        triSum (u5 + v5 - u5) (u5 - 1)
+          (fun u v => weightedPoint n N u v) := by
+  rw [polygonNMoments_eq_signed_triMomentSums]
+  rw [weightedPolygonN_add, weightedPolygonN_sub]
+  rw [weightedPolygonN_eq_triMomentSums, weightedPolygonN_eq_triMomentSums,
+    weightedPolygonN_eq_triMomentSums]
+
 end Sladkey
 end DirichletDivisor
