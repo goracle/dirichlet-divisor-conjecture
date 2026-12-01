@@ -173,7 +173,9 @@ private theorem strip1_H_shift
     (n : ℕ) (N : Node) (u v : ℕ)
     (hstrip : N.H N.w 1 ≤ (n : ℤ)) :
     (strip1 n N).H u v = N.H u (v + 1) := by
-  simp [strip1, hstrip, Node.H, Node.tt, Node.ss]
+  unfold strip1
+  rw [if_pos hstrip]
+  simp [Node.H, Node.tt, Node.ss]
   ring
 
 /-- The weighted point summand has the same successor transport as H. -/
@@ -190,7 +192,9 @@ private theorem strip2_H_shift
     (n : ℕ) (N : Node) (u v : ℕ)
     (hstrip : N.H 1 N.h ≤ (n : ℤ)) :
     (strip2 n N).H u v = N.H (u + 1) v := by
-  simp [strip2, hstrip, Node.H, Node.tt, Node.ss]
+  unfold strip2
+  rw [if_pos hstrip]
+  simp [Node.H, Node.tt, Node.ss]
   ring
 
 /-- The weighted point summand has the same successor transport as H. -/
@@ -217,9 +221,13 @@ theorem weightedRegionSpec_eq_row_add_strip1
   have hstrip : N.H N.w 1 ≤ (n : ℤ) :=
     hrow N.w (Finset.mem_Icc.mpr ⟨hw, le_rfl⟩)
   have hP1w : (strip1 n N).w = N.w := by
-    simp [strip1]
+    unfold strip1
+    rw [if_pos hstrip]
+    rfl
   have hP1h : (strip1 n N).h = N.h - 1 := by
-    simp [strip1, hstrip]
+    unfold strip1
+    rw [if_pos hstrip]
+    rfl
   have hcolumn :
       ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
         (∑ v ∈ Finset.Icc (1 : ℕ) N.h,
@@ -298,9 +306,13 @@ theorem weightedRegionSpec_eq_col_add_strip2
   have hstrip : N.H 1 N.h ≤ (n : ℤ) :=
     hcol N.h (Finset.mem_Icc.mpr ⟨hh, le_rfl⟩)
   have hP2w : (strip2 n N).w = N.w - 1 := by
-    simp [strip2, hstrip]
+    unfold strip2
+    rw [if_pos hstrip]
+    rfl
   have hP2h : (strip2 n N).h = N.h := by
-    simp [strip2]
+    unfold strip2
+    rw [if_pos hstrip]
+    rfl
   have hcolumnForm (Q : Node) :
       Node.weightedRegionSpec n Q =
         ∑ v ∈ Finset.Icc (1 : ℕ) Q.h,
