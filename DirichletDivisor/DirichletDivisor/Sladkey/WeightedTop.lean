@@ -128,7 +128,7 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
           rw [← Finset.mul_sum]
     _ = ∑ (y : ℕ) ∈ Finset.Icc (1 : ℕ) q,
           (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ)) := by
-          exact Finset.sum_sub_distrib
+          exact Finset.sum_sub_distrib.symm
 
 /--
 The initial-column contribution S1 is exactly the weighted sum over all
