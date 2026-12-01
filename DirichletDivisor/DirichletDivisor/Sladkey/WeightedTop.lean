@@ -854,6 +854,116 @@ theorem weightedS1_add_weightedS2_add_weightedS3_eq_halfRegion
               ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
             rfl
 
+
+
+/--
+The initial diagonal lower edge lies below the hyperbola whenever
+x ≤ xMax ≤ yMin and xMax*yMin ≤ n.
+-/
+theorem weightedTop_diagonalLine_le_quotient
+    (n xMax yMin x : ℕ)
+    (hx : 0 < x)
+    (hxMax : x ≤ xMax)
+    (hroot : xMax ≤ yMin)
+    (hyMin : yMin = n / xMax) :
+    yMin + xMax - x ≤ n / x := by
+  have hline : yMin + xMax - x = yMin + (xMax - x) := by omega
+  have hnonneg : 0 ≤ (xMax - x) * (yMin - x) := by positivity
+  have hprod : x * (yMin + xMax - x) ≤ xMax * yMin := by
+    rw [hline]
+    nlinarith
+  have htop : xMax * yMin ≤ n := by
+    rw [hyMin]
+    have hdiv := Nat.div_mul_le_self n xMax
+    nlinarith
+  have hmul : (yMin + xMax - x) * x ≤ n := by
+    nlinarith
+  exact (Nat.le_div_iff_mul_le hx).2 hmul
+
+/-- The square-root endpoint is no larger than its quotient height. -/
+theorem weightedTop_sqrt_le_quotient (n : ℕ) (hn : 0 < n) :
+    Nat.sqrt n ≤ n / Nat.sqrt n := by
+  have hs : 0 < Nat.sqrt n := Nat.sqrt_pos.mpr hn
+  have hsq : Nat.sqrt n * Nat.sqrt n ≤ n := Nat.sqrt_le n
+  exact (Nat.le_div_iff_mul_le hs).2 hsq
+
+/--
+For the natural choice xMax=⌊√n⌋ and yMin=⌊n/xMax⌋, the diagonal
+lower edge condition required by the S1/S2/S3 decomposition is automatic.
+-/
+theorem weightedS1_add_weightedS2_add_weightedS3_eq_sqrtHalfRegion
+    (n xMin : ℕ) (hn : 0 < n) (hxMin : 1 ≤ xMin)
+    (hxMinMax : xMin ≤ Nat.sqrt n) :
+    weightedS1 n xMin +
+        weightedS2 n xMin (Nat.sqrt n) (n / Nat.sqrt n) +
+        weightedS3 n xMin (Nat.sqrt n) 1 (n / Nat.sqrt n) =
+      ∑ x ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
+        ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  have hsqrt : 0 < Nat.sqrt n := Nat.sqrt_pos.mpr hn
+  have hroot : Nat.sqrt n ≤ n / Nat.sqrt n :=
+    weightedTop_sqrt_le_quotient n hn
+  apply weightedS1_add_weightedS2_add_weightedS3_eq_halfRegion
+    n xMin (Nat.sqrt n) (n / Nat.sqrt n) hxMinMax
+      rfl
+  · exact fun x hx => weightedTop_diagonalLine_le_quotient n
+      (Nat.sqrt n) (n / Nat.sqrt n) x
+      (by omega) (Finset.mem_Icc.mp hx).2 hroot rfl
+
+/-- The overlap of the half-hyperbola with its reflection is the square box. -/
+theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
+    weightedDiagonalSquare n =
+      ∑ x ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
+        ∑ y ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  let m : ℕ := Nat.sqrt n
+  let P : ℤ := (weightedP1 m 0 : ℤ)
+  let tri : ℕ := m * (m + 1) / 2
+  have hconst := weightedTop_sum_Icc_one_const m ((n : ℤ) + 1)
+  have hP :
+      P = ∑ y ∈ Finset.Icc (1 : ℕ) m, (y : ℤ) := by
+    simpa [P] using (weightedP1_int_eq_sum m 0)
+  have htri :
+      (tri : ℤ) = P := by
+    have htwo := weightedTop_two_mul_p1_zero m
+    have hprod :
+        ((m * (m + 1) : ℕ) : ℤ) = 2 * P := by
+      simpa [P, Nat.cast_mul, Nat.cast_add] using htwo.symm
+    exact weightedTop_natdiv_cast (m * (m + 1)) 2 P (by norm_num) hprod
+  have hrow (x : ℕ) :
+      (∑ y ∈ Finset.Icc (1 : ℕ) m,
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
+        (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
+    calc
+      (∑ y ∈ Finset.Icc (1 : ℕ) m,
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
+          (∑ _y ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
+            (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) m, (y : ℤ)) := by
+              rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+      _ = (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
+            rw [hconst, ← hP]
+  have hbox :
+      (∑ x ∈ Finset.Icc (1 : ℕ) m,
+        ∑ y ∈ Finset.Icc (1 : ℕ) m,
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
+        (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
+    calc
+      _ = ∑ x ∈ Finset.Icc (1 : ℕ) m,
+            ((m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P) := by
+              apply Finset.sum_congr rfl
+              intro x hx
+              exact hrow x
+      _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) -
+            P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
+              rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+              simp [weightedTop_sum_Icc_one_const]
+      _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
+            rw [hP]
+            ring
+  rw [weightedDiagonalSquare, htri]
+  simpa [m, P] using hbox.symm
+
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
     (xMin c2 a2 c4 c5 x5 : ℕ) : Moment6 :=
