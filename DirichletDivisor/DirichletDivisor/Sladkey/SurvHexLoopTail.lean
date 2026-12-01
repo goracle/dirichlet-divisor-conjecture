@@ -71,7 +71,7 @@ theorem run_work_le_11_of_span_le_20
     have hFsplit : F = (F - 1) + 1 := by omega
     have hrun : (run n C F N).work = cost := by
       rw [hFsplit, run_succ_leaf n C (F - 1) N k cost hstep]
-      simp [hk]
+      rfl
     rw [hrun]
     exact hcost11
   · exact (hnoBranch cost L R hstep).elim
