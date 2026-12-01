@@ -62,6 +62,49 @@ theorem rootLoop_span_le_20_of_emitted_tail11
   have hA20 : ((rootLoopW n s : ℝ) + rootLoopH n s) ≤ 20 := by linarith
   exact_mod_cast hA20
 
+/--
+If initial width plus height is at most 20, the post-strip dimensions
+cannot both exceed 10. Thus the step is an empty or terminal leaf of
+work at most 11.
+-/
+theorem run_work_le_11_of_span_le_20
+    (n C F s w h c1 c2 : ℕ) (hC : C = 10) (hF : 1 ≤ F)
+    (hspan : w + h ≤ 20) :
+    (run n C F (mkRoot s w h c1 c2)).work ≤ 11 := by
+  let N : Node := mkRoot s w h c1 c2
+  have hleaf : ∃ k cost, step n C N = .leaf k cost ∧ k.isFallback = false := by
+    rcases hs : step n C N with ⟨k, cost⟩ | ⟨cost, L, R⟩
+    · refine ⟨k, cost, hs, ?_⟩
+      rcases k with _ | _ | r
+      · simp [LeafKind.isFallback]
+      · simp [LeafKind.isFallback]
+      · exfalso
+        obtain ⟨_, hw, hh⟩ := step_fallback n C N r cost hs
+        rw [hC] at hw hh
+        have hwp := postStrip_w_le n N
+        have hhp := postStrip_h_le n N
+        dsimp [N] at hwp hhp
+        omega
+    · exfalso
+      obtain ⟨hw, hh⟩ := step_branch_postStrip_dims_gt n C N L R cost hs
+      rw [hC] at hw hh
+      have hwp := postStrip_w_le n N
+      have hhp := postStrip_h_le n N
+      dsimp [N] at hwp hhp
+      omega
+  obtain ⟨k, cost, hstep, hk⟩ := hleaf
+  have hcost := step_leaf_work n C (by omega) N k cost hstep hk
+  have hcost11 : cost ≤ 11 := by
+    rw [hC] at hcost
+    omega
+  have hFsplit : F = (F - 1) + 1 := by omega
+  have hrun : (run n C F N).work = cost := by
+    rw [hFsplit, run_succ_leaf n C (F - 1) N k cost hstep]
+    simp [hk]
+  dsimp [N]
+  rw [hrun]
+  exact hcost11
+
 /-- Every emitted root strictly beyond the t/11 split has one-step work at most 11. -/
 theorem rootLoop_tail11_work_le_11
     (n s : ℕ) (t : ℝ)
@@ -72,7 +115,7 @@ theorem rootLoop_tail11_work_le_11
     (run n 10 (Nat.sqrt n)
       (mkRoot s (rootLoopW n s) (rootLoopH n s)
         (rootLoopC1 n s) (rootLoopC2 n s))).work ≤ 11 := by
-  apply run_work_le_11_of_span_le_18 n 10 (Nat.sqrt n) s
+  apply run_work_le_11_of_span_le_20 n 10 (Nat.sqrt n) s
     (rootLoopW n s) (rootLoopH n s) (rootLoopC1 n s) (rootLoopC2 n s)
     rfl (by
       have hn0 : 0 < n := by
