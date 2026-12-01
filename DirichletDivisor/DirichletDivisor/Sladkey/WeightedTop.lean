@@ -1324,6 +1324,27 @@ theorem weightedTopM_eq_two_triangle_region
   simp [col0, col2, L0, L2, d, f]
   ring
 
+
+/-- The two-triangle description of M uses the original product weight. -/
+theorem weightedTopM_eq_two_triangle_productWeights
+    (n xMin c2 a2 c4 c5 x5 : ℕ)
+    (hxMinX5 : xMin < x5)
+    (hx5c4 : x5 ≤ c4 - c2) :
+    weightedTopM n xMin c2 a2 c4 c5 x5 =
+      (∑ u ∈ Finset.Icc (1 : ℕ) (x5 - xMin),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (c4 - c2 - xMin + 1 - u),
+          ((n : ℤ) + 1 -
+            weightedTopX xMin u * weightedTopY xMin c2 a2 u v)) +
+      (∑ u ∈ Finset.Icc (x5 - xMin + 1)
+          (x5 - xMin + (c5 - c2 - x5)),
+        ∑ v ∈ Finset.Icc (1 : ℕ)
+          (x5 - xMin + (c5 - c2 - x5) + 1 - u),
+          ((n : ℤ) + 1 -
+            weightedTopX xMin u * weightedTopY xMin c2 a2 u v)) := by
+  rw [weightedTopM_eq_two_triangle_region n xMin c2 a2 c4 c5 x5
+    hxMinX5 hx5c4]
+  simp only [weightedTopPoint_eq_productWeight]
+
 /--
 The top-level moment polygon formula, written as signed sums of the
 original product weights in its affine lattice coordinates.
