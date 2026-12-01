@@ -402,7 +402,7 @@ theorem weightedTop_triSum_eq_productStrip
             calc
               _ = ∑ v ∈ Finset.Icc (1 : ℕ) (L - r),
                     weightedTopPoint n xMin c2 a2 (r + 1 + d) v := by
-                simpa using
+                simpa [Nat.add_comm] using
                   (weightedTop_sum_range_shift 1 (L - r) (by omega)
                     (fun v => weightedTopPoint n xMin c2 a2 (r + 1 + d) v))
               _ = ∑ v ∈ Finset.Icc (1 : ℕ) (L - r),
