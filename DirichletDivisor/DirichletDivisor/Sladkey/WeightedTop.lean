@@ -1514,6 +1514,46 @@ theorem weightedTopNode_pointBounds
     by simpa [hX] using hxhi,
     hyOldLo, hyOldHi, hyNewLo, hyNewHi⟩
 
+
+/--
+Every point counted by the top-loop node region lies in the original
+product-coordinate band cut out by the old and new tangent lines.
+-/
+theorem weightedTopNodeRegion_subset_productBand
+    (n : ℕ) (N : Node) (a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
+    (hB1 : N.F.b1 = 1) (hB2 : N.F.b2 = 1)
+    (hC1 : N.c1 = c5) (hC2 : N.c2 = c2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hW : N.w = (a2 + 1) * x2 + y2 - c5)
+    (hH : N.h = a2 * x5 + y5 - c2)
+    (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
+    (hHpos : c2 ≤ a2 * x5 + y5) :
+    ∀ p ∈ Node.weightedPointSet n N,
+      (x5 : ℤ) + 1 ≤ N.weightedX p.1 p.2 ∧
+      N.weightedX p.1 p.2 ≤ (x2 : ℤ) - 1 ∧
+      (c2 : ℤ) - (a2 : ℤ) * N.weightedX p.1 p.2 + 1 ≤
+        N.weightedY p.1 p.2 ∧
+      N.weightedY p.1 p.2 ≤
+        (a2 : ℤ) * ((x5 : ℤ) - N.weightedX p.1 p.2) + (y5 : ℤ) ∧
+      (c5 : ℤ) - ((a2 : ℤ) + 1) * N.weightedX p.1 p.2 + 1 ≤
+        N.weightedY p.1 p.2 ∧
+      N.weightedY p.1 p.2 ≤
+        ((a2 : ℤ) + 1) * ((x2 : ℤ) - N.weightedX p.1 p.2) + (y2 : ℤ) ∧
+      N.weightedX p.1 p.2 * N.weightedY p.1 p.2 ≤ (n : ℤ) := by
+  intro p hp
+  rcases Finset.mem_filter.mp hp with ⟨hbox, hHn⟩
+  rcases Finset.mem_product.mp hbox with ⟨hu, hv⟩
+  have hbounds := weightedTopNode_pointBounds N a2 x2 y2 x5 y5 c2 c5
+    hF1 hF2 hB1 hB2 hC1 hC2 hC2form hC5form hW hH hWpos hHpos
+    p.1 p.2 hu hv
+  rcases hbounds with ⟨hxlo, hxhi, hyOldLo, hyOldHi, hyNewLo, hyNewHi⟩
+  have hprod : N.weightedX p.1 p.2 * N.weightedY p.1 p.2 ≤ (n : ℤ) := by
+    rw [← Node.H_eq_weightedX_mul_weightedY]
+    exact hHn
+  exact ⟨hxlo, hxhi, hyOldLo, hyOldHi, hyNewLo, hyNewHi, hprod⟩
+
 /-- The top-polygon local summand is the original product weight n+1-x*y. -/
 theorem weightedTopPoint_eq_productWeight
     (n xMin c2 a2 u v : ℕ) :
