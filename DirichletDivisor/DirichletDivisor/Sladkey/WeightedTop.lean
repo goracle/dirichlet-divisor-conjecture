@@ -88,7 +88,7 @@ weights n+1-x*y over its quotient-height interval.
 private theorem weightedS1_column_eq_sum (n x q : ℕ) :
     (q : ℤ) * ((n : ℤ) + 1) -
         (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 =
-      ∑ y ∈ Finset.Icc (1 : ℕ) q,
+      ∑ (y : ℕ) ∈ Finset.Icc (1 : ℕ) q,
         ((n : ℤ) + 1) - (x : ℤ) * (y : ℤ) := by
   have hP : 2 * (weightedP1 q 0 : ℤ) =
       (q : ℤ) * ((q : ℤ) + 1) :=
@@ -112,7 +112,7 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
       _ = (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 := by rw [hx']
   have hconst := weightedTop_sum_Icc_one_const q ((n : ℤ) + 1)
   have hsum : (weightedP1 q 0 : ℤ) =
-      ∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ) := by
+      ∑ (y : ℕ) ∈ Finset.Icc (1 : ℕ) q, (y : ℤ) := by
     simpa using (weightedP1_int_eq_sum q 0)
   calc
     (q : ℤ) * ((n : ℤ) + 1) -
@@ -126,9 +126,9 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
     _ = ((∑ _y ∈ Finset.Icc (1 : ℕ) q, ((n : ℤ) + 1)) -
           (∑ y ∈ Finset.Icc (1 : ℕ) q, (x : ℤ) * (y : ℤ))) := by
           rw [← Finset.mul_sum]
-    _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
+    _ = ∑ (y : ℕ) ∈ Finset.Icc (1 : ℕ) q,
           (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ)) := by
-          rw [Finset.sum_sub_distrib]
+          exact Finset.sum_sub_distrib
 
 /--
 The initial-column contribution S1 is exactly the weighted sum over all
@@ -148,7 +148,7 @@ theorem weightedS1_eq_nestedSum (n xMin : ℕ) :
     ((n / x : ℕ) : ℤ) * ((n : ℤ) + 1) -
         (x : ℤ) * ((n / x : ℕ) : ℤ) *
           (((n / x : ℕ) : ℤ) + 1) / 2 =
-      ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+      ∑ (y : ℕ) ∈ Finset.Icc (1 : ℕ) (n / x),
         (((n : ℤ) + 1) - (x : ℤ) * (y : ℤ))
   exact weightedS1_column_eq_sum n x (n / x)
 
@@ -728,7 +728,6 @@ private theorem weightedTop_interval_weight_sum
                   simpa only [← Finset.mul_sum]
           _ = _ := by
                 rw [weightedTop_sum_Icc_one_const, hs]
-                ring_nf
     _ = ((q - l : ℕ) : ℤ) * ((n : ℤ) + 1) -
           (x : ℤ) *
             ((q : ℤ) * ((q : ℤ) + 1) -
@@ -1053,6 +1052,16 @@ theorem weightedS2_eq_diagonalSum
           ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) * (s2 : ℤ) +
           (s3 : ℤ) := by
     simpa [s1, s2, s3] using hsumX
+  have hsumX'' :
+      (∑ k ∈ Finset.range r,
+        ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+          (((Q - k : ℕ) : ℤ) + 1)) =
+        (xMin : ℤ) * ((Q : ℤ) * (Q : ℤ) + (Q : ℤ)) * (r : ℤ) +
+          ((Q : ℤ) * (Q : ℤ) + (Q : ℤ) -
+            (xMin : ℤ) * (2 * (Q : ℤ) + 1)) * (s1 : ℤ) +
+          ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) * (s2 : ℤ) +
+          (s3 : ℤ) := by
+    simpa only [pow_two] using hsumX'
   have hform :
       weightedS2 n xMin xMax yMin =
         ((n : ℤ) + 1) *
@@ -1075,7 +1084,7 @@ theorem weightedS2_eq_diagonalSum
           (∑ k ∈ Finset.range r,
             ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
               (((Q - k : ℕ) : ℤ) + 1)) / 2
-    rw [← hsumQ', ← hsumX']
+    rw [← hsumQ', ← hsumX'']
   have hcolumn :
       (∑ k ∈ Finset.range r,
         (((Q - k : ℕ) : ℤ) * ((n : ℤ) + 1) -
@@ -1125,7 +1134,7 @@ theorem weightedS2_eq_diagonalSum
                 ((xMin + k : ℕ) : ℤ) *
                   ((Q - k : ℕ) : ℤ) *
                     (((Q - k : ℕ) : ℤ) + 1) / 2 =
-              ∑ y ∈ Finset.Icc (1 : ℕ) (Q - k),
+              ∑ (y : ℕ) ∈ Finset.Icc (1 : ℕ) (Q - k),
                 (((n : ℤ) + 1) -
                   ((xMin + k : ℕ) : ℤ) * (y : ℤ))
           exact weightedS1_column_eq_sum n (xMin + k) (Q - k)
