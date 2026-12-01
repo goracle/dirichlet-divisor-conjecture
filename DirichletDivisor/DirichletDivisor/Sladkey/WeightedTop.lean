@@ -420,9 +420,8 @@ theorem weightedTop_triSum_eq_productStrip
                       ((xlo + r : ℕ) : ℤ) * (y : ℤ))).symm
               _ = strip (xlo + r) := by
                   dsimp [strip]
-                  congr 1
-                  congr 1
-                  simp [xlo]
+                  have hlen : xlo + L - (xlo + r) = L - r := by omega
+                  rw [hlen]
           simpa using hinner
     _ = ∑ x ∈ Finset.Icc xlo (xlo + L - 1), strip x :=
       weightedTop_sum_range_shift xlo L hxlo' strip
