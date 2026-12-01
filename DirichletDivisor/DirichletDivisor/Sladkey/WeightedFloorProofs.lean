@@ -309,7 +309,7 @@ theorem weightedVfloor_iff_of_OffInv_BoxAt'
         (v : ℤ) ≤ floorLinSqrt A D den - (N.c2 : ℤ) :=
     nat_le_int_toNat_iff v _
   have hCut :
-      v ≤ (N.Vfloor n N u).toNat ↔ x ≤ floorLinSqrt A D den := by
+      v ≤ (N.Vfloor n u).toNat ↔ x ≤ floorLinSqrt A D den := by
     change v ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat ↔ _
     exact hNat.trans hShift.symm
   exact hPoint.trans hCut.symm
@@ -392,21 +392,13 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
     dsimp [den]
     omega
   have hAI : (A : ℝ) = KR * tR := by
-    simp [A, KR, tR]
-    push_cast
-    ring
+    simp [A, KR, tR] <;> push_cast <;> ring
   have hDI : (D : ℝ) = tR ^ 2 - 4 * pR * nR := by
-    simp [D, tR, pR, nR]
-    push_cast
-    ring
+    simp [D, tR, pR, nR] <;> push_cast <;> ring
   have hdenR : (den : ℝ) = 2 * pR := by
-    simp [den, pR]
-    push_cast
-    ring
+    simp [den, pR] <;> push_cast <;> ring
   have hxR : (x : ℝ) = sR := by
-    simp [x, sR]
-    push_cast
-    ring
+    simp [x, sR] <;> push_cast <;> ring
   have hFloor :=
     floorLinSqrt_le_iff A D den x hD hden
   have hL : (x : ℝ) * (den : ℝ) = 2 * pR * sR := by
@@ -430,7 +422,7 @@ theorem weightedUfloor_iff_of_OffInv_BoxAt
         (u : ℤ) ≤ floorLinSqrt A D den - (N.c1 : ℤ) :=
     nat_le_int_toNat_iff u _
   have hCut :
-      u ≤ (N.Ufloor n N v).toNat ↔ x ≤ floorLinSqrt A D den := by
+      u ≤ (N.Ufloor n v).toNat ↔ x ≤ floorLinSqrt A D den := by
     change u ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat ↔ _
     exact hNat.trans hShift.symm
   exact hPoint.trans hCut.symm
