@@ -651,5 +651,190 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_geometry
       hu4 hv5 hu7w hv5h hu4raw hV5 hp hq hI hBox hBox'
 
 
+
+
+/--
+After the tangent, the lower root plus its horizontal coordinate is
+nondecreasing. This is the complementary exact inequality to
+lowerRoot_shift_real.
+-/
+private theorem lowerRoot_shift_real_after
+    (p K D n t1 t2 : ℝ)
+    (hp : 0 < p) (hK : 0 < K) (hD : 0 < D) (hn : 0 ≤ n)
+    (hA2 : (K + 2 * p) ^ 2 = 4 * p * D + 1)
+    (ht1 : 0 < t1) (ht12 : t1 ≤ t2)
+    (hd1 : 0 < t1 ^ 2 - 4 * p * n)
+    (hd2 : 0 < t2 ^ 2 - 4 * p * n)
+    (hTang : (K + 2 * p) ^ 2 * n ≤ D * t1 ^ 2) :
+    K * t2 - Real.sqrt (t2 ^ 2 - 4 * p * n) +
+        2 * p * (t2 - t1) ≥
+      K * t1 - Real.sqrt (t1 ^ 2 - 4 * p * n) := by
+  let A : ℝ := K + 2 * p
+  let r1 : ℝ := Real.sqrt (t1 ^ 2 - 4 * p * n)
+  let r2 : ℝ := Real.sqrt (t2 ^ 2 - 4 * p * n)
+  have ht2 : 0 < t2 := lt_of_lt_of_le ht1 ht12
+  have hTang2 : A ^ 2 * n ≤ D * t2 ^ 2 := by
+    dsimp [A] at *
+    have htSq : t1 ^ 2 ≤ t2 ^ 2 := by
+      nlinarith [mul_nonneg (t2 - t1) (t2 + t1)]
+    exact le_trans hTang (mul_le_mul_of_nonneg_left htSq hD.le)
+  have hr1sq : r1 ^ 2 = t1 ^ 2 - 4 * p * n := by
+    dsimp [r1]
+    exact Real.sq_sqrt (le_of_lt hd1)
+  have hr2sq : r2 ^ 2 = t2 ^ 2 - 4 * p * n := by
+    dsimp [r2]
+    exact Real.sq_sqrt (le_of_lt hd2)
+  have hr1pos : 0 < r1 := by
+    dsimp [r1]
+    exact Real.sqrt_pos.2 hd1
+  have hr2pos : 0 < r2 := by
+    dsimp [r2]
+    exact Real.sqrt_pos.2 hd2
+  have hroot1 : t1 ≤ A * r1 := by
+    by_contra h
+    have hlt : A * r1 < t1 := lt_of_not_ge h
+    have hsq := mul_self_lt_mul_self (by positivity : 0 ≤ A * r1) hlt
+    dsimp [A] at hA2 hTang
+    nlinarith [hr1sq, hsq, hA2, hTang]
+  have hroot2 : t2 ≤ A * r2 := by
+    by_contra h
+    have hlt : A * r2 < t2 := lt_of_not_ge h
+    have hsq := mul_self_lt_mul_self (by positivity : 0 ≤ A * r2) hlt
+    dsimp [A] at hA2 hTang2
+    nlinarith [hr2sq, hsq, hA2, hTang2]
+  have hsum : t1 + t2 ≤ A * (r1 + r2) := by
+    nlinarith [hroot1, hroot2]
+  have hconj : (r2 - r1) * (r2 + r1) =
+      (t2 - t1) * (t2 + t1) := by
+    rw [hr1sq, hr2sq]
+    ring
+  have hmul := mul_le_mul_of_nonneg_left hsum (sub_nonneg.mpr ht12)
+  have hgapmul :
+      (r2 - r1) * (r2 + r1) ≤
+        A * (t2 - t1) * (r2 + r1) := by
+    calc
+      (r2 - r1) * (r2 + r1) =
+          (t2 - t1) * (t2 + t1) := hconj
+      _ ≤ (t2 - t1) * (A * (r1 + r2)) := hmul
+      _ = A * (t2 - t1) * (r2 + r1) := by ring
+  have hgap : r2 - r1 ≤ A * (t2 - t1) :=
+    le_of_mul_le_mul_right hgapmul (add_pos hr1pos hr2pos)
+  dsimp [A, r1, r2] at hgap
+  nlinarith [hgap]
+
+/-- The square-root choice puts the first post-tangent column strictly past
+the horizontal tangent. -/
+private theorem u4Raw_succ_tangent_bound
+    (n : ℕ) (N : Node) :
+    (N.F.K + 2 * N.F.p) ^ 2 * n <
+      N.F.D * (N.u4Raw n + 1) ^ 2 :=
+  u4Raw_succ_tangent_lower n N
+
+/--
+For columns to the right of the tangent, the shifted cutoff u+Vfloor(u)
+is nondecreasing.
+-/
+theorem weightedVfloor_shift_monotone_after_tangent
+    (n : ℕ) (N : Node) (u1 u2 : ℕ)
+    (hu1 : 1 ≤ u1) (hu12 : u1 ≤ u2)
+    (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hTang :
+      ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) ^ 2 * n ≤
+        (N.F.D : ℝ) * ((u1 : ℝ) + N.c1) ^ 2) :
+    N.Vfloor n u2 + (u2 : ℤ) ≥
+      N.Vfloor n u1 + (u1 : ℤ) := by
+  let pR : ℝ := (N.F.p : ℝ)
+  let qR : ℝ := (N.F.q : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let DR : ℝ := (N.F.D : ℝ)
+  let nR : ℝ := (n : ℝ)
+  let t1 : ℝ := (u1 : ℝ) + N.c1
+  let t2 : ℝ := (u2 : ℝ) + N.c1
+  let den : ℤ := 2 * (N.F.p : ℤ)
+  let A1 : ℤ := (N.F.K : ℤ) * ((u1 : ℤ) + N.c1)
+  let A2 : ℤ := (N.F.K : ℤ) * ((u2 : ℤ) + N.c1)
+  let d1 : ℤ := ((u1 : ℤ) + N.c1) ^ 2 -
+      4 * (N.F.p : ℤ) * (n : ℤ)
+  let d2 : ℤ := ((u2 : ℤ) + N.c1) ^ 2 -
+      4 * (N.F.p : ℤ) * (n : ℤ)
+  have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hp
+  have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast N.F.K_pos
+  have hDR : 0 < DR := by
+    dsimp [DR]
+    have h := N.F.D_eq
+    have hK := N.F.K_pos
+    omega
+  have hnR : 0 ≤ nR := by positivity
+  have ht1 : 0 < t1 := by dsimp [t1]; positivity
+  have ht12 : t1 ≤ t2 := by
+    dsimp [t1, t2]
+    exact_mod_cast (show u1 + N.c1 ≤ u2 + N.c1 by omega)
+  have hd1 : 0 < t1 ^ 2 - 4 * pR * nR := by
+    have hoff := hI.1
+    dsimp [pR, nR, t1]
+    exact_mod_cast (by
+      have ht : N.c1 + 1 ≤ u1 + N.c1 := by omega
+      have hs := Nat.pow_le_pow_left ht 2
+      omega)
+  have hd2 : 0 < t2 ^ 2 - 4 * pR * nR := by
+    have hoff := hI.1
+    dsimp [pR, nR, t2]
+    exact_mod_cast (by
+      have ht : N.c1 + 1 ≤ u2 + N.c1 := by omega
+      have hs := Nat.pow_le_pow_left ht 2
+      omega)
+  have hKsq : (KR + 2 * pR) ^ 2 = 4 * pR * DR + 1 := by
+    have hk : (N.F.K : ℝ) ^ 2 =
+        4 * (N.F.p : ℝ) * (N.F.q : ℝ) + 1 := by exact_mod_cast N.F.K_sq
+    have hd : (N.F.D : ℝ) =
+        (N.F.p : ℝ) + (N.F.q : ℝ) + (N.F.K : ℝ) := by
+      exact_mod_cast N.F.D_eq
+    dsimp [KR, pR, DR]
+    nlinarith [hk, hd]
+  have hReal :=
+    lowerRoot_shift_real_after pR KR DR nR t1 t2 hpR hKR hDR hnR
+      hKsq ht1 ht12 hd1 hd2 (by simpa [DR, KR, pR, nR, t1] using hTang)
+  have hDen : 0 < den := by dsimp [den]; omega
+  have hd1Z : 0 ≤ d1 := by
+    have h := hd1
+    dsimp [d1, pR, nR, t1] at *
+    exact_mod_cast (le_of_lt h)
+  have hd2Z : 0 ≤ d2 := by
+    have h := hd2
+    dsimp [d2, pR, nR, t2] at *
+    exact_mod_cast (le_of_lt h)
+  have hA1R : (A1 : ℝ) = KR * t1 := by
+    simp [A1, KR, t1] <;> push_cast <;> ring
+  have hA2R : (A2 : ℝ) = KR * t2 := by
+    simp [A2, KR, t2] <;> push_cast <;> ring
+  have hd1R : (d1 : ℝ) = t1 ^ 2 - 4 * pR * nR := by
+    simp [d1, t1, pR, nR] <;> push_cast <;> ring
+  have hd2R : (d2 : ℝ) = t2 ^ 2 - 4 * pR * nR := by
+    simp [d2, t2, pR, nR] <;> push_cast <;> ring
+  have hdenR : (den : ℝ) = 2 * pR := by
+    simp [den, pR] <;> push_cast <;> ring
+  let k : ℕ := u2 - u1
+  have hk : u1 + k = u2 := by dsimp [k]; omega
+  have hkR : (k : ℝ) = t2 - t1 := by
+    dsimp [t1, t2]
+    push_cast
+    omega
+  have hShiftR :
+      (A2 : ℝ) - Real.sqrt (d2 : ℝ) ≥
+        (A1 : ℝ) - Real.sqrt (d1 : ℝ) - (k : ℝ) * (den : ℝ) := by
+    rw [hA1R, hA2R, hd1R, hd2R, hdenR, hkR]
+    exact hReal
+  have hFloor :
+      floorLinSqrt A2 d2 den ≥ floorLinSqrt A1 d1 den - k := by
+    have hFloor' :=
+      floorLinSqrt_shift_ge A2 d2 A1 d1 den (-k) hd2Z hd1Z hDen
+        (by linarith [hShiftR])
+    exact_mod_cast hFloor'
+  change
+    floorLinSqrt A2 d2 den - (N.c2 : ℤ) + (u2 : ℤ) ≥
+      floorLinSqrt A1 d1 den - (N.c2 : ℤ) + (u1 : ℤ)
+  omega
+
+
 end Sladkey
 end DirichletDivisor
