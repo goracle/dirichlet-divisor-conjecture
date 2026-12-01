@@ -126,7 +126,7 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
       (hUbound : ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
         ((postStrip n N).Ufloor n v).toNat ≤ (postStrip n N).w) :
       WeightedRunCertificate n C (fuel + 1) N
-  | branch {fuel : ℕ} {N L R : Node}
+  | branch {fuel : ℕ} {N : Node} (L R : Node)
       (hInv : WeightedRunInvariant n N)
       (hstep : ∃ k, step n C N = .branch k L R)
       (hBranch :
@@ -240,7 +240,7 @@ theorem weightedRun_eq_regionSpec_of_certificate
                 Node.weightedRegionSpec n (postStrip n N) := by
                   rw [hFallback]
             _ = Node.weightedRegionSpec n N := hStrip.symm
-      | branch hInv hstep hBranch hLeft hRight =>
+      | branch L R hInv hstep hBranch hLeft hRight =>
           rcases hstep with ⟨k, hstep⟩
           have hStrip :=
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
@@ -250,18 +250,18 @@ theorem weightedRun_eq_regionSpec_of_certificate
               weightedRun n C (fuel + 1) N =
                 weightedStripContribution n N +
                   weightedBranchPolygon n (postStrip n N) +
-                  weightedRun n C fuel _ + weightedRun n C fuel _ := by
+                  weightedRun n C fuel L + weightedRun n C fuel R := by
             simp [weightedRun, hstep]
           calc
             weightedRun n C (fuel + 1) N =
                 weightedStripContribution n N +
                   weightedBranchPolygon n (postStrip n N) +
-                  weightedRun n C fuel _ + weightedRun n C fuel _ := hRun
+                  weightedRun n C fuel L + weightedRun n C fuel R := hRun
             _ = weightedStripContribution n N +
                   weightedBranchPolygon n (postStrip n N) +
                   Node.weightedRegionSpec n _ +
                   Node.weightedRegionSpec n _ := by
-                    rw [ih _ hLeft, ih _ hRight]
+                    rw [ih L hLeft, ih R hRight]
             _ = Node.weightedRegionSpec n N := by
                   rw [hStrip, hBranch]
                   ring
