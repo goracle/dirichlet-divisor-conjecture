@@ -613,6 +613,25 @@ def weightedTopPoint (n xMin c2 a2 u v : ℕ) : ℤ :=
   (n : ℤ) + 1 -
     (r0 + (u : ℤ)) * (s0 - (a2 : ℤ) * (u : ℤ) + (v : ℤ))
 
+
+
+/-- First original coordinate in the affine coordinates of the top polygon. -/
+def weightedTopX (xMin u : ℕ) : ℤ :=
+  (xMin : ℤ) - 1 + (u : ℤ)
+
+/-- Second original coordinate in the affine coordinates of the top polygon. -/
+def weightedTopY (xMin c2 a2 u v : ℕ) : ℤ :=
+  (c2 : ℤ) - (a2 : ℤ) * ((xMin : ℤ) - 1) -
+    (a2 : ℤ) * (u : ℤ) + (v : ℤ)
+
+/-- The top-polygon local summand is the original product weight n+1-x*y. -/
+theorem weightedTopPoint_eq_productWeight
+    (n xMin c2 a2 u v : ℕ) :
+    weightedTopPoint n xMin c2 a2 u v =
+      (n : ℤ) + 1 - weightedTopX xMin u * weightedTopY xMin c2 a2 u v := by
+  simp [weightedTopPoint, weightedTopX, weightedTopY]
+  ring
+
 /-- Apply the top-polygon quadratic weight to an arbitrary six-moment tuple. -/
 def weightedTopMomentValue
     (n xMin c2 a2 : ℕ) (M : Moment6) : ℤ :=
@@ -735,6 +754,30 @@ theorem weightedTopM_eq_signed_triMomentSums
   simp only [weightedTopMomentValue_eq_triMomentSums]
 
 
+
+
+/--
+The top-level moment polygon formula, written as signed sums of the
+original product weights in its affine lattice coordinates.
+-/
+theorem weightedTopM_eq_signed_productWeightSums
+    (n xMin c2 a2 c4 c5 x5 : ℕ) :
+    weightedTopM n xMin c2 a2 c4 c5 x5 =
+      triSum (c4 - c2 - xMin) 0
+          (fun u v => (n : ℤ) + 1 -
+            weightedTopX xMin u * weightedTopY xMin c2 a2 u v) -
+        triSum (c4 - c2 - x5) (x5 - xMin)
+          (fun u v => (n : ℤ) + 1 -
+            weightedTopX xMin u * weightedTopY xMin c2 a2 u v) +
+        triSum (c5 - c2 - x5) (x5 - xMin)
+          (fun u v => (n : ℤ) + 1 -
+            weightedTopX xMin u * weightedTopY xMin c2 a2 u v) := by
+  rw [weightedTopM_eq_signed_triMomentSums]
+  congr 1 <;> apply congrArg (triSum _ _)
+  all_goals
+    apply congrArg
+    funext u v
+    exact (weightedTopPoint_eq_productWeight n xMin c2 a2 u v).symm
 /--
 The bounded top-level Farey loop.  The five recursive arguments after
 `fuel` are the current `(a₂,x₂,y₂,c₂)) state from Python.  The next
