@@ -152,10 +152,8 @@ theorem rootLoopFullSum_upper
     dsimp [Rhead, cHead]
     exact h
   have hHeadEmitted : Rhead ≤ Rfull := by
-    apply rootLoop_head_range_emitted n Rhead t hn
+    exact rootLoop_head_range_emitted n Rhead t hn
       (by linarith [ht20000]) hHeadSpec.2.1
-    dsimp [Rhead]
-    exact hHeadSpec.2.1
   have hfullBound : (Rfull : ℝ) ≤ t :=
     rootLoopLastRoot_le_t n t hn ht hn16
 
