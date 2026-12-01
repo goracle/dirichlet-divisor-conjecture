@@ -1588,11 +1588,14 @@ private theorem weightedTop_triSum_eq_rows
             apply Finset.sum_congr rfl
             intro v hv
             have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+            have hvL : v ≤ L := (Finset.mem_Icc.mp hv).2
             have hshift := weightedTop_sum_range_shift
               (d + 1) (L - (v - 1)) (by omega)
               (fun u => f u v)
             have hupper :
-                d + 1 + (L - (v - 1)) - 1 = d + L - v + 1 := by omega
+                d + 1 + (L - (v - 1)) - 1 = d + L - v + 1 := by
+              have hvsub : v - 1 + 1 = v := Nat.sub_add_cancel (by omega)
+              omega
             have hshift' :
                 (∑ r ∈ Finset.range (L - (v - 1)), f (d + r + 1) v) =
                   ∑ u ∈ Finset.Icc (d + 1) (d + L - v + 1), f u v := by
@@ -1622,7 +1625,7 @@ triangle in the original local (u,v)-coordinates.
 -/
 theorem weightedPolygonN_eq_two_triangle_region
     (n : ℕ) (N : Node) (u4 v4 u5 v5 : ℕ)
-    (hu5 : 1 < u5)
+    (hu5 : 1 ≤ u5)
     (hu5v6 : u5 ≤ u4 + v4) :
     weightedPolygonN n N (polygonNMoments u4 v4 u5 v5) =
       (∑ u ∈ Finset.Icc (1 : ℕ) (u5 - 1),
@@ -1672,13 +1675,17 @@ theorem weightedPolygonN_eq_two_triangle_region
       (∑ u ∈ Finset.Icc (1 : ℕ) (u5 - 1), col6 u) +
         (∑ u ∈ Finset.Icc u5 (v6 - 1), col6 u) =
       ∑ u ∈ Finset.Icc (1 : ℕ) (v6 - 1), col6 u := by
-    have hstart : (u5 - 1) + 1 = u5 :=
-      Nat.sub_add_cancel (by omega)
-    have hend : (u5 - 1) + (v6 - u5) = v6 - 1 := by omega
-    have h := weightedTop_sum_Icc_concat 1 (u5 - 1) (v6 - u5)
-      (by omega) col6
-    rw [hstart, hend] at h
-    exact h
+    by_cases hu5one : u5 = 1
+    · subst u5
+      simp
+    · have hu5m : 1 ≤ u5 - 1 := by omega
+      have hstart : (u5 - 1) + 1 = u5 :=
+        Nat.sub_add_cancel (by omega)
+      have hend : (u5 - 1) + (v6 - u5) = v6 - 1 := by omega
+      have h := weightedTop_sum_Icc_concat 1 (u5 - 1) (v6 - u5)
+        hu5m col6
+      rw [hstart, hend] at h
+      exact h
   have hsigned :
       weightedPolygonN n N (polygonNMoments u4 v4 u5 v5) =
         triSum (v6 - 1) 0 f -
@@ -1688,7 +1695,6 @@ theorem weightedPolygonN_eq_two_triangle_region
       weightedPolygonN_eq_signed_triMomentSums n N u4 v4 u5 v5
   rw [hsigned, hL0, hL1, hL2, ← hsplit]
   simp [col6, col7, v6, u7, f]
-  ring
 
 
 /-- The two-triangle description of N is a sum of the original product weights. -/
