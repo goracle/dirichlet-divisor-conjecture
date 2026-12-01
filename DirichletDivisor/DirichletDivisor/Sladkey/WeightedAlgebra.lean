@@ -123,6 +123,42 @@ theorem weightedCoordinates_inverse (N : Node) (u v : ℕ) :
   · simp only [weightedX, weightedY, Node.tt, Node.ss]
     linear_combination ((v : ℤ) + (N.c2 : ℤ)) * hdet
 
+
+/-- The map from local coordinates to original product coordinates is injective. -/
+theorem weightedCoordinates_injective (N : Node) :
+    Function.Injective
+      (fun p : ℕ × ℕ => (N.weightedX p.1 p.2, N.weightedY p.1 p.2)) := by
+  intro p q hpq
+  have hXp := (N.weightedCoordinates_inverse p.1 p.2).1
+  have hYp := (N.weightedCoordinates_inverse p.1 p.2).2
+  have hXq := (N.weightedCoordinates_inverse q.1 q.2).1
+  have hYq := (N.weightedCoordinates_inverse q.1 q.2).2
+  have hX : N.weightedX p.1 p.2 = N.weightedX q.1 q.2 :=
+    congrArg Prod.fst hpq
+  have hY : N.weightedY p.1 p.2 = N.weightedY q.1 q.2 :=
+    congrArg Prod.snd hpq
+  have ht : N.tt p.1 = N.tt q.1 := by
+    calc
+      N.tt p.1 =
+          (N.F.a1 : ℤ) * N.weightedX p.1 p.2 +
+            (N.F.b1 : ℤ) * N.weightedY p.1 p.2 := hXp.symm
+      _ = (N.F.a1 : ℤ) * N.weightedX q.1 q.2 +
+            (N.F.b1 : ℤ) * N.weightedY q.1 q.2 := by rw [hX, hY]
+      _ = N.tt q.1 := hXq
+  have hs : N.ss p.2 = N.ss q.2 := by
+    calc
+      N.ss p.2 =
+          (N.F.a2 : ℤ) * N.weightedX p.1 p.2 +
+            (N.F.b2 : ℤ) * N.weightedY p.1 p.2 := hYp.symm
+      _ = (N.F.a2 : ℤ) * N.weightedX q.1 q.2 +
+            (N.F.b2 : ℤ) * N.weightedY q.1 q.2 := by rw [hX, hY]
+      _ = N.ss q.2 := hYq
+  apply Prod.ext
+  · simp only [Node.tt] at ht
+    omega
+  · simp only [Node.ss] at hs
+    omega
+
 end Node
 
 /-- The quadratic summand in the local Farey coordinates. -/
