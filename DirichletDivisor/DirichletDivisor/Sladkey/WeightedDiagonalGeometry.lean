@@ -549,5 +549,62 @@ theorem weightedBranchCover_of_diagonal_boundaries
       exact (hNotCut (le_trans hv0v hVcut')).elim
     exact Or.inr ⟨huRight, hVcut, hsum⟩
 
+
+
+/--
+Fully assembled conditional branch correctness from the diagonal geometry.
+The weighted polygon and child-sum algebra are the existing theorems in
+WeightedTop; this wrapper supplies their three geometric hypotheses from
+the explicit diagonal boundary and vertex inequalities.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_diagonal_geometry
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hv5h : v5 ≤ N.h)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTopBase : (n : ℤ) < N.H 1 N.h)
+    (hRightBase : (n : ℤ) < N.H N.w 1)
+    (hLeftCoverVertex :
+      (N.F.D : ℤ) *
+          (((1 : ℕ) : ℤ) + N.c1 + ((u4 : ℕ) : ℤ) + N.c1) ≤
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          (((N.h + 1 : ℕ) : ℤ) + N.c1 + N.c2))
+    (hRightCoverVertex :
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          (((N.w + 1 : ℕ) : ℤ) + N.c1 + N.c2) ≤
+        2 * (N.F.D : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1))
+    (hLeftPolyVertex :
+      2 * (N.F.D : ℤ) * ((u4 : ℤ) + N.c1) -
+          (N.F.D : ℤ) ≤
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((u4 + v4 : ℕ) : ℤ) +
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((N.c1 : ℤ) + N.c2))
+    (hRightPolyVertex :
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((u4 + 1 + v5 : ℕ) : ℤ) +
+        ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+          ((N.c1 : ℤ) + N.c2) ≤
+        2 * (N.F.D : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1)) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  apply weightedRegionSpec_eq_polygon_add_children_of_geometry
+    n N u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hv5h
+  · exact weightedBranchCover_of_diagonal_boundaries n N u4 v5
+      hu4 hv5 (by omega) hu7w hv5h hV5 hp hI hBox hBox'
+      hTopBase hRightBase hLeftCoverVertex hRightCoverVertex
+  · exact weightedPolyLeft_of_diagonal_vertex n N u4 v4
+      hu4 hv4 hv6h (by omega) hV4 hp hI hBox' hLeftPolyVertex
+  · exact weightedPolyRight_of_diagonal_vertex n N u4 v5
+      hu4 hv5 hu7w hv5h hV5 hp hq hI hBox hBox' hRightPolyVertex
+
 end Sladkey
 end DirichletDivisor
