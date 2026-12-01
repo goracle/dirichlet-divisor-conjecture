@@ -1605,7 +1605,7 @@ theorem weightedBranchContributions_eq_parentStrips
       (∑ u ∈ Finset.Icc (1 : ℕ) u4,
         ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + v4 - u),
           weightedPoint n N u v) +
-      (∑ u ∈ Finset.Icc (u4 + 1) (u4 + v4 + v5),
+      (∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5),
         ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + 1 + v5 - u),
           weightedPoint n N u v) +
       (∑ u ∈ Finset.Icc (1 : ℕ) u4,
@@ -1614,8 +1614,6 @@ theorem weightedBranchContributions_eq_parentStrips
       (∑ v ∈ Finset.Icc (1 : ℕ) v5,
         ∑ u ∈ Finset.Icc (u4 + 1 + v5 - v + 1) (N.w - v),
           weightedPoint n N u v) := by
-  have hv6pos : 0 < u4 + v4 := by omega
-  have hu7pos : 0 < u4 + 1 + v5 := by omega
   have hpoly :=
     weightedPolygonN_eq_two_triangle_region n N u4 v4 (u4 + 1) v5
       (by omega) (by omega)
