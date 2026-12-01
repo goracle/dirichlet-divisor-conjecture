@@ -1582,5 +1582,58 @@ noncomputable def weightedEvaluateDefault (n : ℕ) : ℤ :=
     weightedEvaluate 0 C1 C2 = 0 := by
   simp [weightedEvaluate]
 
+
+/--
+At a genuine branch, the polygon contribution and the two child sums are
+exactly the three parent-coordinate strips they occupy.  This is the
+algebraic/reindexing part of the branch partition; the remaining geometric
+input is that these strips exhaust the points below the node hyperbola.
+-/
+theorem weightedBranchContributions_eq_parentStrips
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w) :
+    weightedPolygonN n N
+        (polygonNMoments u4 v4 (u4 + 1) v5) +
+      (∑ u ∈ Finset.Icc (1 : ℕ) u4,
+        ∑ v ∈ Finset.Icc (1 : ℕ) ((N.child1 u4 (u4 + v4)).h),
+          weightedPoint n (N.child1 u4 (u4 + v4)) u v) +
+      (∑ u ∈ Finset.Icc (1 : ℕ) ((N.child2 (u4 + 1 + v5) v5).w),
+        ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+          weightedPoint n (N.child2 (u4 + 1 + v5) v5) u v) =
+      (∑ u ∈ Finset.Icc (1 : ℕ) u4,
+        ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + v4 - u),
+          weightedPoint n N u v) +
+      (∑ u ∈ Finset.Icc (u4 + 1) (u4 + v4 + v5),
+        ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + 1 + v5 - u),
+          weightedPoint n N u v) +
+      (∑ u ∈ Finset.Icc (1 : ℕ) u4,
+        ∑ v ∈ Finset.Icc (u4 + v4 - u + 1) (N.h - u),
+          weightedPoint n N u v) +
+      (∑ v ∈ Finset.Icc (1 : ℕ) v5,
+        ∑ u ∈ Finset.Icc (u4 + 1 + v5 - v + 1) (N.w - v),
+          weightedPoint n N u v) := by
+  have hv6pos : 0 < u4 + v4 := by omega
+  have hu7pos : 0 < u4 + 1 + v5 := by omega
+  have hpoly :=
+    weightedPolygonN_eq_two_triangle_region n N u4 v4 (u4 + 1) v5
+      (by omega) (by omega)
+  have hleft :=
+    weightedChild1_eq_parentStrip n N u4 (u4 + v4)
+      (by omega) (by omega)
+  have hright :=
+    weightedChild2_eq_parentStrip n N (u4 + 1 + v5) v5
+      hu7w (by omega)
+  have hchild1height :
+      (N.child1 u4 (u4 + v4)).h = N.h - (u4 + v4) := rfl
+  have hchild2width :
+      (N.child2 (u4 + 1 + v5) v5).w =
+        N.w - (u4 + 1 + v5) := rfl
+  rw [hpoly, hleft, hright, hchild1height, hchild2width]
+  simp [Nat.add_sub_cancel_left]
+  ring
+
+
 end Sladkey
 end DirichletDivisor
