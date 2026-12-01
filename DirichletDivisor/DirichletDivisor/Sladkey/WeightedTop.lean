@@ -713,7 +713,7 @@ private theorem weightedTop_interval_weight_sum
                 (x : ℤ) *
                   (∑ j ∈ Finset.Icc (1 : ℕ) m,
                     ((l + j : ℕ) : ℤ)) := by
-                  rw [← Finset.mul_sum, ← Finset.sum_sub_distrib]
+                  rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
           _ = _ := by
                 rw [weightedTop_sum_Icc_one_const, hs]
                 ring
@@ -976,6 +976,9 @@ theorem weightedS2_eq_diagonalSum
   let Q : ℕ := yMin + r - 1
   have hQ : r ≤ Q + 1 := by dsimp [Q]; omega
   have hnot : ¬ xMax < xMin := by omega
+  let s1 : ℕ := r * (r - 1) / 2
+  let s2 : ℕ := r * (r - 1) * (2 * r - 1) / 6
+  let s3 : ℕ := s1 * s1
   have hsumQ :
       (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) =
         (r : ℤ) * (Q : ℤ) - (r * (r - 1) / 2 : ℕ) :=
@@ -1026,6 +1029,20 @@ theorem weightedS2_eq_diagonalSum
               symm
               exact Int.mul_ediv_cancel_left _ (by norm_num)
       _ = _ := by rw [hsumPdouble]
+  have hsumQ' :
+      (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) =
+        (r : ℤ) * (Q : ℤ) - (s1 : ℤ) := by
+    simpa [s1] using hsumQ
+  have hsumX' :
+      (∑ k ∈ Finset.range r,
+        ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+          (((Q - k : ℕ) : ℤ) + 1)) =
+        (xMin : ℤ) * ((Q : ℤ) ^ 2 + (Q : ℤ)) * (r : ℤ) +
+          ((Q : ℤ) ^ 2 + (Q : ℤ) -
+            (xMin : ℤ) * (2 * (Q : ℤ) + 1)) * (s1 : ℤ) +
+          ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) * (s2 : ℤ) +
+          (s3 : ℤ) := by
+    simpa [s1, s2, s3] using hsumX
   have hform :
       weightedS2 n xMin xMax yMin =
         ((n : ℤ) + 1) *
@@ -1033,9 +1050,20 @@ theorem weightedS2_eq_diagonalSum
           (∑ k ∈ Finset.range r,
             ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
               (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
-    simp [weightedS2, hnot, r, Q]
-    rw [← hsumQ, ← hsumX]
-    ring
+    change
+      ((n : ℤ) + 1) *
+          ((r : ℤ) * (Q : ℤ) - (s1 : ℤ)) -
+        (((xMin : ℤ) * ((Q : ℤ) ^ 2 + (Q : ℤ)) * (r : ℤ) +
+          ((Q : ℤ) ^ 2 + (Q : ℤ) -
+            (xMin : ℤ) * (2 * (Q : ℤ) + 1)) * (s1 : ℤ) +
+          ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) * (s2 : ℤ) +
+          (s3 : ℤ)) / 2) =
+        ((n : ℤ) + 1) *
+          (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) -
+          (∑ k ∈ Finset.range r,
+            ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+              (((Q - k : ℕ) : ℤ) + 1)) / 2
+    rw [← hsumQ', ← hsumX']
   have hcolumn :
       (∑ k ∈ Finset.range r,
         (((Q - k : ℕ) : ℤ) * ((n : ℤ) + 1) -
@@ -1080,7 +1108,8 @@ theorem weightedS2_eq_diagonalSum
           apply Finset.sum_congr rfl
           intro k hk
           rw [weightedTop_x_mul_p1_zero]
-          exact weightedS1_column_eq_sum n (xMin + k) (Q - k)
+          simpa only [sub_eq_add_neg] using
+            (weightedS1_column_eq_sum n (xMin + k) (Q - k))
 
 
 /-- Reindex a range of consecutive offsets as an inclusive interval. -/
@@ -1097,14 +1126,14 @@ private theorem weightedTop_sum_range_shift
       simp [he]
   | succ r ih =>
       rw [Finset.sum_range_succ]
-      by_cases hr : r = 0
-      · subst r
-        simp
-      · have hrpos : 0 < r := Nat.pos_of_ne_zero hr
-        have htop : a + (r + 1) - 1 = a + r := by omega
-        have hpre : a ≤ a + r := by omega
-        rw [htop, Finset.sum_Icc_succ_top hpre, ih]
-        simp
+      have htop : a + (r + 1) - 1 = a + r := by omega
+      rw [htop]
+      have hend : (a + r - 1) + 1 = a + r := by omega
+      rw [← hend]
+      rw [Finset.sum_Icc_succ_top
+        (show a ≤ (a + r - 1) + 1 by omega)]
+      rw [ih]
+      simp [hend]
 
 /-- Concatenate two adjacent inclusive intervals in a finite sum. -/
 private theorem weightedTop_sum_Icc_concat
@@ -1440,9 +1469,10 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
         ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
           (∑ _y ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
             (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) m, (y : ℤ)) := by
-              rw [← Finset.mul_sum, ← Finset.sum_sub_distrib]
+              rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
       _ = (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
             rw [hconst, ← hP]
+            ring
   have hbox :
       (∑ x ∈ Finset.Icc (1 : ℕ) m,
         ∑ y ∈ Finset.Icc (1 : ℕ) m,
@@ -2819,7 +2849,7 @@ theorem weightedTopM_eq_two_productStrips
       (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
         ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
             (c2 - a2 * x + (c5 - c2 - x)),
-          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) := by
   let L0 : ℕ := c4 - c2 - xMin
   let L1 : ℕ := c4 - c2 - x5
   let L2 : ℕ := c5 - c2 - x5
