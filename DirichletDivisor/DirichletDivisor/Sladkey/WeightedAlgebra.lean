@@ -96,16 +96,10 @@ theorem weightedCoordinates_inverse (N : Node) (u v : ℕ) :
       (N.F.a2 : ℤ) * N.F.b1 + 1 := by
     exact_mod_cast N.F.det
   constructor
-  · simp only [weightedX, weightedY]
-    rw [show (N.F.a1 : ℤ) * N.F.b2 -
-          (N.F.a2 : ℤ) * N.F.b1 = 1 by omega]
-    simp only [Node.tt, Node.ss]
-    ring
-  · simp only [weightedX, weightedY]
-    rw [show (N.F.a1 : ℤ) * N.F.b2 -
-          (N.F.a2 : ℤ) * N.F.b1 = 1 by omega]
-    simp only [Node.tt, Node.ss]
-    ring
+  · simp only [weightedX, weightedY, Node.tt, Node.ss]
+    linear_combination ((u : ℤ) + (N.c1 : ℤ)) * hdet
+  · simp only [weightedX, weightedY, Node.tt, Node.ss]
+    linear_combination ((v : ℤ) + (N.c2 : ℤ)) * hdet
 
 end Node
 
