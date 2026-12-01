@@ -2660,7 +2660,7 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
         intro v hv
         apply Finset.sum_congr rfl
         intro u hu
-        have hupper : u4 + v5 + 1 - v = u7 - v := by
+        have hupper : u4 + v5 - v + 1 = u7 - v := by
           dsimp [u7]
           omega
         simp [rightPrefix, f, hupper]
