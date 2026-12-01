@@ -126,12 +126,14 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
     _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
           ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
           calc
-            (∑ _y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
+            (∑ y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
                 (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) q, (y : ℤ)) =
               (∑ y ∈ Finset.Icc (1 : ℕ) q, (n : ℤ) + 1) -
                 (∑ y ∈ Finset.Icc (1 : ℕ) q, (x : ℤ) * (y : ℤ)) := by
-                  rw [Finset.mul_sum]
-            _ = _ := by rw [← Finset.sum_sub_distrib]
+                  rw [← Finset.mul_sum]
+            _ = _ := by
+                  symm
+                  exact Finset.sum_sub_distrib
 
 /--
 The initial-column contribution S1 is exactly the weighted sum over all
@@ -147,7 +149,8 @@ theorem weightedS1_eq_nestedSum (n xMin : ℕ) :
   apply Finset.sum_congr rfl
   intro x hx
   dsimp
-  exact weightedS1_column_eq_sum n x (n / x)
+  simpa only [Int.natCast_div] using
+    (weightedS1_column_eq_sum n x (n / x))
 
 
 
@@ -717,12 +720,12 @@ private theorem weightedTop_interval_weight_sum
           _ = (∑ j ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
                 (∑ j ∈ Finset.Icc (1 : ℕ) m,
                   (x : ℤ) * ((l + j : ℕ) : ℤ)) := by
-                  rw [Finset.sum_sub_distrib]
+                  exact Finset.sum_sub_distrib
           _ = (∑ j ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
                 (x : ℤ) *
                   (∑ j ∈ Finset.Icc (1 : ℕ) m,
                     ((l + j : ℕ) : ℤ)) := by
-                  rw [Finset.mul_sum]
+                  rw [← Finset.mul_sum]
           _ = _ := by
                 rw [weightedTop_sum_Icc_one_const, hs]
                 ring_nf
@@ -1059,7 +1062,6 @@ theorem weightedS2_eq_diagonalSum
               (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
     unfold weightedS2
     rw [if_neg hnot]
-    dsimp
     rw [← hsumQ', ← hsumX']
   have hcolumn :
       (∑ k ∈ Finset.range r,
@@ -1105,7 +1107,8 @@ theorem weightedS2_eq_diagonalSum
           apply Finset.sum_congr rfl
           intro k hk
           rw [weightedTop_x_mul_p1_zero]
-          exact weightedS1_column_eq_sum n (xMin + k) (Q - k)
+          simpa only [Int.natCast_div] using
+            (weightedS1_column_eq_sum n (xMin + k) (Q - k))
 
 
 /-- Reindex a range of consecutive offsets as an inclusive interval. -/
@@ -1491,9 +1494,9 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
             (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) m, (y : ℤ)) := by
               calc
                 _ = (∑ _y ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
-                      (∑ y ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * (y : ℤ)) := by
-                        rw [Finset.sum_sub_distrib]
-                _ = _ := by rw [Finset.mul_sum]
+                      (∑ y ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * (y : ℤ)) :=
+                        Finset.sum_sub_distrib
+                _ = _ := by rw [← Finset.mul_sum]
       _ = (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
             rw [hconst, ← hP]
             ring
@@ -1522,7 +1525,7 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
                         intro x hx
                         ring
                   _ = P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
-                        rw [Finset.mul_sum]
+                        rw [← Finset.mul_sum]
       _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
             rw [hP]
             ring_nf
@@ -2317,13 +2320,11 @@ theorem weightedTopM_eq_two_triangle_region
       triSum L0 0 f =
         ∑ u ∈ Finset.Icc (1 : ℕ) L0, col0 u := by
     rw [weightedTop_triSum_eq_columns]
-    simp [col0]
   have hL1 :
       triSum L1 d f =
         ∑ u ∈ Finset.Icc (d + 1) L0, col0 u := by
     rw [weightedTop_triSum_eq_columns]
     rw [hEnd]
-    simp [col0, L0]
   have hL2 :
       triSum L2 d f =
         ∑ u ∈ Finset.Icc (d + 1) (d + L2), col2 u := by
@@ -2828,7 +2829,6 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
             intro u hu
             have hupper : u4 + 1 + v5 - u = u4 + v5 + 1 - u := by omega
             rw [hupper]
-            rfl
       _ = _ := by
         rw [hRows]
         apply Finset.sum_congr rfl
@@ -2849,7 +2849,6 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
     have hfirst : u4 + 1 - 1 = u4 := by omega
     have hsecond : u4 + 1 + v5 - 1 = u4 + v5 := by omega
     rw [hTriangles, hfirst, hsecond, hPolyRightRows]
-    rfl
 
   calc
     Node.weightedRegionSpec n N =
@@ -2890,7 +2889,7 @@ theorem weightedTopM_eq_two_productStrips
     (hbase5 : ∀ x ∈ Finset.Icc x5 (c5 - c2 - 1),
       a2 * x ≤ c2) :
     weightedTopM n xMin c2 a2 c4 c5 x5 =
-      (∑ x ∈ Finset.Icc xMin (c4 - c2 - 1),
+      (∑ x ∈ Finset.Icc xMin (x5 - 1),
         ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
             (c2 - a2 * x + (c4 - c2 - x)),
           ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
@@ -2992,7 +2991,7 @@ theorem weightedTopM_eq_two_productStrips
         (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1), S5 x) := by
           rw [htotal]
           ring
-    _ = _ := by simp [S4, S5]
+    _ = _ := by rfl
 
 
 
