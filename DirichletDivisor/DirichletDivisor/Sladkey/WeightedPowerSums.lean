@@ -14,6 +14,12 @@ exact summation recurrences are available without side conditions about
 truncated natural-number division.
 -/
 
+theorem two_mul_choose_succ_two (q : ℕ) :
+    2 * (q + 1).choose 2 = q * (q + 1) := by
+  rw [Nat.choose_two_right]
+  rw [Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self (q + 1))]
+  simp
+
 /-- The first shifted power sum is exactly its finite definition. -/
 theorem weightedP1_eq_sum (q c : ℕ) :
     weightedP1 q c = ∑ j ∈ Finset.Icc 1 q, (j + c) := by
@@ -39,6 +45,7 @@ theorem weightedP2_eq_sum (q c : ℕ) :
       rw [Nat.choose_succ_succ' (q + 1) 1,
         Nat.choose_succ_succ' (q + 1) 2]
       simp only [Nat.choose_one_right]
+      rw [two_mul_choose_succ_two]
       ring
 
 /-- Integer-cast form of the first shifted power-sum identity. -/
