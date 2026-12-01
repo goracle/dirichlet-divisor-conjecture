@@ -1,0 +1,148 @@
+import DirichletDivisor.Sladkey.Recursion
+
+set_option linter.style.whitespace false
+
+namespace DirichletDivisor
+namespace Sladkey
+
+/-!
+# Exact weighted algebra for the Hoying/A078567 recursion
+
+This is the algebraic layer of `cuberoot/weighted_sladkey.py`.
+The region geometry and branch decisions are inherited from `Recursion.lean`;
+these definitions translate the six-moment formulas and the weighted local
+contributions.  The integer weight is `n + 1 - x*y`.
+-/
+
+/-- The six moments `(M00,M10,M01,M20,M11,M02)`. -/
+structure Moment6 where
+  m00 : ℤ
+  m10 : ℤ
+  m01 : ℤ
+  m20 : ℤ
+  m11 : ℤ
+  m02 : ℤ
+  deriving DecidableEq, Repr
+
+namespace Moment6
+
+def add (a b : Moment6) : Moment6 :=
+  ⟨a.m00 + b.m00, a.m10 + b.m10, a.m01 + b.m01,
+    a.m20 + b.m20, a.m11 + b.m11, a.m02 + b.m02⟩
+
+def sub (a b : Moment6) : Moment6 :=
+  ⟨a.m00 - b.m00, a.m10 - b.m10, a.m01 - b.m01,
+    a.m20 - b.m20, a.m11 - b.m11, a.m02 - b.m02⟩
+
+end Moment6
+
+/-- `p1(q,c) = sum_{j=1}^q (j+c)`, in the closed form used by Python. -/
+def weightedP1 (q c : ℕ) : ℕ :=
+  q * c + q * (q + 1) / 2
+
+/-- `p2(q,c) = sum_{j=1}^q (j+c)^2`, in the closed form used by Python. -/
+def weightedP2 (q c : ℕ) : ℕ :=
+  q * c * c + c * q * (q + 1) +
+    q * (q + 1) * (2 * q + 1) / 6
+
+/--
+Moments on `{(u,v): u=r+d, v=s, r,s≥1, r+s≤L+1}`.
+The formulas are the six closed forms in `tri_moments`.
+-/
+def triMoments (L d : ℕ) : Moment6 :=
+  let m00 : ℕ := L * (L + 1) / 2
+  let m10 : ℕ := L * (L + 1) * (L + 2) / 6
+  let m20 : ℕ := L * (L + 1) * (L + 1) * (L + 2) / 12
+  let m11 : ℕ := L * (L + 1) * (L + 2) * (L + 3) / 24
+  ⟨(m00 : ℤ),
+    ((m10 + d * m00 : ℕ) : ℤ),
+    (m10 : ℤ),
+    ((m20 + 2 * d * m10 + d * d * m00 : ℕ) : ℤ),
+    ((m11 + d * m10 : ℕ) : ℤ),
+    (m20 : ℤ)⟩
+
+/-- The signed shifted-triangle decomposition of Sladkey's polygon (N). -/
+def polygonNMoments (u4 v4 u5 v5 : ℕ) : Moment6 :=
+  let v6 := u4 + v4
+  let u7 := u5 + v5
+  let d := u5 - 1
+  (triMoments (v6 - 1) 0).sub (triMoments (v6 - u5) d) |>.add
+    (triMoments (u7 - u5) d)
+
+/-- The quadratic summand in the local Farey coordinates. -/
+def weightedPoint (n : ℕ) (N : Node) (u v : ℕ) : ℤ :=
+  let t : ℤ := (u : ℤ) + (N.c1 : ℤ)
+  let s : ℤ := (v : ℤ) + (N.c2 : ℤ)
+  let p : ℤ := (N.F.p : ℤ)
+  let q : ℤ := (N.F.q : ℤ)
+  let K : ℤ := (N.F.K : ℤ)
+  (n : ℤ) + 1 + q * t ^ 2 - K * t * s + p * s ^ 2
+
+/-- Weighted contribution of the complete first row `v=1`. -/
+def weightedRowV1 (n : ℕ) (N : Node) : ℤ :=
+  let w : ℤ := (N.w : ℤ)
+  let s : ℤ := (N.c2 : ℤ) + 1
+  let p : ℤ := (N.F.p : ℤ)
+  let q : ℤ := (N.F.q : ℤ)
+  let K : ℤ := (N.F.K : ℤ)
+  w * ((n : ℤ) + 1 + p * s ^ 2) +
+    q * (weightedP2 N.w N.c1 : ℤ) -
+      K * s * (weightedP1 N.w N.c1 : ℤ)
+
+/-- Weighted contribution of the complete first column `u=1`. -/
+def weightedColU1 (n : ℕ) (N : Node) : ℤ :=
+  let h : ℤ := (N.h : ℤ)
+  let t : ℤ := (N.c1 : ℤ) + 1
+  let p : ℤ := (N.F.p : ℤ)
+  let q : ℤ := (N.F.q : ℤ)
+  let K : ℤ := (N.F.K : ℤ)
+  h * ((n : ℤ) + 1 + q * t ^ 2) -
+    K * t * (weightedP1 N.h N.c2 : ℤ) +
+      p * (weightedP2 N.h N.c2 : ℤ)
+
+/--
+Weighted contribution of the polygon between the two recursive children.
+The input moments are `(M00,M10,M01,M20,M11,M02)`.
+-/
+def weightedPolygonN (n : ℕ) (N : Node) (M : Moment6) : ℤ :=
+  let c1 : ℤ := (N.c1 : ℤ)
+  let c2 : ℤ := (N.c2 : ℤ)
+  let p : ℤ := (N.F.p : ℤ)
+  let q : ℤ := (N.F.q : ℤ)
+  let K : ℤ := (N.F.K : ℤ)
+  ((n : ℤ) + 1) * M.m00 +
+    q * (M.m20 + 2 * c1 * M.m10 + c1 ^ 2 * M.m00) -
+    K * (M.m11 + c1 * M.m01 + c2 * M.m10 + c1 * c2 * M.m00) +
+    p * (M.m02 + 2 * c2 * M.m01 + c2 ^ 2 * M.m00)
+
+/-- Weighted contribution of the terminal columns of a node. -/
+def weightedTerminalColumns (n : ℕ) (N : Node) : ℤ :=
+  ∑ u ∈ Finset.Icc 1 N.w,
+    let q0 : ℕ := (N.Vfloor n u).toNat
+    let t : ℤ := (u : ℤ) + (N.c1 : ℤ)
+    let p : ℤ := (N.F.p : ℤ)
+    let q : ℤ := (N.F.q : ℤ)
+    let K : ℤ := (N.F.K : ℤ)
+    (q0 : ℤ) * ((n : ℤ) + 1 + q * t ^ 2) -
+      K * t * (weightedP1 q0 N.c2 : ℤ) +
+        p * (weightedP2 q0 N.c2 : ℤ)
+
+/-- Weighted contribution of the terminal rows of a node. -/
+def weightedTerminalRows (n : ℕ) (N : Node) : ℤ :=
+  ∑ v ∈ Finset.Icc 1 N.h,
+    let q0 : ℕ := (N.Ufloor n v).toNat
+    let s : ℤ := (v : ℤ) + (N.c2 : ℤ)
+    let p : ℤ := (N.F.p : ℤ)
+    let q : ℤ := (N.F.q : ℤ)
+    let K : ℤ := (N.F.K : ℤ)
+    (q0 : ℤ) * ((n : ℤ) + 1 + p * s ^ 2) +
+      q * (weightedP2 q0 N.c1 : ℤ) -
+        K * s * (weightedP1 q0 N.c1 : ℤ)
+
+/-- Exact smaller-axis weighted fallback, matching `weighted_fallback`. -/
+def weightedFallback (n : ℕ) (N : Node) : ℤ :=
+  if N.w ≤ N.h then weightedTerminalColumns n N
+  else weightedTerminalRows n N
+
+end Sladkey
+end DirichletDivisor
