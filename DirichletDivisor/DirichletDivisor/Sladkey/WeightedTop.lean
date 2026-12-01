@@ -1141,11 +1141,7 @@ private theorem weightedTop_sum_Icc_concat
       ∑ x ∈ Finset.Icc a (b + m), f x := by
   induction m with
   | zero =>
-      have he : Finset.Icc (b + 1) b = ∅ := by
-        ext x
-        simp [Finset.mem_Icc]
-        omega
-      simp [he]
+      simp
   | succ m ih =>
       by_cases hm : m = 0
       · subst m
@@ -1291,7 +1287,6 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
     have hEmpty : Finset.Icc (yMin + 1) yMin = ∅ := by
       ext y
       simp [Finset.mem_Icc]
-      omega
     simp [wt, hEmpty]
 
   have hS3 :
@@ -1310,7 +1305,14 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
     have hellLe : ell x ≤ n / x := by
       simpa [ell] using hline x hx
     by_cases hzero : ell x = 0
-    · simp [head, tail, full, wt, hzero]
+    · have hzero' : yMin + xMax - x = 0 := by
+        simpa [ell] using hzero
+      have hy0 : yMin = 0 := by omega
+      have hxMax : x = xMax := by omega
+      have hqzero : n / x = 0 := by
+        rw [hxMax, ← hyMin]
+        exact hy0
+      simp [head, tail, full, wt, hzero, hqzero]
     · have hellPos : 1 ≤ ell x := by omega
       have hconcat :=
         weightedTop_sum_Icc_concat 1 (ell x) (n / x - ell x)
@@ -1514,18 +1516,21 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
       _ = (∑ _x ∈ Finset.Icc (1 : ℕ) m,
               (m : ℤ) * ((n : ℤ) + 1)) -
             P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
-              rw [Finset.sum_sub_distrib]
-              congr 1
-              · rw [weightedTop_sum_Icc_one_const]
-                ring
-              · calc
-                  (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * P) =
-                      ∑ x ∈ Finset.Icc (1 : ℕ) m, P * (x : ℤ) := by
-                        apply Finset.sum_congr rfl
-                        intro x hx
-                        ring
-                  _ = P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
-                        rw [← Finset.mul_sum]
+              calc
+                _ = (∑ _x ∈ Finset.Icc (1 : ℕ) m,
+                      (m : ℤ) * ((n : ℤ) + 1)) -
+                    (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * P) :=
+                      Finset.sum_sub_distrib
+                _ = _ := by
+                  congr 1
+                  calc
+                    (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * P) =
+                        ∑ x ∈ Finset.Icc (1 : ℕ) m, P * (x : ℤ) := by
+                          apply Finset.sum_congr rfl
+                          intro x hx
+                          ring
+                    _ = P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
+                          rw [← Finset.mul_sum]
       _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
             rw [hP]
             ring_nf
@@ -2319,17 +2324,15 @@ theorem weightedTopM_eq_two_triangle_region
   have hL0 :
       triSum L0 0 f =
         ∑ u ∈ Finset.Icc (1 : ℕ) L0, col0 u := by
-    rw [weightedTop_triSum_eq_columns]
+    simpa [col0] using (weightedTop_triSum_eq_columns L0 0 f)
   have hL1 :
       triSum L1 d f =
         ∑ u ∈ Finset.Icc (d + 1) L0, col0 u := by
-    rw [weightedTop_triSum_eq_columns]
-    rw [hEnd]
+    simpa [col0, hEnd] using (weightedTop_triSum_eq_columns L1 d f)
   have hL2 :
       triSum L2 d f =
         ∑ u ∈ Finset.Icc (d + 1) (d + L2), col2 u := by
-    rw [weightedTop_triSum_eq_columns]
-    simp [col2]
+    simpa [col2] using (weightedTop_triSum_eq_columns L2 d f)
   have hsplit :
       (∑ u ∈ Finset.Icc (1 : ℕ) d, col0 u) +
         (∑ u ∈ Finset.Icc (d + 1) L0, col0 u) =
