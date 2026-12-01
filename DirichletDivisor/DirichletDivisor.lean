@@ -220,3 +220,4 @@ import DirichletDivisor.Sladkey.WeightedAlgebra
 import DirichletDivisor.Sladkey.WeightedRun
 import DirichletDivisor.Sladkey.WeightedTop
 import DirichletDivisor.Sladkey.WeightedTarget
+import DirichletDivisor.Sladkey.WeightedPowerSums
