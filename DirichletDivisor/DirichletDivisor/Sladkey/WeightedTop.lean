@@ -2063,6 +2063,102 @@ theorem weightedBranchContributions_eq_parentStrips
   ring
 
 
+/--
+After combining each polygon triangle with its corresponding child strip,
+a nondegenerate SR branch is exactly two complementary parent-coordinate
+wedges: the left wedge is summed by columns, the right wedge by rows.
+-/
+theorem weightedBranchContributions_eq_twoWedges
+    (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+    (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h)
+    (hu7w : u4 + 1 + v5 ≤ N.w) :
+    weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+      (∑ u ∈ Finset.Icc (1 : ℕ) ((N.child1 u4 (u4 + v4)).w),
+        ∑ v ∈ Finset.Icc (1 : ℕ) ((N.child1 u4 (u4 + v4)).h),
+          weightedPoint n (N.child1 u4 (u4 + v4)) u v) +
+      (∑ u ∈ Finset.Icc (1 : ℕ) ((N.child2 (u4 + 1 + v5) v5).w),
+        ∑ v ∈ Finset.Icc (1 : ℕ) ((N.child2 (u4 + 1 + v5) v5).h),
+          weightedPoint n (N.child2 (u4 + 1 + v5) v5) u v) =
+      (∑ u ∈ Finset.Icc (1 : ℕ) u4,
+        ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - u),
+          weightedPoint n N u v) +
+      (∑ v ∈ Finset.Icc (1 : ℕ) v5,
+        ∑ u ∈ Finset.Icc (u4 + 1) (N.w - v),
+          weightedPoint n N u v) := by
+  let f : ℕ → ℕ → ℤ := fun u v => weightedPoint n N u v
+  let A : ℤ :=
+    ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+      ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + v4 - u), f u v
+  let B : ℤ :=
+    ∑ u ∈ Finset.Icc (u4 + 1) (u4 + v5),
+      ∑ v ∈ Finset.Icc (1 : ℕ) (u4 + 1 + v5 - u), f u v
+  let C : ℤ :=
+    ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+      ∑ v ∈ Finset.Icc (u4 + v4 - u + 1) (N.h - u), f u v
+  let D : ℤ :=
+    ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+      ∑ u ∈ Finset.Icc (u4 + 1 + v5 - v + 1) (N.w - v), f u v
+  let leftWedge : ℤ :=
+    ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+      ∑ v ∈ Finset.Icc (1 : ℕ) (N.h - u), f u v
+  let rightWedge : ℤ :=
+    ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+      ∑ u ∈ Finset.Icc (u4 + 1) (N.w - v), f u v
+  have hbase :=
+    weightedBranchContributions_eq_parentStrips n N u4 v4 v5
+      hv4 hv5 hv6h hu7w
+  have hleft : A + C = leftWedge := by
+    dsimp [A, C, leftWedge, f]
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro u hu
+    have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+    have hu4 : u ≤ u4 := (Finset.mem_Icc.mp hu).2
+    have hb : u4 + v4 - u ≥ 1 := by omega
+    have hend : (u4 + v4 - u) + (N.h - (u4 + v4)) = N.h - u := by omega
+    have hconcat := weightedTop_sum_Icc_concat 1 (u4 + v4 - u)
+      (N.h - (u4 + v4)) (by omega) (fun v => weightedPoint n N u v)
+    simpa [hend] using hconcat
+  have hpolyRight :
+      B =
+        ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+          ∑ u ∈ Finset.Icc (u4 + 1) (u4 + 1 + v5 - v),
+            f u v := by
+    have hcols :
+        triSum v5 u4 f = B := by
+      simpa [B, f] using
+        (weightedTop_triSum_eq_columns v5 u4 f)
+    rw [← hcols, weightedTop_triSum_eq_rows]
+    apply Finset.sum_congr rfl
+    intro v hv
+    simp only [f]
+    congr 1
+    omega
+  have hright : B + D = rightWedge := by
+    dsimp [D, rightWedge, f]
+    rw [hpolyRight]
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro v hv
+    have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+    have hv5 : v ≤ v5 := (Finset.mem_Icc.mp hv).2
+    have hupper : u4 + 1 + v5 - v ≥ u4 + 1 := by omega
+    have hend :
+        (u4 + 1 + v5 - v) + (N.w - (u4 + 1 + v5)) = N.w - v := by omega
+    have hconcat := weightedTop_sum_Icc_concat (u4 + 1)
+      (u4 + 1 + v5 - v) (N.w - (u4 + 1 + v5))
+      (by omega) (fun u => weightedPoint n N u v)
+    simpa [hend] using hconcat
+  rw [weightedBranchContributions_eq_parentStrips n N u4 v4 v5
+    hv4 hv5 hv6h hu7w]
+  change A + B + C + D = leftWedge + rightWedge
+  calc
+    A + B + C + D = (A + C) + (B + D) := by ring
+    _ = leftWedge + rightWedge := by rw [hleft, hright]
+
+
+
 
 /--
 The top weighted polygon M is the sum of two original-coordinate strips.
