@@ -278,6 +278,108 @@ theorem weightedS3_eq_nestedSum
   intro x hx
   dsimp
   exact weightedS3_column_eq_sum n x (n / x) (a2 * (x2 - x) + y2)
+
+
+/-- First three power sums on the half-open natural range, in integer form. -/
+private theorem weightedTop_sum_range_id (r : ℕ) :
+    2 * (∑ k ∈ Finset.range r, (k : ℤ)) =
+      (r : ℤ) * ((r : ℤ) - 1) := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+      rw [Finset.sum_range_succ]
+      push_cast
+      linear_combination ih
+
+private theorem weightedTop_sum_range_sq (r : ℕ) :
+    6 * (∑ k ∈ Finset.range r, (k : ℤ) ^ 2) =
+      (r : ℤ) * ((r : ℤ) - 1) * (2 * (r : ℤ) - 1) := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+      rw [Finset.sum_range_succ]
+      push_cast
+      linear_combination ih
+
+private theorem weightedTop_sum_range_cube (r : ℕ) :
+    4 * (∑ k ∈ Finset.range r, (k : ℤ) ^ 3) =
+      (r : ℤ) ^ 2 * ((r : ℤ) - 1) ^ 2 := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+      rw [Finset.sum_range_succ]
+      push_cast
+      linear_combination ih
+
+private theorem weightedTop_sum_range_const (r : ℕ) (c : ℤ) :
+    (∑ _k ∈ Finset.range r, c) = (r : ℤ) * c := by
+  simp
+
+/-- Integer form of exact natural division, used for the power-sum formulas. -/
+private theorem weightedTop_natdiv_cast (x k : ℕ) (T : ℤ) (hk : 0 < k)
+    (h : (x : ℤ) = (k : ℤ) * T) : ((x / k : ℕ) : ℤ) = T := by
+  have hk' : (k : ℤ) ≠ 0 := by exact_mod_cast hk.ne'
+  have e : ((x / k : ℕ) : ℤ) = (x : ℤ) / (k : ℤ) := by
+    first
+      | exact Int.natCast_div x k
+      | exact Int.ofNat_ediv x k
+      | norm_cast
+  rw [e, h]
+  exact Int.mul_ediv_cancel_left T hk'
+
+/-- The natural first-power quotient in S2 is the first range power sum. -/
+private theorem weightedTop_s1_cast (r : ℕ) :
+    ((r * (r - 1) / 2 : ℕ) : ℤ) =
+      ∑ k ∈ Finset.range r, (k : ℤ) := by
+  by_cases hr : r = 0
+  · simp [hr]
+  · have hrpos : 0 < r := Nat.pos_of_ne_zero hr
+    have hprod :
+        (r * (r - 1) : ℕ) |> Int.ofNat =
+          2 * (∑ k ∈ Finset.range r, (k : ℤ)) := by
+      rw [Nat.cast_mul, Nat.cast_sub hrpos]
+      have hs := weightedTop_sum_range_id r
+      nlinarith
+    exact weightedTop_natdiv_cast (r * (r - 1)) 2
+      (∑ k ∈ Finset.range r, (k : ℤ)) (by norm_num) hprod
+
+/-- The natural second-power quotient in S2 is the second range power sum. -/
+private theorem weightedTop_s2_cast (r : ℕ) :
+    ((r * (r - 1) * (2 * r - 1) / 6 : ℕ) : ℤ) =
+      ∑ k ∈ Finset.range r, (k : ℤ) ^ 2 := by
+  by_cases hr : r = 0
+  · simp [hr]
+  · have hrpos : 0 < r := Nat.pos_of_ne_zero hr
+    have h2rpos : 0 < 2 * r := by omega
+    have hprod :
+        ((r * (r - 1) * (2 * r - 1) : ℕ) : ℤ) =
+          6 * (∑ k ∈ Finset.range r, (k : ℤ) ^ 2) := by
+      rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub hrpos, Nat.cast_sub h2rpos]
+      have hs := weightedTop_sum_range_sq r
+      nlinarith
+    exact weightedTop_natdiv_cast (r * (r - 1) * (2 * r - 1)) 6
+      (∑ k ∈ Finset.range r, (k : ℤ) ^ 2) (by norm_num) hprod
+
+/-- The cube sum equals the square of the first-power quotient in S2. -/
+private theorem weightedTop_s3_cast (r : ℕ) :
+    (((r * (r - 1) / 2) * (r * (r - 1) / 2) : ℕ) : ℤ) =
+      ∑ k ∈ Finset.range r, (k : ℤ) ^ 3 := by
+  let s1 : ℕ := r * (r - 1) / 2
+  have hs1 : (s1 : ℤ) = ∑ k ∈ Finset.range r, (k : ℤ) := by
+    simpa [s1] using weightedTop_s1_cast r
+  have hdouble : 2 * (s1 : ℤ) =
+      (r : ℤ) * ((r : ℤ) - 1) := by
+    rw [hs1]
+    exact weightedTop_sum_range_id r
+  have hcube : (s1 : ℤ) ^ 2 =
+      ∑ k ∈ Finset.range r, (k : ℤ) ^ 3 := by
+    have hc := weightedTop_sum_range_cube r
+    nlinarith
+  calc
+    (((r * (r - 1) / 2) * (r * (r - 1) / 2) : ℕ) : ℤ) =
+        (s1 : ℤ) ^ 2 := by simp [s1]
+    _ = ∑ k ∈ Finset.range r, (k : ℤ) ^ 3 := hcube
+
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
     (xMin c2 a2 c4 c5 x5 : ℕ) : Moment6 :=
