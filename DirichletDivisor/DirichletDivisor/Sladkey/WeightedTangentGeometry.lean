@@ -1630,5 +1630,158 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_and_lineageBounds
 
 
 
+/--
+Follow an actual left-child branch path through TreeSpan. At each visited
+node, TreeSpan supplies the two span boxes at its post-strip node.
+-/
+theorem leftPath_Box2_of_TreeSpan
+    (n C F m : ℕ) (N : ℕ → Node)
+    (hTree : TreeSpan n C F (N 0)) (hmF : m < F)
+    (hBranchL : ∀ j, j < m →
+      ∃ w R, step n C (N j) = .branch w (N (j + 1)) R)
+    (hBranchEnd : ∃ w L R, step n C (N m) = .branch w L R) :
+    ∀ j, j ≤ m → Box2 n (postStrip n (N j)) := by
+  have hTreeAt : ∀ j, j ≤ m → TreeSpan n C (F - j) (N j) := by
+    intro j
+    induction j with
+    | zero =>
+        intro _
+        simpa using hTree
+    | succ j ih =>
+        intro hj
+        have hjm : j < m := by omega
+        obtain ⟨w, R, hstep⟩ := hBranchL j hjm
+        have ht := ih (by omega)
+        have hfuel : F - j = (F - (j + 1)) + 1 := by omega
+        rw [hfuel] at ht
+        simp only [TreeSpan, hstep] at ht
+        exact ht.2.1
+  intro j hj
+  have hpositive : 0 < F - j := by omega
+  obtain ⟨f, hf⟩ := Nat.exists_eq_succ_of_ne_zero hpositive.ne'
+  have ht := hTreeAt j hj
+  rw [hf] at ht
+  obtain ⟨w, L, R, hstep⟩ := by
+    by_cases hjm : j < m
+    · obtain ⟨w, R, hstep⟩ := hBranchL j hjm
+      exact ⟨w, N (j + 1), R, hstep⟩
+    · have hjeq : j = m := by omega
+      subst j
+      exact hBranchEnd
+  simp only [TreeSpan, hstep] at ht
+  exact ht.1
+
+/--
+The symmetric actual right-child branch-path extraction from TreeSpan.
+-/
+theorem rightPath_Box2_of_TreeSpan
+    (n C F m : ℕ) (N : ℕ → Node)
+    (hTree : TreeSpan n C F (N 0)) (hmF : m < F)
+    (hBranchR : ∀ j, j < m →
+      ∃ w L, step n C (N j) = .branch w L (N (j + 1)))
+    (hBranchEnd : ∃ w L R, step n C (N m) = .branch w L R) :
+    ∀ j, j ≤ m → Box2 n (postStrip n (N j)) := by
+  have hTreeAt : ∀ j, j ≤ m → TreeSpan n C (F - j) (N j) := by
+    intro j
+    induction j with
+    | zero =>
+        intro _
+        simpa using hTree
+    | succ j ih =>
+        intro hj
+        have hjm : j < m := by omega
+        obtain ⟨w, L, hstep⟩ := hBranchR j hjm
+        have ht := ih (by omega)
+        have hfuel : F - j = (F - (j + 1)) + 1 := by omega
+        rw [hfuel] at ht
+        simp only [TreeSpan, hstep] at ht
+        exact ht.2.2
+  intro j hj
+  have hpositive : 0 < F - j := by omega
+  obtain ⟨f, hf⟩ := Nat.exists_eq_succ_of_ne_zero hpositive.ne'
+  have ht := hTreeAt j hj
+  rw [hf] at ht
+  obtain ⟨w, L, R, hstep⟩ := by
+    by_cases hjm : j < m
+    · obtain ⟨w, L, hstep⟩ := hBranchR j hjm
+      exact ⟨w, L, N (j + 1), hstep⟩
+    · have hjeq : j = m := by omega
+      subst j
+      exact hBranchEnd
+  simp only [TreeSpan, hstep] at ht
+  exact ht.1
+
+/--
+Complete branch correctness assuming the actual left/right recursion paths
+and TreeSpan certificates. The two box families are extracted from the
+recursion tree rather than supplied independently.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_treeSpines
+    (n C : ℕ) (N2 N : Node)
+    (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
+    (hκ : 25 * (N2.F.D : ℝ) ≤
+      Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+    (uR vR4 vR5 : ℕ) (huR : 0 < uR)
+    (hRawR : uR + N2.c1 = N2.u4Raw n)
+    (hV4R : (N2.Vfloor n uR).toNat = vR4)
+    (hV5R : (N2.Vfloor n (uR + 1)).toNat = vR5)
+    (NL NR : ℕ → Node) (mL mR jL jR FL FR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL0 : NL 0 = N2.child2 (uR + 1 + vR5) vR5)
+    (hNR0 : NR 0 = N2.child1 uR (uR + vR4))
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (hTreeL : TreeSpan n C FL (NL 0)) (hmFL : mL < FL)
+    (hBranchL : ∀ j, j < mL →
+      ∃ w R, step n C (NL j) = .branch w (NL (j + 1)) R)
+    (hBranchLEnd : ∃ w L R, step n C (NL mL) = .branch w L R)
+    (hTreeR : TreeSpan n C FR (NR 0)) (hmFR : mR < FR)
+    (hBranchR : ∀ j, j < mR →
+      ∃ w L, step n C (NR j) = .branch w L (NR (j + 1)))
+    (hBranchREnd : ∃ w L R, step n C (NR mR) = .branch w L R)
+    (hKLeft : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL 0).F.p : ℝ) * n)))
+    (hALeft : ∀ j, j ≤ mL → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL 0).F.p : ℝ) * n)) /
+          ((NL 0).F.p : ℝ)))
+    (hKRight : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR 0).F.q : ℝ) * n)))
+    (hARight : ∀ j, j ≤ mR → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR 0).F.q : ℝ) * n)) /
+          ((NR 0).F.q : ℝ)))
+    (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  have hBoxesL := leftPath_Box2_of_TreeSpan n C FL mL NL hTreeL hmFL
+    hBranchL hBranchLEnd
+  have hBoxesR := rightPath_Box2_of_TreeSpan n C FR mR NR hTreeR hmFR
+    hBranchR hBranchREnd
+  have hBoxL : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)) := by
+    intro j hj
+    exact (hBoxesL j hj).2
+  have hBoxR : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)) := by
+    intro j hj
+    exact (hBoxesR j hj).1
+  exact weightedRegionSpec_branch_eq_children_of_spines_and_lineageBounds
+    n N2 N hn hI2 hp2 hκ uR vR4 vR5 huR hRawR hV4R hV5R
+    NL NR mL mR jL jR SL SR hNL0 hNR0 hNL hjL hNR hjR
+    hBoxL hBoxR hKLeft hALeft hKRight hARight
+    u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+
+
+
 end Sladkey
 end DirichletDivisor
