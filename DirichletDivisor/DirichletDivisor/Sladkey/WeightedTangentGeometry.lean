@@ -1658,18 +1658,21 @@ theorem leftPath_Box2_of_TreeSpan
         exact ht.2.1
   intro j hj
   have hpositive : 0 < F - j := by omega
-  obtain ⟨f, hf⟩ := Nat.exists_eq_succ_of_ne_zero hpositive.ne'
   have ht := hTreeAt j hj
-  rw [hf] at ht
-  obtain ⟨w, L, R, hstep⟩ := by
-    by_cases hjm : j < m
-    · obtain ⟨w, R, hstep⟩ := hBranchL j hjm
-      exact ⟨w, N (j + 1), R, hstep⟩
-    · have hjeq : j = m := by omega
-      subst j
-      exact hBranchEnd
-  simp only [TreeSpan, hstep] at ht
-  exact ht.1
+  cases hfuel : F - j with
+  | zero =>
+      omega
+  | succ f =>
+      rw [hfuel] at ht
+      obtain ⟨w, L, R, hstep⟩ := by
+        by_cases hjm : j < m
+        · obtain ⟨w, R, hstep⟩ := hBranchL j hjm
+          exact ⟨w, N (j + 1), R, hstep⟩
+        · have hjeq : j = m := by omega
+          subst j
+          exact hBranchEnd
+      simp only [TreeSpan, hstep] at ht
+      exact ht.1
 
 /--
 The symmetric actual right-child branch-path extraction from TreeSpan.
@@ -1698,18 +1701,21 @@ theorem rightPath_Box2_of_TreeSpan
         exact ht.2.2
   intro j hj
   have hpositive : 0 < F - j := by omega
-  obtain ⟨f, hf⟩ := Nat.exists_eq_succ_of_ne_zero hpositive.ne'
   have ht := hTreeAt j hj
-  rw [hf] at ht
-  obtain ⟨w, L, R, hstep⟩ := by
-    by_cases hjm : j < m
-    · obtain ⟨w, L, hstep⟩ := hBranchR j hjm
-      exact ⟨w, L, N (j + 1), hstep⟩
-    · have hjeq : j = m := by omega
-      subst j
-      exact hBranchEnd
-  simp only [TreeSpan, hstep] at ht
-  exact ht.1
+  cases hfuel : F - j with
+  | zero =>
+      omega
+  | succ f =>
+      rw [hfuel] at ht
+      obtain ⟨w, L, R, hstep⟩ := by
+        by_cases hjm : j < m
+        · obtain ⟨w, L, hstep⟩ := hBranchR j hjm
+          exact ⟨w, L, N (j + 1), hstep⟩
+        · have hjeq : j = m := by omega
+          subst j
+          exact hBranchEnd
+      simp only [TreeSpan, hstep] at ht
+      exact ht.1
 
 /--
 Complete branch correctness assuming the actual left/right recursion paths
