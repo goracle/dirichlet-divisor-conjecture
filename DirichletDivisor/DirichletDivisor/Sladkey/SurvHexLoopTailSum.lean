@@ -5,7 +5,11 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
-/-- The actual emitted root range has length at most t. -/
+/--
+The actual emitted root range has length at most t. The loop's next candidate
+has square-root floor at most xmin, while every emitted candidate has it
+strictly above xmin. The cutoff xmin is at least t.
+-/
 theorem rootLoopLastRoot_le_t
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (hn16 : 16 ≤ n) :
@@ -58,30 +62,30 @@ theorem rootLoopLastRoot_le_t
     have hRbound : (R : ℝ) ≤ t := by linarith
     simpa [R] using hRbound
 
-/-- The full loop's tail, namely emitted indices with s+1 > t/10. -/
-def rootLoopTailRoots (n : ℕ) (t : ℝ) : Finset ℕ :=
+/-- The emitted tail after the split s+1 = t/11. -/
+def rootLoopTailRoots11 (n : ℕ) (t : ℝ) : Finset ℕ :=
   (Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n))).filter
-    (fun s => t / 10 < (s : ℝ) + 1)
+    (fun s => t / 11 < (s : ℝ) + 1)
 
 /--
-The sum of all tail-root work is at most 11t.  Each emitted tail root has
-one-step work at most 11; the exact root-loop cutoff gives at most t such roots.
+The sum of all tail-root work is at most 11t. Each emitted tail root has
+one-step work at most 11; there are at most t emitted roots in total.
 -/
-theorem rootLoop_tail_sum_le_11t
+theorem rootLoop_tail11_sum_le_11t
     (n : ℕ) (t : ℝ)
-    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (ht110 : 110 ≤ t)
+    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (ht132 : 132 ≤ t)
     (hn16 : 16 ≤ n) :
-    (∑ s ∈ rootLoopTailRoots n t,
+    (∑ s ∈ rootLoopTailRoots11 n t,
       ((run n 10 (Nat.sqrt n)
         (mkRoot s (rootLoopW n s) (rootLoopH n s)
           (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) ≤ 11 * t := by
   let R : ℕ := rootLoopLastRoot n (rootLoopXMin n)
-  let S : Finset ℕ := rootLoopTailRoots n t
+  let S : Finset ℕ := rootLoopTailRoots11 n t
   have hRbound : (R : ℝ) ≤ t := by
     simpa [R] using rootLoopLastRoot_le_t n t hn ht hn16
   have hsub : S ⊆ Finset.Icc 1 R := by
     intro s hs
-    exact (Finset.mem_filter.mp (by simpa [S, rootLoopTailRoots, R] using hs)).1
+    exact (Finset.mem_filter.mp (by simpa [S, rootLoopTailRoots11, R] using hs)).1
   have hcard : S.card ≤ R := by
     calc
       S.card ≤ (Finset.Icc 1 R).card := Finset.card_le_card hsub
@@ -94,7 +98,7 @@ theorem rootLoop_tail_sum_le_11t
     intro s hs
     have hmem := Finset.mem_filter.mp (by simpa [S] using hs)
     have hsIcc := Finset.mem_Icc.mp hmem.1
-    exact_mod_cast rootLoop_tail_work_le_11 n s t hn ht ht110
+    exact_mod_cast rootLoop_tail11_work_le_11 n s t hn ht ht132
       hsIcc.1 (by simpa [R] using hsIcc.2) hmem.2
   calc
     (∑ s ∈ S,
