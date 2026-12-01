@@ -1315,12 +1315,10 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
       have hqzero : n / x = 0 := by
         rw [hxMax, ← hyMin]
         exact hy0
-      have hxpos : 0 < x := by
-        have := (Finset.mem_Icc.mp hx).1
-        omega
-      have hqzeroZ : (n : ℤ) / (x : ℤ) = 0 := by
-        rw [← Int.natCast_div hxpos.ne']
+      have hqzeroCast : ((n / x : ℕ) : ℤ) = 0 := by
         exact_mod_cast hqzero
+      have hqzeroZ : (n : ℤ) / (x : ℤ) = 0 := by
+        simpa only [Int.natCast_div] using hqzeroCast
       simp [head, tail, full, wt, ell, hzero, hqzero, hqzeroZ]
     · have hellPos : 1 ≤ ell x := by omega
       have hconcat :=
@@ -1538,7 +1536,7 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
                     _ = P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
                           rw [Finset.mul_sum]
       _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
-            rw [← hP]
+            rw [weightedTop_sum_Icc_one_const, ← hP]
             ring_nf
   have htriCast :
       ((m * (m + 1) / 2 : ℕ) : ℤ) = P := by
