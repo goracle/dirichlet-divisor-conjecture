@@ -277,5 +277,59 @@ theorem no_second_strip_survival_wide
   linarith
 
 
+
+
+/--
+A child whose Farey parameter satisfies K_child <= 2D inherits the uniform
+0.4 bound from the parent's entry inequality 25D <= sqrt(n/D).
+-/
+theorem entry_K_le_of_parent_kappa
+    (n D K : ℕ) (hD : 0 < D) (hK : K ≤ 2 * D)
+    (hκ : 25 * (D : ℝ) ≤ Real.sqrt ((n : ℝ) / (D : ℝ))) :
+    (K : ℝ) ≤ (2 / 5 : ℝ) *
+      Real.sqrt (Real.sqrt ((D : ℝ) * n)) := by
+  let d : ℝ := (D : ℝ)
+  let s : ℝ := Real.sqrt ((n : ℝ) / d)
+  let Y : ℝ := Real.sqrt (Real.sqrt (d * n))
+  have hd : 0 < d := by dsimp [d]; exact_mod_cast hD
+  have hs2 : s ^ 2 = (n : ℝ) / d := by
+    dsimp [s]
+    exact Real.sq_sqrt (by positivity)
+  have hroot : Real.sqrt (d * n) = d * s := by
+    have hsq : d * n = (d * s) ^ 2 := by
+      rw [mul_pow, hs2]
+      field_simp
+    rw [hsq, Real.sqrt_sq (by positivity)]
+  have hY2 : Y ^ 2 = d * s := by
+    dsimp [Y]
+    rw [Real.sq_sqrt (Real.sqrt_nonneg (d * n)), hroot]
+  have hκ' : 25 * d ≤ s := by
+    dsimp [d, s] at *
+    exact hκ
+  have hmul : 25 * d ^ 2 ≤ Y ^ 2 := by
+    have hm := mul_le_mul_of_nonneg_left hκ' hd.le
+    rw [hY2]
+    nlinarith
+  have h5 : 5 * d ≤ Y := by
+    by_contra h
+    have hlt : Y < 5 * d := lt_of_not_ge h
+    have hsquare := mul_self_lt_mul_self (by positivity : 0 ≤ Y) hlt
+    nlinarith [hmul]
+  have hKcast : (K : ℝ) ≤ 2 * d := by
+    dsimp [d]
+    exact_mod_cast hK
+  dsimp [Y]
+  nlinarith [hKcast, h5]
+
+/-- The existing 0.1613 survival depth leaves the uniform 0.8 margin
+whenever X >= 5, including at the spine head j=0. -/
+theorem survival_depth_margin_wide
+    (X j : ℝ) (hX : 5 ≤ X)
+    (hj : j ≤ (1613 / 10000 : ℝ) * X) :
+    3 + j < (4 / 5 : ℝ) * X := by
+  norm_num
+  nlinarith
+
+
 end Sladkey
 end DirichletDivisor
