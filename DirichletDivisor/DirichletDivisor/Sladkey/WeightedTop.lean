@@ -153,6 +153,27 @@ private theorem weightedTop_two_mul_p1 (q c : ℕ) :
             rw [two_mul_choose_succ_two]
   exact_mod_cast hNat
 
+
+
+/-- Multiply the zero-shift first power sum by an arbitrary column index. -/
+private theorem weightedTop_x_mul_p1_zero (x q : ℕ) :
+    (x : ℤ) * (weightedP1 q 0 : ℤ) =
+      (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 := by
+  have htwo :
+      2 * ((x : ℤ) * (weightedP1 q 0 : ℤ)) =
+        (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) := by
+    calc
+      2 * ((x : ℤ) * (weightedP1 q 0 : ℤ)) =
+          (x : ℤ) * (2 * (weightedP1 q 0 : ℤ)) := by ring
+      _ = (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) := by
+        rw [weightedTop_two_mul_p1_zero]
+  calc
+    (x : ℤ) * (weightedP1 q 0 : ℤ) =
+        (2 * ((x : ℤ) * (weightedP1 q 0 : ℤ))) / 2 := by
+          symm
+          exact Int.mul_ediv_cancel_left _ (by norm_num)
+    _ = (x : ℤ) * (q : ℤ) * ((q : ℤ) + 1) / 2 := by rw [htwo]
+
 /-- The shifted first power sum on the interval from l+1 through q. -/
 private theorem weightedTop_p1_interval_twice (l q : ℕ) (hl : l ≤ q) :
     2 * (weightedP1 (q - l) l : ℤ) =
@@ -381,6 +402,76 @@ private theorem weightedTop_s3_cast (r : ℕ) :
     (((r * (r - 1) / 2) * (r * (r - 1) / 2) : ℕ) : ℤ) =
         (s1 : ℤ) ^ 2 := by simp [s1]
     _ = ∑ k ∈ Finset.range r, (k : ℤ) ^ 3 := hcube
+
+
+
+/-- Sum of the decreasing column heights Q, Q-1, ..., Q-r+1. -/
+private theorem weightedTop_sum_q (r Q : ℕ) (hQ : r ≤ Q + 1) :
+    (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) =
+      (r : ℤ) * (Q : ℤ) - (r * (r - 1) / 2 : ℕ) := by
+  have hs1 := weightedTop_s1_cast r
+  calc
+    (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) =
+        ∑ k ∈ Finset.range r, ((Q : ℤ) - (k : ℤ)) := by
+          apply Finset.sum_congr rfl
+          intro k hk
+          have hkQ : k ≤ Q := by
+            have hklt := Finset.mem_range.mp hk
+            omega
+          exact Nat.cast_sub hkQ
+    _ = (∑ _k ∈ Finset.range r, (Q : ℤ)) -
+          ∑ k ∈ Finset.range r, (k : ℤ) := by
+          rw [Finset.sum_sub_distrib]
+    _ = (r : ℤ) * (Q : ℤ) - (r * (r - 1) / 2 : ℕ) := by
+          rw [weightedTop_sum_range_const, hs1]
+
+/--
+The cubic weighted column factor expands in terms of the first three
+power sums of the range index.
+-/
+private theorem weightedTop_sum_xqq1 (r Q xMin : ℕ) (hQ : r ≤ Q + 1) :
+    (∑ k ∈ Finset.range r,
+      ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+        (((Q - k : ℕ) : ℤ) + 1)) =
+      (xMin : ℤ) * ((Q : ℤ) ^ 2 + (Q : ℤ)) * (r : ℤ) +
+        ((Q : ℤ) ^ 2 + (Q : ℤ) -
+          (xMin : ℤ) * (2 * (Q : ℤ) + 1)) *
+          (r * (r - 1) / 2 : ℕ) +
+        ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) *
+          (r * (r - 1) * (2 * r - 1) / 6 : ℕ) +
+        ((r * (r - 1) / 2) * (r * (r - 1) / 2) : ℕ) := by
+  have hs1 := weightedTop_s1_cast r
+  have hs2 := weightedTop_s2_cast r
+  have hs3 := weightedTop_s3_cast r
+  calc
+    (∑ k ∈ Finset.range r,
+      ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
+        (((Q - k : ℕ) : ℤ) + 1)) =
+      ∑ k ∈ Finset.range r,
+        ((xMin : ℤ) * ((Q : ℤ) ^ 2 + (Q : ℤ)) +
+          ((Q : ℤ) ^ 2 + (Q : ℤ) -
+            (xMin : ℤ) * (2 * (Q : ℤ) + 1)) * (k : ℤ) +
+          ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) * (k : ℤ) ^ 2 +
+          (k : ℤ) ^ 3) := by
+            apply Finset.sum_congr rfl
+            intro k hk
+            have hkQ : k ≤ Q := by
+              have hklt := Finset.mem_range.mp hk
+              omega
+            rw [Nat.cast_add, Nat.cast_sub hkQ]
+            push_cast
+            ring
+    _ = (∑ _k ∈ Finset.range r,
+          (xMin : ℤ) * ((Q : ℤ) ^ 2 + (Q : ℤ))) +
+        ((Q : ℤ) ^ 2 + (Q : ℤ) -
+          (xMin : ℤ) * (2 * (Q : ℤ) + 1)) *
+          (∑ k ∈ Finset.range r, (k : ℤ)) +
+        ((xMin : ℤ) - (2 * (Q : ℤ) + 1)) *
+          (∑ k ∈ Finset.range r, (k : ℤ) ^ 2) +
+        (∑ k ∈ Finset.range r, (k : ℤ) ^ 3) := by
+          simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
+    _ = _ := by
+          rw [weightedTop_sum_range_const, hs1, hs2, hs3]
 
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
