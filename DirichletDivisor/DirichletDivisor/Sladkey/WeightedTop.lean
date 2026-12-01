@@ -1220,7 +1220,7 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
     rw [weightedS3_eq_nestedSum]
     apply Finset.sum_congr rfl
     intro x hx
-    have hxle : x ≤ xMax := (Finset.mem_Icc.mp hx).2
+    have hxle : x ≤ xMax := by omega
     have hlower :
         1 * (xMax - x) + yMin + 1 = ell x + 1 := by
       dsimp [ell]
@@ -1232,13 +1232,14 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
     have hell : ell xMax = yMin := by
       dsimp [ell]
       omega
+    simp only [tail]
     rw [show n / xMax = yMin by exact hyMin.symm]
     rw [hell]
     have hEmpty : Finset.Icc (yMin + 1) yMin = ∅ := by
       ext y
       simp [Finset.mem_Icc]
       omega
-    simp [tail, wt, hEmpty]
+    simp [wt, hEmpty]
 
   have hS3 :
       weightedS3 n xMin xMax 1 yMin =
@@ -1253,18 +1254,19 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
   have hcolumns : ∀ x ∈ Finset.Icc xMin xMax,
       head x + tail x = full x := by
     intro x hx
-    have hellPos : 1 ≤ ell x := by
-      dsimp [ell]
-      omega
     have hellLe : ell x ≤ n / x := by
-      exact hline x hx
-    have hconcat :=
-      weightedTop_sum_Icc_concat 1 (ell x) (n / x - ell x)
-        hellPos (wt x)
-    have hEnd : ell x + (n / x - ell x) = n / x :=
-      Nat.add_sub_of_le hellLe
-    rw [hEnd] at hconcat
-    simpa [head, tail, full] using hconcat
+      simpa [ell] using hline x hx
+    by_cases hzero : ell x = 0
+    · have hqzero : n / x = 0 := by omega
+      simp [head, tail, full, wt, hzero, hqzero]
+    · have hellPos : 1 ≤ ell x := by omega
+      have hconcat :=
+        weightedTop_sum_Icc_concat 1 (ell x) (n / x - ell x)
+          hellPos (wt x)
+      have hEnd : ell x + (n / x - ell x) = n / x :=
+        Nat.add_sub_of_le hellLe
+      rw [hEnd] at hconcat
+      simpa [head, tail, full] using hconcat
 
   calc
     weightedS2 n xMin xMax yMin +
@@ -1295,7 +1297,7 @@ theorem weightedS1_add_weightedS2_add_weightedS3_eq_halfRegion
     (hyMin : yMin = n / xMax)
     (hline : ∀ x ∈ Finset.Icc xMin xMax,
       yMin + xMax - x ≤ n / x) :
-    weightedS1 n xMin + weightedS2 n xMin yMin yMin +
+    weightedS1 n xMin + weightedS2 n xMin xMax yMin +
         weightedS3 n xMin xMax 1 yMin =
       ∑ x ∈ Finset.Icc (1 : ℕ) xMax,
         ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
@@ -1308,7 +1310,6 @@ theorem weightedS1_add_weightedS2_add_weightedS3_eq_halfRegion
       weightedS1 n xMin =
         ∑ x ∈ Finset.Icc (1 : ℕ) (xMin - 1), full x := by
     rw [weightedS1_eq_nestedSum]
-    rfl
   have hMiddle :=
     weightedS2_add_weightedS3_eq_middleColumns
       n xMin xMax yMin (by omega) hxRange hyMin hline
@@ -1398,7 +1399,16 @@ theorem weightedS1_add_weightedS2_add_weightedS3_eq_sqrtHalfRegion
     n xMin (Nat.sqrt n) (n / Nat.sqrt n) hxMin hxMinMax rfl
     (fun x hx => weightedTop_diagonalLine_le_quotient n
       (Nat.sqrt n) (n / Nat.sqrt n) x
-      (by omega) (Finset.mem_Icc.mp hx).2 hroot rfl)
+      (by
+        exact Nat.lt_of_lt_of_le (by decide : 0 < (1 : ℕ))
+          (Finset.mem_Icc.mp hx).1)
+      (Finset.mem_Icc.mp hx).2 hroot rfl)
+
+/-- The diagonal-square weight removed when reflecting the half-region. -/
+def weightedDiagonalSquare (n : ℕ) : ℤ :=
+  let m := Nat.sqrt n
+  let tri : ℤ := ((m * (m + 1) / 2 : ℕ) : ℤ)
+  (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - tri ^ 2
 
 /-- The overlap of the half-hyperbola with its reflection is the square box. -/
 theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
@@ -1430,7 +1440,7 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
         ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
           (∑ _y ∈ Finset.Icc (1 : ℕ) m, (n : ℤ) + 1) -
             (x : ℤ) * (∑ y ∈ Finset.Icc (1 : ℕ) m, (y : ℤ)) := by
-              rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+              rw [← Finset.mul_sum, ← Finset.sum_sub_distrib]
       _ = (m : ℤ) * ((n : ℤ) + 1) - (x : ℤ) * P := by
             rw [hconst, ← hP]
   have hbox :
@@ -1449,7 +1459,8 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
             P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
               rw [Finset.sum_sub_distrib]
               congr 1
-              · rfl
+              · rw [weightedTop_sum_Icc_one_const]
+                ring
               · calc
                   (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ) * P) =
                       ∑ x ∈ Finset.Icc (1 : ℕ) m, P * (x : ℤ) := by
@@ -1457,10 +1468,10 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
                         intro x hx
                         ring
                   _ = P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
-                        rw [Finset.mul_sum]
+                        rw [← Finset.mul_sum]
       _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
             rw [hP]
-            ring
+            ring_nf
   rw [weightedDiagonalSquare, htri]
   simpa [m, P] using hbox.symm
 
@@ -1491,7 +1502,8 @@ private theorem weightedTop_triSum_eq_columns
           (by omega) (f (d + 1 + r))
         have hcomm : r + 1 + d = d + 1 + r := by omega
         rw [hcomm]
-        simpa [col, Nat.add_comm, hupper] using hinner
+        simpa [col, hupper, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+          using hinner
     _ = ∑ u ∈ Finset.Icc (d + 1) (d + L), col u := by
       have hshift :=
         weightedTop_sum_range_shift (d + 1) L (by omega) col
@@ -2351,12 +2363,6 @@ noncomputable def weightedHalfRegion (n C1 C2 : ℕ) : ℤ :=
     let xMin := min (C1 * ceilCubeRoot (2 * n)) xMax
     weightedS1 n xMin + weightedS2 n xMin xMax yMin +
       weightedTopLoop n xMin C2 (n + 1) 1 xMax yMin (xMax + yMin)
-
-/-- The diagonal-square weight removed when reflecting the half-region. -/
-def weightedDiagonalSquare (n : ℕ) : ℤ :=
-  let m := Nat.sqrt n
-  let tri : ℤ := ((m * (m + 1) / 2 : ℕ) : ℤ)
-  (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - tri ^ 2
 
 /--
 The full weighted A078567 evaluator translated from Python's `evaluate`.
