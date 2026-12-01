@@ -192,3 +192,5 @@ import DirichletDivisor.Sladkey.SurvSpineIter2
 import DirichletDivisor.Sladkey.SurvHexLam
 import DirichletDivisor.Sladkey.SurvHex
 import DirichletDivisor.Sladkey.SurvEntryDescent
+import DirichletDivisor.Sladkey.SurvHexAssembly
+import DirichletDivisor.Sladkey.SurvHexFinal
