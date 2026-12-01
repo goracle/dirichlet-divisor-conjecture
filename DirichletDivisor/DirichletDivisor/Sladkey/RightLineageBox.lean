@@ -101,9 +101,6 @@ theorem rootStart_gw_le'_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
     hY5 hC1 hC2 hW hwr N L w m h0 (fun j hj => hs j (by omega)) hbox
     (fun j h1 hj => hh j h1 (by omega))
 
-end Sladkey
-end DirichletDivisor
-
 /-- The original narrow-range statement, as a corollary of the wide one. -/
 theorem rootStart_gw_le' (n C : ℕ) (hn6 : 1000000 ≤ n)
     (s wr h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
