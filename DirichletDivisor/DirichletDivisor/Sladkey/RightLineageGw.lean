@@ -227,7 +227,7 @@ theorem leftStart_lineage_gw_le_and_K_bound
     (fun j => FireRow n (N j)) Rf hX5r (by rw [hs0def]; exact Real.sqrt_nonneg _)
     hs0sq.symm he0r.2 rfl rfl rfl hg0 hg0' hμ0 (fun _ j hj => hGAr j hj) hRf hk hk0 hsurv
     hfire hεf hεn hgstep hμf hμn
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ⟨?_, ?_⟩⟩
   · intro j hj
     exact key j hj
   · intro j hj
@@ -254,8 +254,7 @@ theorem leftStart_lineage_gw_le_and_K_bound
               k j := by rw [hKcast j hj, hkdef j]
           _ ≤ (1613 / 10000 : ℝ) * X := hsurvj
       have hmul := (div_le_iff₀ hq2).mp hratio
-      rw [hXy] at hmul
-      nlinarith
+      nlinarith [hXy, hmul]
   · intro j hj
     by_cases hj0 : j = 0
     · subst j
