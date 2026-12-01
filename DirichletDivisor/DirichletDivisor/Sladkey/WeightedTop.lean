@@ -1,6 +1,7 @@
 import DirichletDivisor.Sladkey.WeightedRun
 import DirichletDivisor.Sladkey.WeightedPowerSums
 import DirichletDivisor.Sladkey.WeightedTriMoments
+import DirichletDivisor.Sladkey.WeightedTerminalProofs
 import DirichletDivisor.Sladkey.SurvHexLoopModel
 
 set_option linter.style.whitespace false
