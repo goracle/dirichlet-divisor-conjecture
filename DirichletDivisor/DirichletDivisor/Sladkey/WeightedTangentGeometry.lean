@@ -1,3 +1,4 @@
+import DirichletDivisor.Sladkey.WeightedTop
 import DirichletDivisor.Sladkey.WeightedDiagonalGeometry
 
 set_option linter.style.whitespace false
@@ -205,7 +206,7 @@ theorem weightedVfloor_shift_antitone_of_tangent
       (A1 : ℝ) - Real.sqrt (d1 : ℝ) ≥
         (A2 : ℝ) - Real.sqrt (d2 : ℝ) + (k : ℝ) * (den : ℝ) := by
     rw [hA1R, hA2R, hd1R, hd2R, hdenR, hkR]
-    exact hReal
+    linarith [hReal]
   have hFloor :
       floorLinSqrt A1 d1 den ≥ floorLinSqrt A2 d2 den + k :=
     floorLinSqrt_shift_ge A1 d1 A2 d2 den k hd1Z hd2Z hDen hShiftR
@@ -997,7 +998,7 @@ theorem weightedRegionSpec_branch_eq_children_of_shifted_tangent
       hu4 hv4 hv5 hv6h hu7w hu4raw hV5 hp hI hBox hBox'
       hTopBase hRightBase
   · exact weightedPolyLeft_of_tangent n N u4 v4
-      hu4 hv4 hv6h (by omega) hu4raw hV4 hp hI hBox'
+      hu4 hv4 hv6h (by omega) (by omega) hV4 hp hI hBox'
   · exact weightedPolyRight_of_u4Raw n N u4 v5
       hu4 hv5 hu7w hv5h hu4raw hV5 hp hq hI hBox hBox'
 
