@@ -237,5 +237,39 @@ theorem triMoments_m11 (L d : ℕ) :
   apply mul_left_cancel₀ (show (24 : ℤ) ≠ 0 by norm_num)
   linear_combination Fz + 4 * (d : ℤ) * F1 - Fd
 
+
+/-- The six literal nested-sum moments of a shifted triangle. -/
+def triMomentSums (L d : ℕ) : Moment6 :=
+  ⟨triSum L d (fun _ _ => (1 : ℤ)),
+    triSum L d (fun u _ => (u : ℤ)),
+    triSum L d (fun _ v => (v : ℤ)),
+    triSum L d (fun u _ => (u : ℤ) ^ 2),
+    triSum L d (fun u v => (u : ℤ) * (v : ℤ)),
+    triSum L d (fun _ v => (v : ℤ) ^ 2)⟩
+
+/-- The closed triangle moment tuple is exactly its six literal sums. -/
+theorem triMoments_eq_triMomentSums (L d : ℕ) :
+    triMoments L d = triMomentSums L d := by
+  apply Moment6.ext
+  · exact triMoments_m00 L d
+  · exact triMoments_m10 L d
+  · exact triMoments_m01 L d
+  · exact triMoments_m20 L d
+  · exact triMoments_m11 L d
+  · exact triMoments_m02 L d
+
+/--
+The polygon moment formula is the signed sum of the three triangular
+moment tuples used by Python's polygon_N_moments.
+-/
+theorem polygonNMoments_eq_signed_triMomentSums
+    (u4 v4 u5 v5 : ℕ) :
+    polygonNMoments u4 v4 u5 v5 =
+      (triMomentSums (u4 + v4 - 1) 0).sub
+        (triMomentSums (u4 + v4 - u5) (u5 - 1)) |>.add
+        (triMomentSums (u5 + v5 - u5) (u5 - 1)) := by
+  simp [polygonNMoments, Moment6.sub, Moment6.add,
+    triMoments_eq_triMomentSums]
+
 end Sladkey
 end DirichletDivisor
