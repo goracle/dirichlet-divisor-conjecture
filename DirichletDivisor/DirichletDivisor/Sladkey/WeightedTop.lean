@@ -334,6 +334,158 @@ theorem weightedChild2_eq_parentStrip
 
 
 
+
+/--
+The filtered weighted region of the left child is exactly the parent
+hyperbola region on the corresponding upper-left diagonal strip.
+The hyperbola predicate is transported, not discarded.
+-/
+theorem weightedChild1Region_eq_parentFilteredStrip
+    (n : ℕ) (N : Node) (u4 v6 : ℕ)
+    (hv6h : v6 ≤ N.h) (hu4v6 : u4 ≤ v6) :
+    Node.weightedRegionSpec n (N.child1 u4 v6) =
+      ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+        ∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+  classical
+  have hH (u v : ℕ) :
+      (N.child1 u4 v6).H u v = N.H u (v + v6 - u) := by
+    calc
+      (N.child1 u4 v6).H u v =
+          (N.child1 u4 v6).weightedX u v *
+            (N.child1 u4 v6).weightedY u v :=
+        Node.H_eq_weightedX_mul_weightedY _ _ _
+      _ = N.weightedX u (v + v6 - u) *
+            N.weightedY u (v + v6 - u) := by
+              rw [Node.child1_weightedX, Node.child1_weightedY]
+      _ = N.H u (v + v6 - u) :=
+        (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
+  have hInner (u : ℕ) (hu : u ∈ Finset.Icc (1 : ℕ) u4) :
+      (∑ j ∈ Finset.Icc (1 : ℕ) (N.h - v6),
+        if (N.child1 u4 v6).H u j ≤ (n : ℤ) then
+          weightedPoint n (N.child1 u4 v6) u j else 0) =
+      ∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
+        if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+    have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+    have hu4 : u ≤ u4 := (Finset.mem_Icc.mp hu).2
+    have huv6 : u ≤ v6 := hu4.trans hu4v6
+    let l : ℕ := v6 - u
+    have harg (j : ℕ) : j + v6 - u = l + j := by
+      dsimp [l]
+      omega
+    calc
+      (∑ j ∈ Finset.Icc (1 : ℕ) (N.h - v6),
+        if (N.child1 u4 v6).H u j ≤ (n : ℤ) then
+          weightedPoint n (N.child1 u4 v6) u j else 0) =
+      ∑ j ∈ Finset.Icc (1 : ℕ) (N.h - v6),
+        if N.H u (l + j) ≤ (n : ℤ) then
+          weightedPoint n N u (l + j) else 0 := by
+            apply Finset.sum_congr rfl
+            intro j hj
+            rw [hH u j, Node.child1_weightedPoint, harg]
+      _ = ∑ v ∈ Finset.Icc (l + 1) (l + (N.h - v6)),
+            if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 :=
+        (weightedTop_sum_Icc_shift l (N.h - v6)
+          (fun v => if N.H u v ≤ (n : ℤ) then
+            weightedPoint n N u v else 0)).symm
+      _ = ∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
+            if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+              have hEnd : l + (N.h - v6) = N.h - u := by
+                dsimp [l]
+                omega
+              rw [hEnd]
+              simp [l]
+  calc
+    Node.weightedRegionSpec n (N.child1 u4 v6) =
+        ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+          ∑ j ∈ Finset.Icc (1 : ℕ) (N.h - v6),
+            if (N.child1 u4 v6).H u j ≤ (n : ℤ) then
+              weightedPoint n (N.child1 u4 v6) u j else 0 := by
+                rw [weightedRegionSpec_eq_columns]
+                simp only [Node.child1]
+    _ = ∑ u ∈ Finset.Icc (1 : ℕ) u4,
+          ∑ v ∈ Finset.Icc (v6 - u + 1) (N.h - u),
+            if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+              apply Finset.sum_congr rfl
+              intro u hu
+              exact hInner u hu
+
+/--
+The filtered weighted region of the right child is exactly the parent
+hyperbola region on the corresponding lower-right diagonal strip.
+-/
+theorem weightedChild2Region_eq_parentFilteredStrip
+    (n : ℕ) (N : Node) (u7 v5 : ℕ)
+    (hu7w : u7 ≤ N.w) (hv5u7 : v5 ≤ u7) :
+    Node.weightedRegionSpec n (N.child2 u7 v5) =
+      ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+        ∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
+          if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+  classical
+  have hH (u v : ℕ) :
+      (N.child2 u7 v5).H u v = N.H (u + u7 - v) v := by
+    calc
+      (N.child2 u7 v5).H u v =
+          (N.child2 u7 v5).weightedX u v *
+            (N.child2 u7 v5).weightedY u v :=
+        Node.H_eq_weightedX_mul_weightedY _ _ _
+      _ = N.weightedX (u + u7 - v) v *
+            N.weightedY (u + u7 - v) v := by
+              rw [Node.child2_weightedX, Node.child2_weightedY]
+      _ = N.H (u + u7 - v) v :=
+        (Node.H_eq_weightedX_mul_weightedY _ _ _).symm
+  have hInner (v : ℕ) (hv : v ∈ Finset.Icc (1 : ℕ) v5) :
+      (∑ j ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+        if (N.child2 u7 v5).H j v ≤ (n : ℤ) then
+          weightedPoint n (N.child2 u7 v5) j v else 0) =
+      ∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
+        if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+    have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+    have hv5 : v ≤ v5 := (Finset.mem_Icc.mp hv).2
+    have hvu7 : v ≤ u7 := hv5.trans hv5u7
+    let l : ℕ := u7 - v
+    have harg (j : ℕ) : j + u7 - v = l + j := by
+      dsimp [l]
+      omega
+    calc
+      (∑ j ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+        if (N.child2 u7 v5).H j v ≤ (n : ℤ) then
+          weightedPoint n (N.child2 u7 v5) j v else 0) =
+      ∑ j ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+        if N.H (l + j) v ≤ (n : ℤ) then
+          weightedPoint n N (l + j) v else 0 := by
+            apply Finset.sum_congr rfl
+            intro j hj
+            rw [hH j v, Node.child2_weightedPoint, harg]
+      _ = ∑ u ∈ Finset.Icc (l + 1) (l + (N.w - u7)),
+            if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 :=
+        (weightedTop_sum_Icc_shift l (N.w - u7)
+          (fun u => if N.H u v ≤ (n : ℤ) then
+            weightedPoint n N u v else 0)).symm
+      _ = ∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
+            if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+              have hEnd : l + (N.w - u7) = N.w - v := by
+                dsimp [l]
+                omega
+              rw [hEnd]
+              simp [l]
+  calc
+    Node.weightedRegionSpec n (N.child2 u7 v5) =
+        ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+          ∑ j ∈ Finset.Icc (1 : ℕ) (N.w - u7),
+            if (N.child2 u7 v5).H j v ≤ (n : ℤ) then
+              weightedPoint n (N.child2 u7 v5) j v else 0 := by
+                rw [weightedRegionSpec_eq_columns]
+                simp only [Node.child2]
+                rw [Finset.sum_comm]
+    _ = ∑ v ∈ Finset.Icc (1 : ℕ) v5,
+          ∑ u ∈ Finset.Icc (u7 - v + 1) (N.w - v),
+            if N.H u v ≤ (n : ℤ) then weightedPoint n N u v else 0 := by
+              apply Finset.sum_congr rfl
+              intro v hv
+              exact hInner v hv
+
+
 /--
 The weighted sum on an interval above a lower bound has the exact
 quadratic endpoint formula used in S3.
