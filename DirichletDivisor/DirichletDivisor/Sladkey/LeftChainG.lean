@@ -49,7 +49,11 @@ theorem rightStart_lineage_g_le_and_K_bound
     (∀ j, j ≤ M → gOf n (N j) ≤ 0) ∧
     (∀ j, j ≤ M →
       ((N j).F.K : ℝ) ≤ (2 / 5 : ℝ) *
-        Real.sqrt (Real.sqrt (((N 0).F.p : ℝ) * n))) := by
+        Real.sqrt (Real.sqrt (((N 0).F.p : ℝ) * n))) ∧
+    (∀ j, j ≤ M → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N 0).F.p : ℝ) * n)) /
+          ((N 0).F.p : ℝ))) := by
   have hn0 : 0 < n := by omega
   -- the entry: `N 0` is the right child of the post-strip node of `P`
   obtain ⟨v5, hv5, hu4, hR, -⟩ := step_branch_R_le n C P L0 R0 w0 hP
@@ -185,7 +189,7 @@ theorem rightStart_lineage_g_le_and_K_bound
     (fun j => FireCol n (N j)) Rf hX5r hθ0 hθ1 (by rw [hs0def]; exact Real.sqrt_nonneg _)
     hs0sq.symm hεr hg0 rfl rfl hμ0 hRf1 hRf2 hk hk0 hsurv
     hfire hεf hεn hgstep hμf hμn
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro j hj
     exact key j hj
   · intro j hj
@@ -214,6 +218,16 @@ theorem rightStart_lineage_g_le_and_K_bound
       have hmul := (div_le_iff₀ hp2).mp hratio
       rw [hXy] at hmul
       nlinarith
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      have hX5 : 5 ≤ X := by exact_mod_cast hX5r
+      norm_num
+      nlinarith
+    · have hj1 : 1 ≤ j := by omega
+      have hsurvj := hsurv j hj1 hj
+      have hX5 : 5 ≤ X := by exact_mod_cast hX5r
+      exact survival_depth_margin_wide X j hX5 hsurvj
 
 /-- Backwards-compatible scalar projection of the strengthened lineage theorem. -/
 theorem rightStart_lineage_g_le
