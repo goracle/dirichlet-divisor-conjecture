@@ -1025,7 +1025,7 @@ no-second-strip criterion. If the original column strip did not fire, the
 post-strip edge is outside immediately; if it did fire, eps1 has gained one.
 -/
 theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
-    (n : ℕ) (N : Node)
+    (n : ℕ) (N : Node) (j : ℕ)
     (hn : 0 < n) (hp : 0 < N.F.p) (hI : OffInv n N)
     (hUpper :
       (((postStrip n N).F.K : ℝ) * (((postStrip n N).c1 : ℝ) + 1) +
@@ -1033,13 +1033,13 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
           4 * ((postStrip n N).F.p : ℝ) * n)) /
         (2 * ((postStrip n N).F.p : ℝ)) >
       ((postStrip n N).h : ℝ) + (postStrip n N).c2)
-    (hg : -3 < gOf n (postStrip n N))
+    (hg : -3 - (j : ℝ) < gOf n (postStrip n N))
     (hρ :
       ((postStrip n N).F.K : ℝ) ≤
         (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
     (hA :
-      3 < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
           ((postStrip n N).F.p : ℝ)))
     (hemax : eps1 n (postStrip n N) ≤ 15 / 2) :
@@ -1074,8 +1074,8 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
   have hStrip := strip2_g_le n P hpP hIP.1 hH (by
     simpa [P] using hUpper)
   have hNoSecond :=
-    no_second_strip n P.F.p P.F.K (eps1 n P) 0 A (gOf n P)
-      hpP hn he1 hemax hρ hAeq (by linarith) hg hStrip
+    no_second_strip n P.F.p P.F.K (eps1 n P) (j : ℝ) A (gOf n P)
+      hpP hn he1 hemax hρ hAeq (by linarith) hA hg hStrip
   exact hNoSecond.elim
 
 /--
@@ -1084,7 +1084,7 @@ is unchanged by the subsequent column shift. If it fired, eps2 has gained
 one and a second row strip is forbidden by no_second_strip.
 -/
 theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
-    (n : ℕ) (N : Node) (hw : 0 < N.w)
+    (n : ℕ) (N : Node) (j : ℕ) (hw : 0 < N.w)
     (hn : 0 < n) (hq : 0 < N.F.q) (hI : OffInv n N)
     (hUpper :
       (((postStrip n N).F.K : ℝ) * (((postStrip n N).c2 : ℝ) + 1) +
@@ -1092,13 +1092,13 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
           4 * ((postStrip n N).F.q : ℝ) * n)) /
         (2 * ((postStrip n N).F.q : ℝ)) >
       ((postStrip n N).w : ℝ) + (postStrip n N).c1)
-    (hgw : -3 < gwOf n (postStrip n N))
+    (hgw : -3 - (j : ℝ) < gwOf n (postStrip n N))
     (hρ :
       ((postStrip n N).F.K : ℝ) ≤
         (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
     (hA :
-      3 < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
           ((postStrip n N).F.q : ℝ)))
     (hemax : eps2 n (postStrip n N) ≤ 15 / 2) :
@@ -1126,8 +1126,8 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
     have hStrip := strip1_gw_le n P hqP hIP.2 hH (by
       simpa [P] using hUpper)
     have hNoSecond :=
-      no_second_strip n P.F.q P.F.K (eps2 n P) 0 A (gwOf n P)
-        hqP hn he1 hemax hρ hAeq (by linarith) hgw hStrip
+      no_second_strip n P.F.q P.F.K (eps2 n P) (j : ℝ) A (gwOf n P)
+        hqP hn he1 hemax hρ hAeq (by linarith) hA hgw hStrip
     exact hNoSecond.elim
   · have hN1 : N1 = N := by
       dsimp [N1, strip1]
