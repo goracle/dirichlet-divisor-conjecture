@@ -90,7 +90,12 @@ theorem rootLoop_span_le_18_of_emitted_tail
   have hn0 : 0 < n := by
     have hnR : (0 : ℝ) < n := by rw [hn]; positivity
     exact_mod_cast hnR
-  have hWH := rootLoopWH_of_emitted n s (by omega : 16 ≤ n) hs hsR
+  have hn16 : 16 ≤ n := by
+    have hlarge : (110 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht110 3
+    have hnR : (16 : ℝ) ≤ (n : ℝ) := by rw [hn]; nlinarith [hlarge]
+    exact_mod_cast hnR
+  have hWH := rootLoopWH_of_emitted n s hn16 hs hsR
   have hA := root_A_bound n s (rootLoopW n s) (rootLoopH n s) hs hn0 hWH
   have hsLower : t / 11 < (s : ℝ) := by
     have h1 : t / 11 ≤ t / 10 - 1 := by nlinarith [ht110]
@@ -143,12 +148,8 @@ theorem rootLoop_tail_work_le_11
       have hn0 : 0 < n := by
         have hnR : (0 : ℝ) < n := by rw [hn]; positivity
         exact_mod_cast hnR
-      have hsqrt : 1 ≤ Nat.sqrt n := by
-        apply Nat.one_le_iff_ne_zero.mpr
-        intro h0
-        have := Nat.sqrt_eq_zero.mp h0
-        omega
-      exact hsqrt)
+      have hsqrtpos : 0 < Nat.sqrt n := Nat.sqrt_pos.2 hn0
+      omega)
     (rootLoop_span_le_18_of_emitted_tail n s t hn ht ht110 hs hsR hsTail)
 
 end Sladkey
