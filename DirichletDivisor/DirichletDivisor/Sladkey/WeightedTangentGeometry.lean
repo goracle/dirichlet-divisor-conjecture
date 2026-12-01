@@ -1,6 +1,7 @@
 import DirichletDivisor.Sladkey.Prop5Core
 import DirichletDivisor.Sladkey.LeftSpine
 import DirichletDivisor.Sladkey.RightSpine
+import DirichletDivisor.Sladkey.SpineStripSurvivalWide
 import DirichletDivisor.Sladkey.WeightedTop
 import DirichletDivisor.Sladkey.WeightedDiagonalGeometry
 
@@ -1298,18 +1299,18 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
     (hKL : ∀ j, j ≤ mL →
       ((NL j).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
     (hAL : ∀ j, j ≤ mL →
-      3 + (j : ℝ) < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
           ((NL j).F.p : ℝ)))
     (hKR : ∀ j, j ≤ mR →
       ((NR j).F.K : ℝ) ≤
-        (39 / 250 : ℝ) *
+        (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
     (hAR : ∀ j, j ≤ mR →
-      3 + (j : ℝ) < (92 / 100 : ℝ) *
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
           ((NR j).F.q : ℝ)))
     (u4 v4 v5 : ℕ)
@@ -1369,10 +1370,10 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
       weightedU_upperRoot_of_OffInv_BoxAt n (NR j) hqj hIj hBj
     simpa [UpperOKRow] using hUpper
   have hOneL :=
-    left_spine_one_strip n hn NL SL eL gL hupL hKL hAL
+    left_spine_one_strip_survival_wide n hn NL SL eL gL hupL hKL hAL
   have hChoiceL := hOneL jL hjL
   have hOneR :=
-    right_spine_one_strip n hn NR SR eR gwR hupR hKR hAR
+    right_spine_one_strip_survival_wide n hn NR SR eR gwR hupR hKR hAR
   have hChoiceR := hOneR jR hjR
   have hG : -3 - (jL : ℝ) < gOf n (postStrip n N) := by
     have h := left_g_lower n NL SL gL jL hjL
@@ -1397,21 +1398,21 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     · rw [if_neg hf]
       rcases hChoiceR.1 with he | he <;> linarith
   have hRhoP : ((postStrip n N).F.K : ℝ) ≤
-      (39 / 250 : ℝ) *
+      (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) := by
     rw [postStrip_F, hNL]
     exact hKL jL hjL
-  have hAp : 3 + (jL : ℝ) < (92 / 100 : ℝ) *
+  have hAp : 3 + (jL : ℝ) < (4 / 5 : ℝ) *
       (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
         ((postStrip n N).F.p : ℝ)) := by
     rw [postStrip_F, hNL]
     exact hAL jL hjL
   have hRhoQ : ((postStrip n N).F.K : ℝ) ≤
-      (39 / 250 : ℝ) *
+      (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) := by
     rw [postStrip_F, hNR]
     exact hKR jR hjR
-  have hAq : 3 + (jR : ℝ) < (92 / 100 : ℝ) *
+  have hAq : 3 + (jR : ℝ) < (4 / 5 : ℝ) *
       (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
         ((postStrip n N).F.q : ℝ)) := by
     rw [postStrip_F, hNR]
