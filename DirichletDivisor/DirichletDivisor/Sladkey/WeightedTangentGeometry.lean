@@ -242,7 +242,7 @@ theorem weightedU4Raw_tangent_bound
       N.F.D * (Nat.sqrt ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D)) ^ 2 ≤
           N.F.D * ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D) :=
         Nat.mul_le_mul_left _ hroot
-      _ = ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D) * N.F.D := by omega
+      _ = ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D) * N.F.D := by ring
       _ ≤ (N.F.K + 2 * N.F.p) ^ 2 * n := hdiv
   have hle : u + N.c1 ≤ N.u4Raw n := hu
   have hpow := Nat.pow_le_pow_left hle 2
