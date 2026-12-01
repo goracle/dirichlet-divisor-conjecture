@@ -1033,26 +1033,36 @@ theorem weightedPolygonN_eq_two_triangle_region
     ∑ v ∈ Finset.Icc (1 : ℕ) (v6 - u), f u v
   let col7 : ℕ → ℤ := fun u =>
     ∑ v ∈ Finset.Icc (1 : ℕ) (u7 - u), f u v
+  have hv6pos : 1 ≤ v6 := by
+    dsimp [v6]
+    omega
+  have hu7pos : 1 ≤ u7 := by
+    dsimp [u7]
+    omega
+  have hu5pos : 1 ≤ u5 := by omega
   have hL0 :
       triSum (v6 - 1) 0 f =
         ∑ u ∈ Finset.Icc (1 : ℕ) (v6 - 1), col6 u := by
     rw [weightedTop_triSum_eq_columns]
-    simp [col6, v6]
+    simp [col6, v6, Nat.sub_add_cancel hv6pos]
   have hL1 :
       triSum (v6 - u5) (u5 - 1) f =
         ∑ u ∈ Finset.Icc u5 (v6 - 1), col6 u := by
     rw [weightedTop_triSum_eq_columns]
     have hupper : (u5 - 1) + (v6 - u5) = v6 - 1 := by omega
-    simp only [Nat.add_sub_cancel_left]
-    rw [hupper]
-    simp [col6, v6]
+    have hstart : (u5 - 1) + 1 = u5 :=
+      Nat.sub_add_cancel (by omega)
+    rw [hstart, hupper]
+    simp [col6, v6, Nat.sub_add_cancel hv6pos]
   have hL2 :
       triSum (u7 - u5) (u5 - 1) f =
         ∑ u ∈ Finset.Icc u5 (u7 - 1), col7 u := by
     rw [weightedTop_triSum_eq_columns]
     have hupper : (u5 - 1) + (u7 - u5) = u7 - 1 := by omega
-    rw [hupper]
-    simp [col7, u7]
+    have hstart : (u5 - 1) + 1 = u5 :=
+      Nat.sub_add_cancel (by omega)
+    rw [hstart, hupper]
+    simp [col7, u7, Nat.sub_add_cancel hu7pos]
   have hsplit :
       (∑ u ∈ Finset.Icc (1 : ℕ) (u5 - 1), col6 u) +
         (∑ u ∈ Finset.Icc u5 (v6 - 1), col6 u) =
@@ -1072,7 +1082,7 @@ theorem weightedPolygonN_eq_two_triangle_region
     simpa [v6, u7, f] using
       weightedPolygonN_eq_signed_triMomentSums n N u4 v4 u5 v5
   rw [hsigned, hL0, hL1, hL2, ← hsplit]
-  simp [col6, col7, v6, u7]
+  simp [col6, col7, v6, u7, f]
   ring
 
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
