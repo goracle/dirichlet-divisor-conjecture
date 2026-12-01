@@ -1436,12 +1436,12 @@ theorem weightedTopNode_pointBounds
   have hX := weightedTopNode_weightedX N hB1 hB2 u v
   have hYold := weightedTopNode_weightedY_oldLine N hA hB1 hB2 u v
   have hYnew := weightedTopNode_weightedY_newLine N hA hB1 hB2 u v
-  rw [hF2Z] at hYold
-  rw [hF1Z] at hYnew
   have hC1Z : (N.c1 : ℤ) = (c5 : ℤ) := by exact_mod_cast hC1
   have hC2Z : (N.c2 : ℤ) = (c2 : ℤ) := by exact_mod_cast hC2
   have hF1Z : (N.F.a1 : ℤ) = (a2 : ℤ) + 1 := by exact_mod_cast hF1
   have hF2Z : (N.F.a2 : ℤ) = (a2 : ℤ) := by exact_mod_cast hF2
+  rw [hF2Z] at hYold
+  rw [hF1Z] at hYnew
   have hWZ : (N.w : ℤ) =
       ((a2 : ℤ) + 1) * (x2 : ℤ) + (y2 : ℤ) - (c5 : ℤ) := by
     rw [hW, Nat.cast_sub hWpos]
