@@ -301,5 +301,164 @@ theorem weightedPolyLeft_of_tangent
   exact (hViff v hvMem).mpr hcut
 
 
+
+
+/-- The next integer after u4Raw lies strictly beyond the real tangent. -/
+private theorem u4Raw_succ_tangent_lower
+    (n : ℕ) (N : Node) :
+    (N.F.K + 2 * N.F.p) ^ 2 * n <
+      N.F.D * (N.u4Raw n + 1) ^ 2 := by
+  have hD : 0 < N.F.D := by
+    have h := N.F.D_eq
+    have hK := N.F.K_pos
+    omega
+  have hsqrt :
+      (N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D <
+        (Nat.sqrt ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D) + 1) ^ 2 := by
+    exact Nat.lt_succ_sqrt _
+  have hdiv :
+      (N.F.K + 2 * N.F.p) ^ 2 * n <
+        N.F.D * ((N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D + 1) :=
+    Nat.lt_mul_div_succ _ hD
+  have hqle :
+      (N.F.K + 2 * N.F.p) ^ 2 * n / N.F.D + 1 ≤
+        (N.u4Raw n + 1) ^ 2 := by
+    dsimp [Node.u4Raw]
+    omega
+  exact lt_of_lt_of_le hdiv (Nat.mul_le_mul_left _ hqle)
+
+/--
+At the first column after u4, the lower-root cutoff lies below the right
+tangent ray. This proves the right polygon's discrete diagonal-vertex bound.
+-/
+theorem weightedRightPolyVertex_of_u4Raw
+    (n : ℕ) (N : Node) (u4 v5 : ℕ)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5)
+    (hv5 : 0 < v5) (hp : 0 < N.F.p)
+    (hI : OffInv n N) :
+    ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+        ((u4 + 1 + v5 : ℕ) : ℤ) +
+      ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
+        ((N.c1 : ℤ) + N.c2) ≤
+      2 * (N.F.D : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1) := by
+  let pR : ℝ := (N.F.p : ℝ)
+  let qR : ℝ := (N.F.q : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let DR : ℝ := (N.F.D : ℝ)
+  let A : ℝ := KR + 2 * pR
+  let B : ℝ := KR + 2 * qR
+  let nR : ℝ := (n : ℝ)
+  let t : ℝ := ((u4 + 1 : ℕ) : ℝ) + N.c1
+  let s : ℝ := (v5 : ℝ) + N.c2
+  let den : ℤ := 2 * (N.F.p : ℤ)
+  let radA : ℤ := (N.F.K : ℤ) * (((u4 + 1 : ℕ) : ℤ) + N.c1)
+  let radD : ℤ :=
+    (((u4 + 1 : ℕ) : ℤ) + N.c1) ^ 2 -
+      4 * (N.F.p : ℤ) * (n : ℤ)
+  have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hp
+  have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast N.F.K_pos
+  have hDR : 0 < DR := by
+    dsimp [DR]
+    have h := N.F.D_eq
+    have hK := N.F.K_pos
+    omega
+  have hA : 0 < A := by dsimp [A]; positivity
+  have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
+    dsimp [KR, pR, qR]
+    exact_mod_cast N.F.K_sq
+  have hDeq : DR = pR + qR + KR := by
+    dsimp [DR, pR, qR, KR]
+    exact_mod_cast N.F.D_eq
+  have hA2 : A ^ 2 = 4 * pR * DR + 1 := by
+    dsimp [A]
+    nlinarith [hKsq, hDeq]
+  have htpos : 0 < t := by dsimp [t]; positivity
+  have hnatEq : u4 + 1 + N.c1 = N.u4Raw n + 1 := by omega
+  have hRawLower := u4Raw_succ_tangent_lower n N
+  have hRawReal :
+      A ^ 2 * nR < DR * t ^ 2 := by
+    have hcast :
+        ((N.F.K + 2 * N.F.p) ^ 2 * n : ℝ) <
+          (N.F.D : ℝ) * ((N.u4Raw n + 1 : ℕ) : ℝ) ^ 2 := by
+      exact_mod_cast hRawLower
+    have htEq : ((N.u4Raw n + 1 : ℕ) : ℝ) = t := by
+      dsimp [t]
+      exact_mod_cast hnatEq
+    rw [htEq] at hcast
+    dsimp [A, DR, nR]
+    exact_mod_cast hcast
+  have hdiscPos : 0 < t ^ 2 - 4 * pR * nR := by
+    have hoff := hI.1
+    have htLower : N.c1 + 1 ≤ u4 + 1 + N.c1 := by omega
+    have hpow := Nat.pow_le_pow_left htLower 2
+    have hcast :
+        4 * (N.F.p : ℝ) * n <
+          ((u4 + 1 + N.c1 : ℕ) : ℝ) ^ 2 := by
+      exact_mod_cast (lt_of_lt_of_le hoff hpow)
+    dsimp [pR, nR, t]
+    nlinarith
+  have hroot : t < A * Real.sqrt (t ^ 2 - 4 * pR * nR) := by
+    have hsqrt : Real.sqrt (t ^ 2 - 4 * pR * nR) ^ 2 =
+        t ^ 2 - 4 * pR * nR := Real.sq_sqrt hdiscPos.le
+    have hsq :
+        t ^ 2 < (A * Real.sqrt (t ^ 2 - 4 * pR * nR)) ^ 2 := by
+      rw [mul_pow, hsqrt]
+      dsimp [A, DR, pR, nR] at hRawReal hA2
+      nlinarith [hRawReal, hA2]
+    have hpos : 0 ≤ A * Real.sqrt (t ^ 2 - 4 * pR * nR) := by positivity
+    exact (lt_of_sq_lt_sq hpos (le_of_lt htpos) hsq)
+  have hFloorEq :
+      floorLinSqrt radA radD den = (v5 : ℤ) + N.c2 := by
+    have h := hV5
+    change
+      (floorLinSqrt radA radD den - (N.c2 : ℤ)).toNat = v5 at h
+    omega
+  have hdenPos : 0 < den := by dsimp [den]; omega
+  have hdiscZ : 0 ≤ radD := by
+    have h := hdiscPos
+    dsimp [radD, pR, nR, t] at h
+    exact_mod_cast (le_of_lt h)
+  have hSpec := floorLinSqrt_spec radA radD den hdiscZ hdenPos
+  have hSpecReal :
+      s * (den : ℝ) + Real.sqrt (radD : ℝ) ≤ (radA : ℝ) := by
+    rw [← hFloorEq] at hSpec
+    have h0 := hSpec.1
+    dsimp [s]
+    exact_mod_cast h0
+  have hradAReal : (radA : ℝ) = KR * t := by
+    simp [radA, KR, t] <;> push_cast <;> ring
+  have hradDReal : (radD : ℝ) = t ^ 2 - 4 * pR * nR := by
+    simp [radD, t, pR, nR] <;> push_cast <;> ring
+  have hdenReal : (den : ℝ) = 2 * pR := by
+    simp [den, pR] <;> push_cast <;> ring
+  have hsBound :
+      2 * pR * s + Real.sqrt (t ^ 2 - 4 * pR * nR) ≤ KR * t := by
+    rw [← hradAReal, ← hradDReal, ← hdenReal] at hSpecReal
+    exact hSpecReal
+  have hIdentity : A * KR - 2 * pR * B = 1 := by
+    dsimp [A, B]
+    nlinarith [hKsq]
+  have hsLine : A * s ≤ B * t := by
+    have hmul := mul_le_mul_of_nonneg_left hsBound (le_of_lt hA)
+    dsimp [A, B] at *
+    nlinarith [hmul, hIdentity, hroot]
+  have hAB : A + B = 2 * DR := by
+    dsimp [A, B, DR]
+    ring
+  have hFinal : A * (t + s) ≤ 2 * DR * t := by
+    nlinarith [hsLine, hAB]
+  have hCast :
+      ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) *
+          (((u4 + 1 + v5 : ℕ) : ℝ)) +
+        ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) *
+          ((N.c1 : ℝ) + N.c2) ≤
+        2 * (N.F.D : ℝ) * (((u4 + 1 : ℕ) : ℝ) + N.c1) := by
+    dsimp [A, DR, t, s, KR, pR, qR]
+    push_cast
+    nlinarith [hFinal]
+  exact_mod_cast hCast
+
+
 end Sladkey
 end DirichletDivisor
