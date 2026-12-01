@@ -2,6 +2,7 @@ import DirichletDivisor.Sladkey.Prop5Core
 import DirichletDivisor.Sladkey.LeftSpine
 import DirichletDivisor.Sladkey.RightSpine
 import DirichletDivisor.Sladkey.SpineStripSurvivalWide
+import DirichletDivisor.Sladkey.WeightedSpineEntryBounds
 import DirichletDivisor.Sladkey.WeightedTop
 import DirichletDivisor.Sladkey.WeightedDiagonalGeometry
 
@@ -1420,6 +1421,80 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
   exact weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     n N jL jR u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
     hn hp hq hI hBox hBox' hG hRhoP hAp hEps1 hGw hRhoQ hAq hEps2
+
+
+/--
+Spine-based weighted branch correctness with the start-entry assumptions
+discharged from the parent branch's two child-start theorems.
+The two sequences begin at the right and left Farey children of N2,
+respectively, and meet at the current node N.
+-/
+theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
+    (n : ℕ) (N2 N : Node)
+    (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
+    (hκ : 25 * (N2.F.D : ℝ) ≤
+      Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+    (uR vR4 vR5 : ℕ) (huR : 0 < uR)
+    (hRawR : uR + N2.c1 = N2.u4Raw n)
+    (hV4R : (N2.Vfloor n uR).toNat = vR4)
+    (hV5R : (N2.Vfloor n (uR + 1)).toNat = vR5)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL0 : NL 0 = N2.child2 (uR + 1 + vR5) vR5)
+    (hNR0 : NR 0 = N2.child1 uR (uR + vR4))
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w)
+    (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (hV4 : (N.Vfloor n u4).toNat = v4)
+    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5) :
+    Node.weightedRegionSpec n N =
+      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+  have hEntryL :=
+    rightStart_weightedEntryBounds n hn N2 hI2 hp2
+      uR vR5 huR hRawR hV5R hκ
+  have hEntryR :=
+    leftStart_weightedEntryBounds n hn N2 hI2 hp2
+      uR vR4 huR hRawR hV4R hκ
+  have heL : eps1 n (NL 0) ≤ 13 / 2 := by
+    rw [hNL0]
+    exact hEntryL.1
+  have hgL : -3 < gOf n (NL 0) := by
+    rw [hNL0]
+    exact hEntryL.2
+  have heR : eps2 n (NR 0) ≤ 13 / 2 := by
+    rw [hNR0]
+    exact hEntryR.1
+  have hgwR : -3 < gwOf n (NR 0) := by
+    rw [hNR0]
+    exact hEntryR.2
+  exact weightedRegionSpec_branch_eq_children_of_spines
+    n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
+    heL hgL heR hgwR hBoxLPost hBoxRPost hKL hAL hKR hAR
+    u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hV4 hV5 hn
+
 
 
 end Sladkey
