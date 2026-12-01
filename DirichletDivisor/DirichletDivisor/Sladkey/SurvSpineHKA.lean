@@ -1,4 +1,5 @@
 import DirichletDivisor.Sladkey.SpineEps
+import DirichletDivisor.Sladkey.Prop6Big
 
 set_option linter.style.whitespace false
 
@@ -21,6 +22,33 @@ theorem cube_le_of_le_D (n x D : ℕ) (hx : x ≤ D) (h : 25 * D ^ 3 < 4 * n) :
   have h2 : 25 * x ^ 3 ≤ 4 * n := by linarith
   have h3 : (25 : ℝ) * (x : ℝ) ^ 3 ≤ 4 * (n : ℝ) := by exact_mod_cast h2
   linarith
+
+
+/-- Curvature `25 D³ < 4 n` gives `D ≤ (2/5) √(n/D)`. -/
+theorem hk_of_curv (n D : ℕ) (hD : 0 < D) (hn : 0 < n) (h : 25 * D ^ 3 < 4 * n) :
+    (D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (D : ℝ)) := by
+  have hDR : (0 : ℝ) < D := by exact_mod_cast hD
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  refine hk_of_cube _ _ _ hDR hnR (by norm_num) ?_
+  have h3 : (25 : ℝ) * (D : ℝ) ^ 3 < 4 * (n : ℝ) := by exact_mod_cast h
+  have e : ((2 : ℝ) / 5) ^ 2 = 4 / 25 := by norm_num
+  rw [e]
+  linarith
+
+/-- If `1000 p ≤ D = p + q + K` and `K² = 4pq + 1`, then `p q ≥ 50`. -/
+theorem pq_ge_fifty (p q K D : ℕ) (hD : D = p + q + K) (hK : K ^ 2 = 4 * p * q + 1)
+    (hp : 1 ≤ p) (h : 1000 * p ≤ D) : 50 ≤ p * q := by
+  have hKle : K ≤ p + q := by
+    by_contra hc
+    have hc' : p + q + 1 ≤ K := by omega
+    have h2 : (p + q + 1) ^ 2 ≤ K ^ 2 := Nat.pow_le_pow_left hc' 2
+    have h3 : ((p : ℤ) + q + 1) ^ 2 ≤ (K : ℤ) ^ 2 := by exact_mod_cast h2
+    have h4 : (K : ℤ) ^ 2 = 4 * p * q + 1 := by exact_mod_cast hK
+    nlinarith [sq_nonneg ((p : ℤ) - q)]
+  have hq : 499 * p ≤ q := by omega
+  have h5 : p * (499 * p) ≤ p * q := Nat.mul_le_mul_left p hq
+  have h6 : 1 ≤ p * p := Nat.mul_le_mul hp hp
+  nlinarith [h5, h6]
 
 theorem left_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
     (S : IsLeftSpine n N m) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
