@@ -2443,9 +2443,9 @@ theorem weightedChild_floorBoundary_of_branchCover
 
 
 /--
-A node with both outside boundary strips and the two span boxes has both
-closed terminal formulas equal to its filtered region specification.
-The column and row formulas therefore agree with the same region sum.
+A node whose exact Vfloor and Ufloor cutoffs stay inside its rectangle has
+both closed terminal formulas equal to its filtered region specification.
+The OffInv and span-box hypotheses provide the exact floor characterizations.
 -/
 theorem weightedTerminalFormulas_eq_regionSpec_of_boundary
     (n : ℕ) (N : Node)
@@ -2472,9 +2472,9 @@ theorem weightedTerminalFormulas_eq_regionSpec_of_boundary
     weightedTerminalRows_eq_regionSpec_of_Ufloor n N hU hUbound⟩
 
 /--
-The terminal branch of weightedRun chooses exactly one of the two closed
-formulas; under the boundary invariant either choice equals the full node
-region specification.
+The terminal branch of weightedRun chooses one of the two closed formulas;
+under the exact floor characterizations and cutoff bounds either choice
+equals the full node region specification.
 -/
 theorem weightedTerminalChoice_eq_regionSpec_of_boundary
     (n C : ℕ) (N : Node)
@@ -2497,9 +2497,9 @@ theorem weightedTerminalChoice_eq_regionSpec_of_boundary
 
 
 /--
-The smaller-axis fallback is also exact under the boundary invariant:
-it selects the same terminal-column or terminal-row closed form proved
-above, according to which axis is shorter.
+The smaller-axis fallback is exact under the same floor characterization
+and cutoff bounds, selecting the corresponding terminal-column or
+terminal-row closed form.
 -/
 theorem weightedFallback_eq_regionSpec_of_boundary
     (n : ℕ) (N : Node)
