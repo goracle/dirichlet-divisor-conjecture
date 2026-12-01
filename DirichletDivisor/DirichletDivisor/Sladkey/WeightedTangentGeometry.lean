@@ -1475,7 +1475,7 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     simpa [postStrip_F] using h
   have hw : 1 ≤ N.w := by
     rw [← hNR]
-    exact Nat.succ_le_of_lt (SR.wpos jR hjR)
+    exact SR.hpos jR hjR
   have hh : 1 ≤ N.h := by
     rw [← hNL]
     exact Nat.succ_le_of_lt (SL.hpos jL hjL)
@@ -1525,14 +1525,15 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
           ((NR j).F.q : ℝ)))
     (u4 v4 v5 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
-    (hv6h : u4 + v4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w)
-    (hu4raw : u4 + N.c1 = N.u4Raw n)
-    (hV4 : (N.Vfloor n u4).toNat = v4)
-    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5) :
-    Node.weightedRegionSpec n N =
-      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
-        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
-        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+    (hv6h : u4 + v4 ≤ (postStrip n N).h)
+    (hu7w : u4 + 1 + v5 ≤ (postStrip n N).w)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5) :
+    Node.weightedRegionSpec n (postStrip n N) =
+      weightedPolygonN n (postStrip n N) (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n ((postStrip n N).child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n ((postStrip n N).child2 (u4 + 1 + v5) v5) := by
   have hvR5 : 0 < vR5 := by
     have hh := SL.hpos 0 (by omega)
     rw [hNL0] at hh
@@ -1839,14 +1840,15 @@ theorem weightedRegionSpec_branch_eq_children_of_treeSpines
           ((NR 0).F.q : ℝ)))
     (u4 v4 v5 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
-    (hv6h : u4 + v4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w)
-    (hu4raw : u4 + N.c1 = N.u4Raw n)
-    (hV4 : (N.Vfloor n u4).toNat = v4)
-    (hV5 : (N.Vfloor n (u4 + 1)).toNat = v5) :
-    Node.weightedRegionSpec n N =
-      weightedPolygonN n N (polygonNMoments u4 v4 (u4 + 1) v5) +
-        Node.weightedRegionSpec n (N.child1 u4 (u4 + v4)) +
-        Node.weightedRegionSpec n (N.child2 (u4 + 1 + v5) v5) := by
+    (hv6h : u4 + v4 ≤ (postStrip n N).h)
+    (hu7w : u4 + 1 + v5 ≤ (postStrip n N).w)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5) :
+    Node.weightedRegionSpec n (postStrip n N) =
+      weightedPolygonN n (postStrip n N) (polygonNMoments u4 v4 (u4 + 1) v5) +
+        Node.weightedRegionSpec n ((postStrip n N).child1 u4 (u4 + v4)) +
+        Node.weightedRegionSpec n ((postStrip n N).child2 (u4 + 1 + v5) v5) := by
   have hBoxesL := leftPath_Box2_of_TreeSpan n C FL mL NL hTreeL hmFL
     hBranchL hBranchLEnd
   have hBoxesR := rightPath_Box2_of_TreeSpan n C FR mR NR hTreeR hmFR
@@ -1898,12 +1900,16 @@ theorem step_branch_dims_ge_11
     unfold strip1
     split_ifs <;> rfl
   have hstrip1H : (strip1 n N).h ≤ N.h := by
-    unfold strip1
-    split_ifs <;> omega
+    by_cases hrow : N.H N.w 1 ≤ (n : ℤ)
+    · simpa [strip1, hrow] using (Nat.sub_le N.h 1)
+    · simp [strip1, hrow]
   have hstrip2W :
       (strip2 n (strip1 n N)).w ≤ (strip1 n N).w := by
-    unfold strip2
-    split_ifs <;> simp <;> omega
+    by_cases hcol :
+        (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
+    · simpa [strip2, hcol] using
+        (Nat.sub_le (strip1 n N).w 1)
+    · simp [strip2, hcol]
   have hstrip2H :
       (strip2 n (strip1 n N)).h = (strip1 n N).h := by
     unfold strip2
