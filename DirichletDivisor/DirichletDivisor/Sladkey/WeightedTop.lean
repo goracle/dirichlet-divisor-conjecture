@@ -1060,6 +1060,8 @@ theorem weightedS2_eq_diagonalSum
           (∑ k ∈ Finset.range r,
             ((xMin + k : ℕ) : ℤ) * ((Q - k : ℕ) : ℤ) *
               (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
+    unfold weightedS2
+    rw [if_neg hnot]
     change
       ((n : ℤ) + 1) *
           ((r : ℤ) * (Q : ℤ) - (s1 : ℤ)) -
