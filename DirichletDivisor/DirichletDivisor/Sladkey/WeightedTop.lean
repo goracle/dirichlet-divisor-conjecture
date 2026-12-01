@@ -90,13 +90,13 @@ then the weighted SR recursion on its Farey node, then advances the state.
 -/
 def weightedTopLoop (n xMin C : ℕ) :
     ℕ → ℕ → ℕ → ℕ → ℕ → ℤ
-  | 0, _a2, x2, _y2, _c2 =>
-      weightedS3 n xMin x2 _a2 _y2
+  | 0, a2, x2, y2, _c2 =>
+      weightedS3 n xMin x2 a2 y2
   | fuel + 1, a2, x2, y2, c2 =>
       let a1 := a2 + 1
       let xMax := Nat.sqrt n
       let x4 := Nat.sqrt (n / a1)
-      if x4 ≤ xMin || x4 ≥ xMax then
+      if x4 ≤ xMin ∨ x4 ≥ xMax then
         weightedS3 n xMin x2 a2 y2
       else
         let y4 := n / x4
