@@ -146,7 +146,7 @@ theorem rootLoop_tail11_work_le_11
     (hsTail : t / 11 < (s : ℝ) + 1) :
     (run n 10 (Nat.sqrt n)
       (mkRoot s (rootLoopW n s) (rootLoopH n s)
-        (rootLoopC1 n s) (rootLoopC2 n s)).work ≤ 11 := by
+        (rootLoopC1 n s) (rootLoopC2 n s))).work ≤ 11 := by
   apply run_work_le_11_of_span_le_20 n 10 (Nat.sqrt n) s
     (rootLoopW n s) (rootLoopH n s) (rootLoopC1 n s) (rootLoopC2 n s)
     rfl (by
