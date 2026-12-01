@@ -1312,8 +1312,9 @@ theorem weightedTopM_eq_two_triangle_region
       (∑ u ∈ Finset.Icc (1 : ℕ) d, col0 u) +
         (∑ u ∈ Finset.Icc (d + 1) L0, col0 u) =
       ∑ u ∈ Finset.Icc (1 : ℕ) L0, col0 u := by
-    have hend : d + L1 = L0 := hEnd
-    exact weightedTop_sum_Icc_concat 1 d L1 (by omega) col0
+    have h := weightedTop_sum_Icc_concat 1 d L1 (by omega) col0
+    rw [hEnd] at h
+    exact h
   have hsigned :
       weightedTopM n xMin c2 a2 c4 c5 x5 =
         triSum L0 0 f - triSum L1 d f + triSum L2 d f := by
