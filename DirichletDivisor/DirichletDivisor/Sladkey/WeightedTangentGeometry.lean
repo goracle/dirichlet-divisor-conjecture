@@ -2293,5 +2293,30 @@ theorem weightedTerminalFormulas_eq_regionSpec_of_boundary
 
 
 
+/--
+The terminal branch of weightedRun chooses exactly one of the two closed
+formulas; under the boundary invariant either choice equals the full node
+region specification.
+-/
+theorem weightedTerminalChoice_eq_regionSpec_of_boundary
+    (n C : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1))
+    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    (if N.w ≤ C then weightedTerminalColumns n N
+      else weightedTerminalRows n N) = Node.weightedRegionSpec n N := by
+  have hBoth :=
+    weightedTerminalFormulas_eq_regionSpec_of_boundary n N
+      hp hq hI hBox hBox' hTop hRight
+  split_ifs
+  · exact hBoth.1
+  · exact hBoth.2
+
+
+
 end Sladkey
 end DirichletDivisor
