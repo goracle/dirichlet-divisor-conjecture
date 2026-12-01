@@ -520,7 +520,7 @@ theorem weightedBranchCover_of_tangent_bound
       omega)
     have hShift :=
       weightedVfloor_shift_antitone_of_tangent n N 1 u
-        (by omega) huLeft hp hI hTang
+        (by omega) (by omega) hp hI hTang
     have hVcut : v ≤ (N.Vfloor n u).toNat :=
       (hViff v hv).mp hUnder
     have hVcutInt : (v : ℤ) ≤ N.Vfloor n u :=
