@@ -1,0 +1,326 @@
+import DirichletDivisor.Sladkey.MainRootUpperWide
+import DirichletDivisor.Sladkey.SurvHexLoopTail11
+import DirichletDivisor.Sladkey.SurvHexLoopFullTheta
+
+set_option linter.style.whitespace false
+
+namespace DirichletDivisor
+namespace Sladkey
+
+/-- The head is chosen through ceil(t/11) so its endpoint fits the wide root theorem. -/
+def rootLoopHeadLimit (t : ℝ) : ℕ := Nat.ceil (t / 11)
+
+/--
+Every root index through X is emitted when X+1 ≤ t/10.
+The reason is that the loop cutoff is at most 2t, while
+(2t+1)^2 (X+1) ≤ (9/10)t^3 for this range.
+-/
+theorem rootLoop_head_range_emitted
+    (n X : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3) (ht800 : 800 ≤ t)
+    (hXplus : (X : ℝ) + 1 ≤ t / 10) :
+    X ≤ rootLoopLastRoot n (rootLoopXMin n) := by
+  have ht : 0 < t := by linarith
+  have hxmin : (rootLoopXMin n : ℝ) ≤ 2 * t :=
+    rootLoopXMin_le_two_t n t hn ht800
+  have hxminplus : ((rootLoopXMin n : ℝ) + 1) ≤ 3 * t := by
+    linarith
+  have hxminsquare :
+      ((rootLoopXMin n : ℝ) + 1) ^ 2 ≤ 9 * t ^ 2 := by
+    nlinarith [hxminplus]
+  have hprodR :
+      (((rootLoopXMin n + 1) ^ 2 * (X + 1) : ℕ) : ℝ) ≤
+        (9 / 10 : ℝ) * t ^ 3 := by
+    push_cast
+    calc
+      ((rootLoopXMin n : ℝ) + 1) ^ 2 * ((X : ℝ) + 1)
+          ≤ (9 * t ^ 2) * ((X : ℝ) + 1) :=
+            mul_le_mul_of_nonneg_right hxminsquare (by positivity)
+      _ ≤ (9 * t ^ 2) * (t / 10) :=
+            mul_le_mul_of_nonneg_left hXplus (by positivity)
+      _ = (9 / 10 : ℝ) * t ^ 3 := by ring
+  have hprodR' :
+      (((rootLoopXMin n + 1) ^ 2 * (X + 1) : ℕ) : ℝ) ≤ (n : ℝ) := by
+    rw [hn]
+    nlinarith [hprodR]
+  have hprodN : (rootLoopXMin n + 1) ^ 2 * (X + 1) ≤ n := by
+    exact_mod_cast hprodR'
+  have hdiv : (rootLoopXMin n + 1) ^ 2 ≤ n / (X + 1) := by
+    apply (Nat.le_div_iff_mul_le (by omega : 0 < X + 1)).2
+    simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hprodN
+  have hcut :
+      rootLoopXMin n < Nat.sqrt (n / (X + 1)) := by
+    have hroot := Nat.le_sqrt'.2 hdiv
+    omega
+  have hn9 : 9 ≤ n := by
+    have h800 : (800 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht800 3
+    have hn9R : (9 : ℝ) ≤ (n : ℝ) := by rw [hn]; nlinarith [h800]
+    exact_mod_cast hn9R
+  exact rootLoop_prefix_of_stop n (rootLoopXMin n)
+    (rootLoopLastRoot n (rootLoopXMin n)) X hn9
+    (Or.inl (rootLoopLastRoot_stop n (rootLoopXMin n))) hcut
+
+/--
+For t ≥ 220, the head limit ceil(t/11) is positive, lies below t/10 - 1,
+and is at most (1/11 + 1/t)t.
+-/
+theorem rootLoopHeadLimit_spec (t : ℝ) (ht220 : 220 ≤ t) :
+    1 ≤ rootLoopHeadLimit t ∧
+      (rootLoopHeadLimit t : ℝ) + 1 ≤ t / 10 ∧
+      t / 11 ≤ (rootLoopHeadLimit t : ℝ) ∧
+      (rootLoopHeadLimit t : ℝ) ≤ (1 / 11 + 1 / t) * t := by
+  have ht : 0 < t := by linarith
+  have hlow : t / 11 ≤ (rootLoopHeadLimit t : ℝ) := by
+    exact Nat.le_ceil _
+  have hup : (rootLoopHeadLimit t : ℝ) < t / 11 + 1 := by
+    unfold rootLoopHeadLimit
+    exact Nat.ceil_lt_add_one (by positivity)
+  have hhead : (rootLoopHeadLimit t : ℝ) + 1 ≤ t / 10 := by
+    linarith
+  have hposR : (1 : ℝ) ≤ (rootLoopHeadLimit t : ℝ) := by
+    linarith [hlow, ht220]
+  have hpos : 1 ≤ rootLoopHeadLimit t := by exact_mod_cast hposR
+  have hratio : (1 / 11 + 1 / t) * t = t / 11 + 1 := by
+    field_simp
+    <;> ring
+  refine ⟨hpos, hhead, hlow, ?_⟩
+  rw [hratio]
+  linarith
+
+/--
+A genuine upper bound for the complete modeled top-level root loop.
+
+The roots 1,...,ceil(t/11) are handled by the wide tree-span theorem.
+Every later emitted root has span at most 20, so it is a one-step terminal
+or empty leaf of work at most 11. The only remaining analytic input is (DL)
+on fallback leaves of the head roots.
+-/
+theorem rootLoopFullSum_upper
+    (n : ℕ) (t c : ℝ)
+    (hn : (n : ℝ) = t ^ 3) (ht20000 : 20000 ≤ t) (hc : 0 < c)
+    (Nn : ℕ) (hN : 1 ≤ Nn)
+    (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
+    (hNn2 : 400 * Nn ^ 3 ≤ n)
+    (hDL : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
+        (Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n))),
+      ∀ l ∈ fbP n 10 (Nat.sqrt n)
+        (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s)),
+        c * t < ((nodeF (s, l)).D : ℝ)) :
+    rootLoopFullSum n ≤
+      2 * (1 + (10 : ℝ)) *
+        ((1 / 2 : ℝ) * t *
+          (1 + (Real.log (1 / 11 + 1 / t) + Real.log n / 3))) +
+        (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n +
+        11 * t := by
+  have ht : 0 < t := by linarith
+  have ht220 : 220 ≤ t := by linarith
+  have ht132 : 132 ≤ t := by linarith
+  have hn0 : 0 < n := by
+    have hnR : (0 : ℝ) < (n : ℝ) := by rw [hn]; positivity
+    exact_mod_cast hnR
+  have hn3 : 3 ≤ n := by
+    have hlarge : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht20000 3
+    have hn3R : (3 : ℝ) ≤ (n : ℝ) := by rw [hn]; nlinarith [hlarge]
+    exact_mod_cast hn3R
+  have hn16 : 16 ≤ n := by
+    have hlarge : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht20000 3
+    have hn16R : (16 : ℝ) ≤ (n : ℝ) := by rw [hn]; nlinarith [hlarge]
+    exact_mod_cast hn16R
+  have hFpos : 0 < Nat.sqrt n := Nat.sqrt_pos.2 hn0
+  have hF1 : 1 ≤ Nat.sqrt n := by omega
+  let Rfull : ℕ := rootLoopLastRoot n (rootLoopXMin n)
+  let Rhead : ℕ := rootLoopHeadLimit t
+  let cHead : ℝ := 1 / 11 + 1 / t
+  have hHeadSpec := rootLoopHeadLimit_spec t ht220
+  have hHeadR0 : 0 < Rhead := by
+    have := hHeadSpec.1
+    dsimp [Rhead]
+    omega
+  have hHeadWide : (cHead * t) + 1 ≤ t / 10 := by
+    have heq : cHead * t = t / 11 + 1 := by
+      dsimp [cHead]
+      field_simp
+      <;> ring
+    rw [heq]
+    linarith [ht220]
+  have hHeadRt : (Rhead : ℝ) ≤ cHead * t := by
+    have h := hHeadSpec.2.2.2
+    dsimp [Rhead, cHead]
+    exact h
+  have hHeadEmitted : Rhead ≤ Rfull := by
+    apply rootLoop_head_range_emitted n Rhead t hn
+      (by linarith [ht20000]) hHeadSpec.2.1
+    dsimp [Rhead]
+    exact hHeadSpec.2.1
+  have hfullBound : (Rfull : ℝ) ≤ t :=
+    rootLoopLastRoot_le_t n t hn ht hn16
+
+  have hX2 : ∀ s ∈ Finset.Icc 1 Rhead,
+      rootLoopX2 n s = Nat.sqrt (n / s) := by
+    intro s hs
+    rfl
+  have hX2pos : ∀ s ∈ Finset.Icc 1 Rhead, 0 < rootLoopX2 n s := by
+    intro s hs
+    have hs' := Finset.mem_Icc.mp hs
+    have hsFull : s ≤ Rfull := by
+      exact hs'.2.trans hHeadEmitted
+    have hpass := rootLoop_candidate_emitted n (rootLoopXMin n) s
+      (by omega) hs'.1 hsFull
+    have hmono0 := sqrt_div_antitone_index n (s - 1) s (by omega)
+    have hmono : Nat.sqrt (n / (s + 1)) ≤ Nat.sqrt (n / s) := by
+      simpa [Nat.sub_add_cancel hs'.1] using hmono0
+    have hpositive : rootLoopXMin n < rootLoopX2 n s := by
+      dsimp [rootLoopX2]
+      exact hpass.1.trans_le hmono
+    omega
+  have hY2 : ∀ s ∈ Finset.Icc 1 Rhead,
+      rootLoopY2 n s = n / rootLoopX2 n s := by
+    intro s hs
+    rfl
+  have hY5 : ∀ s ∈ Finset.Icc 1 Rhead,
+      rootLoopY5 n s = n / (Nat.sqrt (n / (s + 1)) + 1) := by
+    intro s hs
+    rfl
+  have hC1 : ∀ s ∈ Finset.Icc 1 Rhead,
+      rootLoopC1 n s =
+        (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + rootLoopY5 n s := by
+    intro s hs
+    rfl
+  have hC2 : ∀ s ∈ Finset.Icc 1 Rhead,
+      rootLoopC2 n s = s * rootLoopX2 n s + rootLoopY2 n s := by
+    intro s hs
+    rfl
+  have hW : ∀ s ∈ Finset.Icc 1 Rhead,
+      (rootLoopW n s : ℤ) =
+        ((s : ℤ) + 1) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ) -
+          (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1) : ℕ) : ℤ) + 1) +
+            (rootLoopY5 n s : ℤ)) := by
+    intro s hs
+    have hs' := Finset.mem_Icc.mp hs
+    exact (rootLoopSignedDimensions_of_emitted n s hn16 hs'.1
+      (hs'.2.trans hHeadEmitted)).1
+  have hH : ∀ s ∈ Finset.Icc 1 Rhead,
+      (rootLoopH n s : ℤ) =
+        (s : ℤ) * ((Nat.sqrt (n / (s + 1) : ℕ) : ℤ) + 1) +
+          (rootLoopY5 n s : ℤ) -
+            ((s : ℤ) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ)) := by
+    intro s hs
+    have hs' := Finset.mem_Icc.mp hs
+    exact (rootLoopSignedDimensions_of_emitted n s hn16 hs'.1
+      (hs'.2.trans hHeadEmitted)).2
+
+  have hDLHead :
+      ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n) (Finset.Icc 1 Rhead),
+        ∀ l ∈ fbP n 10 (Nat.sqrt n)
+          (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s)),
+          c * t < ((nodeF (s, l)).D : ℝ) := by
+    intro s hs l hl
+    obtain ⟨hs0, hw, hh⟩ := Finset.mem_filter.mp hs
+    have hsIcc := Finset.mem_Icc.mp hs0
+    have hsFull : s ∈ Finset.Icc 1 Rfull :=
+      Finset.mem_Icc.mpr ⟨hsIcc.1, hsIcc.2.trans hHeadEmitted⟩
+    exact hDL s (Finset.mem_filter.mpr ⟨hsFull, hw, hh⟩) l hl
+
+  have hHeadUpper :
+      (∑ s ∈ Finset.Icc 1 Rhead,
+        ((run n 10 (Nat.sqrt n)
+          (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) ≤
+      2 * (1 + (10 : ℝ)) *
+        ((1 / 2 : ℝ) * t *
+          (1 + (Real.log cHead + Real.log n / 3))) +
+        (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n := by
+    exact sladkey_total_work_upper_root_wide
+      n 10 (Nat.sqrt n) rfl rfl hF1
+      (rootLoopW n) (rootLoopH n) (rootLoopC1 n) (rootLoopC2 n)
+      (rootLoopX2 n) (rootLoopY2 n) (rootLoopY5 n)
+      (Finset.Icc 1 Rhead) Rhead (by intro s hs; exact hs)
+      Nn t c cHead hn hn3 ht hc hHeadR0 hHeadRt ht20000 hHeadWide
+      hN hNn hNn2 hX2 hX2pos hY2 hY5 hC1 hC2 hW hH hDLHead
+
+  let full : Finset ℕ := Finset.Icc 1 Rfull
+  let head : Finset ℕ := Finset.Icc 1 Rhead
+  let tail : Finset ℕ := full.filter (fun s => Rhead < s)
+  have hdisj : Disjoint head tail := by
+    apply Finset.disjoint_left.mpr
+    intro s hsHead hsTail
+    have h1 := (Finset.mem_Icc.mp hsHead).2
+    have h2 := (Finset.mem_filter.mp hsTail).2
+    omega
+  have hunion : head ∪ tail = full := by
+    ext s
+    simp only [Finset.mem_union, Finset.mem_Icc, Finset.mem_filter, full, head, tail]
+    constructor
+    · rintro (⟨hs1, hsHead⟩ | ⟨⟨hs1, hsFull⟩, hsTail⟩)
+      · exact ⟨hs1, hsHead.trans hHeadEmitted⟩
+      · exact ⟨hs1, hsFull⟩
+    · rintro ⟨hs1, hsFull⟩
+      by_cases hle : s ≤ Rhead
+      · exact Or.inl ⟨hs1, hle⟩
+      · exact Or.inr ⟨⟨hs1, hsFull⟩, by omega⟩
+  have hsum :
+      (∑ s ∈ full,
+        ((run n 10 (Nat.sqrt n)
+          (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) =
+      (∑ s ∈ head,
+        ((run n 10 (Nat.sqrt n)
+          (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) +
+      (∑ s ∈ tail,
+        ((run n 10 (Nat.sqrt n)
+          (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) := by
+    rw [← hunion, Finset.sum_union hdisj]
+
+  have htailSub : tail ⊆ rootLoopTailRoots11 n t := by
+    intro s hs
+    obtain ⟨hsFull, hsAbove⟩ := Finset.mem_filter.mp hs
+    have hsReal : (Rhead : ℝ) < (s : ℝ) := by exact_mod_cast hsAbove
+    have hthreshold := hHeadSpec.2.2.1
+    apply Finset.mem_filter.mpr
+    refine ⟨hsFull, ?_⟩
+    exact lt_of_le_of_lt hthreshold (by linarith)
+
+  have htailBound :
+      (∑ s ∈ tail,
+        ((run n 10 (Nat.sqrt n)
+          (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) ≤ 11 * t := by
+    calc
+      (∑ s ∈ tail,
+        ((run n 10 (Nat.sqrt n)
+          (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ))
+          ≤ ∑ s ∈ rootLoopTailRoots11 n t,
+              ((run n 10 (Nat.sqrt n)
+                (mkRoot s (rootLoopW n s) (rootLoopH n s)
+                  (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ) := by
+            apply Finset.sum_le_sum_of_subset_of_nonneg htailSub
+            intro s hs hnot
+            exact Nat.cast_nonneg _
+      _ ≤ 11 * t := rootLoop_tail11_sum_le_11t n t hn ht ht132 hn16
+
+  have hfullEq : rootLoopFullSum n =
+      (∑ s ∈ head,
+        ((run n 10 (Nat.sqrt n)
+          (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) +
+      (∑ s ∈ tail,
+        ((run n 10 (Nat.sqrt n)
+          (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) := by
+    unfold rootLoopFullSum
+    simpa [full, Rfull] using hsum
+
+  rw [hfullEq]
+  have hmain := add_le_add hHeadUpper htailBound
+  simpa [cHead] using hmain
+
+end Sladkey
+end DirichletDivisor
