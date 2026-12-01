@@ -122,7 +122,7 @@ private theorem weightedS1_column_eq_sum (n x q : ℕ) :
           calc
             _ = (q : ℤ) * ((n : ℤ) + 1) -
                   (x : ℤ) * (weightedP1 q 0 : ℤ) := by rw [hx]
-            _ = _ := by rw [← hconst, ← hsum]
+            _ = _ := by rw [← hconst, hsum]
     _ = ∑ y ∈ Finset.Icc (1 : ℕ) q,
           ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
           calc
@@ -1312,7 +1312,7 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
       have hqzero : n / x = 0 := by
         rw [hxMax, ← hyMin]
         exact hy0
-      simp [head, tail, full, wt, hzero, hqzero]
+      simp [head, tail, full, wt, ell, hzero, hqzero]
     · have hellPos : 1 ≤ ell x := by omega
       have hconcat :=
         weightedTop_sum_Icc_concat 1 (ell x) (n / x - ell x)
@@ -1532,7 +1532,7 @@ theorem weightedDiagonalSquare_eq_squareBoxSum (n : ℕ) :
                     _ = P * (∑ x ∈ Finset.Icc (1 : ℕ) m, (x : ℤ)) := by
                           rw [← Finset.mul_sum]
       _ = (m : ℤ) * (m : ℤ) * ((n : ℤ) + 1) - P ^ 2 := by
-            rw [hP]
+            rw [← hP]
             ring_nf
   have htriCast :
       ((m * (m + 1) / 2 : ℕ) : ℤ) = P := by
