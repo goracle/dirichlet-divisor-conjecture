@@ -98,14 +98,12 @@ theorem weightedRegionSpec_eq_stripContribution_add_postStrip
         change (strip1 n N).w = N.w
         unfold strip1
         rw [if_pos hrow]
-        rfl
       have hIP1 : OffInv n P1 := by
         exact strip1_inv n N hI
       have hP1F : P1.F = N.F := by
         change (strip1 n N).F = N.F
         unfold strip1
         rw [if_pos hrow]
-        rfl
       have hp1 : 0 < P1.F.p := by
         rw [hP1F]
         exact hp
