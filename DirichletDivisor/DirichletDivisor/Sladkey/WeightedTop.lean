@@ -713,14 +713,35 @@ private theorem weightedTop_interval_weight_sum
                 (x : ℤ) *
                   (∑ j ∈ Finset.Icc (1 : ℕ) m,
                     ((l + j : ℕ) : ℤ)) := by
-                  rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+                  rw [← Finset.mul_sum, ← Finset.sum_sub_distrib]
           _ = _ := by
                 rw [weightedTop_sum_Icc_one_const, hs]
+                ring
     _ = ((q - l : ℕ) : ℤ) * ((n : ℤ) + 1) -
           (x : ℤ) *
             ((q : ℤ) * ((q : ℤ) + 1) -
               (l : ℤ) * ((l : ℤ) + 1)) / 2 := by
         rw [weightedTop_p1_interval_div l q hl]
+        have hdouble := weightedTop_p1_interval_twice l q hl
+        have hmul :
+            (x : ℤ) * (weightedP1 m l : ℤ) =
+              (x : ℤ) *
+                ((q : ℤ) * ((q : ℤ) + 1) -
+                  (l : ℤ) * ((l : ℤ) + 1)) / 2 := by
+          calc
+            (x : ℤ) * (weightedP1 m l : ℤ) =
+                (2 * ((x : ℤ) * (weightedP1 m l : ℤ))) / 2 := by
+                  symm
+                  exact Int.mul_ediv_cancel_left _ (by norm_num)
+            _ = _ := by
+              congr 1
+              calc
+                2 * ((x : ℤ) * (weightedP1 m l : ℤ)) =
+                    (x : ℤ) * (2 * (weightedP1 m l : ℤ)) := by ring
+                _ = (x : ℤ) *
+                    ((q : ℤ) * ((q : ℤ) + 1) -
+                      (l : ℤ) * ((l : ℤ) + 1)) := by rw [hdouble]
+        rw [hmul]
         simp [m]
 
 /-- One column of S3 is exactly the weighted interval above its lower edge. -/
@@ -821,7 +842,7 @@ private theorem weightedTop_s1_cast (r : ℕ) :
           2 * (∑ k ∈ Finset.range r, (k : ℤ)) := by
       rw [Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ r)]
       have hs := weightedTop_sum_range_id r
-      nlinarith
+      exact (weightedTop_sum_range_id r).symm
     exact weightedTop_natdiv_cast (r * (r - 1)) 2
       (∑ k ∈ Finset.range r, (k : ℤ)) (by norm_num) hprod
 
@@ -840,7 +861,7 @@ private theorem weightedTop_s2_cast (r : ℕ) :
         Nat.cast_sub (by omega : 1 ≤ r),
         Nat.cast_sub (by omega : 1 ≤ 2 * r)]
       have hs := weightedTop_sum_range_sq r
-      nlinarith
+      linear_combination (weightedTop_sum_range_sq r).symm
     exact weightedTop_natdiv_cast (r * (r - 1) * (2 * r - 1)) 6
       (∑ k ∈ Finset.range r, (k : ℤ) ^ 2) (by norm_num) hprod
 
@@ -862,7 +883,9 @@ private theorem weightedTop_s3_cast (r : ℕ) :
     nlinarith
   calc
     (((r * (r - 1) / 2) * (r * (r - 1) / 2) : ℕ) : ℤ) =
-        (s1 : ℤ) ^ 2 := by simp [s1]
+        (s1 : ℤ) ^ 2 := by
+      simp [s1]
+      ring
     _ = ∑ k ∈ Finset.range r, (k : ℤ) ^ 3 := hcube
 
 
@@ -934,6 +957,7 @@ private theorem weightedTop_sum_xqq1 (r Q xMin : ℕ) (hQ : r ≤ Q + 1) :
           simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
     _ = _ := by
           rw [weightedTop_sum_range_const, hs1, hs2, hs3]
+          ring
 
 
 
@@ -982,7 +1006,7 @@ theorem weightedS2_eq_diagonalSum
       omega
     have htwo := weightedTop_two_mul_p1_zero (Q - k)
     calc
-      2 * ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ) =
+      2 * (((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ)) =
           ((xMin + k : ℕ) : ℤ) *
             (2 * (weightedP1 (Q - k) 0 : ℤ)) := by ring
       _ = ((xMin + k : ℕ) : ℤ) *
@@ -1011,6 +1035,7 @@ theorem weightedS2_eq_diagonalSum
               (((Q - k : ℕ) : ℤ) + 1)) / 2 := by
     simp [weightedS2, hnot, r, Q]
     rw [← hsumQ, ← hsumX]
+    ring
   have hcolumn :
       (∑ k ∈ Finset.range r,
         (((Q - k : ℕ) : ℤ) * ((n : ℤ) + 1) -
@@ -1077,7 +1102,7 @@ private theorem weightedTop_sum_range_shift
         simp
       · have hrpos : 0 < r := Nat.pos_of_ne_zero hr
         have htop : a + (r + 1) - 1 = a + r := by omega
-        have hpre : a ≤ a + r - 1 := by omega
+        have hpre : a ≤ a + r := by omega
         rw [htop, Finset.sum_Icc_succ_top hpre, ih]
         simp
 
@@ -1097,12 +1122,12 @@ private theorem weightedTop_sum_Icc_concat
   | succ m ih =>
       by_cases hm : m = 0
       · subst m
-        rw [Finset.sum_Icc_succ_top hab]
+        rw [Finset.sum_Icc_succ_top (by omega : a ≤ b + 1)]
         simp
       · have hmpos : 0 < m := Nat.pos_of_ne_zero hm
         rw [Nat.add_succ]
-        rw [Finset.sum_Icc_succ_top (by omega : b + 1 ≤ b + m)]
-        rw [Finset.sum_Icc_succ_top (by omega : a ≤ b + m)]
+        rw [Finset.sum_Icc_succ_top (by omega : b + 1 ≤ b + m + 1)]
+        rw [Finset.sum_Icc_succ_top (by omega : a ≤ b + m + 1)]
         rw [ih]
         simp
 
@@ -1124,7 +1149,9 @@ private theorem weightedTop_sum_Icc_add_last
     have hsum :
         (∑ x ∈ Finset.Icc a b, f x) =
           (∑ x ∈ Finset.Icc a (b - 1), f x) + f b := by
-      simpa [hsucc] using (Finset.sum_Icc_succ_top hpre)
+      have hsum' := Finset.sum_Icc_succ_top
+        (show a ≤ (b - 1) + 1 by omega) (f := f)
+      simpa [hsucc] using hsum'
     rw [hsum, hfb, add_zero]
 
 
