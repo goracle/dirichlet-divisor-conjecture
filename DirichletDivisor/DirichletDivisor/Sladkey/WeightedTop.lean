@@ -666,6 +666,134 @@ private theorem weightedTop_sum_Icc_add_last
       simpa [hsucc] using (Finset.sum_Icc_succ_top hpre)
     rw [hsum, hfb, add_zero]
 
+
+
+/--
+The initial S2 triangle and the final S3 tails partition the entire
+hyperbola region between xMin and xMax.  The hypotheses isolate the
+geometric facts: yMin is the last height at xMax, and the diagonal
+lower edge stays below the hyperbola throughout the interval.
+-/
+theorem weightedS2_add_weightedS3_eq_middleColumns
+    (n xMin xMax yMin : ℕ)
+    (hxMin : 0 < xMin)
+    (hxRange : xMin ≤ xMax)
+    (hyMin : yMin = n / xMax)
+    (hline : ∀ x ∈ Finset.Icc xMin xMax,
+      yMin + xMax - x ≤ n / x) :
+    weightedS2 n xMin xMax yMin +
+        weightedS3 n xMin xMax 1 yMin =
+      ∑ x ∈ Finset.Icc xMin xMax,
+        ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  let r : ℕ := xMax - xMin + 1
+  let ell : ℕ → ℕ := fun x => yMin + xMax - x
+  let wt : ℕ → ℕ → ℤ := fun x y =>
+    (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)
+  let head : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (1 : ℕ) (ell x), wt x y
+  let tail : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (ell x + 1) (n / x), wt x y
+  let full : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (1 : ℕ) (n / x), wt x y
+
+  have hrEnd : xMin + r - 1 = xMax := by
+    dsimp [r]
+    omega
+
+  have hS2 :
+      weightedS2 n xMin xMax yMin =
+        ∑ x ∈ Finset.Icc xMin xMax, head x := by
+    rw [weightedS2_eq_diagonalSum n xMin xMax yMin hxRange]
+    calc
+      (∑ k ∈ Finset.range r,
+        ∑ y ∈ Finset.Icc (1 : ℕ) (yMin + r - 1 - k), wt (xMin + k) y) =
+        ∑ k ∈ Finset.range r, head (xMin + k) := by
+          apply Finset.sum_congr rfl
+          intro k hk
+          have hklt : k < r := Finset.mem_range.mp hk
+          have hkbound : k ≤ xMax - xMin := by
+            dsimp [r] at hklt
+            omega
+          have hupper :
+              yMin + r - 1 - k = ell (xMin + k) := by
+            dsimp [ell, r]
+            omega
+          simp [head, hupper, wt]
+      _ = ∑ x ∈ Finset.Icc xMin (xMin + r - 1), head x :=
+        weightedTop_sum_range_shift xMin r hxMin head
+      _ = ∑ x ∈ Finset.Icc xMin xMax, head x := by
+        rw [hrEnd]
+
+  have hS3short :
+      weightedS3 n xMin xMax 1 yMin =
+        ∑ x ∈ Finset.Icc xMin (xMax - 1), tail x := by
+    rw [weightedS3_eq_nestedSum]
+    apply Finset.sum_congr rfl
+    intro x hx
+    have hxle : x ≤ xMax := (Finset.mem_Icc.mp hx).2
+    have hlower :
+        1 * (xMax - x) + yMin + 1 = ell x + 1 := by
+      dsimp [ell]
+      omega
+    simp only [tail, wt]
+    rw [hlower]
+
+  have htailEnd : tail xMax = 0 := by
+    have hell : ell xMax = yMin := by
+      dsimp [ell]
+      omega
+    rw [show n / xMax = yMin by exact hyMin.symm]
+    rw [hell]
+    have hEmpty : Finset.Icc (yMin + 1) yMin = ∅ := by
+      ext y
+      simp [Finset.mem_Icc]
+      omega
+    simp [tail, wt, hEmpty]
+
+  have hS3 :
+      weightedS3 n xMin xMax 1 yMin =
+        ∑ x ∈ Finset.Icc xMin xMax, tail x := by
+    calc
+      weightedS3 n xMin xMax 1 yMin =
+          ∑ x ∈ Finset.Icc xMin (xMax - 1), tail x := hS3short
+      _ = ∑ x ∈ Finset.Icc xMin xMax, tail x :=
+        weightedTop_sum_Icc_add_last xMin xMax (by omega) (by omega)
+          tail htailEnd
+
+  have hcolumns : ∀ x ∈ Finset.Icc xMin xMax,
+      head x + tail x = full x := by
+    intro x hx
+    have hellPos : 1 ≤ ell x := by
+      dsimp [ell]
+      omega
+    have hellLe : ell x ≤ n / x := by
+      exact hline x hx
+    have hconcat :=
+      weightedTop_sum_Icc_concat 1 (ell x) (n / x - ell x)
+        hellPos (wt x)
+    have hEnd : ell x + (n / x - ell x) = n / x :=
+      Nat.add_sub_of_le hellLe
+    rw [hEnd] at hconcat
+    simpa [head, tail, full] using hconcat
+
+  calc
+    weightedS2 n xMin xMax yMin +
+        weightedS3 n xMin xMax 1 yMin =
+      (∑ x ∈ Finset.Icc xMin xMax, head x) +
+        (∑ x ∈ Finset.Icc xMin xMax, tail x) := by rw [hS2, hS3]
+    _ = ∑ x ∈ Finset.Icc xMin xMax, (head x + tail x) := by
+      rw [← Finset.sum_add_distrib]
+    _ = ∑ x ∈ Finset.Icc xMin xMax, full x := by
+      apply Finset.sum_congr rfl
+      intro x hx
+      exact hcolumns x hx
+    _ = ∑ x ∈ Finset.Icc xMin xMax,
+          ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+            ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+      rfl
+
 /-- Six moments of the top-level polygon (M), via signed shifted triangles. -/
 def weightedTopMMoments
     (xMin c2 a2 c4 c5 x5 : ℕ) : Moment6 :=
