@@ -1,3 +1,4 @@
+import DirichletDivisor.Sladkey.FloorMono
 import DirichletDivisor.Sladkey.WeightedFloorProofs
 
 set_option linter.style.whitespace false
@@ -313,6 +314,95 @@ theorem weightedPolyRight_of_diagonal_vertex
     Finset.mem_Icc.mpr ⟨by omega, le_trans hule huEndW⟩
   have hcut : u ≤ (N.Ufloor n v).toNat := le_trans hule hEndCut
   exact (hUiff u huMem).mpr hcut
+
+
+
+/--
+On a node satisfying OffInv and the horizontal span box, Vfloor is
+nonincreasing throughout the entire node width. This is the interval
+version of FloorMono.floor_mono_core.
+-/
+theorem weightedVfloor_step_mono_of_OffInv_BoxAt
+    (n : ℕ) (N : Node) (u : ℕ)
+    (hu : 1 ≤ u) (huw : u + 1 ≤ N.w)
+    (hp : 0 < N.F.p) (hI : OffInv n N) (hBox : BoxAt n N) :
+    N.Vfloor n (u + 1) ≤ N.Vfloor n u := by
+  let t : ℤ := (u : ℤ) + N.c1
+  have hK2 : (N.F.K : ℤ) ^ 2 =
+      4 * (N.F.p : ℤ) * (N.F.q : ℤ) + 1 := by
+    exact_mod_cast N.F.K_sq
+  have hK : (0 : ℤ) < (N.F.K : ℤ) := by
+    exact_mod_cast N.F.K_pos
+  have hpZ : (0 : ℤ) < (N.F.p : ℤ) := by
+    exact_mod_cast hp
+  have hq0 : (0 : ℤ) ≤ (N.F.q : ℤ) := Int.natCast_nonneg _
+  have ht0 : (0 : ℤ) ≤ t := by
+    dsimp [t]
+    omega
+  have htLower : N.c1 + 1 ≤ u + N.c1 := by omega
+  have hDnat : 4 * N.F.p * n < (u + N.c1) ^ 2 :=
+    lt_of_lt_of_le hI.1 (Nat.pow_le_pow_left htLower 2)
+  have hD : 4 * (N.F.p : ℤ) * (n : ℤ) ≤ t ^ 2 := by
+    dsimp [t]
+    exact_mod_cast (le_of_lt hDnat)
+  have hTnat : u + 1 + N.c1 ≤ N.w + N.c1 := by omega
+  have hT : ((u + 1 : ℕ) : ℤ) + N.c1 ≤
+      (N.w : ℤ) + N.c1 := by
+    exact_mod_cast hTnat
+  have hTnonneg : (0 : ℤ) ≤ (N.w : ℤ) + N.c1 := by positivity
+  have hTsquare :
+      (((u + 1 : ℕ) : ℤ) + N.c1) ^ 2 ≤
+        ((N.w : ℤ) + N.c1) ^ 2 := by
+    have hmul := mul_nonneg
+      (sub_nonneg.mpr hT)
+      (show (0 : ℤ) ≤
+        (((u + 1 : ℕ) : ℤ) + N.c1) + ((N.w : ℤ) + N.c1) by omega)
+    nlinarith
+  have hboxZ :
+      (N.F.q : ℤ) * ((N.w : ℤ) + N.c1) ^ 2 ≤
+        (n : ℤ) * (N.F.K : ℤ) ^ 2 := hBox
+  have hq :
+      (N.F.q : ℤ) * (t + 1) ^ 2 ≤
+        (n : ℤ) * (N.F.K : ℤ) ^ 2 := by
+    have hmul := mul_le_mul_of_nonneg_left hTsquare hq0
+    dsimp [t]
+    nlinarith [hmul, hboxZ]
+  have hmono := floor_mono_core
+    (N.F.K : ℤ) (N.F.p : ℤ) (N.F.q : ℤ) (n : ℤ) t
+    hK2 hK hpZ hq0 ht0 hD hq
+  simpa [Node.Vfloor, Node.tt, t] using
+    (sub_le_sub_right hmono (N.c2 : ℤ))
+
+/--
+Vfloor is antitone between any two columns in the node rectangle, not merely
+at the tangent column.
+-/
+theorem weightedVfloor_antitone_of_OffInv_BoxAt
+    (n : ℕ) (N : Node) (u1 u2 : ℕ)
+    (hu1 : 1 ≤ u1) (hu2 : u2 ≤ N.w) (h12 : u1 ≤ u2)
+    (hp : 0 < N.F.p) (hI : OffInv n N) (hBox : BoxAt n N) :
+    N.Vfloor n u2 ≤ N.Vfloor n u1 := by
+  let d := u2 - u1
+  have hInd : ∀ k : ℕ, u1 + k ≤ u2 →
+      N.Vfloor n (u1 + k) ≤ N.Vfloor n u1 := by
+    intro k
+    induction k with
+    | zero =>
+        intro _
+        simp
+    | succ k ih =>
+        intro hk
+        have hk' : u1 + k ≤ u2 := by omega
+        have hprev := ih hk'
+        have hstep :=
+          weightedVfloor_step_mono_of_OffInv_BoxAt n N (u1 + k)
+            (by omega) (by omega) hp hI hBox
+        exact le_trans hstep hprev
+  have hd : u1 + d = u2 := by
+    dsimp [d]
+    omega
+  rw [← hd]
+  exact hInd d (by omega)
 
 end Sladkey
 end DirichletDivisor
