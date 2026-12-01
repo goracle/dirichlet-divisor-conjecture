@@ -1217,16 +1217,26 @@ private theorem weightedTop_triSum_eq_rows
               (fun u => f u v)
             have hupper :
                 d + 1 + (L - (v - 1)) - 1 = d + L - v + 1 := by omega
-            rw [hupper] at hshift
+            have hshift' :
+                (∑ r ∈ Finset.range (L - (v - 1)), f (d + r + 1) v) =
+                  ∑ u ∈ Finset.Icc (d + 1) (d + L - v + 1), f u v := by
+              calc
+                (∑ r ∈ Finset.range (L - (v - 1)), f (d + r + 1) v) =
+                    ∑ r ∈ Finset.range (L - (v - 1)), f (d + 1 + r) v := by
+                      apply Finset.sum_congr rfl
+                      intro r hr
+                      congr 1
+                      omega
+                _ = ∑ u ∈ Finset.Icc (d + 1)
+                      (d + 1 + (L - (v - 1)) - 1), f u v := hshift
+                _ = _ := by rw [hupper]
             calc
               (∑ r ∈ Finset.range (L - (v - 1)), g r (v - 1)) =
                   ∑ r ∈ Finset.range (L - (v - 1)), f (d + r + 1) v := by
                     apply Finset.sum_congr rfl
                     intro r hr
                     simp [g, Nat.sub_add_cancel hv1]
-              _ = ∑ u ∈ Finset.Icc (d + 1)
-                    (d + 1 + (L - (v - 1)) - 1), f u v := hshift
-              _ = _ := by simpa using rfl
+              _ = _ := hshift'
     exact hbase
   exact hbase
 
