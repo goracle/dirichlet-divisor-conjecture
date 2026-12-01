@@ -67,7 +67,6 @@ theorem weightedDiag_H_monoOn_left
     N.H u1 (m - u1) ≤ N.H u2 (m - u2) := by
   have hu1m : u1 ≤ m := le_trans hu1 hu2
   have hdiff := weightedDiag_H_sub N m u1 u2 hu1m hu2
-  have hfirst : (u1 : ℤ) - u2 ≤ 0 := by exact_mod_cast (show u1 ≤ u2)
   have hsecond : 0 ≤
       ((N.F.K : ℤ) + 2 * (N.F.p : ℤ)) *
           ((m : ℤ) + N.c1 + N.c2) -
@@ -173,8 +172,8 @@ theorem weightedPolyLeft_of_diagonal_vertex
   have hV4iff :=
     weightedVfloor_iff_of_OffInv_BoxAt' n N u4 hu4Mem hp hI hBox
   have hCorner : N.H u4 v4 ≤ (n : ℤ) := by
-    have h := (hV4iff v4 hv4Mem).2
-    simpa [hV4] using h
+    apply (hV4iff v4 hv4Mem).2
+    simp [hV4]
   have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
   have hsum :
       ((u : ℤ) + N.c1) + ((u4 : ℤ) + N.c1) ≤
@@ -257,9 +256,11 @@ theorem weightedPolyRight_of_diagonal_vertex
       omega
   have hV5iff :=
     weightedVfloor_iff_of_OffInv_BoxAt' n N u0 hu0Mem hp hI hBox'
+  have hv5Mem : v5 ∈ Finset.Icc (1 : ℕ) N.h :=
+    Finset.mem_Icc.mpr ⟨hv5, hv5h⟩
   have hCorner : N.H u0 v5 ≤ (n : ℤ) := by
-    have h := (hV5iff v5 hvMem).2
-    simpa [hV5] using h
+    apply (hV5iff v5 hv5Mem).2
+    simp [hV5]
   have hD0 : 0 ≤ (N.F.D : ℤ) := Int.natCast_nonneg _
   have hsum :
       2 * (((u0 : ℕ) : ℤ) + N.c1) ≤
