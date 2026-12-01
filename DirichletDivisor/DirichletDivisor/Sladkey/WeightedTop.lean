@@ -488,7 +488,6 @@ theorem weightedS2_eq_diagonalSum
           ((n : ℤ) + 1 - ((xMin + k : ℕ) : ℤ) * (y : ℤ)) := by
   let r : ℕ := xMax - xMin + 1
   let Q : ℕ := yMin + r - 1
-  have hr : 1 ≤ r := by dsimp [r]; omega
   have hQ : r ≤ Q + 1 := by dsimp [Q]; omega
   have hsumQ :
       (∑ k ∈ Finset.range r, ((Q - k : ℕ) : ℤ)) =
@@ -518,8 +517,6 @@ theorem weightedS2_eq_diagonalSum
     have hkQ : k ≤ Q := by
       have hklt := Finset.mem_range.mp hk
       omega
-    have hqcast : ((Q - k : ℕ) : ℤ) = (Q : ℤ) - (k : ℤ) :=
-      Nat.cast_sub hkQ
     have htwo := weightedTop_two_mul_p1_zero (Q - k)
     calc
       2 * ((xMin + k : ℕ) : ℤ) * (weightedP1 (Q - k) 0 : ℤ) =
@@ -631,6 +628,19 @@ theorem weightedTopPoint_eq_productWeight
       (n : ℤ) + 1 - weightedTopX xMin u * weightedTopY xMin c2 a2 u v := by
   simp [weightedTopPoint, weightedTopX, weightedTopY]
   ring
+
+
+
+/-- Replace the affine point weights by their product-coordinate expression
+inside any shifted-triangle sum. -/
+private theorem weightedTopPoint_triSum_eq
+    (n xMin c2 a2 L d : ℕ) :
+    triSum L d (fun u v => weightedTopPoint n xMin c2 a2 u v) =
+      triSum L d (fun u v =>
+        (n : ℤ) + 1 - weightedTopX xMin u * weightedTopY xMin c2 a2 u v) := by
+  apply congrArg (triSum L d)
+  funext u v
+  exact weightedTopPoint_eq_productWeight n xMin c2 a2 u v
 
 /-- Apply the top-polygon quadratic weight to an arbitrary six-moment tuple. -/
 def weightedTopMomentValue
@@ -773,11 +783,13 @@ theorem weightedTopM_eq_signed_productWeightSums
           (fun u v => (n : ℤ) + 1 -
             weightedTopX xMin u * weightedTopY xMin c2 a2 u v) := by
   rw [weightedTopM_eq_signed_triMomentSums]
-  congr 1 <;> apply congrArg (triSum _ _)
-  all_goals
-    apply congrArg
-    funext u v
-    exact (weightedTopPoint_eq_productWeight n xMin c2 a2 u v).symm
+  have h0 := weightedTopPoint_triSum_eq n xMin c2 a2
+    (c4 - c2 - xMin) 0
+  have h1 := weightedTopPoint_triSum_eq n xMin c2 a2
+    (c4 - c2 - x5) (x5 - xMin)
+  have h2 := weightedTopPoint_triSum_eq n xMin c2 a2
+    (c5 - c2 - x5) (x5 - xMin)
+  rw [h0, h1, h2]
 /--
 The bounded top-level Farey loop.  The five recursive arguments after
 `fuel` are the current `(a₂,x₂,y₂,c₂)) state from Python.  The next
