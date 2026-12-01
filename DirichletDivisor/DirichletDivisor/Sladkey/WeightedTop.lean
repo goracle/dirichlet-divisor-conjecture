@@ -1267,7 +1267,7 @@ theorem weightedS2_add_weightedS3_eq_middleColumns
     rw [weightedS3_eq_nestedSum]
     apply Finset.sum_congr rfl
     intro x hx
-    have hxIcc := Finset.mem_Icc.mp hx
+    rcases Finset.mem_Icc.mp hx with ⟨hxlo, hxhi⟩
     have hxle : x ≤ xMax := by omega
     have hlower :
         1 * (xMax - x) + yMin + 1 = ell x + 1 := by
@@ -2831,7 +2831,7 @@ theorem weightedRegionSpec_eq_polygon_add_children_of_geometry
         rw [hRows]
         apply Finset.sum_congr rfl
         intro v hv
-        dsimp [rightPrefix]
+        dsimp [rightPrefix, u7]
         have hupper : u4 + v5 - v + 1 = u4 + 1 + v5 - v := by
           have hvle : v ≤ v5 := (Finset.mem_Icc.mp hv).2
           omega
