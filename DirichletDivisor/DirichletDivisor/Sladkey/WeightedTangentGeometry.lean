@@ -1070,10 +1070,10 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
     (hg : -3 - (j : ℝ) < gOf n (postStrip n N))
     (hρ :
       ((postStrip n N).F.K : ℝ) ≤
-        (2 / 5 : ℝ) *
+        (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
     (hA :
-      3 + (j : ℝ) < (4 / 5 : ℝ) *
+      3 + (j : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
           ((postStrip n N).F.p : ℝ)))
     (hemax : eps1 n (postStrip n N) ≤ 15 / 2) :
@@ -1113,8 +1113,8 @@ theorem weightedPostStrip_topOutside_of_noSecondColumnStrip
   have hStrip := strip2_g_le n P hpP hIP.1 hH (by
     simpa [P] using hUpper)
   have hNoSecond :=
-    no_second_strip_survival_wide n P.F.p P.F.K (eps1 n P) (j : ℝ)
-      A (gOf n P) hpP hn he1 hemax hρ hAeq hA hg hStrip
+    no_second_strip n P.F.p P.F.K (eps1 n P) (j : ℝ) A (gOf n P)
+      hpP hn he1 hemax hρ hAeq hA hg hStrip
   exact hNoSecond.elim
 
 /--
@@ -1134,10 +1134,10 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
     (hgw : -3 - (j : ℝ) < gwOf n (postStrip n N))
     (hρ :
       ((postStrip n N).F.K : ℝ) ≤
-        (2 / 5 : ℝ) *
+        (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
     (hA :
-      3 + (j : ℝ) < (4 / 5 : ℝ) *
+      3 + (j : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
           ((postStrip n N).F.q : ℝ)))
     (hemax : eps2 n (postStrip n N) ≤ 15 / 2) :
@@ -1176,8 +1176,8 @@ theorem weightedPostStrip_rightOutside_of_noSecondRowStrip
     have hStrip := strip1_gw_le n P hqP hIP.2 hH (by
       simpa [P] using hUpper)
     have hNoSecond :=
-      no_second_strip_survival_wide n P.F.q P.F.K (eps2 n P) (j : ℝ)
-        A (gwOf n P) hqP hn he1 hemax hρ hAeq hA hgw hStrip
+      no_second_strip n P.F.q P.F.K (eps2 n P) (j : ℝ) A (gwOf n P)
+        hqP hn he1 hemax hρ hAeq hA hgw hStrip
     exact hNoSecond.elim
   · have hN1 : N1 = N := by
       dsimp [N1, strip1]
@@ -1277,20 +1277,20 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
     (hg : -3 - (jLeft : ℝ) < gOf n (postStrip n N))
     (hρp :
       ((postStrip n N).F.K : ℝ) ≤
-        (2 / 5 : ℝ) *
+        (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)))
     (hAp :
-      3 + (jLeft : ℝ) < (4 / 5 : ℝ) *
+      3 + (jLeft : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
           ((postStrip n N).F.p : ℝ)))
     (heps1 : eps1 n (postStrip n N) ≤ 15 / 2)
     (hgw : -3 - (jRight : ℝ) < gwOf n (postStrip n N))
     (hρq :
       ((postStrip n N).F.K : ℝ) ≤
-        (2 / 5 : ℝ) *
+        (39 / 250 : ℝ) *
           Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)))
     (hAq :
-      3 + (jRight : ℝ) < (4 / 5 : ℝ) *
+      3 + (jRight : ℝ) < (92 / 100 : ℝ) *
         (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
           ((postStrip n N).F.q : ℝ)))
     (heps2 : eps2 n (postStrip n N) ≤ 15 / 2) :
