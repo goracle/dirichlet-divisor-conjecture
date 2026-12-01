@@ -39,13 +39,17 @@ theorem postStrip_h_le (n : ℕ) (N : Node) : (postStrip n N).h ≤ N.h := by
   rw [h2]
   exact h1
 
-theorem rightStart_lineage_g_le (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Node) (w0 : ℕ)
+theorem rightStart_lineage_g_le_and_K_bound
+    (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Node) (w0 : ℕ)
     (hP : step n C P = .branch w0 L0 R0) (hI : OffInv n P) (hp : 0 < P.F.p)
     (hκ : 25 * (P.F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (P.F.D : ℝ)))
     (N R : ℕ → Node) (w : ℕ → ℕ) (M : ℕ) (h0 : N 0 = R0)
     (hs : ∀ j, j < M → step n C (N j) = .branch (w j) (N (j + 1)) (R j))
     (hh : ∀ j, 1 ≤ j → j ≤ M → 11 ≤ (N j).w) :
-    ∀ j, j ≤ M → gOf n (N j) ≤ 0 := by
+    (∀ j, j ≤ M → gOf n (N j) ≤ 0) ∧
+    (∀ j, j ≤ M →
+      ((N j).F.K : ℝ) ≤ (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((N 0).F.p : ℝ) * n))) := by
   have hn0 : 0 < n := by omega
   -- the entry: `N 0` is the right child of the post-strip node of `P`
   obtain ⟨v5, hv5, hu4, hR, -⟩ := step_branch_R_le n C P L0 R0 w0 hP
@@ -181,8 +185,47 @@ theorem rightStart_lineage_g_le (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Nod
     (fun j => FireCol n (N j)) Rf hX5r hθ0 hθ1 (by rw [hs0def]; exact Real.sqrt_nonneg _)
     hs0sq.symm hεr hg0 rfl rfl hμ0 hRf1 hRf2 hk hk0 hsurv
     hfire hεf hεn hgstep hμf hμn
-  intro j hj
-  exact key j hj
+  refine ⟨?_, ?_⟩
+  · intro j hj
+    exact key j hj
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      have hK0nat : (N 0).F.K ≤ 2 * (N 0).F.p := by
+        rw [hN0]
+        let F := (postStrip n P).F
+        change F.rightChild.K ≤ 2 * F.rightChild.p
+        rw [F.rightChild_K, F.rightChild_p, F.D_eq]
+        omega
+      have hK0 := entry_K_le_of_parent_kappa n
+        (postStrip n P).F.D (N 0).F.K hD hK0nat hκ'
+      have hp0D : (N 0).F.p = (postStrip n P).F.D := by
+        rw [hN0]
+        simp [Node.child2, Farey.rightChild_p]
+      simpa [hp0D] using hK0
+    · have hj1 : 1 ≤ j := by omega
+      have hsurvj := hsurv j hj1 hj
+      have hratio : ((N j).F.K : ℝ) /
+          (2 * ((N 0).F.p : ℝ)) ≤ (1613 / 10000 : ℝ) * X := by
+        calc
+          ((N j).F.K : ℝ) / (2 * ((N 0).F.p : ℝ)) =
+              k j := by rw [hKcast j hj, hkdef j]
+          _ ≤ (1613 / 10000 : ℝ) * X := hsurvj
+      have hmul := (div_le_iff₀ hp2).mp hratio
+      rw [hXy] at hmul
+      nlinarith
+
+/-- Backwards-compatible scalar projection of the strengthened lineage theorem. -/
+theorem rightStart_lineage_g_le
+    (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Node) (w0 : ℕ)
+    (hP : step n C P = .branch w0 L0 R0) (hI : OffInv n P) (hp : 0 < P.F.p)
+    (hκ : 25 * (P.F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (P.F.D : ℝ)))
+    (N R : ℕ → Node) (w : ℕ → ℕ) (M : ℕ) (h0 : N 0 = R0)
+    (hs : ∀ j, j < M → step n C (N j) = .branch (w j) (N (j + 1)) (R j))
+    (hh : ∀ j, 1 ≤ j → j ≤ M → 11 ≤ (N j).w) :
+    ∀ j, j ≤ M → gOf n (N j) ≤ 0 := by
+  exact (rightStart_lineage_g_le_and_K_bound n C hn6 P L0 R0 w0 hP hI hp hκ
+    N R w M h0 hs hh).1
 
 end Sladkey
 end DirichletDivisor
