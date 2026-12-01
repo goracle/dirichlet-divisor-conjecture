@@ -6,19 +6,35 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
-/-- Private copy: stripping never increases the width. -/
+
+private lemma strip1_w_le (n : ℕ) (N : Node) : (strip1 n N).w ≤ N.w := by
+  unfold strip1
+  split_ifs <;> dsimp only <;> omega
+
+private lemma strip1_h_le (n : ℕ) (N : Node) : (strip1 n N).h ≤ N.h := by
+  unfold strip1
+  split_ifs <;> dsimp only <;> omega
+
+private lemma strip2_w_le (n : ℕ) (N : Node) : (strip2 n N).w ≤ N.w := by
+  unfold strip2
+  split_ifs <;> dsimp only <;> omega
+
+private lemma strip2_h_le (n : ℕ) (N : Node) : (strip2 n N).h ≤ N.h := by
+  unfold strip2
+  split_ifs <;> dsimp only <;> omega
+
+
 private theorem loopTail_postStrip_w_le (n : ℕ) (N : Node) :
     (postStrip n N).w ≤ N.w := by
-  unfold postStrip strip2 strip1
-  dsimp only
-  split_ifs <;> omega
+  dsimp [postStrip]
+  exact Nat.le_trans (strip2_w_le n (strip1 n N)) (strip1_w_le n N)
 
-/-- Private copy: stripping never increases the height. -/
 private theorem loopTail_postStrip_h_le (n : ℕ) (N : Node) :
     (postStrip n N).h ≤ N.h := by
-  unfold postStrip strip2 strip1
-  dsimp only
-  split_ifs <;> omega
+  dsimp [postStrip]
+  exact Nat.le_trans (strip2_h_le n (strip1 n N)) (strip1_h_le n N) 
+
+
 
 /-- A branch can occur only when both post-strip dimensions exceed the threshold. -/
 theorem step_branch_postStrip_dims_gt
@@ -71,7 +87,6 @@ theorem run_work_le_11_of_span_le_20
     have hFsplit : F = (F - 1) + 1 := by omega
     have hrun : (run n C F N).work = cost := by
       rw [hFsplit, run_succ_leaf n C (F - 1) N k cost hstep]
-      rfl
     rw [hrun]
     exact hcost11
   · exact (hnoBranch cost L R hstep).elim
