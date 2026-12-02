@@ -401,6 +401,71 @@ theorem dl_right_spine_hKA_of_endpoint_four_fifths
     hqt0 hmo0 hp0 hDpar
 
 /--
+A left-spine entry two generations below an ancestor has
+entry product at least 50. The path is right, then left.
+-/
+theorem dl_left_two_child_product (F : Farey)
+    (hD : 6 ≤ F.D) (hq : 1 ≤ F.q) :
+    50 ≤
+      (F.rightChild.leftChild.p *
+        F.rightChild.leftChild.q) := by
+  have hDstep :
+      F.rightChild.D = F.D + F.K + 3 * F.q := by
+    rw [F.rightChild_D, F.D_eq]
+    omega
+  have hK := F.K_pos
+  have hDnext : 10 ≤ F.rightChild.D := by
+    rw [hDstep]
+    omega
+  have hpEq :
+      F.rightChild.leftChild.p = F.D :=
+    (Farey.leftChild_p F.rightChild).trans
+      (Farey.rightChild_p F)
+  have hqEq :
+      F.rightChild.leftChild.q = F.rightChild.D :=
+    Farey.leftChild_q F.rightChild
+  rw [hpEq, hqEq]
+  calc
+    50 ≤ 6 * 10 := by norm_num
+    _ ≤ F.D * 10 :=
+      Nat.mul_le_mul_right 10 hD
+    _ ≤ F.D * F.rightChild.D :=
+      Nat.mul_le_mul_left F.D hDnext
+
+/--
+A right-spine entry two generations below an ancestor has
+entry product at least 50. The path is left, then right.
+-/
+theorem dl_right_two_child_product (F : Farey)
+    (hD : 6 ≤ F.D) (hp : 1 ≤ F.p) :
+    50 ≤
+      (F.leftChild.rightChild.p *
+        F.leftChild.rightChild.q) := by
+  have hDstep :
+      F.leftChild.D = F.D + F.K + 3 * F.p := by
+    rw [F.leftChild_D, F.D_eq]
+    omega
+  have hK := F.K_pos
+  have hDnext : 10 ≤ F.leftChild.D := by
+    rw [hDstep]
+    omega
+  have hpEq :
+      F.leftChild.rightChild.p = F.leftChild.D :=
+    Farey.rightChild_p F.leftChild
+  have hqEq :
+      F.leftChild.rightChild.q = F.D := by
+    rw [Farey.rightChild_q, Farey.leftChild_q]
+  rw [hpEq, hqEq]
+  calc
+    50 ≤ 6 * 10 := by norm_num
+    _ ≤ F.D * 10 :=
+      Nat.mul_le_mul_right 10 hD
+    _ ≤ F.D * F.leftChild.D :=
+      Nat.mul_le_mul_left F.D hDnext
+    _ = F.leftChild.D * F.D :=
+      Nat.mul_comm _ _      
+
+/--
 Sharp left-spine HKA two generations below an ancestor. The parent need only
 satisfy the standard D≥6 and positive-coordinate hypotheses.
 -/
@@ -473,70 +538,6 @@ theorem dl_right_spine_hKA_of_two_generation_entry_four_fifths
     t c ht ht3 hc0 hc_small hqpEnd hmEnd hDEnd hmo0
 
 
-/--
-A left-spine entry two generations below an ancestor has
-entry product at least 50. The path is right, then left.
--/
-theorem dl_left_two_child_product (F : Farey)
-    (hD : 6 ≤ F.D) (hq : 1 ≤ F.q) :
-    50 ≤
-      (F.rightChild.leftChild.p *
-        F.rightChild.leftChild.q) := by
-  have hDstep :
-      F.rightChild.D = F.D + F.K + 3 * F.q := by
-    rw [F.rightChild_D, F.D_eq]
-    omega
-  have hK := F.K_pos
-  have hDnext : 10 ≤ F.rightChild.D := by
-    rw [hDstep]
-    omega
-  have hpEq :
-      F.rightChild.leftChild.p = F.D :=
-    (Farey.leftChild_p F.rightChild).trans
-      (Farey.rightChild_p F)
-  have hqEq :
-      F.rightChild.leftChild.q = F.rightChild.D :=
-    Farey.leftChild_q F.rightChild
-  rw [hpEq, hqEq]
-  calc
-    50 ≤ 6 * 10 := by norm_num
-    _ ≤ F.D * 10 :=
-      Nat.mul_le_mul_right 10 hD
-    _ ≤ F.D * F.rightChild.D :=
-      Nat.mul_le_mul_left F.D hDnext
-
-/--
-A right-spine entry two generations below an ancestor has
-entry product at least 50. The path is left, then right.
--/
-theorem dl_right_two_child_product (F : Farey)
-    (hD : 6 ≤ F.D) (hp : 1 ≤ F.p) :
-    50 ≤
-      (F.leftChild.rightChild.p *
-        F.leftChild.rightChild.q) := by
-  have hDstep :
-      F.leftChild.D = F.D + F.K + 3 * F.p := by
-    rw [F.leftChild_D, F.D_eq]
-    omega
-  have hK := F.K_pos
-  have hDnext : 10 ≤ F.leftChild.D := by
-    rw [hDstep]
-    omega
-  have hpEq :
-      F.leftChild.rightChild.p = F.leftChild.D :=
-    Farey.rightChild_p F.leftChild
-  have hqEq :
-      F.leftChild.rightChild.q = F.D := by
-    rw [Farey.rightChild_q, Farey.leftChild_q]
-  rw [hpEq, hqEq]
-  calc
-    50 ≤ 6 * 10 := by norm_num
-    _ ≤ F.D * 10 :=
-      Nat.mul_le_mul_right 10 hD
-    _ ≤ F.D * F.leftChild.D :=
-      Nat.mul_le_mul_left F.D hDnext
-    _ = F.leftChild.D * F.D :=
-      Nat.mul_comm _ _      
 
 /--
 Left-spine HKA from endpoint bounds and a non-root entry:
