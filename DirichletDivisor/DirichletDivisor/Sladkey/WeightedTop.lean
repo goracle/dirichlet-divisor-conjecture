@@ -6019,7 +6019,7 @@ theorem weightedTopNodeStep_eq_of_sqrt
     (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
     (hx5eq : x5 = x4 + 1)
     (hx4c4 : x4 + 1 ≤ c4 - c2)
-    (hcross4x2 : c4 - c2 ≤ x2)
+    (hcross4x2 : c4 - c2 ≤ x2 + 1)
     (hx5cross : x5 < c5 - c2)
     (hcrossx2 : c5 - c2 ≤ x2)
     (hy2 : y2 = n / x2)
@@ -6052,8 +6052,8 @@ theorem weightedTopNodeStep_eq_of_sqrt
     intro x hx
     have hxupper : x ≤ c4 - c2 - 1 := (Finset.mem_Icc.mp hx).2
     have hxlt : x < c4 - c2 := by omega
-    have hxle : x ≤ x2 :=
-      Nat.le_of_lt (lt_of_lt_of_le hxlt hcross4x2)
+    have hxle : x ≤ x2 := by
+      omega
     calc
       a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
       _ ≤ c2 := by rw [hC2form]; omega
