@@ -436,7 +436,6 @@ theorem mkRoot_weightedHKA
   have hq : ((mkRoot s w h c1 c2).F.q : ℝ) = (s : ℝ) := by
     rw [mkRoot_q]
     push_cast
-    ring
   have hKNat : (mkRoot s w h c1 c2).F.K = 2 * s + 1 := by
     simp [mkRoot, rootS, Farey.K]
     omega
@@ -480,34 +479,34 @@ theorem mkRoot_weightedHKA
       _ ≤ (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
             nlinarith [hBp]
-  · rw [hp]
-    calc
-      3 = (3 * ((s : ℝ) + 1)) / ((s : ℝ) + 1) := by field_simp
+  · calc
+      3 = (3 * ((mkRoot s w h c1 c2).F.p : ℝ)) /
+            ((mkRoot s w h c1 c2).F.p : ℝ) := by field_simp
       _ <
           ((4 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n))) /
-              ((s : ℝ) + 1) :=
+              ((mkRoot s w h c1 c2).F.p : ℝ) :=
         div_lt_div_of_pos_right hAp hpPos
       _ = (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
-            ((s : ℝ) + 1)) := by ring
+            ((mkRoot s w h c1 c2).F.p : ℝ)) := by ring
   · rw [hK]
     calc
       2 * (s : ℝ) + 1 ≤ 3 * (s : ℝ) := hKleQR
       _ ≤ (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
             nlinarith [hBq]
-  · rw [hq]
-    calc
-      3 = (3 * (s : ℝ)) / (s : ℝ) := by field_simp
+  · calc
+      3 = (3 * ((mkRoot s w h c1 c2).F.q : ℝ)) /
+            ((mkRoot s w h c1 c2).F.q : ℝ) := by field_simp
       _ <
           ((4 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n))) /
-              (s : ℝ) :=
+              ((mkRoot s w h c1 c2).F.q : ℝ) :=
         div_lt_div_of_pos_right hAq hqPos
       _ = (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
-            (s : ℝ)) := by ring
+            ((mkRoot s w h c1 c2).F.q : ℝ)) := by ring
 
 
 /--
