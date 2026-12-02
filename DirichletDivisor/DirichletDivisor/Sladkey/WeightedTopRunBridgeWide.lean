@@ -135,10 +135,8 @@ theorem mkRoot_weightedHKA_wide
         Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
     rw [hK]
     nlinarith [hZp]
-  have hKq : ((mkRoot s w h c1 c2).F.K : ℝ) ≤
-      (2 / 5 : ℝ) *
-        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
-    rw [hK, hq] at *
+  have hKq' : (2 * (s : ℝ) + 1) ≤
+      (2 / 5 : ℝ) * Real.sqrt (Real.sqrt ((s : ℝ) * n)) := by
     by_cases hs5 : 5 ≤ s
     · have hZ11 : (11 / 2 : ℝ) * (s : ℝ) ≤
           Real.sqrt (Real.sqrt ((s : ℝ) * n)) :=
@@ -160,6 +158,11 @@ theorem mkRoot_weightedHKA_wide
         exact weightedFourthRoot_ge_of_fourth_le 25 ((s : ℝ) * n)
           (by norm_num) hprod
       nlinarith [hsR, hZ25]
+  have hKq : ((mkRoot s w h c1 c2).F.K : ℝ) ≤
+      (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
+    rw [hK, hq]
+    exact hKq'
   have hDepthP :
       (3 : ℝ) <
         (4 / 5 : ℝ) *
