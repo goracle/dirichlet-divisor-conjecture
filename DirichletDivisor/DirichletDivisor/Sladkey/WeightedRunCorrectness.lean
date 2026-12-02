@@ -1575,5 +1575,64 @@ theorem weightedRunCertificate_fallback_of_spines_weightedHKA
   exact WeightedRunCertificate.fallback hInv hstep
     (fun _ => hCorners.1) (fun _ => hCorners.2)
 
+
+
+/--
+Build a weighted branch certificate directly from the sharper 39/250
+spine estimates.  This is the branch counterpart of the terminal/fallback
+weighted-HKA adapters above.
+-/
+theorem weightedRunCertificate_branch_of_spines_weightedHKA
+    (n C fuel : ℕ) (N L R : Node)
+    (hInv : WeightedRunInvariant n N)
+    (k : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
+    (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (hn : 0 < n)
+    (hLeft : WeightedRunCertificate n C fuel L)
+    (hRight : WeightedRunCertificate n C fuel R) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  have hKL' : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) := by
+    intro j hj
+    exact weightedRun_K_bound_weaken _ _ (Real.sqrt_nonneg _)
+      (hKL j hj)
+  have hKR' : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) := by
+    intro j hj
+    exact weightedRun_K_bound_weaken _ _ (Real.sqrt_nonneg _)
+      (hKR j hj)
+  exact weightedRunCertificate_branch_of_spines_auto
+    n C fuel N L R hInv k hstep NL NR mL mR jL jR SL SR
+    hNL hjL hNR hjR eL gL eR gwR hBoxLPost hBoxRPost
+    hKL' hAL hKR' hAR hn hLeft hRight
+
 end Sladkey
 end DirichletDivisor
