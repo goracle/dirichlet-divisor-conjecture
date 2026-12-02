@@ -369,7 +369,7 @@ theorem weightedRunBranch_childSelectedBoundaries
             ((P.child2 (u4 + 1 + v5) v5).w + 1) v) := by
   obtain ⟨hLright, hLtop, hRright, hRtop⟩ :=
     weightedRunBranch_childBoundaries_of_shiftedTangent n P u4 v4 v5
-      hu4 hv4 hv5 hv6h hu7w hu4raw hV5 hv5ltv4
+      hu4 hv4 hv5 (le_of_lt hv6h) (le_of_lt hu7w) hu4raw hV5 hv5ltv4
       hp hI hBox hBox' hTopBase hRightBase
   exact ⟨fun _ => hLtop, fun _ => hLright,
     fun _ => hLtop, fun _ => hLright,
@@ -522,8 +522,8 @@ the exact edge conditions used by the recursive leaf certificates.
 theorem weightedRunBranch_postStripChildBoundaries_of_shiftedTangent
     (n : ℕ) (P : Node) (u4 v4 v5 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
-    (hv6h : u4 + v4 ≤ P.h)
-    (hu7w : u4 + 1 + v5 ≤ P.w)
+    (hv6h : u4 + v4 < P.h)
+    (hu7w : u4 + 1 + v5 < P.w)
     (hu4raw : u4 + P.c1 = P.u4Raw n)
     (hV5 : (P.Vfloor n (u4 + 1)).toNat = v5)
     (hv5ltv4 : v5 < v4)
@@ -566,11 +566,11 @@ theorem weightedRunBranch_postStripChildBoundaries_of_shiftedTangent
   have hLeftPost :=
     weightedRun_outsideEdges_postStrip n
       (P.child1 u4 (u4 + v4)) hLeftPos.1 hLeftPos.2
-      hChildren.1 hChildren.2.1
+      hChildren.2.1 hChildren.1
   have hRightPost :=
     weightedRun_outsideEdges_postStrip n
       (P.child2 (u4 + 1 + v5) v5) hRightPos.1 hRightPos.2
-      hChildren.2.2.1 hChildren.2.2.2
+      hChildren.2.2.2 hChildren.2.2.1
   exact ⟨hLeftPost.1, hLeftPost.2, hRightPost.1, hRightPost.2⟩
 
 /--
