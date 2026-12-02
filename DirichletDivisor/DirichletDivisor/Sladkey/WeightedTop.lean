@@ -3569,10 +3569,10 @@ theorem weightedTopMProductStrips_disjoint_nodeBand
   rcases Finset.mem_union.mp hpStrips with hpFirst | hpSecond
   · exact (Finset.disjoint_left.mp
       (weightedTopMFirstProductStrip_disjoint_nodeBand
-        n xMin x5 a2 c2 c4 x2 y2 y5 c5)) p hpFirst hpNode
+        n xMin x5 a2 c2 c4 x2 y2 y5 c5)) hpFirst hpNode
   · exact (Finset.disjoint_left.mp
       (weightedTopMSecondProductStrip_disjoint_nodeBand
-        n x5 a2 c2 c5 x2 y2 y5)) p hpSecond hpNode
+        n x5 a2 c2 c5 x2 y2 y5)) hpSecond hpNode
 
 /--
 The weighted sum over the combined one-step product region is the sum of
@@ -3601,7 +3601,6 @@ theorem weightedTopStepProductRegion_sum
   rw [Finset.sum_union
       (weightedTopMFirstProductStrip_disjoint_second
         xMin x5 a2 c2 c4 c5)]
-  ring
 
 theorem weightedTopM_add_weightedTopNodeRegion_eq_productDecomposition
     (n xMin : ℕ) (N : Node)
