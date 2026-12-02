@@ -82,6 +82,7 @@ product-pair region.
 theorem weightedHalfRegion_eq_sqrtHalfRegion_of_stepExact
     (n : ℕ) (hn : 0 < n)
     (hstep : ∀ a2 x2 y2 c2,
+      WeightedTopSquareRootState n a2 x2 y2 c2 →
       weightedTopStepExact n
         (min (ceilCubeRoot (2 * n)) (Nat.sqrt n)) 10
         a2 x2 y2 c2) :
@@ -105,8 +106,9 @@ theorem weightedHalfRegion_eq_sqrtHalfRegion_of_stepExact
   have hxMinMax : xMin ≤ Nat.sqrt n := by
     exact Nat.min_le_right _ _
   have hInit :=
-    weightedTopInitialLoop_eq_sqrtHalfRegion_of_stepExact
-      n xMin 10 hn hxMin hxMinMax (by simpa [xMin] using hstep)
+    weightedTopInitialLoop_eq_sqrtHalfRegion_of_stateStepExact
+      n xMin 10 hn hxMin hxMinMax
+      (fun a2 x2 y2 c2 hs => hstep a2 x2 y2 c2 hs)
   simpa [weightedHalfRegion, xMin, hn0] using hInit
 
 
@@ -416,6 +418,7 @@ correctness statement for the A078567 weighted sum.
 theorem weightedEvaluateDefault_eq_pairTarget_of_stepExact
     (n : ℕ) (hn : 0 < n)
     (hstep : ∀ a2 x2 y2 c2,
+      WeightedTopSquareRootState n a2 x2 y2 c2 →
       weightedTopStepExact n
         (min (ceilCubeRoot (2 * n)) (Nat.sqrt n)) 10
         a2 x2 y2 c2) :
@@ -450,6 +453,7 @@ step identities are supplied.
 theorem weightedEvaluateDefault_eq_weightedDivisorTarget_of_stepExact
     (n : ℕ) (hn : 0 < n)
     (hstep : ∀ a2 x2 y2 c2,
+      WeightedTopSquareRootState n a2 x2 y2 c2 →
       weightedTopStepExact n
         (min (ceilCubeRoot (2 * n)) (Nat.sqrt n)) 10
         a2 x2 y2 c2) :
