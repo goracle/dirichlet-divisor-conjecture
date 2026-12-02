@@ -109,7 +109,7 @@ theorem weightedBranchPolygon_eq_of_coordinates
       weightedPolygonN n P (polygonNMoments u4 v4 (u4 + 1) v5) := by
   have hu4_cast :
       (P.u4Raw n : ℤ) - (P.c1 : ℤ) = (u4 : ℤ) := by
-    exact_mod_cast (by omega : u4 + P.c1 = P.u4Raw n)
+    omega
   have hu4 :
       ((P.u4Raw n : ℤ) - (P.c1 : ℤ)).toNat = u4 := by
     rw [hu4_cast]
