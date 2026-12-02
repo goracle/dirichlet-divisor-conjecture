@@ -146,11 +146,11 @@ theorem weightedRunBranchEquation_of_geometricPartition
 /--
 A certificate for the complete weighted recursion below one node.
 
-The terminal/fallback constructors carry the exact cutoff bounds needed by
-the floor lemmas. A branch constructor carries the geometric partition of
-the post-strip region and certificates for both recursive children. The
-branch partition is precisely the local geometric theorem proved from the
-spine/tree hypotheses in `WeightedTangentGeometry`.
+The terminal/fallback constructors carry the excluded top/right edges.
+The public one-sided floor lemmas convert those geometric facts into the
+cutoff bounds needed by the exact terminal formulas. A branch constructor
+carries the geometric partition of the post-strip region and certificates
+for both recursive children.
 -/
 inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
   | empty {fuel : ℕ} {N : Node}
@@ -188,7 +188,7 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
 /--
 The weighted recursion is exact for every certified finite recursion tree.
 This isolates the remaining global work to constructing the local certificates:
-floor-boundary certificates at leaves and the spine-derived branch partition.
+outside-edge facts at leaves and the spine-derived branch partition.
 -/
 theorem weightedRun_eq_regionSpec_of_certificate
     (n C : ℕ) :
