@@ -760,11 +760,11 @@ theorem weightedRunCertificate_branch_of_spines
     u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
 
 
-/-/--
+/--
 Build a branch certificate from the source's parent-entry version of the
 two-spine argument.  This is the form used when the current left and right
 spines begin at the two Farey children of an already processed parent.
--/-
+-/
 theorem weightedRunCertificate_branch_from_parent
     (n C fuel : ℕ) (N2 N L R : Node)
     (hInv : WeightedRunInvariant n N)
