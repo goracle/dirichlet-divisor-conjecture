@@ -61,6 +61,59 @@ theorem hDL_of_roots (n C : ℕ) (hC : C = 10) (root : ℕ → Node)
   hDL_of_survival n C root rs F t c
     (surv_of_branch n C root hroot rs F t c (hbr_of_roots n C hC root rs hn6 hRD t c ht ht3 hc0 hc))
 
+
+/-- Wide-root counterpart: the lineage geometry only needs s+1 ≤ t/10. -/
+theorem hbr_of_roots_wide
+    (n C : ℕ) (hC : C = 10) (root : ℕ → Node) (rs : Finset ℕ)
+    (hn6 : ∀ s ∈ rs, 1000000 ≤ n)
+    (hRD : ∀ s ∈ rs, RootDataWide n (root s))
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 10000) :
+    ∀ s ∈ rs, ∀ (l : List Bool) (M : Node),
+      pathNode n C (root s) l = some M →
+      ((M.F.m : ℝ) ≤ c * t ∧ (M.F.D : ℝ) ≤ 9 * (c * t)) →
+      ∃ (w : ℕ) (L R : Node), step n C M = .branch w L R := by
+  intro s hs l
+  have hn6s := hn6 s hs
+  have hn : 0 < n := by omega
+  induction l using List.reverseRecOn with
+  | nil =>
+      intro M hM hsm
+      rw [pathNode_nil] at hM
+      cases hM
+      have hDEnd : ((root s).F.D : ℝ) ≤ 9 * c * t := by
+        rw [mul_assoc]
+        exact hsm.2
+      exact root_branch_wide n C hC hn (root s) (hRD s hs)
+        t c ht ht3 hc hsm.1 hDEnd
+  | append_singleton l' x _ =>
+      intro M hM hsm
+      obtain ⟨hI, hp, hq, hD, hL0, hR0, hLx, hRx⟩ :=
+        path_ctxG n C hC (root s) (hRD s hs) (l' ++ [x]) M hM
+      have hDEnd : (M.F.D : ℝ) ≤ 9 * c * t := by
+        rw [mul_assoc]
+        exact hsm.2
+      cases x
+      · exact left_branch_of_lctxG n C hC hn6s M (hLx l' rfl)
+          t c ht ht3 hc0 hc hsm.1 hDEnd
+      · exact right_branch_of_rctxG n C hC hn6s M (hRx l' rfl)
+          t c ht ht3 hc0 hc hsm.1 hDEnd
+
+/-- The determinant lower bound follows from wide root data on every root. -/
+theorem hDL_of_roots_wide
+    (n C : ℕ) (hC : C = 10) (root : ℕ → Node)
+    (hroot : ∀ s, (root s).F = rootS s)
+    (rs : Finset ℕ) (F : ℕ)
+    (hn6 : ∀ s ∈ rs, 1000000 ≤ n)
+    (hRD : ∀ s ∈ rs, RootDataWide n (root s))
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 10000) :
+    ∀ s ∈ rs, ∀ l ∈ fbP n C F (root s),
+      c * t < ((nodeF (s, l)).D : ℝ) :=
+  hDL_of_survival n C root rs F t c
+    (surv_of_branch n C root hroot rs F t c
+      (hbr_of_roots_wide n C hC root rs hn6 hRD t c ht ht3 hc0 hc))
+
 theorem sladkey_total_theta_root_surv (n C F : ℕ) (hC : C = 10) (hF : Nat.sqrt n ≤ F) (hF1 : 1 ≤ F)
     (Wv Hv C1 C2 X2 Y2 Y5 : ℕ → ℕ) (rs0 : Finset ℕ) (R : ℕ) (hrs : rs0 ⊆ Finset.Icc 1 R)
     (Nn : ℕ) (t c c' : ℝ) (hn : (n : ℝ) = t ^ 3) (hn3 : 3 ≤ n) (ht : 0 < t) (hc : 0 < c) (hc4 : c ≤ 1 / 10000)
