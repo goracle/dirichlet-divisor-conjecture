@@ -2330,8 +2330,9 @@ private theorem weightedTopNodeHyperbolaLower_cast_eq_new
         (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) -
             ((c2 : ℤ) - (a2 : ℤ) * (x : ℤ)) =
           (c5 : ℤ) - (c2 : ℤ) - (x : ℤ) := by ring
-    rw [hdiff]
-    exact_mod_cast (show c2 + x ≤ c5 by omega)
+    have hcxInt : (c2 : ℤ) + (x : ℤ) ≤ (c5 : ℤ) := by
+      exact_mod_cast hcx
+    linarith [hdiff, hcxInt]
   unfold weightedTopNodeHyperbolaLower
   rw [max_eq_right hcmp]
   exact Int.toNat_of_nonneg hNewNonneg
@@ -2359,8 +2360,10 @@ private theorem weightedTopNodeHyperbolaLower_cast_eq_old
         (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) -
             ((c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ)) =
           (c2 : ℤ) - (c5 : ℤ) + (x : ℤ) := by ring
-    rw [hdiff]
-    exact_mod_cast (show c5 ≤ c2 + x by omega)
+    have hcxNat : c5 ≤ c2 + x := by omega
+    have hcxInt : (c5 : ℤ) ≤ (c2 : ℤ) + (x : ℤ) := by
+      exact_mod_cast hcxNat
+    linarith [hdiff, hcxInt]
   have hOldNonneg :
       0 ≤ (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) := by
     rw [← hOldCast]
