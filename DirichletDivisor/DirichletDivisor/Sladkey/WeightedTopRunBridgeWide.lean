@@ -480,10 +480,16 @@ theorem weightedTopSquareRootState_rootLoopIndex
   have hstop : a2 + 1 < rootLoopStopA1 n xMin := by
     by_contra h
     have hle : rootLoopStopA1 n xMin ≤ a2 + 1 := by omega
+    have hindex : rootLoopStopA1 n xMin - 1 ≤ a2 := by omega
     have hmono :=
-      sqrt_div_antitone_index n (rootLoopStopA1 n xMin) (a2 + 1) hle
+      sqrt_div_antitone_index n (rootLoopStopA1 n xMin - 1) a2 hindex
+    have hmono' : Nat.sqrt (n / (a2 + 1)) ≤
+        Nat.sqrt (n / rootLoopStopA1 n xMin) := by
+      simpa [Nat.sub_add_cancel (by
+        have hstop2 := (rootLoopStopA1_spec n xMin).1
+        omega : 1 ≤ rootLoopStopA1 n xMin)] using hmono
     have hcut := (rootLoopStopA1_spec n xMin).2
-    have hbad : Nat.sqrt (n / (a2 + 1)) ≤ xMin := hmono.trans hcut
+    have hbad : Nat.sqrt (n / (a2 + 1)) ≤ xMin := hmono'.trans hcut
     omega
   have hlastEq := rootLoopLastRoot_add_two n xMin
   have hlast : a2 ≤ rootLoopLastRoot n xMin := by omega
