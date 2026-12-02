@@ -3792,7 +3792,9 @@ theorem weightedTop_crossingWindow_of_sqrt
     x4 ≤ c4 - c2 ∧
       c4 - c2 ≤ x2 + 1 ∧
       x5 ≤ c5 - c2 ∧
-      c5 - c2 ≤ x2 := by
+      c5 - c2 ≤ x2 ∧
+      y5 + a2 ≤ y4 ∧
+      y4 ≤ y5 + a2 + 2 := by
   have hx4pos : 0 < x4 := by omega
   have hx5pos : 0 < x5 := by rw [hx5eq]; omega
   have hx5root : x5 = Nat.sqrt (n / (a2 + 1)) + 1 := by
@@ -3955,7 +3957,8 @@ theorem weightedTop_crossingWindow_of_sqrt
     have hC4upper : c4 ≤ c2 + x2 + 1 :=
       hC4leC5.trans (by omega)
     omega
-  exact ⟨hC4lower, hcross4upper, hcross5lower, hcross5upper⟩
+  exact ⟨hC4lower, hcross4upper, hcross5lower, hcross5upper,
+    hy4lower, hy4upper⟩
 
 theorem weightedTopNodeProductBand_eq_hyperbolaBand_of_sqrt
     (n a2 x2 y2 x5 y5 c2 c5 : ℕ)
