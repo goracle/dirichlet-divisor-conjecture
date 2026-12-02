@@ -447,7 +447,7 @@ theorem mkRoot_weightedHKA
   have hpCoordPos : 0 < ((mkRoot s w h c1 c2).F.p : ℝ) := by
     rw [hp]
     exact hpPos
-  have hqCoordPos : 0 < ((mkRoot s w h c1 c2).F.q : ℝ)) := by
+  have hqCoordPos : 0 < ((mkRoot s w h c1 c2).F.q : ℝ) := by
     rw [hq]
     exact hqPos
   have hstq : (s : ℝ) ≤ t / 10000 := by linarith
@@ -508,7 +508,7 @@ theorem mkRoot_weightedHKA
     rw [← hq] at hAq'
     calc
       3 = (3 * ((mkRoot s w h c1 c2).F.q : ℝ)) /
-            ((mkRoot s w h c1 c2).F.q : ℝ) := by
+            ((mkRoot s w h c1 c2).F.q : ℝ)) := by
               field_simp [hqCoordPos.ne']
       _ <
           ((4 / 5 : ℝ) *
