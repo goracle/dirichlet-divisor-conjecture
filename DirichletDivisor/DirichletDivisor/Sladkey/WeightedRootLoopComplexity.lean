@@ -1,6 +1,10 @@
 import DirichletDivisor.Sladkey.WeightedRunCorrectness
 import DirichletDivisor.Sladkey.SurvHexLoopFullThetaBounds
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
+import DirichletDivisor.Sladkey.SurvFinal
+import DirichletDivisor.Sladkey.SurvHexLoopRootSpan
+import DirichletDivisor.Sladkey.SurvHexLoopParameters
+import DirichletDivisor.Sladkey.SurvHexLoopHeadTailUpper
 
 set_option linter.style.whitespace false
 
@@ -60,7 +64,7 @@ theorem rootLoopWeightedOperationSum_theta_of_DL
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
     (hDL : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
-        (Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n))),
+        (Finset.Icc 1 (rootLoopHeadLimit t)),
       ∀ l ∈ fbP n 10 (Nat.sqrt n)
         (mkRoot s (rootLoopW n s) (rootLoopH n s)
           (rootLoopC1 n s) (rootLoopC2 n s)),
@@ -73,6 +77,125 @@ theorem rootLoopWeightedOperationSum_theta_of_DL
   rw [rootLoopWeightedOperationSum_eq_rootLoopFullSum]
   exact rootLoopFullSum_theta_of_DL n t c hn htLarge hc Nn hN hNn hNn2 hDL
 
+
+
+/--
+Every positive emitted head root has the wide root-data package needed by
+the survival proof.  The loop cutoff gives s+1 ≤ t/10, while the exact
+floor-gap geometry gives the root-size inequality independently of that
+scale estimate.
+-/
+theorem rootLoop_head_rootDataWide
+    (n s : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3)
+    (htLarge : 1562500000000 ≤ t)
+    (hs : 1 ≤ s)
+    (hsHead : s ≤ rootLoopHeadLimit t)
+    (hsPosW : 0 < rootLoopW n s)
+    (hsPosH : 0 < rootLoopH n s) :
+    RootDataWide n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  have ht : 0 < t := by linarith
+  have hn16 : 16 ≤ n := by
+    have hpow : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) (by linarith [htLarge]) 3
+    have hpowN : (16 : ℝ) ≤ (n : ℝ) := by
+      rw [hn]
+      nlinarith [hpow]
+    exact_mod_cast hpowN
+  have hHeadSpec := rootLoopHeadLimit_spec t (by linarith [htLarge])
+  let Rhead : ℕ := rootLoopHeadLimit t
+  have hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n) := by
+    exact (rootLoop_head_range_emitted n Rhead t hn
+      (by linarith [htLarge])
+      (by simpa [Rhead] using hHeadSpec.2.1)).trans
+        (by simpa [Rhead] using hsHead)
+  have hsn := rootLoop_rootSize_of_emitted n s hn16 hs hsR
+  have hDims := rootLoopSignedDimensions_of_emitted n s hn16 hs hsR
+  have hst : (s : ℝ) + 1 ≤ t / 10 := by
+    have hsHeadR : (s : ℝ) ≤ (Rhead : ℝ) := by
+      exact_mod_cast hsHead
+    have hsplus : (s : ℝ) + 1 ≤ (Rhead : ℝ) + 1 := by linarith
+    dsimp [Rhead] at hsplus
+    exact hsplus.trans hHeadSpec.2.1
+  have hX2pos : 0 < rootLoopX2 n s := by
+    unfold rootLoopX2
+    have hsize := (root_size n s hs hsn).2
+    omega
+  have htwenty : 20000 ≤ t := by linarith [htLarge]
+  refine ⟨s, rootLoopW n s, rootLoopH n s,
+    rootLoopC1 n s, rootLoopC2 n s,
+    rootLoopY5 n s, rootLoopX2 n s, rootLoopY2 n s, t,
+    hs, htwenty, hn, hst, rfl, hX2pos, rfl, rfl, rfl, rfl,
+    hDims.1, hDims.2, ?_, ?_, hsn, rfl⟩
+  · exact Nat.succ_le_of_lt hsPosW
+  · exact Nat.succ_le_of_lt hsPosH
+
+/--
+The determinant lower bound (DL) is now discharged for the entire head
+interval, using RootDataWide and the existing survival-to-DL implication.
+-/
+theorem rootLoop_head_determinant_bound
+    (n : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3)
+    (htLarge : 1562500000000 ≤ t) :
+    ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
+        (Finset.Icc 1 (rootLoopHeadLimit t)),
+      ∀ l ∈ fbP n 10 (Nat.sqrt n)
+        (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s)),
+        (1 / 10000 : ℝ) * t < ((nodeF (s, l)).D : ℝ) := by
+  have ht : 0 < t := by linarith
+  have hn6R : (1000000 : ℝ) ≤ (n : ℝ) := by
+    rw [hn]
+    have hpow : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) (by linarith [htLarge]) 3
+    norm_num at hpow
+    linarith
+  have hn6 : 1000000 ≤ n := by exact_mod_cast hn6R
+  let root : ℕ → Node := fun s =>
+    mkRoot s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)
+  let rs : Finset ℕ :=
+    posRoots (rootLoopW n) (rootLoopH n)
+      (Finset.Icc 1 (rootLoopHeadLimit t))
+  have hRD : ∀ s ∈ rs, RootDataWide n (root s) := by
+    intro s hs
+    obtain ⟨hs0, hw, hh⟩ := Finset.mem_filter.mp hs
+    have hsI := Finset.mem_Icc.mp hs0
+    exact rootLoop_head_rootDataWide n s t hn htLarge hsI.1 hsI.2 hw hh
+  have hDL :=
+    hDL_of_roots_wide n 10 rfl root
+      (fun s => mkRoot_F s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))
+      rs (Nat.sqrt n) (by intro s hs; exact hn6) hRD
+      t (1 / 10000 : ℝ) ht hn (by norm_num) (by norm_num)
+  intro s hs l hl
+  exact hDL s hs l hl
+
+/-- The weighted recursive root loop has an unconditional two-sided bound. -/
+theorem rootLoopWeightedOperationSum_theta
+    (n : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3)
+    (htLarge : 1562500000000 ≤ t) :
+    ((3 / 10 : ℝ) * Real.sqrt (1 / 1250000 : ℝ) / 96) *
+        t * Real.log n ≤ rootLoopWeightedOperationSum n ∧
+      rootLoopWeightedOperationSum n ≤
+        ((77 / 3 : ℝ) +
+          (7 / 6 * (9.6 / ((1 / 10000 : ℝ) * Real.sqrt 7)))) *
+            t * Real.log n := by
+  have hn400R : (400 : ℝ) ≤ (n : ℝ) := by
+    rw [hn]
+    have hpow : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) (by linarith [htLarge]) 3
+    norm_num at hpow
+    linarith
+  have hn400 : 400 ≤ n := by exact_mod_cast hn400R
+  have hN := rootLoopNn_bounds n hn400
+  exact rootLoopWeightedOperationSum_theta_of_DL n t (1 / 10000 : ℝ)
+    hn htLarge (by norm_num) hN.1 hN.2.1 hN.2.2
+    (rootLoop_head_determinant_bound n t hn htLarge)
 
 /--
 The final S3 scan is linear in the remaining square-root coordinate.  The
@@ -175,7 +298,7 @@ theorem weightedEvaluateDefaultOperationCount_theta_of_DL
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
     (hDL : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
-        (Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n))),
+        (Finset.Icc 1 (rootLoopHeadLimit t)),
       ∀ l ∈ fbP n 10 (Nat.sqrt n)
         (mkRoot s (rootLoopW n s) (rootLoopH n s)
           (rootLoopC1 n s) (rootLoopC2 n s)),
