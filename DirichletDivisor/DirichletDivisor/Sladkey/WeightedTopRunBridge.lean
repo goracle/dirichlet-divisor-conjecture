@@ -180,7 +180,7 @@ theorem rootLoop_weightedRunInvariant_of_emitted
       (rootLoopC1 n s) (rootLoopC2 n s)
       (rootLoopX2 n s) (rootLoopY2 n s)
       (Nat.sqrt (n / (s + 1)) + 1) (rootLoopY5 n s)
-      hs (by omega) rfl rfl rfl hX2pos rfl rfl
+      hs (by omega) rfl rfl hX2pos rfl rfl
   have hBox : BoxAt n
       (mkRoot s (rootLoopW n s) (rootLoopH n s)
         (rootLoopC1 n s) (rootLoopC2 n s)) :=
