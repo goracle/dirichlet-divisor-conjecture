@@ -160,10 +160,10 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
   | terminal {fuel : ℕ} {N : Node}
       (hInv : WeightedRunInvariant n N)
       (hstep : ∃ k, step n C N = .leaf .terminal k)
-      (hVbound : ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
-        ((postStrip n N).Vfloor n u).toNat ≤ (postStrip n N).h)
-      (hUbound : ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
-        ((postStrip n N).Ufloor n v).toNat ≤ (postStrip n N).w) :
+      (hVOutside : ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+        (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1))
+      (hUOutside : ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+        (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v) :
       WeightedRunCertificate n C (fuel + 1) N
   | fallback {fuel : ℕ} {N : Node}
       (hInv : WeightedRunInvariant n N)
@@ -223,7 +223,7 @@ theorem weightedRun_eq_regionSpec_of_certificate
                   rw [hPost]
                   ring
             _ = Node.weightedRegionSpec n N := hStrip.symm
-      | terminal hInv hstep hVbound hUbound =>
+      | terminal hInv hstep hVOutside hUOutside =>
           rcases hstep with ⟨k, hstep⟩
           have hPpos :=
             weightedRun_postStrip_pos_of_nonempty_step hInv
@@ -236,6 +236,12 @@ theorem weightedRun_eq_regionSpec_of_certificate
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
               (by omega) (by omega)
+          have hVbound :=
+            weightedVfloor_bound_of_topOutside n (postStrip n N)
+              hPInv.hp hPInv.hInv hVOutside
+          have hUbound :=
+            weightedUfloor_bound_of_rightOutside n (postStrip n N)
+              hPInv.hq hPInv.hInv hUOutside
           have hTerminal :=
             weightedTerminalChoice_eq_regionSpec_of_boundary n C
               (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
@@ -257,7 +263,7 @@ theorem weightedRun_eq_regionSpec_of_certificate
                 Node.weightedRegionSpec n (postStrip n N) := by
                   rw [hTerminal]
             _ = Node.weightedRegionSpec n N := hStrip.symm
-      | fallback hInv hstep hVbound hUbound =>
+      | fallback hInv hstep hVOutside hUOutside =>
           rcases hstep with ⟨r, k, hstep⟩
           have hPpos :=
             weightedRun_postStrip_pos_of_nonempty_step hInv
@@ -270,6 +276,12 @@ theorem weightedRun_eq_regionSpec_of_certificate
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
               (by omega) (by omega)
+          have hVbound :=
+            weightedVfloor_bound_of_topOutside n (postStrip n N)
+              hPInv.hp hPInv.hInv hVOutside
+          have hUbound :=
+            weightedUfloor_bound_of_rightOutside n (postStrip n N)
+              hPInv.hq hPInv.hInv hUOutside
           have hFallback :=
             weightedFallback_eq_regionSpec_of_boundary n
               (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
