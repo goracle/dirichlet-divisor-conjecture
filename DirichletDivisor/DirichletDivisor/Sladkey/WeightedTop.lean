@@ -2302,8 +2302,9 @@ theorem weightedTopNodeRegion_eq_productBandSum
     (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
     (hHpos : c2 ≤ a2 * x5 + y5) :
     Node.weightedRegionSpec n N =
-      ∑ (p : ℤ × ℤ) ∈ weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5,
-        (n : ℤ) + 1 - p.1 * p.2 := by
+      Finset.sum
+        (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5)
+        (fun (p : ℤ × ℤ) => (n : ℤ) + 1 - p.1 * p.2) := by
   classical
   have hC2Z : (c2 : ℤ) =
       (a2 : ℤ) * (x2 : ℤ) + (y2 : ℤ) := by
