@@ -37,16 +37,18 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
   nodes were handled in the 12-02 commits.
 - `weightedRun_eq_regionSpec_of_certificate` (`WeightedRunCorrectness.lean`) turns a certificate into exactness.
 - Root-level invariant data for emitted roots: `rootLoop_weightedRunInvariant_of_emitted`.
-- **New wide-root node-data work (commits `4660a6e` and `075d25b`; pending the user's next `lake build`):**
-  `rootDataWide_dimension_sum_le_sqrt`, `mkRoot_weightedHKA_wide`, and
-  `weightedRunNodeData_of_rootDataWide` now construct the square-root fuel bound and the complete
-  `WeightedRunNodeData` package at the root itself for the full `RootDataWide` range. The two
-  source spines here have length zero; this does not solve descendant nodes.
+- The dedicated `WeightedTopRunBridgeWide.lean` module already contains
+  `mkRoot_weightedHKA_wide` and `weightedRunNodeData_of_rootDataWide`: the root itself has complete
+  data for the full `RootDataWide` range, with zero-length source spines.
+- **New in commit `2e5168c`:** `rootDataWide_dimension_sum_le_sqrt` was added to
+  `WeightedTopRunBridge.lean`, providing the wide root's square-root fuel budget. The temporary
+  duplicate wide-root constructor added during this pass was removed in `5de156f`; reuse the
+  dedicated wide module rather than defining another copy.
 
 ### Not done (this is the work)
-`hstep` is not discharged. The wide root node-data constructor has been added but still needs
-local build verification; it is not a root certificate because data at arbitrary descendants is
-still missing.
+`hstep` is not discharged. Root-only wide node data already exists in
+`WeightedTopRunBridgeWide.lean`; the newly added `rootDataWide_dimension_sum_le_sqrt` still needs
+local build verification. The descendant provider and root certificate remain open.
 
 ### Stale documents (do not treat as current)
 `cuberoot/upper_bound_status.pdf`, `upper_bound_theorem.pdf`, `lean_roadmap.pdf`,
