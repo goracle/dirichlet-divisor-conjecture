@@ -2110,6 +2110,11 @@ theorem dl_left_spine_hKA_from_late_entry_four_fifths
   have hKA := dl_left_spine_hKA_of_endpoint_four_fifths
     n hn_pos Ns S' t c ht ht3 hc0 hc_small
     hpqEnd' hmEnd' hDEnd' hmoK'
+  have hmEq : (N m).F.m = (N m).F.p := by
+    unfold Farey.m
+    exact min_eq_left hpqEnd
+  have hct : c * t ≤ t / 10000 := by
+    nlinarith [hc_small, ht]
   refine ⟨?_, ?_⟩
   · intro j hjk hj
     have hrel : k + (j - k) = j := by omega
@@ -2119,8 +2124,31 @@ theorem dl_left_spine_hKA_from_late_entry_four_fifths
   · intro j hjk hj
     have hrel : k + (j - k) = j := by omega
     have hsub : j - k ≤ m - k := by omega
-    have h := hKA.2 (j - k) hsub
-    simpa [Ns, hrel] using h
+    have hKlocal := hKA.1 (j - k) hsub
+    have hKj :
+        ((N j).F.K : ℝ) ≤
+          39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+      simpa [Ns, hrel] using hKlocal
+    have hpR : 0 < ((N j).F.p : ℝ) := by
+      exact_mod_cast S.hp j hj
+    have hpEq : (N j).F.p = (N m).F.p := by
+      calc
+        (N j).F.p = (N 0).F.p :=
+          dl_left_spine_p_constant n N S j hj
+        _ = (N m).F.p :=
+          (dl_left_spine_p_constant n N S m le_rfl).symm
+    have hptj : ((N j).F.p : ℝ) ≤ t / 10000 := by
+      calc
+        ((N j).F.p : ℝ) = ((N m).F.p : ℝ) := by exact_mod_cast hpEq
+        _ = ((N m).F.m : ℝ) := by exact_mod_cast hmEq.symm
+        _ ≤ c * t := hmEnd
+        _ ≤ t / 10000 := hct
+    have hjj : 2 * ((N j).F.p : ℝ) * j ≤ (N j).F.K := by
+      exact_mod_cast left_two_p_j_le n N S j hj
+    have hA := hA_core_survival
+      ((N j).F.p : ℝ) ((N j).F.K : ℝ) (j : ℝ) t (n : ℝ)
+      hpR ht ht3 hptj hjj hKj
+    rwa [mul_div_assoc] at hA
 
 /-- Right-spine counterpart of sharp HKA after an arbitrary interior entry. -/
 theorem dl_right_spine_hKA_from_late_entry_four_fifths
@@ -2166,6 +2194,11 @@ theorem dl_right_spine_hKA_from_late_entry_four_fifths
   have hKA := dl_right_spine_hKA_of_endpoint_four_fifths
     n hn_pos Ns S' t c ht ht3 hc0 hc_small
     hqpEnd' hmEnd' hDEnd' hmoK'
+  have hmEq : (N m).F.m = (N m).F.q := by
+    unfold Farey.m
+    exact min_eq_right hqpEnd
+  have hct : c * t ≤ t / 10000 := by
+    nlinarith [hc_small, ht]
   refine ⟨?_, ?_⟩
   · intro j hjk hj
     have hrel : k + (j - k) = j := by omega
@@ -2175,8 +2208,31 @@ theorem dl_right_spine_hKA_from_late_entry_four_fifths
   · intro j hjk hj
     have hrel : k + (j - k) = j := by omega
     have hsub : j - k ≤ m - k := by omega
-    have h := hKA.2 (j - k) hsub
-    simpa [Ns, hrel] using h
+    have hKlocal := hKA.1 (j - k) hsub
+    have hKj :
+        ((N j).F.K : ℝ) ≤
+          39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+      simpa [Ns, hrel] using hKlocal
+    have hqR : 0 < ((N j).F.q : ℝ) := by
+      exact_mod_cast S.hq j hj
+    have hqEq : (N j).F.q = (N m).F.q := by
+      calc
+        (N j).F.q = (N 0).F.q :=
+          dl_right_spine_q_constant n N S j hj
+        _ = (N m).F.q :=
+          (dl_right_spine_q_constant n N S m le_rfl).symm
+    have hqtj : ((N j).F.q : ℝ) ≤ t / 10000 := by
+      calc
+        ((N j).F.q : ℝ) = ((N m).F.q : ℝ) := by exact_mod_cast hqEq
+        _ = ((N m).F.m : ℝ) := by exact_mod_cast hmEq.symm
+        _ ≤ c * t := hmEnd
+        _ ≤ t / 10000 := hct
+    have hjj : 2 * ((N j).F.q : ℝ) * j ≤ (N j).F.K := by
+      exact_mod_cast right_two_q_j_le n N S j hj
+    have hA := hA_core_survival
+      ((N j).F.q : ℝ) ((N j).F.K : ℝ) (j : ℝ) t (n : ℝ)
+      hqR ht ht3 hqtj hjj hKj
+    rwa [mul_div_assoc] at hA
 
 end Sladkey
 end DirichletDivisor
