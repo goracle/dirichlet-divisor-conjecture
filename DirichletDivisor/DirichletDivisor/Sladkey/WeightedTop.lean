@@ -4183,7 +4183,7 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
       x5 x5 (c5 - c2 - 1 - x5) (by omega) stripCol
     have hend : x5 + (c5 - c2 - 1 - x5) = c5 - c2 - 1 := by omega
     rw [hend] at hconcat
-    simpa using hconcat
+    exact hconcat.symm
 
   have hSplit (f : ℕ → ℤ) :
       (∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1), f x) =
@@ -4194,15 +4194,15 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
         (x5 + 1) (c5 - c2 - 1) (x2 - (c5 - c2)) hpre f
       have hend :
           c5 - c2 - 1 + (x2 - (c5 - c2)) = x2 - 1 := by omega
-      rw [hend] at hconcat
+      have hstart : c5 - c2 - 1 + 1 = c5 - c2 := by omega
+      rw [hend, hstart] at hconcat
       exact hconcat.symm
     · have hcrossEq : c5 - c2 = x5 + 1 := by omega
       have hlast : c5 - c2 - 1 = x5 := by omega
       have hempty : Finset.Icc (x5 + 1) x5 = ∅ := by
         ext x
-        simp [Finset.mem_Icc]
-        omega
-      simpa [hcrossEq, hlast, hempty]
+        simp
+      simp [hcrossEq, hlast, hempty]
 
   have hBand :
       Finset.sum
@@ -4236,7 +4236,7 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
     have hxCross : c5 - c2 ≤ x := (Finset.mem_Icc.mp hx).1
     have hcol := weightedTopNodePiecewiseBandColumn_eq_old
       n a2 c2 c5 x hxCross
-    simpa [bandCol, oldCol, wt, if_neg (by omega : ¬ x < c5 - c2)] using hcol
+    simp [bandCol, oldCol, wt, if_neg (by omega : ¬ x < c5 - c2)]
 
   have hX5 :
       stripCol x5 = oldCol x5 := by
@@ -4278,7 +4278,7 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
     _ =
       oldCol x5 +
         (∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1), oldCol x) := by
-          rw [(hSplit oldCol).symm]
+          rw [hSplit oldCol]
           ring
     _ = ∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x := hOldSplit
 
@@ -4538,7 +4538,7 @@ theorem weightedTopLocalS3Telescope
               (c2 - a2 * x + (c5 - c2 - x)), wt x y) +
         Finset.sum
           (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
-          (fun p : ℕ × ℕ => wt p.1 p.2) := by ring
+          (fun p : ℕ × ℕ => wt p.1 p.2)) := by ring
     _ = (∑ x ∈ Finset.Icc xMin x4, oldCol x) +
         (∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x) := by
           rw [hFirst', hSuffix']
@@ -4605,11 +4605,12 @@ theorem weightedTopLocalS3Telescope_of_sqrt
       ∀ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1),
         c5 - (a2 + 1) * x ≤ n / x := by
     intro x hx
-    have hxpos : 0 < x := by
+    have hx5le : x5 ≤ x := by
       have hxlo := (Finset.mem_Icc.mp hx).1
       omega
+    have hxpos : 0 < x := lt_of_lt_of_le (by omega) hx5le
     exact weightedTop_c5_line_le_quotient n (a2 + 1) x5 y5 c5 x
-      hx5pos hxpos (by omega) hy5 hC5form hEndpoint5
+      hx5pos hxpos hx5le hy5 hC5form hEndpoint5
   exact weightedTopLocalS3Telescope
     n xMin x2 x4 x5 a2 y2 y4 y5 c2 c4 c5
     hxMin hxMin4 hx4x2 hx5eq hx4c4 hx5pos hx5cross hcrossx2
