@@ -188,3 +188,30 @@ specific to the default C1 = 1 cutoff, which is what we use.
     ∀ n ≥ 1562500000000^3, (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n
 
 alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
+
+### Fresh work after the 12-02 review
+
+- **WP1 curvature progress (Claude's commit `cdeadef`):**
+  `WeightedHeadCurvature.lean` is now imported by the project root. It contains
+  `rootDataWide_curvature` for wide roots and
+  `left_child_curvature_of_branch` for a left child that itself branches. The
+  latter combines `left_block_node` with `left_child_K_small` to obtain the
+  exact standard (2/5) curvature required by the weighted entry bounds.
+  This is a partial WP1(a) result, not the universal descendant-curvature
+  theorem. The right-child analogue remains open; the existing
+  `right_block_kappa` route asks for the additional conditions
+  (1000q\le D) and (400\le D), and these have not yet been derived for
+  arbitrary wide-context parents.
+
+- **WP2 short-tail control-flow progress:** `SurvHexLoopTail.lean` now has
+  `step_empty_or_terminal_of_span_le_20`: at (C=10), span at most 20
+  excludes fallback and branching. `WeightedTopRunBridgeWide.lean` has
+  `rootLoop_tail_weightedRunCertificate_of_outsideCorners` and the matching
+  exactness adapter. These are still conditional on the selected post-strip
+  outside-corner bounds (`hVOutside` / `hUOutside`); those geometric bounds
+  have not yet been proved for every emitted tail root.
+
+- The namespace and dependent-case equality issue in
+  `SurvHexLoopTail.lean` was corrected in commit
+  `598d92054f8c94b7a30da527c987786fe952ca20`. That correction is awaiting
+  the user's next `lake build`.
