@@ -3439,6 +3439,96 @@ theorem weightedTopM_eq_two_productStrips
 
 
 
+ /--
+The first original-coordinate strip of the top polygon, represented in
+integer product coordinates.  The y-box is only a finite ambient box; the
+filter records the two tangent-line boundaries.
+-/
+def weightedTopMFirstProductStrip
+    (xMin x5 a2 c2 c4 : ℕ) : Finset (ℤ × ℤ) :=
+  ((Finset.Icc (xMin : ℤ) ((x5 : ℤ) - 1)) ×ˢ
+      Finset.Icc (1 : ℤ) (c4 : ℤ)).filter
+    (fun p =>
+      (c2 : ℤ) - (a2 : ℤ) * p.1 + 1 ≤ p.2 ∧
+      p.2 ≤ (c2 : ℤ) - (a2 : ℤ) * p.1 +
+        ((c4 : ℤ) - (c2 : ℤ) - p.1))
+
+/--
+The second original-coordinate strip of the top polygon, represented in
+integer product coordinates.
+-/
+def weightedTopMSecondProductStrip
+    (x5 a2 c2 c5 : ℕ) : Finset (ℤ × ℤ) :=
+  ((Finset.Icc (x5 : ℤ) ((c5 : ℤ) - (c2 : ℤ) - 1)) ×ˢ
+      Finset.Icc (1 : ℤ) (c5 : ℤ)).filter
+    (fun p =>
+      (c2 : ℤ) - (a2 : ℤ) * p.1 + 1 ≤ p.2 ∧
+      p.2 ≤ (c2 : ℤ) - (a2 : ℤ) * p.1 +
+        ((c5 : ℤ) - (c2 : ℤ) - p.1))
+
+/-- The two top-polygon strips have disjoint first-coordinate ranges. -/
+theorem weightedTopMFirstProductStrip_disjoint_second
+    (xMin x5 a2 c2 c4 c5 : ℕ) :
+    Disjoint
+      (weightedTopMFirstProductStrip xMin x5 a2 c2 c4)
+      (weightedTopMSecondProductStrip x5 a2 c2 c5) := by
+  classical
+  refine Finset.disjoint_left.mpr ?_
+  intro p hpFirst hpSecond
+  rcases Finset.mem_filter.mp hpFirst with ⟨hpBox, _⟩
+  rcases Finset.mem_product.mp hpBox with ⟨hxFirst, _⟩
+  rcases Finset.mem_filter.mp hpSecond with ⟨hpBox, _⟩
+  rcases Finset.mem_product.mp hpBox with ⟨hxSecond, _⟩
+  have hFirst : p.1 ≤ (x5 : ℤ) - 1 :=
+    (Finset.mem_Icc.mp hxFirst).2
+  have hSecond : (x5 : ℤ) ≤ p.1 :=
+    (Finset.mem_Icc.mp hxSecond).1
+  omega
+
+/-- The first top-polygon strip is disjoint from the top-node tangent band. -/
+theorem weightedTopMFirstProductStrip_disjoint_nodeBand
+    (n xMin x5 a2 c2 c4 x2 y2 y5 c5 : ℕ) :
+    Disjoint
+      (weightedTopMFirstProductStrip xMin x5 a2 c2 c4)
+      (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5) := by
+  classical
+  refine Finset.disjoint_left.mpr ?_
+  intro p hpFirst hpNode
+  rcases Finset.mem_filter.mp hpFirst with ⟨hpBox, _⟩
+  rcases Finset.mem_product.mp hpBox with ⟨hxFirst, _⟩
+  rcases Finset.mem_filter.mp hpNode with ⟨hpNodeBox, _⟩
+  rcases Finset.mem_product.mp hpNodeBox with ⟨hxNode, _⟩
+  have hFirst : p.1 ≤ (x5 : ℤ) - 1 :=
+    (Finset.mem_Icc.mp hxFirst).2
+  have hNode : (x5 : ℤ) + 1 ≤ p.1 :=
+    (Finset.mem_Icc.mp hxNode).1
+  omega
+
+/--
+The second top-polygon strip and the top-node tangent band are disjoint:
+their x-ranges can overlap, but their y-ranges meet at consecutive
+integers, with the polygon strip strictly below the node band.
+-/
+theorem weightedTopMSecondProductStrip_disjoint_nodeBand
+    (n x5 a2 c2 c5 x2 y2 y5 : ℕ) :
+    Disjoint
+      (weightedTopMSecondProductStrip x5 a2 c2 c5)
+      (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5) := by
+  classical
+  refine Finset.disjoint_left.mpr ?_
+  intro p hpSecond hpNode
+  rcases Finset.mem_filter.mp hpSecond with ⟨hpSecondBox, hpSecondCond⟩
+  rcases hpSecondCond with ⟨_, hpSecondUpper⟩
+  rcases Finset.mem_filter.mp hpNode with ⟨hpNodeBox, hpNodeCond⟩
+  rcases hpNodeCond with ⟨_, _, hpNodeLower, _, _⟩
+  have hBoundary :
+      (c2 : ℤ) - (a2 : ℤ) * p.1 +
+          ((c5 : ℤ) - (c2 : ℤ) - p.1) =
+        (c5 : ℤ) - ((a2 : ℤ) + 1) * p.1 := by
+    ring
+  rw [hBoundary] at hpSecondUpper
+  omega
+
 theorem weightedTopM_add_weightedTopNodeRegion_eq_productDecomposition
     (n xMin : ℕ) (N : Node)
     (a2 x2 y2 y5 c2 c4 c5 x5 : ℕ)
