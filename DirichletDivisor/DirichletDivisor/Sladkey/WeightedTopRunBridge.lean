@@ -1,6 +1,8 @@
 import DirichletDivisor.Sladkey.WeightedTop
 import DirichletDivisor.Sladkey.WeightedRunCorrectness
 import DirichletDivisor.Sladkey.SpineEntryRoot
+import DirichletDivisor.Sladkey.RootBox
+import DirichletDivisor.Sladkey.SurvHexLoopRoots
 
 set_option linter.style.whitespace false
 
@@ -71,6 +73,76 @@ theorem weightedTopNodeRunStep_eq_of_sqrt
         ha2 hxMin hxMin4 hx4x2 hx2root hx4root hx5eq
         hx4c4 hcross4x2 hx5cross hcrossx2
         hy2 hy4 hy5 hC2form hC4form hC5form
+
+
+/--
+Every concrete root emitted in the small-index regime satisfies the full
+local invariant needed by the weighted recursion.  The offset part is the
+standard AM--GM estimate; the two span boxes are exactly the root-box
+inequalities, using the signed dimension identities from the loop model.
+-/
+theorem rootLoop_weightedRunInvariant_of_small
+    (n s : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t)
+    (hs : 1 ≤ s)
+    (hsSmall : (s : ℝ) ≤ (9 : ℝ) / 10000000 * t) :
+    WeightedRunInvariant n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs
+  have hsSmall3 :
+      (s : ℝ) ^ 3 ≤ ((9 : ℝ) / 10000000 * t) ^ 3 :=
+    pow_le_pow_left₀ (by positivity) hsSmall 3
+  have hsnR : (s : ℝ) * (s : ℝ) * ((s : ℝ) + 1) ≤ (n : ℝ) := by
+    calc
+      (s : ℝ) * (s : ℝ) * ((s : ℝ) + 1) =
+          (s : ℝ) ^ 2 * ((s : ℝ) + 1) := by ring
+      _ ≤ (s : ℝ) ^ 2 * (2 * (s : ℝ)) :=
+        mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _)
+      _ = 2 * (s : ℝ) ^ 3 := by ring
+      _ ≤ 2 * ((9 : ℝ) / 10000000 * t) ^ 3 :=
+        mul_le_mul_of_nonneg_left hsSmall3 (by norm_num)
+      _ = 2 * ((9 : ℝ) / 10000000) ^ 3 * t ^ 3 := by ring
+      _ ≤ 1 * t ^ 3 := by
+        exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      _ = t ^ 3 := by ring
+      _ = (n : ℝ) := by rw [hn]
+  have hsn : s * s * (s + 1) ≤ n := by
+    exact_mod_cast hsnR
+  have hsprod : s ≤ s * s * (s + 1) := by
+    nlinarith
+  have hsleN : s ≤ n := hsprod.trans hsn
+  have hdiv : 1 ≤ n / s :=
+    (Nat.le_div_iff_mul_le (by omega : 0 < s)).2 (by simpa using hsleN)
+  have hX2pos : 0 < rootLoopX2 n s := by
+    unfold rootLoopX2
+    exact Nat.sqrt_pos.mpr (by omega)
+  have hDim := rootLoop_dimensions_of_small n s t hn ht hs hsSmall
+  have hOff : OffInv n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) :=
+    offInv_mkRoot n s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)
+      (rootLoopX2 n s) (rootLoopY2 n s)
+      (Nat.sqrt (n / (s + 1)) + 1) (rootLoopY5 n s)
+      hs (by omega) rfl rfl rfl hX2pos rfl rfl
+  have hBox : BoxAt n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) :=
+    root_boxAt n s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)
+      (rootLoopY5 n s) (rootLoopX2 n s) (rootLoopY2 n s)
+      hs hsn rfl hX2pos rfl rfl hDim.2.2.1
+  have hBox' : BoxAt' n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) :=
+    root_boxAt' n s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)
+      (rootLoopY5 n s) (rootLoopX2 n s) (rootLoopY2 n s)
+      hs hsn rfl hDim.2.2.2 rfl
+  refine ⟨?_, ?_, hOff, hBox, hBox', hDim.1, hDim.2.1⟩
+  · simp [mkRoot, rootS, Farey.p]
+  · simp [mkRoot, rootS, Farey.q]
 
 
 /--
