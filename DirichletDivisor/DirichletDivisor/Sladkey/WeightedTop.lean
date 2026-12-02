@@ -4033,7 +4033,8 @@ private theorem weightedTopSecondStrip_upper_eq_newTangent
   have hcx : c2 + x ≤ c5 := by
     calc
       c2 + x ≤ c2 + (c5 - c2) := Nat.add_le_add_left hx c2
-      _ = c5 := Nat.add_sub_cancel' hc2
+      _ = (c5 - c2) + c2 := Nat.add_comm _ _
+      _ = c5 := Nat.sub_add_cancel hc2
   have hsum : a2 * x + x ≤ c5 := by
     calc
       a2 * x + x ≤ c2 + x := Nat.add_le_add_right hOldBound x
