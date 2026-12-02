@@ -168,7 +168,7 @@ private theorem weightedRootHalfPairs_mem_iff (n : ℕ) (p : ℕ × ℕ) :
   constructor
   · intro hp
     simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp
-    rcases hp with ⟨⟨hx1, hxroot⟩, ⟨hy1, hyn⟩, hprod⟩
+    rcases hp with ⟨⟨⟨hx1, hxroot⟩, ⟨hy1, hyn⟩⟩, hprod⟩
     have hxn : p.1 ≤ n := hxroot.trans (Nat.sqrt_le_self n)
     exact ⟨(weightedPairSet_mem_iff n p).2
       ⟨hx1, hxn, hy1, hyn, hprod⟩, hxroot⟩
@@ -176,14 +176,14 @@ private theorem weightedRootHalfPairs_mem_iff (n : ℕ) (p : ℕ × ℕ) :
     rcases (weightedPairSet_mem_iff n p).1 hpS with
       ⟨hx1, -, hy1, hyn, hprod⟩
     simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
-    exact ⟨⟨hx1, hxroot⟩, ⟨hy1, hyn⟩, hprod⟩
+    exact ⟨⟨⟨hx1, hxroot⟩, ⟨hy1, hyn⟩⟩, hprod⟩
 
 /-- Rewrite the half-pair sum as the nested square-root hyperbola sum. -/
 theorem weightedRootHalfPairTarget_eq_nested (n : ℕ) :
     weightedRootHalfPairTarget n = weightedRootHalfNestedTarget n := by
   classical
-  rw [weightedRootHalfPairs_eq_productFilter]
   unfold weightedRootHalfPairTarget weightedRootHalfNestedTarget
+  rw [weightedRootHalfPairs_eq_productFilter]
   rw [Finset.sum_filter, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro x hx
@@ -210,6 +210,7 @@ theorem weightedRootSquarePairs_sum (n : ℕ) :
       weightedRootSquareTarget n := by
   unfold weightedRootSquarePairs weightedRootSquareTarget
   rw [Finset.sum_product]
+  simp
 
 /--
 The full product-pair target is twice the first-coordinate square-root
@@ -313,7 +314,7 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
     · intro hp
       rcases Finset.mem_union.mp hp with hpA | hpD
       · exact ((hAmem p).1 hpA).1
-      · exact (Finset.mem_sdiff.mp hpD).1
+      · exact (hBmem p).1 (Finset.mem_sdiff.mp hpD).1
     · intro hpS
       have hpAB : p ∈ A ∨ p ∈ B := by
         rw [hCover] at hpS
@@ -361,7 +362,7 @@ theorem weightedRootSquareTarget_eq_diagonalSquare (n : ℕ) :
   unfold weightedRootSquareTarget
   simp only [Int.cast_sum, Int.cast_sub, Int.cast_add, Int.cast_mul,
     Int.cast_natCast]
-  ring
+  ring_nf
 
 /--
 The default weighted evaluator computes the exact product-pair target,
@@ -385,7 +386,7 @@ theorem weightedEvaluateDefault_eq_pairTarget_of_stepExact
     unfold weightedRootHalfNestedTarget
     simp only [Int.cast_sum, Int.cast_sub, Int.cast_add, Int.cast_mul,
       Int.cast_natCast]
-    ring
+    ring_nf
   have hHalfPair :
       (weightedHalfRegion n 1 10 : ℝ) =
         weightedRootHalfPairTarget n := by
