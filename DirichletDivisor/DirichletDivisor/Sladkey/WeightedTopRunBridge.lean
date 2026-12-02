@@ -203,6 +203,8 @@ theorem weightedTopNodeRunStep_eq_of_sqrt_runEq
     (hC4form : c4 = (a2 + 1) * x4 + y4)
     (hC5form : c5 = (a2 + 1) * x5 + y5)
     (hRunEq :
+      0 < (a2 + 1) * x2 + y2 - c5 →
+      0 < a2 * x5 + y5 - c2 →
       weightedRun n C (Nat.sqrt n)
           (⟨(a2 + 1) * x2 + y2 - c5,
             a2 * x5 + y5 - c2, c5, c2,
@@ -341,11 +343,23 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq
     weightedTopStepExact n xMin C a2 x2 y2 c2 := by
   rcases hstate with ⟨ha2, hx2root, hy2, hC2form⟩
   by_cases hHeight : 0 < a2 * x5 + y5 - c2
-  · exact weightedTopStepExact_of_defaultCutoff_runEq_posHeight
-      n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
-      ⟨ha2, hx2root, hy2, hC2form⟩
-      hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
-      hy4 hy5 hC4form hC5form hHeight hRunEq
+  · by_cases hWidth : 0 < (a2 + 1) * x2 + y2 - c5
+    · exact weightedTopStepExact_of_defaultCutoff_runEq_posHeight
+        n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
+        ⟨ha2, hx2root, hy2, hC2form⟩
+        hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
+        hy4 hy5 hC4form hC5form hHeight (hRunEq hWidth hHeight)
+    · have hRunEmpty :=
+        weightedRun_eq_regionSpec_of_emptyDimension n C (Nat.sqrt n)
+          (⟨(a2 + 1) * x2 + y2 - c5,
+            a2 * x5 + y5 - c2, c5, c2,
+            (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node)
+          (Or.inl (by simp; omega))
+      exact weightedTopStepExact_of_defaultCutoff_runEq_posHeight
+        n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
+        ⟨ha2, hx2root, hy2, hC2form⟩
+        hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
+        hy4 hy5 hC4form hC5form hHeight hRunEmpty
   · have hZero : c2 = a2 * x5 + y5 := by omega
     have hwindow := weightedTop_crossingWindow_of_defaultCutoff
       n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
@@ -355,6 +369,12 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq
     rcases hwindow with
       ⟨hx4c4, hcross4x2, _hx5cross, hcrossx2, _hy4lower, _hy4upper⟩
     have hx4x2 : x4 ≤ x2 := by omega
+    have hRunEmpty :=
+      weightedRun_eq_regionSpec_of_emptyDimension n C (Nat.sqrt n)
+        (⟨(a2 + 1) * x2 + y2 - c5,
+          a2 * x5 + y5 - c2, c5, c2,
+          (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node)
+        (Or.inr (by simp; omega))
     have hstop :
         ¬ (Nat.sqrt (n / (a2 + 1)) ≤ xMin ∨
           Nat.sqrt (n / (a2 + 1)) ≥ Nat.sqrt n) := by
@@ -369,7 +389,7 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq
                 (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) +
             weightedS3 n xMin x4 (a2 + 1) y4 =
           weightedS3 n xMin x2 a2 y2 := by
-      rw [hRunEq]
+      rw [hRunEmpty]
       exact weightedTopNodeStep_eq_of_sqrt_zeroHeight
         n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5
         ha2 hxMin hxMin4.le hx4x2 hx2root hx4root hx5eq
