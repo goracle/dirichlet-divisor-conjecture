@@ -498,7 +498,7 @@ theorem weightedEvaluateDefault_eq_weightedDivisorTarget_of_stateStepExact
         weightedPairTarget n :=
           (weightedPairTarget_eq_two_rootHalf_sub_square n).symm
     _ = weightedDivisorTarget n :=
-          weightedDivisorTarget_eq_pairTarget n
+          (weightedDivisorTarget_eq_pairTarget n).symm
 
 end Sladkey
 end DirichletDivisor
