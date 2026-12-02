@@ -6320,6 +6320,174 @@ actual one-step identity with the exact weighted region of the top node.
 The remaining interval-order input is c₄-c₂ ≤ x₂; this ensures that the
 first M-strip's old-line subtraction is nonnegative throughout its range.
 -/
+/--
+The exact local top-loop identity when the Farey SR node has zero height.
+The SR rectangle is empty, and the zero-height S3 telescope accounts for
+the remaining two strips.  Both possible first-crossing endpoints are
+covered.
+-/
+theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
+    (n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5 : ℕ)
+    (ha2 : 0 < a2)
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin ≤ x4)
+    (hx4x2 : x4 ≤ x2)
+    (hx2root : x2 = Nat.sqrt (n / a2))
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
+    (hx5eq : x5 = x4 + 1)
+    (hx4c4 : x4 ≤ c4 - c2)
+    (hcross4x2 : c4 - c2 ≤ x2 + 1)
+    (hcrossx2 : c5 - c2 ≤ x2)
+    (hy2 : y2 = n / x2)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hZero : c2 = a2 * x5 + y5) :
+    let F : Farey := ⟨a2 + 1, 1, a2, 1, by omega⟩
+    let N : Node :=
+      ⟨(a2 + 1) * x2 + y2 - c5,
+        a2 * x5 + y5 - c2, c5, c2, F⟩
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        Node.weightedRegionSpec n N +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      weightedS3 n xMin x2 a2 y2 := by
+  classical
+  let F : Farey := ⟨a2 + 1, 1, a2, 1, by omega⟩
+  let N : Node :=
+    ⟨(a2 + 1) * x2 + y2 - c5,
+      a2 * x5 + y5 - c2, c5, c2, F⟩
+  let firstStrip : ℤ :=
+    ∑ x ∈ Finset.Icc xMin (x5 - 1),
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+          (c2 - a2 * x + (c4 - c2 - x)),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  let secondStrip : ℤ :=
+    ∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+          (c2 - a2 * x + (c5 - c2 - x)),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  let band : ℤ :=
+    Finset.sum
+      (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+      (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ))
+  let oldPrefix : ℤ :=
+    ∑ x ∈ Finset.Icc xMin (x2 - 1),
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  have hx5pos : 0 < x5 := by rw [hx5eq]; omega
+  have hxMinX5 : xMin < x5 := by rw [hx5eq]; omega
+  have hx5c5 : x5 ≤ c5 - c2 := by
+    rw [hC5form, hZero]
+    omega
+  have hx5x2 : x5 ≤ x2 := by omega
+  have hbase4 :
+      ∀ x ∈ Finset.Icc xMin (c4 - c2 - 1), a2 * x ≤ c2 := by
+    intro x hx
+    have hxupper : x ≤ c4 - c2 - 1 := (Finset.mem_Icc.mp hx).2
+    have hxlt : x < c4 - c2 := by omega
+    have hxle : x ≤ x2 := by omega
+    calc
+      a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
+      _ ≤ c2 := by rw [hC2form]; omega
+  have hbase5 :
+      ∀ x ∈ Finset.Icc x5 (c5 - c2 - 1), a2 * x ≤ c2 := by
+    intro x hx
+    have hxupper : x ≤ c5 - c2 - 1 := (Finset.mem_Icc.mp hx).2
+    have hxlt : x < c5 - c2 := by omega
+    have hxle : x ≤ x2 :=
+      Nat.le_of_lt (lt_of_lt_of_le hxlt hcrossx2)
+    calc
+      a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
+      _ ≤ c2 := by rw [hC2form]; omega
+  have hMfirst :
+      weightedTopM n xMin c2 a2 c4 c5 x5 = firstStrip := by
+    by_cases hregular : x5 ≤ c4 - c2
+    · have hM := weightedTopM_eq_two_productStrips
+        n xMin c2 a2 c4 c5 x5
+        hxMin hxMinX5 hregular hx5c5 hbase4 hbase5
+      have hsecond : secondStrip = 0 := by
+        have hEmpty : Finset.Icc x5 (c5 - c2 - 1) = ∅ := by
+          rw [show c5 - c2 = x5 by
+            rw [hC5form, hZero]
+            omega]
+          ext x
+          simp
+          omega
+        simp [secondStrip, hEmpty]
+      dsimp [firstStrip]
+      rw [hM]
+      dsimp [secondStrip] at hsecond
+      rw [hsecond]
+      ring
+    · have hd4 : c4 - c2 = x5 - 1 := by omega
+      have hd5 : c5 - c2 = x5 := by
+        rw [hC5form, hZero]
+        omega
+      dsimp [firstStrip]
+      exact weightedTopM_eq_firstStrip_of_degenerateFirstCut
+        n xMin c2 a2 c4 c5 x5
+        hxMin hxMinX5 hd4 hd5 hbase4
+  have hNodeHeight : N.h = 0 := by
+    dsimp [N, Node.h]
+    omega
+  have hNodeZero :
+      Node.weightedRegionSpec n N = 0 :=
+    weightedRegionSpec_zero_of_height_zero n N hNodeHeight
+  have hLocal :=
+    weightedTopLocalS3Telescope_of_sqrt_zeroHeight
+      n xMin x2 x4 x5 a2 y2 y4 y5 c2 c4 c5
+      ha2 hxMin hxMin4 hx4x2 hx2root hx4root hx4c4
+      hcrossx2 hC2form hC4form hC5form hy2 hy4 hy5 hZero
+  have hSuffix :=
+    weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
+      n a2 x2 y2 x5 y5 c2 c5
+      ha2 hx2root hy2 (by rw [hx5eq, hx4root]) hy5 hx5x2
+      hC2form hC5form hZero
+  have hFirstEq :
+      firstStrip + weightedS3 n xMin x4 (a2 + 1) y4 = oldPrefix := by
+    dsimp [firstStrip, secondStrip, band, oldPrefix] at hLocal hSuffix
+    linear_combination hLocal - hSuffix
+  have hOldLower :
+      ∀ x ∈ Finset.Icc xMin (x2 - 1),
+        c2 - a2 * x = a2 * (x2 - x) + y2 := by
+    intro x hx
+    have hxupper : x ≤ x2 - 1 := (Finset.mem_Icc.mp hx).2
+    have hxle : x ≤ x2 := by omega
+    have hxsplit : x2 - x + x = x2 := Nat.sub_add_cancel hxle
+    have hsum : a2 * (x2 - x) + y2 + a2 * x = c2 := by
+      calc
+        a2 * (x2 - x) + y2 + a2 * x =
+            a2 * (x2 - x) + a2 * x + y2 := by omega
+        _ = a2 * ((x2 - x) + x) + y2 := by rw [Nat.mul_add]
+        _ = a2 * x2 + y2 := by rw [hxsplit]
+        _ = c2 := hC2form.symm
+    calc
+      c2 - a2 * x =
+          (a2 * (x2 - x) + y2 + a2 * x) - a2 * x := by rw [← hsum]
+      _ = a2 * (x2 - x) + y2 := Nat.add_sub_cancel_right _ _
+  have hOldToS3 : oldPrefix = weightedS3 n xMin x2 a2 y2 := by
+    rw [weightedS3_eq_nestedSum]
+    apply Finset.sum_congr rfl
+    intro x hx
+    rw [hOldLower x hx]
+  change
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        Node.weightedRegionSpec n N +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      weightedS3 n xMin x2 a2 y2
+  calc
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        Node.weightedRegionSpec n N +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      firstStrip + weightedS3 n xMin x4 (a2 + 1) y4 := by
+        rw [hMfirst, hNodeZero]
+        ring
+    _ = oldPrefix := hFirstEq
+    _ = weightedS3 n xMin x2 a2 y2 := hOldToS3
+
+
 theorem weightedTopNodeStep_eq_of_sqrt
     (n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5 : ℕ)
     (ha2 : 0 < a2)
