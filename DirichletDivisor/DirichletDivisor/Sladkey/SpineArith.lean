@@ -139,5 +139,126 @@ theorem right_hKA (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m
   have := hA_core _ _ (j : ℝ) t _ hqR ht ht3 (hqt j hj) hjj (hK j hj)
   rwa [mul_div_assoc] at this
 
+
+/--
+The weighted survival depth margin.  The original hA_core gives a
+coefficient 92/100; for weighted boundary certificates we need 4/5.
+The stronger conclusion follows from the same hypotheses: p ≤ t/10000
+actually gives sqrt(sqrt(p*n))/p ≥ 5, while the tangent-index estimate
+gives j ≤ (39/500) * sqrt(sqrt(p*n))/p.
+-/
+theorem hA_core_survival (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t)
+    (hn : n = t ^ 3) (hpt : p ≤ t / 10000) (hj : 2 * p * j ≤ K)
+    (hKb : K ≤ 39 / 250 * Real.sqrt (Real.sqrt (p * n))) :
+    3 + j < (4 / 5 : ℝ) * Real.sqrt (Real.sqrt (p * n)) / p := by
+  have hpn : 0 < p * n := by rw [hn]; positivity
+  let Y : ℝ := Real.sqrt (Real.sqrt (p * n))
+  have hy2 : Y ^ 2 = Real.sqrt (p * n) := by
+    dsimp [Y]
+    exact Real.sq_sqrt (Real.sqrt_nonneg _)
+  have hy4 : Y ^ 4 = p * n := by
+    calc
+      Y ^ 4 = (Y ^ 2) ^ 2 := by ring
+      _ = (Real.sqrt (p * n)) ^ 2 := by rw [hy2]
+      _ = p * n := Real.sq_sqrt hpn.le
+  have hpt' : 10000 * p ≤ t := by linarith
+  have hcube : (10000 * p) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by positivity) hpt' 3
+  have hprod : (5 * p) ^ 4 ≤ p * n := by
+    rw [hn]
+    have hmul := mul_le_mul_of_nonneg_left hcube hp.le
+    nlinarith
+  have hY : 5 * p ≤ Y := by
+    by_contra h
+    have hlt : Y < 5 * p := lt_of_not_ge h
+    have hpow := pow_lt_pow_left₀ hlt (by positivity : 0 ≤ Y)
+      (by norm_num : (4 : ℕ) ≠ 0)
+    rw [hy4] at hpow
+    nlinarith [hprod]
+  have hratio : (5 : ℝ) ≤ Y / p := by
+    rw [le_div_iff₀ hp]
+    dsimp [Y] at hY ⊢
+    linarith
+  have hj' : j ≤ (39 / 500 : ℝ) * (Y / p) := by
+    rw [le_div_iff₀ hp]
+    dsimp [Y]
+    nlinarith [hj, hKb]
+  have hthree : (3 : ℝ) ≤ (3 / 5 : ℝ) * (Y / p) := by
+    nlinarith [hratio]
+  have hsum : 3 + j ≤ (339 / 500 : ℝ) * (Y / p) := by
+    linarith
+  have hcoef : (339 / 500 : ℝ) < 4 / 5 := by norm_num
+  have hratioPos : 0 < Y / p := by positivity
+  have hstrict := mul_lt_mul_of_pos_right hcoef hratioPos
+  dsimp [Y]
+  linarith
+
+/-- Weighted hK,hA estimates on a left spine. -/
+theorem left_hKA_survival (n : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m) (t : ℝ) (ht : 0 < t)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hpt : ∀ j, j ≤ m → ((N j).F.p : ℝ) ≤ t / 10000)
+    (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.p : ℝ) * ((N j).F.q : ℝ))
+    (hq3 : ∀ j, j ≤ m → ((N j).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 39 / 250 *
+        Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hK : ∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 39 / 250 *
+        Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+    intro j hj
+    have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast S.hp j hj
+    have hKR : (0 : ℝ) < (N j).F.K := by exact_mod_cast (N j).F.K_pos
+    have hK2 : ((N j).F.K : ℝ) ^ 2 =
+        4 * ((N j).F.p : ℝ) * ((N j).F.q : ℝ) + 1 := by
+      exact_mod_cast (N j).F.K_sq
+    exact hK_core _ _ _ t _ hpR hKR hK2 ht ht3
+      (hpt j hj) (hmo j hj) (hq3 j hj)
+  refine ⟨hK, fun j hj => ?_⟩
+  have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast S.hp j hj
+  have hjj : 2 * ((N j).F.p : ℝ) * j ≤ (N j).F.K := by
+    exact_mod_cast left_two_p_j_le n N S j hj
+  exact hA_core_survival _ _ (j : ℝ) _ _ hpR ht ht3
+    (hpt j hj) hjj (hK j hj)
+
+/-- Weighted hK,hA estimates on a right spine. -/
+theorem right_hKA_survival (n : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m) (t : ℝ) (ht : 0 < t)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hqt : ∀ j, j ≤ m → ((N j).F.q : ℝ) ≤ t / 10000)
+    (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.q : ℝ) * ((N j).F.p : ℝ))
+    (hp3 : ∀ j, j ≤ m → ((N j).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 39 / 250 *
+        Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  have hK : ∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 39 / 250 *
+        Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+    intro j hj
+    have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast S.hq j hj
+    have hKR : (0 : ℝ) < (N j).F.K := by exact_mod_cast (N j).F.K_pos
+    have hK2 : ((N j).F.K : ℝ) ^ 2 =
+        4 * ((N j).F.q : ℝ) * ((N j).F.p : ℝ) + 1 := by
+      have h : ((N j).F.K : ℝ) ^ 2 =
+          4 * ((N j).F.p : ℝ) * ((N j).F.q : ℝ) + 1 := by
+        exact_mod_cast (N j).F.K_sq
+      linarith
+    exact hK_core _ _ _ t _ hqR hKR hK2 ht ht3
+      (hqt j hj) (hmo j hj) (hp3 j hj)
+  refine ⟨hK, fun j hj => ?_⟩
+  have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast S.hq j hj
+  have hjj : 2 * ((N j).F.q : ℝ) * j ≤ (N j).F.K := by
+    exact_mod_cast right_two_q_j_le n N S j hj
+  exact hA_core_survival _ _ (j : ℝ) _ _ hqR ht ht3
+    (hqt j hj) hjj (hK j hj)
+
 end Sladkey
 end DirichletDivisor
