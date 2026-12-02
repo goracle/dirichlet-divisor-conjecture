@@ -176,8 +176,6 @@ theorem rootLoop_tail11_work_le_11
     (rootLoop_span_le_20_of_emitted_tail11 n s t hn ht ht132 hs hsR hsTail)
 
 
-namespace DirichletDivisor
-namespace Sladkey
 
 /--
 A node of total span at most twenty cannot be a fallback or a branch
@@ -224,9 +222,9 @@ theorem step_empty_or_terminal_of_span_le_20
   rcases hstep : step n C N with ⟨kind, cost⟩ | ⟨cost, L, R⟩
   · cases kind with
     | empty =>
-        exact Or.inl ⟨cost, hstep⟩
+        exact Or.inl ⟨cost, rfl⟩
     | terminal =>
-        exact Or.inr ⟨cost, hstep⟩
+        exact Or.inr ⟨cost, rfl⟩
     | fallback r =>
         exact (hNo.1 r cost hstep).elim
   · exact (hNo.2 cost L R hstep).elim
