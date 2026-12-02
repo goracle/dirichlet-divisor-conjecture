@@ -144,7 +144,7 @@ not merely the unweighted geometry needed for the determinant argument.
 This supplies its invariant, source spines, entry bounds, boxes, and
 weighted HKA hypotheses for the certificate constructors.
 -/
-theorem rootLoop_head_weightedRunNodeData
+noncomputable def rootLoop_head_weightedRunNodeData
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
     (htLarge : 1562500000000 ≤ t) :
