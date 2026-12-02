@@ -180,9 +180,10 @@ theorem hA_core_survival (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t)
     dsimp [Y] at hY ⊢
     linarith
   have hj' : j ≤ (39 / 500 : ℝ) * (Y / p) := by
-    rw [le_div_iff₀ hp]
-    dsimp [Y]
-    nlinarith [hj, hKb]
+    calc
+      j ≤ (39 / 500 : ℝ) * Y / p :=
+        (le_div_iff₀ hp).2 (by nlinarith [hj, hKb])
+      _ = (39 / 500 : ℝ) * (Y / p) := by ring
   have hthree : (3 : ℝ) ≤ (3 / 5 : ℝ) * (Y / p) := by
     nlinarith [hratio]
   have hsum : 3 + j ≤ (339 / 500 : ℝ) * (Y / p) := by
