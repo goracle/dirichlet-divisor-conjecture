@@ -3763,7 +3763,7 @@ theorem weightedTop_tangent_upper_bounds_of_sqrt
     exact weightedTop_div_le_newTangent n (a2 + 1) x5 x2 y2 x
       hx5pos hx5x2 hq2 hEndpoint hx hx'
 
-/--
+/-
 For the successive square-root quotient state, the two upper tangent
 inequalities in the node band follow from the product constraint.  Thus the
 node band is simply the intersection of the hyperbola with the two lower
@@ -3821,7 +3821,8 @@ theorem weightedTop_crossingWindow_of_sqrt
   have hroot2 : (x4 + 1) ^ 2 ≤ n / a2 := by
     apply (Nat.le_div_iff_mul_le ha2).2
     calc
-      a2 * (x4 + 1) ^ 2 ≤ (a2 + 1) * x4 ^ 2 := hcomp
+      (x4 + 1) ^ 2 * a2 = a2 * (x4 + 1) ^ 2 := Nat.mul_comm _ _
+      _ ≤ (a2 + 1) * x4 ^ 2 := hcomp
       _ ≤ n := hA4
   have hx2lb : x4 + 1 ≤ Nat.sqrt (n / a2) := by
     apply Nat.le_sqrt.mpr
@@ -3893,8 +3894,10 @@ theorem weightedTop_crossingWindow_of_sqrt
   have hy4upper : y4 ≤ y5 + a2 + 2 := by
     by_contra hbad
     have hle : y5 + a2 + 3 ≤ y4 := by omega
-    have hmul :=
-      (Nat.le_div_iff_mul_le hx4pos).1 (by rw [hy4]; exact hle)
+    have hleDiv : y5 + a2 + 3 ≤ n / x4 := by
+      rw [← hy4]
+      exact hle
+    have hmul := (Nat.le_div_iff_mul_le hx4pos).1 hleDiv
     have hmul' : x4 * (y5 + a2 + 3) ≤ n := by
       simpa [Nat.mul_comm] using hmul
     omega
@@ -3932,8 +3935,8 @@ theorem weightedTop_crossingWindow_of_sqrt
   have hcross5lower : x5 ≤ c5 - c2 := by
     apply Nat.le_sub_of_add_le
     calc
-      c2 + x5 ≤ (a2 * x5 + y5) + x5 :=
-        Nat.add_le_add_right hHpos x5
+      x5 + c2 ≤ x5 + (a2 * x5 + y5) :=
+        Nat.add_le_add_left hHpos x5
       _ = (a2 + 1) * x5 + y5 := by ring
       _ = c5 := hC5form.symm
   have hC2small : c2 ≤ a2 * x4 + y4 := by
@@ -3944,8 +3947,8 @@ theorem weightedTop_crossingWindow_of_sqrt
   have hC4lower : x4 ≤ c4 - c2 := by
     apply Nat.le_sub_of_add_le
     calc
-      c2 + x4 ≤ (a2 * x4 + y4) + x4 :=
-        Nat.add_le_add_right hC2small x4
+      x4 + c2 ≤ x4 + (a2 * x4 + y4) :=
+        Nat.add_le_add_left hC2small x4
       _ = c4 := by rw [hC4form]; ring
   have hC4leC5 : c4 ≤ c5 + 1 := by
     calc
@@ -4323,7 +4326,7 @@ theorem weightedTopSecondStripColumn_x5_eq_old
     omega
   rw [hUpper, hNew, hy5]
 
-/--
+/-
 The second M-strip and the node hyperbola band recover the old S3 columns
 from x₅ through x₂-1.  The column decomposition is split at the crossing
 d = c₅-c₂: the x₅ column is entirely in the second strip, before d the
@@ -4382,10 +4385,14 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
       n a2 x2 y2 x5 y5 ha2 hx2root hy2 hx5root hy5 hx5x2
       x hxlo hxhi
     have hline := hOldLine x hxlo hxhi
+    have hUpper : n / x ≤ c2 - a2 * x := by
+      rw [hline]
+      exact htan.1
     have hEmpty :
         Finset.Icc (c2 - a2 * x + 1) (n / x) = ∅ := by
-      ext y
-      simp only [Finset.mem_Icc, Finset.mem_empty, iff_false]
+      apply Finset.eq_empty_iff_forall_not_mem.mpr
+      intro y hy
+      rcases Finset.mem_Icc.mp hy with ⟨hlo, hhi⟩
       omega
     simp [hEmpty]
   have hBandEmpty :
@@ -4410,6 +4417,9 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
         n a2 x2 y2 x5 y5 ha2 hx2root hy2 hx5root hy5 hx5x2
         p.1 hxlo hxhi
       have hline := hOldLine p.1 hxlo hxhi
+      have hUpper : n / p.1 ≤ c2 - a2 * p.1 := by
+        rw [hline]
+        exact htan.1
       omega
     · intro hp
       simp at hp
@@ -4698,7 +4708,11 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
       rw [hEnd] at hConcat
       simpa [stripCol, newCol, oldCol, wt, hOld, hNew,
         hMUpper x hx, hTopLength] using hConcat
-    · have hxEq : x = x4 := by omega
+    · have hGapZero : c4 - c2 - x = 0 := by omega
+      have hdx : c4 - c2 ≤ x := Nat.le_of_sub_eq_zero hGapZero
+      have hxEq : x = x4 := by
+        apply le_antisymm (Finset.mem_Icc.mp hx).2
+        exact le_trans hx4c4 hdx
       have hdEq : c4 - c2 = x4 := by omega
       have hc2add : c2 + x4 = c4 := by omega
       have hc2add' : c2 + x4 = (a2 + 1) * x4 + y4 := by
@@ -4790,7 +4804,7 @@ theorem weightedTopLocalS3Telescope
     ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x), wt x y
   have hFirst := weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
     n xMin x2 x4 a2 y2 y4 c2 c4
-    hxMin hxMin4 hx4x2 hx4c4 hC2form hC4form hy4 hline4
+    hxMin hxMin4 hx4x2 (by omega) hC2form hC4form hy4 hline4
   have hSuffix := weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
     n a2 x2 y2 x5 y5 c2 c5
     hx5pos hx5cross hcrossx2 hC2form hC5form hy5 hline5
@@ -4856,7 +4870,7 @@ theorem weightedTopLocalS3Telescope
 
 
 
-/--
+/-
 The local S3 telescope with its two tangent-vs-hyperbola inequalities
 discharged from the square-root endpoints.  The only remaining geometric
 inputs are the strip/crossing interval conditions and the top-node ordering.
@@ -4905,7 +4919,13 @@ theorem weightedTopLocalS3Telescope_of_sqrt_zeroHeight
   let oldCol : ℕ → ℤ := fun x =>
     ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x), wt x y
   have hx5pos : 0 < x5 := by rw [hx5eq]; omega
-  have hx5x2 : x5 ≤ x2 := by omega
+  have hx5x2 : x5 ≤ x2 := by
+    have hCrossEq : c5 - c2 = x5 := by
+      rw [hC5form, hZero]
+      have hmul : (a2 + 1) * x5 = a2 * x5 + x5 := by ring
+      rw [hmul]
+      omega
+    simpa [hCrossEq] using hcrossx2
   have hx4pos : 0 < x4 := lt_of_lt_of_le hxMin hxMin4
   have hx5root : x5 = Nat.sqrt (n / (a2 + 1)) + 1 := by
     rw [hx5eq, hx4root]
@@ -6031,7 +6051,7 @@ theorem weightedTopM_eq_two_productStrips
 
 
 
- /--
+ /-
 The first original-coordinate strip of the top polygon, represented in
 integer product coordinates.  The y-box is only a finite ambient box; the
 filter records the two tangent-line boundaries.
@@ -6070,13 +6090,19 @@ theorem weightedTopM_eq_firstStrip_of_degenerateFirstCut
         a2 * x ≤ c2 := by
     intro x hx
     apply hbase4 x
-    simpa [hd4, hEnd0] using hx
+    have hxlo : xMin ≤ x := (Finset.mem_Icc.mp hx).1
+    have hxhi : x ≤ xMin + L0 - 1 := (Finset.mem_Icc.mp hx).2
+    have hxhi' : x ≤ c4 - c2 - 1 := by
+      rw [hd4]
+      omega
+    exact Finset.mem_Icc.mpr ⟨hxlo, hxhi'⟩
   have h0 := weightedTop_triSum_eq_productStrip n xMin c2 a2 L0 0
     (by simpa using hxMin) hbase0
   have h0' :
       triSum L0 0 (fun u v => weightedTopPoint n xMin c2 a2 u v) =
         ∑ x ∈ Finset.Icc xMin (x5 - 2), S4 x := by
-    simpa [S4, L0, hL0, hEnd0] using h0
+    have hSub : x5 - 1 - 1 = x5 - 2 := by omega
+    simpa [S4, L0, hL0, hEnd0, hd4, hSub] using h0
   have h1zero :
       triSum (c4 - c2 - x5) d
         (fun u v => weightedTopPoint n xMin c2 a2 u v) = 0 := by
@@ -6099,9 +6125,10 @@ theorem weightedTopM_eq_firstStrip_of_degenerateFirstCut
           (c2 - a2 * (x5 - 1) + 1)
           (c2 - a2 * (x5 - 1) +
             (c4 - c2 - (x5 - 1))) = ∅ := by
-      rw [hgap]
-      ext y
-      simp
+      apply Finset.eq_empty_iff_forall_not_mem.mpr
+      intro y hy
+      rcases Finset.mem_Icc.mp hy with ⟨hlo, hhi⟩
+      rw [hgap] at hhi
       omega
     simp [S4, hEmpty]
   calc
@@ -6314,7 +6341,7 @@ theorem weightedTopM_add_weightedTopNodeRegion_eq_productDecomposition
       hW hH hWpos hHpos]
 
 
-/--
+/-
 The square-root tangent geometry turns the finite S3 telescope into the
 actual one-step identity with the exact weighted region of the top node.
 The remaining interval-order input is c₄-c₂ ≤ x₂; this ensures that the
@@ -6378,10 +6405,14 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
         ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
   have hx5pos : 0 < x5 := by rw [hx5eq]; omega
   have hxMinX5 : xMin < x5 := by rw [hx5eq]; omega
-  have hx5c5 : x5 ≤ c5 - c2 := by
+  have hCrossEq : c5 - c2 = x5 := by
     rw [hC5form, hZero]
+    have hmul : (a2 + 1) * x5 = a2 * x5 + x5 := by ring
+    rw [hmul]
     omega
-  have hx5x2 : x5 ≤ x2 := by omega
+  have hx5c5 : x5 ≤ c5 - c2 := hCrossEq.symm.le
+  have hx5x2 : x5 ≤ x2 := by
+    simpa [hCrossEq] using hcrossx2
   have hbase4 :
       ∀ x ∈ Finset.Icc xMin (c4 - c2 - 1), a2 * x ≤ c2 := by
     intro x hx
@@ -6409,11 +6440,10 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
         hxMin hxMinX5 hregular hx5c5 hbase4 hbase5
       have hsecond : secondStrip = 0 := by
         have hEmpty : Finset.Icc x5 (c5 - c2 - 1) = ∅ := by
-          rw [show c5 - c2 = x5 by
-            rw [hC5form, hZero]
-            omega]
-          ext x
-          simp
+          rw [hCrossEq]
+          apply Finset.eq_empty_iff_forall_not_mem.mpr
+          intro x hx
+          rcases Finset.mem_Icc.mp hx with ⟨hlo, hhi⟩
           omega
         simp [secondStrip, hEmpty]
       dsimp [firstStrip]
@@ -6422,9 +6452,7 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
       rw [hsecond]
       ring
     · have hd4 : c4 - c2 = x5 - 1 := by omega
-      have hd5 : c5 - c2 = x5 := by
-        rw [hC5form, hZero]
-        omega
+      have hd5 : c5 - c2 = x5 := hCrossEq
       dsimp [firstStrip]
       exact weightedTopM_eq_firstStrip_of_degenerateFirstCut
         n xMin c2 a2 c4 c5 x5
@@ -6437,17 +6465,51 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
   have hLocal :=
     weightedTopLocalS3Telescope_of_sqrt_zeroHeight
       n xMin x2 x4 x5 a2 y2 y4 y5 c2 c4 c5
-      ha2 hxMin hxMin4 hx4x2 hx2root hx4root hx4c4
+      ha2 hxMin hxMin4 hx4x2 hx5eq hx2root hx4root hx4c4
       hcrossx2 hC2form hC4form hC5form hy2 hy4 hy5 hZero
   have hSuffix :=
     weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
       n a2 x2 y2 x5 y5 c2 c5
       ha2 hx2root hy2 (by rw [hx5eq, hx4root]) hy5 hx5x2
       hC2form hC5form hZero
+  have hOldSuffixZero :
+      (∑ x ∈ Finset.Icc x5 (x2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) = 0 := by
+    apply Finset.sum_eq_zero
+    intro x hx
+    have hxlo : x5 ≤ x := (Finset.mem_Icc.mp hx).1
+    have hxhi : x ≤ x2 := by omega
+    have htan := weightedTop_tangent_upper_bounds_of_sqrt
+      n a2 x2 y2 x5 y5 ha2 hx2root hy2
+      (by rw [hx5eq, hx4root]) hy5 hx5x2 x hxlo hxhi
+    have hsplit : a2 * x = a2 * x5 + a2 * (x - x5) := by
+      calc
+        a2 * x = a2 * (x5 + (x - x5)) := by
+          rw [Nat.add_sub_of_le hxlo]
+        _ = a2 * x5 + a2 * (x - x5) := by ring
+    have hline : c2 - a2 * x = y5 - a2 * (x - x5) := by
+      rw [hZero, hsplit]
+      omega
+    have hUpper : n / x ≤ c2 - a2 * x := by
+      rw [hline]
+      exact htan.1
+    have hEmpty : Finset.Icc (c2 - a2 * x + 1) (n / x) = ∅ := by
+      apply Finset.eq_empty_iff_forall_not_mem.mpr
+      intro y hy
+      rcases Finset.mem_Icc.mp hy with ⟨hlo, hhi⟩
+      omega
+    simp [hEmpty]
+  have hSuffixZero : secondStrip + band = 0 := by
+    have h := hSuffix
+    rw [hOldSuffixZero] at h
+    simpa [secondStrip, band, oldPrefix] using h
   have hFirstEq :
       firstStrip + weightedS3 n xMin x4 (a2 + 1) y4 = oldPrefix := by
-    dsimp [firstStrip, secondStrip, band, oldPrefix] at hLocal hSuffix
-    linear_combination hLocal - hSuffix
+    have hLocal' := hLocal
+    dsimp [firstStrip, secondStrip, band, oldPrefix] at hLocal'
+    rw [hSuffixZero] at hLocal'
+    linear_combination hLocal'
   have hOldLower :
       ∀ x ∈ Finset.Icc xMin (x2 - 1),
         c2 - a2 * x = a2 * (x2 - x) + y2 := by
