@@ -334,9 +334,9 @@ noncomputable def weightedRunNodeData_of_rootDataWide
     subst j
     simpa [A] using hHKA.2.2.2
 
-end Sladkey
-end DirichletDivisor
 
+namespace DirichletDivisor
+namespace Sladkey
 
 /--
 The short-span tail of the top-level root loop is always an empty or
@@ -448,3 +448,7 @@ theorem rootLoop_tail_weightedRun_eq_regionSpec_of_outsideCorners
       exact weightedRun_eq_regionSpec_of_certificate n 10
         (Nat.sqrt n) N hCert
 
+
+
+end Sladkey
+end DirichletDivisor
