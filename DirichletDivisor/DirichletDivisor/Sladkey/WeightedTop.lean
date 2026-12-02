@@ -4861,6 +4861,121 @@ The local S3 telescope with its two tangent-vs-hyperbola inequalities
 discharged from the square-root endpoints.  The only remaining geometric
 inputs are the strip/crossing interval conditions and the top-node ordering.
 -/
+/--
+The complete S3 telescope when the top-loop SR node has zero height.
+The second polygon strip and Farey band vanish, while the first strip
+telescopes with the new S3 tail.  This includes the d₄=x₄ boundary column.
+-/
+theorem weightedTopLocalS3Telescope_of_sqrt_zeroHeight
+    (n xMin x2 x4 x5 a2 y2 y4 y5 c2 c4 c5 : ℕ)
+    (ha2 : 0 < a2)
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin ≤ x4)
+    (hx4x2 : x4 ≤ x2)
+    (hx5eq : x5 = x4 + 1)
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
+    (hx4c4 : x4 ≤ c4 - c2)
+    (hcrossx2 : c5 - c2 ≤ x2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hy2 : y2 = n / x2)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hZero : c2 = a2 * x5 + y5) :
+    (∑ x ∈ Finset.Icc xMin x4,
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) +
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+    ∑ x ∈ Finset.Icc xMin (x2 - 1),
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  let wt : ℕ → ℕ → ℤ := fun x y =>
+    (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)
+  let oldCol : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x), wt x y
+  have hx5pos : 0 < x5 := by rw [hx5eq]; omega
+  have hx5x2 : x5 ≤ x2 := by omega
+  have hx4pos : 0 < x4 := lt_of_lt_of_le hxMin hxMin4
+  have hx5root : x5 = Nat.sqrt (n / (a2 + 1)) + 1 := by
+    rw [hx5eq, hx4root]
+  have hEndpoint4 :=
+    weightedTop_left_sqrt_endpoint_bound n (a2 + 1) x4 y4
+      hx4pos hx4root hy4
+  have hline4 :
+      ∀ x ∈ Finset.Icc xMin x4,
+        c4 - (a2 + 1) * x ≤ n / x := by
+    intro x hx
+    have hxpos : 0 < x :=
+      lt_of_lt_of_le hxMin (Finset.mem_Icc.mp hx).1
+    exact weightedTop_c4_line_le_quotient n (a2 + 1) x4 y4 c4 x
+      hx4pos hxpos (Finset.mem_Icc.mp hx).2 hy4 hC4form hEndpoint4
+  have hFirst :=
+    weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
+      n xMin x2 x4 a2 y2 y4 c2 c4
+      hxMin hxMin4 hx4x2 hx4c4 hC2form hC4form hy4 hline4
+  have hSuffix :=
+    weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
+      n a2 x2 y2 x5 y5 c2 c5
+      ha2 (by assumption) hy2 hx5root hy5 hx5x2
+      hC2form hC5form hZero
+  have hConcat :=
+    weightedTop_sum_Icc_concat xMin x4 (x2 - x5)
+      hxMin4 oldCol
+  have hEnd : x4 + (x2 - x5) = x2 - 1 := by omega
+  rw [hEnd] at hConcat
+  have hFirst' :
+      (∑ x ∈ Finset.Icc xMin x4,
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)), wt x y) +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      ∑ x ∈ Finset.Icc xMin x4, oldCol x := by
+    simpa [oldCol, wt] using hFirst
+  have hSuffix' :
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)), wt x y) +
+        Finset.sum
+          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5
+            (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ))) =
+      ∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x := by
+    simpa [oldCol, wt] using hSuffix
+  calc
+    ((∑ x ∈ Finset.Icc xMin x4,
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)), wt x y) +
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)), wt x y)) +
+      Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => wt p.1 p.2) +
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+      ((∑ x ∈ Finset.Icc xMin x4,
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (c4 - c2 - x)), wt x y) +
+        weightedS3 n xMin x4 (a2 + 1) y4) +
+        ((∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+            ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+                (c2 - a2 * x + (c5 - c2 - x)), wt x y) +
+          Finset.sum
+            (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+            (fun p : ℕ × ℕ => wt p.1 p.2)) := by ring
+    _ = (∑ x ∈ Finset.Icc xMin x4, oldCol x) +
+        (∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x) := by
+          rw [hFirst', hSuffix']
+    _ = ∑ x ∈ Finset.Icc xMin (x2 - 1), oldCol x := by
+          simpa [hx5eq] using hConcat
+
 theorem weightedTopLocalS3Telescope_of_sqrt
     (n xMin x2 x4 x5 a2 y2 y4 y5 c2 c4 c5 : ℕ)
     (hxMin : 0 < xMin)
