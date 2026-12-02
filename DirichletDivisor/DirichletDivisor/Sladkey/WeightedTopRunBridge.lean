@@ -109,8 +109,15 @@ theorem rootLoop_weightedRunInvariant_of_small
       _ = (n : ℝ) := by rw [hn]
   have hsn : s * s * (s + 1) ≤ n := by
     exact_mod_cast hsnR
+  have hsSquare : s ≤ s * s := by
+    calc
+      s = s * 1 := by simp
+      _ ≤ s * s := by simpa using (Nat.mul_le_mul_left s hs)
   have hsprod : s ≤ s * s * (s + 1) := by
-    nlinarith
+    calc
+      s ≤ s * s := hsSquare
+      _ = s * s * 1 := by simp
+      _ ≤ s * s * (s + 1) := Nat.mul_le_mul_left (s * s) (by omega)
   have hsleN : s ≤ n := hsprod.trans hsn
   have hdiv : 1 ≤ n / s :=
     (Nat.le_div_iff_mul_le (by omega : 0 < s)).2 (by simpa using hsleN)
@@ -125,7 +132,7 @@ theorem rootLoop_weightedRunInvariant_of_small
       (rootLoopC1 n s) (rootLoopC2 n s)
       (rootLoopX2 n s) (rootLoopY2 n s)
       (Nat.sqrt (n / (s + 1)) + 1) (rootLoopY5 n s)
-      hs (by omega) rfl rfl rfl hX2pos rfl rfl
+      hs (by omega) rfl rfl hX2pos rfl rfl
   have hBox : BoxAt n
       (mkRoot s (rootLoopW n s) (rootLoopH n s)
         (rootLoopC1 n s) (rootLoopC2 n s)) :=
