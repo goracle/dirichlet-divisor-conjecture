@@ -369,7 +369,7 @@ theorem weightedRunBranch_childSelectedBoundaries
             ((P.child2 (u4 + 1 + v5) v5).w + 1) v) := by
   obtain ⟨hLright, hLtop, hRright, hRtop⟩ :=
     weightedRunBranch_childBoundaries_of_shiftedTangent n P u4 v4 v5
-      hu4 hv4 hv5 (le_of_lt hv6h) (le_of_lt hu7w) hu4raw hV5 hv5ltv4
+      hu4 hv4 hv5 hv6h hu7w hu4raw hV5 hv5ltv4
       hp hI hBox hBox' hTopBase hRightBase
   exact ⟨fun _ => hLtop, fun _ => hLright,
     fun _ => hLtop, fun _ => hLright,
@@ -589,7 +589,7 @@ theorem step_branch_split_strict_dimensions
   have hChildren :=
     step_branch_children_of_coordinates n C N L R k u4 v4 v5
       hstep hu4raw hV4 hV5
-  have hpos := step_branch_pos n C N k L R hstep
+  have hpos := step_branch_pos n C N L R k hstep
   have hLeftHeight : 0 < L.h := hpos.2.1
   rw [hChildren.1] at hLeftHeight
   simp only [Node.child1] at hLeftHeight
