@@ -23,6 +23,54 @@ These are exactly the start hypotheses of `lineage_g_le`.
 namespace DirichletDivisor
 namespace Sladkey
 
+/--
+The offset identity for a right-child start does not need the strong
+curvature hypothesis used by the full lineage theorem.  It only uses the
+floor bounds and the offset invariant.
+-/
+theorem rightStart_offsetBounds (n : ℕ) (hn : 0 < n) (N2 : Node)
+    (hI : OffInv n N2) (hp : 0 < N2.F.p)
+    (hu : N2.c1 + 1 ≤ N2.u4Raw n) (u4 v5 : ℕ)
+    (hu4 : u4 + N2.c1 = N2.u4Raw n)
+    (hv5 : (v5 : ℤ) = N2.Vfloor n (u4 + 1)) :
+    ∃ θ : ℝ, 0 ≤ θ ∧ θ ≤ 1 ∧
+      gOf n (N2.child2 (u4 + 1 + v5) v5) =
+        eps1 n (N2.child2 (u4 + 1 + v5) v5) - 1 - θ ∧
+      0 < eps1 n (N2.child2 (u4 + 1 + v5) v5) := by
+  have hD : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
+  have hDR : (0 : ℝ) < N2.F.D := by exact_mod_cast hD
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  obtain ⟨-, -, hnσ⟩ := sigma_facts N2.F (n : ℝ) hp hnR.le
+  have hσpos : 0 < Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) :=
+    Real.sqrt_pos.mpr (div_pos hnR hDR)
+  obtain ⟨b1, b2⟩ := u4Raw_bounds n N2 hD
+  have hc : (u4 : ℝ) + N2.c1 = ((N2.u4Raw n : ℕ) : ℝ) := by
+    exact_mod_cast hu4
+  have hDe : (N2.F.D : ℝ) =
+      (N2.F.p : ℝ) + (N2.F.q : ℝ) + (N2.F.K : ℝ) := by
+    exact_mod_cast N2.F.D_eq
+  set σ := Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) with hσdef
+  have hDn : (N2.F.D : ℝ) * n = ((N2.F.D : ℝ) * σ) ^ 2 := by
+    linear_combination (N2.F.D : ℝ) * hnσ
+  have hy2 : Real.sqrt ((N2.F.D : ℝ) * n) = (N2.F.D : ℝ) * σ := by
+    rw [hDn, Real.sqrt_sq (by positivity)]
+  set a : ℝ := (N2.F.K : ℝ) + 2 * (N2.F.p : ℝ) with hadef
+  have ha0 : 0 ≤ a := by positivity
+  obtain ⟨θ, hθdef⟩ :
+      ∃ θ : ℝ, θ = ((N2.u4Raw n : ℕ) : ℝ) + 1 - a * σ := ⟨_, rfl⟩
+  have hθ0 : 0 ≤ θ := by rw [hθdef]; linarith
+  have hθ1 : θ ≤ 1 := by rw [hθdef]; linarith
+  have hgid : gOf n (N2.child2 (u4 + 1 + v5) v5) =
+      eps1 n (N2.child2 (u4 + 1 + v5) v5) - 1 - θ := by
+    unfold gOf eps1
+    simp only [Node.child2, Farey.rightChild_p, Farey.rightChild_K]
+    push_cast
+    rw [← hσdef, hy2, hθdef, hadef]
+    linear_combination (2 * σ) * hDe - hc
+  obtain ⟨-, -, -, hεpos⟩ :=
+    eps1_child2_bounds n N2 hI hp u4 v5 (by omega) hv5
+  exact ⟨θ, hθ0, hθ1, hgid, hεpos⟩
+
 theorem rightStart_data (n : ℕ) (hn : 0 < n) (N2 : Node) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hu : N2.c1 + 1 ≤ N2.u4Raw n) (u4 v5 : ℕ)
     (hu4 : u4 + N2.c1 = N2.u4Raw n) (hv5 : (v5 : ℤ) = N2.Vfloor n (u4 + 1))
