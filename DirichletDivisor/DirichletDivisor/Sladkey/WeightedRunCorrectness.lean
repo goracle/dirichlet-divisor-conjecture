@@ -825,21 +825,17 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
       (hInv : WeightedRunInvariant n N)
       (hstep : ∃ k, step n C N = .leaf .terminal k)
       (hVOutside : (postStrip n N).w ≤ C →
-        ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
-          (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1))
+        (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h)
       (hUOutside : C < (postStrip n N).w →
-        ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
-          (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v) :
+        (n : ℤ) < (postStrip n N).H (postStrip n N).w 1) :
       WeightedRunCertificate n C (fuel + 1) N
   | fallback {fuel : ℕ} {N : Node}
       (hInv : WeightedRunInvariant n N)
       (hstep : ∃ r k, step n C N = .leaf (.fallback r) k)
       (hVOutside : (postStrip n N).w ≤ (postStrip n N).h →
-        ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
-          (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1))
+        (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h)
       (hUOutside : (postStrip n N).h < (postStrip n N).w →
-        ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
-          (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v) :
+        (n : ℤ) < (postStrip n N).H (postStrip n N).w 1) :
       WeightedRunCertificate n C (fuel + 1) N
   | branch {fuel : ℕ} {N : Node} (L R : Node)
       (hInv : WeightedRunInvariant n N)
@@ -1034,9 +1030,9 @@ theorem weightedRun_eq_regionSpec_of_certificate
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
               hInv.hw hInv.hh
           have hTerminal :=
-            weightedTerminalChoice_eq_regionSpec_of_selectedBoundary n C
+            weightedTerminalChoice_eq_regionSpec_of_selectedCorners n C
               (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
-              hPInv.hBox hPInv.hBox'
+              hPInv.hBox hPInv.hBox' hPInv.hw hPInv.hh
               hVOutside hUOutside
           have hRun :
               weightedRun n C (fuel + 1) N =
@@ -1069,9 +1065,9 @@ theorem weightedRun_eq_regionSpec_of_certificate
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
               hInv.hw hInv.hh
           have hFallback :=
-            weightedFallback_eq_regionSpec_of_selectedBoundary n
+            weightedFallback_eq_regionSpec_of_selectedCorners n
               (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
-              hPInv.hBox hPInv.hBox'
+              hPInv.hBox hPInv.hBox' hPInv.hw hPInv.hh
               hVOutside hUOutside
           have hRun :
               weightedRun n C (fuel + 1) N =
