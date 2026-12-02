@@ -1503,7 +1503,6 @@ is strictly below the parent's width.  This gives a uniform termination
 bound that does not depend on any HKA or span estimate.
 -/
 
-/-- A certified recursion tree remains certified when extra fuel is added. -/
 /--
 The determinant stays at least six along a left-child context: it starts
 at a wide root or at the right child of a parent whose determinant is at
@@ -1785,35 +1784,6 @@ theorem rootDataWide_dimension_sum_le_sqrt
   rw [hN]
   simpa [mkRoot] using hbound
 
-/--
-A wide top-loop root fits inside the same square-root fuel budget as a
-narrow root. The remaining recursive input is the node-data provider for
-its two parent-aware wide contexts.
--/
-theorem weightedRunCertificate_of_rootDataWide_spineData
-    (n : ℕ) (N : Node) (hn : 0 < n)
-    (hRoot : RootDataWide n N)
-    (hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M →
-      WeightedRunNodeData n 10 M) :
-    WeightedRunCertificate n 10 (Nat.sqrt n) N := by
-  have hBudget := rootDataWide_dimension_sum_le_sqrt n N hRoot
-  have hFuel :
-      WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
-    weightedRunFuelBound_of_dimensions n 10 N
-  have hL : LCtxWideG n 10 0 N :=
-    lctxWideG_head n 10 N (Or.inl hRoot)
-  have hR : RCtxWideG n 10 0 N :=
-    rctxWideG_head n 10 N (Or.inl hRoot)
-  have hCert := weightedRunCertificate_of_spineDataWideG
-    n 10 rfl hn (N.w + N.h + 1) N hFuel hData hL hR
-  have hCertSmall :
-      WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
-    change WeightedRunCertificate n 10
-      ((N.w + N.h + 1) + 1) N
-    exact hCert
-  exact weightedRunCertificate_mono n 10
-    (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
-
 /-- Certificate depth can be increased without changing any geometric data. -/
 theorem weightedRunCertificate_mono
     (n C fuel₁ fuel₂ : ℕ) (N : Node)
@@ -1846,6 +1816,36 @@ theorem weightedRunCertificate_mono
                 L R hInv hstep u4 v4 v5 hu4raw hV4 hV5 hGeom
                 (ih fuel₁ L hle' hLeft)
                 (ih fuel₁ R hle' hRight)
+
+/--
+A wide top-loop root fits inside the same square-root fuel budget as a
+narrow root. The remaining recursive input is the node-data provider for
+its two parent-aware wide contexts.
+-/
+theorem weightedRunCertificate_of_rootDataWide_spineData
+    (n : ℕ) (N : Node) (hn : 0 < n)
+    (hRoot : RootDataWide n N)
+    (hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M →
+      WeightedRunNodeData n 10 M) :
+    WeightedRunCertificate n 10 (Nat.sqrt n) N := by
+  have hBudget := rootDataWide_dimension_sum_le_sqrt n N hRoot
+  have hFuel :
+      WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
+    weightedRunFuelBound_of_dimensions n 10 N
+  have hL : LCtxWideG n 10 0 N :=
+    lctxWideG_head n 10 N (Or.inl hRoot)
+  have hR : RCtxWideG n 10 0 N :=
+    rctxWideG_head n 10 N (Or.inl hRoot)
+  have hCert := weightedRunCertificate_of_spineDataWideG
+    n 10 rfl hn (N.w + N.h + 1) N hFuel hData hL hR
+  have hCertSmall :
+      WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
+    change WeightedRunCertificate n 10
+      ((N.w + N.h + 1) + 1) N
+    exact hCert
+  exact weightedRunCertificate_mono n 10
+    (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
+
 
 /--
 For a genuine root head, the finite-dimensional fuel bound and the root
@@ -2028,128 +2028,6 @@ theorem mkRoot_weightedHKA_sharp
           (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
             ((mkRoot s w h c1 c2).F.q : ℝ)) := by ring
   exact ⟨hKp, hDepthP, hKq, hDepthQ⟩
-
-/-- The K/depth bounds for a root whose Farey coordinates are in the wide range. -/
-theorem mkRoot_weightedHKA_wide
-    (n s w h c1 c2 : ℕ) (t : ℝ)
-    (hs : 1 ≤ s) (ht : 20000 ≤ t)
-    (ht3 : (n : ℝ) = t ^ 3)
-    (hst : (s : ℝ) + 1 ≤ t / 10) :
-    ((mkRoot s w h c1 c2).F.K : ℝ) ≤
-        (2 / 5 : ℝ) *
-          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) ∧
-      3 < (4 / 5 : ℝ) *
-          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
-            ((mkRoot s w h c1 c2).F.p : ℝ)) ∧
-    ((mkRoot s w h c1 c2).F.K : ℝ) ≤
-        (2 / 5 : ℝ) *
-          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) ∧
-      3 < (4 / 5 : ℝ) *
-          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
-            ((mkRoot s w h c1 c2).F.q : ℝ)) := by
-  have hs0 : 0 < s := by omega
-  have ht0 : 0 < t := by linarith
-  have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs
-  have hp : ((mkRoot s w h c1 c2).F.p : ℝ) = (s : ℝ) + 1 := by
-    rw [mkRoot_p]
-    push_cast
-    ring
-  have hq : ((mkRoot s w h c1 c2).F.q : ℝ) = (s : ℝ) := by
-    rw [mkRoot_q]
-  have hKNat : (mkRoot s w h c1 c2).F.K = 2 * s + 1 := by
-    simp [mkRoot, rootS, Farey.K]
-    omega
-  have hK : ((mkRoot s w h c1 c2).F.K : ℝ) =
-      2 * (s : ℝ) + 1 := by
-    rw [hKNat]
-    push_cast
-    ring
-  have hpPos : 0 < ((mkRoot s w h c1 c2).F.p : ℝ) := by
-    rw [hp]
-    positivity
-  have hqPos : 0 < ((mkRoot s w h c1 c2).F.q : ℝ) := by
-    rw [hq]
-    exact_mod_cast hs0
-  have hsmallP :
-      ((mkRoot s w h c1 c2).F.p : ℝ) ≤ t / 10 := by
-    rw [hp]
-    exact hst
-  have hsmallQ :
-      ((mkRoot s w h c1 c2).F.q : ℝ) ≤ t / 10 := by
-    rw [hq]
-    exact le_trans (by linarith) hst
-  have hZp := weightedFourthRoot_ge_21over4_of_tenth
-    ((mkRoot s w h c1 c2).F.p : ℝ) n t hpPos ht0 ht3 hsmallP
-  have hZq := weightedFourthRoot_ge_21over4_of_tenth
-    ((mkRoot s w h c1 c2).F.q : ℝ) n t hqPos ht0 ht3 hsmallQ
-  have hDepthP : 3 < (4 / 5 : ℝ) *
-      (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
-        ((mkRoot s w h c1 c2).F.p : ℝ)) := by
-    have hratio : (21 / 4 : ℝ) ≤
-        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
-          ((mkRoot s w h c1 c2).F.p : ℝ) :=
-      (le_div_iff₀ hpPos).2 hZp
-    have hconst : (3 : ℝ) < (4 / 5 : ℝ) * (21 / 4 : ℝ) := by norm_num
-    exact lt_of_lt_of_le hconst
-      (mul_le_mul_of_nonneg_left hratio (by norm_num))
-  have hDepthQ : 3 < (4 / 5 : ℝ) *
-      (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
-        ((mkRoot s w h c1 c2).F.q : ℝ)) := by
-    have hratio : (21 / 4 : ℝ) ≤
-        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
-          ((mkRoot s w h c1 c2).F.q : ℝ) :=
-      (le_div_iff₀ hqPos).2 hZq
-    have hconst : (3 : ℝ) < (4 / 5 : ℝ) * (21 / 4 : ℝ) := by norm_num
-    exact lt_of_lt_of_le hconst
-      (mul_le_mul_of_nonneg_left hratio (by norm_num))
-  have hKpLinear :
-      2 * (s : ℝ) + 1 ≤ (21 / 10 : ℝ) * ((mkRoot s w h c1 c2).F.p : ℝ) := by
-    rw [hp]
-    nlinarith [hsR]
-  have hKpScale :
-      (21 / 10 : ℝ) * ((mkRoot s w h c1 c2).F.p : ℝ) ≤
-        (2 / 5 : ℝ) *
-          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
-    have h := mul_le_mul_of_nonneg_left hZp (by norm_num : (0 : ℝ) ≤ 2 / 5)
-    nlinarith
-  have hKq : ((mkRoot s w h c1 c2).F.K : ℝ) ≤
-      (2 / 5 : ℝ) *
-        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
-    by_cases hs10 : 10 ≤ s
-    · have hs10R : (10 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs10
-      have hlinear :
-          2 * (s : ℝ) + 1 ≤ (21 / 10 : ℝ) * (s : ℝ) := by
-        nlinarith
-      have hscale :
-          (21 / 10 : ℝ) * (s : ℝ) ≤
-            (2 / 5 : ℝ) *
-              Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
-        have h := mul_le_mul_of_nonneg_left hZq
-          (by norm_num : (0 : ℝ) ≤ 2 / 5)
-        nlinarith
-      rw [hK, hq]
-      exact hlinear.trans hscale
-    · have hslt : s ≤ 9 := by omega
-      have hsltR : (s : ℝ) ≤ 9 := by exact_mod_cast hslt
-      have hsmall2000 : (s : ℝ) ≤ t / 2000 := by
-        have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht
-        linarith
-      have hZq20 := weightedFourthRoot_ge_20_of_t2000
-        ((mkRoot s w h c1 c2).F.q : ℝ) n t hqPos ht0 ht3
-        (by simpa [hq] using hsmall2000)
-      rw [hK, hq]
-      have hlinear : 2 * (s : ℝ) + 1 ≤ 8 * (s : ℝ) := by
-        nlinarith [hsR]
-      have hscale :
-          8 * (s : ℝ) ≤
-            (2 / 5 : ℝ) *
-              Real.sqrt (Real.sqrt ((s : ℝ) * n)) := by
-        have h := mul_le_mul_of_nonneg_left hZq20
-          (by norm_num : (0 : ℝ) ≤ 2 / 5)
-        nlinarith
-      exact hlinear.trans hscale
-  exact ⟨by rw [hK]; exact hKpLinear.trans hKpScale,
-    hDepthP, hKq, hDepthQ⟩
 
 /-- A single Type-valued package for the witnesses in RootData.
 Packing the witnesses once avoids a long chain of nested Classical.choose_spec
