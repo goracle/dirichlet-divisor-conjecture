@@ -1504,12 +1504,12 @@ private theorem rootDataPackage_nonempty
     hN := hN
   }⟩
 
+set_option maxHeartbeats 4000000 in
 /--
 Every root described by RootData carries actual weighted node data:
 the invariant, both length-zero source spines, root entry bounds, post-strip
 boxes, and the sharp HKA estimates.
 -/
-set_option maxHeartbeats 4000000 in
 noncomputable def weightedRunNodeData_of_rootData
     (n C : ℕ) (N : Node) (hRoot : RootData n N) :
     WeightedRunNodeData n C N := by
