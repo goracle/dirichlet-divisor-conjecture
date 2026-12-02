@@ -177,3 +177,56 @@ theorem rootLoop_tail11_work_le_11
 
 end Sladkey
 end DirichletDivisor
+
+
+/--
+A node of total span at most twenty cannot be a fallback or a branch
+when the recursion threshold is ten. This is the control-flow part of
+the short-tail root argument; it does not require positivity of either
+dimension or any hyperbola estimates.
+-/
+theorem step_not_fallback_or_branch_of_span_le_20
+    (n C : ℕ) (N : Node) (hC : C = 10)
+    (hspan : N.w + N.h ≤ 20) :
+    (∀ r cost, step n C N = .leaf (.fallback r) cost → False) ∧
+      (∀ cost L R, step n C N = .branch cost L R → False) := by
+  constructor
+  · intro r cost hstep
+    obtain ⟨_, hw, hh⟩ := step_fallback n C N r cost hstep
+    rw [hC] at hw hh
+    have hwp := loopTail_postStrip_w_le n N
+    have hhp := loopTail_postStrip_h_le n N
+    have hwN : 11 ≤ N.w := by omega
+    have hhN : 11 ≤ N.h := by omega
+    omega
+  · intro cost L R hstep
+    obtain ⟨hw, hh⟩ :=
+      step_branch_postStrip_dims_gt n C N L R cost hstep
+    rw [hC] at hw hh
+    have hwp := loopTail_postStrip_w_le n N
+    have hhp := loopTail_postStrip_h_le n N
+    have hwN : 11 ≤ N.w := by omega
+    have hhN : 11 ≤ N.h := by omega
+    omega
+
+/--
+At threshold ten, total span at most twenty forces a node to be an empty
+or terminal leaf. The lemma is deliberately stated at the step level,
+so later correctness certificates can consume the exact constructor
+without passing through a work-count estimate.
+-/
+theorem step_empty_or_terminal_of_span_le_20
+    (n C : ℕ) (N : Node) (hC : C = 10)
+    (hspan : N.w + N.h ≤ 20) :
+    (∃ cost, step n C N = .leaf .empty cost) ∨
+      (∃ cost, step n C N = .leaf .terminal cost) := by
+  have hNo := step_not_fallback_or_branch_of_span_le_20 n C N hC hspan
+  rcases hstep : step n C N with ⟨kind, cost⟩ | ⟨cost, L, R⟩
+  · cases kind with
+    | empty =>
+        exact Or.inl ⟨cost, hstep⟩
+    | terminal =>
+        exact Or.inr ⟨cost, hstep⟩
+    | fallback r =>
+        exact (hNo.1 r cost hstep).elim
+  · exact (hNo.2 cost L R hstep).elim
