@@ -199,7 +199,8 @@ theorem weightedRootHalfPairTarget_eq_nested (n : ℕ) :
         (by simpa [Nat.mul_comm] using hprod)⟩
     · rintro ⟨hy1, hydiv⟩
       have hyn : y ≤ n := (hydiv.trans (Nat.div_le_self n x))
-      exact ⟨hy1, hyn, (Nat.le_div_iff_mul_le hxpos).1 hydiv⟩
+      exact ⟨hy1, hyn, by simpa [Nat.mul_comm] using
+        (Nat.le_div_iff_mul_le hxpos).1 hydiv⟩
   rw [← Finset.sum_filter, hY]
 
 /-- The square-box pair sum is the corresponding nested square sum. -/
@@ -330,15 +331,8 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
     exact hpD'.2 (Finset.mem_inter.mp hpI).1
   have hIUnion : I ∪ D = B := by
     ext p
-    simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
-    constructor
-    · rintro (⟨hpA, hpB⟩ | ⟨hpB, hpNotA⟩)
-      · exact hpB
-      · exact hpB
-    · intro hpB
-      by_cases hpA : p ∈ A
-      · exact Or.inl ⟨hpA, hpB⟩
-      · exact Or.inr ⟨hpB, hpA⟩
+    change (p ∈ A ∧ p ∈ B ∨ p ∈ B ∧ p ∉ A) ↔ p ∈ B
+    tauto
   have hSumS :
       (∑ p ∈ S, f p) = (∑ p ∈ A, f p) + (∑ p ∈ D, f p) := by
     rw [← hUnion, Finset.sum_union hDisjA]
@@ -367,6 +361,7 @@ theorem weightedRootSquareTarget_eq_diagonalSquare (n : ℕ) :
   unfold weightedRootSquareTarget
   simp only [Int.cast_sum, Int.cast_sub, Int.cast_add, Int.cast_mul,
     Int.cast_natCast]
+  ring
 
 /--
 The default weighted evaluator computes the exact product-pair target,
@@ -390,6 +385,7 @@ theorem weightedEvaluateDefault_eq_pairTarget_of_stepExact
     unfold weightedRootHalfNestedTarget
     simp only [Int.cast_sum, Int.cast_sub, Int.cast_add, Int.cast_mul,
       Int.cast_natCast]
+    ring
   have hHalfPair :
       (weightedHalfRegion n 1 10 : ℝ) =
         weightedRootHalfPairTarget n := by
