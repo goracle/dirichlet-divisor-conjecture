@@ -387,12 +387,17 @@ theorem rootLoop_tail_weightedRunCertificate_of_outsideCorners
     exact rootLoop_weightedRunInvariant_of_emitted
       n s hn16 hs hsR hw hh
   have hLeaf := step_empty_or_terminal_of_span_le_20
-    n 10 N rfl (by simpa [N] using hspan)
+    n 10 N rfl (by exact hspan)
+  obtain ⟨k, hk⟩ : ∃ k, Nat.sqrt n = k + 1 :=
+    ⟨Nat.sqrt n - 1, by
+      have h1 : 1 ≤ Nat.sqrt n := Nat.le_sqrt.2 (by omega)
+      omega⟩
+  rw [hk]
   rcases hLeaf with hEmpty | hTerminal
   · exact WeightedRunCertificate.empty hInv hEmpty
   · exact WeightedRunCertificate.terminal hInv hTerminal
-      (fun h => by simpa [N] using hVOutside h)
-      (fun h => by simpa [N] using hUOutside h)
+      (fun h => hVOutside h)
+      (fun h => hUOutside h)
 
 /--
 Exactness for a short-span emitted tail root, with only the selected
@@ -431,11 +436,11 @@ theorem rootLoop_tail_weightedRun_eq_regionSpec_of_outsideCorners
   let N : Node := mkRoot s (rootLoopW n s) (rootLoopH n s)
     (rootLoopC1 n s) (rootLoopC2 n s)
   by_cases hw : rootLoopW n s = 0
-  · have hN : N.w = 0 := by simpa [N] using hw
+  · have hN : N.w = 0 := hw
     exact weightedRun_eq_regionSpec_of_emptyDimension
       n 10 (Nat.sqrt n) N (Or.inl hN)
   · by_cases hh : rootLoopH n s = 0
-    · have hN : N.h = 0 := by simpa [N] using hh
+    · have hN : N.h = 0 := hh
       exact weightedRun_eq_regionSpec_of_emptyDimension
         n 10 (Nat.sqrt n) N (Or.inr hN)
     · have hw' : 0 < rootLoopW n s := Nat.pos_of_ne_zero hw
@@ -443,8 +448,8 @@ theorem rootLoop_tail_weightedRun_eq_regionSpec_of_outsideCorners
       have hCert :=
         rootLoop_tail_weightedRunCertificate_of_outsideCorners
           n s t hn ht ht132 hs hsR hsTail hw' hh'
-          (by simpa [N] using hVOutside)
-          (by simpa [N] using hUOutside)
+          hVOutside
+          hUOutside
       exact weightedRun_eq_regionSpec_of_certificate n 10
         (Nat.sqrt n) N hCert
 
