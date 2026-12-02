@@ -3661,6 +3661,33 @@ theorem weightedTopNodeHyperbolaBandNat_sum_eq_boxColumns
   unfold weightedTopNodeHyperbolaBandNat
   rw [Finset.sum_filter, Finset.sum_product]
 /--
+The complete natural tangent band is a nested sum of quotient intervals.
+Its lower endpoint is the larger of the old and new tangent lines.
+-/
+theorem weightedTopNodeHyperbolaBandNat_sum_eq_nestedIntervals
+    (n a2 x2 x5 c2 c5 y2 : ℕ)
+    (hC2form : c2 = a2 * x2 + y2) :
+    Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) =
+      ∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1),
+        ∑ y ∈ Finset.Icc
+            (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x),
+          (n : ℤ) + 1 - (x : ℤ) * (y : ℤ) := by
+  rw [weightedTopNodeHyperbolaBandNat_sum_eq_boxColumns]
+  apply Finset.sum_congr rfl
+  intro x hx
+  have hxlo : x5 + 1 ≤ x := (Finset.mem_Icc.mp hx).1
+  have hxhi : x ≤ x2 - 1 := (Finset.mem_Icc.mp hx).2
+  have hxle : x ≤ x2 := by omega
+  have hOldBound : a2 * x ≤ c2 := by
+    calc
+      a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 (by omega)
+      _ ≤ c2 := by rw [hC2form]; omega
+  exact weightedTopNodeHyperbolaBandNat_column_sum n a2 x c2 c5
+    (by omega) hOldBound
+
+/--
 The integer and natural descriptions of the tangent-band lattice points
 have the same weighted sum.  The old-line subtraction is legitimate on the
 whole x-interval because c₂=a₂*x₂+y₂ and x≤x₂.
