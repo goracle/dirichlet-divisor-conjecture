@@ -103,7 +103,7 @@ theorem rootLoopFullSum_upper
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
     (hDL : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
-        (Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n))),
+        (Finset.Icc 1 (rootLoopHeadLimit t)),
       ∀ l ∈ fbP n 10 (Nat.sqrt n)
         (mkRoot s (rootLoopW n s) (rootLoopH n s)
           (rootLoopC1 n s) (rootLoopC2 n s)),
@@ -218,11 +218,7 @@ theorem rootLoopFullSum_upper
             (rootLoopC1 n s) (rootLoopC2 n s)),
           c * t < ((nodeF (s, l)).D : ℝ) := by
     intro s hs l hl
-    obtain ⟨hs0, hw, hh⟩ := Finset.mem_filter.mp hs
-    have hsIcc := Finset.mem_Icc.mp hs0
-    have hsFull : s ∈ Finset.Icc 1 Rfull :=
-      Finset.mem_Icc.mpr ⟨hsIcc.1, hsIcc.2.trans hHeadEmitted⟩
-    exact hDL s (Finset.mem_filter.mpr ⟨hsFull, hw, hh⟩) l hl
+    exact hDL s (by simpa [Rhead] using hs) l hl
 
   have hHeadUpper :
       (∑ s ∈ Finset.Icc 1 Rhead,
