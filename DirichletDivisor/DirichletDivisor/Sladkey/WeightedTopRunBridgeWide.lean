@@ -179,5 +179,126 @@ theorem mkRoot_weightedHKA_wide
     nlinarith [hZq]
   exact ⟨hKp, hDepthP, hKq, hDepthQ⟩
 
+
+/--
+Every wide root has the complete local data required by the weighted
+recursive certificate constructors: invariant, two zero-length source
+spines, entry offsets, post-strip boxes, and the wide-scale HKA estimates.
+-/
+noncomputable def weightedRunNodeData_of_rootDataWide
+    (n C : ℕ) (N : Node) (hRoot : RootDataWide n N) :
+    WeightedRunNodeData n C N := by
+  classical
+  rcases hRoot with
+    ⟨s, w, h, c1, c2, Y5, X2, Y2, t,
+      hs, ht20000, ht3, hst, hX2, hX2pos, hY2, hY5,
+      hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
+  rw [hN]
+  let N0 : Node := mkRoot s w h c1 c2
+  have hOff : OffInv n N0 := by
+    change OffInv n (mkRoot s w h c1 c2)
+    exact offInv_mkRoot n s w h c1 c2 X2 Y2
+      (Nat.sqrt (n / (s + 1)) + 1) Y5 hs (by omega)
+      hY5 hC1 hX2pos hY2 hC2
+  have hBox : BoxAt n N0 := by
+    change BoxAt n (mkRoot s w h c1 c2)
+    exact root_boxAt n s w h c1 c2 Y5 X2 Y2
+      hs hsn hX2 hX2pos hY2 hC1 hW
+  have hBox' : BoxAt' n N0 := by
+    change BoxAt' n (mkRoot s w h c1 c2)
+    exact root_boxAt' n s w h c1 c2 Y5 X2 Y2
+      hs hsn hY5 hH hC2
+  have hInv : WeightedRunInvariant n N0 := by
+    refine ⟨?_, ?_, hOff, hBox, hBox', ?_, ?_⟩
+    · rw [mkRoot_p]
+      omega
+    · rw [mkRoot_q]
+      omega
+    · exact Nat.succ_le_iff.mp hw0
+    · exact Nat.succ_le_iff.mp hh0
+  let A : ℕ → Node := fun _ => N0
+  have hLeftSpine : IsLeftSpine n A 0 := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro j hj
+      omega
+    · intro j hj
+      simpa [A] using hInv.hInv
+    · intro j hj
+      simpa [A] using (Nat.succ_le_of_lt hInv.hh)
+    · intro j hj
+      simpa [A] using hInv.hp
+  have hRightSpine : IsRightSpine n A 0 := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro j hj
+      omega
+    · intro j hj
+      simpa [A] using hInv.hInv
+    · intro j hj
+      simpa [A] using (Nat.succ_le_of_lt hInv.hw)
+    · intro j hj
+      simpa [A] using hInv.hq
+  have hLeftBoxPost : BoxAt' n (postStrip n N0) :=
+    (weightedBoxAt'_postStrip n N0
+      (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+  have hRightBoxPost : BoxAt n (postStrip n N0) :=
+    (weightedBoxAt_postStrip n N0
+      (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+  have ht : 0 < t := by linarith
+  have hHKA := mkRoot_weightedHKA_wide n s w h c1 c2 t
+    hs ht20000 ht3 hst
+  have hEpsLeft : eps1 n N0 ≤ 13 / 2 := by
+    have h2 : eps1 n N0 ≤ 2 := by
+      change eps1 n (mkRoot s w h c1 c2) ≤ 2
+      exact root_eps1_le_of_rootSize n s w h c1 c2 Y5 hs hsn hY5 hC1
+    linarith
+  have hOffsetLeft : -3 < gOf n N0 := by
+    change (-3 : ℝ) < gOf n (mkRoot s w h c1 c2)
+    exact lt_trans (by norm_num : (-3 : ℝ) < -2)
+      (root_g_gt n s w h c1 c2 Y5 X2 Y2 hs hY5 hH hC2)
+  have hEpsRight : eps2 n N0 ≤ 13 / 2 := by
+    have h2 : eps2 n N0 ≤ 2 := by
+      change eps2 n (mkRoot s w h c1 c2) ≤ 2
+      exact root_eps2_le_of_rootSize n s w h c1 c2 X2 Y2
+        hs hsn hX2 hX2pos hY2 hC2
+    linarith
+  have hOffsetRight : -3 < gwOf n N0 := by
+    change (-3 : ℝ) < gwOf n (mkRoot s w h c1 c2)
+    exact lt_trans (by norm_num : (-3 : ℝ) < -2)
+      (root_gw_gt n s w h c1 c2 Y5 X2 Y2
+        hs hX2 hX2pos hY2 hC1 hW)
+  refine ⟨hInv, ?_⟩
+  change WeightedRunSpineData n N0
+  refine ⟨A, A, 0, 0, 0, 0, hLeftSpine, hRightSpine,
+    rfl, rfl, by omega, by omega,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa [A] using hEpsLeft
+  · simpa [A] using hOffsetLeft
+  · simpa [A] using hEpsRight
+  · simpa [A] using hOffsetRight
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hLeftBoxPost
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hRightBoxPost
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hHKA.1
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hHKA.2.1
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hHKA.2.2.1
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hHKA.2.2.2
+
 end Sladkey
 end DirichletDivisor
