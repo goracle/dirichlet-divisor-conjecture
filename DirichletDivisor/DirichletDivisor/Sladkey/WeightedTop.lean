@@ -3533,7 +3533,7 @@ private theorem weightedTop_right_sqrt_endpoint_bound
       _ = a1 * x5 ^ 2 := by simp [pow_two]
   by_contra hbad
   have hquot : a1 * x5 + 1 ≤ n / x5 := by
-    rw [hy5]
+    rw [← hy5]
     omega
   have hmul := (Nat.le_div_iff_mul_le hx5pos).1 hquot
   have hmul' : (a1 * x5 + 1) * x5 ≤ n := by
@@ -3555,8 +3555,10 @@ private theorem weightedTop_c4_line_le_quotient
     c4 - a1 * x ≤ n / x := by
   have hdiff : x + (x4 - x) = x4 := Nat.add_sub_of_le hxle
   have hrewrite : a1 * x4 = a1 * x + a1 * (x4 - x) := by
-    rw [← hdiff]
-    ring
+    calc
+      a1 * x4 = a1 * (x + (x4 - x)) := by
+        exact congrArg (fun z : ℕ => a1 * z) hdiff.symm
+      _ = a1 * x + a1 * (x4 - x) := by ring
   have hline : c4 - a1 * x = a1 * (x4 - x) + y4 := by
     rw [hc4, hrewrite]
     omega
@@ -3570,7 +3572,10 @@ private theorem weightedTop_c4_line_le_quotient
           x * y4 + (a1 * x) * (x4 - x) := by ring
       _ ≤ x * y4 + y4 * (x4 - x) :=
         Nat.add_le_add_left hmul _
-      _ = x4 * y4 := by rw [← hdiff]; ring
+      _ = x4 * y4 := by
+        calc
+          x * y4 + y4 * (x4 - x) = (x + (x4 - x)) * y4 := by ring
+          _ = x4 * y4 := by rw [hdiff]
   have hxy4 : x4 * y4 ≤ n := by
     rw [hy4]
     simpa [Nat.mul_comm] using (Nat.div_mul_le_self n x4)
@@ -3604,8 +3609,10 @@ private theorem weightedTop_c5_line_le_quotient
       y5 ≤ a1 * x5 := hEndpoint
       _ ≤ a1 * x := Nat.mul_le_mul_left a1 hx5le
   have hrewrite : a1 * x = a1 * x5 + a1 * d := by
-    rw [← hdiff]
-    ring
+    calc
+      a1 * x = a1 * (x5 + d) := by
+        exact congrArg (fun z : ℕ => a1 * z) hdiff.symm
+      _ = a1 * x5 + a1 * d := by ring
   have hline : c5 - a1 * x = y5 - a1 * d := by
     rw [hc5, hrewrite]
     omega
@@ -3615,8 +3622,10 @@ private theorem weightedTop_c5_line_le_quotient
     have hmul2 : y5 * d ≤ x * (a1 * d) := by
       simpa [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using hmul1
     have hdecomp : x * y5 = x5 * y5 + y5 * d := by
-      rw [← hdiff]
-      ring
+      calc
+        x * y5 = (x5 + d) * y5 := by
+          exact congrArg (fun z : ℕ => z * y5) hdiff.symm
+        _ = x5 * y5 + y5 * d := by ring
     have hsubprod : x * (y5 - a1 * d) =
         x * y5 - x * (a1 * d) := by
       rw [Nat.mul_sub_left_distrib]
