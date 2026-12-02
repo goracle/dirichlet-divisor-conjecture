@@ -3071,7 +3071,7 @@ theorem weightedTop_newTangent_endpoint_of_sqrt
   have hcrossZ :
       (x2 : ℤ) * ((y2 : ℤ) + 1) ≤
         (x5 : ℤ) *
-          ((a2 + 1 : ℕ : ℤ) * ((x2 - x5 : ℕ) : ℤ) +
+          (((a2 + 1 : ℕ) : ℤ) * ((x2 - x5 : ℕ) : ℤ) +
             (y2 : ℤ) + 1) := by
     have hdZ : (x2 : ℤ) =
         (x5 : ℤ) + ((x2 - x5 : ℕ) : ℤ) := by
