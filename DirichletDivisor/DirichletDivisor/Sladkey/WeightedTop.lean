@@ -2310,7 +2310,7 @@ private theorem weightedTopNodeHyperbolaLower_spec
   have hOldPlusCast :
       ((c2 - a2 * x + 1 : ℕ) : ℤ) = oldZ + 1 := by
     rw [Nat.cast_add, hOldCast]
-    rfl
+    ring
   have hmaxNonneg : 0 ≤ max oldZ newZ :=
     le_trans (by positivity) (le_max_left oldZ newZ)
   have hLowerCast :
@@ -2331,13 +2331,15 @@ private theorem weightedTopNodeHyperbolaLower_spec
       rw [hLowerPlusCast] at h'
       exact h'
     constructor
-    · have hOld : oldZ + 1 ≤ (y : ℤ) :=
-        (add_le_add_right (le_max_left oldZ newZ) 1).trans hMax
+    · have hOld : oldZ + 1 ≤ (y : ℤ) := by
+        have hle : oldZ ≤ max oldZ newZ := le_max_left oldZ newZ
+        linarith
       have hOld' : ((c2 - a2 * x + 1 : ℕ) : ℤ) ≤ (y : ℤ) := by
         rw [hOldPlusCast]
         exact hOld
       exact_mod_cast hOld'
-    · exact (add_le_add_right (le_max_right oldZ newZ) 1).trans hMax
+    · have hle : newZ ≤ max oldZ newZ := le_max_right oldZ newZ
+      linarith
   · rintro ⟨hOld, hNew⟩
     have hOldZ : oldZ + 1 ≤ (y : ℤ) := by
       have h' : ((c2 - a2 * x + 1 : ℕ) : ℤ) ≤ (y : ℤ) := by
@@ -2402,6 +2404,7 @@ private theorem weightedTopNodeHyperbolaBandNat_column_sum
         hOldBound).1 hLower with ⟨hOld, hNew⟩
       exact ⟨⟨hylo, hyhi⟩, hOld, hNew, hxy⟩
   rw [← Finset.sum_filter, hset]
+  rfl
 
 /-- The same tangent-band region expressed in natural product coordinates. -/
 def weightedTopNodeHyperbolaBandNat
@@ -3674,8 +3677,25 @@ theorem weightedTopNodeHyperbolaBandNat_sum_eq_nestedIntervals
         ∑ y ∈ Finset.Icc
             (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x),
           (n : ℤ) + 1 - (x : ℤ) * (y : ℤ) := by
+  classical
   rw [weightedTopNodeHyperbolaBandNat_sum_eq_boxColumns]
-  apply Finset.sum_congr rfl
+  change
+    Finset.sum (Finset.Icc (x5 + 1) (x2 - 1))
+      (fun x : ℕ =>
+        Finset.sum (Finset.Icc (1 : ℕ) n)
+          (fun y : ℕ =>
+            if c2 - a2 * x + 1 ≤ y ∧
+                (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤
+                  (y : ℤ) ∧ x * y ≤ n then
+              (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)
+            else 0)) =
+    Finset.sum (Finset.Icc (x5 + 1) (x2 - 1))
+      (fun x : ℕ =>
+        Finset.sum
+          (Finset.Icc
+            (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x))
+          (fun y : ℕ => (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)))
+  refine Finset.sum_congr rfl ?_
   intro x hx
   have hxlo : x5 + 1 ≤ x := (Finset.mem_Icc.mp hx).1
   have hxhi : x ≤ x2 - 1 := (Finset.mem_Icc.mp hx).2
