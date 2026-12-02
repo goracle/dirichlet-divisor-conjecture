@@ -243,7 +243,7 @@ half at each child.
 -/
 theorem weightedRunInvariant_children_of_branch
     (n C : ℕ) (N L R : Node)
-    (hN : WeightedRunInvariant n N)
+    (hn : 0 < n) (hN : WeightedRunInvariant n N)
     (k : ℕ) (hstep : step n C N = .branch k L R)
     (hLBox'Post : BoxAt' n (postStrip n L))
     (hRBoxPost : BoxAt n (postStrip n R)) :
@@ -268,9 +268,8 @@ theorem weightedRunInvariant_children_of_branch
   have hLBox' : BoxAt' n L :=
     (boxAt'_postStrip n L (Nat.succ_le_of_lt hhL)).1 hLBox'Post
   have hRBox' : BoxAt' n R :=
-    boxAt'_right_child n C (by exact Nat.pos_of_ne_zero (by omega)) N L R
-      k hstep hN.hp
-      ((boxAt_postStrip n N (Nat.succ_le_of_lt hN.hw)).1 hN.hBox)
+    boxAt'_right_child n C hn N L R k hstep hN.hp
+      ((boxAt_postStrip n N (Nat.succ_le_of_lt hN.hw)).2 hN.hBox)
   have hRBox : BoxAt n R :=
     (boxAt_postStrip n R (Nat.succ_le_of_lt hwR)).1 hRBoxPost
   exact
