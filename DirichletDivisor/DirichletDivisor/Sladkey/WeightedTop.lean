@@ -2132,6 +2132,61 @@ theorem weightedTopNode_localCoordinate_upperBounds
     exact sub_le_sub_right hvPlus (c2 : ℤ)
   exact ⟨by exact_mod_cast huwZ, by exact_mod_cast hvhZ⟩
 
+ /--
+The inverse affine-coordinate identities identify the constructed local
+coordinates with the prescribed original product coordinates.
+-/
+theorem weightedTopNode_localCoordinates_map
+    (N : Node) (a2 c2 c5 : ℕ)
+    (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
+    (hB1 : N.F.b1 = 1) (hB2 : N.F.b2 = 1)
+    (hC1 : N.c1 = c5) (hC2 : N.c2 = c2)
+    (u v x y : ℕ)
+    (huCast : (u : ℤ) =
+      ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) - (c5 : ℤ))
+    (hvCast : (v : ℤ) =
+      (a2 : ℤ) * (x : ℤ) + (y : ℤ) - (c2 : ℤ)) :
+    N.weightedX u v = (x : ℤ) ∧ N.weightedY u v = (y : ℤ) := by
+  have hinv := weightedTopNode_inverseCoordinates N a2 hF1 hF2 hB1 hB2 u v
+  have hinvU :
+      (u : ℤ) =
+        ((a2 : ℤ) + 1) * N.weightedX u v +
+          N.weightedY u v - (c5 : ℤ) := by
+    simpa [hC1] using hinv.1
+  have hinvV :
+      (v : ℤ) =
+        (a2 : ℤ) * N.weightedX u v +
+          N.weightedY u v - (c2 : ℤ) := by
+    simpa [hC2] using hinv.2
+  constructor
+  · linear_combination hinvU - hinvV - huCast + hvCast
+  · linear_combination hinvV - hvCast - (a2 : ℤ) *
+      (show N.weightedX u v = (x : ℤ) from
+        by linear_combination hinvU - hinvV - huCast + hvCast)
+
+/--
+Membership in the top-node weighted point set follows from rectangle bounds
+and the product bound in the original coordinates.
+-/
+theorem weightedTopNode_mem_weightedPointSet_of_originalCoordinates
+    (n : ℕ) (N : Node) (u v x y : ℕ)
+    (hu1 : 1 ≤ u) (huw : u ≤ N.w)
+    (hv1 : 1 ≤ v) (hvh : v ≤ N.h)
+    (hX : N.weightedX u v = (x : ℤ))
+    (hY : N.weightedY u v = (y : ℤ))
+    (hxy : x * y ≤ n) :
+    (u, v) ∈ Node.weightedPointSet n N := by
+  change (u, v) ∈
+    ((Finset.Icc 1 N.w) ×ˢ (Finset.Icc 1 N.h)).filter
+      (fun p => N.H p.1 p.2 ≤ (n : ℤ))
+  apply Finset.mem_filter.mpr
+  constructor
+  · exact Finset.mem_product.mpr
+      ⟨Finset.mem_Icc.mpr ⟨hu1, huw⟩,
+        Finset.mem_Icc.mpr ⟨hv1, hvh⟩⟩
+  · rw [Node.H_eq_weightedX_mul_weightedY, hX, hY]
+    exact_mod_cast hxy
+
 /--
 Conversely, every original-coordinate lattice point in the top-node band
 comes from a point of the local Farey rectangle.  The lower tangent
@@ -2168,35 +2223,13 @@ theorem weightedTopNode_localCoordinates_of_productBand
     N a2 x2 y2 x5 y5 c2 c5 hW hH hWpos hHpos x y u v
     huCast hvCast hyOldHi hyNewHi
   rcases hUpper with ⟨huw, hvh⟩
-  have hX : N.weightedX u v = (x : ℤ) := by
-    rw [weightedTopNode_weightedX N hB1 hB2 u v]
-    rw [hC1, hC2, huCast, hvCast]
-    push_cast
-    ring
-  have ha : N.F.a1 = N.F.a2 + 1 := by
-    calc
-      N.F.a1 = a2 + 1 := hF1
-      _ = N.F.a2 + 1 := by rw [hF2]
-  have hA2Z : (N.F.a2 : ℤ) = (a2 : ℤ) := by exact_mod_cast hF2
-  have hY : N.weightedY u v = (y : ℤ) := by
-    rw [weightedTopNode_weightedY_oldLine N ha hB1 hB2 u v]
-    rw [hC2, hA2Z, hX, hvCast]
-    push_cast
-    ring
-  have hxyZ : (x : ℤ) * (y : ℤ) ≤ (n : ℤ) := by
-    exact_mod_cast hxy
-  have hHn : N.H u v ≤ (n : ℤ) := by
-    rw [Node.H_eq_weightedX_mul_weightedY]
-    rw [hX, hY]
-    exact hxyZ
-  refine ⟨u, v, ?_, hX, hY⟩
-  change (u, v) ∈
-    ((Finset.Icc 1 N.w) ×ˢ (Finset.Icc 1 N.h)).filter
-      (fun p => N.H p.1 p.2 ≤ (n : ℤ))
-  exact Finset.mem_filter.mpr
-    ⟨Finset.mem_product.mpr
-      ⟨Finset.mem_Icc.mpr ⟨hu1, huw⟩, Finset.mem_Icc.mpr ⟨hv1, hvh⟩⟩,
-      hHn⟩
+  have hCoords := weightedTopNode_localCoordinates_map
+    N a2 c2 c5 hF1 hF2 hB1 hB2 hC1 hC2 u v x y huCast hvCast
+  rcases hCoords with ⟨hX, hY⟩
+  have hmem := weightedTopNode_mem_weightedPointSet_of_originalCoordinates
+    n N u v x y hu1 huw hv1 hvh hX hY hxy
+  exact ⟨u, v, hmem, hX, hY⟩
+
 /--
 Every point counted by the top-loop node region lies in the original
 product-coordinate band cut out by the old and new tangent lines.
