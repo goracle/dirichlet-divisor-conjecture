@@ -1,4 +1,5 @@
 import DirichletDivisor.Sladkey.WeightedStripCorrectness
+import DirichletDivisor.Sladkey.Total
 
 set_option linter.style.whitespace false
 
@@ -1699,6 +1700,154 @@ theorem weightedRunCertificate_branch_from_parent_weightedHKA
     uR vR4 vR5 huR hvR4 hRawR hV4R hV5R
     NL NR mL mR jL jR SL SR hNL0 hNR0 hNL hjL hNR hjR
     hBoxLPost hBoxRPost hKL' hAL hKR' hAR hLeft hRight
+
+
+
+/-!
+## Complexity bridge to the unweighted recursion tally
+
+The weighted evaluator replaces each rectangle operation by a closed polynomial
+formula (one constant-time local operation).  The only loops whose lengths
+depend on the node dimensions are the terminal and fallback row/column sums.
+weightedRunAxisWork counts precisely those loop iterations.  weightedRunOperationCount
+adds one local operation for each visited recursion node.  This is the unit-cost
+operation model implemented by weighted_sladkey.py; it is distinct from the
+integer value returned by weightedRun.
+-/
+
+/-- Number of pointwise row/column iterations in the weighted recursion. -/
+def weightedRunAxisWork (n C : ℕ) : ℕ → Node → ℕ
+  | 0, _ => 0
+  | fuel + 1, N =>
+      match step n C N with
+      | .leaf .empty _ => 0
+      | .leaf .terminal _ =>
+          if (postStrip n N).w ≤ C then (postStrip n N).w
+          else (postStrip n N).h
+      | .leaf (.fallback _) _ =>
+          min (postStrip n N).w (postStrip n N).h
+      | .branch _ L R =>
+          weightedRunAxisWork n C fuel L +
+            weightedRunAxisWork n C fuel R
+
+/-- A terminal node's selected summation axis is no larger than its step cost. -/
+private theorem step_terminal_axis_le
+    (n C : ℕ) (N : Node) (w : ℕ)
+    (h : step n C N = .leaf .terminal w) :
+    (if (postStrip n N).w ≤ C then (postStrip n N).w
+      else (postStrip n N).h) ≤ w := by
+  let P : Node := postStrip n N
+  have hcore : stepCore n C P = .leaf .terminal w := by
+    unfold step at h
+    split_ifs at h
+    · cases h
+    · cases h
+    · cases h
+    · simpa [P] using h
+  by_cases hw : P.w ≤ C
+  · have hcost : w = 1 + P.w := by
+      simpa [stepCore, hw] using hcore
+    simp [hw]
+    omega
+  · by_cases hh : P.h ≤ C
+    · have hcost : w = 1 + P.h := by
+        simpa [stepCore, hw, hh] using hcore
+      simp [hw]
+      omega
+    · have hfalse : False := by
+        simpa [stepCore, hw, hh] using hcore
+      exact hfalse.elim
+
+/--
+The weighted evaluator's variable-length axis loops are bounded by the
+existing run.work tally.  This uses the exact same step tree; at a
+fallback the loop length is min(w,h), while at a terminal it is the
+selected column/row length.
+-/
+theorem weightedRunAxisWork_le_runWork
+    (n C : ℕ) :
+    ∀ (fuel : ℕ) (N : Node),
+      weightedRunAxisWork n C fuel N ≤ (run n C fuel N).work := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro N
+      simp [weightedRunAxisWork, run]
+  | succ fuel ih =>
+      intro N
+      rcases hs : step n C N with ⟨k, w⟩ | ⟨w, L, R⟩
+      · cases k with
+        | empty =>
+            simp [weightedRunAxisWork, run, hs]
+        | terminal =>
+            have hAxis := step_terminal_axis_le n C N w hs
+            simpa [weightedRunAxisWork, run, hs] using hAxis
+        | fallback r =>
+            have hfb := step_fallback n C N r w hs
+            have hAxis :
+                min (postStrip n N).w (postStrip n N).h ≤ w := by
+              omega
+            simpa [weightedRunAxisWork, run, hs] using hAxis
+      · have hL := ih L
+        have hR := ih R
+        simp [weightedRunAxisWork, run, hs, Tally.add_work]
+        omega
+
+/--
+Abstract unit-cost operation count for the weighted recursive evaluator:
+one constant-time local operation per visited node, plus the exact lengths
+of its terminal/fallback row and column loops.
+-/
+def weightedRunOperationCount (n C fuel : ℕ) (N : Node) : ℕ :=
+  weightedRunAxisWork n C fuel N +
+    (run n C fuel N).nodes + (run n C fuel N).leaves
+
+/-- Pointwise comparison with the corresponding unweighted recursion tally. -/
+theorem weightedRunOperationCount_le
+    (n C fuel : ℕ) (N : Node) :
+    weightedRunOperationCount n C fuel N ≤
+      (run n C fuel N).work +
+        (run n C fuel N).nodes + (run n C fuel N).leaves := by
+  have hAxis := weightedRunAxisWork_le_runWork n C fuel N
+  unfold weightedRunOperationCount
+  omega
+
+/--
+For a completed recursion tree (zero fuel stubs), node visits are at most
+three times the number of leaves.  Thus the weighted operation count is
+controlled by the ordinary work tally and a linear leaf-count term.
+-/
+theorem weightedRunOperationCount_le_runWork_add_three_leaves
+    (n C fuel : ℕ) (N : Node)
+    (hst : stubs n C fuel N = 0) :
+    weightedRunOperationCount n C fuel N ≤
+      (run n C fuel N).work + 3 * (run n C fuel N).leaves := by
+  have hAxis := weightedRunAxisWork_le_runWork n C fuel N
+  have hTree := run_nodes_stubs n C fuel N
+  rw [hst] at hTree
+  have hNodes : (run n C fuel N).nodes ≤
+      2 * (run n C fuel N).leaves := by omega
+  unfold weightedRunOperationCount
+  omega
+
+/-- Sum the weighted operation-count comparison over any finite root family. -/
+theorem weightedRunOperationCount_sum_le
+    (n C fuel : ℕ) (root : ℕ → Node) (rs : Finset ℕ) :
+    (∑ s ∈ rs, weightedRunOperationCount n C fuel (root s)) ≤
+      (∑ s ∈ rs, (run n C fuel (root s)).work) +
+        (∑ s ∈ rs, (run n C fuel (root s)).nodes) +
+        (∑ s ∈ rs, (run n C fuel (root s)).leaves) := by
+  calc
+    (∑ s ∈ rs, weightedRunOperationCount n C fuel (root s)) ≤
+        ∑ s ∈ rs,
+          ((run n C fuel (root s)).work +
+            (run n C fuel (root s)).nodes +
+            (run n C fuel (root s)).leaves) := by
+              apply Finset.sum_le_sum
+              intro s hs
+              exact weightedRunOperationCount_le n C fuel (root s)
+    _ = _ := by
+          simp only [Finset.sum_add_distrib]
 
 end Sladkey
 end DirichletDivisor
