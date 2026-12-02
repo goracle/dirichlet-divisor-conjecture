@@ -1128,7 +1128,7 @@ theorem weightedRunFuelBound_of_dimensions
         WeightedRunFuelBound n C (m + 1) N := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
         intro N hmeasure
         rcases hs : step n C N with ⟨k, w⟩ | ⟨w, L, R⟩
         · simp [WeightedRunFuelBound, hs]
