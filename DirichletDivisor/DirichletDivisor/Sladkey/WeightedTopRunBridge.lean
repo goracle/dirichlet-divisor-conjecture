@@ -50,7 +50,6 @@ theorem weightedTopNodeRunStep_eq_of_sqrt
     ⟨(a2 + 1) * x2 + y2 - c5,
       a2 * x5 + y5 - c2, c5, c2, F⟩
   intro hCert
-  change WeightedRunCertificate n C (Nat.sqrt n) N at hCert
   have hRun :
       weightedRun n C (Nat.sqrt n) N =
         Node.weightedRegionSpec n N :=
