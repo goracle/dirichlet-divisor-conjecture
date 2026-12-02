@@ -1352,7 +1352,6 @@ theorem mkRoot_weightedHKA_sharp
   have hq : ((mkRoot s w h c1 c2).F.q : ℝ) = (s : ℝ) := by
     rw [mkRoot_q]
     push_cast
-    ring
   have hKNat : (mkRoot s w h c1 c2).F.K = 2 * s + 1 := by
     simp [mkRoot, rootS, Farey.K]
     omega
@@ -1379,16 +1378,30 @@ theorem mkRoot_weightedHKA_sharp
     ((mkRoot s w h c1 c2).F.p : ℝ) n t hpPos ht ht3 hsmallP
   have hZq := weightedFourthRoot_ge_1000
     ((mkRoot s w h c1 c2).F.q : ℝ) n t hqPos ht ht3 hsmallQ
+  have hsR : (1 : ℝ) ≤ (s : ℝ) := by
+    exact_mod_cast hs
+  have hZp' : 1000 * ((s : ℝ) + 1) ≤
+      Real.sqrt (Real.sqrt (((s : ℝ) + 1) * n)) := by
+    simpa [hp] using hZp
+  have hKp' : 2 * (s : ℝ) + 1 ≤
+      (39 / 250 : ℝ) *
+        Real.sqrt (Real.sqrt (((s : ℝ) + 1) * n)) := by
+    nlinarith [hZp', hsR]
   have hKp : ((mkRoot s w h c1 c2).F.K : ℝ) ≤
       (39 / 250 : ℝ) *
         Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
-    rw [hK, hp] at *
-    nlinarith [hZp]
+    simpa [hK, hp] using hKp'
+  have hZq' : 1000 * (s : ℝ) ≤
+      Real.sqrt (Real.sqrt ((s : ℝ) * n)) := by
+    simpa [hq] using hZq
+  have hKq' : 2 * (s : ℝ) + 1 ≤
+      (39 / 250 : ℝ) *
+        Real.sqrt (Real.sqrt ((s : ℝ) * n)) := by
+    nlinarith [hZq', hsR]
   have hKq : ((mkRoot s w h c1 c2).F.K : ℝ) ≤
       (39 / 250 : ℝ) *
         Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
-    rw [hK, hq] at *
-    nlinarith [hZq, hs]
+    simpa [hK, hq] using hKq'
   have hAp :
       3 * ((mkRoot s w h c1 c2).F.p : ℝ) <
         (4 / 5 : ℝ) *
@@ -1468,7 +1481,9 @@ noncomputable def weightedRunNodeData_of_rootData
   rcases hData with
     ⟨hs, ht, ht3, hst, hX2, hX2pos, hY2, hY5,
       hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
-  subst N
+  have hN' : N = mkRoot s w h c1 c2 := by
+    simpa [w, h, c1, c2] using hN
+  rw [hN']
   let N0 : Node := mkRoot s w h c1 c2
   have hOff : OffInv n N0 := by
     simpa [N0] using
