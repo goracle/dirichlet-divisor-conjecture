@@ -297,7 +297,8 @@ theorem rootLoop_branchChildWeightedEntries_of_emitted
     by_contra h
     have hz : rootLoopW n s = 0 := Nat.eq_zero_of_not_pos h
     have hEmpty : step n C
-        (mkRoot s 0 (rootLoopH n s) (rootLoopC1 n s) (rootLoopC2 n s)) =
+        (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s)) =
           .leaf .empty 0 := by
       exact step_empty0 n C _ (Or.inl hz)
     rw [hEmpty] at hstep
@@ -306,7 +307,8 @@ theorem rootLoop_branchChildWeightedEntries_of_emitted
     by_contra h
     have hz : rootLoopH n s = 0 := Nat.eq_zero_of_not_pos h
     have hEmpty : step n C
-        (mkRoot s (rootLoopW n s) 0 (rootLoopC1 n s) (rootLoopC2 n s)) =
+        (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s)) =
           .leaf .empty 0 := by
       exact step_empty0 n C _ (Or.inr hz)
     rw [hEmpty] at hstep
