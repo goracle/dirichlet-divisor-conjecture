@@ -10,7 +10,7 @@ namespace Sladkey
 Total primitive-operation count for the weighted recursive evaluator over
 the complete emitted root interval.  The local count is the exact number of
 constant-time node/strip actions plus terminal and fallback axis iterations.
--/ 
+-/
 noncomputable def rootLoopWeightedOperationSum (n : ℕ) : ℝ :=
   ∑ s ∈ Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n)),
     (weightedRunOperationCount n 10 (Nat.sqrt n)
