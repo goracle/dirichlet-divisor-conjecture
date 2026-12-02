@@ -1,9 +1,8 @@
 # Roadmap: finishing the Lean correctness proof for the weighted Sladkey evaluator
 
 Audience: GPT (and anyone else pushing to this repo).
-Written against commit `daefb95` (2026-12-02 12:25 PST). Anything pushed after that
-is not reflected here, so **re-verify the "current state" claims below with grep before
-relying on them.** Paths are relative to `DirichletDivisor/DirichletDivisor/Sladkey/`.
+Updated after commit `7b94770` (2026-12-02). The wide-context induction and root wrapper below
+are new and still need the user's next `lake build` for verification. Paths are relative to `DirichletDivisor/DirichletDivisor/Sladkey/`.
 
 ## 0. Goal
 
@@ -40,15 +39,20 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
 - The dedicated `WeightedTopRunBridgeWide.lean` module already contains
   `mkRoot_weightedHKA_wide` and `weightedRunNodeData_of_rootDataWide`: the root itself has complete
   data for the full `RootDataWide` range, with zero-length source spines.
-- **New in commit `2e5168c`:** `rootDataWide_dimension_sum_le_sqrt` was added to
-  `WeightedTopRunBridge.lean`, providing the wide root's square-root fuel budget. The temporary
-  duplicate wide-root constructor added during this pass was removed in `5de156f`; reuse the
-  dedicated wide module rather than defining another copy.
+- `rootDataWide_dimension_sum_le_sqrt` in `WeightedTopRunBridge.lean` provides the wide root's
+  square-root fuel budget.
+- **New in commit `7b94770` (pending build verification):** `lctxWideG_D` and `rctxWideG_D`
+  propagate the parent-aware determinant lower bound `6 ≤ D` along the source contexts;
+  `weightedRunCertificate_of_spineDataWideG` is the wide analogue of the narrow certificate
+  induction; `weightedRunCertificate_of_rootDataWide_spineData` wraps it at a `RootDataWide`
+  root and converts the dimension-based fuel bound to `Nat.sqrt n`.
 
 ### Not done (this is the work)
 `hstep` is not discharged. Root-only wide node data already exists in
-`WeightedTopRunBridgeWide.lean`; the newly added `rootDataWide_dimension_sum_le_sqrt` still needs
-local build verification. The descendant provider and root certificate remain open.
+`WeightedTopRunBridgeWide.lean`. The wide recursive induction and root wrapper now exist, but
+both are pending the user's next build. Crucially, the wrapper still assumes
+`hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M → WeightedRunNodeData n 10 M`;
+the descendant provider is still the critical missing theorem.
 
 ### Stale documents (do not treat as current)
 `cuberoot/upper_bound_status.pdf`, `upper_bound_theorem.pdf`, `lean_roadmap.pdf`,
@@ -61,20 +65,22 @@ Dependency order: WP1 ‖ WP2 ‖ WP3 → WP4 → WP5. WP1 is the critical path 
 
 ### WP1 (critical): certificates for head roots, s ≤ rootLoopHeadLimit t = ⌈t/11⌉
 
-Problem. `weightedRunCertificate_of_rootData_spineData` (`WeightedTopRunBridge.lean:1633`)
-takes `hData : ∀ M, LCtx n 10 0 M → RCtx n 10 0 M → WeightedRunNodeData n 10 M` as a
-*hypothesis*, and nothing supplies it. It is also stated for the small-range `RootData` and
-`LCtx`/`RCtx` (s ≤ 9·10⁻⁷ t), not the Wide variants that cover head roots (s+1 ≤ t/10).
-Root-only data exists; data for *descendant* nodes does not.
+Problem. The root wrapper `weightedRunCertificate_of_rootDataWide_spineData` now uses the
+wide contexts, but it still takes `hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M →
+WeightedRunNodeData n 10 M` as a *hypothesis*. Root-only data exists; data for *descendant* nodes
+does not. The new wide induction is only the recursion framework, not the analytic provider.
 
 Deliverables (names are suggestions):
 1. `rootDataWide_dimension_sum_le_sqrt` : **implemented** in `WeightedTopRunBridge.lean` (pending build verification).
 2. `weightedRunNodeData_of_ctxWide` : still open. For `LCtxWideG n 10 0 M` and `RCtxWideG n 10 0 M`, produce `WeightedRunNodeData n 10 M`
    (invariant plus a `WeightedRunSpineData`: `IsLeftSpine`/`IsRightSpine` chains, `leftEps/leftOffset/rightEps/rightOffset`,
    post-strip boxes, and the `leftK/leftDepth/rightK/rightDepth` bounds at every spine index).
-3. Wide version of `weightedRunCertificate_of_spineData` (induction extending contexts exactly as the unweighted
-   `treeSpan3_ind` / `path_ctxG_wide` do, but using `LCtxWideG`/`RCtxWideG`).
-4. `weightedRunCertificate_of_rootDataWide : RootDataWide n N → WeightedRunCertificate n 10 (Nat.sqrt n) N`.
+3. **Implemented (pending build verification) in commit `7b94770`:** `lctxWideG_D`, `rctxWideG_D`,
+   and `weightedRunCertificate_of_spineDataWideG`, extending the two contexts through the same
+   branch induction as `treeSpan3_ind_wide` and using the propagated `D ≥ 6` fact for opposite-head restarts.
+4. **Wrapper implemented (pending build verification):** `weightedRunCertificate_of_rootDataWide_spineData`.
+   It proves the requested root certificate *conditional on the still-open universal wide node-data provider*;
+   it is not yet the unconditional deliverable.
 
 How to attack deliverable 2.
 - Entry bounds at spine heads: `mkRoot_weightedEntryBounds`, `leftStart_weightedEntryBounds`,
@@ -101,7 +107,8 @@ How to attack deliverable 2.
 - `WeightedTangentGeometry.lean` (the no-second-strip estimates) is what consumes these bounds to produce `hGeom`.
   Read its interface before choosing the spine data shape.
 
-Acceptance: `weightedRunCertificate_of_rootDataWide` compiles with no new hypotheses beyond `RootDataWide n N` and `0 < n`.
+Acceptance: supply `weightedRunNodeData_of_ctxWide` so `weightedRunCertificate_of_rootDataWide_spineData`
+can be called with no analytic hypothesis beyond `RootDataWide n N` and `0 < n`.
 
 ### WP2: certificates for tail roots, ⌈t/11⌉ < s ≤ rootLoopLastRoot n (rootLoopXMin n)
 
