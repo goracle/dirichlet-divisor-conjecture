@@ -706,7 +706,9 @@ from a genuine branch to both recursive children.  The strict adjacent-floor
 drop is explicit: it is not one of the control-flow tests in stepCore.
 -/
 structure WeightedRunBranchBoundaryData (n : ℕ) (P : Node) where
-  u4 v4 v5 : ℕ
+  u4 : ℕ
+  v4 : ℕ
+  v5 : ℕ
   hu4 : 0 < u4
   hv4 : 0 < v4
   hv5 : 0 < v5
@@ -757,7 +759,7 @@ theorem weightedRunCertificate_branch_leafChildren_of_step
   have hP := weightedRunInvariant_postStrip hInv hPpos.1 hPpos.2
   have hEdges :=
     weightedRunBranch_postStripChildBoundaries_of_step
-      n C N L R k hstep
+      n C N L R k hData.u4 hData.v4 hData.v5 hstep
       hData.hu4 hData.hv4 hData.hv5
       hData.hu4raw hData.hV4 hData.hV5 hData.hv5ltv4
       hP.hp hP.hInv hP.hBox hP.hBox'
