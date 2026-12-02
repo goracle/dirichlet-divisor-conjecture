@@ -113,8 +113,19 @@ theorem weightedTop_x4Big_of_defaultCutoff
     have hlt : ceilCubeRoot (2 * n) < x4 := by
       rw [← hMinEq]
       exact hxMin4
+    have hceille : ceilCubeRoot (2 * n) ≤ x4 := Nat.le_of_lt hlt
+    have hpow2 :
+        (ceilCubeRoot (2 * n)) ^ 2 ≤ x4 ^ 2 :=
+      Nat.pow_le_pow_left hceille 2
     have hpow : (ceilCubeRoot (2 * n)) ^ 3 < x4 ^ 3 := by
-      exact Nat.pow_lt_pow_left hlt (by norm_num)
+      calc
+        (ceilCubeRoot (2 * n)) ^ 3 =
+            ceilCubeRoot (2 * n) * (ceilCubeRoot (2 * n)) ^ 2 := by ring
+        _ ≤ ceilCubeRoot (2 * n) * x4 ^ 2 :=
+          Nat.mul_le_mul_left _ hpow2
+        _ < x4 * x4 ^ 2 :=
+          Nat.mul_lt_mul_of_pos_right hlt (by positivity)
+        _ = x4 ^ 3 := by ring
     exact lt_of_le_of_lt hCube hpow
   have hx4pos : 0 < x4 := by omega
   have hroot : x4 ^ 2 ≤ n / (a2 + 1) := by
