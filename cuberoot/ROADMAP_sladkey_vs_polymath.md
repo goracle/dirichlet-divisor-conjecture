@@ -4,6 +4,13 @@ Scope: the **unweighted** problem both papers address. The weighted (A078567) wo
 separate track and is not part of this comparison. Everything marked **[unverified]** is a
 back-of-envelope derivation from reading the papers and the repo, not a checked fact.
 
+## Status (updated after Stages 0-1)
+
+- **Stage 0 done.** `cuberoot/plain_sladkey.py` implements Algorithm 1 of the paper (unit weights, same fallback guards as `weighted_sladkey.py`). 0 mismatches against Σ⌊n/k⌋ (all n < 3000, 300 random n ≤ 10⁹, 40 random n ≤ 10¹²). Node count is nodes/(t·ln n) = 0.065, 0.065, 0.065, 0.064 at n = 10⁹, 10¹², 10¹⁵, 10¹⁸.
+- **Root-loop caveat resolved.** Lean `rootLoopX2/Y5/C1/C2/W/H` match the arguments of Algorithm 1's `S_R` (by inspection), and `weighted_half_region` vs plain give identical SR node and fallback counts except for **one extra top-level region** in the plain version (the paper exits on `x4 < x_min`, the weighted code on `x4 <= x_min`). Node counts differ by exactly 1 at the four n tested. So the Lean Θ theorem is about plain Sladkey up to that boundary region. Not a formal proof, an inspection plus numerics.
+- **Stage 1 done.** `cuberoot/polymath_blocks.py` (§2.1 exactly, integers) and `cuberoot/compare_experiment.py`. See `cuberoot/STAGE01_FINDINGS.md` for tables. Decision gate: **(a) dictionary and (b) block count pass; (c) a new cost-model finding (below) changes how T2 must be stated.**
+- **New finding, changes T2.** The paper's per-block cost is O(x^(o(1))·k) with k = ⌊Q/q⌋ sub-blocks. Empirically mean k grows slowly with the scale (3.19 at x = 10¹², 3.72 at 10¹⁵) and sub-blocks per dyadic range grow roughly linearly in the range index (1.67t, 2.48t, 3.33t, 4.23t, 5.07t, 5.86t, 6.74t at x = 10¹⁵). Under the **literal** cost model (one unit per sub-block) Polymath's §2.1 looks like Θ(t log² x) on these data; under a **unit-cost-per-block** model it is Θ(t log x), as is Sladkey. Sladkey avoids the heavy-tailed q/Q by bracketing with **both** Farey neighbors. T2 must name its cost model.
+
 ## 0. Goal and what "equivalent" can mean
 
 Sources:
@@ -17,7 +24,7 @@ Three tiers, in increasing strength. Aim for T1 and T2; do not promise T3.
 |---|---|---|
 | T0 | Both compute Σ⌊n/k⌋ | True but vacuous. Only a sanity corollary. |
 | T1 | **Dictionary.** Polymath's per-block Dirichlet approximant (a, q) at column n₀ is the Farey pair of a Sladkey ancestor at the depth where the mediant product D crosses about n^(1/3). | Plausible. Needs numerics first. |
-| T2 | **Cost.** Under one shared cost model, Polymath-§2.1 cost is Θ(x^(1/3) log x), same as Sladkey. | Plausible, needs an amortization lemma (see §3). |
+| T2 | **Cost.** Under a **per-block unit-cost** model, Polymath-§2.1 block count is Θ(x^(1/3) log x), same order as Sladkey's node count. Under the paper's literal per-sub-block cost it appears to be one log larger (Stage 1). | Block-count version supported numerically; literal version is a different (larger) quantity. |
 | T3 | Block ↔ leaf bijection | Unlikely. Polymath blocks have width about Q per dyadic scale. Sladkey leaves have varying width and terminal/fallback kinds. |
 
 Honest framing for any write-up: the theorem is about **our formalization of §2.1**, because the
@@ -40,7 +47,7 @@ paper leaves the per-block step at x^(o(1)). It is not about "Tao's method" in t
 - `rootLoopWeightedOperationSum_eq_rootLoopFullSum` (per `cuberoot/ROADMAP_weighted_correctness.md`): the cost model is the control flow of `run`, independent of the weights. So the Θ result is about the same recursion that plain Sladkey uses on each region.
 - `hDL_of_roots_wide` (`SurvFinal.lean`): the node-product bound D > c·t at fallback nodes.
 
-**Caveat to resolve in Stage 0.** The *root loop* in Lean (`rootLoopW/H/C1/C2`, `weighted_half_region`) is the weighted code's top-level decomposition. The plain-τ Sladkey top level may use a different set of root regions. The comparison needs the plain-τ top level pinned down. I have not read the algorithm section of Sladkey's paper closely, only the abstract and introduction.
+**Caveat (resolved in Stage 0).** The Lean root loop (`rootLoopW/H/C1/C2`) has the same root regions as the paper's plain top level, up to one boundary region (`x4 < x_min` vs `x4 <= x_min`). I read the full paper in Stage 0.
 
 ## 3. Two derivations to test first **[unverified]**
 
@@ -50,18 +57,19 @@ paper leaves the per-block step at x^(o(1)). It is not about "Tao's method" in t
 
 ## 4. Stages
 
-### Stage 0. Pin the objects (no Lean)
+### Stage 0. Pin the objects (no Lean) **[DONE]**
 - Read Sladkey §§2–4: the plain-τ top level and the exact termination rules.
 - Write plain-τ Sladkey in Python next to `cuberoot/weighted_sladkey.py`, reusing its `_sr_local` control flow, with unit weights. Check against Σ⌊n/k⌋ for small n.
-- Deliverable: `cuberoot/plain_sladkey.py` plus a one-page note stating the root regions.
+- Deliverable: `cuberoot/plain_sladkey.py` (done). Root regions are stated in the Status section.
 
-### Stage 1. Numerical experiment (Python)
+### Stage 1. Numerical experiment (Python) **[DONE, see Status]**
 - `polymath_blocks.py`: implement §2.1 exactly (dyadic ranges, Q, continued-fraction approximant, block width, exceptional r). Verify the sum against Σ⌊x/n⌋.
 - Measure: block count vs x^(1/3) log x; per-block Euclid steps (to see whether amortization is real).
 - Measure the dictionary: for each Sladkey fallback leaf, compare its Farey denominator with A·n^(-1/3) at its column range. Report the ratio's spread.
 - **Decision gate:** if (a) or (b) fails numerically, stop and report. Do not start Lean.
 
 ### Stage 2. Lean: Polymath block arithmetic (pure integer arithmetic)
+Detail found in Stage 1: the paper leaves the integer-part bookkeeping implicit. With a r = i_r + q·j_r, the exact identity is Σ_{r<q} ⌊y − a r/q⌋ = ⌊q y⌋ − q + 1 − (a−1)(q−1)/2 (gcd(a,q) = 1). It was verified on every sub-block in the experiments. Exceptions (r where the model floor differs from the true floor) never exceeded 2 per sub-block, with the paper's constant replaced by 2, 4, 8 and 100. With the paper's constant 100, blocks only exist for x ≳ 10¹² (need √x ≥ 100·x^(1/3)).
 File `Sladkey/PolymathBlocks.lean` (or a new `Polymath/` folder).
 - Define dyadic ranges, Q, block list as a function of x. Natural numbers and integer floors only, no reals.
 - Block count Θ(x^(1/3) log x) (this is Stage B of the earlier plan; easiest).
