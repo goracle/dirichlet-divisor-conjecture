@@ -2033,6 +2033,105 @@ theorem weightedTopNode_inverseCoordinates
     rw [hss] at hInv2
     linarith
 
+
+
+/--
+Conversely, every original-coordinate lattice point in the top-node band
+comes from a unique point of the local Farey rectangle.  The lower tangent
+inequalities make the inverse coordinates positive, and the upper tangent
+inequalities put them inside the rectangle.
+-/
+theorem weightedTopNode_localCoordinates_of_productBand
+    (n : ℕ) (N : Node) (a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
+    (hB1 : N.F.b1 = 1) (hB2 : N.F.b2 = 1)
+    (hC1 : N.c1 = c5) (hC2 : N.c2 = c2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hW : N.w = (a2 + 1) * x2 + y2 - c5)
+    (hH : N.h = a2 * x5 + y5 - c2)
+    (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
+    (hHpos : c2 ≤ a2 * x5 + y5)
+    (x y : ℕ)
+    (hxlo : (x5 : ℤ) + 1 ≤ (x : ℤ))
+    (hxhi : (x : ℤ) ≤ (x2 : ℤ) - 1)
+    (hyOldLo : (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) + 1 ≤ (y : ℤ))
+    (hyOldHi : (y : ℤ) ≤
+      (a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ))
+    (hyNewLo : (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤ (y : ℤ))
+    (hyNewHi : (y : ℤ) ≤
+      ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ))
+    (hxy : x * y ≤ n) :
+    ∃ u v, (u, v) ∈ Node.weightedPointSet n N ∧
+      N.weightedX u v = (x : ℤ) ∧ N.weightedY u v = (y : ℤ) := by
+  have hUsubZ :
+      (c5 : ℤ) ≤ ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) := by
+    linarith [hyNewLo]
+  have hVsubZ :
+      (c2 : ℤ) ≤ (a2 : ℤ) * (x : ℤ) + (y : ℤ) := by
+    linarith [hyOldLo]
+  have hUsub : c5 ≤ (a2 + 1) * x + y := by
+    exact_mod_cast hUsubZ
+  have hVsub : c2 ≤ a2 * x + y := by
+    exact_mod_cast hVsubZ
+  let u : ℕ := (a2 + 1) * x + y - c5
+  let v : ℕ := a2 * x + y - c2
+  have huCast : (u : ℤ) =
+      ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) - (c5 : ℤ) := by
+    dsimp [u]
+    rw [Nat.cast_sub hUsub]
+    push_cast
+  have hvCast : (v : ℤ) =
+      (a2 : ℤ) * (x : ℤ) + (y : ℤ) - (c2 : ℤ) := by
+    dsimp [v]
+    rw [Nat.cast_sub hVsub]
+    push_cast
+  have hu1 : 1 ≤ u := by
+    have hz : (1 : ℤ) ≤ (u : ℤ) := by
+      rw [huCast]
+      linarith [hyNewLo]
+    exact_mod_cast hz
+  have hv1 : 1 ≤ v := by
+    have hz : (1 : ℤ) ≤ (v : ℤ) := by
+      rw [hvCast]
+      linarith [hyOldLo]
+    exact_mod_cast hz
+  have huwZ : (u : ℤ) ≤ (N.w : ℤ) := by
+    rw [huCast, hW, Nat.cast_sub hWpos]
+    push_cast
+    nlinarith [hyNewHi]
+  have hvhZ : (v : ℤ) ≤ (N.h : ℤ) := by
+    rw [hvCast, hH, Nat.cast_sub hHpos]
+    push_cast
+    nlinarith [hyOldHi]
+  have huw : u ≤ N.w := by exact_mod_cast huwZ
+  have hvh : v ≤ N.h := by exact_mod_cast hvhZ
+  have hX : N.weightedX u v = (x : ℤ) := by
+    rw [weightedTopNode_weightedX N hB1 hB2 u v]
+    rw [hC1, hC2, huCast, hvCast]
+    push_cast
+    ring
+  have ha : N.F.a1 = N.F.a2 + 1 := by omega
+  have hA2Z : (N.F.a2 : ℤ) = (a2 : ℤ) := by exact_mod_cast hF2
+  have hY : N.weightedY u v = (y : ℤ) := by
+    rw [weightedTopNode_weightedY_oldLine N ha hB1 hB2 u v]
+    rw [hC2, hA2Z, hX, hvCast]
+    push_cast
+    ring
+  have hxyZ : (x : ℤ) * (y : ℤ) ≤ (n : ℤ) := by
+    exact_mod_cast hxy
+  have hHn : N.H u v ≤ (n : ℤ) := by
+    rw [Node.H_eq_weightedX_mul_weightedY]
+    rw [hX, hY]
+    exact hxyZ
+  refine ⟨u, v, ?_, hX, hY⟩
+  change (u, v) ∈
+    ((Finset.Icc 1 N.w) ×ˢ (Finset.Icc 1 N.h)).filter
+      (fun p => N.H p.1 p.2 ≤ (n : ℤ))
+  exact Finset.mem_filter.mpr
+    ⟨Finset.mem_product.mpr
+      ⟨Finset.mem_Icc.mpr ⟨hu1, huw⟩, Finset.mem_Icc.mpr ⟨hv1, hvh⟩⟩,
+      hHn⟩
 /--
 Every point counted by the top-loop node region lies in the original
 product-coordinate band cut out by the old and new tangent lines.
