@@ -176,10 +176,10 @@ theorem root_branch_wide
     exact hΛ
   have he1r : eps1 n N0 ≤ 2 := by
     rw [hN]
-    exact root_eps1_le_of_rootSize n s wr h c1 c2 Y5 hs1 hsn hY5 hC1
+    exact root_eps1_le_of_rootSizeRootBox n s wr h c1 c2 Y5 hs1 hsn hY5 hC1
   have he2r : eps2 n N0 ≤ 2 := by
     rw [hN]
-    exact root_eps2_le_of_rootSize n s wr h c1 c2 X2 Y2
+    exact root_eps2_le_of_rootSizeRootBox n s wr h c1 c2 X2 Y2
       hs1 hsn hX2 hX2pos hY2 hC2
   have he1 : eps1 n (postStrip n N0) ≤ 15 / 2 := by
     have := (postStrip_eps1 n N0).2
@@ -192,7 +192,7 @@ theorem root_branch_wide
     exact root_g_gt n s wr h c1 c2 Y5 X2 Y2 hs1 hY5 hH' hC2
   have hgw0 : -2 < gwOf n N0 := by
     rw [hN]
-    exact root_gw_gt n s wr h c1 c2 Y5 X2 hX2pos hY2 hC1 hW
+    exact root_gw_gt n s wr h c1 c2 Y5 X2 Y2 hs1 hX2 hX2pos hY2 hC1 hW
   have hg : -2 < gOf n (postStrip n N0) := by
     rw [gOf_postStrip n _ hh1]
     exact hg0
