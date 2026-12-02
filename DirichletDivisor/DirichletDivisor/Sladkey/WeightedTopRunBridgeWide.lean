@@ -455,5 +455,43 @@ theorem rootLoop_tail_weightedRun_eq_regionSpec_of_outsideCorners
 
 
 
+
+/--
+Recover the concrete top-loop root index from an active square-root state.
+The next candidate (a₂+1) passes the lower cutoff, so it must precede
+`rootLoopStopA1), the first candidate that fails it. Consequently (a₂)
+is an emitted root, and all three state coordinates agree with the root-loop
+definitions. This is WP3's reachable-state-to-root reduction.
+-/
+theorem weightedTopSquareRootState_rootLoopIndex
+    (n xMin a2 x2 y2 c2 : ℕ) (hn9 : 9 ≤ n)
+    (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
+    (hactive :
+      xMin < Nat.sqrt (n / (a2 + 1)) ∧
+        Nat.sqrt (n / (a2 + 1)) < Nat.sqrt n) :
+    1 ≤ a2 ∧
+      a2 ≤ rootLoopLastRoot n xMin ∧
+      x2 = rootLoopX2 n a2 ∧
+      y2 = rootLoopY2 n a2 ∧
+      c2 = rootLoopC2 n a2 ∧
+      (xMin < Nat.sqrt (n / (a2 + 1)) ∧
+        Nat.sqrt (n / (a2 + 1)) < Nat.sqrt n) := by
+  rcases hstate with ⟨ha2, hx2, hy2, hc2⟩
+  have hstop : a2 + 1 < rootLoopStopA1 n xMin := by
+    by_contra h
+    have hle : rootLoopStopA1 n xMin ≤ a2 + 1 := by omega
+    have hmono :=
+      sqrt_div_antitone_index n (rootLoopStopA1 n xMin) (a2 + 1) hle
+    have hcut := (rootLoopStopA1_spec n xMin).2
+    have hbad : Nat.sqrt (n / (a2 + 1)) ≤ xMin := hmono.trans hcut
+    omega
+  have hlastEq := rootLoopLastRoot_add_two n xMin
+  have hlast : a2 ≤ rootLoopLastRoot n xMin := by omega
+  have hem := rootLoop_candidate_emitted n xMin a2 hn9 (by omega) hlast
+  refine ⟨by omega, hlast, ?_, ?_, ?_, hem⟩
+  · simpa [rootLoopX2] using hx2
+  · simpa [rootLoopY2, rootLoopX2, hx2] using hy2
+  · simpa [rootLoopC2, rootLoopX2, rootLoopY2, hx2, hy2] using hc2
+
 end Sladkey
 end DirichletDivisor
