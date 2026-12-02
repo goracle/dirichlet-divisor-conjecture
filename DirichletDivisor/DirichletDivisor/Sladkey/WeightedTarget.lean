@@ -101,7 +101,7 @@ theorem weightedHalfRegion_eq_sqrtHalfRegion_of_stepExact
     omega
   let xMin : ℕ := min (ceilCubeRoot (2 * n)) (Nat.sqrt n)
   have hxMin : 1 ≤ xMin := by
-    exact Nat.le_min.mpr ⟨hceil, hsqrt⟩
+    exact le_min hceil hsqrt
   have hxMinMax : xMin ≤ Nat.sqrt n := by
     exact Nat.min_le_right _ _
   have hInit :=
