@@ -4029,7 +4029,15 @@ private theorem weightedTopSecondStrip_upper_eq_newTangent
     c2 - a2 * x + (c5 - c2 - x) =
       c5 - (a2 + 1) * x := by
   have hmul : (a2 + 1) * x = a2 * x + x := by ring
-  have hsum : a2 * x + x ≤ c5 := by omega
+  have hc2 : c2 ≤ c5 := by omega
+  have hcx : c2 + x ≤ c5 := by
+    calc
+      c2 + x ≤ c2 + (c5 - c2) := Nat.add_le_add_left hx c2
+      _ = c5 := Nat.add_sub_cancel' hc2
+  have hsum : a2 * x + x ≤ c5 := by
+    calc
+      a2 * x + x ≤ c2 + x := Nat.add_le_add_right hOldBound x
+      _ ≤ c5 := hcx
   rw [hmul]
   omega
 
