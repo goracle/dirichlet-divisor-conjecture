@@ -1,5 +1,6 @@
 import DirichletDivisor.Sladkey.RightBox
 import DirichletDivisor.Sladkey.RootEntry
+import DirichletDivisor.Sladkey.SpineEntryRoot
 
 set_option linter.style.whitespace false
 
@@ -179,6 +180,83 @@ theorem root_box2_post (n s w h c1 c2 Y5 X2 Y2 : ℕ) (hs : 1 ≤ s) (hsn : s * 
       (root_boxAt n s w h c1 c2 Y5 X2 Y2 hs hsn hX2 hX2pos hY2 hC1 hW)
   · exact (boxAt'_postStrip n _ hh).2
       (root_boxAt' n s w h c1 c2 Y5 X2 Y2 hs hsn hY5 hH hC2)
+
+
+/-- The root epsilon bound follows from the exact arithmetic root-size condition. -/
+theorem root_eps1_le_of_rootSize
+    (n s w h c1 c2 Y5 : ℕ) (hs : 1 ≤ s)
+    (hsn : s * s * (s + 1) ≤ n)
+    (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
+    (hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5) :
+    eps1 n (mkRoot s w h c1 c2) ≤ 2 := by
+  have hp : (((mkRoot s w h c1 c2).F.p : ℕ) : ℝ) = (s : ℝ) + 1 := by
+    simp only [mkRoot, rootS, Farey.p]; push_cast; ring
+  have ha : (0 : ℝ) < (s : ℝ) + 1 := by positivity
+  have hb := sqrt_div_bounds n (s + 1) (by omega)
+  push_cast at hb
+  set X := Real.sqrt ((n : ℝ) / ((s : ℝ) + 1)) with hXdef
+  have hX2 : X ^ 2 = (n : ℝ) / ((s : ℝ) + 1) := Real.sq_sqrt (by positivity)
+  have hn : (n : ℝ) = ((s : ℝ) + 1) * X ^ 2 := by rw [hX2]; field_simp
+  have hsqrt : Real.sqrt (((s : ℝ) + 1) * n) = ((s : ℝ) + 1) * X :=
+    (mul_sqrt_div ((s : ℝ) + 1) n ha).symm
+  have hhc : (c1 : ℝ) = ((s : ℝ) + 1) *
+      (((Nat.sqrt (n / (s + 1)) : ℕ) : ℝ) + 1) + Y5 := by
+    rw [hC1]; push_cast; ring
+  have hY : (Y5 : ℝ) ≤
+      (n : ℝ) / (((Nat.sqrt (n / (s + 1)) : ℕ) : ℝ) + 1) := by
+    have h : (Y5 : ℝ) ≤
+        (n : ℝ) / ((Nat.sqrt (n / (s + 1)) + 1 : ℕ) : ℝ) := by
+      rw [hY5]; exact Nat.cast_div_le
+    push_cast at h
+    exact h
+  have hxsize : s + 1 ≤ Nat.sqrt (n / (s + 1)) + 1 := by
+    have h := (root_size n s hs hsn).1
+    omega
+  have hxsizeR : (s : ℝ) + 1 ≤
+      ((Nat.sqrt (n / (s + 1)) : ℕ) : ℝ) + 1 := by exact_mod_cast hxsize
+  have hc := root_eps_core ((s : ℝ) + 1)
+      (((Nat.sqrt (n / (s + 1)) : ℕ) : ℝ) + 1) Y5 X n ha
+      (by positivity) hn hY
+      (abs_le.2 ⟨by linarith [hb.1, hb.2], by linarith [hb.1, hb.2]⟩)
+      hxsizeR
+  unfold eps1
+  rw [hp, hsqrt]
+  have hc1 : (((mkRoot s w h c1 c2).c1 : ℕ) : ℝ) = (c1 : ℝ) := rfl
+  rw [hc1, hhc]
+  linarith [hc]
+
+/-- The second root epsilon bound follows from the same root-size condition. -/
+theorem root_eps2_le_of_rootSize
+    (n s w h c1 c2 X2 Y2 : ℕ) (hs : 1 ≤ s)
+    (hsn : s * s * (s + 1) ≤ n)
+    (hX2 : X2 = Nat.sqrt (n / s)) (hX2pos : 0 < X2)
+    (hY2 : Y2 = n / X2) (hC2 : c2 = s * X2 + Y2) :
+    eps2 n (mkRoot s w h c1 c2) ≤ 2 := by
+  have hq : (((mkRoot s w h c1 c2).F.q : ℕ) : ℝ) = (s : ℝ) := by
+    simp only [mkRoot, rootS, Farey.q]; push_cast; ring
+  have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
+  have hb := sqrt_div_bounds n s (by omega)
+  rw [← hX2] at hb
+  set X := Real.sqrt ((n : ℝ) / (s : ℝ)) with hXdef
+  have hXs : X ^ 2 = (n : ℝ) / (s : ℝ) := Real.sq_sqrt (by positivity)
+  have hn : (n : ℝ) = (s : ℝ) * X ^ 2 := by rw [hXs]; field_simp
+  have hsqrt : Real.sqrt ((s : ℝ) * n) = (s : ℝ) * X :=
+    (mul_sqrt_div (s : ℝ) n hs0).symm
+  have hhc : (c2 : ℝ) = (s : ℝ) * (X2 : ℝ) + Y2 := by
+    rw [hC2]; push_cast; ring
+  have hY : (Y2 : ℝ) ≤ (n : ℝ) / (X2 : ℝ) := by
+    rw [hY2]; exact Nat.cast_div_le
+  have hxsize : s ≤ X2 := by rw [hX2]; exact (root_size n s hs hsn).2
+  have hxsizeR : (s : ℝ) ≤ (X2 : ℝ) := by exact_mod_cast hxsize
+  have hc := root_eps_core (s : ℝ) (X2 : ℝ) Y2 X n hs0
+      (by exact_mod_cast hX2pos) hn hY
+      (abs_le.2 ⟨by linarith [hb.1, hb.2], by linarith [hb.1, hb.2]⟩)
+      hxsizeR
+  unfold eps2
+  rw [hq, hsqrt]
+  have hc2 : (((mkRoot s w h c1 c2).c2 : ℕ) : ℝ) = (c2 : ℝ) := rfl
+  rw [hc2, hhc]
+  linarith [hc]
 
 end Sladkey
 end DirichletDivisor
