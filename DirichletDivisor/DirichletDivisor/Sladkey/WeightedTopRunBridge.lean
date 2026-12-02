@@ -296,11 +296,21 @@ theorem rootLoop_branchChildWeightedEntries_of_emitted
   have hw : 0 < rootLoopW n s := by
     by_contra h
     have hz : rootLoopW n s = 0 := Nat.eq_zero_of_not_pos h
-    simp [step, hz] at hstep
+    have hEmpty : step n C
+        (mkRoot s 0 (rootLoopH n s) (rootLoopC1 n s) (rootLoopC2 n s)) =
+          .leaf .empty 0 := by
+      exact step_empty0 n C _ (Or.inl hz)
+    rw [hEmpty] at hstep
+    cases hstep
   have hh : 0 < rootLoopH n s := by
     by_contra h
     have hz : rootLoopH n s = 0 := Nat.eq_zero_of_not_pos h
-    simp [step, hz] at hstep
+    have hEmpty : step n C
+        (mkRoot s (rootLoopW n s) 0 (rootLoopC1 n s) (rootLoopC2 n s)) =
+          .leaf .empty 0 := by
+      exact step_empty0 n C _ (Or.inr hz)
+    rw [hEmpty] at hstep
+    cases hstep
   have hInv := rootLoop_weightedRunInvariant_of_emitted n s hn16 hs hsR hw hh
   have hEntry := rootLoop_weightedEntryData_of_emitted n s hn16 hs hsR
   have hLeft := left_spine_entry_of n C N L R k hstep
