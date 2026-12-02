@@ -277,6 +277,5 @@ theorem left_spine_fallback (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
   rw [hFe]
   exact hD62 (jc + 1 + 1) le_rfl
 
-
 end Sladkey
 end DirichletDivisor
