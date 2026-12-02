@@ -4019,6 +4019,104 @@ theorem weightedTopNodeHyperbolaBandNat_sum_eq_piecewiseLower
     simp [hNew]
 
 /--
+The second M-strip's upper endpoint is the new tangent line, provided the
+old tangent subtraction is nonnegative and x has not passed the crossing.
+-/
+private theorem weightedTopSecondStrip_upper_eq_newTangent
+    (a2 c2 c5 x : ℕ)
+    (hOldBound : a2 * x ≤ c2)
+    (hx : x ≤ c5 - c2) :
+    c2 - a2 * x + (c5 - c2 - x) =
+      c5 - (a2 + 1) * x := by
+  have hmul : (a2 + 1) * x = a2 * x + x := by ring
+  have hsum : a2 * x + x ≤ c5 := by omega
+  rw [hmul]
+  omega
+
+/--
+Before the tangent crossing, the second M-strip and the node-band column
+are adjacent intervals whose union is the old S3 column.
+-/
+theorem weightedTopSecondStripColumn_add_newBand_eq_old
+    (n a2 x2 c2 c5 x : ℕ)
+    (hC2form : c2 = a2 * x2 + 0)
+    (hxle : x ≤ x2)
+    (hxCross : x < c5 - c2)
+    (hline : c5 - (a2 + 1) * x ≤ n / x) :
+    (∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+        (c2 - a2 * x + (c5 - c2 - x)),
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      (∑ y ∈ Finset.Icc (c5 - (a2 + 1) * x + 1) (n / x),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  have hOldBound : a2 * x ≤ c2 := by
+    rw [hC2form]
+    exact Nat.mul_le_mul_left a2 hxle
+  have hxCross' : x ≤ c5 - c2 := by omega
+  have hUpper := weightedTopSecondStrip_upper_eq_newTangent
+    a2 c2 c5 x hOldBound hxCross'
+  have hGap : 1 ≤ c5 - c2 - x := by omega
+  have hLower : c2 - a2 * x + 1 ≤ c5 - (a2 + 1) * x := by
+    rw [← hUpper]
+    omega
+  have hConcat := weightedTop_sum_Icc_concat
+    (c2 - a2 * x + 1)
+    (c5 - (a2 + 1) * x)
+    (n / x - (c5 - (a2 + 1) * x))
+    hLower
+    (fun y => (n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  have hEnd :
+      c5 - (a2 + 1) * x +
+        (n / x - (c5 - (a2 + 1) * x)) = n / x :=
+    Nat.add_sub_of_le hline
+  rw [hEnd] at hConcat
+  simpa [hUpper] using hConcat
+
+/--
+From the crossing onward, the node-band column is already the old S3
+column; the second M-strip has no columns in this range.
+-/
+theorem weightedTopNodePiecewiseBandColumn_eq_old
+    (n a2 c2 c5 x : ℕ)
+    (hxCross : c5 - c2 ≤ x) :
+    (∑ y ∈ Finset.Icc
+        ((if x < c5 - c2 then c5 - (a2 + 1) * x
+          else c2 - a2 * x) + 1) (n / x),
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  have hnot : ¬ x < c5 - c2 := by omega
+  simp [hnot]
+
+/--
+At x₅ the second M-strip fills the entire old S3 column: its upper endpoint
+is y₅, which is exactly floor(n/x₅).
+-/
+theorem weightedTopSecondStripColumn_x5_eq_old
+    (n a2 x2 x5 y5 c2 c5 : ℕ)
+    (hx5x2 : x5 ≤ x2)
+    (hCross : x5 ≤ c5 - c2)
+    (hC2form : c2 = a2 * x2 + 0)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hy5 : y5 = n / x5) :
+    (∑ y ∈ Finset.Icc (c2 - a2 * x5 + 1)
+        (c2 - a2 * x5 + (c5 - c2 - x5)),
+      ((n : ℤ) + 1 - (x5 : ℤ) * (y : ℤ))) =
+    ∑ y ∈ Finset.Icc (c2 - a2 * x5 + 1) (n / x5),
+      ((n : ℤ) + 1 - (x5 : ℤ) * (y : ℤ)) := by
+  have hOldBound : a2 * x5 ≤ c2 := by
+    rw [hC2form]
+    exact Nat.mul_le_mul_left a2 hx5x2
+  have hUpper := weightedTopSecondStrip_upper_eq_newTangent
+    a2 c2 c5 x5 hOldBound hCross
+  have hNew : c5 - (a2 + 1) * x5 = y5 := by
+    rw [hC5form]
+    omega
+  rw [hUpper, hNew, hy5]
+
+/--
 The first top-polygon strip and the advanced S3 tail exactly recover the
 old S3 columns through x₄.  This is the left-hand half of the top-loop
 telescoping identity, before adding the second strip and node band.
