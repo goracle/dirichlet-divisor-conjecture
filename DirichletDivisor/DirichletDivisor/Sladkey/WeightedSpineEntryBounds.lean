@@ -1,5 +1,6 @@
 import DirichletDivisor.Sladkey.RightChildStart
 import DirichletDivisor.Sladkey.RootStart
+import DirichletDivisor.Sladkey.EntryBounds
 
 set_option linter.style.whitespace false
 
@@ -7,9 +8,10 @@ namespace DirichletDivisor
 namespace Sladkey
 
 /--
-The right-child start estimates imply the weaker weighted interface:
-eps1 <= 13/2 and g > -3. The stronger bounds in rightStart_data are
-retained as the source of these two facts.
+The right-child weighted entry interface needs only the standard
+2/5-curvature bound.  The stronger rightStart_data theorem also proves
+the quantitative mu and survival estimates, which are not consumed by the
+weighted branch partition.
 -/
 theorem rightStart_weightedEntryBounds
     (n : ℕ) (hn : 0 < n) (N2 : Node)
@@ -17,29 +19,24 @@ theorem rightStart_weightedEntryBounds
     (u4 v5 : ℕ) (hu4 : 0 < u4)
     (hRaw : u4 + N2.c1 = N2.u4Raw n)
     (hV5 : (v5 : ℤ) = N2.Vfloor n (u4 + 1))
-    (hκ : 25 * (N2.F.D : ℝ) ≤
-      Real.sqrt ((n : ℝ) / (N2.F.D : ℝ))) :
+    (hκ : (N2.F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ))) :
     eps1 n (N2.child2 (u4 + 1 + v5) v5) ≤ 13 / 2 ∧
       -3 < gOf n (N2.child2 (u4 + 1 + v5) v5) := by
-  obtain ⟨θ, hθ0, hθ1, hgid, hε, hεpos, hX, hμ⟩ :=
-    rightStart_data n hn N2 hI hp (by omega) u4 v5 hRaw hV5 hκ
-  constructor
-  · have hX2 : (0 : ℝ) < Xof n
-        (N2.child2 (u4 + 1 + v5) v5).F.p := by linarith
-    have hθsq : θ ^ 2 ≤ 1 := by nlinarith
-    have hden : 0 < (Xof n
-        (N2.child2 (u4 + 1 + v5) v5).F.p) ^ 2 := sq_pos_of_pos hX2
-    have hsmall :
-        2 * θ ^ 2 /
-          (Xof n (N2.child2 (u4 + 1 + v5) v5).F.p) ^ 2 ≤ 2 := by
-      rw [div_le_iff₀ hden]
-      nlinarith
+  have hu : N2.c1 + 1 ≤ N2.u4Raw n := by omega
+  have hε := eps1_child2_le_five n N2 hI hp hn u4 v5
+    hu hRaw hV5 hκ
+  obtain ⟨θ, hθ0, hθ1, hgid, hεpos⟩ :=
+    rightStart_offsetBounds n hn N2 hI hp hu u4 v5 hRaw hV5
+  have hg : -2 < gOf n (N2.child2 (u4 + 1 + v5) v5) := by
+    rw [hgid]
     linarith
-  · rw [hgid]
-    linarith
+  exact ⟨by linarith, by linarith⟩
 
 /--
-The left-child start data imply the weaker weighted row-entry assumptions.
+The left-child weighted entry interface also needs only the standard
+2/5-curvature bound.  Its offset estimate is the unconditional child
+range; its epsilon estimate is the k = 2/5, c = 2 entry bound.
 -/
 theorem leftStart_weightedEntryBounds
     (n : ℕ) (hn : 0 < n) (N2 : Node)
@@ -47,12 +44,14 @@ theorem leftStart_weightedEntryBounds
     (u4 v4 : ℕ) (hu4 : 0 < u4)
     (hRaw : u4 + N2.c1 = N2.u4Raw n)
     (hV4 : (v4 : ℤ) = N2.Vfloor n u4)
-    (hκ : 25 * (N2.F.D : ℝ) ≤
-      Real.sqrt ((n : ℝ) / (N2.F.D : ℝ))) :
+    (hκ : (N2.F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ))) :
     eps2 n (N2.child1 u4 (u4 + v4)) ≤ 13 / 2 ∧
       -3 < gwOf n (N2.child1 u4 (u4 + v4)) := by
-  obtain ⟨⟨hglo, hghi⟩, ⟨⟨hεpos, hεmax⟩, ⟨hX, ⟨hμ, hGA⟩⟩⟩⟩ :=
-    leftStart_data n hn N2 hI hp (by omega) u4 v4 hRaw hV4 hκ
+  have hu : N2.c1 + 1 ≤ N2.u4Raw n := by omega
+  have hε := eps2_child1_le_five n N2 hI hp hn u4 v4
+    hu hRaw hV4 hκ
+  have hg := gw_left_child_range n N2 hp u4 (u4 + v4) hRaw
   exact ⟨by linarith, by linarith⟩
 
 end Sladkey
