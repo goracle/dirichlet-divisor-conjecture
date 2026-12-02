@@ -2969,8 +2969,9 @@ private theorem weightedTop_div_le_affine_of_endpoint_bounds
       n < x * (m * (xHi - x) + c + 1) := by
     exact_mod_cast hproduct
   by_contra hnot
+  have hxpos : 0 < x := by omega
   have hbad : m * (xHi - x) + c + 1 ≤ n / x := by omega
-  have hmul := (Nat.le_div_iff_mul_le hxLo).1 hbad
+  have hmul := (Nat.le_div_iff_mul_le hxpos).1 hbad
   have hmul' :
       x * (m * (xHi - x) + c + 1) ≤ n := by
     simpa [Nat.mul_comm] using hmul
