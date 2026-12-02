@@ -39,11 +39,11 @@ theorem weightedTopNodeRunStep_eq_of_sqrt
     let N : Node :=
       ⟨(a2 + 1) * x2 + y2 - c5,
         a2 * x5 + y5 - c2, c5, c2, F⟩
-    WeightedRunCertificate n C (Nat.sqrt n) N →
+    (∀ (_hCert : WeightedRunCertificate n C (Nat.sqrt n) N),
       weightedTopM n xMin c2 a2 c4 c5 x5 +
           weightedRun n C (Nat.sqrt n) N +
           weightedS3 n xMin x4 (a2 + 1) y4 =
-        weightedS3 n xMin x2 a2 y2 := by
+        weightedS3 n xMin x2 a2 y2) := by
   classical
   let F : Farey := ⟨a2 + 1, 1, a2, 1, by omega⟩
   let N : Node :=
@@ -74,9 +74,6 @@ theorem weightedTopNodeRunStep_eq_of_sqrt
         ha2 hxMin hxMin4 hx4x2 hx2root hx4root hx5eq
         hx4c4 hcross4x2 hx5cross hcrossx2
         hy2 hy4 hy5 hC2form hC4form hC5form
-
-end Sladkey
-end DirichletDivisor
 
 
 /--
@@ -154,3 +151,6 @@ theorem weightedRun_zeroLengthSpines
     · intro j hj
       have hj0 : j = 0 := by omega
       simpa [hj0] using hq
+
+end Sladkey
+end DirichletDivisor
