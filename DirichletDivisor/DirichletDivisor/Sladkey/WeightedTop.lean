@@ -3140,7 +3140,11 @@ private theorem weightedTop_div_le_descending_affine_strict
     exact_mod_cast hproductCast
   by_contra hnot
   have hxpos : 0 < x := by omega
-  have hbad : c - m * u + 1 ≤ n / x := by omega
+  have hlt : c - m * u < n / x := by
+    by_contra h
+    have hge : n / x ≤ c - m * u := by omega
+    exact hnot hge
+  have hbad : c - m * u + 1 ≤ n / x := Nat.succ_le_of_lt hlt
   have hmul := (Nat.le_div_iff_mul_le hxpos).1 hbad
   have hmul' : x * (c - m * u + 1) ≤ n := by
     simpa [Nat.mul_comm] using hmul
@@ -3164,7 +3168,7 @@ private theorem weightedTop_div_le_descending_affine_of_endpoint_bounds
       have hmul' : xLo * (c + 1) ≤ n := by
         simpa [Nat.mul_comm] using hmul
       omega
-    omega
+    simpa using (Nat.le_of_lt_succ hcut)
   · exact weightedTop_div_le_descending_affine_strict
       n xLo xHi x m c hxLo (by omega) hx hxHi hmd hLeft hRight
 
@@ -3174,7 +3178,7 @@ line from x5 to the old-state endpoint.
 -/
 theorem weightedTop_div_le_oldTangent
     (n a2 x5 x2 y5 y2 x : ℕ)
-    (hx5 : 0 < x5) (hx5x2 : x5 ≤ x2)
+    (hx5 : 0 < x5) (_hx5x2 : x5 ≤ x2)
     (hOldEndpoint : y2 + a2 * (x2 - x5) ≤ y5)
     (hq5 : n < x5 * (y5 + 1))
     (hq2 : n < x2 * (y2 + 1))
@@ -3192,7 +3196,7 @@ theorem weightedTop_div_le_oldTangent
 /-- The second tangent upper boundary is an increasing affine tangent. -/
 theorem weightedTop_div_le_newTangent
     (n a1 x5 x2 y2 x : ℕ)
-    (hx5 : 0 < x5) (hx5x2 : x5 ≤ x2)
+    (hx5 : 0 < x5) (_hx5x2 : x5 ≤ x2)
     (hq2 : n < x2 * (y2 + 1))
     (hEndpoint :
       n < x5 * (a1 * (x2 - x5) + y2 + 1))
@@ -3261,10 +3265,12 @@ theorem weightedTop_newTangent_endpoint_of_sqrt
     have hdZ : (x2 : ℤ) =
         (x5 : ℤ) + ((x2 - x5 : ℕ) : ℤ) := by
       exact_mod_cast hd.symm
+    have hgapZ' : (y2 : ℤ) + 1 ≤
+        ((a2 + 1 : ℕ) : ℤ) * (x5 : ℤ) := by
+      exact_mod_cast hy2Bound
     have hgapZ : (0 : ℤ) ≤
         ((a2 + 1 : ℕ) : ℤ) * (x5 : ℤ) - ((y2 : ℤ) + 1) := by
-      rw [← Nat.cast_sub hy2Bound]
-      exact_mod_cast (Nat.zero_le ((a2 + 1) * x5 - (y2 + 1)))
+      linarith
     have hnonneg :
         0 ≤ ((x2 - x5 : ℕ) : ℤ) *
           (((a2 + 1 : ℕ) : ℤ) * (x5 : ℤ) - ((y2 : ℤ) + 1)) :=
@@ -3289,13 +3295,14 @@ theorem weightedTop_oldTangent_endpoint_of_sqrt
   have hx2pos : 0 < x2 := lt_of_lt_of_le hx5pos hx5x2
   have hroot : x2 * x2 ≤ n / a2 := by
     rw [hx2]
-    exact Nat.sqrt_le' _
+    simpa [pow_two] using (Nat.sqrt_le' (n / a2))
   have hdiv : (n / a2) * a2 ≤ n := Nat.div_mul_le_self n a2
   have hsq : a2 * x2 * x2 ≤ n := by
     calc
       a2 * x2 * x2 = a2 * (x2 * x2) := by ring
       _ ≤ a2 * (n / a2) := Nat.mul_le_mul_left a2 hroot
-      _ = (n / a2) * a2 := by omega
+      _ = (n / a2) * a2 := by
+        exact Nat.mul_comm a2 (n / a2)
       _ ≤ n := hdiv
   have hquot : a2 * x2 ≤ n / x2 := by
     apply (Nat.le_div_iff_mul_le hx2pos).2
