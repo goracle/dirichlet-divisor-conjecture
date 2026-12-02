@@ -170,12 +170,12 @@ theorem dl_right_root_spine_hKA_of_endpoint_all_wide
 
 
 
+set_option maxHeartbeats 800000 in
 /--
 The short left prefix of a small-index wide root also satisfies the sharp
 4/5 depth estimate.  Its finite coordinate bounds make this independent of
 the later product-threshold entry.
 -/
-set_option maxHeartbeats 800000 in
 theorem dl_left_root_prefix_hKA_four_fifths
     (n s : ℕ) (hs : 1 ≤ s) (hs6 : s ≤ 6)
     (N : ℕ → Node) {m : ℕ}
@@ -233,8 +233,8 @@ theorem dl_left_root_prefix_hKA_four_fifths
   rw [← mul_div_assoc, lt_div_iff₀ hpR]
   nlinarith [hprod, hLarge]
 
-/-- The short right prefix of a small-index wide root has sharp 4/5 depth. -/
 set_option maxHeartbeats 800000 in
+/-- The short right prefix of a small-index wide root has sharp 4/5 depth. -/
 theorem dl_right_root_prefix_hKA_four_fifths
     (n s : ℕ) (hs : 1 ≤ s) (hs6 : s ≤ 6)
     (N : ℕ → Node) {m : ℕ}
@@ -292,13 +292,13 @@ theorem dl_right_root_prefix_hKA_four_fifths
   rw [← mul_div_assoc, lt_div_iff₀ hqR]
   nlinarith [hprod, hLarge]
 
+set_option maxHeartbeats 800000 in
 /--
 Root-start HKA at the wide top-loop scale with the sharp 4/5 depth
 constant.  For s≥7 the root product already exceeds 50; for s≤6 the
 short prefix is handled directly and the tail starts at its first
 product-threshold entry.
 -/
-set_option maxHeartbeats 800000 in
 theorem dl_left_root_spine_hKA_of_endpoint_all_wide_four_fifths
     (n : ℕ) (hn_pos : 0 < n) (s : ℕ) (hs : 1 ≤ s)
     (N : ℕ → Node) {m : ℕ}
@@ -380,8 +380,8 @@ theorem dl_left_root_spine_hKA_of_endpoint_all_wide_four_fifths
       · intro j hj
         exact hPrefix.2 j hj (by omega)
 
-/-- Right root-start counterpart with the sharp 4/5 depth constant. -/
 set_option maxHeartbeats 800000 in
+/-- Right root-start counterpart with the sharp 4/5 depth constant. -/
 theorem dl_right_root_spine_hKA_of_endpoint_all_wide_four_fifths
     (n : ℕ) (hn_pos : 0 < n) (s : ℕ) (hs : 1 ≤ s)
     (N : ℕ → Node) {m : ℕ}
