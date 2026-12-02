@@ -2781,6 +2781,41 @@ theorem weightedTopM_eq_signed_productWeightSums
   have h2 := weightedTopPoint_triSum_eq n xMin c2 a2
     (c5 - c2 - x5) (x5 - xMin)
   rw [h0, h1, h2]
+/-!
+The second original-coordinate strip of the top polygon ends immediately
+below the new tangent lower boundary used by the Farey node.  This is the
+local separation needed when assembling the top-level partition.
+-/
+
+/-- The second top-polygon strip's upper endpoint is one below the node
+band's new tangent lower endpoint.  Its lower endpoint is no higher than
+that boundary. -/
+theorem weightedTopM_secondStrip_boundary
+    (a2 c2 c5 x : ℕ)
+    (hax : a2 * x ≤ c2)
+    (hx : x ≤ c5 - c2) :
+    c2 - a2 * x + 1 ≤ c5 - (a2 + 1) * x + 1 ∧
+      c2 - a2 * x + (c5 - c2 - x) + 1 =
+        c5 - (a2 + 1) * x + 1 := by
+  have hmul : (a2 + 1) * x = a2 * x + x := by
+    simp [Nat.add_mul]
+  rw [hmul]
+  constructor <;> omega
+
+/-- A point in the second top-polygon strip is strictly below every point
+at the same first coordinate satisfying the node band's new tangent lower
+bound. -/
+theorem weightedTopM_secondStripPoint_lt_nodeBandPoint
+    (a2 c2 c5 x y yNode : ℕ)
+    (hax : a2 * x ≤ c2)
+    (hx : x ≤ c5 - c2 - 1)
+    (hy : y ≤ c2 - a2 * x + (c5 - c2 - x))
+    (hNode : c5 - (a2 + 1) * x + 1 ≤ yNode) :
+    y < yNode := by
+  have hboundary := weightedTopM_secondStrip_boundary a2 c2 c5 x
+    hax (by omega)
+  omega
+
 /--
 The bounded top-level Farey loop.  The five recursive arguments after
 `fuel` are the current `(a₂,x₂,y₂,c₂)) state from Python.  The next
