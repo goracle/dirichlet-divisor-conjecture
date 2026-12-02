@@ -1493,8 +1493,8 @@ respectively, and meet at the current node N.
 theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
     (n : ℕ) (N2 N : Node)
     (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
-    (hκ : 25 * (N2.F.D : ℝ) ≤
-      Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+    (hκ : (N2.F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
     (uR vR4 vR5 : ℕ) (huR : 0 < uR) (hvR4 : 0 < vR4)
     (hRawR : uR + N2.c1 = N2.u4Raw n)
     (hV4R : (N2.Vfloor n uR).toNat = vR4)
@@ -1625,8 +1625,8 @@ pointwise hypotheses required by the weighted branch adapter.
 theorem weightedRegionSpec_branch_eq_children_of_spines_and_lineageBounds
     (n : ℕ) (N2 N : Node)
     (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
-    (hκ : 25 * (N2.F.D : ℝ) ≤
-      Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+    (hκ : (N2.F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
     (uR vR4 vR5 : ℕ) (huR : 0 < uR) (hvR4 : 0 < vR4)
     (hRawR : uR + N2.c1 = N2.u4Raw n)
     (hV4R : (N2.Vfloor n uR).toNat = vR4)
@@ -1803,8 +1803,8 @@ recursion tree rather than supplied independently.
 theorem weightedRegionSpec_branch_eq_children_of_treeSpines
     (n C : ℕ) (N2 N : Node)
     (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
-    (hκ : 25 * (N2.F.D : ℝ) ≤
-      Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+    (hκ : (N2.F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
     (uR vR4 vR5 : ℕ) (huR : 0 < uR) (hvR4 : 0 < vR4)
     (hRawR : uR + N2.c1 = N2.u4Raw n)
     (hV4R : (N2.Vfloor n uR).toNat = vR4)
