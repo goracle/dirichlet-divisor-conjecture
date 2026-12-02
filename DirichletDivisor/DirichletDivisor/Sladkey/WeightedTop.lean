@@ -4363,6 +4363,8 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
   have hx5pos : 0 < x5 := by rw [hx5root]; omega
   have hd5 : c5 - c2 = x5 := by
     rw [hC5form, hZero]
+    have hmul : (a2 + 1) * x5 = a2 * x5 + x5 := by ring
+    rw [hmul]
     omega
   have hOldLine (x : ℕ) (hxlo : x5 ≤ x) (hxhi : x ≤ x2) :
       c2 - a2 * x = y5 - a2 * (x - x5) := by
@@ -4709,7 +4711,8 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
       simpa [stripCol, newCol, oldCol, wt, hOld, hNew,
         hMUpper x hx, hTopLength] using hConcat
     · have hGapZero : c4 - c2 - x = 0 := by omega
-      have hdx : c4 - c2 ≤ x := Nat.le_of_sub_eq_zero hGapZero
+      have hdx : c4 - c2 ≤ x :=
+        (Nat.sub_eq_zero_iff_le.mp hGapZero)
       have hxEq : x = x4 := by
         apply le_antisymm (Finset.mem_Icc.mp hx).2
         exact le_trans hx4c4 hdx
