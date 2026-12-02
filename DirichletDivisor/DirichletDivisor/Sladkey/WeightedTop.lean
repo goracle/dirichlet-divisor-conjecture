@@ -2158,11 +2158,12 @@ theorem weightedTopNode_localCoordinates_map
         (a2 : ℤ) * N.weightedX u v +
           N.weightedY u v - (c2 : ℤ) := by
     simpa [hC2] using hinv.2
-  constructor
-  · linear_combination hinvU - hinvV - huCast + hvCast
-  · linear_combination hinvV - hvCast - (a2 : ℤ) *
-      (show N.weightedX u v = (x : ℤ) from
-        by linear_combination hinvU - hinvV - huCast + hvCast)
+  have hX : N.weightedX u v = (x : ℤ) := by
+    linear_combination hinvU - hinvV - huCast + hvCast
+  have hY : N.weightedY u v = (y : ℤ) := by
+    rw [hX] at hinvV
+    linear_combination hinvV - hvCast
+  exact ⟨hX, hY⟩
 
 /--
 Membership in the top-node weighted point set follows from rectangle bounds
