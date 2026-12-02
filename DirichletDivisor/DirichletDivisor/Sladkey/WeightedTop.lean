@@ -2293,6 +2293,82 @@ def weightedTopNodeHyperbolaLower
   (max ((c2 - a2 * x : ℕ) : ℤ)
     ((c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ))).toNat
 
+/--
+When the new tangent is above the old one, the maximum lower boundary is
+exactly the new tangent.  The strict inequality on x makes the subtraction
+in the natural-number expression legitimate.
+-/
+private theorem weightedTopNodeHyperbolaLower_cast_eq_new
+    (a2 c2 c5 x : ℕ) (hOldBound : a2 * x ≤ c2)
+    (hx : x < c5 - c2) :
+    (weightedTopNodeHyperbolaLower a2 c2 c5 x : ℤ) =
+      (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) := by
+  have hcx : c2 + x ≤ c5 := by omega
+  have hNewBound : a2 * x + x ≤ c5 :=
+    (Nat.add_le_add_right hOldBound x).trans hcx
+  have hOldCast :
+      ((c2 - a2 * x : ℕ) : ℤ) =
+        (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) := by
+    rw [Nat.cast_sub hOldBound]
+    push_cast
+    ring
+  have hNewNonneg :
+      0 ≤ (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) := by
+    have hCast :
+        ((c5 - (a2 * x + x) : ℕ) : ℤ) =
+          (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) := by
+      rw [Nat.cast_sub (by omega : a2 * x + x ≤ c5)]
+      push_cast
+      ring
+    rw [← hCast]
+    positivity
+  have hcmp :
+      ((c2 - a2 * x : ℕ) : ℤ) ≤
+        (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) := by
+    rw [hOldCast]
+    have hdiff :
+        (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) -
+            ((c2 : ℤ) - (a2 : ℤ) * (x : ℤ)) =
+          (c5 : ℤ) - (c2 : ℤ) - (x : ℤ) := by ring
+    rw [hdiff]
+    exact_mod_cast (show c2 + x ≤ c5 by omega)
+  unfold weightedTopNodeHyperbolaLower
+  rw [max_eq_right hcmp]
+  exact Int.toNat_of_nonneg hNewNonneg
+
+/--
+Once x reaches the crossing of the two tangent lines, the maximum lower
+boundary is the old tangent.
+-/
+private theorem weightedTopNodeHyperbolaLower_cast_eq_old
+    (a2 c2 c5 x : ℕ) (hOldBound : a2 * x ≤ c2)
+    (hx : c5 - c2 ≤ x) :
+    (weightedTopNodeHyperbolaLower a2 c2 c5 x : ℤ) =
+      (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) := by
+  have hOldCast :
+      ((c2 - a2 * x : ℕ) : ℤ) =
+        (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) := by
+    rw [Nat.cast_sub hOldBound]
+    push_cast
+    ring
+  have hcmp :
+      (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) ≤
+        ((c2 - a2 * x : ℕ) : ℤ) := by
+    rw [hOldCast]
+    have hdiff :
+        (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) -
+            ((c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ)) =
+          (c2 : ℤ) - (c5 : ℤ) + (x : ℤ) := by ring
+    rw [hdiff]
+    exact_mod_cast (show c5 ≤ c2 + x by omega)
+  have hOldNonneg :
+      0 ≤ (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) := by
+    rw [← hOldCast]
+    positivity
+  unfold weightedTopNodeHyperbolaLower
+  rw [max_eq_left hcmp, hOldCast]
+  exact Int.toNat_of_nonneg hOldNonneg
+
 /-- The lower endpoint is exactly the conjunction of the two tangent bounds. -/
 private theorem weightedTopNodeHyperbolaLower_spec
     (a2 c2 c5 x y : ℕ) (hOldBound : a2 * x ≤ c2) :
