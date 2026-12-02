@@ -190,8 +190,9 @@ theorem hA_core_survival (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t)
   have hcoef : (339 / 500 : ℝ) < 4 / 5 := by norm_num
   have hratioPos : 0 < Y / p := by positivity
   have hstrict := mul_lt_mul_of_pos_right hcoef hratioPos
-  dsimp [Y]
-  linarith
+  have hfinal : 3 + j < (4 / 5 : ℝ) * (Y / p) :=
+    lt_of_le_of_lt hsum hstrict
+  simpa [Y, mul_div_assoc] using hfinal
 
 /-- Weighted hK,hA estimates on a left spine. -/
 theorem left_hKA_survival (n : ℕ) (N : ℕ → Node) {m : ℕ}
@@ -222,8 +223,9 @@ theorem left_hKA_survival (n : ℕ) (N : ℕ → Node) {m : ℕ}
   have hpR : (0 : ℝ) < (N j).F.p := by exact_mod_cast S.hp j hj
   have hjj : 2 * ((N j).F.p : ℝ) * j ≤ (N j).F.K := by
     exact_mod_cast left_two_p_j_le n N S j hj
-  exact hA_core_survival _ _ (j : ℝ) _ _ hpR ht ht3
+  have h := hA_core_survival _ _ (j : ℝ) _ _ hpR ht ht3
     (hpt j hj) hjj (hK j hj)
+  rwa [mul_div_assoc] at h
 
 /-- Weighted hK,hA estimates on a right spine. -/
 theorem right_hKA_survival (n : ℕ) (N : ℕ → Node) {m : ℕ}
@@ -257,8 +259,9 @@ theorem right_hKA_survival (n : ℕ) (N : ℕ → Node) {m : ℕ}
   have hqR : (0 : ℝ) < (N j).F.q := by exact_mod_cast S.hq j hj
   have hjj : 2 * ((N j).F.q : ℝ) * j ≤ (N j).F.K := by
     exact_mod_cast right_two_q_j_le n N S j hj
-  exact hA_core_survival _ _ (j : ℝ) _ _ hqR ht ht3
+  have h := hA_core_survival _ _ (j : ℝ) _ _ hqR ht ht3
     (hqt j hj) hjj (hK j hj)
+  rwa [mul_div_assoc] at h
 
 end Sladkey
 end DirichletDivisor
