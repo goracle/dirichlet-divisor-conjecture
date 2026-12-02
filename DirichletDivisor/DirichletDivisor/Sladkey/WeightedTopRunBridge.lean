@@ -74,11 +74,11 @@ theorem weightedTopNodeRunStep_eq_of_sqrt
       weightedTopNodeStep_eq_of_sqrt
         n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5
         ha2 hxMin hxMin4 hx4x2 hx2root hx4root hx5eq
-        hx4c4 hcross4x2 hx5cross hcrossx2
+        hx4c4 (by omega) hx5cross hcrossx2
         hy2 hy4 hy5 hC2form hC4form hC5form
 
 
-/--
+/-
 Discharge the top-loop residual identity at a reachable square-root state
 from the exact one-step geometric partition and a certified SR recursion
 tree.  The remaining assumptions are precisely the crossing-window
@@ -109,6 +109,7 @@ theorem weightedTop_x4Big_of_defaultCutoff
   have hceilSpec := ceilCubeRoot_spec (2 * n)
   have hCube : 2 * n ≤ (ceilCubeRoot (2 * n)) ^ 3 := by
     omega
+  have hx4pos : 0 < x4 := by omega
   have hCubeStrict : 2 * n < x4 ^ 3 := by
     have hlt : ceilCubeRoot (2 * n) < x4 := by
       rw [← hMinEq]
@@ -124,10 +125,9 @@ theorem weightedTop_x4Big_of_defaultCutoff
         _ ≤ ceilCubeRoot (2 * n) * x4 ^ 2 :=
           Nat.mul_le_mul_left _ hpow2
         _ < x4 * x4 ^ 2 :=
-          Nat.mul_lt_mul_of_pos_right hlt (by positivity)
+          Nat.mul_lt_mul_of_pos_right hlt (Nat.pow_pos hx4pos 2)
         _ = x4 ^ 3 := by ring
     exact lt_of_le_of_lt hCube hpow
-  have hx4pos : 0 < x4 := by omega
   have hroot : x4 ^ 2 ≤ n / (a2 + 1) := by
     rw [hx4root]
     simpa [pow_two] using (Nat.sqrt_le' (n / (a2 + 1)))
@@ -272,6 +272,8 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq_posHeight
   have hHeight' : c2 < a2 * x5 + y5 := by omega
   have hx5cross : x5 < c5 - c2 := by
     rw [hC5form]
+    have hmul : (a2 + 1) * x5 = a2 * x5 + x5 := by ring
+    rw [hmul]
     omega
   have hx4c4 : x4 + 1 ≤ c4 - c2 := by
     apply Nat.le_sub_of_add_le
@@ -284,7 +286,8 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq_posHeight
         _ ≤ a2 * x4 + y4 + x4 := by omega
         _ = (a2 + 1) * x4 + y4 := by ring
     calc
-      c2 + (x4 + 1) = (c2 + 1) + x4 := by omega
+      c2 + (x4 + 1) = (c2 + 1) + x4 := by
+        ac_rfl
       _ ≤ (a2 * x5 + y5) + x4 :=
         Nat.add_le_add_right hC2succ x4
       _ ≤ (a2 + 1) * x4 + y4 := hmid
@@ -307,7 +310,7 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq_posHeight
       n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5 C
       ha2 hxMin hxMin4.le hx4x2 hx2root hx4root hx5eq
       hx4c4 hcross4x2 hx5cross hcrossx2
-      hy2 hy4 hy5 hC2form hC4form hC5form hRunEq
+      hy2 hy4 hy5 hC2form hC4form hC5form (fun _ _ => hRunEq)
   unfold weightedTopStepExact
   simp only [if_neg hstop]
   simpa [hx2root, hy2, hx4root, hx5eq, hy4, hy5, hC2form,
@@ -348,7 +351,7 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq
         n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
         ⟨ha2, hx2root, hy2, hC2form⟩
         hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
-        hy4 hy5 hC4form hC5form hHeight (hRunEq hWidth hHeight)
+        hy4 hy5 hC4form hC5form hHeight hRunEq
     · have hRunEmpty :=
         weightedRun_eq_regionSpec_of_emptyDimension n C (Nat.sqrt n)
           (⟨(a2 + 1) * x2 + y2 - c5,
@@ -360,7 +363,10 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq
         ⟨ha2, hx2root, hy2, hC2form⟩
         hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
         hy4 hy5 hC4form hC5form hHeight hRunEmpty
-  · have hZero : c2 = a2 * x5 + y5 := by omega
+  · have hSubZero : a2 * x5 + y5 - c2 = 0 := by
+      exact Nat.eq_zero_of_le_zero (Nat.le_of_not_gt hHeight)
+    have hZero : c2 = a2 * x5 + y5 :=
+      (Nat.sub_eq_zero_iff_le.mp hSubZero).symm
     have hwindow := weightedTop_crossingWindow_of_defaultCutoff
       n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
       ⟨ha2, hx2root, hy2, hC2form⟩
@@ -393,7 +399,7 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq
       exact weightedTopNodeStep_eq_of_sqrt_zeroHeight
         n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5
         ha2 hxMin hxMin4.le hx4x2 hx2root hx4root hx5eq
-        hx4c4 hcross4x2 hcrossx2
+        hx4c4 (by omega) hcrossx2
         hy2 hy4 hy5 hC2form hC4form hC5form hZero
     unfold weightedTopStepExact
     simp only [if_neg hstop]
@@ -440,7 +446,7 @@ theorem weightedTopStepExact_of_sqrtState_certificate
     weightedTopNodeRunStep_eq_of_sqrt
       n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5 C
       ha2 hxMin hxMin4.le hx4x2 hx2root hx4root hx5eq
-      hx4c4 hcross4x2 hx5cross hcrossx2
+      hx4c4 (by omega) hx5cross hcrossx2
       hy2 hy4 hy5 hC2form hC4form hC5form hCert
   unfold weightedTopStepExact
   simp only [if_neg hstop]
