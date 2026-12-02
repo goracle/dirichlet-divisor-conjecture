@@ -483,5 +483,241 @@ theorem weightedU_upperRoot_of_OffInv_BoxAt
   simpa [pR, KR, nR, tR, sR] using hupper'
 
 
+/--
+The lower-root floor is one-sided exact even beyond the node rectangle:
+reaching a positive height with Vfloor guarantees that its hyperbola value
+is at most n. No span box is needed for this direction.
+-/
+theorem weightedVfloor_cutoff_implies_under
+    (n : ℕ) (N : Node) (u v : ℕ)
+    (hu : 1 ≤ u) (hv : 1 ≤ v)
+    (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hcut : v ≤ (N.Vfloor n u).toNat) :
+    N.H u v ≤ (n : ℤ) := by
+  let pR : ℝ := (N.F.p : ℝ)
+  let qR : ℝ := (N.F.q : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let nR : ℝ := (n : ℝ)
+  let tR : ℝ := (u : ℝ) + N.c1
+  let sR : ℝ := (v : ℝ) + N.c2
+  let t0R : ℝ := (N.c1 : ℝ) + 1
+  have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hp
+  have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast N.F.K_pos
+  have hnR : 0 ≤ nR := by positivity
+  have ht0 : 0 < t0R := by positivity
+  have ht0t : t0R ≤ tR := by
+    dsimp [t0R, tR]
+    exact_mod_cast (show N.c1 + 1 ≤ u + N.c1 by omega)
+  have hoff : 4 * pR * nR < t0R ^ 2 := by
+    dsimp [pR, nR, t0R]
+    exact_mod_cast hI.1
+  have htSq : t0R ^ 2 ≤ tR ^ 2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr ht0t)
+      (by positivity : 0 ≤ tR + t0R)]
+  have hdisc : 0 < tR ^ 2 - 4 * pR * nR := by
+    linarith
+  have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
+    dsimp [KR, pR, qR]
+    exact_mod_cast N.F.K_sq
+  have hH :
+      (N.H u v : ℝ) = KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
+    have h0 := node_H_cast_eq_quadratic N u v
+    dsimp [KR, pR, qR, tR, sR]
+    nlinarith [h0]
+  have hCast :
+      N.H u v ≤ (n : ℤ) ↔ (N.H u v : ℝ) ≤ nR := by
+    show _ ↔ (N.H u v : ℝ) ≤ (n : ℝ)
+    constructor <;> intro h <;> exact_mod_cast h
+  let A : ℤ := (N.F.K : ℤ) * ((u : ℤ) + N.c1)
+  let D : ℤ := ((u : ℤ) + N.c1) ^ 2 -
+    4 * (N.F.p : ℤ) * (n : ℤ)
+  let den : ℤ := 2 * (N.F.p : ℤ)
+  let x : ℤ := (v : ℤ) + N.c2
+  have hDI : (D : ℝ) = tR ^ 2 - 4 * pR * nR := by
+    simp [D, tR, pR, nR]
+    <;> push_cast <;> ring
+  have hDR : (0 : ℝ) ≤ (D : ℝ) := by
+    rw [hDI]
+    exact le_of_lt hdisc
+  have hD : 0 ≤ D := by exact_mod_cast hDR
+  have hden : 0 < den := by
+    dsimp [den]
+    omega
+  have hAI : (A : ℝ) = KR * tR := by
+    simp [A, KR, tR]
+    <;> push_cast <;> ring
+  have hdenR : (den : ℝ) = 2 * pR := by
+    simp [den, pR]
+    <;> push_cast <;> ring
+  have hxR : (x : ℝ) = sR := by
+    simp [x, sR]
+    <;> push_cast <;> ring
+  have hFloor := floorLinSqrt_le_iff A D den x hD hden
+  have hL : (x : ℝ) * (den : ℝ) = 2 * pR * sR := by
+    rw [hxR, hdenR]
+    ring
+  have hFloor' :
+      2 * pR * sR ≤ KR * tR - Real.sqrt (tR ^ 2 - 4 * pR * nR) ↔
+        x ≤ floorLinSqrt A D den := by
+    rw [hL, hAI, hDI] at hFloor
+    exact hFloor
+  have hShift :
+      x ≤ floorLinSqrt A D den ↔
+        (v : ℤ) ≤ floorLinSqrt A D den - (N.c2 : ℤ) := by
+    dsimp [x]
+    omega
+  have hNat :
+      v ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat ↔
+        (v : ℤ) ≤ floorLinSqrt A D den - (N.c2 : ℤ) :=
+    nat_le_int_toNat_iff v hv _
+  have hCut :
+      v ≤ (N.Vfloor n u).toNat ↔ x ≤ floorLinSqrt A D den := by
+    change v ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat ↔ _
+    exact hNat.trans hShift.symm
+  have hLower :=
+    hFloor'.2 (hCut.mp hcut)
+  have hupper :
+      2 * pR * sR < KR * tR + Real.sqrt (tR ^ 2 - 4 * pR * nR) := by
+    have hsqrt : 0 < Real.sqrt (tR ^ 2 - 4 * pR * nR) :=
+      Real.sqrt_pos.2 hdisc
+    nlinarith [hLower, hsqrt]
+  have hQuad :=
+    weighted_quadratic_lower_root (N.H u v : ℝ) nR pR qR KR tR sR
+      hpR hKsq (le_of_lt hdisc) hH hupper
+  exact hCast.mpr (hQuad.mpr hLower)
+
+/--
+The symmetric one-sided cutoff implication for Ufloor, valid beyond the
+right edge of the node rectangle.
+-/
+theorem weightedUfloor_cutoff_implies_under
+    (n : ℕ) (N : Node) (u v : ℕ)
+    (hu : 1 ≤ u) (hv : 1 ≤ v)
+    (hq : 0 < N.F.q) (hI : OffInv n N)
+    (hcut : u ≤ (N.Ufloor n v).toNat) :
+    N.H u v ≤ (n : ℤ) := by
+  let pR : ℝ := (N.F.q : ℝ)
+  let qR : ℝ := (N.F.p : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let nR : ℝ := (n : ℝ)
+  let tR : ℝ := (v : ℝ) + N.c2
+  let sR : ℝ := (u : ℝ) + N.c1
+  let t0R : ℝ := (N.c2 : ℝ) + 1
+  have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hq
+  have hKR : 0 < KR := by dsimp [KR]; exact_mod_cast N.F.K_pos
+  have hnR : 0 ≤ nR := by positivity
+  have ht0 : 0 < t0R := by positivity
+  have ht0t : t0R ≤ tR := by
+    dsimp [t0R, tR]
+    exact_mod_cast (show N.c2 + 1 ≤ v + N.c2 by omega)
+  have hoff : 4 * pR * nR < t0R ^ 2 := by
+    dsimp [pR, nR, t0R]
+    exact_mod_cast hI.2
+  have htSq : t0R ^ 2 ≤ tR ^ 2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr ht0t)
+      (by positivity : 0 ≤ tR + t0R)]
+  have hdisc : 0 < tR ^ 2 - 4 * pR * nR := by
+    linarith
+  have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
+    dsimp [KR, pR, qR]
+    exact_mod_cast N.F.K_sq
+  have hH :
+      (N.H u v : ℝ) = KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
+    have h0 := node_H_cast_eq_quadratic N u v
+    dsimp [KR, pR, qR, tR, sR]
+    nlinarith [h0]
+  have hCast :
+      N.H u v ≤ (n : ℤ) ↔ (N.H u v : ℝ) ≤ nR := by
+    show _ ↔ (N.H u v : ℝ) ≤ (n : ℝ)
+    constructor <;> intro h <;> exact_mod_cast h
+  let A : ℤ := (N.F.K : ℤ) * ((v : ℤ) + N.c2)
+  let D : ℤ := ((v : ℤ) + N.c2) ^ 2 -
+    4 * (N.F.q : ℤ) * (n : ℤ)
+  let den : ℤ := 2 * (N.F.q : ℤ)
+  let x : ℤ := (u : ℤ) + N.c1
+  have hDI : (D : ℝ) = tR ^ 2 - 4 * pR * nR := by
+    simp [D, tR, pR, nR]
+    <;> push_cast <;> ring
+  have hDR : (0 : ℝ) ≤ (D : ℝ) := by
+    rw [hDI]
+    exact le_of_lt hdisc
+  have hD : 0 ≤ D := by exact_mod_cast hDR
+  have hden : 0 < den := by
+    dsimp [den]
+    omega
+  have hAI : (A : ℝ) = KR * tR := by
+    simp [A, KR, tR]
+    <;> push_cast <;> ring
+  have hdenR : (den : ℝ) = 2 * pR := by
+    simp [den, pR]
+    <;> push_cast <;> ring
+  have hxR : (x : ℝ) = sR := by
+    simp [x, sR]
+    <;> push_cast <;> ring
+  have hFloor := floorLinSqrt_le_iff A D den x hD hden
+  have hL : (x : ℝ) * (den : ℝ) = 2 * pR * sR := by
+    rw [hxR, hdenR]
+    ring
+  have hFloor' :
+      2 * pR * sR ≤ KR * tR - Real.sqrt (tR ^ 2 - 4 * pR * nR) ↔
+        x ≤ floorLinSqrt A D den := by
+    rw [hL, hAI, hDI] at hFloor
+    exact hFloor
+  have hShift :
+      x ≤ floorLinSqrt A D den ↔
+        (u : ℤ) ≤ floorLinSqrt A D den - (N.c1 : ℤ) := by
+    dsimp [x]
+    omega
+  have hNat :
+      u ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat ↔
+        (u : ℤ) ≤ floorLinSqrt A D den - (N.c1 : ℤ) :=
+    nat_le_int_toNat_iff u hu _
+  have hCut :
+      u ≤ (N.Ufloor n v).toNat ↔ x ≤ floorLinSqrt A D den := by
+    change u ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat ↔ _
+    exact hNat.trans hShift.symm
+  have hLower :=
+    hFloor'.2 (hCut.mp hcut)
+  have hupper :
+      2 * pR * sR < KR * tR + Real.sqrt (tR ^ 2 - 4 * pR * nR) := by
+    have hsqrt : 0 < Real.sqrt (tR ^ 2 - 4 * pR * nR) :=
+      Real.sqrt_pos.2 hdisc
+    nlinarith [hLower, hsqrt]
+  have hQuad :=
+    weighted_quadratic_lower_root (N.H u v : ℝ) nR pR qR KR tR sR
+      hpR hKsq (le_of_lt hdisc) hH hupper
+  exact hCast.mpr (hQuad.mpr hLower)
+
+/-- An excluded top edge forces every Vfloor cutoff to lie in the node. -/
+theorem weightedVfloor_bound_of_topOutside
+    (n : ℕ) (N : Node) (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hOutside : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1)) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (N.Vfloor n u).toNat ≤ N.h := by
+  intro u hu
+  by_contra hbad
+  have hcut : N.h + 1 ≤ (N.Vfloor n u).toNat := by omega
+  have hUnder :=
+    weightedVfloor_cutoff_implies_under n N u (N.h + 1)
+      (by omega) (by omega) hp hI hcut
+  omega
+
+/-- An excluded right edge forces every Ufloor cutoff to lie in the node. -/
+theorem weightedUfloor_bound_of_rightOutside
+    (n : ℕ) (N : Node) (hq : 0 < N.F.q) (hI : OffInv n N)
+    (hOutside : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (N.Ufloor n v).toNat ≤ N.w := by
+  intro v hv
+  by_contra hbad
+  have hcut : N.w + 1 ≤ (N.Ufloor n v).toNat := by omega
+  have hUnder :=
+    weightedUfloor_cutoff_implies_under n N (N.w + 1) v
+      (by omega) (Finset.mem_Icc.mp hv).1 hq hI hcut
+  omega
+
+
 end Sladkey
 end DirichletDivisor
