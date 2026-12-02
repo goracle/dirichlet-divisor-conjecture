@@ -896,5 +896,190 @@ theorem rootLoop_treeSpan_of_small
       (rootLoopC1 n s) (rootLoopC2 n s)) hRoot fuel
 
 
+
+/-!
+## Recursive assembly of weighted certificates
+
+The local certificate constructors are now complete.  This section gives
+the corresponding tree induction.  Its two explicit global inputs are:
+(1) a node-data provider, containing the weighted invariant and the two
+sharp-HKA source spines at every node in its left/right contexts; and
+(2) a genuine fuel bound for the recursion tree.  Keeping these hypotheses
+explicit prevents the finite recursion depth or terminal-node geometry
+from being hidden in a certificate.
+-/
+
+/-- The two source spines and all estimates consumed by the local weighted
+certificate constructors, based at a particular node. -/
+structure WeightedRunSpineData (n : ℕ) (N : Node) where
+  leftNodes : ℕ → Node
+  rightNodes : ℕ → Node
+  leftLength : ℕ
+  rightLength : ℕ
+  leftIndex : ℕ
+  rightIndex : ℕ
+  leftSpine : IsLeftSpine n leftNodes leftLength
+  rightSpine : IsRightSpine n rightNodes rightLength
+  leftNode_eq : leftNodes leftIndex = N
+  rightNode_eq : rightNodes rightIndex = N
+  leftIndex_le : leftIndex ≤ leftLength
+  rightIndex_le : rightIndex ≤ rightLength
+  leftEps : eps1 n (leftNodes 0) ≤ 13 / 2
+  leftOffset : -3 < gOf n (leftNodes 0)
+  rightEps : eps2 n (rightNodes 0) ≤ 13 / 2
+  rightOffset : -3 < gwOf n (rightNodes 0)
+  leftBoxes : ∀ j, j ≤ leftLength →
+    BoxAt' n (postStrip n (leftNodes j))
+  rightBoxes : ∀ j, j ≤ rightLength →
+    BoxAt n (postStrip n (rightNodes j))
+  leftK : ∀ j, j ≤ leftLength →
+    ((leftNodes j).F.K : ℝ) ≤
+      (39 / 250 : ℝ) *
+        Real.sqrt (Real.sqrt (((leftNodes j).F.p : ℝ) * n))
+  leftDepth : ∀ j, j ≤ leftLength →
+    3 + (j : ℝ) < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((leftNodes j).F.p : ℝ) * n)) /
+        ((leftNodes j).F.p : ℝ))
+  rightK : ∀ j, j ≤ rightLength →
+    ((rightNodes j).F.K : ℝ) ≤
+      (39 / 250 : ℝ) *
+        Real.sqrt (Real.sqrt (((rightNodes j).F.q : ℝ) * n))
+  rightDepth : ∀ j, j ≤ rightLength →
+    3 + (j : ℝ) < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((rightNodes j).F.q : ℝ) * n)) /
+        ((rightNodes j).F.q : ℝ))
+
+/-- All geometric information needed at one node of the weighted recursion. -/
+structure WeightedRunNodeData (n C : ℕ) (N : Node) where
+  invariant : WeightedRunInvariant n N
+  spines : WeightedRunSpineData n N
+
+/-- Exact recursive depth condition for a certificate with fuel + 1
+units of fuel.  At the last available layer the node must be a leaf. -/
+def WeightedRunFuelBound (n C : ℕ) : ℕ → Node → Prop
+  | 0, N => ∃ k w, step n C N = .leaf k w
+  | fuel + 1, N =>
+      match step n C N with
+      | .leaf _ _ => True
+      | .branch _ L R =>
+          WeightedRunFuelBound n C fuel L ∧
+            WeightedRunFuelBound n C fuel R
+
+/-- A leaf certificate assembled directly from the node's two weighted
+source spines. -/
+theorem weightedRunCertificate_leaf_of_nodeData
+    (n C fuel : ℕ) (N : Node)
+    (d : WeightedRunNodeData n C N)
+    (hn : 0 < n)
+    (hstep : ∃ k w, step n C N = .leaf k w) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  rcases hstep with ⟨k, w, hs⟩
+  cases k with
+  | empty =>
+      exact WeightedRunCertificate.empty d.invariant ⟨w, hs⟩
+  | terminal =>
+      exact weightedRunCertificate_terminal_of_spines_weightedHKA
+        n C fuel N d.invariant ⟨w, hs⟩
+        d.spines.leftNodes d.spines.rightNodes
+        d.spines.leftLength d.spines.rightLength
+        d.spines.leftIndex d.spines.rightIndex
+        d.spines.leftSpine d.spines.rightSpine
+        d.spines.leftNode_eq d.spines.leftIndex_le
+        d.spines.rightNode_eq d.spines.rightIndex_le
+        d.spines.leftEps d.spines.leftOffset
+        d.spines.rightEps d.spines.rightOffset
+        d.spines.leftBoxes d.spines.rightBoxes
+        d.spines.leftK d.spines.leftDepth
+        d.spines.rightK d.spines.rightDepth hn
+  | fallback r =>
+      exact weightedRunCertificate_fallback_of_spines_weightedHKA
+        n C fuel N d.invariant ⟨r, w, hs⟩
+        d.spines.leftNodes d.spines.rightNodes
+        d.spines.leftLength d.spines.rightLength
+        d.spines.leftIndex d.spines.rightIndex
+        d.spines.leftSpine d.spines.rightSpine
+        d.spines.leftNode_eq d.spines.leftIndex_le
+        d.spines.rightNode_eq d.spines.rightIndex_le
+        d.spines.leftEps d.spines.leftOffset
+        d.spines.rightEps d.spines.rightOffset
+        d.spines.leftBoxes d.spines.rightBoxes
+        d.spines.leftK d.spines.leftDepth
+        d.spines.rightK d.spines.rightDepth hn
+
+/-- A branch certificate assembled from the node's two weighted source
+spines and certificates for its two children. -/
+theorem weightedRunCertificate_branch_of_nodeData
+    (n C fuel : ℕ) (N L R : Node)
+    (d : WeightedRunNodeData n C N)
+    (k : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (hn : 0 < n)
+    (hLeft : WeightedRunCertificate n C fuel L)
+    (hRight : WeightedRunCertificate n C fuel R) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  exact weightedRunCertificate_branch_of_spines_weightedHKA
+    n C fuel N L R d.invariant k hstep
+    d.spines.leftNodes d.spines.rightNodes
+    d.spines.leftLength d.spines.rightLength
+    d.spines.leftIndex d.spines.rightIndex
+    d.spines.leftSpine d.spines.rightSpine
+    d.spines.leftNode_eq d.spines.leftIndex_le
+    d.spines.rightNode_eq d.spines.rightIndex_le
+    d.spines.leftEps d.spines.leftOffset
+    d.spines.rightEps d.spines.rightOffset
+    d.spines.leftBoxes d.spines.rightBoxes
+    d.spines.leftK d.spines.leftDepth
+    d.spines.rightK d.spines.rightDepth hn hLeft hRight
+
+/--
+Construct a weighted certificate for the whole finite recursion tree.
+
+The node-data provider is indexed by the actual left/right source-spine
+contexts.  On a branch, those contexts are extended in exactly the same
+way as in treeSpan3_ind; the opposite context is restarted at the new
+child, whose head is respectively a left or right child of the parent.
+-/
+theorem weightedRunCertificate_of_spineData
+    (n C : ℕ) (hC : C = 10) (hn : 0 < n) :
+    ∀ (fuel : ℕ) (N : Node),
+      WeightedRunFuelBound n C fuel N →
+      (∀ M, LCtx n C 0 M → RCtx n C 0 M →
+        WeightedRunNodeData n C M) →
+      LCtx n C 0 N → RCtx n C 0 N →
+      WeightedRunCertificate n C (fuel + 1) N := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro N hFuel hData hL hR
+      exact weightedRunCertificate_leaf_of_nodeData
+        n C 0 N (hData N hL hR) hn hFuel
+  | succ fuel ih =>
+      intro N hFuel hData hL hR
+      rcases hs : step n C N with ⟨kk, wk⟩ | ⟨w, L, R⟩
+      · exact weightedRunCertificate_leaf_of_nodeData
+          n C (fuel + 1) N (hData N hL hR) hn ⟨kk, wk, hs⟩
+      · simp [WeightedRunFuelBound, hs] at hFuel
+        have hInv := (hData N hL hR).invariant
+        have hd := step_branch_dims n C N L R w hs
+        rw [hC] at hd
+        have hw11 : 11 ≤ N.w := by
+          have hpost := postStrip_w_le n N
+          omega
+        have hh11 : 11 ≤ N.h := by
+          have hpost := postStrip_h_le n N
+          omega
+        have hLctx1 := lctx_extend n C N L R w hs hw11 hL
+        have hRctx1 := rctx_extend n C N L R w hs hh11 hR
+        have hRctxL : RCtx n C 0 L :=
+          rctx_head n C L (Or.inr ⟨N, R, w, hs, hInv.hInv, hInv.hp⟩)
+        have hLctxR : LCtx n C 0 R :=
+          lctx_head n C R (Or.inr ⟨N, L, w, hs, hInv.hInv, hInv.hp⟩)
+        have hLeft : WeightedRunCertificate n C (fuel + 1) L :=
+          ih L hFuel.1 hData (lctx_mono n C L hLctx1) hRctxL
+        have hRight : WeightedRunCertificate n C (fuel + 1) R :=
+          ih R hFuel.2 hData hLctxR (rctx_mono n C R hRctx1)
+        exact weightedRunCertificate_branch_of_nodeData
+          n C (fuel + 1) N L R (hData N hL hR) w hs hn hLeft hRight
+
 end Sladkey
 end DirichletDivisor
