@@ -34,7 +34,10 @@ private theorem weightedFourthRoot_ge_five_wide
     pow_le_pow_left₀ (by positivity) htx 3
   have hprod : (5 * x) ^ 4 ≤ x * (n : ℝ) := by
     calc
-      (5 * x) ^ 4 ≤ x * (10 * x) ^ 3 := by nlinarith [sq_nonneg x]
+      (5 * x) ^ 4 = (5 : ℝ) ^ 4 * x ^ 4 := by ring
+      _ ≤ (10 : ℝ) ^ 3 * x ^ 4 :=
+        mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      _ = x * (10 * x) ^ 3 := by ring
       _ ≤ x * t ^ 3 := mul_le_mul_of_nonneg_left hpow hx.le
       _ = x * (n : ℝ) := by rw [hn]
   exact weightedFourthRoot_ge_of_fourth_le (5 * x)
@@ -51,8 +54,10 @@ private theorem weightedFourthRoot_ge_elevenHalves_wide
     pow_le_pow_left₀ (by positivity) htx 3
   have hprod : ((11 / 2 : ℝ) * x) ^ 4 ≤ x * (n : ℝ) := by
     calc
-      ((11 / 2 : ℝ) * x) ^ 4 ≤ x * (10 * x) ^ 3 := by
-        nlinarith [sq_nonneg x]
+      ((11 / 2 : ℝ) * x) ^ 4 = (11 / 2 : ℝ) ^ 4 * x ^ 4 := by ring
+      _ ≤ (10 : ℝ) ^ 3 * x ^ 4 :=
+        mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      _ = x * (10 * x) ^ 3 := by ring
       _ ≤ x * t ^ 3 := mul_le_mul_of_nonneg_left hpow hx.le
       _ = x * (n : ℝ) := by rw [hn]
   exact weightedFourthRoot_ge_of_fourth_le ((11 / 2 : ℝ) * x)
