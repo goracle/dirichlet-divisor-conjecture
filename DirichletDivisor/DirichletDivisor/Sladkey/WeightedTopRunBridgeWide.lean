@@ -2,6 +2,7 @@
 import DirichletDivisor.Sladkey.WeightedTopRunBridge
 import DirichletDivisor.Sladkey.TreeSpan3RootWide
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
+import DirichletDivisor.Sladkey.SurvHexLoopTail
 
 set_option linter.style.whitespace false
 set_option maxHeartbeats 800000
@@ -335,3 +336,115 @@ noncomputable def weightedRunNodeData_of_rootDataWide
 
 end Sladkey
 end DirichletDivisor
+
+
+/--
+The short-span tail of the top-level root loop is always an empty or
+terminal leaf. Once its two post-strip outside corners are certified, the
+emitted-root invariant therefore gives a one-step weighted recursion
+certificate. This is the terminal-tail adapter in the weighted correctness
+roadmap; it does not assume the head-range HKA estimate.
+-/
+theorem rootLoop_tail_weightedRunCertificate_of_outsideCorners
+    (n s : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (ht132 : 132 ≤ t)
+    (hs : 1 ≤ s)
+    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n))
+    (hsTail : t / 11 < (s : ℝ) + 1)
+    (hw : 0 < rootLoopW n s) (hh : 0 < rootLoopH n s)
+    (hVOutside :
+      (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))).w ≤ 10 →
+      (n : ℤ) <
+        (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s))).H 1
+          (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).h)
+    (hUOutside :
+      10 <
+        (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s))).w →
+      (n : ℤ) <
+        (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s))).H
+          (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).w 1) :
+    WeightedRunCertificate n 10 (Nat.sqrt n)
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  have hn16 : 16 ≤ n := by
+    have hcube : (132 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht132 3
+    have hnR : (16 : ℝ) ≤ (n : ℝ) := by
+      rw [hn]
+      nlinarith [hcube]
+    exact_mod_cast hnR
+  have hspan := rootLoop_span_le_20_of_emitted_tail11
+    n s t hn ht ht132 hs hsR hsTail
+  let N : Node := mkRoot s (rootLoopW n s) (rootLoopH n s)
+    (rootLoopC1 n s) (rootLoopC2 n s)
+  have hInv : WeightedRunInvariant n N := by
+    exact rootLoop_weightedRunInvariant_of_emitted
+      n s hn16 hs hsR hw hh
+  have hLeaf := step_empty_or_terminal_of_span_le_20
+    n 10 N rfl (by simpa [N] using hspan)
+  rcases hLeaf with hEmpty | hTerminal
+  · exact WeightedRunCertificate.empty hInv hEmpty
+  · exact WeightedRunCertificate.terminal hInv hTerminal
+      (fun h => by simpa [N] using hVOutside h)
+      (fun h => by simpa [N] using hUOutside h)
+
+/--
+Exactness for a short-span emitted tail root, with only the selected
+post-strip corner exclusions left as explicit geometric inputs. Degenerate
+zero-width or zero-height roots are handled by the exact empty-region lemma.
+-/
+theorem rootLoop_tail_weightedRun_eq_regionSpec_of_outsideCorners
+    (n s : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (ht132 : 132 ≤ t)
+    (hs : 1 ≤ s)
+    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n))
+    (hsTail : t / 11 < (s : ℝ) + 1)
+    (hVOutside :
+      (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))).w ≤ 10 →
+      (n : ℤ) <
+        (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s))).H 1
+          (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).h)
+    (hUOutside :
+      10 <
+        (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s))).w →
+      (n : ℤ) <
+        (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s))).H
+          (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+            (rootLoopC1 n s) (rootLoopC2 n s))).w 1) :
+    weightedRun n 10 (Nat.sqrt n)
+        (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s)) =
+      Node.weightedRegionSpec n
+        (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  let N : Node := mkRoot s (rootLoopW n s) (rootLoopH n s)
+    (rootLoopC1 n s) (rootLoopC2 n s)
+  by_cases hw : rootLoopW n s = 0
+  · have hN : N.w = 0 := by simpa [N] using hw
+    exact weightedRun_eq_regionSpec_of_emptyDimension
+      n 10 (Nat.sqrt n) N (Or.inl hN)
+  · by_cases hh : rootLoopH n s = 0
+    · have hN : N.h = 0 := by simpa [N] using hh
+      exact weightedRun_eq_regionSpec_of_emptyDimension
+        n 10 (Nat.sqrt n) N (Or.inr hN)
+    · have hw' : 0 < rootLoopW n s := Nat.pos_of_ne_zero hw
+      have hh' : 0 < rootLoopH n s := Nat.pos_of_ne_zero hh
+      have hCert :=
+        rootLoop_tail_weightedRunCertificate_of_outsideCorners
+          n s t hn ht ht132 hs hsR hsTail hw' hh'
+          (by simpa [N] using hVOutside)
+          (by simpa [N] using hUOutside)
+      exact weightedRun_eq_regionSpec_of_certificate n 10
+        (Nat.sqrt n) N hCert
+
