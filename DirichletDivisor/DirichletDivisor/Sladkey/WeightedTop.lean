@@ -3900,7 +3900,8 @@ theorem weightedTop_crossingWindow_of_sqrt
   have htan := weightedTop_tangent_upper_bounds_of_sqrt
     n a2 x2 y2 x5 y5 ha2 hx2root hy2 hx5root hy5 hx5x2
       x5 le_rfl hx5x2
-  have hOldEndpoint :=
+  have hOldEndpoint :
+      y2 + a2 * (x2 - x5) ≤ y5 :=
     weightedTop_oldTangent_endpoint_of_sqrt
       n a2 x2 x5 y2 y5 ha2 hx2root hx5root hy2 hy5 hx5x2
   have hxsplit : x5 + (x2 - x5) = x2 :=
@@ -3922,8 +3923,9 @@ theorem weightedTop_crossingWindow_of_sqrt
     omega
 
   have hc5upper : c5 ≤ c2 + x2 := by
-    rw [hC2form]
-    exact hWpos
+    calc
+      c5 ≤ (a2 + 1) * x2 + y2 := hWpos
+      _ = c2 + x2 := by rw [hC2form]; ring
   have hcross5upper : c5 - c2 ≤ x2 := by omega
   have hcross5lower : x5 ≤ c5 - c2 := by
     apply Nat.le_sub_of_add_le
