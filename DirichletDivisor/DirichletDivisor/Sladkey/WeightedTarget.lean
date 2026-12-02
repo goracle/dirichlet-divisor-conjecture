@@ -277,7 +277,8 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
       exact ⟨(hSwap p).mp hp.1, by simpa [Prod.swap] using hp.2⟩
     · intro p hp
       rw [hAmem] at hp
-      change p.swap ∈ S ∧ p.swap.2 ≤ Nat.sqrt n
+      change p.swap ∈ S.filter (fun q => q.2 ≤ Nat.sqrt n)
+      simp only [Finset.mem_filter]
       exact ⟨(hSwap p).mpr hp.1, by simpa [Prod.swap] using hp.2⟩
     · intro p hp
       exact Prod.swap_swap p
