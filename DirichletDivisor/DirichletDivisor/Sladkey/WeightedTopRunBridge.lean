@@ -1196,7 +1196,7 @@ theorem rootData_dimension_sum_le_sqrt
     simpa using hmul'
   have hden : 1 ≤ n / (s + 1) :=
     (Nat.le_div_iff_mul_le (by omega : 0 < s + 1)).2
-      (hmul.trans hsn)
+      (by simpa using hmul.trans hsn)
   have hsqrt1 : 1 ≤ Nat.sqrt (n / (s + 1)) := by
     apply Nat.le_sqrt.2
     simpa using hden
