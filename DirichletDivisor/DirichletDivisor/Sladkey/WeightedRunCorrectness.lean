@@ -1451,5 +1451,129 @@ theorem weightedRun_eq_regionSpec_of_certificate
                   rw [hStrip, hBranch]
                   ring
 
+
+/-!
+## Leaf-certificate bridge for the weighted HKA estimates
+
+The spine HKA lemmas give the sharper coefficient 39/250.  The
+post-strip corner argument only asks for 2/5, so we weaken that
+coefficient here and keep the original corner proof as the single source
+of the boundary inequalities.
+-/
+
+/-- The 39/250 spine bound is stronger than the 2/5 corner hypothesis. -/
+theorem weightedRun_K_bound_weaken
+    (K z : ℝ) (hz : 0 ≤ z)
+    (hK : K ≤ (39 / 250 : ℝ) * z) :
+    K ≤ (2 / 5 : ℝ) * z := by
+  nlinarith
+
+/--
+Build the terminal weighted-run certificate directly from the sharper
+39/250, 4/5 spine estimates.
+-/
+theorem weightedRunCertificate_terminal_of_spines_weightedHKA
+    (n C fuel : ℕ) (N : Node)
+    (hInv : WeightedRunInvariant n N)
+    (hstep : ∃ k, step n C N = .leaf .terminal k)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
+    (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (hn : 0 < n) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  have hKL' : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) := by
+    intro j hj
+    exact weightedRun_K_bound_weaken _ _ (Real.sqrt_nonneg _)
+      (hKL j hj)
+  have hKR' : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) := by
+    intro j hj
+    exact weightedRun_K_bound_weaken _ _ (Real.sqrt_nonneg _)
+      (hKR j hj)
+  have hCorners :=
+    weightedRun_postStripCorners_of_spines n N NL NR mL mR jL jR SL SR
+      hNL hjL hNR hjR eL gL eR gwR hBoxLPost hBoxRPost
+      hKL' hAL hKR' hAR hn
+  exact WeightedRunCertificate.terminal hInv hstep
+    (fun _ => hCorners.1) (fun _ => hCorners.2)
+
+/-- Fallback counterpart of the terminal weighted-HKA spine constructor. -/
+theorem weightedRunCertificate_fallback_of_spines_weightedHKA
+    (n C fuel : ℕ) (N : Node)
+    (hInv : WeightedRunInvariant n N)
+    (hstep : ∃ r k, step n C N = .leaf (.fallback r) k)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
+    (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (hn : 0 < n) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  have hKL' : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) := by
+    intro j hj
+    exact weightedRun_K_bound_weaken _ _ (Real.sqrt_nonneg _)
+      (hKL j hj)
+  have hKR' : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) := by
+    intro j hj
+    exact weightedRun_K_bound_weaken _ _ (Real.sqrt_nonneg _)
+      (hKR j hj)
+  have hCorners :=
+    weightedRun_postStripCorners_of_spines n N NL NR mL mR jL jR SL SR
+      hNL hjL hNR hjR eL gL eR gwR hBoxLPost hBoxRPost
+      hKL' hAL hKR' hAR hn
+  exact WeightedRunCertificate.fallback hInv hstep
+    (fun _ => hCorners.1) (fun _ => hCorners.2)
+
 end Sladkey
 end DirichletDivisor
