@@ -934,7 +934,7 @@ structure WeightedRunSpineData (n : ℕ) (N : Node) where
     BoxAt n (postStrip n (rightNodes j))
   leftK : ∀ j, j ≤ leftLength →
     ((leftNodes j).F.K : ℝ) ≤
-      (39 / 250 : ℝ) *
+      (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((leftNodes j).F.p : ℝ) * n))
   leftDepth : ∀ j, j ≤ leftLength →
     3 + (j : ℝ) < (4 / 5 : ℝ) *
@@ -942,7 +942,7 @@ structure WeightedRunSpineData (n : ℕ) (N : Node) where
         ((leftNodes j).F.p : ℝ))
   rightK : ∀ j, j ≤ rightLength →
     ((rightNodes j).F.K : ℝ) ≤
-      (39 / 250 : ℝ) *
+      (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((rightNodes j).F.q : ℝ) * n))
   rightDepth : ∀ j, j ≤ rightLength →
     3 + (j : ℝ) < (4 / 5 : ℝ) *
