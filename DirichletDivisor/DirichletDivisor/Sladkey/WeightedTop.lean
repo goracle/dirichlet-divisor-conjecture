@@ -4283,6 +4283,94 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
     _ = ∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x := hOldSplit
 
 /--
+Combining the first-strip identity with the second-strip/node-band suffix
+identity gives the complete local top-loop S3 telescope.  The only interval
+interface is x₅ = x₄+1; all tangent and quotient bounds remain explicit.
+-/
+theorem weightedTopLocalS3Telescope
+    (n xMin x2 x4 x5 a2 y2 y4 y5 c2 c4 c5 : ℕ)
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin ≤ x4)
+    (hx4x2 : x4 ≤ x2)
+    (hx5eq : x5 = x4 + 1)
+    (hx4c4 : x4 + 1 ≤ c4 - c2)
+    (hx5pos : 0 < x5)
+    (hx5cross : x5 < c5 - c2)
+    (hcrossx2 : c5 - c2 ≤ x2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hline4 : ∀ x ∈ Finset.Icc xMin x4,
+      c4 - (a2 + 1) * x ≤ n / x)
+    (hline5 : ∀ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1),
+      c5 - (a2 + 1) * x ≤ n / x) :
+    ((∑ x ∈ Finset.Icc xMin x4,
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)))) +
+      Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) +
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+    ∑ x ∈ Finset.Icc xMin (x2 - 1),
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  let wt : ℕ → ℕ → ℤ := fun x y =>
+    (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)
+  let oldCol : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x), wt x y
+  have hFirst := weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
+    n xMin x2 x4 a2 y2 y4 c2 c4
+    hxMin hxMin4 hx4x2 hx4c4 hC2form hC4form hy4 hline4
+  have hSuffix := weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
+    n a2 x2 y2 x5 y5 c2 c5
+    hx5pos hx5cross hcrossx2 hC2form hC5form hy5 hline5
+  have hConcat :=
+    weightedTop_sum_Icc_concat xMin x4 (x2 - x5)
+      hxMin4 oldCol
+  have hEnd : x4 + (x2 - x5) = x2 - 1 := by omega
+  rw [hEnd] at hConcat
+  change
+    ((∑ x ∈ Finset.Icc xMin x4,
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)), wt x y) +
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)), wt x y)) +
+      Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => wt p.1 p.2) +
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+    ∑ x ∈ Finset.Icc xMin (x2 - 1), oldCol x
+  rw [show
+      (∑ x ∈ Finset.Icc xMin x4,
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)), wt x y) +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      ∑ x ∈ Finset.Icc xMin x4, oldCol x by
+        simpa [oldCol, wt] using hFirst,
+    show
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)), wt x y) +
+        Finset.sum
+          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+          (fun p : ℕ × ℕ => wt p.1 p.2) =
+      ∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x by
+        simpa [oldCol, wt] using hSuffix]
+  calc
+    (∑ x ∈ Finset.Icc xMin x4, oldCol x) +
+        (∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x) =
+      ∑ x ∈ Finset.Icc xMin (x2 - 1), oldCol x := by
+        simpa [hx5eq] using hConcat
+/--
 The first top-polygon strip and the advanced S3 tail exactly recover the
 old S3 columns through x₄.  This is the left-hand half of the top-loop
 telescoping identity, before adding the second strip and node band.
