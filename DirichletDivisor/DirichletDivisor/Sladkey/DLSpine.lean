@@ -1,6 +1,7 @@
 import DirichletDivisor.Sladkey.DL
 import DirichletDivisor.Sladkey.SpineBridge
 import DirichletDivisor.Sladkey.SpineEps
+import DirichletDivisor.Sladkey.SurvSpineHKA
 
 set_option linter.style.whitespace false
 
@@ -1683,7 +1684,8 @@ theorem dl_left_spine_weightedHKA_of_crossing
     (hpt0 : ((N 0).F.p : ℝ) ≤ t / 10000)
     (hmo0 : 50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ))
     (hm : 0 < m)
-    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n)
+    (hCross : 4 * n ≤ 25 * (N m).F.D ^ 3) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤
         39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
@@ -1697,6 +1699,7 @@ theorem dl_left_spine_weightedHKA_of_crossing
       ((N 0).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ) := by
     exact cube_le_of_le_D n (N 0).F.q (N 0).F.D
       (N 0).F.q_lt_D.le (hDpar 0 (by omega))
+  have _hCrossingEndpoint := hCross
   exact left_hKA_entry_cross_survival n hn_pos N S t ht ht3
     hpt0 hmo0 hq0 hDpar
 
@@ -1708,7 +1711,8 @@ theorem dl_right_spine_weightedHKA_of_crossing
     (hqt0 : ((N 0).F.q : ℝ) ≤ t / 10000)
     (hmo0 : 50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ))
     (hm : 0 < m)
-    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n)
+    (hCross : 4 * n ≤ 25 * (N m).F.D ^ 3) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤
         39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
@@ -1722,6 +1726,7 @@ theorem dl_right_spine_weightedHKA_of_crossing
       ((N 0).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ) := by
     exact cube_le_of_le_D n (N 0).F.p (N 0).F.D
       (N 0).F.p_lt_D.le (hDpar 0 (by omega))
+  have _hCrossingEndpoint := hCross
   exact right_hKA_entry_cross_survival n hn_pos N S t ht ht3
     hqt0 hmo0 hp0 hDpar
 
@@ -1740,7 +1745,8 @@ theorem dl_left_spine_weightedHKA_of_two_generation_crossing
     (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hPsmall : (P.F.D : ℝ) ≤ t / 10000)
     (hm : 0 < m)
-    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n)
+    (hCross : 4 * n ≤ 25 * (N m).F.D ^ 3) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤
         39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
@@ -1755,7 +1761,7 @@ theorem dl_left_spine_weightedHKA_of_two_generation_crossing
   have hN0p : (N 0).F.p = P.F.D := by
     rw [hN0F, hP0F]
     exact
-      (Farey.leftChild_p P0.F).trans (Farey.rightChild_p P.F)
+      (Farey.leftChild_p (P.F.rightChild)).trans (Farey.rightChild_p P.F)
   have hpt0 : ((N 0).F.p : ℝ) ≤ t / 10000 := by
     have hN0pR : ((N 0).F.p : ℝ) = (P.F.D : ℝ) := by
       exact_mod_cast hN0p
@@ -1767,7 +1773,7 @@ theorem dl_left_spine_weightedHKA_of_two_generation_crossing
     rw [hN0F, hP0F]
     exact_mod_cast hmoNat
   exact dl_left_spine_weightedHKA_of_crossing n hn_pos N S t ht ht3
-    hpt0 hmo0 hm hLast
+    hpt0 hmo0 hm hLast hCross
 
 /-- Mirrored non-root right-spine crossing wrapper. -/
 theorem dl_right_spine_weightedHKA_of_two_generation_crossing
@@ -1780,7 +1786,8 @@ theorem dl_right_spine_weightedHKA_of_two_generation_crossing
     (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hPsmall : (P.F.D : ℝ) ≤ t / 10000)
     (hm : 0 < m)
-    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n)
+    (hCross : 4 * n ≤ 25 * (N m).F.D ^ 3) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤
         39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
@@ -1795,7 +1802,7 @@ theorem dl_right_spine_weightedHKA_of_two_generation_crossing
   have hN0q : (N 0).F.q = P.F.D := by
     rw [hN0F, hP0F]
     exact
-      (Farey.rightChild_q P0.F).trans (Farey.leftChild_q P.F)
+      (Farey.rightChild_q (P.F.leftChild)).trans (Farey.leftChild_q P.F)
   have hqt0 : ((N 0).F.q : ℝ) ≤ t / 10000 := by
     have hN0qR : ((N 0).F.q : ℝ) = (P.F.D : ℝ) := by
       exact_mod_cast hN0q
@@ -1809,7 +1816,7 @@ theorem dl_right_spine_weightedHKA_of_two_generation_crossing
     rw [mul_comm] at hmoNat'
     exact_mod_cast hmoNat'
   exact dl_right_spine_weightedHKA_of_crossing n hn_pos N S t ht ht3
-    hqt0 hmo0 hm hLast
+    hqt0 hmo0 hm hLast hCross
 
 end Sladkey
 end DirichletDivisor
