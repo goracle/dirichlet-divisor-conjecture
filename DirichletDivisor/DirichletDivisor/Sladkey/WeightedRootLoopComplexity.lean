@@ -95,8 +95,9 @@ theorem rootLoopFinalS3Width_le_four_t
     exact rootLoop_head_range_emitted n Rhead t hn ht800
       (by simpa [Rhead] using hHeadSpec.2.1)
   have hRheadR : (Rhead : ℝ) ≤ (R : ℝ) := by exact_mod_cast hRhead
+  have hRplus : R ≤ R + 1 := by omega
   have hRplusR : (R : ℝ) ≤ ((R + 1 : ℕ) : ℝ) := by
-    exact_mod_cast (Nat.le_add_right R 1)
+    exact_mod_cast hRplus
   have hden : t / 11 ≤ ((R + 1 : ℕ) : ℝ) :=
     le_trans hHeadSpec.2.2.1 (hRheadR.trans hRplusR)
   have hdenPos : 0 < ((R + 1 : ℕ) : ℝ) := by
@@ -149,8 +150,13 @@ theorem weightedEvaluateDefaultOperationCount_lower :
   refine ⟨c, hc, N0, ?_⟩
   intro n hn
   have hRun := hN0 n hn
+  have hOuterNonneg :
+      0 ≤ (rootLoopXMin n : ℝ) +
+        (rootLoopLastRoot n (rootLoopXMin n) : ℝ) +
+        (rootLoopX2 n (rootLoopLastRoot n (rootLoopXMin n) + 1) : ℝ) + 6 := by
+    positivity
   unfold weightedEvaluateDefaultOperationCount
-  linarith
+  linarith [hOuterNonneg]
 
 /--
 The complete weighted algorithm has the same cubic-root-logarithmic
@@ -225,9 +231,14 @@ theorem weightedEvaluateDefaultOperationCount_theta_of_DL
     calc
       _ ≤ 8 * t := hOuter
       _ ≤ 8 * t * Real.log n := by nlinarith [ht, hlogn]
+  have hOuterNonneg :
+      0 ≤ (rootLoopXMin n : ℝ) +
+        (rootLoopLastRoot n (rootLoopXMin n) : ℝ) +
+        (rootLoopX2 n (rootLoopLastRoot n (rootLoopXMin n) + 1) : ℝ) + 6 := by
+    positivity
   constructor
   · unfold weightedEvaluateDefaultOperationCount
-    linarith [hRun.1]
+    linarith [hRun.1, hOuterNonneg]
   · unfold weightedEvaluateDefaultOperationCount
     linarith [hRun.2, hOuterLog]
 
