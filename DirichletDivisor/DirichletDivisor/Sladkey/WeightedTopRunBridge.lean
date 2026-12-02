@@ -107,15 +107,10 @@ theorem weightedTopStepExact_of_sqrtState_certificate
         (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node)) :
     weightedTopStepExact n xMin C a2 x2 y2 c2 := by
   rcases hstate with ⟨ha2, hx2root, hy2, hC2form⟩
-  have hMin4 : xMin ≤ Nat.sqrt (n / (a2 + 1)) := by
-    rw [← hx4root]
-    exact hxMin4
-  have h4lt : Nat.sqrt (n / (a2 + 1)) < Nat.sqrt n := by
-    rw [← hx4root]
-    exact hx4lt
   have hstop : ¬
       (Nat.sqrt (n / (a2 + 1)) ≤ xMin ∨
         Nat.sqrt (n / (a2 + 1)) ≥ Nat.sqrt n) := by
+    rw [← hx4root]
     omega
   have hRunStep :
       weightedTopM n xMin c2 a2 c4 c5 x5 +
