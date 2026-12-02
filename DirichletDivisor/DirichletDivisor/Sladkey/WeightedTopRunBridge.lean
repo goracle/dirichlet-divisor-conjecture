@@ -435,7 +435,6 @@ theorem mkRoot_weightedHKA
     ring
   have hq : ((mkRoot s w h c1 c2).F.q : ℝ) = (s : ℝ) := by
     rw [mkRoot_q]
-    push_cast
   have hKNat : (mkRoot s w h c1 c2).F.K = 2 * s + 1 := by
     simp [mkRoot, rootS, Farey.K]
     omega
@@ -445,6 +444,12 @@ theorem mkRoot_weightedHKA
     ring
   have hpPos : 0 < (s : ℝ) + 1 := by positivity
   have hqPos : 0 < (s : ℝ) := by exact_mod_cast hs0
+  have hpCoordPos : 0 < ((mkRoot s w h c1 c2).F.p : ℝ) := by
+    rw [hp]
+    exact hpPos
+  have hqCoordPos : 0 < ((mkRoot s w h c1 c2).F.q : ℝ) := by
+    rw [hq]
+    exact hqPos
   have hstq : (s : ℝ) ≤ t / 10000 := by linarith
   have hBp :
       10 * ((s : ℝ) + 1) ≤
@@ -479,14 +484,18 @@ theorem mkRoot_weightedHKA
       _ ≤ (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
             nlinarith [hBp]
-  · calc
+  · have hAp' := hAp
+    rw [← hp] at hAp'
+    calc
       3 = (3 * ((mkRoot s w h c1 c2).F.p : ℝ)) /
-            ((mkRoot s w h c1 c2).F.p : ℝ) := by field_simp
+            ((mkRoot s w h c1 c2).F.p : ℝ) := by
+              field_simp [hpCoordPos.ne']
+              ring
       _ <
           ((4 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n))) /
               ((mkRoot s w h c1 c2).F.p : ℝ) :=
-        div_lt_div_of_pos_right hAp hpPos
+        div_lt_div_of_pos_right hAp' hpCoordPos
       _ = (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
             ((mkRoot s w h c1 c2).F.p : ℝ)) := by ring
@@ -496,14 +505,18 @@ theorem mkRoot_weightedHKA
       _ ≤ (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
             nlinarith [hBq]
-  · calc
+  · have hAq' := hAq
+    rw [← hq] at hAq'
+    calc
       3 = (3 * ((mkRoot s w h c1 c2).F.q : ℝ)) /
-            ((mkRoot s w h c1 c2).F.q : ℝ) := by field_simp
+            ((mkRoot s w h c1 c2).F.q : ℝ) := by
+              field_simp [hqCoordPos.ne']
+              ring
       _ <
           ((4 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n))) /
               ((mkRoot s w h c1 c2).F.q : ℝ) :=
-        div_lt_div_of_pos_right hAq hqPos
+        div_lt_div_of_pos_right hAq' hqCoordPos
       _ = (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
             ((mkRoot s w h c1 c2).F.q : ℝ)) := by ring
