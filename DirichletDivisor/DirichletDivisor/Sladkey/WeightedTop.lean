@@ -3636,15 +3636,17 @@ theorem weightedTopNodeHyperbolaBand_sum_eq_nat
     rcases Finset.mem_filter.mp hq with ⟨hbox, hcond⟩
     rcases Finset.mem_product.mp hbox with ⟨hxbox, hybox⟩
     rcases hcond with ⟨hOldLo, hNewLo, hxy⟩
-    refine ⟨((q.1 : ℕ) : ℤ, (q.2 : ℕ) : ℤ), ?_, ?_⟩
+    refine ⟨((q.1 : ℤ), (q.2 : ℤ)), ?_, ?_⟩
     · apply Finset.mem_filter.mpr
       refine ⟨Finset.mem_product.mpr ?_, ?_⟩
-      · exact ⟨Finset.mem_Icc.mpr ?_, Finset.mem_Icc.mpr ?_⟩
+      · refine ⟨Finset.mem_Icc.mpr ?_, Finset.mem_Icc.mpr ?_⟩
+        · exact_mod_cast (Finset.mem_Icc.mp hxbox)
+        · exact_mod_cast (Finset.mem_Icc.mp hybox)
       · refine ⟨?_, ?_, ?_⟩
-        · have hOldBound : a2 * q.1 ≤ c2 := by
-            have hxle : q.1 ≤ x2 := by
-              have := (Finset.mem_Icc.mp hxbox).2
-              omega
+        · have hxle : q.1 ≤ x2 := by
+            have hxhi := (Finset.mem_Icc.mp hxbox).2
+            omega
+          have hOldBound : a2 * q.1 ≤ c2 := by
             have hmul : a2 * q.1 ≤ a2 * x2 :=
               Nat.mul_le_mul_left a2 hxle
             rw [hC2form]
@@ -3656,14 +3658,28 @@ theorem weightedTopNodeHyperbolaBand_sum_eq_nat
             push_cast
             ring
           have hz : ((c2 - a2 * q.1 + 1 : ℕ) : ℤ) ≤
-              (q.2 : ℤ) := by exact_mod_cast hOldLo
+              (q.2 : ℤ) := by
+            exact_mod_cast hOldLo
           rw [hOldCast] at hz
           exact hz
         · exact hNewLo
         · exact_mod_cast hxy
-      · · exact Finset.mem_Icc.mpr ?_
-         · exact Finset.mem_Icc.mpr ?_
     · simp
+  refine Finset.sum_bij
+    (fun p (_hp : p ∈ weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5) =>
+      (p.1.toNat, p.2.toNat))
+    hmap hinj hsurj ?_
+  intro p hp
+  rcases Finset.mem_filter.mp hp with ⟨hbox, _⟩
+  rcases Finset.mem_product.mp hbox with ⟨hxbox, hybox⟩
+  have hx0 : 0 ≤ p.1 := by
+    have := (Finset.mem_Icc.mp hxbox).1
+    omega
+  have hy0 : 0 ≤ p.2 := by
+    have := (Finset.mem_Icc.mp hybox).1
+    omega
+  simp [Int.toNat_of_nonneg hx0, Int.toNat_of_nonneg hy0]
+
 /--
 The exact telescoping obligation for one active top-loop iteration.
 
