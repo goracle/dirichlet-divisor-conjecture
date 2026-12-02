@@ -1259,6 +1259,61 @@ theorem weightedRunCertificate_branch_from_parent
 
 
 /--
+Parent-entry branch constructor with automatic extraction of the *current*
+node's tangent coordinates. The ancestor split remains explicit because it
+identifies the two spine heads; the current split is read from `step`.
+-/
+theorem weightedRunCertificate_branch_from_parent_auto
+    (n C fuel : ℕ) (N2 N L R : Node)
+    (hInv : WeightedRunInvariant n N)
+    (k : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
+    (hκ : 25 * (N2.F.D : ℝ) ≤
+      Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+    (uR vR4 vR5 : ℕ) (huR : 0 < uR) (hvR4 : 0 < vR4)
+    (hRawR : uR + N2.c1 = N2.u4Raw n)
+    (hV4R : (N2.Vfloor n uR).toNat = vR4)
+    (hV5R : (N2.Vfloor n (uR + 1)).toNat = vR5)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL0 : NL 0 = N2.child2 (uR + 1 + vR5) vR5)
+    (hNR0 : NR 0 = N2.child1 uR (uR + vR4))
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (hLeft : WeightedRunCertificate n C fuel L)
+    (hRight : WeightedRunCertificate n C fuel R) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  rcases step_branch_splitCoordinates n C N L R k hstep with
+    ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w, hu4raw, hV4, hV5⟩
+  exact weightedRunCertificate_branch_from_parent
+    n C fuel N2 N L R hInv k hstep hn hI2 hp2 hκ
+    uR vR4 vR5 huR hvR4 hRawR hV4R hV5R
+    NL NR mL mR jL jR SL SR hNL0 hNR0 hNL hjL hNR hjR
+    hBoxLPost hBoxRPost hKL hAL hKR hAR
+    u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+    hLeft hRight
+
+
+/--
 The weighted recursion is exact for every certified finite recursion tree.
 This isolates the remaining global work to constructing the local certificates:
 outside-edge facts at leaves and the spine-derived branch partition.
