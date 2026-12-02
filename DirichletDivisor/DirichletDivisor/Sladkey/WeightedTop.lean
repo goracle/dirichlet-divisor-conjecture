@@ -2865,6 +2865,109 @@ def weightedTopLoop (n xMin C : ℕ) :
           weightedTopLoop n xMin C fuel a1 x4 y4 c4
 
 /--
+The exact telescoping obligation for one active top-loop iteration.
+
+The state transition is the one in the Python implementation:
+`(a₂,x₂,y₂,c₂) ↦ (a₂+1,x₄,y₄,c₄)`.  This proposition says that the
+polygon contribution and the weighted SR node contribution account for
+precisely the loss in the residual S3 region.  The stopping case is
+vacuous; no geometric assumptions are hidden in the definition.
+-/
+def weightedTopStepExact
+    (n xMin C a2 x2 y2 c2 : ℕ) : Prop :=
+  let a1 := a2 + 1
+  let xMax := Nat.sqrt n
+  let x4 := Nat.sqrt (n / a1)
+  if x4 ≤ xMin ∨ x4 ≥ xMax then
+    True
+  else
+    let y4 := n / x4
+    let c4 := a1 * x4 + y4
+    let x5 := x4 + 1
+    let y5 := n / x5
+    let c5 := a1 * x5 + y5
+    let w := a1 * x2 + y2 - c5
+    let h := a2 * x5 + y5 - c2
+    let F : Farey := ⟨a1, 1, a2, 1, by omega⟩
+    let N : Node := ⟨w, h, c5, c2, F⟩
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        weightedRun n C (Nat.sqrt n) N +
+        weightedS3 n xMin x4 a1 y4 =
+      weightedS3 n xMin x2 a2 y2
+
+/--
+If every active top-loop step satisfies the residual-difference identity,
+then the complete finite loop telescopes to the final S3 tail.  This is the
+induction theorem that turns the local geometric partition into correctness
+of the top-level recursion.
+-/
+theorem weightedTopLoop_eq_weightedS3_of_stepExact
+    (n xMin C : ℕ)
+    (hstep : ∀ a2 x2 y2 c2,
+      weightedTopStepExact n xMin C a2 x2 y2 c2) :
+    ∀ fuel a2 x2 y2 c2,
+      weightedTopLoop n xMin C fuel a2 x2 y2 c2 =
+        weightedS3 n xMin x2 a2 y2 := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro a2 x2 y2 c2
+      rfl
+  | succ fuel ih =>
+      intro a2 x2 y2 c2
+      rw [weightedTopLoop]
+      dsimp only
+      by_cases hstop :
+          Nat.sqrt (n / (a2 + 1)) ≤ xMin ∨
+            Nat.sqrt (n / (a2 + 1)) ≥ Nat.sqrt n
+      · simp [hstop]
+      · rw [if_neg hstop]
+        calc
+          weightedTopM n xMin c2 a2
+              (a2 + 1) * Nat.sqrt (n / (a2 + 1)) +
+              n / Nat.sqrt (n / (a2 + 1))
+              ((Nat.sqrt (n / (a2 + 1))) + 1) +
+              weightedRun n C (Nat.sqrt n)
+                ⟨(a2 + 1) * x2 + y2 -
+                    ((a2 + 1) *
+                      (Nat.sqrt (n / (a2 + 1)) + 1) +
+                      n / (Nat.sqrt (n / (a2 + 1) + 1))),
+                  a2 * (Nat.sqrt (n / (a2 + 1)) + 1) +
+                    n / (Nat.sqrt (n / (a2 + 1) + 1)) - c2,
+                  (a2 + 1) *
+                    (Nat.sqrt (n / (a2 + 1)) + 1) +
+                    n / (Nat.sqrt (n / (a2 + 1) + 1)),
+                  c2,
+                  ⟨a2 + 1, 1, a2, 1, by omega⟩⟩ +
+              weightedTopLoop n xMin C fuel
+                (a2 + 1) (Nat.sqrt (n / (a2 + 1)))
+                (n / Nat.sqrt (n / (a2 + 1)))
+                ((a2 + 1) * Nat.sqrt (n / (a2 + 1)) +
+                  n / Nat.sqrt (n / (a2 + 1))) =
+            weightedTopM n xMin c2 a2
+                (a2 + 1) * Nat.sqrt (n / (a2 + 1)) +
+                n / Nat.sqrt (n / (a2 + 1))
+                ((Nat.sqrt (n / (a2 + 1))) + 1) +
+              weightedRun n C (Nat.sqrt n)
+                ⟨(a2 + 1) * x2 + y2 -
+                    ((a2 + 1) *
+                      (Nat.sqrt (n / (a2 + 1)) + 1) +
+                      n / (Nat.sqrt (n / (a2 + 1) + 1))),
+                  a2 * (Nat.sqrt (n / (a2 + 1)) + 1) +
+                    n / (Nat.sqrt (n / (a2 + 1) + 1)) - c2,
+                  (a2 + 1) *
+                    (Nat.sqrt (n / (a2 + 1)) + 1) +
+                    n / (Nat.sqrt (n / (a2 + 1) + 1)),
+                  c2,
+                  ⟨a2 + 1, 1, a2, 1, by omega⟩⟩ +
+              weightedS3 n xMin (Nat.sqrt (n / (a2 + 1)))
+                (a2 + 1) (n / Nat.sqrt (n / (a2 + 1))) := by
+              rw [ih]
+          _ = weightedS3 n xMin x2 a2 y2 := by
+              simpa [weightedTopStepExact, hstop] using
+                hstep a2 x2 y2 c2
+
+/--
 The complete weighted half-region algorithm, with the Python parameters
 `C1` and `C2` exposed.  The top-level loop receives `n+1` fuel; its
 candidate parameter increases from (a₂=1), and once (a₂≥n) the next
