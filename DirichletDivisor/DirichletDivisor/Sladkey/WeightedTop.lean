@@ -5703,6 +5703,182 @@ theorem weightedTopM_add_weightedTopNodeRegion_eq_productDecomposition
       hW hH hWpos hHpos]
 
 
+/--
+The square-root tangent geometry turns the finite S3 telescope into the
+actual one-step identity with the exact weighted region of the top node.
+The remaining interval-order input is c₄-c₂ ≤ x₂; this ensures that the
+first M-strip's old-line subtraction is nonnegative throughout its range.
+-/
+theorem weightedTopNodeStep_eq_of_sqrt
+    (n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5 : ℕ)
+    (ha2 : 0 < a2)
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin ≤ x4)
+    (hx4x2 : x4 ≤ x2)
+    (hx2root : x2 = Nat.sqrt (n / a2))
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
+    (hx5eq : x5 = x4 + 1)
+    (hx4c4 : x4 + 1 ≤ c4 - c2)
+    (hcross4x2 : c4 - c2 ≤ x2)
+    (hx5cross : x5 < c5 - c2)
+    (hcrossx2 : c5 - c2 ≤ x2)
+    (hy2 : y2 = n / x2)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5) :
+    let F : Farey := ⟨a2 + 1, 1, a2, 1, by omega⟩
+    let N : Node :=
+      ⟨(a2 + 1) * x2 + y2 - c5,
+        a2 * x5 + y5 - c2, c5, c2, F⟩
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        Node.weightedRegionSpec n N +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      weightedS3 n xMin x2 a2 y2 := by
+  classical
+  let F : Farey := ⟨a2 + 1, 1, a2, 1, by omega⟩
+  let N : Node :=
+    ⟨(a2 + 1) * x2 + y2 - c5,
+      a2 * x5 + y5 - c2, c5, c2, F⟩
+  have hx5pos : 0 < x5 := by rw [hx5eq]; omega
+  have hxMinX5 : xMin < x5 := by rw [hx5eq]; omega
+  have hx5c4 : x5 ≤ c4 - c2 := by rw [hx5eq]; exact hx4c4
+  have hx5c5 : x5 ≤ c5 - c2 := by omega
+  have hx5x2 : x5 ≤ x2 := by omega
+
+  have hbase4 :
+      ∀ x ∈ Finset.Icc xMin (c4 - c2 - 1), a2 * x ≤ c2 := by
+    intro x hx
+    have hxle : x ≤ x2 := by omega
+    calc
+      a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
+      _ ≤ c2 := by rw [hC2form]; omega
+
+  have hbase5 :
+      ∀ x ∈ Finset.Icc x5 (c5 - c2 - 1), a2 * x ≤ c2 := by
+    intro x hx
+    have hxle : x ≤ x2 := by omega
+    calc
+      a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
+      _ ≤ c2 := by rw [hC2form]; omega
+
+  have hF1 : N.F.a1 = a2 + 1 := rfl
+  have hF2 : N.F.a2 = a2 := rfl
+  have hB1 : N.F.b1 = 1 := rfl
+  have hB2 : N.F.b2 = 1 := rfl
+  have hC1 : N.c1 = c5 := rfl
+  have hC2 : N.c2 = c2 := rfl
+  have hW : N.w = (a2 + 1) * x2 + y2 - c5 := rfl
+  have hH : N.h = a2 * x5 + y5 - c2 := rfl
+
+  have hsumC2 : c2 + x2 = (a2 + 1) * x2 + y2 := by
+    rw [hC2form]
+    ring
+  have hWpos : c5 ≤ (a2 + 1) * x2 + y2 := by
+    have hle : c5 ≤ c2 + x2 := by omega
+    rw [← hsumC2]
+    exact hle
+
+  have hsumC5 : c5 = a2 * x5 + x5 + y5 := by
+    rw [hC5form]
+    ring
+  have hHpos : c2 ≤ a2 * x5 + y5 := by
+    have hle : c2 + x5 ≤ c5 := by omega
+    rw [hsumC5] at hle
+    omega
+
+  have hNodeDecomp :=
+    weightedTopM_add_weightedTopNodeRegion_eq_productDecomposition
+      n xMin N a2 x2 y2 y5 c2 c4 c5 x5
+      hxMin hxMinX5 hx5c4 hx5c5 hbase4 hbase5
+      hF1 hF2 hB1 hB2 hC1 hC2 hC2form hC5form
+      hW hH hWpos hHpos
+
+  have hx5root : x5 = Nat.sqrt (n / (a2 + 1)) + 1 := by
+    rw [hx5eq, hx4root]
+  have hBandSet :=
+    weightedTopNodeProductBand_eq_hyperbolaBand_of_sqrt
+      n a2 x2 y2 x5 y5 c2 c5
+      ha2 hx2root hy2 hx5root hy5 hx5x2
+  have hBandSum :
+      Finset.sum
+          (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5)
+          (fun p : ℤ × ℤ => (n : ℤ) + 1 - p.1 * p.2) =
+        Finset.sum
+          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+          (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) := by
+    calc
+      _ = Finset.sum
+          (weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5)
+          (fun p : ℤ × ℤ => (n : ℤ) + 1 - p.1 * p.2) := by
+            rw [hBandSet]
+      _ = _ :=
+        weightedTopNodeHyperbolaBand_sum_eq_nat
+          n a2 x2 x5 c2 c5 y2 hC2form
+
+  have hNodeDecompNat :
+      weightedTopM n xMin c2 a2 c4 c5 x5 +
+          Node.weightedRegionSpec n N =
+        (∑ x ∈ Finset.Icc xMin x4,
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (c4 - c2 - x)),
+            ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+        (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (c5 - c2 - x)),
+            ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+        Finset.sum
+          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+          (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) := by
+    have hfirst : x5 - 1 = x4 := by omega
+    calc
+      _ =
+        (∑ x ∈ Finset.Icc xMin (x5 - 1),
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (c4 - c2 - x)),
+            ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+        (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (c5 - c2 - x)),
+            ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+        Finset.sum
+          (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5)
+          (fun p : ℤ × ℤ => (n : ℤ) + 1 - p.1 * p.2) := hNodeDecomp
+      _ = _ := by rw [hfirst, hBandSum]
+
+  have hLocal :=
+    weightedTopLocalS3Telescope_of_sqrt
+      n xMin x2 x4 x5 a2 y2 y4 y5 c2 c4 c5
+      hxMin hxMin4 hx4x2 hx5eq hx4root hx4c4
+      hx5cross hcrossx2 hC2form hC4form hC5form hy4 hy5
+
+  change
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        Node.weightedRegionSpec n N +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      weightedS3 n xMin x2 a2 y2
+  calc
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        Node.weightedRegionSpec n N +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      ((∑ x ∈ Finset.Icc xMin x4,
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (c4 - c2 - x)),
+            ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+        (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (c5 - c2 - x)),
+            ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+        Finset.sum
+          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+          (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ))) +
+        weightedS3 n xMin x4 (a2 + 1) y4 := by
+          rw [hNodeDecompNat]
+    _ = weightedS3 n xMin x2 a2 y2 := by
+          exact hLocal
+
+
 
 /--
 Base case for the top-level recursion: with zero loop fuel, the terminal
