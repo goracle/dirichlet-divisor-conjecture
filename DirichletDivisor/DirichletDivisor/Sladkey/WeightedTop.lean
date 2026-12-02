@@ -2283,6 +2283,126 @@ def weightedTopNodeHyperbolaBand
       (c5 : ℤ) - ((a2 : ℤ) + 1) * p.1 + 1 ≤ p.2 ∧
       p.1 * p.2 ≤ (n : ℤ))
 
+/--
+The least natural y-coordinate satisfying both lower tangent inequalities
+at a fixed x.  The Int.toNat handles the case where the new line lies below
+zero; the old line is already nonnegative on the top-node x-range.
+-/
+def weightedTopNodeHyperbolaLower
+    (a2 c2 c5 x : ℕ) : ℕ :=
+  (max ((c2 - a2 * x : ℕ) : ℤ)
+    ((c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ))).toNat
+
+/-- The lower endpoint is exactly the conjunction of the two tangent bounds. -/
+private theorem weightedTopNodeHyperbolaLower_spec
+    (a2 c2 c5 x y : ℕ) (hOldBound : a2 * x ≤ c2) :
+    weightedTopNodeHyperbolaLower a2 c2 c5 x + 1 ≤ y ↔
+      c2 - a2 * x + 1 ≤ y ∧
+        (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤ (y : ℤ) := by
+  let oldZ : ℤ := ((c2 - a2 * x : ℕ) : ℤ)
+  let newZ : ℤ := (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ)
+  have hOldCast : oldZ =
+      (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) := by
+    dsimp [oldZ]
+    rw [Nat.cast_sub hOldBound]
+    push_cast
+    ring
+  have hOldPlusCast :
+      ((c2 - a2 * x + 1 : ℕ) : ℤ) = oldZ + 1 := by
+    rw [Nat.cast_add, hOldCast]
+    rfl
+  have hmaxNonneg : 0 ≤ max oldZ newZ :=
+    le_trans (by positivity) (le_max_left oldZ newZ)
+  have hLowerCast :
+      (weightedTopNodeHyperbolaLower a2 c2 c5 x : ℤ) =
+        max oldZ newZ := by
+    change ((max oldZ newZ).toNat : ℤ) = max oldZ newZ
+    exact Int.toNat_of_nonneg hmaxNonneg
+  have hLowerPlusCast :
+      ((weightedTopNodeHyperbolaLower a2 c2 c5 x + 1 : ℕ) : ℤ) =
+        max oldZ newZ + 1 := by
+    rw [Nat.cast_add, hLowerCast]
+    rfl
+  constructor
+  · intro h
+    have hMax : max oldZ newZ + 1 ≤ (y : ℤ) := by
+      have h' : ((weightedTopNodeHyperbolaLower a2 c2 c5 x + 1 : ℕ) : ℤ) ≤
+          (y : ℤ) := by exact_mod_cast h
+      rw [hLowerPlusCast] at h'
+      exact h'
+    constructor
+    · have hOld : oldZ + 1 ≤ (y : ℤ) :=
+        (add_le_add_right (le_max_left oldZ newZ) 1).trans hMax
+      have hOld' : ((c2 - a2 * x + 1 : ℕ) : ℤ) ≤ (y : ℤ) := by
+        rw [hOldPlusCast]
+        exact hOld
+      exact_mod_cast hOld'
+    · exact (add_le_add_right (le_max_right oldZ newZ) 1).trans hMax
+  · rintro ⟨hOld, hNew⟩
+    have hOldZ : oldZ + 1 ≤ (y : ℤ) := by
+      have h' : ((c2 - a2 * x + 1 : ℕ) : ℤ) ≤ (y : ℤ) := by
+        exact_mod_cast hOld
+      rw [hOldPlusCast] at h'
+      exact h'
+    have hMax : max oldZ newZ + 1 ≤ (y : ℤ) := by
+      have hOld' : oldZ ≤ (y : ℤ) - 1 := by omega
+      have hNew' : newZ ≤ (y : ℤ) - 1 := by omega
+      have hle := max_le_iff.mpr ⟨hOld', hNew'⟩
+      omega
+    have hNat : ((weightedTopNodeHyperbolaLower a2 c2 c5 x + 1 : ℕ) : ℤ) ≤
+        (y : ℤ) := by
+      rw [hLowerPlusCast]
+      exact hMax
+    exact_mod_cast hNat
+
+/--
+At fixed x, the filtered y-column is precisely the interval from the
+maximum of the two lower tangent bounds plus one through floor(n/x).
+-/
+private theorem weightedTopNodeHyperbolaBandNat_column_sum
+    (n a2 x c2 c5 : ℕ)
+    (hx : 0 < x) (hOldBound : a2 * x ≤ c2) :
+    (∑ y ∈ Finset.Icc (1 : ℕ) n,
+      if c2 - a2 * x + 1 ≤ y ∧
+          (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤ (y : ℤ) ∧
+          x * y ≤ n then
+        (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)
+      else 0) =
+      ∑ y ∈ Finset.Icc
+          (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x),
+        (n : ℤ) + 1 - (x : ℤ) * (y : ℤ) := by
+  classical
+  have hset :
+      (Finset.Icc (1 : ℕ) n).filter
+          (fun y =>
+            c2 - a2 * x + 1 ≤ y ∧
+              (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤ (y : ℤ) ∧
+              x * y ≤ n) =
+        Finset.Icc (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1)
+          (n / x) := by
+    ext y
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · rintro ⟨⟨hylo, hyhi⟩, hOld, hNew, hxy⟩
+      have hLower :=
+        (weightedTopNodeHyperbolaLower_spec a2 c2 c5 x y hOldBound).2
+          ⟨hOld, hNew⟩
+      have hUpper : y ≤ n / x := by
+        apply (Nat.le_div_iff_mul_le hx).2
+        simpa [Nat.mul_comm] using hxy
+      exact ⟨hLower, hUpper⟩
+    · rintro ⟨hLower, hUpper⟩
+      have hylo : 1 ≤ y := by omega
+      have hyhi : y ≤ n := by
+        exact le_trans hUpper (Nat.div_le_self n x)
+      have hxy : x * y ≤ n := by
+        have h := (Nat.le_div_iff_mul_le hx).1 hUpper
+        simpa [Nat.mul_comm] using h
+      rcases (weightedTopNodeHyperbolaLower_spec a2 c2 c5 x y
+        hOldBound).1 hLower with ⟨hOld, hNew⟩
+      exact ⟨⟨hylo, hyhi⟩, hOld, hNew, hxy⟩
+  rw [← Finset.sum_filter, hset]
+
 /-- The same tangent-band region expressed in natural product coordinates. -/
 def weightedTopNodeHyperbolaBandNat
     (n a2 x2 x5 c2 c5 : ℕ) : Finset (ℕ × ℕ) :=
