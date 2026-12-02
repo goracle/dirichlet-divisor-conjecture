@@ -109,5 +109,240 @@ theorem weightedHalfRegion_eq_sqrtHalfRegion_of_stepExact
       n xMin 10 hn hxMin hxMinMax (by simpa [xMin] using hstep)
   simpa [weightedHalfRegion, xMin, hn0] using hInit
 
+
+/-!
+## Square-root reflection of the full product-pair region
+
+The half-region used by the algorithm is not the upper-triangular half
+(x ≤ y).  It is the set of pairs whose first coordinate is at most
+⌊√n⌋.  Its transpose is the corresponding second-coordinate half, and
+their intersection is the square box.  This gives the exact reflection
+identity needed by `weightedEvaluate`.
+-/
+
+/-- Product pairs with first coordinate at most the square-root cutoff. -/
+def weightedRootHalfPairs (n : ℕ) : Finset (ℕ × ℕ) :=
+  (weightedPairSet n).filter (fun p => p.1 ≤ Nat.sqrt n)
+
+/-- The square box contained in both square-root halves. -/
+def weightedRootSquarePairs (n : ℕ) : Finset (ℕ × ℕ) :=
+  Finset.Icc 1 (Nat.sqrt n) ×ˢ Finset.Icc 1 (Nat.sqrt n)
+
+/-- Weighted sum over the first-coordinate square-root half. -/
+def weightedRootHalfPairTarget (n : ℕ) : ℝ :=
+  ∑ p ∈ weightedRootHalfPairs n, ((n + 1 : ℝ) - (p.1 : ℝ) * p.2)
+
+/-- The same first-coordinate half, written as the nested hyperbola sum. -/
+def weightedRootHalfNestedTarget (n : ℕ) : ℝ :=
+  ∑ x ∈ Finset.Icc 1 (Nat.sqrt n),
+    ∑ y ∈ Finset.Icc 1 (n / x),
+      ((n + 1 : ℝ) - (x : ℝ) * y)
+
+/-- Weighted sum over the square box, which is the overlap of the two halves. -/
+def weightedRootSquareTarget (n : ℕ) : ℝ :=
+  ∑ x ∈ Finset.Icc 1 (Nat.sqrt n),
+    ∑ y ∈ Finset.Icc 1 (Nat.sqrt n),
+      ((n + 1 : ℝ) - (x : ℝ) * y)
+
+/--
+The first-coordinate half pair set is exactly the sigma set described by
+x ≤ √n and y ≤ n/x.
+-/
+theorem weightedRootHalfPairs_eq_sigma (n : ℕ) :
+    weightedRootHalfPairs n =
+      (Finset.Icc 1 (Nat.sqrt n)).sigma
+        (fun x => Finset.Icc 1 (n / x)) := by
+  classical
+  let S := weightedPairSet n
+  have hSmem (p : ℕ × ℕ) :
+      p ∈ S ↔
+        1 ≤ p.1 ∧ p.1 ≤ n ∧ 1 ≤ p.2 ∧ p.2 ≤ n ∧ p.1 * p.2 ≤ n := by
+    simp [S, weightedPairSet, Finset.mem_filter, Finset.mem_product,
+      Finset.mem_Icc]
+  ext p
+  constructor
+  · intro hp
+    have hp' : p ∈ S ∧ p.1 ≤ Nat.sqrt n := by
+      simpa [weightedRootHalfPairs, S] using hp
+    rcases hp' with ⟨hpS, hpx⟩
+    rcases (hSmem p).1 hpS with ⟨hx1, -, hy1, -, hprod⟩
+    have hydiv : p.2 ≤ n / p.1 :=
+      (Nat.le_div_iff_mul_le hx1).2 (by simpa [Nat.mul_comm] using hprod)
+    exact Finset.mem_sigma.mpr
+      ⟨Finset.mem_Icc.mpr ⟨hx1, hpx⟩,
+        Finset.mem_Icc.mpr ⟨hy1, hydiv⟩⟩
+  · intro hp
+    rcases Finset.mem_sigma.mp hp with ⟨hpx, hpy⟩
+    rcases Finset.mem_Icc.mp hpx with ⟨hx1, hxroot⟩
+    rcases Finset.mem_Icc.mp hpy with ⟨hy1, hydiv⟩
+    have hxn : p.1 ≤ n := hxroot.trans (Nat.sqrt_le_self n)
+    have hyn : p.2 ≤ n := hydiv.trans (Nat.div_le_self n p.1)
+    have hprod : p.1 * p.2 ≤ n := by
+      have h := (Nat.le_div_iff_mul_le hx1).1 hydiv
+      simpa [Nat.mul_comm] using h
+    have hpS : p ∈ S := (hSmem p).2 ⟨hx1, hxn, hy1, hyn, hprod⟩
+    simpa [weightedRootHalfPairs, S] using
+      (Finset.mem_filter.mpr ⟨hpS, hxroot⟩)
+
+/-- Rewrite the half-pair sum as the nested square-root hyperbola sum. -/
+theorem weightedRootHalfPairTarget_eq_nested (n : ℕ) :
+    weightedRootHalfPairTarget n = weightedRootHalfNestedTarget n := by
+  classical
+  unfold weightedRootHalfPairTarget weightedRootHalfNestedTarget
+  rw [weightedRootHalfPairs_eq_sigma]
+  rw [Finset.sum_sigma']
+
+/-- The square-box pair sum is the corresponding nested square sum. -/
+theorem weightedRootSquarePairs_sum (n : ℕ) :
+    (∑ p ∈ weightedRootSquarePairs n,
+      ((n + 1 : ℝ) - (p.1 : ℝ) * p.2)) =
+      weightedRootSquareTarget n := by
+  simp [weightedRootSquarePairs, weightedRootSquareTarget, Finset.sum_product]
+
+/--
+The full product-pair target is twice the first-coordinate square-root
+half, minus the square-box overlap.  This is the exact two-dimensional
+inclusion-exclusion identity behind the algorithm's final reflection.
+-/
+theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
+    weightedPairTarget n =
+      2 * weightedRootHalfPairTarget n - weightedRootSquareTarget n := by
+  classical
+  let S := weightedPairSet n
+  let A := weightedRootHalfPairs n
+  let B := S.filter (fun p => p.2 ≤ Nat.sqrt n)
+  let I := A ∩ B
+  let D := B \ A
+  let f : ℕ × ℕ → ℝ := fun p => ((n + 1 : ℝ) - (p.1 : ℝ) * p.2)
+  have hSmem (p : ℕ × ℕ) :
+      p ∈ S ↔
+        1 ≤ p.1 ∧ p.1 ≤ n ∧ 1 ≤ p.2 ∧ p.2 ≤ n ∧ p.1 * p.2 ≤ n := by
+    simp [S, weightedPairSet, Finset.mem_filter, Finset.mem_product,
+      Finset.mem_Icc]
+  have hAmem (p : ℕ × ℕ) :
+      p ∈ A ↔ p ∈ S ∧ p.1 ≤ Nat.sqrt n := by
+    simp [A, weightedRootHalfPairs]
+  have hBmem (p : ℕ × ℕ) :
+      p ∈ B ↔ p ∈ S ∧ p.2 ≤ Nat.sqrt n := by
+    simp [B, Finset.mem_filter]
+  have hCover : S = A ∪ B := by
+    ext p
+    rw [Finset.mem_union, hAmem, hBmem]
+    constructor
+    · intro hpS
+      by_cases hx : p.1 ≤ Nat.sqrt n
+      · exact Or.inl ⟨hpS, hx⟩
+      · right
+        have hx' : Nat.sqrt n + 1 ≤ p.1 := by omega
+        have hy : p.2 ≤ Nat.sqrt n := by
+          by_contra hy
+          have hy' : Nat.sqrt n + 1 ≤ p.2 := by omega
+          obtain ⟨_, _, _, _, hprod⟩ := (hSmem p).1 hpS
+          have hprod' : (Nat.sqrt n + 1) * (Nat.sqrt n + 1) ≤ p.1 * p.2 :=
+            Nat.mul_le_mul hx' hy'
+          have hroot : n < (Nat.sqrt n + 1) * (Nat.sqrt n + 1) := by
+            simpa using Nat.lt_succ_sqrt n
+          omega
+        exact Or.inr ⟨hpS, hy⟩
+    · rintro (⟨hpS, _⟩ | ⟨hpS, _⟩)
+      · exact hpS
+      · exact hpS
+  have hSwap (p : ℕ × ℕ) : p ∈ S ↔ p.swap ∈ S := by
+    rw [hSmem p, hSmem p.swap]
+    simp only [Prod.fst_swap, Prod.snd_swap]
+    constructor
+    · rintro ⟨hx1, hxn, hy1, hyn, hprod⟩
+      exact ⟨hy1, hyn, hx1, hxn, by simpa [Nat.mul_comm] using hprod⟩
+    · rintro ⟨hy1, hyn, hx1, hxn, hprod⟩
+      exact ⟨hx1, hxn, hy1, hyn, by simpa [Nat.mul_comm] using hprod⟩
+  have hBsum :
+      (∑ p ∈ B, f p) = ∑ p ∈ A, f p := by
+    change
+      (∑ p ∈ S.filter (fun p => p.2 ≤ Nat.sqrt n), f p) =
+        ∑ p ∈ S.filter (fun p => p.1 ≤ Nat.sqrt n), f p
+    refine Finset.sum_nbij' Prod.swap Prod.swap ?_ ?_ ?_ ?_ ?_
+    · intro p hp
+      rw [Finset.mem_filter] at hp ⊢
+      exact ⟨(hSwap p).mp hp.1, by simpa [Prod.swap] using hp.2⟩
+    · intro p hp
+      rw [Finset.mem_filter] at hp ⊢
+      exact ⟨(hSwap p).mp hp.1, by simpa [Prod.swap] using hp.2⟩
+    · intro p hp
+      exact Prod.swap_swap p
+    · intro p hp
+      exact Prod.swap_swap p
+    · intro p hp
+      simp [f, Prod.swap, Nat.cast_mul, Nat.mul_comm]
+  have hInter : I = weightedRootSquarePairs n := by
+    ext p
+    rw [Finset.mem_inter, hAmem, hBmem]
+    simp only [weightedRootSquarePairs, Finset.mem_product,
+      Finset.mem_Icc]
+    constructor
+    · rintro ⟨⟨hpS, hx⟩, hy⟩
+      rcases (hSmem p).1 hpS with ⟨hx1, -, hy1, -, -⟩
+      exact ⟨⟨hx1, hx⟩, ⟨hy1, hy⟩⟩
+    · rintro ⟨⟨hx1, hx⟩, ⟨hy1, hy⟩⟩
+      have hxn : p.1 ≤ n := hx.trans (Nat.sqrt_le_self n)
+      have hyn : p.2 ≤ n := hy.trans (Nat.sqrt_le_self n)
+      have hprod : p.1 * p.2 ≤ n :=
+        (Nat.mul_le_mul hx hy).trans (Nat.sqrt_le n)
+      have hpS : p ∈ S :=
+        (hSmem p).2 ⟨hx1, hxn, hy1, hyn, hprod⟩
+      exact ⟨⟨hpS, hx⟩, ⟨hpS, hy⟩⟩
+  have hDisjA : Disjoint A D := by
+    apply Finset.disjoint_left.mpr
+    intro p hpA hpD
+    exact hpD.2 hpA
+  have hUnion : A ∪ D = S := by
+    ext p
+    constructor
+    · intro hp
+      rcases Finset.mem_union.mp hp with hpA | hpD
+      · exact hpA.1
+      · exact hpD.1
+    · intro hpS
+      have hpAB : p ∈ A ∨ p ∈ B := by
+        rw [hCover] at hpS
+        exact Finset.mem_union.mp hpS
+      rcases hpAB with hpA | hpB
+      · exact Finset.mem_union.mpr (Or.inl hpA)
+      · by_cases hpA : p ∈ A
+        · exact Finset.mem_union.mpr (Or.inl hpA)
+        · exact Finset.mem_union.mpr (Or.inr ⟨hpB, hpA⟩)
+  have hDisjI : Disjoint I D := by
+    apply Finset.disjoint_left.mpr
+    intro p hpI hpD
+    exact hpD.2 hpI.1
+  have hIUnion : I ∪ D = B := by
+    ext p
+    simp [I, D, Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
+  have hSumS :
+      (∑ p ∈ S, f p) = (∑ p ∈ A, f p) + (∑ p ∈ D, f p) := by
+    rw [← hUnion, Finset.sum_union hDisjA]
+  have hSumB :
+      (∑ p ∈ B, f p) = (∑ p ∈ I, f p) + (∑ p ∈ D, f p) := by
+    rw [← hIUnion, Finset.sum_union hDisjI]
+  have hSquare :
+      (∑ p ∈ I, f p) = weightedRootSquareTarget n := by
+    rw [hInter]
+    simpa [f] using weightedRootSquarePairs_sum n
+  have hD :
+      (∑ p ∈ D, f p) =
+        (∑ p ∈ A, f p) - (∑ p ∈ I, f p) := by
+    linarith [hSumB, hBsum]
+  change
+    (∑ p ∈ S, f p) =
+      2 * (∑ p ∈ A, f p) - (∑ p ∈ I, f p)
+  rw [hD] at hSumS
+  linarith [hSumS]
+
+/-- The square-box target is exactly the diagonal-square closed form. -/
+theorem weightedRootSquareTarget_eq_diagonalSquare (n : ℕ) :
+    weightedRootSquareTarget n = (weightedDiagonalSquare n : ℝ) := by
+  rw [weightedDiagonalSquare_eq_squareBoxSum]
+  unfold weightedRootSquareTarget
+  push_cast
+
 end Sladkey
 end DirichletDivisor
