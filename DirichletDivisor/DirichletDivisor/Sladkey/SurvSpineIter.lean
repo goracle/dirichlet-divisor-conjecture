@@ -135,7 +135,7 @@ theorem spineIdx_spineW_left (F : Farey) (h : F.p ≤ F.q) (k : ℕ) :
 
 /-! ### The left spine from a head reaches a fallback -/
 
-theorem left_spine_fallback_with_lower_det (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
+theorem left_spine_fallback (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
     (H : Node) (hhead : LeftHeadG n C H) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hp : 0 < H.F.p) (hpt : (H.F.p : ℝ) ≤ t / 10000)
     (h1000 : 1000 * H.F.p ≤ H.F.D) (h400 : 400 ≤ H.F.D)
@@ -145,7 +145,6 @@ theorem left_spine_fallback_with_lower_det (n C : ℕ) (hC : C = 10) (hn6 : 1000
       pathNode n C H (List.replicate k false) = some M ∧ M.F = spineW H.F false k ∧
       step n C M = .leaf (.fallback r) (1 + min (postStrip n M).w (postStrip n M).h) ∧
       (M.F.D : ℝ) ≤ 62 / 100 * t ∧
-      t / 2 ≤ (M.F.D : ℝ) ∧
       LamOf n (M.F.p : ℝ) (M.F.q : ℝ) (M.F.D : ℝ) - 21 / 2 < ((postStrip n M).w : ℝ) ∧
       LamOf n (M.F.p : ℝ) (M.F.q : ℝ) (M.F.D : ℝ) - 21 / 2 < ((postStrip n M).h : ℝ) := by
   classical
@@ -274,17 +273,11 @@ theorem left_spine_fallback_with_lower_det (n C : ℕ) (hC : C = 10) (hn6 : 1000
     hmpe
   apply hnG
   refine ⟨jc + 1 + 1, leftIter n C H (jc + 1 + 1), r, by omega,
-    pathNode_leftIter n C (jc + 1 + 1) H hbrF, hFe, hr, ?_, ?_, hw1, hw2⟩
-  · rw [hFe]
-    exact hD62 (jc + 1 + 1) le_rfl
-  · rw [hFe]
-    exact D_ge_of_cross_threshold n _ t ht ht3 hj2'
+    pathNode_leftIter n C (jc + 1 + 1) H hbrF, hFe, hr, ?_, hw1, hw2⟩
+  rw [hFe]
+  exact hD62 (jc + 1 + 1) le_rfl
 
-/--
-Compatibility interface for callers that only need the earlier upper
-determinant bound and the fallback-size estimates.
--/
-theorem left_spine_fallback (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
+end Sladkey (hC : C = 10) (hn6 : 1000000 ≤ n)
     (H : Node) (hhead : LeftHeadG n C H) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hp : 0 < H.F.p) (hpt : (H.F.p : ℝ) ≤ t / 10000)
     (h1000 : 1000 * H.F.p ≤ H.F.D) (h400 : 400 ≤ H.F.D)
