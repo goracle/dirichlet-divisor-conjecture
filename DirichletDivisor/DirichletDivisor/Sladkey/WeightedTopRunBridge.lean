@@ -79,6 +79,63 @@ theorem weightedTopNodeRunStep_eq_of_sqrt
 
 
 /--
+Discharge the top-loop residual identity at a reachable square-root state
+from the exact one-step geometric partition and a certified SR recursion
+tree.  The remaining assumptions are precisely the crossing-window
+inequalities used by `weightedTopNodeStep_eq_of_sqrt`.
+-/
+theorem weightedTopStepExact_of_sqrtState_certificate
+    (n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5 : ℕ)
+    (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin ≤ x4)
+    (hx4lt : x4 < Nat.sqrt n)
+    (hx4x2 : x4 ≤ x2)
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
+    (hx5eq : x5 = x4 + 1)
+    (hx4c4 : x4 + 1 ≤ c4 - c2)
+    (hcross4x2 : c4 - c2 ≤ x2)
+    (hx5cross : x5 < c5 - c2)
+    (hcrossx2 : c5 - c2 ≤ x2)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hCert : WeightedRunCertificate n C (Nat.sqrt n)
+      (⟨(a2 + 1) * x2 + y2 - c5,
+        a2 * x5 + y5 - c2, c5, c2,
+        (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node)) :
+    weightedTopStepExact n xMin C a2 x2 y2 c2 := by
+  rcases hstate with ⟨ha2, hx2root, hy2, hC2form⟩
+  have hMin4 : xMin ≤ Nat.sqrt (n / (a2 + 1)) := by
+    rw [← hx4root]
+    exact hxMin4
+  have h4lt : Nat.sqrt (n / (a2 + 1)) < Nat.sqrt n := by
+    rw [← hx4root]
+    exact hx4lt
+  have hstop : ¬
+      (Nat.sqrt (n / (a2 + 1)) ≤ xMin ∨
+        Nat.sqrt (n / (a2 + 1)) ≥ Nat.sqrt n) := by
+    omega
+  have hRunStep :
+      weightedTopM n xMin c2 a2 c4 c5 x5 +
+          weightedRun n C (Nat.sqrt n)
+            (⟨(a2 + 1) * x2 + y2 - c5,
+              a2 * x5 + y5 - c2, c5, c2,
+              (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) +
+          weightedS3 n xMin x4 (a2 + 1) y4 =
+        weightedS3 n xMin x2 a2 y2 :=
+    weightedTopNodeRunStep_eq_of_sqrt
+      n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5 C
+      ha2 hxMin hxMin4 hx4x2 hx2root hx4root hx5eq
+      hx4c4 hcross4x2 hx5cross hcrossx2
+      hy2 hy4 hy5 hC2form hC4form hC5form hCert
+  unfold weightedTopStepExact
+  simp only [if_neg hstop]
+  simpa [hx2root, hy2, hx4root, hx5eq, hy4, hy5, hC2form,
+    hC4form, hC5form] using hRunStep
+
+/--
 Every concrete root emitted in the small-index regime satisfies the full
 local invariant needed by the weighted recursion.  The offset part is the
 standard AM--GM estimate; the two span boxes are exactly the root-box
