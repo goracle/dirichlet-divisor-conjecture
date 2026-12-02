@@ -2283,6 +2283,16 @@ def weightedTopNodeHyperbolaBand
       (c5 : ℤ) - ((a2 : ℤ) + 1) * p.1 + 1 ≤ p.2 ∧
       p.1 * p.2 ≤ (n : ℤ))
 
+/-- The same tangent-band region expressed in natural product coordinates. -/
+def weightedTopNodeHyperbolaBandNat
+    (n a2 x2 x5 c2 c5 : ℕ) : Finset (ℕ × ℕ) :=
+  ((Finset.Icc (x5 + 1) (x2 - 1)) ×ˢ
+      Finset.Icc (1 : ℕ) n).filter
+    (fun p =>
+      c2 - a2 * p.1 + 1 ≤ p.2 ∧
+      (c5 : ℤ) - ((a2 : ℤ) + 1) * (p.1 : ℤ) + 1 ≤ (p.2 : ℤ) ∧
+      p.1 * p.2 ≤ n)
+
 /--
 The product-coordinate band cut out by the two adjacent tangent lines and
 the two endpoint lines of a top-loop Farey node.
@@ -3511,6 +3521,149 @@ theorem weightedTopNodeProductBand_eq_hyperbolaBand_of_sqrt
     exact Finset.mem_filter.mpr
       ⟨hbox, ⟨hOldLo, hOldHi, hNewLo, hNewHi, hxy⟩⟩
 
+/--
+The integer and natural descriptions of the tangent-band lattice points
+have the same weighted sum.  The old-line subtraction is legitimate on the
+whole x-interval because c₂=a₂*x₂+y₂ and x≤x₂.
+-/
+theorem weightedTopNodeHyperbolaBand_sum_eq_nat
+    (n a2 x2 x5 c2 c5 y2 : ℕ)
+    (hC2form : c2 = a2 * x2 + y2) :
+    Finset.sum
+        (weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5)
+        (fun p : ℤ × ℤ => (n : ℤ) + 1 - p.1 * p.2) =
+      Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) := by
+  classical
+  have hmap :
+      ∀ p : ℤ × ℤ, p ∈ weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5 →
+        (p.1.toNat, p.2.toNat) ∈
+          weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5 := by
+    intro p hp
+    rcases Finset.mem_filter.mp hp with ⟨hbox, hcond⟩
+    rcases Finset.mem_product.mp hbox with ⟨hxbox, hybox⟩
+    rcases hcond with ⟨hOldLo, hNewLo, hxy⟩
+    have hx0 : 0 ≤ p.1 := by
+      have hxlo : (x5 : ℤ) + 1 ≤ p.1 :=
+        (Finset.mem_Icc.mp hxbox).1
+      omega
+    have hy0 : 0 ≤ p.2 := by
+      have hylo : (1 : ℤ) ≤ p.2 := (Finset.mem_Icc.mp hybox).1
+      omega
+    let x : ℕ := p.1.toNat
+    let y : ℕ := p.2.toNat
+    have hxCast : (x : ℤ) = p.1 := Int.toNat_of_nonneg hx0
+    have hyCast : (y : ℤ) = p.2 := Int.toNat_of_nonneg hy0
+    have hxlo : x5 + 1 ≤ x := by
+      exact_mod_cast (by simpa [hxCast] using (Finset.mem_Icc.mp hxbox).1)
+    have hxhi : x ≤ x2 - 1 := by
+      exact_mod_cast (by simpa [hxCast] using (Finset.mem_Icc.mp hxbox).2)
+    have hxle : x ≤ x2 := by omega
+    have hOldBound : a2 * x ≤ c2 := by
+      have hmul : a2 * x ≤ a2 * x2 :=
+        Nat.mul_le_mul_left a2 hxle
+      rw [hC2form]
+      omega
+    have hOldCast :
+        ((c2 - a2 * x + 1 : ℕ) : ℤ) =
+          (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) + 1 := by
+      rw [Nat.cast_add, Nat.cast_sub hOldBound]
+      push_cast
+      ring
+    have hOldNat : c2 - a2 * x + 1 ≤ y := by
+      have h : ((c2 - a2 * x + 1 : ℕ) : ℤ) ≤ (y : ℤ) := by
+        simpa [hxCast, hyCast, hOldCast] using hOldLo
+      exact_mod_cast h
+    have hNewNat :
+        (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤ (y : ℤ) := by
+      simpa [hxCast, hyCast] using hNewLo
+    have hxyNat : x * y ≤ n := by
+      have h : (x : ℤ) * (y : ℤ) ≤ (n : ℤ) := by
+        simpa [hxCast, hyCast] using hxy
+      exact_mod_cast h
+    have hylo : 1 ≤ y := by
+      exact_mod_cast (by simpa [hyCast] using (Finset.mem_Icc.mp hybox).1)
+    have hyhi : y ≤ n := by
+      exact_mod_cast (by simpa [hyCast] using (Finset.mem_Icc.mp hybox).2)
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_product.mpr
+        ⟨Finset.mem_Icc.mpr ⟨hxlo, hxhi⟩,
+          Finset.mem_Icc.mpr ⟨hylo, hyhi⟩⟩,
+        ⟨hOldNat, hNewNat, hxyNat⟩⟩
+  have hinj :
+      ∀ (p₁ : ℤ × ℤ) (_hp₁ : p₁ ∈
+          weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5)
+        (p₂ : ℤ × ℤ) (_hp₂ : p₂ ∈
+          weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5),
+        (p₁.1.toNat, p₁.2.toNat) = (p₂.1.toNat, p₂.2.toNat) →
+          p₁ = p₂ := by
+    intro p₁ hp₁ p₂ hp₂ h
+    have hp₁box := (Finset.mem_filter.mp hp₁).1
+    have hp₂box := (Finset.mem_filter.mp hp₂).1
+    rcases Finset.mem_product.mp hp₁box with ⟨hx₁, hy₁⟩
+    rcases Finset.mem_product.mp hp₂box with ⟨hx₂, hy₂⟩
+    have hx₁nonneg : 0 ≤ p₁.1 := by
+      have := (Finset.mem_Icc.mp hx₁).1
+      omega
+    have hy₁nonneg : 0 ≤ p₁.2 := by
+      have := (Finset.mem_Icc.mp hy₁).1
+      omega
+    have hx₂nonneg : 0 ≤ p₂.1 := by
+      have := (Finset.mem_Icc.mp hx₂).1
+      omega
+    have hy₂nonneg : 0 ≤ p₂.2 := by
+      have := (Finset.mem_Icc.mp hy₂).1
+      omega
+    apply Prod.ext
+    · calc
+        p₁.1 = (p₁.1.toNat : ℤ) :=
+          (Int.toNat_of_nonneg hx₁nonneg).symm
+        _ = (p₂.1.toNat : ℤ) := congrArg Prod.fst h
+        _ = p₂.1 := Int.toNat_of_nonneg hx₂nonneg
+    · calc
+        p₁.2 = (p₁.2.toNat : ℤ) :=
+          (Int.toNat_of_nonneg hy₁nonneg).symm
+        _ = (p₂.2.toNat : ℤ) := congrArg Prod.snd h
+        _ = p₂.2 := Int.toNat_of_nonneg hy₂nonneg
+  have hsurj :
+      ∀ q : ℕ × ℕ,
+        q ∈ weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5 →
+        ∃ p : ℤ × ℤ,
+          p ∈ weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5 ∧
+          (p.1.toNat, p.2.toNat) = q := by
+    intro q hq
+    rcases Finset.mem_filter.mp hq with ⟨hbox, hcond⟩
+    rcases Finset.mem_product.mp hbox with ⟨hxbox, hybox⟩
+    rcases hcond with ⟨hOldLo, hNewLo, hxy⟩
+    refine ⟨((q.1 : ℕ) : ℤ, (q.2 : ℕ) : ℤ), ?_, ?_⟩
+    · apply Finset.mem_filter.mpr
+      refine ⟨Finset.mem_product.mpr ?_, ?_⟩
+      · exact ⟨Finset.mem_Icc.mpr ?_, Finset.mem_Icc.mpr ?_⟩
+      · refine ⟨?_, ?_, ?_⟩
+        · have hOldBound : a2 * q.1 ≤ c2 := by
+            have hxle : q.1 ≤ x2 := by
+              have := (Finset.mem_Icc.mp hxbox).2
+              omega
+            have hmul : a2 * q.1 ≤ a2 * x2 :=
+              Nat.mul_le_mul_left a2 hxle
+            rw [hC2form]
+            omega
+          have hOldCast :
+              ((c2 - a2 * q.1 + 1 : ℕ) : ℤ) =
+                (c2 : ℤ) - (a2 : ℤ) * (q.1 : ℤ) + 1 := by
+            rw [Nat.cast_add, Nat.cast_sub hOldBound]
+            push_cast
+            ring
+          have hz : ((c2 - a2 * q.1 + 1 : ℕ) : ℤ) ≤
+              (q.2 : ℤ) := by exact_mod_cast hOldLo
+          rw [hOldCast] at hz
+          exact hz
+        · exact hNewLo
+        · exact_mod_cast hxy
+      · · exact Finset.mem_Icc.mpr ?_
+         · exact Finset.mem_Icc.mpr ?_
+    · simp
 /--
 The exact telescoping obligation for one active top-loop iteration.
 
