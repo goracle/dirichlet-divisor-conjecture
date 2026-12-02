@@ -2268,6 +2268,157 @@ theorem weightedTopNodeRegion_subset_productBand
     exact hHn
   exact ⟨hxlo, hxhi, hyOldLo, hyOldHi, hyNewLo, hyNewHi, hprod⟩
 
+
+/--
+The product-coordinate band cut out by the two adjacent tangent lines and
+the two endpoint lines of a top-loop Farey node.
+-/
+def weightedTopNodeProductBand
+    (n a2 x2 y2 x5 y5 c2 c5 : ℕ) : Finset (ℤ × ℤ) :=
+  ((Finset.Icc ((x5 : ℤ) + 1) ((x2 : ℤ) - 1)) ×ˢ
+      Finset.Icc (1 : ℤ) (n : ℤ)).filter
+    (fun p =>
+      (c2 : ℤ) - (a2 : ℤ) * p.1 + 1 ≤ p.2 ∧
+      p.2 ≤ (a2 : ℤ) * ((x5 : ℤ) - p.1) + (y5 : ℤ) ∧
+      (c5 : ℤ) - ((a2 : ℤ) + 1) * p.1 + 1 ≤ p.2 ∧
+      p.2 ≤ ((a2 : ℤ) + 1) * ((x2 : ℤ) - p.1) + (y2 : ℤ) ∧
+      p.1 * p.2 ≤ (n : ℤ))
+
+/--
+The weighted sum of a top-loop Farey node is exactly the sum of the original
+product weights over its tangent band.  The proof is a genuine finite
+bijection: local coordinates map into the band, and the inverse affine
+coordinates recover every point of the band.
+-/
+theorem weightedTopNodeRegion_eq_productBandSum
+    (n : ℕ) (N : Node) (a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
+    (hB1 : N.F.b1 = 1) (hB2 : N.F.b2 = 1)
+    (hC1 : N.c1 = c5) (hC2 : N.c2 = c2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hW : N.w = (a2 + 1) * x2 + y2 - c5)
+    (hH : N.h = a2 * x5 + y5 - c2)
+    (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
+    (hHpos : c2 ≤ a2 * x5 + y5) :
+    Node.weightedRegionSpec n N =
+      ∑ p ∈ weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5,
+        (n : ℤ) + 1 - p.1 * p.2 := by
+  classical
+  have hC2Z : (c2 : ℤ) =
+      (a2 : ℤ) * (x2 : ℤ) + (y2 : ℤ) := by
+    exact_mod_cast hC2form
+  have hmap :
+      ∀ p ∈ Node.weightedPointSet n N,
+        (N.weightedX p.1 p.2, N.weightedY p.1 p.2) ∈
+          weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5 := by
+    intro p hp
+    rcases weightedTopNodeRegion_subset_productBand
+        n N a2 x2 y2 x5 y5 c2 c5
+        hF1 hF2 hB1 hB2 hC1 hC2 hC2form hC5form
+        hW hH hWpos hHpos p.1 p.2 hp with
+      ⟨hxlo, hxhi, hyOldLo, hyOldHi, hyNewLo, hyNewHi, hprod⟩
+    have hxpos : (1 : ℤ) ≤ N.weightedX p.1 p.2 := by
+      linarith [hxlo]
+    have hdiff : (1 : ℤ) ≤
+        (x2 : ℤ) - N.weightedX p.1 p.2 := by
+      linarith [hxhi]
+    have ha2 : (0 : ℤ) ≤ (a2 : ℤ) := by positivity
+    have hy2 : (0 : ℤ) ≤ (y2 : ℤ) := by positivity
+    have hypos : (1 : ℤ) ≤ N.weightedY p.1 p.2 := by
+      rw [hC2Z] at hyOldLo
+      nlinarith
+    have hprodLower :
+        N.weightedY p.1 p.2 ≤
+          N.weightedX p.1 p.2 * N.weightedY p.1 p.2 := by
+      calc
+        N.weightedY p.1 p.2 =
+            1 * N.weightedY p.1 p.2 := by ring
+        _ ≤ N.weightedX p.1 p.2 * N.weightedY p.1 p.2 :=
+          mul_le_mul_of_nonneg_right hxpos (by linarith)
+    have hyn : N.weightedY p.1 p.2 ≤ (n : ℤ) :=
+      hprodLower.trans hprod
+    apply Finset.mem_filter.mpr
+    refine ⟨Finset.mem_product.mpr
+      ⟨Finset.mem_Icc.mpr ⟨hxlo, hxhi⟩,
+       Finset.mem_Icc.mpr ⟨hypos, hyn⟩⟩, ?_⟩
+    exact ⟨hyOldLo, hyOldHi, hyNewLo, hyNewHi, hprod⟩
+  have hinj :
+      ∀ p₁ hp₁ p₂ hp₂,
+        (N.weightedX p₁.1 p₁.2, N.weightedY p₁.1 p₁.2) =
+          (N.weightedX p₂.1 p₂.2, N.weightedY p₂.1 p₂.2) →
+            p₁ = p₂ := by
+    intro p₁ hp₁ p₂ hp₂ h
+    exact Node.weightedCoordinates_injective N h
+  have hsurj :
+      ∀ q ∈ weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5,
+        ∃ p, p ∈ Node.weightedPointSet n N ∧
+          (N.weightedX p.1 p.2, N.weightedY p.1 p.2) = q := by
+    intro q hq
+    rcases Finset.mem_filter.mp hq with ⟨hqbox, hqcond⟩
+    rcases Finset.mem_product.mp hqbox with ⟨hxbox, hybox⟩
+    rcases hqcond with
+      ⟨hyOldLo, hyOldHi, hyNewLo, hyNewHi, hxyZ⟩
+    have hxlo : (x5 : ℤ) + 1 ≤ q.1 :=
+      (Finset.mem_Icc.mp hxbox).1
+    have hxhi : q.1 ≤ (x2 : ℤ) - 1 :=
+      (Finset.mem_Icc.mp hxbox).2
+    have hypos : (1 : ℤ) ≤ q.2 :=
+      (Finset.mem_Icc.mp hybox).1
+    have hyn : q.2 ≤ (n : ℤ) :=
+      (Finset.mem_Icc.mp hybox).2
+    have hx0 : 0 ≤ q.1 := by omega
+    have hy0 : 0 ≤ q.2 := by omega
+    let x : ℕ := q.1.toNat
+    let y : ℕ := q.2.toNat
+    have hxCast : (x : ℤ) = q.1 := by
+      exact Int.toNat_of_nonneg hx0
+    have hyCast : (y : ℤ) = q.2 := by
+      exact Int.toNat_of_nonneg hy0
+    have hxlo' : (x5 : ℤ) + 1 ≤ (x : ℤ) := by
+      simpa [hxCast] using hxlo
+    have hxhi' : (x : ℤ) ≤ (x2 : ℤ) - 1 := by
+      simpa [hxCast] using hxhi
+    have hyOldLo' :
+        (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) + 1 ≤ (y : ℤ) := by
+      simpa [hxCast, hyCast] using hyOldLo
+    have hyOldHi' :
+        (y : ℤ) ≤
+          (a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ) := by
+      simpa [hxCast, hyCast] using hyOldHi
+    have hyNewLo' :
+        (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤ (y : ℤ) := by
+      simpa [hxCast, hyCast] using hyNewLo
+    have hyNewHi' :
+        (y : ℤ) ≤
+          ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ) := by
+      simpa [hxCast, hyCast] using hyNewHi
+    have hxy : x * y ≤ n := by
+      have hxy' : (x : ℤ) * (y : ℤ) ≤ (n : ℤ) := by
+        simpa [hxCast, hyCast] using hxyZ
+      exact_mod_cast hxy'
+    rcases weightedTopNode_localCoordinates_of_productBand
+        n N a2 x2 y2 x5 y5 c2 c5
+        hF1 hF2 hB1 hB2 hC1 hC2 hC2form hC5form
+        hW hH hWpos hHpos x y hxlo' hxhi'
+        hyOldLo' hyOldHi' hyNewLo' hyNewHi' hxy with
+      ⟨u, v, hmem, hX, hY⟩
+    have hXq : N.weightedX u v = q.1 := by
+      calc
+        N.weightedX u v = (x : ℤ) := hX
+        _ = q.1 := hxCast
+    have hYq : N.weightedY u v = q.2 := by
+      calc
+        N.weightedY u v = (y : ℤ) := hY
+        _ = q.2 := hyCast
+    exact ⟨(u, v), hmem, Prod.ext hXq hYq⟩
+  rw [Node.weightedRegionSpec_eq_originalCoordinates]
+  refine Finset.sum_bij
+    (fun p _ => (N.weightedX p.1 p.2, N.weightedY p.1 p.2))
+    hmap hinj hsurj ?_
+  intro p hp
+  rfl
+
 /-- The top-polygon local summand is the original product weight n+1-x*y. -/
 theorem weightedTopPoint_eq_productWeight
     (n xMin c2 a2 u v : ℕ) :
