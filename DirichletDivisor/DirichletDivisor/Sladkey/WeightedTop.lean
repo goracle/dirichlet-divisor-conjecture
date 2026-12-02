@@ -3769,6 +3769,190 @@ inequalities in the node band follow from the product constraint.  Thus the
 node band is simply the intersection of the hyperbola with the two lower
 tangent half-planes.
 -/
+/--
+The crossing window for a successive square-root quotient step, including
+the one-unit endpoint slack needed by degenerate top nodes.  The active
+top-loop cutoff makes x₄ larger than twice the new Farey numerator.  This
+bounds the one-column quotient drop y₄-y₅ between a₂ and a₂+2; the old and
+new tangent bounds then give the two x₂-endpoint inequalities.
+-/
+theorem weightedTop_crossingWindow_of_sqrt
+    (n a2 x2 y2 x4 y4 x5 y5 c2 c4 c5 : ℕ)
+    (ha2 : 0 < a2)
+    (hx4Big : 2 * (a2 + 1) < x4)
+    (hx2root : x2 = Nat.sqrt (n / a2))
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
+    (hx5eq : x5 = x4 + 1)
+    (hy2 : y2 = n / x2)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5) :
+    x4 ≤ c4 - c2 ∧
+      c4 - c2 ≤ x2 + 1 ∧
+      x5 ≤ c5 - c2 ∧
+      c5 - c2 ≤ x2 := by
+  have hx4pos : 0 < x4 := by omega
+  have hx5pos : 0 < x5 := by rw [hx5eq]; omega
+  have hx5root : x5 = Nat.sqrt (n / (a2 + 1)) + 1 := by
+    rw [hx5eq, hx4root]
+  have hroot4 : x4 ^ 2 ≤ n / (a2 + 1) := by
+    rw [hx4root]
+    simpa [pow_two] using (Nat.sqrt_le' (n / (a2 + 1)))
+  have hA4 : (a2 + 1) * x4 ^ 2 ≤ n := by
+    calc
+      (a2 + 1) * x4 ^ 2 ≤ (a2 + 1) * (n / (a2 + 1)) :=
+        Nat.mul_le_mul_left (a2 + 1) hroot4
+      _ = (n / (a2 + 1)) * (a2 + 1) := Nat.mul_comm _ _
+      _ ≤ n := Nat.div_mul_le_self n (a2 + 1)
+  have hx4BigR : (2 : ℝ) * ((a2 : ℝ) + 1) < (x4 : ℝ) := by
+    exact_mod_cast hx4Big
+  have hA4R : ((a2 : ℝ) + 1) * (x4 : ℝ) ^ 2 ≤ (n : ℝ) := by
+    exact_mod_cast hA4
+  have hcompR :
+      (a2 : ℝ) * ((x4 : ℝ) + 1) ^ 2 ≤
+        ((a2 : ℝ) + 1) * (x4 : ℝ) ^ 2 := by
+    nlinarith
+  have hcomp : a2 * (x4 + 1) ^ 2 ≤ (a2 + 1) * x4 ^ 2 := by
+    exact_mod_cast hcompR
+  have hroot2 : (x4 + 1) ^ 2 ≤ n / a2 := by
+    apply (Nat.le_div_iff_mul_le ha2).2
+    calc
+      a2 * (x4 + 1) ^ 2 ≤ (a2 + 1) * x4 ^ 2 := hcomp
+      _ ≤ n := hA4
+  have hx2lb : x4 + 1 ≤ Nat.sqrt (n / a2) := by
+    apply Nat.le_sqrt.mpr
+    simpa [pow_two] using hroot2
+  have hx5x2 : x5 ≤ x2 := by
+    rw [hx5eq, hx2root]
+    exact hx2lb
+
+  have ha2le : a2 ≤ x4 := by omega
+  have hfac : a2 * (x4 + 1) ≤ (a2 + 1) * x4 := by
+    calc
+      a2 * (x4 + 1) = a2 * x4 + a2 := by simp [Nat.mul_add]
+      _ ≤ a2 * x4 + x4 := Nat.add_le_add_left ha2le _
+      _ = (a2 + 1) * x4 := by simp [Nat.add_mul]
+  have hmulX5 : a2 * x4 * x5 ≤ n := by
+    rw [hx5eq]
+    calc
+      a2 * x4 * (x4 + 1) =
+          (a2 * (x4 + 1)) * x4 := by ring
+      _ ≤ ((a2 + 1) * x4) * x4 :=
+        Nat.mul_le_mul_right x4 hfac
+      _ = (a2 + 1) * x4 ^ 2 := by ring
+      _ ≤ n := hA4
+  have hy5lower : a2 * x4 ≤ y5 := by
+    rw [hy5]
+    apply (Nat.le_div_iff_mul_le hx5pos).2
+    simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hmulX5
+  have hx5y5 : x5 * y5 ≤ n := by
+    rw [hy5]
+    simpa [Nat.mul_comm] using (Nat.div_mul_le_self n x5)
+  have hprodLower : x4 * (y5 + a2) ≤ n := by
+    calc
+      x4 * (y5 + a2) = x4 * y5 + x4 * a2 := by ring
+      _ ≤ x4 * y5 + y5 :=
+        Nat.add_le_add_left (by simpa [Nat.mul_comm] using hy5lower) _
+      _ = x5 * y5 := by rw [hx5eq]; ring
+      _ ≤ n := hx5y5
+  have hy4lower : y5 + a2 ≤ y4 := by
+    rw [hy4]
+    apply (Nat.le_div_iff_mul_le hx4pos).2
+    simpa [Nat.mul_comm] using hprodLower
+
+  have hy5upper :
+      y5 ≤ (a2 + 1) * x5 :=
+    weightedTop_right_sqrt_endpoint_bound n (a2 + 1) x5 y5
+      (by omega) hx5pos hx5root hy5
+  have hx4large : a2 + 2 ≤ x4 := by omega
+  have hy5plus : y5 + 1 ≤ x4 * (a2 + 2) := by
+    calc
+      y5 + 1 ≤ (a2 + 1) * x5 + 1 :=
+        Nat.add_le_add_right hy5upper 1
+      _ ≤ x4 * (a2 + 2) := by
+        rw [hx5eq]
+        nlinarith
+  have hquot5 : n < x5 * (y5 + 1) := by
+    rw [hy5]
+    exact Nat.lt_mul_div_succ n hx5pos
+  have hcompare :
+      x5 * (y5 + 1) ≤ x4 * (y5 + a2 + 3) := by
+    rw [hx5eq]
+    calc
+      (x4 + 1) * (y5 + 1) =
+          x4 * (y5 + 1) + (y5 + 1) := by ring
+      _ ≤ x4 * (y5 + 1) + x4 * (a2 + 2) :=
+        Nat.add_le_add_left hy5plus _
+      _ = x4 * (y5 + a2 + 3) := by ring
+  have hquot4 : n < x4 * (y5 + a2 + 3) :=
+    lt_of_lt_of_le hquot5 hcompare
+  have hy4upper : y4 ≤ y5 + a2 + 2 := by
+    by_contra hbad
+    have hle : y5 + a2 + 3 ≤ y4 := by omega
+    have hmul :=
+      (Nat.le_div_iff_mul_le hx4pos).1 (by rw [hy4]; exact hle)
+    have hmul' : x4 * (y5 + a2 + 3) ≤ n := by
+      simpa [Nat.mul_comm] using hmul
+    omega
+
+  have htan := weightedTop_tangent_upper_bounds_of_sqrt
+    n a2 x2 y2 x5 y5 ha2 hx2root hy2 hx5root hy5 hx5x2
+      x5 le_rfl hx5x2
+  have hOldEndpoint :=
+    weightedTop_oldTangent_endpoint_of_sqrt
+      n a2 x2 x5 y2 y5 ha2 hx2root hx5root hy2 hy5 hx5x2
+  have hxsplit : x5 + (x2 - x5) = x2 :=
+    Nat.add_sub_of_le hx5x2
+  have hmulSplit :
+      a2 * x2 = a2 * x5 + a2 * (x2 - x5) := by
+    rw [← Nat.mul_add, hxsplit]
+  have hHpos : c2 ≤ a2 * x5 + y5 := by
+    rw [hC2form, hmulSplit]
+    omega
+  have hWpos : c5 ≤ (a2 + 1) * x2 + y2 := by
+    have hmulSplit' :
+        (a2 + 1) * x2 =
+          (a2 + 1) * x5 + (a2 + 1) * (x2 - x5) := by
+      rw [← Nat.mul_add, hxsplit]
+    rw [hC5form, hmulSplit']
+    have hTan : y5 ≤ (a2 + 1) * (x2 - x5) + y2 := by
+      simpa [hy5] using htan.2
+    omega
+
+  have hc5upper : c5 ≤ c2 + x2 := by
+    rw [hC2form]
+    exact hWpos
+  have hcross5upper : c5 - c2 ≤ x2 := by omega
+  have hcross5lower : x5 ≤ c5 - c2 := by
+    apply Nat.le_sub_of_add_le
+    calc
+      c2 + x5 ≤ (a2 * x5 + y5) + x5 :=
+        Nat.add_le_add_right hHpos x5
+      _ = (a2 + 1) * x5 + y5 := by ring
+      _ = c5 := hC5form.symm
+  have hC2small : c2 ≤ a2 * x4 + y4 := by
+    calc
+      c2 ≤ a2 * x5 + y5 := hHpos
+      _ = a2 * x4 + a2 + y5 := by rw [hx5eq]; ring
+      _ ≤ a2 * x4 + y4 := by omega
+  have hC4lower : x4 ≤ c4 - c2 := by
+    apply Nat.le_sub_of_add_le
+    rw [hC4form]
+    omega
+  have hC4leC5 : c4 ≤ c5 + 1 := by
+    calc
+      c4 = (a2 + 1) * x4 + y4 := hC4form
+      _ ≤ (a2 + 1) * x4 + (y5 + a2 + 2) :=
+        Nat.add_le_add_left hy4upper _
+      _ = c5 + 1 := by rw [hC5form, hx5eq]; omega
+  have hcross4upper : c4 - c2 ≤ x2 + 1 := by
+    have hC4upper : c4 ≤ c2 + x2 + 1 :=
+      hC4leC5.trans (by omega)
+    omega
+  exact ⟨hC4lower, hcross4upper, hcross5lower, hcross5upper⟩
+
 theorem weightedTopNodeProductBand_eq_hyperbolaBand_of_sqrt
     (n a2 x2 y2 x5 y5 c2 c5 : ℕ)
     (ha2 : 0 < a2)
