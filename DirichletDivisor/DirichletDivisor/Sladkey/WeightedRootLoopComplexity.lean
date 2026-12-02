@@ -505,15 +505,17 @@ theorem weightedEvaluateDefaultOperationCount_theta_rpow
     dsimp [t]
     exact Real.rpow_inv_natCast_pow (n := 3) (by positivity) (by norm_num)
   have hnCube : (n : ℝ) = t ^ 3 := htCube.symm
-  have hCubeR : (1562500000000 : ℝ) ^ 3 ≤ (n : ℝ) := by
+  have hCubeRN : (1562500000000 : ℝ) ^ (3 : ℕ) ≤ (n : ℝ) := by
     exact_mod_cast hn
+  have hCubeR : (1562500000000 : ℝ) ^ (3 : ℝ) ≤ (n : ℝ) := by
+    simpa only [← Real.rpow_natCast] using hCubeRN
   have htLarge : (1562500000000 : ℝ) ≤ t := by
     dsimp [t]
     rw [Real.le_rpow_inv_iff_of_pos
       (by norm_num : (0 : ℝ) ≤ 1562500000000)
       hnR.le
       (by norm_num : (0 : ℝ) < (3 : ℝ))]
-    simpa only [Real.rpow_natCast] using hCubeR
+    exact hCubeR
   have h := weightedEvaluateDefaultOperationCount_theta n t hnCube htLarge
   have htEq : t = (n : ℝ) ^ (1 / 3 : ℝ) := by
     dsimp [t]
