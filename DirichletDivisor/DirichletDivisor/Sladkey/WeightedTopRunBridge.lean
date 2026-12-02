@@ -6,6 +6,7 @@ import DirichletDivisor.Sladkey.SurvHexLoopRoots
 import DirichletDivisor.Sladkey.SurvHexLoopRootSpan
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
 import DirichletDivisor.Sladkey.TreeSpan3Root
+import DirichletDivisor.Sladkey.TreeSpan3RootWide
 
 set_option linter.style.whitespace false
 
@@ -1736,6 +1737,210 @@ private theorem weightedFourthRoot_ge_1000
         (1000 * x) ^ 2 = Real.sqrt ((1000 * x) ^ 4) := hsqrt4.symm
         _ ≤ Real.sqrt (x * (n : ℝ)) := Real.sqrt_le_sqrt hprod
 
+/-- A fourth-root lower bound at the wide root scale x ≤ t/10. -/
+private theorem weightedFourthRoot_ge_21over4_of_tenth
+    (x : ℝ) (n : ℕ) (t : ℝ)
+    (hx : 0 < x) (ht : 0 < t)
+    (hn : (n : ℝ) = t ^ 3)
+    (hxt : x ≤ t / 10) :
+    (21 / 4 : ℝ) * x ≤ Real.sqrt (Real.sqrt (x * (n : ℝ))) := by
+  have hten : 10 * x ≤ t := by nlinarith
+  have hcube : (10 * x) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by positivity) hten 3
+  have hcubeX := mul_le_mul_of_nonneg_left hcube hx.le
+  have hcoef : (21 / 4 : ℝ) ^ 4 ≤ 1000 := by norm_num
+  have hprod : ((21 / 4 : ℝ) * x) ^ 4 ≤ x * (n : ℝ) := by
+    rw [hn]
+    calc
+      ((21 / 4 : ℝ) * x) ^ 4 =
+          ((21 / 4 : ℝ) ^ 4) * x ^ 4 := by ring
+      _ ≤ 1000 * x ^ 4 :=
+        mul_le_mul_of_nonneg_right hcoef (by positivity)
+      _ = x * (10 * x) ^ 3 := by ring
+      _ ≤ x * t ^ 3 := by
+        simpa [mul_comm] using hcubeX
+  have hroot4 :
+      Real.sqrt (((21 / 4 : ℝ) * x) ^ 4) =
+        ((21 / 4 : ℝ) * x) ^ 2 := by
+    rw [show (((21 / 4 : ℝ) * x) ^ 4) =
+        ((((21 / 4 : ℝ) * x) ^ 2) ^ 2) by ring]
+    exact Real.sqrt_sq (by positivity)
+  have hroot2 :
+      Real.sqrt (((21 / 4 : ℝ) * x) ^ 2) =
+        (21 / 4 : ℝ) * x :=
+    Real.sqrt_sq (by positivity)
+  calc
+    (21 / 4 : ℝ) * x =
+        Real.sqrt (((21 / 4 : ℝ) * x) ^ 2) := hroot2.symm
+    _ ≤ Real.sqrt (Real.sqrt (x * (n : ℝ))) := by
+      apply Real.sqrt_le_sqrt
+      calc
+        ((21 / 4 : ℝ) * x) ^ 2 =
+            Real.sqrt (((21 / 4 : ℝ) * x) ^ 4) := hroot4.symm
+        _ ≤ Real.sqrt (x * (n : ℝ)) :=
+          Real.sqrt_le_sqrt hprod
+
+/-- The large lower bound t ≥ 20000 handles the finitely many small root indices. -/
+private theorem weightedFourthRoot_ge_20_of_t2000
+    (x : ℝ) (n : ℕ) (t : ℝ)
+    (hx : 0 < x) (ht : 0 < t)
+    (hn : (n : ℝ) = t ^ 3)
+    (hxt : x ≤ t / 2000) :
+    20 * x ≤ Real.sqrt (Real.sqrt (x * (n : ℝ))) := by
+  have htwo : 2000 * x ≤ t := by nlinarith
+  have hcube : (2000 * x) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by positivity) htwo 3
+  have hcubeX := mul_le_mul_of_nonneg_left hcube hx.le
+  have hcoef : (20 : ℝ) ^ 4 ≤ (2000 : ℝ) ^ 3 := by norm_num
+  have hprod : (20 * x) ^ 4 ≤ x * (n : ℝ) := by
+    rw [hn]
+    calc
+      (20 * x) ^ 4 = (20 : ℝ) ^ 4 * x ^ 4 := by ring
+      _ ≤ (2000 : ℝ) ^ 3 * x ^ 4 :=
+        mul_le_mul_of_nonneg_right hcoef (by positivity)
+      _ = x * (2000 * x) ^ 3 := by ring
+      _ ≤ x * t ^ 3 := by
+        simpa [mul_comm] using hcubeX
+  have hroot4 :
+      Real.sqrt ((20 * x) ^ 4) = (20 * x) ^ 2 := by
+    rw [show (20 * x) ^ 4 = ((20 * x) ^ 2) ^ 2 by ring]
+    exact Real.sqrt_sq (by positivity)
+  have hroot2 : Real.sqrt ((20 * x) ^ 2) = 20 * x :=
+    Real.sqrt_sq (by positivity)
+  calc
+    20 * x = Real.sqrt ((20 * x) ^ 2) := hroot2.symm
+    _ ≤ Real.sqrt (Real.sqrt (x * (n : ℝ))) := by
+      apply Real.sqrt_le_sqrt
+      calc
+        (20 * x) ^ 2 = Real.sqrt ((20 * x) ^ 4) := hroot4.symm
+        _ ≤ Real.sqrt (x * (n : ℝ)) := Real.sqrt_le_sqrt hprod
+
+/--
+The K and depth inequalities needed at a wide top-loop root.  The
+t/10 root range is enough for the p-coordinate; the q-coordinate uses
+t ≥ 20000 when s is one of the first nine indices.
+-/
+theorem mkRoot_weightedHKA_wide
+    (n s w h c1 c2 : ℕ) (t : ℝ)
+    (hs : 1 ≤ s) (ht : 20000 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hst : (s : ℝ) + 1 ≤ t / 10) :
+    ((mkRoot s w h c1 c2).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) ∧
+      3 < (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
+            ((mkRoot s w h c1 c2).F.p : ℝ)) ∧
+    ((mkRoot s w h c1 c2).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) ∧
+      3 < (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
+            ((mkRoot s w h c1 c2).F.q : ℝ)) := by
+  have hs0 : 0 < s := by omega
+  have ht0 : 0 < t := by linarith
+  have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs
+  have hp : ((mkRoot s w h c1 c2).F.p : ℝ) = (s : ℝ) + 1 := by
+    rw [mkRoot_p]
+    push_cast
+    ring
+  have hq : ((mkRoot s w h c1 c2).F.q : ℝ) = (s : ℝ) := by
+    rw [mkRoot_q]
+  have hKNat : (mkRoot s w h c1 c2).F.K = 2 * s + 1 := by
+    simp [mkRoot, rootS, Farey.K]
+    omega
+  have hK : ((mkRoot s w h c1 c2).F.K : ℝ) =
+      2 * (s : ℝ) + 1 := by
+    rw [hKNat]
+    push_cast
+    ring
+  have hpPos : 0 < ((mkRoot s w h c1 c2).F.p : ℝ) := by
+    rw [hp]
+    positivity
+  have hqPos : 0 < ((mkRoot s w h c1 c2).F.q : ℝ) := by
+    rw [hq]
+    exact_mod_cast hs0
+  have hsmallP :
+      ((mkRoot s w h c1 c2).F.p : ℝ) ≤ t / 10 := by
+    rw [hp]
+    exact hst
+  have hsmallQ :
+      ((mkRoot s w h c1 c2).F.q : ℝ) ≤ t / 10 := by
+    rw [hq]
+    exact le_trans (by linarith) hst
+  have hZp := weightedFourthRoot_ge_21over4_of_tenth
+    ((mkRoot s w h c1 c2).F.p : ℝ) n t hpPos ht0 ht3 hsmallP
+  have hZq := weightedFourthRoot_ge_21over4_of_tenth
+    ((mkRoot s w h c1 c2).F.q : ℝ) n t hqPos ht0 ht3 hsmallQ
+  have hDepthP : 3 < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
+        ((mkRoot s w h c1 c2).F.p : ℝ)) := by
+    have hratio : (21 / 4 : ℝ) ≤
+        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
+          ((mkRoot s w h c1 c2).F.p : ℝ) :=
+      (le_div_iff₀ hpPos).2 hZp
+    have hconst : (3 : ℝ) < (4 / 5 : ℝ) * (21 / 4 : ℝ) := by norm_num
+    exact lt_of_lt_of_le hconst
+      (mul_le_mul_of_nonneg_left hratio (by norm_num))
+  have hDepthQ : 3 < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
+        ((mkRoot s w h c1 c2).F.q : ℝ)) := by
+    have hratio : (21 / 4 : ℝ) ≤
+        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
+          ((mkRoot s w h c1 c2).F.q : ℝ) :=
+      (le_div_iff₀ hqPos).2 hZq
+    have hconst : (3 : ℝ) < (4 / 5 : ℝ) * (21 / 4 : ℝ) := by norm_num
+    exact lt_of_lt_of_le hconst
+      (mul_le_mul_of_nonneg_left hratio (by norm_num))
+  have hKpLinear :
+      2 * (s : ℝ) + 1 ≤ (21 / 10 : ℝ) * ((mkRoot s w h c1 c2).F.p : ℝ) := by
+    rw [hp]
+    nlinarith [hsR]
+  have hKpScale :
+      (21 / 10 : ℝ) * ((mkRoot s w h c1 c2).F.p : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
+    have h := mul_le_mul_of_nonneg_left hZp (by norm_num : (0 : ℝ) ≤ 2 / 5)
+    nlinarith
+  have hKq : ((mkRoot s w h c1 c2).F.K : ℝ) ≤
+      (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
+    by_cases hs10 : 10 ≤ s
+    · have hs10R : (10 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs10
+      have hlinear :
+          2 * (s : ℝ) + 1 ≤ (21 / 10 : ℝ) * (s : ℝ) := by
+        nlinarith
+      have hscale :
+          (21 / 10 : ℝ) * (s : ℝ) ≤
+            (2 / 5 : ℝ) *
+              Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
+        have h := mul_le_mul_of_nonneg_left hZq
+          (by norm_num : (0 : ℝ) ≤ 2 / 5)
+        nlinarith
+      rw [hK, hq]
+      exact hlinear.trans hscale
+    · have hslt : s ≤ 9 := by omega
+      have hsltR : (s : ℝ) ≤ 9 := by exact_mod_cast hslt
+      have hsmall2000 : (s : ℝ) ≤ t / 2000 := by
+        have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht
+        linarith
+      have hZq20 := weightedFourthRoot_ge_20_of_t2000
+        ((mkRoot s w h c1 c2).F.q : ℝ) n t hqPos ht0 ht3
+        (by simpa [hq] using hsmall2000)
+      rw [hK, hq]
+      have hlinear : 2 * (s : ℝ) + 1 ≤ 8 * (s : ℝ) := by
+        nlinarith [hsR]
+      have hscale :
+          8 * (s : ℝ) ≤
+            (2 / 5 : ℝ) *
+              Real.sqrt (Real.sqrt ((s : ℝ) * n)) := by
+        have h := mul_le_mul_of_nonneg_left hZq20
+          (by norm_num : (0 : ℝ) ≤ 2 / 5)
+        nlinarith
+      exact hlinear.trans hscale
+  exact ⟨by rw [hK]; exact hKpLinear.trans hKpScale,
+    hDepthP, hKq, hDepthQ⟩
+
 /-- Sharp K and depth estimates at a small top-loop root. -/
 theorem mkRoot_weightedHKA_sharp
     (n s w h c1 c2 : ℕ) (t : ℝ)
@@ -1845,6 +2050,128 @@ theorem mkRoot_weightedHKA_sharp
           (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
             ((mkRoot s w h c1 c2).F.q : ℝ)) := by ring
   exact ⟨hKp, hDepthP, hKq, hDepthQ⟩
+
+/-- The K/depth bounds for a root whose Farey coordinates are in the wide range. -/
+theorem mkRoot_weightedHKA_wide
+    (n s w h c1 c2 : ℕ) (t : ℝ)
+    (hs : 1 ≤ s) (ht : 20000 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hst : (s : ℝ) + 1 ≤ t / 10) :
+    ((mkRoot s w h c1 c2).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) ∧
+      3 < (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
+            ((mkRoot s w h c1 c2).F.p : ℝ)) ∧
+    ((mkRoot s w h c1 c2).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) ∧
+      3 < (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
+            ((mkRoot s w h c1 c2).F.q : ℝ)) := by
+  have hs0 : 0 < s := by omega
+  have ht0 : 0 < t := by linarith
+  have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs
+  have hp : ((mkRoot s w h c1 c2).F.p : ℝ) = (s : ℝ) + 1 := by
+    rw [mkRoot_p]
+    push_cast
+    ring
+  have hq : ((mkRoot s w h c1 c2).F.q : ℝ) = (s : ℝ) := by
+    rw [mkRoot_q]
+  have hKNat : (mkRoot s w h c1 c2).F.K = 2 * s + 1 := by
+    simp [mkRoot, rootS, Farey.K]
+    omega
+  have hK : ((mkRoot s w h c1 c2).F.K : ℝ) =
+      2 * (s : ℝ) + 1 := by
+    rw [hKNat]
+    push_cast
+    ring
+  have hpPos : 0 < ((mkRoot s w h c1 c2).F.p : ℝ) := by
+    rw [hp]
+    positivity
+  have hqPos : 0 < ((mkRoot s w h c1 c2).F.q : ℝ) := by
+    rw [hq]
+    exact_mod_cast hs0
+  have hsmallP :
+      ((mkRoot s w h c1 c2).F.p : ℝ) ≤ t / 10 := by
+    rw [hp]
+    exact hst
+  have hsmallQ :
+      ((mkRoot s w h c1 c2).F.q : ℝ) ≤ t / 10 := by
+    rw [hq]
+    exact le_trans (by linarith) hst
+  have hZp := weightedFourthRoot_ge_21over4_of_tenth
+    ((mkRoot s w h c1 c2).F.p : ℝ) n t hpPos ht0 ht3 hsmallP
+  have hZq := weightedFourthRoot_ge_21over4_of_tenth
+    ((mkRoot s w h c1 c2).F.q : ℝ) n t hqPos ht0 ht3 hsmallQ
+  have hDepthP : 3 < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
+        ((mkRoot s w h c1 c2).F.p : ℝ)) := by
+    have hratio : (21 / 4 : ℝ) ≤
+        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
+          ((mkRoot s w h c1 c2).F.p : ℝ) :=
+      (le_div_iff₀ hpPos).2 hZp
+    have hconst : (3 : ℝ) < (4 / 5 : ℝ) * (21 / 4 : ℝ) := by norm_num
+    exact lt_of_lt_of_le hconst
+      (mul_le_mul_of_nonneg_left hratio (by norm_num))
+  have hDepthQ : 3 < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
+        ((mkRoot s w h c1 c2).F.q : ℝ)) := by
+    have hratio : (21 / 4 : ℝ) ≤
+        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
+          ((mkRoot s w h c1 c2).F.q : ℝ) :=
+      (le_div_iff₀ hqPos).2 hZq
+    have hconst : (3 : ℝ) < (4 / 5 : ℝ) * (21 / 4 : ℝ) := by norm_num
+    exact lt_of_lt_of_le hconst
+      (mul_le_mul_of_nonneg_left hratio (by norm_num))
+  have hKpLinear :
+      2 * (s : ℝ) + 1 ≤ (21 / 10 : ℝ) * ((mkRoot s w h c1 c2).F.p : ℝ) := by
+    rw [hp]
+    nlinarith [hsR]
+  have hKpScale :
+      (21 / 10 : ℝ) * ((mkRoot s w h c1 c2).F.p : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
+    have h := mul_le_mul_of_nonneg_left hZp (by norm_num : (0 : ℝ) ≤ 2 / 5)
+    nlinarith
+  have hKq : ((mkRoot s w h c1 c2).F.K : ℝ) ≤
+      (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
+    by_cases hs10 : 10 ≤ s
+    · have hs10R : (10 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs10
+      have hlinear :
+          2 * (s : ℝ) + 1 ≤ (21 / 10 : ℝ) * (s : ℝ) := by
+        nlinarith
+      have hscale :
+          (21 / 10 : ℝ) * (s : ℝ) ≤
+            (2 / 5 : ℝ) *
+              Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
+        have h := mul_le_mul_of_nonneg_left hZq
+          (by norm_num : (0 : ℝ) ≤ 2 / 5)
+        nlinarith
+      rw [hK, hq]
+      exact hlinear.trans hscale
+    · have hslt : s ≤ 9 := by omega
+      have hsltR : (s : ℝ) ≤ 9 := by exact_mod_cast hslt
+      have hsmall2000 : (s : ℝ) ≤ t / 2000 := by
+        have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht
+        linarith
+      have hZq20 := weightedFourthRoot_ge_20_of_t2000
+        ((mkRoot s w h c1 c2).F.q : ℝ) n t hqPos ht0 ht3
+        (by simpa [hq] using hsmall2000)
+      rw [hK, hq]
+      have hlinear : 2 * (s : ℝ) + 1 ≤ 8 * (s : ℝ) := by
+        nlinarith [hsR]
+      have hscale :
+          8 * (s : ℝ) ≤
+            (2 / 5 : ℝ) *
+              Real.sqrt (Real.sqrt ((s : ℝ) * n)) := by
+        have h := mul_le_mul_of_nonneg_left hZq20
+          (by norm_num : (0 : ℝ) ≤ 2 / 5)
+        nlinarith
+      exact hlinear.trans hscale
+  exact ⟨by rw [hK]; exact hKpLinear.trans hKpScale,
+    hDepthP, hKq, hDepthQ⟩
 
 /-- A single Type-valued package for the witnesses in RootData.
 Packing the witnesses once avoids a long chain of nested Classical.choose_spec
@@ -2075,6 +2402,127 @@ noncomputable def rootLoop_weightedRunNodeData_of_small
         (rootLoopC1 n s) (rootLoopC2 n s)) := by
   exact weightedRunNodeData_of_rootData n 10 _
     (rootLoop_rootData_of_small n s t hn htLarge hs hsSmall)
+
+/--
+Every admissible wide head root carries its own invariant, zero-length
+source spines, root entry bounds, post-strip boxes, and wide-range K/depth
+bounds.  Descendant spine data is a separate WP1 obligation.
+-/
+noncomputable def weightedRunNodeData_of_rootDataWide
+    (n C : ℕ) (N : Node) (hRoot : RootDataWide n N) :
+    WeightedRunNodeData n C N := by
+  classical
+  obtain ⟨s, w, h, c1, c2, Y5, X2, Y2, t, hs, ht, ht3, hst,
+    hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ :=
+      hRoot
+  rw [hN]
+  let N0 : Node := mkRoot s w h c1 c2
+  have hOff : OffInv n N0 := by
+    change OffInv n (mkRoot s w h c1 c2)
+    exact offInv_mkRoot n s w h c1 c2 X2 Y2
+      (Nat.sqrt (n / (s + 1)) + 1) Y5 hs (by omega)
+      hY5 hC1 hX2pos hY2 hC2
+  have hBox : BoxAt n N0 := by
+    change BoxAt n (mkRoot s w h c1 c2)
+    exact root_boxAt n s w h c1 c2 Y5 X2 Y2
+      hs hsn hX2 hX2pos hY2 hC1 hW
+  have hBox' : BoxAt' n N0 := by
+    change BoxAt' n (mkRoot s w h c1 c2)
+    exact root_boxAt' n s w h c1 c2 Y5 hH hC2
+  have hInv : WeightedRunInvariant n N0 := by
+    refine ⟨?_, ?_, hOff, hBox, hBox', ?_, ?_⟩
+    · rw [mkRoot_p]
+      omega
+    · rw [mkRoot_q]
+      omega
+    · exact Nat.succ_le_iff.mp hw0
+    · exact Nat.succ_le_iff.mp hh0
+  let A : ℕ → Node := fun _ => N0
+  have hLeftSpine : IsLeftSpine n A 0 := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro j hj
+      omega
+    · intro j hj
+      simpa [A] using hInv.hInv
+    · intro j hj
+      simpa [A] using (Nat.succ_le_of_lt hInv.hh)
+    · intro j hj
+      simpa [A] using hInv.hp
+  have hRightSpine : IsRightSpine n A 0 := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro j hj
+      omega
+    · intro j hj
+      simpa [A] using hInv.hInv
+    · intro j hj
+      simpa [A] using (Nat.succ_le_of_lt hInv.hw)
+    · intro j hj
+      simpa [A] using hInv.hq
+  have hLeftBoxPost : BoxAt' n (postStrip n N0) :=
+    (weightedBoxAt'_postStrip n N0
+      (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+  have hRightBoxPost : BoxAt n (postStrip n N0) :=
+    (weightedBoxAt_postStrip n N0
+      (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+  have hHKA := mkRoot_weightedHKA_wide n s w h c1 c2 t hs ht ht3 hst
+  have hEpsLeft : eps1 n N0 ≤ 13 / 2 := by
+    have h2 : eps1 n N0 ≤ 2 := by
+      change eps1 n (mkRoot s w h c1 c2) ≤ 2
+      exact root_eps1_le_of_rootSize n s w h c1 c2 Y5 hs hsn hY5 hC1
+    linarith
+  have hOffsetLeft : -3 < gOf n N0 := by
+    change (-3 : ℝ) < gOf n (mkRoot s w h c1 c2)
+    exact lt_trans (by norm_num : (-3 : ℝ) < -2)
+      (root_g_gt n s w h c1 c2 Y5 X2 Y2 hs hY5 hH hC2)
+  have hEpsRight : eps2 n N0 ≤ 13 / 2 := by
+    have h2 : eps2 n N0 ≤ 2 := by
+      change eps2 n (mkRoot s w h c1 c2) ≤ 2
+      exact root_eps2_le_of_rootSize n s w h c1 c2 X2 Y2
+        hs hsn hX2 hX2pos hY2 hC2
+    linarith
+  have hOffsetRight : -3 < gwOf n N0 := by
+    change (-3 : ℝ) < gwOf n (mkRoot s w h c1 c2)
+    exact lt_trans (by norm_num : (-3 : ℝ) < -2)
+      (root_gw_gt n s w h c1 c2 Y5 X2 Y2
+        hs hX2 hX2pos hY2 hC1 hW)
+  refine ⟨hInv, ?_⟩
+  change WeightedRunSpineData n N0
+  refine ⟨A, A, 0, 0, 0, 0, hLeftSpine, hRightSpine,
+    rfl, rfl, by omega, by omega,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa [A] using hEpsLeft
+  · simpa [A] using hOffsetLeft
+  · simpa [A] using hEpsRight
+  · simpa [A] using hOffsetRight
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hLeftBoxPost
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hRightBoxPost
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    have hweak := weightedRun_K_bound_weaken _ _
+      (Real.sqrt_nonneg _) hHKA.1
+    simpa [A] using hweak
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hHKA.2.1
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    have hweak := weightedRun_K_bound_weaken _ _
+      (Real.sqrt_nonneg _) hHKA.2.2.1
+    simpa [A] using hweak
+  · intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hHKA.2.2.2
+
 
 end Sladkey
 end DirichletDivisor
