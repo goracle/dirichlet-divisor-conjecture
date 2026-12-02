@@ -4873,6 +4873,7 @@ theorem weightedTopLocalS3Telescope_of_sqrt_zeroHeight
     (hxMin4 : xMin ≤ x4)
     (hx4x2 : x4 ≤ x2)
     (hx5eq : x5 = x4 + 1)
+    (hx2root : x2 = Nat.sqrt (n / a2))
     (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
     (hx4c4 : x4 ≤ c4 - c2)
     (hcrossx2 : c5 - c2 ≤ x2)
@@ -4926,7 +4927,7 @@ theorem weightedTopLocalS3Telescope_of_sqrt_zeroHeight
   have hSuffix :=
     weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
       n a2 x2 y2 x5 y5 c2 c5
-      ha2 (by assumption) hy2 hx5root hy5 hx5x2
+      ha2 hx2root hy2 hx5root hy5 hx5x2
       hC2form hC5form hZero
   have hConcat :=
     weightedTop_sum_Icc_concat xMin x4 (x2 - x5)
@@ -4945,8 +4946,8 @@ theorem weightedTopLocalS3Telescope_of_sqrt_zeroHeight
         ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
             (c2 - a2 * x + (c5 - c2 - x)), wt x y) +
         Finset.sum
-          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5
-            (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ))) =
+          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+          (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) =
       ∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x := by
     simpa [oldCol, wt] using hSuffix
   calc
