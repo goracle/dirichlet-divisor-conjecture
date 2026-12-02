@@ -224,8 +224,12 @@ theorem weightedVfloor_iff_of_OffInv_BoxAt'
     weighted_upper_root_excluded pR KR nR t0R tR s0R sR
       hpR hKR hnR ht0 ht0t hs0 hss hoff hbox
   have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
+    have hNat : N.F.K ^ 2 = 4 * N.F.q * N.F.p + 1 := by
+      calc
+        N.F.K ^ 2 = 4 * N.F.p * N.F.q + 1 := N.F.K_sq
+        _ = 4 * N.F.q * N.F.p + 1 := by ring
     dsimp [KR, pR, qR]
-    exact_mod_cast N.F.K_sq
+    exact_mod_cast hNat
   have hH :
       (N.H u v : ℝ) = KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
     simpa [pR, qR, KR, tR, sR] using node_H_cast_eq_quadratic N u v
@@ -700,7 +704,8 @@ theorem weightedVfloor_bound_of_topOutside
   have hcut : N.h + 1 ≤ (N.Vfloor n u).toNat := by omega
   have hUnder :=
     weightedVfloor_cutoff_implies_under n N u (N.h + 1)
-      (by omega) (by omega) hp hI hcut
+      (Finset.mem_Icc.mp hu).1 (by omega) hp hI hcut
+  have hOut := hOutside u hu
   omega
 
 /-- An excluded right edge forces every Ufloor cutoff to lie in the node. -/
@@ -716,6 +721,7 @@ theorem weightedUfloor_bound_of_rightOutside
   have hUnder :=
     weightedUfloor_cutoff_implies_under n N (N.w + 1) v
       (by omega) (Finset.mem_Icc.mp hv).1 hq hI hcut
+  have hOut := hOutside v hv
   omega
 
 
