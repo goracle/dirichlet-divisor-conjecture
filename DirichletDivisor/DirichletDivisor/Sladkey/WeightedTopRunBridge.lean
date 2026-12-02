@@ -1115,7 +1115,7 @@ theorem weightedRunFuelBound_mono
           rcases hs : step n C N with ⟨k, w⟩ | ⟨w, L, R⟩
           · simp [WeightedRunFuelBound, hs]
           · simp only [WeightedRunFuelBound, hs] at hFuel ⊢
-            exact ⟨ih hle' hFuel.1, ih hle' hFuel.2⟩
+            exact ⟨ih fuel₁ L hle' hFuel.1, ih fuel₁ R hle' hFuel.2⟩
 
 /-- Every node has a finite weighted-run recursion tree; the sum of its two
 rectangle dimensions plus one is sufficient fuel. -/
