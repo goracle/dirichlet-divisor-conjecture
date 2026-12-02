@@ -344,5 +344,54 @@ theorem weightedRootSquareTarget_eq_diagonalSquare (n : ℕ) :
   unfold weightedRootSquareTarget
   push_cast
 
+
+/--
+The default weighted evaluator computes the exact product-pair target,
+provided each active top-loop step satisfies its local residual identity.
+Together with `weightedDivisorTarget_eq_pairTarget`, this is the full
+correctness statement for the A078567 weighted sum.
+-/
+theorem weightedEvaluateDefault_eq_pairTarget_of_stepExact
+    (n : ℕ) (hn : 0 < n)
+    (hstep : ∀ a2 x2 y2 c2,
+      weightedTopStepExact n
+        (min (ceilCubeRoot (2 * n)) (Nat.sqrt n)) 10
+        a2 x2 y2 c2) :
+    (weightedEvaluateDefault n : ℝ) = weightedPairTarget n := by
+  have hHalf :=
+    weightedHalfRegion_eq_sqrtHalfRegion_of_stepExact n hn hstep
+  have hHalfCast :
+      (weightedHalfRegion n 1 10 : ℝ) =
+        weightedRootHalfNestedTarget n := by
+    rw [hHalf]
+    unfold weightedRootHalfNestedTarget
+    push_cast
+  have hHalfPair :
+      (weightedHalfRegion n 1 10 : ℝ) =
+        weightedRootHalfPairTarget n := by
+    rw [hHalfCast, ← weightedRootHalfPairTarget_eq_nested]
+  have hEval :
+      (weightedEvaluateDefault n : ℝ) =
+        2 * (weightedHalfRegion n 1 10 : ℝ) -
+          (weightedDiagonalSquare n : ℝ) := by
+    simp [weightedEvaluateDefault, weightedEvaluate, hn.ne']
+  rw [hEval, hHalfPair, ← weightedRootSquareTarget_eq_diagonalSquare]
+  exact (weightedPairTarget_eq_two_rootHalf_sub_square n).symm
+
+/--
+The default weighted evaluator agrees exactly with the divisor-weighted
+finite sum defining the shifted A078567 value, once the top-loop local
+step identities are supplied.
+-/
+theorem weightedEvaluateDefault_eq_weightedDivisorTarget_of_stepExact
+    (n : ℕ) (hn : 0 < n)
+    (hstep : ∀ a2 x2 y2 c2,
+      weightedTopStepExact n
+        (min (ceilCubeRoot (2 * n)) (Nat.sqrt n)) 10
+        a2 x2 y2 c2) :
+    (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n := by
+  rw [weightedEvaluateDefault_eq_pairTarget_of_stepExact n hn hstep,
+    ← weightedDivisorTarget_eq_pairTarget]
+
 end Sladkey
 end DirichletDivisor
