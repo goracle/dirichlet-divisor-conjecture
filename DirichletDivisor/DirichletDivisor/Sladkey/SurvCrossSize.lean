@@ -21,6 +21,27 @@ quantitative bound `Λ √m ≥ (2/5) √t` that `hwork` needs:
 namespace DirichletDivisor
 namespace Sladkey
 
+/--
+The crossing condition on the Farey determinant gives the complementary
+lower bound: once 25 D^3 reaches 4 n, the determinant is at least t/2
+when n=t^3.  This is the quantitative input needed to export the
+determinant scale of the first fallback on an initialized spine.
+-/
+theorem D_ge_of_cross_threshold (n D : ℕ) (t : ℝ)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (h : 4 * n ≤ 25 * D ^ 3) :
+    t / 2 ≤ (D : ℝ) := by
+  by_contra hc
+  have hc' : (D : ℝ) < t / 2 := not_le.mp hc
+  have hR : (4 : ℝ) * (n : ℝ) ≤ 25 * (D : ℝ) ^ 3 := by
+    exact_mod_cast h
+  have hD0 : (0 : ℝ) ≤ (D : ℝ) := Nat.cast_nonneg _
+  have h3 : (D : ℝ) ^ 3 < (t / 2) ^ 3 :=
+    pow_lt_pow_left₀ hc' hD0 (by norm_num : (3 : ℕ) ≠ 0)
+  rw [show (t / 2 : ℝ) ^ 3 = t ^ 3 / 8 by ring] at h3
+  rw [ht3] at hR
+  nlinarith [pow_pos ht 3]
+
 theorem D_le_of_cross (n D : ℕ) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (h : 390625 * D ^ 3 < 87808 * n) : (D : ℝ) ≤ 62 / 100 * t := by
   by_contra hc
