@@ -447,7 +447,7 @@ theorem mkRoot_weightedHKA
   have hpCoordPos : 0 < ((mkRoot s w h c1 c2).F.p : ℝ) := by
     rw [hp]
     exact hpPos
-  have hqCoordPos : 0 < ((mkRoot s w h c1 c2).F.q : ℝ) := by
+  have hqCoordPos : 0 < ((mkRoot s w h c1 c2).F.q : ℝ)) := by
     rw [hq]
     exact hqPos
   have hstq : (s : ℝ) ≤ t / 10000 := by linarith
@@ -1430,12 +1430,44 @@ Every root described by RootData carries actual weighted node data:
 the invariant, both length-zero source spines, root entry bounds, post-strip
 boxes, and the sharp HKA estimates.
 -/
-theorem weightedRunNodeData_of_rootData
+noncomputable def weightedRunNodeData_of_rootData
     (n C : ℕ) (N : Node) (hRoot : RootData n N) :
     WeightedRunNodeData n C N := by
-  rcases hRoot with
-    ⟨s, w, h, c1, c2, Y5, X2, Y2, t, hs, ht, ht3, hst,
-      hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
+  classical
+  let s : ℕ := Classical.choose hRoot
+  have hRoot1 : ∃ (w : ℕ) (h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ),
+      1 ≤ s ∧ 6 ≤ t ∧ (n : ℝ) = t ^ 3 ∧
+        (s : ℝ) + 1 ≤ t / 10000 ∧ X2 = Nat.sqrt (n / s) ∧
+        0 < X2 ∧ Y2 = n / X2 ∧
+        Y5 = n / (Nat.sqrt (n / (s + 1)) + 1) ∧
+        c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5 ∧
+        c2 = s * X2 + Y2 ∧
+        (w : ℤ) = ((s : ℤ) + 1) * (X2 : ℤ) + (Y2 : ℤ) -
+          (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ)) ∧
+        (h : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
+          ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ)) ∧
+        1 ≤ w ∧ 1 ≤ h ∧ s * s * (s + 1) ≤ n ∧
+        N = mkRoot s w h c1 c2 := by
+    exact Classical.choose_spec hRoot
+  let w : ℕ := Classical.choose hRoot1
+  have hRoot2 := Classical.choose_spec hRoot1
+  let h : ℕ := Classical.choose hRoot2
+  have hRoot3 := Classical.choose_spec hRoot2
+  let c1 : ℕ := Classical.choose hRoot3
+  have hRoot4 := Classical.choose_spec hRoot3
+  let c2 : ℕ := Classical.choose hRoot4
+  have hRoot5 := Classical.choose_spec hRoot4
+  let Y5 : ℕ := Classical.choose hRoot5
+  have hRoot6 := Classical.choose_spec hRoot5
+  let X2 : ℕ := Classical.choose hRoot6
+  have hRoot7 := Classical.choose_spec hRoot6
+  let Y2 : ℕ := Classical.choose hRoot7
+  have hRoot8 := Classical.choose_spec hRoot7
+  let t : ℝ := Classical.choose hRoot8
+  have hData := Classical.choose_spec hRoot8
+  rcases hData with
+    ⟨hs, ht, ht3, hst, hX2, hX2pos, hY2, hY5,
+      hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
   subst N
   let N0 : Node := mkRoot s w h c1 c2
   have hOff : OffInv n N0 := by
@@ -1542,7 +1574,7 @@ theorem weightedRunNodeData_of_rootData
     simpa [A] using hHKA.2.2.2
 
 /-- The roots in the proved small-prefix range now have concrete weighted node data. -/
-theorem rootLoop_weightedRunNodeData_of_small
+noncomputable def rootLoop_weightedRunNodeData_of_small
     (n s : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
     (htLarge : 1562500000000 ≤ t)
