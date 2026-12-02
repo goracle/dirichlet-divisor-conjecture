@@ -4025,6 +4025,7 @@ old tangent subtraction is nonnegative and x has not passed the crossing.
 private theorem weightedTopSecondStrip_upper_eq_newTangent
     (a2 c2 c5 x : ℕ)
     (hOldBound : a2 * x ≤ c2)
+    (hc2 : c2 ≤ c5)
     (hx : x ≤ c5 - c2) :
     c2 - a2 * x + (c5 - c2 - x) =
       c5 - (a2 + 1) * x := by
@@ -4065,9 +4066,10 @@ theorem weightedTopSecondStripColumn_add_newBand_eq_old
     calc
       a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
       _ ≤ a2 * x2 + y2 := Nat.le_add_right _ _
+  have hc2 : c2 ≤ c5 := by omega
   have hxCross' : x ≤ c5 - c2 := by omega
   have hUpper := weightedTopSecondStrip_upper_eq_newTangent
-    a2 c2 c5 x hOldBound hxCross'
+    a2 c2 c5 x hOldBound hc2 hxCross'
   have hGap : 1 ≤ c5 - c2 - x := by omega
   have hLower : c2 - a2 * x + 1 ≤ c5 - (a2 + 1) * x := by
     rw [← hUpper]
@@ -4107,6 +4109,7 @@ is y₅, which is exactly floor(n/x₅).
 -/
 theorem weightedTopSecondStripColumn_x5_eq_old
     (n a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (hx5pos : 0 < x5)
     (hx5x2 : x5 ≤ x2)
     (hCross : x5 ≤ c5 - c2)
     (hC2form : c2 = a2 * x2 + y2)
@@ -4122,8 +4125,9 @@ theorem weightedTopSecondStripColumn_x5_eq_old
     calc
       a2 * x5 ≤ a2 * x2 := Nat.mul_le_mul_left a2 hx5x2
       _ ≤ a2 * x2 + y2 := Nat.le_add_right _ _
+  have hc2 : c2 ≤ c5 := by omega
   have hUpper := weightedTopSecondStrip_upper_eq_newTangent
-    a2 c2 c5 x5 hOldBound hCross
+    a2 c2 c5 x5 hOldBound hc2 hCross
   have hNew : c5 - (a2 + 1) * x5 = y5 := by
     rw [hC5form]
     omega
