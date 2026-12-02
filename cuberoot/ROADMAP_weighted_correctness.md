@@ -41,11 +41,17 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
   data for the full `RootDataWide` range, with zero-length source spines.
 - `rootDataWide_dimension_sum_le_sqrt` in `WeightedTopRunBridge.lean` provides the wide root's
   square-root fuel budget.
-- **New in commit `7b94770` (pending build verification):** `lctxWideG_D` and `rctxWideG_D`
-  propagate the parent-aware determinant lower bound `6 ≤ D` along the source contexts;
-  `weightedRunCertificate_of_spineDataWideG` is the wide analogue of the narrow certificate
-  induction; `weightedRunCertificate_of_rootDataWide_spineData` wraps it at a `RootDataWide`
-  root and converts the dimension-based fuel bound to `Nat.sqrt n`.
+- **Wide certificate framework:** `lctxWideG_D` and `rctxWideG_D` propagate `6 ≤ D` along
+  source contexts; `weightedRunCertificate_of_spineDataWideG` is the wide analogue of the narrow
+  certificate induction; `weightedRunCertificate_of_rootDataWide_spineData` wraps it at a
+  `RootDataWide` root. The user reported a green build after the declaration-order fix in
+  commit `1db31d1`.
+- **New weak entry interface (latest commits, pending build):** `rightStart_offsetBounds` isolates
+  the right-child offset identity without curvature. `rightStart_weightedEntryBounds` and
+  `leftStart_weightedEntryBounds` now ask only for
+  `D ≤ (2/5) * sqrt(n/D)`, using `eps1_child2_le_five` / `eps2_child1_le_five` and the direct
+  left-child offset range. The three `WeightedTangentGeometry` parent/spine/tree adapters now
+  consume this weaker curvature instead of the former `25*D ≤ sqrt(n/D)` requirement.
 
 ### Not done (this is the work)
 `hstep` is not discharged. Root-only wide node data already exists in
@@ -91,10 +97,11 @@ How to attack deliverable 2.
   `dl_left/right_spine_hKA_of_two_generation_entry` returns `92/100`, which is too weak for the
   `4/5` depth field in `WeightedRunSpineData`.
 - Exact open inequalities for a non-root chain head and its spine:
-  (a) when a head is a child of parent P, derive
-  `25 * (P.F.D : ℝ) ≤ sqrt ((n : ℝ) / (P.F.D : ℝ))`, required by
-  `leftStart_weightedEntryBounds` / `rightStart_weightedEntryBounds`; current
-  `LeftHeadWideG` / `RightHeadWideG` assumptions only give `P.F.D ≥ 6`;
+  (a) when a head is a child of parent P, derive the standard curvature
+  `(P.F.D : ℝ) ≤ (2/5) * sqrt ((n : ℝ) / (P.F.D : ℝ))`, now required by the
+  weighted entry bounds; the old `1/25`-scale requirement was only needed for the stronger
+  lineage `mu` estimate and has been removed from this interface. Current `LeftHeadWideG` /
+  `RightHeadWideG` assumptions still only give `P.F.D ≥ 6`;
   (b) for a chosen chain `N 0,...,N m`, derive the survival-crossing hypotheses
   `((N 0).F.p : ℝ) ≤ t/10000` (left) or `((N 0).F.q : ℝ) ≤ t/10000` (right), the
   entry product `50 ≤ p₀q₀`, the endpoint cube bound `q₀^3 ≤ (4/25)n` (left) /
