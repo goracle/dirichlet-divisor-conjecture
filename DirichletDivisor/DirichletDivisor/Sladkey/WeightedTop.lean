@@ -4483,7 +4483,7 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
     (hxMin : 0 < xMin)
     (hxMin4 : xMin ≤ x4)
     (hx4x2 : x4 ≤ x2)
-    (hx4c4 : x4 + 1 ≤ c4 - c2)
+    (hx4c4 : x4 ≤ c4 - c2)
     (hC2form : c2 = a2 * x2 + y2)
     (hC4form : c4 = (a2 + 1) * x4 + y4)
     (hy4 : y4 = n / x4)
@@ -4560,42 +4560,58 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
       ∀ x ∈ Finset.Icc xMin x4,
         stripCol x + newCol x = oldCol x := by
     intro x hx
-    have hOld := hOldForm x hx
-    have hNew := hNewForm x hx
-    have hOldBound' := hOldBound x hx
-    have hMUpper' := hMUpper x hx
-    have hxhi : x ≤ x4 := (Finset.mem_Icc.mp hx).2
-    have hGap : 1 ≤ c4 - c2 - x := by omega
-    have hLowerUpper :
-        c2 - a2 * x + 1 ≤ c4 - (a2 + 1) * x := by
-      rw [← hMUpper']
-      exact Nat.add_le_add_left hGap _
-    have hTop :
-        c2 - a2 * x + (c4 - c2 - x) =
-          (a2 + 1) * (x4 - x) + y4 := by
-      calc
-        c2 - a2 * x + (c4 - c2 - x) = c4 - (a2 + 1) * x := hMUpper'
-        _ = (a2 + 1) * (x4 - x) + y4 := hNew
-    have hTopLength :
-        ((a2 + 1) * (x4 - x) + y4) - (c2 - a2 * x) =
-          c4 - c2 - x := by
-      have h := hTop
+    by_cases hGap : 1 ≤ c4 - c2 - x
+    · have hOld := hOldForm x hx
+      have hNew := hNewForm x hx
+      have hOldBound' := hOldBound x hx
+      have hMUpper' := hMUpper x hx
+      have hxhi : x ≤ x4 := (Finset.mem_Icc.mp hx).2
+      have hLowerUpper :
+          c2 - a2 * x + 1 ≤ c4 - (a2 + 1) * x := by
+        rw [← hMUpper']
+        exact Nat.add_le_add_left hGap _
+      have hTop :
+          c2 - a2 * x + (c4 - c2 - x) =
+            (a2 + 1) * (x4 - x) + y4 := by
+        calc
+          c2 - a2 * x + (c4 - c2 - x) = c4 - (a2 + 1) * x := hMUpper'
+          _ = (a2 + 1) * (x4 - x) + y4 := hNew
+      have hTopLength :
+          ((a2 + 1) * (x4 - x) + y4) - (c2 - a2 * x) =
+            c4 - c2 - x := by
+        have h := hTop
+        omega
+      have hUpper : c4 - (a2 + 1) * x ≤ n / x := hline x hx
+      have hConcat :=
+        weightedTop_sum_Icc_concat
+          (c2 - a2 * x + 1)
+          (c4 - (a2 + 1) * x)
+          (n / x - (c4 - (a2 + 1) * x))
+          hLowerUpper
+          (wt x)
+      have hEnd :
+          c4 - (a2 + 1) * x +
+            (n / x - (c4 - (a2 + 1) * x)) = n / x :=
+        Nat.add_sub_of_le hUpper
+      rw [hEnd] at hConcat
+      simpa [stripCol, newCol, oldCol, wt, hOld, hNew,
+        hMUpper x hx, hTopLength] using hConcat
+    · have hxEq : x = x4 := by omega
+      have hdEq : c4 - c2 = x4 := by omega
+      have hc2add : c2 + x4 = c4 := by omega
+      have hc2add' : c2 + x4 = (a2 + 1) * x4 + y4 := by
+        rw [hC4form] at hc2add
+        exact hc2add
+      have hmul : (a2 + 1) * x4 = a2 * x4 + x4 := by ring
+      rw [hmul] at hc2add'
+      have hc2 : c2 - a2 * x4 = y4 := by omega
+      have hstrip : stripCol x = 0 := by
+        simp [stripCol, wt, hxEq, hdEq, hc2]
+      have hnew : newCol x = 0 := by
+        simp [newCol, wt, hxEq, hy4]
+      have hold : oldCol x = 0 := by
+        simp [oldCol, wt, hxEq, hc2, hy4]
       omega
-    have hUpper : c4 - (a2 + 1) * x ≤ n / x := hline x hx
-    have hConcat :=
-      weightedTop_sum_Icc_concat
-        (c2 - a2 * x + 1)
-        (c4 - (a2 + 1) * x)
-        (n / x - (c4 - (a2 + 1) * x))
-        hLowerUpper
-        (wt x)
-    have hEnd :
-        c4 - (a2 + 1) * x +
-          (n / x - (c4 - (a2 + 1) * x)) = n / x :=
-      Nat.add_sub_of_le hUpper
-    rw [hEnd] at hConcat
-    simpa [stripCol, newCol, oldCol, wt, hOld, hNew,
-      hMUpper x hx, hTopLength] using hConcat
 
   have hS3 :
       weightedS3 n xMin x4 (a2 + 1) y4 =
