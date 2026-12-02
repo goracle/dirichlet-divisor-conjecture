@@ -64,7 +64,7 @@ theorem weightedTerminalChoice_eq_regionSpec_of_selectedBoundary
       weightedVfloor_bound_of_topOutside n N hp hI (hVOutside hw)
     have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
         ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
-          (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat := by
+          (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
       intro u hu v hv
       exact weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox' v hv
     have hColumns :=
@@ -74,7 +74,7 @@ theorem weightedTerminalChoice_eq_regionSpec_of_selectedBoundary
       weightedUfloor_bound_of_rightOutside n N hq hI (hUOutside (by omega))
     have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
         ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
-          (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat := by
+          (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
       intro v hv u hu
       exact weightedUfloor_iff_of_OffInv_BoxAt n N v hv hq hI hBox u hu
     have hRows :=
@@ -100,7 +100,7 @@ theorem weightedFallback_eq_regionSpec_of_selectedBoundary
       weightedVfloor_bound_of_topOutside n N hp hI (hVOutside hw)
     have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
         ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
-          (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat := by
+          (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
       intro u hu v hv
       exact weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox' v hv
     have hColumns :=
@@ -110,7 +110,7 @@ theorem weightedFallback_eq_regionSpec_of_selectedBoundary
       weightedUfloor_bound_of_rightOutside n N hq hI (hUOutside (by omega))
     have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
         ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
-          (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat := by
+          (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
       intro v hv u hu
       exact weightedUfloor_iff_of_OffInv_BoxAt n N v hv hq hI hBox u hu
     have hRows :=
