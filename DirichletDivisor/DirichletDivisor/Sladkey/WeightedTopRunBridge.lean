@@ -623,7 +623,7 @@ theorem weightedRunCertificate_branch_of_zeroLengthSpines
     have hj0 : j = 0 := by omega
     subst j
     simpa [A] using hKL
-  have hAL' : ∀ j, j ≤ 0 →
+  have hAL' : ∀ (j : ℕ), j ≤ 0 →
       3 + (j : ℝ) <
         (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((A j).F.p : ℝ) * n)) /
@@ -640,7 +640,7 @@ theorem weightedRunCertificate_branch_of_zeroLengthSpines
     have hj0 : j = 0 := by omega
     subst j
     simpa [A] using hKR
-  have hAR' : ∀ j, j ≤ 0 →
+  have hAR' : ∀ (j : ℕ), j ≤ 0 →
       3 + (j : ℝ) <
         (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((A j).F.q : ℝ) * n)) /
