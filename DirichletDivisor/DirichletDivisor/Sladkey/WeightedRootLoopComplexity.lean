@@ -107,10 +107,10 @@ theorem rootLoop_head_rootDataWide
   have hHeadSpec := rootLoopHeadLimit_spec t (by linarith [htLarge])
   let Rhead : ℕ := rootLoopHeadLimit t
   have hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n) := by
-    exact (rootLoop_head_range_emitted n Rhead t hn
-      (by linarith [htLarge])
-      (by simpa [Rhead] using hHeadSpec.2.1)).trans
-        (by simpa [Rhead] using hsHead)
+    exact (by simpa [Rhead] using hsHead).trans
+      (rootLoop_head_range_emitted n Rhead t hn
+        (by linarith [htLarge])
+        (by simpa [Rhead] using hHeadSpec.2.1))
   have hsn := rootLoop_rootSize_of_emitted n s hn16 hs hsR
   have hDims := rootLoopSignedDimensions_of_emitted n s hn16 hs hsR
   have hst : (s : ℝ) + 1 ≤ t / 10 := by
