@@ -72,7 +72,8 @@ theorem left_branch_of_lctxWideG (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
           (le_trans (by exact_mod_cast hDPle) hDA0)
       obtain ⟨he, hg⟩ := left_spine_entry n C hn P L0 (A 0) (A 1) (Rr 0) w0 (w 0) hP hPI hpP hkP
         hs0 hh0
-      have hKA := dl_left_spine_hKA_of_two_generation_entry_four_fifths n hn C w0 (w 0) (fun j => A (j + 1))
+      have hKA := dl_left_spine_hKA_of_two_generation_entry_four_fifths
+        n hn C P L0 (A 0) (Rr 0) w0 (w 0) (fun j => A (j + 1))
         S hP hs0 hDP hqP t c ht ht3 hc0 hc hpqEnd hmEnd hDEnd
       exact ⟨he, hg, hKA.1, hKA.2⟩
   have hA92 : ∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
