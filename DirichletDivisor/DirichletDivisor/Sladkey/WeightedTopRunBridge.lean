@@ -7,6 +7,8 @@ import DirichletDivisor.Sladkey.SurvHexLoopRootSpan
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
 import DirichletDivisor.Sladkey.TreeSpan3Root
 import DirichletDivisor.Sladkey.TreeSpan3RootWide
+import DirichletDivisor.Sladkey.SurvCtxWideG
+import DirichletDivisor.Sladkey.DL
 
 set_option linter.style.whitespace false
 
@@ -1502,6 +1504,117 @@ bound that does not depend on any HKA or span estimate.
 -/
 
 /-- A certified recursion tree remains certified when extra fuel is added. -/
+/--
+The determinant stays at least six along a left-child context: it starts
+at a wide root or at the right child of a parent whose determinant is at
+least six, and strictly increases at each subsequent left-child step.
+-/
+theorem lctxWideG_D
+    (n C m : ℕ) (N : Node) (hctx : LCtxWideG n C m N) :
+    6 ≤ N.F.D := by
+  rcases hctx with ⟨A, Rr, w, j0, hm, hN, hhead, hsteps, hwide⟩
+  have hD0 : 6 ≤ (A 0).F.D := by
+    rcases hhead with hroot | ⟨P, L0, w0, hP, hI, hp, hq, hD⟩
+    · exact rootDataWide_D n (A 0) hroot
+    · have hF := (step_branch_F n C P L0 (A 0) w0 hP).2
+      rw [hF]
+      exact le_trans hD (dl_farey_right_D_lt P.F).le
+  have hDchain : ∀ j, j ≤ j0 → 6 ≤ (A j).F.D := by
+    intro j hj
+    induction j with
+    | zero =>
+        simpa using hD0
+    | succ j ih =>
+        have hjlt : j < j0 := by omega
+        have hbranch := hsteps j hjlt
+        have hF :=
+          (step_branch_F n C (A j) (A (j + 1)) (Rr j) (w j) hbranch).1
+        rw [hF]
+        exact le_trans (ih (by omega))
+          (dl_farey_left_D_lt (A j).F).le
+  rw [← hN]
+  exact hDchain j0 (le_rfl)
+
+/-- Determinant lower bound along a right-child context. -/
+theorem rctxWideG_D
+    (n C m : ℕ) (N : Node) (hctx : RCtxWideG n C m N) :
+    6 ≤ N.F.D := by
+  rcases hctx with ⟨A, Ls, w, j0, hm, hN, hhead, hsteps, hwide⟩
+  have hD0 : 6 ≤ (A 0).F.D := by
+    rcases hhead with hroot | ⟨P, R0, w0, hP, hI, hp, hq, hD⟩
+    · exact rootDataWide_D n (A 0) hroot
+    · have hF := (step_branch_F n C P (A 0) R0 w0 hP).1
+      rw [hF]
+      exact le_trans hD (dl_farey_left_D_lt P.F).le
+  have hDchain : ∀ j, j ≤ j0 → 6 ≤ (A j).F.D := by
+    intro j hj
+    induction j with
+    | zero =>
+        simpa using hD0
+    | succ j ih =>
+        have hjlt : j < j0 := by omega
+        have hbranch := hsteps j hjlt
+        have hF :=
+          (step_branch_F n C (A j) (Ls j) (A (j + 1)) (w j) hbranch).2
+        rw [hF]
+        exact le_trans (ih (by omega))
+          (dl_farey_right_D_lt (A j).F).le
+  rw [← hN]
+  exact hDchain j0 (le_rfl)
+
+/--
+The recursive certificate induction over wide parent-aware contexts.
+When a branch is split, the determinant lower bound lets us restart the
+opposite child's context with the required wide head predicate.
+-/
+theorem weightedRunCertificate_of_spineDataWideG
+    (n C : ℕ) (hC : C = 10) (hn : 0 < n) :
+    ∀ (fuel : ℕ) (N : Node),
+      WeightedRunFuelBound n C fuel N →
+      (∀ M, LCtxWideG n C 0 M → RCtxWideG n C 0 M →
+        WeightedRunNodeData n C M) →
+      LCtxWideG n C 0 N → RCtxWideG n C 0 N →
+      WeightedRunCertificate n C (fuel + 1) N := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro N hFuel hData hL hR
+      exact weightedRunCertificate_leaf_of_nodeData
+        n C 0 N (hData N hL hR) hn hFuel
+  | succ fuel ih =>
+      intro N hFuel hData hL hR
+      rcases hs : step n C N with ⟨kk, wk⟩ | ⟨w, L, R⟩
+      · exact weightedRunCertificate_leaf_of_nodeData
+          n C (fuel + 1) N (hData N hL hR) hn ⟨kk, wk, hs⟩
+      · simp [WeightedRunFuelBound, hs] at hFuel
+        have hInv := (hData N hL hR).invariant
+        have hD := lctxWideG_D n C 0 N hL
+        have hd := step_branch_dims n C N L R w hs
+        rw [hC] at hd
+        have hw11 : 11 ≤ N.w := by
+          have hpost := postStrip_w_le n N
+          omega
+        have hh11 : 11 ≤ N.h := by
+          have hpost := postStrip_h_le n N
+          omega
+        have hLctx1 := lctxWideG_extend n C N L R w hs hw11 hL
+        have hRctx1 := rctxWideG_extend n C N L R w hs hh11 hR
+        have hRctxL : RCtxWideG n C 0 L :=
+          rctxWideG_head n C L
+            (Or.inr ⟨N, R, w, hs, hInv.hInv, hInv.hp, hInv.hq, hD⟩)
+        have hLctxR : LCtxWideG n C 0 R :=
+          lctxWideG_head n C R
+            (Or.inr ⟨N, L, w, hs, hInv.hInv, hInv.hp, hInv.hq, hD⟩)
+        have hLeft : WeightedRunCertificate n C (fuel + 1) L :=
+          ih L hFuel.1 hData
+            (lctxWideG_mono n C L hLctx1) hRctxL
+        have hRight : WeightedRunCertificate n C (fuel + 1) R :=
+          ih R hFuel.2 hData hLctxR
+            (rctxWideG_mono n C R hRctx1)
+        exact weightedRunCertificate_branch_of_nodeData
+          n C (fuel + 1) N L R (hData N hL hR) w hs hn hLeft hRight
+
+
 theorem weightedRunFuelBound_mono
     (n C fuel₁ fuel₂ : ℕ) (N : Node)
     (hle : fuel₁ ≤ fuel₂)
@@ -1671,6 +1784,35 @@ theorem rootDataWide_dimension_sum_le_sqrt
     omega
   rw [hN]
   simpa [mkRoot] using hbound
+
+/--
+A wide top-loop root fits inside the same square-root fuel budget as a
+narrow root. The remaining recursive input is the node-data provider for
+its two parent-aware wide contexts.
+-/
+theorem weightedRunCertificate_of_rootDataWide_spineData
+    (n : ℕ) (N : Node) (hn : 0 < n)
+    (hRoot : RootDataWide n N)
+    (hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M →
+      WeightedRunNodeData n 10 M) :
+    WeightedRunCertificate n 10 (Nat.sqrt n) N := by
+  have hBudget := rootDataWide_dimension_sum_le_sqrt n N hRoot
+  have hFuel :
+      WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
+    weightedRunFuelBound_of_dimensions n 10 N
+  have hL : LCtxWideG n 10 0 N :=
+    lctxWideG_head n 10 N (Or.inl hRoot)
+  have hR : RCtxWideG n 10 0 N :=
+    rctxWideG_head n 10 N (Or.inl hRoot)
+  have hCert := weightedRunCertificate_of_spineDataWideG
+    n 10 rfl hn (N.w + N.h + 1) N hFuel hData hL hR
+  have hCertSmall :
+      WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
+    change WeightedRunCertificate n 10
+      ((N.w + N.h + 1) + 1) N
+    exact hCert
+  exact weightedRunCertificate_mono n 10
+    (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
 
 /-- Certificate depth can be increased without changing any geometric data. -/
 theorem weightedRunCertificate_mono
