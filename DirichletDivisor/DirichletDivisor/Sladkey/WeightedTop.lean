@@ -2968,7 +2968,11 @@ theorem weightedTopInitialLoop_eq_sqrtHalfRegion_of_stepExact
       ∑ x ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
         ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
           ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
-  rw [weightedTopLoop_eq_weightedS3_of_stepExact n xMin C hstep]
+  have hloop :=
+    weightedTopLoop_eq_weightedS3_of_stepExact n xMin C hstep
+      (n + 1) 1 (Nat.sqrt n) (n / Nat.sqrt n)
+      (Nat.sqrt n + n / Nat.sqrt n)
+  rw [hloop]
   exact weightedS1_add_weightedS2_add_weightedS3_eq_sqrtHalfRegion
     n xMin hn hxMin hxMinMax
 
