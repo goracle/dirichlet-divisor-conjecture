@@ -553,7 +553,7 @@ theorem weightedRunBranch_postStripChildBoundaries_of_shiftedTangent
           ((postStrip n (P.child2 (u4 + 1 + v5) v5)).w + 1) v) := by
   have hChildren :=
     weightedRunBranch_childBoundaries_of_shiftedTangent n P u4 v4 v5
-      hu4 hv4 hv5 hv6h hu7w hu4raw hV5 hv5ltv4
+      hu4 hv4 hv5 (le_of_lt hv6h) (le_of_lt hu7w) hu4raw hV5 hv5ltv4
       hp hI hBox hBox' hTopBase hRightBase
   have hLeftPos : 0 < (P.child1 u4 (u4 + v4)).w ∧
       0 < (P.child1 u4 (u4 + v4)).h := by
