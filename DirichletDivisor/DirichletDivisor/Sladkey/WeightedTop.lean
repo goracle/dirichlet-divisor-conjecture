@@ -2324,10 +2324,15 @@ theorem weightedTopNodeRegion_eq_productBandSum
         (x2 : ℤ) - N.weightedX p.1 p.2 := by
       linarith [hxhi]
     have ha2 : (0 : ℤ) ≤ (a2 : ℤ) := by positivity
+    have hdiff0 : (0 : ℤ) ≤
+        (x2 : ℤ) - N.weightedX p.1 p.2 := by linarith [hdiff]
+    have hprodNonneg : (0 : ℤ) ≤
+        (a2 : ℤ) * ((x2 : ℤ) - N.weightedX p.1 p.2) :=
+      mul_nonneg ha2 hdiff0
     have hy2 : (0 : ℤ) ≤ (y2 : ℤ) := by positivity
     have hypos : (1 : ℤ) ≤ N.weightedY p.1 p.2 := by
       rw [hC2Z] at hyOldLo
-      nlinarith
+      nlinarith [hprodNonneg]
     have hprodLower :
         N.weightedY p.1 p.2 ≤
           N.weightedX p.1 p.2 * N.weightedY p.1 p.2 := by
