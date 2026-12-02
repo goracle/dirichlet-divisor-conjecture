@@ -1,0 +1,160 @@
+# Roadmap: finishing the Lean correctness proof for the weighted Sladkey evaluator
+
+Audience: GPT (and anyone else pushing to this repo).
+Written against commit `daefb95` (2026-12-02 12:25 PST). Anything pushed after that
+is not reflected here, so **re-verify the "current state" claims below with grep before
+relying on them.** Paths are relative to `DirichletDivisor/DirichletDivisor/Sladkey/`.
+
+## 0. Goal
+
+Prove in Lean that the default weighted evaluator computes A078567, i.e.
+
+    (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n     -- Σ_{m≤n} d(m)(n+1−m)
+
+for all n ≥ N₀ := 1562500000000^3 (≈ 3.8·10³⁶), with no `hstep` hypothesis. Together with
+the already-proved Θ(n^(1/3) log n) operation count, this is the full statement.
+
+Scope decision (owner to confirm): N₀ is forced by `rootLoop_head_rootDataWide`
+(needs t ≥ 1.5625·10¹²). Small n is out of scope of the Lean theorem and should be
+stated as such in the final docstring. Do not silently weaken or change N₀.
+
+## 1. Current state (verify before trusting)
+
+### Done
+- No `sorry` / `admit` / `axiom` anywhere in the repo.
+- **Complexity is finished and unconditional:**
+  `weightedEvaluateDefaultOperationCount_theta_rpow` (`WeightedRootLoopComplexity.lean`),
+  n ≥ N₀. `hDL` is discharged by `hDL_of_roots_wide` (`SurvFinal.lean`). The weighted cost
+  equals the unweighted cost model exactly (`rootLoopWeightedOperationSum_eq_rootLoopFullSum`).
+- **Target identities:** `weightedDivisorTarget_eq_pairTarget`, reflection formula
+  (2·half − square), `weightedS1+S2+S3 = sqrtHalfRegion` (`WeightedTarget.lean`, `WeightedTop.lean`).
+- **Top-level reduction:** `weightedEvaluateDefault_eq_weightedDivisorTarget_of_stateStepExact`
+  (`WeightedTarget.lean:468`) holds assuming
+  `hstep : ∀ a2 x2 y2 c2, WeightedTopSquareRootState n a2 x2 y2 c2 → weightedTopStepExact n (min (ceilCubeRoot (2*n)) (Nat.sqrt n)) 10 a2 x2 y2 c2`.
+- **Local step exactness:** `weightedTopNodeRunStep_eq_of_sqrt`, `weightedTopStepExact_of_sqrtState_certificate`
+  (`WeightedTopRunBridge.lean`) reduce one active top step to a
+  `WeightedRunCertificate n 10 (Nat.sqrt n) (root node)`. Zero-height and empty-width/height
+  nodes were handled in the 12-02 commits.
+- `weightedRun_eq_regionSpec_of_certificate` (`WeightedRunCorrectness.lean`) turns a certificate into exactness.
+- Root-level data: `weightedRunNodeData_of_rootDataWide`, `rootLoop_head_weightedRunNodeData`,
+  `rootLoop_weightedRunInvariant_of_emitted`.
+
+### Not done (this is the work)
+`hstep` is not discharged. Nothing yet builds a `WeightedRunCertificate` for an actual root.
+
+### Stale documents (do not treat as current)
+`cuberoot/upper_bound_status.pdf`, `upper_bound_theorem.pdf`, `lean_roadmap.pdf`,
+`weighted_sladkey_notes.pdf`, and §2 of `a078567_lean_summary.pdf` list (DL)/(SL)/TreeHq as open
+assumptions or say complexity is open. The Lean code supersedes them.
+
+## 2. Work packages
+
+Dependency order: WP1 ‖ WP2 ‖ WP3 → WP4 → WP5. WP1 is the critical path and the main risk.
+
+### WP1 (critical): certificates for head roots, s ≤ rootLoopHeadLimit t = ⌈t/11⌉
+
+Problem. `weightedRunCertificate_of_rootData_spineData` (`WeightedTopRunBridge.lean:1633`)
+takes `hData : ∀ M, LCtx n 10 0 M → RCtx n 10 0 M → WeightedRunNodeData n 10 M` as a
+*hypothesis*, and nothing supplies it. It is also stated for the small-range `RootData` and
+`LCtx`/`RCtx` (s ≤ 9·10⁻⁷ t), not the Wide variants that cover head roots (s+1 ≤ t/10).
+Root-only data exists; data for *descendant* nodes does not.
+
+Deliverables (names are suggestions):
+1. `rootDataWide_dimension_sum_le_sqrt` : Wide analogue of `rootData_dimension_sum_le_sqrt`, so fuel `Nat.sqrt n` suffices.
+2. `weightedRunNodeData_of_ctxWide` : for `LCtxWideG n 10 0 M` and `RCtxWideG n 10 0 M`, produce `WeightedRunNodeData n 10 M`
+   (invariant plus a `WeightedRunSpineData`: `IsLeftSpine`/`IsRightSpine` chains, `leftEps/leftOffset/rightEps/rightOffset`,
+   post-strip boxes, and the `leftK/leftDepth/rightK/rightDepth` bounds at every spine index).
+3. Wide version of `weightedRunCertificate_of_spineData` (induction extending contexts exactly as the unweighted
+   `treeSpan3_ind` / `path_ctxG_wide` do, but using `LCtxWideG`/`RCtxWideG`).
+4. `weightedRunCertificate_of_rootDataWide : RootDataWide n N → WeightedRunCertificate n 10 (Nat.sqrt n) N`.
+
+How to attack deliverable 2.
+- Entry bounds at spine heads: `mkRoot_weightedEntryBounds`, `leftStart_weightedEntryBounds`,
+  `rightStart_weightedEntryBounds` (`WeightedSpineEntryBounds.lean`, `WeightedTopRunBridge.lean`).
+- K/depth bounds along a spine: `dl_left_spine_hKA_of_two_generation_entry` (`DLSpine.lean:310`) and its right-hand analogue.
+  **Caution:** that lemma assumes the spine *end* node satisfies `m ≤ c·t` and `D ≤ 9·c·t`
+  (c ≤ 1/10000). The complexity proof only needed that regime. The weighted certificate needs
+  K/depth bounds on *every* spine in the tree, so the open question is how to choose `leftLength`/`rightLength`
+  (spine ends) so those end-node hypotheses hold, or how to handle nodes where they do not.
+- First read `surv_of_branch` / `hDL_of_survival` / `treeSpan3_ind` and the `TreeSpan3RootWide` machinery to see
+  how the unweighted proof selects spines for every branch node. Reuse that selection verbatim if it gives
+  the data in reusable form. If it does not, **write down the exact missing inequality as a standalone lemma
+  statement first** (not a sorry), then decide whether it is provable from `h0_proved`-style survival facts
+  or needs a new argument. Branch nodes need w, h ≥ 11 (`step_branch_dims`), which bounds D from above
+  at branch nodes; check whether that supplies the end-node bounds.
+- `WeightedTangentGeometry.lean` (the no-second-strip estimates) is what consumes these bounds to produce `hGeom`.
+  Read its interface before choosing the spine data shape.
+
+Acceptance: `weightedRunCertificate_of_rootDataWide` compiles with no new hypotheses beyond `RootDataWide n N` and `0 < n`.
+
+### WP2: certificates for tail roots, ⌈t/11⌉ < s ≤ rootLoopLastRoot n (rootLoopXMin n)
+
+`SurvHexLoopHeadTailUpper.lean` (docstring of `rootLoopFullSum_upper`) states every later emitted root has span ≤ 20
+and is a one-step terminal or empty leaf of work ≤ 11. Find the lemma that proves this (it is used in that file) and
+reuse it.
+
+Deliverable: `rootLoop_tail_weightedRunCertificate` : for such s, `WeightedRunCertificate n 10 (Nat.sqrt n) (mkRoot s (rootLoopW n s) (rootLoopH n s) (rootLoopC1 n s) (rootLoopC2 n s))`
+via `.empty` / `.terminal` / `.fallback`.
+- `hInv` from `rootLoop_weightedRunInvariant_of_emitted` (valid for any emitted root, not just small s).
+- The only real content is the outside-edge conditions `hVOutside` / `hUOutside` on the post-strip node
+  (`n < H …`). See `weightedTerminalChoice_eq_regionSpec_of_selectedBoundary` and `WeightedBranchBoundary.lean`.
+- Check the fallback constructor's selected axis (`w ≤ h` vs the terminal `w ≤ C`) so the right edge fact is proved.
+
+Do **not** pivot to `C1 = 3` (`SurvHexLoopC3.lean`). `rootLoopFullSum` and the Θ theorems are hardwired to
+`rootLoopXMin` (C1 = 1), so a pivot forces redoing complexity. Keep it only as an emergency fallback.
+
+### WP3: reachable state ⇒ root index
+
+Deliverable: if `WeightedTopSquareRootState n a2 x2 y2 c2` and the active condition of `weightedTopStepExact`
+holds (`xMin < sqrt (n/(a2+1)) < sqrt n`), then `1 ≤ a2 ≤ rootLoopLastRoot n (rootLoopXMin n)`,
+`x2 = rootLoopX2 n a2`, `y2 = rootLoopY2 n a2`, `c2 = rootLoopC2 n a2`, and the node in `weightedTopStepExact`
+is `mkRoot a2 (rootLoopW n a2) (rootLoopH n a2) (rootLoopC1 n a2) (rootLoopC2 n a2)`.
+Use `rootLoopStopA1` (a `Nat.find`) minimality; `sqrt (n/a1)` is antitone in a1, so the stop condition is monotone.
+Existing helpers: `rootLoop_candidate_emitted` (converse direction), `rootLoopSignedDimensions_of_emitted`.
+Also confirm the zero-width / zero-height cases dispatch to the lemmas added on 12-02 rather than to WP1/WP2.
+
+### WP4: discharge `hstep`
+
+Deliverable: for n ≥ N₀ (so t := n^(1/3) ≥ 1.5625·10¹²), `hstep` of
+`weightedEvaluateDefault_eq_weightedDivisorTarget_of_stateStepExact`.
+Case split on s ≤ ⌈t/11⌉ (WP1 + `weightedTopStepExact_of_sqrtState_certificate`) vs the tail (WP2).
+Needs the `weightedTop_x4Big_of_defaultCutoff` / `weightedTop_crossingWindow_of_defaultCutoff` inputs; these are
+specific to the default C1 = 1 cutoff, which is what we use.
+
+### WP5: final theorem and packaging
+
+- `weightedEvaluateDefault_correct (n) (hn : N₀ ≤ n) : (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n`.
+- A combined theorem stating correctness and the Θ(n^(1/3) log n) bound for the same n ≥ N₀.
+- Docstring stating scope (n ≥ N₀), the Lean/Python correspondence caveat below, and the A078567 index convention
+  (`weightedDivisorTarget n` = Σ_{m≤n} d(m)(n+1−m)).
+- Add the new modules to `DirichletDivisor.lean` (note `WeightedFloorProofs` is imported twice there; harmless).
+- Update `a078567_lean_summary.pdf`/`.tex` so it stops listing discharged assumptions.
+
+## 3. Risks and open questions
+
+1. **WP1 spine-end hypotheses** (above). Highest risk. If the unweighted survival proof does not yield reusable
+   spine data for every node, this needs new math. Report this early, with the exact inequality needed.
+2. **Lean/Python fidelity.** The Lean `step` / `weightedRun` / `weightedEvaluate` is matched to
+   `weighted_sladkey.py` by inspection and testing only. `weightedEvaluate` is `noncomputable`, so Lean cannot be
+   run against Python. If feasible, add a computable mirror and compare on small n. Not required for the theorem
+   but it closes the transcription gap. Also note `floorLinSqrt` clamps a negative discriminant to 0 where Python raises;
+   the offset invariant is what reconciles them on reachable nodes.
+3. **Threshold consistency.** N₀ must be identical across correctness and complexity statements.
+
+## 4. Working conventions
+
+- No `sorry`, no `axiom`. If something cannot be proved yet, state it as an explicit hypothesis of a theorem
+  (the repo's existing style: "cited inputs ⇒ conclusion") and list it in the file docstring.
+- Keep hypotheses of new theorems minimal; do not add a hypothesis to make a goal go through unless it is
+  also listed as an open obligation in this file.
+- Commit small and often; each commit should leave `lake build` green.
+- When a work package is finished or blocked, update the "Current state" section of this file in the same commit.
+- Past-commit names that reference "stale" PDFs: prefer the Lean statements over any PDF dated before 2026-11-29 10:43.
+
+## 5. Definition of done
+
+`lake build` is green with no `sorry`/`axiom`, and the repo contains an unconditional theorem
+
+    ∀ n ≥ 1562500000000^3, (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n
+
+alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
