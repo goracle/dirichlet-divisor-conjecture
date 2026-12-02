@@ -2787,9 +2787,14 @@ below the new tangent lower boundary used by the Farey node.  This is the
 local separation needed when assembling the top-level partition.
 -/
 
+/-!
+The second original-coordinate strip of the top polygon ends immediately
+below the new tangent lower boundary used by the Farey node.  The following
+lemmas make this separation explicit.
+-/
+
 /-- The second top-polygon strip's upper endpoint is one below the node
-band's new tangent lower endpoint.  Its lower endpoint is no higher than
-that boundary. -/
+band's new tangent lower endpoint. -/
 theorem weightedTopM_secondStrip_boundary
     (a2 c2 c5 x : ℕ)
     (hax : a2 * x ≤ c2)
@@ -2799,8 +2804,20 @@ theorem weightedTopM_secondStrip_boundary
         c5 - (a2 + 1) * x + 1 := by
   have hmul : (a2 + 1) * x = a2 * x + x := by
     simp [Nat.add_mul]
-  rw [hmul]
-  constructor <;> omega
+  have hc2x : c2 + x ≤ c5 := by
+    omega
+  have hAx : a2 * x + x ≤ c5 := by
+    calc
+      a2 * x + x ≤ c2 + x := Nat.add_le_add_right hax x
+      _ ≤ c5 := hc2x
+  constructor
+  · have hc2le : c2 ≤ c5 - x := by omega
+    have hle := Nat.sub_le_sub_right hc2le (a2 * x)
+    rw [Nat.sub_sub] at hle
+    rw [Nat.add_comm x (a2 * x), ← hmul] at hle
+    omega
+  · rw [hmul]
+    omega
 
 /-- A point in the second top-polygon strip is strictly below every point
 at the same first coordinate satisfying the node band's new tangent lower
@@ -2815,54 +2832,6 @@ theorem weightedTopM_secondStripPoint_lt_nodeBandPoint
   have hboundary := weightedTopM_secondStrip_boundary a2 c2 c5 x
     hax (by omega)
   omega
-
-/--
-A single top-loop step, before recursing, is exactly the sum of the two
-original-coordinate strips cut out by the polygon M and the product band
-represented by its Farey node.  This packages the two reindexing theorems
-for use in the top-loop induction.
--/
-theorem weightedTopM_add_weightedTopNodeRegion_eq_productDecomposition
-    (n xMin : ℕ) (N : Node)
-    (a2 x2 y2 y5 c2 c4 c5 x5 : ℕ)
-    (hxMin : 0 < xMin)
-    (hxMinX5 : xMin < x5)
-    (hx5c4 : x5 ≤ c4 - c2)
-    (hx5c5 : x5 ≤ c5 - c2)
-    (hbase4 : ∀ x ∈ Finset.Icc xMin (c4 - c2 - 1),
-      a2 * x ≤ c2)
-    (hbase5 : ∀ x ∈ Finset.Icc x5 (c5 - c2 - 1),
-      a2 * x ≤ c2)
-    (hF1 : N.F.a1 = a2 + 1)
-    (hF2 : N.F.a2 = a2)
-    (hB1 : N.F.b1 = 1)
-    (hB2 : N.F.b2 = 1)
-    (hC1 : N.c1 = c5)
-    (hC2 : N.c2 = c2)
-    (hC2form : c2 = a2 * x2 + y2)
-    (hC5form : c5 = (a2 + 1) * x5 + y5)
-    (hW : N.w = (a2 + 1) * x2 + y2 - c5)
-    (hH : N.h = a2 * x5 + y5 - c2)
-    (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
-    (hHpos : c2 ≤ a2 * x5 + y5) :
-    weightedTopM n xMin c2 a2 c4 c5 x5 +
-        Node.weightedRegionSpec n N =
-      (∑ x ∈ Finset.Icc xMin (x5 - 1),
-        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
-            (c2 - a2 * x + (c4 - c2 - x)),
-          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
-      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
-        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
-            (c2 - a2 * x + (c5 - c2 - x)),
-          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
-      Finset.sum
-        (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5)
-        (fun (p : ℤ × ℤ) => (n : ℤ) + 1 - p.1 * p.2) := by
-  rw [weightedTopM_eq_two_productStrips n xMin c2 a2 c4 c5 x5
-      hxMin hxMinX5 hx5c4 hx5c5 hbase4 hbase5,
-    weightedTopNodeRegion_eq_productBandSum n N a2 x2 y2 x5 y5 c2 c5
-      hF1 hF2 hB1 hB2 hC1 hC2 hC2form hC5form
-      hW hH hWpos hHpos]
 
 /--
 The bounded top-level Farey loop.  The five recursive arguments after
@@ -3466,6 +3435,50 @@ theorem weightedTopM_eq_two_productStrips
           rw [htotal]
           ring
     _ = _ := by rfl
+
+
+
+theorem weightedTopM_add_weightedTopNodeRegion_eq_productDecomposition
+    (n xMin : ℕ) (N : Node)
+    (a2 x2 y2 y5 c2 c4 c5 x5 : ℕ)
+    (hxMin : 0 < xMin)
+    (hxMinX5 : xMin < x5)
+    (hx5c4 : x5 ≤ c4 - c2)
+    (hx5c5 : x5 ≤ c5 - c2)
+    (hbase4 : ∀ x ∈ Finset.Icc xMin (c4 - c2 - 1),
+      a2 * x ≤ c2)
+    (hbase5 : ∀ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+      a2 * x ≤ c2)
+    (hF1 : N.F.a1 = a2 + 1)
+    (hF2 : N.F.a2 = a2)
+    (hB1 : N.F.b1 = 1)
+    (hB2 : N.F.b2 = 1)
+    (hC1 : N.c1 = c5)
+    (hC2 : N.c2 = c2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hW : N.w = (a2 + 1) * x2 + y2 - c5)
+    (hH : N.h = a2 * x5 + y5 - c2)
+    (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
+    (hHpos : c2 ≤ a2 * x5 + y5) :
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        Node.weightedRegionSpec n N =
+      (∑ x ∈ Finset.Icc xMin (x5 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      Finset.sum
+        (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5)
+        (fun (p : ℤ × ℤ) => (n : ℤ) + 1 - p.1 * p.2) := by
+  rw [weightedTopM_eq_two_productStrips n xMin c2 a2 c4 c5 x5
+      hxMin hxMinX5 hx5c4 hx5c5 hbase4 hbase5,
+    weightedTopNodeRegion_eq_productBandSum n N a2 x2 y2 x5 y5 c2 c5
+      hF1 hF2 hB1 hB2 hC1 hC2 hC2form hC5form
+      hW hH hWpos hHpos]
 
 
 
