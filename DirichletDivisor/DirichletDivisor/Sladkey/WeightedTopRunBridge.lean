@@ -236,6 +236,49 @@ theorem rootLoop_weightedEntryData_of_emitted
   exact ⟨he1, hg, he2, hgw⟩
 
 /--
+Propagate the weighted-run invariant across one real branch.  The left child
+gets its width box for free from the tangent split, and the right child gets
+its height box for free; the source tree's span argument supplies the other
+half at each child.
+-/
+theorem weightedRunInvariant_children_of_branch
+    (n C : ℕ) (N L R : Node)
+    (hN : WeightedRunInvariant n N)
+    (k : ℕ) (hstep : step n C N = .branch k L R)
+    (hLBox'Post : BoxAt' n (postStrip n L))
+    (hRBoxPost : BoxAt n (postStrip n R)) :
+    WeightedRunInvariant n L ∧ WeightedRunInvariant n R := by
+  obtain ⟨hwL, hhL, hwR, hhR⟩ := step_branch_pos n C N L R k hstep
+  have hF := step_branch_F n C N L R k hstep
+  have hOff := step_branch_inv n C N L R k hstep hN.hInv hN.hp
+  have hLp : 0 < L.F.p := by
+    rw [hF.1, Farey.leftChild_p]
+    exact hN.hp
+  have hLq : 0 < L.F.q := by
+    rw [hF.1, Farey.leftChild_q]
+    exact lt_of_lt_of_le hN.hp N.F.p_lt_D.le
+  have hRp : 0 < R.F.p := by
+    rw [hF.2, Farey.rightChild_p]
+    exact lt_of_lt_of_le hN.hp N.F.p_lt_D.le
+  have hRq : 0 < R.F.q := by
+    rw [hF.2, Farey.rightChild_q]
+    exact hN.hq
+  have hLBox : BoxAt n L :=
+    (boxAt_left_child n C N L R k hstep).1
+  have hLBox' : BoxAt' n L :=
+    (boxAt'_postStrip n L (Nat.succ_le_of_lt hhL)).1 hLBox'Post
+  have hRBox' : BoxAt' n R :=
+    boxAt'_right_child n C (by exact Nat.pos_of_ne_zero (by omega)) N L R
+      k hstep hN.hp
+      ((boxAt_postStrip n N (Nat.succ_le_of_lt hN.hw)).1 hN.hBox)
+  have hRBox : BoxAt n R :=
+    (boxAt_postStrip n R (Nat.succ_le_of_lt hwR)).1 hRBoxPost
+  exact
+    ⟨⟨hLp, hLq, hOff.1, hLBox, hLBox', hwL, hhL⟩,
+      ⟨hRp, hRq, hOff.2, hRBox, hRBox', hwR, hhR⟩⟩
+
+
+/--
 The first branch below an emitted root supplies the correct weighted entry
 bounds for its two source spines: the left child starts a left spine and the
 right child starts a right spine.
