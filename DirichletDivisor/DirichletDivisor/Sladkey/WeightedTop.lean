@@ -4183,7 +4183,7 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
       x5 x5 (c5 - c2 - 1 - x5) (by omega) stripCol
     have hend : x5 + (c5 - c2 - 1 - x5) = c5 - c2 - 1 := by omega
     rw [hend] at hconcat
-    exact hconcat.symm
+    simpa using hconcat.symm
 
   have hSplit (f : ℕ → ℤ) :
       (∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1), f x) =
