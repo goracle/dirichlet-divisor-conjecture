@@ -26,12 +26,12 @@ def RightHeadWideG (n C : ℕ) (N0 : Node) : Prop :=
     0 < P.F.p ∧ 0 < P.F.q ∧ 6 ≤ P.F.D
 
 theorem leftHeadWideG_to (n C : ℕ) (N0 : Node) (h : LeftHeadWideG n C N0) : LeftHeadWide n C N0 := by
-  rcases h with h | ⟨P, L0, w0, h1, h2, h3, hp, hq, hD⟩
+  rcases h with h | ⟨P, L0, w0, h1, h2, hp, hq, hD⟩
   · exact Or.inl h
   · exact Or.inr ⟨P, L0, w0, h1, h2, hp⟩
 
 theorem rightHeadWideG_to (n C : ℕ) (N0 : Node) (h : RightHeadWideG n C N0) : RightHeadWide n C N0 := by
-  rcases h with h | ⟨P, R0, w0, h1, h2, h3, hp, hq, hD⟩
+  rcases h with h | ⟨P, R0, w0, h1, h2, hp, hq, hD⟩
   · exact Or.inl h
   · exact Or.inr ⟨P, R0, w0, h1, h2, hp⟩
 
