@@ -179,9 +179,10 @@ theorem weightedVfloor_bound_of_topCorner
       (by omega) (by omega) hp hI hcut
     exact (not_le_of_gt hTopCorner) hUnder
   intro u hu
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
   have huw : u ≤ N.w := (Finset.mem_Icc.mp hu).2
   have hmono := weightedVfloor_antitone_of_OffInv_BoxAt
-    n N 1 u (by omega) huw (by omega) hp hI hBox
+    n N 1 u (by omega) huw hu1 hp hI hBox
   exact (weightedRun_toNat_mono hmono).trans hV1.le
 
 /-- The first-row corner exclusion bounds all Ufloor cutoffs. -/
@@ -199,9 +200,10 @@ theorem weightedUfloor_bound_of_rightCorner
       (by omega) (by omega) hq hI hcut
     exact (not_le_of_gt hRightCorner) hUnder
   intro v hv
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
   have hvh : v ≤ N.h := (Finset.mem_Icc.mp hv).2
   have hmono := weightedUfloor_antitone_of_OffInv_BoxAt'
-    n N 1 v (by omega) hvh (by omega) hq hI hBox'
+    n N 1 v (by omega) hvh hv1 hq hI hBox'
   exact (weightedRun_toNat_mono hmono).trans hU1.le
 
 /--
