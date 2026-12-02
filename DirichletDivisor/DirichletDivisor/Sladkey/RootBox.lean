@@ -183,7 +183,7 @@ theorem root_box2_post (n s w h c1 c2 Y5 X2 Y2 : ℕ) (hs : 1 ≤ s) (hsn : s * 
 
 
 /-- The root epsilon bound follows from the exact arithmetic root-size condition. -/
-theorem root_eps1_le_of_rootSize
+theorem root_eps1_le_of_rootSizeRootBox
     (n s w h c1 c2 Y5 : ℕ) (hs : 1 ≤ s)
     (hsn : s * s * (s + 1) ≤ n)
     (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
@@ -226,7 +226,7 @@ theorem root_eps1_le_of_rootSize
   linarith [hc]
 
 /-- The second root epsilon bound follows from the same root-size condition. -/
-theorem root_eps2_le_of_rootSize
+theorem root_eps2_le_of_rootSizeRootBox
     (n s w h c1 c2 X2 Y2 : ℕ) (hs : 1 ≤ s)
     (hsn : s * s * (s + 1) ≤ n)
     (hX2 : X2 = Nat.sqrt (n / s)) (hX2pos : 0 < X2)
