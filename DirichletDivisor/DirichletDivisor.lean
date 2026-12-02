@@ -233,3 +233,4 @@ import DirichletDivisor.Sladkey.WeightedTangentGeometry
 import DirichletDivisor.Sladkey.WeightedStripCorrectness
 import DirichletDivisor.Sladkey.WeightedRunCorrectness
 import DirichletDivisor.Sladkey.WeightedTopRunBridge
+import DirichletDivisor.Sladkey.WeightedRootLoopComplexity
