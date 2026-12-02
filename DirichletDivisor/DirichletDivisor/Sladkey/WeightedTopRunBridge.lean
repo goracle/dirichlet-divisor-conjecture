@@ -364,6 +364,152 @@ theorem mkRoot_weightedEntryBounds
     hX2 hX2pos hY2 hC1 hW
   exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
+
+/--
+The small-root scale bound gives a convenient fourth-root estimate:
+if x <= t/10000 and n=t^3, then sqrt(sqrt(x*n)) >= 10x.
+This is the numeric input for the two root-spine K and depth estimates.
+-/
+private theorem fourthRoot_ge_ten_of_small
+    (x : ℝ) (n : ℕ) (t : ℝ)
+    (hx : 0 < x) (ht : 0 < t)
+    (hn : (n : ℝ) = t ^ 3)
+    (hxt : x ≤ t / 10000) :
+    10 * x ≤ Real.sqrt (Real.sqrt (x * (n : ℝ))) := by
+  have hxt3 : x ^ 3 ≤ (t / 10000) ^ 3 :=
+    pow_le_pow_left₀ hx.le hxt 3
+  have hnlarge : 10000 * x ^ 3 ≤ (n : ℝ) := by
+    rw [hn]
+    calc
+      10000 * x ^ 3 ≤ 10000 * (t / 10000) ^ 3 :=
+        mul_le_mul_of_nonneg_left hxt3 (by norm_num)
+      _ = (10000 / (10000 : ℝ) ^ 3) * t ^ 3 := by ring
+      _ ≤ 1 * t ^ 3 :=
+        mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      _ = t ^ 3 := by ring
+  have hmul := mul_le_mul_of_nonneg_left hnlarge hx.le
+  have hprod : (10 * x) ^ 4 ≤ x * (n : ℝ) := by
+    nlinarith [hmul]
+  have hroot1 : Real.sqrt ((10 * x) ^ 4) = (10 * x) ^ 2 := by
+    rw [show (10 * x) ^ 4 = ((10 * x) ^ 2) ^ 2 by ring]
+    exact Real.sqrt_sq (by positivity)
+  have hroot0 : Real.sqrt ((10 * x) ^ 2) = 10 * x :=
+    Real.sqrt_sq (by positivity)
+  calc
+    10 * x = Real.sqrt ((10 * x) ^ 2) := hroot0.symm
+    _ ≤ Real.sqrt (Real.sqrt (x * (n : ℝ))) := by
+      apply Real.sqrt_le_sqrt
+      calc
+        (10 * x) ^ 2 = Real.sqrt ((10 * x) ^ 4) := hroot1.symm
+        _ ≤ Real.sqrt (x * (n : ℝ)) := Real.sqrt_le_sqrt hprod
+
+/--
+At a small top-loop root, both Farey coordinates satisfy the uniform
+K-bound and depth inequality required by the weighted branch/leaf
+certificate constructors. This is stated separately for p and q so it can
+be used with the zero-length root spines.
+-/
+theorem mkRoot_weightedHKA
+    (n s w h c1 c2 : ℕ) (t : ℝ)
+    (hs : 1 ≤ s) (ht : 0 < t)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hst : (s : ℝ) + 1 ≤ t / 10000) :
+    ((mkRoot s w h c1 c2).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) ∧
+      (3 : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
+            ((mkRoot s w h c1 c2).F.p : ℝ)) ∧
+      ((mkRoot s w h c1 c2).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) ∧
+      (3 : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
+            ((mkRoot s w h c1 c2).F.q : ℝ)) := by
+  have hs0 : 0 < s := by omega
+  have hp : ((mkRoot s w h c1 c2).F.p : ℝ) = (s : ℝ) + 1 := by
+    rw [mkRoot_p]
+    push_cast
+    ring
+  have hq : ((mkRoot s w h c1 c2).F.q : ℝ) = (s : ℝ) := by
+    rw [mkRoot_q]
+    push_cast
+    ring
+  have hKNat : (mkRoot s w h c1 c2).F.K = 2 * s + 1 := by
+    simp [mkRoot, rootS, Farey.K]
+    omega
+  have hK : ((mkRoot s w h c1 c2).F.K : ℝ) = 2 * (s : ℝ) + 1 := by
+    rw [hKNat]
+    push_cast
+    ring
+  have hpPos : 0 < (s : ℝ) + 1 := by positivity
+  have hqPos : 0 < (s : ℝ) := by exact_mod_cast hs0
+  have hstq : (s : ℝ) ≤ t / 10000 := by linarith
+  have hBp :
+      10 * ((s : ℝ) + 1) ≤
+        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
+    simpa [hp] using
+      (fourthRoot_ge_ten_of_small ((s : ℝ) + 1) n t hpPos ht ht3 hst)
+  have hBq :
+      10 * (s : ℝ) ≤
+        Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
+    simpa [hq] using
+      (fourthRoot_ge_ten_of_small (s : ℝ) n t hqPos ht ht3 hstq)
+  have hKleP : 2 * s + 1 ≤ 2 * (s + 1) := by omega
+  have hKleQ : 2 * s + 1 ≤ 3 * s := by omega
+  have hKlePR : (2 * (s : ℝ) + 1) ≤ 2 * ((s : ℝ) + 1) := by
+    exact_mod_cast hKleP
+  have hKleQR : (2 * (s : ℝ) + 1) ≤ 3 * (s : ℝ) := by
+    exact_mod_cast hKleQ
+  have hAp :
+      3 * ((s : ℝ) + 1) <
+        (4 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
+    nlinarith [hBp, hpPos]
+  have hAq :
+      3 * (s : ℝ) <
+        (4 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
+    nlinarith [hBq, hqPos]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [hK]
+    calc
+      2 * (s : ℝ) + 1 ≤ 2 * ((s : ℝ) + 1) := hKlePR
+      _ ≤ (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
+            nlinarith [hBp]
+  · rw [hp]
+    calc
+      3 = (3 * ((s : ℝ) + 1)) / ((s : ℝ) + 1) := by field_simp
+      _ <
+          ((4 / 5 : ℝ) *
+            Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n))) /
+              ((s : ℝ) + 1) :=
+        div_lt_div_of_pos_right hAp hpPos
+      _ = (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
+            ((s : ℝ) + 1)) := by ring
+  · rw [hK]
+    calc
+      2 * (s : ℝ) + 1 ≤ 3 * (s : ℝ) := hKleQR
+      _ ≤ (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
+            nlinarith [hBq]
+  · rw [hq]
+    calc
+      3 = (3 * (s : ℝ)) / (s : ℝ) := by field_simp
+      _ <
+          ((4 / 5 : ℝ) *
+            Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n))) /
+              (s : ℝ) :=
+        div_lt_div_of_pos_right hAq hqPos
+      _ = (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
+            (s : ℝ)) := by ring
+
+
 /--
 A zero-length left/right spine package for a node.  It is useful at the
 top-loop roots, where the root-entry estimates are supplied separately and
