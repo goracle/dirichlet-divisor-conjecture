@@ -150,6 +150,7 @@ theorem rootLoop_weightedRunInvariant_of_small
   refine ⟨?_, ?_, hOff, hBox, hBox', hDim.1, hDim.2.1⟩
   · simp [mkRoot, rootS, Farey.p]
   · simp [mkRoot, rootS, Farey.q]
+    omega
 
 
 /--
