@@ -97,6 +97,26 @@ private theorem weightedRegionSpec_postStrip_zero_of_empty_step
     · simp [hs, hp, stepCore] at hstep'
 
 /--
+The polygon used by weightedRun is exactly the polygon parameterized by the
+two adjacent Vfloor cutoffs and the raw tangent split coordinate.
+-/
+theorem weightedBranchPolygon_eq_of_coordinates
+    (n : ℕ) (P : Node) (u4 v4 v5 : ℕ)
+    (hu4raw : u4 + P.c1 = P.u4Raw n)
+    (hV4 : (P.Vfloor n u4).toNat = v4)
+    (hV5 : (P.Vfloor n (u4 + 1)).toNat = v5) :
+    weightedBranchPolygon n P =
+      weightedPolygonN n P (polygonNMoments u4 v4 (u4 + 1) v5) := by
+  have hu4_cast :
+      (P.u4Raw n : ℤ) - (P.c1 : ℤ) = (u4 : ℤ) := by
+    exact_mod_cast (by omega : u4 + P.c1 = P.u4Raw n)
+  have hu4 :
+      ((P.u4Raw n : ℤ) - (P.c1 : ℤ)).toNat = u4 := by
+    rw [hu4_cast]
+    simp
+  simp [weightedBranchPolygon, hu4, hV4, hV5]
+
+/--
 A certificate for the complete weighted recursion below one node.
 
 The terminal/fallback constructors carry the exact cutoff bounds needed by
