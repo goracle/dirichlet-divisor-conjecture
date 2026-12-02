@@ -2041,6 +2041,7 @@ comes from a point of the local Farey rectangle.  The lower tangent
 inequalities make the inverse coordinates positive, and the upper tangent
 inequalities put them inside the rectangle.
 -/
+set_option maxHeartbeats 800000 in
 theorem weightedTopNode_localCoordinates_of_productBand
     (n : ℕ) (N : Node) (a2 x2 y2 x5 y5 c2 c5 : ℕ)
     (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
@@ -2081,11 +2082,13 @@ theorem weightedTopNode_localCoordinates_of_productBand
     dsimp [u]
     rw [Nat.cast_sub hUsub]
     push_cast
+    rfl
   have hvCast : (v : ℤ) =
       (a2 : ℤ) * (x : ℤ) + (y : ℤ) - (c2 : ℤ) := by
     dsimp [v]
     rw [Nat.cast_sub hVsub]
     push_cast
+    rfl
   have hu1 : 1 ≤ u := by
     have hz : (1 : ℤ) ≤ (u : ℤ) := by
       rw [huCast]
