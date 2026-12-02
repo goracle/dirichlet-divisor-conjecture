@@ -215,3 +215,13 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `SurvHexLoopTail.lean` was corrected in commit
   `598d92054f8c94b7a30da527c987786fe952ca20`. That correction is awaiting
   the user's next `lake build`.
+
+
+- **WP3 root-index recovery progress:** `weightedTopSquareRootState_rootLoopIndex`
+  was added to `WeightedTopRunBridgeWide.lean`. For a state satisfying
+  `WeightedTopSquareRootState` whose next square-root candidate is active
+  (`xMin < sqrt(n/(a2+1)) < sqrt n`), it proves
+  `a2 ≤ rootLoopLastRoot n xMin` and identifies `x2`, `y2`, and `c2`
+  with `rootLoopX2`, `rootLoopY2`, and `rootLoopC2`. The proof uses
+  minimality of `rootLoopStopA1`: an active candidate cannot be at or after
+  the first failing candidate. The theorem is awaiting the user's next build.
