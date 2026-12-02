@@ -700,6 +700,66 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
       WeightedRunCertificate n C (fuel + 1) N
 
 
+/-!
+## Constructing branch certificates from the source spine argument
+
+The recursive correctness proof above accepts a geometric branch equation as
+certificate data.  This constructor obtains that equation from the already
+formalized left/right spine theorem, rather than asking for it as an unrelated
+hypothesis.  The split conditions are exactly those used by `step`.
+-/
+
+/-- Build an actual branch certificate using the source left/right spine
+    argument for its geometric partition. -/
+theorem weightedRunCertificate_branch_of_spines
+    (n C fuel : ℕ) (N L R : Node)
+    (hInv : WeightedRunInvariant n N)
+    (k : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
+    (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ (postStrip n N).h)
+    (hu7w : u4 + 1 + v5 ≤ (postStrip n N).w)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5)
+    (hn : 0 < n)
+    (hLeft : WeightedRunCertificate n C fuel L)
+    (hRight : WeightedRunCertificate n C fuel R) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  have hGeom :=
+    weightedRegionSpec_branch_eq_children_of_spines
+      n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
+      eL gL eR gwR hBoxLPost hBoxRPost hKL hAL hKR hAR
+      u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hn
+  exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
+    u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
+
+
 /--
 The weighted recursion is exact for every certified finite recursion tree.
 This isolates the remaining global work to constructing the local certificates:
