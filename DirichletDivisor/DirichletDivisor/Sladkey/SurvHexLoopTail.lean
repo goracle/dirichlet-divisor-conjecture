@@ -175,9 +175,9 @@ theorem rootLoop_tail11_work_le_11
       omega)
     (rootLoop_span_le_20_of_emitted_tail11 n s t hn ht ht132 hs hsR hsTail)
 
-end Sladkey
-end DirichletDivisor
 
+namespace DirichletDivisor
+namespace Sladkey
 
 /--
 A node of total span at most twenty cannot be a fallback or a branch
@@ -230,3 +230,7 @@ theorem step_empty_or_terminal_of_span_le_20
     | fallback r =>
         exact (hNo.1 r cost hstep).elim
   · exact (hNo.2 cost L R hstep).elim
+
+
+end Sladkey
+end DirichletDivisor
