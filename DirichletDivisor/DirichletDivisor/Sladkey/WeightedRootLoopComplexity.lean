@@ -113,9 +113,11 @@ theorem rootLoopFinalS3Width_le_four_t
   have hXsqNat : X * X ≤ n / (R + 1) := by
     dsimp [X, rootLoopX2]
     exact Nat.sqrt_le _
+  have hXsqNatPow : X ^ 2 ≤ n / (R + 1) := by
+    simpa [pow_two] using hXsqNat
   have hXsqCast :
       (X : ℝ) ^ 2 ≤ ((n / (R + 1) : ℕ) : ℝ) := by
-    exact_mod_cast hXsqNat
+    exact_mod_cast hXsqNatPow
   have hcastDiv :
       ((n / (R + 1) : ℕ) : ℝ) ≤
         (n : ℝ) / ((R + 1 : ℕ) : ℝ) := by
@@ -212,9 +214,14 @@ theorem weightedEvaluateDefaultOperationCount_theta_of_DL
         (rootLoopX2 n (rootLoopLastRoot n (rootLoopXMin n) + 1) : ℝ) + 6
           ≤ 8 * t := by
     linarith
+  have htSq : (1 : ℝ) ≤ t ^ 2 := by
+    nlinarith [htLarge]
+  have htCube : t ≤ t ^ 3 := by
+    have hmul := mul_le_mul_of_nonneg_left htSq ht.le
+    nlinarith [hmul]
   have hn3R : (3 : ℝ) ≤ (n : ℝ) := by
     rw [hn]
-    nlinarith [htLarge]
+    linarith [htLarge, htCube]
   have hExp : Real.exp 1 ≤ 3 := by
     have hx := Real.exp_one_lt_d9
     linarith
