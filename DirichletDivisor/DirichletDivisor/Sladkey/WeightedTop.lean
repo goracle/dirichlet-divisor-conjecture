@@ -4382,6 +4382,7 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
     apply Finset.sum_eq_zero
     intro x hx
     have hxlo : x5 ≤ x := (Finset.mem_Icc.mp hx).1
+    have hxupper : x ≤ x2 - 1 := (Finset.mem_Icc.mp hx).2
     have hxhi : x ≤ x2 := by omega
     have htan := weightedTop_tangent_upper_bounds_of_sqrt
       n a2 x2 y2 x5 y5 ha2 hx2root hy2 hx5root hy5 hx5x2
@@ -4390,13 +4391,10 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
     have hUpper : n / x ≤ c2 - a2 * x := by
       rw [hline]
       exact htan.1
-    have hEmpty :
-        Finset.Icc (c2 - a2 * x + 1) (n / x) = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
-      intro y hy
-      rcases Finset.mem_Icc.mp hy with ⟨hlo, hhi⟩
-      omega
-    simp [hEmpty]
+    apply Finset.sum_eq_zero
+    intro y hy
+    rcases Finset.mem_Icc.mp hy with ⟨hlo, hhi⟩
+    omega
   have hBandEmpty :
       weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5 = ∅ := by
     ext p
@@ -6123,17 +6121,12 @@ theorem weightedTopM_eq_firstStrip_of_degenerateFirstCut
   have hEndCol :
       S4 (x5 - 1) = 0 := by
     have hgap : c4 - c2 - (x5 - 1) = 0 := by omega
-    have hEmpty :
-        Finset.Icc
-          (c2 - a2 * (x5 - 1) + 1)
-          (c2 - a2 * (x5 - 1) +
-            (c4 - c2 - (x5 - 1))) = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
-      intro y hy
-      rcases Finset.mem_Icc.mp hy with ⟨hlo, hhi⟩
-      rw [hgap] at hhi
-      omega
-    simp [S4, hEmpty]
+    dsimp [S4]
+    apply Finset.sum_eq_zero
+    intro y hy
+    rcases Finset.mem_Icc.mp hy with ⟨hlo, hhi⟩
+    rw [hgap] at hhi
+    omega
   calc
     weightedTopM n xMin c2 a2 c4 c5 x5 =
         triSum L0 0
@@ -6444,9 +6437,8 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
       have hsecond : secondStrip = 0 := by
         have hEmpty : Finset.Icc x5 (c5 - c2 - 1) = ∅ := by
           rw [hCrossEq]
-          apply Finset.eq_empty_iff_forall_not_mem.mpr
-          intro x hx
-          rcases Finset.mem_Icc.mp hx with ⟨hlo, hhi⟩
+          ext x
+          simp
           omega
         simp [secondStrip, hEmpty]
       dsimp [firstStrip]
@@ -6482,6 +6474,7 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
     apply Finset.sum_eq_zero
     intro x hx
     have hxlo : x5 ≤ x := (Finset.mem_Icc.mp hx).1
+    have hxupper : x ≤ x2 - 1 := (Finset.mem_Icc.mp hx).2
     have hxhi : x ≤ x2 := by omega
     have htan := weightedTop_tangent_upper_bounds_of_sqrt
       n a2 x2 y2 x5 y5 ha2 hx2root hy2
@@ -6497,22 +6490,20 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
     have hUpper : n / x ≤ c2 - a2 * x := by
       rw [hline]
       exact htan.1
-    have hEmpty : Finset.Icc (c2 - a2 * x + 1) (n / x) = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
-      intro y hy
-      rcases Finset.mem_Icc.mp hy with ⟨hlo, hhi⟩
-      omega
-    simp [hEmpty]
+    apply Finset.sum_eq_zero
+    intro y hy
+    rcases Finset.mem_Icc.mp hy with ⟨hlo, hhi⟩
+    omega
   have hSuffixZero : secondStrip + band = 0 := by
     have h := hSuffix
     rw [hOldSuffixZero] at h
     simpa [secondStrip, band, oldPrefix] using h
+  have hLocal' :
+      (firstStrip + secondStrip) + band +
+          weightedS3 n xMin x4 (a2 + 1) y4 = oldPrefix := by
+    simpa [firstStrip, secondStrip, band, oldPrefix] using hLocal
   have hFirstEq :
       firstStrip + weightedS3 n xMin x4 (a2 + 1) y4 = oldPrefix := by
-    have hLocal' := hLocal
-    dsimp [firstStrip, secondStrip, band, oldPrefix] at hLocal'
-    dsimp [secondStrip, band] at hSuffixZero
-    dsimp [firstStrip, oldPrefix]
     linear_combination hLocal' - hSuffixZero
   have hOldLower :
       ∀ x ∈ Finset.Icc xMin (x2 - 1),
