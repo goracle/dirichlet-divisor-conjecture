@@ -225,3 +225,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   with `rootLoopX2`, `rootLoopY2`, and `rootLoopC2`. The proof uses
   minimality of `rootLoopStopA1`: an active candidate cannot be at or after
   the first failing candidate. The theorem is awaiting the user's next build.
+
+
+- WP3 is now packaged more tightly in `WeightedTopRunBridgeWide.lean`:
+  `weightedTopSquareRootState_rootLoopIndex` no longer needs a separate
+  `9 ≤ n) hypothesis, since the active-state assumption already contains
+  both strict square-root bounds. The companion
+  `weightedTopSquareRootState_activeNode_eq_rootLoop` identifies the exact
+  Farey rectangle built by `weightedTopStepExact` with the concrete
+  `mkRoot a2 ...` node at that index. The main
+  `DirichletDivisor.lean` aggregate now imports
+  `WeightedTopRunBridgeWide`, so these declarations are included in the
+  normal project build. These latest changes await build verification.
