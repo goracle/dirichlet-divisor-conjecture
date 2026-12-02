@@ -4349,27 +4349,49 @@ theorem weightedTopLocalS3Telescope
         (fun p : ℕ × ℕ => wt p.1 p.2) +
       weightedS3 n xMin x4 (a2 + 1) y4 =
     ∑ x ∈ Finset.Icc xMin (x2 - 1), oldCol x
-  rw [show
+  have hFirst' :
       (∑ x ∈ Finset.Icc xMin x4,
         ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
             (c2 - a2 * x + (c4 - c2 - x)), wt x y) +
         weightedS3 n xMin x4 (a2 + 1) y4 =
-      ∑ x ∈ Finset.Icc xMin x4, oldCol x by
-        simpa [oldCol, wt] using hFirst,
-    show
+      ∑ x ∈ Finset.Icc xMin x4, oldCol x := by
+    simpa [oldCol, wt] using hFirst
+  have hSuffix' :
       (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
         ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
             (c2 - a2 * x + (c5 - c2 - x)), wt x y) +
         Finset.sum
           (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
           (fun p : ℕ × ℕ => wt p.1 p.2) =
-      ∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x by
-        simpa [oldCol, wt] using hSuffix]
+      ∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x := by
+    simpa [oldCol, wt] using hSuffix
   calc
-    (∑ x ∈ Finset.Icc xMin x4, oldCol x) +
-        (∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x) =
-      ∑ x ∈ Finset.Icc xMin (x2 - 1), oldCol x := by
-        simpa [hx5eq] using hConcat
+    ((∑ x ∈ Finset.Icc xMin x4,
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)), wt x y) +
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)), wt x y)) +
+      Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => wt p.1 p.2) +
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+      ((∑ x ∈ Finset.Icc xMin x4,
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (c4 - c2 - x)), wt x y) +
+        weightedS3 n xMin x4 (a2 + 1) y4) +
+      ((∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+          ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+              (c2 - a2 * x + (c5 - c2 - x)), wt x y) +
+        Finset.sum
+          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+          (fun p : ℕ × ℕ => wt p.1 p.2) := by ring
+    _ = (∑ x ∈ Finset.Icc xMin x4, oldCol x) +
+        (∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x) := by
+          rw [hFirst', hSuffix']
+    _ = ∑ x ∈ Finset.Icc xMin (x2 - 1), oldCol x := by
+          simpa [hx5eq] using hConcat
+
 /--
 The first top-polygon strip and the advanced S3 tail exactly recover the
 old S3 columns through x₄.  This is the left-hand half of the top-loop
