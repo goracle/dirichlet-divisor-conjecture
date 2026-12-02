@@ -347,6 +347,14 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq
       hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
       hy4 hy5 hC4form hC5form hHeight hRunEq
   · have hZero : c2 = a2 * x5 + y5 := by omega
+    have hwindow := weightedTop_crossingWindow_of_defaultCutoff
+      n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
+      ⟨ha2, hx2root, hy2, hC2form⟩
+      hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
+      hy4 hy5 hC4form hC5form
+    rcases hwindow with
+      ⟨hx4c4, hcross4x2, _hx5cross, hcrossx2, _hy4lower, _hy4upper⟩
+    have hx4x2 : x4 ≤ x2 := by omega
     have hstop :
         ¬ (Nat.sqrt (n / (a2 + 1)) ≤ xMin ∨
           Nat.sqrt (n / (a2 + 1)) ≥ Nat.sqrt n) := by
@@ -364,27 +372,8 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq
       rw [hRunEq]
       exact weightedTopNodeStep_eq_of_sqrt_zeroHeight
         n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5
-        ha2 hxMin hxMin4.le (by omega) hx2root hx4root hx5eq
-        (weightedTop_crossingWindow_of_defaultCutoff
-          n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
-          ⟨ha2, hx2root, hy2, hC2form⟩
-          hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
-          hy4 hy5 hC4form hC5form).1
-        (weightedTop_crossingWindow_of_defaultCutoff
-          n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
-          ⟨ha2, hx2root, hy2, hC2form⟩
-          hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
-          hy4 hy5 hC4form hC5form).2.1
-        (weightedTop_crossingWindow_of_defaultCutoff
-          n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
-          ⟨ha2, hx2root, hy2, hC2form⟩
-          hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
-          hy4 hy5 hC4form hC5form).2.2.2.2.1
-        (weightedTop_crossingWindow_of_defaultCutoff
-          n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
-          ⟨ha2, hx2root, hy2, hC2form⟩
-          hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
-          hy4 hy5 hC4form hC5form).2.2.2.2.2.1
+        ha2 hxMin hxMin4.le hx4x2 hx2root hx4root hx5eq
+        hx4c4 hcross4x2 hcrossx2
         hy2 hy4 hy5 hC2form hC4form hC5form hZero
     unfold weightedTopStepExact
     simp only [if_neg hstop]
