@@ -4019,6 +4019,144 @@ theorem weightedTopNodeHyperbolaBandNat_sum_eq_piecewiseLower
     simp [hNew]
 
 /--
+The first top-polygon strip and the advanced S3 tail exactly recover the
+old S3 columns through x₄.  This is the left-hand half of the top-loop
+telescoping identity, before adding the second strip and node band.
+-/
+theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
+    (n xMin x2 x4 a2 y2 y4 c2 c4 : ℕ)
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin ≤ x4)
+    (hx4c4 : x4 + 1 ≤ c4 - c2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hy4 : y4 = n / x4)
+    (hline : ∀ x ∈ Finset.Icc xMin x4,
+      c4 - (a2 + 1) * x ≤ n / x) :
+    (∑ x ∈ Finset.Icc xMin x4,
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+          (c2 - a2 * x + (c4 - c2 - x)),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+    ∑ x ∈ Finset.Icc xMin x4,
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  let wt : ℕ → ℕ → ℤ := fun x y =>
+    (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)
+  let oldCol : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x), wt x y
+  let stripCol : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+      (c2 - a2 * x + (c4 - c2 - x)), wt x y
+  let newCol : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc ((a2 + 1) * (x4 - x) + y4 + 1)
+      (n / x), wt x y
+
+  have hx4pos : 0 < x4 := lt_of_lt_of_le hxMin hxMin4
+
+  have hOldForm (x : ℕ) (hx : x ∈ Finset.Icc xMin x4) :
+      a2 * (x2 - x) + y2 = c2 - a2 * x := by
+    have hxle : x ≤ x2 := by
+      have hxhi := (Finset.mem_Icc.mp hx).2
+      omega
+    have hmul : a2 * x2 = a2 * x + a2 * (x2 - x) := by
+      calc
+        a2 * x2 = a2 * (x + (x2 - x)) := by
+          rw [Nat.add_sub_of_le hxle]
+        _ = a2 * x + a2 * (x2 - x) := Nat.mul_add _ _ _
+    rw [hC2form, hmul]
+    omega
+
+  have hNewForm (x : ℕ) (hx : x ∈ Finset.Icc xMin x4) :
+      c4 - (a2 + 1) * x = (a2 + 1) * (x4 - x) + y4 := by
+    have hxle : x ≤ x4 := (Finset.mem_Icc.mp hx).2
+    have hmul : (a2 + 1) * x4 =
+        (a2 + 1) * x + (a2 + 1) * (x4 - x) := by
+      calc
+        (a2 + 1) * x4 = (a2 + 1) * (x + (x4 - x)) := by
+          rw [Nat.add_sub_of_le hxle]
+        _ = (a2 + 1) * x + (a2 + 1) * (x4 - x) :=
+          Nat.mul_add _ _ _
+    rw [hC4form, hmul]
+    omega
+
+  have hOldBound (x : ℕ) (hx : x ∈ Finset.Icc xMin x4) :
+      a2 * x ≤ c2 := by
+    have hxle : x ≤ x2 := by
+      have hxhi := (Finset.mem_Icc.mp hx).2
+      omega
+    calc
+      a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
+      _ ≤ c2 := by rw [hC2form]; omega
+
+  have hMUpper (x : ℕ) (hx : x ∈ Finset.Icc xMin x4) :
+      c2 - a2 * x + (c4 - c2 - x) =
+        c4 - (a2 + 1) * x := by
+    have hxhi : x ≤ x4 := (Finset.mem_Icc.mp hx).2
+    have hxGap : c2 + x ≤ c4 := by omega
+    have hmul : (a2 + 1) * x = a2 * x + x := by ring
+    rw [hmul]
+    omega
+
+  have hColumns :
+      ∀ x ∈ Finset.Icc xMin x4,
+        stripCol x + newCol x = oldCol x := by
+    intro x hx
+    have hOld := hOldForm x hx
+    have hNew := hNewForm x hx
+    have hOldBound' := hOldBound x hx
+    have hUpper : c4 - (a2 + 1) * x ≤ n / x := hline x hx
+    have hConcat :=
+      weightedTop_sum_Icc_concat
+        (c2 - a2 * x + 1)
+        (c4 - (a2 + 1) * x)
+        (n / x - (c4 - (a2 + 1) * x))
+        (by omega)
+        (wt x)
+    have hEnd :
+        c4 - (a2 + 1) * x +
+          (n / x - (c4 - (a2 + 1) * x)) = n / x :=
+      Nat.add_sub_of_le hUpper
+    rw [hEnd] at hConcat
+    simpa [stripCol, newCol, oldCol, wt, hOld, hNew, hMUpper x hx] using hConcat
+
+  have hS3 :
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+        ∑ x ∈ Finset.Icc xMin (x4 - 1), newCol x := by
+    rw [weightedS3_eq_nestedSum]
+    apply Finset.sum_congr rfl
+    intro x hx
+    have hx' : x ∈ Finset.Icc xMin x4 := by
+      rcases Finset.mem_Icc.mp hx with ⟨hlo, hhi⟩
+      exact Finset.mem_Icc.mpr ⟨hlo, by omega⟩
+    have hNew := hNewForm x hx'
+    simp [newCol, wt, hNew]
+
+  have hNewEnd : newCol x4 = 0 := by
+    simp [newCol, wt, hy4]
+
+  have hS3full :
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+        ∑ x ∈ Finset.Icc xMin x4, newCol x := by
+    calc
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+          ∑ x ∈ Finset.Icc xMin (x4 - 1), newCol x := hS3
+      _ = ∑ x ∈ Finset.Icc xMin x4, newCol x :=
+        weightedTop_sum_Icc_add_last xMin x4 hxMin4
+          (by omega) newCol hNewEnd
+
+  change
+    (∑ x ∈ Finset.Icc xMin x4, stripCol x) +
+      weightedS3 n xMin x4 (a2 + 1) y4 =
+    ∑ x ∈ Finset.Icc xMin x4, oldCol x
+  rw [hS3full, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro x hx
+  exact hColumns x hx
+
+
+/--
 The integer and natural descriptions of the tangent-band lattice points
 have the same weighted sum.  The old-line subtraction is legitimate on the
 whole x-interval because c₂=a₂*x₂+y₂ and x≤x₂.
