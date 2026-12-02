@@ -2422,7 +2422,8 @@ theorem weightedTopNodeRegion_eq_productBandSum
     exact ⟨(u, v), hmem, Prod.ext hXq hYq⟩
   rw [Node.weightedRegionSpec_eq_originalCoordinates]
   refine Finset.sum_bij
-    (fun p _ => (N.weightedX p.1 p.2, N.weightedY p.1 p.2))
+    (fun (p : ℕ × ℕ) (_hp : p ∈ Node.weightedPointSet n N) =>
+      (N.weightedX p.1 p.2, N.weightedY p.1 p.2))
     hmap hinj hsurj ?_
   intro p hp
   rfl
