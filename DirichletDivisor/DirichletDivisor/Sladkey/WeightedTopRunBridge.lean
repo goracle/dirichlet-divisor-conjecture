@@ -508,7 +508,7 @@ theorem mkRoot_weightedHKA
     rw [← hq] at hAq'
     calc
       3 = (3 * ((mkRoot s w h c1 c2).F.q : ℝ)) /
-            ((mkRoot s w h c1 c2).F.q : ℝ)) := by
+            ((mkRoot s w h c1 c2).F.q : ℝ) := by
               field_simp [hqCoordPos.ne']
       _ <
           ((4 / 5 : ℝ) *
@@ -1344,7 +1344,7 @@ theorem mkRoot_weightedHKA_sharp
           Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) ∧
       3 < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
-            ((mkRoot s w h c1 c2).F.q : ℝ) := by
+            ((mkRoot s w h c1 c2).F.q : ℝ)) := by
   have hp : ((mkRoot s w h c1 c2).F.p : ℝ) = (s : ℝ) + 1 := by
     rw [mkRoot_p]
     push_cast
