@@ -162,7 +162,8 @@ loop cutoff and the derived root-size inequality.
 -/
 theorem rootLoop_weightedRunInvariant_of_emitted
     (n s : ℕ) (hn16 : 16 ≤ n) (hs : 1 ≤ s)
-    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n)) :
+    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n))
+    (hw : 0 < rootLoopW n s) (hh : 0 < rootLoopH n s) :
     WeightedRunInvariant n
       (mkRoot s (rootLoopW n s) (rootLoopH n s)
         (rootLoopC1 n s) (rootLoopC2 n s)) := by
@@ -194,14 +195,10 @@ theorem rootLoop_weightedRunInvariant_of_emitted
       (rootLoopC1 n s) (rootLoopC2 n s)
       (rootLoopY5 n s) (rootLoopX2 n s) (rootLoopY2 n s)
       hs hsn rfl hDim.2 rfl
-  refine ⟨?_, ?_, hOff, hBox, hBox', ?_, ?_⟩
+  refine ⟨?_, ?_, hOff, hBox, hBox', hw, hh⟩
   · simp [mkRoot, rootS, Farey.p]
   · simp [mkRoot, rootS, Farey.q]
     omega
-  · exact hDim.1 ▸ (by
-      simpa using hDim.1)
-  · exact hDim.2 ▸ (by
-      simpa using hDim.2)
 
 /--
 The sharp root entry data for an emitted loop root: both epsilon coordinates
@@ -254,7 +251,15 @@ theorem rootLoop_branchChildWeightedEntries_of_emitted
       (eps2 n R ≤ 13 / 2 ∧ -3 < gwOf n R) := by
   let N := mkRoot s (rootLoopW n s) (rootLoopH n s)
     (rootLoopC1 n s) (rootLoopC2 n s)
-  have hInv := rootLoop_weightedRunInvariant_of_emitted n s hn16 hs hsR
+  have hw : 0 < rootLoopW n s := by
+    by_contra h
+    have hz : rootLoopW n s = 0 := Nat.eq_zero_of_not_pos h
+    simp [step, hz] at hstep
+  have hh : 0 < rootLoopH n s := by
+    by_contra h
+    have hz : rootLoopH n s = 0 := Nat.eq_zero_of_not_pos h
+    simp [step, hz] at hstep
+  have hInv := rootLoop_weightedRunInvariant_of_emitted n s hn16 hs hsR hw hh
   have hEntry := rootLoop_weightedEntryData_of_emitted n s hn16 hs hsR
   have hLeft := left_spine_entry_of n C N L R k hstep
     hInv.hInv hInv.hp (by linarith [hEntry.1])
