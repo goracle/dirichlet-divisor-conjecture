@@ -3943,6 +3943,82 @@ theorem weightedTopNodeHyperbolaBandNat_sum_eq_nestedIntervals
     (by omega) hOldBound
 
 /--
+The node hyperbola band has a piecewise lower boundary: before the crossing
+of the two tangent lines it is the new tangent, and from the crossing onward
+it is the old tangent.  This is the columnwise form needed to telescope the
+top-loop residual S3 tail against the two M strips.
+-/
+theorem weightedTopNodeHyperbolaBandNat_sum_eq_piecewiseLower
+    (n a2 x2 x5 c2 c5 y2 : ℕ)
+    (hC2form : c2 = a2 * x2 + y2) :
+    Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) =
+      Finset.sum (Finset.Icc (x5 + 1) (x2 - 1) : Finset ℕ)
+        (fun x : ℕ =>
+          Finset.sum
+            (Finset.Icc
+              ((if x < c5 - c2 then c5 - (a2 + 1) * x
+                else c2 - a2 * x) + 1) (n / x) : Finset ℕ)
+            (fun y : ℕ => (n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) := by
+  classical
+  rw [weightedTopNodeHyperbolaBandNat_sum_eq_nestedIntervals
+    n a2 x2 x5 c2 c5 y2 hC2form]
+  refine Finset.sum_congr rfl ?_
+  intro x hx
+  have hxlo : x5 + 1 ≤ x := (Finset.mem_Icc.mp hx).1
+  have hxhi : x ≤ x2 - 1 := (Finset.mem_Icc.mp hx).2
+  have hxle : x ≤ x2 := by omega
+  have hOldBound : a2 * x ≤ c2 := by
+    calc
+      a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 (by omega)
+      _ ≤ c2 := by rw [hC2form]; omega
+  by_cases hNew : x < c5 - c2
+  · have hcx : c2 + x ≤ c5 := by omega
+    have hNewBound : (a2 + 1) * x ≤ c5 := by
+      calc
+        (a2 + 1) * x = a2 * x + x := by ring
+        _ ≤ c2 + x := Nat.add_le_add_right hOldBound x
+        _ ≤ c5 := hcx
+    have hLowerCast :
+        (weightedTopNodeHyperbolaLower a2 c2 c5 x : ℤ) =
+          ((c5 - (a2 + 1) * x : ℕ) : ℤ) := by
+      calc
+        (weightedTopNodeHyperbolaLower a2 c2 c5 x : ℤ) =
+            (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) :=
+          weightedTopNodeHyperbolaLower_cast_eq_new
+            a2 c2 c5 x hOldBound hNew
+        _ = ((c5 - (a2 + 1) * x : ℕ) : ℤ) := by
+          rw [Nat.cast_sub hNewBound]
+          push_cast
+          ring
+    have hLower :
+        weightedTopNodeHyperbolaLower a2 c2 c5 x =
+          c5 - (a2 + 1) * x := by
+      exact_mod_cast hLowerCast
+    rw [hLower]
+    simp [hNew]
+  · have hOld : c5 - c2 ≤ x := by omega
+    have hLowerCast :
+        (weightedTopNodeHyperbolaLower a2 c2 c5 x : ℤ) =
+          ((c2 - a2 * x : ℕ) : ℤ) := by
+      calc
+        (weightedTopNodeHyperbolaLower a2 c2 c5 x : ℤ) =
+            (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) :=
+          weightedTopNodeHyperbolaLower_cast_eq_old
+            a2 c2 c5 x hOldBound hOld
+        _ = ((c2 - a2 * x : ℕ) : ℤ) := by
+          rw [Nat.cast_sub hOldBound]
+          push_cast
+          ring
+    have hLower :
+        weightedTopNodeHyperbolaLower a2 c2 c5 x =
+          c2 - a2 * x := by
+      exact_mod_cast hLowerCast
+    rw [hLower]
+    simp [hNew]
+
+/--
 The integer and natural descriptions of the tangent-band lattice points
 have the same weighted sum.  The old-line subtraction is legitimate on the
 whole x-interval because c₂=a₂*x₂+y₂ and x≤x₂.
