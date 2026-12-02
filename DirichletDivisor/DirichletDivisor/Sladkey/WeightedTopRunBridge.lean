@@ -1632,6 +1632,46 @@ theorem rootData_dimension_sum_le_sqrt
   rw [hN]
   simpa [mkRoot] using hbound
 
+/-- The wide head-root scale still leaves enough fuel for its recursion tree. -/
+theorem rootDataWide_dimension_sum_le_sqrt
+    (n : ℕ) (N : Node) (hRoot : RootDataWide n N) :
+    N.w + N.h + 2 ≤ Nat.sqrt n := by
+  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs, ht, ht3, hst,
+    hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ :=
+      hRoot
+  have hss : 1 ≤ s * s := by nlinarith
+  have hmul : s + 1 ≤ s * s * (s + 1) := by
+    have hmul' : 1 * (s + 1) ≤ (s * s) * (s + 1) :=
+      Nat.mul_le_mul_right (s + 1) hss
+    simpa using hmul'
+  have hden : 1 ≤ n / (s + 1) :=
+    (Nat.le_div_iff_mul_le (by omega : 0 < s + 1)).2
+      (by simpa using hmul.trans hsn)
+  have hsqrt1 : 1 ≤ Nat.sqrt (n / (s + 1)) := by
+    apply Nat.le_sqrt.2
+    simpa using hden
+  have hX5 : 2 ≤ Nat.sqrt (n / (s + 1)) + 1 := by omega
+  have hsumZ :
+      ((w0 + h : ℕ) : ℤ) +
+        ((Nat.sqrt (n / (s + 1)) + 1 : ℕ) : ℤ) =
+          (X2 : ℤ) := by
+    rw [Nat.cast_add, hW, hH]
+    push_cast
+    ring
+  have hsum :
+      w0 + h + (Nat.sqrt (n / (s + 1)) + 1) = X2 := by
+    exact_mod_cast hsumZ
+  have hX2sq : X2 * X2 ≤ n := by
+    rw [hX2]
+    exact (Nat.sqrt_le _).trans (Nat.div_le_self n s)
+  have hX2le : X2 ≤ Nat.sqrt n := by
+    apply Nat.le_sqrt.2
+    simpa [pow_two] using hX2sq
+  have hbound : w0 + h + 2 ≤ Nat.sqrt n := by
+    omega
+  rw [hN]
+  simpa [mkRoot] using hbound
+
 /-- Certificate depth can be increased without changing any geometric data. -/
 theorem weightedRunCertificate_mono
     (n C fuel₁ fuel₂ : ℕ) (N : Node)
