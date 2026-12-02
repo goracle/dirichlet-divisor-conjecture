@@ -4027,6 +4027,7 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
     (n xMin x2 x4 a2 y2 y4 c2 c4 : ℕ)
     (hxMin : 0 < xMin)
     (hxMin4 : xMin ≤ x4)
+    (hx4x2 : x4 ≤ x2)
     (hx4c4 : x4 + 1 ≤ c4 - c2)
     (hC2form : c2 = a2 * x2 + y2)
     (hC4form : c4 = (a2 + 1) * x4 + y4)
@@ -4059,7 +4060,7 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
       a2 * (x2 - x) + y2 = c2 - a2 * x := by
     have hxle : x ≤ x2 := by
       have hxhi := (Finset.mem_Icc.mp hx).2
-      omega
+      exact le_trans hxhi hx4x2
     have hmul : a2 * x2 = a2 * x + a2 * (x2 - x) := by
       calc
         a2 * x2 = a2 * (x + (x2 - x)) := by
@@ -4085,7 +4086,7 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
       a2 * x ≤ c2 := by
     have hxle : x ≤ x2 := by
       have hxhi := (Finset.mem_Icc.mp hx).2
-      omega
+      exact le_trans hxhi hx4x2
     calc
       a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
       _ ≤ c2 := by rw [hC2form]; omega
