@@ -2927,8 +2927,6 @@ theorem weightedTopLoop_eq_weightedS3_of_stepExact
       let h := a2 * x5 + y5 - c2
       let F : Farey := ⟨a1, 1, a2, 1, by omega⟩
       let N : Node := ⟨w, h, c5, c2, F⟩
-      have hstop : x4 ≤ xMin ∨ x4 ≥ xMax ∨
-          ¬ (x4 ≤ xMin ∨ x4 ≥ xMax) := by omega
       by_cases hstop' : x4 ≤ xMin ∨ x4 ≥ xMax
       · simp [weightedTopLoop, a1, xMax, x4, hstop']
       · have hstep' :
