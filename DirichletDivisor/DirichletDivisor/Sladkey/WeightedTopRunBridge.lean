@@ -255,8 +255,7 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq_posHeight
     ⟨hx4c4weak, hcross4x2, hx5crossweak, hcrossx2,
       hy4lower, hy4upper⟩
   have hx4x2 : x4 ≤ x2 := by
-    rw [← hx5eq]
-    exact Nat.le_of_lt_succ (by omega)
+    omega
   have hHeight' : c2 < a2 * x5 + y5 := by omega
   have hx5cross : x5 < c5 - c2 := by
     rw [hC5form]
