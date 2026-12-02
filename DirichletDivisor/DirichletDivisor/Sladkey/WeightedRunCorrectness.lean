@@ -574,6 +574,79 @@ theorem weightedRunBranch_postStripChildBoundaries_of_shiftedTangent
   exact ⟨hLeftPost.1, hLeftPost.2, hRightPost.1, hRightPost.2⟩
 
 /--
+An actual evaluator branch forces both split children to be nonempty, hence
+the two strict inequalities required to transport their full edge
+boundaries through post-stripping.
+-/
+theorem step_branch_split_strict_dimensions
+    (n C : ℕ) (N L R : Node) (k u4 v4 v5 : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5) :
+    u4 + v4 < (postStrip n N).h ∧
+      u4 + 1 + v5 < (postStrip n N).w := by
+  have hChildren :=
+    step_branch_children_of_coordinates n C N L R k u4 v4 v5
+      hstep hu4raw hV4 hV5
+  have hpos := step_branch_pos n C N k L R hstep
+  have hLeftHeight : 0 < L.h := hpos.2.1
+  rw [hChildren.1] at hLeftHeight
+  simp only [Node.child1] at hLeftHeight
+  have hRightWidth : 0 < R.w := hpos.2.2.1
+  rw [hChildren.2] at hRightWidth
+  simp only [Node.child2] at hRightWidth
+  constructor <;> omega
+
+/--
+The full child-boundary package can be obtained directly from the actual
+branch equation: branch nondegeneracy supplies the strict dimension
+inequalities, while the tangent/cover theorem supplies the four edges.
+-/
+theorem weightedRunBranch_postStripChildBoundaries_of_step
+    (n C : ℕ) (N L R : Node) (k u4 v4 v5 : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5)
+    (hv5ltv4 : v5 < v4)
+    (hp : 0 < (postStrip n N).F.p)
+    (hI : OffInv n (postStrip n N))
+    (hBox : BoxAt n (postStrip n N))
+    (hBox' : BoxAt' n (postStrip n N))
+    (hTopBase : (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h)
+    (hRightBase : (n : ℤ) <
+      (postStrip n N).H (postStrip n N).w 1) :
+    (∀ u ∈ Finset.Icc (1 : ℕ)
+        (postStrip n L).w,
+      (n : ℤ) < (postStrip n L).H u ((postStrip n L).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ)
+        (postStrip n L).h,
+      (n : ℤ) < (postStrip n L).H ((postStrip n L).w + 1) v) ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ)
+        (postStrip n R).w,
+      (n : ℤ) < (postStrip n R).H u ((postStrip n R).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ)
+        (postStrip n R).h,
+      (n : ℤ) < (postStrip n R).H ((postStrip n R).w + 1) v) := by
+  have hdim :=
+    step_branch_split_strict_dimensions n C N L R k u4 v4 v5
+      hstep hu4raw hV4 hV5
+  have hChildren :=
+    step_branch_children_of_coordinates n C N L R k u4 v4 v5
+      hstep hu4raw hV4 hV5
+  have hPost :=
+    weightedRunBranch_postStripChildBoundaries_of_shiftedTangent
+      n (postStrip n N) u4 v4 v5 hu4 hv4 hv5
+      hdim.1 hdim.2 hu4raw hV5 hv5ltv4
+      (by simpa [postStrip_F] using hp) hI hBox hBox'
+      hTopBase hRightBase
+  have hL : L = (postStrip n N).child1 u4 (u4 + v4) := hChildren.1
+  have hR : R = (postStrip n N).child2 (u4 + 1 + v5) v5 := hChildren.2
+  simpa [hL, hR] using hPost
+
+/--
 A certificate for the complete weighted recursion below one node.
 
 The terminal/fallback constructors carry the excluded top/right edges.
