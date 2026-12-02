@@ -1815,7 +1815,9 @@ theorem dl_right_spine_weightedHKA_of_two_generation_crossing
     rw [hN0F, hP0F]
     exact Farey.rightChild_p _
   have hmoNat'' : 50 ≤ P.F.D * P.F.leftChild.D := by
-    simpa [Nat.mul_comm] using hmoNat'
+    calc
+      50 ≤ P.F.leftChild.D * P.F.D := hmoNat'
+      _ = P.F.D * P.F.leftChild.D := Nat.mul_comm _ _
   have hmo0 :
       50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ) := by
     rw [hN0q, hN0p]
