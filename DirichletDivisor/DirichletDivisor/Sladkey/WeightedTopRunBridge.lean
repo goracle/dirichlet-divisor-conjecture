@@ -2468,7 +2468,8 @@ noncomputable def weightedRunNodeData_of_rootDataWide
       hs hsn hX2 hX2pos hY2 hC1 hW
   have hBox' : BoxAt' n N0 := by
     change BoxAt' n (mkRoot s w h c1 c2)
-    exact root_boxAt' n s w h c1 c2 Y5 hH hC2
+    exact root_boxAt' n s w h c1 c2 Y5 X2 Y2
+      hs hsn hY5 hH hC2
   have hInv : WeightedRunInvariant n N0 := by
     refine ⟨?_, ?_, hOff, hBox, hBox', ?_, ?_⟩
     · rw [mkRoot_p]
