@@ -6432,9 +6432,8 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
   have hNodeHeight : N.h = 0 := by
     dsimp [N, Node.h]
     omega
-  have hNodeZero :
-      Node.weightedRegionSpec n N = 0 :=
-    weightedRegionSpec_zero_of_height_zero n N hNodeHeight
+  have hNodeZero : Node.weightedRegionSpec n N = 0 := by
+    simp [Node.weightedRegionSpec, Node.weightedPointSet, hNodeHeight]
   have hLocal :=
     weightedTopLocalS3Telescope_of_sqrt_zeroHeight
       n xMin x2 x4 x5 a2 y2 y4 y5 c2 c4 c5
