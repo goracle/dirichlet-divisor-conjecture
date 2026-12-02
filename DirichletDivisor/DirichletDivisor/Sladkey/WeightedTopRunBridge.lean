@@ -34,31 +34,29 @@ theorem weightedTopNodeRunStep_eq_of_sqrt
     (hy5 : y5 = n / x5)
     (hC2form : c2 = a2 * x2 + y2)
     (hC4form : c4 = (a2 + 1) * x4 + y4)
-    (hC5form : c5 = (a2 + 1) * x5 + y5) :
-    let F : Farey := ⟨a2 + 1, 1, a2, 1, by omega⟩
-    let N : Node :=
-      ⟨(a2 + 1) * x2 + y2 - c5,
-        a2 * x5 + y5 - c2, c5, c2, F⟩
-    (∀ (_hCert : WeightedRunCertificate n C (Nat.sqrt n) N),
-      weightedTopM n xMin c2 a2 c4 c5 x5 +
-          weightedRun n C (Nat.sqrt n) N +
-          weightedS3 n xMin x4 (a2 + 1) y4 =
-        weightedS3 n xMin x2 a2 y2) := by
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hCert : WeightedRunCertificate n C (Nat.sqrt n)
+      (⟨(a2 + 1) * x2 + y2 - c5,
+        a2 * x5 + y5 - c2, c5, c2,
+        (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node)) :
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        weightedRun n C (Nat.sqrt n)
+          (⟨(a2 + 1) * x2 + y2 - c5,
+            a2 * x5 + y5 - c2, c5, c2,
+            (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      weightedS3 n xMin x2 a2 y2 := by
   classical
   let F : Farey := ⟨a2 + 1, 1, a2, 1, by omega⟩
   let N : Node :=
     ⟨(a2 + 1) * x2 + y2 - c5,
       a2 * x5 + y5 - c2, c5, c2, F⟩
-  intro hCert
+  have hCertN : WeightedRunCertificate n C (Nat.sqrt n) N := by
+    simpa [N, F] using hCert
   have hRun :
       weightedRun n C (Nat.sqrt n) N =
         Node.weightedRegionSpec n N :=
-    weightedRun_eq_regionSpec_of_certificate n C (Nat.sqrt n) N hCert
-  change
-    weightedTopM n xMin c2 a2 c4 c5 x5 +
-        weightedRun n C (Nat.sqrt n) N +
-        weightedS3 n xMin x4 (a2 + 1) y4 =
-      weightedS3 n xMin x2 a2 y2
+    weightedRun_eq_regionSpec_of_certificate n C (Nat.sqrt n) N hCertN
   calc
     weightedTopM n xMin c2 a2 c4 c5 x5 +
         weightedRun n C (Nat.sqrt n) N +
