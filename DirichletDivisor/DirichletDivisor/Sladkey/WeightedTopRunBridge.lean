@@ -759,6 +759,36 @@ theorem rootLoop_weightedRunCertificate_branch_of_small
     hLeft hRight
 
 
+
+/--
+The root branch constructor with its split coordinates recovered directly
+from the concrete recursive step.  This leaves only the two recursive child
+certificates as caller-supplied data.
+-/
+theorem rootLoop_weightedRunCertificate_branch_of_small_auto
+    (n s C fuel : ℕ) (t : ℝ)
+    (hs : 1 ≤ s) (ht : 0 < t)
+    (hn : (n : ℝ) = t ^ 3)
+    (hsSmall : (s : ℝ) ≤ (9 : ℝ) / 10000000 * t)
+    (hst : (s : ℝ) + 1 ≤ t / 10000)
+    (L R : Node) (k : ℕ)
+    (hstep : step n C
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) = .branch k L R)
+    (hLeft : WeightedRunCertificate n C fuel L)
+    (hRight : WeightedRunCertificate n C fuel R) :
+    WeightedRunCertificate n C (fuel + 1)
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  rcases step_branch_splitCoordinates n C
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) L R k hstep with
+    ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w, hu4raw, hV4, hV5⟩
+  exact rootLoop_weightedRunCertificate_branch_of_small
+    n s C fuel t hs ht hn hsSmall hst L R k hstep
+    u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hLeft hRight
+
+
 /--
 An emitted root in the small initial segment is exactly a RootData object
 for the source tree-span induction.  This packages the integer loop
