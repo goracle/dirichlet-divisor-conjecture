@@ -331,6 +331,7 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
       (∑ p ∈ D, f p) =
         (∑ p ∈ A, f p) - (∑ p ∈ I, f p) := by
     linarith [hSumB, hBsum]
+  rw [← hSquare]
   change
     (∑ p ∈ S, f p) =
       2 * (∑ p ∈ A, f p) - (∑ p ∈ I, f p)
