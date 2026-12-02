@@ -428,6 +428,109 @@ theorem weightedVfloor_antitone_of_OffInv_BoxAt
 
 
 /--
+The symmetric row-floor step monotonicity.  The proof is the same
+`floor_mono_core` argument as for Vfloor, with p and q and the two
+coordinate offsets interchanged.
+-/
+theorem weightedUfloor_step_antitone_of_OffInv_BoxAt'
+    (n : ℕ) (N : Node) (v : ℕ)
+    (hv : 1 ≤ v) (hvh : v + 1 ≤ N.h)
+    (hq : 0 < N.F.q) (hI : OffInv n N) (hBox' : BoxAt' n N) :
+    N.Ufloor n (v + 1) ≤ N.Ufloor n v := by
+  let t : ℤ := (v : ℤ) + N.c2
+  have hK2 : (N.F.K : ℤ) ^ 2 =
+      4 * (N.F.q : ℤ) * (N.F.p : ℤ) + 1 := by
+    have h := N.F.K_sq
+    calc
+      (N.F.K : ℤ) ^ 2 = 4 * (N.F.p : ℤ) * (N.F.q : ℤ) + 1 := by
+        exact_mod_cast h
+      _ = 4 * (N.F.q : ℤ) * (N.F.p : ℤ) + 1 := by ring
+  have hK : (0 : ℤ) < (N.F.K : ℤ) := by
+    exact_mod_cast N.F.K_pos
+  have hqZ : (0 : ℤ) < (N.F.q : ℤ) := by
+    exact_mod_cast hq
+  have hp0 : (0 : ℤ) ≤ (N.F.p : ℤ) := Int.natCast_nonneg _
+  have ht0 : (0 : ℤ) ≤ t := by
+    dsimp [t]
+    omega
+  have htLower : N.c2 + 1 ≤ v + N.c2 := by omega
+  have hDnat : 4 * N.F.q * n < (v + N.c2) ^ 2 :=
+    lt_of_lt_of_le hI.2 (Nat.pow_le_pow_left htLower 2)
+  have hD : 4 * (N.F.q : ℤ) * (n : ℤ) ≤ t ^ 2 := by
+    dsimp [t]
+    exact_mod_cast (le_of_lt hDnat)
+  have hTnat : v + 1 + N.c2 ≤ N.h + N.c2 := by omega
+  have hT : ((v + 1 : ℕ) : ℤ) + N.c2 ≤
+      (N.h : ℤ) + N.c2 := by
+    exact_mod_cast hTnat
+  have hTsquare :
+      (((v + 1 : ℕ) : ℤ) + N.c2) ^ 2 ≤
+        ((N.h : ℤ) + N.c2) ^ 2 := by
+    have hmul := mul_nonneg
+      (sub_nonneg.mpr hT)
+      (show (0 : ℤ) ≤
+        (((v + 1 : ℕ) : ℤ) + N.c2) + ((N.h : ℤ) + N.c2) by omega)
+    nlinarith
+  have hboxZ :
+      (N.F.p : ℤ) * ((N.h : ℤ) + N.c2) ^ 2 ≤
+        (n : ℤ) * (N.F.K : ℤ) ^ 2 := hBox'
+  have hmonoBound :
+      (N.F.p : ℤ) * (t + 1) ^ 2 ≤
+        (n : ℤ) * (N.F.K : ℤ) ^ 2 := by
+    have hmul := mul_le_mul_of_nonneg_left hTsquare hp0
+    push_cast at hmul
+    dsimp [t]
+    nlinarith [hmul, hboxZ]
+  have hmono := floor_mono_core
+    (N.F.K : ℤ) (N.F.q : ℤ) (N.F.p : ℤ) (n : ℤ) t
+    hK2 hK hqZ hp0 ht0 hD hmonoBound
+  have hshift : ((v + 1 : ℕ) : ℤ) + N.c2 = t + 1 := by
+    dsimp [t]
+    omega
+  have hU1 : N.Ufloor n (v + 1) =
+      floorLinSqrt ((N.F.K : ℤ) * (t + 1))
+        ((t + 1) ^ 2 - 4 * (N.F.q : ℤ) * (n : ℤ))
+        (2 * (N.F.q : ℤ)) - (N.c1 : ℤ) := by
+    rw [← hshift]
+    rfl
+  have hU0 : N.Ufloor n v =
+      floorLinSqrt ((N.F.K : ℤ) * t)
+        (t ^ 2 - 4 * (N.F.q : ℤ) * (n : ℤ))
+        (2 * (N.F.q : ℤ)) - (N.c1 : ℤ) := rfl
+  rw [hU1, hU0]
+  exact sub_le_sub_right hmono (N.c1 : ℤ)
+
+/--
+Ufloor is antitone between any two rows in the node rectangle.
+-/
+theorem weightedUfloor_antitone_of_OffInv_BoxAt'
+    (n : ℕ) (N : Node) (v1 v2 : ℕ)
+    (hv1 : 1 ≤ v1) (hv2 : v2 ≤ N.h) (h12 : v1 ≤ v2)
+    (hq : 0 < N.F.q) (hI : OffInv n N) (hBox' : BoxAt' n N) :
+    N.Ufloor n v2 ≤ N.Ufloor n v1 := by
+  let d := v2 - v1
+  have hInd : ∀ k : ℕ, v1 + k ≤ v2 →
+      N.Ufloor n (v1 + k) ≤ N.Ufloor n v1 := by
+    intro k
+    induction k with
+    | zero =>
+        intro _
+        simp
+    | succ k ih =>
+        intro hk
+        have hk' : v1 + k ≤ v2 := by omega
+        have hstep :=
+          weightedUfloor_step_antitone_of_OffInv_BoxAt' n N (v1 + k)
+            (by omega) (by omega) hq hI hBox'
+        exact le_trans hstep (ih hk')
+  have hd : v1 + d = v2 := by
+    dsimp [d]
+    omega
+  rw [← hd]
+  exact hInd d (by omega)
+
+
+/--
 Branch-cover geometry from two diagonal boundary exclusions and the
 Vfloor antitonicity supplied by the span box.
 
