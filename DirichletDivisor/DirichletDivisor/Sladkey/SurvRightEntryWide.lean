@@ -47,7 +47,7 @@ theorem right_branch_of_rctxWideG (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n
       (∀ j : ℕ, j ≤ m →
         ((A (j + 1)).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((A (j + 1)).F.q : ℝ) * n))) ∧
       (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
-        92 / 100 * (Real.sqrt (Real.sqrt (((A (j + 1)).F.q : ℝ) * n)) /
+        (4 / 5 : ℝ) * (Real.sqrt (Real.sqrt (((A (j + 1)).F.q : ℝ) * n)) /
           ((A (j + 1)).F.q : ℝ))) := by
     rcases hhead with hR | ⟨P, R0, w0, hP, hPI, hpP, hqP, hDP⟩
     · obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t', hs1, htLarge, ht3', hst', hX2, hX2pos, hY2, hY5,
@@ -57,7 +57,7 @@ theorem right_branch_of_rctxWideG (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n
       have ht20000 : 20000 ≤ t := by rw [← htt]; exact htLarge
       have hA0 : A 0 = mkRoot s wr h c1 c2 := hN
       have hF0r : (A 0).F = rootS s := by rw [hA0]; rfl
-      have hroot := dl_right_root_spine_hKA_of_endpoint_all_wide n hn s hs1 A Sf hF0r
+      have hroot := dl_right_root_spine_hKA_of_endpoint_all_wide_four_fifths n hn s hs1 A Sf hF0r
         t c ht ht3 ht20000 hc0 hc hqpEnd hmEnd hDEnd
       have he0 : eps2 n (A 0) ≤ 5 := by
         rw [hA0]
@@ -81,10 +81,23 @@ theorem right_branch_of_rctxWideG (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n
           (le_trans (by exact_mod_cast hDPle) hDA0)
       obtain ⟨he, hg⟩ := right_spine_entry n C hn P (A 0) R0 (A 1) (Ls 0) w0 (w 0) hP hPI hpP hkP
         hs0 hw0
-      have hKA := dl_right_spine_hKA_of_two_generation_entry n hn C P (Ls 0) (A 0) R0 w0 (w 0)
+      have hKA := dl_right_spine_hKA_of_two_generation_entry_four_fifths n hn C P (Ls 0) (A 0) R0 w0 (w 0)
         (fun j => A (j + 1)) S hP hs0 hDP hpP t c ht ht3 hc0 hc hqpEnd hmEnd hDEnd
       exact ⟨he, hg, hKA.1, hKA.2⟩
-  exact right_branch_of_chain_wide n C hC hn6 A Ls w m hhead hst hh e0 g0 hK hA t c ht ht3 hc0 hc
+  have hA92 : ∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      92 / 100 *
+        (Real.sqrt (Real.sqrt (((A (j + 1)).F.q : ℝ) * n)) /
+          ((A (j + 1)).F.q : ℝ)) := by
+    intro j hj
+    have h := hA j hj
+    have hqPos : 0 < ((A (j + 1)).F.q : ℝ) := by
+      exact_mod_cast Sf.hq (j + 1) (by omega)
+    have hratio : 0 ≤
+        Real.sqrt (Real.sqrt (((A (j + 1)).F.q : ℝ) * n)) /
+          ((A (j + 1)).F.q : ℝ) :=
+      div_nonneg (Real.sqrt_nonneg _) (le_of_lt hqPos)
+    nlinarith
+  exact right_branch_of_chain_wide n C hC hn6 A Ls w m hhead hst hh e0 g0 hK hA92 t c ht ht3 hc0 hc
     hmEnd hDEnd
 
 
