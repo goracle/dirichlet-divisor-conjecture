@@ -2061,5 +2061,122 @@ theorem dl_right_spine_weightedHKA_of_two_generation_crossing
   exact dl_right_spine_weightedHKA_of_crossing n hn_pos N S t ht ht3
     hqt0 hmo0 hm hLast hCross
 
+
+/--
+Sharp HKA after an arbitrary interior entry whose product has reached 50.
+Only estimates at and after that entry are asserted; a finite initial prefix
+can be handled separately when a root starts below the product threshold.
+-/
+theorem dl_left_spine_hKA_from_late_entry_four_fifths
+    (n : ℕ) (hn_pos : 0 < n)
+    (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m)
+    (k : ℕ) (hk : k ≤ m)
+    (hmoK : 50 ≤ ((N k).F.p : ℝ) * ((N k).F.q : ℝ))
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hpqEnd : (N m).F.p ≤ (N m).F.q)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, k ≤ j → j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, k ≤ j → j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  let Ns : ℕ → Node := fun j => N (k + j)
+  have hlast : k + (m - k) = m := by omega
+  have S' : IsLeftSpine n Ns (m - k) := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro j hj
+      obtain ⟨u, v, hv, hN⟩ := S.step (k + j) (by omega)
+      refine ⟨u, v, hv, ?_⟩
+      simpa [Ns, Nat.add_assoc] using hN
+    · intro j hj
+      exact S.inv (k + j) (by omega)
+    · intro j hj
+      exact S.hpos (k + j) (by omega)
+    · intro j hj
+      exact S.hp (k + j) (by omega)
+  have hmoK' : 50 ≤ ((Ns 0).F.p : ℝ) * ((Ns 0).F.q : ℝ) := by
+    simpa [Ns] using hmoK
+  have hpqEnd' : (Ns (m - k)).F.p ≤ (Ns (m - k)).F.q := by
+    simpa [Ns, hlast] using hpqEnd
+  have hmEnd' : ((Ns (m - k)).F.m : ℝ) ≤ c * t := by
+    simpa [Ns, hlast] using hmEnd
+  have hDEnd' : ((Ns (m - k)).F.D : ℝ) ≤ 9 * c * t := by
+    simpa [Ns, hlast] using hDEnd
+  have hKA := dl_left_spine_hKA_of_endpoint_four_fifths
+    n hn_pos Ns S' t c ht ht3 hc0 hc_small
+    hpqEnd' hmEnd' hDEnd' hmoK'
+  refine ⟨?_, ?_⟩
+  · intro j hjk hj
+    have hrel : k + (j - k) = j := by omega
+    have hsub : j - k ≤ m - k := by omega
+    have h := hKA.1 (j - k) hsub
+    simpa [Ns, hrel] using h
+  · intro j hjk hj
+    have hrel : k + (j - k) = j := by omega
+    have hsub : j - k ≤ m - k := by omega
+    have h := hKA.2 (j - k) hsub
+    simpa [Ns, hrel] using h
+
+/-- Right-spine counterpart of sharp HKA after an arbitrary interior entry. -/
+theorem dl_right_spine_hKA_from_late_entry_four_fifths
+    (n : ℕ) (hn_pos : 0 < n)
+    (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m)
+    (k : ℕ) (hk : k ≤ m)
+    (hmoK : 50 ≤ ((N k).F.q : ℝ) * ((N k).F.p : ℝ))
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hqpEnd : (N m).F.q ≤ (N m).F.p)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, k ≤ j → j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, k ≤ j → j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  let Ns : ℕ → Node := fun j => N (k + j)
+  have hlast : k + (m - k) = m := by omega
+  have S' : IsRightSpine n Ns (m - k) := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro j hj
+      obtain ⟨u, v, hu, hN⟩ := S.step (k + j) (by omega)
+      refine ⟨u, v, hu, ?_⟩
+      simpa [Ns, Nat.add_assoc] using hN
+    · intro j hj
+      exact S.inv (k + j) (by omega)
+    · intro j hj
+      exact S.hpos (k + j) (by omega)
+    · intro j hj
+      exact S.hq (k + j) (by omega)
+  have hmoK' : 50 ≤ ((Ns 0).F.q : ℝ) * ((Ns 0).F.p : ℝ) := by
+    simpa [Ns] using hmoK
+  have hqpEnd' : (Ns (m - k)).F.q ≤ (Ns (m - k)).F.p := by
+    simpa [Ns, hlast] using hqpEnd
+  have hmEnd' : ((Ns (m - k)).F.m : ℝ) ≤ c * t := by
+    simpa [Ns, hlast] using hmEnd
+  have hDEnd' : ((Ns (m - k)).F.D : ℝ) ≤ 9 * c * t := by
+    simpa [Ns, hlast] using hDEnd
+  have hKA := dl_right_spine_hKA_of_endpoint_four_fifths
+    n hn_pos Ns S' t c ht ht3 hc0 hc_small
+    hqpEnd' hmEnd' hDEnd' hmoK'
+  refine ⟨?_, ?_⟩
+  · intro j hjk hj
+    have hrel : k + (j - k) = j := by omega
+    have hsub : j - k ≤ m - k := by omega
+    have h := hKA.1 (j - k) hsub
+    simpa [Ns, hrel] using h
+  · intro j hjk hj
+    have hrel : k + (j - k) = j := by omega
+    have hsub : j - k ≤ m - k := by omega
+    have h := hKA.2 (j - k) hsub
+    simpa [Ns, hrel] using h
+
 end Sladkey
 end DirichletDivisor
