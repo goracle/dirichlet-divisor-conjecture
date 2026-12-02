@@ -5,7 +5,6 @@ import DirichletDivisor.Sladkey.WeightedTerminalProofs
 import DirichletDivisor.Sladkey.SurvHexLoopModel
 
 set_option linter.style.whitespace false
-set_option maxHeartbeats 800000
 
 namespace DirichletDivisor
 namespace Sladkey
@@ -2036,35 +2035,19 @@ theorem weightedTopNode_inverseCoordinates
 
 
 
-/--
-Conversely, every original-coordinate lattice point in the top-node band
-comes from a point of the local Farey rectangle.  The lower tangent
-inequalities make the inverse coordinates positive, and the upper tangent
-inequalities put them inside the rectangle.
+ /--
+Construct the natural local coordinates from the two lower tangent
+inequalities.  This isolates the subtraction/cast bookkeeping from the
+geometric upper-bound argument.
 -/
-theorem weightedTopNode_localCoordinates_of_productBand
-    (n : ℕ) (N : Node) (a2 x2 y2 x5 y5 c2 c5 : ℕ)
-    (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
-    (hB1 : N.F.b1 = 1) (hB2 : N.F.b2 = 1)
-    (hC1 : N.c1 = c5) (hC2 : N.c2 = c2)
-    (hC2form : c2 = a2 * x2 + y2)
-    (hC5form : c5 = (a2 + 1) * x5 + y5)
-    (hW : N.w = (a2 + 1) * x2 + y2 - c5)
-    (hH : N.h = a2 * x5 + y5 - c2)
-    (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
-    (hHpos : c2 ≤ a2 * x5 + y5)
-    (x y : ℕ)
-    (hxlo : (x5 : ℤ) + 1 ≤ (x : ℤ))
-    (hxhi : (x : ℤ) ≤ (x2 : ℤ) - 1)
+theorem weightedTopNode_localCoordinates_nat
+    (a2 x y c2 c5 : ℕ)
     (hyOldLo : (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) + 1 ≤ (y : ℤ))
-    (hyOldHi : (y : ℤ) ≤
-      (a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ))
-    (hyNewLo : (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤ (y : ℤ))
-    (hyNewHi : (y : ℤ) ≤
-      ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ))
-    (hxy : x * y ≤ n) :
-    ∃ u v, (u, v) ∈ Node.weightedPointSet n N ∧
-      N.weightedX u v = (x : ℤ) ∧ N.weightedY u v = (y : ℤ) := by
+    (hyNewLo : (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤ (y : ℤ)) :
+    ∃ u v : ℕ,
+      (u : ℤ) = ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) - (c5 : ℤ) ∧
+      (v : ℤ) = (a2 : ℤ) * (x : ℤ) + (y : ℤ) - (c2 : ℤ) ∧
+      1 ≤ u ∧ 1 ≤ v := by
   have hUsubZ :
       (c5 : ℤ) ≤ ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) := by
     linarith [hyNewLo]
@@ -2099,6 +2082,28 @@ theorem weightedTopNode_localCoordinates_of_productBand
       rw [hvCast]
       linarith [hyOldLo]
     exact_mod_cast hz
+  exact ⟨u, v, huCast, hvCast, hu1, hv1⟩
+
+/--
+The upper tangent inequalities place those local coordinates inside the
+top-node Farey rectangle.
+-/
+theorem weightedTopNode_localCoordinate_upperBounds
+    (N : Node) (a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (hW : N.w = (a2 + 1) * x2 + y2 - c5)
+    (hH : N.h = a2 * x5 + y5 - c2)
+    (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
+    (hHpos : c2 ≤ a2 * x5 + y5)
+    (x y u v : ℕ)
+    (huCast : (u : ℤ) =
+      ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) - (c5 : ℤ))
+    (hvCast : (v : ℤ) =
+      (a2 : ℤ) * (x : ℤ) + (y : ℤ) - (c2 : ℤ))
+    (hyOldHi : (y : ℤ) ≤
+      (a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ))
+    (hyNewHi : (y : ℤ) ≤
+      ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ)) :
+    u ≤ N.w ∧ v ≤ N.h := by
   have huPlus :
       ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) ≤
         ((a2 : ℤ) + 1) * (x2 : ℤ) + (y2 : ℤ) := by
@@ -2125,14 +2130,53 @@ theorem weightedTopNode_localCoordinates_of_productBand
     rw [hvCast, hH, Nat.cast_sub hHpos]
     push_cast
     exact sub_le_sub_right hvPlus (c2 : ℤ)
-  have huw : u ≤ N.w := by exact_mod_cast huwZ
-  have hvh : v ≤ N.h := by exact_mod_cast hvhZ
+  exact ⟨by exact_mod_cast huwZ, by exact_mod_cast hvhZ⟩
+
+/--
+Conversely, every original-coordinate lattice point in the top-node band
+comes from a point of the local Farey rectangle.  The lower tangent
+inequalities make the inverse coordinates positive, and the upper tangent
+inequalities put them inside the rectangle.
+-/
+theorem weightedTopNode_localCoordinates_of_productBand
+    (n : ℕ) (N : Node) (a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
+    (hB1 : N.F.b1 = 1) (hB2 : N.F.b2 = 1)
+    (hC1 : N.c1 = c5) (hC2 : N.c2 = c2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hW : N.w = (a2 + 1) * x2 + y2 - c5)
+    (hH : N.h = a2 * x5 + y5 - c2)
+    (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
+    (hHpos : c2 ≤ a2 * x5 + y5)
+    (x y : ℕ)
+    (hxlo : (x5 : ℤ) + 1 ≤ (x : ℤ))
+    (hxhi : (x : ℤ) ≤ (x2 : ℤ) - 1)
+    (hyOldLo : (c2 : ℤ) - (a2 : ℤ) * (x : ℤ) + 1 ≤ (y : ℤ))
+    (hyOldHi : (y : ℤ) ≤
+      (a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ))
+    (hyNewLo : (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤ (y : ℤ))
+    (hyNewHi : (y : ℤ) ≤
+      ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ))
+    (hxy : x * y ≤ n) :
+    ∃ u v, (u, v) ∈ Node.weightedPointSet n N ∧
+      N.weightedX u v = (x : ℤ) ∧ N.weightedY u v = (y : ℤ) := by
+  rcases weightedTopNode_localCoordinates_nat a2 x y c2 c5
+      hyOldLo hyNewLo with
+    ⟨u, v, huCast, hvCast, hu1, hv1⟩
+  have hUpper := weightedTopNode_localCoordinate_upperBounds
+    N a2 x2 y2 x5 y5 c2 c5 hW hH hWpos hHpos x y u v
+    huCast hvCast hyOldHi hyNewHi
+  rcases hUpper with ⟨huw, hvh⟩
   have hX : N.weightedX u v = (x : ℤ) := by
     rw [weightedTopNode_weightedX N hB1 hB2 u v]
     rw [hC1, hC2, huCast, hvCast]
     push_cast
     ring
-  have ha : N.F.a1 = N.F.a2 + 1 := by omega
+  have ha : N.F.a1 = N.F.a2 + 1 := by
+    calc
+      N.F.a1 = a2 + 1 := hF1
+      _ = N.F.a2 + 1 := by rw [hF2]
   have hA2Z : (N.F.a2 : ℤ) = (a2 : ℤ) := by exact_mod_cast hF2
   have hY : N.weightedY u v = (y : ℤ) := by
     rw [weightedTopNode_weightedY_oldLine N ha hB1 hB2 u v]
