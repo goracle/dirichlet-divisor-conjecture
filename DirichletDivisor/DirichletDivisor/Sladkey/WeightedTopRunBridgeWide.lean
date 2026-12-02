@@ -500,5 +500,36 @@ theorem weightedTopSquareRootState_rootLoopIndex
   · simpa [rootLoopY2, rootLoopX2, hx2] using hy2
   · simpa [rootLoopC2, rootLoopX2, rootLoopY2, hx2, hy2] using hc2
 
+
+/--
+The active node in `weightedTopStepExact` is literally the emitted root
+at the index recovered from its square-root state. This packages WP3's
+index and coordinate recovery into the concrete node equality consumed by
+the WP1 head / WP2 tail certificate split.
+-/
+theorem weightedTopSquareRootState_activeNode_eq_rootLoop
+    (n xMin a2 x2 y2 c2 : ℕ) (hn9 : 9 ≤ n)
+    (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
+    (hactive :
+      xMin < Nat.sqrt (n / (a2 + 1)) ∧
+        Nat.sqrt (n / (a2 + 1)) < Nat.sqrt n) :
+    (⟨(a2 + 1) * x2 + y2 -
+        ((a2 + 1) * (Nat.sqrt (n / (a2 + 1)) + 1) +
+          n / (Nat.sqrt (n / (a2 + 1)) + 1)),
+      a2 * (Nat.sqrt (n / (a2 + 1)) + 1) +
+          n / (Nat.sqrt (n / (a2 + 1)) + 1) - c2,
+      (a2 + 1) * (Nat.sqrt (n / (a2 + 1)) + 1) +
+          n / (Nat.sqrt (n / (a2 + 1)) + 1),
+      c2,
+      (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) =
+      mkRoot a2 (rootLoopW n a2) (rootLoopH n a2)
+        (rootLoopC1 n a2) (rootLoopC2 n a2) := by
+  have hidx := weightedTopSquareRootState_rootLoopIndex
+    n xMin a2 x2 y2 c2 hn9 hstate hactive
+  rcases hidx with ⟨ha2, hlast, hx2, hy2, hc2, hem⟩
+  simp [mkRoot, rootS, rootLoopW, rootLoopH, rootLoopC1, rootLoopC2,
+    rootLoopX2, rootLoopY2, rootLoopY5, hx2, hy2, hc2]
+
+
 end Sladkey
 end DirichletDivisor
