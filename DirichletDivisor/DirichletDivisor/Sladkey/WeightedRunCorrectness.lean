@@ -1768,7 +1768,7 @@ def weightedRunOperationCount (n C : ℕ) : ℕ → Node → ℕ
   | 0, _ => 0
   | fuel + 1, N =>
       match step n C N with
-      | .leaf .empty _ => 0
+      | .leaf .empty w => w
       | .leaf .terminal _ =>
           1 + (if (postStrip n N).w ≤ C then (postStrip n N).w
             else (postStrip n N).h)
@@ -1784,10 +1784,10 @@ unweighted recursion's work tally.  The two evaluators use the same step
 tree, and every variable-length weighted loop is charged by the corresponding
 terminal/fallback leaf in run.
 -/
-theorem weightedRunOperationCount_le_runWork
+theorem weightedRunOperationCount_eq_runWork
     (n C : ℕ) :
     ∀ (fuel : ℕ) (N : Node),
-      weightedRunOperationCount n C fuel N ≤ (run n C fuel N).work := by
+      weightedRunOperationCount n C fuel N = (run n C fuel N).work := by
   intro fuel
   induction fuel with
   | zero =>
@@ -1801,20 +1801,34 @@ theorem weightedRunOperationCount_le_runWork
             simp [weightedRunOperationCount, run, hs]
         | terminal =>
             have hcost := step_terminal_axis_cost n C N w hs
-            simpa [weightedRunOperationCount, run, hs] using hcost.le
+            simpa [weightedRunOperationCount, run, hs] using hcost
         | fallback r =>
             have hfb := step_fallback n C N r w hs
             have hcost :
                 1 + min (postStrip n N).w (postStrip n N).h = w :=
               hfb.1.symm
-            simpa [weightedRunOperationCount, run, hs] using hcost.le
+            simpa [weightedRunOperationCount, run, hs] using hcost
       · have hBranch := step_branch_work n C N L R w hs
         subst w
-        rw [run_succ_branch n C fuel N L R 1 hs]
-        have hL := ih L
-        have hR := ih R
-        simp [weightedRunOperationCount, hs, Tally.add_work]
-        omega
+        calc
+          weightedRunOperationCount n C (fuel + 1) N =
+              1 + weightedRunOperationCount n C fuel L +
+                weightedRunOperationCount n C fuel R := by
+                  simp [weightedRunOperationCount, hs]
+          _ = 1 + (run n C fuel L).work +
+                (run n C fuel R).work := by
+                  rw [ih L, ih R]
+          _ = (run n C (fuel + 1) N).work := by
+                  rw [run_succ_branch n C fuel N L R 1 hs]
+                  simp [Tally.add_work]
+
+/-- The equality above also gives the upper bound used by the root-loop estimates. -/
+theorem weightedRunOperationCount_le_runWork
+    (n C : ℕ) :
+    ∀ (fuel : ℕ) (N : Node),
+      weightedRunOperationCount n C fuel N ≤ (run n C fuel N).work := by
+  intro fuel N
+  exact Nat.le_of_eq (weightedRunOperationCount_eq_runWork n C fuel N)
 
 /-- Summed form: all weighted recursive calls together are bounded by run.work. -/
 theorem weightedRunOperationCount_sum_le_runWork
