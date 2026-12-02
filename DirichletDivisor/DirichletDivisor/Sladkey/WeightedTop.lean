@@ -2915,57 +2915,64 @@ theorem weightedTopLoop_eq_weightedS3_of_stepExact
       rfl
   | succ fuel ih =>
       intro a2 x2 y2 c2
-      rw [weightedTopLoop]
-      dsimp only
-      by_cases hstop :
-          Nat.sqrt (n / (a2 + 1)) ≤ xMin ∨
-            Nat.sqrt (n / (a2 + 1)) ≥ Nat.sqrt n
-      · simp [hstop]
-      · rw [if_neg hstop]
+      let a1 := a2 + 1
+      let xMax := Nat.sqrt n
+      let x4 := Nat.sqrt (n / a1)
+      let y4 := n / x4
+      let c4 := a1 * x4 + y4
+      let x5 := x4 + 1
+      let y5 := n / x5
+      let c5 := a1 * x5 + y5
+      let w := a1 * x2 + y2 - c5
+      let h := a2 * x5 + y5 - c2
+      let F : Farey := ⟨a1, 1, a2, 1, by omega⟩
+      let N : Node := ⟨w, h, c5, c2, F⟩
+      have hstop : x4 ≤ xMin ∨ x4 ≥ xMax ∨
+          ¬ (x4 ≤ xMin ∨ x4 ≥ xMax) := by omega
+      by_cases hstop' : x4 ≤ xMin ∨ x4 ≥ xMax
+      · simp [weightedTopLoop, a1, xMax, x4, hstop']
+      · have hstep' :
+            weightedTopM n xMin c2 a2 c4 c5 x5 +
+                weightedRun n C (Nat.sqrt n) N +
+                weightedS3 n xMin x4 a1 y4 =
+              weightedS3 n xMin x2 a2 y2 := by
+          simpa [weightedTopStepExact, a1, xMax, x4, y4, c4,
+            x5, y5, c5, w, h, F, N, hstop'] using
+              hstep a2 x2 y2 c2
         calc
-          weightedTopM n xMin c2 a2
-              (a2 + 1) * Nat.sqrt (n / (a2 + 1)) +
-              n / Nat.sqrt (n / (a2 + 1))
-              ((Nat.sqrt (n / (a2 + 1))) + 1) +
-              weightedRun n C (Nat.sqrt n)
-                ⟨(a2 + 1) * x2 + y2 -
-                    ((a2 + 1) *
-                      (Nat.sqrt (n / (a2 + 1)) + 1) +
-                      n / (Nat.sqrt (n / (a2 + 1) + 1))),
-                  a2 * (Nat.sqrt (n / (a2 + 1)) + 1) +
-                    n / (Nat.sqrt (n / (a2 + 1) + 1)) - c2,
-                  (a2 + 1) *
-                    (Nat.sqrt (n / (a2 + 1)) + 1) +
-                    n / (Nat.sqrt (n / (a2 + 1) + 1)),
-                  c2,
-                  ⟨a2 + 1, 1, a2, 1, by omega⟩⟩ +
-              weightedTopLoop n xMin C fuel
-                (a2 + 1) (Nat.sqrt (n / (a2 + 1)))
-                (n / Nat.sqrt (n / (a2 + 1)))
-                ((a2 + 1) * Nat.sqrt (n / (a2 + 1)) +
-                  n / Nat.sqrt (n / (a2 + 1))) =
-            weightedTopM n xMin c2 a2
-                (a2 + 1) * Nat.sqrt (n / (a2 + 1)) +
-                n / Nat.sqrt (n / (a2 + 1))
-                ((Nat.sqrt (n / (a2 + 1))) + 1) +
-              weightedRun n C (Nat.sqrt n)
-                ⟨(a2 + 1) * x2 + y2 -
-                    ((a2 + 1) *
-                      (Nat.sqrt (n / (a2 + 1)) + 1) +
-                      n / (Nat.sqrt (n / (a2 + 1) + 1))),
-                  a2 * (Nat.sqrt (n / (a2 + 1)) + 1) +
-                    n / (Nat.sqrt (n / (a2 + 1) + 1)) - c2,
-                  (a2 + 1) *
-                    (Nat.sqrt (n / (a2 + 1)) + 1) +
-                    n / (Nat.sqrt (n / (a2 + 1) + 1)),
-                  c2,
-                  ⟨a2 + 1, 1, a2, 1, by omega⟩⟩ +
-              weightedS3 n xMin (Nat.sqrt (n / (a2 + 1)))
-                (a2 + 1) (n / Nat.sqrt (n / (a2 + 1))) := by
-              rw [ih]
-          _ = weightedS3 n xMin x2 a2 y2 := by
-              simpa [weightedTopStepExact, hstop] using
-                hstep a2 x2 y2 c2
+          weightedTopLoop n xMin C (fuel + 1) a2 x2 y2 c2 =
+              weightedTopM n xMin c2 a2 c4 c5 x5 +
+                weightedRun n C (Nat.sqrt n) N +
+                weightedTopLoop n xMin C fuel a1 x4 y4 c4 := by
+                  simp [weightedTopLoop, a1, xMax, x4, y4, c4,
+                    x5, y5, c5, w, h, F, N, hstop']
+          _ = weightedTopM n xMin c2 a2 c4 c5 x5 +
+                weightedRun n C (Nat.sqrt n) N +
+                weightedS3 n xMin x4 a1 y4 := by
+                  rw [ih a1 x4 y4 c4]
+          _ = weightedS3 n xMin x2 a2 y2 := hstep'
+
+/--
+Consequently, once the local step identity is proved for every active state,
+the top loop starting from the square-root state reconstructs the entire
+half-hyperbola sum.  This makes the one-step residual partition the sole
+remaining obligation at the top-loop level.
+-/
+theorem weightedTopInitialLoop_eq_sqrtHalfRegion_of_stepExact
+    (n xMin C : ℕ) (hn : 0 < n) (hxMin : 1 ≤ xMin)
+    (hxMinMax : xMin ≤ Nat.sqrt n)
+    (hstep : ∀ a2 x2 y2 c2,
+      weightedTopStepExact n xMin C a2 x2 y2 c2) :
+    weightedS1 n xMin +
+        weightedS2 n xMin (Nat.sqrt n) (n / Nat.sqrt n) +
+        weightedTopLoop n xMin C (n + 1) 1 (Nat.sqrt n)
+          (n / Nat.sqrt n) (Nat.sqrt n + n / Nat.sqrt n) =
+      ∑ x ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
+        ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  rw [weightedTopLoop_eq_weightedS3_of_stepExact n xMin C hstep]
+  exact weightedS1_add_weightedS2_add_weightedS3_eq_sqrtHalfRegion
+    n xMin hn hxMin hxMinMax
 
 /--
 The complete weighted half-region algorithm, with the Python parameters
