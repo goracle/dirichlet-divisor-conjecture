@@ -480,5 +480,47 @@ theorem weightedEvaluateDefaultOperationCount_theta
     linarith [hRun.2, hOuterLog]
 
 
+
+/--
+The default weighted evaluator has an explicit real-cube-root formulation:
+its operation count is bounded above and below by positive constant
+multiples of n^(1/3) * log n for every sufficiently large natural n.
+-/
+theorem weightedEvaluateDefaultOperationCount_theta_rpow
+    (n : ℕ) (hn : (1562500000000 : ℕ) ^ 3 ≤ n) :
+    ((3 / 10 : ℝ) * Real.sqrt (1 / 1250000 : ℝ) / 96) *
+        (n : ℝ) ^ (1 / 3 : ℝ) * Real.log n ≤
+      weightedEvaluateDefaultOperationCount n ∧
+    weightedEvaluateDefaultOperationCount n ≤
+      ((77 / 3 : ℝ) +
+        (7 / 6 * (9.6 / ((1 / 10000 : ℝ) * Real.sqrt 7))) + 8) *
+        (n : ℝ) ^ (1 / 3 : ℝ) * Real.log n := by
+  have hn0 : 0 < n := by omega
+  have hnR : 0 < (n : ℝ) := by exact_mod_cast hn0
+  let t : ℝ := (n : ℝ) ^ ((3 : ℝ)⁻¹)
+  have ht : 0 < t := by
+    dsimp [t]
+    exact Real.rpow_pos_of_pos hnR _
+  have htCube : t ^ 3 = (n : ℝ) := by
+    dsimp [t]
+    exact Real.rpow_inv_natCast_pow (n := 3) (by positivity) (by norm_num)
+  have hnCube : (n : ℝ) = t ^ 3 := htCube.symm
+  have hCubeR : (1562500000000 : ℝ) ^ 3 ≤ (n : ℝ) := by
+    exact_mod_cast hn
+  have htLarge : (1562500000000 : ℝ) ≤ t := by
+    dsimp [t]
+    rw [Real.le_rpow_inv_iff_of_pos
+      (by norm_num : (0 : ℝ) ≤ 1562500000000)
+      hnR.le
+      (by norm_num : (0 : ℝ) < (3 : ℝ))]
+    simpa only [Real.rpow_natCast] using hCubeR
+  have h := weightedEvaluateDefaultOperationCount_theta n t hnCube htLarge
+  have htEq : t = (n : ℝ) ^ (1 / 3 : ℝ) := by
+    dsimp [t]
+    congr 1
+    norm_num
+  simpa only [htEq] using h
+
+
 end Sladkey
 end DirichletDivisor
