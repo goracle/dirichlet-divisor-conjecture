@@ -109,7 +109,7 @@ theorem rootLoop_weightedRunInvariant_of_small
       _ ≤ 1 * t ^ 3 := by
         exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
       _ = t ^ 3 := by ring
-      _ = (n : ℝ) := by rw [hn]; ring
+      _ = (n : ℝ) := by rw [hn]
   have hsn : s * s * (s + 1) ≤ n := by
     exact_mod_cast hsnR
   have hsSquare : s ≤ s * s := by
@@ -436,7 +436,7 @@ theorem rootLoop_rootData_of_small
       _ = (2 * ((9 : ℝ) / 10000000) ^ 3) * t ^ 3 := by ring
       _ ≤ 1 * t ^ 3 := by
         exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
-      _ = (n : ℝ) := by rw [hn]
+      _ = (n : ℝ) := by rw [hn]; ring
   have hsn : s * s * (s + 1) ≤ n := by
     exact_mod_cast hsnR
   have hst : (s : ℝ) + 1 ≤ t / 10000 := by
