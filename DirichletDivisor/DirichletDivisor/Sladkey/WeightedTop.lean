@@ -2310,7 +2310,6 @@ private theorem weightedTopNodeHyperbolaLower_spec
   have hOldPlusCast :
       ((c2 - a2 * x + 1 : ℕ) : ℤ) = oldZ + 1 := by
     dsimp [oldZ]
-    rw [Nat.cast_add, Nat.cast_sub hOldBound]
   have hmaxNonneg : 0 ≤ max oldZ newZ :=
     le_trans (by positivity) (le_max_left oldZ newZ)
   have hLowerCast :
