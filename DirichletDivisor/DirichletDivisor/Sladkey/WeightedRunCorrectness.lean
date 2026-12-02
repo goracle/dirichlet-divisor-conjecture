@@ -168,10 +168,10 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
   | fallback {fuel : ℕ} {N : Node}
       (hInv : WeightedRunInvariant n N)
       (hstep : ∃ r k, step n C N = .leaf (.fallback r) k)
-      (hVbound : ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
-        ((postStrip n N).Vfloor n u).toNat ≤ (postStrip n N).h)
-      (hUbound : ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
-        ((postStrip n N).Ufloor n v).toNat ≤ (postStrip n N).w) :
+      (hVOutside : ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+        (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1))
+      (hUOutside : ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+        (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v) :
       WeightedRunCertificate n C (fuel + 1) N
   | branch {fuel : ℕ} {N : Node} (L R : Node)
       (hInv : WeightedRunInvariant n N)
