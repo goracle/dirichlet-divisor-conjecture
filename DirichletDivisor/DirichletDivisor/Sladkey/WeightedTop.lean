@@ -4110,7 +4110,9 @@ theorem weightedTopSecondStripColumn_x5_eq_old
       ((n : ℤ) + 1 - (x5 : ℤ) * (y : ℤ)) := by
   have hOldBound : a2 * x5 ≤ c2 := by
     rw [hC2form]
-    exact Nat.mul_le_mul_left a2 hx5x2
+    calc
+      a2 * x5 ≤ a2 * x2 := Nat.mul_le_mul_left a2 hx5x2
+      _ ≤ a2 * x2 + y2 := Nat.le_add_right _ _
   have hUpper := weightedTopSecondStrip_upper_eq_newTangent
     a2 c2 c5 x5 hOldBound hCross
   have hNew : c5 - (a2 + 1) * x5 = y5 := by
