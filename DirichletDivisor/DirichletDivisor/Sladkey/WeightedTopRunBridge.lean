@@ -109,7 +109,7 @@ theorem rootLoop_weightedRunInvariant_of_small
       _ ≤ 1 * t ^ 3 := by
         exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
       _ = t ^ 3 := by ring
-      _ = (n : ℝ) := by rw [hn]
+      _ = (n : ℝ) := by rw [hn]; ring
   have hsn : s * s * (s + 1) ≤ n := by
     exact_mod_cast hsnR
   have hsSquare : s ≤ s * s := by
@@ -443,7 +443,7 @@ theorem rootLoop_rootData_of_small
     have hmargin :
         (9 : ℝ) / 10000000 * t + 1 ≤ t / 10000 := by
       nlinarith [htLarge]
-    exact (add_le_add_right hsSmall 1).trans hmargin
+    linarith [hsSmall, hmargin]
   have hDim := rootLoop_dimensions_of_small n s t hn ht hs hsSmall
   have hsize := root_size n s hs hsn
   have hX2pos : 0 < rootLoopX2 n s := by
