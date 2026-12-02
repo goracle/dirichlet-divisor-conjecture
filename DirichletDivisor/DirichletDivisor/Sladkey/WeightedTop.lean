@@ -4038,8 +4038,8 @@ Before the tangent crossing, the second M-strip and the node-band column
 are adjacent intervals whose union is the old S3 column.
 -/
 theorem weightedTopSecondStripColumn_add_newBand_eq_old
-    (n a2 x2 c2 c5 x : ℕ)
-    (hC2form : c2 = a2 * x2 + 0)
+    (n a2 x2 y2 c2 c5 x : ℕ)
+    (hC2form : c2 = a2 * x2 + y2)
     (hxle : x ≤ x2)
     (hxCross : x < c5 - c2)
     (hline : c5 - (a2 + 1) * x ≤ n / x) :
@@ -4053,7 +4053,9 @@ theorem weightedTopSecondStripColumn_add_newBand_eq_old
   classical
   have hOldBound : a2 * x ≤ c2 := by
     rw [hC2form]
-    exact Nat.mul_le_mul_left a2 hxle
+    calc
+      a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
+      _ ≤ a2 * x2 + y2 := Nat.le_add_right _ _
   have hxCross' : x ≤ c5 - c2 := by omega
   have hUpper := weightedTopSecondStrip_upper_eq_newTangent
     a2 c2 c5 x hOldBound hxCross'
@@ -4095,10 +4097,10 @@ At x₅ the second M-strip fills the entire old S3 column: its upper endpoint
 is y₅, which is exactly floor(n/x₅).
 -/
 theorem weightedTopSecondStripColumn_x5_eq_old
-    (n a2 x2 x5 y5 c2 c5 : ℕ)
+    (n a2 x2 y2 x5 y5 c2 c5 : ℕ)
     (hx5x2 : x5 ≤ x2)
     (hCross : x5 ≤ c5 - c2)
-    (hC2form : c2 = a2 * x2 + 0)
+    (hC2form : c2 = a2 * x2 + y2)
     (hC5form : c5 = (a2 + 1) * x5 + y5)
     (hy5 : y5 = n / x5) :
     (∑ y ∈ Finset.Icc (c2 - a2 * x5 + 1)
