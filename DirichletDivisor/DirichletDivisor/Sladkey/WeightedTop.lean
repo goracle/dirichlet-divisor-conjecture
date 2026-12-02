@@ -2159,10 +2159,10 @@ theorem weightedTopNode_localCoordinates_map
           N.weightedY u v - (c2 : ℤ) := by
     simpa [hC2] using hinv.2
   have hX : N.weightedX u v = (x : ℤ) := by
-    linear_combination hinvU - hinvV - huCast + hvCast
+    linarith [hinvU, hinvV, huCast, hvCast]
   have hY : N.weightedY u v = (y : ℤ) := by
     rw [hX] at hinvV
-    linear_combination hinvV - hvCast
+    linarith [hinvV, hvCast]
   exact ⟨hX, hY⟩
 
 /--
@@ -2177,9 +2177,7 @@ theorem weightedTopNode_mem_weightedPointSet_of_originalCoordinates
     (hY : N.weightedY u v = (y : ℤ))
     (hxy : x * y ≤ n) :
     (u, v) ∈ Node.weightedPointSet n N := by
-  change (u, v) ∈
-    ((Finset.Icc 1 N.w) ×ˢ (Finset.Icc 1 N.h)).filter
-      (fun p => N.H p.1 p.2 ≤ (n : ℤ))
+  unfold Node.weightedPointSet
   apply Finset.mem_filter.mpr
   constructor
   · exact Finset.mem_product.mpr
