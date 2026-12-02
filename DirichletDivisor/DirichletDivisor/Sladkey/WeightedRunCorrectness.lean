@@ -858,6 +858,235 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
 
 
 /-!
+## Leaf boundary certificates from the source spine argument
+-/
+
+/--
+The left and right spine one-strip estimates give the two post-strip corner
+exclusions needed by terminal and fallback nodes.  This packages the same
+entry, curvature, and span estimates used in the source branch geometry.
+-/
+theorem weightedRun_postStripCorners_of_spines
+    (n : ℕ) (N : Node)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
+    (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (hn : 0 < n) :
+    (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h ∧
+      (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 := by
+  have hI : OffInv n N := by
+    rw [← hNL]
+    exact SL.inv jL hjL
+  have hp : 0 < N.F.p := by
+    rw [← hNL]
+    exact SL.hp jL hjL
+  have hq : 0 < N.F.q := by
+    rw [← hNR]
+    exact SR.hq jR hjR
+  have hBoxL : ∀ j, j ≤ mL → BoxAt' n (NL j) := by
+    intro j hj
+    exact (weightedBoxAt'_postStrip n (NL j) (SL.hpos j hj)).1
+      (hBoxLPost j hj)
+  have hBoxR : ∀ j, j ≤ mR → BoxAt n (NR j) := by
+    intro j hj
+    exact (weightedBoxAt_postStrip n (NR j) (SR.hpos j hj)).1
+      (hBoxRPost j hj)
+  have hupL : ∀ j, j ≤ mL → FireCol n (NL j) →
+      UpperOK n (strip1 n (NL j)) := by
+    intro j hj hfire
+    have hIj := strip1_inv n (NL j) (SL.inv j hj)
+    have hpj : 0 < (strip1 n (NL j)).F.p := by
+      rw [strip1_F]
+      exact SL.hp j hj
+    have hBj : BoxAt' n (strip1 n (NL j)) :=
+      (weightedBoxAt'_strip1 n (NL j) (SL.hpos j hj)).2 (hBoxL j hj)
+    have hUpper :=
+      weightedV_upperRoot_of_OffInv_BoxAt' n (strip1 n (NL j)) hpj hIj hBj
+    simpa [UpperOK] using hUpper
+  have hupR : ∀ j, j ≤ mR → FireRow n (NR j) →
+      UpperOKRow n (NR j) := by
+    intro j hj hfire
+    have hIj := SR.inv j hj
+    have hqj : 0 < (NR j).F.q := SR.hq j hj
+    have hBj : BoxAt n (NR j) := hBoxR j hj
+    have hUpper :=
+      weightedU_upperRoot_of_OffInv_BoxAt n (NR j) hqj hIj hBj
+    simpa [UpperOKRow] using hUpper
+  have hOneL :=
+    left_spine_one_strip_survival_wide n hn NL SL eL gL hupL hKL hAL
+  have hChoiceL := hOneL jL hjL
+  have hOneR :=
+    right_spine_one_strip_survival_wide n hn NR SR eR gwR hupR hKR hAR
+  have hChoiceR := hOneR jR hjR
+  have hG : -3 - (jL : ℝ) < gOf n (postStrip n N) := by
+    have h := left_g_lower n NL SL gL jL hjL
+    rw [← hNL, gOf_postStrip n _ (SL.hpos jL hjL)]
+    exact h
+  have hGw : -3 - (jR : ℝ) < gwOf n (postStrip n N) := by
+    have h := right_gw_lower n NR SR gwR jR hjR
+    rw [← hNR, gwOf_postStrip n _ (SR.hpos jR hjR)]
+    exact h
+  have hEps1 : eps1 n (postStrip n N) ≤ 15 / 2 := by
+    rw [← hNL, eps1_post_exact]
+    by_cases hf : FireCol n (NL jL)
+    · rw [if_pos hf, hChoiceL.2 hf]
+      linarith
+    · rw [if_neg hf]
+      rcases hChoiceL.1 with he | he <;> linarith
+  have hEps2 : eps2 n (postStrip n N) ≤ 15 / 2 := by
+    rw [← hNR, eps2_post_exact]
+    by_cases hf : FireRow n (NR jR)
+    · rw [if_pos hf, hChoiceR.2 hf]
+      linarith
+    · rw [if_neg hf]
+      rcases hChoiceR.1 with he | he <;> linarith
+  have hRhoP : ((postStrip n N).F.K : ℝ) ≤
+      (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) := by
+    have h := hKL jL hjL
+    rw [hNL] at h
+    simpa [postStrip_F] using h
+  have hAp : 3 + (jL : ℝ) < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
+        ((postStrip n N).F.p : ℝ)) := by
+    have h := hAL jL hjL
+    rw [hNL] at h
+    simpa [postStrip_F] using h
+  have hRhoQ : ((postStrip n N).F.K : ℝ) ≤
+      (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) := by
+    have h := hKR jR hjR
+    rw [hNR] at h
+    simpa [postStrip_F] using h
+  have hAq : 3 + (jR : ℝ) < (4 / 5 : ℝ) *
+      (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
+        ((postStrip n N).F.q : ℝ)) := by
+    have h := hAR jR hjR
+    rw [hNR] at h
+    simpa [postStrip_F] using h
+  have hBoxP' : BoxAt' n (postStrip n N) := by
+    simpa [← hNL] using hBoxLPost jL hjL
+  have hBoxP : BoxAt n (postStrip n N) := by
+    simpa [← hNR] using hBoxRPost jR hjR
+  have hIP : OffInv n (postStrip n N) := postStrip_inv n N hI
+  have hpP : 0 < (postStrip n N).F.p := by
+    rw [postStrip_F]
+    exact hp
+  have hqP : 0 < (postStrip n N).F.q := by
+    rw [postStrip_F]
+    exact hq
+  have hUpperP :=
+    weightedV_upperRoot_of_OffInv_BoxAt' n (postStrip n N) hpP hIP hBoxP'
+  have hUpperQ :=
+    weightedU_upperRoot_of_OffInv_BoxAt n (postStrip n N) hqP hIP hBoxP
+  have hw : 0 < N.w := by
+    rw [← hNR]
+    exact SR.hpos jR hjR
+  exact ⟨
+    weightedPostStrip_topOutside_of_noSecondColumnStrip n N jL
+      hn hp hI hUpperP hG hRhoP hAp hEps1,
+    weightedPostStrip_rightOutside_of_noSecondRowStrip n N jR hw
+      hn hq hI hUpperQ hGw hRhoQ hAq hEps2⟩
+
+/-- Build a terminal certificate from its two source spine boundaries. -/
+theorem weightedRunCertificate_terminal_of_spines
+    (n C fuel : ℕ) (N : Node)
+    (hInv : WeightedRunInvariant n N)
+    (hstep : ∃ k, step n C N = .leaf .terminal k)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
+    (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (hn : 0 < n) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  have hCorners :=
+    weightedRun_postStripCorners_of_spines n N NL NR mL mR jL jR SL SR
+      hNL hjL hNR hjR eL gL eR gwR hBoxLPost hBoxRPost
+      hKL hAL hKR hAR hn
+  exact WeightedRunCertificate.terminal hInv hstep
+    (fun _ => hCorners.1) (fun _ => hCorners.2)
+
+/-- Build a fallback certificate from its two source spine boundaries. -/
+theorem weightedRunCertificate_fallback_of_spines
+    (n C fuel : ℕ) (N : Node)
+    (hInv : WeightedRunInvariant n N)
+    (hstep : ∃ r k, step n C N = .leaf (.fallback r) k)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
+    (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hKL : ∀ j, j ≤ mL →
+      ((NL j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
+    (hAL : ∀ j, j ≤ mL →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+          ((NL j).F.p : ℝ)))
+    (hKR : ∀ j, j ≤ mR →
+      ((NR j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
+    (hAR : ∀ j, j ≤ mR →
+      3 + (j : ℝ) < (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+          ((NR j).F.q : ℝ)))
+    (hn : 0 < n) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  have hCorners :=
+    weightedRun_postStripCorners_of_spines n N NL NR mL mR jL jR SL SR
+      hNL hjL hNR hjR eL gL eR gwR hBoxLPost hBoxRPost
+      hKL hAL hKR hAR hn
+  exact WeightedRunCertificate.fallback hInv hstep
+    (fun _ => hCorners.1) (fun _ => hCorners.2)
+
+
+/-!
 ## Constructing branch certificates from the source spine argument
 
 The recursive correctness proof above accepts a geometric branch equation as
