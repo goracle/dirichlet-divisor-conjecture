@@ -464,7 +464,7 @@ is an emitted root, and all three state coordinates agree with the root-loop
 definitions. This is WP3's reachable-state-to-root reduction.
 -/
 theorem weightedTopSquareRootState_rootLoopIndex
-    (n xMin a2 x2 y2 c2 : ℕ) (hn9 : 9 ≤ n)
+    (n xMin a2 x2 y2 c2 : ℕ)
     (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
     (hactive :
       xMin < Nat.sqrt (n / (a2 + 1)) ∧
@@ -494,8 +494,7 @@ theorem weightedTopSquareRootState_rootLoopIndex
     omega
   have hlastEq := rootLoopLastRoot_add_two n xMin
   have hlast : a2 ≤ rootLoopLastRoot n xMin := by omega
-  have hem := rootLoop_candidate_emitted n xMin a2 hn9 (by omega) hlast
-  refine ⟨by omega, hlast, ?_, ?_, ?_, hem⟩
+  refine ⟨by omega, hlast, ?_, ?_, ?_, hactive⟩
   · simpa [rootLoopX2] using hx2
   · simpa [rootLoopY2, rootLoopX2, hx2] using hy2
   · simpa [rootLoopC2, rootLoopX2, rootLoopY2, hx2, hy2] using hc2
@@ -508,7 +507,7 @@ index and coordinate recovery into the concrete node equality consumed by
 the WP1 head / WP2 tail certificate split.
 -/
 theorem weightedTopSquareRootState_activeNode_eq_rootLoop
-    (n xMin a2 x2 y2 c2 : ℕ) (hn9 : 9 ≤ n)
+    (n xMin a2 x2 y2 c2 : ℕ)
     (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
     (hactive :
       xMin < Nat.sqrt (n / (a2 + 1)) ∧
@@ -525,7 +524,7 @@ theorem weightedTopSquareRootState_activeNode_eq_rootLoop
       mkRoot a2 (rootLoopW n a2) (rootLoopH n a2)
         (rootLoopC1 n a2) (rootLoopC2 n a2) := by
   have hidx := weightedTopSquareRootState_rootLoopIndex
-    n xMin a2 x2 y2 c2 hn9 hstate hactive
+    n xMin a2 x2 y2 c2 hstate hactive
   rcases hidx with ⟨ha2, hlast, hx2, hy2, hc2, hem⟩
   simp [mkRoot, rootS, rootLoopW, rootLoopH, rootLoopC1, rootLoopC2,
     rootLoopX2, rootLoopY2, rootLoopY5, hx2, hy2, hc2]
