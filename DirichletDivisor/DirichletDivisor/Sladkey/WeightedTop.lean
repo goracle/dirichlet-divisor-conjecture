@@ -6498,10 +6498,11 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
     have h := hSuffix
     rw [hOldSuffixZero] at h
     simpa [secondStrip, band, oldPrefix] using h
+  have hx4eq : x4 = x5 - 1 := by omega
   have hLocal' :
       (firstStrip + secondStrip) + band +
           weightedS3 n xMin x4 (a2 + 1) y4 = oldPrefix := by
-    simpa [firstStrip, secondStrip, band, oldPrefix] using hLocal
+    simpa [firstStrip, secondStrip, band, oldPrefix, hx4eq] using hLocal
   have hFirstEq :
       firstStrip + weightedS3 n xMin x4 (a2 + 1) y4 = oldPrefix := by
     linear_combination hLocal' - hSuffixZero
