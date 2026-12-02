@@ -2798,26 +2798,26 @@ band's new tangent lower endpoint. -/
 theorem weightedTopM_secondStrip_boundary
     (a2 c2 c5 x : ℕ)
     (hax : a2 * x ≤ c2)
-    (hx : x ≤ c5 - c2) :
+    (hc2x : c2 + x ≤ c5) :
     c2 - a2 * x + 1 ≤ c5 - (a2 + 1) * x + 1 ∧
       c2 - a2 * x + (c5 - c2 - x) + 1 =
         c5 - (a2 + 1) * x + 1 := by
-  have hmul : (a2 + 1) * x = a2 * x + x := by
-    simp [Nat.add_mul]
-  have hc2x : c2 + x ≤ c5 := by
+  have hle : c2 - a2 * x ≤ c5 - (a2 * x + x) := by
     omega
-  have hAx : a2 * x + x ≤ c5 := by
-    calc
-      a2 * x + x ≤ c2 + x := Nat.add_le_add_right hax x
-      _ ≤ c5 := hc2x
+  have heq :
+      c2 - a2 * x + (c5 - c2 - x) =
+        c5 - (a2 * x + x) := by
+    omega
   constructor
-  · have hc2le : c2 ≤ c5 - x := by omega
-    have hle := Nat.sub_le_sub_right hc2le (a2 * x)
-    rw [Nat.sub_sub] at hle
-    rw [Nat.add_comm x (a2 * x), ← hmul] at hle
-    omega
-  · rw [hmul]
-    omega
+  · have hle' :
+      c2 - a2 * x ≤ c5 - ((a2 + 1) * x) := by
+        simpa [Nat.add_mul] using hle
+    exact Nat.add_le_add_right hle' 1
+  · have heq' :
+      c2 - a2 * x + (c5 - c2 - x) =
+        c5 - ((a2 + 1) * x) := by
+          simpa [Nat.add_mul] using heq
+    exact congrArg (fun z : ℕ => z + 1) heq'
 
 /-- A point in the second top-polygon strip is strictly below every point
 at the same first coordinate satisfying the node band's new tangent lower
@@ -2826,11 +2826,12 @@ theorem weightedTopM_secondStripPoint_lt_nodeBandPoint
     (a2 c2 c5 x y yNode : ℕ)
     (hax : a2 * x ≤ c2)
     (hx : x ≤ c5 - c2 - 1)
+    (hc2x : c2 + x ≤ c5)
     (hy : y ≤ c2 - a2 * x + (c5 - c2 - x))
     (hNode : c5 - (a2 + 1) * x + 1 ≤ yNode) :
     y < yNode := by
   have hboundary := weightedTopM_secondStrip_boundary a2 c2 c5 x
-    hax (by omega)
+    hax hc2x
   omega
 
 /--
