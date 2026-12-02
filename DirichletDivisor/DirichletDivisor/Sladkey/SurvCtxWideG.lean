@@ -112,6 +112,52 @@ theorem rctxWideG_extend (n C : ℕ) (N L Rn : Node) (w : ℕ) (hs : step n C N 
       exact hh
       
 
+
+/-- Basic data at a wide left-chain head (a root or a right child). -/
+theorem leftHeadWideG_spine_start (n C : ℕ) (N0 : Node)
+    (hhead : LeftHeadWideG n C N0) :
+    OffInv n N0 ∧ 0 < N0.F.p ∧ 1 ≤ N0.h := by
+  rcases hhead with hroot | ⟨P, L0, w0, hP, hI, hp, hq, hD⟩
+  · obtain ⟨hI0, hp0, hq0, hw0, hh0⟩ :=
+      rootDataWide_spine_start n N0 hroot
+    exact ⟨hI0, hp0, hh0⟩
+  · have hI0 : OffInv n N0 :=
+      (step_branch_inv n C P L0 N0 w0 hP hI hp).2
+    have hDpos : 0 < P.F.D :=
+      lt_of_lt_of_le hp P.F.p_lt_D.le
+    have hp0 : 0 < N0.F.p := by
+      have hF := (step_branch_F n C P L0 N0 w0 hP).2
+      rw [hF, Farey.rightChild_p]
+      exact hDpos
+    have hh0 : 1 ≤ N0.h := by
+      have hpos := step_branch_pos n C P L0 N0 w0 hP
+      omega
+    exact ⟨hI0, hp0, hh0⟩
+
+/-- Basic data at a wide right-chain head (a root or a left child). -/
+theorem rightHeadWideG_spine_start (n C : ℕ) (N0 : Node)
+    (hhead : RightHeadWideG n C N0) :
+    OffInv n N0 ∧ 0 < N0.F.p ∧ 0 < N0.F.q ∧ 1 ≤ N0.w := by
+  rcases hhead with hroot | ⟨P, R0, w0, hP, hI, hp, hq, hD⟩
+  · obtain ⟨hI0, hp0, hq0, hw0, hh0⟩ :=
+      rootDataWide_spine_start n N0 hroot
+    exact ⟨hI0, hp0, hq0, hw0⟩
+  · have hI0 : OffInv n N0 :=
+      (step_branch_inv n C P N0 R0 w0 hP hI hp).1
+    have hF := (step_branch_F n C P N0 R0 w0 hP).1
+    have hp0 : 0 < N0.F.p := by
+      rw [hF, Farey.leftChild_p]
+      exact hp
+    have hDpos : 0 < P.F.D :=
+      lt_of_lt_of_le hp P.F.p_lt_D.le
+    have hq0 : 0 < N0.F.q := by
+      rw [hF, Farey.leftChild_q]
+      exact hDpos
+    have hw0 : 1 ≤ N0.w := by
+      have hpos := step_branch_pos n C P N0 R0 w0 hP
+      omega
+    exact ⟨hI0, hp0, hq0, hw0⟩
+
 theorem rootDataWide_D (n : ℕ) (N0 : Node) (hR : RootDataWide n N0) : 6 ≤ N0.F.D := by
   obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs1, ht, ht3, hst, hX2, hX2pos, hY2, hY5, hC1, hC2,
     hW, hH, hw0, hh0, hsn, hN⟩ := hR
