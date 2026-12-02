@@ -254,10 +254,10 @@ theorem stepCore_branch_splitCoordinates
     exact Int.toNat_of_nonneg hv5z.le
   have hv5pos : 0 < v5 := by omega
   have hv6h : u4 + v4 ≤ N2.h := by
-    dsimp [v4]
+    dsimp [u4, v4]
     omega
   have hu7w : u4 + 1 + v5 ≤ N2.w := by
-    dsimp [v5]
+    dsimp [u4, v5]
     omega
   exact ⟨u4, v4, v5, hu4pos, hv4pos, hv5pos,
     hv6h, hu7w, hu4raw, rfl, rfl⟩
