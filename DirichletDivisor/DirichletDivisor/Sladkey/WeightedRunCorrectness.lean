@@ -1745,59 +1745,30 @@ private theorem step_terminal_axis_cost
     · cases h
     · simpa [P] using h
   by_cases hw : P.w ≤ C
-  · have hcost : w = 1 + P.w := by
+  · have hcost : 1 + P.w = w := by
       simpa [stepCore, hw] using hcore
-    simp [hw]
-    exact hcost.symm
+    simpa [hw] using hcost
   · by_cases hh : P.h ≤ C
-    · have hcost : w = 1 + P.h := by
+    · have hcost : 1 + P.h = w := by
         simpa [stepCore, hw, hh] using hcore
-      simp [hw]
-      exact hcost.symm
+      simpa [hw] using hcost
     · have hfalse : False := by
-        simpa [stepCore, hw, hh] using hcore
+        unfold stepCore at hcore
+        simp only [if_neg hw, if_neg hh] at hcore
+        split_ifs at hcore <;> cases hcore
       exact hfalse.elim
 
-/-- An empty step on a positive-size input still pays one local operation. -/
-private theorem step_empty_active_cost_le
-    (n C : ℕ) (N : Node) (w : ℕ)
-    (h : step n C N = .leaf .empty w) :
-    (if N.w = 0 ∨ N.h = 0 then 0 else 1) ≤ w := by
-  by_cases hz : N.w = 0 ∨ N.h = 0
-  · have hw : w = 0 := by
-      unfold step at h
-      rw [if_pos hz] at h
-      cases h
-      rfl
-    simp [hz, hw]
-  · simp [hz]
-    unfold step at h
-    rw [if_neg hz] at h
-    by_cases hs : (strip1 n N).h = 0
-    · rw [if_pos hs] at h
-      simp at h
-      omega
-    · rw [if_neg hs] at h
-      by_cases hp : (postStrip n N).w = 0 ∨ (postStrip n N).h = 0
-      · rw [if_pos hp] at h
-        simp at h
-        omega
-      · rw [if_neg hp] at h
-        have hfalse : False := by
-          unfold stepCore at h
-          split_ifs at h <;> cases h
-        exact hfalse.elim
-
 /--
-The weighted recursive operation count: one closed-form node operation
-at every nonempty node, plus the exact terminal/fallback axis-loop lengths.
+The weighted recursive dimension-dependent operation count.  The row and
+column strips are closed-form constant-time expressions, so empty nodes
+contribute no dimension-dependent operations.  Terminal and fallback nodes
+charge their axis loops; each branch charges one local polygon operation.
 -/
 def weightedRunOperationCount (n C : ℕ) : ℕ → Node → ℕ
   | 0, _ => 0
   | fuel + 1, N =>
       match step n C N with
-      | .leaf .empty _ =>
-          if N.w = 0 ∨ N.h = 0 then 0 else 1
+      | .leaf .empty _ => 0
       | .leaf .terminal _ =>
           1 + (if (postStrip n N).w ≤ C then (postStrip n N).w
             else (postStrip n N).h)
@@ -1827,17 +1798,16 @@ theorem weightedRunOperationCount_le_runWork
       rcases hs : step n C N with ⟨k, w⟩ | ⟨w, L, R⟩
       · cases k with
         | empty =>
-            have hcost := step_empty_active_cost_le n C N w hs
-            simpa [weightedRunOperationCount, run, hs] using hcost
+            simp [weightedRunOperationCount, run, hs]
         | terminal =>
             have hcost := step_terminal_axis_cost n C N w hs
-            simpa [weightedRunOperationCount, run, hs] using hcost
+            simpa [weightedRunOperationCount, run, hs] using hcost.le
         | fallback r =>
             have hfb := step_fallback n C N r w hs
             have hcost :
                 1 + min (postStrip n N).w (postStrip n N).h = w :=
               hfb.1.symm
-            simpa [weightedRunOperationCount, run, hs] using hcost
+            simpa [weightedRunOperationCount, run, hs] using hcost.le
       · have hBranch := step_branch_work n C N L R w hs
         subst w
         rw [run_succ_branch n C fuel N L R 1 hs]
