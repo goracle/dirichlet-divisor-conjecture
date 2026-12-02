@@ -978,7 +978,7 @@ theorem weightedRunCertificate_leaf_of_nodeData
   | empty =>
       exact WeightedRunCertificate.empty d.invariant ⟨w, hs⟩
   | terminal =>
-      exact weightedRunCertificate_terminal_of_spines_weightedHKA
+      exact weightedRunCertificate_terminal_of_spines
         n C fuel N d.invariant ⟨w, hs⟩
         d.spines.leftNodes d.spines.rightNodes
         d.spines.leftLength d.spines.rightLength
@@ -992,7 +992,7 @@ theorem weightedRunCertificate_leaf_of_nodeData
         d.spines.leftK d.spines.leftDepth
         d.spines.rightK d.spines.rightDepth hn
   | fallback r =>
-      exact weightedRunCertificate_fallback_of_spines_weightedHKA
+      exact weightedRunCertificate_fallback_of_spines
         n C fuel N d.invariant ⟨r, w, hs⟩
         d.spines.leftNodes d.spines.rightNodes
         d.spines.leftLength d.spines.rightLength
@@ -1017,7 +1017,7 @@ theorem weightedRunCertificate_branch_of_nodeData
     (hLeft : WeightedRunCertificate n C fuel L)
     (hRight : WeightedRunCertificate n C fuel R) :
     WeightedRunCertificate n C (fuel + 1) N := by
-  exact weightedRunCertificate_branch_of_spines_weightedHKA
+  exact weightedRunCertificate_branch_of_spines_auto
     n C fuel N L R d.invariant k hstep
     d.spines.leftNodes d.spines.rightNodes
     d.spines.leftLength d.spines.rightLength
@@ -1508,7 +1508,7 @@ set_option maxHeartbeats 4000000 in
 /--
 Every root described by RootData carries actual weighted node data:
 the invariant, both length-zero source spines, root entry bounds, post-strip
-boxes, and the sharp HKA estimates.
+boxes, and the K/depth estimates needed by the weighted certificate.
 -/
 noncomputable def weightedRunNodeData_of_rootData
     (n C : ℕ) (N : Node) (hRoot : RootData n N) :
@@ -1636,7 +1636,9 @@ noncomputable def weightedRunNodeData_of_rootData
   · intro j hj
     have hj0 : j = 0 := by omega
     subst j
-    simpa [A] using hHKA.1
+    have hweak := weightedRun_K_bound_weaken _ _
+      (Real.sqrt_nonneg _ ) hHKA.1
+    simpa [A] using hweak
   · intro j hj
     have hj0 : j = 0 := by omega
     subst j
@@ -1644,7 +1646,9 @@ noncomputable def weightedRunNodeData_of_rootData
   · intro j hj
     have hj0 : j = 0 := by omega
     subst j
-    simpa [A] using hHKA.2.2.1
+    have hweak := weightedRun_K_bound_weaken _ _
+      (Real.sqrt_nonneg _ ) hHKA.2.2.1
+    simpa [A] using hweak
   · intro j hj
     have hj0 : j = 0 := by omega
     subst j
