@@ -5,6 +5,7 @@ import DirichletDivisor.Sladkey.SurvFinal
 import DirichletDivisor.Sladkey.SurvHexLoopRootSpan
 import DirichletDivisor.Sladkey.SurvHexLoopParameters
 import DirichletDivisor.Sladkey.SurvHexLoopHeadTailUpper
+import DirichletDivisor.Sladkey.WeightedTopRunBridgeWide
 
 set_option linter.style.whitespace false
 
@@ -134,6 +135,30 @@ theorem rootLoop_head_rootDataWide
     hDims.1, hDims.2, ?_, ?_, hsn, rfl⟩
   · exact Nat.succ_le_of_lt hsPosW
   · exact Nat.succ_le_of_lt hsPosH
+
+
+
+/--
+Every emitted head root now has the full local weighted-recursion data,
+not merely the unweighted geometry needed for the determinant argument.
+This supplies its invariant, source spines, entry bounds, boxes, and
+weighted HKA hypotheses for the certificate constructors.
+-/
+theorem rootLoop_head_weightedRunNodeData
+    (n : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3)
+    (htLarge : 1562500000000 ≤ t) :
+    ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
+        (Finset.Icc 1 (rootLoopHeadLimit t)),
+      WeightedRunNodeData n 10
+        (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  intro s hs
+  obtain ⟨hs0, hw, hh⟩ := Finset.mem_filter.mp hs
+  have hsI := Finset.mem_Icc.mp hs0
+  exact weightedRunNodeData_of_rootDataWide n 10 _
+    (rootLoop_head_rootDataWide n s t hn htLarge
+      hsI.1 hsI.2 hw hh)
 
 /--
 The determinant lower bound (DL) is now discharged for the entire head
