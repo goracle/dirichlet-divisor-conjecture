@@ -3501,7 +3501,6 @@ theorem weightedTopNodeProductBand_eq_hyperbolaBand_of_sqrt
           ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ) := by
       rw [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hxNatHi]
       push_cast
-      rw [hdiffNewZ]
       ring
     have hyNewCast : (y : ℤ) ≤
         ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ) := by
@@ -3555,8 +3554,10 @@ theorem weightedTopNodeHyperbolaBand_sum_eq_nat
     let y : ℕ := p.2.toNat
     have hxCast : (x : ℤ) = p.1 := Int.toNat_of_nonneg hx0
     have hyCast : (y : ℤ) = p.2 := Int.toNat_of_nonneg hy0
+    have hxloZ : (x5 : ℤ) < (x : ℤ) := by
+      simpa [hxCast] using (Finset.mem_Icc.mp hxbox).1
     have hxlo : x5 + 1 ≤ x := by
-      exact_mod_cast (by simpa [hxCast] using (Finset.mem_Icc.mp hxbox).1)
+      exact_mod_cast (show (x5 : ℤ) + 1 ≤ (x : ℤ) by omega)
     have hx2pos : 1 ≤ x2 := by
       have hxloZ := (Finset.mem_Icc.mp hxbox).1
       have hxhiZ := (Finset.mem_Icc.mp hxbox).2
@@ -3592,10 +3593,12 @@ theorem weightedTopNodeHyperbolaBand_sum_eq_nat
       have h : (x : ℤ) * (y : ℤ) ≤ (n : ℤ) := by
         simpa [hxCast, hyCast] using hxy
       exact_mod_cast h
-    have hylo : 1 ≤ y := by
-      exact_mod_cast (by simpa [hyCast] using (Finset.mem_Icc.mp hybox).1)
-    have hyhi : y ≤ n := by
-      exact_mod_cast (by simpa [hyCast] using (Finset.mem_Icc.mp hybox).2)
+    have hyloZ : (1 : ℤ) ≤ (y : ℤ) := by
+      simpa [hyCast] using (Finset.mem_Icc.mp hybox).1
+    have hyhiZ : (y : ℤ) ≤ (n : ℤ) := by
+      simpa [hyCast] using (Finset.mem_Icc.mp hybox).2
+    have hylo : 1 ≤ y := by exact_mod_cast hyloZ
+    have hyhi : y ≤ n := by exact_mod_cast hyhiZ
     exact Finset.mem_filter.mpr
       ⟨Finset.mem_product.mpr
         ⟨Finset.mem_Icc.mpr ⟨hxlo, hxhi⟩,
@@ -3629,40 +3632,47 @@ theorem weightedTopNodeHyperbolaBand_sum_eq_nat
     · calc
         p₁.1 = (p₁.1.toNat : ℤ) :=
           (Int.toNat_of_nonneg hx₁nonneg).symm
-        _ = (p₂.1.toNat : ℤ) := congrArg Prod.fst h
+        _ = (p₂.1.toNat : ℤ) := by
+          exact_mod_cast (congrArg Prod.fst h)
         _ = p₂.1 := Int.toNat_of_nonneg hx₂nonneg
     · calc
         p₁.2 = (p₁.2.toNat : ℤ) :=
           (Int.toNat_of_nonneg hy₁nonneg).symm
-        _ = (p₂.2.toNat : ℤ) := congrArg Prod.snd h
+        _ = (p₂.2.toNat : ℤ) := by
+          exact_mod_cast (congrArg Prod.snd h)
         _ = p₂.2 := Int.toNat_of_nonneg hy₂nonneg
   have hsurj :
       ∀ q : ℕ × ℕ,
         q ∈ weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5 →
         ∃ p : ℤ × ℤ,
-          p ∈ weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5 ∧
-          (p.1.toNat, p.2.toNat) = q := by
+          ∃ (_hp : p ∈ weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5),
+            (p.1.toNat, p.2.toNat) = q := by
     intro q hq
     rcases Finset.mem_filter.mp hq with ⟨hbox, hcond⟩
     rcases Finset.mem_product.mp hbox with ⟨hxbox, hybox⟩
     rcases hcond with ⟨hOldLo, hNewLo, hxy⟩
-    refine ⟨((q.1 : ℤ), (q.2 : ℤ)), ?_, ?_⟩
+    let p : ℤ × ℤ := ((q.1 : ℤ), (q.2 : ℤ))
+    refine ⟨p, ?_⟩
+    refine ⟨?_, ?_⟩
     · apply Finset.mem_filter.mpr
       refine ⟨Finset.mem_product.mpr ?_, ?_⟩
-      · have hx2pos : 1 ≤ x2 := by
-          have hxlo := (Finset.mem_Icc.mp hxbox).1
-          have hxhi := (Finset.mem_Icc.mp hxbox).2
-          omega
+      · have hxloZ : (x5 : ℤ) + 1 ≤ (q.1 : ℤ) := by
+          exact_mod_cast (Finset.mem_Icc.mp hxbox).1
+        have hxhiNat : q.1 ≤ x2 - 1 := (Finset.mem_Icc.mp hxbox).2
+        have hx2pos : 1 ≤ x2 := by omega
         have hx2cast : ((x2 - 1 : ℕ) : ℤ) = (x2 : ℤ) - 1 := by
           rw [Nat.cast_sub (by omega)]
           norm_num
-        refine ⟨Finset.mem_Icc.mpr ?_, Finset.mem_Icc.mpr ?_⟩
-        · constructor
-          · exact_mod_cast (Finset.mem_Icc.mp hxbox).1
-          · have hNat : (q.1 : ℤ) ≤ ((x2 - 1 : ℕ) : ℤ) := by
-              exact_mod_cast (Finset.mem_Icc.mp hxbox).2
-            simpa [hx2cast] using hNat
-        · exact_mod_cast (Finset.mem_Icc.mp hybox)
+        have hxhiZ : (q.1 : ℤ) ≤ (x2 : ℤ) - 1 := by
+          have hcast : (q.1 : ℤ) ≤ ((x2 - 1 : ℕ) : ℤ) := by
+            exact_mod_cast hxhiNat
+          simpa [hx2cast] using hcast
+        have hyloZ : (1 : ℤ) ≤ (q.2 : ℤ) := by
+          exact_mod_cast (Finset.mem_Icc.mp hybox).1
+        have hyhiZ : (q.2 : ℤ) ≤ (n : ℤ) := by
+          exact_mod_cast (Finset.mem_Icc.mp hybox).2
+        exact ⟨Finset.mem_Icc.mpr ⟨hxloZ, hxhiZ⟩,
+          Finset.mem_Icc.mpr ⟨hyloZ, hyhiZ⟩⟩
       · refine ⟨?_, ?_, ?_⟩
         · have hxle : q.1 ≤ x2 := by
             have hxhi := (Finset.mem_Icc.mp hxbox).2
@@ -3684,8 +3694,10 @@ theorem weightedTopNodeHyperbolaBand_sum_eq_nat
           rw [hOldCast] at hz
           exact hz
         · exact hNewLo
-        · exact_mod_cast hxy
-    · simp
+        · have hxyZ : (q.1 : ℤ) * (q.2 : ℤ) ≤ (n : ℤ) := by
+            exact_mod_cast hxy
+          simpa [p] using hxyZ
+    · simp [p]
   refine Finset.sum_bij
     (fun p (_hp : p ∈ weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5) =>
       (p.1.toNat, p.2.toNat))
