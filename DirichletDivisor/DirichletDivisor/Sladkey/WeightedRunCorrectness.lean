@@ -1747,11 +1747,11 @@ private theorem step_terminal_axis_cost
   by_cases hw : P.w ≤ C
   · have hcost : 1 + P.w = w := by
       simpa [stepCore, hw] using hcore
-    simpa [hw] using hcost
+    simpa [P, hw] using hcost
   · by_cases hh : P.h ≤ C
     · have hcost : 1 + P.h = w := by
         simpa [stepCore, hw, hh] using hcore
-      simpa [hw] using hcost
+      simpa [P, hw] using hcost
     · have hfalse : False := by
         unfold stepCore at hcore
         simp only [if_neg hw, if_neg hh] at hcore
