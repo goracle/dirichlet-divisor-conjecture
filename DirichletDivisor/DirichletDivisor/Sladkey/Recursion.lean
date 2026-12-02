@@ -205,6 +205,80 @@ theorem step_branch_pos (n C : ℕ) (N L R : Node) (w : ℕ)
   split_ifs at h <;> first | (cases h; done) | skip
   exact stepCore_branch_pos n C _ L R w h
 
+
+/--
+A real branch exposes the exact column and two hyperbola heights selected by
+the source algorithm.  In particular, the positivity and nondegeneracy tests
+that precede the branch constructor become the coordinate hypotheses used by
+the weighted-region partition.
+-/
+theorem stepCore_branch_splitCoordinates
+    (n C : ℕ) (N2 L R : Node) (w : ℕ)
+    (h : stepCore n C N2 = .branch w L R) :
+    ∃ u4 v4 v5 : ℕ,
+      0 < u4 ∧ 0 < v4 ∧ 0 < v5 ∧
+      u4 + v4 ≤ N2.h ∧
+      u4 + 1 + v5 ≤ N2.w ∧
+      u4 + N2.c1 = N2.u4Raw n ∧
+      (N2.Vfloor n u4).toNat = v4 ∧
+      (N2.Vfloor n (u4 + 1)).toNat = v5 := by
+  unfold stepCore at h
+  dsimp only at h
+  split_ifs at h <;> first | (cases h; done) | skip
+  cases h
+  let u4 : ℕ := (((N2.u4Raw n : ℤ) - N2.c1).toNat)
+  let v4 : ℕ := (N2.Vfloor n u4).toNat
+  let v5 : ℕ := (N2.Vfloor n (u4 + 1)).toNat
+  have hu4i : 0 < (N2.u4Raw n : ℤ) - N2.c1 := by omega
+  have hu4cast : (u4 : ℤ) = (N2.u4Raw n : ℤ) - N2.c1 := by
+    dsimp [u4]
+    exact Int.toNat_of_nonneg (by omega)
+  have hu4pos : 0 < u4 := by omega
+  have hu4raw : u4 + N2.c1 = N2.u4Raw n := by
+    have hcast : (u4 : ℤ) + (N2.c1 : ℤ) = (N2.u4Raw n : ℤ) := by
+      rw [hu4cast]
+      omega
+    exact_mod_cast hcast
+  have hv4z : 0 < N2.Vfloor n u4 := by
+    dsimp [u4]
+    omega
+  have hv4cast : (v4 : ℤ) = N2.Vfloor n u4 := by
+    dsimp [v4]
+    exact Int.toNat_of_nonneg hv4z.le
+  have hv4pos : 0 < v4 := by omega
+  have hv5z : 0 < N2.Vfloor n (u4 + 1) := by
+    dsimp [u4]
+    omega
+  have hv5cast : (v5 : ℤ) = N2.Vfloor n (u4 + 1) := by
+    dsimp [v5]
+    exact Int.toNat_of_nonneg hv5z.le
+  have hv5pos : 0 < v5 := by omega
+  have hv6h : u4 + v4 ≤ N2.h := by
+    dsimp [v4]
+    omega
+  have hu7w : u4 + 1 + v5 ≤ N2.w := by
+    dsimp [v5]
+    omega
+  exact ⟨u4, v4, v5, hu4pos, hv4pos, hv5pos,
+    hv6h, hu7w, hu4raw, rfl, rfl⟩
+
+/-- The actual step branch determines the exact source split coordinates on
+    the post-strip node. -/
+theorem step_branch_splitCoordinates
+    (n C : ℕ) (N L R : Node) (w : ℕ)
+    (h : step n C N = .branch w L R) :
+    ∃ u4 v4 v5 : ℕ,
+      0 < u4 ∧ 0 < v4 ∧ 0 < v5 ∧
+      u4 + v4 ≤ (postStrip n N).h ∧
+      u4 + 1 + v5 ≤ (postStrip n N).w ∧
+      u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n ∧
+      ((postStrip n N).Vfloor n u4).toNat = v4 ∧
+      ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5 := by
+  unfold step at h
+  split_ifs at h <;> first | (cases h; done) | skip
+  exact stepCore_branch_splitCoordinates n C _ L R w h
+
+
 theorem step_branch_F (n C : ℕ) (N L R : Node) (w : ℕ)
     (h : step n C N = .branch w L R) :
     L.F = N.F.leftChild ∧ R.F = N.F.rightChild := by
