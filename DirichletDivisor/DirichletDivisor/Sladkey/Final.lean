@@ -1,6 +1,7 @@
 import DirichletDivisor.Sladkey.Fold
 import DirichletDivisor.Sladkey.Lower
 import DirichletDivisor.Sladkey.Coprime
+import DirichletDivisor.Sladkey.WeightedTopRunBridge
 
 set_option linter.style.whitespace false
 
