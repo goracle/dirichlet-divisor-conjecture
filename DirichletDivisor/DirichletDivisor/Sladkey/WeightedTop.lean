@@ -3521,6 +3521,26 @@ theorem weightedTopNodeProductBand_eq_hyperbolaBand_of_sqrt
       ⟨hbox, ⟨hOldLo, hOldHi, hNewLo, hNewHi, hxy⟩⟩
 
 /--
+Expand the natural-coordinate tangent band into a columnwise box sum.
+This is the first step toward comparing it with the nested S₃ formula.
+-/
+theorem weightedTopNodeHyperbolaBandNat_sum_eq_boxColumns
+    (n a2 x2 x5 c2 c5 : ℕ) :
+    Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) =
+      ∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1),
+        ∑ y ∈ Finset.Icc (1 : ℕ) n,
+          if c2 - a2 * x + 1 ≤ y ∧
+              (c5 : ℤ) - ((a2 : ℤ) + 1) * (x : ℤ) + 1 ≤
+                (y : ℤ) ∧
+              x * y ≤ n then
+            (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)
+          else 0 := by
+  classical
+  unfold weightedTopNodeHyperbolaBandNat
+  rw [Finset.sum_filter, Finset.sum_product]
+/--
 The integer and natural descriptions of the tangent-band lattice points
 have the same weighted sum.  The old-line subtraction is legitimate on the
 whole x-interval because c₂=a₂*x₂+y₂ and x≤x₂.
