@@ -559,6 +559,207 @@ theorem weightedRun_zeroLengthSpines
 
 
 /--
+A branch certificate at a node whose two source spines have length zero.
+This is the local adapter used at the actual top-loop roots: the box facts
+come from the weighted invariant, while entry and HKA bounds are supplied
+at the node itself.
+-/
+theorem weightedRunCertificate_branch_of_zeroLengthSpines
+    (n C fuel : ℕ) (N L R : Node)
+    (hInv : WeightedRunInvariant n N)
+    (k : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (eL : eps1 n N ≤ 13 / 2) (gL : -3 < gOf n N)
+    (eR : eps2 n N ≤ 13 / 2) (gwR : -3 < gwOf n N)
+    (hKL :
+      ((N.F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n))))
+    (hAL :
+      (3 : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n)) /
+            (N.F.p : ℝ)))
+    (hKR :
+      ((N.F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt ((N.F.q : ℝ) * n))))
+    (hAR :
+      (3 : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt ((N.F.q : ℝ) * n)) /
+            (N.F.q : ℝ)))
+    (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ (postStrip n N).h)
+    (hu7w : u4 + 1 + v5 ≤ (postStrip n N).w)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5)
+    (hn : 0 < n)
+    (hLeft : WeightedRunCertificate n C fuel L)
+    (hRight : WeightedRunCertificate n C fuel R) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  let A : ℕ → Node := fun _ => N
+  have hSpines := weightedRun_zeroLengthSpines n N
+    hInv.hInv hInv.hw hInv.hh hInv.hp hInv.hq
+  have hBoxLPost : ∀ j, j ≤ 0 → BoxAt' n (postStrip n (A j)) := by
+    intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using
+      (weightedBoxAt'_postStrip n N (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+  have hBoxRPost : ∀ j, j ≤ 0 → BoxAt n (postStrip n (A j)) := by
+    intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using
+      (weightedBoxAt_postStrip n N (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+  have hKL' : ∀ j, j ≤ 0 →
+      ((A j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((A j).F.p : ℝ) * n)) := by
+    intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hKL
+  have hAL' : ∀ j, j ≤ 0 →
+      3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((A j).F.p : ℝ) * n)) /
+            ((A j).F.p : ℝ)) := by
+    intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hAL
+  have hKR' : ∀ j, j ≤ 0 →
+      ((A j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((A j).F.q : ℝ) * n)) := by
+    intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hKR
+  have hAR' : ∀ j, j ≤ 0 →
+      3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((A j).F.q : ℝ) * n)) /
+            ((A j).F.q : ℝ)) := by
+    intro j hj
+    have hj0 : j = 0 := by omega
+    subst j
+    simpa [A] using hAR
+  exact weightedRunCertificate_branch_of_spines
+    n C fuel N L R hInv k hstep A A 0 0 0 0
+    hSpines.1 hSpines.2 rfl le_rfl rfl le_rfl
+    eL gL eR gwR hBoxLPost hBoxRPost
+    hKL' hAL' hKR' hAR'
+    u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hn hLeft hRight
+
+/--
+Build the first branch certificate directly from a small top-loop root.
+The only recursive inputs are certificates for the two children; root
+invariant, one-spine entry bounds, and the zero-length HKA bounds are all
+derived from the small-root hypotheses.
+-/
+theorem rootLoop_weightedRunCertificate_branch_of_small
+    (n s C fuel : ℕ) (t : ℝ)
+    (hs : 1 ≤ s) (ht : 0 < t)
+    (hn : (n : ℝ) = t ^ 3)
+    (hsSmall : (s : ℝ) ≤ (9 : ℝ) / 10000000 * t)
+    (hst : (s : ℝ) + 1 ≤ t / 10000)
+    (L R : Node) (k : ℕ)
+    (hstep : step n C
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) = .branch k L R)
+    (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤
+      (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))).h)
+    (hu7w : u4 + 1 + v5 ≤
+      (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))).w)
+    (hu4raw : u4 +
+      (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))).c1 =
+      (postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))).u4Raw n)
+    (hV4 : ((postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))).Vfloor n (u4 + 1)).toNat = v5)
+    (hLeft : WeightedRunCertificate n C fuel L)
+    (hRight : WeightedRunCertificate n C fuel R) :
+    WeightedRunCertificate n C (fuel + 1)
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs
+  have htwo : (2 : ℝ) ≤ (s : ℝ) + 1 := by
+    exact_mod_cast (show 2 ≤ s + 1 by omega)
+  have htOne : (1 : ℝ) ≤ t := by
+    linarith
+  have hsSmall3 :
+      (s : ℝ) ^ 3 ≤ ((9 : ℝ) / 10000000 * t) ^ 3 :=
+    pow_le_pow_left₀ (by positivity) hsSmall 3
+  have hsnR : (s : ℝ) * (s : ℝ) * ((s : ℝ) + 1) ≤ (n : ℝ) := by
+    calc
+      (s : ℝ) * (s : ℝ) * ((s : ℝ) + 1) =
+          (s : ℝ) ^ 2 * ((s : ℝ) + 1) := by ring
+      _ ≤ (s : ℝ) ^ 2 * (2 * (s : ℝ)) :=
+        mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _)
+      _ = 2 * (s : ℝ) ^ 3 := by ring
+      _ ≤ 2 * ((9 : ℝ) / 10000000 * t) ^ 3 :=
+        mul_le_mul_of_nonneg_left hsSmall3 (by norm_num)
+      _ = (2 * ((9 : ℝ) / 10000000) ^ 3) * t ^ 3 := by ring
+      _ ≤ 1 * t ^ 3 :=
+        mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      _ = t ^ 3 := by ring
+      _ = (n : ℝ) := by rw [hn]
+  have hsn : s * s * (s + 1) ≤ n := by
+    exact_mod_cast hsnR
+  have hsSquare : s ≤ s * s := by
+    calc
+      s = s * 1 := by simp
+      _ ≤ s * s := Nat.mul_le_mul_left s hs
+  have hsprod : s ≤ s * s * (s + 1) := by
+    calc
+      s ≤ s * s := hsSquare
+      _ = s * s * 1 := by simp
+      _ ≤ s * s * (s + 1) := Nat.mul_le_mul_left (s * s) (by omega)
+  have hsleN : s ≤ n := hsprod.trans hsn
+  have hdiv : 1 ≤ n / s :=
+    (Nat.le_div_iff_mul_le (by omega : 0 < s)).2 (by simpa using hsleN)
+  have hX2pos : 0 < rootLoopX2 n s := by
+    unfold rootLoopX2
+    exact Nat.sqrt_pos.mpr (by omega)
+  have hDim := rootLoop_dimensions_of_small n s t hn ht hs hsSmall
+  have hEntry := mkRoot_weightedEntryBounds
+    n s (rootLoopW n s) (rootLoopH n s)
+    (rootLoopC1 n s) (rootLoopC2 n s)
+    (rootLoopY5 n s) (rootLoopX2 n s) (rootLoopY2 n s) t
+    hs htOne hn hst rfl rfl hX2pos rfl rfl rfl
+    hDim.2.2.2 hDim.2.2.1
+  have hKA := mkRoot_weightedHKA
+    n s (rootLoopW n s) (rootLoopH n s)
+    (rootLoopC1 n s) (rootLoopC2 n s) t hs ht hn hst
+  have hnPos : 0 < n := by
+    have hnR : (0 : ℝ) < (n : ℝ) := by rw [hn]; positivity
+    exact_mod_cast hnR
+  rcases hEntry with ⟨eL, gL, eR, gwR⟩
+  rcases hKA with ⟨hKL, hAL, hKR, hAR⟩
+  exact weightedRunCertificate_branch_of_zeroLengthSpines
+    n C fuel
+    (mkRoot s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s))
+    L R
+    (rootLoop_weightedRunInvariant_of_small n s t hn ht hs hsSmall)
+    k hstep eL gL eR gwR hKL hAL hKR hAR
+    u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hnPos
+    hLeft hRight
+
+
+/--
 An emitted root in the small initial segment is exactly a RootData object
 for the source tree-span induction.  This packages the integer loop
 coordinates directly; the only inequalities used are the root-size bound
