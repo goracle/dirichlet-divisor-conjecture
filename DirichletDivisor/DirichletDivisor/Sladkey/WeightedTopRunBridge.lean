@@ -311,6 +311,86 @@ theorem weightedTopStepExact_of_defaultCutoff_runEq_posHeight
   simpa [hx2root, hy2, hx4root, hx5eq, hy4, hy5, hC2form,
     hC4form, hC5form] using hRunStep
 
+/--
+Default-cutoff top-step correctness with no positivity assumption on the
+SR dimensions.  Positive-height nodes use the ordinary geometric telescope;
+zero-height nodes use the exact empty-rectangle boundary theorem.
+-/
+theorem weightedTopStepExact_of_defaultCutoff_runEq
+    (n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5 : ℕ)
+    (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
+    (hxMinDef : xMin = min (ceilCubeRoot (2 * n)) (Nat.sqrt n))
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin < x4)
+    (hx4lt : x4 < Nat.sqrt n)
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
+    (hx5eq : x5 = x4 + 1)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hRunEq :
+      weightedRun n C (Nat.sqrt n)
+          (⟨(a2 + 1) * x2 + y2 - c5,
+            a2 * x5 + y5 - c2, c5, c2,
+            (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) =
+        Node.weightedRegionSpec n
+          (⟨(a2 + 1) * x2 + y2 - c5,
+            a2 * x5 + y5 - c2, c5, c2,
+            (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node)) :
+    weightedTopStepExact n xMin C a2 x2 y2 c2 := by
+  rcases hstate with ⟨ha2, hx2root, hy2, hC2form⟩
+  by_cases hHeight : 0 < a2 * x5 + y5 - c2
+  · exact weightedTopStepExact_of_defaultCutoff_runEq_posHeight
+      n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
+      ⟨ha2, hx2root, hy2, hC2form⟩
+      hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
+      hy4 hy5 hC4form hC5form hHeight hRunEq
+  · have hZero : c2 = a2 * x5 + y5 := by omega
+    have hstop :
+        ¬ (Nat.sqrt (n / (a2 + 1)) ≤ xMin ∨
+          Nat.sqrt (n / (a2 + 1)) ≥ Nat.sqrt n) := by
+      rw [← hx4root]
+      push_neg
+      constructor <;> omega
+    have hRunStep :
+        weightedTopM n xMin c2 a2 c4 c5 x5 +
+            weightedRun n C (Nat.sqrt n)
+              (⟨(a2 + 1) * x2 + y2 - c5,
+                a2 * x5 + y5 - c2, c5, c2,
+                (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) +
+            weightedS3 n xMin x4 (a2 + 1) y4 =
+          weightedS3 n xMin x2 a2 y2 := by
+      rw [hRunEq]
+      exact weightedTopNodeStep_eq_of_sqrt_zeroHeight
+        n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5
+        ha2 hxMin hxMin4.le (by omega) hx2root hx4root hx5eq
+        (weightedTop_crossingWindow_of_defaultCutoff
+          n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
+          ⟨ha2, hx2root, hy2, hC2form⟩
+          hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
+          hy4 hy5 hC4form hC5form).1
+        (weightedTop_crossingWindow_of_defaultCutoff
+          n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
+          ⟨ha2, hx2root, hy2, hC2form⟩
+          hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
+          hy4 hy5 hC4form hC5form).2.1
+        (weightedTop_crossingWindow_of_defaultCutoff
+          n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
+          ⟨ha2, hx2root, hy2, hC2form⟩
+          hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
+          hy4 hy5 hC4form hC5form).2.2.2.2.1
+        (weightedTop_crossingWindow_of_defaultCutoff
+          n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
+          ⟨ha2, hx2root, hy2, hC2form⟩
+          hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq
+          hy4 hy5 hC4form hC5form).2.2.2.2.2.1
+        hy2 hy4 hy5 hC2form hC4form hC5form hZero
+    unfold weightedTopStepExact
+    simp only [if_neg hstop]
+    simpa [hx2root, hy2, hx4root, hx5eq, hy4, hy5, hC2form,
+      hC4form, hC5form] using hRunStep
+
 theorem weightedTopStepExact_of_sqrtState_certificate
     (n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5 : ℕ)
     (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
