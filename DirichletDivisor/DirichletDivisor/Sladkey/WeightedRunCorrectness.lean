@@ -1875,5 +1875,29 @@ theorem weightedRunAxisWork_le_runWork
         omega
 
 
+/--
+The Python SR routine returns zero immediately when either node dimension is
+zero.  The weighted evaluator does the same: no strip or recursive region is
+visited, and the exact lattice region is empty.  This handles top-loop
+mediants whose Farey rectangle degenerates to a line or a point, without
+requiring the positive-dimension recursion certificate.
+-/
+theorem weightedRun_eq_regionSpec_of_emptyDimension
+    (n C fuel : ℕ) (N : Node)
+    (hEmpty : N.w = 0 ∨ N.h = 0) :
+    weightedRun n C fuel N = Node.weightedRegionSpec n N := by
+  have hRun : weightedRun n C fuel N = 0 := by
+    cases fuel with
+    | zero => rfl
+    | succ fuel =>
+        simp [weightedRun, step, hEmpty, weightedStripContribution]
+  have hRegion : Node.weightedRegionSpec n N = 0 := by
+    unfold Node.weightedRegionSpec Node.weightedPointSet
+    rcases hEmpty with hw | hh
+    · simp [hw]
+    · simp [hh]
+  exact hRun.trans hRegion.symm
+
+
 end Sladkey
 end DirichletDivisor
