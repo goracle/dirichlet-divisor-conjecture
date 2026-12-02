@@ -4133,6 +4133,156 @@ theorem weightedTopSecondStripColumn_x5_eq_old
   rw [hUpper, hNew, hy5]
 
 /--
+The second M-strip and the node hyperbola band recover the old S3 columns
+from x₅ through x₂-1.  The column decomposition is split at the crossing
+d = c₅-c₂: the x₅ column is entirely in the second strip, before d the
+strip and band are adjacent, and from d onward the band is already the
+whole old column.  The pre-crossing interval is allowed to be empty.
+-/
+theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
+    (n a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (hx5pos : 0 < x5)
+    (hx5cross : x5 < c5 - c2)
+    (hcrossx2 : c5 - c2 ≤ x2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hy5 : y5 = n / x5)
+    (hline : ∀ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1),
+      c5 - (a2 + 1) * x ≤ n / x) :
+    (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+          (c2 - a2 * x + (c5 - c2 - x)),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) =
+    ∑ x ∈ Finset.Icc x5 (x2 - 1),
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  let wt : ℕ → ℕ → ℤ := fun x y =>
+    (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)
+  let stripCol : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+      (c2 - a2 * x + (c5 - c2 - x)), wt x y
+  let bandCol : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc
+      ((if x < c5 - c2 then c5 - (a2 + 1) * x
+        else c2 - a2 * x) + 1) (n / x), wt x y
+  let oldCol : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x), wt x y
+
+  have hdpos : 0 < c5 - c2 := by omega
+  have hx5x2 : x5 ≤ x2 := by omega
+
+  have hStripSplit :
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1), stripCol x) =
+        stripCol x5 +
+          (∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), stripCol x) := by
+    have hconcat := weightedTop_sum_Icc_concat
+      x5 x5 (c5 - c2 - 1 - x5) (by omega) stripCol
+    have hend : x5 + (c5 - c2 - 1 - x5) = c5 - c2 - 1 := by omega
+    rw [hend] at hconcat
+    simpa using hconcat
+
+  have hSplit (f : ℕ → ℤ) :
+      (∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1), f x) =
+        (∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), f x) +
+        (∑ x ∈ Finset.Icc (c5 - c2) (x2 - 1), f x) := by
+    by_cases hpre : x5 + 1 ≤ c5 - c2 - 1
+    · have hconcat := weightedTop_sum_Icc_concat
+        (x5 + 1) (c5 - c2 - 1) (x2 - (c5 - c2)) hpre f
+      have hend :
+          c5 - c2 - 1 + (x2 - (c5 - c2)) = x2 - 1 := by omega
+      rw [hend] at hconcat
+      exact hconcat.symm
+    · have hcrossEq : c5 - c2 = x5 + 1 := by omega
+      have hlast : c5 - c2 - 1 = x5 := by omega
+      have hempty : Finset.Icc (x5 + 1) x5 = ∅ := by
+        ext x
+        simp [Finset.mem_Icc]
+        omega
+      simpa [hcrossEq, hlast, hempty]
+
+  have hBand :
+      Finset.sum
+          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+          (fun p : ℕ × ℕ => wt p.1 p.2) =
+        ∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1), bandCol x := by
+    simpa [wt, bandCol] using
+      (weightedTopNodeHyperbolaBandNat_sum_eq_piecewiseLower
+        n a2 x2 x5 c2 c5 y2 hC2form)
+
+  have hPre :
+      (∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), stripCol x) +
+        (∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), bandCol x) =
+      ∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), oldCol x := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro x hx
+    have hxlo := (Finset.mem_Icc.mp hx).1
+    have hxhi := (Finset.mem_Icc.mp hx).2
+    have hxCross : x < c5 - c2 := by omega
+    have hxle : x ≤ x2 := by omega
+    have hcol := weightedTopSecondStripColumn_add_newBand_eq_old
+      n a2 x2 y2 c2 c5 x hC2form hxle hxCross (hline x hx)
+    simpa [stripCol, bandCol, oldCol, wt, if_pos hxCross] using hcol
+
+  have hPost :
+      (∑ x ∈ Finset.Icc (c5 - c2) (x2 - 1), bandCol x) =
+        ∑ x ∈ Finset.Icc (c5 - c2) (x2 - 1), oldCol x := by
+    apply Finset.sum_congr rfl
+    intro x hx
+    have hxCross : c5 - c2 ≤ x := (Finset.mem_Icc.mp hx).1
+    have hcol := weightedTopNodePiecewiseBandColumn_eq_old
+      n a2 c2 c5 x hxCross
+    simpa [bandCol, oldCol, wt, if_neg (by omega : ¬ x < c5 - c2)] using hcol
+
+  have hX5 :
+      stripCol x5 = oldCol x5 := by
+    have hcol := weightedTopSecondStripColumn_x5_eq_old
+      n a2 x2 y2 x5 y5 c2 c5 hx5pos hx5x2
+      (by omega) hC2form hC5form hy5
+    simpa [stripCol, oldCol, wt] using hcol
+
+  have hOldSplit :
+      oldCol x5 +
+          (∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1), oldCol x) =
+        ∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x := by
+    have hconcat := weightedTop_sum_Icc_concat
+      x5 x5 (x2 - 1 - x5) (by omega) oldCol
+    have hend : x5 + (x2 - 1 - x5) = x2 - 1 := by omega
+    rw [hend] at hconcat
+    simpa using hconcat
+
+  calc
+    (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1), stripCol x) +
+        Finset.sum
+          (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+          (fun p : ℕ × ℕ => wt p.1 p.2) =
+      (stripCol x5 +
+          (∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), stripCol x)) +
+        ((∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), bandCol x) +
+          (∑ x ∈ Finset.Icc (c5 - c2) (x2 - 1), bandCol x)) := by
+            rw [hStripSplit, hBand, hSplit]
+    _ =
+      (stripCol x5 +
+          ((∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), stripCol x) +
+            (∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), bandCol x))) +
+        (∑ x ∈ Finset.Icc (c5 - c2) (x2 - 1), bandCol x) := by ring
+    _ =
+      (oldCol x5 +
+          (∑ x ∈ Finset.Icc (x5 + 1) (c5 - c2 - 1), oldCol x)) +
+        (∑ x ∈ Finset.Icc (c5 - c2) (x2 - 1), oldCol x) := by
+          rw [hX5, hPre, hPost]
+    _ =
+      oldCol x5 +
+        (∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1), oldCol x) := by
+          rw [(hSplit oldCol).symm]
+          ring
+    _ = ∑ x ∈ Finset.Icc x5 (x2 - 1), oldCol x := hOldSplit
+
+/--
 The first top-polygon strip and the advanced S3 tail exactly recover the
 old S3 columns through x₄.  This is the left-hand half of the top-loop
 telescoping identity, before adding the second strip and node band.
