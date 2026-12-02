@@ -1,5 +1,6 @@
 import DirichletDivisor.Sladkey.WeightedTop
 import DirichletDivisor.Sladkey.WeightedRunCorrectness
+import DirichletDivisor.Sladkey.SpineEntryRoot
 
 set_option linter.style.whitespace false
 
@@ -76,3 +77,80 @@ theorem weightedTopNodeRunStep_eq_of_sqrt
 
 end Sladkey
 end DirichletDivisor
+
+
+/--
+The top-loop root parameters have both weighted entry bounds required by
+the left/right spine machinery.  This packages the root estimates already
+proved in RootEntry and SpineEntryRoot: the two epsilons are at most 2, and
+both g-coordinates are greater than -2, hence in particular greater than -3.
+
+The small-scale hypothesis is exactly the source root range
+s + 1 <= t/10000, with n = t^3.
+-/
+theorem mkRoot_weightedEntryBounds
+    (n s w h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ)
+    (hs : 1 ≤ s) (ht : 1 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hst : (s : ℝ) + 1 ≤ t / 10000)
+    (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
+    (hX2 : X2 = Nat.sqrt (n / s)) (hX2pos : 0 < X2)
+    (hY2 : Y2 = n / X2)
+    (hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5)
+    (hC2 : c2 = s * X2 + Y2)
+    (hH : (h : ℤ) =
+      (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
+        ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ)))
+    (hW : (w : ℤ) =
+      ((s : ℤ) + 1) * (X2 : ℤ) + (Y2 : ℤ) -
+        (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ))) :
+    eps1 n (mkRoot s w h c1 c2) ≤ 13 / 2 ∧
+      -3 < gOf n (mkRoot s w h c1 c2) ∧
+      eps2 n (mkRoot s w h c1 c2) ≤ 13 / 2 ∧
+      -3 < gwOf n (mkRoot s w h c1 c2) := by
+  have hst₂ : (s : ℝ) ≤ t / 10000 := by
+    linarith
+  have he1 := root_eps1_le n s w h c1 c2 Y5 t hs ht ht3 hst hY5 hC1
+  have he2 := root_eps2_le n s w h c1 c2 X2 Y2 t hs ht ht3 hst₂
+    hX2 hX2pos hY2 hC2
+  have hg := root_g_gt n s w h c1 c2 Y5 X2 Y2 hs hY5 hH hC2
+  have hgw := root_gw_gt n s w h c1 c2 Y5 X2 Y2 hs
+    hX2 hX2pos hY2 hC1 hW
+  exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+
+/--
+A zero-length left/right spine package for a node.  It is useful at the
+top-loop roots, where the root-entry estimates are supplied separately and
+the spine iteration hypotheses are vacuous.
+-/
+theorem weightedRun_zeroLengthSpines
+    (n : ℕ) (N : Node)
+    (hI : OffInv n N) (hw : 0 < N.w) (hh : 0 < N.h)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q) :
+    IsLeftSpine n (fun _ : ℕ => N) 0 ∧
+      IsRightSpine n (fun _ : ℕ => N) 0 := by
+  constructor
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · intro j hj
+      omega
+    · intro j hj
+      have hj0 : j = 0 := by omega
+      simpa [hj0] using hI
+    · intro j hj
+      have hj0 : j = 0 := by omega
+      simpa [hj0] using (Nat.succ_le_of_lt hh)
+    · intro j hj
+      have hj0 : j = 0 := by omega
+      simpa [hj0] using hp
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · intro j hj
+      omega
+    · intro j hj
+      have hj0 : j = 0 := by omega
+      simpa [hj0] using hI
+    · intro j hj
+      have hj0 : j = 0 := by omega
+      simpa [hj0] using (Nat.succ_le_of_lt hw)
+    · intro j hj
+      have hj0 : j = 0 := by omega
+      simpa [hj0] using hq
