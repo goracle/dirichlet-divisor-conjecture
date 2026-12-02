@@ -238,6 +238,241 @@ theorem dl_right_spine_hKA_of_endpoint
     
 
 
+
+/-- A sufficiently small endpoint determinant gives a strict cubic
+curvature margin, not merely the weak 2/5 curvature inequality. -/
+theorem dl_small_D_cube_strict
+    (n : ℕ) (t c : ℝ) (D : ℕ)
+    (ht : 0 < t) (hn : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hD : (D : ℝ) ≤ 9 * c * t) :
+    (D : ℝ) ^ 3 < (4 / 25 : ℝ) * (n : ℝ) := by
+  have hD0 : (0 : ℝ) ≤ (D : ℝ) := Nat.cast_nonneg _
+  have hc9 : 0 ≤ 9 * c := by positivity
+  have hc9le : 9 * c ≤ (9 / 10000 : ℝ) := by
+    nlinarith [hc_small]
+  have hDpow := pow_le_pow_left₀ hD0 hD 3
+  have hcoef : (9 * c) ^ 3 < (4 / 25 : ℝ) := by
+    calc
+      (9 * c) ^ 3 ≤ (9 / 10000 : ℝ) ^ 3 :=
+        pow_le_pow_left₀ hc9 hc9le 3
+      _ < 4 / 25 := by norm_num
+  calc
+    (D : ℝ) ^ 3 ≤ (9 * c * t) ^ 3 := hDpow
+    _ = (9 * c) ^ 3 * t ^ 3 := by ring
+    _ < (4 / 25 : ℝ) * t ^ 3 :=
+      mul_lt_mul_of_pos_right hcoef (pow_pos ht 3)
+    _ = (4 / 25 : ℝ) * (n : ℝ) := by rw [← hn]
+
+/--
+Left-spine weighted HKA with the sharp 4/5 depth constant, obtained from
+small endpoint (m,D) data. The endpoint gives strict curvature at every
+parent, so the cross-survival estimate applies all the way to the endpoint.
+-/
+theorem dl_left_spine_hKA_of_endpoint_four_fifths
+    (n : ℕ) (hn_pos : 0 < n)
+    (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hpqEnd : (N m).F.p ≤ (N m).F.q)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t)
+    (hmo0 : 50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ)) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hpconst : ∀ j, j ≤ m → (N j).F.p = (N 0).F.p := by
+    intro j
+    induction j with
+    | zero =>
+        intro hj
+        rfl
+    | succ j ih =>
+        intro hj
+        have hF := dl_left_spine_F_step n N S j (by omega)
+        rw [hF, Farey.leftChild_p]
+        exact ih (by omega)
+  have hmEq : (N m).F.m = (N m).F.p := by
+    unfold Farey.m
+    exact min_eq_left hpqEnd
+  have hct : c * t ≤ t / 10000 := by
+    nlinarith [hc_small, ht]
+  have hpt0 : ((N 0).F.p : ℝ) ≤ t / 10000 := by
+    calc
+      ((N 0).F.p : ℝ) = ((N m).F.p : ℝ) := by
+        exact_mod_cast (hpconst m le_rfl).symm
+      _ = ((N m).F.m : ℝ) := by
+        exact_mod_cast hmEq.symm
+      _ ≤ c * t := hmEnd
+      _ ≤ t / 10000 := hct
+  have hcurv := dl_left_spine_curvature_of_endpoint
+    n N S t c ht ht3 hc0 hc_small hmEnd hDEnd
+  have hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n := by
+    intro j hj
+    have hDj := (hcurv j (by omega)).2.1
+    have hcube := dl_small_D_cube_strict n t c (N j).F.D
+      ht ht3 hc0 hc_small hDj
+    have hcubeR : (25 : ℝ) * ((N j).F.D : ℝ) ^ 3 < 4 * (n : ℝ) := by
+      nlinarith [hcube]
+    exact_mod_cast hcubeR
+  have hD0 := (hcurv 0 (Nat.zero_le _)).2.1
+  have hDcube0 := dl_small_D_cube_strict n t c (N 0).F.D
+    ht ht3 hc0 hc_small hD0
+  have hqD : (N 0).F.q ≤ (N 0).F.D :=
+    (N 0).F.q_lt_D.le
+  have hqD' : ((N 0).F.q : ℝ) ≤ ((N 0).F.D : ℝ) := by
+    exact_mod_cast hqD
+  have hqcube : ((N 0).F.q : ℝ) ^ 3 ≤
+      ((N 0).F.D : ℝ) ^ 3 := by
+    exact pow_le_pow_left₀ (Nat.cast_nonneg _) hqD' 3
+  have hq0 : ((N 0).F.q : ℝ) ^ 3 ≤ (4 / 25 : ℝ) * (n : ℝ) :=
+    hqcube.trans hDcube0.le
+  exact left_hKA_entry_cross_survival n hn_pos N S t ht ht3
+    hpt0 hmo0 hq0 hDpar
+
+/-- Right-spine mirror of the sharp 4/5 endpoint HKA estimate. -/
+theorem dl_right_spine_hKA_of_endpoint_four_fifths
+    (n : ℕ) (hn_pos : 0 < n)
+    (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hqpEnd : (N m).F.q ≤ (N m).F.p)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t)
+    (hmo0 : 50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ)) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  have hqconst : ∀ j, j ≤ m → (N j).F.q = (N 0).F.q := by
+    intro j
+    induction j with
+    | zero =>
+        intro hj
+        rfl
+    | succ j ih =>
+        intro hj
+        have hF := dl_right_spine_F_step n N S j (by omega)
+        rw [hF, Farey.rightChild_q]
+        exact ih (by omega)
+  have hmEq : (N m).F.m = (N m).F.q := by
+    unfold Farey.m
+    exact min_eq_right hqpEnd
+  have hct : c * t ≤ t / 10000 := by
+    nlinarith [hc_small, ht]
+  have hqt0 : ((N 0).F.q : ℝ) ≤ t / 10000 := by
+    calc
+      ((N 0).F.q : ℝ) = ((N m).F.q : ℝ) := by
+        exact_mod_cast (hqconst m le_rfl).symm
+      _ = ((N m).F.m : ℝ) := by
+        exact_mod_cast hmEq.symm
+      _ ≤ c * t := hmEnd
+      _ ≤ t / 10000 := hct
+  have hcurv := dl_right_spine_curvature_of_endpoint
+    n N S t c ht ht3 hc0 hc_small hmEnd hDEnd
+  have hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n := by
+    intro j hj
+    have hDj := (hcurv j (by omega)).2.1
+    have hcube := dl_small_D_cube_strict n t c (N j).F.D
+      ht ht3 hc0 hc_small hDj
+    have hcubeR : (25 : ℝ) * ((N j).F.D : ℝ) ^ 3 < 4 * (n : ℝ) := by
+      nlinarith [hcube]
+    exact_mod_cast hcubeR
+  have hD0 := (hcurv 0 (Nat.zero_le _)).2.1
+  have hDcube0 := dl_small_D_cube_strict n t c (N 0).F.D
+    ht ht3 hc0 hc_small hD0
+  have hpD : (N 0).F.p ≤ (N 0).F.D :=
+    (N 0).F.p_lt_D.le
+  have hpD' : ((N 0).F.p : ℝ) ≤ ((N 0).F.D : ℝ) := by
+    exact_mod_cast hpD
+  have hpcube : ((N 0).F.p : ℝ) ^ 3 ≤
+      ((N 0).F.D : ℝ) ^ 3 := by
+    exact pow_le_pow_left₀ (Nat.cast_nonneg _) hpD' 3
+  have hp0 : ((N 0).F.p : ℝ) ^ 3 ≤ (4 / 25 : ℝ) * (n : ℝ) :=
+    hpcube.trans hDcube0.le
+  exact right_hKA_entry_cross_survival n hn_pos N S t ht ht3
+    hqt0 hmo0 hp0 hDpar
+
+/--
+Sharp left-spine HKA two generations below an ancestor. The parent need only
+satisfy the standard D≥6 and positive-coordinate hypotheses.
+-/
+theorem dl_left_spine_hKA_of_two_generation_entry_four_fifths
+    (n : ℕ) (hn_pos : 0 < n) (C : ℕ)
+    (P L P0 R0 : Node) (w1 w2 : ℕ)
+    (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m)
+    (hP : step n C P = .branch w1 L P0)
+    (hP0 : step n C P0 = .branch w2 (N 0) R0)
+    (hD : 6 ≤ P.F.D) (hq : 1 ≤ P.F.q)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hpqEnd : (N m).F.p ≤ (N m).F.q)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hP0F : P0.F = P.F.rightChild :=
+    (step_branch_F n C P L P0 w1 hP).2
+  have hN0F : (N 0).F = P0.F.leftChild :=
+    (step_branch_F n C P0 (N 0) R0 w2 hP0).1
+  have hmoNat := dl_left_two_child_product P.F hD hq
+  have hmo0 : 50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ) := by
+    rw [hN0F, hP0F]
+    exact_mod_cast hmoNat
+  exact dl_left_spine_hKA_of_endpoint_four_fifths n hn_pos N S
+    t c ht ht3 hc0 hc_small hpqEnd hmEnd hDEnd hmo0
+
+/--
+Sharp right-spine HKA two generations below an ancestor. The parent need only
+satisfy the standard D≥6 and positive-coordinate hypotheses.
+-/
+theorem dl_right_spine_hKA_of_two_generation_entry_four_fifths
+    (n : ℕ) (hn_pos : 0 < n) (C : ℕ)
+    (P L0 P0 R : Node) (w1 w2 : ℕ)
+    (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m)
+    (hP : step n C P = .branch w1 P0 R)
+    (hP0 : step n C P0 = .branch w2 L0 (N 0))
+    (hD : 6 ≤ P.F.D) (hp : 1 ≤ P.F.p)
+    (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
+    (hqpEnd : (N m).F.q ≤ (N m).F.p)
+    (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
+    (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  have hP0F : P0.F = P.F.leftChild :=
+    (step_branch_F n C P P0 R w1 hP).1
+  have hN0F : (N 0).F = P0.F.rightChild :=
+    (step_branch_F n C P0 L0 (N 0) w2 hP0).2
+  have hmoNat := dl_right_two_child_product P.F hD hp
+  have hmo0 : 50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ) := by
+    rw [hN0F, hP0F]
+    have hmoNat' := hmoNat
+    rw [mul_comm] at hmoNat'
+    exact_mod_cast hmoNat'
+  exact dl_right_spine_hKA_of_endpoint_four_fifths n hn_pos N S
+    t c ht ht3 hc0 hc_small hqpEnd hmEnd hDEnd hmo0
+
+
 /--
 A left-spine entry two generations below an ancestor has
 entry product at least 50. The path is right, then left.
