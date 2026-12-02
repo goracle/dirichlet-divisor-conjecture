@@ -376,6 +376,203 @@ theorem weightedRunBranch_childSelectedBoundaries
     fun _ => hRtop, fun _ => hRright,
     fun _ => hRtop, fun _ => hRright⟩
 
+/-- Hyperbola values shift one row when the first row is removed. -/
+private theorem weightedRun_strip1_H_shift
+    (n : ℕ) (N : Node) (u v : ℕ)
+    (hrow : N.H N.w 1 ≤ (n : ℤ)) :
+    (strip1 n N).H u v = N.H u (v + 1) := by
+  unfold strip1
+  rw [if_pos hrow]
+  simp [Node.H, Node.tt, Node.ss]
+  ring
+
+/-- Hyperbola values shift one column when the first column is removed. -/
+private theorem weightedRun_strip2_H_shift
+    (n : ℕ) (N : Node) (u v : ℕ)
+    (hcol : N.H 1 N.h ≤ (n : ℤ)) :
+    (strip2 n N).H u v = N.H (u + 1) v := by
+  unfold strip2
+  rw [if_pos hcol]
+  simp [Node.H, Node.tt, Node.ss]
+  ring
+
+/-- The complete excluded top edge survives the first-row strip. -/
+private theorem weightedRun_topOutside_strip1
+    (n : ℕ) (N : Node) (hh : 0 < N.h)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1)) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) (strip1 n N).w,
+      (n : ℤ) < (strip1 n N).H u ((strip1 n N).h + 1) := by
+  by_cases hrow : N.H N.w 1 ≤ (n : ℤ)
+  · have hwidth : (strip1 n N).w = N.w := by simp [strip1, hrow]
+    have hheight : (strip1 n N).h = N.h - 1 := by simp [strip1, hrow]
+    have harg : (strip1 n N).h + 1 + 1 = N.h + 1 := by
+      rw [hheight]
+      omega
+    intro u hu
+    have hu' : u ∈ Finset.Icc (1 : ℕ) N.w := by
+      simpa [hwidth] using hu
+    rw [weightedRun_strip1_H_shift n N u ((strip1 n N).h + 1) hrow,
+      harg]
+    exact hTop u hu'
+  · have hEq : strip1 n N = N := by simp [strip1, hrow]
+    simpa [hEq] using hTop
+
+/-- The complete excluded right edge survives the first-row strip. -/
+private theorem weightedRun_rightOutside_strip1
+    (n : ℕ) (N : Node) (hh : 0 < N.h)
+    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) (strip1 n N).h,
+      (n : ℤ) < (strip1 n N).H ((strip1 n N).w + 1) v := by
+  by_cases hrow : N.H N.w 1 ≤ (n : ℤ)
+  · have hwidth : (strip1 n N).w = N.w := by simp [strip1, hrow]
+    have hheight : (strip1 n N).h = N.h - 1 := by simp [strip1, hrow]
+    intro v hv
+    have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+    have hvh : v ≤ N.h - 1 := by
+      simpa [hheight] using (Finset.mem_Icc.mp hv).2
+    have hv' : v + 1 ∈ Finset.Icc (1 : ℕ) N.h :=
+      Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    have hshift :
+        (strip1 n N).H ((strip1 n N).w + 1) v =
+          N.H (N.w + 1) (v + 1) := by
+      rw [weightedRun_strip1_H_shift n N ((strip1 n N).w + 1) v hrow,
+        hwidth]
+    rw [hshift]
+    exact hRight (v + 1) hv'
+  · have hEq : strip1 n N = N := by simp [strip1, hrow]
+    simpa [hEq] using hRight
+
+/-- The complete excluded top edge survives the first-column strip. -/
+private theorem weightedRun_topOutside_strip2
+    (n : ℕ) (N : Node) (hw : 0 < N.w)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1)) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) (strip2 n N).w,
+      (n : ℤ) < (strip2 n N).H u ((strip2 n N).h + 1) := by
+  by_cases hcol : N.H 1 N.h ≤ (n : ℤ)
+  · have hwidth : (strip2 n N).w = N.w - 1 := by simp [strip2, hcol]
+    have hheight : (strip2 n N).h = N.h := by simp [strip2, hcol]
+    intro u hu
+    have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+    have huw : u ≤ N.w - 1 := by
+      simpa [hwidth] using (Finset.mem_Icc.mp hu).2
+    have hu' : u + 1 ∈ Finset.Icc (1 : ℕ) N.w :=
+      Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    rw [weightedRun_strip2_H_shift n N u ((strip2 n N).h + 1) hcol,
+      hheight]
+    exact hTop (u + 1) hu'
+  · have hEq : strip2 n N = N := by simp [strip2, hcol]
+    simpa [hEq] using hTop
+
+/-- The complete excluded right edge survives the first-column strip. -/
+private theorem weightedRun_rightOutside_strip2
+    (n : ℕ) (N : Node) (hw : 0 < N.w)
+    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) (strip2 n N).h,
+      (n : ℤ) < (strip2 n N).H ((strip2 n N).w + 1) v := by
+  by_cases hcol : N.H 1 N.h ≤ (n : ℤ)
+  · have hwidth : (strip2 n N).w = N.w - 1 := by simp [strip2, hcol]
+    have hheight : (strip2 n N).h = N.h := by simp [strip2, hcol]
+    have harg : (strip2 n N).w + 1 + 1 = N.w + 1 := by
+      rw [hwidth]
+      omega
+    intro v hv
+    have hv' : v ∈ Finset.Icc (1 : ℕ) N.h := by
+      simpa [hheight] using hv
+    rw [weightedRun_strip2_H_shift n N ((strip2 n N).w + 1) v hcol,
+      harg]
+    exact hRight v hv'
+  · have hEq : strip2 n N = N := by simp [strip2, hcol]
+    simpa [hEq] using hRight
+
+/--
+Both complete outside edges are preserved by the two initial strips.
+The positivity hypotheses ensure the shifted intervals are genuine
+subintervals of the original node.
+-/
+theorem weightedRun_outsideEdges_postStrip
+    (n : ℕ) (N : Node)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1))
+    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+      (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+      (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v) := by
+  have hTop1 := weightedRun_topOutside_strip1 n N hh hTop
+  have hRight1 := weightedRun_rightOutside_strip1 n N hh hRight
+  have hw1 : 0 < (strip1 n N).w := by
+    unfold strip1
+    split_ifs <;> simpa using hw
+  have hTop2 := weightedRun_topOutside_strip2 n (strip1 n N) hw1 hTop1
+  have hRight2 := weightedRun_rightOutside_strip2 n (strip1 n N) hw1 hRight1
+  exact ⟨by simpa [postStrip] using hTop2,
+    by simpa [postStrip] using hRight2⟩
+
+/--
+Apply the parent branch-cover boundary theorem, then transport those four
+child boundaries through each child's own initial strips. This yields
+the exact edge conditions used by the recursive leaf certificates.
+-/
+theorem weightedRunBranch_postStripChildBoundaries_of_shiftedTangent
+    (n : ℕ) (P : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ P.h)
+    (hu7w : u4 + 1 + v5 ≤ P.w)
+    (hu4raw : u4 + P.c1 = P.u4Raw n)
+    (hV5 : (P.Vfloor n (u4 + 1)).toNat = v5)
+    (hv5ltv4 : v5 < v4)
+    (hp : 0 < P.F.p) (hI : OffInv n P)
+    (hBox : BoxAt n P) (hBox' : BoxAt' n P)
+    (hTopBase : (n : ℤ) < P.H 1 P.h)
+    (hRightBase : (n : ℤ) < P.H P.w 1) :
+    (∀ u ∈ Finset.Icc (1 : ℕ)
+        (postStrip n (P.child1 u4 (u4 + v4))).w,
+      (n : ℤ) <
+        (postStrip n (P.child1 u4 (u4 + v4))).H u
+          ((postStrip n (P.child1 u4 (u4 + v4))).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ)
+        (postStrip n (P.child1 u4 (u4 + v4))).h,
+      (n : ℤ) <
+        (postStrip n (P.child1 u4 (u4 + v4))).H
+          ((postStrip n (P.child1 u4 (u4 + v4))).w + 1) v) ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ)
+        (postStrip n (P.child2 (u4 + 1 + v5) v5)).w,
+      (n : ℤ) <
+        (postStrip n (P.child2 (u4 + 1 + v5) v5)).H u
+          ((postStrip n (P.child2 (u4 + 1 + v5) v5)).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ)
+        (postStrip n (P.child2 (u4 + 1 + v5) v5)).h,
+      (n : ℤ) <
+        (postStrip n (P.child2 (u4 + 1 + v5) v5)).H
+          ((postStrip n (P.child2 (u4 + 1 + v5) v5)).w + 1) v) := by
+  have hChildren :=
+    weightedRunBranch_childBoundaries_of_shiftedTangent n P u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hu4raw hV5 hv5ltv4
+      hp hI hBox hBox' hTopBase hRightBase
+  have hLeftPos : 0 < (P.child1 u4 (u4 + v4)).w ∧
+      0 < (P.child1 u4 (u4 + v4)).h := by
+    simp only [Node.child1]
+    omega
+  have hRightPos : 0 < (P.child2 (u4 + 1 + v5) v5).w ∧
+      0 < (P.child2 (u4 + 1 + v5) v5).h := by
+    simp only [Node.child2]
+    omega
+  have hLeftPost :=
+    weightedRun_outsideEdges_postStrip n
+      (P.child1 u4 (u4 + v4)) hLeftPos.1 hLeftPos.2
+      hChildren.1 hChildren.2.1
+  have hRightPost :=
+    weightedRun_outsideEdges_postStrip n
+      (P.child2 (u4 + 1 + v5) v5) hRightPos.1 hRightPos.2
+      hChildren.2.2.1 hChildren.2.2.2
+  exact ⟨hLeftPost.1, hLeftPost.2, hRightPost.1, hRightPost.2⟩
+
 /--
 A certificate for the complete weighted recursion below one node.
 
