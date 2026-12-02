@@ -4,7 +4,7 @@ import DirichletDivisor.Sladkey.TreeSpan3RootWide
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
 
 set_option linter.style.whitespace false
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 800000
 namespace DirichletDivisor
 namespace Sladkey
 
@@ -108,7 +108,7 @@ theorem mkRoot_weightedHKA_wide
       5 * ((mkRoot s w h c1 c2).F.p : ℝ) ≤
         Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) := by
     simpa [hp] using
-      (weightedFourthRoot_ge_five_wide ((s : ℝ) + 1) n t hpPos ht ht3 hst)
+      (weightedFourthRoot_ge_five_wide ((s : ℝ) + 1) n t (by positivity) ht ht3 hst)
   have hsmallQ : (s : ℝ) ≤ t / 10 := by linarith
   have hZq : (5 : ℝ) * ((mkRoot s w h c1 c2).F.q : ℝ) ≤
       Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) := by
@@ -173,15 +173,23 @@ theorem mkRoot_weightedHKA_wide
         (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
             ((mkRoot s w h c1 c2).F.p : ℝ)) := by
-    apply (lt_div_iff₀ hpPos).2
-    nlinarith [hZp]
+    have hratio :
+        (5 : ℝ) ≤
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n)) /
+            ((mkRoot s w h c1 c2).F.p : ℝ) :=
+      (le_div_iff₀ hpPos).2 (by nlinarith [hZp])
+    nlinarith [hratio]
   have hDepthQ :
       (3 : ℝ) <
         (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
             ((mkRoot s w h c1 c2).F.q : ℝ)) := by
-    apply (lt_div_iff₀ hqPos).2
-    nlinarith [hZq]
+    have hratio :
+        (5 : ℝ) ≤
+          Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n)) /
+            ((mkRoot s w h c1 c2).F.q : ℝ) :=
+      (le_div_iff₀ hqPos).2 (by nlinarith [hZq])
+    nlinarith [hratio]
   exact ⟨hKp, hDepthP, hKq, hDepthQ⟩
 
 
@@ -194,9 +202,29 @@ noncomputable def weightedRunNodeData_of_rootDataWide
     (n C : ℕ) (N : Node) (hRoot : RootDataWide n N) :
     WeightedRunNodeData n C N := by
   classical
-  rcases hRoot with
-    ⟨s, w, h, c1, c2, Y5, X2, Y2, t,
-      hs, ht20000, ht3, hst, hX2, hX2pos, hY2, hY5,
+  -- RootDataWide is a proposition, whereas the result lives in Type.
+  -- Extract its existential witnesses using classical choice rather than
+  -- eliminating Exists directly into the data structure.
+  let s := Classical.choose hRoot
+  have h1 := Classical.choose_spec hRoot
+  let w := Classical.choose h1
+  have h2 := Classical.choose_spec h1
+  let h := Classical.choose h2
+  have h3 := Classical.choose_spec h2
+  let c1 := Classical.choose h3
+  have h4 := Classical.choose_spec h3
+  let c2 := Classical.choose h4
+  have h5 := Classical.choose_spec h4
+  let Y5 := Classical.choose h5
+  have h6 := Classical.choose_spec h5
+  let X2 := Classical.choose h6
+  have h7 := Classical.choose_spec h6
+  let Y2 := Classical.choose h7
+  have h8 := Classical.choose_spec h7
+  let t := Classical.choose h8
+  have hData := Classical.choose_spec h8
+  rcases hData with
+    ⟨hs, ht20000, ht3, hst, hX2, hX2pos, hY2, hY5,
       hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
   rw [hN]
   let N0 : Node := mkRoot s w h c1 c2
