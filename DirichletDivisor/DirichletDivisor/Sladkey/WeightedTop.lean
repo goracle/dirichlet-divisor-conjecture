@@ -6511,8 +6511,9 @@ theorem weightedTopNodeStep_eq_of_sqrt_zeroHeight
       firstStrip + weightedS3 n xMin x4 (a2 + 1) y4 = oldPrefix := by
     have hLocal' := hLocal
     dsimp [firstStrip, secondStrip, band, oldPrefix] at hLocal'
-    rw [hSuffixZero] at hLocal'
-    linear_combination hLocal'
+    dsimp [secondStrip, band] at hSuffixZero
+    dsimp [firstStrip, oldPrefix]
+    linear_combination hLocal' - hSuffixZero
   have hOldLower :
       ∀ x ∈ Finset.Icc xMin (x2 - 1),
         c2 - a2 * x = a2 * (x2 - x) + y2 := by
