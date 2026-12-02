@@ -88,7 +88,7 @@ theorem weightedTopStepExact_of_sqrtState_certificate
     (n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5 : ℕ)
     (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
     (hxMin : 0 < xMin)
-    (hxMin4 : xMin ≤ x4)
+    (hxMin4 : xMin < x4)
     (hx4lt : x4 < Nat.sqrt n)
     (hx4x2 : x4 ≤ x2)
     (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
@@ -111,7 +111,8 @@ theorem weightedTopStepExact_of_sqrtState_certificate
       (Nat.sqrt (n / (a2 + 1)) ≤ xMin ∨
         Nat.sqrt (n / (a2 + 1)) ≥ Nat.sqrt n) := by
     rw [← hx4root]
-    omega
+    push_neg
+    constructor <;> omega
   have hRunStep :
       weightedTopM n xMin c2 a2 c4 c5 x5 +
           weightedRun n C (Nat.sqrt n)
@@ -122,7 +123,7 @@ theorem weightedTopStepExact_of_sqrtState_certificate
         weightedS3 n xMin x2 a2 y2 :=
     weightedTopNodeRunStep_eq_of_sqrt
       n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5 C
-      ha2 hxMin hxMin4 hx4x2 hx2root hx4root hx5eq
+      ha2 hxMin hxMin4.le hx4x2 hx2root hx4root hx5eq
       hx4c4 hcross4x2 hx5cross hcrossx2
       hy2 hy4 hy5 hC2form hC4form hC5form hCert
   unfold weightedTopStepExact
@@ -1351,7 +1352,7 @@ depth bound already at a root, for both Farey coordinates.
 /-- The fourth-root estimate at the root scale. -/
 private theorem weightedFourthRoot_ge_1000
     (x : ℝ) (n : ℕ) (t : ℝ)
-    (hx : 0 < x) (ht : 0 < t)
+    (hx : 0 < x) (_ht : 0 < t)
     (hn : (n : ℝ) = t ^ 3)
     (hxt : x ≤ t / 10000) :
     1000 * x ≤ Real.sqrt (Real.sqrt (x * (n : ℝ))) := by
