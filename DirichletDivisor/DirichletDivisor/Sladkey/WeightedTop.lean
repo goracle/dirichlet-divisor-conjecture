@@ -2311,7 +2311,6 @@ private theorem weightedTopNodeHyperbolaLower_spec
       ((c2 - a2 * x + 1 : ℕ) : ℤ) = oldZ + 1 := by
     dsimp [oldZ]
     rw [Nat.cast_add, Nat.cast_sub hOldBound]
-    push_cast
   have hmaxNonneg : 0 ≤ max oldZ newZ :=
     le_trans (by positivity) (le_max_left oldZ newZ)
   have hLowerCast :
@@ -2406,7 +2405,6 @@ private theorem weightedTopNodeHyperbolaBandNat_column_sum
         hOldBound).1 hLower with ⟨hOld, hNew⟩
       exact ⟨⟨hylo, hyhi⟩, hOld, hNew, hxy⟩
   rw [← Finset.sum_filter, hset]
-  rfl
 
 /-- The same tangent-band region expressed in natural product coordinates. -/
 def weightedTopNodeHyperbolaBandNat
