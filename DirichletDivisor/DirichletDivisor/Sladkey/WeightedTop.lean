@@ -3015,6 +3015,124 @@ theorem weightedTop_div_le_newTangent
     hx5 hx hx' hEndpoint hq2
 
 /--
+The endpoint estimate for the new tangent is forced by the two successive
+square-root cutoffs.  The strict upper square-root bound gives
+n < (a₂+1)x₅², while x₂ ≥ x₅ and y₂=floor(n/x₂) then give
+y₂+1 ≤ (a₂+1)x₅.
+-/
+theorem weightedTop_newTangent_endpoint_of_sqrt
+    (n a2 x2 x5 y2 : ℕ)
+    (ha2 : 0 < a2)
+    (hx2 : x2 = Nat.sqrt (n / a2))
+    (hx5 : x5 = Nat.sqrt (n / (a2 + 1)) + 1)
+    (hy2 : y2 = n / x2)
+    (hx5x2 : x5 ≤ x2) :
+    n < x5 * ((a2 + 1) * (x2 - x5) + y2 + 1) := by
+  have ha1 : 0 < a2 + 1 := by omega
+  have hx5pos : 0 < x5 := by rw [hx5]; omega
+  have hx2pos : 0 < x2 := lt_of_lt_of_le hx5pos hx5x2
+  have hroot :
+      n / (a2 + 1) < x5 * x5 := by
+    rw [hx5]
+    exact Nat.lt_succ_sqrt _
+  have hdiv :
+      n < (a2 + 1) * (n / (a2 + 1) + 1) :=
+    Nat.lt_mul_div_succ n ha1
+  have hrootBound :
+      n / (a2 + 1) + 1 ≤ x5 * x5 := by omega
+  have hrootN :
+      n < (a2 + 1) * x5 ^ 2 := by
+    calc
+      n < (a2 + 1) * (n / (a2 + 1) + 1) := hdiv
+      _ ≤ (a2 + 1) * (x5 * x5) :=
+        Nat.mul_le_mul_left (a2 + 1) hrootBound
+      _ = (a2 + 1) * x5 ^ 2 := by simp [pow_two]
+  have hq2 : n < x2 * (y2 + 1) := by
+    rw [hy2]
+    exact Nat.lt_mul_div_succ n hx2pos
+  have hbound :
+      n < ((a2 + 1) * x5) * x2 := by
+    calc
+      n < (a2 + 1) * x5 ^ 2 := hrootN
+      _ = ((a2 + 1) * x5) * x5 := by
+        simp [pow_two, Nat.mul_assoc]
+      _ ≤ ((a2 + 1) * x5) * x2 :=
+        Nat.mul_le_mul_left ((a2 + 1) * x5) hx5x2
+  have hy2lt : y2 < (a2 + 1) * x5 := by
+    by_contra h
+    have hbad : (a2 + 1) * x5 ≤ n / x2 := by omega
+    have hmul := (Nat.le_div_iff_mul_le hx2pos).1 hbad
+    have hmul' : ((a2 + 1) * x5) * x2 ≤ n := by
+      simpa [Nat.mul_comm] using hmul
+    omega
+  have hy2Bound : y2 + 1 ≤ (a2 + 1) * x5 := by omega
+  have hd : x5 + (x2 - x5) = x2 :=
+    Nat.add_sub_of_le hx5x2
+  have hcrossZ :
+      (x2 : ℤ) * ((y2 : ℤ) + 1) ≤
+        (x5 : ℤ) *
+          ((a2 + 1 : ℕ : ℤ) * ((x2 - x5 : ℕ) : ℤ) +
+            (y2 : ℤ) + 1) := by
+    have hdZ : (x2 : ℤ) =
+        (x5 : ℤ) + ((x2 - x5 : ℕ) : ℤ) := by
+      exact_mod_cast hd
+    have hgapZ : (0 : ℤ) ≤
+        ((a2 + 1 : ℕ) : ℤ) * (x5 : ℤ) - ((y2 : ℤ) + 1) := by
+      exact_mod_cast (show y2 + 1 ≤ (a2 + 1) * x5 by omega)
+    have hnonneg :
+        0 ≤ ((x2 - x5 : ℕ) : ℤ) *
+          (((a2 + 1 : ℕ) : ℤ) * (x5 : ℤ) - ((y2 : ℤ) + 1)) :=
+      mul_nonneg (by positivity) hgapZ
+    nlinarith
+  have hcross :
+      x2 * (y2 + 1) ≤ x5 * ((a2 + 1) * (x2 - x5) + y2 + 1) := by
+    exact_mod_cast hcrossZ
+  exact lt_of_lt_of_le hq2 hcross
+
+/--
+Both tangent upper bounds are therefore available from the successive
+quotient-square-root state, without carrying separate geometric hypotheses.
+-/
+theorem weightedTop_tangent_upper_bounds_of_sqrt
+    (n a2 x2 y2 x5 y5 : ℕ)
+    (ha2 : 0 < a2)
+    (hx2 : x2 = Nat.sqrt (n / a2))
+    (hy2 : y2 = n / x2)
+    (hx5 : x5 = Nat.sqrt (n / (a2 + 1)) + 1)
+    (hy5 : y5 = n / x5)
+    (hx5x2 : x5 ≤ x2)
+    (x : ℕ) (hx : x5 ≤ x) (hx' : x ≤ x2) :
+    n / x ≤ a2 * (x5 - x) + y5 ∧
+      n / x ≤ (a2 + 1) * (x2 - x) + y2 := by
+  have hx5pos : 0 < x5 := by rw [hx5]; omega
+  have hx2pos : 0 < x2 := lt_of_lt_of_le hx5pos hx5x2
+  have hy2y5 : y2 ≤ y5 := by
+    have hquot := Nat.div_mul_le_self n x2
+    have hprod : x5 * y2 ≤ n := by
+      have hle : x5 * y2 ≤ x2 * y2 :=
+        Nat.mul_le_mul_right y2 hx5x2
+      have hdiv : x2 * y2 ≤ n := by
+        simpa [hy2, Nat.mul_comm] using hquot
+      exact le_trans hle hdiv
+    have hle : y2 ≤ n / x5 :=
+      (Nat.le_div_iff_mul_le hx5pos).2 hprod
+    simpa [hy5] using hle
+  have hq5 : n < x5 * (y5 + 1) := by
+    rw [hy5]
+    exact Nat.lt_mul_div_succ n hx5pos
+  have hq2 : n < x2 * (y2 + 1) := by
+    rw [hy2]
+    exact Nat.lt_mul_div_succ n hx2pos
+  refine ⟨?_, ?_⟩
+  · exact weightedTop_div_le_oldTangent n a2 x5 x2 y5 y2 x
+      hx5pos hx5x2 hy2y5 hq5 hq2 hx hx'
+  · have hEndpoint :=
+      weightedTop_newTangent_endpoint_of_sqrt n a2 x2 x5 y2
+        ha2 hx2 hx5 hy2 hx5x2
+    exact weightedTop_div_le_newTangent n (a2 + 1) x5 x2 y2 x
+      hx5pos hx5x2 hq2 hEndpoint hx hx'
+
+/--
 The exact telescoping obligation for one active top-loop iteration.
 
 The state transition is the one in the Python implementation:
