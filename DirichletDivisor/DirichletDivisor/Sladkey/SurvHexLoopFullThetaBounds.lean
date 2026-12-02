@@ -22,7 +22,7 @@ theorem rootLoopFullSum_theta_of_DL
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
     (hDL : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
-        (Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n))),
+        (Finset.Icc 1 (rootLoopHeadLimit t)),
       ∀ l ∈ fbP n 10 (Nat.sqrt n)
         (mkRoot s (rootLoopW n s) (rootLoopH n s)
           (rootLoopC1 n s) (rootLoopC2 n s)),
