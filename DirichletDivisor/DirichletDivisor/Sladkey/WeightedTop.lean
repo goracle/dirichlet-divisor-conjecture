@@ -3557,8 +3557,18 @@ theorem weightedTopNodeHyperbolaBand_sum_eq_nat
     have hyCast : (y : ℤ) = p.2 := Int.toNat_of_nonneg hy0
     have hxlo : x5 + 1 ≤ x := by
       exact_mod_cast (by simpa [hxCast] using (Finset.mem_Icc.mp hxbox).1)
-    have hxhi : x ≤ x2 - 1 := by
-      exact_mod_cast (by simpa [hxCast] using (Finset.mem_Icc.mp hxbox).2)
+    have hx2pos : 1 ≤ x2 := by
+      have hxloZ := (Finset.mem_Icc.mp hxbox).1
+      have hxhiZ := (Finset.mem_Icc.mp hxbox).2
+      omega
+    have hx2cast : ((x2 - 1 : ℕ) : ℤ) = (x2 : ℤ) - 1 := by
+      rw [Nat.cast_sub (by omega)]
+      norm_num
+    have hxhiZ : (x : ℤ) ≤ (x2 : ℤ) - 1 := by
+      simpa [hxCast] using (Finset.mem_Icc.mp hxbox).2
+    have hxhiNatZ : (x : ℤ) ≤ ((x2 - 1 : ℕ) : ℤ) := by
+      simpa [hx2cast] using hxhiZ
+    have hxhi : x ≤ x2 - 1 := by exact_mod_cast hxhiNatZ
     have hxle : x ≤ x2 := by omega
     have hOldBound : a2 * x ≤ c2 := by
       have hmul : a2 * x ≤ a2 * x2 :=
@@ -3639,8 +3649,19 @@ theorem weightedTopNodeHyperbolaBand_sum_eq_nat
     refine ⟨((q.1 : ℤ), (q.2 : ℤ)), ?_, ?_⟩
     · apply Finset.mem_filter.mpr
       refine ⟨Finset.mem_product.mpr ?_, ?_⟩
-      · refine ⟨Finset.mem_Icc.mpr ?_, Finset.mem_Icc.mpr ?_⟩
-        · exact_mod_cast (Finset.mem_Icc.mp hxbox)
+      · have hx2pos : 1 ≤ x2 := by
+          have hxlo := (Finset.mem_Icc.mp hxbox).1
+          have hxhi := (Finset.mem_Icc.mp hxbox).2
+          omega
+        have hx2cast : ((x2 - 1 : ℕ) : ℤ) = (x2 : ℤ) - 1 := by
+          rw [Nat.cast_sub (by omega)]
+          norm_num
+        refine ⟨Finset.mem_Icc.mpr ?_, Finset.mem_Icc.mpr ?_⟩
+        · constructor
+          · exact_mod_cast (Finset.mem_Icc.mp hxbox).1
+          · have hNat : (q.1 : ℤ) ≤ ((x2 - 1 : ℕ) : ℤ) := by
+              exact_mod_cast (Finset.mem_Icc.mp hxbox).2
+            simpa [hx2cast] using hNat
         · exact_mod_cast (Finset.mem_Icc.mp hybox)
       · refine ⟨?_, ?_, ?_⟩
         · have hxle : q.1 ≤ x2 := by
