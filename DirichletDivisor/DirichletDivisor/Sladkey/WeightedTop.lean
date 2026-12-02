@@ -3529,6 +3529,80 @@ theorem weightedTopMSecondProductStrip_disjoint_nodeBand
   rw [hBoundary] at hpSecondUpper
   omega
 
+/--
+The union of the two top-polygon strips and the Farey node's tangent band.
+The three components are pairwise disjoint by their x- and y-separations.
+-/
+def weightedTopStepProductRegion
+    (n xMin x5 a2 c2 c4 c5 x2 y2 y5 : ℕ) : Finset (ℤ × ℤ) :=
+  (weightedTopMFirstProductStrip xMin x5 a2 c2 c4 ∪
+    weightedTopMSecondProductStrip x5 a2 c2 c5) ∪
+      weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5
+
+/-- The first polygon strip is disjoint from the node band. -/
+theorem weightedTopMFirstProductStrip_disjoint_nodeBand'
+    (n xMin x5 a2 c2 c4 c5 x2 y2 y5 : ℕ) :
+    Disjoint
+      (weightedTopMFirstProductStrip xMin x5 a2 c2 c4)
+      (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5) :=
+  weightedTopMFirstProductStrip_disjoint_nodeBand
+    n xMin x5 a2 c2 c4 x2 y2 y5 c5
+
+/-- The two polygon strips are disjoint from each other. -/
+theorem weightedTopMFirstProductStrip_disjoint_second'
+    (xMin x5 a2 c2 c4 c5 : ℕ) :
+    Disjoint
+      (weightedTopMFirstProductStrip xMin x5 a2 c2 c4)
+      (weightedTopMSecondProductStrip x5 a2 c2 c5) :=
+  weightedTopMFirstProductStrip_disjoint_second xMin x5 a2 c2 c4 c5
+
+/-- The union of the two polygon strips is disjoint from the node band. -/
+theorem weightedTopMProductStrips_disjoint_nodeBand
+    (n xMin x5 a2 c2 c4 c5 x2 y2 y5 : ℕ) :
+    Disjoint
+      (weightedTopMFirstProductStrip xMin x5 a2 c2 c4 ∪
+        weightedTopMSecondProductStrip x5 a2 c2 c5)
+      (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5) := by
+  classical
+  refine Finset.disjoint_left.mpr ?_
+  intro p hpStrips hpNode
+  rcases Finset.mem_union.mp hpStrips with hpFirst | hpSecond
+  · exact (Finset.disjoint_left.mp
+      (weightedTopMFirstProductStrip_disjoint_nodeBand
+        n xMin x5 a2 c2 c4 x2 y2 y5 c5)) p hpFirst hpNode
+  · exact (Finset.disjoint_left.mp
+      (weightedTopMSecondProductStrip_disjoint_nodeBand
+        n x5 a2 c2 c5 x2 y2 y5)) p hpSecond hpNode
+
+/--
+The weighted sum over the combined one-step product region is the sum of
+the three component sums.  This is the finite-set form of the disjoint
+geometric decomposition.
+-/
+theorem weightedTopStepProductRegion_sum
+    (n xMin x5 a2 c2 c4 c5 x2 y2 y5 : ℕ) :
+    Finset.sum
+      (weightedTopStepProductRegion n xMin x5 a2 c2 c4 c5 x2 y2 y5)
+      (fun p : ℤ × ℤ => (n : ℤ) + 1 - p.1 * p.2) =
+      Finset.sum
+          (weightedTopMFirstProductStrip xMin x5 a2 c2 c4)
+          (fun p : ℤ × ℤ => (n : ℤ) + 1 - p.1 * p.2) +
+        Finset.sum
+          (weightedTopMSecondProductStrip x5 a2 c2 c5)
+          (fun p : ℤ × ℤ => (n : ℤ) + 1 - p.1 * p.2) +
+        Finset.sum
+          (weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5)
+          (fun p : ℤ × ℤ => (n : ℤ) + 1 - p.1 * p.2) := by
+  classical
+  unfold weightedTopStepProductRegion
+  rw [Finset.sum_union
+      (weightedTopMProductStrips_disjoint_nodeBand
+        n xMin x5 a2 c2 c4 c5 x2 y2 y5)]
+  rw [Finset.sum_union
+      (weightedTopMFirstProductStrip_disjoint_second
+        xMin x5 a2 c2 c4 c5)]
+  ring
+
 theorem weightedTopM_add_weightedTopNodeRegion_eq_productDecomposition
     (n xMin : ℕ) (N : Node)
     (a2 x2 y2 y5 c2 c4 c5 x5 : ℕ)
