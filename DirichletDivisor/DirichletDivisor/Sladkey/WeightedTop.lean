@@ -3466,7 +3466,11 @@ theorem weightedTopNodeProductBand_eq_hyperbolaBand_of_sqrt
       ring
     have hyOldCast : (y : ℤ) ≤
         (a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ) := by
-      exact_mod_cast hyOldNat
+      have hcast : (y : ℤ) ≤
+          ((y5 - a2 * (x - x5) : ℕ) : ℤ) := by
+        exact_mod_cast hyOldNat
+      rw [hOldCast] at hcast
+      exact hcast
     have hOldHi : p.2 ≤
         (a2 : ℤ) * ((x5 : ℤ) - p.1) + (y5 : ℤ) := by
       calc
@@ -3491,7 +3495,11 @@ theorem weightedTopNodeProductBand_eq_hyperbolaBand_of_sqrt
       ring
     have hyNewCast : (y : ℤ) ≤
         ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ) := by
-      exact_mod_cast hyNewNat
+      have hcast : (y : ℤ) ≤
+          ((((a2 + 1) * (x2 - x) + y2 : ℕ) : ℤ)) := by
+        exact_mod_cast hyNewNat
+      rw [hNewCast] at hcast
+      exact hcast
     have hNewHi : p.2 ≤
         ((a2 : ℤ) + 1) * ((x2 : ℤ) - p.1) + (y2 : ℤ) := by
       calc
