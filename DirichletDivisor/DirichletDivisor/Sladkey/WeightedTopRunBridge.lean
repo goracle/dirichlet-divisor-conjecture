@@ -490,7 +490,6 @@ theorem mkRoot_weightedHKA
       3 = (3 * ((mkRoot s w h c1 c2).F.p : ℝ)) /
             ((mkRoot s w h c1 c2).F.p : ℝ) := by
               field_simp [hpCoordPos.ne']
-              ring
       _ <
           ((4 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.p : ℝ) * n))) /
@@ -511,7 +510,6 @@ theorem mkRoot_weightedHKA
       3 = (3 * ((mkRoot s w h c1 c2).F.q : ℝ)) /
             ((mkRoot s w h c1 c2).F.q : ℝ) := by
               field_simp [hqCoordPos.ne']
-              ring
       _ <
           ((4 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((mkRoot s w h c1 c2).F.q : ℝ) * n))) /
