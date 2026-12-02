@@ -508,7 +508,8 @@ theorem weightedEvaluateDefaultOperationCount_theta_rpow
   have hCubeRN : (1562500000000 : ℝ) ^ (3 : ℕ) ≤ (n : ℝ) := by
     exact_mod_cast hn
   have hCubeR : (1562500000000 : ℝ) ^ (3 : ℝ) ≤ (n : ℝ) := by
-    simpa only [← Real.rpow_natCast] using hCubeRN
+    rw [Real.rpow_natCast]
+    exact hCubeRN
   have htLarge : (1562500000000 : ℝ) ≤ t := by
     dsimp [t]
     rw [Real.le_rpow_inv_iff_of_pos
