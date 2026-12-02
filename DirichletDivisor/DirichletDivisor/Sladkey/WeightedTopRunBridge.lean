@@ -1171,5 +1171,119 @@ theorem weightedRunFuelBound_of_dimensions
   intro N
   exact hStrong (N.w + N.h) N rfl
 
+
+
+/-!
+## Fitting emitted root recursion inside the top-level square-root fuel
+
+At a concrete root the two dimensions telescope: their sum is the gap between
+the old and new square-root abscissae.  This puts the exact finite recursion
+tree inside the `Nat.sqrt n` fuel used by the top-level evaluator.
+-/
+
+/-- The dimension sum of any admissible top-loop root leaves room for two
+extra units of recursion fuel inside `Nat.sqrt n`. -/
+theorem rootData_dimension_sum_le_sqrt
+    (n : ℕ) (N : Node) (hRoot : RootData n N) :
+    N.w + N.h + 2 ≤ Nat.sqrt n := by
+  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs, ht, ht3, hst,
+    hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ :=
+      hRoot
+  have hss : 1 ≤ s * s := by nlinarith
+  have hmul : s + 1 ≤ s * s * (s + 1) := by
+    have hmul' : 1 * (s + 1) ≤ (s * s) * (s + 1) :=
+      Nat.mul_le_mul_right (s + 1) hss
+    simpa using hmul'
+  have hden : 1 ≤ n / (s + 1) :=
+    (Nat.le_div_iff_mul_le (by omega : 0 < s + 1)).2
+      (hmul.trans hsn)
+  have hsqrt1 : 1 ≤ Nat.sqrt (n / (s + 1)) := by
+    apply Nat.le_sqrt.2
+    simpa using hden
+  have hX5 : 2 ≤ Nat.sqrt (n / (s + 1)) + 1 := by omega
+  have hsumZ :
+      ((w0 + h : ℕ) : ℤ) +
+        ((Nat.sqrt (n / (s + 1)) + 1 : ℕ) : ℤ) =
+          (X2 : ℤ) := by
+    rw [Nat.cast_add, hW, hH]
+    push_cast
+    ring
+  have hsum :
+      w0 + h + (Nat.sqrt (n / (s + 1)) + 1) = X2 := by
+    exact_mod_cast hsumZ
+  have hX2sq : X2 * X2 ≤ n := by
+    rw [hX2]
+    exact (Nat.sqrt_le _).trans (Nat.div_le_self n s)
+  have hX2le : X2 ≤ Nat.sqrt n := by
+    apply Nat.le_sqrt.2
+    simpa [pow_two] using hX2sq
+  have hbound : w0 + h + 2 ≤ Nat.sqrt n := by
+    omega
+  rw [hN]
+  simpa [mkRoot] using hbound
+
+/-- Certificate depth can be increased without changing any geometric data. -/
+theorem weightedRunCertificate_mono
+    (n C fuel₁ fuel₂ : ℕ) (N : Node)
+    (hle : fuel₁ ≤ fuel₂)
+    (hCert : WeightedRunCertificate n C fuel₁ N) :
+    WeightedRunCertificate n C fuel₂ N := by
+  induction fuel₂ generalizing fuel₁ N with
+  | zero =>
+      have hEq : fuel₁ = 0 := by omega
+      subst fuel₁
+      exact hCert
+  | succ fuel₂ ih =>
+      cases fuel₁ with
+      | zero =>
+          cases hCert
+      | succ fuel₁ =>
+          have hle' : fuel₁ ≤ fuel₂ := by omega
+          cases hCert with
+          | empty hInv hstep =>
+              exact WeightedRunCertificate.empty hInv hstep
+          | terminal hInv hstep hVOutside hUOutside =>
+              exact WeightedRunCertificate.terminal
+                hInv hstep hVOutside hUOutside
+          | fallback hInv hstep hVOutside hUOutside =>
+              exact WeightedRunCertificate.fallback
+                hInv hstep hVOutside hUOutside
+          | branch L R hInv hstep u4 v4 v5 hu4raw hV4 hV5 hGeom
+              hLeft hRight =>
+              exact WeightedRunCertificate.branch
+                L R hInv hstep u4 v4 v5 hu4raw hV4 hV5 hGeom
+                (ih fuel₁ L hle' hLeft)
+                (ih fuel₁ R hle' hRight)
+
+/--
+For a genuine root head, the finite-dimensional fuel bound and the root
+dimension identity give a certificate at exactly the `Nat.sqrt n` fuel used
+by the top-level run.  The only remaining hypothesis is the global provider
+of weighted node/spine data in the two contexts.
+-/
+theorem weightedRunCertificate_of_rootData_spineData
+    (n : ℕ) (N : Node) (hn : 0 < n)
+    (hRoot : RootData n N)
+    (hData : ∀ M, LCtx n 10 0 M → RCtx n 10 0 M →
+      WeightedRunNodeData n 10 M) :
+    WeightedRunCertificate n 10 (Nat.sqrt n) N := by
+  have hBudget := rootData_dimension_sum_le_sqrt n N hRoot
+  have hFuel :
+      WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
+    weightedRunFuelBound_of_dimensions n 10 N
+  have hL : LCtx n 10 0 N :=
+    lctx_head n 10 N (Or.inl hRoot)
+  have hR : RCtx n 10 0 N :=
+    rctx_head n 10 N (Or.inl hRoot)
+  have hCert := weightedRunCertificate_of_spineData
+    n 10 rfl hn (N.w + N.h + 1) N hFuel hData hL hR
+  have hCertSmall :
+      WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
+    change WeightedRunCertificate n 10
+      ((N.w + N.h + 1) + 1) N
+    exact hCert
+  exact weightedRunCertificate_mono n 10
+    (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
+
 end Sladkey
 end DirichletDivisor
