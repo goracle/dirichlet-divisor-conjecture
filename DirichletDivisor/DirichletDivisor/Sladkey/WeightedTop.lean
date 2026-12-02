@@ -2270,6 +2270,20 @@ theorem weightedTopNodeRegion_subset_productBand
 
 
 /--
+The hyperbola band obtained by imposing only the two lower tangent
+inequalities.  Once the quotient-root tangent estimates are available,
+the two upper tangent inequalities are automatic from x*y ≤ n.
+-/
+def weightedTopNodeHyperbolaBand
+    (n a2 x2 x5 c2 c5 : ℕ) : Finset (ℤ × ℤ) :=
+  ((Finset.Icc ((x5 : ℤ) + 1) ((x2 : ℤ) - 1)) ×ˢ
+      Finset.Icc (1 : ℤ) (n : ℤ)).filter
+    (fun p =>
+      (c2 : ℤ) - (a2 : ℤ) * p.1 + 1 ≤ p.2 ∧
+      (c5 : ℤ) - ((a2 : ℤ) + 1) * p.1 + 1 ≤ p.2 ∧
+      p.1 * p.2 ≤ (n : ℤ))
+
+/--
 The product-coordinate band cut out by the two adjacent tangent lines and
 the two endpoint lines of a top-loop Farey node.
 -/
@@ -3366,6 +3380,128 @@ theorem weightedTop_tangent_upper_bounds_of_sqrt
         ha2 hx2 hx5 hy2 hx5x2
     exact weightedTop_div_le_newTangent n (a2 + 1) x5 x2 y2 x
       hx5pos hx5x2 hq2 hEndpoint hx hx'
+
+/--
+For the successive square-root quotient state, the two upper tangent
+inequalities in the node band follow from the product constraint.  Thus the
+node band is simply the intersection of the hyperbola with the two lower
+tangent half-planes.
+-/
+theorem weightedTopNodeProductBand_eq_hyperbolaBand_of_sqrt
+    (n a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (ha2 : 0 < a2)
+    (hx2 : x2 = Nat.sqrt (n / a2))
+    (hy2 : y2 = n / x2)
+    (hx5 : x5 = Nat.sqrt (n / (a2 + 1)) + 1)
+    (hy5 : y5 = n / x5)
+    (hx5x2 : x5 ≤ x2) :
+    weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5 =
+      weightedTopNodeHyperbolaBand n a2 x2 x5 c2 c5 := by
+  classical
+  ext p
+  constructor
+  · intro hp
+    rcases Finset.mem_filter.mp hp with ⟨hbox, hcond⟩
+    rcases hcond with ⟨hOldLo, _hOldHi, hNewLo, _hNewHi, hxy⟩
+    exact Finset.mem_filter.mpr ⟨hbox, ⟨hOldLo, hNewLo, hxy⟩⟩
+  · intro hp
+    rcases Finset.mem_filter.mp hp with ⟨hbox, hcond⟩
+    rcases hcond with ⟨hOldLo, hNewLo, hxy⟩
+    rcases Finset.mem_product.mp hbox with ⟨hxbox, hybox⟩
+    have hx5pos : 0 < x5 := by rw [hx5]; omega
+    have hx0 : 0 ≤ p.1 := by
+      have hxlo : (x5 : ℤ) + 1 ≤ p.1 :=
+        (Finset.mem_Icc.mp hxbox).1
+      have hx5posZ : (0 : ℤ) < (x5 : ℤ) := by exact_mod_cast hx5pos
+      omega
+    have hy0 : 0 ≤ p.2 := by
+      have hylo : (1 : ℤ) ≤ p.2 := (Finset.mem_Icc.mp hybox).1
+      omega
+    let x : ℕ := p.1.toNat
+    let y : ℕ := p.2.toNat
+    have hxCast : (x : ℤ) = p.1 := by
+      exact Int.toNat_of_nonneg hx0
+    have hyCast : (y : ℤ) = p.2 := by
+      exact Int.toNat_of_nonneg hy0
+    have hxNatLo : x5 ≤ x := by
+      have h : (x5 : ℤ) ≤ (x : ℤ) := by
+        rw [hxCast]
+        exact le_trans (by omega) (Finset.mem_Icc.mp hxbox).1
+      exact_mod_cast h
+    have hxNatHi : x ≤ x2 := by
+      have h : (x : ℤ) ≤ (x2 : ℤ) := by
+        rw [hxCast]
+        have hhi := (Finset.mem_Icc.mp hxbox).2
+        omega
+      exact_mod_cast h
+    have hxPos : 0 < x := by omega
+    have hxyNat : x * y ≤ n := by
+      have hxyZ : (x : ℤ) * (y : ℤ) ≤ (n : ℤ) := by
+        simpa [hxCast, hyCast] using hxy
+      exact_mod_cast hxyZ
+    have hyDiv : y ≤ n / x := by
+      apply (Nat.le_div_iff_mul_le hxPos).2
+      simpa [Nat.mul_comm] using hxyNat
+    have htan := weightedTop_tangent_upper_bounds_of_sqrt
+      n a2 x2 y2 x5 y5 ha2 hx2 hy2 hx5 hy5 hx5x2 x hxNatLo hxNatHi
+    have hyOldNat : y ≤ y5 - a2 * (x - x5) := hyDiv.trans htan.1
+    have hOldEndpoint :=
+      weightedTop_oldTangent_endpoint_of_sqrt n a2 x2 x5 y2 y5
+        ha2 hx2 hx5 hy2 hy5 hx5x2
+    have hOldSub : a2 * (x - x5) ≤ y5 := by
+      have hOldAll : a2 * (x2 - x5) ≤ y5 := by omega
+      exact (Nat.mul_le_mul_left a2 (by omega)).trans hOldAll
+    have hdiffOldNat : x - x5 + x5 = x := Nat.sub_add_cancel hxNatLo
+    have hdiffOldZ : ((x - x5 : ℕ) : ℤ) =
+        (x : ℤ) - (x5 : ℤ) := by
+      have hcast : ((x - x5 : ℕ) : ℤ) + (x5 : ℤ) = (x : ℤ) := by
+        exact_mod_cast hdiffOldNat
+      linarith
+    have hOldCast :
+        ((y5 - a2 * (x - x5) : ℕ) : ℤ) =
+          (a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ) := by
+      rw [Nat.cast_sub hOldSub]
+      push_cast
+      rw [hdiffOldZ]
+      ring
+    have hyOldCast : (y : ℤ) ≤
+        (a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ) := by
+      exact_mod_cast hyOldNat
+    have hOldHi : p.2 ≤
+        (a2 : ℤ) * ((x5 : ℤ) - p.1) + (y5 : ℤ) := by
+      calc
+        p.2 = (y : ℤ) := hyCast.symm
+        _ ≤ (a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ) :=
+          hyOldCast
+        _ = (a2 : ℤ) * ((x5 : ℤ) - p.1) + (y5 : ℤ) := by
+          rw [hxCast]
+    have hyNewNat : y ≤ (a2 + 1) * (x2 - x) + y2 := hyDiv.trans htan.2
+    have hdiffNewNat : x2 - x + x = x2 := Nat.sub_add_cancel hxNatHi
+    have hdiffNewZ : ((x2 - x : ℕ) : ℤ) =
+        (x2 : ℤ) - (x : ℤ) := by
+      have hcast : ((x2 - x : ℕ) : ℤ) + (x : ℤ) = (x2 : ℤ) := by
+        exact_mod_cast hdiffNewNat
+      linarith
+    have hNewCast :
+        (((a2 + 1) * (x2 - x) + y2 : ℕ) : ℤ) =
+          ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ) := by
+      rw [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hxNatHi]
+      push_cast
+      rw [hdiffNewZ]
+      ring
+    have hyNewCast : (y : ℤ) ≤
+        ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ) := by
+      exact_mod_cast hyNewNat
+    have hNewHi : p.2 ≤
+        ((a2 : ℤ) + 1) * ((x2 : ℤ) - p.1) + (y2 : ℤ) := by
+      calc
+        p.2 = (y : ℤ) := hyCast.symm
+        _ ≤ ((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ) :=
+          hyNewCast
+        _ = ((a2 : ℤ) + 1) * ((x2 : ℤ) - p.1) + (y2 : ℤ) := by
+          rw [hxCast]
+    exact Finset.mem_filter.mpr
+      ⟨hbox, ⟨hOldLo, hOldHi, hNewLo, hNewHi, hxy⟩⟩
 
 /--
 The exact telescoping obligation for one active top-loop iteration.
