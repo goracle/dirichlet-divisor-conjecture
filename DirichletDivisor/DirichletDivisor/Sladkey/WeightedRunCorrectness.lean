@@ -30,8 +30,8 @@ private theorem weightedRunInvariant_postStrip
     exact hN.hp
   · rw [postStrip_F]
     exact hN.hq
-  · exact (weightedBoxAt_postStrip n N (by omega)).2 hN.hBox
-  · exact (weightedBoxAt'_postStrip n N (by omega)).2 hN.hBox'
+  · exact (weightedBoxAt_postStrip n N (Nat.succ_le_of_lt hN.hw)).2 hN.hBox
+  · exact (weightedBoxAt'_postStrip n N (Nat.succ_le_of_lt hN.hh)).2 hN.hBox'
 
 private theorem weightedRegionSpec_zero_of_width_zero
     (n : ℕ) (N : Node) (hw : N.w = 0) :
@@ -55,7 +55,9 @@ private theorem weightedRun_postStrip_pos_of_nonempty_step
     (hnotEmpty : ∀ k, o ≠ .leaf .empty k) :
     0 < (postStrip n N).w ∧ 0 < (postStrip n N).h := by
   have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
-    rintro (hw | hh) <;> omega
+    rintro (hw | hh)
+    · exact (Nat.ne_of_gt hN.hw) hw
+    · exact (Nat.ne_of_gt hN.hh) hh
   have hStripNe : (strip1 n N).h ≠ 0 := by
     intro hs
     have hEq : step n C N = .leaf .empty 1 := by
@@ -83,12 +85,16 @@ private theorem weightedRegionSpec_postStrip_zero_of_empty_step
     Node.weightedRegionSpec n (postStrip n N) = 0 := by
   rcases hstep with ⟨k, hstep⟩
   have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
-    rintro (hw | hh) <;> omega
+    rintro (hw | hh)
+    · exact (Nat.ne_of_gt hN.hw) hw
+    · exact (Nat.ne_of_gt hN.hh) hh
   have hstep' : step n C N = .leaf .empty k := hstep
   simp only [step, hNne, ↓reduceIte] at hstep'
   by_cases hs : (strip1 n N).h = 0
   · have hpost : (postStrip n N).h = 0 := by
-      simp [postStrip, strip2, hs]
+      change (strip2 n (strip1 n N)).h = 0
+      unfold strip2
+      split_ifs <;> simp [hs]
     exact weightedRegionSpec_zero_of_height_zero n (postStrip n N) hpost
   · by_cases hp : (postStrip n N).w = 0 ∨ (postStrip n N).h = 0
     · rcases hp with hw | hh
@@ -208,7 +214,7 @@ theorem weightedRun_eq_regionSpec_of_certificate
           have hStrip :=
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
-              (by omega) (by omega)
+              hInv.hw hInv.hh
           have hPost :=
             weightedRegionSpec_postStrip_zero_of_empty_step n C N hInv
               ⟨k, hstep⟩
@@ -235,7 +241,7 @@ theorem weightedRun_eq_regionSpec_of_certificate
           have hStrip :=
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
-              (by omega) (by omega)
+              hInv.hw hInv.hh
           have hVbound :=
             weightedVfloor_bound_of_topOutside n (postStrip n N)
               hPInv.hp hPInv.hInv hVOutside
@@ -275,7 +281,7 @@ theorem weightedRun_eq_regionSpec_of_certificate
           have hStrip :=
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
-              (by omega) (by omega)
+              hInv.hw hInv.hh
           have hVbound :=
             weightedVfloor_bound_of_topOutside n (postStrip n N)
               hPInv.hp hPInv.hInv hVOutside
@@ -304,7 +310,7 @@ theorem weightedRun_eq_regionSpec_of_certificate
           have hStrip :=
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
-              (by omega) (by omega)
+              hInv.hw hInv.hh
           have hRun :
               weightedRun n C (fuel + 1) N =
                 weightedStripContribution n N +
