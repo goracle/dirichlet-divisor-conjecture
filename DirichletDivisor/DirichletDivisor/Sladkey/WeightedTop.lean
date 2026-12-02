@@ -2865,6 +2865,155 @@ def weightedTopLoop (n xMin C : ℕ) :
           weightedTopLoop n xMin C fuel a1 x4 y4 c4
 
 /--
+A concave affine tangent bound for integer quotients.
+
+If the affine majorant is already above the quotient at both endpoints,
+then it stays above every intermediate floor quotient.  The key identity
+expresses the interior quadratic as the endpoint interpolation plus the
+nonnegative concavity term.
+-/
+private theorem weightedTop_div_le_affine_of_endpoint_bounds
+    (n xLo xHi x m c : ℕ)
+    (hxLo : 0 < xLo) (hx : xLo ≤ x) (hxHi : x ≤ xHi)
+    (hLeft : n < xLo * (m * (xHi - xLo) + c + 1))
+    (hRight : n < xHi * (c + 1)) :
+    n / x ≤ m * (xHi - x) + c := by
+  have hdpos : 0 < xHi - xLo := by omega
+  let d := xHi - xLo
+  let u := x - xLo
+  let v := xHi - x
+  have hu : xLo + u = x := Nat.add_sub_of_le hx
+  have hv : u + v = d := by
+    dsimp [u, v, d]
+    omega
+  have hxHiCast : (xHi : ℤ) = (xLo : ℤ) + (d : ℤ) := by
+    dsimp [d]
+    omega
+  have hxCast : (x : ℤ) = (xLo : ℤ) + (u : ℤ) := by
+    exact_mod_cast hu
+  have hdCast : (d : ℤ) = (u : ℤ) + (v : ℤ) := by
+    exact_mod_cast hv
+  have hLeftZ :
+      (n : ℤ) <
+        (xLo : ℤ) * ((m : ℤ) * (d : ℤ) + (c : ℤ) + 1) := by
+    exact_mod_cast hLeft
+  have hRightZ :
+      (n : ℤ) < (xHi : ℤ) * ((c : ℤ) + 1) := by
+    exact_mod_cast hRight
+  have hLeftPos :
+      0 < (xLo : ℤ) * ((m : ℤ) * (d : ℤ) + (c : ℤ) + 1) -
+        (n : ℤ) := by
+    linarith
+  have hRightPos :
+      0 < (xHi : ℤ) * ((c : ℤ) + 1) - (n : ℤ) := by
+    linarith
+  have hIdentity :
+      (d : ℤ) *
+          ((x : ℤ) * ((m : ℤ) * (v : ℤ) + (c : ℤ) + 1) -
+            (n : ℤ)) =
+        (v : ℤ) *
+            ((xLo : ℤ) *
+                ((m : ℤ) * (d : ℤ) + (c : ℤ) + 1) -
+              (n : ℤ)) +
+          (u : ℤ) *
+            ((xHi : ℤ) * ((c : ℤ) + 1) - (n : ℤ)) +
+          (d : ℤ) * (m : ℤ) * (u : ℤ) * (v : ℤ) := by
+    rw [hxCast, hxHiCast, hdCast]
+    ring
+  have hEndTermsPos :
+      0 <
+        (v : ℤ) *
+            ((xLo : ℤ) *
+                ((m : ℤ) * (d : ℤ) + (c : ℤ) + 1) -
+              (n : ℤ)) +
+          (u : ℤ) *
+            ((xHi : ℤ) * ((c : ℤ) + 1) - (n : ℤ)) := by
+    by_cases hv0 : v = 0
+    · have huPos : 0 < (u : ℤ) := by
+        have : 0 < u := by
+          dsimp [d] at hdpos
+          dsimp [v] at hv0
+          dsimp [u]
+          omega
+        exact_mod_cast this
+      have hmul := mul_pos huPos hRightPos
+      have hnonneg :
+          0 ≤ (v : ℤ) *
+            ((xLo : ℤ) *
+                ((m : ℤ) * (d : ℤ) + (c : ℤ) + 1) -
+              (n : ℤ)) := by positivity
+      nlinarith
+    · have hvPos : 0 < (v : ℤ) := by
+        have : 0 < v := by omega
+        exact_mod_cast this
+      have hmul := mul_pos hvPos hLeftPos
+      have hnonneg :
+          0 ≤ (u : ℤ) *
+            ((xHi : ℤ) * ((c : ℤ) + 1) - (n : ℤ)) := by positivity
+      nlinarith
+  have hconcavity :
+      0 ≤ (d : ℤ) * (m : ℤ) * (u : ℤ) * (v : ℤ) := by
+    positivity
+  have hscaled :
+      0 < (d : ℤ) *
+        ((x : ℤ) * ((m : ℤ) * (v : ℤ) + (c : ℤ) + 1) -
+          (n : ℤ)) := by
+    rw [hIdentity]
+    linarith
+  have hproduct :
+      (n : ℤ) <
+        (x : ℤ) * ((m : ℤ) * (v : ℤ) + (c : ℤ) + 1) := by
+    have hdposZ : 0 < (d : ℤ) := by exact_mod_cast hdpos
+    nlinarith
+  have hproductNat :
+      n < x * (m * (xHi - x) + c + 1) := by
+    exact_mod_cast hproduct
+  by_contra hnot
+  have hbad : m * (xHi - x) + c + 1 ≤ n / x := by omega
+  have hmul := (Nat.le_div_iff_mul_le hxLo).1 hbad
+  have hmul' :
+      x * (m * (xHi - x) + c + 1) ≤ n := by
+    simpa [Nat.mul_comm] using hmul
+  omega
+
+/--
+The first tangent upper boundary of the top-node band is automatic:
+the line of slope a2 through (x5,y5) majorizes all quotient heights
+up to x2, provided the old and new quotient heights are ordered.
+-/
+theorem weightedTop_div_le_oldTangent
+    (n a2 x5 x2 y5 y2 x : ℕ)
+    (hx5 : 0 < x5) (hx5x2 : x5 ≤ x2)
+    (hy2y5 : y2 ≤ y5)
+    (hq5 : n < x5 * (y5 + 1))
+    (hq2 : n < x2 * (y2 + 1))
+    (hx : x5 ≤ x) (hx' : x ≤ x2) :
+    n / x ≤ a2 * (x5 - x) + y5 := by
+  apply weightedTop_div_le_affine_of_endpoint_bounds n x5 x2 x a2 y5
+    hx5 hx hx'
+  · have hle :
+        y5 + 1 ≤ a2 * (x2 - x5) + y5 + 1 := by omega
+    exact lt_of_lt_of_le hq5 (Nat.mul_le_mul_left x5 hle)
+  · have hle : y2 + 1 ≤ y5 + 1 := by omega
+    exact lt_of_lt_of_le hq2 (Nat.mul_le_mul_left x2 hle)
+
+/--
+The second tangent upper boundary follows from one endpoint estimate.
+This is the remaining arithmetic endpoint that can be discharged from the
+successive-square-root definitions of x2 and x5.
+-/
+theorem weightedTop_div_le_newTangent
+    (n a1 x5 x2 y2 x : ℕ)
+    (hx5 : 0 < x5) (hx5x2 : x5 ≤ x2)
+    (hq2 : n < x2 * (y2 + 1))
+    (hEndpoint :
+      n < x5 * (a1 * (x2 - x5) + y2 + 1))
+    (hx : x5 ≤ x) (hx' : x ≤ x2) :
+    n / x ≤ a1 * (x2 - x) + y2 :=
+  weightedTop_div_le_affine_of_endpoint_bounds n x5 x2 x a1 y2
+    hx5 hx hx' hEndpoint hq2
+
+/--
 The exact telescoping obligation for one active top-loop iteration.
 
 The state transition is the one in the Python implementation:
