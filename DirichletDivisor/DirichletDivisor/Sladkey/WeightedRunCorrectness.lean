@@ -164,6 +164,46 @@ theorem weightedRun_floorBounds_of_outsideCorners
       n N 1 v (by omega) hvh (by omega) hq hI hBox'
     exact (weightedRun_toNat_mono hmono).trans hU1.le
 
+/-- The first-column corner exclusion bounds all Vfloor cutoffs. -/
+theorem weightedVfloor_bound_of_topCorner
+    (n : ℕ) (N : Node) (hp : 0 < N.F.p)
+    (hI : OffInv n N) (hBox : BoxAt n N)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hTopCorner : (n : ℤ) < N.H 1 N.h) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (N.Vfloor n u).toNat ≤ N.h := by
+  have hV1 : (N.Vfloor n 1).toNat < N.h := by
+    by_contra hbad
+    have hcut : N.h ≤ (N.Vfloor n 1).toNat := by omega
+    have hUnder := weightedVfloor_cutoff_implies_under n N 1 N.h
+      (by omega) (by omega) hp hI hcut
+    exact (not_le_of_gt hTopCorner) hUnder
+  intro u hu
+  have huw : u ≤ N.w := (Finset.mem_Icc.mp hu).2
+  have hmono := weightedVfloor_antitone_of_OffInv_BoxAt
+    n N 1 u (by omega) huw (by omega) hp hI hBox
+  exact (weightedRun_toNat_mono hmono).trans hV1.le
+
+/-- The first-row corner exclusion bounds all Ufloor cutoffs. -/
+theorem weightedUfloor_bound_of_rightCorner
+    (n : ℕ) (N : Node) (hq : 0 < N.F.q)
+    (hI : OffInv n N) (hBox' : BoxAt' n N)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hRightCorner : (n : ℤ) < N.H N.w 1) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (N.Ufloor n v).toNat ≤ N.w := by
+  have hU1 : (N.Ufloor n 1).toNat < N.w := by
+    by_contra hbad
+    have hcut : N.w ≤ (N.Ufloor n 1).toNat := by omega
+    have hUnder := weightedUfloor_cutoff_implies_under n N N.w 1
+      (by omega) (by omega) hq hI hcut
+    exact (not_le_of_gt hRightCorner) hUnder
+  intro v hv
+  have hvh : v ≤ N.h := (Finset.mem_Icc.mp hv).2
+  have hmono := weightedUfloor_antitone_of_OffInv_BoxAt'
+    n N 1 v (by omega) hvh (by omega) hq hI hBox'
+  exact (weightedRun_toNat_mono hmono).trans hU1.le
+
 /--
 The terminal formula is exact from the two corner exclusions.  The
 spine/branch geometry supplies precisely these corner facts; no full-edge
@@ -175,15 +215,15 @@ theorem weightedTerminalChoice_eq_regionSpec_of_selectedCorners
     (hI : OffInv n N)
     (hBox : BoxAt n N) (hBox' : BoxAt' n N)
     (hw : 0 < N.w) (hh : 0 < N.h)
-    (hTopCorner : (n : ℤ) < N.H 1 N.h)
-    (hRightCorner : (n : ℤ) < N.H N.w 1) :
+    (hTopCorner : N.w ≤ C → (n : ℤ) < N.H 1 N.h)
+    (hRightCorner : C < N.w → (n : ℤ) < N.H N.w 1) :
     (if N.w ≤ C then weightedTerminalColumns n N
       else weightedTerminalRows n N) = Node.weightedRegionSpec n N := by
-  obtain ⟨hVbound, hUbound⟩ :=
-    weightedRun_floorBounds_of_outsideCorners n N hp hq hI hBox hBox'
-      hw hh hTopCorner hRightCorner
   by_cases hwidth : N.w ≤ C
-  · have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+  · have hVbound :=
+      weightedVfloor_bound_of_topCorner n N hp hI hBox hw hh
+        (hTopCorner hwidth)
+    have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
         ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
           (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
       intro u hu v hv
@@ -191,7 +231,10 @@ theorem weightedTerminalChoice_eq_regionSpec_of_selectedCorners
     have hColumns :=
       weightedTerminalColumns_eq_regionSpec_of_Vfloor n N hV hVbound
     simp [hwidth, hColumns]
-  · have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+  · have hUbound :=
+      weightedUfloor_bound_of_rightCorner n N hq hI hBox' hw hh
+        (hRightCorner (by omega))
+    have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
         ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
           (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
       intro v hv u hu
@@ -207,14 +250,14 @@ theorem weightedFallback_eq_regionSpec_of_selectedCorners
     (hI : OffInv n N)
     (hBox : BoxAt n N) (hBox' : BoxAt' n N)
     (hw : 0 < N.w) (hh : 0 < N.h)
-    (hTopCorner : (n : ℤ) < N.H 1 N.h)
-    (hRightCorner : (n : ℤ) < N.H N.w 1) :
+    (hTopCorner : N.w ≤ N.h → (n : ℤ) < N.H 1 N.h)
+    (hRightCorner : N.h < N.w → (n : ℤ) < N.H N.w 1) :
     weightedFallback n N = Node.weightedRegionSpec n N := by
-  obtain ⟨hVbound, hUbound⟩ :=
-    weightedRun_floorBounds_of_outsideCorners n N hp hq hI hBox hBox'
-      hw hh hTopCorner hRightCorner
   by_cases hwidth : N.w ≤ N.h
-  · have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+  · have hVbound :=
+      weightedVfloor_bound_of_topCorner n N hp hI hBox hw hh
+        (hTopCorner hwidth)
+    have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
         ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
           (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
       intro u hu v hv
@@ -222,7 +265,10 @@ theorem weightedFallback_eq_regionSpec_of_selectedCorners
     have hColumns :=
       weightedTerminalColumns_eq_regionSpec_of_Vfloor n N hV hVbound
     simp [weightedFallback, hwidth, hColumns]
-  · have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+  · have hUbound :=
+      weightedUfloor_bound_of_rightCorner n N hq hI hBox' hw hh
+        (hRightCorner (by omega))
+    have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
         ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
           (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
       intro v hv u hu
