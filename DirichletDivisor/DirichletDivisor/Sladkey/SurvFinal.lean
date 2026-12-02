@@ -48,13 +48,13 @@ theorem hbr_of_roots (n C : ℕ) (hC : C = 10) (root : ℕ → Node) (rs : Finse
   | append_singleton l' x _ =>
     intro M hM hsm
     obtain ⟨hI, hp, hq, hD, hL0, hR0, hLx, hRx⟩ :=
-      path_ctxG_wide n C hC (root s) (hRD s hs) (l' ++ [x]) M hM
+      path_ctxG n C hC (root s) (hRD s hs) (l' ++ [x]) M hM
     have hDEnd : (M.F.D : ℝ) ≤ 9 * c * t := by
       rw [mul_assoc]
       exact hsm.2
     cases x
-    · exact left_branch_of_lctxWideG n C hC hn6s M (hLx l' rfl) t c ht ht3 hc0 hc hsm.1 hDEnd
-    · exact right_branch_of_rctxWideG n C hC hn6s M (hRx l' rfl) t c ht ht3 hc0 hc hsm.1 hDEnd
+    · exact left_branch_of_lctxG n C hC hn6s M (hLx l' rfl) t c ht ht3 hc0 hc hsm.1 hDEnd
+    · exact right_branch_of_rctxG n C hC hn6s M (hRx l' rfl) t c ht ht3 hc0 hc hsm.1 hDEnd
 
 theorem hDL_of_roots (n C : ℕ) (hC : C = 10) (root : ℕ → Node)
     (hroot : ∀ s, (root s).F = rootS s) (rs : Finset ℕ) (F : ℕ)
@@ -92,14 +92,14 @@ theorem hbr_of_roots_wide
   | append_singleton l' x _ =>
       intro M hM hsm
       obtain ⟨hI, hp, hq, hD, hL0, hR0, hLx, hRx⟩ :=
-        path_ctxG n C hC (root s) (hRD s hs) (l' ++ [x]) M hM
+        path_ctxG_wide n C hC (root s) (hRD s hs) (l' ++ [x]) M hM
       have hDEnd : (M.F.D : ℝ) ≤ 9 * c * t := by
         rw [mul_assoc]
         exact hsm.2
       cases x
-      · exact left_branch_of_lctxG n C hC hn6s M (hLx l' rfl)
+      · exact left_branch_of_lctxWideG n C hC hn6s M (hLx l' rfl)
           t c ht ht3 hc0 hc hsm.1 hDEnd
-      · exact right_branch_of_rctxG n C hC hn6s M (hRx l' rfl)
+      · exact right_branch_of_rctxWideG n C hC hn6s M (hRx l' rfl)
           t c ht ht3 hc0 hc hsm.1 hDEnd
 
 /-- The determinant lower bound follows from wide root data on every root. -/
