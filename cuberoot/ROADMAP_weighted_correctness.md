@@ -222,17 +222,9 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `WeightedTopSquareRootState` whose next square-root candidate is active
   (`xMin < sqrt(n/(a2+1)) < sqrt n`), it proves
   `a2 ≤ rootLoopLastRoot n xMin` and identifies `x2`, `y2`, and `c2`
-  with `rootLoopX2`, `rootLoopY2`, and `rootLoopC2`. No separate lower
-  bound on n is needed: the active hypothesis already supplies the second
-  strict square-root cutoff. Its companion
-  `weightedTopSquareRootState_activeNode_eq_rootLoop` identifies the exact
-  Farey rectangle in `weightedTopStepExact` with
-  `mkRoot a2 (rootLoopW ...) (rootLoopH ...) (rootLoopC1 ...) (rootLoopC2 ...)`.
-  The proof uses minimality of `rootLoopStopA1`: an active candidate cannot
-  be at or after the first failing candidate. The aggregate
-  `DirichletDivisor.lean` imports `WeightedTopRunBridgeWide` so these
-  results are included in the ordinary project build. These latest changes
-  are awaiting the user's next build.
+  with `rootLoopX2`, `rootLoopY2`, and `rootLoopC2`. The proof uses
+  minimality of `rootLoopStopA1`: an active candidate cannot be at or after
+  the first failing candidate. The theorem is awaiting the user's next build.
 
 
 - WP3 is now packaged more tightly in `WeightedTopRunBridgeWide.lean`:
@@ -245,3 +237,13 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `DirichletDivisor.lean` aggregate now imports
   `WeightedTopRunBridgeWide`, so these declarations are included in the
   normal project build. These latest changes await build verification.
+
+
+- **WP1(a) right-parent curvature (Claude, pending build):** `WeightedHeadCurvature.lean` now also has
+  `left_child_B` (`1560 p_P D_P^2 <= n` for a branch `P` with wide left child), `leftHeadCurv_arith`,
+  `left_head_curvature_of_qle` and `left_head_curvature_of_right_parent` (`P` a right child, so `q <= p`,
+  `D <= 5p`). Together with the root and left-child lemmas, curvature of `P` is now covered for every head
+  except **head = right child `R'` of a right child `P`**. There the available bounds (block bound at `P`,
+  `right_child_K_small` at `R'`: `1560 q_P D_P^2 <= n`) only give `n >= 5.76 D^3` (numeric worst case
+  `(p,q) = (39388,165)`), short of `6.25 D^3`. Curvature constant `k = 5/12` would suffice there; either
+  find a sharper estimate or check whether the entry bounds tolerate `k = 5/12` instead of `2/5`.
