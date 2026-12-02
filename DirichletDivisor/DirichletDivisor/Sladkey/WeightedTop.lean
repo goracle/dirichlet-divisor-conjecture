@@ -3481,6 +3481,168 @@ theorem weightedTop_oldTangent_endpoint_of_sqrt
     simpa [Nat.mul_comm] using hprod
   simpa [d, hy5] using hquot5
 
+/--
+At the left square-root endpoint, the quotient is at least the tangent
+slope times the endpoint: (a₁*x₄) ≤ floor(n/x₄).
+-/
+private theorem weightedTop_left_sqrt_endpoint_bound
+    (n a1 x4 y4 : ℕ)
+    (hx4pos : 0 < x4)
+    (hx4 : x4 = Nat.sqrt (n / a1))
+    (hy4 : y4 = n / x4) :
+    a1 * x4 ≤ y4 := by
+  have hroot : x4 * x4 ≤ n / a1 := by
+    rw [hx4]
+    simpa [pow_two] using (Nat.sqrt_le' (n / a1))
+  have hdiv : (n / a1) * a1 ≤ n := Nat.div_mul_le_self n a1
+  have hsq : a1 * x4 * x4 ≤ n := by
+    calc
+      a1 * x4 * x4 = a1 * (x4 * x4) := by ring
+      _ ≤ a1 * (n / a1) := Nat.mul_le_mul_left a1 hroot
+      _ = (n / a1) * a1 := Nat.mul_comm _ _
+      _ ≤ n := hdiv
+  have hquot : a1 * x4 ≤ n / x4 := by
+    apply (Nat.le_div_iff_mul_le hx4pos).2
+    calc
+      (a1 * x4) * x4 = a1 * x4 * x4 := by ring
+      _ ≤ n := hsq
+  simpa [hy4] using hquot
+
+/--
+At the next integer after the square-root endpoint, the quotient has
+fallen below the tangent slope times that integer.
+-/
+private theorem weightedTop_right_sqrt_endpoint_bound
+    (n a1 x5 y5 : ℕ)
+    (ha1 : 0 < a1)
+    (hx5pos : 0 < x5)
+    (hx5 : x5 = Nat.sqrt (n / a1) + 1)
+    (hy5 : y5 = n / x5) :
+    y5 ≤ a1 * x5 := by
+  have hroot : n / a1 < x5 * x5 := by
+    rw [hx5]
+    exact Nat.lt_succ_sqrt _
+  have hdiv : n < a1 * (n / a1 + 1) :=
+    Nat.lt_mul_div_succ n ha1
+  have hrootBound : n / a1 + 1 ≤ x5 * x5 := by omega
+  have hrootN : n < a1 * x5 ^ 2 := by
+    calc
+      n < a1 * (n / a1 + 1) := hdiv
+      _ ≤ a1 * (x5 * x5) :=
+        Nat.mul_le_mul_left a1 hrootBound
+      _ = a1 * x5 ^ 2 := by simp [pow_two]
+  by_contra hbad
+  have hquot : a1 * x5 + 1 ≤ n / x5 := by
+    rw [hy5]
+    omega
+  have hmul := (Nat.le_div_iff_mul_le hx5pos).1 hquot
+  have hmul' : (a1 * x5 + 1) * x5 ≤ n := by
+    simpa [Nat.mul_comm] using hmul
+  nlinarith [hrootN]
+
+/--
+For every positive x no larger than x₄, the new lower tangent through
+(x₄,y₄) lies below floor(n/x), provided its endpoint slope is bounded.
+-/
+private theorem weightedTop_c4_line_le_quotient
+    (n a1 x4 y4 c4 x : ℕ)
+    (hx4pos : 0 < x4)
+    (hxpos : 0 < x)
+    (hxle : x ≤ x4)
+    (hy4 : y4 = n / x4)
+    (hc4 : c4 = a1 * x4 + y4)
+    (hEndpoint : a1 * x4 ≤ y4) :
+    c4 - a1 * x ≤ n / x := by
+  have hdiff : x + (x4 - x) = x4 := Nat.add_sub_of_le hxle
+  have hrewrite : a1 * x4 = a1 * x + a1 * (x4 - x) := by
+    rw [← hdiff]
+    ring
+  have hline : c4 - a1 * x = a1 * (x4 - x) + y4 := by
+    rw [hc4, hrewrite]
+    omega
+  have hAx : a1 * x ≤ y4 :=
+    (Nat.mul_le_mul_left a1 hxle).trans hEndpoint
+  have hmul : (a1 * x) * (x4 - x) ≤ y4 * (x4 - x) :=
+    Nat.mul_le_mul_right (x4 - x) hAx
+  have hprod : x * (a1 * (x4 - x) + y4) ≤ x4 * y4 := by
+    calc
+      x * (a1 * (x4 - x) + y4) =
+          x * y4 + (a1 * x) * (x4 - x) := by ring
+      _ ≤ x * y4 + y4 * (x4 - x) :=
+        Nat.add_le_add_left hmul _
+      _ = x4 * y4 := by rw [← hdiff]; ring
+  have hxy4 : x4 * y4 ≤ n := by
+    rw [hy4]
+    simpa [Nat.mul_comm] using (Nat.div_mul_le_self n x4)
+  have hprod' : x * (c4 - a1 * x) ≤ n := by
+    calc
+      x * (c4 - a1 * x) = x * (a1 * (x4 - x) + y4) := by rw [hline]
+      _ ≤ x4 * y4 := hprod
+      _ ≤ n := hxy4
+  apply (Nat.le_div_iff_mul_le hxpos).2
+  simpa [Nat.mul_comm] using hprod'
+
+/--
+For every x at or to the right of x₅, the new lower tangent through
+(x₅,y₅), truncated at zero, lies below floor(n/x).
+-/
+private theorem weightedTop_c5_line_le_quotient
+    (n a1 x5 y5 c5 x : ℕ)
+    (hx5pos : 0 < x5)
+    (hxpos : 0 < x)
+    (hx5le : x5 ≤ x)
+    (hy5 : y5 = n / x5)
+    (hc5 : c5 = a1 * x5 + y5)
+    (hEndpoint : y5 ≤ a1 * x5) :
+    c5 - a1 * x ≤ n / x := by
+  let d : ℕ := x - x5
+  have hdiff : x5 + d = x := by
+    dsimp [d]
+    exact Nat.add_sub_of_le hx5le
+  have hAx : y5 ≤ a1 * x := by
+    calc
+      y5 ≤ a1 * x5 := hEndpoint
+      _ ≤ a1 * x := Nat.mul_le_mul_left a1 hx5le
+  have hrewrite : a1 * x = a1 * x5 + a1 * d := by
+    rw [← hdiff]
+    ring
+  have hline : c5 - a1 * x = y5 - a1 * d := by
+    rw [hc5, hrewrite]
+    omega
+  by_cases hsub : a1 * d ≤ y5
+  · have hmul1 : y5 * d ≤ a1 * x * d :=
+      Nat.mul_le_mul_right d hAx
+    have hmul2 : y5 * d ≤ x * (a1 * d) := by
+      simpa [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using hmul1
+    have hdecomp : x * y5 = x5 * y5 + y5 * d := by
+      rw [← hdiff]
+      ring
+    have hsubprod : x * (y5 - a1 * d) =
+        x * y5 - x * (a1 * d) := by
+      rw [Nat.mul_sub_left_distrib]
+    have hprod : x * (y5 - a1 * d) ≤ x5 * y5 := by
+      rw [hsubprod]
+      apply Nat.sub_le_iff_le_add.mpr
+      calc
+        x * y5 = x5 * y5 + y5 * d := hdecomp
+        _ ≤ x5 * y5 + x * (a1 * d) :=
+          Nat.add_le_add_left hmul2 _
+    have hxy5 : x5 * y5 ≤ n := by
+      rw [hy5]
+      simpa [Nat.mul_comm] using (Nat.div_mul_le_self n x5)
+    have hprod' : x * (c5 - a1 * x) ≤ n := by
+      calc
+        x * (c5 - a1 * x) = x * (y5 - a1 * d) := by rw [hline]
+        _ ≤ x5 * y5 := hprod
+        _ ≤ n := hxy5
+    apply (Nat.le_div_iff_mul_le hxpos).2
+    simpa [Nat.mul_comm] using hprod'
+  · have hzero : y5 - a1 * d = 0 :=
+      Nat.sub_eq_zero_of_le (by omega)
+    have hcutzero : c5 - a1 * x = 0 := by rw [hline, hzero]
+    rw [hcutzero]
+    exact Nat.zero_le _
+
 /-- Both tangent upper bounds follow from the successive quotient-root state. -/
 theorem weightedTop_tangent_upper_bounds_of_sqrt
     (n a2 x2 y2 x5 y5 : ℕ)
