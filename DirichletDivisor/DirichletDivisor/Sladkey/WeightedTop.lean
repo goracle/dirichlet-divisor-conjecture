@@ -2361,7 +2361,7 @@ theorem weightedTopNodeRegion_eq_productBandSum
   have hsurj :
       ∀ (q : ℤ × ℤ),
         q ∈ weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5 →
-        ∃ (p : ℕ × ℕ), p ∈ Node.weightedPointSet n N ∧
+        ∃ (p : ℕ × ℕ), ∃ (_hp : p ∈ Node.weightedPointSet n N),
           (N.weightedX p.1 p.2, N.weightedY p.1 p.2) = q := by
     intro q hq
     rcases Finset.mem_filter.mp hq with ⟨hqbox, hqcond⟩
@@ -2420,7 +2420,7 @@ theorem weightedTopNodeRegion_eq_productBandSum
       calc
         N.weightedY u v = (y : ℤ) := hY
         _ = q.2 := hyCast
-    exact ⟨(u, v), hmem, Prod.ext hXq hYq⟩
+    exact ⟨(u, v), ⟨hmem, Prod.ext hXq hYq⟩⟩
   rw [Node.weightedRegionSpec_eq_originalCoordinates]
   refine Finset.sum_bij
     (fun (p : ℕ × ℕ) (_hp : p ∈ Node.weightedPointSet n N) =>
