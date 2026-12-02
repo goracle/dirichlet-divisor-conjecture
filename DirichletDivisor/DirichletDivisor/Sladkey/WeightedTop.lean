@@ -4608,7 +4608,7 @@ theorem weightedTopLocalS3Telescope_of_sqrt
     have hx5le : x5 ≤ x := by
       have hxlo := (Finset.mem_Icc.mp hx).1
       omega
-    have hxpos : 0 < x := lt_of_lt_of_le (by omega) hx5le
+    have hxpos : 0 < x := lt_of_lt_of_le hx5pos hx5le
     exact weightedTop_c5_line_le_quotient n (a2 + 1) x5 y5 c5 x
       hx5pos hxpos hx5le hy5 hC5form hEndpoint5
   exact weightedTopLocalS3Telescope
