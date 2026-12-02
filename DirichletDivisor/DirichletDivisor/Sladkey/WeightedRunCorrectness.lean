@@ -264,6 +264,119 @@ theorem step_branch_children_of_coordinates
   constructor <;> simp [Node.child1, Node.child2, hu4_nat, hV4, hV5]
 
 /--
+For a valid tangent split, branch coverage propagates all four boundary
+exclusions to the recursive children.  This is the bridge from the
+geometric partition at a parent to the top/right edge hypotheses consumed
+by terminal and fallback certificates at its children.
+
+The strict drop `v5 < v4` is deliberately an explicit hypothesis: it is
+needed to exclude the entire right edge of the left child, not merely its
+first point.
+-/
+theorem weightedRunBranch_childBoundaries_of_shiftedTangent
+    (n : ℕ) (P : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ P.h)
+    (hu7w : u4 + 1 + v5 ≤ P.w)
+    (hu4raw : u4 + P.c1 = P.u4Raw n)
+    (hV5 : (P.Vfloor n (u4 + 1)).toNat = v5)
+    (hv5ltv4 : v5 < v4)
+    (hp : 0 < P.F.p) (hI : OffInv n P)
+    (hBox : BoxAt n P) (hBox' : BoxAt' n P)
+    (hTopBase : (n : ℤ) < P.H 1 P.h)
+    (hRightBase : (n : ℤ) < P.H P.w 1) :
+    (∀ v ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).h,
+      (n : ℤ) <
+        (P.child1 u4 (u4 + v4)).H
+          ((P.child1 u4 (u4 + v4)).w + 1) v) ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).w,
+      (n : ℤ) <
+        (P.child1 u4 (u4 + v4)).H u
+          ((P.child1 u4 (u4 + v4)).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).h,
+      (n : ℤ) <
+        (P.child2 (u4 + 1 + v5) v5).H
+          ((P.child2 (u4 + 1 + v5) v5).w + 1) v) ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).w,
+      (n : ℤ) <
+        (P.child2 (u4 + 1 + v5) v5).H u
+          ((P.child2 (u4 + 1 + v5) v5).h + 1)) := by
+  have hCover :=
+    weightedBranchCover_of_shifted_tangent n P u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hu4raw hV5 hp hI hBox hBox'
+      hTopBase hRightBase
+  have hBoundaries :=
+    weightedChild_floorBoundary_of_branchCover n P u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hv5ltv4 hp hI hBox' hV5 hCover
+  exact ⟨hBoundaries.1, hBoundaries.2.1,
+    hBoundaries.2.2.1, hBoundaries.2.2.2⟩
+
+/--
+The boundary package above directly supplies the orientation-sensitive
+hypotheses used by the terminal and fallback exactness lemmas.
+-/
+theorem weightedRunBranch_childSelectedBoundaries
+    (n C : ℕ) (P : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 ≤ P.h)
+    (hu7w : u4 + 1 + v5 ≤ P.w)
+    (hu4raw : u4 + P.c1 = P.u4Raw n)
+    (hV5 : (P.Vfloor n (u4 + 1)).toNat = v5)
+    (hv5ltv4 : v5 < v4)
+    (hp : 0 < P.F.p) (hI : OffInv n P)
+    (hBox : BoxAt n P) (hBox' : BoxAt' n P)
+    (hTopBase : (n : ℤ) < P.H 1 P.h)
+    (hRightBase : (n : ℤ) < P.H P.w 1) :
+    ((P.child1 u4 (u4 + v4)).w ≤ C →
+      ∀ u ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).w,
+        (n : ℤ) <
+          (P.child1 u4 (u4 + v4)).H u
+            ((P.child1 u4 (u4 + v4)).h + 1)) ∧
+    (C < (P.child1 u4 (u4 + v4)).w →
+      ∀ v ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).h,
+        (n : ℤ) <
+          (P.child1 u4 (u4 + v4)).H
+            ((P.child1 u4 (u4 + v4)).w + 1) v) ∧
+    ((P.child1 u4 (u4 + v4)).w ≤ (P.child1 u4 (u4 + v4)).h →
+      ∀ u ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).w,
+        (n : ℤ) <
+          (P.child1 u4 (u4 + v4)).H u
+            ((P.child1 u4 (u4 + v4)).h + 1)) ∧
+    ((P.child1 u4 (u4 + v4)).h < (P.child1 u4 (u4 + v4)).w →
+      ∀ v ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).h,
+        (n : ℤ) <
+          (P.child1 u4 (u4 + v4)).H
+            ((P.child1 u4 (u4 + v4)).w + 1) v) ∧
+    ((P.child2 (u4 + 1 + v5) v5).w ≤ C →
+      ∀ u ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).w,
+        (n : ℤ) <
+          (P.child2 (u4 + 1 + v5) v5).H u
+            ((P.child2 (u4 + 1 + v5) v5).h + 1)) ∧
+    (C < (P.child2 (u4 + 1 + v5) v5).w →
+      ∀ v ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).h,
+        (n : ℤ) <
+          (P.child2 (u4 + 1 + v5) v5).H
+            ((P.child2 (u4 + 1 + v5) v5).w + 1) v) ∧
+    ((P.child2 (u4 + 1 + v5) v5).w ≤ (P.child2 (u4 + 1 + v5) v5).h →
+      ∀ u ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).w,
+        (n : ℤ) <
+          (P.child2 (u4 + 1 + v5) v5).H u
+            ((P.child2 (u4 + 1 + v5) v5).h + 1)) ∧
+    ((P.child2 (u4 + 1 + v5) v5).h < (P.child2 (u4 + 1 + v5) v5).w →
+      ∀ v ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).h,
+        (n : ℤ) <
+          (P.child2 (u4 + 1 + v5) v5).H
+            ((P.child2 (u4 + 1 + v5) v5).w + 1) v) := by
+  obtain ⟨hLright, hLtop, hRright, hRtop⟩ :=
+    weightedRunBranch_childBoundaries_of_shiftedTangent n P u4 v4 v5
+      hu4 hv4 hv5 hv6h hu7w hu4raw hV5 hv5ltv4
+      hp hI hBox hBox' hTopBase hRightBase
+  exact ⟨fun _ => hLtop, fun _ => hLright,
+    fun _ => hLtop, fun _ => hLright,
+    fun _ => hRtop, fun _ => hRright,
+    fun _ => hRtop, fun _ => hRright⟩
+
+/--
 A certificate for the complete weighted recursion below one node.
 
 The terminal/fallback constructors carry the excluded top/right edges.
