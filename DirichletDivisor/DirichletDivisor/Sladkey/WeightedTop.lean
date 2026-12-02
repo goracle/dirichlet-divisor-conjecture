@@ -4109,9 +4109,22 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
     have hNew := hNewForm x hx
     have hOldBound' := hOldBound x hx
     have hMUpper' := hMUpper x hx
+    have hxhi : x ≤ x4 := (Finset.mem_Icc.mp hx).2
+    have hGap : 1 ≤ c4 - c2 - x := by omega
     have hLowerUpper :
         c2 - a2 * x + 1 ≤ c4 - (a2 + 1) * x := by
       rw [← hMUpper']
+      exact Nat.add_le_add_left hGap _
+    have hTop :
+        c2 - a2 * x + (c4 - c2 - x) =
+          (a2 + 1) * (x4 - x) + y4 := by
+      calc
+        c2 - a2 * x + (c4 - c2 - x) = c4 - (a2 + 1) * x := hMUpper'
+        _ = (a2 + 1) * (x4 - x) + y4 := hNew
+    have hTopLength :
+        ((a2 + 1) * (x4 - x) + y4) - (c2 - a2 * x) =
+          c4 - c2 - x := by
+      have h := hTop
       omega
     have hUpper : c4 - (a2 + 1) * x ≤ n / x := hline x hx
     have hConcat :=
@@ -4126,19 +4139,13 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
           (n / x - (c4 - (a2 + 1) * x)) = n / x :=
       Nat.add_sub_of_le hUpper
     rw [hEnd] at hConcat
-    simpa [stripCol, newCol, oldCol, wt, hOld, hNew, hMUpper x hx] using hConcat
+    simpa [stripCol, newCol, oldCol, wt, hOld, hNew,
+      hMUpper x hx, hTopLength] using hConcat
 
   have hS3 :
       weightedS3 n xMin x4 (a2 + 1) y4 =
         ∑ x ∈ Finset.Icc xMin (x4 - 1), newCol x := by
     rw [weightedS3_eq_nestedSum]
-    apply Finset.sum_congr rfl
-    intro x hx
-    have hx' : x ∈ Finset.Icc xMin x4 := by
-      rcases Finset.mem_Icc.mp hx with ⟨hlo, hhi⟩
-      exact Finset.mem_Icc.mpr ⟨hlo, by omega⟩
-    have hNew := hNewForm x hx'
-    simp [newCol, wt, hNew]
 
   have hNewEnd : newCol x4 = 0 := by
     simp [newCol, wt, hy4]
