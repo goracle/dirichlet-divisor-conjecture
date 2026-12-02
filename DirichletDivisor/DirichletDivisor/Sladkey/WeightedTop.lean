@@ -2872,9 +2872,10 @@ then it stays above every intermediate floor quotient.  The key identity
 expresses the interior quadratic as the endpoint interpolation plus the
 nonnegative concavity term.
 -/
-private theorem weightedTop_div_le_affine_of_endpoint_bounds
+private theorem weightedTop_div_le_affine_of_endpoint_bounds_strict
     (n xLo xHi x m c : ℕ)
-    (hxLo : 0 < xLo) (hx : xLo ≤ x) (hxHi : x ≤ xHi)
+    (hxLo : 0 < xLo) (hxLoHi : xLo < xHi)
+    (hx : xLo ≤ x) (hxHi : x ≤ xHi)
     (hLeft : n < xLo * (m * (xHi - xLo) + c + 1))
     (hRight : n < xHi * (c + 1)) :
     n / x ≤ m * (xHi - x) + c := by
@@ -2890,9 +2891,9 @@ private theorem weightedTop_div_le_affine_of_endpoint_bounds
     dsimp [d]
     omega
   have hxCast : (x : ℤ) = (xLo : ℤ) + (u : ℤ) := by
-    exact_mod_cast hu
+    exact_mod_cast hu.symm
   have hdCast : (d : ℤ) = (u : ℤ) + (v : ℤ) := by
-    exact_mod_cast hv
+    exact_mod_cast hv.symm
   have hLeftZ :
       (n : ℤ) <
         (xLo : ℤ) * ((m : ℤ) * (d : ℤ) + (c : ℤ) + 1) := by
@@ -2930,12 +2931,11 @@ private theorem weightedTop_div_le_affine_of_endpoint_bounds
             ((xHi : ℤ) * ((c : ℤ) + 1) - (n : ℤ)) := by
     by_cases hv0 : v = 0
     · have huPos : 0 < (u : ℤ) := by
-        have : 0 < u := by
-          dsimp [d] at hdpos
-          dsimp [v] at hv0
-          dsimp [u]
+        have huNat : 0 < u := by
+          change 0 < x - xLo
+          have hvNat : xHi - x = 0 := by simpa [v] using hv0
           omega
-        exact_mod_cast this
+        exact_mod_cast huNat
       have hmul := mul_pos huPos hRightPos
       have hnonneg :
           0 ≤ (v : ℤ) *
@@ -2944,8 +2944,8 @@ private theorem weightedTop_div_le_affine_of_endpoint_bounds
               (n : ℤ)) := by positivity
       nlinarith
     · have hvPos : 0 < (v : ℤ) := by
-        have : 0 < v := by omega
-        exact_mod_cast this
+        have hvNat : 0 < v := by omega
+        exact_mod_cast hvNat
       have hmul := mul_pos hvPos hLeftPos
       have hnonneg :
           0 ≤ (u : ℤ) *
@@ -2977,32 +2977,205 @@ private theorem weightedTop_div_le_affine_of_endpoint_bounds
     simpa [Nat.mul_comm] using hmul
   omega
 
+/-- Endpoint interpolation for the increasing affine tangent. -/
+private theorem weightedTop_div_le_affine_of_endpoint_bounds
+    (n xLo xHi x m c : ℕ)
+    (hxLo : 0 < xLo) (hx : xLo ≤ x) (hxHi : x ≤ xHi)
+    (hLeft : n < xLo * (m * (xHi - xLo) + c + 1))
+    (hRight : n < xHi * (c + 1)) :
+    n / x ≤ m * (xHi - x) + c := by
+  by_cases hEq : xLo = xHi
+  · subst xHi
+    have hxEq : x = xLo := by omega
+    subst x
+    have hcut : n / xLo < c + 1 := by
+      by_contra hbad
+      have hle : c + 1 ≤ n / xLo := by omega
+      have hmul := (Nat.le_div_iff_mul_le hxLo).1 hle
+      have hmul' : xLo * (c + 1) ≤ n := by
+        simpa [Nat.mul_comm] using hmul
+      omega
+    omega
+  · exact weightedTop_div_le_affine_of_endpoint_bounds_strict
+      n xLo xHi x m c hxLo (by omega) hx hxHi hLeft hRight
+
 /--
-The first tangent upper boundary of the top-node band is automatic:
-the line of slope a2 through (x5,y5) majorizes all quotient heights
-up to x2, provided the old and new quotient heights are ordered.
+The endpoint estimate for the descending tangent follows from the same
+concavity identity, with the endpoint heights in decreasing order.
+-/
+private theorem weightedTop_div_le_descending_affine_strict
+    (n xLo xHi x m c : ℕ)
+    (hxLo : 0 < xLo) (hxLoHi : xLo < xHi)
+    (hx : xLo ≤ x) (hxHi : x ≤ xHi)
+    (hmd : m * (xHi - xLo) ≤ c)
+    (hLeft : n < xLo * (c + 1))
+    (hRight : n < xHi * (c - m * (xHi - xLo) + 1)) :
+    n / x ≤ c - m * (x - xLo) := by
+  have hdpos : 0 < xHi - xLo := by omega
+  let d := xHi - xLo
+  let u := x - xLo
+  let v := xHi - x
+  have hu : xLo + u = x := Nat.add_sub_of_le hx
+  have hv : u + v = d := by
+    dsimp [u, v, d]
+    omega
+  have huD : u ≤ d := by
+    dsimp [u, d]
+    omega
+  have hmu : m * u ≤ c := by
+    exact (Nat.mul_le_mul_left m huD).trans hmd
+  have hxHiCast : (xHi : ℤ) = (xLo : ℤ) + (d : ℤ) := by
+    dsimp [d]
+    omega
+  have hxCast : (x : ℤ) = (xLo : ℤ) + (u : ℤ) := by
+    exact_mod_cast hu.symm
+  have hdCast : (d : ℤ) = (u : ℤ) + (v : ℤ) := by
+    exact_mod_cast hv.symm
+  have hmuCast :
+      ((c - m * u : ℕ) : ℤ) = (c : ℤ) - (m : ℤ) * (u : ℤ) := by
+    rw [Nat.cast_sub hmu]
+    push_cast
+    ring
+  have hmdCast :
+      ((c - m * d : ℕ) : ℤ) = (c : ℤ) - (m : ℤ) * (d : ℤ) := by
+    rw [Nat.cast_sub hmd]
+    push_cast
+    ring
+  have hLeftZ :
+      (n : ℤ) < (xLo : ℤ) * ((c : ℤ) + 1) := by
+    exact_mod_cast hLeft
+  have hRightZ :
+      (n : ℤ) <
+        (xHi : ℤ) * (((c - m * d : ℕ) : ℤ) + 1) := by
+    exact_mod_cast hRight
+  have hLeftPos :
+      0 < (xLo : ℤ) * ((c : ℤ) + 1) - (n : ℤ) := by
+    linarith
+  have hRightPos :
+      0 < (xHi : ℤ) * (((c - m * d : ℕ) : ℤ) + 1) - (n : ℤ) := by
+    linarith
+  have hIdentity :
+      (d : ℤ) *
+          ((x : ℤ) *
+              ((c : ℤ) - (m : ℤ) * (u : ℤ) + 1) -
+            (n : ℤ)) =
+        (v : ℤ) *
+            ((xLo : ℤ) * ((c : ℤ) + 1) - (n : ℤ)) +
+          (u : ℤ) *
+            ((xHi : ℤ) *
+                ((c : ℤ) - (m : ℤ) * (d : ℤ) + 1) -
+              (n : ℤ)) +
+          (d : ℤ) * (m : ℤ) * (u : ℤ) * (v : ℤ) := by
+    rw [hxCast, hxHiCast, hdCast, hmuCast, hmdCast]
+    ring
+  have hEndTermsPos :
+      0 <
+        (v : ℤ) *
+            ((xLo : ℤ) * ((c : ℤ) + 1) - (n : ℤ)) +
+          (u : ℤ) *
+            ((xHi : ℤ) *
+                ((c : ℤ) - (m : ℤ) * (d : ℤ) + 1) -
+              (n : ℤ)) := by
+    by_cases hu0 : u = 0
+    · have hvPos : 0 < (v : ℤ) := by
+        have hvNat : 0 < v := by omega
+        exact_mod_cast hvNat
+      have hmul := mul_pos hvPos hLeftPos
+      have hnonneg :
+          0 ≤ (u : ℤ) *
+            ((xHi : ℤ) *
+                ((c : ℤ) - (m : ℤ) * (d : ℤ) + 1) -
+              (n : ℤ)) := by positivity
+      nlinarith
+    · have huPos : 0 < (u : ℤ) := by
+        have huNat : 0 < u := by omega
+        exact_mod_cast huNat
+      have hmul := mul_pos huPos hRightPos
+      have hnonneg :
+          0 ≤ (v : ℤ) *
+            ((xLo : ℤ) * ((c : ℤ) + 1) - (n : ℤ)) := by positivity
+      nlinarith
+  have hconcavity :
+      0 ≤ (d : ℤ) * (m : ℤ) * (u : ℤ) * (v : ℤ) := by
+    positivity
+  have hscaled :
+      0 < (d : ℤ) *
+        ((x : ℤ) *
+            ((c : ℤ) - (m : ℤ) * (u : ℤ) + 1) -
+          (n : ℤ)) := by
+    rw [hIdentity]
+    linarith
+  have hproduct :
+      (n : ℤ) <
+        (x : ℤ) *
+          ((c : ℤ) - (m : ℤ) * (u : ℤ) + 1) := by
+    have hdposZ : 0 < (d : ℤ) := by exact_mod_cast hdpos
+    nlinarith
+  have hproductNat :
+      n < x * (c - m * u + 1) := by
+    have hlineCast :
+        ((c - m * u + 1 : ℕ) : ℤ) =
+          (c : ℤ) - (m : ℤ) * (u : ℤ) + 1 := by
+      rw [Nat.cast_add, Nat.cast_sub hmu]
+      push_cast
+      ring
+    have hprodCast :
+        ((x * (c - m * u + 1) : ℕ) : ℤ) =
+          (x : ℤ) * ((c : ℤ) - (m : ℤ) * (u : ℤ) + 1) := by
+      rw [Nat.cast_mul, hlineCast]
+    exact_mod_cast (by simpa [hprodCast] using hproduct)
+  by_contra hnot
+  have hxpos : 0 < x := by omega
+  have hbad : c - m * u + 1 ≤ n / x := by omega
+  have hmul := (Nat.le_div_iff_mul_le hxpos).1 hbad
+  have hmul' : x * (c - m * u + 1) ≤ n := by
+    simpa [Nat.mul_comm] using hmul
+  omega
+
+private theorem weightedTop_div_le_descending_affine_of_endpoint_bounds
+    (n xLo xHi x m c : ℕ)
+    (hxLo : 0 < xLo) (hx : xLo ≤ x) (hxHi : x ≤ xHi)
+    (hmd : m * (xHi - xLo) ≤ c)
+    (hLeft : n < xLo * (c + 1))
+    (hRight : n < xHi * (c - m * (xHi - xLo) + 1)) :
+    n / x ≤ c - m * (x - xLo) := by
+  by_cases hEq : xLo = xHi
+  · subst xHi
+    have hxEq : x = xLo := by omega
+    subst x
+    have hcut : n / xLo < c + 1 := by
+      by_contra hbad
+      have hle : c + 1 ≤ n / xLo := by omega
+      have hmul := (Nat.le_div_iff_mul_le hxLo).1 hle
+      have hmul' : xLo * (c + 1) ≤ n := by
+        simpa [Nat.mul_comm] using hmul
+      omega
+    omega
+  · exact weightedTop_div_le_descending_affine_strict
+      n xLo xHi x m c hxLo (by omega) hx hxHi hmd hLeft hRight
+
+/--
+The first tangent upper boundary of the top-node band is a decreasing affine
+line from x5 to the old-state endpoint.
 -/
 theorem weightedTop_div_le_oldTangent
     (n a2 x5 x2 y5 y2 x : ℕ)
     (hx5 : 0 < x5) (hx5x2 : x5 ≤ x2)
-    (hy2y5 : y2 ≤ y5)
+    (hOldEndpoint : y2 + a2 * (x2 - x5) ≤ y5)
     (hq5 : n < x5 * (y5 + 1))
     (hq2 : n < x2 * (y2 + 1))
     (hx : x5 ≤ x) (hx' : x ≤ x2) :
-    n / x ≤ a2 * (x5 - x) + y5 := by
-  apply weightedTop_div_le_affine_of_endpoint_bounds n x5 x2 x a2 y5
-    hx5 hx hx'
-  · have hle :
-        y5 + 1 ≤ a2 * (x2 - x5) + y5 + 1 := by omega
-    exact lt_of_lt_of_le hq5 (Nat.mul_le_mul_left x5 hle)
-  · have hle : y2 + 1 ≤ y5 + 1 := by omega
-    exact lt_of_lt_of_le hq2 (Nat.mul_le_mul_left x2 hle)
+    (n / x : ℕ) ≤ y5 - a2 * (x - x5) := by
+  have hmd : a2 * (x2 - x5) ≤ y5 := by omega
+  have hline : y2 ≤ y5 - a2 * (x2 - x5) := by omega
+  have hRight :
+      n < x2 * (y5 - a2 * (x2 - x5) + 1) :=
+    lt_of_lt_of_le hq2
+      (Nat.mul_le_mul_left x2 (Nat.add_le_add_right hline 1))
+  exact weightedTop_div_le_descending_affine_of_endpoint_bounds
+    n x5 x2 x a2 y5 hx5 hx hx' hmd hq5 hRight
 
-/--
-The second tangent upper boundary follows from one endpoint estimate.
-This is the remaining arithmetic endpoint that can be discharged from the
-successive-square-root definitions of x2 and x5.
--/
+/-- The second tangent upper boundary is an increasing affine tangent. -/
 theorem weightedTop_div_le_newTangent
     (n a1 x5 x2 y2 x : ℕ)
     (hx5 : 0 < x5) (hx5x2 : x5 ≤ x2)
@@ -3014,85 +3187,60 @@ theorem weightedTop_div_le_newTangent
   weightedTop_div_le_affine_of_endpoint_bounds n x5 x2 x a1 y2
     hx5 hx hx' hEndpoint hq2
 
-/--
-The endpoint estimate for the new tangent is forced by the two successive
-square-root cutoffs.  The strict upper square-root bound gives
-n < (a₂+1)x₅², while x₂ ≥ x₅ and y₂=floor(n/x₂) then give
-y₂+1 ≤ (a₂+1)x₅.
--/
-theorem weightedTop_newTangent_endpoint_of_sqrt
-    (n a2 x2 x5 y2 : ℕ)
+/-- The old tangent's endpoint comparison follows from the square-root state. -/
+theorem weightedTop_oldTangent_endpoint_of_sqrt
+    (n a2 x2 x5 y2 y5 : ℕ)
     (ha2 : 0 < a2)
     (hx2 : x2 = Nat.sqrt (n / a2))
     (hx5 : x5 = Nat.sqrt (n / (a2 + 1)) + 1)
     (hy2 : y2 = n / x2)
+    (hy5 : y5 = n / x5)
     (hx5x2 : x5 ≤ x2) :
-    n < x5 * ((a2 + 1) * (x2 - x5) + y2 + 1) := by
-  have ha1 : 0 < a2 + 1 := by omega
+    y2 + a2 * (x2 - x5) ≤ y5 := by
   have hx5pos : 0 < x5 := by rw [hx5]; omega
   have hx2pos : 0 < x2 := lt_of_lt_of_le hx5pos hx5x2
-  have hroot :
-      n / (a2 + 1) < x5 * x5 := by
-    rw [hx5]
-    exact Nat.lt_succ_sqrt _
-  have hdiv :
-      n < (a2 + 1) * (n / (a2 + 1) + 1) :=
-    Nat.lt_mul_div_succ n ha1
-  have hrootBound :
-      n / (a2 + 1) + 1 ≤ x5 * x5 := by omega
-  have hrootN :
-      n < (a2 + 1) * x5 ^ 2 := by
+  have hroot : x2 * x2 ≤ n / a2 := by
+    rw [hx2]
+    exact Nat.sqrt_le' _
+  have hdiv : (n / a2) * a2 ≤ n := Nat.div_mul_le_self n a2
+  have hsq : a2 * x2 * x2 ≤ n := by
     calc
-      n < (a2 + 1) * (n / (a2 + 1) + 1) := hdiv
-      _ ≤ (a2 + 1) * (x5 * x5) :=
-        Nat.mul_le_mul_left (a2 + 1) hrootBound
-      _ = (a2 + 1) * x5 ^ 2 := by simp [pow_two]
-  have hq2 : n < x2 * (y2 + 1) := by
-    rw [hy2]
-    exact Nat.lt_mul_div_succ n hx2pos
-  have hbound :
-      n < ((a2 + 1) * x5) * x2 := by
+      a2 * x2 * x2 = a2 * (x2 * x2) := by ring
+      _ ≤ a2 * (n / a2) := Nat.mul_le_mul_left a2 hroot
+      _ = (n / a2) * a2 := by omega
+      _ ≤ n := hdiv
+  have hquot : a2 * x2 ≤ n / x2 := by
+    apply (Nat.le_div_iff_mul_le hx2pos).2
     calc
-      n < (a2 + 1) * x5 ^ 2 := hrootN
-      _ = ((a2 + 1) * x5) * x5 := by
-        simp [pow_two, Nat.mul_assoc]
-      _ ≤ ((a2 + 1) * x5) * x2 :=
-        Nat.mul_le_mul_left ((a2 + 1) * x5) hx5x2
-  have hy2lt : y2 < (a2 + 1) * x5 := by
-    by_contra h
-    have hbad : (a2 + 1) * x5 ≤ n / x2 := by omega
-    have hmul := (Nat.le_div_iff_mul_le hx2pos).1 hbad
-    have hmul' : ((a2 + 1) * x5) * x2 ≤ n := by
-      simpa [Nat.mul_comm] using hmul
-    omega
-  have hy2Bound : y2 + 1 ≤ (a2 + 1) * x5 := by omega
-  have hd : x5 + (x2 - x5) = x2 :=
-    Nat.add_sub_of_le hx5x2
-  have hcrossZ :
-      (x2 : ℤ) * ((y2 : ℤ) + 1) ≤
-        (x5 : ℤ) *
-          (((a2 + 1 : ℕ) : ℤ) * ((x2 - x5 : ℕ) : ℤ) +
-            (y2 : ℤ) + 1) := by
-    have hdZ : (x2 : ℤ) =
-        (x5 : ℤ) + ((x2 - x5 : ℕ) : ℤ) := by
-      exact_mod_cast hd
-    have hgapZ : (0 : ℤ) ≤
-        ((a2 + 1 : ℕ) : ℤ) * (x5 : ℤ) - ((y2 : ℤ) + 1) := by
-      exact_mod_cast (show y2 + 1 ≤ (a2 + 1) * x5 by omega)
-    have hnonneg :
-        0 ≤ ((x2 - x5 : ℕ) : ℤ) *
-          (((a2 + 1 : ℕ) : ℤ) * (x5 : ℤ) - ((y2 : ℤ) + 1)) :=
-      mul_nonneg (by positivity) hgapZ
-    nlinarith
-  have hcross :
-      x2 * (y2 + 1) ≤ x5 * ((a2 + 1) * (x2 - x5) + y2 + 1) := by
-    exact_mod_cast hcrossZ
-  exact lt_of_lt_of_le hq2 hcross
+      (a2 * x2) * x2 = a2 * x2 * x2 := by ring
+      _ ≤ n := hsq
+  have hya : a2 * x5 ≤ y2 := by
+    calc
+      a2 * x5 ≤ a2 * x2 := Nat.mul_le_mul_left a2 hx5x2
+      _ ≤ n / x2 := hquot
+      _ = y2 := by rw [hy2]
+  let d := x2 - x5
+  have hd : x5 + d = x2 := by
+    dsimp [d]
+    exact Nat.add_sub_of_le hx5x2
+  have hmul : x5 * a2 * d ≤ d * y2 := by
+    have h := Nat.mul_le_mul_right d hya
+    simpa [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using h
+  have hxy2 : x2 * y2 ≤ n := by
+    have h := Nat.div_mul_le_self n x2
+    simpa [hy2, Nat.mul_comm] using h
+  have hprod : x5 * (y2 + a2 * d) ≤ n := by
+    calc
+      x5 * (y2 + a2 * d) = x5 * y2 + x5 * a2 * d := by ring
+      _ ≤ x5 * y2 + d * y2 := Nat.add_le_add_left hmul _
+      _ = x2 * y2 := by rw [← hd]; ring
+      _ ≤ n := hxy2
+  have hquot5 : y2 + a2 * d ≤ n / x5 := by
+    apply (Nat.le_div_iff_mul_le hx5pos).2
+    simpa [Nat.mul_comm] using hprod
+  simpa [d, hy5] using hquot5
 
-/--
-Both tangent upper bounds are therefore available from the successive
-quotient-square-root state, without carrying separate geometric hypotheses.
--/
+/-- Both tangent upper bounds follow from the successive quotient-root state. -/
 theorem weightedTop_tangent_upper_bounds_of_sqrt
     (n a2 x2 y2 x5 y5 : ℕ)
     (ha2 : 0 < a2)
@@ -3102,21 +3250,13 @@ theorem weightedTop_tangent_upper_bounds_of_sqrt
     (hy5 : y5 = n / x5)
     (hx5x2 : x5 ≤ x2)
     (x : ℕ) (hx : x5 ≤ x) (hx' : x ≤ x2) :
-    n / x ≤ a2 * (x5 - x) + y5 ∧
+    (n / x : ℕ) ≤ y5 - a2 * (x - x5) ∧
       n / x ≤ (a2 + 1) * (x2 - x) + y2 := by
   have hx5pos : 0 < x5 := by rw [hx5]; omega
   have hx2pos : 0 < x2 := lt_of_lt_of_le hx5pos hx5x2
-  have hy2y5 : y2 ≤ y5 := by
-    have hquot := Nat.div_mul_le_self n x2
-    have hprod : x5 * y2 ≤ n := by
-      have hle : x5 * y2 ≤ x2 * y2 :=
-        Nat.mul_le_mul_right y2 hx5x2
-      have hdiv : x2 * y2 ≤ n := by
-        simpa [hy2, Nat.mul_comm] using hquot
-      exact le_trans hle hdiv
-    have hle : y2 ≤ n / x5 :=
-      (Nat.le_div_iff_mul_le hx5pos).2 hprod
-    simpa [hy5] using hle
+  have hOldEndpoint :=
+    weightedTop_oldTangent_endpoint_of_sqrt n a2 x2 x5 y2 y5
+      ha2 hx2 hx5 hy2 hy5 hx5x2
   have hq5 : n < x5 * (y5 + 1) := by
     rw [hy5]
     exact Nat.lt_mul_div_succ n hx5pos
@@ -3125,7 +3265,7 @@ theorem weightedTop_tangent_upper_bounds_of_sqrt
     exact Nat.lt_mul_div_succ n hx2pos
   refine ⟨?_, ?_⟩
   · exact weightedTop_div_le_oldTangent n a2 x5 x2 y5 y2 x
-      hx5pos hx5x2 hy2y5 hq5 hq2 hx hx'
+      hx5pos hx5x2 hOldEndpoint hq5 hq2 hx hx'
   · have hEndpoint :=
       weightedTop_newTangent_endpoint_of_sqrt n a2 x2 x5 y2
         ha2 hx2 hx5 hy2 hx5x2
