@@ -5920,6 +5920,83 @@ The first original-coordinate strip of the top polygon, represented in
 integer product coordinates.  The y-box is only a finite ambient box; the
 filter records the two tangent-line boundaries.
 -/
+/--
+When the first crossing is the degenerate endpoint d₄=x₄=x₅−1 and the
+SR node has zero height, the top moment formula is just the first polygon
+strip.  Its missing final column is empty.
+-/
+theorem weightedTopM_eq_firstStrip_of_degenerateFirstCut
+    (n xMin c2 a2 c4 c5 x5 : ℕ)
+    (hxMin : 0 < xMin)
+    (hxMinX5 : xMin < x5)
+    (hd4 : c4 - c2 = x5 - 1)
+    (hd5 : c5 - c2 = x5)
+    (hbase4 : ∀ x ∈ Finset.Icc xMin (c4 - c2 - 1),
+      a2 * x ≤ c2) :
+    weightedTopM n xMin c2 a2 c4 c5 x5 =
+      ∑ x ∈ Finset.Icc xMin (x5 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c4 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  let L0 : ℕ := x5 - 1 - xMin
+  let d : ℕ := x5 - xMin
+  let S4 : ℕ → ℤ := fun x =>
+    ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+        (c2 - a2 * x + (c4 - c2 - x)),
+      ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))
+  have hL0 : xMin + L0 = x5 - 1 := by
+    dsimp [L0]
+    omega
+  have hEnd0 : xMin + L0 - 1 = x5 - 2 := by omega
+  have hbase0 :
+      ∀ x ∈ Finset.Icc (xMin + 0) (xMin + 0 + L0 - 1),
+        a2 * x ≤ c2 := by
+    intro x hx
+    apply hbase4 x
+    simpa [hd4, hEnd0] using hx
+  have h0 := weightedTop_triSum_eq_productStrip n xMin c2 a2 L0 0
+    (by simpa using hxMin) hbase0
+  have h0' :
+      triSum L0 0 (fun u v => weightedTopPoint n xMin c2 a2 u v) =
+        ∑ x ∈ Finset.Icc xMin (x5 - 2), S4 x := by
+    simpa [S4, L0, hL0, hEnd0] using h0
+  have h1zero :
+      triSum (c4 - c2 - x5) d
+        (fun u v => weightedTopPoint n xMin c2 a2 u v) = 0 := by
+    simp [hd4, triSum]
+  have h2zero :
+      triSum (c5 - c2 - x5) d
+        (fun u v => weightedTopPoint n xMin c2 a2 u v) = 0 := by
+    simp [hd5, triSum]
+  have hM :
+      weightedTopM n xMin c2 a2 c4 c5 x5 =
+        triSum L0 0
+          (fun u v => weightedTopPoint n xMin c2 a2 u v) := by
+    rw [weightedTopM_eq_signed_triMomentSums]
+    simp [L0, d, hd4, hd5, triSum]
+  have hEndCol :
+      S4 (x5 - 1) = 0 := by
+    have hgap : c4 - c2 - (x5 - 1) = 0 := by omega
+    have hEmpty :
+        Finset.Icc
+          (c2 - a2 * (x5 - 1) + 1)
+          (c2 - a2 * (x5 - 1) +
+            (c4 - c2 - (x5 - 1))) = ∅ := by
+      rw [hgap]
+      ext y
+      simp
+      omega
+    simp [S4, hEmpty]
+  calc
+    weightedTopM n xMin c2 a2 c4 c5 x5 =
+        triSum L0 0
+          (fun u v => weightedTopPoint n xMin c2 a2 u v) := hM
+    _ = ∑ x ∈ Finset.Icc xMin (x5 - 2), S4 x := h0'
+    _ = ∑ x ∈ Finset.Icc xMin (x5 - 1), S4 x :=
+      weightedTop_sum_Icc_add_last xMin (x5 - 1)
+        (by omega) (by omega) S4 hEndCol
+
 def weightedTopMFirstProductStrip
     (xMin x5 a2 c2 c4 : ℕ) : Finset (ℤ × ℤ) :=
   ((Finset.Icc (xMin : ℤ) ((x5 : ℤ) - 1)) ×ˢ
