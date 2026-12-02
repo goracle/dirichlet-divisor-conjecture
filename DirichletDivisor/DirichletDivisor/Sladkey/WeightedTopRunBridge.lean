@@ -5,6 +5,7 @@ import DirichletDivisor.Sladkey.RootBox
 import DirichletDivisor.Sladkey.SurvHexLoopRoots
 import DirichletDivisor.Sladkey.SurvHexLoopRootSpan
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
+import DirichletDivisor.Sladkey.TreeSpan3Root
 
 set_option linter.style.whitespace false
 
@@ -399,6 +400,113 @@ theorem weightedRun_zeroLengthSpines
     · intro j hj
       have hj0 : j = 0 := by omega
       simpa [hj0] using hq
+
+
+/--
+An emitted root in the small initial segment is exactly a RootData object
+for the source tree-span induction.  This packages the integer loop
+coordinates directly; the only inequalities used are the root-size bound
+and the small-index gap already proved for the Python root formulas.
+-/
+theorem rootLoop_rootData_of_small
+    (n s : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3)
+    (htLarge : 1562500000000 ≤ t)
+    (hs : 1 ≤ s)
+    (hsSmall : (s : ℝ) ≤ (9 : ℝ) / 10000000 * t) :
+    RootData n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  have ht : 0 < t := by linarith
+  have hsSmall3 :
+      (s : ℝ) ^ 3 ≤ ((9 : ℝ) / 10000000 * t) ^ 3 :=
+    pow_le_pow_left₀ (by positivity) hsSmall 3
+  have hsnR : (s : ℝ) * (s : ℝ) * ((s : ℝ) + 1) ≤ (n : ℝ) := by
+    calc
+      (s : ℝ) * (s : ℝ) * ((s : ℝ) + 1) =
+          (s : ℝ) ^ 2 * ((s : ℝ) + 1) := by ring
+      _ ≤ (s : ℝ) ^ 2 * (2 * (s : ℝ)) := by
+        apply mul_le_mul_of_nonneg_left
+        · linarith
+        · positivity
+      _ = 2 * (s : ℝ) ^ 3 := by ring
+      _ ≤ 2 * ((9 : ℝ) / 10000000 * t) ^ 3 :=
+        mul_le_mul_of_nonneg_left hsSmall3 (by norm_num)
+      _ = (2 * ((9 : ℝ) / 10000000) ^ 3) * t ^ 3 := by ring
+      _ ≤ 1 * t ^ 3 := by
+        exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      _ = (n : ℝ) := by rw [hn]
+  have hsn : s * s * (s + 1) ≤ n := by
+    exact_mod_cast hsnR
+  have hst : (s : ℝ) + 1 ≤ t / 10000 := by
+    have hmargin :
+        (9 : ℝ) / 10000000 * t + 1 ≤ t / 10000 := by
+      nlinarith [htLarge]
+    exact (add_le_add_right hsSmall 1).trans hmargin
+  have hDim := rootLoop_dimensions_of_small n s t hn ht hs hsSmall
+  have hsize := root_size n s hs hsn
+  have hX2pos : 0 < rootLoopX2 n s := by
+    unfold rootLoopX2
+    exact lt_of_lt_of_le (by omega) hsize.2
+  refine ⟨s, rootLoopW n s, rootLoopH n s, rootLoopC1 n s,
+    rootLoopC2 n s, rootLoopY5 n s, rootLoopX2 n s, rootLoopY2 n s,
+    t, ?_⟩
+  refine ⟨hs, by linarith, hn, hst, rfl, hX2pos, rfl, rfl, rfl, rfl,
+    hDim.2.2.1, hDim.2.2.2, ?_, ?_, hsn, rfl⟩
+  · omega
+  · omega
+
+/--
+The actual weighted top-loop root has the TreeSpan3 certificate used by
+the existing two-spine induction.  The hypotheses are precisely the
+small-prefix scale conditions used in the source lower-bound argument.
+-/
+theorem rootLoop_treeSpan3_of_small
+    (n s fuel : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3)
+    (htLarge : 1562500000000 ≤ t)
+    (hs : 1 ≤ s)
+    (hsSmall : (s : ℝ) ≤ (9 : ℝ) / 10000000 * t) :
+    TreeSpan3 n 10 fuel Kind.root
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  have hcube :
+      (1562500000000 : ℝ) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by norm_num) htLarge 3
+  have hnLargeR : (1000000 : ℝ) ≤ (n : ℝ) := by
+    rw [hn]
+    exact le_trans (by norm_num) hcube
+  have hnLarge : 1000000 ≤ n := by
+    exact_mod_cast hnLargeR
+  have hRoot := rootLoop_rootData_of_small n s t hn htLarge hs hsSmall
+  exact treeSpan3_root n 10 (by norm_num) hnLarge
+    (mkRoot s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)) hRoot fuel
+
+/-- The span-law TreeSpan required by the global fallback estimate follows
+from the same concrete weighted-loop root data. -/
+theorem rootLoop_treeSpan_of_small
+    (n s fuel : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3)
+    (htLarge : 1562500000000 ≤ t)
+    (hs : 1 ≤ s)
+    (hsSmall : (s : ℝ) ≤ (9 : ℝ) / 10000000 * t) :
+    TreeSpan n 10 fuel
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  have hcube :
+      (1562500000000 : ℝ) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by norm_num) htLarge 3
+  have hnLargeR : (1000000 : ℝ) ≤ (n : ℝ) := by
+    rw [hn]
+    exact le_trans (by norm_num) hcube
+  have hnLarge : 1000000 ≤ n := by
+    exact_mod_cast hnLargeR
+  have hRoot := rootLoop_rootData_of_small n s t hn htLarge hs hsSmall
+  exact treeSpan_root n 10 (by norm_num) hnLarge
+    (mkRoot s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)) hRoot fuel
+
 
 end Sladkey
 end DirichletDivisor
