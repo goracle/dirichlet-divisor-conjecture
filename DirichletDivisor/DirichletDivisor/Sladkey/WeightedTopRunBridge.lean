@@ -1437,75 +1437,136 @@ theorem mkRoot_weightedHKA_sharp
             ((mkRoot s w h c1 c2).F.q : ℝ)) := by ring
   exact ⟨hKp, hDepthP, hKq, hDepthQ⟩
 
+/-- A single Type-valued package for the witnesses in RootData.
+Packing the witnesses once avoids a long chain of nested Classical.choose_spec
+reductions when constructing data from the proposition. -/
+private structure RootDataPackage (n : ℕ) (N0 : Node) where
+  s : ℕ
+  w : ℕ
+  h : ℕ
+  c1 : ℕ
+  c2 : ℕ
+  Y5 : ℕ
+  X2 : ℕ
+  Y2 : ℕ
+  t : ℝ
+  hs : 1 ≤ s
+  ht : 6 ≤ t
+  ht3 : (n : ℝ) = t ^ 3
+  hst : (s : ℝ) + 1 ≤ t / 10000
+  hX2 : X2 = Nat.sqrt (n / s)
+  hX2pos : 0 < X2
+  hY2 : Y2 = n / X2
+  hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1)
+  hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5
+  hC2 : c2 = s * X2 + Y2
+  hW : (w : ℤ) = ((s : ℤ) + 1) * (X2 : ℤ) + (Y2 : ℤ) -
+    (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ))
+  hH : (h : ℕ) = h
+  hH' : (h : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
+    ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ))
+  hw0 : 1 ≤ w
+  hh0 : 1 ≤ h
+  hsn : s * s * (s + 1) ≤ n
+  hN : N0 = mkRoot s w h c1 c2
+
+private theorem rootDataPackage_nonempty
+    (n : ℕ) (N0 : Node) (hRoot : RootData n N0) :
+    Nonempty (RootDataPackage n N0) := by
+  rcases hRoot with
+    ⟨s, w, h, c1, c2, Y5, X2, Y2, t,
+      hs, ht, ht3, hst, hX2, hX2pos, hY2, hY5,
+      hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
+  exact ⟨{
+    s := s
+    w := w
+    h := h
+    c1 := c1
+    c2 := c2
+    Y5 := Y5
+    X2 := X2
+    Y2 := Y2
+    t := t
+    hs := hs
+    ht := ht
+    ht3 := ht3
+    hst := hst
+    hX2 := hX2
+    hX2pos := hX2pos
+    hY2 := hY2
+    hY5 := hY5
+    hC1 := hC1
+    hC2 := hC2
+    hW := hW
+    hH' := hH
+    hw0 := hw0
+    hh0 := hh0
+    hsn := hsn
+    hN := hN
+  }⟩
+
 /--
 Every root described by RootData carries actual weighted node data:
 the invariant, both length-zero source spines, root entry bounds, post-strip
 boxes, and the sharp HKA estimates.
 -/
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 4000000 in
 noncomputable def weightedRunNodeData_of_rootData
     (n C : ℕ) (N : Node) (hRoot : RootData n N) :
     WeightedRunNodeData n C N := by
   classical
-  let s : ℕ := Classical.choose hRoot
-  have hRoot1 : ∃ (w : ℕ) (h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ),
-      1 ≤ s ∧ 6 ≤ t ∧ (n : ℝ) = t ^ 3 ∧
-        (s : ℝ) + 1 ≤ t / 10000 ∧ X2 = Nat.sqrt (n / s) ∧
-        0 < X2 ∧ Y2 = n / X2 ∧
-        Y5 = n / (Nat.sqrt (n / (s + 1)) + 1) ∧
-        c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5 ∧
-        c2 = s * X2 + Y2 ∧
-        (w : ℤ) = ((s : ℤ) + 1) * (X2 : ℤ) + (Y2 : ℤ) -
-          (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ)) ∧
-        (h : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
-          ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ)) ∧
-        1 ≤ w ∧ 1 ≤ h ∧ s * s * (s + 1) ≤ n ∧
-        N = mkRoot s w h c1 c2 := by
-    exact Classical.choose_spec hRoot
-  let w : ℕ := Classical.choose hRoot1
-  have hRoot2 := Classical.choose_spec hRoot1
-  let h : ℕ := Classical.choose hRoot2
-  have hRoot3 := Classical.choose_spec hRoot2
-  let c1 : ℕ := Classical.choose hRoot3
-  have hRoot4 := Classical.choose_spec hRoot3
-  let c2 : ℕ := Classical.choose hRoot4
-  have hRoot5 := Classical.choose_spec hRoot4
-  let Y5 : ℕ := Classical.choose hRoot5
-  have hRoot6 := Classical.choose_spec hRoot5
-  let X2 : ℕ := Classical.choose hRoot6
-  have hRoot7 := Classical.choose_spec hRoot6
-  let Y2 : ℕ := Classical.choose hRoot7
-  have hRoot8 := Classical.choose_spec hRoot7
-  let t : ℝ := Classical.choose hRoot8
-  have hData := Classical.choose_spec hRoot8
-  rcases hData with
-    ⟨hs, ht, ht3, hst, hX2, hX2pos, hY2, hY5,
-      hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
-  have hN' : N = mkRoot s w h c1 c2 := by
-    simpa [w, h, c1, c2] using hN
+  let d : RootDataPackage n N :=
+    Classical.choice (rootDataPackage_nonempty n N hRoot)
+  let s : ℕ := d.s
+  let w : ℕ := d.w
+  let h : ℕ := d.h
+  let c1 : ℕ := d.c1
+  let c2 : ℕ := d.c2
+  let Y5 : ℕ := d.Y5
+  let X2 : ℕ := d.X2
+  let Y2 : ℕ := d.Y2
+  let t : ℝ := d.t
+  have hs : 1 ≤ s := d.hs
+  have ht : 6 ≤ t := d.ht
+  have ht3 : (n : ℝ) = t ^ 3 := d.ht3
+  have hst : (s : ℝ) + 1 ≤ t / 10000 := d.hst
+  have hX2 : X2 = Nat.sqrt (n / s) := d.hX2
+  have hX2pos : 0 < X2 := d.hX2pos
+  have hY2 : Y2 = n / X2 := d.hY2
+  have hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1) := d.hY5
+  have hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5 := d.hC1
+  have hC2 : c2 = s * X2 + Y2 := d.hC2
+  have hW : (w : ℤ) = ((s : ℤ) + 1) * (X2 : ℤ) + (Y2 : ℤ) -
+    (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ)) := d.hW
+  have hH : (h : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
+    ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ)) := d.hH'
+  have hw0 : 1 ≤ w := d.hw0
+  have hh0 : 1 ≤ h := d.hh0
+  have hsn : s * s * (s + 1) ≤ n := d.hsn
+  have hN' : N = mkRoot s w h c1 c2 := d.hN
   rw [hN']
   let N0 : Node := mkRoot s w h c1 c2
   have hOff : OffInv n N0 := by
-    simpa [N0] using
-      (offInv_mkRoot n s w h c1 c2 X2 Y2
-        (Nat.sqrt (n / (s + 1)) + 1) Y5 hs (by omega)
-        hY5 hC1 hX2pos hY2 hC2)
+    change OffInv n (mkRoot s w h c1 c2)
+    exact offInv_mkRoot n s w h c1 c2 X2 Y2
+      (Nat.sqrt (n / (s + 1)) + 1) Y5 hs (by omega)
+      hY5 hC1 hX2pos hY2 hC2
   have hBox : BoxAt n N0 := by
-    simpa [N0] using
-      (root_boxAt n s w h c1 c2 Y5 X2 Y2
-        hs hsn hX2 hX2pos hY2 hC1 hW)
+    change BoxAt n (mkRoot s w h c1 c2)
+    exact root_boxAt n s w h c1 c2 Y5 X2 Y2
+      hs hsn hX2 hX2pos hY2 hC1 hW
   have hBox' : BoxAt' n N0 := by
-    simpa [N0] using
-      (root_boxAt' n s w h c1 c2 Y5 X2 Y2
-        hs hsn hY5 hH hC2)
+    change BoxAt' n (mkRoot s w h c1 c2)
+    exact root_boxAt' n s w h c1 c2 Y5 X2 Y2
+      hs hsn hY5 hH hC2
   have hInv : WeightedRunInvariant n N0 := by
     refine ⟨?_, ?_, hOff, hBox, hBox', ?_, ?_⟩
     · rw [mkRoot_p]
       omega
     · rw [mkRoot_q]
       omega
-    · simpa [w] using hw0
-    · simpa [h] using hh0
+    · exact Nat.succ_le_iff.mp hw0
+    · exact Nat.succ_le_iff.mp hh0
   let A : ℕ → Node := fun _ => N0
   have hLeftSpine : IsLeftSpine n A 0 := by
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -1538,8 +1599,8 @@ noncomputable def weightedRunNodeData_of_rootData
     n s w h c1 c2 t hs htPos ht3 hst
   have hEpsLeft : eps1 n N0 ≤ 13 / 2 := by
     have h2 : eps1 n N0 ≤ 2 := by
-      simpa [N0] using
-        (root_eps1_le_of_rootSize n s w h c1 c2 Y5 hs hsn hY5 hC1)
+      change eps1 n (mkRoot s w h c1 c2) ≤ 2
+      exact root_eps1_le_of_rootSize n s w h c1 c2 Y5 hs hsn hY5 hC1
     linarith
   have hOffsetLeft : -3 < gOf n N0 := by
     change (-3 : ℝ) < gOf n (mkRoot s w h c1 c2)
@@ -1547,9 +1608,9 @@ noncomputable def weightedRunNodeData_of_rootData
       (root_g_gt n s w h c1 c2 Y5 X2 Y2 hs hY5 hH hC2)
   have hEpsRight : eps2 n N0 ≤ 13 / 2 := by
     have h2 : eps2 n N0 ≤ 2 := by
-      simpa [N0] using
-        (root_eps2_le_of_rootSize n s w h c1 c2 X2 Y2
-          hs hsn hX2 hX2pos hY2 hC2)
+      change eps2 n (mkRoot s w h c1 c2) ≤ 2
+      exact root_eps2_le_of_rootSize n s w h c1 c2 X2 Y2
+        hs hsn hX2 hX2pos hY2 hC2
     linarith
   have hOffsetRight : -3 < gwOf n N0 := by
     change (-3 : ℝ) < gwOf n (mkRoot s w h c1 c2)
