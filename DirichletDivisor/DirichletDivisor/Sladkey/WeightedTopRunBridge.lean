@@ -1081,5 +1081,95 @@ theorem weightedRunCertificate_of_spineData
         exact weightedRunCertificate_branch_of_nodeData
           n C (fuel + 1) N L R (hData N hL hR) w hs hn hLeft hRight
 
+
+/-!
+## A concrete finite-fuel bound
+
+Each branch splits the dimensions so that the left child's width-plus-height
+is strictly below the parent's height, and the right child's width-plus-height
+is strictly below the parent's width.  This gives a uniform termination
+bound that does not depend on any HKA or span estimate.
+-/
+
+/-- A certified recursion tree remains certified when extra fuel is added. -/
+theorem weightedRunFuelBound_mono
+    (n C fuel₁ fuel₂ : ℕ) (N : Node)
+    (hle : fuel₁ ≤ fuel₂)
+    (hFuel : WeightedRunFuelBound n C fuel₁ N) :
+    WeightedRunFuelBound n C fuel₂ N := by
+  induction fuel₂ generalizing fuel₁ N with
+  | zero =>
+      have hEq : fuel₁ = 0 := by omega
+      subst fuel₁
+      exact hFuel
+  | succ fuel₂ ih =>
+      cases fuel₁ with
+      | zero =>
+          rcases hFuel with ⟨k, w, hLeaf⟩
+          rcases hs : step n C N with ⟨k', w'⟩ | ⟨w', L, R⟩
+          · simp [WeightedRunFuelBound, hs]
+          · rw [hs] at hLeaf
+            cases hLeaf
+      | succ fuel₁ =>
+          have hle' : fuel₁ ≤ fuel₂ := by omega
+          rcases hs : step n C N with ⟨k, w⟩ | ⟨w, L, R⟩
+          · simp [WeightedRunFuelBound, hs]
+          · simp only [WeightedRunFuelBound, hs] at hFuel ⊢
+            exact ⟨ih hle' hFuel.1, ih hle' hFuel.2⟩
+
+/-- Every node has a finite weighted-run recursion tree; the sum of its two
+rectangle dimensions plus one is sufficient fuel. -/
+theorem weightedRunFuelBound_of_dimensions
+    (n C : ℕ) :
+    ∀ N : Node,
+      WeightedRunFuelBound n C (N.w + N.h + 1) N := by
+  have hStrong :
+      ∀ m : ℕ, ∀ N : Node, N.w + N.h = m →
+        WeightedRunFuelBound n C (m + 1) N := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | h m ih =>
+        intro N hmeasure
+        rcases hs : step n C N with ⟨k, w⟩ | ⟨w, L, R⟩
+        · simp [WeightedRunFuelBound, hs]
+        · obtain ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w,
+              hu4raw, hV4, hV5⟩ :=
+            step_branch_splitCoordinates n C N L R w hs
+          have hChildren :=
+            step_branch_children_of_coordinates n C N L R w
+              u4 v4 v5 hs hu4raw hV4 hV5
+          have hPostW : (postStrip n N).w ≤ N.w :=
+            postStrip_w_le n N
+          have hPostH : (postStrip n N).h ≤ N.h :=
+            postStrip_h_le n N
+          have hLeftMeasure : L.w + L.h < m := by
+            rw [hChildren.1]
+            simp only [Node.child1]
+            rw [← hmeasure]
+            omega
+          have hRightMeasure : R.w + R.h < m := by
+            rw [hChildren.2]
+            simp only [Node.child2]
+            rw [← hmeasure]
+            omega
+          have hLeftSmall :=
+            ih (L.w + L.h) hLeftMeasure L rfl
+          have hRightSmall :=
+            ih (R.w + R.h) hRightMeasure R rfl
+          have hLeftFuel :
+              WeightedRunFuelBound n C m L :=
+            weightedRunFuelBound_mono n C
+              (L.w + L.h + 1) m L (by omega) hLeftSmall
+          have hRightFuel :
+              WeightedRunFuelBound n C m R :=
+            weightedRunFuelBound_mono n C
+              (R.w + R.h + 1) m R (by omega) hRightSmall
+          simpa [WeightedRunFuelBound, hs] using
+            (show WeightedRunFuelBound n C m L ∧
+              WeightedRunFuelBound n C m R from
+                ⟨hLeftFuel, hRightFuel⟩)
+  intro N
+  exact hStrong (N.w + N.h) N rfl
+
 end Sladkey
 end DirichletDivisor
