@@ -3941,14 +3941,16 @@ theorem weightedTop_crossingWindow_of_sqrt
       _ ≤ a2 * x4 + y4 := by omega
   have hC4lower : x4 ≤ c4 - c2 := by
     apply Nat.le_sub_of_add_le
-    rw [hC4form]
-    omega
+    calc
+      c2 + x4 ≤ (a2 * x4 + y4) + x4 :=
+        Nat.add_le_add_right hC2small x4
+      _ = c4 := by rw [hC4form]; ring
   have hC4leC5 : c4 ≤ c5 + 1 := by
     calc
       c4 = (a2 + 1) * x4 + y4 := hC4form
       _ ≤ (a2 + 1) * x4 + (y5 + a2 + 2) :=
         Nat.add_le_add_left hy4upper _
-      _ = c5 + 1 := by rw [hC5form, hx5eq]; omega
+      _ = c5 + 1 := by rw [hC5form, hx5eq]; ring
   have hcross4upper : c4 - c2 ≤ x2 + 1 := by
     have hC4upper : c4 ≤ c2 + x2 + 1 :=
       hC4leC5.trans (by omega)
