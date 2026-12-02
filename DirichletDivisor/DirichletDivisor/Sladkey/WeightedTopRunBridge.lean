@@ -84,6 +84,89 @@ from the exact one-step geometric partition and a certified SR recursion
 tree.  The remaining assumptions are precisely the crossing-window
 inequalities used by `weightedTopNodeStep_eq_of_sqrt`.
 -/
+/--
+The default cube-root start cutoff forces the next Farey numerator to lie
+well below the active square-root endpoint.  This is the quantitative input
+needed to control the one-column quotient drop in
+`weightedTop_crossingWindow_of_sqrt`.
+-/
+theorem weightedTop_x4Big_of_defaultCutoff
+    (n xMin a2 x4 : ℕ)
+    (hxMinDef : xMin = min (ceilCubeRoot (2 * n)) (Nat.sqrt n))
+    (hxMin4 : xMin < x4)
+    (hx4lt : x4 < Nat.sqrt n)
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1))) :
+    2 * (a2 + 1) < x4 := by
+  have hMinEq : xMin = ceilCubeRoot (2 * n) := by
+    by_cases hle : ceilCubeRoot (2 * n) ≤ Nat.sqrt n
+    · simp [hxMinDef, min_eq_left hle]
+    · have hright : Nat.sqrt n ≤ ceilCubeRoot (2 * n) :=
+        Nat.le_of_lt (lt_of_not_ge hle)
+      have hMinSqrt : xMin = Nat.sqrt n := by
+        simp [hxMinDef, min_eq_right hright]
+      rw [hMinSqrt] at hxMin4
+      omega
+  have hceilSpec := ceilCubeRoot_spec (2 * n)
+  have hCube : 2 * n ≤ (ceilCubeRoot (2 * n)) ^ 3 := by
+    omega
+  have hCubeStrict : 2 * n < x4 ^ 3 := by
+    have hlt : ceilCubeRoot (2 * n) < x4 := by
+      rw [← hMinEq]
+      exact hxMin4
+    have hpow : (ceilCubeRoot (2 * n)) ^ 3 < x4 ^ 3 := by
+      exact Nat.pow_lt_pow_left hlt (by norm_num)
+    exact lt_of_le_of_lt hCube hpow
+  have hx4pos : 0 < x4 := by omega
+  have hroot : x4 ^ 2 ≤ n / (a2 + 1) := by
+    rw [hx4root]
+    simpa [pow_two] using (Nat.sqrt_le' (n / (a2 + 1)))
+  have hprod : (a2 + 1) * x4 ^ 2 ≤ n := by
+    calc
+      (a2 + 1) * x4 ^ 2 ≤ (a2 + 1) * (n / (a2 + 1)) :=
+        Nat.mul_le_mul_left (a2 + 1) hroot
+      _ = (n / (a2 + 1)) * (a2 + 1) := Nat.mul_comm _ _
+      _ ≤ n := Nat.div_mul_le_self n (a2 + 1)
+  have htwice :
+      2 * ((a2 + 1) * x4 ^ 2) ≤ 2 * n :=
+    Nat.mul_le_mul_left 2 hprod
+  have hstrict : 2 * ((a2 + 1) * x4 ^ 2) < x4 ^ 3 :=
+    lt_of_le_of_lt htwice hCubeStrict
+  nlinarith
+
+/--
+For every active default top-loop state, the crossing window follows from
+the two consecutive square-root quotients and the default cube-root cutoff.
+The output deliberately retains the one-unit slack at the first crossing;
+the degenerate SR cases are handled separately.
+-/
+theorem weightedTop_crossingWindow_of_defaultCutoff
+    (n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5 : ℕ)
+    (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
+    (hxMinDef : xMin = min (ceilCubeRoot (2 * n)) (Nat.sqrt n))
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin < x4)
+    (hx4lt : x4 < Nat.sqrt n)
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
+    (hx5eq : x5 = x4 + 1)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5) :
+    x4 ≤ c4 - c2 ∧
+      c4 - c2 ≤ x2 + 1 ∧
+      x5 ≤ c5 - c2 ∧
+      c5 - c2 ≤ x2 ∧
+      y5 + a2 ≤ y4 ∧
+      y4 ≤ y5 + a2 + 2 := by
+  rcases hstate with ⟨ha2, hx2root, hy2, hC2form⟩
+  have hx4Big := weightedTop_x4Big_of_defaultCutoff
+    n xMin a2 x4 hxMinDef hxMin4 hx4lt hx4root
+  have hwindow := weightedTop_crossingWindow_of_sqrt
+    n a2 x2 y2 x4 y4 x5 y5 c2 c4 c5
+    ha2 hx4Big hx2root hx4root hx5eq hy2 hy4 hy5
+    hC2form hC4form hC5form
+  exact hwindow
+
 theorem weightedTopStepExact_of_sqrtState_certificate
     (n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5 : ℕ)
     (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
