@@ -373,5 +373,84 @@ theorem weightedEvaluateDefaultOperationCount_theta_of_DL
     linarith [hRun.2, hOuterLog]
 
 
+
+/--
+The complete default weighted evaluator has unconditional
+Theta(n^(1/3) log n) operation count.  The determinant lower bound required
+by the recursive fallback estimate is proved internally for the head roots;
+the remaining top-level work is O(t).
+-/
+theorem weightedEvaluateDefaultOperationCount_theta
+    (n : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3)
+    (htLarge : 1562500000000 ≤ t) :
+    ((3 / 10 : ℝ) * Real.sqrt (1 / 1250000 : ℝ) / 96) *
+        t * Real.log n ≤ weightedEvaluateDefaultOperationCount n ∧
+      weightedEvaluateDefaultOperationCount n ≤
+        ((77 / 3 : ℝ) +
+          (7 / 6 * (9.6 / ((1 / 10000 : ℝ) * Real.sqrt 7))) + 8) *
+            t * Real.log n := by
+  have ht : 0 < t := by linarith
+  have hRun := rootLoopWeightedOperationSum_theta n t hn htLarge
+  have hXmin :
+      (rootLoopXMin n : ℝ) ≤ 2 * t :=
+    rootLoopXMin_le_two_t n t hn (by linarith [htLarge])
+  have hn16 : 16 ≤ n := by
+    have hpow : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) (by linarith [htLarge]) 3
+    have hpowN : (16 : ℝ) ≤ (n : ℝ) := by
+      rw [hn]
+      nlinarith [hpow]
+    exact_mod_cast hpowN
+  have hR :
+      (rootLoopLastRoot n (rootLoopXMin n) : ℝ) ≤ t :=
+    rootLoopLastRoot_le_t n t hn ht hn16
+  have hTail :
+      (rootLoopX2 n (rootLoopLastRoot n (rootLoopXMin n) + 1) : ℝ) ≤
+        4 * t :=
+    rootLoopFinalS3Width_le_four_t n t hn htLarge
+  have ht6 : 6 ≤ t := by linarith [htLarge]
+  have hOuter :
+      (rootLoopXMin n : ℝ) +
+        (rootLoopLastRoot n (rootLoopXMin n) : ℝ) +
+        (rootLoopX2 n (rootLoopLastRoot n (rootLoopXMin n) + 1) : ℝ) + 6
+          ≤ 8 * t := by
+    linarith
+  have htSq : (1 : ℝ) ≤ t ^ 2 := by
+    nlinarith [htLarge]
+  have htCube : t ≤ t ^ 3 := by
+    have hmul := mul_le_mul_of_nonneg_left htSq ht.le
+    nlinarith [hmul]
+  have hn3R : (3 : ℝ) ≤ (n : ℝ) := by
+    rw [hn]
+    linarith [htLarge, htCube]
+  have hExp : Real.exp 1 ≤ 3 := by
+    have hx := Real.exp_one_lt_d9
+    linarith
+  have hlogn : 1 ≤ Real.log n := by
+    calc
+      (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
+      _ ≤ Real.log n :=
+        Real.log_le_log (Real.exp_pos 1) (hExp.trans hn3R)
+  have hOuterLog :
+      (rootLoopXMin n : ℝ) +
+        (rootLoopLastRoot n (rootLoopXMin n) : ℝ) +
+        (rootLoopX2 n (rootLoopLastRoot n (rootLoopXMin n) + 1) : ℝ) + 6
+          ≤ 8 * t * Real.log n := by
+    calc
+      _ ≤ 8 * t := hOuter
+      _ ≤ 8 * t * Real.log n := by nlinarith [ht, hlogn]
+  have hOuterNonneg :
+      0 ≤ (rootLoopXMin n : ℝ) +
+        (rootLoopLastRoot n (rootLoopXMin n) : ℝ) +
+        (rootLoopX2 n (rootLoopLastRoot n (rootLoopXMin n) + 1) : ℝ) + 6 := by
+    positivity
+  constructor
+  · unfold weightedEvaluateDefaultOperationCount
+    linarith [hRun.1, hOuterNonneg]
+  · unfold weightedEvaluateDefaultOperationCount
+    linarith [hRun.2, hOuterLog]
+
+
 end Sladkey
 end DirichletDivisor
