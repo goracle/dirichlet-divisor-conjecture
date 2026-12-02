@@ -94,7 +94,9 @@ private theorem weightedRegionSpec_postStrip_zero_of_empty_step
     · rcases hp with hw | hh
       · exact weightedRegionSpec_zero_of_width_zero n (postStrip n N) hw
       · exact weightedRegionSpec_zero_of_height_zero n (postStrip n N) hh
-    · simp [hs, hp, stepCore] at hstep'
+    · unfold stepCore at hstep'
+      dsimp only at hstep'
+      split_ifs at hstep' <;> cases hstep'
 
 /--
 The polygon used by weightedRun is exactly the polygon parameterized by the
