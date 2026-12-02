@@ -1351,7 +1351,6 @@ theorem mkRoot_weightedHKA_sharp
     ring
   have hq : ((mkRoot s w h c1 c2).F.q : ℝ) = (s : ℝ) := by
     rw [mkRoot_q]
-    push_cast
   have hKNat : (mkRoot s w h c1 c2).F.K = 2 * s + 1 := by
     simp [mkRoot, rootS, Farey.K]
     omega
@@ -1443,6 +1442,7 @@ Every root described by RootData carries actual weighted node data:
 the invariant, both length-zero source spines, root entry bounds, post-strip
 boxes, and the sharp HKA estimates.
 -/
+set_option maxHeartbeats 1000000 in
 noncomputable def weightedRunNodeData_of_rootData
     (n C : ℕ) (N : Node) (hRoot : RootData n N) :
     WeightedRunNodeData n C N := by
@@ -1504,8 +1504,8 @@ noncomputable def weightedRunNodeData_of_rootData
       omega
     · rw [mkRoot_q]
       omega
-    · omega
-    · omega
+    · simpa [w] using hw0
+    · simpa [h] using hh0
   let A : ℕ → Node := fun _ => N0
   have hLeftSpine : IsLeftSpine n A 0 := by
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -1542,8 +1542,9 @@ noncomputable def weightedRunNodeData_of_rootData
         (root_eps1_le_of_rootSize n s w h c1 c2 Y5 hs hsn hY5 hC1)
     linarith
   have hOffsetLeft : -3 < gOf n N0 := by
-    have h2 := root_g_gt n s w h c1 c2 Y5 X2 Y2 hs hY5 hH hC2
-    linarith
+    change (-3 : ℝ) < gOf n (mkRoot s w h c1 c2)
+    exact lt_trans (by norm_num : (-3 : ℝ) < -2)
+      (root_g_gt n s w h c1 c2 Y5 X2 Y2 hs hY5 hH hC2)
   have hEpsRight : eps2 n N0 ≤ 13 / 2 := by
     have h2 : eps2 n N0 ≤ 2 := by
       simpa [N0] using
@@ -1551,9 +1552,10 @@ noncomputable def weightedRunNodeData_of_rootData
           hs hsn hX2 hX2pos hY2 hC2)
     linarith
   have hOffsetRight : -3 < gwOf n N0 := by
-    have h2 := root_gw_gt n s w h c1 c2 Y5 X2 Y2
-      hs hX2 hX2pos hY2 hC1 hW
-    linarith
+    change (-3 : ℝ) < gwOf n (mkRoot s w h c1 c2)
+    exact lt_trans (by norm_num : (-3 : ℝ) < -2)
+      (root_gw_gt n s w h c1 c2 Y5 X2 Y2
+        hs hX2 hX2pos hY2 hC1 hW)
   refine ⟨hInv, ?_⟩
   change WeightedRunSpineData n N0
   refine ⟨A, A, 0, 0, 0, 0, hLeftSpine, hRightSpine,
