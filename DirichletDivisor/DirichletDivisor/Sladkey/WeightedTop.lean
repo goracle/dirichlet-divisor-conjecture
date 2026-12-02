@@ -5750,7 +5750,10 @@ theorem weightedTopNodeStep_eq_of_sqrt
   have hbase4 :
       ∀ x ∈ Finset.Icc xMin (c4 - c2 - 1), a2 * x ≤ c2 := by
     intro x hx
-    have hxle : x ≤ x2 := by omega
+    have hxupper : x ≤ c4 - c2 - 1 := (Finset.mem_Icc.mp hx).2
+    have hxlt : x < c4 - c2 := by omega
+    have hxle : x ≤ x2 :=
+      Nat.le_of_lt (lt_of_lt_of_le hxlt hcross4x2)
     calc
       a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
       _ ≤ c2 := by rw [hC2form]; omega
@@ -5758,7 +5761,10 @@ theorem weightedTopNodeStep_eq_of_sqrt
   have hbase5 :
       ∀ x ∈ Finset.Icc x5 (c5 - c2 - 1), a2 * x ≤ c2 := by
     intro x hx
-    have hxle : x ≤ x2 := by omega
+    have hxupper : x ≤ c5 - c2 - 1 := (Finset.mem_Icc.mp hx).2
+    have hxlt : x < c5 - c2 := by omega
+    have hxle : x ≤ x2 :=
+      Nat.le_of_lt (lt_of_lt_of_le hxlt hcrossx2)
     calc
       a2 * x ≤ a2 * x2 := Nat.mul_le_mul_left a2 hxle
       _ ≤ c2 := by rw [hC2form]; omega
@@ -5853,6 +5859,35 @@ theorem weightedTopNodeStep_eq_of_sqrt
       hxMin hxMin4 hx4x2 hx5eq hx4root hx4c4
       hx5cross hcrossx2 hC2form hC4form hC5form hy4 hy5
 
+  have hOldLower :
+      ∀ x ∈ Finset.Icc xMin (x2 - 1),
+        c2 - a2 * x = a2 * (x2 - x) + y2 := by
+    intro x hx
+    have hxupper : x ≤ x2 - 1 := (Finset.mem_Icc.mp hx).2
+    have hxle : x ≤ x2 := by omega
+    have hxsplit : x2 - x + x = x2 := Nat.sub_add_cancel hxle
+    have hsum : a2 * (x2 - x) + y2 + a2 * x = c2 := by
+      calc
+        a2 * (x2 - x) + y2 + a2 * x =
+            a2 * (x2 - x) + a2 * x + y2 := by omega
+        _ = a2 * ((x2 - x) + x) + y2 := by rw [Nat.mul_add]
+        _ = a2 * x2 + y2 := by rw [hxsplit]
+        _ = c2 := hC2form.symm
+    calc
+      c2 - a2 * x =
+          (a2 * (x2 - x) + y2 + a2 * x) - a2 * x := by rw [← hsum]
+      _ = a2 * (x2 - x) + y2 := Nat.add_sub_cancel_right _ _
+
+  have hLocalToS3 :
+      (∑ x ∈ Finset.Icc xMin (x2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) =
+      weightedS3 n xMin x2 a2 y2 := by
+    rw [weightedS3_eq_nestedSum]
+    apply Finset.sum_congr rfl
+    intro x hx
+    rw [hOldLower x hx]
+
   change
     weightedTopM n xMin c2 a2 c4 c5 x5 +
         Node.weightedRegionSpec n N +
@@ -5876,7 +5911,7 @@ theorem weightedTopNodeStep_eq_of_sqrt
         weightedS3 n xMin x4 (a2 + 1) y4 := by
           rw [hNodeDecompNat]
     _ = weightedS3 n xMin x2 a2 y2 := by
-          exact hLocal
+          exact hLocal.trans hLocalToS3
 
 
 
