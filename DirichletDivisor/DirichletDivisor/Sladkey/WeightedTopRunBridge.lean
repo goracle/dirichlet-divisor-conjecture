@@ -3,6 +3,8 @@ import DirichletDivisor.Sladkey.WeightedRunCorrectness
 import DirichletDivisor.Sladkey.SpineEntryRoot
 import DirichletDivisor.Sladkey.RootBox
 import DirichletDivisor.Sladkey.SurvHexLoopRoots
+import DirichletDivisor.Sladkey.SurvHexLoopRootSpan
+import DirichletDivisor.Sladkey.SurvHexLoopRootSize
 
 set_option linter.style.whitespace false
 
@@ -151,6 +153,116 @@ theorem rootLoop_weightedRunInvariant_of_small
   · simp [mkRoot, rootS, Farey.p]
   · simp [mkRoot, rootS, Farey.q]
     omega
+
+
+/--
+The full weighted-run invariant holds at every root actually emitted by the
+top-level loop.  Unlike the small-index version, this theorem uses the exact
+loop cutoff and the derived root-size inequality.
+-/
+theorem rootLoop_weightedRunInvariant_of_emitted
+    (n s : ℕ) (hn16 : 16 ≤ n) (hs : 1 ≤ s)
+    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n)) :
+    WeightedRunInvariant n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  have hsn := rootLoop_rootSize_of_emitted n s hn16 hs hsR
+  have hsize := root_size n s hs hsn
+  have hX2pos : 0 < rootLoopX2 n s := by
+    unfold rootLoopX2
+    exact lt_of_lt_of_le (by omega : 0 < s) hsize.2
+  have hDim := rootLoopSignedDimensions_of_emitted n s hn16 hs hsR
+  have hOff : OffInv n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) :=
+    offInv_mkRoot n s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)
+      (rootLoopX2 n s) (rootLoopY2 n s)
+      (Nat.sqrt (n / (s + 1)) + 1) (rootLoopY5 n s)
+      hs (by omega) rfl rfl rfl hX2pos rfl rfl
+  have hBox : BoxAt n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) :=
+    root_boxAt n s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)
+      (rootLoopY5 n s) (rootLoopX2 n s) (rootLoopY2 n s)
+      hs hsn rfl hX2pos rfl rfl hDim.1
+  have hBox' : BoxAt' n
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) :=
+    root_boxAt' n s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)
+      (rootLoopY5 n s) (rootLoopX2 n s) (rootLoopY2 n s)
+      hs hsn rfl hDim.2 rfl
+  refine ⟨?_, ?_, hOff, hBox, hBox', ?_, ?_⟩
+  · simp [mkRoot, rootS, Farey.p]
+  · simp [mkRoot, rootS, Farey.q]
+    omega
+  · exact hDim.1 ▸ (by
+      simpa using hDim.1)
+  · exact hDim.2 ▸ (by
+      simpa using hDim.2)
+
+/--
+The sharp root entry data for an emitted loop root: both epsilon coordinates
+are at most two, and both offset coordinates exceed minus two.
+-/
+theorem rootLoop_weightedEntryData_of_emitted
+    (n s : ℕ) (hn16 : 16 ≤ n) (hs : 1 ≤ s)
+    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n)) :
+    eps1 n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)) ≤ 2 ∧
+    -2 < gOf n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)) ∧
+    eps2 n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)) ≤ 2 ∧
+    -2 < gwOf n (mkRoot s (rootLoopW n s) (rootLoopH n s)
+      (rootLoopC1 n s) (rootLoopC2 n s)) := by
+  have hsn := rootLoop_rootSize_of_emitted n s hn16 hs hsR
+  have hX2pos : 0 < rootLoopX2 n s := by
+    unfold rootLoopX2
+    have hsize := root_size n s hs hsn
+    exact lt_of_lt_of_le (by omega : 0 < s) hsize.2
+  have hDim := rootLoopSignedDimensions_of_emitted n s hn16 hs hsR
+  have he1 := root_eps1_le_of_rootSize n s
+    (rootLoopW n s) (rootLoopH n s) (rootLoopC1 n s) (rootLoopC2 n s)
+    (rootLoopY5 n s) hs hsn rfl rfl
+  have he2 := root_eps2_le_of_rootSize n s
+    (rootLoopW n s) (rootLoopH n s) (rootLoopC1 n s) (rootLoopC2 n s)
+    (rootLoopX2 n s) (rootLoopY2 n s) hs hsn rfl hX2pos rfl rfl
+  have hg := root_g_gt n s (rootLoopW n s) (rootLoopH n s)
+    (rootLoopC1 n s) (rootLoopC2 n s) (rootLoopY5 n s)
+    (rootLoopX2 n s) (rootLoopY2 n s) hs rfl hDim.2 rfl
+  have hgw := root_gw_gt n s (rootLoopW n s) (rootLoopH n s)
+    (rootLoopC1 n s) (rootLoopC2 n s) (rootLoopY5 n s)
+    (rootLoopX2 n s) (rootLoopY2 n s) hs rfl hX2pos rfl rfl hDim.1
+  exact ⟨he1, hg, he2, hgw⟩
+
+/--
+The first branch below an emitted root supplies the correct weighted entry
+bounds for its two source spines: the left child starts a left spine and the
+right child starts a right spine.
+-/
+theorem rootLoop_branchChildWeightedEntries_of_emitted
+    (n s C : ℕ) (hn16 : 16 ≤ n) (hs : 1 ≤ s)
+    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n))
+    (k : ℕ) (L R : Node)
+    (hstep : step n C
+      (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)) = .branch k L R) :
+    (eps1 n L ≤ 13 / 2 ∧ -3 < gOf n L) ∧
+      (eps2 n R ≤ 13 / 2 ∧ -3 < gwOf n R) := by
+  let N := mkRoot s (rootLoopW n s) (rootLoopH n s)
+    (rootLoopC1 n s) (rootLoopC2 n s)
+  have hInv := rootLoop_weightedRunInvariant_of_emitted n s hn16 hs hsR
+  have hEntry := rootLoop_weightedEntryData_of_emitted n s hn16 hs hsR
+  have hLeft := left_spine_entry_of n C N L R k hstep
+    hInv.hInv hInv.hp (by linarith [hEntry.1])
+    (by linarith [hEntry.2.1]) (Nat.succ_le_of_lt hInv.hh)
+  have hRight := right_spine_entry_of n C N L R k hstep
+    hInv.hInv hInv.hq (by linarith [hEntry.2.2.1])
+    (by linarith [hEntry.2.2.2]) (Nat.succ_le_of_lt hInv.hw)
+  exact ⟨hLeft, hRight⟩
 
 
 /--
