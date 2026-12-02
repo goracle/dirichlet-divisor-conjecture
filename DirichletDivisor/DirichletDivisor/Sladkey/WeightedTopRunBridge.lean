@@ -1462,8 +1462,7 @@ private structure RootDataPackage (n : ℕ) (N0 : Node) where
   hC2 : c2 = s * X2 + Y2
   hW : (w : ℤ) = ((s : ℤ) + 1) * (X2 : ℤ) + (Y2 : ℤ) -
     (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ))
-  hH : (h : ℕ) = h
-  hH' : (h : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
+  hH : (h : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
     ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ))
   hw0 : 1 ≤ w
   hh0 : 1 ≤ h
@@ -1498,7 +1497,7 @@ private theorem rootDataPackage_nonempty
     hC1 := hC1
     hC2 := hC2
     hW := hW
-    hH' := hH
+    hH := hH
     hw0 := hw0
     hh0 := hh0
     hsn := hsn
@@ -1539,7 +1538,7 @@ noncomputable def weightedRunNodeData_of_rootData
   have hW : (w : ℤ) = ((s : ℤ) + 1) * (X2 : ℤ) + (Y2 : ℤ) -
     (((s : ℤ) + 1) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ)) := d.hW
   have hH : (h : ℤ) = (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 : ℤ) -
-    ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ)) := d.hH'
+    ((s : ℤ) * (X2 : ℤ) + (Y2 : ℤ)) := d.hH
   have hw0 : 1 ≤ w := d.hw0
   have hh0 : 1 ≤ h := d.hh0
   have hsn : s * s * (s + 1) ≤ n := d.hsn
