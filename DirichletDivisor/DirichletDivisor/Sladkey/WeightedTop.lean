@@ -3187,6 +3187,80 @@ theorem weightedTop_div_le_newTangent
   weightedTop_div_le_affine_of_endpoint_bounds n x5 x2 x a1 y2
     hx5 hx hx' hEndpoint hq2
 
+/--
+The upper endpoint for the increasing tangent is forced by the next
+square-root cutoff.  This is the endpoint estimate needed at x5.
+-/
+theorem weightedTop_newTangent_endpoint_of_sqrt
+    (n a2 x2 x5 y2 : ℕ)
+    (ha2 : 0 < a2)
+    (hx2 : x2 = Nat.sqrt (n / a2))
+    (hx5 : x5 = Nat.sqrt (n / (a2 + 1)) + 1)
+    (hy2 : y2 = n / x2)
+    (hx5x2 : x5 ≤ x2) :
+    n < x5 * ((a2 + 1) * (x2 - x5) + y2 + 1) := by
+  have ha1 : 0 < a2 + 1 := by omega
+  have hx5pos : 0 < x5 := by rw [hx5]; omega
+  have hx2pos : 0 < x2 := lt_of_lt_of_le hx5pos hx5x2
+  have hroot :
+      n / (a2 + 1) < x5 * x5 := by
+    rw [hx5]
+    exact Nat.lt_succ_sqrt _
+  have hdiv :
+      n < (a2 + 1) * (n / (a2 + 1) + 1) :=
+    Nat.lt_mul_div_succ n ha1
+  have hrootBound :
+      n / (a2 + 1) + 1 ≤ x5 * x5 := by omega
+  have hrootN :
+      n < (a2 + 1) * x5 ^ 2 := by
+    calc
+      n < (a2 + 1) * (n / (a2 + 1) + 1) := hdiv
+      _ ≤ (a2 + 1) * (x5 * x5) :=
+        Nat.mul_le_mul_left (a2 + 1) hrootBound
+      _ = (a2 + 1) * x5 ^ 2 := by simp [pow_two]
+  have hq2 : n < x2 * (y2 + 1) := by
+    rw [hy2]
+    exact Nat.lt_mul_div_succ n hx2pos
+  have hbound :
+      n < ((a2 + 1) * x5) * x2 := by
+    calc
+      n < (a2 + 1) * x5 ^ 2 := hrootN
+      _ = ((a2 + 1) * x5) * x5 := by
+        simp [pow_two, Nat.mul_assoc]
+      _ ≤ ((a2 + 1) * x5) * x2 :=
+        Nat.mul_le_mul_left ((a2 + 1) * x5) hx5x2
+  have hy2lt : y2 < (a2 + 1) * x5 := by
+    by_contra h
+    have hbad : (a2 + 1) * x5 ≤ n / x2 := by omega
+    have hmul := (Nat.le_div_iff_mul_le hx2pos).1 hbad
+    have hmul' : ((a2 + 1) * x5) * x2 ≤ n := by
+      simpa [Nat.mul_comm] using hmul
+    omega
+  have hy2Bound : y2 + 1 ≤ (a2 + 1) * x5 := by omega
+  have hd : x5 + (x2 - x5) = x2 :=
+    Nat.add_sub_of_le hx5x2
+  have hcrossZ :
+      (x2 : ℤ) * ((y2 : ℤ) + 1) ≤
+        (x5 : ℤ) *
+          (((a2 + 1 : ℕ) : ℤ) * ((x2 - x5 : ℕ) : ℤ) +
+            (y2 : ℤ) + 1) := by
+    have hdZ : (x2 : ℤ) =
+        (x5 : ℤ) + ((x2 - x5 : ℕ) : ℤ) := by
+      exact_mod_cast hd.symm
+    have hgapZ : (0 : ℤ) ≤
+        ((a2 + 1 : ℕ) : ℤ) * (x5 : ℤ) - ((y2 : ℤ) + 1) := by
+      rw [← Nat.cast_sub hy2Bound]
+      exact_mod_cast (Nat.zero_le ((a2 + 1) * x5 - (y2 + 1)))
+    have hnonneg :
+        0 ≤ ((x2 - x5 : ℕ) : ℤ) *
+          (((a2 + 1 : ℕ) : ℤ) * (x5 : ℤ) - ((y2 : ℤ) + 1)) :=
+      mul_nonneg (by positivity) hgapZ
+    nlinarith
+  have hcross :
+      x2 * (y2 + 1) ≤ x5 * ((a2 + 1) * (x2 - x5) + y2 + 1) := by
+    exact_mod_cast hcrossZ
+  exact lt_of_lt_of_le hq2 hcross
+
 /-- The old tangent's endpoint comparison follows from the square-root state. -/
 theorem weightedTop_oldTangent_endpoint_of_sqrt
     (n a2 x2 x5 y2 y5 : ℕ)
