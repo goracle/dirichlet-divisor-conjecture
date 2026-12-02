@@ -44,6 +44,80 @@ private theorem weightedRegionSpec_zero_of_height_zero
   simp [Node.weightedRegionSpec, Node.weightedPointSet, hh]
 
 /--
+The terminal choice only needs the outside edge corresponding to the axis
+that the evaluator actually sums over: the top edge for columns, the right
+edge for rows.
+-/
+theorem weightedTerminalChoice_eq_regionSpec_of_selectedBoundary
+    (n C : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hVOutside : N.w ≤ C → ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1))
+    (hUOutside : C < N.w → ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    (if N.w ≤ C then weightedTerminalColumns n N
+      else weightedTerminalRows n N) = Node.weightedRegionSpec n N := by
+  by_cases hw : N.w ≤ C
+  · have hVbound :=
+      weightedVfloor_bound_of_topOutside n N hp hI (hVOutside hw)
+    have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+          (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat := by
+      intro u hu v hv
+      exact weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox' v hv
+    have hColumns :=
+      weightedTerminalColumns_eq_regionSpec_of_Vfloor n N hV hVbound
+    simp [hw, hColumns]
+  · have hUbound :=
+      weightedUfloor_bound_of_rightOutside n N hq hI (hUOutside (by omega))
+    have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+          (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat := by
+      intro v hv u hu
+      exact weightedUfloor_iff_of_OffInv_BoxAt n N v hv hq hI hBox u hu
+    have hRows :=
+      weightedTerminalRows_eq_regionSpec_of_Ufloor n N hU hUbound
+    simp [hw, hRows]
+
+/--
+The smaller-axis fallback likewise needs only the boundary for its selected
+orientation.
+-/
+theorem weightedFallback_eq_regionSpec_of_selectedBoundary
+    (n : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hVOutside : N.w ≤ N.h → ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1))
+    (hUOutside : N.h < N.w → ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    weightedFallback n N = Node.weightedRegionSpec n N := by
+  by_cases hw : N.w ≤ N.h
+  · have hVbound :=
+      weightedVfloor_bound_of_topOutside n N hp hI (hVOutside hw)
+    have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+          (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat := by
+      intro u hu v hv
+      exact weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox' v hv
+    have hColumns :=
+      weightedTerminalColumns_eq_regionSpec_of_Vfloor n N hV hVbound
+    simp [weightedFallback, hw, hColumns]
+  · have hUbound :=
+      weightedUfloor_bound_of_rightOutside n N hq hI (hUOutside (by omega))
+    have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+          (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat := by
+      intro v hv u hu
+      exact weightedUfloor_iff_of_OffInv_BoxAt n N v hv hq hI hBox u hu
+    have hRows :=
+      weightedTerminalRows_eq_regionSpec_of_Ufloor n N hU hUbound
+    simp [weightedFallback, hw, hRows]
+
+/--
 A nonempty outcome of `step` forces the post-strip node to have both
 dimensions positive. This extracts the two early empty checks from `step`.
 -/
@@ -206,18 +280,22 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
   | terminal {fuel : ℕ} {N : Node}
       (hInv : WeightedRunInvariant n N)
       (hstep : ∃ k, step n C N = .leaf .terminal k)
-      (hVOutside : ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
-        (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1))
-      (hUOutside : ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
-        (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v) :
+      (hVOutside : (postStrip n N).w ≤ C →
+        ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+          (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1))
+      (hUOutside : C < (postStrip n N).w →
+        ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+          (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v) :
       WeightedRunCertificate n C (fuel + 1) N
   | fallback {fuel : ℕ} {N : Node}
       (hInv : WeightedRunInvariant n N)
       (hstep : ∃ r k, step n C N = .leaf (.fallback r) k)
-      (hVOutside : ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
-        (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1))
-      (hUOutside : ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
-        (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v) :
+      (hVOutside : (postStrip n N).w ≤ (postStrip n N).h →
+        ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+          (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1))
+      (hUOutside : (postStrip n N).h < (postStrip n N).w →
+        ∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+          (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v) :
       WeightedRunCertificate n C (fuel + 1) N
   | branch {fuel : ℕ} {N : Node} (L R : Node)
       (hInv : WeightedRunInvariant n N)
@@ -289,16 +367,11 @@ theorem weightedRun_eq_regionSpec_of_certificate
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
               hInv.hw hInv.hh
-          have hVbound :=
-            weightedVfloor_bound_of_topOutside n (postStrip n N)
-              hPInv.hp hPInv.hInv hVOutside
-          have hUbound :=
-            weightedUfloor_bound_of_rightOutside n (postStrip n N)
-              hPInv.hq hPInv.hInv hUOutside
           have hTerminal :=
-            weightedTerminalChoice_eq_regionSpec_of_boundary n C
+            weightedTerminalChoice_eq_regionSpec_of_selectedBoundary n C
               (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
-              hPInv.hBox hPInv.hBox' hVbound hUbound
+              hPInv.hBox hPInv.hBox'
+              hVOutside hUOutside
           have hRun :
               weightedRun n C (fuel + 1) N =
                 weightedStripContribution n N +
@@ -329,16 +402,11 @@ theorem weightedRun_eq_regionSpec_of_certificate
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
               hInv.hw hInv.hh
-          have hVbound :=
-            weightedVfloor_bound_of_topOutside n (postStrip n N)
-              hPInv.hp hPInv.hInv hVOutside
-          have hUbound :=
-            weightedUfloor_bound_of_rightOutside n (postStrip n N)
-              hPInv.hq hPInv.hInv hUOutside
           have hFallback :=
-            weightedFallback_eq_regionSpec_of_boundary n
+            weightedFallback_eq_regionSpec_of_selectedBoundary n
               (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
-              hPInv.hBox hPInv.hBox' hVbound hUbound
+              hPInv.hBox hPInv.hBox'
+              hVOutside hUOutside
           have hRun :
               weightedRun n C (fuel + 1) N =
                 weightedStripContribution n N +
