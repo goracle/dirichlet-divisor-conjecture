@@ -5,6 +5,7 @@ import DirichletDivisor.Sladkey.WeightedTerminalProofs
 import DirichletDivisor.Sladkey.SurvHexLoopModel
 
 set_option linter.style.whitespace false
+set_option maxHeartbeats 800000
 
 namespace DirichletDivisor
 namespace Sladkey
@@ -2041,7 +2042,6 @@ comes from a point of the local Farey rectangle.  The lower tangent
 inequalities make the inverse coordinates positive, and the upper tangent
 inequalities put them inside the rectangle.
 -/
-set_option maxHeartbeats 800000 in
 theorem weightedTopNode_localCoordinates_of_productBand
     (n : ℕ) (N : Node) (a2 x2 y2 x5 y5 c2 c5 : ℕ)
     (hF1 : N.F.a1 = a2 + 1) (hF2 : N.F.a2 = a2)
@@ -2099,14 +2099,32 @@ theorem weightedTopNode_localCoordinates_of_productBand
       rw [hvCast]
       linarith [hyOldLo]
     exact_mod_cast hz
+  have huPlus :
+      ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) ≤
+        ((a2 : ℤ) + 1) * (x2 : ℤ) + (y2 : ℤ) := by
+    calc
+      ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) ≤
+          ((a2 : ℤ) + 1) * (x : ℤ) +
+            (((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ)) :=
+        add_le_add_left hyNewHi _
+      _ = ((a2 : ℤ) + 1) * (x2 : ℤ) + (y2 : ℤ) := by ring
+  have hvPlus :
+      (a2 : ℤ) * (x : ℤ) + (y : ℤ) ≤
+        (a2 : ℤ) * (x5 : ℤ) + (y5 : ℤ) := by
+    calc
+      (a2 : ℤ) * (x : ℤ) + (y : ℤ) ≤
+          (a2 : ℤ) * (x : ℤ) +
+            ((a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ)) :=
+        add_le_add_left hyOldHi _
+      _ = (a2 : ℤ) * (x5 : ℤ) + (y5 : ℤ) := by ring
   have huwZ : (u : ℤ) ≤ (N.w : ℤ) := by
     rw [huCast, hW, Nat.cast_sub hWpos]
     push_cast
-    nlinarith [hyNewHi]
+    exact sub_le_sub_right huPlus (c5 : ℤ)
   have hvhZ : (v : ℤ) ≤ (N.h : ℤ) := by
     rw [hvCast, hH, Nat.cast_sub hHpos]
     push_cast
-    nlinarith [hyOldHi]
+    exact sub_le_sub_right hvPlus (c2 : ℤ)
   have huw : u ≤ N.w := by exact_mod_cast huwZ
   have hvh : v ≤ N.h := by exact_mod_cast hvhZ
   have hX : N.weightedX u v = (x : ℤ) := by
