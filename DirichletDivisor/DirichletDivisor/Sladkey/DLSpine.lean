@@ -1809,11 +1809,14 @@ theorem dl_right_spine_weightedHKA_of_two_generation_crossing
     rw [hN0qR]
     exact hPsmall
   have hmoNat := dl_right_two_child_product P.F hD hp
+  have hmoNat' : 50 ≤ P.F.leftChild.D * P.F.D := by
+    simpa only [Farey.rightChild_p, Farey.rightChild_q, Farey.leftChild_q] using hmoNat
+  have hN0p : (N 0).F.p = P.F.leftChild.D := by
+    rw [hN0F, hP0F]
+    exact Farey.rightChild_p _
   have hmo0 :
       50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ) := by
-    rw [hN0q, hP0F]
-    have hmoNat' := hmoNat
-    rw [mul_comm] at hmoNat'
+    rw [hN0q, hN0p]
     exact_mod_cast hmoNat'
   exact dl_right_spine_weightedHKA_of_crossing n hn_pos N S t ht ht3
     hqt0 hmo0 hm hLast hCross
