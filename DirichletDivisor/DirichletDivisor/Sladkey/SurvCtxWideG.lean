@@ -25,15 +25,15 @@ def RightHeadWideG (n C : ℕ) (N0 : Node) : Prop :=
   RootDataWide n N0 ∨ ∃ (P R0 : Node) (w0 : ℕ), step n C P = .branch w0 N0 R0 ∧ OffInv n P ∧
     0 < P.F.p ∧ 0 < P.F.q ∧ 6 ≤ P.F.D
 
-theorem leftHeadWideG_to (n C : ℕ) (N0 : Node) (h : LeftHeadWideG n C N0) : LeftHead n C N0 := by
-  rcases h with h | ⟨P, L0, w0, h1, h2, h3, -, -⟩
+theorem leftHeadWideG_to (n C : ℕ) (N0 : Node) (h : LeftHeadWideG n C N0) : LeftHeadWide n C N0 := by
+  rcases h with h | ⟨P, L0, w0, h1, h2, h3, hp, hq, hD⟩
   · exact Or.inl h
-  · exact Or.inr ⟨P, L0, w0, h1, h2, h3⟩
+  · exact Or.inr ⟨P, L0, w0, h1, h2, hp⟩
 
-theorem rightHeadWideG (n C : ℕ) (N0 : Node) (h : RightHeadWideG n C N0) : RightHead n C N0 := by
-  rcases h with h | ⟨P, R0, w0, h1, h2, h3, -, -⟩
+theorem rightHeadWideG_to (n C : ℕ) (N0 : Node) (h : RightHeadWideG n C N0) : RightHeadWide n C N0 := by
+  rcases h with h | ⟨P, R0, w0, h1, h2, h3, hp, hq, hD⟩
   · exact Or.inl h
-  · exact Or.inr ⟨P, R0, w0, h1, h2, h3⟩
+  · exact Or.inr ⟨P, R0, w0, h1, h2, hp⟩
 
 /-- The left chain through `N`: the path `A 0, …, A j0 = N` of left-child steps from an admissible
 head, with the survival bounds of the earlier nodes; `m ≤ j0` records that `N` is at least the
@@ -125,13 +125,13 @@ theorem rootDataWide_D (n : ℕ) (N0 : Node) (hR : RootDataWide n N0) : 6 ≤ N0
   rw [Farey.D_eq, hp, hq, hK]
   omega
 
-theorem lctxWideG_to (n C m : ℕ) (N : Node) (h : LCtxWideG n C m N) : LCtx n C m N := by
+theorem lctxWideG_to (n C m : ℕ) (N : Node) (h : LCtxWideG n C m N) : LCtxWide n C m N := by
   obtain ⟨A, Rr, w, j0, h1, h2, h3, h4, h5⟩ := h
   exact ⟨A, Rr, w, j0, h1, h2, leftHeadWideG_to n C _ h3, h4, h5⟩
 
-theorem rctxWideG_to (n C m : ℕ) (N : Node) (h : RCtxWideG n C m N) : RCtx n C m N := by
+theorem rctxWideG_to (n C m : ℕ) (N : Node) (h : RCtxWideG n C m N) : RCtxWide n C m N := by
   obtain ⟨A, Ls, w, j0, h1, h2, h3, h4, h5⟩ := h
-  exact ⟨A, Ls, w, j0, h1, h2, rightHeadWideG n C _ h3, h4, h5⟩
+  exact ⟨A, Ls, w, j0, h1, h2, rightHeadWideG_to n C _ h3, h4, h5⟩
 
 theorem path_ctxG_wide (n C : ℕ) (hC : C = 10) (N0 : Node) (hR : RootDataWide n N0) :
     ∀ (l : List Bool) (M : Node), pathNode n C N0 l = some M →
