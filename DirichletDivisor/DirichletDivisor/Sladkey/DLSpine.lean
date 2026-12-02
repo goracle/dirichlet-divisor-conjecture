@@ -1614,5 +1614,202 @@ theorem dl_right_spine_weightedHKA_of_two_generation_entry
   exact dl_right_spine_weightedHKA_of_endpoint n hn_pos N S t c
     ht ht3 hc0 hc_small hqpEnd hmEnd hDEnd hmo0
 
+
+/-!
+## Weighted HKA at a first curvature crossing
+
+The endpoint-only wrappers above are useful when the endpoint itself is
+still small.  For an actual first crossing, the final *parent* is the last
+node at which the strict curvature estimate is available.  Monotonicity of
+the Farey denominator propagates that estimate to every earlier parent;
+the crossing lemmas in `SurvSpineHKA` then supply the weighted 4/5-depth
+bound at the crossing node as well.
+-/
+
+/-- If the last parent is below the curvature threshold, every parent is. -/
+theorem dl_left_spine_parent_curvature_of_last
+    (n : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsLeftSpine n N m) (hm : 0 < m)
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n := by
+  have hstep :
+      ∀ j, j < m →
+        (N (j + 1)).F = (N j).F.child false := by
+    intro j hj
+    rw [dl_left_spine_F_step n N S j hj]
+    rfl
+  have hmono :=
+    dl_chain_mono (fun j => (N j).F) m false hstep
+  intro j hj
+  have hDle :
+      (N j).F.D ≤ (N (m - 1)).F.D :=
+    (hmono j (m - 1) (by omega) (by omega)).2
+  have hcube :
+      (N j).F.D ^ 3 ≤ (N (m - 1)).F.D ^ 3 :=
+    Nat.pow_le_pow_left hDle 3
+  exact lt_of_le_of_lt (Nat.mul_le_mul_left 25 hcube) hLast
+
+/-- The mirrored parent-curvature propagation on a right spine. -/
+theorem dl_right_spine_parent_curvature_of_last
+    (n : ℕ) (N : ℕ → Node) {m : ℕ}
+    (S : IsRightSpine n N m) (hm : 0 < m)
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n := by
+  have hstep :
+      ∀ j, j < m →
+        (N (j + 1)).F = (N j).F.child true := by
+    intro j hj
+    rw [dl_right_spine_F_step n N S j hj]
+    rfl
+  have hmono :=
+    dl_chain_mono (fun j => (N j).F) m true hstep
+  intro j hj
+  have hDle :
+      (N j).F.D ≤ (N (m - 1)).F.D :=
+    (hmono j (m - 1) (by omega) (by omega)).2
+  have hcube :
+      (N j).F.D ^ 3 ≤ (N (m - 1)).F.D ^ 3 :=
+    Nat.pow_le_pow_left hDle 3
+  exact lt_of_le_of_lt (Nat.mul_le_mul_left 25 hcube) hLast
+
+/--
+Weighted 4/5-depth HKA along a left spine ending at its first curvature
+crossing.  The input curvature bound is needed only at the final parent.
+-/
+theorem dl_left_spine_weightedHKA_of_crossing
+    (n : ℕ) (hn_pos : 0 < n)
+    (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
+    (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hpt0 : ((N 0).F.p : ℝ) ≤ t / 10000)
+    (hmo0 : 50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ))
+    (hm : 0 < m)
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hDpar :=
+    dl_left_spine_parent_curvature_of_last n N S hm hLast
+  have hq0 :
+      ((N 0).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ) := by
+    exact cube_le_of_le_D n (N 0).F.q (N 0).F.D
+      (N 0).F.q_lt_D.le (hDpar 0 (by omega))
+  exact left_hKA_entry_cross_survival n hn_pos N S t ht ht3
+    hpt0 hmo0 hq0 hDpar
+
+/-- Weighted right-spine HKA at the first curvature crossing. -/
+theorem dl_right_spine_weightedHKA_of_crossing
+    (n : ℕ) (hn_pos : 0 < n)
+    (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m)
+    (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hqt0 : ((N 0).F.q : ℝ) ≤ t / 10000)
+    (hmo0 : 50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ))
+    (hm : 0 < m)
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  have hDpar :=
+    dl_right_spine_parent_curvature_of_last n N S hm hLast
+  have hp0 :
+      ((N 0).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ) := by
+    exact cube_le_of_le_D n (N 0).F.p (N 0).F.D
+      (N 0).F.p_lt_D.le (hDpar 0 (by omega))
+  exact right_hKA_entry_cross_survival n hn_pos N S t ht ht3
+    hqt0 hmo0 hp0 hDpar
+
+/--
+Non-root left-spine crossing wrapper.  The two-generation entry supplies
+the product lower bound 50, while the ancestor's small D supplies the
+entry's small p-coordinate.
+-/
+theorem dl_left_spine_weightedHKA_of_two_generation_crossing
+    (n : ℕ) (hn_pos : 0 < n) (C : ℕ)
+    (P L P0 R0 : Node) (w1 w2 : ℕ)
+    (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
+    (hP : step n C P = .branch w1 L P0)
+    (hP0 : step n C P0 = .branch w2 (N 0) R0)
+    (hD : 6 ≤ P.F.D) (hq : 1 ≤ P.F.q)
+    (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hPsmall : (P.F.D : ℝ) ≤ t / 10000)
+    (hm : 0 < m)
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hP0F : P0.F = P.F.rightChild :=
+    (step_branch_F n C P L P0 w1 hP).2
+  have hN0F : (N 0).F = P0.F.leftChild :=
+    (step_branch_F n C P0 (N 0) R0 w2 hP0).1
+  have hN0p : (N 0).F.p = P.F.D := by
+    rw [hN0F, hP0F]
+    exact
+      (Farey.leftChild_p P0.F).trans (Farey.rightChild_p P.F)
+  have hpt0 : ((N 0).F.p : ℝ) ≤ t / 10000 := by
+    have hN0pR : ((N 0).F.p : ℝ) = (P.F.D : ℝ) := by
+      exact_mod_cast hN0p
+    rw [hN0pR]
+    exact hPsmall
+  have hmoNat := dl_left_two_child_product P.F hD hq
+  have hmo0 :
+      50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ) := by
+    rw [hN0F, hP0F]
+    exact_mod_cast hmoNat
+  exact dl_left_spine_weightedHKA_of_crossing n hn_pos N S t ht ht3
+    hpt0 hmo0 hm hLast
+
+/-- Mirrored non-root right-spine crossing wrapper. -/
+theorem dl_right_spine_weightedHKA_of_two_generation_crossing
+    (n : ℕ) (hn_pos : 0 < n) (C : ℕ)
+    (P L0 P0 R : Node) (w1 w2 : ℕ)
+    (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m)
+    (hP : step n C P = .branch w1 P0 R)
+    (hP0 : step n C P0 = .branch w2 L0 (N 0))
+    (hD : 6 ≤ P.F.D) (hp : 1 ≤ P.F.p)
+    (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hPsmall : (P.F.D : ℝ) ≤ t / 10000)
+    (hm : 0 < m)
+    (hLast : 25 * (N (m - 1)).F.D ^ 3 < 4 * n) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  have hP0F : P0.F = P.F.leftChild :=
+    (step_branch_F n C P P0 R w1 hP).1
+  have hN0F : (N 0).F = P0.F.rightChild :=
+    (step_branch_F n C P0 L0 (N 0) w2 hP0).2
+  have hN0q : (N 0).F.q = P.F.D := by
+    rw [hN0F, hP0F]
+    exact
+      (Farey.rightChild_q P0.F).trans (Farey.leftChild_q P.F)
+  have hqt0 : ((N 0).F.q : ℝ) ≤ t / 10000 := by
+    have hN0qR : ((N 0).F.q : ℝ) = (P.F.D : ℝ) := by
+      exact_mod_cast hN0q
+    rw [hN0qR]
+    exact hPsmall
+  have hmoNat := dl_right_two_child_product P.F hD hp
+  have hmo0 :
+      50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ) := by
+    rw [hN0q, hP0F]
+    have hmoNat' := hmoNat
+    rw [mul_comm] at hmoNat'
+    exact_mod_cast hmoNat'
+  exact dl_right_spine_weightedHKA_of_crossing n hn_pos N S t ht ht3
+    hqt0 hmo0 hm hLast
+
 end Sladkey
 end DirichletDivisor
