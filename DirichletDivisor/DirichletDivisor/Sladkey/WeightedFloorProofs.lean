@@ -224,12 +224,8 @@ theorem weightedVfloor_iff_of_OffInv_BoxAt'
     weighted_upper_root_excluded pR KR nR t0R tR s0R sR
       hpR hKR hnR ht0 ht0t hs0 hss hoff hbox
   have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
-    have hNat : N.F.K ^ 2 = 4 * N.F.q * N.F.p + 1 := by
-      calc
-        N.F.K ^ 2 = 4 * N.F.p * N.F.q + 1 := N.F.K_sq
-        _ = 4 * N.F.q * N.F.p + 1 := by ring
     dsimp [KR, pR, qR]
-    exact_mod_cast hNat
+    exact_mod_cast N.F.K_sq
   have hH :
       (N.H u v : ℝ) = KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
     simpa [pR, qR, KR, tR, sR] using node_H_cast_eq_quadratic N u v
@@ -623,8 +619,12 @@ theorem weightedUfloor_cutoff_implies_under
   have hdisc : 0 < tR ^ 2 - 4 * pR * nR := by
     linarith
   have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
+    have hNat : N.F.K ^ 2 = 4 * N.F.q * N.F.p + 1 := by
+      calc
+        N.F.K ^ 2 = 4 * N.F.p * N.F.q + 1 := N.F.K_sq
+        _ = 4 * N.F.q * N.F.p + 1 := by ring
     dsimp [KR, pR, qR]
-    exact_mod_cast N.F.K_sq
+    exact_mod_cast hNat
   have hH :
       (N.H u v : ℝ) = KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
     have h0 := node_H_cast_eq_quadratic N u v
@@ -701,12 +701,13 @@ theorem weightedVfloor_bound_of_topOutside
       (N.Vfloor n u).toNat ≤ N.h := by
   intro u hu
   by_contra hbad
-  have hcut : N.h + 1 ≤ (N.Vfloor n u).toNat := by omega
+  have hcut : N.h + 1 ≤ (N.Vfloor n u).toNat :=
+    Nat.succ_le_of_lt (Nat.lt_of_not_ge hbad)
   have hUnder :=
     weightedVfloor_cutoff_implies_under n N u (N.h + 1)
       (Finset.mem_Icc.mp hu).1 (by omega) hp hI hcut
   have hOut := hOutside u hu
-  omega
+  exact (not_le_of_gt hOut) hUnder
 
 /-- An excluded right edge forces every Ufloor cutoff to lie in the node. -/
 theorem weightedUfloor_bound_of_rightOutside
@@ -717,12 +718,13 @@ theorem weightedUfloor_bound_of_rightOutside
       (N.Ufloor n v).toNat ≤ N.w := by
   intro v hv
   by_contra hbad
-  have hcut : N.w + 1 ≤ (N.Ufloor n v).toNat := by omega
+  have hcut : N.w + 1 ≤ (N.Ufloor n v).toNat :=
+    Nat.succ_le_of_lt (Nat.lt_of_not_ge hbad)
   have hUnder :=
     weightedUfloor_cutoff_implies_under n N (N.w + 1) v
       (by omega) (Finset.mem_Icc.mp hv).1 hq hI hcut
   have hOut := hOutside v hv
-  omega
+  exact (not_le_of_gt hOut) hUnder
 
 
 end Sladkey
