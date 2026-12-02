@@ -2037,7 +2037,7 @@ theorem weightedTopNode_inverseCoordinates
 
 /--
 Conversely, every original-coordinate lattice point in the top-node band
-comes from a unique point of the local Farey rectangle.  The lower tangent
+comes from a point of the local Farey rectangle.  The lower tangent
 inequalities make the inverse coordinates positive, and the upper tangent
 inequalities put them inside the rectangle.
 -/
