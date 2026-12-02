@@ -2302,21 +2302,22 @@ theorem weightedTopNodeRegion_eq_productBandSum
     (hWpos : c5 ≤ (a2 + 1) * x2 + y2)
     (hHpos : c2 ≤ a2 * x5 + y5) :
     Node.weightedRegionSpec n N =
-      ∑ p ∈ weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5,
+      ∑ (p : ℤ × ℤ) ∈ weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5,
         (n : ℤ) + 1 - p.1 * p.2 := by
   classical
   have hC2Z : (c2 : ℤ) =
       (a2 : ℤ) * (x2 : ℤ) + (y2 : ℤ) := by
     exact_mod_cast hC2form
   have hmap :
-      ∀ p ∈ Node.weightedPointSet n N,
+      ∀ (p : ℕ × ℕ), p ∈ Node.weightedPointSet n N →
         (N.weightedX p.1 p.2, N.weightedY p.1 p.2) ∈
           weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5 := by
     intro p hp
-    rcases weightedTopNodeRegion_subset_productBand
+    have hbounds := weightedTopNodeRegion_subset_productBand
         n N a2 x2 y2 x5 y5 c2 c5
         hF1 hF2 hB1 hB2 hC1 hC2 hC2form hC5form
-        hW hH hWpos hHpos p.1 p.2 hp with
+        hW hH hWpos hHpos
+    rcases hbounds p hp with
       ⟨hxlo, hxhi, hyOldLo, hyOldHi, hyNewLo, hyNewHi, hprod⟩
     have hxpos : (1 : ℤ) ≤ N.weightedX p.1 p.2 := by
       linarith [hxlo]
@@ -2349,15 +2350,17 @@ theorem weightedTopNodeRegion_eq_productBandSum
        Finset.mem_Icc.mpr ⟨hypos, hyn⟩⟩, ?_⟩
     exact ⟨hyOldLo, hyOldHi, hyNewLo, hyNewHi, hprod⟩
   have hinj :
-      ∀ p₁ hp₁ p₂ hp₂,
+      ∀ (p₁ : ℕ × ℕ) (hp₁ : p₁ ∈ Node.weightedPointSet n N)
+        (p₂ : ℕ × ℕ) (hp₂ : p₂ ∈ Node.weightedPointSet n N),
         (N.weightedX p₁.1 p₁.2, N.weightedY p₁.1 p₁.2) =
           (N.weightedX p₂.1 p₂.2, N.weightedY p₂.1 p₂.2) →
             p₁ = p₂ := by
     intro p₁ hp₁ p₂ hp₂ h
     exact Node.weightedCoordinates_injective N h
   have hsurj :
-      ∀ q ∈ weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5,
-        ∃ p, p ∈ Node.weightedPointSet n N ∧
+      ∀ (q : ℤ × ℤ),
+        q ∈ weightedTopNodeProductBand n a2 x2 y2 x5 y5 c2 c5 →
+        ∃ (p : ℕ × ℕ), p ∈ Node.weightedPointSet n N ∧
           (N.weightedX p.1 p.2, N.weightedY p.1 p.2) = q := by
     intro q hq
     rcases Finset.mem_filter.mp hq with ⟨hqbox, hqcond⟩
