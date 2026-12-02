@@ -2309,8 +2309,10 @@ private theorem weightedTopNodeHyperbolaLower_spec
     ring
   have hOldPlusCast :
       ((c2 - a2 * x + 1 : ℕ) : ℤ) = oldZ + 1 := by
-    rw [Nat.cast_add]
-    rfl
+    dsimp [oldZ]
+    rw [Nat.cast_add, Nat.cast_sub hOldBound]
+    push_cast
+    ring
   have hmaxNonneg : 0 ≤ max oldZ newZ :=
     le_trans (by positivity) (le_max_left oldZ newZ)
   have hLowerCast :
@@ -2370,8 +2372,8 @@ private theorem weightedTopNodeHyperbolaBandNat_column_sum
           x * y ≤ n then
         (n : ℤ) + 1 - (x : ℤ) * (y : ℤ)
       else 0) =
-      ∑ y ∈ Finset.Icc
-          (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x),
+      ∑ y ∈ (Finset.Icc
+          (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x) : Finset ℕ),
         (n : ℤ) + 1 - (x : ℤ) * (y : ℤ) := by
   classical
   have hset :
@@ -2404,15 +2406,6 @@ private theorem weightedTopNodeHyperbolaBandNat_column_sum
         hOldBound).1 hLower with ⟨hOld, hNew⟩
       exact ⟨⟨hylo, hyhi⟩, hOld, hNew, hxy⟩
   rw [← Finset.sum_filter, hset]
-  change
-    Finset.sum
-      (Finset.Icc
-        (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x) : Finset ℕ)
-      (fun z : ℕ => (n : ℤ) + 1 - (x : ℤ) * (z : ℤ)) =
-    Finset.sum
-      (Finset.Icc
-        (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x) : Finset ℕ)
-      (fun z : ℕ => (n : ℤ) + 1 - (x : ℤ) * (z : ℤ))
   rfl
 
 /-- The same tangent-band region expressed in natural product coordinates. -/
@@ -3683,8 +3676,8 @@ theorem weightedTopNodeHyperbolaBandNat_sum_eq_nestedIntervals
         (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
         (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) =
       ∑ x ∈ Finset.Icc (x5 + 1) (x2 - 1),
-        ∑ y ∈ Finset.Icc
-            (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x),
+        ∑ y ∈ (Finset.Icc
+            (weightedTopNodeHyperbolaLower a2 c2 c5 x + 1) (n / x) : Finset ℕ),
           (n : ℤ) + 1 - (x : ℤ) * (y : ℤ) := by
   classical
   rw [weightedTopNodeHyperbolaBandNat_sum_eq_boxColumns]
