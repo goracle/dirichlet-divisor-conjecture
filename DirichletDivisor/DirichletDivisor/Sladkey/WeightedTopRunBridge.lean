@@ -167,6 +167,140 @@ theorem weightedTop_crossingWindow_of_defaultCutoff
     hC2form hC4form hC5form
   exact hwindow
 
+/--
+The exact SR-region identity is sufficient for the top-node telescope;
+whether it came from a positive-dimension recursion certificate or the
+Python empty-rectangle case is immaterial here.
+-/
+theorem weightedTopNodeRunStep_eq_of_sqrt_runEq
+    (n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5 C : ℕ)
+    (ha2 : 0 < a2)
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin ≤ x4)
+    (hx4x2 : x4 ≤ x2)
+    (hx2root : x2 = Nat.sqrt (n / a2))
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
+    (hx5eq : x5 = x4 + 1)
+    (hx4c4 : x4 + 1 ≤ c4 - c2)
+    (hcross4x2 : c4 - c2 ≤ x2 + 1)
+    (hx5cross : x5 < c5 - c2)
+    (hcrossx2 : c5 - c2 ≤ x2)
+    (hy2 : y2 = n / x2)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hRunEq :
+      weightedRun n C (Nat.sqrt n)
+          (⟨(a2 + 1) * x2 + y2 - c5,
+            a2 * x5 + y5 - c2, c5, c2,
+            (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) =
+        Node.weightedRegionSpec n
+          (⟨(a2 + 1) * x2 + y2 - c5,
+            a2 * x5 + y5 - c2, c5, c2,
+            (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node)) :
+    weightedTopM n xMin c2 a2 c4 c5 x5 +
+        weightedRun n C (Nat.sqrt n)
+          (⟨(a2 + 1) * x2 + y2 - c5,
+            a2 * x5 + y5 - c2, c5, c2,
+            (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) +
+        weightedS3 n xMin x4 (a2 + 1) y4 =
+      weightedS3 n xMin x2 a2 y2 := by
+  rw [hRunEq]
+  exact weightedTopNodeStep_eq_of_sqrt
+    n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5
+    ha2 hxMin hxMin4 hx4x2 hx2root hx4root hx5eq
+    hx4c4 hcross4x2 hx5cross hcrossx2
+    hy2 hy4 hy5 hC2form hC4form hC5form
+
+/--
+For a positive-height mediant rectangle, all strict crossing conditions
+needed by the local telescope follow from the default cube-root cutoff and
+successive square-root quotients.  The SR correctness input is isolated as
+the exact region identity, so positive-node certificates and empty-width
+nodes share this bridge.
+-/
+theorem weightedTopStepExact_of_defaultCutoff_runEq_posHeight
+    (n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5 : ℕ)
+    (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
+    (hxMinDef : xMin = min (ceilCubeRoot (2 * n)) (Nat.sqrt n))
+    (hxMin : 0 < xMin)
+    (hxMin4 : xMin < x4)
+    (hx4lt : x4 < Nat.sqrt n)
+    (hx4root : x4 = Nat.sqrt (n / (a2 + 1)))
+    (hx5eq : x5 = x4 + 1)
+    (hy4 : y4 = n / x4)
+    (hy5 : y5 = n / x5)
+    (hC4form : c4 = (a2 + 1) * x4 + y4)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hHeight : 0 < a2 * x5 + y5 - c2)
+    (hRunEq :
+      weightedRun n C (Nat.sqrt n)
+          (⟨(a2 + 1) * x2 + y2 - c5,
+            a2 * x5 + y5 - c2, c5, c2,
+            (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) =
+        Node.weightedRegionSpec n
+          (⟨(a2 + 1) * x2 + y2 - c5,
+            a2 * x5 + y5 - c2, c5, c2,
+            (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node)) :
+    weightedTopStepExact n xMin C a2 x2 y2 c2 := by
+  rcases hstate with ⟨ha2, hx2root, hy2, hC2form⟩
+  have hwindow := weightedTop_crossingWindow_of_defaultCutoff
+    n xMin a2 x2 y2 c2 x4 y4 x5 y5 c4 c5
+    ⟨ha2, hx2root, hy2, hC2form⟩
+    hxMinDef hxMin hxMin4 hx4lt hx4root hx5eq hy4 hy5
+    hC4form hC5form
+  rcases hwindow with
+    ⟨hx4c4weak, hcross4x2, hx5crossweak, hcrossx2,
+      hy4lower, hy4upper⟩
+  have hx4x2 : x4 ≤ x2 := by
+    rw [← hx5eq]
+    exact Nat.le_of_lt_succ (by omega)
+  have hHeight' : c2 < a2 * x5 + y5 := by omega
+  have hx5cross : x5 < c5 - c2 := by
+    rw [hC5form]
+    omega
+  have hx4c4 : x4 + 1 ≤ c4 - c2 := by
+    apply Nat.le_sub_of_add_le
+    have hC2succ : c2 + 1 ≤ a2 * x5 + y5 := by omega
+    have hmid :
+        a2 * x5 + y5 + x4 ≤ (a2 + 1) * x4 + y4 := by
+      calc
+        a2 * x5 + y5 + x4 =
+            a2 * x4 + a2 + y5 + x4 := by rw [hx5eq]; ring
+        _ ≤ a2 * x4 + y4 + x4 := by omega
+        _ = (a2 + 1) * x4 + y4 := by ring
+    calc
+      c2 + (x4 + 1) = (c2 + 1) + x4 := by omega
+      _ ≤ (a2 * x5 + y5) + x4 :=
+        Nat.add_le_add_right hC2succ x4
+      _ ≤ (a2 + 1) * x4 + y4 := hmid
+      _ = c4 := hC4form.symm
+  have hstop : ¬
+      (Nat.sqrt (n / (a2 + 1)) ≤ xMin ∨
+        Nat.sqrt (n / (a2 + 1)) ≥ Nat.sqrt n) := by
+    rw [← hx4root]
+    push_neg
+    constructor <;> omega
+  have hRunStep :
+      weightedTopM n xMin c2 a2 c4 c5 x5 +
+          weightedRun n C (Nat.sqrt n)
+            (⟨(a2 + 1) * x2 + y2 - c5,
+              a2 * x5 + y5 - c2, c5, c2,
+              (⟨a2 + 1, 1, a2, 1, by omega⟩ : Farey)⟩ : Node) +
+          weightedS3 n xMin x4 (a2 + 1) y4 =
+        weightedS3 n xMin x2 a2 y2 :=
+    weightedTopNodeRunStep_eq_of_sqrt_runEq
+      n xMin x2 y2 a2 x4 y4 x5 y5 c2 c4 c5 C
+      ha2 hxMin hxMin4.le hx4x2 hx2root hx4root hx5eq
+      hx4c4 hcross4x2 hx5cross hcrossx2
+      hy2 hy4 hy5 hC2form hC4form hC5form hRunEq
+  unfold weightedTopStepExact
+  simp only [if_neg hstop]
+  simpa [hx2root, hy2, hx4root, hx5eq, hy4, hy5, hC2form,
+    hC4form, hC5form] using hRunStep
+
 theorem weightedTopStepExact_of_sqrtState_certificate
     (n xMin C a2 x2 y2 c2 x4 y4 x5 y5 c4 c5 : ℕ)
     (hstate : WeightedTopSquareRootState n a2 x2 y2 c2)
