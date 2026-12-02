@@ -2035,7 +2035,7 @@ theorem weightedTopNode_inverseCoordinates
 
 
 
- /--
+/--
 Construct the natural local coordinates from the two lower tangent
 inequalities.  This isolates the subtraction/cast bookkeeping from the
 geometric upper-bound argument.
@@ -2111,7 +2111,7 @@ theorem weightedTopNode_localCoordinate_upperBounds
       ((a2 : ℤ) + 1) * (x : ℤ) + (y : ℤ) ≤
           ((a2 : ℤ) + 1) * (x : ℤ) +
             (((a2 : ℤ) + 1) * ((x2 : ℤ) - (x : ℤ)) + (y2 : ℤ)) :=
-        add_le_add_left hyNewHi _
+        add_le_add_right hyNewHi _
       _ = ((a2 : ℤ) + 1) * (x2 : ℤ) + (y2 : ℤ) := by ring
   have hvPlus :
       (a2 : ℤ) * (x : ℤ) + (y : ℤ) ≤
@@ -2120,7 +2120,7 @@ theorem weightedTopNode_localCoordinate_upperBounds
       (a2 : ℤ) * (x : ℤ) + (y : ℤ) ≤
           (a2 : ℤ) * (x : ℤ) +
             ((a2 : ℤ) * ((x5 : ℤ) - (x : ℤ)) + (y5 : ℤ)) :=
-        add_le_add_left hyOldHi _
+        add_le_add_right hyOldHi _
       _ = (a2 : ℤ) * (x5 : ℤ) + (y5 : ℤ) := by ring
   have huwZ : (u : ℤ) ≤ (N.w : ℤ) := by
     rw [huCast, hW, Nat.cast_sub hWpos]
