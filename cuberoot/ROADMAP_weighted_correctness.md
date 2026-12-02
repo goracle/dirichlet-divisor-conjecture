@@ -36,11 +36,17 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
   `WeightedRunCertificate n 10 (Nat.sqrt n) (root node)`. Zero-height and empty-width/height
   nodes were handled in the 12-02 commits.
 - `weightedRun_eq_regionSpec_of_certificate` (`WeightedRunCorrectness.lean`) turns a certificate into exactness.
-- Root-level data: `weightedRunNodeData_of_rootDataWide`, `rootLoop_head_weightedRunNodeData`,
-  `rootLoop_weightedRunInvariant_of_emitted`.
+- Root-level invariant data for emitted roots: `rootLoop_weightedRunInvariant_of_emitted`.
+- **New wide-root node-data work (commits `4660a6e` and `075d25b`; pending the user's next `lake build`):**
+  `rootDataWide_dimension_sum_le_sqrt`, `mkRoot_weightedHKA_wide`, and
+  `weightedRunNodeData_of_rootDataWide` now construct the square-root fuel bound and the complete
+  `WeightedRunNodeData` package at the root itself for the full `RootDataWide` range. The two
+  source spines here have length zero; this does not solve descendant nodes.
 
 ### Not done (this is the work)
-`hstep` is not discharged. Nothing yet builds a `WeightedRunCertificate` for an actual root.
+`hstep` is not discharged. The wide root node-data constructor has been added but still needs
+local build verification; it is not a root certificate because data at arbitrary descendants is
+still missing.
 
 ### Stale documents (do not treat as current)
 `cuberoot/upper_bound_status.pdf`, `upper_bound_theorem.pdf`, `lean_roadmap.pdf`,
@@ -60,8 +66,8 @@ takes `hData : ∀ M, LCtx n 10 0 M → RCtx n 10 0 M → WeightedRunNodeData n 
 Root-only data exists; data for *descendant* nodes does not.
 
 Deliverables (names are suggestions):
-1. `rootDataWide_dimension_sum_le_sqrt` : Wide analogue of `rootData_dimension_sum_le_sqrt`, so fuel `Nat.sqrt n` suffices.
-2. `weightedRunNodeData_of_ctxWide` : for `LCtxWideG n 10 0 M` and `RCtxWideG n 10 0 M`, produce `WeightedRunNodeData n 10 M`
+1. `rootDataWide_dimension_sum_le_sqrt` : **implemented** in `WeightedTopRunBridge.lean` (pending build verification).
+2. `weightedRunNodeData_of_ctxWide` : still open. For `LCtxWideG n 10 0 M` and `RCtxWideG n 10 0 M`, produce `WeightedRunNodeData n 10 M`
    (invariant plus a `WeightedRunSpineData`: `IsLeftSpine`/`IsRightSpine` chains, `leftEps/leftOffset/rightEps/rightOffset`,
    post-strip boxes, and the `leftK/leftDepth/rightK/rightDepth` bounds at every spine index).
 3. Wide version of `weightedRunCertificate_of_spineData` (induction extending contexts exactly as the unweighted
@@ -71,17 +77,25 @@ Deliverables (names are suggestions):
 How to attack deliverable 2.
 - Entry bounds at spine heads: `mkRoot_weightedEntryBounds`, `leftStart_weightedEntryBounds`,
   `rightStart_weightedEntryBounds` (`WeightedSpineEntryBounds.lean`, `WeightedTopRunBridge.lean`).
-- K/depth bounds along a spine: `dl_left_spine_hKA_of_two_generation_entry` (`DLSpine.lean:310`) and its right-hand analogue.
-  **Caution:** that lemma assumes the spine *end* node satisfies `m ≤ c·t` and `D ≤ 9·c·t`
-  (c ≤ 1/10000). The complexity proof only needed that regime. The weighted certificate needs
-  K/depth bounds on *every* spine in the tree, so the open question is how to choose `leftLength`/`rightLength`
-  (spine ends) so those end-node hypotheses hold, or how to handle nodes where they do not.
-- First read `surv_of_branch` / `hDL_of_survival` / `treeSpan3_ind` and the `TreeSpan3RootWide` machinery to see
-  how the unweighted proof selects spines for every branch node. Reuse that selection verbatim if it gives
-  the data in reusable form. If it does not, **write down the exact missing inequality as a standalone lemma
-  statement first** (not a sorry), then decide whether it is provable from `h0_proved`-style survival facts
-  or needs a new argument. Branch nodes need w, h ≥ 11 (`step_branch_dims`), which bounds D from above
-  at branch nodes; check whether that supplies the end-node bounds.
+- K/depth bounds along a spine: `SurvSpineHKA.lean` has the exact required coefficient `4/5` in
+  `left_hKA_entry_cross_survival` / `right_hKA_entry_cross_survival`, using the **parent-only**
+  conditions `25 * D_j^3 < 4*n` for every `j < m`. In contrast, `DLSpine.lean`'s endpoint route
+  `dl_left/right_spine_hKA_of_two_generation_entry` returns `92/100`, which is too weak for the
+  `4/5` depth field in `WeightedRunSpineData`.
+- Exact open inequalities for a non-root chain head and its spine:
+  (a) when a head is a child of parent P, derive
+  `25 * (P.F.D : ℝ) ≤ sqrt ((n : ℝ) / (P.F.D : ℝ))`, required by
+  `leftStart_weightedEntryBounds` / `rightStart_weightedEntryBounds`; current
+  `LeftHeadWideG` / `RightHeadWideG` assumptions only give `P.F.D ≥ 6`;
+  (b) for a chosen chain `N 0,...,N m`, derive the survival-crossing hypotheses
+  `((N 0).F.p : ℝ) ≤ t/10000` (left) or `((N 0).F.q : ℝ) ≤ t/10000` (right), the
+  entry product `50 ≤ p₀q₀`, the endpoint cube bound `q₀^3 ≤ (4/25)n` (left) /
+  `p₀^3 ≤ (4/25)n` (right), and `∀ j < m, 25 * (N j).F.D^3 < 4*n`.
+  The wide root itself is now handled separately by `mkRoot_weightedHKA_wide`, so these
+  conditions concern non-root heads or positive-length root spines.
+- Check whether branch dimensions `w,h ≥ 11` imply (a) and the parent-only curvature
+  condition in (b). If not, isolate the failed branch-to-curvature implication as a standalone
+  theorem statement before attempting the full context provider.
 - `WeightedTangentGeometry.lean` (the no-second-strip estimates) is what consumes these bounds to produce `hGeom`.
   Read its interface before choosing the spine data shape.
 
