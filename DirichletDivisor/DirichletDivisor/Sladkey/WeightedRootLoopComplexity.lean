@@ -106,11 +106,14 @@ theorem rootLoop_head_rootDataWide
     exact_mod_cast hpowN
   have hHeadSpec := rootLoopHeadLimit_spec t (by linarith [htLarge])
   let Rhead : ℕ := rootLoopHeadLimit t
-  have hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n) := by
-    exact (by simpa [Rhead] using hsHead).trans
-      (rootLoop_head_range_emitted n Rhead t hn
-        (by linarith [htLarge])
-        (by simpa [Rhead] using hHeadSpec.2.1))
+  have hsHeadR : s ≤ Rhead := by
+    simpa [Rhead] using hsHead
+  have hHeadEmitted : Rhead ≤ rootLoopLastRoot n (rootLoopXMin n) :=
+    rootLoop_head_range_emitted n Rhead t hn
+      (by linarith [htLarge])
+      (by simpa [Rhead] using hHeadSpec.2.1)
+  have hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n) :=
+    hsHeadR.trans hHeadEmitted
   have hsn := rootLoop_rootSize_of_emitted n s hn16 hs hsR
   have hDims := rootLoopSignedDimensions_of_emitted n s hn16 hs hsR
   have hst : (s : ℝ) + 1 ≤ t / 10 := by
@@ -194,7 +197,7 @@ theorem rootLoopWeightedOperationSum_theta
   have hn400 : 400 ≤ n := by exact_mod_cast hn400R
   have hN := rootLoopNn_bounds n hn400
   exact rootLoopWeightedOperationSum_theta_of_DL n t (1 / 10000 : ℝ)
-    hn htLarge (by norm_num) hN.1 hN.2.1 hN.2.2
+    hn htLarge (by norm_num) (rootLoopNn n) hN.1 hN.2.1 hN.2.2
     (rootLoop_head_determinant_bound n t hn htLarge)
 
 /--
