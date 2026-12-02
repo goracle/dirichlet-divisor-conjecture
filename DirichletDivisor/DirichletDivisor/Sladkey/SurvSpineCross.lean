@@ -58,6 +58,167 @@ theorem spineW_right_pq (F : Farey) (k : ℕ) :
     rw [h2, h3]
     exact ⟨ih1, by omega⟩
 
+/--
+The exact one-step product recurrence on a left spine.  The first product
+stays fixed; the second becomes the mediant product D = p + q + K.
+-/
+theorem spineW_left_product_recurrence (F : Farey) (j : ℕ) :
+    (spineW F false (j + 1)).p = (spineW F false j).p ∧
+    (spineW F false (j + 1)).q =
+      (spineW F false j).p + (spineW F false j).q + (spineW F false j).K := by
+  rw [spineW_succ]
+  change
+    (spineW F false j).leftChild.p = (spineW F false j).p ∧
+    (spineW F false j).leftChild.q =
+      (spineW F false j).p + (spineW F false j).q + (spineW F false j).K
+  exact ⟨Farey.leftChild_p _, by rw [Farey.leftChild_q, Farey.D_eq]⟩
+
+/-- The right-spine mirror of the left product recurrence. -/
+theorem spineW_right_product_recurrence (F : Farey) (j : ℕ) :
+    (spineW F true (j + 1)).p =
+      (spineW F true j).p + (spineW F true j).q + (spineW F true j).K ∧
+    (spineW F true (j + 1)).q = (spineW F true j).q := by
+  rw [spineW_succ]
+  change
+    (spineW F true j).rightChild.p =
+      (spineW F true j).p + (spineW F true j).q + (spineW F true j).K ∧
+    (spineW F true j).rightChild.q = (spineW F true j).q
+  exact ⟨by rw [Farey.rightChild_p, Farey.D_eq], Farey.rightChild_q _⟩
+
+/-- A Farey determinant is strictly larger than twice the geometric mean
+of its two products: K² = 4pq+1. -/
+private theorem farey_K_gt_two_sqrt_product (F : Farey) :
+    2 * Real.sqrt ((F.p : ℝ) * (F.q : ℝ)) < (F.K : ℝ) := by
+  have hKsq : (F.K : ℝ) ^ 2 =
+      4 * (F.p : ℝ) * (F.q : ℝ) + 1 := by
+    exact_mod_cast F.K_sq
+  have hpq : 0 ≤ (F.p : ℝ) * (F.q : ℝ) := by positivity
+  have hsqrt : (Real.sqrt ((F.p : ℝ) * (F.q : ℝ))) ^ 2 =
+      (F.p : ℝ) * (F.q : ℝ) := Real.sq_sqrt hpq
+  have hsqrtNonneg : 0 ≤ Real.sqrt ((F.p : ℝ) * (F.q : ℝ)) :=
+    Real.sqrt_nonneg _
+  have hKNonneg : 0 ≤ (F.K : ℝ) := Nat.cast_nonneg _
+  by_contra h
+  have hle : (F.K : ℝ) ≤
+      2 * Real.sqrt ((F.p : ℝ) * (F.q : ℝ)) := le_of_not_gt h
+  have hprod := mul_nonneg
+    (sub_nonneg.mpr hle)
+    (add_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hsqrtNonneg)
+      hKNonneg)
+  nlinarith
+
+/-- The square-root growth step for a left Farey spine. -/
+theorem spineW_left_sqrt_growth (F : Farey) (j : ℕ) :
+    Real.sqrt ((spineW F false (j + 1)).q : ℝ) >
+      Real.sqrt ((spineW F false j).q : ℝ) +
+        Real.sqrt ((spineW F false j).p : ℝ) := by
+  let G : Farey := spineW F false j
+  have hrec := spineW_left_product_recurrence F j
+  have hrecR : ((spineW F false (j + 1)).q : ℝ) =
+      (G.p : ℝ) + (G.q : ℝ) + (G.K : ℝ) := by
+    exact_mod_cast hrec.2
+  have hK := farey_K_gt_two_sqrt_product G
+  have hmulSq :
+      (Real.sqrt (G.p : ℝ) * Real.sqrt (G.q : ℝ)) ^ 2 =
+        (G.p : ℝ) * (G.q : ℝ) := by
+    rw [mul_pow, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (G.p : ℝ)),
+      Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (G.q : ℝ))]
+  have hmulNonneg : 0 ≤
+      Real.sqrt (G.p : ℝ) * Real.sqrt (G.q : ℝ) := by positivity
+  have hsqrtProdNonneg : 0 ≤
+      Real.sqrt ((G.p : ℝ) * (G.q : ℝ)) := Real.sqrt_nonneg _
+  have hmul : Real.sqrt (G.p : ℝ) * Real.sqrt (G.q : ℝ) =
+      Real.sqrt ((G.p : ℝ) * (G.q : ℝ)) := by
+    have hright := Real.sq_sqrt (show
+      (0 : ℝ) ≤ (G.p : ℝ) * (G.q : ℝ) by positivity)
+    nlinarith [hmulSq, hright]
+  have hsumSq :
+      (Real.sqrt (G.q : ℝ) + Real.sqrt (G.p : ℝ)) ^ 2 =
+        (G.q : ℝ) + (G.p : ℝ) +
+          2 * Real.sqrt ((G.p : ℝ) * (G.q : ℝ)) := by
+    rw [add_sq, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (G.q : ℝ)),
+      Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (G.p : ℝ))]
+    rw [← hmul]
+    ring
+  have hstrict :
+      (Real.sqrt (G.q : ℝ) + Real.sqrt (G.p : ℝ)) ^ 2 <
+        ((spineW F false (j + 1)).q : ℝ) := by
+    rw [hsumSq, hrecR]
+    linarith
+  have hsumNonneg : 0 ≤
+      Real.sqrt (G.q : ℝ) + Real.sqrt (G.p : ℝ) := by positivity
+  have hnextNonneg : 0 ≤
+      Real.sqrt ((spineW F false (j + 1)).q : ℝ) := Real.sqrt_nonneg _
+  have hnextSq :
+      (Real.sqrt ((spineW F false (j + 1)).q : ℝ)) ^ 2 =
+        ((spineW F false (j + 1)).q : ℝ) :=
+    Real.sq_sqrt (by positivity)
+  by_contra hbad
+  have hle :
+      Real.sqrt ((spineW F false (j + 1)).q : ℝ) ≤
+        Real.sqrt (G.q : ℝ) + Real.sqrt (G.p : ℝ) :=
+    le_of_not_gt hbad
+  have hprod := mul_nonneg
+    (sub_nonneg.mpr hle)
+    (add_nonneg hsumNonneg hnextNonneg)
+  nlinarith
+
+/-- The square-root growth step for a right Farey spine. -/
+theorem spineW_right_sqrt_growth (F : Farey) (j : ℕ) :
+    Real.sqrt ((spineW F true (j + 1)).p : ℝ) >
+      Real.sqrt ((spineW F true j).p : ℝ) +
+        Real.sqrt ((spineW F true j).q : ℝ) := by
+  let G : Farey := spineW F true j
+  have hrec := spineW_right_product_recurrence F j
+  have hrecR : ((spineW F true (j + 1)).p : ℝ) =
+      (G.p : ℝ) + (G.q : ℝ) + (G.K : ℝ) := by
+    exact_mod_cast hrec.1
+  have hK := farey_K_gt_two_sqrt_product G
+  have hmulSq :
+      (Real.sqrt (G.p : ℝ) * Real.sqrt (G.q : ℝ)) ^ 2 =
+        (G.p : ℝ) * (G.q : ℝ) := by
+    rw [mul_pow, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (G.p : ℝ)),
+      Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (G.q : ℝ))]
+  have hmulNonneg : 0 ≤
+      Real.sqrt (G.p : ℝ) * Real.sqrt (G.q : ℝ) := by positivity
+  have hsqrtProdNonneg : 0 ≤
+      Real.sqrt ((G.p : ℝ) * (G.q : ℝ)) := Real.sqrt_nonneg _
+  have hmul : Real.sqrt (G.p : ℝ) * Real.sqrt (G.q : ℝ) =
+      Real.sqrt ((G.p : ℝ) * (G.q : ℝ)) := by
+    have hright := Real.sq_sqrt (show
+      (0 : ℝ) ≤ (G.p : ℝ) * (G.q : ℝ) by positivity)
+    nlinarith [hmulSq, hright]
+  have hsumSq :
+      (Real.sqrt (G.p : ℝ) + Real.sqrt (G.q : ℝ)) ^ 2 =
+        (G.p : ℝ) + (G.q : ℝ) +
+          2 * Real.sqrt ((G.p : ℝ) * (G.q : ℝ)) := by
+    rw [add_sq, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (G.p : ℝ)),
+      Real.sq_sqrt (by positivity : (0 : ℝ) ≤ (G.q : ℝ))]
+    rw [← hmul]
+    ring
+  have hstrict :
+      (Real.sqrt (G.p : ℝ) + Real.sqrt (G.q : ℝ)) ^ 2 <
+        ((spineW F true (j + 1)).p : ℝ) := by
+    rw [hsumSq, hrecR]
+    linarith
+  have hsumNonneg : 0 ≤
+      Real.sqrt (G.p : ℝ) + Real.sqrt (G.q : ℝ) := by positivity
+  have hnextNonneg : 0 ≤
+      Real.sqrt ((spineW F true (j + 1)).p : ℝ) := Real.sqrt_nonneg _
+  have hnextSq :
+      (Real.sqrt ((spineW F true (j + 1)).p : ℝ)) ^ 2 =
+        ((spineW F true (j + 1)).p : ℝ) :=
+    Real.sq_sqrt (by positivity)
+  by_contra hbad
+  have hle :
+      Real.sqrt ((spineW F true (j + 1)).p : ℝ) ≤
+        Real.sqrt (G.p : ℝ) + Real.sqrt (G.q : ℝ) :=
+    le_of_not_gt hbad
+  have hprod := mul_nonneg
+    (sub_nonneg.mpr hle)
+    (add_nonneg hsumNonneg hnextNonneg)
+  nlinarith
+
 theorem spineW_D_ge (F : Farey) (b : Bool) (k : ℕ) : F.D + k ≤ (spineW F b k).D := by
   have h := walk_D_ge (List.replicate k b) F
   simpa [spineW] using h
