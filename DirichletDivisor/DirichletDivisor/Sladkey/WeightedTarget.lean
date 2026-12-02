@@ -194,13 +194,14 @@ theorem weightedRootHalfPairTarget_eq_nested (n : ℕ) :
     ext y
     simp only [Finset.mem_filter, Finset.mem_Icc]
     constructor
-    · rintro ⟨hy1, hyn, hprod⟩
+    · rintro ⟨⟨hy1, hyn⟩, hprod⟩
       exact ⟨hy1, (Nat.le_div_iff_mul_le hxpos).2
         (by simpa [Nat.mul_comm] using hprod)⟩
     · rintro ⟨hy1, hydiv⟩
       have hyn : y ≤ n := (hydiv.trans (Nat.div_le_self n x))
-      exact ⟨hy1, hyn, by simpa [Nat.mul_comm] using
-        (Nat.le_div_iff_mul_le hxpos).1 hydiv⟩
+      exact ⟨⟨hy1, hyn⟩, by
+        simpa [Nat.mul_comm] using
+          (Nat.le_div_iff_mul_le hxpos).1 hydiv⟩
   rw [← Finset.sum_filter, hY]
 
 /-- The square-box pair sum is the corresponding nested square sum. -/
@@ -210,7 +211,6 @@ theorem weightedRootSquarePairs_sum (n : ℕ) :
       weightedRootSquareTarget n := by
   unfold weightedRootSquarePairs weightedRootSquareTarget
   rw [Finset.sum_product]
-  simp
 
 /--
 The full product-pair target is twice the first-coordinate square-root
@@ -279,7 +279,7 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
       rw [hAmem] at hp
       change p.swap ∈ S.filter (fun q => q.2 ≤ Nat.sqrt n)
       simp only [Finset.mem_filter]
-      exact ⟨(hSwap p).mpr hp.1, by simpa [Prod.swap] using hp.2⟩
+      exact ⟨(hSwap p).mp hp.1, by simpa [Prod.swap] using hp.2⟩
     · intro p hp
       exact Prod.swap_swap p
     · intro p hp
@@ -315,7 +315,7 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
     · intro hp
       rcases Finset.mem_union.mp hp with hpA | hpD
       · exact ((hAmem p).1 hpA).1
-      · exact (hBmem p).1 (Finset.mem_sdiff.mp hpD).1
+      · exact ((hBmem p).1 (Finset.mem_sdiff.mp hpD).1).1
     · intro hpS
       have hpAB : p ∈ A ∨ p ∈ B := by
         rw [hCover] at hpS
