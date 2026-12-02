@@ -231,7 +231,7 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
     simpa [A, S] using weightedRootHalfPairs_mem_iff n p
   have hBmem (p : ℕ × ℕ) :
       p ∈ B ↔ p ∈ S ∧ p.2 ≤ Nat.sqrt n := by
-    simp [B]
+    simp [B, S]
   have hSmem := weightedPairSet_mem_iff n
   have hCover : S = A ∪ B := by
     ext p
@@ -276,7 +276,7 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
       exact ⟨(hSwap p).mp hp.1, by simpa [Prod.swap] using hp.2⟩
     · intro p hp
       rw [hAmem] at hp
-      rw [Finset.mem_filter]
+      change p.swap ∈ S ∧ p.swap.2 ≤ Nat.sqrt n
       exact ⟨(hSwap p).mpr hp.1, by simpa [Prod.swap] using hp.2⟩
     · intro p hp
       exact Prod.swap_swap p
@@ -312,7 +312,7 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
     constructor
     · intro hp
       rcases Finset.mem_union.mp hp with hpA | hpD
-      · exact (hAmem p).1 hpA |>.1
+      · exact ((hAmem p).1 hpA).1
       · exact (Finset.mem_sdiff.mp hpD).1
     · intro hpS
       have hpAB : p ∈ A ∨ p ∈ B := by
@@ -331,7 +331,7 @@ theorem weightedPairTarget_eq_two_rootHalf_sub_square (n : ℕ) :
     exact hpD'.2 (Finset.mem_inter.mp hpI).1
   have hIUnion : I ∪ D = B := by
     ext p
-    change (p ∈ A ∧ p ∈ B ∨ p ∈ B ∧ p ∉ A) ↔ p ∈ B
+    simp only [I, D, Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
     tauto
   have hSumS :
       (∑ p ∈ S, f p) = (∑ p ∈ A, f p) + (∑ p ∈ D, f p) := by
