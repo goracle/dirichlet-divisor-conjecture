@@ -100,7 +100,7 @@ theorem spineIdx_spineW_right (F : Farey) (h : F.q < F.p) (k : ℕ) :
 
 /-! ### The right spine from a head reaches a fallback -/
 
-theorem right_spine_fallback_with_lower_det (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
+theorem right_spine_fallback (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
     (H : Node) (hhead : RightHeadG n C H) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hq : 0 < H.F.q) (hqt : (H.F.q : ℝ) ≤ t / 10000)
     (h1000 : 1000 * H.F.q ≤ H.F.D) (h400 : 400 ≤ H.F.D)
@@ -110,7 +110,6 @@ theorem right_spine_fallback_with_lower_det (n C : ℕ) (hC : C = 10) (hn6 : 100
       pathNode n C H (List.replicate k true) = some M ∧ M.F = spineW H.F true k ∧
       step n C M = .leaf (.fallback r) (1 + min (postStrip n M).w (postStrip n M).h) ∧
       (M.F.D : ℝ) ≤ 62 / 100 * t ∧
-      t / 2 ≤ (M.F.D : ℝ) ∧
       LamOf n (M.F.q : ℝ) (M.F.p : ℝ) (M.F.D : ℝ) - 21 / 2 < ((postStrip n M).w : ℝ) ∧
       LamOf n (M.F.q : ℝ) (M.F.p : ℝ) (M.F.D : ℝ) - 21 / 2 < ((postStrip n M).h : ℝ) := by
   classical
@@ -247,14 +246,11 @@ theorem right_spine_fallback_with_lower_det (n C : ℕ) (hC : C = 10) (hn6 : 100
     hmqe
   apply hnG
   refine ⟨jc + 1 + 1, rightIter n C H (jc + 1 + 1), r, by omega,
-    pathNode_rightIter n C (jc + 1 + 1) H hbrF, hFe, hr, ?_, ?_, hw1, hw2⟩
-  · rw [hFe]
-    exact hD62 (jc + 1 + 1) le_rfl
-  · rw [hFe]
-    exact D_ge_of_cross_threshold n _ t ht ht3 hj2'
+    pathNode_rightIter n C (jc + 1 + 1) H hbrF, hFe, hr, ?_, hw1, hw2⟩
+  rw [hFe]
+  exact hD62 (jc + 1 + 1) le_rfl
 
-/-- Compatibility interface retaining the original weaker result. -/
-theorem right_spine_fallback (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
+end Sladkey (hC : C = 10) (hn6 : 1000000 ≤ n)
     (H : Node) (hhead : RightHeadG n C H) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hq : 0 < H.F.q) (hqt : (H.F.q : ℝ) ≤ t / 10000)
     (h1000 : 1000 * H.F.q ≤ H.F.D) (h400 : 400 ≤ H.F.D)
