@@ -250,22 +250,6 @@ theorem right_spine_fallback (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
   rw [hFe]
   exact hD62 (jc + 1 + 1) le_rfl
 
-end Sladkey (hC : C = 10) (hn6 : 1000000 ≤ n)
-    (H : Node) (hhead : RightHeadG n C H) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hq : 0 < H.F.q) (hqt : (H.F.q : ℝ) ≤ t / 10000)
-    (h1000 : 1000 * H.F.q ≤ H.F.D) (h400 : 400 ≤ H.F.D)
-    (hD1 : 25 * H.F.rightChild.D ^ 3 < 4 * n)
-    (hH : ∃ (w : ℕ) (L R : Node), step n C H = .branch w L R) :
-    ∃ (k : ℕ) (M : Node) (r : FallbackReason), 1 ≤ k ∧
-      pathNode n C H (List.replicate k true) = some M ∧ M.F = spineW H.F true k ∧
-      step n C M = .leaf (.fallback r) (1 + min (postStrip n M).w (postStrip n M).h) ∧
-      (M.F.D : ℝ) ≤ 62 / 100 * t ∧
-      LamOf n (M.F.q : ℝ) (M.F.p : ℝ) (M.F.D : ℝ) - 21 / 2 < ((postStrip n M).w : ℝ) ∧
-      LamOf n (M.F.q : ℝ) (M.F.p : ℝ) (M.F.D : ℝ) - 21 / 2 < ((postStrip n M).h : ℝ) := by
-  obtain ⟨k, M, r, hk, hpath, hF, hstep, hDupper, _hDlower, hw, hh⟩ :=
-    right_spine_fallback_with_lower_det n C hC hn6 H hhead t ht ht3 hq hqt
-      h1000 h400 hD1 hH
-  exact ⟨k, M, r, hk, hpath, hF, hstep, hDupper, hw, hh⟩
 
 end Sladkey
 end DirichletDivisor
