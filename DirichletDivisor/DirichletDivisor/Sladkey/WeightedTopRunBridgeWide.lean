@@ -459,7 +459,7 @@ theorem rootLoop_tail_weightedRun_eq_regionSpec_of_outsideCorners
 /--
 Recover the concrete top-loop root index from an active square-root state.
 The next candidate (a₂+1) passes the lower cutoff, so it must precede
-`rootLoopStopA1), the first candidate that fails it. Consequently (a₂)
+`rootLoopStopA1`, the first candidate that fails it. Consequently a₂
 is an emitted root, and all three state coordinates agree with the root-loop
 definitions. This is WP3's reachable-state-to-root reduction.
 -/
