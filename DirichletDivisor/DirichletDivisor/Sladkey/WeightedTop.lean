@@ -4330,6 +4330,108 @@ d = c₅-c₂: the x₅ column is entirely in the second strip, before d the
 strip and band are adjacent, and from d onward the band is already the
 whole old column.  The pre-crossing interval is allowed to be empty.
 -/
+/--
+If the new top-loop node has zero height, its right polygon strip, its
+hyperbola band, and every old S3 column to the right of x₅ are empty.  This is
+the exact boundary case where Python's SR call receives h=0.
+-/
+theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix_of_zeroHeight
+    (n a2 x2 y2 x5 y5 c2 c5 : ℕ)
+    (ha2 : 0 < a2)
+    (hx2root : x2 = Nat.sqrt (n / a2))
+    (hy2 : y2 = n / x2)
+    (hx5root : x5 = Nat.sqrt (n / (a2 + 1)) + 1)
+    (hy5 : y5 = n / x5)
+    (hx5x2 : x5 ≤ x2)
+    (hC2form : c2 = a2 * x2 + y2)
+    (hC5form : c5 = (a2 + 1) * x5 + y5)
+    (hZero : c2 = a2 * x5 + y5) :
+    (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+          (c2 - a2 * x + (c5 - c2 - x)),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) +
+      Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) =
+    ∑ x ∈ Finset.Icc x5 (x2 - 1),
+      ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+        ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  classical
+  have hx5pos : 0 < x5 := by rw [hx5root]; omega
+  have hd5 : c5 - c2 = x5 := by
+    rw [hC5form, hZero]
+    omega
+  have hOldLine (x : ℕ) (hxlo : x5 ≤ x) (hxhi : x ≤ x2) :
+      c2 - a2 * x = y5 - a2 * (x - x5) := by
+    have hsplit : a2 * x = a2 * x5 + a2 * (x - x5) := by
+      calc
+        a2 * x = a2 * (x5 + (x - x5)) := by
+          rw [Nat.add_sub_of_le hxlo]
+        _ = a2 * x5 + a2 * (x - x5) := by ring
+    rw [hZero, hsplit]
+    omega
+  have hOldColumnsZero :
+      (∑ x ∈ Finset.Icc x5 (x2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) = 0 := by
+    apply Finset.sum_eq_zero
+    intro x hx
+    have hxlo : x5 ≤ x := (Finset.mem_Icc.mp hx).1
+    have hxhi : x ≤ x2 := by omega
+    have htan := weightedTop_tangent_upper_bounds_of_sqrt
+      n a2 x2 y2 x5 y5 ha2 hx2root hy2 hx5root hy5 hx5x2
+      x hxlo hxhi
+    have hline := hOldLine x hxlo hxhi
+    have hEmpty :
+        Finset.Icc (c2 - a2 * x + 1) (n / x) = ∅ := by
+      ext y
+      simp only [Finset.mem_Icc, Finset.mem_empty, iff_false]
+      omega
+    simp [hEmpty]
+  have hBandEmpty :
+      weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5 = ∅ := by
+    ext p
+    constructor
+    · intro hp
+      rcases Finset.mem_filter.mp hp with ⟨hbox, hcond⟩
+      rcases Finset.mem_product.mp hbox with ⟨hxbox, _hybox⟩
+      rcases hcond with ⟨hOldLo, _hNewLo, hxy⟩
+      have hxlo : x5 ≤ p.1 := by
+        have := (Finset.mem_Icc.mp hxbox).1
+        omega
+      have hxhi : p.1 ≤ x2 := by
+        have := (Finset.mem_Icc.mp hxbox).2
+        omega
+      have hpos : 0 < p.1 := lt_of_lt_of_le hx5pos hxlo
+      have hyDiv : p.2 ≤ n / p.1 := by
+        apply (Nat.le_div_iff_mul_le hpos).2
+        simpa [Nat.mul_comm] using hxy
+      have htan := weightedTop_tangent_upper_bounds_of_sqrt
+        n a2 x2 y2 x5 y5 ha2 hx2root hy2 hx5root hy5 hx5x2
+        p.1 hxlo hxhi
+      have hline := hOldLine p.1 hxlo hxhi
+      omega
+    · intro hp
+      simp at hp
+  have hStripZero :
+      (∑ x ∈ Finset.Icc x5 (c5 - c2 - 1),
+        ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
+            (c2 - a2 * x + (c5 - c2 - x)),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ))) = 0 := by
+    have hEmpty : Finset.Icc x5 (c5 - c2 - 1) = ∅ := by
+      rw [hd5]
+      ext x
+      simp
+      omega
+    simp [hEmpty]
+  have hBandZero :
+      Finset.sum
+        (weightedTopNodeHyperbolaBandNat n a2 x2 x5 c2 c5)
+        (fun p : ℕ × ℕ => (n : ℤ) + 1 - (p.1 : ℤ) * (p.2 : ℤ)) = 0 := by
+    simp [hBandEmpty]
+  rw [hStripZero, hBandZero, hOldColumnsZero]
+  ring
+
 theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3Suffix
     (n a2 x2 y2 x5 y5 c2 c5 : ℕ)
     (hx5pos : 0 < x5)
