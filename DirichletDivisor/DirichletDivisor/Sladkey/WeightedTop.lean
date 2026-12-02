@@ -4095,6 +4095,7 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
       c2 - a2 * x + (c4 - c2 - x) =
         c4 - (a2 + 1) * x := by
     have hxhi : x ≤ x4 := (Finset.mem_Icc.mp hx).2
+    have hax : a2 * x ≤ c2 := hOldBound x hx
     have hxGap : c2 + x ≤ c4 := by omega
     have hmul : (a2 + 1) * x = a2 * x + x := by ring
     rw [hmul]
@@ -4107,13 +4108,18 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3Prefix
     have hOld := hOldForm x hx
     have hNew := hNewForm x hx
     have hOldBound' := hOldBound x hx
+    have hMUpper' := hMUpper x hx
+    have hLowerUpper :
+        c2 - a2 * x + 1 ≤ c4 - (a2 + 1) * x := by
+      rw [← hMUpper']
+      omega
     have hUpper : c4 - (a2 + 1) * x ≤ n / x := hline x hx
     have hConcat :=
       weightedTop_sum_Icc_concat
         (c2 - a2 * x + 1)
         (c4 - (a2 + 1) * x)
         (n / x - (c4 - (a2 + 1) * x))
-        (by omega)
+        hLowerUpper
         (wt x)
     have hEnd :
         c4 - (a2 + 1) * x +
