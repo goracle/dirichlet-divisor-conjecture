@@ -3044,10 +3044,20 @@ private theorem weightedTop_div_le_descending_affine_strict
   have hLeftZ :
       (n : ℤ) < (xLo : ℤ) * ((c : ℤ) + 1) := by
     exact_mod_cast hLeft
+  have hRightCast :
+      ((xHi * (c - m * d + 1) : ℕ) : ℤ) =
+        (xHi : ℤ) * ((c : ℤ) - (m : ℤ) * (d : ℤ) + 1) := by
+    rw [Nat.cast_mul, Nat.cast_add, Nat.cast_sub hmd]
+    push_cast
+    ring
+  have hRightZ' :
+      (n : ℤ) < ((xHi * (c - m * d + 1) : ℕ) : ℤ) := by
+    exact_mod_cast hRight
   have hRightZ :
       (n : ℤ) <
-        (xHi : ℤ) * (((c - m * d : ℕ) : ℤ) + 1) := by
-    exact_mod_cast hRight
+        (xHi : ℤ) * ((c : ℤ) - (m : ℤ) * (d : ℤ) + 1) := by
+    rw [← hRightCast]
+    exact hRightZ'
   have hLeftPos :
       0 < (xLo : ℤ) * ((c : ℤ) + 1) - (n : ℤ) := by
     linarith
@@ -3066,7 +3076,7 @@ private theorem weightedTop_div_le_descending_affine_strict
                 ((c : ℤ) - (m : ℤ) * (d : ℤ) + 1) -
               (n : ℤ)) +
           (d : ℤ) * (m : ℤ) * (u : ℤ) * (v : ℤ) := by
-    rw [hxCast, hxHiCast, hdCast, hmuCast, hmdCast]
+    rw [hxCast, hxHiCast, hdCast]
     ring
   have hEndTermsPos :
       0 <
@@ -3123,7 +3133,11 @@ private theorem weightedTop_div_le_descending_affine_strict
         ((x * (c - m * u + 1) : ℕ) : ℤ) =
           (x : ℤ) * ((c : ℤ) - (m : ℤ) * (u : ℤ) + 1) := by
       rw [Nat.cast_mul, hlineCast]
-    exact_mod_cast (by simpa [hprodCast] using hproduct)
+    have hproductCast :
+        (n : ℤ) < ((x * (c - m * u + 1) : ℕ) : ℤ) := by
+      rw [hprodCast]
+      exact hproduct
+    exact_mod_cast hproductCast
   by_contra hnot
   have hxpos : 0 < x := by omega
   have hbad : c - m * u + 1 ≤ n / x := by omega
