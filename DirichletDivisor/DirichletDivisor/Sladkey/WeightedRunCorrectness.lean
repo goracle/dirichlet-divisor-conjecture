@@ -119,6 +119,31 @@ theorem weightedBranchPolygon_eq_of_coordinates
   simp [weightedBranchPolygon, hu4, hV4, hV5]
 
 /--
+Translate an explicit geometric branch partition into the exact equation
+used by the recursive evaluator. The child equalities are the branch
+coordinates selected by stepCore.
+-/
+theorem weightedRunBranchEquation_of_geometricPartition
+    (n : ℕ) (P L R : Node) (u4 v4 v5 : ℕ)
+    (hu4raw : u4 + P.c1 = P.u4Raw n)
+    (hV4 : (P.Vfloor n u4).toNat = v4)
+    (hV5 : (P.Vfloor n (u4 + 1)).toNat = v5)
+    (hL : L = P.child1 u4 (u4 + v4))
+    (hR : R = P.child2 (u4 + 1 + v5) v5)
+    (hGeom :
+      Node.weightedRegionSpec n P =
+        weightedPolygonN n P (polygonNMoments u4 v4 (u4 + 1) v5) +
+          Node.weightedRegionSpec n (P.child1 u4 (u4 + v4)) +
+          Node.weightedRegionSpec n (P.child2 (u4 + 1 + v5) v5)) :
+    Node.weightedRegionSpec n P =
+      weightedBranchPolygon n P +
+        Node.weightedRegionSpec n L +
+        Node.weightedRegionSpec n R := by
+  rw [weightedBranchPolygon_eq_of_coordinates n P u4 v4 v5 hu4raw hV4 hV5,
+    hL, hR]
+  exact hGeom
+
+/--
 A certificate for the complete weighted recursion below one node.
 
 The terminal/fallback constructors carry the exact cutoff bounds needed by
