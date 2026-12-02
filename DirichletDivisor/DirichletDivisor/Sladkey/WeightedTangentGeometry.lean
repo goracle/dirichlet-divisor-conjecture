@@ -1210,7 +1210,7 @@ private theorem weightedBoxAt_strip1
   split_ifs <;> exact Iff.rfl
 
 /-- The vertical span box is unchanged by the first (row) strip, provided h>0. -/
-private theorem weightedBoxAt'_strip1
+theorem weightedBoxAt'_strip1
     (n : ℕ) (N : Node) (hh : 1 ≤ N.h) :
     BoxAt' n (strip1 n N) ↔ BoxAt' n N := by
   unfold BoxAt' strip1
