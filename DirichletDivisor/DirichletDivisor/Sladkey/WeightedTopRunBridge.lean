@@ -418,6 +418,7 @@ theorem rootLoop_rootData_of_small
       (mkRoot s (rootLoopW n s) (rootLoopH n s)
         (rootLoopC1 n s) (rootLoopC2 n s)) := by
   have ht : 0 < t := by linarith
+  have hsR : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs
   have hsSmall3 :
       (s : ℝ) ^ 3 ≤ ((9 : ℝ) / 10000000 * t) ^ 3 :=
     pow_le_pow_left₀ (by positivity) hsSmall 3
@@ -427,7 +428,7 @@ theorem rootLoop_rootData_of_small
           (s : ℝ) ^ 2 * ((s : ℝ) + 1) := by ring
       _ ≤ (s : ℝ) ^ 2 * (2 * (s : ℝ)) := by
         apply mul_le_mul_of_nonneg_left
-        · linarith
+        · linarith [hsR]
         · positivity
       _ = 2 * (s : ℝ) ^ 3 := by ring
       _ ≤ 2 * ((9 : ℝ) / 10000000 * t) ^ 3 :=
