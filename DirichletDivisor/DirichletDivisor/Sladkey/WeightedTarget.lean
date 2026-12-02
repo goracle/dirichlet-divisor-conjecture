@@ -72,5 +72,42 @@ theorem weightedPairTarget_eq_two_upper_sub_diagonal (n : ℕ) :
   rw [← weightedDivisorTarget_eq_pairTarget]
   exact weightedDivisorTarget_eq_two_upper_sub_diagonal n
 
+
+/--
+Under the exact one-step recursion identity, the default half-region
+evaluator is exactly the finite square-root hyperbola sum.  This is the
+top-level correctness bridge before reflecting the half-region to the full
+product-pair region.
+-/
+theorem weightedHalfRegion_eq_sqrtHalfRegion_of_stepExact
+    (n : ℕ) (hn : 0 < n)
+    (hstep : ∀ a2 x2 y2 c2,
+      weightedTopStepExact n
+        (min (ceilCubeRoot (2 * n)) (Nat.sqrt n)) 10
+        a2 x2 y2 c2) :
+    weightedHalfRegion n 1 10 =
+      ∑ x ∈ Finset.Icc (1 : ℕ) (Nat.sqrt n),
+        ∑ y ∈ Finset.Icc (1 : ℕ) (n / x),
+          ((n : ℤ) + 1 - (x : ℤ) * (y : ℤ)) := by
+  have hn0 : n ≠ 0 := by omega
+  have hceilSpec := ceilCubeRoot_spec (2 * n)
+  have hceil : 1 ≤ ceilCubeRoot (2 * n) := by
+    by_contra h
+    have hz : ceilCubeRoot (2 * n) = 0 := by omega
+    simp [hz] at hceilSpec
+    omega
+  have hsqrt : 1 ≤ Nat.sqrt n := by
+    have hpos : 0 < Nat.sqrt n := Nat.sqrt_pos.mpr hn
+    omega
+  let xMin : ℕ := min (ceilCubeRoot (2 * n)) (Nat.sqrt n)
+  have hxMin : 1 ≤ xMin := by
+    exact Nat.le_min.mpr ⟨hceil, hsqrt⟩
+  have hxMinMax : xMin ≤ Nat.sqrt n := by
+    exact Nat.min_le_right _ _
+  have hInit :=
+    weightedTopInitialLoop_eq_sqrtHalfRegion_of_stepExact
+      n xMin 10 hn hxMin hxMinMax (by simpa [xMin] using hstep)
+  simpa [weightedHalfRegion, xMin, hn0] using hInit
+
 end Sladkey
 end DirichletDivisor
