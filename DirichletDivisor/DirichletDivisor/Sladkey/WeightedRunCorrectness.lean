@@ -150,6 +150,46 @@ theorem weightedRunBranchEquation_of_geometricPartition
   exact hGeom
 
 /--
+When the evaluator takes a branch, its two children are determined by the
+split coordinates used in the branch polygon. This lemma extracts those
+child equalities from the actual control-flow equation for `step`.
+-/
+theorem step_branch_children_of_coordinates
+    (n C : ℕ) (N L R : Node) (k u4 v4 v5 : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5) :
+    L = (postStrip n N).child1 u4 (u4 + v4) ∧
+      R = (postStrip n N).child2 (u4 + 1 + v5) v5 := by
+  have hN0 : ¬ (N.w = 0 ∨ N.h = 0) := by
+    intro h
+    simp [step, h] at hstep
+  have hS0 : (strip1 n N).h ≠ 0 := by
+    intro h
+    simp [step, hN0, h] at hstep
+  have hP0 : ¬ ((postStrip n N).w = 0 ∨ (postStrip n N).h = 0) := by
+    intro h
+    simp [step, hN0, hS0, h] at hstep
+  have hcore :
+      stepCore n C (postStrip n N) = .branch k L R := by
+    simpa [step, hN0, hS0, hP0] using hstep
+  have hu4_cast :
+      ((postStrip n N).u4Raw n : ℤ) -
+          ((postStrip n N).c1 : ℤ) = (u4 : ℤ) := by
+    omega
+  have hu4_nat :
+      (((postStrip n N).u4Raw n : ℤ) -
+          ((postStrip n N).c1 : ℤ)).toNat = u4 := by
+    rw [hu4_cast]
+    simp
+  unfold stepCore at hcore
+  dsimp only at hcore
+  split_ifs at hcore <;> first | (cases hcore; done) | skip
+  cases hcore
+  constructor <;> simp [Node.child1, Node.child2, hu4_nat, hV4, hV5]
+
+/--
 A certificate for the complete weighted recursion below one node.
 
 The terminal/fallback constructors carry the excluded top/right edges.
@@ -182,11 +222,18 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
   | branch {fuel : ℕ} {N : Node} (L R : Node)
       (hInv : WeightedRunInvariant n N)
       (hstep : ∃ k, step n C N = .branch k L R)
-      (hBranch :
+      (u4 v4 v5 : ℕ)
+      (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+      (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+      (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5)
+      (hGeom :
         Node.weightedRegionSpec n (postStrip n N) =
-          weightedBranchPolygon n (postStrip n N) +
-            Node.weightedRegionSpec n L +
-            Node.weightedRegionSpec n R)
+          weightedPolygonN n (postStrip n N)
+              (polygonNMoments u4 v4 (u4 + 1) v5) +
+            Node.weightedRegionSpec n
+              ((postStrip n N).child1 u4 (u4 + v4)) +
+            Node.weightedRegionSpec n
+              ((postStrip n N).child2 (u4 + 1 + v5) v5))
       (hLeft : WeightedRunCertificate n C fuel L)
       (hRight : WeightedRunCertificate n C fuel R) :
       WeightedRunCertificate n C (fuel + 1) N
@@ -305,8 +352,16 @@ theorem weightedRun_eq_regionSpec_of_certificate
                 Node.weightedRegionSpec n (postStrip n N) := by
                   rw [hFallback]
             _ = Node.weightedRegionSpec n N := hStrip.symm
-      | branch L R hInv hstep hBranch hLeft hRight =>
+      | branch L R hInv hstep u4 v4 v5 hu4raw hV4 hV5
+          hGeom hLeft hRight =>
           rcases hstep with ⟨k, hstep⟩
+          have hChildren :=
+            step_branch_children_of_coordinates n C N L R k u4 v4 v5
+              hstep hu4raw hV4 hV5
+          have hBranch :=
+            weightedRunBranchEquation_of_geometricPartition
+              n (postStrip n N) L R u4 v4 v5 hu4raw hV4 hV5
+              hChildren.1 hChildren.2 hGeom
           have hStrip :=
             weightedRegionSpec_eq_stripContribution_add_postStrip n N
               hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
