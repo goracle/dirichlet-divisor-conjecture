@@ -1121,3 +1121,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   the top-level/base leaf entry path).
 - The latest combined source revision is `79a8508`. Build status is pending
   user rebuild; no build result is claimed for these edits.
+
+
+### WP1 combined narrow-leaf source cleanup (pending rebuild, 2026-12-03)
+
+- Source commit `9e1f662` removes an unused dimension-only
+  post-strip-positivity helper from the narrow-leaf correctness proof; the
+  proof cases now use only the strip identity, boundary floor exactness, and
+  the terminal/fallback split.
+- This is a cleanup after `79a8508`; the recursive branch still sends narrow
+  leaves through the new boundary-only constructors rather than `hData`.
+- The exact combined source revision to rebuild is `9e1f662`. Build status
+  remains pending user confirmation.
