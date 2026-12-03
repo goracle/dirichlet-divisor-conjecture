@@ -1420,3 +1420,20 @@ no new Lean theorem has been claimed or added in this investigation.
   require them only at firing indices, retaining the existing theorem as a
   compatibility wrapper. This does not yet construct the selected HKA
   provider, but it isolates the actual local quantitative obligations.
+
+### Conditional one-strip survival API (pending build, 2026-12-03)
+
+- Source commit `e18a90cbe5c0de03016ca40bf6eaef4ca55ce84f` adds
+  `left_spine_one_strip_survival_wide_of_fireBounds` and its right-spine
+  mirror. Their K and depth hypotheses are now required only at indices
+  where `FireCol` / `FireRow` holds.
+- The induction proof uses those conditional bounds exactly in the branch
+  where a second strip is being ruled out. If no strip fires at the index,
+  the quantitative assumptions are not consulted.
+- The original `left_spine_one_strip_survival_wide` and
+  `right_spine_one_strip_survival_wide` theorem names and stronger
+  all-indices interfaces remain as compatibility wrappers, preserving
+  existing callers. The next step is to thread the conditional variants
+  through the post-strip corner and selected-spine branch-certificate
+  interfaces.
+- The conditional survival API is not yet build-confirmed.
