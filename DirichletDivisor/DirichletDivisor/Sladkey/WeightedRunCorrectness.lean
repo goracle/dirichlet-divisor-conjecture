@@ -1224,41 +1224,6 @@ theorem weightedRunBranch_postStripMixedChildBoundaries_of_step
   · simpa [hChildren.2] using hP.2.2.1
   · simpa [hChildren.2] using hP.2.2.2
 
-/--
-For a node with positive dimensions, a nonempty leaf outcome has a
-nonempty post-strip rectangle. This is the dimension-only version of the
-invariant-based helper above.
--/
-private theorem weightedRun_postStrip_pos_of_nonempty_step_of_dimensions
-    {n C : ℕ} {N : Node}
-    (hw : 0 < N.w) (hh : 0 < N.h)
-    {o : Outcome}
-    (hstep : step n C N = o)
-    (hnotEmpty : ∀ k, o ≠ .leaf .empty k) :
-    0 < (postStrip n N).w ∧ 0 < (postStrip n N).h := by
-  have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
-    rintro (h | h)
-    · exact (Nat.ne_of_gt hw) h
-    · exact (Nat.ne_of_gt hh) h
-  have hStripNe : (strip1 n N).h ≠ 0 := by
-    intro hs
-    have hEq : step n C N = .leaf .empty 1 := by
-      simp [step, hNne, hs]
-    exact hnotEmpty 1 (hstep.symm.trans hEq)
-  have hPostNe :
-      ¬ ((postStrip n N).w = 0 ∨ (postStrip n N).h = 0) := by
-    intro hp
-    have hEq : step n C N = .leaf .empty 2 := by
-      simp [step, hNne, hStripNe, hp]
-    exact hnotEmpty 2 (hstep.symm.trans hEq)
-  have hW : (postStrip n N).w ≠ 0 := by
-    intro h
-    exact hPostNe (Or.inl h)
-  have hH : (postStrip n N).h ≠ 0 := by
-    intro h
-    exact hPostNe (Or.inr h)
-  exact ⟨Nat.pos_of_ne_zero hW, Nat.pos_of_ne_zero hH⟩
-
 /-- Reduce a nonempty leaf outcome of step to its post-strip core outcome. -/
 private theorem weightedRun_stepCore_eq_of_nonempty_leaf
     (n C : ℕ) (N : Node) (k : LeafKind) (work : ℕ)
@@ -2439,9 +2404,6 @@ theorem weightedRun_eq_regionSpec_of_certificate
                   ∀ j, Outcome.leaf .terminal work ≠ Outcome.leaf .empty j := by
                 intro j
                 simp
-              have hPpos :=
-                weightedRun_postStrip_pos_of_nonempty_step_of_dimensions
-                  hw hh hstep hnotEmpty
               have hStrip :=
                 weightedRegionSpec_eq_stripContribution_add_postStrip_of_boundaries
                   n N hp hq hI hw hh hTop (Or.inl hRight)
