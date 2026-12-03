@@ -3711,7 +3711,7 @@ the final edge of the opposite source spine.
 -/
 private theorem weightedRun_zeroSpineDepth_of_smallAxis
     (n x : ℕ) (t : ℝ)
-    (hn : 0 < n) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn : 0 < n) (ht3 : (n : ℝ) = t ^ 3)
     (hx : 0 < x) (hSmall : (x : ℝ) ≤ t / 10) :
     (3 : ℝ) <
       (4 / 5 : ℝ) *
@@ -3902,7 +3902,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
               hHeadMixed (P.leftNodes 0).F.K_sq
           have hHeadDepth :=
             weightedRun_zeroSpineDepth_of_smallAxis
-              n (P.leftNodes 0).F.p t hn ht ht3
+              n (P.leftNodes 0).F.p t hn ht3
               (P.leftSpine.hp 0 (by omega)) hHeadP
           have hHeadHKA := ⟨hHeadK, hHeadDepth⟩
           constructor
@@ -4031,7 +4031,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
               hHeadMixed hHeadKsq
           have hHeadDepth :=
             weightedRun_zeroSpineDepth_of_smallAxis
-              n (P.rightNodes 0).F.q t hn ht ht3
+              n (P.rightNodes 0).F.q t hn ht3
               (P.rightSpine.hq 0 (by omega)) hHeadQ
           have hHeadHKA := ⟨hHeadK, hHeadDepth⟩
           constructor
