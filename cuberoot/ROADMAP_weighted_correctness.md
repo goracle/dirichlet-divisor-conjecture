@@ -616,3 +616,11 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   width equation follows by arithmetic.
 - This is a source-level repair only; the new commit has not yet been
   build-confirmed.
+
+### Row-strip height arithmetic follow-up (pending rebuild)
+
+- Commit `d1b39a5` moves the post-strip positivity fact ahead of the parent
+  height identity, reduces it explicitly to `0 < N.h - 1`, and then proves
+  the height increment with `Nat.sub_add_cancel`. This replaces the failed
+  attempt to let `omega` see through the conditional `strip1` record.
+- Build confirmation is still pending.
