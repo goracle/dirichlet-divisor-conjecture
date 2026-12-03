@@ -416,6 +416,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   after commit `a11529a`. This confirms the branch-endpoint adapters from `eee9e07`
   and the declaration-order move from `a11529a` compile together.
 
+<<<<<<< HEAD
 - **Fallback endpoint curvature adapters (ChatGPT, commits `cc41252` and `a624b13`, pending rebuild):**
   The positive-length left-head and right-interior curvature arguments have been factored through
   endpoint-wide hypotheses, rather than requiring the endpoint to be a branch. The new private
@@ -429,3 +430,30 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   the relevant width or height at most 10; the zero-length non-root left-head case and the HKA
   small-axis/product/opposite-cube obligations also remain. Source changes after
   `a11529a`; rebuild pending.
+=======
+- **WP2 corner coordinates (Claude, `WeightedTailCorners.lean`, build-confirmed 2026-12-02):**
+  `mkRoot_H_xy` writes a root's hyperbola form as `y·x` with `y = T−S`, `x = (s+1)S − sT`.
+  `rootLoop_topLeft_H` / `rootLoop_bottomRight_H` give the pre-strip corners
+  `H(1,h) = (X₅+1)(Y₅−s)` and `H(w,1) = (X₂−1)(Y₂+s+1)`
+  (`X₂ = ⌊√(n/s)⌋`, `Y₂ = ⌊n/X₂⌋`, `X₅ = ⌊√(n/(s+1))⌋+1`, `Y₅ = ⌊n/X₅⌋`).
+  `mkRoot_H_xy_colShift` / `_rowShift` record the strip shifts
+  `(x,y) ↦ (x−s, y+1)` (column) and `(x,y) ↦ (x+s+1, y−1)` (row).
+  The top row of a root is the lattice line `P₅ + k(−s,1)`, `k = 1..w`, `P₅ = (Y₅, X₅)`,
+  so `H(k,h) = f(k) := (Y₅ − ks)(X₅ + k)` (concave in `k`, `f(0) ≤ n`).
+
+- **WP2 exact remaining statements (numerically checked on every emitted tail root,
+  n ∈ {10¹²+3, 10¹⁵+11, 3·10¹⁶+1}, ≈ 4·10⁵ roots, no counterexample):**
+  The `.empty` certificate needs no corner facts, so only roots whose step is `.terminal`
+  (post-strip `w, h > 0`) matter. On those:
+  (T1) post-strip `w ≤ 10`, so `hUOutside` is vacuous;
+  (T2) `X₂ − X₅ ≥ 2`;
+  (T3) if the column strip fires (`f(1) ≤ n`) then `f(2) > n`; if it does not fire, `f(1) > n`
+       is the strip test itself (`weightedPostStrip_topOutside_of_noColumnStrip`).
+  WARNING: (T3) is false without the non-empty hypothesis — about half of all emitted tail
+  roots have `f(1) ≤ n` and `f(2) ≤ n`, but every one of them is `.empty` (pre-strip
+  `w = 0`/`h = 0`, or the row strip empties `h`). So the proof must use non-emptiness
+  (via `X₂ − X₅ ≥ 2`), not a uniform estimate. Suggested route: rewrite
+  `rootLoop_tail_weightedRunCertificate_of_outsideCorners` so its corner inputs are
+  needed only in the `.terminal` branch, then prove T1–T3 from the floor
+  definitions of `X₂, Y₂, X₅, Y₅` and the tail range `t/11 < s+1 ≤ rootLoopLastRoot+1`.
+>>>>>>> 7c0720d (Auto commit.)
