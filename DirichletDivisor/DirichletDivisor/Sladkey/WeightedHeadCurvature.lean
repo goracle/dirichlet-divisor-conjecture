@@ -403,7 +403,7 @@ theorem right_head_curvature_of_right_parent
     (hP : step n 10 P = .branch w L R)
     (hPPinv : OffInv n PP) (hpp : 0 < PP.F.p) (hqpp : 0 < PP.F.q)
     (hBoxP : BoxAt n (postStrip n P))
-    (wR : ℕ) (RL RR : Node) (hR : step n 10 R = .branch wR RL RR)
+    (hR11 : 11 ≤ R.h)
     (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ)) :
     (P.F.D : ℝ) ≤ (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (P.F.D : ℝ)) := by
   have hn : 0 < n := by omega
@@ -419,9 +419,6 @@ theorem right_head_curvature_of_right_parent
   have hq : 0 < P.F.q := by
     rw [hFP, Farey.rightChild_q]
     exact hqpp
-  have hdimR := step_branch_dims n 10 R RL RR wR hR
-  have hpostR := postStrip_h_le n R
-  have hR11 : 11 ≤ R.h := by omega
   have hB := right_child_B n P L R w hP hI hp hq hn6 hBoxP hR11
   obtain ⟨v5, -, hu, hPchild⟩ := step_branch_R n 10 PP L0 P w0 hPP
   have hpPPPost : 0 < (postStrip n PP).F.p := by
