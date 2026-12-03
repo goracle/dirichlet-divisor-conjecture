@@ -1022,20 +1022,8 @@ theorem weightedRunSpinePaths_rightInteriorCurvature
   have hInv := P.rightSpine.inv (j - 1) (by omega)
   have hq := P.rightSpine.hq (j - 1) (by omega)
   have hStart := rightHeadWideG_spine_start n C (P.rightNodes 0) P.rightHead
-  have hpAll : ∀ k, k ≤ P.rightLength → 0 < (P.rightNodes k).F.p := by
-    intro k
-    induction k with
-    | zero =>
-        intro _
-        exact hStart.2.1
-    | succ k ih =>
-        intro hk
-        obtain ⟨u, v, hu, hstep⟩ := P.rightSpine.step k (by omega)
-        rw [hstep]
-        simp only [Node.child2, Farey.rightChild_p, postStrip_F]
-        exact lt_of_lt_of_le (ih (by omega))
-          (P.rightNodes k).F.p_lt_D.le
-  have hp := hpAll (j - 1) (by omega)
+  have hp := lt_of_lt_of_le hStart.2.1
+    (right_p_ge n P.rightNodes P.rightSpine (j - 1) (by omega))
   exact right_parent_curvature_of_wide_child n
     (P.rightNodes (j - 1)) (P.rightSiblings (j - 1))
     (P.rightNodes j) (P.rightSiblings j) (P.rightNodes (j + 1))
