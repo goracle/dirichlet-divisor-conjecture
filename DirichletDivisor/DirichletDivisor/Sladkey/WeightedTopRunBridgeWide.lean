@@ -1789,9 +1789,9 @@ theorem weightedRunSpinePaths_branchEndpointLeftHKA
 
 
 /--
-Left-endpoint HKA when the endpoint's branch has a wide child. The only
-zero-length opposite-coordinate cube case is discharged from the branch's
-own descendant width, rather than passed as an additional estimate.
+Left-endpoint HKA from an endpoint branch. The extra wide-child alternative
+is needed only when the left spine has length zero: at positive length, the
+endpoint geometry already supplies the head's opposite-coordinate cube bound.
 -/
 theorem weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
@@ -1799,8 +1799,10 @@ theorem weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
     (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
-    (hBranchWide : ∃ k L R, step n 10 N = .branch k L R ∧
-      (11 ≤ L.w ∨ 11 ≤ R.h))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hWideChild0 : P.leftLength = 0 →
+      ∀ k L R, step n 10 N = .branch k L R →
+        (11 ≤ L.w ∨ 11 ≤ R.h))
     (hHeadP : ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
     (hHeadProduct :
       50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ)) :
@@ -1812,7 +1814,7 @@ theorem weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
         (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
             ((P.leftNodes j).F.p : ℝ))) := by
-  obtain ⟨k, L, R, hBranch, hWide⟩ := hBranchWide
+  rcases hBranch with ⟨k, L, R, hBranch⟩
   have hGeo :=
     weightedRunSpinePaths_branchEndpointGeometry
       n C N P hC hn6 hBig ⟨k, L, R, hBranch⟩
@@ -1823,10 +1825,13 @@ theorem weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
     have h := hGeo.2.1 P.rightLength (Nat.le_refl _)
     rw [hEndR] at h
     exact h
-  have hHeadQCube0 :=
-    weightedRunSpinePaths_leftHeadQCube_of_branch_of_wideChild
+  have hHeadQCube0 :
+      P.leftLength = 0 →
+        ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
+    intro hZero
+    exact weightedRunSpinePaths_leftHeadQCube_of_branch_of_wideChild
       n C N P hC hn6 hBig hHeadBox
-      ⟨k, L, R, hBranch, hWide⟩
+      ⟨k, L, R, hBranch, hWideChild0 hZero k L R hBranch⟩ hZero
   exact weightedRunSpinePaths_branchEndpointLeftHKA
     n C N P t hC hn ht ht3 hn6 hBig
     ⟨k, L, R, hBranch⟩ hHeadP hHeadProduct hHeadQCube0
