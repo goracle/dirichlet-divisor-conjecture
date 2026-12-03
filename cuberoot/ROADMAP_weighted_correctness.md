@@ -1279,3 +1279,17 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   them or discharge `hstep`.
 - Exact latest source head: `b218a4e`. Build status is pending user
   confirmation; the user's green build applies through `8d44203`.
+
+### WP1 root-wrapper indentation repair (pending rebuild, 2026-12-03)
+
+- The user's build of source commit `b218a4e` reported an unsolved root
+  certificate goal followed by `unexpected token 'have'` at the beginning
+  of `weightedRunCertificate_of_rootDataWide_boxSpineData`.
+- The issue was purely layout: the tactic body following `:= by` had been
+  dedented to column zero during the induction-interface refactor. Lean
+  therefore ended the term before parsing the first `have`.
+- Source commit `7d179fd` indents the complete root-wrapper tactic body
+  consistently beneath the theorem declaration. The root-leaf / root-branch
+  split and its mathematical proof are unchanged.
+- Exact source head to rebuild: `7d179fd`. Build status pending user
+  confirmation.
