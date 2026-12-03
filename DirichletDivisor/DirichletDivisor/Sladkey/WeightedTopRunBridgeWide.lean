@@ -30,6 +30,8 @@ structure WeightedRunSpinePaths (n C : ℕ) (N : Node) where
   rightNode_eq : rightNodes rightIndex = N
   leftIndex_le : leftIndex ≤ leftLength
   rightIndex_le : rightIndex ≤ rightLength
+  leftIndex_eq_length : leftIndex = leftLength
+  rightIndex_eq_length : rightIndex = rightLength
   leftSiblings : ℕ → Node
   leftWeights : ℕ → ℕ
   rightSiblings : ℕ → Node
@@ -115,6 +117,8 @@ noncomputable def weightedRunSpinePaths_of_ctxWideG
       rightNode_eq := hBN
       leftIndex_le := le_rfl
       rightIndex_le := le_rfl
+      leftIndex_eq_length := rfl
+      rightIndex_eq_length := rfl
       leftSiblings := Rr
       leftWeights := wL
       rightSiblings := Ls
@@ -721,7 +725,7 @@ theorem weightedRunSpinePaths_boxFamilies
       exact hLeftHeadBox
     · by_cases hjend : j = P.leftLength
       · subst j
-        rw [P.leftNode_eq]
+        rw [← P.leftIndex_eq_length, P.leftNode_eq]
         exact (weightedBoxAt'_postStrip n N
           (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
       · have hjlt : j < P.leftLength := by omega
@@ -742,7 +746,7 @@ theorem weightedRunSpinePaths_boxFamilies
       exact hRightHeadBox
     · by_cases hjend : j = P.rightLength
       · subst j
-        rw [P.rightNode_eq]
+        rw [← P.rightIndex_eq_length, P.rightNode_eq]
         exact (weightedBoxAt_postStrip n N
           (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
       · have hjlt : j < P.rightLength := by omega
