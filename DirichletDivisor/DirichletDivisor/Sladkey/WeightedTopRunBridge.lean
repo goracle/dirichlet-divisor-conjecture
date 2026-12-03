@@ -1433,7 +1433,7 @@ theorem weightedRunCertificate_branch_of_nodeData
     (hLeft : WeightedRunCertificate n C fuel L)
     (hRight : WeightedRunCertificate n C fuel R) :
     WeightedRunCertificate n C (fuel + 1) N := by
-  exact weightedRunCertificate_branch_of_spines_auto
+  exact weightedRunCertificate_branch_of_selectedSpines
     n C fuel N L R d.invariant k hstep
     d.spines.leftNodes d.spines.rightNodes
     d.spines.leftLength d.spines.rightLength
@@ -1444,8 +1444,9 @@ theorem weightedRunCertificate_branch_of_nodeData
     d.spines.leftEps d.spines.leftOffset
     d.spines.rightEps d.spines.rightOffset
     d.spines.leftBoxes d.spines.rightBoxes
-    d.spines.leftK d.spines.leftDepth
-    d.spines.rightK d.spines.rightDepth hn hLeft hRight
+    (fun _ => ⟨d.spines.leftK, d.spines.leftDepth⟩)
+    (fun _ => ⟨d.spines.rightK, d.spines.rightDepth⟩)
+    hn hLeft hRight
 
 /--
 Construct a weighted certificate for the whole finite recursion tree.
