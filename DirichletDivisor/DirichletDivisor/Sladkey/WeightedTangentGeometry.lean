@@ -1435,7 +1435,7 @@ epsilon1; the right spine controls the row-strip boundary and epsilon2.
 The geometric upper-root inequalities are consequences of the corresponding
 span boxes, so they are not extra inputs here.
 -/
-theorem weightedRegionSpec_branch_eq_children_of_spines
+theorem weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds
     (n : ℕ) (N : Node)
     (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
     (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
@@ -1445,19 +1445,19 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
     (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
     (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
-    (hKL : ∀ j, j ≤ mL →
+    (hKL : FireCol n N → ∀ j, j ≤ mL → FireCol n (NL j) →
       ((NL j).F.K : ℝ) ≤
         (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
-    (hAL : ∀ j, j ≤ mL →
+    (hAL : FireCol n N → ∀ j, j ≤ mL → FireCol n (NL j) →
       3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
           ((NL j).F.p : ℝ)))
-    (hKR : ∀ j, j ≤ mR →
+    (hKR : FireRow n N → ∀ j, j ≤ mR → FireRow n (NR j) →
       ((NR j).F.K : ℝ) ≤
         (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
-    (hAR : ∀ j, j ≤ mR →
+    (hAR : FireRow n N → ∀ j, j ≤ mR → FireRow n (NR j) →
       3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
           ((NR j).F.q : ℝ)))
@@ -1517,12 +1517,6 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     have hUpper :=
       weightedU_upperRoot_of_OffInv_BoxAt n (NR j) hqj hIj hBj
     simpa [UpperOKRow] using hUpper
-  have hOneL :=
-    left_spine_one_strip_survival_wide n hn NL SL eL gL hupL hKL hAL
-  have hChoiceL := hOneL jL hjL
-  have hOneR :=
-    right_spine_one_strip_survival_wide n hn NR SR eR gwR hupR hKR hAR
-  have hChoiceR := hOneR jR hjR
   have hG : -3 - (jL : ℝ) < gOf n (postStrip n N) := by
     have h := left_g_lower n NL SL gL jL hjL
     rw [← hNL, gOf_postStrip n _ (SL.hpos jL hjL)]
@@ -1531,54 +1525,84 @@ theorem weightedRegionSpec_branch_eq_children_of_spines
     have h := right_gw_lower n NR SR gwR jR hjR
     rw [← hNR, gwOf_postStrip n _ (SR.hpos jR hjR)]
     exact h
-  have hEps1 : eps1 n (postStrip n N) ≤ 15 / 2 := by
-    rw [← hNL, eps1_post_exact]
-    by_cases hf : FireCol n (NL jL)
-    · rw [if_pos hf, hChoiceL.2 hf]
-      linarith
-    · rw [if_neg hf]
-      rcases hChoiceL.1 with he | he <;> linarith
-  have hEps2 : eps2 n (postStrip n N) ≤ 15 / 2 := by
-    rw [← hNR, eps2_post_exact]
-    by_cases hf : FireRow n (NR jR)
-    · rw [if_pos hf, hChoiceR.2 hf]
-      linarith
-    · rw [if_neg hf]
-      rcases hChoiceR.1 with he | he <;> linarith
-  have hRhoP : ((postStrip n N).F.K : ℝ) ≤
-      (2 / 5 : ℝ) *
-        Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) := by
-    have h := hKL jL hjL
-    rw [hNL] at h
-    simpa [postStrip_F] using h
-  have hAp : 3 + (jL : ℝ) < (4 / 5 : ℝ) *
-      (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
-        ((postStrip n N).F.p : ℝ)) := by
-    have h := hAL jL hjL
-    rw [hNL] at h
-    simpa [postStrip_F] using h
-  have hRhoQ : ((postStrip n N).F.K : ℝ) ≤
-      (2 / 5 : ℝ) *
-        Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) := by
-    have h := hKR jR hjR
-    rw [hNR] at h
-    simpa [postStrip_F] using h
-  have hAq : 3 + (jR : ℝ) < (4 / 5 : ℝ) *
-      (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
-        ((postStrip n N).F.q : ℝ)) := by
-    have h := hAR jR hjR
-    rw [hNR] at h
-    simpa [postStrip_F] using h
   have hw : 1 ≤ N.w := by
     rw [← hNR]
     exact SR.hpos jR hjR
   have hh : 1 ≤ N.h := by
     rw [← hNL]
     exact SL.hpos jL hjL
-  exact weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
-    n N jL jR u4 v4 v5 hu4 hv4 hv5 hw hh hv6h hu7w hu4raw hV4 hV5
-    hn hp hq hI hBox hBox' hG hRhoP hAp hEps1 hGw hRhoQ hAq hEps2
-
+  have hIP : OffInv n (postStrip n N) := postStrip_inv n N hI
+  have hpP : 0 < (postStrip n N).F.p := by
+    rw [postStrip_F]
+    exact hp
+  have hqP : 0 < (postStrip n N).F.q := by
+    rw [postStrip_F]
+    exact hq
+  have hBoxP : BoxAt n (postStrip n N) :=
+    (weightedBoxAt_postStrip n N hw).2 hBox
+  have hBoxP' : BoxAt' n (postStrip n N) :=
+    (weightedBoxAt'_postStrip n N hh).2 hBox'
+  have hTop : (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
+    by_cases hFire : FireCol n N
+    · have hFireL : FireCol n (NL jL) := by rw [hNL]; exact hFire
+      have hOneL :=
+        left_spine_one_strip_survival_wide_of_fireBounds
+          n hn NL SL eL gL hupL (hKL hFire) (hAL hFire)
+      have hChoiceL := hOneL jL hjL
+      have hEps1 : eps1 n (postStrip n N) ≤ 15 / 2 := by
+        rw [← hNL, eps1_post_exact, if_pos hFireL]
+        rw [hChoiceL.2 hFireL]
+        linarith
+      have hRhoP : ((postStrip n N).F.K : ℝ) ≤
+          (2 / 5 : ℝ) *
+            Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) := by
+        have h := (hKL hFire) jL hjL hFireL
+        rw [hNL] at h
+        simpa [postStrip_F] using h
+      have hAp : 3 + (jL : ℝ) < (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
+            ((postStrip n N).F.p : ℝ)) := by
+        have h := (hAL hFire) jL hjL hFireL
+        rw [hNL] at h
+        simpa [postStrip_F] using h
+      have hUpperP :=
+        weightedV_upperRoot_of_OffInv_BoxAt' n (postStrip n N)
+          hpP hIP hBoxP'
+      exact weightedPostStrip_topOutside_of_noSecondColumnStrip n N jL
+        hn hp hI hUpperP hG hRhoP hAp hEps1
+    · exact weightedPostStrip_topOutside_of_noColumnStrip n N hFire
+  have hRight : (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 := by
+    by_cases hFire : FireRow n N
+    · have hFireR : FireRow n (NR jR) := by rw [hNR]; exact hFire
+      have hOneR :=
+        right_spine_one_strip_survival_wide_of_fireBounds
+          n hn NR SR eR gwR hupR (hKR hFire) (hAR hFire)
+      have hChoiceR := hOneR jR hjR
+      have hEps2 : eps2 n (postStrip n N) ≤ 15 / 2 := by
+        rw [← hNR, eps2_post_exact, if_pos hFireR]
+        rw [hChoiceR.2 hFireR]
+        linarith
+      have hRhoQ : ((postStrip n N).F.K : ℝ) ≤
+          (2 / 5 : ℝ) *
+            Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) := by
+        have h := (hKR hFire) jR hjR hFireR
+        rw [hNR] at h
+        simpa [postStrip_F] using h
+      have hAq : 3 + (jR : ℝ) < (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
+            ((postStrip n N).F.q : ℝ)) := by
+        have h := (hAR hFire) jR hjR hFireR
+        rw [hNR] at h
+        simpa [postStrip_F] using h
+      have hUpperQ :=
+        weightedU_upperRoot_of_OffInv_BoxAt n (postStrip n N)
+          hqP hIP hBoxP
+      exact weightedPostStrip_rightOutside_of_noSecondRowStrip n N jR hw
+        hn hq hI hUpperQ hGw hRhoQ hAq hEps2
+    · exact weightedPostStrip_rightOutside_of_noRowStrip n N hw hFire
+  exact weightedRegionSpec_branch_eq_children_of_shifted_tangent
+    n (postStrip n N) u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+    hpP hqP hIP hBoxP hBoxP' hTop hRight
 
 /--
 Spine-based weighted branch correctness with the start-entry assumptions
