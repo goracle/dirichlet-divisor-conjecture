@@ -633,3 +633,17 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   repair, are now build-confirmed.
 - WP2 can proceed from the emitted-root corner identities to the concrete
   terminal outside-corner obligations.
+
+### WP2 emitted-tail certificate complete (user build-confirmed, 2026-12-02)
+
+- The user reports `lake build` green after `d1b39a5`. The aggregate
+  `DirichletDivisor.lean` imports `WeightedTailNodeCorners`, so this build
+  includes the emitted-root instantiations: terminal-only top-left and
+  bottom-right outside-corner proofs, their T3/T1 arithmetic dispatch, and
+  `rootLoop_tail_weightedRunCertificate` / exactness for every emitted
+  tail root. The just-added shifted-coordinate transport layer is also
+  build-confirmed, although the existing tail instantiation uses equivalent
+  established strip bookkeeping.
+- WP2 is now closed. Work returns to WP1: eliminate the universal
+  `WeightedRunNodeData` provider gap by propagating inherited boundary data
+  through the recursive certificate construction.
