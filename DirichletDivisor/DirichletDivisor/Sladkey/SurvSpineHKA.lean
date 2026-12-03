@@ -60,6 +60,7 @@ theorem left_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
       ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
     (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
       92 / 100 * (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) / ((N j).F.p : ℝ))) := by
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   refine left_hKA n N S t ht ht3 ?_ ?_ ?_
   · intro j hj
     rw [(left_K_ge n N S j hj).1]; exact hpt0
@@ -71,13 +72,17 @@ theorem left_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
     nlinarith [mul_le_mul_of_nonneg_left hq hp0]
   · intro j hj
     cases j with
-    | zero => exact hq0
+    | zero => nlinarith [hq0, hnR]
     | succ j =>
       obtain ⟨u, v, hv, hN⟩ := S.step j (by omega)
       have hF : (N (j + 1)).F = (N j).F.leftChild := by
         rw [hN]; simp only [Node.child1, postStrip_F]
       rw [hF, Farey.leftChild_q]
-      exact cube_le_of_le_D n _ _ le_rfl (hDpar j (by omega))
+      have hcube :
+          ((N j).F.D : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ) := by
+        exact cube_le_of_le_D n (N j).F.D (N j).F.D le_rfl
+          (hDpar j (by omega))
+      nlinarith [hcube, hnR]
 
 theorem right_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
     (S : IsRightSpine n N m) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
@@ -89,6 +94,7 @@ theorem right_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ
       ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
     (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
       92 / 100 * (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) / ((N j).F.q : ℝ))) := by
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   refine right_hKA n N S t ht ht3 ?_ ?_ ?_
   · intro j hj
     rw [(right_K_ge n N S j hj).1]; exact hqt0
@@ -100,14 +106,17 @@ theorem right_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ
     nlinarith [mul_le_mul_of_nonneg_left hp hq0]
   · intro j hj
     cases j with
-    | zero => exact hp0
+    | zero => nlinarith [hp0, hnR]
     | succ j =>
       obtain ⟨u, v, hu, hN⟩ := S.step j (by omega)
       have hF : (N (j + 1)).F = (N j).F.rightChild := by
         rw [hN]; simp only [Node.child2, postStrip_F]
       rw [hF, Farey.rightChild_p]
-      have hcube := cube_le_of_le_D n _ _ le_rfl (hDpar j (by omega))
-      nlinarith [hcube]
+      have hcube :
+          ((N j).F.D : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ) := by
+        exact cube_le_of_le_D n (N j).F.D (N j).F.D le_rfl
+          (hDpar j (by omega))
+      nlinarith [hcube, hnR]
 
 
 /--
