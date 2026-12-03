@@ -1562,3 +1562,43 @@ no new Lean theorem has been claimed or added in this investigation.
   entry-product / cube conditions needed for HKA on active branch spines,
   then assemble the branch-endpoint provider. The adapter refactors do not
   themselves prove those inequalities or discharge global `hstep`.
+
+### Positive-length spine HKA from branch-child survival (pending build, 2026-12-03)
+
+- The user confirmed a green build at the selected-spine conditional adapter
+  (`9f96aaf`). The following work is new and has not yet been compiled.
+- Added a direct arithmetic lemma converting
+  `1560 * p * D^2 ≤ n` plus `p ≤ D` and the Farey discriminant bound into
+  `K ≤ (2/5) * (p*n)^(1/4)`. The same survival inequality yields
+  `sqrt(sqrt(p*n))/p ≥ 6`, which supplies the additive depth margin.
+- On a positive-length left spine, every parent before its endpoint has a
+  wide next left child, so `left_child_B` supplies the 1560-bound. On a
+  positive-length right spine, the next right child is wide and the
+  post-strip box is available, so `right_child_B` supplies the symmetric
+  bound.
+- Corrected the endpoint argument: the endpoint's own child need not be
+  wide. Its K estimate is inherited from the previous spine parent using
+  `leftChild_q = D` (left spine) or `rightChild_p = D` (right spine),
+  while the corresponding short Farey coordinate remains constant.
+- From the spine tangent-index inequalities (`2*p*j ≤ K` or
+  `2*q*j ≤ K`), these estimates give the required `4/5` depth margin
+  throughout every positive-length spine.
+- Added a hybrid branch-endpoint HKA theorem: positive-length spines use
+  child survival; only zero-length spines retain the earlier head-entry
+  requirements. Added a constructor that turns this result into
+  `WeightedRunSelectedSpineData` with its parent-or-endpoint
+  fire-conditioned fields.
+- Source commits:
+  `00457b6` (initial derivation),
+  `46363d3` / `83bda80` / `810adb1` (arithmetic proof repairs),
+  `15411c5` (endpoint inheritance correction),
+  `7e9e1ea` (hybrid and selected-data assembly),
+  and `d4165bc` (final positivity/documentation cleanup).
+  Exact latest source revision: `d4165bcab589b0f7489c105381ceea973a60d4ce`.
+  Rebuild at this revision; no compilation claim is made.
+- Remaining WP1 work: derive the head epsilon/offset facts and the
+  zero-length head coordinate/product/wide-child hypotheses from
+  `LCtxWideBoxG` / `RCtxWideG` and the active branch context, then wire
+  `weightedRunSelectedSpineData_of_branchEndpointChildSurvival` into
+  `weightedRunCertificate_of_spineDataWideBoxG`. Global `hstep` is not
+  yet discharged.
