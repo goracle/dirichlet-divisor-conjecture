@@ -1400,3 +1400,8 @@ no new Lean theorem has been claimed or added in this investigation.
 - Exact latest source: `39fc8ed7e50ec668ce637028f2cbd5f155270c82`
   (after comment-only follow-up commit below). Build status pending; no
   compilation claim is made for this revision.
+
+- The selected-spine refactor's final source commit is `719a91f750906c43d29925ab570a217dff3e5357`
+  (blob SHA `14e4f6fa63b92065d3109f4bf49261fc24f8d27a`). This is a
+  comment-only follow-up to the functional refactor in `39fc8ed`; it does
+  not change the proof term. Rebuild at `719a91f`.
