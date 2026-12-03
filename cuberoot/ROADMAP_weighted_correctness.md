@@ -5,7 +5,7 @@ Reviewed after the user's 2026-12-02 confirmation that the current main-branch s
 including the enriched source-spine box packaging and parent-box recursion from `3c21757`.
 The source refinements in `3925a87` and `1aa73c4` initially failed the user's build. The reported
 errors were repaired in `35bc7b4`, `2bd1d4c`, and `c8064a8`; the subsequent heartbeat refactor
-was committed in `854bda9`, and the user has confirmed the build is green through `82ab512`.
+was committed in `854bda9`, and the user has confirmed the build is green through `a11529a`.
 Paths are relative to
 `DirichletDivisor/DirichletDivisor/Sladkey/`.
 
@@ -415,3 +415,17 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - **Build confirmation (user, 2026-12-02):** the user reports `lake build` is green
   after commit `a11529a`. This confirms the branch-endpoint adapters from `eee9e07`
   and the declaration-order move from `a11529a` compile together.
+
+- **Fallback endpoint curvature adapters (ChatGPT, commits `cc41252` and `a624b13`, pending rebuild):**
+  The positive-length left-head and right-interior curvature arguments have been factored through
+  endpoint-wide hypotheses, rather than requiring the endpoint to be a branch. The new private
+  `weightedRunSpinePaths_fallbackNode_dims` uses the existing `step_fallback` theorem: a
+  fallback leaf has both post-strip dimensions greater than 10, and `postStrip_w_le` /
+  `postStrip_h_le` transfer these to the original node. This gives explicit
+  `weightedRunSpinePaths_leftHeadCurvature_of_fallback` and
+  `weightedRunSpinePaths_rightInteriorCurvature_of_fallback` adapters. Branch endpoints continue
+  to use the corresponding branch-dimension wrappers. Thus, for these two curvature boundaries,
+  a fallback endpoint is no longer a separate obstruction. A terminal endpoint can still have
+  the relevant width or height at most 10; the zero-length non-root left-head case and the HKA
+  small-axis/product/opposite-cube obligations also remain. Source changes after
+  `a11529a`; rebuild pending.
