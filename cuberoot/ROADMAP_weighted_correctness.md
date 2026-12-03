@@ -715,3 +715,16 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   correctness statement.
 - This is an interface/branch-case reduction, not yet a resolution of the
   universal `WeightedRunNodeData` provider. The commit is pending rebuild.
+
+### Fix for user-reported build errors in the no-strip branch (pending rebuild)
+
+- User reported two errors in source commit `7373bf9`, both in
+  `weightedRunCertificate_branch_of_selectedSpines`.
+- Source commit `fcc5a25` fixes them:
+  - supply the existing invariant's explicit width fact
+    `Nat.succ_le_of_lt hInv.hw` to the no-row-strip edge theorem, instead
+    of asking `omega` to recover the original width from post-strip split
+    coordinates;
+  - rename the local geometric right-edge proof to `hRightEdge`, avoiding
+    shadowing the recursive right-child certificate `hRight`.
+- The latest source commit is `fcc5a25`; rebuild status is pending.
