@@ -1491,7 +1491,14 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
         have hChildInv :=
           weightedRunInvariant_children_of_branch_contexts
             n C N L R w hn6 hInv hs hLctx1 hRctx1
-        have hChildBounds := by
+        have hChildBounds :
+            (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n L).w,
+              (n : ℤ) < (postStrip n L).H u ((postStrip n L).h + 1)) ∧
+            (n : ℤ) < (postStrip n L).H (postStrip n L).w 1 ∧
+            (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n R).w,
+              (n : ℤ) < (postStrip n R).H u ((postStrip n R).h + 1)) ∧
+            (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n R).h,
+              (n : ℤ) < (postStrip n R).H (postStrip n R).w.succ v) := by
           by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
           · exact weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
               n C N L R w (hData N hL hR) hs hn
@@ -1518,7 +1525,14 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
                 n C N L R w u4 v4 v5 hs hu4 hv4 hv5 hu4raw hV4 hV5
                 (by simpa [postStrip_F] using hInv.hp)
                 hPostInv hPostBox hPostBox' hTop hRightBase
-        have hChildPreBounds := by
+        have hChildPreBounds :
+            (∀ u ∈ Finset.Icc (1 : ℕ) L.w,
+              (n : ℤ) < L.H u (L.h + 1)) ∧
+            (n : ℤ) < L.H L.w 1 ∧
+            (∀ u ∈ Finset.Icc (1 : ℕ) R.w,
+              (n : ℤ) < R.H u (R.h + 1)) ∧
+            (∀ v ∈ Finset.Icc (1 : ℕ) R.h,
+              (n : ℤ) < R.H (R.w + 1) v) := by
           by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
           · exact weightedRunBranch_preStripMixedChildBoundaries_of_nodeData
               n C N L R w (hData N hL hR) hs hn
