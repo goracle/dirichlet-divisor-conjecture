@@ -1224,6 +1224,92 @@ theorem weightedRunBranch_postStripMixedChildBoundaries_of_step
   · simpa [hChildren.2] using hP.2.2.1
   · simpa [hChildren.2] using hP.2.2.2
 
+/--
+For a node with positive dimensions, a nonempty leaf outcome has a
+nonempty post-strip rectangle. This is the dimension-only version of the
+invariant-based helper above.
+-/
+private theorem weightedRun_postStrip_pos_of_nonempty_step_of_dimensions
+    {n C : ℕ} {N : Node}
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    {o : Outcome}
+    (hstep : step n C N = o)
+    (hnotEmpty : ∀ k, o ≠ .leaf .empty k) :
+    0 < (postStrip n N).w ∧ 0 < (postStrip n N).h := by
+  have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
+    rintro (h | h)
+    · exact (Nat.ne_of_gt hw) h
+    · exact (Nat.ne_of_gt hh) h
+  have hStripNe : (strip1 n N).h ≠ 0 := by
+    intro hs
+    have hEq : step n C N = .leaf .empty 1 := by
+      simp [step, hNne, hs]
+    exact hnotEmpty 1 (hstep.symm.trans hEq)
+  have hPostNe :
+      ¬ ((postStrip n N).w = 0 ∨ (postStrip n N).h = 0) := by
+    intro hp
+    have hEq : step n C N = .leaf .empty 2 := by
+      simp [step, hNne, hStripNe, hp]
+    exact hnotEmpty 2 (hstep.symm.trans hEq)
+  have hW : (postStrip n N).w ≠ 0 := by
+    intro h
+    exact hPostNe (Or.inl h)
+  have hH : (postStrip n N).h ≠ 0 := by
+    intro h
+    exact hPostNe (Or.inr h)
+  exact ⟨Nat.pos_of_ne_zero hW, Nat.pos_of_ne_zero hH⟩
+
+/-- Reduce a nonempty leaf outcome of step to its post-strip core outcome. -/
+private theorem weightedRun_stepCore_eq_of_nonempty_leaf
+    (n C : ℕ) (N : Node) (k : LeafKind) (work : ℕ)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hstep : step n C N = .leaf k work)
+    (hnotEmpty : ∀ j, .leaf k work ≠ .leaf .empty j) :
+    stepCore n C (postStrip n N) = .leaf k work := by
+  have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
+    rintro (h | h)
+    · exact (Nat.ne_of_gt hw) h
+    · exact (Nat.ne_of_gt hh) h
+  have hStripNe : (strip1 n N).h ≠ 0 := by
+    intro hs
+    have hEq : step n C N = .leaf .empty 1 := by
+      simp [step, hNne, hs]
+    exact (hnotEmpty 1) (hstep.symm.trans hEq)
+  have hPostNe :
+      ¬ ((postStrip n N).w = 0 ∨ (postStrip n N).h = 0) := by
+    intro hp
+    have hEq : step n C N = .leaf .empty 2 := by
+      simp [step, hNne, hStripNe, hp]
+    exact (hnotEmpty 2) (hstep.symm.trans hEq)
+  simpa [step, hNne, hStripNe, hPostNe] using hstep
+
+/-- If a positive node stops at its empty leaf, its post-strip region is empty. -/
+private theorem weightedRegionSpec_postStrip_zero_of_empty_step_of_dimensions
+    (n C : ℕ) (N : Node)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hstep : ∃ k, step n C N = .leaf .empty k) :
+    Node.weightedRegionSpec n (postStrip n N) = 0 := by
+  rcases hstep with ⟨k, hstep⟩
+  have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
+    rintro (h | h)
+    · exact (Nat.ne_of_gt hw) h
+    · exact (Nat.ne_of_gt hh) h
+  have hstep' : step n C N = .leaf .empty k := hstep
+  simp only [step, hNne, ↓reduceIte] at hstep'
+  by_cases hs : (strip1 n N).h = 0
+  · have hpost : (postStrip n N).h = 0 := by
+      change (strip2 n (strip1 n N)).h = 0
+      unfold strip2
+      split_ifs <;> simp [hs]
+    simp [Node.weightedRegionSpec, Node.weightedPointSet, hpost]
+  · by_cases hp : (postStrip n N).w = 0 ∨ (postStrip n N).h = 0
+    · rcases hp with hw0 | hh0
+      · simp [Node.weightedRegionSpec, Node.weightedPointSet, hw0]
+      · simp [Node.weightedRegionSpec, Node.weightedPointSet, hh0]
+    · unfold stepCore at hstep'
+      dsimp only at hstep'
+      split_ifs at hstep' <;> cases hstep'
+
 
 /--
 A certificate for the complete weighted recursion below one node.
@@ -1278,6 +1364,25 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
         ((n : ℤ) < (postStrip n N).H (postStrip n N).w 1) ∨
         (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
           (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v)) :
+      WeightedRunCertificate n C (fuel + 1) N
+  | narrowLeftLeaf {fuel : ℕ} {N : Node}
+      (hp : 0 < N.F.p) (hq : 0 < N.F.q) (hI : OffInv n N)
+      (hw : 0 < N.w) (hh : 0 < N.h)
+      (hSmall : N.w ≤ C)
+      (hstep : ∃ k w, step n C N = .leaf k w)
+      (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (n : ℤ) < N.H u (N.h + 1))
+      (hRight : (n : ℤ) < N.H N.w 1) :
+      WeightedRunCertificate n C (fuel + 1) N
+  | narrowRightLeaf {fuel : ℕ} {N : Node}
+      (hp : 0 < N.F.p) (hq : 0 < N.F.q) (hI : OffInv n N)
+      (hw : 0 < N.w) (hh : 0 < N.h)
+      (hSmall : N.h ≤ C)
+      (hstep : ∃ k w, step n C N = .leaf k w)
+      (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (n : ℤ) < N.H u (N.h + 1))
+      (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (n : ℤ) < N.H (N.w + 1) v) :
       WeightedRunCertificate n C (fuel + 1) N
   | branch {fuel : ℕ} {N : Node} (L R : Node)
       (hInv : WeightedRunInvariant n N)
