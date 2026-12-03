@@ -3628,7 +3628,7 @@ the endpoint's K term.  For a right-child endpoint it has shape
 1560*p*q^2 <= n.  The larger coordinate is x and the smaller is y.
 -/
 private theorem weightedRun_zeroSpineK_of_mixedSurvival
-    (n x y K : ℕ)
+    (n x y K : ℕ) (hn : 0 < n)
     (hx : 0 < x) (hy : 0 < y) (hyx : y ≤ x)
     (hBound : (1560 : ℝ) * (y : ℝ) * (x : ℝ) ^ 2 ≤ (n : ℝ))
     (hKsq : K ^ 2 = 4 * x * y + 1) :
@@ -3636,9 +3636,7 @@ private theorem weightedRun_zeroSpineK_of_mixedSurvival
       Real.sqrt (Real.sqrt ((x : ℝ) * n)) := by
   have hxR : (0 : ℝ) < x := by exact_mod_cast hx
   have hyR : (0 : ℝ) < y := by exact_mod_cast hy
-  have hnR : (0 : ℝ) < n := by
-    have hn0 : 0 < n := by omega
-    exact_mod_cast hn0
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
   have hxOne : (1 : ℝ) ≤ x := by
     exact_mod_cast (Nat.succ_le_of_lt hx)
   have hyOne : (1 : ℝ) ≤ y := by
@@ -3901,7 +3899,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
           have hHeadK :=
             weightedRun_zeroSpineK_of_mixedSurvival
               n (P.leftNodes 0).F.p (P.leftNodes 0).F.q
-              (P.leftNodes 0).F.K
+              (P.leftNodes 0).F.K hn
               (P.leftSpine.hp 0 (by omega)) hHeadOrder.1 hHeadOrder.2
               hHeadMixed (P.leftNodes 0).F.K_sq
           have hHeadDepth :=
@@ -4030,7 +4028,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
           have hHeadK :=
             weightedRun_zeroSpineK_of_mixedSurvival
               n (P.rightNodes 0).F.q (P.rightNodes 0).F.p
-              (P.rightNodes 0).F.K
+              (P.rightNodes 0).F.K hn
               (P.rightSpine.hq 0 (by omega)) hHeadOrder.1 hHeadOrder.2
               hHeadMixed hHeadKsq
           have hHeadDepth :=
