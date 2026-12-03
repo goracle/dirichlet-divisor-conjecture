@@ -1,8 +1,9 @@
 # Roadmap: finishing the Lean correctness proof for the weighted Sladkey evaluator
 
 Audience: GPT (and anyone else pushing to this repo).
-Reviewed after the user-confirmed green build through commit `4b7e082` (2026-12-02). The latest
-five-twelfths HKA API is committed separately and awaits the next local build. Paths are relative to
+Reviewed after the user-confirmed green build through commit `b759d15` (2026-12-02). The
+five-twelfths HKA extension is build-confirmed; the newest source-spine box packaging is a later,
+unverified addition. Paths are relative to
 `DirichletDivisor/DirichletDivisor/Sladkey/`.
 
 ## 0. Goal
@@ -252,17 +253,25 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   Both code updates were subsequently included in the user's green build.
 
 - **WP1's precise remaining gap:** the universal provider `weightedRunNodeData_of_ctxWide` must
-  supply `WeightedRunSpineData` for arbitrary paired wide contexts. `SurvLeftEntryWide.lean` and
-  `SurvRightEntryWide.lean` already construct shifted source spines with exact `4/5` depth and
-  `39/250` K bounds, but they require endpoint smallness
-  `m(M) ≤ c t` and `D(M) ≤ 9 c t`, with `c ≤ 1/10000`. Arbitrary `LCtxWideG` / `RCtxWideG`
-  contexts do not include these endpoint inequalities. The new `5/12` HKA API removes the
-  stricter parent-curvature requirement, but does not manufacture the missing small-entry and
-  product/cube inputs. Thus the remaining theorem is a genuinely global descendant-survival
-  statement, or the certificate constructors must be redesigned to avoid requiring full HKA
-  fields at every leaf. `box2''_post_wide` and `treeSpan3_ind_wide` provide useful box infrastructure,
-  but still need to be converted into the exact per-spine `leftBoxes` / `rightBoxes` fields.
-  WP2 still has the selected outside-corner inequalities; WP3 is implemented and build-confirmed.
+  supply the entry, HKA, and box fields of `WeightedRunSpineData` for arbitrary paired wide
+  contexts. `SurvLeftEntryWide.lean` and `SurvRightEntryWide.lean` construct shifted source
+  spines with exact `4/5` depth and `39/250` K bounds, but they require endpoint smallness
+  `m(M) ≤ c t` and `D(M) ≤ 9 c t), with `c ≤ 1/10000`. Arbitrary `LCtxWideG` /
+  `RCtxWideG` contexts do not include these endpoint inequalities. The new `5/12) HKA API
+  removes the stricter parent-curvature requirement, but still needs the small initial axis,
+  product lower bound, and opposite-axis initial cube bound.
+
+  **Box subproblem narrowed (ChatGPT, commit `9967774`, pending build):**
+  `WeightedRunSpinePaths` now retains sibling nodes, branch weights, step equations, and the
+  interior-wide conditions. `weightedRunSpinePaths_boxFamilies` derives every
+  `leftBoxes` / `rightBoxes` field from the two head boxes, the current node invariant, and
+  the existing wide-head lineage lemmas. The right-spine head box is automatic (root box or
+  free left-child box). For a non-root left-spine head, the sole extra input is `BoxAt` at
+  its parent; `boxAt'_right_child` then gives the required head `BoxAt'`. Thus the generic
+  box fields are no longer a separate open proof: they reduce to this one ancestor-parent box
+  input. What remains is to derive that parent box and the HKA entry-crossing data from the
+  recursive tree ancestry, then assemble the provider. WP2 still has the selected
+  outside-corner inequalities; WP3 is implemented and build-confirmed.
 
 - **Build-fix pass (Claude, build-confirmed):** `WeightedRunCorrectness.lean` hκ now `5/12` in the three
   `weightedRunCertificate_branch_from_parent*` wrappers (matches the Tangent theorems). In `WeightedHeadCurvature.lean`
@@ -271,14 +280,13 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `E·Q = 3p − q − K`) plus `right_child_B`, so `hBig` is only used for `n ≥ 10⁶`. Also fixed: `hg` needs
   `eps1 + (if FireCol then 1 else 0)`, `hn` ordering, `right_child_B` `q·` factor and Nat cast.
 
-- WP1 survival-HKA curvature alignment (ChatGPT, commit `b759d15`, pending user build):
+- WP1 survival-HKA curvature alignment (ChatGPT, commit `b759d15`, build-confirmed):
   `SurvSpineHKA.lean` adds `left_hKA_entry_cross_survival_five_twelfths` and
   `right_hKA_entry_cross_survival_five_twelfths`. They preserve the exact (4/5) depth
   output and the entry bounds (small initial p/q, product at least 50, opposite initial cube
   at most (25n/144)), while weakening every parent-curvature requirement to
   (D_j le (5/12)\sqrt{n/D_j}). Cubing gives the (25/144) coefficient accepted by
-  `hK_core`. Older stronger lemmas remain unchanged. These declarations await the next user
-  build.
+  `hK_core`. Older stronger lemmas remain unchanged. These declarations were included in the user's subsequent green build.
 
 - **Box infrastructure clarification:** `Box2''` is asymmetric in exactly the needed way:
   `Kind.left` supplies `BoxAt'`, and `Kind.right` supplies `BoxAt`.
@@ -287,9 +295,20 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   shifted left/right spine entries; the endpoint leaf and head-shift bookkeeping still needs
   integration into the weighted spine-data structure.
 
-- Latest confirmed build: the user reported `lake build` green after commit `4b7e082`
-  (Extract paired wide-context source spines). The next source commit `b759d15` adds the
-  five-twelfths HKA variants and is not yet build-confirmed. Paired paths and base invariants
-  are build-confirmed, but no general `WeightedRunSpineData` provider exists. WP3 is complete;
-  WP2 remains conditional on selected outside-corner inequalities.
+- Latest confirmed build: the user reported `lake build` green after commit `b759d15`
+  (Allow five-twelfths curvature in spine survival HKA). This confirms the paired paths,
+  (5/12) geometry/HKA compatibility, and the exact (4/5) depth estimates. The newer source
+  spine box-family helper in commit `9967774` is not yet build-confirmed. No general
+  `WeightedRunSpineData` provider exists. WP3 is complete; WP2 remains conditional on selected
+  outside-corner inequalities.
+
+- **Source-spine box-family packaging (ChatGPT, commit `9967774`, pending build):**
+  `WeightedRunSpinePaths` now preserves the context sibling arrays, branch weights, step
+  equations, and interior-wide facts, plus the fact that its selected endpoint index is the
+  path length. The new `weightedRunSpinePaths_boxFamilies` theorem proves both post-strip box
+  families from the current `WeightedRunInvariant` and the left-head-parent box premise. It
+  handles root heads using `weightedRunNodeData_of_rootDataWide`, non-root right-child heads
+  using `boxAt'_right_child`, non-root left-child heads using the free `boxAt_left_child`
+  theorem, and every interior path node using `leftHead_g_wide` / `rightHead_gw_wide`.
+  This is a box-layer adapter, not yet the universal provider. Awaiting the user's next build.
 
