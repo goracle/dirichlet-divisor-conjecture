@@ -2160,20 +2160,20 @@ theorem weightedRunCertificate_branch_of_selectedSpines
     (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
     (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
     (hLeftHKA :
-      (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ) →
-      (∀ j, j ≤ mL →
+      FireCol n N →
+      (∀ j, j ≤ mL → FireCol n (NL j) →
         ((NL j).F.K : ℝ) ≤
           (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n))) ∧
-      (∀ j, j ≤ mL →
+      (∀ j, j ≤ mL → FireCol n (NL j) →
         3 + (j : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
             ((NL j).F.p : ℝ))))
     (hRightHKA :
-      N.H N.w 1 ≤ (n : ℤ) →
-      (∀ j, j ≤ mR →
+      FireRow n N →
+      (∀ j, j ≤ mR → FireRow n (NR j) →
         ((NR j).F.K : ℝ) ≤
           (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n))) ∧
-      (∀ j, j ≤ mR →
+      (∀ j, j ≤ mR → FireRow n (NR j) →
         3 + (j : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
             ((NR j).F.q : ℝ))))
@@ -2183,74 +2183,43 @@ theorem weightedRunCertificate_branch_of_selectedSpines
     WeightedRunCertificate n C (fuel + 1) N := by
   rcases step_branch_splitCoordinates n C N L R k hstep with
     ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w, hu4raw, hV4, hV5⟩
-  by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
-  · by_cases hColumn :
-      (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
-    · have hLeftData := hLeftHKA hColumn
-      have hRightData := hRightHKA hRow
-      have hGeom :=
-        weightedRegionSpec_branch_eq_children_of_spines
-          n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
-          eL gL eR gwR hBoxLPost hBoxRPost
-          hLeftData.1 hLeftData.2 hRightData.1 hRightData.2
-          u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hn
-      exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
-        u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
-    · have hNoColumn :
-        ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ) := hColumn
-      have hRightData := hRightHKA hRow
-      have hGeom :=
-        weightedRegionSpec_branch_eq_children_of_rightSpine
-          n N NR mR jR SR hjR hNR hn hInv.hp hInv.hq hInv.hInv
-          hInv.hBox hInv.hBox' hBoxRPost eR gwR
-          hRightData.1 hRightData.2 hNoColumn
-          u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
-      exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
-        u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
-  · have hNoRow : ¬ N.H N.w 1 ≤ (n : ℤ) := hRow
-    by_cases hColumn :
-        (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
-    · have hLeftData := hLeftHKA hColumn
-      have hGeom :=
-        weightedRegionSpec_branch_eq_children_of_leftSpine
-          n N NL mL jL SL hjL hNL hn hInv.hp hInv.hq hInv.hInv
-          hInv.hBox hInv.hBox' hBoxLPost eL gL
-          hLeftData.1 hLeftData.2 hNoRow
-          u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
-      exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
-        u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
-    · have hNoColumn :
-        ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ) := hColumn
-      have hTop :=
-        weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
-      have hRightEdge :
-          (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 :=
-        weightedPostStrip_rightOutside_of_noRowStrip n N
-          (Nat.succ_le_of_lt hInv.hw) hNoRow
-      have hPostInv : OffInv n (postStrip n N) :=
-        postStrip_inv n N hInv.hInv
-      have hPostBox : BoxAt n (postStrip n N) :=
-        (weightedBoxAt_postStrip n N
-          (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
-      have hPostBox' : BoxAt' n (postStrip n N) :=
-        (weightedBoxAt'_postStrip n N
-          (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
-      have hGeom :=
-        weightedRegionSpec_branch_eq_children_of_shifted_tangent
-          n (postStrip n N) u4 v4 v5
-          hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
-          (by simpa [postStrip_F] using hInv.hp)
-          (by simpa [postStrip_F] using hInv.hq)
-          hPostInv hPostBox hPostBox' hTop hRightEdge
-      exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
-        u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
+  by_cases hAny : FireCol n N ∨ FireRow n N
+  · have hGeom :=
+      weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds
+        n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
+        eL gL eR gwR hBoxLPost hBoxRPost hLeftHKA hLeftDepth hRightHKA hRightDepth
+        u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hn
+    exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
+      u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
+  · have hNoColumn : ¬ FireCol n N := by
+      intro hFire
+      exact hAny (Or.inl hFire)
+    have hNoRow : ¬ FireRow n N := by
+      intro hFire
+      exact hAny (Or.inr hFire)
+    have hTop := weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
+    have hRightEdge :=
+      weightedPostStrip_rightOutside_of_noRowStrip n N
+        (Nat.succ_le_of_lt hInv.hw) hNoRow
+    have hPostInv : OffInv n (postStrip n N) :=
+      postStrip_inv n N hInv.hInv
+    have hPostBox : BoxAt n (postStrip n N) :=
+      (weightedBoxAt_postStrip n N
+        (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+    have hPostBox' : BoxAt' n (postStrip n N) :=
+      (weightedBoxAt'_postStrip n N
+        (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+    have hGeom :=
+      weightedRegionSpec_branch_eq_children_of_shifted_tangent
+        n (postStrip n N) u4 v4 v5
+        hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+        (by simpa [postStrip_F] using hInv.hp)
+        (by simpa [postStrip_F] using hInv.hq)
+        hPostInv hPostBox hPostBox' hTop hRightEdge
+    exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
+      u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
 
 
-/--
-Build a branch certificate from the source's parent-entry version of the
-two-spine argument.  This is the form used when the current left and right
-spines begin at the two Farey children of an already processed parent.
--/
 theorem weightedRunCertificate_branch_from_parent
     (n C fuel : ℕ) (N2 N L R : Node)
     (hInv : WeightedRunInvariant n N)
