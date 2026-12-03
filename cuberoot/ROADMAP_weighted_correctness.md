@@ -49,7 +49,7 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
 - **New weak entry interface (latest commits, pending build):** `rightStart_offsetBounds` isolates
   the right-child offset identity without curvature. `rightStart_weightedEntryBounds` and
   `leftStart_weightedEntryBounds` now ask only for
-  `D ≤ (2/5) * sqrt(n/D)`, using `eps1_child2_le_five` / `eps2_child1_le_five` and the direct
+  `D ≤ (5/12) * sqrt(n/D)`, using `eps1_child2_le_six` / `eps2_child1_le_six` and the direct
   left-child offset range. The three `WeightedTangentGeometry` parent/spine/tree adapters now
   consume this weaker curvature instead of the former `25*D ≤ sqrt(n/D)` requirement.
 
@@ -97,9 +97,9 @@ How to attack deliverable 2.
   `dl_left/right_spine_hKA_of_two_generation_entry` returns `92/100`, which is too weak for the
   `4/5` depth field in `WeightedRunSpineData`.
 - Exact open inequalities for a non-root chain head and its spine:
-  (a) when a head is a child of parent P, derive the standard curvature
-  `(P.F.D : ℝ) ≤ (2/5) * sqrt ((n : ℝ) / (P.F.D : ℝ))`, now required by the
-  weighted entry bounds; the old `1/25`-scale requirement was only needed for the stronger
+  (a) when a head is a child of parent P, derive the entry-compatible curvature
+  `(P.F.D : ℝ) ≤ (5/12) * sqrt ((n : ℝ) / (P.F.D : ℝ))`, now required by the
+  weighted entry bounds (the root and left-head cases already get the stronger `2/5`); the old `1/25`-scale requirement was only needed for the stronger
   lineage `mu` estimate and has been removed from this interface. Current `LeftHeadWideG` /
   `RightHeadWideG` assumptions still only give `P.F.D ≥ 6`;
   (b) for a chosen chain `N 0,...,N m`, derive the survival-crossing hypotheses
@@ -259,3 +259,24 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   right-of-right head, i.e. `144 D³ ≤ 25 n`, from the two facts above (band `D/q ≤ 249.6` is covered directly by
   `1560 q D² ≤ n`; the band `249.6 < D/q < 1000` needs the block inequality; `D/q ≥ 1000` is `right_block_kappa`);
   (ii) propagating `5/12` up through `hκ` in the `from_parent` / `spines_and_lineageBounds` / `treeSpines` chain.
+
+
+- **WP1(a) right-of-right curvature proof added (ChatGPT, pending build):** WeightedHeadCurvature.lean now has
+  right_child_B (the right child's K-survival estimate in the parent's coordinates),
+  rightHeadCurv_arith, and right_head_curvature_of_right_parent. The arithmetic proof splits at D = 270q:
+  for D ≤ 270q, 1560qD² ≤ n directly gives n ≥ (144/25)D³; for D > 270q,
+  the right-block inequality plus K² = 4pq+1 forces p ≥ (8819/10000)D, which gives the
+  same 5/12 curvature. The bounded D < 400 case is covered by the wide-root scale
+  n ≥ 20000³. The node-level theorem assumes P is a right child, P branches, its
+  right child branches (so it can start the left spine), and the parent post-strip box.
+  This replaces the previous finite numerical scan with a uniform arithmetic argument.
+  The WeightedTangentGeometry adapters from_parent, and_lineageBounds, and of_treeSpines
+  now carry the 5/12 interface, so this weaker curvature reaches the weighted branch geometry.
+  Both code updates await the next lake build.
+
+- **Still open after this curvature case:** the universal provider
+  weightedRunNodeData_of_ctxWide must extract the needed head curvature and the
+  spine-end survival-crossing data (small initial axis, product lower bound, endpoint
+  cube bound, and parent-only curvature along the source spine) from the wide contexts.
+  WP2 still has the selected outside-corner inequalities; WP3 is implemented but its
+  latest active-node equality has not yet been confirmed in a user build.
