@@ -1510,3 +1510,19 @@ no new Lean theorem has been claimed or added in this investigation.
   not yet confirmed.
 - These are declaration-order and API-adapter repairs only. WP1 still
   requires constructing the selected branch's conditional HKA bounds.
+
+
+### Run-certificate caller migrated to conditional geometry (pending build, 2026-12-03)
+
+- The build then found one remaining stale call in
+  `WeightedRunCorrectness.lean`: `weightedRunCertificate_branch_of_spines`
+  still requested the removed unconditional theorem
+  `weightedRegionSpec_branch_eq_children_of_spines`.
+- Updated it to call
+  `weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds`.
+  Its existing all-index K/depth hypotheses are stronger than the new
+  fire-conditioned requirements, so each is passed through a function that
+  ignores the condition argument. No new mathematical assumption was added.
+- Exact source commit: `e4c4e26d2a1b6087eebc80e3bd966617c10b46d3`
+  (`e4c4e26`). Rebuild at the current main head; compilation remains
+  unconfirmed.
