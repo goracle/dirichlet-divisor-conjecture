@@ -2302,7 +2302,10 @@ private theorem weightedRunSpinePaths_rightBranchChildBounds
   have hpHead : 0 < (P.rightNodes 0).F.p := by
     rcases P.rightHead with hRoot | ⟨PP, R0, w0, hP, hPI, hpp, hqpp, hD⟩
     · exact (rootDataWide_basic n (P.rightNodes 0) hRoot).2.1
-    · have hF := (step_branch_F n 10 PP (P.rightNodes 0) R0 w0 hP).1
+    · have hP' : step n 10 PP =
+          .branch w0 (P.rightNodes 0) R0 := by
+        simpa [hC] using hP
+      have hF := (step_branch_F n 10 PP (P.rightNodes 0) R0 w0 hP').1
       rw [hF, Farey.leftChild_p]
       exact hpp
   have hpAt : ∀ j, j ≤ P.rightLength → 0 < (P.rightNodes j).F.p := by
@@ -2434,8 +2437,17 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
           5 * ((P.leftNodes 0).F.p : ℝ) * (j : ℝ) ≤
             Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) := by
         nlinarith [hIndex0, hKj0]
-      rw [le_div_iff₀ hp0]
-      nlinarith [hMul]
+      calc
+        (j : ℝ) ≤
+            Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) /
+              (5 * ((P.leftNodes 0).F.p : ℝ)) :=
+          (le_div_iff₀ (by positivity : (0 : ℝ) <
+            5 * ((P.leftNodes 0).F.p : ℝ))).2 (by nlinarith [hMul])
+        _ = (1 / 5 : ℝ) *
+            (Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) /
+              ((P.leftNodes 0).F.p : ℝ)) := by
+          field_simp
+          <;> ring
     have hRatio : 0 <
         Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) /
           ((P.leftNodes 0).F.p : ℝ) := by positivity
@@ -2454,7 +2466,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
         (Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) /
           ((P.leftNodes 0).F.p : ℝ)) := by
       nlinarith [hRatio]
-    simpa [hpConst] using lt_of_le_of_lt hSum hStrict
+    exact lt_of_le_of_lt hSum hStrict
   have hRightA :
       ∀ j, j ≤ P.rightLength →
         3 + (j : ℝ) <
@@ -2488,8 +2500,17 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
           5 * ((P.rightNodes 0).F.q : ℝ) * (j : ℝ) ≤
             Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) := by
         nlinarith [hIndex0, hKj0]
-      rw [le_div_iff₀ hq0]
-      nlinarith [hMul]
+      calc
+        (j : ℝ) ≤
+            Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) /
+              (5 * ((P.rightNodes 0).F.q : ℝ)) :=
+          (le_div_iff₀ (by positivity : (0 : ℝ) <
+            5 * ((P.rightNodes 0).F.q : ℝ))).2 (by nlinarith [hMul])
+        _ = (1 / 5 : ℝ) *
+            (Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) /
+              ((P.rightNodes 0).F.q : ℝ)) := by
+          field_simp
+          <;> ring
     have hRatio : 0 <
         Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) /
           ((P.rightNodes 0).F.q : ℝ) := by positivity
@@ -2508,7 +2529,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
         (Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) /
           ((P.rightNodes 0).F.q : ℝ)) := by
       nlinarith [hRatio]
-    simpa [hqConst] using lt_of_le_of_lt hSum hStrict
+    exact lt_of_le_of_lt hSum hStrict
   exact ⟨hLeftK, hLeftA, hRightK, hRightA⟩
 
 
