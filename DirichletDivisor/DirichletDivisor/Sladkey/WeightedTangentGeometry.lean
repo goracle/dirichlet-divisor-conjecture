@@ -1055,6 +1055,97 @@ private theorem strip2_rightEdge_H
     ring
   · rfl
 
+/-- Hyperbola values shift one row after the first (bottom-row) strip. -/
+theorem weightedStrip1_H_shift
+    (n : ℕ) (N : Node) (u v : ℕ)
+    (hrow : N.H N.w 1 ≤ (n : ℤ)) :
+    (strip1 n N).H u v = N.H u (v + 1) := by
+  unfold strip1
+  rw [if_pos hrow]
+  simp [Node.H, Node.tt, Node.ss]
+  ring
+
+/-- Hyperbola values shift one column after the second (left-column) strip. -/
+theorem weightedStrip2_H_shift
+    (n : ℕ) (N : Node) (u v : ℕ)
+    (hcol : N.H 1 N.h ≤ (n : ℤ)) :
+    (strip2 n N).H u v = N.H (u + 1) v := by
+  unfold strip2
+  rw [if_pos hcol]
+  simp [Node.H, Node.tt, Node.ss]
+  ring
+
+/--
+When the column strip fires, the post-strip top-left corner is the parent's
+point `(2,h)`. This is the coordinate transport used by the T3 tail lemma.
+-/
+theorem weightedPostStrip_topLeft_H_of_columnStrip
+    (n : ℕ) (N : Node)
+    (hcol : (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ))
+    (hpost : 0 < (postStrip n N).h) :
+    (postStrip n N).H 1 (postStrip n N).h = N.H 2 N.h := by
+  by_cases hrow : N.H N.w 1 ≤ (n : ℤ)
+  · have hHeight : (strip1 n N).h + 1 = N.h := by
+      simp [strip1, hrow]
+      have hpos : 0 < (strip1 n N).h := by
+        have : (postStrip n N).h = (strip1 n N).h := by
+          simp [postStrip, strip2]
+        simpa [this] using hpost
+      omega
+    have hPostHeight : (postStrip n N).h = (strip1 n N).h := by
+      simp [postStrip, strip2]
+    calc
+      (postStrip n N).H 1 (postStrip n N).h =
+          (strip2 n (strip1 n N)).H 1 (strip1 n N).h := by
+            rw [hPostHeight]
+            rfl
+      _ = (strip1 n N).H 2 (strip1 n N).h :=
+        weightedStrip2_H_shift n (strip1 n N) 1 (strip1 n N).h hcol
+      _ = N.H 2 ((strip1 n N).h + 1) :=
+        weightedStrip1_H_shift n N 2 (strip1 n N).h hrow
+      _ = N.H 2 N.h := by rw [hHeight]
+  · have hStrip1 : strip1 n N = N := by
+      simp [strip1, hrow]
+    have hcolN : N.H 1 N.h ≤ (n : ℤ) := by
+      simpa [hStrip1] using hcol
+    have hPost : postStrip n N = strip2 n N := by
+      simp [postStrip, hStrip1]
+    rw [hPost, weightedStrip2_H_shift n N 1 N.h hcolN]
+
+/--
+When the first-row strip fires, the post-strip bottom-right corner is the
+parent's point `(w,2)`. This is the coordinate transport used by the T1
+tail lemma.
+-/
+theorem weightedPostStrip_bottomRight_H_of_rowStrip
+    (n : ℕ) (N : Node)
+    (hrow : N.H N.w 1 ≤ (n : ℤ))
+    (hpost : 0 < (postStrip n N).w) :
+    (postStrip n N).H (postStrip n N).w 1 = N.H N.w 2 := by
+  by_cases hcol : (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
+  · have hPostWidth : (postStrip n N).w + 1 = (strip1 n N).w := by
+      have hpos : 0 < (strip2 n (strip1 n N)).w := by
+        simpa [postStrip] using hpost
+      simp [postStrip, strip2, hcol]
+      omega
+    have hStrip1Width : (strip1 n N).w = N.w := by
+      simp [strip1, hrow]
+    calc
+      (postStrip n N).H (postStrip n N).w 1 =
+          (strip1 n N).H ((postStrip n N).w + 1) 1 := by
+            exact weightedStrip2_H_shift n (strip1 n N)
+              (postStrip n N).w 1 hcol
+      _ = (strip1 n N).H (strip1 n N).w 1 := by rw [hPostWidth]
+      _ = (strip1 n N).H N.w 1 := by rw [hStrip1Width]
+      _ = N.H N.w 2 :=
+        weightedStrip1_H_shift n N N.w 1 hrow
+  · have hStrip2 : strip2 n (strip1 n N) = strip1 n N := by
+      simp [strip2, hcol]
+    have hPost : postStrip n N = strip1 n N := by
+      simp [postStrip, hStrip2]
+    rw [hPost, hStrip1Width]
+    exact weightedStrip1_H_shift n N N.w 1 hrow
+
 /--
 A second column strip at the post-strip node is ruled out by the analytic
 no-second-strip criterion. If the original column strip did not fire, the
