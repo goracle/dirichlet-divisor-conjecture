@@ -1061,3 +1061,28 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - This confirms the conditional inherited-box adapter compiles. The
   remaining narrow terminal/empty-child fallback and the universal
   `WeightedRunNodeData` provider are still open.
+
+
+### WP1 boundary-driven floor characterizations added (pending rebuild, 2026-12-03)
+
+- Source commits `3e5e57b`, `b08e681`, and `97b80ae` add a
+  boundary-based alternative to the two span-box floor lemmas in
+  `WeightedFloorProofs.lean`.
+- `weightedVfloor_iff_of_OffInv_topOutside` derives the exact Vfloor
+  characterization from OffInv plus an excluded full top edge, without
+  requiring `BoxAt'`. Its symmetric
+  `weightedUfloor_iff_of_OffInv_rightOutside` uses OffInv plus an excluded
+  full right edge, without requiring `BoxAt`.
+- The corresponding
+  `weightedTerminalColumns_eq_regionSpec_of_topOutside` and
+  `weightedTerminalRows_eq_regionSpec_of_rightOutside` lemmas also derive
+  the cutoff bounds from those outside edges, so the selected terminal
+  formula can be identified without the missing span box.
+- The key arithmetic is root selection for the concave Farey quadratic:
+  OffInv puts the discriminant past zero, while the point on the excluded
+  boundary lies strictly between the roots. Every point on the interior side
+  is therefore on the lower-root branch that defines the existing floor.
+- This is currently a reusable floor/terminal lemma layer only. It has not
+  yet been connected to the leaf certificate's strip-decomposition proof,
+  so the narrow-child calls to the universal node-data provider have not
+  been removed. Build status for `97b80ae` is pending user rebuild.
