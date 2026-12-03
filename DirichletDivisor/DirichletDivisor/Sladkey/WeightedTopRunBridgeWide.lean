@@ -3535,6 +3535,38 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival
 
 
 /--
+Selected branch-spine data with the epsilon/offset entry fields supplied
+directly by the root-or-parent ancestry of the paired source paths. The
+remaining quantitative inputs are exactly those used by the zero-length
+HKA cases.
+-/
+theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_of_headEntry
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (t : ℝ) (hC : C = 10) (hn : 0 < n)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hLeftWideChild0 : P.leftLength = 0 →
+      ∀ k L R, step n 10 N = .branch k L R →
+        (11 ≤ L.w ∨ 11 ≤ R.h))
+    (hLeftP : ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
+    (hLeftProduct :
+      50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ))
+    (hRightQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
+    (hRightProduct :
+      50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ)) :
+    WeightedRunSelectedSpineData n C N P := by
+  have hEntry :=
+    weightedRunSpinePaths_headEntryBounds_of_branch
+      n C N P hC hn hn6 hBig hBranch
+  exact weightedRunSelectedSpineData_of_branchEndpointChildSurvival
+    n C N P t hC hn ht ht3 hn6 hBig hBranch
+    hLeftWideChild0 hLeftP hLeftProduct hRightQ hRightProduct
+    hEntry.1.1 hEntry.1.2 hEntry.2.1 hEntry.2.2
+
+
+/--
 Fallback leaves are wide in both dimensions. Combined with the inherited
 mixed boundaries from their parent branch, this constructs their weighted
 certificate using only the two wide contexts and the node invariant;
