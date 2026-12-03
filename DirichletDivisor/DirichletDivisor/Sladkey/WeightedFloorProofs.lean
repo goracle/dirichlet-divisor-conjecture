@@ -947,16 +947,21 @@ theorem weightedUfloor_iff_of_OffInv_rightOutside
   have hoff : 4 * pR * nR < t0R ^ 2 := by
     dsimp [pR, nR, t0R]
     exact_mod_cast hI.2
+  have hKsq0 : (N.F.K : ℝ) ^ 2 =
+      4 * (N.F.p : ℝ) * (N.F.q : ℝ) + 1 := by
+    exact_mod_cast N.F.K_sq
   have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
     dsimp [KR, pR, qR]
-    exact_mod_cast N.F.K_sq
+    nlinarith [hKsq0]
   have hRightCast : nR < (N.H (N.w + 1) v : ℝ) := by
     dsimp [nR]
     exact_mod_cast hRight
   have hRightQuad :
       nR < KR * tR * sTopR - qR * tR ^ 2 - pR * sTopR ^ 2 := by
-    rw [node_H_cast_eq_quadratic N (N.w + 1) v] at hRightCast
-    simpa [pR, qR, KR, tR, sTopR, nR] using hRightCast
+    have h0 := node_H_cast_eq_quadratic N (N.w + 1) v
+    rw [h0] at hRightCast
+    dsimp [pR, qR, KR, tR, sTopR, nR]
+    nlinarith [hRightCast]
   obtain ⟨hdisc, hupper⟩ :=
     weighted_upper_root_excluded_of_topOutside pR qR KR nR t0R tR
       sTopR sR hpR ht0 ht0t hs hss hoff hKsq hRightQuad
