@@ -30,6 +30,18 @@ structure WeightedRunSpinePaths (n C : ℕ) (N : Node) where
   rightNode_eq : rightNodes rightIndex = N
   leftIndex_le : leftIndex ≤ leftLength
   rightIndex_le : rightIndex ≤ rightLength
+  leftSiblings : ℕ → Node
+  leftWeights : ℕ → ℕ
+  rightSiblings : ℕ → Node
+  rightWeights : ℕ → ℕ
+  leftStep : ∀ i, i < leftLength →
+    step n C (leftNodes i) =
+      .branch (leftWeights i) (leftNodes (i + 1)) (leftSiblings i)
+  rightStep : ∀ i, i < rightLength →
+    step n C (rightNodes i) =
+      .branch (rightWeights i) (rightSiblings i) (rightNodes (i + 1))
+  leftWide : ∀ i, 1 ≤ i → i < leftLength → 11 ≤ (leftNodes i).w
+  rightWide : ∀ i, 1 ≤ i → i < rightLength → 11 ≤ (rightNodes i).h
 
 /--
 Extract the two source spines ending at `N` from its left- and right-chain
@@ -102,7 +114,15 @@ noncomputable def weightedRunSpinePaths_of_ctxWideG
       leftNode_eq := hAN
       rightNode_eq := hBN
       leftIndex_le := le_rfl
-      rightIndex_le := le_rfl }
+      rightIndex_le := le_rfl
+      leftSiblings := Rr
+      leftWeights := wL
+      rightSiblings := Ls
+      rightWeights := wR
+      leftStep := hStepL
+      rightStep := hStepR
+      leftWide := hWideL
+      rightWide := hWideR }
 
 /--
 The spine paths alone recover all non-box fields of
@@ -657,6 +677,86 @@ theorem weightedTopSquareRootState_activeNode_eq_rootLoop
   rcases hidx with ⟨ha2, hlast, hx2, hy2, hc2, hem⟩
   simp [mkRoot, rootS, rootLoopW, rootLoopH, rootLoopC1, rootLoopC2,
     rootLoopX2, rootLoopY2, rootLoopY5, hx2, hy2, hc2]
+
+
+
+/--
+The paired path object retains the exact sibling/weight sequences from the
+wide contexts. This lets us reuse the two wide-head lineage theorems to build
+post-strip boxes along the interiors of both source spines.
+
+The only external box input is the parent's BoxAt when the left-spine head
+is a non-root right child: BoxAt' at that right child is then supplied by
+boxAt'_right_child. The right-spine head is always boxed for free when it
+is a left child.
+-/
+theorem weightedRunSpinePaths_boxFamilies
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hn6 : 1000000 ≤ n) (hInv : WeightedRunInvariant n N)
+    (hLeftHeadParentBox :
+      ∀ P0 L0 w0,
+        step n C P0 = .branch w0 L0 (P.leftNodes 0) →
+          BoxAt n (postStrip n P0)) :
+    (∀ j, j ≤ P.leftLength →
+      BoxAt' n (postStrip n (P.leftNodes j))) ∧
+    (∀ j, j ≤ P.rightLength →
+      BoxAt n (postStrip n (P.rightNodes j)) := by
+  have hLeftHeadBox : BoxAt' n (postStrip n (P.leftNodes 0)) := by
+    rcases P.leftHead with hRoot | ⟨P0, L0, w0, hP, hPI, hp0, hq0, hD⟩
+    · exact (weightedRunNodeData_of_rootDataWide n C (P.leftNodes 0) hRoot).spines.leftBoxes
+        0 le_rfl
+    · have hbox := boxAt'_right_child n C P0 L0 (P.leftNodes 0) w0 hP
+        (by omega : 0 < n) hp0 (hLeftHeadParentBox P0 L0 w0 hP)
+      exact (boxAt'_postStrip n (P.leftNodes 0)
+        (P.leftSpine.hpos 0 (by omega))).2 hbox
+  have hRightHeadBox : BoxAt n (postStrip n (P.rightNodes 0)) := by
+    rcases P.rightHead with hRoot | ⟨P0, R0, w0, hP, hPI, hp0, hq0, hD⟩
+    · exact (weightedRunNodeData_of_rootDataWide n C (P.rightNodes 0) hRoot).spines.rightBoxes
+        0 le_rfl
+    · exact (boxAt_left_child n C P0 (P.rightNodes 0) R0 w0 hP).2
+  constructor
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      exact hLeftHeadBox
+    · by_cases hjend : j = P.leftLength
+      · subst j
+        rw [P.leftNode_eq]
+        exact (weightedBoxAt'_postStrip n N
+          (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+      · have hjlt : j < P.leftLength := by omega
+        have hg : gOf n (P.leftNodes j) ≤ 0 := by
+          have hAll := leftHead_g_wide n C hn6 (P.leftNodes 0)
+            (leftHeadWideG_to n C (P.leftNodes 0) P.leftHead)
+            P.leftNodes P.leftSiblings P.leftWeights j rfl
+            (fun i hi => P.leftStep i (lt_trans hi hjlt))
+            (by
+              intro i hi1 hij
+              exact P.leftWide i hi1 (lt_of_le_of_lt hij hjlt))
+          exact hAll j (by omega) le_rfl
+        exact boxAt'_post_of_g n (P.leftNodes j)
+          (P.leftSpine.hp j hj) (P.leftSpine.hpos j hj) hg
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      exact hRightHeadBox
+    · by_cases hjend : j = P.rightLength
+      · subst j
+        rw [P.rightNode_eq]
+        exact (weightedBoxAt_postStrip n N
+          (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+      · have hjlt : j < P.rightLength := by omega
+        have hgw : gwOf n (P.rightNodes j) ≤ 0 := by
+          have hAll := rightHead_gw_wide n C hn6 (P.rightNodes 0)
+            (rightHeadWideG_to n C (P.rightNodes 0) P.rightHead)
+            P.rightNodes P.rightSiblings P.rightWeights j rfl
+            (fun i hi => P.rightStep i (lt_trans hi hjlt))
+            (by
+              intro i hi1 hij
+              exact P.rightWide i hi1 (lt_of_le_of_lt hij hjlt))
+          exact hAll j (by omega) le_rfl
+        exact boxAt_post_of_gw n P.rightNodes P.rightLength P.rightSpine
+          j (by omega) hgw
 
 
 end Sladkey
