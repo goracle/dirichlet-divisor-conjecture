@@ -728,3 +728,14 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   - rename the local geometric right-edge proof to `hRightEdge`, avoiding
     shadowing the recursive right-child certificate `hRight`.
 - The latest source commit is `fcc5a25`; rebuild status is pending.
+
+
+### Weighted branch-endpoint HKA signature syntax repair (pending rebuild)
+
+- The user's rebuild reported a parser error at line 1519 of
+  `WeightedTopRunBridgeWide.lean`: Lean encountered the theorem's `:= by`
+  while still parsing the final right-spine depth-bound proposition.
+- Source commit `e797dd4` adds the missing closing parenthesis around that
+  final `∀ j` conjunct. This is a syntax-only correction; the theorem
+  statement's intended proposition and its proof are unchanged.
+- The repair is pushed, but the build has not yet been confirmed.
