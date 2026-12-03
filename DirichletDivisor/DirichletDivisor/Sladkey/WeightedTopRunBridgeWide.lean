@@ -347,7 +347,7 @@ theorem weightedRunNodeCurvature_of_strongLeftK_and_dualDepth
     have hcube : x ^ 3 < (n : ℝ) / 125 := by
       by_contra hnot
       have hge : (n : ℝ) / 125 ≤ x ^ 3 := by
-        push_neg at hnot
+        push Not at hnot
         exact hnot
       have hmulge := mul_le_mul_of_nonneg_left hge hx.le
       nlinarith [hraw, mul_pos hx hn]
@@ -2616,7 +2616,7 @@ private theorem weightedRun_K_of_branchSurvival1560
     rw [mul_pow, hY4]
     norm_num
   by_contra h
-  push_neg at h
+  push Not at h
   have hpow := pow_lt_pow_left₀ h
     (by positivity : (0 : ℝ) ≤
       (2 / 5 : ℝ) * Real.sqrt (Real.sqrt ((p : ℝ) * n)))
