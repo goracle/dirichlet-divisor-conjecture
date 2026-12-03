@@ -1494,12 +1494,12 @@ theorem weightedRunSpinePaths_branchEndpointHKA
     (hLeftP : ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
     (hLeftProduct :
       50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ))
-    (hLeftQCube :
+    (hLeftQCube0 : P.leftLength = 0 →
       ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ))
     (hRightQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
     (hRightProduct :
       50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ))
-    (hRightPCube :
+    (hRightPCube0 : P.rightLength = 0 →
       ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
     (∀ j, j ≤ P.leftLength →
       ((P.leftNodes j).F.K : ℝ) ≤
@@ -1520,6 +1520,51 @@ theorem weightedRunSpinePaths_branchEndpointHKA
   have hGeo :=
     weightedRunSpinePaths_branchEndpointGeometry
       n C N P hC hn6 hBig hBranch
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hLeftQCube :
+      ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
+    by_cases hLen : P.leftLength = 0
+    · exact hLeftQCube0 hLen
+    · have hLenPos : 0 < P.leftLength := by omega
+      have hHeadCurv := hGeo.2.2.1 0 (by omega)
+      have hHeadDpos : 0 < ((P.leftNodes 0).F.D : ℝ) := by
+        have hp := P.leftSpine.hp 0 (by omega)
+        have hDnat : 0 < (P.leftNodes 0).F.D :=
+          lt_of_lt_of_le hp (P.leftNodes 0).F.p_lt_D.le
+        exact_mod_cast hDnat
+      have hCubeD := cube_of_hk _ _ _ hHeadDpos hnR hHeadCurv
+      have hCoeff : (5 / 12 : ℝ) ^ 2 = 25 / 144 := by norm_num
+      rw [hCoeff] at hCubeD
+      have hqD : ((P.leftNodes 0).F.q : ℝ) ≤
+          ((P.leftNodes 0).F.D : ℝ) := by
+        exact_mod_cast (P.leftNodes 0).F.q_lt_D.le
+      have hCubeQ :
+          ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤
+            ((P.leftNodes 0).F.D : ℝ) ^ 3 :=
+        pow_le_pow_left₀ (Nat.cast_nonneg _) hqD 3
+      exact hCubeQ.trans hCubeD
+  have hRightPCube :
+      ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
+    by_cases hLen : P.rightLength = 0
+    · exact hRightPCube0 hLen
+    · have hLenPos : 0 < P.rightLength := by omega
+      have hHeadCurv := hGeo.2.2.2 0 (by omega)
+      have hHeadDpos : 0 < ((P.rightNodes 0).F.D : ℝ) := by
+        have hq := P.rightSpine.hq 0 (by omega)
+        have hDnat : 0 < (P.rightNodes 0).F.D :=
+          lt_of_lt_of_le hq (P.rightNodes 0).F.q_lt_D.le
+        exact_mod_cast hDnat
+      have hCubeD := cube_of_hk _ _ _ hHeadDpos hnR hHeadCurv
+      have hCoeff : (5 / 12 : ℝ) ^ 2 = 25 / 144 := by norm_num
+      rw [hCoeff] at hCubeD
+      have hpD : ((P.rightNodes 0).F.p : ℝ) ≤
+          ((P.rightNodes 0).F.D : ℝ) := by
+        exact_mod_cast (P.rightNodes 0).F.p_lt_D.le
+      have hCubeP :
+          ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤
+            ((P.rightNodes 0).F.D : ℝ) ^ 3 :=
+        pow_le_pow_left₀ (Nat.cast_nonneg _) hpD 3
+      exact hCubeP.trans hCubeD
   have hLeft :=
     left_hKA_entry_cross_survival_five_twelfths
       n hn P.leftNodes P.leftSpine t ht ht3
