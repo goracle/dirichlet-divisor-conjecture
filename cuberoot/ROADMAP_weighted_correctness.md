@@ -215,10 +215,9 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   outside-corner bounds (`hVOutside` / `hUOutside`); those geometric bounds
   have not yet been proved for every emitted tail root.
 
-- The namespace and dependent-case equality issue in
-  `SurvHexLoopTail.lean` was corrected in commit
-  `598d92054f8c94b7a30da527c987786fe952ca20`. That correction is awaiting
-  the user's next `lake build`.
+- The namespace and dependent-case equality issue in `SurvHexLoopTail.lean` was corrected in
+  commit `598d92054f8c94b7a30da527c987786fe952ca20`; it is included in the user's subsequent
+  green build.
 
 
 - **WP3 root-index recovery (build-confirmed):** `weightedTopSquareRootState_rootLoopIndex`
@@ -226,39 +225,18 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   minimality of `rootLoopStopA1`.
 
 
-- WP3 is now packaged more tightly in `WeightedTopRunBridgeWide.lean`:
-  `weightedTopSquareRootState_rootLoopIndex` no longer needs a separate
-  `9 ≤ n) hypothesis, since the active-state assumption already contains
-  both strict square-root bounds. The companion
-  `weightedTopSquareRootState_activeNode_eq_rootLoop` identifies the exact
-  Farey rectangle built by `weightedTopStepExact` with the concrete
-  `mkRoot a2 ...` node at that index. The main
-  `DirichletDivisor.lean` aggregate now imports
-  `WeightedTopRunBridgeWide`, so these declarations are included in the
-  normal project build. These latest changes await build verification.
+- WP3 is packaged in `WeightedTopRunBridgeWide.lean`:
+  `weightedTopSquareRootState_rootLoopIndex` uses the active-state bounds directly, and
+  `weightedTopSquareRootState_activeNode_eq_rootLoop` identifies the exact Farey rectangle built
+  by `weightedTopStepExact` with the concrete `mkRoot a2 ...` node. The aggregate module imports
+  `WeightedTopRunBridgeWide`; the user has confirmed the build.
 
 
-- **WP1(a) right-parent curvature (Claude, build-confirmed):** `WeightedHeadCurvature.lean` now also has
-  `left_child_B` (`1560 p_P D_P^2 <= n` for a branch `P` with wide left child), `leftHeadCurv_arith`,
-  `left_head_curvature_of_qle` and `left_head_curvature_of_right_parent` (`P` a right child, so `q <= p`,
-  `D <= 5p`). Together with the root and left-child lemmas, curvature of `P` is now covered for every head
-  except **head = right child `R'` of a right child `P`**. There the available bounds (block bound at `P`,
-  `right_child_K_small` at `R'`: `1560 q_P D_P^2 <= n`) only give `n >= 5.76 D^3` (numeric worst case
-  `(p,q) = (39388,165)`), short of `6.25 D^3`. Curvature constant `k = 5/12` would suffice there; either
-  find a sharper estimate or check whether the entry bounds tolerate `k = 5/12` instead of `2/5`.
-
-- **WP1(a) right-of-right: constant weakening (Claude, build-confirmed):** numerically, for a right child `P`
-  whose right child is a branch head, the two available facts (`right_block_node`'s two-term inequality and
-  `right_child_K_small`'s `1560 q D² ≤ n`) only give `n/D³ ≥ ≈5.99` over all Farey pairs `(p,q)`, `q ≤ p`,
-  `249.6 q < D < 1000 q` (worst `(3867934, 16880)`; searched `m ≤ 3·10⁵`, `pq = m(m+1)`). That is `k ≈ 0.4086 < 5/12`
-  but not `2/5`. The weighted entry bounds only conclude `eps ≤ 13/2` pre-strip, and `k = 5/12, c = 2` gives `ε' ≤ 1 + 5 = 6`.
-  So: `eps1_child2_le_six` / `eps2_child1_le_six` (`EntryBounds.lean`) and `rightStart/leftStart_weightedEntryBounds`
-  now take curvature `5/12`; `curv_two_fifths_le_five_twelfths` adapts existing `2/5` callers (one site in
-  `WeightedTangentGeometry.lean`). Still open: (i) an analytic Lean proof of `D ≤ (5/12)·sqrt(n/D)` for the
-  right-of-right head, i.e. `144 D³ ≤ 25 n`, from the two facts above (band `D/q ≤ 249.6` is covered directly by
-  `1560 q D² ≤ n`; the band `249.6 < D/q < 1000` needs the block inequality; `D/q ≥ 1000` is `right_block_kappa`);
-  (ii) propagating `5/12` up through `hκ` in the `from_parent` / `spines_and_lineageBounds` / `treeSpines` chain.
-
+- **WP1(a) head curvature (build-confirmed):** the following older notes about the right-child
+  case are superseded by the analytic `5/12` proof described below. `WeightedHeadCurvature.lean`
+  now covers the wide root, left-child head, left-child of a right parent, and right-of-right head;
+  the final case uses `right_block_kappa_band` and `right_child_B`. The weighted entry interfaces
+  accept the weaker `5/12` constant, so no `2/5` upgrade is required for that case.
 
 - **WP1(a) right-of-right curvature proof added (ChatGPT, build-confirmed):** WeightedHeadCurvature.lean now has
   right_child_B (the right child's K-survival estimate in the parent's coordinates),
