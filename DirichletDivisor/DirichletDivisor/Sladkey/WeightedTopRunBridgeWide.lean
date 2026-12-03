@@ -3695,7 +3695,6 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
         (16 / 625 : ℝ) * ((x : ℝ) * n) := by
     rw [mul_pow, hRoot4]
     norm_num
-  have hKNonneg : (0 : ℝ) ≤ (K : ℝ) := by positivity
   have hTargetNonneg :
       (0 : ℝ) ≤ (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt ((x : ℝ) * n)) := by positivity
