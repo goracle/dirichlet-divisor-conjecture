@@ -1474,7 +1474,7 @@ theorem weightedRunSpinePaths_boxFamilies
 /--
 Branch-indexed wide certificate induction. Recursive calls are made only
 for branch children; leaf children are certified directly from inherited
-boundary data. The external node-data provider is therefore requested only
+boundary data. The external selected-spine provider is therefore requested only
 at a branch where the row or column strip fires. No provider is needed for
 the root leaf or for a no-strip branch.
 -/
@@ -1642,7 +1642,7 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
           u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
 
 /--
-Root-level wrapper for the box-enriched wide induction. The node-data
+Root-level wrapper for the box-enriched wide induction. The selected-spine
 provider is conditional: it is requested only at a branching node where
 the row or column strip fires. The root-leaf case is handled directly from
 RootDataWide, and no-strip branches use their boundary-only construction.
