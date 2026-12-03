@@ -2164,8 +2164,7 @@ theorem weightedRunSpinePaths_branchCurvature_of_childBranch
       (P.leftSpine.hp i (by omega)) hn6 k L R hNBranch
     exact curv_two_fifths_le_five_twelfths _ _
       (Real.sqrt_nonneg _) hCurv
-  · have hLeftZero : P.leftLength = 0 := by omega
-    by_cases hRight : 0 < P.rightLength
+  · by_cases hRight : 0 < P.rightLength
     · let i := P.rightLength - 1
       have hi : i < P.rightLength := by
         dsimp [i]
@@ -2204,7 +2203,7 @@ theorem weightedRunSpinePaths_branchCurvature_of_childBranch
         have h := P.rightNode_eq
         rw [P.rightIndex_eq_length, hRightZero] at h
         exact h
-      rcases P.rightHead with hRoot | ⟨PP, R0, w0, hPP, hPPinv, hpp, hqpp, hD⟩
+      rcases P.rightHead with hRoot | ⟨PP, R0, w0, hPP, hPPinv, hpp, hqpp, _hD⟩
       · have hRoot' : RootDataWide n N := by
           simpa [hEnd] using hRoot
         exact curv_two_fifths_le_five_twelfths _ _
