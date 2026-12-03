@@ -806,3 +806,25 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   provider must derive these facts from the actual context ancestry or supply
   inherited geometric boundary data through recursion. No unconditional
   descendant-provider theorem is claimed by this build.
+
+
+### WP1 dual-depth curvature closure added (pending rebuild, 2026-12-03)
+
+- Source commit `eaa307e` adds
+  `weightedRunNodeCurvature_of_strongLeftK_and_dualDepth` to
+  `WeightedTopRunBridgeWide.lean`. Given a completed
+  `WeightedRunNodeData), its left and right endpoint depth inequalities,
+  and the stronger `39/250` K-bound on the left coordinate, the theorem
+  derives the node's `5/12) Farey-denominator curvature bound.
+- The arithmetic is explicit: each depth inequality gives
+  `p ≤ t/5` and `q ≤ t/5`; the strong K-bound gives
+  `K ≤ 11t/100`; hence `D = p+q+K ≤ 51t/100`, which is stronger than
+  the `5/12)-curvature threshold.
+- Follow-up source commit `6007c0d` supplies `hk_of_cube`'s explicit
+  nonnegativity argument for the constant `5/12). The pair
+  `eaa307e`/`6007c0d` is pending user rebuild.
+- This is a downstream closure lemma, not a solution to the initial-entry
+  circularity: it applies after both depth bounds and one strong K-bound
+  have already been obtained. The provider still needs an ancestry-based
+  way to establish the active spine head's small-coordinate/product inputs,
+  and a route for cases where the opposite-side HKA is not available.
