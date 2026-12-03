@@ -924,3 +924,16 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - This does not yet settle the symmetric zero-length case when both
   (L.w le 10) and (R.h le 10), nor derive the small-head/product entry
   bounds from arbitrary contexts. The source revision is pending user build.
+
+
+### WP1 left zero-length cube wide-child route build-confirmed (user, 2026-12-03)
+
+- The user confirms that source commit `5844dc7` builds green. This includes
+  the left-head zero-length opposite-coordinate cube lemma and the convenience
+  wrapper that uses the branch endpoint's wide-child alternative.
+- The helper gives the left-head cube bound when the endpoint's left child
+  has width at least 11 or its right child has height at least 11. The narrow
+  alternative (both relevant child dimensions at most 10) remains open.
+- The left-head small-coordinate and head-product assumptions are still not
+  derived from arbitrary paired wide contexts. Thus this is a local HKA-input
+  improvement, not the universal `WeightedRunNodeData` provider.
