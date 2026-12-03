@@ -3567,6 +3567,201 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_of_headEntry
 
 
 /--
+Build selected-spine data while asking for the small-head/product inputs only
+for a non-root zero-length spine whose corresponding strip actually fires.
+If both spines have length zero, the two head orientations force the current
+node to be a wide root, and its root HKA data is used directly.
+-/
+theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (t : ℝ) (hC : C = 10) (hn : 0 < n)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hLeftZeroData :
+      P.leftLength = 0 → 0 < P.rightLength → FireCol n N →
+      ((P.leftNodes 0).F.p : ℝ ≤ t / 10000) ∧
+      (50 ≤ ((P.leftNodes 0).F.p : ℝ) *
+        ((P.leftNodes 0).F.q : ℝ)) ∧
+      (∀ k L R, step n 10 N = .branch k L R →
+        (11 ≤ L.w ∨ 11 ≤ R.h)))
+    (hRightZeroData :
+      P.rightLength = 0 → 0 < P.leftLength → FireRow n N →
+      ((P.rightNodes 0).F.q : ℝ ≤ t / 10000) ∧
+      (50 ≤ ((P.rightNodes 0).F.q : ℝ) *
+        ((P.rightNodes 0).F.p : ℝ))) :
+    WeightedRunSelectedSpineData n C N P := by
+  have hEntry :=
+    weightedRunSpinePaths_headEntryBounds_of_branch
+      n C N P hC hn hn6 hBig hBranch
+  have hRootZero :
+      P.leftLength = 0 → P.rightLength = 0 → RootDataWide n N := by
+    intro hLeftZero hRightZero
+    have hLeftEnd : P.leftNodes 0 = N := by
+      have h := P.leftNode_eq
+      rw [P.leftIndex_eq_length, hLeftZero] at h
+      exact h
+    have hRightEnd : P.rightNodes 0 = N := by
+      have h := P.rightNode_eq
+      rw [P.rightIndex_eq_length, hRightZero] at h
+      exact h
+    rcases P.leftHead with hRootL |
+        ⟨PP, L0, w0, hPP, hPPInv, hPp, hPq, hPD, hPBox⟩
+    · simpa [hLeftEnd] using hRootL
+    · rcases P.rightHead with hRootR |
+          ⟨QQ, R0, w1, hQQ, hQQInv, hQp, hQq, hQD⟩
+      · simpa [hRightEnd] using hRootR
+      · have hLeftFarey : N.F = PP.F.rightChild := by
+          have hF :=
+            (step_branch_F n C PP L0 (P.leftNodes 0) w0 hPP).2
+          simpa [hLeftEnd] using hF
+        have hRightFarey : N.F = QQ.F.leftChild := by
+          have hF :=
+            (step_branch_F n C QQ (P.rightNodes 0) R0 w1 hQQ).1
+          simpa [hRightEnd] using hF
+        have hqLtP : N.F.q < N.F.p := by
+          rw [hLeftFarey, Farey.rightChild_q, Farey.rightChild_p]
+          exact PP.F.q_lt_D
+        have hpLtQ : N.F.p < N.F.q := by
+          rw [hRightFarey, Farey.leftChild_p, Farey.leftChild_q]
+          exact QQ.F.p_lt_D
+        omega
+  have hLeftHKA :
+      FireCol n N →
+        (∀ j, j ≤ P.leftLength →
+          ((P.leftNodes j).F.K : ℝ) ≤
+            (2 / 5 : ℝ) *
+              Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n))) ∧
+        (∀ j, j ≤ P.leftLength →
+          3 + (j : ℝ) < (4 / 5 : ℝ) *
+            (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
+              ((P.leftNodes j).F.p : ℝ))) := by
+    intro hFire
+    by_cases hLeftPos : 0 < P.leftLength
+    · exact weightedRunSpinePaths_leftHKA_of_childSurvival
+        n C N P hC hn6 hBranch hLeftPos
+    · have hLeftZero : P.leftLength = 0 := by omega
+      by_cases hRightPos : 0 < P.rightLength
+      · obtain ⟨hHeadP, hHeadProduct, hWideChild⟩ :=
+          hLeftZeroData hLeftZero hRightPos hFire
+        have hOld :=
+          weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
+            n C N P t hC hn ht ht3 hn6 hBig hBranch
+            (fun _ k L R hStep => hWideChild k L R hStep)
+            hHeadP hHeadProduct
+        constructor
+        · intro j hj
+          have hK := hOld.1 j hj
+          have hY : 0 ≤
+              Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) :=
+            Real.sqrt_nonneg _
+          calc
+            ((P.leftNodes j).F.K : ℝ) ≤
+                (39 / 250 : ℝ) *
+                  Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) := hK
+            _ ≤ (2 / 5 : ℝ) *
+                  Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) := by
+              nlinarith [hY]
+        · exact hOld.2
+      · have hRightZero : P.rightLength = 0 := by omega
+        have hRoot := hRootZero hLeftZero hRightZero
+        let d := weightedRunNodeData_of_rootDataWide n C N hRoot
+        have hDLeftLength : d.spines.leftLength = 0 := by rfl
+        have hDLeftIndex : d.spines.leftIndex = 0 := by omega
+        have hDLeftNode : d.spines.leftNodes 0 = N := by
+          have h := d.spines.leftNode_eq
+          rw [hDLeftIndex] at h
+          exact h
+        have hPLeftNode : P.leftNodes 0 = N := by
+          have h := P.leftNode_eq
+          rw [P.leftIndex_eq_length, hLeftZero] at h
+          exact h
+        constructor
+        · intro j hj
+          have hj0 : j = 0 := by omega
+          subst j
+          rw [hPLeftNode]
+          simpa [hDLeftNode] using
+            d.spines.leftK 0 (by omega : 0 ≤ d.spines.leftLength)
+        · intro j hj
+          have hj0 : j = 0 := by omega
+          subst j
+          rw [hPLeftNode]
+          simpa [hDLeftNode] using
+            d.spines.leftDepth 0 (by omega : 0 ≤ d.spines.leftLength)
+  have hRightHKA :
+      FireRow n N →
+        (∀ j, j ≤ P.rightLength →
+          ((P.rightNodes j).F.K : ℝ) ≤
+            (2 / 5 : ℝ) *
+              Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
+        (∀ j, j ≤ P.rightLength →
+          3 + (j : ℝ) < (4 / 5 : ℝ) *
+            (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
+              ((P.rightNodes j).F.q : ℝ))) := by
+    intro hFire
+    by_cases hRightPos : 0 < P.rightLength
+    · exact weightedRunSpinePaths_rightHKA_of_childSurvival
+        n C N P hC hn6 hBranch hRightPos
+    · have hRightZero : P.rightLength = 0 := by omega
+      by_cases hLeftPos : 0 < P.leftLength
+      · obtain ⟨hHeadQ, hHeadProduct⟩ :=
+          hRightZeroData hRightZero hLeftPos hFire
+        have hOld :=
+          weightedRunSpinePaths_branchEndpointRightHKA_of_branch
+            n C N P t hC hn ht ht3 hn6 hBig hBranch
+            hHeadQ hHeadProduct
+        constructor
+        · intro j hj
+          have hK := hOld.1 j hj
+          have hY : 0 ≤
+              Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) :=
+            Real.sqrt_nonneg _
+          calc
+            ((P.rightNodes j).F.K : ℝ) ≤
+                (39 / 250 : ℝ) *
+                  Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) := hK
+            _ ≤ (2 / 5 : ℝ) *
+                  Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) := by
+              nlinarith [hY]
+        · exact hOld.2
+      · have hLeftZero : P.leftLength = 0 := by omega
+        have hRoot := hRootZero hLeftZero hRightZero
+        let d := weightedRunNodeData_of_rootDataWide n C N hRoot
+        have hDRightLength : d.spines.rightLength = 0 := by rfl
+        have hDRightIndex : d.spines.rightIndex = 0 := by omega
+        have hDRightNode : d.spines.rightNodes 0 = N := by
+          have h := d.spines.rightNode_eq
+          rw [hDRightIndex] at h
+          exact h
+        have hPRightNode : P.rightNodes 0 = N := by
+          have h := P.rightNode_eq
+          rw [P.rightIndex_eq_length, hRightZero] at h
+          exact h
+        constructor
+        · intro j hj
+          have hj0 : j = 0 := by omega
+          subst j
+          rw [hPRightNode]
+          simpa [hDRightNode] using
+            d.spines.rightK 0 (by omega : 0 ≤ d.spines.rightLength)
+        · intro j hj
+          have hj0 : j = 0 := by omega
+          subst j
+          rw [hPRightNode]
+          simpa [hDRightNode] using
+            d.spines.rightDepth 0 (by omega : 0 ≤ d.spines.rightLength)
+  exact
+    { leftEps := hEntry.1.1
+      leftOffset := hEntry.1.2
+      rightEps := hEntry.2.1
+      rightOffset := hEntry.2.2
+      leftHKA := hLeftHKA
+      rightHKA := hRightHKA }
+
+
+/--
 Fallback leaves are wide in both dimensions. Combined with the inherited
 mixed boundaries from their parent branch, this constructs their weighted
 certificate using only the two wide contexts and the node invariant;
