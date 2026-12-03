@@ -119,9 +119,9 @@ structure WeightedRunSpinePaths (n C : ℕ) (N : Node) where
 
 /--
 Extract the two source spines ending at `N` from its left- and right-chain
-contexts.  The heads remain in the stronger `WideG` form, preserving the
-parent determinant and positivity data needed by the weighted curvature
-lemmas.
+contexts. The left head retains its parent's post-strip width box as well as
+the `WideG` determinant/positivity data; the right head retains the ordinary
+`WideG` data.
 -/
 noncomputable def weightedRunSpinePaths_of_ctxWideG
     (n C : ℕ) (N : Node)
