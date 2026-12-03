@@ -60,7 +60,7 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
   `eps1_child2_le_six` / `eps2_child1_le_six` and the direct left-child offset range. The three
   `WeightedTangentGeometry` parent/spine/tree adapters consume this weaker curvature.
 
-### Not done (this is the work; refreshed 2026-12-02)
+### Not done (this is the work; refreshed 2026-12-03)
 `hstep` is not discharged. Root-only wide node data exists, and the wide recursive induction,
 root wrapper, paired path extraction, and inherited left-head parent-box transport are build-confirmed.
 The actual descendant provider remains absent:
@@ -1188,16 +1188,14 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   confirmation.
 
 
-### WP1 branch Vfloor antitonicity domain bound made explicit (pending rebuild, 2026-12-03)
+### WP1 branch Vfloor antitonicity domain bound build-confirmed (user, 2026-12-03)
 
-- The user's rebuild after source commit `e5ee7ba` reported that the
-  middle domain proof in the call to
-  `weightedVfloor_antitone_of_OffInv_BoxAt` could not be discharged by
-  `omega`.
-- The needed hypothesis is `u4 + 1 ≤ P.w`. The already-derived branch
-  dimension bound gives the stronger
-  `u4 + 1 + v5 < P.w`; the proof now obtains the requested inequality by
-  composing `Nat.le_add_right` with `Nat.le_of_lt hdim.2`, and passes the
-  named fact to the monotonicity lemma.
-- Source commit `51f63eb` contains this change. Exact source head to
-  rebuild: `51f63eb`. Build status is pending user confirmation.
+- The user confirms `lake build` is green after source commit `51f63eb`.
+  The pre-strip child-boundary theorem now compiles with the explicit
+  `u4 + 1 ≤ P.w` consequence of
+  `u4 + 1 + v5 < P.w`.
+- This validates the chain from paired source-spine corner data through
+  post-strip parent geometry, the Vfloor monotonicity comparison, and the
+  child boundary cover. It is a local geometry/leaf-boundary result, not a
+  solution to the universal descendant `WeightedRunNodeData` provider.
+- Exact build-confirmed source head: `51f63eb`.
