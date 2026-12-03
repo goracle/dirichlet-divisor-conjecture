@@ -1815,6 +1815,12 @@ theorem weightedRunCertificate_mono
           | fallback hInv hstep hVOutside hUOutside =>
               exact WeightedRunCertificate.fallback
                 hInv hstep hVOutside hUOutside
+          | terminalMixed hInv hstep hTop hRight =>
+              exact WeightedRunCertificate.terminalMixed
+                hInv hstep hTop hRight
+          | fallbackMixed hInv hstep hTop hRight =>
+              exact WeightedRunCertificate.fallbackMixed
+                hInv hstep hTop hRight
           | branch L R hInv hstep u4 v4 v5 hu4raw hV4 hV5 hGeom
               hLeft hRight =>
               exact WeightedRunCertificate.branch
