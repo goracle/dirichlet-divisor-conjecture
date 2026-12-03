@@ -1547,10 +1547,12 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
     omega
   have hEntryL :=
     rightStart_weightedEntryBounds n hn N2 hI2 hp2
-      uR vR5 huR hRawR hV5RInt hκ
+      uR vR5 huR hRawR hV5RInt
+      (curv_two_fifths_le_five_twelfths _ _ (Real.sqrt_nonneg _) hκ)
   have hEntryR :=
     leftStart_weightedEntryBounds n hn N2 hI2 hp2
-      uR vR4 huR hRawR hV4RInt hκ
+      uR vR4 huR hRawR hV4RInt
+      (curv_two_fifths_le_five_twelfths _ _ (Real.sqrt_nonneg _) hκ)
   have heL : eps1 n (NL 0) ≤ 13 / 2 := by
     rw [hNL0]
     exact hEntryL.1

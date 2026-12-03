@@ -125,6 +125,33 @@ theorem eps1_child2_le_five (n : ℕ) (N2 : Node) (hI : OffInv n N2) (hp : 0 < N
   have e : (2 : ℝ) * (2 / 5) / (1 - 2 * (2 / 5)) = 4 := by norm_num
   linarith
 
+/-- Weakening: the standard `2/5` curvature implies the `5/12` curvature. -/
+theorem curv_two_fifths_le_five_twelfths (D σ : ℝ) (hσ : 0 ≤ σ)
+    (h : D ≤ (2 / 5 : ℝ) * σ) : D ≤ (5 / 12 : ℝ) * σ := by
+  linarith
+
+/-- `k = 5/12`, `c = 2`: pre-strip `ε₂' ≤ 6` for the left child (still `≤ 13/2`). -/
+theorem eps2_child1_le_six (n : ℕ) (N2 : Node) (hI : OffInv n N2) (hp : 0 < N2.F.p) (hn : 0 < n)
+    (u4 v4 : ℕ) (hu : N2.c1 + 1 ≤ N2.u4Raw n) (hu4 : u4 + N2.c1 = N2.u4Raw n)
+    (hv4 : (v4 : ℤ) = N2.Vfloor n u4)
+    (hk : (N2.F.D : ℝ) ≤ (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ))) :
+    eps2 n (N2.child1 u4 (u4 + v4)) ≤ 6 := by
+  have := eps2_child1_entry n N2 hI hp hn u4 v4 hu hu4 hv4 (5 / 12) 2 hk (tang_le_two_D N2.F)
+    (by norm_num) (by norm_num)
+  have e : (2 : ℝ) * (5 / 12) / (1 - 2 * (5 / 12)) = 5 := by norm_num
+  linarith
+
+/-- Right child, `k = 5/12`, `c = 2`: pre-strip `ε₁' ≤ 6` (still `≤ 13/2`). -/
+theorem eps1_child2_le_six (n : ℕ) (N2 : Node) (hI : OffInv n N2) (hp : 0 < N2.F.p) (hn : 0 < n)
+    (u4 v5 : ℕ) (hu : N2.c1 + 1 ≤ N2.u4Raw n) (hu4 : u4 + N2.c1 = N2.u4Raw n)
+    (hv5 : (v5 : ℤ) = N2.Vfloor n (u4 + 1))
+    (hk : (N2.F.D : ℝ) ≤ (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ))) :
+    eps1 n (N2.child2 (u4 + 1 + v5) v5) ≤ 6 := by
+  have := eps1_child2_entry n N2 hI hp hn u4 v5 hu hu4 hv5 (5 / 12) 2 hk (tang_le_two_D N2.F)
+    (by norm_num) (by norm_num)
+  have e : (2 : ℝ) * (5 / 12) / (1 - 2 * (5 / 12)) = 5 := by norm_num
+  linarith
+
 /-- With `p ≤ q` (`c = 1`, `k = 2/5`): `ε₂' ≤ 1 + 4/3`. -/
 theorem eps2_child1_le_pq (n : ℕ) (N2 : Node) (hI : OffInv n N2) (hp : 0 < N2.F.p) (hn : 0 < n)
     (hpq : N2.F.p ≤ N2.F.q)

@@ -247,3 +247,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `right_child_K_small` at `R'`: `1560 q_P D_P^2 <= n`) only give `n >= 5.76 D^3` (numeric worst case
   `(p,q) = (39388,165)`), short of `6.25 D^3`. Curvature constant `k = 5/12` would suffice there; either
   find a sharper estimate or check whether the entry bounds tolerate `k = 5/12` instead of `2/5`.
+
+- **WP1(a) right-of-right: constant weakening (Claude, pending build):** numerically, for a right child `P`
+  whose right child is a branch head, the two available facts (`right_block_node`'s two-term inequality and
+  `right_child_K_small`'s `1560 q D² ≤ n`) only give `n/D³ ≥ ≈5.99` over all Farey pairs `(p,q)`, `q ≤ p`,
+  `249.6 q < D < 1000 q` (worst `(3867934, 16880)`; searched `m ≤ 3·10⁵`, `pq = m(m+1)`). That is `k ≈ 0.4086 < 5/12`
+  but not `2/5`. The weighted entry bounds only conclude `eps ≤ 13/2` pre-strip, and `k = 5/12, c = 2` gives `ε' ≤ 1 + 5 = 6`.
+  So: `eps1_child2_le_six` / `eps2_child1_le_six` (`EntryBounds.lean`) and `rightStart/leftStart_weightedEntryBounds`
+  now take curvature `5/12`; `curv_two_fifths_le_five_twelfths` adapts existing `2/5` callers (one site in
+  `WeightedTangentGeometry.lean`). Still open: (i) an analytic Lean proof of `D ≤ (5/12)·sqrt(n/D)` for the
+  right-of-right head, i.e. `144 D³ ≤ 25 n`, from the two facts above (band `D/q ≤ 249.6` is covered directly by
+  `1560 q D² ≤ n`; the band `249.6 < D/q < 1000` needs the block inequality; `D/q ≥ 1000` is `right_block_kappa`);
+  (ii) propagating `5/12` up through `hκ` in the `from_parent` / `spines_and_lineageBounds` / `treeSpines` chain.
