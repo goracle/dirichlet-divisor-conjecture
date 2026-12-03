@@ -893,3 +893,13 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   the existing right-HKA assembler it invokes, preserving Lean's
   declaration-order requirement. The full source sequence
   (`5bcf91c`, `2c2d66f`, `46e648b`) is still pending the user's build.
+
+
+### WP1 automatic right-head cube build-confirmed (user, 2026-12-03)
+
+- The user confirms the source sequence `5bcf91c`, `2c2d66f`,
+  and `46e648b` builds.
+- The right-head curvature-to-cube helper and the wrapper that feeds it
+  into the right endpoint HKA assembler are therefore compiler-confirmed.
+  The remaining small-(q)/product entry assumptions are unchanged, and
+  the symmetric left zero-length cube obligation remains open.
