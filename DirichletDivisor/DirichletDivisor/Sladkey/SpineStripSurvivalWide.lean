@@ -17,10 +17,12 @@ theorem left_spine_one_strip_survival_wide_of_fireBounds
     (S : IsLeftSpine n N m)
     (e0 : eps1 n (N 0) ≤ 13 / 2) (g0 : -3 < gOf n (N 0))
     (hup : ∀ j, j ≤ m → FireCol n (N j) → UpperOK n (strip1 n (N j)))
-    (hK : ∀ j : ℕ, j ≤ m → FireCol n (N j) →
+    (hK : ∀ j : ℕ, j ≤ m →
+      ((j < m ∧ FireCol n (N (j + 1))) ∨ FireCol n (N j)) →
       ((N j).F.K : ℝ) ≤ (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)))
-    (hA : ∀ j : ℕ, j ≤ m → FireCol n (N j) → 3 + (j : ℝ) <
+    (hA : ∀ j : ℕ, j ≤ m →
+      ((j < m ∧ FireCol n (N (j + 1))) ∨ FireCol n (N j)) → 3 + (j : ℝ) <
       (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
           ((N j).F.p : ℝ))) :
@@ -74,7 +76,8 @@ theorem left_spine_one_strip_survival_wide_of_fireBounds
           (S.hp _ hj) hn
           (by rw [h]; linarith)
           (by rw [h]; linarith)
-          (hK _ hj hfire) rfl (hA _ hj hfire) (hg _ hj) hcrit
+          (hK _ hj (Or.inl ⟨by omega, hfire⟩)) rfl
+          (hA _ hj (Or.inl ⟨by omega, hfire⟩)) (hg _ hj) hcrit
 
 /--
 Compatibility wrapper for callers that already have full spine HKA bounds.
@@ -109,10 +112,12 @@ theorem right_spine_one_strip_survival_wide_of_fireBounds
     (S : IsRightSpine n N m)
     (e0 : eps2 n (N 0) ≤ 13 / 2) (g0 : -3 < gwOf n (N 0))
     (hup : ∀ j, j ≤ m → FireRow n (N j) → UpperOKRow n (N j))
-    (hK : ∀ j : ℕ, j ≤ m → FireRow n (N j) →
+    (hK : ∀ j : ℕ, j ≤ m →
+      ((j < m ∧ FireRow n (N (j + 1))) ∨ FireRow n (N j)) →
       ((N j).F.K : ℝ) ≤ (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)))
-    (hA : ∀ j : ℕ, j ≤ m → FireRow n (N j) → 3 + (j : ℝ) <
+    (hA : ∀ j : ℕ, j ≤ m →
+      ((j < m ∧ FireRow n (N (j + 1))) ∨ FireRow n (N j)) → 3 + (j : ℝ) <
       (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
           ((N j).F.q : ℝ))) :
