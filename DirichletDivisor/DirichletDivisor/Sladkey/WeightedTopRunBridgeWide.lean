@@ -3001,74 +3001,10 @@ theorem weightedRunSpinePaths_branchEndpointHKA
   exact ⟨hLeft.1, hLeft.2, hRight.1, hRight.2⟩
 
 
-/-- Convert a fourth-power estimate into the required nested-square-root K bound. -/
-private theorem weightedRun_K_bound_of_fourth
-    (x n K : ℝ) (hxn : 0 ≤ x * n)
-    (hK4 : K ^ 4 ≤ (16 / 625 : ℝ) * (x * n)) :
-    K ≤ (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (x * n)) := by
-  have hY2 :
-      Real.sqrt (Real.sqrt (x * n)) ^ 2 = Real.sqrt (x * n) :=
-    Real.sq_sqrt (Real.sqrt_nonneg _)
-  have hY4 :
-      Real.sqrt (Real.sqrt (x * n)) ^ 4 = x * n := by
-    calc
-      Real.sqrt (Real.sqrt (x * n)) ^ 4 =
-          (Real.sqrt (Real.sqrt (x * n)) ^ 2) ^ 2 := by ring
-      _ = Real.sqrt (x * n) ^ 2 := by rw [hY2]
-      _ = x * n := Real.sq_sqrt hxn
-  have hTarget4 :
-      ((2 / 5 : ℝ) * Real.sqrt (Real.sqrt (x * n))) ^ 4 =
-        (16 / 625 : ℝ) * (x * n) := by
-    rw [mul_pow, hY4]
-    norm_num
-  by_contra h
-  push_neg at h
-  have hpow := pow_lt_pow_left₀ h
-    (by positivity : (0 : ℝ) ≤
-      (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (x * n)))
-    (by norm_num : (4 : ℕ) ≠ 0)
-  rw [hTarget4] at hpow
-  linarith
-
-/-- A coordinate whose cube is at most n/1000 has enough room for the
-additive constant in the spine depth estimate. -/
-private theorem weightedRun_depth_bound_of_cube
-    (x n : ℝ) (hx : 0 < x) (hn : 0 < n)
-    (hCube : x ^ 3 ≤ n / 1000) :
-    3 < (4 / 5 : ℝ) *
-      (Real.sqrt (Real.sqrt (x * n)) / x) := by
-  have hxn : 0 < x * n := mul_pos hx hn
-  have hY2 :
-      Real.sqrt (Real.sqrt (x * n)) ^ 2 = Real.sqrt (x * n) :=
-    Real.sq_sqrt (Real.sqrt_nonneg _)
-  have hY4 :
-      Real.sqrt (Real.sqrt (x * n)) ^ 4 = x * n := by
-    calc
-      Real.sqrt (Real.sqrt (x * n)) ^ 4 =
-          (Real.sqrt (Real.sqrt (x * n)) ^ 2) ^ 2 := by ring
-      _ = Real.sqrt (x * n) ^ 2 := by rw [hY2]
-      _ = x * n := Real.sq_sqrt hxn.le
-  have hFive : 5 * x ≤ Real.sqrt (Real.sqrt (x * n)) := by
-    by_contra h
-    have hlt : Real.sqrt (Real.sqrt (x * n)) < 5 * x := lt_of_not_ge h
-    have hpow := pow_lt_pow_left₀ hlt
-      (Real.sqrt_nonneg _)
-      (by norm_num : (4 : ℕ) ≠ 0)
-    rw [hY4] at hpow
-    have hCubeMul : x * x ^ 3 ≤ x * (n / 1000) :=
-      mul_le_mul_of_nonneg_left hCube hx.le
-    nlinarith [hpow, hCubeMul]
-  have hRatio : 5 ≤
-      Real.sqrt (Real.sqrt (x * n)) / x :=
-    (le_div_iff₀ hx).2 hFive
-  nlinarith
-
-/-- Explicit HKA bounds for the zero-length case when the head is itself a
-wide root. The root coordinates satisfy p=s+1, q=s, K=2s+1 and
-s+1≤t/10, so no tiny-head or product-entry hypothesis is needed. -/
+/-- RootDataWide already carries exact start data, so its zero-length HKA
+case is discharged by the explicit root theorem. -/
 private theorem weightedRunRootHKA_of_rootDataWide
-    (n : ℕ) (N : Node) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
-    (hRoot : RootDataWide n N) :
+    (n : ℕ) (N : Node) (hRoot : RootDataWide n N) :
     ((N.F.K : ℝ) ≤
       (2 / 5 : ℝ) * Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n))) ∧
     (3 < (4 / 5 : ℝ) *
@@ -3077,133 +3013,11 @@ private theorem weightedRunRootHKA_of_rootDataWide
       (2 / 5 : ℝ) * Real.sqrt (Real.sqrt ((N.F.q : ℝ) * n))) ∧
     (3 < (4 / 5 : ℝ) *
       (Real.sqrt (Real.sqrt ((N.F.q : ℝ) * n)) / (N.F.q : ℝ))) := by
-  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs, ht, ht3, hst,
-    hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hRoot
-  have hpNat : N.F.p = s + 1 := by
-    rw [hN]
-    exact mkRoot_p s w0 h c1 c2
-  have hqNat : N.F.q = s := by
-    rw [hN]
-    exact mkRoot_q s w0 h c1 c2
-  have hKM :
-      (((mkRoot s w0 h c1 c2).F.K : ℕ) : ℝ) =
-        2 * (s : ℝ) + 1 := by
-    simp only [mkRoot, rootS, Farey.K]
-    push_cast
-    ring
-  have hKNat : N.F.K = 2 * s + 1 := by
-    have hK' : (mkRoot s w0 h c1 c2).F.K = 2 * s + 1 := by
-      exact_mod_cast hKM
-    rw [hN]
-    exact hK'
-  have hp : (N.F.p : ℝ) = (s : ℝ) + 1 := by exact_mod_cast hpNat
-  have hq : (N.F.q : ℝ) = (s : ℝ) := by exact_mod_cast hqNat
-  have hK : (N.F.K : ℝ) = 2 * (s : ℝ) + 1 := by exact_mod_cast hKNat
-  have hsR : (1 : ℝ) ≤ s := by exact_mod_cast hs
-  have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht
-  have ht3R : (n : ℝ) = t ^ 3 := ht3
-  have hnR : 0 < (n : ℝ) := by rw [ht3R]; positivity
-  have hpBound : (N.F.p : ℝ) ≤ t / 10 := by
-    rw [hp]
-    exact hst
-  have hqBound : (N.F.q : ℝ) ≤ t / 10 := by
-    rw [hq]
-    linarith
-  have hpCube : (N.F.p : ℝ) ^ 3 ≤ (n : ℝ) / 1000 := by
-    calc
-      (N.F.p : ℝ) ^ 3 ≤ (t / 10) ^ 3 :=
-        pow_le_pow_left₀ (by positivity) hpBound 3
-      _ = t ^ 3 / 1000 := by ring
-      _ = (n : ℝ) / 1000 := by rw [ht3R]
-  have hqCube : (N.F.q : ℝ) ^ 3 ≤ (n : ℝ) / 1000 := by
-    calc
-      (N.F.q : ℝ) ^ 3 ≤ (t / 10) ^ 3 :=
-        pow_le_pow_left₀ (by positivity) hqBound 3
-      _ = t ^ 3 / 1000 := by ring
-      _ = (n : ℝ) / 1000 := by rw [ht3R]
-  have hpKlin : (N.F.K : ℝ) ≤ 2 * (N.F.p : ℝ) := by
-    rw [hp, hK]
-    nlinarith
-  have hpK4 : (N.F.K : ℝ) ^ 4 ≤
-      (16 / 625 : ℝ) * ((N.F.p : ℝ) * n) := by
-    have hpow := pow_le_pow_left₀
-      (by positivity : (0 : ℝ) ≤ (N.F.K : ℝ)) hpKlin 4
-    have hmul : (16 : ℝ) * (N.F.p : ℝ) *
-        ((N.F.p : ℝ) ^ 3) ≤
-        (16 : ℝ) * (N.F.p : ℝ) * ((n : ℝ) / 1000) :=
-      mul_le_mul_of_nonneg_left hpCube (by positivity)
-    have hcoeff : (16 / 1000 : ℝ) ≤ 16 / 625 := by norm_num
-    calc
-      (N.F.K : ℝ) ^ 4 ≤ (2 * (N.F.p : ℝ)) ^ 4 := hpow
-      _ = (16 : ℝ) * (N.F.p : ℝ) * ((N.F.p : ℝ) ^ 3) := by ring
-      _ ≤ (16 : ℝ) * (N.F.p : ℝ) * ((n : ℝ) / 1000) := hmul
-      _ = (16 / 1000 : ℝ) * ((N.F.p : ℝ) * n) := by ring
-      _ ≤ (16 / 625 : ℝ) * ((N.F.p : ℝ) * n) :=
-        mul_le_mul_of_nonneg_right hcoeff
-          (mul_nonneg (by positivity) hnR.le)
-  have hpKfinal := weightedRun_K_bound_of_fourth
-    (N.F.p : ℝ) (n : ℝ) (N.F.K : ℝ)
-    (mul_nonneg (by positivity) (by positivity)) hpK4
-  have hpA := weightedRun_depth_bound_of_cube
-    (N.F.p : ℝ) (n : ℝ) (by positivity) hnR hpCube
-  have hqA := weightedRun_depth_bound_of_cube
-    (N.F.q : ℝ) (n : ℝ) (by positivity) hnR hqCube
-  have hqK :
-      (N.F.K : ℝ) ≤ (11 / 5 : ℝ) * (N.F.q : ℝ) := by
-    by_cases hs5 : 5 ≤ s
-    · rw [hq, hK]
-      nlinarith
-    · have hs4 : s ≤ 4 := by omega
-      rw [hq, hK]
-      nlinarith
-  have hqK4 : (N.F.K : ℝ) ^ 4 ≤
-      (16 / 625 : ℝ) * ((N.F.q : ℝ) * n) := by
-    by_cases hs5 : 5 ≤ s
-    · have hlin := hqK
-      have hpow := pow_le_pow_left₀
-        (by positivity : (0 : ℝ) ≤ (N.F.K : ℝ)) hlin 4
-      have hcoeff : ((11 / 5 : ℝ) ^ 4) / 1000 ≤ 16 / 625 := by norm_num
-      have hmul : ((11 / 5 : ℝ) ^ 4) * (N.F.q : ℝ) *
-          ((N.F.q : ℝ) ^ 3) ≤
-          ((11 / 5 : ℝ) ^ 4) * (N.F.q : ℝ) * ((n : ℝ) / 1000) :=
-        mul_le_mul_of_nonneg_left hqCube (by positivity)
-      calc
-        (N.F.K : ℝ) ^ 4 ≤ ((11 / 5 : ℝ) * (N.F.q : ℝ)) ^ 4 := hpow
-        _ = ((11 / 5 : ℝ) ^ 4) * (N.F.q : ℝ) *
-            ((N.F.q : ℝ) ^ 3) := by ring
-        _ ≤ ((11 / 5 : ℝ) ^ 4) * (N.F.q : ℝ) * ((n : ℝ) / 1000) := hmul
-        _ = (((11 / 5 : ℝ) ^ 4) / 1000) *
-            ((N.F.q : ℝ) * n) := by ring
-        _ ≤ (16 / 625 : ℝ) * ((N.F.q : ℝ) * n) :=
-          mul_le_mul_of_nonneg_right hcoeff
-            (mul_nonneg (by positivity) hnR.le)
-    · have hs4 : s ≤ 4 := by omega
-      have hKsmall : (N.F.K : ℝ) ≤ 9 := by
-        rw [hK]
-        nlinarith [hs4]
-      have hKpow := pow_le_pow_left₀
-        (by positivity : (0 : ℝ) ≤ (N.F.K : ℝ)) hKsmall 4
-      have hBigTarget : 6561 ≤ (16 / 625 : ℝ) * (n : ℝ) := by
-        have hNum : (6561 : ℝ) ≤ (16 / 625 : ℝ) * (20000 : ℝ) ^ 3 := by norm_num
-        exact le_trans hNum
-          (mul_le_mul_of_nonneg_left hBig (by norm_num : (0 : ℝ) ≤ 16 / 625))
-      have hqOne : (1 : ℝ) ≤ (N.F.q : ℝ) := by
-        rw [hq]
-        exact_mod_cast hs
-      have hqN : (n : ℝ) ≤ (N.F.q : ℝ) * n := by
-        have hmul := mul_nonneg
-          (sub_nonneg.mpr hqOne) hnR.le
-        nlinarith [hmul]
-      calc
-        (N.F.K : ℝ) ^ 4 ≤ 9 ^ 4 := hKpow
-        _ = 6561 := by norm_num
-        _ ≤ (16 / 625 : ℝ) * (n : ℝ) := hBigTarget
-        _ ≤ (16 / 625 : ℝ) * ((N.F.q : ℝ) * n) :=
-          mul_le_mul_of_nonneg_left hqN (by norm_num)
-  have hqKfinal := weightedRun_K_bound_of_fourth
-    (N.F.q : ℝ) (n : ℝ) (N.F.K : ℝ)
-    (mul_nonneg (by positivity) (by positivity)) hqK4
-  exact ⟨hpKfinal, hpA, hqKfinal, hqA⟩
+  rcases hRoot with
+    ⟨s, w, h, c1, c2, Y5, X2, Y2, t, hs, ht, ht3, hst,
+      hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw, hh, hsn, hN⟩
+  rw [hN]
+  exact mkRoot_weightedHKA_wide n s w h c1 c2 t hs ht ht3 hst
 
 
 /--
