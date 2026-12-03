@@ -3615,11 +3615,9 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_of_headEntry
 
 
 /--
-For a zero-length source spine, the head coordinate is the larger Farey
-coordinate. A larger coordinate bounded by t/10 alone gives the endpoint K
-and depth bounds: the opposite coordinate is no larger, and the cubic scale
-leaves ample room in both inequalities. This avoids importing the generic
-entry-cross lemma's stronger product hypothesis.
+At a non-root zero-length head, the final edge of the opposite source spine
+supplies a mixed determinant bound. This gives the K half of HKA directly;
+only the depth half is left to the separate small-axis estimate.
 -/
 /--
 The mixed survival estimate at the final edge of the opposite spine controls
