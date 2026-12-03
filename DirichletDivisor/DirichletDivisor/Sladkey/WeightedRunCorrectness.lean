@@ -1027,7 +1027,7 @@ theorem weightedRunBranch_postStripMixedChildBoundaries_of_geometry
   have hRightPost :=
     weightedRun_outsideEdges_postStrip n
       (P.child2 (u4 + 1 + v5) v5) hRightPos.1 hRightPos.2
-      hBounds.2.2.2 hBounds.2.1
+      hBounds.2.2 hBounds.2.1
   exact ⟨hLeftTop, hLeftRight, hRightPost.1, hRightPost.2⟩
 
 /--

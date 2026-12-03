@@ -242,3 +242,4 @@ import DirichletDivisor.Sladkey.WeightedTailCorners
 import DirichletDivisor.Sladkey.WeightedTailTerminal
 import DirichletDivisor.Sladkey.WeightedTailTopLeftArith
 import DirichletDivisor.Sladkey.WeightedTailBottomRightArith
+import DirichletDivisor.Sladkey.WeightedTailNodeCorners
