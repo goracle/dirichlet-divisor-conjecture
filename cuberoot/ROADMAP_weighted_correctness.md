@@ -1133,3 +1133,24 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   leaves through the new boundary-only constructors rather than `hData`.
 - The exact combined source revision to rebuild is `9e1f662`. Build status
   remains pending user confirmation.
+
+
+### WP1 narrow-child leaf helper compiler repair (pending rebuild, 2026-12-03)
+
+- The user's build of source commit `9e1f662` exposed an ambiguous
+  dotted-constructor type in `weightedRun_stepCore_eq_of_nonempty_leaf`:
+  the result type of `.leaf` was not determined at the helper's binder.
+  The helper now spells the constructors as
+  `Outcome.leaf` and `LeafKind.empty`, including its result and
+  empty-leaf exclusion hypothesis. This also fixes the downstream
+  `hnotEmpty` argument mismatches and allows the helper declaration to
+  elaborate, resolving the dependent unknown-identifier reports at its
+  fallback call sites.
+- The separate missing
+  `weightedRun_postStrip_pos_of_nonempty_step_of_dimensions` identifier
+  came from a stale local `hPpos` assignment. That fact was not used by
+  the right-terminal proof, so the assignment was removed rather than
+  restoring an unnecessary helper.
+- Source commits `918ab0b`, `efc53d7`, and `1312e5c` contain the
+  repair; the exact source head to rebuild is `1312e5c`. Build status is
+  pending user confirmation.
