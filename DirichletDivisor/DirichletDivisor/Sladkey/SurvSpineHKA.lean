@@ -17,7 +17,7 @@ namespace DirichletDivisor
 namespace Sladkey
 
 theorem cube_le_of_le_D (n x D : ℕ) (hx : x ≤ D) (h : 25 * D ^ 3 < 4 * n) :
-    (x : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ) := by
+    (x : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
   have h1 : x ^ 3 ≤ D ^ 3 := Nat.pow_le_pow_left hx 3
   have h2 : 25 * x ^ 3 ≤ 4 * n := by linarith
   have h3 : (25 : ℝ) * (x : ℝ) ^ 3 ≤ 4 * (n : ℝ) := by exact_mod_cast h2
@@ -54,7 +54,7 @@ theorem left_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
     (S : IsLeftSpine n N m) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hpt0 : ((N 0).F.p : ℝ) ≤ t / 10000)
     (hmo0 : 50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ))
-    (hq0 : ((N 0).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ))
+    (hq0 : ((N 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ))
     (hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
@@ -77,13 +77,14 @@ theorem left_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
       have hF : (N (j + 1)).F = (N j).F.leftChild := by
         rw [hN]; simp only [Node.child1, postStrip_F]
       rw [hF, Farey.leftChild_q]
-      exact cube_le_of_le_D n _ _ le_rfl (hDpar j (by omega))
+      have hcube := cube_le_of_le_D n _ _ le_rfl (hDpar j (by omega))
+      nlinarith [hcube]
 
 theorem right_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
     (S : IsRightSpine n N m) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hqt0 : ((N 0).F.q : ℝ) ≤ t / 10000)
     (hmo0 : 50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ))
-    (hp0 : ((N 0).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ))
+    (hp0 : ((N 0).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ))
     (hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
@@ -106,7 +107,8 @@ theorem right_hKA_entry_cross (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ
       have hF : (N (j + 1)).F = (N j).F.rightChild := by
         rw [hN]; simp only [Node.child2, postStrip_F]
       rw [hF, Farey.rightChild_p]
-      exact cube_le_of_le_D n _ _ le_rfl (hDpar j (by omega))
+      have hcube := cube_le_of_le_D n _ _ le_rfl (hDpar j (by omega))
+      nlinarith [hcube]
 
 
 /--
@@ -119,7 +121,7 @@ theorem left_hKA_entry_cross_survival (n : ℕ) (hn : 0 < n)
     (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hpt0 : ((N 0).F.p : ℝ) ≤ t / 10000)
     (hmo0 : 50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ))
-    (hq0 : ((N 0).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ))
+    (hq0 : ((N 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ))
     (hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤
@@ -155,7 +157,7 @@ theorem right_hKA_entry_cross_survival (n : ℕ) (hn : 0 < n)
     (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hqt0 : ((N 0).F.q : ℝ) ≤ t / 10000)
     (hmo0 : 50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ))
-    (hp0 : ((N 0).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ))
+    (hp0 : ((N 0).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ))
     (hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤
