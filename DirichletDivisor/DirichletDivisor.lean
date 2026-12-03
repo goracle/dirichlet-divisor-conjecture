@@ -241,3 +241,4 @@ import DirichletDivisor.Sladkey.WeightedRightBlockBand
 import DirichletDivisor.Sladkey.WeightedTailCorners
 import DirichletDivisor.Sladkey.WeightedTailTerminal
 import DirichletDivisor.Sladkey.WeightedTailTopLeftArith
+import DirichletDivisor.Sladkey.WeightedTailBottomRightArith

@@ -494,3 +494,12 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   commits `adbccdb`, `056b7b8`, `bf679c9`, and `e103e75`. The selected-side terminal,
   fallback, and branch certificate paths and their wiring into `WeightedRunNodeData`
   constructors compile. The universal data provider is still open.
+- **WP2 (T3) integer core build-confirmed (user, 2026-12-02).**
+- **WP2 (T1) mirror integer core (Claude, `WeightedTailBottomRightArith.lean`, pending build):**
+  `br_shifted_corner_outside` proves `n < (Y2+2(s+1))(b−2)` (post-strip bottom-right corner
+  when the row strip fires) from floor facts, `s ≤ b`, `h ≥ 2`, `w ≥ 1`. Cases `b ≤ 8s+8`
+  (via `d ≥ 3`, `Y5 < (s+1)a`) and `b ≥ 8s+9` (via `Y2 ≤ sb+2s`); no gap. This replaces the
+  need to prove post-strip `w ≤ 10`: `hUOutside` follows from the corner directly.
+  Remaining WP2: node-level instantiation of both integer dispatchers
+  (`a = X₅`, `b = X₂`, strip-fire cases ↔ `f(1)`, `g(1)`), then call
+  `rootLoop_tail_weightedRunCertificate_of_terminalCorners`.
