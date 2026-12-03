@@ -27,7 +27,7 @@ theorem hK_core (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K) (hK2 : K ^ 2 = 4 * p
   have hqt : q ≤ 558 / 1000 * t := by
     by_contra h
     push_neg at h
-    have hpos : 0 < q ^ 2 + 543 / 1000 * t * q + (543 / 1000 * t) ^ 2 := by positivity
+    have hpos : 0 < q ^ 2 + 558 / 1000 * t * q + (558 / 1000 * t) ^ 2 := by positivity
     nlinarith [mul_pos (sub_pos.2 h) hpos, hq3, hn]
   have hK2' : K ^ 2 ≤ 402 / 100 * (p * q) := by nlinarith [hK2, hmo]
   have s1 : K ^ 4 ≤ (402 / 100 : ℝ) ^ 2 * (p * q) ^ 2 := by
@@ -38,8 +38,8 @@ theorem hK_core (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K) (hK2 : K ^ 2 = 4 * p
   have s2 : (p * q) ^ 2 ≤ (558 / 1000 : ℝ) ^ 2 * (p ^ 2 * t ^ 2) := by
     have h := pow_le_pow_left₀ (by positivity : 0 ≤ p * q)
       (mul_le_mul_of_nonneg_left hqt hp.le) 2
-    calc (p * q) ^ 2 ≤ (p * (543 / 1000 * t)) ^ 2 := h
-      _ = (543 / 1000 : ℝ) ^ 2 * (p ^ 2 * t ^ 2) := by ring
+    calc (p * q) ^ 2 ≤ (p * (558 / 1000 * t)) ^ 2 := h
+      _ = (558 / 1000 : ℝ) ^ 2 * (p ^ 2 * t ^ 2) := by ring
   have s3 : p ^ 2 * t ^ 2 ≤ 1 / 10000 * (p * t ^ 3) := by
     have h := mul_le_mul_of_nonneg_left hpt (by positivity : 0 ≤ p * t ^ 2)
     nlinarith [h]
@@ -52,7 +52,7 @@ theorem hK_core (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K) (hK2 : K ^ 2 = 4 * p
   have hKfin : K ^ 4 ≤ (39 / 250 : ℝ) ^ 4 * (p * n) := by
     have a1 := mul_le_mul_of_nonneg_left s2 (by positivity : (0 : ℝ) ≤ (402 / 100 : ℝ) ^ 2)
     have a2 := mul_le_mul_of_nonneg_left s3
-      (by positivity : (0 : ℝ) ≤ (402 / 100 : ℝ) ^ 2 * (543 / 1000 : ℝ) ^ 2)
+      (by positivity : (0 : ℝ) ≤ (402 / 100 : ℝ) ^ 2 * (558 / 1000 : ℝ) ^ 2)
     have a3 : 0 ≤ p * t ^ 3 := by positivity
     rw [hn]
     nlinarith [s1, a1, a2, a3]
