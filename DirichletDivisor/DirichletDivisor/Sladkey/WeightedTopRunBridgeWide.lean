@@ -1467,7 +1467,7 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
       intro N hFuel hBranch hData hL hR
       rcases hBranch with ⟨w, L, R, hs⟩
       simp [WeightedRunFuelBound, hs] at hFuel
-        have hLbase := lctxWideBoxG_to n C 0 N hL
+      have hLbase := lctxWideBoxG_to n C 0 N hL
       have hD := lctxWideG_D n C 0 N hLbase
       have hd := step_branch_dims n C N L R w hs
       rw [hC] at hd
