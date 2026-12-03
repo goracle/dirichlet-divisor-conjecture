@@ -744,11 +744,10 @@ theorem weightedRunInvariant_of_ctxWideG_of_wideEndpoint
 
 
 /--
-A branch's children inherit their missing span boxes from the two parent-aware
-contexts. The free halves are supplied directly by the branch formulas:
-BoxAt at the left child and BoxAt' at the right child. For the other
-halves, the extended source contexts put the parent branch at an interior
-index, so the wide lineage lemmas apply even when the child itself is narrow.
+The child invariants are available from the parent-aware contexts when the
+corresponding child keeps the direction required by the wide lineage lemma.
+For a narrow child, its endpoint box is not inferred from a strict-interior
+context hypothesis.
 -/
 theorem weightedRunInvariant_children_of_branch_contexts
     (n C : ℕ) (N L R : Node) (w : ℕ)
@@ -757,20 +756,31 @@ theorem weightedRunInvariant_children_of_branch_contexts
     (hstep : step n C N = .branch w L R)
     (hL : LCtxWideBoxG n C 1 L)
     (hR : RCtxWideG n C 1 R) :
-    WeightedRunInvariant n L ∧ WeightedRunInvariant n R := by
+    (11 ≤ L.w → WeightedRunInvariant n L) ∧
+    (11 ≤ R.h → WeightedRunInvariant n R) := by
   rcases hL with ⟨A, Rr, wL, jL, hjL, hEndL, hHeadL, hStepsL, hWideL⟩
   rcases hR with ⟨B, Ls, wR, jR, hjR, hEndR, hHeadR, hStepsR, hWideR⟩
-  have hGAll := leftHead_g_wide n C hn6 (A 0)
-    (leftHeadWideG_to n C (A 0) hHeadL)
-    A Rr wL jL rfl hStepsL hWideL
-  have hGL : gOf n L ≤ 0 := by
-    rw [← hEndL]
-    exact hGAll jL (by omega) le_rfl
-  have hGwAll := rightHead_gw_wide n C hn6 (B 0)
-    hHeadR B Ls wR jR rfl hStepsR hWideR
-  have hGwR : gwOf n R ≤ 0 := by
-    rw [← hEndR]
-    exact hGwAll jR (by omega) le_rfl
+  have hGAll (hLwide : 11 ≤ L.w) :
+      ∀ i, 1 ≤ i → i ≤ jL → gOf n (A i) ≤ 0 := by
+    have hWideL' : ∀ i, 1 ≤ i → i ≤ jL → 11 ≤ (A i).w := by
+      intro i hi1 hi
+      by_cases hEnd : i = jL
+      · subst i
+        simpa [hEndL] using hLwide
+      · exact hWideL i hi1 (by omega)
+    exact leftHead_g_wide n C hn6 (A 0)
+      (leftHeadWideG_to n C (A 0) hHeadL)
+      A Rr wL jL rfl hStepsL hWideL'
+  have hGwAll (hRwide : 11 ≤ R.h) :
+      ∀ i, 1 ≤ i → i ≤ jR → gwOf n (B i) ≤ 0 := by
+    have hWideR' : ∀ i, 1 ≤ i → i ≤ jR → 11 ≤ (B i).h := by
+      intro i hi1 hi
+      by_cases hEnd : i = jR
+      · subst i
+        simpa [hEndR] using hRwide
+      · exact hWideR i hi1 (by omega)
+    exact rightHead_gw_wide n C hn6 (B 0)
+      hHeadR B Ls wR jR rfl hStepsR hWideR'
   obtain ⟨⟨hpL, hqL⟩, ⟨hpR, hqR⟩⟩ :=
     step_branch_pq n C N L R w hstep hInv.hp hInv.hq
   obtain ⟨hIL, hIR⟩ :=
@@ -778,17 +788,25 @@ theorem weightedRunInvariant_children_of_branch_contexts
   have hPos := step_branch_pos n C N L R w hstep
   have hBoxL := (boxAt_left_child n C N L R w hstep).1
   have hLheight : 1 ≤ L.h := by omega
-  have hBoxLPost' := boxAt'_post_of_g n L hpL hLheight hGL
-  have hBoxL' := (weightedBoxAt'_postStrip n L hLheight).1 hBoxLPost'
   have hParentBox : BoxAt n (postStrip n N) :=
     (weightedBoxAt_postStrip n N (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
   have hBoxR' :=
     boxAt'_right_child n C (by omega : 0 < n) N L R w
       hstep hInv.hp hParentBox
-  have hBoxR := boxAt_of_gw n R hqR hGwR
-  exact
-    ⟨⟨hpL, hqL, hIL, hBoxL, hBoxL', hPos.1, hPos.2.1⟩,
-     ⟨hpR, hqR, hIR, hBoxR, hBoxR', hPos.2.2.1, hPos.2.2.2⟩⟩
+  constructor
+  · intro hLwide
+    have hGL : gOf n L ≤ 0 := by
+      rw [← hEndL]
+      exact hGAll hLwide jL (by omega) le_rfl
+    have hBoxLPost' := boxAt'_post_of_g n L hpL hLheight hGL
+    have hBoxL' := (weightedBoxAt'_postStrip n L hLheight).1 hBoxLPost'
+    exact ⟨hpL, hqL, hIL, hBoxL, hBoxL', hPos.1, hPos.2.1⟩
+  · intro hRwide
+    have hGwR : gwOf n R ≤ 0 := by
+      rw [← hEndR]
+      exact hGwAll hRwide jR (by omega) le_rfl
+    have hBoxR := boxAt_of_gw n R hqR hGwR
+    exact ⟨hpR, hqR, hIR, hBoxR, hBoxR', hPos.2.2.1, hPos.2.2.2⟩
 
 
 /--
@@ -1301,16 +1319,26 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
             n C N L R w d hs hn
         have hLeft : WeightedRunCertificate n C (fuel + 1) L := by
           rcases hsL : step n C L with ⟨kL, workL⟩ | ⟨wL, LL, LR⟩
-          · exact weightedRunCertificate_leaf_of_inheritedBoundaries
-              n C fuel L hChildInv.1 ⟨kL, workL, hsL⟩
-              (Or.inr hChildBounds.1) (Or.inl hChildBounds.2.1)
+          · by_cases hLwide : 11 ≤ L.w
+            · exact weightedRunCertificate_leaf_of_inheritedBoundaries
+                n C fuel L (hChildInv.1 hLwide) ⟨kL, workL, hsL⟩
+                (Or.inr hChildBounds.1) (Or.inl hChildBounds.2.1)
+            · exact weightedRunCertificate_leaf_of_nodeData
+                n C fuel L
+                (hData L (lctxWideBoxG_mono n C L hLctx1) hRctxL)
+                hn ⟨kL, workL, hsL⟩
           · exact ih L hFuel.1 hData
               (lctxWideBoxG_mono n C L hLctx1) hRctxL
         have hRight : WeightedRunCertificate n C (fuel + 1) R := by
           rcases hsR : step n C R with ⟨kR, workR⟩ | ⟨wR, RL, RR⟩
-          · exact weightedRunCertificate_leaf_of_inheritedBoundaries
-              n C fuel R hChildInv.2 ⟨kR, workR, hsR⟩
-              (Or.inr hChildBounds.2.2.1) (Or.inr hChildBounds.2.2.2)
+          · by_cases hRwide : 11 ≤ R.h
+            · exact weightedRunCertificate_leaf_of_inheritedBoundaries
+                n C fuel R (hChildInv.2 hRwide) ⟨kR, workR, hsR⟩
+                (Or.inr hChildBounds.2.2.1) (Or.inr hChildBounds.2.2.2)
+            · exact weightedRunCertificate_leaf_of_nodeData
+                n C fuel R
+                (hData R hLctxR (rctxWideG_mono n C R hRctx1))
+                hn ⟨kR, workR, hsR⟩
           · exact ih R hFuel.2 hData hLctxR
               (rctxWideG_mono n C R hRctx1)
         exact weightedRunCertificate_branch_of_nodeData
