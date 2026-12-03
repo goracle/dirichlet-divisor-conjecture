@@ -3581,14 +3581,14 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hLeftZeroData :
       P.leftLength = 0 → 0 < P.rightLength → FireCol n N →
-      ((P.leftNodes 0).F.p : ℝ ≤ t / 10000) ∧
+      ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000 ∧
       (50 ≤ ((P.leftNodes 0).F.p : ℝ) *
         ((P.leftNodes 0).F.q : ℝ)) ∧
       (∀ k L R, step n 10 N = .branch k L R →
         (11 ≤ L.w ∨ 11 ≤ R.h)))
     (hRightZeroData :
       P.rightLength = 0 → 0 < P.leftLength → FireRow n N →
-      ((P.rightNodes 0).F.q : ℝ ≤ t / 10000) ∧
+      ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000 ∧
       (50 ≤ ((P.rightNodes 0).F.q : ℝ) *
         ((P.rightNodes 0).F.p : ℝ))) :
     WeightedRunSelectedSpineData n C N P := by
