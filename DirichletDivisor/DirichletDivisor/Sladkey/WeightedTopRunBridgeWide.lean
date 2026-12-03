@@ -356,7 +356,7 @@ theorem weightedRunNodeCurvature_of_strongLeftK_and_dualDepth
         exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
       _ = (25 / 144 : ℝ) * (n : ℝ) := by rw [ht3]
   exact hk_of_cube (N.F.D : ℝ) (n : ℝ) (5 / 12 : ℝ)
-    hDpos hn hDcube
+    hDpos hn (by norm_num) hDcube
 
 
 
