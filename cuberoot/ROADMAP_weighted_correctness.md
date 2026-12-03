@@ -598,3 +598,9 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   identities from `WeightedTailCorners.lean` to the recursion's actual
   `postStrip` operation. The common width equality was hoisted above the
   bottom-right case split after source review. Rebuild pending.
+
+- **WP2 T1 build-status correction (user, 2026-12-02):** the user's green
+  build after `cbcc169` includes `WeightedTailBottomRightArith.lean`, so its
+  earlier "pending build" label is superseded. Both the T3 and T1 integer
+  dispatchers are therefore build-confirmed; their emitted-root and post-strip
+  instantiations remain to be proved.
