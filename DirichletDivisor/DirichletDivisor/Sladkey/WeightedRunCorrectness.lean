@@ -1,4 +1,5 @@
 import DirichletDivisor.Sladkey.WeightedStripCorrectness
+import DirichletDivisor.Sladkey.WeightedFloorProofs
 import DirichletDivisor.Sladkey.Total
 
 set_option linter.style.whitespace false
@@ -18,6 +19,154 @@ structure WeightedRunInvariant (n : ℕ) (N : Node) : Prop where
   hBox' : BoxAt' n N
   hw : 0 < N.w
   hh : 0 < N.h
+
+
+/--
+A full excluded top edge supplies the exact Vfloor characterization needed
+for a column strip, without requiring the vertical span box.
+-/
+private theorem weightedRegionSpec_eq_columnStripContribution_of_topOutside
+    (n : ℕ) (N : Node)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1)) :
+    Node.weightedRegionSpec n N =
+      (if N.H 1 N.h ≤ (n : ℤ) then weightedColU1 n N else 0) +
+        Node.weightedRegionSpec n (strip2 n N) := by
+  by_cases hcol : N.H 1 N.h ≤ (n : ℤ)
+  · have hOne : (1 : ℕ) ∈ Finset.Icc (1 : ℕ) N.w :=
+      Finset.mem_Icc.mpr ⟨by omega, hw⟩
+    have hHiff :=
+      weightedVfloor_iff_of_OffInv_topOutside n N 1 hOne hp hI (hTop 1 hOne)
+    have hTopCut : N.h ≤ (N.Vfloor n 1).toNat :=
+      (hHiff N.h (Finset.mem_Icc.mpr ⟨hh, le_rfl⟩)).mp hcol
+    have hcolUnder : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        N.H 1 v ≤ (n : ℤ) := by
+      intro v hv
+      exact (hHiff v hv).mpr
+        (le_trans (Finset.mem_Icc.mp hv).2 hTopCut)
+    rw [weightedRegionSpec_eq_col_add_strip2 n N hw hh hcolUnder]
+    simp [hcol]
+  · have hP2 : strip2 n N = N := by
+      simp [strip2, hcol]
+    simp [hP2, hcol]
+
+/--
+The two initial strips are an exact partition using only OffInv and the
+outside edges inherited from a branch. A right-corner exclusion blocks the
+row strip; a full right edge certifies it when the endpoint test fires. The
+full top edge certifies the subsequent column strip.
+-/
+theorem weightedRegionSpec_eq_stripContribution_add_postStrip_of_boundaries
+    (n : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1))
+    (hRight :
+      (n : ℤ) < N.H N.w 1 ∨
+        ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+          (n : ℤ) < N.H (N.w + 1) v) :
+    Node.weightedRegionSpec n N =
+      weightedStripContribution n N +
+        Node.weightedRegionSpec n (postStrip n N) := by
+  classical
+  let P1 : Node := strip1 n N
+  by_cases hrow : N.H N.w 1 ≤ (n : ℤ)
+  · have hRightFull : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (n : ℤ) < N.H (N.w + 1) v := by
+      rcases hRight with hCorner | hFull
+      · exact False.elim ((not_le_of_gt hCorner) hrow)
+      · exact hFull
+    have hOne : (1 : ℕ) ∈ Finset.Icc (1 : ℕ) N.h :=
+      Finset.mem_Icc.mpr ⟨by omega, hh⟩
+    have hHiff :=
+      weightedUfloor_iff_of_OffInv_rightOutside n N 1 hOne hq hI
+        (hRightFull 1 hOne)
+    have hRightCut : N.w ≤ (N.Ufloor n 1).toNat :=
+      (hHiff N.w (Finset.mem_Icc.mpr ⟨hw, le_rfl⟩)).mp hrow
+    have hrowUnder : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        N.H u 1 ≤ (n : ℤ) := by
+      intro u hu
+      exact (hHiff u hu).mpr
+        (le_trans (Finset.mem_Icc.mp hu).2 hRightCut)
+    have hRowEq :=
+      weightedRegionSpec_eq_row_add_strip1 n N hw hh hrowUnder
+    have hP1h : P1.h = N.h - 1 := by
+      dsimp [P1, strip1]
+      rw [if_pos hrow]
+    by_cases hP1zero : P1.h = 0
+    · have hPostZero : (postStrip n N).h = 0 := by
+        change (strip2 n P1).h = 0
+        unfold strip2
+        split_ifs <;> exact hP1zero
+      have hP1Region :
+          Node.weightedRegionSpec n P1 = 0 :=
+        weightedRegionSpec_zero_of_height_zero n P1 hP1zero
+      have hPostRegion :
+          Node.weightedRegionSpec n (postStrip n N) = 0 :=
+        weightedRegionSpec_zero_of_height_zero n (postStrip n N) hPostZero
+      have hStrip :
+          weightedStripContribution n N = weightedRowV1 n N := by
+        simp [weightedStripContribution, hw.ne', hh.ne',
+          P1, hrow, hP1zero]
+      rw [hRowEq, hP1Region, hStrip, hPostRegion]
+    · have hP1pos : 0 < P1.h := Nat.pos_of_ne_zero hP1zero
+      have hP1w : P1.w = N.w := by
+        change (strip1 n N).w = N.w
+        unfold strip1
+        rw [if_pos hrow]
+      have hIP1 : OffInv n P1 := strip1_inv n N hI
+      have hP1F : P1.F = N.F := by
+        change (strip1 n N).F = N.F
+        unfold strip1
+        rw [if_pos hrow]
+      have hp1 : 0 < P1.F.p := by
+        rw [hP1F]
+        exact hp
+      have hP1height : P1.h + 1 = N.h := by omega
+      have hTopP1 : ∀ u ∈ Finset.Icc (1 : ℕ) P1.w,
+          (n : ℤ) < P1.H u (P1.h + 1) := by
+        intro u hu
+        have huN : u ∈ Finset.Icc (1 : ℕ) N.w := by
+          simpa [hP1w] using hu
+        rw [weightedStrip1_H_shift n N u (P1.h + 1) hrow,
+          hP1height]
+        exact hTop u huN
+      have hColEq :=
+        weightedRegionSpec_eq_columnStripContribution_of_topOutside n P1
+          (by rw [hP1w]; exact hw) hP1pos hp1 hIP1 hTopP1
+      have hStrip :
+          weightedStripContribution n N =
+            weightedRowV1 n N +
+              (if P1.H 1 P1.h ≤ (n : ℤ) then weightedColU1 n P1 else 0) := by
+        simp [weightedStripContribution, hw.ne', hh.ne',
+          P1, hrow, hP1zero]
+      rw [hRowEq, hColEq, hStrip]
+      simp [postStrip, P1, add_assoc]
+  · have hP1 : P1 = N := by
+      simp [P1, strip1, hrow]
+    have hIP1 : OffInv n P1 := by
+      rw [hP1]
+      exact hI
+    have hp1 : 0 < P1.F.p := by
+      rw [hP1]
+      exact hp
+    have hTopP1 : ∀ u ∈ Finset.Icc (1 : ℕ) P1.w,
+        (n : ℤ) < P1.H u (P1.h + 1) := by
+      simpa [hP1] using hTop
+    have hColEq :=
+      weightedRegionSpec_eq_columnStripContribution_of_topOutside n P1
+        (by rw [hP1]; exact hw)
+        (by rw [hP1]; exact hh) hp1 hIP1 hTopP1
+    have hStrip :
+        weightedStripContribution n N =
+          (if N.H 1 N.h ≤ (n : ℤ) then weightedColU1 n N else 0) := by
+      simp [weightedStripContribution, hw.ne', hh.ne',
+        P1, hrow, hP1]
+    simpa [postStrip, P1, hP1, hStrip] using hColEq
 
 /-- The invariant transports to the post-strip node when that node is nonempty. -/
 private theorem weightedRunInvariant_postStrip
