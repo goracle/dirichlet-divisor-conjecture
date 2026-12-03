@@ -1186,3 +1186,18 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   have changed.
 - Exact source head to rebuild: `e5ee7ba`. Build status is pending user
   confirmation.
+
+
+### WP1 branch Vfloor antitonicity domain bound made explicit (pending rebuild, 2026-12-03)
+
+- The user's rebuild after source commit `e5ee7ba` reported that the
+  middle domain proof in the call to
+  `weightedVfloor_antitone_of_OffInv_BoxAt` could not be discharged by
+  `omega`.
+- The needed hypothesis is `u4 + 1 ≤ P.w`. The already-derived branch
+  dimension bound gives the stronger
+  `u4 + 1 + v5 < P.w`; the proof now obtains the requested inequality by
+  composing `Nat.le_add_right` with `Nat.le_of_lt hdim.2`, and passes the
+  named fact to the monotonicity lemma.
+- Source commit `51f63eb` contains this change. Exact source head to
+  rebuild: `51f63eb`. Build status is pending user confirmation.
