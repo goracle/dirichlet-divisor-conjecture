@@ -1447,6 +1447,89 @@ theorem weightedRunCertificate_branch_of_spines_auto
 
 
 /--
+A branch certificate with outcome-sensitive spine HKA inputs.
+
+The first strip is a row strip. If it does not fire, the left-spine theorem
+already proves the opposite right edge, so only the left HKA data is needed.
+If it fires but the subsequent column strip does not, use the right-spine
+theorem and only right HKA data. If both strips fire, both source-spine
+bounds are used.
+-/
+theorem weightedRunCertificate_branch_of_selectedSpines
+    (n C fuel : ℕ) (N L R : Node)
+    (hInv : WeightedRunInvariant n N)
+    (k : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (NL NR : ℕ → Node) (mL mR jL jR : ℕ)
+    (SL : IsLeftSpine n NL mL) (SR : IsRightSpine n NR mR)
+    (hNL : NL jL = N) (hjL : jL ≤ mL)
+    (hNR : NR jR = N) (hjR : jR ≤ mR)
+    (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
+    (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
+    (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
+    (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
+    (hLeftHKA :
+      (¬ N.H N.w 1 ≤ (n : ℤ) ∨
+        (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)) →
+      (∀ j, j ≤ mL →
+        ((NL j).F.K : ℝ) ≤
+          (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n))) ∧
+      (∀ j, j ≤ mL →
+        3 + (j : ℝ) < (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
+            ((NL j).F.p : ℝ))))
+    (hRightHKA :
+      N.H N.w 1 ≤ (n : ℤ) →
+      (∀ j, j ≤ mR →
+        ((NR j).F.K : ℝ) ≤
+          (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n))) ∧
+      (∀ j, j ≤ mR →
+        3 + (j : ℝ) < (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
+            ((NR j).F.q : ℝ))))
+    (hn : 0 < n)
+    (hLeft : WeightedRunCertificate n C fuel L)
+    (hRight : WeightedRunCertificate n C fuel R) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  rcases step_branch_splitCoordinates n C N L R k hstep with
+    ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w, hu4raw, hV4, hV5⟩
+  by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
+  · by_cases hColumn :
+      (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
+    · have hLeftData := hLeftHKA (Or.inr hColumn)
+      have hRightData := hRightHKA hRow
+      have hGeom :=
+        weightedRegionSpec_branch_eq_children_of_spines
+          n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
+          eL gL eR gwR hBoxLPost hBoxRPost
+          hLeftData.1 hLeftData.2 hRightData.1 hRightData.2
+          u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hn
+      exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
+        u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
+    · have hNoColumn :
+        ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ) := hColumn
+      have hRightData := hRightHKA hRow
+      have hGeom :=
+        weightedRegionSpec_branch_eq_children_of_rightSpine
+          n N NR mR jR SR hjR hNR hn hInv.hp hInv.hq hInv.hInv
+          hInv.hBox hInv.hBox' hBoxRPost eR gwR
+          hRightData.1 hRightData.2 hNoColumn
+          u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+      exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
+        u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
+  · have hNoRow : ¬ N.H N.w 1 ≤ (n : ℤ) := hRow
+    have hLeftData := hLeftHKA (Or.inl hNoRow)
+    have hGeom :=
+      weightedRegionSpec_branch_eq_children_of_leftSpine
+        n N NL mL jL SL hjL hNL hn hInv.hp hInv.hq hInv.hInv
+        hInv.hBox hInv.hBox' hBoxLPost eL gL
+        hLeftData.1 hLeftData.2 hNoRow
+        u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+    exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
+      u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
+
+
+/--
 Build a branch certificate from the source's parent-entry version of the
 two-spine argument.  This is the form used when the current left and right
 spines begin at the two Farey children of an already processed parent.
