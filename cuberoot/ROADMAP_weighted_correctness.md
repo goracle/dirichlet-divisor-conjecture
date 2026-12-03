@@ -554,3 +554,14 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   subsequent simplifications of the two post-strip box-family endpoints can
   now rewrite to `N). No mathematical assumptions or proof obligations were
   changed. Rebuild pending.
+
+- **Build confirmation (user, 2026-12-02):** the user reports `lake build`
+  green after commits `1599cc3`, `fadf12c`, and the endpoint-ordering repair
+  `b5aec27` (roadmap commit `c204b8f`). This confirms the root-only post-strip
+  box projection, the two-step left-head coercion, rewriting endpoint box
+  families through the stored path equalities, and the inherited-boundary
+  fallback adapter's `LeafKind.fallback` packaging. The inherited mixed-boundary
+  route is now build-confirmed through these adapters; it remains to thread
+  parent-propagated boundary evidence through the recursive certificate
+  induction and close the terminal/branch cases without the universal HKA
+  provider.
