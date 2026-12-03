@@ -1437,3 +1437,36 @@ no new Lean theorem has been claimed or added in this investigation.
   through the post-strip corner and selected-spine branch-certificate
   interfaces.
 - The conditional survival API is not yet build-confirmed.
+
+### Parent-or-endpoint fire-conditional HKA propagation (pending build, 2026-12-03)
+
+- The user confirmed a green build at `719a91f`; subsequent work in this
+  section is not yet build-confirmed.
+- New conditional survival theorems
+  `left_spine_one_strip_survival_wide_of_fireBounds` and
+  `right_spine_one_strip_survival_wide_of_fireBounds` have been corrected
+  to express the true index dependency. A bound at spine node `j` is needed
+  when either its own strip fires or the next child strip fires:
+  `(j < m ∧ FireCol/FireRow (N (j+1))) ∨ FireCol/FireRow (N j)`.
+  The child-fire case uses the parent's K/depth bound in the one-strip
+  survival contradiction; the endpoint-fire case supplies the final
+  post-strip corner. The previous all-index theorem APIs remain as wrappers.
+- Matching fire-conditional top/right corner lemmas were added in
+  `WeightedRunCorrectness.lean`. Their old full-HKA variants remain intact.
+- `weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds` was added
+  in `WeightedTangentGeometry.lean`. It invokes one-strip survival only
+  when the corresponding strip fires at the endpoint; when it does not,
+  it uses the direct no-strip corner. Thus no HKA estimate is demanded for
+  an inactive side.
+- `WeightedRunSelectedSpineData` and
+  `weightedRunCertificate_branch_of_selectedSpines` now carry the
+  parent-or-endpoint fire-conditioned HKA packages, and the selected
+  certificate path uses the new conditional geometry theorem.
+- Source commits implementing the change, in order:
+  `a5bfb07`, `bb873d5`, `f06fb88`, `9ced752`, `b0f4959`,
+  `2620d92`, and final documentation follow-up `0cae264`.
+  Rebuild at the current main head `0cae26475cf0d0eae7e7dc4665b05dd1323743a2`.
+- The new selected package still needs a mathematical construction from the
+  root/branch contexts. This refactor narrows its required bounds to exactly
+  the parent/endpoint positions used by one-strip survival; it does not yet
+  discharge WP1 or the global `hstep`.
