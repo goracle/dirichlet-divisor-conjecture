@@ -529,3 +529,18 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `weightedRun_eq_regionSpec_of_certificate` induction already has cases for
   both constructors. Rebuild pending; the prior green build predates the mixed
   boundary additions and does not cover them.
+
+- **Wide-endpoint compiler repair (ChatGPT, commit `1599cc3`, pending rebuild):**
+  The user reported three clusters of type errors in
+  `WeightedTopRunBridgeWide.lean`. Restored the small root-only
+  `rootDataWide_postStrip_boxFamilies` projection, deriving both root boxes
+  directly with `root_boxAt` / `root_boxAt'` and transporting only those
+  fields through `postStrip`; this avoids unfolding full root node data.
+  The left-head curvature call now converts
+  `LeftHeadWideBoxG → LeftHeadWideG → LeftHeadWide`, matching the imported
+  `leftHead_g_wide` signature. The endpoint box-family outputs are rewritten
+  along the two endpoint equalities before being transported back to `N`.
+  Finally, the fallback adapter now packages its witness as
+  `LeafKind.fallback r` for the generic inherited-boundary leaf constructor.
+  The duplicate-namespace messages were warnings only and were not changed.
+  No build confirmation yet.
