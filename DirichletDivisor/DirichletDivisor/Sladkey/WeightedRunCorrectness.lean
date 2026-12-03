@@ -1562,10 +1562,12 @@ theorem weightedRun_postStripTopCorner_of_leftSpine_fireBounds
     (hFire : FireCol n N)
     (eL : eps1 n (NL 0) ≤ 13 / 2) (gL : -3 < gOf n (NL 0))
     (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
-    (hKL : ∀ j, j ≤ mL → FireCol n (NL j) →
+    (hKL : ∀ j, j ≤ mL →
+      ((j < mL ∧ FireCol n (NL (j + 1))) ∨ FireCol n (NL j)) →
       ((NL j).F.K : ℝ) ≤
         (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
-    (hAL : ∀ j, j ≤ mL → FireCol n (NL j) →
+    (hAL : ∀ j, j ≤ mL →
+      ((j < mL ∧ FireCol n (NL (j + 1))) ∨ FireCol n (NL j)) →
       3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
           ((NL j).F.p : ℝ)))
@@ -1611,13 +1613,13 @@ theorem weightedRun_postStripTopCorner_of_leftSpine_fireBounds
   have hRhoP : ((postStrip n N).F.K : ℝ) ≤
       (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) := by
-    have h := hKL jL hjL hFireL
+    have h := hKL jL hjL (Or.inr hFireL)
     rw [hNL] at h
     simpa [postStrip_F] using h
   have hAp : 3 + (jL : ℝ) < (4 / 5 : ℝ) *
       (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
         ((postStrip n N).F.p : ℝ)) := by
-    have h := hAL jL hjL hFireL
+    have h := hAL jL hjL (Or.inr hFireL)
     rw [hNL] at h
     simpa [postStrip_F] using h
   have hBoxP' : BoxAt' n (postStrip n N) := by
@@ -1718,10 +1720,12 @@ theorem weightedRun_postStripRightCorner_of_rightSpine_fireBounds
     (hFire : FireRow n N)
     (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
     (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
-    (hKR : ∀ j, j ≤ mR → FireRow n (NR j) →
+    (hKR : ∀ j, j ≤ mR →
+      ((j < mR ∧ FireRow n (NR (j + 1))) ∨ FireRow n (NR j)) →
       ((NR j).F.K : ℝ) ≤
         (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
-    (hAR : ∀ j, j ≤ mR → FireRow n (NR j) →
+    (hAR : ∀ j, j ≤ mR →
+      ((j < mR ∧ FireRow n (NR (j + 1))) ∨ FireRow n (NR j)) →
       3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
           ((NR j).F.q : ℝ)))
@@ -1764,13 +1768,13 @@ theorem weightedRun_postStripRightCorner_of_rightSpine_fireBounds
   have hRhoQ : ((postStrip n N).F.K : ℝ) ≤
       (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) := by
-    have h := hKR jR hjR hFireR
+    have h := hKR jR hjR (Or.inr hFireR)
     rw [hNR] at h
     simpa [postStrip_F] using h
   have hAq : 3 + (jR : ℝ) < (4 / 5 : ℝ) *
       (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
         ((postStrip n N).F.q : ℝ)) := by
-    have h := hAR jR hjR hFireR
+    have h := hAR jR hjR (Or.inr hFireR)
     rw [hNR] at h
     simpa [postStrip_F] using h
   have hBoxP : BoxAt n (postStrip n N) := by
