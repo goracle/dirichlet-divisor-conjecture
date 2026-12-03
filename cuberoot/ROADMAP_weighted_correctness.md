@@ -1791,3 +1791,28 @@ no new Lean theorem has been claimed or added in this investigation.
   All these source additions are pending a local `lake build`; no compile
   result is claimed. The preceding user-confirmed green build remains
   `54d4e5f053ee1720de1e4fc9748b44ce6a1266b2`.
+
+### Repair of paired-spine build diagnostics (pending rebuild, 2026-12-03)
+
+- The user's build at the previous revision reported errors in
+  `WeightedTopRunBridgeWide.lean` concerning a nonexistent
+  `IsRightSpine.hp` projection, missing `Farey` extensionality,
+  root-data spine projections, and the fire-conditioned selected-data record.
+- Source commit `6fcfc69029e08e4de0cbd8dd5a3a62e69d661294` addresses those
+  diagnostics:
+  - derives parent-`p) positivity on a right spine from positivity at its head
+    and the existing `right_p_ge) monotonicity lemma;
+  - proves injectivity of `Farey.rightChild` by recovering all four natural
+    coordinates and then using constructor cases, without a registered
+    extensionality theorem;
+  - adds `weightedRun_rootDataWide_headEntries`, deriving root epsilon and
+    offset estimates directly from `RootDataWide) and the root-size lemmas,
+    rather than projecting them from the opaque root-data constructor;
+  - unfolds the root-data constructor explicitly when proving its zero
+    spine-length/index fields; and
+  - adapts the full HKA estimates to the structure's actual fire-conditioned
+    index predicates.
+- Updated source blob:
+  `b005d30144b56397a1588e48a19f60dc179f9b1a`.
+  These changes have not yet been locally compiled; this commit is pending
+  the user's next `lake build). No CI run/status check is available.
