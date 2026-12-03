@@ -136,21 +136,29 @@ structure WeightedRunSelectedSpineData (n C : ℕ) (N : Node)
   rightOffset : -3 < gwOf n (P.rightNodes 0)
   leftHKA :
     FireCol n N →
-      (∀ j, j ≤ P.leftLength → FireCol n (P.leftNodes j) →
+      (∀ j, j ≤ P.leftLength →
+        ((j < P.leftLength ∧ FireCol n (P.leftNodes (j + 1))) ∨
+          FireCol n (P.leftNodes j)) →
         ((P.leftNodes j).F.K : ℝ) ≤
           (2 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n))) ∧
-      (∀ j, j ≤ P.leftLength → FireCol n (P.leftNodes j) →
+      (∀ j, j ≤ P.leftLength →
+        ((j < P.leftLength ∧ FireCol n (P.leftNodes (j + 1))) ∨
+          FireCol n (P.leftNodes j)) →
         3 + (j : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
             ((P.leftNodes j).F.p : ℝ)))
   rightHKA :
     FireRow n N →
-      (∀ j, j ≤ P.rightLength → FireRow n (P.rightNodes j) →
+      (∀ j, j ≤ P.rightLength →
+        ((j < P.rightLength ∧ FireRow n (P.rightNodes (j + 1))) ∨
+          FireRow n (P.rightNodes j)) →
         ((P.rightNodes j).F.K : ℝ) ≤
           (2 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
-      (∀ j, j ≤ P.rightLength → FireRow n (P.rightNodes j) →
+      (∀ j, j ≤ P.rightLength →
+        ((j < P.rightLength ∧ FireRow n (P.rightNodes (j + 1))) ∨
+          FireRow n (P.rightNodes j)) →
         3 + (j : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
             ((P.rightNodes j).F.q : ℝ)))
