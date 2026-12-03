@@ -21,10 +21,10 @@ A branching `P` is a wide root, a left child, or a right child.
   `1560 p q² ≤ n`, and `leftCurv_arith` shows `max (16 q² D) (1560 p q²) ≥ (25/4) D³` for every Farey
   triple with `1 ≤ p`, `p + 1 ≤ q` (numerically the worst ratio over all Farey pairs with a, b < 60 is 0.60).
 * `left_head_curvature_of_right_parent`: `P` a right child whose *left* child is wide (`11 ≤ L.w`):
-  `left_child_B` (`1560 p_P D_P² ≤ n`) plus `q ≤ p` (so `D ≤ 5p`) gives the curvature.
-* The remaining case (head = right child of a right child `P`) is **not** here: it needs
-  an `A`-type bound (`16 p² D ≲ n`) extracted from `right_block_node`, whose output is the two-term
-  inequality `2 < Y₁ + Y₂`, not a clean product bound.
+  `left_child_B` (`1560 p_P D_P² ≤ n`) plus `q ≤ p` (so `D ≤ 5p`) gives the standard curvature.
+* `right_head_curvature_of_right_parent`: the remaining head = right child of a right child case.
+  Combining the right-block inequality with `right_child_K_small` gives the weaker `5/12` curvature
+  (the weighted entry lemmas have already been weakened to accept this).
 -/
 
 namespace DirichletDivisor
@@ -367,8 +367,8 @@ theorem right_child_B (n : ℕ) (P L R : Node) (w : ℕ)
     have hK : R.F.K = P.F.K + 2 * P.F.q := by
       rw [hF]
       simp [Farey.rightChild_K]
-    rw [hK, P.F.K_sq, P.F.D_eq]
-    ring
+    rw [hK]
+    nlinarith [P.F.K_sq, P.F.D_eq]
   have hKR : (R.F.K : ℝ) ^ 2 =
       4 * (P.F.D : ℝ) * (P.F.q : ℝ) + 1 := by exact_mod_cast hKnat
   have hD0 : (0 : ℝ) ≤ (P.F.D : ℝ) := Nat.cast_nonneg _
