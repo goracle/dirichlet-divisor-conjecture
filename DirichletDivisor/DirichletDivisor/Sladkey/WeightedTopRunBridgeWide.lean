@@ -1092,6 +1092,103 @@ theorem weightedRunSpinePaths_leftHeadCurvature_of_twoSteps
       (P.leftNodes 0) (P.leftNodes 1) (P.leftSiblings 0)
       w0 (P.leftWeights 0) hPP' hCurrent' hInvHead hpHead hn6 hWide
 
+/--
+A branching endpoint is wide in both rectangle directions. This is the
+same dimension fact used by the recursive certificate induction, isolated
+here so the spine-boundary adapters can consume it directly.
+-/
+private theorem weightedRunSpinePaths_branchNode_dims
+    (n : ℕ) (N L R : Node) (k : ℕ)
+    (hstep : step n 10 N = .branch k L R) :
+    11 ≤ N.w ∧ 11 ≤ N.h := by
+  have hd := step_branch_dims n 10 N L R k hstep
+  have hpostW := postStrip_w_le n N
+  have hpostH := postStrip_h_le n N
+  constructor <;> omega
+
+/--
+For a positive-length left path, the head curvature is available even when
+the path has only one edge, provided its endpoint is a branch. In that
+case the endpoint itself has width at least eleven, exactly the wide-left-
+child hypothesis used by left_head_curvature_of_right_parent.
+-/
+theorem weightedRunSpinePaths_leftHeadCurvature_of_branch
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (hLength : 0 < P.leftLength)
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
+    ((P.leftNodes 0).F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt
+        ((n : ℝ) / (P.leftNodes 0).F.D) := by
+  by_cases hTwo : 2 ≤ P.leftLength
+  · exact weightedRunSpinePaths_leftHeadCurvature_of_twoSteps
+      n C N P hC hn6 hTwo
+  · have hOne : P.leftLength = 1 := by omega
+    rcases P.leftHead with hRoot | ⟨PP, L0, w0, hPP, hPPinv, hpp, hqpp, hD, hBox⟩
+    · exact rootDataWide_curvature n (P.leftNodes 0) hRoot
+    · have hEndIndex : P.leftIndex = 1 :=
+        P.leftIndex_eq_length.trans hOne
+      have hEnd : P.leftNodes 1 = N := by
+        rw [← hEndIndex]
+        exact P.leftNode_eq
+      rcases hBranch with ⟨k, LN, RN, hNBranch⟩
+      have hNBranch' : step n 10 (P.leftNodes 1) = .branch k LN RN := by
+        rw [hEnd]
+        exact hNBranch
+      have hWide : 11 ≤ (P.leftNodes 1).w :=
+        (weightedRunSpinePaths_branchNode_dims n (P.leftNodes 1)
+          LN RN k hNBranch').1
+      have hPP' : step n 10 PP =
+          .branch w0 L0 (P.leftNodes 0) := by
+        simpa [hC] using hPP
+      have hCurrent := P.leftStep 0 (by omega)
+      have hCurrent' :
+          step n 10 (P.leftNodes 0) =
+            .branch (P.leftWeights 0)
+              (P.leftNodes 1) (P.leftSiblings 0) := by
+        simpa [hC] using hCurrent
+      have hInvHead : OffInv n (P.leftNodes 0) :=
+        (step_branch_inv n 10 PP L0 (P.leftNodes 0) w0
+          hPP' hPPinv hpp).2
+      have hpHead : 0 < (P.leftNodes 0).F.p := by
+        have hF := (step_branch_F n 10 PP L0 (P.leftNodes 0) w0 hPP').2
+        rw [hF, Farey.rightChild_p]
+        exact lt_of_lt_of_le hpp PP.F.p_lt_D.le
+      exact left_head_curvature_of_right_parent n PP L0
+        (P.leftNodes 0) (P.leftNodes 1) (P.leftSiblings 0)
+        w0 (P.leftWeights 0) hPP' hCurrent' hInvHead hpHead hn6 hWide
+
+/--
+If the current endpoint branches, its height supplies the terminal-edge
+alternative in the right-spine curvature argument. Thus a right source
+path needs an external final-edge width hypothesis only when its endpoint
+is a leaf.
+-/
+theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBoxes : ∀ j, j ≤ P.rightLength →
+      BoxAt n (postStrip n (P.rightNodes j)))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
+    ∀ j, 1 ≤ j → j < P.rightLength →
+      ((P.rightNodes j).F.D : ℝ) ≤
+        (5 / 12 : ℝ) * Real.sqrt
+          ((n : ℝ) / (P.rightNodes j).F.D) := by
+  have hEnd : P.rightNodes P.rightLength = N := by
+    rw [← P.rightIndex_eq_length]
+    exact P.rightNode_eq
+  rcases hBranch with ⟨k, L, R, hNBranch⟩
+  have hEndWide : 11 ≤ (P.rightNodes P.rightLength).h := by
+    rw [hEnd]
+    exact (weightedRunSpinePaths_branchNode_dims n N L R k hNBranch).2
+  have hLast : 1 < P.rightLength →
+      (11 ≤ (P.rightSiblings (P.rightLength - 1)).w ∨
+        11 ≤ (P.rightNodes P.rightLength).h) := by
+    intro _
+    exact Or.inr hEndWide
+  exact weightedRunSpinePaths_rightInteriorCurvature_of_lastWide
+    n C N P hC hBig hBoxes hLast
+
 /-- The right-spine interior adapter needs a wide child only at its final
 edge: all earlier edges have an interior-wide right child by construction. -/
 theorem weightedRunSpinePaths_rightInteriorCurvature_of_lastWide
