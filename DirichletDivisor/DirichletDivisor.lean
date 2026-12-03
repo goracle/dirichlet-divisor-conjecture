@@ -240,3 +240,4 @@ import DirichletDivisor.Sladkey.WeightedHeadCurvature
 import DirichletDivisor.Sladkey.WeightedRightBlockBand
 import DirichletDivisor.Sladkey.WeightedTailCorners
 import DirichletDivisor.Sladkey.WeightedTailTerminal
+import DirichletDivisor.Sladkey.WeightedTailTopLeftArith
