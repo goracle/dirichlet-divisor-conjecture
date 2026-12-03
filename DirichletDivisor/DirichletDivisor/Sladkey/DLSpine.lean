@@ -332,7 +332,9 @@ theorem dl_left_spine_hKA_of_endpoint_four_fifths
   have hq0 : ((N 0).F.q : ℝ) ^ 3 ≤ (4 / 25 : ℝ) * (n : ℝ) :=
     hqcube.trans hDcube0.le
   exact left_hKA_entry_cross_survival n hn_pos N S t ht ht3
-    hpt0 hmo0 hq0 hDpar
+    hpt0 hmo0 (by
+      have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn_pos
+      nlinarith [hq0, hnR]) hDpar
 
 /-- Right-spine mirror of the sharp 4/5 endpoint HKA estimate. -/
 theorem dl_right_spine_hKA_of_endpoint_four_fifths
@@ -398,7 +400,9 @@ theorem dl_right_spine_hKA_of_endpoint_four_fifths
   have hp0 : ((N 0).F.p : ℝ) ^ 3 ≤ (4 / 25 : ℝ) * (n : ℝ) :=
     hpcube.trans hDcube0.le
   exact right_hKA_entry_cross_survival n hn_pos N S t ht ht3
-    hqt0 hmo0 hp0 hDpar
+    hqt0 hmo0 (by
+      have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn_pos
+      nlinarith [hp0, hnR]) hDpar
 
 /--
 A left-spine entry two generations below an ancestor has
@@ -1937,7 +1941,9 @@ theorem dl_left_spine_weightedHKA_of_crossing
       (N 0).F.q_lt_D.le (hDpar 0 (by omega))
   have _hCrossingEndpoint := hCross
   exact left_hKA_entry_cross_survival n hn_pos N S t ht ht3
-    hpt0 hmo0 hq0 hDpar
+    hpt0 hmo0 (by
+      have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn_pos
+      nlinarith [hq0, hnR]) hDpar
 
 /-- Weighted right-spine HKA at the first curvature crossing. -/
 theorem dl_right_spine_weightedHKA_of_crossing
@@ -1964,7 +1970,9 @@ theorem dl_right_spine_weightedHKA_of_crossing
       (N 0).F.p_lt_D.le (hDpar 0 (by omega))
   have _hCrossingEndpoint := hCross
   exact right_hKA_entry_cross_survival n hn_pos N S t ht ht3
-    hqt0 hmo0 hp0 hDpar
+    hqt0 hmo0 (by
+      have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn_pos
+      nlinarith [hp0, hnR]) hDpar
 
 /--
 Non-root left-spine crossing wrapper.  The two-generation entry supplies
