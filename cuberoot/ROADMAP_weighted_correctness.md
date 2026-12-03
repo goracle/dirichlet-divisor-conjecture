@@ -1324,3 +1324,47 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   column strip fires; this provider is the next mathematical target.
 - Exact source head: `7d179fd293d4435e8501ba2f893b12484d07f181`
   (user build-confirmed). Roadmap update follows this confirmation.
+
+### WP1 head-entry obstruction: one-strip survival (2026-12-03)
+
+The green branch-indexed certificate induction is correctly localized: at a
+branch node, a strip-free node is handled by the two local outside-corner
+lemmas, while a node with a row or column strip needs the corresponding
+post-strip corner exclusion. The latter is a *no-second-strip* statement.
+The existing tools are
+`weightedPostStrip_topOutside_of_noSecondColumnStrip` and
+`weightedPostStrip_rightOutside_of_noSecondRowStrip` in
+`WeightedTangentGeometry.lean`. They invoke
+`no_second_strip_survival_wide`, and their inputs include the relevant
+spine's `K)- and depth-`A) bounds, as well as its entry offset and
+post-strip geometry. Thus the strip trigger alone does not prove the missing
+corner.
+
+The two contexts already provide the head offsets, and
+`weightedRunSpinePaths_branchEndpointGeometry` supplies 5/12 curvature
+along strict source-spine parents. What is still missing is the HKA
+(`K)/depth) propagation at the head and through the spine. The generic
+entry-crossing lemmas in `SurvSpineHKA.lean` require a small head coordinate
+(`p_0 ≤ t/10000` or `q_0 ≤ t/10000`) and entry product at least 50.
+The wide-root theorem `mkRoot_weightedHKA_wide` supplies the required 2/5
+`K) and 4/5 depth estimates at a root under only `s+1 ≤ t/10`, but this
+is a one-node estimate, not a propagation theorem for its descendants.
+
+There is a concrete reason not to simply induct from the root estimate.
+For `rootS s`, `p=s+1`, `q=s`, and `K=2s+1`. The first left child
+has `K=4s+3` while retaining `p=s+1`; the first right child has
+`K=4s+1` while retaining `q=s`. The root-wide cutoff alone gives only
+`(p/t) ≤ 1/10` (and `q/t ≤ 1/10`). At that limiting scale the target
+`K ≤ (2/5)(p n)^{1/4}` for the first left child would require roughly
+`p/t ≤ 10^{-4/3} ≈ 0.0464`; the analogous right-child estimate has the
+same threshold. So the first-child estimate needs a genuine extra gain from
+the branch geometry, or a different HKA propagation inequality. It is not a
+routine consequence of `mkRoot_weightedHKA_wide`.
+
+For non-root heads, the two-generation product lemmas in `DLSpine.lean`
+can establish the `≥50` product after the appropriate extra child step.
+They do not by themselves give the tiny head-coordinate bound. The next
+lemma to prove is therefore an endpoint/branch-triggered HKA entry theorem
+that obtains the needed small-scale margin from the actual branch geometry,
+separately handling root heads and parent-child heads. This is still WP1;
+no new Lean theorem has been claimed or added in this investigation.
