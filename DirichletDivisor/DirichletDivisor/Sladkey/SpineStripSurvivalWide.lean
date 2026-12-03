@@ -8,9 +8,10 @@ namespace DirichletDivisor
 namespace Sladkey
 
 /--
-A left-spine one-strip theorem at the actual survival constant. This is
-strictly weaker in its quantitative assumptions than LeftSpine.left_spine_one_strip:
-K is allowed up to 0.3226 sqrt(sqrt(p n)), and the depth margin is 0.837.
+A left-spine one-strip theorem at the actual survival constant. The K and
+depth estimates are requested only at an index where its own column strip
+fires or where its next child fires (the latter uses the parent's estimate).
+
 -/
 theorem left_spine_one_strip_survival_wide_of_fireBounds
     (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
@@ -81,8 +82,8 @@ theorem left_spine_one_strip_survival_wide_of_fireBounds
 
 /--
 Compatibility wrapper for callers that already have full spine HKA bounds.
-The survival proof itself only needs the bounds at indices where the column
-strip fires.
+The conditional theorem needs a node's bounds only when its own column strip
+or its next child's column strip fires.
 -/
 theorem left_spine_one_strip_survival_wide
     (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
@@ -171,8 +172,8 @@ theorem right_spine_one_strip_survival_wide_of_fireBounds
 
 /--
 Compatibility wrapper for callers that already have full spine HKA bounds.
-The survival proof itself only needs the bounds at indices where the row
-strip fires.
+The conditional theorem needs a node's bounds only when its own row strip
+or its next child's row strip fires.
 -/
 theorem right_spine_one_strip_survival_wide
     (n : ℕ) (hn : 0 < n) (N : ℕ → Node) {m : ℕ}
