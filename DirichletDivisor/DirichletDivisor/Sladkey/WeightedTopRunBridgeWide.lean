@@ -3616,8 +3616,8 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_of_headEntry
 
 /--
 For a zero-length source spine, the head coordinate is the larger Farey
-coordinate. A very small larger coordinate alone gives the endpoint K and
-depth bounds: the opposite coordinate is no larger, and the cubic scale
+coordinate. A larger coordinate bounded by t/10 alone gives the endpoint K
+and depth bounds: the opposite coordinate is no larger, and the cubic scale
 leaves ample room in both inequalities. This avoids importing the generic
 entry-cross lemma's stronger product hypothesis.
 -/
@@ -3625,7 +3625,7 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
     (n x y K : ℕ) (t : ℝ)
     (hn : 0 < n) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hx : 0 < x) (hy : 0 < y) (hyx : y ≤ x)
-    (hSmall : (x : ℝ) ≤ t / 10000)
+    (hSmall : (x : ℝ) ≤ t / 10)
     (hKsq : K ^ 2 = 4 * x * y + 1) :
     ((K : ℝ) ≤ (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt ((x : ℝ) * n))) ∧
@@ -3659,22 +3659,22 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
       _ ≤ (5 * (x : ℝ) ^ 2) ^ 2 := hpow
       _ = 25 * (x : ℝ) ^ 4 := by ring
   have hSmallPow :
-      (x : ℝ) ^ 3 ≤ (t / 10000) ^ 3 :=
+      (x : ℝ) ^ 3 ≤ (t / 10) ^ 3 :=
     pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ (x : ℝ)) hSmall 3
-  have hCubeN : (x : ℝ) ^ 3 ≤ (n : ℝ) / 1000000000000 := by
+  have hCubeN : (x : ℝ) ^ 3 ≤ (n : ℝ) / 1000 := by
     calc
-      (x : ℝ) ^ 3 ≤ (t / 10000) ^ 3 := hSmallPow
-      _ = t ^ 3 / 1000000000000 := by ring
-      _ = (n : ℝ) / 1000000000000 := by rw [← ht3]
+      (x : ℝ) ^ 3 ≤ (t / 10) ^ 3 := hSmallPow
+      _ = t ^ 3 / 1000 := by ring
+      _ = (n : ℝ) / 1000 := by rw [← ht3]
   have hCubeStrong : (x : ℝ) ^ 3 ≤
       (16 / 15625 : ℝ) * (n : ℝ) := by
     calc
-      (x : ℝ) ^ 3 ≤ (n : ℝ) / 1000000000000 := hCubeN
+      (x : ℝ) ^ 3 ≤ (n : ℝ) / 1000 := hCubeN
       _ ≤ (16 / 15625 : ℝ) * (n : ℝ) := by
-        have hconst : (1 / 1000000000000 : ℝ) ≤ 16 / 15625 := by norm_num
+        have hconst : (1 / 1000 : ℝ) ≤ 16 / 15625 := by norm_num
         calc
-          (n : ℝ) / 1000000000000 =
-              (1 / 1000000000000 : ℝ) * (n : ℝ) := by ring
+          (n : ℝ) / 1000 =
+              (1 / 1000 : ℝ) * (n : ℝ) := by ring
           _ ≤ (16 / 15625 : ℝ) * (n : ℝ) :=
             mul_le_mul_of_nonneg_right hconst (by positivity)
   have hK4Target : (K : ℝ) ^ 4 ≤
@@ -3713,22 +3713,22 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
     rw [hTarget4] at hpow
     linarith [hK4Target]
   have hCubeLower :
-      (1000000000000 : ℝ) * (x : ℝ) ^ 3 ≤ (n : ℝ) :=
-    (le_div_iff₀ (by norm_num : (0 : ℝ) < 1000000000000)).mp hCubeN
-  have hScale4 : (100 * (x : ℝ)) ^ 4 ≤ (x : ℝ) * n := by
+      (1000 : ℝ) * (x : ℝ) ^ 3 ≤ (n : ℝ) :=
+    (le_div_iff₀ (by norm_num : (0 : ℝ) < 1000)).mp hCubeN
+  have hScale4 : (4 * (x : ℝ)) ^ 4 ≤ (x : ℝ) * n := by
     have hmul := mul_le_mul_of_nonneg_left hCubeLower hxR.le
     nlinarith [hmul]
   have hScale :
-      100 * (x : ℝ) ≤ Real.sqrt (Real.sqrt ((x : ℝ) * n)) := by
+      4 * (x : ℝ) ≤ Real.sqrt (Real.sqrt ((x : ℝ) * n)) := by
     by_contra h
     have hlt :
-        Real.sqrt (Real.sqrt ((x : ℝ) * n)) < 100 * (x : ℝ) :=
+        Real.sqrt (Real.sqrt ((x : ℝ) * n)) < 4 * (x : ℝ) :=
       lt_of_not_ge h
     have hpow := pow_lt_pow_left₀ hlt (Real.sqrt_nonneg _)
       (by norm_num : (4 : ℕ) ≠ 0)
     rw [hRoot4] at hpow
     nlinarith [hScale4]
-  have hRatio : (100 : ℝ) ≤
+  have hRatio : (4 : ℝ) ≤
       Real.sqrt (Real.sqrt ((x : ℝ) * n)) / (x : ℝ) :=
     (le_div_iff₀ hxR).2 hScale
   exact ⟨hK, by nlinarith [hRatio]⟩
@@ -3749,10 +3749,10 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hLeftZeroData :
       P.leftLength = 0 → 0 < P.rightLength → FireCol n N →
-      ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
+      ((P.leftNodes 0).F.p : ℝ) ≤ t / 10)
     (hRightZeroData :
       P.rightLength = 0 → 0 < P.leftLength → FireRow n N →
-      ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000) :
+      ((P.rightNodes 0).F.q : ℝ) ≤ t / 10) :
     WeightedRunSelectedSpineData n C N P := by
   have hEntry :=
     weightedRunSpinePaths_headEntryBounds_of_branch
