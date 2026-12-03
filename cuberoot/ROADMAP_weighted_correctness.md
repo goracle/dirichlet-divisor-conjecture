@@ -852,3 +852,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   they were not part of the reported failure and remain nonblocking.
   Build confirmation is pending. This repair changes no theorem assumptions
   or mathematical bounds.
+
+
+### WP1 dual-depth curvature closure compiler repair build-confirmed (user, 2026-12-03)
+
+- The user confirms `lake build` is green after source commit `22e8e48`.
+  The explicit power-form square comparisons and the normalized
+  `(5/12)^2 * n` argument to `hk_of_cube` therefore compile.
+- The helper `weightedRunNodeCurvature_of_strongLeftK_and_dualDepth`
+  is build-confirmed. Its mathematical role remains downstream: it closes
+  curvature once dual depth and strong left-K data are present; it does not
+  itself establish those head-entry hypotheses or resolve the universal
+  `WeightedRunNodeData` provider.
