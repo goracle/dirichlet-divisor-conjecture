@@ -772,6 +772,55 @@ theorem weightedRun_outsideEdges_postStrip
   exact ⟨by simpa [postStrip] using hTop2,
     by simpa [postStrip] using hRight2⟩
 
+/-- Transport a full top edge through the two initial strips. -/
+private theorem weightedRun_topOutside_postStrip
+    (n : ℕ) (N : Node) (hw : 0 < N.w) (hh : 0 < N.h)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1)) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+      (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1) := by
+  have hTop1 := weightedRun_topOutside_strip1 n N hh hTop
+  have hw1 : 0 < (strip1 n N).w := by
+    unfold strip1
+    split_ifs <;> simpa using hw
+  have hTop2 :=
+    weightedRun_topOutside_strip2 n (strip1 n N) hw1 hTop1
+  simpa [postStrip] using hTop2
+
+/--
+A full outside column at the last interior coordinate blocks the first-row
+strip and hence gives the post-strip inside bottom-right corner.  A possible
+column strip shifts the new right corner back to that old last column.
+-/
+private theorem weightedRun_rightCorner_postStrip_of_rightmostColumn
+    (n : ℕ) (N : Node) (hw : 0 < N.w) (hh : 0 < N.h)
+    (hColumn : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H N.w v) :
+    (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 := by
+  have hRight1 : (n : ℤ) < N.H N.w 1 :=
+    hColumn 1 (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+  have hNoRow : ¬ N.H N.w 1 ≤ (n : ℤ) :=
+    not_le_of_gt hRight1
+  have hStrip1 : strip1 n N = N := by
+    simp [strip1, hNoRow]
+  by_cases hColumnStrip : N.H 1 N.h ≤ (n : ℤ)
+  · have hWidth : (strip2 n N).w = N.w - 1 := by
+      simp [strip2, hColumnStrip]
+    have hRightMap :
+        (strip2 n N).H (strip2 n N).w 1 = N.H N.w 1 := by
+      rw [weightedRun_strip2_H_shift n N (strip2 n N).w 1 hColumnStrip,
+        hWidth]
+      rw [Nat.sub_add_cancel (by omega : 1 ≤ N.w)]
+    have hPost : postStrip n N = strip2 n N := by
+      simp [postStrip, hStrip1]
+    rw [hPost, hRightMap]
+    exact hRight1
+  · have hPost : postStrip n N = N := by
+      simp [postStrip, hStrip1, strip2, hColumnStrip]
+    rw [hPost]
+    exact hRight1
+
+
 /--
 Apply the parent branch-cover boundary theorem, then transport those four
 child boundaries through each child's own initial strips. This yields
