@@ -490,6 +490,38 @@ theorem right_head_curvature_of_right_parent
   exact hk_of_cube (P.F.D : ℝ) (n : ℝ) (5 / 12)
     hDR hnR (by norm_num) (by nlinarith [hcurv])
 
+
+/--
+Curvature of a right-child parent when either child supplies the relevant
+wide direction.  A wide left child gives the stronger 2/5 bound; a right
+child with height at least 11 gives the 5/12 bound from the block estimate.
+-/
+theorem right_parent_curvature_of_wide_child
+    (n : ℕ) (PP L0 P L R : Node) (w0 w : ℕ)
+    (hPP : step n 10 PP = .branch w0 L0 P)
+    (hP : step n 10 P = .branch w L R)
+    (hPPinv : OffInv n PP) (hpp : 0 < PP.F.p) (hqpp : 0 < PP.F.q)
+    (hBoxP : BoxAt n (postStrip n P))
+    (hWide : 11 ≤ L.w ∨ 11 ≤ R.h)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ)) :
+    (P.F.D : ℝ) ≤ (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (P.F.D : ℝ)) := by
+  rcases hWide with hL | hR
+  · have hn6 : 1000000 ≤ n := by
+      have h : (1000000 : ℝ) ≤ (n : ℝ) := by nlinarith [hBig]
+      exact_mod_cast h
+    have hI : OffInv n P :=
+      (step_branch_inv n 10 PP L0 P w0 hPP hPPinv hpp).2
+    have hFP := (step_branch_F n 10 PP L0 P w0 hPP).2
+    have hp : 0 < P.F.p := by
+      rw [hFP, Farey.rightChild_p]
+      exact lt_of_lt_of_le hpp PP.F.p_lt_D.le
+    have hCurv := left_head_curvature_of_right_parent
+      n PP L0 P L R w0 w hPP hP hI hp hn6 hL
+    exact curv_two_fifths_le_five_twelfths _ _
+      (Real.sqrt_nonneg _) hCurv
+  · exact right_head_curvature_of_right_parent
+      n PP L0 P L R w0 w hPP hP hPPinv hpp hqpp hBoxP hR hBig
+
 /-- **Curvature of a wide root**: `D = 4 s + 2 ≤ (2/5) t`. -/
 theorem rootDataWide_curvature (n : ℕ) (N0 : Node) (h : RootDataWide n N0) :
     (N0.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N0.F.D : ℝ)) := by
