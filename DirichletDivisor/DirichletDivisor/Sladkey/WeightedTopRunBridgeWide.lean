@@ -2146,7 +2146,8 @@ private theorem weightedRun_K_of_branchSurvival1560
     have hp1 : (1 : ℝ) ≤ (p : ℝ) := by
       exact_mod_cast (Nat.succ_le_of_lt hp)
     have hD1 : (1 : ℝ) ≤ D := le_trans hp1 hpDR
-    nlinarith
+    have hmul := mul_nonneg (sub_nonneg.mpr hp1) (sub_nonneg.mpr hD1)
+    nlinarith [hmul]
   have hK2 : (K : ℝ) ^ 2 ≤ 5 * (p : ℝ) * D := by
     nlinarith [hKsq]
   have hK4 : (K : ℝ) ^ 4 ≤
