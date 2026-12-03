@@ -1750,3 +1750,44 @@ no new Lean theorem has been claimed or added in this investigation.
   produce the selected-spine provider. The next integration task is to use
   this parent curvature when constructing the fresh child-head entry bounds,
   while preserving the zero-length/root distinctions in the HKA arguments.
+
+### Paired-spine head entries and fire-conditional zero-length HKA (pending rebuild, 2026-12-03)
+
+- Source commits after the last user-confirmed green head `54d4e5f`:
+  - `eeb2d6cdfebb4b707f48e87a57591bd3b5b54f8e`: branch-endpoint parent-curvature adapter.
+  - `43e6b8a081bdf6f5a9d7f371a32e0e4f185fa15d` and
+    `3b9c40478ef06b7bc6ebfb55a8088391c6339c26`: derive both source-head
+    epsilon/offset pairs from the stored root/non-root parent ancestry, including
+    the zero-left-length case where the left head's parent is identified with
+    the last strict right-spine node via injectivity of `Farey.rightChild`.
+  - `13f1239ece514d18978ee910da69868ae6654620`: adapter packaging the
+    ancestry-derived entry bounds into selected-spine data.
+  - `ff26a39c3552fa7c061ad2ec42aa01223da438a4` and
+    `c3377cbdaf8f82e5ac315624884c17255d90de6c`: conditional zero-length
+    HKA adapter and cast-syntax repair.
+- New theorem
+  `weightedRunSpinePaths_headEntryBounds_of_branch` supplies all four
+  selected-head epsilon/offset bounds from either `RootDataWide` or the
+  actual parent branch, using the weak 5/12 entry-curvature interface.
+- New theorem
+  `weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional`
+  removes the unnecessary unconditional zero-length inputs. If both spine
+  lengths are zero, the two head orientations force the current node to be a
+  wide root (otherwise its Farey coordinates would satisfy both `p < q`
+  and `q < p`), and the root's full HKA data handles the endpoint. If one
+  spine has length zero and the other is positive, the remaining small-head,
+  product, and (on the left) wide-child inputs are requested only under the
+  corresponding `FireCol` or `FireRow` condition.
+- These are still **adapter results, not the universal descendant provider**.
+  In particular, the outstanding conditional inputs are:
+  1. when `P.leftLength = 0 < P.rightLength` and `FireCol n N`, prove
+     `p_head ≤ t/10000`, `50 ≤ p_head*q_head`, and the genuine
+     `11 ≤ L.w ∨ 11 ≤ R.h` alternative for the current branch children;
+  2. when `P.rightLength = 0 < P.leftLength` and `FireRow n N`, prove
+     `q_head ≤ t/10000` and `50 ≤ q_head*p_head`.
+- Source file: `WeightedTopRunBridgeWide.lean`, current blob
+  `fe0c61b59e15a229924dbe093a9dad8d57bd3b10`; current main head at this
+  roadmap edit: `c3377cbdaf8f82e5ac315624884c17255d90de6c`.
+  All these source additions are pending a local `lake build`; no compile
+  result is claimed. The preceding user-confirmed green build remains
+  `54d4e5f053ee1720de1e4fc9748b44ce6a1266b2`.
