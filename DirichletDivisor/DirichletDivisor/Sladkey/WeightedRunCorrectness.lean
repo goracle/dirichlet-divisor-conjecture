@@ -2084,9 +2084,13 @@ theorem weightedRunCertificate_branch_of_spines
     (hRight : WeightedRunCertificate n C fuel R) :
     WeightedRunCertificate n C (fuel + 1) N := by
   have hGeom :=
-    weightedRegionSpec_branch_eq_children_of_spines
+    weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds
       n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
-      eL gL eR gwR hBoxLPost hBoxRPost hKL hAL hKR hAR
+      eL gL eR gwR hBoxLPost hBoxRPost
+      (fun _ j hj _ => hKL j hj)
+      (fun _ j hj _ => hAL j hj)
+      (fun _ j hj _ => hKR j hj)
+      (fun _ j hj _ => hAR j hj)
       u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hn
   exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
     u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
