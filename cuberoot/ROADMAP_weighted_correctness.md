@@ -575,3 +575,5 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   root-box projection. This also addresses the duplicate-namespace linter
   warnings previously reported around the root-tail and WP3 declarations.
   No theorem assumptions or proof content were changed; rebuild pending.
+
+- **Build confirmation (user, 2026-12-02):** `lake build` is green after `cbcc169`. The wide-bridge namespace consolidation and root-box helper deduplication are confirmed. The universal `WeightedRunNodeData` provider remains the WP1 blocker; the next work is to thread inherited mixed boundaries through recursion and separate leaf certification from branch geometry.
