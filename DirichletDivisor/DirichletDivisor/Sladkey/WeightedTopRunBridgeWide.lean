@@ -2205,7 +2205,9 @@ private theorem weightedRun_scale_ge_six_of_branchSurvival1560
   have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   have hDR : (p : ℝ) ≤ D := by exact_mod_cast hpD
   have hDsq : (p : ℝ) ^ 2 ≤ (D : ℝ) ^ 2 := by
-    nlinarith [mul_nonneg ((D : ℝ) - p) ((D : ℝ) + p)]
+    have hdiff : 0 ≤ (D : ℝ) - p := sub_nonneg.mpr hDR
+    have hsum : 0 ≤ (D : ℝ) + p := by positivity
+    nlinarith [mul_nonneg hdiff hsum]
   have hB3 : (1560 : ℝ) * (p : ℝ) ^ 3 ≤ n := by
     have hmul : 0 ≤ (1560 : ℝ) * (p : ℝ) *
         ((D : ℝ) ^ 2 - (p : ℝ) ^ 2) := by
