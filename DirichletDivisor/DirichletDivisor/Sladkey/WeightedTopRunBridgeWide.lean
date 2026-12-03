@@ -893,9 +893,12 @@ theorem weightedRunBranch_preStripMixedChildBoundaries_of_nodeData
   have hdim :=
     step_branch_split_strict_dimensions n C N L R w u4 v4 v5
       hstep hu4raw hV4 hV5
+  have hu4next_le : u4 + 1 ≤ P.w := by
+    exact le_trans (Nat.le_add_right (u4 + 1) v5)
+      (Nat.le_of_lt hdim.2)
   have hVmono :=
     weightedVfloor_antitone_of_OffInv_BoxAt n P u4 (u4 + 1)
-      (by omega) (by omega) (by omega) hpPost hInvPost hBoxPost
+      (by omega) hu4next_le (by omega) hpPost hInvPost hBoxPost
   have hV4Int : P.Vfloor n u4 = (v4 : ℤ) := by
     change (P.Vfloor n u4).toNat = v4 at hV4
     omega
