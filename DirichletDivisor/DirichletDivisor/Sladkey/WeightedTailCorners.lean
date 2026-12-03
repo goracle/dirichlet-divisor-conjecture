@@ -62,6 +62,42 @@ theorem rootLoop_bottomRight_H
   push_cast
   ring
 
+/--
+The top-left corner after the column shift is the point with original
+coordinates `(2, h)`.  This is the geometric form consumed by the T3
+integer dispatcher.
+-/
+theorem rootLoop_topLeft_H_shifted
+    (n s : ℕ) (hn16 : 16 ≤ n) (hs : 1 ≤ s)
+    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n)) :
+    (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)).H 2 (rootLoopH n s) =
+      ((rootLoopY5 n s : ℤ) - 2 * (s : ℤ)) *
+        ((Nat.sqrt (n / (s + 1)) : ℤ) + 3) := by
+  obtain ⟨_, hH⟩ := rootLoopSignedDimensions_of_emitted n s hn16 hs hsR
+  rw [mkRoot_H_xy, hH]
+  simp only [rootLoopC1, rootLoopC2]
+  push_cast
+  ring
+
+/--
+The bottom-right corner after the row shift is the point with original
+coordinates `(w, 2)`.  This is the geometric form consumed by the T1
+integer dispatcher.
+-/
+theorem rootLoop_bottomRight_H_shifted
+    (n s : ℕ) (hn16 : 16 ≤ n) (hs : 1 ≤ s)
+    (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n)) :
+    (mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s)).H (rootLoopW n s) 2 =
+      ((rootLoopY2 n s : ℤ) + 2 * ((s : ℤ) + 1)) *
+        ((rootLoopX2 n s : ℤ) - 2) := by
+  obtain ⟨hW, _⟩ := rootLoopSignedDimensions_of_emitted n s hn16 hs hsR
+  rw [mkRoot_H_xy, hW]
+  simp only [rootLoopC1, rootLoopC2]
+  push_cast
+  ring
+
 /-- Column-strip shift: moving the top-left corner one column right. -/
 theorem mkRoot_H_xy_colShift (s w h c1 c2 v : ℕ) :
     (mkRoot s w h c1 c2).H 2 v =
