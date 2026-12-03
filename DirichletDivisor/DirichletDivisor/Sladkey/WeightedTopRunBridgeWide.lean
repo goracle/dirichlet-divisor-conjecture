@@ -135,22 +135,22 @@ structure WeightedRunSelectedSpineData (n C : ℕ) (N : Node)
   rightEps : eps2 n (P.rightNodes 0) ≤ 13 / 2
   rightOffset : -3 < gwOf n (P.rightNodes 0)
   leftHKA :
-    (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ) →
-      (∀ j, j ≤ P.leftLength →
+    FireCol n N →
+      (∀ j, j ≤ P.leftLength → FireCol n (P.leftNodes j) →
         ((P.leftNodes j).F.K : ℝ) ≤
           (2 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n))) ∧
-      (∀ j, j ≤ P.leftLength →
+      (∀ j, j ≤ P.leftLength → FireCol n (P.leftNodes j) →
         3 + (j : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
             ((P.leftNodes j).F.p : ℝ)))
   rightHKA :
-    N.H N.w 1 ≤ (n : ℤ) →
-      (∀ j, j ≤ P.rightLength →
+    FireRow n N →
+      (∀ j, j ≤ P.rightLength → FireRow n (P.rightNodes j) →
         ((P.rightNodes j).F.K : ℝ) ≤
           (2 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
-      (∀ j, j ≤ P.rightLength →
+      (∀ j, j ≤ P.rightLength → FireRow n (P.rightNodes j) →
         3 + (j : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
             ((P.rightNodes j).F.q : ℝ)))
@@ -1542,10 +1542,11 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
             (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
         · have hSelected :=
             hData N hL hR ⟨w, L, R, hs⟩ (Or.inr hColumn)
-          have hHKA := hSelected.leftHKA hColumn
-          exact weightedRun_postStripTopCorner_of_leftSpine
+          have hFireColumn : FireCol n N := hColumn
+          have hHKA := hSelected.leftHKA hFireColumn
+          exact weightedRun_postStripTopCorner_of_leftSpine_fireBounds
             n N P.leftNodes P.leftLength P.leftIndex
-            P.leftSpine P.leftNode_eq P.leftIndex_le
+            P.leftSpine P.leftNode_eq P.leftIndex_le hFireColumn
             hSelected.leftEps hSelected.leftOffset hBoxes.1
             hHKA.1 hHKA.2 hn
         · exact weightedPostStrip_topOutside_of_noColumnStrip n N hColumn
@@ -1554,10 +1555,11 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
         by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
         · have hSelected :=
             hData N hL hR ⟨w, L, R, hs⟩ (Or.inl hRow)
-          have hHKA := hSelected.rightHKA hRow
-          exact weightedRun_postStripRightCorner_of_rightSpine
+          have hFireRow : FireRow n N := hRow
+          have hHKA := hSelected.rightHKA hFireRow
+          exact weightedRun_postStripRightCorner_of_rightSpine_fireBounds
             n N P.rightNodes P.rightLength P.rightIndex
-            P.rightSpine P.rightNode_eq P.rightIndex_le
+            P.rightSpine P.rightNode_eq P.rightIndex_le hFireRow
             hSelected.rightEps hSelected.rightOffset hBoxes.2
             hHKA.1 hHKA.2 hn
         · exact weightedPostStrip_rightOutside_of_noRowStrip n N
