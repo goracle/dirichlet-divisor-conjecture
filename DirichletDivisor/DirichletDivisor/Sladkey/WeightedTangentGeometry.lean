@@ -1428,6 +1428,41 @@ theorem weightedRegionSpec_branch_eq_children_of_tangent_and_strip_bounds
 
 
 
+/-- If the second (column) strip does not fire, the post-strip top edge is
+already outside the region. -/
+theorem weightedPostStrip_topOutside_of_noColumnStrip
+    (n : ℕ) (N : Node)
+    (hNoColumn :
+      ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)) :
+    (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
+  have hP : postStrip n N = strip1 n N := by
+    simp [postStrip, strip2, hNoColumn]
+  rw [hP]
+  exact lt_of_not_ge hNoColumn
+
+/-- If the first (row) strip does not fire, the post-strip right edge is
+unchanged by the later column strip and is already outside the region. -/
+theorem weightedPostStrip_rightOutside_of_noRowStrip
+    (n : ℕ) (N : Node) (hw : 1 ≤ N.w)
+    (hNoRow : ¬ N.H N.w 1 ≤ (n : ℤ)) :
+    (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 := by
+  have hN1 : strip1 n N = N := by
+    simp [strip1, hNoRow]
+  have hw1 : 1 ≤ (strip1 n N).w := by
+    rw [hN1]
+    exact hw
+  have hEdge :
+      (postStrip n N).H (postStrip n N).w 1 = N.H N.w 1 := by
+    calc
+      (postStrip n N).H (postStrip n N).w 1 =
+          (strip2 n (strip1 n N)).H (strip2 n (strip1 n N)).w 1 := rfl
+      _ = (strip1 n N).H (strip1 n N).w 1 :=
+        strip2_rightEdge_H n (strip1 n N) hw1
+      _ = N.H N.w 1 := by rw [hN1]
+  rw [hEdge]
+  exact lt_of_not_ge hNoRow
+
+
 /--
 Assemble exact branch correctness from a node's left- and right-spine
 certificates. The left spine controls the column-strip boundary and
@@ -1687,9 +1722,13 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
   have hgwR : -3 < gwOf n (NR 0) := by
     rw [hNR0]
     exact hEntryR.2
-  exact weightedRegionSpec_branch_eq_children_of_spines
+  exact weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds
     n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
-    heL hgL heR hgwR hBoxLPost hBoxRPost hKL hAL hKR hAR
+    heL hgL heR hgwR hBoxLPost hBoxRPost
+    (fun _ j hj _ => hKL j hj)
+    (fun _ j hj _ => hAL j hj)
+    (fun _ j hj _ => hKR j hj)
+    (fun _ j hj _ => hAR j hj)
     u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hn
 
 
@@ -2085,41 +2124,6 @@ theorem rightSpine_branch_height_ge_11
     obtain ⟨w, L, R, hs⟩ := hEnd
     exact (step_branch_dims_ge_11 n (N m) w L R hs).2
 
-
-
-/-- If the second (column) strip does not fire, the post-strip top edge is
-already outside the region. -/
-theorem weightedPostStrip_topOutside_of_noColumnStrip
-    (n : ℕ) (N : Node)
-    (hNoColumn :
-      ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)) :
-    (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
-  have hP : postStrip n N = strip1 n N := by
-    simp [postStrip, strip2, hNoColumn]
-  rw [hP]
-  exact lt_of_not_ge hNoColumn
-
-/-- If the first (row) strip does not fire, the post-strip right edge is
-unchanged by the later column strip and is already outside the region. -/
-theorem weightedPostStrip_rightOutside_of_noRowStrip
-    (n : ℕ) (N : Node) (hw : 1 ≤ N.w)
-    (hNoRow : ¬ N.H N.w 1 ≤ (n : ℤ)) :
-    (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 := by
-  have hN1 : strip1 n N = N := by
-    simp [strip1, hNoRow]
-  have hw1 : 1 ≤ (strip1 n N).w := by
-    rw [hN1]
-    exact hw
-  have hEdge :
-      (postStrip n N).H (postStrip n N).w 1 = N.H N.w 1 := by
-    calc
-      (postStrip n N).H (postStrip n N).w 1 =
-          (strip2 n (strip1 n N)).H (strip2 n (strip1 n N)).w 1 := rfl
-      _ = (strip1 n N).H (strip1 n N).w 1 :=
-        strip2_rightEdge_H n (strip1 n N) hw1
-      _ = N.H N.w 1 := by rw [hN1]
-  rw [hEdge]
-  exact lt_of_not_ge hNoRow
 
 
 
