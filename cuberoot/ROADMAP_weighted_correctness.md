@@ -1892,3 +1892,25 @@ no new Lean theorem has been claimed or added in this investigation.
   The source extension is pending a new local `lake build`; the last
   user-confirmed green build is still
   `63d6881763e6b549ecb69c01388fb725a10972dd`.
+### Weaken the zero-spine HKA scale to one tenth (pending rebuild, 2026-12-03)
+
+- Source commit `3dc61ef8faac4f43d69eb3809af0a0e7a8404caf` weakens the
+  private endpoint lemma `weightedRun_zeroSpineHKA_of_smallLargeAxis`
+  from `x ≤ t/10000` to `x ≤ t/10`, where `x` is the larger Farey
+  coordinate at a zero-length head.
+- The K estimate uses `K^2 = 4xy+1` and `y≤x` to get `K^4≤25x^4`.
+  The weaker scale gives `x^3≤n/1000`; since `1/1000≤16/15625`,
+  this still implies the needed fourth-power bound for the coefficient
+  `2/5`. For depth, `1000 x^3≤n` yields
+  `(4x)^4≤xn`, hence the nested square root is at least `4x` and the
+  depth ratio exceeds 3. This is a proved weakening of the helper's
+  hypothesis, not a proof of the remaining scalar bounds from strip fire.
+- Accordingly, the conditional selected-spine adapter now asks only for
+  `p_head≤t/10` in the one-sided zero-left case, and `q_head≤t/10`
+  in the one-sided zero-right case. The root and both-zero cases are
+  unchanged; the product and wide-child inputs remain eliminated from
+  this adapter.
+- Current source blob: `da17c7ad44dfde34373bae23c96af4524d1ed4d9`;
+  current main head: `3dc61ef8faac4f43d69eb3809af0a0e7a8404caf`.
+  The change is pending a new local `lake build`. The most recent
+  user-confirmed green head remains `63d6881763e6b549ecb69c01388fb725a10972dd`.
