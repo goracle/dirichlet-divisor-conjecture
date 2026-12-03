@@ -1030,5 +1030,65 @@ theorem weightedRunSpinePaths_rightInteriorCurvature
     (hBoxes j (by omega)) (hWide j hj1 hjlt) hBig
 
 
+
+/-- The non-root left-spine head has standard curvature as soon as the
+first left child is an interior-wide node. Root heads need no such condition. -/
+theorem weightedRunSpinePaths_leftHeadCurvature_of_twoSteps
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (hLength : 2 ≤ P.leftLength) :
+    ((P.leftNodes 0).F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt
+        ((n : ℝ) / (P.leftNodes 0).F.D) := by
+  rcases P.leftHead with hRoot | ⟨PP, L0, w0, hPP, hPPinv, hpp, hqpp, hD, hBox⟩
+  · exact rootDataWide_curvature n (P.leftNodes 0) hRoot
+  · have hPP' : step n 10 PP =
+        .branch w0 L0 (P.leftNodes 0) := by
+      simpa [hC] using hPP
+    have hCurrent := P.leftStep 0 (by omega)
+    have hCurrent' :
+        step n 10 (P.leftNodes 0) =
+          .branch (P.leftWeights 0)
+            (P.leftNodes 1) (P.leftSiblings 0) := by
+      simpa [hC] using hCurrent
+    have hWide : 11 ≤ (P.leftNodes 1).w :=
+      P.leftWide 1 (by omega) (by omega)
+    exact left_head_curvature_of_right_parent n PP L0
+      (P.leftNodes 0) (P.leftNodes 1) (P.leftSiblings 0)
+      w0 (P.leftWeights 0) hPP' hCurrent' hPPinv hpp hn6 hWide
+
+/-- The right-spine interior adapter needs a wide child only at its final
+edge: all earlier edges have an interior-wide right child by construction. -/
+theorem weightedRunSpinePaths_rightInteriorCurvature_of_lastWide
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBoxes : ∀ j, j ≤ P.rightLength →
+      BoxAt n (postStrip n (P.rightNodes j)))
+    (hLast : 1 < P.rightLength →
+      (11 ≤ (P.rightSiblings (P.rightLength - 1)).w ∨
+        11 ≤ (P.rightNodes P.rightLength).h)) :
+    ∀ j, 1 ≤ j → j < P.rightLength →
+      ((P.rightNodes j).F.D : ℝ) ≤
+        (5 / 12 : ℝ) * Real.sqrt
+          ((n : ℝ) / (P.rightNodes j).F.D) := by
+  have hWide : ∀ j, 1 ≤ j → j < P.rightLength →
+      11 ≤ (P.rightSiblings j).w ∨
+        11 ≤ (P.rightNodes (j + 1)).h := by
+    intro j hj1 hjlt
+    by_cases hnext : j + 1 < P.rightLength
+    · exact Or.inr (P.rightWide (j + 1) (by omega) hnext)
+    · have hEq : j + 1 = P.rightLength := by omega
+      have hLen : 1 < P.rightLength := by omega
+      have hLast' := hLast hLen
+      rcases hLast' with hSibling | hEndpoint
+      · have hj : j = P.rightLength - 1 := by omega
+        rw [hj]
+        exact Or.inl hSibling
+      · rw [hEq]
+        exact Or.inr hEndpoint
+  exact weightedRunSpinePaths_rightInteriorCurvature
+    n C N P hC hBig hBoxes hWide
+
+
 end Sladkey
 end DirichletDivisor
