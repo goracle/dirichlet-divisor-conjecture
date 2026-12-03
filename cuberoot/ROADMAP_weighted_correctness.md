@@ -288,12 +288,12 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   (D_j le (5/12)\sqrt{n/D_j}). Cubing gives the (25/144) coefficient accepted by
   `hK_core`. Older stronger lemmas remain unchanged. These declarations were included in the user's subsequent green build.
 
-- **Box infrastructure clarification:** `Box2''` is asymmetric in exactly the needed way:
+- **Box infrastructure:** `Box2''` is asymmetric in the required way:
   `Kind.left` supplies `BoxAt'`, and `Kind.right` supplies `BoxAt`.
-  `box2''_post_wide` derives these from the corresponding wide contexts, and
-  `treeSpan3_ind_wide` propagates them through the full tree. This should cover interior
-  shifted left/right spine entries; the endpoint leaf and head-shift bookkeeping still needs
-  integration into the weighted spine-data structure.
+  `box2''_post_wide` and `treeSpan3_ind_wide` prove these along the recursion tree.
+  The newer `weightedRunSpinePaths_boxFamilies` adapter converts the head and interior
+  lineage facts to the precise per-spine post-strip box fields; commits `9967774` /
+  `3c21757` additionally transport the non-root left-head parent box through recursion.
 
 - Latest confirmed build: the user reported `lake build` green after commit `b759d15`
   (Allow five-twelfths curvature in spine survival HKA). This confirms the paired paths,
