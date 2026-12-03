@@ -1914,3 +1914,42 @@ no new Lean theorem has been claimed or added in this investigation.
   current main head: `3dc61ef8faac4f43d69eb3809af0a0e7a8404caf`.
   The change is pending a new local `lake build`. The most recent
   user-confirmed green head remains `63d6881763e6b549ecb69c01388fb725a10972dd`.
+### Split zero-spine HKA using opposite-spine mixed survival (pending rebuild, 2026-12-03)
+
+- Further source work replaces the monolithic zero-spine endpoint HKA lemma
+  with two independent estimates in `WeightedTopRunBridgeWide.lean`.
+- In the one-sided zero-left case, the endpoint is the final right child on
+  the positive right spine. Its final parent edge and
+  `weightedRunSpinePaths_rightBranchChildBounds` give
+  `1560 * q_head * p_head^2 ≤ n`. In the mirror zero-right case, the final
+  left-spine edge gives `1560 * p_head * q_head^2 ≤ n`.
+- The new private theorem `weightedRun_zeroSpineK_of_mixedSurvival` uses
+  that mixed bound, the orientation `y≤x`, and `K^2=4xy+1` to prove the
+  K half of HKA directly by fourth powers. The endpoint K estimate no
+  longer depends on the small-axis hypothesis or on the old product-50
+  side condition.
+- The separate `weightedRun_zeroSpineDepth_of_smallAxis` proves only the
+  depth half from `x≤t/10`. The conditional adapter now obtains K from the
+  last edge of the opposite spine and uses the remaining scalar input
+  solely for depth. The root cases continue to use
+  `mkRoot_weightedHKA_wide`; the both-zero case is unchanged.
+- This is a proof decomposition, not a closure of the residual. WP1 still
+  requires deriving, under the corresponding fire condition,
+  `p_head≤t/10` for a zero-left spine and `q_head≤t/10` for a zero-right
+  spine. The opposite-spine mixed estimate alone does not imply either
+  scalar depth bound.
+- Source commits:
+  - `a29d03a076c6a40e6136d84ac0aa924b1b651936`: introduce separate K and
+    depth lemmas.
+  - `8d273b865821eb551029b049620c5ea86eb09875`: apply opposite-spine
+    final-edge survival bounds in both asymmetric endpoint cases.
+  - `91b146242854e992d005862a0d055850b17fb8f1` and
+    `8d824af34303e4c302f229423362bc7376f52c1f`: positivity and doc fixes.
+  - `fe7220a74b1d9f6d6444a1aff8726cc55afb1424`: remove an unused
+    depth-lemma parameter.
+- Current source blob: `aef7167b0674d0a34746b23d37b40824c79643a4`;
+  current main head before this roadmap entry:
+  `fe7220a74b1d9f6d6444a1aff8726cc55afb1424`.
+  The source changes are pending a new local `lake build`; no CI run or
+  status check is available. The last user-confirmed green head remains
+  `63d6881763e6b549ecb69c01388fb725a10972dd`.
