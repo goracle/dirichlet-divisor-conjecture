@@ -2191,11 +2191,24 @@ theorem weightedRunSpinePaths_branchCurvature_of_childBranch
       have hBoxN : BoxAt n (postStrip n N) := by
         have h := hBoxes.2 P.rightLength le_rfl
         simpa [hEnd] using h
+      have hpHead : 0 < (P.rightNodes 0).F.p := by
+        rcases P.rightHead with hRoot |
+            ⟨PP, R0, w0, hP, hPI, hpp, hqpp, hD⟩
+        · exact (rootDataWide_basic n (P.rightNodes 0) hRoot).2.1
+        · have hP' : step n 10 PP =
+              .branch w0 (P.rightNodes 0) R0 := by
+            simpa [hC] using hP
+          have hF := (step_branch_F n 10 PP (P.rightNodes 0) R0 w0 hP').1
+          rw [hF, Farey.leftChild_p]
+          exact hpp
+      have hpParent : 0 < (P.rightNodes i).F.p :=
+        lt_of_lt_of_le hpHead
+          (right_p_ge n P.rightNodes P.rightSpine i (by omega))
       exact right_parent_curvature_of_wide_child n
         (P.rightNodes i) (P.rightSiblings i) N L R
         (P.rightWeights i) k hParentStep hNBranch
         (P.rightSpine.inv i (by omega))
-        (P.rightSpine.hp i (by omega))
+        hpParent
         (P.rightSpine.hq i (by omega))
         hBoxN hWideChild hBig
     · have hRightZero : P.rightLength = 0 := by omega
@@ -2227,7 +2240,21 @@ private theorem weightedRun_farey_rightChild_injective {F G : Farey}
     simpa [Farey.rightChild] using congrArg Farey.a2 h
   have hb2 : F.b2 = G.b2 := by
     simpa [Farey.rightChild] using congrArg Farey.b2 h
-  ext <;> omega
+  have ha1' : F.a1 = G.a1 := by omega
+  have hb1' : F.b1 = G.b1 := by omega
+  cases F with
+  | mk a1 b1 a2 b2 hF =>
+    cases G with
+    | mk c1 d1 c2 d2 hG =>
+      have h₁ : a1 = c1 := by simpa using ha1'
+      have h₂ : b1 = d1 := by simpa using hb1'
+      have h₃ : a2 = c2 := by simpa using ha2
+      have h₄ : b2 = d2 := by simpa using hb2
+      subst c1
+      subst d1
+      subst c2
+      subst d2
+      rfl
 
 /--
 If a child determinant has the 5/12 curvature bound, its parent determinant
@@ -2258,6 +2285,30 @@ private theorem weightedRun_parentCurvature_of_childD
       mul_le_mul_of_nonneg_left hsqrt (by norm_num)
 
 /--
+The root epsilon and offset bounds, stated directly on the root node. This
+keeps entry arguments independent of projections from the noncomputable
+root-spine data constructor.
+-/
+private theorem weightedRun_rootDataWide_headEntries
+    (n : ℕ) (N : Node) (hRoot : RootDataWide n N) :
+    (eps1 n N ≤ 13 / 2 ∧ -3 < gOf n N) ∧
+      (eps2 n N ≤ 13 / 2 ∧ -3 < gwOf n N) := by
+  obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t,
+    hs, ht, ht3, hst, hX2, hX2pos, hY2, hY5, hC1, hC2,
+    hW, hH, hw0, hh0, hsn, hN⟩ := hRoot
+  subst N
+  have he1 := root_eps1_le_of_rootSizeRootBox
+    n s w0 h c1 c2 Y5 hs hsn hY5 hC1
+  have hg1 := root_g_gt n s w0 h c1 c2 Y5 X2 Y2
+    hs hY5 hH hC2
+  have he2 := root_eps2_le_of_rootSizeRootBox
+    n s w0 h c1 c2 X2 Y2 hs hsn hX2 hX2pos hY2 hC2
+  have hg2 := root_gw_gt n s w0 h c1 c2 Y5 X2 Y2
+    hs hX2 hX2pos hY2 hC1 hW
+  exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+
+
+/--
 Entry epsilon and offset bounds for both selected source-spine heads at a
 branch. Root heads use the root entry estimates. A non-root right-child head
 uses its own head curvature when its left spine is nonempty; if that spine is
@@ -2278,9 +2329,8 @@ theorem weightedRunSpinePaths_headEntryBounds_of_branch
       -3 < gOf n (P.leftNodes 0) := by
     rcases P.leftHead with hRoot |
         ⟨PP, L0, w0, hPP, hPInv, hPp, hPq, hPD, hPBox⟩
-    · let d := weightedRunNodeData_of_rootDataWide n C
-        (P.leftNodes 0) hRoot
-      exact ⟨d.spines.leftEps, d.spines.leftOffset⟩
+    · exact
+        (weightedRun_rootDataWide_headEntries n (P.leftNodes 0) hRoot).1
     · by_cases hLeftPos : 0 < P.leftLength
       · have hHeadCurvature :=
           weightedRunSpinePaths_leftHeadCurvature_of_branch
@@ -2410,10 +2460,9 @@ theorem weightedRunSpinePaths_headEntryBounds_of_branch
               ⟨QQ, R0, w1, hQQ, hQInv, hQp, hQq, hQD⟩
           · have hRootN : RootDataWide n N := by
               simpa [hRightEnd] using hRightRoot
-            let d := weightedRunNodeData_of_rootDataWide n C N hRootN
-            have hEntry : eps1 n N ≤ 13 / 2 ∧
-                -3 < gOf n N :=
-              ⟨d.spines.leftEps, d.spines.leftOffset⟩
+            have hEntry :
+                eps1 n N ≤ 13 / 2 ∧ -3 < gOf n N :=
+              (weightedRun_rootDataWide_headEntries n N hRootN).1
             simpa [hLeftEnd] using hEntry
           · have hRightFarey : N.F = QQ.F.leftChild := by
               have hF :=
@@ -2434,9 +2483,8 @@ theorem weightedRunSpinePaths_headEntryBounds_of_branch
       -3 < gwOf n (P.rightNodes 0) := by
     rcases P.rightHead with hRoot |
         ⟨PP, R0, w0, hPP, hPInv, hPp, hPq, hPD⟩
-    · let d := weightedRunNodeData_of_rootDataWide n C
-        (P.rightNodes 0) hRoot
-      exact ⟨d.spines.rightEps, d.spines.rightOffset⟩
+    · exact
+        (weightedRun_rootDataWide_headEntries n (P.rightNodes 0) hRoot).2
     · have hHeadBranch :
           ∃ k L R, step n 10 (P.rightNodes 0) = .branch k L R := by
         by_cases hRightPos : 0 < P.rightLength
@@ -3667,8 +3715,10 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
       · have hRightZero : P.rightLength = 0 := by omega
         have hRoot := hRootZero hLeftZero hRightZero
         let d := weightedRunNodeData_of_rootDataWide n C N hRoot
-        have hDLeftLength : d.spines.leftLength = 0 := by rfl
-        have hDLeftIndex : d.spines.leftIndex = 0 := by omega
+        have hDLeftLength : d.spines.leftLength = 0 := by
+          simp [d, weightedRunNodeData_of_rootDataWide]
+        have hDLeftIndex : d.spines.leftIndex = 0 := by
+          simp [d, weightedRunNodeData_of_rootDataWide]
         have hDLeftNode : d.spines.leftNodes 0 = N := by
           have h := d.spines.leftNode_eq
           rw [hDLeftIndex] at h
@@ -3729,8 +3779,10 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
       · have hLeftZero : P.leftLength = 0 := by omega
         have hRoot := hRootZero hLeftZero hRightZero
         let d := weightedRunNodeData_of_rootDataWide n C N hRoot
-        have hDRightLength : d.spines.rightLength = 0 := by rfl
-        have hDRightIndex : d.spines.rightIndex = 0 := by omega
+        have hDRightLength : d.spines.rightLength = 0 := by
+          simp [d, weightedRunNodeData_of_rootDataWide]
+        have hDRightIndex : d.spines.rightIndex = 0 := by
+          simp [d, weightedRunNodeData_of_rootDataWide]
         have hDRightNode : d.spines.rightNodes 0 = N := by
           have h := d.spines.rightNode_eq
           rw [hDRightIndex] at h
@@ -3757,8 +3809,14 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
       leftOffset := hEntry.1.2
       rightEps := hEntry.2.1
       rightOffset := hEntry.2.2
-      leftHKA := hLeftHKA
-      rightHKA := hRightHKA }
+      leftHKA := by
+        intro hFire
+        obtain ⟨hK, hA⟩ := hLeftHKA hFire
+        exact ⟨fun j hj _ => hK j hj, fun j hj _ => hA j hj⟩
+      rightHKA := by
+        intro hFire
+        obtain ⟨hK, hA⟩ := hRightHKA hFire
+        exact ⟨fun j hj _ => hK j hj, fun j hj _ => hA j hj⟩ }
 
 
 /--
