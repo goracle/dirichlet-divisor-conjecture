@@ -41,17 +41,15 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
   data for the full `RootDataWide` range, with zero-length source spines.
 - `rootDataWide_dimension_sum_le_sqrt` in `WeightedTopRunBridge.lean` provides the wide root's
   square-root fuel budget.
-- **Wide certificate framework:** `lctxWideG_D` and `rctxWideG_D` propagate `6 ≤ D` along
-  source contexts; `weightedRunCertificate_of_spineDataWideG` is the wide analogue of the narrow
-  certificate induction; `weightedRunCertificate_of_rootDataWide_spineData` wraps it at a
-  `RootDataWide` root. The user reported a green build after the declaration-order fix in
-  commit `1db31d1`.
-- **New weak entry interface (latest commits, pending build):** `rightStart_offsetBounds` isolates
-  the right-child offset identity without curvature. `rightStart_weightedEntryBounds` and
-  `leftStart_weightedEntryBounds` now ask only for
-  `D ≤ (5/12) * sqrt(n/D)`, using `eps1_child2_le_six` / `eps2_child1_le_six` and the direct
-  left-child offset range. The three `WeightedTangentGeometry` parent/spine/tree adapters now
-  consume this weaker curvature instead of the former `25*D ≤ sqrt(n/D)` requirement.
+- **Wide certificate framework (build-confirmed):** `lctxWideG_D` and `rctxWideG_D` propagate
+  `6 ≤ D` along source contexts; `weightedRunCertificate_of_spineDataWideG` is the wide analogue
+  of the narrow certificate induction; `weightedRunCertificate_of_rootDataWide_spineData` wraps
+  it at a `RootDataWide` root. The user confirmed a green build after the subsequent fixes.
+- **New weak entry interface (build-confirmed):** `rightStart_offsetBounds` isolates the
+  right-child offset identity without curvature. `rightStart_weightedEntryBounds` and
+  `leftStart_weightedEntryBounds` ask only for `D ≤ (5/12) * sqrt(n/D)`, using
+  `eps1_child2_le_six` / `eps2_child1_le_six` and the direct left-child offset range. The three
+  `WeightedTangentGeometry` parent/spine/tree adapters consume this weaker curvature.
 
 ### Not done (this is the work)
 `hstep` is not discharged. Root-only wide node data already exists in
@@ -91,11 +89,13 @@ Deliverables (names are suggestions):
 How to attack deliverable 2.
 - Entry bounds at spine heads: `mkRoot_weightedEntryBounds`, `leftStart_weightedEntryBounds`,
   `rightStart_weightedEntryBounds` (`WeightedSpineEntryBounds.lean`, `WeightedTopRunBridge.lean`).
-- K/depth bounds along a spine: `SurvSpineHKA.lean` has the exact required coefficient `4/5` in
-  `left_hKA_entry_cross_survival` / `right_hKA_entry_cross_survival`, using the **parent-only**
-  conditions `25 * D_j^3 < 4*n` for every `j < m`. In contrast, `DLSpine.lean`'s endpoint route
-  `dl_left/right_spine_hKA_of_two_generation_entry` returns `92/100`, which is too weak for the
-  `4/5` depth field in `WeightedRunSpineData`.
+- K/depth bounds along a spine: `SurvSpineHKA.lean` has exact coefficient `4/5` in its cross-survival lemmas. The original
+  versions assumed parent curvature `D_j ≤ (2/5)√(n/D_j)` (equivalently the stricter
+  `25 D_j^3 < 4n`). The new `*_five_twelfths` variants use only
+  `D_j ≤ (5/12)√(n/D_j)`: cubing gives the exact `25/144` bound already accepted by
+  `hK_core`. This is important for right-spine parents, where the geometric theorem naturally
+  gives `5/12`, not `2/5`. In contrast, `DLSpine.lean`'s general endpoint route returns `92/100`,
+  still too weak for the `4/5` depth field.
 - Exact open inequalities for a non-root chain head and its spine:
   (a) when a head is a child of parent P, derive the entry-compatible curvature
   `(P.F.D : ℝ) ≤ (5/12) * sqrt ((n : ℝ) / (P.F.D : ℝ))`, now required by the
@@ -104,8 +104,10 @@ How to attack deliverable 2.
   `RightHeadWideG` assumptions still only give `P.F.D ≥ 6`;
   (b) for a chosen chain `N 0,...,N m`, derive the survival-crossing hypotheses
   `((N 0).F.p : ℝ) ≤ t/10000` (left) or `((N 0).F.q : ℝ) ≤ t/10000` (right), the
-  entry product `50 ≤ p₀q₀`, the endpoint cube bound `q₀^3 ≤ (4/25)n` (left) /
-  `p₀^3 ≤ (4/25)n` (right), and `∀ j < m, 25 * (N j).F.D^3 < 4*n`.
+  entry product `50 ≤ p₀q₀`, the endpoint cube bound `q₀^3 ≤ (25/144)n` (left) /
+  `p₀^3 ≤ (25/144)n` (right), and parent curvature
+  `∀ j < m, D_j ≤ (5/12)√(n/D_j)`. The previous `4/25`/`2/5` parent restriction is
+  stronger than needed for the weighted HKA estimates.
   The wide root itself is now handled separately by `mkRoot_weightedHKA_wide`, so these
   conditions concern non-root heads or positive-length root spines.
 - Check whether branch dimensions `w,h ≥ 11` imply (a) and the parent-only curvature
@@ -272,7 +274,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   This replaces the previous finite numerical scan with a uniform arithmetic argument.
   The WeightedTangentGeometry adapters from_parent, and_lineageBounds, and of_treeSpines
   now carry the 5/12 interface, so this weaker curvature reaches the weighted branch geometry.
-  Both code updates await the next lake build.
+  Both code updates were subsequently included in the user's green build.
 
 - **Still open after this curvature case:** the universal provider
   weightedRunNodeData_of_ctxWide must extract the needed head curvature and the
@@ -287,3 +289,21 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `WeightedRightBlockBand.lean` (`right_block_kappa_band`, block inequality for `270 q ≤ D`, via the rationalization
   `E·Q = 3p − q − K`) plus `right_child_B`, so `hBig` is only used for `n ≥ 10⁶`. Also fixed: `hg` needs
   `eps1 + (if FireCol then 1 else 0)`, `hn` ordering, `right_child_B` `q·` factor and Nat cast.
+
+- WP1 survival-HKA curvature alignment (ChatGPT, pending build): SurvSpineHKA.lean now adds
+  left_hKA_entry_cross_survival_five_twelfths and
+  right_hKA_entry_cross_survival_five_twelfths. They retain the exact 4/5 depth output and
+  the same entry bounds (p₀ or q₀ small, product at least 50, opposite initial cube at most
+  25n/144), but weaken every parent-curvature requirement to
+  D_j ≤ (5/12)√(n/D_j). This is precisely the curvature delivered by the right-of-right
+  parent theorem, and cubing it gives the 25/144 coefficient consumed by hK_core. The older
+  stricter lemmas remain available to avoid breaking existing callers. The declarations are
+  pending the next user lake build.
+
+- Latest build checkpoint: the user confirmed lake build is green after commit
+  4b7e082 (Extract paired wide-context source spines). That commit adds
+  WeightedRunSpinePaths, weightedRunSpinePaths_of_ctxWideG,
+  weightedRunSpinePaths_invariantCore, and weightedRunInvariant_of_spinePaths.
+  It establishes paired paths and base invariants, but does not yet supply the analytic
+  WeightedRunSpineData fields. WP3 is now build-confirmed; WP2 remains corner-bound work.
+
