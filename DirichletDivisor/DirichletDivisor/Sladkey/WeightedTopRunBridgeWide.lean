@@ -1478,6 +1478,120 @@ theorem weightedRunSpinePaths_branchEndpointGeometry
 
 
 /--
+The left half of branch-endpoint HKA assembly.  It packages only the
+left-spine entry data; no hypothesis about the right-spine head is requested.
+-/
+theorem weightedRunSpinePaths_branchEndpointLeftHKA
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (t : ℝ) (hC : C = 10) (hn : 0 < n)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hHeadP : ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
+    (hHeadProduct :
+      50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ))
+    (hHeadQCube0 : P.leftLength = 0 →
+      ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
+    (∀ j, j ≤ P.leftLength →
+      ((P.leftNodes j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n))) ∧
+    (∀ j, j ≤ P.leftLength →
+      3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
+            ((P.leftNodes j).F.p : ℝ))) := by
+  have hGeo :=
+    weightedRunSpinePaths_branchEndpointGeometry
+      n C N P hC hn6 hBig hBranch
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hHeadQCube :
+      ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
+    by_cases hLen : P.leftLength = 0
+    · exact hHeadQCube0 hLen
+    · have hLenPos : 0 < P.leftLength := by omega
+      have hHeadCurv := hGeo.2.2.1 0 (by omega)
+      have hHeadDpos : 0 < ((P.leftNodes 0).F.D : ℝ) := by
+        have hp := P.leftSpine.hp 0 (by omega)
+        have hDnat : 0 < (P.leftNodes 0).F.D :=
+          lt_of_lt_of_le hp (P.leftNodes 0).F.p_lt_D.le
+        exact_mod_cast hDnat
+      have hCubeD := cube_of_hk _ _ _ hHeadDpos hnR hHeadCurv
+      have hCoeff : (5 / 12 : ℝ) ^ 2 = 25 / 144 := by norm_num
+      rw [hCoeff] at hCubeD
+      have hqD : ((P.leftNodes 0).F.q : ℝ) ≤
+          ((P.leftNodes 0).F.D : ℝ) := by
+        exact_mod_cast (P.leftNodes 0).F.q_lt_D.le
+      have hCubeQ :
+          ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤
+            ((P.leftNodes 0).F.D : ℝ) ^ 3 :=
+        pow_le_pow_left₀ (Nat.cast_nonneg _) hqD 3
+      exact hCubeQ.trans hCubeD
+  have hLeft :=
+    left_hKA_entry_cross_survival_five_twelfths
+      n hn P.leftNodes P.leftSpine t ht ht3
+      hHeadP hHeadProduct hHeadQCube hGeo.2.2.1
+  exact ⟨hLeft.1, hLeft.2⟩
+
+
+/--
+The right half of branch-endpoint HKA assembly.  It packages only the
+right-spine entry data; no hypothesis about the left-spine head is requested.
+-/
+theorem weightedRunSpinePaths_branchEndpointRightHKA
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (t : ℝ) (hC : C = 10) (hn : 0 < n)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hHeadQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
+    (hHeadProduct :
+      50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ))
+    (hHeadPCube0 : P.rightLength = 0 →
+      ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
+    (∀ j, j ≤ P.rightLength →
+      ((P.rightNodes j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
+    (∀ j, j ≤ P.rightLength →
+      3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
+            ((P.rightNodes j).F.q : ℝ))) := by
+  have hGeo :=
+    weightedRunSpinePaths_branchEndpointGeometry
+      n C N P hC hn6 hBig hBranch
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hHeadPCube :
+      ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
+    by_cases hLen : P.rightLength = 0
+    · exact hHeadPCube0 hLen
+    · have hLenPos : 0 < P.rightLength := by omega
+      have hHeadCurv := hGeo.2.2.2 0 (by omega)
+      have hHeadDpos : 0 < ((P.rightNodes 0).F.D : ℝ) := by
+        have hq := P.rightSpine.hq 0 (by omega)
+        have hDnat : 0 < (P.rightNodes 0).F.D :=
+          lt_of_lt_of_le hq (P.rightNodes 0).F.q_lt_D.le
+        exact_mod_cast hDnat
+      have hCubeD := cube_of_hk _ _ _ hHeadDpos hnR hHeadCurv
+      have hCoeff : (5 / 12 : ℝ) ^ 2 = 25 / 144 := by norm_num
+      rw [hCoeff] at hCubeD
+      have hpD : ((P.rightNodes 0).F.p : ℝ) ≤
+          ((P.rightNodes 0).F.D : ℝ) := by
+        exact_mod_cast (P.rightNodes 0).F.p_lt_D.le
+      have hCubeP :
+          ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤
+            ((P.rightNodes 0).F.D : ℝ) ^ 3 :=
+        pow_le_pow_left₀ (Nat.cast_nonneg _) hpD 3
+      exact hCubeP.trans hCubeD
+  have hRight :=
+    right_hKA_entry_cross_survival_five_twelfths
+      n hn P.rightNodes P.rightSpine t ht ht3
+      hHeadQ hHeadProduct hHeadPCube hGeo.2.2.2
+  exact ⟨hRight.1, hRight.2⟩
+
+
+/--
 At a branch endpoint, the geometric package reduces the full spine-HKA
 construction to the six entry inequalities at the two spine heads.  The
 strict-parent curvature hypotheses are discharged by
@@ -1517,62 +1631,14 @@ theorem weightedRunSpinePaths_branchEndpointHKA
         (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
             ((P.rightNodes j).F.q : ℝ))) := by
-  have hGeo :=
-    weightedRunSpinePaths_branchEndpointGeometry
-      n C N P hC hn6 hBig hBranch
-  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hLeftQCube :
-      ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
-    by_cases hLen : P.leftLength = 0
-    · exact hLeftQCube0 hLen
-    · have hLenPos : 0 < P.leftLength := by omega
-      have hHeadCurv := hGeo.2.2.1 0 (by omega)
-      have hHeadDpos : 0 < ((P.leftNodes 0).F.D : ℝ) := by
-        have hp := P.leftSpine.hp 0 (by omega)
-        have hDnat : 0 < (P.leftNodes 0).F.D :=
-          lt_of_lt_of_le hp (P.leftNodes 0).F.p_lt_D.le
-        exact_mod_cast hDnat
-      have hCubeD := cube_of_hk _ _ _ hHeadDpos hnR hHeadCurv
-      have hCoeff : (5 / 12 : ℝ) ^ 2 = 25 / 144 := by norm_num
-      rw [hCoeff] at hCubeD
-      have hqD : ((P.leftNodes 0).F.q : ℝ) ≤
-          ((P.leftNodes 0).F.D : ℝ) := by
-        exact_mod_cast (P.leftNodes 0).F.q_lt_D.le
-      have hCubeQ :
-          ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤
-            ((P.leftNodes 0).F.D : ℝ) ^ 3 :=
-        pow_le_pow_left₀ (Nat.cast_nonneg _) hqD 3
-      exact hCubeQ.trans hCubeD
-  have hRightPCube :
-      ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
-    by_cases hLen : P.rightLength = 0
-    · exact hRightPCube0 hLen
-    · have hLenPos : 0 < P.rightLength := by omega
-      have hHeadCurv := hGeo.2.2.2 0 (by omega)
-      have hHeadDpos : 0 < ((P.rightNodes 0).F.D : ℝ) := by
-        have hq := P.rightSpine.hq 0 (by omega)
-        have hDnat : 0 < (P.rightNodes 0).F.D :=
-          lt_of_lt_of_le hq (P.rightNodes 0).F.q_lt_D.le
-        exact_mod_cast hDnat
-      have hCubeD := cube_of_hk _ _ _ hHeadDpos hnR hHeadCurv
-      have hCoeff : (5 / 12 : ℝ) ^ 2 = 25 / 144 := by norm_num
-      rw [hCoeff] at hCubeD
-      have hpD : ((P.rightNodes 0).F.p : ℝ) ≤
-          ((P.rightNodes 0).F.D : ℝ) := by
-        exact_mod_cast (P.rightNodes 0).F.p_lt_D.le
-      have hCubeP :
-          ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤
-            ((P.rightNodes 0).F.D : ℝ) ^ 3 :=
-        pow_le_pow_left₀ (Nat.cast_nonneg _) hpD 3
-      exact hCubeP.trans hCubeD
   have hLeft :=
-    left_hKA_entry_cross_survival_five_twelfths
-      n hn P.leftNodes P.leftSpine t ht ht3
-      hLeftP hLeftProduct hLeftQCube hGeo.2.2.1
+    weightedRunSpinePaths_branchEndpointLeftHKA
+      n C N P t hC hn ht ht3 hn6 hBig hBranch
+      hLeftP hLeftProduct hLeftQCube0
   have hRight :=
-    right_hKA_entry_cross_survival_five_twelfths
-      n hn P.rightNodes P.rightSpine t ht ht3
-      hRightQ hRightProduct hRightPCube hGeo.2.2.2
+    weightedRunSpinePaths_branchEndpointRightHKA
+      n C N P t hC hn ht ht3 hn6 hBig hBranch
+      hRightQ hRightProduct hRightPCube0
   exact ⟨hLeft.1, hLeft.2, hRight.1, hRight.2⟩
 
 
