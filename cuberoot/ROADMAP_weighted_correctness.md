@@ -489,3 +489,8 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `WeightedRunSpineData` still stores both sides unconditionally, so it does not yet complete the
   descendant provider. No endpoint-smallness or new curvature estimate has been proved here.
   Rebuild pending.
+
+- **Build confirmation (user, 2026-12-02):** the user reports `lake build` is green after
+  commits `adbccdb`, `056b7b8`, `bf679c9`, and `e103e75`. The selected-side terminal,
+  fallback, and branch certificate paths and their wiring into `WeightedRunNodeData`
+  constructors compile. The universal data provider is still open.
