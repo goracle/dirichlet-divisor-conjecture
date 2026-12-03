@@ -77,8 +77,8 @@ theorem left_spine_one_strip_survival_wide_of_fireBounds
           (S.hp _ hj) hn
           (by rw [h]; linarith)
           (by rw [h]; linarith)
-          (hK _ hj (Or.inl ⟨by omega, hfire⟩)) rfl
-          (hA _ hj (Or.inl ⟨by omega, hfire⟩)) (hg _ hj) hcrit
+          (hK (j + 1) hj (Or.inr hfire)) rfl
+          (hA (j + 1) hj (Or.inr hfire)) (hg _ hj) hcrit
 
 /--
 Compatibility wrapper for callers that already have full spine HKA bounds.
@@ -167,8 +167,8 @@ theorem right_spine_one_strip_survival_wide_of_fireBounds
           (S.hq _ hj) hn
           (by rw [h]; linarith)
           (by rw [h]; linarith)
-          (hK _ hj (Or.inl ⟨by omega, hfire⟩)) rfl
-          (hA _ hj (Or.inl ⟨by omega, hfire⟩)) (hg _ hj) hcrit
+          (hK (j + 1) hj (Or.inr hfire)) rfl
+          (hA (j + 1) hj (Or.inr hfire)) (hg _ hj) hcrit
 
 /--
 Compatibility wrapper for callers that already have full spine HKA bounds.
