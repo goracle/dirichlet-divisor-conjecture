@@ -1759,7 +1759,7 @@ theorem weightedRunSpinePaths_rightHeadPCube_of_branch
         (Real.sqrt_nonneg _) hRootCurv
     · have hPP' :
         step n 10 PP = .branch w0 (P.rightNodes 0) R0 := by
-      simpa [hC] using hPP
+        simpa [hC] using hPP
       have hHeadCurvTwo := left_child_curvature_of_branch n PP
         (P.rightNodes 0) R0 w0 hPP' hPPinv hpp hn6
         k L R hNBranchHead
