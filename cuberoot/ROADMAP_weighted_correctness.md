@@ -887,3 +887,9 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   It does not cover terminal/fallback endpoints, does not resolve the
   symmetric left-head opposite-cube case, and does not close the universal
   `WeightedRunNodeData` provider. The source change is pending user rebuild.
+
+
+- Follow-up source commit `46e648b` moves the convenience wrapper below
+  the existing right-HKA assembler it invokes, preserving Lean's
+  declaration-order requirement. The full source sequence
+  (`5bcf91c`, `2c2d66f`, `46e648b`) is still pending the user's build.
