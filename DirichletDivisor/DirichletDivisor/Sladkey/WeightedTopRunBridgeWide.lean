@@ -1409,6 +1409,38 @@ theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch
   exact weightedRunSpinePaths_rightInteriorCurvature_of_endpointWide
     n C N P hC hBig hBoxes hEndWide
 
+/--
+Fallback leaves are wide in both dimensions. Combined with the inherited
+mixed boundaries from their parent branch, this constructs their weighted
+certificate using only the two wide contexts and the node invariant;
+no descendant HKA data is needed.
+-/
+theorem weightedRunCertificate_fallback_of_inheritedBoundaries_of_ctxWideG
+    (n C fuel : ℕ) (N : Node) (hC : C = 10)
+    (hn6 : 1000000 ≤ n)
+    (hL : LCtxWideBoxG n C 0 N) (hR : RCtxWideG n C 0 N)
+    (hstep : ∃ r k, step n C N = .leaf (.fallback r) k)
+    (hTop :
+      ((n : ℤ) < (postStrip n N).H 1 (postStrip n N).h) ∨
+      (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+        (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1)))
+    (hRight :
+      ((n : ℤ) < (postStrip n N).H (postStrip n N).w 1) ∨
+      (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+        (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v)) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  rcases hstep with ⟨r, k, hN⟩
+  have hN10 : step n 10 N = .leaf (.fallback r) k := by
+    simpa [hC] using hN
+  have hDims :=
+    weightedRunSpinePaths_fallbackNode_dims n N r k hN10
+  have hInv :=
+    weightedRunInvariant_of_ctxWideG_of_wideEndpoint
+      n C N hL hR hn6 hDims.1 hDims.2
+  exact weightedRunCertificate_leaf_of_inheritedBoundaries
+    n C fuel N hInv ⟨r, k, hN⟩ hTop hRight
+
+
 
 
 
