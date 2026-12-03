@@ -862,7 +862,6 @@ theorem weightedRunBranch_preStripMixedChildBoundaries_of_invariant_and_corners
     (n C : ℕ) (N L R : Node) (w : ℕ)
     (hInv : WeightedRunInvariant n N)
     (hstep : step n C N = .branch w L R)
-    (hn : 0 < n)
     (hTopBase : (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h)
     (hRightBase :
       (n : ℤ) < (postStrip n N).H (postStrip n N).w 1) :
@@ -1534,7 +1533,7 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
                   (Nat.succ_le_of_lt hInv.hw) hRow
               exact
                 weightedRunBranch_preStripMixedChildBoundaries_of_invariant_and_corners
-                  n C N L R w hInv hs hn hTop hRightBase
+                  n C N L R w hInv hs hTop hRightBase
         have hChildBasicInv :=
           step_branch_inv n C N L R w hs hInv.hInv hInv.hp
         have hChildBasicPQ :=
