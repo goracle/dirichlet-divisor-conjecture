@@ -18,7 +18,7 @@ mp.dps = 150
 N = mpf(10) ** 84
 X = N ** (mpf(5) / 14)
 a = B = sqrt(X)
-C0 = 2 * sqrt(N) * a * B          # phi(t) = C0 * sqrt(1 + (K/B) t)
+C0 = 2 * sqrt(N * a * B)          # phi(t) = C0 * sqrt(1 + (K/B) t)  [2 sqrt(N a B), as in Li]
 
 def phi(t, K):
     return C0 * sqrt(1 + (K / B) * t)
@@ -80,9 +80,9 @@ if __name__ == "__main__":
         kt, kc = kmax(d, "taylor"), kmax(d, "cheb")
         print(f"{d}  {float(kt):12.4g} {float(kc):12.4g} {float(kc/kt):7.2f}"
               f"  {float(log(kt)/log(N)):.5f}  {float(log(kc)/log(N)):.5f}")
-    print("\\nresidual at Li's K=1000:")
+    print("\nresidual at Li's K=1000:")
     for d in (3, 4, 5):
         print(f"  d={d}: Taylor {float(resid(mpf(1000), d, 'taylor')):.3g}"
               f"   Cheb {float(resid(mpf(1000), d, 'cheb')):.3g}")
-    print("\\nReference: need log_N K >= 1/28 = 0.03571 at the main shell to keep"
+    print("\nReference: need log_N K >= 1/28 = 0.03571 at the main shell to keep"
           " the table at K^9 and blocks at N^(9/28).")
