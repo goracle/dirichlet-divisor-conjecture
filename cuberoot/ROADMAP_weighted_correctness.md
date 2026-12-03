@@ -411,3 +411,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   declared. Lean does not permit this forward reference. The existing `..._of_lastWide`
   declaration has been moved, unchanged, before its caller. This is only a declaration-order
   fix; it changes no proof assumptions or heartbeat limits and still needs the user's rebuild.
+
+- **Build confirmation (user, 2026-12-02):** the user reports `lake build` is green
+  after commit `a11529a`. This confirms the branch-endpoint adapters from `eee9e07`
+  and the declaration-order move from `a11529a` compile together.
