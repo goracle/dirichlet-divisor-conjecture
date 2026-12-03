@@ -1516,7 +1516,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA
       3 + (j : ℝ) <
         (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
-            ((P.rightNodes j).F.q : ℝ)) := by
+            ((P.rightNodes j).F.q : ℝ))) := by
   have hGeo :=
     weightedRunSpinePaths_branchEndpointGeometry
       n C N P hC hn6 hBig hBranch
