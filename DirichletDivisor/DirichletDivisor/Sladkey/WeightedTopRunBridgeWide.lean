@@ -3714,16 +3714,15 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
         · exact hOld.2
       · have hRightZero : P.rightLength = 0 := by omega
         have hRoot := hRootZero hLeftZero hRightZero
-        let d := weightedRunNodeData_of_rootDataWide n C N hRoot
-        have hDLeftLength : d.spines.leftLength = 0 := by
-          simp [d, weightedRunNodeData_of_rootDataWide]
-        have hDLeftIndex : d.spines.leftIndex = 0 := by
-          simp [d, weightedRunNodeData_of_rootDataWide]
-        have hDLeftNode : d.spines.leftNodes 0 = N := by
-          have h := d.spines.leftNode_eq
-          rw [hDLeftIndex] at h
-          exact h
-        have hPLeftNode : P.leftNodes 0 = N := by
+        rcases hRoot with
+          ⟨s, w0, h, c1, c2, Y5, X2, Y2, t,
+            hs, ht20000, ht3, hst, hX2, hX2pos, hY2, hY5,
+            hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
+        subst N
+        have hHKA := mkRoot_weightedHKA_wide n s w0 h c1 c2 t
+          hs ht20000 ht3 hst
+        have hPLeftNode : P.leftNodes 0 =
+            mkRoot s w0 h c1 c2 := by
           have h := P.leftNode_eq
           rw [P.leftIndex_eq_length, hLeftZero] at h
           exact h
@@ -3732,14 +3731,12 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
           have hj0 : j = 0 := by omega
           subst j
           rw [hPLeftNode]
-          simpa [hDLeftNode] using
-            d.spines.leftK 0 (by omega : 0 ≤ d.spines.leftLength)
+          exact hHKA.1
         · intro j hj
           have hj0 : j = 0 := by omega
           subst j
           rw [hPLeftNode]
-          simpa [hDLeftNode] using
-            d.spines.leftDepth 0 (by omega : 0 ≤ d.spines.leftLength)
+          exact hHKA.2.1
   have hRightHKA :
       FireRow n N →
         (∀ j, j ≤ P.rightLength →
@@ -3778,16 +3775,15 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
         · exact hOld.2
       · have hLeftZero : P.leftLength = 0 := by omega
         have hRoot := hRootZero hLeftZero hRightZero
-        let d := weightedRunNodeData_of_rootDataWide n C N hRoot
-        have hDRightLength : d.spines.rightLength = 0 := by
-          simp [d, weightedRunNodeData_of_rootDataWide]
-        have hDRightIndex : d.spines.rightIndex = 0 := by
-          simp [d, weightedRunNodeData_of_rootDataWide]
-        have hDRightNode : d.spines.rightNodes 0 = N := by
-          have h := d.spines.rightNode_eq
-          rw [hDRightIndex] at h
-          exact h
-        have hPRightNode : P.rightNodes 0 = N := by
+        rcases hRoot with
+          ⟨s, w0, h, c1, c2, Y5, X2, Y2, t,
+            hs, ht20000, ht3, hst, hX2, hX2pos, hY2, hY5,
+            hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
+        subst N
+        have hHKA := mkRoot_weightedHKA_wide n s w0 h c1 c2 t
+          hs ht20000 ht3 hst
+        have hPRightNode : P.rightNodes 0 =
+            mkRoot s w0 h c1 c2 := by
           have h := P.rightNode_eq
           rw [P.rightIndex_eq_length, hRightZero] at h
           exact h
@@ -3796,14 +3792,12 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
           have hj0 : j = 0 := by omega
           subst j
           rw [hPRightNode]
-          simpa [hDRightNode] using
-            d.spines.rightK 0 (by omega : 0 ≤ d.spines.rightLength)
+          exact hHKA.2.2.1
         · intro j hj
           have hj0 : j = 0 := by omega
           subst j
           rw [hPRightNode]
-          simpa [hDRightNode] using
-            d.spines.rightDepth 0 (by omega : 0 ≤ d.spines.rightLength)
+          exact hHKA.2.2.2
   exact
     { leftEps := hEntry.1.1
       leftOffset := hEntry.1.2
