@@ -3715,9 +3715,8 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
       · have hRightZero : P.rightLength = 0 := by omega
         have hRoot := hRootZero hLeftZero hRightZero
         rcases hRoot with
-          ⟨s, w0, h, c1, c2, Y5, X2, Y2, t,
-            hs, ht20000, ht3, hst, hX2, hX2pos, hY2, hY5,
-            hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
+          ⟨s, w0, h, c1, c2, _, _, _, t,
+            hs, ht20000, ht3, hst, _, _, _, _, _, _, _, _, _, _, _, hN⟩
         subst N
         have hHKA := mkRoot_weightedHKA_wide n s w0 h c1 c2 t
           hs ht20000 ht3 hst
