@@ -282,6 +282,100 @@ theorem weightedFallback_eq_regionSpec_of_selectedCorners
 
 
 /--
+Terminal exactness with independently chosen corner or full-edge evidence.
+The top side is used for column sums and the right side for row sums.
+-/
+theorem weightedTerminalChoice_eq_regionSpec_of_mixedBoundaries
+    (n C : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hTop :
+      ((n : ℤ) < N.H 1 N.h) ∨
+      (∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (n : ℤ) < N.H u (N.h + 1)))
+    (hRight :
+      ((n : ℤ) < N.H N.w 1) ∨
+      (∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (n : ℤ) < N.H (N.w + 1) v)) :
+    (if N.w ≤ C then weightedTerminalColumns n N
+      else weightedTerminalRows n N) = Node.weightedRegionSpec n N := by
+  have hVbound :
+      ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (N.Vfloor n u).toNat ≤ N.h := by
+    rcases hTop with hCorner | hOutside
+    · exact weightedVfloor_bound_of_topCorner n N hp hI hBox hw hh hCorner
+    · exact weightedVfloor_bound_of_topOutside n N hp hI hOutside
+  have hUbound :
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (N.Ufloor n v).toNat ≤ N.w := by
+    rcases hRight with hCorner | hOutside
+    · exact weightedUfloor_bound_of_rightCorner n N hq hI hBox' hw hh hCorner
+    · exact weightedUfloor_bound_of_rightOutside n N hq hI hOutside
+  have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
+    intro u hu v hv
+    exact weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox' v hv
+  have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
+    intro v hv u hu
+    exact weightedUfloor_iff_of_OffInv_BoxAt n N v hv hq hI hBox u hu
+  have hColumns := weightedTerminalColumns_eq_regionSpec_of_Vfloor n N hV hVbound
+  have hRows := weightedTerminalRows_eq_regionSpec_of_Ufloor n N hU hUbound
+  split_ifs
+  · exact hColumns
+  · exact hRows
+
+/-- Fallback exactness with independently chosen corner or full-edge evidence. -/
+theorem weightedFallback_eq_regionSpec_of_mixedBoundaries
+    (n : ℕ) (N : Node)
+    (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hTop :
+      ((n : ℤ) < N.H 1 N.h) ∨
+      (∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (n : ℤ) < N.H u (N.h + 1)))
+    (hRight :
+      ((n : ℤ) < N.H N.w 1) ∨
+      (∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (n : ℤ) < N.H (N.w + 1) v)) :
+    weightedFallback n N = Node.weightedRegionSpec n N := by
+  have hVbound :
+      ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (N.Vfloor n u).toNat ≤ N.h := by
+    rcases hTop with hCorner | hOutside
+    · exact weightedVfloor_bound_of_topCorner n N hp hI hBox hw hh hCorner
+    · exact weightedVfloor_bound_of_topOutside n N hp hI hOutside
+  have hUbound :
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (N.Ufloor n v).toNat ≤ N.w := by
+    rcases hRight with hCorner | hOutside
+    · exact weightedUfloor_bound_of_rightCorner n N hq hI hBox' hw hh hCorner
+    · exact weightedUfloor_bound_of_rightOutside n N hq hI hOutside
+  have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
+    intro u hu v hv
+    exact weightedVfloor_iff_of_OffInv_BoxAt' n N u hu hp hI hBox' v hv
+  have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
+    intro v hv u hu
+    exact weightedUfloor_iff_of_OffInv_BoxAt n N v hv hq hI hBox u hu
+  have hColumns := weightedTerminalColumns_eq_regionSpec_of_Vfloor n N hV hVbound
+  have hRows := weightedTerminalRows_eq_regionSpec_of_Ufloor n N hU hUbound
+  unfold weightedFallback
+  split_ifs
+  · exact hColumns
+  · exact hRows
+
+
+/--
 A nonempty outcome of `step` forces the post-strip node to have both
 dimensions positive. This extracts the two early empty checks from `step`.
 -/
@@ -839,6 +933,30 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
         (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h)
       (hUOutside : (postStrip n N).h < (postStrip n N).w →
         (n : ℤ) < (postStrip n N).H (postStrip n N).w 1) :
+      WeightedRunCertificate n C (fuel + 1) N
+  | terminalMixed {fuel : ℕ} {N : Node}
+      (hInv : WeightedRunInvariant n N)
+      (hstep : ∃ k, step n C N = .leaf .terminal k)
+      (hTop :
+        ((n : ℤ) < (postStrip n N).H 1 (postStrip n N).h) ∨
+        (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+          (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1)))
+      (hRight :
+        ((n : ℤ) < (postStrip n N).H (postStrip n N).w 1) ∨
+        (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+          (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v)) :
+      WeightedRunCertificate n C (fuel + 1) N
+  | fallbackMixed {fuel : ℕ} {N : Node}
+      (hInv : WeightedRunInvariant n N)
+      (hstep : ∃ r k, step n C N = .leaf (.fallback r) k)
+      (hTop :
+        ((n : ℤ) < (postStrip n N).H 1 (postStrip n N).h) ∨
+        (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+          (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1)))
+      (hRight :
+        ((n : ℤ) < (postStrip n N).H (postStrip n N).w 1) ∨
+        (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+          (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v)) :
       WeightedRunCertificate n C (fuel + 1) N
   | branch {fuel : ℕ} {N : Node} (L R : Node)
       (hInv : WeightedRunInvariant n N)
@@ -1717,6 +1835,72 @@ theorem weightedRun_eq_regionSpec_of_certificate
             _ = weightedStripContribution n N +
                 Node.weightedRegionSpec n (postStrip n N) := by
                   rw [hTerminal]
+            _ = Node.weightedRegionSpec n N := hStrip.symm
+      | terminalMixed hInv hstep hTop hRight =>
+          rcases hstep with ⟨k, hstep⟩
+          have hPpos :=
+            weightedRun_postStrip_pos_of_nonempty_step hInv
+              hstep (by
+                intro j hj
+                cases hj)
+          have hPInv :=
+            weightedRunInvariant_postStrip hInv hPpos.1 hPpos.2
+          have hStrip :=
+            weightedRegionSpec_eq_stripContribution_add_postStrip n N
+              hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
+              hInv.hw hInv.hh
+          have hTerminal :=
+            weightedTerminalChoice_eq_regionSpec_of_mixedBoundaries n C
+              (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
+              hPInv.hBox hPInv.hBox' hPInv.hw hPInv.hh
+              hTop hRight
+          have hRun :
+              weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  (if (postStrip n N).w ≤ C then
+                    weightedTerminalColumns n (postStrip n N)
+                  else weightedTerminalRows n (postStrip n N)) := by
+            simp [weightedRun, hstep]
+          calc
+            weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  (if (postStrip n N).w ≤ C then
+                    weightedTerminalColumns n (postStrip n N)
+                  else weightedTerminalRows n (postStrip n N)) := hRun
+            _ = weightedStripContribution n N +
+                Node.weightedRegionSpec n (postStrip n N) := by
+                  rw [hTerminal]
+            _ = Node.weightedRegionSpec n N := hStrip.symm
+      | fallbackMixed hInv hstep hTop hRight =>
+          rcases hstep with ⟨r, k, hstep⟩
+          have hPpos :=
+            weightedRun_postStrip_pos_of_nonempty_step hInv
+              hstep (by
+                intro j hj
+                cases hj)
+          have hPInv :=
+            weightedRunInvariant_postStrip hInv hPpos.1 hPpos.2
+          have hStrip :=
+            weightedRegionSpec_eq_stripContribution_add_postStrip n N
+              hInv.hp hInv.hq hInv.hInv hInv.hBox hInv.hBox'
+              hInv.hw hInv.hh
+          have hFallback :=
+            weightedFallback_eq_regionSpec_of_mixedBoundaries n
+              (postStrip n N) hPInv.hp hPInv.hq hPInv.hInv
+              hPInv.hBox hPInv.hBox' hPInv.hw hPInv.hh
+              hTop hRight
+          have hRun :
+              weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  weightedFallback n (postStrip n N) := by
+            simp [weightedRun, hstep]
+          calc
+            weightedRun n C (fuel + 1) N =
+                weightedStripContribution n N +
+                  weightedFallback n (postStrip n N) := hRun
+            _ = weightedStripContribution n N +
+                Node.weightedRegionSpec n (postStrip n N) := by
+                  rw [hFallback]
             _ = Node.weightedRegionSpec n N := hStrip.symm
       | fallback hInv hstep hVOutside hUOutside =>
           rcases hstep with ⟨r, k, hstep⟩
