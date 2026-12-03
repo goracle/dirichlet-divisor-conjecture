@@ -3236,17 +3236,16 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
     (hn6 : 1000000 ≤ n)
     (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
-    (hLeftP : P.leftLength = 0 →
-      ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
-    (hLeftProduct : P.leftLength = 0 →
-      50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ))
-    (hLeftWideChild0 : P.leftLength = 0 →
-      ∀ k L R, step n 10 N = .branch k L R →
-        (11 ≤ L.w ∨ 11 ≤ R.h))
-    (hRightQ : P.rightLength = 0 →
-      ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
-    (hRightProduct : P.rightLength = 0 →
-      50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ)) :
+    (hLeftEntry : P.leftLength = 0 →
+      RootDataWide n (P.leftNodes 0) ∨
+        (((P.leftNodes 0).F.p : ℝ) ≤ t / 10000 ∧
+          50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ) ∧
+          (∀ k L R, step n 10 N = .branch k L R →
+            (11 ≤ L.w ∨ 11 ≤ R.h))))
+    (hRightEntry : P.rightLength = 0 →
+      RootDataWide n (P.rightNodes 0) ∨
+        (((P.rightNodes 0).F.q : ℝ) ≤ t / 10000 ∧
+          50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ))) :
     (∀ j, j ≤ P.leftLength →
       ((P.leftNodes j).F.K : ℝ) ≤
         (2 / 5 : ℝ) *
@@ -3274,29 +3273,41 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
             (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
               ((P.leftNodes j).F.p : ℝ))) := by
     intro hZero
-    have hOld :=
-      weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
-        n C N P t hC hn ht ht3 hn6 hBig hBranch
-        (hLeftWideChild0 hZero) (hLeftP hZero) (hLeftProduct hZero)
-    constructor
-    · intro j hj
-      have hj0 : j = 0 := by omega
-      subst j
-      have hKold := hOld.1 0 (by omega)
-      have hY : 0 ≤
-          Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) :=
-        Real.sqrt_nonneg _
-      calc
-        ((P.leftNodes 0).F.K : ℝ) ≤
-            39 / 250 * Real.sqrt
-              (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) := hKold
-        _ ≤ (2 / 5 : ℝ) * Real.sqrt
-              (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) := by
-          nlinarith [hY]
-    · intro j hj
-      have hj0 : j = 0 := by omega
-      subst j
-      exact hOld.2 0 (by omega)
+    rcases hLeftEntry hZero with hRoot | ⟨hHeadP, hHeadProduct, hWideChild⟩
+    · have hRootHKA :=
+        weightedRunRootHKA_of_rootDataWide n (P.leftNodes 0) hBig hRoot
+      constructor
+      · intro j hj
+        have hj0 : j = 0 := by omega
+        subst j
+        exact hRootHKA.1
+      · intro j hj
+        have hj0 : j = 0 := by omega
+        subst j
+        exact hRootHKA.2.1
+    · have hOld :=
+        weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
+          n C N P t hC hn ht ht3 hn6 hBig hBranch
+          (fun _ => hWideChild) hHeadP hHeadProduct
+      constructor
+      · intro j hj
+        have hj0 : j = 0 := by omega
+        subst j
+        have hKold := hOld.1 0 (by omega)
+        have hY : 0 ≤
+            Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) :=
+          Real.sqrt_nonneg _
+        calc
+          ((P.leftNodes 0).F.K : ℝ) ≤
+              39 / 250 * Real.sqrt
+                (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) := hKold
+          _ ≤ (2 / 5 : ℝ) * Real.sqrt
+                (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) := by
+            nlinarith [hY]
+      · intro j hj
+        have hj0 : j = 0 := by omega
+        subst j
+        exact hOld.2 0 (by omega)
   have hRightZero :
       P.rightLength = 0 →
         (∀ j, j ≤ P.rightLength →
@@ -3308,29 +3319,41 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
             (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
               ((P.rightNodes j).F.q : ℝ))) := by
     intro hZero
-    have hOld :=
-      weightedRunSpinePaths_branchEndpointRightHKA_of_branch
-        n C N P t hC hn ht ht3 hn6 hBig hBranch
-        (hRightQ hZero) (hRightProduct hZero)
-    constructor
-    · intro j hj
-      have hj0 : j = 0 := by omega
-      subst j
-      have hKold := hOld.1 0 (by omega)
-      have hY : 0 ≤
-          Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) :=
-        Real.sqrt_nonneg _
-      calc
-        ((P.rightNodes 0).F.K : ℝ) ≤
-            39 / 250 * Real.sqrt
-              (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) := hKold
-        _ ≤ (2 / 5 : ℝ) * Real.sqrt
-              (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) := by
-          nlinarith [hY]
-    · intro j hj
-      have hj0 : j = 0 := by omega
-      subst j
-      exact hOld.2 0 (by omega)
+    rcases hRightEntry hZero with hRoot | ⟨hHeadQ, hHeadProduct⟩
+    · have hRootHKA :=
+        weightedRunRootHKA_of_rootDataWide n (P.rightNodes 0) hBig hRoot
+      constructor
+      · intro j hj
+        have hj0 : j = 0 := by omega
+        subst j
+        exact hRootHKA.2.2.1
+      · intro j hj
+        have hj0 : j = 0 := by omega
+        subst j
+        exact hRootHKA.2.2.2
+    · have hOld :=
+        weightedRunSpinePaths_branchEndpointRightHKA_of_branch
+          n C N P t hC hn ht ht3 hn6 hBig hBranch
+          hHeadQ hHeadProduct
+      constructor
+      · intro j hj
+        have hj0 : j = 0 := by omega
+        subst j
+        have hKold := hOld.1 0 (by omega)
+        have hY : 0 ≤
+            Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) :=
+          Real.sqrt_nonneg _
+        calc
+          ((P.rightNodes 0).F.K : ℝ) ≤
+              39 / 250 * Real.sqrt
+                (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) := hKold
+          _ ≤ (2 / 5 : ℝ) * Real.sqrt
+                (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) := by
+            nlinarith [hY]
+      · intro j hj
+        have hj0 : j = 0 := by omega
+        subst j
+        exact hOld.2 0 (by omega)
   have hLeftK :
       ∀ j, j ≤ P.leftLength →
         ((P.leftNodes j).F.K : ℝ) ≤
@@ -3390,17 +3413,16 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival
     (hn6 : 1000000 ≤ n)
     (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
-    (hLeftP : P.leftLength = 0 →
-      ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
-    (hLeftProduct : P.leftLength = 0 →
-      50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ))
-    (hLeftWideChild0 : P.leftLength = 0 →
-      ∀ k L R, step n 10 N = .branch k L R →
-        (11 ≤ L.w ∨ 11 ≤ R.h))
-    (hRightQ : P.rightLength = 0 →
-      ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
-    (hRightProduct : P.rightLength = 0 →
-      50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ))
+    (hLeftEntry : P.leftLength = 0 →
+      RootDataWide n (P.leftNodes 0) ∨
+        (((P.leftNodes 0).F.p : ℝ) ≤ t / 10000 ∧
+          50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ) ∧
+          (∀ k L R, step n 10 N = .branch k L R →
+            (11 ≤ L.w ∨ 11 ≤ R.h))))
+    (hRightEntry : P.rightLength = 0 →
+      RootDataWide n (P.rightNodes 0) ∨
+        (((P.rightNodes 0).F.q : ℝ) ≤ t / 10000 ∧
+          50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ)))
     (hLeftEps : eps1 n (P.leftNodes 0) ≤ 13 / 2)
     (hLeftOffset : -3 < gOf n (P.leftNodes 0))
     (hRightEps : eps2 n (P.rightNodes 0) ≤ 13 / 2)
@@ -3409,7 +3431,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival
   have hHKA :=
     weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
       n C N P t hC hn ht ht3 hn6 hBig hBranch
-      hLeftP hLeftProduct hLeftWideChild0 hRightQ hRightProduct
+      hLeftEntry hRightEntry
   exact
     { leftEps := hLeftEps
       leftOffset := hLeftOffset
