@@ -2133,24 +2133,24 @@ route. If a node has a wide left child, its branch certificate gives
 with constant `2/5`, without any small-head or product hypothesis.
 -/
 private theorem weightedRun_K_of_branchSurvival1560
-    (n p q D K : ℕ)
-    (hp : 0 < p) (hpD : p ≤ D) (hqD : q ≤ D)
-    (hKsq : K ^ 2 = 4 * p * q + 1)
+    (n p D K : ℕ)
+    (hp : 0 < p) (hpD : p ≤ D)
+    (hKsq : (K : ℝ) ^ 2 ≤
+      4 * (p : ℝ) * (D : ℝ) + 1)
     (hB : (1560 : ℝ) * (p : ℝ) * (D : ℝ) ^ 2 ≤ (n : ℝ)) :
     (K : ℝ) ≤ (2 / 5 : ℝ) *
       Real.sqrt (Real.sqrt ((p : ℝ) * n)) := by
   have hpR : (0 : ℝ) < p := by exact_mod_cast hp
-  have hqDR : (q : ℝ) ≤ D := by exact_mod_cast hqD
   have hpDR : (p : ℝ) ≤ D := by exact_mod_cast hpD
   have hpd : (1 : ℝ) ≤ (p : ℝ) * D := by
-    have hp1 : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Nat.succ_le_of_lt hp)
+    have hp1 : (1 : ℝ) ≤ (p : ℝ) := by
+      exact_mod_cast (Nat.succ_le_of_lt hp)
     have hD1 : (1 : ℝ) ≤ D := le_trans hp1 hpDR
     nlinarith
-  have hKsqR : (K : ℝ) ^ 2 = 4 * (p : ℝ) * (q : ℝ) + 1 := by
-    exact_mod_cast hKsq
   have hK2 : (K : ℝ) ^ 2 ≤ 5 * (p : ℝ) * D := by
-    nlinarith [hKsqR, hqDR, hpd]
-  have hK4 : (K : ℝ) ^ 4 ≤ 25 * (p : ℝ) ^ 2 * (D : ℝ) ^ 2 := by
+    nlinarith [hKsq]
+  have hK4 : (K : ℝ) ^ 4 ≤
+      25 * (p : ℝ) ^ 2 * (D : ℝ) ^ 2 := by
     have hpow := pow_le_pow_left₀ (sq_nonneg (K : ℝ)) hK2 2
     calc
       (K : ℝ) ^ 4 = ((K : ℝ) ^ 2) ^ 2 := by ring
@@ -2247,11 +2247,13 @@ private theorem weightedRun_scale_ge_six_of_branchSurvival1560
 /-- Every node on a left branch spine is a branch whose designated child is
 wide: for interior nodes this is the next spine node, and at the endpoint it
 is the selected branch's left child. -/
+/-- Interior parents on a left source spine have a wide left child:
+the next spine node is itself a branch node. -/
 private theorem weightedRunSpinePaths_leftBranchChildBounds
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
     (hC : C = 10) (hn6 : 1000000 ≤ n)
     (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
-    ∀ j, j ≤ P.leftLength →
+    ∀ j, j < P.leftLength →
       (1560 : ℝ) * ((P.leftNodes j).F.p : ℝ) *
         ((P.leftNodes j).F.D : ℝ) ^ 2 ≤ (n : ℝ) := by
   rcases hBranch with ⟨k, L, R, hNBranch⟩
@@ -2260,35 +2262,27 @@ private theorem weightedRunSpinePaths_leftBranchChildBounds
     exact P.leftNode_eq
   have hDims := weightedRunSpinePaths_branchNode_dims n N L R k hNBranch
   intro j hj
-  by_cases hjlt : j < P.leftLength
-  · have hStep :
-        step n 10 (P.leftNodes j) =
-          .branch (P.leftWeights j) (P.leftNodes (j + 1))
-            (P.leftSiblings j) := by
-      simpa [hC] using P.leftStep j hjlt
-    have hNextWide : 11 ≤ (P.leftNodes (j + 1)).w := by
-      by_cases hEndChild : j + 1 = P.leftLength
-      · rw [hEndChild, hEnd]
-        exact hDims.1
-      · exact P.leftWide (j + 1) (by omega) (by omega)
-    exact left_child_B n (P.leftNodes j) (P.leftNodes (j + 1))
-      (P.leftSiblings j) (P.leftWeights j) hStep
-      (P.leftSpine.inv j (by omega))
-      (P.leftSpine.hp j (by omega)) hn6 (by omega)
-  · have hjEnd : j = P.leftLength := by omega
-    subst j
-    have hB := left_child_B n N L R k hNBranch
-      (by simpa [hEnd] using P.leftSpine.inv P.leftLength le_rfl)
-      (by simpa [hEnd] using P.leftSpine.hp P.leftLength le_rfl)
-      hn6 hDims.1
-    simpa [hEnd] using hB
+  have hStep :
+      step n 10 (P.leftNodes j) =
+        .branch (P.leftWeights j) (P.leftNodes (j + 1))
+          (P.leftSiblings j) := by
+    simpa [hC] using P.leftStep j hj
+  have hNextWide : 11 ≤ (P.leftNodes (j + 1)).w := by
+    by_cases hEndChild : j + 1 = P.leftLength
+    · rw [hEndChild, hEnd]
+      exact hDims.1
+    · exact P.leftWide (j + 1) (by omega) (by omega)
+  exact left_child_B n (P.leftNodes j) (P.leftNodes (j + 1))
+    (P.leftSiblings j) (P.leftWeights j) hStep
+    (P.leftSpine.inv j (by omega))
+    (P.leftSpine.hp j (by omega)) hn6 (by omega)
 
-/-- Mirror branch-child survival bounds along a right branch spine. -/
+/-- Interior parents on a right source spine have a wide right child. -/
 private theorem weightedRunSpinePaths_rightBranchChildBounds
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
     (hC : C = 10) (hn6 : 1000000 ≤ n)
     (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
-    ∀ j, j ≤ P.rightLength →
+    ∀ j, j < P.rightLength →
       (1560 : ℝ) * ((P.rightNodes j).F.q : ℝ) *
         ((P.rightNodes j).F.D : ℝ) ^ 2 ≤ (n : ℝ) := by
   rcases hBranch with ⟨k, L, R, hNBranch⟩
@@ -2313,40 +2307,32 @@ private theorem weightedRunSpinePaths_rightBranchChildBounds
     exact lt_of_lt_of_le hpHead (right_p_ge n P.rightNodes
       P.rightSpine j hj)
   intro j hj
-  by_cases hjlt : j < P.rightLength
-  · have hStep :
-        step n 10 (P.rightNodes j) =
-          .branch (P.rightWeights j) (P.rightSiblings j)
-            (P.rightNodes (j + 1)) := by
-      simpa [hC] using P.rightStep j hjlt
-    have hNextWide : 11 ≤ (P.rightNodes (j + 1)).h := by
-      by_cases hEndChild : j + 1 = P.rightLength
-      · rw [hEndChild, hEnd]
-        exact hDims.2
-      · exact P.rightWide (j + 1) (by omega) (by omega)
-    exact right_child_B n (P.rightNodes j) (P.rightSiblings j)
-      (P.rightNodes (j + 1)) (P.rightWeights j) hStep
-      (P.rightSpine.inv j (by omega))
-      (hpAt j (by omega)) (P.rightSpine.hq j (by omega))
-      hn6 (hBoxes.2 j (by omega)) (by omega)
-  · have hjEnd : j = P.rightLength := by omega
-    subst j
-    have hB := right_child_B n N L R k hNBranch
-      (by simpa [hEnd] using P.rightSpine.inv P.rightLength le_rfl)
-      (hpAt P.rightLength le_rfl)
-      (P.rightSpine.hq P.rightLength le_rfl)
-      hn6 (hBoxes.2 P.rightLength le_rfl) hDims.2
-    simpa [hEnd] using hB
+  have hStep :
+      step n 10 (P.rightNodes j) =
+        .branch (P.rightWeights j) (P.rightSiblings j)
+          (P.rightNodes (j + 1)) := by
+    simpa [hC] using P.rightStep j hj
+  have hNextWide : 11 ≤ (P.rightNodes (j + 1)).h := by
+    by_cases hEndChild : j + 1 = P.rightLength
+    · rw [hEndChild, hEnd]
+      exact hDims.2
+    · exact P.rightWide (j + 1) (by omega) (by omega)
+  exact right_child_B n (P.rightNodes j) (P.rightSiblings j)
+    (P.rightNodes (j + 1)) (P.rightWeights j) hStep
+    (P.rightSpine.inv j (by omega))
+    (hpAt j (by omega)) (P.rightSpine.hq j (by omega))
+    hn6 (hBoxes.2 j (by omega)) hNextWide
 
 /--
-Construct the full weighted HKA package on both spines of a branching
-endpoint. The local branch-child survival estimates replace the former
-tiny-head coordinate, head product, and zero-length cube hypotheses.
+For a positive-length left spine, child survival gives the sharp K bound
+at every node, including the endpoint. At the endpoint the bound is inherited
+from the preceding parent, using `leftChild_q = D`.
 -/
-theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
+theorem weightedRunSpinePaths_leftHKA_of_childSurvival
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
     (hC : C = 10) (hn6 : 1000000 ≤ n)
-    (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hLength : 0 < P.leftLength) :
     (∀ j, j ≤ P.leftLength →
       ((P.leftNodes j).F.K : ℝ) ≤
         (2 / 5 : ℝ) *
@@ -2354,62 +2340,86 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
     (∀ j, j ≤ P.leftLength → 3 + (j : ℝ) <
       (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
-          ((P.leftNodes j).F.p : ℝ))) ∧
-    (∀ j, j ≤ P.rightLength →
-      ((P.rightNodes j).F.K : ℝ) ≤
-        (2 / 5 : ℝ) *
-          Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
-    (∀ j, j ≤ P.rightLength → 3 + (j : ℝ) <
-      (4 / 5 : ℝ) *
-        (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
-          ((P.rightNodes j).F.q : ℝ))) := by
-  have hLeftB :=
+          ((P.leftNodes j).F.p : ℝ))) := by
+  have hB :=
     weightedRunSpinePaths_leftBranchChildBounds n C N P hC hn6 hBranch
-  have hRightB :=
-    weightedRunSpinePaths_rightBranchChildBounds n C N P hC hn6 hBranch
-  have hLeftK :
+  have hK :
       ∀ j, j ≤ P.leftLength →
         ((P.leftNodes j).F.K : ℝ) ≤
           (2 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) := by
     intro j hj
-    have hF := (P.leftNodes j).F
-    exact weightedRun_K_of_branchSurvival1560 n hF.p hF.q hF.D hF.K
-      (P.leftSpine.hp j hj) hF.p_lt_D.le hF.q_lt_D.le hF.K_sq
-      (hLeftB j hj)
-  have hRightK :
-      ∀ j, j ≤ P.rightLength →
-        ((P.rightNodes j).F.K : ℝ) ≤
-          (2 / 5 : ℝ) *
-            Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) := by
-    intro j hj
-    have hF := (P.rightNodes j).F
-    exact weightedRun_K_of_branchSurvival1560 n hF.q hF.p hF.D hF.K
-      (P.rightSpine.hq j hj) hF.q_lt_D.le hF.p_lt_D.le
-      (by
-        calc
-          hF.K ^ 2 = 4 * hF.p * hF.q + 1 := hF.K_sq
-          _ = 4 * hF.q * hF.p + 1 := by ring) (hRightB j hj)
-  have hLeftScale :
-      6 ≤ Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) /
-        ((P.leftNodes 0).F.p : ℝ) :=
+    by_cases hjlt : j < P.leftLength
+    · have hF := (P.leftNodes j).F
+      have hqD : (hF.q : ℝ) ≤ (hF.D : ℝ) := by
+        exact_mod_cast hF.q_lt_D.le
+      have hKsq : ((hF.K : ℕ) : ℝ) ^ 2 ≤
+          4 * (hF.p : ℝ) * (hF.D : ℝ) + 1 := by
+        have hKnat : hF.K ^ 2 = 4 * hF.p * hF.q + 1 := hF.K_sq
+        have hKreal : (hF.K : ℝ) ^ 2 =
+            4 * (hF.p : ℝ) * (hF.q : ℝ) + 1 := by exact_mod_cast hKnat
+        nlinarith [hKreal, hqD]
+      exact weightedRun_K_of_branchSurvival1560 n hF.p hF.D hF.K
+        (P.leftSpine.hp j hj) hF.p_lt_D.le hKsq (hB j hjlt)
+    · have hjEnd : j = P.leftLength := by omega
+      subst j
+      let i := P.leftLength - 1
+      have hi : i < P.leftLength := by dsimp [i]; omega
+      have hidx : i + 1 = P.leftLength := by dsimp [i]; omega
+      have hBprev := hB i hi
+      obtain ⟨u, v, hv, hNode⟩ := P.leftSpine.step i hi
+      have hNode' :
+          P.leftNodes P.leftLength =
+            (postStrip n (P.leftNodes i)).child1 u v := by
+        simpa [hidx] using hNode
+      have hFarey :
+          (P.leftNodes P.leftLength).F =
+            (P.leftNodes i).F.leftChild := by
+        rw [hNode']
+        simp [Node.child1, postStrip_F]
+      have hpEq :
+          (P.leftNodes P.leftLength).F.p = (P.leftNodes i).F.p := by
+        rw [hFarey]
+        exact Farey.leftChild_p
+      have hqEq :
+          (P.leftNodes P.leftLength).F.q = (P.leftNodes i).F.D := by
+        rw [hFarey]
+        exact Farey.leftChild_q
+      have hKnat :
+          (P.leftNodes P.leftLength).F.K ^ 2 =
+            4 * (P.leftNodes P.leftLength).F.p *
+              (P.leftNodes i).F.D + 1 := by
+        have h := (P.leftNodes P.leftLength).F.K_sq
+        rw [hpEq, hqEq] at h
+        exact h
+      have hKsq : ((P.leftNodes P.leftLength).F.K : ℝ) ^ 2 ≤
+          4 * ((P.leftNodes P.leftLength).F.p : ℝ) *
+            ((P.leftNodes i).F.D : ℝ) + 1 := by
+        exact_mod_cast hKnat.le
+      have hpD :
+          (P.leftNodes P.leftLength).F.p ≤ (P.leftNodes i).F.D := by
+        rw [hpEq]
+        exact (P.leftNodes i).F.p_lt_D.le
+      have hB' :
+          (1560 : ℝ) * ((P.leftNodes P.leftLength).F.p : ℝ) *
+            ((P.leftNodes i).F.D : ℝ) ^ 2 ≤ (n : ℝ) := by
+        rw [hpEq]
+        exact hBprev
+      exact weightedRun_K_of_branchSurvival1560 n
+        (P.leftNodes P.leftLength).F.p (P.leftNodes i).F.D
+        (P.leftNodes P.leftLength).F.K
+        (P.leftSpine.hp P.leftLength le_rfl) hpD hKsq hB'
+  have hHeadB := hB 0 (by omega)
+  have hScale :=
     weightedRun_scale_ge_six_of_branchSurvival1560 n
       (P.leftNodes 0).F.p (P.leftNodes 0).F.D
       (by omega) (P.leftSpine.hp 0 (by omega))
-      (P.leftNodes 0).F.p_lt_D.le (hLeftB 0 (by omega))
-  have hRightScale :
-      6 ≤ Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) /
-        ((P.rightNodes 0).F.q : ℝ) :=
-    weightedRun_scale_ge_six_of_branchSurvival1560 n
-      (P.rightNodes 0).F.q (P.rightNodes 0).F.D
-      (by omega) (P.rightSpine.hq 0 (by omega))
-      (P.rightNodes 0).F.q_lt_D.le (hRightB 0 (by omega))
-  have hLeftA :
-      ∀ j, j ≤ P.leftLength →
-        3 + (j : ℝ) <
-          (4 / 5 : ℝ) *
-            (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
-              ((P.leftNodes j).F.p : ℝ)) := by
+      (P.leftNodes 0).F.p_lt_D.le hHeadB
+  have hA :
+      ∀ j, j ≤ P.leftLength → 3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
+            ((P.leftNodes j).F.p : ℝ)) := by
     intro j hj
     have hpConst := leftSpine_p_constant n P.leftNodes
       P.leftLength P.leftSpine j hj
@@ -2418,7 +2428,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
           (P.leftNodes j).F.K := by
       exact_mod_cast left_two_p_j_le n P.leftNodes P.leftSpine j hj
     rw [hpConst]
-    have hKj := hLeftK j hj
+    have hKj := hK j hj
     have hIndex0 :
         2 * ((P.leftNodes 0).F.p : ℝ) * (j : ℝ) ≤
           (P.leftNodes j).F.K := by
@@ -2454,7 +2464,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
     have hThree : (3 : ℝ) ≤ (1 / 2 : ℝ) *
         (Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) /
           ((P.leftNodes 0).F.p : ℝ)) := by
-      nlinarith [hLeftScale]
+      nlinarith [hScale]
     have hSum : 3 + (j : ℝ) ≤ (7 / 10 : ℝ) *
         (Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) /
           ((P.leftNodes 0).F.p : ℝ)) := by
@@ -2467,12 +2477,105 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
           ((P.leftNodes 0).F.p : ℝ)) := by
       nlinarith [hRatio]
     exact lt_of_le_of_lt hSum hStrict
-  have hRightA :
+  exact ⟨hK, hA⟩
+
+/--
+For a positive-length right spine, child survival bounds its own K estimate
+at the head and parent survival bounds every later node, including the
+endpoint via `rightChild_p = D`.
+-/
+theorem weightedRunSpinePaths_rightHKA_of_childSurvival
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hLength : 0 < P.rightLength) :
+    (∀ j, j ≤ P.rightLength →
+      ((P.rightNodes j).F.K : ℝ) ≤
+        (2 / 5 : ℝ) *
+          Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
+    (∀ j, j ≤ P.rightLength → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
+          ((P.rightNodes j).F.q : ℝ))) := by
+  have hB :=
+    weightedRunSpinePaths_rightBranchChildBounds n C N P hC hn6 hBranch
+  have hK :
       ∀ j, j ≤ P.rightLength →
-        3 + (j : ℝ) <
-          (4 / 5 : ℝ) *
-            (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
-              ((P.rightNodes j).F.q : ℝ)) := by
+        ((P.rightNodes j).F.K : ℝ) ≤
+          (2 / 5 : ℝ) *
+            Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) := by
+    intro j hj
+    by_cases hjlt : j < P.rightLength
+    · have hF := (P.rightNodes j).F
+      have hpD : (hF.p : ℝ) ≤ (hF.D : ℝ) := by
+        exact_mod_cast hF.p_lt_D.le
+      have hKsq : ((hF.K : ℕ) : ℝ) ^ 2 ≤
+          4 * (hF.q : ℝ) * (hF.D : ℝ) + 1 := by
+        have hKnat : hF.K ^ 2 = 4 * hF.p * hF.q + 1 := hF.K_sq
+        have hKreal : (hF.K : ℝ) ^ 2 =
+            4 * (hF.p : ℝ) * (hF.q : ℝ) + 1 := by exact_mod_cast hKnat
+        nlinarith [hKreal, hpD]
+      exact weightedRun_K_of_branchSurvival1560 n hF.q hF.D hF.K
+        (P.rightSpine.hq j hj) hF.q_lt_D.le hKsq (hB j hjlt)
+    · have hjEnd : j = P.rightLength := by omega
+      subst j
+      let i := P.rightLength - 1
+      have hi : i < P.rightLength := by dsimp [i]; omega
+      have hidx : i + 1 = P.rightLength := by dsimp [i]; omega
+      have hBprev := hB i hi
+      obtain ⟨u, v, hu, hNode⟩ := P.rightSpine.step i hi
+      have hNode' :
+          P.rightNodes P.rightLength =
+            (postStrip n (P.rightNodes i)).child2 u v := by
+        simpa [hidx] using hNode
+      have hFarey :
+          (P.rightNodes P.rightLength).F =
+            (P.rightNodes i).F.rightChild := by
+        rw [hNode']
+        simp [Node.child2, postStrip_F]
+      have hqEq :
+          (P.rightNodes P.rightLength).F.q = (P.rightNodes i).F.q := by
+        rw [hFarey]
+        exact Farey.rightChild_q
+      have hpEq :
+          (P.rightNodes P.rightLength).F.p = (P.rightNodes i).F.D := by
+        rw [hFarey]
+        exact Farey.rightChild_p
+      have hKnat :
+          (P.rightNodes P.rightLength).F.K ^ 2 =
+            4 * (P.rightNodes P.rightLength).F.q *
+              (P.rightNodes i).F.D + 1 := by
+        have h := (P.rightNodes P.rightLength).F.K_sq
+        rw [hqEq, hpEq] at h
+        nlinarith [h]
+      have hKsq : ((P.rightNodes P.rightLength).F.K : ℝ) ^ 2 ≤
+          4 * ((P.rightNodes P.rightLength).F.q : ℝ) *
+            ((P.rightNodes i).F.D : ℝ) + 1 := by
+        exact_mod_cast hKnat.le
+      have hqD :
+          (P.rightNodes P.rightLength).F.q ≤ (P.rightNodes i).F.D := by
+        rw [hqEq]
+        exact (P.rightNodes i).F.q_lt_D.le
+      have hB' :
+          (1560 : ℝ) * ((P.rightNodes P.rightLength).F.q : ℝ) *
+            ((P.rightNodes i).F.D : ℝ) ^ 2 ≤ (n : ℝ) := by
+        rw [hqEq]
+        exact hBprev
+      exact weightedRun_K_of_branchSurvival1560 n
+        (P.rightNodes P.rightLength).F.q (P.rightNodes i).F.D
+        (P.rightNodes P.rightLength).F.K
+        (P.rightSpine.hq P.rightLength le_rfl) hqD hKsq hB'
+  have hHeadB := hB 0 (by omega)
+  have hScale :=
+    weightedRun_scale_ge_six_of_branchSurvival1560 n
+      (P.rightNodes 0).F.q (P.rightNodes 0).F.D
+      (by omega) (P.rightSpine.hq 0 (by omega))
+      (P.rightNodes 0).F.q_lt_D.le hHeadB
+  have hA :
+      ∀ j, j ≤ P.rightLength → 3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
+            ((P.rightNodes j).F.q : ℝ)) := by
     intro j hj
     have hqConst := rightSpine_q_constant n P.rightNodes
       P.rightLength P.rightSpine j hj
@@ -2481,7 +2584,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
           (P.rightNodes j).F.K := by
       exact_mod_cast right_two_q_j_le n P.rightNodes P.rightSpine j hj
     rw [hqConst]
-    have hKj := hRightK j hj
+    have hKj := hK j hj
     have hIndex0 :
         2 * ((P.rightNodes 0).F.q : ℝ) * (j : ℝ) ≤
           (P.rightNodes j).F.K := by
@@ -2517,7 +2620,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
     have hThree : (3 : ℝ) ≤ (1 / 2 : ℝ) *
         (Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) /
           ((P.rightNodes 0).F.q : ℝ)) := by
-      nlinarith [hRightScale]
+      nlinarith [hScale]
     have hSum : 3 + (j : ℝ) ≤ (7 / 10 : ℝ) *
         (Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) /
           ((P.rightNodes 0).F.q : ℝ)) := by
@@ -2530,8 +2633,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
           ((P.rightNodes 0).F.q : ℝ)) := by
       nlinarith [hRatio]
     exact lt_of_le_of_lt hSum hStrict
-  exact ⟨hLeftK, hLeftA, hRightK, hRightA⟩
-
+  exact ⟨hK, hA⟩
 
 /--
 When a branch endpoint is itself a non-root left-spine head (hence a right
