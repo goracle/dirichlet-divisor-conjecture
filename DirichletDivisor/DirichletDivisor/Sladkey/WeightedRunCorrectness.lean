@@ -1850,10 +1850,10 @@ theorem weightedRunCertificate_branch_of_selectedSpines
         ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ) := hColumn
       have hTop :=
         weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
-      have hRight :
+      have hRightEdge :
           (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 :=
         weightedPostStrip_rightOutside_of_noRowStrip n N
-          (by omega : 1 ≤ N.w) hNoRow
+          (Nat.succ_le_of_lt hInv.hw) hNoRow
       have hPostInv : OffInv n (postStrip n N) :=
         postStrip_inv n N hInv.hInv
       have hPostBox : BoxAt n (postStrip n N) :=
@@ -1868,7 +1868,7 @@ theorem weightedRunCertificate_branch_of_selectedSpines
           hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
           (by simpa [postStrip_F] using hInv.hp)
           (by simpa [postStrip_F] using hInv.hq)
-          hPostInv hPostBox hPostBox' hTop hRight
+          hPostInv hPostBox hPostBox' hTop hRightEdge
       exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
         u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
 
