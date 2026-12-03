@@ -1,9 +1,10 @@
 # Roadmap: finishing the Lean correctness proof for the weighted Sladkey evaluator
 
 Audience: GPT (and anyone else pushing to this repo).
-Reviewed after the user-confirmed green build through commit `b759d15` (2026-12-02). The
-five-twelfths HKA extension is build-confirmed; the newest source-spine box packaging is a later,
-unverified addition. Paths are relative to
+Reviewed after the user's 2026-12-02 confirmation that the current main-branch state builds green,
+including the enriched source-spine box packaging and parent-box recursion from `3c21757`.
+The latest curvature adapters in `3925a87` are newer than that confirmation and remain unverified.
+Paths are relative to
 `DirichletDivisor/DirichletDivisor/Sladkey/`.
 
 ## 0. Goal
@@ -295,9 +296,10 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   lineage facts to the precise per-spine post-strip box fields; commits `9967774` /
   `3c21757` additionally transport the non-root left-head parent box through recursion.
 
-- Latest confirmed build: the user reported `lake build` green after commit `b759d15`
-  (Allow five-twelfths curvature in spine survival HKA). This confirms the paired paths,
-  (5/12) geometry/HKA compatibility, and the exact (4/5) depth estimates. The source-spine box-family helper in commit `3c21757` is not yet build-confirmed. No general
+- Latest confirmed build: the user confirmed `lake build` green on the latest pre-`3925a87` main
+  state (2026-12-02). This includes the paired paths, enriched source-spine boxes, parent-box
+  inheritance through recursive restarts, (5/12) geometry/HKA compatibility, and exact (4/5)
+  depth estimates. The curvature adapters in `3925a87` are pending build confirmation. No general
   `WeightedRunSpineData` provider exists. WP3 is complete; WP2 remains conditional on selected
   outside-corner inequalities.
 
@@ -331,3 +333,17 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   This closes the box-inheritance subproblem at the recursion-framework level; it does not
   resolve the small-axis/product/cube inputs needed for the K/depth estimates.
 
+
+
+- **Spine-local curvature refinement (ChatGPT, commit `3925a87`, pending build):**
+  `WeightedTopRunBridgeWide.lean` now derives 2/5 curvature at every non-head interior
+  node of a left source spine directly from `left_child_curvature_of_branch`. It also
+  derives 2/5 curvature at a positive-length right-spine head (root or left-child head).
+  For each non-head interior node of a right source spine it exposes a 5/12 adapter using
+  `right_parent_curvature_of_wide_child`; the only exposed wide-child input is
+  `11 ≤ sibling.w ∨ 11 ≤ nextRightChild.h`. The latter alternative is already supplied
+  at strictly interior edges by the path's `rightWide` field; the final edge remains a
+  boundary obligation. Thus the distributed parent-curvature estimates are now reduced
+  to the left head and right terminal-edge cases, rather than being an undifferentiated
+  all-indices obligation. This does not yet produce the HKA small-axis, product, or
+  opposite-axis cube inputs.
