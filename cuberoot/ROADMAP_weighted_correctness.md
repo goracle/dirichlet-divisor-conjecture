@@ -544,3 +544,13 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `LeafKind.fallback r` for the generic inherited-boundary leaf constructor.
   The duplicate-namespace messages were warnings only and were not changed.
   No build confirmation yet.
+
+- **Endpoint-equality ordering repair (ChatGPT, commit `b5aec27`, pending rebuild):**
+  The user's rebuild found that the endpoint box transport used `hLeftEnd` /
+  `hRightEnd` before those local equalities had been introduced in
+  `weightedRunInvariant_of_ctxWideG_of_wideEndpoint`. Added both equalities
+  immediately after extracting the spine invariant core, using the stored
+  endpoint-index equalities and `leftNode_eq` / `rightNode_eq`. The
+  subsequent simplifications of the two post-strip box-family endpoints can
+  now rewrite to `N). No mathematical assumptions or proof obligations were
+  changed. Rebuild pending.
