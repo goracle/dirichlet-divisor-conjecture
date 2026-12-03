@@ -3854,6 +3854,10 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
             rw [hRootNode]
             simpa using hRootHKA.2.1
         · have hHeadP := hLeftZeroData hLeftZero hRightPos hFire
+          have hLeftEnd : P.leftNodes 0 = N := by
+            have h := P.leftNode_eq
+            rw [P.leftIndex_eq_length, hLeftZero] at h
+            exact h
           have hHeadF : (P.leftNodes 0).F = PP.F.rightChild :=
             (step_branch_F n C PP L0 (P.leftNodes 0) w0 hPP).2
           have hHeadOrder :
@@ -3861,12 +3865,50 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
                 (P.leftNodes 0).F.q ≤ (P.leftNodes 0).F.p := by
             rw [hHeadF, Farey.rightChild_q, Farey.rightChild_p]
             exact ⟨hPPq, PP.F.q_lt_D.le⟩
-          have hHeadHKA :=
-            weightedRun_zeroSpineHKA_of_smallLargeAxis
+          have hRightChildBound := weightedRunSpinePaths_rightBranchChildBounds
+            n C N P hC hn6 hBranch
+          let i := P.rightLength - 1
+          have hi : i < P.rightLength := by dsimp [i]; omega
+          have hidx : i + 1 = P.rightLength := by dsimp [i]; omega
+          have hBprev := hRightChildBound i hi
+          obtain ⟨u, v, hu, hNode⟩ := P.rightSpine.step i hi
+          have hNode' :
+              P.rightNodes P.rightLength =
+                (postStrip n (P.rightNodes i)).child2 u v := by
+            simpa [hidx] using hNode
+          have hEnd : P.rightNodes P.rightLength = N := by
+            rw [← P.rightIndex_eq_length]
+            exact P.rightNode_eq
+          have hFarey :
+              (P.rightNodes P.rightLength).F =
+                (P.rightNodes i).F.rightChild := by
+            rw [hNode']
+            simp [Node.child2, postStrip_F]
+          have hqEq : N.F.q = (P.rightNodes i).F.q := by
+            rw [← hEnd, hFarey, Farey.rightChild_q]
+          have hpEq : N.F.p = (P.rightNodes i).F.D := by
+            rw [← hEnd, hFarey, Farey.rightChild_p]
+          have hMixed :
+              (1560 : ℝ) * (N.F.q : ℝ) * (N.F.p : ℝ) ^ 2 ≤
+                (n : ℝ) := by
+            rw [hqEq, hpEq]
+            exact hBprev
+          have hHeadMixed :
+              (1560 : ℝ) * ((P.leftNodes 0).F.q : ℝ) *
+                  ((P.leftNodes 0).F.p : ℝ) ^ 2 ≤ (n : ℝ) := by
+            rw [hLeftEnd]
+            exact hMixed
+          have hHeadK :=
+            weightedRun_zeroSpineK_of_mixedSurvival
               n (P.leftNodes 0).F.p (P.leftNodes 0).F.q
-              (P.leftNodes 0).F.K t hn ht ht3
+              (P.leftNodes 0).F.K
               (P.leftSpine.hp 0 (by omega)) hHeadOrder.1 hHeadOrder.2
-              hHeadP (P.leftNodes 0).F.K_sq
+              hHeadMixed (P.leftNodes 0).F.K_sq
+          have hHeadDepth :=
+            weightedRun_zeroSpineDepth_of_smallAxis
+              n (P.leftNodes 0).F.p t hn ht ht3
+              (P.leftSpine.hp 0 (by omega)) hHeadP
+          have hHeadHKA := ⟨hHeadK, hHeadDepth⟩
           constructor
           · intro j hj
             have hj0 : j = 0 := by omega
@@ -3935,6 +3977,10 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
             rw [hRootNode]
             simpa using hRootHKA.2.2.2
         · have hHeadQ := hRightZeroData hRightZero hLeftPos hFire
+          have hRightEnd : P.rightNodes 0 = N := by
+            have h := P.rightNode_eq
+            rw [P.rightIndex_eq_length, hRightZero] at h
+            exact h
           have hHeadF : (P.rightNodes 0).F = PP.F.leftChild :=
             (step_branch_F n C PP (P.rightNodes 0) R0 w0 hPP).1
           have hHeadOrder :
@@ -3942,12 +3988,56 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
                 (P.rightNodes 0).F.p ≤ (P.rightNodes 0).F.q := by
             rw [hHeadF, Farey.leftChild_p, Farey.leftChild_q]
             exact ⟨hPPp, PP.F.p_lt_D.le⟩
-          have hHeadHKA :=
-            weightedRun_zeroSpineHKA_of_smallLargeAxis
+          have hLeftChildBound := weightedRunSpinePaths_leftBranchChildBounds
+            n C N P hC hn6 hBranch
+          let i := P.leftLength - 1
+          have hi : i < P.leftLength := by dsimp [i]; omega
+          have hidx : i + 1 = P.leftLength := by dsimp [i]; omega
+          have hBprev := hLeftChildBound i hi
+          obtain ⟨u, v, hv, hNode⟩ := P.leftSpine.step i hi
+          have hNode' :
+              P.leftNodes P.leftLength =
+                (postStrip n (P.leftNodes i)).child1 u v := by
+            simpa [hidx] using hNode
+          have hEnd : P.leftNodes P.leftLength = N := by
+            rw [← P.leftIndex_eq_length]
+            exact P.leftNode_eq
+          have hFarey :
+              (P.leftNodes P.leftLength).F =
+                (P.leftNodes i).F.leftChild := by
+            rw [hNode']
+            simp [Node.child1, postStrip_F]
+          have hpEq : N.F.p = (P.leftNodes i).F.p := by
+            rw [← hEnd, hFarey, Farey.leftChild_p]
+          have hqEq : N.F.q = (P.leftNodes i).F.D := by
+            rw [← hEnd, hFarey, Farey.leftChild_q]
+          have hMixed :
+              (1560 : ℝ) * (N.F.p : ℝ) * (N.F.q : ℝ) ^ 2 ≤
+                (n : ℝ) := by
+            rw [hpEq, hqEq]
+            exact hBprev
+          have hHeadMixed :
+              (1560 : ℝ) * ((P.rightNodes 0).F.p : ℝ) *
+                  ((P.rightNodes 0).F.q : ℝ) ^ 2 ≤ (n : ℝ) := by
+            rw [hRightEnd]
+            exact hMixed
+          have hHeadKsq :
+              (P.rightNodes 0).F.K ^ 2 =
+                4 * (P.rightNodes 0).F.q *
+                  (P.rightNodes 0).F.p + 1 := by
+            simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using
+              (P.rightNodes 0).F.K_sq
+          have hHeadK :=
+            weightedRun_zeroSpineK_of_mixedSurvival
               n (P.rightNodes 0).F.q (P.rightNodes 0).F.p
-              (P.rightNodes 0).F.K t hn ht ht3
+              (P.rightNodes 0).F.K
               (P.rightSpine.hq 0 (by omega)) hHeadOrder.1 hHeadOrder.2
-              hHeadQ (P.rightNodes 0).F.K_sq
+              hHeadMixed hHeadKsq
+          have hHeadDepth :=
+            weightedRun_zeroSpineDepth_of_smallAxis
+              n (P.rightNodes 0).F.q t hn ht ht3
+              (P.rightSpine.hq 0 (by omega)) hHeadQ
+          have hHeadHKA := ⟨hHeadK, hHeadDepth⟩
           constructor
           · intro j hj
             have hj0 : j = 0 := by omega
