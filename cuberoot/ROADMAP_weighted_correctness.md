@@ -60,13 +60,19 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
   `eps1_child2_le_six` / `eps2_child1_le_six` and the direct left-child offset range. The three
   `WeightedTangentGeometry` parent/spine/tree adapters consume this weaker curvature.
 
-### Not done (this is the work)
-`hstep` is not discharged. Root-only wide node data already exists in
-`WeightedTopRunBridgeWide.lean`. The wide recursive induction and root wrapper are build-confirmed.
-The latest commit also extracts paired wide-context paths and the base invariant, but the wrapper
-still assumes
-`hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M → WeightedRunNodeData n 10 M`;
-the descendant provider is still the critical missing theorem.
+### Not done (this is the work; refreshed 2026-12-02)
+`hstep` is not discharged. Root-only wide node data exists, and the wide recursive induction,
+root wrapper, paired path extraction, and inherited left-head parent-box transport are build-confirmed.
+The actual descendant provider remains absent:
+`hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M → WeightedRunNodeData n 10 M`.
+The new `WeightedRunSpinePaths_branchEndpointGeometry` supplies post-strip boxes and all strict-parent
+`5/12)-curvature at genuine branch endpoints. The conditional
+`weightedRunSpinePaths_branchEndpointHKA` then reduces all spine K/depth fields to the two heads'
+small-axis and product inequalities, plus an opposite-axis cube estimate only for a zero-length spine.
+The strip-sensitive branch-certificate constructor now avoids HKA altogether when neither strip fires.
+Thus the next critical task is to derive the head-entry bounds from the actual paired context ancestry
+(or strengthen the certificate interface so it only asks for HKA in cases where it is mathematically used),
+then assemble the descendant provider. Do not mistake the HKA assembler for that provider.
 
 ### Stale documents (do not treat as current)
 `cuberoot/upper_bound_status.pdf`, `upper_bound_theorem.pdf`, `lean_roadmap.pdf`,
@@ -739,3 +745,24 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   final `∀ j` conjunct. This is a syntax-only correction; the theorem
   statement's intended proposition and its proof are unchanged.
 - The repair is pushed, but the build has not yet been confirmed.
+
+
+### Latest syntax/build confirmation (user, 2026-12-02)
+
+- The user reported the parser error at line 1519 of
+  `WeightedTopRunBridgeWide.lean` (`unexpected token ':='`) and now confirms
+  `lake build` is green. Source commit `e797dd4` supplies the missing
+  closing parenthesis around the final right-spine depth-bound conjunct in
+  `weightedRunSpinePaths_branchEndpointHKA`.
+- The same green build also confirms the earlier no-strip constructor repair
+  from `fcc5a25`: explicitly use `Nat.succ_le_of_lt hInv.hw` for the
+  no-row-strip right-edge lemma and avoid shadowing the right-child
+  certificate with the local edge proof.
+- Current WP1 state: paired wide-context paths retain a `LeftHeadWideBoxG`
+  ancestor box, both post-strip box families are packaged, and branch-endpoint
+  strict-parent curvature is available. The conditional HKA assembler has
+  the 39/250 K and 4/5 depth estimates at all indices once the head-entry
+  inequalities are supplied. The universal non-root `WeightedRunNodeData`
+  provider is still not implemented; proceed by deriving those head-entry
+  bounds from context ancestry, not by adding them as unconditional
+  assumptions to the provider.
