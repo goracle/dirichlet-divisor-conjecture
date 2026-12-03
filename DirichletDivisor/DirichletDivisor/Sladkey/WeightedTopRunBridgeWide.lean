@@ -9,6 +9,135 @@ set_option maxHeartbeats 800000
 namespace DirichletDivisor
 namespace Sladkey
 
+/--
+The two source-spine paths carried by the parent-aware contexts, with their
+common endpoint made explicit.  This is the combinatorial part of the
+wide-context node-data provider; the quantitative entry, box, and HKA fields
+are added separately when constructing `WeightedRunSpineData`.
+-/
+structure WeightedRunSpinePaths (n C : ℕ) (N : Node) where
+  leftNodes : ℕ → Node
+  rightNodes : ℕ → Node
+  leftLength : ℕ
+  rightLength : ℕ
+  leftIndex : ℕ
+  rightIndex : ℕ
+  leftHead : LeftHeadWideG n C (leftNodes 0)
+  rightHead : RightHeadWideG n C (rightNodes 0)
+  leftSpine : IsLeftSpine n leftNodes leftLength
+  rightSpine : IsRightSpine n rightNodes rightLength
+  leftNode_eq : leftNodes leftIndex = N
+  rightNode_eq : rightNodes rightIndex = N
+  leftIndex_le : leftIndex ≤ leftLength
+  rightIndex_le : rightIndex ≤ rightLength
+
+/--
+Extract the two source spines ending at `N` from its left- and right-chain
+contexts.  The heads remain in the stronger `WideG` form, preserving the
+parent determinant and positivity data needed by the weighted curvature
+lemmas.
+-/
+noncomputable def weightedRunSpinePaths_of_ctxWideG
+    (n C : ℕ) (N : Node)
+    (hL : LCtxWideG n C 0 N) (hR : RCtxWideG n C 0 N) :
+    WeightedRunSpinePaths n C N := by
+  classical
+  let A : ℕ → Node := Classical.choose hL
+  have hL1 : ∃ (Rr : ℕ → Node) (w : ℕ → ℕ) (j : ℕ),
+      0 ≤ j ∧ A j = N ∧ LeftHeadWideG n C (A 0) ∧
+        (∀ i, i < j → step n C (A i) = .branch (w i) (A (i + 1)) (Rr i)) ∧
+        (∀ i, 1 ≤ i → i < j → 11 ≤ (A i).w) := Classical.choose_spec hL
+  let Rr : ℕ → Node := Classical.choose hL1
+  have hL2 : ∃ (w : ℕ → ℕ) (j : ℕ),
+      0 ≤ j ∧ A j = N ∧ LeftHeadWideG n C (A 0) ∧
+        (∀ i, i < j → step n C (A i) = .branch (w i) (A (i + 1)) (Rr i)) ∧
+        (∀ i, 1 ≤ i → i < j → 11 ≤ (A i).w) := Classical.choose_spec hL1
+  let wL : ℕ → ℕ := Classical.choose hL2
+  have hL3 : ∃ j : ℕ,
+      0 ≤ j ∧ A j = N ∧ LeftHeadWideG n C (A 0) ∧
+        (∀ i, i < j → step n C (A i) = .branch (wL i) (A (i + 1)) (Rr i)) ∧
+        (∀ i, 1 ≤ i → i < j → 11 ≤ (A i).w) := Classical.choose_spec hL2
+  let mL : ℕ := Classical.choose hL3
+  have hL4 := Classical.choose_spec hL3
+  rcases hL4 with ⟨hmL, hAN, hHeadL, hStepL, hWideL⟩
+  have hStartL := leftHeadWideG_spine_start n C (A 0) hHeadL
+  have hSL : IsLeftSpine n A mL :=
+    isLeftSpine_of_chain n C mL A Rr wL hStartL.1 hStartL.2.1
+      hStartL.2.2 hStepL
+
+  let B : ℕ → Node := Classical.choose hR
+  have hR1 : ∃ (Ls : ℕ → Node) (w : ℕ → ℕ) (j : ℕ),
+      0 ≤ j ∧ B j = N ∧ RightHeadWideG n C (B 0) ∧
+        (∀ i, i < j → step n C (B i) = .branch (w i) (Ls i) (B (i + 1))) ∧
+        (∀ i, 1 ≤ i → i < j → 11 ≤ (B i).h) := Classical.choose_spec hR
+  let Ls : ℕ → Node := Classical.choose hR1
+  have hR2 : ∃ (w : ℕ → ℕ) (j : ℕ),
+      0 ≤ j ∧ B j = N ∧ RightHeadWideG n C (B 0) ∧
+        (∀ i, i < j → step n C (B i) = .branch (w i) (Ls i) (B (i + 1))) ∧
+        (∀ i, 1 ≤ i → i < j → 11 ≤ (B i).h) := Classical.choose_spec hR1
+  let wR : ℕ → ℕ := Classical.choose hR2
+  have hR3 : ∃ j : ℕ,
+      0 ≤ j ∧ B j = N ∧ RightHeadWideG n C (B 0) ∧
+        (∀ i, i < j → step n C (B i) = .branch (wR i) (Ls i) (B (i + 1))) ∧
+        (∀ i, 1 ≤ i → i < j → 11 ≤ (B i).h) := Classical.choose_spec hR2
+  let mR : ℕ := Classical.choose hR3
+  have hR4 := Classical.choose_spec hR3
+  rcases hR4 with ⟨hmR, hBN, hHeadR, hStepR, hWideR⟩
+  have hStartR := rightHeadWideG_spine_start n C (B 0) hHeadR
+  have hSR : IsRightSpine n B mR :=
+    isRightSpine_of_chain n C mR B Ls wR hStartR.1 hStartR.2.1
+      hStartR.2.2.1 hStartR.2.2.2 hStepR
+
+  exact
+    { leftNodes := A
+      rightNodes := B
+      leftLength := mL
+      rightLength := mR
+      leftIndex := mL
+      rightIndex := mR
+      leftHead := hHeadL
+      rightHead := hHeadR
+      leftSpine := hSL
+      rightSpine := hSR
+      leftNode_eq := hAN
+      rightNode_eq := hBN
+      leftIndex_le := le_rfl
+      rightIndex_le := le_rfl }
+
+/--
+The spine paths alone recover all non-box fields of
+`WeightedRunInvariant`: off-invariance, both positive Farey coordinates,
+and both positive rectangle dimensions.
+-/
+theorem weightedRunSpinePaths_invariantCore
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N) :
+    OffInv n N ∧ 0 < N.F.p ∧ 0 < N.F.q ∧ 0 < N.w ∧ 0 < N.h := by
+  have hInv : OffInv n N := by
+    rw [← P.leftNode_eq]
+    exact P.leftSpine.inv P.leftIndex P.leftIndex_le
+  have hp : 0 < N.F.p := by
+    rw [← P.leftNode_eq]
+    exact P.leftSpine.hp P.leftIndex P.leftIndex_le
+  have hh : 1 ≤ N.h := by
+    rw [← P.leftNode_eq]
+    exact P.leftSpine.hpos P.leftIndex P.leftIndex_le
+  have hq : 0 < N.F.q := by
+    rw [← P.rightNode_eq]
+    exact P.rightSpine.hq P.rightIndex P.rightIndex_le
+  have hw : 1 ≤ N.w := by
+    rw [← P.rightNode_eq]
+    exact P.rightSpine.hpos P.rightIndex P.rightIndex_le
+  exact ⟨hInv, hp, hq, by omega, by omega⟩
+
+/-- Add the two post-strip span boxes to obtain the full weighted invariant. -/
+theorem weightedRunInvariant_of_spinePaths
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hBox : BoxAt n N) (hBox' : BoxAt' n N) :
+    WeightedRunInvariant n N := by
+  rcases weightedRunSpinePaths_invariantCore n C N P with
+    ⟨hInv, hp, hq, hw, hh⟩
+  exact ⟨hp, hq, hInv, hBox, hBox', hw, hh⟩
+
 private theorem weightedFourthRoot_ge_of_fourth_le
     (a x : ℝ) (ha : 0 ≤ a) (hax : a ^ 4 ≤ x) :
     a ≤ Real.sqrt (Real.sqrt x) := by
