@@ -769,7 +769,8 @@ theorem weightedRunInvariant_children_of_branch_contexts
         simpa [hEndL] using hLwide
       · exact hWideL i hi1 (by omega)
     exact leftHead_g_wide n C hn6 (A 0)
-      (leftHeadWideG_to n C (A 0) hHeadL)
+      (leftHeadWideG_to n C (A 0)
+        (leftHeadWideBoxG_to n C (A 0) hHeadL))
       A Rr wL jL rfl hStepsL hWideL'
   have hGwAll (hRwide : 11 ≤ R.h) :
       ∀ i, 1 ≤ i → i ≤ jR → gwOf n (B i) ≤ 0 := by
@@ -780,7 +781,8 @@ theorem weightedRunInvariant_children_of_branch_contexts
         simpa [hEndR] using hRwide
       · exact hWideR i hi1 (by omega)
     exact rightHead_gw_wide n C hn6 (B 0)
-      hHeadR B Ls wR jR rfl hStepsR hWideR'
+      (rightHeadWideG_to n C (B 0) hHeadR)
+      B Ls wR jR rfl hStepsR hWideR'
   obtain ⟨⟨hpL, hqL⟩, ⟨hpR, hqR⟩⟩ :=
     step_branch_pq n C N L R w hstep hInv.hp hInv.hq
   obtain ⟨hIL, hIR⟩ :=
