@@ -422,6 +422,34 @@ theorem mkRoot_weightedHKA_wide
 
 
 /--
+Root endpoint boxes are supplied directly by the root arithmetic.  Keep this
+small projection separate from the full root node-data constructor so callers
+do not unfold entry and HKA fields merely to obtain the two boxes.
+-/
+private theorem rootDataWide_postStrip_boxFamilies
+    (n : ℕ) (N : Node) (hRoot : RootDataWide n N) :
+    BoxAt' n (postStrip n N) ∧ BoxAt n (postStrip n N) := by
+  obtain ⟨s, w, h, c1, c2, Y5, X2, Y2, t, hs, ht, ht3, hst,
+    hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hRoot
+  have hwN : 0 < N.w := by
+    rw [hN]
+    exact Nat.succ_le_iff.mp hw0
+  have hhN : 0 < N.h := by
+    rw [hN]
+    exact Nat.succ_le_iff.mp hh0
+  have hBox : BoxAt n N := by
+    rw [hN]
+    exact root_boxAt n s w h c1 c2 Y5 X2 Y2
+      hs hsn hX2 hX2pos hY2 hC1 hW
+  have hBox' : BoxAt' n N := by
+    rw [hN]
+    exact root_boxAt' n s w h c1 c2 Y5 X2 Y2
+      hs hsn hY5 hH hC2
+  exact
+    ⟨(weightedBoxAt'_postStrip n N (Nat.succ_le_of_lt hhN)).2 hBox',
+      (weightedBoxAt_postStrip n N (Nat.succ_le_of_lt hwN)).2 hBox⟩
+
+/--
 At a node whose two rectangle axes are wide, the two source contexts alone
 supply both post-strip boxes. This needs only the lineage inequalities
 g ≤ 0 and g_w ≤ 0; no HKA, entry product, or cube estimate is involved.
@@ -466,7 +494,8 @@ theorem weightedRunSpinePaths_boxFamilies_of_wideEndpoint
       simpa [hRightEnd] using hHeight
     · exact P.rightWide i hi1 (by omega)
   have hLeftG := leftHead_g_wide n C hn6 (P.leftNodes 0)
-    (leftHeadWideBoxG_to n C (P.leftNodes 0) P.leftHead)
+    (leftHeadWideG_to n C (P.leftNodes 0)
+      (leftHeadWideBoxG_to n C (P.leftNodes 0) P.leftHead))
     P.leftNodes P.leftSiblings P.leftWeights P.leftLength rfl
     (fun i hi => P.leftStep i hi) hLeftWide
   have hRightGw := rightHead_gw_wide n C hn6 (P.rightNodes 0)
@@ -508,12 +537,14 @@ theorem weightedRunInvariant_of_ctxWideG_of_wideEndpoint
       n C N P hn6 hWidth hHeight
   rcases weightedRunSpinePaths_invariantCore n C N P with
     ⟨hI, hp, hq, hw, hh⟩
+  have hBoxPost : BoxAt n (postStrip n N) := by
+    simpa [hRightEnd] using hBoxes.2 P.rightLength le_rfl
+  have hBox'Post : BoxAt' n (postStrip n N) := by
+    simpa [hLeftEnd] using hBoxes.1 P.leftLength le_rfl
   have hBox : BoxAt n N :=
-    (weightedBoxAt_postStrip n N (Nat.succ_le_of_lt hw)).1
-      (hBoxes.2 P.rightLength le_rfl)
+    (weightedBoxAt_postStrip n N (Nat.succ_le_of_lt hw)).1 hBoxPost
   have hBox' : BoxAt' n N :=
-    (weightedBoxAt'_postStrip n N (Nat.succ_le_of_lt hh)).1
-      (hBoxes.1 P.leftLength le_rfl)
+    (weightedBoxAt'_postStrip n N (Nat.succ_le_of_lt hh)).1 hBox'Post
   exact ⟨hp, hq, hI, hBox, hBox', hw, hh⟩
 
 
@@ -1438,7 +1469,7 @@ theorem weightedRunCertificate_fallback_of_inheritedBoundaries_of_ctxWideG
     weightedRunInvariant_of_ctxWideG_of_wideEndpoint
       n C N hL hR hn6 hDims.1 hDims.2
   exact weightedRunCertificate_leaf_of_inheritedBoundaries
-    n C fuel N hInv ⟨r, k, hN⟩ hTop hRight
+    n C fuel N hInv ⟨.fallback r, k, hN⟩ hTop hRight
 
 
 
