@@ -3,7 +3,8 @@
 Audience: GPT (and anyone else pushing to this repo).
 Reviewed after the user's 2026-12-02 confirmation that the current main-branch state builds green,
 including the enriched source-spine box packaging and parent-box recursion from `3c21757`.
-The latest source refinements in `3925a87` and `1aa73c4` are newer than that confirmation and remain unverified.
+The source refinements in `3925a87` and `1aa73c4` failed the user's subsequent build. The reported
+errors were repaired in `35bc7b4`, `2bd1d4c`, and `c8064a8`; these repairs await a fresh build.
 Paths are relative to
 `DirichletDivisor/DirichletDivisor/Sladkey/`.
 
@@ -362,3 +363,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   left-spine head with a single (possibly narrow) left-child edge, and the final
   right-spine edge when neither side of the disjunction is known. The HKA scale,
   entry-product, and opposite-axis cube hypotheses remain separate open obligations.
+
+
+- **Compiler repair pass (ChatGPT, commits `35bc7b4`, `2bd1d4c`, `c8064a8`, pending rebuild):**
+  The user's diagnostics identified stale `LeftHeadWideG` types in the enriched path extractor,
+  a missing close parenthesis in the right box-family conclusion, unreduced
+  `(j - 1) + 1` indices in both spine-curvature adapters, and two missing head-data facts
+  (positivity of a right-spine parent's `p), and `OffInv)/positive-`p` at a non-root left head).
+  The path extractor now carries `LeftHeadWideBoxG` consistently; the parent indices are
+  normalized; right-spine parent-`p` positivity uses the established monotonicity lemma
+  `right_p_ge`; and left-head invariant/positivity are obtained from `step_branch_inv`
+  and `step_branch_F`. This is a source-level correction only; no local build or CI run has
+  verified it yet.
