@@ -744,6 +744,95 @@ theorem weightedRunInvariant_of_ctxWideG_of_wideEndpoint
 
 
 /--
+A branch's children inherit their missing span boxes from the two parent-aware
+contexts. The free halves are supplied directly by the branch formulas:
+BoxAt at the left child and BoxAt' at the right child. For the other
+halves, the extended source contexts put the parent branch at an interior
+index, so the wide lineage lemmas apply even when the child itself is narrow.
+-/
+theorem weightedRunInvariant_children_of_branch_contexts
+    (n C : ℕ) (N L R : Node) (w : ℕ)
+    (hn6 : 1000000 ≤ n)
+    (hInv : WeightedRunInvariant n N)
+    (hstep : step n C N = .branch w L R)
+    (hL : LCtxWideBoxG n C 1 L)
+    (hR : RCtxWideG n C 1 R) :
+    WeightedRunInvariant n L ∧ WeightedRunInvariant n R := by
+  rcases hL with ⟨A, Rr, wL, jL, hjL, hEndL, hHeadL, hStepsL, hWideL⟩
+  rcases hR with ⟨B, Ls, wR, jR, hjR, hEndR, hHeadR, hStepsR, hWideR⟩
+  have hGAll := leftHead_g_wide n C hn6 (A 0)
+    (leftHeadWideG_to n C (A 0) hHeadL)
+    A Rr wL jL rfl hStepsL hWideL
+  have hGL : gOf n L ≤ 0 := by
+    rw [← hEndL]
+    exact hGAll jL (by omega) le_rfl
+  have hGwAll := rightHead_gw_wide n C hn6 (B 0)
+    hHeadR B Ls wR jR rfl hStepsR hWideR
+  have hGwR : gwOf n R ≤ 0 := by
+    rw [← hEndR]
+    exact hGwAll jR (by omega) le_rfl
+  obtain ⟨⟨hpL, hqL⟩, ⟨hpR, hqR⟩⟩ :=
+    step_branch_pq n C N L R w hstep hInv.hp hInv.hq
+  obtain ⟨hIL, hIR⟩ :=
+    step_branch_inv n C N L R w hstep hInv.hInv hInv.hp
+  have hPos := step_branch_pos n C N L R w hstep
+  have hBoxL := (boxAt_left_child n C N L R w hstep).1
+  have hLheight : 1 ≤ L.h := by omega
+  have hBoxLPost' := boxAt'_post_of_g n L hpL hLheight hGL
+  have hBoxL' := (weightedBoxAt'_postStrip n L hLheight).1 hBoxLPost'
+  have hParentBox : BoxAt n (postStrip n N) :=
+    (weightedBoxAt_postStrip n N (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+  have hBoxR' :=
+    boxAt'_right_child n C (by omega : 0 < n) N L R w
+      hstep hInv.hp hParentBox
+  have hBoxR := boxAt_of_gw n R hqR hGwR
+  exact
+    ⟨⟨hpL, hqL, hIL, hBoxL, hBoxL', hPos.1, hPos.2.1⟩,
+     ⟨hpR, hqR, hIR, hBoxR, hBoxR', hPos.2.2.1, hPos.2.2.2⟩⟩
+
+
+/--
+When a branch node has its complete node data, its two source spines prove
+the pre-strip top and right corner exclusions. Combining those with the exact
+split coordinates gives the four mixed edge bounds for the children after
+their own strips.
+-/
+theorem weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
+    (n C : ℕ) (N L R : Node) (w : ℕ)
+    (d : WeightedRunNodeData n C N)
+    (hstep : step n C N = .branch w L R)
+    (hn : 0 < n) :
+    (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n L).w,
+      (n : ℤ) < (postStrip n L).H u ((postStrip n L).h + 1)) ∧
+    (n : ℤ) < (postStrip n L).H (postStrip n L).w 1 ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n R).w,
+      (n : ℤ) < (postStrip n R).H u ((postStrip n R).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n R).h,
+      (n : ℤ) < (postStrip n R).H (postStrip n R).w.succ v) := by
+  rcases step_branch_splitCoordinates n C N L R w hstep with
+    ⟨u4, v4, v5, hu4, hv4, hv5, -, -, hu4raw, hV4, hV5⟩
+  rcases d.spines with
+    ⟨NL, NR, mL, mR, jL, jR, SL, SR, hNL, hNR, hjL, hjR,
+      eL, gL, eR, gwR, hBoxL, hBoxR, hKL, hAL, hKR, hAR⟩
+  have hCorners := weightedRun_postStripCorners_of_spines
+    n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
+    eL gL eR gwR hBoxL hBoxR hKL hAL hKR hAR hn
+  have hInvPost := postStrip_inv n N d.invariant.hInv
+  have hBoxPost :=
+    (weightedBoxAt_postStrip n N
+      (Nat.succ_le_of_lt d.invariant.hw)).2 d.invariant.hBox
+  have hBox'Post :=
+    (weightedBoxAt'_postStrip n N
+      (Nat.succ_le_of_lt d.invariant.hh)).2 d.invariant.hBox'
+  have hpPost : 0 < (postStrip n N).F.p := by
+    rw [postStrip_F]
+    exact d.invariant.hp
+  exact weightedRunBranch_postStripMixedChildBoundaries_of_step
+    n C N L R w u4 v4 v5 hstep hu4 hv4 hv5 hu4raw hV4 hV5
+    hpPost hInvPost hBoxPost hBox'Post hCorners.1 hCorners.2
+
+
+/--
 Every wide root has the complete local data required by the weighted
 recursive certificate constructors: invariant, two zero-length source
 spines, entry offsets, post-strip boxes, and the wide-scale HKA estimates.
@@ -1160,7 +1249,8 @@ the branch restart to the right child; no later reconstruction from the
 endpoint paths is needed.
 -/
 theorem weightedRunCertificate_of_spineDataWideBoxG
-    (n C : ℕ) (hC : C = 10) (hn : 0 < n) :
+    (n C : ℕ) (hC : C = 10) (hn : 0 < n)
+    (hn6 : 1000000 ≤ n) :
     ∀ (fuel : ℕ) (N : Node),
       WeightedRunFuelBound n C fuel N →
       (∀ M, LCtxWideBoxG n C 0 M → RCtxWideG n C 0 M →
@@ -1179,17 +1269,13 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
       · exact weightedRunCertificate_leaf_of_nodeData
           n C (fuel + 1) N (hData N hL hR) hn ⟨kk, wk, hs⟩
       · simp [WeightedRunFuelBound, hs] at hFuel
-        have hInv := (hData N hL hR).invariant
+        let d := hData N hL hR
+        have hInv := d.invariant
         have hLbase := lctxWideBoxG_to n C 0 N hL
         have hD := lctxWideG_D n C 0 N hLbase
-        have hd := step_branch_dims n C N L R w hs
-        rw [hC] at hd
-        have hw11 : 11 ≤ N.w := by
-          have hpost := postStrip_w_le n N
-          omega
-        have hh11 : 11 ≤ N.h := by
-          have hpost := postStrip_h_le n N
-          omega
+        have hDims := step_branch_dims_ge_11 n N w L R (by simpa [hC] using hs)
+        have hw11 : 11 ≤ N.w := hDims.1
+        have hh11 : 11 ≤ N.h := hDims.2
         have hLctx1 := lctxWideBoxG_extend n C N L R w hs hw11 hL
         have hRctx1 := rctxWideG_extend n C N L R w hs hh11 hR
         have hRctxL : RCtxWideG n C 0 L :=
@@ -1202,14 +1288,28 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
           lctxWideBoxG_head n C R
             (Or.inr ⟨N, L, w, hs, hInv.hInv, hInv.hp, hInv.hq, hD,
               hParentBox⟩)
-        have hLeft : WeightedRunCertificate n C (fuel + 1) L :=
-          ih L hFuel.1 hData
-            (lctxWideBoxG_mono n C L hLctx1) hRctxL
-        have hRight : WeightedRunCertificate n C (fuel + 1) R :=
-          ih R hFuel.2 hData hLctxR
-            (rctxWideG_mono n C R hRctx1)
+        have hChildInv :=
+          weightedRunInvariant_children_of_branch_contexts
+            n C N L R w hn6 hInv hs hLctx1 hRctx1
+        have hChildBounds :=
+          weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
+            n C N L R w d hs hn
+        have hLeft : WeightedRunCertificate n C (fuel + 1) L := by
+          rcases hsL : step n C L with ⟨kL, workL⟩ | ⟨wL, LL, LR⟩
+          · exact weightedRunCertificate_leaf_of_inheritedBoundaries
+              n C fuel L hChildInv.1 ⟨kL, workL, hsL⟩
+              (Or.inr hChildBounds.1) (Or.inl hChildBounds.2.1)
+          · exact ih L hFuel.1 hData
+              (lctxWideBoxG_mono n C L hLctx1) hRctxL
+        have hRight : WeightedRunCertificate n C (fuel + 1) R := by
+          rcases hsR : step n C R with ⟨kR, workR⟩ | ⟨wR, RL, RR⟩
+          · exact weightedRunCertificate_leaf_of_inheritedBoundaries
+              n C fuel R hChildInv.2 ⟨kR, workR, hsR⟩
+              (Or.inr hChildBounds.2.2.1) (Or.inr hChildBounds.2.2.2)
+          · exact ih R hFuel.2 hData hLctxR
+              (rctxWideG_mono n C R hRctx1)
         exact weightedRunCertificate_branch_of_nodeData
-          n C (fuel + 1) N L R (hData N hL hR) w hs hn hLeft hRight
+          n C (fuel + 1) N L R d w hs hn hLeft hRight
 
 /--
 Root-level wrapper for the box-enriched wide induction. The universal
@@ -1222,6 +1322,16 @@ theorem weightedRunCertificate_of_rootDataWide_boxSpineData
     (hData : ∀ M, LCtxWideBoxG n 10 0 M → RCtxWideG n 10 0 M →
       WeightedRunNodeData n 10 M) :
     WeightedRunCertificate n 10 (Nat.sqrt n) N := by
+  have hn6 : 1000000 ≤ n := by
+    obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t, hs, ht20000, ht3,
+      hst, hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hRoot
+    have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht20000
+    have htCube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) htR 3
+    have hnR : (1000000 : ℝ) ≤ (n : ℝ) := by
+      rw [ht3]
+      nlinarith [htCube]
+    exact_mod_cast hnR
   have hBudget := rootDataWide_dimension_sum_le_sqrt n N hRoot
   have hFuel :
       WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
@@ -1231,7 +1341,7 @@ theorem weightedRunCertificate_of_rootDataWide_boxSpineData
   have hR : RCtxWideG n 10 0 N :=
     rctxWideG_head n 10 N (Or.inl hRoot)
   have hCert := weightedRunCertificate_of_spineDataWideBoxG
-    n 10 rfl hn (N.w + N.h + 1) N hFuel hData hL hR
+    n 10 rfl hn hn6 (N.w + N.h + 1) N hFuel hData hL hR
   have hCertSmall :
       WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
     change WeightedRunCertificate n 10
