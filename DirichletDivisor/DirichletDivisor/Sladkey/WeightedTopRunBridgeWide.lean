@@ -3006,7 +3006,7 @@ At any branch endpoint both children are wide. Applying the left- and
 right-child survival estimates directly at the endpoint gives the two
 coordinate bounds needed for the zero-length source-spine cases.
 -/
-private theorem weightedRunSpinePaths_branchEndpointHKA
+private theorem weightedRunSpinePaths_branchEndpointHKA_of_directChildSurvival
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
     (hC : C = 10) (hn6 : 1000000 ≤ n)
     (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
@@ -3116,7 +3116,8 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
         (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
           ((P.rightNodes j).F.q : ℝ))) := by
   have hEndpoint :=
-    weightedRunSpinePaths_branchEndpointHKA n C N P hC hn6 hBranch
+    weightedRunSpinePaths_branchEndpointHKA_of_directChildSurvival
+      n C N P hC hn6 hBranch
   have hEndL : P.leftNodes P.leftLength = N := by
     rw [← P.leftIndex_eq_length]
     exact P.leftNode_eq
