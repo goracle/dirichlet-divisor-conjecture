@@ -1657,3 +1657,30 @@ no new Lean theorem has been claimed or added in this investigation.
   derivation from the stored root/non-root head ancestry. Then the new
   constructor must be wired into the branch-indexed certificate induction.
   Global `hstep` and the final unconditional theorem remain open.
+
+### Correction: zero-length endpoints are not automatically two-child wide (2026-12-03)
+
+- The previous section's claim that `step_branch_dims` makes both children
+  wide was incorrect. That lemma bounds the dimensions of the branching
+  parent after stripping; it does not imply `11 ≤ L.w` or `11 ≤ R.h` for
+  the two children. Consequently the direct endpoint calls to
+  `left_child_B` / `right_child_B` were not justified in the zero-length
+  case. This was caught in source review before requesting a build.
+- Removed that invalid endpoint shortcut. The corrected hybrid theorem
+  uses `weightedRunSpinePaths_leftHKA_of_childSurvival` and its right mirror
+  only for positive-length spines, where the next spine node is known to be
+  a branch (including the endpoint). For zero-length left spines it reuses
+  `weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild`, preserving
+  its small-head, product, and genuine wide-child inputs. For zero-length
+  right spines it reuses
+  `weightedRunSpinePaths_branchEndpointRightHKA_of_branch`, which retains
+  its small-head and product inputs and derives its opposite cube bound via
+  the existing parent-curvature argument.
+- The selected-data adapter has been updated to accept these inputs
+  explicitly. This is a correction to the earlier entry-bound closure
+  claim; those zero-length inputs remain open and must be derived from the
+  actual root/parent contexts before WP1 closes.
+- Corrective source commits: `c591200be0bd73c94bf66afe253d901e9e10b4e0`
+  (hybrid HKA interface) and
+  `8cad2f53b25d9c0a2f4d030b0503a40a60d25bca` (selected-data adapter).
+  Rebuild at the current head; no compilation claim is made.
