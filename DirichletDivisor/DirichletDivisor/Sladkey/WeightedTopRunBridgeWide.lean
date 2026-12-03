@@ -274,14 +274,24 @@ theorem weightedRunNodeCurvature_of_strongLeftK_and_dualDepth
             ((Real.sqrt (Real.sqrt (x * (n : ℝ))) ^ 2) ^ 2) := by ring
         _ = (Real.sqrt (x * (n : ℝ))) ^ 2 := by rw [hroot2]
         _ = x * (n : ℝ) := hroot1
-    have hpow := pow_lt_pow_left₀
-      (show (0 : ℝ) ≤ 3 * x by positivity) hmul 4
+    have hpow2 := mul_self_lt_mul_self
+      (show (0 : ℝ) ≤ 3 * x by positivity) hmul
+    have hpow4 : (3 * x) ^ 4 <
+        ((4 / 5 : ℝ) * Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 4 := by
+      have hsq := mul_self_lt_mul_self
+        (show (0 : ℝ) ≤ (3 * x) ^ 2 by positivity) hpow2
+      calc
+        (3 * x) ^ 4 = ((3 * x) ^ 2) ^ 2 := by ring
+        _ < (((4 / 5 : ℝ) *
+              Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 2) ^ 2 := hsq
+        _ = ((4 / 5 : ℝ) *
+              Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 4 := by ring
     have hraw : 81 * x ^ 4 <
         (256 / 625 : ℝ) * (x * (n : ℝ)) := by
       calc
         81 * x ^ 4 = (3 * x) ^ 4 := by ring
         _ < ((4 / 5 : ℝ) *
-              Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 4 := hpow
+              Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 4 := hpow4
         _ = (256 / 625 : ℝ) * (x * (n : ℝ)) := by
           rw [mul_pow, hroot4]
           norm_num
@@ -299,7 +309,15 @@ theorem weightedRunNodeCurvature_of_strongLeftK_and_dualDepth
       exact hcube
     by_contra hnot
     have hlt : t / 5 < x := lt_of_not_ge hnot
-    have hpow' := pow_lt_pow_left₀ (by positivity : (0 : ℝ) ≤ t / 5) hlt 3
+    have hsq := mul_self_lt_mul_self
+      (by positivity : (0 : ℝ) ≤ t / 5) hlt
+    have hpow' : (t / 5 : ℝ) ^ 3 < x ^ 3 := by
+      calc
+        (t / 5 : ℝ) ^ 3 = (t / 5) ^ 2 * (t / 5) := by ring
+        _ ≤ (t / 5) ^ 2 * x :=
+          mul_le_mul_of_nonneg_left hlt.le (sq_nonneg (t / 5))
+        _ < x ^ 2 * x := mul_lt_mul_of_pos_right hsq hx
+        _ = x ^ 3 := by ring
     linarith
 
   have hpSmall := coordinateBound (N.F.p : ℝ) hp hPdepth
