@@ -2358,7 +2358,8 @@ theorem weightedRunSpinePaths_leftHKA_of_childSurvival
             4 * (hF.p : ℝ) * (hF.q : ℝ) + 1 := by exact_mod_cast hKnat
         nlinarith [hKreal, hqD]
       exact weightedRun_K_of_branchSurvival1560 n hF.p hF.D hF.K
-        (P.leftSpine.hp j hj) hF.p_lt_D.le hKsq (hB j hjlt)
+        (by simpa [hF] using P.leftSpine.hp j hj)
+        hF.p_lt_D.le hKsq (hB j hjlt)
     · have hjEnd : j = P.leftLength := by omega
       subst j
       let i := P.leftLength - 1
@@ -2378,17 +2379,17 @@ theorem weightedRunSpinePaths_leftHKA_of_childSurvival
       have hpEq :
           (P.leftNodes P.leftLength).F.p = (P.leftNodes i).F.p := by
         rw [hFarey]
-        exact Farey.leftChild_p
+        exact Farey.leftChild_p (P.leftNodes i).F
       have hqEq :
           (P.leftNodes P.leftLength).F.q = (P.leftNodes i).F.D := by
         rw [hFarey]
-        exact Farey.leftChild_q
+        exact Farey.leftChild_q (P.leftNodes i).F
       have hKnat :
           (P.leftNodes P.leftLength).F.K ^ 2 =
             4 * (P.leftNodes P.leftLength).F.p *
               (P.leftNodes i).F.D + 1 := by
         have h := (P.leftNodes P.leftLength).F.K_sq
-        rw [hpEq, hqEq] at h
+        rw [hqEq] at h
         exact h
       have hKsq : ((P.leftNodes P.leftLength).F.K : ℝ) ^ 2 ≤
           4 * ((P.leftNodes P.leftLength).F.p : ℝ) *
@@ -2440,7 +2441,8 @@ theorem weightedRunSpinePaths_leftHKA_of_childSurvival
         (j : ℝ) ≤ (1 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) /
             ((P.leftNodes 0).F.p : ℝ)) := by
-      have hp0 : 0 < ((P.leftNodes 0).F.p : ℝ) := by positivity
+      have hp0 : 0 < ((P.leftNodes 0).F.p : ℝ) := by
+        exact_mod_cast P.leftSpine.hp 0 (by omega)
       have hMul :
           5 * ((P.leftNodes 0).F.p : ℝ) * (j : ℝ) ≤
             Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) := by
@@ -2514,7 +2516,8 @@ theorem weightedRunSpinePaths_rightHKA_of_childSurvival
             4 * (hF.p : ℝ) * (hF.q : ℝ) + 1 := by exact_mod_cast hKnat
         nlinarith [hKreal, hpD]
       exact weightedRun_K_of_branchSurvival1560 n hF.q hF.D hF.K
-        (P.rightSpine.hq j hj) hF.q_lt_D.le hKsq (hB j hjlt)
+        (by simpa [hF] using P.rightSpine.hq j hj)
+        hF.q_lt_D.le hKsq (hB j hjlt)
     · have hjEnd : j = P.rightLength := by omega
       subst j
       let i := P.rightLength - 1
@@ -2534,18 +2537,18 @@ theorem weightedRunSpinePaths_rightHKA_of_childSurvival
       have hqEq :
           (P.rightNodes P.rightLength).F.q = (P.rightNodes i).F.q := by
         rw [hFarey]
-        exact Farey.rightChild_q
+        exact Farey.rightChild_q (P.rightNodes i).F
       have hpEq :
           (P.rightNodes P.rightLength).F.p = (P.rightNodes i).F.D := by
         rw [hFarey]
-        exact Farey.rightChild_p
+        exact Farey.rightChild_p (P.rightNodes i).F
       have hKnat :
           (P.rightNodes P.rightLength).F.K ^ 2 =
             4 * (P.rightNodes P.rightLength).F.q *
               (P.rightNodes i).F.D + 1 := by
         have h := (P.rightNodes P.rightLength).F.K_sq
-        rw [hqEq, hpEq] at h
-        nlinarith [h]
+        rw [hpEq] at h
+        simpa [mul_comm, mul_left_comm, mul_assoc] using h
       have hKsq : ((P.rightNodes P.rightLength).F.K : ℝ) ^ 2 ≤
           4 * ((P.rightNodes P.rightLength).F.q : ℝ) *
             ((P.rightNodes i).F.D : ℝ) + 1 := by
@@ -2596,7 +2599,8 @@ theorem weightedRunSpinePaths_rightHKA_of_childSurvival
         (j : ℝ) ≤ (1 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) /
             ((P.rightNodes 0).F.q : ℝ)) := by
-      have hq0 : 0 < ((P.rightNodes 0).F.q : ℝ) := by positivity
+      have hq0 : 0 < ((P.rightNodes 0).F.q : ℝ) := by
+        exact_mod_cast P.rightSpine.hq 0 (by omega)
       have hMul :
           5 * ((P.rightNodes 0).F.q : ℝ) * (j : ℝ) ≤
             Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) := by
@@ -3056,7 +3060,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
       have hOld :=
         weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
           n C N P t hC hn ht ht3 hn6 hBig hBranch
-          (fun _ => hLeftWideChild0 hZero) hLeftP hLeftProduct
+          hLeftWideChild0 hLeftP hLeftProduct
       constructor
       · intro j hj
         have hK := hOld.1 j hj
