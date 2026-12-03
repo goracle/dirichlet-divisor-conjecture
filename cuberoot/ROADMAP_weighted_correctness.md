@@ -1725,3 +1725,28 @@ no new Lean theorem has been claimed or added in this investigation.
 - Source commit: `9e4b4382d0e2852343a852a4efb535285ba459a1`.
   Source blob: `e933c7c330beef1af315827b39630a1719b3d7a3`.
   Rebuild at this head; compilation remains unconfirmed.
+
+### Build confirmation and branch-parent curvature adapter (2026-12-03)
+
+- The user confirmed that `lake build` is green at the current main head
+  `54d4e5f053ee1720de1e4fc9748b44ce6a1266b2`. This confirms the spine
+  let-coercion and constructor-delimiter repairs in source commit
+  `9e4b4382d0e2852343a852a4efb535285ba459a1`.
+- New source lemma
+  `weightedRunSpinePaths_branchCurvature_of_childBranch` packages the
+  endpoint-curvature case needed when a recursive branch child receives a
+  fresh spine head. It splits by source-spine lengths: positive left length
+  uses `left_child_curvature_of_branch`; otherwise positive right length
+  uses `right_parent_curvature_of_wide_child`, with the endpoint post-strip
+  box and the wide direction supplied by the recursive branch child; if both
+  lengths are zero, the right-head ancestry gives either a wide root or a
+  branching left child. The result is the 5/12 curvature bound at the parent
+  endpoint.
+- Source commit with the adapter:
+  `eeb2d6cdfebb4b707f48e87a57591bd3b5b54f8e`.
+  Its compilation is pending the next local build. No CI run/status check is
+  available for the push.
+- This lemma isolates the curvature propagation step, but it does not yet
+  produce the selected-spine provider. The next integration task is to use
+  this parent curvature when constructing the fresh child-head entry bounds,
+  while preserving the zero-length/root distinctions in the HKA arguments.
