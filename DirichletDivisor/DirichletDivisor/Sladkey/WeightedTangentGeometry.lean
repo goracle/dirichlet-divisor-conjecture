@@ -1085,13 +1085,15 @@ theorem weightedPostStrip_topLeft_H_of_columnStrip
     (hpost : 0 < (postStrip n N).h) :
     (postStrip n N).H 1 (postStrip n N).h = N.H 2 N.h := by
   by_cases hrow : N.H N.w 1 ≤ (n : ℤ)
-  · have hHeight : (strip1 n N).h + 1 = N.h := by
-      simp [strip1, hrow]
-      have hpos : 0 < (strip1 n N).h := by
-        have : (postStrip n N).h = (strip1 n N).h := by
-          simp [postStrip, strip2, hcol]
-        simpa [this] using hpost
-      omega
+  · have hpos : 0 < (strip1 n N).h := by
+      have : (postStrip n N).h = (strip1 n N).h := by
+        simp [postStrip, strip2, hcol]
+      simpa [this] using hpost
+    have hposSub : 0 < N.h - 1 := by
+      simpa [strip1, hrow] using hpos
+    have hHeight : (strip1 n N).h + 1 = N.h := by
+      have hN : 1 ≤ N.h := by omega
+      simpa [strip1, hrow] using (Nat.sub_add_cancel hN)
     have hPostHeight : (postStrip n N).h = (strip1 n N).h := by
       simp [postStrip, strip2, hcol]
     calc
