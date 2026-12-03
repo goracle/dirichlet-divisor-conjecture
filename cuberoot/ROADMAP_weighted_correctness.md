@@ -1470,3 +1470,22 @@ no new Lean theorem has been claimed or added in this investigation.
   root/branch contexts. This refactor narrows its required bounds to exactly
   the parent/endpoint positions used by one-strip survival; it does not yet
   discharge WP1 or the global `hstep`.
+
+
+### Spine-survival child-index correction (pending build, 2026-12-03)
+
+- The first build after the parent-or-endpoint HKA refactor reported an
+  off-by-one error in both one-strip survival proofs. In the second-strip
+  contradiction, the quantitative bounds are for the child node
+  `N (j + 1)`, but the proof was querying the conditional HKA package at
+  the parent index `j`. This incorrectly selected the package's
+  `Fire (N (j + 2))` branch.
+- Fixed both the column and row proofs to query the bounds at index
+  `j + 1` and use the direct-fire alternative `Or.inr hfire`. The spine
+  bound `j + 1 ≤ m` is already the induction hypothesis, so no additional
+  arithmetic argument is needed.
+- Exact source commit: `ed276265aa586282c8a84761b72dfbbaa08936d0`
+  (`ed27626`). Rebuild at this revision; no compilation claim is made yet.
+- This is a local indexing correction only. The conditional HKA provider
+  construction for WP1 remains the next mathematical task after this
+  revision is build-confirmed.
