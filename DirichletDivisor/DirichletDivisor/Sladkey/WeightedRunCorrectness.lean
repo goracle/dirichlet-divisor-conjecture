@@ -954,6 +954,129 @@ theorem weightedRunBranch_postStripChildBoundaries_of_step
   simpa [hL, hR] using hPost
 
 /--
+A branch cover gives mixed boundary data for the recursive children without
+assuming a strict drop between the adjacent tangent floors. The left child
+inherits a full top edge and gets its inside right corner from the last
+interior column; the right child inherits both complete outside edges.
+-/
+theorem weightedRunBranch_postStripMixedChildBoundaries_of_geometry
+    (n : ℕ) (P : Node) (u4 v4 v5 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hv6h : u4 + v4 < P.h)
+    (hu7w : u4 + 1 + v5 < P.w)
+    (hu4raw : u4 + P.c1 = P.u4Raw n)
+    (hV4 : (P.Vfloor n u4).toNat = v4)
+    (hV5 : (P.Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < P.F.p) (hI : OffInv n P)
+    (hBox : BoxAt n P) (hBox' : BoxAt' n P)
+    (hTopBase : (n : ℤ) < P.H 1 P.h)
+    (hRightBase : (n : ℤ) < P.H P.w 1) :
+    (∀ u ∈ Finset.Icc (1 : ℕ)
+        (postStrip n (P.child1 u4 (u4 + v4))).w,
+      (n : ℤ) < (postStrip n (P.child1 u4 (u4 + v4))).H u
+        ((postStrip n (P.child1 u4 (u4 + v4))).h + 1)) ∧
+    (n : ℤ) <
+      (postStrip n (P.child1 u4 (u4 + v4))).H
+        (postStrip n (P.child1 u4 (u4 + v4))).w 1 ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ)
+        (postStrip n (P.child2 (u4 + 1 + v5) v5)).w,
+      (n : ℤ) < (postStrip n (P.child2 (u4 + 1 + v5) v5)).H u
+        ((postStrip n (P.child2 (u4 + 1 + v5) v5)).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ)
+        (postStrip n (P.child2 (u4 + 1 + v5) v5)).h,
+      (n : ℤ) < (postStrip n (P.child2 (u4 + 1 + v5) v5)).H
+        ((postStrip n (P.child2 (u4 + 1 + v5) v5)).w + 1) v) := by
+  have hVmono :=
+    weightedVfloor_antitone_of_OffInv_BoxAt n P u4 (u4 + 1)
+      (by omega) (by omega) (by omega) hp hI hBox
+  have hV4Int : P.Vfloor n u4 = (v4 : ℤ) := by
+    change (P.Vfloor n u4).toNat = v4 at hV4
+    omega
+  have hV5Int : P.Vfloor n (u4 + 1) = (v5 : ℤ) := by
+    change (P.Vfloor n (u4 + 1)).toNat = v5 at hV5
+    omega
+  have hv5leZ : (v5 : ℤ) ≤ (v4 : ℤ) := by
+    rw [← hV5Int, ← hV4Int]
+    exact hVmono
+  have hv5le : v5 ≤ v4 := by exact_mod_cast hv5leZ
+  have hCover :=
+    weightedBranchCover_of_shifted_tangent n P u4 v4 v5
+      hu4 hv4 hv5 (le_of_lt hv6h) (le_of_lt hu7w)
+      hu4raw hV5 hp hI hBox hBox' hTopBase hRightBase
+  have hBounds :=
+    weightedChild_boundaries_of_branchCover n P u4 v4 v5
+      hu4 hv4 hv5 (le_of_lt hv6h) (le_of_lt hu7w) hv5le
+      hp hI hBox' hV4 hCover
+  have hLeftPos : 0 < (P.child1 u4 (u4 + v4)).w ∧
+      0 < (P.child1 u4 (u4 + v4)).h := by
+    simp only [Node.child1]
+    omega
+  have hRightPos : 0 < (P.child2 (u4 + 1 + v5) v5).w ∧
+      0 < (P.child2 (u4 + 1 + v5) v5).h := by
+    simp only [Node.child2]
+    omega
+  have hLeftColumn :=
+    weightedLeftChild_rightmostColumnOutside n P u4 v4
+      hu4 hv4 (by omega) (le_of_lt hv6h) hp hI hBox' hV4
+  have hLeftTop :=
+    weightedRun_topOutside_postStrip n
+      (P.child1 u4 (u4 + v4)) hLeftPos.1 hLeftPos.2 hBounds.1.2
+  have hLeftRight :=
+    weightedRun_rightCorner_postStrip_of_rightmostColumn n
+      (P.child1 u4 (u4 + v4)) hLeftPos.1 hLeftPos.2 hLeftColumn
+  have hRightPost :=
+    weightedRun_outsideEdges_postStrip n
+      (P.child2 (u4 + 1 + v5) v5) hRightPos.1 hRightPos.2
+      hBounds.2.2.2 hBounds.2.1
+  exact ⟨hLeftTop, hLeftRight, hRightPost.1, hRightPost.2⟩
+
+/--
+The actual step equation supplies the child equalities and nonempty
+dimensions needed by the mixed parent-cover boundary theorem.
+-/
+theorem weightedRunBranch_postStripMixedChildBoundaries_of_step
+    (n C : ℕ) (N L R : Node) (k u4 v4 v5 : ℕ)
+    (hstep : step n C N = .branch k L R)
+    (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
+    (hu4raw : u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n)
+    (hV4 : ((postStrip n N).Vfloor n u4).toNat = v4)
+    (hV5 : ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5)
+    (hp : 0 < (postStrip n N).F.p)
+    (hI : OffInv n (postStrip n N))
+    (hBox : BoxAt n (postStrip n N))
+    (hBox' : BoxAt' n (postStrip n N))
+    (hTopBase : (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h)
+    (hRightBase : (n : ℤ) <
+      (postStrip n N).H (postStrip n N).w 1) :
+    (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n L).w,
+      (n : ℤ) < (postStrip n L).H u ((postStrip n L).h + 1)) ∧
+    (n : ℤ) < (postStrip n L).H (postStrip n L).w 1 ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n R).w,
+      (n : ℤ) < (postStrip n R).H u ((postStrip n R).h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n R).h,
+      (n : ℤ) < (postStrip n R).H (postStrip n R).w.succ v) := by
+  have hdim :=
+    step_branch_split_strict_dimensions n C N L R k u4 v4 v5
+      hstep hu4raw hV4 hV5
+  have hChildren :=
+    step_branch_children_of_coordinates n C N L R k u4 v4 v5
+      hstep hu4raw hV4 hV5
+  have hP :=
+    weightedRunBranch_postStripMixedChildBoundaries_of_geometry
+      n (postStrip n N) u4 v4 v5 hu4 hv4 hv5
+      hdim.1 hdim.2 hu4raw hV4 hV5
+      (by simpa [postStrip_F] using hp) hI hBox hBox'
+      hTopBase hRightBase
+  constructor
+  · simpa [hChildren.1] using hP.1
+  constructor
+  · simpa [hChildren.1] using hP.2.1
+  constructor
+  · simpa [hChildren.2] using hP.2.2.1
+  · simpa [hChildren.2] using hP.2.2.2
+
+
+/--
 A certificate for the complete weighted recursion below one node.
 
 The terminal/fallback constructors carry the excluded top/right edges.
