@@ -1445,19 +1445,23 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds
     (eR : eps2 n (NR 0) ≤ 13 / 2) (gwR : -3 < gwOf n (NR 0))
     (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
     (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
-    (hKL : FireCol n N → ∀ j, j ≤ mL → FireCol n (NL j) →
+    (hKL : FireCol n N → ∀ j, j ≤ mL →
+      ((j < mL ∧ FireCol n (NL (j + 1))) ∨ FireCol n (NL j)) →
       ((NL j).F.K : ℝ) ≤
         (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)))
-    (hAL : FireCol n N → ∀ j, j ≤ mL → FireCol n (NL j) →
+    (hAL : FireCol n N → ∀ j, j ≤ mL →
+      ((j < mL ∧ FireCol n (NL (j + 1))) ∨ FireCol n (NL j)) →
       3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
           ((NL j).F.p : ℝ)))
-    (hKR : FireRow n N → ∀ j, j ≤ mR → FireRow n (NR j) →
+    (hKR : FireRow n N → ∀ j, j ≤ mR →
+      ((j < mR ∧ FireRow n (NR (j + 1))) ∨ FireRow n (NR j)) →
       ((NR j).F.K : ℝ) ≤
         (2 / 5 : ℝ) *
           Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)))
-    (hAR : FireRow n N → ∀ j, j ≤ mR → FireRow n (NR j) →
+    (hAR : FireRow n N → ∀ j, j ≤ mR →
+      ((j < mR ∧ FireRow n (NR (j + 1))) ∨ FireRow n (NR j)) →
       3 + (j : ℝ) < (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
           ((NR j).F.q : ℝ)))
@@ -1556,13 +1560,13 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds
       have hRhoP : ((postStrip n N).F.K : ℝ) ≤
           (2 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) := by
-        have h := (hKL hFire) jL hjL hFireL
+        have h := (hKL hFire) jL hjL (Or.inr hFireL)
         rw [hNL] at h
         simpa [postStrip_F] using h
       have hAp : 3 + (jL : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((postStrip n N).F.p : ℝ) * n)) /
             ((postStrip n N).F.p : ℝ)) := by
-        have h := (hAL hFire) jL hjL hFireL
+        have h := (hAL hFire) jL hjL (Or.inr hFireL)
         rw [hNL] at h
         simpa [postStrip_F] using h
       have hUpperP :=
@@ -1585,13 +1589,13 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds
       have hRhoQ : ((postStrip n N).F.K : ℝ) ≤
           (2 / 5 : ℝ) *
             Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) := by
-        have h := (hKR hFire) jR hjR hFireR
+        have h := (hKR hFire) jR hjR (Or.inr hFireR)
         rw [hNR] at h
         simpa [postStrip_F] using h
       have hAq : 3 + (jR : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((postStrip n N).F.q : ℝ) * n)) /
             ((postStrip n N).F.q : ℝ)) := by
-        have h := (hAR hFire) jR hjR hFireR
+        have h := (hAR hFire) jR hjR (Or.inr hFireR)
         rw [hNR] at h
         simpa [postStrip_F] using h
       have hUpperQ :=
