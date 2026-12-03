@@ -1631,38 +1631,38 @@ theorem weightedRunCertificate_of_rootDataWide_boxSpineData
       (strip1 n M).H 1 (strip1 n M).h ≤ (n : ℤ)) →
     WeightedRunNodeData n 10 M) :
   WeightedRunCertificate n 10 (Nat.sqrt n) N := by
-have hn6 : 1000000 ≤ n := by
-  obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t, hs, ht20000, ht3,
-    hst, hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hRoot
-  have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht20000
-  have htCube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
-    pow_le_pow_left₀ (by norm_num) htR 3
-  have hnR : (1000000 : ℝ) ≤ (n : ℝ) := by
-    rw [ht3]
-    nlinarith [htCube]
-  exact_mod_cast hnR
-have hBudget := rootDataWide_dimension_sum_le_sqrt n N hRoot
-have hFuel :
-    WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
-  weightedRunFuelBound_of_dimensions n 10 N
-have hL : LCtxWideBoxG n 10 0 N :=
-  lctxWideBoxG_head n 10 N (Or.inl hRoot)
-have hR : RCtxWideG n 10 0 N :=
-  rctxWideG_head n 10 N (Or.inl hRoot)
-have hCertSmall :
-    WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
-  change WeightedRunCertificate n 10
-    ((N.w + N.h + 1) + 1) N
-  rcases hstep : step n 10 N with ⟨k, cost⟩ | ⟨w, L, R⟩
-  · exact weightedRunCertificate_leaf_of_nodeData
-      n 10 (N.w + N.h + 1) N
-      (weightedRunNodeData_of_rootDataWide n 10 N hRoot)
-      hn ⟨k, cost, hstep⟩
-  · exact weightedRunCertificate_of_spineDataWideBoxG
-      n 10 rfl hn hn6 (N.w + N.h + 1) N hFuel
-      ⟨w, L, R, hstep⟩ hData hL hR
-exact weightedRunCertificate_mono n 10
-  (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
+  have hn6 : 1000000 ≤ n := by
+    obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t, hs, ht20000, ht3,
+      hst, hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hRoot
+    have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht20000
+    have htCube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) htR 3
+    have hnR : (1000000 : ℝ) ≤ (n : ℝ) := by
+      rw [ht3]
+      nlinarith [htCube]
+    exact_mod_cast hnR
+  have hBudget := rootDataWide_dimension_sum_le_sqrt n N hRoot
+  have hFuel :
+      WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
+    weightedRunFuelBound_of_dimensions n 10 N
+  have hL : LCtxWideBoxG n 10 0 N :=
+    lctxWideBoxG_head n 10 N (Or.inl hRoot)
+  have hR : RCtxWideG n 10 0 N :=
+    rctxWideG_head n 10 N (Or.inl hRoot)
+  have hCertSmall :
+      WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
+    change WeightedRunCertificate n 10
+      ((N.w + N.h + 1) + 1) N
+    rcases hstep : step n 10 N with ⟨k, cost⟩ | ⟨w, L, R⟩
+    · exact weightedRunCertificate_leaf_of_nodeData
+        n 10 (N.w + N.h + 1) N
+        (weightedRunNodeData_of_rootDataWide n 10 N hRoot)
+        hn ⟨k, cost, hstep⟩
+    · exact weightedRunCertificate_of_spineDataWideBoxG
+        n 10 rfl hn hn6 (N.w + N.h + 1) N hFuel
+        ⟨w, L, R, hstep⟩ hData hL hR
+  exact weightedRunCertificate_mono n 10
+    (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
 
 
 /-!
