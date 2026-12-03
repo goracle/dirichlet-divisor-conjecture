@@ -1017,3 +1017,19 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - The leaf-child invariant and mixed post-strip boundary construction from
   `6c21768` remain unchanged. Build status for the combined source revision
   is pending.
+
+
+### WP1 conditional inherited-box route for branch children (pending rebuild, 2026-12-03)
+
+- Source commit `f157ac3` corrects the leaf-child
+  invariant adapter to require the endpoint direction that the wide-lineage
+  lemmas actually consume. It now proves the left child invariant under
+  `11 ≤ L.w` and the right child invariant under `11 ≤ R.h`; it does not
+  infer either bound for a narrow terminal child.
+- In the recursive certificate induction, a leaf with the corresponding
+  wide direction uses the inherited mixed-boundary constructor. A narrow
+  leaf falls back to the existing node-data provider. Branch children
+  continue recursively as before.
+- This is a genuine partial reduction, but the both-narrow-child leaf case
+  remains with the universal provider. Build status for this revision is
+  pending.
