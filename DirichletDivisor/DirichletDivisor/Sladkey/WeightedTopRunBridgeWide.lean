@@ -891,7 +891,8 @@ theorem weightedRunBranch_preStripMixedChildBoundaries_of_nodeData
     rw [postStrip_F]
     exact d.invariant.hp
   have hdim :=
-    step_branch_split_strict_dimensions n C N L R w hstep hu4raw hV4 hV5
+    step_branch_split_strict_dimensions n C N L R w u4 v4 v5
+      hstep hu4raw hV4 hV5
   have hVmono :=
     weightedVfloor_antitone_of_OffInv_BoxAt n P u4 (u4 + 1)
       (by omega) (by omega) (by omega) hpPost hInvPost hBoxPost
