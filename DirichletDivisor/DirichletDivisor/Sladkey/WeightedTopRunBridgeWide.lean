@@ -422,6 +422,96 @@ theorem mkRoot_weightedHKA_wide
 
 
 /--
+At a node whose two rectangle axes are wide, the two source contexts alone
+supply both post-strip boxes. This needs only the lineage inequalities
+g ≤ 0 and g_w ≤ 0; no HKA, entry product, or cube estimate is involved.
+-/
+theorem weightedRunSpinePaths_boxFamilies_of_wideEndpoint
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hn6 : 1000000 ≤ n)
+    (hWidth : 11 ≤ N.w) (hHeight : 11 ≤ N.h) :
+    (∀ j, j ≤ P.leftLength →
+      BoxAt' n (postStrip n (P.leftNodes j))) ∧
+    (∀ j, j ≤ P.rightLength →
+      BoxAt n (postStrip n (P.rightNodes j))) := by
+  have hLeftHeadBox : BoxAt' n (postStrip n (P.leftNodes 0)) := by
+    rcases P.leftHead with hRoot | ⟨P0, L0, w0, hP, hPI, hp0, hq0, hD, hParentBox⟩
+    · exact (rootDataWide_postStrip_boxFamilies n (P.leftNodes 0) hRoot).1
+    · have hbox := boxAt'_right_child n C (by omega : 0 < n)
+        P0 L0 (P.leftNodes 0) w0 hP hp0 hParentBox
+      exact (boxAt'_postStrip n (P.leftNodes 0)
+        (P.leftSpine.hpos 0 (by omega))).2 hbox
+  have hRightHeadBox : BoxAt n (postStrip n (P.rightNodes 0)) := by
+    rcases P.rightHead with hRoot | ⟨P0, R0, w0, hP, hPI, hp0, hq0, hD⟩
+    · exact (rootDataWide_postStrip_boxFamilies n (P.rightNodes 0) hRoot).2
+    · exact (boxAt_left_child n C P0 (P.rightNodes 0) R0 w0 hP).2
+  have hLeftEnd : P.leftNodes P.leftLength = N := by
+    rw [← P.leftIndex_eq_length]
+    exact P.leftNode_eq
+  have hRightEnd : P.rightNodes P.rightLength = N := by
+    rw [← P.rightIndex_eq_length]
+    exact P.rightNode_eq
+  have hLeftWide : ∀ i, 1 ≤ i → i ≤ P.leftLength →
+      11 ≤ (P.leftNodes i).w := by
+    intro i hi1 hiM
+    by_cases hiEnd : i = P.leftLength
+    · subst i
+      simpa [hLeftEnd] using hWidth
+    · exact P.leftWide i hi1 (by omega)
+  have hRightWide : ∀ i, 1 ≤ i → i ≤ P.rightLength →
+      11 ≤ (P.rightNodes i).h := by
+    intro i hi1 hiM
+    by_cases hiEnd : i = P.rightLength
+    · subst i
+      simpa [hRightEnd] using hHeight
+    · exact P.rightWide i hi1 (by omega)
+  have hLeftG := leftHead_g_wide n C hn6 (P.leftNodes 0)
+    (leftHeadWideBoxG_to n C (P.leftNodes 0) P.leftHead)
+    P.leftNodes P.leftSiblings P.leftWeights P.leftLength rfl
+    (fun i hi => P.leftStep i hi) hLeftWide
+  have hRightGw := rightHead_gw_wide n C hn6 (P.rightNodes 0)
+    (rightHeadWideG_to n C (P.rightNodes 0) P.rightHead)
+    P.rightNodes P.rightSiblings P.rightWeights P.rightLength rfl
+    (fun i hi => P.rightStep i hi) hRightWide
+  constructor
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      exact hLeftHeadBox
+    · have hj1 : 1 ≤ j := by omega
+      have hg := hLeftG j hj1 hj
+      exact boxAt'_post_of_g n (P.leftNodes j)
+        (P.leftSpine.hp j hj) (P.leftSpine.hpos j hj) hg
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      exact hRightHeadBox
+    · have hj1 : 1 ≤ j := by omega
+      have hgw := hRightGw j hj1 hj
+      exact boxAt_post_of_gw n P.rightNodes P.rightLength
+        P.rightSpine j hj hgw
+
+/--
+A branch or fallback node is wide in both axes, so its full weighted-run
+invariant can be recovered from the contexts without constructing the
+quantitative spine-HKA data.
+-/
+theorem weightedRunInvariant_of_ctxWideG_of_wideEndpoint
+    (n C : ℕ) (N : Node)
+    (hL : LCtxWideBoxG n C 0 N) (hR : RCtxWideG n C 0 N)
+    (hn6 : 1000000 ≤ n)
+    (hWidth : 11 ≤ N.w) (hHeight : 11 ≤ N.h) :
+    WeightedRunInvariant n N := by
+  let P := weightedRunSpinePaths_of_ctxWideG n C N hL hR
+  have hBoxes :=
+    weightedRunSpinePaths_boxFamilies_of_wideEndpoint
+      n C N P hn6 hWidth hHeight
+  exact weightedRunInvariant_of_spinePaths n C N P
+    (hBoxes.2 P.rightLength le_rfl)
+    (hBoxes.1 P.leftLength le_rfl)
+
+
+/--
 Every wide root has the complete local data required by the weighted
 recursive certificate constructors: invariant, two zero-length source
 spines, entry offsets, post-strip boxes, and the wide-scale HKA estimates.
