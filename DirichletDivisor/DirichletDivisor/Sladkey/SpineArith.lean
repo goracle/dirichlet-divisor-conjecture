@@ -17,14 +17,14 @@ namespace Sladkey
 
 theorem hK_core (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K) (hK2 : K ^ 2 = 4 * p * q + 1)
     (ht : 0 < t) (hn : n = t ^ 3) (hpt : p ≤ t / 10000) (hmo : 50 ≤ p * q)
-    (hq3 : q ^ 3 ≤ 4 / 25 * n) :
+    (hq3 : q ^ 3 ≤ 25 / 144 * n) :
     K ≤ 39 / 250 * Real.sqrt (Real.sqrt (p * n)) := by
   have hq : 0 < q := by
     by_contra h
     push_neg at h
     nlinarith [mul_nonpos_of_nonneg_of_nonpos hp.le h]
   have ht3 : 0 < t ^ 3 := pow_pos ht 3
-  have hqt : q ≤ 543 / 1000 * t := by
+  have hqt : q ≤ 558 / 1000 * t := by
     by_contra h
     push_neg at h
     have hpos : 0 < q ^ 2 + 543 / 1000 * t * q + (543 / 1000 * t) ^ 2 := by positivity
@@ -35,7 +35,7 @@ theorem hK_core (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K) (hK2 : K ^ 2 = 4 * p
     calc K ^ 4 = (K ^ 2) ^ 2 := by ring
       _ ≤ (402 / 100 * (p * q)) ^ 2 := h
       _ = (402 / 100 : ℝ) ^ 2 * (p * q) ^ 2 := by ring
-  have s2 : (p * q) ^ 2 ≤ (543 / 1000 : ℝ) ^ 2 * (p ^ 2 * t ^ 2) := by
+  have s2 : (p * q) ^ 2 ≤ (558 / 1000 : ℝ) ^ 2 * (p ^ 2 * t ^ 2) := by
     have h := pow_le_pow_left₀ (by positivity : 0 ≤ p * q)
       (mul_le_mul_of_nonneg_left hqt hp.le) 2
     calc (p * q) ^ 2 ≤ (p * (543 / 1000 * t)) ^ 2 := h
@@ -93,7 +93,7 @@ theorem hA_core (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t) (hn : n = t ^ 3)
 theorem left_hKA (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m) (t : ℝ) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hpt : ∀ j, j ≤ m → ((N j).F.p : ℝ) ≤ t / 10000)
     (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.p : ℝ) * ((N j).F.q : ℝ))
-    (hq3 : ∀ j, j ≤ m → ((N j).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (hq3 : ∀ j, j ≤ m → ((N j).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
     (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
@@ -117,7 +117,7 @@ theorem left_hKA (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m) 
 theorem right_hKA (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m) (t : ℝ) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hqt : ∀ j, j ≤ m → ((N j).F.q : ℝ) ≤ t / 10000)
     (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.q : ℝ) * ((N j).F.p : ℝ))
-    (hp3 : ∀ j, j ≤ m → ((N j).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (hp3 : ∀ j, j ≤ m → ((N j).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
     (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
