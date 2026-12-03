@@ -1005,3 +1005,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   large-n premise needed for the context-lineage box lemmas.
 - Build status is pending. No claim is made that the universal provider or
   final evaluator correctness theorem is complete.
+
+
+### WP1 leaf-boundary induction compile-risk reduction (pending rebuild, 2026-12-03)
+
+- Follow-up source commit `fd275dd` keeps the
+  branch-width proof in the wide certificate induction on the already-used
+  `step_branch_dims`, `postStrip_w_le`, and `postStrip_h_le` lemmas rather
+  than introducing a dependency on a separate dimension lemma. This does not
+  change the mathematical argument or theorem assumptions.
+- The leaf-child invariant and mixed post-strip boundary construction from
+  `6c21768` remain unchanged. Build status for the combined source revision
+  is pending.
