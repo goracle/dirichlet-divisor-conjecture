@@ -265,7 +265,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   (ii) propagating `5/12` up through `hκ` in the `from_parent` / `spines_and_lineageBounds` / `treeSpines` chain.
 
 
-- **WP1(a) right-of-right curvature proof added (ChatGPT, pending build):** WeightedHeadCurvature.lean now has
+- **WP1(a) right-of-right curvature proof added (ChatGPT, build-confirmed):** WeightedHeadCurvature.lean now has
   right_child_B (the right child's K-survival estimate in the parent's coordinates),
   rightHeadCurv_arith, and right_head_curvature_of_right_parent. The arithmetic proof splits at D = 270q:
   for D ≤ 270q, 1560qD² ≤ n directly gives n ≥ (144/25)D³; for D > 270q,
@@ -279,11 +279,10 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   Both code updates were subsequently included in the user's green build.
 
 - **Still open after this curvature case:** the universal provider
-  weightedRunNodeData_of_ctxWide must extract the needed head curvature and the
-  spine-end survival-crossing data (small initial axis, product lower bound, endpoint
-  cube bound, and parent-only curvature along the source spine) from the wide contexts.
-  WP2 still has the selected outside-corner inequalities; WP3 is implemented but its
-  latest active-node equality has not yet been confirmed in a user build.
+  weightedRunNodeData_of_ctxWide must extract the spine-entry survival-crossing data (small
+  initial axis, product lower bound, and initial opposite-axis cube bound) from the wide contexts.
+  The new 5/12 HKA API below now supports the parent curvature available on right spines.
+  WP2 still has the selected outside-corner inequalities; WP3 is implemented and build-confirmed.
 
 - **Build-fix pass (Claude, build-confirmed):** `WeightedRunCorrectness.lean` hκ now `5/12` in the three
   `weightedRunCertificate_branch_from_parent*` wrappers (matches the Tangent theorems). In `WeightedHeadCurvature.lean`
