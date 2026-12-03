@@ -1154,3 +1154,18 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - Source commits `918ab0b`, `efc53d7`, and `1312e5c` contain the
   repair; the exact source head to rebuild is `1312e5c`. Build status is
   pending user confirmation.
+
+
+### WP1 certificate fuel-monotonicity match repaired (pending rebuild, 2026-12-03)
+
+- The user's rebuild after source commit `1312e5c` found that
+  `weightedRunCertificate_mono` in `WeightedTopRunBridge.lean` still
+  pattern-matched only the original certificate constructors. The two new
+  boundary-only constructors were therefore missing from this exhaustive
+  match.
+- Source commit `5bbf0b2` adds the `narrowLeftLeaf` and
+  `narrowRightLeaf` cases. Since increasing fuel leaves their boundary
+  data unchanged, each case reconstructs the same constructor at the larger
+  fuel. No geometric or arithmetic hypotheses are strengthened.
+- The exact source head to rebuild is `5bbf0b2`; build status is pending
+  user confirmation.
