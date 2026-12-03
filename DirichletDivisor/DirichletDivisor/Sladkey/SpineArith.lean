@@ -201,7 +201,7 @@ theorem left_hKA_survival (n : ℕ) (N : ℕ → Node) {m : ℕ}
     (ht3 : (n : ℝ) = t ^ 3)
     (hpt : ∀ j, j ≤ m → ((N j).F.p : ℝ) ≤ t / 10000)
     (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.p : ℝ) * ((N j).F.q : ℝ))
-    (hq3 : ∀ j, j ≤ m → ((N j).F.q : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (hq3 : ∀ j, j ≤ m → ((N j).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤ 39 / 250 *
         Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
@@ -234,7 +234,7 @@ theorem right_hKA_survival (n : ℕ) (N : ℕ → Node) {m : ℕ}
     (ht3 : (n : ℝ) = t ^ 3)
     (hqt : ∀ j, j ≤ m → ((N j).F.q : ℝ) ≤ t / 10000)
     (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.q : ℝ) * ((N j).F.p : ℝ))
-    (hp3 : ∀ j, j ≤ m → ((N j).F.p : ℝ) ^ 3 ≤ 4 / 25 * (n : ℝ)) :
+    (hp3 : ∀ j, j ≤ m → ((N j).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤ 39 / 250 *
         Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
