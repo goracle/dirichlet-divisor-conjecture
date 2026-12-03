@@ -903,3 +903,24 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   into the right endpoint HKA assembler are therefore compiler-confirmed.
   The remaining small-(q)/product entry assumptions are unchanged, and
   the symmetric left zero-length cube obligation remains open.
+
+
+### WP1 left zero-length cube under a wide-descendant alternative (pending rebuild, 2026-12-03)
+
+- Source commits `247e766` and `5844dc7` add
+  `weightedRunSpinePaths_leftHeadQCube_of_branch_of_wideChild`. If the
+  left-spine length is zero, its head is the endpoint (N). For a root,
+  root curvature gives the opposite (q)-cube. For a non-root head, it is
+  the right child of its recorded parent; if either the endpoint's left
+  child has width at least 11 or its right child has height at least 11,
+  `right_parent_curvature_of_wide_child` gives the required (5/12)
+  curvature, hence (q^3 le 25n/144).
+- The convenience constructor
+  `weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild` obtains the
+  endpoint's post-strip box from branch-endpoint geometry and discharges the
+  zero-length cube side condition automatically. It still assumes the
+  small-head-(p) and head-product bounds, as well as the endpoint branch's
+  wide-child alternative.
+- This does not yet settle the symmetric zero-length case when both
+  (L.w le 10) and (R.h le 10), nor derive the small-head/product entry
+  bounds from arbitrary contexts. The source revision is pending user build.
