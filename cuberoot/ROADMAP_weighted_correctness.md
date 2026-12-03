@@ -624,3 +624,12 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   the height increment with `Nat.sub_add_cancel`. This replaces the failed
   attempt to let `omega` see through the conditional `strip1` record.
 - Build confirmation is still pending.
+
+### Post-strip coordinate transport build-confirmed
+
+- The user reports `lake build` is green after commit `d1b39a5`.
+  Therefore the strip-shift and post-strip corner-transport lemmas in
+  `WeightedTangentGeometry.lean`, including the row-strip height arithmetic
+  repair, are now build-confirmed.
+- WP2 can proceed from the emitted-root corner identities to the concrete
+  terminal outside-corner obligations.
