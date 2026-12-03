@@ -1390,7 +1390,7 @@ theorem weightedRunCertificate_leaf_of_nodeData
   | empty =>
       exact WeightedRunCertificate.empty d.invariant ⟨w, hs⟩
   | terminal =>
-      exact weightedRunCertificate_terminal_of_spines
+      exact weightedRunCertificate_terminal_of_selectedSpines
         n C fuel N d.invariant ⟨w, hs⟩
         d.spines.leftNodes d.spines.rightNodes
         d.spines.leftLength d.spines.rightLength
@@ -1401,10 +1401,12 @@ theorem weightedRunCertificate_leaf_of_nodeData
         d.spines.leftEps d.spines.leftOffset
         d.spines.rightEps d.spines.rightOffset
         d.spines.leftBoxes d.spines.rightBoxes
-        d.spines.leftK d.spines.leftDepth
-        d.spines.rightK d.spines.rightDepth hn
+        (fun _ j hj => d.spines.leftK j hj)
+        (fun _ j hj => d.spines.leftDepth j hj)
+        (fun _ j hj => d.spines.rightK j hj)
+        (fun _ j hj => d.spines.rightDepth j hj) hn
   | fallback r =>
-      exact weightedRunCertificate_fallback_of_spines
+      exact weightedRunCertificate_fallback_of_selectedSpines
         n C fuel N d.invariant ⟨r, w, hs⟩
         d.spines.leftNodes d.spines.rightNodes
         d.spines.leftLength d.spines.rightLength
@@ -1415,8 +1417,10 @@ theorem weightedRunCertificate_leaf_of_nodeData
         d.spines.leftEps d.spines.leftOffset
         d.spines.rightEps d.spines.rightOffset
         d.spines.leftBoxes d.spines.rightBoxes
-        d.spines.leftK d.spines.leftDepth
-        d.spines.rightK d.spines.rightDepth hn
+        (fun _ j hj => d.spines.leftK j hj)
+        (fun _ j hj => d.spines.leftDepth j hj)
+        (fun _ j hj => d.spines.rightK j hj)
+        (fun _ j hj => d.spines.rightDepth j hj) hn
 
 /-- A branch certificate assembled from the node's two weighted source
 spines and certificates for its two children. -/
