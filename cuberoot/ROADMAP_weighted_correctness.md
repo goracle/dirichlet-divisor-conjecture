@@ -271,15 +271,21 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `E·Q = 3p − q − K`) plus `right_child_B`, so `hBig` is only used for `n ≥ 10⁶`. Also fixed: `hg` needs
   `eps1 + (if FireCol then 1 else 0)`, `hn` ordering, `right_child_B` `q·` factor and Nat cast.
 
-- WP1 survival-HKA curvature alignment (ChatGPT, pending user build): SurvSpineHKA.lean now adds
-  left_hKA_entry_cross_survival_five_twelfths and
-  right_hKA_entry_cross_survival_five_twelfths. They retain the exact 4/5 depth output and
-  the same entry bounds (p₀ or q₀ small, product at least 50, opposite initial cube at most
-  25n/144), but weaken every parent-curvature requirement to
-  D_j ≤ (5/12)√(n/D_j). This is precisely the curvature delivered by the right-of-right
-  parent theorem, and cubing it gives the 25/144 coefficient consumed by hK_core. The older
-  stricter lemmas remain available to avoid breaking existing callers. The declarations are
-  pending the next user lake build.
+- WP1 survival-HKA curvature alignment (ChatGPT, commit `b759d15`, pending user build):
+  `SurvSpineHKA.lean` adds `left_hKA_entry_cross_survival_five_twelfths` and
+  `right_hKA_entry_cross_survival_five_twelfths`. They preserve the exact (4/5) depth
+  output and the entry bounds (small initial p/q, product at least 50, opposite initial cube
+  at most (25n/144)), while weakening every parent-curvature requirement to
+  (D_j le (5/12)\sqrt{n/D_j}). Cubing gives the (25/144) coefficient accepted by
+  `hK_core`. Older stronger lemmas remain unchanged. These declarations await the next user
+  build.
+
+- **Box infrastructure clarification:** `Box2''` is asymmetric in exactly the needed way:
+  `Kind.left` supplies `BoxAt'`, and `Kind.right` supplies `BoxAt`.
+  `box2''_post_wide` derives these from the corresponding wide contexts, and
+  `treeSpan3_ind_wide` propagates them through the full tree. This should cover interior
+  shifted left/right spine entries; the endpoint leaf and head-shift bookkeeping still needs
+  integration into the weighted spine-data structure.
 
 - Latest confirmed build: the user reported `lake build` green after commit `4b7e082`
   (Extract paired wide-context source spines). The next source commit `b759d15` adds the
