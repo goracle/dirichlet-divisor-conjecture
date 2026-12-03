@@ -1767,11 +1767,11 @@ theorem weightedRunCertificate_branch_of_spines_auto
 /--
 A branch certificate with outcome-sensitive spine HKA inputs.
 
-The first strip is a row strip. If it does not fire, the left-spine theorem
-already proves the opposite right edge, so only the left HKA data is needed.
-If it fires but the subsequent column strip does not, use the right-spine
-theorem and only right HKA data. If both strips fire, both source-spine
-bounds are used.
+The row strip and the second column strip determine which source-spine
+estimates are genuinely needed. The left-spine HKA is required only when
+the column strip fires; the right-spine HKA is required only when the row
+strip fires. If neither fires, both post-strip corner exclusions are
+immediate and no HKA data is needed at this node.
 -/
 theorem weightedRunCertificate_branch_of_selectedSpines
     (n C fuel : ℕ) (N L R : Node)
@@ -1787,8 +1787,7 @@ theorem weightedRunCertificate_branch_of_selectedSpines
     (hBoxLPost : ∀ j, j ≤ mL → BoxAt' n (postStrip n (NL j)))
     (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
     (hLeftHKA :
-      (¬ N.H N.w 1 ≤ (n : ℤ) ∨
-        (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)) →
+      (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ) →
       (∀ j, j ≤ mL →
         ((NL j).F.K : ℝ) ≤
           (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n))) ∧
@@ -1814,7 +1813,7 @@ theorem weightedRunCertificate_branch_of_selectedSpines
   by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
   · by_cases hColumn :
       (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
-    · have hLeftData := hLeftHKA (Or.inr hColumn)
+    · have hLeftData := hLeftHKA hColumn
       have hRightData := hRightHKA hRow
       have hGeom :=
         weightedRegionSpec_branch_eq_children_of_spines
@@ -1836,15 +1835,42 @@ theorem weightedRunCertificate_branch_of_selectedSpines
       exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
         u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
   · have hNoRow : ¬ N.H N.w 1 ≤ (n : ℤ) := hRow
-    have hLeftData := hLeftHKA (Or.inl hNoRow)
-    have hGeom :=
-      weightedRegionSpec_branch_eq_children_of_leftSpine
-        n N NL mL jL SL hjL hNL hn hInv.hp hInv.hq hInv.hInv
-        hInv.hBox hInv.hBox' hBoxLPost eL gL
-        hLeftData.1 hLeftData.2 hNoRow
-        u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
-    exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
-      u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
+    by_cases hColumn :
+        (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
+    · have hLeftData := hLeftHKA hColumn
+      have hGeom :=
+        weightedRegionSpec_branch_eq_children_of_leftSpine
+          n N NL mL jL SL hjL hNL hn hInv.hp hInv.hq hInv.hInv
+          hInv.hBox hInv.hBox' hBoxLPost eL gL
+          hLeftData.1 hLeftData.2 hNoRow
+          u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+      exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
+        u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
+    · have hNoColumn :
+        ¬ (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ) := hColumn
+      have hTop :=
+        weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
+      have hRight :
+          (n : ℤ) < (postStrip n N).H (postStrip n N).w 1 :=
+        weightedPostStrip_rightOutside_of_noRowStrip n N
+          (by omega : 1 ≤ N.w) hNoRow
+      have hPostInv : OffInv n (postStrip n N) :=
+        postStrip_inv n N hInv.hInv
+      have hPostBox : BoxAt n (postStrip n N) :=
+        (weightedBoxAt_postStrip n N
+          (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+      have hPostBox' : BoxAt' n (postStrip n N) :=
+        (weightedBoxAt'_postStrip n N
+          (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+      have hGeom :=
+        weightedRegionSpec_branch_eq_children_of_shifted_tangent
+          n (postStrip n N) u4 v4 v5
+          hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+          (by simpa [postStrip_F] using hInv.hp)
+          (by simpa [postStrip_F] using hInv.hq)
+          hPostInv hPostBox hPostBox' hTop hRight
+      exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
+        u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
 
 
 /--
