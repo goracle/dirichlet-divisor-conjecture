@@ -1,8 +1,9 @@
 # Roadmap: finishing the Lean correctness proof for the weighted Sladkey evaluator
 
 Audience: GPT (and anyone else pushing to this repo).
-Updated after commit `7b94770` (2026-12-02). The wide-context induction and root wrapper below
-are new and still need the user's next `lake build` for verification. Paths are relative to `DirichletDivisor/DirichletDivisor/Sladkey/`.
+Updated after the user-confirmed green build through commit `4b7e082` (2026-12-02); the latest
+five-twelfths HKA additions are pending the next local build. Paths are relative to
+`DirichletDivisor/DirichletDivisor/Sladkey/`.
 
 ## 0. Goal
 
@@ -53,8 +54,9 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
 
 ### Not done (this is the work)
 `hstep` is not discharged. Root-only wide node data already exists in
-`WeightedTopRunBridgeWide.lean`. The wide recursive induction and root wrapper now exist, but
-both are pending the user's next build. Crucially, the wrapper still assumes
+`WeightedTopRunBridgeWide.lean`. The wide recursive induction and root wrapper are build-confirmed.
+The latest commit also extracts paired wide-context paths and the base invariant, but the wrapper
+still assumes
 `hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M → WeightedRunNodeData n 10 M`;
 the descendant provider is still the critical missing theorem.
 
@@ -75,16 +77,16 @@ WeightedRunNodeData n 10 M` as a *hypothesis*. Root-only data exists; data for *
 does not. The new wide induction is only the recursion framework, not the analytic provider.
 
 Deliverables (names are suggestions):
-1. `rootDataWide_dimension_sum_le_sqrt` : **implemented** in `WeightedTopRunBridge.lean` (pending build verification).
+1. `rootDataWide_dimension_sum_le_sqrt` : **implemented and build-confirmed** in `WeightedTopRunBridge.lean`.
 2. `weightedRunNodeData_of_ctxWide` : still open. For `LCtxWideG n 10 0 M` and `RCtxWideG n 10 0 M`, produce `WeightedRunNodeData n 10 M`
    (invariant plus a `WeightedRunSpineData`: `IsLeftSpine`/`IsRightSpine` chains, `leftEps/leftOffset/rightEps/rightOffset`,
    post-strip boxes, and the `leftK/leftDepth/rightK/rightDepth` bounds at every spine index).
-3. **Implemented (pending build verification) in commit `7b94770`:** `lctxWideG_D`, `rctxWideG_D`,
-   and `weightedRunCertificate_of_spineDataWideG`, extending the two contexts through the same
-   branch induction as `treeSpan3_ind_wide` and using the propagated `D ≥ 6` fact for opposite-head restarts.
-4. **Wrapper implemented (pending build verification):** `weightedRunCertificate_of_rootDataWide_spineData`.
-   It proves the requested root certificate *conditional on the still-open universal wide node-data provider*;
-   it is not yet the unconditional deliverable.
+3. **Implemented and build-confirmed:** `lctxWideG_D`, `rctxWideG_D`, and
+   `weightedRunCertificate_of_spineDataWideG`, extending the two contexts through the same
+   branch induction as `treeSpan3_ind_wide` and using propagated `D ≥ 6` for opposite-head restarts.
+4. **Wrapper implemented and build-confirmed:** `weightedRunCertificate_of_rootDataWide_spineData`.
+   It proves the requested root certificate conditional on the still-open universal wide node-data
+   provider; it is not yet the unconditional deliverable.
 
 How to attack deliverable 2.
 - Entry bounds at spine heads: `mkRoot_weightedEntryBounds`, `leftStart_weightedEntryBounds`,
@@ -283,7 +285,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   WP2 still has the selected outside-corner inequalities; WP3 is implemented but its
   latest active-node equality has not yet been confirmed in a user build.
 
-- **Build-fix pass (Claude, pending build):** `WeightedRunCorrectness.lean` hκ now `5/12` in the three
+- **Build-fix pass (Claude, build-confirmed):** `WeightedRunCorrectness.lean` hκ now `5/12` in the three
   `weightedRunCertificate_branch_from_parent*` wrappers (matches the Tangent theorems). In `WeightedHeadCurvature.lean`
   the failing `rightHeadCurv_arith` was removed; `right_head_curvature_of_right_parent` now uses the new
   `WeightedRightBlockBand.lean` (`right_block_kappa_band`, block inequality for `270 q ≤ D`, via the rationalization
