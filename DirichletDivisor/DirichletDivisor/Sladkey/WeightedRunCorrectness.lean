@@ -2489,6 +2489,8 @@ theorem weightedRun_eq_regionSpec_of_certificate
                   n C N (.fallback r) work hw hh hstep hnotEmpty
               have hFallback :=
                 stepCore_fallback n C (postStrip n N) r work hCore
+              have hFallbackWidth : C < (postStrip n N).w :=
+                hFallback.2.1
               have hPsmall : (postStrip n N).w ≤ C :=
                 le_trans (postStrip_w_le n N) hSmall
               omega
@@ -2573,6 +2575,8 @@ theorem weightedRun_eq_regionSpec_of_certificate
                   n C N (.fallback r) work hw hh hstep hnotEmpty
               have hFallback :=
                 stepCore_fallback n C (postStrip n N) r work hCore
+              have hFallbackHeight : C < (postStrip n N).h :=
+                hFallback.2.2
               have hPsmall : (postStrip n N).h ≤ C :=
                 le_trans (postStrip_h_le n N) hSmall
               omega
