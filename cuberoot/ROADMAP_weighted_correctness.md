@@ -403,3 +403,11 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   the corresponding leaf-endpoint cases or the zero-length non-root left-head curvature case,
   and they do not yet provide the small-axis/product/cube hypotheses for HKA.
   This commit is source-level only until the user's next build.
+
+- **Declaration-order repair (ChatGPT, commit `a11529a`, pending rebuild):**
+  The user's compiler diagnostic showed that
+  `weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch` called
+  `weightedRunSpinePaths_rightInteriorCurvature_of_lastWide` before the latter theorem was
+  declared. Lean does not permit this forward reference. The existing `..._of_lastWide`
+  declaration has been moved, unchanged, before its caller. This is only a declaration-order
+  fix; it changes no proof assumptions or heartbeat limits and still needs the user's rebuild.
