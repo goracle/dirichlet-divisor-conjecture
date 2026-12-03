@@ -3621,19 +3621,24 @@ and depth bounds: the opposite coordinate is no larger, and the cubic scale
 leaves ample room in both inequalities. This avoids importing the generic
 entry-cross lemma's stronger product hypothesis.
 -/
-private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
-    (n x y K : ℕ) (t : ℝ)
-    (hn : 0 < n) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+/--
+The mixed survival estimate at the final edge of the opposite spine controls
+the endpoint's K term.  For a right-child endpoint it has shape
+1560*q*p^2 <= n; for a left-child endpoint it is the symmetric
+1560*p*q^2 <= n.  The larger coordinate is x and the smaller is y.
+-/
+private theorem weightedRun_zeroSpineK_of_mixedSurvival
+    (n x y K : ℕ)
     (hx : 0 < x) (hy : 0 < y) (hyx : y ≤ x)
-    (hSmall : (x : ℝ) ≤ t / 10)
+    (hBound : (1560 : ℝ) * (y : ℝ) * (x : ℝ) ^ 2 ≤ (n : ℝ))
     (hKsq : K ^ 2 = 4 * x * y + 1) :
-    ((K : ℝ) ≤ (2 / 5 : ℝ) *
-        Real.sqrt (Real.sqrt ((x : ℝ) * n))) ∧
-      (3 : ℝ) <
-        (4 / 5 : ℝ) *
-          (Real.sqrt (Real.sqrt ((x : ℝ) * n)) / (x : ℝ)) := by
+    (K : ℝ) ≤ (2 / 5 : ℝ) *
+      Real.sqrt (Real.sqrt ((x : ℝ) * n)) := by
   have hxR : (0 : ℝ) < x := by exact_mod_cast hx
   have hyR : (0 : ℝ) < y := by exact_mod_cast hy
+  have hnR : (0 : ℝ) < n := by
+    have hn0 : 0 < n := by omega
+    exact_mod_cast hn0
   have hxOne : (1 : ℝ) ≤ x := by
     exact_mod_cast (Nat.succ_le_of_lt hx)
   have hyOne : (1 : ℝ) ≤ y := by
@@ -3644,48 +3649,39 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
     nlinarith [hmul]
   have hKsqR : (K : ℝ) ^ 2 = 4 * (x : ℝ) * y + 1 := by
     exact_mod_cast hKsq
-  have hxyLe : (x : ℝ) * y ≤ (x : ℝ) ^ 2 :=
-    mul_le_mul_of_nonneg_left hyxR hxR.le
-  have hK2 : (K : ℝ) ^ 2 ≤ 5 * (x : ℝ) ^ 2 := by
-    calc
-      (K : ℝ) ^ 2 = 4 * (x : ℝ) * y + 1 := hKsqR
-      _ ≤ 5 * (x : ℝ) * y := by nlinarith [hxyOne]
-      _ ≤ 5 * (x : ℝ) ^ 2 :=
-        mul_le_mul_of_nonneg_left hxyLe (by norm_num)
-  have hK4 : (K : ℝ) ^ 4 ≤ 25 * (x : ℝ) ^ 4 := by
+  have hK2 : (K : ℝ) ^ 2 ≤ 5 * (x : ℝ) * y := by
+    nlinarith [hKsqR, hxyOne]
+  have hK4 : (K : ℝ) ^ 4 ≤ 25 * (x : ℝ) ^ 2 * (y : ℝ) ^ 2 := by
     have hpow := pow_le_pow_left₀ (sq_nonneg (K : ℝ)) hK2 2
     calc
       (K : ℝ) ^ 4 = ((K : ℝ) ^ 2) ^ 2 := by ring
-      _ ≤ (5 * (x : ℝ) ^ 2) ^ 2 := hpow
-      _ = 25 * (x : ℝ) ^ 4 := by ring
-  have hSmallPow :
-      (x : ℝ) ^ 3 ≤ (t / 10) ^ 3 :=
-    pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ (x : ℝ)) hSmall 3
-  have hCubeN : (x : ℝ) ^ 3 ≤ (n : ℝ) / 1000 := by
-    calc
-      (x : ℝ) ^ 3 ≤ (t / 10) ^ 3 := hSmallPow
-      _ = t ^ 3 / 1000 := by ring
-      _ = (n : ℝ) / 1000 := by rw [← ht3]
-  have hCubeStrong : (x : ℝ) ^ 3 ≤
-      (16 / 15625 : ℝ) * (n : ℝ) := by
-    calc
-      (x : ℝ) ^ 3 ≤ (n : ℝ) / 1000 := hCubeN
-      _ ≤ (16 / 15625 : ℝ) * (n : ℝ) := by
-        have hconst : (1 / 1000 : ℝ) ≤ 16 / 15625 := by norm_num
-        calc
-          (n : ℝ) / 1000 =
-              (1 / 1000 : ℝ) * (n : ℝ) := by ring
-          _ ≤ (16 / 15625 : ℝ) * (n : ℝ) :=
-            mul_le_mul_of_nonneg_right hconst (by positivity)
+      _ ≤ (5 * (x : ℝ) * y) ^ 2 := hpow
+      _ = 25 * (x : ℝ) ^ 2 * (y : ℝ) ^ 2 := by ring
+  have hBoundY :
+      (1560 : ℝ) * (y : ℝ) ^ 2 * (x : ℝ) ^ 2 ≤
+        (n : ℝ) * y := by
+    have h := mul_le_mul_of_nonneg_right hBound hyR.le
+    nlinarith [h]
+  have hny : (n : ℝ) * y ≤ (n : ℝ) * x :=
+    mul_le_mul_of_nonneg_left hyxR hnR.le
+  have hBoundXY :
+      (1560 : ℝ) * (x : ℝ) ^ 2 * (y : ℝ) ^ 2 ≤
+        (x : ℝ) * n := by
+    nlinarith [hBoundY, hny]
+  have hSqBound :
+      (x : ℝ) ^ 2 * (y : ℝ) ^ 2 ≤
+        ((x : ℝ) * n) / 1560 := by
+    apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 1560)).2
+    nlinarith [hBoundXY]
   have hK4Target : (K : ℝ) ^ 4 ≤
       (16 / 625 : ℝ) * (x : ℝ) * (n : ℝ) := by
     calc
-      (K : ℝ) ^ 4 ≤ 25 * (x : ℝ) ^ 4 := hK4
-      _ = 25 * (x : ℝ) * (x : ℝ) ^ 3 := by ring
-      _ ≤ 25 * (x : ℝ) * ((16 / 15625 : ℝ) * (n : ℝ)) :=
-        mul_le_mul_of_nonneg_left hCubeStrong (by positivity)
-      _ = (16 / 625 : ℝ) * (x : ℝ) * (n : ℝ) := by ring
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+      (K : ℝ) ^ 4 ≤ 25 * (x : ℝ) ^ 2 * (y : ℝ) ^ 2 := hK4
+      _ ≤ 25 * (((x : ℝ) * n) / 1560) :=
+        mul_le_mul_of_nonneg_left hSqBound (by norm_num)
+      _ = (25 / 1560 : ℝ) * (x : ℝ) * (n : ℝ) := by ring
+      _ ≤ (16 / 625 : ℝ) * (x : ℝ) * (n : ℝ) := by
+        exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
   have hpn : 0 ≤ (x : ℝ) * n := mul_nonneg hxR.le hnR.le
   have hRoot4 :
       Real.sqrt (Real.sqrt ((x : ℝ) * n)) ^ 4 =
@@ -3704,14 +3700,46 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
   have hTargetNonneg :
       (0 : ℝ) ≤ (2 / 5 : ℝ) *
         Real.sqrt (Real.sqrt ((x : ℝ) * n)) := by positivity
-  have hK : (K : ℝ) ≤ (2 / 5 : ℝ) *
-      Real.sqrt (Real.sqrt ((x : ℝ) * n)) := by
-    by_contra h
-    push Not at h
-    have hpow := pow_lt_pow_left₀ h hTargetNonneg
-      (by norm_num : (4 : ℕ) ≠ 0)
-    rw [hTarget4] at hpow
-    linarith [hK4Target]
+  by_contra h
+  push Not at h
+  have hpow := pow_lt_pow_left₀ h hTargetNonneg
+    (by norm_num : (4 : ℕ) ≠ 0)
+  rw [hTarget4] at hpow
+  linarith [hK4Target]
+
+
+/--
+The zero-spine depth bound needs only a tenth-scale bound on the larger
+Farey coordinate.  The K estimate is proved separately from survival on
+the final edge of the opposite source spine.
+-/
+private theorem weightedRun_zeroSpineDepth_of_smallAxis
+    (n x : ℕ) (t : ℝ)
+    (hn : 0 < n) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hx : 0 < x) (hSmall : (x : ℝ) ≤ t / 10) :
+    (3 : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt ((x : ℝ) * n)) / (x : ℝ)) := by
+  have hxR : (0 : ℝ) < x := by exact_mod_cast hx
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hpn : 0 ≤ (x : ℝ) * n := mul_nonneg hxR.le hnR.le
+  have hRoot4 :
+      Real.sqrt (Real.sqrt ((x : ℝ) * n)) ^ 4 =
+        (x : ℝ) * n := by
+    calc
+      Real.sqrt (Real.sqrt ((x : ℝ) * n)) ^ 4 =
+          (Real.sqrt (Real.sqrt ((x : ℝ) * n)) ^ 2) ^ 2 := by ring
+      _ = Real.sqrt ((x : ℝ) * n) ^ 2 := by
+        rw [Real.sq_sqrt (Real.sqrt_nonneg _)]
+      _ = (x : ℝ) * n := Real.sq_sqrt hpn
+  have hSmallPow :
+      (x : ℝ) ^ 3 ≤ (t / 10) ^ 3 :=
+    pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ (x : ℝ)) hSmall 3
+  have hCubeN : (x : ℝ) ^ 3 ≤ (n : ℝ) / 1000 := by
+    calc
+      (x : ℝ) ^ 3 ≤ (t / 10) ^ 3 := hSmallPow
+      _ = t ^ 3 / 1000 := by ring
+      _ = (n : ℝ) / 1000 := by rw [← ht3]
   have hCubeLower :
       (1000 : ℝ) * (x : ℝ) ^ 3 ≤ (n : ℝ) :=
     (le_div_iff₀ (by norm_num : (0 : ℝ) < 1000)).mp hCubeN
@@ -3731,7 +3759,9 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
   have hRatio : (4 : ℝ) ≤
       Real.sqrt (Real.sqrt ((x : ℝ) * n)) / (x : ℝ) :=
     (le_div_iff₀ hxR).2 hScale
-  exact ⟨hK, by nlinarith [hRatio]⟩
+  nlinarith [hRatio]
+
+
 
 
 /--
