@@ -788,3 +788,21 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   must use the root-specific wide-start estimates rather than assume the
   non-root two-generation product bound.
 - Build status for `87c4bcb`: pending user rebuild.
+
+
+### WP1 selected-side branch HKA split build-confirmed (user, 2026-12-03)
+
+- The user confirms `lake build` is green after source commit `87c4bcb`.
+  The independently callable
+  `weightedRunSpinePaths_branchEndpointLeftHKA` and
+  `weightedRunSpinePaths_branchEndpointRightHKA` helpers compile, and
+  `weightedRunSpinePaths_branchEndpointHKA` is now only their composition.
+- This confirms the selected-side HKA assembly layer is sound: a column-strip
+  branch can request only the left estimates, a row-strip branch only the
+  right estimates, and the no-strip branch requests neither.
+- The universal `WeightedRunNodeData` provider remains open. In particular,
+  the helpers still require the active spine head's small coordinate and
+  product lower bound; root heads use the separate root-wide route. The
+  provider must derive these facts from the actual context ancestry or supply
+  inherited geometric boundary data through recursion. No unconditional
+  descendant-provider theorem is claimed by this build.
