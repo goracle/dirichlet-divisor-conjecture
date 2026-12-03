@@ -588,3 +588,13 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   isolate the root-coordinate algebra needed before proving the two
   post-strip transports and instantiating T1/T3. This is a helper layer only;
   no emitted-tail outside-corner theorem is claimed yet.
+
+- **WP2 strip-coordinate transport (ChatGPT, commits `a861c4e` and `306a294`, pending rebuild):**
+  In `WeightedTangentGeometry.lean`, exposed the row and column hyperbola
+  shift identities and added two post-strip corner transports. When the column
+  strip fires, the post-strip top-left corner equals the original node's
+  `H(2,h)); when the row strip fires, the post-strip bottom-right corner equals
+  the original node's `H(w,2)). These connect the existing T3/T1 shifted root
+  identities from `WeightedTailCorners.lean` to the recursion's actual
+  `postStrip` operation. The common width equality was hoisted above the
+  bottom-right case split after source review. Rebuild pending.
