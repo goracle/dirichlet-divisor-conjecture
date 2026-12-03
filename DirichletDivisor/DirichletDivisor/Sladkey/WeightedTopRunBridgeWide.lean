@@ -2126,6 +2126,99 @@ theorem weightedRunSpinePaths_branchEndpointGeometry
 
 
 /--
+Curvature at a branching endpoint whenever at least one child is itself a
+branch. A positive left-spine length makes the endpoint a branching left
+child, so the 2/5 estimate applies directly. Otherwise a positive
+right-spine length makes it a branching right child, where the parent-box and
+the wide recursive-child alternative give 5/12. If both source spines have
+length zero, the right-head ancestry identifies the endpoint as a root or a
+branching left child.
+-/
+theorem weightedRunSpinePaths_branchCurvature_of_childBranch
+    (n C : ℕ) (N L R : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k, step n 10 N = .branch k L R)
+    (hWideChild : 11 ≤ L.w ∨ 11 ≤ R.h) :
+    (N.F.D : ℝ) ≤ (5 / 12 : ℝ) *
+      Real.sqrt ((n : ℝ) / (N.F.D : ℝ)) := by
+  rcases hBranch with ⟨k, hNBranch⟩
+  by_cases hLeft : 0 < P.leftLength
+  · let i := P.leftLength - 1
+    have hi : i < P.leftLength := by
+      dsimp [i]
+      omega
+    have hidx : i + 1 = P.leftLength := by
+      dsimp [i]
+      omega
+    have hEnd : P.leftNodes P.leftLength = N := by
+      rw [← P.leftIndex_eq_length]
+      exact P.leftNode_eq
+    have hParentStep :
+        step n 10 (P.leftNodes i) =
+          .branch (P.leftWeights i) N (P.leftSiblings i) := by
+      simpa [hC, hidx, hEnd] using P.leftStep i hi
+    have hCurv := left_child_curvature_of_branch n
+      (P.leftNodes i) N (P.leftSiblings i) (P.leftWeights i)
+      hParentStep (P.leftSpine.inv i (by omega))
+      (P.leftSpine.hp i (by omega)) hn6 k L R hNBranch
+    exact curv_two_fifths_le_five_twelfths _ _
+      (Real.sqrt_nonneg _) hCurv
+  · have hLeftZero : P.leftLength = 0 := by omega
+    by_cases hRight : 0 < P.rightLength
+    · let i := P.rightLength - 1
+      have hi : i < P.rightLength := by
+        dsimp [i]
+        omega
+      have hidx : i + 1 = P.rightLength := by
+        dsimp [i]
+        omega
+      have hEnd : P.rightNodes P.rightLength = N := by
+        rw [← P.rightIndex_eq_length]
+        exact P.rightNode_eq
+      have hParentStep :
+          step n 10 (P.rightNodes i) =
+            .branch (P.rightWeights i) (P.rightSiblings i) N := by
+        simpa [hC, hidx, hEnd] using P.rightStep i hi
+      have hDims : 11 ≤ N.w ∧ 11 ≤ N.h :=
+        weightedRunSpinePaths_branchNode_dims n N L R k hNBranch
+      have hBoxes :
+          (∀ j, j ≤ P.leftLength →
+            BoxAt' n (postStrip n (P.leftNodes j))) ∧
+          (∀ j, j ≤ P.rightLength →
+            BoxAt n (postStrip n (P.rightNodes j))) :=
+        weightedRunSpinePaths_boxFamilies_of_wideEndpoint
+          n C N P hn6 hDims.1 hDims.2
+      have hBoxN : BoxAt n (postStrip n N) := by
+        have h := hBoxes.2 P.rightLength le_rfl
+        simpa [hEnd] using h
+      exact right_parent_curvature_of_wide_child n
+        (P.rightNodes i) (P.rightSiblings i) N L R
+        (P.rightWeights i) k hParentStep hNBranch
+        (P.rightSpine.inv i (by omega))
+        (P.rightSpine.hp i (by omega))
+        (P.rightSpine.hq i (by omega))
+        hBoxN hWideChild hBig
+    · have hRightZero : P.rightLength = 0 := by omega
+      have hEnd : P.rightNodes 0 = N := by
+        have h := P.rightNode_eq
+        rw [P.rightIndex_eq_length, hRightZero] at h
+        exact h
+      rcases P.rightHead with hRoot | ⟨PP, R0, w0, hPP, hPPinv, hpp, hqpp, hD⟩
+      · have hRoot' : RootDataWide n N := by
+          simpa [hEnd] using hRoot
+        exact curv_two_fifths_le_five_twelfths _ _
+          (Real.sqrt_nonneg _)
+          (rootDataWide_curvature n N hRoot')
+      · have hParentStep :
+            step n 10 PP = .branch w0 N R0 := by
+          simpa [hC, hEnd] using hPP
+        have hCurv := left_child_curvature_of_branch n
+          PP N R0 w0 hParentStep hPPinv hpp hn6 k L R hNBranch
+        exact curv_two_fifths_le_five_twelfths _ _
+          (Real.sqrt_nonneg _) hCurv
+
+/--
 A local branch-survival estimate is stronger than the previous head-entry
 route. If a node has a wide left child, its branch certificate gives
 `1560 * p * D^2 ≤ n`; the right-child version gives
