@@ -1444,8 +1444,12 @@ theorem weightedRunCertificate_branch_of_nodeData
     d.spines.leftEps d.spines.leftOffset
     d.spines.rightEps d.spines.rightOffset
     d.spines.leftBoxes d.spines.rightBoxes
-    (fun _ => ⟨d.spines.leftK, d.spines.leftDepth⟩)
-    (fun _ => ⟨d.spines.rightK, d.spines.rightDepth⟩)
+    (fun _ =>
+      ⟨(fun j hj _ => d.spines.leftK j hj),
+        (fun j hj _ => d.spines.leftDepth j hj)⟩)
+    (fun _ =>
+      ⟨(fun j hj _ => d.spines.rightK j hj),
+        (fun j hj _ => d.spines.rightDepth j hj)⟩)
     hn hLeft hRight
 
 /--
