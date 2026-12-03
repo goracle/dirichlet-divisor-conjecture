@@ -1821,6 +1821,12 @@ theorem weightedRunCertificate_mono
           | fallbackMixed hInv hstep hTop hRight =>
               exact WeightedRunCertificate.fallbackMixed
                 hInv hstep hTop hRight
+          | narrowLeftLeaf hp hq hI hw hh hSmall hstep hTop hRight =>
+              exact WeightedRunCertificate.narrowLeftLeaf
+                hp hq hI hw hh hSmall hstep hTop hRight
+          | narrowRightLeaf hp hq hI hw hh hSmall hstep hTop hRight =>
+              exact WeightedRunCertificate.narrowRightLeaf
+                hp hq hI hw hh hSmall hstep hTop hRight
           | branch L R hInv hstep u4 v4 v5 hu4raw hV4 hV5 hGeom
               hLeft hRight =>
               exact WeightedRunCertificate.branch
