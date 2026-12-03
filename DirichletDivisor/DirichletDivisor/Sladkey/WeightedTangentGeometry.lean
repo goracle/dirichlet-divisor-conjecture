@@ -2392,8 +2392,7 @@ The entire column immediately to the right of a left child is outside the
 parent region, provided the adjacent tangent floors drop strictly
 (v5 < v4). Its points map to parent column u4+1 at or above v4.
 This is the all-rows boundary needed for the child's Ufloor cutoff.
--/
-/--
+
 The last column inside a left child is outside the parent region, with
 no strict comparison between the adjacent floors. Its parent coordinates
 are (u4, v + v4), which lie strictly above Vfloor(u4)=v4.
