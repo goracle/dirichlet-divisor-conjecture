@@ -1199,3 +1199,27 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   child boundary cover. It is a local geometry/leaf-boundary result, not a
   solution to the universal descendant `WeightedRunNodeData` provider.
 - Exact build-confirmed source head: `51f63eb`.
+
+
+### WP1 no-strip branch can bypass quantitative spine data (pending rebuild, 2026-12-03)
+
+- Source commit `47f3a5f` factors the pre-strip mixed-child-boundary proof
+  into `weightedRunBranch_preStripMixedChildBoundaries_of_invariant_and_corners`.
+  Its actual inputs are the parent `WeightedRunInvariant` and the two
+  post-strip outside corners. It no longer prescribes that the corners come
+  from `WeightedRunNodeData` or the paired spine HKA estimates.
+- Source commits `f240c94` and `ae0be9d` wire a no-row/no-column-strip
+  branch case into `weightedRunCertificate_of_spineDataWideBoxG`. At such a
+  node, both post-strip corners are immediate from the failed strip tests:
+  no column strip gives the top-left outside corner; no row strip gives the
+  bottom-right outside corner. The full node invariant is reconstructed from
+  the two wide contexts via
+  `weightedRunInvariant_of_ctxWideG_of_wideEndpoint`.
+- Those two corners now suffice to build both child boundary packages and
+  the shifted-tangent branch partition, so the current node does not call
+  the universal `hData` provider in this case. If either strip fires, the
+  old two-spine `WeightedRunNodeData` route remains in use. Recursive branch
+  descendants still need the provider when they themselves require it, and
+  the base/current-leaf entry cases still call it. This is a conditional
+  reduction of the provider's domain, not its elimination.
+- Exact source head: `ae0be9d`. Build status is pending user confirmation.
