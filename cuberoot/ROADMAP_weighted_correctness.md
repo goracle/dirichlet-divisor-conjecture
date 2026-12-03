@@ -766,3 +766,25 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   provider is still not implemented; proceed by deriving those head-entry
   bounds from context ancestry, not by adding them as unconditional
   assumptions to the provider.
+
+
+### WP1 selected-side branch HKA split (pending rebuild, 2026-12-02)
+
+- Source commit `87c4bcb` adds two independently callable helpers in
+  `WeightedTopRunBridgeWide.lean`:
+  `weightedRunSpinePaths_branchEndpointLeftHKA` and
+  `weightedRunSpinePaths_branchEndpointRightHKA`.
+  Each constructs only its own spine's K/depth estimates from that side's
+  head-entry bounds and the already-proved branch-endpoint geometry.
+- The existing two-sided `weightedRunSpinePaths_branchEndpointHKA` is now a
+  thin composition of these two helpers. This matches the strip-sensitive
+  certificate interface: a column strip consumes the left-spine estimate,
+  a row strip consumes the right-spine estimate, and no-strip branches
+  consume neither.
+- This is an API/assembly improvement, not a proof of the active-side entry
+  bounds and not the universal descendant provider. The unresolved inputs
+  remain the active head's small coordinate and product lower bound (plus
+  the opposite-coordinate cube bound only at a zero-length path). Root heads
+  must use the root-specific wide-start estimates rather than assume the
+  non-root two-generation product bound.
+- Build status for `87c4bcb`: pending user rebuild.
