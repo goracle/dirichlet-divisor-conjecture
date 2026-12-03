@@ -1782,33 +1782,6 @@ theorem weightedRunSpinePaths_rightHeadPCube_of_branch
     pow_le_pow_left₀ (Nat.cast_nonneg _) hpD 3
   exact hCubeP.trans hCubeD
 
-/-- The right endpoint HKA assembler with its zero-length cube input derived
-from the endpoint branch and right-head ancestry. -/
-theorem weightedRunSpinePaths_branchEndpointRightHKA_of_branch
-    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
-    (t : ℝ) (hC : C = 10) (hn : 0 < n)
-    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
-    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
-    (hHeadQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
-    (hHeadProduct :
-      50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ)) :
-    (∀ j, j ≤ P.rightLength →
-      ((P.rightNodes j).F.K : ℝ) ≤
-        39 / 250 * Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
-    (∀ j, j ≤ P.rightLength →
-      3 + (j : ℝ) <
-        (4 / 5 : ℝ) *
-          (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
-            ((P.rightNodes j).F.q : ℝ))) := by
-  have hHeadPCube0 :=
-    weightedRunSpinePaths_rightHeadPCube_of_branch
-      n C N P hC hn6 hBranch
-  exact weightedRunSpinePaths_branchEndpointRightHKA
-    n C N P t hC hn ht ht3 hn6 hBig hBranch
-    hHeadQ hHeadProduct hHeadPCube0
-
 /--
 The right half of branch-endpoint HKA assembly.  It packages only the
 right-spine entry data; no hypothesis about the left-spine head is requested.
@@ -1865,6 +1838,33 @@ theorem weightedRunSpinePaths_branchEndpointRightHKA
       hHeadQ hHeadProduct hHeadPCube hGeo.2.2.2
   exact ⟨hRight.1, hRight.2⟩
 
+
+/-- The right endpoint HKA assembler with its zero-length cube input derived
+from the endpoint branch and right-head ancestry. -/
+theorem weightedRunSpinePaths_branchEndpointRightHKA_of_branch
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (t : ℝ) (hC : C = 10) (hn : 0 < n)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hHeadQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
+    (hHeadProduct :
+      50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ)) :
+    (∀ j, j ≤ P.rightLength →
+      ((P.rightNodes j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
+    (∀ j, j ≤ P.rightLength →
+      3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
+            ((P.rightNodes j).F.q : ℝ))) := by
+  have hHeadPCube0 :=
+    weightedRunSpinePaths_rightHeadPCube_of_branch
+      n C N P hC hn6 hBranch
+  exact weightedRunSpinePaths_branchEndpointRightHKA
+    n C N P t hC hn ht ht3 hn6 hBig hBranch
+    hHeadQ hHeadProduct hHeadPCube0
 
 /--
 At a branch endpoint, the geometric package reduces the full spine-HKA
