@@ -48,7 +48,7 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
   of the narrow certificate induction; `weightedRunCertificate_of_rootDataWide_spineData` wraps
   it at a `RootDataWide` root. The user confirmed a green build after the subsequent fixes.
 - **Paired source paths (build-confirmed):** `WeightedRunSpinePaths` and
-  `weightedRunSpinePaths_of_ctxWideG` extract left/right chains through the current node;
+  `weightedRunSpinePaths_of_ctxWideG` extracts paired left/right chains through the current node (its left context now carries the parent-box enrichment);
   `weightedRunSpinePaths_invariantCore` and `weightedRunInvariant_of_spinePaths` recover the
   non-box invariant fields. Commit `4b7e082`.
 - **New weak entry interface (build-confirmed):** `rightStart_offsetBounds` isolates the
@@ -256,8 +256,8 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   supply the entry, HKA, and box fields of `WeightedRunSpineData` for arbitrary paired wide
   contexts. `SurvLeftEntryWide.lean` and `SurvRightEntryWide.lean` construct shifted source
   spines with exact `4/5` depth and `39/250` K bounds, but they require endpoint smallness
-  `m(M) ≤ c t` and `D(M) ≤ 9 c t, with `c ≤ 1/10000`. Arbitrary `LCtxWideG` /
-  `RCtxWideG` contexts do not include these endpoint inequalities. The new `5/12) HKA API
+  `m(M) ≤ c t` and `D(M) ≤ 9 c t, with `c ≤ 1/10000`. Arbitrary `LCtxWideBoxG` /
+  `RCtxWideG` contexts do not include these endpoint inequalities. The new `5/12` HKA API
   removes the stricter parent-curvature requirement, but still needs the small initial axis,
   product lower bound, and opposite-axis initial cube bound.
 
@@ -305,7 +305,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `WeightedRunSpinePaths` now preserves the context sibling arrays, branch weights, step
   equations, and interior-wide facts, plus the fact that its selected endpoint index is the
   path length. The new `weightedRunSpinePaths_boxFamilies` theorem proves both post-strip box
-  families from the current `WeightedRunInvariant` and the left-head-parent box premise. It
+  families from the current `WeightedRunInvariant` and the enriched left-head parent-box data. It
   handles root heads using `weightedRunNodeData_of_rootDataWide`, non-root right-child heads
   using `boxAt'_right_child`, non-root left-child heads using the free `boxAt_left_child`
   theorem, and every interior path node using `leftHead_g_wide` / `rightHead_gw_wide`.
