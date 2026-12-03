@@ -1,5 +1,6 @@
 
 import DirichletDivisor.Sladkey.WeightedTopRunBridge
+import DirichletDivisor.Sladkey.WeightedHeadCurvature
 import DirichletDivisor.Sladkey.TreeSpan3RootWide
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
 import DirichletDivisor.Sladkey.SurvHexLoopTail
@@ -921,6 +922,113 @@ theorem weightedRunCertificate_of_rootDataWide_boxSpineData
     exact hCert
   exact weightedRunCertificate_mono n 10
     (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
+
+
+/-!
+## Spine-local curvature adapters
+
+The head-curvature estimates are not needed afresh at every interior index.
+On a left spine, every node after the head is a left child of the preceding
+branch, so the standard left-child curvature theorem applies directly.
+On a right spine, the corresponding right-child estimate applies whenever
+one of the current branch's two distinguished child directions is wide.
+These adapters isolate the actual head and terminal-edge obligations for the
+later HKA construction.
+-/
+
+/-- Every non-head branching node on a left source spine has the standard
+2/5 parent-curvature bound. -/
+theorem weightedRunSpinePaths_leftInteriorCurvature
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n) :
+    ∀ j, 1 ≤ j → j < P.leftLength →
+      ((P.leftNodes j).F.D : ℝ) ≤
+        (2 / 5 : ℝ) * Real.sqrt
+          ((n : ℝ) / (P.leftNodes j).F.D) := by
+  intro j hj1 hjlt
+  have hprev : j - 1 < P.leftLength := by omega
+  have hParentStep := P.leftStep (j - 1) hprev
+  have hCurrentStep := P.leftStep j hjlt
+  have hParentStep' :
+      step n 10 (P.leftNodes (j - 1)) =
+        .branch (P.leftWeights (j - 1))
+          (P.leftNodes j) (P.leftSiblings (j - 1)) := by
+    simpa [hC] using hParentStep
+  have hCurrentStep' :
+      step n 10 (P.leftNodes j) =
+        .branch (P.leftWeights j)
+          (P.leftNodes (j + 1)) (P.leftSiblings j) := by
+    simpa [hC] using hCurrentStep
+  have hInv := P.leftSpine.inv (j - 1) (by omega)
+  have hp := P.leftSpine.hp (j - 1) (by omega)
+  exact left_child_curvature_of_branch n
+    (P.leftNodes (j - 1)) (P.leftNodes j) (P.leftSiblings (j - 1))
+    (P.leftWeights (j - 1)) hParentStep' hInv hp hn6
+    (P.leftWeights j) (P.leftNodes (j + 1)) (P.leftSiblings j)
+    hCurrentStep'
+
+/-- The first node of a right source spine has 2/5 curvature: it is either
+a wide root, or a left child of the parent recorded in its head data. -/
+theorem weightedRunSpinePaths_rightHeadCurvature
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (hLength : 0 < P.rightLength) :
+    ((P.rightNodes 0).F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt
+        ((n : ℝ) / (P.rightNodes 0).F.D) := by
+  rcases P.rightHead with hRoot | ⟨PP, R0, w0, hPP, hPPinv, hpp, hqpp, hD⟩
+  · exact rootDataWide_curvature n (P.rightNodes 0) hRoot
+  · have hPP' : step n 10 PP =
+        .branch w0 (P.rightNodes 0) R0 := by
+      simpa [hC] using hPP
+    have hCurrent := P.rightStep 0 (by omega)
+    have hCurrent' :
+        step n 10 (P.rightNodes 0) =
+          .branch (P.rightWeights 0)
+            (P.rightSiblings 0) (P.rightNodes 1) := by
+      simpa [hC] using hCurrent
+    exact left_child_curvature_of_branch n PP (P.rightNodes 0) R0
+      w0 hPP' hPPinv hpp hn6
+      (P.rightWeights 0) (P.rightSiblings 0) (P.rightNodes 1) hCurrent'
+
+/-- Interior right-spine curvature, with the precise wide-child alternative
+exposed as an input. The endpoint case is intentionally not inferred from
+the path's interior-wide field. -/
+theorem weightedRunSpinePaths_rightInteriorCurvature
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBoxes : ∀ j, j ≤ P.rightLength →
+      BoxAt n (postStrip n (P.rightNodes j)))
+    (hWide : ∀ j, 1 ≤ j → j < P.rightLength →
+      11 ≤ (P.rightSiblings j).w ∨ 11 ≤ (P.rightNodes (j + 1)).h) :
+    ∀ j, 1 ≤ j → j < P.rightLength →
+      ((P.rightNodes j).F.D : ℝ) ≤
+        (5 / 12 : ℝ) * Real.sqrt
+          ((n : ℝ) / (P.rightNodes j).F.D) := by
+  intro j hj1 hjlt
+  have hprev : j - 1 < P.rightLength := by omega
+  have hParentStep := P.rightStep (j - 1) hprev
+  have hCurrentStep := P.rightStep j hjlt
+  have hParentStep' :
+      step n 10 (P.rightNodes (j - 1)) =
+        .branch (P.rightWeights (j - 1))
+          (P.rightSiblings (j - 1)) (P.rightNodes j) := by
+    simpa [hC] using hParentStep
+  have hCurrentStep' :
+      step n 10 (P.rightNodes j) =
+        .branch (P.rightWeights j)
+          (P.rightSiblings j) (P.rightNodes (j + 1)) := by
+    simpa [hC] using hCurrentStep
+  have hInv := P.rightSpine.inv (j - 1) (by omega)
+  have hp := P.rightSpine.hp (j - 1) (by omega)
+  have hq := P.rightSpine.hq (j - 1) (by omega)
+  exact right_parent_curvature_of_wide_child n
+    (P.rightNodes (j - 1)) (P.rightSiblings (j - 1))
+    (P.rightNodes j) (P.rightSiblings j) (P.rightNodes (j + 1))
+    (P.rightWeights (j - 1)) (P.rightWeights j)
+    hParentStep' hCurrentStep' hInv hp hq
+    (hBoxes j (by omega)) (hWide j hj1 hjlt) hBig
+
 
 end Sladkey
 end DirichletDivisor
