@@ -970,3 +970,16 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   propagate the two parent-split boundary alternatives to these child leaves.
 - This analysis does not establish those inherited boundaries and does not
   change build status for pending source commit `00fee04`.
+
+
+### WP1 zero-length-only wide-child interface build-confirmed (user, 2026-12-03)
+
+- The user confirms source commit `00fee04` builds green. The
+  `weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild` interface now
+  asks for its endpoint wide-child alternative only under
+  `P.leftLength = 0`; positive-length left spines use the endpoint geometry
+  already available to derive the needed cube bound.
+- The separate narrow-child analysis remains as recorded below: if both
+  `L.w ≤ 10` and `R.h ≤ 10`, both recursive children are terminal/empty
+  leaves, so the missing local task is inherited-boundary propagation to
+  those leaf certificates. The universal provider remains open.
