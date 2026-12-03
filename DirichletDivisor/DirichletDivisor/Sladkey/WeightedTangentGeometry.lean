@@ -1089,11 +1089,11 @@ theorem weightedPostStrip_topLeft_H_of_columnStrip
       simp [strip1, hrow]
       have hpos : 0 < (strip1 n N).h := by
         have : (postStrip n N).h = (strip1 n N).h := by
-          simp [postStrip, strip2]
+          simp [postStrip, strip2, hcol]
         simpa [this] using hpost
       omega
     have hPostHeight : (postStrip n N).h = (strip1 n N).h := by
-      simp [postStrip, strip2]
+      simp [postStrip, strip2, hcol]
     calc
       (postStrip n N).H 1 (postStrip n N).h =
           (strip2 n (strip1 n N)).H 1 (strip1 n N).h := by
@@ -1110,7 +1110,10 @@ theorem weightedPostStrip_topLeft_H_of_columnStrip
       simpa [hStrip1] using hcol
     have hPost : postStrip n N = strip2 n N := by
       simp [postStrip, hStrip1]
-    rw [hPost, weightedStrip2_H_shift n N 1 N.h hcolN]
+    have hStrip2Height : (strip2 n N).h = N.h := by
+      simp [strip2, hcolN]
+    rw [hPost, hStrip2Height]
+    exact weightedStrip2_H_shift n N 1 N.h hcolN
 
 /--
 When the first-row strip fires, the post-strip bottom-right corner is the
@@ -1126,8 +1129,8 @@ theorem weightedPostStrip_bottomRight_H_of_rowStrip
     simp [strip1, hrow]
   by_cases hcol : (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
   · have hPostWidth : (postStrip n N).w + 1 = (strip1 n N).w := by
-      have hpos : 0 < (strip2 n (strip1 n N)).w := by
-        simpa [postStrip] using hpost
+      have hpos : 0 < (strip1 n N).w - 1 := by
+        simpa [postStrip, strip2, hcol] using hpost
       simp [postStrip, strip2, hcol]
       omega
     calc
