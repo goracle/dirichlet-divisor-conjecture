@@ -2348,7 +2348,7 @@ theorem weightedRunSpinePaths_leftHKA_of_childSurvival
             Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) := by
     intro j hj
     by_cases hjlt : j < P.leftLength
-    · have hF := (P.leftNodes j).F
+    · let hF := (P.leftNodes j).F
       have hqD : (hF.q : ℝ) ≤ (hF.D : ℝ) := by
         exact_mod_cast hF.q_lt_D.le
       have hKsq : ((hF.K : ℕ) : ℝ) ^ 2 ≤
@@ -2359,7 +2359,7 @@ theorem weightedRunSpinePaths_leftHKA_of_childSurvival
         nlinarith [hKreal, hqD]
       exact weightedRun_K_of_branchSurvival1560 n hF.p hF.D hF.K
         (by simpa [hF] using P.leftSpine.hp j hj)
-        hF.p_lt_D.le hKsq (hB j hjlt)
+        hF.p_lt_D.le hKsq (by simpa [hF] using hB j hjlt)
     · have hjEnd : j = P.leftLength := by omega
       subst j
       let i := P.leftLength - 1
@@ -2506,7 +2506,7 @@ theorem weightedRunSpinePaths_rightHKA_of_childSurvival
             Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) := by
     intro j hj
     by_cases hjlt : j < P.rightLength
-    · have hF := (P.rightNodes j).F
+    · let hF := (P.rightNodes j).F
       have hpD : (hF.p : ℝ) ≤ (hF.D : ℝ) := by
         exact_mod_cast hF.p_lt_D.le
       have hKsq : ((hF.K : ℕ) : ℝ) ^ 2 ≤
@@ -2517,7 +2517,7 @@ theorem weightedRunSpinePaths_rightHKA_of_childSurvival
         nlinarith [hKreal, hpD]
       exact weightedRun_K_of_branchSurvival1560 n hF.q hF.D hF.K
         (by simpa [hF] using P.rightSpine.hq j hj)
-        hF.q_lt_D.le hKsq (hB j hjlt)
+        hF.q_lt_D.le hKsq (by simpa [hF] using hB j hjlt)
     · have hjEnd : j = P.rightLength := by omega
       subst j
       let i := P.rightLength - 1
@@ -3149,7 +3149,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival
           (fun j hj _ => hHKA.2.1 j hj)⟩
       rightHKA := fun _ =>
         ⟨(fun j hj _ => hHKA.2.2.1 j hj),
-          (fun j hj _ => hHKA.2.2.2 j hj) }
+          (fun j hj _ => hHKA.2.2.2 j hj)⟩ }
 
 
 /--
