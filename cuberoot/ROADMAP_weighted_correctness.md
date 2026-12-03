@@ -347,3 +347,18 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   to the left head and right terminal-edge cases, rather than being an undifferentiated
   all-indices obligation. This does not yet produce the HKA small-axis, product, or
   opposite-axis cube inputs.
+
+
+- **Spine boundary curvature refinement (ChatGPT, commit `1aa73c4`, pending build):**
+  `weightedRunSpinePaths_leftHeadCurvature_of_twoSteps` handles a left-spine head
+  whenever it is a root, or its first left child is an interior-wide node (path length
+  at least two). The root case uses `rootDataWide_curvature`; the non-root case uses
+  `left_head_curvature_of_right_parent`. The new
+  `weightedRunSpinePaths_rightInteriorCurvature_of_lastWide` packages the interior
+  right-spine curvature adapter so its only extra hypothesis is the final-edge
+  disjunction: the last left sibling has width at least 11, or the endpoint has height
+  at least 11. Earlier right edges get the wide right child from `rightWide).
+  The two unresolved curvature boundaries are now sharply exposed: a non-root
+  left-spine head with a single (possibly narrow) left-child edge, and the final
+  right-spine edge when neither side of the disjunction is known. The HKA scale,
+  entry-product, and opposite-axis cube hypotheses remain separate open obligations.
