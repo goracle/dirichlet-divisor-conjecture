@@ -983,3 +983,25 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `L.w ≤ 10` and `R.h ≤ 10`, both recursive children are terminal/empty
   leaves, so the missing local task is inherited-boundary propagation to
   those leaf certificates. The universal provider remains open.
+
+
+### WP1 direct leaf certificates from parent branch geometry (pending rebuild, 2026-12-03)
+
+- Source commit `6c21768` adds
+  `weightedRunInvariant_children_of_branch_contexts`. The extended left
+  context proves the missing BoxAt' for the left child, while the extended
+  right context proves the missing BoxAt for the right child. The other
+  halves are the existing free-child box lemmas. This works even when the
+  child endpoint itself is narrow.
+- It also adds
+  `weightedRunBranch_postStripMixedChildBoundaries_of_nodeData`, using the
+  parent node's two spine certificates to obtain both parent corner
+  exclusions and the existing branch/child geometry lemmas to transport all
+  required edges through the children's own strips.
+- The `weightedRunCertificate_of_spineDataWideBoxG` induction now uses
+  `weightedRunCertificate_leaf_of_inheritedBoundaries` directly for either
+  child whenever that child's step is a leaf; only branch children recurse
+  through the universal `hData` provider. The root wrapper supplies the
+  large-n premise needed for the context-lineage box lemmas.
+- Build status is pending. No claim is made that the universal provider or
+  final evaluator correctness theorem is complete.
