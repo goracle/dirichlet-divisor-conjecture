@@ -2332,6 +2332,14 @@ theorem weightedRunSpinePaths_headEntryBounds_of_branch
         rw [hHeadEq]
         exact hEntry
       · have hLeftZero : P.leftLength = 0 := by omega
+        have hLeftEnd : P.leftNodes 0 = N := by
+          have h := P.leftNode_eq
+          rw [P.leftIndex_eq_length, hLeftZero] at h
+          exact h
+        have hHeadFarey : N.F = PP.F.rightChild := by
+          have hF :=
+            (step_branch_F n C PP L0 (P.leftNodes 0) w0 hPP).2
+          simpa [hLeftEnd] using hF
         by_cases hRightPos : 0 < P.rightLength
         · let i := P.rightLength - 1
           have hi : i < P.rightLength := by
@@ -2340,17 +2348,9 @@ theorem weightedRunSpinePaths_headEntryBounds_of_branch
           have hidx : i + 1 = P.rightLength := by
             dsimp [i]
             omega
-          have hLeftEnd : P.leftNodes 0 = N := by
-            have h := P.leftNode_eq
-            rw [P.leftIndex_eq_length, hLeftZero] at h
-            exact h
           have hRightEnd : P.rightNodes P.rightLength = N := by
             rw [← P.rightIndex_eq_length]
             exact P.rightNode_eq
-          have hHeadFarey : N.F = PP.F.rightChild := by
-            have hF :=
-              (step_branch_F n C PP L0 (P.leftNodes 0) w0 hPP).2
-            simpa [hLeftEnd] using hF
           have hPathStep := P.rightStep i hi
           have hPathFarey : N.F = (P.rightNodes i).F.rightChild := by
             have hF :=
@@ -2452,17 +2452,13 @@ theorem weightedRunSpinePaths_headEntryBounds_of_branch
           exact ⟨k, L, R, by simpa [hRightEnd] using hN⟩
       have hPP10 : step n 10 PP = .branch w0 (P.rightNodes 0) R0 := by
         simpa [hC] using hPP
+      rcases hHeadBranch with ⟨kHead, LHead, RHead, hHeadBranchStep⟩
       have hHeadCurvature :
           ((P.rightNodes 0).F.D : ℝ) ≤
             (2 / 5 : ℝ) * Real.sqrt
               ((n : ℝ) / (P.rightNodes 0).F.D) :=
         left_child_curvature_of_branch n PP (P.rightNodes 0) R0 w0
-          hPP10 hPInv hPp hn6
-          (Classical.choose hHeadBranch)
-          (Classical.choose (Classical.choose_spec hHeadBranch))
-          (Classical.choose (Classical.choose (Classical.choose_spec hHeadBranch)))
-          (Classical.choose_spec (Classical.choose
-            (Classical.choose_spec hHeadBranch)))
+          hPP10 hPInv hPp hn6 kHead LHead RHead hHeadBranchStep
       have hHeadCurvature' :
           ((P.rightNodes 0).F.D : ℝ) ≤
             (5 / 12 : ℝ) * Real.sqrt
