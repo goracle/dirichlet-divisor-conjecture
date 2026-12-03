@@ -1447,152 +1447,76 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
     (hn6 : 1000000 ≤ n) :
     ∀ (fuel : ℕ) (N : Node),
       WeightedRunFuelBound n C fuel N →
+      (∃ w L R, step n C N = .branch w L R) →
       (∀ M, LCtxWideBoxG n C 0 M → RCtxWideG n C 0 M →
+        (∃ w L R, step n C M = .branch w L R) →
+        (M.H M.w 1 ≤ (n : ℤ) ∨
+          (strip1 n M).H 1 (strip1 n M).h ≤ (n : ℤ)) →
         WeightedRunNodeData n C M) →
       LCtxWideBoxG n C 0 N → RCtxWideG n C 0 N →
       WeightedRunCertificate n C (fuel + 1) N := by
   intro fuel
   induction fuel with
   | zero =>
-      intro N hFuel hData hL hR
-      exact weightedRunCertificate_leaf_of_nodeData
-        n C 0 N (hData N hL hR) hn hFuel
+      intro N hFuel hBranch hData hL hR
+      rcases hFuel with ⟨k, cost, hLeaf⟩
+      rcases hBranch with ⟨w, L, R, hBranch⟩
+      rw [hLeaf] at hBranch
+      cases hBranch
   | succ fuel ih =>
-      intro N hFuel hData hL hR
-      rcases hs : step n C N with ⟨kk, wk⟩ | ⟨w, L, R⟩
-      · exact weightedRunCertificate_leaf_of_nodeData
-          n C (fuel + 1) N (hData N hL hR) hn ⟨kk, wk, hs⟩
-      · simp [WeightedRunFuelBound, hs] at hFuel
+      intro N hFuel hBranch hData hL hR
+      rcases hBranch with ⟨w, L, R, hs⟩
+      simp [WeightedRunFuelBound, hs] at hFuel
         have hLbase := lctxWideBoxG_to n C 0 N hL
-        have hD := lctxWideG_D n C 0 N hLbase
-        have hd := step_branch_dims n C N L R w hs
-        rw [hC] at hd
-        have hw11 : 11 ≤ N.w := by
-          have hpost := postStrip_w_le n N
-          omega
-        have hh11 : 11 ≤ N.h := by
-          have hpost := postStrip_h_le n N
-          omega
-        have hInv :=
-          weightedRunInvariant_of_ctxWideG_of_wideEndpoint
-            n C N hL hR hn6 hw11 hh11
-        have hLctx1 := lctxWideBoxG_extend n C N L R w hs hw11 hL
-        have hRctx1 := rctxWideG_extend n C N L R w hs hh11 hR
-        have hRctxL : RCtxWideG n C 0 L :=
-          rctxWideG_head n C L
-            (Or.inr ⟨N, R, w, hs, hInv.hInv, hInv.hp, hInv.hq, hD⟩)
-        have hParentBox : BoxAt n (postStrip n N) :=
-          (weightedBoxAt_postStrip n N
-            (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
-        have hLctxR : LCtxWideBoxG n C 0 R :=
-          lctxWideBoxG_head n C R
-            (Or.inr ⟨N, L, w, hs, hInv.hInv, hInv.hp, hInv.hq, hD,
-              hParentBox⟩)
-        have hChildInv :=
-          weightedRunInvariant_children_of_branch_contexts
-            n C N L R w hn6 hInv hs hLctx1 hRctx1
-        have hChildBounds :
-            (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n L).w,
-              (n : ℤ) < (postStrip n L).H u ((postStrip n L).h + 1)) ∧
-            (n : ℤ) < (postStrip n L).H (postStrip n L).w 1 ∧
-            (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n R).w,
-              (n : ℤ) < (postStrip n R).H u ((postStrip n R).h + 1)) ∧
-            (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n R).h,
-              (n : ℤ) < (postStrip n R).H (postStrip n R).w.succ v) := by
-          by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
-          · exact weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
-              n C N L R w (hData N hL hR) hs hn
-          · by_cases hColumn :
-                (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
-            · exact weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
-                n C N L R w (hData N hL hR) hs hn
-            · have hTop :=
-                weightedPostStrip_topOutside_of_noColumnStrip n N hColumn
-              have hRightBase :=
-                weightedPostStrip_rightOutside_of_noRowStrip n N
-                  (Nat.succ_le_of_lt hInv.hw) hRow
-              rcases step_branch_splitCoordinates n C N L R w hs with
-                ⟨u4, v4, v5, hu4, hv4, hv5, -, -, hu4raw, hV4, hV5⟩
-              have hPostInv : OffInv n (postStrip n N) :=
-                postStrip_inv n N hInv.hInv
-              have hPostBox : BoxAt n (postStrip n N) :=
-                (weightedBoxAt_postStrip n N
-                  (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
-              have hPostBox' : BoxAt' n (postStrip n N) :=
-                (weightedBoxAt'_postStrip n N
-                  (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
-              exact weightedRunBranch_postStripMixedChildBoundaries_of_step
-                n C N L R w u4 v4 v5 hs hu4 hv4 hv5 hu4raw hV4 hV5
-                (by simpa [postStrip_F] using hInv.hp)
-                hPostInv hPostBox hPostBox' hTop hRightBase
-        have hChildPreBounds :
-            (∀ u ∈ Finset.Icc (1 : ℕ) L.w,
-              (n : ℤ) < L.H u (L.h + 1)) ∧
-            (n : ℤ) < L.H L.w 1 ∧
-            (∀ u ∈ Finset.Icc (1 : ℕ) R.w,
-              (n : ℤ) < R.H u (R.h + 1)) ∧
-            (∀ v ∈ Finset.Icc (1 : ℕ) R.h,
-              (n : ℤ) < R.H (R.w + 1) v) := by
-          by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
-          · exact weightedRunBranch_preStripMixedChildBoundaries_of_nodeData
-              n C N L R w (hData N hL hR) hs hn
-          · by_cases hColumn :
-                (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
-            · exact weightedRunBranch_preStripMixedChildBoundaries_of_nodeData
-                n C N L R w (hData N hL hR) hs hn
-            · have hTop :=
-                weightedPostStrip_topOutside_of_noColumnStrip n N hColumn
-              have hRightBase :=
-                weightedPostStrip_rightOutside_of_noRowStrip n N
-                  (Nat.succ_le_of_lt hInv.hw) hRow
-              exact
-                weightedRunBranch_preStripMixedChildBoundaries_of_invariant_and_corners
-                  n C N L R w hInv hs hTop hRightBase
-        have hChildBasicInv :=
-          step_branch_inv n C N L R w hs hInv.hInv hInv.hp
-        have hChildBasicPQ :=
-          step_branch_pq n C N L R w hs hInv.hp hInv.hq
-        rcases hChildBasicPQ with ⟨⟨hpL, hqL⟩, ⟨hpR, hqR⟩⟩
-        have hChildPos := step_branch_pos n C N L R w hs
-        have hLeft : WeightedRunCertificate n C (fuel + 1) L := by
-          rcases hsL : step n C L with ⟨kL, workL⟩ | ⟨wL, LL, LR⟩
-          · by_cases hLwide : 11 ≤ L.w
-            · exact weightedRunCertificate_leaf_of_inheritedBoundaries
-                n C fuel L (hChildInv.1 hLwide) ⟨kL, workL, hsL⟩
-                (Or.inr hChildBounds.1) (Or.inl hChildBounds.2.1)
-            · have hLsmall : L.w ≤ C := by omega
-              exact WeightedRunCertificate.narrowLeftLeaf
-                hpL hqL hChildBasicInv.1 hChildPos.1 hChildPos.2.1 hLsmall
-                ⟨kL, workL, hsL⟩ hChildPreBounds.1 hChildPreBounds.2.1
-          · exact ih L hFuel.1 hData
-              (lctxWideBoxG_mono n C L hLctx1) hRctxL
-        have hRight : WeightedRunCertificate n C (fuel + 1) R := by
-          rcases hsR : step n C R with ⟨kR, workR⟩ | ⟨wR, RL, RR⟩
-          · by_cases hRwide : 11 ≤ R.h
-            · exact weightedRunCertificate_leaf_of_inheritedBoundaries
-                n C fuel R (hChildInv.2 hRwide) ⟨kR, workR, hsR⟩
-                (Or.inr hChildBounds.2.2.1) (Or.inr hChildBounds.2.2.2)
-            · have hRsmall : R.h ≤ C := by omega
-              exact WeightedRunCertificate.narrowRightLeaf
-                hpR hqR hChildBasicInv.2 hChildPos.2.2.1 hChildPos.2.2.2 hRsmall
-                ⟨kR, workR, hsR⟩
-                hChildPreBounds.2.2.1 hChildPreBounds.2.2.2
-          · exact ih R hFuel.2 hData hLctxR
-              (rctxWideG_mono n C R hRctx1)
+      have hD := lctxWideG_D n C 0 N hLbase
+      have hd := step_branch_dims n C N L R w hs
+      rw [hC] at hd
+      have hw11 : 11 ≤ N.w := by
+        have hpost := postStrip_w_le n N
+        omega
+      have hh11 : 11 ≤ N.h := by
+        have hpost := postStrip_h_le n N
+        omega
+      have hInv :=
+        weightedRunInvariant_of_ctxWideG_of_wideEndpoint
+          n C N hL hR hn6 hw11 hh11
+      have hLctx1 := lctxWideBoxG_extend n C N L R w hs hw11 hL
+      have hRctx1 := rctxWideG_extend n C N L R w hs hh11 hR
+      have hRctxL : RCtxWideG n C 0 L :=
+        rctxWideG_head n C L
+          (Or.inr ⟨N, R, w, hs, hInv.hInv, hInv.hp, hInv.hq, hD⟩)
+      have hParentBox : BoxAt n (postStrip n N) :=
+        (weightedBoxAt_postStrip n N
+          (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+      have hLctxR : LCtxWideBoxG n C 0 R :=
+        lctxWideBoxG_head n C R
+          (Or.inr ⟨N, L, w, hs, hInv.hInv, hInv.hp, hInv.hq, hD,
+            hParentBox⟩)
+      have hChildInv :=
+        weightedRunInvariant_children_of_branch_contexts
+          n C N L R w hn6 hInv hs hLctx1 hRctx1
+      have hChildBounds :
+          (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n L).w,
+            (n : ℤ) < (postStrip n L).H u ((postStrip n L).h + 1)) ∧
+          (n : ℤ) < (postStrip n L).H (postStrip n L).w 1 ∧
+          (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n R).w,
+            (n : ℤ) < (postStrip n R).H u ((postStrip n R).h + 1)) ∧
+          (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n R).h,
+            (n : ℤ) < (postStrip n R).H (postStrip n R).w.succ v) := by
         by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
-        · exact weightedRunCertificate_branch_of_nodeData
-            n C (fuel + 1) N L R (hData N hL hR) w hs hn hLeft hRight
+        · exact weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
+            n C N L R w (hData N hL hR ⟨w, L, R, hs⟩ (Or.inl hRow)) hs hn
         · by_cases hColumn :
               (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
-          · exact weightedRunCertificate_branch_of_nodeData
-              n C (fuel + 1) N L R (hData N hL hR) w hs hn hLeft hRight
+          · exact weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
+              n C N L R w (hData N hL hR ⟨w, L, R, hs⟩ (Or.inr hColumn)) hs hn
           · have hTop :=
               weightedPostStrip_topOutside_of_noColumnStrip n N hColumn
             have hRightBase :=
               weightedPostStrip_rightOutside_of_noRowStrip n N
                 (Nat.succ_le_of_lt hInv.hw) hRow
             rcases step_branch_splitCoordinates n C N L R w hs with
-              ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w, hu4raw, hV4, hV5⟩
+              ⟨u4, v4, v5, hu4, hv4, hv5, -, -, hu4raw, hV4, hV5⟩
             have hPostInv : OffInv n (postStrip n N) :=
               postStrip_inv n N hInv.hInv
             have hPostBox : BoxAt n (postStrip n N) :=
@@ -1601,54 +1525,143 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
             have hPostBox' : BoxAt' n (postStrip n N) :=
               (weightedBoxAt'_postStrip n N
                 (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
-            have hGeom :=
-              weightedRegionSpec_branch_eq_children_of_shifted_tangent
-                n (postStrip n N) u4 v4 v5
-                hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
-                (by simpa [postStrip_F] using hInv.hp)
-                (by simpa [postStrip_F] using hInv.hq)
-                hPostInv hPostBox hPostBox' hTop hRightBase
-            exact WeightedRunCertificate.branch L R hInv ⟨w, hs⟩
-              u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
+            exact weightedRunBranch_postStripMixedChildBoundaries_of_step
+              n C N L R w u4 v4 v5 hs hu4 hv4 hv5 hu4raw hV4 hV5
+              (by simpa [postStrip_F] using hInv.hp)
+              hPostInv hPostBox hPostBox' hTop hRightBase
+      have hChildPreBounds :
+          (∀ u ∈ Finset.Icc (1 : ℕ) L.w,
+            (n : ℤ) < L.H u (L.h + 1)) ∧
+          (n : ℤ) < L.H L.w 1 ∧
+          (∀ u ∈ Finset.Icc (1 : ℕ) R.w,
+            (n : ℤ) < R.H u (R.h + 1)) ∧
+          (∀ v ∈ Finset.Icc (1 : ℕ) R.h,
+            (n : ℤ) < R.H (R.w + 1) v) := by
+        by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
+        · exact weightedRunBranch_preStripMixedChildBoundaries_of_nodeData
+            n C N L R w (hData N hL hR ⟨w, L, R, hs⟩ (Or.inl hRow)) hs hn
+        · by_cases hColumn :
+              (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
+          · exact weightedRunBranch_preStripMixedChildBoundaries_of_nodeData
+              n C N L R w (hData N hL hR ⟨w, L, R, hs⟩ (Or.inr hColumn)) hs hn
+          · have hTop :=
+              weightedPostStrip_topOutside_of_noColumnStrip n N hColumn
+            have hRightBase :=
+              weightedPostStrip_rightOutside_of_noRowStrip n N
+                (Nat.succ_le_of_lt hInv.hw) hRow
+            exact
+              weightedRunBranch_preStripMixedChildBoundaries_of_invariant_and_corners
+                n C N L R w hInv hs hTop hRightBase
+      have hChildBasicInv :=
+        step_branch_inv n C N L R w hs hInv.hInv hInv.hp
+      have hChildBasicPQ :=
+        step_branch_pq n C N L R w hs hInv.hp hInv.hq
+      rcases hChildBasicPQ with ⟨⟨hpL, hqL⟩, ⟨hpR, hqR⟩⟩
+      have hChildPos := step_branch_pos n C N L R w hs
+      have hLeft : WeightedRunCertificate n C (fuel + 1) L := by
+        rcases hsL : step n C L with ⟨kL, workL⟩ | ⟨wL, LL, LR⟩
+        · by_cases hLwide : 11 ≤ L.w
+          · exact weightedRunCertificate_leaf_of_inheritedBoundaries
+              n C fuel L (hChildInv.1 hLwide) ⟨kL, workL, hsL⟩
+              (Or.inr hChildBounds.1) (Or.inl hChildBounds.2.1)
+          · have hLsmall : L.w ≤ C := by omega
+            exact WeightedRunCertificate.narrowLeftLeaf
+              hpL hqL hChildBasicInv.1 hChildPos.1 hChildPos.2.1 hLsmall
+              ⟨kL, workL, hsL⟩ hChildPreBounds.1 hChildPreBounds.2.1
+        · exact ih L hFuel.1 ⟨wL, LL, LR, hsL⟩ hData
+            (lctxWideBoxG_mono n C L hLctx1) hRctxL
+      have hRight : WeightedRunCertificate n C (fuel + 1) R := by
+        rcases hsR : step n C R with ⟨kR, workR⟩ | ⟨wR, RL, RR⟩
+        · by_cases hRwide : 11 ≤ R.h
+          · exact weightedRunCertificate_leaf_of_inheritedBoundaries
+              n C fuel R (hChildInv.2 hRwide) ⟨kR, workR, hsR⟩
+              (Or.inr hChildBounds.2.2.1) (Or.inr hChildBounds.2.2.2)
+          · have hRsmall : R.h ≤ C := by omega
+            exact WeightedRunCertificate.narrowRightLeaf
+              hpR hqR hChildBasicInv.2 hChildPos.2.2.1 hChildPos.2.2.2 hRsmall
+              ⟨kR, workR, hsR⟩
+              hChildPreBounds.2.2.1 hChildPreBounds.2.2.2
+        · exact ih R hFuel.2 ⟨wR, RL, RR, hsR⟩ hData hLctxR
+            (rctxWideG_mono n C R hRctx1)
+      by_cases hRow : N.H N.w 1 ≤ (n : ℤ)
+      · exact weightedRunCertificate_branch_of_nodeData
+          n C (fuel + 1) N L R (hData N hL hR ⟨w, L, R, hs⟩ (Or.inl hRow)) w hs hn hLeft hRight
+      · by_cases hColumn :
+            (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
+        · exact weightedRunCertificate_branch_of_nodeData
+            n C (fuel + 1) N L R (hData N hL hR ⟨w, L, R, hs⟩ (Or.inr hColumn)) w hs hn hLeft hRight
+        · have hTop :=
+            weightedPostStrip_topOutside_of_noColumnStrip n N hColumn
+          have hRightBase :=
+            weightedPostStrip_rightOutside_of_noRowStrip n N
+              (Nat.succ_le_of_lt hInv.hw) hRow
+          rcases step_branch_splitCoordinates n C N L R w hs with
+            ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w, hu4raw, hV4, hV5⟩
+          have hPostInv : OffInv n (postStrip n N) :=
+            postStrip_inv n N hInv.hInv
+          have hPostBox : BoxAt n (postStrip n N) :=
+            (weightedBoxAt_postStrip n N
+              (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+          have hPostBox' : BoxAt' n (postStrip n N) :=
+            (weightedBoxAt'_postStrip n N
+              (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+          have hGeom :=
+            weightedRegionSpec_branch_eq_children_of_shifted_tangent
+              n (postStrip n N) u4 v4 v5
+              hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5
+              (by simpa [postStrip_F] using hInv.hp)
+              (by simpa [postStrip_F] using hInv.hq)
+              hPostInv hPostBox hPostBox' hTop hRightBase
+          exact WeightedRunCertificate.branch L R hInv ⟨w, hs⟩
+            u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
 
 /--
-Root-level wrapper for the box-enriched wide induction. The universal
-provider now receives the parent box as part of the left context whenever
-the current source-spine head is a non-root right child.
+Root-level wrapper for the box-enriched wide induction. The node-data
+provider is conditional: it is requested only at a branching node where
+the row or column strip fires. The root-leaf case is handled directly from
+RootDataWide, and no-strip branches use their boundary-only construction.
 -/
 theorem weightedRunCertificate_of_rootDataWide_boxSpineData
-    (n : ℕ) (N : Node) (hn : 0 < n)
-    (hRoot : RootDataWide n N)
-    (hData : ∀ M, LCtxWideBoxG n 10 0 M → RCtxWideG n 10 0 M →
-      WeightedRunNodeData n 10 M) :
-    WeightedRunCertificate n 10 (Nat.sqrt n) N := by
-  have hn6 : 1000000 ≤ n := by
-    obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t, hs, ht20000, ht3,
-      hst, hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hRoot
-    have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht20000
-    have htCube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
-      pow_le_pow_left₀ (by norm_num) htR 3
-    have hnR : (1000000 : ℝ) ≤ (n : ℝ) := by
-      rw [ht3]
-      nlinarith [htCube]
-    exact_mod_cast hnR
-  have hBudget := rootDataWide_dimension_sum_le_sqrt n N hRoot
-  have hFuel :
-      WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
-    weightedRunFuelBound_of_dimensions n 10 N
-  have hL : LCtxWideBoxG n 10 0 N :=
-    lctxWideBoxG_head n 10 N (Or.inl hRoot)
-  have hR : RCtxWideG n 10 0 N :=
-    rctxWideG_head n 10 N (Or.inl hRoot)
-  have hCert := weightedRunCertificate_of_spineDataWideBoxG
-    n 10 rfl hn hn6 (N.w + N.h + 1) N hFuel hData hL hR
-  have hCertSmall :
-      WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
-    change WeightedRunCertificate n 10
-      ((N.w + N.h + 1) + 1) N
-    exact hCert
-  exact weightedRunCertificate_mono n 10
-    (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
+  (n : ℕ) (N : Node) (hn : 0 < n)
+  (hRoot : RootDataWide n N)
+  (hData : ∀ M, LCtxWideBoxG n 10 0 M → RCtxWideG n 10 0 M →
+    (∃ w L R, step n 10 M = .branch w L R) →
+    (M.H M.w 1 ≤ (n : ℤ) ∨
+      (strip1 n M).H 1 (strip1 n M).h ≤ (n : ℤ)) →
+    WeightedRunNodeData n 10 M) :
+  WeightedRunCertificate n 10 (Nat.sqrt n) N := by
+have hn6 : 1000000 ≤ n := by
+  obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t, hs, ht20000, ht3,
+    hst, hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hRoot
+  have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht20000
+  have htCube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by norm_num) htR 3
+  have hnR : (1000000 : ℝ) ≤ (n : ℝ) := by
+    rw [ht3]
+    nlinarith [htCube]
+  exact_mod_cast hnR
+have hBudget := rootDataWide_dimension_sum_le_sqrt n N hRoot
+have hFuel :
+    WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
+  weightedRunFuelBound_of_dimensions n 10 N
+have hL : LCtxWideBoxG n 10 0 N :=
+  lctxWideBoxG_head n 10 N (Or.inl hRoot)
+have hR : RCtxWideG n 10 0 N :=
+  rctxWideG_head n 10 N (Or.inl hRoot)
+have hCertSmall :
+    WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
+  change WeightedRunCertificate n 10
+    ((N.w + N.h + 1) + 1) N
+  rcases hstep : step n 10 N with ⟨k, cost⟩ | ⟨w, L, R⟩
+  · exact weightedRunCertificate_leaf_of_nodeData
+      n 10 (N.w + N.h + 1) N
+      (weightedRunNodeData_of_rootDataWide n 10 N hRoot)
+      hn ⟨k, cost, hstep⟩
+  · exact weightedRunCertificate_of_spineDataWideBoxG
+      n 10 rfl hn hn6 (N.w + N.h + 1) N hFuel
+      ⟨w, L, R, hstep⟩ hData hL hR
+exact weightedRunCertificate_mono n 10
+  (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
 
 
 /-!
