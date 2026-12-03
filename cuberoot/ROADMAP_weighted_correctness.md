@@ -828,3 +828,8 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   have already been obtained. The provider still needs an ancestry-based
   way to establish the active spine head's small-coordinate/product inputs,
   and a route for cases where the opposite-side HKA is not available.
+
+- Follow-up source commit `f963e26` makes the fourth- and third-power
+  monotonicity steps explicit via `mul_self_lt_mul_self`, avoiding reliance
+  on a strict-power monotonicity lemma's exponent argument. Build status for
+  `eaa307e`, `6007c0d`, and `f963e26` remains pending.
