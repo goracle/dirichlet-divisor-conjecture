@@ -1437,10 +1437,11 @@ theorem weightedRunSpinePaths_boxFamilies
 
 
 /--
-The wide certificate induction with a left context whose non-root head also
-carries its parent's post-strip width box. This box is inherited exactly at
-the branch restart to the right child; no later reconstruction from the
-endpoint paths is needed.
+Branch-indexed wide certificate induction. Recursive calls are made only
+for branch children; leaf children are certified directly from inherited
+boundary data. The external node-data provider is therefore requested only
+at a branch where the row or column strip fires. No provider is needed for
+the root leaf or for a no-strip branch.
 -/
 theorem weightedRunCertificate_of_spineDataWideBoxG
     (n C : ℕ) (hC : C = 10) (hn : 0 < n)
