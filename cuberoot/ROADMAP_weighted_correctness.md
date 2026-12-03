@@ -1627,3 +1627,33 @@ no new Lean theorem has been claimed or added in this investigation.
 - No additional source change is made in this section. The new child-survival
   HKA source revision remains `d4165bc`; the latest repository head is
   `7f55f9b` (roadmap only). Build is still pending.
+### Zero-length HKA via the endpoint's two wide children (pending build, 2026-12-03)
+
+- The user confirmed a green build after `9f96aaf`; the positive-length
+  spine-HKA and endpoint work described above is subsequent and remains
+  unbuilt.
+- A further simplification removes the small-coordinate, product-50, and
+  left wide-child assumptions from the zero-length case as well. At a branch
+  endpoint, `step_branch_dims` supplies both `11 ≤ L.w` and `11 ≤ R.h`.
+  Applying `left_child_B` and `right_child_B` at the endpoint itself gives
+  `1560 * p * D^2 ≤ n` and `1560 * q * D^2 ≤ n`.
+- The existing arithmetic conversion lemma turns these into both coordinate
+  K-bounds and both `4/5` depth margins. This handles a zero-length left or
+  right source spine directly at the endpoint. The positive-length cases
+  continue to use next-child survival, with the terminal K estimate inherited
+  from the preceding parent.
+- Replaced the old root-vs-nonroot HKA split with the direct two-child
+  endpoint theorem. `weightedRunSpinePaths_branchEndpointHKA_of_childSurvival`
+  now has no head-coordinate or entry-product hypotheses. Its selected-data
+  constructor likewise no longer asks for those HKA inputs.
+- Exact source commits: `d1d9827e18b57143625f475b54b38fe7a5fb20ee`
+  (direct two-child survival and removal of entry hypotheses) and
+  `09d9d637f356bbcff15c1b8b7d78599d0be01732`
+  (distinct theorem name for the direct endpoint lemma).
+  Current source blob: `496d329e2a844a358d1d2c9378fd83207f44d2e0`.
+  Rebuild at the current main head; no compilation claim is made.
+- This closes the HKA entry-bound portion of the selected-spine data.
+  Remaining provider inputs are the head epsilon/offset bounds and their
+  derivation from the stored root/non-root head ancestry. Then the new
+  constructor must be wired into the branch-indexed certificate induction.
+  Global `hstep` and the final unconditional theorem remain open.
