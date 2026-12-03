@@ -415,3 +415,46 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - **Build confirmation (user, 2026-12-02):** the user reports `lake build` is green
   after commit `a11529a`. This confirms the branch-endpoint adapters from `eee9e07`
   and the declaration-order move from `a11529a` compile together.
+
+- **WP2 corner coordinates (Claude, `WeightedTailCorners.lean`, build-confirmed 2026-12-02):**
+  `mkRoot_H_xy` writes a root's hyperbola form as `y·x` with `y = T−S`, `x = (s+1)S − sT`.
+  `rootLoop_topLeft_H` / `rootLoop_bottomRight_H` give the pre-strip corners
+  `H(1,h) = (X₅+1)(Y₅−s)` and `H(w,1) = (X₂−1)(Y₂+s+1)`
+  (`X₂ = ⌊√(n/s)⌋`, `Y₂ = ⌊n/X₂⌋`, `X₅ = ⌊√(n/(s+1))⌋+1`, `Y₅ = ⌊n/X₅⌋`).
+  `mkRoot_H_xy_colShift` / `_rowShift` record the strip shifts
+  `(x,y) ↦ (x−s, y+1)` (column) and `(x,y) ↦ (x+s+1, y−1)` (row).
+  The top row of a root is the lattice line `P₅ + k(−s,1)`, `k = 1..w`, `P₅ = (Y₅, X₅)`,
+  so `H(k,h) = f(k) := (Y₅ − ks)(X₅ + k)` (concave in `k`, `f(0) ≤ n`).
+
+- **WP2 exact remaining statements (numerically checked on every emitted tail root,
+  n ∈ {10¹²+3, 10¹⁵+11, 3·10¹⁶+1}, ≈ 4·10⁵ roots, no counterexample):**
+  The `.empty` certificate needs no corner facts, so only roots whose step is `.terminal`
+  (post-strip `w, h > 0`) matter. On those:
+  (T1) post-strip `w ≤ 10`, so `hUOutside` is vacuous;
+  (T2) `X₂ − X₅ ≥ 2`;
+  (T3) if the column strip fires (`f(1) ≤ n`) then `f(2) > n`; if it does not fire, `f(1) > n`
+       is the strip test itself (`weightedPostStrip_topOutside_of_noColumnStrip`).
+  WARNING: (T3) is false without the non-empty hypothesis — about half of all emitted tail
+  roots have `f(1) ≤ n` and `f(2) ≤ n`, but every one of them is `.empty` (pre-strip
+  `w = 0`/`h = 0`, or the row strip empties `h`). So the proof must use non-emptiness
+  (via `X₂ − X₅ ≥ 2`), not a uniform estimate. Suggested route: rewrite
+  `rootLoop_tail_weightedRunCertificate_of_outsideCorners` so its corner inputs are
+  needed only in the `.terminal` branch, then prove T1–T3 from the floor
+  definitions of `X₂, Y₂, X₅, Y₅` and the tail range `t/11 < s+1 ≤ rootLoopLastRoot+1`.
+
+- **WP2 terminal-only wrapper (Claude, `WeightedTailTerminal.lean`, build-confirmed 2026-12-02):**
+  `rootLoop_tail_weightedRunCertificate_of_terminalCorners` / `..._weightedRun_eq_regionSpec_of_terminalCorners`
+  need the corner facts only when `step n 10 N = .leaf .terminal k`; `postStrip_pos_of_step_terminal`.
+
+- **WP2 (T3) integer core (Claude, `WeightedTailTopLeftArith.lean`, pending build):**
+  `tl_shifted_corner_outside` proves `n < (Y5−2s)(a+2)` (the post-strip top-left corner when the
+  column strip fires) from the floor facts, `h ≥ 1`, `w ≥ 2`, and the row-strip fact at `h = 1`.
+  Key identities: `w = d − h` (`d = X₂ − X₅`), `f(2) − n = 2X − ρ` with `X = Y5 − sa − 2s`,
+  `ρ = n − aY5`. Cases `a ≤ 8s+2`, `a ≥ 8s+5`, `a = 8s+4`, `a = 8s+3`. Brute-forced on 2.4·10⁶
+  integer tuples with free `a, b`, no counterexample.
+  Remaining for T3: instantiate with `a = X₅`, `b = X₂` (floor facts from `Nat.sqrt`/`Nat.div`), and
+  translate "post-strip non-empty + column strip fired" into `h ≥ 1`, `w ≥ 2`, row fact via
+  `rootLoop_topLeft_H`, `rootLoop_bottomRight_H` and the strip definitions.
+  Remaining for T1: `hUOutside` (`10 < post w`) — either prove post `w ≤ 10` (heuristically
+  `w ≈ d/2`, `d ≤ 20`, so this is tight) or prove the bottom-right analogue
+  `(Y2+2(s+1))(b−2) > n` by the mirror-image argument.
