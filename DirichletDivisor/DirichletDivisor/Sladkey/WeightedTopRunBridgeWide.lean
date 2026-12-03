@@ -537,6 +537,12 @@ theorem weightedRunInvariant_of_ctxWideG_of_wideEndpoint
       n C N P hn6 hWidth hHeight
   rcases weightedRunSpinePaths_invariantCore n C N P with
     ⟨hI, hp, hq, hw, hh⟩
+  have hLeftEnd : P.leftNodes P.leftLength = N := by
+    rw [← P.leftIndex_eq_length]
+    exact P.leftNode_eq
+  have hRightEnd : P.rightNodes P.rightLength = N := by
+    rw [← P.rightIndex_eq_length]
+    exact P.rightNode_eq
   have hBoxPost : BoxAt n (postStrip n N) := by
     simpa [hRightEnd] using hBoxes.2 P.rightLength le_rfl
   have hBox'Post : BoxAt' n (postStrip n N) := by
