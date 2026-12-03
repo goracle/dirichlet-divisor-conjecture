@@ -442,7 +442,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   needed only in the `.terminal` branch, then prove T1–T3 from the floor
   definitions of `X₂, Y₂, X₅, Y₅` and the tail range `t/11 < s+1 ≤ rootLoopLastRoot+1`.
 
-<<<<<<< Updated upstream
 - **Build confirmation (user, 2026-12-02):** the user reports `lake build` is green after
   commits `cc41252` and `a624b13`. This confirms the endpoint-wide factoring and the fallback
   endpoint dimension/curvature adapters. The terminal-endpoint and HKA obligations below remain
@@ -453,7 +452,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `weightedRun_postStripTopCorner_of_leftSpine` and
   `weightedRun_postStripRightCorner_of_rightSpine`. The new
   `weightedRunCertificate_terminal_of_selectedSpines` requires left-spine HKA data only
-  when the terminal choice is columns (`postStrip.w ≤ C)), and right-spine HKA data only
+  when the terminal choice is columns (`postStrip.w ≤ C)`, and right-spine HKA data only
   when it is rows. The fallback counterpart selects the left spine when
   `postStrip.w ≤ postStrip.h`, otherwise the right spine. The existing
   `weightedRunCertificate_leaf_of_nodeData` now calls these constructors.
@@ -461,7 +460,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   so the universal provider has not yet been weakened to exploit this conditional requirement.
   The branch constructor still needs both source-spine bounds. No new endpoint-smallness theorem
   is claimed. Rebuild pending.
-=======
 - **WP2 terminal-only wrapper (Claude, `WeightedTailTerminal.lean`, build-confirmed 2026-12-02):**
   `rootLoop_tail_weightedRunCertificate_of_terminalCorners` / `..._weightedRun_eq_regionSpec_of_terminalCorners`
   need the corner facts only when `step n 10 N = .leaf .terminal k`; `postStrip_pos_of_step_terminal`.
@@ -478,4 +476,16 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   Remaining for T1: `hUOutside` (`10 < post w`) — either prove post `w ≤ 10` (heuristically
   `w ≈ d/2`, `d ≤ 20`, so this is tight) or prove the bottom-right analogue
   `(Y2+2(s+1))(b−2) > n` by the mirror-image argument.
->>>>>>> Stashed changes
+
+- **Outcome-sensitive branch certificates (ChatGPT, commits `bf679c9` and `e103e75`, pending rebuild):**
+  Added `weightedRunCertificate_branch_of_selectedSpines`. It inspects the actual two strip
+  tests at the parent. If the first (row) strip does not fire, it uses
+  `weightedRegionSpec_branch_eq_children_of_leftSpine`, needing only left HKA. If the row strip
+  fires but the subsequent column strip does not, it uses
+  `weightedRegionSpec_branch_eq_children_of_rightSpine`, needing only right HKA. If both strips
+  fire, it uses the existing two-spine geometry theorem and needs both sides. The general
+  `weightedRunCertificate_branch_of_nodeData` now delegates to this selected-side constructor.
+  This removes unnecessary HKA dependencies from the local branch certificate interface, but
+  `WeightedRunSpineData` still stores both sides unconditionally, so it does not yet complete the
+  descendant provider. No endpoint-smallness or new curvature estimate has been proved here.
+  Rebuild pending.
