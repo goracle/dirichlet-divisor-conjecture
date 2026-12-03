@@ -1261,12 +1261,6 @@ private theorem weightedRun_stepCore_eq_of_nonempty_leaf
     (hstep : step n C N = Outcome.leaf k work)
     (hnotEmpty : ∀ j, Outcome.leaf k work ≠ Outcome.leaf LeafKind.empty j) :
     stepCore n C (postStrip n N) = Outcome.leaf k work := by
-private theorem weightedRun_stepCore_eq_of_nonempty_leaf
-    (n C : ℕ) (N : Node) (k : LeafKind) (work : ℕ)
-    (hw : 0 < N.w) (hh : 0 < N.h)
-    (hstep : step n C N = .leaf k work)
-    (hnotEmpty : ∀ j, .leaf k work ≠ .leaf .empty j) :
-    stepCore n C (postStrip n N) = .leaf k work := by
   have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
     rintro (h | h)
     · exact (Nat.ne_of_gt hw) h
