@@ -1816,3 +1816,8 @@ no new Lean theorem has been claimed or added in this investigation.
   `b005d30144b56397a1588e48a19f60dc179f9b1a`.
   These changes have not yet been locally compiled; this commit is pending
   the user's next `lake build). No CI run/status check is available.
+
+- A follow-up warning cleanup, source commit
+  `bc7649cf1763dc54cb393bd0edfc85adfcb88741`, replaces the two remaining
+  `push_neg` invocations in this file with the recommended `push Not`
+  syntax. The current source has not yet been compiled after these repairs.
