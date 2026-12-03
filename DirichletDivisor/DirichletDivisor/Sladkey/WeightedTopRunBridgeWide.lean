@@ -1148,6 +1148,43 @@ theorem weightedRunSpinePaths_leftHeadCurvature_of_endpointWide
         w0 (P.leftWeights 0) hPP' hCurrent' hInvHead hpHead hn6 hWide
 
 
+/--
+A fallback endpoint is wide in both original rectangle directions: the
+fallback test gives post-strip dimensions greater than ten, and stripping
+never increases either dimension.
+-/
+private theorem weightedRunSpinePaths_fallbackNode_dims
+    (n : ℕ) (N : Node) (r : FallbackReason) (w : ℕ)
+    (hstep : step n 10 N = .leaf (.fallback r) w) :
+    11 ≤ N.w ∧ 11 ≤ N.h := by
+  have hf := step_fallback n 10 N r w hstep
+  have hpostW := postStrip_w_le n N
+  have hpostH := postStrip_h_le n N
+  constructor <;> omega
+
+/-- A fallback endpoint supplies the endpoint-width input for left-head curvature. -/
+theorem weightedRunSpinePaths_leftHeadCurvature_of_fallback
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (hLength : 0 < P.leftLength)
+    (hFallback : ∃ r w, step n 10 N = .leaf (.fallback r) w) :
+    ((P.leftNodes 0).F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt
+        ((n : ℝ) / (P.leftNodes 0).F.D) := by
+  have hEnd : P.leftNodes P.leftLength = N := by
+    rw [← P.leftIndex_eq_length]
+    exact P.leftNode_eq
+  rcases hFallback with ⟨r, w, hNFallback⟩
+  have hNFallback :
+      step n 10 (P.leftNodes P.leftLength) = .leaf (.fallback r) w := by
+    rw [hEnd]
+    exact hNFallback
+  have hEndWide : 11 ≤ (P.leftNodes P.leftLength).w :=
+    (weightedRunSpinePaths_fallbackNode_dims n
+      (P.leftNodes P.leftLength) r w hNFallback).1
+  exact weightedRunSpinePaths_leftHeadCurvature_of_endpointWide
+    n C N P hC hn6 hLength hEndWide
+
 /-- A branching endpoint supplies the endpoint-width input for left-head curvature. -/
 theorem weightedRunSpinePaths_leftHeadCurvature_of_branch
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
@@ -1225,6 +1262,31 @@ theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointWide
   exact weightedRunSpinePaths_rightInteriorCurvature_of_lastWide
     n C N P hC hBig hBoxes hLast
 
+
+/-- A fallback endpoint supplies the endpoint-height input for right-spine curvature. -/
+theorem weightedRunSpinePaths_rightInteriorCurvature_of_fallback
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBoxes : ∀ j, j ≤ P.rightLength →
+      BoxAt n (postStrip n (P.rightNodes j)))
+    (hFallback : ∃ r w, step n 10 N = .leaf (.fallback r) w) :
+    ∀ j, 1 ≤ j → j < P.rightLength →
+      ((P.rightNodes j).F.D : ℝ) ≤
+        (5 / 12 : ℝ) * Real.sqrt
+          ((n : ℝ) / (P.rightNodes j).F.D) := by
+  have hEnd : P.rightNodes P.rightLength = N := by
+    rw [← P.rightIndex_eq_length]
+    exact P.rightNode_eq
+  rcases hFallback with ⟨r, w, hNFallback⟩
+  have hNFallback :
+      step n 10 (P.rightNodes P.rightLength) = .leaf (.fallback r) w := by
+    rw [hEnd]
+    exact hNFallback
+  have hEndWide : 11 ≤ (P.rightNodes P.rightLength).h :=
+    (weightedRunSpinePaths_fallbackNode_dims n
+      (P.rightNodes P.rightLength) r w hNFallback).2
+  exact weightedRunSpinePaths_rightInteriorCurvature_of_endpointWide
+    n C N P hC hBig hBoxes hEndWide
 
 /-- A branching endpoint supplies the endpoint-height input for right-spine curvature. -/
 theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch
