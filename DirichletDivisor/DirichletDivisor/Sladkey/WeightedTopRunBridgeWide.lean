@@ -1273,9 +1273,14 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
         have hInv := d.invariant
         have hLbase := lctxWideBoxG_to n C 0 N hL
         have hD := lctxWideG_D n C 0 N hLbase
-        have hDims := step_branch_dims_ge_11 n N w L R (by simpa [hC] using hs)
-        have hw11 : 11 ≤ N.w := hDims.1
-        have hh11 : 11 ≤ N.h := hDims.2
+        have hd := step_branch_dims n C N L R w hs
+        rw [hC] at hd
+        have hw11 : 11 ≤ N.w := by
+          have hpost := postStrip_w_le n N
+          omega
+        have hh11 : 11 ≤ N.h := by
+          have hpost := postStrip_h_le n N
+          omega
         have hLctx1 := lctxWideBoxG_extend n C N L R w hs hw11 hL
         have hRctx1 := rctxWideG_extend n C N L R w hs hh11 hR
         have hRctxL : RCtxWideG n C 0 L :=
