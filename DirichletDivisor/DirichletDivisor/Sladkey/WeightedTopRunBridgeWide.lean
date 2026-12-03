@@ -3640,7 +3640,8 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
     exact_mod_cast (Nat.succ_le_of_lt hy)
   have hyxR : (y : ℝ) ≤ x := by exact_mod_cast hyx
   have hxyOne : (1 : ℝ) ≤ (x : ℝ) * y := by
-    exact mul_le_mul hxOne hyOne (le_of_lt hyR) (by norm_num)
+    have hmul := mul_nonneg (sub_nonneg.mpr hxOne) (sub_nonneg.mpr hyOne)
+    nlinarith [hmul]
   have hKsqR : (K : ℝ) ^ 2 = 4 * (x : ℝ) * y + 1 := by
     exact_mod_cast hKsq
   have hK2 : (K : ℝ) ^ 2 ≤ 5 * (x : ℝ) ^ 2 := by
@@ -3678,7 +3679,8 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
       _ ≤ 25 * (x : ℝ) * ((16 / 15625 : ℝ) * (n : ℝ)) :=
         mul_le_mul_of_nonneg_left hCubeStrong (by positivity)
       _ = (16 / 625 : ℝ) * (x : ℝ) * (n : ℝ) := by ring
-  have hpn : 0 ≤ (x : ℝ) * n := by positivity
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hpn : 0 ≤ (x : ℝ) * n := mul_nonneg hxR.le hnR.le
   have hRoot4 :
       Real.sqrt (Real.sqrt ((x : ℝ) * n)) ^ 4 =
         (x : ℝ) * n := by
@@ -3728,10 +3730,10 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
 
 
 /--
-Build selected-spine data while asking for the small-head/product inputs only
+Build selected-spine data while asking for the small larger-axis bound only
 for a non-root zero-length spine whose corresponding strip actually fires.
-If both spines have length zero, the two head orientations force the current
-node to be a wide root, and its root HKA data is used directly.
+Root heads use their direct root HKA estimate; non-root zero-length heads use
+the strict Farey orientation of the recorded parent child.
 -/
 theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
