@@ -3124,20 +3124,26 @@ private theorem weightedRunRootHKA_of_rootDataWide
   have hpKlin : (N.F.K : ℝ) ≤ 2 * (N.F.p : ℝ) := by
     rw [hp, hK]
     nlinarith
-  have hpK4 := weightedRun_K_bound_of_fourth
+  have hpK4 : (N.F.K : ℝ) ^ 4 ≤
+      (16 / 625 : ℝ) * ((N.F.p : ℝ) * n) := by
+    have hpow := pow_le_pow_left₀
+      (by positivity : (0 : ℝ) ≤ (N.F.K : ℝ)) hpKlin 4
+    have hmul : (16 : ℝ) * (N.F.p : ℝ) *
+        ((N.F.p : ℝ) ^ 3) ≤
+        (16 : ℝ) * (N.F.p : ℝ) * ((n : ℝ) / 1000) :=
+      mul_le_mul_of_nonneg_left hpCube (by positivity)
+    have hcoeff : (16 / 1000 : ℝ) ≤ 16 / 625 := by norm_num
+    calc
+      (N.F.K : ℝ) ^ 4 ≤ (2 * (N.F.p : ℝ)) ^ 4 := hpow
+      _ = (16 : ℝ) * (N.F.p : ℝ) * ((N.F.p : ℝ) ^ 3) := by ring
+      _ ≤ (16 : ℝ) * (N.F.p : ℝ) * ((n : ℝ) / 1000) := hmul
+      _ = (16 / 1000 : ℝ) * ((N.F.p : ℝ) * n) := by ring
+      _ ≤ (16 / 625 : ℝ) * ((N.F.p : ℝ) * n) :=
+        mul_le_mul_of_nonneg_right hcoeff
+          (mul_nonneg (by positivity) hnR.le)
+  have hpKfinal := weightedRun_K_bound_of_fourth
     (N.F.p : ℝ) (n : ℝ) (N.F.K : ℝ)
-    (mul_nonneg (by positivity) (by positivity))
-    (by
-      have hpow := pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ (N.F.K : ℝ))
-        hpKlin 4
-      calc
-        (N.F.K : ℝ) ^ 4 ≤ (2 * (N.F.p : ℝ)) ^ 4 := hpow
-        _ = (16 / 625 : ℝ) * ((N.F.p : ℝ) * n) := by
-          have h := hpCube
-          rw [hp] at h
-          rw [ht3R] at h
-          norm_num
-          nlinarith [h, htR] )
+    (mul_nonneg (by positivity) (by positivity)) hpK4
   have hpA := weightedRun_depth_bound_of_cube
     (N.F.p : ℝ) (n : ℝ) (by positivity) hnR hpCube
   have hqA := weightedRun_depth_bound_of_cube
@@ -3162,8 +3168,9 @@ private theorem weightedRunRootHKA_of_rootDataWide
           ((11 / 5 : ℝ) ^ 4) * (N.F.q : ℝ) * ((n : ℝ) / 1000) :=
         mul_le_mul_of_nonneg_left hqCube (by positivity)
       calc
-        (N.F.K : ℝ) ^ 4 ≤ ((11 / 5 : ℝ) ^ 4) * (N.F.q : ℝ) *
-            ((N.F.q : ℝ) ^ 3) := by nlinarith [hpow]
+        (N.F.K : ℝ) ^ 4 ≤ ((11 / 5 : ℝ) * (N.F.q : ℝ)) ^ 4 := hpow
+        _ = ((11 / 5 : ℝ) ^ 4) * (N.F.q : ℝ) *
+            ((N.F.q : ℝ) ^ 3) := by ring
         _ ≤ ((11 / 5 : ℝ) ^ 4) * (N.F.q : ℝ) * ((n : ℝ) / 1000) := hmul
         _ = (((11 / 5 : ℝ) ^ 4) / 1000) *
             ((N.F.q : ℝ) * n) := by ring
@@ -3178,7 +3185,8 @@ private theorem weightedRunRootHKA_of_rootDataWide
         (by positivity : (0 : ℝ) ≤ (N.F.K : ℝ)) hKsmall 4
       have hBigTarget : 6561 ≤ (16 / 625 : ℝ) * (n : ℝ) := by
         have hNum : (6561 : ℝ) ≤ (16 / 625 : ℝ) * (20000 : ℝ) ^ 3 := by norm_num
-        exact le_trans hNum (mul_le_mul_of_nonneg_left hBig hnR.le)
+        exact le_trans hNum
+          (mul_le_mul_of_nonneg_left hBig (by norm_num : (0 : ℝ) ≤ 16 / 625))
       have hqOne : (1 : ℝ) ≤ (N.F.q : ℝ) := by
         rw [hq]
         exact_mod_cast hs
