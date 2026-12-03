@@ -7,8 +7,6 @@ import DirichletDivisor.Sladkey.SurvHexLoopTail
 
 set_option linter.style.whitespace false
 set_option maxHeartbeats 800000
-namespace DirichletDivisor
-namespace Sladkey
 
 /--
 A left-spine head with the extra ancestor box needed to certify its own
@@ -890,35 +888,6 @@ theorem weightedTopSquareRootState_activeNode_eq_rootLoop
     rootLoopX2, rootLoopY2, rootLoopY5, hx2, hy2, hc2]
 
 
-
-/--
-Extract only the two root box fields needed by the spine-path adapter.
-Do not build the full `WeightedRunNodeData` here: that structure also
-contains the entry and HKA certificates, and projecting its box fields makes
-Lean normalize the entire noncomputable root-data constructor.
--/
-private theorem rootDataWide_postStrip_boxFamilies
-    (n : ℕ) (N0 : Node) (hRoot : RootDataWide n N0) :
-    BoxAt' n (postStrip n N0) ∧ BoxAt n (postStrip n N0) := by
-  rcases hRoot with
-    ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs, ht, ht3, hst,
-      hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
-  have hHeight : 1 ≤ N0.h := by
-    rw [hN]
-    simpa [mkRoot] using hh0
-  have hWidth : 1 ≤ N0.w := by
-    rw [hN]
-    simpa [mkRoot] using hw0
-  have hBox' : BoxAt' n N0 := by
-    rw [hN]
-    exact root_boxAt' n s w0 h c1 c2 Y5 X2 Y2 hs hsn hY5 hH hC2
-  have hBox : BoxAt n N0 := by
-    rw [hN]
-    exact root_boxAt n s w0 h c1 c2 Y5 X2 Y2 hs hsn
-      hX2 hX2pos hY2 hC1 hW
-  exact
-    ⟨(weightedBoxAt'_postStrip n N0 hHeight).2 hBox',
-      (weightedBoxAt_postStrip n N0 hWidth).2 hBox⟩
 
 /--
 The paired path object retains the exact sibling/weight sequences from the
