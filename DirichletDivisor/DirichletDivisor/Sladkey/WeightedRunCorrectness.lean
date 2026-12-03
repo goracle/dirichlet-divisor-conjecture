@@ -2165,19 +2165,23 @@ theorem weightedRunCertificate_branch_of_selectedSpines
     (hBoxRPost : ∀ j, j ≤ mR → BoxAt n (postStrip n (NR j)))
     (hLeftHKA :
       FireCol n N →
-      (∀ j, j ≤ mL → FireCol n (NL j) →
+      (∀ j, j ≤ mL →
+        ((j < mL ∧ FireCol n (NL (j + 1))) ∨ FireCol n (NL j)) →
         ((NL j).F.K : ℝ) ≤
           (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n))) ∧
-      (∀ j, j ≤ mL → FireCol n (NL j) →
+      (∀ j, j ≤ mL →
+        ((j < mL ∧ FireCol n (NL (j + 1))) ∨ FireCol n (NL j)) →
         3 + (j : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((NL j).F.p : ℝ) * n)) /
             ((NL j).F.p : ℝ))))
     (hRightHKA :
       FireRow n N →
-      (∀ j, j ≤ mR → FireRow n (NR j) →
+      (∀ j, j ≤ mR →
+        ((j < mR ∧ FireRow n (NR (j + 1))) ∨ FireRow n (NR j)) →
         ((NR j).F.K : ℝ) ≤
           (2 / 5 : ℝ) * Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n))) ∧
-      (∀ j, j ≤ mR → FireRow n (NR j) →
+      (∀ j, j ≤ mR →
+        ((j < mR ∧ FireRow n (NR (j + 1))) ∨ FireRow n (NR j)) →
         3 + (j : ℝ) < (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((NR j).F.q : ℝ) * n)) /
             ((NR j).F.q : ℝ))))
