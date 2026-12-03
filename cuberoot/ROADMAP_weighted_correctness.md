@@ -1489,3 +1489,24 @@ no new Lean theorem has been claimed or added in this investigation.
 - This is a local indexing correction only. The conditional HKA provider
   construction for WP1 remains the next mathematical task after this
   revision is build-confirmed.
+
+
+### Geometry name-resolution and adapter repair (pending build, 2026-12-03)
+
+- The next build exposed three name-resolution failures in
+  `WeightedTangentGeometry.lean`. Two boundary lemmas
+  (`weightedPostStrip_topOutside_of_noColumnStrip` and
+  `weightedPostStrip_rightOutside_of_noRowStrip`) were declared below their
+  first use. Their definitions have been moved above the conditional
+  two-spine branch theorem; the later duplicate declarations were removed.
+- The legacy parent-based adapter still called the removed theorem name
+  `weightedRegionSpec_branch_eq_children_of_spines`. It now delegates to
+  `weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds`, adapting
+  its stronger unconditional HKA inputs by ignoring the new fire-condition
+  argument. This retains the stronger legacy contract while using the
+  current conditional core.
+- Exact geometry source commit: `97552c22d056c106446842c06e90cd59eaaceeac`
+  (`97552c2`). Rebuild at the resulting repository head; compilation is
+  not yet confirmed.
+- These are declaration-order and API-adapter repairs only. WP1 still
+  requires constructing the selected branch's conditional HKA bounds.
