@@ -1621,18 +1621,7 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
           hSelected.rightEps hSelected.rightOffset
           hBoxes.1 hBoxes.2 hSelected.leftHKA hSelected.rightHKA
           hn hLeft hRight
-      · have hTop :=
-          weightedPostStrip_topOutside_of_noColumnStrip n N
-            (by
-              intro hColumn
-              exact hAny (Or.inr hColumn))
-        have hRightBase :=
-          weightedPostStrip_rightOutside_of_noRowStrip n N
-            (Nat.succ_le_of_lt hInv.hw)
-            (by
-              intro hRow
-              exact hAny (Or.inl hRow))
-        rcases step_branch_splitCoordinates n C N L R w hs with
+      · rcases step_branch_splitCoordinates n C N L R w hs with
           ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w, hu4raw, hV4, hV5⟩
         have hPostInv : OffInv n (postStrip n N) :=
           postStrip_inv n N hInv.hInv
