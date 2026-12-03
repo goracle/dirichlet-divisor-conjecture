@@ -2217,6 +2217,300 @@ theorem weightedRunSpinePaths_branchCurvature_of_childBranch
         exact curv_two_fifths_le_five_twelfths _ _
           (Real.sqrt_nonneg _) hCurv
 
+private theorem weightedRun_farey_rightChild_injective {F G : Farey}
+    (h : F.rightChild = G.rightChild) : F = G := by
+  have ha1 : F.a1 + F.a2 = G.a1 + G.a2 := by
+    simpa [Farey.rightChild] using congrArg Farey.a1 h
+  have hb1 : F.b1 + F.b2 = G.b1 + G.b2 := by
+    simpa [Farey.rightChild] using congrArg Farey.b1 h
+  have ha2 : F.a2 = G.a2 := by
+    simpa [Farey.rightChild] using congrArg Farey.a2 h
+  have hb2 : F.b2 = G.b2 := by
+    simpa [Farey.rightChild] using congrArg Farey.b2 h
+  ext <;> omega
+
+/--
+If a child determinant has the 5/12 curvature bound, its parent determinant
+has the same bound: the parent determinant is one of the child's p or q
+coordinates, hence is no larger than the child's determinant.
+-/
+private theorem weightedRun_parentCurvature_of_childD
+    (n Dpar Dchild : ℕ) (hDparPos : 0 < Dpar)
+    (hDpar : Dpar ≤ Dchild)
+    (hChild : (Dchild : ℝ) ≤
+      (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (Dchild : ℝ))) :
+    (Dpar : ℝ) ≤
+      (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (Dpar : ℝ)) := by
+  have hDparR : (0 : ℝ) < Dpar := by exact_mod_cast hDparPos
+  have hDchildPos : 0 < Dchild := lt_of_lt_of_le hDparPos hDpar
+  have hDchildR : (0 : ℝ) < Dchild := by exact_mod_cast hDchildPos
+  have hDleR : (Dpar : ℝ) ≤ Dchild := by exact_mod_cast hDpar
+  have hdiv : (n : ℝ) / (Dchild : ℝ) ≤
+      (n : ℝ) / (Dpar : ℝ) :=
+    div_le_div_of_nonneg_left (Nat.cast_nonneg n) hDparR hDleR
+  have hsqrt := Real.sqrt_le_sqrt hdiv
+  calc
+    (Dpar : ℝ) ≤ (Dchild : ℝ) := hDleR
+    _ ≤ (5 / 12 : ℝ) *
+        Real.sqrt ((n : ℝ) / (Dchild : ℝ)) := hChild
+    _ ≤ (5 / 12 : ℝ) *
+        Real.sqrt ((n : ℝ) / (Dpar : ℝ)) :=
+      mul_le_mul_of_nonneg_left hsqrt (by norm_num)
+
+/--
+Entry epsilon and offset bounds for both selected source-spine heads at a
+branch. Root heads use the root entry estimates. A non-root right-child head
+uses its own head curvature when its left spine is nonempty; if that spine is
+empty but the opposite right spine is nonempty, its parent is the last
+strict right-spine node. A non-root left-child head is handled by the
+left-child curvature theorem, since the head itself is a branch.
+-/
+theorem weightedRunSpinePaths_headEntryBounds_of_branch
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn : 0 < n) (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
+    (eps1 n (P.leftNodes 0) ≤ 13 / 2 ∧
+      -3 < gOf n (P.leftNodes 0)) ∧
+    (eps2 n (P.rightNodes 0) ≤ 13 / 2 ∧
+      -3 < gwOf n (P.rightNodes 0)) := by
+  have hLeftEntry : eps1 n (P.leftNodes 0) ≤ 13 / 2 ∧
+      -3 < gOf n (P.leftNodes 0) := by
+    rcases P.leftHead with hRoot |
+        ⟨PP, L0, w0, hPP, hPInv, hPp, hPq, hPD, hPBox⟩
+    · let d := weightedRunNodeData_of_rootDataWide n C
+        (P.leftNodes 0) hRoot
+      exact ⟨d.spines.leftEps, d.spines.leftOffset⟩
+    · by_cases hLeftPos : 0 < P.leftLength
+      · have hHeadCurvature :=
+          weightedRunSpinePaths_leftHeadCurvature_of_branch
+            n C N P hC hn6 hLeftPos hBranch
+        have hHeadCurvature' :
+            ((P.leftNodes 0).F.D : ℝ) ≤
+              (5 / 12 : ℝ) * Real.sqrt
+                ((n : ℝ) / (P.leftNodes 0).F.D) :=
+          curv_two_fifths_le_five_twelfths _ _
+            (Real.sqrt_nonneg _) hHeadCurvature
+        have hHeadF : (P.leftNodes 0).F = PP.F.rightChild :=
+          (step_branch_F n C PP L0 (P.leftNodes 0) w0 hPP).2
+        have hDParentEq : PP.F.D = (P.leftNodes 0).F.p := by
+          rw [hHeadF]
+          exact (Farey.rightChild_p PP.F).symm
+        have hDParentLe : PP.F.D ≤ (P.leftNodes 0).F.D := by
+          rw [hDParentEq]
+          exact (P.leftNodes 0).F.p_lt_D.le
+        have hParentCurvature :
+            (PP.F.D : ℝ) ≤
+              (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (PP.F.D : ℝ)) :=
+          weightedRun_parentCurvature_of_childD n PP.F.D
+            (P.leftNodes 0).F.D
+            (lt_of_lt_of_le hPp PP.F.p_lt_D.le)
+            hDParentLe hHeadCurvature'
+        obtain ⟨u4s, v4s, v5s, hu4s, hv4s, hv5s,
+            hDims, hRawS, hV4S, hV5S⟩ :=
+          step_branch_splitCoordinates n C PP L0 (P.leftNodes 0) w0 hPP
+        obtain ⟨v5, hV5, hRaw, hHeadEq, hBound⟩ :=
+          step_branch_R_le n C PP L0 (P.leftNodes 0) w0 hPP
+        have hu4eq : u4s = u4of n (postStrip n PP) := by omega
+        have hu4 : 0 < u4of n (postStrip n PP) := by
+          rw [← hu4eq]
+          exact hu4s
+        have hPostInv : OffInv n (postStrip n PP) :=
+          postStrip_inv n PP hPInv
+        have hpPost : 0 < (postStrip n PP).F.p := by
+          rw [postStrip_F]
+          exact hPp
+        have hParentCurvaturePost :
+            ((postStrip n PP).F.D : ℝ) ≤
+              (5 / 12 : ℝ) * Real.sqrt
+                ((n : ℝ) / (postStrip n PP).F.D) := by
+          simpa only [postStrip_F] using hParentCurvature
+        have hEntry := rightStart_weightedEntryBounds n hn
+          (postStrip n PP) hPostInv hpPost
+          (u4of n (postStrip n PP)) v5 hu4 hRaw hV5
+          hParentCurvaturePost
+        rw [hHeadEq]
+        exact hEntry
+      · have hLeftZero : P.leftLength = 0 := by omega
+        by_cases hRightPos : 0 < P.rightLength
+        · let i := P.rightLength - 1
+          have hi : i < P.rightLength := by
+            dsimp [i]
+            omega
+          have hidx : i + 1 = P.rightLength := by
+            dsimp [i]
+            omega
+          have hLeftEnd : P.leftNodes 0 = N := by
+            have h := P.leftNode_eq
+            rw [P.leftIndex_eq_length, hLeftZero] at h
+            exact h
+          have hRightEnd : P.rightNodes P.rightLength = N := by
+            rw [← P.rightIndex_eq_length]
+            exact P.rightNode_eq
+          have hHeadFarey : N.F = PP.F.rightChild := by
+            have hF :=
+              (step_branch_F n C PP L0 (P.leftNodes 0) w0 hPP).2
+            simpa [hLeftEnd] using hF
+          have hPathStep := P.rightStep i hi
+          have hPathFarey : N.F = (P.rightNodes i).F.rightChild := by
+            have hF :=
+              (step_branch_F n C (P.rightNodes i)
+                (P.rightSiblings i) (P.rightNodes (i + 1))
+                (P.rightWeights i) hPathStep).2
+            simpa [hidx, hRightEnd] using hF
+          have hParentFarey : PP.F = (P.rightNodes i).F :=
+            weightedRun_farey_rightChild_injective
+              (by
+                calc
+                  PP.F.rightChild = N.F := hHeadFarey.symm
+                  _ = (P.rightNodes i).F.rightChild := hPathFarey)
+          have hGeom :=
+            weightedRunSpinePaths_branchEndpointGeometry
+              n C N P hC hn6 hBig hBranch
+          have hParentCurvaturePath :
+              ((P.rightNodes i).F.D : ℝ) ≤
+                (5 / 12 : ℝ) * Real.sqrt
+                  ((n : ℝ) / (P.rightNodes i).F.D) :=
+            hGeom.2.2.2 i hi
+          have hParentCurvature :
+              (PP.F.D : ℝ) ≤
+                (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (PP.F.D : ℝ)) := by
+            simpa [hParentFarey] using hParentCurvaturePath
+          obtain ⟨u4s, v4s, v5s, hu4s, hv4s, hv5s,
+              hDims, hRawS, hV4S, hV5S⟩ :=
+            step_branch_splitCoordinates n C PP L0 (P.leftNodes 0) w0 hPP
+          obtain ⟨v5, hV5, hRaw, hHeadEq, hBound⟩ :=
+            step_branch_R_le n C PP L0 (P.leftNodes 0) w0 hPP
+          have hu4eq : u4s = u4of n (postStrip n PP) := by omega
+          have hu4 : 0 < u4of n (postStrip n PP) := by
+            rw [← hu4eq]
+            exact hu4s
+          have hPostInv : OffInv n (postStrip n PP) :=
+            postStrip_inv n PP hPInv
+          have hpPost : 0 < (postStrip n PP).F.p := by
+            rw [postStrip_F]
+            exact hPp
+          have hParentCurvaturePost :
+              ((postStrip n PP).F.D : ℝ) ≤
+                (5 / 12 : ℝ) * Real.sqrt
+                  ((n : ℝ) / (postStrip n PP).F.D) := by
+            simpa only [postStrip_F] using hParentCurvature
+          have hEntry := rightStart_weightedEntryBounds n hn
+            (postStrip n PP) hPostInv hpPost
+            (u4of n (postStrip n PP)) v5 hu4 hRaw hV5
+            hParentCurvaturePost
+          rw [hHeadEq]
+          exact hEntry
+        · have hRightZero : P.rightLength = 0 := by omega
+          have hRightEnd : P.rightNodes 0 = N := by
+            have h := P.rightNode_eq
+            rw [P.rightIndex_eq_length, hRightZero] at h
+            exact h
+          rcases P.rightHead with hRightRoot |
+              ⟨QQ, R0, w1, hQQ, hQInv, hQp, hQq, hQD⟩
+          · have hRootN : RootDataWide n N := by
+              simpa [hRightEnd] using hRightRoot
+            let d := weightedRunNodeData_of_rootDataWide n C N hRootN
+            have hEntry : eps1 n N ≤ 13 / 2 ∧
+                -3 < gOf n N :=
+              ⟨d.spines.leftEps, d.spines.leftOffset⟩
+            simpa [hLeftEnd] using hEntry
+          · have hRightFarey : N.F = QQ.F.leftChild := by
+              have hF :=
+                (step_branch_F n C QQ (P.rightNodes 0) R0 w1 hQQ).1
+              simpa [hRightEnd] using hF
+            have hqN : N.F.q = PP.F.q := by
+              rw [hHeadFarey, Farey.rightChild_q]
+            have hpN : N.F.p = PP.F.D := by
+              rw [hHeadFarey, Farey.rightChild_p]
+            have hpqN : N.F.p < N.F.q := by
+              rw [hRightFarey, Farey.leftChild_p, Farey.leftChild_q]
+              exact QQ.F.p_lt_D
+            have hqpN : N.F.q < N.F.p := by
+              rw [hqN, hpN]
+              exact PP.F.q_lt_D
+            omega
+  have hRightEntry : eps2 n (P.rightNodes 0) ≤ 13 / 2 ∧
+      -3 < gwOf n (P.rightNodes 0) := by
+    rcases P.rightHead with hRoot |
+        ⟨PP, R0, w0, hPP, hPInv, hPp, hPq, hPD⟩
+    · let d := weightedRunNodeData_of_rootDataWide n C
+        (P.rightNodes 0) hRoot
+      exact ⟨d.spines.rightEps, d.spines.rightOffset⟩
+    · have hHeadBranch :
+          ∃ k L R, step n 10 (P.rightNodes 0) = .branch k L R := by
+        by_cases hRightPos : 0 < P.rightLength
+        · have hStep := P.rightStep 0 (by omega)
+          exact ⟨P.rightWeights 0, P.rightSiblings 0,
+            P.rightNodes 1, by simpa [hC] using hStep⟩
+        · have hRightZero : P.rightLength = 0 := by omega
+          have hRightEnd : P.rightNodes 0 = N := by
+            have h := P.rightNode_eq
+            rw [P.rightIndex_eq_length, hRightZero] at h
+            exact h
+          rcases hBranch with ⟨k, L, R, hN⟩
+          exact ⟨k, L, R, by simpa [hRightEnd] using hN⟩
+      have hPP10 : step n 10 PP = .branch w0 (P.rightNodes 0) R0 := by
+        simpa [hC] using hPP
+      have hHeadCurvature :
+          ((P.rightNodes 0).F.D : ℝ) ≤
+            (2 / 5 : ℝ) * Real.sqrt
+              ((n : ℝ) / (P.rightNodes 0).F.D) :=
+        left_child_curvature_of_branch n PP (P.rightNodes 0) R0 w0
+          hPP10 hPInv hPp hn6
+          (Classical.choose hHeadBranch)
+          (Classical.choose (Classical.choose_spec hHeadBranch))
+          (Classical.choose (Classical.choose (Classical.choose_spec hHeadBranch)))
+          (Classical.choose_spec (Classical.choose
+            (Classical.choose_spec hHeadBranch)))
+      have hHeadCurvature' :
+          ((P.rightNodes 0).F.D : ℝ) ≤
+            (5 / 12 : ℝ) * Real.sqrt
+              ((n : ℝ) / (P.rightNodes 0).F.D) :=
+        curv_two_fifths_le_five_twelfths _ _
+          (Real.sqrt_nonneg _) hHeadCurvature
+      have hHeadF : (P.rightNodes 0).F = PP.F.leftChild :=
+        (step_branch_F n C PP (P.rightNodes 0) R0 w0 hPP).1
+      have hDParentEq : PP.F.D = (P.rightNodes 0).F.q := by
+        rw [hHeadF]
+        exact (Farey.leftChild_q PP.F).symm
+      have hDParentLe : PP.F.D ≤ (P.rightNodes 0).F.D := by
+        rw [hDParentEq]
+        exact (P.rightNodes 0).F.q_lt_D.le
+      have hParentCurvature :
+          (PP.F.D : ℝ) ≤
+            (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (PP.F.D : ℝ)) :=
+        weightedRun_parentCurvature_of_childD n PP.F.D
+          (P.rightNodes 0).F.D
+          (lt_of_lt_of_le hPp PP.F.p_lt_D.le)
+          hDParentLe hHeadCurvature'
+      obtain ⟨u4s, v4s, v5s, hu4s, hv4s, hv5s,
+          hDims, hRawS, hV4S, hV5S⟩ :=
+        step_branch_splitCoordinates n C PP (P.rightNodes 0) R0 w0 hPP
+      obtain ⟨v4, hV4, hRaw, hHeadEq, hBound⟩ :=
+        step_branch_L_le n C PP (P.rightNodes 0) R0 w0 hPP
+      have hu4eq : u4s = u4of n (postStrip n PP) := by omega
+      have hu4 : 0 < u4of n (postStrip n PP) := by
+        rw [← hu4eq]
+        exact hu4s
+      have hPostInv : OffInv n (postStrip n PP) :=
+        postStrip_inv n PP hPInv
+      have hpPost : 0 < (postStrip n PP).F.p := by
+        rw [postStrip_F]
+        exact hPp
+      have hParentCurvaturePost :
+          ((postStrip n PP).F.D : ℝ) ≤
+            (5 / 12 : ℝ) * Real.sqrt
+              ((n : ℝ) / (postStrip n PP).F.D) := by
+        simpa only [postStrip_F] using hParentCurvature
+      have hEntry := leftStart_weightedEntryBounds n hn
+        (postStrip n PP) hPostInv hpPost
+        (u4of n (postStrip n PP)) v4 hu4 hRaw hV4
+        hParentCurvaturePost
+      rw [hHeadEq]
+      exact hEntry
+  exact ⟨hLeftEntry, hRightEntry⟩
+
 /--
 A local branch-survival estimate is stronger than the previous head-entry
 route. If a node has a wide left child, its branch certificate gives
