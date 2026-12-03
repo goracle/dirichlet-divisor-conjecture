@@ -204,6 +204,162 @@ noncomputable def weightedRunSpinePaths_of_ctxWideG
       leftWide := hWideL
       rightWide := hWideR }
 
+
+/--
+The two spine depth estimates bound both Farey coordinates by a small
+multiple of the cubic scale. A strong K estimate on either side then
+forces the node denominator into the standard 5/12 curvature range.
+
+This is the curvature-closure step needed when a completed node-data package
+is used as the parent of a restarted child context.
+-/
+theorem weightedRunNodeCurvature_of_strongLeftK_and_dualDepth
+    (n C : ℕ) (N : Node) (d : WeightedRunNodeData n C N)
+    (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hK : (N.F.K : ℝ) ≤
+      (39 / 250 : ℝ) * Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n))) :
+    (N.F.D : ℝ) ≤
+      (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (N.F.D : ℝ)) := by
+  have hn : 0 < (n : ℝ) := by rw [ht3]; positivity
+  have hpNat : 0 < N.F.p := by
+    rw [← d.spines.leftNode_eq]
+    exact d.spines.leftSpine.hp d.spines.leftIndex d.spines.leftIndex_le
+  have hqNat : 0 < N.F.q := by
+    rw [← d.spines.rightNode_eq]
+    exact d.spines.rightSpine.hq d.spines.rightIndex d.spines.rightIndex_le
+  have hp : (0 : ℝ) < (N.F.p : ℝ) := by exact_mod_cast hpNat
+  have hq : (0 : ℝ) < (N.F.q : ℝ) := by exact_mod_cast hqNat
+
+  have hPdepthAll :=
+    d.spines.leftDepth d.spines.leftIndex d.spines.leftIndex_le
+  rw [d.spines.leftNode_eq] at hPdepthAll
+  have hPdepth : (3 : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n)) /
+          (N.F.p : ℝ)) := by
+    have hi : (0 : ℝ) ≤ (d.spines.leftIndex : ℝ) := Nat.cast_nonneg _
+    nlinarith
+  have hQdepthAll :=
+    d.spines.rightDepth d.spines.rightIndex d.spines.rightIndex_le
+  rw [d.spines.rightNode_eq] at hQdepthAll
+  have hQdepth : (3 : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt ((N.F.q : ℝ) * n)) /
+          (N.F.q : ℝ)) := by
+    have hi : (0 : ℝ) ≤ (d.spines.rightIndex : ℝ) := Nat.cast_nonneg _
+    nlinarith
+
+  have coordinateBound (x : ℝ) (hx : 0 < x)
+      (hdepth : (3 : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (x * (n : ℝ))) / x)) :
+      x ≤ t / 5 := by
+    have hdepth' : (3 : ℝ) <
+        ((4 / 5 : ℝ) * Real.sqrt (Real.sqrt (x * (n : ℝ)))) / x := by
+      convert hdepth using 1 <;> ring
+    have hmul : 3 * x <
+        (4 / 5 : ℝ) * Real.sqrt (Real.sqrt (x * (n : ℝ))) :=
+      (lt_div_iff₀ hx).mp hdepth'
+    have hroot1 : (Real.sqrt (x * (n : ℝ))) ^ 2 = x * (n : ℝ) :=
+      Real.sq_sqrt (mul_nonneg hx.le hn.le)
+    have hroot2 :
+        (Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 2 =
+          Real.sqrt (x * (n : ℝ)) :=
+      Real.sq_sqrt (Real.sqrt_nonneg _)
+    have hroot4 :
+        (Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 4 =
+          x * (n : ℝ) := by
+      calc
+        (Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 4 =
+            ((Real.sqrt (Real.sqrt (x * (n : ℝ))) ^ 2) ^ 2) := by ring
+        _ = (Real.sqrt (x * (n : ℝ))) ^ 2 := by rw [hroot2]
+        _ = x * (n : ℝ) := hroot1
+    have hpow := pow_lt_pow_left₀
+      (show (0 : ℝ) ≤ 3 * x by positivity) hmul 4
+    have hraw : 81 * x ^ 4 <
+        (256 / 625 : ℝ) * (x * (n : ℝ)) := by
+      calc
+        81 * x ^ 4 = (3 * x) ^ 4 := by ring
+        _ < ((4 / 5 : ℝ) *
+              Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 4 := hpow
+        _ = (256 / 625 : ℝ) * (x * (n : ℝ)) := by
+          rw [mul_pow, hroot4]
+          norm_num
+    have hcube : x ^ 3 < (n : ℝ) / 125 := by
+      by_contra hnot
+      have hge : (n : ℝ) / 125 ≤ x ^ 3 := by
+        push_neg at hnot
+        exact hnot
+      have hmulge := mul_le_mul_of_nonneg_left hge hx.le
+      nlinarith [hraw, mul_pos hx hn]
+    have hcube' : x ^ 3 < (t / 5) ^ 3 := by
+      rw [ht3] at hcube
+      have heq : (t / 5 : ℝ) ^ 3 = t ^ 3 / 125 := by ring
+      rw [heq]
+      exact hcube
+    by_contra hnot
+    have hlt : t / 5 < x := lt_of_not_ge hnot
+    have hpow' := pow_lt_pow_left₀ (by positivity : (0 : ℝ) ≤ t / 5) hlt 3
+    linarith
+
+  have hpSmall := coordinateBound (N.F.p : ℝ) hp hPdepth
+  have hqSmall := coordinateBound (N.F.q : ℝ) hq hQdepth
+  have hprodBound :
+      (N.F.p : ℝ) * (n : ℝ) ≤ ((7 / 10 : ℝ) * t) ^ 4 := by
+    calc
+      (N.F.p : ℝ) * (n : ℝ) ≤
+          (t / 5) * (n : ℝ) :=
+        mul_le_mul_of_nonneg_right hpSmall hn.le
+      _ = (1 / 5 : ℝ) * t ^ 4 := by rw [ht3]; ring
+      _ ≤ (7 / 10 : ℝ) ^ 4 * t ^ 4 := by
+        exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      _ = ((7 / 10 : ℝ) * t) ^ 4 := by ring
+  let a : ℝ := (7 / 10 : ℝ) * t
+  have hsqrt1 :
+      Real.sqrt ((N.F.p : ℝ) * n) ≤ a ^ 2 := by
+    calc
+      Real.sqrt ((N.F.p : ℝ) * n) ≤ Real.sqrt (a ^ 4) :=
+        Real.sqrt_le_sqrt hprodBound
+      _ = a ^ 2 := by
+        rw [show a ^ 4 = (a ^ 2) ^ 2 by ring]
+        exact Real.sqrt_sq (sq_nonneg a)
+  have hrootBound :
+      Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n)) ≤ a := by
+    calc
+      Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n)) ≤ Real.sqrt (a ^ 2) :=
+        Real.sqrt_le_sqrt hsqrt1
+      _ = a := Real.sqrt_sq (by dsimp [a]; positivity)
+  have hKsmall : (N.F.K : ℝ) ≤ (11 / 100 : ℝ) * t := by
+    calc
+      (N.F.K : ℝ) ≤ (39 / 250 : ℝ) *
+          Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n)) := hK
+      _ ≤ (39 / 250 : ℝ) * a :=
+        mul_le_mul_of_nonneg_left hrootBound (by norm_num)
+      _ ≤ (11 / 100 : ℝ) * t := by
+        dsimp [a]
+        nlinarith
+  have hDeq : N.F.D = N.F.p + N.F.q + N.F.K := N.F.D_eq
+  have hDsmall : (N.F.D : ℝ) ≤ (51 / 100 : ℝ) * t := by
+    rw [hDeq]
+    push_cast
+    nlinarith
+  have hDposNat : 0 < N.F.D :=
+    lt_of_lt_of_le hpNat N.F.p_lt_D.le
+  have hDpos : (0 : ℝ) < (N.F.D : ℝ) := by exact_mod_cast hDposNat
+  have hDcube : (N.F.D : ℝ) ^ 3 ≤
+      (25 / 144 : ℝ) * (n : ℝ) := by
+    calc
+      (N.F.D : ℝ) ^ 3 ≤ ((51 / 100 : ℝ) * t) ^ 3 :=
+        pow_le_pow_left₀ (Nat.cast_nonneg _) hDsmall 3
+      _ = (51 / 100 : ℝ) ^ 3 * t ^ 3 := by ring
+      _ ≤ (25 / 144 : ℝ) * t ^ 3 := by
+        exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      _ = (25 / 144 : ℝ) * (n : ℝ) := by rw [ht3]
+  exact hk_of_cube (N.F.D : ℝ) (n : ℝ) (5 / 12 : ℝ)
+    hDpos hn hDcube
+
+
+
 /--
 The spine paths alone recover all non-box fields of
 `WeightedRunInvariant`: off-invariance, both positive Farey coordinates,
