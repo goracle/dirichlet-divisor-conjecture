@@ -3,7 +3,7 @@
 Audience: GPT (and anyone else pushing to this repo).
 Reviewed after the user's 2026-12-02 confirmation that the current main-branch state builds green,
 including the enriched source-spine box packaging and parent-box recursion from `3c21757`.
-The latest curvature adapters in `3925a87` are newer than that confirmation and remain unverified.
+The latest source refinements in `3925a87` and `1aa73c4` are newer than that confirmation and remain unverified.
 Paths are relative to
 `DirichletDivisor/DirichletDivisor/Sladkey/`.
 
