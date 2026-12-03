@@ -1526,3 +1526,21 @@ no new Lean theorem has been claimed or added in this investigation.
 - Exact source commit: `e4c4e26d2a1b6087eebc80e3bd966617c10b46d3`
   (`e4c4e26`). Rebuild at the current main head; compilation remains
   unconfirmed.
+
+
+### Selected node-data adapter for fire-conditional HKA (pending build, 2026-12-03)
+
+- The next build exposed a mismatch in
+  `weightedRunCertificate_branch_of_nodeData`: the stored
+  `WeightedRunSpineData.leftK/leftDepth/rightK/rightDepth` fields are
+  unconditional per-index bounds, while the selected-spine branch constructor
+  now expects bounds activated by the endpoint's `FireCol`/`FireRow`
+  predicate and conditioned on the parent-or-endpoint fire disjunction.
+- Adapted each stored unconditional pair into the conditional package by
+  ignoring both the outer endpoint-fire hypothesis and the per-index
+  condition. This is sound because the stored estimates hold for every
+  index, so they imply all required conditional instances. No structure
+  fields or mathematical assumptions changed.
+- Exact source commit: `3ac40ea5787e2c1dd86b9a7e7dcd064edf1e8df0`
+  (`3ac40ea`). Rebuild at the current main head; compilation is not yet
+  confirmed.
