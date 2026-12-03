@@ -1049,3 +1049,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - This is an interface repair only. It does not change the conditional
   child-width hypotheses or the narrow terminal-child fallback. Build
   status for `c546a1c` is pending user rebuild.
+
+
+### WP1 wide-head conversion repair build-confirmed (user, 2026-12-03)
+
+- The user confirms `lake build` is green after source commit `c546a1c`.
+  Both head adapters in `weightedRunInvariant_children_of_branch_contexts`
+  now typecheck: the left `LeftHeadWideBoxG` is converted through
+  `leftHeadWideG_to`, and the right `RightHeadWideG` is converted through
+  `rightHeadWideG_to`.
+- This confirms the conditional inherited-box adapter compiles. The
+  remaining narrow terminal/empty-child fallback and the universal
+  `WeightedRunNodeData` provider are still open.
