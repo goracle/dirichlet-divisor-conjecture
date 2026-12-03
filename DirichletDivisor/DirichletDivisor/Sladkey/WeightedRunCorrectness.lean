@@ -2413,6 +2413,169 @@ theorem weightedRun_eq_regionSpec_of_certificate
                 Node.weightedRegionSpec n (postStrip n N) := by
                   rw [hFallback]
             _ = Node.weightedRegionSpec n N := hStrip.symm
+      | narrowLeftLeaf hp hq hI hw hh hSmall hstep hTop hRight =>
+          rcases hstep with ⟨kind, work, hstep⟩
+          cases kind with
+          | empty =>
+              have hStrip :=
+                weightedRegionSpec_eq_stripContribution_add_postStrip_of_boundaries
+                  n N hp hq hI hw hh hTop (Or.inl hRight)
+              have hPost :=
+                weightedRegionSpec_postStrip_zero_of_empty_step_of_dimensions
+                  n C N hw hh ⟨work, hstep⟩
+              have hRun : weightedRun n C (fuel + 1) N =
+                  weightedStripContribution n N := by
+                simp [weightedRun, hstep]
+              calc
+                weightedRun n C (fuel + 1) N =
+                    weightedStripContribution n N := hRun
+                _ = weightedStripContribution n N +
+                    Node.weightedRegionSpec n (postStrip n N) := by
+                      rw [hPost]
+                      ring
+                _ = Node.weightedRegionSpec n N := hStrip.symm
+          | terminal =>
+              have hnotEmpty :
+                  ∀ j, Outcome.leaf .terminal work ≠ Outcome.leaf .empty j := by
+                intro j
+                simp
+              have hPpos :=
+                weightedRun_postStrip_pos_of_nonempty_step_of_dimensions
+                  hw hh hstep hnotEmpty
+              have hStrip :=
+                weightedRegionSpec_eq_stripContribution_add_postStrip_of_boundaries
+                  n N hp hq hI hw hh hTop (Or.inl hRight)
+              have hPostTop :=
+                weightedRun_topOutside_postStrip n N hw hh hTop
+              have hPp : 0 < (postStrip n N).F.p := by
+                rw [postStrip_F]
+                exact hp
+              have hPI : OffInv n (postStrip n N) :=
+                postStrip_inv n N hI
+              have hPsmall : (postStrip n N).w ≤ C :=
+                le_trans (postStrip_w_le n N) hSmall
+              have hTerminal :
+                  (if (postStrip n N).w ≤ C then
+                    weightedTerminalColumns n (postStrip n N)
+                  else weightedTerminalRows n (postStrip n N)) =
+                    Node.weightedRegionSpec n (postStrip n N) := by
+                rw [if_pos hPsmall]
+                exact weightedTerminalColumns_eq_regionSpec_of_topOutside
+                  n (postStrip n N) hPp hPI hPostTop
+              have hRun :
+                  weightedRun n C (fuel + 1) N =
+                    weightedStripContribution n N +
+                      (if (postStrip n N).w ≤ C then
+                        weightedTerminalColumns n (postStrip n N)
+                      else weightedTerminalRows n (postStrip n N)) := by
+                simp [weightedRun, hstep]
+              calc
+                weightedRun n C (fuel + 1) N =
+                    weightedStripContribution n N +
+                      (if (postStrip n N).w ≤ C then
+                        weightedTerminalColumns n (postStrip n N)
+                      else weightedTerminalRows n (postStrip n N)) := hRun
+                _ = weightedStripContribution n N +
+                    Node.weightedRegionSpec n (postStrip n N) := by
+                      rw [hTerminal]
+                _ = Node.weightedRegionSpec n N := hStrip.symm
+          | fallback r =>
+              have hnotEmpty :
+                  ∀ j, Outcome.leaf (.fallback r) work ≠ Outcome.leaf .empty j := by
+                intro j
+                simp
+              have hCore :=
+                weightedRun_stepCore_eq_of_nonempty_leaf
+                  n C N (.fallback r) work hw hh hstep hnotEmpty
+              have hFallback :=
+                stepCore_fallback n C (postStrip n N) r work hCore
+              have hPsmall : (postStrip n N).w ≤ C :=
+                le_trans (postStrip_w_le n N) hSmall
+              omega
+      | narrowRightLeaf hp hq hI hw hh hSmall hstep hTop hRight =>
+          rcases hstep with ⟨kind, work, hstep⟩
+          cases kind with
+          | empty =>
+              have hStrip :=
+                weightedRegionSpec_eq_stripContribution_add_postStrip_of_boundaries
+                  n N hp hq hI hw hh hTop (Or.inr hRight)
+              have hPost :=
+                weightedRegionSpec_postStrip_zero_of_empty_step_of_dimensions
+                  n C N hw hh ⟨work, hstep⟩
+              have hRun : weightedRun n C (fuel + 1) N =
+                  weightedStripContribution n N := by
+                simp [weightedRun, hstep]
+              calc
+                weightedRun n C (fuel + 1) N =
+                    weightedStripContribution n N := hRun
+                _ = weightedStripContribution n N +
+                    Node.weightedRegionSpec n (postStrip n N) := by
+                      rw [hPost]
+                      ring
+                _ = Node.weightedRegionSpec n N := hStrip.symm
+          | terminal =>
+              have hnotEmpty :
+                  ∀ j, Outcome.leaf .terminal work ≠ Outcome.leaf .empty j := by
+                intro j
+                simp
+              have hPpos :=
+                weightedRun_postStrip_pos_of_nonempty_step_of_dimensions
+                  hw hh hstep hnotEmpty
+              have hStrip :=
+                weightedRegionSpec_eq_stripContribution_add_postStrip_of_boundaries
+                  n N hp hq hI hw hh hTop (Or.inr hRight)
+              have hPostEdges :=
+                weightedRun_outsideEdges_postStrip n N hw hh hTop hRight
+              have hPp : 0 < (postStrip n N).F.p := by
+                rw [postStrip_F]
+                exact hp
+              have hPq : 0 < (postStrip n N).F.q := by
+                rw [postStrip_F]
+                exact hq
+              have hPI : OffInv n (postStrip n N) :=
+                postStrip_inv n N hI
+              have hTerminal :
+                  (if (postStrip n N).w ≤ C then
+                    weightedTerminalColumns n (postStrip n N)
+                  else weightedTerminalRows n (postStrip n N)) =
+                    Node.weightedRegionSpec n (postStrip n N) := by
+                by_cases hWidth : (postStrip n N).w ≤ C
+                · rw [if_pos hWidth]
+                  exact weightedTerminalColumns_eq_regionSpec_of_topOutside
+                    n (postStrip n N) hPp hPI hPostEdges.1
+                · rw [if_neg hWidth]
+                  exact weightedTerminalRows_eq_regionSpec_of_rightOutside
+                    n (postStrip n N) hPq hPI hPostEdges.2
+              have hRun :
+                  weightedRun n C (fuel + 1) N =
+                    weightedStripContribution n N +
+                      (if (postStrip n N).w ≤ C then
+                        weightedTerminalColumns n (postStrip n N)
+                      else weightedTerminalRows n (postStrip n N)) := by
+                simp [weightedRun, hstep]
+              calc
+                weightedRun n C (fuel + 1) N =
+                    weightedStripContribution n N +
+                      (if (postStrip n N).w ≤ C then
+                        weightedTerminalColumns n (postStrip n N)
+                      else weightedTerminalRows n (postStrip n N)) := hRun
+                _ = weightedStripContribution n N +
+                    Node.weightedRegionSpec n (postStrip n N) := by
+                      rw [hTerminal]
+                _ = Node.weightedRegionSpec n N := hStrip.symm
+          | fallback r =>
+              have hnotEmpty :
+                  ∀ j, Outcome.leaf (.fallback r) work ≠ Outcome.leaf .empty j := by
+                intro j
+                simp
+              have hCore :=
+                weightedRun_stepCore_eq_of_nonempty_leaf
+                  n C N (.fallback r) work hw hh hstep hnotEmpty
+              have hFallback :=
+                stepCore_fallback n C (postStrip n N) r work hCore
+              have hPsmall : (postStrip n N).h ≤ C :=
+                le_trans (postStrip_h_le n N) hSmall
+              omega
       | branch L R hInv hstep u4 v4 v5 hu4raw hV4 hV5
           hGeom hLeft hRight =>
           rcases hstep with ⟨k, hstep⟩
