@@ -136,7 +136,7 @@ noncomputable def weightedRunSpinePaths_of_ctxWideG
         (∀ i, 1 ≤ i → i < j → 11 ≤ (A i).w) := Classical.choose_spec hL
   let Rr : ℕ → Node := Classical.choose hL1
   have hL2 : ∃ (w : ℕ → ℕ) (j : ℕ),
-      0 ≤ j ∧ A j = N ∧ LeftHeadWideG n C (A 0) ∧
+      0 ≤ j ∧ A j = N ∧ LeftHeadWideBoxG n C (A 0) ∧
         (∀ i, i < j → step n C (A i) = .branch (w i) (A (i + 1)) (Rr i)) ∧
         (∀ i, 1 ≤ i → i < j → 11 ≤ (A i).w) := Classical.choose_spec hL1
   let wL : ℕ → ℕ := Classical.choose hL2
@@ -775,7 +775,7 @@ theorem weightedRunSpinePaths_boxFamilies
     (∀ j, j ≤ P.leftLength →
       BoxAt' n (postStrip n (P.leftNodes j))) ∧
     (∀ j, j ≤ P.rightLength →
-      BoxAt n (postStrip n (P.rightNodes j)) := by
+      BoxAt n (postStrip n (P.rightNodes j))) := by
   have hLeftHeadBox : BoxAt' n (postStrip n (P.leftNodes 0)) := by
     rcases P.leftHead with hRoot | ⟨P0, L0, w0, hP, hPI, hp0, hq0, hD, hParentBox⟩
     · exact (weightedRunNodeData_of_rootDataWide n C (P.leftNodes 0) hRoot).spines.leftBoxes
@@ -953,7 +953,7 @@ theorem weightedRunSpinePaths_leftInteriorCurvature
       step n 10 (P.leftNodes (j - 1)) =
         .branch (P.leftWeights (j - 1))
           (P.leftNodes j) (P.leftSiblings (j - 1)) := by
-    simpa [hC] using hParentStep
+    simpa [hC, Nat.sub_add_cancel (by omega : 1 ≤ j)] using hParentStep
   have hCurrentStep' :
       step n 10 (P.leftNodes j) =
         .branch (P.leftWeights j)
@@ -1020,8 +1020,22 @@ theorem weightedRunSpinePaths_rightInteriorCurvature
           (P.rightSiblings j) (P.rightNodes (j + 1)) := by
     simpa [hC] using hCurrentStep
   have hInv := P.rightSpine.inv (j - 1) (by omega)
-  have hp := P.rightSpine.hp (j - 1) (by omega)
   have hq := P.rightSpine.hq (j - 1) (by omega)
+  have hStart := rightHeadWideG_spine_start n C (P.rightNodes 0) P.rightHead
+  have hpAll : ∀ k, k ≤ P.rightLength → 0 < (P.rightNodes k).F.p := by
+    intro k
+    induction k with
+    | zero =>
+        intro _
+        exact hStart.2.1
+    | succ k ih =>
+        intro hk
+        obtain ⟨u, v, hu, hstep⟩ := P.rightSpine.step k (by omega)
+        rw [hstep]
+        simp only [Node.child2, Farey.rightChild_p, postStrip_F]
+        exact lt_of_lt_of_le (ih (by omega))
+          (P.rightNodes k).F.p_lt_D.le
+  have hp := hpAll (j - 1) (by omega)
   exact right_parent_curvature_of_wide_child n
     (P.rightNodes (j - 1)) (P.rightSiblings (j - 1))
     (P.rightNodes j) (P.rightSiblings j) (P.rightNodes (j + 1))
@@ -1053,9 +1067,15 @@ theorem weightedRunSpinePaths_leftHeadCurvature_of_twoSteps
       simpa [hC] using hCurrent
     have hWide : 11 ≤ (P.leftNodes 1).w :=
       P.leftWide 1 (by omega) (by omega)
+    have hInvHead : OffInv n (P.leftNodes 0) :=
+      (step_branch_inv n 10 PP L0 (P.leftNodes 0) w0 hPP' hPPinv hpp).2
+    have hpHead : 0 < (P.leftNodes 0).F.p := by
+      have hF := (step_branch_F n 10 PP L0 (P.leftNodes 0) w0 hPP').2
+      rw [hF, Farey.rightChild_p]
+      exact lt_of_lt_of_le hpp PP.F.p_lt_D.le
     exact left_head_curvature_of_right_parent n PP L0
       (P.leftNodes 0) (P.leftNodes 1) (P.leftSiblings 0)
-      w0 (P.leftWeights 0) hPP' hCurrent' hPPinv hpp hn6 hWide
+      w0 (P.leftWeights 0) hPP' hCurrent' hInvHead hpHead hn6 hWide
 
 /-- The right-spine interior adapter needs a wide child only at its final
 edge: all earlier edges have an interior-wide right child by construction. -/
