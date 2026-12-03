@@ -1722,6 +1722,94 @@ theorem weightedRunSpinePaths_branchEndpointLeftHKA
 
 
 /--
+At a branch endpoint, a zero-length right spine has an automatic opposite
+coordinate cube bound. Its head is either a wide root, or a left child whose
+own branch supplies the width hypothesis for the standard left-child
+curvature theorem. This removes the zero-length cube side condition from the
+right-endpoint HKA entry interface.
+-/
+theorem weightedRunSpinePaths_rightHeadPCube_of_branch
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
+    P.rightLength = 0 →
+      ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
+  intro hLen
+  have hIndex : P.rightIndex = 0 := by
+    rw [P.rightIndex_eq_length]
+    exact hLen
+  have hHead : P.rightNodes 0 = N := by
+    simpa [hIndex] using P.rightNode_eq
+  rcases hBranch with ⟨k, L, R, hNBranch⟩
+  have hNBranchHead :
+      step n 10 (P.rightNodes 0) = .branch k L R := by
+    rw [hHead]
+    exact hNBranch
+  have hnR : (0 : ℝ) < (n : ℝ) := by
+    have hnNat : 0 < n := by omega
+    exact_mod_cast hnNat
+  have hHeadCurv :
+      ((P.rightNodes 0).F.D : ℝ) ≤
+        (5 / 12 : ℝ) *
+          Real.sqrt ((n : ℝ) / (P.rightNodes 0).F.D) := by
+    rcases P.rightHead with hRoot | ⟨PP, R0, w0, hPP, hPPinv, hpp, hqpp, hD⟩
+    · have hRootCurv :=
+        rootDataWide_curvature n (P.rightNodes 0) hRoot
+      exact curv_two_fifths_le_five_twelfths _ _
+        (Real.sqrt_nonneg _) hRootCurv
+    · have hPP' :
+        step n 10 PP = .branch w0 (P.rightNodes 0) R0 := by
+      simpa [hC] using hPP
+      have hHeadCurvTwo := left_child_curvature_of_branch n PP
+        (P.rightNodes 0) R0 w0 hPP' hPPinv hpp hn6
+        k L R hNBranchHead
+      exact curv_two_fifths_le_five_twelfths _ _
+        (Real.sqrt_nonneg _) hHeadCurvTwo
+  have hHeadDpos : 0 < ((P.rightNodes 0).F.D : ℝ) := by
+    have hq := P.rightSpine.hq 0 (by omega)
+    have hDnat : 0 < (P.rightNodes 0).F.D :=
+      lt_of_lt_of_le hq (P.rightNodes 0).F.q_lt_D.le
+    exact_mod_cast hDnat
+  have hCubeD := cube_of_hk _ _ _ hHeadDpos hnR hHeadCurv
+  have hCoeff : (5 / 12 : ℝ) ^ 2 = 25 / 144 := by norm_num
+  rw [hCoeff] at hCubeD
+  have hpD : ((P.rightNodes 0).F.p : ℝ) ≤
+      ((P.rightNodes 0).F.D : ℝ) := by
+    exact_mod_cast (P.rightNodes 0).F.p_lt_D.le
+  have hCubeP :
+      ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤
+        ((P.rightNodes 0).F.D : ℝ) ^ 3 :=
+    pow_le_pow_left₀ (Nat.cast_nonneg _) hpD 3
+  exact hCubeP.trans hCubeD
+
+/-- The right endpoint HKA assembler with its zero-length cube input derived
+from the endpoint branch and right-head ancestry. -/
+theorem weightedRunSpinePaths_branchEndpointRightHKA_of_branch
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (t : ℝ) (hC : C = 10) (hn : 0 < n)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hHeadQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
+    (hHeadProduct :
+      50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ)) :
+    (∀ j, j ≤ P.rightLength →
+      ((P.rightNodes j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
+    (∀ j, j ≤ P.rightLength →
+      3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
+            ((P.rightNodes j).F.q : ℝ))) := by
+  have hHeadPCube0 :=
+    weightedRunSpinePaths_rightHeadPCube_of_branch
+      n C N P hC hn6 hBranch
+  exact weightedRunSpinePaths_branchEndpointRightHKA
+    n C N P t hC hn ht ht3 hn6 hBig hBranch
+    hHeadQ hHeadProduct hHeadPCube0
+
+/--
 The right half of branch-endpoint HKA assembly.  It packages only the
 right-spine entry data; no hypothesis about the left-spine head is requested.
 -/
