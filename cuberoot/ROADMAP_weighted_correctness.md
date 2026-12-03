@@ -1852,3 +1852,43 @@ no new Lean theorem has been claimed or added in this investigation.
   GitHub reports no push-triggered workflow runs or commit status checks.
   The source change is therefore pending a local `lake build`; compilation
   is not yet confirmed.
+### User-confirmed green build and zero-spine HKA reduction (2026-12-03)
+
+- The user confirmed `lake build` is green at main head
+  `63d6881763e6b549ecb69c01388fb725a10972dd`. This confirms the direct
+  `RootDataWide` HKA proof that removed the four root-case
+  `findMatchToSplit` timeouts. The heartbeat limit was not increased.
+- Further source work after that confirmed head specializes the
+  zero-length endpoint HKA estimate to the actual head orientation.
+  A right-child head has `q < p`; a left-child head has `p < q`. The new
+  `weightedRun_zeroSpineHKA_of_smallLargeAxis` proves the endpoint K and
+  depth bounds from only the small larger-axis coordinate
+  (`x ≤ t/10000`), the Farey identity `K^2 = 4pq+1`, and `n=t^3`.
+  The proof uses fourth powers explicitly, with no heartbeat increase.
+- In
+  `weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional`,
+  root heads continue to use `mkRoot_weightedHKA_wide`. Non-root
+  zero-length left heads use their `q < p` orientation and ask only for
+  `p_head ≤ t/10000`; non-root zero-length right heads use `p < q` and ask
+  only for `q_head ≤ t/10000`. Thus the conditional adapter no longer
+  requires either `50 ≤ p_head*q_head` or the left-side wide-child
+  disjunction. Those stronger inputs remain in the older general
+  nonconditional adapter, which is not used by this conditional proof.
+- This does **not** close WP1: the universal provider still needs the two
+  small-axis bounds:
+  1. `P.leftLength = 0 < P.rightLength` and `FireCol n N` imply
+     `p_head ≤ t/10000`;
+  2. `P.rightLength = 0 < P.leftLength` and `FireRow n N` imply
+     `q_head ≤ t/10000`.
+  The product and wide-child side conditions have been eliminated from
+  this particular HKA adapter, not proved as separate global facts.
+- Source commits after the confirmed-green head:
+  - `3c9c13d15ae7dff86fa49b43b7d4bc930330ebe1`: direct zero-spine HKA
+    proof and reduced conditional input interface.
+  - `1ff099d84e94146003b014aa84530dd09f505931`: final arithmetic
+    normalization in the new endpoint estimate.
+- Current source blob:
+  `a0c3ff657768edf89d1dd181728b87792be92a26`.
+  The source extension is pending a new local `lake build`; the last
+  user-confirmed green build is still
+  `63d6881763e6b549ecb69c01388fb725a10972dd`.
