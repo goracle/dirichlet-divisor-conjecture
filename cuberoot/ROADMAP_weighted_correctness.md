@@ -577,3 +577,14 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   No theorem assumptions or proof content were changed; rebuild pending.
 
 - **Build confirmation (user, 2026-12-02):** `lake build` is green after `cbcc169`. The wide-bridge namespace consolidation and root-box helper deduplication are confirmed. The universal `WeightedRunNodeData` provider remains the WP1 blocker; the next work is to thread inherited mixed boundaries through recursion and separate leaf certification from branch geometry.
+
+- **WP2 shifted root-corner coordinate identities (ChatGPT, commit `fbde7ea`, pending rebuild):**
+  Added `rootLoop_topLeft_H_shifted` and
+  `rootLoop_bottomRight_H_shifted` in `WeightedTailCorners.lean`. These
+  identify the two shifted points used by the integer dispatchers:
+  `H(2,h) = (Y5-2s)(sqrt(n/(s+1))+3)` and
+  `H(w,2) = (Y2+2(s+1))(X2-2)`. The existing lemmas record only the
+  unshifted pre-strip corners `H(1,h)` and `H(w,1)`; the new identities
+  isolate the root-coordinate algebra needed before proving the two
+  post-strip transports and instantiating T1/T3. This is a helper layer only;
+  no emitted-tail outside-corner theorem is claimed yet.
