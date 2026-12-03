@@ -604,3 +604,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   earlier "pending build" label is superseded. Both the T3 and T1 integer
   dispatchers are therefore build-confirmed; their emitted-root and post-strip
   instantiations remain to be proved.
+
+### Post-strip corner transport repair (pending rebuild)
+
+- Commit `629e24b` fixes the four reported `WeightedTangentGeometry.lean`
+  errors. In the column-strip branch, the known column-fire condition is now
+  supplied when reducing the second strip's unchanged height. In the
+  no-row-strip branch, the unchanged height of `strip2` is made explicit
+  before applying the shifted-`H` lemma. In the row-strip/column-strip
+  branch, positivity is expressed directly as `strip1.w - 1 > 0`, so the
+  width equation follows by arithmetic.
+- This is a source-level repair only; the new commit has not yet been
+  build-confirmed.
