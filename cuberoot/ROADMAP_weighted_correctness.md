@@ -46,6 +46,10 @@ stated as such in the final docstring. Do not silently weaken or change N₀.
   `6 ≤ D` along source contexts; `weightedRunCertificate_of_spineDataWideG` is the wide analogue
   of the narrow certificate induction; `weightedRunCertificate_of_rootDataWide_spineData` wraps
   it at a `RootDataWide` root. The user confirmed a green build after the subsequent fixes.
+- **Paired source paths (build-confirmed):** `WeightedRunSpinePaths` and
+  `weightedRunSpinePaths_of_ctxWideG` extract left/right chains through the current node;
+  `weightedRunSpinePaths_invariantCore` and `weightedRunInvariant_of_spinePaths` recover the
+  non-box invariant fields. Commit `4b7e082`.
 - **New weak entry interface (build-confirmed):** `rightStart_offsetBounds` isolates the
   right-child offset identity without curvature. `rightStart_weightedEntryBounds` and
   `leftStart_weightedEntryBounds` ask only for `D ≤ (5/12) * sqrt(n/D)`, using
@@ -195,17 +199,13 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 
 ### Fresh work after the 12-02 review
 
-- **WP1 curvature progress (Claude's commit `cdeadef`):**
-  `WeightedHeadCurvature.lean` is now imported by the project root. It contains
-  `rootDataWide_curvature` for wide roots and
-  `left_child_curvature_of_branch` for a left child that itself branches. The
-  latter combines `left_block_node` with `left_child_K_small` to obtain the
-  exact standard (2/5) curvature required by the weighted entry bounds.
-  This is a partial WP1(a) result, not the universal descendant-curvature
-  theorem. The right-child analogue remains open; the existing
-  `right_block_kappa` route asks for the additional conditions
-  (1000q\le D) and (400\le D), and these have not yet been derived for
-  arbitrary wide-context parents.
+- **WP1 curvature progress (Claude's commit `cdeadef`, extended by subsequent commits):**
+  `WeightedHeadCurvature.lean` is imported by the project root. It contains
+  `rootDataWide_curvature` for wide roots, `left_child_curvature_of_branch` for a left child
+  that itself branches (2/5), and `right_head_curvature_of_right_parent` for the right-of-right
+  case (5/12). The latter uses `right_block_kappa_band` plus `right_child_B`; the full local
+  curvature toolkit is build-confirmed, but it is not yet the universal curvature provider
+  required for every selected source-spine parent.
 
 - **WP2 short-tail control-flow progress:** `SurvHexLoopTail.lean` now has
   `step_empty_or_terminal_of_span_le_20`: at (C=10), span at most 20
@@ -221,14 +221,9 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   the user's next `lake build`.
 
 
-- **WP3 root-index recovery progress:** `weightedTopSquareRootState_rootLoopIndex`
-  was added to `WeightedTopRunBridgeWide.lean`. For a state satisfying
-  `WeightedTopSquareRootState` whose next square-root candidate is active
-  (`xMin < sqrt(n/(a2+1)) < sqrt n`), it proves
-  `a2 ≤ rootLoopLastRoot n xMin` and identifies `x2`, `y2`, and `c2`
-  with `rootLoopX2`, `rootLoopY2`, and `rootLoopC2`. The proof uses
-  minimality of `rootLoopStopA1`: an active candidate cannot be at or after
-  the first failing candidate. The theorem is awaiting the user's next build.
+- **WP3 root-index recovery (build-confirmed):** `weightedTopSquareRootState_rootLoopIndex`
+  identifies the active square-root state with its emitted root-loop index using the
+  minimality of `rootLoopStopA1`.
 
 
 - WP3 is now packaged more tightly in `WeightedTopRunBridgeWide.lean`:
@@ -243,7 +238,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   normal project build. These latest changes await build verification.
 
 
-- **WP1(a) right-parent curvature (Claude, pending build):** `WeightedHeadCurvature.lean` now also has
+- **WP1(a) right-parent curvature (Claude, build-confirmed):** `WeightedHeadCurvature.lean` now also has
   `left_child_B` (`1560 p_P D_P^2 <= n` for a branch `P` with wide left child), `leftHeadCurv_arith`,
   `left_head_curvature_of_qle` and `left_head_curvature_of_right_parent` (`P` a right child, so `q <= p`,
   `D <= 5p`). Together with the root and left-child lemmas, curvature of `P` is now covered for every head
@@ -252,7 +247,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `(p,q) = (39388,165)`), short of `6.25 D^3`. Curvature constant `k = 5/12` would suffice there; either
   find a sharper estimate or check whether the entry bounds tolerate `k = 5/12` instead of `2/5`.
 
-- **WP1(a) right-of-right: constant weakening (Claude, pending build):** numerically, for a right child `P`
+- **WP1(a) right-of-right: constant weakening (Claude, build-confirmed):** numerically, for a right child `P`
   whose right child is a branch head, the two available facts (`right_block_node`'s two-term inequality and
   `right_child_K_small`'s `1560 q D² ≤ n`) only give `n/D³ ≥ ≈5.99` over all Farey pairs `(p,q)`, `q ≤ p`,
   `249.6 q < D < 1000 q` (worst `(3867934, 16880)`; searched `m ≤ 3·10⁵`, `pq = m(m+1)`). That is `k ≈ 0.4086 < 5/12`
@@ -291,7 +286,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `E·Q = 3p − q − K`) plus `right_child_B`, so `hBig` is only used for `n ≥ 10⁶`. Also fixed: `hg` needs
   `eps1 + (if FireCol then 1 else 0)`, `hn` ordering, `right_child_B` `q·` factor and Nat cast.
 
-- WP1 survival-HKA curvature alignment (ChatGPT, pending build): SurvSpineHKA.lean now adds
+- WP1 survival-HKA curvature alignment (ChatGPT, pending user build): SurvSpineHKA.lean now adds
   left_hKA_entry_cross_survival_five_twelfths and
   right_hKA_entry_cross_survival_five_twelfths. They retain the exact 4/5 depth output and
   the same entry bounds (p₀ or q₀ small, product at least 50, opposite initial cube at most
