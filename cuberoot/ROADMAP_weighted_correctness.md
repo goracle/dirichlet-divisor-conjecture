@@ -1033,3 +1033,19 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - This is a genuine partial reduction, but the both-narrow-child leaf case
   remains with the universal provider. Build status for this revision is
   pending.
+
+
+### WP1 wide-head conversion compiler repair (pending rebuild, 2026-12-03)
+
+- The user's build of source commit `f157ac3` reported two argument-type
+  mismatches in `weightedRunInvariant_children_of_branch_contexts`:
+  the left helper was passed a `LeftHeadWideBoxG` where it expects
+  `LeftHeadWideG`, and the right helper was passed a
+  `RightHeadWideG` where it expects `RightHeadWide`.
+- Source commit `c546a1c` applies the established conversions already used
+  elsewhere in `WeightedTopRunBridgeWide.lean`: the left stored head is
+  converted by `leftHeadWideBoxG_to` and then `leftHeadWideG_to`; the
+  right stored head is converted by `rightHeadWideG_to`.
+- This is an interface repair only. It does not change the conditional
+  child-width hypotheses or the narrow terminal-child fallback. Build
+  status for `c546a1c` is pending user rebuild.
