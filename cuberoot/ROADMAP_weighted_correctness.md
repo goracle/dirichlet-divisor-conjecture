@@ -1821,3 +1821,34 @@ no new Lean theorem has been claimed or added in this investigation.
   `bc7649cf1763dc54cb393bd0edfc85adfcb88741`, replaces the two remaining
   `push_neg` invocations in this file with the recommended `push Not`
   syntax. The current source has not yet been compiled after these repairs.
+### Zero-length root HKA: remove simplifier split timeouts (pending rebuild, 2026-12-03)
+
+- The user's next `lake build` reported four deterministic
+  `findMatchToSplit` timeouts in the two zero/zero-spine root cases. The
+  expensive terms were `simp [d, weightedRunNodeData_of_rootDataWide]`,
+  used only to recover the constructor's zero spine lengths and indices.
+  Unfolding that noncomputable, dependent node-data constructor was an
+  unnecessarily expensive way to prove a proposition.
+- Replaced both zero/zero cases by direct elimination of `RootDataWide`
+  inside the proposition-valued HKA proofs. Each case now extracts only
+  the root parameters, applies the existing
+  `mkRoot_weightedHKA_wide` theorem, and identifies the corresponding
+  endpoint node with the root using the original spine endpoint equality and
+  the zero-length hypothesis. This supplies the root K/depth bounds without
+  unfolding `WeightedRunNodeData`, its `Classical.choose` witnesses, or
+  increasing the heartbeat limit.
+- Unused existential witnesses are matched with wildcards; the depth bounds
+  are simplified only at index zero.
+- Source commits:
+  - `f9b6d9627f57a1283508ec35fab99405e63159a1`: direct root-HKA proof,
+    replacing both timeout-prone unfold/split blocks.
+  - `c943acbc35db5e50974663763e6c73a993b6314a`: remove unused witness
+    bindings.
+  - `2788b5a4e60b6d2773d8941f07e2a998eda295c3`: normalize the zero-index
+    depth bounds.
+- Current source blob:
+  `135a6439f0f8138e48c08e9f3adea9a9d8f6ddfb`; current main head:
+  `2788b5a4e60b6d2773d8941f07e2a998eda295c3`.
+  GitHub reports no push-triggered workflow runs or commit status checks.
+  The source change is therefore pending a local `lake build`; compilation
+  is not yet confirmed.
