@@ -3191,7 +3191,9 @@ private theorem weightedRunRootHKA_of_rootDataWide
         rw [hq]
         exact_mod_cast hs
       have hqN : (n : ℝ) ≤ (N.F.q : ℝ) * n := by
-        nlinarith [hqOne, hnR]
+        have hmul := mul_nonneg
+          (sub_nonneg.mpr hqOne) hnR.le
+        nlinarith [hmul]
       calc
         (N.F.K : ℝ) ^ 4 ≤ 9 ^ 4 := hKpow
         _ = 6561 := by norm_num
@@ -3201,33 +3203,14 @@ private theorem weightedRunRootHKA_of_rootDataWide
   have hqKfinal := weightedRun_K_bound_of_fourth
     (N.F.q : ℝ) (n : ℝ) (N.F.K : ℝ)
     (mul_nonneg (by positivity) (by positivity)) hqK4
-  have hpK4 : (N.F.K : ℝ) ^ 4 ≤
-      (16 / 625 : ℝ) * ((N.F.p : ℝ) * n) := by
-    have hpow := pow_le_pow_left₀
-      (by positivity : (0 : ℝ) ≤ (N.F.K : ℝ)) hpKlin 4
-    have hmul : (16 : ℝ) * (N.F.p : ℝ) *
-        ((N.F.p : ℝ) ^ 3) ≤
-        (16 : ℝ) * (N.F.p : ℝ) * ((n : ℝ) / 1000) :=
-      mul_le_mul_of_nonneg_left hpCube (by positivity)
-    calc
-      (N.F.K : ℝ) ^ 4 ≤ (2 : ℝ) ^ 4 *
-          (N.F.p : ℝ) * ((N.F.p : ℝ) ^ 3) := by nlinarith [hpow]
-      _ ≤ (16 : ℝ) * (N.F.p : ℝ) * ((n : ℝ) / 1000) := hmul
-      _ ≤ (16 / 625 : ℝ) * ((N.F.p : ℝ) * n) := by
-        norm_num
-        nlinarith [hnR]
-  have hpKfinal := weightedRun_K_bound_of_fourth
-    (N.F.p : ℝ) (n : ℝ) (N.F.K : ℝ)
-    (mul_nonneg (by positivity) (by positivity)) hpK4
   exact ⟨hpKfinal, hpA, hqKfinal, hqA⟩
 
 
 /--
-Hybrid branch-endpoint HKA. If a source spine has positive length, the
-child-survival bound proves its entire HKA package directly. Only a
-zero-length spine uses the earlier head-entry hypotheses; the right zero
-length cube is automatic, while the left one needs the indicated wide-child
-alternative.
+Hybrid branch-endpoint HKA. Positive-length source spines are handled by
+child survival. A zero-length head is either a RootDataWide root, handled
+from its exact coordinates, or a non-root head using the earlier entry,
+product, and (on the left side) wide-child hypotheses.
 -/
 theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
