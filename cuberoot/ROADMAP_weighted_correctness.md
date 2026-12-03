@@ -864,3 +864,26 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   curvature once dual depth and strong left-K data are present; it does not
   itself establish those head-entry hypotheses or resolve the universal
   `WeightedRunNodeData` provider.
+
+
+### WP1 zero-length right-spine cube derived at branch endpoints (pending rebuild, 2026-12-03)
+
+- Source commits `5bcf91c` and `2c2d66f` add
+  `weightedRunSpinePaths_rightHeadPCube_of_branch`. When the right source
+  spine has length zero and its endpoint is a genuine branch, its head is
+  that endpoint. If the head is a root, `rootDataWide_curvature` supplies
+  the required curvature. Otherwise the head is a left child of its recorded
+  parent, and because the head itself branches,
+  `left_child_curvature_of_branch` gives the standard (2/5) bound, which
+  is strengthened to (5/12). The Farey inequality (ple D) then gives
+  the required (p^3 le 25n/144).
+- The new wrapper
+  `weightedRunSpinePaths_branchEndpointRightHKA_of_branch` feeds this
+  automatically derived cube into the existing right-side HKA assembler.
+  Its remaining assumptions are the right-head small-(q) estimate and
+  head product lower bound; neither is yet derived from arbitrary context
+  ancestry.
+- This removes one zero-length side condition for branch endpoints only.
+  It does not cover terminal/fallback endpoints, does not resolve the
+  symmetric left-head opposite-cube case, and does not close the universal
+  `WeightedRunNodeData` provider. The source change is pending user rebuild.
