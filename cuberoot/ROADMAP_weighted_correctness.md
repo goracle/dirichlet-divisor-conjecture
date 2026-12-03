@@ -260,7 +260,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `1560 q D² ≤ n`; the band `249.6 < D/q < 1000` needs the block inequality; `D/q ≥ 1000` is `right_block_kappa`);
   (ii) propagating `5/12` up through `hκ` in the `from_parent` / `spines_and_lineageBounds` / `treeSpines` chain.
 
-<<<<<<< Updated upstream
 
 - **WP1(a) right-of-right curvature proof added (ChatGPT, pending build):** WeightedHeadCurvature.lean now has
   right_child_B (the right child's K-survival estimate in the parent's coordinates),
@@ -281,15 +280,10 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   cube bound, and parent-only curvature along the source spine) from the wide contexts.
   WP2 still has the selected outside-corner inequalities; WP3 is implemented but its
   latest active-node equality has not yet been confirmed in a user build.
-=======
-- **WP1(a) right-of-right closed at k = 5/12 (Claude, pending build):** new `WeightedRightHeadCurvature.lean`.
-  Block part: for `270 q ≤ D`, `right_block_kappa_band` gives `(144/25) D³ < n`. It uses the rationalization
-  `E·Q = 3p − q − K` (`E = d(K−2p)+2a(p−q)`, `Q = 2a(p−q)+d(2p−K)`, `a=√p`, `d=√D`), which removes the
-  cancellation, plus `a·d ≥ p+(K−1)/2`, reducing to the sqrt-free `rightBand_poly`. Survival part: `right_child_B`
-  (`1560 q_P D_P² ≤ n`, mirror of `left_child_B`) covers `D < 270 q` since `1560/270 > 144/25`. Combined:
-  `right_head_curvature_five_twelfths` (hypotheses: `hbox`, `R.h ≥ 11`, and `hg : g < ε₁ − 1` for `postStrip P`;
-  the source of `hg` for a right child still needs to be wired from the spine/context data).
-  **Note:** `2/5` is *not* derivable here from these two facts: closed form of the block bound is
-  `n/D³ > 4/(c²D³)` with `c²D³ → (3√t−2)² t / (16(√t−1)⁴)`, `t = D/q`, which is `> 0.64` for `t ≲ 430`, while
-  `1560 q D² ≤ n` only covers `t ≤ 249.6`. So `t ∈ (249.6, ~430)` genuinely needs the `5/12` interface.
->>>>>>> Stashed changes
+
+- **Build-fix pass (Claude, pending build):** `WeightedRunCorrectness.lean` hκ now `5/12` in the three
+  `weightedRunCertificate_branch_from_parent*` wrappers (matches the Tangent theorems). In `WeightedHeadCurvature.lean`
+  the failing `rightHeadCurv_arith` was removed; `right_head_curvature_of_right_parent` now uses the new
+  `WeightedRightBlockBand.lean` (`right_block_kappa_band`, block inequality for `270 q ≤ D`, via the rationalization
+  `E·Q = 3p − q − K`) plus `right_child_B`, so `hBig` is only used for `n ≥ 10⁶`. Also fixed: `hg` needs
+  `eps1 + (if FireCol then 1 else 0)`, `hn` ordering, `right_child_B` `q·` factor and Nat cast.
