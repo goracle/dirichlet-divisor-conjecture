@@ -833,3 +833,22 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   monotonicity steps explicit via `mul_self_lt_mul_self`, avoiding reliance
   on a strict-power monotonicity lemma's exponent argument. Build status for
   `eaa307e`, `6007c0d`, and `f963e26` remains pending.
+
+
+### WP1 curvature-closure compiler repair (pending rebuild, 2026-12-03)
+
+- The user's rebuild reported three type mismatches in
+  `WeightedTopRunBridgeWide.lean` inside
+  `weightedRunNodeCurvature_of_strongLeftK_and_dualDepth`:
+  `mul_self_lt_mul_self` produces multiplication-form inequalities, while
+  the subsequent steps expected powers; and `hk_of_cube` expects the
+  threshold in the form `(5/12)^2 * n), not the numerically equal
+  `25/144 * n).
+- Source commit `22e8e48` repairs the two square comparisons with explicit
+  power-typed intermediates and `simpa [pow_two]`. It also converts the
+  established `25/144 * n` cube bound to the exact `(5/12)^2 * n)
+  shape before calling `hk_of_cube`.
+- The deprecated `push_neg` and unused-`ht` messages were warnings only;
+  they were not part of the reported failure and remain nonblocking.
+  Build confirmation is pending. This repair changes no theorem assumptions
+  or mathematical bounds.
