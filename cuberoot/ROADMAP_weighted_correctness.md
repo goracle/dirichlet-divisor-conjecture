@@ -1238,3 +1238,44 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `hChildPreBounds` (the corresponding pre-strip child-boundary tuple).
   The proof branches and theorem assumptions are otherwise unchanged.
 - Exact source head: `8d44203`. Build status is pending user confirmation.
+
+### WP1 no-strip branch and elaboration repair build-confirmed (user, 2026-12-03)
+
+- The user confirms `lake build` is green after source commit `8d44203`.
+  This validates the explicit result types for both child-boundary tuples
+  and the no-row/no-column-strip branch route in
+  `weightedRunCertificate_of_spineDataWideBoxG`.
+- The no-strip branch obtains its two post-strip outside corners from the
+  failed strip tests, reconstructs the parent invariant from the paired
+  wide contexts, and builds the child boundary packages and shifted-tangent
+  partition without `WeightedRunNodeData`.
+- Correction to older intermediate status notes: WP2 is already closed by
+  the build-confirmed emitted-tail construction recorded above (the
+  `WeightedTailNodeCorners` module is imported by the aggregate
+  `DirichletDivisor.lean`). The terminal-only corner dispatch, empty/terminal
+  control-flow split, and all-tail-root exactness wrapper are implemented.
+  WP3 root-index recovery is also complete.
+
+### WP1 node-data provider narrowed to strip-firing branches (pending rebuild, 2026-12-03)
+
+- Source commits `fd3af76`, `10fec79`, and `b218a4e` change the wide
+  certificate induction from a general node-data provider to a
+  branch-indexed, strip-conditional provider.
+- The induction now receives an explicit proof that its current node is a
+  branch. Its zero-fuel case is therefore contradictory, rather than
+  requesting node data for a leaf. Recursive induction calls are made only
+  in child cases already known to be branches; leaf children continue to use
+  the inherited-boundary narrow/wide leaf constructors.
+- The root wrapper handles a root leaf directly with
+  `weightedRunNodeData_of_rootDataWide`. For a branch, its provider is
+  requested only when either the row strip or column strip fires. A branch
+  with neither strip firing uses the boundary-only route established above.
+- This is a real narrowing of WP1's missing theorem: the remaining provider
+  need only construct `WeightedRunNodeData` for branch endpoints with at
+  least one active strip. It still has to supply the two source-spine HKA
+  estimates, including the small-axis, entry-product, and zero-length
+  opposite-axis cube conditions at the two spine heads. Those entry-scale
+  conditions remain the mathematical bottleneck; this change does not prove
+  them or discharge `hstep`.
+- Exact latest source head: `b218a4e`. Build status is pending user
+  confirmation; the user's green build applies through `8d44203`.
