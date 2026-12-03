@@ -223,18 +223,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   commit `598d92054f8c94b7a30da527c987786fe952ca20`; it is included in the user's subsequent
   green build.
 
-
 - **WP3 root-index recovery (build-confirmed):** `weightedTopSquareRootState_rootLoopIndex`
   identifies the active square-root state with its emitted root-loop index using the
   minimality of `rootLoopStopA1`.
-
 
 - WP3 is packaged in `WeightedTopRunBridgeWide.lean`:
   `weightedTopSquareRootState_rootLoopIndex` uses the active-state bounds directly, and
   `weightedTopSquareRootState_activeNode_eq_rootLoop` identifies the exact Farey rectangle built
   by `weightedTopStepExact` with the concrete `mkRoot a2 ...` node. The aggregate module imports
   `WeightedTopRunBridgeWide`; the user has confirmed the build.
-
 
 - **WP1(a) head curvature (build-confirmed):** the following older notes about the right-child
   case are superseded by the analytic `5/12` proof described below. `WeightedHeadCurvature.lean`
@@ -335,8 +332,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   This closes the box-inheritance subproblem at the recursion-framework level; it does not
   resolve the small-axis/product/cube inputs needed for the K/depth estimates.
 
-
-
 - **Spine-local curvature refinement (ChatGPT, commit `3925a87`, pending build):**
   `WeightedTopRunBridgeWide.lean` now derives 2/5 curvature at every non-head interior
   node of a left source spine directly from `left_child_curvature_of_branch`. It also
@@ -349,7 +344,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   to the left head and right terminal-edge cases, rather than being an undifferentiated
   all-indices obligation. This does not yet produce the HKA small-axis, product, or
   opposite-axis cube inputs.
-
 
 - **Spine boundary curvature refinement (ChatGPT, commit `1aa73c4`, pending build):**
   `weightedRunSpinePaths_leftHeadCurvature_of_twoSteps` handles a left-spine head
@@ -365,7 +359,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   right-spine edge when neither side of the disjunction is known. The HKA scale,
   entry-product, and opposite-axis cube hypotheses remain separate open obligations.
 
-
 - **Compiler repair pass (ChatGPT, commits `35bc7b4`, `2bd1d4c`, `c8064a8`, pending rebuild):**
   The user's diagnostics identified stale `LeftHeadWideG` types in the enriched path extractor,
   a missing close parenthesis in the right box-family conclusion, unreduced
@@ -377,7 +370,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   and `step_branch_F`. This is a source-level correction only; no local build or CI run has
   verified it yet.
 
-
 - **Heartbeat refactor (ChatGPT, commit 854bda9, build-confirmed by the user):** the user's next build
   reached `weightedRunSpinePaths_boxFamilies` but timed out while constructing the root-head
   post-strip boxes. The root branch had projected `spines.leftBoxes` / `spines.rightBoxes` from
@@ -388,7 +380,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   just those fields through `weightedBoxAt'_postStrip` / `weightedBoxAt_postStrip`.
   Both root-head projections now use this minimal helper. No heartbeat setting was raised.
   The user confirmed lake build green after this refactor.
-
 
 - **Branch-endpoint curvature adapters (ChatGPT, commit eee9e07, pending rebuild):**
   Added a small wrapper around the already-used branch-dimension calculation: if the current
@@ -416,7 +407,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   after commit `a11529a`. This confirms the branch-endpoint adapters from `eee9e07`
   and the declaration-order move from `a11529a` compile together.
 
-<<<<<<< HEAD
 - **Fallback endpoint curvature adapters (ChatGPT, commits `cc41252` and `a624b13`, pending rebuild):**
   The positive-length left-head and right-interior curvature arguments have been factored through
   endpoint-wide hypotheses, rather than requiring the endpoint to be a branch. The new private
@@ -430,7 +420,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   the relevant width or height at most 10; the zero-length non-root left-head case and the HKA
   small-axis/product/opposite-cube obligations also remain. Source changes after
   `a11529a`; rebuild pending.
-=======
 - **WP2 corner coordinates (Claude, `WeightedTailCorners.lean`, build-confirmed 2026-12-02):**
   `mkRoot_H_xy` writes a root's hyperbola form as `y·x` with `y = T−S`, `x = (s+1)S − sT`.
   `rootLoop_topLeft_H` / `rootLoop_bottomRight_H` give the pre-strip corners
@@ -456,7 +445,6 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `rootLoop_tail_weightedRunCertificate_of_outsideCorners` so its corner inputs are
   needed only in the `.terminal` branch, then prove T1–T3 from the floor
   definitions of `X₂, Y₂, X₅, Y₅` and the tail range `t/11 < s+1 ≤ rootLoopLastRoot+1`.
->>>>>>> 7c0720d (Auto commit.)
 
 - **Build confirmation (user, 2026-12-02):** the user reports `lake build` is green after
   commits `cc41252` and `a624b13`. This confirms the endpoint-wide factoring and the fallback
