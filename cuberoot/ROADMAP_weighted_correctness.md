@@ -647,3 +647,18 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - WP2 is now closed. Work returns to WP1: eliminate the universal
   `WeightedRunNodeData` provider gap by propagating inherited boundary data
   through the recursive certificate construction.
+
+### WP1 branch-endpoint geometry package added (pending rebuild)
+
+- Source commit `7ab2e00` adds
+  `weightedRunSpinePaths_branchEndpointGeometry` in
+  `WeightedTopRunBridgeWide.lean`. Given the two wide-context spine paths
+  and a genuine branch endpoint, it packages the post-strip left/right box
+  families and proves the `5/12)-curvature bound at every strict parent
+  index on both paths. The left head and interior use the existing stronger
+  `2/5) estimates; the right head and interior use their respective
+  `2/5)/`5/12) results.
+- This isolates the complete branch-parent curvature input for
+  `left_hKA_entry_cross_survival_five_twelfths` and its right-spine mirror.
+  It does not yet construct the HKA entry estimates or the universal
+  `WeightedRunNodeData` provider. Build confirmation is pending.
