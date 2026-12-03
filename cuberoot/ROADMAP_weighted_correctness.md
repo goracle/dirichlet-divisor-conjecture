@@ -1405,3 +1405,18 @@ no new Lean theorem has been claimed or added in this investigation.
   (blob SHA `14e4f6fa63b92065d3109f4bf49261fc24f8d27a`). This is a
   comment-only follow-up to the functional refactor in `39fc8ed`; it does
   not change the proof term. Rebuild at `719a91f`.
+
+### Green build confirmation and next WP1 reduction (2026-12-03)
+
+- The user confirms `lake build` is green at source commit
+  `719a91f750906c43d29925ab570a217dff3e5357`. This confirms the
+  outcome-sensitive `WeightedRunSelectedSpineData` interface and its
+  branch-indexed certificate induction compile.
+- The next proof reduction targets
+  `left_spine_one_strip_survival_wide` and its right-spine mirror. Inspection
+  shows the current proof consumes the per-index K/depth assumptions only in
+  the branch where that index's `FireCol` / `FireRow` predicate is true.
+  A new conditional-bounds version can therefore weaken the assumptions to
+  require them only at firing indices, retaining the existing theorem as a
+  compatibility wrapper. This does not yet construct the selected HKA
+  provider, but it isolates the actual local quantitative obligations.
