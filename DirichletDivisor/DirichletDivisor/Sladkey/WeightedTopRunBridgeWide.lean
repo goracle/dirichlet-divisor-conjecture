@@ -853,6 +853,91 @@ theorem weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
 
 
 /--
+A branch node's complete source-spine data also supplies the *pre-strip*
+mixed boundaries of its children. The left child has an excluded right
+corner and a full top edge; the right child has both full outside edges.
+These are the hypotheses used by the boundary-only strip decomposition.
+-/
+theorem weightedRunBranch_preStripMixedChildBoundaries_of_nodeData
+    (n C : ℕ) (N L R : Node) (w : ℕ)
+    (d : WeightedRunNodeData n C N)
+    (hstep : step n C N = .branch w L R)
+    (hn : 0 < n) :
+    (∀ u ∈ Finset.Icc (1 : ℕ) L.w,
+      (n : ℤ) < L.H u (L.h + 1)) ∧
+    (n : ℤ) < L.H L.w 1 ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ) R.w,
+      (n : ℤ) < R.H u (R.h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ) R.h,
+      (n : ℤ) < R.H (R.w + 1) v) := by
+  rcases step_branch_splitCoordinates n C N L R w hstep with
+    ⟨u4, v4, v5, hu4, hv4, hv5, -, -, hu4raw, hV4, hV5⟩
+  rcases d.spines with
+    ⟨NL, NR, mL, mR, jL, jR, SL, SR, hNL, hNR, hjL, hjR,
+      eL, gL, eR, gwR, hBoxL, hBoxR, hKL, hAL, hKR, hAR⟩
+  have hCorners := weightedRun_postStripCorners_of_spines
+    n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
+    eL gL eR gwR hBoxL hBoxR hKL hAL hKR hAR hn
+  let P := postStrip n N
+  have hInvPost : OffInv n P := postStrip_inv n N d.invariant.hInv
+  have hBoxPost : BoxAt n P :=
+    (weightedBoxAt_postStrip n N
+      (Nat.succ_le_of_lt d.invariant.hw)).2 d.invariant.hBox
+  have hBox'Post : BoxAt' n P :=
+    (weightedBoxAt'_postStrip n N
+      (Nat.succ_le_of_lt d.invariant.hh)).2 d.invariant.hBox'
+  have hpPost : 0 < P.F.p := by
+    dsimp [P]
+    rw [postStrip_F]
+    exact d.invariant.hp
+  have hdim :=
+    step_branch_split_strict_dimensions n C N L R w hstep hu4raw hV4 hV5
+  have hVmono :=
+    weightedVfloor_antitone_of_OffInv_BoxAt n P u4 (u4 + 1)
+      (by omega) (by omega) (by omega) hpPost hInvPost hBoxPost
+  have hV4Int : P.Vfloor n u4 = (v4 : ℤ) := by
+    change (P.Vfloor n u4).toNat = v4 at hV4
+    omega
+  have hV5Int : P.Vfloor n (u4 + 1) = (v5 : ℤ) := by
+    change (P.Vfloor n (u4 + 1)).toNat = v5 at hV5
+    omega
+  have hv5leZ : (v5 : ℤ) ≤ (v4 : ℤ) := by
+    rw [← hV5Int, ← hV4Int]
+    exact hVmono
+  have hv5le : v5 ≤ v4 := by exact_mod_cast hv5leZ
+  have hCover :=
+    weightedBranchCover_of_shifted_tangent n P u4 v4 v5
+      hu4 hv4 hv5 (le_of_lt hdim.1) (le_of_lt hdim.2)
+      hu4raw hV5 hpPost hInvPost hBoxPost hBox'Post
+      hCorners.1 hCorners.2
+  have hBounds :=
+    weightedChild_boundaries_of_branchCover n P u4 v4 v5
+      hu4 hv4 hv5 (le_of_lt hdim.1) (le_of_lt hdim.2) hv5le
+      hpPost hInvPost hBox'Post hV4 hCover
+  have hChildren :=
+    step_branch_children_of_coordinates n C N L R w u4 v4 v5
+      hstep hu4raw hV4 hV5
+  have hPreP :
+      (∀ u ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).w,
+        (n : ℤ) <
+          (P.child1 u4 (u4 + v4)).H u
+            ((P.child1 u4 (u4 + v4)).h + 1)) ∧
+      (n : ℤ) <
+        (P.child1 u4 (u4 + v4)).H
+          (P.child1 u4 (u4 + v4)).w 1 ∧
+      (∀ u ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).w,
+        (n : ℤ) <
+          (P.child2 (u4 + 1 + v5) v5).H u
+            ((P.child2 (u4 + 1 + v5) v5).h + 1)) ∧
+      (∀ v ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).h,
+        (n : ℤ) <
+          (P.child2 (u4 + 1 + v5) v5).H
+            (P.child2 (u4 + 1 + v5) v5).w.succ v) := by
+    refine ⟨hBounds.1.2, not_le.mp hBounds.1.1, hBounds.2.2, hBounds.2.1⟩
+  simpa [P, hChildren.1, hChildren.2] using hPreP
+
+
+/--
 Every wide root has the complete local data required by the weighted
 recursive certificate constructors: invariant, two zero-length source
 spines, entry offsets, post-strip boxes, and the wide-scale HKA estimates.
