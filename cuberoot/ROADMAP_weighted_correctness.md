@@ -1293,3 +1293,34 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   split and its mathematical proof are unchanged.
 - Exact source head to rebuild: `7d179fd`. Build status pending user
   confirmation.
+
+### Build confirmation and file-layout clarification (user, 2026-12-03)
+
+- The user confirms `lake build` is green at source commit `7d179fd`.
+  This closes the pending indentation repair for
+  `weightedRunCertificate_of_rootDataWide_boxSpineData`; the branch-indexed
+  induction and its root wrapper now compile at this revision.
+- File layout: `cuberoot/` contains the mathematical notes, experiments,
+  Python implementation, and this roadmap. The formal Lean weighted proofs
+  live under
+  `DirichletDivisor/DirichletDivisor/Sladkey/`, notably
+  `WeightedRunCorrectness.lean`, `WeightedTopRunBridgeWide.lean`,
+  `WeightedTailNodeCorners.lean`, and `WeightedTarget.lean`.
+- The local weighted-recursion correctness theorem
+  `weightedRun_eq_regionSpec_of_certificate` is proved: any valid
+  `WeightedRunCertificate` implies exact equality of the recursive
+  weighted value and the node's region sum. The target-reduction theorem
+  `weightedEvaluateDefault_eq_weightedDivisorTarget_of_stateStepExact`
+  is also proved, conditional on the reachable-state local identity
+  `weightedTopStepExact`.
+- Thus the arithmetic identities, local certificate-to-exactness bridge,
+  tail-root certificates (WP2), root-index recovery (WP3), and complexity
+  theorem are completed. The unconditional global correctness theorem is
+  not yet closed: WP1 must construct certificates for every head-root tree
+  from `RootDataWide`, and WP4 must use those certificates together with
+  WP2/WP3 to discharge the reachable-state `hstep`. WP5 then packages the
+  unconditional theorem. The current WP1 induction has narrowed its missing
+  input to `WeightedRunNodeData` only at branching nodes where a row or
+  column strip fires; this provider is the next mathematical target.
+- Exact source head: `7d179fd293d4435e8501ba2f893b12484d07f181`
+  (user build-confirmed). Roadmap update follows this confirmation.
