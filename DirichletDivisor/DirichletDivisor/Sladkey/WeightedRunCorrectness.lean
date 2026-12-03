@@ -1150,6 +1150,34 @@ inductive WeightedRunCertificate (n C : ℕ) : ℕ → Node → Prop
       WeightedRunCertificate n C (fuel + 1) N
 
 
+/--
+Construct a leaf certificate directly from its parent's inherited mixed
+boundaries. This is the leaf-side interface for recursive branch-cover
+propagation; it does not construct either source spine or any HKA estimate.
+-/
+theorem weightedRunCertificate_leaf_of_inheritedBoundaries
+    (n C fuel : ℕ) (N : Node)
+    (hInv : WeightedRunInvariant n N)
+    (hstep : ∃ k w, step n C N = .leaf k w)
+    (hTop :
+      ((n : ℤ) < (postStrip n N).H 1 (postStrip n N).h) ∨
+      (∀ u ∈ Finset.Icc (1 : ℕ) (postStrip n N).w,
+        (n : ℤ) < (postStrip n N).H u ((postStrip n N).h + 1)))
+    (hRight :
+      ((n : ℤ) < (postStrip n N).H (postStrip n N).w 1) ∨
+      (∀ v ∈ Finset.Icc (1 : ℕ) (postStrip n N).h,
+        (n : ℤ) < (postStrip n N).H ((postStrip n N).w + 1) v)) :
+    WeightedRunCertificate n C (fuel + 1) N := by
+  rcases hstep with ⟨k, w, hs⟩
+  cases k with
+  | empty =>
+      exact WeightedRunCertificate.empty hInv ⟨w, hs⟩
+  | terminal =>
+      exact WeightedRunCertificate.terminalMixed hInv ⟨w, hs⟩ hTop hRight
+  | fallback r =>
+      exact WeightedRunCertificate.fallbackMixed hInv ⟨r, w, hs⟩ hTop hRight
+
+
 /-!
 ## Leaf boundary certificates from the source spine argument
 -/
