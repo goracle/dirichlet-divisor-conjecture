@@ -1169,3 +1169,20 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   fuel. No geometric or arithmetic hypotheses are strengthened.
 - The exact source head to rebuild is `5bbf0b2`; build status is pending
   user confirmation.
+
+
+### WP1 pre-strip child-boundary dimension-call fix (pending rebuild, 2026-12-03)
+
+- The user's rebuild after source commit `5bbf0b2` found an argument
+  misalignment in `weightedRunBranch_preStripMixedChildBoundaries_of_nodeData`
+  in `WeightedTopRunBridgeWide.lean`. The call to
+  `step_branch_split_strict_dimensions` supplied the branch index `w`
+  and then immediately supplied `hstep`, omitting the extracted split
+  coordinates `u4 v4 v5`. Lean consequently tried to use the proposition
+  `hstep` as the next natural-number coordinate.
+- Source commit `e5ee7ba` corrects the call to pass
+  `w u4 v4 v5 hstep hu4raw hV4 hV5`, matching the theorem signature and
+  the analogous existing calls below it. No proof assumptions or geometry
+  have changed.
+- Exact source head to rebuild: `e5ee7ba`. Build status is pending user
+  confirmation.
