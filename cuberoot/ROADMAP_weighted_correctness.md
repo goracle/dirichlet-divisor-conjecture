@@ -698,3 +698,20 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   has positive length. Only a zero-length spine needs the corresponding
   head-cube estimate as an explicit premise. The source changes remain
   pending build confirmation.
+
+### WP1 strip-sensitive branch-certificate interface added (pending rebuild)
+
+- Source commit `7373bf9` narrows
+  `weightedRunCertificate_branch_of_selectedSpines` in
+  `WeightedRunCorrectness.lean`: left-spine HKA is now requested only when
+  the second (column) strip fires; right-spine HKA remains requested only
+  when the first (row) strip fires.
+- In the case where neither strip fires, the constructor now obtains both
+  post-strip corner exclusions directly from
+  `weightedPostStrip_topOutside_of_noColumnStrip` and
+  `weightedPostStrip_rightOutside_of_noRowStrip`, then uses the existing
+  shifted-tangent partition theorem. This removes a needless HKA dependency
+  in the no-strip/no-strip branch without changing the certificate's
+  correctness statement.
+- This is an interface/branch-case reduction, not yet a resolution of the
+  universal `WeightedRunNodeData` provider. The commit is pending rebuild.
