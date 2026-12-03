@@ -1665,6 +1665,85 @@ theorem weightedRunSpinePaths_branchEndpointGeometry
 
 
 /--
+When a branch endpoint is itself a non-root left-spine head (hence a right
+child of its recorded parent), either wide child of its own branch supplies
+its 5/12 curvature. This gives the opposite-coordinate cube input needed by
+the left HKA assembler in the zero-length case.
+-/
+theorem weightedRunSpinePaths_leftHeadQCube_of_branch_of_wideChild
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hHeadBox : BoxAt n (postStrip n N))
+    (hWide : ∃ k L R, step n 10 N = .branch k L R ∧
+      (11 ≤ L.w ∨ 11 ≤ R.h)) :
+    P.leftLength = 0 →
+      ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ) := by
+  intro hLen
+  have hIndex : P.leftIndex = 0 := by
+    rw [P.leftIndex_eq_length]
+    exact hLen
+  have hHead : P.leftNodes 0 = N := by
+    simpa [hIndex] using P.leftNode_eq
+  have hn : 0 < n := by omega
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hEndR : P.rightNodes P.rightLength = N := by
+    rw [← P.rightIndex_eq_length]
+    exact P.rightNode_eq
+  have hqN : 0 < N.F.q := by
+    have hq := P.rightSpine.hq P.rightLength (Nat.le_refl _)
+    rw [hEndR] at hq
+    exact hq
+  have hHeadDpos : 0 < ((P.leftNodes 0).F.D : ℝ) := by
+    have hDnat : 0 < N.F.D := lt_of_lt_of_le hqN N.F.q_lt_D.le
+    rw [hHead]
+    exact_mod_cast hDnat
+  have hHeadBox' : BoxAt n (postStrip n (P.leftNodes 0)) := by
+    rw [hHead]
+    exact hHeadBox
+  rcases hBranch with ⟨k, L, R, hNBranch⟩
+  have hNBranchHead :
+      step n 10 (P.leftNodes 0) = .branch k L R := by
+    rw [hHead]
+    exact hNBranch
+  obtain ⟨k', L', R', hNBranchWide, hWideChildren⟩ := hWide
+  have hWideChildren' : 11 ≤ L.w ∨ 11 ≤ R.h := by
+    have hEq : (k', L', R') = (k, L, R) := by
+      have h1 := hNBranchWide
+      have h2 := hNBranchHead
+      simp only [Prod.mk.injEq]
+      -- The branch constructor is injective in its weight and child nodes.
+      cases h1
+      cases h2
+      rfl
+    simpa [hEq] using hWideChildren
+  have hHeadCurv :
+      ((P.leftNodes 0).F.D : ℝ) ≤
+        (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (P.leftNodes 0).F.D) := by
+    rcases P.leftHead with hRoot | ⟨PP, L0, w0, hPP, hPPinv, hpp, hqpp, hD, hParentBox⟩
+    · have hRootCurv := rootDataWide_curvature n (P.leftNodes 0) hRoot
+      exact curv_two_fifths_le_five_twelfths _ _
+        (Real.sqrt_nonneg _) hRootCurv
+    · have hPP' :
+        step n 10 PP = .branch w0 L0 (P.leftNodes 0) := by
+        simpa [hC] using hPP
+      exact right_parent_curvature_of_wide_child n PP L0
+        (P.leftNodes 0) L R w0 k hPP' hNBranchHead
+        hPPinv hpp hqpp hHeadBox' hWideChildren' hBig
+  have hCubeD := cube_of_hk _ _ _ hHeadDpos hnR hHeadCurv
+  have hCoeff : (5 / 12 : ℝ) ^ 2 = 25 / 144 := by norm_num
+  rw [hCoeff] at hCubeD
+  have hqD : ((P.leftNodes 0).F.q : ℝ) ≤
+      ((P.leftNodes 0).F.D : ℝ) := by
+    exact_mod_cast (P.leftNodes 0).F.q_lt_D.le
+  have hCubeQ :
+      ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤
+        ((P.leftNodes 0).F.D : ℝ) ^ 3 :=
+    pow_le_pow_left₀ (Nat.cast_nonneg _) hqD 3
+  exact hCubeQ.trans hCubeD
+
+/--
 The left half of branch-endpoint HKA assembly.  It packages only the
 left-spine entry data; no hypothesis about the right-spine head is requested.
 -/
@@ -1720,6 +1799,49 @@ theorem weightedRunSpinePaths_branchEndpointLeftHKA
       hHeadP hHeadProduct hHeadQCube hGeo.2.2.1
   exact ⟨hLeft.1, hLeft.2⟩
 
+
+/--
+Left-endpoint HKA when the endpoint's branch has a wide child. The only
+zero-length opposite-coordinate cube case is discharged from the branch's
+own descendant width, rather than passed as an additional estimate.
+-/
+theorem weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (t : ℝ) (hC : C = 10) (hn : 0 < n)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranchWide : ∃ k L R, step n 10 N = .branch k L R ∧
+      (11 ≤ L.w ∨ 11 ≤ R.h))
+    (hHeadP : ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
+    (hHeadProduct :
+      50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ)) :
+    (∀ j, j ≤ P.leftLength →
+      ((P.leftNodes j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n))) ∧
+    (∀ j, j ≤ P.leftLength →
+      3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
+            ((P.leftNodes j).F.p : ℝ))) := by
+  obtain ⟨k, L, R, hBranch, hWide⟩ := hBranchWide
+  have hGeo :=
+    weightedRunSpinePaths_branchEndpointGeometry
+      n C N P hC hn6 hBig ⟨k, L, R, hBranch⟩
+  have hEndR : P.rightNodes P.rightLength = N := by
+    rw [← P.rightIndex_eq_length]
+    exact P.rightNode_eq
+  have hHeadBox : BoxAt n (postStrip n N) := by
+    have h := hGeo.2.1 P.rightLength (Nat.le_refl _)
+    rw [hEndR] at h
+    exact h
+  have hHeadQCube0 :=
+    weightedRunSpinePaths_leftHeadQCube_of_branch_of_wideChild
+      n C N P hC hn6 hBig ⟨k, L, R, hBranch⟩ hHeadBox
+      ⟨k, L, R, hBranch, hWide⟩
+  exact weightedRunSpinePaths_branchEndpointLeftHKA
+    n C N P t hC hn ht ht3 hn6 hBig
+    ⟨k, L, R, hBranch⟩ hHeadP hHeadProduct hHeadQCube0
 
 /--
 At a branch endpoint, a zero-length right spine has an automatic opposite
