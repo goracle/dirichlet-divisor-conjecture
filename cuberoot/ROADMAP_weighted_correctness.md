@@ -1706,3 +1706,22 @@ no new Lean theorem has been claimed or added in this investigation.
   No push-triggered GitHub Actions run or status check is configured for this
   commit. Rebuild locally at the current main head; compilation is not yet
   confirmed.
+
+### Follow-up build diagnostics: spine let coercions and constructor delimiter (pending rebuild, 2026-12-03)
+
+- The user's rebuild at the subsequent head reported that each positive-length
+  spine proof still passed its branch-survival estimate in the raw
+  `(P.leftNodes j).F` / `(P.rightNodes j).F` coordinates, while the
+  K-bound lemma expected the local `hF` coordinates. The corresponding
+  positivity proof also could not unfold a value introduced by `have`.
+- Changed the local Farey values to `let hF := ...`, allowing `simp [hF]`
+  to normalize both the spine positivity fact and the `hB j hjlt` estimate
+  to the exact local coordinates passed to
+  `weightedRun_K_of_branchSurvival1560`.
+- Fixed the separate parser error in
+  `weightedRunSelectedSpineData_of_branchEndpointChildSurvival`: the final
+  right-HKA conjunction now closes with `⟩` before closing the structure
+  literal.
+- Source commit: `9e4b4382d0e2852343a852a4efb535285ba459a1`.
+  Source blob: `e933c7c330beef1af315827b39630a1719b3d7a3`.
+  Rebuild at this head; compilation remains unconfirmed.
