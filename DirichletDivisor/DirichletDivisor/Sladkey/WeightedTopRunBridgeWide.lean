@@ -4,6 +4,7 @@ import DirichletDivisor.Sladkey.WeightedHeadCurvature
 import DirichletDivisor.Sladkey.TreeSpan3RootWide
 import DirichletDivisor.Sladkey.SurvHexLoopRootSize
 import DirichletDivisor.Sladkey.SurvHexLoopTail
+import DirichletDivisor.Sladkey.SurvSpineHKA
 
 set_option linter.style.whitespace false
 set_option maxHeartbeats 800000
@@ -1474,6 +1475,60 @@ theorem weightedRunSpinePaths_branchEndpointGeometry
       exact weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch
         n C N P hC hBig hBoxes.2
         ⟨k, L, R, hNBranch⟩ j hj1 hj
+
+
+/--
+At a branch endpoint, the geometric package reduces the full spine-HKA
+construction to the six entry inequalities at the two spine heads.  The
+strict-parent curvature hypotheses are discharged by
+`weightedRunSpinePaths_branchEndpointGeometry`; the two survival theorems
+then produce the K and depth bounds at every index, including the endpoint.
+-/
+theorem weightedRunSpinePaths_branchEndpointHKA
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (t : ℝ) (hC : C = 10) (hn : 0 < n)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hLeftP : ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
+    (hLeftProduct :
+      50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ))
+    (hLeftQCube :
+      ((P.leftNodes 0).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ))
+    (hRightQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
+    (hRightProduct :
+      50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ))
+    (hRightPCube :
+      ((P.rightNodes 0).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
+    (∀ j, j ≤ P.leftLength →
+      ((P.leftNodes j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n))) ∧
+    (∀ j, j ≤ P.leftLength →
+      3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((P.leftNodes j).F.p : ℝ) * n)) /
+            ((P.leftNodes j).F.p : ℝ))) ∧
+    (∀ j, j ≤ P.rightLength →
+      ((P.rightNodes j).F.K : ℝ) ≤
+        39 / 250 * Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n))) ∧
+    (∀ j, j ≤ P.rightLength →
+      3 + (j : ℝ) <
+        (4 / 5 : ℝ) *
+          (Real.sqrt (Real.sqrt (((P.rightNodes j).F.q : ℝ) * n)) /
+            ((P.rightNodes j).F.q : ℝ)) := by
+  have hGeo :=
+    weightedRunSpinePaths_branchEndpointGeometry
+      n C N P hC hn6 hBig hBranch
+  have hLeft :=
+    left_hKA_entry_cross_survival_five_twelfths
+      n hn P.leftNodes P.leftSpine t ht ht3
+      hLeftP hLeftProduct hLeftQCube hGeo.2.2.1
+  have hRight :=
+    right_hKA_entry_cross_survival_five_twelfths
+      n hn P.rightNodes P.rightSpine t ht ht3
+      hRightQ hRightProduct hRightPCube hGeo.2.2.2
+  exact ⟨hLeft.1, hLeft.2, hRight.1, hRight.2⟩
 
 
 /--
