@@ -853,6 +853,92 @@ theorem weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
 
 
 /--
+The pre-strip mixed child boundaries depend on the parent invariant and the
+two outside corners of its post-strip rectangle, not on how those corners
+were obtained. This interface also supports the no-strip/no-strip branch,
+where both corners follow directly from the strip tests.
+-/
+theorem weightedRunBranch_preStripMixedChildBoundaries_of_invariant_and_corners
+    (n C : ℕ) (N L R : Node) (w : ℕ)
+    (hInv : WeightedRunInvariant n N)
+    (hstep : step n C N = .branch w L R)
+    (hn : 0 < n)
+    (hTopBase : (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h)
+    (hRightBase :
+      (n : ℤ) < (postStrip n N).H (postStrip n N).w 1) :
+    (∀ u ∈ Finset.Icc (1 : ℕ) L.w,
+      (n : ℤ) < L.H u (L.h + 1)) ∧
+    (n : ℤ) < L.H L.w 1 ∧
+    (∀ u ∈ Finset.Icc (1 : ℕ) R.w,
+      (n : ℤ) < R.H u (R.h + 1)) ∧
+    (∀ v ∈ Finset.Icc (1 : ℕ) R.h,
+      (n : ℤ) < R.H (R.w + 1) v) := by
+  rcases step_branch_splitCoordinates n C N L R w hstep with
+    ⟨u4, v4, v5, hu4, hv4, hv5, -, -, hu4raw, hV4, hV5⟩
+  let P := postStrip n N
+  have hInvPost : OffInv n P := postStrip_inv n N hInv.hInv
+  have hBoxPost : BoxAt n P :=
+    (weightedBoxAt_postStrip n N
+      (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+  have hBox'Post : BoxAt' n P :=
+    (weightedBoxAt'_postStrip n N
+      (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+  have hpPost : 0 < P.F.p := by
+    dsimp [P]
+    rw [postStrip_F]
+    exact hInv.hp
+  have hdim :=
+    step_branch_split_strict_dimensions n C N L R w u4 v4 v5
+      hstep hu4raw hV4 hV5
+  have hu4next_le : u4 + 1 ≤ P.w := by
+    exact le_trans (Nat.le_add_right (u4 + 1) v5)
+      (Nat.le_of_lt hdim.2)
+  have hVmono :=
+    weightedVfloor_antitone_of_OffInv_BoxAt n P u4 (u4 + 1)
+      (by omega) hu4next_le (by omega) hpPost hInvPost hBoxPost
+  have hV4Int : P.Vfloor n u4 = (v4 : ℤ) := by
+    change (P.Vfloor n u4).toNat = v4 at hV4
+    omega
+  have hV5Int : P.Vfloor n (u4 + 1) = (v5 : ℤ) := by
+    change (P.Vfloor n (u4 + 1)).toNat = v5 at hV5
+    omega
+  have hv5leZ : (v5 : ℤ) ≤ (v4 : ℤ) := by
+    rw [← hV5Int, ← hV4Int]
+    exact hVmono
+  have hv5le : v5 ≤ v4 := by exact_mod_cast hv5leZ
+  have hCover :=
+    weightedBranchCover_of_shifted_tangent n P u4 v4 v5
+      hu4 hv4 hv5 (le_of_lt hdim.1) (le_of_lt hdim.2)
+      hu4raw hV5 hpPost hInvPost hBoxPost hBox'Post
+      hTopBase hRightBase
+  have hBounds :=
+    weightedChild_boundaries_of_branchCover n P u4 v4 v5
+      hu4 hv4 hv5 (le_of_lt hdim.1) (le_of_lt hdim.2) hv5le
+      hpPost hInvPost hBox'Post hV4 hCover
+  have hChildren :=
+    step_branch_children_of_coordinates n C N L R w u4 v4 v5
+      hstep hu4raw hV4 hV5
+  have hPreP :
+      (∀ u ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).w,
+        (n : ℤ) <
+          (P.child1 u4 (u4 + v4)).H u
+            ((P.child1 u4 (u4 + v4)).h + 1)) ∧
+      (n : ℤ) <
+        (P.child1 u4 (u4 + v4)).H
+          (P.child1 u4 (u4 + v4)).w 1 ∧
+      (∀ u ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).w,
+        (n : ℤ) <
+          (P.child2 (u4 + 1 + v5) v5).H u
+            ((P.child2 (u4 + 1 + v5) v5).h + 1)) ∧
+      (∀ v ∈ Finset.Icc (1 : ℕ) (P.child2 (u4 + 1 + v5) v5).h,
+        (n : ℤ) <
+          (P.child2 (u4 + 1 + v5) v5).H
+            (P.child2 (u4 + 1 + v5) v5).w.succ v) := by
+    refine ⟨hBounds.1.2, not_le.mp hBounds.1.1, hBounds.2.2, hBounds.2.1⟩
+  simpa [P, hChildren.1, hChildren.2] using hPreP
+
+
+/--
 A branch node's complete source-spine data also supplies the *pre-strip*
 mixed boundaries of its children. The left child has an excluded right
 corner and a full top edge; the right child has both full outside edges.
