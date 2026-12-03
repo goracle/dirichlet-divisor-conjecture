@@ -274,12 +274,18 @@ theorem weightedRunNodeCurvature_of_strongLeftK_and_dualDepth
             ((Real.sqrt (Real.sqrt (x * (n : ℝ))) ^ 2) ^ 2) := by ring
         _ = (Real.sqrt (x * (n : ℝ))) ^ 2 := by rw [hroot2]
         _ = x * (n : ℝ) := hroot1
-    have hpow2 := mul_self_lt_mul_self
-      (show (0 : ℝ) ≤ 3 * x by positivity) hmul
+    have hpow2 : (3 * x) ^ 2 <
+        ((4 / 5 : ℝ) * Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 2 := by
+      simpa [pow_two] using
+        (mul_self_lt_mul_self
+          (show (0 : ℝ) ≤ 3 * x by positivity) hmul)
     have hpow4 : (3 * x) ^ 4 <
         ((4 / 5 : ℝ) * Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 4 := by
-      have hsq := mul_self_lt_mul_self
-        (show (0 : ℝ) ≤ (3 * x) ^ 2 by positivity) hpow2
+      have hsq : ((3 * x) ^ 2) ^ 2 <
+          (((4 / 5 : ℝ) * Real.sqrt (Real.sqrt (x * (n : ℝ)))) ^ 2) ^ 2 := by
+        simpa [pow_two] using
+          (mul_self_lt_mul_self
+            (show (0 : ℝ) ≤ (3 * x) ^ 2 by positivity) hpow2)
       calc
         (3 * x) ^ 4 = ((3 * x) ^ 2) ^ 2 := by ring
         _ < (((4 / 5 : ℝ) *
@@ -309,8 +315,10 @@ theorem weightedRunNodeCurvature_of_strongLeftK_and_dualDepth
       exact hcube
     by_contra hnot
     have hlt : t / 5 < x := lt_of_not_ge hnot
-    have hsq := mul_self_lt_mul_self
-      (by positivity : (0 : ℝ) ≤ t / 5) hlt
+    have hsq : (t / 5 : ℝ) ^ 2 < x ^ 2 := by
+      simpa [pow_two] using
+        (mul_self_lt_mul_self
+          (by positivity : (0 : ℝ) ≤ t / 5) hlt)
     have hpow' : (t / 5 : ℝ) ^ 3 < x ^ 3 := by
       calc
         (t / 5 : ℝ) ^ 3 = (t / 5) ^ 2 * (t / 5) := by ring
@@ -373,8 +381,13 @@ theorem weightedRunNodeCurvature_of_strongLeftK_and_dualDepth
       _ ≤ (25 / 144 : ℝ) * t ^ 3 := by
         exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
       _ = (25 / 144 : ℝ) * (n : ℝ) := by rw [ht3]
+  have hDcube' : (N.F.D : ℝ) ^ 3 ≤
+      ((5 / 12 : ℝ) ^ 2) * (n : ℝ) := by
+    calc
+      (N.F.D : ℝ) ^ 3 ≤ (25 / 144 : ℝ) * (n : ℝ) := hDcube
+      _ = ((5 / 12 : ℝ) ^ 2) * (n : ℝ) := by norm_num
   exact hk_of_cube (N.F.D : ℝ) (n : ℝ) (5 / 12 : ℝ)
-    hDpos hn (by norm_num) hDcube
+    hDpos hn (by norm_num) hDcube'
 
 
 
