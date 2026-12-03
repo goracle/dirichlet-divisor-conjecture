@@ -103,11 +103,11 @@ theorem weightedRegionSpec_eq_stripContribution_add_postStrip_of_boundaries
         unfold strip2
         split_ifs <;> exact hP1zero
       have hP1Region :
-          Node.weightedRegionSpec n P1 = 0 :=
-        weightedRegionSpec_zero_of_height_zero n P1 hP1zero
+          Node.weightedRegionSpec n P1 = 0 := by
+        simp [Node.weightedRegionSpec, Node.weightedPointSet, hP1zero]
       have hPostRegion :
-          Node.weightedRegionSpec n (postStrip n N) = 0 :=
-        weightedRegionSpec_zero_of_height_zero n (postStrip n N) hPostZero
+          Node.weightedRegionSpec n (postStrip n N) = 0 := by
+        simp [Node.weightedRegionSpec, Node.weightedPointSet, hPostZero]
       have hStrip :
           weightedStripContribution n N = weightedRowV1 n N := by
         simp [weightedStripContribution, hw.ne', hh.ne',
