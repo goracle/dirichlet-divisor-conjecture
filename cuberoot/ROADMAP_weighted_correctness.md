@@ -953,3 +953,20 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   spine (and still does not settle that narrow-child case).
 - Build status for this source revision is pending. This API refinement does
   not derive the head small-coordinate/product hypotheses or close WP1.
+
+
+### WP1 narrow-child branch alternative reduced to leaf certificates (analysis, 2026-12-03)
+
+- The source recursion identifies the narrow alternative exactly. In a branch,
+  `L.w = u4` and `R.h = v5), with both positive. If `L.w ≤ 10`, then
+  `step n 10 L` cannot be a branch or fallback (both outcomes force both
+  original axes at least 11), so it is an empty or terminal leaf. Likewise,
+  `R.h ≤ 10` forces the right child to be an empty or terminal leaf.
+- Thus the still-open case `L.w ≤ 10 ∧ R.h ≤ 10` is not another hidden
+  curvature case: it is a branch whose two selected children are already
+  leaves. The recursive branch certificate still needs both child
+  certificates. `weightedRunCertificate_leaf_of_inheritedBoundaries`
+  provides the right leaf interface, but the missing construction is to
+  propagate the two parent-split boundary alternatives to these child leaves.
+- This analysis does not establish those inherited boundaries and does not
+  change build status for pending source commit `00fee04`.
