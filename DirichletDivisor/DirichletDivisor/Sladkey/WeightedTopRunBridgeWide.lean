@@ -141,7 +141,7 @@ noncomputable def weightedRunSpinePaths_of_ctxWideG
         (∀ i, 1 ≤ i → i < j → 11 ≤ (A i).w) := Classical.choose_spec hL1
   let wL : ℕ → ℕ := Classical.choose hL2
   have hL3 : ∃ j : ℕ,
-      0 ≤ j ∧ A j = N ∧ LeftHeadWideG n C (A 0) ∧
+      0 ≤ j ∧ A j = N ∧ LeftHeadWideBoxG n C (A 0) ∧
         (∀ i, i < j → step n C (A i) = .branch (wL i) (A (i + 1)) (Rr i)) ∧
         (∀ i, 1 ≤ i → i < j → 11 ≤ (A i).w) := Classical.choose_spec hL2
   let mL : ℕ := Classical.choose hL3
@@ -1013,7 +1013,7 @@ theorem weightedRunSpinePaths_rightInteriorCurvature
       step n 10 (P.rightNodes (j - 1)) =
         .branch (P.rightWeights (j - 1))
           (P.rightSiblings (j - 1)) (P.rightNodes j) := by
-    simpa [hC] using hParentStep
+    simpa [hC, Nat.sub_add_cancel (by omega : 1 ≤ j)] using hParentStep
   have hCurrentStep' :
       step n 10 (P.rightNodes j) =
         .branch (P.rightWeights j)
