@@ -1122,14 +1122,14 @@ theorem weightedPostStrip_bottomRight_H_of_rowStrip
     (hrow : N.H N.w 1 ≤ (n : ℤ))
     (hpost : 0 < (postStrip n N).w) :
     (postStrip n N).H (postStrip n N).w 1 = N.H N.w 2 := by
+  have hStrip1Width : (strip1 n N).w = N.w := by
+    simp [strip1, hrow]
   by_cases hcol : (strip1 n N).H 1 (strip1 n N).h ≤ (n : ℤ)
   · have hPostWidth : (postStrip n N).w + 1 = (strip1 n N).w := by
       have hpos : 0 < (strip2 n (strip1 n N)).w := by
         simpa [postStrip] using hpost
       simp [postStrip, strip2, hcol]
       omega
-    have hStrip1Width : (strip1 n N).w = N.w := by
-      simp [strip1, hrow]
     calc
       (postStrip n N).H (postStrip n N).w 1 =
           (strip1 n N).H ((postStrip n N).w + 1) 1 := by
