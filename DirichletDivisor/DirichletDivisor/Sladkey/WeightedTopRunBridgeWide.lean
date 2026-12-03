@@ -10,6 +10,78 @@ namespace DirichletDivisor
 namespace Sladkey
 
 /--
+A left-spine head with the extra ancestor box needed to certify its own
+post-strip height box. At a root there is no ancestor; at a non-root head
+(the right child of a branch), the parent's width box supplies the child's
+height box through `boxAt'_right_child`.
+-/
+def LeftHeadWideBoxG (n C : ℕ) (N0 : Node) : Prop :=
+  RootDataWide n N0 ∨
+    ∃ (P L0 : Node) (w0 : ℕ),
+      step n C P = .branch w0 L0 N0 ∧ OffInv n P ∧
+        0 < P.F.p ∧ 0 < P.F.q ∧ 6 ≤ P.F.D ∧
+        BoxAt n (postStrip n P)
+
+/-- Forget the stored ancestor box and recover the ordinary wide head. -/
+theorem leftHeadWideBoxG_to (n C : ℕ) (N0 : Node)
+    (h : LeftHeadWideBoxG n C N0) : LeftHeadWideG n C N0 := by
+  rcases h with hroot | ⟨P, L0, w0, hP, hI, hp, hq, hD, hBox⟩
+  · exact Or.inl hroot
+  · exact Or.inr ⟨P, L0, w0, hP, hI, hp, hq, hD⟩
+
+/-- Left wide contexts whose non-root head remembers its parent's width box. -/
+def LCtxWideBoxG (n C m : ℕ) (N : Node) : Prop :=
+  ∃ (A Rr : ℕ → Node) (w : ℕ → ℕ) (j0 : ℕ),
+    m ≤ j0 ∧ A j0 = N ∧ LeftHeadWideBoxG n C (A 0) ∧
+      (∀ j, j < j0 → step n C (A j) = .branch (w j) (A (j + 1)) (Rr j)) ∧
+      (∀ j, 1 ≤ j → j < j0 → 11 ≤ (A j).w)
+
+theorem lctxWideBoxG_to (n C m : ℕ) (N : Node)
+    (h : LCtxWideBoxG n C m N) : LCtxWideG n C m N := by
+  rcases h with ⟨A, Rr, w, j0, hm, hA, hhead, hst, hwide⟩
+  exact ⟨A, Rr, w, j0, hm, hA, leftHeadWideBoxG_to n C (A 0) hhead, hst, hwide⟩
+
+theorem lctxWideBoxG_head (n C : ℕ) (N0 : Node)
+    (h : LeftHeadWideBoxG n C N0) : LCtxWideBoxG n C 0 N0 :=
+  ⟨fun _ => N0, fun _ => N0, fun _ => 0, 0, le_rfl, rfl, h,
+    fun j hj => absurd hj (Nat.not_lt_zero _),
+    fun j h1 hj => absurd hj (by omega)⟩
+
+theorem lctxWideBoxG_mono (n C : ℕ) (N : Node) :
+    LCtxWideBoxG n C 1 N → LCtxWideBoxG n C 0 N := by
+  rintro ⟨A, Rr, w, j0, h1, h2, h3, h4, h5⟩
+  exact ⟨A, Rr, w, j0, Nat.zero_le _, h2, h3, h4, h5⟩
+
+/-- Descending to a left child preserves the stored ancestor box. -/
+theorem lctxWideBoxG_extend (n C : ℕ) (N L Rn : Node) (w : ℕ)
+    (hs : step n C N = .branch w L Rn) (hw : 11 ≤ N.w) :
+    LCtxWideBoxG n C 0 N → LCtxWideBoxG n C 1 L := by
+  rintro ⟨A, Rr, w', j0, -, hA, hhead, hst, hwide⟩
+  refine ⟨extLe A j0 L, extLt Rr j0 Rn, extLt w' j0 w,
+    j0 + 1, by omega, ?_, ?_, ?_, ?_⟩
+  · exact extLe_gt A j0 L (Nat.lt_succ_self j0)
+  · rw [extLe_le A j0 L (Nat.zero_le _)]; exact hhead
+  · intro j hj
+    by_cases hjl : j < j0
+    · rw [extLe_le A j0 L hjl.le, extLe_le A j0 L (by omega : j + 1 ≤ j0),
+        extLt_lt w' j0 w hjl, extLt_lt Rr j0 Rn hjl]
+      exact hst j hjl
+    · have hj0 : j = j0 := by omega
+      rw [extLe_le A j0 L (by omega : j ≤ j0),
+        extLe_gt A j0 L (by omega : j0 < j + 1),
+        extLt_ge w' j0 w (by omega : j0 ≤ j),
+        extLt_ge Rr j0 Rn (by omega : j0 ≤ j), hj0, hA]
+      exact hs
+  · intro j hj1 hj
+    by_cases hjl : j < j0
+    · rw [extLe_le A j0 L hjl.le]
+      exact hwide j hj1 hjl
+    · have hj0 : j = j0 := by omega
+      rw [extLe_le A j0 L (by omega : j ≤ j0), hj0, hA]
+      exact hw
+
+
+/--
 The two source-spine paths carried by the parent-aware contexts, with their
 common endpoint made explicit.  This is the combinatorial part of the
 wide-context node-data provider; the quantitative entry, box, and HKA fields
@@ -22,7 +94,7 @@ structure WeightedRunSpinePaths (n C : ℕ) (N : Node) where
   rightLength : ℕ
   leftIndex : ℕ
   rightIndex : ℕ
-  leftHead : LeftHeadWideG n C (leftNodes 0)
+  leftHead : LeftHeadWideBoxG n C (leftNodes 0)
   rightHead : RightHeadWideG n C (rightNodes 0)
   leftSpine : IsLeftSpine n leftNodes leftLength
   rightSpine : IsRightSpine n rightNodes rightLength
@@ -53,12 +125,12 @@ lemmas.
 -/
 noncomputable def weightedRunSpinePaths_of_ctxWideG
     (n C : ℕ) (N : Node)
-    (hL : LCtxWideG n C 0 N) (hR : RCtxWideG n C 0 N) :
+    (hL : LCtxWideBoxG n C 0 N) (hR : RCtxWideG n C 0 N) :
     WeightedRunSpinePaths n C N := by
   classical
   let A : ℕ → Node := Classical.choose hL
   have hL1 : ∃ (Rr : ℕ → Node) (w : ℕ → ℕ) (j : ℕ),
-      0 ≤ j ∧ A j = N ∧ LeftHeadWideG n C (A 0) ∧
+      0 ≤ j ∧ A j = N ∧ LeftHeadWideBoxG n C (A 0) ∧
         (∀ i, i < j → step n C (A i) = .branch (w i) (A (i + 1)) (Rr i)) ∧
         (∀ i, 1 ≤ i → i < j → 11 ≤ (A i).w) := Classical.choose_spec hL
   let Rr : ℕ → Node := Classical.choose hL1
@@ -74,7 +146,8 @@ noncomputable def weightedRunSpinePaths_of_ctxWideG
   let mL : ℕ := Classical.choose hL3
   have hL4 := Classical.choose_spec hL3
   rcases hL4 with ⟨hmL, hAN, hHeadL, hStepL, hWideL⟩
-  have hStartL := leftHeadWideG_spine_start n C (A 0) hHeadL
+  have hStartL := leftHeadWideG_spine_start n C (A 0)
+    (leftHeadWideBoxG_to n C (A 0) hHeadL)
   have hSL : IsLeftSpine n A mL :=
     isLeftSpine_of_chain n C mL A Rr wL hStartL.1 hStartL.2.1
       hStartL.2.2 hStepL
@@ -694,26 +767,20 @@ is a non-root right child: BoxAt' at that right child is then supplied by
 boxAt'_right_child. The right-spine head is always boxed for free when it
 is a left child.
 -/
+
 theorem weightedRunSpinePaths_boxFamilies
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
-    (hn6 : 1000000 ≤ n) (hInv : WeightedRunInvariant n N)
-    (hLeftHeadParentBox :
-      0 < P.leftLength →
-        ∀ P0 L0 w0,
-          step n C P0 = .branch w0 L0 (P.leftNodes 0) →
-            BoxAt n (postStrip n P0)) :
+    (hn6 : 1000000 ≤ n) (hInv : WeightedRunInvariant n N) :
     (∀ j, j ≤ P.leftLength →
       BoxAt' n (postStrip n (P.leftNodes j))) ∧
     (∀ j, j ≤ P.rightLength →
       BoxAt n (postStrip n (P.rightNodes j)) := by
-  have hLeftHeadBox :
-      0 < P.leftLength → BoxAt' n (postStrip n (P.leftNodes 0)) := by
-    intro hLen
-    rcases P.leftHead with hRoot | ⟨P0, L0, w0, hP, hPI, hp0, hq0, hD⟩
+  have hLeftHeadBox : BoxAt' n (postStrip n (P.leftNodes 0)) := by
+    rcases P.leftHead with hRoot | ⟨P0, L0, w0, hP, hPI, hp0, hq0, hD, hParentBox⟩
     · exact (weightedRunNodeData_of_rootDataWide n C (P.leftNodes 0) hRoot).spines.leftBoxes
         0 le_rfl
     · have hbox := boxAt'_right_child n C (by omega : 0 < n)
-        P0 L0 (P.leftNodes 0) w0 hP hp0 (hLeftHeadParentBox hLen P0 L0 w0 hP)
+        P0 L0 (P.leftNodes 0) w0 hP hp0 hParentBox
       exact (boxAt'_postStrip n (P.leftNodes 0)
         (P.leftSpine.hpos 0 (by omega))).2 hbox
   have hRightHeadBox : BoxAt n (postStrip n (P.rightNodes 0)) := by
@@ -730,11 +797,12 @@ theorem weightedRunSpinePaths_boxFamilies
         (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
     · by_cases hj0 : j = 0
       · subst j
-        exact hLeftHeadBox (by omega)
+        exact hLeftHeadBox
       · have hjlt : j < P.leftLength := by omega
         have hg : gOf n (P.leftNodes j) ≤ 0 := by
           have hAll := leftHead_g_wide n C hn6 (P.leftNodes 0)
-            (leftHeadWideG_to n C (P.leftNodes 0) P.leftHead)
+            (leftHeadWideG_to n C (P.leftNodes 0)
+              (leftHeadWideBoxG_to n C (P.leftNodes 0) P.leftHead))
             P.leftNodes P.leftSiblings P.leftWeights j rfl
             (fun i hi => P.leftStep i (lt_trans hi hjlt))
             (by
@@ -765,6 +833,94 @@ theorem weightedRunSpinePaths_boxFamilies
         exact boxAt_post_of_gw n P.rightNodes P.rightLength P.rightSpine
           j (by omega) hgw
 
+
+
+/--
+The wide certificate induction with a left context whose non-root head also
+carries its parent's post-strip width box. This box is inherited exactly at
+the branch restart to the right child; no later reconstruction from the
+endpoint paths is needed.
+-/
+theorem weightedRunCertificate_of_spineDataWideBoxG
+    (n C : ℕ) (hC : C = 10) (hn : 0 < n) :
+    ∀ (fuel : ℕ) (N : Node),
+      WeightedRunFuelBound n C fuel N →
+      (∀ M, LCtxWideBoxG n C 0 M → RCtxWideG n C 0 M →
+        WeightedRunNodeData n C M) →
+      LCtxWideBoxG n C 0 N → RCtxWideG n C 0 N →
+      WeightedRunCertificate n C (fuel + 1) N := by
+  intro fuel
+  induction fuel with
+  | zero =>
+      intro N hFuel hData hL hR
+      exact weightedRunCertificate_leaf_of_nodeData
+        n C 0 N (hData N hL hR) hn hFuel
+  | succ fuel ih =>
+      intro N hFuel hData hL hR
+      rcases hs : step n C N with ⟨kk, wk⟩ | ⟨w, L, R⟩
+      · exact weightedRunCertificate_leaf_of_nodeData
+          n C (fuel + 1) N (hData N hL hR) hn ⟨kk, wk, hs⟩
+      · simp [WeightedRunFuelBound, hs] at hFuel
+        have hInv := (hData N hL hR).invariant
+        have hLbase := lctxWideBoxG_to n C 0 N hL
+        have hD := lctxWideG_D n C 0 N hLbase
+        have hd := step_branch_dims n C N L R w hs
+        rw [hC] at hd
+        have hw11 : 11 ≤ N.w := by
+          have hpost := postStrip_w_le n N
+          omega
+        have hh11 : 11 ≤ N.h := by
+          have hpost := postStrip_h_le n N
+          omega
+        have hLctx1 := lctxWideBoxG_extend n C N L R w hs hw11 hL
+        have hRctx1 := rctxWideG_extend n C N L R w hs hh11 hR
+        have hRctxL : RCtxWideG n C 0 L :=
+          rctxWideG_head n C L
+            (Or.inr ⟨N, R, w, hs, hInv.hInv, hInv.hp, hInv.hq, hD⟩)
+        have hParentBox : BoxAt n (postStrip n N) :=
+          (weightedBoxAt_postStrip n N
+            (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+        have hLctxR : LCtxWideBoxG n C 0 R :=
+          lctxWideBoxG_head n C R
+            (Or.inr ⟨N, L, w, hs, hInv.hInv, hInv.hp, hInv.hq, hD,
+              hParentBox⟩)
+        have hLeft : WeightedRunCertificate n C (fuel + 1) L :=
+          ih L hFuel.1 hData
+            (lctxWideBoxG_mono n C L hLctx1) hRctxL
+        have hRight : WeightedRunCertificate n C (fuel + 1) R :=
+          ih R hFuel.2 hData hLctxR
+            (rctxWideG_mono n C R hRctx1)
+        exact weightedRunCertificate_branch_of_nodeData
+          n C (fuel + 1) N L R (hData N hL hR) w hs hn hLeft hRight
+
+/--
+Root-level wrapper for the box-enriched wide induction. The universal
+provider now receives the parent box as part of the left context whenever
+the current source-spine head is a non-root right child.
+-/
+theorem weightedRunCertificate_of_rootDataWide_boxSpineData
+    (n : ℕ) (N : Node) (hn : 0 < n)
+    (hRoot : RootDataWide n N)
+    (hData : ∀ M, LCtxWideBoxG n 10 0 M → RCtxWideG n 10 0 M →
+      WeightedRunNodeData n 10 M) :
+    WeightedRunCertificate n 10 (Nat.sqrt n) N := by
+  have hBudget := rootDataWide_dimension_sum_le_sqrt n N hRoot
+  have hFuel :
+      WeightedRunFuelBound n 10 (N.w + N.h + 1) N :=
+    weightedRunFuelBound_of_dimensions n 10 N
+  have hL : LCtxWideBoxG n 10 0 N :=
+    lctxWideBoxG_head n 10 N (Or.inl hRoot)
+  have hR : RCtxWideG n 10 0 N :=
+    rctxWideG_head n 10 N (Or.inl hRoot)
+  have hCert := weightedRunCertificate_of_spineDataWideBoxG
+    n 10 rfl hn (N.w + N.h + 1) N hFuel hData hL hR
+  have hCertSmall :
+      WeightedRunCertificate n 10 (N.w + N.h + 2) N := by
+    change WeightedRunCertificate n 10
+      ((N.w + N.h + 1) + 1) N
+    exact hCert
+  exact weightedRunCertificate_mono n 10
+    (N.w + N.h + 2) (Nat.sqrt n) N (by omega) hCertSmall
 
 end Sladkey
 end DirichletDivisor
