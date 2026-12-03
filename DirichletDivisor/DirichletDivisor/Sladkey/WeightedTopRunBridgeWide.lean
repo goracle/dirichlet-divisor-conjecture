@@ -506,9 +506,15 @@ theorem weightedRunInvariant_of_ctxWideG_of_wideEndpoint
   have hBoxes :=
     weightedRunSpinePaths_boxFamilies_of_wideEndpoint
       n C N P hn6 hWidth hHeight
-  exact weightedRunInvariant_of_spinePaths n C N P
-    (hBoxes.2 P.rightLength le_rfl)
-    (hBoxes.1 P.leftLength le_rfl)
+  rcases weightedRunSpinePaths_invariantCore n C N P with
+    ⟨hI, hp, hq, hw, hh⟩
+  have hBox : BoxAt n N :=
+    (weightedBoxAt_postStrip n N (Nat.succ_le_of_lt hw)).1
+      (hBoxes.2 P.rightLength le_rfl)
+  have hBox' : BoxAt' n N :=
+    (weightedBoxAt'_postStrip n N (Nat.succ_le_of_lt hh)).1
+      (hBoxes.1 P.leftLength le_rfl)
+  exact ⟨hp, hq, hI, hBox, hBox', hw, hh⟩
 
 
 /--
