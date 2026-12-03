@@ -375,3 +375,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `right_p_ge`; and left-head invariant/positivity are obtained from `step_branch_inv`
   and `step_branch_F`. This is a source-level correction only; no local build or CI run has
   verified it yet.
+
+
+- **Heartbeat refactor (ChatGPT, commit 854bda9, pending rebuild):** the user's next build
+  reached `weightedRunSpinePaths_boxFamilies` but timed out while constructing the root-head
+  post-strip boxes. The root branch had projected `spines.leftBoxes` / `spines.rightBoxes` from
+  `weightedRunNodeData_of_rootDataWide`, which forced Lean to normalize the full noncomputable
+  node-data constructor (including unrelated entry and HKA fields) merely to obtain a box.
+  The adapter now uses a small private `rootDataWide_postStrip_boxFamilies` lemma that
+  unpacks `RootDataWide` and calls `root_boxAt'` / `root_boxAt` directly, then transports
+  just those fields through `weightedBoxAt'_postStrip` / `weightedBoxAt_postStrip`.
+  Both root-head projections now use this minimal helper. No heartbeat setting was raised;
+  this refactor is source-level only and still needs the user's rebuild.
