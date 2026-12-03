@@ -3,8 +3,9 @@
 Audience: GPT (and anyone else pushing to this repo).
 Reviewed after the user's 2026-12-02 confirmation that the current main-branch state builds green,
 including the enriched source-spine box packaging and parent-box recursion from `3c21757`.
-The source refinements in `3925a87` and `1aa73c4` failed the user's subsequent build. The reported
-errors were repaired in `35bc7b4`, `2bd1d4c`, and `c8064a8`; these repairs await a fresh build.
+The source refinements in `3925a87` and `1aa73c4` initially failed the user's build. The reported
+errors were repaired in `35bc7b4`, `2bd1d4c`, and `c8064a8`; the subsequent heartbeat refactor
+was committed in `854bda9`, and the user has confirmed the build is green through `82ab512`.
 Paths are relative to
 `DirichletDivisor/DirichletDivisor/Sladkey/`.
 
@@ -377,7 +378,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   verified it yet.
 
 
-- **Heartbeat refactor (ChatGPT, commit 854bda9, pending rebuild):** the user's next build
+- **Heartbeat refactor (ChatGPT, commit 854bda9, build-confirmed by the user):** the user's next build
   reached `weightedRunSpinePaths_boxFamilies` but timed out while constructing the root-head
   post-strip boxes. The root branch had projected `spines.leftBoxes` / `spines.rightBoxes` from
   `weightedRunNodeData_of_rootDataWide`, which forced Lean to normalize the full noncomputable
@@ -385,5 +386,20 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   The adapter now uses a small private `rootDataWide_postStrip_boxFamilies` lemma that
   unpacks `RootDataWide` and calls `root_boxAt'` / `root_boxAt` directly, then transports
   just those fields through `weightedBoxAt'_postStrip` / `weightedBoxAt_postStrip`.
-  Both root-head projections now use this minimal helper. No heartbeat setting was raised;
-  this refactor is source-level only and still needs the user's rebuild.
+  Both root-head projections now use this minimal helper. No heartbeat setting was raised.
+  The user confirmed lake build green after this refactor.
+
+
+- **Branch-endpoint curvature adapters (ChatGPT, commit eee9e07, pending rebuild):**
+  Added a small wrapper around the already-used branch-dimension calculation: if the current
+  endpoint itself branches, then its original width and height are both at least 11. This closes
+  two boundary inputs in the curvature layer for the branch case:
+  (a) a one-edge left source path now gets the head's wide-left-child hypothesis from the
+  endpoint's width, so its head curvature is available whenever the left path has positive
+  length (length at least two still uses the existing interior-wide argument);
+  (b) a branching endpoint supplies the height alternative for the final right-spine edge, so
+  the right-interior curvature adapter no longer needs an external final-edge hypothesis in
+  that case. The adapters are conditional on step n 10 N being a branch. They do not solve
+  the corresponding leaf-endpoint cases or the zero-length non-root left-head curvature case,
+  and they do not yet provide the small-axis/product/cube hypotheses for HKA.
+  This commit is source-level only until the user's next build.
