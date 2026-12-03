@@ -541,13 +541,13 @@ private theorem weightedRun_postStrip_pos_of_nonempty_step
     · exact (Nat.ne_of_gt hN.hh) hh
   have hStripNe : (strip1 n N).h ≠ 0 := by
     intro hs
-    have hEq : step n C N = .leaf .empty 1 := by
+    have hEq : step n C N = Outcome.leaf LeafKind.empty 1 := by
       simp [step, hNne, hs]
     exact hnotEmpty 1 (hstep.symm.trans hEq)
   have hPostNe :
       ¬ ((postStrip n N).w = 0 ∨ (postStrip n N).h = 0) := by
     intro hp
-    have hEq : step n C N = .leaf .empty 2 := by
+    have hEq : step n C N = Outcome.leaf LeafKind.empty 2 := by
       simp [step, hNne, hStripNe, hp]
     exact hnotEmpty 2 (hstep.symm.trans hEq)
   have hW : (postStrip n N).w ≠ 0 := by
@@ -1224,7 +1224,43 @@ theorem weightedRunBranch_postStripMixedChildBoundaries_of_step
   · simpa [hChildren.2] using hP.2.2.1
   · simpa [hChildren.2] using hP.2.2.2
 
+private theorem weightedRun_postStrip_pos_of_nonempty_step_of_dimensions
+    {n C : ℕ} {N : Node}
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    {o : Outcome}
+    (hstep : step n C N = o)
+    (hnotEmpty : ∀ k, o ≠ Outcome.leaf LeafKind.empty k) :
+    0 < (postStrip n N).w ∧ 0 < (postStrip n N).h := by
+  have hNne : ¬ (N.w = 0 ∨ N.h = 0) := by
+    rintro (h | h)
+    · exact (Nat.ne_of_gt hw) h
+    · exact (Nat.ne_of_gt hh) h
+  have hStripNe : (strip1 n N).h ≠ 0 := by
+    intro hs
+    have hEq : step n C N = Outcome.leaf LeafKind.empty 1 := by
+      simp [step, hNne, hs]
+    exact hnotEmpty 1 (hstep.symm.trans hEq)
+  have hPostNe :
+      ¬ ((postStrip n N).w = 0 ∨ (postStrip n N).h = 0) := by
+    intro hp
+    have hEq : step n C N = Outcome.leaf LeafKind.empty 2 := by
+      simp [step, hNne, hStripNe, hp]
+    exact hnotEmpty 2 (hstep.symm.trans hEq)
+  have hW : (postStrip n N).w ≠ 0 := by
+    intro h
+    exact hPostNe (Or.inl h)
+  have hH : (postStrip n N).h ≠ 0 := by
+    intro h
+    exact hPostNe (Or.inr h)
+  exact ⟨Nat.pos_of_ne_zero hW, Nat.pos_of_ne_zero hH⟩
+
 /-- Reduce a nonempty leaf outcome of step to its post-strip core outcome. -/
+private theorem weightedRun_stepCore_eq_of_nonempty_leaf
+    (n C : ℕ) (N : Node) (k : LeafKind) (work : ℕ)
+    (hw : 0 < N.w) (hh : 0 < N.h)
+    (hstep : step n C N = Outcome.leaf k work)
+    (hnotEmpty : ∀ j, Outcome.leaf k work ≠ Outcome.leaf LeafKind.empty j) :
+    stepCore n C (postStrip n N) = Outcome.leaf k work := by
 private theorem weightedRun_stepCore_eq_of_nonempty_leaf
     (n C : ℕ) (N : Node) (k : LeafKind) (work : ℕ)
     (hw : 0 < N.w) (hh : 0 < N.h)
@@ -1237,13 +1273,13 @@ private theorem weightedRun_stepCore_eq_of_nonempty_leaf
     · exact (Nat.ne_of_gt hh) h
   have hStripNe : (strip1 n N).h ≠ 0 := by
     intro hs
-    have hEq : step n C N = .leaf .empty 1 := by
+    have hEq : step n C N = Outcome.leaf LeafKind.empty 1 := by
       simp [step, hNne, hs]
     exact (hnotEmpty 1) (hstep.symm.trans hEq)
   have hPostNe :
       ¬ ((postStrip n N).w = 0 ∨ (postStrip n N).h = 0) := by
     intro hp
-    have hEq : step n C N = .leaf .empty 2 := by
+    have hEq : step n C N = Outcome.leaf LeafKind.empty 2 := by
       simp [step, hNne, hStripNe, hp]
     exact (hnotEmpty 2) (hstep.symm.trans hEq)
   simpa [step, hNne, hStripNe, hPostNe] using hstep
