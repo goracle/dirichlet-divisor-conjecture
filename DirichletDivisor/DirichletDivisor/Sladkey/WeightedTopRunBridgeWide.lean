@@ -759,6 +759,35 @@ theorem weightedTopSquareRootState_activeNode_eq_rootLoop
 
 
 /--
+Extract only the two root box fields needed by the spine-path adapter.
+Do not build the full `WeightedRunNodeData` here: that structure also
+contains the entry and HKA certificates, and projecting its box fields makes
+Lean normalize the entire noncomputable root-data constructor.
+-/
+private theorem rootDataWide_postStrip_boxFamilies
+    (n : ℕ) (N0 : Node) (hRoot : RootDataWide n N0) :
+    BoxAt' n (postStrip n N0) ∧ BoxAt n (postStrip n N0) := by
+  rcases hRoot with
+    ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs, ht, ht3, hst,
+      hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
+  have hHeight : 1 ≤ N0.h := by
+    rw [hN]
+    simpa [mkRoot] using hh0
+  have hWidth : 1 ≤ N0.w := by
+    rw [hN]
+    simpa [mkRoot] using hw0
+  have hBox' : BoxAt' n N0 := by
+    rw [hN]
+    exact root_boxAt' n s w0 h c1 c2 Y5 X2 Y2 hs hsn hY5 hH hC2
+  have hBox : BoxAt n N0 := by
+    rw [hN]
+    exact root_boxAt n s w0 h c1 c2 Y5 X2 Y2 hs hsn
+      hX2 hX2pos hY2 hC1 hW
+  exact
+    ⟨(weightedBoxAt'_postStrip n N0 hHeight).2 hBox',
+      (weightedBoxAt_postStrip n N0 hWidth).2 hBox⟩
+
+/--
 The paired path object retains the exact sibling/weight sequences from the
 wide contexts. This lets us reuse the two wide-head lineage theorems to build
 post-strip boxes along the interiors of both source spines.
@@ -778,16 +807,14 @@ theorem weightedRunSpinePaths_boxFamilies
       BoxAt n (postStrip n (P.rightNodes j))) := by
   have hLeftHeadBox : BoxAt' n (postStrip n (P.leftNodes 0)) := by
     rcases P.leftHead with hRoot | ⟨P0, L0, w0, hP, hPI, hp0, hq0, hD, hParentBox⟩
-    · exact (weightedRunNodeData_of_rootDataWide n C (P.leftNodes 0) hRoot).spines.leftBoxes
-        0 le_rfl
+    · exact (rootDataWide_postStrip_boxFamilies n (P.leftNodes 0) hRoot).1
     · have hbox := boxAt'_right_child n C (by omega : 0 < n)
         P0 L0 (P.leftNodes 0) w0 hP hp0 hParentBox
       exact (boxAt'_postStrip n (P.leftNodes 0)
         (P.leftSpine.hpos 0 (by omega))).2 hbox
   have hRightHeadBox : BoxAt n (postStrip n (P.rightNodes 0)) := by
     rcases P.rightHead with hRoot | ⟨P0, R0, w0, hP, hPI, hp0, hq0, hD⟩
-    · exact (weightedRunNodeData_of_rootDataWide n C (P.rightNodes 0) hRoot).spines.rightBoxes
-        0 le_rfl
+    · exact (rootDataWide_postStrip_boxFamilies n (P.rightNodes 0) hRoot).2
     · exact (boxAt_left_child n C P0 (P.rightNodes 0) R0 w0 hP).2
   constructor
   · intro j hj
