@@ -754,9 +754,13 @@ private theorem weighted_upper_root_excluded_of_topOutside
   have hcomp :
       (K * t - 2 * p * sTop) ^ 2 - (t ^ 2 - 4 * p * n) =
         4 * p * (n - (K * t * sTop - q * t ^ 2 - p * sTop ^ 2)) := by
-    have hK : K ^ 2 - 1 = 4 * p * q := by nlinarith [hKsq]
-    rw [hK]
-    ring
+    calc
+      (K * t - 2 * p * sTop) ^ 2 - (t ^ 2 - 4 * p * n) =
+          (K ^ 2 - 1) * t ^ 2 - 4 * p * K * t * sTop +
+            4 * p ^ 2 * sTop ^ 2 + 4 * p * n := by ring
+      _ = 4 * p * (n - (K * t * sTop - q * t ^ 2 - p * sTop ^ 2)) := by
+        rw [show K ^ 2 - 1 = 4 * p * q by nlinarith [hKsq]]
+        ring
   have hprod :
       4 * p * (n - (K * t * sTop - q * t ^ 2 - p * sTop ^ 2)) < 0 := by
     apply mul_neg_of_pos_of_neg
