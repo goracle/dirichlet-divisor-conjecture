@@ -256,7 +256,7 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   supply the entry, HKA, and box fields of `WeightedRunSpineData` for arbitrary paired wide
   contexts. `SurvLeftEntryWide.lean` and `SurvRightEntryWide.lean` construct shifted source
   spines with exact `4/5` depth and `39/250` K bounds, but they require endpoint smallness
-  `m(M) ≤ c t` and `D(M) ≤ 9 c t), with `c ≤ 1/10000`. Arbitrary `LCtxWideG` /
+  `m(M) ≤ c t` and `D(M) ≤ 9 c t, with `c ≤ 1/10000`. Arbitrary `LCtxWideG` /
   `RCtxWideG` contexts do not include these endpoint inequalities. The new `5/12) HKA API
   removes the stricter parent-curvature requirement, but still needs the small initial axis,
   product lower bound, and opposite-axis initial cube bound.
@@ -297,12 +297,11 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 
 - Latest confirmed build: the user reported `lake build` green after commit `b759d15`
   (Allow five-twelfths curvature in spine survival HKA). This confirms the paired paths,
-  (5/12) geometry/HKA compatibility, and the exact (4/5) depth estimates. The newer source
-  spine box-family helper in commit `9967774` is not yet build-confirmed. No general
+  (5/12) geometry/HKA compatibility, and the exact (4/5) depth estimates. The source-spine box-family helper in commit `3c21757` is not yet build-confirmed. No general
   `WeightedRunSpineData` provider exists. WP3 is complete; WP2 remains conditional on selected
   outside-corner inequalities.
 
-- **Source-spine box-family packaging (ChatGPT, commit `9967774`, pending build):**
+- **Source-spine box-family packaging (ChatGPT, commits `9967774` and `3c21757`, pending build):**
   `WeightedRunSpinePaths` now preserves the context sibling arrays, branch weights, step
   equations, and interior-wide facts, plus the fact that its selected endpoint index is the
   path length. The new `weightedRunSpinePaths_boxFamilies` theorem proves both post-strip box
@@ -310,5 +309,25 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   handles root heads using `weightedRunNodeData_of_rootDataWide`, non-root right-child heads
   using `boxAt'_right_child`, non-root left-child heads using the free `boxAt_left_child`
   theorem, and every interior path node using `leftHead_g_wide` / `rightHead_gw_wide`.
-  This is a box-layer adapter, not yet the universal provider. Awaiting the user's next build.
+  This is a box-layer adapter, not yet the universal provider. Commit `3c21757` removes
+  the helper's external parent-box premise by introducing `LeftHeadWideBoxG` /
+  `LCtxWideBoxG`: a non-root left-spine head now carries its parent's post-strip `BoxAt`.
+  A new certificate-induction variant, `weightedRunCertificate_of_spineDataWideBoxG`,
+  transports this proof down the tree. When restarting the left context at a branch's right
+  child, it obtains the required parent box directly from the current node invariant. The
+  matching root wrapper is `weightedRunCertificate_of_rootDataWide_boxSpineData`. This
+  fully packages the box inheritance mechanism, conditional only on the still-missing
+  quantitative `WeightedRunNodeData` provider. The additions in `3c21757` await the user's
+  next build.
+
+- **Parent-box inheritance through recursive restarts (ChatGPT, commit `3c21757`, pending build):**
+  The non-root left-head box premise is now carried in `LeftHeadWideBoxG` and
+  `LCtxWideBoxG`. The new `weightedRunCertificate_of_spineDataWideBoxG` induction keeps this
+  evidence when extending a left context and, at each branch, constructs the right child's new
+  left-head context with `BoxAt n (postStrip n parent)` obtained from the current node's
+  `WeightedRunInvariant.hBox`. The paired path extractor now accepts the enriched context,
+  and `weightedRunSpinePaths_boxFamilies` no longer has an external parent-box argument.
+  The corresponding root wrapper is `weightedRunCertificate_of_rootDataWide_boxSpineData`.
+  This closes the box-inheritance subproblem at the recursion-framework level; it does not
+  resolve the small-axis/product/cube inputs needed for the K/depth estimates.
 
