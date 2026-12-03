@@ -503,3 +503,29 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   Remaining WP2: node-level instantiation of both integer dispatchers
   (`a = X₅`, `b = X₂`, strip-fire cases ↔ `f(1)`, `g(1)`), then call
   `rootLoop_tail_weightedRunCertificate_of_terminalCorners`.
+
+- **Inherited mixed-boundary certificate route (ChatGPT, commits `300ab2f`,
+  `3ca416d`, `25db3ce`, `d7ed8d9`, `914c8a0`, `5f7b8bd`,
+  `b2444fc`, and `3bed2a9`; pending rebuild):** Added
+  `weightedLeftChild_rightmostColumnOutside`, which excludes the last interior
+  column of a left child using only `Vfloor(u4)=v4`; this does not require the
+  strict adjacent-floor drop `v5 < v4). Added mixed terminal/fallback certificate
+  constructors accepting either an inside corner or a full outside edge on each
+  side, and a branch-cover propagation theorem that gives the left child a full
+  top edge plus its inside right corner, while giving the right child both full
+  outside edges. Added a leaf constructor from inherited mixed boundaries.
+  In `WeightedTopRunBridgeWide.lean`, added a wide-endpoint invariant builder
+  from the two source contexts using only the lineage `g≤0` and `g_w≤0`
+  estimates, and a fallback-leaf adapter that avoids descendant HKA data.
+  **This is partial progress, not yet the universal provider:** the recursive
+  induction has not yet been rewritten to transport the parent mixed-boundary
+  package into its children, and terminal/branch leaves still need corresponding
+  adapters. No proof of the remaining HKA endpoint estimates is claimed.
+
+- **Compiler feedback / correction (user + ChatGPT, commit `a23ff1b`, 2026-12-02):**
+  The user reported missing `terminalMixed` and `fallbackMixed` alternatives in
+  `weightedRunCertificate_mono`. Both cases have now been added, preserving the
+  same inherited boundary witnesses while increasing fuel. The corresponding
+  `weightedRun_eq_regionSpec_of_certificate` induction already has cases for
+  both constructors. Rebuild pending; the prior green build predates the mixed
+  boundary additions and does not cover them.
