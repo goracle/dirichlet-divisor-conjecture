@@ -70,7 +70,11 @@ theorem left_hKA_late_cross (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsLeftSp
         have h2' : ((N k).F.q : ℝ) ≤ ((N (k + j)).F.q : ℝ) := by exact_mod_cast h2
         have hp0' : (0 : ℝ) ≤ ((N k).F.p : ℝ) := Nat.cast_nonneg _
         nlinarith [mul_le_mul_of_nonneg_left h2' hp0'])
-      (fun j hj => hq3 (k + j) (by omega))).1
+      (fun j hj => by
+        have h := hq3 (k + j) (by omega)
+        have hnR : (0 : ℝ) < (n : ℝ) := by rw [ht3]; positivity
+        change ((N (k + j)).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)
+        nlinarith [h, hnR])).1
     exact this
   have hK : ∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
@@ -147,7 +151,11 @@ theorem right_hKA_late_cross (n : ℕ) (N : ℕ → Node) {m : ℕ} (S : IsRight
         have h2' : ((N k).F.p : ℝ) ≤ ((N (k + j)).F.p : ℝ) := by exact_mod_cast h2
         have hq0' : (0 : ℝ) ≤ ((N k).F.q : ℝ) := Nat.cast_nonneg _
         nlinarith [mul_le_mul_of_nonneg_left h2' hq0'])
-      (fun j hj => hp3 (k + j) (by omega))).1
+      (fun j hj => by
+        have h := hp3 (k + j) (by omega)
+        have hnR : (0 : ℝ) < (n : ℝ) := by rw [ht3]; positivity
+        change ((N (k + j)).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)
+        nlinarith [h, hnR])).1
     exact this
   have hK : ∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤ 39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
