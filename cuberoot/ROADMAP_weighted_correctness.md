@@ -1602,3 +1602,28 @@ no new Lean theorem has been claimed or added in this investigation.
   `weightedRunSelectedSpineData_of_branchEndpointChildSurvival` into
   `weightedRunCertificate_of_spineDataWideBoxG`. Global `hstep` is not
   yet discharged.
+
+### Head-context reduction after child-survival HKA (pending build, 2026-12-03)
+
+- The current `WeightedRunSpinePaths` head data has a simple dichotomy.
+  `P.leftHead` is either a `RootDataWide` root or a right child of a recorded
+  parent with `OffInv`, positive Farey coordinates, `D ≥ 6`, and a parent
+  post-strip box. `P.rightHead` is either a root or a left child of a recorded
+  parent with the corresponding invariant, positivity, and `D ≥ 6` data.
+- For a non-root left-spine head (a right child), the existing
+  `right_parent_curvature_of_wide_child` gives the needed `5/12` parent
+  curvature when the head's own branch has a wide-child alternative;
+  `rightStart_weightedEntryBounds` then gives its epsilon and offset.
+- For a non-root right-spine head (a left child),
+  `left_child_curvature_of_branch` supplies the `2/5` (hence `5/12`)
+  parent curvature, and `leftStart_weightedEntryBounds` supplies epsilon
+  and offset.
+- Thus epsilon/offset at non-root heads have existing proof routes. The
+  residual zero-length quantitative inputs are the small coordinate
+  (`p_head ≤ t/10000` on the left, `q_head ≤ t/10000` on the right),
+  the entry product `≥ 50`, and the left-side wide-child alternative.
+  Root heads have their own root-start equations and should be treated
+  separately rather than forcing the generic child-entry bounds.
+- No additional source change is made in this section. The new child-survival
+  HKA source revision remains `d4165bc`; the latest repository head is
+  `7f55f9b` (roadmap only). Build is still pending.
