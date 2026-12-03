@@ -1368,3 +1368,35 @@ lemma to prove is therefore an endpoint/branch-triggered HKA entry theorem
 that obtains the needed small-scale margin from the actual branch geometry,
 separately handling root heads and parent-child heads. This is still WP1;
 no new Lean theorem has been claimed or added in this investigation.
+
+### WP1 selected-spine interface reduction (pending build, 2026-12-03)
+
+- Source revisions `c8d14d7` and `39fc8ed` refactor
+  `weightedRunCertificate_of_spineDataWideBoxG` to use the new
+  `WeightedRunSelectedSpineData` instead of requiring the entire
+  `WeightedRunNodeData` at every strip-firing branch.
+- The package is outcome-sensitive: left-spine HKA is required only under
+  the column-strip predicate
+  `(strip1 n N).H 1 (strip1 n N).h ≤ n`; right-spine HKA is required only
+  under the row-strip predicate `N.H N.w 1 ≤ n`. The no-strip branch
+  requires neither HKA package.
+- The induction now computes `WeightedRunInvariant` from the contexts,
+  reconstructs the post-strip box families, obtains the top and right
+  outside-corner inequalities from the corresponding one-sided spine
+  theorem (or the no-strip corner lemma), and feeds both corners directly
+  to the child-boundary constructors. The old repeated full-node-data
+  boundary builders are no longer used in this induction.
+- The parent branch certificate is now assembled through
+  `weightedRunCertificate_branch_of_selectedSpines`, whose API has exactly
+  these side-conditional HKA hypotheses. The root wrapper was updated to
+  the same package; root leaves still use `RootDataWide` directly.
+- This is an interface/proof-structure reduction, not yet a closure of WP1:
+  the selected package still needs to be constructed from a branch endpoint's
+  two wide contexts and the relevant strip trigger. In particular, the
+  small head-coordinate and entry-product hypotheses of
+  `weightedRunSpinePaths_branchEndpointLeftHKA` /
+  `weightedRunSpinePaths_branchEndpointRightHKA` remain to be derived from
+  the active head-root geometry.
+- Exact latest source: `39fc8ed7e50ec668ce637028f2cbd5f155270c82`
+  (after comment-only follow-up commit below). Build status pending; no
+  compilation claim is made for this revision.
