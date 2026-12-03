@@ -662,3 +662,15 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   `left_hKA_entry_cross_survival_five_twelfths` and its right-spine mirror.
   It does not yet construct the HKA entry estimates or the universal
   `WeightedRunNodeData` provider. Build confirmation is pending.
+
+### WP1 branch-endpoint geometry build-confirmed (2026-12-02)
+
+- The user reports `lake build` green after source commit `7ab2e00`.
+  Therefore `weightedRunSpinePaths_branchEndpointGeometry` is
+  build-confirmed: both post-strip box families and the strict-parent
+  `5/12)-curvature bounds on the two source spines compile at genuine
+  branch endpoints.
+- Next: turn this geometric package plus the existing root/right-child entry
+  estimates into quantitative HKA survival data for branch endpoints. The
+  remaining issue is the head-entry route for a left source spine whose
+  head is a non-root right child, and the corresponding right-spine case.
