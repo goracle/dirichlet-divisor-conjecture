@@ -2187,7 +2187,11 @@ theorem weightedRunCertificate_branch_of_selectedSpines
   · have hGeom :=
       weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds
         n N NL NR mL mR jL jR SL SR hNL hjL hNR hjR
-        eL gL eR gwR hBoxLPost hBoxRPost hLeftHKA hLeftDepth hRightHKA hRightDepth
+        eL gL eR gwR hBoxLPost hBoxRPost
+        (fun hFire => (hLeftHKA hFire).1)
+        (fun hFire => (hLeftHKA hFire).2)
+        (fun hFire => (hRightHKA hFire).1)
+        (fun hFire => (hRightHKA hFire).2)
         u4 v4 v5 hu4 hv4 hv5 hv6h hu7w hu4raw hV4 hV5 hn
     exact WeightedRunCertificate.branch L R hInv ⟨k, hstep⟩
       u4 v4 v5 hu4raw hV4 hV5 hGeom hLeft hRight
