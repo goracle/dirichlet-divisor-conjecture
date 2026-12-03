@@ -3112,8 +3112,20 @@ the old entry inequalities.
 -/
 theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
-    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (t : ℝ) (hC : C = 10) (hn : 0 < n)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
+    (hLeftWideChild0 : P.leftLength = 0 →
+      ∀ k L R, step n 10 N = .branch k L R →
+        (11 ≤ L.w ∨ 11 ≤ R.h))
+    (hLeftP : ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
+    (hLeftProduct :
+      50 ≤ ((P.leftNodes 0).F.p : ℝ) * ((P.leftNodes 0).F.q : ℝ))
+    (hRightQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
+    (hRightProduct :
+      50 ≤ ((P.rightNodes 0).F.q : ℝ) * ((P.rightNodes 0).F.p : ℝ))
     (hLeftEps : eps1 n (P.leftNodes 0) ≤ 13 / 2)
     (hLeftOffset : -3 < gOf n (P.leftNodes 0))
     (hRightEps : eps2 n (P.rightNodes 0) ≤ 13 / 2)
@@ -3121,7 +3133,8 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival
     WeightedRunSelectedSpineData n C N P := by
   have hHKA :=
     weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
-      n C N P hC hn6 hBranch
+      n C N P t hC hn ht ht3 hn6 hBig hBranch
+      hLeftWideChild0 hLeftP hLeftProduct hRightQ hRightProduct
   exact
     { leftEps := hLeftEps
       leftOffset := hLeftOffset
