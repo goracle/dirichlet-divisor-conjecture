@@ -1158,37 +1158,6 @@ theorem weightedRunSpinePaths_leftHeadCurvature_of_branch
         (P.leftNodes 0) (P.leftNodes 1) (P.leftSiblings 0)
         w0 (P.leftWeights 0) hPP' hCurrent' hInvHead hpHead hn6 hWide
 
-/--
-If the current endpoint branches, its height supplies the terminal-edge
-alternative in the right-spine curvature argument. Thus a right source
-path needs an external final-edge width hypothesis only when its endpoint
-is a leaf.
--/
-theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch
-    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
-    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
-    (hBoxes : ∀ j, j ≤ P.rightLength →
-      BoxAt n (postStrip n (P.rightNodes j)))
-    (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
-    ∀ j, 1 ≤ j → j < P.rightLength →
-      ((P.rightNodes j).F.D : ℝ) ≤
-        (5 / 12 : ℝ) * Real.sqrt
-          ((n : ℝ) / (P.rightNodes j).F.D) := by
-  have hEnd : P.rightNodes P.rightLength = N := by
-    rw [← P.rightIndex_eq_length]
-    exact P.rightNode_eq
-  rcases hBranch with ⟨k, L, R, hNBranch⟩
-  have hEndWide : 11 ≤ (P.rightNodes P.rightLength).h := by
-    rw [hEnd]
-    exact (weightedRunSpinePaths_branchNode_dims n N L R k hNBranch).2
-  have hLast : 1 < P.rightLength →
-      (11 ≤ (P.rightSiblings (P.rightLength - 1)).w ∨
-        11 ≤ (P.rightNodes P.rightLength).h) := by
-    intro _
-    exact Or.inr hEndWide
-  exact weightedRunSpinePaths_rightInteriorCurvature_of_lastWide
-    n C N P hC hBig hBoxes hLast
-
 /-- The right-spine interior adapter needs a wide child only at its final
 edge: all earlier edges have an interior-wide right child by construction. -/
 theorem weightedRunSpinePaths_rightInteriorCurvature_of_lastWide
@@ -1220,6 +1189,39 @@ theorem weightedRunSpinePaths_rightInteriorCurvature_of_lastWide
         exact Or.inr hEndpoint
   exact weightedRunSpinePaths_rightInteriorCurvature
     n C N P hC hBig hBoxes hWide
+
+/--
+If the current endpoint branches, its height supplies the terminal-edge
+alternative in the right-spine curvature argument. Thus a right source
+path needs an external final-edge width hypothesis only when its endpoint
+is a leaf.
+-/
+theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBoxes : ∀ j, j ≤ P.rightLength →
+      BoxAt n (postStrip n (P.rightNodes j)))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
+    ∀ j, 1 ≤ j → j < P.rightLength →
+      ((P.rightNodes j).F.D : ℝ) ≤
+        (5 / 12 : ℝ) * Real.sqrt
+          ((n : ℝ) / (P.rightNodes j).F.D) := by
+  have hEnd : P.rightNodes P.rightLength = N := by
+    rw [← P.rightIndex_eq_length]
+    exact P.rightNode_eq
+  rcases hBranch with ⟨k, L, R, hNBranch⟩
+  have hEndWide : 11 ≤ (P.rightNodes P.rightLength).h := by
+    rw [hEnd]
+    exact (weightedRunSpinePaths_branchNode_dims n N L R k hNBranch).2
+  have hLast : 1 < P.rightLength →
+      (11 ≤ (P.rightSiblings (P.rightLength - 1)).w ∨
+        11 ≤ (P.rightNodes P.rightLength).h) := by
+    intro _
+    exact Or.inr hEndWide
+  exact weightedRunSpinePaths_rightInteriorCurvature_of_lastWide
+    n C N P hC hBig hBoxes hLast
+
+
 
 
 end Sladkey
