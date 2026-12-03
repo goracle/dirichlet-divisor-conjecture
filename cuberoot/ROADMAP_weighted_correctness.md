@@ -457,3 +457,8 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   needed only in the `.terminal` branch, then prove T1–T3 from the floor
   definitions of `X₂, Y₂, X₅, Y₅` and the tail range `t/11 < s+1 ≤ rootLoopLastRoot+1`.
 >>>>>>> 7c0720d (Auto commit.)
+
+- **Build confirmation (user, 2026-12-02):** the user reports `lake build` is green after
+  commits `cc41252` and `a624b13`. This confirms the endpoint-wide factoring and the fallback
+  endpoint dimension/curvature adapters. The terminal-endpoint and HKA obligations below remain
+  open.
