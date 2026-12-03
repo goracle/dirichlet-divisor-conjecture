@@ -565,3 +565,13 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   parent-propagated boundary evidence through the recursive certificate
   induction and close the terminal/branch cases without the universal HKA
   provider.
+
+- **Wide-bridge namespace cleanup (ChatGPT, commit `cbcc169`, pending rebuild):**
+  Removed the accidental second `namespace DirichletDivisor / namespace Sladkey`
+  opening in `WeightedTopRunBridgeWide.lean`, so the root-tail and later
+  source-spine declarations now live in the intended
+  `DirichletDivisor.Sladkey` namespace. Removed the duplicate private
+  `rootDataWide_postStrip_boxFamilies` proof and reused the earlier minimal
+  root-box projection. This also addresses the duplicate-namespace linter
+  warnings previously reported around the root-tail and WP3 declarations.
+  No theorem assumptions or proof content were changed; rebuild pending.
