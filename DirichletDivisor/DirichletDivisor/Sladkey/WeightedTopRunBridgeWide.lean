@@ -698,19 +698,22 @@ theorem weightedRunSpinePaths_boxFamilies
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
     (hn6 : 1000000 ≤ n) (hInv : WeightedRunInvariant n N)
     (hLeftHeadParentBox :
-      ∀ P0 L0 w0,
-        step n C P0 = .branch w0 L0 (P.leftNodes 0) →
-          BoxAt n (postStrip n P0)) :
+      0 < P.leftLength →
+        ∀ P0 L0 w0,
+          step n C P0 = .branch w0 L0 (P.leftNodes 0) →
+            BoxAt n (postStrip n P0)) :
     (∀ j, j ≤ P.leftLength →
       BoxAt' n (postStrip n (P.leftNodes j))) ∧
     (∀ j, j ≤ P.rightLength →
       BoxAt n (postStrip n (P.rightNodes j)) := by
-  have hLeftHeadBox : BoxAt' n (postStrip n (P.leftNodes 0)) := by
+  have hLeftHeadBox :
+      0 < P.leftLength → BoxAt' n (postStrip n (P.leftNodes 0)) := by
+    intro hLen
     rcases P.leftHead with hRoot | ⟨P0, L0, w0, hP, hPI, hp0, hq0, hD⟩
     · exact (weightedRunNodeData_of_rootDataWide n C (P.leftNodes 0) hRoot).spines.leftBoxes
         0 le_rfl
-    · have hbox := boxAt'_right_child n C P0 L0 (P.leftNodes 0) w0 hP
-        (by omega : 0 < n) hp0 (hLeftHeadParentBox P0 L0 w0 hP)
+    · have hbox := boxAt'_right_child n C (by omega : 0 < n)
+        P0 L0 (P.leftNodes 0) w0 hP hp0 (hLeftHeadParentBox hLen P0 L0 w0 hP)
       exact (boxAt'_postStrip n (P.leftNodes 0)
         (P.leftSpine.hpos 0 (by omega))).2 hbox
   have hRightHeadBox : BoxAt n (postStrip n (P.rightNodes 0)) := by
@@ -720,14 +723,14 @@ theorem weightedRunSpinePaths_boxFamilies
     · exact (boxAt_left_child n C P0 (P.rightNodes 0) R0 w0 hP).2
   constructor
   · intro j hj
-    by_cases hj0 : j = 0
+    by_cases hjend : j = P.leftLength
     · subst j
-      exact hLeftHeadBox
-    · by_cases hjend : j = P.leftLength
+      rw [← P.leftIndex_eq_length, P.leftNode_eq]
+      exact (weightedBoxAt'_postStrip n N
+        (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+    · by_cases hj0 : j = 0
       · subst j
-        rw [← P.leftIndex_eq_length, P.leftNode_eq]
-        exact (weightedBoxAt'_postStrip n N
-          (Nat.succ_le_of_lt hInv.hh)).2 hInv.hBox'
+        exact hLeftHeadBox (by omega)
       · have hjlt : j < P.leftLength := by omega
         have hg : gOf n (P.leftNodes j) ≤ 0 := by
           have hAll := leftHead_g_wide n C hn6 (P.leftNodes 0)
@@ -741,14 +744,14 @@ theorem weightedRunSpinePaths_boxFamilies
         exact boxAt'_post_of_g n (P.leftNodes j)
           (P.leftSpine.hp j hj) (P.leftSpine.hpos j hj) hg
   · intro j hj
-    by_cases hj0 : j = 0
+    by_cases hjend : j = P.rightLength
     · subst j
-      exact hRightHeadBox
-    · by_cases hjend : j = P.rightLength
+      rw [← P.rightIndex_eq_length, P.rightNode_eq]
+      exact (weightedBoxAt_postStrip n N
+        (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+    · by_cases hj0 : j = 0
       · subst j
-        rw [← P.rightIndex_eq_length, P.rightNode_eq]
-        exact (weightedBoxAt_postStrip n N
-          (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
+        exact hRightHeadBox
       · have hjlt : j < P.rightLength := by omega
         have hgw : gwOf n (P.rightNodes j) ≤ 0 := by
           have hAll := rightHead_gw_wide n C hn6 (P.rightNodes 0)
