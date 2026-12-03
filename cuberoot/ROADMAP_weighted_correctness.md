@@ -1684,3 +1684,25 @@ no new Lean theorem has been claimed or added in this investigation.
   (hybrid HKA interface) and
   `8cad2f53b25d9c0a2f4d030b0503a40a60d25bca` (selected-data adapter).
   Rebuild at the current head; no compilation claim is made.
+### Build diagnostics: branch-survival HKA proof repairs (pending rebuild, 2026-12-03)
+
+- The user's build at `19d1951` reported local Farey coercion mismatches,
+  un-applied `Farey.leftChild_*` / `rightChild_*` identities, endpoint
+  `K_sq` rewrite mismatches, strict-positivity goals in the depth argument,
+  and a missing `leftLength = 0` lambda in the zero-length left endpoint call.
+- Fixed the local positivity arguments by explicitly simplifying the spine
+  positivity facts against the local `hF` Farey value, and by deriving the
+  real head-coordinate positivity facts with `exact_mod_cast` from the
+  corresponding spine invariants.
+- Applied the child Farey identities to the actual parent Farey argument.
+  In the left endpoint square identity only `q` is rewritten (the endpoint
+  `p` is intentionally retained); in the right endpoint identity only `p`
+  is rewritten, followed by commutativity normalization.
+- Passed `hLeftWideChild0` itself to the zero-length left HKA helper,
+  preserving its required `P.leftLength = 0 → ...` type instead of applying
+  it prematurely to `hZero`.
+- Source commit: `4785a7fe831132483bd4ffbe47029020d9575b88`.
+  Source blob: `ad2c463d02928cffe9dbf5d12af858c56015f00f`.
+  No push-triggered GitHub Actions run or status check is configured for this
+  commit. Rebuild locally at the current main head; compilation is not yet
+  confirmed.
