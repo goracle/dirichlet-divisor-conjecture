@@ -1544,3 +1544,21 @@ no new Lean theorem has been claimed or added in this investigation.
 - Exact source commit: `3ac40ea5787e2c1dd86b9a7e7dcd064edf1e8df0`
   (`3ac40ea`). Rebuild at the current main head; compilation is not yet
   confirmed.
+
+
+### Green build confirmation: fire-conditional node-data adapter (user, 2026-12-03)
+
+- The user confirms `lake build` is green after source commit
+  `3ac40ea5787e2c1dd86b9a7e7dcd064edf1e8df0` and roadmap follow-up
+  `9f96aaf673b96383048f0dcf7acfe2ecac904017`.
+- This closes the outstanding compilation check for the survival child-index
+  fix, the geometry declaration-order/API migration, the run-certificate
+  caller migration, and the unconditional-to-conditional selected node-data
+  adapter.
+- The two later commits `5ed55f7` and `4ab674e` touch only
+  `cuberoot/cheby_kmax.py`; they do not change Lean source. The current
+  main head at this review is `4ab674e4aa3a4d350ab64369150a64a4f4a67fff`.
+- The next mathematical task remains WP1: derive the actual small-axis /
+  entry-product / cube conditions needed for HKA on active branch spines,
+  then assemble the branch-endpoint provider. The adapter refactors do not
+  themselves prove those inequalities or discharge global `hstep`.
