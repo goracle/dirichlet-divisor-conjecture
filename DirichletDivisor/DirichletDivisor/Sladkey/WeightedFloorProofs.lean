@@ -727,5 +727,332 @@ theorem weightedUfloor_bound_of_rightOutside
   exact (not_le_of_gt hOut) hUnder
 
 
+
+
+/--
+An excluded top boundary selects the lower-root branch of the quadratic
+without requiring the vertical span box. The top point itself lies strictly
+between the two roots, so every smaller vertical coordinate is below the
+upper root as well.
+-/
+private theorem weighted_upper_root_excluded_of_topOutside
+    (p q K n t0 t sTop s : ℝ)
+    (hp : 0 < p)
+    (ht0 : 0 < t0) (ht0t : t0 ≤ t)
+    (hs : 0 ≤ s) (hss : s ≤ sTop)
+    (hoff : 4 * p * n < t0 ^ 2)
+    (hKsq : K ^ 2 = 4 * p * q + 1)
+    (hTop : n < K * t * sTop - q * t ^ 2 - p * sTop ^ 2) :
+    0 ≤ t ^ 2 - 4 * p * n ∧
+      2 * p * s < K * t + Real.sqrt (t ^ 2 - 4 * p * n) := by
+  have ht0le : 0 ≤ t0 := le_of_lt ht0
+  have htle : 0 ≤ t := le_trans ht0le ht0t
+  have htSq : t0 ^ 2 ≤ t ^ 2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr ht0t) (add_nonneg ht0le htle)]
+  have hdisc : 0 ≤ t ^ 2 - 4 * p * n := by
+    nlinarith
+  have hcomp :
+      (K * t - 2 * p * sTop) ^ 2 - (t ^ 2 - 4 * p * n) =
+        4 * p * (n - (K * t * sTop - q * t ^ 2 - p * sTop ^ 2)) := by
+    have hK : K ^ 2 - 1 = 4 * p * q := by nlinarith [hKsq]
+    rw [hK]
+    ring
+  have hprod :
+      4 * p * (n - (K * t * sTop - q * t ^ 2 - p * sTop ^ 2)) < 0 := by
+    apply mul_neg_of_pos_of_neg
+    · positivity
+    · linarith
+  have hdiff :
+      (K * t - 2 * p * sTop) ^ 2 - (t ^ 2 - 4 * p * n) < 0 := by
+    rw [hcomp]
+    exact hprod
+  have hneg :
+      (K * t - 2 * p * sTop) ^ 2 < t ^ 2 - 4 * p * n := by
+    linarith
+  have hsqrtSq :
+      (Real.sqrt (t ^ 2 - 4 * p * n)) ^ 2 = t ^ 2 - 4 * p * n :=
+    Real.sq_sqrt hdisc
+  have hsqrtNonneg : 0 ≤ Real.sqrt (t ^ 2 - 4 * p * n) :=
+    Real.sqrt_nonneg _
+  have hleft :
+      -Real.sqrt (t ^ 2 - 4 * p * n) < K * t - 2 * p * sTop := by
+    by_contra hbad
+    have hle : K * t - 2 * p * sTop ≤
+        -Real.sqrt (t ^ 2 - 4 * p * n) := le_of_not_gt hbad
+    have hmul :
+        0 ≤ (-(K * t - 2 * p * sTop) -
+          Real.sqrt (t ^ 2 - 4 * p * n)) *
+          (-(K * t - 2 * p * sTop) +
+          Real.sqrt (t ^ 2 - 4 * p * n)) := by
+      apply mul_nonneg <;> linarith
+    nlinarith [hmul, hneg, hsqrtSq]
+  have hupperTop :
+      2 * p * sTop < K * t + Real.sqrt (t ^ 2 - 4 * p * n) := by
+    linarith
+  have hmul : 2 * p * s ≤ 2 * p * sTop :=
+    mul_le_mul_of_nonneg_left hss (by positivity)
+  exact ⟨hdisc, lt_of_le_of_lt hmul hupperTop⟩
+
+/--
+The top-edge boundary gives the exact Vfloor cutoff in each column using
+only OffInv. This is the boundary-based alternative to the vertical span box.
+-/
+theorem weightedVfloor_iff_of_OffInv_topOutside
+    (n : ℕ) (N : Node) (u : ℕ)
+    (hu : u ∈ Finset.Icc (1 : ℕ) N.w)
+    (hp : 0 < N.F.p)
+    (hI : OffInv n N)
+    (hTop : (n : ℤ) < N.H u (N.h + 1)) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
+  intro v hv
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+  have hvh : v ≤ N.h := (Finset.mem_Icc.mp hv).2
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+  let pR : ℝ := (N.F.p : ℝ)
+  let qR : ℝ := (N.F.q : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let nR : ℝ := (n : ℝ)
+  let tR : ℝ := (u : ℝ) + N.c1
+  let sR : ℝ := (v : ℝ) + N.c2
+  let t0R : ℝ := (N.c1 : ℝ) + 1
+  let sTopR : ℝ := ((N.h + 1 : ℕ) : ℝ) + N.c2
+  have hpR : 0 < pR := by
+    dsimp [pR]
+    exact_mod_cast hp
+  have ht0 : 0 < t0R := by positivity
+  have ht0t : t0R ≤ tR := by
+    dsimp [t0R, tR]
+    exact_mod_cast (show N.c1 + 1 ≤ u + N.c1 by omega)
+  have hs : 0 ≤ sR := by positivity
+  have hss : sR ≤ sTopR := by
+    dsimp [sR, sTopR]
+    exact_mod_cast (show v + N.c2 ≤ N.h + 1 + N.c2 by omega)
+  have hoff : 4 * pR * nR < t0R ^ 2 := by
+    dsimp [pR, nR, t0R]
+    exact_mod_cast hI.1
+  have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
+    dsimp [KR, pR, qR]
+    exact_mod_cast N.F.K_sq
+  have hTopCast : nR < (N.H u (N.h + 1) : ℝ) := by
+    dsimp [nR]
+    exact_mod_cast hTop
+  have hTopQuad :
+      nR < KR * tR * sTopR - qR * tR ^ 2 - pR * sTopR ^ 2 := by
+    rw [node_H_cast_eq_quadratic N u (N.h + 1)] at hTopCast
+    simpa [pR, qR, KR, tR, sTopR, nR] using hTopCast
+  obtain ⟨hdisc, hupper⟩ :=
+    weighted_upper_root_excluded_of_topOutside pR qR KR nR t0R tR
+      sTopR sR hpR ht0 ht0t hs hss hoff hKsq hTopQuad
+  have hH :
+      (N.H u v : ℝ) = KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
+    simpa [pR, qR, KR, tR, sR] using node_H_cast_eq_quadratic N u v
+  have hCast :
+      N.H u v ≤ (n : ℤ) ↔ (N.H u v : ℝ) ≤ nR := by
+    show _ ↔ (N.H u v : ℝ) ≤ (n : ℝ)
+    constructor <;> intro h <;> exact_mod_cast h
+  have hQuad :=
+    weighted_quadratic_lower_root (N.H u v : ℝ) nR pR qR KR tR sR
+      hpR hKsq hdisc hH hupper
+  let A : ℤ := (N.F.K : ℤ) * ((u : ℤ) + N.c1)
+  let D : ℤ := ((u : ℤ) + N.c1) ^ 2 - 4 * (N.F.p : ℤ) * (n : ℤ)
+  let den : ℤ := 2 * (N.F.p : ℤ)
+  let x : ℤ := (v : ℤ) + N.c2
+  have hDI : (D : ℝ) = tR ^ 2 - 4 * pR * nR := by
+    simp [D, tR, pR, nR]
+    <;> push_cast <;> ring
+  have hDR : (0 : ℝ) ≤ (D : ℝ) := by
+    rw [hDI]
+    exact hdisc
+  have hD : 0 ≤ D := by exact_mod_cast hDR
+  have hden : 0 < den := by
+    dsimp [den]
+    omega
+  have hAI : (A : ℝ) = KR * tR := by
+    simp [A, KR, tR]
+    <;> push_cast <;> ring
+  have hdenR : (den : ℝ) = 2 * pR := by
+    simp [den, pR]
+    <;> push_cast <;> ring
+  have hxR : (x : ℝ) = sR := by
+    simp [x, sR]
+    <;> push_cast <;> ring
+  have hFloor :=
+    floorLinSqrt_le_iff A D den x hD hden
+  have hL : (x : ℝ) * (den : ℝ) = 2 * pR * sR := by
+    rw [hxR, hdenR]
+    ring
+  have hFloor' :
+      2 * pR * sR ≤ KR * tR - Real.sqrt (tR ^ 2 - 4 * pR * nR) ↔
+        x ≤ floorLinSqrt A D den := by
+    rw [hL, hAI, hDI] at hFloor
+    exact hFloor
+  have hPoint :
+      N.H u v ≤ (n : ℤ) ↔ x ≤ floorLinSqrt A D den :=
+    hCast.trans (hQuad.trans hFloor')
+  have hShift :
+      x ≤ floorLinSqrt A D den ↔
+        (v : ℤ) ≤ floorLinSqrt A D den - (N.c2 : ℤ) := by
+    dsimp [x]
+    omega
+  have hNat :
+      v ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat ↔
+        (v : ℤ) ≤ floorLinSqrt A D den - (N.c2 : ℤ) :=
+    nat_le_int_toNat_iff v hv1 _
+  have hCut :
+      v ≤ (N.Vfloor n u).toNat ↔ x ≤ floorLinSqrt A D den := by
+    change v ≤ (floorLinSqrt A D den - (N.c2 : ℤ)).toNat ↔ _
+    exact hNat.trans hShift.symm
+  exact hPoint.trans hCut.symm
+
+/--
+The right-edge boundary gives the exact Ufloor cutoff in each row using
+only OffInv. This is the boundary-based alternative to the horizontal span box.
+-/
+theorem weightedUfloor_iff_of_OffInv_rightOutside
+    (n : ℕ) (N : Node) (v : ℕ)
+    (hv : v ∈ Finset.Icc (1 : ℕ) N.h)
+    (hq : 0 < N.F.q)
+    (hI : OffInv n N)
+    (hRight : (n : ℤ) < N.H (N.w + 1) v) :
+    ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
+  intro u hu
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+  have huw : u ≤ N.w := (Finset.mem_Icc.mp hu).2
+  have hu1 : 1 ≤ u := (Finset.mem_Icc.mp hu).1
+  let pR : ℝ := (N.F.q : ℝ)
+  let qR : ℝ := (N.F.p : ℝ)
+  let KR : ℝ := (N.F.K : ℝ)
+  let nR : ℝ := (n : ℝ)
+  let tR : ℝ := (v : ℝ) + N.c2
+  let sR : ℝ := (u : ℝ) + N.c1
+  let t0R : ℝ := (N.c2 : ℝ) + 1
+  let sTopR : ℝ := ((N.w + 1 : ℕ) : ℝ) + N.c1
+  have hpR : 0 < pR := by
+    dsimp [pR]
+    exact_mod_cast hq
+  have ht0 : 0 < t0R := by positivity
+  have ht0t : t0R ≤ tR := by
+    dsimp [t0R, tR]
+    exact_mod_cast (show N.c2 + 1 ≤ v + N.c2 by omega)
+  have hs : 0 ≤ sR := by positivity
+  have hss : sR ≤ sTopR := by
+    dsimp [sR, sTopR]
+    exact_mod_cast (show u + N.c1 ≤ N.w + 1 + N.c1 by omega)
+  have hoff : 4 * pR * nR < t0R ^ 2 := by
+    dsimp [pR, nR, t0R]
+    exact_mod_cast hI.2
+  have hKsq : KR ^ 2 = 4 * pR * qR + 1 := by
+    dsimp [KR, pR, qR]
+    exact_mod_cast N.F.K_sq
+  have hRightCast : nR < (N.H (N.w + 1) v : ℝ) := by
+    dsimp [nR]
+    exact_mod_cast hRight
+  have hRightQuad :
+      nR < KR * tR * sTopR - qR * tR ^ 2 - pR * sTopR ^ 2 := by
+    rw [node_H_cast_eq_quadratic N (N.w + 1) v] at hRightCast
+    simpa [pR, qR, KR, tR, sTopR, nR] using hRightCast
+  obtain ⟨hdisc, hupper⟩ :=
+    weighted_upper_root_excluded_of_topOutside pR qR KR nR t0R tR
+      sTopR sR hpR ht0 ht0t hs hss hoff hKsq hRightQuad
+  have hH :
+      (N.H u v : ℝ) = KR * tR * sR - qR * tR ^ 2 - pR * sR ^ 2 := by
+    have h0 := node_H_cast_eq_quadratic N u v
+    dsimp [KR, pR, qR, tR, sR]
+    nlinarith [h0]
+  have hCast :
+      N.H u v ≤ (n : ℤ) ↔ (N.H u v : ℝ) ≤ nR := by
+    show _ ↔ (N.H u v : ℝ) ≤ (n : ℝ)
+    constructor <;> intro h <;> exact_mod_cast h
+  have hQuad :=
+    weighted_quadratic_lower_root (N.H u v : ℝ) nR pR qR KR tR sR
+      hpR hKsq hdisc hH hupper
+  let A : ℤ := (N.F.K : ℤ) * ((v : ℤ) + N.c2)
+  let D : ℤ := ((v : ℤ) + N.c2) ^ 2 - 4 * (N.F.q : ℤ) * (n : ℤ)
+  let den : ℤ := 2 * (N.F.q : ℤ)
+  let x : ℤ := (u : ℤ) + N.c1
+  have hDI : (D : ℝ) = tR ^ 2 - 4 * pR * nR := by
+    simp [D, tR, pR, nR]
+    <;> push_cast <;> ring
+  have hDR : (0 : ℝ) ≤ (D : ℝ) := by
+    rw [hDI]
+    exact hdisc
+  have hD : 0 ≤ D := by exact_mod_cast hDR
+  have hden : 0 < den := by
+    dsimp [den]
+    omega
+  have hAI : (A : ℝ) = KR * tR := by
+    simp [A, KR, tR]
+    <;> push_cast <;> ring
+  have hdenR : (den : ℝ) = 2 * pR := by
+    simp [den, pR]
+    <;> push_cast <;> ring
+  have hxR : (x : ℝ) = sR := by
+    simp [x, sR]
+    <;> push_cast <;> ring
+  have hFloor :=
+    floorLinSqrt_le_iff A D den x hD hden
+  have hL : (x : ℝ) * (den : ℝ) = 2 * pR * sR := by
+    rw [hxR, hdenR]
+    ring
+  have hFloor' :
+      2 * pR * sR ≤ KR * tR - Real.sqrt (tR ^ 2 - 4 * pR * nR) ↔
+        x ≤ floorLinSqrt A D den := by
+    rw [hL, hAI, hDI] at hFloor
+    exact hFloor
+  have hPoint :
+      N.H u v ≤ (n : ℤ) ↔ x ≤ floorLinSqrt A D den :=
+    hCast.trans (hQuad.trans hFloor')
+  have hShift :
+      x ≤ floorLinSqrt A D den ↔
+        (u : ℤ) ≤ floorLinSqrt A D den - (N.c1 : ℤ) := by
+    dsimp [x]
+    omega
+  have hNat :
+      u ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat ↔
+        (u : ℤ) ≤ floorLinSqrt A D den - (N.c1 : ℤ) :=
+    nat_le_int_toNat_iff u hu1 _
+  have hCut :
+      u ≤ (N.Ufloor n v).toNat ↔ x ≤ floorLinSqrt A D den := by
+    change u ≤ (floorLinSqrt A D den - (N.c1 : ℤ)).toNat ↔ _
+    exact hNat.trans hShift.symm
+  exact hPoint.trans hCut.symm
+
+/--
+A full top boundary characterizes all vertical cutoffs and bounds them by
+the node height, giving an exact terminal-column formula without a vertical box.
+-/
+theorem weightedTerminalColumns_eq_regionSpec_of_topOutside
+    (n : ℕ) (N : Node) (hp : 0 < N.F.p) (hI : OffInv n N)
+    (hTop : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      (n : ℤ) < N.H u (N.h + 1)) :
+    weightedTerminalColumns n N = Node.weightedRegionSpec n N := by
+  have hVbound := weightedVfloor_bound_of_topOutside n N hp hI hTop
+  have hV : ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+      ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+        (N.H u v ≤ (n : ℤ) ↔ v ≤ (N.Vfloor n u).toNat) := by
+    intro u hu v hv
+    exact weightedVfloor_iff_of_OffInv_topOutside n N u hu hp hI (hTop u hu) v hv
+  exact weightedTerminalColumns_eq_regionSpec_of_Vfloor n N hV hVbound
+
+/--
+A full right boundary characterizes all horizontal cutoffs and bounds them
+by the node width, giving an exact terminal-row formula without a horizontal box.
+-/
+theorem weightedTerminalRows_eq_regionSpec_of_rightOutside
+    (n : ℕ) (N : Node) (hq : 0 < N.F.q) (hI : OffInv n N)
+    (hRight : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      (n : ℤ) < N.H (N.w + 1) v) :
+    weightedTerminalRows n N = Node.weightedRegionSpec n N := by
+  have hUbound := weightedUfloor_bound_of_rightOutside n N hq hI hRight
+  have hU : ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
+      ∀ u ∈ Finset.Icc (1 : ℕ) N.w,
+        (N.H u v ≤ (n : ℤ) ↔ u ≤ (N.Ufloor n v).toNat) := by
+    intro v hv u hu
+    exact weightedUfloor_iff_of_OffInv_rightOutside n N v hv hq hI (hRight v hv) u hu
+  exact weightedTerminalRows_eq_regionSpec_of_Ufloor n N hU hUbound
+
+
 end Sladkey
 end DirichletDivisor
