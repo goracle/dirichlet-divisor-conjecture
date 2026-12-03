@@ -1096,3 +1096,28 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - The result is still a standalone floor/terminal layer: no claim is made
   that the narrow leaf case is already eliminated. The current proof uses
   the missing span boxes earlier, in strip conservation.
+
+
+### WP1 narrow-child boundary-only leaf route implemented (pending rebuild, 2026-12-03)
+
+- Source commits `6b9024d`, `405776c`, `413d40c`, and `0a10aa8`
+  add a strip-conservation theorem and two new certificate constructors in
+  `WeightedRunCorrectness.lean`. The theorem uses OffInv, a full top edge,
+  and either a right-corner exclusion or a full right edge; it no longer
+  requires either `BoxAt` span inequality.
+- The new left-narrow constructor uses the full top edge and excluded
+  bottom-right corner. Since the width is at most C, its terminal formula is
+  necessarily the column formula. The right-narrow constructor uses both
+  full outside edges and can certify either terminal axis.
+- Source commit `ce8d9ba` exposes the pre-strip child boundaries from the
+  branch-cover geometry. Source commits `f7f71c2` and `79a8508` wire those
+  boundaries into the wide recursive induction. A narrow child leaf now
+  receives the boundary-only certificate instead of falling back to
+  `hData`; a fallback leaf is ruled out because fallback requires both
+  post-strip dimensions to exceed C.
+- The wide-child inherited-invariant route is unchanged. This removes the
+  narrow-child leaf fallback at branch splits, but it does not yet eliminate
+  every use of the universal `WeightedRunNodeData` provider (in particular
+  the top-level/base leaf entry path).
+- The latest combined source revision is `79a8508`. Build status is pending
+  user rebuild; no build result is claimed for these edits.
