@@ -1,8 +1,8 @@
 # Roadmap: finishing the Lean correctness proof for the weighted Sladkey evaluator
 
 Audience: GPT (and anyone else pushing to this repo).
-Updated after the user-confirmed green build through commit `4b7e082` (2026-12-02); the latest
-five-twelfths HKA additions are pending the next local build. Paths are relative to
+Reviewed after the user-confirmed green build through commit `4b7e082` (2026-12-02). The latest
+five-twelfths HKA API is committed separately and awaits the next local build. Paths are relative to
 `DirichletDivisor/DirichletDivisor/Sladkey/`.
 
 ## 0. Goal
@@ -273,10 +273,17 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   now carry the 5/12 interface, so this weaker curvature reaches the weighted branch geometry.
   Both code updates were subsequently included in the user's green build.
 
-- **Still open after this curvature case:** the universal provider
-  weightedRunNodeData_of_ctxWide must extract the spine-entry survival-crossing data (small
-  initial axis, product lower bound, and initial opposite-axis cube bound) from the wide contexts.
-  The new 5/12 HKA API below now supports the parent curvature available on right spines.
+- **WP1's precise remaining gap:** the universal provider `weightedRunNodeData_of_ctxWide` must
+  supply `WeightedRunSpineData` for arbitrary paired wide contexts. `SurvLeftEntryWide.lean` and
+  `SurvRightEntryWide.lean` already construct shifted source spines with exact `4/5` depth and
+  `39/250` K bounds, but they require endpoint smallness
+  `m(M) ≤ c t` and `D(M) ≤ 9 c t`, with `c ≤ 1/10000`. Arbitrary `LCtxWideG` / `RCtxWideG`
+  contexts do not include these endpoint inequalities. The new `5/12` HKA API removes the
+  stricter parent-curvature requirement, but does not manufacture the missing small-entry and
+  product/cube inputs. Thus the remaining theorem is a genuinely global descendant-survival
+  statement, or the certificate constructors must be redesigned to avoid requiring full HKA
+  fields at every leaf. `box2''_post_wide` and `treeSpan3_ind_wide` provide useful box infrastructure,
+  but still need to be converted into the exact per-spine `leftBoxes` / `rightBoxes` fields.
   WP2 still has the selected outside-corner inequalities; WP3 is implemented and build-confirmed.
 
 - **Build-fix pass (Claude, build-confirmed):** `WeightedRunCorrectness.lean` hκ now `5/12` in the three
@@ -296,10 +303,9 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   stricter lemmas remain available to avoid breaking existing callers. The declarations are
   pending the next user lake build.
 
-- Latest build checkpoint: the user confirmed lake build is green after commit
-  4b7e082 (Extract paired wide-context source spines). That commit adds
-  WeightedRunSpinePaths, weightedRunSpinePaths_of_ctxWideG,
-  weightedRunSpinePaths_invariantCore, and weightedRunInvariant_of_spinePaths.
-  It establishes paired paths and base invariants, but does not yet supply the analytic
-  WeightedRunSpineData fields. WP3 is now build-confirmed; WP2 remains corner-bound work.
+- Latest confirmed build: the user reported `lake build` green after commit `4b7e082`
+  (Extract paired wide-context source spines). The next source commit `b759d15` adds the
+  five-twelfths HKA variants and is not yet build-confirmed. Paired paths and base invariants
+  are build-confirmed, but no general `WeightedRunSpineData` provider exists. WP3 is complete;
+  WP2 remains conditional on selected outside-corner inequalities.
 
