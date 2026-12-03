@@ -1416,6 +1416,67 @@ theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch
     n C N P hC hBig hBoxes hEndWide
 
 /--
+At a genuine branch endpoint, the two wide contexts supply all post-strip
+boxes, and every strict parent on each source spine has the curvature bound
+needed by the weighted HKA survival lemmas.  The left spine has the stronger
+2/5 estimate; the right spine has the 5/12 estimate, with the head handled
+separately from its interior.
+-/
+theorem weightedRunSpinePaths_branchEndpointGeometry
+    (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
+    (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
+    (∀ j, j ≤ P.leftLength →
+      BoxAt' n (postStrip n (P.leftNodes j))) ∧
+    (∀ j, j ≤ P.rightLength →
+      BoxAt n (postStrip n (P.rightNodes j))) ∧
+    (∀ j, j < P.leftLength →
+      ((P.leftNodes j).F.D : ℝ) ≤
+        (5 / 12 : ℝ) * Real.sqrt
+          ((n : ℝ) / (P.leftNodes j).F.D)) ∧
+    (∀ j, j < P.rightLength →
+      ((P.rightNodes j).F.D : ℝ) ≤
+        (5 / 12 : ℝ) * Real.sqrt
+          ((n : ℝ) / (P.rightNodes j).F.D)) := by
+  rcases hBranch with ⟨k, L, R, hNBranch⟩
+  have hDims :=
+    weightedRunSpinePaths_branchNode_dims n N L R k hNBranch
+  have hBoxes :=
+    weightedRunSpinePaths_boxFamilies_of_wideEndpoint
+      n C N P hn6 hDims.1 hDims.2
+  refine ⟨hBoxes.1, hBoxes.2, ?_, ?_⟩
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      have hLen : 0 < P.leftLength := by omega
+      have hHead :=
+        weightedRunSpinePaths_leftHeadCurvature_of_branch
+          n C N P hC hn6 hLen ⟨k, L, R, hNBranch⟩
+      exact curv_two_fifths_le_five_twelfths _ _
+        (Real.sqrt_nonneg _) hHead
+    · have hj1 : 1 ≤ j := by omega
+      have hInterior :=
+        weightedRunSpinePaths_leftInteriorCurvature
+          n C N P hC hn6 j hj1 hj
+      exact curv_two_fifths_le_five_twelfths _ _
+        (Real.sqrt_nonneg _) hInterior
+  · intro j hj
+    by_cases hj0 : j = 0
+    · subst j
+      have hLen : 0 < P.rightLength := by omega
+      have hHead :=
+        weightedRunSpinePaths_rightHeadCurvature
+          n C N P hC hn6 hLen
+      exact curv_two_fifths_le_five_twelfths _ _
+        (Real.sqrt_nonneg _) hHead
+    · have hj1 : 1 ≤ j := by omega
+      exact weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch
+        n C N P hC hBig hBoxes.2
+        ⟨k, L, R, hNBranch⟩ j hj1 hj
+
+
+/--
 Fallback leaves are wide in both dimensions. Combined with the inherited
 mixed boundaries from their parent branch, this constructs their weighted
 certificate using only the two wide contexts and the node invariant;
