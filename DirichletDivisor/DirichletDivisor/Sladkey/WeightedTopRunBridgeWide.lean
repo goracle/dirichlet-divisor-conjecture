@@ -1404,16 +1404,25 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
         have hChildBounds :=
           weightedRunBranch_postStripMixedChildBoundaries_of_nodeData
             n C N L R w d hs hn
+        have hChildPreBounds :=
+          weightedRunBranch_preStripMixedChildBoundaries_of_nodeData
+            n C N L R w d hs hn
+        have hChildBasicInv :=
+          step_branch_inv n C N L R w hs hInv.hInv hInv.hp
+        have hChildBasicPQ :=
+          step_branch_pq n C N L R w hs hInv.hp hInv.hq
+        rcases hChildBasicPQ with ⟨⟨hpL, hqL⟩, ⟨hpR, hqR⟩⟩
+        have hChildPos := step_branch_pos n C N L R w hs
         have hLeft : WeightedRunCertificate n C (fuel + 1) L := by
           rcases hsL : step n C L with ⟨kL, workL⟩ | ⟨wL, LL, LR⟩
           · by_cases hLwide : 11 ≤ L.w
             · exact weightedRunCertificate_leaf_of_inheritedBoundaries
                 n C fuel L (hChildInv.1 hLwide) ⟨kL, workL, hsL⟩
                 (Or.inr hChildBounds.1) (Or.inl hChildBounds.2.1)
-            · exact weightedRunCertificate_leaf_of_nodeData
-                n C fuel L
-                (hData L (lctxWideBoxG_mono n C L hLctx1) hRctxL)
-                hn ⟨kL, workL, hsL⟩
+            · have hLsmall : L.w ≤ C := by omega
+              exact WeightedRunCertificate.narrowLeftLeaf
+                hpL hqL hChildBasicInv.1 hChildPos.1 hChildPos.2.1 hLsmall
+                ⟨kL, workL, hsL⟩ hChildPreBounds.1 hChildPreBounds.2.1
           · exact ih L hFuel.1 hData
               (lctxWideBoxG_mono n C L hLctx1) hRctxL
         have hRight : WeightedRunCertificate n C (fuel + 1) R := by
@@ -1422,10 +1431,11 @@ theorem weightedRunCertificate_of_spineDataWideBoxG
             · exact weightedRunCertificate_leaf_of_inheritedBoundaries
                 n C fuel R (hChildInv.2 hRwide) ⟨kR, workR, hsR⟩
                 (Or.inr hChildBounds.2.2.1) (Or.inr hChildBounds.2.2.2)
-            · exact weightedRunCertificate_leaf_of_nodeData
-                n C fuel R
-                (hData R hLctxR (rctxWideG_mono n C R hRctx1))
-                hn ⟨kR, workR, hsR⟩
+            · have hRsmall : R.h ≤ C := by omega
+              exact WeightedRunCertificate.narrowRightLeaf
+                hpR hqR hChildBasicInv.2 hChildPos.2.2.1 hChildPos.2.2.2 hRsmall
+                ⟨kR, workR, hsR⟩
+                hChildPreBounds.2.2.1 hChildPreBounds.2.2.2
           · exact ih R hFuel.2 hData hLctxR
               (rctxWideG_mono n C R hRctx1)
         exact weightedRunCertificate_branch_of_nodeData
