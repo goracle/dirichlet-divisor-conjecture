@@ -691,3 +691,10 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   estimate. The small-coordinate and product bounds remain the substantive
   open entry problem.
 - The new assembler is pending the user's next build confirmation.
+
+- Follow-up source commit `70bb1c0` refines the conditional HKA assembler:
+  the opposite-coordinate cube estimate at a spine head is now derived
+  automatically from the strict-parent curvature bound whenever that spine
+  has positive length. Only a zero-length spine needs the corresponding
+  head-cube estimate as an explicit premise. The source changes remain
+  pending build confirmation.
