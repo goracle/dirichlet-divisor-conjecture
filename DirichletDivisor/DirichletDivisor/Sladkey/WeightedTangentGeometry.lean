@@ -1494,7 +1494,7 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
     (n : ℕ) (N2 N : Node)
     (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
     (hκ : (N2.F.D : ℝ) ≤
-      (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+      (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
     (uR vR4 vR5 : ℕ) (huR : 0 < uR) (hvR4 : 0 < vR4)
     (hRawR : uR + N2.c1 = N2.u4Raw n)
     (hV4R : (N2.Vfloor n uR).toNat = vR4)
@@ -1547,12 +1547,10 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_from_parent
     omega
   have hEntryL :=
     rightStart_weightedEntryBounds n hn N2 hI2 hp2
-      uR vR5 huR hRawR hV5RInt
-      (curv_two_fifths_le_five_twelfths _ _ (Real.sqrt_nonneg _) hκ)
+      uR vR5 huR hRawR hV5RInt hκ
   have hEntryR :=
     leftStart_weightedEntryBounds n hn N2 hI2 hp2
-      uR vR4 huR hRawR hV4RInt
-      (curv_two_fifths_le_five_twelfths _ _ (Real.sqrt_nonneg _) hκ)
+      uR vR4 huR hRawR hV4RInt hκ
   have heL : eps1 n (NL 0) ≤ 13 / 2 := by
     rw [hNL0]
     exact hEntryL.1
@@ -1628,7 +1626,7 @@ theorem weightedRegionSpec_branch_eq_children_of_spines_and_lineageBounds
     (n : ℕ) (N2 N : Node)
     (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
     (hκ : (N2.F.D : ℝ) ≤
-      (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+      (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
     (uR vR4 vR5 : ℕ) (huR : 0 < uR) (hvR4 : 0 < vR4)
     (hRawR : uR + N2.c1 = N2.u4Raw n)
     (hV4R : (N2.Vfloor n uR).toNat = vR4)
@@ -1806,7 +1804,7 @@ theorem weightedRegionSpec_branch_eq_children_of_treeSpines
     (n C : ℕ) (N2 N : Node)
     (hn : 0 < n) (hI2 : OffInv n N2) (hp2 : 0 < N2.F.p)
     (hκ : (N2.F.D : ℝ) ≤
-      (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
+      (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)))
     (uR vR4 vR5 : ℕ) (huR : 0 < uR) (hvR4 : 0 < vR4)
     (hRawR : uR + N2.c1 = N2.u4Raw n)
     (hV4R : (N2.Vfloor n uR).toNat = vR4)
