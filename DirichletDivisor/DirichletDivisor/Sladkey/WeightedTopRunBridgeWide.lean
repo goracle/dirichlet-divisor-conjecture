@@ -3644,8 +3644,13 @@ private theorem weightedRun_zeroSpineHKA_of_smallLargeAxis
     nlinarith [hmul]
   have hKsqR : (K : ℝ) ^ 2 = 4 * (x : ℝ) * y + 1 := by
     exact_mod_cast hKsq
+  have hxyLe : (x : ℝ) * y ≤ (x : ℝ) ^ 2 :=
+    mul_le_mul_of_nonneg_left hyxR hxR.le
   have hK2 : (K : ℝ) ^ 2 ≤ 5 * (x : ℝ) ^ 2 := by
-    nlinarith [hKsqR, hxyOne, hyxR]
+    calc
+      (K : ℝ) ^ 2 = 4 * (x : ℝ) * y + 1 := hKsqR
+      _ ≤ 5 * (x : ℝ) * y := by nlinarith [hxyOne]
+      _ ≤ 5 * (x : ℝ) ^ 2 := by nlinarith [hxyLe]
   have hK4 : (K : ℝ) ^ 4 ≤ 25 * (x : ℝ) ^ 4 := by
     have hpow := pow_le_pow_left₀ (sq_nonneg (K : ℝ)) hK2 2
     calc
