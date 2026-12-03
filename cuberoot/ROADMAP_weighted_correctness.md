@@ -674,3 +674,20 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   estimates into quantitative HKA survival data for branch endpoints. The
   remaining issue is the head-entry route for a left source spine whose
   head is a non-root right child, and the corresponding right-spine case.
+
+### WP1 conditional branch-endpoint HKA assembler added (pending rebuild)
+
+- Source commit `8d18d11` adds
+  `weightedRunSpinePaths_branchEndpointHKA` to
+  `WeightedTopRunBridgeWide.lean`, importing `SurvSpineHKA` explicitly.
+  It combines the branch-endpoint boxes/curvature package with the two
+  five-twelfths entry-cross survival theorems, yielding all four K/depth
+  fields across both spines.
+- The assembler isolates the remaining head-entry inputs: small initial
+  left (p) / right (q), the two initial product lower bounds (pq≥50),
+  and the two initial opposite-coordinate cube bounds. The cube bounds are
+  automatic from the strict-parent curvature package whenever a path has
+  positive length; the zero-length endpoint still needs a direct head
+  estimate. The small-coordinate and product bounds remain the substantive
+  open entry problem.
+- The new assembler is pending the user's next build confirmation.
