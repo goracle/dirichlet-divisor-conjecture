@@ -2393,6 +2393,56 @@ parent region, provided the adjacent tangent floors drop strictly
 (v5 < v4). Its points map to parent column u4+1 at or above v4.
 This is the all-rows boundary needed for the child's Ufloor cutoff.
 -/
+/--
+The last column inside a left child is outside the parent region, with
+no strict comparison between the adjacent floors. Its parent coordinates
+are (u4, v + v4), which lie strictly above Vfloor(u4)=v4.
+This is the boundary needed for the child's inside bottom-right corner and
+remains valid when Vfloor(u4+1)=Vfloor(u4).
+-/
+theorem weightedLeftChild_rightmostColumnOutside
+    (n : ℕ) (P : Node) (u4 v4 : ℕ)
+    (hu4 : 0 < u4) (hv4 : 0 < v4)
+    (hu4w : u4 ≤ P.w)
+    (hv6h : u4 + v4 ≤ P.h)
+    (hp : 0 < P.F.p) (hI : OffInv n P) (hBox' : BoxAt' n P)
+    (hV4 : (P.Vfloor n u4).toNat = v4) :
+    ∀ v ∈ Finset.Icc (1 : ℕ) (P.child1 u4 (u4 + v4)).h,
+      (n : ℤ) < (P.child1 u4 (u4 + v4)).H
+        (P.child1 u4 (u4 + v4)).w v := by
+  intro v hv
+  have hv1 : 1 ≤ v := (Finset.mem_Icc.mp hv).1
+  have hu4mem : u4 ∈ Finset.Icc (1 : ℕ) P.w :=
+    Finset.mem_Icc.mpr ⟨by omega, hu4w⟩
+  have hvParent : v + v4 ∈ Finset.Icc (1 : ℕ) P.h := by
+    apply Finset.mem_Icc.mpr
+    constructor
+    · omega
+    · have hvBound : v ≤ P.h - (u4 + v4) := by
+        simpa [Node.child1] using (Finset.mem_Icc.mp hv).2
+      omega
+  have hiff :=
+    weightedVfloor_iff_of_OffInv_BoxAt' n P u4 hu4mem hp hI hBox'
+  have hNoV : ¬ v + v4 ≤ (P.Vfloor n u4).toNat := by
+    rw [hV4]
+    omega
+  have hOutside : (n : ℤ) < P.H u4 (v + v4) := by
+    by_contra h
+    have hcut := (hiff (v + v4) hvParent).mp (le_of_not_gt h)
+    exact hNoV hcut
+  have hsub : u4 ≤ v + (u4 + v4) := by omega
+  have hChild :
+      (P.child1 u4 (u4 + v4)).H u4 v =
+        P.H u4 (v + v4) := by
+    rw [weightedLeftChild_H_parent_of_natBound P u4 (u4 + v4)
+      u4 v (by omega) hsub]
+    congr 1
+    omega
+  have hWidth : (P.child1 u4 (u4 + v4)).w = u4 := rfl
+  rw [hWidth, hChild]
+  exact hOutside
+
+
 theorem weightedLeftChild_rightOutside
     (n : ℕ) (P : Node) (u4 v4 v5 : ℕ)
     (hu4 : 0 < u4) (hv4 : 0 < v4) (hv5 : 0 < v5)
