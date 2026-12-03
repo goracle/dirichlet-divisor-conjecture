@@ -3735,7 +3735,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
           have hj0 : j = 0 := by omega
           subst j
           rw [hPLeftNode]
-          exact hHKA.2.1
+          simpa using hHKA.2.1
   have hRightHKA :
       FireRow n N →
         (∀ j, j ≤ P.rightLength →
@@ -3796,7 +3796,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
           have hj0 : j = 0 := by omega
           subst j
           rw [hPRightNode]
-          exact hHKA.2.2.2
+          simpa using hHKA.2.2.2
   exact
     { leftEps := hEntry.1.1
       leftOffset := hEntry.1.2
