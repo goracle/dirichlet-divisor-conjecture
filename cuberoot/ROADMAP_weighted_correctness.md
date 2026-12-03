@@ -937,3 +937,19 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
 - The left-head small-coordinate and head-product assumptions are still not
   derived from arbitrary paired wide contexts. Thus this is a local HKA-input
   improvement, not the universal `WeightedRunNodeData` provider.
+
+
+### WP1 left-endpoint wide-child requirement restricted to zero-length spines (pending rebuild, 2026-12-03)
+
+- Source commit `00fee04` refines
+  `weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild`: the endpoint
+  branch is now separated from a conditional child-width premise
+  `P.leftLength = 0 → ...`.
+- This matches the exact use-site distinction in
+  `weightedRunSpinePaths_branchEndpointLeftHKA`: for positive left-spine
+  length, branch-endpoint geometry supplies the opposite-coordinate cube
+  bound directly, so no width condition on the endpoint's own children is
+  needed. The wide-child alternative remains only for a zero-length left
+  spine (and still does not settle that narrow-child case).
+- Build status for this source revision is pending. This API refinement does
+  not derive the head small-coordinate/product hypotheses or close WP1.
