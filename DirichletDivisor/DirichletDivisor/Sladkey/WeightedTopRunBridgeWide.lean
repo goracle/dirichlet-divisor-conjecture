@@ -8,6 +8,9 @@ import DirichletDivisor.Sladkey.SurvHexLoopTail
 set_option linter.style.whitespace false
 set_option maxHeartbeats 800000
 
+namespace DirichletDivisor
+namespace Sladkey
+
 /--
 A left-spine head with the extra ancestor box needed to certify its own
 post-strip height box. At a root there is no ancestor; at a non-root head
@@ -692,9 +695,6 @@ noncomputable def weightedRunNodeData_of_rootDataWide
     subst j
     simpa [A] using hHKA.2.2.2
 
-
-namespace DirichletDivisor
-namespace Sladkey
 
 /--
 The short-span tail of the top-level root loop is always an empty or
