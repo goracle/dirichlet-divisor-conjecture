@@ -450,3 +450,17 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   commits `cc41252` and `a624b13`. This confirms the endpoint-wide factoring and the fallback
   endpoint dimension/curvature adapters. The terminal-endpoint and HKA obligations below remain
   open.
+
+- **Selected-side leaf certificates (ChatGPT, commits `adbccdb` and `056b7b8`, pending rebuild):**
+  Split the post-strip corner proof into
+  `weightedRun_postStripTopCorner_of_leftSpine` and
+  `weightedRun_postStripRightCorner_of_rightSpine`. The new
+  `weightedRunCertificate_terminal_of_selectedSpines` requires left-spine HKA data only
+  when the terminal choice is columns (`postStrip.w ≤ C)), and right-spine HKA data only
+  when it is rows. The fallback counterpart selects the left spine when
+  `postStrip.w ≤ postStrip.h`, otherwise the right spine. The existing
+  `weightedRunCertificate_leaf_of_nodeData` now calls these constructors.
+  This is an interface improvement: `WeightedRunSpineData` still stores both HKA bounds,
+  so the universal provider has not yet been weakened to exploit this conditional requirement.
+  The branch constructor still needs both source-spine bounds. No new endpoint-smallness theorem
+  is claimed. Rebuild pending.
