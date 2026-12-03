@@ -1086,3 +1086,13 @@ alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
   yet been connected to the leaf certificate's strip-decomposition proof,
   so the narrow-child calls to the universal node-data provider have not
   been removed. Build status for `97b80ae` is pending user rebuild.
+
+
+### WP1 boundary-driven floor layer build-confirmed (user, 2026-12-03)
+
+- The user confirms `lake build` is green after source commit `97b80ae`.
+  This validates the new top/right outside-edge quadratic-root arguments and
+  the terminal column/row exactness wrappers.
+- The result is still a standalone floor/terminal layer: no claim is made
+  that the narrow leaf case is already eliminated. The current proof uses
+  the missing span boxes earlier, in strip conservation.
