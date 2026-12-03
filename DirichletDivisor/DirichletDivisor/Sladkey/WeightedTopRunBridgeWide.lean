@@ -1107,10 +1107,9 @@ private theorem weightedRunSpinePaths_branchNode_dims
   constructor <;> omega
 
 /--
-For a positive-length left path, the head curvature is available even when
-the path has only one edge, provided its endpoint is a branch. In that
-case the endpoint itself has width at least eleven, exactly the wide-left-
-child hypothesis used by left_head_curvature_of_right_parent.
+For a positive-length left path, the head curvature is available whenever
+its endpoint has width at least eleven. Only the one-edge case uses this
+endpoint-width input; longer paths use the existing interior-wide estimate.
 -/
 theorem weightedRunSpinePaths_leftHeadCurvature_of_endpointWide
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
@@ -1126,18 +1125,8 @@ theorem weightedRunSpinePaths_leftHeadCurvature_of_endpointWide
   · have hOne : P.leftLength = 1 := by omega
     rcases P.leftHead with hRoot | ⟨PP, L0, w0, hPP, hPPinv, hpp, hqpp, hD, hBox⟩
     · exact rootDataWide_curvature n (P.leftNodes 0) hRoot
-    · have hEndIndex : P.leftIndex = 1 :=
-        P.leftIndex_eq_length.trans hOne
-      have hEnd : P.leftNodes 1 = N := by
-        rw [← hEndIndex]
-        exact P.leftNode_eq
-      rcases hBranch with ⟨k, LN, RN, hNBranch⟩
-      have hNBranch' : step n 10 (P.leftNodes 1) = .branch k LN RN := by
-        rw [hEnd]
-        exact hNBranch
-      have hWide : 11 ≤ (P.leftNodes 1).w :=
-        (weightedRunSpinePaths_branchNode_dims n (P.leftNodes 1)
-          LN RN k hNBranch').1
+    · have hWide : 11 ≤ (P.leftNodes 1).w := by
+        simpa [hOne] using hEndWide
       have hPP' : step n 10 PP =
           .branch w0 L0 (P.leftNodes 0) := by
         simpa [hC] using hPP
@@ -1228,9 +1217,6 @@ theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointWide
       ((P.rightNodes j).F.D : ℝ) ≤
         (5 / 12 : ℝ) * Real.sqrt
           ((n : ℝ) / (P.rightNodes j).F.D) := by
-  have hEnd : P.rightNodes P.rightLength = N := by
-    rw [← P.rightIndex_eq_length]
-    exact P.rightNode_eq
   have hLast : 1 < P.rightLength →
       (11 ≤ (P.rightSiblings (P.rightLength - 1)).w ∨
         11 ≤ (P.rightNodes P.rightLength).h) := by
