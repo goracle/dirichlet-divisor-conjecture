@@ -671,8 +671,8 @@ theorem left_spine_fallback_survival_wide
     exact leftIter_step n C H j w' L R hs
   have hhA : ∀ k, BrL n C H k → ∀ j, 1 ≤ j → j < k →
       11 ≤ (leftIter n C H j).w := by
-    intro k hbr j hj1 hj
-    obtain ⟨w', L, R, hs⟩ := hbr (j - 1) (by omega)
+    intro k hbr j _ hj
+    obtain ⟨w', L, R, hs⟩ := hbr j hj
     have h1 := (step_branch_dims n C _ L R w' hs).1
     have h2 := postStrip_w_le n (leftIter n C H j)
     omega
