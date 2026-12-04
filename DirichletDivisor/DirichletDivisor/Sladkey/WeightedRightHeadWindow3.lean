@@ -11,7 +11,9 @@ set_option linter.style.whitespace false
 /-!
 # Lemma R: the three-node window
 
-NOT YET BUILT.
+Build-confirmed in the owner-reported green aggregate build at repo head d6408fc (2026-12-04).
+This is a three-node q→∞ model window; it does not close the exact finite-q tree-level Lemma R and
+is not on the `WeightedHstep` correctness dependency path.
 
 The two-node window (`WeightedRightHeadWindow`) has only about 0.01% of slack at `eta = 1/4`
 in the chain model, far less than the finite-`q` corrections (~0.1% before cancellations).

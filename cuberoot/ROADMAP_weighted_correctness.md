@@ -3,13 +3,13 @@
 Audience: anyone pushing to this repo (ChatGPT, Claude, the owner). Lean paths are relative to
 `DirichletDivisor/DirichletDivisor/Sladkey/`. Math notes, experiments and Python live in `cuberoot/`.
 
-**This file is the current state only.** The chronological working log (build repairs, dead ends,
-per-commit notes) is archived in `ROADMAP_weighted_correctness_LOG.md`. When you finish or block a
-piece of work, update section 2 and section 3 of THIS file in the same commit; put blow-by-blow detail
-in the log, not here.
+**This file is the current state only.** Keep sections 2 and 3 synchronized with the repository in
+the same commit as substantive changes. The former `ROADMAP_weighted_correctness_LOG.md` is not
+present in the current repository tree; use commit history for chronology rather than linking to a
+missing file.
 
-Last consolidated: 2026-12-04, repo head `00b349d`. Last owner-reported build: green on 2026-12-04
-(owner reported it at the start of the review; the exact commit was not pinned).
+Last consolidated: 2026-12-04, repo head `d6408fc`. Owner-reported verification:
+`lake build` is green for all files at this head (2026-12-04).
 
 ## 0. Goal and scope
 
@@ -45,9 +45,9 @@ identical in the correctness and complexity statements.
 | local exactness | `weightedRun_eq_regionSpec_of_certificate`; `weightedTopStepExact_of_sqrtState_certificate` (`WeightedTopRunBridge.lean:446`) | DONE |
 | WP2 | tail-root certificates: `rootLoop_tail_weightedRunCertificate` and exactness, every emitted tail root (`WeightedTailNodeCorners` etc.) | DONE |
 | WP3 | reachable state ⇒ root index: `weightedTopSquareRootState_rootLoopIndex`, `..._activeNode_eq_rootLoop` (`WeightedTopRunBridgeWide.lean`) | DONE |
-| WP1 | certificates for head roots s ≤ ⌈t/11⌉ | wiring theorem `weightedRunCertificate_of_rootDataWide` written in `WeightedHstep.lean` (UNBUILT); Lemma R (2.2) wiring open |
-| WP4 | discharge `hstep` from WP1 + WP2 + WP3 | `rootLoop_weightedRun_eq_regionSpec`, `weightedTop_hstep` written in `WeightedHstep.lean` (UNBUILT) |
-| WP5 | final theorem `weightedEvaluateDefault_correct`, combined correctness + Θ statement, docstring, `a078567_lean_summary` update | theorems + docstring written in `WeightedHstep.lean` (UNBUILT); add the import to `DirichletDivisor.lean`; summary PDF/tex not updated |
+| WP1 | certificates for head roots s ≤ ⌈t/11⌉ | DONE; `weightedRunCertificate_of_rootDataWide` (`WeightedHstep.lean`) |
+| WP4 | discharge `hstep` from WP1 + WP2 + WP3 | DONE; `rootLoop_weightedRun_eq_regionSpec`, `weightedTop_hstep` (`WeightedHstep.lean`) |
+| WP5 | final theorem `weightedEvaluateDefault_correct`, combined correctness + Θ statement and scope/index docstring | DONE; `WeightedHstep.lean` is imported by `DirichletDivisor.lean`; summary PDF remains stale |
 
 ### 2.1 WP1 in detail
 
@@ -76,19 +76,27 @@ Framework (all build-confirmed unless noted):
   `weightedLeftChild_firstRowOutside` at the last left-spine parent (commit `744d472`, removes `hRightZeroRight`).
 - Head epsilon/offset bounds from ancestry: `weightedRunSpinePaths_headEntryBounds_of_branch`.
 
-**2026-12-04 update: wiring written (unbuilt).** `WeightedHstep.lean` instantiates `hData` with the provider below
-(t taken from `RootDataWide`) to get `weightedRunCertificate_of_rootDataWide`, then WP4/WP5 on top of it. If it builds,
-WP1's non-Lemma-R content is closed. Whether Lemma R is on the critical path is now THE open question (2.2, item 5).
+**Closed by the green h-step integration (2026-12-04).** `WeightedHstep.lean` now wires
+`weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional` into
+`weightedRunCertificate_of_rootDataWide_boxSpineData`, obtaining
+`weightedRunCertificate_of_rootDataWide` from `RootDataWide n N` and `0 < n`. It then combines
+head roots, tail roots, and empty roots in `rootLoop_weightedRun_eq_regionSpec`, identifies the active
+root in `weightedTop_hstep`, and discharges the target reduction's `hstep` premise. The owner reports
+the aggregate `lake build` green at repo head `d6408fc`; WP1, WP4, and WP5 are therefore closed.
 
-**Key observation from the 2026-12-04 review:**
-`weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional` (`WeightedTopRunBridgeWide.lean:3859`)
-now takes only `n C N P t hC hn _ht _ht3 hn6 hBig hBranch` and returns `WeightedRunSelectedSpineData n C N P`.
-No analytic premise remains in its signature, and nothing in the repo calls it yet. If it compiles as stated,
-the `hData` hypothesis of the root wrapper is discharged by instantiating it with t := n^(1/3) (needs
-`n = t^3`, `20000^3 ≤ n`, `10^6 ≤ n`, all implied by n ≥ N₀). Concretely the next WP1 step is a wiring theorem,
-e.g. `rootLoop_head_weightedRunCertificate`, giving the certificate at each head root with only `RootDataWide n N`
-and `0 < n`. The older roadmap text saying "the universal provider is still missing" predates the zero-right
-elimination and was not updated; treat it as stale until someone confirms the signature above.
+The provider does not use Lemma R. For positive-length spines,
+`weightedRunSpinePaths_leftHKA_of_childSurvival` and
+`weightedRunSpinePaths_rightHKA_of_childSurvival` derive the required K/depth estimates from
+branch-child survival (the `1560 · p · D² ≤ n` bounds), with the endpoint estimate inherited from
+the previous parent. The zero-length cases are handled separately: roots use
+`mkRoot_weightedHKA_wide`; the fired top-corner case is proved from right-child entry/split geometry;
+and a fired row is ruled out using `weightedLeftChild_firstRowOutside` at the preceding left-spine parent.
+
+**Critical-path check:** `WeightedHstep.lean` imports the wide bridge and the tail/target modules, but
+does not import or invoke `WeightedRightHeadEscape`, `escape_of_thresh`, or `lemmaR_band`.
+The right-head HKA data needed by the certificate induction comes from child-survival estimates,
+not the old analytic escape argument. Lemma R is consequently an independent optional result, not
+an open WP1/WP4 obligation.
 
 Superseded / disproved (do not retry):
 - Zero-length head premise `p_head ≤ t/10` and the index-0 depth bound: FALSE (p³/n reaches ≈ 0.04; depth field fails at ~40% of such nodes at n = 1e17).
@@ -96,9 +104,14 @@ Superseded / disproved (do not retry):
 - `RightHeadDeltaFloor` with κ = 0.86 (`D³/n ≤ 0.0845`): violated by real nodes (reaches 0.0892 at D/q ≈ 171). Kept only because `lemmaR_band` composes it; the correct hypothesis is `RightHeadThreshold`.
 - Pivoting to `C1 = 3`, and inducting naively from `mkRoot_weightedHKA_wide` (first-child K bound is not a routine consequence).
 
-### 2.2 Lemma R (right-child head: escape after the column strip)
+### 2.2 Independent Lemma R analysis (not on the evaluator-correctness critical path)
 
-Statement used in Lean: `RightHeadThreshold`  ⟹  `g(t5) − g(t5+2) ≥ 1` (`escape_of_thresh`,
+**Status:** the conditional analytic skeleton compiles, but the standalone tree-wide Lemma R is not
+proved from the actual node hypotheses. This is no longer a correctness blocker: the green
+`WeightedHstep` route bypasses this lemma entirely (see §2.1). The material below records the
+separate analytic route in case the stronger standalone escape statement is still useful.
+
+Conditional interface: `RightHeadThreshold` ⟹ `g(t5) − g(t5+2) ≥ 1` (`escape_of_thresh`,
 `WeightedRightHeadEscape.lean`), where `RightHeadThreshold` is
 `2A(2B²−1) ≤ (A²−B²)·sqrt(n/D)`, A = K+2p, B = p+K, D ≥ 50q. Equivalent form: `D³/n ≤ ((3+s)/(8(1+s)²))²`,
 s = sqrt(q/D) (0.0908 at D/q = 50, 0.140 as D/q → ∞).
@@ -112,7 +125,8 @@ Four node facts, all checked on real chains:
 (U) `u4 ≥ 1` ⇔ `yᵢ ≥ 1`;
 (X) `x5ᵢ = ⌈yᵢ⌉ − yᵢ ≥ 2 − yᵢ`;
 (W) width `v5 ≥ 11` ⇒ `Δᵢ > 10 + x5ᵢ − δ5ᵢ(x5ᵢ)`.
-Also `eps2 ≥ 0` (`c2 + 1 > 2·sqrt(qn)`). Paper proofs of (S), (W), `eps2 ≥ 0` are in the log (section "node facts").
+Also `eps2 ≥ 0` (`c2 + 1 > 2·sqrt(qn)`). Paper derivations of (S), (W), and
+`eps2 ≥ 0` are historical work notes; the formerly referenced external log is not in the current tree.
 Two-step window with `x5ᵢ₋₂ ≥ 0` gives the linear conditions (d) `Λᵢ + Λᵢ₋₁/2 > 4` and
 (f) `Δᵢ + Λᵢ/2 + Λᵢ₋₁/4 > 13 − η`. In the q → ∞ chain model these force margin ≥ 1 with a switch at s = 577/40.
 
@@ -120,47 +134,52 @@ Lean inventory:
 
 | File | Contents | Build state |
 |------|----------|-------------|
-| `WeightedRightHeadEscape.lean` | `branchQ/branchDelta`, `escape_core_poly`, `thresh_of_rho_ge`, `escape_key`, `escape_of_thresh`, `escape_of_cube`, `lemmaR_band` (conditional) | early part green; `escape_of_cube` proof and helpers: header says NOT YET BUILT (confirm) |
-| `WeightedRightHeadWindow.lean` | `window_linear`, `polyS_pos`, `polyW_neg`, `model_lam`, `identS/identW`, `model_threshold` (η ≤ 1/4) | first version (η = 1/8) green; η ≤ 1/4 revision: header says NOT YET BUILT (confirm) |
-| `WeightedRightHeadWindow3.lean` | three-node window: `window_linear3`, `polyS3_pos`, `polyW3_pos`, `identS3/W3`, `model_threshold3(_width)` | header: NOT YET BUILT |
-| `WeightedRightHeadDelta.lean` | `delta5Model`, `delta5Model_le` (≤ 23/100), `model_threshold_S`, `model_threshold_width` | header: NOT YET BUILT |
+| `WeightedRightHeadEscape.lean` | exact branch-point identities; polynomial core; conditional threshold-to-escape theorem; cube wrapper; `lemmaR_band` | COMPILES; actual-node `RightHeadThreshold` remains undischarged, and `lemmaR_band` retains the superseded `RightHeadDeltaFloor` condition |
+| `WeightedRightHeadWindow.lean` | two-node linear window and q→∞ model threshold (`η ≤ 1/4`) | COMPILES; model theorem only, no exact finite-q tree-level closure |
+| `WeightedRightHeadWindow3.lean` | three-node linear window and q→∞ model threshold | COMPILES; model theorem only, no exact finite-q tree-level closure |
+| `WeightedRightHeadDelta.lean` | `delta5Model`, `delta5Model_le` (≤ 23/100), model threshold combinations | COMPILES; model width bound only |
 
-All four are imported by `DirichletDivisor.lean` (lines 246–249), so a green aggregate build implies they compile.
-If the 2026-12-04 build was of this head, the "NOT YET BUILT" headers are stale and should be edited.
+All four modules are imported by the umbrella `DirichletDivisor.lean` and included in the
+owner-reported green aggregate build. Their successful compilation does not turn the conditional
+Lemma R interface into a theorem for actual tree nodes.
 
-Remaining for Lemma R:
-1. Exact finite-q replacement of the model formulas (`sᵢ − sᵢ₋₁ ≠ 1` exactly; `Δ`, `e` not exactly `I/s²`, `I/(s²(s−1))`).
-   Slack: two-node window 1.0043 (k = 2), 1.0071 (k ≥ 3) at worst; exact finite-q margins 1.0046 (q = 5, tightest) to ~1.01; budget ≈ 0.5%.
-2. Formal (S), (W), `eps2 ≥ 0` against the Lean tree definitions (`u4`, `v6`, `c1`, `c2`, strips).
-3. `δ5 ≤ 1/4` for the exact chain quantities (a priori model bound is ≤ 0.225 for s ≤ 14.425; observed max 0.2007, model extremal 0.213).
-4. Chain starts: the argument must use `p0/q ≤ 2` (roots: `a1/(a1−1)`; left children: `< 1`). With free starts the model margin drops to 0.86. Chains shorter than the window need separate treatment.
-5. **Wiring (undocumented until now):** no declaration outside `WeightedRightHeadEscape.lean` uses `escape_of_thresh` / `lemmaR_band`,
-   and the existing docs do not say which WP1 inequality Lemma R feeds (presumably the no-second-column-strip step for right-child heads).
-   Identify the consumer and state the interface explicitly before more numerics.
+Remaining only if pursuing a standalone Lemma R theorem (not needed by WP1–WP5):
+1. Replace the q→∞ model formulas by exact finite-q chain quantities (successive s-values do not differ by exactly 1, and
+   Δ/e are not exactly their model expressions); control the remaining numerical slack rigorously.
+2. Prove the node facts (S), (W), and `eps2 ≥ 0` from the Lean tree definitions.
+3. Prove an exact-tree bound for `δ5` strong enough to close the window estimate.
+4. Handle the actual allowed chain starts (including `p0/q ≤ 2`) and chains shorter than the window.
+5. Only if a concrete downstream consumer is identified, wire the conditional escape theorem into it.
+These are an independent research agenda; none is required for the top-level evaluator correctness theorem.
 
-## 3. Open obligations (complete list)
+## 3. Open obligations
 
-1. Build `WeightedHstep.lean` (add `import DirichletDivisor.Sladkey.WeightedHstep` to `DirichletDivisor.lean`) and repair any tactic errors.
-2. Lemma R items 1–5 above, if WP1 still depends on them after step 1.
-3. (WP4) written in `WeightedHstep.lean`: `weightedTop_hstep` uses `weightedTopStepExact_of_defaultCutoff_runEq` (which already handles zero
-   height/width), the WP3 identification, and the head/tail/empty split in `rootLoop_weightedRun_eq_regionSpec`. Pending build.
-4. (WP5) `weightedEvaluateDefault_correct` and `_correct_and_theta` written in `WeightedHstep.lean`, with scope/index docstring. Remaining:
-   add the import (`WeightedFloorProofs` is imported twice in `DirichletDivisor.lean`; harmless), refresh `a078567_lean_summary`.
-5. Lean/Python fidelity: `step`/`weightedRun`/`weightedEvaluate` are matched to `weighted_sladkey.py` by inspection and testing;
-   `weightedEvaluate` is `noncomputable`. A computable mirror compared on small n would close the transcription gap
-   (not required for the theorem). Note `floorLinSqrt` clamps a negative discriminant to 0 where Python raises.
+1. Refresh `a078567_lean_summary.pdf` so it records the proved correctness theorem, the large-`n` scope,
+   and the matching Θ-operation-count statement. The repository contains the PDF but no editable TeX/source
+   for it, so this is documentation work rather than a proof blocker.
+2. Optional: add a computable Lean mirror and compare it with `weighted_sladkey.py` on small n. This would
+   strengthen the transcription/fidelity check; it is not needed for the theorem. Note
+   `floorLinSqrt` clamps a negative discriminant to 0 where Python raises.
+3. Optional independent research: close the standalone Lemma R obligations in §2.2. They do not block
+   the correctness or complexity theorem.
 
-## 4. Repo hygiene notes (found during the 2026-12-04 consolidation)
+## 4. Repo hygiene
 
-- Auto commit `6b17af9` silently reverted two earlier roadmap edits from `acad34e`. The old file is now archived with those edits restored.
-  If Auto commits copy a stale local file over the repo, this will recur; consider excluding `cuberoot/*.md` from auto-commit.
-- Stale `NOT YET BUILT` headers in the four Lemma R files (if the build is green).
-- `ROADMAP_sladkey_vs_polymath.md`, `STAGE01_FINDINGS.md`, and `farey_fallback_research_note_2026-11-29.*` were not reviewed here.
+- Removed the duplicate `WeightedFloorProofs` import from `DirichletDivisor.lean`.
+- Replaced stale `NOT YET BUILT` headers in `WeightedHstep.lean` and the Lemma R modules with build/status
+  descriptions. Compilation status and mathematical completeness are intentionally distinguished.
+- `a078567_lean_summary.pdf` still needs updating; there is no editable source for it in the current tree.
+- `ROADMAP_sladkey_vs_polymath.md`, `STAGE01_FINDINGS.md`, and
+  `farey_fallback_research_note_2026-11-29.*` were not reviewed in this pass.
 
 ## 5. Definition of done
 
-`lake build` green with no `sorry`/`axiom`, and an unconditional theorem
+<badge>DONE</badge>
+
+Owner-reported `lake build` is green for the complete repository at `d6408fc`, and the repo contains
+the unconditional (for all n in the stated large range) theorem
 
     ∀ n ≥ 1562500000000^3, (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n
 
-alongside `weightedEvaluateDefaultOperationCount_theta_rpow`.
+alongside `weightedEvaluateDefaultOperationCount_theta_rpow`. The lower bound on n is part of the
+theorem statement; small n are not covered by this formal result.

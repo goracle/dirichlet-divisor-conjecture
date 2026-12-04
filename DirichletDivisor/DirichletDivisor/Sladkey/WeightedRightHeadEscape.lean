@@ -10,9 +10,11 @@ set_option linter.style.whitespace false
 /-!
 # Lemma R (right-child head, escape after the column strip): conditional skeleton
 
-Earlier part (branchQ .. cube_of_deltaFloor, RightHeadDeltaFloor) BUILT GREEN.
-The proof of `escape_of_cube` and its helpers (`escape_core_poly`, `escape_key`) is NEW and
-NOT YET BUILT.  Written without a Lean toolchain; expect small tactic fixes.
+Build-confirmed in the owner-reported green aggregate build at repo head d6408fc (2026-12-04).
+
+This is a conditional analytic module, not a completed proof of the standalone tree-wide Lemma R:
+the actual-node `RightHeadThreshold` premise remains to be derived, and `lemmaR_band` still assumes
+the superseded `RightHeadDeltaFloor`. This module is not used by the `WeightedHstep` correctness route.
 
 Contents
 * `branchQ`, `branchDelta` : exact branch-point value `Q = sqrt (4 q n + n / D)` and

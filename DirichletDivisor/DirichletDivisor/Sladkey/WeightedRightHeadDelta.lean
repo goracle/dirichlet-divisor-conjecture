@@ -10,7 +10,9 @@ set_option linter.style.whitespace false
 /-!
 # Lemma R: the width error `delta5` in the chain model, and the combined model threshold
 
-NOT YET BUILT.
+Build-confirmed in the owner-reported green aggregate build at repo head d6408fc (2026-12-04).
+The results here are q→∞ model width bounds and model threshold combinations, not an exact-tree
+proof of the standalone Lemma R. This module is not on the `WeightedHstep` correctness dependency path.
 
 In the `q -> infinity` chain model the width error at a node is
 `delta5(1) = s/(s-1) - 2 s/(s-1)^2 * (sqrt(Delta^2 + (s-1) Delta) - Delta)`

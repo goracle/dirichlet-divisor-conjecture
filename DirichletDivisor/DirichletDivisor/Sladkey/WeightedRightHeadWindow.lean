@@ -9,8 +9,9 @@ set_option linter.style.whitespace false
 /-!
 # Lemma R: the two-step window argument for `RightHeadThreshold`
 
-First version (eta = 1/8, switch 29/2) BUILT GREEN.  This revision (eta <= 1/4, switch 577/40,
-new `polyS_pos`/`polyW_piece`/`polyW_neg`/`identW`/`model_threshold`) is NOT YET BUILT.
+Build-confirmed in the owner-reported green aggregate build at repo head d6408fc (2026-12-04).
+This file formalizes the two-step linear reduction and the q→∞ model threshold; the exact finite-q,
+tree-level standalone Lemma R remains open. It is not on the `WeightedHstep` correctness dependency path.
 
 Notation along a right chain (q = a2*b2 fixed), node i, previous nodes i-1, i-2:
 `e = T - 2 sqrt(p n)`, `Delta = sqrt(4qn + n/D) - 2 sqrt(qn)`, `y = T - c1`,

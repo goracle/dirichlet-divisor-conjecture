@@ -9,7 +9,7 @@ set_option linter.style.whitespace false
 /-!
 # WP1 wiring, WP4 (`hstep`) and WP5 (final theorem)
 
-NOT YET BUILT.  Written without a Lean toolchain; expect small tactic repairs.
+Build-confirmed in the owner-reported green aggregate build at repo head d6408fc (2026-12-04).
 
 Contents
 * `weightedRunCertificate_of_rootDataWide` : the root certificate at any `RootDataWide` root, with no
