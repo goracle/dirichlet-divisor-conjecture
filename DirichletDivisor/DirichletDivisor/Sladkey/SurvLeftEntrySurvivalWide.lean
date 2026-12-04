@@ -37,13 +37,13 @@ private theorem left_root_entry_bounds_survival_wide
     (hmEnd : ((A (m + 1)).F.m : ℝ) ≤ c * t)
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 9 * c * t) :
     LeftEntryBoundsSurvivalWide n A m := by
+  have hStart := rootDataWide_spine_start n (A 0) hR
   obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, _t', hs1, _htLarge,
       _ht3', _hst', hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH,
       _hw0, _hh0', hsn, hN⟩ := hR
   have hA0 : A 0 = mkRoot s wr h c1 c2 := hN
   have hF0r : (A 0).F = rootS s := by rw [hA0]; rfl
-  obtain ⟨hI0, hp0, _hq0, _hw0, hh0⟩ :=
-    rootDataWide_spine_start n (A 0) hR
+  obtain ⟨hI0, hp0, _hq0, _hw0, hh0⟩ := hStart
   have hroot := dl_left_root_spine_hKA_survival_wide
     n hn s hs1 A Sf hF0r t c ht ht4000 ht3 hc0 hc
     hpqEnd hmEnd hDEnd
@@ -103,11 +103,14 @@ private theorem left_parent_entry_bounds_survival_wide
     exact (dl_farey_right_D_lt P.F).le
   have hDA0 : ((A 0).F.D : ℝ) ≤ 9 * c * t :=
     (hcurv 0 (by omega)).2.1
-  have hDParent : (P.F.D : ℝ) ≤ 9 * c * t := by
-    exact (by exact_mod_cast hDPle).trans hDA0
+  have hDPleR : (P.F.D : ℝ) ≤ ((A 0).F.D : ℝ) := by
+    exact_mod_cast hDPle
+  have hDParent : (P.F.D : ℝ) ≤ 9 * c * t :=
+    hDPleR.trans hDA0
   have hDPcube := dl_small_D_cube_strict_survival_wide
     n t c P.F.D ht ht3 hc0 hc hDParent
-  have hDPpos : (0 : ℝ) < P.F.D := by exact_mod_cast P.F.p_lt_D
+  have hDPnat : 0 < P.F.D := lt_trans hpP P.F.p_lt_D
+  have hDPpos : (0 : ℝ) < P.F.D := by exact_mod_cast hDPnat
   have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have hkP : (P.F.D : ℝ) ≤
       (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (P.F.D : ℝ)) :=
