@@ -38,7 +38,7 @@ theorem hexCtxWide_of_fullIcc
       (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 s : ℤ) -
         ((s : ℤ) * (X2 s : ℤ) + (Y2 s : ℤ)))
     (X : ℕ) (hXR : X ≤ R)
-    (hXplus : (X : ℝ) + 1 ≤ t / 4000) :
+    (hXplus : (X : ℝ) + 1 ≤ t / 3700) :
     HexCtxWide n C F
       (fun s => mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))
       (posRoots Wv Hv rs0) t X := by
