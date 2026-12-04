@@ -20,7 +20,7 @@ theorem sladkey_total_theta_root_surv_hex_wide
     (Nn : ℕ) (t c c' : ℝ)
     (hn : (n : ℝ) = t ^ 3) (hn3 : 3 ≤ n) (ht : 0 < t)
     (ht4000 : 4000 ≤ t)
-    (hc : 0 < c) (hc4000 : c ≤ 1 / 4000)
+    (hc : 0 < c) (hc4000 : c ≤ 1 / 3700)
     (hR0 : 0 < R) (hRt : (R : ℝ) ≤ c' * t)
     (hcRwide : c' * t + 1 ≤ t / 10)
     (hN : 1 ≤ Nn)
@@ -43,9 +43,9 @@ theorem sladkey_total_theta_root_surv_hex_wide
         ((s : ℤ) * (X2 s : ℤ) + (Y2 s : ℤ)))
     (X : ℕ) (hX256 : 256 ≤ X)
     (c₀ κ₀ : ℝ) (hc₀ : 0 < c₀) (hκ₀ : 0 ≤ κ₀)
-    (hκ₀le : κ₀ ≤ 1 / 4)
+    (hκ₀le : κ₀ ≤ 6 / 25)
     (hXt : c₀ * t ≤ (X : ℝ)) (hXt2 : t ≤ (X : ℝ) ^ 2)
-    (hXplus : (X : ℝ) + 1 ≤ t / 4000)
+    (hXplus : (X : ℝ) + 1 ≤ t / 3700)
     (hcov : ∀ s, 1 ≤ s → s ≤ X → s ∈ posRoots Wv Hv rs0) :
     (κ₀ * Real.sqrt c₀ / 96) * t * Real.log n ≤
         ∑ s ∈ rs0, ((run n C F (mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))).work : ℝ) ∧
@@ -74,7 +74,7 @@ theorem sladkey_total_theta_root_surv_hex_wide
       unfold gI
       positivity
     have hs : 0 ≤ Real.sqrt t := Real.sqrt_nonneg _
-    have hcoef : κ₀ * Real.sqrt t ≤ (1 / 4 : ℝ) * Real.sqrt t :=
+    have hcoef : κ₀ * Real.sqrt t ≤ (6 / 25 : ℝ) * Real.sqrt t :=
       mul_le_mul_of_nonneg_right hκ₀le hs
     refine ⟨x, hxrs, hxfb, hidx, ?_⟩
     exact (mul_le_mul_of_nonneg_right hcoef hg).trans hwork
