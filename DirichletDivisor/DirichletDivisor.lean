@@ -247,3 +247,29 @@ import DirichletDivisor.Sladkey.WeightedRightHeadWindow
 import DirichletDivisor.Sladkey.WeightedRightHeadDelta
 import DirichletDivisor.Sladkey.WeightedRightHeadWindow3
 import DirichletDivisor.Sladkey.WeightedHstep
+
+/-! Recently added Sladkey wide-window and supporting modules. -/
+import DirichletDivisor.Sladkey.DLSpineRootSurvivalWide
+import DirichletDivisor.Sladkey.DLSpineWide
+import DirichletDivisor.Sladkey.SpineStripSurvival
+import DirichletDivisor.Sladkey.SpineStripSurvivalWide
+import DirichletDivisor.Sladkey.SurvCrossDimsWide
+import DirichletDivisor.Sladkey.SurvCtxWideG
+import DirichletDivisor.Sladkey.SurvFinalSurvivalWide
+import DirichletDivisor.Sladkey.SurvHexLoopFullThetaBounds
+import DirichletDivisor.Sladkey.SurvHexLoopTailSum
+import DirichletDivisor.Sladkey.SurvLeftChildSurvivalWide
+import DirichletDivisor.Sladkey.SurvLeftEntrySurvivalWide
+import DirichletDivisor.Sladkey.SurvLeftEntryWide
+import DirichletDivisor.Sladkey.SurvLeftWireSurvivalWide
+import DirichletDivisor.Sladkey.SurvLeftWireWide
+import DirichletDivisor.Sladkey.SurvRightChildSurvivalWide
+import DirichletDivisor.Sladkey.SurvRightEntrySurvivalWide
+import DirichletDivisor.Sladkey.SurvRightEntryWide
+import DirichletDivisor.Sladkey.SurvRightWireSurvivalWide
+import DirichletDivisor.Sladkey.SurvRightWireWide
+import DirichletDivisor.Sladkey.SurvRootSurvivalWide
+import DirichletDivisor.Sladkey.SurvSpineNodeWide
+import DirichletDivisor.Sladkey.TreeSpan3RootWide
+import DirichletDivisor.Sladkey.WeightedRightHeadCurvature
+import DirichletDivisor.Sladkey.WeightedSpineEntryBounds
