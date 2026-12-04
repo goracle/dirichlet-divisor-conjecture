@@ -16,7 +16,7 @@ theorem hbr_of_roots_survival_wide
     (hRD : ∀ s ∈ rs, RootDataWide n (root s))
     (t c : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 4000) :
+    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 3700) :
     ∀ s ∈ rs, ∀ (l : List Bool) (M : Node),
       pathNode n C (root s) l = some M →
       ((M.F.m : ℝ) ≤ c * t ∧ (M.F.D : ℝ) ≤ 9 * (c * t)) →
@@ -57,7 +57,7 @@ theorem hDL_of_roots_survival_wide
     (hRD : ∀ s ∈ rs, RootDataWide n (root s))
     (t c : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 4000) :
+    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 3700) :
     ∀ s ∈ rs, ∀ l ∈ fbP n C F (root s),
       c * t < ((nodeF (s, l)).D : ℝ) :=
   hDL_of_survival n C root rs F t c
