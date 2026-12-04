@@ -100,9 +100,9 @@ theorem h_gt_v6_right (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   exact_mod_cast key
 
 
-theorem gap_p_ge_9000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht : 0 < t)
+theorem gap_p_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (F.D : ℝ) ≤ 9 * c * t) :
-    2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) + 9000 ≤
+    2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) + 2000 ≤
       ((F.K : ℝ) + 2 * (F.p : ℝ)) * Real.sqrt ((n : ℝ) / (F.p : ℝ)) := by
   have hpR : (0 : ℝ) < F.p := by exact_mod_cast hp
   have hK2R : (F.K : ℝ) ^ 2 = 4 * (F.p : ℝ) * (F.q : ℝ) + 1 := by exact_mod_cast F.K_sq
@@ -122,12 +122,12 @@ theorem gap_p_ge_9000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht 
   have hZ2 : (2 * Real.sqrt ((n : ℝ) * (F.D : ℝ))) ^ 2 = 4 * (F.D : ℝ) * n := by
     rw [mul_pow, Real.sq_sqrt (by positivity)]; ring
   have hn36 := n36_of_small_wide (F.D : ℝ) t c n hDpos.le ht ht3 hc hD
-  have ha : 9000 * (F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (F.p : ℝ)) := by
+  have ha : 8000 * (F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (F.p : ℝ)) := by
     by_contra h
     push Not at h
-    have haP : 0 < 9000 * (F.D : ℝ) := by positivity
+    have haP : 0 < 8000 * (F.D : ℝ) := by positivity
     have h5 := mul_pos (sub_pos.2 h) (add_pos ha0 haP)
-    have h6 : (9000 * (F.D : ℝ)) ^ 2 ≤ (n : ℝ) / (F.p : ℝ) := by
+    have h6 : (8000 * (F.D : ℝ)) ^ 2 ≤ (n : ℝ) / (F.p : ℝ) := by
       rw [le_div_iff₀ hpR]
       have := mul_le_mul_of_nonneg_left hpD (sq_nonneg (F.D : ℝ))
       nlinarith [this, hn36]
@@ -148,7 +148,7 @@ theorem h_gt_v6_right_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
   have hnpos : (0 : ℝ) < n := by rw [ht3]; positivity
   have hn : 0 < n := by exact_mod_cast hnpos
-  have hu := u4_ge_one n N2 hD0 he1 (zT_ge_9000_wide N2.F n t c hp ht ht3 hc hD)
+  have hu := u4_ge_one_wide n N2 hD0 he1 (zT_ge_2000_wide N2.F n t c hp ht ht3 hc hD)
   have hn36 := n36_of_small_wide (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
   have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
     apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
@@ -173,7 +173,7 @@ theorem h_gt_v6_right_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     push Not at h
     have := mul_self_le_mul_self (by positivity : (0 : ℝ) ≤ (N2.c1 : ℝ) + 1) h
     nlinarith [hpnlt, hs, this]
-  have hB := gap_p_ge_9000_wide N2.F n t c hp ht ht3 hc hD
+  have hB := gap_p_ge_2000_wide N2.F n t c hp ht ht3 hc hD
   have hpR : (0 : ℝ) < N2.F.p := by exact_mod_cast hp
   have hpn : Real.sqrt ((N2.F.p : ℝ) * n) = (N2.F.p : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.p : ℝ)) :=
     (mul_sqrt_div (N2.F.p : ℝ) n hpR).symm

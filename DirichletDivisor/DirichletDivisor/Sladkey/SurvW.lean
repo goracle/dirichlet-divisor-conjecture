@@ -156,21 +156,21 @@ theorem w_gt_u7_left (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
 
 
 theorem n36_of_small_wide (D t c n : ℝ) (hD0 : 0 ≤ D) (ht : 0 < t) (ht3 : n = t ^ 3)
-    (hc : c ≤ 1 / 4000) (hD : D ≤ 9 * c * t) : (9000 : ℝ) ^ 2 * D ^ 3 ≤ n := by
+    (hc : c ≤ 1 / 4000) (hD : D ≤ 9 * c * t) : (8000 : ℝ) ^ 2 * D ^ 3 ≤ n := by
   have h9 : 9 * c * t ≤ 9 / 4000 * t := by
     have := mul_le_mul_of_nonneg_right hc ht.le
     linarith
   have hD3 : D ^ 3 ≤ (9 / 4000 * t) ^ 3 := pow_le_pow_left₀ hD0 (hD.trans h9) 3
-  have e : (9000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 = (59049 / 64000) * t ^ 3 := by ring
-  have h1 : (9000 : ℝ) ^ 2 * D ^ 3 ≤ (9000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 :=
+  have e : (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
+  have h1 : (8000 : ℝ) ^ 2 * D ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 :=
     mul_le_mul_of_nonneg_left hD3 (by positivity)
   rw [ht3]
   nlinarith [pow_pos ht 3]
 
 theorem gap_core_wide (D q k n a Z : ℝ) (hq : 0 < q) (hD : 0 < D) (hk : 0 < k) (hkD : k ≤ 2 * D)
     (hk2 : k ^ 2 = 4 * q * D + 1) (hn : 0 < n) (ha0 : 0 < a) (ha2 : a ^ 2 = n / q)
-    (hZ0 : 0 ≤ Z) (hZ2 : Z ^ 2 = 4 * D * n) (ha : 9000 * D ≤ a) :
-    Z + 9000 ≤ k * a := by
+    (hZ0 : 0 ≤ Z) (hZ2 : Z ^ 2 = 4 * D * n) (ha : 8000 * D ≤ a) :
+    Z + 2000 ≤ k * a := by
   have hT2 : (k * a) ^ 2 = Z ^ 2 + a ^ 2 := by
     rw [mul_pow, hk2, ha2, hZ2]
     field_simp
@@ -194,13 +194,13 @@ theorem gap_core_wide (D q k n a Z : ℝ) (hq : 0 < q) (hD : 0 < D) (hk : 0 < k)
     exact le_of_mul_le_mul_right h2 ha0
   by_contra h
   push Not at h
-  have h3 : k * a - Z < 9000 := by linarith
+  have h3 : k * a - Z < 2000 := by linarith
   have h4 := mul_lt_mul_of_pos_right h3 (by linarith : (0 : ℝ) < 4 * D)
   linarith
 
-theorem gap_q_ge_9000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 0 < t)
+theorem gap_q_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (F.D : ℝ) ≤ 9 * c * t) :
-    2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) + 9000 ≤
+    2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) + 2000 ≤
       ((F.K : ℝ) + 2 * (F.q : ℝ)) * Real.sqrt ((n : ℝ) / (F.q : ℝ)) := by
   have hqR : (0 : ℝ) < F.q := by exact_mod_cast hq
   have hK2R : (F.K : ℝ) ^ 2 = 4 * (F.p : ℝ) * (F.q : ℝ) + 1 := by exact_mod_cast F.K_sq
@@ -222,12 +222,12 @@ theorem gap_q_ge_9000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht 
   have hZ2 : (2 * Real.sqrt ((n : ℝ) * (F.D : ℝ))) ^ 2 = 4 * (F.D : ℝ) * n := by
     rw [mul_pow, Real.sq_sqrt (by positivity)]; ring
   have hn36 := n36_of_small_wide (F.D : ℝ) t c n hDpos.le ht ht3 hc hD
-  have ha : 9000 * (F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (F.q : ℝ)) := by
+  have ha : 8000 * (F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (F.q : ℝ)) := by
     by_contra h
     push Not at h
-    have haP : 0 < 9000 * (F.D : ℝ) := by positivity
+    have haP : 0 < 8000 * (F.D : ℝ) := by positivity
     have h5 := mul_pos (sub_pos.2 h) (add_pos ha0 haP)
-    have h6 : (9000 * (F.D : ℝ)) ^ 2 ≤ (n : ℝ) / (F.q : ℝ) := by
+    have h6 : (8000 * (F.D : ℝ)) ^ 2 ≤ (n : ℝ) / (F.q : ℝ) := by
       rw [le_div_iff₀ hqR]
       have := mul_le_mul_of_nonneg_left hqD (sq_nonneg (F.D : ℝ))
       nlinarith [this, hn36]
@@ -248,7 +248,7 @@ theorem w_gt_u7_left_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
   have hnpos : (0 : ℝ) < n := by rw [ht3]; positivity
   have hn : 0 < n := by exact_mod_cast hnpos
-  have hu := u4_ge_one n N2 hD0 he1 (zT_ge_9000_wide N2.F n t c hp ht ht3 hc hD)
+  have hu := u4_ge_one_wide n N2 hD0 he1 (zT_ge_2000_wide N2.F n t c hp ht ht3 hc hD)
   have hn36 := n36_of_small_wide (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
   have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
     apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
@@ -278,7 +278,7 @@ theorem w_gt_u7_left_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     push Not at h
     have := mul_self_le_mul_self (by positivity : (0 : ℝ) ≤ (N2.c2 : ℝ) + 1) h
     nlinarith [hqnlt, hs, this]
-  have hB := gap_q_ge_9000_wide N2.F n t c hq ht ht3 hc hD
+  have hB := gap_q_ge_2000_wide N2.F n t c hq ht ht3 hc hD
   have hqR : (0 : ℝ) < N2.F.q := by exact_mod_cast hq
   have hqn : Real.sqrt ((N2.F.q : ℝ) * n) = (N2.F.q : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.q : ℝ)) :=
     (mul_sqrt_div (N2.F.q : ℝ) n hqR).symm

@@ -124,9 +124,9 @@ theorem v_pos_of_small (n : ℕ) (N2 : Node) (t c : ℝ) (hp : 0 < N2.F.p) (hq :
   linarith
 
 
-theorem zTq_ge_9000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 0 < t)
+theorem zTq_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (F.D : ℝ) ≤ 9 * c * t) :
-    2 * Real.sqrt ((F.q : ℝ) * n) + 9000 ≤
+    2 * Real.sqrt ((F.q : ℝ) * n) + 2000 ≤
       ((F.K : ℝ) + 2 * (F.q : ℝ)) * Real.sqrt ((n : ℝ) / (F.D : ℝ)) := by
   have hqR : (0 : ℝ) < F.q := by exact_mod_cast hq
   have hK2R : (F.K : ℝ) ^ 2 = 4 * (F.p : ℝ) * (F.q : ℝ) + 1 := by exact_mod_cast F.K_sq
@@ -151,18 +151,18 @@ theorem zTq_ge_9000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 
     linarith
   have hD3 : (F.D : ℝ) ^ 3 ≤ (9 / 4000 * t) ^ 3 :=
     pow_le_pow_left₀ hDpos.le (hD.trans h9) 3
-  have hn36 : (9000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ n := by
-    have e : (9000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 = (59049 / 64000) * t ^ 3 := by ring
-    have h1 : (9000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ (9000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 :=
+  have hn36 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ n := by
+    have e : (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
+    have h1 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 :=
       mul_le_mul_of_nonneg_left hD3 (by positivity)
     rw [ht3]
     nlinarith [pow_pos ht 3]
-  have hy : 9000 * (F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (F.D : ℝ)) := by
+  have hy : 8000 * (F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (F.D : ℝ)) := by
     by_contra h
     push Not at h
-    have ha : 0 < 9000 * (F.D : ℝ) := by positivity
+    have ha : 0 < 8000 * (F.D : ℝ) := by positivity
     have h5 := mul_pos (sub_pos.2 h) (add_pos hy0 ha)
-    have h6 : (9000 * (F.D : ℝ)) ^ 2 ≤ (n : ℝ) / (F.D : ℝ) := by
+    have h6 : (8000 * (F.D : ℝ)) ^ 2 ≤ (n : ℝ) / (F.D : ℝ) := by
       rw [le_div_iff₀ hDpos]
       nlinarith [hn36]
     nlinarith [hy2, h5, h6]
@@ -190,7 +190,7 @@ theorem v_pos_of_small_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hp : 0 < N2.F.p) 
   have hr : Real.sqrt ((n : ℝ) * (N2.F.D : ℝ)) =
       (N2.F.D : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
     rw [mul_comm (n : ℝ)]; exact (mul_sqrt_div (N2.F.D : ℝ) n hDpos).symm
-  have hz := zTq_ge_9000_wide N2.F n t c hq ht ht3 hc hD
+  have hz := zTq_ge_2000_wide N2.F n t c hq ht ht3 hc hD
   unfold Eof at hE
   rw [hr] at hE
   have he := he2

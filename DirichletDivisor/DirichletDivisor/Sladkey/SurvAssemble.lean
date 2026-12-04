@@ -119,8 +119,8 @@ theorem stepCore_branch_left_wide (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : OffI
     (hg : -3 - j < gOf n N2) :
     ∃ (w : ℕ) (L R : Node), stepCore n C N2 = .branch w L R := by
   have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
-  have hz := zT_ge_9000_wide N2.F n t c hp ht ht3 hc hD
-  have hu := u4_ge_one n N2 hD0 he1 hz
+  have hz := zT_ge_2000_wide N2.F n t c hp ht ht3 hc hD
+  have hu := u4_ge_one_wide n N2 hD0 he1 hz
   refine stepCore_branch_of_surv n C N2 hwC hhC hu ?_ ?_ ?_
   · intro u h1 h2
     have hd : 4 * N2.F.p * n < (u + N2.c1) ^ 2 :=
@@ -148,8 +148,8 @@ theorem stepCore_branch_right_wide (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : Off
     (hgw : -2 - j < gwOf n N2) :
     ∃ (w : ℕ) (L R : Node), stepCore n C N2 = .branch w L R := by
   have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
-  have hz := zT_ge_9000_wide N2.F n t c hp ht ht3 hc hD
-  have hu := u4_ge_one n N2 hD0 he1 hz
+  have hz := zT_ge_2000_wide N2.F n t c hp ht ht3 hc hD
+  have hu := u4_ge_one_wide n N2 hD0 he1 hz
   refine stepCore_branch_of_surv n C N2 hwC hhC hu ?_ ?_ ?_
   · intro u h1 h2
     have hd : 4 * N2.F.p * n < (u + N2.c1) ^ 2 :=

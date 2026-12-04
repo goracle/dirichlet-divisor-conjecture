@@ -36,5 +36,17 @@ theorem not_u4Left (n : ℕ) (N2 : Node) (hD : 0 < N2.F.D)
   have h := u4_ge_one n N2 hD he hz
   omega
 
+
+theorem u4_ge_one_wide (n : ℕ) (N2 : Node) (hD : 0 < N2.F.D)
+    (he : eps1 n N2 ≤ 15 / 2)
+    (hz : 2 * Real.sqrt ((N2.F.p : ℝ) * n) + 2000 ≤
+      ((N2.F.K : ℝ) + 2 * (N2.F.p : ℝ)) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ))) :
+    N2.c1 + 1 ≤ N2.u4Raw n := by
+  obtain ⟨_, h2⟩ := u4Raw_bounds n N2 hD
+  have h3 : ((N2.c1 : ℝ) + 1) < ((N2.u4Raw n : ℕ) : ℝ) := by
+    unfold eps1 at he
+    linarith
+  have h4 : N2.c1 + 1 < N2.u4Raw n := by exact_mod_cast h3
+  omega
 end Sladkey
 end DirichletDivisor

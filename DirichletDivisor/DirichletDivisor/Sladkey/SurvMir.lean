@@ -293,7 +293,7 @@ theorem w_gt_u7_right_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
   have hnpos : (0 : ℝ) < n := by rw [ht3]; positivity
   have hn : 0 < n := by exact_mod_cast hnpos
-  have hu := u4_ge_one n N2 hD0 he1 (zT_ge_9000_wide N2.F n t c hp ht ht3 hc hD)
+  have hu := u4_ge_one_wide n N2 hD0 he1 (zT_ge_2000_wide N2.F n t c hp ht ht3 hc hD)
   have hn36 := n36_of_small_wide (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
   have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
     apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
@@ -351,7 +351,7 @@ theorem h_gt_v6_left_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
   have hnpos : (0 : ℝ) < n := by rw [ht3]; positivity
   have hn : 0 < n := by exact_mod_cast hnpos
-  have hu := u4_ge_one n N2 hD0 he1 (zT_ge_9000_wide N2.F n t c hp ht ht3 hc hD)
+  have hu := u4_ge_one_wide n N2 hD0 he1 (zT_ge_2000_wide N2.F n t c hp ht ht3 hc hD)
   have hn36 := n36_of_small_wide (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
   have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
     apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
