@@ -67,14 +67,12 @@ The actual descendant provider remains absent:
 `hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M → WeightedRunNodeData n 10 M`.
 The new `WeightedRunSpinePaths_branchEndpointGeometry` supplies post-strip boxes and all strict-parent
 `5/12)-curvature at genuine branch endpoints. The conditional
-`weightedRunSpinePaths_branchEndpointHKA` reduces the positive-length spine K/depth fields to the two
-heads' small-axis and product inequalities. Both zero-length endpoint cases are now treated internally:
-the zero-left case proves its fired top-corner exclusion from the right-child entry/split geometry, while
-the zero-right case makes a fired row impossible by applying `weightedLeftChild_firstRowOutside` at the
-last left-spine parent and using its inherited post-strip `BoxAt'`. The strip-sensitive branch-certificate
-constructor also avoids HKA altogether when neither strip fires.
-Thus the next critical task is still to derive the head-entry bounds from the actual paired context ancestry
-and assemble the universal descendant provider. Do not mistake the HKA assembler for that provider.
+`weightedRunSpinePaths_branchEndpointHKA` then reduces all spine K/depth fields to the two heads'
+small-axis and product inequalities, plus an opposite-axis cube estimate only for a zero-length spine.
+The strip-sensitive branch-certificate constructor now avoids HKA altogether when neither strip fires.
+Thus the next critical task is to derive the head-entry bounds from the actual paired context ancestry
+(or strengthen the certificate interface so it only asks for HKA in cases where it is mathematically used),
+then assemble the descendant provider. Do not mistake the HKA assembler for that provider.
 
 ### Stale documents (do not treat as current)
 `cuberoot/upper_bound_status.pdf`, `upper_bound_theorem.pdf`, `lean_roadmap.pdf`,
@@ -2157,31 +2155,6 @@ no new Lean theorem has been claimed or added in this investigation.
   i.e. 3.318 D at D/q = 50; the +1 terms only help).  rho >= 3.44 D  <=>  16 (0.86)^2 D^3 <= n.
 - No monotonicity-in-t5 lemma and no Taylor estimate needed.  Remaining open: `RightHeadDeltaFloor`.
 
-<<<<<<< Updated upstream
-### WP1: eliminate the mirrored zero-right endpoint row-strip premise (source commit `744d472`, pending build)
-
-- User-confirmed build checkpoint: the user reports `lake build` green after the
-  preceding factorization/inequality repair `9af5751a1590e538b6f49a269208c01418ce412c`.
-- Source commit `744d472090b41debb41703c16a34349178b223e5` removes the
-  explicit `hRightZeroRight` parameter from
-  `weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional`.
-- In the formerly conditional case `P.rightLength = 0 < P.leftLength`,
-  take the last parent `Q = P.leftNodes (P.leftLength - 1)` on the positive
-  left spine. Its next node is the endpoint `N), and
-  `step_branch_L_le` plus `step_branch_splitCoordinates` identify
-  `N = (postStrip n Q).child1 u4 (u4 + v4)), with the exact Vfloor value,
-  positive split coordinates, and the needed width/height bounds.
-- `weightedRunSpinePaths_branchEndpointGeometry` supplies
-  `BoxAt' n (postStrip n Q)`; the spine invariant supplies OffInv and
-  positive p. Applying `weightedLeftChild_firstRowOutside` proves that
-  this left child's first row lies strictly above n. Hence `FireRow n N)
-  is impossible, so the zero-right-length branch of the right-HKA implication
-  is vacuous rather than requiring a new corner hypothesis.
-- This is a source-level proof change only. The new commit awaits the user's
-  local `lake build`; no compilation claim is made for it. WP1 remains open:
-  the universal `WeightedRunNodeData` provider and the paired-context
-  head-entry estimates are still missing.
-=======
 ## Lemma R: the 0.86 floor is false; the right open hypothesis is `RightHeadThreshold`
 - Real wide-right-child parents (v5 >= 11, wR > 10) reach D^3/n = 0.0892 at D/q ~ 171 (v5 = 11, u5 = 2),
   above the 0.0845 that RightHeadDeltaFloor (kappa = 0.86) allows.  Lemma R itself is not affected:
@@ -2193,4 +2166,20 @@ no new Lean theorem has been claimed or added in this investigation.
   u4_k >= 1  <=>  y_k >= 1.  Delta/e = (T + t_min)/(Q + 2 sqrt(q n)) ~ sqrt(p/q).
   Observed floor of e: 0.911 at s ~ 13 (forced by v5 >= 11), 0.93 (s in 14..20), 1.02 (20..40), 1.09 (> 40).
   Open: a proof that this floor persists (the cap on c at large s is not yet explained by an invariant).
->>>>>>> Stashed changes
+
+## Lemma R: what actually caps c (chain follower, n up to 1e30, s up to 140; `lemmaR_chain.py`)
+- 4.4M chain nodes (chain follower from a chosen root, n in [1e14,1e30], s = sqrt(D/q) up to 140):
+  0 RightHeadThreshold violations; margin min 1.125 (s~13), >= 1.34 for s >= 20.  min e(s) is smooth and increasing.
+- Chain termination reasons (1500 chains): v6 >= h 92%, u4 <= 0 7%, small w/h 0.5%.  The lowest-e node at every s
+  has u4 = 1 AND h - v6 = 1 (100% of the 200 lowest, s~10..80).  So the binding constraint is the integer
+  condition v6 = u4 + v4 < h, h = previous v5 (the left edge of P's cell is the lattice point Z5' = (0, h)).
+- Exact reformulation: v6 < h  <=>  V(u4) < h - u4  <=>  L3(X_{t4}) < c1 + c2 + h, L3 = L1 + L2, whose minimum
+  along the curve is at the branch point T (value T + Q).  With y = T - c1, Q - c2 = Delta + 1 - eps2 and
+  h = v5' = Delta' - phi' - x5' - eps2 + 1 + delta', second order terms delta = V'' x^2 / 2:
+      (Delta' - Delta) - e  >  2 phi' + x5' + delta4 - 2 delta'  =  2y - 2e + x5' + delta4 .
+  Using Delta' - Delta = e (2 + 1/(s-1)) and y >= 1 (u4 >= 1):  e (3 + 1/(s-1)) > 2 + x5' + delta4.
+  Asymptotically e > 2/3, i.e. c < 9/64 = 0.1406, which equals the s -> infinity limit of the escape threshold.
+  Not yet sufficient at finite s (needs a lower bound on x5' + delta4, which comes from the previous step's own
+  survival condition); the extremal data (e = 0.919 at s = 13) needs x5' + delta4 ~ 0.77.
+- Next: bound x5' (equivalently frac(y_{k-1})) using the survival condition one step earlier, i.e. a 2-step
+  recursion in (y_k, phi_k); a finite-state / interval argument over (y, phi) may close it.
