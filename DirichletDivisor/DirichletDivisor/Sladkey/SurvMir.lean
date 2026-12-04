@@ -276,5 +276,115 @@ theorem h_gt_v6_left (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     linarith [h1, hEm, hc1, hg, hB, hc4, hj, hmh40]
   exact_mod_cast key
 
+
+theorem w_gt_u7_right_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
+    (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (hqp : N2.F.q < N2.F.p) (ht : 0 < t)
+    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
+    (he1 : eps1 n N2 ≤ 15 / 2) (j mw : ℝ) (hj : 40 * j ≤ mw) (hmw40 : 40 < mw)
+    (hmw : mw * ((N2.F.K : ℝ) + Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
+      Real.sqrt ((n : ℝ) / (N2.F.q : ℝ)))
+    (hgw : -2 - j < gwOf n N2)
+    (u4 v5 : ℕ) (hu4 : u4 + N2.c1 = N2.u4Raw n)
+    (hv5 : (v5 : ℤ) = N2.Vfloor n (u4 + 1)) :
+    u4 + 1 + v5 < N2.w := by
+  have hDpos : (0 : ℝ) < N2.F.D := by
+    have : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
+    exact_mod_cast this
+  have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
+  have hnpos : (0 : ℝ) < n := by rw [ht3]; positivity
+  have hn : 0 < n := by exact_mod_cast hnpos
+  have hu := u4_ge_one n N2 hD0 he1 (zT_ge_9000_wide N2.F n t c hp ht ht3 hc hD)
+  have hn36 := n36_of_small_wide (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
+  have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
+    apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
+    nlinarith [hn36, pow_pos hDpos 3, hnpos]
+  have hE5 := Eplus_num n N2 hI hp hn hu (2 / 5) 2 hk (tang_le_two_D N2.F) (by norm_num)
+    (by norm_num)
+  have e4 : (2 : ℝ) * (2 / 5) / (1 - 2 * (2 / 5)) = 4 := by norm_num
+  rw [e4] at hE5
+  have hd : 4 * N2.F.p * n < (u4 + 1 + N2.c1) ^ 2 :=
+    lt_of_lt_of_le hI.1 (Nat.pow_le_pow_left (by omega) 2)
+  have hd' : 4 * N2.F.p * n < ((u4 + 1) + N2.c1) ^ 2 := hd
+  have hv5' : ((v5 : ℕ) : ℤ) = N2.Vfloor n (u4 + 1) := hv5
+  obtain ⟨h1, -⟩ := vfloor_spec n N2 hp (u4 + 1) v5 hd' hv5'
+  push_cast at h1
+  have hc4 : (u4 : ℝ) + N2.c1 = ((N2.u4Raw n : ℕ) : ℝ) := by exact_mod_cast hu4
+  have ht5 : ((u4 : ℝ) + 1) + N2.c1 = ((N2.u4Raw n : ℕ) : ℝ) + 1 := by linarith
+  rw [ht5] at h1
+  unfold Eof at hE5
+  -- `ε₂ > 0` from the offset invariant
+  have hqnlt : 4 * (N2.F.q : ℝ) * n < ((N2.c2 : ℝ) + 1) ^ 2 := by
+    have := hI.2
+    exact_mod_cast this
+  have hs := Real.sq_sqrt (show 0 ≤ (N2.F.q : ℝ) * n by positivity)
+  have hs0 := Real.sqrt_nonneg ((N2.F.q : ℝ) * n)
+  have hc2 : 2 * Real.sqrt ((N2.F.q : ℝ) * n) < (N2.c2 : ℝ) + 1 := by
+    by_contra h
+    push Not at h
+    have := mul_self_le_mul_self (by positivity : (0 : ℝ) ≤ (N2.c2 : ℝ) + 1) h
+    nlinarith [hqnlt, hs, this]
+  have hB := gap_q_sharp N2.F n hq hn hqp mw (by linarith) hmw
+  have hqR : (0 : ℝ) < N2.F.q := by exact_mod_cast hq
+  have hqn : Real.sqrt ((N2.F.q : ℝ) * n) = (N2.F.q : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.q : ℝ)) :=
+    (mul_sqrt_div (N2.F.q : ℝ) n hqR).symm
+  unfold gwOf at hgw
+  have key : (u4 : ℝ) + 1 + v5 < N2.w := by
+    rw [hqn] at hc2
+    linarith [h1, hE5, hc2, hgw, hB, hc4, hj, hmw40]
+  exact_mod_cast key
+
+/-- **(d)** `v₆ < h` at a left child (`p < q`), `g > −3 − j`, `40 j ≤ m_h`, `40 < m_h`. -/
+
+theorem h_gt_v6_left_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
+    (hp : 0 < N2.F.p) (hpq : N2.F.p < N2.F.q) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hc : c ≤ 1 / 4000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
+    (he1 : eps1 n N2 ≤ 15 / 2) (j mh : ℝ) (hj : 40 * j ≤ mh) (hmh40 : 40 < mh)
+    (hmh : mh * ((N2.F.K : ℝ) + Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
+      Real.sqrt ((n : ℝ) / (N2.F.p : ℝ)))
+    (hg : -3 - j < gOf n N2)
+    (u4 v4 : ℕ) (hu4 : u4 + N2.c1 = N2.u4Raw n)
+    (hv4 : (v4 : ℤ) = N2.Vfloor n u4) :
+    u4 + v4 < N2.h := by
+  have hDpos : (0 : ℝ) < N2.F.D := by
+    have : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
+    exact_mod_cast this
+  have hD0 : 0 < N2.F.D := lt_of_lt_of_le hp N2.F.p_lt_D.le
+  have hnpos : (0 : ℝ) < n := by rw [ht3]; positivity
+  have hn : 0 < n := by exact_mod_cast hnpos
+  have hu := u4_ge_one n N2 hD0 he1 (zT_ge_9000_wide N2.F n t c hp ht ht3 hc hD)
+  have hn36 := n36_of_small_wide (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
+  have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
+    apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
+    nlinarith [hn36, pow_pos hDpos 3, hnpos]
+  have hEm := Eminus_num n N2 hI hp hn hu (2 / 5) 2 hk (tang_le_two_D N2.F) (by norm_num)
+    (by norm_num)
+  have e4 : (2 : ℝ) * (2 / 5) / (1 - 2 * (2 / 5)) = 4 := by norm_num
+  rw [e4] at hEm
+  have hd : 4 * N2.F.p * n < (u4 + N2.c1) ^ 2 :=
+    lt_of_lt_of_le hI.1 (Nat.pow_le_pow_left (by omega) 2)
+  obtain ⟨h1, -⟩ := vfloor_spec n N2 hp u4 v4 hd hv4
+  have hc4 : (u4 : ℝ) + N2.c1 = ((N2.u4Raw n : ℕ) : ℝ) := by exact_mod_cast hu4
+  rw [hc4] at h1
+  unfold Eof at hEm
+  have hpnlt : 4 * (N2.F.p : ℝ) * n < ((N2.c1 : ℝ) + 1) ^ 2 := by
+    have := hI.1
+    exact_mod_cast this
+  have hs := Real.sq_sqrt (show 0 ≤ (N2.F.p : ℝ) * n by positivity)
+  have hs0 := Real.sqrt_nonneg ((N2.F.p : ℝ) * n)
+  have hc1 : 2 * Real.sqrt ((N2.F.p : ℝ) * n) < (N2.c1 : ℝ) + 1 := by
+    by_contra h
+    push Not at h
+    have := mul_self_le_mul_self (by positivity : (0 : ℝ) ≤ (N2.c1 : ℝ) + 1) h
+    nlinarith [hpnlt, hs, this]
+  have hB := gap_p_sharp N2.F n hp hn hpq mh (by linarith) hmh
+  have hpR : (0 : ℝ) < N2.F.p := by exact_mod_cast hp
+  have hpn : Real.sqrt ((N2.F.p : ℝ) * n) = (N2.F.p : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.p : ℝ)) :=
+    (mul_sqrt_div (N2.F.p : ℝ) n hpR).symm
+  unfold gOf at hg
+  have key : (u4 : ℝ) + v4 < N2.h := by
+    rw [hpn] at hc1
+    linarith [h1, hEm, hc1, hg, hB, hc4, hj, hmh40]
+  exact_mod_cast key
+
 end Sladkey
 end DirichletDivisor
