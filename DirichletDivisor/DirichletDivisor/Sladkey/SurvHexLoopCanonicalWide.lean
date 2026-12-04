@@ -10,7 +10,7 @@ noncomputable def rootLoopCanonicalXWide (t : ℝ) : ℕ :=
   Nat.ceil (max (Real.sqrt t) (t / 10000))
 
 /--
-For t at least 10000 squared, the canonical wide cutoff satisfies the
+For t at least 5000 squared, the canonical wide cutoff satisfies the
 small-index lower-bound scale conditions and the endpoint bound X ≤ t/4000.
 -/
 theorem rootLoopCanonicalXWide_spec (t : ℝ)
@@ -59,7 +59,7 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
     constructor
     · positivity
     · rw [div_pow]
-      apply (le_div_iff₀ (by positivity : (0 : ℝ) < (10000 : ℝ) ^ 2)).2
+      apply (le_div_iff₀ (by positivity : (0 : ℝ) < (5000 : ℝ) ^ 2)).2
       nlinarith [hmul]
   have hfrac : (1 : ℝ) ≤ t / (4000 * 10000) := by
     apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4000 * 10000)).2
@@ -78,6 +78,44 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
   have hXwide : (X : ℝ) ≤ t / 4000 :=
     hceilUp.le.trans hmaxBound
   exact ⟨by exact_mod_cast hX256R, hXt, hXsq, hXwide⟩
+
+
+
+/-- The canonical interval leaves a full unit of room for the root numerator
+s+1, which is needed by the wide spine entry estimate. -/
+theorem rootLoopCanonicalXWide_plus_one_spec (t : ℝ)
+    (htLarge : 25000000 ≤ t) :
+    (rootLoopCanonicalXWide t : ℝ) + 1 ≤ t / 4000 := by
+  have ht : 0 < t := by linarith
+  have htLargeR : (25000000 : ℝ) ≤ t := by exact_mod_cast htLarge
+  have hrootBound : Real.sqrt t ≤ t / 5000 := by
+    apply Real.sqrt_le_iff.mpr
+    refine ⟨by positivity, ?_⟩
+    have h5000 : (5000 : ℝ) ^ 2 ≤ t := by norm_num at htLargeR ⊢
+    have hmul : (5000 : ℝ) ^ 2 * t ≤ t * t :=
+      mul_le_mul_of_nonneg_right h5000 ht.le
+    apply (le_div_iff₀ (by positivity : (0 : ℝ) < (5000 : ℝ) ^ 2)).2
+    nlinarith [hmul]
+  have hmax :
+      max (Real.sqrt t) (t / 10000) ≤ t / 5000 :=
+    max_le hrootBound (by positivity)
+  have hceil :
+      (rootLoopCanonicalXWide t : ℝ) <
+        max (Real.sqrt t) (t / 10000) + 1 := by
+    unfold rootLoopCanonicalXWide
+    exact Nat.ceil_lt_add_one (by positivity)
+  have hroom : t / 5000 + 2 ≤ t / 4000 := by
+    have hlarge : (40000 : ℝ) ≤ t := by linarith
+    nlinarith
+  have hsum :
+      (rootLoopCanonicalXWide t : ℝ) + 1 < t / 4000 := by
+    calc
+      (rootLoopCanonicalXWide t : ℝ) + 1 <
+          max (Real.sqrt t) (t / 10000) + 2 := by linarith [hceil]
+      _ ≤ t / 5000 + 2 := add_le_add_right hmax 2
+      _ ≤ t / 4000 := hroom
+  exact hsum.le
+
 
 /--
 The simultaneous square-root and t/4000 scale constraints force t to
