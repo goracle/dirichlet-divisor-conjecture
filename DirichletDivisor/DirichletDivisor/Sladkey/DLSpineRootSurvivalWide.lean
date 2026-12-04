@@ -17,7 +17,7 @@ theorem dl_left_root_spine_hKA_survival_wide
     (hroot0 : (N 0).F = rootS s)
     (t c : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 4000 : ℝ))
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 3500 : ℝ))
     (hpqEnd : (N m).F.p ≤ (N m).F.q)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
     (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
@@ -107,7 +107,7 @@ theorem dl_right_root_spine_hKA_survival_wide
     (hroot0 : (N 0).F = rootS s)
     (t c : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 4000 : ℝ))
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 3500 : ℝ))
     (hqpEnd : (N m).F.q ≤ (N m).F.p)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
     (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
