@@ -792,5 +792,181 @@ theorem left_spine_fallback_survival_wide
       pathNode_leftIter n C (jc + 1 + 1) H hbrF, hFe, hr,
       hDend, hwΛ, hhΛ⟩
 
+/-- Prefix-level right endpoint dichotomy used in the first-crossing induction. -/
+theorem right_step_of_chain_survival_wide
+    (n C : ℕ) (hn6 : 1000000 ≤ n)
+    (A Ls : ℕ → Node) (w : ℕ → ℕ) (m : ℕ)
+    (hhead : RightHeadWideG n C (A 0))
+    (hst : ∀ j, j < m + 1 →
+      step n C (A j) = .branch (w j) (Ls j) (A (j + 1)))
+    (hh : ∀ j, 1 ≤ j → j < m + 1 → 11 ≤ (A j).h)
+    (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hcurv : ∀ j, j ≤ m → 25 * (A j).F.D ^ 3 < 4 * n)
+    (hqEnd : ((A (m + 1)).F.q : ℝ) ≤ t / 4000)
+    (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t) :
+    (∃ w' L R, step n C (A (m + 1)) = .branch w' L R) ∨
+    (∃ r : FallbackReason,
+      step n C (A (m + 1)) =
+        .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
+          (postStrip n (A (m + 1)).h) ∧
+      LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
+        (((A (m + 1)).F.p : ℕ) : ℝ)
+        (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
+          ((postStrip n (A (m + 1))).w : ℝ) ∧
+      LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
+        (((A (m + 1)).F.p : ℕ) : ℝ)
+        (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
+          ((postStrip n (A (m + 1))).h : ℝ)) := by
+  have hn : 0 < n := by omega
+  have hhead' := rightHeadWideG_to n C (A 0) hhead
+  obtain ⟨hI0, hp0, hq0, hw0⟩ := rightHeadWideG_spine_start n C (A 0) hhead
+  have Sf : IsRightSpine n A (m + 1) :=
+    isRightSpine_of_chain n C (m + 1) A Ls w hI0 hp0 hq0 hw0 hst
+  have hs0 := hst 0 (by omega)
+  have hF0 := (step_branch_F n C (A 0) (Ls 0) (A 1) (w 0) hs0).2
+  have hI1 : OffInv n (A 1) :=
+    (step_branch_inv n C (A 0) (Ls 0) (A 1) (w 0) hs0 hI0 hp0).2
+  have hp1 : 0 < (A 1).F.p := by
+    rw [hF0, Farey.rightChild_p]
+    exact lt_of_lt_of_le hq0 (A 0).F.q_lt_D.le
+  have hq1 : 0 < (A 1).F.q := Sf.hq 1 (by omega)
+  have hw1 : 1 ≤ (A 1).w := by
+    have hpos := step_branch_pos n C (A 0) (Ls 0) (A 1) (w 0) hs0
+    omega
+  have S : IsRightSpine n (fun j => A (j + 1)) m :=
+    isRightSpine_of_chain n C m (fun j => A (j + 1))
+      (fun j => Ls (j + 1)) (fun j => w (j + 1))
+      hI1 hp1 hq1 hw1 (fun j hj => hst (j + 1) (by omega))
+  have hKHA := right_head_spine_hKA_cross_survival_wide n C hn
+    (A 0) hhead A Ls w m rfl hst ht ht4000 ht3 hcurv hqEnd
+  have hEntry := right_head_entry_survival_wide n C hn6 A Ls w m
+    hhead hst (hcurv 0 (Nat.zero_le _))
+  obtain ⟨e0, g0⟩ := hEntry
+  have hg_A : ∀ j, 1 ≤ j → j ≤ m → gwOf n (A j) ≤ 0 :=
+    rightHead_gw_wide n C hn6 (A 0) hhead' A Ls w m rfl hst
+      (fun j h1 hj => hh j h1 (by omega))
+  have hup_A :
+      ∀ j, j < m → FireRow n (A (j + 1)) →
+        UpperOKRow n (A (j + 1)) := by
+    intro j hj _
+    exact upperOKRow_of_gw_le n _ (Sf.hq (j + 1) (by omega))
+      (hg_A (j + 1) (by omega) (by omega))
+      (eps_pos_of_off n _ (Sf.inv (j + 1) (by omega))).2
+  have hE2 : eps2 n (A (m + 1)) ≤ eps2 n (A 1) + 1 := by
+    by_cases hm0 : m = 0
+    · subst m
+      linarith
+    · have hmpos : 1 ≤ m := by omega
+      have S1 : IsRightSpine n (fun j => A (j + 1)) (m - 1) :=
+        ⟨fun j hj => S.step j (by omega),
+          fun j hj => S.inv j (by omega),
+          fun j hj => S.hpos j (by omega),
+          fun j hj => S.hq j (by omega)⟩
+      have hsub : (m - 1) + 1 = m := Nat.sub_add_cancel hmpos
+      have hupPrefix :
+          ∀ j, j ≤ m - 1 → FireRow n (A (j + 1)) →
+            UpperOKRow n (A (j + 1)) := by
+        intro j hj hf
+        exact hup_A j (by omega) hf
+      have hPrefix := right_node_inputs_survival_wide n hn
+        (fun j => A (j + 1)) S1 e0 g0 hupPrefix
+        (fun j hj => by
+          have hY : 0 ≤ Real.sqrt (Real.sqrt (((A (j + 1)).F.q : ℝ) * n)) := by
+            positivity
+          nlinarith [hKHA.1 j (by omega), hY])
+        (fun j hj => hKHA.2 j (by omega)) (m - 1) le_rfl
+      obtain ⟨u, v, hu, hN⟩ := S.step (m - 1) (by omega)
+      have hN' : A (m + 1) = (postStrip n (A m)).child2 u v := by
+        simpa only [hsub] using hN
+      have hPrefix' :
+          eps2 n (postStrip n (A m)) ≤ eps2 n (A 1) + 1 := by
+        simpa only [hsub] using hPrefix.1
+      rw [hN', eps2_right]
+      exact hPrefix'
+  have hEndPos : 0 < (A (m + 1)).F.q := Sf.hq (m + 1) le_rfl
+  have hDpos : 0 < (A (m + 1)).F.D :=
+    lt_of_lt_of_le hEndPos (A (m + 1)).F.q_lt_D.le
+  have hpq : (A (m + 1)).F.q < (A (m + 1)).F.p := by
+    have hsP := hst m (by omega)
+    have hF := (step_branch_F n C (A m) (Ls m) (A (m + 1)) (w m) hsP).2
+    rw [hF, Farey.rightChild_p, Farey.rightChild_q]
+    exact (A m).F.q_lt_D
+  have hpEnd : 0 < (A (m + 1)).F.p := lt_trans hEndPos hpq
+  have hΛ : 23 ≤ LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
+      (((A (m + 1)).F.p : ℕ) : ℝ)
+      (((A (m + 1)).F.D : ℕ) : ℝ) := by
+    have hDe : (A (m + 1)).F.D =
+        (A (m + 1)).F.q + (A (m + 1)).F.p + (A (m + 1)).F.K := by
+      have := (A (m + 1)).F.D_eq
+      omega
+    have hKe : (A (m + 1)).F.K ^ 2 =
+        4 * (A (m + 1)).F.q * (A (m + 1)).F.p + 1 := by
+      rw [(A (m + 1)).F.K_sq]
+      ring
+    have hmoNat := pq_ge_fifty _ _ _ _ hDe hKe hEndPos h1000
+    have hmo : (50 : ℝ) ≤
+        ((A (m + 1)).F.q : ℝ) * ((A (m + 1)).F.p : ℝ) := by
+      exact_mod_cast hmoNat
+    exact lam_ge_23_of_wide_bounds n
+      ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
+      ((A (m + 1)).F.D : ℝ) t ht3
+      (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
+      hqEnd hmo hDpos hDEnd
+  have hB : eps2 n (postStrip n (A (m + 1))) ≤ 17 / 2 := by
+    have hpost := (postStrip_eps2 n (A (m + 1))).2
+    linarith
+  have hsP := hst m (by omega)
+  have hpP : 0 < (A m).F.p := Sf.hp m (by omega)
+  have hqP : 0 < (A m).F.q := Sf.hq m (by omega)
+  have hkP : ((A m).F.D : ℝ) ≤
+      (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / ((A m).F.D : ℝ)) := by
+    have hdm : 25 * (A m).F.D ^ 3 < 4 * n := hcurv m le_rfl
+    exact hk_of_curv n (A m).F.D
+      (lt_of_lt_of_le hqP (A m).F.q_lt_D.le) hn hdm
+  have hIP : OffInv n (A m) := Sf.inv m (by omega)
+  have hhM := right_height_succ n C hn (A m) (Ls m) (A (m + 1))
+    (w m) hsP hIP hpP hqP (17 / 2) (by linarith) hB
+  have hh11M : 11 ≤ (A (m + 1)).h := by
+    have hpostH : (10 : ℝ) < ((postStrip n (A (m + 1))).h : ℝ) := by
+      linarith [hΛ, hhM]
+    have hpostHNat : 10 < (postStrip n (A (m + 1))).h := by
+      exact_mod_cast hpostH
+    have hle := postStrip_h_le n (A (m + 1))
+    omega
+  have hg_B : ∀ j, 1 ≤ j → j ≤ m + 1 → gwOf n (A j) ≤ 0 := by
+    refine rightHead_gw_wide n C hn6 (A 0) hhead' A Ls w (m + 1)
+      rfl (fun j hj => hst j hj) ?_
+    intro j h1 hj
+    by_cases hj' : j < m + 1
+    · exact hh j h1 hj'
+    · have hj'' : j = m + 1 := by omega
+      subst j
+      exact hh11M
+  have hup :
+      ∀ j, j ≤ m → FireRow n (A (j + 1)) →
+        UpperOKRow n (A (j + 1)) := by
+    intro j hj hf
+    exact upperOKRow_of_gw_le n _ (Sf.hq (j + 1) (by omega))
+      (hg_B (j + 1) (by omega) (by omega))
+      (eps_pos_of_off n _ (Sf.inv (j + 1) (by omega))).2
+  have h5 := step_branch_R_eps1_le_five n C hn (A m) (Ls m)
+    (A (m + 1)) (w m) hsP hIP hpP hkP
+  have h6 := (postStrip_eps1 n (A (m + 1))).2
+  have he1 : eps1 n (postStrip n (A (m + 1))) ≤ 15 / 2 := by
+    linarith
+  have hDims := right_node_dims_of_lam23_wide n C hn (by omega)
+    (fun j => A (j + 1)) S (A m) (Ls m) (w m) hsP hIP hpP hqP
+    e0 g0 hup hKHA.1 hKHA.2 hpq hΛ he1
+  obtain ⟨⟨hwC, hhC⟩, hwΛ, hhΛ⟩ := hDims
+  have hbigR : (n : ℝ) ≤ 25 / 4 * ((A (m + 1)).F.D : ℝ) ^ 3 := by
+    have h3 : (4 : ℝ) * (n : ℝ) ≤
+        25 * ((A (m + 1)).F.D : ℝ) ^ 3 := by exact_mod_cast hbig
+    nlinarith
+  obtain ⟨r, hr⟩ := right_child_fallback n C (A m) (Ls m)
+    (A (m + 1)) (w m) hsP hpP hqP hn (Sf.inv (m + 1) le_rfl)
+    h1000 h400 hbigR hwC hhC
+  exact ⟨r, hr, hD61, hwΛ, hhΛ⟩
+
 end Sladkey
 end DirichletDivisor
