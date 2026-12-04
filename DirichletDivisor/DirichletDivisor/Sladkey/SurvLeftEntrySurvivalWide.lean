@@ -156,6 +156,11 @@ theorem left_branch_of_lctxWideG_survival_wide
     isLeftSpine_of_chain n C m (fun j => A (j + 1))
       (fun j => Rr (j + 1)) (fun j => w (j + 1))
       hI1 hp1 hh1 (fun j hj => hst (j + 1) (by omega))
+  have hpqEnd : (A (m + 1)).F.p ≤ (A (m + 1)).F.q := by
+    have hF := (step_branch_F n C (A m) (A (m + 1))
+      (Rr m) (w m) (hst m (by omega))).1
+    rw [hF, Farey.leftChild_p, Farey.leftChild_q]
+    exact (A m).F.p_lt_D.le
   have hBounds : LeftEntryBoundsSurvivalWide n A m := by
     rcases hhead with hR | ⟨P, L0, w0, hP, hPI, hpP, hqP, hDP⟩
     · exact left_root_entry_bounds_survival_wide
