@@ -68,17 +68,16 @@ theorem D_le_61_of_cross (n D : ℕ) (t : ℝ)
       87808 * (n : ℝ) := by exact_mod_cast h
   have h3 : (61 / 100 * t) ^ 3 < (D : ℝ) ^ 3 :=
     pow_lt_pow_left₀ hc' (by positivity) (by norm_num)
-  have e : (61 / 100 * t) ^ 3 =
-      (226981 / 1000000 : ℝ) * t ^ 3 := by ring
   have h3' : (226981 / 1000000 : ℝ) * t ^ 3 < (D : ℝ) ^ 3 := by
-    rw [← e]
-    exact h3
+    calc
+      (226981 / 1000000 : ℝ) * t ^ 3 = (61 / 100 * t) ^ 3 := by ring
+      _ < (D : ℝ) ^ 3 := h3
   rw [ht3] at hR
   have hratio : (87808 : ℝ) <
       390625 * (226981 / 1000000 : ℝ) := by norm_num
   have hratio' := mul_lt_mul_of_pos_right hratio (pow_pos ht 3)
   have hlow :
-      (390625 : ℝ) * (226981 / 1000000 : ℝ) * t ^ 3 <
+      (390625 : ℝ) * ((226981 / 1000000 : ℝ) * t ^ 3) <
         (390625 : ℝ) * (D : ℝ) ^ 3 :=
     mul_lt_mul_of_pos_left h3' (by norm_num)
   linarith [hratio', hlow, hR]
