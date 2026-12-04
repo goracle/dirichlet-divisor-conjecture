@@ -90,9 +90,10 @@ theorem left_head_spine_hKA_cross_survival_wide
         ((A 1).F.q : ℝ) ^ 3 ≤ (25 / 144 : ℝ) * (n : ℝ) := by
       have hDcube : ((A 0).F.D : ℝ) ^ 3 < (4 / 25 : ℝ) * (n : ℝ) := by
         have hNat := hcurv 0 (Nat.zero_le _)
-        exact_mod_cast hNat
-      rw [hA1q]
-      nlinarith [hDcube]
+        have hReal : 25 * ((A 0).F.D : ℝ) ^ 3 < 4 * (n : ℝ) := by
+          exact_mod_cast hNat
+        rw [hA1q]
+        nlinarith [hReal]
     have hDpar' : ∀ j, j < m →
         25 * ((A (j + 1)).F.D : ℝ) ^ 3 < 4 * (n : ℝ) :=
       hDpar
