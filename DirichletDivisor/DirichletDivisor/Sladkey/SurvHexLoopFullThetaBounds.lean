@@ -20,7 +20,7 @@ theorem rootLoopFullSum_theta_survival_wide
     (hc : 0 < c) (hc4000 : c ≤ (1 / 4000 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
-    (hNn2 : 400 * Nn ^ 3 ≤ n)
+    (hNn2 : 400 * Nn ^ 3 ≤ n) :
     ((3 / 10 : ℝ) * Real.sqrt (1 / 1250000 : ℝ) / 96) *
         t * Real.log n ≤ rootLoopFullSum n ∧
       rootLoopFullSum n ≤
