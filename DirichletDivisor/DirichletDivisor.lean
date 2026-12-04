@@ -246,3 +246,4 @@ import DirichletDivisor.Sladkey.WeightedTailNodeCorners
 import DirichletDivisor.Sladkey.WeightedRightHeadEscape
 import DirichletDivisor.Sladkey.WeightedRightHeadWindow
 import DirichletDivisor.Sladkey.WeightedRightHeadDelta
+import DirichletDivisor.Sladkey.WeightedRightHeadWindow3
