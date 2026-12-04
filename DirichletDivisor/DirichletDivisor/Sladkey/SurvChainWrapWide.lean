@@ -64,7 +64,7 @@ theorem left_step_dichotomy_survival_wide
           .leaf (.fallback r) (1 + min (postStrip n (N m)).w
             (postStrip n (N m)).h) := by
       rw [hcore, hr, hw']
-    exact Or.inr ⟨r, hleaf, hwΛ, hhΛ⟩
+    exact ⟨r, hleaf, hwΛ, hhΛ⟩
 
 /-- Right-spine version of left_step_dichotomy_survival_wide. -/
 theorem right_step_dichotomy_survival_wide
@@ -120,7 +120,7 @@ theorem right_step_dichotomy_survival_wide
           .leaf (.fallback r) (1 + min (postStrip n (N m)).w
             (postStrip n (N m)).h) := by
       rw [hcore, hr, hw']
-    exact Or.inr ⟨r, hleaf, hwΛ, hhΛ⟩
+    exact ⟨r, hleaf, hwΛ, hhΛ⟩
 
 end Sladkey
 end DirichletDivisor

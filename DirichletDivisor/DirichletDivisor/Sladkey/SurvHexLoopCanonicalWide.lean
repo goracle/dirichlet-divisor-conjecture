@@ -35,8 +35,7 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
   have hX256R : (256 : ℝ) ≤ (X : ℝ) := by
     have hratio : (256 : ℝ) ≤ t / 10000 := by
       apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 10000)).2
-      norm_num at htLargeR ⊢
-      nlinarith
+      linarith
     exact hratio.trans ((le_max_right _ _).trans hmaxLow)
   have hXt : (1 / 10000 : ℝ) * t ≤ (X : ℝ) := by
     calc
@@ -61,19 +60,12 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
     · rw [div_pow]
       apply (le_div_iff₀ (by positivity : (0 : ℝ) < (5000 : ℝ) ^ 2)).2
       nlinarith [hmul]
-  have hfrac : (1 : ℝ) ≤ t / (4000 * 10000) := by
-    apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4000 * 10000)).2
-    norm_num at htLargeR ⊢
-    nlinarith
-  have hdiff : t / 4000 - t / 10000 = t / (4000 * 10000) := by
-    field_simp
-    <;> ring
-  have hlinear : t / 10000 + 1 ≤ t / 4000 := by
-    linarith [hdiff, hfrac]
+  have hlinear : t / 5000 + 1 ≤ t / 4000 := by
+    linarith
   have hmaxBound :
       max (Real.sqrt t) (t / 10000) + 1 ≤ t / 4000 := by
-    have hmax : max (Real.sqrt t) (t / 10000) ≤ t / 10000 :=
-      max_le hrootBound le_rfl
+    have hmax : max (Real.sqrt t) (t / 10000) ≤ t / 5000 :=
+      max_le hrootBound (by linarith)
     linarith
   have hXwide : (X : ℝ) ≤ t / 4000 :=
     hceilUp.le.trans hmaxBound
@@ -91,28 +83,31 @@ theorem rootLoopCanonicalXWide_plus_one_spec (t : ℝ)
   have hrootBound : Real.sqrt t ≤ t / 5000 := by
     apply Real.sqrt_le_iff.mpr
     refine ⟨by positivity, ?_⟩
-    have h5000 : (5000 : ℝ) ^ 2 ≤ t := by norm_num at htLargeR ⊢
+    have h5000 : (5000 : ℝ) ^ 2 ≤ t := by
+      have hsq : (5000 : ℝ) ^ 2 = 25000000 := by norm_num
+      rw [hsq]
+      exact htLargeR
     have hmul : (5000 : ℝ) ^ 2 * t ≤ t * t :=
       mul_le_mul_of_nonneg_right h5000 ht.le
+    rw [div_pow]
     apply (le_div_iff₀ (by positivity : (0 : ℝ) < (5000 : ℝ) ^ 2)).2
     nlinarith [hmul]
   have hmax :
       max (Real.sqrt t) (t / 10000) ≤ t / 5000 :=
-    max_le hrootBound (by positivity)
+    max_le hrootBound (by linarith)
   have hceil :
       (rootLoopCanonicalXWide t : ℝ) <
         max (Real.sqrt t) (t / 10000) + 1 := by
     unfold rootLoopCanonicalXWide
     exact Nat.ceil_lt_add_one (by positivity)
   have hroom : t / 5000 + 2 ≤ t / 4000 := by
-    have hlarge : (40000 : ℝ) ≤ t := by linarith
-    nlinarith
+    linarith
   have hsum :
       (rootLoopCanonicalXWide t : ℝ) + 1 < t / 4000 := by
     calc
       (rootLoopCanonicalXWide t : ℝ) + 1 <
           max (Real.sqrt t) (t / 10000) + 2 := by linarith [hceil]
-      _ ≤ t / 5000 + 2 := add_le_add_right hmax 2
+      _ ≤ t / 5000 + 2 := by linarith [hmax]
       _ ≤ t / 4000 := hroom
   exact hsum.le
 
@@ -224,7 +219,7 @@ contiguous emitted root range. -/
 theorem rootLoopCanonicalXWide_subset_fullRoots
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 16008001 ≤ t) :
+    (htLarge : 25000000 ≤ t) :
     Finset.Icc 1 (rootLoopCanonicalXWide t) ⊆
       Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n)) := by
   have ht : 0 < t := by linarith

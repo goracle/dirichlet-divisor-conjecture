@@ -212,9 +212,9 @@ theorem rootFloorDominance_of_small_wide
           (Nat.sqrt (n / s) - (Nat.sqrt (n / (s + 1)) + 1)) := by
   have hsR : (0 : ℝ) < s := by exact_mod_cast (Nat.zero_lt_of_lt hs)
   have hscale : 16 * (s : ℝ) < t := by
-    have hmul : 16 * (s : ℝ) ≤ (16 / 4000 : ℝ) * t :=
-      mul_le_mul_of_nonneg_left hsSmall (by norm_num)
-    nlinarith [ht, hsR, hmul]
+    have hmul : (16 : ℝ) * (s : ℝ) ≤ 16 * (t / 4000) :=
+      mul_le_mul_of_nonneg_left hsSmall (by norm_num : (0 : ℝ) ≤ 16)
+    linarith [ht, hmul]
   exact rootFloorDominance_of_scale n s t hn ht hs hscale
 
 end Sladkey
