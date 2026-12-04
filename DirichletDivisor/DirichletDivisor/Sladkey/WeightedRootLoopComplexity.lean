@@ -6,6 +6,7 @@ import DirichletDivisor.Sladkey.SurvHexLoopRootSpan
 import DirichletDivisor.Sladkey.SurvHexLoopParameters
 import DirichletDivisor.Sladkey.SurvHexLoopHeadTailUpper
 import DirichletDivisor.Sladkey.WeightedTopRunBridgeWide
+import DirichletDivisor.Sladkey.SurvFinalSurvivalWide
 
 set_option linter.style.whitespace false
 
@@ -166,7 +167,7 @@ weighted HKA hypotheses for the certificate constructors.
 noncomputable def rootLoop_head_weightedRunNodeData
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 1235000000000 ≤ t) :
+    (htLarge : 220 ≤ t) :
     ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
         (Finset.Icc 1 (rootLoopHeadLimit t)),
       WeightedRunNodeData n 10
@@ -186,7 +187,7 @@ interval, using RootDataWide and the existing survival-to-DL implication.
 theorem rootLoop_head_determinant_bound
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 1235000000000 ≤ t) :
+    (htLarge : 4000 ≤ t) :
     ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
         (Finset.Icc 1 (rootLoopHeadLimit t)),
       ∀ l ∈ fbP n 10 (Nat.sqrt n)
@@ -194,10 +195,11 @@ theorem rootLoop_head_determinant_bound
           (rootLoopC1 n s) (rootLoopC2 n s)),
         (1 / 10000 : ℝ) * t < ((nodeF (s, l)).D : ℝ) := by
   have ht : 0 < t := by linarith
+  have ht1000 : (1000 : ℝ) ≤ t := by linarith
   have hn6R : (1000000 : ℝ) ≤ (n : ℝ) := by
     rw [hn]
-    have hpow : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
-      pow_le_pow_left₀ (by norm_num) (by linarith [htLarge]) 3
+    have hpow : (1000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht1000 3
     norm_num at hpow
     linarith
   have hn6 : 1000000 ≤ n := by exact_mod_cast hn6R
@@ -213,11 +215,12 @@ theorem rootLoop_head_determinant_bound
     have hsI := Finset.mem_Icc.mp hs0
     exact rootLoop_head_rootDataWide n s t hn (by linarith [htLarge]) hsI.1 hsI.2 hw hh
   have hDL :=
-    hDL_of_roots_wide n 10 rfl root
+    hDL_of_roots_survival_wide n 10 rfl root
       (fun s => mkRoot_F s (rootLoopW n s) (rootLoopH n s)
         (rootLoopC1 n s) (rootLoopC2 n s))
       rs (Nat.sqrt n) (by intro s hs; exact hn6) hRD
-      t (1 / 10000 : ℝ) ht hn (by norm_num) (by norm_num)
+      t (1 / 10000 : ℝ) ht (by linarith [htLarge]) hn
+      (by norm_num) (by norm_num)
   intro s hs l hl
   exact hDL s hs l hl
 
