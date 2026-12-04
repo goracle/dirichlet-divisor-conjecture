@@ -896,23 +896,32 @@ theorem right_step_of_chain_survival_wide
   have hΛ : 23 ≤ LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
       (((A (m + 1)).F.p : ℕ) : ℝ)
       (((A (m + 1)).F.D : ℕ) : ℝ) := by
-    have hDe : (A (m + 1)).F.D =
-        (A (m + 1)).F.q + (A (m + 1)).F.p + (A (m + 1)).F.K := by
-      have := (A (m + 1)).F.D_eq
-      omega
-    have hKe : (A (m + 1)).F.K ^ 2 =
-        4 * (A (m + 1)).F.q * (A (m + 1)).F.p + 1 := by
-      rw [(A (m + 1)).F.K_sq]
-      ring
-    have hmoNat := pq_ge_fifty _ _ _ _ hDe hKe hEndPos h1000
-    have hmo : (50 : ℝ) ≤
-        ((A (m + 1)).F.q : ℝ) * ((A (m + 1)).F.p : ℝ) := by
-      exact_mod_cast hmoNat
-    exact lam_ge_23_of_wide_bounds n
-      ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
-      ((A (m + 1)).F.D : ℝ) t ht3
-      (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
-      hqEnd hmo hDpos hDEnd
+    by_cases hlarge : 1000 * (A (m + 1)).F.q ≤ (A (m + 1)).F.D
+    · have hDe : (A (m + 1)).F.D =
+          (A (m + 1)).F.q + (A (m + 1)).F.p + (A (m + 1)).F.K := by
+        have := (A (m + 1)).F.D_eq
+        omega
+      have hKe : (A (m + 1)).F.K ^ 2 =
+          4 * (A (m + 1)).F.q * (A (m + 1)).F.p + 1 := by
+        rw [(A (m + 1)).F.K_sq]
+        ring
+      have hmoNat := pq_ge_fifty _ _ _ _ hDe hKe hEndPos hlarge
+      have hmo : (50 : ℝ) ≤
+          ((A (m + 1)).F.q : ℝ) * ((A (m + 1)).F.p : ℝ) := by
+        exact_mod_cast hmoNat
+      exact lam_ge_23_of_wide_bounds n
+        ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
+        ((A (m + 1)).F.D : ℝ) t ht3
+        (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
+        hqEnd hmo hDpos hDEnd
+    · have hDleNat : (A (m + 1)).F.D ≤ 1000 * (A (m + 1)).F.q := by omega
+      have hDle : ((A (m + 1)).F.D : ℝ) ≤
+          1000 * ((A (m + 1)).F.q : ℝ) := by exact_mod_cast hDleNat
+      exact (lam_gt_forty_of_D_le_1000m_wide n
+        ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
+        ((A (m + 1)).F.D : ℝ) t ht3
+        (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
+        hqEnd (by exact_mod_cast hDpos) hDle).le
   have hB : eps2 n (postStrip n (A (m + 1))) ≤ 17 / 2 := by
     have hpost := (postStrip_eps2 n (A (m + 1))).2
     linarith
