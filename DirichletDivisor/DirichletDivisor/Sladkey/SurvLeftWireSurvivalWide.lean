@@ -81,10 +81,31 @@ theorem left_branch_of_chain_survival_wide
     intro j hj
     have hY : 0 ≤ Real.sqrt (Real.sqrt (((A (j + 1)).F.p : ℝ) * n)) := by positivity
     nlinarith [hK j hj, hY]
-  obtain ⟨hE1, -⟩ :=
-    left_node_inputs_survival_wide n hn (fun j => A (j + 1)) S
-      e0 g0 hup_A hK' hA m le_rfl
-  have hB : eps1 n (postStrip n (A (m + 1))) ≤ 15 / 2 := by
+  have hE1 : eps1 n (A (m + 1)) ≤ eps1 n (A 1) + 1 := by
+    by_cases hm0 : m = 0
+    · simpa [hm0] using e0
+    · have hmpos : 1 ≤ m := by omega
+      have S1 : IsLeftSpine n (fun j => A (j + 1)) (m - 1) :=
+        ⟨fun j hj => S.step j (by omega),
+          fun j hj => S.inv j (by omega),
+          fun j hj => S.hpos j (by omega),
+          fun j hj => S.hp j (by omega)⟩
+      have hPrefix := left_node_inputs_survival_wide n hn
+        (fun j => A (j + 1)) S1 e0 g0
+        (fun j hj => hup_A j (by omega))
+        (fun j hj => hK' j (by omega))
+        (fun j hj => hA j (by omega))
+        (m - 1) (by omega)
+      obtain ⟨u, v, hv, hN⟩ := S.step (m - 1) (by omega)
+      have hN' : A (m + 1) = (postStrip n (A m)).child1 u v := by
+        convert hN using 1 <;> congr 1 <;> omega
+      have hPrefix' :
+          eps1 n (postStrip n (A m)) ≤ eps1 n (A 1) + 1 := by
+        simpa [show (m - 1) + 1 = m by omega] using hPrefix.1
+      rw [hN', eps1_left]
+      exact hPrefix'
+  have hB : eps1 n (postStrip n (A (m + 1))) ≤ 17 / 2 := by
+    have hpost := (postStrip_eps1 n (A (m + 1))).2
     linarith
   have hp : 0 < (A (m + 1)).F.p := Sf.hp (m + 1) le_rfl
   have hq : 0 < (A (m + 1)).F.q := lt_trans hp hpq
@@ -103,7 +124,7 @@ theorem left_branch_of_chain_survival_wide
       (by exact_mod_cast hp) (by exact_mod_cast hq)
       (by exact_mod_cast hD0) ht ht3 hc hmp hDEnd
   have hwM := left_width_succ n C hn (A m) (A (m + 1))
-    (Rr m) (w m) hsP hpP (15 / 2) (by linarith) hB
+    (Rr m) (w m) hsP hpP (17 / 2) (by linarith) hB
   have hw11M : 11 ≤ (A (m + 1)).w := by
     have h1 := postStrip_w_le n (A (m + 1))
     have h2 : (31 : ℝ) <
@@ -146,10 +167,11 @@ theorem left_branch_of_chain_survival_wide
         (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.D : ℕ) : ℝ) := by
     linarith
-  obtain ⟨hwC, hhC, -⟩ :=
+  obtain ⟨hDims, -, -⟩ :=
     left_node_dims_of_lam23_wide n C hn (by omega)
       (fun j => A (j + 1)) S (A m) (Rr m) (w m) hsP hpP
       e0 g0 hup hK hA hpq hΛ23 he2
+  rcases hDims with ⟨hwC, hhC⟩
   exact left_child_branch_survival_wide n C hn
     (fun j => A (j + 1)) S e0 g0 hup hK hA t c ht ht3 hc hpq
     hmEnd hDEnd he2 hwC hhC hgw'
