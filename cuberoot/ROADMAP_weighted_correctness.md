@@ -2028,7 +2028,7 @@ no new Lean theorem has been claimed or added in this investigation.
   with a direct asymmetric endpoint-corner argument, or prove a genuinely
   stronger fire-plus-ancestry estimate.
 
-### WP1: the zero-length-head depth premise is FALSE; interface replaced (pending rebuild, 2026-12-03)
+### WP1: the zero-length-head depth premise is FALSE; interface replaced (build-confirmed green by user, 2026-12-03)
 
 - Exact-integer runs of `weighted_sladkey.py` (n = 1e12 … 1e17) at branch nodes that are
   `child2` of a branch parent with `FireCol` show `p^3/n` up to ≈ 0.04 (`p ≈ 0.34 t`), so the
