@@ -75,9 +75,15 @@ theorem left_branch_of_chain_survival_wide
       exact hg_A (j + 1) (by omega) (by omega)
     · rw [eps1_strip1]
       exact (eps_pos_of_off n _ (Sf.inv (j + 1) (by omega))).1
+  have hK' : ∀ j : ℕ, j ≤ m →
+      ((A (j + 1)).F.K : ℝ) ≤ (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((A (j + 1)).F.p : ℝ) * n)) := by
+    intro j hj
+    have hY : 0 ≤ Real.sqrt (Real.sqrt (((A (j + 1)).F.p : ℝ) * n)) := by positivity
+    nlinarith [hK j hj, hY]
   obtain ⟨hE1, -⟩ :=
     left_node_inputs_survival_wide n hn (fun j => A (j + 1)) S
-      e0 g0 hup_A hK hA m le_rfl
+      e0 g0 hup_A hK' hA m le_rfl
   have hB : eps1 n (postStrip n (A (m + 1))) ≤ 15 / 2 := by
     linarith
   have hp : 0 < (A (m + 1)).F.p := Sf.hp (m + 1) le_rfl
