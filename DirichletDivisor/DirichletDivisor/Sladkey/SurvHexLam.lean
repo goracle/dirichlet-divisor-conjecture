@@ -154,6 +154,115 @@ theorem lam_work_lower_wide
 
 
 /--
+Before the product-50 crossing, the stronger determinant bound D ≤ 1000m
+compensates for the weaker bound on the gamma factor. It still gives the
+same 1/4 work coefficient required by the wide hex route.
+-/
+theorem lam_work_lower_early_wide
+    (n : ℕ) (m o D t : ℝ)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hm : 1 ≤ m) (ho : 1 ≤ o)
+    (hmt : m ≤ t / 4000)
+    (hD : 0 < D) (hDm : D ≤ 1000 * m) :
+    (1 / 4 : ℝ) * (Real.sqrt t / Real.sqrt m) ≤
+      LamOf n m o D - 19 / 2 := by
+  have ht : 0 < t := by
+    by_contra h
+    have ht0 : t ≤ 0 := le_of_not_gt h
+    have hm0 : 0 < m := by linarith
+    linarith
+  have hm0 : 0 < m := by linarith
+  have ho0 : 0 < o := by linarith
+  have hσ : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hμ : 0 < Real.sqrt m := Real.sqrt_pos.2 hm0
+  have hσ2 : Real.sqrt t * Real.sqrt t = t :=
+    Real.mul_self_sqrt ht.le
+  have hsn : Real.sqrt (n : ℝ) = t * Real.sqrt t := by
+    have hsq : (n : ℝ) = (t * Real.sqrt t) ^ 2 := by
+      rw [ht3]
+      nlinarith [hσ2]
+    rw [hsq, Real.sqrt_sq (by positivity)]
+  have hμle : Real.sqrt m ≤ Real.sqrt t / 63 := by
+    apply Real.sqrt_le_iff.2
+    refine ⟨by positivity, ?_⟩
+    have h1 : (Real.sqrt t / 63) ^ 2 = t / 3969 := by
+      rw [div_pow, Real.sq_sqrt ht.le]
+      norm_num
+    rw [h1]
+    have hbound : t / 4000 ≤ t / 3969 := by nlinarith [ht]
+    exact le_trans hmt hbound
+  obtain ⟨u, hu⟩ : ∃ u : ℝ, u = Real.sqrt t / Real.sqrt m := ⟨_, rfl⟩
+  have hσu : Real.sqrt t = u * Real.sqrt m := by
+    rw [hu]
+    field_simp
+  have hu63 : 63 ≤ u := by
+    rw [hu, le_div_iff₀ hμ]
+    nlinarith [hμle]
+  have hmo : 1 ≤ m * o := by nlinarith
+  have hγ : 1 + 1 / (4 * m * o) ≤ 5 / 4 := by
+    have hsmall : 1 / (4 * m * o) ≤ 1 / 4 :=
+      one_div_le_one_div_of_le (by norm_num) (by nlinarith [hmo])
+    linarith
+  have hγD :
+      4 * (1 + 1 / (4 * m * o)) * D ≤ 5000 * m := by
+    have hmul : (1 + 1 / (4 * m * o)) * D ≤
+        (5 / 4 : ℝ) * (1000 * m) :=
+      mul_le_mul hγ hDm hD.le (by norm_num)
+    nlinarith [hmul]
+  have huIdentity : u ^ 3 * m * Real.sqrt m = t * Real.sqrt t := by
+    have huSq : u ^ 2 * m = t := by
+      calc
+        u ^ 2 * m = (u * Real.sqrt m) ^ 2 := by
+          rw [mul_pow, Real.sq_sqrt hm0.le]
+        _ = (Real.sqrt t) ^ 2 := by rw [hσu]
+        _ = t := by rw [Real.sq_sqrt ht.le]
+    calc
+      u ^ 3 * m * Real.sqrt m = u * (u ^ 2 * m) * Real.sqrt m := by ring
+      _ = u * t * Real.sqrt m := by rw [huSq]
+      _ = t * (u * Real.sqrt m) := by ring
+      _ = t * Real.sqrt t := by rw [hσu]
+  have hden : 4 * (1 + 1 / (4 * m * o)) * D * Real.sqrt m ≤
+      5000 * m * Real.sqrt m := by
+    have hmul := mul_le_mul_of_nonneg_right hγD hμ.le
+    nlinarith [hmul]
+  have hLam : u ^ 3 / 5000 ≤ LamOf n m o D := by
+    unfold LamOf
+    rw [hsn, le_div_iff₀ (by positivity)]
+    have hmul := mul_le_mul_of_nonneg_left hden
+      (by positivity : 0 ≤ u ^ 3 / 5000)
+    calc
+      (u ^ 3 / 5000) *
+          (4 * (1 + 1 / (4 * m * o)) * D * Real.sqrt m)
+          ≤ (u ^ 3 / 5000) * (5000 * m * Real.sqrt m) := hmul
+      _ = u ^ 3 * m * Real.sqrt m := by ring
+      _ = t * Real.sqrt t := huIdentity
+  have huSqLower : (63 : ℝ) ^ 2 ≤ u ^ 2 := by nlinarith [hu63]
+  have hcubeLower : (63 : ℝ) ^ 2 * u ≤ u ^ 3 := by
+    exact mul_le_mul_of_nonneg_right huSqLower (by linarith [hu63])
+  have hmargin : (19 / 2 : ℝ) ≤ (19 / 126) * u := by
+    nlinarith [hu63]
+  have hmarginCoeff : (1 / 4 : ℝ) + 19 / 126 ≤ 3969 / 5000 := by
+    norm_num
+  have htarget :
+      (1 / 4 : ℝ) * u + 19 / 2 ≤ u ^ 3 / 5000 := by
+    have hlin :
+        (1 / 4 : ℝ) * u + 19 / 2 ≤ (3969 / 5000 : ℝ) * u := by
+      calc
+        (1 / 4 : ℝ) * u + 19 / 2
+            ≤ (1 / 4 : ℝ) * u + (19 / 126) * u :=
+              add_le_add_left hmargin _
+        _ = ((1 / 4 : ℝ) + 19 / 126) * u := by ring
+        _ ≤ (3969 / 5000 : ℝ) * u :=
+          mul_le_mul_of_nonneg_right hmarginCoeff (by positivity)
+    calc
+      (1 / 4 : ℝ) * u + 19 / 2 ≤ (3969 / 5000 : ℝ) * u := hlin
+      _ ≤ (63 : ℝ) ^ 2 * u / 5000 := by ring_nf; exact le_rfl
+      _ ≤ u ^ 3 / 5000 := by nlinarith [hcubeLower]
+  rw [← hu]
+  linarith [hLam, htarget]
+
+
+/--
 In the t/4000 window, a pre-crossing node with D ≤ 1000m already has
 Λ > 40. This handles the early segment before the product-50 crossing.
 -/
