@@ -115,9 +115,7 @@ theorem left_fallback_of_chain_survival_wide
 
   have hEndPos : 0 < (A (m + 1)).F.p := Sf.hp (m + 1) le_rfl
   have hqEnd : 0 < (A (m + 1)).F.q :=
-    lt_trans hEndPos ((A (m + 1)).F.p_lt_D.trans_le (by
-      have := (A (m + 1)).F.q_lt_D
-      omega))
+    Sf.hq (m + 1) le_rfl
   have hDpos : 0 < (A (m + 1)).F.D :=
     lt_of_lt_of_le hEndPos (A (m + 1)).F.p_lt_D.le
   have hD61 : ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t :=
@@ -125,39 +123,17 @@ theorem left_fallback_of_chain_survival_wide
   have hΛ : 23 ≤ LamOf n (((A (m + 1)).F.p : ℕ) : ℝ)
       (((A (m + 1)).F.q : ℕ) : ℝ)
       (((A (m + 1)).F.D : ℕ) : ℝ) := by
-    by_cases hlarge : 1000 * (A (m + 1)).F.p ≤ (A (m + 1)).F.D
-    · have hmoNat := pq_ge_fifty _ _ _ _ (A (m + 1)).F.D_eq
-        (A (m + 1)).F.K_sq hEndPos hlarge
-      have hmo : (50 : ℝ) ≤
-          ((A (m + 1)).F.p : ℝ) * ((A (m + 1)).F.q : ℝ) := by
-        exact_mod_cast hmoNat
-      exact lam_ge_23_of_wide_bounds n
-        ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
-        ((A (m + 1)).F.D : ℝ) t ht3
-        (by exact_mod_cast hEndPos) (by
-          have hq := Sf.hpos (m + 1) le_rfl
-          exact_mod_cast hq)
-        (by
-          have hpEq : (A (m + 1)).F.p = (A 1).F.p :=
-            (left_K_ge n (fun j => A (j + 1)) S m le_rfl).1
-          have hpEqR : ((A (m + 1)).F.p : ℝ) = ((A 1).F.p : ℝ) := by
-            exact_mod_cast hpEq.symm
-          calc
-            ((A (m + 1)).F.p : ℝ) = ((A 1).F.p : ℝ) := hpEqR
-            _ ≤ t / 4000 := by
-              -- the entry side is constant on a left spine
-              have hp0' : ((A 1).F.p : ℝ) = ((A (m + 1)).F.p : ℝ) := hpEqR.symm
-              linarith)
-        hmo hDpos hD61
-    · have hDle : ((A (m + 1)).F.D : ℝ) ≤
-          1000 * ((A (m + 1)).F.p : ℝ) := by
-        exact_mod_cast (Nat.le_of_not_ge hlarge)
-      have hpt : ((A (m + 1)).F.p : ℝ) ≤ t / 4000 := hmp
-      exact (lam_gt_forty_of_D_le_1000m_wide n
-        ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
-        ((A (m + 1)).F.D : ℝ) t ht3
-        (by exact_mod_cast hEndPos) (by exact_mod_cast hqEnd)
-        hpt (by exact_mod_cast hDpos) hDle).le
+    have hmoNat := pq_ge_fifty _ _ _ _
+      (A (m + 1)).F.D_eq (A (m + 1)).F.K_sq hEndPos h1000
+    have hmo : (50 : ℝ) ≤
+        ((A (m + 1)).F.p : ℝ) * ((A (m + 1)).F.q : ℝ) := by
+      exact_mod_cast hmoNat
+    exact lam_ge_23_of_wide_bounds n
+      ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
+      ((A (m + 1)).F.D : ℝ) t ht3
+      (by exact_mod_cast hEndPos)
+      (by exact_mod_cast hqEnd)
+      hmp hmo hDpos hD61
 
   have hB : eps1 n (postStrip n (A (m + 1))) ≤ 17 / 2 := by
     have hpost := (postStrip_eps1 n (A (m + 1))).2
@@ -208,7 +184,7 @@ theorem left_fallback_of_chain_survival_wide
       (Rr m) (w m) hsP).1
     rw [hF, Farey.leftChild_p, Farey.leftChild_q]
     exact (A m).F.p_lt_D
-  have hDims := left_node_dims_of_lam23_wide n C hn hC
+  have hDims := left_node_dims_of_lam23_wide n C hn (by omega)
     (fun j => A (j + 1)) S (A m) (Rr m) (w m) hsP hpP
     e0 g0 hup hKHA.1 hKHA.2 hpq hΛ he2
   obtain ⟨⟨hwC, hhC⟩, hwΛ, hhΛ⟩ := hDims
