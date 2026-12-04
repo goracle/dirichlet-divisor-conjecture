@@ -86,10 +86,11 @@ theorem rootLoopCanonicalX_spec (t : ℝ)
     apply le_of_lt
     calc
       (X : ℝ) < max (Real.sqrt t) (t / 1250000) + 1 := hceilUp
-      _ ≤ t / 1111200 + 1 :=
-        add_le_add_right hmaxBound 1
+      _ ≤ t / 1111200 + 1 := by gcongr
       _ ≤ (9 : ℝ) / 10000000 * t := hlinear
-  exact ⟨hX256, hXt, hXsq, hXsmall⟩
+  exact ⟨hX256, hXt, hXsq, hXsmall⟩ 
+
+
 
 /--
 The concrete Sladkey survival bound with the lower-bound scale parameters
