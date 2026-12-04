@@ -200,19 +200,19 @@ theorem rootFloorDominance_of_small
     nlinarith [hsSmall]
   exact rootFloorDominance_of_scale n s t hn ht hs hscale
 
-/-- Root-floor dominance throughout the wider s ≤ t/4000 interval. -/
+/-- Root-floor dominance throughout the wider s ≤ t/3700 interval. -/
 theorem rootFloorDominance_of_small_wide
     (n s : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3) (ht : 0 < t)
     (hs : 1 ≤ s)
-    (hsSmall : (s : ℝ) ≤ t / 4000) :
+    (hsSmall : (s : ℝ) ≤ t / 3700) :
     Nat.sqrt (n / (s + 1)) + 1 < Nat.sqrt (n / s) ∧
       Nat.sqrt (n / s) <
         s * (Nat.sqrt (n / s) - (Nat.sqrt (n / (s + 1)) + 1)) *
           (Nat.sqrt (n / s) - (Nat.sqrt (n / (s + 1)) + 1)) := by
   have hsR : (0 : ℝ) < s := by exact_mod_cast (Nat.zero_lt_of_lt hs)
   have hscale : 16 * (s : ℝ) < t := by
-    have hmul : (16 : ℝ) * (s : ℝ) ≤ 16 * (t / 4000) :=
+    have hmul : (16 : ℝ) * (s : ℝ) ≤ 16 * (t / 3700) :=
       mul_le_mul_of_nonneg_left hsSmall (by norm_num : (0 : ℝ) ≤ 16)
     linarith [ht, hmul]
   exact rootFloorDominance_of_scale n s t hn ht hs hscale
