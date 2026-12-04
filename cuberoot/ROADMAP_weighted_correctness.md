@@ -2049,3 +2049,22 @@ no new Lean theorem has been claimed or added in this investigation.
   (empirically 0 failures at branch nodes). Proof idea: use the right-child entry
   `g = eps1 − 1 − θ > eps1 − 2` plus `p^3 ≤ c·n` (c ≈ 0.05 empirically; threshold ≈ 1/16–1/25,
   tight) instead of `3 + j` depth. Not yet proved; not yet built.
+
+### WP1 shifted-spine interface rewrite: user-confirmed green build (2026-12-03)
+
+- The user has confirmed that the Claude rewrite at source commit
+  `0457cc9feb58b2b9af94f6e90b47958c961cf040` builds successfully.
+- The rewrite removes the false zero-length index-0 HKA/depth requirement and
+  routes the wide induction through shifted-tangent branch decomposition.
+  This is a valid structural simplification, but it does **not** finish WP1:
+  the two endpoint-corner facts are now explicit inputs
+  (`hLeftZeroTop`, `hRightZeroRight`) to
+  `weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional`.
+  The top-level selected-spine provider still needs actual proofs of those
+  facts; the empirical probe does not supply them.
+- Current mathematical focus: prove the zero-length right-child corner
+  directly from its entry geometry and the fired-strip condition, or identify
+  any further genuinely necessary branch invariant. Do not reintroduce the
+  disproved `t/10` / index-zero depth hypothesis.
+- Source commit is user-build-confirmed; no new WP1 corner theorem has been
+  proved by this interface change.
