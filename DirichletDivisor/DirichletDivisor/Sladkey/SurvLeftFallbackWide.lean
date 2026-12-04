@@ -977,5 +977,230 @@ theorem right_step_of_chain_survival_wide
     h1000 h400 hbigR hwC hhC
   exact ⟨r, hr, hD61, hwΛ, hhΛ⟩
 
+/--
+Starting from a wide right head whose first step branches, iteration along
+the Farey right spine reaches a fallback. The first cubic crossing carries
+the 61/100 determinant bound and the product-50 certificate.
+-/
+theorem right_spine_fallback_survival_wide
+    (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
+    (H : Node) (hhead : RightHeadWideG n C H)
+    (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hq : 0 < H.F.q) (hqs : (H.F.q : ℝ) ≤ t / 4000)
+    (hDH : (H.F.D : ℝ) ≤ 9 * t / 4000)
+    (hH : ∃ w L R, step n C H = .branch w L R) :
+    ∃ k M r, 1 ≤ k ∧
+      pathNode n C H (List.replicate k true) = some M ∧
+      M.F = spineW H.F true k ∧
+      step n C M =
+        .leaf (.fallback r) (1 + min (postStrip n M).w (postStrip n M).h) ∧
+      (M.F.D : ℝ) ≤ 61 / 100 * t ∧
+      LamOf n (M.F.q : ℝ) (M.F.p : ℝ) (M.F.D : ℝ) - 21 / 2 <
+        ((postStrip n M).w : ℝ) ∧
+      LamOf n (M.F.q : ℝ) (M.F.p : ℝ) (M.F.D : ℝ) - 21 / 2 <
+        ((postStrip n M).h : ℝ) := by
+  classical
+  have hn : 0 < n := by omega
+  have hqt : (H.F.q : ℝ) ≤ t / 4000 := hqs
+  have hrcD : H.F.rightChild.D ≤ 4 * H.F.D := by
+    rw [Farey.rightChild_D, Farey.D_eq]
+    omega
+  have hrcR : (H.F.rightChild.D : ℝ) ≤ 9 / 1000 * t := by
+    have h : (H.F.rightChild.D : ℝ) ≤ 4 * (H.F.D : ℝ) := by
+      exact_mod_cast hrcD
+    have hDH' : (H.F.D : ℝ) ≤ 9 / 4000 * t := by
+      nlinarith [hDH]
+    nlinarith [h, hDH']
+  have hD1 : 25 * H.F.rightChild.D ^ 3 < 4 * n := by
+    have h := cube_small_real n t (H.F.rightChild.D : ℝ)
+      (9 / 1000) ht ht3 (by norm_num) (Nat.cast_nonneg _) hrcR
+    exact_mod_cast h
+  have hsm : 25 * (1206 * H.F.q) ^ 3 < 4 * n := by
+    have hx : ((1206 * H.F.q : ℕ) : ℝ) ≤
+        (1206 / 4000 : ℝ) * t := by
+      push_cast
+      nlinarith [hqs]
+    have h := cube_small_real n t ((1206 * H.F.q : ℕ) : ℝ)
+      (1206 / 4000) ht ht3 (by norm_num) (Nat.cast_nonneg _) hx
+    exact_mod_cast h
+  have hq' : 0 < H.F.rightChild.q := by
+    rw [Farey.rightChild_q]
+    exact hq
+  obtain ⟨jc, hj1, hj2, hj3⟩ :=
+    right_spine_cross' H.F.rightChild n hq' hD1
+      (by rw [Farey.rightChild_q]; exact hsm)
+  have hj1' : 25 * (spineW H.F true (jc + 1)).D ^ 3 < 4 * n := by
+    rw [spineW_rightChild_shift]
+    exact hj1
+  have hj2' : 4 * n ≤
+      25 * (spineW H.F true (jc + 1 + 1)).D ^ 3 := by
+    rw [spineW_rightChild_shift]
+    exact hj2
+  have hj3' : 390625 * (spineW H.F true (jc + 1 + 1)).D ^ 3 <
+      87808 * n := by
+    rw [spineW_rightChild_shift]
+    exact hj3
+  have hcurvG : ∀ j, j ≤ jc + 1 →
+      25 * (spineW H.F true j).D ^ 3 < 4 * n := by
+    intro j hj
+    have hmono := spineW_D_mono H.F true hj
+    have hpow := Nat.pow_le_pow_left hmono 3
+    omega
+  have hD61G : ∀ j, j ≤ jc + 1 + 1 →
+      ((spineW H.F true j).D : ℝ) ≤ 61 / 100 * t := by
+    intro j hj
+    have hEnd := D_le_61_of_cross n
+      (spineW H.F true (jc + 1 + 1)).D t ht ht3 hj3'
+    have hmono := spineW_D_mono H.F true hj
+    have hmonoR : ((spineW H.F true j).D : ℝ) ≤
+        ((spineW H.F true (jc + 1 + 1)).D : ℝ) := by
+      exact_mod_cast hmono
+    exact hmonoR.trans hEnd
+  have hDhalf : t / 2 ≤
+      ((spineW H.F true (jc + 1 + 1)).D : ℝ) :=
+    D_ge_of_big n _ t ht ht3 hj2'
+  have hqG : ∀ j, (spineW H.F true j).q = H.F.q :=
+    fun j => (spineW_right_pq H.F j).1
+  have hpG1 : ∀ j, 1 ≤ (spineW H.F true (j + 1)).p := by
+    intro j
+    rw [spineW_succ]
+    show 1 ≤ (spineW H.F true j).rightChild.p
+    rw [Farey.rightChild_p]
+    have h1 := (spineW H.F true j).q_lt_D
+    have h2 := hqG j
+    omega
+
+  have hstA : ∀ k, BrR n C H k → ∀ j, j < k →
+      step n C (rightIter n C H j) =
+        .branch (widOf n C (rightIter n C H j))
+          (leftOf n C (rightIter n C H j)) (rightIter n C H (j + 1)) := by
+    intro k hbr j hj
+    obtain ⟨w', L, R, hs⟩ := hbr j hj
+    exact rightIter_step n C H j w' L R hs
+  have hhA : ∀ k, BrR n C H k → ∀ j, 1 ≤ j → j < k →
+      11 ≤ (rightIter n C H j).h := by
+    intro k hbr j _ hj
+    obtain ⟨w', L, R, hs⟩ := hbr j hj
+    have h1 := (step_branch_dims n C _ L R w' hs).2
+    have h2 := postStrip_h_le n (rightIter n C H j)
+    omega
+  have hFA : ∀ k, BrR n C H k →
+      (rightIter n C H k).F = spineW H.F true k :=
+    fun k hbr => rightIter_F n C H k hbr
+  have hcurvA : ∀ k, BrR n C H k → ∀ j, j < k →
+      j ≤ jc + 1 → 25 * (rightIter n C H j).F.D ^ 3 < 4 * n := by
+    intro k hbr j hj hjc
+    have hbj : BrR n C H j := fun i hi => hbr i (by omega)
+    rw [hFA j hbj]
+    exact hcurvG j hjc
+  have hall : ∀ m, m ≤ jc + 1 →
+      (∃ k M r, 1 ≤ k ∧
+        pathNode n C H (List.replicate k true) = some M ∧
+        M.F = spineW H.F true k ∧
+        step n C M =
+          .leaf (.fallback r) (1 + min (postStrip n M).w (postStrip n M).h) ∧
+        (M.F.D : ℝ) ≤ 61 / 100 * t ∧
+        LamOf n (M.F.q : ℝ) (M.F.p : ℝ) (M.F.D : ℝ) - 21 / 2 <
+          ((postStrip n M).w : ℝ) ∧
+        LamOf n (M.F.q : ℝ) (M.F.p : ℝ) (M.F.D : ℝ) - 21 / 2 <
+          ((postStrip n M).h : ℝ)) ∨ BrR n C H (m + 1) := by
+    intro m
+    induction m with
+    | zero =>
+      intro hm
+      right
+      intro j hj
+      have hj0 : j = 0 := by omega
+      subst j
+      exact hH
+    | succ m ih =>
+      intro hm
+      rcases ih (by omega) with hex | hbr
+      · exact Or.inl hex
+      · have hcA : ∀ j, j ≤ m →
+            25 * (rightIter n C H j).F.D ^ 3 < 4 * n := by
+          intro j hj
+          exact hcurvA (m + 1) hbr j (by omega) (by omega)
+        have hqEnd : ((rightIter n C H (m + 1)).F.q : ℝ) ≤ t / 4000 := by
+          rw [hFA (m + 1) hbr, hqG]
+          exact hqt
+        have hDEnd : ((rightIter n C H (m + 1)).F.D : ℝ) ≤
+            61 / 100 * t := by
+          rw [hFA (m + 1) hbr]
+          exact hD61G (m + 1) (by omega)
+        rcases right_step_of_chain_survival_wide n C hn6
+            (fun j => rightIter n C H j)
+            (fun j => leftOf n C (rightIter n C H j))
+            (fun j => widOf n C (rightIter n C H j)) m
+            (by simpa using hhead) (hstA (m + 1) hbr)
+            (hhA (m + 1) hbr) t ht ht4000 ht3 hcA hqEnd hDEnd with hb | hfb
+        · obtain ⟨w', L, R, hs⟩ := hb
+          right
+          intro j hj
+          by_cases hjm : j < m + 1
+          · exact hbr j hjm
+          · have hjm' : j = m + 1 := by omega
+            subst hjm'
+            exact ⟨w', L, R, hs⟩
+        · obtain ⟨r, hr, hwΛ, hhΛ⟩ := hfb
+          apply Or.inl
+          refine ⟨m + 1, rightIter n C H (m + 1), r, by omega,
+            pathNode_rightIter n C (m + 1) H hbr,
+            hFA (m + 1) hbr, hr, hDEnd, hwΛ, hhΛ⟩
+  rcases hall (jc + 1) le_rfl with hex | hbrF
+  · exact hex
+  · have hcA : ∀ j, j ≤ jc + 1 →
+        25 * (rightIter n C H j).F.D ^ 3 < 4 * n := by
+      intro j hj
+      exact hcurvA (jc + 1 + 1) hbrF j (by omega) hj
+    have hFe := hFA (jc + 1 + 1) hbrF
+    have hbig : 4 * n ≤
+        25 * (rightIter n C H (jc + 1 + 1)).F.D ^ 3 := by
+      rw [hFe]
+      exact hj2'
+    have hcross : 390625 *
+        (rightIter n C H (jc + 1 + 1)).F.D ^ 3 < 87808 * n := by
+      rw [hFe]
+      exact hj3'
+    have hqe : (rightIter n C H (jc + 1 + 1)).F.q = H.F.q := by
+      rw [hFe]
+      exact hqG _
+    have hDhalf' : t / 2 ≤
+        ((rightIter n C H (jc + 1 + 1)).F.D : ℝ) := by
+      rw [hFe]
+      exact hDhalf
+    have h1000e :
+        1000 * (rightIter n C H (jc + 1 + 1)).F.q ≤
+          (rightIter n C H (jc + 1 + 1)).F.D := by
+      have h : ((1000 * (rightIter n C H (jc + 1 + 1)).F.q : ℕ) : ℝ) ≤
+          ((rightIter n C H (jc + 1 + 1)).F.D : ℝ) := by
+        push_cast
+        rw [hqe]
+        nlinarith
+      exact_mod_cast h
+    have h400e :
+        400 ≤ (rightIter n C H (jc + 1 + 1)).F.D := by
+      have h : (400 : ℝ) ≤
+          ((rightIter n C H (jc + 1 + 1)).F.D : ℝ) := by
+        push_cast
+        nlinarith [ht4000, hDhalf']
+      exact_mod_cast h
+    have hmqe :
+        ((rightIter n C H (jc + 1 + 1)).F.q : ℝ) ≤ t / 4000 := by
+      rw [hqe]
+      exact hqt
+    obtain ⟨r, hr, hDend, hwΛ, hhΛ⟩ :=
+      right_fallback_of_chain_survival_wide n C hC hn6
+        (rightIter n C H)
+        (fun j => leftOf n C (rightIter n C H j))
+        (fun j => widOf n C (rightIter n C H j)) (jc + 1)
+        (by simpa using hhead) (hstA (jc + 1 + 1) hbrF)
+        (hhA (jc + 1 + 1) hbrF) t ht ht4000 ht3 hcA hbig hcross
+        h1000e h400e hmqe
+    refine ⟨jc + 1 + 1, rightIter n C H (jc + 1 + 1), r, by omega,
+      pathNode_rightIter n C (jc + 1 + 1) H hbrF, hFe, hr,
+      hDend, hwΛ, hhΛ⟩
+
 end Sladkey
 end DirichletDivisor
