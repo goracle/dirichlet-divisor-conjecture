@@ -35,7 +35,7 @@ theorem left_fallback_of_chain_survival_wide
     ∃ r : FallbackReason,
       (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
-          (postStrip n (A (m + 1)).h)) ∧
+          (postStrip n (A (m + 1))).h) ∧
       ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t ∧
       LamOf n (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.q : ℕ) : ℝ)
@@ -66,13 +66,13 @@ theorem left_fallback_of_chain_survival_wide
       (fun j => Rr (j + 1)) (fun j => w (j + 1))
       hI1 hp1 hh1 (fun j hj => hst (j + 1) (by omega))
   have hKHA := left_head_spine_hKA_cross_survival_wide n C hn
-    (A 0) hhead A Rr w m rfl hst ht ht4000 ht3 hcurv hmp
+    (A 0) hhead A Rr w m rfl hst t ht ht4000 ht3 hcurv hmp
   have hEntry := left_head_entry_survival_wide n C hn6 A Rr w m
     hhead hst (hcurv 0 (Nat.zero_le _))
   obtain ⟨e0, g0⟩ := hEntry
 
   have hg_A : ∀ j, 1 ≤ j → j ≤ m → gOf n (A j) ≤ 0 :=
-    leftHead_g_wide n C hn6 (A 0) hhead' A Rr w m rfl hst
+    leftHead_g_wide n C hn6 (A 0) hhead' A Rr w m rfl (fun j hj => hst j (by omega))
       (fun j h1 hj => hh j h1 (by omega))
   have hup_A :
       ∀ j, j < m → FireCol n (A (j + 1)) →
@@ -143,7 +143,7 @@ theorem left_fallback_of_chain_survival_wide
       ((A (m + 1)).F.D : ℝ) t ht3
       (by exact_mod_cast hEndPos)
       (by exact_mod_cast hqEnd)
-      hmp hmo hDpos hD61
+      hmp hmo (by exact_mod_cast hDpos) hD61
 
   have hB : eps1 n (postStrip n (A (m + 1))) ≤ 17 / 2 := by
     have hpost := (postStrip_eps1 n (A (m + 1))).2
@@ -220,7 +220,7 @@ theorem right_fallback_of_chain_survival_wide
     ∃ r : FallbackReason,
       (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
-          (postStrip n (A (m + 1)).h)) ∧
+          (postStrip n (A (m + 1))).h) ∧
       ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t ∧
       LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.p : ℕ) : ℝ)
@@ -252,13 +252,13 @@ theorem right_fallback_of_chain_survival_wide
       (fun j => Ls (j + 1)) (fun j => w (j + 1))
       hI1 hp1 hq1 hw1 (fun j hj => hst (j + 1) (by omega))
   have hKHA := right_head_spine_hKA_cross_survival_wide n C hn
-    (A 0) hhead A Ls w m rfl hst ht ht4000 ht3 hcurv hmq
+    (A 0) hhead A Ls w m rfl hst t ht ht4000 ht3 hcurv hmq
   have hEntry := right_head_entry_survival_wide n C hn6 A Ls w m
     hhead hst (hcurv 0 (Nat.zero_le _))
   obtain ⟨e0, g0⟩ := hEntry
 
   have hg_A : ∀ j, 1 ≤ j → j ≤ m → gwOf n (A j) ≤ 0 :=
-    rightHead_gw_wide n C hn6 (A 0) hhead' A Ls w m rfl hst
+    rightHead_gw_wide n C hn6 (A 0) hhead' A Ls w m rfl (fun j hj => hst j (by omega))
       (fun j h1 hj => hh j h1 (by omega))
   have hup_A :
       ∀ j, j < m → FireRow n (A (j + 1)) →
@@ -332,13 +332,23 @@ theorem right_fallback_of_chain_survival_wide
       ((A (m + 1)).F.D : ℝ) t ht3
       (by exact_mod_cast hEndPos)
       (by exact_mod_cast hpEnd)
-      hmq hmo hDpos hD61
+      hmq hmo (by exact_mod_cast hDpos) hD61
 
   have hB : eps2 n (postStrip n (A (m + 1))) ≤ 17 / 2 := by
     have hpost := (postStrip_eps2 n (A (m + 1))).2
     linarith
   have hsP := hst m (by omega)
-  have hpP : 0 < (A m).F.p := Sf.hp m (by omega)
+  have hpP : 0 < (A m).F.p := by
+    by_cases hm0 : m = 0
+    · subst hm0
+      exact hp0
+    · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+      have hsk := hst k (by omega)
+      have hFk := (step_branch_F n C (A k) (Ls k) (A (k + 1)) (w k) hsk).2
+      have hqk := Sf.hq k (by omega)
+      have hqD := (A k).F.q_lt_D
+      rw [hFk, Farey.rightChild_p]
+      omega
   have hqP : 0 < (A m).F.q := Sf.hq m (by omega)
   have hkP : ((A m).F.D : ℝ) ≤
       (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / ((A m).F.D : ℝ)) := by
@@ -393,7 +403,7 @@ theorem right_fallback_of_chain_survival_wide
 
 /-- Prefix-level wide endpoint dichotomy used in the first-crossing induction. -/
 theorem left_step_of_chain_survival_wide
-    (n C : ℕ) (hn6 : 1000000 ≤ n)
+    (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
     (A Rr : ℕ → Node) (w : ℕ → ℕ) (m : ℕ)
     (hhead : LeftHeadWideG n C (A 0))
     (hst : ∀ j, j < m + 1 →
@@ -408,7 +418,7 @@ theorem left_step_of_chain_survival_wide
     (∃ r : FallbackReason,
       (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
-          (postStrip n (A (m + 1)).h)) ∧
+          (postStrip n (A (m + 1))).h) ∧
       LamOf n (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
@@ -437,12 +447,12 @@ theorem left_step_of_chain_survival_wide
       (fun j => Rr (j + 1)) (fun j => w (j + 1))
       hI1 hp1 hh1 (fun j hj => hst (j + 1) (by omega))
   have hKHA := left_head_spine_hKA_cross_survival_wide n C hn
-    (A 0) hhead A Rr w m rfl hst ht ht4000 ht3 hcurv hpEnd
+    (A 0) hhead A Rr w m rfl hst t ht ht4000 ht3 hcurv hpEnd
   have hEntry := left_head_entry_survival_wide n C hn6 A Rr w m
     hhead hst (hcurv 0 (Nat.zero_le _))
   obtain ⟨e0, g0⟩ := hEntry
   have hg_A : ∀ j, 1 ≤ j → j ≤ m → gOf n (A j) ≤ 0 :=
-    leftHead_g_wide n C hn6 (A 0) hhead' A Rr w m rfl hst
+    leftHead_g_wide n C hn6 (A 0) hhead' A Rr w m rfl (fun j hj => hst j (by omega))
       (fun j h1 hj => hh j h1 (by omega))
   have hup_A :
       ∀ j, j < m → FireCol n (A (j + 1)) →
@@ -506,11 +516,11 @@ theorem left_step_of_chain_survival_wide
         ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hqEnd)
-        hpEnd hmo hDpos hDEnd
+        hpEnd hmo (by exact_mod_cast hDpos) hDEnd
     · have hDleNat : (A (m + 1)).F.D ≤ 1000 * (A (m + 1)).F.p := by omega
       have hDle : ((A (m + 1)).F.D : ℝ) ≤
           1000 * ((A (m + 1)).F.p : ℝ) := by exact_mod_cast hDleNat
-      exact (lam_gt_forty_of_D_le_1000m_wide n
+      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide n
         ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hqEnd)
@@ -720,7 +730,7 @@ theorem left_spine_fallback_survival_wide
             61 / 100 * t := by
           rw [hFA (m + 1) hbr]
           exact hD61G (m + 1) (by omega)
-        rcases left_step_of_chain_survival_wide n C hn6
+        rcases left_step_of_chain_survival_wide n C hC hn6
             (fun j => leftIter n C H j)
             (fun j => rightOf n C (leftIter n C H j))
             (fun j => widOf n C (leftIter n C H j)) m
@@ -794,7 +804,7 @@ theorem left_spine_fallback_survival_wide
 
 /-- Prefix-level right endpoint dichotomy used in the first-crossing induction. -/
 theorem right_step_of_chain_survival_wide
-    (n C : ℕ) (hn6 : 1000000 ≤ n)
+    (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
     (A Ls : ℕ → Node) (w : ℕ → ℕ) (m : ℕ)
     (hhead : RightHeadWideG n C (A 0))
     (hst : ∀ j, j < m + 1 →
@@ -809,7 +819,7 @@ theorem right_step_of_chain_survival_wide
     (∃ r : FallbackReason,
       (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
-          (postStrip n (A (m + 1)).h)) ∧
+          (postStrip n (A (m + 1))).h) ∧
       LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
@@ -839,12 +849,12 @@ theorem right_step_of_chain_survival_wide
       (fun j => Ls (j + 1)) (fun j => w (j + 1))
       hI1 hp1 hq1 hw1 (fun j hj => hst (j + 1) (by omega))
   have hKHA := right_head_spine_hKA_cross_survival_wide n C hn
-    (A 0) hhead A Ls w m rfl hst ht ht4000 ht3 hcurv hqEnd
+    (A 0) hhead A Ls w m rfl hst t ht ht4000 ht3 hcurv hqEnd
   have hEntry := right_head_entry_survival_wide n C hn6 A Ls w m
     hhead hst (hcurv 0 (Nat.zero_le _))
   obtain ⟨e0, g0⟩ := hEntry
   have hg_A : ∀ j, 1 ≤ j → j ≤ m → gwOf n (A j) ≤ 0 :=
-    rightHead_gw_wide n C hn6 (A 0) hhead' A Ls w m rfl hst
+    rightHead_gw_wide n C hn6 (A 0) hhead' A Ls w m rfl (fun j hj => hst j (by omega))
       (fun j h1 hj => hh j h1 (by omega))
   have hup_A :
       ∀ j, j < m → FireRow n (A (j + 1)) →
@@ -913,11 +923,11 @@ theorem right_step_of_chain_survival_wide
         ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
-        hqEnd hmo hDpos hDEnd
+        hqEnd hmo (by exact_mod_cast hDpos) hDEnd
     · have hDleNat : (A (m + 1)).F.D ≤ 1000 * (A (m + 1)).F.q := by omega
       have hDle : ((A (m + 1)).F.D : ℝ) ≤
           1000 * ((A (m + 1)).F.q : ℝ) := by exact_mod_cast hDleNat
-      exact (lam_gt_forty_of_D_le_1000m_wide n
+      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide n
         ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
@@ -926,7 +936,17 @@ theorem right_step_of_chain_survival_wide
     have hpost := (postStrip_eps2 n (A (m + 1))).2
     linarith
   have hsP := hst m (by omega)
-  have hpP : 0 < (A m).F.p := Sf.hp m (by omega)
+  have hpP : 0 < (A m).F.p := by
+    by_cases hm0 : m = 0
+    · subst hm0
+      exact hp0
+    · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+      have hsk := hst k (by omega)
+      have hFk := (step_branch_F n C (A k) (Ls k) (A (k + 1)) (w k) hsk).2
+      have hqk := Sf.hq k (by omega)
+      have hqD := (A k).F.q_lt_D
+      rw [hFk, Farey.rightChild_p]
+      omega
   have hqP : 0 < (A m).F.q := Sf.hq m (by omega)
   have hkP : ((A m).F.D : ℝ) ≤
       (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / ((A m).F.D : ℝ)) := by
@@ -964,18 +984,9 @@ theorem right_step_of_chain_survival_wide
   have h6 := (postStrip_eps1 n (A (m + 1))).2
   have he1 : eps1 n (postStrip n (A (m + 1))) ≤ 15 / 2 := by
     linarith
-  have hDims := right_node_dims_of_lam23_wide n C hn (by omega)
+  exact right_step_dichotomy_survival_wide n C hn (by omega)
     (fun j => A (j + 1)) S (A m) (Ls m) (w m) hsP hIP hpP hqP
     e0 g0 hup hKHA.1 hKHA.2 hpq hΛ he1
-  obtain ⟨⟨hwC, hhC⟩, hwΛ, hhΛ⟩ := hDims
-  have hbigR : (n : ℝ) ≤ 25 / 4 * ((A (m + 1)).F.D : ℝ) ^ 3 := by
-    have h3 : (4 : ℝ) * (n : ℝ) ≤
-        25 * ((A (m + 1)).F.D : ℝ) ^ 3 := by exact_mod_cast hbig
-    nlinarith
-  obtain ⟨r, hr⟩ := right_child_fallback n C (A m) (Ls m)
-    (A (m + 1)) (w m) hsP hpP hqP hn (Sf.inv (m + 1) le_rfl)
-    h1000 h400 hbigR hwC hhC
-  exact ⟨r, hr, hD61, hwΛ, hhΛ⟩
 
 /--
 Starting from a wide right head whose first step branches, iteration along
@@ -1129,7 +1140,7 @@ theorem right_spine_fallback_survival_wide
             61 / 100 * t := by
           rw [hFA (m + 1) hbr]
           exact hD61G (m + 1) (by omega)
-        rcases right_step_of_chain_survival_wide n C hn6
+        rcases right_step_of_chain_survival_wide n C hC hn6
             (fun j => rightIter n C H j)
             (fun j => leftOf n C (rightIter n C H j))
             (fun j => widOf n C (rightIter n C H j)) m

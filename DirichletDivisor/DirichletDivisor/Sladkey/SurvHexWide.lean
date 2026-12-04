@@ -54,14 +54,16 @@ theorem hex_root_case_survival_wide
     linarith [hx.hXt]
   have hB : (a : ℝ) ≤ t / 4000 := by linarith
   have hm1 : (root a).F.m ≤ a := by
-    unfold Farey.m
-    exact min_le_right _ _
+    have h1 : (root a).F.m ≤ (root a).F.q := by
+      unfold Farey.m
+      exact min_le_right _ _
+    omega
   have hDsmall : (root a).F.D ≤ 9 * a := by
     rw [hDe]
     have haNat : 1 ≤ a := ha1
     omega
   have hQ : SmallQWide t (root a).F :=
-    smallQWide_of_nat t _ a hm1 hDsmall hB
+    smallQWide_of_nat t _ a hm1 hDsmall (by linarith [hB])
   have hH := hx.hbr a has [] (root a) (pathNode_nil n C (root a)) hQ
   have hqs : ((root a).F.q : ℝ) ≤ t / 4000 := by
     rw [hq]
@@ -83,7 +85,7 @@ theorem hex_root_case_survival_wide
   have hclose := hex_close_survival_wide n C F hx.hF root hx.hroot
     t hx.ht3 hx.ht4000 a (List.replicate k true) M r _ hpath hstep hMD
   refine ⟨(a, List.replicate k true), has, hclose.1, ?_, ?_⟩
-  · have h1 : nodeF (a, List.replicate k true) = spineW (root a).F true k := rfl
+  · have h1 : nodeF (a, List.replicate k true) = spineW (rootS a) true k := rfl
     have hlt : (rootS a).q < (rootS a).p := by
       show a * 1 < (a + 1) * 1
       omega
@@ -121,8 +123,11 @@ theorem hex_root_case_survival_wide
           have hpqM : M.F.q < M.F.p := by
             rw [hMF]
             obtain ⟨j, hj⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-            rw [hj, spineW_succ, Farey.rightChild_p, Farey.rightChild_q]
-            exact (spineW (root a).F j).q_lt_D
+            rw [hj, spineW_succ]
+            show (spineW (root a).F true j).rightChild.q <
+              (spineW (root a).F true j).rightChild.p
+            rw [Farey.rightChild_p, Farey.rightChild_q]
+            exact (spineW (root a).F true j).q_lt_D
           exact_mod_cast (Nat.one_le_of_lt hpqM)
         exact lam_work_lower_wide n (M.F.q : ℝ) (M.F.p : ℝ)
           (M.F.D : ℝ) t hx.ht3 hm ho hmt hmo hDpos hMD
@@ -134,8 +139,11 @@ theorem hex_root_case_survival_wide
           have hpqM : M.F.q < M.F.p := by
             rw [hMF]
             obtain ⟨j, hj⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-            rw [hj, spineW_succ, Farey.rightChild_p, Farey.rightChild_q]
-            exact (spineW (root a).F j).q_lt_D
+            rw [hj, spineW_succ]
+            show (spineW (root a).F true j).rightChild.q <
+              (spineW (root a).F true j).rightChild.p
+            rw [Farey.rightChild_p, Farey.rightChild_q]
+            exact (spineW (root a).F true j).q_lt_D
           exact_mod_cast (Nat.one_le_of_lt hpqM)
         exact lam_work_lower_early_wide n (M.F.q : ℝ) (M.F.p : ℝ)
           (M.F.D : ℝ) t hx.ht3 hm ho hmt hDpos hDle
@@ -188,19 +196,19 @@ theorem hex_left_case_survival_wide
   have hab' : ((a * b : ℕ) : ℝ) ≤ t / 4000 := by
     have h : ((a * b : ℕ) : ℝ) ≤ (X : ℝ) := by exact_mod_cast hab
     linarith [hx.hXt]
-  obtain ⟨l, hl1, hl2⟩ := sb_descent (r + β) (rootS s) r β a b le_rfl
+  obtain ⟨l, hla, hlb⟩ := sb_descent (r + β) (rootS s) r β a b le_rfl
     (by show a = r * (s + 1) + β * s; nlinarith [e2])
     (by show b = r * 1 + β * 1; omega) hr1 hβ1 hcop
   have hPD : ((rootS s).walk l).D = a * b := by
     unfold Farey.D
-    rw [hl1, hl2]
+    rw [hla, hlb]
   have hQl : ∀ r', r' <+: l →
       SmallQWide t ((root s).F.walk r') := by
     intro r' hr'
     rw [hx.hroot s]
     obtain ⟨h1, h2⟩ := prefix_small (rootS s) r' l hr'
     rw [hPD] at h1 h2
-    refine smallQWide_of_nat t _ (a * b) h1 ?_ hab'
+    refine smallQWide_of_nat t _ (a * b) h1 ?_ (by linarith [hab'])
     omega
   obtain ⟨P, hP⟩ :=
     path_exists_of_small n C (root s) (SmallQWide t) (hx.hbr s hsmem) l hQl
@@ -208,7 +216,9 @@ theorem hex_left_case_survival_wide
     rw [pathNode_F n C l (root s) P hP, hx.hroot s]
   have hQP : SmallQWide t P.F := by
     rw [hPF]
-    exact hQl l (List.prefix_refl l)
+    have hql := hQl l (List.prefix_refl l)
+    rw [hx.hroot s] at hql
+    exact hql
   obtain ⟨w, L, R, hs'⟩ := hx.hbr s hsmem l P hP hQP
   have hRF : R.F = P.F.rightChild :=
     (step_branch_F n C P L R w hs').2
@@ -236,7 +246,7 @@ theorem hex_left_case_survival_wide
       exact P.F.q_lt_D
     omega
   have hQR : SmallQWide t R.F :=
-    smallQWide_of_nat t _ (a * b) hRm (by omega) hab'
+    smallQWide_of_nat t _ (a * b) hRm (by omega) (by linarith [hab'])
   have hH := hx.hbr s hsmem (l ++ [true]) R hPR hQR
   obtain ⟨hOff, hp0, hq0, h6, -, -, -, -⟩ :=
     path_ctxG_wide n C hx.hC (root s) hRD l P hP
@@ -280,10 +290,10 @@ theorem hex_left_case_survival_wide
     rw [if_pos hle]
     have hRa : R.F.a1 = a := by
       rw [hRF, hPF]
-      exact hl1
+      exact hla
     have hRb : R.F.b1 = b := by
       rw [hRF, hPF]
-      exact hl2
+      exact hlb
     show (⟨R.F.b1, R.F.a1⟩ : Σ _ : ℕ, ℕ) = ⟨b, a⟩
     rw [hRa, hRb]
   · show (1 / 4 : ℝ) * Real.sqrt t * gI ⟨b, a⟩ ≤
