@@ -2243,9 +2243,9 @@ theorem dl_right_spine_hKA_from_late_entry_four_fifths
     rwa [mul_div_assoc] at hA
 
 
-/-! Wide-window endpoint HKA: the short Farey side may now reach t/4000. -/
+/-! Wide-window endpoint HKA: the short Farey side may now reach t/3500. -/
 
-/-- The endpoint scale D ≤ 9ct with c ≤ 1/4000 gives a strict cubic
+/-- The endpoint scale D ≤ 9ct with c ≤ 1/3500 gives a strict cubic
 curvature margin, uniformly along a monotone Farey spine. -/
 theorem dl_small_D_cube_strict_survival_wide
     (n : ℕ) (t c : ℝ) (D : ℕ)
@@ -2259,7 +2259,7 @@ theorem dl_small_D_cube_strict_survival_wide
   have hDpow := pow_le_pow_left₀ hD0 hD 3
   have hcoef : (9 * c) ^ 3 < (4 / 25 : ℝ) := by
     calc
-      (9 * c) ^ 3 ≤ (9 / 4000 : ℝ) ^ 3 :=
+      (9 * c) ^ 3 ≤ (9 / 3500 : ℝ) ^ 3 :=
         pow_le_pow_left₀ hc9 hc9le 3
       _ < 4 / 25 := by norm_num
   calc
