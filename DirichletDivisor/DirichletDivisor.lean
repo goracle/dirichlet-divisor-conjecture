@@ -256,6 +256,7 @@ import DirichletDivisor.Sladkey.SpineStripSurvivalWide
 import DirichletDivisor.Sladkey.SurvCrossDimsWide
 import DirichletDivisor.Sladkey.SurvCtxWideG
 import DirichletDivisor.Sladkey.SurvFinalSurvivalWide
+import DirichletDivisor.Sladkey.SurvHexAssemblyWide
 import DirichletDivisor.Sladkey.SurvHexLoopFullThetaBounds
 import DirichletDivisor.Sladkey.SurvHexLoopTailSum
 import DirichletDivisor.Sladkey.SurvLeftChildSurvivalWide
