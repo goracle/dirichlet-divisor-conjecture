@@ -31,7 +31,7 @@ theorem left_fallback_of_chain_survival_wide
     (hcross : 390625 * (A (m + 1)).F.D ^ 3 < 87808 * n)
     (h1000 : 1000 * (A (m + 1)).F.p ≤ (A (m + 1)).F.D)
     (h400 : 400 ≤ (A (m + 1)).F.D)
-    (hmp : ((A (m + 1)).F.p : ℝ) ≤ t / 4000) :
+    (hmp : ((A (m + 1)).F.p : ℝ) ≤ t / 3700) :
     ∃ r : FallbackReason,
       (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
@@ -138,7 +138,7 @@ theorem left_fallback_of_chain_survival_wide
     have hmo : (50 : ℝ) ≤
         ((A (m + 1)).F.p : ℝ) * ((A (m + 1)).F.q : ℝ) := by
       exact_mod_cast hmoNat
-    exact lam_ge_23_of_wide_bounds n
+    exact lam_ge_23_of_wide_bounds_3500 n
       ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
       ((A (m + 1)).F.D : ℝ) t ht3
       (by exact_mod_cast hEndPos)
@@ -216,7 +216,7 @@ theorem right_fallback_of_chain_survival_wide
     (hcross : 390625 * (A (m + 1)).F.D ^ 3 < 87808 * n)
     (h1000 : 1000 * (A (m + 1)).F.q ≤ (A (m + 1)).F.D)
     (h400 : 400 ≤ (A (m + 1)).F.D)
-    (hmq : ((A (m + 1)).F.q : ℝ) ≤ t / 4000) :
+    (hmq : ((A (m + 1)).F.q : ℝ) ≤ t / 3700) :
     ∃ r : FallbackReason,
       (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
@@ -327,7 +327,7 @@ theorem right_fallback_of_chain_survival_wide
     have hmo : (50 : ℝ) ≤
         ((A (m + 1)).F.q : ℝ) * ((A (m + 1)).F.p : ℝ) := by
       exact_mod_cast hmoNat
-    exact lam_ge_23_of_wide_bounds n
+    exact lam_ge_23_of_wide_bounds_3500 n
       ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
       ((A (m + 1)).F.D : ℝ) t ht3
       (by exact_mod_cast hEndPos)
@@ -412,7 +412,7 @@ theorem left_step_of_chain_survival_wide
     (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
     (hcurv : ∀ j, j ≤ m → 25 * (A j).F.D ^ 3 < 4 * n)
-    (hpEnd : ((A (m + 1)).F.p : ℝ) ≤ t / 4000)
+    (hpEnd : ((A (m + 1)).F.p : ℝ) ≤ t / 3700)
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t) :
     (∃ w' L R, step n C (A (m + 1)) = .branch w' L R) ∨
     (∃ r : FallbackReason,
@@ -512,7 +512,7 @@ theorem left_step_of_chain_survival_wide
       have hmo : (50 : ℝ) ≤
           ((A (m + 1)).F.p : ℝ) * ((A (m + 1)).F.q : ℝ) := by
         exact_mod_cast hmoNat
-      exact lam_ge_23_of_wide_bounds n
+      exact lam_ge_23_of_wide_bounds_3500 n
         ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hqEnd)
@@ -520,7 +520,7 @@ theorem left_step_of_chain_survival_wide
     · have hDleNat : (A (m + 1)).F.D ≤ 1000 * (A (m + 1)).F.p := by omega
       have hDle : ((A (m + 1)).F.D : ℝ) ≤
           1000 * ((A (m + 1)).F.p : ℝ) := by exact_mod_cast hDleNat
-      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide n
+      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide_3500 n
         ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hqEnd)
@@ -587,8 +587,8 @@ theorem left_spine_fallback_survival_wide
     (H : Node) (hhead : LeftHeadWideG n C H)
     (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hp : 0 < H.F.p) (hps : (H.F.p : ℝ) ≤ t / 4000)
-    (hDH : (H.F.D : ℝ) ≤ 9 * t / 4000)
+    (hp : 0 < H.F.p) (hps : (H.F.p : ℝ) ≤ t / 3700)
+    (hDH : (H.F.D : ℝ) ≤ 9 * t / 3700)
     (hH : ∃ w L R, step n C H = .branch w L R) :
     ∃ k M r, 1 ≤ k ∧
       pathNode n C H (List.replicate k false) = some M ∧
@@ -602,14 +602,14 @@ theorem left_spine_fallback_survival_wide
         ((postStrip n M).h : ℝ) := by
   classical
   have hn : 0 < n := by omega
-  have hpt : (H.F.p : ℝ) ≤ t / 4000 := hps
+  have hpt : (H.F.p : ℝ) ≤ t / 3700 := hps
   have hlcD : H.F.leftChild.D ≤ 4 * H.F.D := by
     rw [Farey.leftChild_D, Farey.D_eq]
     omega
   have hlcR : (H.F.leftChild.D : ℝ) ≤ 9 / 1000 * t := by
     have h : (H.F.leftChild.D : ℝ) ≤ 4 * (H.F.D : ℝ) := by
       exact_mod_cast hlcD
-    have hDH' : (H.F.D : ℝ) ≤ 9 / 4000 * t := by
+    have hDH' : (H.F.D : ℝ) ≤ 9 / 3700 * t := by
       nlinarith [hDH]
     nlinarith [h, hDH']
   have hD1 : 25 * H.F.leftChild.D ^ 3 < 4 * n := by
@@ -618,11 +618,11 @@ theorem left_spine_fallback_survival_wide
     exact_mod_cast h
   have hsm : 25 * (1206 * H.F.p) ^ 3 < 4 * n := by
     have hx : ((1206 * H.F.p : ℕ) : ℝ) ≤
-        (1206 / 4000 : ℝ) * t := by
+        (1206 / 3700 : ℝ) * t := by
       push_cast
       nlinarith [hps]
     have h := cube_small_real n t ((1206 * H.F.p : ℕ) : ℝ)
-      (1206 / 4000) ht ht3 (by norm_num) (Nat.cast_nonneg _) hx
+      (1206 / 3700) ht ht3 (by norm_num) (Nat.cast_nonneg _) hx
     exact_mod_cast h
   have hp' : 0 < H.F.leftChild.p := by
     rw [Farey.leftChild_p]
@@ -723,7 +723,7 @@ theorem left_spine_fallback_survival_wide
             25 * (leftIter n C H j).F.D ^ 3 < 4 * n := by
           intro j hj
           exact hcurvA (m + 1) hbr j (by omega) (by omega)
-        have hpEnd : ((leftIter n C H (m + 1)).F.p : ℝ) ≤ t / 4000 := by
+        have hpEnd : ((leftIter n C H (m + 1)).F.p : ℝ) ≤ t / 3700 := by
           rw [hFA (m + 1) hbr, hpG]
           exact hpt
         have hDEnd : ((leftIter n C H (m + 1)).F.D : ℝ) ≤
@@ -787,7 +787,7 @@ theorem left_spine_fallback_survival_wide
         linarith [ht4000, hDhalf']
       exact_mod_cast h
     have hmpe :
-        ((leftIter n C H (jc + 1 + 1)).F.p : ℝ) ≤ t / 4000 := by
+        ((leftIter n C H (jc + 1 + 1)).F.p : ℝ) ≤ t / 3700 := by
       rw [hpe]
       exact hpt
     obtain ⟨r, hr, hDend, hwΛ, hhΛ⟩ :=
@@ -813,7 +813,7 @@ theorem right_step_of_chain_survival_wide
     (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
     (hcurv : ∀ j, j ≤ m → 25 * (A j).F.D ^ 3 < 4 * n)
-    (hqEnd : ((A (m + 1)).F.q : ℝ) ≤ t / 4000)
+    (hqEnd : ((A (m + 1)).F.q : ℝ) ≤ t / 3700)
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t) :
     (∃ w' L R, step n C (A (m + 1)) = .branch w' L R) ∨
     (∃ r : FallbackReason,
@@ -919,7 +919,7 @@ theorem right_step_of_chain_survival_wide
       have hmo : (50 : ℝ) ≤
           ((A (m + 1)).F.q : ℝ) * ((A (m + 1)).F.p : ℝ) := by
         exact_mod_cast hmoNat
-      exact lam_ge_23_of_wide_bounds n
+      exact lam_ge_23_of_wide_bounds_3500 n
         ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
@@ -927,7 +927,7 @@ theorem right_step_of_chain_survival_wide
     · have hDleNat : (A (m + 1)).F.D ≤ 1000 * (A (m + 1)).F.q := by omega
       have hDle : ((A (m + 1)).F.D : ℝ) ≤
           1000 * ((A (m + 1)).F.q : ℝ) := by exact_mod_cast hDleNat
-      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide n
+      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide_3500 n
         ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
@@ -998,8 +998,8 @@ theorem right_spine_fallback_survival_wide
     (H : Node) (hhead : RightHeadWideG n C H)
     (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hq : 0 < H.F.q) (hqs : (H.F.q : ℝ) ≤ t / 4000)
-    (hDH : (H.F.D : ℝ) ≤ 9 * t / 4000)
+    (hq : 0 < H.F.q) (hqs : (H.F.q : ℝ) ≤ t / 3700)
+    (hDH : (H.F.D : ℝ) ≤ 9 * t / 3700)
     (hH : ∃ w L R, step n C H = .branch w L R) :
     ∃ k M r, 1 ≤ k ∧
       pathNode n C H (List.replicate k true) = some M ∧
@@ -1013,14 +1013,14 @@ theorem right_spine_fallback_survival_wide
         ((postStrip n M).h : ℝ) := by
   classical
   have hn : 0 < n := by omega
-  have hqt : (H.F.q : ℝ) ≤ t / 4000 := hqs
+  have hqt : (H.F.q : ℝ) ≤ t / 3700 := hqs
   have hrcD : H.F.rightChild.D ≤ 4 * H.F.D := by
     rw [Farey.rightChild_D, Farey.D_eq]
     omega
   have hrcR : (H.F.rightChild.D : ℝ) ≤ 9 / 1000 * t := by
     have h : (H.F.rightChild.D : ℝ) ≤ 4 * (H.F.D : ℝ) := by
       exact_mod_cast hrcD
-    have hDH' : (H.F.D : ℝ) ≤ 9 / 4000 * t := by
+    have hDH' : (H.F.D : ℝ) ≤ 9 / 3700 * t := by
       nlinarith [hDH]
     nlinarith [h, hDH']
   have hD1 : 25 * H.F.rightChild.D ^ 3 < 4 * n := by
@@ -1029,11 +1029,11 @@ theorem right_spine_fallback_survival_wide
     exact_mod_cast h
   have hsm : 25 * (1206 * H.F.q) ^ 3 < 4 * n := by
     have hx : ((1206 * H.F.q : ℕ) : ℝ) ≤
-        (1206 / 4000 : ℝ) * t := by
+        (1206 / 3700 : ℝ) * t := by
       push_cast
       nlinarith [hqs]
     have h := cube_small_real n t ((1206 * H.F.q : ℕ) : ℝ)
-      (1206 / 4000) ht ht3 (by norm_num) (Nat.cast_nonneg _) hx
+      (1206 / 3700) ht ht3 (by norm_num) (Nat.cast_nonneg _) hx
     exact_mod_cast h
   have hq' : 0 < H.F.rightChild.q := by
     rw [Farey.rightChild_q]
@@ -1133,7 +1133,7 @@ theorem right_spine_fallback_survival_wide
             25 * (rightIter n C H j).F.D ^ 3 < 4 * n := by
           intro j hj
           exact hcurvA (m + 1) hbr j (by omega) (by omega)
-        have hqEnd : ((rightIter n C H (m + 1)).F.q : ℝ) ≤ t / 4000 := by
+        have hqEnd : ((rightIter n C H (m + 1)).F.q : ℝ) ≤ t / 3700 := by
           rw [hFA (m + 1) hbr, hqG]
           exact hqt
         have hDEnd : ((rightIter n C H (m + 1)).F.D : ℝ) ≤
@@ -1198,7 +1198,7 @@ theorem right_spine_fallback_survival_wide
         nlinarith [ht4000, hDhalf']
       exact_mod_cast h
     have hmqe :
-        ((rightIter n C H (jc + 1 + 1)).F.q : ℝ) ≤ t / 4000 := by
+        ((rightIter n C H (jc + 1 + 1)).F.q : ℝ) ≤ t / 3700 := by
       rw [hqe]
       exact hqt
     obtain ⟨r, hr, hDend, hwΛ, hhΛ⟩ :=
