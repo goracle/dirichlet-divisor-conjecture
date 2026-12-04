@@ -120,8 +120,8 @@ theorem hex_root_case_survival_wide
         have ho : (1 : ℝ) ≤ (M.F.p : ℝ) := by
           have hpqM : M.F.q < M.F.p := by
             rw [hMF]
-            obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-            rw [spineW_succ, Farey.rightChild_p, Farey.rightChild_q]
+            obtain ⟨j, hj⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+            rw [hj, spineW_succ, Farey.rightChild_p, Farey.rightChild_q]
             exact (spineW (root a).F j).q_lt_D
           exact_mod_cast (Nat.one_le_of_lt hpqM)
         exact lam_work_lower_wide n (M.F.q : ℝ) (M.F.p : ℝ)
@@ -133,8 +133,8 @@ theorem hex_root_case_survival_wide
         have ho : 1 ≤ (M.F.p : ℝ) := by
           have hpqM : M.F.q < M.F.p := by
             rw [hMF]
-            obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-            rw [spineW_succ, Farey.rightChild_p, Farey.rightChild_q]
+            obtain ⟨j, hj⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+            rw [hj, spineW_succ, Farey.rightChild_p, Farey.rightChild_q]
             exact (spineW (root a).F j).q_lt_D
           exact_mod_cast (Nat.one_le_of_lt hpqM)
         exact lam_work_lower_early_wide n (M.F.q : ℝ) (M.F.p : ℝ)
