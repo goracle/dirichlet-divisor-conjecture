@@ -8,7 +8,7 @@ the same commit as substantive changes. The former `ROADMAP_weighted_correctness
 present in the current repository tree; use commit history for chronology rather than linking to a
 missing file.
 
-Last consolidated: 2026-12-04, repo head `d6408fc`. Owner-reported verification:
+Last consolidated: 2026-12-04, repo head `2847db9`. Owner-reported verification:
 `lake build` is green for all files at this head (2026-12-04).
 
 ## 0. Goal and scope
