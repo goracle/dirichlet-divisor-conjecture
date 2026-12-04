@@ -125,7 +125,7 @@ theorem v_pos_of_small (n : ℕ) (N2 : Node) (t c : ℝ) (hp : 0 < N2.F.p) (hq :
 
 
 theorem zTq_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 0 < t)
-    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (F.D : ℝ) ≤ 9 * c * t) :
+    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 3700) (hD : (F.D : ℝ) ≤ 9 * c * t) :
     2 * Real.sqrt ((F.q : ℝ) * n) + 2000 ≤
       ((F.K : ℝ) + 2 * (F.q : ℝ)) * Real.sqrt ((n : ℝ) / (F.D : ℝ)) := by
   have hqR : (0 : ℝ) < F.q := by exact_mod_cast hq
@@ -146,14 +146,14 @@ theorem zTq_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 
     Real.sq_sqrt (by positivity)
   have hS2 : (2 * Real.sqrt ((F.q : ℝ) * n)) ^ 2 = 4 * (F.q : ℝ) * n := by
     rw [mul_pow, Real.sq_sqrt (by positivity)]; ring
-  have h9 : 9 * c * t ≤ 9 / 4000 * t := by
+  have h9 : 9 * c * t ≤ 9 / 3700 * t := by
     have := mul_le_mul_of_nonneg_right hc ht.le
     linarith
-  have hD3 : (F.D : ℝ) ^ 3 ≤ (9 / 4000 * t) ^ 3 :=
+  have hD3 : (F.D : ℝ) ^ 3 ≤ (9 / 3700 * t) ^ 3 :=
     pow_le_pow_left₀ hDpos.le (hD.trans h9) 3
   have hn36 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ n := by
-    have e : (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
-    have h1 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 :=
+    have e : (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
+    have h1 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 :=
       mul_le_mul_of_nonneg_left hD3 (by positivity)
     rw [ht3]
     nlinarith [pow_pos ht 3]
@@ -170,7 +170,7 @@ theorem zTq_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 
     hy0 hy2 (by positivity) hS2 hy
 
 theorem v_pos_of_small_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hp : 0 < N2.F.p) (hq : 0 < N2.F.q)
-    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 3700)
     (hD : (N2.F.D : ℝ) ≤ 9 * c * t) (he2 : eps2 n N2 ≤ 15 / 2) (u : ℕ)
     (hd : 4 * N2.F.p * n < (u + N2.c1) ^ 2)
     (hu : (u : ℝ) + N2.c1 ≤
