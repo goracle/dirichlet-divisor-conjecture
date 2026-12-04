@@ -115,7 +115,7 @@ theorem rootLoopLowerXWide_spec (t : ℝ)
     linarith
   have hmaxBound :
       max (Real.sqrt t) (t / 20000) ≤ t / 10005 :=
-    max_le hrootBound (by positivity)
+    max_le hrootBound (by nlinarith [ht])
   have hmaxLow :
       max (Real.sqrt t) (t / 20000) ≤ (X : ℝ) := by
     dsimp [X, rootLoopLowerXWide]
