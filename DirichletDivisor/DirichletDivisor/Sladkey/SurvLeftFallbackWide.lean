@@ -122,6 +122,7 @@ theorem left_fallback_of_chain_survival_wide
     lt_of_lt_of_le hEndPos (A (m + 1)).F.p_lt_D.le
   have hD61 : ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t :=
     D_le_61_of_cross n (A (m + 1)).F.D t ht ht3 hcross
+  have hsP := hst m (by omega)
   have hpq : (A (m + 1)).F.p < (A (m + 1)).F.q := by
     have hF := (step_branch_F n C (A m) (A (m + 1))
       (Rr m) (w m) hsP).1
@@ -147,7 +148,6 @@ theorem left_fallback_of_chain_survival_wide
   have hB : eps1 n (postStrip n (A (m + 1))) ≤ 17 / 2 := by
     have hpost := (postStrip_eps1 n (A (m + 1))).2
     linarith
-  have hsP := hst m (by omega)
   have hpP : 0 < (A m).F.p := Sf.hp m (by omega)
   have hwM := left_width_succ n C hn (A m) (A (m + 1))
     (Rr m) (w m) hsP hpP (17 / 2) (by linarith) hB
