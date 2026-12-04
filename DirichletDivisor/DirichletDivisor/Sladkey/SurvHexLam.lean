@@ -152,6 +152,93 @@ theorem lam_work_lower_wide
   rw [← hu] at htarget
   linarith [hLam, htarget]
 
+
+
+/--
+In the t/4000 window, a pre-crossing node with D ≤ 1000m already has
+Λ > 40. This handles the early segment before the product-50 crossing.
+-/
+theorem lam_gt_forty_of_D_le_1000m_wide
+    (n : ℕ) (m o D t : ℝ)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hm : 1 ≤ m) (ho : 1 ≤ o)
+    (hmt : m ≤ t / 4000)
+    (hD : 0 < D) (hDm : D ≤ 1000 * m) :
+    40 < LamOf n m o D := by
+  have ht : 0 < t := by
+    by_contra h
+    have ht0 : t ≤ 0 := le_of_not_gt h
+    linarith
+  have hm0 : 0 < m := by linarith
+  have ho0 : 0 < o := by linarith
+  have hσ : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hμ : 0 < Real.sqrt m := Real.sqrt_pos.2 hm0
+  have hσ2 : Real.sqrt t * Real.sqrt t = t :=
+    Real.mul_self_sqrt ht.le
+  have hsn : Real.sqrt (n : ℝ) = t * Real.sqrt t := by
+    have hsq : (n : ℝ) = (t * Real.sqrt t) ^ 2 := by
+      rw [ht3]
+      nlinarith [hσ2]
+    rw [hsq, Real.sqrt_sq (by positivity)]
+  have hμle : Real.sqrt m ≤ Real.sqrt t / 63 := by
+    apply Real.sqrt_le_iff.2
+    refine ⟨by positivity, ?_⟩
+    have h1 : (Real.sqrt t / 63) ^ 2 = t / 3969 := by
+      rw [div_pow, Real.sq_sqrt ht.le]
+      norm_num
+    rw [h1]
+    have hbound : t / 4000 ≤ t / 3969 := by positivity
+    exact le_trans hmt hbound
+  obtain ⟨u, hu⟩ : ∃ u : ℝ, u = Real.sqrt t / Real.sqrt m := ⟨_, rfl⟩
+  have hσu : Real.sqrt t = u * Real.sqrt m := by
+    rw [hu]
+    field_simp
+  have hu63 : 63 ≤ u := by
+    rw [hu, le_div_iff₀ hμ]
+    nlinarith [hμle]
+  have huCube : 200000 < u ^ 3 := by
+    have h63 : (63 : ℝ) ^ 3 < u ^ 3 :=
+      pow_lt_pow_left₀ (by norm_num) hu63 3
+    norm_num at h63 ⊢
+    exact h63.trans (by norm_num)
+  have hmo : 1 ≤ m * o := by nlinarith
+  have hγ : 1 + 1 / (4 * m * o) ≤ 5 / 4 := by
+    have hsmall : 1 / (4 * m * o) ≤ 1 / 4 :=
+      one_div_le_one_div_of_le (by norm_num) (by nlinarith [hmo])
+    linarith
+  have hγD :
+      4 * (1 + 1 / (4 * m * o)) * D ≤ 5000 * m := by
+    have hmul : (1 + 1 / (4 * m * o)) * D ≤ (5 / 4 : ℝ) * (1000 * m) :=
+      mul_le_mul hγ hDm hD.le (by norm_num)
+    nlinarith [hmul]
+  have huIdentity : u ^ 3 * m * Real.sqrt m = t * Real.sqrt t := by
+    have huSq : u ^ 2 * m = t := by
+      calc
+        u ^ 2 * m = (u * Real.sqrt m) ^ 2 := by ring
+        _ = (Real.sqrt t) ^ 2 := by rw [hσu]
+        _ = t := by rw [Real.sq_sqrt ht.le]
+    calc
+      u ^ 3 * m * Real.sqrt m = u * (u ^ 2 * m) * Real.sqrt m := by ring
+      _ = u * t * Real.sqrt m := by rw [huSq]
+      _ = t * (u * Real.sqrt m) := by ring
+      _ = t * Real.sqrt t := by rw [hσu]
+  have hleft :
+      40 * (4 * (1 + 1 / (4 * m * o)) * D * Real.sqrt m) ≤
+        200000 * m * Real.sqrt m := by
+    have hmul := mul_le_mul_of_nonneg_right hγD hμ.le
+    nlinarith [hmul]
+  have hright :
+      200000 * m * Real.sqrt m < u ^ 3 * m * Real.sqrt m :=
+    mul_lt_mul_of_pos_right huCube (mul_pos hm0 hμ)
+  have hprod :
+      40 * (4 * (1 + 1 / (4 * m * o)) * D * Real.sqrt m) <
+        t * Real.sqrt t :=
+    hleft.trans_lt (hright.trans_eq huIdentity)
+  unfold LamOf
+  rw [hsn, lt_div_iff₀ (by positivity)]
+  exact hprod
+
+
 theorem work_real_ge (Λ : ℝ) (w h : ℕ) (hw : Λ - 21 / 2 < (w : ℝ)) (hh : Λ - 21 / 2 < (h : ℝ)) :
     Λ - 19 / 2 ≤ ((1 + min w h : ℕ) : ℝ) := by
   rcases le_total w h with hle | hle
