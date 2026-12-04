@@ -54,12 +54,12 @@ theorem rootFloorBounds_of_small
 
 
 
-/-- The floor-bound package in the wider s ≤ t/4000 window. -/
+/-- The floor-bound package in the wider s ≤ t/3700 window. -/
 theorem rootFloorBounds_of_small_wide
     (n s : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3) (ht : 0 < t)
     (hs : 1 ≤ s)
-    (hsSmall : (s : ℝ) ≤ t / 4000) :
+    (hsSmall : (s : ℝ) ≤ t / 3700) :
     s * Nat.sqrt (n / s) * Nat.sqrt (n / s) ≤ n ∧
       n < (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) *
         (Nat.sqrt (n / (s + 1)) + 1) ∧
