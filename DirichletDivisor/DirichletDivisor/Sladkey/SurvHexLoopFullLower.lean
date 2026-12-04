@@ -98,7 +98,7 @@ theorem rootLoopLowerXWide_spec (t : ℝ)
   have hrootBound : Real.sqrt t ≤ t / 4002 := by
     apply Real.sqrt_le_iff.mpr
     refine ⟨by positivity, ?_⟩
-    rw [div_pow, Real.sq_sqrt ht.le]
+    rw [div_pow]
     apply (le_div_iff₀ (by positivity : (0 : ℝ) < (4002 : ℝ) ^ 2)).2
     nlinarith [hmul]
   have htwo : (2 : ℝ) ≤ t / 8004000 := by
@@ -252,7 +252,10 @@ theorem sladkey_total_theta_root_surv_hex_loop_full_lower_wide
     rootLoopLastRoot_ge_X_of_smallScaleWide n X t hn ht hXt2 hXsmall
   have hn9R : (9 : ℝ) ≤ (n : ℝ) := by
     rw [hn]
-    nlinarith [htLarge]
+    have h1 : (1 : ℝ) ≤ t := by linarith
+    have h2 : t ≤ t ^ 2 := by nlinarith
+    have h3 : t ^ 2 ≤ t ^ 3 := by nlinarith
+    linarith
   have hn9 : 9 ≤ n := by exact_mod_cast hn9R
   let X2 : ℕ → ℕ := rootLoopX2 n
   let Y2 : ℕ → ℕ := rootLoopY2 n
@@ -321,7 +324,10 @@ theorem sladkey_total_theta_root_surv_hex_loop_full_lower_wide
     le_rfl hfull hn ht hX2 hY2 hY5 hW hH hXsmall
   have h400R : (400 : ℝ) ≤ (n : ℝ) := by
     rw [hn]
-    nlinarith [htLarge]
+    have h1 : (1 : ℝ) ≤ t := by linarith
+    have h2 : t ≤ t ^ 2 := by nlinarith
+    have h3 : t ^ 2 ≤ t ^ 3 := by nlinarith
+    linarith
   have hn400 : 400 ≤ n := by exact_mod_cast h400R
   have hN := rootLoopNn_bounds n hn400
   have hF1 : 1 ≤ Nat.sqrt n := Nat.sqrt_pos.mpr (by omega)

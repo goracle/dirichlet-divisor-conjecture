@@ -181,14 +181,14 @@ theorem weightedEvaluateDefault_correct
 
 /-- Correctness and the `Θ(n^(1/3) log n)` operation count, for the same `n ≥ N₀`. -/
 theorem weightedEvaluateDefault_correct_and_theta
-    (n : ℕ) (hn : (1235000000000 : ℕ) ^ 3 ≤ n) :
+    (n : ℕ) (hn : (16016004 : ℕ) ^ 3 ≤ n) :
     (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n ∧
-    (((3 / 10 : ℝ) * Real.sqrt (1 / 1250000 : ℝ) / 96) *
+    (((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
         (n : ℝ) ^ (1 / 3 : ℝ) * Real.log n ≤
       weightedEvaluateDefaultOperationCount n ∧
     weightedEvaluateDefaultOperationCount n ≤
       ((77 / 3 : ℝ) +
-        (7 / 6 * (9.6 / ((1 / 10000 : ℝ) * Real.sqrt 7))) + 8) *
+        (7 / 6 * (9.6 / ((1 / 4000 : ℝ) * Real.sqrt 7))) + 8) *
         (n : ℝ) ^ (1 / 3 : ℝ) * Real.log n) :=
   ⟨weightedEvaluateDefault_correct n (by omega),
     weightedEvaluateDefaultOperationCount_theta_rpow n hn⟩

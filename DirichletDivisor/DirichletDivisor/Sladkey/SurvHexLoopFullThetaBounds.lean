@@ -43,7 +43,7 @@ theorem rootLoopFullSum_theta_survival_wide
         Real.log_le_log (Real.exp_pos 1) (hExp.trans hn3R)
 
   have hlowerRaw :=
-    sladkey_total_theta_root_surv_hex_loop_full_lower n t hn htLarge
+    sladkey_total_theta_root_surv_hex_loop_full_lower_wide n t hn htLarge
   have hlower :
       ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
           t * Real.log n ≤ rootLoopFullSum n := by
