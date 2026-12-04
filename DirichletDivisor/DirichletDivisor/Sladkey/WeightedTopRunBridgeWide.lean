@@ -3668,6 +3668,7 @@ private theorem weightedRun_zeroSpineK_of_mixedSurvival
       (16 / 625 : ℝ) * (x : ℝ) * (n : ℝ) := by
     calc
       (K : ℝ) ^ 4 ≤ 25 * (x : ℝ) ^ 2 * (y : ℝ) ^ 2 := hK4
+      _ = 25 * ((x : ℝ) ^ 2 * (y : ℝ) ^ 2) := by ring
       _ ≤ 25 * (((x : ℝ) * n) / 1560) :=
         mul_le_mul_of_nonneg_left hSqBound
           (by norm_num : (0 : ℝ) ≤ 25)
@@ -3932,7 +3933,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
           · intro j hj
             have hj0 : j = 0 := by omega
             subst j
-            exact hHeadHKA.2
+            simpa using hHeadHKA.2
       · have hRightZero : P.rightLength = 0 := by omega
         have hRoot := hRootZero hLeftZero hRightZero
         rcases hRoot with
@@ -4080,7 +4081,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
           · intro j hj
             have hj0 : j = 0 := by omega
             subst j
-            exact hHeadHKA.2
+            simpa using hHeadHKA.2
       · have hLeftZero : P.leftLength = 0 := by omega
         have hRoot := hRootZero hLeftZero hRightZero
         rcases hRoot with
