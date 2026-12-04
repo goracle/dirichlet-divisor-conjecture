@@ -5,6 +5,7 @@ import DirichletDivisor.Sladkey.RootBox
 import DirichletDivisor.Sladkey.RootEntry
 
 set_option linter.style.whitespace false
+set_option maxHeartbeats 4000000
 
 namespace DirichletDivisor
 namespace Sladkey
