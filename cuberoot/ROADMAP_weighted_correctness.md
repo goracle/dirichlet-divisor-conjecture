@@ -1953,3 +1953,25 @@ no new Lean theorem has been claimed or added in this investigation.
   The source changes are pending a new local `lake build`; no CI run or
   status check is available. The last user-confirmed green head remains
   `63d6881763e6b549ecb69c01388fb725a10972dd`.
+### Repair mixed-survival Lean elaboration diagnostics (pending rebuild, 2026-12-03)
+
+- The user's build log for the mixed-survival HKA extension identified five
+  localized source problems in `WeightedTopRunBridgeWide.lean`: two
+  consecutive docstrings before one theorem; an untyped nonnegativity
+  argument and a coefficient comparison in the fourth-power K estimate;
+  multiplication-order normalization in the depth cube bound; dependent
+  rewrites through `P : WeightedRunSpinePaths n C N`; and untyped pair
+  notation for the assembled endpoint HKA conjunctions.
+- Source commit `903ae9d66ca7f4c953a2d958380321c3c41f99a7` addresses those
+  diagnostics by removing the duplicate docstring, typing the scalar
+  nonnegativity and comparison explicitly, proving the cube-bound
+  normalization by `nlinarith`, projecting `Node.F` first and then applying
+  `congrArg Farey.p/q` to avoid rewriting the dependent path structure,
+  and supplying explicit conjunction types for both endpoint cases.
+- These edits are targeted to the exact reported goals. They have not yet
+  been confirmed by a new local `lake build`; no claim of green compilation
+  is made for this revision.
+- Current source blob: `2ca7a76534c00278a9600ad46e184cd1b8d4a84d`;
+  current main head before this roadmap entry:
+  `903ae9d66ca7f4c953a2d958380321c3c41f99a7`. The last user-confirmed
+  green build remains at `63d6881763e6b549ecb69c01388fb725a10972dd`.
