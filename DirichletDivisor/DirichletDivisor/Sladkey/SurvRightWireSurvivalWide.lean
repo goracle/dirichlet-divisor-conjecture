@@ -83,9 +83,15 @@ theorem right_branch_of_chain_survival_wide
     exact upperOKRow_of_gw_le n _ (Sf.hq (j + 1) (by omega))
       (hg_A (j + 1) (by omega) (by omega))
       (eps_pos_of_off n _ (Sf.inv (j + 1) (by omega))).2
+  have hK' : ∀ j : ℕ, j ≤ m →
+      ((A (j + 1)).F.K : ℝ) ≤ (2 / 5 : ℝ) *
+        Real.sqrt (Real.sqrt (((A (j + 1)).F.q : ℝ) * n)) := by
+    intro j hj
+    have hY : 0 ≤ Real.sqrt (Real.sqrt (((A (j + 1)).F.q : ℝ) * n)) := by positivity
+    nlinarith [hK j hj, hY]
   obtain ⟨hE2, hgwEnd⟩ :=
     right_node_inputs_survival_wide n hn (fun j => A (j + 1)) S
-      e0 g0 hup_A hK hA m le_rfl
+      e0 g0 hup_A hK' hA m le_rfl
   have hB : eps2 n (postStrip n (A (m + 1))) ≤ 15 / 2 := by
     linarith
   have hp : 0 < (A (m + 1)).F.p := hpall (m + 1) le_rfl
