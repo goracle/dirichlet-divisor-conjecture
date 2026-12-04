@@ -3991,7 +3991,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
               hdimsS, hRawS, hV4S, hV5S⟩ :=
             step_branch_splitCoordinates n 10 PP L0 (P.leftNodes 0) w0 hPPBranch
           obtain ⟨v5, hV5, hRaw, hHeadEq, hBound⟩ :=
-            step_branch_R_le n 10 PP (P.leftNodes 0) L0 w0 hPPBranch
+            step_branch_R_le n 10 PP L0 (P.leftNodes 0) w0 hPPBranch
           have hu4eq : u4s = u4of n (postStrip n PP) := by omega
           have hu4 : 0 < u4of n (postStrip n PP) := by
             rw [← hu4eq]
