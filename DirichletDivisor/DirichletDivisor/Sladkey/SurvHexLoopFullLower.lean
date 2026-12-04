@@ -73,7 +73,7 @@ theorem rootLoopCanonicalX_subset_fullRoots
   exact ⟨hs.1, hs.2.trans hXR⟩
 
 
-/-- A canonical prefix adapted to the full t/10000 root window. -/
+/-- A canonical prefix adapted to the full t/3700 root window. -/
 noncomputable def rootLoopLowerXWide (t : ℝ) : ℕ :=
   Nat.ceil (max (Real.sqrt t) (t / 3702))
 
@@ -229,7 +229,7 @@ private theorem rootLoop_dimensions_of_small_wide
 /--
 The full-loop lower bound can use a wide canonical prefix. Its terminal
 index is still inside the emitted root interval, while its entire root
-family lies in the t/10000 root-family range needed by the total-cost
+family lies in the t/3700 root-family range needed by the total-cost
 assembler.
 -/
 theorem sladkey_total_theta_root_surv_hex_loop_full_lower_wide
