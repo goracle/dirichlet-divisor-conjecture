@@ -59,12 +59,12 @@ root-loop upper theorem, the weighted recursive operation count is
 theorem rootLoopWeightedOperationSum_theta_survival_wide
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 100101000 ≤ t)
+    (htLarge : 16016004 ≤ t)
     (hc : 0 < c) (hc4000 : c ≤ (1 / 4000 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n) :
-    ((1 / 4 : ℝ) * Real.sqrt (1 / 20000 : ℝ) / 96) *
+    ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
         t * Real.log n ≤ rootLoopWeightedOperationSum n ∧
       rootLoopWeightedOperationSum n ≤
         ((77 / 3 : ℝ) +
@@ -79,7 +79,7 @@ the needed determinant bound internally, so this hypothesis is unused. -/
 theorem rootLoopWeightedOperationSum_theta_of_DL
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 100101000 ≤ t)
+    (htLarge : 16016004 ≤ t)
     (hc : 0 < c) (hc4000 : c ≤ (1 / 4000 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
@@ -90,7 +90,7 @@ theorem rootLoopWeightedOperationSum_theta_of_DL
         (mkRoot s (rootLoopW n s) (rootLoopH n s)
           (rootLoopC1 n s) (rootLoopC2 n s)),
         c * t < ((nodeF (s, l)).D : ℝ)) :
-    ((1 / 4 : ℝ) * Real.sqrt (1 / 20000 : ℝ) / 96) *
+    ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
         t * Real.log n ≤ rootLoopWeightedOperationSum n ∧
       rootLoopWeightedOperationSum n ≤
         ((77 / 3 : ℝ) +
@@ -225,8 +225,8 @@ theorem rootLoop_head_determinant_bound
 theorem rootLoopWeightedOperationSum_theta
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 100101000 ≤ t) :
-    ((1 / 4 : ℝ) * Real.sqrt (1 / 20000 : ℝ) / 96) *
+    (htLarge : 16016004 ≤ t) :
+    ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
         t * Real.log n ≤ rootLoopWeightedOperationSum n ∧
       rootLoopWeightedOperationSum n ≤
         ((77 / 3 : ℝ) +
@@ -253,7 +253,7 @@ needed for the complete weighted evaluator.
 theorem rootLoopFinalS3Width_le_four_t
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 100101000 ≤ t) :
+    (htLarge : 16016004 ≤ t) :
     (rootLoopX2 n (rootLoopLastRoot n (rootLoopXMin n) + 1) : ℝ) ≤
       4 * t := by
   have ht : 0 < t := by linarith
@@ -339,7 +339,7 @@ and a fixed number of closed-form blocks.
 theorem weightedEvaluateDefaultOperationCount_theta_of_DL
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 100101000 ≤ t)
+    (htLarge : 16016004 ≤ t)
     (hc : 0 < c) (hc4000 : c ≤ (1 / 4000 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
@@ -350,7 +350,7 @@ theorem weightedEvaluateDefaultOperationCount_theta_of_DL
         (mkRoot s (rootLoopW n s) (rootLoopH n s)
           (rootLoopC1 n s) (rootLoopC2 n s)),
         c * t < ((nodeF (s, l)).D : ℝ)) :
-    ((1 / 4 : ℝ) * Real.sqrt (1 / 20000 : ℝ) / 96) *
+    ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
         t * Real.log n ≤ weightedEvaluateDefaultOperationCount n ∧
       weightedEvaluateDefaultOperationCount n ≤
         ((77 / 3 : ℝ) +
@@ -430,8 +430,8 @@ the remaining top-level work is O(t).
 theorem weightedEvaluateDefaultOperationCount_theta
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 100101000 ≤ t) :
-    ((1 / 4 : ℝ) * Real.sqrt (1 / 20000 : ℝ) / 96) *
+    (htLarge : 16016004 ≤ t) :
+    ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
         t * Real.log n ≤ weightedEvaluateDefaultOperationCount n ∧
       weightedEvaluateDefaultOperationCount n ≤
         ((77 / 3 : ℝ) +
@@ -506,8 +506,8 @@ its operation count is bounded above and below by positive constant
 multiples of n^(1/3) * log n for every sufficiently large natural n.
 -/
 theorem weightedEvaluateDefaultOperationCount_theta_rpow
-    (n : ℕ) (hn : (100101000 : ℕ) ^ 3 ≤ n) :
-    ((1 / 4 : ℝ) * Real.sqrt (1 / 20000 : ℝ) / 96) *
+    (n : ℕ) (hn : (16016004 : ℕ) ^ 3 ≤ n) :
+    ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
         (n : ℝ) ^ (1 / 3 : ℝ) * Real.log n ≤
       weightedEvaluateDefaultOperationCount n ∧
     weightedEvaluateDefaultOperationCount n ≤
@@ -524,17 +524,17 @@ theorem weightedEvaluateDefaultOperationCount_theta_rpow
     dsimp [t]
     exact Real.rpow_inv_natCast_pow (n := 3) (by positivity) (by norm_num)
   have hnCube : (n : ℝ) = t ^ 3 := htCube.symm
-  have hCubeRN : (100101000 : ℝ) ^ (3 : ℕ) ≤ (n : ℝ) := by
+  have hCubeRN : (16016004 : ℝ) ^ (3 : ℕ) ≤ (n : ℝ) := by
     exact_mod_cast hn
   have h3cast : ((3 : ℕ) : ℝ) = (3 : ℝ) := by
     norm_num
-  have hCubeR : (100101000 : ℝ) ^ (3 : ℝ) ≤ (n : ℝ) := by
+  have hCubeR : (16016004 : ℝ) ^ (3 : ℝ) ≤ (n : ℝ) := by
     rw [← h3cast, Real.rpow_natCast]
     exact hCubeRN
-  have htLarge : (100101000 : ℝ) ≤ t := by
+  have htLarge : (16016004 : ℝ) ≤ t := by
     dsimp [t]
     rw [Real.le_rpow_inv_iff_of_pos
-      (by norm_num : (0 : ℝ) ≤ 100101000)
+      (by norm_num : (0 : ℝ) ≤ 16016004)
       hnR.le
       (by norm_num : (0 : ℝ) < (3 : ℝ))]
     exact hCubeR
