@@ -59,8 +59,12 @@ theorem left_step_dichotomy_survival_wide
     obtain ⟨r, w', hr⟩ :=
       stepCore_fallback_of_not_branch n C _ hwC hhC hnb
     obtain ⟨hw', -, -⟩ := stepCore_fallback n C _ r w' hr
-    refine Or.inr ⟨r, ?_, hwΛ, hhΛ⟩
-    rw [hcore, hr, hw']
+    have hleaf :
+        step n C (N m) =
+          .leaf (.fallback r) (1 + min (postStrip n (N m)).w
+            (postStrip n (N m)).h) := by
+      rw [hcore, hr, hw']
+    exact Or.inr ⟨r, hleaf, hwΛ, hhΛ⟩
 
 /-- Right-spine version of left_step_dichotomy_survival_wide. -/
 theorem right_step_dichotomy_survival_wide
@@ -111,8 +115,12 @@ theorem right_step_dichotomy_survival_wide
     obtain ⟨r, w', hr⟩ :=
       stepCore_fallback_of_not_branch n C _ hwC hhC hnb
     obtain ⟨hw', -, -⟩ := stepCore_fallback n C _ r w' hr
-    refine Or.inr ⟨r, ?_, hwΛ, hhΛ⟩
-    rw [hcore, hr, hw']
+    have hleaf :
+        step n C (N m) =
+          .leaf (.fallback r) (1 + min (postStrip n (N m)).w
+            (postStrip n (N m)).h) := by
+      rw [hcore, hr, hw']
+    exact Or.inr ⟨r, hleaf, hwΛ, hhΛ⟩
 
 end Sladkey
 end DirichletDivisor
