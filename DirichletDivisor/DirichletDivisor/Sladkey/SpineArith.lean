@@ -267,7 +267,7 @@ theorem right_hKA_survival (n : ℕ) (N : ℕ → Node) {m : ℕ}
 
 /-! ### Relaxed wide-window weighted survival estimates
 
-The wide-root branch needs the short product bounded by t/4000.
+The wide-root branch needs the short product bounded by t/3500.
 The determinant identity and the same long-axis cube bound give the
 slightly weaker, but still ample, constant 23/100 for K; the resulting
 depth estimate remains strictly below 4/5.
@@ -300,7 +300,7 @@ theorem hK_core_survival_wide (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K)
       (mul_le_mul_of_nonneg_left hqt hp.le) 2
     calc (p * q) ^ 2 ≤ (p * (558 / 1000 * t)) ^ 2 := h
       _ = (558 / 1000 : ℝ) ^ 2 * (p ^ 2 * t ^ 2) := by ring
-  have s3 : p ^ 2 * t ^ 2 ≤ 1 / 4000 * (p * t ^ 3) := by
+  have s3 : p ^ 2 * t ^ 2 ≤ 1 / 3500 * (p * t ^ 3) := by
     have h := mul_le_mul_of_nonneg_left hpt (by positivity : 0 ≤ p * t ^ 2)
     nlinarith [h]
   have hpn : 0 < p * n := by rw [hn]; positivity
@@ -316,7 +316,7 @@ theorem hK_core_survival_wide (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K)
       (by positivity : (0 : ℝ) ≤ (402 / 100 : ℝ) ^ 2 * (558 / 1000 : ℝ) ^ 2)
     have a3 : 0 ≤ p * t ^ 3 := by positivity
     have hc :
-        (402 / 100 : ℝ) ^ 2 * (558 / 1000 : ℝ) ^ 2 / 4000 ≤
+        (402 / 100 : ℝ) ^ 2 * (558 / 1000 : ℝ) ^ 2 / 3500 ≤
           (23 / 100 : ℝ) ^ 4 := by norm_num
     rw [hn]
     nlinarith [s1, a1, a2, a3, hc]
@@ -329,7 +329,7 @@ theorem hK_core_survival_wide (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K)
   rw [e] at h4
   linarith
 
-/-- The wide-window weighted depth margin, from p ≤ t/4000. -/
+/-- The wide-window weighted depth margin, from p ≤ t/3500. -/
 theorem hA_core_survival_wide (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t)
     (hn : n = t ^ 3) (hpt : p ≤ t / 3500) (hj : 2 * p * j ≤ K)
     (hKb : K ≤ 23 / 100 * Real.sqrt (Real.sqrt (p * n))) :
