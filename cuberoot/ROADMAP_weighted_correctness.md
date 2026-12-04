@@ -2068,3 +2068,34 @@ no new Lean theorem has been claimed or added in this investigation.
   disproved `t/10` / index-zero depth hypothesis.
 - Source commit is user-build-confirmed; no new WP1 corner theorem has been
   proved by this interface change.
+
+### WP1: prove the fired zero-left endpoint corner from the branch split (pending rebuild, 2026-12-03)
+
+- The user confirmed a green build for Claude's endpoint-interface rewrite
+  at source commit `0457cc9feb58b2b9af94f6e90b47958c961cf040`.
+- New source commit `ed48b7753ca65961a771801c37c340e6b3d273b8` removes the
+  explicit `hLeftZeroTop` premise from
+  `weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional`.
+  Its non-root case (left spine length zero, right spine positive) now proves
+  the top-corner exclusion internally.
+- The proof uses the actual branch split coordinate (u_4). Its identity
+  (u_4+arepsilon_1-1=u_{4,mathrm{raw}}-2sqrt{pn}), with (u_4ge1),
+  together with `u4Raw_box`, gives
+  [
+    arepsilon_1 le
+    rac{(sqrt{sqrt{pn}}/p)^2}{4(D/p)}.
+  ]
+  The Farey identity (D=p+q+K), (K^2=4pq+1) then gives
+  (2sqrt{D/p}-K/(2p)>2). Feeding this scale inequality into
+  `phi_ge_scaled` yields (Phi_p(arepsilon_1)>2arepsilon_1).
+  The right-child entry formula (g=arepsilon_1-1-	heta),
+  (0le	hetale1), gives (g_{mathrm{post}}gearepsilon_{1,mathrm{post}}-3);
+  a hypothetical second column strip gives the opposite inequality via
+  `strip2_g_le), a contradiction.
+- This avoids the false (t/10) premise, the failed index-zero depth bound,
+  and the proposed empirical (p^3le c n) hypothesis. It also does not need
+  the mixed-survival (K)-estimate.
+- The mirror right-zero case (`hRightZeroRight`, left-child head with a
+  fired row strip) is **not proved by this change** and remains the outstanding
+  WP1 endpoint obligation. This source patch is awaiting the user's local
+  `lake build`; no compile claim is made for it.
