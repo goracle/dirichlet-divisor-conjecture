@@ -314,12 +314,18 @@ theorem right_fallback_of_chain_survival_wide
   have hΛ : 23 ≤ LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
       (((A (m + 1)).F.p : ℕ) : ℝ)
       (((A (m + 1)).F.D : ℕ) : ℝ) := by
-    have hmoNat := pq_ge_fifty _ _ _ _
-      (A (m + 1)).F.D_eq (A (m + 1)).F.K_sq hEndPos h1000
+    have hDe : (A (m + 1)).F.D =
+        (A (m + 1)).F.q + (A (m + 1)).F.p + (A (m + 1)).F.K := by
+      have := (A (m + 1)).F.D_eq
+      omega
+    have hKe : (A (m + 1)).F.K ^ 2 =
+        4 * (A (m + 1)).F.q * (A (m + 1)).F.p + 1 := by
+      rw [(A (m + 1)).F.K_sq]
+      ring
+    have hmoNat := pq_ge_fifty _ _ _ _ hDe hKe hEndPos h1000
     have hmo : (50 : ℝ) ≤
         ((A (m + 1)).F.q : ℝ) * ((A (m + 1)).F.p : ℝ) := by
-      have hmo' : 50 ≤ (A (m + 1)).F.p * (A (m + 1)).F.q := hmoNat
-      exact_mod_cast (by omega : 50 ≤ (A (m + 1)).F.q * (A (m + 1)).F.p)
+      exact_mod_cast hmoNat
     exact lam_ge_23_of_wide_bounds n
       ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
       ((A (m + 1)).F.D : ℝ) t ht3
