@@ -2,6 +2,7 @@ import DirichletDivisor.Sladkey.DLSpineWide
 import DirichletDivisor.Sladkey.TreeSpan3RootWide
 
 set_option linter.style.whitespace false
+set_option maxHeartbeats 800000
 
 namespace DirichletDivisor
 namespace Sladkey
@@ -9,7 +10,6 @@ namespace Sladkey
 /-- Root-start left-spine HKA in the t/4000 window. The first few
 small-root nodes use the explicit finite prefix; afterwards the product-50
 entry unlocks the wide late-entry estimate. -/
-set_option maxHeartbeats 800000 in
 theorem dl_left_root_spine_hKA_survival_wide
     (n : ℕ) (hn_pos : 0 < n) (s : ℕ) (hs : 1 ≤ s)
     (N : ℕ → Node) {m : ℕ}
@@ -100,7 +100,6 @@ theorem dl_left_root_spine_hKA_survival_wide
         exact hPrefix.2 j hj (by omega)
 
 /-- Root-start right-spine counterpart in the t/4000 window. -/
-set_option maxHeartbeats 800000 in
 theorem dl_right_root_spine_hKA_survival_wide
     (n : ℕ) (hn_pos : 0 < n) (s : ℕ) (hs : 1 ≤ s)
     (N : ℕ → Node) {m : ℕ}
