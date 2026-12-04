@@ -72,7 +72,9 @@ theorem left_head_spine_hKA_cross_survival_wide
     have hrootp : ((A 0).F.p : ℝ) ≤ t / 4000 := by
       have hpEq : (A 0).F.p = (A 1).F.p := by
         exact (left_K_ge n A Sf 1 (by omega)).1.symm
-      exact (by exact_mod_cast hpEq).le.trans hp1t
+      have hpEqR : ((A 0).F.p : ℝ) = ((A 1).F.p : ℝ) := by
+        exact_mod_cast hpEq
+      exact hpEqR.le.trans hp1t
     have hrootp' : ((A 0).F.p : ℝ) ≤ t / 4000 := by
       exact hrootp
     exact dl_left_root_spine_hKA_cross_survival_wide n hn_pos s hs1
@@ -174,7 +176,9 @@ theorem right_head_spine_hKA_cross_survival_wide
     have hrootq : ((A 0).F.q : ℝ) ≤ t / 4000 := by
       have hqEq : (A 0).F.q = (A 1).F.q := by
         exact (right_K_ge n A Sf 1 (by omega)).1.symm
-      exact (by exact_mod_cast hqEq).le.trans hq1t
+      have hqEqR : ((A 0).F.q : ℝ) = ((A 1).F.q : ℝ) := by
+        exact_mod_cast hqEq
+      exact hqEqR.le.trans hq1t
     exact dl_right_root_spine_hKA_cross_survival_wide n hn_pos s hs1
       (fun j => A j) Sf hFroot t ht ht4000 ht3 hrootq
       (fun j hj => hcurv j (by omega))
