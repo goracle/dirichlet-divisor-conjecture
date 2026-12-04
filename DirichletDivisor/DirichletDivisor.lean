@@ -274,6 +274,7 @@ import DirichletDivisor.Sladkey.SurvRightWireWide
 import DirichletDivisor.Sladkey.SurvRootSurvivalWide
 import DirichletDivisor.Sladkey.DLSpineRootCrossSurvivalWide
 import DirichletDivisor.Sladkey.SurvSpineHeadCrossWide
+import DirichletDivisor.Sladkey.SurvSpineHeadEntryWide
 import DirichletDivisor.Sladkey.SurvSpineNodeWide
 import DirichletDivisor.Sladkey.TreeSpan3RootWide
 import DirichletDivisor.Sladkey.WeightedRightHeadCurvature
