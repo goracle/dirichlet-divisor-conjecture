@@ -33,7 +33,7 @@ theorem right_child_branch_survival_wide
     ∃ (w : ℕ) (L R : Node), step n C (N m) = .branch w L R := by
   have hF : (postStrip n (N m)).F = (N m).F := postStrip_F n _
   have hq : 0 < (N m).F.q := S.hq m le_rfl
-  have hp : lt_trans hq hqp
+  have hp : 0 < (N m).F.p := lt_trans hq hqp
   have hq' : 0 < (postStrip n (N m)).F.q := by rw [hF]; exact hq
   have hp' : 0 < (postStrip n (N m)).F.p := by rw [hF]; exact hp
   have hqp' : (postStrip n (N m)).F.q < (postStrip n (N m)).F.p := by rw [hF]; exact hqp
