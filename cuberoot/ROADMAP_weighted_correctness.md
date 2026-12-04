@@ -2204,3 +2204,23 @@ no new Lean theorem has been claimed or added in this investigation.
   the margin bound from them.  (S) and (W) are exact lattice statements; the bound itself is a two-parameter
   real inequality (s, n/q^3), thin margin (~1%), so it likely needs an explicit induction invariant on x5_lo
   rather than interval arithmetic.
+
+## Lemma R: two-step window (Dec 4; `lemmaR_window.py`, Lean `WeightedRightHeadWindow.lean`, unbuilt)
+- Worst chains in the DP model: the extremal node is the LAST node of its chain; x5_lo is 0 until the last
+  2-3 nodes.  Restarting the DP k nodes before the final node with x5 free gives min margin 0.844 (k = 1),
+  1.0043 (k = 2), 1.0071 (k >= 3).  So two previous nodes suffice.
+- With x5_{i-2} >= 0 only, (S),(X) at i-1, (S),(U),(X) at i and (W) at i give, by pure linear arithmetic,
+    (d) Lam_i + Lam_{i-1}/2 > 4        (f) Delta_i + Lam_i/2 + Lam_{i-1}/4 > 13 - eta
+  (no case split on ceil: x5 >= 2 - y always holds).  Lean: `window_linear`.
+- Exact finite-q chain formulas, nodes passing (d),(f), eta = 1/8: min margin 1.0099 (q=1), 1.0092 (q=2),
+  1.0046 (q=5), 1.0063 (q=100, 1e5); extremal s ~ 14.5, Delta ~ 10.9.
+- q -> infinity model (s steps by 1, Delta = I/s^2, e = I/(s^2(s-1)), Lam = I (3s-2)/(s^2(s-1)^2)),
+  margin >= 1  <=>  I >= Istar = 2(s+1)^2 s^2/(3s+1).  All of (d),(f) are linear in I, so:
+    regime S (s >= 29/2):  Istar*(a(s)+a(s-1)/2) <= 4   <=>  3s^4 - 50s^3 + 99s^2 - 24s - 32 >= 0  (root 14.4202)
+    regime W (s <= 29/2):  Istar*(1/s^2+a(s)/2+a(s-1)/4) < 103/8  <=>
+                           16s^5 - 321s^4 + 1402s^3 - 1937s^2 + 444s + 412 < 0 on (3.0327, 14.6289)
+  Overlap [14.42, 14.63]; switch at 29/2.  Asymptotically (d) gives e >= 8/9, margin -> 4/3.
+  Lean: `polyS_pos` (shift, positive coefficients), `polyW_neg` (6 interval pieces), `identS`, `identW`,
+  `model_threshold`.
+- Still open: (1) exact finite-q version (replace model formulas; budget about 0.5% in margin, the q = 5
+  case is tightest); (2) proofs of (S) and (W) from the lattice definitions.
