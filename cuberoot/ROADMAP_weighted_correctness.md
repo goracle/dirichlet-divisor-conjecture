@@ -67,12 +67,14 @@ The actual descendant provider remains absent:
 `hData : ∀ M, LCtxWideG n 10 0 M → RCtxWideG n 10 0 M → WeightedRunNodeData n 10 M`.
 The new `WeightedRunSpinePaths_branchEndpointGeometry` supplies post-strip boxes and all strict-parent
 `5/12)-curvature at genuine branch endpoints. The conditional
-`weightedRunSpinePaths_branchEndpointHKA` then reduces all spine K/depth fields to the two heads'
-small-axis and product inequalities, plus an opposite-axis cube estimate only for a zero-length spine.
-The strip-sensitive branch-certificate constructor now avoids HKA altogether when neither strip fires.
-Thus the next critical task is to derive the head-entry bounds from the actual paired context ancestry
-(or strengthen the certificate interface so it only asks for HKA in cases where it is mathematically used),
-then assemble the descendant provider. Do not mistake the HKA assembler for that provider.
+`weightedRunSpinePaths_branchEndpointHKA` reduces the positive-length spine K/depth fields to the two
+heads' small-axis and product inequalities. Both zero-length endpoint cases are now treated internally:
+the zero-left case proves its fired top-corner exclusion from the right-child entry/split geometry, while
+the zero-right case makes a fired row impossible by applying `weightedLeftChild_firstRowOutside` at the
+last left-spine parent and using its inherited post-strip `BoxAt'`. The strip-sensitive branch-certificate
+constructor also avoids HKA altogether when neither strip fires.
+Thus the next critical task is still to derive the head-entry bounds from the actual paired context ancestry
+and assemble the universal descendant provider. Do not mistake the HKA assembler for that provider.
 
 ### Stale documents (do not treat as current)
 `cuberoot/upper_bound_status.pdf`, `upper_bound_theorem.pdf`, `lean_roadmap.pdf`,
@@ -2154,3 +2156,27 @@ no new Lean theorem has been claimed or added in this investigation.
 - That threshold is <= 3.44 D for all D >= 50q (asymptotically 8(1+s)^2/(3+s) * D with s = sqrt(q/D),
   i.e. 3.318 D at D/q = 50; the +1 terms only help).  rho >= 3.44 D  <=>  16 (0.86)^2 D^3 <= n.
 - No monotonicity-in-t5 lemma and no Taylor estimate needed.  Remaining open: `RightHeadDeltaFloor`.
+
+### WP1: eliminate the mirrored zero-right endpoint row-strip premise (source commit `744d472`, pending build)
+
+- User-confirmed build checkpoint: the user reports `lake build` green after the
+  preceding factorization/inequality repair `9af5751a1590e538b6f49a269208c01418ce412c`.
+- Source commit `744d472090b41debb41703c16a34349178b223e5` removes the
+  explicit `hRightZeroRight` parameter from
+  `weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional`.
+- In the formerly conditional case `P.rightLength = 0 < P.leftLength`,
+  take the last parent `Q = P.leftNodes (P.leftLength - 1)` on the positive
+  left spine. Its next node is the endpoint `N), and
+  `step_branch_L_le` plus `step_branch_splitCoordinates` identify
+  `N = (postStrip n Q).child1 u4 (u4 + v4)), with the exact Vfloor value,
+  positive split coordinates, and the needed width/height bounds.
+- `weightedRunSpinePaths_branchEndpointGeometry` supplies
+  `BoxAt' n (postStrip n Q)`; the spine invariant supplies OffInv and
+  positive p. Applying `weightedLeftChild_firstRowOutside` proves that
+  this left child's first row lies strictly above n. Hence `FireRow n N)
+  is impossible, so the zero-right-length branch of the right-HKA implication
+  is vacuous rather than requiring a new corner hypothesis.
+- This is a source-level proof change only. The new commit awaits the user's
+  local `lake build`; no compilation claim is made for it. WP1 remains open:
+  the universal `WeightedRunNodeData` provider and the paired-context
+  head-entry estimates are still missing.
