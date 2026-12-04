@@ -28,7 +28,7 @@ theorem sladkey_total_theta_root_wide
     (hn : (n : ℝ) = t ^ 3) (hn3 : 3 ≤ n) (ht : 0 < t) (hc : 0 < c)
     (hR0 : 0 < R) (hRt : (R : ℝ) ≤ c' * t)
     (ht4000 : 4000 ≤ t) (hcRwide : c' * t + 1 ≤ t / 10)
-    (hc4000 : c ≤ 1 / 4000)
+    (hc4000 : c ≤ 1 / 3700)
     (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
