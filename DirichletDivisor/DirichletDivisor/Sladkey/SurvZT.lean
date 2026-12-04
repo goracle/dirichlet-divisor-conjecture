@@ -153,11 +153,17 @@ theorem zT_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht : 0
   have hD3 : (F.D : ℝ) ^ 3 ≤ (9 / 3700 * t) ^ 3 :=
     pow_le_pow_left₀ hDpos.le (hD.trans h9) 3
   have hn36 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ n := by
-    have e : (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
-    have h1 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 :=
+    have e : (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 =
+        (46656 / 50653 : ℝ) * t ^ 3 := by ring
+    have hcoef : (46656 / 50653 : ℝ) ≤ 1 := by norm_num
+    have h1 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤
+        (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 :=
       mul_le_mul_of_nonneg_left hD3 (by positivity)
+    have hscale : (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 ≤ t ^ 3 := by
+      rw [e]
+      exact mul_le_mul_of_nonneg_right hcoef (by positivity)
     rw [ht3]
-    nlinarith [pow_pos ht 3]
+    exact h1.trans hscale
   have hy : 8000 * (F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (F.D : ℝ)) := by
     by_contra h
     push Not at h
