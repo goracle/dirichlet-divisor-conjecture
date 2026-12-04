@@ -231,5 +231,88 @@ theorem right_hKA_entry_survival (n : ℕ) (hn : 0 < n)
     rw [e] at hc
     linarith
 
+
+/-- Weighted left-spine hK,hA estimates from a wide-window entry node. -/
+theorem left_hKA_entry_survival_wide (n : ℕ) (hn : 0 < n)
+    (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
+    (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hpt0 : ((N 0).F.p : ℝ) ≤ t / 4000)
+    (hmo0 : 50 ≤ ((N 0).F.p : ℝ) * ((N 0).F.q : ℝ))
+    (hk : ∀ j, j ≤ m →
+      ((N j).F.D : ℝ) ≤ (2 / 5 : ℝ) *
+        Real.sqrt ((n : ℝ) / ((N j).F.D : ℝ))) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 23 / 100 *
+        Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+          ((N j).F.p : ℝ))) := by
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  refine left_hKA_survival_wide n N S t ht ht3 ?_ ?_ ?_
+  · intro j hj
+    rw [(left_K_ge n N S j hj).1]
+    exact hpt0
+  · intro j hj
+    rw [(left_K_ge n N S j hj).1]
+    have hq : ((N 0).F.q : ℝ) ≤ ((N j).F.q : ℝ) := by
+      exact_mod_cast left_q_ge n N S j hj
+    have hp0 : (0 : ℝ) ≤ ((N 0).F.p : ℝ) := Nat.cast_nonneg _
+    nlinarith [mul_le_mul_of_nonneg_left hq hp0]
+  · intro j hj
+    have hp : 0 < (N j).F.p := S.hp j hj
+    have hD : (0 : ℝ) < ((N j).F.D : ℝ) := by
+      have := (N j).F.p_lt_D
+      exact_mod_cast (by omega : 0 < (N j).F.D)
+    have hc := cube_of_hk _ _ _ hD hnR (hk j hj)
+    have hqD : ((N j).F.q : ℝ) ≤ ((N j).F.D : ℝ) := by
+      exact_mod_cast (N j).F.q_lt_D.le
+    have h3 : ((N j).F.q : ℝ) ^ 3 ≤ ((N j).F.D : ℝ) ^ 3 :=
+      pow_le_pow_left₀ (Nat.cast_nonneg _) hqD 3
+    have e : (2 / 5 : ℝ) ^ 2 = 4 / 25 := by norm_num
+    rw [e] at hc
+    linarith
+
+/-- Weighted right-spine hK,hA estimates from a wide-window entry node. -/
+theorem right_hKA_entry_survival_wide (n : ℕ) (hn : 0 < n)
+    (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m)
+    (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hqt0 : ((N 0).F.q : ℝ) ≤ t / 4000)
+    (hmo0 : 50 ≤ ((N 0).F.q : ℝ) * ((N 0).F.p : ℝ))
+    (hk : ∀ j, j ≤ m →
+      ((N j).F.D : ℝ) ≤ (2 / 5 : ℝ) *
+        Real.sqrt ((n : ℝ) / ((N j).F.D : ℝ))) :
+    (∀ j : ℕ, j ≤ m →
+      ((N j).F.K : ℝ) ≤ 23 / 100 *
+        Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
+    (∀ j : ℕ, j ≤ m → 3 + (j : ℝ) <
+      (4 / 5 : ℝ) *
+        (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+          ((N j).F.q : ℝ))) := by
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  refine right_hKA_survival_wide n N S t ht ht3 ?_ ?_ ?_
+  · intro j hj
+    rw [(right_K_ge n N S j hj).1]
+    exact hqt0
+  · intro j hj
+    rw [(right_K_ge n N S j hj).1]
+    have hp : ((N 0).F.p : ℝ) ≤ ((N j).F.p : ℝ) := by
+      exact_mod_cast right_p_ge n N S j hj
+    have hq0 : (0 : ℝ) ≤ ((N 0).F.q : ℝ) := Nat.cast_nonneg _
+    nlinarith [mul_le_mul_of_nonneg_left hp hq0]
+  · intro j hj
+    have hq : 0 < (N j).F.q := S.hq j hj
+    have hD : (0 : ℝ) < ((N j).F.D : ℝ) := by
+      have := (N j).F.q_lt_D
+      exact_mod_cast (by omega : 0 < (N j).F.D)
+    have hc := cube_of_hk _ _ _ hD hnR (hk j hj)
+    have hpD : ((N j).F.p : ℝ) ≤ ((N j).F.D : ℝ) := by
+      exact_mod_cast (N j).F.p_lt_D.le
+    have h3 : ((N j).F.p : ℝ) ^ 3 ≤ ((N j).F.D : ℝ) ^ 3 :=
+      pow_le_pow_left₀ (Nat.cast_nonneg _) hpD 3
+    have e : (2 / 5 : ℝ) ^ 2 = 4 / 25 := by norm_num
+    rw [e] at hc
+    linarith
+
 end Sladkey
 end DirichletDivisor
