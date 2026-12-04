@@ -2,6 +2,7 @@ import DirichletDivisor.Sladkey.MainRootUpperWide
 import DirichletDivisor.Sladkey.SurvFinalSurvivalWide
 import DirichletDivisor.Sladkey.SurvHexLoopTail11
 import DirichletDivisor.Sladkey.SurvHexLoopFullTheta
+import DirichletDivisor.Sladkey.SurvHexLoopParameters
 
 set_option linter.style.whitespace false
 
@@ -367,6 +368,29 @@ theorem rootLoopFullSum_upper
   rw [hfullEq]
   have hmain := add_le_add hHeadUpper htailBound
   simpa [cHead] using hmain
+
+/-- The same full-loop upper bound with the auxiliary cube-root cutoff
+chosen canonically and the survival scale fixed at c = 1/4000. -/
+theorem rootLoopFullSum_upper_auto
+    (n : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3) (ht20000 : 20000 ≤ t) :
+    rootLoopFullSum n ≤
+      2 * (1 + (10 : ℝ)) *
+        ((1 / 2 : ℝ) * t *
+          (1 + (Real.log (1 / 11 + 1 / t) + Real.log n / 3))) +
+        (7 / 6 * (9.6 / ((1 / 4000 : ℝ) * Real.sqrt 7))) *
+          t * Real.log n + 11 * t := by
+  have ht20000R : (20000 : ℝ) ≤ t := by exact_mod_cast ht20000
+  have hcube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by norm_num) ht20000R 3
+  have hn400R : (400 : ℝ) ≤ (n : ℝ) := by
+    rw [hn]
+    nlinarith [hcube]
+  have hn400 : 400 ≤ n := by exact_mod_cast hn400R
+  have hN := rootLoopNn_bounds n hn400
+  exact rootLoopFullSum_upper n t (1 / 4000 : ℝ) hn ht20000
+    (by norm_num) (by norm_num) (rootLoopNn n)
+    hN.1 hN.2.1 hN.2.2
 
 end Sladkey
 end DirichletDivisor
