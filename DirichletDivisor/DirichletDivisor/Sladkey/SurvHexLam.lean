@@ -142,7 +142,12 @@ theorem lam_work_lower_wide
     nlinarith [hu63]
   have htarget :
       (1 / 4 : ℝ) * u + 19 / 2 ≤ (5000 / 12261) * u := by
-    nlinarith [hmargin, hmarginCoeff]
+    calc
+      (1 / 4 : ℝ) * u + 19 / 2
+          ≤ (1 / 4 : ℝ) * u + (19 / 126) * u := by linarith [hmargin]
+      _ = ((1 / 4 : ℝ) + 19 / 126) * u := by ring
+      _ ≤ (5000 / 12261) * u :=
+        mul_le_mul_of_nonneg_right hmarginCoeff (by positivity)
   rw [← hu]
   linarith [hLam, htarget]
 
