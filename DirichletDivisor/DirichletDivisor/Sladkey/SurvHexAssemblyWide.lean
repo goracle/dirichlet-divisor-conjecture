@@ -47,7 +47,7 @@ Assemble the wide HexCtx for the canonical root family.
 
 The root data are derived from the explicit Farey-coordinate formulas.
 The branch condition is not an extra hypothesis: it follows from
-hbr_of_roots_survival_wide with the endpoint scale c = 1/4000.
+hbr_of_roots_survival_wide with the endpoint scale c = 1/3700.
 -/
 theorem hexCtxWide_of_posRoots
     (n C F : ℕ) (hC : C = 10) (hF : Nat.sqrt n ≤ F)
