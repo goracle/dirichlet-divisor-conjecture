@@ -77,9 +77,17 @@ theorem left_head_spine_hKA_cross_survival_wide
       exact hpEqR.le.trans hp1t
     have hrootp' : ((A 0).F.p : ℝ) ≤ t / 4000 := by
       exact hrootp
-    exact dl_left_root_spine_hKA_cross_survival_wide n hn_pos s hs1
+    have hrootHKA := dl_left_root_spine_hKA_cross_survival_wide n hn_pos s hs1
       (fun j => A j) Sf hFroot t ht ht4000 ht3 hrootp'
       (fun j hj => hcurv j (by omega))
+    refine ⟨?_, ?_⟩
+    · intro j hj
+      exact hrootHKA.1 (j + 1) (by omega)
+    · intro j hj
+      have hdepth := hrootHKA.2 (j + 1) (by omega)
+      have hjlt : (j : ℝ) < ((j + 1 : ℕ) : ℝ) := by
+        exact_mod_cast Nat.lt_succ_self j
+      linarith
   · have hPA : step n C P = .branch w0 L0 (A 0) := by
       simpa [h0] using hP
     have hFA0 := (step_branch_F n C P L0 (A 0) w0 hPA).2
@@ -179,9 +187,17 @@ theorem right_head_spine_hKA_cross_survival_wide
       have hqEqR : ((A 0).F.q : ℝ) = ((A 1).F.q : ℝ) := by
         exact_mod_cast hqEq
       exact hqEqR.le.trans hq1t
-    exact dl_right_root_spine_hKA_cross_survival_wide n hn_pos s hs1
+    have hrootHKA := dl_right_root_spine_hKA_cross_survival_wide n hn_pos s hs1
       (fun j => A j) Sf hFroot t ht ht4000 ht3 hrootq
       (fun j hj => hcurv j (by omega))
+    refine ⟨?_, ?_⟩
+    · intro j hj
+      exact hrootHKA.1 (j + 1) (by omega)
+    · intro j hj
+      have hdepth := hrootHKA.2 (j + 1) (by omega)
+      have hjlt : (j : ℝ) < ((j + 1 : ℕ) : ℝ) := by
+        exact_mod_cast Nat.lt_succ_self j
+      linarith
   · have hPA : step n C P = .branch w0 (A 0) R0 := by
       simpa [h0] using hP
     have hFA0 := (step_branch_F n C P (A 0) R0 w0 hPA).1
