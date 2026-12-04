@@ -16,19 +16,19 @@ noncomputable def rootLoopFullSum (n : ℕ) : ℝ :=
 theorem rootLoopFullSum_lower :
     ∃ c : ℝ, 0 < c ∧ ∃ N0 : ℕ, ∀ n : ℕ, N0 ≤ n →
       c * (n : ℝ) ^ ((1 : ℝ) / 3) * Real.log n ≤ rootLoopFullSum n := by
-  refine ⟨(1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96,
-    by positivity, 16016004 ^ 3, ?_⟩
+  refine ⟨(6 / 25 : ℝ) * Real.sqrt (1 / 3702 : ℝ) / 96,
+    by positivity, 13704804 ^ 3, ?_⟩
   intro n hnN
-  have hnR : (16016004 : ℝ) ^ 3 ≤ (n : ℝ) := by exact_mod_cast hnN
+  have hnR : (13704804 : ℝ) ^ 3 ≤ (n : ℝ) := by exact_mod_cast hnN
   have hn0 : (0 : ℝ) ≤ n := by
-    have : (0 : ℝ) ≤ (16016004 : ℝ) ^ 3 := by positivity
+    have : (0 : ℝ) ≤ (13704804 : ℝ) ^ 3 := by positivity
     linarith
   set t : ℝ := (n : ℝ) ^ ((1 : ℝ) / 3) with htdef
   have ht0 : 0 ≤ t := by rw [htdef]; positivity
   have hcube : t ^ 3 = (n : ℝ) := by
     rw [htdef, ← Real.rpow_natCast, ← Real.rpow_mul hn0]
     norm_num
-  have htLarge : (16016004 : ℝ) ≤ t := by
+  have htLarge : (13704804 : ℝ) ≤ t := by
     by_contra hlt
     push Not at hlt
     have := pow_lt_pow_left₀ hlt ht0 (by norm_num : (3 : ℕ) ≠ 0)
