@@ -197,10 +197,10 @@ theorem lam_gt_forty_of_D_le_1000m_wide
     rw [hu, le_div_iff₀ hμ]
     nlinarith [hμle]
   have huCube : 200000 < u ^ 3 := by
+    have hconst : (200000 : ℝ) < (63 : ℝ) ^ 3 := by norm_num
     have h63 : (63 : ℝ) ^ 3 < u ^ 3 :=
       pow_lt_pow_left₀ (by norm_num) hu63 3
-    norm_num at h63 ⊢
-    exact h63.trans (by norm_num)
+    exact hconst.trans h63
   have hmo : 1 ≤ m * o := by nlinarith
   have hγ : 1 + 1 / (4 * m * o) ≤ 5 / 4 := by
     have hsmall : 1 / (4 * m * o) ≤ 1 / 4 :=
