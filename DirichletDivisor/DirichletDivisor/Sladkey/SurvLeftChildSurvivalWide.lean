@@ -21,7 +21,7 @@ theorem left_child_branch_survival_wide
         (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
           ((N j).F.p : ℝ)))
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc : c ≤ 1 / 4000)
+    (hc : c ≤ 1 / 3700)
     (hpq : (N m).F.p < (N m).F.q)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
     (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t)
