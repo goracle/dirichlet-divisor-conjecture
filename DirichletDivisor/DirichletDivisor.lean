@@ -245,3 +245,4 @@ import DirichletDivisor.Sladkey.WeightedTailBottomRightArith
 import DirichletDivisor.Sladkey.WeightedTailNodeCorners
 import DirichletDivisor.Sladkey.WeightedRightHeadEscape
 import DirichletDivisor.Sladkey.WeightedRightHeadWindow
+import DirichletDivisor.Sladkey.WeightedRightHeadDelta
