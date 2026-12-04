@@ -126,7 +126,7 @@ theorem rootLoop_head_rootDataWide
     unfold rootLoopX2
     have hsize := (root_size n s hs hsn).2
     omega
-  have htwenty : 220 ≤ t := exact ht220
+  have htwenty : 220 ≤ t := by exact ht220
   refine ⟨s, rootLoopW n s, rootLoopH n s,
     rootLoopC1 n s, rootLoopC2 n s,
     rootLoopY5 n s, rootLoopX2 n s, rootLoopY2 n s, t,
