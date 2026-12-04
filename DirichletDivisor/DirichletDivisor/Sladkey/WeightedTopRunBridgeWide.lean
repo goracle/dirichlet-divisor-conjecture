@@ -3615,11 +3615,6 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_of_headEntry
 
 
 /--
-At a non-root zero-length head, the final edge of the opposite source spine
-supplies a mixed determinant bound. This gives the K half of HKA directly;
-only the depth half is left to the separate small-axis estimate.
--/
-/--
 The mixed survival estimate at the final edge of the opposite spine controls
 the endpoint's K term.  For a right-child endpoint it has shape
 1560*q*p^2 <= n; for a left-child endpoint it is the symmetric
@@ -3674,10 +3669,14 @@ private theorem weightedRun_zeroSpineK_of_mixedSurvival
     calc
       (K : ℝ) ^ 4 ≤ 25 * (x : ℝ) ^ 2 * (y : ℝ) ^ 2 := hK4
       _ ≤ 25 * (((x : ℝ) * n) / 1560) :=
-        mul_le_mul_of_nonneg_left hSqBound (by norm_num)
-      _ = (25 / 1560 : ℝ) * (x : ℝ) * (n : ℝ) := by ring
-      _ ≤ (16 / 625 : ℝ) * (x : ℝ) * (n : ℝ) := by
-        exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+        mul_le_mul_of_nonneg_left hSqBound
+          (by norm_num : (0 : ℝ) ≤ 25)
+      _ = (25 / 1560 : ℝ) * ((x : ℝ) * (n : ℝ)) := by ring
+      _ ≤ (16 / 625 : ℝ) * ((x : ℝ) * (n : ℝ)) := by
+        have hconst : (25 / 1560 : ℝ) ≤ 16 / 625 := by norm_num
+        exact mul_le_mul_of_nonneg_right hconst
+          (mul_nonneg hxR.le hnR.le)
+      _ = (16 / 625 : ℝ) * (x : ℝ) * (n : ℝ) := by ring
   have hpn : 0 ≤ (x : ℝ) * n := mul_nonneg hxR.le hnR.le
   have hRoot4 :
       Real.sqrt (Real.sqrt ((x : ℝ) * n)) ^ 4 =
@@ -3737,8 +3736,9 @@ private theorem weightedRun_zeroSpineDepth_of_smallAxis
       _ = t ^ 3 / 1000 := by ring
       _ = (n : ℝ) / 1000 := by rw [← ht3]
   have hCubeLower :
-      (1000 : ℝ) * (x : ℝ) ^ 3 ≤ (n : ℝ) :=
-    (le_div_iff₀ (by norm_num : (0 : ℝ) < 1000)).mp hCubeN
+      (1000 : ℝ) * (x : ℝ) ^ 3 ≤ (n : ℝ) := by
+    have h := (le_div_iff₀ (by norm_num : (0 : ℝ) < 1000)).mp hCubeN
+    nlinarith [h]
   have hScale4 : (4 * (x : ℝ)) ^ 4 ≤ (x : ℝ) * n := by
     have hmul := mul_le_mul_of_nonneg_left hCubeLower hxR.le
     nlinarith [hmul]
@@ -3880,10 +3880,21 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
                 (P.rightNodes i).F.rightChild := by
             rw [hNode']
             simp [Node.child2, postStrip_F]
+          have hEndF :
+              (P.rightNodes P.rightLength).F = N.F :=
+            congrArg (fun M : Node => M.F) hEnd
           have hqEq : N.F.q = (P.rightNodes i).F.q := by
-            rw [← hEnd, hFarey, Farey.rightChild_q]
+            calc
+              N.F.q = (P.rightNodes P.rightLength).F.q :=
+                (congrArg Farey.q hEndF).symm
+              _ = (P.rightNodes i).F.q := by
+                rw [hFarey, Farey.rightChild_q]
           have hpEq : N.F.p = (P.rightNodes i).F.D := by
-            rw [← hEnd, hFarey, Farey.rightChild_p]
+            calc
+              N.F.p = (P.rightNodes P.rightLength).F.p :=
+                (congrArg Farey.p hEndF).symm
+              _ = (P.rightNodes i).F.D := by
+                rw [hFarey, Farey.rightChild_p]
           have hMixed :
               (1560 : ℝ) * (N.F.q : ℝ) * (N.F.p : ℝ) ^ 2 ≤
                 (n : ℝ) := by
@@ -3904,7 +3915,15 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
             weightedRun_zeroSpineDepth_of_smallAxis
               n (P.leftNodes 0).F.p t hn ht3
               (P.leftSpine.hp 0 (by omega)) hHeadP
-          have hHeadHKA := ⟨hHeadK, hHeadDepth⟩
+          have hHeadHKA :
+              ((P.leftNodes 0).F.K : ℝ) ≤
+                  (2 / 5 : ℝ) *
+                    Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) ∧
+                (3 : ℝ) <
+                  (4 / 5 : ℝ) *
+                    (Real.sqrt (Real.sqrt (((P.leftNodes 0).F.p : ℝ) * n)) /
+                      ((P.leftNodes 0).F.p : ℝ)) := by
+            exact ⟨hHeadK, hHeadDepth⟩
           constructor
           · intro j hj
             have hj0 : j = 0 := by omega
@@ -4003,10 +4022,21 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
                 (P.leftNodes i).F.leftChild := by
             rw [hNode']
             simp [Node.child1, postStrip_F]
+          have hEndF :
+              (P.leftNodes P.leftLength).F = N.F :=
+            congrArg (fun M : Node => M.F) hEnd
           have hpEq : N.F.p = (P.leftNodes i).F.p := by
-            rw [← hEnd, hFarey, Farey.leftChild_p]
+            calc
+              N.F.p = (P.leftNodes P.leftLength).F.p :=
+                (congrArg Farey.p hEndF).symm
+              _ = (P.leftNodes i).F.p := by
+                rw [hFarey, Farey.leftChild_p]
           have hqEq : N.F.q = (P.leftNodes i).F.D := by
-            rw [← hEnd, hFarey, Farey.leftChild_q]
+            calc
+              N.F.q = (P.leftNodes P.leftLength).F.q :=
+                (congrArg Farey.q hEndF).symm
+              _ = (P.leftNodes i).F.D := by
+                rw [hFarey, Farey.leftChild_q]
           have hMixed :
               (1560 : ℝ) * (N.F.p : ℝ) * (N.F.q : ℝ) ^ 2 ≤
                 (n : ℝ) := by
@@ -4033,7 +4063,15 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
             weightedRun_zeroSpineDepth_of_smallAxis
               n (P.rightNodes 0).F.q t hn ht3
               (P.rightSpine.hq 0 (by omega)) hHeadQ
-          have hHeadHKA := ⟨hHeadK, hHeadDepth⟩
+          have hHeadHKA :
+              ((P.rightNodes 0).F.K : ℝ) ≤
+                  (2 / 5 : ℝ) *
+                    Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) ∧
+                (3 : ℝ) <
+                  (4 / 5 : ℝ) *
+                    (Real.sqrt (Real.sqrt (((P.rightNodes 0).F.q : ℝ) * n)) /
+                      ((P.rightNodes 0).F.q : ℝ)) := by
+            exact ⟨hHeadK, hHeadDepth⟩
           constructor
           · intro j hj
             have hj0 : j = 0 := by omega
