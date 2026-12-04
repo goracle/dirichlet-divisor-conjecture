@@ -2106,11 +2106,11 @@ no new Lean theorem has been claimed or added in this investigation.
 - Source commit `7208e8792f9e1a9a11c0243db84218725d2ab731` repairs the current
   local diagnostics in `WeightedTopRunBridgeWide.lean`; the preceding proof
   repair is `5d51f405ce56bdf33fd3081493e24ebb34862d3a`.
-- The `u_4 + \varepsilon_1 - 1) gap identity is now normalized through an
-  explicit cast-aware calculation. The square-root factor identity rewrites
-  `p*n` in the reverse direction, and the raw-box product is reassociated
-  before applying that identity. The product monotonicity step now supplies
-  the required nonnegativity of `4*x).
+- The gap identity `u4 + eps1 - 1 = u4Raw - 2*sqrt(p*n)` is now
+  normalized through an explicit cast-aware calculation. The square-root
+  factor identity rewrites `p*n` in the reverse direction, and the raw-box
+  product is reassociated before applying that identity. The product
+  monotonicity step now supplies the required nonnegativity of `4*x`.
 - In the strip-function estimate, the quotient inequality is converted to
   the correctly ordered product inequality; the Farey coordinates' integral
   lower bounds `p,q ≥ 1` are supplied where strict positivity alone was too
