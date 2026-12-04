@@ -17,7 +17,7 @@ for the initial segment, not for every root emitted by the loop.
 theorem sladkey_total_theta_root_surv_hex_loop_full_lower
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 1562500000000 ≤ t) :
+    (htLarge : 1235000000000 ≤ t) :
     ((3 / 10 : ℝ) * Real.sqrt (1 / 1250000 : ℝ) / 96) * t * Real.log n ≤
       ∑ s ∈ Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n)),
         ((run n 10 (Nat.sqrt n)
@@ -56,7 +56,7 @@ theorem sladkey_total_theta_root_surv_hex_loop_full_lower
 theorem rootLoopCanonicalX_subset_fullRoots
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 1562500000000 ≤ t) :
+    (htLarge : 1235000000000 ≤ t) :
     Finset.Icc 1 (rootLoopCanonicalX t) ⊆
       Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n)) := by
   have ht : 0 < t := by linarith

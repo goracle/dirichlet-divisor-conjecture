@@ -16,7 +16,7 @@ explicit fallback-size conditions used by the upper bound.
 theorem rootLoopFullSum_theta_of_DL
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 1562500000000 ≤ t)
+    (htLarge : 1235000000000 ≤ t)
     (hc : 0 < c)
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
