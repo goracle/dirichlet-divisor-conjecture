@@ -163,6 +163,11 @@ theorem right_branch_of_rctxWideG_survival_wide
     isRightSpine_of_chain n C m (fun j => A (j + 1))
       (fun j => Ls (j + 1)) (fun j => w (j + 1))
       hI1 hp1 hq1 hw1 (fun j hj => hst (j + 1) (by omega))
+  have hqpEnd : (A (m + 1)).F.q ≤ (A (m + 1)).F.p := by
+    have hF := (step_branch_F n C (A m) (Ls m) (A (m + 1))
+      (w m) (hst m (by omega))).2
+    rw [hF, Farey.rightChild_p, Farey.rightChild_q]
+    exact (A m).F.q_lt_D.le
   have hBounds : RightEntryBoundsSurvivalWide n A m := by
     rcases hhead with hR | ⟨P, R0, w0, hP, hPI, hpP, hqP, hDP⟩
     · exact right_root_entry_bounds_survival_wide
