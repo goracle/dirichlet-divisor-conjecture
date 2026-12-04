@@ -239,6 +239,42 @@ theorem lam_gt_forty_of_D_le_1000m_wide
   exact hprod
 
 
+
+
+/--
+The product-50 work estimate already forces the endpoint lambda above 23
+throughout the t/4000 window. This is the threshold needed by the wide
+cross-dimension theorem.
+-/
+theorem lam_ge_23_of_wide_bounds
+    (n : ℕ) (m o D t : ℝ)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hm : 1 ≤ m) (ho : 1 ≤ o)
+    (hmt : m ≤ t / 4000)
+    (hmo : 50 ≤ m * o)
+    (hD : 0 < D) (hDt : D ≤ 61 / 100 * t) :
+    23 ≤ LamOf n m o D := by
+  have ht : 0 < t := by
+    by_contra h
+    have ht0 : t ≤ 0 := le_of_not_gt h
+    linarith
+  have hm0 : 0 < m := by linarith
+  have hμle : Real.sqrt m ≤ Real.sqrt t / 63 := by
+    apply Real.sqrt_le_iff.mpr
+    refine ⟨by positivity, ?_⟩
+    have hsq : (Real.sqrt t / 63) ^ 2 = t / 3969 := by
+      rw [div_pow, Real.sq_sqrt ht.le]
+      norm_num
+    rw [hsq]
+    have hbound : t / 4000 ≤ t / 3969 := by positivity
+    exact hmt.trans hbound
+  have hu : 63 ≤ Real.sqrt t / Real.sqrt m := by
+    apply (le_div_iff₀ (Real.sqrt_pos.2 hm0)).2
+    nlinarith [hμle]
+  have hwork := lam_work_lower_wide n m o D t ht3 hm ho hmt hmo hD hDt
+  nlinarith [hwork, hu]
+
+
 theorem work_real_ge (Λ : ℝ) (w h : ℕ) (hw : Λ - 21 / 2 < (w : ℝ)) (hh : Λ - 21 / 2 < (h : ℝ)) :
     Λ - 19 / 2 ≤ ((1 + min w h : ℕ) : ℝ) := by
   rcases le_total w h with hle | hle
