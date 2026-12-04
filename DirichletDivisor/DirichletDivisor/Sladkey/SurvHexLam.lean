@@ -215,7 +215,6 @@ theorem lam_gt_forty_of_D_le_1000m_wide
       calc
         u ^ 2 * m = (u * Real.sqrt m) ^ 2 := by
           rw [mul_pow, Real.sq_sqrt hm0.le]
-          ring
         _ = (Real.sqrt t) ^ 2 := by rw [hσu]
         _ = t := by rw [Real.sq_sqrt ht.le]
     calc
