@@ -60,11 +60,11 @@ theorem rootLoopWeightedOperationSum_theta_of_DL
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3)
     (htLarge : 1235000000000 ≤ t)
-    (hc : 0 < c)
+    (hc : 0 < c) (hc4000 : c ≤ (1 / 4000 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
-    (hDL : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
+    (_hDL : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
         (Finset.Icc 1 (rootLoopHeadLimit t)),
       ∀ l ∈ fbP n 10 (Nat.sqrt n)
         (mkRoot s (rootLoopW n s) (rootLoopH n s)
@@ -76,7 +76,8 @@ theorem rootLoopWeightedOperationSum_theta_of_DL
         ((77 / 3 : ℝ) +
           (7 / 6 * (9.6 / (c * Real.sqrt 7)))) * t * Real.log n := by
   rw [rootLoopWeightedOperationSum_eq_rootLoopFullSum]
-  exact rootLoopFullSum_theta_of_DL n t c hn htLarge hc Nn hN hNn hNn2 hDL
+  exact rootLoopFullSum_theta_survival_wide n t c hn htLarge hc hc4000
+    Nn hN hNn hNn2
 
 
 
@@ -221,7 +222,8 @@ theorem rootLoopWeightedOperationSum_theta
   have hn400 : 400 ≤ n := by exact_mod_cast hn400R
   have hN := rootLoopNn_bounds n hn400
   exact rootLoopWeightedOperationSum_theta_of_DL n t (1 / 10000 : ℝ)
-    hn htLarge (by norm_num) (rootLoopNn n) hN.1 hN.2.1 hN.2.2
+    hn htLarge (by norm_num) (by norm_num)
+    (rootLoopNn n) hN.1 hN.2.1 hN.2.2
     (rootLoop_head_determinant_bound n t hn htLarge)
 
 /--
@@ -320,7 +322,7 @@ theorem weightedEvaluateDefaultOperationCount_theta_of_DL
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3)
     (htLarge : 1235000000000 ≤ t)
-    (hc : 0 < c)
+    (hc : 0 < c) (hc4000 : c ≤ (1 / 4000 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
@@ -339,7 +341,7 @@ theorem weightedEvaluateDefaultOperationCount_theta_of_DL
   have ht : 0 < t := by linarith
   have hRun :=
     rootLoopWeightedOperationSum_theta_of_DL
-      n t c hn htLarge hc Nn hN hNn hNn2 hDL
+      n t c hn htLarge hc hc4000 Nn hN hNn hNn2 hDL
   have hXmin :
       (rootLoopXMin n : ℝ) ≤ 2 * t :=
     rootLoopXMin_le_two_t n t hn (by linarith [htLarge])
