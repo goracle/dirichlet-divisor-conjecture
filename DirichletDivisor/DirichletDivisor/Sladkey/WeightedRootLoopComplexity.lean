@@ -237,12 +237,12 @@ theorem rootLoopFinalS3Width_le_four_t
     (rootLoopX2 n (rootLoopLastRoot n (rootLoopXMin n) + 1) : ℝ) ≤
       4 * t := by
   have ht : 0 < t := by linarith
-  have ht800 : 800 ≤ t := by linarith
+  have ht220 : 220 ≤ t := by linarith
   have hHeadSpec := rootLoopHeadLimit_spec t (by linarith [htLarge])
   let Rhead : ℕ := rootLoopHeadLimit t
   let R : ℕ := rootLoopLastRoot n (rootLoopXMin n)
   have hRhead : Rhead ≤ R := by
-    exact rootLoop_head_range_emitted n Rhead t hn ht800
+    exact rootLoop_head_range_emitted n Rhead t hn ht220
       (by simpa [Rhead] using hHeadSpec.2.1)
   have hRheadR : (Rhead : ℝ) ≤ (R : ℝ) := by exact_mod_cast hRhead
   have hRplus : R ≤ R + 1 := by omega
