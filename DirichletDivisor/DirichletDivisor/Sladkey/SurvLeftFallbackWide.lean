@@ -33,9 +33,9 @@ theorem left_fallback_of_chain_survival_wide
     (h400 : 400 ≤ (A (m + 1)).F.D)
     (hmp : ((A (m + 1)).F.p : ℝ) ≤ t / 4000) :
     ∃ r : FallbackReason,
-      step n C (A (m + 1)) =
+      (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
-          (postStrip n (A (m + 1)).h) ∧
+          (postStrip n (A (m + 1)).h)) ∧
       ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t ∧
       LamOf n (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.q : ℕ) : ℝ)
@@ -218,9 +218,9 @@ theorem right_fallback_of_chain_survival_wide
     (h400 : 400 ≤ (A (m + 1)).F.D)
     (hmq : ((A (m + 1)).F.q : ℝ) ≤ t / 4000) :
     ∃ r : FallbackReason,
-      step n C (A (m + 1)) =
+      (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
-          (postStrip n (A (m + 1)).h) ∧
+          (postStrip n (A (m + 1)).h)) ∧
       ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t ∧
       LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.p : ℕ) : ℝ)
@@ -406,9 +406,9 @@ theorem left_step_of_chain_survival_wide
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t) :
     (∃ w' L R, step n C (A (m + 1)) = .branch w' L R) ∨
     (∃ r : FallbackReason,
-      step n C (A (m + 1)) =
+      (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
-          (postStrip n (A (m + 1)).h) ∧
+          (postStrip n (A (m + 1)).h)) ∧
       LamOf n (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
@@ -724,7 +724,7 @@ theorem left_spine_fallback_survival_wide
             (fun j => leftIter n C H j)
             (fun j => rightOf n C (leftIter n C H j))
             (fun j => widOf n C (leftIter n C H j)) m
-            (by simpa using hhead) (hstA (m + 1) hbr)
+            (by simpa [leftIter] using hhead) (hstA (m + 1) hbr)
             (hhA (m + 1) hbr) t ht ht4000 ht3 hcA hpEnd hDEnd with hb | hfb
         · obtain ⟨w', L, R, hs⟩ := hb
           right
@@ -785,7 +785,7 @@ theorem left_spine_fallback_survival_wide
         (leftIter n C H)
         (fun j => rightOf n C (leftIter n C H j))
         (fun j => widOf n C (leftIter n C H j)) (jc + 1)
-        (by simpa using hhead) (hstA (jc + 1 + 1) hbrF)
+        (by simpa [leftIter] using hhead) (hstA (jc + 1 + 1) hbrF)
         (hhA (jc + 1 + 1) hbrF) t ht ht4000 ht3 hcA hbig hcross
         h1000e h400e hmpe
     refine ⟨jc + 1 + 1, leftIter n C H (jc + 1 + 1), r, by omega,
@@ -807,9 +807,9 @@ theorem right_step_of_chain_survival_wide
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t) :
     (∃ w' L R, step n C (A (m + 1)) = .branch w' L R) ∨
     (∃ r : FallbackReason,
-      step n C (A (m + 1)) =
+      (step n C (A (m + 1)) =
         .leaf (.fallback r) (1 + min (postStrip n (A (m + 1))).w
-          (postStrip n (A (m + 1)).h) ∧
+          (postStrip n (A (m + 1)).h)) ∧
       LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
@@ -1133,7 +1133,7 @@ theorem right_spine_fallback_survival_wide
             (fun j => rightIter n C H j)
             (fun j => leftOf n C (rightIter n C H j))
             (fun j => widOf n C (rightIter n C H j)) m
-            (by simpa using hhead) (hstA (m + 1) hbr)
+            (by simpa [rightIter] using hhead) (hstA (m + 1) hbr)
             (hhA (m + 1) hbr) t ht ht4000 ht3 hcA hqEnd hDEnd with hb | hfb
         · obtain ⟨w', L, R, hs⟩ := hb
           right
@@ -1195,7 +1195,7 @@ theorem right_spine_fallback_survival_wide
         (rightIter n C H)
         (fun j => leftOf n C (rightIter n C H j))
         (fun j => widOf n C (rightIter n C H j)) (jc + 1)
-        (by simpa using hhead) (hstA (jc + 1 + 1) hbrF)
+        (by simpa [rightIter] using hhead) (hstA (jc + 1 + 1) hbrF)
         (hhA (jc + 1 + 1) hbrF) t ht ht4000 ht3 hcA hbig hcross
         h1000e h400e hmqe
     refine ⟨jc + 1 + 1, rightIter n C H (jc + 1 + 1), r, by omega,
