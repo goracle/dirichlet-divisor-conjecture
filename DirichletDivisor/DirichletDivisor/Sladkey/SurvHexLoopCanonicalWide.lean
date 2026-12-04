@@ -14,16 +14,16 @@ For t at least 10000 squared, the canonical wide cutoff satisfies the
 small-index lower-bound scale conditions and the endpoint bound X ≤ t/4000.
 -/
 theorem rootLoopCanonicalXWide_spec (t : ℝ)
-    (htLarge : 100000000 ≤ t) :
+    (htLarge : 25000000 ≤ t) :
     256 ≤ rootLoopCanonicalXWide t ∧
       (1 / 10000 : ℝ) * t ≤ (rootLoopCanonicalXWide t : ℝ) ∧
       t ≤ (rootLoopCanonicalXWide t : ℝ) ^ 2 ∧
       (rootLoopCanonicalXWide t : ℝ) ≤ t / 4000 := by
   let X : ℕ := rootLoopCanonicalXWide t
   have ht : 0 < t := by linarith
-  have htLargeR : (100000000 : ℝ) ≤ t := by exact_mod_cast htLarge
-  have h10000sq : (10000 : ℝ) ^ 2 ≤ t := by
-    have hsq : (10000 : ℝ) ^ 2 = 100000000 := by norm_num
+  have htLargeR : (25000000 : ℝ) ≤ t := by exact_mod_cast htLarge
+  have h5000sq : (5000 : ℝ) ^ 2 ≤ t := by
+    have hsq : (5000 : ℝ) ^ 2 = 25000000 := by norm_num
     rw [hsq]
     exact htLargeR
   have hmaxLow : max (Real.sqrt t) (t / 10000) ≤ (X : ℝ) := by
@@ -52,9 +52,9 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
       pow_le_pow_left₀ (Real.sqrt_nonneg t) hrootLe 2
     rw [hrootSq] at hrootPow
     exact hrootPow
-  have hmul : (10000 : ℝ) ^ 2 * t ≤ t * t :=
-    mul_le_mul_of_nonneg_right h10000sq ht.le
-  have hrootBound : Real.sqrt t ≤ t / 10000 := by
+  have hmul : (5000 : ℝ) ^ 2 * t ≤ t * t :=
+    mul_le_mul_of_nonneg_right h5000sq ht.le
+  have hrootBound : Real.sqrt t ≤ t / 5000 := by
     apply Real.sqrt_le_iff.mpr
     constructor
     · positivity
