@@ -14,16 +14,16 @@ For t at least 10000 squared, the canonical wide cutoff satisfies the
 small-index lower-bound scale conditions and the endpoint bound X ≤ t/4000.
 -/
 theorem rootLoopCanonicalXWide_spec (t : ℝ)
-    (htLarge : 16008001 ≤ t) :
+    (htLarge : 100000000 ≤ t) :
     256 ≤ rootLoopCanonicalXWide t ∧
       (1 / 10000 : ℝ) * t ≤ (rootLoopCanonicalXWide t : ℝ) ∧
       t ≤ (rootLoopCanonicalXWide t : ℝ) ^ 2 ∧
       (rootLoopCanonicalXWide t : ℝ) ≤ t / 4000 := by
   let X : ℕ := rootLoopCanonicalXWide t
   have ht : 0 < t := by linarith
-  have htLargeR : (16008001 : ℝ) ≤ t := by exact_mod_cast htLarge
+  have htLargeR : (100000000 : ℝ) ≤ t := by exact_mod_cast htLarge
   have h10000sq : (10000 : ℝ) ^ 2 ≤ t := by
-    have hsq : (10000 : ℝ) ^ 2 = 16008001 := by norm_num
+    have hsq : (10000 : ℝ) ^ 2 = 100000000 := by norm_num
     rw [hsq]
     exact htLargeR
   have hmaxLow : max (Real.sqrt t) (t / 10000) ≤ (X : ℝ) := by
