@@ -408,8 +408,8 @@ private theorem sqrtRatio_ge_59_of_le_t_div_3500
   nlinarith [hmu]
 
 /--
-The terminal work estimate survives the wider m ≤ t/3500 window with
-coefficient 6/25. The product-50 margin and D ≤ 61t/100 are unchanged.
+The terminal work estimate accepts m ≤ t/3700 by converting to the
+slightly weaker t/3500 ratio estimate. The product-50 margin and D ≤ 61t/100 are unchanged.
 -/
 theorem lam_work_lower_wide_3700
     (n : ℕ) (m o D t : ℝ)
@@ -490,7 +490,7 @@ theorem lam_work_lower_wide_3700
 
 /--
 Before the product-50 crossing, D ≤ 1000m gives the early-segment
-work estimate in the t/3500 window, again with coefficient 6/25.
+work estimate in the t/3700 window, again with coefficient 6/25.
 -/
 theorem lam_work_lower_early_wide_3700
     (n : ℕ) (m o D t : ℝ)
@@ -586,7 +586,7 @@ theorem lam_work_lower_early_wide_3700
 
 /--
 The pre-crossing lambda remains strictly above 40 through the
-m ≤ t/3500 window; this preserves the early-entry HKA threshold.
+m ≤ t/3700 window; this preserves the early-entry HKA threshold.
 -/
 theorem lam_gt_forty_of_D_le_1000m_wide_3700
     (n : ℕ) (m o D t : ℝ)
@@ -662,7 +662,7 @@ theorem lam_gt_forty_of_D_le_1000m_wide_3700
   rw [hsn, lt_div_iff₀ (by positivity)]
   exact hprod
 
-/-- The crossing lambda still exceeds 23 on the wider m ≤ t/3500 interval. -/
+/-- The crossing lambda still exceeds 23 on the wider m ≤ t/3700 interval. -/
 theorem lam_ge_23_of_wide_bounds_3700
     (n : ℕ) (m o D t : ℝ)
     (ht3 : (n : ℝ) = t ^ 3)
