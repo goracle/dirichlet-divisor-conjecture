@@ -25,7 +25,7 @@ theorem left_branch_of_chain_survival_wide
         (Real.sqrt (Real.sqrt (((A (j + 1)).F.p : ℝ) * n)) /
           ((A (j + 1)).F.p : ℝ)))
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 4000)
+    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 3700)
     (hmEnd : ((A (m + 1)).F.m : ℝ) ≤ c * t)
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 9 * c * t) :
     ∃ (w' : ℕ) (L R : Node),
