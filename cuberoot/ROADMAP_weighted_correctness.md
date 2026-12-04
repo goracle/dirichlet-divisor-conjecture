@@ -174,7 +174,7 @@ These are an independent research agenda; none is required for the top-level eva
 
 ## 5. Definition of done
 
-<badge>DONE</badge>
+**DONE**
 
 Owner-reported `lake build` is green for the complete repository at `d6408fc`, and the repo contains
 the unconditional (for all n in the stated large range) theorem
