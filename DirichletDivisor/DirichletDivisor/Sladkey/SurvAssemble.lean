@@ -162,7 +162,5 @@ theorem stepCore_branch_right_wide (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : Off
   · intro u4 v4 hu4 hv4
     exact h_gt_v6_right_wide n N2 t c hI hp ht ht3 hc hD he1 hg u4 v4 hu4 hv4
 
-/-- **`Surv` from "every small path node is a branch".** -/
-
 end Sladkey
 end DirichletDivisor
