@@ -3668,20 +3668,26 @@ private theorem weightedRun_u4_entry_scale_bound
     linarith [hGap, he]
   have hRawProduct :
       (N.F.D : ℝ) * (raw - 2 * x) * (raw + 2 * x) ≤ (n : ℝ) := by
+    have hx4 : (2 * x) ^ 2 = 4 * (N.F.p : ℝ) * n := by
+      rw [mul_pow, hxSq]
+      ring
     have hFactor :
         (raw - 2 * x) * (raw + 2 * x) =
           raw ^ 2 - 4 * (N.F.p : ℝ) * n := by
-      rw [← hxSq]
-      ring
+      calc
+        (raw - 2 * x) * (raw + 2 * x) =
+            raw ^ 2 - (2 * x) ^ 2 := by ring
+        _ = raw ^ 2 - 4 * (N.F.p : ℝ) * n := by rw [hx4]
     calc
       (N.F.D : ℝ) * (raw - 2 * x) * (raw + 2 * x) =
           (N.F.D : ℝ) * ((raw - 2 * x) * (raw + 2 * x) ) := by ring
       _ = (N.F.D : ℝ) * (raw ^ 2 - 4 * (N.F.p : ℝ) * n) := by
         rw [hFactor]
       _ ≤ (n : ℝ) := by nlinarith [hRawBoxR, hKplus]
+  have hGapNonneg : (0 : ℝ) ≤ raw - 2 * x :=
+    le_trans (le_of_lt he) hGap
   have hMul := mul_le_mul hGap hDen
-    (by positivity : (0 : ℝ) ≤ 4 * x)
-    (by positivity : (0 : ℝ) ≤ raw + 2 * x)
+    (by positivity : (0 : ℝ) ≤ 4 * x) hGapNonneg
   have hMulD := mul_le_mul_of_nonneg_left hMul (le_of_lt hDR)
   have hRawBound :
       eps1 n N ≤ (n : ℝ) / (4 * (N.F.D : ℝ) * x) := by
@@ -3831,8 +3837,7 @@ private theorem weightedRun_phi_gt_of_u4_entry_scale
       A * (Real.sqrt e - ((N.F.K : ℝ) / (2 * Y)) * e) =
         A * Real.sqrt e - k * e / 2 := by
     dsimp [A, k, Y, pR, kR]
-    field_simp [hpR.ne', hYpos.ne']
-    ring
+    field_simp [hpR.ne', hYpos.ne'] <;> ring
   have hPhiLower :
       A * Real.sqrt e - k * e / 2 ≤ Phi n N.F.p N.F.K e := by
     rw [← hPhiEq]
@@ -3853,7 +3858,7 @@ Positive-length spines and roots retain the original HKA construction.
 theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
-    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (_ht : 0 < t) (_ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
     (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
