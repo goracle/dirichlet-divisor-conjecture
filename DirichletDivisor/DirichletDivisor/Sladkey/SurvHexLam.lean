@@ -186,7 +186,7 @@ theorem lam_gt_forty_of_D_le_1000m_wide
       rw [div_pow, Real.sq_sqrt ht.le]
       norm_num
     rw [h1]
-    have hbound : t / 4000 ≤ t / 3969 := by positivity
+    have hbound : t / 4000 ≤ t / 3969 := by nlinarith [ht]
     exact le_trans hmt hbound
   obtain ⟨u, hu⟩ : ∃ u : ℝ, u = Real.sqrt t / Real.sqrt m := ⟨_, rfl⟩
   have hσu : Real.sqrt t = u * Real.sqrt m := by
@@ -271,7 +271,7 @@ theorem lam_ge_23_of_wide_bounds
       rw [div_pow, Real.sq_sqrt ht.le]
       norm_num
     rw [hsq]
-    have hbound : t / 4000 ≤ t / 3969 := by positivity
+    have hbound : t / 4000 ≤ t / 3969 := by nlinarith [ht]
     exact hmt.trans hbound
   have hu : 63 ≤ Real.sqrt t / Real.sqrt m := by
     apply (le_div_iff₀ (Real.sqrt_pos.2 hm0)).2
