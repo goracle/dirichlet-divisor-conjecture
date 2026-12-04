@@ -111,7 +111,7 @@ theorem sladkey_total_theta_root_wide
     have ht1000 : (1000 : ℝ) ≤ t := by linarith
     have hcube : (1000 : ℝ) ^ 3 ≤ t ^ 3 :=
       pow_le_pow_left₀ (by norm_num) ht1000 3
-    rw [hn] at hcube
+    rw [← hn] at hcube
     norm_num at hcube
     exact_mod_cast hcube
   have hDL : ∀ s ∈ posRoots W H rs0,
