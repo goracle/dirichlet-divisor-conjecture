@@ -3674,7 +3674,7 @@ private theorem weightedRun_u4_entry_scale_bound
     rw [hFactor]
     nlinarith [hRawBoxR, hKplus]
   have hMul := mul_le_mul hGap hDen
-    (by positivity : (0 : ℝ) ≤ 4 * x) (by positivity : (0 : ℝ) ≤ raw + 2 * x)
+    (le_of_lt he) (by positivity : (0 : ℝ) ≤ raw + 2 * x)
   have hMulD := mul_le_mul_of_nonneg_left hMul (le_of_lt hDR)
   have hRawBound :
       eps1 n N ≤ (n : ℝ) / (4 * (N.F.D : ℝ) * x) := by
@@ -3817,16 +3817,12 @@ private theorem weightedRun_phi_gt_of_u4_entry_scale
 
 
 /--
-Build selected-spine data for a branch endpoint.  The old zero-length-head
-route asked for `p_head ≤ t / 10` (resp. `q_head ≤ t / 10`) so that the
-`(3 + j) < (4/5) (n/p^3)^(1/4)` depth field held at index 0.  That premise is
-false: at fired right-child heads `p^3 / n` reaches about `0.04` (so
-`p ≈ 0.34 t`) and the depth field fails for roughly 40% of such nodes.  Index 0
-of the depth field is consumed only by the final no-second-strip step, so for
-a zero-length head that is a (non-root) child of its parent the data now carries
-the endpoint conclusion directly: `hLeftZeroTop` / `hRightZeroRight` assert the
-post-strip top (resp. right) corner is outside the hyperbola.  Positive-length
-spines and roots are unchanged.
+Build selected-spine data for a branch endpoint. The false index-zero depth
+premise has been removed. In the non-root, zero-left-length case, the
+right-child entry identity and the current branch split now prove the
+post-strip top-corner exclusion internally. The mirrored zero-right-length
+case still takes its post-strip right-corner exclusion as an explicit input.
+Positive-length spines and roots retain the original HKA construction.
 -/
 theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
