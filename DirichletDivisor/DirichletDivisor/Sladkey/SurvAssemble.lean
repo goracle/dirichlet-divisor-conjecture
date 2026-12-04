@@ -108,7 +108,7 @@ theorem surv_of_branch (n C : ℕ) (root : ℕ → Node) (hroot : ∀ s, (root s
 
 theorem stepCore_branch_left_wide (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (hpq : N2.F.p < N2.F.q) (ht : 0 < t)
-    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
+    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 3700) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
     (he1 : eps1 n N2 ≤ 15 / 2) (he2 : eps2 n N2 ≤ 15 / 2)
     (hwC : C < N2.w) (hhC : C < N2.h)
     (hgw : -1 < gwOf n N2)
@@ -137,7 +137,7 @@ theorem stepCore_branch_left_wide (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : OffI
 
 theorem stepCore_branch_right_wide (n C : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (hqp : N2.F.q < N2.F.p) (ht : 0 < t)
-    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
+    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 3700) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
     (he1 : eps1 n N2 ≤ 15 / 2) (he2 : eps2 n N2 ≤ 15 / 2)
     (hwC : C < N2.w) (hhC : C < N2.h)
     (hg : -2 < gOf n N2)
