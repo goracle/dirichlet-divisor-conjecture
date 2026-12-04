@@ -273,10 +273,10 @@ slightly weaker, but still ample, constant 23/100 for K; the resulting
 depth estimate remains strictly below 4/5.
 -/
 
-/-- Wide-window determinant estimate: p ≤ t/4000 gives K ≤ (23/100)Y. -/
+/-- Wide-window determinant estimate: p ≤ t/3500 gives K ≤ (23/100)Y. -/
 theorem hK_core_survival_wide (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K)
     (hK2 : K ^ 2 = 4 * p * q + 1) (ht : 0 < t) (hn : n = t ^ 3)
-    (hpt : p ≤ t / 4000) (hmo : 50 ≤ p * q)
+    (hpt : p ≤ t / 3500) (hmo : 50 ≤ p * q)
     (hq3 : q ^ 3 ≤ 25 / 144 * n) :
     K ≤ 23 / 100 * Real.sqrt (Real.sqrt (p * n)) := by
   have hq : 0 < q := by
