@@ -2123,3 +2123,24 @@ no new Lean theorem has been claimed or added in this investigation.
   zero-left corner; they do not close the mirrored zero-right endpoint
   obligation (`hRightZeroRight`). The user has not yet rerun `lake build`;
   this patch is **pending local build confirmation**. WP1 remains incomplete.
+
+
+### WP1: follow-up factorization and inequality-order repairs (pending rebuild, 2026-12-03)
+
+- Source commit `9af5751a1590e538b6f49a269208c01418ce412c` addresses the
+  next user's build report:
+  - avoids rewriting the product `p*n` inside a differently associated
+    expression; an explicit `(2*x)^2 = 4*p*n` lemma now bridges the
+    square-root identity to the difference-of-squares factorization;
+  - supplies `0 ≤ raw - 2*x` as the upper-right nonnegativity premise
+    required by `mul_le_mul` (it follows from `eps1 > 0` and the gap bound);
+  - makes the `field_simp` / `ring` sequence tolerate `field_simp`
+    closing the goal by itself; and
+  - renames the unused theorem parameters `ht` and `ht3` to `_ht`
+    and `_ht3`, respectively.
+- The reported `No goals to be solved` was at the trailing `ring` after
+  `field_simp`; the guarded tactic sequence addresses that linter/build
+  failure. The unused-parameter warnings are cleaned up as well.
+- No local Lean build has been run after this commit. The zero-left endpoint
+  remains pending local build confirmation, the mirrored zero-right endpoint
+  remains an explicit input, and WP1 is not complete.
