@@ -104,8 +104,10 @@ theorem dl_left_root_spine_hKA_cross_survival_wide
         exact hpow3.trans (hsmall.trans
           (mul_le_mul_of_nonneg_left hn500' (by norm_num)))
       have hp3t : ((N 3).F.p : ℝ) ≤ t / 4000 := by
-        rw [hp3, hroot0] at hp0t
-        simpa [rootS, Farey.p] using hp0t
+        have hpc : (N 3).F.p = (N 0).F.p :=
+          dl_left_spine_p_constant n N S 3 hm3
+        rw [hpc]
+        exact hp0t
       let Ns : ℕ → Node := fun j => N (3 + j)
       have hlast : 3 + (m - 3) = m := by omega
       have S' : IsLeftSpine n Ns (m - 3) := by
@@ -231,8 +233,10 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
         exact hpow6.trans (hsmall.trans
           (mul_le_mul_of_nonneg_left hn500 (by norm_num)))
       have hq6t : ((N 6).F.q : ℝ) ≤ t / 4000 := by
-        rw [hq6, hroot0] at hq0t
-        simpa [rootS, Farey.q] using hq0t
+        have hqc : (N 6).F.q = (N 0).F.q :=
+          dl_right_spine_q_constant n N S 6 hm6
+        rw [hqc]
+        exact hq0t
       let Ns : ℕ → Node := fun j => N (6 + j)
       have hlast : 6 + (m - 6) = m := by omega
       have S' : IsRightSpine n Ns (m - 6) := by
