@@ -59,6 +59,101 @@ theorem lam_work_lower (n : ℕ) (m o D t : ℝ) (ht800 : 800 ≤ t) (ht3 : (n :
   rw [← hu]
   linarith
 
+
+
+/--
+The work lower bound in the wider root window, using the product-50
+certificate at the terminal spine node. The improved bound on gamma is
+what lets the smaller cutoff m ≤ t/10000 retain the same 3/10 constant.
+-/
+theorem lam_work_lower_wide
+    (n : ℕ) (m o D t : ℝ)
+    (ht3 : (n : ℝ) = t ^ 3)
+    (hm : 1 ≤ m) (ho : 1 ≤ o)
+    (hmt : m ≤ t / 10000)
+    (hmo : 50 ≤ m * o)
+    (hD : 0 < D) (hDt : D ≤ 62 / 100 * t) :
+    (3 / 10 : ℝ) * (Real.sqrt t / Real.sqrt m) ≤
+      LamOf n m o D - 19 / 2 := by
+  have ht : 0 < t := by
+    by_contra h
+    have ht0 : t ≤ 0 := le_of_not_gt h
+    have hm0 : 0 < m := by linarith
+    have hmt0 : m ≤ t / 10000 := hmt
+    norm_num at hmt0
+    linarith
+  have hm0 : 0 < m := by linarith
+  have ho0 : 0 < o := by linarith
+  have hσ : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hμ : 0 < Real.sqrt m := Real.sqrt_pos.2 hm0
+  have hσ2 : Real.sqrt t * Real.sqrt t = t :=
+    Real.mul_self_sqrt ht.le
+  have hsn : Real.sqrt (n : ℝ) = t * Real.sqrt t := by
+    have hsq : (n : ℝ) = (t * Real.sqrt t) ^ 2 := by
+      rw [ht3]
+      nlinarith [hσ2]
+    rw [hsq, Real.sqrt_sq (by positivity)]
+  have hμle : Real.sqrt m ≤ Real.sqrt t / 100 := by
+    apply Real.sqrt_le_iff.2
+    refine ⟨by positivity, ?_⟩
+    have h1 : (Real.sqrt t / 100) ^ 2 = t / 10000 := by
+      rw [div_pow, Real.sq_sqrt ht.le]
+      norm_num
+    rw [h1]
+    exact hmt
+  obtain ⟨u, hu⟩ : ∃ u : ℝ, u = Real.sqrt t / Real.sqrt m := ⟨_, rfl⟩
+  have hσu : Real.sqrt t = u * Real.sqrt m := by
+    rw [hu]
+    field_simp
+  have hu100 : 100 ≤ u := by
+    rw [hu, le_div_iff₀ hμ]
+    nlinarith [hμle]
+  have hγ : 1 + 1 / (4 * m * o) ≤ 201 / 200 := by
+    have hsmall : 1 / (4 * m * o) ≤ 1 / 200 :=
+      one_div_le_one_div_of_le (by norm_num) (by nlinarith [hmo])
+    linarith
+  have hγD :
+      (1 + 1 / (4 * m * o)) * D ≤
+        (201 / 200) * (62 / 100 * t) :=
+    mul_le_mul hγ hDt hD.le (by norm_num)
+  have ha : (0 : ℝ) < 2500 / 6231 := by positivity
+  have hcoefD :
+      4 * (2500 / 6231) * ((1 + 1 / (4 * m * o)) * D) ≤ t := by
+    calc
+      4 * (2500 / 6231) * ((1 + 1 / (4 * m * o)) * D)
+          ≤ 4 * (2500 / 6231) * ((201 / 200) * (62 / 100 * t)) :=
+            mul_le_mul_of_nonneg_left hγD (by positivity)
+      _ = t := by norm_num; ring
+  have hLam :
+      (2500 / 6231 : ℝ) * u ≤ LamOf n m o D := by
+    unfold LamOf
+    rw [hsn, le_div_iff₀ (by positivity)]
+    have hmul :=
+      mul_le_mul_of_nonneg_right hcoefD (mul_nonneg (le_of_lt hu100) hμ.le)
+    calc
+      (2500 / 6231 : ℝ) * u *
+          (4 * (1 + 1 / (4 * m * o)) * D * Real.sqrt m)
+          = (4 * (2500 / 6231) *
+              ((1 + 1 / (4 * m * o)) * D)) * (u * Real.sqrt m) := by ring
+      _ ≤ t * (u * Real.sqrt m) := hmul
+      _ = t * Real.sqrt t := by rw [← hσu]
+  have hmarginCoeff : (3 / 10 : ℝ) + 19 / 200 ≤ 2500 / 6231 := by
+    norm_num
+  have hmargin : (19 / 2 : ℝ) ≤ (19 / 200) * u := by
+    nlinarith [hu100]
+  have htarget :
+      (3 / 10 : ℝ) * u + 19 / 2 ≤ (2500 / 6231) * u := by
+    calc
+      (3 / 10 : ℝ) * u + 19 / 2
+          ≤ (3 / 10 : ℝ) * u + (19 / 200) * u :=
+            add_le_add_left hmargin _
+      _ = ((3 / 10 : ℝ) + 19 / 200) * u := by ring
+      _ ≤ (2500 / 6231) * u :=
+        mul_le_mul_of_nonneg_right hmarginCoeff (by positivity)
+  rw [← hu] at htarget
+  linarith [hLam, htarget]
+
+
 theorem work_real_ge (Λ : ℝ) (w h : ℕ) (hw : Λ - 21 / 2 < (w : ℝ)) (hh : Λ - 21 / 2 < (h : ℝ)) :
     Λ - 19 / 2 ≤ ((1 + min w h : ℕ) : ℝ) := by
   rcases le_total w h with hle | hle
