@@ -54,6 +54,28 @@ theorem D_le_of_cross (n D : ℕ) (t : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 
   rw [ht3] at hR
   nlinarith [pow_pos ht 3]
 
+
+
+/-- The exact first-crossing certificate also yields the sharper
+D ≤ 61/100 t bound used by the t/4000 work estimate. -/
+theorem D_le_61_of_cross (n D : ℕ) (t : ℝ)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (h : 390625 * D ^ 3 < 87808 * n) :
+    (D : ℝ) ≤ 61 / 100 * t := by
+  by_contra hc
+  have hc' : 61 / 100 * t < (D : ℝ) := not_le.1 hc
+  have hR : (390625 : ℝ) * (D : ℝ) ^ 3 <
+      87808 * (n : ℝ) := by exact_mod_cast h
+  have h3 : (61 / 100 * t) ^ 3 < (D : ℝ) ^ 3 :=
+    pow_lt_pow_left₀ hc' (by positivity) (by norm_num)
+  have e : (61 / 100 * t) ^ 3 =
+      (226981 / 1000000 : ℝ) * t ^ 3 := by ring
+  rw [e, ht3] at h3 hR
+  have hratio : (87808 : ℝ) < 390625 * (226981 / 1000000 : ℝ) := by
+    norm_num
+  nlinarith [h3, hR, pow_pos ht 3]
+
+
 theorem hk_of_cross (n D : ℕ) (hD : 0 < D) (hn : 0 < n)
     (h : 390625 * D ^ 3 < 87808 * n) : (D : ℝ) ≤ 12 / 25 * Real.sqrt ((n : ℝ) / (D : ℝ)) := by
   have hR : (390625 : ℝ) * (D : ℝ) ^ 3 < 87808 * (n : ℝ) := by exact_mod_cast h
