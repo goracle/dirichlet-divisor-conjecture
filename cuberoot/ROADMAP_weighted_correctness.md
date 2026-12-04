@@ -2224,3 +2224,47 @@ no new Lean theorem has been claimed or added in this investigation.
   `model_threshold`.
 - Still open: (1) exact finite-q version (replace model formulas; budget about 0.5% in margin, the q = 5
   case is tightest); (2) proofs of (S) and (W) from the lattice definitions.
+
+## Lemma R: node facts (S), (W) and eps2 >= 0 proved on paper (Dec 4)
+Setup.  Cell coordinates t = L1 = u + c1, s = L2 = v + c2; with X = b2 t - b1 s, Y = a1 s - a2 t (det 1)
+one has t = a1 X + b1 Y, s = a2 X + b2 Y, L3 = t + s, and the curve XY = n is s = g(t) =
+(K t - sqrt(t^2 - 4pn))/(2p), convex (g'' = 2n/(t^2-4pn)^{3/2} > 0) and decreasing.  min L_j on the curve is
+2 sqrt(p_j n) (AM-GM).  Branch point T (g'(T) = -1, L3 minimal): T = A rho, Q = g(T) = (K+2q) rho,
+T + Q = 2 sqrt(p3 n), T^2 - 4pn = rho^2, g''(T) = 2 sqrt(D^3/n).  u4 = floor(T) - c1 = floor(y),
+t5 = floor(T) + 1, x5 = t5 - T = floor(y) + 1 - y in (0,1].  Write S5 = floor(g(t5)) = g(t5) - phi,
+g(T + x) = Q - x + delta5(x), G(T' - d) = Q' + d + delta4 (child curve), delta4, delta5 >= 0 by convexity.
+
+(eps2 >= 0)  c2 + 1 > 2 sqrt(q n) for every node.
+- Root: c2 = a2 x2 + y2, y2 = floor(n/x2), so c2 + 1 > a2 x2 + n/x2 >= 2 sqrt(a2 n).
+- Left child: c2' = c1 + c2 + v6 = t4 + floor(g(t4)) > t4 + g(t4) - 1 >= (T + Q) - 1 = 2 sqrt(p3 n) - 1.
+- Right child keeps c2; the row strip only increases c2.
+
+(S)  If node i (right child of i-1) passes v6 < h then Lam_i > 2 y_i + x5_{i-1} + delta4_i + sigma_c.
+- Row strip keeps c2 + h = S5_{i-1}.  So v6 < h  <=>  floor(y) + floor(G(t4')) < S5, and
+  floor(y) + floor(Q' + frac(y) + delta4) = floor(y + Q' + delta4), so exactly  y_i + Q_i + delta4_i < S5_{i-1}.
+- c1_i = c1 + c2 + u7 (+ sigma_c column strip) = t5 + S5 + sigma_c, and 2 sqrt(p_i n) = T_{i-1} + Q_{i-1},
+  so y_i = e_i + phi_{i-1} - delta5_{i-1} - sigma_c  (exact).
+- S5 = Q_{i-1} - x5_{i-1} + delta5_{i-1} - phi_{i-1}, and Q_{i-1} - Q_i = Delta_{i-1} - Delta_i.  Substituting gives (S).
+  Real nodes: Lam - 2y - x5_prev - delta4 >= 0 on 2.2M nodes.
+
+(W)  v5_i >= 11  ==>  Delta_i > 10 + x5_i - delta5_i(x5_i).
+- v5 = floor(g(t5)) - c2 <= g(t5) - c2 < Q - x5 + delta5 - 2 sqrt(qn) + 1 = Delta + 1 - x5 + delta5 by eps2 >= 0.
+- x - delta5(x) = Q - g(T + x) is increasing (g' > -1 past T), so x5 >= x5_lo gives Delta > 10 + x5_lo - delta5(x5_lo).
+- Size of delta5: delta5(x) <= delta5(1) ~ sqrt(c) - O(c), not g''(T)/2 = sqrt(c), because g'' falls fast on
+  [T, T+1] (rho^2 vs 2 A rho are comparable).  Observed max 0.2007; model extremal 0.213.  The bound
+  sqrt(c) x5^2 is too weak: window min margin 0.9991.  With the exact delta5 the window min margin on exact
+  finite-q chains is 1.0026 (q = 100) to 1.0066 (q = 2).
+- A priori bound for regime W: x - delta5(x) >= 0 gives Delta > 10, so (model) sqrt(c) = s/(4 Delta) < s/40,
+  and for s <= 14.425 that gives delta5(1) <= 0.225 < 1/4.
+
+(U), (X) are by definition.
+
+Lean `WeightedRightHeadWindow.lean`, revised (unbuilt): `model_threshold` now takes any eta <= 1/4 and switches
+at s = 577/40.  The regime S root is 14.4202 and the regime W root at eta = 1/4 is 14.4288, so the overlap is
+narrow.  `polyW_neg` uses 11 interval pieces; the last piece's termwise bound is 6.19.
+
+Remaining for Lemma R:
+1. Exact finite-q replacement of the model formulas (s_i - s_{i-1} not exactly 1, Delta and e not exactly I/s^2
+   and I/(s^2(s-1))), with an error budget of about 0.5%.
+2. Formal versions of (S), (W) and eps2 >= 0 against the Lean tree definitions.
+3. The delta5 <= 1/4 bound (paper argument above, stated in the model).
