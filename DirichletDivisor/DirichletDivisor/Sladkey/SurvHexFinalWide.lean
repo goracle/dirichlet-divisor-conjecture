@@ -10,7 +10,7 @@ namespace Sladkey
 
 /--
 Final total-Theta assembly with the wide root and spine window.
-The witness lower bound uses kappa <= 1/4, the coefficient certified
+The witness lower bound uses kappa <= 6/25, the coefficient certified
 uniformly by the wide crossing estimates.
 -/
 theorem sladkey_total_theta_root_surv_hex_wide
