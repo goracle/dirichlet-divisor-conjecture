@@ -1975,3 +1975,29 @@ no new Lean theorem has been claimed or added in this investigation.
   current main head before this roadmap entry:
   `903ae9d66ca7f4c953a2d958380321c3c41f99a7`. The last user-confirmed
   green build remains at `63d6881763e6b549ecb69c01388fb725a10972dd`.
+
+### Repair the mixed-survival follow-up elaboration errors (2026-12-03)
+
+- The next local build exposed three further Lean elaboration mismatches in
+  `WeightedTopRunBridgeWide.lean`. They are normalization issues, not new
+  mathematical obligations:
+  - the K fourth-power estimate had a left-associated product in the goal
+    but the helper inequality had the product grouped as
+    `25 * (x^2 * y^2)`; an explicit ring-normalized equality now bridges
+    those forms before applying monotonicity;
+  - the two zero-index depth projections retained the index contribution
+    `3 + (0 : ℝ)`; `simpa` now normalizes that to the endpoint lemma's
+    `3`.
+- Source edit committed separately after the previous source revision.
+  These repairs are awaiting the user's next local `lake build`; no
+  compilation claim is made here.
+- **WP1 status remains incomplete.** The endpoint HKA construction and
+  the opposite-spine mixed-survival K estimate are now isolated, but the
+  universal descendant-data provider still depends on proving the two
+  fire-conditional one-sided depth inputs:
+  `P.leftLength = 0 < P.rightLength → FireCol n N → p_head ≤ t/10`,
+  and its mirror
+  `P.rightLength = 0 < P.leftLength → FireRow n N → q_head ≤ t/10`.
+  None of the recent elaboration repairs proves either inequality. The
+  last user-confirmed green build remains
+  `63d6881763e6b549ecb69c01388fb725a10972dd`.
