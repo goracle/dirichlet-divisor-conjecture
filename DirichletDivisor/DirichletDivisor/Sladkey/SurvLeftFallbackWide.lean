@@ -138,7 +138,7 @@ theorem left_fallback_of_chain_survival_wide
     have hmo : (50 : ℝ) ≤
         ((A (m + 1)).F.p : ℝ) * ((A (m + 1)).F.q : ℝ) := by
       exact_mod_cast hmoNat
-    exact lam_ge_23_of_wide_bounds_3500 n
+    exact lam_ge_23_of_wide_bounds_3700 n
       ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
       ((A (m + 1)).F.D : ℝ) t ht3
       (by exact_mod_cast hEndPos)
@@ -327,7 +327,7 @@ theorem right_fallback_of_chain_survival_wide
     have hmo : (50 : ℝ) ≤
         ((A (m + 1)).F.q : ℝ) * ((A (m + 1)).F.p : ℝ) := by
       exact_mod_cast hmoNat
-    exact lam_ge_23_of_wide_bounds_3500 n
+    exact lam_ge_23_of_wide_bounds_3700 n
       ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
       ((A (m + 1)).F.D : ℝ) t ht3
       (by exact_mod_cast hEndPos)
@@ -512,7 +512,7 @@ theorem left_step_of_chain_survival_wide
       have hmo : (50 : ℝ) ≤
           ((A (m + 1)).F.p : ℝ) * ((A (m + 1)).F.q : ℝ) := by
         exact_mod_cast hmoNat
-      exact lam_ge_23_of_wide_bounds_3500 n
+      exact lam_ge_23_of_wide_bounds_3700 n
         ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hqEnd)
@@ -520,7 +520,7 @@ theorem left_step_of_chain_survival_wide
     · have hDleNat : (A (m + 1)).F.D ≤ 1000 * (A (m + 1)).F.p := by omega
       have hDle : ((A (m + 1)).F.D : ℝ) ≤
           1000 * ((A (m + 1)).F.p : ℝ) := by exact_mod_cast hDleNat
-      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide_3500 n
+      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide_3700 n
         ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hqEnd)
@@ -919,7 +919,7 @@ theorem right_step_of_chain_survival_wide
       have hmo : (50 : ℝ) ≤
           ((A (m + 1)).F.q : ℝ) * ((A (m + 1)).F.p : ℝ) := by
         exact_mod_cast hmoNat
-      exact lam_ge_23_of_wide_bounds_3500 n
+      exact lam_ge_23_of_wide_bounds_3700 n
         ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
@@ -927,7 +927,7 @@ theorem right_step_of_chain_survival_wide
     · have hDleNat : (A (m + 1)).F.D ≤ 1000 * (A (m + 1)).F.q := by omega
       have hDle : ((A (m + 1)).F.D : ℝ) ≤
           1000 * ((A (m + 1)).F.q : ℝ) := by exact_mod_cast hDleNat
-      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide_3500 n
+      exact le_trans (by norm_num : (23 : ℝ) ≤ 40) (lam_gt_forty_of_D_le_1000m_wide_3700 n
         ((A (m + 1)).F.q : ℝ) ((A (m + 1)).F.p : ℝ)
         ((A (m + 1)).F.D : ℝ) t ht3
         (by exact_mod_cast hEndPos) (by exact_mod_cast hpEnd)
