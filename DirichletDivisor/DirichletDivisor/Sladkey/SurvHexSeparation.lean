@@ -15,11 +15,11 @@ This proves the dominance hypothesis needed by `rootGap_of_floor_dominance`
 from the actual definitions of `x2` and `x5`; it is not an additional
 assumption about the roots.
 -/
-theorem rootFloorDominance_of_small
+theorem rootFloorDominance_of_scale
     (n s : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3) (ht : 0 < t)
     (hs : 1 ≤ s)
-    (hsSmall : (s : ℝ) ≤ (9 : ℝ) / 10000000 * t) :
+    (hscale : 16 * (s : ℝ) < t) :
     Nat.sqrt (n / (s + 1)) + 1 < Nat.sqrt (n / s) ∧
       Nat.sqrt (n / s) <
         s * (Nat.sqrt (n / s) - (Nat.sqrt (n / (s + 1)) + 1)) *
@@ -31,8 +31,6 @@ theorem rootFloorDominance_of_small
   have hsR : (0 : ℝ) < (s : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hs)
   have hs1R : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs
   have hsp1 : (0 : ℝ) < (s : ℝ) + 1 := by positivity
-  have hscale : (1000000 : ℝ) * (s : ℝ) ≤ t := by
-    nlinarith [hsSmall]
   have hnpos : (0 : ℝ) < (n : ℝ) := by rw [hn]; positivity
   let A : ℝ := Real.sqrt ((n : ℝ) / (s : ℝ))
   let B : ℝ := Real.sqrt ((n : ℝ) / ((s : ℝ) + 1))
@@ -184,6 +182,40 @@ theorem rootFloorDominance_of_small
   change x5 < x2 ∧ x2 < s * (x2 - x5) * (x2 - x5)
   refine ⟨hx5x2, ?_⟩
   simpa [d, Nat.mul_assoc] using hDomNat
+
+
+
+/-- The original small-root interface, now discharged through the scale lemma. -/
+theorem rootFloorDominance_of_small
+    (n s : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t)
+    (hs : 1 ≤ s)
+    (hsSmall : (s : ℝ) ≤ (9 : ℝ) / 10000000 * t) :
+    Nat.sqrt (n / (s + 1)) + 1 < Nat.sqrt (n / s) ∧
+      Nat.sqrt (n / s) <
+        s * (Nat.sqrt (n / s) - (Nat.sqrt (n / (s + 1)) + 1)) *
+          (Nat.sqrt (n / s) - (Nat.sqrt (n / (s + 1)) + 1)) := by
+  have hscale : 16 * (s : ℝ) < t := by
+    have hsR : (0 : ℝ) < s := by exact_mod_cast (Nat.zero_lt_of_lt hs)
+    nlinarith [hsSmall]
+  exact rootFloorDominance_of_scale n s t hn ht hs hscale
+
+/-- Root-floor dominance throughout the wider s ≤ t/4000 interval. -/
+theorem rootFloorDominance_of_small_wide
+    (n s : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3) (ht : 0 < t)
+    (hs : 1 ≤ s)
+    (hsSmall : (s : ℝ) ≤ t / 4000) :
+    Nat.sqrt (n / (s + 1)) + 1 < Nat.sqrt (n / s) ∧
+      Nat.sqrt (n / s) <
+        s * (Nat.sqrt (n / s) - (Nat.sqrt (n / (s + 1)) + 1)) *
+          (Nat.sqrt (n / s) - (Nat.sqrt (n / (s + 1)) + 1)) := by
+  have hsR : (0 : ℝ) < s := by exact_mod_cast (Nat.zero_lt_of_lt hs)
+  have hscale : 16 * (s : ℝ) < t := by
+    have hmul : 16 * (s : ℝ) ≤ (16 / 4000 : ℝ) * t :=
+      mul_le_mul_of_nonneg_left hsSmall (by norm_num)
+    nlinarith [ht, hsR, hmul]
+  exact rootFloorDominance_of_scale n s t hn ht hs hscale
 
 end Sladkey
 end DirichletDivisor
