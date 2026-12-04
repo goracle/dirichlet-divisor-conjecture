@@ -145,8 +145,10 @@ theorem dl_left_root_spine_hKA_cross_survival_wide
         simpa [Ns] using hDpar (3 + j) (by omega)
       have hLate := left_hKA_entry_cross_survival_wide
         n hn_pos Ns S' t ht ht3 hp3t hmo3 hq3Cube hDpar'
-      refine ⟨?_, ?_⟩
-      · intro j hj
+      have hKall : ∀ j : ℕ, j ≤ m →
+          ((N j).F.K : ℝ) ≤
+            23 / 100 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+        intro j hj
         by_cases hj2 : j ≤ 2
         · have hsmall := hPrefix.1 j hj hj2
           have hY : 0 ≤ Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by positivity
@@ -154,16 +156,22 @@ theorem dl_left_root_spine_hKA_cross_survival_wide
         · have hj3 : 3 ≤ j := by omega
           have hrel : 3 + (j - 3) = j := by omega
           simpa [Ns, hrel] using hLate.1 (j - 3) (by omega)
-      · intro j hj
-        by_cases hj2 : j ≤ 2
-        · exact hPrefix.2 j hj hj2
-        · have hj3 : 3 ≤ j := by omega
-          have hrel : 3 + (j - 3) = j := by omega
-          have hrelR : (3 : ℝ) + ((j - 3 : ℕ) : ℝ) = (j : ℝ) := by
-            exact_mod_cast hrel
-          have hLateA := hLate.2 (j - 3) (by omega)
-          rw [hrelR] at hLateA
-          simpa [Ns] using hLateA
+      refine ⟨hKall, ?_⟩
+      intro j hj
+      have hpNat := S.hp j hj
+      have hpR : (0 : ℝ) < ((N j).F.p : ℝ) := by exact_mod_cast hpNat
+      have hpEq : (N j).F.p = (N 0).F.p :=
+        dl_left_spine_p_constant n N S j hj
+      have hpScale : ((N j).F.p : ℝ) ≤ t / 4000 := by
+        have hpEqR : ((N j).F.p : ℝ) = ((N 0).F.p : ℝ) := by exact_mod_cast hpEq
+        rw [hpEqR]
+        exact hp0t
+      have hjj : 2 * ((N j).F.p : ℝ) * (j : ℝ) ≤ (N j).F.K := by
+        exact_mod_cast left_two_p_j_le n N S j hj
+      have hA := hA_core_survival_wide
+        ((N j).F.p : ℝ) ((N j).F.K : ℝ) (j : ℝ) t (n : ℝ)
+        hpR ht ht3 hpScale hjj (hKall j hj)
+      rwa [mul_div_assoc] at hA
     · have hm2 : m ≤ 2 := by omega
       refine ⟨?_, ?_⟩
       · intro j hj
@@ -280,8 +288,10 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
         simpa [Ns] using hDpar (6 + j) (by omega)
       have hLate := right_hKA_entry_cross_survival_wide
         n hn_pos Ns S' t ht ht3 hq6t hmo6 hp6Cube hDpar'
-      refine ⟨?_, ?_⟩
-      · intro j hj
+      have hKall : ∀ j : ℕ, j ≤ m →
+          ((N j).F.K : ℝ) ≤
+            23 / 100 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+        intro j hj
         by_cases hj5 : j ≤ 5
         · have hsmall := hPrefix.1 j hj hj5
           have hY : 0 ≤ Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by positivity
@@ -289,17 +299,22 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
         · have hj6 : 6 ≤ j := by omega
           have hrel : 6 + (j - 6) = j := by omega
           simpa [Ns, hrel] using hLate.1 (j - 6) (by omega)
-      · intro j hj
-        by_cases hj5 : j ≤ 5
-        · exact hPrefix.2 j hj hj5
-        · have hj6 : 6 ≤ j := by omega
-          have hrel : 6 + (j - 6) = j := by omega
-          have hrelR : (3 : ℝ) + ((j - 6 : ℕ) : ℝ) = (j : ℝ) - 3 := by
-            exact_mod_cast hrel
-            <;> norm_num
-          have hLateA := hLate.2 (j - 6) (by omega)
-          rw [hrelR]
-          simpa [Ns] using hLateA
+      refine ⟨hKall, ?_⟩
+      intro j hj
+      have hqNat := S.hq j hj
+      have hqR : (0 : ℝ) < ((N j).F.q : ℝ) := by exact_mod_cast hqNat
+      have hqEq : (N j).F.q = (N 0).F.q :=
+        dl_right_spine_q_constant n N S j hj
+      have hqScale : ((N j).F.q : ℝ) ≤ t / 4000 := by
+        have hqEqR : ((N j).F.q : ℝ) = ((N 0).F.q : ℝ) := by exact_mod_cast hqEq
+        rw [hqEqR]
+        exact hq0t
+      have hjj : 2 * ((N j).F.q : ℝ) * (j : ℝ) ≤ (N j).F.K := by
+        exact_mod_cast right_two_q_j_le n N S j hj
+      have hA := hA_core_survival_wide
+        ((N j).F.q : ℝ) ((N j).F.K : ℝ) (j : ℝ) t (n : ℝ)
+        hqR ht ht3 hqScale hjj (hKall j hj)
+      rwa [mul_div_assoc] at hA
     · have hm5 : m ≤ 5 := by omega
       refine ⟨?_, ?_⟩
       · intro j hj
