@@ -2157,6 +2157,7 @@ no new Lean theorem has been claimed or added in this investigation.
   i.e. 3.318 D at D/q = 50; the +1 terms only help).  rho >= 3.44 D  <=>  16 (0.86)^2 D^3 <= n.
 - No monotonicity-in-t5 lemma and no Taylor estimate needed.  Remaining open: `RightHeadDeltaFloor`.
 
+<<<<<<< Updated upstream
 ### WP1: eliminate the mirrored zero-right endpoint row-strip premise (source commit `744d472`, pending build)
 
 - User-confirmed build checkpoint: the user reports `lake build` green after the
@@ -2180,3 +2181,16 @@ no new Lean theorem has been claimed or added in this investigation.
   local `lake build`; no compilation claim is made for it. WP1 remains open:
   the universal `WeightedRunNodeData` provider and the paired-context
   head-entry estimates are still missing.
+=======
+## Lemma R: the 0.86 floor is false; the right open hypothesis is `RightHeadThreshold`
+- Real wide-right-child parents (v5 >= 11, wR > 10) reach D^3/n = 0.0892 at D/q ~ 171 (v5 = 11, u5 = 2),
+  above the 0.0845 that RightHeadDeltaFloor (kappa = 0.86) allows.  Lemma R itself is not affected:
+  escape_of_thresh needs only 2A(2B^2-1) <= (A^2-B^2) sqrt(n/D), i.e. D^3/n <= ((3+s)/(8(1+s)^2))^2,
+  s = sqrt(q/D) (0.0908 at D/q = 50, 0.110 at 171, 0.1406 as D/q -> inf).
+- Margin (A^2-B^2) sqrt(n/D) / (2A(2B^2-1)) on 11.2M real nodes, n in [1e11,1e14]: min 1.1115 (at D/q ~ 178).
+- Exact chain bookkeeping (T_k = branch point, t_min = 2 sqrt(p n), e = T - t_min, c1 = left offset):
+  y_k := T_k - c1_k = e_k + phi_{k-1} - delta_{k-1}, phi = frac(g(t5)), delta = V''x5^2/2;
+  u4_k >= 1  <=>  y_k >= 1.  Delta/e = (T + t_min)/(Q + 2 sqrt(q n)) ~ sqrt(p/q).
+  Observed floor of e: 0.911 at s ~ 13 (forced by v5 >= 11), 0.93 (s in 14..20), 1.02 (20..40), 1.09 (> 40).
+  Open: a proof that this floor persists (the cap on c at large s is not yet explained by an invariant).
+>>>>>>> Stashed changes

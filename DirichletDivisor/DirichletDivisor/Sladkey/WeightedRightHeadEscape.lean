@@ -20,12 +20,14 @@ Contents
 * `branchDelta_mul`        : exact identity `Delta * (Q + 2 sqrt (q n)) = n / D`.
 * `cube_of_deltaFloor`     : `Delta >= kappa * sqrt (D / q)  ==>  16 kappa^2 D^3 <= n`
                               (kappa = 86/100 gives `D^3 <= 0.0845 n`).
-* `RightHeadDeltaFloor`    : the single named OPEN hypothesis (numerically supported only).
+* `RightHeadDeltaFloor`    : SUPERSEDED floor hypothesis (kappa = 0.86 is violated by real nodes).
+* `RightHeadThreshold`     : the single named OPEN hypothesis: `2A(2B^2-1) <= (A^2-B^2) sqrt (n/D)`.
 * `escape_core_poly`       : polynomial inequality `2A(2B^2-1) <= 3.44 D (A^2-B^2)` for
                               `A = K+2p`, `B = p+K`, `D >= 50 q` (pure algebra, +1 terms kept).
-* `escape_key`             : `B * sqrt (rho^2 + 2 A rho + 1) <= A rho + 1 - B^2` for `rho >= 3.44 D`.
-* `escape_of_cube`         : `D^3 <= 0.0845 n  ==>  g(t5) - g(t5+2) >= 1`.  Proved from the two
-                              lemmas above; no monotonicity-in-t5 or Taylor step is needed.
+* `thresh_of_rho_ge`       : `rho >= 3.44 D` implies the sharp threshold.
+* `escape_key`             : `B * sqrt (rho^2 + 2 A rho + 1) <= A rho + 1 - B^2` under the sharp threshold.
+* `escape_of_thresh`       : `RightHeadThreshold  ==>  g(t5) - g(t5+2) >= 1` (main analytic step).
+* `escape_of_cube`         : cube form, wrapper around `escape_of_thresh`.
 * `lemmaR_band`            : conditional Lemma R, assembled from the above.
 
 Numerical record for `RightHeadDeltaFloor` (probe scripts p8/p9, repo `cuberoot/`):
@@ -101,8 +103,11 @@ theorem cube_of_deltaFloor (q D n κ : ℝ) (hq : 0 < q) (hD : 0 < D) (hn : 0 < 
   have h8 : n * (16 * κ ^ 2 * D ^ 3) ≤ n * n := by nlinarith [h6]
   exact le_of_mul_le_mul_left h8 hn
 
-/-- THE OPEN HYPOTHESIS (numerically supported, not proved).
-For a wide-right-child branch parent (`v5 ≥ 11`) with `D / q` in the stated band,
+/-- SUPERSEDED (and numerically FALSE for real nodes; kept because `lemmaR_band` composes it).
+Real wide-right-child parents reach `D^3/n = 0.0892` (D/q about 171, v5 = 11, u5 = 2),
+above the `0.0845` that `kappa = 0.86` allows.  The correct open hypothesis is
+`RightHeadThreshold` below, which has about 20% slack in `D^3/n` on real nodes.
+Original statement: for a wide-right-child branch parent (`v5 ≥ 11`) with `D / q` in the stated band,
 the smooth branch-point gap satisfies `Delta ≥ 0.86 * sqrt (D / q)`.
 State it on `Delta`, NOT on `Sigma = v5 - 1 + eps2 + frac + x5`: `Delta = Sigma - rho`
 with `0 ≤ rho ≲ 0.3`, so a lower bound on `Sigma` alone does not give one on `Delta`. -/
@@ -151,30 +156,63 @@ theorem escape_core_poly (p q K D : ℝ)
   have h5 : K ^ 3 ≤ 343 / 8000 * p ^ 3 := by nlinarith [h5a, h3]
   nlinarith [h3, h4, h5, hp.le, hK0]
 
-/-- Key estimate: for `rho >= 3.44 D`,
-`B * sqrt (rho^2 + 2 A rho + 1) <= A rho + 1 - B^2` (`A = K + 2p`, `B = p + K`).
-Proof: the square of the right side minus `B^2 (rho^2 + 2 A rho + 1)` is the quadratic
-`(A^2-B^2) rho^2 - 2A(2B^2-1) rho + (B^4 - 3B^2 + 1)`, which is `>= 0` by `escape_core_poly`. -/
-theorem escape_key (p q K D ρ : ℝ)
+/-- Reduction lemma: `rho >= 3.44 D` implies the sharp threshold
+`2 A (2 B^2 - 1) <= (A^2 - B^2) rho` (`A = K + 2p`, `B = p + K`). -/
+theorem thresh_of_rho_ge (p q K D ρ : ℝ)
     (hp : 0 < p) (hq : 1 ≤ q) (hK : K ^ 2 = 4 * p * q + 1) (hK0 : 0 ≤ K)
     (hD : D = p + q + K) (hDq : 50 * q ≤ D)
     (hρ : (344 / 100 : ℝ) * D ≤ ρ) :
+    2 * (K + 2 * p) * (2 * (p + K) ^ 2 - 1)
+      ≤ ((K + 2 * p) ^ 2 - (p + K) ^ 2) * ρ := by
+  have hE := escape_core_poly p q K D hp hq hK hK0 hD hDq
+  have hAB : 0 < (K + 2 * p) ^ 2 - (p + K) ^ 2 := by
+    nlinarith [mul_pos hp hp, mul_nonneg hp.le hK0]
+  have hmul := mul_le_mul_of_nonneg_left hρ hAB.le
+  nlinarith [hmul, hE]
+
+/-- Key estimate under the sharp threshold hypothesis
+`2 A (2 B^2 - 1) <= (A^2 - B^2) rho` (`A = K + 2p`, `B = p + K`):
+`B * sqrt (rho^2 + 2 A rho + 1) <= A rho + 1 - B^2`.
+Proof: the square of the right side minus `B^2 (rho^2 + 2 A rho + 1)` is the quadratic
+`(A^2-B^2) rho^2 - 2A(2B^2-1) rho + (B^4 - 3B^2 + 1)`, which is `>= 0` by the hypothesis. -/
+theorem escape_key (p q K D ρ : ℝ)
+    (hp : 0 < p) (hq : 1 ≤ q) (hK : K ^ 2 = 4 * p * q + 1) (hK0 : 0 ≤ K)
+    (hD : D = p + q + K) (hDq : 50 * q ≤ D)
+    (hQ1 : 2 * (K + 2 * p) * (2 * (p + K) ^ 2 - 1)
+      ≤ ((K + 2 * p) ^ 2 - (p + K) ^ 2) * ρ) :
     (p + K) * Real.sqrt (ρ ^ 2 + 2 * (K + 2 * p) * ρ + 1)
       ≤ (K + 2 * p) * ρ + 1 - (p + K) ^ 2 := by
-  have hE := escape_core_poly p q K D hp hq hK hK0 hD hDq
   have hqpos : 0 < q := by linarith
   have hDpos : 0 < D := by linarith
   have hB49 : 49 ≤ p + K := by linarith
   have hBpos : 0 < p + K := by linarith
   have hAB : 0 < (K + 2 * p) ^ 2 - (p + K) ^ 2 := by
     nlinarith [mul_pos hp hp, mul_nonneg hp.le hK0]
-  have hρ0 : 0 ≤ ρ := by linarith
-  have hQ1 : 2 * (K + 2 * p) * (2 * (p + K) ^ 2 - 1)
-      ≤ ((K + 2 * p) ^ 2 - (p + K) ^ 2) * ρ := by
-    have hmul := mul_le_mul_of_nonneg_left hρ hAB.le
-    nlinarith [hmul, hE]
   have hm : (2401 : ℝ) ≤ (p + K) ^ 2 := by
     nlinarith [mul_self_le_mul_self (by norm_num : (0 : ℝ) ≤ 49) hB49]
+  have hApos : 0 < K + 2 * p := by linarith
+  have hLpos : 0 < 2 * (K + 2 * p) * (2 * (p + K) ^ 2 - 1) := by
+    have h2B : 0 < 2 * (p + K) ^ 2 - 1 := by linarith
+    exact mul_pos (by linarith) h2B
+  have hρ0 : 0 ≤ ρ := by
+    by_contra hneg
+    push_neg at hneg
+    have hmn := mul_neg_of_pos_of_neg hAB hneg
+    linarith
+  have hBρ : p + K ≤ ρ := by
+    by_contra hlt
+    push_neg at hlt
+    have h1 : ((K + 2 * p) ^ 2 - (p + K) ^ 2) * ρ
+        < ((K + 2 * p) ^ 2 - (p + K) ^ 2) * (p + K) := mul_lt_mul_of_pos_left hlt hAB
+    have h2 : 0 ≤ (p + K) * (4 * p * K + 3 * K ^ 2) :=
+      mul_nonneg hBpos.le (by nlinarith [mul_nonneg hp.le hK0, sq_nonneg K])
+    have h2' : 3 * (p + K) ^ 3 - ((K + 2 * p) ^ 2 - (p + K) ^ 2) * (p + K)
+        = (p + K) * (4 * p * K + 3 * K ^ 2) := by ring
+    have h3 : 2 * (p + K) * (2 * (p + K) ^ 2 - 1)
+        ≤ 2 * (K + 2 * p) * (2 * (p + K) ^ 2 - 1) :=
+      mul_le_mul_of_nonneg_right (by linarith) (by linarith)
+    have h4 : 0 < (p + K) * ((p + K) ^ 2 - 2) := mul_pos hBpos (by linarith)
+    nlinarith [h1, h2, h2', h3, h4, hQ1]
   have hconst : 0 ≤ (p + K) ^ 4 - 3 * (p + K) ^ 2 + 1 := by
     have h4 : (p + K) ^ 4 = (p + K) ^ 2 * (p + K) ^ 2 := by ring
     have hmm := mul_le_mul_of_nonneg_right hm (sq_nonneg (p + K))
@@ -193,8 +231,6 @@ theorem escape_key (p q K D ρ : ℝ)
       mul_nonneg hρ0 (by linarith)
     linarith
   have hL : 0 ≤ (K + 2 * p) * ρ + 1 - (p + K) ^ 2 := by
-    have hBD : p + K ≤ D := by linarith
-    have hBρ : p + K ≤ ρ := by linarith
     have hAB' : p + K ≤ K + 2 * p := by linarith
     have hprod : (p + K) * (p + K) ≤ (K + 2 * p) * ρ :=
       mul_le_mul hAB' hBρ hBpos.le (by linarith)
@@ -207,44 +243,47 @@ theorem escape_key (p q K D ρ : ℝ)
   have hfin := (le_div_iff₀ hBpos).1 hsq
   nlinarith [hfin]
 
+/-- Sharp interface hypothesis for Lemma R (replaces the too-strong `RightHeadDeltaFloor` with
+`kappa = 0.86`, which real tree nodes violate: `D^3/n` reaches `0.0892` at `D/q ~ 171`).
+With `rho = sqrt (n / D)`, `A = K + 2p`, `B = p + K`, this is the quadratic threshold
+`2 A (2 B^2 - 1) <= (A^2 - B^2) rho`, equivalently `rho >= 2A(2B^2-1)/(A^2-B^2)`.
+In the `q << D` regime, with `s = sqrt (q / D)`, it reads `rho / D >= 8 (1+s)^2 / (3+s)`,
+i.e. `D^3 / n <= ((3+s) / (8 (1+s)^2))^2` (`0.0908` at `D/q = 50`, `0.110` at `D/q = 171`,
+`0.1406` as `D/q -> infty`).  Real nodes sit at most about `80%` of that bound. -/
+def RightHeadThreshold (p q K D n : ℝ) : Prop :=
+  2 * (K + 2 * p) * (2 * (p + K) ^ 2 - 1)
+    ≤ ((K + 2 * p) ^ 2 - (p + K) ^ 2) * Real.sqrt (n / D)
+
 /--
-ANALYTIC STEP (now PROVED, unbuilt).  With `K^2 = 4 p q + 1`, `D = p + q + K`,
-branch point `T = (K + 2p) sqrt (n / D)`, `T < t5 <= T + 1`, `D >= 50 q` and
-`D^3 <= n / (16 (86/100)^2)`, we have `g(t5) - g(t5 + 2) >= 1`.
+ANALYTIC STEP (proved, unbuilt in this form).  With `K^2 = 4 p q + 1`, `D = p + q + K`,
+branch point `T = (K + 2p) sqrt (n / D)`, `T < t5 <= T + 1`, `D >= 50 q` and the sharp
+threshold `RightHeadThreshold`, we have `g(t5) - g(t5 + 2) >= 1`.
 
 Proof sketch.  Put `rho = sqrt (n / D)`, `A = K + 2p`, `B = p + K`, `t5 = A rho + x`, `0 < x <= 1`.
 Since `A^2 = 4 p D + 1` and `n = D rho^2`: `t^2 - 4 p n = rho^2 + 2 x A rho + x^2` at `t = t5`
 (and the same with `x + 2` at `t5 + 2`).  The claim is `S(t5+2) - S(t5) >= 2B` where
 `S = sqrt (t^2 - 4 p n)`.  Write `a = S(t5)`, `b = S(t5+2)`; `b^2 - a^2 = 4 A rho + 4 x + 4`,
 `a <= sqrt (rho^2 + 2 A rho + 1)` (as `x <= 1`), and `escape_key` gives
-`B a <= A rho + 1 - B^2`, hence `b^2 >= (a + 2B)^2`.  Hypothesis `D^3 <= n/11.8336` is exactly
-`rho >= 3.44 D`.
+`B a <= A rho + 1 - B^2`, hence `b^2 >= (a + 2B)^2`.
 -/
-theorem escape_of_cube (p q K D n t5 : ℝ)
+theorem escape_of_thresh (p q K D n t5 : ℝ)
     (hp : 0 < p) (hq : 1 ≤ q) (hK : K ^ 2 = 4 * p * q + 1) (hK0 : 0 ≤ K)
     (hD : D = p + q + K) (hDq : 50 * q ≤ D) (hn : 0 < n)
-    (hcube : 16 * (86 / 100 : ℝ) ^ 2 * D ^ 3 ≤ n)
+    (hthr : RightHeadThreshold p q K D n)
     (hT1 : (K + 2 * p) * Real.sqrt (n / D) < t5)
     (hT2 : t5 ≤ (K + 2 * p) * Real.sqrt (n / D) + 1) :
     1 ≤ parentG p K n t5 - parentG p K n (t5 + 2) := by
+  unfold RightHeadThreshold at hthr
   have hqpos : 0 < q := by linarith
   have hDpos : 0 < D := by linarith
   have hD0 : D ≠ 0 := hDpos.ne'
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = Real.sqrt (n / D) := ⟨_, rfl⟩
-  rw [← hρ] at hT1 hT2
+  rw [← hρ] at hT1 hT2 hthr
   have hρ0 : 0 ≤ ρ := by rw [hρ]; exact Real.sqrt_nonneg _
   have hρ2 : ρ ^ 2 = n / D := by
     rw [hρ]; exact Real.sq_sqrt (div_nonneg hn.le hDpos.le)
   have hn_eq : n = D * ρ ^ 2 := by
     rw [hρ2]; exact (mul_div_cancel₀ n hD0).symm
-  have hρD : (344 / 100 : ℝ) * D ≤ ρ := by
-    by_contra hlt
-    push_neg at hlt
-    have hlt2 : ρ * ρ < ((344 / 100 : ℝ) * D) * ((344 / 100 : ℝ) * D) :=
-      mul_self_lt_mul_self hρ0 hlt
-    have hlt3 : D * (ρ * ρ) < D * (((344 / 100 : ℝ) * D) * ((344 / 100 : ℝ) * D)) :=
-      mul_lt_mul_of_pos_left hlt2 hDpos
-    nlinarith [hcube, hn_eq, hlt3]
   have hA2 : (K + 2 * p) ^ 2 = 4 * p * D + 1 := by
     rw [hD]; linear_combination hK
   obtain ⟨x, rfl⟩ : ∃ x, t5 = (K + 2 * p) * ρ + x :=
@@ -278,7 +317,7 @@ theorem escape_of_cube (p q K D n t5 : ℝ)
     rw [ha, Real.sq_sqrt hnn1, hs1]
   have hb2 : b ^ 2 = ρ ^ 2 + 2 * (x + 2) * ((K + 2 * p) * ρ) + (x + 2) ^ 2 := by
     rw [hb, Real.sq_sqrt hnn2, hs2]
-  have hkey := escape_key p q K D ρ hp hq hK hK0 hD hDq hρD
+  have hkey := escape_key p q K D ρ hp hq hK hK0 hD hDq hthr
   have haa : a ≤ Real.sqrt (ρ ^ 2 + 2 * (K + 2 * p) * ρ + 1) := by
     rw [ha, hs1]
     apply Real.sqrt_le_sqrt
@@ -296,6 +335,38 @@ theorem escape_of_cube (p q K D n t5 : ℝ)
     nlinarith [hlt2, hBa, hkey, ha2, hb2, hx0]
   rw [div_sub_div_same, le_div_iff₀ (by linarith)]
   nlinarith [hba]
+
+/--
+Cube form: `D^3 <= n / (16 (86/100)^2)` (i.e. `rho >= 3.44 D`) implies the sharp threshold, hence
+the escape.  Kept for the existing `lemmaR_band` composition; note it is STRONGER than needed
+(and its hypothesis is violated by real nodes with `D^3/n > 0.0845`). -/
+theorem escape_of_cube (p q K D n t5 : ℝ)
+    (hp : 0 < p) (hq : 1 ≤ q) (hK : K ^ 2 = 4 * p * q + 1) (hK0 : 0 ≤ K)
+    (hD : D = p + q + K) (hDq : 50 * q ≤ D) (hn : 0 < n)
+    (hcube : 16 * (86 / 100 : ℝ) ^ 2 * D ^ 3 ≤ n)
+    (hT1 : (K + 2 * p) * Real.sqrt (n / D) < t5)
+    (hT2 : t5 ≤ (K + 2 * p) * Real.sqrt (n / D) + 1) :
+    1 ≤ parentG p K n t5 - parentG p K n (t5 + 2) := by
+  have hqpos : 0 < q := by linarith
+  have hDpos : 0 < D := by linarith
+  have hD0 : D ≠ 0 := hDpos.ne'
+  obtain ⟨ρ, hρ⟩ : ∃ ρ : ℝ, ρ = Real.sqrt (n / D) := ⟨_, rfl⟩
+  have hρ0 : 0 ≤ ρ := by rw [hρ]; exact Real.sqrt_nonneg _
+  have hρ2 : ρ ^ 2 = n / D := by
+    rw [hρ]; exact Real.sq_sqrt (div_nonneg hn.le hDpos.le)
+  have hn_eq : n = D * ρ ^ 2 := by
+    rw [hρ2]; exact (mul_div_cancel₀ n hD0).symm
+  have hρD : (344 / 100 : ℝ) * D ≤ ρ := by
+    by_contra hlt
+    push_neg at hlt
+    have hlt2 : ρ * ρ < ((344 / 100 : ℝ) * D) * ((344 / 100 : ℝ) * D) :=
+      mul_self_lt_mul_self hρ0 hlt
+    have hlt3 : D * (ρ * ρ) < D * (((344 / 100 : ℝ) * D) * ((344 / 100 : ℝ) * D)) :=
+      mul_lt_mul_of_pos_left hlt2 hDpos
+    nlinarith [hcube, hn_eq, hlt3]
+  have hthr := thresh_of_rho_ge p q K D ρ hp hq hK hK0 hD hDq hρD
+  rw [hρ] at hthr
+  exact escape_of_thresh p q K D n t5 hp hq hK hK0 hD hDq hn hthr hT1 hT2
 
 /--
 Conditional Lemma R for the band.  Right child of a wide-right-child branch parent:
