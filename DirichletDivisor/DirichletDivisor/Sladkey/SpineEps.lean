@@ -169,7 +169,8 @@ theorem left_hKA_entry_survival (n : ℕ) (hn : 0 < n)
   refine left_hKA_survival n N S t ht ht3 ?_ ?_ ?_
   · intro j hj
     rw [(left_K_ge n N S j hj).1]
-    exact hpt0
+    have hscale : t / 4000 ≤ t / 3500 := by nlinarith [ht]
+    exact hpt0.trans hscale
   · intro j hj
     rw [(left_K_ge n N S j hj).1]
     have hq : ((N 0).F.q : ℝ) ≤ ((N j).F.q : ℝ) := by
@@ -210,7 +211,8 @@ theorem right_hKA_entry_survival (n : ℕ) (hn : 0 < n)
   refine right_hKA_survival n N S t ht ht3 ?_ ?_ ?_
   · intro j hj
     rw [(right_K_ge n N S j hj).1]
-    exact hqt0
+    have hscale : t / 4000 ≤ t / 3500 := by nlinarith [ht]
+    exact hqt0.trans hscale
   · intro j hj
     rw [(right_K_ge n N S j hj).1]
     have hp : ((N 0).F.p : ℝ) ≤ ((N j).F.p : ℝ) := by
