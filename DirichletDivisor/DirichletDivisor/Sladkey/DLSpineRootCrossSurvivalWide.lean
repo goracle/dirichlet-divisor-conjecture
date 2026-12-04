@@ -15,23 +15,23 @@ private theorem cube_le_25_144_of_le_t3500
   have hscale : (1 / (3500 : ℝ) ^ 3) ≤ (25 / 144 : ℝ) := by norm_num
   calc
     x ^ 3 ≤ (t / 3500) ^ 3 := hpow
-    _ = (1 / (4000 : ℝ) ^ 3) * t ^ 3 := by ring
+    _ = (1 / (3500 : ℝ) ^ 3) * t ^ 3 := by ring
     _ ≤ (25 / 144 : ℝ) * t ^ 3 :=
       mul_le_mul_of_nonneg_right hscale (by positivity)
     _ = (25 / 144 : ℝ) * (n : ℝ) := by rw [← ht3]
 
 
 
-private theorem cube_le_25_144_of_le_t2000
+private theorem cube_le_25_144_of_le_t1750
     (n : ℕ) (x t : ℝ)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hx0 : 0 ≤ x) (hxt : x ≤ t / 2000) :
+    (hx0 : 0 ≤ x) (hxt : x ≤ t / 1750) :
     x ^ 3 ≤ (25 / 144 : ℝ) * (n : ℝ) := by
   have hpow := pow_le_pow_left₀ hx0 hxt 3
-  have hscale : (1 / (2000 : ℝ) ^ 3) ≤ (25 / 144 : ℝ) := by norm_num
+  have hscale : (1 / (1750 : ℝ) ^ 3) ≤ (25 / 144 : ℝ) := by norm_num
   calc
-    x ^ 3 ≤ (t / 2000) ^ 3 := hpow
-    _ = (1 / (2000 : ℝ) ^ 3) * t ^ 3 := by ring
+    x ^ 3 ≤ (t / 1750) ^ 3 := hpow
+    _ = (1 / (1750 : ℝ) ^ 3) * t ^ 3 := by ring
     _ ≤ (25 / 144 : ℝ) * t ^ 3 :=
       mul_le_mul_of_nonneg_right hscale (by positivity)
     _ = (25 / 144 : ℝ) * (n : ℝ) := by rw [← ht3]
@@ -225,10 +225,10 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
       have hpqR : ((N 0).F.p : ℝ) = ((N 0).F.q : ℝ) + 1 := by
         exact_mod_cast hpq
       have h1 : (1 : ℝ) ≤ t / 3500 := by linarith [ht4000]
-      have hple : ((N 0).F.p : ℝ) ≤ t / 2000 := by
+      have hple : ((N 0).F.p : ℝ) ≤ t / 1750 := by
         rw [hpqR]
         linarith
-      exact cube_le_25_144_of_le_t2000 n
+      exact cube_le_25_144_of_le_t1750 n
         ((N 0).F.p : ℝ) t ht ht3 (by positivity) hple
     exact right_hKA_entry_cross_survival_wide n hn_pos N S t ht ht3
       hq0t hmo0 hp0 hDpar
