@@ -630,18 +630,21 @@ theorem lam_gt_forty_of_D_le_1000m_wide_3700
         (5 / 4 : ℝ) * (1000 * m) :=
       mul_le_mul hγ hDm hD.le (by norm_num)
     nlinarith [hmul]
+  have huMul : u * Real.sqrt m = Real.sqrt t := by
+    rw [hu]
+    field_simp [ne_of_gt hμ]
   have huIdentity : u ^ 3 * m * Real.sqrt m = t * Real.sqrt t := by
     have huSq : u ^ 2 * m = t := by
       calc
         u ^ 2 * m = (u * Real.sqrt m) ^ 2 := by
           rw [mul_pow, Real.sq_sqrt hm0.le]
-        _ = (Real.sqrt t) ^ 2 := by rw [hu]
+        _ = (Real.sqrt t) ^ 2 := by rw [huMul]
         _ = t := by rw [Real.sq_sqrt ht.le]
     calc
       u ^ 3 * m * Real.sqrt m = u * (u ^ 2 * m) * Real.sqrt m := by ring
       _ = u * t * Real.sqrt m := by rw [huSq]
       _ = t * (u * Real.sqrt m) := by ring
-      _ = t * Real.sqrt t := by rw [hu]
+      _ = t * Real.sqrt t := by rw [huMul]
   have hleft :
       40 * (4 * (1 + 1 / (4 * m * o)) * D * Real.sqrt m) ≤
         200000 * m * Real.sqrt m := by
