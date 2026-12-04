@@ -49,8 +49,9 @@ theorem left_branch_of_chain_survival_wide
     isLeftSpine_of_chain n C m (fun j => A (j + 1))
       (fun j => Rr (j + 1)) (fun j => w (j + 1))
       hI1 hp1 hh1 (fun j hj => hst (j + 1) (by omega))
+  have hc3500 : c ≤ 1 / 3500 := le_trans hc (by norm_num)
   have hcurv := dl_left_spine_curvature_of_endpoint_survival_wide
-    n A Sf t c ht ht3 hc0 hc hmEnd hDEnd
+    n A Sf t c ht ht3 hc0 hc3500 hmEnd hDEnd
   have hkP : ((A m).F.D : ℝ) ≤
       (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / ((A m).F.D : ℝ)) :=
     (hcurv m (by omega)).2.2
