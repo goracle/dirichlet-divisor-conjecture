@@ -161,7 +161,7 @@ theorem zT_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht : 0
       mul_le_mul_of_nonneg_left hD3 (by positivity)
     have hscale : (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 ≤ t ^ 3 := by
       rw [e]
-      exact mul_le_mul_of_nonneg_right hcoef (by positivity)
+      exact mul_le_mul_of_nonneg_right hcoef (by positivity : 0 ≤ t ^ 3)
     rw [ht3]
     exact h1.trans hscale
   have hy : 8000 * (F.D : ℝ) ≤ Real.sqrt ((n : ℝ) / (F.D : ℝ)) := by
