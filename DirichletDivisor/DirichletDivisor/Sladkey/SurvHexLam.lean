@@ -225,11 +225,12 @@ theorem lam_work_lower_early_wide
       5000 * m * Real.sqrt m := by
     have hmul := mul_le_mul_of_nonneg_right hγD hμ.le
     nlinarith [hmul]
+  have huPos : 0 < u := by linarith [hu63]
   have hLam : u ^ 3 / 5000 ≤ LamOf n m o D := by
     unfold LamOf
     rw [hsn, le_div_iff₀ (by positivity)]
-    have hmul := mul_le_mul_of_nonneg_left hden
-      (by positivity : 0 ≤ u ^ 3 / 5000)
+    have hfactor : 0 ≤ u ^ 3 / 5000 := by positivity
+    have hmul := mul_le_mul_of_nonneg_left hden hfactor
     calc
       (u ^ 3 / 5000) *
           (4 * (1 + 1 / (4 * m * o)) * D * Real.sqrt m)
