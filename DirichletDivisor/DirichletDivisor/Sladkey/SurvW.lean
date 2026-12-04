@@ -156,13 +156,13 @@ theorem w_gt_u7_left (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
 
 
 theorem n36_of_small_wide (D t c n : ℝ) (hD0 : 0 ≤ D) (ht : 0 < t) (ht3 : n = t ^ 3)
-    (hc : c ≤ 1 / 4000) (hD : D ≤ 9 * c * t) : (8000 : ℝ) ^ 2 * D ^ 3 ≤ n := by
-  have h9 : 9 * c * t ≤ 9 / 4000 * t := by
+    (hc : c ≤ 1 / 3700) (hD : D ≤ 9 * c * t) : (8000 : ℝ) ^ 2 * D ^ 3 ≤ n := by
+  have h9 : 9 * c * t ≤ 9 / 3700 * t := by
     have := mul_le_mul_of_nonneg_right hc ht.le
     linarith
-  have hD3 : D ^ 3 ≤ (9 / 4000 * t) ^ 3 := pow_le_pow_left₀ hD0 (hD.trans h9) 3
-  have e : (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
-  have h1 : (8000 : ℝ) ^ 2 * D ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 :=
+  have hD3 : D ^ 3 ≤ (9 / 3700 * t) ^ 3 := pow_le_pow_left₀ hD0 (hD.trans h9) 3
+  have e : (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
+  have h1 : (8000 : ℝ) ^ 2 * D ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 :=
     mul_le_mul_of_nonneg_left hD3 (by positivity)
   rw [ht3]
   nlinarith [pow_pos ht 3]
@@ -199,7 +199,7 @@ theorem gap_core_wide (D q k n a Z : ℝ) (hq : 0 < q) (hD : 0 < D) (hk : 0 < k)
   linarith
 
 theorem gap_q_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht : 0 < t)
-    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (F.D : ℝ) ≤ 9 * c * t) :
+    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 3700) (hD : (F.D : ℝ) ≤ 9 * c * t) :
     2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) + 2000 ≤
       ((F.K : ℝ) + 2 * (F.q : ℝ)) * Real.sqrt ((n : ℝ) / (F.q : ℝ)) := by
   have hqR : (0 : ℝ) < F.q := by exact_mod_cast hq
@@ -237,7 +237,7 @@ theorem gap_q_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hq : 0 < F.q) (ht 
 
 theorem w_gt_u7_left_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc : c ≤ 1 / 4000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
+    (hc : c ≤ 1 / 3700) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
     (he1 : eps1 n N2 ≤ 15 / 2) (hgw : -1 < gwOf n N2)
     (u4 v5 : ℕ) (hu4 : u4 + N2.c1 = N2.u4Raw n)
     (hv5 : (v5 : ℤ) = N2.Vfloor n (u4 + 1)) :
