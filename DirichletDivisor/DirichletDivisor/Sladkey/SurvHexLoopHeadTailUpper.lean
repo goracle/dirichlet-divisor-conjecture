@@ -213,10 +213,18 @@ theorem rootLoopFullSum_upper
     have ht1000 : (1000 : ℝ) ≤ t := by linarith [ht20000]
     have hcube : (1000 : ℝ) ^ 3 ≤ t ^ 3 :=
       pow_le_pow_left₀ (by norm_num) ht1000 3
-    have hlarge : (1000000000 : ℝ) ≤ (n : ℝ) := by
+    have hlarge : (1000000 : ℝ) ≤ (n : ℝ) := by
       rw [hn]
       nlinarith [hcube]
     exact_mod_cast hlarge
+
+  have hst : ∀ s ∈ Finset.Icc 1 Rhead, (s : ℝ) + 1 ≤ t / 10 := by
+    intro s hs
+    have hs' := Finset.mem_Icc.mp hs
+    have hsR : (s : ℝ) ≤ (Rhead : ℝ) := by exact_mod_cast hs'.2
+    have h := hHeadSpec.2.1
+    have h' : (Rhead : ℝ) + 1 ≤ t / 10 := h
+    linarith
 
   have hRD : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
       (Finset.Icc 1 Rhead),
