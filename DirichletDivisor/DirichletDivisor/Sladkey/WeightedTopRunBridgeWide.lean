@@ -3610,6 +3610,213 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_of_headEntry
 
 
 /--
+The branch split coordinate bounds the epsilon scale at a right-child head.
+-/
+private theorem weightedRun_u4_entry_scale_bound
+    (n : ℕ) (N : Node) (u4 : ℕ)
+    (hn : 0 < n) (hp : 0 < N.F.p)
+    (hu4 : 0 < u4) (hu4raw : u4 + N.c1 = N.u4Raw n)
+    (he : 0 < eps1 n N) :
+    eps1 n N ≤
+      (Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n)) /
+        (N.F.p : ℝ)) ^ 2 /
+        (4 * ((N.F.D : ℝ) / (N.F.p : ℝ))) := by
+  have hD : 0 < N.F.D := lt_of_lt_of_le hp N.F.p_lt_D.le
+  have hpR : (0 : ℝ) < N.F.p := by exact_mod_cast hp
+  have hDR : (0 : ℝ) < N.F.D := by exact_mod_cast hD
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hKsq : (N.F.K : ℝ) ^ 2 =
+      4 * (N.F.p : ℝ) * (N.F.q : ℝ) + 1 := by
+    exact_mod_cast N.F.K_sq
+  have hDrel : (N.F.D : ℝ) =
+      (N.F.p : ℝ) + (N.F.q : ℝ) + (N.F.K : ℝ) := by
+    exact_mod_cast N.F.D_eq
+  have hKplus :
+      ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) ^ 2 =
+        4 * (N.F.p : ℝ) * (N.F.D : ℝ) + 1 := by
+    nlinarith [hKsq, hDrel]
+  have hRawBox := u4Raw_box n N
+  have hRawBoxR :
+      (N.F.D : ℝ) * (N.u4Raw n : ℝ) ^ 2 ≤
+        ((N.F.K : ℝ) + 2 * (N.F.p : ℝ)) ^ 2 * (n : ℝ) := by
+    exact_mod_cast hRawBox
+  let x : ℝ := Real.sqrt ((N.F.p : ℝ) * n)
+  let raw : ℝ := (N.u4Raw n : ℕ)
+  have hxpos : 0 < x := by
+    dsimp [x]
+    exact Real.sqrt_pos.mpr (mul_pos hpR hnR)
+  have hxSq : x ^ 2 = (N.F.p : ℝ) * n := by
+    dsimp [x]
+    exact Real.sq_sqrt (mul_nonneg hpR.le (Nat.cast_nonneg n))
+  have hRawCast : (u4 : ℝ) + (N.c1 : ℝ) = raw := by
+    dsimp [raw]
+    exact_mod_cast hu4raw
+  have hEps : eps1 n N = (N.c1 : ℝ) + 1 - 2 * x := by
+    dsimp [x]
+    rfl
+  have hGapId : (u4 : ℝ) + eps1 n N - 1 = raw - 2 * x := by
+    rw [hEps, hRawCast]
+    push_cast
+    ring
+  have hu4R : (1 : ℝ) ≤ u4 := by
+    exact_mod_cast (Nat.succ_le_of_lt hu4)
+  have hGap : eps1 n N ≤ raw - 2 * x := by
+    linarith [hGapId, hu4R]
+  have hDen : 4 * x ≤ raw + 2 * x := by
+    linarith [hGap, he]
+  have hRawProduct :
+      (N.F.D : ℝ) * (raw - 2 * x) * (raw + 2 * x) ≤ (n : ℝ) := by
+    have hFactor :
+        (raw - 2 * x) * (raw + 2 * x) =
+          raw ^ 2 - 4 * (N.F.p : ℝ) * n := by
+      rw [hxSq]
+      ring
+    rw [hFactor]
+    nlinarith [hRawBoxR, hKplus]
+  have hMul := mul_le_mul hGap hDen
+    (by positivity : (0 : ℝ) ≤ 4 * x) (by positivity : (0 : ℝ) ≤ raw + 2 * x)
+  have hMulD := mul_le_mul_of_nonneg_left hMul (le_of_lt hDR)
+  have hRawBound :
+      eps1 n N ≤ (n : ℝ) / (4 * (N.F.D : ℝ) * x) := by
+    apply (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * (N.F.D : ℝ) * x)).2
+    nlinarith [hMulD, hRawProduct]
+  have hYsq :
+      Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n)) ^ 2 = x := by
+    dsimp [x]
+    exact Real.sq_sqrt (Real.sqrt_nonneg _)
+  have hScaleEq :
+      (Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n)) /
+        (N.F.p : ℝ)) ^ 2 /
+        (4 * ((N.F.D : ℝ) / (N.F.p : ℝ))) =
+      (n : ℝ) / (4 * (N.F.D : ℝ) * x) := by
+    rw [div_pow, hYsq]
+    field_simp [hpR.ne', hDR.ne', hxpos.ne']
+    nlinarith [hxSq]
+  rw [← hScaleEq] at hRawBound
+  exact hRawBound
+
+
+/--
+The epsilon-scale estimate gives a direct lower bound for the strip function.
+-/
+private theorem weightedRun_phi_gt_of_u4_entry_scale
+    (n : ℕ) (N : Node)
+    (hn : 0 < n) (hp : 0 < N.F.p) (hq : 0 < N.F.q)
+    (e : ℝ) (he : 1 < e)
+    (hScale :
+      e ≤
+        (Real.sqrt (Real.sqrt ((N.F.p : ℝ) * n)) /
+          (N.F.p : ℝ)) ^ 2 /
+          (4 * ((N.F.D : ℝ) / (N.F.p : ℝ)))) :
+    3 - e < Phi n N.F.p N.F.K e := by
+  let pR : ℝ := (N.F.p : ℝ)
+  let qR : ℝ := (N.F.q : ℝ)
+  let dR : ℝ := (N.F.D : ℝ)
+  let kR : ℝ := (N.F.K : ℝ)
+  let r : ℝ := dR / pR
+  let k : ℝ := kR / pR
+  let Y : ℝ := Real.sqrt (Real.sqrt (pR * n))
+  let A : ℝ := Y / pR
+  have hpR : 0 < pR := by dsimp [pR]; exact_mod_cast hp
+  have hqR : 0 < qR := by dsimp [qR]; exact_mod_cast hq
+  have hdR : 0 < dR := by
+    dsimp [dR]
+    exact_mod_cast (lt_of_lt_of_le hp N.F.p_lt_D.le)
+  have hkR : 0 < kR := by
+    dsimp [kR]
+    exact_mod_cast N.F.K_pos
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have he0 : 0 < e := by linarith
+  have hrpos : 0 < r := by
+    dsimp [r, dR, pR]
+    exact div_pos hdR hpR
+  have hYpos : 0 < Y := by
+    dsimp [Y]
+    exact Real.sqrt_pos.mpr (Real.sqrt_pos.mpr (mul_pos hpR hnR))
+  have hKsq : kR ^ 2 = 4 * pR * qR + 1 := by
+    dsimp [kR, pR, qR]
+    exact_mod_cast N.F.K_sq
+  have hDrel : dR = pR + qR + kR := by
+    dsimp [dR, pR, qR, kR]
+    exact_mod_cast N.F.D_eq
+  have hScale' : 4 * r * e ≤ A ^ 2 := by
+    apply (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * r)).mp
+    simpa [r, A, Y, pR, dR] using hScale
+  have hkSq : k ^ 2 = 4 * (qR / pR) + 1 / pR ^ 2 := by
+    dsimp [k]
+    field_simp [hpR.ne']
+    nlinarith [hKsq]
+  have hrEq : r = 1 + qR / pR + k := by
+    dsimp [r, k]
+    rw [hDrel]
+    field_simp [hpR.ne']
+    ring
+  have hDiffNum :
+      16 * pR ^ 2 * (qR / pR + k / 2 - k ^ 2 / 16) =
+        12 * pR * qR + 8 * pR * kR - 1 := by
+    dsimp [k]
+    field_simp [hpR.ne']
+    nlinarith [hKsq]
+  have hDiff : 0 < qR / pR + k / 2 - k ^ 2 / 16 := by
+    have hRight : 0 < 12 * pR * qR + 8 * pR * kR - 1 := by
+      nlinarith [mul_pos hpR hqR, mul_pos hpR hkR]
+    have hLeft := hDiffNum
+    have hPos : 0 < 16 * pR ^ 2 := by positivity
+    by_contra hbad
+    have hnonpos : qR / pR + k / 2 - k ^ 2 / 16 ≤ 0 :=
+      le_of_not_gt hbad
+    have hmul := mul_nonpos_of_nonneg_of_nonpos hPos.le hnonpos
+    linarith [hLeft, hRight, hmul]
+  have hRootSq : (1 + k / 4) ^ 2 < r := by
+    rw [hrEq]
+    nlinarith [hDiff]
+  have hSqrtSq : Real.sqrt r ^ 2 = r :=
+    Real.sq_sqrt (le_of_lt hrpos)
+  have hRoot : 1 + k / 4 < Real.sqrt r := by
+    by_contra hbad
+    have hle : Real.sqrt r ≤ 1 + k / 4 := le_of_not_gt hbad
+    have hpow := mul_self_le_mul_self (Real.sqrt_nonneg r) hle
+    nlinarith [hSqrtSq, hRootSq, hpow]
+  have hCoef : 2 < 2 * Real.sqrt r - k / 2 := by
+    linarith
+  have hScaleMul :
+      (4 * r * e) * e ≤ A ^ 2 * e :=
+    mul_le_mul_of_nonneg_right hScale' (le_of_lt he0)
+  have hSq :
+      (2 * e * Real.sqrt r) ^ 2 ≤ (A * Real.sqrt e) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (le_of_lt hrpos), Real.sq_sqrt he0]
+    nlinarith [hScaleMul]
+  have hAProd : 2 * e * Real.sqrt r ≤ A * Real.sqrt e := by
+    by_contra hbad
+    have hlt : A * Real.sqrt e < 2 * e * Real.sqrt r :=
+      lt_of_not_ge hbad
+    have hpow := mul_self_lt_mul_self (by positivity : (0 : ℝ) ≤ A * Real.sqrt e) hlt
+    nlinarith [hSq, hpow]
+  have hStrong :
+      2 * e < A * Real.sqrt e - k * e / 2 := by
+    have hCoefE : 2 * e < e * (2 * Real.sqrt r - k / 2) := by
+      nlinarith [hCoef, he0]
+    calc
+      2 * e < e * (2 * Real.sqrt r - k / 2) := hCoefE
+      _ = 2 * e * Real.sqrt r - k * e / 2 := by ring
+      _ ≤ A * Real.sqrt e - k * e / 2 := by linarith [hAProd]
+  have hPhi := phi_ge_scaled n N.F.p N.F.K e hp hn (le_of_lt he0)
+  have hPhiEq :
+      A * (Real.sqrt e - ((N.F.K : ℝ) / (2 * Y)) * e) =
+        A * Real.sqrt e - k * e / 2 := by
+    dsimp [A, k, Y, pR, kR]
+    field_simp [hpR.ne', hYpos.ne']
+    ring
+  have hPhiLower :
+      A * Real.sqrt e - k * e / 2 ≤ Phi n N.F.p N.F.K e := by
+    rw [← hPhiEq]
+    exact hPhi
+  have hPhiStrong : 2 * e < Phi n N.F.p N.F.K e :=
+    lt_of_lt_of_le hStrong hPhiLower
+  linarith
+
+
+/--
 Build selected-spine data for a branch endpoint.  The old zero-length-head
 route asked for `p_head ≤ t / 10` (resp. `q_head ≤ t / 10`) so that the
 `(3 + j) < (4/5) (n/p^3)^(1/4)` depth field held at index 0.  That premise is
