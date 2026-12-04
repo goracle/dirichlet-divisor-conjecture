@@ -3655,9 +3655,11 @@ private theorem weightedRun_u4_entry_scale_bound
     dsimp [x]
     rfl
   have hGapId : (u4 : ℝ) + eps1 n N - 1 = raw - 2 * x := by
-    rw [hEps, hRawCast]
-    push_cast
-    ring
+    rw [hEps]
+    calc
+      (u4 : ℝ) + ((N.c1 : ℝ) + 1 - 2 * x) - 1 =
+          ((u4 : ℝ) + (N.c1 : ℝ)) + 1 - 2 * x - 1 := by ring
+      _ = raw - 2 * x := by rw [hRawCast]; ring
   have hu4R : (1 : ℝ) ≤ u4 := by
     exact_mod_cast (Nat.succ_le_of_lt hu4)
   have hGap : eps1 n N ≤ raw - 2 * x := by
@@ -3669,12 +3671,17 @@ private theorem weightedRun_u4_entry_scale_bound
     have hFactor :
         (raw - 2 * x) * (raw + 2 * x) =
           raw ^ 2 - 4 * (N.F.p : ℝ) * n := by
-      rw [hxSq]
+      rw [← hxSq]
       ring
-    rw [hFactor]
-    nlinarith [hRawBoxR, hKplus]
+    calc
+      (N.F.D : ℝ) * (raw - 2 * x) * (raw + 2 * x) =
+          (N.F.D : ℝ) * ((raw - 2 * x) * (raw + 2 * x) ) := by ring
+      _ = (N.F.D : ℝ) * (raw ^ 2 - 4 * (N.F.p : ℝ) * n) := by
+        rw [hFactor]
+      _ ≤ (n : ℝ) := by nlinarith [hRawBoxR, hKplus]
   have hMul := mul_le_mul hGap hDen
-    (le_of_lt he) (by positivity : (0 : ℝ) ≤ raw + 2 * x)
+    (by positivity : (0 : ℝ) ≤ 4 * x)
+    (by positivity : (0 : ℝ) ≤ raw + 2 * x)
   have hMulD := mul_le_mul_of_nonneg_left hMul (le_of_lt hDR)
   have hRawBound :
       eps1 n N ≤ (n : ℝ) / (4 * (N.F.D : ℝ) * x) := by
@@ -3740,8 +3747,11 @@ private theorem weightedRun_phi_gt_of_u4_entry_scale
     dsimp [dR, pR, qR, kR]
     exact_mod_cast N.F.D_eq
   have hScale' : 4 * r * e ≤ A ^ 2 := by
-    apply (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * r)).mp
-    simpa [r, A, Y, pR, dR] using hScale
+    have hScaleQuot : e ≤ A ^ 2 / (4 * r) := by
+      simpa [A, Y, r, pR, dR] using hScale
+    have hScaleMul0 : e * (4 * r) ≤ A ^ 2 :=
+      (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * r)).mp hScaleQuot
+    nlinarith [hScaleMul0]
   have hkSq : k ^ 2 = 4 * (qR / pR) + 1 / pR ^ 2 := by
     dsimp [k]
     field_simp [hpR.ne']
@@ -3749,17 +3759,26 @@ private theorem weightedRun_phi_gt_of_u4_entry_scale
   have hrEq : r = 1 + qR / pR + k := by
     dsimp [r, k]
     rw [hDrel]
-    field_simp [hpR.ne']
-    ring
+    field_simp [hpR.ne'] <;> ring
   have hDiffNum :
       16 * pR ^ 2 * (qR / pR + k / 2 - k ^ 2 / 16) =
         12 * pR * qR + 8 * pR * kR - 1 := by
     dsimp [k]
     field_simp [hpR.ne']
     nlinarith [hKsq]
+  have hpRone : (1 : ℝ) ≤ pR := by
+    dsimp [pR]
+    exact_mod_cast (Nat.succ_le_of_lt hp)
+  have hqRone : (1 : ℝ) ≤ qR := by
+    dsimp [qR]
+    exact_mod_cast (Nat.succ_le_of_lt hq)
+  have hpq : (1 : ℝ) ≤ pR * qR := by
+    simpa using
+      (mul_le_mul hpRone hqRone (by norm_num : (0 : ℝ) ≤ 1) hpR.le)
+  have hpk : 0 < pR * kR := mul_pos hpR hkR
   have hDiff : 0 < qR / pR + k / 2 - k ^ 2 / 16 := by
     have hRight : 0 < 12 * pR * qR + 8 * pR * kR - 1 := by
-      nlinarith [mul_pos hpR hqR, mul_pos hpR hkR]
+      nlinarith [hpq, hpk]
     have hLeft := hDiffNum
     have hPos : 0 < 16 * pR ^ 2 := by positivity
     by_contra hbad
@@ -3782,9 +3801,16 @@ private theorem weightedRun_phi_gt_of_u4_entry_scale
   have hScaleMul :
       (4 * r * e) * e ≤ A ^ 2 * e :=
     mul_le_mul_of_nonneg_right hScale' (le_of_lt he0)
+  have hLeftSq :
+      (2 * e * Real.sqrt r) ^ 2 = 4 * e ^ 2 * r := by
+    rw [mul_pow, Real.sq_sqrt (le_of_lt hrpos)]
+    ring
+  have hRightSq :
+      (A * Real.sqrt e) ^ 2 = A ^ 2 * e := by
+    rw [mul_pow, Real.sq_sqrt (le_of_lt he0)]
   have hSq :
       (2 * e * Real.sqrt r) ^ 2 ≤ (A * Real.sqrt e) ^ 2 := by
-    rw [mul_pow, Real.sq_sqrt (le_of_lt hrpos), Real.sq_sqrt he0]
+    rw [hLeftSq, hRightSq]
     nlinarith [hScaleMul]
   have hAProd : 2 * e * Real.sqrt r ≤ A * Real.sqrt e := by
     by_contra hbad
@@ -3964,15 +3990,15 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
           obtain ⟨u4s, v4s, v5s, hu4s, hv4s, hv5s,
               hdimsS, hRawS, hV4S, hV5S⟩ :=
             step_branch_splitCoordinates n 10 PP L0 (P.leftNodes 0) w0 hPPBranch
+          obtain ⟨v5, hV5, hRaw, hHeadEq, hBound⟩ :=
+            step_branch_R_le n 10 PP (P.leftNodes 0) L0 w0 hPPBranch
           have hu4eq : u4s = u4of n (postStrip n PP) := by omega
           have hu4 : 0 < u4of n (postStrip n PP) := by
             rw [← hu4eq]
             exact hu4s
-          obtain ⟨v5, hV5, hRaw, hHeadEq, hBound⟩ :=
-            step_branch_R_le n 10 PP L0 (P.leftNodes 0) w0 hPPBranch
           obtain ⟨theta, htheta0, htheta1, hgid, hEpsChild⟩ :=
             rightStart_offsetBounds n hn (postStrip n PP) hPPInv2 hpPP2
-              (by omega) (u4of n (postStrip n PP)) v5 hu4 hV5
+              (by omega) (u4of n (postStrip n PP)) v5 hRaw hV5
           have hgidN : gOf n N = eps1 n N - 1 - theta := by
             rw [← hLeftEnd, hHeadEq]
             exact hgid
