@@ -5,20 +5,20 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
-/-- A wider canonical small-index cutoff, using the t/4000 endpoint scale. -/
+/-- A wider canonical small-index cutoff, using the t/3700 endpoint scale. -/
 noncomputable def rootLoopCanonicalXWide (t : ℝ) : ℕ :=
   Nat.ceil (max (Real.sqrt t) (t / 10000))
 
 /--
 For t at least 5000 squared, the canonical wide cutoff satisfies the
-small-index lower-bound scale conditions and the endpoint bound X ≤ t/4000.
+small-index lower-bound scale conditions and the endpoint bound X ≤ t/3700.
 -/
 theorem rootLoopCanonicalXWide_spec (t : ℝ)
     (htLarge : 25000000 ≤ t) :
     256 ≤ rootLoopCanonicalXWide t ∧
       (1 / 10000 : ℝ) * t ≤ (rootLoopCanonicalXWide t : ℝ) ∧
       t ≤ (rootLoopCanonicalXWide t : ℝ) ^ 2 ∧
-      (rootLoopCanonicalXWide t : ℝ) ≤ t / 4000 := by
+      (rootLoopCanonicalXWide t : ℝ) ≤ t / 3700 := by
   let X : ℕ := rootLoopCanonicalXWide t
   have ht : 0 < t := by linarith
   have htLargeR : (25000000 : ℝ) ≤ t := by exact_mod_cast htLarge
@@ -60,14 +60,14 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
     · rw [div_pow]
       apply (le_div_iff₀ (by positivity : (0 : ℝ) < (5000 : ℝ) ^ 2)).2
       nlinarith [hmul]
-  have hlinear : t / 5000 + 1 ≤ t / 4000 := by
+  have hlinear : t / 5000 + 1 ≤ t / 3700 := by
     linarith
   have hmaxBound :
-      max (Real.sqrt t) (t / 10000) + 1 ≤ t / 4000 := by
+      max (Real.sqrt t) (t / 10000) + 1 ≤ t / 3700 := by
     have hmax : max (Real.sqrt t) (t / 10000) ≤ t / 5000 :=
       max_le hrootBound (by linarith)
     linarith
-  have hXwide : (X : ℝ) ≤ t / 4000 :=
+  have hXwide : (X : ℝ) ≤ t / 3700 :=
     hceilUp.le.trans hmaxBound
   exact ⟨by exact_mod_cast hX256R, hXt, hXsq, hXwide⟩
 
@@ -77,7 +77,7 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
 s+1, which is needed by the wide spine entry estimate. -/
 theorem rootLoopCanonicalXWide_plus_one_spec (t : ℝ)
     (htLarge : 25000000 ≤ t) :
-    (rootLoopCanonicalXWide t : ℝ) + 1 ≤ t / 4000 := by
+    (rootLoopCanonicalXWide t : ℝ) + 1 ≤ t / 3700 := by
   have ht : 0 < t := by linarith
   have htLargeR : (25000000 : ℝ) ≤ t := by exact_mod_cast htLarge
   have hrootBound : Real.sqrt t ≤ t / 5000 := by
@@ -100,45 +100,45 @@ theorem rootLoopCanonicalXWide_plus_one_spec (t : ℝ)
         max (Real.sqrt t) (t / 10000) + 1 := by
     unfold rootLoopCanonicalXWide
     exact Nat.ceil_lt_add_one (by positivity)
-  have hroom : t / 5000 + 2 ≤ t / 4000 := by
+  have hroom : t / 5000 + 2 ≤ t / 3700 := by
     linarith
   have hsum :
-      (rootLoopCanonicalXWide t : ℝ) + 1 < t / 4000 := by
+      (rootLoopCanonicalXWide t : ℝ) + 1 < t / 3700 := by
     calc
       (rootLoopCanonicalXWide t : ℝ) + 1 <
           max (Real.sqrt t) (t / 10000) + 2 := by linarith [hceil]
       _ ≤ t / 5000 + 2 := by linarith [hmax]
-      _ ≤ t / 4000 := hroom
+      _ ≤ t / 3700 := hroom
   exact hsum.le
 
 
 /--
-The simultaneous square-root and t/4000 scale constraints force t to
-exceed 4000 squared. This is the key numerical threshold for the wide
+The simultaneous square-root and t/3700 scale constraints force t to
+exceed 3700 squared. This is the key numerical threshold for the wide
 canonical interval.
 -/
-theorem wideScale_t_ge_16000000 (X : ℕ) (t : ℝ)
+theorem wideScale_t_ge_13690000 (X : ℕ) (t : ℝ)
     (ht : 0 < t)
     (hXt2 : t ≤ (X : ℝ) ^ 2)
-    (hXsmall : (X : ℝ) ≤ t / 4000) :
-    16000000 ≤ t := by
+    (hXsmall : (X : ℝ) ≤ t / 3700) :
+    13690000 ≤ t := by
   have hXnonneg : (0 : ℝ) ≤ (X : ℝ) := Nat.cast_nonneg _
-  have hXsq : (X : ℝ) ^ 2 ≤ (t / 4000) ^ 2 :=
+  have hXsq : (X : ℝ) ^ 2 ≤ (t / 3700) ^ 2 :=
     pow_le_pow_left₀ hXnonneg hXsmall 2
-  have hquot : t ≤ (t / 4000) ^ 2 := hXt2.trans hXsq
-  have hprod : t * (4000 : ℝ) ^ 2 ≤ t * t := by
-    have hexp : (t / 4000) ^ 2 = t * t / (4000 : ℝ) ^ 2 := by ring
+  have hquot : t ≤ (t / 3700) ^ 2 := hXt2.trans hXsq
+  have hprod : t * (3700 : ℝ) ^ 2 ≤ t * t := by
+    have hexp : (t / 3700) ^ 2 = t * t / (3700 : ℝ) ^ 2 := by ring
     rw [hexp] at hquot
-    exact (le_div_iff₀ (by positivity : (0 : ℝ) < (4000 : ℝ) ^ 2)).1 hquot
-  have hK : (4000 : ℝ) ^ 2 ≤ t :=
+    exact (le_div_iff₀ (by positivity : (0 : ℝ) < (3700 : ℝ) ^ 2)).1 hquot
+  have hK : (3700 : ℝ) ^ 2 ≤ t :=
     le_of_mul_le_mul_left hprod ht
-  have hsq : (4000 : ℝ) ^ 2 = 16000000 := by norm_num
+  have hsq : (3700 : ℝ) ^ 2 = 13690000 := by norm_num
   rw [hsq] at hK
   exact hK
 
 /--
 The wider endpoint window still forces the real loop's next candidate
-past X. The scale conditions imply t ≥ 4000², giving enough room for
+past X. The scale conditions imply t ≥ 3700², giving enough room for
 the square-root stopping test.
 -/
 theorem rootCut_of_smallScaleWide
@@ -146,10 +146,10 @@ theorem rootCut_of_smallScaleWide
     (hn : (n : ℝ) = t ^ 3)
     (ht : 0 < t)
     (hXt2 : t ≤ (X : ℝ) ^ 2)
-    (hXsmall : (X : ℝ) ≤ t / 4000)
+    (hXsmall : (X : ℝ) ≤ t / 3700)
     (hxmin : (xmin : ℝ) ≤ 2 * t) :
     xmin < Nat.sqrt (n / (X + 1)) := by
-  have htLarge := wideScale_t_ge_16000000 X t ht hXt2 hXsmall
+  have htLarge := wideScale_t_ge_13690000 X t ht hXt2 hXsmall
   have hminPlus : (xmin : ℝ) + 1 ≤ 3 * t := by
     have ht1 : (1 : ℝ) ≤ t := by linarith
     linarith
@@ -194,9 +194,9 @@ theorem rootLoopLastRoot_ge_X_of_smallScaleWide
     (hn : (n : ℝ) = t ^ 3)
     (ht : 0 < t)
     (hXt2 : t ≤ (X : ℝ) ^ 2)
-    (hXsmall : (X : ℝ) ≤ t / 4000) :
+    (hXsmall : (X : ℝ) ≤ t / 3700) :
     X ≤ rootLoopLastRoot n (rootLoopXMin n) := by
-  have htLarge := wideScale_t_ge_16000000 X t ht hXt2 hXsmall
+  have htLarge := wideScale_t_ge_13690000 X t ht hXt2 hXsmall
   have hXmin : (rootLoopXMin n : ℝ) ≤ 2 * t :=
     rootLoopXMin_le_two_t n t hn (by linarith : 4 ≤ t)
   have hXcut := rootCut_of_smallScaleWide n X (rootLoopXMin n)
