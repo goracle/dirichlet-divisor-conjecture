@@ -102,5 +102,29 @@ theorem lam_ge_forty_cross (n : ℕ) (m o D t : ℝ) (hm : 0 < m) (ho : 0 < o) (
   have h1 := mul_lt_mul_of_pos_right hc' hσm
   nlinarith [h1, hmain, hsm]
 
+
+/-- At a crossing endpoint the wider index range still gives a useful
+uniform lower bound: m ≤ t/4000 implies Λ ≥ 23. -/
+theorem lam_ge_23_cross (n : ℕ) (m o D t : ℝ) (hm : 0 < m) (ho : 0 < o)
+    (hD : 0 < D) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
+    (hmo : 50 ≤ m * o) (hDt : D ≤ 62 / 100 * t)
+    (hmt : m ≤ 1 / 4000 * t) : 23 ≤ LamOf n m o D := by
+  have hσ : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
+  have hσ2 : Real.sqrt t * Real.sqrt t = t := Real.mul_self_sqrt ht.le
+  have hσm : 0 < Real.sqrt m := Real.sqrt_pos.2 hm
+  have hmt' : m ≤ t / 4000 := by nlinarith
+  have hsm : Real.sqrt m ≤ 1 / 60 * Real.sqrt t := by
+    apply Real.sqrt_le_iff.2
+    refine ⟨by positivity, ?_⟩
+    nlinarith [hmt', hσ2]
+  have hmain := lam_lower_cross n m o D t hm ho hD ht ht3 hmo hDt
+  by_contra hc
+  have hc' : LamOf n m o D < 23 := not_le.1 hc
+  have h1 := mul_lt_mul_of_pos_right hc' hσm
+  have h2 := mul_le_mul_of_nonneg_left hsm (by norm_num : (0 : ℝ) ≤ 23)
+  have h3 : (23 / 60 : ℝ) * Real.sqrt t < 2 / 5 * Real.sqrt t := by
+    nlinarith [hσ]
+  nlinarith [hmain, h1, h2, h3]
+
 end Sladkey
 end DirichletDivisor
