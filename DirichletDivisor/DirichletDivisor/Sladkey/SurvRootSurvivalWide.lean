@@ -12,7 +12,7 @@ theorem root_branch_survival_wide
     (n C : ℕ) (hC : C = 10) (hn : 0 < n) (N0 : Node)
     (hR : RootDataWide n N0)
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc : c ≤ 1 / 4000)
+    (hc : c ≤ 1 / 3700)
     (hmEnd : (N0.F.m : ℝ) ≤ c * t)
     (hDEnd : (N0.F.D : ℝ) ≤ 9 * c * t) :
     ∃ (w : ℕ) (L R : Node), step n C N0 = .branch w L R := by
