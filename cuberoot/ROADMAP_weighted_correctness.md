@@ -2027,3 +2027,25 @@ no new Lean theorem has been claimed or added in this investigation.
   it. The next WP1 step is to replace the zero-length-head HKA dependency
   with a direct asymmetric endpoint-corner argument, or prove a genuinely
   stronger fire-plus-ancestry estimate.
+
+### WP1: the zero-length-head depth premise is FALSE; interface replaced (pending rebuild, 2026-12-03)
+
+- Exact-integer runs of `weighted_sladkey.py` (n = 1e12 … 1e17) at branch nodes that are
+  `child2` of a branch parent with `FireCol` show `p^3/n` up to ≈ 0.04 (`p ≈ 0.34 t`), so the
+  `p_head ≤ t/10` premise is unattainable, and the Lean depth field `3 < (4/5)·√√(pn)/p`
+  fails at index 0 for ≈ 40 % of those nodes (5069 / 12344 at n = 1e17). The K field
+  (`2/5`) and `UpperOK` hold at every one. `FireRow` never fires at left-child branch heads.
+- Index 0 of the depth/K fields is used only by the final no-second-strip step
+  (`hAp`/`hRhoP` in `weightedRegionSpec_branch_eq_children_of_spines_of_fireBounds`);
+  `left_spine_one_strip` never uses j = 0 and `UpperOK` comes from `OffInv` + `BoxAt'`.
+- Change (`WeightedTopRunBridgeWide.lean` only): `WeightedRunSelectedSpineData.leftHKA/rightHKA`
+  are now `(old HKA) ∨ (leftLength = 0 ∧ n < (postStrip n N).H 1 (postStrip n N).h)`
+  (mirror for the right). The wide induction consumes the corner conclusion directly and
+  always uses `weightedRegionSpec_branch_eq_children_of_shifted_tangent` (the `hAny` split
+  is gone). `…_conditional` now takes `hLeftZeroTop` / `hRightZeroRight` instead of the
+  `t/10` premises; the dead private K/depth lemmas were deleted.
+- **WP1's remaining obligation is now a TRUE statement:** for a non-root zero-length head that
+  is a child of its parent, `FireCol n N → n < (postStrip n N).H 1 (postStrip n N).h`
+  (empirically 0 failures at branch nodes). Proof idea: use the right-child entry
+  `g = eps1 − 1 − θ > eps1 − 2` plus `p^3 ≤ c·n` (c ≈ 0.05 empirically; threshold ≈ 1/16–1/25,
+  tight) instead of `3 + j` depth. Not yet proved; not yet built.
