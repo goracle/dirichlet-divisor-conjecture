@@ -89,7 +89,7 @@ scale estimate.
 theorem rootLoop_head_rootDataWide
     (n s : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 1562500000000 ≤ t)
+    (ht220 : 220 ≤ t)
     (hs : 1 ≤ s)
     (hsHead : s ≤ rootLoopHeadLimit t)
     (hsPosW : 0 < rootLoopW n s)
@@ -99,19 +99,18 @@ theorem rootLoop_head_rootDataWide
         (rootLoopC1 n s) (rootLoopC2 n s)) := by
   have ht : 0 < t := by linarith
   have hn16 : 16 ≤ n := by
-    have hpow : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
-      pow_le_pow_left₀ (by norm_num) (by linarith [htLarge]) 3
+    have hpow : (220 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) (by linarith [ht220]) 3
     have hpowN : (16 : ℝ) ≤ (n : ℝ) := by
       rw [hn]
       nlinarith [hpow]
     exact_mod_cast hpowN
-  have hHeadSpec := rootLoopHeadLimit_spec t (by linarith [htLarge])
+  have hHeadSpec := rootLoopHeadLimit_spec t ht220
   let Rhead : ℕ := rootLoopHeadLimit t
   have hsHeadR : s ≤ Rhead := by
     simpa [Rhead] using hsHead
   have hHeadEmitted : Rhead ≤ rootLoopLastRoot n (rootLoopXMin n) :=
-    rootLoop_head_range_emitted n Rhead t hn
-      (by linarith [htLarge])
+    rootLoop_head_range_emitted n Rhead t hn ht220
       (by simpa [Rhead] using hHeadSpec.2.1)
   have hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n) :=
     hsHeadR.trans hHeadEmitted
@@ -127,7 +126,7 @@ theorem rootLoop_head_rootDataWide
     unfold rootLoopX2
     have hsize := (root_size n s hs hsn).2
     omega
-  have htwenty : 20000 ≤ t := by linarith [htLarge]
+  have htwenty : 220 ≤ t := exact ht220
   refine ⟨s, rootLoopW n s, rootLoopH n s,
     rootLoopC1 n s, rootLoopC2 n s,
     rootLoopY5 n s, rootLoopX2 n s, rootLoopY2 n s, t,
@@ -157,7 +156,7 @@ noncomputable def rootLoop_head_weightedRunNodeData
   obtain ⟨hs0, hw, hh⟩ := Finset.mem_filter.mp hs
   have hsI := Finset.mem_Icc.mp hs0
   exact weightedRunNodeData_of_rootDataWide n 10 _
-    (rootLoop_head_rootDataWide n s t hn htLarge
+    (rootLoop_head_rootDataWide n s t hn (by linarith [htLarge])
       hsI.1 hsI.2 hw hh)
 
 /--
@@ -192,7 +191,7 @@ theorem rootLoop_head_determinant_bound
     intro s hs
     obtain ⟨hs0, hw, hh⟩ := Finset.mem_filter.mp hs
     have hsI := Finset.mem_Icc.mp hs0
-    exact rootLoop_head_rootDataWide n s t hn htLarge hsI.1 hsI.2 hw hh
+    exact rootLoop_head_rootDataWide n s t hn (by linarith [htLarge]) hsI.1 hsI.2 hw hh
   have hDL :=
     hDL_of_roots_wide n 10 rfl root
       (fun s => mkRoot_F s (rootLoopW n s) (rootLoopH n s)

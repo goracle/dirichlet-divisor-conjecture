@@ -4,16 +4,15 @@ set_option linter.style.whitespace false
 
 /-!
 Wide root-start interface for TreeSpan3.  The old narrow root data and tree
-interface remain untouched.  The explicit t ≥ 20000 bound supplies both the
-t ≥ 1000 condition in the wide right-lineage start and the exceptional small-s
-prefix bound in DLSpine.
+interface remain untouched.  The explicit t ≥ 220 bound supplies the square-root rounding margin in the
+wide right-lineage start and the lower bound needed by the small-s root HKA estimate.
 -/
 
 namespace DirichletDivisor
 namespace Sladkey
 
 def RootDataWide (n : ℕ) (N0 : Node) : Prop :=
-  ∃ (s w0 h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ), 1 ≤ s ∧ 20000 ≤ t ∧
+  ∃ (s w0 h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ), 1 ≤ s ∧ 220 ≤ t ∧
     (n : ℝ) = t ^ 3 ∧ (s : ℝ) + 1 ≤ t / 10 ∧
     X2 = Nat.sqrt (n / s) ∧ 0 < X2 ∧ Y2 = n / X2 ∧
     Y5 = n / (Nat.sqrt (n / (s + 1)) + 1) ∧
@@ -90,7 +89,7 @@ theorem rightHead_gw_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
     have hq0 : 0 < (N 0).F.q := by rw [h0', mkRoot_q]; omega
     have hw0' : 1 ≤ (N 0).w := by rw [h0']; exact hw0
     have hresult := rootStart_gw_le'_wide n C hn6 s wr h c1 c2 Y5 X2 Y2 t
-      hs1 (by linarith : 6 ≤ t) (by linarith : 1000 ≤ t) ht3
+      hs1 (by linarith : 6 ≤ t) (by linarith : 220 ≤ t) ht3
       (by linarith : (s : ℝ) ≤ t / 10) hX2 hX2pos hY2 hY5 hC1 hC2 hW
       hw0 N L w M h0' hI0 hp0 hq0 hw0' hs hh
     intro j hj1 hj
@@ -353,7 +352,7 @@ theorem rootDataWide_n_ge (n : ℕ) (R0 : Node) (hR : RootDataWide n R0) :
     1000000 ≤ n := by
   obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, hs1, ht, ht3, hst,
     hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hR
-  have ht' : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+  have ht' : (220 : ℝ) ^ 3 ≤ t ^ 3 :=
     pow_le_pow_left₀ (by norm_num) ht 3
   have hnR : (1000000 : ℝ) ≤ (n : ℝ) := by rw [ht3]; norm_num at ht'; linarith
   exact_mod_cast hnR

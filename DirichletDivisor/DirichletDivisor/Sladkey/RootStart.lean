@@ -52,7 +52,7 @@ theorem Phi_ge_K (n q K : ℕ) (hq : 0 < q) (e : ℝ) (he : 0 ≤ e) :
   linarith [h1]
 
 theorem rootStart_data_wide (n s w h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
-    (ht1000 : 1000 ≤ t)
+    (ht220 : 220 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) ≤ t / 10)
     (hX2 : X2 = Nat.sqrt (n / s)) (hX2pos : 0 < X2) (hY2 : Y2 = n / X2)
     (hC1 : c1 = (s + 1) * (Nat.sqrt (n / (s + 1)) + 1) + Y5)
@@ -147,7 +147,9 @@ theorem rootStart_data_wide (n s w h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ) (hs1 : 1 �
     nlinarith [hXnn, hX25]
   have hratio : σ / (X2 : ℝ) ≤ 1002 / 1000 := by
     rw [div_le_iff₀ hX2R]
-    linarith [hb.2, hσ3, ht1000]
+    have hX2big : (500 : ℝ) ≤ (X2 : ℝ) := by
+      linarith [hb.2, hσ3, ht220]
+    linarith [hb.2, hX2big]
   have he0hi : Xof n s ^ 2 * (eps2 n (mkRoot s w h c1 c2) - 1) ≤ 1002 / 1000 * δ ^ 2 := by
     have h1 : Xof n s ^ 2 * (eps2 n (mkRoot s w h c1 c2) - 1) ≤
         Xof n s ^ 2 * ((s : ℝ) * δ ^ 2 / (X2 : ℝ)) :=

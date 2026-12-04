@@ -30,15 +30,15 @@ namespace Sladkey
 theorem weightedRunCertificate_of_rootDataWide
     (n : ℕ) (N : Node) (hn : 0 < n) (hRoot : RootDataWide n N) :
     WeightedRunCertificate n 10 (Nat.sqrt n) N := by
-  obtain ⟨t, ht20000, ht3⟩ : ∃ t : ℝ, (20000 : ℝ) ≤ t ∧ (n : ℝ) = t ^ 3 := by
-    obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, _hs, ht20000, ht3, _⟩ := hRoot
-    exact ⟨t, ht20000, ht3⟩
+  obtain ⟨t, ht220, ht3⟩ : ∃ t : ℝ, (220 : ℝ) ≤ t ∧ (n : ℝ) = t ^ 3 := by
+    obtain ⟨s, w0, h, c1, c2, Y5, X2, Y2, t, _hs, ht220, ht3, _⟩ := hRoot
+    exact ⟨t, ht220, ht3⟩
   have ht : 0 < t := by linarith
-  have hCube : (20000 : ℝ) ^ 3 ≤ (n : ℝ) := by
+  have hCube : (220 : ℝ) ^ 3 ≤ (n : ℝ) := by
     rw [ht3]
-    exact pow_le_pow_left₀ (by norm_num) ht20000 3
+    exact pow_le_pow_left₀ (by norm_num) ht220 3
   have hn6 : 1000000 ≤ n := by
-    have h8 : (1000000 : ℝ) ≤ (20000 : ℝ) ^ 3 := by norm_num
+    have h8 : (1000000 : ℝ) ≤ (220 : ℝ) ^ 3 := by norm_num
     have hnR : (1000000 : ℝ) ≤ (n : ℝ) := le_trans h8 hCube
     exact_mod_cast hnR
   exact weightedRunCertificate_of_rootDataWide_boxSpineData n N hn hRoot
@@ -51,7 +51,7 @@ theorem weightedRunCertificate_of_rootDataWide
 head roots use WP1; non-empty tail roots use WP2. -/
 theorem rootLoop_weightedRun_eq_regionSpec
     (n s : ℕ) (t : ℝ) (hn : (n : ℝ) = t ^ 3)
-    (htLarge : (1562500000000 : ℝ) ≤ t)
+    (ht220 : (220 : ℝ) ≤ t)
     (hs : 1 ≤ s)
     (hsR : s ≤ rootLoopLastRoot n (rootLoopXMin n)) :
     weightedRun n 10 (Nat.sqrt n)
@@ -67,7 +67,7 @@ theorem rootLoop_weightedRun_eq_regionSpec
   by_cases hW : 0 < rootLoopW n s
   · by_cases hH : 0 < rootLoopH n s
     · by_cases hHead : s ≤ rootLoopHeadLimit t
-      · have hRoot := rootLoop_head_rootDataWide n s t hn htLarge hs hHead hW hH
+      · have hRoot := rootLoop_head_rootDataWide n s t hn ht220 hs hHead hW hH
         exact weightedRun_eq_regionSpec_of_certificate n 10 (Nat.sqrt n) _
           (weightedRunCertificate_of_rootDataWide n _ hn0 hRoot)
       · have hlt : rootLoopHeadLimit t < s := lt_of_not_ge hHead
@@ -84,10 +84,10 @@ theorem rootLoop_weightedRun_eq_regionSpec
     have hW0 : rootLoopW n s = 0 := by omega
     exact Or.inl hW0
 
-/-- WP4: the reachable-state top-step identity for `n = t^3`, `t ≥ 1562500000000`. -/
+/-- WP4: the reachable-state top-step identity for `n = t^3`, `t ≥ 220`. -/
 theorem weightedTop_hstep
     (n : ℕ) (t : ℝ) (hn : (n : ℝ) = t ^ 3)
-    (htLarge : (1562500000000 : ℝ) ≤ t) :
+    (ht220 : (220 : ℝ) ≤ t) :
     ∀ a2 x2 y2 c2, WeightedTopSquareRootState n a2 x2 y2 c2 →
       weightedTopStepExact n
         (min (ceilCubeRoot (2 * n)) (Nat.sqrt n)) 10 a2 x2 y2 c2 := by
@@ -123,7 +123,7 @@ theorem weightedTop_hstep
     have hxMinRL : xMin = rootLoopXMin n := hxMinDef.trans rfl
     rw [hxMinRL] at hlast
     have hExact :=
-      rootLoop_weightedRun_eq_regionSpec n a2 t hn htLarge ha1 hlast
+      rootLoop_weightedRun_eq_regionSpec n a2 t hn ht220 ha1 hlast
     exact weightedTopStepExact_of_defaultCutoff_runEq n xMin 10 a2 x2 y2 c2
       (Nat.sqrt (n / (a2 + 1)))
       (n / Nat.sqrt (n / (a2 + 1)))
@@ -142,38 +142,38 @@ theorem weightedTop_hstep
     unfold weightedTopStepExact
     simp only [if_pos hstop]
 
-/-- The cube root `t = n^(1/3)` of `n ≥ N₀` satisfies `n = t^3` and `t ≥ 1562500000000`. -/
+/-- The cube root `t = n^(1/3)` of `n ≥ N₀` satisfies `n = t^3` and `t ≥ 220`. -/
 theorem exists_cubeRoot_large
-    (n : ℕ) (hn : (1562500000000 : ℕ) ^ 3 ≤ n) :
-    ∃ t : ℝ, (n : ℝ) = t ^ 3 ∧ (1562500000000 : ℝ) ≤ t := by
+    (n : ℕ) (hn : (220 : ℕ) ^ 3 ≤ n) :
+    ∃ t : ℝ, (n : ℝ) = t ^ 3 ∧ (220 : ℝ) ≤ t := by
   have hn0 : 0 < n := by
-    have h : 0 < (1562500000000 : ℕ) ^ 3 := by positivity
+    have h : 0 < (220 : ℕ) ^ 3 := by positivity
     omega
   have hnR : 0 < (n : ℝ) := by exact_mod_cast hn0
   refine ⟨(n : ℝ) ^ ((3 : ℝ)⁻¹), ?_, ?_⟩
   · have htCube : ((n : ℝ) ^ ((3 : ℝ)⁻¹)) ^ 3 = (n : ℝ) :=
       Real.rpow_inv_natCast_pow (n := 3) (by positivity) (by norm_num)
     exact htCube.symm
-  · have hCubeRN : (1562500000000 : ℝ) ^ (3 : ℕ) ≤ (n : ℝ) := by
+  · have hCubeRN : (220 : ℝ) ^ (3 : ℕ) ≤ (n : ℝ) := by
       exact_mod_cast hn
     have h3cast : ((3 : ℕ) : ℝ) = (3 : ℝ) := by norm_num
-    have hCubeR : (1562500000000 : ℝ) ^ (3 : ℝ) ≤ (n : ℝ) := by
+    have hCubeR : (220 : ℝ) ^ (3 : ℝ) ≤ (n : ℝ) := by
       rw [← h3cast, Real.rpow_natCast]
       exact hCubeRN
     rw [Real.le_rpow_inv_iff_of_pos
-      (by norm_num : (0 : ℝ) ≤ 1562500000000)
+      (by norm_num : (0 : ℝ) ≤ 220)
       hnR.le
       (by norm_num : (0 : ℝ) < (3 : ℝ))]
     exact hCubeR
 
-/-- **WP5.** Correctness of the default weighted evaluator for `n ≥ N₀ = 1562500000000^3`.
+/-- **WP5.** Correctness of the default weighted evaluator for `n ≥ N₀ = 220^3`.
 Scope: `n ≥ N₀` only (N₀ is forced by `rootLoop_head_rootDataWide`).  Index convention:
 `weightedDivisorTarget n = Σ_{m ≤ n} d(m) (n + 1 - m)` (OEIS A078567). -/
 theorem weightedEvaluateDefault_correct
-    (n : ℕ) (hn : (1562500000000 : ℕ) ^ 3 ≤ n) :
+    (n : ℕ) (hn : (220 : ℕ) ^ 3 ≤ n) :
     (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n := by
   have hn0 : 0 < n := by
-    have h : 0 < (1562500000000 : ℕ) ^ 3 := by positivity
+    have h : 0 < (220 : ℕ) ^ 3 := by positivity
     omega
   obtain ⟨t, hnCube, htLarge⟩ := exists_cubeRoot_large n hn
   exact weightedEvaluateDefault_eq_weightedDivisorTarget_of_stateStepExact n hn0

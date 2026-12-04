@@ -17,12 +17,12 @@ The reason is that the loop cutoff is at most 2t, while
 -/
 theorem rootLoop_head_range_emitted
     (n X : ℕ) (t : ℝ)
-    (hn : (n : ℝ) = t ^ 3) (ht800 : 800 ≤ t)
+    (hn : (n : ℝ) = t ^ 3) (ht220 : 220 ≤ t)
     (hXplus : (X : ℝ) + 1 ≤ t / 10) :
     X ≤ rootLoopLastRoot n (rootLoopXMin n) := by
   have ht : 0 < t := by linarith
   have hxmin : (rootLoopXMin n : ℝ) ≤ 2 * t :=
-    rootLoopXMin_le_two_t n t hn ht800
+    rootLoopXMin_le_two_t n t hn (by linarith [ht220] : 4 ≤ t)
   have hxminplus : ((rootLoopXMin n : ℝ) + 1) ≤ 3 * t := by
     linarith
   have hxminsquare :
@@ -53,9 +53,9 @@ theorem rootLoop_head_range_emitted
     have hroot := Nat.le_sqrt'.2 hdiv
     omega
   have hn9 : 9 ≤ n := by
-    have h800 : (800 : ℝ) ^ 3 ≤ t ^ 3 :=
-      pow_le_pow_left₀ (by norm_num) ht800 3
-    have hn9R : (9 : ℝ) ≤ (n : ℝ) := by rw [hn]; nlinarith [h800]
+    have h220 : (220 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht220 3
+    have hn9R : (9 : ℝ) ≤ (n : ℝ) := by rw [hn]; nlinarith [h220]
     exact_mod_cast hn9R
   exact rootLoop_prefix_of_stop n (rootLoopXMin n)
     (rootLoopLastRoot n (rootLoopXMin n)) X hn9

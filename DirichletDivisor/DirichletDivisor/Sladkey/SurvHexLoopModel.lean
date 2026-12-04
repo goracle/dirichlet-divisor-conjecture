@@ -47,21 +47,21 @@ theorem ceilCubeRoot_le_of_cube (m k : ℕ) (h : m ≤ k ^ 3) :
 noncomputable def rootLoopXMin (n : ℕ) : ℕ :=
   min (ceilCubeRoot (2 * n)) (Nat.sqrt n)
 
-/-- For the scale used in the lower-bound theorem, the code's cutoff is at most `2t`. -/
+/-- For every `t ≥ 4`, the code's cube-root cutoff is at most `2t`. -/
 theorem rootLoopXMin_le_two_t (n : ℕ) (t : ℝ)
-    (hn : (n : ℝ) = t ^ 3) (ht800 : 800 ≤ t) :
+    (hn : (n : ℝ) = t ^ 3) (ht4 : 4 ≤ t) :
     (rootLoopXMin n : ℝ) ≤ 2 * t := by
   have ht : 0 < t := by linarith
   have hceil_low : t ≤ (Nat.ceil t : ℝ) := Nat.le_ceil t
-  have hceil800 : (800 : ℝ) ≤ (Nat.ceil t : ℝ) := le_trans ht800 hceil_low
-  have hceil_nat : 800 ≤ Nat.ceil t := by exact_mod_cast hceil800
+  have hceil4 : (4 : ℝ) ≤ (Nat.ceil t : ℝ) := le_trans ht4 hceil_low
+  have hceil_nat : 4 ≤ Nat.ceil t := by exact_mod_cast hceil4
   have hceil_pos : 1 ≤ Nat.ceil t := by omega
   let k : ℕ := 2 * (Nat.ceil t - 1)
   have hkc : (k : ℝ) = 2 * ((Nat.ceil t : ℝ) - 1) := by
     simp [k, Nat.cast_sub hceil_pos]
   have hklow : (3 / 2 : ℝ) * t ≤ (k : ℝ) := by
     rw [hkc]
-    linarith [ht800, hceil_low]
+    linarith [ht4, hceil_low]
   have hkhi : (k : ℝ) ≤ 2 * t := by
     rw [hkc]
     have hceil_up : (Nat.ceil t : ℝ) < t + 1 := Nat.ceil_lt_add_one ht.le
@@ -174,7 +174,7 @@ theorem rootLoopLastRoot_ge_X_of_smallScale
   have ht800 : 800 ≤ t :=
     (hex_scale_thresholds n X t hn ht hXt2 hXsmall).1
   have hxmin : (rootLoopXMin n : ℝ) ≤ 2 * t :=
-    rootLoopXMin_le_two_t n t hn ht800
+    rootLoopXMin_le_two_t n t hn (by linarith [ht800] : 4 ≤ t)
   have hstop :
       Nat.sqrt (n / (rootLoopLastRoot n (rootLoopXMin n) + 2)) ≤ rootLoopXMin n :=
     rootLoopLastRoot_stop n (rootLoopXMin n)

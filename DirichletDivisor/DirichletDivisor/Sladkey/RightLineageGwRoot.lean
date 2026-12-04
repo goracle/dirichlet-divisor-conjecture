@@ -44,7 +44,7 @@ theorem Rf_ge_066 (n q : ℕ) (hq : 0 < q) (hqn : 1000000 ≤ q * n) (e : ℝ) (
 
 theorem rootStart_lineage_gw_le_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
     (s wr h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
-    (ht1000 : 1000 ≤ t)
+    (ht220 : 220 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) ≤ t / 10)
     (hX2 : X2 = Nat.sqrt (n / s)) (hX2pos : 0 < X2) (hY2 : Y2 = n / X2)
     (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
@@ -73,7 +73,7 @@ theorem rootStart_lineage_gw_le_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
     exact offInv_mkRoot n s wr h c1 c2 X2 Y2 (Nat.sqrt (n / (s + 1)) + 1) Y5 hs1
       (Nat.succ_pos _) hY5 hC1 hX2pos hY2 hC2
   obtain ⟨δ, hδ0, hδ1, he0nn, hX5r, hgwr, he0hir, hμ0r⟩ :=
-    rootStart_data_wide n s wr h c1 c2 Y5 X2 Y2 t hs1 ht ht1000 ht3 hst hX2 hX2pos hY2 hC1 hC2 hW
+    rootStart_data_wide n s wr h c1 c2 Y5 X2 Y2 t hs1 ht ht220 ht3 hst hX2 hX2pos hY2 hC1 hC2 hW
   rw [← h0] at he0nn hX5r hgwr he0hir hμ0r
   have hS := isRightSpine_of_chain n C M N L w hI0 hp0 hq0 hw0 hs
   have hpAll : ∀ j, j ≤ M → 0 < (N j).F.p := by

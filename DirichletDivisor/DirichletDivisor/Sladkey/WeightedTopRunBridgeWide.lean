@@ -529,7 +529,7 @@ private theorem weightedFourthRoot_ge_elevenHalves_wide
 
 theorem mkRoot_weightedHKA_wide
     (n s w h c1 c2 : ℕ) (t : ℝ)
-    (hs : 1 ≤ s) (ht20000 : 20000 ≤ t)
+    (hs : 1 ≤ s) (ht220 : 220 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
     (hst : (s : ℝ) + 1 ≤ t / 10) :
     ((mkRoot s w h c1 c2).F.K : ℝ) ≤
@@ -584,8 +584,8 @@ theorem mkRoot_weightedHKA_wide
       rw [hq]
       exact le_trans (by nlinarith) hZ
     · have hs4 : s ≤ 4 := by omega
-      have hcube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
-        pow_le_pow_left₀ (by norm_num) ht20000 3
+      have hcube : (220 : ℝ) ^ 3 ≤ t ^ 3 :=
+        pow_le_pow_left₀ (by norm_num) ht220 3
       have hnlarge : (25 : ℝ) ^ 4 ≤ (n : ℝ) := by
         rw [ht3]
         norm_num at hcube
@@ -615,8 +615,8 @@ theorem mkRoot_weightedHKA_wide
     · have hsR : (s : ℝ) ≤ 4 := by
         exact_mod_cast (show s ≤ 4 by omega)
       have hZ25 : (25 : ℝ) ≤ Real.sqrt (Real.sqrt ((s : ℝ) * n)) := by
-        have hcube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
-          pow_le_pow_left₀ (by norm_num) ht20000 3
+        have hcube : (220 : ℝ) ^ 3 ≤ t ^ 3 :=
+          pow_le_pow_left₀ (by norm_num) ht220 3
         have hnlarge : (25 : ℝ) ^ 4 ≤ (n : ℝ) := by
           rw [ht3]
           norm_num at hcube
@@ -1104,7 +1104,7 @@ noncomputable def weightedRunNodeData_of_rootDataWide
   let t := Classical.choose h8
   have hData := Classical.choose_spec h8
   rcases hData with
-    ⟨hs, ht20000, ht3, hst, hX2, hX2pos, hY2, hY5,
+    ⟨hs, ht220, ht3, hst, hX2, hX2pos, hY2, hY5,
       hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
   rw [hN]
   let N0 : Node := mkRoot s w h c1 c2
@@ -1158,7 +1158,7 @@ noncomputable def weightedRunNodeData_of_rootDataWide
       (Nat.succ_le_of_lt hInv.hw)).2 hInv.hBox
   have ht : 0 < t := by linarith
   have hHKA := mkRoot_weightedHKA_wide n s w h c1 c2 t
-    hs ht20000 ht3 hst
+    hs ht220 ht3 hst
   have hEpsLeft : eps1 n N0 ≤ 13 / 2 := by
     have h2 : eps1 n N0 ≤ 2 := by
       change eps1 n (mkRoot s w h c1 c2) ≤ 2
@@ -1662,10 +1662,10 @@ theorem weightedRunCertificate_of_rootDataWide_boxSpineData
       (weightedRunSpinePaths_of_ctxWideG n 10 M hL hR)) :
   WeightedRunCertificate n 10 (Nat.sqrt n) N := by
   have hn6 : 1000000 ≤ n := by
-    obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t, hs, ht20000, ht3,
+    obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t, hs, ht220, ht3,
       hst, hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩ := hRoot
-    have htR : (20000 : ℝ) ≤ t := by exact_mod_cast ht20000
-    have htCube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
+    have htR : (220 : ℝ) ≤ t := by exact_mod_cast ht220
+    have htCube : (220 : ℝ) ^ 3 ≤ t ^ 3 :=
       pow_le_pow_left₀ (by norm_num) htR 3
     have hnR : (1000000 : ℝ) ≤ (n : ℝ) := by
       rw [ht3]
@@ -1767,7 +1767,7 @@ exposed as an input. The endpoint case is intentionally not inferred from
 the path's interior-wide field. -/
 theorem weightedRunSpinePaths_rightInteriorCurvature
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
-    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hC : C = 10) (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBoxes : ∀ j, j ≤ P.rightLength →
       BoxAt n (postStrip n (P.rightNodes j)))
     (hWide : ∀ j, 1 ≤ j → j < P.rightLength →
@@ -1956,7 +1956,7 @@ theorem weightedRunSpinePaths_leftHeadCurvature_of_branch
 edge: all earlier edges have an interior-wide right child by construction. -/
 theorem weightedRunSpinePaths_rightInteriorCurvature_of_lastWide
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
-    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hC : C = 10) (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBoxes : ∀ j, j ≤ P.rightLength →
       BoxAt n (postStrip n (P.rightNodes j)))
     (hLast : 1 < P.rightLength →
@@ -1990,7 +1990,7 @@ terminal-edge alternative in the right-spine curvature argument.
 -/
 theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointWide
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
-    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hC : C = 10) (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBoxes : ∀ j, j ≤ P.rightLength →
       BoxAt n (postStrip n (P.rightNodes j)))
     (hEndWide : 11 ≤ (P.rightNodes P.rightLength).h) :
@@ -2010,7 +2010,7 @@ theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointWide
 /-- A fallback endpoint supplies the endpoint-height input for right-spine curvature. -/
 theorem weightedRunSpinePaths_rightInteriorCurvature_of_fallback
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
-    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hC : C = 10) (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBoxes : ∀ j, j ≤ P.rightLength →
       BoxAt n (postStrip n (P.rightNodes j)))
     (hFallback : ∃ r w, step n 10 N = .leaf (.fallback r) w) :
@@ -2035,7 +2035,7 @@ theorem weightedRunSpinePaths_rightInteriorCurvature_of_fallback
 /-- A branching endpoint supplies the endpoint-height input for right-spine curvature. -/
 theorem weightedRunSpinePaths_rightInteriorCurvature_of_endpointBranch
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
-    (hC : C = 10) (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hC : C = 10) (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBoxes : ∀ j, j ≤ P.rightLength →
       BoxAt n (postStrip n (P.rightNodes j)))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
@@ -2067,7 +2067,7 @@ separately from its interior.
 theorem weightedRunSpinePaths_branchEndpointGeometry
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
     (hC : C = 10) (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
     (∀ j, j ≤ P.leftLength →
       BoxAt' n (postStrip n (P.leftNodes j))) ∧
@@ -2130,7 +2130,7 @@ branching left child.
 theorem weightedRunSpinePaths_branchCurvature_of_childBranch
     (n C : ℕ) (N L R : Node) (P : WeightedRunSpinePaths n C N)
     (hC : C = 10) (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k, step n 10 N = .branch k L R)
     (hWideChild : 11 ≤ L.w ∨ 11 ≤ R.h) :
     (N.F.D : ℝ) ≤ (5 / 12 : ℝ) *
@@ -2312,7 +2312,7 @@ left-child curvature theorem, since the head itself is a branch.
 theorem weightedRunSpinePaths_headEntryBounds_of_branch
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
     (hC : C = 10) (hn : 0 < n) (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
     (eps1 n (P.leftNodes 0) ≤ 13 / 2 ∧
       -3 < gOf n (P.leftNodes 0)) ∧
@@ -3069,7 +3069,7 @@ the left HKA assembler in the zero-length case.
 theorem weightedRunSpinePaths_leftHeadQCube_of_branch_of_wideChild
     (n C : ℕ) (N : Node) (P : WeightedRunSpinePaths n C N)
     (hC : C = 10) (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hHeadBox : BoxAt n (postStrip n N))
     (hWide : ∃ k L R, step n 10 N = .branch k L R ∧
       (11 ≤ L.w ∨ 11 ≤ R.h)) :
@@ -3136,7 +3136,7 @@ theorem weightedRunSpinePaths_branchEndpointLeftHKA
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hHeadP : ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
     (hHeadProduct :
@@ -3194,7 +3194,7 @@ theorem weightedRunSpinePaths_branchEndpointLeftHKA_of_wideChild
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hWideChild0 : P.leftLength = 0 →
       ∀ k L R, step n 10 N = .branch k L R →
@@ -3302,7 +3302,7 @@ theorem weightedRunSpinePaths_branchEndpointRightHKA
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hHeadQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
     (hHeadProduct :
@@ -3357,7 +3357,7 @@ theorem weightedRunSpinePaths_branchEndpointRightHKA_of_branch
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hHeadQ : ((P.rightNodes 0).F.q : ℝ) ≤ t / 10000)
     (hHeadProduct :
@@ -3389,7 +3389,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hLeftP : ((P.leftNodes 0).F.p : ℝ) ≤ t / 10000)
     (hLeftProduct :
@@ -3440,7 +3440,7 @@ theorem weightedRunSpinePaths_branchEndpointHKA_of_childSurvival
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hLeftWideChild0 : P.leftLength = 0 →
       ∀ k L R, step n 10 N = .branch k L R →
@@ -3542,7 +3542,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hLeftWideChild0 : P.leftLength = 0 →
       ∀ k L R, step n 10 N = .branch k L R →
@@ -3588,7 +3588,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_of_headEntry
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
     (hLeftWideChild0 : P.leftLength = 0 →
       ∀ k L R, step n 10 N = .branch k L R →
@@ -3861,7 +3861,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
     (t : ℝ) (hC : C = 10) (hn : 0 < n)
     (_ht : 0 < t) (_ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
     WeightedRunSelectedSpineData n C N P := by
   have hEntry :=
@@ -3922,9 +3922,9 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
             ⟨PP, L0, w0, hPP, hPPInv, hPPp, hPPq, hPPD, hPPBox⟩
         · rcases hRoot with
             ⟨s, w0, h, c1, c2, _, _, _, t0,
-              hs, ht20000, ht3root, hst, _, _, _, _, _, _, _, _, _, _, _, hRootNode⟩
+              hs, ht220, ht3root, hst, _, _, _, _, _, _, _, _, _, _, _, hRootNode⟩
           have hRootHKA := mkRoot_weightedHKA_wide n s w0 h c1 c2 t0
-            hs ht20000 ht3root hst
+            hs ht220 ht3root hst
           refine Or.inl ?_
           constructor
           · intro j hj
@@ -4041,10 +4041,10 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
         have hRoot := hRootZero hLeftZero hRightZero
         rcases hRoot with
           ⟨s, w0, h, c1, c2, _, _, _, t,
-            hs, ht20000, ht3, hst, _, _, _, _, _, _, _, _, _, _, _, hN⟩
+            hs, ht220, ht3, hst, _, _, _, _, _, _, _, _, _, _, _, hN⟩
         subst N
         have hHKA := mkRoot_weightedHKA_wide n s w0 h c1 c2 t
-          hs ht20000 ht3 hst
+          hs ht220 ht3 hst
         have hPLeftNode : P.leftNodes 0 =
             mkRoot s w0 h c1 c2 := by
           have h := P.leftNode_eq
@@ -4085,9 +4085,9 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
             ⟨PP, R0, w0, hPP, hPPInv, hPPp, hPPq, hPPD⟩
         · rcases hRoot with
             ⟨s, w0, h, c1, c2, _, _, _, t0,
-              hs, ht20000, ht3root, hst, _, _, _, _, _, _, _, _, _, _, _, hRootNode⟩
+              hs, ht220, ht3root, hst, _, _, _, _, _, _, _, _, _, _, _, hRootNode⟩
           have hRootHKA := mkRoot_weightedHKA_wide n s w0 h c1 c2 t0
-            hs ht20000 ht3root hst
+            hs ht220 ht3root hst
           refine Or.inl ?_
           constructor
           · intro j hj
@@ -4193,11 +4193,11 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
         have hRoot := hRootZero hLeftZero hRightZero
         rcases hRoot with
           ⟨s, w0, h, c1, c2, Y5, X2, Y2, t,
-            hs, ht20000, ht3, hst, hX2, hX2pos, hY2, hY5,
+            hs, ht220, ht3, hst, hX2, hX2pos, hY2, hY5,
             hC1, hC2, hW, hH, hw0, hh0, hsn, hN⟩
         subst N
         have hHKA := mkRoot_weightedHKA_wide n s w0 h c1 c2 t
-          hs ht20000 ht3 hst
+          hs ht220 ht3 hst
         have hPRightNode : P.rightNodes 0 =
             mkRoot s w0 h c1 c2 := by
           have h := P.rightNode_eq

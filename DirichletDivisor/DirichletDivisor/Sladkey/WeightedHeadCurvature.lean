@@ -284,7 +284,7 @@ theorem right_head_curvature_of_right_parent
     (hPPinv : OffInv n PP) (hpp : 0 < PP.F.p) (hqpp : 0 < PP.F.q)
     (hBoxP : BoxAt n (postStrip n P))
     (hR11 : 11 ≤ R.h)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ)) :
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ)) :
     (P.F.D : ℝ) ≤ (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (P.F.D : ℝ)) := by
   have hn6 : 1000000 ≤ n := by
     have h : (1000000 : ℝ) ≤ (n : ℝ) := by nlinarith [hBig]
@@ -349,7 +349,7 @@ theorem right_parent_curvature_of_wide_child
     (hPPinv : OffInv n PP) (hpp : 0 < PP.F.p) (hqpp : 0 < PP.F.q)
     (hBoxP : BoxAt n (postStrip n P))
     (hWide : 11 ≤ L.w ∨ 11 ≤ R.h)
-    (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ)) :
+    (hBig : (220 : ℝ) ^ 3 ≤ (n : ℝ)) :
     (P.F.D : ℝ) ≤ (5 / 12 : ℝ) * Real.sqrt ((n : ℝ) / (P.F.D : ℝ)) := by
   rcases hWide with hL | hR
   · have hn6 : 1000000 ≤ n := by

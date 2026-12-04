@@ -86,7 +86,7 @@ theorem sladkey_total_work_upper_root_wide
         _ = (s + 1) ^ 3 := by ring
     have hsn : s * s * (s + 1) ≤ n := hsn'.trans hCubeN
     exact ⟨s, W s, H s, C1 s, C2 s, Y5 s, X2 s, Y2 s, t,
-      hs1, ht20000, hn, hst', hX2 s hs0, hX2pos s hs0, hY2 s hs0,
+      hs1, (by linarith [ht20000] : 220 ≤ t), hn, hst', hX2 s hs0, hX2pos s hs0, hY2 s hs0,
       hY5 s hs0, hC1 s hs0, hC2 s hs0, hW s hs0, hH s hs0,
       hW0, hH0, hsn, rfl⟩
 
