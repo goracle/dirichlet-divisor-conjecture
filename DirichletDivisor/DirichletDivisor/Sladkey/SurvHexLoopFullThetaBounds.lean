@@ -7,26 +7,20 @@ namespace Sladkey
 
 /--
 The complete emitted top-level root loop has two-sided
-Θ(t * log n) work under the fallback determinant lower bound (DL).
+Θ(t * log n) work. Its upper bound derives the fallback determinant
+lower bound internally from wide root survival when c ≤ 1/4000.
 
 The lower constant is absolute. The upper constant depends only on the
-positive determinant constant c; all remaining hypotheses are the
-explicit fallback-size conditions used by the upper bound.
+positive determinant constant c and the explicit fallback-size conditions.
 -/
-theorem rootLoopFullSum_theta_of_DL
+theorem rootLoopFullSum_theta_survival_wide
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3)
     (htLarge : 1235000000000 ≤ t)
-    (hc : 0 < c)
+    (hc : 0 < c) (hc4000 : c ≤ (1 / 4000 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
-    (hDL : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
-        (Finset.Icc 1 (rootLoopHeadLimit t)),
-      ∀ l ∈ fbP n 10 (Nat.sqrt n)
-        (mkRoot s (rootLoopW n s) (rootLoopH n s)
-          (rootLoopC1 n s) (rootLoopC2 n s)),
-        c * t < ((nodeF (s, l)).D : ℝ)) :
     ((3 / 10 : ℝ) * Real.sqrt (1 / 1250000 : ℝ) / 96) *
         t * Real.log n ≤ rootLoopFullSum n ∧
       rootLoopFullSum n ≤
@@ -79,7 +73,8 @@ theorem rootLoopFullSum_theta_of_DL
             (1 + (Real.log cHead + Real.log n / 3))) +
           K * t * Real.log n + 11 * t := by
     simpa [cHead, K] using
-      (rootLoopFullSum_upper n t c hn ht20000 hc Nn hN hNn hNn2 hDL)
+      (rootLoopFullSum_upper n t c hn ht20000 hc hc4000
+        Nn hN hNn hNn2)
 
   have hheadTerm :
       2 * (1 + (10 : ℝ)) *
