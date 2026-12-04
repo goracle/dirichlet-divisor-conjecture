@@ -1,4 +1,5 @@
 import DirichletDivisor.Sladkey.MainRootUpperWide
+import DirichletDivisor.Sladkey.SurvFinalSurvivalWide
 import DirichletDivisor.Sladkey.SurvHexLoopTail11
 import DirichletDivisor.Sladkey.SurvHexLoopFullTheta
 
@@ -93,21 +94,16 @@ A genuine upper bound for the complete modeled top-level root loop.
 
 The roots 1,...,ceil(t/11) are handled by the wide tree-span theorem.
 Every later emitted root has span at most 20, so it is a one-step terminal
-or empty leaf of work at most 11. The only remaining analytic input is (DL)
-on fallback leaves of the head roots.
+or empty leaf of work at most 11. The determinant lower bound on fallback
+leaves of the head roots is derived internally from wide root survival.
 -/
 theorem rootLoopFullSum_upper
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3) (ht20000 : 20000 ≤ t) (hc : 0 < c)
+    (hc4000 : c ≤ (1 / 4000 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
-    (hDL : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
-        (Finset.Icc 1 (rootLoopHeadLimit t)),
-      ∀ l ∈ fbP n 10 (Nat.sqrt n)
-        (mkRoot s (rootLoopW n s) (rootLoopH n s)
-          (rootLoopC1 n s) (rootLoopC2 n s)),
-        c * t < ((nodeF (s, l)).D : ℝ)) :
     rootLoopFullSum n ≤
       2 * (1 + (10 : ℝ)) *
         ((1 / 2 : ℝ) * t *
@@ -116,6 +112,7 @@ theorem rootLoopFullSum_upper
         11 * t := by
   have ht : 0 < t := by linarith
   have ht220 : 220 ≤ t := by linarith
+  have ht4000 : 4000 ≤ t := by linarith
   have ht132 : 132 ≤ t := by linarith
   have hn0 : 0 < n := by
     have hnR : (0 : ℝ) < (n : ℝ) := by rw [hn]; positivity
@@ -211,14 +208,69 @@ theorem rootLoopFullSum_upper
     exact (rootLoopSignedDimensions_of_emitted n s hn16 hs'.1
       (hs'.2.trans hHeadEmitted)).2
 
+  have hn6 : 1000000 ≤ n := by
+    have ht1000 : (1000 : ℝ) ≤ t := by linarith [ht20000]
+    have hcube : (1000 : ℝ) ^ 3 ≤ t ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) ht1000 3
+    have hlarge : (1000000000 : ℝ) ≤ (n : ℝ) := by
+      rw [hn]
+      nlinarith [hcube]
+    exact_mod_cast hlarge
+
+  have hRD : ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
+      (Finset.Icc 1 Rhead),
+      RootDataWide n
+        (mkRoot s (rootLoopW n s) (rootLoopH n s)
+          (rootLoopC1 n s) (rootLoopC2 n s)) := by
+    intro s hs
+    obtain ⟨hs0, hW0, hH0⟩ := Finset.mem_filter.mp hs
+    have hs1 : 1 ≤ s := (Finset.mem_Icc.mp hs0).1
+    have hst' := hst s hs0
+    have hsum : ((s + 1 : ℕ) : ℝ) = (s : ℝ) + 1 := by
+      push_cast
+      ring
+    have hCubeR : ((s + 1 : ℕ) : ℝ) ^ 3 ≤ (n : ℝ) := by
+      rw [hsum, hn]
+      calc
+        ((s : ℝ) + 1) ^ 3 ≤ (t / 10) ^ 3 :=
+          pow_le_pow_left₀ (by positivity) hst' 3
+        _ ≤ t ^ 3 :=
+          pow_le_pow_left₀ (by positivity) (by linarith [ht]) 3
+    have hCubeN : (s + 1) ^ 3 ≤ n := by
+      exact_mod_cast hCubeR
+    have hsle : s ≤ s + 1 := by omega
+    have hsq : s * s ≤ (s + 1) * (s + 1) :=
+      Nat.mul_le_mul hsle hsle
+    have hsn' : s * s * (s + 1) ≤ (s + 1) ^ 3 := by
+      calc
+        s * s * (s + 1) ≤ ((s + 1) * (s + 1)) * (s + 1) :=
+          Nat.mul_le_mul_right (s + 1) hsq
+        _ = (s + 1) ^ 3 := by ring
+    have hsn : s * s * (s + 1) ≤ n := hsn'.trans hCubeN
+    exact ⟨s, rootLoopW n s, rootLoopH n s,
+      rootLoopC1 n s, rootLoopC2 n s,
+      rootLoopY5 n s, rootLoopX2 n s, rootLoopY2 n s, t,
+      hs1, (by linarith [ht20000] : 220 ≤ t), hn, hst',
+      hX2 s hs0, hX2pos s hs0, hY2 s hs0, hY5 s hs0,
+      hC1 s hs0, hC2 s hs0, hW s hs0, hH s hs0,
+      hW0, hH0, hsn, rfl⟩
+
   have hDLHead :
-      ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n) (Finset.Icc 1 Rhead),
+      ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
+        (Finset.Icc 1 Rhead),
         ∀ l ∈ fbP n 10 (Nat.sqrt n)
           (mkRoot s (rootLoopW n s) (rootLoopH n s)
             (rootLoopC1 n s) (rootLoopC2 n s)),
-          c * t < ((nodeF (s, l)).D : ℝ) := by
-    intro s hs l hl
-    exact hDL s (by simpa [Rhead] using hs) l hl
+          c * t < ((nodeF (s, l)).D : ℝ) :=
+    hDL_of_roots_survival_wide n 10 rfl
+      (fun s => mkRoot s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))
+      (fun s => mkRoot_F s (rootLoopW n s) (rootLoopH n s)
+        (rootLoopC1 n s) (rootLoopC2 n s))
+      (posRoots (rootLoopW n) (rootLoopH n) (Finset.Icc 1 Rhead))
+      (Nat.sqrt n) (by intro s hs; exact hn6) hRD
+      t c ht ht4000 hn (le_of_lt hc) hc4000
+
 
   have hHeadUpper :
       (∑ s ∈ Finset.Icc 1 Rhead,
