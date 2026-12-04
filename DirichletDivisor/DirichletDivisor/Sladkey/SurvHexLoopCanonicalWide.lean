@@ -23,7 +23,9 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
   have ht : 0 < t := by linarith
   have htLargeR : (16008001 : ℝ) ≤ t := by exact_mod_cast htLarge
   have h4001sq : (4001 : ℝ) ^ 2 ≤ t := by
-    norm_num at htLargeR ⊢
+    have hsq : (4001 : ℝ) ^ 2 = 16008001 := by norm_num
+    rw [hsq]
+    exact htLargeR
   have hmaxLow : max (Real.sqrt t) (t / 4001) ≤ (X : ℝ) := by
     dsimp [X, rootLoopCanonicalXWide]
     exact Nat.le_ceil _
@@ -67,15 +69,14 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
     field_simp
     <;> ring
   have hlinear : t / 4001 + 1 ≤ t / 4000 := by
-    rw [← hdiff]
-    linarith
+    linarith [hdiff, hfrac]
   have hmaxBound :
       max (Real.sqrt t) (t / 4001) + 1 ≤ t / 4000 := by
     have hmax : max (Real.sqrt t) (t / 4001) ≤ t / 4001 :=
       max_le hrootBound le_rfl
     linarith
   have hXwide : (X : ℝ) ≤ t / 4000 :=
-    le_of_lt_of_le hceilUp hmaxBound
+    hceilUp.le.trans hmaxBound
   exact ⟨by exact_mod_cast hX256R, hXt, hXsq, hXwide⟩
 
 /--
@@ -93,12 +94,14 @@ theorem wideScale_t_ge_16000000 (X : ℕ) (t : ℝ)
     pow_le_pow_left₀ hXnonneg hXsmall 2
   have hquot : t ≤ (t / 4000) ^ 2 := hXt2.trans hXsq
   have hprod : t * (4000 : ℝ) ^ 2 ≤ t * t := by
-    have hquot' : t ≤ t ^ 2 / (4000 : ℝ) ^ 2 := by
-      simpa [div_pow] using hquot
-    exact (le_div_iff₀ (by positivity : (0 : ℝ) < (4000 : ℝ) ^ 2)).1 hquot'
+    have hexp : (t / 4000) ^ 2 = t * t / (4000 : ℝ) ^ 2 := by ring
+    rw [hexp] at hquot
+    exact (le_div_iff₀ (by positivity : (0 : ℝ) < (4000 : ℝ) ^ 2)).1 hquot
   have hK : (4000 : ℝ) ^ 2 ≤ t :=
     le_of_mul_le_mul_left hprod ht
-  norm_num at hK ⊢
+  have hsq : (4000 : ℝ) ^ 2 = 16000000 := by norm_num
+  rw [hsq] at hK
+  exact hK
 
 /--
 The wider endpoint window still forces the real loop's next candidate
@@ -168,7 +171,11 @@ theorem rootLoopLastRoot_ge_X_of_smallScaleWide
   have hn9 : 9 ≤ n := by
     have hn9R : (9 : ℝ) ≤ (n : ℝ) := by
       rw [hn]
-      nlinarith [htLarge]
+      have h1 : (1 : ℝ) ≤ t := by linarith
+      have h2 : t * 1 ≤ t * t := mul_le_mul_of_nonneg_left h1 ht.le
+      have h3 : t ^ 2 * 1 ≤ t ^ 2 * t :=
+        mul_le_mul_of_nonneg_left h1 (sq_nonneg t)
+      nlinarith [h2, h3, htLarge]
     exact_mod_cast hn9R
   exact rootLoop_prefix_of_stop n (rootLoopXMin n)
     (rootLoopLastRoot n (rootLoopXMin n)) X hn9
