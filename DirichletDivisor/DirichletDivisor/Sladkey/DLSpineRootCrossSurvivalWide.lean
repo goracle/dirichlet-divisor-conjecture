@@ -24,7 +24,7 @@ private theorem cube_le_25_144_of_le_t4000
 
 private theorem cube_le_25_144_of_le_t2000
     (n : ℕ) (x t : ℝ)
-    (ht3 : (n : ℝ) = t ^ 3)
+    (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
     (hx0 : 0 ≤ x) (hxt : x ≤ t / 2000) :
     x ^ 3 ≤ (25 / 144 : ℝ) * (n : ℝ) := by
   have hpow := pow_le_pow_left₀ hx0 hxt 3
@@ -159,7 +159,11 @@ theorem dl_left_root_spine_hKA_cross_survival_wide
         · exact hPrefix.2 j hj hj2
         · have hj3 : 3 ≤ j := by omega
           have hrel : 3 + (j - 3) = j := by omega
-          simpa [Ns, hrel] using hLate.2 (j - 3) (by omega)
+          have hrelR : (3 : ℝ) + ((j - 3 : ℕ) : ℝ) = (j : ℝ) := by
+            exact_mod_cast hrel
+          have hLateA := hLate.2 (j - 3) (by omega)
+          rw [hrelR] at hLateA
+          simpa [Ns] using hLateA
     · have hm2 : m ≤ 2 := by omega
       refine ⟨?_, ?_⟩
       · intro j hj
@@ -217,7 +221,7 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
         rw [hpqR]
         linarith
       exact cube_le_25_144_of_le_t2000 n
-        ((N 0).F.p : ℝ) t ht3 (by positivity) hple
+        ((N 0).F.p : ℝ) t ht ht3 (by positivity) hple
     exact right_hKA_entry_cross_survival_wide n hn_pos N S t ht ht3
       hq0t hmo0 hp0 hDpar
   · have hs6 : s ≤ 6 := by omega
@@ -290,7 +294,12 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
         · exact hPrefix.2 j hj hj5
         · have hj6 : 6 ≤ j := by omega
           have hrel : 6 + (j - 6) = j := by omega
-          simpa [Ns, hrel] using hLate.2 (j - 6) (by omega)
+          have hrelR : (3 : ℝ) + ((j - 6 : ℕ) : ℝ) = (j : ℝ) - 3 := by
+            exact_mod_cast hrel
+            <;> norm_num
+          have hLateA := hLate.2 (j - 6) (by omega)
+          rw [hrelR]
+          simpa [Ns] using hLateA
     · have hm5 : m ≤ 5 := by omega
       refine ⟨?_, ?_⟩
       · intro j hj
