@@ -1,4 +1,5 @@
 import DirichletDivisor.Sladkey.SurvCrossDimsWide
+import DirichletDivisor.Sladkey.SurvEndpoint
 
 set_option linter.style.whitespace false
 
