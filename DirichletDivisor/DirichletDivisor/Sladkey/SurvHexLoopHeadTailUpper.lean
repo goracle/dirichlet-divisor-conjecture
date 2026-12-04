@@ -103,7 +103,7 @@ theorem rootLoopFullSum_upper
     (hc4000 : c ≤ (1 / 4000 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
-    (hNn2 : 400 * Nn ^ 3 ≤ n)
+    (hNn2 : 400 * Nn ^ 3 ≤ n) :
     rootLoopFullSum n ≤
       2 * (1 + (10 : ℝ)) *
         ((1 / 2 : ℝ) * t *
