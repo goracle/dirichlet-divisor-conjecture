@@ -3835,9 +3835,6 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
     (hn6 : 1000000 ≤ n)
     (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
     (hBranch : ∃ k L R, step n 10 N = .branch k L R)
-    (hLeftZeroTop :
-      P.leftLength = 0 → 0 < P.rightLength → FireCol n N →
-      (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h)
     (hRightZeroRight :
       P.rightLength = 0 → 0 < P.leftLength → FireRow n N →
       (n : ℤ) < (postStrip n N).H (postStrip n N).w 1) :
@@ -3915,7 +3912,106 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
             subst j
             rw [hRootNode]
             simpa using hRootHKA.2.1
-        · exact Or.inr ⟨hLeftZero, hLeftZeroTop hLeftZero hRightPos hFire⟩
+        · have hLeftEnd : P.leftNodes 0 = N := by
+            have h := P.leftNode_eq
+            rw [P.leftIndex_eq_length, hLeftZero] at h
+            exact h
+          have hRightEnd : P.rightNodes P.rightLength = N := by
+            rw [← P.rightIndex_eq_length]
+            exact P.rightNode_eq
+          have hIN : OffInv n N := by
+            rw [← hLeftEnd]
+            exact P.leftSpine.inv 0 (by omega)
+          have hpN : 0 < N.F.p := by
+            rw [← hLeftEnd]
+            exact P.leftSpine.hp 0 (by omega)
+          have hqN : 0 < N.F.q := by
+            rw [← hRightEnd]
+            exact P.rightSpine.hq P.rightLength le_rfl
+          have hhN : 1 ≤ N.h := by
+            rw [← hLeftEnd]
+            exact P.leftSpine.hpos 0 (by omega)
+          have hBoxParentChild :
+              BoxAt' n (P.leftNodes 0) :=
+            boxAt'_right_child n C hn PP L0 (P.leftNodes 0) w0
+              hPP hPPp hPPBox
+          have hBoxN : BoxAt' n N := by
+            simpa [hLeftEnd] using hBoxParentChild
+          let N2 := postStrip n N
+          have hI2 : OffInv n N2 := postStrip_inv n N hIN
+          have hp2 : 0 < N2.F.p := by
+            dsimp [N2]
+            rw [postStrip_F]
+            exact hpN
+          have hq2 : 0 < N2.F.q := by
+            dsimp [N2]
+            rw [postStrip_F]
+            exact hqN
+          have hBoxN2 : BoxAt' n N2 := by
+            dsimp [N2]
+            exact (boxAt'_postStrip n N hhN).2 hBoxN
+          obtain ⟨kN, LN, RN, hNBranch⟩ := hBranch
+          obtain ⟨u4N, v4N, v5N, hu4N, hv4N, hv5N,
+              hv6hN, hu7wN, hRawN, hV4N, hV5N⟩ :=
+            step_branch_splitCoordinates n 10 N LN RN kN hNBranch
+          have hScale :=
+            weightedRun_u4_entry_scale_bound n N2 u4N hn hp2
+              hu4N (by simpa [N2] using hRawN)
+              ((eps_pos_of_off n N2 hI2).1)
+          have hPPInv2 : OffInv n (postStrip n PP) :=
+            postStrip_inv n PP hPPInv
+          have hpPP2 : 0 < (postStrip n PP).F.p := by
+            rw [postStrip_F]
+            exact hPPp
+          have hPPBranch : step n 10 PP = .branch w0 L0 (P.leftNodes 0) := by
+            simpa [hC] using hPP
+          obtain ⟨u4s, v4s, v5s, hu4s, hv4s, hv5s,
+              hdimsS, hRawS, hV4S, hV5S⟩ :=
+            step_branch_splitCoordinates n 10 PP L0 (P.leftNodes 0) w0 hPPBranch
+          have hu4eq : u4s = u4of n (postStrip n PP) := by omega
+          have hu4 : 0 < u4of n (postStrip n PP) := by
+            rw [← hu4eq]
+            exact hu4s
+          obtain ⟨v5, hV5, hRaw, hHeadEq, hBound⟩ :=
+            step_branch_R_le n 10 PP L0 (P.leftNodes 0) w0 hPPBranch
+          obtain ⟨theta, htheta0, htheta1, hgid, hEpsChild⟩ :=
+            rightStart_offsetBounds n hn (postStrip n PP) hPPInv2 hpPP2
+              (by omega) (u4of n (postStrip n PP)) v5 hu4 hV5
+          have hgidN : gOf n N = eps1 n N - 1 - theta := by
+            rw [← hLeftEnd, hHeadEq]
+            exact hgid
+          have hEpsPost : eps1 n N2 = eps1 n N + 1 := by
+            dsimp [N2]
+            rw [eps1_post_exact, if_pos hFire]
+          have hEpsN : 0 < eps1 n N := (eps_pos_of_off n N hIN).1
+          have hEpsN2 : 1 < eps1 n N2 := by
+            rw [hEpsPost]
+            linarith
+          have hUpperN2 :=
+            weightedV_upperRoot_of_OffInv_BoxAt' n N2 hp2 hI2 hBoxN2
+          have hPhi :=
+            weightedRun_phi_gt_of_u4_entry_scale n N2 hn hp2 hq2
+              (eps1 n N2) hEpsN2 hScale
+          have hGPost : gOf n N2 = eps1 n N2 - 2 - theta := by
+            calc
+              gOf n N2 = gOf n N := by
+                dsimp [N2]
+                exact gOf_postStrip n N hhN
+              _ = eps1 n N - 1 - theta := hgidN
+              _ = eps1 n N2 - 2 - theta := by rw [hEpsPost]; ring
+          have hGLower : eps1 n N2 - 3 ≤ gOf n N2 := by
+            rw [hGPost]
+            linarith [htheta1]
+          have hTop : (n : ℤ) < N2.H 1 N2.h := by
+            by_contra hbad
+            have hH : N2.H 1 N2.h ≤ (n : ℤ) := le_of_not_gt hbad
+            have hStrip :=
+              strip2_g_le n N2 hp2 hI2.1 hH hUpperN2
+            linarith
+          have hTop' :
+              (n : ℤ) < (postStrip n N).H 1 (postStrip n N).h := by
+            simpa [N2] using hTop
+          exact Or.inr ⟨hLeftZero, hTop'⟩
       · have hRightZero : P.rightLength = 0 := by omega
         have hRoot := hRootZero hLeftZero hRightZero
         rcases hRoot with
