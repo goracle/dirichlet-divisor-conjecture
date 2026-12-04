@@ -66,9 +66,8 @@ theorem h_gt_v6_right (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   have hn : 0 < n := by exact_mod_cast hnpos
   have hu := u4_ge_one n N2 hD0 he1 (zT_ge_9000 N2.F n t c hp ht ht3 hc hD)
   have hn36 := n36_of_small (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
-  have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
-    apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
-    nlinarith [hn36, pow_pos hDpos 3, hnpos]
+  have hk := det_le_two_fifths_sqrt_of_cube
+    (N2.F.D : ℝ) (n : ℝ) hDpos hnpos hn36
   have hEm := Eminus_num n N2 hI hp hn hu (2 / 5) 2 hk (tang_le_two_D N2.F) (by norm_num)
     (by norm_num)
   have e4 : (2 : ℝ) * (2 / 5) / (1 - 2 * (2 / 5)) = 4 := by norm_num
@@ -101,7 +100,7 @@ theorem h_gt_v6_right (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
 
 
 theorem gap_p_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht : 0 < t)
-    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (F.D : ℝ) ≤ 9 * c * t) :
+    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 3700) (hD : (F.D : ℝ) ≤ 9 * c * t) :
     2 * Real.sqrt ((n : ℝ) * (F.D : ℝ)) + 2000 ≤
       ((F.K : ℝ) + 2 * (F.p : ℝ)) * Real.sqrt ((n : ℝ) / (F.p : ℝ)) := by
   have hpR : (0 : ℝ) < F.p := by exact_mod_cast hp
@@ -135,9 +134,26 @@ theorem gap_p_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht 
   exact gap_core_wide (F.D : ℝ) (F.p : ℝ) ((F.K : ℝ) + 2 * (F.p : ℝ)) n _ _ hpR hDpos hk0 hkD hT
     hnpos ha0 ha2 (by positivity) hZ2 ha
 
+private theorem det_le_two_fifths_sqrt_of_cube
+    (D n : ℝ) (hD : 0 < D) (hn : 0 < n)
+    (hCube : (8000 : ℝ) ^ 2 * D ^ 3 ≤ n) :
+    D ≤ (2 / 5 : ℝ) * Real.sqrt (n / D) := by
+  have hD3 : 0 ≤ D ^ 3 := by positivity
+  have hsmall : (25 / 4 : ℝ) * D ^ 3 ≤ n := by
+    have hcoef : (25 / 4 : ℝ) ≤ (8000 : ℝ) ^ 2 := by norm_num
+    calc
+      (25 / 4 : ℝ) * D ^ 3 ≤ (8000 : ℝ) ^ 2 * D ^ 3 :=
+        mul_le_mul_of_nonneg_right hcoef hD3
+      _ ≤ n := hCube
+  have hsq : D ^ 2 ≤ ((2 / 5 : ℝ) * Real.sqrt (n / D)) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    field_simp [ne_of_gt hD]
+    nlinarith [hsmall]
+  exact (sq_le_sq₀ hD.le (by positivity)).1 hsq
+
 theorem h_gt_v6_right_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc : c ≤ 1 / 4000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
+    (hc : c ≤ 1 / 3700) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
     (he1 : eps1 n N2 ≤ 15 / 2) (hg : -2 < gOf n N2)
     (u4 v4 : ℕ) (hu4 : u4 + N2.c1 = N2.u4Raw n)
     (hv4 : (v4 : ℤ) = N2.Vfloor n u4) :
