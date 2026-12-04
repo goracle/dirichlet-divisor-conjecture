@@ -606,7 +606,7 @@ theorem left_spine_fallback_survival_wide
   have hlcD : H.F.leftChild.D ≤ 4 * H.F.D := by
     rw [Farey.leftChild_D, Farey.D_eq]
     omega
-  have hlcR : (H.F.leftChild.D : ℝ) ≤ 9 / 1000 * t := by
+  have hlcR : (H.F.leftChild.D : ℝ) ≤ 9 / 925 * t := by
     have h : (H.F.leftChild.D : ℝ) ≤ 4 * (H.F.D : ℝ) := by
       exact_mod_cast hlcD
     have hDH' : (H.F.D : ℝ) ≤ 9 / 3700 * t := by
@@ -614,7 +614,7 @@ theorem left_spine_fallback_survival_wide
     nlinarith [h, hDH']
   have hD1 : 25 * H.F.leftChild.D ^ 3 < 4 * n := by
     have h := cube_small_real n t (H.F.leftChild.D : ℝ)
-      (9 / 1000) ht ht3 (by norm_num) (Nat.cast_nonneg _) hlcR
+      (9 / 925) ht ht3 (by norm_num) (Nat.cast_nonneg _) hlcR
     exact_mod_cast h
   have hsm : 25 * (1206 * H.F.p) ^ 3 < 4 * n := by
     have hx : ((1206 * H.F.p : ℕ) : ℝ) ≤
@@ -1017,7 +1017,7 @@ theorem right_spine_fallback_survival_wide
   have hrcD : H.F.rightChild.D ≤ 4 * H.F.D := by
     rw [Farey.rightChild_D, Farey.D_eq]
     omega
-  have hrcR : (H.F.rightChild.D : ℝ) ≤ 9 / 1000 * t := by
+  have hrcR : (H.F.rightChild.D : ℝ) ≤ 9 / 925 * t := by
     have h : (H.F.rightChild.D : ℝ) ≤ 4 * (H.F.D : ℝ) := by
       exact_mod_cast hrcD
     have hDH' : (H.F.D : ℝ) ≤ 9 / 3700 * t := by
@@ -1025,7 +1025,7 @@ theorem right_spine_fallback_survival_wide
     nlinarith [h, hDH']
   have hD1 : 25 * H.F.rightChild.D ^ 3 < 4 * n := by
     have h := cube_small_real n t (H.F.rightChild.D : ℝ)
-      (9 / 1000) ht ht3 (by norm_num) (Nat.cast_nonneg _) hrcR
+      (9 / 925) ht ht3 (by norm_num) (Nat.cast_nonneg _) hrcR
     exact_mod_cast h
   have hsm : 25 * (1206 * H.F.q) ^ 3 < 4 * n := by
     have hx : ((1206 * H.F.q : ℕ) : ℝ) ≤
