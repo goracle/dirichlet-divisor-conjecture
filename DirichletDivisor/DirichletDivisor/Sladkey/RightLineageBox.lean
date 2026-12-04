@@ -80,7 +80,7 @@ theorem leftStart_gw_le' (n C : ℕ) (hn6 : 1000000 ≤ n) (P L0 R0 : Node) (w0 
 
 theorem rootStart_gw_le'_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
     (s wr h c1 c2 Y5 X2 Y2 : ℕ) (t : ℝ) (hs1 : 1 ≤ s) (ht : 6 ≤ t)
-    (ht1000 : 1000 ≤ t)
+    (ht220 : 220 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3) (hst : (s : ℝ) ≤ t / 10)
     (hX2 : X2 = Nat.sqrt (n / s)) (hX2pos : 0 < X2) (hY2 : Y2 = n / X2)
     (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1))
@@ -97,7 +97,6 @@ theorem rootStart_gw_le'_wide (n C : ℕ) (hn6 : 1000000 ≤ n)
   have S := isRightSpine_of_chain n C M N L w hI0 hp0 hq0 hw0 hs
   refine lineage_box_free n C N L w M S ?_
   intro m hm hbox
-  have ht220 : 220 ≤ t := by linarith
   exact rootStart_lineage_gw_le_wide n C hn6 s wr h c1 c2 Y5 X2 Y2 t hs1 ht ht220 ht3 hst hX2 hX2pos hY2
     hY5 hC1 hC2 hW hwr N L w m h0 (fun j hj => hs j (by omega)) hbox
     (fun j h1 hj => hh j h1 (by omega))
