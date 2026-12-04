@@ -99,7 +99,7 @@ theorem lam_work_lower_wide
       rw [div_pow, Real.sq_sqrt ht.le]
       norm_num
     rw [h1]
-    have hbound : t / 4000 ≤ t / 3969 := by positivity
+    have hbound : t / 4000 ≤ t / 3969 := by nlinarith [ht]
     exact le_trans hmt hbound
   obtain ⟨u, hu⟩ : ∃ u : ℝ, u = Real.sqrt t / Real.sqrt m := ⟨_, rfl⟩
   have hσu : Real.sqrt t = u * Real.sqrt m := by
@@ -142,14 +142,8 @@ theorem lam_work_lower_wide
     nlinarith [hu63]
   have htarget :
       (1 / 4 : ℝ) * u + 19 / 2 ≤ (5000 / 12261) * u := by
-    calc
-      (1 / 4 : ℝ) * u + 19 / 2
-          ≤ (1 / 4 : ℝ) * u + (19 / 126) * u :=
-            add_le_add_left hmargin _
-      _ = ((1 / 4 : ℝ) + 19 / 126) * u := by ring
-      _ ≤ (5000 / 12261) * u :=
-        mul_le_mul_of_nonneg_right hmarginCoeff (by positivity)
-  rw [← hu] at htarget
+    nlinarith [hmargin, hmarginCoeff]
+  rw [← hu]
   linarith [hLam, htarget]
 
 
@@ -198,9 +192,9 @@ theorem lam_gt_forty_of_D_le_1000m_wide
     nlinarith [hμle]
   have huCube : 200000 < u ^ 3 := by
     have hconst : (200000 : ℝ) < (63 : ℝ) ^ 3 := by norm_num
-    have h63 : (63 : ℝ) ^ 3 < u ^ 3 :=
-      pow_lt_pow_left₀ (by norm_num) hu63 3
-    exact hconst.trans h63
+    have h63 : (63 : ℝ) ^ 3 ≤ u ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) hu63 3
+    exact lt_of_lt_of_le hconst h63
   have hmo : 1 ≤ m * o := by nlinarith
   have hγ : 1 + 1 / (4 * m * o) ≤ 5 / 4 := by
     have hsmall : 1 / (4 * m * o) ≤ 1 / 4 :=
@@ -214,7 +208,9 @@ theorem lam_gt_forty_of_D_le_1000m_wide
   have huIdentity : u ^ 3 * m * Real.sqrt m = t * Real.sqrt t := by
     have huSq : u ^ 2 * m = t := by
       calc
-        u ^ 2 * m = (u * Real.sqrt m) ^ 2 := by ring
+        u ^ 2 * m = (u * Real.sqrt m) ^ 2 := by
+          rw [mul_pow, Real.sq_sqrt hm0.le]
+          ring
         _ = (Real.sqrt t) ^ 2 := by rw [hσu]
         _ = t := by rw [Real.sq_sqrt ht.le]
     calc
@@ -228,8 +224,12 @@ theorem lam_gt_forty_of_D_le_1000m_wide
     have hmul := mul_le_mul_of_nonneg_right hγD hμ.le
     nlinarith [hmul]
   have hright :
-      200000 * m * Real.sqrt m < u ^ 3 * m * Real.sqrt m :=
-    mul_lt_mul_of_pos_right huCube (mul_pos hm0 hμ)
+      200000 * m * Real.sqrt m < u ^ 3 * m * Real.sqrt m := by
+    calc
+      200000 * m * Real.sqrt m = 200000 * (m * Real.sqrt m) := by ring
+      _ < u ^ 3 * (m * Real.sqrt m) :=
+        mul_lt_mul_of_pos_right huCube (mul_pos hm0 hμ)
+      _ = u ^ 3 * m * Real.sqrt m := by ring
   have hprod :
       40 * (4 * (1 + 1 / (4 * m * o)) * D * Real.sqrt m) <
         t * Real.sqrt t :=
