@@ -44,7 +44,7 @@ theorem left_fallback_of_chain_survival_wide
       LamOf n (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
-          ((postStrip n (A (m + 1))).h : ℝ) := by
+          ((postStrip n (A (m + 1))).h : ℝ)) := by
   have hn : 0 < n := by omega
   have hhead' := leftHeadWideG_to n C (A 0) hhead
   obtain ⟨hI0, hp0, hh0⟩ :=
@@ -229,7 +229,7 @@ theorem right_fallback_of_chain_survival_wide
       LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
-          ((postStrip n (A (m + 1))).h : ℝ) := by
+          ((postStrip n (A (m + 1))).h : ℝ)) := by
   have hn : 0 < n := by omega
   have hhead' := rightHeadWideG_to n C (A 0) hhead
   obtain ⟨hI0, hp0, hq0, hw0⟩ :=
@@ -416,7 +416,7 @@ theorem left_step_of_chain_survival_wide
       LamOf n (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
-          ((postStrip n (A (m + 1))).h : ℝ)) := by
+          ((postStrip n (A (m + 1))).h : ℝ))) := by
   have hn : 0 < n := by omega
   have hhead' := leftHeadWideG_to n C (A 0) hhead
   obtain ⟨hI0, hp0, hh0⟩ := leftHeadWideG_spine_start n C (A 0) hhead
@@ -817,7 +817,7 @@ theorem right_step_of_chain_survival_wide
       LamOf n (((A (m + 1)).F.q : ℕ) : ℝ)
         (((A (m + 1)).F.p : ℕ) : ℝ)
         (((A (m + 1)).F.D : ℕ) : ℝ) - 21 / 2 <
-          ((postStrip n (A (m + 1))).h : ℝ)) := by
+          ((postStrip n (A (m + 1))).h : ℝ))) := by
   have hn : 0 < n := by omega
   have hhead' := rightHeadWideG_to n C (A 0) hhead
   obtain ⟨hI0, hp0, hq0, hw0⟩ := rightHeadWideG_spine_start n C (A 0) hhead
