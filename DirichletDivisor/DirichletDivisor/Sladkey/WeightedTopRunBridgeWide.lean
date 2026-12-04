@@ -3850,9 +3850,10 @@ private theorem weightedRun_phi_gt_of_u4_entry_scale
 /--
 Build selected-spine data for a branch endpoint. The false index-zero depth
 premise has been removed. In the non-root, zero-left-length case, the
-right-child entry identity and the current branch split now prove the
-post-strip top-corner exclusion internally. The mirrored zero-right-length
-case still takes its post-strip right-corner exclusion as an explicit input.
+right-child entry identity and the current branch split prove the post-strip
+top-corner exclusion internally. In the mirrored zero-right-length case,
+a positive left spine makes the endpoint a genuine left child; the last
+left-spine parent box then excludes its first-row strip internally.
 Positive-length spines and roots retain the original HKA construction.
 -/
 theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
@@ -3861,10 +3862,7 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
     (_ht : 0 < t) (_ht3 : (n : ℝ) = t ^ 3)
     (hn6 : 1000000 ≤ n)
     (hBig : (20000 : ℝ) ^ 3 ≤ (n : ℝ))
-    (hBranch : ∃ k L R, step n 10 N = .branch k L R)
-    (hRightZeroRight :
-      P.rightLength = 0 → 0 < P.leftLength → FireRow n N →
-      (n : ℤ) < (postStrip n N).H (postStrip n N).w 1) :
+    (hBranch : ∃ k L R, step n 10 N = .branch k L R) :
     WeightedRunSelectedSpineData n C N P := by
   have hEntry :=
     weightedRunSpinePaths_headEntryBounds_of_branch
@@ -4102,7 +4100,95 @@ theorem weightedRunSelectedSpineData_of_branchEndpointChildSurvival_conditional
             subst j
             rw [hRootNode]
             simpa using hRootHKA.2.2.2
-        · exact Or.inr ⟨hRightZero, hRightZeroRight hRightZero hLeftPos hFire⟩
+        · let i := P.leftLength - 1
+          have hi : i < P.leftLength := by
+            dsimp [i]
+            omega
+          have hidx : i + 1 = P.leftLength := by
+            dsimp [i]
+            omega
+          have hEnd : P.leftNodes P.leftLength = N := by
+            rw [← P.leftIndex_eq_length]
+            exact P.leftNode_eq
+          have hPathEnd : P.leftNodes (i + 1) = N := by
+            rw [hidx]
+            exact hEnd
+          have hPathStep := P.leftStep i hi
+          obtain ⟨u4s, v4s, v5s, hu4s, hv4s, hv5s,
+              hv6hS, hu7wS, hRawS, hV4S, hV5S⟩ :=
+            step_branch_splitCoordinates n C (P.leftNodes i)
+              (P.leftNodes (i + 1)) (P.leftSiblings i)
+              (P.leftWeights i) hPathStep
+          obtain ⟨v4, hV4, hRaw, hHeadEq, hBound⟩ :=
+            step_branch_L_le n C (P.leftNodes i)
+              (P.leftNodes (i + 1)) (P.leftSiblings i)
+              (P.leftWeights i) hPathStep
+          have hu4eq : u4s = u4of n (postStrip n (P.leftNodes i)) := by
+            omega
+          have hV4S' :
+              ((postStrip n (P.leftNodes i)).Vfloor n
+                (u4of n (postStrip n (P.leftNodes i)))).toNat = v4s := by
+            simpa [hu4eq] using hV4S
+          have hV4Nat :
+              ((postStrip n (P.leftNodes i)).Vfloor n
+                (u4of n (postStrip n (P.leftNodes i)))).toNat = v4 := by
+            rw [← hV4]
+            simp
+          have hv4eq : v4s = v4 := hV4S'.symm.trans hV4Nat
+          have hu4 : 0 < u4of n (postStrip n (P.leftNodes i)) := by
+            rw [← hu4eq]
+            exact hu4s
+          have hv4 : 0 < v4 := by
+            rw [← hv4eq]
+            exact hv4s
+          have hu4w :
+              u4of n (postStrip n (P.leftNodes i)) ≤
+                (postStrip n (P.leftNodes i)).w := by
+            rw [← hu4eq]
+            omega
+          have hIQ : OffInv n (P.leftNodes i) :=
+            P.leftSpine.inv i (by omega)
+          have hpQ : 0 < (P.leftNodes i).F.p :=
+            P.leftSpine.hp i (by omega)
+          have hPostIQ : OffInv n (postStrip n (P.leftNodes i)) :=
+            postStrip_inv n (P.leftNodes i) hIQ
+          have hpPostQ :
+              0 < (postStrip n (P.leftNodes i)).F.p := by
+            rw [postStrip_F]
+            exact hpQ
+          have hGeom :=
+            weightedRunSpinePaths_branchEndpointGeometry
+              n C N P hC hn6 hBig hBranch
+          have hBoxQ : BoxAt' n (postStrip n (P.leftNodes i)) :=
+            hGeom.1 i (by omega)
+          have hNoFire :=
+            weightedLeftChild_firstRowOutside n
+              (postStrip n (P.leftNodes i))
+              (u4of n (postStrip n (P.leftNodes i))) v4
+              hu4 hv4 hu4w hBound hpPostQ hPostIQ hBoxQ hV4Nat
+          have hNodeEq :
+              N = (postStrip n (P.leftNodes i)).child1
+                (u4of n (postStrip n (P.leftNodes i)))
+                (u4of n (postStrip n (P.leftNodes i)) + v4) := by
+            calc
+              N = P.leftNodes (i + 1) := hPathEnd.symm
+              _ = (postStrip n (P.leftNodes i)).child1
+                    (u4of n (postStrip n (P.leftNodes i)))
+                    (u4of n (postStrip n (P.leftNodes i)) + v4) :=
+                hHeadEq
+          have hFireNode : N.H N.w 1 ≤ (n : ℤ) := by
+            change N.H N.w 1 ≤ (n : ℤ) at hFire
+            exact hFire
+          have hFireChild :
+              ((postStrip n (P.leftNodes i)).child1
+                  (u4of n (postStrip n (P.leftNodes i)))
+                  (u4of n (postStrip n (P.leftNodes i)) + v4)).H
+                ((postStrip n (P.leftNodes i)).child1
+                  (u4of n (postStrip n (P.leftNodes i)))
+                  (u4of n (postStrip n (P.leftNodes i)) + v4)).w 1 ≤
+                (n : ℤ) := by
+            simpa [hNodeEq] using hFireNode
+          exact False.elim (hNoFire hFireChild)
       · have hLeftZero : P.leftLength = 0 := by omega
         have hRoot := hRootZero hLeftZero hRightZero
         rcases hRoot with
