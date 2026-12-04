@@ -91,7 +91,8 @@ theorem right_branch_of_chain_survival_wide
     nlinarith [hK j hj, hY]
   have hE2 : eps2 n (A (m + 1)) ≤ eps2 n (A 1) + 1 := by
     by_cases hm0 : m = 0
-    · simpa [hm0] using e0
+    · subst m
+      linarith
     · have hmpos : 1 ≤ m := by omega
       have S1 : IsRightSpine n (fun j => A (j + 1)) (m - 1) :=
         ⟨fun j hj => S.step j (by omega),
