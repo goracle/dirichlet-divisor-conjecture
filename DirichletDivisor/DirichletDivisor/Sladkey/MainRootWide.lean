@@ -113,7 +113,9 @@ theorem sladkey_total_theta_root_wide
       pow_le_pow_left₀ (by norm_num) ht1000 3
     rw [← hn] at hcube
     norm_num at hcube
-    exact_mod_cast hcube
+    have hn9 : 1000000000 ≤ n := by
+      exact_mod_cast hcube
+    omega
   have hDL : ∀ s ∈ posRoots W H rs0,
       ∀ l ∈ fbP n C F (mkRoot s (W s) (H s) (C1 s) (C2 s)),
         c * t < ((nodeF (s, l)).D : ℝ) :=
