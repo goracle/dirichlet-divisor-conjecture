@@ -7,41 +7,41 @@ namespace Sladkey
 
 /-- A wider canonical small-index cutoff, using the t/4000 endpoint scale. -/
 noncomputable def rootLoopCanonicalXWide (t : ℝ) : ℕ :=
-  Nat.ceil (max (Real.sqrt t) (t / 4001))
+  Nat.ceil (max (Real.sqrt t) (t / 10000))
 
 /--
-For t at least 4001 squared, the canonical wide cutoff satisfies the
+For t at least 10000 squared, the canonical wide cutoff satisfies the
 small-index lower-bound scale conditions and the endpoint bound X ≤ t/4000.
 -/
 theorem rootLoopCanonicalXWide_spec (t : ℝ)
     (htLarge : 16008001 ≤ t) :
     256 ≤ rootLoopCanonicalXWide t ∧
-      (1 / 4001 : ℝ) * t ≤ (rootLoopCanonicalXWide t : ℝ) ∧
+      (1 / 10000 : ℝ) * t ≤ (rootLoopCanonicalXWide t : ℝ) ∧
       t ≤ (rootLoopCanonicalXWide t : ℝ) ^ 2 ∧
       (rootLoopCanonicalXWide t : ℝ) ≤ t / 4000 := by
   let X : ℕ := rootLoopCanonicalXWide t
   have ht : 0 < t := by linarith
   have htLargeR : (16008001 : ℝ) ≤ t := by exact_mod_cast htLarge
-  have h4001sq : (4001 : ℝ) ^ 2 ≤ t := by
-    have hsq : (4001 : ℝ) ^ 2 = 16008001 := by norm_num
+  have h10000sq : (10000 : ℝ) ^ 2 ≤ t := by
+    have hsq : (10000 : ℝ) ^ 2 = 16008001 := by norm_num
     rw [hsq]
     exact htLargeR
-  have hmaxLow : max (Real.sqrt t) (t / 4001) ≤ (X : ℝ) := by
+  have hmaxLow : max (Real.sqrt t) (t / 10000) ≤ (X : ℝ) := by
     dsimp [X, rootLoopCanonicalXWide]
     exact Nat.le_ceil _
-  have hceilUp : (X : ℝ) < max (Real.sqrt t) (t / 4001) + 1 := by
+  have hceilUp : (X : ℝ) < max (Real.sqrt t) (t / 10000) + 1 := by
     dsimp [X, rootLoopCanonicalXWide]
     exact Nat.ceil_lt_add_one (by positivity)
   have hX256R : (256 : ℝ) ≤ (X : ℝ) := by
-    have hratio : (256 : ℝ) ≤ t / 4001 := by
-      apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4001)).2
+    have hratio : (256 : ℝ) ≤ t / 10000 := by
+      apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 10000)).2
       norm_num at htLargeR ⊢
       nlinarith
     exact hratio.trans ((le_max_right _ _).trans hmaxLow)
-  have hXt : (1 / 4001 : ℝ) * t ≤ (X : ℝ) := by
+  have hXt : (1 / 10000 : ℝ) * t ≤ (X : ℝ) := by
     calc
-      (1 / 4001 : ℝ) * t = t / 4001 := by ring
-      _ ≤ max (Real.sqrt t) (t / 4001) := le_max_right _ _
+      (1 / 10000 : ℝ) * t = t / 10000 := by ring
+      _ ≤ max (Real.sqrt t) (t / 10000) := le_max_right _ _
       _ ≤ (X : ℝ) := hmaxLow
   have hrootLe : Real.sqrt t ≤ (X : ℝ) :=
     (le_max_left _ _).trans hmaxLow
@@ -52,27 +52,27 @@ theorem rootLoopCanonicalXWide_spec (t : ℝ)
       pow_le_pow_left₀ (Real.sqrt_nonneg t) hrootLe 2
     rw [hrootSq] at hrootPow
     exact hrootPow
-  have hmul : (4001 : ℝ) ^ 2 * t ≤ t * t :=
-    mul_le_mul_of_nonneg_right h4001sq ht.le
-  have hrootBound : Real.sqrt t ≤ t / 4001 := by
+  have hmul : (10000 : ℝ) ^ 2 * t ≤ t * t :=
+    mul_le_mul_of_nonneg_right h10000sq ht.le
+  have hrootBound : Real.sqrt t ≤ t / 10000 := by
     apply Real.sqrt_le_iff.mpr
     constructor
     · positivity
     · rw [div_pow]
-      apply (le_div_iff₀ (by positivity : (0 : ℝ) < (4001 : ℝ) ^ 2)).2
+      apply (le_div_iff₀ (by positivity : (0 : ℝ) < (10000 : ℝ) ^ 2)).2
       nlinarith [hmul]
-  have hfrac : (1 : ℝ) ≤ t / (4000 * 4001) := by
-    apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4000 * 4001)).2
+  have hfrac : (1 : ℝ) ≤ t / (4000 * 10000) := by
+    apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4000 * 10000)).2
     norm_num at htLargeR ⊢
     nlinarith
-  have hdiff : t / 4000 - t / 4001 = t / (4000 * 4001) := by
+  have hdiff : t / 4000 - t / 10000 = t / (4000 * 10000) := by
     field_simp
     <;> ring
-  have hlinear : t / 4001 + 1 ≤ t / 4000 := by
+  have hlinear : t / 10000 + 1 ≤ t / 4000 := by
     linarith [hdiff, hfrac]
   have hmaxBound :
-      max (Real.sqrt t) (t / 4001) + 1 ≤ t / 4000 := by
-    have hmax : max (Real.sqrt t) (t / 4001) ≤ t / 4001 :=
+      max (Real.sqrt t) (t / 10000) + 1 ≤ t / 4000 := by
+    have hmax : max (Real.sqrt t) (t / 10000) ≤ t / 10000 :=
       max_le hrootBound le_rfl
     linarith
   have hXwide : (X : ℝ) ≤ t / 4000 :=
