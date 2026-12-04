@@ -9,7 +9,7 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
-/-- Root-family branch certificate in the full t/4000 survival window. -/
+/-- Root-family branch certificate in the full t/3700 survival window. -/
 theorem hbr_of_roots_survival_wide
     (n C : ℕ) (hC : C = 10) (root : ℕ → Node) (rs : Finset ℕ)
     (hn6 : ∀ s ∈ rs, 1000000 ≤ n)
