@@ -2001,3 +2001,29 @@ no new Lean theorem has been claimed or added in this investigation.
   None of the recent elaboration repairs proves either inequality. The
   last user-confirmed green build remains
   `63d6881763e6b549ecb69c01388fb725a10972dd`.
+
+### WP1 proof-design checkpoint: do not chase the small-axis bound in isolation (2026-12-03)
+
+- Rechecked the actual strip criterion and entry data. `FireCol` is the
+  column-strip test after `strip1`; under the upper-root exclusion,
+  `strip2_g_le` turns it into the lower-root slack inequality
+  `gOf ≤ -Phi(n,p,K,eps1)`. The right-child entry lemma records
+  `gOf = eps1 - 1 - theta` with `0 ≤ theta ≤ 1` and `eps1 > 0`.
+- In the asymmetric case `P.leftLength = 0 < P.rightLength`, the head is
+  a right child: its `p)-coordinate is the parent's `D), while the
+  opposite right-spine last edge gives only
+  `1560 * q_head * p_head^2 ≤ n`. This is enough for the separate
+  `K)-bound, but by itself it does not give `p_head ≤ t/10`; since
+  `q_head` can be small, the bound scales only as
+  `p_head ≤ sqrt(n/(1560*q_head))`.
+- The mirror asymmetric case has the same issue. The new fire/slack
+  information must be used together with endpoint geometry or the needed
+  top/right-corner conclusion must be reproved directly. The current
+  conditional constructor's `t/10) premise is therefore a proof-design
+  target to reconsider, not an inequality to keep trying to discharge from
+  mixed survival alone.
+- No claim is made that the premise is false under all branch/ancestry
+  hypotheses; only that the existing mixed-survival lemma does not establish
+  it. The next WP1 step is to replace the zero-length-head HKA dependency
+  with a direct asymmetric endpoint-corner argument, or prove a genuinely
+  stronger fire-plus-ancestry estimate.
