@@ -21,7 +21,7 @@ theorem right_child_branch_survival_wide
         (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
           ((N j).F.q : ℝ)))
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc : c ≤ 1 / 4000)
+    (hc : c ≤ 1 / 3700)
     (hqp0 : (N 0).F.q < (N 0).F.p)
     (hqp : (N m).F.q < (N m).F.p)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
