@@ -5,6 +5,50 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
+/-- The Farey denominator at a root is uniformly bounded below. -/
+theorem dl_rootS_D_ge_six (s : ℕ) (hs : 1 ≤ s) : 6 ≤ (rootS s).D := by
+  have hpR : (((rootS s).p : ℕ) : ℝ) = (s : ℝ) + 1 := by
+    simp only [rootS, Farey.p]; push_cast; ring
+  have hqR : (((rootS s).q : ℕ) : ℝ) = (s : ℝ) := by
+    simp only [rootS, Farey.q]; push_cast; ring
+  have hKR : (((rootS s).K : ℕ) : ℝ) = 2 * (s : ℝ) + 1 := by
+    simp only [rootS, Farey.K]; push_cast; ring
+  have hp : (rootS s).p = s + 1 := by exact_mod_cast hpR
+  have hq : (rootS s).q = s := by exact_mod_cast hqR
+  have hK : (rootS s).K = 2 * s + 1 := by exact_mod_cast hKR
+  rw [Farey.D_eq, hp, hq, hK]
+  omega
+
+/-- Fourth-root estimate at the scale needed by the short wide-root prefixes. -/
+theorem dl_fourth_root_ge_500 (x n : ℝ)
+    (hx : 1 ≤ x) (hn : (500 : ℝ) ^ 4 ≤ n) :
+    500 ≤ Real.sqrt (Real.sqrt (x * n)) := by
+  have hnpos : 0 < n := by nlinarith
+  have hxnpos : 0 < x * n :=
+    mul_pos (by linarith) hnpos
+  have hxnlo : (500 : ℝ) ^ 4 ≤ x * n := by
+    calc
+      (500 : ℝ) ^ 4 ≤ n := hn
+      _ = 1 * n := by ring
+      _ ≤ x * n :=
+        mul_le_mul_of_nonneg_right hx (le_of_lt hnpos)
+  let y := Real.sqrt (Real.sqrt (x * n))
+  have hy2 : y ^ 2 = Real.sqrt (x * n) := by
+    dsimp [y]
+    exact Real.sq_sqrt (Real.sqrt_nonneg _)
+  have hy4 : y ^ 4 = x * n := by
+    calc
+      y ^ 4 = (y ^ 2) ^ 2 := by ring
+      _ = (Real.sqrt (x * n)) ^ 2 := by rw [hy2]
+      _ = x * n := Real.sq_sqrt (le_of_lt hxnpos)
+  by_contra h
+  have hylt : y < 500 := lt_of_not_ge h
+  have hpow := pow_lt_pow_left₀ hylt
+    (Real.sqrt_nonneg _) (by norm_num : (4 : ℕ) ≠ 0)
+  rw [hy4] at hpow
+  linarith
+
+
 /-!
 Root-start HKA at the wider top-loop scale s+1 ≤ t/10. The small-index
 exception is handled by the direct-prefix theorem using t ≥ 20000.
@@ -172,17 +216,15 @@ theorem dl_right_root_spine_hKA_of_endpoint_all_wide
 
 set_option maxHeartbeats 800000 in
 /--
-The short left prefix of a small-index wide root also satisfies the sharp
-4/5 depth estimate.  Its finite coordinate bounds make this independent of
-the later product-threshold entry.
+The short left prefix of a small-index wide root satisfies the sharp 4/5 depth
+estimate at the lower bound forced by the small endpoint denominator.
 -/
 theorem dl_left_root_prefix_hKA_four_fifths
     (n s : ℕ) (hs : 1 ≤ s) (hs6 : s ≤ 6)
     (N : ℕ → Node) {m : ℕ}
     (S : IsLeftSpine n N m)
     (hroot0 : (N 0).F = rootS s)
-    (t : ℝ) (ht3 : (n : ℝ) = t ^ 3)
-    (ht20000 : 20000 ≤ t) :
+    (hn500 : (500 : ℝ) ^ 4 ≤ (n : ℝ)) :
     (∀ j : ℕ, j ≤ m → j ≤ 2 →
       ((N j).F.K : ℝ) ≤
         39 / 250 * Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n))) ∧
@@ -191,47 +233,109 @@ theorem dl_left_root_prefix_hKA_four_fifths
         (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
             ((N j).F.p : ℝ))) := by
-  have hbase := dl_left_root_prefix_hKA n s hs hs6 N S hroot0 t ht3 ht20000
-  refine ⟨hbase.1, ?_⟩
   have hp0 : (N 0).F.p = s + 1 := by
     rw [hroot0]
     simp [rootS, Farey.p]
-  have hn1500 : (1500 : ℝ) ^ 4 ≤ (n : ℝ) := by
-    have ht3lo : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
-      pow_le_pow_left₀ (by norm_num) ht20000 3
-    rw [ht3]
-    nlinarith [ht3lo]
-  intro j hj hj2
-  have hpPos : 0 < (N j).F.p := S.hp j hj
-  have hpR : 0 < ((N j).F.p : ℝ) := by exact_mod_cast hpPos
-  have hpNat : (N j).F.p ≤ 7 := by
-    rw [dl_left_spine_p_constant n N S j hj, hp0]
+  have hK0 : (N 0).F.K = 2 * s + 1 := by
+    rw [hroot0]
+    simp [rootS, Farey.K]
     omega
-  have hpUpper : ((N j).F.p : ℝ) ≤ 7 := by exact_mod_cast hpNat
-  have hjR : (j : ℝ) ≤ 2 := by exact_mod_cast hj2
-  have hjUpper : 3 + (j : ℝ) ≤ 5 := by linarith
-  have hprod :
-      (3 + (j : ℝ)) * ((N j).F.p : ℝ) ≤ 35 := by
-    calc
-      (3 + (j : ℝ)) * ((N j).F.p : ℝ) ≤
-          5 * ((N j).F.p : ℝ) :=
-        mul_le_mul_of_nonneg_right hjUpper (by positivity)
-      _ ≤ 5 * 7 := by nlinarith
-      _ = 35 := by norm_num
-  have hy := dl_fourth_root_ge_1500
-    ((N j).F.p : ℝ) (n : ℝ)
-    (by exact_mod_cast (Nat.succ_le_of_lt hpPos)) hn1500
-  have hLarge :
-      (1200 : ℝ) ≤
-        (4 / 5 : ℝ) *
-          Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
-    calc
-      1200 = (4 / 5 : ℝ) * 1500 := by norm_num
-      _ ≤ (4 / 5 : ℝ) *
-          Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) :=
-        mul_le_mul_of_nonneg_left hy (by norm_num)
-  rw [← mul_div_assoc, lt_div_iff₀ hpR]
-  nlinarith [hprod, hLarge]
+  have hKformula : ∀ j, j ≤ m →
+      (N j).F.K = (N 0).F.K + 2 * j * (N 0).F.p := by
+    intro j
+    induction j with
+    | zero =>
+        intro hj
+        simp
+    | succ j ih =>
+        intro hj
+        have hF := dl_left_spine_F_step n N S j (by omega)
+        calc
+          (N (j + 1)).F.K =
+              (N j).F.K + 2 * (N j).F.p := by
+            rw [hF, Farey.leftChild_K]
+          _ = (N 0).F.K + 2 * (j + 1) * (N 0).F.p := by
+            rw [ih (by omega),
+              dl_left_spine_p_constant n N S j (by omega)]
+            ring
+  have hKbounds : ∀ j, j ≤ m → j ≤ 2 →
+      (N j).F.K ≤ 41 := by
+    intro j hj hj2
+    have hKj :
+        (N j).F.K = 2 * s + 1 + 2 * j * (s + 1) := by
+      rw [hKformula j hj, hK0, hp0]
+    have hsK : 2 * s + 1 ≤ 13 := by omega
+    have hsP : s + 1 ≤ 7 := by omega
+    have hmul : j * (s + 1) ≤ 2 * 7 :=
+      Nat.mul_le_mul hj2 hsP
+    have hterm : 2 * j * (s + 1) ≤ 28 := by
+      calc
+        2 * j * (s + 1) = 2 * (j * (s + 1)) := by ring
+        _ ≤ 2 * (2 * 7) := Nat.mul_le_mul_left 2 hmul
+        _ = 28 := by norm_num
+    rw [hKj]
+    exact (Nat.add_le_add hsK hterm).trans (by norm_num)
+  have hK :
+      ∀ j : ℕ, j ≤ m → j ≤ 2 →
+        ((N j).F.K : ℝ) ≤
+          39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+    intro j hj hj2
+    have hpPos : 0 < (N j).F.p := S.hp j hj
+    have hpR : (1 : ℝ) ≤ ((N j).F.p : ℝ) := by
+      exact_mod_cast (Nat.succ_le_of_lt hpPos)
+    have hy := dl_fourth_root_ge_500
+      ((N j).F.p : ℝ) (n : ℝ) hpR hn500
+    have hKsmall : ((N j).F.K : ℝ) ≤ 41 := by
+      exact_mod_cast hKbounds j hj hj2
+    have hLarge :
+        (78 : ℝ) ≤
+          39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+      calc
+        78 = (39 / 250 : ℝ) * 500 := by norm_num
+        _ ≤ 39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) :=
+          mul_le_mul_of_nonneg_left hy (by norm_num)
+    exact (le_trans hKsmall (by norm_num : (41 : ℝ) ≤ 78)).trans hLarge
+  have hA :
+      ∀ j : ℕ, j ≤ m → j ≤ 2 →
+        3 + (j : ℝ) <
+          (4 / 5 : ℝ) *
+            (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
+              ((N j).F.p : ℝ)) := by
+    intro j hj hj2
+    have hpPos : 0 < (N j).F.p := S.hp j hj
+    have hpR : 0 < ((N j).F.p : ℝ) := by exact_mod_cast hpPos
+    have hpNat : (N j).F.p ≤ 7 := by
+      rw [dl_left_spine_p_constant n N S j hj, hp0]
+      omega
+    have hpUpper : ((N j).F.p : ℝ) ≤ 7 := by exact_mod_cast hpNat
+    have hjR : (j : ℝ) ≤ 2 := by exact_mod_cast hj2
+    have hjUpper : 3 + (j : ℝ) ≤ 5 := by linarith
+    have hprod :
+        (3 + (j : ℝ)) * ((N j).F.p : ℝ) ≤ 35 := by
+      calc
+        (3 + (j : ℝ)) * ((N j).F.p : ℝ) ≤
+            5 * ((N j).F.p : ℝ) :=
+          mul_le_mul_of_nonneg_right hjUpper (by positivity)
+        _ ≤ 5 * 7 := by nlinarith
+        _ = 35 := by norm_num
+    have hy := dl_fourth_root_ge_500
+      ((N j).F.p : ℝ) (n : ℝ)
+      (by exact_mod_cast (Nat.succ_le_of_lt hpPos)) hn500
+    have hLarge :
+        (400 : ℝ) ≤
+          (4 / 5 : ℝ) *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) := by
+      calc
+        400 = (4 / 5 : ℝ) * 500 := by norm_num
+        _ ≤ (4 / 5 : ℝ) *
+            Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) :=
+          mul_le_mul_of_nonneg_left hy (by norm_num)
+    rw [← mul_div_assoc, lt_div_iff₀ hpR]
+    nlinarith [hprod, hLarge]
+  exact ⟨hK, hA⟩
 
 set_option maxHeartbeats 800000 in
 /-- The short right prefix of a small-index wide root has sharp 4/5 depth. -/
@@ -240,8 +344,7 @@ theorem dl_right_root_prefix_hKA_four_fifths
     (N : ℕ → Node) {m : ℕ}
     (S : IsRightSpine n N m)
     (hroot0 : (N 0).F = rootS s)
-    (t : ℝ) (ht3 : (n : ℝ) = t ^ 3)
-    (ht20000 : 20000 ≤ t) :
+    (hn500 : (500 : ℝ) ^ 4 ≤ (n : ℝ)) :
     (∀ j : ℕ, j ≤ m → j ≤ 5 →
       ((N j).F.K : ℝ) ≤
         39 / 250 * Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n))) ∧
@@ -250,62 +353,115 @@ theorem dl_right_root_prefix_hKA_four_fifths
         (4 / 5 : ℝ) *
           (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
             ((N j).F.q : ℝ))) := by
-  have hbase := dl_right_root_prefix_hKA n s hs hs6 N S hroot0 t ht3 ht20000
-  refine ⟨hbase.1, ?_⟩
   have hq0 : (N 0).F.q = s := by
     rw [hroot0]
     simp [rootS, Farey.q]
-  have hn1500 : (1500 : ℝ) ^ 4 ≤ (n : ℝ) := by
-    have ht3lo : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
-      pow_le_pow_left₀ (by norm_num) ht20000 3
-    rw [ht3]
-    nlinarith [ht3lo]
-  intro j hj hj5
-  have hqPos : 0 < (N j).F.q := S.hq j hj
-  have hqR : 0 < ((N j).F.q : ℝ) := by exact_mod_cast hqPos
-  have hqNat : (N j).F.q ≤ 6 := by
-    rw [dl_right_spine_q_constant n N S j hj, hq0]
-    exact hs6
-  have hqUpper : ((N j).F.q : ℝ) ≤ 6 := by exact_mod_cast hqNat
-  have hjR : (j : ℝ) ≤ 5 := by exact_mod_cast hj5
-  have hjUpper : 3 + (j : ℝ) ≤ 8 := by linarith
-  have hprod :
-      (3 + (j : ℝ)) * ((N j).F.q : ℝ) ≤ 48 := by
-    calc
-      (3 + (j : ℝ)) * ((N j).F.q : ℝ) ≤
-          8 * ((N j).F.q : ℝ) :=
-        mul_le_mul_of_nonneg_right hjUpper (by positivity)
-      _ ≤ 8 * 6 := by nlinarith
-      _ = 48 := by norm_num
-  have hy := dl_fourth_root_ge_1500
-    ((N j).F.q : ℝ) (n : ℝ)
-    (by exact_mod_cast (Nat.succ_le_of_lt hqPos)) hn1500
-  have hLarge :
-      (1200 : ℝ) ≤
-        (4 / 5 : ℝ) *
-          Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
-    calc
-      1200 = (4 / 5 : ℝ) * 1500 := by norm_num
-      _ ≤ (4 / 5 : ℝ) *
-          Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) :=
-        mul_le_mul_of_nonneg_left hy (by norm_num)
-  rw [← mul_div_assoc, lt_div_iff₀ hqR]
-  nlinarith [hprod, hLarge]
+  have hK0 : (N 0).F.K = 2 * s + 1 := by
+    rw [hroot0]
+    simp [rootS, Farey.K]
+    omega
+  have hKformula : ∀ j, j ≤ m →
+      (N j).F.K = (N 0).F.K + 2 * j * (N 0).F.q := by
+    intro j
+    induction j with
+    | zero =>
+        intro hj
+        simp
+    | succ j ih =>
+        intro hj
+        have hF := dl_right_spine_F_step n N S j (by omega)
+        calc
+          (N (j + 1)).F.K =
+              (N j).F.K + 2 * (N j).F.q := by
+            rw [hF, Farey.rightChild_K]
+          _ = (N 0).F.K + 2 * (j + 1) * (N 0).F.q := by
+            rw [ih (by omega),
+              dl_right_spine_q_constant n N S j (by omega)]
+            ring
+  have hKbounds : ∀ j, j ≤ m → j ≤ 5 →
+      (N j).F.K ≤ 73 := by
+    intro j hj hj5
+    have hKj :
+        (N j).F.K = 2 * s + 1 + 2 * j * s := by
+      rw [hKformula j hj, hK0, hq0]
+    have hsK : 2 * s + 1 ≤ 13 := by omega
+    have hmul : j * s ≤ 5 * 6 :=
+      Nat.mul_le_mul hj5 hs6
+    have hterm : 2 * j * s ≤ 60 := by
+      calc
+        2 * j * s = 2 * (j * s) := by ring
+        _ ≤ 2 * (5 * 6) := Nat.mul_le_mul_left 2 hmul
+        _ = 60 := by norm_num
+    rw [hKj]
+    exact (Nat.add_le_add hsK hterm).trans (by norm_num)
+  have hK :
+      ∀ j : ℕ, j ≤ m → j ≤ 5 →
+        ((N j).F.K : ℝ) ≤
+          39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+    intro j hj hj5
+    have hqPos : 0 < (N j).F.q := S.hq j hj
+    have hqR : (1 : ℝ) ≤ ((N j).F.q : ℝ) := by
+      exact_mod_cast (Nat.succ_le_of_lt hqPos)
+    have hy := dl_fourth_root_ge_500
+      ((N j).F.q : ℝ) (n : ℝ) hqR hn500
+    have hKsmall : ((N j).F.K : ℝ) ≤ 73 := by
+      exact_mod_cast hKbounds j hj hj5
+    have hLarge :
+        (78 : ℝ) ≤
+          39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+      calc
+        78 = (39 / 250 : ℝ) * 500 := by norm_num
+        _ ≤ 39 / 250 *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) :=
+          mul_le_mul_of_nonneg_left hy (by norm_num)
+    exact (le_trans hKsmall (by norm_num : (73 : ℝ) ≤ 78)).trans hLarge
+  have hA :
+      ∀ j : ℕ, j ≤ m → j ≤ 5 →
+        3 + (j : ℝ) <
+          (4 / 5 : ℝ) *
+            (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
+              ((N j).F.q : ℝ)) := by
+    intro j hj hj5
+    have hqPos : 0 < (N j).F.q := S.hq j hj
+    have hqR : 0 < ((N j).F.q : ℝ) := by exact_mod_cast hqPos
+    have hqNat : (N j).F.q ≤ 6 := by
+      rw [dl_right_spine_q_constant n N S j hj, hq0]
+      exact hs6
+    have hqUpper : ((N j).F.q : ℝ) ≤ 6 := by exact_mod_cast hqNat
+    have hjR : (j : ℝ) ≤ 5 := by exact_mod_cast hj5
+    have hjUpper : 3 + (j : ℝ) ≤ 8 := by linarith
+    have hprod :
+        (3 + (j : ℝ)) * ((N j).F.q : ℝ) ≤ 48 := by
+      calc
+        (3 + (j : ℝ)) * ((N j).F.q : ℝ) ≤
+            8 * ((N j).F.q : ℝ) :=
+          mul_le_mul_of_nonneg_right hjUpper (by positivity)
+        _ ≤ 8 * 6 := by nlinarith
+        _ = 48 := by norm_num
+    have hy := dl_fourth_root_ge_500
+      ((N j).F.q : ℝ) (n : ℝ)
+      (by exact_mod_cast (Nat.succ_le_of_lt hqPos)) hn500
+    have hLarge :
+        (400 : ℝ) ≤
+          (4 / 5 : ℝ) *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) := by
+      calc
+        400 = (4 / 5 : ℝ) * 500 := by norm_num
+        _ ≤ (4 / 5 : ℝ) *
+            Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) :=
+          mul_le_mul_of_nonneg_left hy (by norm_num)
+    rw [← mul_div_assoc, lt_div_iff₀ hqR]
+    nlinarith [hprod, hLarge]
+  exact ⟨hK, hA⟩
 
-set_option maxHeartbeats 800000 in
-/--
-Root-start HKA at the wide top-loop scale with the sharp 4/5 depth
-constant.  For s≥7 the root product already exceeds 50; for s≤6 the
-short prefix is handled directly and the tail starts at its first
-product-threshold entry.
--/
 theorem dl_left_root_spine_hKA_of_endpoint_all_wide_four_fifths
     (n : ℕ) (hn_pos : 0 < n) (s : ℕ) (hs : 1 ≤ s)
     (N : ℕ → Node) {m : ℕ}
     (S : IsLeftSpine n N m)
     (hroot0 : (N 0).F = rootS s)
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (ht20000 : 20000 ≤ t)
     (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
     (hpqEnd : (N m).F.p ≤ (N m).F.q)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
@@ -318,6 +474,25 @@ theorem dl_left_root_spine_hKA_of_endpoint_all_wide_four_fifths
       (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((N j).F.p : ℝ) * n)) /
           ((N j).F.p : ℝ))) := by
+  have hDroot : 6 ≤ (rootS s).D := dl_rootS_D_ge_six s hs
+  have hD0 : 6 ≤ (N 0).F.D := by rw [hroot0]; exact hDroot
+  have hDchain := dl_chain_mono (fun j => (N j).F) m false
+    (fun j hj => by
+      rw [dl_left_spine_F_step n N S j hj]
+      rfl) 0 m (by omega) le_rfl
+  have hDend : 6 ≤ (N m).F.D := hD0.trans hDchain.2
+  have hDendR : (6 : ℝ) ≤ ((N m).F.D : ℝ) := by exact_mod_cast hDend
+  have hc9 : 9 * c ≤ (9 / 10000 : ℝ) := by nlinarith [hc_small]
+  have hct : 9 * c * t ≤ (9 / 10000 : ℝ) * t :=
+    mul_le_mul_of_nonneg_right hc9 (le_of_lt ht)
+  have hbase : (6 : ℝ) ≤ (9 / 10000 : ℝ) * t :=
+    le_trans hDendR (le_trans hDEnd hct)
+  have ht6000 : (6000 : ℝ) ≤ t := by nlinarith [hbase]
+  have hpow : (6000 : ℝ) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by norm_num) ht6000 3
+  have hn500 : (500 : ℝ) ^ 4 ≤ (n : ℝ) := by
+    rw [ht3]
+    nlinarith [hpow]
   by_cases hs7 : 7 ≤ s
   · have hA : 7 ≤ s := hs7
     have hB : 8 ≤ s + 1 := by omega
@@ -337,7 +512,7 @@ theorem dl_left_root_spine_hKA_of_endpoint_all_wide_four_fifths
       hpqEnd hmEnd hDEnd hmo0
   · have hs6 : s ≤ 6 := by omega
     have hPrefix :=
-      dl_left_root_prefix_hKA_four_fifths n s hs hs6 N S hroot0 t ht3 ht20000
+      dl_left_root_prefix_hKA_four_fifths n s hs hs6 N S hroot0 hn500
     by_cases hm3 : 3 ≤ m
     · have hp3 : (N 3).F.p = s + 1 := by
         rw [dl_left_spine_p_constant n N S 3 hm3, hroot0]
@@ -380,6 +555,7 @@ theorem dl_left_root_spine_hKA_of_endpoint_all_wide_four_fifths
       · intro j hj
         exact hPrefix.2 j hj (by omega)
 
+
 set_option maxHeartbeats 800000 in
 /-- Right root-start counterpart with the sharp 4/5 depth constant. -/
 theorem dl_right_root_spine_hKA_of_endpoint_all_wide_four_fifths
@@ -388,7 +564,6 @@ theorem dl_right_root_spine_hKA_of_endpoint_all_wide_four_fifths
     (S : IsRightSpine n N m)
     (hroot0 : (N 0).F = rootS s)
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (ht20000 : 20000 ≤ t)
     (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 10000 : ℝ))
     (hqpEnd : (N m).F.q ≤ (N m).F.p)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
@@ -401,6 +576,25 @@ theorem dl_right_root_spine_hKA_of_endpoint_all_wide_four_fifths
       (4 / 5 : ℝ) *
         (Real.sqrt (Real.sqrt (((N j).F.q : ℝ) * n)) /
           ((N j).F.q : ℝ))) := by
+  have hDroot : 6 ≤ (rootS s).D := dl_rootS_D_ge_six s hs
+  have hD0 : 6 ≤ (N 0).F.D := by rw [hroot0]; exact hDroot
+  have hDchain := dl_chain_mono (fun j => (N j).F) m true
+    (fun j hj => by
+      rw [dl_right_spine_F_step n N S j hj]
+      rfl) 0 m (by omega) le_rfl
+  have hDend : 6 ≤ (N m).F.D := hD0.trans hDchain.2
+  have hDendR : (6 : ℝ) ≤ ((N m).F.D : ℝ) := by exact_mod_cast hDend
+  have hc9 : 9 * c ≤ (9 / 10000 : ℝ) := by nlinarith [hc_small]
+  have hct : 9 * c * t ≤ (9 / 10000 : ℝ) * t :=
+    mul_le_mul_of_nonneg_right hc9 (le_of_lt ht)
+  have hbase : (6 : ℝ) ≤ (9 / 10000 : ℝ) * t :=
+    le_trans hDendR (le_trans hDEnd hct)
+  have ht6000 : (6000 : ℝ) ≤ t := by nlinarith [hbase]
+  have hpow : (6000 : ℝ) ^ 3 ≤ t ^ 3 :=
+    pow_le_pow_left₀ (by norm_num) ht6000 3
+  have hn500 : (500 : ℝ) ^ 4 ≤ (n : ℝ) := by
+    rw [ht3]
+    nlinarith [hpow]
   by_cases hs7 : 7 ≤ s
   · have hA : 7 ≤ s := hs7
     have hB : 8 ≤ s + 1 := by omega
@@ -420,7 +614,7 @@ theorem dl_right_root_spine_hKA_of_endpoint_all_wide_four_fifths
       hqpEnd hmEnd hDEnd hmo0
   · have hs6 : s ≤ 6 := by omega
     have hPrefix :=
-      dl_right_root_prefix_hKA_four_fifths n s hs hs6 N S hroot0 t ht3 ht20000
+      dl_right_root_prefix_hKA_four_fifths n s hs hs6 N S hroot0 hn500
     by_cases hm6 : 6 ≤ m
     · have hq6 : (N 6).F.q = s := by
         rw [dl_right_spine_q_constant n N S 6 hm6, hroot0]

@@ -41,15 +41,12 @@ theorem left_branch_of_lctxWideG (n C : ℕ) (hC : C = 10) (hn6 : 1000000 ≤ n)
         (4 / 5 : ℝ) * (Real.sqrt (Real.sqrt (((A (j + 1)).F.p : ℝ) * n)) /
           ((A (j + 1)).F.p : ℝ))) := by
     rcases hhead with hR | ⟨P, L0, w0, hP, hPI, hpP, hqP, hDP⟩
-    · obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t', hs1, htLarge, ht3', hst', hX2, hX2pos, hY2, hY5,
+    · obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, _t', hs1, _htLarge, _ht3', _hst', hX2, hX2pos, hY2, hY5,
         hC1, hC2, hW, hH, hw0, hh0', hsn, hN⟩ := hR
-      have htt : t' = t :=
-        (pow_left_inj₀ (by linarith) ht.le (by norm_num)).1 (ht3'.symm.trans ht3)
-      have ht20000 : 20000 ≤ t := by rw [← htt]; exact htLarge
       have hA0 : A 0 = mkRoot s wr h c1 c2 := hN
       have hF0r : (A 0).F = rootS s := by rw [hA0]; rfl
       have hroot := dl_left_root_spine_hKA_of_endpoint_all_wide_four_fifths n hn s hs1 A Sf hF0r
-        t c ht ht3 ht20000 hc0 hc hpqEnd hmEnd hDEnd
+        t c ht ht3 hc0 hc hpqEnd hmEnd hDEnd
       have he0 : eps1 n (A 0) ≤ 5 := by
         rw [hA0]
         have := root_eps1_le_of_rootSizeRootBox n s wr h c1 c2 Y5 hs1 hsn hY5 hC1
