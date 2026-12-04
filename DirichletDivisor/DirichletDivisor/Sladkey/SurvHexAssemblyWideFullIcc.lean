@@ -15,6 +15,7 @@ theorem hexCtxWide_of_fullIcc
     (n C F : ℕ) (hC : C = 10) (hF : Nat.sqrt n ≤ F)
     (Wv Hv C1 C2 X2 Y2 Y5 : ℕ → ℕ)
     (rs0 : Finset ℕ) (R : ℕ)
+    (hrs : rs0 ⊆ Finset.Icc 1 R)
     (hfull : Finset.Icc 1 R ⊆ rs0)
     (t c' : ℝ)
     (hn : (n : ℝ) = t ^ 3) (ht : 0 < t)
@@ -44,7 +45,7 @@ theorem hexCtxWide_of_fullIcc
   have hcov := hexCov_of_fullIcc_wide n X R t Wv Hv X2 Y2 Y5 rs0
     hXR hfull hn ht hX2 hY2 hY5 hW hH hXsmall
   exact hexCtxWide_of_posRoots n C F hC hF Wv Hv C1 C2 X2 Y2 Y5
-    rs0 R hfull t c' hn ht ht4000 hRt hcRwide
+    rs0 R hrs t c' hn ht ht4000 hRt hcRwide
     hX2 hX2pos hY2 hY5 hC1 hC2 hW hH X hXsmall hcov
 
 end Sladkey
