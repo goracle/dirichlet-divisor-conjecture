@@ -23,6 +23,23 @@ The arithmetic: `a = √(n/P)`, `Z = 2√(nD)`, and `k = K+2P` satisfy
 namespace DirichletDivisor
 namespace Sladkey
 
+private theorem det_le_two_fifths_sqrt_of_cube_mir
+    (D n : ℝ) (hD : 0 < D) (hn : 0 < n)
+    (hCube : (8000 : ℝ) ^ 2 * D ^ 3 ≤ n) :
+    D ≤ (2 / 5 : ℝ) * Real.sqrt (n / D) := by
+  have hD3 : 0 ≤ D ^ 3 := by positivity
+  have hsmall : (25 / 4 : ℝ) * D ^ 3 ≤ n := by
+    have hcoef : (25 / 4 : ℝ) ≤ (8000 : ℝ) ^ 2 := by norm_num
+    calc
+      (25 / 4 : ℝ) * D ^ 3 ≤ (8000 : ℝ) ^ 2 * D ^ 3 :=
+        mul_le_mul_of_nonneg_right hcoef hD3
+      _ ≤ n := hCube
+  have hsq : D ^ 2 ≤ ((2 / 5 : ℝ) * Real.sqrt (n / D)) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    field_simp [ne_of_gt hD]
+    nlinarith [hsmall]
+  exact (sq_le_sq₀ hD.le (by positivity)).1 hsq
+
 /-- `a ≤ 2k (k a − Z)`, from `(k a)² = Z² + a²` and `Z ≤ k a`. -/
 theorem gap_sharp (D q k n a Z : ℝ) (hq : 0 < q) (hD : 0 < D) (hk : 0 < k)
     (hk2 : k ^ 2 = 4 * q * D + 1) (hn : 0 < n) (ha0 : 0 < a) (ha2 : a ^ 2 = n / q)
@@ -279,7 +296,7 @@ theorem h_gt_v6_left (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
 
 theorem w_gt_u7_right_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hq : 0 < N2.F.q) (hqp : N2.F.q < N2.F.p) (ht : 0 < t)
-    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
+    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 3700) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
     (he1 : eps1 n N2 ≤ 15 / 2) (j mw : ℝ) (hj : 40 * j ≤ mw) (hmw40 : 40 < mw)
     (hmw : mw * ((N2.F.K : ℝ) + Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
       Real.sqrt ((n : ℝ) / (N2.F.q : ℝ)))
@@ -295,9 +312,8 @@ theorem w_gt_u7_right_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   have hn : 0 < n := by exact_mod_cast hnpos
   have hu := u4_ge_one_wide n N2 hD0 he1 (zT_ge_2000_wide N2.F n t c hp ht ht3 hc hD)
   have hn36 := n36_of_small_wide (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
-  have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
-    apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
-    nlinarith [hn36, pow_pos hDpos 3, hnpos]
+  have hk := det_le_two_fifths_sqrt_of_cube_mir
+    (N2.F.D : ℝ) (n : ℝ) hDpos hnpos hn36
   have hE5 := Eplus_num n N2 hI hp hn hu (2 / 5) 2 hk (tang_le_two_D N2.F) (by norm_num)
     (by norm_num)
   have e4 : (2 : ℝ) * (2 / 5) / (1 - 2 * (2 / 5)) = 4 := by norm_num
@@ -337,7 +353,7 @@ theorem w_gt_u7_right_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
 
 theorem h_gt_v6_left_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
     (hp : 0 < N2.F.p) (hpq : N2.F.p < N2.F.q) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc : c ≤ 1 / 4000) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
+    (hc : c ≤ 1 / 3700) (hD : (N2.F.D : ℝ) ≤ 9 * c * t)
     (he1 : eps1 n N2 ≤ 15 / 2) (j mh : ℝ) (hj : 40 * j ≤ mh) (hmh40 : 40 < mh)
     (hmh : mh * ((N2.F.K : ℝ) + Real.sqrt ((N2.F.K : ℝ) ^ 2 - 1)) =
       Real.sqrt ((n : ℝ) / (N2.F.p : ℝ)))
@@ -353,9 +369,8 @@ theorem h_gt_v6_left_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   have hn : 0 < n := by exact_mod_cast hnpos
   have hu := u4_ge_one_wide n N2 hD0 he1 (zT_ge_2000_wide N2.F n t c hp ht ht3 hc hD)
   have hn36 := n36_of_small_wide (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
-  have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
-    apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
-    nlinarith [hn36, pow_pos hDpos 3, hnpos]
+  have hk := det_le_two_fifths_sqrt_of_cube_mir
+    (N2.F.D : ℝ) (n : ℝ) hDpos hnpos hn36
   have hEm := Eminus_num n N2 hI hp hn hu (2 / 5) 2 hk (tang_le_two_D N2.F) (by norm_num)
     (by norm_num)
   have e4 : (2 : ℝ) * (2 / 5) / (1 - 2 * (2 / 5)) = 4 := by norm_num
