@@ -115,5 +115,31 @@ theorem rootLoopFullSum_theta_survival_wide
       linarith [hheadTerm]
     _ ≤ ((77 / 3 : ℝ) + K) * t * Real.log n := hcoarse
 
+/-- Fully instantiated two-sided full-loop bound. The auxiliary cutoff is
+the canonical predecessor of the first k with 400 k^3 > n, and the
+determinant scale is fixed at c = 1/4000. -/
+theorem rootLoopFullSum_theta_survival_wide_auto
+    (n : ℕ) (t : ℝ)
+    (hn : (n : ℝ) = t ^ 3)
+    (htLarge : 1235000000000 ≤ t) :
+    ((3 / 10 : ℝ) * Real.sqrt (1 / 1250000 : ℝ) / 96) *
+        t * Real.log n ≤ rootLoopFullSum n ∧
+      rootLoopFullSum n ≤
+        ((77 / 3 : ℝ) +
+          (7 / 6 * (9.6 / ((1 / 4000 : ℝ) * Real.sqrt 7)))) *
+          t * Real.log n := by
+  have htLargeR : (1235000000000 : ℝ) ≤ t := by exact_mod_cast htLarge
+  have hcube : (20000 : ℝ) ^ 3 ≤ t ^ 3 := by
+    have hbase : (20000 : ℝ) ≤ t := by linarith
+    exact pow_le_pow_left₀ (by norm_num) hbase 3
+  have hn400R : (400 : ℝ) ≤ (n : ℝ) := by
+    rw [hn]
+    nlinarith [hcube]
+  have hn400 : 400 ≤ n := by exact_mod_cast hn400R
+  have hN := rootLoopNn_bounds n hn400
+  exact rootLoopFullSum_theta_survival_wide n t
+    (1 / 4000 : ℝ) hn htLarge (by norm_num) (by norm_num)
+    (rootLoopNn n) hN.1 hN.2.1 hN.2.2
+
 end Sladkey
 end DirichletDivisor
