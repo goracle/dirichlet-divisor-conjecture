@@ -96,12 +96,12 @@ theorem hexCov_of_fullIcc
 
 
 
-/-- The root-gap lemma in the wider s ≤ t/4000 window. -/
+/-- The root-gap lemma in the wider s ≤ t/3700 window. -/
 theorem rootGap_of_small_wide
     (n s : ℕ) (t : ℝ) (X2 Y2 Y5 : ℕ)
     (hn : (n : ℝ) = t ^ 3) (ht : 0 < t)
     (hs : 1 ≤ s)
-    (hsSmall : (s : ℝ) ≤ t / 4000)
+    (hsSmall : (s : ℝ) ≤ t / 3700)
     (hX2 : X2 = Nat.sqrt (n / s))
     (hY2 : Y2 = n / X2)
     (hY5 : Y5 = n / (Nat.sqrt (n / (s + 1)) + 1)) :
@@ -143,7 +143,7 @@ theorem hexCov_of_small_wide
     (hH : ∀ s ∈ rs0, (Hv s : ℤ) =
       (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 s : ℤ) -
         ((s : ℤ) * (X2 s : ℤ) + (Y2 s : ℤ)))
-    (hXsmall : (X : ℝ) ≤ t / 4000) :
+    (hXsmall : (X : ℝ) ≤ t / 3700) :
     ∀ s : ℕ, 1 ≤ s → s ≤ X → s ∈ posRoots Wv Hv rs0 := by
   have hGap : ∀ s : ℕ, 1 ≤ s → s ≤ X →
       (s : ℤ) * ((X2 s : ℤ) -
@@ -155,7 +155,7 @@ theorem hexCov_of_small_wide
     intro s hs1 hsX
     have hsrs : s ∈ rs0 := hRange s hs1 hsX
     have hsR : (s : ℝ) ≤ (X : ℝ) := by exact_mod_cast hsX
-    have hsSmall : (s : ℝ) ≤ t / 4000 := hsR.trans hXsmall
+    have hsSmall : (s : ℝ) ≤ t / 3700 := hsR.trans hXsmall
     exact rootGap_of_small_wide n s t (X2 s) (Y2 s) (Y5 s)
       hn ht hs1 hsSmall (hX2 s hsrs) (hY2 s hsrs) (hY5 s hsrs)
   exact hexCov_of_rootGap n X Wv Hv X2 Y2 Y5 rs0 hRange hW hH hGap
@@ -180,7 +180,7 @@ theorem hexCov_of_fullIcc_wide
     (hH : ∀ s ∈ rs0, (Hv s : ℤ) =
       (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 s : ℤ) -
         ((s : ℤ) * (X2 s : ℤ) + (Y2 s : ℤ)))
-    (hXsmall : (X : ℝ) ≤ t / 4000) :
+    (hXsmall : (X : ℝ) ≤ t / 3700) :
     ∀ s : ℕ, 1 ≤ s → s ≤ X → s ∈ posRoots Wv Hv rs0 := by
   exact hexCov_of_small_wide n X t Wv Hv X2 Y2 Y5 rs0
     (rootRange_of_fullIcc X R rs0 hXR hfull)
