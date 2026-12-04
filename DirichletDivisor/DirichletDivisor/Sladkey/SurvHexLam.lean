@@ -251,7 +251,7 @@ theorem lam_work_lower_early_wide
       calc
         (1 / 4 : ℝ) * u + 19 / 2
             ≤ (1 / 4 : ℝ) * u + (19 / 126) * u :=
-              add_le_add_left hmargin ((1 / 4 : ℝ) * u)
+              by nlinarith [hmargin]
         _ = ((1 / 4 : ℝ) + 19 / 126) * u := by ring
         _ ≤ (3969 / 5000 : ℝ) * u :=
           mul_le_mul_of_nonneg_right hmarginCoeff (by positivity)
