@@ -248,7 +248,6 @@ import DirichletDivisor.Sladkey.WeightedRightHeadDelta
 import DirichletDivisor.Sladkey.WeightedRightHeadWindow3
 import DirichletDivisor.Sladkey.WeightedHstep
 
-/-! Recently added Sladkey wide-window and supporting modules. -/
 import DirichletDivisor.Sladkey.DLSpineRootSurvivalWide
 import DirichletDivisor.Sladkey.DLSpineWide
 import DirichletDivisor.Sladkey.SpineStripSurvival
