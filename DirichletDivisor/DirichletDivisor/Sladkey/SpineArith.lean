@@ -331,7 +331,7 @@ theorem hK_core_survival_wide (p q K t n : ℝ) (hp : 0 < p) (hK : 0 < K)
 
 /-- The wide-window weighted depth margin, from p ≤ t/4000. -/
 theorem hA_core_survival_wide (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t)
-    (hn : n = t ^ 3) (hpt : p ≤ t / 4000) (hj : 2 * p * j ≤ K)
+    (hn : n = t ^ 3) (hpt : p ≤ t / 3500) (hj : 2 * p * j ≤ K)
     (hKb : K ≤ 23 / 100 * Real.sqrt (Real.sqrt (p * n))) :
     3 + j < (4 / 5 : ℝ) * Real.sqrt (Real.sqrt (p * n)) / p := by
   have hpn : 0 < p * n := by rw [hn]; positivity
@@ -344,8 +344,8 @@ theorem hA_core_survival_wide (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t)
       Y ^ 4 = (Y ^ 2) ^ 2 := by ring
       _ = (Real.sqrt (p * n)) ^ 2 := by rw [hy2]
       _ = p * n := Real.sq_sqrt hpn.le
-  have hpt' : 4000 * p ≤ t := by linarith
-  have hcube : (4000 * p) ^ 3 ≤ t ^ 3 :=
+  have hpt' : 3500 * p ≤ t := by linarith
+  have hcube : (3500 * p) ^ 3 ≤ t ^ 3 :=
     pow_le_pow_left₀ (by positivity) hpt' 3
   have hmul := mul_le_mul_of_nonneg_left hcube hp.le
   have hprod : (100 * p) ^ 4 ≤ p * n := by
@@ -382,7 +382,7 @@ theorem hA_core_survival_wide (p K j t n : ℝ) (hp : 0 < p) (ht : 0 < t)
 theorem left_hKA_survival_wide (n : ℕ) (N : ℕ → Node) {m : ℕ}
     (S : IsLeftSpine n N m) (t : ℝ) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hpt : ∀ j, j ≤ m → ((N j).F.p : ℝ) ≤ t / 4000)
+    (hpt : ∀ j, j ≤ m → ((N j).F.p : ℝ) ≤ t / 3500)
     (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.p : ℝ) * ((N j).F.q : ℝ))
     (hq3 : ∀ j, j ≤ m → ((N j).F.q : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
     (∀ j : ℕ, j ≤ m →
@@ -415,7 +415,7 @@ theorem left_hKA_survival_wide (n : ℕ) (N : ℕ → Node) {m : ℕ}
 theorem right_hKA_survival_wide (n : ℕ) (N : ℕ → Node) {m : ℕ}
     (S : IsRightSpine n N m) (t : ℝ) (ht : 0 < t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hqt : ∀ j, j ≤ m → ((N j).F.q : ℝ) ≤ t / 4000)
+    (hqt : ∀ j, j ≤ m → ((N j).F.q : ℝ) ≤ t / 3500)
     (hmo : ∀ j, j ≤ m → 50 ≤ ((N j).F.q : ℝ) * ((N j).F.p : ℝ))
     (hp3 : ∀ j, j ≤ m → ((N j).F.p : ℝ) ^ 3 ≤ 25 / 144 * (n : ℝ)) :
     (∀ j : ℕ, j ≤ m →
