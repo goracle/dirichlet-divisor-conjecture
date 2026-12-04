@@ -2255,7 +2255,7 @@ theorem dl_small_D_cube_strict_survival_wide
     (D : ℝ) ^ 3 < (4 / 25 : ℝ) * (n : ℝ) := by
   have hD0 : (0 : ℝ) ≤ (D : ℝ) := Nat.cast_nonneg _
   have hc9 : 0 ≤ 9 * c := by positivity
-  have hc9le : 9 * c ≤ (9 / 4000 : ℝ) := by nlinarith [hc_small]
+  have hc9le : 9 * c ≤ (9 / 3500 : ℝ) := by nlinarith [hc_small]
   have hDpow := pow_le_pow_left₀ hD0 hD 3
   have hcoef : (9 * c) ^ 3 < (4 / 25 : ℝ) := by
     calc
@@ -2270,7 +2270,7 @@ theorem dl_small_D_cube_strict_survival_wide
     _ = (4 / 25 : ℝ) * (n : ℝ) := by rw [← hn]
 
 /-- Small endpoint data propagate the curvature estimate along a left
-spine in the t/4000 window. -/
+spine in the t/3500 window. -/
 theorem dl_left_spine_curvature_of_endpoint_survival_wide
     (n : ℕ) (N : ℕ → Node) {m : ℕ}
     (S : IsLeftSpine n N m)
@@ -2304,7 +2304,7 @@ theorem dl_left_spine_curvature_of_endpoint_survival_wide
     (by exact_mod_cast hDpos j hj) hnR (by norm_num) (by nlinarith [hcube])
   exact ⟨hmj, hDj, hcurv⟩
 
-/-- The right-spine mirror of the t/4000 curvature propagation. -/
+/-- The right-spine mirror of the t/3500 curvature propagation. -/
 theorem dl_right_spine_curvature_of_endpoint_survival_wide
     (n : ℕ) (N : ℕ → Node) {m : ℕ}
     (S : IsRightSpine n N m)
