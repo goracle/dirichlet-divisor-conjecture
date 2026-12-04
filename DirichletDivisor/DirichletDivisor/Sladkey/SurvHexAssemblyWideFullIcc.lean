@@ -38,15 +38,15 @@ theorem hexCtxWide_of_fullIcc
       (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 s : ℤ) -
         ((s : ℤ) * (X2 s : ℤ) + (Y2 s : ℤ)))
     (X : ℕ) (hXR : X ≤ R)
-    (hXsmall : (X : ℝ) ≤ t / 4000) :
+    (hXplus : (X : ℝ) + 1 ≤ t / 4000) :
     HexCtxWide n C F
       (fun s => mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))
       (posRoots Wv Hv rs0) t X := by
   have hcov := hexCov_of_fullIcc_wide n X R t Wv Hv X2 Y2 Y5 rs0
-    hXR hfull hn ht hX2 hY2 hY5 hW hH hXsmall
+    hXR hfull hn ht hX2 hY2 hY5 hW hH (by linarith [hXplus])
   exact hexCtxWide_of_posRoots n C F hC hF Wv Hv C1 C2 X2 Y2 Y5
     rs0 R hrs t c' hn ht ht4000 hRt hcRwide
-    hX2 hX2pos hY2 hY5 hC1 hC2 hW hH X hXsmall hcov
+    hX2 hX2pos hY2 hY5 hC1 hC2 hW hH X hXplus hcov
 
 end Sladkey
 end DirichletDivisor
