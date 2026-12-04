@@ -12,7 +12,7 @@ abbrev HexGoalWide (n C F : ℕ) (root : ℕ → Node)
   ∃ x : ℕ × List Bool, x.1 ∈ rs ∧
     x.2 ∈ fbP n C F (root x.1) ∧
     (spineIdx (nodeF x)).1 = y ∧
-    (1 / 4 : ℝ) * Real.sqrt t * gI y ≤ (nodeWork n C root x : ℝ)
+    (6 / 25 : ℝ) * Real.sqrt t * gI y ≤ (nodeWork n C root x : ℝ)
 
 /-- Close a wide fallback witness as an element of the modeled factor base. -/
 theorem hex_close_survival_wide
@@ -49,10 +49,10 @@ theorem hex_root_case_survival_wide
     rw [hF0]
     show (a + 1 + a) * (1 + 1) = 4 * a + 2
     ring
-  have haR : (a : ℝ) + 1 ≤ t / 4000 := by
+  have haR : (a : ℝ) + 1 ≤ t / 3700 := by
     have hle : (a : ℝ) ≤ (X : ℝ) := by exact_mod_cast haX
     linarith [hx.hXt]
-  have hB : (a : ℝ) ≤ t / 4000 := by linarith
+  have hB : (a : ℝ) ≤ t / 3700 := by linarith
   have hm1 : (root a).F.m ≤ a := by
     have h1 : (root a).F.m ≤ (root a).F.q := by
       unfold Farey.m
@@ -65,10 +65,10 @@ theorem hex_root_case_survival_wide
   have hQ : SmallQWide t (root a).F :=
     smallQWide_of_nat t _ a hm1 hDsmall (by linarith [hB])
   have hH := hx.hbr a has [] (root a) (pathNode_nil n C (root a)) hQ
-  have hqs : ((root a).F.q : ℝ) ≤ t / 4000 := by
+  have hqs : ((root a).F.q : ℝ) ≤ t / 3700 := by
     rw [hq]
     exact hB
-  have hDH : ((root a).F.D : ℝ) ≤ 9 * t / 4000 := by
+  have hDH : ((root a).F.D : ℝ) ≤ 9 * t / 3700 := by
     rw [hDe]
     have haNatR : (1 : ℝ) ≤ a := by exact_mod_cast ha1
     push_cast
@@ -97,15 +97,15 @@ theorem hex_root_case_survival_wide
     unfold spineIdx
     rw [if_neg hnp]
     rfl
-  · show (1 / 4 : ℝ) * Real.sqrt t * gI ⟨1, a⟩ ≤
+  · show (6 / 25 : ℝ) * Real.sqrt t * gI ⟨1, a⟩ ≤
       (nodeWork n C root (a, List.replicate k true) : ℝ)
     rw [hclose.2]
     have hg : gI ⟨1, a⟩ = 1 / Real.sqrt (a : ℝ) := by simp [gI]
     have hMqR : (M.F.q : ℝ) = a := by exact_mod_cast hMq
-    have hmt : (M.F.q : ℝ) ≤ t / 4000 := by rw [hMqR]; exact hB
+    have hmt : (M.F.q : ℝ) ≤ t / 3700 := by rw [hMqR]; exact hB
     have hDpos : (0 : ℝ) < (M.F.D : ℝ) := by
       exact_mod_cast lt_trans hq0' M.F.q_lt_D
-    have hlam : (1 / 4 : ℝ) * (Real.sqrt t / Real.sqrt (M.F.q : ℝ)) ≤
+    have hlam : (6 / 25 : ℝ) * (Real.sqrt t / Real.sqrt (M.F.q : ℝ)) ≤
         LamOf n (M.F.q : ℝ) (M.F.p : ℝ) (M.F.D : ℝ) - 19 / 2 := by
       by_cases hlarge : 1000 * M.F.q ≤ M.F.D
       · have hDeM : M.F.D = M.F.q + M.F.p + M.F.K := by
@@ -129,8 +129,8 @@ theorem hex_root_case_survival_wide
             rw [Farey.rightChild_p, Farey.rightChild_q]
             exact (spineW (root a).F true j).q_lt_D
           exact_mod_cast (Nat.one_le_of_lt hpqM)
-        exact lam_work_lower_wide n (M.F.q : ℝ) (M.F.p : ℝ)
-          (M.F.D : ℝ) t hx.ht3 hm ho hmt hmo hDpos hMD
+        exact lam_work_lower_wide_3500 n (M.F.q : ℝ) (M.F.p : ℝ)
+          (M.F.D : ℝ) t hx.ht3 hm ho (by nlinarith [ht, hmt]) hmo hDpos hMD
       · have hDle : (M.F.D : ℝ) ≤ 1000 * (M.F.q : ℝ) := by
           have hNat : M.F.D ≤ 1000 * M.F.q := by omega
           exact_mod_cast hNat
@@ -145,13 +145,13 @@ theorem hex_root_case_survival_wide
             rw [Farey.rightChild_p, Farey.rightChild_q]
             exact (spineW (root a).F true j).q_lt_D
           exact_mod_cast (Nat.one_le_of_lt hpqM)
-        exact lam_work_lower_early_wide n (M.F.q : ℝ) (M.F.p : ℝ)
-          (M.F.D : ℝ) t hx.ht3 hm ho hmt hDpos hDle
+        exact lam_work_lower_early_wide_3500 n (M.F.q : ℝ) (M.F.p : ℝ)
+          (M.F.D : ℝ) t hx.ht3 hm ho (by nlinarith [ht, hmt]) hDpos hDle
     have hw := work_real_ge _ _ _ hl1 hl2
     rw [hg]
     calc
-      (1 / 4 : ℝ) * Real.sqrt t * (1 / Real.sqrt (a : ℝ))
-          = (1 / 4 : ℝ) * (Real.sqrt t / Real.sqrt (M.F.q : ℝ)) := by
+      (6 / 25 : ℝ) * Real.sqrt t * (1 / Real.sqrt (a : ℝ))
+          = (6 / 25 : ℝ) * (Real.sqrt t / Real.sqrt (M.F.q : ℝ)) := by
             rw [hMqR]
             ring
       _ ≤ _ := hlam.trans hw
@@ -193,7 +193,7 @@ theorem hex_left_case_survival_wide
   have hsX : s ≤ X := hsa.trans haX
   have hsmem : s ∈ rs := hx.hcov s hs1 hsX
   have hRD := hx.hRD s hsmem
-  have hab' : ((a * b : ℕ) : ℝ) ≤ t / 4000 := by
+  have hab' : ((a * b : ℕ) : ℝ) ≤ t / 3700 := by
     have h : ((a * b : ℕ) : ℝ) ≤ (X : ℝ) := by exact_mod_cast hab
     linarith [hx.hXt]
   obtain ⟨l, hla, hlb⟩ := sb_descent (r + β) (rootS s) r β a b le_rfl
@@ -254,8 +254,8 @@ theorem hex_left_case_survival_wide
     Or.inr ⟨P, L, w, hs', hOff, hp0, hq0, h6⟩
   have hab0 : 0 < a * b := Nat.mul_pos (by omega) hb0
   have hRp0 : 0 < R.F.p := by rw [hRp]; exact hab0
-  have hRps : (R.F.p : ℝ) ≤ t / 4000 := by rw [hRp]; exact hab'
-  have hRDH : (R.F.D : ℝ) ≤ 9 * t / 4000 := by
+  have hRps : (R.F.p : ℝ) ≤ t / 3700 := by rw [hRp]; exact hab'
+  have hRDH : (R.F.D : ℝ) ≤ 9 * t / 3700 := by
     have h : (R.F.D : ℝ) ≤ 4 * ((a * b : ℕ) : ℝ) := by exact_mod_cast hRD4
     nlinarith [hab']
   obtain ⟨k, M, r', hk, hpath, hMF, hstep, hMD, hl1, hl2⟩ :=
@@ -296,7 +296,7 @@ theorem hex_left_case_survival_wide
       exact hlb
     show (⟨R.F.b1, R.F.a1⟩ : Σ _ : ℕ, ℕ) = ⟨b, a⟩
     rw [hRa, hRb]
-  · show (1 / 4 : ℝ) * Real.sqrt t * gI ⟨b, a⟩ ≤
+  · show (6 / 25 : ℝ) * Real.sqrt t * gI ⟨b, a⟩ ≤
       (nodeWork n C root (s, l ++ true :: List.replicate k false) : ℝ)
     rw [hclose.2]
     have hg : gI ⟨b, a⟩ = 1 / Real.sqrt ((a : ℝ) * (b : ℝ)) := by simp [gI]
@@ -306,10 +306,10 @@ theorem hex_left_case_survival_wide
       rw [hMp, Nat.cast_mul]
     have hDpos : (0 : ℝ) < (M.F.D : ℝ) := by
       exact_mod_cast lt_trans hMp0 M.F.p_lt_D
-    have hmt : (M.F.p : ℝ) ≤ t / 4000 := by
+    have hmt : (M.F.p : ℝ) ≤ t / 3700 := by
       rw [hMp]
       exact hab'
-    have hlam : (1 / 4 : ℝ) * (Real.sqrt t / Real.sqrt (M.F.p : ℝ)) ≤
+    have hlam : (6 / 25 : ℝ) * (Real.sqrt t / Real.sqrt (M.F.p : ℝ)) ≤
         LamOf n (M.F.p : ℝ) (M.F.q : ℝ) (M.F.D : ℝ) - 19 / 2 := by
       by_cases hlarge : 1000 * M.F.p ≤ M.F.D
       · have hmoNat := pq_ge_fifty _ _ _ _
@@ -318,21 +318,21 @@ theorem hex_left_case_survival_wide
           exact_mod_cast hmoNat
         have hm : (1 : ℝ) ≤ (M.F.p : ℝ) := by exact_mod_cast hMp0
         have ho : (1 : ℝ) ≤ (M.F.q : ℝ) := by exact_mod_cast hMq0
-        exact lam_work_lower_wide n (M.F.p : ℝ) (M.F.q : ℝ)
-          (M.F.D : ℝ) t hx.ht3 hm ho hmt hmo hDpos hMD
+        exact lam_work_lower_wide_3500 n (M.F.p : ℝ) (M.F.q : ℝ)
+          (M.F.D : ℝ) t hx.ht3 hm ho (by nlinarith [ht, hmt]) hmo hDpos hMD
       · have hDle : (M.F.D : ℝ) ≤ 1000 * (M.F.p : ℝ) := by
           have hNat : M.F.D ≤ 1000 * M.F.p := by omega
           exact_mod_cast hNat
         have hm : 1 ≤ (M.F.p : ℝ) := by exact_mod_cast hMp0
         have ho : 1 ≤ (M.F.q : ℝ) := by exact_mod_cast hMq0
-        exact lam_work_lower_early_wide n (M.F.p : ℝ) (M.F.q : ℝ)
-          (M.F.D : ℝ) t hx.ht3 hm ho hmt hDpos hDle
+        exact lam_work_lower_early_wide_3500 n (M.F.p : ℝ) (M.F.q : ℝ)
+          (M.F.D : ℝ) t hx.ht3 hm ho (by nlinarith [ht, hmt]) hDpos hDle
     have hw := work_real_ge _ _ _ hl1 hl2
     rw [hg]
     calc
-      (1 / 4 : ℝ) * Real.sqrt t *
+      (6 / 25 : ℝ) * Real.sqrt t *
           (1 / Real.sqrt ((a : ℝ) * (b : ℝ)))
-          = (1 / 4 : ℝ) * (Real.sqrt t / Real.sqrt (M.F.p : ℝ)) := by
+          = (6 / 25 : ℝ) * (Real.sqrt t / Real.sqrt (M.F.p : ℝ)) := by
             rw [hMpR]
             ring
       _ ≤ _ := hlam.trans hw
@@ -345,7 +345,7 @@ theorem hex_of_ctx_survival_wide
     ∀ y ∈ Vc X, ∃ x : ℕ × List Bool, x.1 ∈ rs ∧
       x.2 ∈ fbP n C F (root x.1) ∧
       (spineIdx (nodeF x)).1 = y ∧
-      (1 / 4 : ℝ) * Real.sqrt t * gI y ≤ (nodeWork n C root x : ℝ) := by
+      (6 / 25 : ℝ) * Real.sqrt t * gI y ≤ (nodeWork n C root x : ℝ) := by
   intro y hy
   obtain ⟨hyp, hcop'⟩ := Finset.mem_filter.mp hy
   obtain ⟨b, a⟩ := y
