@@ -19,7 +19,7 @@ theorem left_head_spine_hKA_cross_survival_wide
     (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
     (hcurv : ∀ j, j ≤ m → 25 * (A j).F.D ^ 3 < 4 * n)
-    (hpEnd : ((A (m + 1)).F.p : ℝ) ≤ t / 4000) :
+    (hpEnd : ((A (m + 1)).F.p : ℝ) ≤ t / 3700) :
     (∀ j : ℕ, j ≤ m →
       ((A (j + 1)).F.K : ℝ) ≤
         23 / 100 * Real.sqrt (Real.sqrt (((A (j + 1)).F.p : ℝ) * n))) ∧
@@ -51,11 +51,11 @@ theorem left_head_spine_hKA_cross_survival_wide
       hI1 hp1 hh1 (fun j hj => hst (j + 1) (by omega))
   have hpconst : (A (m + 1)).F.p = (A 1).F.p :=
     (left_K_ge n (fun j => A (j + 1)) S m le_rfl).1
-  have hp1t : ((A 1).F.p : ℝ) ≤ t / 4000 := by
+  have hp1t : ((A 1).F.p : ℝ) ≤ t / 3700 := by
     calc
       ((A 1).F.p : ℝ) = ((A (m + 1)).F.p : ℝ) := by
         exact_mod_cast hpconst.symm
-      _ ≤ t / 4000 := hpEnd
+      _ ≤ t / 3700 := hpEnd
   have hDpar : ∀ j, j < m →
       25 * ((A (j + 1)).F.D : ℝ) ^ 3 < 4 * (n : ℝ) := by
     intro j hj
@@ -69,13 +69,13 @@ theorem left_head_spine_hKA_cross_survival_wide
     have hFroot : (A 0).F = rootS s := by
       rw [hA0]
       rfl
-    have hrootp : ((A 0).F.p : ℝ) ≤ t / 4000 := by
+    have hrootp : ((A 0).F.p : ℝ) ≤ t / 3700 := by
       have hpEq : (A 0).F.p = (A 1).F.p := by
         exact (left_K_ge n A Sf 1 (by omega)).1.symm
       have hpEqR : ((A 0).F.p : ℝ) = ((A 1).F.p : ℝ) := by
         exact_mod_cast hpEq
       exact hpEqR.le.trans hp1t
-    have hrootp' : ((A 0).F.p : ℝ) ≤ t / 4000 := by
+    have hrootp' : ((A 0).F.p : ℝ) ≤ t / 3700 := by
       exact hrootp
     have hrootHKA := dl_left_root_spine_hKA_cross_survival_wide n hn_pos s hs1
       (fun j => A j) Sf hFroot t ht ht4000 ht3 hrootp'
@@ -128,7 +128,7 @@ theorem right_head_spine_hKA_cross_survival_wide
     (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
     (hcurv : ∀ j, j ≤ m → 25 * (A j).F.D ^ 3 < 4 * n)
-    (hqEnd : ((A (m + 1)).F.q : ℝ) ≤ t / 4000) :
+    (hqEnd : ((A (m + 1)).F.q : ℝ) ≤ t / 3700) :
     (∀ j : ℕ, j ≤ m →
       ((A (j + 1)).F.K : ℝ) ≤
         23 / 100 * Real.sqrt (Real.sqrt (((A (j + 1)).F.q : ℝ) * n))) ∧
@@ -163,11 +163,11 @@ theorem right_head_spine_hKA_cross_survival_wide
       (fun j hj => hst (j + 1) (by omega))
   have hqconst : (A (m + 1)).F.q = (A 1).F.q :=
     (right_K_ge n (fun j => A (j + 1)) S m le_rfl).1
-  have hq1t : ((A 1).F.q : ℝ) ≤ t / 4000 := by
+  have hq1t : ((A 1).F.q : ℝ) ≤ t / 3700 := by
     calc
       ((A 1).F.q : ℝ) = ((A (m + 1)).F.q : ℝ) := by
         exact_mod_cast hqconst.symm
-      _ ≤ t / 4000 := hqEnd
+      _ ≤ t / 3700 := hqEnd
   have hDpar : ∀ j, j < m →
       25 * ((A (j + 1)).F.D : ℝ) ^ 3 < 4 * (n : ℝ) := by
     intro j hj
@@ -181,7 +181,7 @@ theorem right_head_spine_hKA_cross_survival_wide
     have hFroot : (A 0).F = rootS s := by
       rw [hA0]
       rfl
-    have hrootq : ((A 0).F.q : ℝ) ≤ t / 4000 := by
+    have hrootq : ((A 0).F.q : ℝ) ≤ t / 3700 := by
       have hqEq : (A 0).F.q = (A 1).F.q := by
         exact (right_K_ge n A Sf 1 (by omega)).1.symm
       have hqEqR : ((A 0).F.q : ℝ) = ((A 1).F.q : ℝ) := by
