@@ -411,11 +411,11 @@ private theorem sqrtRatio_ge_59_of_le_t_div_3500
 The terminal work estimate survives the wider m ≤ t/3500 window with
 coefficient 6/25. The product-50 margin and D ≤ 61t/100 are unchanged.
 -/
-theorem lam_work_lower_wide_3500
+theorem lam_work_lower_wide_3700
     (n : ℕ) (m o D t : ℝ)
     (ht3 : (n : ℝ) = t ^ 3)
     (hm : 1 ≤ m) (ho : 1 ≤ o)
-    (hmt : m ≤ t / 3500)
+    (hmt : m ≤ t / 3700)
     (hmo : 50 ≤ m * o)
     (hD : 0 < D) (hDt : D ≤ 61 / 100 * t) :
     (6 / 25 : ℝ) * (Real.sqrt t / Real.sqrt m) ≤
@@ -424,6 +424,7 @@ theorem lam_work_lower_wide_3500
     by_contra h
     have ht0 : t ≤ 0 := le_of_not_gt h
     linarith
+  have hmt3500 : m ≤ t / 3500 := by nlinarith [ht, hmt]
   have hm0 : 0 < m := by linarith
   have ho0 : 0 < o := by linarith
   have hσ : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
@@ -440,7 +441,7 @@ theorem lam_work_lower_wide_3500
     rw [hu]
     field_simp
   have hu59 : 59 ≤ u := by
-    simpa [hu] using sqrtRatio_ge_59_of_le_t_div_3500 m t ht hm hmt
+    simpa [hu] using sqrtRatio_ge_59_of_le_t_div_3500 m t ht hm hmt3500
   have hγ : 1 + 1 / (4 * m * o) ≤ 201 / 200 := by
     have hsmall : 1 / (4 * m * o) ≤ 1 / 200 :=
       one_div_le_one_div_of_le (by norm_num) (by nlinarith [hmo])
@@ -491,11 +492,11 @@ theorem lam_work_lower_wide_3500
 Before the product-50 crossing, D ≤ 1000m gives the early-segment
 work estimate in the t/3500 window, again with coefficient 6/25.
 -/
-theorem lam_work_lower_early_wide_3500
+theorem lam_work_lower_early_wide_3700
     (n : ℕ) (m o D t : ℝ)
     (ht3 : (n : ℝ) = t ^ 3)
     (hm : 1 ≤ m) (ho : 1 ≤ o)
-    (hmt : m ≤ t / 3500)
+    (hmt : m ≤ t / 3700)
     (hD : 0 < D) (hDm : D ≤ 1000 * m) :
     (6 / 25 : ℝ) * (Real.sqrt t / Real.sqrt m) ≤
       LamOf n m o D - 19 / 2 := by
@@ -503,6 +504,7 @@ theorem lam_work_lower_early_wide_3500
     by_contra h
     have ht0 : t ≤ 0 := le_of_not_gt h
     linarith
+  have hmt3500 : m ≤ t / 3500 := by nlinarith [ht, hmt]
   have hm0 : 0 < m := by linarith
   have ho0 : 0 < o := by linarith
   have hμ : 0 < Real.sqrt m := Real.sqrt_pos.2 hm0
@@ -518,7 +520,7 @@ theorem lam_work_lower_early_wide_3500
     rw [hu]
     field_simp
   have hu59 : 59 ≤ u := by
-    simpa [hu] using sqrtRatio_ge_59_of_le_t_div_3500 m t ht hm hmt
+    simpa [hu] using sqrtRatio_ge_59_of_le_t_div_3500 m t ht hm hmt3500
   have hmo : 1 ≤ m * o := by nlinarith
   have hγ : 1 + 1 / (4 * m * o) ≤ 5 / 4 := by
     have hsmall : 1 / (4 * m * o) ≤ 1 / 4 :=
@@ -586,17 +588,18 @@ theorem lam_work_lower_early_wide_3500
 The pre-crossing lambda remains strictly above 40 through the
 m ≤ t/3500 window; this preserves the early-entry HKA threshold.
 -/
-theorem lam_gt_forty_of_D_le_1000m_wide_3500
+theorem lam_gt_forty_of_D_le_1000m_wide_3700
     (n : ℕ) (m o D t : ℝ)
     (ht3 : (n : ℝ) = t ^ 3)
     (hm : 1 ≤ m) (ho : 1 ≤ o)
-    (hmt : m ≤ t / 3500)
+    (hmt : m ≤ t / 3700)
     (hD : 0 < D) (hDm : D ≤ 1000 * m) :
     40 < LamOf n m o D := by
   have ht : 0 < t := by
     by_contra h
     have ht0 : t ≤ 0 := le_of_not_gt h
     linarith
+  have hmt3500 : m ≤ t / 3500 := by nlinarith [ht, hmt]
   have hm0 : 0 < m := by linarith
   have ho0 : 0 < o := by linarith
   have hμ : 0 < Real.sqrt m := Real.sqrt_pos.2 hm0
@@ -610,7 +613,7 @@ theorem lam_gt_forty_of_D_le_1000m_wide_3500
   obtain ⟨u, hu⟩ : ∃ u : ℝ, u = Real.sqrt t / Real.sqrt m := ⟨_, rfl⟩
   have huPos : 0 < u := by rw [hu]; positivity
   have hu59 : 59 ≤ u := by
-    simpa [hu] using sqrtRatio_ge_59_of_le_t_div_3500 m t ht hm hmt
+    simpa [hu] using sqrtRatio_ge_59_of_le_t_div_3500 m t ht hm hmt3500
   have huCube : 200000 < u ^ 3 := by
     have hconst : (200000 : ℝ) < (59 : ℝ) ^ 3 := by norm_num
     have h59 : (59 : ℝ) ^ 3 ≤ u ^ 3 :=
@@ -660,22 +663,20 @@ theorem lam_gt_forty_of_D_le_1000m_wide_3500
   exact hprod
 
 /-- The crossing lambda still exceeds 23 on the wider m ≤ t/3500 interval. -/
-theorem lam_ge_23_of_wide_bounds_3500
+theorem lam_ge_23_of_wide_bounds_3700
     (n : ℕ) (m o D t : ℝ)
     (ht3 : (n : ℝ) = t ^ 3)
     (hm : 1 ≤ m) (ho : 1 ≤ o)
-    (hmt : m ≤ t / 3500)
+    (hmt : m ≤ t / 3700)
     (hmo : 50 ≤ m * o)
     (hD : 0 < D) (hDt : D ≤ 61 / 100 * t) :
     23 ≤ LamOf n m o D := by
-  have hwork := lam_work_lower_wide_3500 n m o D t ht3
+  have ht : 0 < t := by nlinarith [hm, hmt]
+  have hmt3500 : m ≤ t / 3500 := by nlinarith [ht, hmt]
+  have hwork := lam_work_lower_wide_3700 n m o D t ht3
     hm ho hmt hmo hD hDt
-  have hu := sqrtRatio_ge_59_of_le_t_div_3500 m t
-    (by
-      by_contra h
-      have ht0 : t ≤ 0 := le_of_not_gt h
-      linarith)
-    hm hmt
+  have hu := sqrtRatio_ge_59_of_le_t_div_3500 m t ht
+    hm hmt3500
   nlinarith [hwork, hu]
 
 
