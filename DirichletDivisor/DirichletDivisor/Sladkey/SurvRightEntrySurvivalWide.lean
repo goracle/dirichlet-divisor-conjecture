@@ -32,7 +32,7 @@ private theorem right_root_entry_bounds_survival_wide
       step n C (A j) = .branch (w j) (Ls j) (A (j + 1)))
     (t c : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3) (hc0 : 0 ≤ c)
-    (hc : c ≤ 1 / 4000)
+    (hc : c ≤ 1 / 3700)
     (hqpEnd : (A (m + 1)).F.q ≤ (A (m + 1)).F.p)
     (hmEnd : ((A (m + 1)).F.m : ℝ) ≤ c * t)
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 9 * c * t) :
@@ -90,7 +90,7 @@ private theorem right_parent_entry_bounds_survival_wide
     (hst : ∀ j, j < m + 1 →
       step n C (A j) = .branch (w j) (Ls j) (A (j + 1)))
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 4000)
+    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 3700)
     (hqpEnd : (A (m + 1)).F.q ≤ (A (m + 1)).F.p)
     (hmEnd : ((A (m + 1)).F.m : ℝ) ≤ c * t)
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 9 * c * t) :
@@ -133,7 +133,7 @@ theorem right_branch_of_rctxWideG_survival_wide
     (hctx : RCtxWideG n C 1 M)
     (t c : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3) (hc0 : 0 ≤ c)
-    (hc : c ≤ 1 / 4000)
+    (hc : c ≤ 1 / 3700)
     (hmEnd : (M.F.m : ℝ) ≤ c * t)
     (hDEnd : (M.F.D : ℝ) ≤ 9 * c * t) :
     ∃ (w' : ℕ) (L R : Node), step n C M = .branch w' L R := by
