@@ -36,7 +36,7 @@ structure HexCtxWide (n C F : ℕ) (root : ℕ → Node)
   ht3 : (n : ℝ) = t ^ 3
   ht4000 : 4000 ≤ t
   hn6 : 1000000 ≤ n
-  hXt : (X : ℝ) ≤ t / 4000
+  hXt : (X : ℝ) + 1 ≤ t / 4000
   hcov : ∀ s, 1 ≤ s → s ≤ X → s ∈ rs
   hbr : ∀ s ∈ rs, ∀ (l : List Bool) (M : Node),
     pathNode n C (root s) l = some M → SmallQWide t M.F →
@@ -74,7 +74,7 @@ theorem hexCtxWide_of_posRoots
     (hH : ∀ s ∈ rs0, (Hv s : ℤ) =
       (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 s : ℤ) -
         ((s : ℤ) * (X2 s : ℤ) + (Y2 s : ℤ)))
-    (X : ℕ) (hXsmall : (X : ℝ) ≤ t / 4000)
+    (X : ℕ) (hXplus : (X : ℝ) + 1 ≤ t / 4000)
     (hcov : ∀ s, 1 ≤ s → s ≤ X → s ∈ posRoots Wv Hv rs0) :
     HexCtxWide n C F
       (fun s => mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))
@@ -141,7 +141,7 @@ theorem hexCtxWide_of_posRoots
     intro s
     exact mkRoot_F s (Wv s) (Hv s) (C1 s) (C2 s)
 
-  refine ⟨hC, hF, hroot, hRD, hn, ht4000, hn6, hXsmall, ?_, ?_⟩
+  refine ⟨hC, hF, hroot, hRD, hn, ht4000, hn6, hXplus, ?_, ?_⟩
   · exact hcov
   · intro s hs l M hpath hsmall
     exact hbrAll s hs l M hpath (by
