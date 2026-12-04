@@ -66,8 +66,9 @@ theorem h_gt_v6_right (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   have hn : 0 < n := by exact_mod_cast hnpos
   have hu := u4_ge_one n N2 hD0 he1 (zT_ge_9000 N2.F n t c hp ht ht3 hc hD)
   have hn36 := n36_of_small (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
-  have hk := det_le_two_fifths_sqrt_of_cube
-    (N2.F.D : ℝ) (n : ℝ) hDpos hnpos hn36
+  have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
+    apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
+    nlinarith [hn36, pow_pos hDpos 3, hnpos]
   have hEm := Eminus_num n N2 hI hp hn hu (2 / 5) 2 hk (tang_le_two_D N2.F) (by norm_num)
     (by norm_num)
   have e4 : (2 : ℝ) * (2 / 5) / (1 - 2 * (2 / 5)) = 4 := by norm_num
@@ -166,9 +167,8 @@ theorem h_gt_v6_right_wide (n : ℕ) (N2 : Node) (t c : ℝ) (hI : OffInv n N2)
   have hn : 0 < n := by exact_mod_cast hnpos
   have hu := u4_ge_one_wide n N2 hD0 he1 (zT_ge_2000_wide N2.F n t c hp ht ht3 hc hD)
   have hn36 := n36_of_small_wide (N2.F.D : ℝ) t c n hDpos.le ht ht3 hc hD
-  have hk : (N2.F.D : ℝ) ≤ (2 / 5 : ℝ) * Real.sqrt ((n : ℝ) / (N2.F.D : ℝ)) := by
-    apply hk_of_cube _ _ _ hDpos hnpos (by norm_num)
-    nlinarith [hn36, pow_pos hDpos 3, hnpos]
+  have hk := det_le_two_fifths_sqrt_of_cube
+    (N2.F.D : ℝ) (n : ℝ) hDpos hnpos hn36
   have hEm := Eminus_num n N2 hI hp hn hu (2 / 5) 2 hk (tang_le_two_D N2.F) (by norm_num)
     (by norm_num)
   have e4 : (2 : ℝ) * (2 / 5) / (1 - 2 * (2 / 5)) = 4 := by norm_num
