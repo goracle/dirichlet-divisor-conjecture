@@ -8,7 +8,7 @@ set_option linter.style.whitespace false
 open Finset
 
 /-!
-# Sladkey: wide-root assembly with the t/4000 survival certificate
+# Sladkey: wide-root assembly with the t/3700 survival certificate
 
 This is the wide-root counterpart of `MainRoot.sladkey_total_theta_root`.
 It derives `(DL)` from the t/4000 survival route rather than taking it as an
