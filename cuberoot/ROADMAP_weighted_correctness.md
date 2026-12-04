@@ -2144,3 +2144,13 @@ no new Lean theorem has been claimed or added in this investigation.
 - No local Lean build has been run after this commit. The zero-left endpoint
   remains pending local build confirmation, the mirrored zero-right endpoint
   remains an explicit input, and WP1 is not complete.
+
+## Lemma R: `escape_of_cube` now proved on paper and in Lean (unbuilt)
+- With rho = sqrt(n/D), A = K+2p, B = p+K, t5 = A*rho + x (0 < x <= 1): t^2 - 4pn = rho^2 + 2xA*rho + x^2
+  exactly (uses A^2 = 4pD + 1, n = D*rho^2).  d2 >= 1 iff S(t5+2) - S(t5) >= 2B.
+- b^2 - a^2 = 4A*rho + 4x + 4, and a <= sqrt(rho^2 + 2A*rho + 1) since x <= 1, so it suffices that
+  B*sqrt(rho^2 + 2A*rho + 1) <= A*rho + 1 - B^2.  Squaring gives the quadratic
+  (A^2-B^2) rho^2 - 2A(2B^2-1) rho + (B^4 - 3B^2 + 1) >= 0, implied by rho >= 2A(2B^2-1)/(A^2-B^2).
+- That threshold is <= 3.44 D for all D >= 50q (asymptotically 8(1+s)^2/(3+s) * D with s = sqrt(q/D),
+  i.e. 3.318 D at D/q = 50; the +1 terms only help).  rho >= 3.44 D  <=>  16 (0.86)^2 D^3 <= n.
+- No monotonicity-in-t5 lemma and no Taylor estimate needed.  Remaining open: `RightHeadDeltaFloor`.
