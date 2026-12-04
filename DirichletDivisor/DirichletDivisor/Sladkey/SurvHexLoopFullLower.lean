@@ -75,62 +75,62 @@ theorem rootLoopCanonicalX_subset_fullRoots
 
 /-- A canonical prefix adapted to the full t/10000 root window. -/
 noncomputable def rootLoopLowerXWide (t : ℝ) : ℕ :=
-  Nat.ceil (max (Real.sqrt t) (t / 4002))
+  Nat.ceil (max (Real.sqrt t) (t / 3702))
 
 /--
-For t ≥ 16016004, the lower-bound prefix has enough indices for the
-square-root summation and stays inside the full t/4000 survival window.
+For t ≥ 13704804, the lower-bound prefix has enough indices for the
+square-root summation and stays inside the full t/3700 survival window.
 -/
 theorem rootLoopLowerXWide_spec (t : ℝ)
-    (htLarge : 16016004 ≤ t) :
+    (htLarge : 13704804 ≤ t) :
     256 ≤ rootLoopLowerXWide t ∧
-      (1 / 4002 : ℝ) * t ≤ (rootLoopLowerXWide t : ℝ) ∧
+      (1 / 3702 : ℝ) * t ≤ (rootLoopLowerXWide t : ℝ) ∧
       t ≤ (rootLoopLowerXWide t : ℝ) ^ 2 ∧
-      (rootLoopLowerXWide t : ℝ) + 1 ≤ t / 4000 := by
+      (rootLoopLowerXWide t : ℝ) + 1 ≤ t / 3700 := by
   let X : ℕ := rootLoopLowerXWide t
   have ht : 0 < t := by linarith
-  have h4002 : (4002 : ℝ) ^ 2 ≤ t := by
-    have hsq : (4002 : ℝ) ^ 2 = 16016004 := by norm_num
+  have h3702 : (3702 : ℝ) ^ 2 ≤ t := by
+    have hsq : (3702 : ℝ) ^ 2 = 13704804 := by norm_num
     rw [hsq]
     exact_mod_cast htLarge
-  have hmul : (4002 : ℝ) ^ 2 * t ≤ t * t :=
-    mul_le_mul_of_nonneg_right h4002 ht.le
-  have hrootBound : Real.sqrt t ≤ t / 4002 := by
+  have hmul : (3702 : ℝ) ^ 2 * t ≤ t * t :=
+    mul_le_mul_of_nonneg_right h3702 ht.le
+  have hrootBound : Real.sqrt t ≤ t / 3702 := by
     apply Real.sqrt_le_iff.mpr
     refine ⟨by positivity, ?_⟩
     rw [div_pow]
-    apply (le_div_iff₀ (by positivity : (0 : ℝ) < (4002 : ℝ) ^ 2)).2
+    apply (le_div_iff₀ (by positivity : (0 : ℝ) < (3702 : ℝ) ^ 2)).2
     nlinarith [hmul]
-  have htwo : (2 : ℝ) ≤ t / 8004000 := by
-    apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 8004000)).2
+  have htwo : (2 : ℝ) ≤ t / 6848700 := by
+    apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 6848700)).2
     norm_num
     linarith
-  have hscale : t / 4002 + 2 ≤ t / 4000 := by
-    have heq : t / 4000 = t / 4002 + t / 8004000 := by
+  have hscale : t / 3702 + 2 ≤ t / 3700 := by
+    have heq : t / 3700 = t / 3702 + t / 6848700 := by
       field_simp
       <;> ring
     rw [heq]
     linarith
   have hmaxBound :
-      max (Real.sqrt t) (t / 4002) ≤ t / 4002 :=
+      max (Real.sqrt t) (t / 3702) ≤ t / 3702 :=
     max_le hrootBound le_rfl
   have hmaxLow :
-      max (Real.sqrt t) (t / 4002) ≤ (X : ℝ) := by
+      max (Real.sqrt t) (t / 3702) ≤ (X : ℝ) := by
     dsimp [X, rootLoopLowerXWide]
     exact Nat.le_ceil _
   have hceilUp :
-      (X : ℝ) < max (Real.sqrt t) (t / 4002) + 1 := by
+      (X : ℝ) < max (Real.sqrt t) (t / 3702) + 1 := by
     dsimp [X, rootLoopLowerXWide]
     exact Nat.ceil_lt_add_one (by positivity)
   have hX256R : (256 : ℝ) ≤ (X : ℝ) := by
-    have hratio : (256 : ℝ) ≤ t / 4002 := by
-      apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4002)).2
+    have hratio : (256 : ℝ) ≤ t / 3702 := by
+      apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 3702)).2
       linarith [htLarge]
     exact hratio.trans ((le_max_right _ _).trans hmaxLow)
-  have hXt : (1 / 4002 : ℝ) * t ≤ (X : ℝ) := by
+  have hXt : (1 / 3702 : ℝ) * t ≤ (X : ℝ) := by
     calc
-      (1 / 4002 : ℝ) * t = t / 4002 := by ring
-      _ ≤ max (Real.sqrt t) (t / 4002) := le_max_right _ _
+      (1 / 3702 : ℝ) * t = t / 3702 := by ring
+      _ ≤ max (Real.sqrt t) (t / 3702) := le_max_right _ _
       _ ≤ (X : ℝ) := hmaxLow
   have hrootLe : Real.sqrt t ≤ (X : ℝ) :=
     (le_max_left _ _).trans hmaxLow
@@ -142,11 +142,11 @@ theorem rootLoopLowerXWide_spec (t : ℝ)
     rw [hrootSq] at hrootPow
     exact hrootPow
   have hXplus :
-      (X : ℝ) + 1 ≤ t / 4000 := by
+      (X : ℝ) + 1 ≤ t / 3700 := by
     have hlt : (X : ℝ) + 1 <
-        max (Real.sqrt t) (t / 4002) + 2 := by linarith
-    have hmax : max (Real.sqrt t) (t / 4002) + 2 ≤
-        t / 4002 + 2 := by linarith [hmaxBound]
+        max (Real.sqrt t) (t / 3702) + 2 := by linarith
+    have hmax : max (Real.sqrt t) (t / 3702) + 2 ≤
+        t / 3702 + 2 := by linarith [hmaxBound]
     exact le_trans (le_of_lt hlt) (hmax.trans hscale)
   exact ⟨by exact_mod_cast hX256R, hXt, hXsq, hXplus⟩
 
@@ -155,7 +155,7 @@ signed-coordinate identities for each concrete loop root. -/
 private theorem rootLoop_dimensions_of_small_wide
     (n s : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3) (ht : 0 < t)
-    (hs : 1 ≤ s) (hsSmall : (s : ℝ) ≤ t / 4000) :
+    (hs : 1 ≤ s) (hsSmall : (s : ℝ) ≤ t / 3700) :
     0 < rootLoopW n s ∧ 0 < rootLoopH n s ∧
       (rootLoopW n s : ℤ) =
         ((s : ℤ) + 1) * (rootLoopX2 n s : ℤ) + (rootLoopY2 n s : ℤ) -
@@ -235,8 +235,8 @@ assembler.
 theorem sladkey_total_theta_root_surv_hex_loop_full_lower_wide
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 16016004 ≤ t) :
-    ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
+    (htLarge : 13704804 ≤ t) :
+    ((6 / 25 : ℝ) * Real.sqrt (1 / 3702 : ℝ) / 96) *
         t * Real.log n ≤
       ∑ s ∈ Finset.Icc 1 (rootLoopLastRoot n (rootLoopXMin n)),
         ((run n 10 (Nat.sqrt n)
@@ -246,7 +246,7 @@ theorem sladkey_total_theta_root_surv_hex_loop_full_lower_wide
   let X : ℕ := rootLoopLowerXWide t
   obtain ⟨hX256, hXt, hXt2, hXplus⟩ :=
     rootLoopLowerXWide_spec t htLarge
-  have hXsmall : (X : ℝ) ≤ t / 4000 := by
+  have hXsmall : (X : ℝ) ≤ t / 3700 := by
     linarith
   have hXR : X ≤ rootLoopLastRoot n (rootLoopXMin n) :=
     rootLoopLastRoot_ge_X_of_smallScaleWide n X t hn ht hXt2 hXsmall
@@ -309,7 +309,7 @@ theorem sladkey_total_theta_root_surv_hex_loop_full_lower_wide
     intro s hs
     have hsI := Finset.mem_Icc.mp (by simpa [rs0] using hs)
     have hsR : (s : ℝ) ≤ (X : ℝ) := by exact_mod_cast hsI.2
-    have hsSmall : (s : ℝ) ≤ t / 4000 := hsR.trans hXsmall
+    have hsSmall : (s : ℝ) ≤ t / 3700 := hsR.trans hXsmall
     exact (rootLoop_dimensions_of_small_wide n s t hn ht hsI.1 hsSmall).2.2.1
   have hH : ∀ s ∈ rs0,
       (Hv s : ℤ) =
@@ -318,7 +318,7 @@ theorem sladkey_total_theta_root_surv_hex_loop_full_lower_wide
     intro s hs
     have hsI := Finset.mem_Icc.mp (by simpa [rs0] using hs)
     have hsR : (s : ℝ) ≤ (X : ℝ) := by exact_mod_cast hsI.2
-    have hsSmall : (s : ℝ) ≤ t / 4000 := hsR.trans hXsmall
+    have hsSmall : (s : ℝ) ≤ t / 3700 := hsR.trans hXsmall
     exact (rootLoop_dimensions_of_small_wide n s t hn ht hsI.1 hsSmall).2.2.2
   have hcov := hexCov_of_fullIcc_wide n X X t Wv Hv X2 Y2 Y5 rs0
     le_rfl hfull hn ht hX2 hY2 hY5 hW hH hXsmall
@@ -344,17 +344,17 @@ theorem sladkey_total_theta_root_surv_hex_loop_full_lower_wide
   have hWide := sladkey_total_theta_root_surv_hex_wide
     n 10 (Nat.sqrt n) rfl le_rfl hF1
     Wv Hv C1 C2 X2 Y2 Y5 rs0 X hrs
-    (rootLoopNn n) t (1 / 4000 : ℝ) c'
+    (rootLoopNn n) t (1 / 3700 : ℝ) c'
     hn (by omega) ht (by linarith [htLarge])
     (by norm_num) (by norm_num)
     hR0 hRt hcRwide
     hN.1 hN.2.1 hN.2.2
     hX2 hX2pos hY2 hY5 hC1 hC2 hW hH
-    X hX256 (1 / 4002 : ℝ) (1 / 4 : ℝ)
+    X hX256 (1 / 3702 : ℝ) (6 / 25 : ℝ)
     (by norm_num) (by norm_num) (by norm_num)
     hXt hXt2 hXplus hcov
   have hprefix :
-      ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
+      ((6 / 25 : ℝ) * Real.sqrt (1 / 3702 : ℝ) / 96) *
           t * Real.log n ≤
         ∑ s ∈ Finset.Icc 1 X,
           ((run n 10 (Nat.sqrt n)
