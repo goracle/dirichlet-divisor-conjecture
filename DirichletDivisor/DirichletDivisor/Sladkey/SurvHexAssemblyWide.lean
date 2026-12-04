@@ -8,13 +8,13 @@ namespace Sladkey
 
 /-- The endpoint window used by the wide spine-survival certificate. -/
 def SmallQWide (t : ℝ) (F : Farey) : Prop :=
-  (F.m : ℝ) ≤ (1 / 4000 : ℝ) * t ∧
-    (F.D : ℝ) ≤ 9 * ((1 / 4000 : ℝ) * t)
+  (F.m : ℝ) ≤ (1 / 3700 : ℝ) * t ∧
+    (F.D : ℝ) ≤ 9 * ((1 / 3700 : ℝ) * t)
 
 /-- Convert natural numerator and determinant bounds to SmallQWide. -/
 theorem smallQWide_of_nat (t : ℝ) (F : Farey) (B : ℕ)
     (hm : F.m ≤ B) (hD : F.D ≤ 9 * B)
-    (hB : (B : ℝ) ≤ (1 / 4000 : ℝ) * t) :
+    (hB : (B : ℝ) ≤ (1 / 3700 : ℝ) * t) :
     SmallQWide t F := by
   refine ⟨?_, ?_⟩
   · have h : (F.m : ℝ) ≤ (B : ℝ) := by exact_mod_cast hm
@@ -36,7 +36,7 @@ structure HexCtxWide (n C F : ℕ) (root : ℕ → Node)
   ht3 : (n : ℝ) = t ^ 3
   ht4000 : 4000 ≤ t
   hn6 : 1000000 ≤ n
-  hXt : (X : ℝ) + 1 ≤ t / 4000
+  hXt : (X : ℝ) + 1 ≤ t / 3700
   hcov : ∀ s, 1 ≤ s → s ≤ X → s ∈ rs
   hbr : ∀ s ∈ rs, ∀ (l : List Bool) (M : Node),
     pathNode n C (root s) l = some M → SmallQWide t M.F →
@@ -74,7 +74,7 @@ theorem hexCtxWide_of_posRoots
     (hH : ∀ s ∈ rs0, (Hv s : ℤ) =
       (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 s : ℤ) -
         ((s : ℤ) * (X2 s : ℤ) + (Y2 s : ℤ)))
-    (X : ℕ) (hXplus : (X : ℝ) + 1 ≤ t / 4000)
+    (X : ℕ) (hXplus : (X : ℝ) + 1 ≤ t / 3700)
     (hcov : ∀ s, 1 ≤ s → s ≤ X → s ∈ posRoots Wv Hv rs0) :
     HexCtxWide n C F
       (fun s => mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))
@@ -133,7 +133,7 @@ theorem hexCtxWide_of_posRoots
 
   have hbrAll := hbr_of_roots_survival_wide n C hC
     (fun s => mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))
-    (posRoots Wv Hv rs0) hn6rs hRD t (1 / 4000 : ℝ)
+    (posRoots Wv Hv rs0) hn6rs hRD t (1 / 3700 : ℝ)
     ht ht4000 hn (by norm_num) (by norm_num)
 
   have hroot : ∀ s,
