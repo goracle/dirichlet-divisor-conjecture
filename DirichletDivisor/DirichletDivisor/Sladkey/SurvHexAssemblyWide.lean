@@ -74,9 +74,7 @@ theorem hexCtxWide_of_posRoots
     (hH : ∀ s ∈ rs0, (Hv s : ℤ) =
       (s : ℤ) * ((Nat.sqrt (n / (s + 1)) : ℤ) + 1) + (Y5 s : ℤ) -
         ((s : ℤ) * (X2 s : ℤ) + (Y2 s : ℤ)))
-    (X : ℕ) (hX256 : 256 ≤ X)
-    (hXt2 : t ≤ (X : ℝ) ^ 2)
-    (hXsmall : (X : ℝ) ≤ t / 4000)
+    (X : ℕ) (hXsmall : (X : ℝ) ≤ t / 4000)
     (hcov : ∀ s, 1 ≤ s → s ≤ X → s ∈ posRoots Wv Hv rs0) :
     HexCtxWide n C F
       (fun s => mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))
