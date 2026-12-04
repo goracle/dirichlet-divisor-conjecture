@@ -2250,7 +2250,7 @@ curvature margin, uniformly along a monotone Farey spine. -/
 theorem dl_small_D_cube_strict_survival_wide
     (n : ℕ) (t c : ℝ) (D : ℕ)
     (ht : 0 < t) (hn : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 4000 : ℝ))
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 3500 : ℝ))
     (hD : (D : ℝ) ≤ 9 * c * t) :
     (D : ℝ) ^ 3 < (4 / 25 : ℝ) * (n : ℝ) := by
   have hD0 : (0 : ℝ) ≤ (D : ℝ) := Nat.cast_nonneg _
@@ -2275,7 +2275,7 @@ theorem dl_left_spine_curvature_of_endpoint_survival_wide
     (n : ℕ) (N : ℕ → Node) {m : ℕ}
     (S : IsLeftSpine n N m)
     (t c : ℝ) (ht : 0 < t) (hn : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 4000 : ℝ))
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 3500 : ℝ))
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
     (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
     ∀ j, j ≤ m →
@@ -2309,7 +2309,7 @@ theorem dl_right_spine_curvature_of_endpoint_survival_wide
     (n : ℕ) (N : ℕ → Node) {m : ℕ}
     (S : IsRightSpine n N m)
     (t c : ℝ) (ht : 0 < t) (hn : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 4000 : ℝ))
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 3500 : ℝ))
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
     (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
     ∀ j, j ≤ m →
@@ -2343,7 +2343,7 @@ theorem dl_left_spine_hKA_of_endpoint_survival_wide
     (n : ℕ) (hn_pos : 0 < n)
     (N : ℕ → Node) {m : ℕ} (S : IsLeftSpine n N m)
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 4000 : ℝ))
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 3500 : ℝ))
     (hpqEnd : (N m).F.p ≤ (N m).F.q)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
     (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t)
@@ -2369,14 +2369,14 @@ theorem dl_left_spine_hKA_of_endpoint_survival_wide
   have hmEq : (N m).F.m = (N m).F.p := by
     unfold Farey.m
     exact min_eq_left hpqEnd
-  have hct : c * t ≤ t / 4000 := by nlinarith [hc_small, ht]
-  have hpt0 : ((N 0).F.p : ℝ) ≤ t / 4000 := by
+  have hct : c * t ≤ t / 3500 := by nlinarith [hc_small, ht]
+  have hpt0 : ((N 0).F.p : ℝ) ≤ t / 3500 := by
     calc
       ((N 0).F.p : ℝ) = ((N m).F.p : ℝ) := by
         exact_mod_cast (hpconst m le_rfl).symm
       _ = ((N m).F.m : ℝ) := by exact_mod_cast hmEq.symm
       _ ≤ c * t := hmEnd
-      _ ≤ t / 4000 := hct
+      _ ≤ t / 3500 := hct
   have hcurv := dl_left_spine_curvature_of_endpoint_survival_wide
     n N S t c ht ht3 hc0 hc_small hmEnd hDEnd
   have hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n := by
@@ -2406,7 +2406,7 @@ theorem dl_right_spine_hKA_of_endpoint_survival_wide
     (n : ℕ) (hn_pos : 0 < n)
     (N : ℕ → Node) {m : ℕ} (S : IsRightSpine n N m)
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 4000 : ℝ))
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 3500 : ℝ))
     (hqpEnd : (N m).F.q ≤ (N m).F.p)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
     (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t)
@@ -2432,14 +2432,14 @@ theorem dl_right_spine_hKA_of_endpoint_survival_wide
   have hmEq : (N m).F.m = (N m).F.q := by
     unfold Farey.m
     exact min_eq_right hqpEnd
-  have hct : c * t ≤ t / 4000 := by nlinarith [hc_small, ht]
-  have hqt0 : ((N 0).F.q : ℝ) ≤ t / 4000 := by
+  have hct : c * t ≤ t / 3500 := by nlinarith [hc_small, ht]
+  have hqt0 : ((N 0).F.q : ℝ) ≤ t / 3500 := by
     calc
       ((N 0).F.q : ℝ) = ((N m).F.q : ℝ) := by
         exact_mod_cast (hqconst m le_rfl).symm
       _ = ((N m).F.m : ℝ) := by exact_mod_cast hmEq.symm
       _ ≤ c * t := hmEnd
-      _ ≤ t / 4000 := hct
+      _ ≤ t / 3500 := hct
   have hcurv := dl_right_spine_curvature_of_endpoint_survival_wide
     n N S t c ht ht3 hc0 hc_small hmEnd hDEnd
   have hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n := by
@@ -2474,7 +2474,7 @@ theorem dl_left_spine_hKA_of_two_generation_entry_survival_wide
     (hP0 : step n C P0 = .branch w2 (N 0) R0)
     (hD : 6 ≤ P.F.D) (hq : 1 ≤ P.F.q)
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 4000 : ℝ))
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 3500 : ℝ))
     (hpqEnd : (N m).F.p ≤ (N m).F.q)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
     (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
@@ -2506,7 +2506,7 @@ theorem dl_right_spine_hKA_of_two_generation_entry_survival_wide
     (hP0 : step n C P0 = .branch w2 L0 (N 0))
     (hD : 6 ≤ P.F.D) (hp : 1 ≤ P.F.p)
     (t c : ℝ) (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 4000 : ℝ))
+    (hc0 : 0 ≤ c) (hc_small : c ≤ (1 / 3500 : ℝ))
     (hqpEnd : (N m).F.q ≤ (N m).F.p)
     (hmEnd : ((N m).F.m : ℝ) ≤ c * t)
     (hDEnd : ((N m).F.D : ℝ) ≤ 9 * c * t) :
