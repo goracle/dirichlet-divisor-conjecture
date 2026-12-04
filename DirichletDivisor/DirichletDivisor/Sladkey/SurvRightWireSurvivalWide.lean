@@ -99,6 +99,7 @@ theorem right_branch_of_chain_survival_wide
           fun j hj => S.inv j (by omega),
           fun j hj => S.hpos j (by omega),
           fun j hj => S.hq j (by omega)⟩
+      have hsub : (m - 1) + 1 = m := Nat.sub_add_cancel hmpos
       have hPrefix := right_node_inputs_survival_wide n hn
         (fun j => A (j + 1)) S1 e0 g0
         (fun j hj => hup_A j (by omega))
@@ -107,10 +108,10 @@ theorem right_branch_of_chain_survival_wide
         (m - 1) (by omega)
       obtain ⟨u, v, hu, hN⟩ := S.step (m - 1) (by omega)
       have hN' : A (m + 1) = (postStrip n (A m)).child2 u v := by
-        convert hN using 1 <;> congr 1 <;> omega
+        simpa only [hsub] using hN
       have hPrefix' :
           eps2 n (postStrip n (A m)) ≤ eps2 n (A 1) + 1 := by
-        simpa [show (m - 1) + 1 = m by omega] using hPrefix.1
+        simpa only [hsub] using hPrefix.1
       rw [hN', eps2_right]
       exact hPrefix'
   have hB : eps2 n (postStrip n (A (m + 1))) ≤ 17 / 2 := by
