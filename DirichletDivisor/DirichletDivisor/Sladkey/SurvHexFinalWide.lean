@@ -1,5 +1,5 @@
 import DirichletDivisor.Sladkey.SurvHexWide
-import DirichletDivisor.Sladkey.LowerAssemble
+import DirichletDivisor.Sladkey.MainRootWide
 
 set_option linter.style.whitespace false
 
@@ -20,9 +20,9 @@ theorem sladkey_total_theta_root_surv_hex_wide
     (Nn : ℕ) (t c c' : ℝ)
     (hn : (n : ℝ) = t ^ 3) (hn3 : 3 ≤ n) (ht : 0 < t)
     (ht4000 : 4000 ≤ t)
-    (hc : 0 < c) (hc4 : c ≤ 1 / 10000)
+    (hc : 0 < c) (hc4000 : c ≤ 1 / 4000)
     (hR0 : 0 < R) (hRt : (R : ℝ) ≤ c' * t)
-    (ht6 : 6 ≤ t) (hcR : c' * t + 1 ≤ t / 10000)
+    (hcRwide : c' * t + 1 ≤ t / 10)
     (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n)
@@ -53,12 +53,10 @@ theorem sladkey_total_theta_root_surv_hex_wide
       2 * (1 + (C : ℝ)) *
           ((1 / 2 : ℝ) * t * (1 + (Real.log c' + Real.log n / 3))) +
         (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n := by
+  classical
   let root : ℕ → Node := fun s =>
     mkRoot s (Wv s) (Hv s) (C1 s) (C2 s)
   let rs : Finset ℕ := posRoots Wv Hv rs0
-  have hcRwide : c' * t + 1 ≤ t / 10 := by
-    have ht0 : 0 ≤ t := le_of_lt ht
-    nlinarith [hcR]
   have hctx : HexCtxWide n C F root rs t X := by
     dsimp [root, rs]
     exact hexCtxWide_of_posRoots n C F hC hF Wv Hv C1 C2 X2 Y2 Y5
@@ -81,11 +79,17 @@ theorem sladkey_total_theta_root_surv_hex_wide
     refine ⟨x, hxrs, hxfb, hidx, ?_⟩
     exact (mul_le_mul_of_nonneg_right hcoef hg).trans hwork
   dsimp [root, rs] at hhex ⊢
-  exact sladkey_total_theta_root_surv_ex n C F hC hF hF1
+  choose! φ hφ using hhex
+  exact sladkey_total_theta_root_wide n C F hC hF hF1
     Wv Hv C1 C2 X2 Y2 Y5 rs0 R hrs Nn t c c'
-    hn hn3 ht hc hc4 hR0 hRt ht6 hcR hN hNn hNn2
-    hX2 hX2pos hY2 hY5 hC1 hC2 hW hH X hX256
-    c₀ κ₀ hc₀ hκ₀ hXt hXt2 hhex
+    hn hn3 ht hc hR0 hRt ht4000 hcRwide hc4000
+    hN hNn hNn2
+    hX2 hX2pos hY2 hY5 hC1 hC2 hW hH
+    X hX256 c₀ κ₀ hc₀ hκ₀ hXt hXt2
+    φ
+    (fun y hy => ⟨(hφ y hy).1, (hφ y hy).2.1⟩)
+    (fun y hy => (hφ y hy).2.2.1)
+    (fun y hy => (hφ y hy).2.2.2)
 
 end Sladkey
 end DirichletDivisor
