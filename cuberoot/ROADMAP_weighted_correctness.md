@@ -2183,3 +2183,24 @@ no new Lean theorem has been claimed or added in this investigation.
   survival condition); the extremal data (e = 0.919 at s = 13) needs x5' + delta4 ~ 0.77.
 - Next: bound x5' (equivalently frac(y_{k-1})) using the survival condition one step earlier, i.e. a 2-step
   recursion in (y_k, phi_k); a finite-state / interval argument over (y, phi) may close it.
+
+## Lemma R: the chain model closes (Dec 4; `lemmaR_dp.py`)
+- Four node-level facts, all checked on real chain nodes (3.85M consecutive pairs, n in [1e14,1e26], s up to 90):
+  (S) survival v6 < h:  Delta_{i-1} - Delta_i + e_i > 2 y_i + x5_{i-1}   (min slack +0.0003, no error term needed)
+  (U) u4 >= 1:          y_i >= 1
+  (X) by definition:    x5_i = ceil(y_i) - y_i, y_i = T_i - c1_i, x5 = c1 + u5 - T
+  (W) width v5 >= 11:   Delta_i >= v5_i - 1 + x5_i - eta,  eta <= 0.123 observed (0.082 at v5 = 11)
+  Delta = sqrt(4qn + n/D) - 2 sqrt(qn).  The chain data (p, K, D, e, Delta) are deterministic in (q, p0, n).
+- Model: propagate x5_lo along the chain (start: free), ymax = (Lambda - x5_lo)/2, chain dies if ymax <= 1,
+  x5_lo <- max(0, 2 - ymax); a node can be wide only if Delta >= 10 + x5_lo - eta.
+- Result: min margin (A^2-B^2) rho / (2A(2B^2-1)) = 1.0118 (eta = 0.125, q = 1), 1.0097 (q = 1000),
+  still >= 1.003 at eta = 0.3.  Extremal: s ~ 14.4, e ~ 0.81, Delta ~ 10.9, x5_lo ~ 1 (node barely survives,
+  y ~ 1, so x5 ~ 1, so (W) forces Delta ~ 11 rather than 10).
+- The earlier dip below 1 (0.971 at s ~ 13) came from using Delta >= 10 in place of (W): the +x5 term matters.
+- Chain starts must be realistic: roots have p0/q = a1/(a1-1) <= 2, left children have p0/q < 1.  With
+  p0/q up to 80^2 and x5 free at the start the model fails (0.86), so the proof must use p0/q <= 2.
+- Real-node minimum is 1.11; the model gives up about 0.1 (drops phi, eps2, delta terms and integrality of D).
+- Route to Lean: replace `RightHeadThreshold` by the four facts (S),(U),(W) plus the chain recursion, and prove
+  the margin bound from them.  (S) and (W) are exact lattice statements; the bound itself is a two-parameter
+  real inequality (s, n/q^3), thin margin (~1%), so it likely needs an explicit induction invariant on x5_lo
+  rather than interval arithmetic.

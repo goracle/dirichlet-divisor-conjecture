@@ -45,7 +45,7 @@ if __name__=="__main__":
         a1=int(q0)+2
         if a1<3: continue
         ch=chain(n,a1,S)
-        for (p,q,K,D,u5,v5,wR,c1,c2) in ch:
+        for (p,q,K,D,u5,v5,wR,c1,c2,h,v6,u4,v4) in ch:
             if wR<=10 or v5<=10: continue
             A=K+2*p;B=p+K
             rho=float(msqrt(mpf(n)/D))
