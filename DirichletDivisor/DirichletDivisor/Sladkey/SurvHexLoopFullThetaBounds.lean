@@ -16,12 +16,12 @@ positive determinant constant c and the explicit fallback-size conditions.
 theorem rootLoopFullSum_theta_survival_wide
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 16016004 ≤ t)
-    (hc : 0 < c) (hc4000 : c ≤ (1 / 4000 : ℝ))
+    (htLarge : 13704804 ≤ t)
+    (hc : 0 < c) (hc4000 : c ≤ (1 / 3700 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n) :
-    ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
+    ((6 / 25 : ℝ) * Real.sqrt (1 / 3702 : ℝ) / 96) *
         t * Real.log n ≤ rootLoopFullSum n ∧
       rootLoopFullSum n ≤
         ((77 / 3 : ℝ) +
@@ -45,7 +45,7 @@ theorem rootLoopFullSum_theta_survival_wide
   have hlowerRaw :=
     sladkey_total_theta_root_surv_hex_loop_full_lower_wide n t hn htLarge
   have hlower :
-      ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
+      ((6 / 25 : ℝ) * Real.sqrt (1 / 3702 : ℝ) / 96) *
           t * Real.log n ≤ rootLoopFullSum n := by
     simpa [rootLoopFullSum] using hlowerRaw
 
@@ -121,14 +121,14 @@ determinant scale is fixed at c = 1/4000. -/
 theorem rootLoopFullSum_theta_survival_wide_auto
     (n : ℕ) (t : ℝ)
     (hn : (n : ℝ) = t ^ 3)
-    (htLarge : 16016004 ≤ t) :
-    ((1 / 4 : ℝ) * Real.sqrt (1 / 4002 : ℝ) / 96) *
+    (htLarge : 13704804 ≤ t) :
+    ((6 / 25 : ℝ) * Real.sqrt (1 / 3702 : ℝ) / 96) *
         t * Real.log n ≤ rootLoopFullSum n ∧
       rootLoopFullSum n ≤
         ((77 / 3 : ℝ) +
-          (7 / 6 * (9.6 / ((1 / 4000 : ℝ) * Real.sqrt 7)))) *
+          (7 / 6 * (9.6 / ((1 / 3700 : ℝ) * Real.sqrt 7)))) *
           t * Real.log n := by
-  have htLargeR : (16016004 : ℝ) ≤ t := by exact_mod_cast htLarge
+  have htLargeR : (13704804 : ℝ) ≤ t := by exact_mod_cast htLarge
   have hcube : (20000 : ℝ) ^ 3 ≤ t ^ 3 := by
     have hbase : (20000 : ℝ) ≤ t := by linarith
     exact pow_le_pow_left₀ (by norm_num) hbase 3
@@ -138,7 +138,7 @@ theorem rootLoopFullSum_theta_survival_wide_auto
   have hn400 : 400 ≤ n := by exact_mod_cast hn400R
   have hN := rootLoopNn_bounds n hn400
   exact rootLoopFullSum_theta_survival_wide n t
-    (1 / 4000 : ℝ) hn htLarge (by norm_num) (by norm_num)
+    (1 / 3700 : ℝ) hn htLarge (by norm_num) (by norm_num)
     (rootLoopNn n) hN.1 hN.2.1 hN.2.2
 
 end Sladkey
