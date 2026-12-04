@@ -121,6 +121,28 @@ theorem left_fallback_of_chain_survival_wide
     lt_of_lt_of_le hEndPos (A (m + 1)).F.p_lt_D.le
   have hD61 : ((A (m + 1)).F.D : ℝ) ≤ 61 / 100 * t :=
     D_le_61_of_cross n (A (m + 1)).F.D t ht ht3 hcross
+  have hpq : (A (m + 1)).F.p < (A (m + 1)).F.q := by
+    have hF := (step_branch_F n C (A m) (A (m + 1))
+      (Rr m) (w m) hsP).1
+    rw [hF, Farey.leftChild_p, Farey.leftChild_q]
+    exact (A m).F.p_lt_D
+  have hqEnd : 0 < (A (m + 1)).F.q :=
+    lt_trans hEndPos hpq
+  have hΛ : 23 ≤ LamOf n (((A (m + 1)).F.p : ℕ) : ℝ)
+      (((A (m + 1)).F.q : ℕ) : ℝ)
+      (((A (m + 1)).F.D : ℕ) : ℝ) := by
+    have hmoNat := pq_ge_fifty _ _ _ _
+      (A (m + 1)).F.D_eq (A (m + 1)).F.K_sq hEndPos h1000
+    have hmo : (50 : ℝ) ≤
+        ((A (m + 1)).F.p : ℝ) * ((A (m + 1)).F.q : ℝ) := by
+      exact_mod_cast hmoNat
+    exact lam_ge_23_of_wide_bounds n
+      ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
+      ((A (m + 1)).F.D : ℝ) t ht3
+      (by exact_mod_cast hEndPos)
+      (by exact_mod_cast hqEnd)
+      hmp hmo hDpos hD61
+
   have hB : eps1 n (postStrip n (A (m + 1))) ≤ 17 / 2 := by
     have hpost := (postStrip_eps1 n (A (m + 1))).2
     linarith
@@ -165,27 +187,7 @@ theorem left_fallback_of_chain_survival_wide
   have h6 := eps2_post_le_succ n (A (m + 1))
   have he2 : eps2 n (postStrip n (A (m + 1))) ≤ 15 / 2 := by
     linarith
-  have hpq : (A (m + 1)).F.p < (A (m + 1)).F.q := by
-    have hF := (step_branch_F n C (A m) (A (m + 1))
-      (Rr m) (w m) hsP).1
-    rw [hF, Farey.leftChild_p, Farey.leftChild_q]
-    exact (A m).F.p_lt_D
-  have hqEnd : 0 < (A (m + 1)).F.q :=
-    lt_trans hEndPos hpq
-  have hΛ : 23 ≤ LamOf n (((A (m + 1)).F.p : ℕ) : ℝ)
-      (((A (m + 1)).F.q : ℕ) : ℝ)
-      (((A (m + 1)).F.D : ℕ) : ℝ) := by
-    have hmoNat := pq_ge_fifty _ _ _ _
-      (A (m + 1)).F.D_eq (A (m + 1)).F.K_sq hEndPos h1000
-    have hmo : (50 : ℝ) ≤
-        ((A (m + 1)).F.p : ℝ) * ((A (m + 1)).F.q : ℝ) := by
-      exact_mod_cast hmoNat
-    exact lam_ge_23_of_wide_bounds n
-      ((A (m + 1)).F.p : ℝ) ((A (m + 1)).F.q : ℝ)
-      ((A (m + 1)).F.D : ℝ) t ht3
-      (by exact_mod_cast hEndPos)
-      (by exact_mod_cast hqEnd)
-      hmp hmo hDpos hD61
+
   have hDims := left_node_dims_of_lam23_wide n C hn (by omega)
     (fun j => A (j + 1)) S (A m) (Rr m) (w m) hsP hpP
     e0 g0 hup hKHA.1 hKHA.2 hpq hΛ he2
