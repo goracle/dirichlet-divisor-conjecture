@@ -128,7 +128,7 @@ theorem zT_core_wide (p D k n y S : ℝ) (hD : 0 < D) (hk : 0 < k) (hkD : k ≤ 
   linarith
 
 theorem zT_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht : 0 < t)
-    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 4000) (hD : (F.D : ℝ) ≤ 9 * c * t) :
+    (ht3 : (n : ℝ) = t ^ 3) (hc : c ≤ 1 / 3700) (hD : (F.D : ℝ) ≤ 9 * c * t) :
     2 * Real.sqrt ((F.p : ℝ) * n) + 2000 ≤
       ((F.K : ℝ) + 2 * (F.p : ℝ)) * Real.sqrt ((n : ℝ) / (F.D : ℝ)) := by
   have hpR : (0 : ℝ) < F.p := by exact_mod_cast hp
@@ -147,14 +147,14 @@ theorem zT_ge_2000_wide (F : Farey) (n : ℕ) (t c : ℝ) (hp : 0 < F.p) (ht : 0
     Real.sq_sqrt (by positivity)
   have hS2 : (2 * Real.sqrt ((F.p : ℝ) * n)) ^ 2 = 4 * (F.p : ℝ) * n := by
     rw [mul_pow, Real.sq_sqrt (by positivity)]; ring
-  have h9 : 9 * c * t ≤ 9 / 4000 * t := by
+  have h9 : 9 * c * t ≤ 9 / 3700 * t := by
     have := mul_le_mul_of_nonneg_right hc ht.le
     linarith
-  have hD3 : (F.D : ℝ) ^ 3 ≤ (9 / 4000 * t) ^ 3 :=
+  have hD3 : (F.D : ℝ) ^ 3 ≤ (9 / 3700 * t) ^ 3 :=
     pow_le_pow_left₀ hDpos.le (hD.trans h9) 3
   have hn36 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ n := by
-    have e : (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
-    have h1 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 4000 * t) ^ 3 :=
+    have e : (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
+    have h1 : (8000 : ℝ) ^ 2 * (F.D : ℝ) ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 :=
       mul_le_mul_of_nonneg_left hD3 (by positivity)
     rw [ht3]
     nlinarith [pow_pos ht 3]
