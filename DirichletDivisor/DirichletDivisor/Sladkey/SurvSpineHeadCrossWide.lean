@@ -71,8 +71,6 @@ theorem left_head_spine_hKA_cross_survival_wide
         have hpEq' := (left_K_ge n A Sf 1 (by omega)).1
         simpa using hpEq'
       exact (by exact_mod_cast hpEq).le.trans hp1t
-    have hrootParams : t' = t :=
-      (pow_left_inj₀ (by linarith) ht.le (by norm_num)).1 (ht3'.symm.trans ht3)
     have hrootp' : ((A 0).F.p : ℝ) ≤ t / 4000 := by
       exact hrootp
     exact dl_left_root_spine_hKA_cross_survival_wide n hn_pos s hs1
@@ -81,13 +79,6 @@ theorem left_head_spine_hKA_cross_survival_wide
     have hA1F := (step_branch_F n C (A 0) (A 1) (Rr 0) (w 0) hs0).1
     have hA1F' : (A 1).F = P.F.rightChild.leftChild := by
       rw [hA1F, hFA0]
-    have hDPle : P.F.D ≤ (A 0).F.D := by
-      rw [hFA0]
-      exact (dl_farey_right_D_lt P.F).le
-    have hDPcube : 25 * P.F.D ^ 3 < 4 * n := by
-      have hpow := Nat.pow_le_pow_left hDPle 3
-      have hmul := Nat.mul_le_mul_left 25 hpow
-      exact lt_of_le_of_lt hmul (hcurv 0 (Nat.zero_le _))
     have hmoNat := dl_left_two_child_product P.F hDP hqP
     have hmo0 :
         50 ≤ ((A 1).F.p : ℝ) * ((A 1).F.q : ℝ) := by
@@ -179,13 +170,6 @@ theorem right_head_spine_hKA_cross_survival_wide
     have hA1F := (step_branch_F n C (A 0) (Ls 0) (A 1) (w 0) hs0).2
     have hA1F' : (A 1).F = P.F.leftChild.rightChild := by
       rw [hA1F, hFA0]
-    have hDPle : P.F.D ≤ (A 0).F.D := by
-      rw [hFA0]
-      exact (dl_farey_left_D_lt P.F).le
-    have hDPcube : 25 * P.F.D ^ 3 < 4 * n := by
-      have hpow := Nat.pow_le_pow_left hDPle 3
-      have hmul := Nat.mul_le_mul_left 25 hpow
-      exact lt_of_le_of_lt hmul (hcurv 0 (Nat.zero_le _))
     have hmoNat := dl_right_two_child_product P.F hDP hpP
     have hmo0 :
         50 ≤ ((A 1).F.q : ℝ) * ((A 1).F.p : ℝ) := by
@@ -199,9 +183,10 @@ theorem right_head_spine_hKA_cross_survival_wide
         ((A 1).F.p : ℝ) ^ 3 ≤ (25 / 144 : ℝ) * (n : ℝ) := by
       have hDcube : ((A 0).F.D : ℝ) ^ 3 < (4 / 25 : ℝ) * (n : ℝ) := by
         have hNat := hcurv 0 (Nat.zero_le _)
-        exact_mod_cast hNat
-      rw [hA1p]
-      nlinarith [hDcube]
+        have hReal : 25 * ((A 0).F.D : ℝ) ^ 3 < 4 * (n : ℝ) := by
+          exact_mod_cast hNat
+        rw [hA1p]
+        nlinarith [hReal]
     exact right_hKA_entry_cross_survival_wide n hn_pos
       (fun j => A (j + 1)) S t ht ht3 hq1t hmo0 hA1pCube hDpar'
 
