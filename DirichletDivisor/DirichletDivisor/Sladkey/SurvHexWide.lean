@@ -129,8 +129,8 @@ theorem hex_root_case_survival_wide
             rw [Farey.rightChild_p, Farey.rightChild_q]
             exact (spineW (root a).F true j).q_lt_D
           exact_mod_cast (Nat.one_le_of_lt hpqM)
-        exact lam_work_lower_wide_3500 n (M.F.q : ℝ) (M.F.p : ℝ)
-          (M.F.D : ℝ) t hx.ht3 hm ho (by nlinarith [ht, hmt]) hmo hDpos hMD
+        exact lam_work_lower_wide_3700 n (M.F.q : ℝ) (M.F.p : ℝ)
+          (M.F.D : ℝ) t hx.ht3 hm ho hmt hmo hDpos hMD
       · have hDle : (M.F.D : ℝ) ≤ 1000 * (M.F.q : ℝ) := by
           have hNat : M.F.D ≤ 1000 * M.F.q := by omega
           exact_mod_cast hNat
@@ -145,8 +145,8 @@ theorem hex_root_case_survival_wide
             rw [Farey.rightChild_p, Farey.rightChild_q]
             exact (spineW (root a).F true j).q_lt_D
           exact_mod_cast (Nat.one_le_of_lt hpqM)
-        exact lam_work_lower_early_wide_3500 n (M.F.q : ℝ) (M.F.p : ℝ)
-          (M.F.D : ℝ) t hx.ht3 hm ho (by nlinarith [ht, hmt]) hDpos hDle
+        exact lam_work_lower_early_wide_3700 n (M.F.q : ℝ) (M.F.p : ℝ)
+          (M.F.D : ℝ) t hx.ht3 hm ho hmt hDpos hDle
     have hw := work_real_ge _ _ _ hl1 hl2
     rw [hg]
     calc
@@ -318,15 +318,15 @@ theorem hex_left_case_survival_wide
           exact_mod_cast hmoNat
         have hm : (1 : ℝ) ≤ (M.F.p : ℝ) := by exact_mod_cast hMp0
         have ho : (1 : ℝ) ≤ (M.F.q : ℝ) := by exact_mod_cast hMq0
-        exact lam_work_lower_wide_3500 n (M.F.p : ℝ) (M.F.q : ℝ)
-          (M.F.D : ℝ) t hx.ht3 hm ho (by nlinarith [ht, hmt]) hmo hDpos hMD
+        exact lam_work_lower_wide_3700 n (M.F.p : ℝ) (M.F.q : ℝ)
+          (M.F.D : ℝ) t hx.ht3 hm ho hmt hmo hDpos hMD
       · have hDle : (M.F.D : ℝ) ≤ 1000 * (M.F.p : ℝ) := by
           have hNat : M.F.D ≤ 1000 * M.F.p := by omega
           exact_mod_cast hNat
         have hm : 1 ≤ (M.F.p : ℝ) := by exact_mod_cast hMp0
         have ho : 1 ≤ (M.F.q : ℝ) := by exact_mod_cast hMq0
-        exact lam_work_lower_early_wide_3500 n (M.F.p : ℝ) (M.F.q : ℝ)
-          (M.F.D : ℝ) t hx.ht3 hm ho (by nlinarith [ht, hmt]) hDpos hDle
+        exact lam_work_lower_early_wide_3700 n (M.F.p : ℝ) (M.F.q : ℝ)
+          (M.F.D : ℝ) t hx.ht3 hm ho hmt hDpos hDle
     have hw := work_real_ge _ _ _ hl1 hl2
     rw [hg]
     calc
