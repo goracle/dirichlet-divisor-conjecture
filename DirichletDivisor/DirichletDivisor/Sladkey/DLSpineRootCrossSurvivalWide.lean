@@ -6,15 +6,15 @@ set_option linter.style.whitespace false
 namespace DirichletDivisor
 namespace Sladkey
 
-private theorem cube_le_25_144_of_le_t4000
+private theorem cube_le_25_144_of_le_t3500
     (n : ℕ) (x t : ℝ)
     (ht : 0 < t) (ht3 : (n : ℝ) = t ^ 3)
-    (hx0 : 0 ≤ x) (hxt : x ≤ t / 4000) :
+    (hx0 : 0 ≤ x) (hxt : x ≤ t / 3500) :
     x ^ 3 ≤ (25 / 144 : ℝ) * (n : ℝ) := by
   have hpow := pow_le_pow_left₀ hx0 hxt 3
-  have hscale : (1 / (4000 : ℝ) ^ 3) ≤ (25 / 144 : ℝ) := by norm_num
+  have hscale : (1 / (3500 : ℝ) ^ 3) ≤ (25 / 144 : ℝ) := by norm_num
   calc
-    x ^ 3 ≤ (t / 4000) ^ 3 := hpow
+    x ^ 3 ≤ (t / 3500) ^ 3 := hpow
     _ = (1 / (4000 : ℝ) ^ 3) * t ^ 3 := by ring
     _ ≤ (25 / 144 : ℝ) * t ^ 3 :=
       mul_le_mul_of_nonneg_right hscale (by positivity)
@@ -47,7 +47,7 @@ theorem dl_left_root_spine_hKA_cross_survival_wide
     (hroot0 : (N 0).F = rootS s)
     (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hp0t : ((N 0).F.p : ℝ) ≤ t / 4000)
+    (hp0t : ((N 0).F.p : ℝ) ≤ t / 3500)
     (hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤
@@ -76,7 +76,7 @@ theorem dl_left_root_spine_hKA_cross_survival_wide
       nlinarith [hmoR]
     have hq0 : ((N 0).F.q : ℝ) ^ 3 ≤
         (25 / 144 : ℝ) * (n : ℝ) := by
-      have hqle : ((N 0).F.q : ℝ) ≤ t / 4000 := by
+      have hqle : ((N 0).F.q : ℝ) ≤ t / 3500 := by
         have hF : (N 0).F.q ≤ (N 0).F.p := by
           rw [hroot0]
           simp only [rootS, Farey.p, Farey.q]
@@ -84,7 +84,7 @@ theorem dl_left_root_spine_hKA_cross_survival_wide
         have hF' : ((N 0).F.q : ℝ) ≤ ((N 0).F.p : ℝ) := by
           exact_mod_cast hF
         exact hF'.trans hp0t
-      exact cube_le_25_144_of_le_t4000 n
+      exact cube_le_25_144_of_le_t3500 n
         ((N 0).F.q : ℝ) t ht ht3 (by positivity) hqle
     exact left_hKA_entry_cross_survival_wide n hn_pos N S t ht ht3
       hp0t hmo0 hq0 hDpar
@@ -120,7 +120,7 @@ theorem dl_left_root_spine_hKA_cross_survival_wide
         have hn500' : (500 : ℝ) ^ 4 ≤ (n : ℝ) := hn500
         exact hpow3.trans (hsmall.trans
           (mul_le_mul_of_nonneg_left hn500' (by norm_num)))
-      have hp3t : ((N 3).F.p : ℝ) ≤ t / 4000 := by
+      have hp3t : ((N 3).F.p : ℝ) ≤ t / 3500 := by
         have hpc : (N 3).F.p = (N 0).F.p :=
           dl_left_spine_p_constant n N S 3 hm3
         rw [hpc]
@@ -162,7 +162,7 @@ theorem dl_left_root_spine_hKA_cross_survival_wide
       have hpR : (0 : ℝ) < ((N j).F.p : ℝ) := by exact_mod_cast hpNat
       have hpEq : (N j).F.p = (N 0).F.p :=
         dl_left_spine_p_constant n N S j hj
-      have hpScale : ((N j).F.p : ℝ) ≤ t / 4000 := by
+      have hpScale : ((N j).F.p : ℝ) ≤ t / 3500 := by
         have hpEqR : ((N j).F.p : ℝ) = ((N 0).F.p : ℝ) := by exact_mod_cast hpEq
         rw [hpEqR]
         exact hp0t
@@ -189,7 +189,7 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
     (hroot0 : (N 0).F = rootS s)
     (t : ℝ) (ht : 0 < t) (ht4000 : 4000 ≤ t)
     (ht3 : (n : ℝ) = t ^ 3)
-    (hq0t : ((N 0).F.q : ℝ) ≤ t / 4000)
+    (hq0t : ((N 0).F.q : ℝ) ≤ t / 3500)
     (hDpar : ∀ j, j < m → 25 * (N j).F.D ^ 3 < 4 * n) :
     (∀ j : ℕ, j ≤ m →
       ((N j).F.K : ℝ) ≤
@@ -224,7 +224,7 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
         omega
       have hpqR : ((N 0).F.p : ℝ) = ((N 0).F.q : ℝ) + 1 := by
         exact_mod_cast hpq
-      have h1 : (1 : ℝ) ≤ t / 4000 := by linarith [ht4000]
+      have h1 : (1 : ℝ) ≤ t / 3500 := by linarith [ht4000]
       have hple : ((N 0).F.p : ℝ) ≤ t / 2000 := by
         rw [hpqR]
         linarith
@@ -263,7 +263,7 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
             (25 / 144 : ℝ) * (500 : ℝ) ^ 4 := by norm_num
         exact hpow6.trans (hsmall.trans
           (mul_le_mul_of_nonneg_left hn500 (by norm_num)))
-      have hq6t : ((N 6).F.q : ℝ) ≤ t / 4000 := by
+      have hq6t : ((N 6).F.q : ℝ) ≤ t / 3500 := by
         have hqc : (N 6).F.q = (N 0).F.q :=
           dl_right_spine_q_constant n N S 6 hm6
         rw [hqc]
@@ -305,7 +305,7 @@ theorem dl_right_root_spine_hKA_cross_survival_wide
       have hqR : (0 : ℝ) < ((N j).F.q : ℝ) := by exact_mod_cast hqNat
       have hqEq : (N j).F.q = (N 0).F.q :=
         dl_right_spine_q_constant n N S j hj
-      have hqScale : ((N j).F.q : ℝ) ≤ t / 4000 := by
+      have hqScale : ((N j).F.q : ℝ) ≤ t / 3500 := by
         have hqEqR : ((N j).F.q : ℝ) = ((N 0).F.q : ℝ) := by exact_mod_cast hqEq
         rw [hqEqR]
         exact hq0t
