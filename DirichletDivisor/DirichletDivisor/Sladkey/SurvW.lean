@@ -161,11 +161,20 @@ theorem n36_of_small_wide (D t c n : ℝ) (hD0 : 0 ≤ D) (ht : 0 < t) (ht3 : n 
     have := mul_le_mul_of_nonneg_right hc ht.le
     linarith
   have hD3 : D ^ 3 ≤ (9 / 3700 * t) ^ 3 := pow_le_pow_left₀ hD0 (hD.trans h9) 3
-  have e : (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 = (729 / 1000) * t ^ 3 := by ring
+  have e : (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 =
+      (46656 / 50653) * t ^ 3 := by ring
   have h1 : (8000 : ℝ) ^ 2 * D ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 :=
     mul_le_mul_of_nonneg_left hD3 (by positivity)
-  rw [ht3]
-  nlinarith [pow_pos ht 3]
+  have hcoef : (46656 / 50653 : ℝ) ≤ 1 := by norm_num
+  have hbound : (46656 / 50653 : ℝ) * t ^ 3 ≤ t ^ 3 := by
+    calc
+      (46656 / 50653 : ℝ) * t ^ 3 ≤ 1 * t ^ 3 :=
+        mul_le_mul_of_nonneg_right hcoef (le_of_lt (pow_pos ht 3))
+      _ = t ^ 3 := by ring
+  calc
+    (8000 : ℝ) ^ 2 * D ^ 3 ≤ (8000 : ℝ) ^ 2 * (9 / 3700 * t) ^ 3 := h1
+    _ = (46656 / 50653 : ℝ) * t ^ 3 := e
+    _ ≤ (n : ℝ) := by rw [ht3]; exact hbound
 
 theorem gap_core_wide (D q k n a Z : ℝ) (hq : 0 < q) (hD : 0 < D) (hk : 0 < k) (hkD : k ≤ 2 * D)
     (hk2 : k ^ 2 = 4 * q * D + 1) (hn : 0 < n) (ha0 : 0 < a) (ha2 : a ^ 2 = n / q)
