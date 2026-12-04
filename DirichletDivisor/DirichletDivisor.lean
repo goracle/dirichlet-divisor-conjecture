@@ -254,6 +254,7 @@ import DirichletDivisor.Sladkey.DLSpineWide
 import DirichletDivisor.Sladkey.SpineStripSurvival
 import DirichletDivisor.Sladkey.SpineStripSurvivalWide
 import DirichletDivisor.Sladkey.SurvCrossDimsWide
+import DirichletDivisor.Sladkey.SurvChainWrapWide
 import DirichletDivisor.Sladkey.SurvCtxWideG
 import DirichletDivisor.Sladkey.SurvFinalSurvivalWide
 import DirichletDivisor.Sladkey.SurvHexAssemblyWide
