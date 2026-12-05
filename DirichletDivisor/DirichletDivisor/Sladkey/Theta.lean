@@ -37,7 +37,7 @@ theorem fallback_theta' (n C : ℕ) (hC : C = 10) (root : ℕ → Node) (rs : Fi
     (hwork : ∀ y ∈ Vc X, κ₀ * Real.sqrt t * gI y ≤ (nodeWork n C root (φ y) : ℝ)) :
     (κ₀ * Real.sqrt c₀ / 96) * t * Real.log n ≤ ∑ s ∈ rs, (runFb n C F (root s) : ℝ) ∧
     (∑ s ∈ rs, (runFb n C F (root s) : ℝ)) ≤
-      (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n := by
+      (7 / 6 * (4.8 / (c * Real.sqrt 7))) * t * Real.log n := by
   have hL : (1 : ℝ) ≤ Real.log n := by
     have h3 : (3 : ℝ) ≤ n := by exact_mod_cast hn3
     have he : Real.exp 1 ≤ 3 := by
@@ -45,7 +45,7 @@ theorem fallback_theta' (n C : ℕ) (hC : C = 10) (root : ℕ → Node) (rs : Fi
       linarith
     calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
       _ ≤ Real.log n := Real.log_le_log (Real.exp_pos 1) (he.trans h3)
-  have hU : 0 ≤ 9.6 / (c * Real.sqrt 7) := by positivity
+  have hU : 0 ≤ 4.8 / (c * Real.sqrt 7) := by positivity
   exact theta_squeeze _ t _ _ _ hL hU ht
     (fallback_theta n C hC root rs F hrs Nn t c hn (by omega) ht hc hN hNn hNn2 hDL hSL
       X hX256 c₀ κ₀ hc₀ hκ₀ hXt hXt2 φ hφ hφy hwork)
