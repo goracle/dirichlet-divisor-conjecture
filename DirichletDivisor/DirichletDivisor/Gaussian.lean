@@ -43,7 +43,7 @@ theorem gaussianProfileD_hasDerivAt (t x : ℝ) (ht : 0 < t) :
   have hlin : HasDerivAt (fun y : ℝ => -(y / (2 * t))) (-(1 / (2 * t))) x := by
     convert (hasDerivAt_id x).const_mul (-(1 / (2 * t))) using 1
     · funext y
-      change -(y / (2 * t)) = id y * (-(1 / (2 * t)))
+      change -(y / (2 * t)) = y * (-(1 / (2 * t)))
       ring
     · ring
   have hcore := gaussianProfile_hasDerivAt t x ht
@@ -340,10 +340,8 @@ theorem gaussianProfile_hasDerivAt_time (t x : ℝ) (ht : 0 < t) :
   have hexp := hquot.exp
   convert hexp using 1
   · rfl
-  · change Real.exp (-(x ^ 2) / (4 * t)) *
-        ((x ^ 2) / (4 * t ^ 2))
-      = (x ^ 2 / (4 * t ^ 2)) * gaussianProfile t x
-    rw [gaussianProfile]
+  · simp only [gaussianProfile]
+    field_simp
     ring
 
 theorem heatKernelScale_hasDerivAt (t : ℝ) (ht : 0 < t) :
