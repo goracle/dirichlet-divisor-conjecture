@@ -145,7 +145,6 @@ class WeightedSladkey:
         *,
         progress: bool = False,
         progress_interval: float = 10.0,
-        progress_run: str | None = None,
         eta_reference_n: int = ETA_REFERENCE_N,
         eta_reference_seconds: float = ETA_REFERENCE_SECONDS,
     ):
@@ -162,14 +161,11 @@ class WeightedSladkey:
         self.progress_interval = progress_interval
         if eta_reference_n <= 1 or eta_reference_seconds <= 0:
             raise ValueError("ETA calibration must use n > 1 and positive seconds")
-        self.progress_run = progress_run
         self.eta_reference_n = eta_reference_n
         self.eta_reference_seconds = eta_reference_seconds
         self._started_at = monotonic()
         self._last_progress_at = self._started_at
         self._progress_total_top_regions = 0
-        self._progress_active_a1: int | None = None
-        self._progress_active_region: tuple[int, int] | None = None
         self.stats = Stats()
 
     @staticmethod
@@ -236,7 +232,7 @@ class WeightedSladkey:
         short_stage = stages.get(stage, stage[:5])
         print(
             f"[sladkey] {short_stage} | {self._format_duration(elapsed)} "
-            f"elapsed | ETA {self._format_duration(eta)} | "
+            f"elapsed | ETA ~{self._format_duration(eta)} | "
             f"{roots} roots | {self._compact_count(self.stats.sr_nodes)} nodes",
             file=sys.stderr,
             flush=True,
@@ -778,7 +774,6 @@ if __name__ == "__main__":
             trial = WeightedSladkey(
                 args.n, C1=args.C1, C2=args.C2,
                 progress=progress, progress_interval=args.progress_interval,
-                progress_run=run_label,
                 eta_reference_n=args.eta_reference_n,
                 eta_reference_seconds=args.eta_reference_seconds,
             )
