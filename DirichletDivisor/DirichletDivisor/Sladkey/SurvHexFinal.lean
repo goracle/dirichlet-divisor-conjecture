@@ -50,7 +50,7 @@ theorem sladkey_total_theta_root_surv_hex
         ∑ s ∈ rs0, ((run n C F (mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))).work : ℝ) ∧
     (∑ s ∈ rs0, ((run n C F (mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))).work : ℝ)) ≤
       2 * (1 + (C : ℝ)) * ((1 / 2 : ℝ) * t * (1 + (Real.log c' + Real.log n / 3))) +
-        (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n := by
+        (7 / 6 * (4.8 / (c * Real.sqrt 7))) * t * Real.log n := by
   let root : ℕ → Node := fun s => mkRoot s (Wv s) (Hv s) (C1 s) (C2 s)
   let rs : Finset ℕ := posRoots Wv Hv rs0
   have hctx : HexCtx n C F root rs t X := by
