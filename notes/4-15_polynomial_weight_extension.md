@@ -2,9 +2,9 @@
 
 ## Status
 
-This note isolates a concrete way to adapt the existing weighted Farey recursion to the compact-bump local correction. The exact branch/strip geometry is already present in the repository. The key observation is that this geometry is independent of the weight: the current six-moment formulas are just the degree-two case of a general polynomial-moment evaluator.
+This note adapts the existing weighted Farey recursion to the compact-bump local correction. The exact branch/strip geometry is independent of the weight: the current six-moment formulas are just the degree-two case of a general polynomial-moment evaluator.
 
-The algebraic extension below is exact. The uniform Gevrey approximation and the global paired-tree cost remain open, so this is not yet an end-to-end \(N^{4/15+o(1)}\) theorem.
+The algebraic extension is exact. The piecewise Gevrey approximation is proved below at the level of existence and coefficient bit size. A certified polylogarithmic procedure for constructing the coefficients, and the global paired-tree cost, remain separate obligations. This is not yet an end-to-end \(N^{4/15+o(1)}\) theorem.
 
 ## 1. The geometry is weight-independent
 
@@ -109,7 +109,7 @@ x_-=(s-L)^2,\quad x_+=(s+L)^2.
 It vanishes outside \((x_-,x_+)\). Its sum is exactly
 \[
 \mathcal C_{N,H}
-=\sum_{x_ -<xy<x_+}d(xy)c_{s,L}(xy)
+=\sum_{x_-<xy<x_+}d(xy)c_{s,L}(xy)
 =\sum_{\substack{x,y\ge1\\x_-<xy<x_+}}c_{s,L}(xy).
 \tag{3.1}
 \]
@@ -122,32 +122,130 @@ There is one nonsmooth point: \(c_{s,L}\) has a derivative jump at \(k=\bar x\),
 \]
 On each side the positive-part term is affine or zero; the remaining term is a tail integral of the pushforward of the Gevrey bump under \(u\mapsto(s+Lu)^2\).
 
-## 4. The remaining approximation lemma
+## 4. Uniform piecewise Gevrey approximation
 
-Normalize by \(z=(k-N)/H\), where \(H=4\sqrt N\,L\). In the target regime \(H=N^{2/5}\), \(s\asymp\sqrt N\), \(L/s=O(N^{-1/5})\). The normalized map
+Use the parameter choice
 \[
-u\longmapsto\frac{(s+Lu)^2-N}{H}
+L=\frac{H}{4\sqrt N},\qquad
+s^2=N-L^2\sigma,\qquad 0\le\sigma\le1,
+\qquad H=N^{2/5}.
 \]
-has derivative bounded above and below by positive absolute constants for sufficiently large \(N\).
-
-The bump \(\eta(u)=C_\eta\exp(-1/(1-u^2))\) on \(|u|<1\), extended by zero, is Gevrey of order two: for absolute \(A,B>0\),
+Set
 \[
-\|\eta^{(r)}\|_\infty\le A B^r(r!)^2.
+Z(u)=\frac{(s+Lu)^2-N}{H}.
+\]
+Then
+\[
+Z'(u)=\frac{s+Lu}{2\sqrt N}.
+\]
+Since \(s/\sqrt N=1+O(H^2/N^2)\) and \(L/\sqrt N=H/(4N)\), for all sufficiently large \(N\),
+\[
+\frac13\le Z'(u)\le\frac23\qquad(-1\le u\le1).
 \tag{4.1}
 \]
-Its flat endpoint vanishing should absorb the algebraic factors from the change of variables. This motivates the following precise target.
-
-**Approximation Lemma 4.1 (uniform piecewise Gevrey approximation; open).** There are absolute \(A_0,A_1>0\), independent of \(N\), such that on each normalized half-window in (3.2), the correction profile has a polynomial \(P_D^\pm(z)\) of degree at most \(D\), with rational coefficients of bit length \(O(D+\log N)\), for which
+The normalized support endpoints satisfy
 \[
-\sup_z|c_{s,L}(N+Hz)-P_D^\pm(z)|
-\le A_0e^{-A_1\sqrt D}.
+Z(\pm1)=\pm\frac12+O(H/N),
+\]
+and the normalized centre \(\bar z=(\bar x-N)/H\) is \(O(H/N)\). Thus the two half-intervals in (3.2), after normalization, have lengths bounded above and below by positive absolute constants.
+
+Let \(U=Z^{-1}\). The inverse is explicit:
+\[
+U(z)=\frac{\sqrt{N+Hz}-s}{L}.
+\]
+On a fixed complex neighbourhood of the normalized support, \(N+Hz\) stays away from zero. Differentiating this expression shows that
+\[
+\sup_z|U^{(r)}(z)|\le C^r r!
 \tag{4.2}
 \]
-Then \(D=C(\log N)^2\), with sufficiently large absolute \(C\), gives error \(O(N^{-B})\) for any fixed \(B\).
+with an absolute \(C\), uniformly in \(N\) and \(0\le\sigma\le1\).
 
-The uniform Gevrey bounds after the \(N\)-dependent change of variables, the one-sided endpoint extensions, and the rational coefficient bit bound in (4.2) still need a complete proof. Equation (4.2) is a target lemma, not an established result.
+### 4.1 Gevrey bound for the pushforward density
 
-### 4.1 Error propagation
+The bump
+\[
+\eta(u)=C_\eta\exp\!\left(-\frac1{1-u^2}\right)
+\quad(|u|<1),
+\]
+extended by zero, satisfies
+\[
+\|\eta^{(r)}\|_\infty\le A B^r(r!)^2
+\tag{4.3}
+\]
+for absolute \(A,B\).
+
+One direct proof uses Cauchy's estimate. If \(\delta=1-|u|\), a complex disk of radius \(c\delta\) around \(u\) has
+\(\Re(1/(1-z^2))\ge c'/\delta\). Hence
+\[
+|\eta^{(r)}(u)|
+\le C r!(C/\delta)^r e^{-c'/\delta}.
+\]
+Optimizing over \(\delta>0\), and using \(r^r\le e^r r!\), gives (4.3). The extension is flat at \(u=\pm1\), so the same bound holds there.
+
+The density of the pushforward of \(\eta(u)\,du\) under \(Z\) is
+\[
+\rho(z)=\frac{\eta(U(z))}{Z'(U(z))}
+\]
+on the normalized support, and zero outside. Gevrey classes are stable under composition with uniformly analytic maps and multiplication by uniformly analytic functions. This follows from the Faà di Bruno formula, (4.2), and (4.3). Therefore
+\[
+\|\rho^{(r)}\|_\infty\le A_1B_1^r(r!)^2
+\tag{4.4}
+\]
+with constants independent of \(N,\sigma\). Flatness of \(\eta\) at \(\pm1\) makes the zero extension of \(\rho\) Gevrey at the support endpoints as well.
+
+Now define the normalized correction
+\[
+C(z)=\frac{c_{s,L}(N+Hz)}{H}.
+\]
+The pushforward formula gives
+\[
+C(z)=(\bar z-z)_+
+-\int_z^{z_+}(w-z)\rho(w)\,dw.
+\]
+Away from \(z=\bar z\),
+\[
+C''(z)=-\rho(z).
+\]
+Thus on each of the two closed half-intervals separated by \(\bar z\), \(C\) is a twice-antiderivative of a uniformly Gevrey-two function, plus an affine function. It follows from (4.4) that
+\[
+\|C^{(r)}\|_\infty\le A_2B_2^r(r!)^2
+\tag{4.5}
+\]
+on each half-interval, with absolute constants.
+
+### 4.2 Chebyshev approximation
+
+Map either half-interval affinely to \([-1,1]\), and call the resulting function \(f\). The affine maps have uniformly bounded derivatives because the half-interval lengths are bounded above and below. Hence (4.5) holds for \(f\) with uniform constants.
+
+The function \(g(\theta)=f(\cos\theta)\) is an even, \(2\pi\)-periodic Gevrey-two function. Its Fourier/Chebyshev coefficients \(a_j\) satisfy
+\[
+|a_j|\le A_3e^{-c\sqrt j}.
+\tag{4.6}
+\]
+Indeed, integrating the Fourier coefficient by parts \(r\) times gives
+\[
+|a_j|\le A_2B_2^r(r!)^2j^{-r}.
+\]
+Taking \(r\) to be a sufficiently small constant multiple of \(\sqrt j\) proves (4.6). Consequently the degree-\(D\) Chebyshev truncation has uniform error
+\[
+\left\|f-\sum_{j=0}^Da_jT_j\right\|_\infty
+\le A_4e^{-c_1\sqrt D}.
+\tag{4.7}
+\]
+
+Approximate each of the \(D+1\) coefficients \(a_j\) by a dyadic rational with absolute error at most \(N^{-B}/(D+1)\). Since \(|T_j(x)|\le1\) on \([-1,1]\), this adds at most \(N^{-B}\) to the uniform error. The dyadic coefficient numerators and denominators require \(O(\log N+\log D)\) bits. Converting from the Chebyshev basis to the monomial basis increases coefficient bit length by at most \(O(D)\), since the sum of absolute monomial coefficients of \(T_j\) is at most \(3^j\).
+
+We have therefore proved the existence statement:
+
+**Theorem 4.1 (uniform piecewise polynomial approximation).** For every fixed \(B>0\), there are absolute constants \(C_B,N_B\) such that, for \(N\ge N_B\) and \(H=N^{2/5}\), the normalized correction profile on each half-window has a rational polynomial approximant of degree
+\[
+D\le C_B(\log N)^2
+\]
+whose coefficient bit lengths are \(O(D+\log N)\) and whose uniform error in the original correction \(c_{s,L}\) is at most \(H N^{-B}\). Equivalently, the normalized profile \(C\) has error at most \(N^{-B}\).
+
+This proves polynomial approximability with the degree and coefficient-size scales needed by Theorem 2.1. It does not yet prove that the rational coefficients can be generated by the repository's certified quadrature routines in polylogarithmic bit complexity; that construction is an implementation/cost lemma still to be supplied.
+
+### 4.3 Error propagation
 
 The number of positive product pairs with \(xy\le2N\) obeys
 \[
@@ -155,27 +253,26 @@ The number of positive product pairs with \(xy\le2N\) obeys
 =\sum_{x\le2N}\left\lfloor\frac{2N}{x}\right\rfloor
 \le2N(1+\log(2N)).
 \]
-A uniform correction-weight approximation error \(\varepsilon\) therefore contributes at most
+If the original correction \(c_{s,L}\) is approximated with uniform error \(H N^{-B}\), then the total correction error is at most
 \[
-2N(1+\log(2N))\varepsilon
-\tag{4.3}
+2NH(1+\log(2N))N^{-B}.
+\tag{4.8}
 \]
-to the full correction. Taking \(\varepsilon\le N^{-6}\) makes this \(O(N^{-5}\log N)\), safely below a fixed rounding margin for large \(N\).
+Since \(H=N^{2/5}\), choosing \(B\ge8\) makes (4.8) \(O(N^{-27/5}\log N)\), well below a fixed rounding margin.
 
-With \(D=O((\log N)^2)\), Theorem 2.1 incurs only a polylogarithmic arithmetic overhead.
+The polynomial evaluator's arithmetic cost is multiplied by \(\operatorname{poly}(D)\), hence by a polylogarithmic factor.
 
 ## 5. What this closes
 
-The exact polynomial-weight extension means that the compact-bump correction does not require a new Farey recursion. Once Approximation Lemma 4.1 is proved, the correction can be evaluated by the existing branch/strip/fallback geometry using polynomial moments, with only polylogarithmic overhead per existing affine-weight work unit.
+The exact polynomial-weight extension and Theorem 4.1 show that the compact-bump correction can, in principle, be evaluated by the existing Farey recursion with polynomial moments of degree \(O((\log N)^2)\). The local weight approximation itself therefore does not force a new power of \(N\) into the complexity.
 
-In particular, the conditional prefix-antichain fallback estimate in §7.2 of 4-15_proof_ledger.md can then be reused with a polylogarithmic factor, provided the actual paired frontier satisfies its hypotheses.
+This is a meaningful local result, but it does **not** close the end-to-end exponent. Still required:
 
-This does **not** yet close the end-to-end exponent. Still required:
+1. a certified polylogarithmic-cost procedure to construct the rational Chebyshev coefficients;
+2. proof that the paired correction traversal covers (3.1) exactly, with no gaps or multiplicity;
+3. the fallback prefix-antichain and \(m(F)\le N/H^2\) cutoff for the actual traversal;
+4. a charge for branch, strip, root, and cut-subtree work within \(N^{4/15+o(1)}\);
+5. a polylogarithmic bit-cost implementation of the high-side oracle;
+6. a final combined error ledger below the rounding margin.
 
-1. prove the paired correction traversal covers (3.1) exactly, with no gaps or multiplicity;
-2. establish the fallback prefix-antichain and \(m(F)\le N/H^2\) cutoff for the actual traversal;
-3. charge branch, strip, root, and cut-subtree work within \(N^{4/15+o(1)}\);
-4. implement the high-side oracle at polylogarithmic bit cost per retained dual index;
-5. combine all approximation and analytic errors below the rounding margin.
-
-The immediate next mathematical target is Approximation Lemma 4.1, followed by the paired-frontier coverage theorem.
+The next highest-value theorem is now the paired-frontier coverage and traversal-cost theorem, not further manipulation of the correction profile.
