@@ -293,4 +293,58 @@ theorem heatKernel_R_second_difference_integral (t x b : ℝ) (K : ℕ)
   simp only [heatKernel, heatKernelD]
   ring
 
+
+/-! ## The heat equation
+
+The time derivative of the normalization contributes -1/(2t), while the
+time derivative of the exponential contributes x^2/(4t^2). Together these
+are exactly the coefficient in the second spatial derivative.
+-/
+
+theorem gaussianProfile_hasDerivAt_time (t x : ℝ) (ht : 0 < t) :
+    HasDerivAt (fun s : ℝ => gaussianProfile s x)
+      (x ^ 2 / (4 * t ^ 2) * gaussianProfile t x) t := by
+  have hnum : HasDerivAt (fun _ : ℝ => -(x ^ 2)) 0 t := by
+    simpa using (hasDerivAt_const (x := t) (c := -(x ^ 2)))
+  have hden : HasDerivAt (fun s : ℝ => 4 * s) 4 t := by
+    convert (hasDerivAt_id t).const_mul (4 : ℝ) using 1 <;> ring
+  have hden0 : (4 * t : ℝ) ≠ 0 := by positivity
+  have hquot := hnum.div hden hden0
+  have hexp := hquot.exp
+  convert hexp using 1 <;> dsimp [gaussianProfile] <;> field_simp <;> ring
+
+theorem heatKernelScale_hasDerivAt (t : ℝ) (ht : 0 < t) :
+    HasDerivAt heatKernelScale
+      (-(1 / (2 * t)) * heatKernelScale t) t := by
+  have hq : HasDerivAt (fun s : ℝ => 4 * Real.pi * s) (4 * Real.pi) t := by
+    convert (hasDerivAt_id t).const_mul (4 * Real.pi) using 1 <;> ring
+  have hqpos : 0 < 4 * Real.pi * t := by positivity
+  have hsqrt := hq.sqrt hqpos.ne'
+  have hsqrtpos : 0 < Real.sqrt (4 * Real.pi * t) := Real.sqrt_pos.2 hqpos
+  have hinv := hsqrt.inv hsqrtpos.ne'
+  convert hinv using 1 <;> dsimp [heatKernelScale] <;> field_simp <;>
+    nlinarith [Real.sq_sqrt hqpos.le]
+
+/-- The normalized Gaussian satisfies the one-dimensional heat equation:
+partial_t G_t(x) = partial_x^2 G_t(x). -/
+theorem heatKernel_solves_heat_equation (t x : ℝ) (ht : 0 < t) :
+    deriv (fun s : ℝ => heatKernel s x) t
+      = deriv (fun y : ℝ => deriv (heatKernel t) y) x := by
+  have htime := (heatKernelScale_hasDerivAt t ht).mul
+    (gaussianProfile_hasDerivAt_time t x ht)
+  have htime' : deriv (fun s : ℝ => heatKernel s x) t = heatKernelDD t x := by
+    have h := htime.deriv
+    convert h using 1 <;> dsimp [heatKernel, heatKernelDD] <;> ring
+  have hspace1 : deriv (heatKernel t) x = heatKernelD t x :=
+    (heatKernel_hasDerivAt t x ht).deriv
+  have hspace2 : deriv (heatKernelD t) x = heatKernelDD t x :=
+    (heatKernelD_hasDerivAt t x ht).deriv
+  calc
+    deriv (fun s : ℝ => heatKernel s x) t = heatKernelDD t x := htime'
+    _ = deriv (heatKernelD t) x := hspace2.symm
+    _ = deriv (fun y : ℝ => deriv (heatKernel t) y) x := by
+      congr 1
+      funext y
+      exact (heatKernel_hasDerivAt t y ht).deriv.symm
+
 end DirichletDivisor
