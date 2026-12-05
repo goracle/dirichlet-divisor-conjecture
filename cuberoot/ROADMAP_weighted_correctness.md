@@ -170,32 +170,44 @@ These are an independent research agenda; none is required for the top-level eva
    the correctness or complexity theorem.
 ## 3.1 Practical benchmark handoff
 
-The Python translation is runnable independently of Lean and now records wall-clock timings across
-fresh runs, the exact output, and recursion statistics (SR node count, maximum depth, top regions,
-terminal rows / columns, fallback count and fallback axis work).
+The two relevant thresholds are intentionally different:
 
-Run the existing finite correctness checks:
+- Correctness only: `N_correct = 220^3 = 10,648,000`, from
+  `weightedEvaluateDefault_correct`.
+- Operation-count asymptotics: `N_speed = 13,704,804^3 =
+  2,574,058,936,913,766,310,464`, from
+  `weightedEvaluateDefaultOperationCount_theta_rpow`.
+
+Run the finite self-test:
 
 ```bash
 python3 cuberoot/weighted_sladkey.py --selftest --max-n 30000
 ```
 
-Benchmark the combined theorem cutoff (default parameters C1=1, C2=10):
+At the correctness cutoff, compare the Python Sladkey translation with the independent exact
+square-root/Hoying formula. The reference loop has only about 3,263 iterations:
 
 ```bash
-python3 cuberoot/weighted_sladkey.py --n 2574058936913766310464 --repeat 3 --json > n0-benchmark.json
+python3 cuberoot/weighted_sladkey.py --n 10648000 --repeat 3 --reference
 ```
 
-The JSON stores the large exact result as a decimal string and reports min/median/max elapsed time
-plus the final run's structural statistics. The optional `--reference` flag also evaluates the
-independent exact Hoying square-root sum; it is O(√n), so at N₀ it entails about 50.7 billion
-iterations in Python and should be run separately only when that reference cost is acceptable.
+At the much larger operation-count threshold, benchmark Sladkey alone; do not pass `--reference`.
+The exact square-root reference would require about 50.7 billion iterations there:
 
-Interpretation: the Lean theorem establishes the mathematical value for the Lean definition. The
-Python self-test and optional reference comparison test the Python translation empirically; neither
-is a formal proof that the Python source is identical to the Lean definition. The operation-count
-upper bound at N₀ is about 5.314·10¹² units, while √N₀ ≈ 5.074·10¹⁰. Those are model counts, not
-elapsed seconds. Actual timing is precisely what this benchmark is intended to measure.
+```bash
+python3 cuberoot/weighted_sladkey.py --n 2574058936913766310464 --repeat 1 --json > n-speed-benchmark.json
+```
+
+The CLI automatically reports progress to stderr for large runs. The JSON stores the exact result
+as a decimal string and includes min/median/max elapsed time and structural statistics.
+
+Interpretation: the Lean correctness theorem proves the Lean evaluator's result. The small/medium
+Python reference comparison tests the separate Python translation empirically; it is not a formal
+proof that Python and Lean definitions are extensionally identical. Likewise, the operation-count
+upper bound at `N_speed` is about 5.314·10¹² units, while √`N_speed` ≈ 5.074·10¹⁰. These are model
+counts, not elapsed seconds, and `N_speed` is not the proven crossover where the upper bound beats
+the square-root method.
+
 ## 4. Repo hygiene
 
 - Removed the duplicate `WeightedFloorProofs` import from `DirichletDivisor.lean`.
