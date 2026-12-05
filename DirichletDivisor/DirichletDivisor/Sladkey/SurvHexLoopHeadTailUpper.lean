@@ -109,7 +109,7 @@ theorem rootLoopFullSum_upper
       2 * (1 + (10 : ℝ)) *
         ((1 / 2 : ℝ) * t *
           (1 + (Real.log (1 / 11 + 1 / t) + Real.log n / 3))) +
-        (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n +
+        (7 / 6 * (4.8 / (c * Real.sqrt 7))) * t * Real.log n +
         11 * t := by
   have ht : 0 < t := by linarith
   have ht220 : 220 ≤ t := by linarith
@@ -289,7 +289,7 @@ theorem rootLoopFullSum_upper
       2 * (1 + (10 : ℝ)) *
         ((1 / 2 : ℝ) * t *
           (1 + (Real.log cHead + Real.log n / 3))) +
-        (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n := by
+        (7 / 6 * (4.8 / (c * Real.sqrt 7))) * t * Real.log n := by
     exact sladkey_total_work_upper_root_wide
       n 10 (Nat.sqrt n) rfl (Nat.le_refl _) hF1
       (rootLoopW n) (rootLoopH n) (rootLoopC1 n) (rootLoopC2 n)
@@ -386,7 +386,7 @@ theorem rootLoopFullSum_upper_auto
       2 * (1 + (10 : ℝ)) *
         ((1 / 2 : ℝ) * t *
           (1 + (Real.log (1 / 11 + 1 / t) + Real.log n / 3))) +
-        (7 / 6 * (9.6 / ((1 / 4000 : ℝ) * Real.sqrt 7))) *
+        (7 / 6 * (4.8 / ((1 / 4000 : ℝ) * Real.sqrt 7))) *
           t * Real.log n + 11 * t := by
   have ht20000R : (20000 : ℝ) ≤ t := by exact_mod_cast ht20000
   have hcube : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
