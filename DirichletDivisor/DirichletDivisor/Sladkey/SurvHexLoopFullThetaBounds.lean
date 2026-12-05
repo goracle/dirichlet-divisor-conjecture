@@ -25,7 +25,7 @@ theorem rootLoopFullSum_theta_survival_wide
         t * Real.log n ≤ rootLoopFullSum n ∧
       rootLoopFullSum n ≤
         ((77 / 3 : ℝ) +
-          (7 / 6 * (9.6 / (c * Real.sqrt 7)))) * t * Real.log n := by
+          (7 / 6 * (4.8 / (c * Real.sqrt 7)))) * t * Real.log n := by
   have ht : 0 < t := by linarith
   have ht20000 : 20000 ≤ t := by linarith
   have hcubeLower : (20000 : ℝ) ^ 3 ≤ t ^ 3 :=
@@ -50,7 +50,7 @@ theorem rootLoopFullSum_theta_survival_wide
     simpa [rootLoopFullSum] using hlowerRaw
 
   let cHead : ℝ := 1 / 11 + 1 / t
-  let K : ℝ := 7 / 6 * (9.6 / (c * Real.sqrt 7))
+  let K : ℝ := 7 / 6 * (4.8 / (c * Real.sqrt 7))
   have hcHeadPos : 0 < cHead := by
     dsimp [cHead]
     positivity
@@ -126,7 +126,7 @@ theorem rootLoopFullSum_theta_survival_wide_auto
         t * Real.log n ≤ rootLoopFullSum n ∧
       rootLoopFullSum n ≤
         ((77 / 3 : ℝ) +
-          (7 / 6 * (9.6 / ((1 / 3700 : ℝ) * Real.sqrt 7)))) *
+          (7 / 6 * (4.8 / ((1 / 3700 : ℝ) * Real.sqrt 7)))) *
           t * Real.log n := by
   have htLargeR : (13704804 : ℝ) ≤ t := by exact_mod_cast htLarge
   have hcube : (20000 : ℝ) ^ 3 ≤ t ^ 3 := by
