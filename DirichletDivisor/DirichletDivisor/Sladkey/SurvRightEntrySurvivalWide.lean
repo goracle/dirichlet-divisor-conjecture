@@ -96,6 +96,7 @@ private theorem right_parent_entry_bounds_survival_wide
     (hmEnd : ((A (m + 1)).F.m : ℝ) ≤ c * t)
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 9 * c * t) :
     RightEntryBoundsSurvivalWide n A m := by
+  have hc3500 : c ≤ 1 / 3500 := le_trans hc (by norm_num)
   have hcurv := dl_right_spine_curvature_of_endpoint_survival_wide
     n A Sf t c ht ht3 hc0 hc3500 hmEnd hDEnd
   have hFA0 := (step_branch_F n C P (A 0) R0 w0 hP).1
