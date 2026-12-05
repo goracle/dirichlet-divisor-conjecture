@@ -75,10 +75,18 @@ theorem left_head_spine_hKA_cross_survival_wide
       have hpEqR : ((A 0).F.p : ℝ) = ((A 1).F.p : ℝ) := by
         exact_mod_cast hpEq
       exact hpEqR.le.trans hp1t
+    have hscale3500 : t / 3700 ≤ t / 3500 := by
+      calc
+        t / 3700 = t * (1 / 3700 : ℝ) := by ring
+        _ ≤ t * (1 / 3500 : ℝ) :=
+          mul_le_mul_of_nonneg_left (by norm_num) ht.le
+        _ = t / 3500 := by ring
     have hrootp' : ((A 0).F.p : ℝ) ≤ t / 3700 := by
       exact hrootp
+    have hrootp3500 : ((A 0).F.p : ℝ) ≤ t / 3500 :=
+      hrootp'.trans hscale3500
     have hrootHKA := dl_left_root_spine_hKA_cross_survival_wide n hn_pos s hs1
-      (fun j => A j) Sf hFroot t ht ht4000 ht3 hrootp'
+      (fun j => A j) Sf hFroot t ht ht4000 ht3 hrootp3500
       (fun j hj => hcurv j (by omega))
     refine ⟨?_, ?_⟩
     · intro j hj
@@ -114,8 +122,10 @@ theorem left_head_spine_hKA_cross_survival_wide
         25 * (A (j + 1)).F.D ^ 3 < 4 * n := by
       intro j hj
       exact_mod_cast hDpar j hj
+    have hp1t3500 : ((A 1).F.p : ℝ) ≤ t / 3500 :=
+      hp1t.trans hscale3500
     exact left_hKA_entry_cross_survival_wide n hn_pos
-      (fun j => A (j + 1)) S t ht ht3 hp1t hmo0 hA1qCube hDparNat
+      (fun j => A (j + 1)) S t ht ht3 hp1t3500 hmo0 hA1qCube hDparNat
 
 /-- Right-spine mirror of left_head_spine_hKA_cross_survival_wide. -/
 theorem right_head_spine_hKA_cross_survival_wide
@@ -181,14 +191,22 @@ theorem right_head_spine_hKA_cross_survival_wide
     have hFroot : (A 0).F = rootS s := by
       rw [hA0]
       rfl
+    have hscale3500 : t / 3700 ≤ t / 3500 := by
+      calc
+        t / 3700 = t * (1 / 3700 : ℝ) := by ring
+        _ ≤ t * (1 / 3500 : ℝ) :=
+          mul_le_mul_of_nonneg_left (by norm_num) ht.le
+        _ = t / 3500 := by ring
     have hrootq : ((A 0).F.q : ℝ) ≤ t / 3700 := by
       have hqEq : (A 0).F.q = (A 1).F.q := by
         exact (right_K_ge n A Sf 1 (by omega)).1.symm
       have hqEqR : ((A 0).F.q : ℝ) = ((A 1).F.q : ℝ) := by
         exact_mod_cast hqEq
       exact hqEqR.le.trans hq1t
+    have hrootq3500 : ((A 0).F.q : ℝ) ≤ t / 3500 :=
+      hrootq.trans hscale3500
     have hrootHKA := dl_right_root_spine_hKA_cross_survival_wide n hn_pos s hs1
-      (fun j => A j) Sf hFroot t ht ht4000 ht3 hrootq
+      (fun j => A j) Sf hFroot t ht ht4000 ht3 hrootq3500
       (fun j hj => hcurv j (by omega))
     refine ⟨?_, ?_⟩
     · intro j hj
@@ -226,8 +244,10 @@ theorem right_head_spine_hKA_cross_survival_wide
         25 * (A (j + 1)).F.D ^ 3 < 4 * n := by
       intro j hj
       exact_mod_cast hDpar j hj
+    have hq1t3500 : ((A 1).F.q : ℝ) ≤ t / 3500 :=
+      hq1t.trans hscale3500
     exact right_hKA_entry_cross_survival_wide n hn_pos
-      (fun j => A (j + 1)) S t ht ht3 hq1t hmo0 hA1pCube hDparNat
+      (fun j => A (j + 1)) S t ht ht3 hq1t3500 hmo0 hA1pCube hDparNat
 
 end Sladkey
 end DirichletDivisor
