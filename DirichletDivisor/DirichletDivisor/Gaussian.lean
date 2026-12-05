@@ -230,12 +230,26 @@ noncomputable def heatKernelDD (t x : ℝ) : ℝ :=
 theorem heatKernel_hasDerivAt (t x : ℝ) (ht : 0 < t) :
     HasDerivAt (heatKernel t) (heatKernelD t x) x := by
   have h := (gaussianProfile_hasDerivAt t x ht).const_mul (heatKernelScale t)
-  convert h using 1 <;> dsimp [heatKernel, heatKernelD] <;> ring
+  convert h using 1
+  · funext y
+    change heatKernelScale t * gaussianProfile t y
+      = gaussianProfile t y * heatKernelScale t
+    ring
+  · change heatKernelScale t * gaussianProfileD t x
+      = gaussianProfileD t x * heatKernelScale t
+    ring
 
 theorem heatKernelD_hasDerivAt (t x : ℝ) (ht : 0 < t) :
     HasDerivAt (heatKernelD t) (heatKernelDD t x) x := by
   have h := (gaussianProfileD_hasDerivAt t x ht).const_mul (heatKernelScale t)
-  convert h using 1 <;> dsimp [heatKernelD, heatKernelDD] <;> ring
+  convert h using 1
+  · funext y
+    change heatKernelScale t * gaussianProfileD t y
+      = gaussianProfileD t y * heatKernelScale t
+    ring
+  · change heatKernelScale t * gaussianProfileDD t x
+      = gaussianProfileDD t x * heatKernelScale t
+    ring
 
 theorem continuous_heatKernelDD (t : ℝ) :
     Continuous (heatKernelDD t) := by
