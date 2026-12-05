@@ -1,0 +1,508 @@
+# Proof ledger for the \(4/15\) and \(1/5\) program
+
+This note records statements that can be proved from the present definitions, repairs an endpoint defect in the first reciprocal-sector formula, and separates those results from the still-open end-to-end complexity theorem.
+
+**Status:** the lemmas below are proved on paper. They do **not** yet prove either \(N^{4/15+o(1)}\) or \(N^{1/5+o(1)}\) for the complete evaluator. In particular, the paired-tree traversal, the finite-cell B-process, and the cost of the non-Gaussian algebraic component remain to be supplied.
+
+---
+
+## 1. Global symmetry gives a square-root cutoff
+
+The weighted target is the symmetric product-pair sum
+\[
+S_n=\sum_{\substack{x,y\geq1\\xy\leq n}}F_n(xy),
+\qquad F_n(m)=n+1-m.
+\]
+The existing proof in
+[WeightedTarget.lean](../DirichletDivisor/DirichletDivisor/Sladkey/WeightedTarget.lean)
+establishes the exact reflection identity
+\[
+S_n=2\sum_{\substack{x\leq\lfloor\sqrt n\rfloor\\xy\leq n}}F_n(xy)
+-\sum_{\substack{x,y\leq\lfloor\sqrt n\rfloor\\xy\leq n}}F_n(xy).
+\tag{1.1}
+\]
+The proof is not specific to the affine weight \(F_n\). For any function \(F\) of the product alone, the same identity holds with \(F(xy)\) in place of \(F_n(xy)\): partition the product-pair set into the parts \(x\leq\sqrt n\) and \(y\leq\sqrt n\), and use the transposition \((x,y)\mapsto(y,x)\) to identify their sums. Their intersection is the square box.
+
+Consequently, if a product-only correction is truncated to
+\[
+xy\leq M,\qquad M=N+W\leq2N,
+\]
+it can also be evaluated on the first-coordinate half
+\[
+x\leq\lfloor\sqrt M\rfloor\leq\sqrt{2N},
+\tag{1.2}
+\]
+with a square-overlap correction. This is an exact global symmetry statement. It does not by itself imply that an individual Farey-cell rectangle is symmetric; the cell partition must first be shown to cover the product-pair region without gaps or multiplicity.
+
+### 1.1 Consequence for the alleged \(O(1)\)-per-mode loss
+
+On a dyadic block \(x\asymp X\), suppose the Gaussian Fourier cutoff is
+\[
+1\leq k\leq K_X,\qquad
+K_X\leq C_1\frac{X}{J}\sqrt{\log N},
+\tag{1.3}
+\]
+and suppose a B-process evaluates mode \(k\) with
+\[
+O\!\left(1+\frac{kN}{X^2}\right)
+\tag{1.4}
+\]
+dual terms. These are hypotheses of the counting lemma, not yet a proof of the B-process itself.
+
+The total number of dual terms in the block is bounded by
+\[
+\begin{aligned}
+\sum_{k\leq K_X}\left(1+\frac{kN}{X^2}\right)
+&\leq K_X+\frac{N}{X^2}K_X(K_X+1)\\
+&\ll \frac{X}{J}\sqrt{\log N}
+       +\frac{N}{J^2}\log N,
+\end{aligned}
+\tag{1.5}
+\]
+where, when \(K_X\geq1\), we use \(K_X+1\leq2K_X\); if \(K_X=0\), there are no nonzero modes in the block.
+
+By (1.2), \(X\leq\sqrt{2N}\). If \(J\asymp N^{2/5}\), then
+\[
+\frac{X}{J}\sqrt{\log N}
+\ll N^{1/10}\sqrt{\log N}
+\leq N^{1/5}\log N,
+\]
+and
+\[
+\frac{N}{J^2}\log N\ll N^{1/5}\log N.
+\]
+There are \(O(\log N)\) dyadic blocks. Therefore the **frequency-counting part** of the Gaussian contribution is
+\[
+O\!\left(N^{1/5}(\log N)^2\right),
+\tag{1.6}
+\]
+provided (1.3) and (1.4) hold uniformly and the global root-half reduction is compatible with the actual cell partition.
+
+This resolves the earlier concern about an \(X/J\) term on large shells: after a valid global \(x\leq y\) reduction, \(X\) never exceeds \(O(\sqrt N)\), and the \(O(1)\)-per-mode term is smaller than the \(N/J^2\) term. It does **not** resolve the finite-cell endpoint terms, nor the algebraic Fourier component below.
+
+---
+
+## 2. The paired Gaussian kernel, with its zero mode
+
+Fix \(J>0\), and define
+\[
+\boxed{\displaystyle
+\Psi_J(s)=\pi^2|s|\,
+  \operatorname{erfc}\!\left(\frac{\pi|s|}{J}\right)
+  -J\sqrt\pi\,e^{-\pi^2s^2/J^2}.
+}
+\tag{2.1}
+\]
+Here
+\[
+\operatorname{erfc}(u)=\frac{2}{\sqrt\pi}\int_u^\infty e^{-v^2}\,dv.
+\]
+Use the Fourier convention
+\[
+\widehat f(\xi)=\int_{\mathbb R}f(s)e^{-2\pi i\xi s}\,ds.
+\]
+
+### Theorem 2.1 (exact kernel transform)
+
+The function \(\Psi_J\) is even and integrable. Distributionally,
+\[
+\Psi_J''(s)
+=2\pi^2\delta_0
+-\frac{2\pi^{5/2}}{J}e^{-\pi^2s^2/J^2}.
+\tag{2.2}
+\]
+Its Fourier transform is the continuous function
+\[
+\boxed{\displaystyle
+\widehat{\Psi_J}(\xi)=
+\begin{cases}
+\dfrac{e^{-J^2\xi^2}-1}{2\xi^2},&\xi\ne0,\\[6pt]
+-\dfrac{J^2}{2},&\xi=0.
+\end{cases}}
+\tag{2.3}
+\]
+
+#### Proof
+
+For \(s>0\), differentiating (2.1) gives
+\[
+\Psi_J'(s)=\pi^2\operatorname{erfc}(\pi s/J),
+\qquad
+\Psi_J''(s)=-\frac{2\pi^{5/2}}J e^{-\pi^2s^2/J^2}.
+\]
+The even extension has right derivative \(\pi^2\) and left derivative \(-\pi^2\) at zero. Thus its first derivative has jump \(2\pi^2\), giving the delta mass in (2.2).
+
+Also, since \(\Psi_J'(s)\to0\) and \(\Psi_J(s)\to0\) as \(s\to+\infty\),
+\[
+\Psi_J(s)=-\pi^2\int_{|s|}^\infty
+                 \operatorname{erfc}(\pi u/J)\,du.
+\tag{2.4}
+\]
+This proves integrability. Taking Fourier transforms in (2.2), and using
+\[
+\widehat{e^{-\pi^2s^2/J^2}}(\xi)
+=\frac{J}{\sqrt\pi}e^{-J^2\xi^2},
+\]
+gives, for \(\xi\ne0\),
+\[
+-4\pi^2\xi^2\widehat{\Psi_J}(\xi)
+=2\pi^2(1-e^{-J^2\xi^2}),
+\]
+which is the nonzero-frequency formula in (2.3).
+
+Since \(\Psi_J\in L^1(\mathbb R)\), its Fourier transform is continuous at zero. Its value there is its integral. By (2.4) and Tonelli,
+\[
+\begin{aligned}
+\widehat{\Psi_J}(0)
+&=2\int_0^\infty\Psi_J(s)\,ds\\
+&=-2\pi^2\int_0^\infty
+           u\,\operatorname{erfc}(\pi u/J)\,du\\
+&=-2\pi^2\cdot\frac{J^2}{4\pi^2}
+=-\frac{J^2}{2}.
+\end{aligned}
+\]
+In the penultimate step we used
+\(\int_0^\infty u\,\operatorname{erfc}(au)\,du=1/(4a^2)\), obtained by exchanging the two nonnegative integrals in the definition of \(\operatorname{erfc}\). This proves (2.3). \(\square\)
+
+### 2.2 Exact nonzero-mode separation
+
+For a complete \(y\)-line, Poisson summation gives, with the above convention and evenness of \(\Psi_J\),
+\[
+\sum_{y\in\mathbb Z}\Psi_J(N-xy)
+=\frac1x\sum_{k\in\mathbb Z}
+       \widehat{\Psi_J}(k/x)e(-kN/x),
+\qquad e(u)=e^{2\pi i u}.
+\tag{2.5}
+\]
+The zero mode is exactly \(-J^2/(2x)\). For \(k\ne0\),
+\[
+\frac1x\widehat{\Psi_J}(k/x)
+=\frac{x}{2k^2}\left(e^{-J^2k^2/x^2}-1\right).
+\tag{2.6}
+\]
+The algebraic part is not negligible and must be retained. Using the Fourier series
+\[
+B_2(\{u\})=\frac1{2\pi^2}
+       \sum_{k\ne0}\frac{e(ku)}{k^2},
+\qquad B_2(v)=v^2-v+\frac16,
+\]
+its exact contribution is
+\[
+-\pi^2x\,B_2(\{N/x\}).
+\tag{2.7}
+\]
+The remaining nonzero-frequency part is the Gaussian-damped sum
+\[
+\frac{x}{2}\sum_{k\ne0}
+       \frac{e^{-J^2k^2/x^2}}{k^2}e(-kN/x).
+\tag{2.8}
+\]
+Equations (2.5)--(2.8) are for the complete \(y\)-line. For a finite Farey-cell interval \(L(x)\leq y\leq U(x)\), the endpoint correction must be included separately. In particular, (2.7) cannot simply be discarded or silently absorbed into the Gaussian-mode count.
+
+---
+
+## 3. Exact upper-root reciprocal identity with the discriminant cutoff
+
+This section repairs the unqualified complete-sector ceiling sum in the roadmap. The missing lower domain endpoint is essential.
+
+Assume \(a_1,b_1,a_2,b_2\) are positive integers with
+\[
+a_1b_2-a_2b_1=1,\qquad p=a_1b_1,
+\]
+and let \(1\leq n_0<n_1\) be integers. For integer
+\[
+t\geq T:=\left\lceil2\sqrt{pn_1}\right\rceil,
+\]
+put
+\[
+R_n(t)=\frac{t-\sqrt{t^2-4pn}}{2p},
+\]
+let \(r_t\) be the least nonnegative residue of \(t\bmod 2p\), and set
+\[
+E_t=
+\left\lfloor\frac{b_2r_t}{b_1}-R_{n_0}(t)\right\rfloor
+-
+\left\lfloor\frac{b_2r_t}{b_1}-R_{n_1}(t)\right\rfloor.
+\tag{3.1}
+\]
+All square roots in (3.1) are real by the definition of \(T\).
+
+For each positive integer \(z\) satisfying \(a_1z^2<b_1n_1\), define
+\[
+L_z=
+\begin{cases}
+\displaystyle
+\max\!\left\{
+\left\lceil\frac{T-a_1z}{b_1}\right\rceil,
+\left\lceil\frac{n_0}{z}\right\rceil
+\right\},
+& a_1z^2\leq b_1n_0,\\[12pt]
+\displaystyle
+\left\lceil\frac{T-a_1z}{b_1}\right\rceil,
+& b_1n_0<a_1z^2<b_1n_1.
+\end{cases}
+\tag{3.2}
+\]
+
+### Theorem 3.1 (endpoint-complete reciprocal count)
+
+With the above definitions,
+\[
+\boxed{\displaystyle
+\sum_{t=T}^{\infty}E_t
+=
+\sum_{\substack{z\geq1\\a_1z^2<b_1n_1}}
+\max\!\left(0,\left\lceil\frac{n_1}{z}\right\rceil-L_z\right).
+}
+\tag{3.3}
+\]
+Both sides are finite.
+
+#### Proof
+
+First, \(R_n(t)>0\), and for fixed \(t\), \(R_n(t)\) increases with \(n\). Hence \(E_t\geq0\), and the floor-difference identity gives
+\[
+E_t=\#\left\{m\in\mathbb Z:
+R_{n_0}(t)\leq \frac{b_2r_t}{b_1}-m<R_{n_1}(t)
+\right\}.
+\tag{3.4}
+\]
+For such an \(m\), define
+\[
+z=b_2r_t-b_1m.
+\]
+Then \(z\) is a positive integer. The determinant condition gives
+\(a_1b_2\equiv1\pmod{b_1}\), so
+\[
+t\equiv r_t\equiv a_1z\pmod{b_1}.
+\]
+Thus there is a unique integer \(\ell\) with
+\[
+t=a_1z+b_1\ell.
+\tag{3.5}
+\]
+
+Conversely, given integers \(z\geq1\) and \(\ell\), define \(t\) by (3.5), take \(r_t\) to be its least residue modulo \(2p\), and put
+\[
+m=\frac{b_2r_t-z}{b_1}.
+\]
+This \(m\) is an integer because
+\(r_t\equiv t\equiv a_1z\pmod{b_1}\) and
+\(a_1b_2\equiv1\pmod{b_1}\). These constructions are inverse. Therefore (3.4), summed over \(t\geq T\), is exactly a count over pairs \((z,\ell)\).
+
+It remains to translate the two root inequalities. For \(t\geq2\sqrt{pn}\), the small root satisfies
+\[
+0<R_n(t)\leq\sqrt{n/p},\qquad
+t=pR_n(t)+\frac{n}{R_n(t)}.
+\]
+The function \(c\mapsto pc+n/c\) is decreasing on
+\(0<c\leq\sqrt{n/p}\). Consequently,
+\[
+R_n(t)\leq c
+\]
+is automatic when \(c\geq\sqrt{n/p}\), and for
+\(0<c\leq\sqrt{n/p}\) it is equivalent to
+\[
+t\geq pc+\frac nc.
+\tag{3.6}
+\]
+Likewise,
+\[
+c<R_n(t)
+\]
+is impossible when \(c\geq\sqrt{n/p}\), and for
+\(0<c<\sqrt{n/p}\) it is equivalent to
+\[
+t<pc+\frac nc.
+\tag{3.7}
+\]
+
+Set \(c=z/b_1\). The condition
+\(R_{n_0}(t)\leq c<R_{n_1}(t)\) therefore forces
+\(a_1z^2<b_1n_1\). If \(a_1z^2\leq b_1n_0\), the lower root inequality also imposes
+\[
+t\geq a_1z+\frac{b_1n_0}{z};
+\]
+if \(a_1z^2>b_1n_0\), that lower inequality is automatic. The upper root inequality always imposes
+\[
+t<a_1z+\frac{b_1n_1}{z}.
+\]
+Combining these with the common-domain condition \(t\geq T\) and (3.5), we obtain
+\[
+\ell\geq L_z,\qquad \ell<\frac{n_1}{z},
+\]
+where \(L_z\) is exactly (3.2). The number of such integers \(\ell\) is
+\[
+\max\!\left(0,\left\lceil\frac{n_1}{z}\right\rceil-L_z\right).
+\]
+Summing over the finite range \(a_1z^2<b_1n_1\) proves (3.3). \(\square\)
+
+### 3.2 Why the earlier simpler formula is not valid on this domain
+
+The expression
+\[
+\sum_{\substack{z\geq1\\a_1z^2\leq b_1n_0}}
+\left(\left\lceil\frac{n_1}{z}\right\rceil
+-\left\lceil\frac{n_0}{z}\right\rceil\right)
+\tag{3.8}
+\]
+omits the condition \(t\geq T\). It is not equal to (3.3) in general.
+
+Take
+\[
+(a_1,b_1,a_2,b_2)=(2,1,1,1),\quad
+p=2,\quad n_0=10000,\quad n_1=10400.
+\]
+For \(z=70\), the term in (3.8) is
+\[
+\left\lceil10400/70\right\rceil-
+\left\lceil10000/70\right\rceil=149-143=6.
+\]
+But \(T=\lceil2\sqrt{20800}\rceil=289\), whereas
+\[
+a_1z+\frac{b_1n_1}{z}
+=140+\frac{10400}{70}=288.571\ldots<289.
+\]
+There is no \(t\geq T\) in the reciprocal interval for this \(z\), and (3.2) gives \(L_{70}=149=\lceil10400/70\rceil\), hence zero contribution in (3.3).
+
+**Conclusion:** any simpler complete-sector formula must state a different exact \(t\)-domain and prove that its additional endpoint restrictions eliminate this phenomenon. No lower-arm identity is asserted here; it must be derived from its own boundary formula and half-open conventions.
+
+---
+
+## 4. Paired split displacement is uniformly bounded
+
+Let \(p,D,n_0,\Delta\) be positive integers with \(D\geq p\), and define
+\[
+u(n)=\operatorname{isqrt}\!\left(4pn+\left\lfloor\frac nD\right\rfloor\right).
+\]
+For \(n_1=n_0+\Delta\), the following inequality is unconditional:
+\[
+\boxed{\displaystyle
+u(n_1)-u(n_0)
+\leq
+1+\Delta\sqrt{\frac p{n_0}}
++\frac{\Delta/D+1}{4\sqrt{pn_0}}.
+}
+\tag{4.1}
+\]
+
+#### Proof
+
+Put \(A_i=4pn_i+\lfloor n_i/D\rfloor\). Since
+\[
+\lfloor n_1/D\rfloor-\lfloor n_0/D\rfloor
+\leq\Delta/D+1,
+\]
+we have
+\[
+A_1-A_0\leq4p\Delta+\Delta/D+1.
+\]
+Also \(A_i\geq4pn_i\), so
+\[
+\sqrt{A_1}+\sqrt{A_0}\geq4\sqrt{pn_0}.
+\]
+The difference-of-squares identity gives
+\[
+\sqrt{A_1}-\sqrt{A_0}
+\leq\Delta\sqrt{\frac p{n_0}}
++\frac{\Delta/D+1}{4\sqrt{pn_0}}.
+\]
+Finally, for \(A_1\geq A_0\),
+\(\lfloor\sqrt{A_1}\rfloor-\lfloor\sqrt{A_0}\rfloor
+\leq\sqrt{A_1}-\sqrt{A_0}+1\). This is (4.1). \(\square\)
+
+For the paired window \(n_0=N-J\), \(n_1=N+J+1\), put
+\(\Delta=2J+1\). If
+\[
+n_0\geq N/2,\quad D\geq p\geq1,\quad
+p\leq N/J^2,\quad J\leq N^{2/5},
+\]
+then \(\Delta\leq3J\) and (4.1) yields
+\[
+u(n_1)-u(n_0)
+\leq 1+3\sqrt2+\sqrt2\,N^{-1/10}<7
+\]
+for \(N\geq1\) whenever the stated integer hypotheses are consistent. In particular the displacement is \(O(1)\), uniformly in the node. The same proof applies to the transposed split when \(q\leq N/J^2\) and \(D\geq q\).
+
+This proves bounded movement of this one split coordinate. It does not prove that the full paired recursion trees share all their descendants or that their strip transitions have bounded total cost.
+
+---
+
+## 5. The conservative divisor-pair envelope
+
+For an integer \(P\geq1\), define
+\[
+S(P)=\sum_{\substack{a,b\geq1\\ab\leq P}}\frac1{\sqrt{ab}}.
+\]
+Then
+\[
+\boxed{\displaystyle
+S(P)\leq2\sqrt P\,(1+\log P).
+}
+\tag{5.1}
+\]
+
+#### Proof
+
+For every integer \(B\geq1\), integral comparison gives
+\[
+\sum_{b\leq B}b^{-1/2}
+\leq1+\int_1^B x^{-1/2}\,dx
+\leq2\sqrt B.
+\]
+Therefore
+\[
+\begin{aligned}
+S(P)
+&=\sum_{a\leq P}a^{-1/2}
+       \sum_{b\leq P/a}b^{-1/2}\\
+&\leq2\sqrt P\sum_{a\leq P}\frac1a\\
+&\leq2\sqrt P(1+\log P),
+\end{aligned}
+\]
+as required. \(\square\)
+
+Hence, **conditional on** an injection of actual low-side fallback nodes into pairs \(ab\leq P_*\), with per-node work at most \(C N^{1/6}/\sqrt{ab}\), their total cost is
+\[
+T_{\rm low}
+\leq 2C N^{1/6}\sqrt{P_*}(1+\log P_*)
+=O\!\left(\frac{N^{2/3}}J\log N\right).
+\tag{5.2}
+\]
+For \(J\asymp N^{2/5}\), this is \(O(N^{4/15}\log N)\). The injection and per-node charge are algorithmic hypotheses; (5.1) does not prove them.
+
+---
+
+## 6. Conditional exponent implication and remaining gap
+
+The arithmetic balance is now explicit. With \(J\asymp N^{2/5}\) and \(P_*=N/J^2\asymp N^{1/5}\):
+
+- the divisor-pair envelope gives \(T_{\rm low}=O(N^{4/15}\log N)\), **provided** the actual low fallback has the injection and local charge in §5;
+- the symmetrized Gaussian mode count gives \(O(N^{1/5}\operatorname{polylog}N)\), **provided** the Gaussian cutoff (1.3), B-process term bound (1.4), and finite-cell implementation are proved;
+- the root-half reflection removes the large-\(X\) obstacle to absorbing the \(O(1)\)-per-mode part;
+- the exact kernel transform and zero mode are fixed by Theorem 2.1;
+- the algebraic Bernoulli component (2.7), finite-cell boundary corrections, shared recursion traversal, preprocessing, and certified rounding still need end-to-end cost bounds.
+
+Thus the currently justified statement is a **conditional** \(4/15\) implication:
+\[
+T(N)\ll N^{4/15}\operatorname{polylog}N
+\]
+if, in addition to the proved analytic and arithmetic lemmas above, the paired algorithm satisfies all of the following:
+
+1. its low-side nodes admit the injection and local work charge specified in §5;
+2. its common recursion traversal, strip transitions, root generation, and correction bookkeeping cost at most \(N^{4/15}\operatorname{polylog}N\);
+3. its finite-cell Gaussian B-process satisfies (1.3)--(1.4), including uniform endpoint terms;
+4. the algebraic component (2.7) and the incomplete-cell corrections fit the same budget;
+5. all approximation and bit-rounding errors sum to less than the exact rounding margin.
+
+None of items 1--5 is being assumed silently or marked proved here.
+
+For \(1/5\), the low-side condition in item 1 must be strengthened to the paired-frontier/column bound \(O(P_*\operatorname{polylog}N)\). That frontier theorem is also still open.
+
+### Immediate next theorem to attack
+
+The most leveraged next target is a global partition theorem showing that the actual paired Farey cells, after the root-half reflection, give a disjoint cover of
+\[
+\{(x,y)\in\mathbb Z_{>0}^2: xy\leq N+W,\ x\leq y\}
+\]
+with no multiplicity and with finite-cell boundary corrections explicitly represented. This would connect the symmetry reduction in §1 to the unimodular node map and make the Gaussian mode count in §1.1 apply to the actual recursion rather than to an idealized product-pair region.
