@@ -11,7 +11,7 @@ open Finset
 
 With `t = n^(1/3)` and `S = ∑_{s ∈ rs} runFb`:
 
-* upper: `S ≤ 9.6/(c√7) · t · (1 + ln n / 6)`   (from `run_fallback_bound`, hypotheses (DL), (SL));
+* upper: `S ≤ 4.8/(c√7) · t · (1 + ln n / 6)`   (from `run_fallback_bound`, hypotheses (DL), (SL));
 * lower: `S ≥ κ₀ √c₀ / 96 · t · ln n`             (from `run_fallback_lower'` and `coprime_gI_lower`),
   where `X = ⌊c₀ t⌋`-type size `X` satisfies `c₀ t ≤ X`, `t ≤ X²`, and every primitive `y ∈ Vc X`
   carries a fallback `φ y` with work `≥ κ₀ √t · (ab)^(-1/2)` (cited: `lower_bound_reduction`
@@ -39,7 +39,7 @@ theorem fallback_theta (n C : ℕ) (hC : C = 10) (root : ℕ → Node) (rs : Fin
     (hwork : ∀ y ∈ Vc X, κ₀ * Real.sqrt t * gI y ≤ (nodeWork n C root (φ y) : ℝ)) :
     κ₀ * Real.sqrt c₀ / 96 * t * Real.log n ≤ ∑ s ∈ rs, (runFb n C F (root s) : ℝ) ∧
     (∑ s ∈ rs, (runFb n C F (root s) : ℝ)) ≤
-      9.6 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
+      4.8 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
   refine ⟨?_, run_fallback_bound n C hC root rs F hrs Nn t c hn ht hc hN hNn hNn2 hDL hSL⟩
   have h := run_fallback_lower' n C root rs F (Vc X) φ hφ hφy (κ₀ * Real.sqrt t)
     (mul_nonneg hκ₀ (Real.sqrt_nonneg _)) hwork (1 / 16) (X : ℝ) (coprime_gI_lower X hX256)
