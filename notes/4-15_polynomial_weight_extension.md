@@ -4,7 +4,7 @@
 
 This note adapts the existing weighted Farey recursion to the compact-bump local correction. The exact branch/strip geometry is independent of the weight: the current six-moment formulas are just the degree-two case of a general polynomial-moment evaluator.
 
-The algebraic extension is exact. The piecewise Gevrey approximation is proved below at the level of existence and coefficient bit size. A certified polylogarithmic procedure for constructing the coefficients, and the global paired-tree cost, remain separate obligations. This is not yet an end-to-end \(N^{4/15+o(1)}\) theorem.
+The algebraic extension and piecewise Gevrey approximation are proved below at the level of existence and coefficient bit size. Section 4.4 gives a concrete polylogarithmic coefficient-construction route; its certified implementation remains to be checked against the repository's quadrature machinery. The global paired-tree cost is still open. This is not yet an end-to-end \(N^{4/15+o(1)}\) theorem.
 
 ## 1. The geometry is weight-independent
 
@@ -280,3 +280,42 @@ This is a meaningful local result, but it does **not** close the end-to-end expo
 6. a final combined error ledger below the rounding margin.
 
 The next highest-value theorem is now the paired-frontier coverage and traversal-cost theorem, not further manipulation of the correction profile.
+
+
+### 4.4 A polylogarithmic coefficient-construction route
+
+The correction can be evaluated using only three incomplete bump moments. Write
+\[
+Z(u)=\alpha+\beta u+\gamma u^2,\quad
+\alpha=\frac{s^2-N}{H},\quad
+\beta=\frac{2sL}{H},\quad
+\gamma=\frac{L^2}{H}.
+\]
+For \(j=0,1,2\), define
+\[
+I_j(t)=\int_t^1u^j\eta(u)\,du.
+\]
+Since \(Z\) is increasing and \(U(z)=Z^{-1}(z)\),
+\[
+\int_{-1}^1\eta(u)(Z(u)-z)_+\,du
+=(\alpha-z)I_0(U(z))+\beta I_1(U(z))+\gamma I_2(U(z)).
+\tag{4.9}
+\]
+Thus
+\[
+C(z)=(\bar z-z)_+
+-(\alpha-z)I_0(U(z))-\beta I_1(U(z))-\gamma I_2(U(z)).
+\tag{4.10}
+\]
+
+Each integrand \(u^j\eta(u)\) is Gevrey-two uniformly on \([-1,1]\). Approximate it by a Chebyshev polynomial of degree \(Q=O((\log N)^2)\) with uniform error \(N^{-B}\), and integrate that polynomial exactly from \(t\) to \(1\). The resulting polynomial antiderivative approximates \(I_j(t)\) uniformly to \(2N^{-B}\), for every \(t\in[-1,1]\). The normalization constant in \(\eta\) is obtained by the same procedure for \(j=0\).
+
+For each of the two half-windows, compute the Chebyshev coefficients of \(C\) from the periodic function \(g(\theta)=f(\cos\theta)\). The \(j\)-th coefficient is a Fourier coefficient of \(g\). For \(j\le D=O((\log N)^2)\), the integrand \(g(\theta)e^{-ij\theta}\) has Gevrey-two derivative bounds with constants growing at most polynomially in \(D\). The equally spaced periodic trapezoidal rule is an aliasing sum of Fourier coefficients; the same optimized integration-by-parts estimate used in (4.6) bounds its error by
+\[
+O\!\left(\exp\!\left[-c\sqrt{\frac{M}{D+1}}\right]\right)
+\]
+with an absolute \(c>0\). Taking \(M=O(D(\log N)^2)=O((\log N)^4)\), with a sufficiently large constant, makes every coefficient error \(O(N^{-B})\).
+
+There are \(O(M)\) sample points. Each sample uses the three polynomial antiderivatives from (4.9), each of degree \(Q=O((\log N)^2)\), plus a square root for \(U(z)\). Even using a naive \(O(MD)\) discrete cosine transform, the total number of fixed-precision arithmetic operations is \(O((\log N)^6)\), with \(O(\log N)\)-bit precision plus guard bits. All polynomial coefficients are rational after dyadic rounding; the sample-point and square-root computations are performed with certified intervals.
+
+This reduces coefficient generation to a concrete certified quadrature implementation with polylogarithmic cost. The remaining verification is to instantiate the derivative/aliasing constants in the repository's interval-arithmetic conventions and account for fixed-point rounding in the \(O((\log N)^6)\) bound. No \(N^\epsilon\) or power-sized preprocessing is needed.
