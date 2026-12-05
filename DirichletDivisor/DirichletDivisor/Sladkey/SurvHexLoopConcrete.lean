@@ -116,7 +116,7 @@ theorem sladkey_total_theta_root_surv_hex_loop_concrete
             (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) ≤
       2 * (1 + (10 : ℝ)) *
           ((1 / 2 : ℝ) * t * (1 + (Real.log (1 / 20000 : ℝ) + Real.log n / 3))) +
-        (7 / 6 * (9.6 / ((1 / 10000 : ℝ) * Real.sqrt 7))) * t * Real.log n := by
+        (7 / 6 * (4.8 / ((1 / 10000 : ℝ) * Real.sqrt 7))) * t * Real.log n := by
   have ht : 0 < t := by linarith
   obtain ⟨hX256, hXt, hXt2, hXsmall⟩ := rootLoopCanonicalX_spec t htLarge
   simpa [rootLoopCanonicalX] using
