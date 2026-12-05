@@ -383,6 +383,63 @@ Equivalently, for \(r_x=N\bmod x\),
 \]
 This identifies the non-Gaussian algebraic component precisely with a weighted reciprocal Weyl sum. It cannot be discarded or hidden in the Gaussian mode count.
 
+### 2.4.1 The Bernoulli sum is a partial first Riesz mean
+
+The reciprocal Weyl representation (2.21) has an exact position-side form that is more useful for the hybrid algorithm. Put
+\[
+q_x=\left\lfloor\frac Nx\right\rfloor,\qquad
+r_x=N-q_xx,
+\]
+and define the partial first Riesz mean
+\[
+\mathcal R_A(N):=
+\sum_{x=1}^{A}\sum_{y=1}^{q_x}(N-xy).
+\tag{2.22}
+\]
+For each \(x\), \(0\leq r_x<x\), and
+\[
+\begin{aligned}
+xB_2(r_x/x)
+&=\frac{r_x^2}{x}-r_x+\frac{x}{6}\\
+&=\frac{N^2}{x}-N(2q_x+1)
+       +x\left(q_x^2+q_x+\frac16\right).
+\end{aligned}
+\tag{2.23}
+\]
+On the other hand,
+\[
+\sum_{y=1}^{q_x}(N-xy)
+=Nq_x-\frac{xq_x(q_x+1)}2.
+\]
+Summing (2.23) and using this last identity gives the exact formula
+\[
+\boxed{\displaystyle
+\sum_{x=1}^{A}xB_2\!\left(\left\{\frac Nx\right\}\right)
+=
+N^2H_A-NA+\frac{A(A+1)}{12}
+-2\mathcal R_A(N),
+}
+\tag{2.24}
+\]
+where \(H_A=\sum_{x=1}^{A}1/x\). Consequently,
+\[
+\boxed{\displaystyle
+-\frac12\sum_{a\ne0}\frac{W_a(N;A)}{a^2}
+=
+-\pi^2\left(N^2H_A-NA+\frac{A(A+1)}{12}\right)
++2\pi^2\mathcal R_A(N).
+}
+\tag{2.25}
+\]
+Because the summand vanishes when \(xy=N\),
+\[
+\mathcal R_A(N)
+=\sum_{\substack{1\leq x\leq A\\xy\leq N-1}}(N-xy),
+\]
+which is the \(x\leq A\) partial region of the first Riesz mean at parameter \(N-1\).
+
+**Algorithmic implication.** The algebraic Fourier component need not be treated as a new Weyl-sum problem if it can be charged to the low-side evaluator: it is an elementary harmonic term plus \(2\pi^2\mathcal R_A(N)\). The identity does not by itself improve the complexity of \(\mathcal R_A(N)\); the required result is a paired/partial Sladkey bound for this truncated region, or an exact cancellation of \(\mathcal R_A(N)\) with the baseline term in the paired decomposition. It does, however, identify the exact object that must be accounted for and removes ambiguity about what the reciprocal Weyl sum represents.
+
 ### 2.5 Stationary-frequency count for the Gaussian component
 
 On a dyadic block \(X\leq x\leq2X\), a positive Gaussian mode has reciprocal phase \(e(kN/x)\). After Poisson summation in \(x\), the dual integral has phase
