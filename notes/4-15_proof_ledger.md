@@ -320,7 +320,7 @@ For \(J=N^{2/5}\) and the choice (2.11), (2.17) is \(O(N^{-20})\) for all suffic
 \[
 e^{-\pi^2W^2/J^2}\leq N^{-4\pi^2},
 \]
-whereas all prefactors in the first two terms are \(N^{O(1)}\); the last term is smaller than every fixed negative power because \(N^2/J^2=N^{1/5}\). Increasing the constant \(2\) in (2.11) makes the first two errors smaller than any prescribed fixed power \(N^{-B}\).
+whereas all prefactors in the first two terms are \(N^{O(1)}\); the last term is smaller than every fixed negative power because \(N^2/J^2=N^{6/5}\). Increasing the constant \(2\) in (2.11) makes the first two errors smaller than any prescribed fixed power \(N^{-B}\).
 
 Applying Poisson summation in \(y\), then Theorem 2.1, yields
 \[
