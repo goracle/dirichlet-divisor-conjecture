@@ -184,4 +184,113 @@ theorem gaussian_R_second_difference_integral (t x b : ℝ) (K : ℕ)
   rw [gaussian_tent_integral_zero_to_B t |x - (k : ℝ)| b ht
     (abs_nonneg _) (hdist k hk)]
 
+
+/-! ## The normalized heat kernel
+
+The factor (4πt)^(-1/2) is constant in the space variable. We keep it as a
+separate definition so that spatial differentiation and the Riesz tent
+transform reduce directly to the unnormalized Gaussian results above.
+-/
+
+/-- The normalizing factor of the one-dimensional heat kernel. -/
+noncomputable def heatKernelScale (t : ℝ) : ℝ :=
+  1 / Real.sqrt (4 * Real.pi * t)
+
+/-- The standard one-dimensional Gaussian heat kernel for positive time. -/
+noncomputable def heatKernel (t x : ℝ) : ℝ :=
+  heatKernelScale t * gaussianProfile t x
+
+/-- First spatial derivative of the normalized heat kernel. -/
+noncomputable def heatKernelD (t x : ℝ) : ℝ :=
+  heatKernelScale t * gaussianProfileD t x
+
+/-- Second spatial derivative of the normalized heat kernel. -/
+noncomputable def heatKernelDD (t x : ℝ) : ℝ :=
+  heatKernelScale t * gaussianProfileDD t x
+
+theorem heatKernel_hasDerivAt (t x : ℝ) (ht : 0 < t) :
+    HasDerivAt (heatKernel t) (heatKernelD t x) x := by
+  have h := (gaussianProfile_hasDerivAt t x ht).const_mul (heatKernelScale t)
+  convert h using 1 <;> dsimp [heatKernel, heatKernelD] <;> ring
+
+theorem heatKernelD_hasDerivAt (t x : ℝ) (ht : 0 < t) :
+    HasDerivAt (heatKernelD t) (heatKernelDD t x) x := by
+  have h := (gaussianProfileD_hasDerivAt t x ht).const_mul (heatKernelScale t)
+  convert h using 1 <;> dsimp [heatKernelD, heatKernelDD] <;> ring
+
+theorem continuous_heatKernelDD (t : ℝ) :
+    Continuous (heatKernelDD t) := by
+  unfold heatKernelDD
+  exact continuous_const.mul (continuous_gaussianProfileDD t)
+
+/-- Normalized heat-kernel tent transform on a finite interval. -/
+theorem heatKernel_tent_integral_truncated (t a b : ℝ)
+    (ht : 0 < t) (hab : a ≤ b) :
+    (∫ h in a..b, heatKernelDD t h * (h - a))
+      = heatKernel t a - heatKernel t b + (b - a) * heatKernelD t b := by
+  have hcongr :
+      (∫ h in a..b, heatKernelDD t h * (h - a))
+        = ∫ h in a..b,
+            heatKernelScale t * (gaussianProfileDD t h * (h - a)) := by
+    apply intervalIntegral.integral_congr
+    intro h hh
+    simp only [heatKernelDD]
+    ring
+  rw [hcongr, intervalIntegral.integral_const_mul,
+    gaussian_tent_integral_truncated t a b ht hab]
+  simp only [heatKernel, heatKernelD]
+  ring
+
+/-- Normalized heat-kernel tent transform from zero to a finite cutoff. -/
+theorem heatKernel_tent_integral_zero_to_B (t a b : ℝ)
+    (ht : 0 < t) (ha : 0 ≤ a) (hab : a ≤ b) :
+    (∫ h in (0 : ℝ)..b, heatKernelDD t h * max (h - a) 0)
+      = heatKernel t a - heatKernel t b + (b - a) * heatKernelD t b := by
+  have hcongr :
+      (∫ h in (0 : ℝ)..b, heatKernelDD t h * max (h - a) 0)
+        = ∫ h in (0 : ℝ)..b,
+            heatKernelScale t * (gaussianProfileDD t h * max (h - a) 0) := by
+    apply intervalIntegral.integral_congr
+    intro h hh
+    simp only [heatKernelDD]
+    ring
+  rw [hcongr, intervalIntegral.integral_const_mul,
+    gaussian_tent_integral_zero_to_B t a b ht ha hab]
+  simp only [heatKernel, heatKernelD]
+  ring
+
+/-- The normalized heat kernel applied to the first-Riesz-mean second
+difference gives the finite divisor sum with the exact cutoff correction. -/
+theorem heatKernel_R_second_difference_integral (t x b : ℝ) (K : ℕ)
+    (ht : 0 < t) (hb : 0 ≤ b)
+    (hdom : ∀ h ∈ Set.Icc (0 : ℝ) b,
+      ⌊x + h⌋₊ ≤ K ∧ ⌊x⌋₊ ≤ K ∧ ⌊x - h⌋₊ ≤ K)
+    (hdist : ∀ k ∈ Icc 1 K, |x - (k : ℝ)| ≤ b) :
+    (∫ h in (0 : ℝ)..b,
+        heatKernelDD t h * (R (x + h) - 2 * R x + R (x - h)))
+      = ∑ k ∈ Icc 1 K, (d k : ℝ) *
+          (heatKernel t |x - (k : ℝ)| - heatKernel t b
+            + (b - |x - (k : ℝ)|) * heatKernelD t b) := by
+  have hcongr :
+      (∫ h in (0 : ℝ)..b,
+          heatKernelDD t h * (R (x + h) - 2 * R x + R (x - h)))
+        = heatKernelScale t *
+          (∫ h in (0 : ℝ)..b,
+            gaussianProfileDD t h * (R (x + h) - 2 * R x + R (x - h))) := by
+    calc
+      _ = ∫ h in (0 : ℝ)..b,
+            heatKernelScale t *
+              (gaussianProfileDD t h * (R (x + h) - 2 * R x + R (x - h))) := by
+              apply intervalIntegral.integral_congr
+              intro h hh
+              simp only [heatKernelDD]
+              ring
+      _ = _ := by rw [intervalIntegral.integral_const_mul]
+  rw [hcongr, gaussian_R_second_difference_integral t x b K ht hb hdom hdist]
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl ?_
+  intro k hk
+  simp only [heatKernel, heatKernelD]
+  ring
+
 end DirichletDivisor
