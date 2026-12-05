@@ -4,14 +4,14 @@
 
 This note is a research roadmap for the next complexity improvements. It is **not** a claim that either new exponent has been proved.
 
-A companion [proof ledger](4-15_proof_ledger.md) now proves several supporting lemmas and repairs an endpoint defect in Work Package A. Those proofs do not yet close either end-to-end complexity theorem.
+A companion [proof ledger](4-15_proof_ledger.md) now proves the exact compact-bump local-correction identity, the (N^{1/5+o(1)}) dual-index cutoff at (H=N^{2/5}), and a conditional (N^{4/15+o(1)}) fallback-cost theorem. The remaining issue is to prove that the actual local recursion satisfies the theorem's frontier hypotheses and to charge the full tree and oracle costs.
 
 The existing results are the baseline:
 
 - The weighted Sladkey evaluator has an exact connection to the first-Riesz/divisor-pair target and a proved \(\Theta(N^{1/3}\log N)\) operation count.
 - The Li-style smoothed/dual method gives the already-established \(N^{9/28+o(1)}\) route.
 - The current formalization contains substantial infrastructure for weighted Sladkey recursion, Farey geometry, smoothing, Fourier transforms, Chebyshev approximation, quadrature, dual truncation, and cost ledgers.
-- The Gaussian/first-Riesz bridge in \`heat_kernel_riesz_bridge.md\` and \`Gaussian.lean\` is an exact analytic interface. It is not, by itself, a faster evaluator.
+- The Gaussian/first-Riesz bridge remains an independent analytic check. The primary hybrid interface is the compact-bump identity in §7 of the [proof ledger](4-15_proof_ledger.md), which is already the interface used by Window.lean and the Li-style dual development.
 
 The new targets are:
 
@@ -43,49 +43,21 @@ T(N)=T_{\rm shared}+T_{\rm low}+T_{\rm high}+T_{\rm corr}.
 
 ### 1.1 Conservative low-product/fallback cost
 
-The fallback estimate to aim for is
+The proved conditional fallback estimate is Theorem 7.2 of the [proof ledger](4-15_proof_ledger.md): if the active local fallback nodes satisfy the existing SL/DL hypotheses, form a prefix-antichain, and obey \(m(F)\leq P_*=\lceil N/J^2\rceil\), then
 \[
 T_{\rm low}
- \ll N^{1/6}
-       \sum_{ab\le P_*}\frac1{\sqrt{ab}}.
+\leq \frac{4.8}{c}N^{1/6}\sqrt{P_*}
+\left(1+\frac12\log P_*\right).
 \]
-The elementary divisor-hyperbola estimate gives
-\[
-\begin{aligned}
-\sum_{ab\le P_*}(ab)^{-1/2}
-&=\sum_{a\le P_*}a^{-1/2}
-       \sum_{b\le P_*/a}b^{-1/2}\\
-&\ll \sqrt{P_*}\sum_{a\le P_*}\frac1a
- \ll \sqrt{P_*}\log(2P_*).
-\end{aligned}
-\]
-Consequently
-\[
-T_{\rm low}
- \ll N^{1/6}\sqrt{P_*}\log(2P_*)
- =\frac{N^{2/3}}{J}\log(2P_*).
-\]
-At \(J=N^{2/5}\),
-\[
-\boxed{T_{\rm low}\ll N^{4/15}\log N.}
-\]
-
-This is the conservative route to \(4/15\). The exact task is to prove that the *actual low-product fallback work in the paired algorithm* is bounded by this weighted divisor-pair sum. The estimate must not be applied to all possible \((a,b)\) pairs unless the recursion-to-pair injection and the restriction \(ab\le P_*\) have been proved.
+At \(J=N^{2/5}\), this is \(O(N^{4/15}\log N)\). The spine-index injection and divisor-pair summation are proved; the actual correction-frontier cutoff and full branch/terminal traversal cost are not.
 
 ### 1.2 Candidate high-product/dual cost
 
-The proposed high-side estimate is
+The compact-bump dual analysis proves the retained-index cutoff
 \[
-\boxed{T_{\rm high}\stackrel{?}{\ll}
-       \frac{N}{J^2}\,\operatorname{polylog}N.}
+M_H=\left\lceil1024\,\frac{N}{H^2}(\log N)^4\right\rceil.
 \]
-At \(J=N^{2/5}\), this becomes
-\[
-\boxed{T_{\rm high}\stackrel{?}{\ll}
-       N^{1/5}\operatorname{polylog}N.}
-\]
-
-The mode-count heuristic behind this is developed in §6. It is not yet a theorem: low dual frequencies, zero modes, endpoint terms, finite-cell clipping, and uniform stationary-phase errors all have to be controlled.
+At \(H=J=N^{2/5}\), this is \(O(N^{1/5}\log^4N)\), with explicit tail \(O(N^{-141/20}\log^4N)\); see §7.2 of the proof ledger. The remaining high-side issue is the implementation cost of each quadrature/phase oracle call, not the number of retained dual indices.
 
 ### 1.3 Stronger low-side target from paired-frontier compression
 
@@ -112,9 +84,9 @@ is the right cardinality scale. It is not yet the algorithmic bound: one must pr
 
 | Component | Desired estimate | At \(J=N^{2/5}\) | Status |
 |---|---:|---:|---|
-| Conservative low side | \(N^{2/3}J^{-1}\operatorname{polylog}N\) | \(N^{4/15}\operatorname{polylog}N\) | Candidate bound; must be localized to the actual paired fallback |
-| Paired-frontier low side | \((N/J^2)\operatorname{polylog}N\) | \(N^{1/5}\operatorname{polylog}N\) | Conjectural improvement |
-| High-side dual sum | \((N/J^2)\operatorname{polylog}N\) | \(N^{1/5}\operatorname{polylog}N\) | Main analytic/computational open problem |
+| Local fallback leaves | \(N^{1/6}\sqrt{N/H^2}\operatorname{polylog}N\) | \(N^{4/15}\operatorname{polylog}N\) | Proved conditionally on prefix-antichain and \(m(F)\leq N/H^2\) |
+| Paired-frontier low side | \((N/H^2)\operatorname{polylog}N\) | \(N^{1/5}\operatorname{polylog}N\) | Stronger conjectural improvement |
+| High-side retained dual indices | \((N/H^2)\operatorname{polylog}N\) | \(N^{1/5}\operatorname{polylog}N\) | Cutoff and analytic tail proved; per-index bit cost remains |
 | Shared recursion traversal | At most the target total cost | Must be proved separately | Critical accounting obligation |
 | Corrections, preprocessing, precision | At most the target total cost | Must be proved separately | Critical end-to-end obligation |
 
@@ -389,73 +361,65 @@ For the \(4/15\) target, the stronger antichain compression is not required if o
 
 ---
 
-## 5. Work package D: high-product Gaussian/Fourier dual
+## 5. Work package D: compact-bump Voronoï dual
 
-The high-product side should first be checked against the global product-only correction \(\mathcal P_J(N)=\sum_{x,y\geq1}\Psi_J(N-xy)\). If the paired Riesz identity gives this correction exactly (up to an explicitly controlled remainder), the root-half hyperbola reduction in §2.3 of the [proof ledger](4-15_proof_ledger.md) bypasses finite Farey-cell clipping and converts the positive \(y\)-sums to complete integer lines. If the actual correction retains node-dependent boundaries, the finite-node formulas from B remain necessary.
-
-For the correction kernel \(\Psi_J\) used in the paired-window derivation, fix the Fourier convention
+The primary smoothing is the compact-bump construction already used by Window.lean and the dual files, not the Gaussian/Poisson decomposition in §§2.1--2.5 of the proof ledger. The exact identity is Theorem 7.1 of the [proof ledger](4-15_proof_ledger.md):
 \[
-\widehat f(\xi)=\int_{\mathbb R}f(s)e^{-2\pi i\xi s}\,ds.
+R(\bar x)=\int_{-1}^1\eta(u)R((s+Lu)^2)\,du
++\sum_{(s-L)^2<k<(s+L)^2}d(k)c_{s,L}(k).
 \]
-The claimed distributional identity is
+The correction coefficient \(c_{s,L}(k)\) is identically zero outside this interval. With \(L=H/(4\sqrt N)\), the interval contains \(H+O(1)\) integers. The algorithmic split is therefore exact:
+
+- **High side:** evaluate the compactly smoothed Riesz mean by the order-two Voronoï expansion and certified dual quadrature.
+- **Low side:** evaluate the finite correction \(\sum d(k)c_{s,L}(k)\) by a localized weighted Sladkey recursion, rather than factoring all \(H+O(1)\) indices.
+
+### 5.1 High-side cutoff already available
+
+On \(x(u)=(s+Lu)^2\), the Bessel main-term phase is exactly linear in \(u\):
 \[
-\Psi_J''(s)
-=2\pi^2\delta_0
--\frac{2\pi^{5/2}}{J}e^{-\pi^2s^2/J^2}.
+4\pi\sqrt m(s+Lu)-\frac{5\pi}{4}
+=\left(4\pi s\sqrt m-\frac{5\pi}{4}\right)
++2\pi(2L\sqrt m)u.
 \]
-Its Fourier transform is
+Thus the Gevrey Fourier transform is sampled at \(\xi_m=2L\sqrt m\). The existing DualFourier.lean estimate gives
 \[
-\boxed{
-\widehat{\Psi_J}(\xi)
-=\frac{e^{-J^2\xi^2}-1}{2\xi^2},\qquad \xi\ne0,
-}
+|I_m|\leq
+2^{16}N^{3/4}d(m)m^{-3/4}
+e^{-c_Hm^{1/4}},
+\qquad c_H=2\sqrt{2L}.
 \]
-with continuous zero-frequency value
+Since \(L=H/(4\sqrt N)\), \(c_H^4=4H^2/N\). The existing tail proof therefore generalizes to
 \[
-\widehat{\Psi_J}(0)=-\frac{J^2}{2}.
+M_H=\left\lceil1024\,\frac{N}{H^2}(\log N)^4\right\rceil,
 \]
-The explicit definition
+and
 \[
-\Psi_J(s)=\pi^2|s|\operatorname{erfc}\!\left(\frac{\pi|s|}{J}\right)
--J\sqrt\pi\,e^{-\pi^2s^2/J^2}
+2^{16}N^{3/4}\sum_{m>M_H}d(m)m^{-3/4}e^{-c_Hm^{1/4}}
+\leq2^{34}(\log N)^4N^{-25/4}H^{-2}.
 \]
-and the complete proof of the transform, including \(\xi=0\), are now in §2.1 of the [proof ledger](4-15_proof_ledger.md). In particular, the two summands
+At \(H=N^{2/5}\), the retained dual length is \(O(N^{1/5}\log^4N)\) and the tail is \(O(N^{-141/20}\log^4N)\). The Hankel/K2 remainder and quadrature error budgets are developed in VoronoiSplit.lean and DualQuad.lean. The remaining high-side cost obligation is a polylogarithmic bit-cost bound for each quadrature/phase evaluation: FsQuadOracle is an accuracy interface, not itself a cost theorem.
 
-### 5.1 What is now proved about the Fourier-side count
+### 5.2 Low-side correction and the \(4/15\) fallback estimate
 
-For the product-only kernel \(\mathcal P_J(N)\), §2.3 of the [proof ledger](4-15_proof_ledger.md) proves the complete-line reduction with an explicit tail error. It also proves that the global root-half cutoff has \(x\leq A=\lfloor\sqrt{N+W}\rfloor\), so \(X\ll\sqrt N\) on every dyadic block. The kernel transform splits exactly into:
-- the zero mode \(-J^2/(2x)\);
-- the undamped Bernoulli term \(-\pi^2xB_2(\{N/x\})\);
-- the Gaussian-damped modes \(x e^{-J^2k^2/x^2}e(-kN/x)/(2k^2)\).
-
-The Gaussian tail can be cut off at \(K_X\asymp (X/J)\sqrt{\log N}\) with an arbitrarily large fixed negative-power error. For each retained positive mode \(k\), the stationary dual integers for phase \(kN/x-\ell x\) lie in an interval of length \(3kN/(4X^2)\). Thus, after summing over modes and dyadic blocks, the **number of stationary Gaussian dual terms** is
+The local correction is exactly supported on
 \[
-O\!\left(N^{1/5}(\log N)^2\right)
+(s-L)^2<k<(s+L)^2.
 \]
-when \(J=N^{2/5}\). This is a proved frequency count for the product-kernel formula, not yet a bound on the cost of evaluating every transformed integral.
-
-The Gaussian cutoff and the small-\(x\) negligible range are accounted for in §2.5 of the proof ledger. The undamped algebraic term is exactly
+A direct per-integer factorization costs \(N^{2/5+o(1)}\), too much. The conditional fallback theorem in §7.3 of the proof ledger shows that a prefix-antichain of active fallback nodes with \(m(F)\leq P_H=\lceil N/H^2\rceil\), satisfying the existing SL/DL hypotheses, costs
 \[
--\pi^2\sum_{x\leq A}xB_2(\{N/x\})
-=-\frac12\sum_{a\ne0}\frac1{a^2}W_a(N;A),
-\qquad
-W_a(N;A)=\sum_{x\leq A}x\,e(-aN/x).
+O\!\left(N^{1/6}\sqrt{P_H}\log P_H\right).
 \]
-The proof ledger shows that this equals an elementary harmonic expression plus \(2\pi^2\mathcal R_A(N)\), where \(\mathcal R_A(N)\) is the partial first Riesz mean with \(x\leq A\). For the chosen \(W=\lceil2J\sqrt{\log N}\rceil\), \(A=\lfloor\sqrt{N+W}\rfloor\) differs from \(\lfloor\sqrt{N-1}\rfloor\) by at most one for sufficiently large \(N\). Thus \(\mathcal R_A(N)\) is exactly the existing root-half first Riesz target at \(N-1\), plus at most one explicit column. This identifies the algebraic term with the existing Sladkey object; it does **not** yet make it cheaper than \(N^{1/3}\log N\). A \(4/15\) proof still needs the paired decomposition to cancel this baseline term, or a genuinely faster paired-difference evaluator.
+At \(H=N^{2/5}\), this is \(O(N^{4/15}\log N)\). The exponent arithmetic and the spine-index/divisor-pair charge are proved; the unresolved algorithmic statement is that the actual correction recursion has precisely such a frontier.
 
-The remaining high-side obligations are: (i) prove that the actual paired Riesz correction equals \(\mathcal P_J(N)\) plus a separately bounded remainder; (ii) evaluate the algebraic reciprocal-Weyl term within the available budget or prove that it cancels against another exact term in the paired decomposition; and (iii) give a uniform B-process theorem for the Gaussian modes, including nonstationary tails, stationary-phase remainders, and certified per-integral evaluation.
+### 5.3 Required remaining results
 
-### 5.2 Required analytic and algorithmic lemmas
+1. Prove the exact local-recursion coverage of the correction window and the cutoff \(m(F)\leq P_H\) for every fallback leaf routed to Sladkey.
+2. Generalize the branch-polygon and terminal-strip evaluator from the affine weight \(N+1-H(u,v)\) to \(c_{s,L}(H(u,v))\). A piecewise polynomial/Chebyshev approximation in \((k-N)/H\) of degree \(O((\log N)^2)\), combined with product moments, is a plausible route; its uniform error and per-node bit cost must be proved.
+3. Bound branch, empty, and terminal-node bookkeeping by \(N^{4/15+o(1)}\); the fallback-leaf estimate alone is not a total-tree bound.
+4. Implement the dual quadrature and phase oracle at polylogarithmic bit cost per retained index.
+5. Combine the centre-displacement, Hankel/K2, dual truncation, quadrature, and local-weight errors into one strict \(<1/2\) rounding ledger.
 
-1. Prove the exact identity between the paired Riesz correction and \(\mathcal P_J(N)\), including every discrete endpoint and any residual term.
-2. Resolve the algebraic Bernoulli component, equivalently the weighted reciprocal Weyl sum \(\sum_{a\ne0}a^{-2}W_a(N;A)\), by a reciprocity formula, an exact compressed evaluator, or a proved cancellation with another term.
-3. Prove a uniform weighted B-process for the Gaussian modes, including amplitude derivatives, stationary-phase remainders, and nonstationary tails.
-4. Sum its operation count over the retained \(k\) and dyadic \(X\), using the \(O(N^{1/5}\log^2N)\) stationary-frequency count already proved.
-5. Use the existing Fourier/Chebyshev/quadrature infrastructure to evaluate transformed amplitudes with a rigorous total error and bit-cost ledger.
-6. If the paired correction is not globally product-only, return to the exact finite-cell endpoints \(L(x),U(x)\) from B and prove the clipping corrections separately.
-
-**Deliverable D:** an end-to-end high-side theorem with a proved \((N/J^2)\operatorname{polylog}N\) operation bound, including low modes and all endpoint contributions.
-
+**Deliverable D:** an \(N^{1/5+o(1)}\) dual-index theorem (already obtained at the index-count level) and an \(N^{4/15+o(1)}\) total hybrid theorem once items 1--5 are discharged.
 ---
 
 ## 6. Work package E: polynomial moments, kernel approximation, and exact rounding
@@ -533,7 +497,7 @@ It follows once all of the following are proved:
 - corrections and certified numerical work fit the same total budget;
 - the output error is small enough for exact rounding.
 
-The low-side estimate is the conservative path. The high-side theorem and the shared-traversal theorem remain indispensable.
+The local fallback leaf estimate is proved conditionally in §7.3 of the ledger, and the high-side dual-index cutoff is proved in §7.2. The full (4/15) theorem still requires the frontier cutoff, general-weight recursion, branch/terminal overhead, and polylogarithmic dual-oracle cost.
 
 ### 7.2 The \(1/5\) theorem
 
@@ -566,16 +530,13 @@ The \(1/5\) theorem is therefore not obtained merely by improving the high-side 
 
 The order matters: prove the exact combinatorial geometry before spending time optimizing quadrature constants.
 
-1. **Freeze notation and definitions.** State the exact paired target, \(\Psi_J\), integer endpoints, Farey conventions, and cost model in one note.
-2. **Prove complete-sector reciprocity (A).** This is an isolated exact identity and tests the ceiling/residue argument.
-3. **Prove finite-node reciprocity and weighted columns (B).** This bridges the exact identity to the actual recursion nodes.
-4. **Prove paired displacement and strip transitions (C.1–C.4).** This identifies exactly which parts of the two recursions are common.
-5. **Close the \(4/15\) low-side accounting first.** Use the existing fallback estimates; do not make the antichain theorem a prerequisite for this milestone.
-6. **Prove the paired-frontier theorem.** This is the decisive additional step for \(1/5\).
-7. **Analyze the high-side Fourier transform and low modes (D).** Do not count modes until the zero/low-frequency and endpoint ranges have explicit treatments.
-8. **Attach the polynomial-moment evaluator and certified kernel approximation (E).**
-9. **Close the shared traversal and bit-cost ledgers.** Check that no \(N^{1/3}\), \(N^{9/28}\), \(N^{2/5}\), or \(X/J\) overhead remains hidden in a preprocessing step.
-10. **State the \(4/15\) theorem, then the \(1/5\) strengthening.** Keep their hypotheses and proof dependencies separate.
+1. Keep the compact-bump smoothing identity (7.2) as the exact decomposition; the old reciprocal-sector formulas remain secondary and endpoint-sensitive.
+2. Prove the local correction frontier theorem: prefix-antichain plus \(m(F)\leq P_H\), where \(P_H=\lceil N/H^2\rceil\).
+3. Generalize the branch-polygon/terminal-strip evaluator to the smooth compactly supported coefficient \(c_{s,L}(H(u,v))\), with a certified polylog-degree approximation.
+4. Bound branch, empty, and terminal traversal by the same \(N^{4/15+o(1)}\) budget.
+5. Finish the polylogarithmic cost bound for compact-bump dual quadrature/phase at \(M_H=O(N^{1/5}\log^4N)\).
+6. Close the precision ledger and state the \(4/15\) theorem.
+7. Only then strengthen the local frontier to \(O(P_H\operatorname{polylog}N)\) for the \(1/5\) theorem.
 
 ## 9. Immediate next mathematical questions
 
