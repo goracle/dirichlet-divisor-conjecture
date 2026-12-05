@@ -4,6 +4,8 @@
 
 This note is a research roadmap for the next complexity improvements. It is **not** a claim that either new exponent has been proved.
 
+A companion [proof ledger](4-15_proof_ledger.md) now proves several supporting lemmas and repairs an endpoint defect in Work Package A. Those proofs do not yet close either end-to-end complexity theorem.
+
 The existing results are the baseline:
 
 - The weighted Sladkey evaluator has an exact connection to the first-Riesz/divisor-pair target and a proved \(\Theta(N^{1/3}\log N)\) operation count.
@@ -207,6 +209,8 @@ The lower arm is expected to have the symmetric form
 \right).
 }
 \]
+
+**Endpoint warning.** The boxed complete-sector formulas above are provisional, not proved identities. On the common real-root domain (t\geq\lceil2\sqrt{pn_1}\rceil), the displayed upper-arm formula omits a lower discriminant/domain cutoff and is false in general. The exact corrected count on that domain is Theorem 3.1 of the [proof ledger](4-15_proof_ledger.md). A simpler formula may still hold for a different precisely defined sector interval, but that interval and its endpoint conventions must be stated and proved. The lower-arm formula also needs its own derivation.
 
 ### Proof obligations for A
 
@@ -442,11 +446,9 @@ Summing over \(O(\log N)\) dyadic blocks gives
 \boxed{T_{\rm high}\ll (N/J^2)\operatorname{polylog}N.}
 \]
 
-This count is the central high-side conjecture, not a completed estimate. In particular, a naive bound of
-\[
-O\!\left(1+\frac{kN}{X^2}\right)
-\]
-per mode would add \(O(X/J)\) work per shell, which is too large on some shells. The analysis must show that the low-frequency/zero-frequency range is absent, has a closed-form aggregate, or is otherwise compressed; it cannot simply hide an \(O(1)\)-per-mode cost.
+This count is the central high-side conjecture, not a completed B-process estimate. There is, however, a useful correction to the earlier (O(1))-per-mode concern. The full product-pair target is symmetric, and the existing root-half reflection in `Sladkey/WeightedTarget.lean` permits a global restriction to the smaller factor. After truncating the product range at (N+Wleq2N), this gives (X\leq\sqrt{2N}). Under (J\asymp N^{2/5}), the baseline term from an (O(1+kN/X^2)) per-mode estimate sums to at most (O(N^{1/10}\sqrt{\log N})) per dyadic shell, which is below (N^{1/5}\operatorname{polylog}N). The detailed arithmetic is in §1 of the [proof ledger](4-15_proof_ledger.md).
+
+The unresolved high-side obligations are more specific: prove the uniform B-process estimate for the actual finite-cell amplitude, control all endpoint and incomplete-cell terms, and retain and evaluate the algebraic component (-1/(2\xi^2)) (whose complete-line form is the Bernoulli term (2.7) of the proof ledger). The symmetry argument is global; it still has to be connected to the actual Farey-cell partition before it can be used inside that evaluator.
 
 ### 5.2 Required analytic and algorithmic lemmas
 
