@@ -430,6 +430,9 @@ class WeightedSladkey:
         for x in range(1, x_min):
             q = self.n // x
             total += q * (self.n + 1) - x * q * (q + 1) // 2
+            if x % 65536 == 0:
+                self._maybe_report_progress("initial S1 scan")
+        self._maybe_report_progress("finished S1 scan", force=True)
         return total
 
     def weighted_S2(self, x_min: int, x_max: int, y_min: int) -> int:
@@ -449,13 +452,16 @@ class WeightedSladkey:
 
     def weighted_S3(self, x_min: int, x2: int, a2: int, y2: int) -> int:
         total = 0
-        for x in range(x_min, x2):
+        for index, x in enumerate(range(x_min, x2), start=1):
             q = self.n // x
             lower = a2 * (x2 - x) + y2
             if q > lower:
                 count = q - lower
                 total += (count * (self.n + 1)
                           - x * (q * (q + 1) - lower * (lower + 1)) // 2)
+            if index % 65536 == 0:
+                self._maybe_report_progress("final S3 scan")
+        self._maybe_report_progress("finished S3 scan", force=True)
         return total
 
     def weighted_half_region(self) -> int:
