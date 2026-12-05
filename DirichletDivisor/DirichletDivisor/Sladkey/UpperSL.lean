@@ -22,7 +22,7 @@ of the node is `nodeF x`):
 * **(DL)** `c · n^(1/3) < D` (`h0_proved` Prop. 3), with `t = n^(1/3)`, `t^3 = n`.
 * the fallback set is a prefix-antichain (leaves), proved from the tree in the next file.
 
-Output (`fallback_sum_bound`): `∑ work ≤ 9.6/(c √7) · t · (1 + ln n / 6)`.
+Output (`fallback_sum_bound`): `∑ work ≤ 4.8/(c √7) · t · (1 + ln n / 6)`.
 -/
 
 namespace DirichletDivisor
@@ -110,6 +110,23 @@ theorem mstar_aux (n m M K s : ℝ) (hm : 0 < m) (hM : 0 < M) (hn : 0 ≤ n)
         congr 1
         linear_combination (2 * Real.sqrt m) * hss
 
+theorem mstar_aux_four (n m M K s : ℝ) (hm : 0 < m) (hM : 0 < M) (hn : 0 ≤ n)
+    (hK : 4 * Real.sqrt m * Real.sqrt M ≤ K + s) :
+    Real.sqrt (n / M) / (K + s) ≤ Real.sqrt n / (4 * Real.sqrt m * M) := by
+  have hden : 0 < 4 * Real.sqrt m * Real.sqrt M := by positivity
+  have hden' : 0 < K + s := lt_of_lt_of_le hden hK
+  have hss : Real.sqrt M * Real.sqrt M = M := Real.mul_self_sqrt hM.le
+  calc Real.sqrt (n / M) / (K + s) ≤
+        Real.sqrt (n / M) / (4 * Real.sqrt m * Real.sqrt M) :=
+        div_le_div_of_nonneg_left (Real.sqrt_nonneg _) hden' hK
+    _ = Real.sqrt n / Real.sqrt M / (4 * Real.sqrt m * Real.sqrt M) := by
+        rw [Real.sqrt_div hn]
+    _ = Real.sqrt n / (Real.sqrt M * (4 * Real.sqrt m * Real.sqrt M)) := by
+        rw [div_div]
+    _ = Real.sqrt n / (4 * Real.sqrt m * M) := by
+        congr 1
+        linear_combination (4 * Real.sqrt m) * hss
+
 theorem m_cube (n m M ms : ℝ) (hm : 0 < m) (hmM : m ≤ M) (hn : 0 ≤ n) (h10 : 10 < ms)
     (hms : ms ≤ Real.sqrt n / (2 * Real.sqrt m * M)) : 400 * m ^ 3 < n := by
   have hM : 0 < M := lt_of_lt_of_le hm hmM
@@ -132,8 +149,8 @@ theorem m_cube (n m M ms : ℝ) (hm : 0 < m) (hmM : m ≤ M) (hn : 0 ≤ n) (h10
 
 theorem work_le (n t c m M ms x work : ℝ) (ht : 0 < t) (hn : n = t ^ 3) (hc : 0 < c)
     (hm : 0 < m) (hmM : m ≤ M) (hM : c * t / 4 < M) (hx : 11 ≤ x) (hxs : x < ms + 1)
-    (hw : work ≤ 1 + x) (hms : ms ≤ Real.sqrt n / (2 * Real.sqrt m * M)) :
-    work ≤ 2.4 / c * Real.sqrt t / Real.sqrt m := by
+    (hw : work ≤ 1 + x) (hms : ms ≤ Real.sqrt n / (4 * Real.sqrt m * M)) :
+    work ≤ 1.2 / c * Real.sqrt t / Real.sqrt m := by
   have hM0 : 0 < M := lt_of_lt_of_le hm hmM
   have hsm : 0 < Real.sqrt m := Real.sqrt_pos.2 hm
   have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht
@@ -141,27 +158,27 @@ theorem work_le (n t c m M ms x work : ℝ) (ht : 0 < t) (hn : n = t ^ 3) (hc : 
   have hw2 : work ≤ 1.2 * ms := by linarith
   have hsn : Real.sqrt n = t * Real.sqrt t := by
     rw [hn, show t ^ 3 = t ^ 2 * t by ring, Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq ht.le]
-  have h1 : 1.2 * ms ≤ 1.2 * (Real.sqrt n / (2 * Real.sqrt m * M)) := by linarith
-  have h2 : 1.2 * (Real.sqrt n / (2 * Real.sqrt m * M))
-      = (0.6 * t / M) * (Real.sqrt t / Real.sqrt m) := by
+  have h1 : 1.2 * ms ≤ 1.2 * (Real.sqrt n / (4 * Real.sqrt m * M)) := by linarith
+  have h2 : 1.2 * (Real.sqrt n / (4 * Real.sqrt m * M))
+      = (0.3 * t / M) * (Real.sqrt t / Real.sqrt m) := by
     rw [hsn]; field_simp; ring
-  have h3 : 0.6 * t / M ≤ 2.4 / c := by
+  have h3 : 0.3 * t / M ≤ 1.2 / c := by
     rw [div_le_div_iff₀ hM0 hc]; nlinarith
-  have h4 : (0.6 * t / M) * (Real.sqrt t / Real.sqrt m)
-      ≤ (2.4 / c) * (Real.sqrt t / Real.sqrt m) :=
+  have h4 : (0.3 * t / M) * (Real.sqrt t / Real.sqrt m)
+      ≤ (1.2 / c) * (Real.sqrt t / Real.sqrt m) :=
     mul_le_mul_of_nonneg_right h3 (by positivity)
   calc work ≤ 1.2 * ms := hw2
     _ ≤ _ := h1
     _ = _ := h2
     _ ≤ _ := h4
-    _ = 2.4 / c * Real.sqrt t / Real.sqrt m := by ring
+    _ = 1.2 / c * Real.sqrt t / Real.sqrt m := by ring
 
 /-! ### The per-fallback bound -/
 
 theorem node_bound (n : ℕ) (t c : ℝ) (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (hc : 0 < c)
     (F : Farey) (hp : 0 < F.p) (hq : 0 < F.q) (hDL : c * t < (F.D : ℝ))
     (x work : ℕ) (hx : 11 ≤ x) (hxs : (x : ℝ) < mstar n F + 1) (hw : work ≤ 1 + x) :
-    400 * F.m ^ 3 < n ∧ (work : ℝ) ≤ 2.4 / c * Real.sqrt t / Real.sqrt (F.m : ℝ) := by
+    400 * F.m ^ 3 < n ∧ (work : ℝ) ≤ 1.2 / c * Real.sqrt t / Real.sqrt (F.m : ℝ) := by
   have hm : 0 < F.m := F.m_pos hp hq
   have hM : 0 < F.M := F.M_pos hp
   have hm0 : (0 : ℝ) < F.m := by exact_mod_cast hm
@@ -170,12 +187,46 @@ theorem node_bound (n : ℕ) (t c : ℝ) (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (
   have hMc : c * t / 4 < (F.M : ℝ) := by linarith
   have hx' : (11 : ℝ) ≤ x := by exact_mod_cast hx
   have hw' : (work : ℝ) ≤ 1 + x := by exact_mod_cast hw
-  have hms : mstar n F ≤ Real.sqrt (n : ℝ) / (2 * Real.sqrt (F.m : ℝ) * F.M) := by
+  have hKsqP : (F.K : ℝ) ^ 2 = 4 * (F.p : ℝ) * F.q + 1 := by
+    exact_mod_cast F.K_sq
+  have hKsq : (F.K : ℝ) ^ 2 =
+      4 * (F.m : ℝ) * F.M + 1 := by
+    calc
+      (F.K : ℝ) ^ 2 = 4 * (F.p : ℝ) * F.q + 1 := hKsqP
+      _ = 4 * ((F.m : ℝ) * F.M) + 1 := by rw [← F.mM_eq]
+      _ = 4 * (F.m : ℝ) * F.M + 1 := by ring
+  have hRad : (F.K : ℝ) ^ 2 - 1 = 4 * ((F.m : ℝ) * F.M) := by
+    nlinarith [hKsq]
+  have hSqrt : Real.sqrt ((F.K : ℝ) ^ 2 - 1) =
+      2 * Real.sqrt (F.m : ℝ) * Real.sqrt (F.M : ℝ) := by
+    calc
+      Real.sqrt ((F.K : ℝ) ^ 2 - 1) =
+          Real.sqrt (4 * ((F.m : ℝ) * F.M)) := by rw [hRad]
+      _ = Real.sqrt 4 * Real.sqrt ((F.m : ℝ) * F.M) := by
+          rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4)]
+      _ = 2 * (Real.sqrt (F.m : ℝ) * Real.sqrt (F.M : ℝ)) := by
+          rw [Real.sqrt_mul (by positivity : (0 : ℝ) ≤ (F.m : ℝ))]
+          norm_num
+      _ = 2 * Real.sqrt (F.m : ℝ) * Real.sqrt (F.M : ℝ) := by ring
+  have hKge := F.K_ge hm hM
+  have hKden :
+      4 * Real.sqrt (F.m : ℝ) * Real.sqrt (F.M : ℝ) ≤
+        (F.K : ℝ) + Real.sqrt ((F.K : ℝ) ^ 2 - 1) := by
+    rw [hSqrt]
+    linarith [hKge]
+  have hms : mstar n F ≤
+      Real.sqrt (n : ℝ) / (4 * Real.sqrt (F.m : ℝ) * F.M) := by
     unfold mstar
-    exact mstar_aux _ _ _ _ _ hm0 (by exact_mod_cast hM) (Nat.cast_nonneg n)
-      (F.K_ge hm hM) (Real.sqrt_nonneg _)
+    exact mstar_aux_four (n : ℝ) (F.m : ℝ) (F.M : ℝ) (F.K : ℝ)
+      (Real.sqrt ((F.K : ℝ) ^ 2 - 1)) hm0 (by positivity)
+      (Nat.cast_nonneg n) hKden
   refine ⟨?_, work_le (n : ℝ) t c F.m F.M (mstar n F) x work ht hn hc hm0 hmM hMc hx' hxs hw' hms⟩
-  have := m_cube (n : ℝ) F.m F.M (mstar n F) hm0 hmM (Nat.cast_nonneg n) (by linarith) hms
+  have hmsWeak :
+      mstar n F ≤ Real.sqrt (n : ℝ) / (2 * Real.sqrt (F.m : ℝ) * F.M) := by
+    exact hms.trans (div_le_div_of_nonneg_left (Real.sqrt_nonneg _)
+      (by positivity) (by positivity))
+  have := m_cube (n : ℝ) F.m F.M (mstar n F) hm0 hmM
+    (Nat.cast_nonneg n) (by linarith) hmsWeak
   exact_mod_cast this
 
 theorem pq_pos (x : ℕ × List Bool) (hs : 1 ≤ x.1) :
@@ -193,8 +244,8 @@ theorem fallback_sum_bound (S : Finset (ℕ × List Bool)) (hS : AntiCh S)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn) (hNn2 : 400 * Nn ^ 3 ≤ n)
     (hDL : ∀ x ∈ S, c * t < ((nodeF x).D : ℝ))
     (hSL : ∀ x ∈ S, ∃ k : ℕ, 11 ≤ k ∧ (k : ℝ) < mstar n (nodeF x) + 1 ∧ work x ≤ 1 + k) :
-    (∑ x ∈ S, (work x : ℝ)) ≤ 9.6 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
-  set C : ℝ := 2.4 / c * Real.sqrt t with hC
+    (∑ x ∈ S, (work x : ℝ)) ≤ 4.8 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
+  set C : ℝ := 1.2 / c * Real.sqrt t with hC
   have hC0 : 0 ≤ C := by positivity
   -- per node
   have node : ∀ x ∈ S, (work x : ℝ) ≤ C * gI (spineIdx (nodeF x)).1 ∧ (nodeF x).m ≤ Nn := by
@@ -270,14 +321,14 @@ theorem fallback_sum_bound (S : Finset (ℕ × List Bool)) (hS : AntiCh S)
   have hL : 1 + Real.log (Nn : ℝ) / 2 ≤ 1 + Real.log n / 6 := by linarith
   have hL0 : 0 ≤ 1 + Real.log (Nn : ℝ) / 2 := by linarith
   calc ∑ x ∈ S, (work x : ℝ) ≤ C * (4 * Real.sqrt (Nn : ℝ) * (1 + Real.log Nn / 2)) := step1
-    _ = (9.6 / c) * (Real.sqrt t * Real.sqrt (Nn : ℝ)) * (1 + Real.log Nn / 2) := by
+    _ = (4.8 / c) * (Real.sqrt t * Real.sqrt (Nn : ℝ)) * (1 + Real.log Nn / 2) := by
         rw [hC]; ring
     _ ≤ (9.6 / c) * (t / Real.sqrt 7) * (1 + Real.log Nn / 2) := by
         apply mul_le_mul_of_nonneg_right _ hL0
         exact mul_le_mul_of_nonneg_left hAB (by positivity)
     _ ≤ (9.6 / c) * (t / Real.sqrt 7) * (1 + Real.log n / 6) := by
         apply mul_le_mul_of_nonneg_left hL (by positivity)
-    _ = 9.6 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
+    _ = 4.8 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
         field_simp
 
 end Sladkey
