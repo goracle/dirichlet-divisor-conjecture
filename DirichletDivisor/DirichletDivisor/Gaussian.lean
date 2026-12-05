@@ -2,7 +2,7 @@ import DirichletDivisor.SecondDifference
 
 set_option linter.style.whitespace false
 
-open MeasureTheory
+open MeasureTheory Finset
 
 namespace DirichletDivisor
 
@@ -31,18 +31,32 @@ theorem gaussianProfile_hasDerivAt (t x : ℝ) (ht : 0 < t) :
       (-(2 * x) / (4 * t)) x := by
     convert ((hasDerivAt_pow 2 x).neg).div_const (4 * t) using 1 <;> ring
   have h := hq.exp
-  convert h using 1 <;> dsimp [gaussianProfile, gaussianProfileD] <;>
-    field_simp <;> ring
+  convert h using 1
+  · rfl
+  · change -(x / (2 * t)) * Real.exp (-(x ^ 2) / (4 * t))
+        = Real.exp (-(x ^ 2) / (4 * t)) * (-(2 * x) / (4 * t))
+    field_simp
+    ring
 
 theorem gaussianProfileD_hasDerivAt (t x : ℝ) (ht : 0 < t) :
     HasDerivAt (gaussianProfileD t) (gaussianProfileDD t x) x := by
   have hlin : HasDerivAt (fun y : ℝ => -(y / (2 * t))) (-(1 / (2 * t))) x := by
-    convert ((hasDerivAt_id x).div_const (2 * t)).neg using 1 <;>
-      field_simp <;> ring
+    convert (hasDerivAt_id x).const_mul (-(1 / (2 * t))) using 1
+    · funext y
+      change -(y / (2 * t)) = id y * (-(1 / (2 * t)))
+      ring
+    · ring
   have hcore := gaussianProfile_hasDerivAt t x ht
   have h := hlin.mul hcore
-  convert h using 1 <;> dsimp [gaussianProfileD, gaussianProfileDD] <;>
-    field_simp <;> ring
+  convert h using 1
+  · rfl
+  · change (x ^ 2 / (4 * t ^ 2) - 1 / (2 * t)) *
+        Real.exp (-(x ^ 2) / (4 * t))
+      = -(1 / (2 * t)) * Real.exp (-(x ^ 2) / (4 * t))
+        - (x / (2 * t)) *
+          (-(x / (2 * t)) * Real.exp (-(x ^ 2) / (4 * t)))
+    field_simp
+    ring
 
 theorem continuous_gaussianProfileDD (t : ℝ) :
     Continuous (gaussianProfileDD t) := by
@@ -109,8 +123,10 @@ theorem gaussian_tent_integral_zero_to_B (t a b : ℝ)
           = ∫ h in (0 : ℝ)..a, (0 : ℝ) := by
               apply intervalIntegral.integral_congr
               intro h hh
-              rw [Set.uIcc_of_le ha] at hh
-              rw [max_eq_right (by linarith [hh.2])]
+              have hh' : h ∈ Set.Icc (0 : ℝ) a := by
+                simpa [Set.uIcc_of_le ha] using hh
+              change gaussianProfileDD t h * max (h - a) 0 = 0
+              rw [max_eq_right (sub_nonpos.mpr hh'.2)]
               ring
       _ = 0 := by simp
   have hsecond :
@@ -118,8 +134,11 @@ theorem gaussian_tent_integral_zero_to_B (t a b : ℝ)
         = ∫ h in a..b, gaussianProfileDD t h * (h - a) := by
     apply intervalIntegral.integral_congr
     intro h hh
-    rw [Set.uIcc_of_le hab] at hh
-    rw [max_eq_left (by linarith [hh.1])]
+    have hh' : h ∈ Set.Icc a b := by
+      simpa [Set.uIcc_of_le hab] using hh
+    change gaussianProfileDD t h * max (h - a) 0
+      = gaussianProfileDD t h * (h - a)
+    rw [max_eq_left (sub_nonneg.mpr hh'.1)]
   rw [← intervalIntegral.integral_add_adjacent_intervals (hint 0 a) (hint a b),
     hfirst, hsecond]
   simpa using gaussian_tent_integral_truncated t a b ht hab
