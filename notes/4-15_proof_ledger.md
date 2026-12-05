@@ -1145,6 +1145,48 @@ This is the exact source of the \(4/15\) exponent: \(N^{1/6}\sqrt{N/H^2}=N^{1/6}
 
 What Theorem 7.2 does not assume away: the five hypotheses must be established for the actual correction evaluator. In particular, the new paired/local recursion must prove that its fallback frontier is a prefix-antichain and that every frontier node routed to Sladkey has \(m(F)\leq P_H\). The current single-threshold WeightedRunCertificate does not establish this cutoff for the local correction.
 
+### 7.3.1 The Farey minimum is monotone, so the \(m\)-cutoff is a prefix frontier
+
+This is an exact consequence of the existing Basic.lean identities; no asymptotic assumption is involved.
+
+For a Farey node \(F\), write
+\[
+p=F.p,\quad q=F.q,\quad K=F.K,\quad D=F.D=p+q+K,
+\quad m(F)=\min(p,q).
+\]
+If \(p,q>0\), then \(K>0\), and hence
+\[
+D>p,\qquad D>q.
+\tag{7.17}
+\]
+The two children have the exact parameters
+\[
+(p,q)_{\mathrm L}=(p,D),\qquad
+(p,q)_{\mathrm R}=(D,q).
+\tag{7.18}
+\]
+Therefore
+\[
+m(F_{\mathrm L})=\min(p,D)=p\geq\min(p,q)=m(F),
+\]
+and
+\[
+m(F_{\mathrm R})=\min(D,q)=q\geq\min(p,q)=m(F).
+\]
+By induction, \(m(F)\) is nondecreasing along every root-to-descendant path.
+
+Fix an integer \(P\geq1\), and modify the local traversal so that a node is cut before its ordinary step whenever \(m(F)>P\). Then:
+
+1. every node on which the ordinary Sladkey step is actually run has \(m(F)\leq P\);
+2. the set of first nodes on each path with \(m(F)>P\) is prefix-free;
+3. the fallback leaves among the nodes on which the ordinary step is run form a prefix-antichain, since no fallback leaf has descendants in that modified traversal.
+
+The second and third assertions are elementary path statements: once a node is cut, the traversal does not visit any strict descendant; once a fallback leaf is reached, the original recursion also has no descendants. Nodes in distinct roots are disjoint by the existing root_walk_inj theorem in Chain.lean.
+
+Consequently, the hypotheses \(m(F)\leq P_H\) and prefix-antichain in Theorem 7.2 can be enforced by the traversal itself, rather than having to be deduced from the support of the correction coefficient. This is a genuine simplification of the low-side proof obligation.
+
+It does not yet close the algorithm. The contribution of every cut subtree \(m(F)>P_H\) must be evaluated exactly once by the dual/high-side routine, and the total cost of branch nodes visited before the cut must be charged. Monotonicity alone gives neither a count for the cut frontier nor a bound for the work of the truncated tree.
+
 ### 7.4 The exact remaining hybrid theorem
 
 Combining (7.2), (7.11), and (7.15), the intended \(4/15\) algorithm has the following rigorous cost decomposition:
