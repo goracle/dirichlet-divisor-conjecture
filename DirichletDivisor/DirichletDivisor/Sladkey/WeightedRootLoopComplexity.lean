@@ -69,7 +69,7 @@ theorem rootLoopWeightedOperationSum_theta_survival_wide
         t * Real.log n ≤ rootLoopWeightedOperationSum n ∧
       rootLoopWeightedOperationSum n ≤
         ((77 / 3 : ℝ) +
-          (7 / 6 * (9.6 / (c * Real.sqrt 7)))) * t * Real.log n := by
+          (7 / 6 * (4.8 / (c * Real.sqrt 7)))) * t * Real.log n := by
   rw [rootLoopWeightedOperationSum_eq_rootLoopFullSum]
   exact rootLoopFullSum_theta_survival_wide n t c hn htLarge hc hc4000
     Nn hN hNn hNn2
@@ -95,7 +95,7 @@ theorem rootLoopWeightedOperationSum_theta_of_DL
         t * Real.log n ≤ rootLoopWeightedOperationSum n ∧
       rootLoopWeightedOperationSum n ≤
         ((77 / 3 : ℝ) +
-          (7 / 6 * (9.6 / (c * Real.sqrt 7)))) * t * Real.log n :=
+          (7 / 6 * (4.8 / (c * Real.sqrt 7)))) * t * Real.log n :=
   rootLoopWeightedOperationSum_theta_survival_wide
     n t c hn htLarge hc hc4000 Nn hN hNn hNn2
 
@@ -233,7 +233,7 @@ theorem rootLoopWeightedOperationSum_theta
         t * Real.log n ≤ rootLoopWeightedOperationSum n ∧
       rootLoopWeightedOperationSum n ≤
         ((77 / 3 : ℝ) +
-          (7 / 6 * (9.6 / ((1 / 3700 : ℝ) * Real.sqrt 7)))) *
+          (7 / 6 * (4.8 / ((1 / 3700 : ℝ) * Real.sqrt 7)))) *
             t * Real.log n := by
   have hn400R : (400 : ℝ) ≤ (n : ℝ) := by
     rw [hn]
@@ -357,7 +357,7 @@ theorem weightedEvaluateDefaultOperationCount_theta_of_DL
         t * Real.log n ≤ weightedEvaluateDefaultOperationCount n ∧
       weightedEvaluateDefaultOperationCount n ≤
         ((77 / 3 : ℝ) +
-          (7 / 6 * (9.6 / (c * Real.sqrt 7))) + 8) *
+          (7 / 6 * (4.8 / (c * Real.sqrt 7))) + 8) *
             t * Real.log n := by
   have ht : 0 < t := by linarith
   have hRun :=
@@ -438,7 +438,7 @@ theorem weightedEvaluateDefaultOperationCount_theta
         t * Real.log n ≤ weightedEvaluateDefaultOperationCount n ∧
       weightedEvaluateDefaultOperationCount n ≤
         ((77 / 3 : ℝ) +
-          (7 / 6 * (9.6 / ((1 / 3700 : ℝ) * Real.sqrt 7))) + 8) *
+          (7 / 6 * (4.8 / ((1 / 3700 : ℝ) * Real.sqrt 7))) + 8) *
             t * Real.log n := by
   have ht : 0 < t := by linarith
   have hRun := rootLoopWeightedOperationSum_theta n t hn htLarge
@@ -515,7 +515,7 @@ theorem weightedEvaluateDefaultOperationCount_theta_rpow
       weightedEvaluateDefaultOperationCount n ∧
     weightedEvaluateDefaultOperationCount n ≤
       ((77 / 3 : ℝ) +
-        (7 / 6 * (9.6 / ((1 / 3700 : ℝ) * Real.sqrt 7))) + 8) *
+        (7 / 6 * (4.8 / ((1 / 3700 : ℝ) * Real.sqrt 7))) + 8) *
         (n : ℝ) ^ (1 / 3 : ℝ) * Real.log n := by
   have hn0 : 0 < n := by omega
   have hnR : 0 < (n : ℝ) := by exact_mod_cast hn0
