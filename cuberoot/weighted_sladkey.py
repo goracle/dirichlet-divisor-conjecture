@@ -14,7 +14,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from math import isqrt
+from time import monotonic
 from typing import Tuple
+import sys
 
 Moment = Tuple[int, int, int, int, int, int]  # 1,u,v,u^2,uv,v^2
 
@@ -125,15 +127,54 @@ class Stats:
 
 
 class WeightedSladkey:
-    def __init__(self, n: int, C1: int = 1, C2: int = 10):
+    def __init__(
+        self,
+        n: int,
+        C1: int = 1,
+        C2: int = 10,
+        *,
+        progress: bool = False,
+        progress_interval: float = 10.0,
+    ):
         if not isinstance(n, int) or n < 0:
             raise ValueError("n must be a nonnegative integer")
         if not isinstance(C1, int) or not isinstance(C2, int) or C1 < 1 or C2 < 1:
             raise ValueError("C1 and C2 must be positive integers")
         self.n = n
         self.C1 = C1
+        if progress_interval <= 0:
+            raise ValueError("progress_interval must be positive")
         self.C2 = C2
+        self.progress = progress
+        self.progress_interval = progress_interval
+        self._started_at = monotonic()
+        self._last_progress_at = self._started_at
+        self._progress_total_top_regions = 0
         self.stats = Stats()
+
+    def _maybe_report_progress(self, stage: str, *, force: bool = False) -> None:
+        """Emit a throttled heartbeat to stderr without contaminating JSON stdout."""
+        if not self.progress:
+            return
+        now = monotonic()
+        if not force and now - self._last_progress_at < self.progress_interval:
+            return
+        elapsed = now - self._started_at
+        total = self._progress_total_top_regions
+        if total:
+            roots = f"{self.stats.top_regions:,}/{total:,}"
+        else:
+            roots = f"{self.stats.top_regions:,}"
+        print(
+            f"[weighted-sladkey] elapsed={elapsed:.1f}s stage={stage} "
+            f"top_regions={roots} sr_nodes={self.stats.sr_nodes:,} "
+            f"fallbacks={self.stats.axis_fallbacks:,} "
+            f"fallback_axis_work={self.stats.fallback_axis_work:,} "
+            f"max_depth={self.stats.max_depth}",
+            file=sys.stderr,
+            flush=True,
+        )
+        self._last_progress_at = now
 
     def H(self, u: int, v: int, a1: int, b1: int, c1: int,
           a2: int, b2: int, c2: int) -> int:
@@ -254,6 +295,8 @@ class WeightedSladkey:
         """
         self.stats.sr_nodes += 1
         self.stats.max_depth = max(self.stats.max_depth, depth)
+        if self.stats.sr_nodes % 4096 == 0:
+            self._maybe_report_progress("inside SR recursion")
         if w < 0 or h < 0:
             raise ArithmeticError(f"negative region dimensions: w={w}, h={h}")
         if w == 0 or h == 0:
@@ -423,6 +466,14 @@ class WeightedSladkey:
         y_min = n // x_max
         x_min = min(self.C1 * ceil_cuberoot(2 * n), x_max)
 
+        # For the default large-n case, the top-level loop runs over
+        # a1 = 2, ..., floor(n / (x_min + 1)^2).  This gives a useful
+        # progress denominator before entering the recursive regions.
+        if x_min < x_max and n >= 4:
+            last_a1 = n // ((x_min + 1) ** 2)
+            self._progress_total_top_regions = max(0, last_a1 - 1)
+        self._maybe_report_progress("initialization", force=True)
+
         total = self.weighted_S1(x_min)
         total += self.weighted_S2(x_min, x_max, y_min)
 
@@ -453,6 +504,8 @@ class WeightedSladkey:
                     f"w={w}, h={h}, x2={x2}, x5={x5}")
             total += self.SR(w, h, a1, 1, c5, a2, 1, c2)
             self.stats.top_regions += 1
+            if self.stats.top_regions % 1024 == 0:
+                self._maybe_report_progress("top-level regions")
 
             a2 = a1
             x2 = x4
@@ -461,6 +514,7 @@ class WeightedSladkey:
             a1 += 1
 
         total += self.weighted_S3(x_min, x2, a2, y2)
+        self._maybe_report_progress("finished half-region", force=True)
         return total
 
     def evaluate(self) -> int:
@@ -582,6 +636,15 @@ if __name__ == "__main__":
         "--json", action="store_true",
         help="Print a machine-readable JSON benchmark record.",
     )
+    parser.add_argument(
+        "--progress", action=argparse.BooleanOptionalAction, default=None,
+        help=("Print progress to stderr. Defaults on for n >= 10^12 and off "
+              "for smaller self-tests."),
+    )
+    parser.add_argument(
+        "--progress-interval", type=float, default=10.0,
+        help="Minimum seconds between progress messages (default: 10).",
+    )
     args = parser.parse_args()
     if args.selftest:
         selftest(args.max_n)
@@ -589,13 +652,19 @@ if __name__ == "__main__":
     elif args.n is not None:
         if args.repeat < 1:
             parser.error("--repeat must be at least 1")
+        if args.progress_interval <= 0:
+            parser.error("--progress-interval must be positive")
+        progress = args.progress if args.progress is not None else args.n >= 10**12
 
         timings = []
         value = None
         obj = None
         for _ in range(args.repeat):
             start = perf_counter()
-            trial = WeightedSladkey(args.n, C1=args.C1, C2=args.C2)
+            trial = WeightedSladkey(
+                args.n, C1=args.C1, C2=args.C2,
+                progress=progress, progress_interval=args.progress_interval,
+            )
             trial_value = trial.evaluate()
             timings.append(perf_counter() - start)
             if value is not None and trial_value != value:
@@ -604,6 +673,13 @@ if __name__ == "__main__":
             obj = trial
 
         assert obj is not None and value is not None
+        if progress:
+            print(
+                f"[weighted-sladkey] completed {args.repeat} run(s) in "
+                f"{sum(timings):.1f}s",
+                file=sys.stderr,
+                flush=True,
+            )
         report = {
             "n": str(args.n),
             "C1": args.C1,
