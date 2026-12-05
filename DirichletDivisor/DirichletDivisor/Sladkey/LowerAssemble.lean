@@ -44,7 +44,7 @@ theorem sladkey_total_theta_root_surv_ex (n C F : ℕ) (hC : C = 10) (hF : Nat.s
         ∑ s ∈ rs0, ((run n C F (mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))).work : ℝ) ∧
     (∑ s ∈ rs0, ((run n C F (mkRoot s (Wv s) (Hv s) (C1 s) (C2 s))).work : ℝ)) ≤
       2 * (1 + (C : ℝ)) * ((1 / 2 : ℝ) * t * (1 + (Real.log c' + Real.log n / 3))) +
-        (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n := by
+        (7 / 6 * (4.8 / (c * Real.sqrt 7))) * t * Real.log n := by
   classical
   choose! φ hφ using hex
   exact sladkey_total_theta_root_surv n C F hC hF hF1 Wv Hv C1 C2 X2 Y2 Y5 rs0 R hrs Nn t c c' hn
