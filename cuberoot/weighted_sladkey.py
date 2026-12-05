@@ -558,26 +558,89 @@ def selftest(max_n: int = 30000) -> None:
 
 if __name__ == "__main__":
     import argparse
+    import json
+    import statistics
+    from time import perf_counter
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--n", type=int, default=None)
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--max-n", type=int, default=30000)
-    parser.add_argument("--reference", action="store_true")
+    parser.add_argument(
+        "--reference",
+        action="store_true",
+        help=("Also run the exact O(sqrt(n)) Hoying reference; this can be "
+              "very slow at the theorem cutoff."),
+    )
     parser.add_argument("--C1", type=int, default=1)
     parser.add_argument("--C2", type=int, default=10)
+    parser.add_argument(
+        "--repeat", type=int, default=1,
+        help="Number of fresh evaluator runs to time (default: 1).",
+    )
+    parser.add_argument(
+        "--json", action="store_true",
+        help="Print a machine-readable JSON benchmark record.",
+    )
     args = parser.parse_args()
     if args.selftest:
         selftest(args.max_n)
         print(f"selftest OK through n={args.max_n}")
     elif args.n is not None:
-        obj = WeightedSladkey(args.n, C1=args.C1, C2=args.C2)
-        value = obj.evaluate()
-        print(value)
-        print(obj.stats)
+        if args.repeat < 1:
+            parser.error("--repeat must be at least 1")
+
+        timings = []
+        value = None
+        obj = None
+        for _ in range(args.repeat):
+            start = perf_counter()
+            trial = WeightedSladkey(args.n, C1=args.C1, C2=args.C2)
+            trial_value = trial.evaluate()
+            timings.append(perf_counter() - start)
+            if value is not None and trial_value != value:
+                raise AssertionError("repeated evaluations returned different values")
+            value = trial_value
+            obj = trial
+
+        assert obj is not None and value is not None
+        report = {
+            "n": str(args.n),
+            "C1": args.C1,
+            "C2": args.C2,
+            "repeats": args.repeat,
+            "elapsed_seconds": timings,
+            "elapsed_min_seconds": min(timings),
+            "elapsed_median_seconds": statistics.median(timings),
+            "elapsed_max_seconds": max(timings),
+            "stats": vars(obj.stats),
+            "value": str(value),
+        }
+
         if args.reference:
-            ref = hoying_sqrt(args.n)
-            print(f"reference={ref}")
-            if value != ref:
-                raise SystemExit("weighted algorithm disagrees with reference")
+            ref_start = perf_counter()
+            reference = hoying_sqrt(args.n)
+            report["reference_elapsed_seconds"] = perf_counter() - ref_start
+            report["reference_value"] = str(reference)
+            report["reference_matches"] = value == reference
+
+        if args.json:
+            print(json.dumps(report, sort_keys=True))
+        else:
+            print(value)
+            print(obj.stats)
+            print(
+                "elapsed_seconds: "
+                f"min={report['elapsed_min_seconds']:.6f} "
+                f"median={report['elapsed_median_seconds']:.6f} "
+                f"max={report['elapsed_max_seconds']:.6f}"
+            )
+            if args.reference:
+                print(
+                    f"reference={report['reference_value']} "
+                    f"elapsed_seconds={report['reference_elapsed_seconds']:.6f}"
+                )
+                if not report["reference_matches"]:
+                    raise SystemExit("weighted algorithm disagrees with reference")
     else:
         parser.error("supply --selftest or --n")
