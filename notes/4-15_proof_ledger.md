@@ -917,6 +917,256 @@ This closes the **local exact geometry** needed by a certified single-endpoint r
 
 ---
 
+## 7. Compact-bump smoothing: the actual formalized hybrid interface
+
+The Gaussian kernel above was useful for exposing the Fourier algebra, but the repository's actual smoothing program uses a compactly supported Gevrey bump. This is the more useful interface for the hybrid.
+
+Let
+\[
+\eta(u)=\frac{\exp(-1/(1-u^2))}{\int_{-1}^1\exp(-1/(1-v^2))\,dv}
+\quad (|u|<1),
+\qquad \eta(u)=0\quad(|u|\geq1).
+\]
+It is nonnegative, even, continuous, and has integral \(1\). Write
+\[
+\etaVar=\int_{-1}^1u^2\eta(u)\,du.
+\]
+For \(s>0\), \(0\leq L\leq s\), define
+\[
+x(u)=(s+Lu)^2,\qquad
+\bar x=\int_{-1}^1\eta(u)x(u)\,du=s^2+L^2\etaVar.
+\]
+For real \(k\), define the exact local correction
+\[
+c_{s,L}(k)
+=(\bar x-k)_+
+-\int_{-1}^1\eta(u)(x(u)-k)_+\,du,
+\qquad t_+=\max(t,0).
+\tag{7.1}
+\]
+
+### Theorem 7.1 (exact compact-bump smoothing identity)
+
+For every integer \(K\geq(s+L)^2\),
+\[
+\boxed{\displaystyle
+R(\bar x)
+=
+\int_{-1}^1\eta(u)R((s+Lu)^2)\,du
++
+\sum_{\substack{1\leq k\leq K\\(s-L)^2<k<(s+L)^2}}
+d(k)c_{s,L}(k),
+}
+\tag{7.2}
+\]
+where \(R(t)=\sum_{k\geq1}d(k)(t-k)_+\) is the first Riesz mean.
+
+Moreover,
+\[
+c_{s,L}(k)=0
+\quad\text{for }k\leq(s-L)^2
+\quad\text{and for }k\geq(s+L)^2.
+\tag{7.3}
+\]
+
+#### Proof
+
+For each \(k\), the summand in (7.1) is precisely the correction defined in Smoothing.lean. Since \(\eta\geq0\), \(\int\eta=1\), and
+\[
+(s-L)^2\leq x(u)\leq(s+L)^2,
+\]
+the two support statements (7.3) follow by moving the positive-part operation outside the integral when \(k\) lies below or above the full range of \(x\). The identity
+\[
+R(\bar x)=\int_{-1}^1\eta(u)R(x(u))\,du
++\sum_{k\leq K}d(k)c_{s,L}(k)
+\]
+is R_smoothing_identity in Smoothing.lean; filtering the zero terms by (7.3) gives (7.2). The square-root specialization and support interval are exactly R_window_sqrt in Window.lean. \(\square\)
+
+For the parameterization used in Parameters.lean,
+\[
+L=\frac{H}{4\sqrt N},\qquad
+s^2=N-L^2\widehat\sigma^2,\qquad 0\leq\widehat\sigma^2\leq1,
+\tag{7.4}
+\]
+we have
+\[
+(s+L)^2-(s-L)^2=4sL
+=H\frac{s}{\sqrt N}
+=H\left(1+O\!\left(\frac{H^2}{N^2}\right)\right).
+\tag{7.5}
+\]
+Thus the exact local-correction window has \(H+O(1)\) integer indices. Crucially, this is not a truncation estimate: the correction is identically zero outside the window.
+
+The centre discrepancy between \(\bar x\) and \(N\) is handled by the existing Lipschitz theorem R_main_decomp:
+\[
+|R(N)-R(\bar x)|
+\leq
+\frac{H^2}{8}\,
+|\etaVar-\widehat\sigma^2|\,(1+\log(2N)).
+\tag{7.6}
+\]
+For \(H=N^{2/5}\), choosing
+\[
+|\etaVar-\widehat\sigma^2|\leq N^{-5}
+\tag{7.7}
+\]
+makes (7.6) at most
+\[
+\frac18N^{-21/5}(1+\log(2N))=o(N^{-4}).
+\]
+
+### 7.2 The high-side cutoff at \(H=N^{2/5}\)
+
+The existing dual analysis already supplies the correct scaling. On substituting \(x(u)=(s+Lu)^2\), the order-two Voronoï main term at index \(m\) has exactly linear phase
+\[
+4\pi\sqrt{m}(s+Lu)-\frac{5\pi}{4}
+=
+\left(4\pi s\sqrt m-\frac{5\pi}{4}\right)
++2\pi(2L\sqrt m)u.
+\]
+There is no phase-curvature approximation here. The bump transform is evaluated at
+\[
+\xi_m=2L\sqrt m,
+\]
+and its Gevrey estimate gives the per-index bound already proved as dual_term_bound in DualFourier.lean:
+\[
+|I_m|
+\leq
+2^{16}N^{3/4}d(m)m^{-3/4}
+\exp\!\left(-c_Hm^{1/4}\right),
+\qquad
+c_H=2\sqrt{2L}.
+\tag{7.8}
+\]
+For \(L=H/(4\sqrt N)\),
+\[
+c_H^4=64L^2=\frac{4H^2}{N}.
+\]
+Therefore choose
+\[
+\boxed{\displaystyle
+M_H=\left\lceil1024\,\frac{N}{H^2}(\log N)^4\right\rceil.
+}
+\tag{7.9}
+\]
+Then
+\[
+c_H M_H^{1/4}\geq8\log N.
+\tag{7.10}
+\]
+The weighted divisor-tail argument in TailParam.lean is algebraic in \(c_H,M_H\) and gives
+\[
+\boxed{\displaystyle
+2^{16}N^{3/4}
+\sum_{m>M_H}d(m)m^{-3/4}e^{-c_Hm^{1/4}}
+\leq
+2^{34}(\log N)^4N^{-25/4}H^{-2}.
+}
+\tag{7.11}
+\]
+For \(H=N^{2/5}\),
+\[
+M_H=O(N^{1/5}(\log N)^4),\qquad
+\text{dual tail}\leq
+2^{34}(\log N)^4N^{-141/20}.
+\tag{7.12}
+\]
+Thus the number of retained dual indices is \(N^{1/5+o(1)}\). The Bessel/Hankel remainder is separately bounded in VoronoiSplit.lean by
+\[
+4.8\cdot10^{-4}N^{-1/4}
++2N^{3/4}e^{-2\pi\sqrt{N/2}}
+\]
+on the relevant \(x\)-range. The quadrature error ledger DualQuad.lean gives a total contribution at most \(2^{58}N^{-4}\) when its per-index quadrature/phase error is at most \(N^{-5}\). These error bounds, together with (7.6)--(7.7), leave a valid rounding margin for sufficiently large \(N\).
+
+This is a proved high-side index cutoff, not yet a complete high-side bit-complexity theorem: the actual quadrature/phase oracle must still be charged at polylogarithmic cost per retained index. The current FsQuadOracle states the per-index accuracy interface, while the Quad modules are the intended implementation.
+
+### 7.3 A conditional local-fallback theorem at the complementary scale
+
+The low-side correction in (7.2) is
+\[
+\mathcal C_{N,H}
+=\sum_{(s-L)^2<k<(s+L)^2}d(k)c_{s,L}(k).
+\tag{7.13}
+\]
+A direct factorization of all \(H+O(1)\) indices costs \(N^{2/5+o(1)}\), so it does not reach \(4/15\). The existing Sladkey fallback estimate can reach that exponent provided the active local frontier is cut off at the dual scale
+\[
+P_H:=\left\lceil\frac{N}{H^2}\right\rceil.
+\tag{7.14}
+\]
+
+Here is the precise conditional statement, with no hidden divisor-pair estimate.
+
+### Theorem 7.2 (prefix-antichain fallback cost)
+
+Let \(S\) be a finite set of fallback nodes, represented by root/path pairs as in Chain.lean. Suppose:
+
+1. \(S\) is a prefix-antichain (AntiCh S);
+2. every root index is positive;
+3. every node satisfies the existing span-law hypotheses \(11\leq k<m^\star(N,F)+1\) and work \(\leq1+k\);
+4. every node satisfies the existing DL hypothesis \(cN^{1/3}<D(F)\), for some fixed \(c>0\);
+5. every active frontier node satisfies \(m(F)\leq P\), for an integer \(P\geq1\).
+
+Then
+\[
+\boxed{\displaystyle
+\sum_{x\in S}\operatorname{work}(x)
+\leq
+\frac{4.8}{c}\,N^{1/6}\sqrt P
+\left(1+\frac12\log P\right).
+}
+\tag{7.15}
+\]
+
+#### Proof
+
+For each \(x\in S\), UpperSL.node_bound gives
+\[
+\operatorname{work}(x)
+\leq
+\frac{1.2}{c}\,
+\frac{N^{1/6}}{\sqrt{m(F_x)}}.
+\]
+By Chain.spineIdx_injOn, the prefix-antichain condition makes the map \(x\mapsto\operatorname{spineIdx}(F_x)\) injective on \(S\). By Chain.spineIdx_m, the two coordinates of this index have product \(m(F_x)\); hence assumption 5 places its first coordinate in pairs(P). The index has one additional Boolean slot, so its image lies in pairs(P) × Bool. Summing the reciprocal-square-root weight over this image is bounded by
+\[
+2\sum_{(a,b)\in\operatorname{pairs}(P)}\frac1{\sqrt{ab}}
+\leq4\sqrt P\left(1+\frac12\log P\right),
+\]
+where the last inequality is UpperSL.sum_pairs_inv_sqrt_le. Multiplying by \(1.2N^{1/6}/c\) proves (7.15). \(\square\)
+
+At \(H=N^{2/5}\), \(P=P_H\asymp N^{1/5}\), so
+\[
+\boxed{\displaystyle
+\sum_{x\in S}\operatorname{work}(x)
+=O_c(N^{4/15}\log N).
+}
+\tag{7.16}
+\]
+This is the exact source of the \(4/15\) exponent: \(N^{1/6}\sqrt{N/H^2}=N^{1/6}N^{1/10}=N^{4/15}\).
+
+What Theorem 7.2 does not assume away: the five hypotheses must be established for the actual correction evaluator. In particular, the new paired/local recursion must prove that its fallback frontier is a prefix-antichain and that every frontier node routed to Sladkey has \(m(F)\leq P_H\). The current single-threshold WeightedRunCertificate does not establish this cutoff for the local correction.
+
+### 7.4 The exact remaining hybrid theorem
+
+Combining (7.2), (7.11), and (7.15), the intended \(4/15\) algorithm has the following rigorous cost decomposition:
+\[
+T(N)=T_{\rm dual}+T_{\rm local}+T_{\rm branch}
++T_{\rm moments}+T_{\rm rounding}.
+\]
+At \(H=N^{2/5}\), the established estimates are:
+\[
+T_{\rm dual\ indices}=N^{1/5+o(1)},\qquad
+T_{\rm fallback}=O(N^{4/15}\log N)
+\]
+conditional on the frontier assumptions of Theorem 7.2. To conclude \(T(N)=N^{4/15+o(1)}\), it remains to prove all of the following:
+
+1. Local frontier theorem: every non-negligible contribution to (7.13) is covered exactly by the proposed local recursion; its fallback leaves satisfy the prefix-antichain and \(m(F)\leq P_H\) hypotheses.
+2. General-weight recursion: evaluate the smooth coefficient \(c_{s,L}(H(u,v))\) on branch polygons and terminal strips. A concrete route is a piecewise polynomial/Chebyshev approximation in the normalized variable \((k-N)/H\), with degree \(O((\log N)^2)\); the corresponding polygon moments and row/column power sums must be evaluated in polylogarithmic work per node, with a total uniform error below the rounding margin.
+3. Tree overhead: bound branch, empty, and terminal-node bookkeeping by \(N^{4/15+o(1)}\), not merely the fallback leaf work.
+4. Dual oracle cost: implement the FsQuadOracle values and phases at polylogarithmic bit cost per retained \(m\leq M_H\), using the existing quadrature modules.
+5. Shared precision ledger: allocate the approximation error of the local weight, the dual quadrature error, the Hankel/K2 remainders, and the centre displacement so that the final real error is strictly below \(1/2\).
+
+The former Gaussian/Poisson route in §§1--2.5 remains a useful independent check, but it should not be used to evaluate the compact-bump local correction: doing so introduces the Bernoulli term (2.21), which is itself a root-half first Riesz mean. The compact-bump identity (7.2) keeps the local work as a short, exact correction window and is the correct interface for the Sladkey hybrid.
+
 ## 6. Conditional exponent implication and remaining gap
 
 The arithmetic balance is now explicit. With \(J\asymp N^{2/5}\) and \(P_*=N/J^2\asymp N^{1/5}\):
