@@ -61,6 +61,12 @@ theorem left_head_spine_hKA_cross_survival_wide
     intro j hj
     have h := hcurv (j + 1) (by omega)
     exact_mod_cast h
+    have hscale3500 : t / 3700 ≤ t / 3500 := by
+      calc
+        t / 3700 = t * (1 / 3700 : ℝ) := by ring
+        _ ≤ t * (1 / 3500 : ℝ) :=
+          mul_le_mul_of_nonneg_left (by norm_num) ht.le
+        _ = t / 3500 := by ring
   rcases hhead with hroot | ⟨P, L0, w0, hP, hPI, hpP, hqP, hDP⟩
   · obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t', hs1, ht', ht3',
       hst', hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hwr, hhr,
@@ -75,12 +81,6 @@ theorem left_head_spine_hKA_cross_survival_wide
       have hpEqR : ((A 0).F.p : ℝ) = ((A 1).F.p : ℝ) := by
         exact_mod_cast hpEq
       exact hpEqR.le.trans hp1t
-    have hscale3500 : t / 3700 ≤ t / 3500 := by
-      calc
-        t / 3700 = t * (1 / 3700 : ℝ) := by ring
-        _ ≤ t * (1 / 3500 : ℝ) :=
-          mul_le_mul_of_nonneg_left (by norm_num) ht.le
-        _ = t / 3500 := by ring
     have hrootp' : ((A 0).F.p : ℝ) ≤ t / 3700 := by
       exact hrootp
     have hrootp3500 : ((A 0).F.p : ℝ) ≤ t / 3500 :=
@@ -183,6 +183,12 @@ theorem right_head_spine_hKA_cross_survival_wide
     intro j hj
     have h := hcurv (j + 1) (by omega)
     exact_mod_cast h
+    have hscale3500 : t / 3700 ≤ t / 3500 := by
+      calc
+        t / 3700 = t * (1 / 3700 : ℝ) := by ring
+        _ ≤ t * (1 / 3500 : ℝ) :=
+          mul_le_mul_of_nonneg_left (by norm_num) ht.le
+        _ = t / 3500 := by ring
   rcases hhead with hroot | ⟨P, R0, w0, hP, hPI, hpP, hqP, hDP⟩
   · obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t', hs1, ht', ht3',
       hst', hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hwr, hhr,
@@ -191,12 +197,6 @@ theorem right_head_spine_hKA_cross_survival_wide
     have hFroot : (A 0).F = rootS s := by
       rw [hA0]
       rfl
-    have hscale3500 : t / 3700 ≤ t / 3500 := by
-      calc
-        t / 3700 = t * (1 / 3700 : ℝ) := by ring
-        _ ≤ t * (1 / 3500 : ℝ) :=
-          mul_le_mul_of_nonneg_left (by norm_num) ht.le
-        _ = t / 3500 := by ring
     have hrootq : ((A 0).F.q : ℝ) ≤ t / 3700 := by
       have hqEq : (A 0).F.q = (A 1).F.q := by
         exact (right_K_ge n A Sf 1 (by omega)).1.symm
