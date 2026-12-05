@@ -188,7 +188,7 @@ theorem weightedEvaluateDefault_correct_and_theta
       weightedEvaluateDefaultOperationCount n ∧
     weightedEvaluateDefaultOperationCount n ≤
       ((77 / 3 : ℝ) +
-        (7 / 6 * (9.6 / ((1 / 3700 : ℝ) * Real.sqrt 7))) + 8) *
+        (7 / 6 * (4.8 / ((1 / 3700 : ℝ) * Real.sqrt 7))) + 8) *
         (n : ℝ) ^ (1 / 3 : ℝ) * Real.log n) :=
   ⟨weightedEvaluateDefault_correct n (by omega),
     weightedEvaluateDefaultOperationCount_theta_rpow n hn⟩
