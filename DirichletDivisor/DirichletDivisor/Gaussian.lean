@@ -89,4 +89,39 @@ theorem gaussian_tent_integral_truncated (t a b : ℝ)
     _ = gaussianProfile t a - gaussianProfile t b
           + (b - a) * gaussianProfileD t b := by ring
 
+
+/-- The tent integral from zero to a finite cutoff. The piece before the tent
+starts contributes zero, so this is exactly the truncated transform above. -/
+theorem gaussian_tent_integral_zero_to_B (t a b : ℝ)
+    (ht : 0 < t) (ha : 0 ≤ a) (hab : a ≤ b) :
+    (∫ h in (0 : ℝ)..b, gaussianProfileDD t h * max (h - a) 0)
+      = gaussianProfile t a - gaussianProfile t b
+          + (b - a) * gaussianProfileD t b := by
+  have hint (c d : ℝ) :
+      IntervalIntegrable
+        (fun h : ℝ => gaussianProfileDD t h * max (h - a) 0) volume c d := by
+    exact ((continuous_gaussianProfileDD t).mul
+      ((continuous_id.sub continuous_const).max continuous_const)).intervalIntegrable _ _
+  have hfirst :
+      (∫ h in (0 : ℝ)..a, gaussianProfileDD t h * max (h - a) 0) = 0 := by
+    calc
+      (∫ h in (0 : ℝ)..a, gaussianProfileDD t h * max (h - a) 0)
+          = ∫ h in (0 : ℝ)..a, (0 : ℝ) := by
+              apply intervalIntegral.integral_congr
+              intro h hh
+              rw [Set.uIcc_of_le ha] at hh
+              rw [max_eq_right (by linarith [hh.2])]
+              ring
+      _ = 0 := by simp
+  have hsecond :
+      (∫ h in a..b, gaussianProfileDD t h * max (h - a) 0)
+        = ∫ h in a..b, gaussianProfileDD t h * (h - a) := by
+    apply intervalIntegral.integral_congr
+    intro h hh
+    rw [Set.uIcc_of_le hab] at hh
+    rw [max_eq_left (by linarith [hh.1])]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hint 0 a) (hint a b),
+    hfirst, hsecond]
+  simpa using gaussian_tent_integral_truncated t a b ht hab
+
 end DirichletDivisor
