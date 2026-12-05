@@ -172,7 +172,7 @@ theorem sladkey_total_theta_root_surv_hex_loop
           (rootLoopC1 n s) (rootLoopC2 n s))).work : ℝ)) ≤
       2 * (1 + (C : ℝ)) *
           ((1 / 2 : ℝ) * t * (1 + (Real.log (1 / 20000 : ℝ) + Real.log n / 3))) +
-        (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n := by
+        (7 / 6 * (4.8 / (c * Real.sqrt 7))) * t * Real.log n := by
   let X2 : ℕ → ℕ := rootLoopX2 n
   let Y2 : ℕ → ℕ := rootLoopY2 n
   let Y5 : ℕ → ℕ := rootLoopY5 n
