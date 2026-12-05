@@ -124,12 +124,16 @@ On each side the positive-part term is affine or zero; the remaining term is a t
 
 ## 4. Uniform piecewise Gevrey approximation
 
-Use the parameter choice
+Use an integer window width
+\[
+H=\lfloor N^{2/5}\rfloor,\qquad H\asymp N^{2/5},
+\]
+and the parameter choice
 \[
 L=\frac{H}{4\sqrt N},\qquad
-s^2=N-L^2\sigma,\qquad 0\le\sigma\le1,
-\qquad H=N^{2/5}.
+s^2=N-L^2\sigma,\qquad 0\le\sigma\le1.
 \]
+Taking (H) integer is useful: the rational polynomial in (z=(k-N)/H) then becomes a rational polynomial in the integer product (k), as required by Theorem 2.1. Rounding (N^{2/5}) to an integer does not change any exponent.
 Set
 \[
 Z(u)=\frac{(s+Lu)^2-N}{H}.
