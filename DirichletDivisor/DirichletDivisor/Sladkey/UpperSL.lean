@@ -323,10 +323,10 @@ theorem fallback_sum_bound (S : Finset (ℕ × List Bool)) (hS : AntiCh S)
   calc ∑ x ∈ S, (work x : ℝ) ≤ C * (4 * Real.sqrt (Nn : ℝ) * (1 + Real.log Nn / 2)) := step1
     _ = (4.8 / c) * (Real.sqrt t * Real.sqrt (Nn : ℝ)) * (1 + Real.log Nn / 2) := by
         rw [hC]; ring
-    _ ≤ (9.6 / c) * (t / Real.sqrt 7) * (1 + Real.log Nn / 2) := by
+    _ ≤ (4.8 / c) * (t / Real.sqrt 7) * (1 + Real.log Nn / 2) := by
         apply mul_le_mul_of_nonneg_right _ hL0
         exact mul_le_mul_of_nonneg_left hAB (by positivity)
-    _ ≤ (9.6 / c) * (t / Real.sqrt 7) * (1 + Real.log n / 6) := by
+    _ ≤ (4.8 / c) * (t / Real.sqrt 7) * (1 + Real.log n / 6) := by
         apply mul_le_mul_of_nonneg_left hL (by positivity)
     _ = 4.8 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
         field_simp
