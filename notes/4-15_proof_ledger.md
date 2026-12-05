@@ -310,7 +310,7 @@ where the error satisfies
 \leq
 3T(N,J)
 +A^2\frac{J^2}{2W}e^{-\pi^2W^2/J^2}
-+E_-(N,J).
++2E_-(N,J).
 }
 \tag{2.17}
 \]
@@ -437,6 +437,44 @@ Because the summand vanishes when \(xy=N\),
 =\sum_{\substack{1\leq x\leq A\\xy\leq N-1}}(N-xy),
 \]
 which is the \(x\leq A\) partial region of the first Riesz mean at parameter \(N-1\).
+
+The cutoff \(A=\lfloor\sqrt{N+W}\rfloor\) is only one integer beyond the natural root cutoff in the relevant parameter range. Put
+\[
+s_0=\lfloor\sqrt{N-1}\rfloor.
+\]
+If
+\[
+W<2\sqrt{N-1},
+\tag{2.26}
+\]
+then
+\[
+s_0\leq A\leq s_0+1.
+\tag{2.27}
+\]
+Indeed \(N+W>N-1\), while
+\[
+N+W<(\sqrt{N-1}+1)^2
+\]
+is exactly the hypothesis \(W<2\sqrt{N-1}\). For \(J=N^{2/5}\) and \(W=\lceil2J\sqrt{\log N}\rceil\), (2.26) holds for all sufficiently large \(N\), since \(W/\sqrt N\to0\).
+
+Define the standard root-half first Riesz mean
+\[
+\mathcal R_{\rm half}(N-1)
+=\sum_{x=1}^{s_0}\sum_{y=1}^{\lfloor(N-1)/x\rfloor}(N-xy).
+\]
+Since the term with \(xy=N\) is zero,
+\[
+\boxed{\displaystyle
+\mathcal R_A(N)=\mathcal R_{\rm half}(N-1)
++\mathbf 1_{A=s_0+1}\,
+\left(Nq_A-\frac{Aq_A(q_A+1)}2\right),
+\quad
+q_A=\left\lfloor\frac{N-1}{A}\right\rfloor.
+}
+\tag{2.27a}
+\]
+The first term is exactly the existing root-half target defined in Sladkey/WeightedTarget.lean; its full-target reflection is already proved there. The extra column has a closed-form \(O(1)\)-arithmetic evaluation. Thus the Bernoulli component is not a new partial-region algorithm: it is the existing root-half first Riesz mean plus at most one explicit column.
 
 **Algorithmic implication.** The algebraic Fourier component need not be treated as a new Weyl-sum problem if it can be charged to the low-side evaluator: it is an elementary harmonic term plus \(2\pi^2\mathcal R_A(N)\). The identity does not by itself improve the complexity of \(\mathcal R_A(N)\); the required result is a paired/partial Sladkey bound for this truncated region, or an exact cancellation of \(\mathcal R_A(N)\) with the baseline term in the paired decomposition. It does, however, identify the exact object that must be accounted for and removes ambiguity about what the reciprocal Weyl sum represents.
 
