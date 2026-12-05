@@ -13,12 +13,18 @@ All arithmetic is exact Python integer arithmetic.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import exp, isqrt, log, log1p
+from math import exp, isqrt, log
 from time import monotonic
 from typing import Tuple
 import sys
 
 Moment = Tuple[int, int, int, int, int, int]  # 1,u,v,u^2,uv,v^2
+
+# One completed run on the owner's machine at the combined theorem cutoff.
+# Runtime estimates scale this anchor using n^(1/3) * log(n).  It is a
+# practical machine-specific estimate, not a certified wall-clock bound.
+ETA_REFERENCE_N = 2574058936913766310464
+ETA_REFERENCE_SECONDS = 300.2
 
 
 def ceil_cuberoot(n: int) -> int:
@@ -140,6 +146,8 @@ class WeightedSladkey:
         progress: bool = False,
         progress_interval: float = 10.0,
         progress_run: str | None = None,
+        eta_reference_n: int = ETA_REFERENCE_N,
+        eta_reference_seconds: float = ETA_REFERENCE_SECONDS,
     ):
         if not isinstance(n, int) or n < 0:
             raise ValueError("n must be a nonnegative integer")
@@ -152,143 +160,84 @@ class WeightedSladkey:
         self.C2 = C2
         self.progress = progress
         self.progress_interval = progress_interval
+        if eta_reference_n <= 1 or eta_reference_seconds <= 0:
+            raise ValueError("ETA calibration must use n > 1 and positive seconds")
         self.progress_run = progress_run
+        self.eta_reference_n = eta_reference_n
+        self.eta_reference_seconds = eta_reference_seconds
         self._started_at = monotonic()
         self._last_progress_at = self._started_at
         self._progress_total_top_regions = 0
-        # Progress snapshots support a short-window throughput report and a
-        # log-linear trend ETA.  The latter is much better than dividing all
-        # remaining roots by the average rate since startup: SR region costs
-        # fall sharply as a1 increases.
-        self._progress_prev_elapsed = 0.0
-        self._progress_prev_regions = 0
-        self._progress_prev_nodes = 0
-        self._progress_rate_samples: list[tuple[float, float]] = []
         self._progress_active_a1: int | None = None
         self._progress_active_region: tuple[int, int] | None = None
         self.stats = Stats()
 
     @staticmethod
     def _format_duration(seconds: float) -> str:
-        if seconds >= 86400:
-            return f"{seconds / 86400:.1f}d"
+        seconds = max(0, int(round(seconds)))
         if seconds >= 3600:
-            return f"{seconds / 3600:.1f}h"
+            hours, rem = divmod(seconds, 3600)
+            minutes = rem // 60
+            return f"{hours}h{minutes:02d}m"
         if seconds >= 60:
-            return f"{seconds / 60:.1f}m"
-        return f"{seconds:.0f}s"
+            minutes, rem = divmod(seconds, 60)
+            return f"{minutes}m{rem:02d}s"
+        return f"{seconds}s"
 
-    def _progress_eta(self, elapsed: float, remaining: int) -> str:
-        """Estimate the tail from the recent growth trend in root throughput.
+    @staticmethod
+    def _compact_count(value: int) -> str:
+        if value >= 1_000_000_000:
+            return f"{value / 1_000_000_000:.2f}b"
+        if value >= 1_000_000:
+            return f"{value / 1_000_000:.2f}m"
+        if value >= 10_000:
+            return f"{value / 1_000:.1f}k"
+        return f"{value:,}"
 
-        Top-level roots are not equal-cost: the earliest roots can have huge
-        SR trees, while later roots are often one-node terminal calls.  Fit
-        log(roots/second) over the last six reporting windows and integrate
-        that fitted exponential rate.  This is a local trend estimate, not
-        a theorem or a guaranteed bound.
-        """
-        samples = self._progress_rate_samples[-6:]
-        if remaining <= 0:
-            return "ETA~0s"
-        if len(samples) < 6 or self.stats.top_regions < 100:
-            return "ETA=calibrating"
-
-        xs = [sample[0] for sample in samples]
-        ys = [log(sample[1]) for sample in samples]
-        xbar = sum(xs) / len(xs)
-        ybar = sum(ys) / len(ys)
-        variance = sum((x - xbar) ** 2 for x in xs)
-        if variance <= 0:
-            return "ETA=calibrating"
-        slope = sum((x - xbar) * (y - ybar)
-                    for x, y in zip(xs, ys)) / variance
-        fitted_log_rate = ybar + slope * (elapsed - xbar)
-        # Avoid exp overflow if a pathological short window is observed.
-        if fitted_log_rate > 700:
-            return "ETA=unstable"
-        fitted_rate = exp(fitted_log_rate)
-        if fitted_rate <= 0:
-            return "ETA=calibrating"
-
-        if slope > 0.002:
-            eta_seconds = log1p(slope * remaining / fitted_rate) / slope
-            model = "trend"
-        else:
-            eta_seconds = remaining / fitted_rate
-            model = "flat"
-        if eta_seconds < 0 or eta_seconds == float("inf"):
-            return "ETA=unstable"
-        return f"ETA~{self._format_duration(eta_seconds)} ({model})"
+    def _estimated_total_seconds(self) -> float:
+        """Scale the measured machine-specific anchor by n^(1/3) log(n)."""
+        if self.n <= 1:
+            return 0.0
+        log_n = log(self.n)
+        log_ref = log(self.eta_reference_n)
+        # (n / Nref)^(1/3) * log(n) / log(Nref), evaluated in logs.
+        log_scale = (log_n - log_ref) / 3 + log(log_n / log_ref)
+        try:
+            return self.eta_reference_seconds * exp(log_scale)
+        except OverflowError:
+            return float("inf")
 
     def _maybe_report_progress(self, stage: str, *, force: bool = False) -> None:
-        """Emit a throttled heartbeat to stderr without contaminating JSON stdout."""
+        """Print a short, single-line ETA heartbeat to stderr."""
         if not self.progress:
             return
         now = monotonic()
         if not force and now - self._last_progress_at < self.progress_interval:
             return
+
         elapsed = now - self._started_at
         total = self._progress_total_top_regions
-        roots_done = self.stats.top_regions
-        remaining = max(0, total - roots_done)
-
-        # Record each reporting window.  Keep positive-completion windows for
-        # the trend fit; still use all windows for the displayed local deltas.
-        window_seconds = max(0.0, elapsed - self._progress_prev_elapsed)
-        window_regions = roots_done - self._progress_prev_regions
-        window_nodes = self.stats.sr_nodes - self._progress_prev_nodes
-        if window_seconds >= 2.0 and window_regions > 0:
-            midpoint = self._progress_prev_elapsed + window_seconds / 2
-            self._progress_rate_samples.append(
-                (midpoint, window_regions / window_seconds)
-            )
-            if len(self._progress_rate_samples) > 12:
-                self._progress_rate_samples.pop(0)
-        self._progress_prev_elapsed = elapsed
-        self._progress_prev_regions = roots_done
-        self._progress_prev_nodes = self.stats.sr_nodes
-
-        if total:
-            roots = f"{roots_done:,}/{total:,}"
-            eta_text = self._progress_eta(elapsed, remaining)
-            remaining_text = f"remaining={remaining:,}"
-        else:
-            roots = f"{roots_done:,}"
-            eta_text = "ETA=n/a"
-            remaining_text = ""
-
-        region_rate = (
-            window_regions / window_seconds if window_seconds > 0 else 0.0
+        eta = max(0.0, self._estimated_total_seconds() - elapsed)
+        roots = (
+            f"{self._compact_count(self.stats.top_regions)}/"
+            f"{self._compact_count(total)}"
+            if total else self._compact_count(self.stats.top_regions)
         )
-        node_rate = window_nodes / window_seconds if window_seconds > 0 else 0.0
-        nodes_per_region = (
-            window_nodes / window_regions if window_regions > 0 else None
-        )
-        work_text = (
-            f"window={window_seconds:.1f}s "
-            f"new_regions={window_regions:,} ({region_rate:,.1f}/s) "
-            f"new_sr_nodes={window_nodes:,} ({node_rate:,.0f}/s)"
-        )
-        if nodes_per_region is not None:
-            work_text += f" nodes/region={nodes_per_region:.2f}"
-
-        active_text = ""
-        if self._progress_active_a1 is not None:
-            active_w, active_h = self._progress_active_region or (0, 0)
-            active_text = (
-                f" active_a1={self._progress_active_a1:,}"
-                f" active_wh={active_w:,}x{active_h:,}"
-            )
-        run_text = f" run={self.progress_run}" if self.progress_run else ""
+        stages = {
+            "initialization": "init",
+            "finished S1 scan": "S1",
+            "initial S1 scan": "S1",
+            "inside SR recursion": "SR",
+            "top-level regions": "SR",
+            "final S3 scan": "S3",
+            "finished S3 scan": "S3",
+            "finished half-region": "done",
+        }
+        short_stage = stages.get(stage, stage[:5])
         print(
-            f"[weighted-sladkey]{run_text} elapsed={elapsed:.1f}s stage={stage} "
-            f"top_regions={roots} {remaining_text} {eta_text} {work_text} "
-            f"sr_nodes={self.stats.sr_nodes:,} "
-            f"one_node_roots={self.stats.top_regions_one_sr_node:,} "
-            f"last_root_nodes={self.stats.last_top_region_sr_nodes:,}"
-            f"{active_text} fallbacks={self.stats.axis_fallbacks:,} "
-            f"fallback_axis_work={self.stats.fallback_axis_work:,} "
-            f"max_depth={self.stats.max_depth}",
+            f"[sladkey] {short_stage} | {self._format_duration(elapsed)} "
+            f"elapsed | ETA {self._format_duration(eta)} | "
+            f"{roots} roots | {self._compact_count(self.stats.sr_nodes)} nodes",
             file=sys.stderr,
             flush=True,
         )
@@ -626,11 +575,6 @@ class WeightedSladkey:
                 raise ArithmeticError(
                     f"negative top-level region: n={n}, a1={a1}, a2={a2}, "
                     f"w={w}, h={h}, x2={x2}, x5={x5}")
-            # Keep the outer SR root geometry visible while its recursive
-            # stack is running; child-node dimensions are not a useful ETA
-            # proxy for the remaining top-level regions.
-            self._progress_active_a1 = a1
-            self._progress_active_region = (w, h)
             nodes_before = self.stats.sr_nodes
             total += self.SR(w, h, a1, 1, c5, a2, 1, c2)
             root_nodes = self.stats.sr_nodes - nodes_before
@@ -643,8 +587,6 @@ class WeightedSladkey:
             if root_nodes <= 10:
                 self.stats.top_regions_le_10_sr_nodes += 1
             self.stats.top_regions += 1
-            self._progress_active_a1 = None
-            self._progress_active_region = None
             if self.stats.top_regions % 1024 == 0:
                 self._maybe_report_progress("top-level regions")
 
@@ -788,6 +730,15 @@ if __name__ == "__main__":
         "--progress-interval", type=float, default=10.0,
         help="Minimum seconds between progress messages (default: 10).",
     )
+    parser.add_argument(
+        "--eta-reference-seconds", type=float, default=ETA_REFERENCE_SECONDS,
+        help=("Measured seconds at --eta-reference-n; default is 300.2s from "
+              "the owner's machine at the combined theorem cutoff."),
+    )
+    parser.add_argument(
+        "--eta-reference-n", type=int, default=ETA_REFERENCE_N,
+        help="Input size for --eta-reference-seconds (default: combined cutoff).",
+    )
     args = parser.parse_args()
     if args.selftest:
         selftest(args.max_n)
@@ -797,6 +748,8 @@ if __name__ == "__main__":
             parser.error("--repeat must be at least 1")
         if args.progress_interval <= 0:
             parser.error("--progress-interval must be positive")
+        if args.eta_reference_n <= 1 or args.eta_reference_seconds <= 0:
+            parser.error("ETA reference n must exceed 1 and reference seconds must be positive")
         progress = args.progress if args.progress is not None else args.n >= 10**12
 
         if args.repeat > 1 and args.n >= 10**12:
@@ -826,6 +779,8 @@ if __name__ == "__main__":
                 args.n, C1=args.C1, C2=args.C2,
                 progress=progress, progress_interval=args.progress_interval,
                 progress_run=run_label,
+                eta_reference_n=args.eta_reference_n,
+                eta_reference_seconds=args.eta_reference_seconds,
             )
             trial_value = trial.evaluate()
             run_elapsed = perf_counter() - start
