@@ -188,8 +188,14 @@ At the correctness cutoff, compare the Python Sladkey translation with the indep
 square-root/Hoying formula. The reference loop has only about 3,263 iterations:
 
 ```bash
-python3 cuberoot/weighted_sladkey.py --n 10648000 --repeat 3 --reference
+python3 cuberoot/weighted_sladkey.py --n 10648000 --repeat 1 --reference
 ```
+
+`--repeat k` runs the complete Sladkey evaluator from scratch k times and reports
+min/median/max timing. It also checks that repeated outputs agree, but that is only a
+determinism check—not independent correctness verification. The optional `--reference`
+runs the separate exact square-root formula once after the Sladkey run(s). Repetition is
+useful only when measuring timing variation; it is unnecessary for a correctness check.
 
 At the much larger operation-count threshold, benchmark Sladkey alone; do not pass `--reference`.
 The exact square-root reference would require about 50.7 billion iterations there:
@@ -198,8 +204,11 @@ The exact square-root reference would require about 50.7 billion iterations ther
 python3 cuberoot/weighted_sladkey.py --n 2574058936913766310464 --repeat 1 --json > n-speed-benchmark.json
 ```
 
-The CLI automatically reports progress to stderr for large runs. The JSON stores the exact result
-as a decimal string and includes min/median/max elapsed time and structural statistics.
+The CLI automatically reports progress to stderr for large runs. Heartbeats include recent
+top-level-region and SR-node throughput, the active root dimensions, the count of one-node roots,
+and a short-window trend ETA (rather than a misleading all-time-average ETA). The JSON stores
+the exact result as a decimal string and includes min/median/max elapsed time and structural statistics.
+For the large benchmark, keep `--repeat 1` unless timing variability itself is the subject of the experiment.
 
 Interpretation: the Lean correctness theorem proves the Lean evaluator's result. The small/medium
 Python reference comparison tests the separate Python translation empirically; it is not a formal
