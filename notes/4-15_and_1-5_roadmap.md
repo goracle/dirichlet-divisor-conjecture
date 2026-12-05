@@ -391,7 +391,7 @@ For the \(4/15\) target, the stronger antichain compression is not required if o
 
 ## 5. Work package D: high-product Gaussian/Fourier dual
 
-The high-product side should use Poisson summation and a B-process on the reciprocal phase, while preserving the exact finite-node clipping from B.
+The high-product side should first be checked against the global product-only correction \(\mathcal P_J(N)=\sum_{x,y\geq1}\Psi_J(N-xy)\). If the paired Riesz identity gives this correction exactly (up to an explicitly controlled remainder), the root-half hyperbola reduction in §2.3 of the [proof ledger](4-15_proof_ledger.md) bypasses finite Farey-cell clipping and converts the positive \(y\)-sums to complete integer lines. If the actual correction retains node-dependent boundaries, the finite-node formulas from B remain necessary.
 
 For the correction kernel \(\Psi_J\) used in the paired-window derivation, fix the Fourier convention
 \[
@@ -414,53 +414,44 @@ with continuous zero-frequency value
 \[
 \widehat{\Psi_J}(0)=-\frac{J^2}{2}.
 \]
-The exact definition and normalization of \(\Psi_J\) must be placed next to this identity in the eventual proof. In particular, the two summands
+The explicit definition
 \[
-\frac{e^{-J^2\xi^2}}{2\xi^2}
-\quad\text{and}\quad
--\frac1{2\xi^2}
+\Psi_J(s)=\pi^2|s|\operatorname{erfc}\!\left(\frac{\pi|s|}{J}\right)
+-J\sqrt\pi\,e^{-\pi^2s^2/J^2}
 \]
-are singular separately at \(\xi=0\); only their difference has the stated finite zero mode. The algebraic/position-side component represented by the second term must not be discarded.
+and the complete proof of the transform, including \(\xi=0\), are now in §2.1 of the [proof ledger](4-15_proof_ledger.md). In particular, the two summands
 
-### 5.1 Candidate mode count
+### 5.1 What is now proved about the Fourier-side count
 
-On a dyadic product-coordinate block \(x\asymp X\), Poisson summation in the other coordinate is expected to leave Gaussian-damped modes
-\[
-k\lesssim \frac XJ.
-\]
-The reciprocal phase has the form
-\[
-e\!\left(\frac{kN}{x}\right).
-\]
-Its derivative varies on a scale
-\[
-\frac{kN}{X^2}.
-\]
-If the B-process can be implemented with \(O(kN/X^2)\) relevant dual frequencies for each \(k\), then the total per dyadic block is
-\[
-\sum_{k\lesssim X/J}\frac{kN}{X^2}
-\ll \frac{N}{J^2}.
-\]
-Summing over \(O(\log N)\) dyadic blocks gives
-\[
-\boxed{T_{\rm high}\ll (N/J^2)\operatorname{polylog}N.}
-\]
+For the product-only kernel \(\mathcal P_J(N)\), §2.3 of the [proof ledger](4-15_proof_ledger.md) proves the complete-line reduction with an explicit tail error. It also proves that the global root-half cutoff has \(x\leq A=\lfloor\sqrt{N+W}\rfloor\), so \(X\ll\sqrt N\) on every dyadic block. The kernel transform splits exactly into:
+- the zero mode \(-J^2/(2x)\);
+- the undamped Bernoulli term \(-\pi^2xB_2(\{N/x\})\);
+- the Gaussian-damped modes \(x e^{-J^2k^2/x^2}e(-kN/x)/(2k^2)\).
 
-This count is the central high-side conjecture, not a completed B-process estimate. There is, however, a useful correction to the earlier (O(1))-per-mode concern. The full product-pair target is symmetric, and the existing root-half reflection in `Sladkey/WeightedTarget.lean` permits a global restriction to the smaller factor. After truncating the product range at (N+Wleq2N), this gives (X\leq\sqrt{2N}). Under (J\asymp N^{2/5}), the baseline term from an (O(1+kN/X^2)) per-mode estimate sums to at most (O(N^{1/10}\sqrt{\log N})) per dyadic shell, which is below (N^{1/5}\operatorname{polylog}N). The detailed arithmetic is in §1 of the [proof ledger](4-15_proof_ledger.md).
+The Gaussian tail can be cut off at \(K_X\asymp (X/J)\sqrt{\log N}\) with an arbitrarily large fixed negative-power error. For each retained positive mode \(k\), the stationary dual integers for phase \(kN/x-\ell x\) lie in an interval of length \(3kN/(4X^2)\). Thus, after summing over modes and dyadic blocks, the **number of stationary Gaussian dual terms** is
+\[
+O\!\left(N^{1/5}(\log N)^2\right)
+\]
+when \(J=N^{2/5}\). This is a proved frequency count for the product-kernel formula, not yet a bound on the cost of evaluating every transformed integral.
 
-The unresolved high-side obligations are more specific: prove the uniform B-process estimate for the actual finite-cell amplitude, control all endpoint and incomplete-cell terms, and retain and evaluate the algebraic component (-1/(2\xi^2)) (whose complete-line form is the Bernoulli term (2.7) of the proof ledger). The symmetry argument is global; it still has to be connected to the actual Farey-cell partition before it can be used inside that evaluator.
+The Gaussian cutoff and the small-\(x\) negligible range are accounted for in §2.5 of the proof ledger. The undamped algebraic term is exactly
+\[
+-\frac12\sum_{a\ne0}\frac1{a^2}W_a(N;A),
+\qquad
+W_a(N;A)=\sum_{x\leq A}x\,e(-aN/x).
+\]
+This weighted reciprocal Weyl sum has no Gaussian mode cutoff. Its cancellation, reciprocity transform, or exact fast evaluator is now the principal arithmetic question.
+
+The remaining high-side obligations are: (i) prove that the actual paired Riesz correction equals \(\mathcal P_J(N)\) plus a separately bounded remainder; (ii) evaluate the algebraic reciprocal-Weyl term within the available budget or prove that it cancels against another exact term in the paired decomposition; and (iii) give a uniform B-process theorem for the Gaussian modes, including nonstationary tails, stationary-phase remainders, and certified per-integral evaluation.
 
 ### 5.2 Required analytic and algorithmic lemmas
 
-1. Define \(\Psi_J\) explicitly and prove its second-derivative identity and Fourier transform, including \(\xi=0\).
-2. Split the Gaussian-damped spectral component from the non-Gaussian algebraic component, retaining the latter in a position-side formula.
-3. Apply Poisson summation on a finite Farey cell with the exact \(L(x),U(x)\) clipping from B.
-4. Prove uniform estimates for the transformed amplitude, including the cell endpoints.
-5. Carry out the B-process for \(e(kN/x)\), recording stationary points, nonstationary ranges, endpoint terms, and the number of dual frequencies.
-6. Resolve the low-frequency regime \(kN/X^2\lesssim1\) without a per-\(k\) constant cost that destroys the target.
-7. Sum the frequency count over \(k\) and dyadic \(X\), proving the global \(N/J^2\) bound.
-8. Prove that the finite Farey-cell boundary terms and any incomplete cells contribute at most the same target cost.
-9. Use the existing Fourier/Chebyshev/quadrature infrastructure to evaluate the resulting smooth amplitudes with a rigorous total error budget.
+1. Prove the exact identity between the paired Riesz correction and \(\mathcal P_J(N)\), including every discrete endpoint and any residual term.
+2. Resolve the algebraic Bernoulli component, equivalently the weighted reciprocal Weyl sum \(\sum_{a\ne0}a^{-2}W_a(N;A)\), by a reciprocity formula, an exact compressed evaluator, or a proved cancellation with another term.
+3. Prove a uniform weighted B-process for the Gaussian modes, including amplitude derivatives, stationary-phase remainders, and nonstationary tails.
+4. Sum its operation count over the retained \(k\) and dyadic \(X\), using the \(O(N^{1/5}\log^2N)\) stationary-frequency count already proved.
+5. Use the existing Fourier/Chebyshev/quadrature infrastructure to evaluate transformed amplitudes with a rigorous total error and bit-cost ledger.
+6. If the paired correction is not globally product-only, return to the exact finite-cell endpoints \(L(x),U(x)\) from B and prove the clipping corrections separately.
 
 **Deliverable D:** an end-to-end high-side theorem with a proved \((N/J^2)\operatorname{polylog}N\) operation bound, including low modes and all endpoint contributions.
 
