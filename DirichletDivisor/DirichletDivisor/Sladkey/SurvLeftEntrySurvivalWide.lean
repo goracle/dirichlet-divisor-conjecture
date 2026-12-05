@@ -44,8 +44,9 @@ private theorem left_root_entry_bounds_survival_wide
   have hA0 : A 0 = mkRoot s wr h c1 c2 := hN
   have hF0r : (A 0).F = rootS s := by rw [hA0]; rfl
   obtain ⟨hI0, hp0, _hq0, _hw0, hh0⟩ := hStart
+  have hc3500 : c ≤ 1 / 3500 := le_trans hc (by norm_num)
   have hroot := dl_left_root_spine_hKA_survival_wide
-    n hn s hs1 A Sf hF0r t c ht ht4000 ht3 hc0 hc
+    n hn s hs1 A Sf hF0r t c ht ht4000 ht3 hc0 hc3500
     hpqEnd hmEnd hDEnd
   have he0 : eps1 n (A 0) ≤ 5 := by
     rw [hA0]
@@ -96,7 +97,7 @@ private theorem left_parent_entry_bounds_survival_wide
     (hDEnd : ((A (m + 1)).F.D : ℝ) ≤ 9 * c * t) :
     LeftEntryBoundsSurvivalWide n A m := by
   have hcurv := dl_left_spine_curvature_of_endpoint_survival_wide
-    n A Sf t c ht ht3 hc0 hc hmEnd hDEnd
+    n A Sf t c ht ht3 hc0 hc3500 hmEnd hDEnd
   have hFA0 := (step_branch_F n C P L0 (A 0) w0 hP).2
   have hDPle : P.F.D ≤ (A 0).F.D := by
     rw [hFA0]
@@ -108,7 +109,7 @@ private theorem left_parent_entry_bounds_survival_wide
   have hDParent : (P.F.D : ℝ) ≤ 9 * c * t :=
     hDPleR.trans hDA0
   have hDPcube := dl_small_D_cube_strict_survival_wide
-    n t c P.F.D ht ht3 hc0 hc hDParent
+    n t c P.F.D ht ht3 hc0 hc3500 hDParent
   have hDPnat : 0 < P.F.D := lt_trans hpP P.F.p_lt_D
   have hDPpos : (0 : ℝ) < P.F.D := by exact_mod_cast hDPnat
   have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
@@ -122,7 +123,7 @@ private theorem left_parent_entry_bounds_survival_wide
       w0 (w 0) hP hPI hpP hkP hs0 hh0
   have hKA := dl_left_spine_hKA_of_two_generation_entry_survival_wide
     n hn C P L0 (A 0) (Rr 0) w0 (w 0)
-    (fun j => A (j + 1)) S hP hs0 hDP hqP t c ht ht3 hc0 hc
+    (fun j => A (j + 1)) S hP hs0 hDP hqP t c ht ht3 hc0 hc3500
     hpqEnd hmEnd hDEnd
   exact ⟨he, hg, hKA.1, hKA.2⟩
 
