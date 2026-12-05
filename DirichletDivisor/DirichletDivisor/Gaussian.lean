@@ -124,4 +124,64 @@ theorem gaussian_tent_integral_zero_to_B (t a b : ℝ)
     hfirst, hsecond]
   simpa using gaussian_tent_integral_truncated t a b ht hab
 
+
+/-- Integrating the Gaussian curvature against the symmetric second difference
+of the first Riesz mean produces the finite Gaussian divisor sum, with the
+exact endpoint correction at the cutoff B. The floor hypotheses ensure that
+the same finite divisor sum represents R at every point of the interval. -/
+theorem gaussian_R_second_difference_integral (t x b : ℝ) (K : ℕ)
+    (ht : 0 < t) (hb : 0 ≤ b)
+    (hdom : ∀ h ∈ Set.Icc (0 : ℝ) b,
+      ⌊x + h⌋₊ ≤ K ∧ ⌊x⌋₊ ≤ K ∧ ⌊x - h⌋₊ ≤ K)
+    (hdist : ∀ k ∈ Icc 1 K, |x - (k : ℝ)| ≤ b) :
+    (∫ h in (0 : ℝ)..b,
+        gaussianProfileDD t h * (R (x + h) - 2 * R x + R (x - h)))
+      = ∑ k ∈ Icc 1 K, (d k : ℝ) *
+          (gaussianProfile t |x - (k : ℝ)| - gaussianProfile t b
+            + (b - |x - (k : ℝ)|) * gaussianProfileD t b) := by
+  have hpoint :
+      ∀ h ∈ Set.uIcc (0 : ℝ) b,
+        gaussianProfileDD t h * (R (x + h) - 2 * R x + R (x - h))
+          = ∑ k ∈ Icc 1 K,
+              (d k : ℝ) *
+                (gaussianProfileDD t h * max (h - |x - (k : ℝ)|) 0) := by
+    intro h hh
+    rw [Set.uIcc_of_le hb] at hh
+    obtain ⟨hplus, hcenter, hminus⟩ := hdom h hh
+    rw [R_second_difference x h hh.1 K hplus hcenter hminus,
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl ?_
+    intro k hk
+    ring
+  have hcongr :
+      (∫ h in (0 : ℝ)..b,
+          gaussianProfileDD t h * (R (x + h) - 2 * R x + R (x - h)))
+        = ∫ h in (0 : ℝ)..b,
+            ∑ k ∈ Icc 1 K,
+              (d k : ℝ) *
+                (gaussianProfileDD t h * max (h - |x - (k : ℝ)|) 0) := by
+    apply intervalIntegral.integral_congr
+    exact hpoint
+  have hcont (k : ℕ) :
+      Continuous (fun h : ℝ =>
+        (d k : ℝ) *
+          (gaussianProfileDD t h * max (h - |x - (k : ℝ)|) 0)) := by
+    exact continuous_const.mul
+      ((continuous_gaussianProfileDD t).mul
+        ((continuous_id.sub continuous_const).max continuous_const))
+  have hint : ∀ k ∈ Icc 1 K,
+      IntervalIntegrable
+        (fun h : ℝ =>
+          (d k : ℝ) *
+            (gaussianProfileDD t h * max (h - |x - (k : ℝ)|) 0))
+        volume 0 b := by
+    intro k hk
+    exact (hcont k).intervalIntegrable _ _
+  rw [hcongr, intervalIntegral.integral_finsetSum hint]
+  refine Finset.sum_congr rfl ?_
+  intro k hk
+  rw [intervalIntegral.integral_const_mul]
+  rw [gaussian_tent_integral_zero_to_B t |x - (k : ℝ)| b ht
+    (abs_nonneg _) (hdist k hk)]
+
 end DirichletDivisor
