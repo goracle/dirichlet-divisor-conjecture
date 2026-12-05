@@ -53,7 +53,7 @@ theorem sladkey_total_work_upper_root_wide
       ((run n C F (mkRoot s (W s) (H s) (C1 s) (C2 s))).work : ℝ)) ≤
       2 * (1 + (C : ℝ)) *
         ((1 / 2 : ℝ) * t * (1 + (Real.log c' + Real.log n / 3))) +
-        (7 / 6 * (9.6 / (c * Real.sqrt 7))) * t * Real.log n := by
+        (7 / 6 * (4.8 / (c * Real.sqrt 7))) * t * Real.log n := by
   have hn0 : 0 < n := by omega
   have hst : ∀ s ∈ rs0, (s : ℝ) + 1 ≤ t / 10 := by
     intro s hs
@@ -114,7 +114,7 @@ theorem sladkey_total_work_upper_root_wide
     intro s hs
     exact (Finset.mem_Icc.mp (hrs (Finset.mem_filter.mp hs).1)).1
 
-  let U : ℝ := 9.6 / (c * Real.sqrt 7)
+  let U : ℝ := 4.8 / (c * Real.sqrt 7)
   have hU : 0 ≤ U := by positivity
   have hfbRaw :
       (∑ s ∈ posRoots W H rs0,
