@@ -61,12 +61,12 @@ theorem left_head_spine_hKA_cross_survival_wide
     intro j hj
     have h := hcurv (j + 1) (by omega)
     exact_mod_cast h
-    have hscale3500 : t / 3700 ≤ t / 3500 := by
-      calc
-        t / 3700 = t * (1 / 3700 : ℝ) := by ring
-        _ ≤ t * (1 / 3500 : ℝ) :=
-          mul_le_mul_of_nonneg_left (by norm_num) ht.le
-        _ = t / 3500 := by ring
+  have hscale3500 : t / 3700 ≤ t / 3500 := by
+    calc
+      t / 3700 = t * (1 / 3700 : ℝ) := by ring
+      _ ≤ t * (1 / 3500 : ℝ) :=
+        mul_le_mul_of_nonneg_left (by norm_num) ht.le
+      _ = t / 3500 := by ring
   rcases hhead with hroot | ⟨P, L0, w0, hP, hPI, hpP, hqP, hDP⟩
   · obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t', hs1, ht', ht3',
       hst', hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hwr, hhr,
@@ -183,12 +183,12 @@ theorem right_head_spine_hKA_cross_survival_wide
     intro j hj
     have h := hcurv (j + 1) (by omega)
     exact_mod_cast h
-    have hscale3500 : t / 3700 ≤ t / 3500 := by
-      calc
-        t / 3700 = t * (1 / 3700 : ℝ) := by ring
-        _ ≤ t * (1 / 3500 : ℝ) :=
-          mul_le_mul_of_nonneg_left (by norm_num) ht.le
-        _ = t / 3500 := by ring
+  have hscale3500 : t / 3700 ≤ t / 3500 := by
+    calc
+      t / 3700 = t * (1 / 3700 : ℝ) := by ring
+      _ ≤ t * (1 / 3500 : ℝ) :=
+        mul_le_mul_of_nonneg_left (by norm_num) ht.le
+      _ = t / 3500 := by ring
   rcases hhead with hroot | ⟨P, R0, w0, hP, hPI, hpP, hqP, hDP⟩
   · obtain ⟨s, wr, h, c1, c2, Y5, X2, Y2, t', hs1, ht', ht3',
       hst', hX2, hX2pos, hY2, hY5, hC1, hC2, hW, hH, hwr, hhr,
