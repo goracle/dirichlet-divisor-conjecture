@@ -623,6 +623,8 @@ if __name__ == "__main__":
             report["reference_elapsed_seconds"] = perf_counter() - ref_start
             report["reference_value"] = str(reference)
             report["reference_matches"] = value == reference
+            if not report["reference_matches"]:
+                raise SystemExit("weighted algorithm disagrees with reference")
 
         if args.json:
             print(json.dumps(report, sort_keys=True))
