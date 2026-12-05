@@ -2,6 +2,7 @@ import DirichletDivisor.Defs
 import DirichletDivisor.DivisorSum
 import DirichletDivisor.Lipschitz
 import DirichletDivisor.SecondDifference
+import DirichletDivisor.Gaussian
 import DirichletDivisor.NearestInteger
 import DirichletDivisor.Cited
 import DirichletDivisor.Main
