@@ -264,6 +264,9 @@ theorem rootLoopFullSum_upper
       hC1 s hs0, hC2 s hs0, hW s hs0, hH s hs0,
       hW0, hH0, hsn, rfl⟩
 
+  have hc3700 : c ≤ (1 / 3700 : ℝ) :=
+    le_trans hc4000 (by norm_num)
+
   have hDLHead :
       ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
         (Finset.Icc 1 Rhead),
@@ -278,7 +281,7 @@ theorem rootLoopFullSum_upper
         (rootLoopC1 n s) (rootLoopC2 n s))
       (posRoots (rootLoopW n) (rootLoopH n) (Finset.Icc 1 Rhead))
       (Nat.sqrt n) (by intro s hs; exact hn6) hRD
-      t c ht ht4000 hn (le_of_lt hc) hc4000
+      t c ht ht4000 hn (le_of_lt hc) hc3700
 
 
   have hHeadUpper :
