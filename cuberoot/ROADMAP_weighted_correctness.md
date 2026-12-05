@@ -8,8 +8,8 @@ the same commit as substantive changes. The former `ROADMAP_weighted_correctness
 present in the current repository tree; use commit history for chronology rather than linking to a
 missing file.
 
-Last consolidated: 2026-12-04, repo head `2847db9`. Owner-reported verification:
-`lake build` is green for all files at this head (2026-12-04).
+Last consolidated: 2026-12-05. Owner-reported verification: the complete Lean build is green at
+`9869d31` (2026-12-05). The subsequent benchmark-CLI change is Python-only.
 
 ## 0. Goal and scope
 
@@ -17,12 +17,14 @@ Prove in Lean that the default weighted evaluator computes A078567:
 
     (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n      -- Σ_{m≤n} d(m)(n+1−m)
 
-for all n ≥ N₀ := 1562500000000^3 (≈ 3.8·10³⁶), with no `hstep` hypothesis. Together with the
-already-proved Θ(n^(1/3) log n) operation count this is the full statement.
+for all n ≥ N₀ := 13704804^3 = 2,574,058,936,913,766,310,464 (≈ 2.574·10²¹), with no
+`hstep` hypothesis. Together with the proved Θ(n^(1/3) log n) operation count this is the combined
+correctness-and-complexity statement.
 
-N₀ is forced by `rootLoop_head_rootDataWide` (needs t ≥ 1.5625·10¹²). Small n is out of scope of the
-Lean theorem and must be stated as such in the final docstring. Do not silently change N₀; it must be
-identical in the correctness and complexity statements.
+The standalone correctness theorem `weightedEvaluateDefault_correct` already applies for n ≥ 220^3.
+The larger cutoff in the combined theorem comes from the operation-count proof (`t ≥ 13,704,804`),
+not from `rootLoop_head_rootDataWide` (which only needs t ≥ 220). Small n is outside the combined
+statement; do not silently change the threshold without updating both theorem interfaces.
 
 ## 1. Ground rules
 
@@ -82,7 +84,7 @@ Framework (all build-confirmed unless noted):
 `weightedRunCertificate_of_rootDataWide` from `RootDataWide n N` and `0 < n`. It then combines
 head roots, tail roots, and empty roots in `rootLoop_weightedRun_eq_regionSpec`, identifies the active
 root in `weightedTop_hstep`, and discharges the target reduction's `hstep` premise. The owner reports
-the aggregate `lake build` green at repo head `d6408fc`; WP1, WP4, and WP5 are therefore closed.
+the aggregate `lake build` green at repo head `9869d31`; WP1, WP4, and WP5 are therefore closed.
 
 The provider does not use Lemma R. For positive-length spines,
 `weightedRunSpinePaths_leftHKA_of_childSurvival` and
@@ -154,15 +156,46 @@ These are an independent research agenda; none is required for the top-level eva
 
 ## 3. Open obligations
 
-1. Refresh `a078567_lean_summary.pdf` so it records the proved correctness theorem, the large-`n` scope,
-   and the matching Θ-operation-count statement. The repository contains the PDF but no editable TeX/source
-   for it, so this is documentation work rather than a proof blocker.
-2. Optional: add a computable Lean mirror and compare it with `weighted_sladkey.py` on small n. This would
-   strengthen the transcription/fidelity check; it is not needed for the theorem. Note
-   `floorLinSqrt` clamps a negative discriminant to 0 where Python raises.
+1. Refresh `a078567_lean_summary.pdf` so it records the current combined cutoff
+   `N₀ = 13,704,804^3`, the standalone correctness cutoff `220^3`, and the matching operation-count
+   constants. The PDF has no editable TeX/source in the repository, so this is documentation work.
+2. Optional implementation-fidelity work: add a computable Lean mirror and compare it with
+   `weighted_sladkey.py` on small n. The Lean correctness theorem proves the Lean evaluator's result;
+   it does not by itself prove that the separate Python translation is extensionally identical.
+   The Python script's exhaustive self-test compares against the exact square-root formula through
+   30,000 (and brute force through 1,000). The benchmark CLI supports repeatable timing and JSON
+   statistics; see §3.1. Preserve the known discrepancy that Lean `floorLinSqrt` clamps a negative
+   discriminant to 0 whereas Python raises.
 3. Optional independent research: close the standalone Lemma R obligations in §2.2. They do not block
    the correctness or complexity theorem.
+## 3.1 Practical benchmark handoff
 
+The Python translation is runnable independently of Lean and now records wall-clock timings across
+fresh runs, the exact output, and recursion statistics (SR node count, maximum depth, top regions,
+terminal rows / columns, fallback count and fallback axis work).
+
+Run the existing finite correctness checks:
+
+```bash
+python3 cuberoot/weighted_sladkey.py --selftest --max-n 30000
+```
+
+Benchmark the combined theorem cutoff (default parameters C1=1, C2=10):
+
+```bash
+python3 cuberoot/weighted_sladkey.py --n 2574058936913766310464 --repeat 3 --json > n0-benchmark.json
+```
+
+The JSON stores the large exact result as a decimal string and reports min/median/max elapsed time
+plus the final run's structural statistics. The optional `--reference` flag also evaluates the
+independent exact Hoying square-root sum; it is O(√n), so at N₀ it entails about 50.7 billion
+iterations in Python and should be run separately only when that reference cost is acceptable.
+
+Interpretation: the Lean theorem establishes the mathematical value for the Lean definition. The
+Python self-test and optional reference comparison test the Python translation empirically; neither
+is a formal proof that the Python source is identical to the Lean definition. The operation-count
+upper bound at N₀ is about 5.314·10¹² units, while √N₀ ≈ 5.074·10¹⁰. Those are model counts, not
+elapsed seconds. Actual timing is precisely what this benchmark is intended to measure.
 ## 4. Repo hygiene
 
 - Removed the duplicate `WeightedFloorProofs` import from `DirichletDivisor.lean`.
@@ -176,10 +209,11 @@ These are an independent research agenda; none is required for the top-level eva
 
 **DONE**
 
-Owner-reported `lake build` is green for the complete repository at `d6408fc`, and the repo contains
-the unconditional (for all n in the stated large range) theorem
+Owner-reported `lake build` is green for the complete Lean project at `9869d31`, and the repo
+contains the unconditional combined theorem
 
-    ∀ n ≥ 1562500000000^3, (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n
+    ∀ n ≥ 13704804^3, (weightedEvaluateDefault n : ℝ) = weightedDivisorTarget n
 
-alongside `weightedEvaluateDefaultOperationCount_theta_rpow`. The lower bound on n is part of the
-theorem statement; small n are not covered by this formal result.
+alongside `weightedEvaluateDefaultOperationCount_theta_rpow`. The standalone correctness theorem
+has the smaller threshold `220^3`; the combined theorem uses the maximum threshold required by the
+correctness and complexity statements. Small n are not covered by the combined formal result.
