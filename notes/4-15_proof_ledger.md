@@ -201,6 +201,228 @@ Equations (2.5)--(2.8) are for the complete \(y\)-line. For a finite Farey-cell 
 
 ---
 
+### 2.3 Global complete-line reduction for a product-only kernel
+
+For the global product correction
+\[
+\mathcal P_J(N):=\sum_{x,y\geq1}\Psi_J(N-xy),
+\tag{2.9}
+\]
+there is a way to avoid finite Farey-cell endpoints altogether. The reduction uses product symmetry before introducing any Farey cells. It applies when the actual high-side correction is \(\mathcal P_J(N)\), or when its difference from \(\mathcal P_J(N)\) has already been evaluated separately.
+
+First, for \(u\geq0\),
+\[
+\operatorname{erfc}(u)\leq e^{-u^2}.
+\]
+For example, the difference \(e^{-u^2}-\operatorname{erfc}(u)\) vanishes at zero and at infinity, increases up to \(u=1/\sqrt\pi\), and decreases thereafter. Using (2.4) and the Gaussian tail integral,
+\[
+\begin{aligned}
+|\Psi_J(s)|
+&=\pi^2\int_{|s|}^{\infty}
+       \operatorname{erfc}(\pi u/J)\,du\\
+&\leq \pi^2\int_{|s|}^{\infty}e^{-\pi^2u^2/J^2}\,du\\
+&\leq \frac{J^2}{2|s|}e^{-\pi^2s^2/J^2}
+\qquad(s\ne0).
+\end{aligned}
+\tag{2.10}
+\]
+In particular, \(\mathcal P_J(N)\) converges absolutely, since
+\[
+\mathcal P_J(N)=\sum_{m\geq1}d(m)\Psi_J(N-m)
+\]
+and \(d(m)\leq m\), while the tail in \(m-N\) is Gaussian.
+
+Let
+\[
+W=\left\lceil2J\sqrt{\log N}\right\rceil,\qquad
+M=N+W,\qquad A=\lfloor\sqrt M\rfloor,
+\tag{2.11}
+\]
+and assume \(N\) is large enough that \(A\geq2W\). This holds for \(J=N^{2/5}\) for all sufficiently large \(N\).
+
+For any function \(F\) of the product alone, the finite hyperbola identity is exact:
+\[
+\sum_{\substack{x,y\geq1\\xy\leq M}}F(xy)
+=
+2\sum_{\substack{1\leq x\leq A,\ y\geq1\\xy\leq M}}F(xy)
+-\sum_{1\leq x,y\leq A}F(xy).
+\tag{2.12}
+\]
+Indeed, every pair with \(xy\leq M\) has at least one coordinate at most \(A\), and the two half-regions are exchanged by \((x,y)\mapsto(y,x)\); their intersection is the square.
+
+Take \(F(m)=\Psi_J(N-m)\). Every pair in the square \(1\leq x,y\leq A\), other than the corner \((A,A)\), has
+\[
+xy\leq A(A-1)=A^2-A\leq M-A\leq N-W.
+\]
+Thus (2.10) gives the explicit bound
+\[
+\left|
+\sum_{1\leq x,y\leq A}\Psi_J(N-xy)-\Psi_J(N-A^2)
+\right|
+\leq
+A^2\frac{J^2}{2W}e^{-\pi^2W^2/J^2}.
+\tag{2.13}
+\]
+
+Write
+\[
+T(N,J):=\frac{J^2}{2}\sum_{q>W}
+       \left(\frac Nq+1\right)e^{-\pi^2q^2/J^2}.
+\tag{2.14}
+\]
+This bounds the absolute contribution of all products \(xy>M\), because for \(m=N+q\),
+\[
+d(m)|\Psi_J(N-m)|
+\leq (N+q)\frac{J^2}{2q}e^{-\pi^2q^2/J^2}
+=\frac{J^2}{2}\left(\frac Nq+1\right)e^{-\pi^2q^2/J^2}.
+\]
+It also bounds the tail added when the half-region sum in (2.12) is extended from \(xy\leq M\) to all \(y\geq1\), since that half-region is a subset of the full product-pair set.
+
+Finally, extending \(y\geq1\) to \(y\in\mathbb Z\) adds only \(y\leq0\). With \(j=-y\geq0\), (2.10) bounds this contribution by
+\[
+\begin{aligned}
+E_-(N,J)
+&\leq \frac{AJ^2}{2N}
+       \sum_{j\geq0}e^{-\pi^2(N+j)^2/J^2}\\
+&\leq
+\frac{AJ^2}{2N}
+\left(1+\frac{J^2}{2\pi^2N}\right)
+e^{-\pi^2N^2/J^2}.
+\end{aligned}
+\tag{2.15}
+\]
+The second inequality is the standard integral comparison for the decreasing Gaussian tail.
+
+Combining (2.12)--(2.15), and accounting separately for the full tail \(xy>M\), the half-region tail added by extending \(y\) to infinity, the square remainder, and the nonpositive-\(y\) terms, gives
+\[
+\boxed{\displaystyle
+\mathcal P_J(N)
+=
+2\sum_{x=1}^{A}\sum_{y\in\mathbb Z}\Psi_J(N-xy)
+-\Psi_J(N-A^2)+\mathcal E(N,J),
+}
+\tag{2.16}
+\]
+where the error satisfies
+\[
+\boxed{\displaystyle
+|\mathcal E(N,J)|
+\leq
+3T(N,J)
++A^2\frac{J^2}{2W}e^{-\pi^2W^2/J^2}
++E_-(N,J).
+}
+\tag{2.17}
+\]
+The factor \(3\) is a safe accounting for the omitted global tail and the two copies of the half-region tail; it is harmless and avoids assuming any cancellation.
+
+For \(J=N^{2/5}\) and the choice (2.11), (2.17) is \(O(N^{-20})\) for all sufficiently large \(N\). Indeed,
+\[
+e^{-\pi^2W^2/J^2}\leq N^{-4\pi^2},
+\]
+whereas all prefactors in the first two terms are \(N^{O(1)}\); the last term is smaller than every fixed negative power because \(N^2/J^2=N^{1/5}\). Increasing the constant \(2\) in (2.11) makes the first two errors smaller than any prescribed fixed power \(N^{-B}\).
+
+Applying Poisson summation in \(y\), then Theorem 2.1, yields
+\[
+\boxed{\displaystyle
+\mathcal P_J(N)
+=
+2\sum_{x=1}^{A}
+\left[
+-\frac{J^2}{2x}
++\frac{x}{2}\sum_{k\ne0}
+\frac{e^{-J^2k^2/x^2}-1}{k^2}
+e\!\left(-\frac{kN}{x}\right)
+\right]
+-\Psi_J(N-A^2)+\mathcal E(N,J).
+}
+\tag{2.18}
+\]
+The sign of the exponential is immaterial because the Fourier coefficients are even. Splitting the nonzero modes gives
+\[
+\boxed{\displaystyle
+\mathcal P_J(N)
+=
+2\sum_{x=1}^{A}
+\left[
+-\frac{J^2}{2x}
+-\pi^2xB_2\!\left(\left\{\frac Nx\right\}\right)
++\frac{x}{2}\sum_{k\ne0}
+\frac{e^{-J^2k^2/x^2}}{k^2}
+e\!\left(-\frac{kN}{x}\right)
+\right]
+-\Psi_J(N-A^2)+\mathcal E(N,J),
+}
+\tag{2.19}
+\]
+where \(B_2(v)=v^2-v+1/6\). Thus the finite-cell clipping disappears for this *global product-only kernel*: after the exact root-half reflection, each \(y\)-sum is over a complete integer line, up to the explicitly bounded error above.
+
+**Important limitation:** (2.16)--(2.19) do not establish that the high-side term in the paired Sladkey/Riesz decomposition is exactly \(\mathcal P_J(N)\). That identification remains a separate exact-algebra obligation. They also do not yet provide the operation count for the remaining sums.
+
+### 2.4 The algebraic component is a reciprocal Weyl sum
+
+The algebraic part of the Fourier coefficient is not negligible. Define
+\[
+W_a(N;A):=\sum_{x=1}^{A}x\,e\!\left(-\frac{aN}{x}\right),
+\qquad a\in\mathbb Z\setminus\{0\}.
+\tag{2.20}
+\]
+The absolutely convergent Fourier series for \(B_2\) gives
+\[
+\boxed{\displaystyle
+-\pi^2\sum_{x=1}^{A}xB_2\!\left(\left\{\frac Nx\right\}\right)
+=-\frac12\sum_{a\ne0}\frac{W_a(N;A)}{a^2}.
+}
+\tag{2.21}
+\]
+Equivalently, for \(r_x=N\bmod x\),
+\[
+-\pi^2xB_2(\{N/x\})
+=-\pi^2\left(\frac{r_x^2}{x}-r_x+\frac{x}{6}\right).
+\tag{2.22}
+\]
+This identifies the non-Gaussian algebraic component precisely with a weighted reciprocal Weyl sum. It cannot be discarded or hidden in the Gaussian mode count.
+
+### 2.5 Stationary-frequency count for the Gaussian component
+
+On a dyadic block \(X\leq x\leq2X\), a positive Gaussian mode has reciprocal phase \(e(kN/x)\). After Poisson summation in \(x\), the dual integral has phase
+\[
+\phi(x)=\frac{kN}{x}-\ell x.
+\]
+A stationary point can occur only when
+\[
+\phi'(x)=-\frac{kN}{x^2}-\ell=0.
+\]
+Hence
+\[
+-\frac{kN}{X^2}\leq\ell\leq-\frac{kN}{4X^2},
+\]
+so the number of stationary dual integers for this \(k\) is at most
+\[
+1+\frac{3kN}{4X^2}.
+\tag{2.23}
+\]
+This is an exact count of possible stationary frequencies, not yet an estimate for the total B-process cost: nonstationary integrals and their certified numerical evaluation remain to be bounded.
+
+The Gaussian factor \(e^{-J^2k^2/x^2}\) permits a cutoff
+\[
+K_X\asymp \frac XJ\sqrt{\log N}
+\tag{2.24}
+\]
+on shells \(x\asymp X\). More precisely, by taking the implicit constant sufficiently large, the absolute Fourier tail beyond (2.24) is \(O(N^{-B})\) for any chosen fixed \(B\), after summing over \(x\leq A\); shells with \(X\ll J/\sqrt{\log N}\) have all nonzero modes exponentially small and may be omitted. Summing (2.23) over \(k\leq K_X\) yields
+\[
+\sum_{k\leq K_X}\left(1+\frac{3kN}{4X^2}\right)
+\ll \frac XJ\sqrt{\log N}+\frac N{J^2}\log N.
+\tag{2.25}
+\]
+Since \(A\asymp\sqrt N\), the first term is \(O(N^{1/10}\sqrt{\log N})\) for \(J=N^{2/5}\). There are \(O(\log N)\) dyadic blocks, so the total number of stationary Gaussian dual terms is
+\[
+O\!\left(N^{1/5}(\log N)^2\right).
+\tag{2.26}
+\]
+
+This isolates the remaining high-side bottleneck: the Gaussian-damped part has the desired stationary-frequency count, while the undamped algebraic part is the weighted reciprocal Weyl sum (2.21). A complete \(4/15\) proof must evaluate (2.21) within the low-side budget or prove a cancellation/reciprocity formula that merges it with the Gaussian contribution. Counting stationary frequencies alone is not an end-to-end operation bound.
+
 ## 3. Exact upper-root reciprocal identity with the discriminant cutoff
 
 This section repairs the unqualified complete-sector ceiling sum in the roadmap. The missing lower domain endpoint is essential.
