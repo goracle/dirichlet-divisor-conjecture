@@ -347,4 +347,35 @@ theorem heatKernel_solves_heat_equation (t x : ℝ) (ht : 0 < t) :
       funext y
       exact (heatKernel_hasDerivAt t y ht).deriv.symm
 
+
+/-- Closed form of the first spatial derivative of the heat kernel. -/
+theorem heatKernelD_eq (t x : ℝ) :
+    heatKernelD t x = -(x / (2 * t)) * heatKernel t x := by
+  simp only [heatKernelD, heatKernel, gaussianProfileD]
+  ring
+
+/-- The finite-cutoff error in the tent transform is exactly a Gaussian
+boundary term; for nonnegative a ≤ b it is positive and has an explicit
+polynomial prefactor. -/
+theorem heatKernel_tent_integral_cutoff_error (t a b : ℝ)
+    (ht : 0 < t) (ha : 0 ≤ a) (hab : a ≤ b) :
+    (∫ h in (0 : ℝ)..b, heatKernelDD t h * max (h - a) 0)
+      = heatKernel t a
+          - heatKernel t b * (1 + (b - a) * b / (2 * t)) := by
+  rw [heatKernel_tent_integral_zero_to_B t a b ht ha hab, heatKernelD_eq]
+  ring
+
+/-- The Gaussian boundary correction is nonnegative for a nonnegative cutoff
+to the right of the tent's center. -/
+theorem heatKernel_cutoff_error_nonneg (t a b : ℝ)
+    (ht : 0 < t) (ha : 0 ≤ a) (hab : a ≤ b) :
+    0 ≤ heatKernel t b * (1 + (b - a) * b / (2 * t)) := by
+  have hkernel : 0 ≤ heatKernel t b := by
+    unfold heatKernel heatKernelScale gaussianProfile
+    positivity
+  have hfactor : 0 ≤ 1 + (b - a) * b / (2 * t) := by
+    have hb : 0 ≤ b := le_trans ha hab
+    positivity
+  exact mul_nonneg hkernel hfactor
+
 end DirichletDivisor
