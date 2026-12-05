@@ -20,7 +20,7 @@ theorem rootLoopSum_theta :
       c * (n : ℝ) ^ ((1 : ℝ) / 3) * Real.log n ≤ rootLoopSum n ∧
       rootLoopSum n ≤ C * (n : ℝ) ^ ((1 : ℝ) / 3) * Real.log n := by
   refine ⟨(3 / 10 : ℝ) * Real.sqrt (1 / 1250000 : ℝ) / 96,
-    11 * (1 / 20000 + 1 / 3) + 7 / 6 * (9.6 / ((1 / 10000 : ℝ) * Real.sqrt 7)),
+    11 * (1 / 20000 + 1 / 3) + 7 / 6 * (4.8 / ((1 / 10000 : ℝ) * Real.sqrt 7)),
     by positivity, by positivity, 1235000000000 ^ 3, ?_⟩
   intro n hnN
   have hnR : ((1235000000000 : ℝ)) ^ 3 ≤ (n : ℝ) := by exact_mod_cast hnN
