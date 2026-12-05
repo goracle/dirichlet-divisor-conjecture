@@ -81,10 +81,10 @@ theorem R_second_difference (x h : ℝ) (hh : 0 ≤ h) (K : ℕ)
           (max ((x - (k : ℝ)) + h) 0
             - 2 * max (x - (k : ℝ)) 0
             + max ((x - (k : ℝ)) - h) 0) := by
-              congr 1 <;> congr 1 <;> ring
+              rw [show x + h - (k : ℝ) = (x - (k : ℝ)) + h by ring,
+                  show x - h - (k : ℝ) = (x - (k : ℝ)) - h by ring]
+              ring
     _ = (d k : ℝ) * max (h - |x - k|) 0 := by
-          rw [show x + h - (k : ℝ) = (x - (k : ℝ)) + h by ring,
-              show x - h - (k : ℝ) = (x - (k : ℝ)) - h by ring] at hramp
           exact congrArg (fun z : ℝ => (d k : ℝ) * z) hramp
 
 end DirichletDivisor
