@@ -436,11 +436,12 @@ when \(J=N^{2/5}\). This is a proved frequency count for the product-kernel form
 
 The Gaussian cutoff and the small-\(x\) negligible range are accounted for in §2.5 of the proof ledger. The undamped algebraic term is exactly
 \[
--\frac12\sum_{a\ne0}\frac1{a^2}W_a(N;A),
+-\pi^2\sum_{x\leq A}xB_2(\{N/x\})
+=-\frac12\sum_{a\ne0}\frac1{a^2}W_a(N;A),
 \qquad
 W_a(N;A)=\sum_{x\leq A}x\,e(-aN/x).
 \]
-This weighted reciprocal Weyl sum has no Gaussian mode cutoff. Its cancellation, reciprocity transform, or exact fast evaluator is now the principal arithmetic question.
+The proof ledger shows that this equals an elementary harmonic expression plus \(2\pi^2\mathcal R_A(N)\), where \(\mathcal R_A(N)\) is the partial first Riesz mean with \(x\leq A\). For the chosen \(W=\lceil2J\sqrt{\log N}\rceil\), \(A=\lfloor\sqrt{N+W}\rfloor\) differs from \(\lfloor\sqrt{N-1}\rfloor\) by at most one for sufficiently large \(N\). Thus \(\mathcal R_A(N)\) is exactly the existing root-half first Riesz target at \(N-1\), plus at most one explicit column. This identifies the algebraic term with the existing Sladkey object; it does **not** yet make it cheaper than \(N^{1/3}\log N\). A \(4/15\) proof still needs the paired decomposition to cancel this baseline term, or a genuinely faster paired-difference evaluator.
 
 The remaining high-side obligations are: (i) prove that the actual paired Riesz correction equals \(\mathcal P_J(N)\) plus a separately bounded remainder; (ii) evaluate the algebraic reciprocal-Weyl term within the available budget or prove that it cancels against another exact term in the paired decomposition; and (iii) give a uniform B-process theorem for the Gaussian modes, including nonstationary tails, stationary-phase remainders, and certified per-integral evaluation.
 
