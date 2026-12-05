@@ -10,7 +10,7 @@ open Finset
 * `fbP n C fuel N`  : paths (relative to `N`) of the fallback leaves of the fuel-`fuel` tree.
 * `runFb n C fuel N`: total work charged to fallback leaves (same recursion as `run`).
 * `runFb_eq`        : `runFb` is the sum of `nodeWork` over `fbP`.
-* `run_fallback_bound` : `∑_s runFb ≤ 9.6/(c√7) · t · (1 + ln n/6)` over a finite set of roots.
+* `run_fallback_bound` : `∑_s runFb ≤ 4.8/(c√7) · t · (1 + ln n/6)` over a finite set of roots.
 -/
 
 namespace DirichletDivisor
@@ -150,7 +150,7 @@ theorem run_fallback_bound (n C : ℕ) (hC : C = 10) (root : ℕ → Node) (rs :
     (hSL : ∀ s ∈ rs, ∀ l ∈ fbP n C F (root s), ∀ M, pathNode n C (root s) l = some M →
       (kpost l (postStrip n M) : ℝ) < mstar n (nodeF (s, l)) + 1) :
     (∑ s ∈ rs, (runFb n C F (root s) : ℝ)) ≤
-      9.6 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
+      4.8 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
   have hmem := mem_fbSet n C root rs F
   have hmain := fallback_run_bound n C hC root (fbSet n C root rs F)
     (fun x hx => hrs x.1 ((hmem x).1 hx).1)
