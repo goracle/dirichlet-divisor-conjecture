@@ -101,7 +101,7 @@ leaves of the head roots is derived internally from wide root survival.
 theorem rootLoopFullSum_upper
     (n : ℕ) (t c : ℝ)
     (hn : (n : ℝ) = t ^ 3) (ht20000 : 20000 ≤ t) (hc : 0 < c)
-    (hc4000 : c ≤ (1 / 4000 : ℝ))
+    (hc3700 : c ≤ (1 / 3700 : ℝ))
     (Nn : ℕ) (hN : 1 ≤ Nn)
     (hNn : ∀ m : ℕ, 400 * m ^ 3 < n → m ≤ Nn)
     (hNn2 : 400 * Nn ^ 3 ≤ n) :
@@ -263,9 +263,6 @@ theorem rootLoopFullSum_upper
       hX2 s hs0, hX2pos s hs0, hY2 s hs0, hY5 s hs0,
       hC1 s hs0, hC2 s hs0, hW s hs0, hH s hs0,
       hW0, hH0, hsn, rfl⟩
-
-  have hc3700 : c ≤ (1 / 3700 : ℝ) :=
-    le_trans hc4000 (by norm_num)
 
   have hDLHead :
       ∀ s ∈ posRoots (rootLoopW n) (rootLoopH n)
