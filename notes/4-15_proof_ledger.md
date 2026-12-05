@@ -406,10 +406,26 @@ This is an exact count of possible stationary frequencies, not yet an estimate f
 
 The Gaussian factor \(e^{-J^2k^2/x^2}\) permits a cutoff
 \[
-K_X\asymp \frac XJ\sqrt{\log N}
+K_X=\left\lceil C\frac XJ\sqrt{\log N}\right\rceil
 \tag{2.24}
 \]
-on shells \(x\asymp X\). More precisely, by taking the implicit constant sufficiently large, the absolute Fourier tail beyond (2.24) is \(O(N^{-B})\) for any chosen fixed \(B\), after summing over \(x\leq A\); shells with \(X\ll J/\sqrt{\log N}\) have all nonzero modes exponentially small and may be omitted. Summing (2.23) over \(k\leq K_X\) yields
+on active shells \(X\leq x\leq2X\). Here is the tail accounting. Fix \(B>0\), choose \(C_0\) large, and first omit \(x\leq X_0:=J/(C_0\sqrt{\log N})\); for these \(x\),
+\[
+\sum_{k\geq1}\frac{x}{k^2}e^{-J^2k^2/x^2}
+\leq x\!\left(\sum_{k\geq1}k^{-2}\right)N^{-C_0^2},
+\]
+so their total is \(O(X_0^2N^{-C_0^2})\). For each remaining dyadic block \(X\leq x\leq2X\), with \(X\geq X_0\), take \(C\geq C_0\). If \(k>K_X\), then
+\[
+e^{-J^2k^2/x^2}\leq N^{-C^2/4},
+\qquad
+\sum_{k>K_X}k^{-2}\leq K_X^{-1}.
+\]
+Therefore the discarded tail on that block is
+\[
+\ll \frac{X^2}{K_X}N^{-C^2/4}
+\ll \frac{XJ}{\sqrt{\log N}}N^{-C^2/4}.
+\]
+Summing the dyadic blocks up to \(A\ll\sqrt N\), and choosing \(C_0,C\) sufficiently large in terms of \(B\), makes the total omitted Gaussian tail \(O(N^{-B})\). Since \(X\geq X_0\), the ceiling in \(K_X\) is absorbed into \(K_X\ll (X/J)\sqrt{\log N}\). Summing (2.23) over \(k\leq K_X\) yields
 \[
 \sum_{k\leq K_X}\left(1+\frac{3kN}{4X^2}\right)
 \ll \frac XJ\sqrt{\log N}+\frac N{J^2}\log N.
@@ -692,6 +708,34 @@ T_{\rm low}
 \tag{5.2}
 \]
 For \(J\asymp N^{2/5}\), this is \(O(N^{4/15}\log N)\). The injection and per-node charge are algorithmic hypotheses; (5.1) does not prove them.
+
+---
+
+## 6. Existing exact local Farey-cell geometry
+
+The local node partition is not an unproved premise. The current Lean development already proves the relevant exact coordinate facts and one-node branch decomposition.
+
+In Sladkey/WeightedAlgebra.lean, the definitions
+\[
+X_N(u,v)=b_2\,t_N(u)-b_1\,s_N(v),\qquad
+Y_N(u,v)=a_1\,s_N(v)-a_2\,t_N(u)
+\]
+satisfy
+\[
+H_N(u,v)=X_N(u,v)Y_N(u,v).
+\]
+The determinant-one inverse identities are Node.weightedCoordinates_inverse, and injectivity is Node.weightedCoordinates_injective. The exact child shear identities are Node.child1_weightedX, Node.child1_weightedY, Node.child2_weightedX, and Node.child2_weightedY; the corresponding point-weight identities are Node.child1_weightedPoint and Node.child2_weightedPoint. Thus both children preserve the original product coordinates on their stated natural ranges.
+
+In Sladkey/WeightedTangentGeometry.lean, weightedRegionSpec_branch_eq_children_of_shifted_tangent gives the exact one-node decomposition
+\[
+\operatorname{RegionSpec}(N)
+=\operatorname{Polygon}(N;u_4,v_4,u_4+1,v_5)
++\operatorname{RegionSpec}(N_{\rm left})
++\operatorname{RegionSpec}(N_{\rm right}),
+\]
+under its listed offset-invariant, span-box, endpoint, and tangent hypotheses. The stronger weightedRegionSpec_branch_eq_children_of_treeSpines obtains the relevant span boxes from the two spine certificates and their branch lineage bounds. In Sladkey/WeightedRunCorrectness.lean, weightedRun_eq_regionSpec_of_certificate proves the exact evaluator identity for every WeightedRunCertificate; terminal and fallback leaves are discharged by exact boundary formulas, and branch nodes by the geometric partition.
+
+This closes the **local exact geometry** needed by a certified single-endpoint recursion. It does not yet prove the desired paired-tree complexity: the two nearby thresholds can have different strip decisions, branch depths, and terminal frontiers. A paired evaluator still needs a theorem charging the symmetric difference of those two certified recursion trees, rather than charging both run.work values independently. The existing weightedRunOperationCount_eq_runWork identifies the single-tree operation count with its work tally, but does not itself provide that paired charge.
 
 ---
 
