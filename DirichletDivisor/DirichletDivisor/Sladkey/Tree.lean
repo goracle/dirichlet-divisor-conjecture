@@ -13,7 +13,7 @@ open Finset
 * `pathNode_F`         : the Farey pair of that node is `N.F.walk l`.
 * `antiCh_of_leaves`   : any set of `(root, path)` pairs that land on leaves is an antichain.
 * `fallback_run_bound` : the cost of any finite set of fallback leaves is
-  `≤ 9.6/(c√7) · t · (1 + ln n / 6)`, given (DL) and (SL) on those leaves.
+  `≤ 4.8/(c√7) · t · (1 + ln n / 6)`, given (DL) and (SL) on those leaves.
   Here (SL) is stated about the *real* post-strip axis (`w` for a left child, `h` otherwise).
 -/
 
@@ -143,7 +143,7 @@ theorem fallback_run_bound (n C : ℕ) (hC : C = 10) (root : ℕ → Node)
     (hSL : ∀ x ∈ S, ∀ M, pathNode n C (root x.1) x.2 = some M →
       (kpost x.2 (postStrip n M) : ℝ) < mstar n (nodeF x) + 1) :
     (∑ x ∈ S, (nodeWork n C root x : ℝ)) ≤
-      9.6 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
+      4.8 / (c * Real.sqrt 7) * t * (1 + Real.log n / 6) := by
   have hAnti : AntiCh S := by
     apply antiCh_of_leaves n C root S
     intro x hx
