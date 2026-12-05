@@ -118,7 +118,7 @@ theorem mstar_aux_four (n m M K s : ℝ) (hm : 0 < m) (hM : 0 < M) (hn : 0 ≤ n
   have hss : Real.sqrt M * Real.sqrt M = M := Real.mul_self_sqrt hM.le
   calc Real.sqrt (n / M) / (K + s) ≤
         Real.sqrt (n / M) / (4 * Real.sqrt m * Real.sqrt M) :=
-        div_le_div_of_nonneg_left (Real.sqrt_nonneg _) hden' hK
+        div_le_div_of_nonneg_left (Real.sqrt_nonneg _) hden hK
     _ = Real.sqrt n / Real.sqrt M / (4 * Real.sqrt m * Real.sqrt M) := by
         rw [Real.sqrt_div hn]
     _ = Real.sqrt n / (Real.sqrt M * (4 * Real.sqrt m * Real.sqrt M)) := by
@@ -193,7 +193,8 @@ theorem node_bound (n : ℕ) (t c : ℝ) (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (
       4 * (F.m : ℝ) * F.M + 1 := by
     calc
       (F.K : ℝ) ^ 2 = 4 * (F.p : ℝ) * F.q + 1 := hKsqP
-      _ = 4 * ((F.m : ℝ) * F.M) + 1 := by rw [← F.mM_eq]
+      _ = 4 * ((F.p : ℝ) * F.q) + 1 := by ring
+      _ = 4 * ((F.m : ℝ) * F.M) + 1 := by rw [F.mM_eq]
       _ = 4 * (F.m : ℝ) * F.M + 1 := by ring
   have hRad : (F.K : ℝ) ^ 2 - 1 = 4 * ((F.m : ℝ) * F.M) := by
     nlinarith [hKsq]
@@ -224,7 +225,12 @@ theorem node_bound (n : ℕ) (t c : ℝ) (hn : (n : ℝ) = t ^ 3) (ht : 0 < t) (
   have hmsWeak :
       mstar n F ≤ Real.sqrt (n : ℝ) / (2 * Real.sqrt (F.m : ℝ) * F.M) := by
     exact hms.trans (div_le_div_of_nonneg_left (Real.sqrt_nonneg _)
-      (by positivity) (by positivity))
+      (by positivity : 0 < 2 * Real.sqrt (F.m : ℝ) * (F.M : ℝ))
+      (by
+        have hnonneg :
+            0 ≤ Real.sqrt (F.m : ℝ) * (F.M : ℝ) :=
+          mul_nonneg (Real.sqrt_nonneg _) (by positivity)
+        nlinarith))
   have := m_cube (n : ℝ) F.m F.M (mstar n F) hm0 hmM
     (Nat.cast_nonneg n) (by linarith) hmsWeak
   exact_mod_cast this
