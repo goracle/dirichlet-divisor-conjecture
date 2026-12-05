@@ -164,6 +164,89 @@ Since \(\Psi_J\in L^1(\mathbb R)\), its Fourier transform is continuous at zero.
 In the penultimate step we used
 \(\int_0^\infty u\,\operatorname{erfc}(au)\,du=1/(4a^2)\), obtained by exchanging the two nonnegative integrals in the definition of \(\operatorname{erfc}\). This proves (2.3). \(\square\)
 
+### 2.1.1 Exact Gaussian-smoothing identity for the first Riesz mean
+
+Define the normalized Gaussian
+\[
+G_J(u)=\frac{\sqrt\pi}{J}e^{-\pi^2u^2/J^2},
+\qquad
+\int_{\mathbb R}G_J(u)\,du=1,
+\qquad
+\int_{\mathbb R}uG_J(u)\,du=0,
+\]
+and the ramp \(r(s)=s_+=\max(s,0)\). Direct integration gives
+\[
+\int_{\mathbb R}|s-u|G_J(u)\,du
+=
+|s|\operatorname{erf}\!\left(\frac{\pi|s|}{J}\right)
++\frac{J}{\pi\sqrt\pi}e^{-\pi^2s^2/J^2}.
+\tag{2.4}
+\]
+Since \(r(s)=(s+|s|)/2\), the normalization and zero first moment imply
+\[
+(G_J*r)(s)
+=\frac12\left(s+\int_{\mathbb R}|s-u|G_J(u)\,du\right).
+\]
+Consequently,
+\[
+\boxed{\displaystyle
+\Psi_J(s)=2\pi^2\bigl(r(s)-(G_J*r)(s)\bigr).
+}
+\tag{2.5}
+\]
+This is an exact identity, not an asymptotic approximation.
+
+Now define the real-parameter first Riesz mean
+\[
+\mathscr R(t):=\sum_{x,y\geq1}(t-xy)_+.
+\tag{2.6}
+\]
+For every fixed \(t\), this is a finite sum. In particular, for integer \(N\),
+\[
+\mathscr R(N)=\sum_{xy\leq N-1}(N-xy),
+\]
+the repository's first Riesz target at input \(N-1\).
+
+### Theorem 2.2 (product kernel equals the Riesz heat-smoothing defect)
+
+For every \(J>0\) and integer \(N\geq1\),
+\[
+\boxed{\displaystyle
+\mathcal P_J(N)
+=\sum_{x,y\geq1}\Psi_J(N-xy)
+=2\pi^2\left(\mathscr R(N)-(G_J*\mathscr R)(N)\right).
+}
+\tag{2.7}
+\]
+
+#### Proof
+
+Apply (2.5) with \(s=N-xy\) and sum over positive integers \(x,y\). The unsmoothed ramp sum is exactly \(\mathscr R(N)\). For the smoothed term, Tonelli's theorem applies because the integrand
+\[
+G_J(u)(N-u-xy)_+
+\]
+is nonnegative. Therefore
+\[
+\begin{aligned}
+\sum_{x,y\geq1}(G_J*r)(N-xy)
+&=\sum_{x,y\geq1}\int_{\mathbb R}
+       G_J(u)(N-u-xy)_+\,du\\
+&=\int_{\mathbb R}G_J(u)
+       \sum_{x,y\geq1}(N-u-xy)_+\,du\\
+&=(G_J*\mathscr R)(N).
+\end{aligned}
+\]
+The integral is finite: using \(d(m)\leq m\),
+\[
+0\leq\mathscr R(t)
+=\sum_{m\leq t}d(m)(t-m)
+\leq t\sum_{m\leq t}m
+\ll (1+t_+)^3,
+\]
+and a Gaussian has finite moments of every order. The defining series for \(\mathcal P_J(N)\) is absolutely convergent by (2.10) and \(d(m)\leq m\). Summing (2.5) now gives (2.7). \(\square\)
+
+**Interpretation.** The high-side product kernel is exactly the difference between the first Riesz mean and its Gaussian smoothing. Thus the analytic correction itself is no longer an unidentified object. What remains algorithmically delicate is computing the defect without separately evaluating two quantities whose Fourier decomposition contains the large root-half Riesz term.
+
 ### 2.2 Exact nonzero-mode separation
 
 For a complete \(y\)-line, Poisson summation gives, with the above convention and evenness of \(\Psi_J\),
