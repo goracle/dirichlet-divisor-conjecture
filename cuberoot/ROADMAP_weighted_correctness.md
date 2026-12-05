@@ -204,11 +204,20 @@ The exact square-root reference would require about 50.7 billion iterations ther
 python3 cuberoot/weighted_sladkey.py --n 2574058936913766310464 --repeat 1 --json > n-speed-benchmark.json
 ```
 
-The CLI automatically reports progress to stderr for large runs. Heartbeats include recent
-top-level-region and SR-node throughput, the active root dimensions, the count of one-node roots,
-and a short-window trend ETA (rather than a misleading all-time-average ETA). The JSON stores
-the exact result as a decimal string and includes min/median/max elapsed time and structural statistics.
-For the large benchmark, keep `--repeat 1` unless timing variability itself is the subject of the experiment.
+The CLI automatically reports a compact, single-line progress update to stderr for large runs.
+Its ETA uses the empirical runtime model
+
+```
+T(n) ≈ 300.2 seconds * (n / N_speed)^(1/3) * log(n) / log(N_speed)
+```
+
+where the 300.2-second anchor is one completed run on the owner's machine at `N_speed`.
+Thus the ETA is available immediately; it is not a certified bound, and it will need a new
+`--eta-reference-n` / `--eta-reference-seconds` calibration on a machine with substantially
+different performance. The scaling assumption is the same `n^(1/3) log n` growth used in the
+operation-count analysis. The JSON stores the exact result as a decimal string and includes
+min/median/max elapsed time and structural statistics. For the large benchmark, keep
+`--repeat 1` unless timing variability itself is the subject of the experiment.
 
 Interpretation: the Lean correctness theorem proves the Lean evaluator's result. The small/medium
 Python reference comparison tests the separate Python translation empirically; it is not a formal
