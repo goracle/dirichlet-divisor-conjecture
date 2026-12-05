@@ -165,9 +165,22 @@ class WeightedSladkey:
             roots = f"{self.stats.top_regions:,}/{total:,}"
         else:
             roots = f"{self.stats.top_regions:,}"
+        eta_text = "pending first completed top-level region"
+        if total and self.stats.top_regions > 0 and elapsed > 0:
+            root_rate = self.stats.top_regions / elapsed
+            remaining = max(0, total - self.stats.top_regions)
+            eta_seconds = remaining / root_rate if root_rate > 0 else float("inf")
+            if eta_seconds >= 86400:
+                eta_text = f"~{eta_seconds / 86400:.1f}d top-loop ETA"
+            elif eta_seconds >= 3600:
+                eta_text = f"~{eta_seconds / 3600:.1f}h top-loop ETA"
+            elif eta_seconds >= 60:
+                eta_text = f"~{eta_seconds / 60:.1f}m top-loop ETA"
+            else:
+                eta_text = f"~{eta_seconds:.0f}s top-loop ETA"
         print(
             f"[weighted-sladkey] elapsed={elapsed:.1f}s stage={stage} "
-            f"top_regions={roots} sr_nodes={self.stats.sr_nodes:,} "
+            f"top_regions={roots} {eta_text} sr_nodes={self.stats.sr_nodes:,} "
             f"fallbacks={self.stats.axis_fallbacks:,} "
             f"fallback_axis_work={self.stats.fallback_axis_work:,} "
             f"max_depth={self.stats.max_depth}",
