@@ -133,7 +133,7 @@ and the parameter choice
 L=\frac{H}{4\sqrt N},\qquad
 s^2=N-L^2\sigma,\qquad 0\le\sigma\le1.
 \]
-Taking (H) integer is useful: the rational polynomial in (z=(k-N)/H) then becomes a rational polynomial in the integer product (k), as required by Theorem 2.1. Rounding (N^{2/5}) to an integer does not change any exponent.
+Taking \(H\) integer is useful: the rational polynomial in \(z=(k-N)/H\) then becomes a rational polynomial in the integer product \(k\), as required by Theorem 2.1. Rounding \(N^{2/5}\) to an integer does not change any exponent.
 Set
 \[
 Z(u)=\frac{(s+Lu)^2-N}{H}.
@@ -241,7 +241,7 @@ Approximate each of the \(D+1\) coefficients \(a_j\) by a dyadic rational with a
 
 We have therefore proved the existence statement:
 
-**Theorem 4.1 (uniform piecewise polynomial approximation).** For every fixed \(B>0\), there are absolute constants \(C_B,N_B\) such that, for \(N\ge N_B\) and \(H=N^{2/5}\), the normalized correction profile on each half-window has a rational polynomial approximant of degree
+**Theorem 4.1 (uniform piecewise polynomial approximation).** For every fixed \(B>0\), there are absolute constants \(C_B,N_B\) such that, for \(N\ge N_B\) and \(H=\lfloor N^{2/5}\rfloor\), the normalized correction profile on each half-window has a rational polynomial approximant of degree
 \[
 D\le C_B(\log N)^2
 \]
