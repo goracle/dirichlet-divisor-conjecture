@@ -89,7 +89,8 @@ def TangentBranchCertificate.ofStep_noInitialStrips
   have hTopBase :=
     weightedPostStrip_topOutside_of_noColumnStrip n N hNoColumn
   have hRightBase :=
-    weightedPostStrip_rightOutside_of_noRowStrip n N hRun.hw hNoRow
+    weightedPostStrip_rightOutside_of_noRowStrip n N
+      (Nat.succ_le_of_lt hRun.hw) hNoRow
   exact TangentBranchCertificate.ofStep n C N L R w
     hRun hstep hTopBase hRightBase
 
