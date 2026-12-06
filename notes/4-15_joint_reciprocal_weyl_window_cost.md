@@ -818,4 +818,9 @@ v_N(x)=x-\frac{q_0N}{x}.
 \]
 Split the integral at \(v_N(x)\) whenever that point lies in the interval. On each side, the hinge is affine and the expectation term has the Gevrey-two regularity inherited from \(f_X\). Since \(du/dv=x/q_0\asymp H/(\sqrt C\log^2N)\), the Gevrey scale in \(v\) is polylogarithmic. Hence each of the \(O(\log^2N)\) edge slices is a one-dimensional Gevrey quadrature problem on a polylogarithmic interval, rather than a length-\(H\) or length-\(N\) sum.
 
-This is a structural quadrature reduction. A full bit-complexity statement still needs the constants in the Gevrey derivative bounds and the precision allocation across all edge slices.
+Split additionally at \(v=1/4\), \(v=3/4\), and \(v_N(x)\). There are at most four nontrivial pieces. On the plateau pieces, rescale the whole interval to \([0,1]\); the \(u\)-range is \(O(H)\), so the composed expectation term has uniform Gevrey-two constants. On the cutoff-transition piece, the \(v\)-interval has fixed length \(1/2\), while the \(u\)-variation is only \(O(H/\log^2N)\), again giving uniform Gevrey-two constants. A standard Gevrey-two trapezoidal/Clenshaw--Curtis rule therefore needs \(O((\log N)^2)\) nodes per slice for error \(N^{-B_0}/|E|\), with constants depending on the fixed bump and \(B_0\). Since \(|E|=O(\log^2N)\), the total quadrature-node count is \(O(\log^4N)\) for this opposite-axis family.
+
+This is a structural quadrature reduction. To turn the node count into a bit-complexity theorem, one still needs explicit derivative constants for the chosen bump and a precision allocation across all edge slices.
+
+
+The preceding rescaling shows that this is polylogarithmic in a more concrete sense: split at the two fixed step endpoints and the transported hinge, then use \(O(\log^2N)\) Gevrey-two quadrature nodes on each of the at most four normalized pieces per \(x\). With \(O(\log^2N)\) values of \(x\), this gives \(O(\log^4N)\) quadrature nodes for the opposite-axis family, conditional only on the uniform derivative constants of the fixed bump.
