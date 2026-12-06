@@ -66,13 +66,34 @@ theorem nodeChartPoint_mem_rectangle
     Finset.mem_product, Finset.mem_Icc, Node.tt, Node.ss]
   omega
 
+/-- Membership in the node's product point set, spelled out. -/
+theorem mem_nodeProductPointSet (N : Node) (r : ℤ) (p : ℕ × ℕ) :
+    p ∈ nodeProductPointSet N r ↔
+      (p.1 ∈ Finset.Icc 1 N.w ∧ p.2 ∈ Finset.Icc 1 N.h) ∧
+        N.H p.1 p.2 ≤ r := by
+  unfold nodeProductPointSet
+  rw [Finset.mem_filter, Finset.mem_product]
+
+/-- First Farey-chart coordinate of a chart point is the node's `weightedX`. -/
+theorem fareyCoord_nodeChartPoint_fst (N : Node) (p : ℕ × ℕ) :
+    (fareyCoord N.F (nodeChartPoint N p)).1 = N.weightedX p.1 p.2 := rfl
+
+/-- Second Farey-chart coordinate of a chart point is the node's `weightedY`. -/
+theorem fareyCoord_nodeChartPoint_snd (N : Node) (p : ℕ × ℕ) :
+    (fareyCoord N.F (nodeChartPoint N p)).2 = N.weightedY p.1 p.2 := rfl
+
+/-- The local hyperbola expression is the product of the chart coordinates. -/
+theorem node_H_eq_chartProduct (N : Node) (p : ℕ × ℕ) :
+    N.H p.1 p.2 =
+      (fareyCoord N.F (nodeChartPoint N p)).1 *
+        (fareyCoord N.F (nodeChartPoint N p)).2 := rfl
+
 /--
 A node's fixed-weight product region is exactly the paired regionSum over
 its shifted rectangle in the Farey chart. Positivity of both chart
 coordinates is the only extra hypothesis needed to match the product
 sublevel predicate.
 -/
-set_option maxHeartbeats 2000000 in
 theorem nodeProductRegionSum_eq_regionSum_of_positive
     (W : ℕ) (N : Node) (r : ℤ)
     (hpos : ∀ u ∈ Finset.Icc 1 N.w,
@@ -82,64 +103,29 @@ theorem nodeProductRegionSum_eq_regionSum_of_positive
       regionSum (fareyCoord N.F) (nodeChartRectangle N) r
         (fun k => (W : ℤ) + 1 - k) := by
   classical
-  change
-    Finset.sum (nodeProductPointSet N r)
-        (fun (p : ℕ × ℕ) => (W : ℤ) + 1 - N.H p.1 p.2) =
-      Finset.sum
-        ((nodeChartRectangle N).filter
-          (inProductSublevel (fareyCoord N.F) r))
-        (fun (z : ℤ × ℤ) =>
-          (W : ℤ) + 1 -
-            (fareyCoord N.F z).1 * (fareyCoord N.F z).2)
+  unfold nodeProductRegionSum regionSum
   refine Finset.sum_bij
     (fun (p : ℕ × ℕ) (_hp : p ∈ nodeProductPointSet N r) =>
       nodeChartPoint N p) ?_ ?_ ?_ ?_
   · intro p hp
-    change p ∈
-      (Finset.Icc 1 N.w ×ˢ Finset.Icc 1 N.h).filter
-        (fun p => N.H p.1 p.2 ≤ r) at hp
-    rcases Finset.mem_filter.mp hp with ⟨hpbox, hcut⟩
-    rcases Finset.mem_product.mp hpbox with ⟨hu, hv⟩
+    obtain ⟨⟨hu, hv⟩, hcut⟩ := (mem_nodeProductPointSet N r p).mp hp
     have hcoordpos := hpos p.1 hu p.2 hv hcut
-    have hchart := node_weightedCoordinates_eq_fareyCoord N p.1 p.2
-    have hxy :
-        N.weightedX p.1 p.2 * N.weightedY p.1 p.2 =
-          N.H p.1 p.2 :=
-      (Node.H_eq_weightedX_mul_weightedY N p.1 p.2).symm
-    apply Finset.mem_filter.mpr
-    refine ⟨nodeChartPoint_mem_rectangle N p.1 p.2 hu hv, ?_⟩
-    change
-      1 ≤ (fareyCoord N.F (nodeChartPoint N p)).1 ∧
-      1 ≤ (fareyCoord N.F (nodeChartPoint N p)).2 ∧
-      (fareyCoord N.F (nodeChartPoint N p)).1 *
-        (fareyCoord N.F (nodeChartPoint N p)).2 ≤ r
-    rw [← hchart]
-    exact ⟨hcoordpos.1, hcoordpos.2, hxy.trans hcut⟩
-  · intro p hp q hq hpq
+    refine Finset.mem_filter.mpr ⟨nodeChartPoint_mem_rectangle N p.1 p.2 hu hv, ?_⟩
+    unfold inProductSublevel
+    rw [fareyCoord_nodeChartPoint_fst, fareyCoord_nodeChartPoint_snd]
+    exact ⟨hcoordpos.1, hcoordpos.2,
+      (Node.H_eq_weightedX_mul_weightedY N p.1 p.2).symm.trans_le hcut⟩
+  · intro p _hp q _hq hpq
     exact nodeChartPoint_injective N hpq
   · intro z hz
-    rcases Finset.mem_filter.mp hz with ⟨hzbox, hzsub⟩
-    have hzrect :
-        (N.c1 : ℤ) + 1 ≤ z.1 ∧
-          z.1 ≤ (N.c1 : ℤ) + (N.w : ℤ) ∧
-        (N.c2 : ℤ) + 1 ≤ z.2 ∧
-          z.2 ≤ (N.c2 : ℤ) + (N.h : ℤ) := by
-      simpa [nodeChartRectangle, rectangle, Finset.mem_product,
-        Finset.mem_Icc] using hzbox
-    change
-      1 ≤ (fareyCoord N.F z).1 ∧
-      1 ≤ (fareyCoord N.F z).2 ∧
-      (fareyCoord N.F z).1 * (fareyCoord N.F z).2 ≤ r at hzsub
-    let u : ℕ := (z.1 - (N.c1 : ℤ)).toNat
-    let v : ℕ := (z.2 - (N.c2 : ℤ)).toNat
-    have huNonneg : 0 ≤ z.1 - (N.c1 : ℤ) := by omega
-    have hvNonneg : 0 ≤ z.2 - (N.c2 : ℤ) := by omega
-    have huCast : (u : ℤ) = z.1 - (N.c1 : ℤ) := by
-      dsimp [u]
-      exact Int.toNat_of_nonneg huNonneg
-    have hvCast : (v : ℤ) = z.2 - (N.c2 : ℤ) := by
-      dsimp [v]
-      exact Int.toNat_of_nonneg hvNonneg
+    obtain ⟨hzbox, hzsub⟩ := Finset.mem_filter.mp hz
+    simp only [nodeChartRectangle, rectangle, Finset.mem_product,
+      Finset.mem_Icc] at hzbox
+    obtain ⟨⟨hz1, hz2⟩, hz3, hz4⟩ := hzbox
+    obtain ⟨u, hu⟩ : ∃ u : ℕ, (u : ℤ) = z.1 - (N.c1 : ℤ) :=
+      ⟨(z.1 - (N.c1 : ℤ)).toNat, Int.toNat_of_nonneg (by omega)⟩
+    obtain ⟨v, hv⟩ : ∃ v : ℕ, (v : ℤ) = z.2 - (N.c2 : ℤ) :=
+      ⟨(z.2 - (N.c2 : ℤ)).toNat, Int.toNat_of_nonneg (by omega)⟩
     have huMem : u ∈ Finset.Icc 1 N.w := by
       apply Finset.mem_Icc.mpr
       constructor <;> omega
@@ -149,41 +135,20 @@ theorem nodeProductRegionSum_eq_regionSum_of_positive
     have hpoint : nodeChartPoint N (u, v) = z := by
       apply Prod.ext
       · change (u : ℤ) + (N.c1 : ℤ) = z.1
-        rw [huCast]
         omega
       · change (v : ℤ) + (N.c2 : ℤ) = z.2
-        rw [hvCast]
         omega
-    have hchart :
-        (N.weightedX u v, N.weightedY u v) = fareyCoord N.F z := by
-      calc
-        (N.weightedX u v, N.weightedY u v) =
-            fareyCoord N.F (nodeChartPoint N (u, v)) :=
-          node_weightedCoordinates_eq_fareyCoord N u v
-        _ = fareyCoord N.F z := by rw [hpoint]
+    have hH := node_H_eq_chartProduct N (u, v)
+    rw [hpoint] at hH
     have hcut : N.H u v ≤ r := by
-      calc
-        N.H u v =
-            N.weightedX u v * N.weightedY u v :=
-          Node.H_eq_weightedX_mul_weightedY N u v
-        _ = (fareyCoord N.F z).1 * (fareyCoord N.F z).2 := by
-          rw [← hchart]
+      calc N.H u v
+          = (fareyCoord N.F z).1 * (fareyCoord N.F z).2 := hH
         _ ≤ r := hzsub.2.2
     refine ⟨(u, v), ?_, hpoint⟩
-    unfold nodeProductPointSet
-    apply Finset.mem_filter.mpr
-    exact ⟨Finset.mem_product.mpr ⟨huMem, hvMem⟩, hcut⟩
-  · intro p hp
-    have hchart := node_weightedCoordinates_eq_fareyCoord N p.1 p.2
-    calc
-      (W : ℤ) + 1 - N.H p.1 p.2 =
-          (W : ℤ) + 1 -
-            N.weightedX p.1 p.2 * N.weightedY p.1 p.2 := by
-              rw [Node.H_eq_weightedX_mul_weightedY]
-      _ = (W : ℤ) + 1 -
-            (fareyCoord N.F (nodeChartPoint N p)).1 *
-              (fareyCoord N.F (nodeChartPoint N p)).2 := by
-                rw [← hchart]
+    exact (mem_nodeProductPointSet N r (u, v)).mpr
+      ⟨⟨huMem, hvMem⟩, hcut⟩
+  · intro p _hp
+    exact congrArg (fun k : ℤ => (W : ℤ) + 1 - k) (node_H_eq_chartProduct N p)
 
 /--
 Changing only the additive weight parameter adds the same constant at every
