@@ -43,18 +43,14 @@ theorem gaussianProfileD_hasDerivAt (t x : ℝ) (ht : 0 < t) :
   have hlin : HasDerivAt (fun y : ℝ => -(y / (2 * t))) (-(1 / (2 * t))) x := by
     convert (hasDerivAt_id x).const_mul (-(1 / (2 * t))) using 1
     · funext y
-      change -(y / (2 * t)) = y * (-(1 / (2 * t)))
+      dsimp [id]
       ring
     · ring
   have hcore := gaussianProfile_hasDerivAt t x ht
   have h := hlin.mul hcore
   convert h using 1
   · rfl
-  · change (x ^ 2 / (4 * t ^ 2) - 1 / (2 * t)) *
-        Real.exp (-(x ^ 2) / (4 * t))
-      = -(1 / (2 * t)) * Real.exp (-(x ^ 2) / (4 * t))
-        - (x / (2 * t)) *
-          (-(x / (2 * t)) * Real.exp (-(x ^ 2) / (4 * t)))
+  · simp only [gaussianProfileDD, gaussianProfileD]
     field_simp
     ring
 
@@ -230,26 +226,12 @@ noncomputable def heatKernelDD (t x : ℝ) : ℝ :=
 theorem heatKernel_hasDerivAt (t x : ℝ) (ht : 0 < t) :
     HasDerivAt (heatKernel t) (heatKernelD t x) x := by
   have h := (gaussianProfile_hasDerivAt t x ht).const_mul (heatKernelScale t)
-  convert h using 1
-  · funext y
-    change heatKernelScale t * gaussianProfile t y
-      = gaussianProfile t y * heatKernelScale t
-    ring
-  · change heatKernelScale t * gaussianProfileD t x
-      = gaussianProfileD t x * heatKernelScale t
-    ring
+  simpa [heatKernel, heatKernelD] using h
 
 theorem heatKernelD_hasDerivAt (t x : ℝ) (ht : 0 < t) :
     HasDerivAt (heatKernelD t) (heatKernelDD t x) x := by
   have h := (gaussianProfileD_hasDerivAt t x ht).const_mul (heatKernelScale t)
-  convert h using 1
-  · funext y
-    change heatKernelScale t * gaussianProfileD t y
-      = gaussianProfileD t y * heatKernelScale t
-    ring
-  · change heatKernelScale t * gaussianProfileDD t x
-      = gaussianProfileDD t x * heatKernelScale t
-    ring
+  simpa [heatKernelD, heatKernelDD] using h
 
 theorem continuous_heatKernelDD (t : ℝ) :
     Continuous (heatKernelDD t) := by
@@ -347,7 +329,7 @@ theorem gaussianProfile_hasDerivAt_time (t x : ℝ) (ht : 0 < t) :
   have hden : HasDerivAt (fun s : ℝ => 4 * s) 4 t := by
     convert (hasDerivAt_id t).const_mul (4 : ℝ) using 1
     · funext s
-      ring
+      rfl
     · ring
   have hden0 : (4 * t : ℝ) ≠ 0 := by positivity
   have hquot := hnum.div hden hden0
@@ -355,6 +337,7 @@ theorem gaussianProfile_hasDerivAt_time (t x : ℝ) (ht : 0 < t) :
   convert hexp using 1
   · rfl
   · simp only [gaussianProfile]
+    apply congrArg (fun z : ℝ => x ^ 2 * Real.exp z)
     field_simp
     ring
 
@@ -364,7 +347,7 @@ theorem heatKernelScale_hasDerivAt (t : ℝ) (ht : 0 < t) :
   have hq : HasDerivAt (fun s : ℝ => 4 * Real.pi * s) (4 * Real.pi) t := by
     convert (hasDerivAt_id t).const_mul (4 * Real.pi) using 1
     · funext s
-      ring
+      rfl
     · ring
   have hqpos : 0 < 4 * Real.pi * t := by positivity
   have hsqrt := hq.sqrt hqpos.ne'
@@ -378,7 +361,6 @@ theorem heatKernelScale_hasDerivAt (t : ℝ) (ht : 0 < t) :
         = -(1 / (2 * t)) * (1 / Real.sqrt (4 * Real.pi * t)) := by
     rw [hsquares]
     field_simp
-    ring
   convert hinv using 1
   · funext s
     simp [heatKernelScale]
@@ -398,12 +380,7 @@ theorem heatKernel_solves_heat_equation (t x : ℝ) (ht : 0 < t) :
       (heatKernelDD t x) t := by
     convert htime using 1
     · rfl
-    · change
-        -(1 / (2 * t)) * heatKernelScale t * gaussianProfile t x
-          + heatKernelScale t *
-            (x ^ 2 / (4 * t ^ 2) * gaussianProfile t x)
-          = heatKernelScale t *
-            ((x ^ 2 / (4 * t ^ 2) - 1 / (2 * t)) * gaussianProfile t x)
+    · simp only [heatKernelDD, gaussianProfileDD]
       ring
   have hspace2 : deriv (heatKernelD t) x = heatKernelDD t x :=
     (heatKernelD_hasDerivAt t x ht).deriv
