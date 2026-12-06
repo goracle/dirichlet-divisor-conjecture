@@ -3,7 +3,7 @@
 ## Status and purpose
 
 This note sharpens the warning in §8 of
-\`4-15_polynomial_weight_extension.md\`. The algebraic/kink part of the complete-line Poisson formula is not merely a root-half Riesz mean that still needs separate attention: after the global hyperbola reflection, it contains the **entire target first Riesz mean with coefficient exactly one** (up to explicit elementary terms and, at most, one extra column).
+`4-15_polynomial_weight_extension.md`. The algebraic/kink part of the complete-line Poisson formula is not merely a root-half Riesz mean that still needs separate attention: after the global hyperbola reflection, it contains the **entire target first Riesz mean with coefficient exactly one** (up to explicit elementary terms and, at most, one extra column).
 
 Consequently, applying complete-line Poisson summation to the full compact-bump correction and then counting only the smooth-density stationary modes is circular. The target term cancels the target on the left side of the smoothing identity. This is a useful obstruction theorem: it tells us precisely what a valid high-side method must avoid or cancel differently.
 
@@ -73,7 +73,7 @@ Both correction terms on the right are closed-form \(O(1)\)-arithmetic expressio
 Recall the compact correction
 \[
 c(k)=(\bar x-k)_+-\mathbb E[(X-k)_+],
-\qquad X=(s_0+LU)^2,
+\qquad X=(s_c+LU)^2,
 \]
 where \(U\) has the normalized bump density, and let \(f_X\) be the density of \(X\). Its distributional identity is
 \[
