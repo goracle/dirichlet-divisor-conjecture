@@ -83,26 +83,28 @@ theorem pairedFilterSum_identity {α : Type*} [DecidableEq α]
   ring
 
 /-- The product-sublevel predicate in an arbitrary integral chart. -/
-def inProductSublevel (coord : α → ℤ × ℤ) (r : ℤ) (z : α) : Prop :=
+def inProductSublevel {α : Type*} (coord : α → ℤ × ℤ) (r : ℤ) (z : α) : Prop :=
   1 ≤ (coord z).1 ∧ 1 ≤ (coord z).2 ∧
     (coord z).1 * (coord z).2 ≤ r
 
 /-- The half-open product band a < x*y ≤ b in an arbitrary integral chart. -/
-def inProductBand (coord : α → ℤ × ℤ) (a b : ℤ) (z : α) : Prop :=
+def inProductBand {α : Type*} (coord : α → ℤ × ℤ) (a b : ℤ) (z : α) : Prop :=
   1 ≤ (coord z).1 ∧ 1 ≤ (coord z).2 ∧
     a < (coord z).1 * (coord z).2 ∧
     (coord z).1 * (coord z).2 ≤ b
 
 /-- The exact weighted sum over one chart set below a product threshold. -/
-noncomputable def regionSum (coord : α → ℤ × ℤ) (B : Finset α)
-    (r : ℤ) (P : ℤ → ℤ) : ℤ :=
-  ∑ z ∈ B.filter (inProductSublevel coord r),
+noncomputable def regionSum {α : Type*} (coord : α → ℤ × ℤ) (B : Finset α)
+    (r : ℤ) (P : ℤ → ℤ) : ℤ := by
+  classical
+  exact ∑ z ∈ B.filter (inProductSublevel coord r),
     P ((coord z).1 * (coord z).2)
 
 /-- The exact weighted sum over a product band inside one chart set. -/
-noncomputable def bandSum (coord : α → ℤ × ℤ) (B : Finset α)
-    (a b : ℤ) (P : ℤ → ℤ) : ℤ :=
-  ∑ z ∈ B.filter (inProductBand coord a b),
+noncomputable def bandSum {α : Type*} (coord : α → ℤ × ℤ) (B : Finset α)
+    (a b : ℤ) (P : ℤ → ℤ) : ℤ := by
+  classical
+  exact ∑ z ∈ B.filter (inProductBand coord a b),
     P ((coord z).1 * (coord z).2)
 
 /-- Paired-rectangle identity, in a form that applies to any two finite chart
@@ -139,7 +141,7 @@ theorem pairedRegionDifference_identity {α : Type*} [DecidableEq α]
     · rintro ⟨hx, hy, hlower, hupper⟩
       refine ⟨⟨hx, hy, hupper⟩, ?_⟩
       intro hlow
-      exact (not_lt_of_ge hlow.2.2) hlower
+      omega
   have hfilter :
       (B₀ ∩ B₁).filter
           (fun z => inProductSublevel coord b z ∧
@@ -147,7 +149,11 @@ theorem pairedRegionDifference_identity {α : Type*} [DecidableEq α]
         (B₀ ∩ B₁).filter (inProductBand coord a b) := by
     ext z
     simp only [Finset.mem_filter]
-    exact and_congr_right (hband z)
+    constructor
+    · rintro ⟨hz, h⟩
+      exact ⟨hz, (hband z).1 h⟩
+    · rintro ⟨hz, h⟩
+      exact ⟨hz, (hband z).2 h⟩
   rw [hfilter] at hgeneric
   simpa [regionSum, bandSum, inProductSublevel,
     inProductBand] using hgeneric
