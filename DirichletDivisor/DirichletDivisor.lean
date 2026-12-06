@@ -89,6 +89,7 @@ import DirichletDivisor.Paired.TruncatedSpines
 import DirichletDivisor.Paired.RootBranchStability
 import DirichletDivisor.Paired.TruncatedFromRoot
 import DirichletDivisor.Paired.TruncatedAssembly
+import DirichletDivisor.Paired.GenericTopNode
 
 import DirichletDivisor.Sladkey.Basic
 import DirichletDivisor.Sladkey.Spine
