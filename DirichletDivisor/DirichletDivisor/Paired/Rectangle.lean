@@ -156,5 +156,126 @@ theorem rectangle_sdiff_sum_eq_four
   rw [hparts, Finset.sum_union hLRTB,
     Finset.sum_union hLRB, Finset.sum_union hLR]
 
+
+/-- Product-region sums are additive over disjoint finite chart sets. -/
+theorem regionSum_union_of_disjoint
+    {α : Type*} [DecidableEq α]
+    (coord : α → ℤ × ℤ) (A B : Finset α) (r : ℤ)
+    (P : ℤ → ℤ) (hdisj : Disjoint A B) :
+    regionSum coord (A ∪ B) r P =
+      regionSum coord A r P + regionSum coord B r P := by
+  classical
+  have hfilter :
+      (A ∪ B).filter (inProductSublevel coord r) =
+        A.filter (inProductSublevel coord r) ∪
+          B.filter (inProductSublevel coord r) := by
+    ext z
+    simp only [Finset.mem_filter, Finset.mem_union]
+    tauto
+  have hfilterDisj :
+      Disjoint (A.filter (inProductSublevel coord r))
+        (B.filter (inProductSublevel coord r)) := by
+    apply Finset.disjoint_left.mpr
+    intro z hzA hzB
+    exact (Finset.disjoint_left.mp hdisj) hzA.1 hzB.1
+  unfold regionSum
+  rw [hfilter, Finset.sum_union hfilterDisj]
+
+/-- The exact product-sublevel sum over the difference of two rectangles is
+the sum over its four disjoint rectangular strips. -/
+theorem regionSum_rectangle_sdiff_eq_four
+    {α : Type*} [DecidableEq α]
+    (coord : α → ℤ × ℤ)
+    (tLo tHi sLo sHi tLo' tHi' sLo' sHi' : ℤ)
+    (ht₀ : tLo ≤ tHi) (hs₀ : sLo ≤ sHi)
+    (ht₁ : tLo' ≤ tHi') (hs₁ : sLo' ≤ sHi')
+    (r : ℤ) (P : ℤ → ℤ) :
+    regionSum coord
+        (rectangle tLo tHi sLo sHi \ rectangle tLo' tHi' sLo' sHi') r P =
+      (((regionSum coord (leftRectPiece tLo tHi sLo sHi tLo') r P +
+          regionSum coord (rightRectPiece tLo tHi sLo sHi tHi') r P) +
+          regionSum coord
+            (bottomRectPiece tLo tHi sLo sHi tLo' tHi' sLo') r P) +
+          regionSum coord
+            (topRectPiece tLo tHi sLo sHi tLo' tHi' sHi') r P) := by
+  classical
+  let L := leftRectPiece tLo tHi sLo sHi tLo'
+  let R := rightRectPiece tLo tHi sLo sHi tHi'
+  let B := bottomRectPiece tLo tHi sLo sHi tLo' tHi' sLo'
+  let T := topRectPiece tLo tHi sLo sHi tLo' tHi' sHi'
+  have hparts :
+      rectangle tLo tHi sLo sHi \ rectangle tLo' tHi' sLo' sHi' =
+        (((L ∪ R) ∪ B) ∪ T) := by
+    simpa [L, R, B, T] using
+      rectangle_sdiff_eq_four tLo tHi sLo sHi tLo' tHi' sLo' sHi'
+        ht₀ hs₀ ht₁ hs₁
+  obtain ⟨hLR, hLB, hLT, hRB, hRT, hBT⟩ :=
+    rectangle_sdiff_four_disjoint
+      tLo tHi sLo sHi tLo' tHi' sLo' sHi' ht₀ hs₀ ht₁ hs₁
+  have hLRB : Disjoint (L ∪ R) B := by
+    apply Finset.disjoint_left.mpr
+    intro z hz hzb
+    rcases Finset.mem_union.mp hz with hzl | hzr
+    · exact (Finset.disjoint_left.mp hLB) hzl hzb
+    · exact (Finset.disjoint_left.mp hRB) hzr hzb
+  have hLRTB : Disjoint ((L ∪ R) ∪ B) T := by
+    apply Finset.disjoint_left.mpr
+    intro z hz hzt
+    rcases Finset.mem_union.mp hz with hzlOrR | hzb
+    · rcases Finset.mem_union.mp hzlOrR with hzl | hzr
+      · exact (Finset.disjoint_left.mp hLT) hzl hzt
+      · exact (Finset.disjoint_left.mp hRT) hzr hzt
+    · exact (Finset.disjoint_left.mp hBT) hzb hzt
+  rw [hparts]
+  rw [regionSum_union_of_disjoint coord ((L ∪ R) ∪ B) T r P hLRTB]
+  rw [regionSum_union_of_disjoint coord (L ∪ R) B r P hLRB]
+  rw [regionSum_union_of_disjoint coord L R r P hLR]
+  simp [L, R, B, T]
+
+/-- The paired cumulative-region difference in one common Farey chart.
+Each one-sided rectangle difference is already expanded into its four
+disjoint strips; the common part is the exact product band. -/
+theorem pairedRectangleRegionDifference_identity
+    {α : Type*} [DecidableEq α]
+    (coord : α → ℤ × ℤ)
+    (tLo₀ tHi₀ sLo₀ sHi₀ tLo₁ tHi₁ sLo₁ sHi₁ : ℤ)
+    (ht₀ : tLo₀ ≤ tHi₀) (hs₀ : sLo₀ ≤ sHi₀)
+    (ht₁ : tLo₁ ≤ tHi₁) (hs₁ : sLo₁ ≤ sHi₁)
+    (a b : ℤ) (hab : a ≤ b) (P : ℤ → ℤ) :
+    regionSum coord (rectangle tLo₁ tHi₁ sLo₁ sHi₁) b P -
+        regionSum coord (rectangle tLo₀ tHi₀ sLo₀ sHi₀) a P =
+      bandSum coord
+          (rectangle tLo₀ tHi₀ sLo₀ sHi₀ ∩
+            rectangle tLo₁ tHi₁ sLo₁ sHi₁) a b P +
+        (((regionSum coord
+              (leftRectPiece tLo₁ tHi₁ sLo₁ sHi₁ tLo₀) b P +
+            regionSum coord
+              (rightRectPiece tLo₁ tHi₁ sLo₁ sHi₁ tHi₀) b P) +
+            regionSum coord
+              (bottomRectPiece tLo₁ tHi₁ sLo₁ sHi₁
+                tLo₀ tHi₀ sLo₀) b P) +
+            regionSum coord
+              (topRectPiece tLo₁ tHi₁ sLo₁ sHi₁
+                tLo₀ tHi₀ sHi₀) b P) -
+        (((regionSum coord
+              (leftRectPiece tLo₀ tHi₀ sLo₀ sHi₀ tLo₁) a P +
+            regionSum coord
+              (rightRectPiece tLo₀ tHi₀ sLo₀ sHi₀ tHi₁) a P) +
+            regionSum coord
+              (bottomRectPiece tLo₀ tHi₀ sLo₀ sHi₀
+                tLo₁ tHi₁ sLo₁) a P) +
+            regionSum coord
+              (topRectPiece tLo₀ tHi₀ sLo₀ sHi₀
+                tLo₁ tHi₁ sHi₁) a P) := by
+  rw [pairedRegionDifference_identity coord
+      (rectangle tLo₀ tHi₀ sLo₀ sHi₀)
+      (rectangle tLo₁ tHi₁ sLo₁ sHi₁) a b hab P]
+  rw [regionSum_rectangle_sdiff_eq_four coord
+      tLo₁ tHi₁ sLo₁ sHi₁ tLo₀ tHi₀ sLo₀ sHi₀
+      ht₁ hs₁ ht₀ hs₀ b P]
+  rw [regionSum_rectangle_sdiff_eq_four coord
+      tLo₀ tHi₀ sLo₀ sHi₀ tLo₁ tHi₁ sLo₁ sHi₁
+      ht₀ hs₀ ht₁ hs₁ a P]
+
 end Paired
 end DirichletDivisor
