@@ -1246,9 +1246,9 @@ with no multiplicity and with finite-cell boundary corrections explicitly repres
 
 ## 8. The cutoff-frontier counting trap
 
-The monotonicity \(m(F_{\rm child})\geq m(F)\) proves that the first nodes with \(m(F)>P\) form a prefix-antichain. It does **not** bound their number by \(O(P\log P)\). A tempting parent-map argument is false: the parents of those cut nodes need not form a prefix-antichain, and many can lie on one surviving Farey spine.
+The monotonicity \(m(F_{\rm child})\geq m(F)\) proves that the first nodes with \(m(F)>P\) form a prefix-antichain. It does **not** bound their number by \(O(P\log P)\). A tempting parent-map argument is false: the parents of those cut nodes need not be a prefix-antichain, and many can lie on one surviving Farey spine.
 
-Here is the exact obstruction. Let a Farey node \(F_0\) have
+Here is the exact abstract obstruction. Let a Farey node \(F_0\) have
 \[
 p_0=F_0.p>P,\qquad q_0=F_0.q\leq P.
 \]
@@ -1264,20 +1264,18 @@ F_0\to L,\quad
 F_0\to R\to L,\quad
 F_0\to R\to R\to L,\quad\ldots
 \]
-Their parent paths are nested, and all their parents have the same small spine vector. This is an obstruction to a count based only on Farey monotonicity and the spine index; it is not yet a counterexample to the actual geometric recursion, because its rectangle dimensions may force termination much earlier. The cut children themselves are prefix-free, but their spineIdx values have products \(p_j>P\), so spineIdx_injOn gives no \(P\)-sized count. The parent indices do not solve this: they repeatedly reuse the same \(q_0\)-vector.
+Their parent paths are nested, and all their parents have the same small spine vector. This is an obstruction to a count based only on Farey monotonicity and the spine index; it is not a counterexample to the actual geometric recursion, because its rectangle dimensions may force termination much earlier. The cut children themselves are prefix-free, but their spineIdx values have products \(p_j>P\), so spineIdx_injOn gives no \(P\)-sized count. The parent indices do not solve this: they repeatedly reuse the same \(q_0\)-vector.
 
-This identifies the geometry that the high-side routine must compress: a long run of repeated same-direction Farey descendants, with the opposite child cut at each stage. A valid global \(4/15\) proof needs one of:
-
-1. an exact spine-compression identity that evaluates the entire string of cut siblings as one dual contribution;
-2. a bound on the total lengths of all such surviving spines, summed over roots, at \(O(P\operatorname{polylog}N)\) or within the \(N^{4/15+o(1)}\) budget;
-3. a different cut invariant whose frontier has a genuinely injective index in a set of size \(O(P\operatorname{polylog}N)\).
-
-What *is* already countable is the set of ordinary terminal/fallback leaves reached before a cut: these nodes have \(m(F)\leq P\), and the leaves form a prefix-antichain, so spineIdx_injOn injects them into pairs(P) times Bool. This gives \(O(P\log P)\) such leaves. It does not count the cut children, and therefore does not yet bound all branch nodes of the truncated tree.
-
-The structural total-work theorem in Sladkey/Total.lean makes the remaining accounting precise. With fuel exhaustion excluded,
+The companion note [4-15_spine_length_charge.md](4-15_spine_length_charge.md) supplies the relevant **conditional low-side bound**. It partitions low-side branch nodes into maximal smaller-product spines, charges each spine to its eventual fallback, and uses the certified determinant bound at that fallback to show its length is \(O(N^{1/6}/\sqrt m)\). Summing over the fallback prefix-antichain gives
 \[
-\text{work}\leq 2(1+C)\,\#\text{leaves}+\text{fallback work}.
+B_{\rm low}=O(N^{1/6}\sqrt P\log(2P)).
 \]
-For the cutoff tree, its leaves include both ordinary leaves and cut children. The ordinary leaves have the \(O(P\log P)\) bound above; the cut children require the spine-compression/counting theorem. Choosing \(C=1\) keeps ordinary terminal/branch overhead constant per leaf, but does not remove the cut-frontier term.
+Thus the repeated-spine phenomenon is not an additional low-side counting obstruction once the survival-to-fallback hypotheses are transferred to the actual correction forest.
 
-**Conclusion:** do not claim that monotonicity plus spineIdx_injOn proves an \(O(P\log P)\) cut frontier. The unresolved object is now sharply identified as the total cost of the repeated-direction Farey spines.
+The distinction matters: the spine-length charge bounds all **low-side branch nodes**, including the long same-direction portions that produce cut siblings. It does not count cut children by applying spineIdx to their parents. That parent-injection argument remains invalid. The valid charge is by the whole maximal low-side spine and its fallback endpoint.
+
+What remains unresolved is the other side of the partition: prove that every non-spine child cut at \(m'>P\), with its entire weighted contribution, is represented exactly once by the high-side dual expression. The existing Voronoï cutoff \(M_H\asymp N/H^2\,\operatorname{polylog}N\) controls the tail of the **smoothed Riesz term**; it does not by itself identify this high-\(m\) Farey residual. The algebraic component of the reciprocal-kernel transform is a root-half Riesz mean, so silently identifying the two would be circular.
+
+The structural total-work theorem in Sladkey/Total.lean gives the correct accounting once the low forest is certified: its terminal/fallback leaves and branch spines are charged as in 4-15_spine_length_charge.md, with fallback work separately bounded. The cut subtrees are not included in that low-side work; they belong to the still-to-be-proved high-side identity.
+
+**Conclusion:** the low-side branch count has a conditional \(N^{4/15+o(1)}\) proof in the companion spine-length note. The central unresolved theorem is the exact low/high Farey partition identity connecting the omitted high-\(m\) subtrees to a noncircular dual computation.
