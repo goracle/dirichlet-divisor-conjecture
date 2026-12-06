@@ -1943,3 +1943,28 @@ D_n(n^{2/5},n^{1/3})
 \]
 This is a pointwise sparsity theorem for a power-aligned divisor interval, not an algorithm for the weighted sum of incidences across \(n=N+O(N^{1/3})\) and the full dyadic factor range \(s\asymp N^{2/5}\). The equal exponent \(4/15\) is suggestive but does not prove the desired complexity. Almost-all short-interval uniformity results likewise do not provide a worst-case guarantee for the fixed input \(N\).
 
+
+
+### 10.25 The resonant moment queries fit the polynomial-weight framework
+
+The weighted divisor-prefix moment difference
+\[
+H_{a,b}(X_+;S)-H_{a,b}(X_--1;S)
+\]
+is exactly the sum of \(s^ar^b\) over the product band \(X_-\le sr\le X_+\) inside the fixed rectangle
+\[
+S\le s<2S,\qquad 1\le r\le\lfloor X_+/S\rfloor.
+\]
+Under a determinant-one Farey chart, \((s,r)\) is a unimodular linear function of the local product coordinates \((x,y)\), so \(s^ar^b\) becomes a bivariate polynomial of degree \(a+b\), and the factor rectangle becomes a polygon cut out by four affine inequalities. Child shears preserve those affine inequalities.
+
+The paired-rectangle identity extends pointwise from weights \(P(xy)\) to arbitrary polynomial weights \(Q(x,y)\). With the same factor window on both sides, its symmetric-difference strips vanish and the desired contribution is exactly the product band in that fixed window. Therefore the weight algebra for \(H_{a,b}\) is already covered by the mixed polynomial moments in notes/4-15_polynomial_weight_extension.md; no new high-degree summation identity is needed.
+
+The missing theorem is geometric/algorithmic: clipping the existing branch triangles and terminal strips by the factor-window polygon must have a constant- or polylogarithmic moment decomposition, and the paired branch/mismatch state count must fit \(N^{4/15+o(1)}\). Affine invariance under child shears alone does not prove this total cost.
+
+Using the proof-ledger split inequality (4.1), if \(n_1-n_0\ll N^{1/3}\log^2N\), \(p\le C N^{1/5}\), \(D_0\ge p\), and \(n_0\ge N/2\), then
+\[
+u(n_1)-u(n_0)
+\le1+O(N^{-1/15}\log^2N+N^{-1/6}\log^2N)<2.
+\]
+The integer split coordinate therefore changes by at most one. The transposed estimate holds for \(q\le CN^{1/5}\). This is a useful low-\(m\) stability lemma for the narrower resonant window, but it does not control all branch-polygon endpoints or prove the paired-tree complexity.
+
