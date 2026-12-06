@@ -1106,3 +1106,70 @@ which is precisely the original dyadic sum \(W_{a,X}\).
 This is more than a heuristic phase resemblance: the stationary point, amplitude, cutoff, and Maslov phase all return exactly. The B-transform is microlocally self-inverting here. Applying another one-dimensional B-process to the \(k\)-sum cannot by itself produce a shorter evaluator; at principal-symbol level it reconstructs the original \(y\)-sum. Any useful second transform must act on additional arithmetic structure—most plausibly the moving divisor coefficient \(D_{X,A}(m)\)—rather than merely transforming the square-root phase again.
 
 The statement is at the principal stationary-phase level. A quantitative algorithm would still have to propagate both B-process remainders, endpoint terms, and the finite \(a\)-cutoff. But it rules out treating a second B-process as an independent source of cancellation.
+
+
+## 2.4 Two-dimensional Poisson in \((a,k)\): a degenerate divisor resonance
+
+The next natural attempt is to Poisson-sum the *pair* \((a,k)\) in (2.1), after inserting smooth cutoffs in \(a\) and \(k\). The phase against dual frequency \((r,s)\in\mathbb Z^2\) is
+\[
+\Phi_{r,s}(a,k)=2\sqrt{Nak}-ra-sk.
+\tag{2.9}
+\]
+Its critical equations are
+\[
+r=\sqrt{\frac{Nk}{a}},\qquad
+s=\sqrt{\frac{Na}{k}}.
+\tag{2.10}
+\]
+Multiplying gives the exact arithmetic condition
+\[
+\boxed{rs=N.}
+\tag{2.11}
+\]
+If \(r,s>0\) and \(rs=N\), the critical set is not an isolated point: it is the entire ray
+\[
+k=\frac rs\,a.
+\tag{2.12}
+\]
+This is forced by homogeneity. Along that ray,
+\[
+2\sqrt{Nak}=ra+sk,
+\]
+so the dual phase vanishes identically. The Hessian has determinant zero; ordinary nondegenerate two-dimensional stationary phase does not apply.
+
+For \(rs\ne N\), there is no exact critical point. But the finite \(a\)-range makes *near*-resonances relevant. To see the scale, put \(t=k/a\). The phase becomes
+\[
+a\psi_{r,s}(t),\qquad
+\psi_{r,s}(t)=2\sqrt{Nt}-r-st.
+\]
+For fixed \(s>0\), its \(t\)-stationary point is \(t=N/s^2\), and
+\[
+\psi_{r,s}(N/s^2)=N/s-r=\frac{N-rs}{s}.
+\tag{2.13}
+\]
+On a dyadic radial block \(a\asymp U\), this residual phase is unresolved whenever
+\[
+|N-rs|\lesssim \frac{s}{U}.
+\tag{2.14}
+\]
+In the low-curvature range \(U\le A_0=X^3/N\), with \(s\asymp X\), the tolerance \(s/U\) is at least \(X/A_0=N/X^2\). Thus the exact divisor pairs \(rs=N\) sit inside a much wider near-resonant band. Merely observing that (2.11) has \(\tau(N)\) solutions is not enough to bound the dual sum: the off-divisor near-resonances are not separated at this radial resolution.
+
+The \(t\)-stationary calculation makes the degeneracy explicit. Since
+\[
+\psi''_{r,s}(N/s^2)=-\frac{s^3}{2N},
+\]
+the leading \(t\)-stationary factor, including the amplitude
+\(N^{3/4}a^{-3/2}t^{-5/4}/\sqrt2\) and the Jacobian \(dk=a\,dt\), is
+\[
+s\,a^{-2}e\!\left(a\frac{N-rs}{s}\right)\omega(s/X)
+\]
+up to the usual stationary-phase remainder. The remaining radial integral is therefore a Fourier transform of the \(a^{-2}\) weight at frequency \((N-rs)/s\). This is a useful reduction of the geometry, but not yet a saving: one must control the aggregate of these near-resonant radial transforms uniformly in \(r,s\), including the dyadic \(U\)-sum and the \(a\)-cutoff endpoints.
+
+**Conclusion of this test.** Two-dimensional Poisson exposes a divisor-resonance surface, but its degeneracy and near-resonant width prevent a direct reduction to the \(\tau(N)\) exact divisors. The next genuinely arithmetic subproblem is a uniform estimate for
+\[
+\sum_{s\asymp X}\sum_{r\in\mathbb Z}
+s\,\widehat{\chi_U(a)a^{-2}}
+\!\left(\frac{rs-N}{s}\right),
+\tag{2.15}
+\]
+with the actual smooth radial partition and the correct stationary-phase remainders. No \(N^{4/15}\) bound follows from the geometry alone.
