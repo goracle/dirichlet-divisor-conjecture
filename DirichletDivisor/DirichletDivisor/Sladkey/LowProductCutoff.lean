@@ -226,8 +226,9 @@ theorem lowProductChild_iff_spineOrLowMax
 /-- The canonical source root has smaller product exactly s. -/
 theorem nodeF_root_m_eq (s : ℕ) :
     (nodeF (s, [])).m = s := by
-  simp [nodeF, rootS, Farey.walk, Farey.m, Farey.p, Farey.q]
-  omega
+  change min ((s + 1) * 1) (s * 1) = s
+  simp only [Nat.mul_one]
+  exact min_eq_right (Nat.le_succ s)
 
 /-- The root belongs to the low-product forest exactly for indices s ≤ P. -/
 theorem lowProductPath_root_iff (P s : ℕ) :
@@ -274,6 +275,22 @@ theorem lowProductPath_child_iff
   · exact And.right
   · intro hb
     exact ⟨hpre, hb⟩
+
+/--
+At a retained nonempty source node, the next path edge remains low exactly
+when it continues the current smaller-product spine, or when the off-spine
+child still has smaller product at most P.
+-/
+theorem lowProductPath_child_iff_spineOrLowMax
+    (P s : ℕ) (pre : List Bool) (b : Bool)
+    (hp : 0 < (nodeF (s, pre)).p)
+    (hpre : lowProductPath P (s, pre)) :
+    lowProductPath P (s, pre ++ [b]) ↔
+      (spineIdx (nodeF (s, pre))).2 = b ∨
+        (nodeF (s, pre)).M ≤ P := by
+  rw [lowProductPath_child_iff P s pre b hpre]
+  exact (nodeF (s, pre)).lowProductChild_iff_spineOrLowMax P hp
+    (by simpa [lowProductPath] using hpre) b
 
 
 /--
