@@ -16,8 +16,9 @@ theorem spineW_left_sqrt_linear_growth (F : Farey)
   intro k
   induction k with
   | zero =>
-      simpa using
-        (Real.sqrt_pos.mpr (show (0 : ℝ) < (F.q : ℝ) by exact_mod_cast hq))
+      change (0 : ℝ) * Real.sqrt (F.p : ℝ) < Real.sqrt (F.q : ℝ)
+      simp only [zero_mul]
+      exact Real.sqrt_pos.mpr (by exact_mod_cast hq)
   | succ k ih =>
       have hp' := (spineW_left_pq F k).1
       have hpCast : ((spineW F false k).p : ℝ) = (F.p : ℝ) := by
@@ -31,7 +32,8 @@ theorem spineW_left_sqrt_linear_growth (F : Farey)
                 push_cast
                 ring
         _ < Real.sqrt ((spineW F false k).q : ℝ) +
-              Real.sqrt (F.p : ℝ) := add_lt_add_right ih _
+              Real.sqrt (F.p : ℝ) := by
+                linarith [ih]
         _ < Real.sqrt ((spineW F false (k + 1)).q : ℝ) := hgrowth
 
 /-- Right-spine mirror of spineW_left_sqrt_linear_growth. -/
@@ -43,8 +45,9 @@ theorem spineW_right_sqrt_linear_growth (F : Farey)
   intro k
   induction k with
   | zero =>
-      simpa using
-        (Real.sqrt_pos.mpr (show (0 : ℝ) < (F.p : ℝ) by exact_mod_cast hp))
+      change (0 : ℝ) * Real.sqrt (F.q : ℝ) < Real.sqrt (F.p : ℝ)
+      simp only [zero_mul]
+      exact Real.sqrt_pos.mpr (by exact_mod_cast hp)
   | succ k ih =>
       have hq' := (spineW_right_pq F k).1
       have hqCast : ((spineW F true k).q : ℝ) = (F.q : ℝ) := by
@@ -58,7 +61,8 @@ theorem spineW_right_sqrt_linear_growth (F : Farey)
                 push_cast
                 ring
         _ < Real.sqrt ((spineW F true k).p : ℝ) +
-              Real.sqrt (F.q : ℝ) := add_lt_add_right ih _
+              Real.sqrt (F.q : ℝ) := by
+                linarith [ih]
         _ < Real.sqrt ((spineW F true (k + 1)).p : ℝ) := hgrowth
 
 /-- The smaller product is constant on a left smaller-product spine. -/
