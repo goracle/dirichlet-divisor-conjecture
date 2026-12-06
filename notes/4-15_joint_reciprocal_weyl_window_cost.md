@@ -17,7 +17,7 @@ The main new conclusions are:
 1. The original phase \(aN/y\) has no interior stationary point in the continuous \((a,y)\)-plane. Its joint structure appears after Poisson summation in \(y\).
 2. On a dyadic \(y\)-block, the B-process produces a square-root phase \(2\sqrt{Nak}\). After the \(a^{-2}\) weight is included, the dual sum groups by \(m=ak\) with a short-interval divisor-count coefficient.
 3. A periodic-tail estimate improves the elementary absolute truncation bound for the \(a\)-series from \(Y^2/A\) to \(Y^3/A^2+Y\tau(N)/A\). At constant absolute precision, this allows \(A=Y^{3/2+o(1)}\), but it is still nowhere near the target exponent.
-4. The zero spatial-frequency coefficient of a finite Farey cell has an exact one-dimensional coarea formula. The two dual null axes reduce exactly to one-dimensional sliced integrals.
+4. The zero spatial-frequency coefficient of a finite Farey cell has an exact one-dimensional coarea formula. Both dual null axes reduce to one-dimensional slices; for the high boundary cone, one is harmonic plus one transition integral, and the opposite is a short lower-edge sum plus a harmonic block and an Euler--Maclaurin-evaluable smooth tail.
 5. A mean-matched smooth reference removes the \(\xi=0\) singularity from the residual full-plane Fresnel kernel.
 6. A symmetric Gevrey step gives an exact continuous partition of unity across each shared Farey diagonal, including the lattice diagonal with half-weight on each side. This resolves the internal diagonal edge at the abstract cone level; actual node-rectangle compatibility and the outer frontier remain to be certified.
 
@@ -590,3 +590,176 @@ For finite cells, the zero mode and dual null axes now have exact lower-dimensio
 - proving a frontier-summed bound for the non-null bulk modes, using the actual \(L_F\) rather than a formal \(C^\infty\) assertion.
 
 **Bottom line:** the zero-frequency singularity is now explicitly isolable, the internal diagonal can be split exactly, and the reciprocal-Weyl B-process has a concrete short-divisor dual. The missing \(N^{4/15+o(1)}\) saving is still in the cancellation/evaluation of that short-divisor oscillatory sum and in the frontier-summed geometric scale \(L_F\).
+
+
+
+### 5.2 The opposite high-boundary null axis: short edge, harmonic block, smooth tail
+
+Now take the other null axis, with frequency \((\gamma,\delta)=(\ell,0)\). Integrating in \(y\) at fixed \(x\) gives the slice
+\[
+\mathscr B(x)
+=\int_{\mathbb R}\rho_+(x-q_0y)\rho_+(y)c(xy)\,dy.
+\tag{5.9}
+\]
+For \(x>0\), substitute \(u=xy\):
+\[
+\boxed{\displaystyle
+\mathscr B(x)=\frac1x\int_A^B
+c(u)\rho_+\!\left(x-\frac{q_0u}{x}\right)
+\rho_+\!\left(\frac ux\right)\,du.
+}
+\tag{5.10}
+\]
+It is zero for \(x\le0\). The smooth cutoffs and compact \(u\)-support make \(\mathscr B\in C_c^\infty(\mathbb R)\), so
+\[
+\sum_{\ell\in\mathbb Z}\widehat{\mathscr B}(\ell)
+=\sum_{x\in\mathbb Z}\mathscr B(x)
+\tag{5.11}
+\]
+is an exact one-dimensional Poisson identity.
+
+Define the threshold function
+\[
+\lambda_\eta(C)=\frac{\eta+\sqrt{\eta^2+4q_0C}}2,
+\qquad
+\lambda_\eta(C)-\frac{q_0C}{\lambda_\eta(C)}=\eta.
+\tag{5.12}
+\]
+It satisfies
+\[
+\lambda_{3/4}(Bq_0)-\lambda_{1/4}(Aq_0)
+\ll 1+\sqrt{q_0}(\sqrt B-\sqrt A)
+\ll 1+H\sqrt{\frac{q_0}{N}}
+\asymp 1+\sqrt C\,(\log N)^2.
+\tag{5.13}
+\]
+Set
+\[
+L=\left\lceil\lambda_{3/4}(Bq_0)\right\rceil,
+\qquad
+K=\left\lfloor\frac{4A}{3}\right\rfloor,
+\qquad
+E=\left\{x\in\mathbb Z:
+\left\lfloor\lambda_{1/4}(Aq_0)\right\rfloor\le x<L
+\right\}.
+\tag{5.14}
+\]
+At the chosen scales \(q_0=o(N)\), so \(L<K\) for sufficiently large \(N\). Moreover \(|E|=O(1+\sqrt C\log^2N)\).
+
+The three ranges are now exact.
+
+- If \(x\in E\), then \(x\le L\ll N\), so \(u/x\ge3/4\) throughout \(u\in[A,B]\). The second cutoff in (5.10) is identically one, and
+  \[
+  \mathscr B(x)=\frac1x\int_A^B
+  c(u)\rho_+\!\left(x-\frac{q_0u}{x}\right)\,du.
+  \tag{5.15}
+  \]
+  If \(x<\lambda_{1/4}(Aq_0)\), the first cutoff is zero for every \(u\in[A,B]\). Thus all nonzero lower-edge samples are contained in \(E\), a set of \(O(\log^2N)\) integers.
+
+- If \(L\le x\le K\), both cutoffs in (5.10) are identically one, and
+  \[
+  \mathscr B(x)=\frac Mx,\qquad M=\int_A^B c(u)\,du.
+  \tag{5.16}
+  \]
+
+- If \(x\ge K+1\), the first cutoff is identically one, and
+  \[
+  \mathscr B(x)=F_K(x):=\frac1x\int_A^B c(u)\rho_+(u/x)\,du.
+  \tag{5.17}
+  \]
+  This is the long upper transition, but it varies on the scale \(N\), not on the lattice scale.
+
+The integer sum is therefore exactly
+\[
+\boxed{\displaystyle
+\sum_{x\in\mathbb Z}\mathscr B(x)
+=
+\sum_{x\in E}\mathscr B(x)
++M(\mathcal H_K-\mathcal H_{L-1})
++\sum_{x=K+1}^\infty F_K(x).
+}
+\tag{5.18}
+\]
+The first term has only \(O(\log^2N)\) one-dimensional integrals; the second is a harmonic-number difference.
+
+For the final sum, apply Euler--Maclaurin on \([K,\infty)\). Since \(K\asymp N\), \(u\asymp N\), and \(\rho_+\) is Gevrey-two, differentiation under the \(u\)-integral gives, for \(r\ge1\),
+\[
+\|F_K^{(r)}\|_{L^1([K,\infty))}
+\ll
+\|c\|_{L^1}\frac{C_1^r(r!)^2}{N^r}.
+\tag{5.19}
+\]
+At the lower endpoint, \(u/K\ge A/K\ge3/4\), so the step is on its constant plateau to infinite order. Thus
+\[
+F_K^{(r)}(K)=(-1)^r r!\frac{M}{K^{r+1}}.
+\tag{5.20}
+\]
+With \(p\ge1\) Euler--Maclaurin terms,
+\[
+\begin{aligned}
+\sum_{x=K+1}^\infty F_K(x)
+={}&I_K-\frac{M}{2K}
++\sum_{r=1}^p\frac{B_{2r}M}{2rK^{2r}}
++\mathcal E_p,\\
+|\mathcal E_p|
+\ll{}&\|c\|_{L^1}
+\left(\frac{C_2p^2}{N}\right)^{2p},
+\end{aligned}
+\tag{5.21}
+\]
+where \(B_{2r}\) are Bernoulli numbers and
+\[
+I_K=\int_K^\infty F_K(x)\,dx.
+\]
+Taking \(p=\lceil c_0\log N\rceil\) makes \(\mathcal E_p=O(N^{-B_0})\) for any fixed \(B_0>0\), after fixing \(c_0>0\) and taking \(N\) sufficiently large. The error is in fact stretched-exponentially small in \(\log N\).
+
+The integral \(I_K\) is explicit. Fubini and \(z=u/x\) give
+\[
+I_K
+=\int_A^B c(u)\Psi(u/K)\,du,
+\qquad
+\Psi(v)=\int_0^v\frac{\rho_+(z)}z\,dz.
+\]
+Since \(u/K\ge3/4\),
+\[
+\Psi(u/K)=C_\rho+\log\frac{4u}{3K},
+\qquad
+C_\rho=\int_{1/4}^{3/4}\frac{\rho_+(z)}z\,dz.
+\]
+Consequently
+\[
+\boxed{\displaystyle
+I_K
+=M\left(C_\rho+\log\frac4{3K}\right)
++\int_A^B c(u)\log u\,du.
+}
+\tag{5.22}
+\]
+For the correction \(c(u)=(N-u)_+-\mathbb E[(X-u)_+]\), the remaining log moment is itself an elementary expectation:
+\[
+\int_A^B c(u)\log u\,du
+=L(N)-\mathbb E L(X),
+\qquad
+L(t)=\frac{t^2}{2}\log t-\frac{3t^2}{4}.
+\tag{5.23}
+\]
+Indeed \(L(t)=\int_0^t(t-u)\log u\,du\).
+
+Combining (5.18)--(5.23) gives a complete costed representation of the opposite null-axis sum:
+\[
+\boxed{\begin{aligned}
+\sum_{\ell\in\mathbb Z}\widehat{\mathscr B}(\ell)
+={}&\sum_{x\in E}\frac1x\int_A^B
+c(u)\rho_+\!\left(x-\frac{q_0u}{x}\right)\,du
++M(\mathcal H_K-\mathcal H_{L-1})\\
+&+M\left(C_\rho+\log\frac4{3K}\right)
++L(N)-\mathbb E L(X)
+-\frac{M}{2K}
++\sum_{r=1}^p\frac{B_{2r}M}{2rK^{2r}}
++O(N^{-B_0}).
+\end{aligned}}
+\tag{5.24}
+\]
+Thus this second null axis is also reduced to \(O(\log^2N)\) lower-edge slices, harmonic numbers, \(O(\log N)\) Bernoulli corrections, and one smooth one-dimensional expectation. The macroscopic transition is not summed pointwise; Euler--Maclaurin collapses it to its integral and explicit endpoint data.
+
+The remaining qualifications are computational rather than structural: the \(O(\log^2N)\) edge integrals and \(\mathbb E L(X)\) must be evaluated with the already-used Gevrey quadrature at the required bit precision, and the full finite-cell frontier must still sum these costs within the target budget. This closes the *formula* for the opposite null axis of the high boundary cone, not the non-null reciprocal-Weyl modes or the global \(4/15\) theorem.
