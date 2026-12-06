@@ -24,7 +24,7 @@ actual source-recursion branch.  The two edge inequalities are kept explicit:
 they are precisely the boundary hypotheses required by the existing exact
 polygon-plus-children theorem.
 -/
-def TangentBranchCertificate.ofStep
+noncomputable def TangentBranchCertificate.ofStep
     (n C : ℕ) (N L R : Node) (w : ℕ)
     (hRun : WeightedRunInvariant n N)
     (hstep : step n C N = .branch w L R)
@@ -33,9 +33,37 @@ def TangentBranchCertificate.ofStep
     (hRightBase :
       (n : ℤ) < (postStrip n N).H (postStrip n N).w 1) :
     TangentBranchCertificate n (postStrip n N) := by
-  obtain ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w,
-      hu4raw, hV4, hV5⟩ :=
-    step_branch_splitCoordinates n C N L R w hstep
+  classical
+  let hcoords := step_branch_splitCoordinates n C N L R w hstep
+  let u4 : ℕ := Classical.choose hcoords
+  have hcoordsV4 : ∃ v4 v5, 
+      0 < u4 ∧ 0 < v4 ∧ 0 < v5 ∧
+        u4 + v4 ≤ (postStrip n N).h ∧
+        u4 + 1 + v5 ≤ (postStrip n N).w ∧
+        u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n ∧
+        ((postStrip n N).Vfloor n u4).toNat = v4 ∧
+        ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5 :=
+    Classical.choose_spec hcoords
+  let v4 : ℕ := Classical.choose hcoordsV4
+  have hcoordsV5 : ∃ v5,
+      0 < u4 ∧ 0 < v4 ∧ 0 < v5 ∧
+        u4 + v4 ≤ (postStrip n N).h ∧
+        u4 + 1 + v5 ≤ (postStrip n N).w ∧
+        u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n ∧
+        ((postStrip n N).Vfloor n u4).toNat = v4 ∧
+        ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5 :=
+    Classical.choose_spec hcoordsV4
+  let v5 : ℕ := Classical.choose hcoordsV5
+  have hcoordSpec :
+      0 < u4 ∧ 0 < v4 ∧ 0 < v5 ∧
+        u4 + v4 ≤ (postStrip n N).h ∧
+        u4 + 1 + v5 ≤ (postStrip n N).w ∧
+        u4 + (postStrip n N).c1 = (postStrip n N).u4Raw n ∧
+        ((postStrip n N).Vfloor n u4).toNat = v4 ∧
+        ((postStrip n N).Vfloor n (u4 + 1)).toNat = v5 :=
+    Classical.choose_spec hcoordsV5
+  rcases hcoordSpec with
+    ⟨hu4, hv4, hv5, hv6h, hu7w, hu4raw, hV4, hV5⟩
   have hp : 0 < (postStrip n N).F.p := by
     rw [postStrip_F]
     exact hRun.hp
