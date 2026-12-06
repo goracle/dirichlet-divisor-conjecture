@@ -28,8 +28,8 @@ def nodeProductPointCount (N : Node) (r : ℤ) : ℕ :=
 
 /-- The same region with a fixed weight parameter, independent of its cutoff. -/
 def nodeProductRegionSum (W : ℕ) (N : Node) (r : ℤ) : ℤ :=
-  ∑ p ∈ nodeProductPointSet N r,
-    (W : ℤ) + 1 - N.H p.1 p.2
+  Finset.sum (nodeProductPointSet N r)
+    (fun (p : ℕ × ℕ) => (W : ℤ) + 1 - N.H p.1 p.2)
 
 /-- The shifted integer-coordinate rectangle underlying a Sladkey node. -/
 def nodeChartRectangle (N : Node) : Finset (ℤ × ℤ) :=
@@ -81,9 +81,18 @@ theorem nodeProductRegionSum_eq_regionSum_of_positive
       regionSum (fareyCoord N.F) (nodeChartRectangle N) r
         (fun k => (W : ℤ) + 1 - k) := by
   classical
-  unfold nodeProductRegionSum regionSum
+  change
+    Finset.sum (nodeProductPointSet N r)
+        (fun (p : ℕ × ℕ) => (W : ℤ) + 1 - N.H p.1 p.2) =
+      Finset.sum
+        ((nodeChartRectangle N).filter
+          (inProductSublevel (fareyCoord N.F) r))
+        (fun (z : ℤ × ℤ) =>
+          (W : ℤ) + 1 -
+            (fareyCoord N.F z).1 * (fareyCoord N.F z).2)
   refine Finset.sum_bij
-    (fun p _ => nodeChartPoint N p) ?_ ?_ ?_ ?_
+    (fun (p : ℕ × ℕ) (_hp : p ∈ nodeProductPointSet N r) =>
+      nodeChartPoint N p) ?_ ?_ ?_ ?_
   · intro p hp
     change p ∈
       (Finset.Icc 1 N.w ×ˢ Finset.Icc 1 N.h).filter
@@ -185,19 +194,24 @@ theorem nodeProductRegionSum_changeWeight
       ((W₁ : ℤ) - (W₀ : ℤ)) * (nodeProductPointCount N r : ℤ) := by
   classical
   unfold nodeProductRegionSum
+  change
+    Finset.sum (nodeProductPointSet N r)
+        (fun (p : ℕ × ℕ) => (W₁ : ℤ) + 1 - N.H p.1 p.2) -
+      Finset.sum (nodeProductPointSet N r)
+        (fun (p : ℕ × ℕ) => (W₀ : ℤ) + 1 - N.H p.1 p.2) =
+      ((W₁ : ℤ) - (W₀ : ℤ)) *
+        (nodeProductPointCount N r : ℤ)
+  rw [← Finset.sum_sub_distrib]
   calc
-    (∑ p ∈ nodeProductPointSet N r,
-        (W₁ : ℤ) + 1 - N.H p.1 p.2) -
-      ∑ p ∈ nodeProductPointSet N r,
-        (W₀ : ℤ) + 1 - N.H p.1 p.2 =
-      ∑ p ∈ nodeProductPointSet N r,
-        ((W₁ : ℤ) + 1 - N.H p.1 p.2 -
-          ((W₀ : ℤ) + 1 - N.H p.1 p.2)) := by
-            rw [← Finset.sum_sub_distrib]
-    _ = ∑ p ∈ nodeProductPointSet N r, ((W₁ : ℤ) - (W₀ : ℤ)) := by
-      apply Finset.sum_congr rfl
-      intro p hp
-      ring
+    Finset.sum (nodeProductPointSet N r)
+        (fun (p : ℕ × ℕ) =>
+          ((W₁ : ℤ) + 1 - N.H p.1 p.2) -
+            ((W₀ : ℤ) + 1 - N.H p.1 p.2)) =
+      Finset.sum (nodeProductPointSet N r)
+        (fun (_p : ℕ × ℕ) => (W₁ : ℤ) - (W₀ : ℤ)) := by
+          apply Finset.sum_congr rfl
+          intro p hp
+          ring
     _ = ((W₁ : ℤ) - (W₀ : ℤ)) *
           (nodeProductPointCount N r : ℤ) := by
             simp [nodeProductPointCount, Finset.sum_const,
@@ -234,10 +248,10 @@ theorem pairedNodeRegionDifference_identity
           (nodeChartRectangle N₀ ∩ nodeChartRectangle N₁) a b
           (fun k => (W : ℤ) + 1 - k) +
         regionSum (fareyCoord N₁.F)
-          (nodeChartRectangle N₁ \\ nodeChartRectangle N₀) b
+          (nodeChartRectangle N₁ \ nodeChartRectangle N₀) b
           (fun k => (W : ℤ) + 1 - k) -
         regionSum (fareyCoord N₁.F)
-          (nodeChartRectangle N₀ \\ nodeChartRectangle N₁) a
+          (nodeChartRectangle N₀ \ nodeChartRectangle N₁) a
           (fun k => (W : ℤ) + 1 - k) := by
   calc
     nodeProductRegionSum W N₁ b -
@@ -277,10 +291,10 @@ theorem pairedWeightedRegionSpecDifference_identity
           (n₀ : ℤ) (n₁ : ℤ)
           (fun k => (n₁ : ℤ) + 1 - k) +
         regionSum (fareyCoord N₁.F)
-          (nodeChartRectangle N₁ \\ nodeChartRectangle N₀) (n₁ : ℤ)
+          (nodeChartRectangle N₁ \ nodeChartRectangle N₀) (n₁ : ℤ)
           (fun k => (n₁ : ℤ) + 1 - k) -
         regionSum (fareyCoord N₁.F)
-          (nodeChartRectangle N₀ \\ nodeChartRectangle N₁) (n₀ : ℤ)
+          (nodeChartRectangle N₀ \ nodeChartRectangle N₁) (n₀ : ℤ)
           (fun k => (n₁ : ℤ) + 1 - k)) +
         ((n₁ : ℤ) - (n₀ : ℤ)) *
           (nodeProductPointCount N₀ (n₀ : ℤ) : ℤ) := by
