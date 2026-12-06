@@ -1499,3 +1499,30 @@ Since \(H/Y\asymp\sqrt C(\log N)^2\), the uniform Gevrey-2 bound makes the smoot
 plus the explicitly retained transition row and the variance-harmonic term, with a power-saving smooth-density error.
 
 **Interpretation:** the integer boundary is no longer an independent analytic obstruction. Its high tail is the same truncated initial-strip problem at \(Y\asymp H/\log^2N\); its smooth-density part is negligible, and the only unresolved term is the algebraic Bernoulli kink. This is an exact reduction, not an \(N^{4/15+o(1)}\) evaluator: the truncated reciprocal-Weyl sum still needs joint cancellation/fast evaluation, and the cellwise cone-window transform still needs a certified operation/bit-cost ledger.
+
+
+### 10.9 Exact truncated-Riesz reduction of the high boundary cone
+
+The shorter strip \(\mathcal S_Y(c)=\sum_{y\le Y}\sum_{x\ge1}c(xy)\) satisfies
+\[
+\mathcal S_Y(c)
+=
+\mathcal R_Y(N)
+-\frac{N^2+\operatorname{Var}(X)}2\,\mathcal H_Y
++\frac{NY}{2}
+-\frac{Y(Y+1)}{24}
++\frac12\sum_{y\le Y}y\,\mathbb E B_2(\{X/y\}),
+\]
+where
+\[
+\mathcal R_Y(N)=\sum_{y\le Y}\sum_{x\le N/y}(N-xy).
+\]
+At \(Y\asymp H/(\sqrt C\log^2N)\), Gevrey-2 decay makes the final smoothed Bernoulli term \(O(N^{-B_0})\) for any fixed \(B_0\), after increasing \(C\). The high boundary cone contribution is this exact expression plus the explicit transition row \(T_{\rm tr}\), which has \(O(\log^2N)\) summands but is not discarded as an \(O(\log^2N)\)-sized value.
+
+Equivalently, the remaining kink term is
+\[
+-\frac12\sum_{y\le Y}yB_2(\{N/y\})
+=
+-\frac1{2\pi^2}\sum_{a\ge1}\frac{\operatorname{Re}W_a(N;Y)}{a^2}.
+\]
+This is an exact truncated first-Riesz/reciprocal-Weyl object. The boundary problem has therefore been reduced to the same partial Riesz evaluator as the initial strip; there is no independent integer-boundary Bessel family left. The cutoff \(Y=N^{2/5-o(1)}\) is still too long for direct evaluation, so this does not yet yield \(N^{4/15+o(1)}\).
