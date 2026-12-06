@@ -2,15 +2,15 @@
 
 ## Status
 
-This note records an exact arithmetic decomposition that sharpens the boundary-spine discussion in §§10.5–10.11 of
-\`4-15_polynomial_weight_extension.md\`.
+The exact structural picture is now substantially sharper:
 
-There are two distinct facts:
+1. The primal positive lattice has an exact Farey/ray partition; the positive-frequency Poisson pairs have the same \((F,g)\) labels, with coordinates transposed.
+2. In canonical Farey coordinates, the mediant ray is \(m=n\), and the \((F,g)\) dual mode has its full-plane Fresnel saddle exactly on that diagonal.
+3. The actual finite Lean node rectangle and product band can be represented by smooth windows that are exact indicators on integer lattice points. This gives an exact finite-cell Poisson identity.
+4. The entire high integer boundary \(s>P_*\) is contained in the single tail cone \(B_{\lfloor P_*\rfloor+2}\). Its low boundary segment costs \(O(P_*\operatorname{polylog}N)\).
+5. The high tail cone is exactly a shorter initial strip plus one transition row. Poisson summation reduces that strip to a truncated first Riesz mean \(\mathcal R_Y(N)\), plus explicit elementary terms and a Gevrey-small error.
 
-1. The primal product lattice and the positive-frequency Poisson indices have **the same Farey/dilation labels**, with the two coordinates transposed. This is an exact bijection, not just a match of stationary phase parameters.
-2. The high integer-slope modes are the stationary dual range of the initial strip \(x\le H\). The finite-cutoff Bernoulli identity for that strip gives an exact, noncircular target: a truncated first Riesz mean plus a floor sum.
-
-Neither fact alone proves that a primal Farey cell equals its corresponding Poisson integral. The local Poisson formula, including the sector-edge terms, is still required.
+**What is still open:** the finite-window Fresnel convolution has not been given a certified \(N^{4/15+o(1)}\) operation/bit-cost bound, and the remaining truncated Riesz/reciprocal-Weyl kink sum has not been evaluated faster than the existing baseline. The exact identities here do not yet prove \(N^{4/15+o(1)}\) or \(N^{1/5+o(1)}\).
 
 ## 1. Exact decomposition of the product lattice by reduced-slope Farey labels
 
