@@ -1165,3 +1165,112 @@ W_F^+(m,n)P(Q_F^+(m,n))e(-rm-sn)\,dm\,dn.
 This is the exact Poisson interface for the *entire rational cone* \(I_F\), rather than just one clipped Sladkey rectangle. Its interior dual kernel is the Fresnel transform (12.5); the positive-cone axes are handled by the exact factors \(\rho_+\), and the product endpoints by \(\rho_{A,B}\).
 
 **Cost caveat:** (14.7)–(14.8) are exact identities, not complexity bounds. The smooth-window Fourier transforms have to be evaluated or truncated with certified total error. In particular, the \(\xi=0\) singularity in the full-plane Fresnel representation and the high-frequency tails of the finite windows remain to be handled.
+
+
+## 18. Exact Poisson formula for the shorter boundary strip
+
+The shorter initial strip in (17.2) has an exact one-dimensional Poisson identity that isolates its algebraic kink. Let
+\[
+c(u)=(N-u)_+-\mathbb E[(X-u)_+],\qquad \mathbb E X=N,
+\]
+with \(X\) having the compact Gevrey pushforward density \(f_X\). Its distributional second derivative is \(c''=\delta_N-f_X\), and
+\[
+\widehat c(0)=\int_{\mathbb R}c(u)\,du
+=\frac{N^2-\mathbb E X^2}{2}
+=-\frac{\operatorname{Var}(X)}2.
+\]
+For \(\xi\ne0\), with Fourier convention \(e(t)=e^{2\pi it}\),
+\[
+\widehat c(\xi)
+=\frac{\widehat f_X(\xi)-e(-N\xi)}{4\pi^2\xi^2},
+\qquad
+\widehat f_X(\xi)=\mathbb E e(-\xi X).
+\]
+
+For each integer \(y\ge1\), Poisson summation in \(x\) gives
+\[
+\begin{aligned}
+\sum_{x\ge1}c(xy)
+&=\sum_{x\in\mathbb Z}c(xy)
+=\frac1y\sum_{a\in\mathbb Z}\widehat c(a/y)\\
+&=\boxed{\displaystyle
+-\frac{\operatorname{Var}(X)}{2y}
++\frac y2\left(
+\mathbb E B_2\!\left(\left\{\frac Xy\right\}\right)
+-B_2\!\left(\left\{\frac Ny\right\}\right)
+\right).
+}
+\end{aligned}
+\tag{18.1}
+\]
+Here \(c(0)=0\) and \(c(u)=0\) for \(u<0\), so the sum over all integers is the same as the positive-\(x\) sum. The Fourier series
+\[
+B_2(\{t\})=\frac1{2\pi^2}\sum_{a\ne0}\frac{e(at)}{a^2}
+\]
+is absolutely convergent; the \(a=0\) term is precisely \(\widehat c(0)/y\). Thus (18.1) is exact, with no dropped zero mode.
+
+Summing to \(Y\) gives
+\[
+\boxed{\displaystyle
+\mathcal S_Y(c)
+=
+-\frac{\operatorname{Var}(X)}2\,\mathcal H_Y
++\frac12\sum_{y=1}^Y y\,
+\mathbb E B_2\!\left(\left\{\frac Xy\right\}\right)
+-\frac12\sum_{y=1}^Y y B_2\!\left(\left\{\frac Ny\right\}\right).
+}
+\tag{18.2}
+\]
+This is the exact algebraic/smooth split of the high boundary cone (up to the one transition row in (17.2)).
+
+### 18.1 The smoothed Bernoulli part is power-saving at the chosen cutoff
+
+The pushforward density has a Gevrey-two Fourier bound
+\[
+|\widehat f_X(\xi)|
+\le C_0 e^{-c_0\sqrt{H|\xi|}}
+\]
+after the normalization \(X=N+H Z\), uniformly in the allowed centre parameter. Therefore
+\[
+\left|\mathbb E B_2\!\left(\left\{\frac Xy\right\}\right)\right|
+\le C_1\sum_{a\ge1}\frac{e^{-c_0\sqrt{Ha/y}}}{a^2}
+\le C_2 e^{-c_1\sqrt{H/y}}.
+\tag{18.3}
+\]
+Take \(q=Q+1\asymp P_*=C(N/H^2)(\log N)^4\) and \(Y=\lfloor\sqrt{A/q}\rfloor\). Then
+\[
+\frac HY\asymp \frac{H\sqrt q}{\sqrt N}
+\asymp \sqrt C\,(\log N)^2.
+\]
+It follows that, by choosing the absolute constant \(C\) sufficiently large, for any fixed \(B_0>0\),
+\[
+\sum_{y\le Y}y
+\left|\mathbb E B_2\!\left(\left\{\frac Xy\right\}\right)\right|
+=O(N^{-B_0}).
+\tag{18.4}
+\]
+The factor \(\sum_{y\le Y}y\ll Y^2\le N\) is absorbed by choosing the Gevrey power saving with adequate slack.
+
+Hence the high boundary contribution is
+\[
+\boxed{\displaystyle
+\sum_{\substack{x,y\ge1\\x>qy}}c(xy)
+=
+-\frac{\operatorname{Var}(X)}2\,\mathcal H_Y
+-\frac12\sum_{y=1}^Y y B_2\!\left(\left\{\frac Ny\right\}\right)
++O(N^{-B_0})+O((\log N)^2).
+}
+\tag{18.5}
+\]
+The last \(O((\log N)^2)\) term is the explicitly enumerable transition row from (17.2); it may instead be retained exactly as that finite row sum.
+
+The remaining Bernoulli term has the exact reciprocal-Weyl representation
+\[
+-\frac12\sum_{y=1}^Y yB_2\!\left(\left\{\frac Ny\right\}\right)
+=
+-\frac1{2\pi^2}\sum_{a\ge1}\frac{\operatorname{Re}W_a(N;Y)}{a^2},
+\qquad
+W_a(N;Y)=\sum_{y=1}^Y y\,e(aN/y).
+\tag{18.6}
+\]
+This is not yet an \(N^{4/15+o(1)}\) evaluator: the absolute Fourier tail still requires a long cutoff, and the individual reciprocal \(B\)-process has its familiar \(N^{1/3}\) balance. But the high integer boundary is now reduced *exactly* to the same truncated reciprocal-Weyl problem, plus explicitly controlled terms. Its smooth-density component is negligible; the only unresolved term is the algebraic Bernoulli/kink oscillation.
