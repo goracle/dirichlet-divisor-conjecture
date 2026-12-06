@@ -226,48 +226,69 @@ for all sufficiently large \(N\). Thus \(c_{s,L}(xy)\) is supported entirely ins
 
 ## 4. Exact row/column moment formula for a band slice
 
-In the root Farey chart,
+The product form in the root Farey chart is
 \[
-H(t,z)=x\,y
-=q t^2-Ktz+pz^2,
-\qquad K^2-4pq=1.
+H(t,z)=xy=Ktz-qt^2-pz^2.
 \]
-For fixed \(t\), the sublevel condition \(H(t,z)\le r\) is an interval in \(z\), because the leading coefficient is \(p>0\). Its real endpoints are exactly
+For fixed \(t\), the condition \(H(t,z)\le r\) has boundary roots
 \[
 z_\pm(t;r)=
-\frac{Kt\pm\sqrt{t^2+4pr}}{2p}.
+\frac{Kt\pm\sqrt{t^2-4pr}}{2p},
 \tag{4.1}
 \]
-The discriminant simplifies to \(t^2+4pr\) by \(K^2-4pq=1\).
+because \(K^2-4pq=1\). The existing root-cell BoxAt/BoxAt' certificate selects the lower-root side: throughout the represented root rectangle, the upper branch \(z\ge z_+(t;r)\) is absent. Thus the admissible \(z\)'s for a fixed \(t\) satisfy \(z\le z_-(t;r)\).
 
-Include the positivity constraints \(x,y\ge1\), and the fixed rectangle slice, by taking the maximum of all lower endpoints and minimum of all upper endpoints. Denote the resulting integer endpoints by \(L_r(t),U_r(t)\). They are explicit floor/ceiling expressions from (4.1). As \(r\) increases, \(L_r(t)\) is nonincreasing and \(U_r(t)\) is nondecreasing. Therefore the band \(r_0< H(t,z)\le r_1\) is the disjoint union of at most two integer intervals:
+Let
 \[
-[L_{r_1}(t),\,L_{r_0}(t)-1]
-\quad\text{and}\quad
-[U_{r_0}(t)+1,\,U_{r_1}(t)],
+\nu_r(t)=\left\lfloor
+\frac{Kt-\sqrt{t^2-4pr}}{2p}
+\right\rfloor,
+\]
+with the exact floor convention implemented by Node.Vfloor. Intersecting with the root rectangle and positivity \(x,y\ge1\), define
+\[
+\begin{aligned}
+L(t)&=\max\left\{
+z_0,\,
+\left\lceil\frac{a_2t+1}{a_1}\right\rceil,\,
+\nu_{n_0}(t)+1
+\right\},\\
+U(t)&=\min\left\{
+z_1,\,
+\left\lfloor\frac{b_2t-1}{b_1}\right\rfloor,\,
+\nu_{n_1}(t)
+\right\}.
+\end{aligned}
 \tag{4.2}
 \]
-after omitting empty intervals.
+Then the points in the band \(n_0<H(t,z)\le n_1\) on that row are exactly \(L(t)\le z\le U(t)\).
 
-For fixed \(t\), \(P(H(t,z))\) is a univariate polynomial in \(z\) of degree at most \(2d\) when \(\deg P=d\). Each interval in (4.2) is summed exactly by Faulhaber moments. The fixed-\(z\) column formula is symmetric:
+For fixed \(z\), the symmetric row formula uses
 \[
-t_\pm(z;r)=
-\frac{Kz\pm\sqrt{z^2+4qr}}{2q},
+\mu_r(z)=\left\lfloor
+\frac{Kz-\sqrt{z^2-4qr}}{2q}
+\right\rfloor,
+\]
+which is the exact Ufloor boundary. The admissible \(t\)-interval is
+\[
+\begin{aligned}
+L'(z)&=\max\left\{
+t_0,\,
+\left\lceil\frac{b_1z+1}{b_2}\right\rceil,\,
+\mu_{n_0}(z)+1
+\right\},\\
+U'(z)&=\min\left\{
+t_1,\,
+\left\lfloor\frac{a_1z-1}{a_2}\right\rfloor,\,
+\mu_{n_1}(z)
+\right\}.
+\end{aligned}
 \tag{4.3}
 \]
-and again gives at most two intervals for a product band.
+These formulas are precisely the existing Vfloor/Ufloor descriptions, intersected with the fixed rectangle and the positivity constraints.
 
-Hence each thin root boundary strip costs \(O(1)\) times \(\operatorname{poly}(d)\) arithmetic operations. The Gevrey approximation in the polynomial-weight note uses \(d=O((\log N)^2)\), so the boundary cost per low root is polylogarithmic.
+For fixed \(t\), \(P(H(t,z))\) is a univariate polynomial in \(z\) of degree at most \(2d\) when \(\deg P=d\). For fixed \(z\), it is likewise a degree-\(2d\) polynomial in \(t\). Each interval (4.2) or (4.3) is therefore summed exactly by Faulhaber moments. A piecewise polynomial approximation to \(c_{s,L}\) is handled by splitting the product interval at its kink \(\bar x\); this creates only a constant number of additional intervals.
 
-### Corollary 4.1 (total root-box transition cost)
-
-Summing over \(1\le a\le P\), the root-box symmetric-difference corrections cost
-\[
-O(P\operatorname{polylog}N)=N^{1/5+o(1)}.
-\]
-This is below the \(N^{4/15+o(1)}\) budget and matches the \(N^{1/5+o(1)}\) budget.
-
----
+Hence each thin root boundary strip costs \(O(1)\) times \(\operatorname{poly}(d)\) arithmetic operations, using exact row/column floor boundaries and no lattice-point enumeration.
 
 ## 5. What is and is not closed
 
