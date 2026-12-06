@@ -163,5 +163,45 @@ theorem pairedCommonBranchDifference_of_steps
   exact pairedCommonBranchDifference n₀ n₁
     (postStrip n₀ N₀) (postStrip n₁ N₁) D₀ D₁
 
+ 
+/--
+Two actual branches at the same parent Farey pair produce matching left
+child Farey charts and matching right child Farey charts.  The strip maps
+preserve the parent Farey pair, so this is the same-child-chart property
+needed by the recursive paired traversal.
+-/
+theorem pairedCommonBranchChildren_sameFarey_of_steps
+    (n₀ n₁ C₀ C₁ : ℕ) (N₀ N₁ L₀ R₀ L₁ R₁ : Node)
+    (w₀ w₁ : ℕ)
+    (hRun₀ : WeightedRunInvariant n₀ N₀)
+    (hRun₁ : WeightedRunInvariant n₁ N₁)
+    (hstep₀ : step n₀ C₀ N₀ = .branch w₀ L₀ R₀)
+    (hstep₁ : step n₁ C₁ N₁ = .branch w₁ L₁ R₁)
+    (hTop₀ :
+      (n₀ : ℤ) < (postStrip n₀ N₀).H 1 (postStrip n₀ N₀).h)
+    (hRight₀ :
+      (n₀ : ℤ) < (postStrip n₀ N₀).H (postStrip n₀ N₀).w 1)
+    (hTop₁ :
+      (n₁ : ℤ) < (postStrip n₁ N₁).H 1 (postStrip n₁ N₁).h)
+    (hRight₁ :
+      (n₁ : ℤ) < (postStrip n₁ N₁).H (postStrip n₁ N₁).w 1)
+    (hF : N₀.F = N₁.F) :
+    let D₀ := TangentBranchCertificate.ofStep n₀ C₀ N₀ L₀ R₀ w₀
+      hRun₀ hstep₀ hTop₀ hRight₀
+    let D₁ := TangentBranchCertificate.ofStep n₁ C₁ N₁ L₁ R₁ w₁
+      hRun₁ hstep₁ hTop₁ hRight₁
+    D₀.leftChild.F = D₁.leftChild.F ∧
+      D₀.rightChild.F = D₁.rightChild.F := by
+  let D₀ := TangentBranchCertificate.ofStep n₀ C₀ N₀ L₀ R₀ w₀
+    hRun₀ hstep₀ hTop₀ hRight₀
+  let D₁ := TangentBranchCertificate.ofStep n₁ C₁ N₁ L₁ R₁ w₁
+    hRun₁ hstep₁ hTop₁ hRight₁
+  have hFP : (postStrip n₀ N₀).F = (postStrip n₁ N₁).F := by
+    rw [postStrip_F, postStrip_F, hF]
+  change D₀.leftChild.F = D₁.leftChild.F ∧
+    D₀.rightChild.F = D₁.rightChild.F
+  exact pairedCommonBranch_childFarey n₀ n₁
+    (postStrip n₀ N₀) (postStrip n₁ N₁) D₀ D₁ hFP
+
 end Paired
 end DirichletDivisor
