@@ -549,22 +549,17 @@ The stronger low-side statement requires the paired terminal frontier to be a pr
 3. Attack the exact high-\(m(F)\) correction residual. Keep separate the smoothed-Riesz Voronoï tail, the smooth compact-correction Fourier modes, and the algebraic root-half Riesz term; do not identify their indices without an exact theorem.
 4. Complete the smooth dual B-process, nonstationary, endpoint, bit-cost, and rounding ledgers.
 5. Use the paired-rectangle and root-pair stability notes as optional mechanisms for reducing repeated work or proving transition estimates.
-6. Only after the \(4/15\) theorem is closed, strengthen the low-side frontier to \(O(P_H\operatorname{polylog}N)\) for \(1/5$.
+6. Only after the \(4/15\) theorem is closed, strengthen the low-side frontier to \(O(P_H\operatorname{polylog}N)\) for \(1/5\).
 
 
 ## 9. Immediate next mathematical questions
 
-These are the first concrete questions to settle during the research session:
+The most leveraged questions are now:
 
-1. In A, what are the exact half-open residue and endpoint conventions that make the ceiling identity match the original upper-arm count with no correction term?
-2. In B, what is the precise quadratic form \(Q(t,s)\) appearing in the current node's paired product window, and do all actual node rectangles map to a single contiguous \(x\)-projection?
-3. In C, does the existing spine-index injection apply to the *symmetric difference frontier* after both recursions are paired, or only to one recursion's prefix-antichain?
-4. In D, can the \(kN/X^2<1\) modes be aggregated as an explicit zero/endpoint term, rather than charging one operation for each \(k\)?
-5. What is the largest of \(T_{\rm shared}\) and \(T_{\rm corr}\) after the proposed compression? These terms must be measured before either exponent can be claimed.
+1. For each cumulative polynomial-weighted evaluation, formalize the \(m(F)\le P_H\) truncated source forest and discharge its RootData/LeftHeadG/RightHeadG hypotheses uniformly for the four nearby thresholds.
+2. Give an exact partition of the omitted \(m(F)>P_H\) subtrees into a high-\(m(F)\) residual, with no gaps or multiplicity.
+3. Relate that high-\(m(F)\) residual to the smooth Fourier modes in §8 of the polynomial-weight note, or derive a separate direct evaluator.
+4. Prove the B-process and endpoint terms for the compact-correction Fourier sum, including the low-frequency/zero-mode aggregate and bit complexity.
+5. For the stronger \(1/5\) target, determine whether the independent low-tree fallback frontier can be compressed to \(O(P_H\operatorname{polylog}N)\), or whether a genuinely paired terminal frontier is needed.
 
-The key strategic point is that the two improvements have different bottlenecks:
-
-- \(4/15\) is primarily a **paired low/high split plus high-side dual theorem**, while retaining a conservative low-side fallback.
-- \(1/5\) is a **matched low/high algorithm**: reciprocal/Fourier compression on the high side and exact paired-frontier/column compression on the low side.
-
-The determinant-one map is the bridge between the exact integer geometry and the smooth dual analysis. The square-root boundaries should remain exact; approximation belongs in the smooth kernel, not in the lattice geometry.
+The strategic distinction is now clear: \(4/15\) does not require paired low trees; its central unresolved part is the exact high-\(m(F)\) residual. The \(1/5\) target additionally needs a stronger low-side frontier compression.
