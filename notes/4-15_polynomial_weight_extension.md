@@ -268,7 +268,7 @@ The polynomial evaluator's arithmetic cost is multiplied by \(\operatorname{poly
 
 ## 5. What this closes
 
-The exact polynomial-weight extension and Theorem 4.1 show that the compact-bump correction can, in principle, be evaluated by the existing Farey recursion with polynomial moments of degree \(O((\log N)^2)\). The local weight approximation itself therefore does not force a new power of \(N\) into the complexity.
+The exact polynomial-weight extension and Theorem 4.1 show that any *already identified finite Farey-cell piece* of the compact-bump correction can be evaluated by polynomial moments of degree \(O((\log N)^2)\). The local weight approximation itself therefore does not force a new power of \(N\) into the cost of a node or column.
 
 This is a meaningful local result, but it does **not** close the end-to-end exponent. Still required:
 
@@ -319,3 +319,39 @@ with an absolute \(c>0\). Taking \(M=O(D(\log N)^2)=O((\log N)^4)\), with a suff
 There are \(O(M)\) sample points. Each sample uses the three polynomial antiderivatives from (4.9), each of degree \(Q=O((\log N)^2)\), plus a square root for \(U(z)\). Even using a naive \(O(MD)\) discrete cosine transform, the total number of fixed-precision arithmetic operations is \(O((\log N)^6)\), with \(O(\log N)\)-bit precision plus guard bits. All polynomial coefficients are rational after dyadic rounding; the sample-point and square-root computations are performed with certified intervals.
 
 This reduces coefficient generation to a concrete certified quadrature implementation with polylogarithmic cost. The remaining verification is to instantiate the derivative/aliasing constants in the repository's interval-arithmetic conventions and account for fixed-point rounding in the \(O((\log N)^6)\) bound. No \(N^\epsilon\) or power-sized preprocessing is needed.
+
+
+## 6. Important limitation: polynomial weights do not by themselves prune the tree
+
+The definition of weightedRun in WeightedRun.lean still calls the same step n C N as the affine evaluator. The step depends on the upper threshold n, not on the support of the weight. Consequently, running weightedRun at the upper edge \(b\) with a polynomial approximation to a weight supported in \(a< H\le b\) still visits the entire cumulative region \(H\le b\), including the large zero-weight portion \(H\le a\).
+
+Thus Theorem 2.1 is an exact *moment-evaluation extension*, not a band-complexity theorem. It says that once the algorithm has isolated a branch polygon, strip, or terminal column, its polynomially weighted contribution costs only polylogarithmically more. It does not show that only band-intersecting nodes are visited.
+
+The required next object is an explicit paired/band traversal for
+\[
+\mathcal B_{a,b}(N)=
+\sum_{\substack{1\le u\le w,\ 1\le v\le h\\a<H_N(u,v)\le b}}
+P(H_N(u,v)).
+\]
+Equivalently, one may start from the exact difference of cumulative specifications
+\[
+\mathcal W_P(N;b)-\mathcal W_P(N;a)=\mathcal B_{a,b}(N),
+\]
+but must prove a shared traversal which cancels the common regions rather than running the two full trees independently. Its branch, strip, polygon, and terminal pieces must be exact, with no missing or duplicated points. The branch-spine charge in 4-15_spine_length_charge.md is designed to bound the low-product forest of such a traversal once this paired frontier is identified.
+
+A useful safe pruning test follows by completing the square. With \(t=u+c_1\), \(s=v+c_2\),
+\[
+H_N(u,v)=Kts-qt^2-ps^2
+=\frac{s^2}{4q}-q\left(t-\frac{Ks}{2q}\right)^2
+=\frac{t^2}{4p}-p\left(s-\frac{Kt}{2p}\right)^2,
+\]
+because \(K^2-4pq=1\). Therefore, throughout the node rectangle,
+\[
+H_N(u,v)\le
+\min\left\{\frac{(c_2+h)^2}{4q},
+             \frac{(c_1+w)^2}{4p}\right\}.
+\tag{6.1}
+\]
+If the right side is at most \(a\), this node contributes nothing to the band and can be skipped exactly. This is a cheap sufficient pruning criterion; it is not a bound on the number of remaining active nodes.
+
+**Status:** the exact polynomial evaluator and the local band-zero test are established algebraically. The paired traversal and its total node count remain open.
