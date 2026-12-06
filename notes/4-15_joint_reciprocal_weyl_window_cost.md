@@ -406,7 +406,7 @@ then for every integer \(y\ge Y_-+2\) one has
 \[
 r_{1/4}(B)-r_{3/4}(A)
 \ll \frac{B-A}{\sqrt{q_0A}}+\frac1{q_0}
-\ll \frac{H}{\sqrt{Nq_0}}+\frac1{\sqrt{Nq_0}}<1,
+\ll \frac{H}{\sqrt{Nq_0}}+\frac1{q_0}<1,
 \]
 because \(B-A=O(H)\), \(A\asymp N\), and
 \(q_0\asymp (N/H^2)(\log N)^4\). Thus only \(y=Y_-+1\) can be a transition sample. Its slice is the explicit one-dimensional integral
