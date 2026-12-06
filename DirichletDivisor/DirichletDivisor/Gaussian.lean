@@ -337,6 +337,7 @@ theorem gaussianProfile_hasDerivAt_time (t x : ℝ) (ht : 0 < t) :
   convert hexp using 1
   · rfl
   · simp only [gaussianProfile]
+    field_simp
     apply congrArg (fun z : ℝ => x ^ 2 * Real.exp z)
     field_simp
     ring
