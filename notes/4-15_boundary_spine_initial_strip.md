@@ -1279,3 +1279,37 @@ W_a(N;Y)=\sum_{y=1}^Y y\,e(aN/y).
 \tag{18.6}
 \]
 This is not yet an \(N^{4/15+o(1)}\) evaluator: the absolute Fourier tail still requires a long cutoff, and the individual reciprocal \(B\)-process has its familiar \(N^{1/3}\) balance. But the high integer boundary is now reduced *exactly* to the same truncated reciprocal-Weyl problem, plus explicitly controlled terms. Its smooth-density component is negligible; the only unresolved term is the algebraic Bernoulli/kink oscillation.
+
+
+### 18.2 The remaining kink is exactly a truncated first Riesz mean
+
+The same Bernoulli identity used in the initial-strip note gives
+\[
+\sum_{y=1}^Y y B_2\!\left(\left\{\frac Ny\right\}\right)
+=
+N^2\mathcal H_Y-NY+\frac{Y(Y+1)}{12}-2\mathcal R_Y(N),
+\]
+where
+\[
+\mathcal R_Y(N)=\sum_{y=1}^Y\sum_{x\le N/y}(N-xy).
+\]
+Substituting into (18.2) gives
+\[
+\boxed{\displaystyle
+\mathcal S_Y(c)
+=
+\mathcal R_Y(N)
+-\frac{N^2+\operatorname{Var}(X)}2\,\mathcal H_Y
++\frac{NY}{2}
+-\frac{Y(Y+1)}{24}
++\frac12\sum_{y=1}^Y y\,\mathbb E B_2\!\left(\left\{\frac Xy\right\}\right).
+}
+\tag{18.7}
+\]
+The final term is \(O(N^{-B_0})\) at the chosen \(Y\), after increasing the constant in \(P_*\). The exact high boundary contribution is (18.7) plus the explicit transition row \(T_{\rm tr}\) from (18.5).
+
+Thus the surviving algebraic kink is not merely "like" the initial strip: it is exactly the truncated first Riesz mean \(\mathcal R_Y(N)\), plus elementary terms and a Gevrey-small error. Since
+\[
+Y\asymp H/(\log N)^2=N^{2/5-o(1)},
+\]
+direct column evaluation is still too expensive. This result therefore identifies the residual but does not improve its power exponent. It also shows why the earlier full-line cancellation audit was right: the target-bearing component survives, but here it is a *truncated* Riesz mean rather than the full target.
