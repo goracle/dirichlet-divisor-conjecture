@@ -1968,3 +1968,21 @@ u(n_1)-u(n_0)
 \]
 The integer split coordinate therefore changes by at most one. The transposed estimate holds for \(q\le CN^{1/5}\). This is a useful low-\(m\) stability lemma for the narrower resonant window, but it does not control all branch-polygon endpoints or prove the paired-tree complexity.
 
+
+### 10.23 Fixed-dimensional exact evaluation of clipped polynomial moments
+
+A clipped Farey branch/strip piece intersected with the factor window \(S\le s<2S,\ 1\le r\le R\) is a rational polygon in a determinant-one chart, with \(O(1)\) affine inequalities and \(O(\log N)\)-bit coefficients. Its weight \(s^ar^b\) becomes a bivariate polynomial of degree \(a+b\) and coefficient bit length \(O((a+b)\log N)\).
+
+For a bounded rational polygon \(P\subset\mathbb R^2\), compute its short rational generating function \(G_P(z_1,z_2)\) by Barvinok's fixed-dimension algorithm. In a representation with \(R\) denominator rays, choose \(d+1\) integer slopes \(\lambda\) avoiding the at most \(R\) forbidden equations \(a+\lambda b=0\). Under \(z_1=e^t,z_2=e^{\lambda t}\), the coefficient of \(t^k\) is \(1/k!\) times
+\[
+M_k(\lambda)=\sum_{(u,v)\in P\cap\mathbb Z^2}(u+\lambda v)^k.
+\]
+Each cone term has pole order at most two. Laurent expansion through degree \(d\), followed by exact cancellation of negative powers, computes \(M_k(\lambda)\) for \(k\le d\). Since
+\[
+M_k(\lambda)=\sum_{j=0}^k {k\choose j}\lambda^j
+\sum_{P\cap\mathbb Z^2}u^{k-j}v^j,
+\]
+interpolation at \(k+1\) good slopes recovers every mixed moment of total degree at most \(d\). Thus any rational polynomial weight of degree \(d\) can be summed over \(P\cap\mathbb Z^2\) in time polynomial in the polygon input bit size, coefficient bit size, and \(d\). For polylogarithmic parameters this is \(N^{o(1)}\).
+
+This supplies an exact local oracle for every clipped branch/strip/terminal polygon in the factor-window moment decomposition. It closes the local polygon-decomposition/evaluation issue, assuming each branch piece is supplied by its constant-complexity affine inequalities. It does not bound the number of paired states or prove the global \(4/15\) traversal cost.
+
