@@ -361,68 +361,88 @@ For the \(4/15\) target, the stronger antichain compression is not required if o
 
 ---
 
-## 5. Work package D: compact-bump Voronoï dual
+## 5. Work package D: paired compact-correction traversal and dual evaluation
 
-The primary smoothing is the compact-bump construction already used by Window.lean and the dual files, not the Gaussian/Poisson decomposition in §§2.1--2.5 of the proof ledger. The exact identity is Theorem 7.1 of the [proof ledger](4-15_proof_ledger.md):
+The exact smoothing identity from Theorem 7.1 of the [proof ledger](4-15_proof_ledger.md) is
 \[
-R(\bar x)=\int_{-1}^1\eta(u)R((s+Lu)^2)\,du
-+\sum_{(s-L)^2<k<(s+L)^2}d(k)c_{s,L}(k).
+R(\bar x)=S_{\rm smooth}+\mathcal C,\qquad
+S_{\rm smooth}=\int_{-1}^1\eta(u)R((s+Lu)^2)\,du,
 \]
-The correction coefficient \(c_{s,L}(k)\) is identically zero outside this interval. With \(L=H/(4\sqrt N)\), the interval contains \(H+O(1)\) integers. The algorithmic split is therefore exact:
+with
+\[
+\mathcal C=\sum_{(s-L)^2<k<(s+L)^2}d(k)c_{s,L}(k).
+\]
+The correction coefficient vanishes identically outside this interval. The two terms are separate exact summands and must not be conflated.
 
-- **High side:** evaluate the compactly smoothed Riesz mean by the order-two Voronoï expansion and certified dual quadrature.
-- **Low side:** evaluate the finite correction \(\sum d(k)c_{s,L}(k)\) by a localized weighted Sladkey recursion, rather than factoring all \(H+O(1)\) indices.
-
-### 5.1 High-side cutoff already available
+### 5.1 Voronoï cutoff for the smoothed Riesz term
 
 On \(x(u)=(s+Lu)^2\), the Bessel main-term phase is exactly linear in \(u\):
 \[
 4\pi\sqrt m(s+Lu)-\frac{5\pi}{4}
-=\left(4\pi s\sqrt m-\frac{5\pi}{4}\right)
-+2\pi(2L\sqrt m)u.
+=\left(4\pi s\sqrt m-\frac{5\pi}{4}\right)+2\pi(2L\sqrt m)u.
 \]
-Thus the Gevrey Fourier transform is sampled at \(\xi_m=2L\sqrt m\). The existing DualFourier.lean estimate gives
+The existing DualFourier.lean estimate and tail argument give
 \[
-|I_m|\leq
-2^{16}N^{3/4}d(m)m^{-3/4}
-e^{-c_Hm^{1/4}},
-\qquad c_H=2\sqrt{2L}.
+M_H=\left\lceil1024\,\frac{N}{H^2}(\log N)^4\right\rceil
 \]
-Since \(L=H/(4\sqrt N)\), \(c_H^4=4H^2/N\). The existing tail proof therefore generalizes to
+retained dual indices, with tail
 \[
-M_H=\left\lceil1024\,\frac{N}{H^2}(\log N)^4\right\rceil,
+2^{34}(\log N)^4N^{-25/4}H^{-2}.
 \]
-and
+At \(H=N^{2/5}\), the retained length is \(O(N^{1/5}\log^4N)\) and the tail is \(O(N^{-141/20}\log^4N)\). The Hankel/K2 remainder and quadrature error budgets are developed in VoronoiSplit.lean and DualQuad.lean.
+
+**Scope warning:** this cutoff is for the Voronoï expansion of \(S_{\rm smooth}\). It does not, by itself, evaluate the high-\(m(F)\) part of the separate correction \(\mathcal C\). The dual index \(m\) in the Voronoï sum and the smaller Farey product \(m(F)=\min(F.p,F.q)\) are different indices; no identity between their omitted tails is presently known.
+
+### 5.2 Exact Fourier split of the local correction
+
+The [polynomial-weight note](4-15_polynomial_weight_extension.md), §8, derives
 \[
-2^{16}N^{3/4}\sum_{m>M_H}d(m)m^{-3/4}e^{-c_Hm^{1/4}}
-\leq2^{34}(\log N)^4N^{-25/4}H^{-2}.
+c''=\delta_{\bar x}-f_X,\qquad
+\widehat c(\xi)=
+\frac{e(-\xi N)\widehat\rho(H\xi)-e(-\xi\bar x)}{4\pi^2\xi^2}
+\quad(\xi\ne0),
 \]
-At \(H=N^{2/5}\), the retained dual length is \(O(N^{1/5}\log^4N)\) and the tail is \(O(N^{-141/20}\log^4N)\). The Hankel/K2 remainder and quadrature error budgets are developed in VoronoiSplit.lean and DualQuad.lean. The remaining high-side cost obligation is a polylogarithmic bit-cost bound for each quadrature/phase evaluation: FsQuadOracle is an accuracy interface, not itself a cost theorem.
+with the removable zero mode \(\widehat c(0)=-\tfrac12\operatorname{Var}(X)\). Complete-line Poisson summation gives an exact decomposition of \(\mathcal C\) into:
+- an explicit variance/harmonic term;
+- a smooth-density Fourier sum involving \(\widehat\rho(Hj/x)\);
+- an algebraic kink term \(-\frac{x}{2}B_2(\{\bar x/x\})\).
 
-### 5.2 Low-side correction and the \(4/15\) fallback estimate
-
-The local correction is exactly supported on
+The smooth term has a promising **stationary-frequency count**
 \[
-(s-L)^2<k<(s+L)^2.
+N^{1/5}\operatorname{polylog}N
 \]
-A direct per-integer factorization costs \(N^{2/5+o(1)}\), too much. The conditional fallback theorem in §7.3 of the proof ledger shows that a prefix-antichain of active fallback nodes with \(m(F)\leq P_H=\lceil N/H^2\rceil\), satisfying the existing SL/DL hypotheses, costs
+after root-half reflection and dyadic decomposition. This is a count of candidate stationary modes, not yet a B-process operation/bit-cost theorem. Endpoint terms, nonstationary integrals, amplitude evaluation, and certified quadrature remain.
+
+The algebraic kink term is exactly a partial first Riesz mean plus elementary harmonic/polynomial terms. The combined identity in §8.5 of the polynomial-weight note makes this explicit. Therefore the smooth-mode count does not alone compute \(\mathcal C\), and it must not be called the high-\(m(F)\) correction algorithm without a separate theorem.
+
+### 5.3 Low-side correction and the \(4/15\) branch-spine charge
+
+Let
 \[
-O\!\left(N^{1/6}\sqrt{P_H}\log P_H\right).
+P_H=\left\lceil\frac{N}{H^2}\right\rceil.
 \]
-At \(H=N^{2/5}\), this is \(O(N^{4/15}\log N)\). The exponent arithmetic and the spine-index/divisor-pair charge are proved; the unresolved algorithmic statement is that the actual correction recursion has precisely such a frontier.
+The [branch-spine note](4-15_spine_length_charge.md) proves that, conditional on the low traversal being a pruned subforest of the original source tree with the existing head certificates and cutoff \(m(F)\le P_H\), both branch nodes and fallback work cost
+\[
+O\!\left(N^{1/6}\sqrt{P_H}\log(2P_H)\right).
+\]
+At \(H=N^{2/5}\), this is \(O(N^{4/15}\log N)\). The small-\(m\) root/head scale conditions are reduced to the existing RootData/LeftHeadG/RightHeadG context machinery. The remaining transfer is the exact paired correction traversal and its high-side complement.
 
-### 5.3 Required remaining results
+### 5.4 Polynomial weight and paired-rectangle primitives
 
-The paired-rectangle identity is now exact whenever the two states have the same Farey chart: the difference of cumulative cell sums is the common product band plus at most eight rectangle strips. If both states branch, the two polygon differences plus the two corresponding child-pair differences also satisfy an exact additive recurrence. The unresolved cases are precisely the one-sided branch/leaf mismatches and the global proof that high-(m(F)) correction pieces are covered by a separate dual evaluation.
+The [polynomial-weight note](4-15_polynomial_weight_extension.md) proves an exact moment evaluator for polynomial weights \(P(H)\), with degree \(O((\log N)^2)\) sufficient for the piecewise Gevrey approximation to \(c_{s,L}\). This gives only a polylogarithmic overhead **after a cell or column has been isolated**; it does not itself prune the cumulative recursion.
 
-1. Prove the exact local-recursion coverage of the correction window and the cutoff \(m(F)\leq P_H\) for every fallback leaf routed to Sladkey.
-2. Generalize the branch-polygon and terminal-strip evaluator from the affine weight \(N+1-H(u,v)\) to \(c_{s,L}(H(u,v))\). A piecewise polynomial/Chebyshev approximation in \((k-N)/H\) of degree \(O((\log N)^2)\), combined with product moments, is a plausible route; its uniform error and per-node bit cost must be proved.
-3. Bound branch, empty, and terminal-node bookkeeping by \(N^{4/15+o(1)}\); the fallback-leaf estimate alone is not a total-tree bound.
-4. Implement the dual quadrature and phase oracle at polylogarithmic bit cost per retained index.
-5. Combine the centre-displacement, Hankel/K2, dual truncation, quadrature, and local-weight errors into one strict \(<1/2\) rounding ledger.
+The same note proves an exact paired-rectangle identity for two cumulative states with the same Farey chart. Their difference is the product band in the common rectangle plus at most eight rectangle strips. If both states branch, the two middle-polygon contributions and the two same-Farey-pair child differences satisfy an exact additive recurrence. This supplies a concrete shared-work primitive for paired states.
 
-**Deliverable D:** an \(N^{1/5+o(1)}\) dual-index theorem (already obtained at the index-count level) and an \(N^{4/15+o(1)}\) total hybrid theorem once items 1--5 are discharged.
----
+### 5.5 Remaining obligations
+
+1. Prove that the actual local correction traversal is a paired/band traversal and that its low-\(m(F)\) component is exactly a pruned subforest to which the branch-spine charge applies.
+2. Prove a constant-complexity clipping decomposition for one-sided branch/leaf mismatches. The lower-threshold sublevel set intersected with the higher-threshold polygon/child pieces is not automatically an axis-parallel rectangle.
+3. Identify an exact evaluation or bound for the high-\(m(F)\) residual of \(\mathcal C\). The smoothed-Riesz Voronoï tail is not this residual. The compact-correction Fourier split is promising, but its algebraic part is a root-half first Riesz mean and the map from high-\(m(F)\) cells to the smooth dual sum is open.
+4. Complete the B-process/nonstationary/endpoint analysis and prove polylogarithmic bit cost for the smooth dual modes and polynomial coefficients.
+5. Combine the smoothing-centre displacement, Hankel/K2 remainder, local-weight approximation, smooth dual error, high-\(m(F)\) residual, and final rounding error into one strict \(<1/2\) ledger.
+
+**Deliverable D:** an exact paired low/high correction algorithm with total cost \(N^{4/15+o(1)}\); then strengthen the low-side forest to \(N^{1/5+o(1)}\operatorname{polylog}N\) for the stronger target.
+
 
 ## 6. Work package E: polynomial moments, kernel approximation, and exact rounding
 
@@ -478,67 +498,51 @@ Polylogarithmic factors may be absorbed into \(N^{o(1)}\), but only after polyno
 
 ### 7.1 The \(4/15\) theorem
 
-Set \(J=N^{2/5}\), \(P_*=N/J^2=N^{1/5}\). The desired theorem has the form
+Set \(H=\lfloor N^{2/5}\rfloor\) and \(P_H=\lceil N/H^2\rceil\asymp N^{1/5}\). The desired theorem is
 \[
 \boxed{T(N)\ll_\varepsilon N^{4/15+\varepsilon}
        \quad\text{for every }\varepsilon>0.}
 \]
+The low-side branch-spine note gives, conditional on the actual paired correction traversal being the corresponding pruned source-tree subforest,
+\[
+T_{\rm low}\ll N^{1/6}\sqrt{P_H}\operatorname{polylog}N
+=N^{4/15+o(1)}.
+\]
+The smoothed Riesz term has an \(N^{1/5}\operatorname{polylog}N\) retained Voronoï-index count. The compact correction also has an \(N^{1/5}\operatorname{polylog}N\) smooth stationary-frequency count, but its algebraic kink term is a root-half Riesz mean.
 
-It follows once all of the following are proved:
+Thus the full \(4/15\) theorem still requires an exact paired band traversal, a clipping theorem for branch/leaf mismatches, an exact high-\(m(F)\) correction residual evaluation, and certified bit-cost/error bounds. In particular, the Voronoï cutoff for the smoothed Riesz term cannot be substituted for the high-\(m(F)\) correction theorem.
 
-- the paired decomposition is exact;
-- shared recursion traversal and preprocessing cost at most \(N^{4/15+o(1)}\);
-- the localized low-side fallback satisfies
-  \[
-  T_{\rm low}\ll N^{1/6}\sqrt{P_*}\operatorname{polylog}N;
-  \]
-- the high-side dual sum satisfies
-  \[
-  T_{\rm high}\ll (N/J^2)\operatorname{polylog}N;
-  \]
-- corrections and certified numerical work fit the same total budget;
-- the output error is small enough for exact rounding.
-
-The local fallback leaf estimate is proved conditionally in §7.3 of the ledger, and the high-side dual-index cutoff is proved in §7.2. The full (4/15) theorem still requires the frontier cutoff, general-weight recursion, branch/terminal overhead, and polylogarithmic dual-oracle cost.
 
 ### 7.2 The \(1/5\) theorem
 
-Under the same \(J,P_*\), the stronger target is
+Under the same \(H,P_H\), the stronger target is
 \[
 \boxed{T(N)\ll_\varepsilon N^{1/5+\varepsilon}
        \quad\text{for every }\varepsilon>0.}
 \]
-
-In addition to the high-side and end-to-end obligations above, prove:
-
+In addition to the paired-traversal and high-correction-residual obligations, prove:
 - the paired terminal frontier is a prefix-antichain;
-- it injects into product pairs \(ab\le P_*\);
+- it injects into product pairs \(ab\le P_H\);
 - each injected column is evaluated in polylogarithmic arithmetic/bit cost;
-- shared traversal, root generation, and transition corrections also fit \(P_*\operatorname{polylog}N\).
+- shared traversal, root generation, clipping transitions, and all high-side work fit \(P_H\operatorname{polylog}N\).
 
-Then
+Then the low side costs
 \[
-T_{\rm low}^{\rm pair}
- \ll P_*\operatorname{polylog}N
- =N^{1/5}\operatorname{polylog}N,
+T_{\rm low}^{\rm pair}\ll P_H\operatorname{polylog}N
+=N^{1/5+o(1)},
 \]
-which matches the high side.
+matching the desired \(N^{1/5+o(1)}\) high-side scale. The paired-frontier theorem remains strictly stronger than the branch-spine result used for \(4/15\).
 
-The \(1/5\) theorem is therefore not obtained merely by improving the high-side B-process. It requires the stronger paired-frontier compression on the low side as well.
-
----
 
 ## 8. Recommended order of attack
 
-The order matters: prove the exact combinatorial geometry before spending time optimizing quadrature constants.
+1. Keep the compact-bump identity as the exact decomposition; retain the distinction between the smoothed Riesz term and the local correction.
+2. Use the paired-rectangle identity for states with the same Farey chart. Prove the common-branch recursion and the geometry of one-sided branch/leaf mismatch intersections.
+3. Prove that the actual low correction forest is a pruned subforest of the original source tree. Then the branch-spine charge gives the conditional \(N^{4/15+o(1)}\) low-side cost.
+4. Identify an exact high-\(m(F)\) correction residual and prove it is evaluated by the smooth dual component or another explicit algorithm. Do not infer this from \(M_H\asymp P_H\).
+5. Complete the B-process, nonstationary, endpoint, bit-cost, and rounding ledgers.
+6. Only after the \(4/15\) theorem is closed, strengthen the low-side frontier to \(O(P_H\operatorname{polylog}N)\) for \(1/5\).
 
-1. Keep the compact-bump smoothing identity (7.2) as the exact decomposition; the old reciprocal-sector formulas remain secondary and endpoint-sensitive.
-2. Prove the local correction frontier theorem: prefix-antichain plus \(m(F)\leq P_H\), where \(P_H=\lceil N/H^2\rceil\).
-3. Generalize the branch-polygon/terminal-strip evaluator to the smooth compactly supported coefficient \(c_{s,L}(H(u,v))\), with a certified polylog-degree approximation.
-4. Bound branch, empty, and terminal traversal by the same \(N^{4/15+o(1)}\) budget.
-5. Finish the polylogarithmic cost bound for compact-bump dual quadrature/phase at \(M_H=O(N^{1/5}\log^4N)\).
-6. Close the precision ledger and state the \(4/15\) theorem.
-7. Only then strengthen the local frontier to \(O(P_H\operatorname{polylog}N)\) for the \(1/5\) theorem.
 
 ## 9. Immediate next mathematical questions
 
