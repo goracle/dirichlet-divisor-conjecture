@@ -302,11 +302,22 @@ Hence each thin root boundary strip costs \(O(1)\) times \(\operatorname{poly}(d
 
 ## 5. What is and is not closed
 
-**Closed:** for every low root \(a\le P\), the two threshold-dependent root rectangles differ by only a constant-width boundary. Their correction contribution is exactly a constant number of row/column moment sums. This removes the root-box drift as a possible source of a larger power of \(N\).
+**Closed:** for every low root \(a\le P\), the two threshold-dependent root rectangles differ by a constant-width boundary. Their correction contribution is exactly a constant number of row/column moment sums. This removes root-box drift as a source of a larger power of \(N\).
 
-**Still open:** the common rectangle \(B_a(n_0)\cap B_a(n_1)\) is not itself automatically a standard root node. To continue the low-side recursion, prove that:
-1. the clipped common root rectangle can be represented by a node with the same Farey pair and a valid head certificate, or its first \(O(1)\) boundary changes can be absorbed into an admissible root perturbation lemma;
-2. after the first common branch, paired children retain the same Farey pair and the corresponding clipped intersections have constant-complexity geometry;
-3. every branch/leaf mismatch is covered by the row/column clipping formula, without losing the prefix-antichain and smaller-product-spine structure.
+**Important design choice:** do not replace \(B_a(n_0)\cap B_a(n_1)\) by a newly fabricated Node. That clipped rectangle need not satisfy the exact root formulas in RootData. Instead, retain the two genuine source nodes
+\[
+N_0=N_a(n_0),\qquad N_1=N_a(n_1)
+\]
+as a paired state. Each keeps its own exact RootData certificate, and the root boundary strips are evaluated separately by §§3--4. This avoids needing to prove that an artificial clipped rectangle inherits RootData.
 
-The first item is now a finite perturbation problem of size at most \(13\) in each root edge, rather than an \(N\)-scale change. It is the next local theorem to prove.
+When both source nodes branch, the exact common-branch recurrence in §9.4 of the polynomial-weight note applies: evaluate the difference of their branch-polygon pieces and recurse on their two actual left children and their two actual right children. The child pairs have equal Farey data on each side, while each individual path remains inside its own source tree. Thus the existing LCtxG/RCtxG contexts can be extended separately on the two sides using the actual step-branch equalities.
+
+**Still open:** the paired traversal must maintain a common Farey pair and a manageable geometric description of the difference of the two source regions. The remaining obligations are:
+
+1. prove that the two source nodes in every paired state have the same Farey pair until a branch/leaf mismatch occurs;
+2. prove that the difference of two branch-polygon pieces at a common branch is a constant-complexity union of polygons/strips, evaluable by the generalized moments;
+3. prove that every one-sided branch/leaf mismatch is a constant-complexity intersection of the branch-side polygon/child pieces with the leaf-side sublevel set, evaluable by exact row/column moments;
+4. show that these mismatch/frontier sets preserve the prefix-antichain and smaller-product-spine structure used by the conditional \(4/15\) charge.
+
+The root-level transition itself now costs \(O(P\operatorname{polylog}N)=N^{1/5+o(1)}\), which fits both target budgets. No clipped-root survival certificate is required; the certificates belong to the original paired source nodes.
+
