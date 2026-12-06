@@ -150,7 +150,7 @@ theorem rootXm_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
           (Δ : ℝ) ^ 2 ≤ (2 * (r : ℝ) * a) ^ 2 := by
         calc
           (Δ : ℝ) ^ 2 ≤ 4 * (r : ℝ) * n0 := hΔ'
-          _ = (2 * (r : ℝ) * a) ^ 2 := by rw [hra]; ring
+          _ = (2 * (r : ℝ) * a) ^ 2 := by rw [← hra]; ring
       have hΔnonneg : 0 ≤ (Δ : ℝ) := by positivity
       have hRanonneg : 0 ≤ 2 * (r : ℝ) * a := by positivity
       nlinarith
