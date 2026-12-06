@@ -236,7 +236,17 @@ z_\pm(t;r)=
 \frac{Kt\pm\sqrt{t^2-4pr}}{2p},
 \tag{4.1}
 \]
-because \(K^2-4pq=1\). The existing root-cell BoxAt/BoxAt' certificate selects the lower-root side: throughout the represented root rectangle, the upper branch \(z\ge z_+(t;r)\) is absent. Thus the admissible \(z\)'s for a fixed \(t\) satisfy \(z\le z_-(t;r)\).
+because \(K^2-4pq=1\). The existing root-cell BoxAt/BoxAt' certificate selects the lower-root side: throughout the represented root rectangle, the upper branch \(z\ge z_+(t;r)\) is absent. Thus the admissible \(z\)'s for a fixed \(t\) satisfy \(z\le z_-(t;r)\). The discriminants are nonnegative throughout the upper-threshold root rectangle: the exact root edges give
+\[
+t\ge t_0=(a+1)X_{a+1}^+(n_1)+\lfloor n_1/X_{a+1}^+(n_1)\rfloor+1
+>2\sqrt{(a+1)n_1},
+\]
+and similarly
+\[
+z\ge z_0=aX_a^-(n_1)+\lfloor n_1/X_a^-(n_1)\rfloor+1
+>2\sqrt{a n_1}.
+\]
+Thus \(t^2-4pn_1>0\) and \(z^2-4qn_1>0\); the same holds for \(n_0<n_1\).
 
 Let
 \[
