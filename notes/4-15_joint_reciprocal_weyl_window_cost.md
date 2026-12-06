@@ -1183,3 +1183,126 @@ f_U(a)e\!\left(a\left(\frac Ns-r\right)\right)\,da
 \tag{2.16}
 \]
 Thus an unrestricted \(r\)-sum reconstructs the original periodic \(a\)-sum at \(y=s\). The apparent dual localization near \(r=N/s\) is not by itself a compression: the remaining \(r\)-frequencies collectively encode the Bernoulli value \(B_2(\{N/s\})\). A successful use of (2.15) must either evaluate that periodization faster across \(s\), or prove that a restricted near-resonant \(r\)-window captures the required total with a certified tail. This makes the connection to the original truncated Bernoulli sum exact, not just asymptotic.
+
+
+## 2.5 Divisor sparsity of the near-resonant radial blocks
+
+The near-resonant band in (2.14) is not merely a wide collection of unrelated pairs. It has a useful exact divisor encoding. Fix a dyadic radial block \(a\asymp U\), with \(U\ge4\), and a dyadic dual block \(S\le s<2S\), where \(S\asymp X\). Write
+\[
+\delta_s=\left\|\frac Ns\right\|_{\mathbb R/\mathbb Z}.
+\]
+
+### Lemma 2.5.1 (near-resonant pair count)
+
+For \(1\le T\le U/4\),
+\[
+\boxed{\displaystyle
+\#\left\{s\in[S,2S)\cap\mathbb Z:
+\delta_s\le\frac TU\right\}
+\ll_\epsilon
+\left(1+\frac{ST}{U}\right)N^\epsilon.
+}
+\tag{2.28}
+\]
+In particular, the genuinely dominant band \(U\delta_s\le1\) contains only
+\[
+O_\epsilon\!\left((1+S/U)N^\epsilon\right)
+\]
+values of \(s\), and for each such \(s\) there is at most one resonant integer \(r\).
+
+**Proof.** For each counted \(s\), let \(r\) be the nearest integer to \(N/s\) and put
+\[
+d=N-rs.
+\]
+Since \(s<2S\),
+\[
+|d|=s\delta_s\le \frac{2ST}{U}.
+\]
+Also \(s\mid N-d\). For each fixed integer \(d\), the number of possible \(s\in[S,2S)\) is at most \(\tau(N-d)\). In the present range \(S\ll N^{2/5+o(1)}\) and \(T/U\le1/4\), we have \(N-d\asymp N\), so the standard divisor bound gives
+\[
+\#\{\text{pairs }(s,r)\}
+\le
+\sum_{|d|\le 2ST/U}\tau(N-d)
+\ll_\epsilon
+\left(1+\frac{ST}{U}\right)N^\epsilon.
+\]
+The interval of possible \(r\)'s has length \(2T/U\le1/2\), so there is at most one such \(r\) for each \(s\). \(\square\)
+
+### Fourier localization and the aggregate bound
+
+Let \(\chi\in C_c^\infty((1,2))\) be the radial partition function and
+\[
+f_U(a)=a^{-2}\chi(a/U).
+\]
+Scaling followed by repeated integration by parts gives, for every fixed \(M_0\ge1\),
+\[
+\left|\widehat f_U(\xi)\right|
+\ll_{M_0} U^{-1}(1+U|\xi|)^{-M_0}.
+\tag{2.29}
+\]
+For fixed \(s\), the sum over \(r\) is therefore dominated by the nearest integer to \(N/s\); the remaining \(r\)'s contribute \(O(U^{-M_0-1})\). Decomposing \(U\delta_s\) into dyadic shells and applying Lemma 2.5.1 yields, for \(M_0>1\),
+\[
+\sum_{S\le s<2S}\sum_{r\in\mathbb Z}
+\left|\widehat f_U\!\left(\frac Ns-r\right)\right|
+\ll_{\epsilon,M_0}
+U^{-1}N^\epsilon\left(1+\frac SU\right)
++\frac{S}{U^{M_0+1}}.
+\tag{2.30}
+\]
+Consequently the absolute aggregate of the leading terms in (2.15) obeys
+\[
+\boxed{\displaystyle
+\sum_{S\le s<2S}\sum_{r\in\mathbb Z}
+s\left|\widehat f_U\!\left(\frac{N-rs}{s}\right)\right|
+\ll_{\epsilon,M_0}
+N^\epsilon\left(\frac SU+\frac{S^2}{U^2}\right)
++\frac{S^2}{U^{M_0+1}}.
+}
+\tag{2.31}
+\]
+The important new point is the divisor-count bound on the *number* of dominant resonances. The absolute-size estimate (2.31) is a separate statement; it should not be mistaken for an operation count.
+
+### Why this sparsity does not yet give \(4/15\)
+
+At first sight, the \(O(N^\epsilon S/U)\) dominant pairs look promising when \(U\) is near the maximal low-curvature scale
+\[
+A_0=\frac{X^3}{N}.
+\]
+But there are also smaller \(U\)-blocks. On \(a\asymp U\), the direct first B-process has
+\[
+k\asymp\frac{UN}{X^2},
+\qquad
+C_{\rm B}(U)\asymp U\frac{UN}{X^2}
+=\frac{U^2N}{X^2}
+\tag{2.32}
+\]
+dual terms. If one optimistically assumes that the dominant pairs in Lemma 2.5.1 can be *listed* and evaluated in polylogarithmic cost, the two candidate costs are
+\[
+C_{\rm hybrid}(U)
+\lesssim
+\min\left(\frac{U^2N}{X^2},\,\frac XU\right)N^{o(1)}.
+\tag{2.33}
+\]
+Their crossover is
+\[
+U_c^3=\frac{X^3}{N},\qquad
+U_c=\frac{X}{N^{1/3}},
+\qquad
+C_{\rm hybrid}(U_c)=N^{1/3}.
+\tag{2.34}
+\]
+For \(X=N^{2/5}(\log N)^{-2+o(1)}\), this is
+\[
+U_c=N^{1/15}(\log N)^{-2+o(1)},
+\qquad C_{\rm hybrid}(U_c)=N^{1/3+o(1)}.
+\]
+The dyadic sums on either side are geometric and have the same \(N^{1/3+o(1)}\) envelope. Thus this straightforward two-regime use of the divisor sparsity does not beat the already-established \(N^{9/28+o(1)}\) branch, let alone reach \(N^{4/15+o(1)}\).
+
+There is also a genuine algorithmic gap: Lemma 2.5.1 bounds the cardinality of
+\[
+\{(s,d):S\le s<2S,\ |d|\ll S/U,\ s\mid N-d\},
+\]
+but does not provide a sublinear-time procedure for listing it. Scanning \(s\) costs \(S\); scanning \(d\) requires finding divisors of the shifted integers \(N-d\), and no batched divisor-enumeration routine with the required bit cost has been supplied. The \(N^{1/3+o(1)}\) crossover is therefore an *optimistic term-count model*, not a proved algorithmic upper bound.
+
+**Conclusion.** The near-resonant set is divisor-sparse, with a clean \(N^\epsilon(1+ST/U)\) counting law. This sharpens the qualitative obstruction in §2.4, but the elementary hybrid balance stalls at \(N^{1/3+o(1)}\). To improve it, one needs either a faster way to enumerate the divisors of the short shifts \(N-d\), or a further transform that aggregates the shifted-divisor family without listing its members. No \(N^{4/15+o(1)}\) or \(N^{1/5+o(1)}\) evaluator is obtained.
+
