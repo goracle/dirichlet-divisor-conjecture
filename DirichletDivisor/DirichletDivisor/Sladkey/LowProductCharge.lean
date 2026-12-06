@@ -53,7 +53,7 @@ theorem lowProductFallbackSet_actualCutoff
     obtain ⟨M, r, w, hM, _⟩ := hLeaves x hx
     refine ⟨hx, M, hM, ?_⟩
     have hF := pathNode_nodeF n C root hroot x M hM
-    rw [hF] at hm
+    rw [← hF] at hm
     exact hm
   · rintro ⟨hx, M, hM, hm⟩
     refine ⟨hx, ?_⟩
@@ -120,7 +120,11 @@ theorem lowProductFallback_reciprocalSqrt_bound
                 (congrArg (fun z : ℝ => (1 : ℝ) / Real.sqrt z) hmCast)
       _ = ∑ y ∈ Sₚ.image σ,
             (1 : ℝ) / Real.sqrt ((y.1.2 : ℝ) * (y.1.1 : ℝ)) := by
-              exact Finset.sum_image hInj
+              symm
+              exact Finset.sum_image
+                (f := fun y : (Σ _ : ℕ, ℕ) × Bool =>
+                  (1 : ℝ) / Real.sqrt ((y.1.2 : ℝ) * (y.1.1 : ℝ)))
+                (s := Sₚ) (g := σ) hInj
   let g : (Σ _ : ℕ, ℕ) → ℝ :=
     fun x => (1 : ℝ) / Real.sqrt ((x.2 : ℝ) * (x.1 : ℝ))
   have hImageSum :
