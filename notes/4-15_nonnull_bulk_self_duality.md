@@ -90,7 +90,7 @@ A_{q_0}(X):=\sum_{m\le X}D_{q_0}(m)
 \sum_{1\le j\le J(X)}
 \left(\left\lfloor\frac Xj\right\rfloor-q_0j\right)_+,
 \quad
-J(X)=\left\lfloor\frac{\sqrt{q_0^2+4X}-q_0}{2}\right\rfloor.
+J(X)=\left\lfloor\frac{\sqrt{1+4q_0X}-1}{2q_0}\right\rfloor.
 }
 \tag{1.6}
 \]
