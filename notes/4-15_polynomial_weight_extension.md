@@ -1146,7 +1146,19 @@ The stationary point is
 \[
 t_F=\sqrt{\frac{bN}{c}}.
 \]
-If \(c/b\) is nonintegral, let \(F\) be its unique Stern--Brocot/Farey parent pair, whose mediant is \(c/b\); then \(D(F)=bc\), as in (10.10). If \(c/b=s\in\mathbb Z_{>0}\), regard it as the root-boundary label \(\partial_s\), with \(D(\partial_s)=s\) and \(m(\partial_s)=s\). This convention keeps the integer slopes separate without assigning them a false mediant node.
+If \(c/b\) is nonintegral, let \(F\) be its unique Stern--Brocot/Farey parent pair, whose mediant is \(c/b\); then \(D(F)=bc\), as in (10.10). If \(c/b=s\in\mathbb Z_{>0}\), it is the mediant of the boundary Farey pair
+\[
+B_s=((1,0),(s-1,1)).
+\]
+This pair has
+\[
+p(B_s)=0,\quad q(B_s)=s-1,\quad K(B_s)=1,\quad D(B_s)=s,\quad m(B_s)=0.
+\]
+Its right child is
+\[
+B_s.\operatorname{rightChild}=((s,1),(s-1,1))=\operatorname{rootS}(s-1).
+\]
+Thus the integer slopes form the zero-smaller-product boundary spine feeding the positive-root forest; they are not positive-\(m\) nodes, and the assignment \(m(\partial_s)=s\) would be incorrect.
 
 For either a genuine Farey node or a root-boundary label, write \(D= D(F)\) and \(t_F=\sqrt{Nb/c}\) (with \(b=1,c=s\) at a boundary). Substitute \(t=t_Fz\) into the \((j,\ell)\)-integral. Since
 \[
@@ -1182,7 +1194,7 @@ and the algebraic kink contributes \(-1\). For a genuine Farey node, \(D(F)>4m(F
 \[
 m(F)>P_*=C_B P(\log N)^4,
 \]
-then \(g\sqrt{D(F)/P}\gg\log^2N\); on a fixed neighborhood of \(z=1\), the Gevrey bound makes the smooth-density factor \(O(N^{-B})\), after choosing \(C_B\) sufficiently large. The same conclusion holds for root-boundary labels with \(m(\partial_s)=D(\partial_s)=s>P_*\).
+then \(g\sqrt{D(F)/P}\gg\log^2N\); on a fixed neighborhood of \(z=1\), the Gevrey bound makes the smooth-density factor \(O(N^{-B})\), after choosing \(C_B\) sufficiently large. For the boundary pair \(B_s\), the smooth multiplier is negligible when \(D(B_s)=s>P_*\), but \(m(B_s)=0\). Therefore this is a separate boundary-spine cutoff, not a consequence of the positive-node condition \(m(F)>P_*\).
 
 This is the cleanest exact interface obtained so far:
 
@@ -1247,7 +1259,7 @@ These modes have no stationary point on the support and belong to the nonstation
 
 The remaining boundary slopes are the positive integers \(c/b=s\), i.e. \(b=1,c=s\). They are the \(\partial_s\) terms in §10.5, not mediants of the positive-root nodes. For such a mode,
 \[
-D(\partial_s)=m(\partial_s)=s,\qquad
+D(B_s)=s,\qquad m(B_s)=0,\qquad
 t_{\partial_s}=\sqrt{N/s}.
 \]
 Unlike the \(1/b\) family, these modes do have stationary points on the support for a long range of \(s\). They must therefore be treated explicitly; they cannot be put into the nonstationary remainder.
@@ -1275,9 +1287,9 @@ once this quantity is at least \(2\). In particular,
 \boxed{R_N\asymp N^{1/3}.}
 \tag{10.22}
 \]
-The full legacy root loop emits all labels \(s\le R_N\) at its \(N^{1/3}\) root scale. But the proposed truncated low-side forest retains only \(s\le P_*\). Thus labels \(P_*<s\le R_N\) are not available as low-side work in a \(4/15\) or \(1/5\) algorithm; they must be handled by the high-side evaluator just like labels \(s>R_N\). The latter are also the roots lying beyond the legacy loop and in its initial-column region.
+The integer labels are the zero-\(m\) boundary pairs \(B_s\), whose right children are \(\operatorname{rootS}(s-1)\). The full legacy loop emits only the child roots up to \(R_N\asymp N^{1/3}\), but that is a different cutoff from the proposed \(m(F)\le P_*\) forest truncation. We may evaluate the boundary spine directly for \(s\le P_*\), at \(O(P_*)=N^{1/5+o(1)}\) arithmetic operations; for \(s>P_*\), its smooth multiplier is negligible but its algebraic-kink contribution remains a separate high-side obligation. This boundary split is by the mediant height \(D(B_s)=s\), not by \(m(B_s)\), which is identically zero.
 
-**Updated interface.** After reflecting \(0<c/b<1\) with \(c\ge2\), all non-boundary stationary modes are indexed by the actual positive-root Farey forest, with \(D\) and \(m\) preserved. The \(1/b\) modes are nonstationary and need a uniform remainder bound. The full legacy root-loop split is at \(s=R_N\), but the target truncated algorithm's low/high frontier is \(s=P_*\). Hence every integer-slope label \(s>P_*\), including emitted roots \(P_*<s\le R_N\), belongs to the high-side obligation. This is a genuine extra obligation in the high-side theorem, not a finite endpoint correction.
+**Updated interface.** After reflecting \(0<c/b<1\) with \(c\ge2\), all non-boundary stationary modes are indexed by the actual positive-root Farey forest, with \(D\) and \(m\) preserved. The \(1/b\) modes are nonstationary and need a uniform remainder bound. The root-loop endpoint \(R_N\) describes where the legacy implementation switches to its initial-column region; it does not classify the zero-\(m\) boundary spine. For the proposed hybrid, the boundary split is \(s=P_*\): direct evaluation covers \(s\le P_*\), and all \(s>P_*\) remain in the high-side algebraic-kink sum. This is a genuine extra obligation in the high-side theorem, not a finite endpoint correction.
 
 
 ### 10.7 The integer-boundary stationary sum is a square-divisor exponential sum
