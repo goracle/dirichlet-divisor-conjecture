@@ -1693,3 +1693,27 @@ For the correction \(c(u)=(N-u)_+-\mathbb E(X-u)_+\), the log moment is
 L(t)=\tfrac12t^2\log t-\tfrac34t^2.
 \]
 Thus the second null-axis family is reduced to \(O(\log^2N)\) edge slices, a harmonic block, \(O(\log N)\) endpoint corrections, and one smooth expectation. The finite-precision quadrature cost and frontier sum remain to be certified; the non-null modes are untouched.
+
+
+### 10.15 Moment and quadrature simplifications for the opposite null axis
+
+The log moment in the opposite-axis formula is
+\[
+\int c(u)\log u\,du=L(N)-\mathbb E L(X),
+\quad L(t)=\tfrac12t^2\log t-\tfrac34t^2.
+\]
+For \(X=N+HZ\), \(\mathbb EZ=0\), \(|Z|\le1\), this is
+\[
+M\log N-\frac{H^3}{6N}\mathbb EZ^3
++O(H^4/N^2),
+\quad M=-\tfrac12H^2\mathbb EZ^2.
+\]
+The absolute remainder is at most \(H^4/[24(N-H)^2]\), hence \(O(N^{-2/5})\) at the selected \(H\)-scale. In the symmetric-bump case the cubic term vanishes.
+
+For each lower-edge integer \(x\), the remaining integral (5.15) becomes under
+\(v=x-q_0u/x\)
+\[
+\mathscr B(x)=q_0^{-1}\int_{x-q_0B/x}^{x-q_0A/x}
+c(x(x-v)/q_0)\rho_+(v)\,dv.
+\]
+Its interval length is \(O(\sqrt C\log^2N)\). Splitting at the transported hinge \(v_N(x)=x-q_0N/x\) leaves Gevrey-two pieces with polylogarithmic scale. This makes the \(O(\log^2N)\) lower-edge slices suitable for polylogarithmic quadrature, subject to explicit derivative constants and a summed precision ledger.
