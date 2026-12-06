@@ -162,5 +162,68 @@ theorem lowProductFallback_reciprocalSqrt_bound
     _ = 2 * ∑ x ∈ pairs P, g x := hBoolSum
     _ ≤ 4 * Real.sqrt (P : ℝ) * (1 + Real.log P / 2) := hscale
 
+
+/--
+Abstract branch-spine charge at the N^(4/15) scale.  If each low
+fallback endpoint is charged for at most sqrt(t)/sqrt(m(F)) branch
+nodes, then the total number of charged branch nodes is bounded by
+4 sqrt(t P) (1 + log(P)/2).  The analytic source of the per-spine
+length estimate remains the explicit hypothesis hLength; this lemma
+performs the exact finite-frontier summation.
+-/
+theorem lowProductFallback_spineLength_charge
+    (n C : ℕ) (root : ℕ → Node) (S : Finset (ℕ × List Bool)) (P : ℕ)
+    (hLeaves : ∀ x ∈ S, ∃ M r w,
+      pathNode n C (root x.1) x.2 = some M ∧
+        step n C M = .leaf (.fallback r) w)
+    (hs : ∀ x ∈ S, 1 ≤ x.1) (hP : 1 ≤ P)
+    (t : ℝ) (ht : 0 ≤ t)
+    (length : (ℕ × List Bool) → ℕ)
+    (hLength : ∀ x ∈ lowProductFallbackSet P S,
+      (length x : ℝ) ≤
+        Real.sqrt t / Real.sqrt ((nodeF x).m : ℝ)) :
+    (∑ x ∈ lowProductFallbackSet P S, (length x : ℝ)) ≤
+      4 * Real.sqrt t * Real.sqrt (P : ℝ) *
+        (1 + Real.log P / 2) := by
+  classical
+  let Sₚ := lowProductFallbackSet P S
+  have hRecip := lowProductFallback_reciprocalSqrt_bound
+    n C root S P hLeaves hs hP
+  have hsum :
+      (∑ x ∈ Sₚ, (length x : ℝ)) ≤
+        ∑ x ∈ Sₚ, Real.sqrt t *
+          (1 / Real.sqrt ((nodeF x).m : ℝ)) := by
+    apply Finset.sum_le_sum
+    intro x hx
+    have hxLength := hLength x hx
+    have hEq :
+        Real.sqrt t / Real.sqrt ((nodeF x).m : ℝ) =
+          Real.sqrt t * (1 / Real.sqrt ((nodeF x).m : ℝ)) := by
+      ring
+    rw [hEq] at hxLength
+    exact hxLength
+  have hfactor :
+      (∑ x ∈ Sₚ, Real.sqrt t *
+        (1 / Real.sqrt ((nodeF x).m : ℝ))) =
+        Real.sqrt t *
+          (∑ x ∈ Sₚ, 1 / Real.sqrt ((nodeF x).m : ℝ)) := by
+    rw [← Finset.mul_sum]
+  have hscale :
+      Real.sqrt t *
+        (∑ x ∈ Sₚ, 1 / Real.sqrt ((nodeF x).m : ℝ)) ≤
+        4 * Real.sqrt t * Real.sqrt (P : ℝ) *
+          (1 + Real.log P / 2) := by
+    rw [← hfactor]
+    exact mul_le_mul_of_nonneg_left hRecip (Real.sqrt_nonneg t)
+  calc
+    (∑ x ∈ lowProductFallbackSet P S, (length x : ℝ)) =
+        ∑ x ∈ Sₚ, (length x : ℝ) := by rfl
+    _ ≤ ∑ x ∈ Sₚ, Real.sqrt t *
+          (1 / Real.sqrt ((nodeF x).m : ℝ)) := hsum
+    _ = Real.sqrt t *
+          (∑ x ∈ Sₚ, 1 / Real.sqrt ((nodeF x).m : ℝ)) := hfactor
+    _ ≤ 4 * Real.sqrt t * Real.sqrt (P : ℝ) *
+          (1 + Real.log P / 2) := hscale
+
 end Sladkey
 end DirichletDivisor
