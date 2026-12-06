@@ -1427,3 +1427,22 @@ B_s.\mathrm{rightChild}=\operatorname{rootS}(s-1).
 Thus its mediant ray \(x/y=s\) is the shared edge between adjacent unit root sectors after the boundary spine is expanded. This clarifies the telescope: the ray is a lattice edge term; its dual saddle is the pair of endpoint half-saddles in the two adjacent sector integrals. Summing a frontier should cancel internal *oriented edge terms*, leaving only root and cutoff-frontier terms.
 
 This is the correct local theorem target: a rational-cone Poisson formula for each finite Farey sector, with exact edge weights and the finite rectangle clipping carried through. The full-plane Fresnel and positive-quadrant \(K_0/K_2\) kernels give the interior transform, but not the finite-cone edge formula. The slope-label decomposition in section 9 is not itself the finite spatial partition used by the recursion, and must not be substituted for that missing theorem.
+
+
+### 10.6 The canonical Farey cone and the Lean node chart differ by an integral Gram map
+
+With \(U_F=\begin{pmatrix}a_1&a_2\\b_1&b_2\end{pmatrix}\in SL_2(\mathbb Z)\), write \((x,y)^T=U_F(m,n)^T\). The Lean node chart is \((t,s)^T=U_F^T(x,y)^T\), hence
+\[
+(t,s)^T=G_F(m,n)^T,\qquad G_F=U_F^TU_F,\qquad \det G_F=1.
+\]
+The actual local node rectangle is exactly the parallelogram in cone coordinates cut out by the two affine inequalities on the rows of \(G_F\). The product is \(Q_F^+(m,n)=p m^2+Kmn+q n^2\).
+
+The child basis changes are
+\[
+U_{F_L}=U_F\begin{pmatrix}1&1\\0&1\end{pmatrix},
+\qquad
+U_{F_R}=U_F\begin{pmatrix}1&0\\1&1\end{pmatrix}.
+\]
+They induce node-chart shears \((t_L,s_L)=(t,t+s)\), \((t_R,s_R)=(t+s,s)\), and cone-coordinate changes \((m_L,n_L)=(m-n,n)\) for \(m>n\), \((m_R,n_R)=(m,n-m)\) for \(n>m\). These are precisely the child coordinates and offset shifts in Node.child1/Node.child2.
+
+**Updated finite-cell target:** write the actual node correction as a smooth-windowed \(h(Q_F^+(m,n))\) on the \(G_F\)-parallelogram, apply lattice Poisson in \((m,n)\), and retain the diagonal \(m=n\) plus the four clipped parallelogram edges. The full-plane Fresnel transform is exact; the zero mode and finite-window edge transforms, and their sum over the actual pruned frontier, remain open.
