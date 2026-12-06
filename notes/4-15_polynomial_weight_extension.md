@@ -1486,3 +1486,126 @@ The promising feature is that all dilation variables have been summed analytical
 \frac{p}{q^4}\operatorname{Li}_3\!\left(e\!\left(-\frac{Nq^2}{p}\right)\right),
 \]
 not from termwise stationary phase.
+
+
+### 10.10 Möbius inversion cancels the dilation polylogarithm
+
+The reduced-rational expression (10.32) has an exact arithmetic simplification that is easy to miss. Let
+\[
+\Phi_S(p,q)=
+\frac p{q^4}V\!\left(\frac{Nq^2}{p^2S}\right),
+\qquad
+\theta(p,q)=\frac{Nq^2}{p}.
+\]
+For fixed \(N,S\) and compactly supported \(V\), the sum
+\[
+\sum_{\substack{p,q\ge1\\(p,q)=1}}
+|\Phi_S(p,q)|
+\]
+converges absolutely: the support forces \(p/q\asymp K=\sqrt{N/S}\), and the contribution from fixed \(q\) is \(O(K^2q^{-2})\). The Möbius-expanded sum below is also absolutely convergent, since writing \(p=rP,q=rQ\) introduces the summable factor \(r^{-3}\).
+
+Use
+\[
+1_{(p,q)=1}=\sum_{r\mid p,\ r\mid q}\mu(r),
+\qquad p=rP,\quad q=rQ.
+\]
+Then
+\[
+\frac p{q^4}=\frac{P}{r^3Q^4},\qquad
+\frac{Nq^2}{p}=\frac{NrQ^2}{P},
+\qquad
+\frac{Nq^2}{p^2S}=\frac{NQ^2}{P^2S}.
+\]
+Consequently (10.32) is
+\[
+\sum_{P,Q\ge1}\frac{P}{Q^4}V\!\left(\frac{NQ^2}{P^2S}\right)
+\sum_{r\ge1}\frac{\mu(r)}{r^3}
+\operatorname{Li}_3\!\left(e\!\left(-\frac{NrQ^2}{P}\right)\right).
+\]
+Expand the absolutely convergent trilogarithm:
+\[
+\begin{aligned}
+\sum_{r\ge1}\frac{\mu(r)}{r^3}
+\operatorname{Li}_3(e(-r\theta))
+&=\sum_{r,d\ge1}\frac{\mu(r)}{r^3d^3}e(-rd\theta)\\
+&=\sum_{n\ge1}\frac{e(-n\theta)}{n^3}
+\sum_{r\mid n}\mu(r)\\
+&=e(-\theta).
+\end{aligned}
+\]
+This proves the exact identity
+\[
+\boxed{
+\sum_{\substack{p,q\ge1\\(p,q)=1}}
+\frac p{q^4}V\!\left(\frac{Nq^2}{p^2S}\right)
+\operatorname{Li}_3\!\left(e\!\left(-\frac{Nq^2}{p}\right)\right)
+=
+\sum_{P,Q\ge1}\frac{P}{Q^4}
+V\!\left(\frac{NQ^2}{P^2S}\right)e\!\left(-\frac{NQ^2}{P}\right).
+}
+\tag{10.33}
+\]
+No asymptotic approximation is involved in (10.33); it is an exact identity for the stationary main term already isolated in §10.9.
+
+### 10.10.1 A second Poisson transform leaves a one-dimensional polylogarithmic sum
+
+For each fixed \(Q\), the \(P\)-support in (10.33) is
+\[
+P\asymp Q\sqrt{\frac NS}.
+\]
+Apply Poisson summation to the smooth compactly supported function
+\[
+t\longmapsto t\,V\!\left(\frac{NQ^2}{t^2S}\right)e\!\left(-\frac{NQ^2}{t}\right).
+\]
+The Poisson frequencies with the stationary sign are \(\ell\ge1\), with phase
+\[
+\phi_{Q,\ell}(t)=-\frac{NQ^2}{t}-\ell t.
+\]
+The saddle is
+\[
+t_0=Q\sqrt{\frac N\ell},\qquad
+\phi_{Q,\ell}(t_0)=-2Q\sqrt{N\ell},\qquad
+\phi''_{Q,\ell}(t_0)=-\frac{2\ell}{t_0}.
+\]
+The leading stationary-phase contribution to the \(P\)-sum, including its \(Q^{-4}\) weight, is
+\[
+\frac{N^{3/4}}{\sqrt2}\,
+Q^{-5/2}\ell^{-5/4}
+V\!\left(\frac{\ell}{S}\right)
+e\!\left(-2Q\sqrt{N\ell}-\frac18\right).
+\tag{10.34}
+\]
+Summing over \(Q\) is absolutely convergent and gives
+\[
+\sum_{Q\ge1}Q^{-5/2}e(-2Q\sqrt{N\ell})
+=\operatorname{Li}_{5/2}(e(-2\sqrt{N\ell})).
+\]
+Thus the stationary main term is the one-dimensional sum
+\[
+\boxed{
+\frac{N^{3/4}}{\sqrt2}
+\sum_{\ell\ge1}\ell^{-5/4}V\!\left(\frac{\ell}{S}\right)
+e(-1/8)\,
+\operatorname{Li}_{5/2}(e(-2\sqrt{N\ell})).
+}
+\tag{10.35}
+\]
+The nonstationary Poisson frequencies and the uniform stationary-phase remainder are not included in (10.35); they require separate bounds. The minimum large parameter on a high-side block \(S\ge P_*\) is \(\sqrt{NS}\), so the stationary expansion is in a favorable large-parameter regime, but its derivatives and the \(Q,\ell,S\) sums still need a uniform error ledger.
+
+### 10.10.2 Why this does not yet close the exponent
+
+The polylogarithm in (10.35) is bounded absolutely by \(\zeta(5/2)\), but this is not enough. A dyadic block \(\ell\asymp S\) contains \(O(S)\) terms, and the trivial absolute contribution is
+\[
+O\!\left(N^{3/4}S^{-1/4}\right).
+\]
+The \(\ell\)-phase is still \(\sqrt{N\ell}\), and a second B-process returns to a square-divisor-weighted sum:
+\[
+\sum_{\ell\asymp S}\ell^{-5/4}
+\sum_{Q\ge1}Q^{-5/2}e(-2Q\sqrt{N\ell})
+=
+\sum_{r\ge1}r^{-5/4}e(-2\sqrt{Nr})
+\sum_{Q^2\mid r}V\!\left(\frac{r}{Q^2S}\right).
+\]
+So the exact Möbius cancellation removes the reduced-rational dilation bookkeeping, but the remaining one-dimensional oscillatory sum is self-dual under the next transform. It has not supplied a \(N^{4/15+o(1)}\) or \(N^{1/5+o(1)}\) evaluator.
+
+**Net gain:** the high-boundary stationary main term has now been reduced, exactly, from a Farey-reduced double sum with a trilogarithm to a simple two-variable reciprocal-phase sum (10.33), and then, at the stationary-main-term level, to a one-dimensional \(\operatorname{Li}_{5/2}\)-weighted square-root sum (10.35). The remaining obstruction is now concentrated in one explicit oscillatory sum rather than hidden in the Farey/dilation indices.
