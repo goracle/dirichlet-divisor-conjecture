@@ -1043,3 +1043,73 @@ These cones are disjoint as open slope regions. The finite boundary rays between
 **What this closes:** the integer boundary is no longer an independent asymptotic bottleneck. Its low segment has \(O(P_*\operatorname{polylog}N)\) direct cost, and its entire high tail sits inside one cone whose stationary descendants are all high-scale.
 
 **What remains:** the high cone \(B_{Q+2}\) and the other cut cones still need their finite-window rational-cone Poisson transforms, including the zero-frequency/outer-edge terms and a total \(N^{4/15+o(1)}\) cost bound. This section does not claim that those transforms have already been evaluated.
+
+
+## 17. The high boundary cone is an exact shorter initial strip plus one transition row
+
+The single high cone \(I_{B_{Q+2}}=(Q+1,\infty)\) has a particularly simple description in the original product coordinates. Put \(q=Q+1\). Its lattice points satisfy
+\[
+x/y>q\quad\Longleftrightarrow\quad x>qy.
+\]
+Let the compact correction be supported in
+\[
+A<xy<B,\qquad A=x_-,\quad B=x_+,
+\]
+with \(B-A=O(H)\) and \(A,B\asymp N\). Define
+\[
+Y=\left\lfloor\sqrt{\frac A q}\right\rfloor.
+\]
+For every integer \(1\le y\le Y\), we have \(q y^2\le A<xy\) on the support, hence \(x>qy\) automatically. For every
+\[
+y\ge Y+2,
+\]
+the hypothesis
+\[
+\sqrt{B/q}-\sqrt{A/q}<1
+\tag{17.1}
+\]
+implies \(q y^2\ge B\), so no supported pair with that \(y\) lies in the high cone. Thus only \(y=Y+1\) can be a transition row.
+
+Condition (17.1) is strongly satisfied at the chosen scales. Indeed,
+\[
+\sqrt{\frac Bq}-\sqrt{\frac Aq}
+=\frac{B-A}{\sqrt q(\sqrt B+\sqrt A)}
+\ll\frac{H}{\sqrt{Nq}}.
+\]
+For \(q=Q+1\asymp P_*=C(N/H^2)(\log N)^4\),
+\[
+\frac{H}{\sqrt{Nq}}
+\asymp\frac{H^2}{\sqrt C\,N(\log N)^2}
+\asymp\frac{N^{-1/5}}{\sqrt C(\log N)^2}<1
+\]
+for sufficiently large \(N\).
+
+Consequently the high-cone contribution has the exact identity
+\[
+\boxed{\displaystyle
+\sum_{\substack{x,y\ge1\\x>qy}}c(xy)
+=
+\sum_{1\le y\le Y}\sum_{x\ge1}c(xy)
++
+\sum_{x>q(Y+1)}c(x(Y+1)).
+}
+\tag{17.2}
+\]
+The second sum is restricted automatically to the compact product support. It has at most
+\[
+O\!\left(1+\frac{B-A}{Y+1}\right)
+=O((\log N)^2)
+\]
+terms, because \(Y\asymp H/(\sqrt C(\log N)^2)\).
+
+Thus the entire high integer-boundary cone is exactly a *shorter initial strip*
+\[
+\mathcal S_Y(c):=\sum_{y\le Y}\sum_{x\ge1}c(xy)
+\]
+plus one polylogarithmic transition row. This is an exact identity, not a stationary-phase approximation. It does not evaluate \(\mathcal S_Y(c)\) faster than its direct cost \(O(H\log Y)\); it identifies the residual with the same initial-strip problem, at the slightly smaller cutoff \(Y\asymp H/\log^2N\).
+
+This makes the connection with the reciprocal-Weyl formula especially concrete: the high boundary is not a new independent oscillatory family. It is the initial-strip residual at a shorter cutoff, and its natural dual scale is
+\[
+\frac{N}{Y^2}\asymp P_*=N^{1/5+o(1)}.
+\]
+The remaining speedup must therefore come from a genuinely joint/canceling evaluation of the truncated initial-strip Bernoulli/floor-sum residual. Reapplying the same decomposition without such a cancellation merely moves the cutoff by logarithmic factors and does not improve the power exponent.
