@@ -103,6 +103,12 @@ theorem lowProductCutoff_children
 
 end Farey
 
+/-- Appending a suffix to a Farey path cannot decrease its smaller product. -/
+theorem nodeF_mono_append (s : ℕ) (prefix suffix : List Bool) :
+    (nodeF (s, prefix)).m ≤ (nodeF (s, prefix ++ suffix)).m := by
+  simpa [nodeF, Farey.walk_append] using
+    (Farey.m_le_walk suffix ((rootS s).walk prefix))
+
 /-- A path belongs to the low-product source forest at cutoff P. -/
 def lowProductPath (P : ℕ) (x : ℕ × List Bool) : Prop :=
   (nodeF x).m ≤ P
