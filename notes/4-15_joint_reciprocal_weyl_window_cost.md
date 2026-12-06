@@ -1350,3 +1350,170 @@ R_{U_c}(N;S)\gg N^{1/3}
 \]
 for some \(N\) in every interval of \(2S\) consecutive inputs. Consequently, any method that explicitly processes each dominant near-resonant pair has a worst-case \(\Omega(N^{1/3})\) term count at the balanced scale. The divisor-sparsity upper bound is therefore essentially sharp for termwise processing. The only route past this barrier is a *bulk evaluator* for the shifted-divisor sum, not a better pointwise count or a faster loop over the same resonant pairs.
 
+
+## 2.7 The resonant bulk is a polylogarithmic family of weighted divisor-prefix moments
+
+The previous section treated the near-resonant pairs as objects to list. There is a more useful bulk representation.
+
+Let
+\[
+f_U(a)=a^{-2}\chi(a/U),\qquad
+F(z)=\int_0^\infty t^{-2}\chi(t)e(-zt)\,dt,
+\]
+where \(\chi\) is the fixed Gevrey-two cutoff supported in \((1,2)\). Then
+\[
+\widehat f_U(\xi)=U^{-1}F(U\xi).
+\]
+For \(S\le s<2S\), define the leading radial Poisson block
+\[
+\mathcal B_{U,S}(N)
+=\sum_{S\le s<2S}\sum_{r\in\mathbb Z}
+s\,\widehat f_U\!\left(\frac Ns-r\right).
+\tag{2.36}
+\]
+This is the principal clean-stationary expression from §2.4, not the full B-process identity; its endpoint and stationary-phase remainders remain separate.
+
+Put
+\[
+D=\frac SU,\qquad w=\frac sS,\qquad z=\frac{N-rs}{D}.
+\]
+The scaling identity is exact:
+\[
+\boxed{\displaystyle
+\mathcal B_{U,S}(N)
+=D\sum_{S\le s<2S}\sum_{r\in\mathbb Z}
+w\,F(z/w).
+}
+\tag{2.37}
+\]
+For Gevrey-two \(\chi\), \(F(z)\ll \exp(-c\sqrt{|z|})\) on the real axis. Since the \(z\)-values for fixed \(s\) are spaced by \(s/D=Uw\ge1\), truncating to
+\[
+|z|\le T,\qquad T=C_B(\log N)^2,
+\tag{2.38}
+\]
+makes the omitted total \(O(N^{-B})\), after choosing \(C_B\) sufficiently large relative to the fixed prefactors. In this band \(rs=N+O(DT)>0\), so only \(r\ge1\) occurs.
+
+On the compact rectangle \(1\le w\le2,\ |z|\le T\), the function
+\[
+\Phi(w,z)=wF(z/w)
+\]
+admits a polynomial approximation
+\[
+\Phi(w,z)=\sum_{j\le P_w}\sum_{k\le P_z}c_{jk}w^jz^k
++O(N^{-B-2}),
+\qquad
+P_w,P_z=(\log N)^{O(1)}.
+\tag{2.39}
+\]
+One explicit construction is to Taylor-expand the entire function \(F(z/w)\) in \(z\), using that the support of \(\chi\) bounds all Taylor moments by \(C^k\), and then approximate the powers \(w^{1-k}\) uniformly on \([1,2]\) by truncated binomial expansions about \(w=3/2\). Both truncation orders can be chosen \(O_B((\log N)^2)\). The coefficient precision can be increased so that, after summing the \(O(S(1+T/U))\) points in the product band, the total approximation error is \(O(N^{-B})\).
+
+Let
+\[
+M_-=\left\lceil N-DT\right\rceil,\qquad
+M_+=\left\lfloor N+DT\right\rfloor
+\]
+and define the polynomially weighted divisor-prefix moments
+\[
+\boxed{\displaystyle
+H_{a,b}(X;S)
+=\sum_{\substack{S\le s<2S,\ r\ge1\\sr\le X}}s^a r^b,
+\qquad a,b\in\mathbb Z_{\ge0}.
+}
+\tag{2.40}
+\]
+Substituting (2.39) into (2.37), then expanding
+\[
+s^j(N-sr)^k
+=\sum_{\ell=0}^k
+(-1)^\ell {k\choose\ell}N^{k-\ell}s^{j+\ell}r^\ell,
+\]
+gives
+\[
+\boxed{\begin{aligned}
+\mathcal B_{U,S}(N)
+={}&D\sum_{j\le P_w}\sum_{k\le P_z}
+c_{jk}S^{-j}D^{-k}
+\sum_{\ell=0}^k(-1)^\ell{k\choose\ell}N^{k-\ell}\\
+&\quad\cdot
+\left[
+H_{j+\ell,\ell}(M_+;S)
+-H_{j+\ell,\ell}(M_--1;S)
+\right]
++O(N^{-B}).
+\end{aligned}}
+\tag{2.41}
+\]
+After grouping repeated moment indices, only polylogarithmically many \(H_{a,b}\) values occur. Thus the leading near-resonant block has been reduced to a polylogarithmic family of exact weighted hyperbola-prefix sums. No individual divisor/factor pair needs to be generated in this representation.
+
+### 2.7.1 A sharp-window identity: the unweighted count is a second Riesz difference
+
+There is an especially simple exact special case. Suppose \(2D+1<S\), with \(D\) a nonnegative integer. For every \(s\in[S,2S)\), the interval \([N-D,N+D]\) contains at most one multiple of \(s\). Therefore
+\[
+\boxed{\displaystyle
+\sum_{S\le s<2S}
+\mathbf 1_{\{\exists r:\ |N-rs|\le D\}}
+=
+H_{0,0}(N+D;S)-H_{0,0}(N-D-1;S).
+}
+\tag{2.42}
+\]
+Writing
+\[
+\mathcal R_S(x)=\sum_{S\le s<2S}\sum_{r\ge1}(x-sr)_+,
+\]
+we have
+\[
+H_{0,0}(X;S)=\mathcal R_S(X+1)-\mathcal R_S(X),
+\]
+so (2.42) is exactly
+\[
+\boxed{\begin{aligned}
+&\mathcal R_S(N+D+1)-\mathcal R_S(N+D)\\
+&\qquad-\mathcal R_S(N-D)+\mathcal R_S(N-D-1).
+\end{aligned}}
+\tag{2.43}
+\]
+This gives an exact aggregate count by four partial first-Riesz values; it does not require factoring the shifted integers \(N-d\). The smooth transform (2.41) needs higher coordinate-weighted moments \(H_{a,b}\), not just \(H_{0,0}\).
+
+### What algorithmic theorem is now needed
+
+A sufficient new primitive would evaluate
+\[
+H_{a,b}(X;S)
+=\sum_{\substack{S\le s<2S\\r\ge1,\ sr\le X}}s^a r^b
+\]
+for \(X=N+O(N^{1/3}\log^2N)\), \(S\asymp N^{2/5}\), and \(a,b\le(\log N)^{O(1)}\), in \(N^{4/15+o(1)}\) bit operations, uniformly in the polynomial degree with only polylogarithmic overhead. The degree restriction is essential: (2.41) is not useful if the cost grows exponentially in \(a+b\).
+
+The current general-weight/Farey notes already call for polynomial moments and row/column power sums on branch polygons. What has not been proved is that this machinery evaluates the *factor-size-restricted hyperbola moments* (2.40), with the stated degree and total-node cost. In particular, \(H_{a,b}\) is not automatically the same as the existing product-only first Riesz mean: the factor \(s^a r^b\) is a coordinate weight, and the strip \(S\le s<2S\) must be retained through the recursion.
+
+This is now a sharply specified route for testing the \(4/15\) target. It replaces a termwise \(N^{1/3}\) resonance loop by a polylogarithmic number of weighted prefix queries, conditional on the missing moment oracle. It does not yet prove that oracle or the full \(4/15\) evaluator.
+
+
+## 2.8 Short-interval divisor results: relevant scale, but not an algorithm
+
+Patrick Letendre's paper *Divisors of an Integer in a Short Interval*, published in *Integers* 26 (2026), A115 (October 7, 2026), studies
+\[
+D_n(X,Y)=\#\{d\mid n:X\le d\le X+Y\}.
+\]
+Theorem 1 specializes at
+\[
+\theta=\frac25,\qquad \eta=\frac13
+\]
+to \(\xi(\theta,\eta)=4(\theta-\eta)=4/15\), and hence
+\[
+D_n(n^{2/5},n^{1/3})
+\ll
+\tau(n)^{11/15}V(n)\log\tau(n)
+=n^{o(1)},
+\tag{2.44}
+\]
+where \(V(n)\) is the largest exponent in the prime factorization of \(n\). The numerical appearance of \(4/15\) is striking, but it is an exponent saving in a divisor-count bound, not an algorithmic complexity exponent.
+
+The theorem controls a single power-aligned short interval near \(n^{2/5}\). Our block spans the full dyadic range \(s\asymp N^{2/5}\), and the weighted sum (2.41) ranges over all the corresponding product pairs. Even extending the pointwise theorem uniformly to translated intervals would give a sparsity statement, not a procedure for evaluating their weighted aggregate. It therefore supports the plausibility of subpolynomial local divisor counts but does not replace the moment oracle in (2.40).
+
+Likewise, Matomäki, Radziwiłł, Shao, Tao and Teräväinen's 2026 *Higher uniformity of arithmetic functions in short intervals II* concerns almost all interval locations, with power-length hypotheses in its applications. Such results are valuable distributional evidence, but they do not give a deterministic bound for this particular input \(N\) at the critical \(D=N^{1/3+o(1)}\) scale.
+
+References:
+- P. Letendre, [Divisors of an Integer in a Short Interval](https://math.colgate.edu/~integers/aa115/aa115.pdf), *Integers* 26 (2026), A115; [arXiv:2503.12146](https://arxiv.org/abs/2503.12146).
+- K. Matomäki, M. Radziwiłł, X. Shao, T. Tao and J. Teräväinen, [Higher uniformity of arithmetic functions in short intervals II. Almost all intervals](https://doi.org/10.1007/s00222-026-01408-6), *Inventiones Mathematicae* 244 (2026), 967–1091.
+
