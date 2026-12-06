@@ -2039,3 +2039,32 @@ The relevant root indices satisfy
 \]
 so there are \(O(X/S^2)\) quotient roots. A direct scan costs \(O(S)\); an optimistic polylog-cost-per-root sweep costs \(O(X/S^2)\). Their minimum balances at \(S=X^{1/3}\) with cost \(X^{1/3}\). For the top block \(S=N^{2/5}\), the quotient count is only \(N^{1/5}\), but the critical block \(S=N^{1/3}\) remains \(N^{1/3}\). A \(4/15\) evaluator therefore needs to aggregate over the critical quotient range, not merely replace divisor enumeration by root enumeration.
 
+
+
+### 10.27 The high-cone ratio restriction sharply reduces finite Li tables
+
+For a finite point-kink shell \(X\le j\ell<2X\), \(\ell>q_0j\), the Li row factorization \(a=j,b=\ell\) has \(B\ge q_0a+1\). The fourth Taylor coefficient of \(2\sqrt{N a(B+Kt)}\) satisfies
+\[
+|\alpha_4|\ll \sqrt N X^{-3/2}(a/B)^2K^4
+\le \sqrt N X^{-3/2}q_0^{-2}K^4.
+\]
+Thus the shell table has size
+\[
+O(K^6+C_{X,q_0}K^{10}),\qquad
+C_{X,q_0}=\min(1,\sqrt N X^{-3/2}q_0^{-2}).
+\]
+For \(q_0=N^{1/5+o(1)}\) and \(X\ge q_0\), at \(K=X^{1/7}\),
+\[
+C_{X,q_0}K^4
+\le\sqrt N q_0^{-2}X^{-13/14}
+\le\sqrt N q_0^{-41/14}
+=N^{-3/35+o(1)}<1.
+\]
+So the table costs \(O(X^{6/7+o(1)})\), matched by the \(O(X/K)\) row-block queries. The curvature condition holds at this length because \(q_0^{53/7}\ge N\). Summing dyadic shells through a finite cutoff \(R\) gives an \(R^{6/7+o(1)}\) finite restricted evaluator; for \(R=q_0\operatorname{polylog}N\), the exponent is \(6/35<4/15\).
+
+This does not evaluate the actual infinite kink sum. Its known absolute tail remains
+\[
+O\!\left(N^{3/4}R^{-1/4}(1+\log(R/q_0))\right),
+\]
+which at \(R=q_0\operatorname{polylog}N\) is \(N^{7/10+o(1)}\). Absolute truncation requires \(R\ge N^{3-o(1)}\). The finite restricted Li-table improvement is therefore real but conditional on a new oscillatory tail transformation; the smooth-density component is Gevrey-small, while the point-mass K2 term is not.
+
