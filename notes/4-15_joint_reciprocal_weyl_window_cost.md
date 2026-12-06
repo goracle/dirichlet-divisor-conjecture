@@ -763,3 +763,59 @@ c(u)\rho_+\!\left(x-\frac{q_0u}{x}\right)\,du
 Thus this second null axis is also reduced to \(O(\log^2N)\) lower-edge slices, harmonic numbers, \(O(\log N)\) Bernoulli corrections, and one smooth one-dimensional expectation. The macroscopic transition is not summed pointwise; Euler--Maclaurin collapses it to its integral and explicit endpoint data.
 
 The remaining qualifications are computational rather than structural: the \(O(\log^2N)\) edge integrals and \(\mathbb E L(X)\) must be evaluated with the already-used Gevrey quadrature at the required bit precision, and the full finite-cell frontier must still sum these costs within the target budget. This closes the *formula* for the opposite null axis of the high boundary cone, not the non-null reciprocal-Weyl modes or the global \(4/15\) theorem.
+
+
+### 5.3 The log moment reduces to the first few moments of the bump
+
+Write \(X=N+HZ\), with \(|Z|\le1\) and \(\mathbb EZ=0\). Since
+\[
+L'(t)=t(\log t-1),\quad L''(t)=\log t,\quad
+L'''(t)=1/t,\quad L^{(4)}(t)=-1/t^2,
+\]
+Taylor's theorem on \([N-H,N+H]\), for \(H\le N/2\), gives
+\[
+\boxed{\displaystyle
+L(N)-\mathbb E L(X)
+=M\log N-\frac{H^3}{6N}\mathbb E Z^3
++O\!\left(\frac{H^4}{N^2}\right),
+}
+\tag{5.25}
+\]
+where \(M=-H^2\mathbb EZ^2/2\). The remainder can be bounded explicitly by
+\[
+\frac{H^4}{24(N-H)^2}.
+\]
+At \(H\asymp N^{2/5}\), this is \(O(N^{-2/5})\), already below unit absolute precision. If the bump law is symmetric, \(\mathbb EZ^3=0\), and the log moment is \(M\log N+O(N^{-2/5})\). Thus (5.24) needs only the second and third centered moments, not a separate numerical evaluation of a logarithmic expectation, at the precision relevant to integer rounding.
+
+### 5.4 The lower-edge slices have a polylogarithmic integration scale
+
+For \(x\in E\), the factor \(\rho_+(u/x)\) is one. In (5.15), make the affine substitution
+\[
+v=x-\frac{q_0u}{x},\qquad
+u=\frac{x(x-v)}{q_0},\qquad
+du=-\frac{x}{q_0}\,dv.
+\]
+This gives
+\[
+\boxed{\displaystyle
+\mathscr B(x)=\frac1{q_0}
+\int_{x-q_0B/x}^{x-q_0A/x}
+c\!\left(\frac{x(x-v)}{q_0}\right)\rho_+(v)\,dv.
+}
+\tag{5.26}
+\]
+The integration interval has length
+\[
+\frac{q_0(B-A)}x
+\ll \frac{q_0H}{\sqrt{q_0N}}
+=H\sqrt{\frac{q_0}{N}}
+\asymp \sqrt C\,(\log N)^2.
+\tag{5.27}
+\]
+The only nonsmooth point of \(c\) is its hinge at \(u=N\), corresponding to
+\[
+v_N(x)=x-\frac{q_0N}{x}.
+\]
+Split the integral at \(v_N(x)\) whenever that point lies in the interval. On each side, the hinge is affine and the expectation term has the Gevrey-two regularity inherited from \(f_X\). Since \(du/dv=x/q_0\asymp H/(\sqrt C\log^2N)\), the Gevrey scale in \(v\) is polylogarithmic. Hence each of the \(O(\log^2N)\) edge slices is a one-dimensional Gevrey quadrature problem on a polylogarithmic interval, rather than a length-\(H\) or length-\(N\) sum.
+
+This is a structural quadrature reduction. A full bit-complexity statement still needs the constants in the Gevrey derivative bounds and the precision allocation across all edge slices.
