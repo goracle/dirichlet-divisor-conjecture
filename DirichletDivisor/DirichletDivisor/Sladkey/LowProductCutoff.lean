@@ -187,10 +187,9 @@ theorem spineIdx_child_slot (F : Farey) (b : Bool) :
   | true =>
       simp only [Farey.child, spineIdx]
       split_ifs with h
-      · have hq : F.rightChild.p ≤ F.rightChild.q := by
-          rw [Farey.rightChild_p, Farey.rightChild_q]
-          exact F.q_lt_D.le
-        exact (h hq).elim
+      · have hDq : F.D ≤ F.q := by
+          simpa only [Farey.rightChild_p, Farey.rightChild_q] using h
+        exact (not_le_of_gt F.q_lt_D hDq).elim
       · rfl
 
 
