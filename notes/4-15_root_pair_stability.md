@@ -320,14 +320,14 @@ Set \(t_i=U(n_i)\), and define the global lower-root boundary
 \[
 Z(t,n)=\frac{Kt-\sqrt{t^2-4pn}}{2p}.
 \]
-At any endpoint where the root step reaches its branch case, so that the local split coordinate is (u_4=U(n_i)-c_1(n_i)>0), the exact Node.Vfloor formula gives
+At any endpoint where the root step reaches its branch case, so that the local split coordinate is \(u_4=U(n_i)-c_1(n_i)>0\), the exact Node.Vfloor formula gives
 \[
 v_4(n_i)+c_2(n_i)=\lfloor Z(t_i,n_i)\rfloor,
 \qquad
 v_5(n_i)+c_2(n_i)=\lfloor Z(t_i+1,n_i)\rfloor.
 \tag{4.5}
 \]
-The estimates below bound these raw boundary values at both endpoints; when both steps branch they are exactly the (v_4,v_5) used by the branch polygons.
+The estimates below bound these raw boundary values at both endpoints; when both steps branch they are exactly the \((v_4,v_5)\) used by the branch polygons.
 We now bound the variation of these values. For \(n\in[n_0,n_1]\) and \(t\in[t_0,t_1+1]\), where \(t_0=U(n_0)\) and \(t_1=U(n_1)\), the exact square-root definition gives
 \[
 t^2-4pn\ge \frac{n_0}{2D}>0.
@@ -356,8 +356,8 @@ Combining (4.4), (4.7), and \(n_1-n_0\le3N^{2/5}\), we obtain
 The same estimate holds with \(t_i+1\) in place of \(t_i\). Taking floors adds at most one, and \(c_2(n)\) moves by at most \(12\) by Theorem 2.3. Therefore
 \[
 \boxed{
-|v_4(n_1)-v_4(n_0)|\le163,\qquad
-|v_5(n_1)-v_5(n_0)|\le163.
+|v_4(n_1)-v_4(n_0)|\le175,\qquad
+|v_5(n_1)-v_5(n_0)|\le175.
 }
 \tag{4.8}
 \]
