@@ -884,7 +884,7 @@ Since \(H_N(u,v)=Q_F^+(m,n)\) under the exact integer coordinate changes, for ev
 \[
 \boxed{\displaystyle
 \sum_{\substack{1\le u\le w,\ 1\le v\le h\\
-\text{corresponding }x,y>0}}
+\text{corresponding }m,n\ge1}}
 P(H_N(u,v))
 =
 \sum_{(m,n)\in\mathbb Z^2}
@@ -914,6 +914,6 @@ For a smooth product weight \(h\), the same construction gives
 \widehat W_N * \mathcal F(h\circ Q_F^+)
 \tag{14.5}
 \]
-as a convolution of a Schwartz function with a tempered distribution. Away from the zero product-frequency, the second factor is given by the Fresnel kernel (12.5), or equivalently by the Bessel representation after transforming to the positive quadrant. Thus (14.5) is the precise finite-window version of the global dual kernel: it is the full-plane transform convolved with the Fourier transform of the clipped node window.
+as a convolution of a Schwartz function with a tempered distribution. Away from zero product-frequency, the full-plane transform is given by the Fresnel kernel (12.5). If instead one extends the integration only over the full positive Farey cone and removes the finite rectangle window, the corresponding integral can be changed back by \((x,y)=U_F(m,n)\) to the positive-quadrant \(K_0\) transform (9.1), with the frequency pair transformed by \(U_F^{-T}\). The finite window is still an additional convolution/edge factor; it must not be replaced by the unwindowed Bessel integral.
 
 **What is now exact:** the node's integer rectangle, its positive-cone restriction, the polynomial/product weight, and its Poisson representation (14.4). The low-frequency component around \(\xi=0\) must still be isolated before inserting the \(1/|\xi|\) Fresnel factor; the high-frequency convolution and its finite-window edge tails still need a total cost bound. But the finite-cell identity itself no longer has an unspecified boundary convention.
