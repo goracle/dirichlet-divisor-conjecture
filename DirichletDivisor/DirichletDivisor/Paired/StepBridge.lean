@@ -104,7 +104,7 @@ In the no-initial-strip case, the two boundary inequalities needed by the
 tangent certificate are automatic.  This is a convenient direct constructor
 for branches where neither the first row nor the first column is removed.
 -/
-def TangentBranchCertificate.ofStep_noInitialStrips
+noncomputable def TangentBranchCertificate.ofStep_noInitialStrips
     (n C : ℕ) (N L R : Node) (w : ℕ)
     (hRun : WeightedRunInvariant n N)
     (hstep : step n C N = .branch w L R)
