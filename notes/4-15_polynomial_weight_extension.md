@@ -885,18 +885,23 @@ e\!\left(2\sqrt{aNq}+\frac18\right).
 \]
 Equation (10.4) records the stationary main term only; a complete B-process identity still has endpoint, nonstationary-integral, and uniform remainder terms to account for.
 
-If we evaluate each \(a\) independently, the usual direct/B-process balance is
+For a fixed \(a\), the usual direct/B-process balance is
 \[
 K_0\asymp (aN)^{1/3},
 \qquad
 K_0+\frac{aN}{K_0^2}\asymp(aN)^{1/3}.
-\]
-After the coefficient \(a^{-2}\) in (10.3), the total cost of this separate treatment is bounded at the scale
-\[
-N^{1/3}\sum_{a\ge1}a^{-5/3}=O(N^{1/3}).
 \tag{10.5}
 \]
-So applying a standard B-process independently to each \(W_a\) does not reach either \(4/15\) or \(1/5\). The sum over \(a\) has to be transformed jointly, or matched to the Farey recursion before paying for the individual stationary modes.
+This is only a fixed-\(a\) estimate. It would be incorrect to multiply this operation count by \(a^{-2}\): the coefficient changes the required precision, not the number of modes that must be evaluated. In fact, the elementary bound
+\[
+|W_a(N;A)|\leq \sum_{k\leq A}k\ll N
+\]
+gives
+\[
+\sum_{a>T}\frac{|W_a(N;A)|}{a^2}\ll \frac NT.
+\tag{10.6}
+\]
+Thus absolute truncation at unit error requires \(T\) of order \(N\), not a polylogarithmic cutoff. A term-by-term algorithm would need a nontrivial uniform precision allocation and a way to exploit cancellation across \(a\); neither follows from the fixed-\(a\) B-process. The standalone \(a=1\) sum already has the \(N^{1/3}\) direct/B balance, so a path to \(4/15\) or \(1/5\) must use genuine cross-\(a\) structure rather than simply applying that transform separately.
 
 ### 10.2 A common dual index appears after reindexing
 
