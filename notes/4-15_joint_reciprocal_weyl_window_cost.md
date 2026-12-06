@@ -387,7 +387,7 @@ then for every integer \(y\ge Y_-+2\) one has
 \(q_0y^2+\frac14y>B\), so the \(\rho_+\)-factor in (5.3) vanishes on the support of \(c\). At the scales here,
 \[
 r_{1/4}(B)-r_{3/4}(A)
-\ll \frac{B-A}{\sqrt{q_0A}}+\frac1{\sqrt{q_0A}}
+\ll \frac{B-A}{\sqrt{q_0A}}+\frac1{q_0}
 \ll \frac{H}{\sqrt{Nq_0}}+\frac1{\sqrt{Nq_0}}<1,
 \]
 because \(B-A=O(H)\), \(A\asymp N\), and
