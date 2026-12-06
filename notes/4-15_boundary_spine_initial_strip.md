@@ -456,3 +456,91 @@ The open algorithmic theorem is to choose the \(\chi_\nu\) from the actual low/h
 
 
 **Net gain.** The integer-boundary family is no longer an analytically exceptional dual problem. It is an ordinary ratio saddle in the exact \(K_0\) transform, with a special *combinatorial* label \(B_s\). This points toward solving the remaining boundary problem by a smooth partition of unity in ratio, not by evaluating a separate integer-slope Bessel family.
+
+
+## 10. The kink/density split is an exact \(K_2\) identity
+
+For the compact correction
+\[
+c(u)=(N-u)_+-\int_{-1}^1\eta(v)(X(v)-u)_+\,dv,
+\qquad X(v)=(s+Lv)^2,\qquad \mathbb E X=N,
+\]
+its distributional second derivative is
+\[
+c''=\delta_N-f_X,
+\]
+where \(f_X\) is the density of \(X\). The \(K_0\) transform in (9.1) can therefore be integrated by parts twice in the product variable.
+
+For \(R=j\ell\), set \(a=4\pi i\sqrt R\) and
+\[
+\Phi_R(u)=\frac{4u}{a^2}K_2(a\sqrt u)
+=-\frac{u}{4\pi^2R}K_2(4\pi i\sqrt{Ru}).
+\]
+The Bessel derivative identity
+\[
+\frac{d}{dz}\bigl(z^2K_2(z)\bigr)=-z^2K_1(z)
+\]
+gives
+\[
+\Phi_R'(u)=-\frac{2\sqrt u}{a}K_1(a\sqrt u),
+\qquad \Phi_R''(u)=K_0(a\sqrt u).
+\]
+Since \(c\) is compactly supported, distributional integration by parts has no boundary terms:
+\[
+\begin{aligned}
+\mathcal B_{j,\ell}(c)
+&=2\int_0^\infty c(u)K_0(4\pi i\sqrt{Ru})\,du\\
+&=2\langle c'',\Phi_R\rangle\\
+&=\boxed{\displaystyle
+\frac{1}{2\pi^2R}
+\left[
+\int_0^\infty u f_X(u)K_2(4\pi i\sqrt{Ru})\,du
+-NK_2(4\pi i\sqrt{RN})
+\right].
+}
+\end{aligned}
+\tag{10.1}
+\]
+All terms use the same Abel branch as (9.1). Equivalently, with the size-biased probability density
+\[
+\rho_1(u)=\frac{u f_X(u)}{N},
+\qquad \int_0^\infty\rho_1(u)\,du=1,
+\]
+this is
+\[
+\boxed{\displaystyle
+\mathcal B_{j,\ell}(c)
+=\frac{N}{2\pi^2R}
+\left[
+\int_0^\infty \rho_1(u)K_2(4\pi i\sqrt{Ru})\,du
+-K_2(4\pi i\sqrt{RN})
+\right].
+}
+\tag{10.2}
+\]
+The normalization follows from \(\int u f_X(u)\,du=\mathbb E X=N\).
+
+This is the exact separation wanted in the high-frequency analysis: a smooth average of \(K_2\) against a Gevrey density, minus the point-mass kink at \(N\). The pushforward/size-biased density remains uniformly Gevrey-2 under the same parameter assumptions as \(\rho\), because multiplication by the analytic factor \(u/N\) preserves those bounds on the compact support.
+
+For \(RN\to\infty\),
+\[
+K_2(4\pi i\sqrt{RN})
+=
+\frac{e(-2\sqrt{RN}-1/8)}
+{2\sqrt2\,(RN)^{1/4}}
+\left(1+O((RN)^{-1/2})\right),
+\]
+so the explicit kink piece in (10.1) has leading size
+\[
+-\frac{N^{3/4}}{4\sqrt2\,\pi^2R^{5/4}}\,
+e(-2\sqrt{RN}-1/8).
+\tag{10.3}
+\]
+The smoothing-density term has the same Bessel phase averaged over a window of width \(H\). Its normalized frequency is
+\[
+H\sqrt{\frac RN}=\sqrt{\frac RP},
+\qquad P=\frac N{H^2},
+\]
+so Gevrey-2 decay predicts power saving once \(R/P\) exceeds a sufficiently large multiple of \((\log N)^4\). This recovers the previously derived stationary multiplier, now from an exact Bessel identity.
+
+**Important limitation.** Formula (10.1) is a positive-frequency, positive-quadrant transform. It does not include the zero/axis frequencies \(j\ell=0\), where the \(K_0\) representation is singular and separate boundary terms are required. Nor does grouping by \(R=j\ell\) preserve the Farey parent-product cutoff \(m(F)\). It is an exact per-mode kink/density split, not yet a fast evaluator for the truncated high-\(m(F)\) family.
