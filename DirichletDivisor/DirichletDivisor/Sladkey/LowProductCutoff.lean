@@ -193,6 +193,37 @@ theorem spineIdx_child_slot (F : Farey) (b : Bool) :
 
 
 /--
+Complete low-cutoff transition rule. If F is retained, its smaller-product
+child is always retained; the other child is retained exactly when the
+parent's larger product is still at most P. This characterizes the induced
+low-m source forest without making any cardinality claim about its cut
+boundary.
+-/
+theorem lowProductChild_iff_spineOrLowMax
+    (F : Farey) (P : ℕ) (hp : 0 < F.p) (hLow : F.m ≤ P)
+    (b : Bool) :
+    (F.child b).m ≤ P ↔ (spineIdx F).2 = b ∨ F.M ≤ P := by
+  rcases F.m_children_partition hp with h | h
+  · rcases h with ⟨hpq, hL, hR⟩
+    have hslot : (spineIdx F).2 = false := by
+      simp [spineIdx, hpq.le]
+    cases b with
+    | false =>
+        simpa [Farey.child, hL, hLow, hslot]
+    | true =>
+        simpa [Farey.child, hR, hslot]
+  · rcases h with ⟨hqp, hR, hL⟩
+    have hslot : (spineIdx F).2 = true := by
+      have hpq : ¬ F.p ≤ F.q := by omega
+      simp [spineIdx, hpq]
+    cases b with
+    | false =>
+        simpa [Farey.child, hL, hslot]
+    | true =>
+        simpa [Farey.child, hR, hLow, hslot]
+
+
+/--
 A child edge continues the current smaller-product spine exactly when its
 direction agrees with the slot stored by spineIdx.
 -/
