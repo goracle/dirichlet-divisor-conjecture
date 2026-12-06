@@ -281,10 +281,10 @@ L_{B_s}(u)
 \]
 For \(\delta=1/4\) and \(u\asymp N\), this is
 \[
-L_{B_s}(u)=\frac12\log\!\left(\frac{16u}{s}\right)+
-O\!\left(\sqrt{\frac{s}{u}}\right)
+L_{B_s}(u)=\frac12\log\!\left(\frac{16u}{s-1}\right)
++O\!\left(\frac{1}{\sqrt{u(s-1)}}\right)
 \]
-when \(1\ll s\ll u\). Thus the tail-cone zero mode has an explicit logarithmic angular measure; it is not an uncontrolled two-dimensional bulk term.
+when \(2\le s\ll u\). Thus the tail-cone zero mode has an explicit logarithmic angular measure; it is not an uncontrolled two-dimensional bulk term.
 
 For a finite node rectangle, the four affine inequalities in the Gram chart restrict \(t\) through expressions of the form
 \[
