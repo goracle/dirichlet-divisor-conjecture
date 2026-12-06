@@ -33,7 +33,7 @@ Conclusion: `|z₁ - z₀| < 2 T + (n₁ - n₀)/σ + 1` where `T ≥ |t₁ - t�
 theorem le_of_sq_le_sq_nn (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : a ^ 2 ≤ b ^ 2) : a ≤ b := by
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   nlinarith [mul_pos (sub_pos.mpr hlt) (by linarith : (0 : ℝ) < b + a)]
 
 /-- Exact algebraic identity behind the displacement bound. -/
@@ -56,7 +56,7 @@ theorem g_diff_bound (K p t0 t1 n0 n1 s0 s1 B σ : ℝ)
     have h : K * (s0 + s1) - (t1 + t0) = (K * s0 - t0) + (K * s1 - t1) := by ring
     rw [h]
     calc |(K * s0 - t0) + (K * s1 - t1)| ≤ |K * s0 - t0| + |K * s1 - t1| :=
-          abs_add _ _
+          abs_add_le _ _
       _ ≤ B * s0 + B * s1 := add_le_add b0 b1
       _ = B * (s0 + s1) := by ring
   have hΔ0 : 0 ≤ n1 - n0 := by linarith
@@ -69,14 +69,14 @@ theorem g_diff_bound (K p t0 t1 n0 n1 s0 s1 B σ : ℝ)
     rw [← h1, iden]
     calc |(t1 - t0) * (K * (s0 + s1) - (t1 + t0)) + 4 * p * (n1 - n0)|
         ≤ |(t1 - t0) * (K * (s0 + s1) - (t1 + t0))| + |4 * p * (n1 - n0)| :=
-          abs_add _ _
+          abs_add_le _ _
       _ = |t1 - t0| * |K * (s0 + s1) - (t1 + t0)| + 4 * p * (n1 - n0) := by
           rw [abs_mul, abs_of_nonneg hΔ]
       _ ≤ |t1 - t0| * (B * (s0 + s1)) + 4 * p * (n1 - n0) :=
-          add_le_add_right (mul_le_mul_of_nonneg_left hW (abs_nonneg _)) _
+          add_le_add (mul_le_mul_of_nonneg_left hW (abs_nonneg _)) le_rfl
       _ = B * |t1 - t0| * (s0 + s1) + 4 * p * (n1 - n0) := by ring
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   have hσ0 : σ ≠ 0 := hσ.ne'
   have hY : σ * ((n1 - n0) / σ) = n1 - n0 := by field_simp
   have hX : 0 ≤ 2 * p * ((n1 - n0) / σ) :=
@@ -119,7 +119,7 @@ theorem endpoint_facts (K p D n : ℕ) (t : ℤ) (hp : 1 ≤ p) (hD : 1 ≤ D)
     (n : ℝ) ≤ 2 * (D : ℝ) * Real.sqrt ((t : ℝ) ^ 2 - 4 * (p : ℝ) * n) ^ 2 := by
   have hpos : 0 < t ^ 2 - 4 * (p : ℤ) * n := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have h1 := mul_nonneg (by positivity : (0 : ℤ) ≤ 2 * D) (neg_nonneg.mpr hcon)
     have h2 : (1 : ℤ) ≤ n := by exact_mod_cast hn
     nlinarith
@@ -150,7 +150,7 @@ theorem endpoint_facts (K p D n : ℕ) (t : ℤ) (hp : 1 ≤ p) (hD : 1 ≤ D)
 
 theorem split_delta (p D n U ε : ℕ) (hD : 1 ≤ D)
     (hU : U = Nat.sqrt (4 * p * n + n / D)) (hq : 4 * U + 1 ≤ n / D)
-    (hε : ε ≤ 1) :
+    (_hε : ε ≤ 1) :
     (n : ℤ) ≤ 2 * D * (((U + ε : ℕ) : ℤ) ^ 2 - 4 * (p : ℤ) * n) := by
   have hlt : 4 * p * n + n / D < (U + 1) ^ 2 := by
     rw [hU]
