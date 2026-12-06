@@ -1692,3 +1692,152 @@ This closes the *local clipped-moment evaluation* gap in §2.9, subject to the u
 
 **References.** A. I. Barvinok, “A Polynomial Time Algorithm for Counting Integral Points in Polyhedra When the Dimension is Fixed,” *Mathematics of Operations Research* 19 (1994), 769–779; A. Barvinok and K. Woods, “Short Rational Generating Functions for Lattice Point Problems,” *Journal of the AMS* 16 (2003), 957–979.
 
+
+## 2.11 The conjugate branch boundary moves by only \(N^{1/15+o(1)}\) on a low spine
+
+The split coordinate stability in §2.9.1 controls the \(u\)-coordinate. For a one-sided branch/leaf transition, the other two branch parameters are floor values of the conjugate quadratic boundary. They are not constant, but on a certified low smaller-product spine their displacement has the precise scale needed by the \(4/15\) charge.
+
+Assume a left smaller-product spine, so \(p\le q\), and write
+\[
+D=p+q+K,\qquad K^2=4pq+1.
+\]
+Assume
+\[
+p\le C_pN^{1/5},\qquad D\le C_DN^{1/3},
+\qquad n_0,n_1\in[N/2,2N],
+\]
+and
+\[
+0\le\Delta n=n_1-n_0
+\le C_\Delta N^{2/5}(\log N)^2.
+\]
+Let
+\[
+u(n)=\operatorname{isqrt}\!\left(4pn+\left\lfloor\frac nD\right\rfloor\right),
+\]
+and assume the split stability already proved in §2.9.1:
+\[
+u(n_1)-u(n_0)\le1.
+\]
+For \(\varepsilon\in\{0,1\}\), put
+\[
+Z_\varepsilon(n)=
+\frac{K(u(n)+\varepsilon)
+-\sqrt{(u(n)+\varepsilon)^2-4pn}}{2p}.
+\]
+
+### Lemma 2.11.1 (conjugate-boundary displacement)
+
+For sufficiently large \(N\), uniformly in the above parameters,
+\[
+\boxed{\displaystyle
+\left|\lfloor Z_\varepsilon(n_1)\rfloor
+-\lfloor Z_\varepsilon(n_0)\rfloor\right|
+\ll_{C_p,C_D,C_\Delta}
+N^{1/15}(\log N)^2,
+\qquad \varepsilon=0,1.
+}
+\tag{2.49}
+\]
+The transposed statement holds on a right smaller-product spine, with \(p,q\) and the two coordinates interchanged.
+
+**Proof.** Write \(t=u(n)+\varepsilon\) and
+\[
+\Delta(t,n)=t^2-4pn.
+\]
+Since \(D\ge p\ge1\), we have \(n/D\le pn\), and hence
+\[
+u(n)\ll\sqrt{pn}.
+\]
+The integer-square-root inequalities give
+\[
+u(n)^2=4pn+\frac nD+O(u(n)+1),
+\]
+uniformly also after replacing \(u(n)\) by \(u(n)+1\). Now
+\[
+\frac{D(u(n)+1)}n
+\ll D\sqrt{\frac p n}+\frac Dn
+\ll N^{-1/15}.
+\]
+Therefore
+\[
+\Delta(t,n)=\frac nD\left(1+O(N^{-1/15})\right),
+\qquad
+\Delta(t,n)\ge\frac n{2D}.
+\tag{2.50}
+\]
+In particular,
+\[
+\left|\frac{\partial Z}{\partial n}\right|
+=\frac1{\sqrt{\Delta(t,n)}}
+\ll\sqrt{\frac Dn}.
+\tag{2.51}
+\]
+
+For the \(t\)-derivative,
+\[
+\frac{\partial Z}{\partial t}
+=\frac1{2p}\left(K-\frac t{\sqrt{\Delta(t,n)}}\right).
+\]
+Using (2.50) and \(t^2=4pn+n/D+O(\sqrt{pn})\), expansion of the quotient gives
+\[
+\frac t{\sqrt{\Delta(t,n)}}
+=
+\sqrt{4pD+1}
++O\!\left(\frac{pD^{3/2}}{\sqrt n}
++\sqrt{\frac Dn}\right).
+\]
+Consequently
+\[
+\frac{\partial Z}{\partial t}
+=
+\frac{K-\sqrt{4pD+1}}{2p}
++O\!\left(\frac{D^{3/2}}{\sqrt n}
++\frac1p\sqrt{\frac Dn}\right).
+\tag{2.52}
+\]
+The main term is bounded absolutely. Indeed, \(D-q=p+K\), so
+\[
+\frac{\sqrt{4pD+1}-K}{2p}
+=
+\frac{2(p+K)}{\sqrt{4pD+1}+K}
+\ll1
+\]
+because \(p\le q\), \(K\ge2\sqrt{pq}\), and \(D\ge q\). Also \(D^{3/2}/\sqrt n=O(1)\) by \(D\le C_DN^{1/3}\). Thus
+\[
+\left|\frac{\partial Z}{\partial t}\right|\ll1
+\tag{2.53}
+\]
+throughout the interpolation rectangle between the two endpoint pairs.
+
+By split stability, \(|u(n_1)-u(n_0)|\le1\). The mean-value theorem, (2.51), and (2.53) now give
+\[
+\begin{aligned}
+|Z_\varepsilon(n_1)-Z_\varepsilon(n_0)|
+&\ll 1+\Delta n\sqrt{D/N}\\
+&\ll 1+N^{2/5}(\log N)^2N^{-1/3}\\
+&\ll N^{1/15}(\log N)^2.
+\end{aligned}
+\]
+Taking floors adds at most one. The right-spine case is the same calculation after transposition. \(\square\)
+
+### Consequence for the mismatch charge
+
+The two conjugate branch cutoffs \(v_4,v_5\) are precisely these floor values, up to the node's integer offset, which is fixed along a paired source state. Thus their displacement is \(O(N^{1/15}\log^2N)\) on every low-spine state satisfying the certified determinant bound.
+
+The remaining geometric statement is now sharply localized:
+
+> **Mismatch-strip lemma still required.** At the first branch/leaf mismatch on a paired low spine, prove that the symmetric difference between the branch-side polygon-plus-child partition and the leaf-side terminal region is a union of \(O(1)\) row/column strips whose total thickness is
+> \[
+> O(N^{1/15}\log^2N).
+> \]
+
+If this lemma holds, each mismatch is evaluated by \(O(N^{1/15}\log^2N)\) exact row/column polynomial-moment sums, each costing \(\operatorname{polylog}N\). The number of low-spine heads is \(O(P\log(2P))\) by the existing prefix-antichain injection. Hence the total mismatch charge would be
+\[
+O\!\left(PN^{1/15}\operatorname{polylog}N\right)
+=O(N^{4/15}\operatorname{polylog}N)
+\]
+at \(P=N^{1/5}\).
+
+This is an exponent-compatible conditional charge, not yet a proof of the mismatch-strip lemma. The exact common-branch recurrence and the low-spine count are already available; the geometric comparison at the first one-sided branch/leaf state is the remaining local theorem.
+
