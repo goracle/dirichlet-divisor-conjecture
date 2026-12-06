@@ -72,6 +72,7 @@ import DirichletDivisor.Paired.Rectangle
 import DirichletDivisor.Paired.FareyChart
 import DirichletDivisor.Paired.CommonBranch
 import DirichletDivisor.Paired.Mismatch
+import DirichletDivisor.Paired.StepBridge
 
 import DirichletDivisor.Sladkey.Basic
 import DirichletDivisor.Sladkey.Spine
