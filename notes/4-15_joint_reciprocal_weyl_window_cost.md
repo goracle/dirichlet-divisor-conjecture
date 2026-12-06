@@ -465,7 +465,7 @@ Define the threshold function
 \]
 It satisfies
 \[
-\lambda_{3/4}(Bq_0)-\lambda_{1/4}(Aq_0)
+\lambda_{3/4}(B)-\lambda_{1/4}(A)
 \ll 1+\sqrt{q_0}(\sqrt B-\sqrt A)
 \ll 1+H\sqrt{\frac{q_0}{N}}
 \asymp 1+\sqrt C\,(\log N)^2.
@@ -473,12 +473,12 @@ It satisfies
 \]
 Set
 \[
-L=\left\lceil\lambda_{3/4}(Bq_0)\right\rceil,
+L=\left\lceil\lambda_{3/4}(B)\right\rceil,
 \qquad
 K=\left\lfloor\frac{4A}{3}\right\rfloor,
 \qquad
 E=\left\{x\in\mathbb Z:
-\left\lfloor\lambda_{1/4}(Aq_0)\right\rfloor\le x<L
+\left\lfloor\lambda_{1/4}(A)\right\rfloor\le x<L
 \right\}.
 \tag{5.14}
 \]
@@ -492,7 +492,7 @@ The three ranges are now exact.
   c(u)\rho_+\!\left(x-\frac{q_0u}{x}\right)\,du.
   \tag{5.15}
   \]
-  If \(x<\lambda_{1/4}(Aq_0)\), the first cutoff is zero for every \(u\in[A,B]\). Thus all nonzero lower-edge samples are contained in \(E\), a set of \(O(\log^2N)\) integers.
+  If \(x<\lambda_{1/4}(A)\), the first cutoff is zero for every \(u\in[A,B]\). Thus all nonzero lower-edge samples are contained in \(E\), a set of \(O(\log^2N)\) integers.
 
 - If \(L\le x\le K\), both cutoffs in (5.10) are identically one, and
   \[
@@ -860,7 +860,7 @@ Define the threshold function
 \]
 It satisfies
 \[
-\lambda_{3/4}(Bq_0)-\lambda_{1/4}(Aq_0)
+\lambda_{3/4}(B)-\lambda_{1/4}(A)
 \ll 1+\sqrt{q_0}(\sqrt B-\sqrt A)
 \ll 1+H\sqrt{\frac{q_0}{N}}
 \asymp 1+\sqrt C\,(\log N)^2.
@@ -868,12 +868,12 @@ It satisfies
 \]
 Set
 \[
-L=\left\lceil\lambda_{3/4}(Bq_0)\right\rceil,
+L=\left\lceil\lambda_{3/4}(B)\right\rceil,
 \qquad
 K=\left\lfloor\frac{4A}{3}\right\rfloor,
 \qquad
 E=\left\{x\in\mathbb Z:
-\left\lfloor\lambda_{1/4}(Aq_0)\right\rfloor\le x<L
+\left\lfloor\lambda_{1/4}(A)\right\rfloor\le x<L
 \right\}.
 \tag{5.14}
 \]
@@ -887,7 +887,7 @@ The three ranges are now exact.
   c(u)\rho_+\!\left(x-\frac{q_0u}{x}\right)\,du.
   \tag{5.15}
   \]
-  If \(x<\lambda_{1/4}(Aq_0)\), the first cutoff is zero for every \(u\in[A,B]\). Thus all nonzero lower-edge samples are contained in \(E\), a set of \(O(\log^2N)\) integers.
+  If \(x<\lambda_{1/4}(A)\), the first cutoff is zero for every \(u\in[A,B]\). Thus all nonzero lower-edge samples are contained in \(E\), a set of \(O(\log^2N)\) integers.
 
 - If \(L\le x\le K\), both cutoffs in (5.10) are identically one, and
   \[
