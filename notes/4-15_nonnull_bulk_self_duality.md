@@ -246,6 +246,68 @@ Thus there is no asymptotic range in which both standard B-processes are simulta
 This is the key diagnostic:
 
 Within the formal stationary correspondence, the second transform returns the original reciprocal-Weyl phase and weight. It does not create a shorter independent sum; the curvature obstruction above prevents this formal inversion from becoming an algorithmic cycle. Any real speedup has to use cancellation across \(a\), the restricted divisor coefficient, or a different global organization—not merely apply the same B-process again.
+
+### 3.1 The shifted variable \(d=\ell-q_0j\) makes the return map explicit
+
+Write \(\ell=q_0j+d\), \(d\ge1\), and fix \(j\). The square-root phase is
+\[
+\phi_j(d)=2\sqrt{Nj(q_0j+d)}.
+\]
+Its curvature is
+\[
+|\phi_j''(d)|
+=\frac12\sqrt{Nj}(q_0j+d)^{-3/2}
+\le\frac{\sqrt N}{2q_0^{3/2}j}
+=\frac{A_0}{2j},
+\qquad
+A_0:=\frac{\sqrt N}{q_0^{3/2}}=\frac{Y^3}{N}.
+\tag{3.7}
+\]
+So for \(j\gg A_0\), a B-process in \(d\) is low-curvature throughout the half-line. Its stationary equation is
+\[
+\phi_j'(d)=\sqrt{\frac{Nj}{q_0j+d}}=h,
+\qquad
+d_*=j\left(\frac{N}{h^2}-q_0\right),
+\qquad h<Y.
+\tag{3.8}
+\]
+The transformed phase is
+\[
+\phi_j(d_*)-h d_*
+=j\left(\frac Nh+q_0h\right).
+\tag{3.9}
+\]
+The weighted stationary amplitude, including the outer factor \(N^{3/4}j^{-5/4}\), is again
+\[
+\sqrt2\,\frac{h}{j^2}.
+\tag{3.10}
+\]
+Since \(q_0,h,j\) are integers,
+\[
+e\!\left(j\left(\frac Nh+q_0h\right)\right)
+=e(jN/h).
+\tag{3.11}
+\]
+Thus the \(j\gg A_0\) restricted-divisor bulk transforms back to
+\[
+\sum_{h<Y}h\sum_{j\gg A_0}\frac{e(jN/h)}{j^2},
+\tag{3.12}
+\]
+the high-frequency tail of the original Bernoulli Fourier series. This is the same return map as §3, now seen directly in the cone-offset variable \(d\).
+
+The half-line \(d\ge1\) also has an endpoint contribution. The saddle is inside only when \(d_*\ge1\), equivalently
+\[
+h^2\le\frac{N}{q_0+1/j}.
+\]
+Near equality the endpoint term is not negligible. Therefore (3.12) is the interior stationary part, not a complete transform identity.
+
+This calculation gives a precise division of labour:
+- \(j\ll A_0\): the original reciprocal phase in \(y\) is low-curvature and can be B-transformed; the \(d\)-phase is high-curvature.
+- \(j\gg A_0\): the \(d\)-phase is low-curvature and B-transforms back to the high-\(j\) reciprocal-Fourier tail; the original \(y\)-phase is high-curvature.
+- \(j\asymp A_0\): both curvatures are order one, and this is the transition layer.
+
+It confirms that the middle/large-\(a\) range is not removed by exchanging the order of the two one-dimensional B-processes.
+
 ---
 
 ## 4. Why a naive two-dimensional Poisson transform is degenerate
