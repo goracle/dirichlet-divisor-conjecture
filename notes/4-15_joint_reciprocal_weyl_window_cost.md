@@ -143,6 +143,24 @@ A_0X\asymp X^4/N.
 \]
 The remaining gain would have to come from cancellation in the \(m\)-sum with coefficient \(D_{X,A}(m)\), or from a second transform that exploits this short-interval divisor structure. A second B-process without controlling the divisor coefficient merely risks cycling back to another reciprocal sum.
 
+### 2.2 The B-process range and the certified tail range do not meet
+
+There is an additional obstruction in combining this transform with the tail estimate of §3. The low-curvature B-process range is
+\[
+A_0\asymp X^3/N,
+\]
+whereas discarding the remaining \(a\)-tail at fixed absolute precision by (3.3) requires
+\[
+A_{\rm tail}\asymp Y^{3/2+o(1)}.
+\]
+At \(X\asymp Y\asymp N^{2/5}(\log N)^{-2}\),
+\[
+A_0\asymp N^{1/5}(\log N)^{-6},\qquad
+A_{\rm tail}\asymp N^{3/5+o(1)}.
+\]
+So the range \(A_0<a\le A_{\rm tail}\) is not covered by either the small-curvature B-process or the absolute periodic-tail discard. Its treatment needs a separate large-curvature/short-sum argument. In particular, it would be incorrect to describe (2.2) plus (3.3) as a complete truncation of the original reciprocal-Weyl sum: the B-process formula has only been justified through \(A_0\), while the tail estimate only permits discarding frequencies past the much larger \(A_{\rm tail}\).
+
+
 ## 3. How much of the \(a^{-2}\) tail can be discarded?
 
 For
