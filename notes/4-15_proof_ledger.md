@@ -1381,3 +1381,25 @@ The boundary-spine obstruction is now split cleanly:
 - Algorithmically, the sector partition must still be made compatible with the actual low/high recursion frontier. Its transition layers, finite-cell windows, \(\xi=0\) component, and outer boundary terms must be evaluated with a certified total \(N^{4/15+o(1)}\) cost.
 
 **No telescope or end-to-end speedup is proved yet.** The sector partition identity is exact at the integral level, but we have not constructed the required frontier-adapted cutoffs or bounded their dual transition costs. The remaining main theorem is now: construct those cutoffs from the actual pruned Farey tree and prove the resulting window/zero-mode/edge ledger, while retaining the \(m(F)\le P_*\) versus \(m(F)>P_*\) split.
+
+
+### 10.4 Exact \(K_2\) kink/density split
+
+For the compact correction \(c(u)=(N-u)_+-\mathbb E[(X-u)_+]\), \(c''=\delta_N-f_X\). Two integrations by parts in the exact positive-quadrant \(K_0\) transform give, for \(R=j\ell\),
+\[
+\mathcal B_{j,\ell}(c)
+=
+\frac{1}{2\pi^2R}
+\left[
+\int_0^\infty u f_X(u)K_2(4\pi i\sqrt{Ru})\,du
+-NK_2(4\pi i\sqrt{RN})
+\right].
+\]
+The first term is the size-biased Gevrey smoothing density; the second is the point-mass kink. Its leading asymptotic is
+\[
+-\frac{N^{3/4}}{4\sqrt2\,\pi^2R^{5/4}}
+e(-2\sqrt{RN}-1/8).
+\]
+The smoothing term has normalized frequency \(H\sqrt{R/N}=\sqrt{R/P}\), so its Gevrey-2 decay becomes power-saving past \(R/P\gg(\log N)^4\).
+
+This is an exact per-positive-mode decomposition. It does not include \(j\ell=0\) axis terms, and grouping modes by \(R=j\ell\) loses the parent-product label \(m(F)\). It therefore sharpens the high-mode formula but does not yet give the truncated high-\(m(F)\) evaluator.
