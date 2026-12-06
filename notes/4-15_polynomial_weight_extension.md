@@ -1241,7 +1241,31 @@ D(F^\vee)=D(F)=bc,\quad m(F^\vee)=m(F).
 }
 \tag{10.20}
 \]
-So every reduced nonintegral slope below one with numerator at least two is represented by the actual positive-root forest after this involution, and both the dual phase and the low/high cutoff are unchanged. This closes the below-one *interior-slope* coverage issue.
+The involution preserves the arithmetic labels \(D\) and \(m\), and it preserves the stationary phase parameter
+\[
+\lambda_F=g\sqrt{Nbc}.
+\]
+It therefore identifies the *candidate Farey label* with a positive-root node. It does **not** identify the exact Poisson integrals in (10.18). Indeed, the stationary point changes to
+\[
+t_{F^\vee}=\sqrt{\frac{Nc}{b}}=\frac{N}{t_F}.
+\]
+The integral for \(F\) contains \(\omega_A(t_Fz)\), whereas the integral for \(F^\vee\) contains \(\omega_A((N/t_F)z)\). Even after \(z\mapsto z^{-1}\), the latter has amplitude
+\[
+z^{-3}\omega_A\!\left(\frac{N}{t_Fz}\right)
+\left(\widehat\rho\!\left(gz\sqrt{D/P}\right)-1\right),
+\]
+which is not the amplitude
+\[
+z\,\omega_A(t_Fz)
+\left(\widehat\rho\!\left(\frac g z\sqrt{D/P}\right)-1\right)
+\]
+in the original integral. Thus (10.20) is a combinatorial index identification, not a change-of-variables identity for (10.18). It does **not** close the below-one interior-slope coverage problem.
+
+For \(c/b<1\), the actual saddle is \(t_F>\sqrt N\). It can lie on the support of \(\omega_A\) only if
+\[
+\frac cb\ge \frac{N}{(A+1/2)^2}=1-O(N^{-1/2}),
+\]
+using \(A=\lfloor\sqrt{x_+}\rfloor\) and \(H/\sqrt N=o(1)\). Hence only a very narrow family of below-one slopes can be stationary; the rest belong to the nonstationary remainder. This observation narrows the missing estimate, but does not bound the total of that remainder or identify the near-one integrals with the reflected positive-root integrals.
 
 The exceptional reduced slopes below one have \(c=1\), so they are \(1/b\), \(b\ge2\). Their stationary point is
 \[
@@ -1289,8 +1313,51 @@ once this quantity is at least \(2\). In particular,
 \]
 The integer labels are the zero-\(m\) boundary pairs \(B_s\), whose right children are \(\operatorname{rootS}(s-1)\). The full legacy loop emits only the child roots up to \(R_N\asymp N^{1/3}\), but that is a different cutoff from the proposed \(m(F)\le P_*\) forest truncation. We may evaluate the boundary spine directly for \(s\le P_*\), at \(O(P_*)=N^{1/5+o(1)}\) arithmetic operations; for \(s>P_*\), its smooth multiplier is negligible but its algebraic-kink contribution remains a separate high-side obligation. This boundary split is by the mediant height \(D(B_s)=s\), not by \(m(B_s)\), which is identically zero.
 
-**Updated interface.** After reflecting \(0<c/b<1\) with \(c\ge2\), all non-boundary stationary modes are indexed by the actual positive-root Farey forest, with \(D\) and \(m\) preserved. The \(1/b\) modes are nonstationary and need a uniform remainder bound. The root-loop endpoint \(R_N\) describes where the legacy implementation switches to its initial-column region; it does not classify the zero-\(m\) boundary spine. For the proposed hybrid, the boundary split is \(s=P_*\): direct evaluation covers \(s\le P_*\), and all \(s>P_*\) remain in the high-side algebraic-kink sum. This is a genuine extra obligation in the high-side theorem, not a finite endpoint correction.
+**Corrected interface.** Reciprocal transpose gives a bijection of the *combinatorial labels* for nonintegral slopes on the two sides of one, preserving \(D\), \(m\), and the stationary phase value. It does not preserve the saddle location or the cutoff amplitude in (10.18), so it cannot yet be used to replace below-one integrals by positive-root integrals. The \(1/b\) modes are genuinely nonstationary and need a uniform total-remainder bound; the \(c\ge2\) near-one modes still need an exact integral comparison or an independent endpoint estimate. The root-loop endpoint \(R_N\) describes where the legacy implementation switches to its initial-column region; it does not classify the zero-\(m\) boundary spine. For the proposed hybrid, the boundary split is \(s=P_*\): direct evaluation covers \(s\le P_*\), and all \(s>P_*\) remain in the high-side algebraic-kink sum. This is a genuine extra obligation in the high-side theorem, not a finite endpoint correction.
 
+
+### 10.6.1 An exact smooth ratio partition (candidate interface)
+
+There is an exact way to express the root-half symmetry without choosing a one-dimensional cutoff in \(t\). Let \(\psi\in C^\infty(\mathbb R)\) be odd, with \(\psi(u)=-1\) for \(u\le-1\) and \(\psi(u)=1\) for \(u\ge1\), and put
+\[
+\chi_\delta(r)=\frac12\left(1+\psi\!\left(\frac{\log r}{\delta}\right)\right).
+\]
+Then
+\[
+\chi_\delta(r)+\chi_\delta(r^{-1})=1.
+\]
+Since \(c(xy)=c(yx)\), the full correction has the exact identity
+\[
+\boxed{\displaystyle
+\mathcal C=\sum_{x,y\ge1}c(xy)
+=2\sum_{x,y\ge1}c(xy)\chi_\delta(x/y).
+}
+\tag{10.23}
+\]
+This chooses the \(x/y>1\) orientation: \(\chi_\delta(r)=0\) for \(r\le e^{-\delta}\) and \(=1\) for \(r\ge e^\delta\).
+
+The transition lattice points are few. If \(c(xy)\ne0\), then \(x_-<xy<x_+\). If also \(|\log(x/y)|\le\delta\), then, since \(x^2=(x/y)(xy)\),
+\[
+\sqrt{x_-e^{-\delta}}\le x\le\sqrt{x_+e^\delta}.
+\]
+With \(\sqrt{x_\pm}=s\pm L\), their \(x\)-range has length
+\[
+(s+L)e^{\delta/2}-(s-L)e^{-\delta/2}+O(1)
+=O(\sqrt N\,\delta+1+H/\sqrt N).
+\]
+For each such \(x\), the admissible \(y\)-interval has length
+\[
+\frac{x_+-x_-}{x}=O(H/\sqrt N)=O(N^{-1/10})<1
+\]
+for sufficiently large \(N\), so it contains at most one integer. Taking
+\[
+\delta=N^{-7/30}
+\]
+makes this transition contribution directly enumerable in \(O(N^{4/15})\) arithmetic operations.
+
+This exact identity is useful because a two-variable Poisson transform of \(c(xy)\chi_\delta(x/y)\) has its ratio stationary condition at the Fourier slope \(\ell/j=x/y\). Away from the transition, the stationary slopes are on the \(>1\) side and hence have positive-root Farey labels; the \(<1\) side is suppressed by the cutoff. It is a better starting point than claiming that reciprocal-transposed one-dimensional integrals are identical.
+
+**What this does not yet prove.** The two-variable Poisson formula has positive-quadrant boundary terms, and the transition band must be separated from its dual stationary contribution without double-counting. The algebraic kink remains present, including the integer boundary family \(B_s\). The \(O(N^{4/15})\) count above bounds the *original lattice points* in the transition strip; it does not, by itself, bound or remove the corresponding dual-frequency cone. A rigorous two-variable Poisson/ stationary-phase identity with explicit axes, transition, and \(B_s\) terms is still required.
 
 ### 10.7 The integer-boundary stationary sum is a square-divisor exponential sum
 
