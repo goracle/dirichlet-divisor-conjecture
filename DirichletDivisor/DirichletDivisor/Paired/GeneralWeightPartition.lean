@@ -18,7 +18,7 @@ of a node region are partitions of point sets, so they hold for every weight
 variable {R : Type*} [AddCommMonoid R]
 
 /-- `W_F(N)`: the sum of `F ∘ H` over the node region. -/
-def regionSum (F : ℤ → R) (n : ℕ) (N : Node) : R :=
+def nodeWeightSum (F : ℤ → R) (n : ℕ) (N : Node) : R :=
   ∑ p ∈ Node.weightedPointSet n N, F (N.H p.1 p.2)
 
 theorem mem_pointSet (n : ℕ) (N : Node) (u v : ℕ) :
@@ -46,7 +46,7 @@ def branchPoly (N : Node) (u4 v4 v5 : ℕ) : Finset (ℕ × ℕ) :=
       (u4 < p.1 ∧ p.2 ≤ v5 ∧ p.1 + p.2 ≤ u4 + 1 + v5))
 
 /-- **Branch split for any product-only weight.** -/
-theorem regionSum_branch (F : ℤ → R) (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
+theorem nodeWeightSum_branch (F : ℤ → R) (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
     (hv6h : u4 + v4 ≤ N.h) (hu7w : u4 + 1 + v5 ≤ N.w) (hv5h : v5 ≤ N.h)
     (hCover : ∀ u ∈ Finset.Icc (1 : ℕ) N.w, ∀ v ∈ Finset.Icc (1 : ℕ) N.h,
       N.H u v ≤ (n : ℤ) →
@@ -55,10 +55,10 @@ theorem regionSum_branch (F : ℤ → R) (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
       ∀ v ∈ Finset.Icc (1 : ℕ) (u4 + v4 - u), N.H u v ≤ (n : ℤ))
     (hPolyRight : ∀ v ∈ Finset.Icc (1 : ℕ) v5,
       ∀ u ∈ Finset.Icc (u4 + 1) (u4 + 1 + v5 - v), N.H u v ≤ (n : ℤ)) :
-    regionSum F n N =
+    nodeWeightSum F n N =
       (∑ p ∈ branchPoly N u4 v4 v5, F (N.H p.1 p.2)) +
-        regionSum F n (N.child1 u4 (u4 + v4)) +
-        regionSum F n (N.child2 (u4 + 1 + v5) v5) := by
+        nodeWeightSum F n (N.child1 u4 (u4 + v4)) +
+        nodeWeightSum F n (N.child2 (u4 + 1 + v5) v5) := by
   classical
   have h46 : u4 ≤ u4 + v4 := by omega
   have h57 : v5 ≤ u4 + 1 + v5 := by omega
@@ -174,30 +174,30 @@ theorem regionSum_branch (F : ℤ → R) (n : ℕ) (N : Node) (u4 v4 v5 : ℕ)
     simp only [f2, Prod.mk.injEq] at he ⊢
     omega
   have s1 : ∑ q ∈ S1.image f1, F (N.H q.1 q.2) =
-      regionSum F n (N.child1 u4 (u4 + v4)) := by
+      nodeWeightSum F n (N.child1 u4 (u4 + v4)) := by
     rw [Finset.sum_image i1]
     refine Finset.sum_congr rfl (fun p hp => ?_)
     have hb := ((mem_pointSet _ _ p.1 p.2).mp hp).2.1
     rw [hw1] at hb
     rw [child1_H N u4 (u4 + v4) p.1 p.2 hb h46]
   have s2 : ∑ q ∈ S2.image f2, F (N.H q.1 q.2) =
-      regionSum F n (N.child2 (u4 + 1 + v5) v5) := by
+      nodeWeightSum F n (N.child2 (u4 + 1 + v5) v5) := by
     rw [Finset.sum_image i2]
     refine Finset.sum_congr rfl (fun p hp => ?_)
     have hd := ((mem_pointSet _ _ p.1 p.2).mp hp).2.2.2.1
     rw [hh2] at hd
     rw [child2_H N (u4 + 1 + v5) v5 p.1 p.2 hd h57]
   rw [← s1, ← s2]
-  unfold regionSum
+  unfold nodeWeightSum
   rw [hset, Finset.sum_union d2, Finset.sum_union d1]
 
 /-- **Row strip for any product-only weight.** -/
-theorem regionSum_strip1 (F : ℤ → R) (n : ℕ) (N : Node) (hh : 0 < N.h)
+theorem nodeWeightSum_strip1 (F : ℤ → R) (n : ℕ) (N : Node) (hh : 0 < N.h)
     (hstrip : N.H N.w 1 ≤ (n : ℤ))
     (hrow : ∀ u ∈ Finset.Icc (1 : ℕ) N.w, N.H u 1 ≤ (n : ℤ)) :
-    regionSum F n N =
+    nodeWeightSum F n N =
       (∑ u ∈ Finset.Icc (1 : ℕ) N.w, F (N.H u 1)) +
-        regionSum F n (strip1 n N) := by
+        nodeWeightSum F n (strip1 n N) := by
   classical
   have hw1 : (strip1 n N).w = N.w := by
     unfold strip1
@@ -266,7 +266,7 @@ theorem regionSum_strip1 (F : ℤ → R) (n : ℕ) (N : Node) (hh : 0 < N.h)
       ∑ u ∈ Finset.Icc (1 : ℕ) N.w, F (N.H u 1) := by
     refine Finset.sum_image (fun a _ b _ h => ?_)
     exact (Prod.mk.inj h).1
-  have sB : ∑ q ∈ B, F (N.H q.1 q.2) = regionSum F n (strip1 n N) := by
+  have sB : ∑ q ∈ B, F (N.H q.1 q.2) = nodeWeightSum F n (strip1 n N) := by
     have inj : ∀ a ∈ Node.weightedPointSet n (strip1 n N),
         ∀ b ∈ Node.weightedPointSet n (strip1 n N), f a = f b → a = b := by
       rintro ⟨a1, a2⟩ _ ⟨b1, b2⟩ _ h
@@ -275,16 +275,16 @@ theorem regionSum_strip1 (F : ℤ → R) (n : ℕ) (N : Node) (hh : 0 < N.h)
     refine (Finset.sum_image inj).trans (Finset.sum_congr rfl (fun p _ => ?_))
     rw [hH]
   rw [← sA, ← sB]
-  unfold regionSum
+  unfold nodeWeightSum
   rw [hset, Finset.sum_union hd]
 
 /-- **Column strip for any product-only weight.** -/
-theorem regionSum_strip2 (F : ℤ → R) (n : ℕ) (N : Node) (hw : 0 < N.w)
+theorem nodeWeightSum_strip2 (F : ℤ → R) (n : ℕ) (N : Node) (hw : 0 < N.w)
     (hstrip : N.H 1 N.h ≤ (n : ℤ))
     (hcol : ∀ v ∈ Finset.Icc (1 : ℕ) N.h, N.H 1 v ≤ (n : ℤ)) :
-    regionSum F n N =
+    nodeWeightSum F n N =
       (∑ v ∈ Finset.Icc (1 : ℕ) N.h, F (N.H 1 v)) +
-        regionSum F n (strip2 n N) := by
+        nodeWeightSum F n (strip2 n N) := by
   classical
   have hw1 : (strip2 n N).w = N.w - 1 := by
     unfold strip2
@@ -353,7 +353,7 @@ theorem regionSum_strip2 (F : ℤ → R) (n : ℕ) (N : Node) (hw : 0 < N.w)
       ∑ v ∈ Finset.Icc (1 : ℕ) N.h, F (N.H 1 v) := by
     refine Finset.sum_image (fun a _ b _ h => ?_)
     exact (Prod.mk.inj h).2
-  have sB : ∑ q ∈ B, F (N.H q.1 q.2) = regionSum F n (strip2 n N) := by
+  have sB : ∑ q ∈ B, F (N.H q.1 q.2) = nodeWeightSum F n (strip2 n N) := by
     have inj : ∀ a ∈ Node.weightedPointSet n (strip2 n N),
         ∀ b ∈ Node.weightedPointSet n (strip2 n N), f a = f b → a = b := by
       rintro ⟨a1, a2⟩ _ ⟨b1, b2⟩ _ h
@@ -362,7 +362,7 @@ theorem regionSum_strip2 (F : ℤ → R) (n : ℕ) (N : Node) (hw : 0 < N.w)
     refine (Finset.sum_image inj).trans (Finset.sum_congr rfl (fun p _ => ?_))
     rw [hH]
   rw [← sA, ← sB]
-  unfold regionSum
+  unfold nodeWeightSum
   rw [hset, Finset.sum_union hd]
 
 end Paired
