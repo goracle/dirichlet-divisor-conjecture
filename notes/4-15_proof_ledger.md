@@ -1814,3 +1814,32 @@ O\!\left(L^{1-s}(1/2+Cp/L)^{2p}\right)
 for \(s=5/2+O(p)\), \(L\ge A_0\gg p^2\). The integral terms are incomplete gamma functions; the \(\theta=0\) case is elementary. Taking Taylor and Euler--Maclaurin orders \(O(\log N)\) makes the summed approximation error \(O(N^{-B})\) for fixed \(B\), conditional on a certified incomplete-gamma evaluator. This gives a candidate \(N^{1/10+o(1)}\) evaluator for the **sharp-cone angular transition band only**.
 
 The incomplete-primitive remainder, the difference from the actual smooth spatial window, and the interior restricted-divisor bulk remain open. This is not a \(4/15\) theorem.
+
+
+### 10.20 Exact weightedS1 bridge for the restricted-divisor prefix
+
+For
+\[
+J= \left\lfloor\frac{\sqrt{1+4q_0X}-1}{2q_0}\right\rfloor,
+\quad
+\mathcal R_J(X)=\sum_{j\le J}\sum_{k\le X/j}(X-jk),
+\quad
+D_J(X)=\sum_{j\le J}\lfloor X/j\rfloor,
+\]
+one has
+\[
+\mathcal R_J(X+1)-\mathcal R_J(X)=D_J(X),
+\]
+and
+\[
+\operatorname{weightedS1}(X+1,J+1)=\mathcal R_J(X)+D_J(X).
+\]
+Since \(A_{q_0}(X)=D_J(X)-q_0J(J+1)/2\), the correct exact conversion is
+\[
+\boxed{
+A_{q_0}(X)=
+\operatorname{weightedS1}(X+1,J+1)
+-\mathcal R_J(X)-\frac{q_0J(J+1)}2.
+}
+\]
+In particular, the correction is one copy of \(\mathcal R_J\), not two. The two equivalent representations (first difference of \(\mathcal R_J\), or weightedS1 minus \(\mathcal R_J\)) are exact; neither by itself yields a fast oscillatory evaluator for the restricted-divisor sum.
