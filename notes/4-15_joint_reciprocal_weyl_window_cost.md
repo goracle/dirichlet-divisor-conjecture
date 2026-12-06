@@ -1924,3 +1924,101 @@ q\asymp N^{1/3},\qquad s\asymp N^{1/3},
 \]
 which must aggregate the root moments across \(q\), rather than visit each quotient separately. Any claimed \(4/15\) gain has to come from this aggregation or from cancellation between the paired thresholds; it cannot come from the polynomial moment algebra alone.
 
+
+
+
+## 2.11 A restricted Li-table evaluator for finite high-cone sums
+
+There is a nontrivial improvement available if the high-cone point-kink sum can be truncated. It comes from the ratio restriction itself, not from the generic divisor-table bound.
+
+Consider a finitely truncated shell sum
+\[
+\mathcal K_{q_0}(R)
+=\sum_{\substack{j\ge1,\ \ell>q_0j\\j\ell\le R}}
+(j\ell)^{-5/4}A(j\ell)e(2\sqrt{Nj\ell}),
+\tag{2.52}
+\]
+where \(A\) is analytic on the block Bernstein ellipses and has polylogarithmic growth there. Factor row-wise with \(a=j\), \(b=\ell\). The Li block \(b=B+Kt\) now starts at \(B\ge q_0a+1\), instead of \(B\ge a\). Its admissibility conditions
+\[
+a\le B,\quad a(B+K-1)\le R,\quad 8K\le B,\quad
+2^{20}NaK^{10}\le B^9
+\tag{2.53}
+\]
+are therefore easier at the lower endpoint; the block moment table is unchanged.
+
+More importantly, Li's fourth Taylor coefficient for the square-root phase is
+\[
+\alpha_4
+=-\frac5{64}\sqrt{N}(aB)^{-3/2}(a/B)^2K^4.
+\]
+On this cone \(B\ge q_0a\), so
+\[
+\boxed{\displaystyle
+|\alpha_4|
+\ll \sqrt N\,X^{-3/2}q_0^{-2}K^4
+\qquad (X\le aB<2X).
+}
+\tag{2.54}
+\]
+Thus the fourth-coordinate residue count in a shell is
+\[
+O\!\left(1+C_{X,q_0}K^4\right),
+\qquad
+C_{X,q_0}:=\min(1,\sqrt N\,X^{-3/2}q_0^{-2}),
+\]
+instead of \(O(1+\min(1,\sqrt N X^{-3/2})K^4)\).
+
+For the high-boundary choice
+\[
+q_0\asymp N^{1/5}(\log N)^4,
+\qquad X\ge q_0,
+\]
+we have
+\[
+C_{X,q_0}X^{4/7}
+\le \sqrt N\,q_0^{-2}X^{-13/14}
+\le \sqrt N\,q_0^{-41/14}
+=N^{-3/35+o(1)}<1.
+\tag{2.55}
+\]
+Consequently, at the natural table/query balance \(K\asymp X^{1/7}\), the restricted fourth-coordinate table is dominated by its \(K^6\) part:
+\[
+K^6+C_{X,q_0}K^{10}=O(X^{6/7+o(1)}).
+\]
+The number of row blocks in a shell is at most
+\[
+O\!\left(\frac{X\log(2X/q_0)}K+\sqrt X\log X\right),
+\]
+because \(j\le\sqrt{X/q_0}\) and the row starts at \(q_0j+1\). Taking \(K\asymp X^{1/7}\) makes the table and block terms \(X^{6/7+o(1)}\). The curvature condition (2.53) also holds at this scale: the worst product shell is \(X=q_0\), where \(N K^{10}\le q_0^9\) follows from \(q_0^{53/7}\ge N\), valid for \(q_0=N^{1/5+o(1)}\). Hence, for a finite cutoff \(R\ge q_0\),
+\[
+\boxed{\displaystyle
+\mathcal K_{q_0}(R)
+\text{ is evaluable in }R^{6/7+o(1)}
+\text{ table/query work}
+}
+\tag{2.56}
+\]
+up to the standard polylogarithmic precision and shell overhead. At \(R=q_0\operatorname{polylog}N\), this is \(N^{6/35+o(1)}\), below \(N^{4/15}\).
+
+### The truncation obstruction survives
+
+The actual point-kink term is not finitely supported. Its coefficient is
+\[
+N^{3/4}(j\ell)^{-5/4}e(-2\sqrt{Nj\ell}-1/8),
+\qquad \ell>q_0j.
+\]
+The absolute tail estimate already established in §10.16 is
+\[
+\sum_{\substack{j\ell>R\\\ell>q_0j}}
+N^{3/4}(j\ell)^{-5/4}
+\ll
+N^{3/4}R^{-1/4}
+\left(1+\log\frac R{q_0}\right).
+\tag{2.57}
+\]
+At \(R=q_0\operatorname{polylog}N=N^{1/5+o(1)}\), this is \(N^{7/10+o(1)}\), not \(o(1)\). To make this *absolute* tail less than one requires \(R\ge N^{3-o(1)}\), at which point (2.56) is useless.
+
+This is not a lower bound on the true oscillatory tail. It says exactly that the finite Li-table evaluator cannot be combined with the existing absolute tail estimate. The ratio restriction makes the finite part much cheaper, but does not by itself control the infinite point-mass tail. The smooth-density \(K_2\) term does have Gevrey suppression above \(R/q_0\gg(\log N)^4\); it is the point mass \(-N K_2(4\pi i\sqrt{Nj\ell})\) that remains.
+
+**New conditional target.** It would suffice to prove a *bulk tail transformation* for the point-mass restricted sum beyond \(R_0=q_0(\log N)^{O(1)}\), reducing it to explicit coarea/null-axis terms plus an \(O(N^{-B})\) remainder, or to another sum with total \(N^{4/15+o(1)}\) cost. If such a transformation exists, the finite high-cone remainder is already within budget by (2.56). The required new theorem is therefore more sharply isolated: not a faster finite table, but an analytic evaluation of the infinite restricted K2 tail.
+
