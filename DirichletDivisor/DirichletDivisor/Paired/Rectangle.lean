@@ -231,7 +231,6 @@ theorem regionSum_rectangle_sdiff_eq_four
   rw [regionSum_union_of_disjoint coord ((L ∪ R) ∪ B) T r P hLRTB]
   rw [regionSum_union_of_disjoint coord (L ∪ R) B r P hLRB]
   rw [regionSum_union_of_disjoint coord L R r P hLR]
-  simp [L, R, B, T]
 
 /-- The paired cumulative-region difference in one common Farey chart.
 Each one-sided rectangle difference is already expanded into its four
