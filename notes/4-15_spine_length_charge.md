@@ -445,16 +445,21 @@ P_-(k)\quad\text{on }(x_-,\bar x],
 \qquad
 P_+(k)\quad\text{on }(\bar x,x_+).
 \]
-Each band sum is a difference of two cumulative polynomial-weighted sums. For example,
+For exact integer cutoffs put
 \[
-\sum_{x_-<xy\le\bar x}P_-(xy)
-=\mathcal W_{P_-}(\bar x)-\mathcal W_{P_-}(x_-),
+a_- = \lfloor x_-\rfloor,\qquad m_0=\lfloor\bar x\rfloor,
+\qquad b_+=\lceil x_+\rceil-1.
+\]
+Then the two disjoint integer bands are \(a_-<xy\le m_0\) and \(m_0<xy\le b_+\). Each band sum is a difference of two cumulative polynomial-weighted sums. Explicitly,
+\[
+\sum_{a_-<xy\le m_0}P_-(xy)
+=\mathcal W_{P_-}(m_0)-\mathcal W_{P_-}(a_-),
 \]
 where
 \[
 \mathcal W_P(r)=\sum_{x,y\ge1,\ xy\le r}P(xy).
 \]
-The other half is analogous. With integerized cutoffs and half-open conventions, this requires at most four cumulative threshold evaluations.
+The upper half is \(\mathcal W_{P_+}(b_+)-\mathcal W_{P_+}(m_0)\). Thus exactly four cumulative threshold evaluations suffice.
 
 For each threshold \(r\), run the **same deterministic low-\(m\) truncation independently**:
 
