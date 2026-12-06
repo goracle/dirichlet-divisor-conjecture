@@ -1841,3 +1841,86 @@ at \(P=N^{1/5}\).
 
 This is an exponent-compatible conditional charge, not yet a proof of the mismatch-strip lemma. The exact common-branch recurrence and the low-spine count are already available; the geometric comparison at the first one-sided branch/leaf state is the remaining local theorem.
 
+
+
+## 2.10 Euclidean root coordinates and the residual \(1/3\) barrier
+
+The weighted prefix moments also admit an exact decomposition into the repository's root Farey cones. This gives a second way to aggregate the near-resonant pairs, now by Euclidean quotient rather than by the small product defect.
+
+Assume \(X_->4S^2\), so every pair in the band
+\[
+S\le s<2S,\qquad X_-\le rs\le X_+,\qquad r,s\ge1
+\]
+has \(r>s\). Write
+\[
+q=\left\lfloor\frac rs\right\rfloor,\qquad
+m=r-qs,\qquad n=s-m.
+\]
+Then \(0\le m<s\), \(n\ge1\), and
+\[
+s=m+n,\qquad
+r=(q+1)m+qn.
+\]
+Consequently
+\[
+\boxed{\displaystyle
+rs=((q+1)m+qn)(m+n)
+=q(m+n)^2+m(m+n).
+}
+\tag{2.48}
+\]
+This is exactly the root Farey product form for
+\[
+F_q=((q+1,1),(q,1)).
+\]
+The Euclidean half-open convention \(0\le m<s\) assigns each pair to a unique root quotient \(q\); the boundary \(m=0\) is retained explicitly.
+
+The quotient range is small compared with the number of factor pairs:
+\[
+\boxed{\displaystyle
+\max\!\left(1,\left\lfloor\frac{X_-}{4S^2}\right\rfloor-1\right)
+\le q\le
+\left\lfloor\frac{X_+}{S^2}\right\rfloor.
+}
+\tag{2.49}
+\]
+Thus there are \(O(X/S^2)\) root quotients. A coordinate weight becomes
+\[
+s^i r^j=(m+n)^i\big((q+1)m+qn\big)^j,
+\tag{2.50}
+\]
+a polynomial of degree \(i+j\) on that root cone. The product-band and factor-window constraints become, respectively,
+\[
+X_-\le q(m+n)^2+m(m+n)\le X_+,
+\qquad
+S\le m+n<2S.
+\]
+This is precisely the kind of polynomially weighted root-cell band for which the existing root row/column formulas and generalized moments were designed.
+
+There are now two natural ways to process one dyadic factor block:
+
+- scan its \(S\) possible smaller factors \(s\), evaluating the unique possible nearby multiple \(r\);
+- sweep the \(O(X/S^2)\) Euclidean root quotients \(q\), evaluating the product-band moment in each root chart.
+
+If the per-root clipped band moment can be evaluated in \(\operatorname{polylog}N\) work, the optimistic term count is
+\[
+\boxed{\displaystyle
+C_{\rm root}(S)
+\lesssim \min\left(S,\frac{X}{S^2}\right)N^{o(1)}.
+}
+\tag{2.51}
+\]
+For the largest block \(S\asymp N^{2/5}\), the quotient sweep costs \(N^{1/5+o(1)}\), which is comfortably below \(N^{4/15}\). But the two terms balance at
+\[
+S=X^{1/3},\qquad C_{\rm root}(S)=X^{1/3}.
+\]
+Thus the quotient sweep independently recovers the classical \(1/3\) barrier: it compresses the largest-factor blocks but does not solve the critical \(S\asymp N^{1/3}\) block. At that scale the first B-process also has order-one curvature for the smallest radial frequency, so neither direct factor scanning nor quotient enumeration is enough.
+
+The exact root-coordinate identity (2.48) is useful because it puts the weighted \(H_{i,j}\) queries inside the existing Farey recursion, and the root stability estimate controls the displacement of nearby product thresholds. But (2.51) is only a candidate term-count model: the per-root clipped band moment and its shared recursion have to be proved. In particular, the number of root quotients alone does not show that a product-band contribution in one root can be evaluated in polylogarithmic work.
+
+**Current bottleneck after this change of coordinates.** The target is now a bulk evaluator for the critical quotient range
+\[
+q\asymp N^{1/3},\qquad s\asymp N^{1/3},
+\]
+which must aggregate the root moments across \(q\), rather than visit each quotient separately. Any claimed \(4/15\) gain has to come from this aggregation or from cancellation between the paired thresholds; it cannot come from the polynomial moment algebra alone.
+
