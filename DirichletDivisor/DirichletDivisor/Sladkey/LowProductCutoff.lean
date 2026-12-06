@@ -1,0 +1,143 @@
+import DirichletDivisor.Sladkey.Chain
+import DirichletDivisor.Sladkey.Recursion
+
+set_option linter.style.whitespace false
+
+/-!
+# The low-smaller-product part is an ancestor-closed source forest
+
+For a Farey node F, write m(F) = min(F.p,F.q) and M(F) = max(F.p,F.q).
+The smaller product never decreases along a child edge.  Consequently,
+the nodes with m(F) ≤ P form an ancestor-closed subtree of the original
+Stern--Brocot/Farey source tree.
+
+At a node with m(F) ≤ P < M(F), exactly one child remains below the
+cutoff: the child preserving the smaller product.  This is the local
+cutoff rule needed when restricting each cumulative source recursion
+independently.  It is not a cardinality estimate for the first-high
+boundary; the latter can be large along a persistent spine.
+-/
+
+namespace DirichletDivisor
+namespace Sladkey
+
+namespace Farey
+
+/-- The smaller product is nondecreasing under a left-child step. -/
+theorem m_le_leftChild (F : Farey) : F.m ≤ F.leftChild.m := by
+  by_cases hpq : F.p ≤ F.q
+  · rw [F.leftChild_m hpq]
+  · exact (F.leftChild_m_gt (by omega)).le
+
+/-- The smaller product is nondecreasing under a right-child step. -/
+theorem m_le_rightChild (F : Farey) : F.m ≤ F.rightChild.m := by
+  by_cases hqp : F.q ≤ F.p
+  · rw [F.rightChild_m hqp]
+  · exact (F.rightChild_m_gt (by omega)).le
+
+/-- Either Farey child has smaller product at least that of its parent. -/
+theorem m_le_child (F : Farey) (b : Bool) :
+    F.m ≤ (F.child b).m := by
+  cases b
+  · simpa [child] using F.m_le_leftChild
+  · simpa [child] using F.m_le_rightChild
+
+/-- The smaller product is nondecreasing along every finite Farey path. -/
+theorem m_le_walk : ∀ (l : List Bool) (F : Farey),
+    F.m ≤ (F.walk l).m := by
+  intro l
+  induction l with
+  | nil =>
+      intro F
+      simp [walk]
+  | cons b l ih =>
+      intro F
+      rw [walk_cons]
+      exact (m_le_child F b).trans (ih (F.child b))
+
+/-- The smaller product of a left child is exactly the parent's left product. -/
+theorem leftChild_m_eq_p (F : Farey) :
+    F.leftChild.m = F.p := by
+  change min F.p F.D = F.p
+  exact min_eq_left F.p_lt_D.le
+
+/-- The smaller product of a right child is exactly the parent's right product. -/
+theorem rightChild_m_eq_q (F : Farey) :
+    F.rightChild.m = F.q := by
+  change min F.D F.q = F.q
+  exact min_eq_right F.q_lt_D.le
+
+/--
+At a node with m(F) ≤ P < M(F), precisely one child remains in the
+low-product region.  Its direction is the unique child preserving m(F).
+-/
+theorem lowProductCutoff_children
+    (F : Farey) (P : ℕ)
+    (hLow : F.m ≤ P) (hHigh : P < F.M) :
+    (F.p ≤ F.q ∧ F.leftChild.m ≤ P ∧ P < F.rightChild.m) ∨
+      (F.q < F.p ∧ F.rightChild.m ≤ P ∧ P < F.leftChild.m) := by
+  by_cases hpq : F.p ≤ F.q
+  · have hM : F.M = F.q := by
+      simp [M, max_eq_right hpq]
+    have hqHigh : P < F.q := by
+      simpa [hM] using hHigh
+    have hleft : F.leftChild.m ≤ P := by
+      rw [F.leftChild_m hpq]
+      exact hLow
+    have hright : P < F.rightChild.m := by
+      rw [F.rightChild_m_eq_q]
+      exact hqHigh
+    exact Or.inl ⟨hpq, hleft, hright⟩
+  · have hqp : F.q < F.p := by omega
+    have hM : F.M = F.p := by
+      simp [M, max_eq_left hqp.le]
+    have hpHigh : P < F.p := by
+      simpa [hM] using hHigh
+    have hright : F.rightChild.m ≤ P := by
+      rw [F.rightChild_m (le_of_lt hqp)]
+      exact hLow
+    have hleft : P < F.leftChild.m := by
+      rw [F.leftChild_m_eq_p]
+      exact hpHigh
+    exact Or.inr ⟨hqp, hright, hleft⟩
+
+end Farey
+
+/-- A path belongs to the low-product source forest at cutoff P. -/
+def lowProductPath (P : ℕ) (x : ℕ × List Bool) : Prop :=
+  (nodeF x).m ≤ P
+
+/--
+The low-product source forest is ancestor-closed: if a path endpoint is
+below the cutoff, then every prefix of that path is below the cutoff.
+-/
+theorem lowProductPath_prefix_closed
+    (P s : ℕ) (prefix suffix : List Bool)
+    (h : lowProductPath P (s, prefix ++ suffix)) :
+    lowProductPath P (s, prefix) := by
+  change (nodeF (s, prefix ++ suffix)).m ≤ P at h
+  change (nodeF (s, prefix)).m ≤ P
+  exact (nodeF_mono_append s prefix suffix).trans h
+
+/--
+For an actual branch of the source recursion, if its parent lies below P
+but its larger Farey product exceeds P, exactly one actual child lies
+below P.  This transfers the Farey cutoff rule to the recursion tree.
+-/
+theorem step_branch_cutoff_children
+    (n C P : ℕ) (N L R : Node) (w : ℕ)
+    (hstep : step n C N = .branch w L R)
+    (hLow : N.F.m ≤ P) (hHigh : P < N.F.M) :
+    (N.F.p ≤ N.F.q ∧ L.F.m ≤ P ∧ P < R.F.m) ∨
+      (N.F.q < N.F.p ∧ R.F.m ≤ P ∧ P < L.F.m) := by
+  obtain ⟨hL, hR⟩ := step_branch_F n C N L R w hstep
+  rcases N.F.lowProductCutoff_children P hLow hHigh with hcase | hcase
+  · rcases hcase with ⟨hpq, hLlow, hRhigh⟩
+    exact Or.inl ⟨hpq, by simpa only [hL] using hLlow,
+      by simpa only [hR] using hRhigh⟩
+  · rcases hcase with ⟨hqp, hRlow, hLhigh⟩
+    exact Or.inr ⟨hqp, by simpa only [hR] using hRlow,
+      by simpa only [hL] using hLhigh⟩
+
+end Sladkey
+end DirichletDivisor
