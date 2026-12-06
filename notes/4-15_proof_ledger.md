@@ -1746,7 +1746,7 @@ The absolute kink tail above \(m>R_0\) is
 O\!\left(N^{3/4}R_0^{-1/4}
 (1+\log(R_0/q_0))\right);
 \]
-hence the Gevrey smoothing cutoff cannot truncate the kink. A second B-process in \(\ell\), applied to phase \(2\sqrt{Naj}\), has saddle \(\ell_*=aN/h^2\) and amplitude \(\sqrt2\,h/a^2\); it reconstructs the original \(h\le\sqrt{N/q_0}\) reciprocal-Weyl sum. The transform is self-dual.
+hence the Gevrey smoothing cutoff cannot truncate the kink. A second B-process in \(\ell\), applied to phase \(2\sqrt{Nak}\), has saddle \(k_*=aN/h^2\) and, after the outer coefficient, amplitude \(\sqrt2\,h/a^2\). It formally reconstructs the original reciprocal-Weyl term, but is valid only while \(h^3/(aN)\ll1\). Covering the full \(h\le\sqrt{N/q_0}\) range requires \(a\gtrsim N^{1/2}q_0^{-3/2}=Y^3/N\). Thus the second transform is an inverse only in the common low-curvature region; it does not resolve the complementary high-curvature range.
 
 A two-variable Poisson phase \(2\sqrt{Nak}-ra-sk\) has stationary set iff \(rs=N\), \(k/a=r/s\), but its Hessian determinant is zero. The high-cone exact rays correspond to divisors \(s\mid N\), \(s\le\sqrt{N/q_0}\). Non-divisor pairs with \(|N-rs|\le s/2\) are still near-resonant, so the exact divisor rays do not exhaust the dual. Boundary terms and the rank-one clean stationary set remain.
 
