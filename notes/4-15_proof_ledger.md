@@ -1526,3 +1526,49 @@ Equivalently, the remaining kink term is
 -\frac1{2\pi^2}\sum_{a\ge1}\frac{\operatorname{Re}W_a(N;Y)}{a^2}.
 \]
 This is an exact truncated first-Riesz/reciprocal-Weyl object. The boundary problem has therefore been reduced to the same partial Riesz evaluator as the initial strip; there is no independent integer-boundary Bessel family left. The cutoff \(Y=N^{2/5-o(1)}\) is still too long for direct evaluation, so this does not yet yield \(N^{4/15+o(1)}\).
+
+
+### 10.10 Exact finite product-band Poisson window
+
+The smooth node window of section 14 can be multiplied by a second smooth integer-exact cutoff in \(Q_F^+(m,n)\). For real support endpoints \(x_-<x_+\), let \(A=\lfloor x_-\rfloor+1\), \(B=\lceil x_+\rceil-1\), and put
+\[
+W_{N;A,B}(m,n)=W_N(m,n)\rho_{A,B}(Q_F^+(m,n)).
+\]
+At integer \((m,n)\), this is exactly the indicator of: positive cone coordinates, the finite Lean node rectangle, and the product support band. Hence for any polynomial \(P\), the finite clipped cell sum is exactly
+\[
+\sum_{r,s\in\mathbb Z}\int_{\mathbb R^2}
+W_{N;A,B}(m,n)P(Q_F^+(m,n))e(-rm-sn)\,dm\,dn.
+\]
+This is ordinary two-dimensional Poisson summation for a compactly supported \(C^\infty\) function. No half-open convention is left at the rectangle or product endpoints. The full-plane Fresnel transform gives the interior kernel away from zero frequency; the finite-window convolution, \(\xi=0\) component and total high-frequency edge-tail cost remain open.
+
+### 10.11 The high integer boundary is a truncated first Riesz mean
+
+For the boundary tail \(B_{Q+2}\), set \(q=Q+1\) and \(Y=\lfloor\sqrt{x_-/q}\rfloor\). Its compact correction is exactly
+\[
+\sum_{x/y>q}c(xy)
+=
+\mathcal S_Y(c)+T_{\rm tr},
+\]
+where \(\mathcal S_Y(c)=\sum_{y\le Y}\sum_{x\ge1}c(xy)\) and the transition row \(T_{\rm tr}\) has \(O(\log^2N)\) summands, retained exactly. The row count follows from
+\[
+\sqrt{x_+/q}-\sqrt{x_-/q}\ll H/\sqrt{Nq}\asymp N^{-1/5}(\log N)^{-2}<1.
+\]
+
+Poisson summation in \(x\), using \(c''=\delta_N-f_X\), yields
+\[
+\mathcal S_Y(c)
+=
+-\frac{\operatorname{Var}(X)}2\mathcal H_Y
++\frac12\sum_{y\le Y}y\,\mathbb E B_2(\{X/y\})
+-\frac12\sum_{y\le Y}y\,B_2(\{N/y\}).
+\]
+The smooth-density Bernoulli term is \(O(N^{-B_0})\) for any fixed \(B_0\) because \(H/Y\asymp\sqrt C\log^2N\) and the density is uniformly Gevrey-2. The exact Bernoulli identity then gives
+\[
+\mathcal S_Y(c)
+=
+\mathcal R_Y(N)
+-\frac{N^2+\operatorname{Var}(X)}2\mathcal H_Y
++\frac{NY}{2}-\frac{Y(Y+1)}{24}
++O(N^{-B_0}),
+\]
+where \(\mathcal R_Y(N)=\sum_{y\le Y}\sum_{x\le N/y}(N-xy)\). Thus the high integer boundary is the truncated first Riesz mean at \(Y\asymp H/\log^2N=N^{2/5-o(1)}\), plus an explicit transition row and elementary terms. This is a precise reduction, not a complexity improvement; direct evaluation is still too expensive, and the truncated Bernoulli/reciprocal-Weyl sum needs genuine cancellation or a joint fast evaluator.
