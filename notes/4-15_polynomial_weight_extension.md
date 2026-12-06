@@ -396,3 +396,185 @@ The current compact-bump Voronoï tail theorem proves none of these three statem
 
 **Consequence for the \(4/15\) roadmap.** The branch-spine theorem in the companion spine-length note is a valid conditional bound for the low-\(m\) forest, and the polynomial-moment extension evaluates its cell contributions efficiently. The remaining central theorem must partition the *correction itself* into that low forest and a separately evaluated high-\(m\) residual. It is not enough to cite the retained-index bound for the smoothed Riesz mean.
 
+
+
+## 8. Exact Fourier decomposition of the compact-bump correction
+
+This section gives an independent Fourier description of the actual compact correction. It is useful because it separates the smooth dual modes from the algebraic kink term exactly; no Gaussian replacement is involved.
+
+Let
+\[
+X(u)=(s+Lu)^2,\qquad
+\bar x=\int_{-1}^1\eta(u)X(u)\,du,
+\]
+and let \(f_X\) be the probability density of \(X(u)\) under \(\eta(u)\,du\). In normalized coordinates
+\[
+Z(u)=\frac{X(u)-N}{H},\qquad
+\rho(z)=\frac{\eta(U(z))}{Z'(U(z))},
+\]
+we have
+\[
+f_X(k)=\frac1H\rho\!\left(\frac{k-N}{H}\right),
+\qquad
+\widehat{f_X}(\xi)=e^{-2\pi i\xi N}\widehat\rho(H\xi).
+\tag{8.1}
+\]
+The density \(\rho\) is compactly supported and uniformly Gevrey-2 by §4, so
+\[
+|\widehat\rho(\xi)|\leq C_0e^{-c_0\sqrt{|\xi|}}
+\tag{8.2}
+\]
+for absolute positive constants.
+
+### 8.1 Distributional second derivative and exact transform
+
+Recall
+\[
+c(k)=(\bar x-k)_+-\int f_X(t)(t-k)_+\,dt.
+\]
+As a distribution in \(k\),
+\[
+\boxed{c''=\delta_{\bar x}-f_X.}
+\tag{8.3}
+\]
+The sign is worth recording: \(k\mapsto(a-k)_+\) has second derivative \(+\delta_a\).
+
+Using \(\widehat g(\xi)=\int_{\mathbb R}g(k)e^{-2\pi i\xi k}\,dk\), (8.3) gives, for \(\xi\ne0\),
+\[
+\boxed{
+\widehat c(\xi)=
+\frac{e^{-2\pi i\xi N}\widehat\rho(H\xi)
+      -e^{-2\pi i\xi\bar x}}{4\pi^2\xi^2}.
+}
+\tag{8.4}
+\]
+Both terms in the numerator equal \(1\) at \(\xi=0\), and their first derivatives also agree because \(\bar x=\mathbb E X\). Thus the combined expression has a removable singularity at zero. Separately, neither quotient in (8.4) is integrable at the origin; the two pieces must remain combined there.
+
+The value at zero is explicit. Since \(c\) is compactly supported, pairing (8.3) with \(k^2\) and integrating by parts twice gives
+\[
+2\int_{\mathbb R}c(k)\,dk
+=\bar x^2-\mathbb E[X^2]
+=-\operatorname{Var}(X).
+\]
+Hence
+\[
+\boxed{\widehat c(0)=-\frac12\operatorname{Var}(X).}
+\tag{8.5}
+\]
+Writing \(\mu_2=\int u^2\eta(u)\,du\) and \(\mu_4=\int u^4\eta(u)\,du\), evenness of \(\eta\) gives
+\[
+\boxed{
+\operatorname{Var}(X)
+=4s^2L^2\mu_2+L^4(\mu_4-\mu_2^2).
+}
+\tag{8.6}
+\]
+In particular, the zero mode is of order \(H^2\) when \(L=H/(4\sqrt N)\) and \(s\asymp\sqrt N\).
+
+### 8.2 Complete-line Poisson formula
+
+For every positive integer \(x\), \(c(xy)=0\) when \(y\le0\), since the support of \(c\) lies at positive \(k\). Poisson summation therefore gives
+\[
+\sum_{y\ge1}c(xy)
+=\sum_{y\in\mathbb Z}c(xy)
+=\frac1x\sum_{j\in\mathbb Z}\widehat c(j/x).
+\]
+Substituting (8.4)-(8.5) yields the exact formula
+\[
+\boxed{\begin{aligned}
+\sum_{y\ge1}c(xy)
+={}&-\frac{\operatorname{Var}(X)}{2x}\\
+&+\frac{x}{4\pi^2}
+\sum_{j\ne0}\frac{
+e(-jN/x)\widehat\rho(Hj/x)
+-e(-j\bar x/x)}
+{j^2},
+\end{aligned}}
+\tag{8.7}
+\]
+where \(e(t)=e^{2\pi it}\). The series is absolutely convergent for each fixed \(x\), since its coefficients are \(O(j^{-2})\).
+
+The two nonzero-frequency pieces have sharply different behavior:
+
+- The smooth-density term has the Gevrey factor \(\widehat\rho(Hj/x)\).
+- The kink term has no decay beyond \(j^{-2}\). Its sum is exactly Bernoulli:
+  \[
+  -\frac{x}{4\pi^2}\sum_{j\ne0}\frac{e(-j\bar x/x)}{j^2}
+  =-\frac{x}{2}B_2(\{\bar x/x\}).
+  \tag{8.8}
+  \]
+
+Thus the algebraic term is not an error term and cannot be discarded.
+
+### 8.3 Exact root-half identity for the algebraic term
+
+For real \(v\ge0\), define
+\[
+\mathcal R_A(v)=
+\sum_{x=1}^{A}\sum_{1\le y\le\lfloor v/x\rfloor}(v-xy),
+\qquad
+H_A=\sum_{x=1}^{A}\frac1x.
+\]
+Writing \(q_x=\lfloor v/x\rfloor\) and \(r_x=v-q_xx\), direct expansion of
+\(xB_2(r_x/x)\) gives
+\[
+\boxed{
+\sum_{x=1}^{A}xB_2(\{v/x\})
+=v^2H_A-vA+\frac{A(A+1)}{12}-2\mathcal R_A(v).
+}
+\tag{8.9}
+\]
+No integrality assumption on \(v\) is needed. Consequently, after the root-half reflection, the algebraic part (8.8) is precisely a partial first Riesz mean plus explicit harmonic/polynomial terms. This is the same structural obstruction seen in the Gaussian calculation: the kink carries the root-half Riesz contribution.
+
+### 8.4 Stationary-frequency count for the smooth piece
+
+Set
+\[
+A=\lfloor\sqrt{x_+}\rfloor,\qquad x_+=(s+L)^2,\quad x_-=(s-L)^2.
+\]
+In the target regime \(H=\lfloor N^{2/5}\rfloor\), \(x_+-x_-=4sL\asymp H\) while \(A\asymp\sqrt N\). Hence \(A\ge x_+-x_-\) for all sufficiently large \(N\), and
+\[
+A(A-1)\le A^2-A\le x_+-A\le x_-.
+\]
+Every point in the square \(1\le x,y\le A\), except possibly \((A,A)\), has product at most \(x_-\) and therefore contributes zero. Product symmetry gives the exact reduction
+\[
+\boxed{
+\mathcal C
+=2\sum_{x=1}^{A}\sum_{y\ge1}c(xy)-c(A^2).
+}
+\tag{8.10}
+\]
+
+Consider only the smooth-density term in (8.7). On a dyadic block \(X\le x<2X\), (8.2) allows the truncation
+\[
+1\le |j|\le K_X,\qquad
+K_X\ll \frac{X}{H}(\log N)^2,
+\tag{8.11}
+\]
+with an arbitrarily strong fixed-power tail after increasing the absolute constant. Its phase in \(x\) is \(e(-jN/x)\). After a B-process, the stationary dual integers lie in an interval of length
+\[
+O\!\left(1+\frac{|j|N}{X^2}\right).
+\]
+Summing this count over the retained \(j\)'s gives
+\[
+\begin{aligned}
+\sum_{1\le |j|\le K_X}
+O\!\left(1+\frac{|j|N}{X^2}\right)
+&\ll K_X+\frac{N}{X^2}K_X^2\\
+&\ll \frac{X}{H}(\log N)^2
++\frac{N}{H^2}(\log N)^4.
+\end{aligned}
+\tag{8.12}
+\]
+Since \(X\le A\ll\sqrt N\), the first term is at most
+\(N^{1/10}\operatorname{polylog}N\), while the second is
+\(N^{1/5}\operatorname{polylog}N\). Summing over \(O(\log N)\) dyadic blocks, the **stationary-frequency count** is
+\[
+\boxed{N^{1/5}\operatorname{polylog}N.}
+\tag{8.13}
+\]
+
+This is a promising high-side count for the smooth part of the compact-correction Poisson transform. It is not yet a B-process complexity theorem: endpoint terms, nonstationary integrals, certified evaluation of the amplitudes involving \(\widehat\rho\), and bit complexity still need bounds.
+
+Most importantly, (8.9) shows exactly what remains outside that smooth dual count: the algebraic part is the root-half first Riesz mean. The low-side Sladkey recursion must account for this contribution, or a further exact identity must split its high-\(m(F)\) portion into the dual transform. The mode count (8.13) alone does not establish that correspondence.
+
