@@ -200,6 +200,30 @@ The second term is supported on the constant number of thin strips just describe
 
 ---
 
+
+
+### 3.1 The chosen paired thresholds contain the compact-correction support
+
+For the parameter choice in the compact-bump note,
+\[
+L=\frac{H}{4\sqrt N},\qquad s^2=N-L^2\sigma,\qquad 0\le\sigma\le1,
+\]
+we have
+\[
+x_-=(s-L)^2=N-2sL+L^2(1-\sigma),
+\qquad
+x_+=(s+L)^2=N+2sL+L^2(1-\sigma).
+\]
+Since \(s\le\sqrt N\), \(2sL\le H/2\), and
+\[
+L^2(1-\sigma)\le \frac{H^2}{16N}<\frac H2+1,
+\]
+the support satisfies
+\[
+N-H<x_-<x_+<N+H+1=n_1
+\]
+for all sufficiently large \(N\). Thus \(c_{s,L}(xy)\) is supported entirely inside the paired integer band \(n_0<xy\le n_1\) used above. The broader band is deliberate; its width is still \(O(N^{2/5})\), so none of the displacement estimates changes.
+
 ## 4. Exact row/column moment formula for a band slice
 
 In the root Farey chart,
