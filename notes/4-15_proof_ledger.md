@@ -1242,3 +1242,42 @@ The most leveraged next target is a global partition theorem showing that the ac
 \{(x,y)\in\mathbb Z_{>0}^2: xy\leq N+W,\ x\leq y\}
 \]
 with no multiplicity and with finite-cell boundary corrections explicitly represented. This would connect the symmetry reduction in §1 to the unimodular node map and make the Gaussian mode count in §1.1 apply to the actual recursion rather than to an idealized product-pair region.
+
+
+## 8. The cutoff-frontier counting trap
+
+The monotonicity \(m(F_{\rm child})\geq m(F)\) proves that the first nodes with \(m(F)>P\) form a prefix-antichain. It does **not** bound their number by \(O(P\log P)\). A tempting parent-map argument is false: the parents of those cut nodes need not form a prefix-antichain, and many can lie on one surviving Farey spine.
+
+Here is the exact obstruction. Let a Farey node \(F_0\) have
+\[
+p_0=F_0.p>P,\qquad q_0=F_0.q\leq P.
+\]
+Its right child preserves the second vector, hence preserves \(q_0\), while its first product becomes
+\[
+p_1=F_0.D>p_0.
+\]
+Iterating the right child gives a chain \(F_j\) with \(q_j=q_0\leq P\) and strictly increasing \(p_j\). At every node \(F_j\), the left child has smaller product \(p_j>P\), so it is a first-crossing cut node, while the right child remains eligible because its smaller product is still \(q_0\leq P\).
+
+Thus a single surviving spine can generate many incomparable cut children:
+\[
+F_0\to L,\quad
+F_0\to R\to L,\quad
+F_0\to R\to R\to L,\quad\ldots
+\]
+Their parent paths are nested, and all their parents have the same small spine vector. The cut children themselves are prefix-free, but their spineIdx values have products \(p_j>P\), so spineIdx_injOn gives no \(P\)-sized count. The parent indices do not solve this: they repeatedly reuse the same \(q_0\)-vector.
+
+This identifies the geometry that the high-side routine must compress: a long run of repeated same-direction Farey descendants, with the opposite child cut at each stage. A valid global \(4/15\) proof needs one of:
+
+1. an exact spine-compression identity that evaluates the entire string of cut siblings as one dual contribution;
+2. a bound on the total lengths of all such surviving spines, summed over roots, at \(O(P\operatorname{polylog}N)\) or within the \(N^{4/15+o(1)}\) budget;
+3. a different cut invariant whose frontier has a genuinely injective index in a set of size \(O(P\operatorname{polylog}N)\).
+
+What *is* already countable is the set of ordinary terminal/fallback leaves reached before a cut: these nodes have \(m(F)\leq P\), and the leaves form a prefix-antichain, so spineIdx_injOn injects them into pairs(P) times Bool. This gives \(O(P\log P)\) such leaves. It does not count the cut children, and therefore does not yet bound all branch nodes of the truncated tree.
+
+The structural total-work theorem in Sladkey/Total.lean makes the remaining accounting precise. With fuel exhaustion excluded,
+\[
+\text{work}\leq 2(1+C)\,\#\text{leaves}+\text{fallback work}.
+\]
+For the cutoff tree, its leaves include both ordinary leaves and cut children. The ordinary leaves have the \(O(P\log P)\) bound above; the cut children require the spine-compression/counting theorem. Choosing \(C=1\) keeps ordinary terminal/branch overhead constant per leaf, but does not remove the cut-frontier term.
+
+**Conclusion:** do not claim that monotonicity plus spineIdx_injOn proves an \(O(P\log P)\) cut frontier. The unresolved object is now sharply identified as the total cost of the repeated-direction Farey spines.
