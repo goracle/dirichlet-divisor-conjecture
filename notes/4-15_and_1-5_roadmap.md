@@ -431,7 +431,7 @@ At \(H=N^{2/5}\), this is \(O(N^{4/15}\log N)\). The small-\(m\) root/head scale
 
 The [polynomial-weight note](4-15_polynomial_weight_extension.md) proves an exact moment evaluator for polynomial weights \(P(H)\), with degree \(O((\log N)^2)\) sufficient for the piecewise Gevrey approximation to \(c_{s,L}\). This gives only a polylogarithmic overhead **after a cell or column has been isolated**; it does not itself prune the cumulative recursion.
 
-The same note proves an exact paired-rectangle identity for two cumulative states with the same Farey chart. Their difference is the product band in the common rectangle plus at most eight rectangle strips. If both states branch, the two middle-polygon contributions and the two same-Farey-pair child differences satisfy an exact additive recurrence. This supplies a concrete shared-work primitive for paired states.
+The same note proves an exact paired-rectangle identity for two cumulative states with the same Farey chart. Their difference is the product band in the common rectangle plus at most eight rectangle strips. If both states branch, the two middle-polygon contributions and the two same-Farey-pair child differences satisfy an exact additive recurrence. This supplies a concrete shared-work primitive for paired states. The new [root-pair stability note](4-15_root_pair_stability.md) now proves that the four root-rectangle edges move by at most \(13\) over the paired window for all low roots \(a\le P_H\). Their root-level symmetric difference is therefore a constant number of thin rows/columns, costing \(O(P_H\operatorname{polylog}N)\) in total. The remaining root issue is not geometric displacement but proving that the clipped common rectangle inherits the root/head survival certificate.
 
 ### 5.5 Remaining obligations
 
@@ -537,7 +537,7 @@ matching the desired \(N^{1/5+o(1)}\) high-side scale. The paired-frontier theor
 ## 8. Recommended order of attack
 
 1. Keep the compact-bump identity as the exact decomposition; retain the distinction between the smoothed Riesz term and the local correction.
-2. Use the paired-rectangle identity for states with the same Farey chart. Prove the common-branch recursion and the geometry of one-sided branch/leaf mismatch intersections.
+2. Use the paired-rectangle identity for states with the same Farey chart. Prove the common-branch recursion and the geometry of one-sided branch/leaf mismatch intersections. The low-root box drift is already (O(1)) per edge by the root-pair stability note; transfer its clipped common rectangle to a valid head certificate.
 3. Prove that the actual low correction forest is a pruned subforest of the original source tree. Then the branch-spine charge gives the conditional \(N^{4/15+o(1)}\) low-side cost.
 4. Identify an exact high-\(m(F)\) correction residual and prove it is evaluated by the smooth dual component or another explicit algorithm. Do not infer this from \(M_H\asymp P_H\).
 5. Complete the B-process, nonstationary, endpoint, bit-cost, and rounding ledgers.
