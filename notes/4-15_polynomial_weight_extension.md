@@ -1621,3 +1621,52 @@ The \(\ell\)-phase is still \(\sqrt{N\ell}\), and a second B-process returns to 
 So the exact Möbius cancellation removes the reduced-rational dilation bookkeeping, but the remaining one-dimensional oscillatory sum is self-dual under the next transform. It has not supplied a \(N^{4/15+o(1)}\) or \(N^{1/5+o(1)}\) evaluator.
 
 **Net gain:** the high-boundary stationary main term has now been reduced, exactly, from a Farey-reduced double sum with a trilogarithm to a simple two-variable reciprocal-phase sum (10.33), and then, at the stationary-main-term level, to a one-dimensional \(\operatorname{Li}_{5/2}\)-weighted square-root sum (10.35). The remaining obstruction is now concentrated in one explicit oscillatory sum rather than hidden in the Farey/dilation indices.
+
+
+### 10.11 The integer modes are the zero-product left spine of the global tree
+
+The boundary pairs \(B_s\) in §10.5 are not merely exceptional rationals. They form an explicit chain in the global Stern--Brocot tree. Let
+\[
+B_1=\operatorname{Farey.root}=((1,0),(0,1)),
+\qquad
+B_s=((1,0),(s-1,1)).
+\]
+Since the left-child operation sends \(((1,0),(r,1))\) to \(((1,0),(r+1,1))\),
+\[
+\boxed{
+B_s=\operatorname{Farey.root}.\
+\operatorname{walk}(\operatorname{replicate}(s-1,\mathrm{false})).
+}
+\tag{10.36}
+\]
+Its mediant is \(s/1\), and its right child is
+\[
+\boxed{B_s.\operatorname{rightChild}=\operatorname{rootS}(s-1).}
+\tag{10.37}
+\]
+Thus every positive-root subtree is attached as the right child of one node on this zero-product spine (with the \(s=1\) child being \(\operatorname{rootS}(0)\), outside the implemented \(s\ge1\) forest).
+
+For every \(s\ge1\),
+\[
+p(B_s)=0,\quad q(B_s)=s-1,\quad K(B_s)=1,\quad D(B_s)=s,\quad m(B_s)=0.
+\]
+By the actual definition in Chain.lean,
+\[
+\operatorname{spineIdx}(B_s)
+=\bigl(\langle b_1,a_1\rangle,\mathrm{false}\bigr)
+=\bigl(\langle0,1\rangle,\mathrm{false}\bigr),
+\]
+independent of \(s\). In particular,
+\[
+\boxed{\operatorname{spineIdx}(B_s)=\operatorname{spineIdx}(B_t)
+\quad\text{for all }s,t\ge1.}
+\tag{10.38}
+\]
+The injection theorem spineIdx_injOn cannot count this family: it requires a prefix-antichain, whereas the \(B_s\) form one nested left-child chain. This is exactly why the positive-\(m\) spine-charge argument does not automatically control the integer-boundary modes.
+
+**Algorithmic interpretation.** The global Farey decomposition consists of the zero-product left spine \(B_s\), with the positive-root subtree \(\operatorname{rootS}(s-1)\) attached at each spine node. The \(s\)-th integer stationary mode is therefore the boundary/initiation datum for the \((s-1)\)-st root family. A successful \(4/15\) or \(1/5\) proof must do one of two things:
+
+1. evaluate the initial segment \(B_s\), \(s\le P_*\), directly (which costs \(O(P_*)\)), and give a separate fast evaluator for the remaining spine \(s>P_*\); or
+2. prove an exact telescoping identity in which the \(B_s\) contributions cancel against the adjacent root-family boundary terms, leaving only a small number of global endpoints.
+
+The current notes establish neither alternative. The equality (10.37) makes the second route concrete: the missing identity should be sought at the interface between a zero-product spine node \(B_s\) and its attached root \(\operatorname{rootS}(s-1)\), rather than by trying to force \(B_s\) into the positive-\(m\) prefix-antichain injection.
