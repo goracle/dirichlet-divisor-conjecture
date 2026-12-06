@@ -1652,6 +1652,5 @@ Let \(r_\alpha(C)\) solve \(q_0r^2+\alpha r=C\), and take
 \[
 r_{1/4}(x_+)-r_{3/4}(x_-)<1.
 \]
-This follows from \(x_+-x_-=O(H)\), \(x_-\asymp N\), and
-\(q_0\asymp(N/H^2)\log^4N\). The sole possible transition sample is the explicit smooth integral at \(Y_-+1\). Since the slice is compactly supported and smooth, 1D Poisson gives its full null-axis sum as
+More precisely, the root gap is \(O((x_+-x_-)/\sqrt{q_0x_-}+1/q_0)\), which is less than one at the stated scales. This follows from \(x_+-x_-=O(H)\), \(x_-\asymp N\), and \(q_0\asymp(N/H^2)\log^4N\). The sole possible transition sample is the explicit smooth integral at \(Y_-+1\). Since the slice is compactly supported and smooth, 1D Poisson gives its full null-axis sum as
 \(M\mathcal H_{Y_-}+\mathscr A(Y_-+1)\), \(M=-\operatorname{Var}(X)/2\). This continuous transition slice is not the discrete primal transition row \(T_{\rm tr}\); non-null modes still account for the Bernoulli kink.
