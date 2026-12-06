@@ -1278,3 +1278,85 @@ once this quantity is at least \(2\). In particular,
 Thus the low-side root loop can absorb the boundary labels \(s\le R_N\) at its existing root scale. Boundary labels \(s>R_N\) are not covered by the low-side spine theorem or by the positive-root head certificates. Their stationary contributions form a separate high-side one-dimensional sum.
 
 **Updated interface.** After reflecting \(0<c/b<1\) with \(c\ge2\), all non-boundary stationary modes are indexed by the actual positive-root Farey forest, with \(D\) and \(m\) preserved. The \(1/b\) modes are nonstationary and need a uniform remainder bound. The integer-slope modes split at \(s=R_N\): the low labels are root-loop work, while the high labels \(s>R_N\) require an additional oscillatory boundary evaluator. This is a genuine extra obligation in the high-side theorem, not a finite endpoint correction.
+
+
+### 10.7 The integer-boundary stationary sum is a square-divisor exponential sum
+
+The high boundary labels in §10.6 deserve a more explicit form. Restrict (10.18) to \(b=1,c=s\), so \(D=s\) and \(t_F=\sqrt{N/s}\). The exact boundary contribution is
+\[
+\begin{aligned}
+\mathcal C_{\partial}
+=\frac N{\pi^2}\operatorname{Re}
+\sum_{g,s\ge1}\frac1{g^2s}
+\int_0^\infty
+&z\,\omega_A\!\left(\sqrt{\frac Ns}\,z\right)\\
+{}\cdot&
+\left(\widehat\rho\!\left(\frac gz\sqrt{\frac sP}\right)-1\right)
+e\!\left(-g\sqrt{Ns}(z+z^{-1})\right)\,dz,
+\end{aligned}
+\tag{10.23}
+\]
+with the inherited order \(j=g\), \(\ell=gs\). The part relevant to the low/high frontier has \(s>R_N\).
+
+For \(s>R_N\asymp N^{1/3}\), the stationary parameter
+\[
+\lambda=g\sqrt{Ns}
+\]
+is at least of order \(N^{2/3}\). Standard stationary phase at \(z=1\), provided the cutoff is supported smoothly and the nonstationary complement is handled separately, gives the leading term
+\[
+\boxed{
+\frac{N^{3/4}}{\pi^2\sqrt2}\,
+g^{-5/2}s^{-5/4}
+\omega_A\!\left(\sqrt{\frac Ns}\right)
+\left(\widehat\rho\!\left(g\sqrt{\frac sP}\right)-1\right)
+e\!\left(-2g\sqrt{Ns}-\frac18\right).
+}
+\tag{10.24}
+\]
+This is a stationary main term, not an exact replacement for (10.23); a uniform expansion and summed remainder estimate are still required.
+
+Now put \(r=g^2s\). The phase and the power weight collapse:
+\[
+g\sqrt{Ns}=\sqrt{Nr},\qquad
+g^{-5/2}s^{-5/4}=r^{-5/4},\qquad
+g\sqrt{s/P}=\sqrt{r/P}.
+\]
+Hence the formal grouped stationary main term for \(s>R_N\) is
+\[
+\boxed{\begin{aligned}
+\frac{N^{3/4}}{\pi^2\sqrt2}
+\sum_{r\ge1} r^{-5/4}
+&\left(\widehat\rho\!\left(\sqrt{\frac rP}\right)-1\right)
+e\!\left(-2\sqrt{Nr}-\frac18\right)\\
+{}\cdot&
+\sum_{\substack{g\ge1\\g^2\mid r\\r/g^2>R_N}}
+\omega_A\!\left(g\sqrt{\frac Nr}\right).
+\end{aligned}}
+\tag{10.25}
+\]
+The inner coefficient is a *cutoff square-divisor count*. Without the cutoff and the restriction \(r/g^2>R_N\), the arithmetic coefficient
+\[
+a(r)=\#\{g\ge1:g^2\mid r\}
+\]
+has Dirichlet series
+\[
+\boxed{
+\sum_{r\ge1}\frac{a(r)}{r^w}
+=\zeta(w)\zeta(2w),\qquad \Re w>1.
+}
+\tag{10.26}
+\]
+Indeed,
+\[
+\sum_{r\ge1}\frac1{r^w}\sum_{g^2\mid r}1
+=\sum_{g\ge1}\sum_{s\ge1}\frac1{(g^2s)^w}
+=\zeta(2w)\zeta(w).
+\]
+
+This is a genuine simplification of the boundary obstruction: after stationary phase, all dilation variables \(g\) can be combined into a single square-divisor-weighted square-root exponential sum. It is not yet an algorithmic speedup. The coefficient in (10.25) has an \(N\)-dependent cutoff, and the phase \(2\sqrt{Nr}\) still requires cancellation or a fast transform to evaluate to the absolute precision needed by the rounding step. A trivial absolute tail bound is far too weak:
+\[
+N^{3/4}\sum_{s>S}s^{-5/4}\asymp N^{3/4}S^{-1/4},
+\]
+so an \(O(1)\) truncation by size alone would require \(S\gg N^3\). The high-boundary sum therefore remains a real part of the \(4/15\) bottleneck, not something removed by the Farey relabeling.
+
+The next analytic target is a uniform fast evaluator for the cutoff square-divisor sum (10.25), or an exact identity that merges it with the non-boundary Farey-node sum before stationary phase. Any proposed estimate must retain the oscillatory factor and certify the total absolute error; bounding each summand separately cannot reach the target.
