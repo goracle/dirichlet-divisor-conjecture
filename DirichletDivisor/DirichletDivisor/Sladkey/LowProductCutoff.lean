@@ -157,7 +157,7 @@ theorem Farey.m_children_partition (F : Farey) (hp : 0 < F.p) :
       (F.q < F.p ∧ F.rightChild.m = F.m ∧ F.leftChild.m = F.M) := by
   have hne : F.p ≠ F.q := F.p_ne_q hp
   by_cases hpq : F.p ≤ F.q
-  · have hpq' : F.p < F.q := lt_of_le_of_ne hpq hne
+  · have hpq' : F.p < F.q := by omega
     have hM : F.M = F.q := by
       simp [M, max_eq_right hpq]
     exact Or.inl ⟨hpq', F.leftChild_m hpq, by
