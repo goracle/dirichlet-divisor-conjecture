@@ -343,6 +343,75 @@ The other axis is symmetric. The inner integral is over the product coordinate \
 
 This provides the correct finite-window interpretation of the \(\xi=0\) obstruction: the two full-plane null lines are replaced by one-dimensional transforms of the actual clipped edges. Their cost can be certified using one-dimensional derivative bounds for \(A_F\), rather than by pretending the full-plane \(1/|\xi|\) kernel is integrable on those lines.
 
+### 5.1 The high boundary-cone null axis is exactly harmonic
+
+For the tail cone \(B_{Q+2}\), put \(q_0=Q+1\). In the product coordinates associated with this cone,
+\[
+x=m+q_0n,\qquad y=n,
+\]
+the cone window contains the positive-coordinate factors
+\(\rho_+(m)\rho_+(n)\), with \(\rho_+(t)=0\) for \(t\le1/4\) and
+\(\rho_+(t)=1\) for \(t\ge3/4\). The \(x\)-zero-frequency slice is therefore
+\[
+\mathscr A(y)
+=\rho_+(y)\int_{\mathbb R}\rho_+(x-q_0y)c(xy)\,dx
+=\frac{\rho_+(y)}y
+ \int_0^\infty
+ \rho_+\!\left(\frac uy-q_0y\right)c(u)\,du
+\tag{5.3}
+\]
+for \(y>0\), and is zero for \(y\le0\). Unlike the uncut expression \(y^{-1}\int_{u>q_0y^2}c(u)\,du\), this is smooth and compactly supported in \(y\): the factor \(\rho_+(y)\) removes the apparent singularity at \(y=0\), while compact product support bounds \(y\) above.
+
+Assume \(\operatorname{supp}c\subset(A,B)\). Define
+\[
+r_\alpha(C)=\frac{\sqrt{\alpha^2+4q_0C}-\alpha}{2q_0},
+\qquad
+Y_-=\left\lfloor r_{3/4}(A)\right\rfloor.
+\tag{5.4}
+\]
+For every integer \(1\le y\le Y_-\),
+\[
+q_0y^2+\frac34y\le A,
+\]
+so \(u/y-q_0y\ge3/4\) throughout the support of \(c\). Hence
+\[
+\mathscr A(y)=\frac My,\qquad M=\int c(u)\,du.
+\tag{5.5}
+\]
+If
+\[
+r_{1/4}(B)-r_{3/4}(A)<1,
+\tag{5.6}
+\]
+then for every integer \(y\ge Y_-+2\) one has
+\(q_0y^2+\frac14y>B\), so the \(\rho_+\)-factor in (5.3) vanishes on the support of \(c\). At the scales here,
+\[
+r_{1/4}(B)-r_{3/4}(A)
+\ll \frac{B-A}{\sqrt{q_0A}}+\frac1{\sqrt{q_0A}}
+\ll \frac{H}{\sqrt{Nq_0}}+\frac1{\sqrt{Nq_0}}<1,
+\]
+because \(B-A=O(H)\), \(A\asymp N\), and
+\(q_0\asymp (N/H^2)(\log N)^4\). Thus only \(y=Y_-+1\) can be a transition sample. Its slice is the explicit one-dimensional integral
+\[
+\mathscr A(Y_-+1)
+=\frac1{Y_-+1}\int_A^B
+\rho_+\!\left(\frac{u}{Y_-+1}-q_0(Y_-+1)\right)c(u)\,du.
+\tag{5.7}
+\]
+The symmetric smooth step makes \(\mathscr A\in C_c^\infty(\mathbb R)\), so one-dimensional Poisson summation is legitimate:
+\[
+\boxed{\displaystyle
+\sum_{\ell\in\mathbb Z}\widehat{\mathscr A}(\ell)
+=\sum_{y\in\mathbb Z}\mathscr A(y)
+=M\mathcal H_{Y_-}+\mathscr A(Y_-+1).
+}
+\tag{5.8}
+\]
+Here \(M=-\operatorname{Var}(X)/2\). The continuous transition slice (5.7) is distinct from the discrete transition row \(T_{\rm tr}\) in the primal cone identity. The remaining non-null modes supply the difference between these continuous slices and the original discrete \(x\)-sum, including the Bernoulli kink.
+
+Thus, for the high boundary cone with its *actual smooth positive-coordinate window*, the complete null-axis family reduces to a harmonic number and one explicit integral. This closes the null-axis structure for this cone; the non-null reciprocal-Weyl modes remain the hard part.
+
+
 ---
 
 ## 6. Removing the Fresnel singularity by matching the mean
