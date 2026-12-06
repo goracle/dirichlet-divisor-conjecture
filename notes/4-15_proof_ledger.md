@@ -1852,3 +1852,8 @@ For fixed \(a\), the first B-process has dual phase \(2\sqrt{aNk}+1/8\) and ampl
 \sum_{h\ge1}h\,\omega(h/X)e(aN/h)=W_{a,X}
 \]
 at principal stationary-phase order. This rules out a naive second B-process as a complexity improvement; a new transform must exploit the moving divisor coefficient or other arithmetic coupling, not just re-transform the square-root phase.
+
+
+### 10.17 Two-dimensional Poisson exposes degenerate divisor resonances
+
+For the B-process dual phase \(2\sqrt{Nak}\), Poisson in both lattice variables gives critical equations \(r=\sqrt{Nk/a}\), \(s=\sqrt{Na/k}\), hence \(rs=N\). The critical set for an exact divisor pair is the full ray \(k=(r/s)a\), not an isolated saddle; the Hessian is singular. For \(rs\ne N\), the \(t=k/a\) stationary point has residual phase \((N-rs)/s\), so a radial block \(a\asymp U\) cannot resolve products satisfying \(|N-rs|\lesssim s/U\). In the low-curvature range this is a wide near-resonant band. Thus counting the \(\tau(N)\) exact divisor pairs is insufficient; a uniform aggregate bound for the near-resonant radial Fourier transforms is still needed.
