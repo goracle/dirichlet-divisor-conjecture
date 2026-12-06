@@ -67,7 +67,8 @@ theorem oneSidedBranchMismatch_identity
     simp only [Finset.mem_filter, Finset.mem_union]
     constructor
     · rintro ⟨hzA, hlo⟩
-      have hzHigh : z ∈ A.filter high := ⟨hzA, hlow z hlo⟩
+      have hzHigh : z ∈ A.filter high :=
+        Finset.mem_filter.mpr ⟨hzA, hlow z hlo⟩
       rw [hpartition] at hzHigh
       rcases Finset.mem_union.mp hzHigh with hzPL | hzR
       · rcases Finset.mem_union.mp hzPL with hzP | hzL
