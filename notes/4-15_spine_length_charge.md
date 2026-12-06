@@ -43,7 +43,7 @@ For positive \(p,q\), equality \(p=q\) is impossible. Thus exactly one child pre
 - if \(p<q\), the left child has products \((p,D)\) and preserves \(m=p\);
 - if \(q<p\), the right child has products \((D,q)\) and preserves \(m=q\).
 
-Call this the **smaller-product child**. A maximal spine follows that child for as long as the current node branches. Its smaller product \(m\) is constant along the spine.
+Call this the **smaller-product child**. A maximal spine follows that child for as long as the current node branches. Its smaller product \(m\) is constant along the spine. The other child has new smaller product \(m'=\max(p,q)>m\), so it either starts a distinct low-side spine (if \(m'\leq P\)) or is cut into the high side (if \(m'>P\)).
 
 The exact facts are already in Sladkey/Spine.lean and Sladkey/SurvSpineCross.lean:
 
@@ -84,6 +84,19 @@ q(F_{j+1})
 =(\sqrt p+\sqrt q)^2.
 \]
 Taking square roots proves the one-step inequality. Induction proves the final bound. \(\square\)
+
+
+
+### Lemma 1.3 (the branch tree partitions into smaller-product spines)
+
+At every branch node with \(p\ne q\), exactly one child preserves \(m\), and the other child strictly increases \(m\). Along the preserving child the same direction remains the smaller-product direction:
+
+- if \(p<q\), the left child has products \((p,D)\), with \(p<D\), so the next smaller-product child is again left;
+- if \(q<p\), the right child has products \((D,q)\), with \(q<D\), so the next smaller-product child is again right.
+
+Therefore the branch nodes of any rooted binary recursion forest partition uniquely into maximal consecutive runs of smaller-product-child edges. Each such run is one maximal smaller-product spine. The non-spine child of a branch either starts a new spine or is cut when its new \(m\) exceeds \(P\).
+
+This is a purely combinatorial decomposition; it does not require the two endpoint recursion trees to be identical.
 
 ### Lemma 1.2 (square-root growth on a right spine)
 
@@ -203,7 +216,7 @@ Assume:
 - the endpoint satisfies (2.1);
 - the collection of fallback endpoints is a prefix-antichain;
 - every such endpoint has \(m\leq P\);
-- every low-side branch node belongs to exactly one of these maximal spines.
+- the low-side branch nodes are partitioned by their maximal smaller-product spines, as in Lemma 1.3.
 
 Then the total number \(B_{\mathrm{low}}\) of low-side branch nodes satisfies
 \[
@@ -216,7 +229,7 @@ B_{\mathrm{low}}
 \tag{3.2}
 \]
 
-**Proof.** Partition the branch nodes by their maximal smaller-product spines. If \(k_x\) is the number of branch nodes on the spine ending at fallback leaf x, Theorem 2.1 gives
+**Proof.** Lemma 1.3 partitions the low-side branch nodes by maximal smaller-product spines. By hypothesis each such nontrivial spine ends at one fallback leaf, and different spines have different endpoints. If \(k_x\) is the number of branch nodes on the spine ending at fallback leaf x, Theorem 2.1 gives
 \[
 k_x<\frac{n^{1/6}}{\sqrt{m(F_x)}}.
 \]
