@@ -1746,7 +1746,7 @@ The absolute kink tail above \(m>R_0\) is
 O\!\left(N^{3/4}R_0^{-1/4}
 (1+\log(R_0/q_0))\right);
 \]
-hence the Gevrey smoothing cutoff cannot truncate the kink. A second B-process in \(\ell\), applied to phase \(2\sqrt{Nak}\), has saddle \(k_*=aN/h^2\) and, after the outer coefficient, amplitude \(\sqrt2\,h/a^2\). It formally reconstructs the original reciprocal-Weyl term, but is valid only while \(h^3/(aN)\ll1\). Covering the full \(h\le\sqrt{N/q_0}\) range requires \(a\gtrsim N^{1/2}q_0^{-3/2}=Y^3/N\). Thus the second transform is an inverse only in the common low-curvature region; it does not resolve the complementary high-curvature range.
+hence the Gevrey smoothing cutoff cannot truncate the kink. The formal second B-process in \(\ell\), applied to phase \(2\sqrt{Nak}\), has saddle \(k_*=aN/h^2\) and, after the outer coefficient, amplitude \(\sqrt2\,h/a^2\). But it is low-curvature uniformly over \(h\lesssim Y\) only when \(a\gg Y^3/N\), whereas the first B-process in \(y\) is low-curvature when \(a\ll Y^3/N\). The two curvature parameters are reciprocal at the transition scale. Thus their stationary formulas formally invert one another, but there is no asymptotic range in which both standard B-processes can be applied successively; the transition \(a\asymp Y^3/N\) and the complementary high-curvature portions remain unresolved.
 
 A two-variable Poisson phase \(2\sqrt{Nak}-ra-sk\) has stationary set iff \(rs=N\), \(k/a=r/s\), but its Hessian determinant is zero. The high-cone exact rays correspond to divisors \(s\mid N\), \(s\le\sqrt{N/q_0}\). Non-divisor pairs with \(|N-rs|\le s/2\) are still near-resonant, so the exact divisor rays do not exhaust the dual. Boundary terms and the rank-one clean stationary set remain.
 
