@@ -248,3 +248,106 @@ A valid \(4/15\) proof still needs both:
 2. a certified sector-local Poisson remainder/edge ledger that makes the \((F,g)\) dual representation noncircular.
 
 No end-to-end \(4/15\) complexity theorem is claimed here.
+
+
+## 8. Exact quadratic-form self-duality in a finite Farey node
+
+The finite-node unimodular map in the main roadmap has a particularly useful exact property. Let
+\[
+F=((a_1,b_1),(a_2,b_2)),\qquad a_1b_2-a_2b_1=1,
+\]
+and put
+\[
+p=a_1b_1,\qquad q=a_2b_2,\qquad K=a_1b_2+a_2b_1.
+\]
+Use the determinant-one change of lattice coordinates
+\[
+x=b_2t-b_1s,\qquad y=a_1s-a_2t.
+\]
+Then
+\[
+xy=Q_F(t,s):=Kts-qt^2-ps^2.
+\]
+Writing \(z=(t,s)^T\),
+\[
+Q_F(z)=\frac12 z^T A_F z,\qquad
+A_F=
+\begin{pmatrix}
+-2q&K\\
+K&-2p
+\end{pmatrix}.
+\]
+The Farey determinant identity gives
+\[
+\det A_F=4pq-K^2=-1.
+\]
+Thus \(A_F\) is an integral unimodular matrix of signature \((1,1)\), with
+\[
+A_F^{-1}=
+\begin{pmatrix}
+2p&K\\
+K&2q
+\end{pmatrix}.
+\]
+
+For a dual frequency vector \(v=(\alpha,\beta)^T\), define the dual quadratic form
+\[
+Q_F^*(\alpha,\beta)
+=\frac12v^TA_F^{-1}v
+=p\alpha^2+K\alpha\beta+q\beta^2.
+\]
+The coefficients factor exactly:
+\[
+\boxed{\displaystyle
+Q_F^*(\alpha,\beta)
+=(a_1\alpha+a_2\beta)(b_1\alpha+b_2\beta).
+}
+\tag{8.1}
+\]
+Moreover,
+\[
+(\alpha,\beta)\longmapsto
+(u,v)=(a_1\alpha+a_2\beta,\ b_1\alpha+b_2\beta)
+\]
+is itself an \(SL_2(\mathbb Z)\) bijection of the dual lattice. So the dual quadratic form is again the ordinary product \(uv\), in unimodular integer coordinates.
+
+There is an exact full-plane Fresnel identity behind this. For every real \(\xi\ne0\),
+\[
+\boxed{\displaystyle
+\int_{\mathbb R^2}
+e\!\left(\xi Q_F(t,s)-\alpha t-\beta s\right)\,dt\,ds
+=
+\frac1{|\xi|}
+e\!\left(-\frac{Q_F^*(\alpha,\beta)}{\xi}\right).
+}
+\tag{8.2}
+\]
+Here the integral is the usual oscillatory Gaussian integral, equivalently defined by Gaussian regularization. To check the constant, the Hessian of the quadratic phase is \(\xi A_F\), whose determinant has absolute value \(\xi^2\); the Gaussian amplitude is therefore \(1/|\xi|\). Its signature is zero, so there is no additional \(e(\pm1/8)\) Gaussian phase. Completing the square gives the phase \(-v^TA_F^{-1}v/(2\xi)=-Q_F^*(v)/\xi\).
+
+Consequently, for a Schwartz function \(f\) whose Fourier transform is supported away from \(\xi=0\), Fourier inversion and (8.2) give the exact transform
+\[
+\boxed{\displaystyle
+\int_{\mathbb R^2} f(Q_F(t,s))e(-\alpha t-\beta s)\,dt\,ds
+=
+\int_{\mathbb R}
+\widehat f(\xi)\frac{e(-Q_F^*(\alpha,\beta)/\xi)}{|\xi|}\,d\xi.
+}
+\tag{8.3}
+\]
+After the dual \(SL_2(\mathbb Z)\) change of variables, the frequency-side quadratic form is again a product. This is a genuine local algebraic self-duality, not an asymptotic resemblance.
+
+### Why this is relevant to the missing cellwise identity
+
+For a finite Sladkey node, the \((t,s)\)-domain is not all of \(\mathbb R^2\): it is a clipped integer rectangle/polygon. Multiplication by its window prevents us from applying (8.2) by itself. The finite-window transform is a convolution of the full-plane kernel with the Fourier transform of the window; its boundary pieces are exactly what must be tracked.
+
+This gives a concrete finite-cell route:
+
+1. Use the exact \(SL_2(\mathbb Z)\) map to put the node's product weight in the quadratic form \(Q_F\).
+2. Apply the full-plane Fresnel transform (8.2) to the interior kernel, whose dual is again a product on an integer lattice.
+3. Keep the finite-node window as an explicit convolution/edge correction rather than replacing it by the whole plane.
+4. Sum adjacent node windows before estimating their shared edges. Their common geometric boundaries should cancel as oriented window boundaries; only root edges and the \(m=P_*\) frontier should survive.
+5. Use the existing exact row/column moment formulas for those surviving finite strips.
+
+There is an important singularity: the factor \(1/|\xi|\) in (8.2) is not integrable at \(\xi=0\) for a general compact-bump \(f\). The zero-frequency component must be separated before (8.3) is applied to the actual correction \(c\). It cannot be silently absorbed into the Fresnel integral; it is part of the main/edge ledger.
+
+**Net result.** We now have an exact self-dual kernel for an individual Farey node and an explicit description of why finite cells differ from it. This is a much sharper target for the cellwise theorem: prove the finite-window convolution/edge identity, sum the shared edges across the tree, and isolate the zero mode and the cutoff frontier. The identity (8.2) alone does not prove that these edges cancel or that the resulting dual sum has \(N^{4/15+o(1)}\) cost.
