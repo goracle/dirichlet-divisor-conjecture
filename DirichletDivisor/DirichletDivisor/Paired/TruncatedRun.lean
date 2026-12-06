@@ -52,7 +52,7 @@ theorem nodeWeightSum_of_dim_zero (F : ℤ → R) (n : ℕ) (N : Node)
 theorem postStrip_dim_zero (n : ℕ) (N : Node) (h : N.w = 0 ∨ N.h = 0) :
     (postStrip n N).w = 0 ∨ (postStrip n N).h = 0 := by
   unfold postStrip strip2 strip1
-  split_ifs <;> dsimp only <;> omega
+  split_ifs <;> (try dsimp only) <;> omega
 
 theorem nodeWeightSum_eq_strip_add_postStrip (F : ℤ → R) (n : ℕ) (N : Node)
     (hok : StripOK n N) :
