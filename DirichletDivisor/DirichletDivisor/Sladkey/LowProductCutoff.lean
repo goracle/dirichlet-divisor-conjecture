@@ -351,6 +351,32 @@ theorem nodeF_append (s : ℕ) (pre suffix : List Bool) :
 
 
 /--
+For a source path whose prefix ends in direction b, appending any number
+of further b-edges stays on the same smaller-product spine.
+-/
+theorem nodeF_append_replicate_preserves_m
+    (s : ℕ) (pre : List Bool) (b : Bool) (k : ℕ)
+    (hp : 0 < (nodeF (s, pre)).p)
+    (hlast : pre.getLast? = some b) :
+    (nodeF (s, pre ++ List.replicate k b)).m =
+      (nodeF (s, pre)).m := by
+  rw [nodeF_append]
+  exact walk_replicate_preserves_m k (nodeF (s, pre)) b hp
+    (spineIdx_walk_last (rootS s) pre b hlast)
+
+/-- The canonical root's initial smaller-product spine is the right spine. -/
+theorem nodeF_root_right_spine_m_eq (s k : ℕ) :
+    (nodeF (s, List.replicate k true)).m = s := by
+  have hp : 0 < (rootS s).p := by
+    simp [rootS, Farey.p]
+  have hwalk := walk_replicate_preserves_m k (rootS s) true hp
+    (rootS_spineIdx_slot s)
+  change ((rootS s).walk (List.replicate k true)).m = s
+  rw [hwalk]
+  simp [rootS, Farey.m, Farey.p, Farey.q]
+
+
+/--
 The actual recursion children inherit the same smaller-product partition
 as their Farey pairs: one child continues the current spine, the other
 starts a new spine at the parent's larger product.
