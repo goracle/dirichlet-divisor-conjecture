@@ -424,5 +424,24 @@ theorem step_branch_smallProduct_partition
   · rcases h with ⟨hqp, hmR, hML⟩
     exact Or.inr ⟨hqp, by rw [hR]; exact hmR, by rw [hL]; exact hML⟩
 
+/--
+The same retention criterion holds for the actual children emitted by
+step: the branch's left/right Farey labels are exactly the corresponding
+Farey children of the parent.
+-/
+theorem step_branch_lowProductChild_iff
+    (n C P : ℕ) (N L R : Node) (w : ℕ)
+    (hp : 0 < N.F.p) (hLow : N.F.m ≤ P)
+    (hstep : step n C N = .branch w L R) (b : Bool) :
+    (if b then R.F else L.F).m ≤ P ↔
+      (spineIdx N.F).2 = b ∨ N.F.M ≤ P := by
+  obtain ⟨hL, hR⟩ := step_branch_F n C N L R w hstep
+  have hchild : (if b then R.F else L.F) = N.F.child b := by
+    cases b with
+    | false => simpa [Farey.child] using hL
+    | true => simpa [Farey.child] using hR
+  rw [hchild]
+  exact N.F.lowProductChild_iff_spineOrLowMax P hp hLow b
+
 end Sladkey
 end DirichletDivisor
