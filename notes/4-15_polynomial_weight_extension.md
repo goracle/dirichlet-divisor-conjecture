@@ -578,3 +578,34 @@ This is a promising high-side count for the smooth part of the compact-correctio
 
 Most importantly, (8.9) shows exactly what remains outside that smooth dual count: the algebraic part is the root-half first Riesz mean. The low-side Sladkey recursion must account for this contribution, or a further exact identity must split its high-\(m(F)\) portion into the dual transform. The mode count (8.13) alone does not establish that correspondence.
 
+
+
+### 8.5 Combined exact identity and its limitation
+
+For compactness, put
+\[
+D_{\rm sm}(N,H)=
+\frac1{2\pi^2}\sum_{x=1}^{A}x
+\sum_{j\ne0}\frac{e(-jN/x)\widehat\rho(Hj/x)}{j^2}.
+\]
+Combining (8.7)--(8.10) gives the exact identity
+\[
+\boxed{\begin{aligned}
+\mathcal C
+={}&2\mathcal R_A(\bar x)
+-\bar x^2H_A+\bar x A-\frac{A(A+1)}{12}\\
+&-\operatorname{Var}(X)H_A
++D_{\rm sm}(N,H)-c(A^2).
+\end{aligned}}
+\tag{8.14}
+\]
+Thus the B-process count (8.13) applies to a genuine, explicitly defined component of the correction, not just to a heuristic Gaussian surrogate.
+
+However, (8.14) also exposes the remaining difficulty. The algebraic term is twice a root-half first Riesz mean. In the original smoothing identity
+\[
+R(\bar x)=S_{\rm smooth}+\mathcal C,
+\]
+the full first Riesz mean itself is twice its root-half contribution minus the explicit square-overlap correction. Substituting (8.14) therefore cancels the root-half term against the left side and gives an identity relating the smoothed quantity to the smooth dual component. It does not, by itself, compute the target.
+
+A genuine \(4/15\) hybrid must do more than evaluate \(D_{\rm sm}\): it must split the root-half Riesz contribution by the Farey frontier, compute its low-\(m(F)\) part with the branch-spine algorithm, and prove an exact identity or bounded residual for the remaining high-\(m(F)\) part. The smooth dual frequency count is a candidate ingredient for that residual, but (8.14) alone does not identify the two.
+
