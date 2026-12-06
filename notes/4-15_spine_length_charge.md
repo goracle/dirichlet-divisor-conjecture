@@ -470,6 +470,16 @@ For each threshold \(r\), run the **same deterministic low-\(m\) truncation inde
 
 Because \(m\) is constant along the smaller-product child and strictly increases along the other child, this cut is prefix-closed along every non-spine direction. Every retained maximal smaller-product spine has fixed \(m\le P\); by the existing survival-to-fallback theorem it ends at a fallback. Its fallback leaves form a prefix-antichain, and the root/path injection applies exactly as in §§1--4.
 
+All four integer thresholds lie in the same scale range. Indeed \(x_-=(s-L)^2\), \(\bar x=s^2+L^2\etaVar\), and \(x_+=(s+L)^2\), with \(L=H/(4\sqrt N)\) and \(H\asymp N^{2/5}\), so for sufficiently large \(N\),
+\[
+N/2\le a_-,m_0,b_+\le2N.
+\]
+For each such threshold \(r\), put \(t_r=r^{1/3}\). Since \(P\le5N^{1/5}\) and \(t_r\ge(N/2)^{1/3}\), the low-head scale condition
+\[
+P\le \frac9{10^7}t_r
+\]
+holds for all sufficiently large \(N\), uniformly in the at most four choices of \(r\). The RootData / LeftHeadG / RightHeadG context construction is therefore applied separately at each threshold; no head certificate is transferred between the \(n_0\) and \(n_1\) trees.
+
 Thus the conditional \(4/15\) estimate applies **separately to each threshold**:
 \[
 T_{\mathrm{low}}(r)
