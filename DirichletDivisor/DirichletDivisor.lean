@@ -80,6 +80,7 @@ import DirichletDivisor.Paired.SplitDisplacement
 import DirichletDivisor.Paired.RootBalanced
 import DirichletDivisor.Paired.RootStability
 import DirichletDivisor.Paired.RootStrips
+import DirichletDivisor.Paired.FourThreshold
 import DirichletDivisor.Paired.RootBranchStability
 
 import DirichletDivisor.Sladkey.Basic
