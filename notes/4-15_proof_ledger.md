@@ -1717,3 +1717,4 @@ For each lower-edge integer \(x\), the remaining integral (5.15) becomes under
 c(x(x-v)/q_0)\rho_+(v)\,dv.
 \]
 Its interval length is \(O(\sqrt C\log^2N)\). Splitting at the transported hinge \(v_N(x)=x-q_0N/x\) leaves Gevrey-two pieces with polylogarithmic scale. This makes the \(O(\log^2N)\) lower-edge slices suitable for polylogarithmic quadrature, subject to explicit derivative constants and a summed precision ledger.
+ The same splitting gives \(O(\log^2N)\) quadrature nodes per edge slice and \(O(\log^4N)\) nodes in total for the \(O(\log^2N)\) lower-edge samples, assuming the fixed bump's Gevrey constants are uniform.
