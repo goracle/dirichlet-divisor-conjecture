@@ -993,3 +993,53 @@ Its saddle is again \((m,n)=(g/\xi,g/\xi)\), on the same diagonal. There is no e
 **This is the precise cellwise stationary identity sought earlier:** the dual frequency with Farey label \((F,g)\) has exactly the stationary point on the primal boundary ray \(m=n\) whose product is \(g^2D(F)\). The left/right child sectors split this saddle into endpoint halves, while the primal lattice assigns the diagonal ray to the parent \(F\).
 
 What remains is now sharply localized: prove the *finite-window* rational-cone Poisson formula for the clipped parallelogram (13.3)/(14.2), including the diagonal edge term, the outer cone edges, and the \(\xi=0\) component. The full-plane Fresnel calculation and the saddle location are exact; the finite-window edge transforms and their total operation/bit cost are not yet bounded.
+
+
+## 16. The high integer spine is one Farey cone after a short direct boundary segment
+
+Let \(P_*\) be the enlarged low/high product cutoff and put
+\[
+Q=\lfloor P_*\rfloor.
+\]
+The boundary nodes satisfy
+\[
+B_s=((1,0),(s-1,1)),\qquad
+I_{B_s}=(s-1,\infty),\qquad
+B_s.\mathrm{leftChild}=B_{s+1},\quad
+B_s.\mathrm{rightChild}=\operatorname{rootS}(s-1).
+\]
+Therefore
+\[
+I_{B_{Q+2}}=(Q+1,\infty)
+\]
+is a single Farey cone containing **all** slopes strictly larger than \(Q+1\), including every remaining integer slope \(s\ge Q+2\) and every nonintegral slope in the unit sectors above it.
+
+Every positive-product descendant in this cone is high-side: its first positive child is \(\operatorname{rootS}(Q+1)\), whose smaller product is \(Q+1>P_*\), and the smaller product is nondecreasing down the tree. Every zero-product boundary descendant \(B_s\) in the cone has \(D(B_s)=s\ge Q+2>P_*\). Thus the entire cone \(B_{Q+2}\) has the desired high-scale parameter for the Gevrey multiplier, with no separate integer-slope family to evaluate mode by mode.
+
+The remaining boundary rays are \(B_s\) with \(1\le s\le Q+1\). They can be evaluated directly at low cost because the correction is supported in a product interval of width \(O(H)\) around \(N\), while consecutive values \(g^2s\) are separated by more than this width.
+
+Indeed, if \(g^2s>N-H\), then
+\[
+(g+1)^2s-g^2s=(2g+1)s
+>2\sqrt{s(N-H)}
+\ge2\sqrt{N-H}.
+\]
+For \(H=\lfloor N^{2/5}\rfloor\), we have \(2H+1<2\sqrt{N-H}\) for all sufficiently large \(N\). Hence each fixed \(s\) has **at most one** integer \(g\ge1\) with
+\[
+g^2s\in[N-H,N+H+1].
+\]
+The candidate \(g\) is found by one integer-square-root/division calculation and checked exactly. Consequently, the boundary rays \(s\le Q+1\) cost
+\[
+O(Q\,\operatorname{polylog}N)=N^{1/5+o(1)}
+\]
+bit operations.
+
+The global high-side slope region can therefore be organized as:
+- the finitely many cut cones \(I_F\) with \(m(F)>P_*\) arising inside the root sectors \(1\le s\le Q\); and
+- the single tail cone \(I_{B_{Q+2}}=(Q+1,\infty)\).
+
+These cones are disjoint as open slope regions. The finite boundary rays between them are assigned once by the direct \(B_s\) segment or by the corresponding parent edge convention. This gives a clean geometric high-side partition and removes the need for a separate fast evaluator of the infinite integer-boundary spine.
+
+**What this closes:** the integer boundary is no longer an independent asymptotic bottleneck. Its low segment has \(O(P_*\operatorname{polylog}N)\) direct cost, and its entire high tail sits inside one cone whose stationary descendants are all high-scale.
+
+**What remains:** the high cone \(B_{Q+2}\) and the other cut cones still need their finite-window rational-cone Poisson transforms, including the zero-frequency/outer-edge terms and a total \(N^{4/15+o(1)}\) cost bound. This section does not claim that those transforms have already been evaluated.
