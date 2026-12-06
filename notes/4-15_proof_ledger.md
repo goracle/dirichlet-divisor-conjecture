@@ -1317,3 +1317,67 @@ S_1(N,H+1)=
 This is the noncircular finite-cutoff object; it is a truncated first Riesz mean, not the full target. It identifies the high-side arithmetic problem with accelerating the initial-strip/floor-sum/reciprocal-Weyl residual. The complete-line Poisson route with cutoff \(\asymp\sqrt N\) still inserts the full target and remains invalid as a shortcut.
 
 **Updated status:** the exact primal cell decomposition and the primal/dual index correspondence are now established on paper. The analytic sector-local identity—primal cell contribution equals its Farey-indexed dual transform plus explicit edge terms—remains open, as does an \(N^{4/15+o(1)}\) evaluator for the truncated initial strip. No end-to-end complexity claim is promoted.
+
+
+## 10. Exact quadratic and Bessel transforms; refined boundary status
+
+The companion note [4-15_boundary_spine_initial_strip.md](4-15_boundary_spine_initial_strip.md) now contains two further exact transform identities.
+
+### 10.1 Farey quadratic-form self-duality
+
+For a determinant-one Farey pair, the unimodular node coordinates put the product into
+\[
+Q_F(t,s)=Kts-qt^2-ps^2=\frac12 z^TA_Fz,
+\qquad
+A_F=\begin{pmatrix}-2q&K\\K&-2p\end{pmatrix},
+\qquad \det A_F=-1.
+\]
+Its dual quadratic form is
+\[
+Q_F^*(\alpha,\beta)
+=p\alpha^2+K\alpha\beta+q\beta^2
+=(a_1\alpha+a_2\beta)(b_1\alpha+b_2\beta),
+\]
+again the ordinary product in determinant-one integer coordinates. The two-dimensional Fresnel transform is
+\[
+\int_{\mathbb R^2}^{\rm osc}
+e\!\left(\xi Q_F(z)-v\cdot z\right)\,dz
+=\frac1{|\xi|}e\!\left(-Q_F^*(v)/\xi\right),
+\qquad \xi\ne0.
+\]
+The Fourier transform of \(f\circ Q_F\) is obtained by integrating this identity against \(\widehat f(\xi)\), in tempered-distribution sense when \(\widehat f\) is supported away from zero. It is **not** an ordinary absolutely convergent plane integral: the form is indefinite and has null directions. The finite node is also a bounded rectangle/polygon, so its window contributes a convolution/edge term; the \(\xi=0\) component must be separated.
+
+### 10.2 Exact positive-quadrant \(K_0\) transform
+
+For \(h\) compactly supported in \((0,\infty)\) and \(j,\ell\ge1\), Abel regularization gives
+\[
+\lim_{\varepsilon\downarrow0}
+\int_0^\infty\!\!\int_0^\infty
+h(xy)e(-jx-\ell y)e^{-\varepsilon(x+y)}\,dx\,dy
+=
+2\int_0^\infty h(u)K_0(4\pi i\sqrt{u j\ell})\,du.
+\]
+In product/ratio coordinates \(x=\sqrt u e^{r/2}\), \(y=\sqrt u e^{-r/2}\), the saddle is
+\[
+r_0=\log(\ell/j),\qquad
+je^{r/2}+\ell e^{-r/2}
+=2\sqrt{j\ell}\cosh((r-r_0)/2).
+\]
+Thus an integer slope \(\ell/j=s\) is an ordinary interior saddle of the global ratio integral, exactly like any other rational slope. It is a special boundary only after choosing the tree's interval decomposition. Grouping all positive modes by \(R=j\ell\) gives divisor multiplicity \(d(R)\), but loses the parent-product label \(m(F)\), so it does not retain the low/high cutoff.
+
+For a smooth partition of unity \(\{\chi_\nu(r)\}\) subordinate to a finite Farey frontier, the sector transforms
+\[
+\frac12\int h(u)\int\chi_\nu(r)
+e\!\left(-\sqrt u(je^{r/2}+\ell e^{-r/2})\right)\,dr\,du
+\]
+sum **exactly** to the full Bessel transform. At a rational sector boundary, adjacent cutoffs share the saddle with weights summing to one. This removes the formal need for a separate integer-slope Bessel term.
+
+### 10.3 Updated interpretation
+
+The boundary-spine obstruction is now split cleanly:
+
+- Combinatorially, \(B_s\) is a genuine primal ray and must be assigned once. The exact Farey arithmetic decomposition by reduced slopes is not the same object as the finite spatial rectangles/branch polygons in the Sladkey recursion.
+- Analytically, the corresponding integer-frequency ratio is not exceptional. The \(K_0\) transform treats it like every other rational slope; a smooth sector partition apportions its saddle across adjacent cells exactly.
+- Algorithmically, the sector partition must still be made compatible with the actual low/high recursion frontier. Its transition layers, finite-cell windows, \(\xi=0\) component, and outer boundary terms must be evaluated with a certified total \(N^{4/15+o(1)}\) cost.
+
+**No telescope or end-to-end speedup is proved yet.** The sector partition identity is exact at the integral level, but we have not constructed the required frontier-adapted cutoffs or bounded their dual transition costs. The remaining main theorem is now: construct those cutoffs from the actual pruned Farey tree and prove the resulting window/zero-mode/edge ledger, while retaining the \(m(F)\le P_*\) versus \(m(F)>P_*\) split.
