@@ -187,6 +187,41 @@ theorem spineIdx_child_slot (F : Farey) (b : Bool) :
         exact not_le.mpr F.q_lt_D
       simp [Farey.child, spineIdx, hq]
 
+
+/--
+A child edge continues the current smaller-product spine exactly when its
+direction agrees with the slot stored by spineIdx.
+-/
+theorem Farey.child_m_eq_iff_spineIdx
+    (F : Farey) (hp : 0 < F.p) (b : Bool) :
+    (F.child b).m = F.m ↔ (spineIdx F).2 = b := by
+  rcases F.m_children_partition hp with h | h
+  · rcases h with ⟨hpq, hL, hR⟩
+    have hm : F.m = F.p := by
+      unfold Farey.m
+      exact min_eq_left hpq.le
+    have hM : F.M = F.q := by
+      simp [M, max_eq_right hpq.le]
+    have hne : F.M ≠ F.m := by
+      rw [hM, hm]
+      omega
+    have hslot : (spineIdx F).2 = false := by
+      simp [spineIdx, hpq.le]
+    cases b <;> simp [Farey.child, hL, hR, hne, hslot]
+  · rcases h with ⟨hqp, hR, hL⟩
+    have hm : F.m = F.q := by
+      unfold Farey.m
+      exact min_eq_right hqp.le
+    have hM : F.M = F.p := by
+      simp [M, max_eq_left hqp.le]
+    have hne : F.M ≠ F.m := by
+      rw [hM, hm]
+      omega
+    have hslot : (spineIdx F).2 = true := by
+      have hpq : ¬ F.p ≤ F.q := by omega
+      simp [spineIdx, hpq]
+    cases b <;> simp [Farey.child, hL, hR, hne, hslot]
+
 /--
 At every nonempty walk endpoint, the spine slot records the last edge
 direction. Equivalently, the edge direction just taken is the unique
