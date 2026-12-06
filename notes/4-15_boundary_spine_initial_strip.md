@@ -755,3 +755,86 @@ e\!\left(-\frac{(Q_F^+)^*(\alpha,\beta)}{\xi}\right).
 Again, this is an identity for the full-plane oscillatory kernel, not yet the positive-cone/finite-rectangle transform.
 
 **Why this is the right local starting point.** Equation (12.3) isolates the exact primal edge term before any Fourier transform. Equation (12.5) gives the exact interior dual kernel in the same coordinates. The missing rational-cone Poisson theorem must connect them: it must transform the positive-quadrant cone \(m,n>0\), retain the diagonal \(m=n\) as an explicit lattice edge, and then include the finite rectangle clipping from the actual Sladkey node. When two child cones are summed, their oriented common-edge corrections must combine to the parent diagonal term in (12.3). This is now an explicit algebraic identity to target, not an informal expectation of telescoping.
+
+
+## 13. The canonical cone chart is exactly the Lean node chart followed by a Gram map
+
+The canonical cone coordinates \((m,n)\) of §12 and the local coordinates used in the Lean recursion are related by an exact integral Gram matrix. Let
+\[
+U_F=
+\begin{pmatrix}a_1&a_2\\b_1&b_2\end{pmatrix},
+\qquad
+\binom{x}{y}=U_F\binom{m}{n}.
+\]
+The node chart in Recursion.lean is
+\[
+t=a_1x+b_1y,\qquad s=a_2x+b_2y,
+\]
+i.e. \((t,s)^T=U_F^T(x,y)^T\). Hence
+\[
+\binom ts=G_F\binom mn,\qquad
+G_F=U_F^TU_F
+=
+\begin{pmatrix}
+a_1^2+b_1^2&a_1a_2+b_1b_2\\
+a_1a_2+b_1b_2&a_2^2+b_2^2
+\end{pmatrix}.
+\tag{13.1}
+\]
+This is a positive-definite integral matrix with
+\[
+\boxed{\det G_F=(a_1b_2-a_2b_1)^2=1.}
+\tag{13.2}
+\]
+Thus the integer node chart and the canonical cone chart are related by another exact \(GL_2(\mathbb Z)\) bijection. In particular, the finite node rectangle
+\[
+c_1+1\le t\le c_1+w,\qquad
+c_2+1\le s\le c_2+h
+\]
+is, in cone coordinates, the explicit clipped parallelogram
+\[
+\begin{aligned}
+c_1+1&\le (a_1^2+b_1^2)m+(a_1a_2+b_1b_2)n\le c_1+w,\\
+c_2+1&\le (a_1a_2+b_1b_2)m+(a_2^2+b_2^2)n\le c_2+h,
+\end{aligned}
+\tag{13.3}
+\]
+intersected with \(m,n\ge1\). The product is the simple quadratic \(Q_F^+(m,n)\) from (12.2).
+
+The child charts are exactly the elementary shears. From the Farey child definitions,
+\[
+U_{F_L}=U_F
+\begin{pmatrix}1&1\\0&1\end{pmatrix},
+\qquad
+U_{F_R}=U_F
+\begin{pmatrix}1&0\\1&1\end{pmatrix}.
+\]
+Taking transposes gives the node-coordinate relations
+\[
+\boxed{
+(t_L,s_L)=(t,t+s),\qquad
+(t_R,s_R)=(t+s,s).
+}
+\tag{13.4}
+\]
+In canonical cone coordinates, the inverse shears are
+\[
+\boxed{
+(m_L,n_L)=(m-n,n)\quad(m>n),\qquad
+(m_R,n_R)=(m,n-m)\quad(n>m).
+}
+\tag{13.5}
+\]
+These are exactly the two substitutions used in the proof of (12.3). They are also the structural coordinate changes behind Node.child1 and Node.child2; their extra offset shifts and dimension truncations encode the finite clipping by the tangent/strip boundaries.
+
+### Consequence for the finite-cell dual theorem
+
+The actual finite Sladkey cell is therefore not an arbitrary polygon in unrelated coordinates. It is the parallelogram (13.3) in the canonical positive Farey cone, with the same two shear maps at every branch. This gives a concrete order for the missing proof:
+
+1. Express the local correction as \(h(Q_F^+(m,n))\) on the clipped parallelogram (13.3).
+2. Apply a smooth exact lattice window to that parallelogram and Poisson-sum in \((m,n)\).
+3. Use the determinant-\(-1\) Fresnel kernel (12.5) for the interior dual transform.
+4. Split the positive cone along \(m=n\). The diagonal is the exact ray term in (12.3); the two sides are the two child charts (13.5).
+5. Carry the four parallelogram edges and the diagonal edge through the transform. On summing over a prefix-free frontier, internal oriented edges should cancel; root edges and the \(m=P_*\) cutoff edges remain.
+
+Steps 1 and the coordinate changes in steps 4–5 are exact algebra. Step 2 is exact after choosing a smooth window that takes the correct values on lattice points. The unresolved analytic work is step 3 with the \(\xi=0\) component, and the quantitative summation/cancellation of the finite-window edge transforms in step 5. This is the explicit finite-cell interface the earlier abstract “cellwise dual identity” was missing.
