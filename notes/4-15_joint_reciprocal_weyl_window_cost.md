@@ -1306,3 +1306,47 @@ but does not provide a sublinear-time procedure for listing it. Scanning \(s\) c
 
 **Conclusion.** The near-resonant set is divisor-sparse, with a clean \(N^\epsilon(1+ST/U)\) counting law. This sharpens the qualitative obstruction in §2.4, but the elementary hybrid balance stalls at \(N^{1/3+o(1)}\). To improve it, one needs either a faster way to enumerate the divisors of the short shifts \(N-d\), or a further transform that aggregates the shifted-divisor family without listing its members. No \(N^{4/15+o(1)}\) or \(N^{1/5+o(1)}\) evaluator is obtained.
 
+
+## 2.6 The \(S/U\) resonance count is sharp in the worst case
+
+The cardinality scale in Lemma 2.5.1 cannot in general be improved to \(o(S/U)\) uniformly in \(N\). Assume \(S/U\to\infty\), and define
+\[
+R_U(N;S)=
+\#\left\{s\in[S,2S)\cap\mathbb Z:
+\left\|\frac Ns\right\|\le\frac1U\right\}.
+\]
+For each fixed \(s\), exactly
+\[
+K_s=2\left\lfloor\frac{s}{U}\right\rfloor+1
+\asymp \frac{s}{U}
+\]
+residue classes modulo \(s\) satisfy the displayed condition. Let
+\[
+\mathcal I=[N_0+1,N_0+2S]\cap\mathbb Z.
+\]
+Because \(s<2S=|\mathcal I|\), this interval contains at least one complete residue system modulo \(s\). Therefore
+\[
+\begin{aligned}
+\sum_{N\in\mathcal I}R_U(N;S)
+&=\sum_{S\le s<2S}
+\#\left\{N\in\mathcal I:
+\left\|\frac Ns\right\|\le\frac1U\right\}\\
+&\ge\sum_{S\le s<2S}K_s
+\gg \frac{S^2}{U}.
+\end{aligned}
+\]
+Dividing by \(|\mathcal I|=2S\) gives
+\[
+\boxed{\displaystyle
+\max_{N\in\mathcal I}R_U(N;S)\gg\frac SU.
+}
+\tag{2.35}
+\]
+If \(S=o(N_0)\), every \(N\in\mathcal I\) remains on the same asymptotic \(N\)-scale. Thus the lower bound is a genuine worst-case statement within a short interval around any sufficiently large input scale, not an average over inputs of radically different sizes.
+
+At the hybrid crossover \(S\asymp X=N^{2/5}(\log N)^{-2}\) and \(U=U_c=X/N^{1/3}\), this gives
+\[
+R_{U_c}(N;S)\gg N^{1/3}
+\]
+for some \(N\) in every interval of \(2S\) consecutive inputs. Consequently, any method that explicitly processes each dominant near-resonant pair has a worst-case \(\Omega(N^{1/3})\) term count at the balanced scale. The divisor-sparsity upper bound is therefore essentially sharp for termwise processing. The only route past this barrier is a *bulk evaluator* for the shifted-divisor sum, not a better pointwise count or a faster loop over the same resonant pairs.
+
