@@ -79,5 +79,42 @@ theorem node_weightedCoordinates_eq_fareyCoord
     (N.weightedX u v, N.weightedY u v) =
       fareyCoord N.F (N.tt u, N.ss v) := rfl
 
+
+/-- The complete paired-rectangle identity in the determinant-one Farey chart. -/
+theorem pairedFareyRectangleRegionDifference_identity
+    (F : Farey)
+    (tLo₀ tHi₀ sLo₀ sHi₀ tLo₁ tHi₁ sLo₁ sHi₁ : ℤ)
+    (ht₀ : tLo₀ ≤ tHi₀) (hs₀ : sLo₀ ≤ sHi₀)
+    (ht₁ : tLo₁ ≤ tHi₁) (hs₁ : sLo₁ ≤ sHi₁)
+    (a b : ℤ) (hab : a ≤ b) (P : ℤ → ℤ) :
+    regionSum (fareyCoord F) (rectangle tLo₁ tHi₁ sLo₁ sHi₁) b P -
+        regionSum (fareyCoord F) (rectangle tLo₀ tHi₀ sLo₀ sHi₀) a P =
+      bandSum (fareyCoord F)
+          (rectangle tLo₀ tHi₀ sLo₀ sHi₀ ∩
+            rectangle tLo₁ tHi₁ sLo₁ sHi₁) a b P +
+        (((regionSum (fareyCoord F)
+              (leftRectPiece tLo₁ tHi₁ sLo₁ sHi₁ tLo₀) b P +
+            regionSum (fareyCoord F)
+              (rightRectPiece tLo₁ tHi₁ sLo₁ sHi₁ tHi₀) b P) +
+            regionSum (fareyCoord F)
+              (bottomRectPiece tLo₁ tHi₁ sLo₁ sHi₁
+                tLo₀ tHi₀ sLo₀) b P) +
+            regionSum (fareyCoord F)
+              (topRectPiece tLo₁ tHi₁ sLo₁ sHi₁
+                tLo₀ tHi₀ sHi₀) b P) -
+        (((regionSum (fareyCoord F)
+              (leftRectPiece tLo₀ tHi₀ sLo₀ sHi₀ tLo₁) a P +
+            regionSum (fareyCoord F)
+              (rightRectPiece tLo₀ tHi₀ sLo₀ sHi₀ tHi₁) a P) +
+            regionSum (fareyCoord F)
+              (bottomRectPiece tLo₀ tHi₀ sLo₀ sHi₀
+                tLo₁ tHi₁ sLo₁) a P) +
+            regionSum (fareyCoord F)
+              (topRectPiece tLo₀ tHi₀ sLo₀ sHi₀
+                tLo₁ tHi₁ sHi₁) a P) :=
+  pairedRectangleRegionDifference_identity (fareyCoord F)
+    tLo₀ tHi₀ sLo₀ sHi₀ tLo₁ tHi₁ sLo₁ sHi₁
+    ht₀ hs₀ ht₁ hs₁ a b hab P
+
 end Paired
 end DirichletDivisor
