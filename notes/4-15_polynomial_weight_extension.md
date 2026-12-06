@@ -273,7 +273,7 @@ The exact polynomial-weight extension and Theorem 4.1 show that any *already ide
 This is a meaningful local result, but it does **not** close the end-to-end exponent. Still required:
 
 1. a certified polylogarithmic-cost procedure to construct the rational Chebyshev coefficients;
-2. proof that the paired correction traversal covers (3.1) exactly, with no gaps or multiplicity;
+2. use the fixed-four cumulative-threshold decomposition in §6.1, with exact root/threshold coverage and no gaps or multiplicity;
 3. the fallback prefix-antichain and \(m(F)\le N/H^2\) cutoff for the actual traversal;
 4. a charge for branch, strip, root, and cut-subtree work within \(N^{4/15+o(1)}\);
 5. a polylogarithmic bit-cost implementation of the high-side oracle;
@@ -327,7 +327,7 @@ The definition of weightedRun in WeightedRun.lean still calls the same step n C 
 
 Thus Theorem 2.1 is an exact *moment-evaluation extension*, not a band-complexity theorem. It says that once the algorithm has isolated a branch polygon, strip, or terminal column, its polynomially weighted contribution costs only polylogarithmically more. It does not show that only band-intersecting nodes are visited.
 
-The required next object is an explicit paired/band traversal for
+The direct paired/band traversal is one option, but it is not necessary for the (4/15) low-side exponent. The companion note 4-15_spine_length_charge.md gives a fixed-four cumulative-threshold alternative, recorded next. The paired/band traversal remains relevant if we want to save constants or pursue the stronger (1/5) target. The band object is
 \[
 \mathcal B_{a,b}(N)=
 \sum_{\substack{1\le u\le w,\ 1\le v\le h\\a<H_N(u,v)\le b}}
@@ -764,4 +764,41 @@ The two left child regions have the same Farey pair \(F_{\rm L}\); the two right
 Thus a common branch pair can be processed without recursively evaluating either endpoint tree independently: evaluate the two middle polygons, then recurse on the left pair and the right pair. The potential cost is one paired state rather than two unrelated states.
 
 This common-branch recurrence is exact. The missing step is a stability theorem guaranteeing that most paired states are common branches. For a branch/leaf mismatch, the leaf-side sublevel set must be intersected with the branch-side polygon and child pieces. The intersections are bounded by explicit floor curves but are not automatically rectangles. One must prove a constant-complexity clipping decomposition (or derive exact row/column moment formulas for the clipped pieces) and then bound the number of mismatch states.
+
+
+
+### 6.1 Fixed-four cumulative thresholds: no paired low tree is needed for \(4/15\)
+
+The compact-bump correction is split at its kink into two disjoint integer bands. Put
+\[
+a_-=\lfloor x_-\rfloor,\qquad
+m_0=\lfloor\bar x\rfloor,\qquad
+b_+=\lceil x_+\rceil-1.
+\]
+With the half-open convention, the bands are
+\[
+a_-<xy\leq m_0,\qquad m_0<xy\leq b_+.
+\]
+If \(P_-\) and \(P_+\) are the two polynomial approximants, their weighted band sums are exactly
+\[
+\mathcal W_{P_-}(m_0)-\mathcal W_{P_-}(a_-),
+\qquad
+\mathcal W_{P_+}(b_+)-\mathcal W_{P_+}(m_0),
+\]
+where
+\[
+\mathcal W_P(r)=\sum_{\substack{x,y\geq1\\xy\leq r}}P(xy).
+\]
+The polynomial approximants need only be accurate on their respective bands. Outside the band their polynomial values cancel exactly in the difference of cumulative sums.
+
+Thus four cumulative threshold evaluations suffice. For each threshold, independently run the same low-\(m\) truncation \(m(F)\leq P_H\). The companion spine-length theorem proves, conditionally on the inherited survival certificates, that each such low forest has
+\[
+T_{\rm low}(r)
+=O\!\left(\operatorname{polylog}N\,
+N^{1/6}\sqrt{P_H}\log(2P_H)\right)
+=N^{4/15+o(1)}.
+\]
+There are only four thresholds, so the combined low-side cost retains the \(4/15\) exponent. This avoids having to prove a shared recursion tree for nearby thresholds.
+
+This does **not** solve the high side: for each threshold, every non-spine child cut at \(m(F)>P_H\) must be represented exactly once by the high-side routine. The Voronoï tail cutoff \(M_H\) for the smoothed Riesz term is not, by itself, that identity. The exact matching between the high-\(m\) Farey residual and a noncircular dual expansion remains the main theorem.
 
