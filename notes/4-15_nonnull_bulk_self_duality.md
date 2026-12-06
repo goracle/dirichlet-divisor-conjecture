@@ -82,6 +82,37 @@ e\!\left(-2\sqrt{Nm}-\frac18\right).
 \]
 The moving-divisor coefficient is not the full \(\tau(m)\); it counts only divisors below the cone-dependent threshold.
 
+### 1.1 Where the full \(K_2\) kernel is actually the cone interior
+
+For a product-frequency mode \((j,\ell)\), the positive-quadrant saddle at \(u=N\) is
+\[
+x_*=\sqrt{\frac{N\ell}{j}},\qquad
+y_*=\sqrt{\frac{Nj}{\ell}}.
+\]
+In the boundary-cone coordinates \(m=x-q_0y,\ n=y\), this becomes
+\[
+\boxed{\displaystyle
+m_*=\sqrt{\frac{N}{j\ell}}(\ell-q_0j),
+\qquad
+n_*=\sqrt{\frac{N}{j\ell}}j.
+}
+\tag{1.8}
+\]
+Thus the smooth window \(\rho_+(m)\rho_+(n)\) is on its unit plateau at the saddle only when both \(m_*,n_*\ge3/4\). Since \(\ell-q_0j\ge1\),
+\[
+m_*,n_*\ge\sqrt{\frac{N}{R}}
+\quad\text{for }R=j\ell.
+\tag{1.9}
+\]
+In particular, for \(R\le R_0=o(N)\), both saddle coordinates tend uniformly to infinity, so the full positive-quadrant \(K_2\) kernel is the correct *interior stationary contribution*. A uniform estimate for the nonstationary complement is still needed before replacing the entire finite-cone Fourier coefficient by that kernel.
+
+For \(R\gg N\), modes with
+\[
+\ell-q_0j\lesssim\sqrt{R/N}
+\]
+can have \(m_*=O(1)\) and feel the cone-edge cutoff directly. These are not represented by the unwindowed \(K_2\) formula alone. The remaining modes with \(m_*\gg1\) are true interior modes, but their algebraic kink tail still needs oscillatory summation. Therefore (1.3) is the interior bulk model; the finite-window cone-edge family must be retained separately in a complete formula.
+
+
 A useful exact prefix formula follows by reversing the order of summation:
 \[
 \boxed{\displaystyle
