@@ -1718,3 +1718,36 @@ c(x(x-v)/q_0)\rho_+(v)\,dv.
 \]
 Its interval length is \(O(\sqrt C\log^2N)\). Splitting at the transported hinge \(v_N(x)=x-q_0N/x\) leaves Gevrey-two pieces with polylogarithmic scale. This makes the \(O(\log^2N)\) lower-edge slices suitable for polylogarithmic quadrature, subject to explicit derivative constants and a summed precision ledger.
  The same splitting gives \(O(\log^2N)\) quadrature nodes per edge slice and \(O(\log^4N)\) nodes in total for the \(O(\log^2N)\) lower-edge samples, assuming the fixed bump's Gevrey constants are uniform.
+
+### 10.16 Non-null high-cone bulk: restricted divisor transform and self-duality
+
+In product coordinates, the high-cone positive frequencies obey \(\ell>q_0j\). The point-mass kink coefficient has leading size
+\[
+N^{3/4}(j\ell)^{-5/4}e(-2\sqrt{Nj\ell}-1/8).
+\]
+Grouping \(m=j\ell\) produces the restricted divisor coefficient
+\[
+D_{q_0}(m)=\#\{j\mid m:m\ge q_0j^2+j\},
+\]
+with exact prefix
+\[
+\sum_{m\le X}D_{q_0}(m)
+=\sum_{j\le(\sqrt{q_0^2+4X}-q_0)/2}
+\left(\lfloor X/j\rfloor-q_0j\right)_+.
+\]
+The corresponding Dirichlet series is
+\[
+\sum_mD_{q_0}(m)m^{-s}
+=\sum_{j\ge1}j^{-s}\zeta(s,q_0j+1),\qquad\Re s>1.
+\]
+
+The absolute kink tail above \(m>R_0\) is
+\[
+O\!\left(N^{3/4}R_0^{-1/4}
+(1+\log(R_0/q_0))\right);
+\]
+hence the Gevrey smoothing cutoff cannot truncate the kink. A second B-process in \(\ell\), applied to phase \(2\sqrt{Naj}\), has saddle \(\ell_*=aN/h^2\) and amplitude \(\sqrt2\,h/a^2\); it reconstructs the original \(h\le\sqrt{N/q_0}\) reciprocal-Weyl sum. The transform is self-dual.
+
+A two-variable Poisson phase \(2\sqrt{Nak}-ra-sk\) has stationary set iff \(rs=N\), \(k/a=r/s\), but its Hessian determinant is zero. The high-cone exact rays correspond to divisors \(s\mid N\), \(s\le\sqrt{N/q_0}\). Non-divisor pairs with \(|N-rs|\le s/2\) are still near-resonant, so the exact divisor rays do not exhaust the dual. Boundary terms and the rank-one clean stationary set remain.
+
+The non-null target is therefore the restricted-divisor square-root sum above, not an independently shorter Bessel sum. No \(4/15\) evaluator has been obtained.
