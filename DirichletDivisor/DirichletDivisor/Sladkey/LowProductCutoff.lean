@@ -245,15 +245,22 @@ theorem lowProductPath_append_single_iff
     lowProductPath P (s, pre ++ [b]) ↔
       lowProductPath P (s, pre) ∧
         ((nodeF (s, pre)).child b).m ≤ P := by
+  have hPath : nodeF (s, pre ++ [b]) =
+      (nodeF (s, pre)).child b := by
+    change (rootS s).walk (pre ++ [b]) =
+      ((rootS s).walk pre).child b
+    rw [Farey.walk_append]
+    simp [Farey.walk_cons]
   constructor
   · intro h
     constructor
     · exact lowProductPath_ancestor_closed P s pre [b] h
     · change (nodeF (s, pre ++ [b])).m ≤ P at h
-      simpa [nodeF_append] using h
+      rw [hPath] at h
+      exact h
   · rintro ⟨_, hb⟩
     change (nodeF (s, pre ++ [b])).m ≤ P
-    rw [nodeF_append]
+    rw [hPath]
     exact hb
 
 /-- On an already-retained path, retention of the next edge is purely local. -/
