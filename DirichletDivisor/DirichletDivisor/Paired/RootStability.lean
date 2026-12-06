@@ -85,9 +85,11 @@ theorem rootQm_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
       _ = 2 + (r : ℝ) * (Δ : ℝ) /
             Real.sqrt ((r : ℝ) * n0) := by rw [hΔe]
   apply int_abs_le_twelve
-  have hz : (((rootQm r (n0 + Δ) : ℤ) - (rootQm r n0 : ℤ) : ℤ) : ℝ) =
-      ((rootQm r (n0 + Δ) : ℕ) : ℝ) - ((rootQm r n0 : ℕ) : ℝ) := by simp
-  rw [hz]
+  have castSub (m n : ℕ) :
+      (((m : ℤ) - (n : ℤ) : ℤ) : ℝ) =
+        (m : ℝ) - (n : ℝ) := by
+    norm_cast
+  rw [castSub]
   linarith [hbound, hb]
 
 /-- `|ΔQ⁺| ≤ 12`. -/
@@ -118,9 +120,11 @@ theorem rootQp_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
       _ = 2 + (r : ℝ) * (Δ : ℝ) /
             Real.sqrt ((r : ℝ) * n0) := by rw [hΔe]
   apply int_abs_le_twelve
-  have hz : (((rootQp r (n0 + Δ) : ℤ) - (rootQp r n0 : ℤ) : ℤ) : ℝ) =
-      ((rootQp r (n0 + Δ) : ℕ) : ℝ) - ((rootQp r n0 : ℕ) : ℝ) := by simp
-  rw [hz]
+  have castSub (m n : ℕ) :
+      (((m : ℤ) - (n : ℤ) : ℤ) : ℝ) =
+        (m : ℝ) - (n : ℝ) := by
+    norm_cast
+  rw [castSub]
   linarith [hbound, hb]
 
 /-- The floor-root `X⁻` moves up by at most one. -/
@@ -198,9 +202,40 @@ theorem root_edges_displacement (a n0 Δ : ℕ) (ha : 1 ≤ a) (hn0 : 1 ≤ n0)
   obtain ⟨p1, p2⟩ := abs_le.mp hQp
   obtain ⟨x1, x2⟩ := hXm
   obtain ⟨y1, y2⟩ := hXp
-  refine ⟨abs_le.mpr ⟨?_, ?_⟩, abs_le.mpr ⟨?_, ?_⟩,
-    abs_le.mpr ⟨?_, ?_⟩, abs_le.mpr ⟨?_, ?_⟩⟩ <;>
-  simp only [rootT0, rootT1, rootZ0, rootZ1, rootXp, rootXm] <;> omega
+  have x1Z : (rootXm a n0 : ℤ) ≤ rootXm a (n0 + Δ) := by
+    exact_mod_cast x1
+  have x2Z : (rootXm a (n0 + Δ) : ℤ) ≤ rootXm a n0 + 1 := by
+    exact_mod_cast x2
+  have y1Nat : rootXp (a + 1) n0 ≤ rootXp (a + 1) (n0 + Δ) := by
+    dsimp [rootXp, rootXm]
+    omega
+  have y2Nat : rootXp (a + 1) (n0 + Δ) ≤
+      rootXp (a + 1) n0 + 1 := by
+    dsimp [rootXp, rootXm]
+    omega
+  have y1Z : (rootXp (a + 1) n0 : ℤ) ≤
+      rootXp (a + 1) (n0 + Δ) := by
+    exact_mod_cast y1Nat
+  have y2Z : (rootXp (a + 1) (n0 + Δ) : ℤ) ≤
+      rootXp (a + 1) n0 + 1 := by
+    exact_mod_cast y2Nat
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [abs_le]
+    constructor <;> dsimp [rootT0] <;> linarith [p1, p2]
+  · rw [abs_le]
+    constructor
+    · dsimp [rootT1]
+      linarith [q1, x1Z]
+    · dsimp [rootT1]
+      linarith [q2, x2Z]
+  · rw [abs_le]
+    constructor <;> dsimp [rootZ0] <;> linarith [q1, q2]
+  · rw [abs_le]
+    constructor
+    · dsimp [rootZ1]
+      linarith [p1, y2Z]
+    · dsimp [rootZ1]
+      linarith [p2, y1Z]
 
 end Paired
 end DirichletDivisor
