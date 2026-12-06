@@ -36,8 +36,6 @@ def TangentBranchCertificate.ofStep
   obtain ⟨u4, v4, v5, hu4, hv4, hv5, hv6h, hu7w,
       hu4raw, hV4, hV5⟩ :=
     step_branch_splitCoordinates n C N L R w hstep
-  have hPwidth : 0 < (postStrip n N).w := by omega
-  have hPheight : 0 < (postStrip n N).h := by omega
   have hp : 0 < (postStrip n N).F.p := by
     rw [postStrip_F]
     exact hRun.hp
@@ -135,8 +133,7 @@ theorem pairedCommonBranchDifference_of_steps
     (hTop₁ :
       (n₁ : ℤ) < (postStrip n₁ N₁).H 1 (postStrip n₁ N₁).h)
     (hRight₁ :
-      (n₁ : ℤ) < (postStrip n₁ N₁).H (postStrip n₁ N₁).w 1)
-    (hF : N₀.F = N₁.F) :
+      (n₁ : ℤ) < (postStrip n₁ N₁).H (postStrip n₁ N₁).w 1) :
     let D₀ := TangentBranchCertificate.ofStep n₀ C₀ N₀ L₀ R₀ w₀
       hRun₀ hstep₀ hTop₀ hRight₀
     let D₁ := TangentBranchCertificate.ofStep n₁ C₁ N₁ L₁ R₁ w₁
