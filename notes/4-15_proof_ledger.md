@@ -1258,13 +1258,13 @@ p_1=F_0.D>p_0.
 \]
 Iterating the right child gives a chain \(F_j\) with \(q_j=q_0\leq P\) and strictly increasing \(p_j\). At every node \(F_j\), the left child has smaller product \(p_j>P\), so it is a first-crossing cut node, while the right child remains eligible because its smaller product is still \(q_0\leq P\).
 
-Thus a single surviving spine can generate many incomparable cut children:
+Thus the abstract Farey tree with only the cutoff rule can generate many incomparable cut children:
 \[
 F_0\to L,\quad
 F_0\to R\to L,\quad
 F_0\to R\to R\to L,\quad\ldots
 \]
-Their parent paths are nested, and all their parents have the same small spine vector. The cut children themselves are prefix-free, but their spineIdx values have products \(p_j>P\), so spineIdx_injOn gives no \(P\)-sized count. The parent indices do not solve this: they repeatedly reuse the same \(q_0\)-vector.
+Their parent paths are nested, and all their parents have the same small spine vector. This is an obstruction to a count based only on Farey monotonicity and the spine index; it is not yet a counterexample to the actual geometric recursion, because its rectangle dimensions may force termination much earlier. The cut children themselves are prefix-free, but their spineIdx values have products \(p_j>P\), so spineIdx_injOn gives no \(P\)-sized count. The parent indices do not solve this: they repeatedly reuse the same \(q_0\)-vector.
 
 This identifies the geometry that the high-side routine must compress: a long run of repeated same-direction Farey descendants, with the opposite child cut at each stage. A valid global \(4/15\) proof needs one of:
 
