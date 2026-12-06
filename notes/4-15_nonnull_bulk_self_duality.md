@@ -165,7 +165,7 @@ one may equivalently write
 \[
 A_{q_0}(X)
 =\operatorname{weightedS1}(X+1,J+1)
--2\mathcal R_J(X)-\frac{q_0J(J+1)}2.
+-\mathcal R_J(X)-\frac{q_0J(J+1)}2.
 \tag{1.10}
 \]
 This makes the connection to the current Lean/Python initial-column infrastructure exact. It does **not** yet provide a fast evaluator for the oscillatory sum (1.5): the required \(X\)-range and the number/precision of prefix evaluations still need to be costed.
