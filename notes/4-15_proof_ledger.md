@@ -1969,7 +1969,7 @@ u(n_1)-u(n_0)
 The integer split coordinate therefore changes by at most one. The transposed estimate holds for \(q\le CN^{1/5}\). This is a useful low-\(m\) stability lemma for the narrower resonant window, but it does not control all branch-polygon endpoints or prove the paired-tree complexity.
 
 
-### 10.23 Fixed-dimensional exact evaluation of clipped polynomial moments
+### 10.26 Fixed-dimensional exact evaluation of clipped polynomial moments
 
 A clipped Farey branch/strip piece intersected with the factor window \(S\le s<2S,\ 1\le r\le R\) is a rational polygon in a determinant-one chart, with \(O(1)\) affine inequalities and \(O(\log N)\)-bit coefficients. Its weight \(s^ar^b\) becomes a bivariate polynomial of degree \(a+b\) and coefficient bit length \(O((a+b)\log N)\).
 
@@ -1985,4 +1985,40 @@ M_k(\lambda)=\sum_{j=0}^k {k\choose j}\lambda^j
 interpolation at \(k+1\) good slopes recovers every mixed moment of total degree at most \(d\). Thus any rational polynomial weight of degree \(d\) can be summed over \(P\cap\mathbb Z^2\) in time polynomial in the polygon input bit size, coefficient bit size, and \(d\). For polylogarithmic parameters this is \(N^{o(1)}\).
 
 This supplies an exact local oracle for every clipped branch/strip/terminal polygon in the factor-window moment decomposition. It closes the local polygon-decomposition/evaluation issue, assuming each branch piece is supplied by its constant-complexity affine inequalities. It does not bound the number of paired states or prove the global \(4/15\) traversal cost.
+
+
+### 10.27 Conjugate branch-boundary displacement on low spines
+
+On a left smaller-product spine assume \(p\le q\), \(D=p+q+K\le C_DN^{1/3}\), \(p\le C_pN^{1/5}\), \(K^2=4pq+1\), and \(n_0,n_1\asymp N\) with \(n_1-n_0\ll N^{2/5}\log^2N\). For
+\[
+u(n)=\operatorname{isqrt}(4pn+\lfloor n/D\rfloor),
+\]
+the existing split-stability lemma gives \(u(n_1)-u(n_0)\le1\). The integer-square-root inequalities imply, for \(t=u(n)+\varepsilon\), \(\varepsilon=0,1\),
+\[
+t^2-4pn=\frac nD(1+O(N^{-1/15})),
+\qquad t^2-4pn\ge n/(2D).
+\]
+For
+\[
+Z(t,n)=\frac{Kt-\sqrt{t^2-4pn}}{2p},
+\]
+one has
+\[
+\partial_n Z=(t^2-4pn)^{-1/2}\ll\sqrt{D/N},
+\]
+and
+\[
+\partial_t Z
+=\frac{K-\sqrt{4pD+1}}{2p}
++O\!\left(\frac{D^{3/2}}{\sqrt N}
++\frac1p\sqrt{\frac DN}\right)
+=O(1).
+\]
+The main term is bounded because \(p\le q\), \(D-q=p+K\), and \(K\ge2\sqrt{pq}\); the error is bounded because \(D\ll N^{1/3}\). Therefore
+\[
+|\lfloor Z(u(n_1)+\varepsilon,n_1)\rfloor
+-\lfloor Z(u(n_0)+\varepsilon,n_0)\rfloor|
+\ll N^{1/15}\log^2N.
+\]
+The right-spine case is transposed. If the first one-sided branch/leaf mismatch can be shown to be a union of \(O(1)\) strips of this total thickness, then the mismatch cost per low spine is \(N^{1/15+o(1)}\); multiplying by \(O(P\log P)\) spine heads gives \(N^{4/15+o(1)}\). The mismatch-strip geometry is still an explicit open lemma, not a consequence of boundary displacement alone.
 
