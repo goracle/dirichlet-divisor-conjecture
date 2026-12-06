@@ -262,7 +262,7 @@ different thresholds. Since their additive weights are n₁+1 and n₀+1,
 respectively, the low region contributes the exact cardinality correction.
 -/
 theorem pairedWeightedRegionSpecDifference_identity
-    (n₀ n₁ : ℕ) (N₀ N₁ : Node)
+    (n₀ n₁ : ℕ) (N₀ N₁ : Node) (h₀₁ : n₀ ≤ n₁)
     (hF : N₀.F = N₁.F)
     (hpos₀ : ∀ u ∈ Finset.Icc 1 N₀.w,
       ∀ v ∈ Finset.Icc 1 N₀.h, N₀.H u v ≤ (n₀ : ℤ) →
@@ -300,7 +300,7 @@ theorem pairedWeightedRegionSpecDifference_identity
             rw [nodeProductRegionSum_changeWeight n₀ n₁ N₀ (n₀ : ℤ)]
     _ = _ := by
       rw [pairedNodeRegionDifference_identity N₀ N₁ n₁
-        (n₀ : ℤ) (n₁ : ℤ) (by exact_mod_cast Nat.le_of_lt (Nat.lt_succ_of_le (Nat.zero_le _)))
+        (n₀ : ℤ) (n₁ : ℤ) (by exact_mod_cast h₀₁)
         hF hpos₀ hpos₁]
 
 end Paired
