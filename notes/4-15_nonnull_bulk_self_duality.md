@@ -189,9 +189,19 @@ up to the same fixed transform constants and the corresponding B-process remaind
 \[
 h^2\le\frac{N}{q_0+1/a},
 \]
-which is the exact integer version of the shorter initial-strip cutoff.
+which is the exact integer version of the shorter initial-strip cutoff. But the B-process in \(k\) is justified only while its curvature is small:
+\[
+|f_a''(k_*)|=\frac{h^3}{2aN}\ll1.
+\tag{3.5}
+\]
+Thus it covers \(h\ll(aN)^{1/3}\). To cover the full range \(h\lesssim\sqrt{N/q_0}\), one needs
+\[
+a\gtrsim \frac{N^{1/2}}{q_0^{3/2}}
+\asymp \frac{Y^3}{N}
+\]
+up to the fixed curvature constant. For \(a\) below this threshold, the upper part of the dual \(h\)-range is itself high-curvature, so the second B-process cannot be invoked there.
 
-This is the key diagnostic: a second one-dimensional B-process in the dual index is the inverse transformation. It does not create a shorter independent sum; it reconstructs the original reciprocal-Weyl/Bernoulli object. Any real speedup has to use cancellation across \(a\), the restricted divisor coefficient, or a different global organization—not merely apply the same B-process again.
+This is the key diagnostic: a second one-dimensional B-process in the dual index is the inverse transformation. It does not create a shorter independent sum in the common low-curvature range; it reconstructs the original reciprocal-Weyl/Bernoulli phase and weight. The remaining (a\lesssim Y^3/N) high-curvature range still needs a new argument. Any real speedup has to use cancellation across \(a\), the restricted divisor coefficient, or a different global organization—not merely apply the same B-process again.
 
 ---
 
