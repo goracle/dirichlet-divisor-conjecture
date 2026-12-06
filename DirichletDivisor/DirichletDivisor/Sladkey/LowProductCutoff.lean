@@ -251,6 +251,106 @@ theorem spineIdx_walk_last :
           exact ih (F.child a) b (by simpa using h)
 
 /--
+Appending one edge to a nonempty Farey path preserves the smaller product
+exactly when the new edge has the same direction as the previous edge.
+Thus the maximal smaller-product spines along a path are precisely its
+maximal constant-direction runs, after the initial root slot.
+-/
+theorem walk_append_preserves_m_iff_last
+    (F : Farey) (l : List Bool) (b : Bool)
+    (hp : 0 < (F.walk l).p)
+    (hlast : ∃ a, l.getLast? = some a) :
+    (F.walk (l ++ [b])).m = (F.walk l).m ↔
+      l.getLast? = some b := by
+  rw [Farey.walk_append]
+  change ((F.walk l).child b).m = (F.walk l).m ↔
+    l.getLast? = some b
+  rw [Farey.child_m_eq_iff_spineIdx (F.walk l) hp b]
+  constructor
+  · intro h
+    obtain ⟨a, ha⟩ := hlast
+    have hslot := spineIdx_walk_last F l a ha
+    have hab : a = b := by
+      rw [hslot] at h
+      exact h
+    simpa [hab] using ha
+  · intro h
+    exact spineIdx_walk_last F l b h
+
+/--
+If the next edge turns away from the previous edge, then the smaller
+product increases strictly. This is the exact path-local spine-head test.
+-/
+theorem walk_append_increases_m_iff_turn
+    (F : Farey) (l : List Bool) (b : Bool)
+    (hp : 0 < (F.walk l).p)
+    (hlast : ∃ a, l.getLast? = some a) :
+    (F.walk l).m < (F.walk (l ++ [b])).m ↔
+      ¬ l.getLast? = some b := by
+  have hle : (F.walk l).m ≤ (F.walk (l ++ [b])).m := by
+    rw [Farey.walk_append]
+    change (F.walk l).m ≤ ((F.walk l).child b).m
+    exact Farey.m_le_child (F.walk l) b
+  have heq := walk_append_preserves_m_iff_last F l b hp hlast
+  constructor
+  · intro h hlastb
+    have hsame := heq.mpr hlastb
+    omega
+  · intro hturn
+    have hne : (F.walk l).m ≠ (F.walk (l ++ [b])).m := by
+      intro hsame
+      exact hturn (heq.mp hsame)
+    omega
+
+/--
+Once a path has entered a smaller-product spine, every repeated edge in
+that direction preserves m. This packages the local edge criterion into
+an arbitrary finite constant-direction suffix.
+-/
+theorem walk_replicate_preserves_m :
+    ∀ (k : ℕ) (F : Farey) (b : Bool),
+      0 < F.p → (spineIdx F).2 = b →
+        (F.walk (List.replicate k b)).m = F.m := by
+  intro k
+  induction k with
+  | zero =>
+      intro F b hp hslot
+      simp
+  | succ k ih =>
+      intro F b hp hslot
+      rw [List.replicate_succ, Farey.walk_cons]
+      have hpChild : 0 < (F.child b).p := by
+        cases b with
+        | false =>
+            simpa [Farey.child, Farey.leftChild_p] using hp
+        | true =>
+            simpa [Farey.child, Farey.rightChild_p] using
+              (lt_trans hp F.p_lt_D)
+      calc
+        ((F.child b).walk (List.replicate k b)).m =
+            (F.child b).m :=
+          ih (F.child b) b hpChild (spineIdx_child_slot F b)
+        _ = F.m :=
+          (Farey.child_m_eq_iff_spineIdx F hp b).2 hslot
+
+/-- The standard root family starts with a right smaller-product spine. -/
+theorem rootS_spineIdx_slot (s : ℕ) :
+    (spineIdx (rootS s)).2 = true := by
+  simp [spineIdx, rootS, Farey.p, Farey.q]
+
+/--
+The Farey label of a source path splits exactly at a path concatenation:
+the suffix is a walk from the Farey node at the prefix.
+-/
+theorem nodeF_append (s : ℕ) (pre suffix : List Bool) :
+    nodeF (s, pre ++ suffix) =
+      (nodeF (s, pre)).walk suffix := by
+  change (rootS s).walk (pre ++ suffix) =
+    ((rootS s).walk pre).walk suffix
+  exact Farey.walk_append (rootS s) pre suffix
+
+
+/--
 The actual recursion children inherit the same smaller-product partition
 as their Farey pairs: one child continues the current spine, the other
 starts a new spine at the parent's larger product.
