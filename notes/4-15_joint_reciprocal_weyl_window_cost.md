@@ -1057,3 +1057,52 @@ This is a structural quadrature reduction. To turn the node count into a bit-com
 
 
 The preceding rescaling shows that this is polylogarithmic in a more concrete sense: split at the two fixed step endpoints and the transported hinge, then use \(O(\log^2N)\) Gevrey-two quadrature nodes on each of the at most four normalized pieces per \(x\). With \(O(\log^2N)\) values of \(x\), this gives \(O(\log^4N)\) quadrature nodes for the opposite-axis family, conditional only on the uniform derivative constants of the fixed bump.
+
+
+## 2.3 A second B-process in the dual variable is an involution, not a new saving
+
+There is a useful obstruction to the most tempting next step. Fix \(a\) and a dyadic cutoff \(\omega(y/X)\). The first B-process replaces the \(y\)-sum by
+\[
+\frac{(aN)^{3/4}}{\sqrt2}
+\sum_{k\ge1} k^{-5/4}
+\omega\!\left(\frac{\sqrt{aN/k}}X\right)
+e\!\left(2\sqrt{aNk}+\frac18\right).
+\tag{2.5}
+\]
+Now apply Poisson summation to this \(k\)-sum. With dual frequency \(h\), the phase is
+\[
+\Phi_h(k)=2\sqrt{aNk}-hk.
+\]
+Its stationary point exists for \(h>0\) and is
+\[
+k_*=\frac{aN}{h^2},\qquad
+\Phi_h(k_*)=\frac{aN}{h},\qquad
+\Phi_h''(k_*)=-\frac{h^3}{2aN}.
+\tag{2.6}
+\]
+The amplitude at the saddle is
+\[
+\frac{(aN)^{3/4}}{\sqrt2}k_*^{-5/4}
+=\frac{h^{5/2}}{\sqrt{2aN}}.
+\]
+Dividing by \(\sqrt{|\Phi_h''(k_*)|}\), the stationary-phase factor, gives exactly
+\[
+\frac{h^{5/2}}{\sqrt{2aN}}
+\frac{\sqrt{2aN}}{h^{3/2}}=h.
+\tag{2.7}
+\]
+The negative curvature contributes the phase \(-1/8\), which cancels the \(+1/8\) from the first B-process. Finally,
+\[
+\omega\!\left(\frac{\sqrt{aN/k_*}}X\right)
+=\omega(h/X).
+\]
+Thus the second B-process has principal term
+\[
+\sum_{h\ge1}h\,\omega(h/X)e(aN/h),
+\tag{2.8}
+\]
+which is precisely the original dyadic sum \(W_{a,X}\).
+
+This is more than a heuristic phase resemblance: the stationary point, amplitude, cutoff, and Maslov phase all return exactly. The B-transform is microlocally self-inverting here. Applying another one-dimensional B-process to the \(k\)-sum cannot by itself produce a shorter evaluator; at principal-symbol level it reconstructs the original \(y\)-sum. Any useful second transform must act on additional arithmetic structure—most plausibly the moving divisor coefficient \(D_{X,A}(m)\)—rather than merely transforming the square-root phase again.
+
+The statement is at the principal stationary-phase level. A quantitative algorithm would still have to propagate both B-process remainders, endpoint terms, and the finite \(a\)-cutoff. But it rules out treating a second B-process as an independent source of cancellation.
