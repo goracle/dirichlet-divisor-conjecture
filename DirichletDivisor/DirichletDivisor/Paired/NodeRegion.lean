@@ -72,6 +72,7 @@ its shifted rectangle in the Farey chart. Positivity of both chart
 coordinates is the only extra hypothesis needed to match the product
 sublevel predicate.
 -/
+set_option maxHeartbeats 2000000 in
 theorem nodeProductRegionSum_eq_regionSum_of_positive
     (W : ℕ) (N : Node) (r : ℤ)
     (hpos : ∀ u ∈ Finset.Icc 1 N.w,
@@ -214,8 +215,8 @@ theorem nodeProductRegionSum_changeWeight
           ring
     _ = ((W₁ : ℤ) - (W₀ : ℤ)) *
           (nodeProductPointCount N r : ℤ) := by
-            simp [nodeProductPointCount, Finset.sum_const,
-              nsmul_eq_mul, mul_comm]
+            simp [nodeProductPointCount, Finset.sum_const, mul_comm]
+            <;> ring
 
 /-- The standard weighted specification is the diagonal instance W = r = n. -/
 theorem weightedRegionSpec_eq_nodeProductRegionSum
