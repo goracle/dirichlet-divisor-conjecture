@@ -1769,3 +1769,6 @@ For the cone-coordinate saddle, writing \(\ell=q_0j+d\), one has
 m_*=\sqrt{N/(j\ell)}\,d,\qquad n_*=\sqrt{N/(j\ell)}\,j.
 \]
 Hence for \(j\ell=o(N)\) both saddle coordinates are large and the unwindowed \(K_2\) kernel supplies the interior stationary contribution (subject to a uniform nonstationary-complement estimate). At \(j\ell\gg N\), a thin family with \(d\lesssim\sqrt{j\ell/N}\) has \(m_*=O(1)\) and feels the cone-edge cutoff; it must be kept as a separate window-edge family. The restricted-divisor Bessel sum is only the interior bulk model, not yet the full finite-cone Fourier coefficient.
+
+
+The same return map is visible directly in the cone offset \(d=\ell-q_0j\). For fixed \(j\gg A_0:=\sqrt N/q_0^{3/2}=Y^3/N\), the \(d\)-phase has curvature at most \(A_0/(2j)\). Its B-process saddle is \(d_*=j(N/h^2-q_0)\), its phase is \(j(N/h+q_0h)\), and its weighted amplitude is \(\sqrt2\,h/j^2\). Since \(q_0h\in\mathbb Z\), the exponential reduces to \(e(jN/h)\), the high-\(j\) tail of the original Bernoulli Fourier series. The endpoint \(d\ge1\) must be retained when \(d_*<1\); the transition \(j\asymp A_0\) is the unresolved order-one-curvature layer.
