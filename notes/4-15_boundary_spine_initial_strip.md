@@ -1113,3 +1113,55 @@ This makes the connection with the reciprocal-Weyl formula especially concrete: 
 \frac{N}{Y^2}\asymp P_*=N^{1/5+o(1)}.
 \]
 The remaining speedup must therefore come from a genuinely joint/canceling evaluation of the truncated initial-strip Bernoulli/floor-sum residual. Reapplying the same decomposition without such a cancellation merely moves the cutoff by logarithmic factors and does not improve the power exponent.
+
+
+### 14.1 Exact product-band window and full-cone Poisson identity
+
+For real support endpoints \(x_-<x_+\), set
+\[
+A=\lfloor x_-\rfloor+1,\qquad B=\lceil x_+\rceil-1.
+\]
+These are exactly the integers satisfying \(x_-<k<x_+\). Define
+\[
+W_{N;A,B}(m,n)
+=
+W_N(m,n)\rho_{A,B}(Q_F^+(m,n)).
+\tag{14.6}
+\]
+Because \(W_N\) is smooth and compactly supported, so is \(W_{N;A,B}P(Q_F^+)\). At integer \((m,n)\), the product \(Q_F^+(m,n)\) is an integer, and therefore
+\[
+W_{N;A,B}(m,n)
+=
+1
+\]
+exactly when all of the following hold: \(m,n\ge1\); the associated Lean coordinates lie in the finite node rectangle; and \(x_-<Q_F^+(m,n)<x_+\). Otherwise it is zero. Consequently the finite-node polynomial approximation to the compact correction on its exact support band has the exact Poisson identity
+\[
+\boxed{\displaystyle
+\sum_{\substack{m,n\in\mathbb Z\\m,n\ge1\\(t,s)\text{ in node rectangle}\\
+x_-<Q_F^+(m,n)<x_+}}
+P(Q_F^+(m,n))
+=
+\sum_{r,s\in\mathbb Z}
+\int_{\mathbb R^2}
+W_{N;A,B}(m,n)P(Q_F^+(m,n))e(-rm-sn)\,dm\,dn.
+}
+\tag{14.7}
+\]
+Thus both the spatial clipping and the product support can be represented by one compactly supported smooth lattice window, exactly on the lattice. This avoids an unproved half-open convention at either the rectangle edges or the two product endpoints.
+
+There is also a full-cone version with no spatial rectangle. For any Farey pair with nonnegative vector entries and positive denominators on the cone, define
+\[
+W_F^+(m,n)=\rho_+(m)\rho_+(n)\rho_{A,B}(Q_F^+(m,n)).
+\]
+For the root cones and the boundary tail \(B_s\) with \(s\ge2\), \(Q_F^+\) is coercive on \(m,n\ge1/4\), so \(W_F^+\) is compactly supported. Then
+\[
+\sum_{m,n\ge1,\ x_-<Q_F^+(m,n)<x_+}P(Q_F^+(m,n))
+=
+\sum_{r,s\in\mathbb Z}
+\int_{\mathbb R^2}
+W_F^+(m,n)P(Q_F^+(m,n))e(-rm-sn)\,dm\,dn.
+\tag{14.8}
+\]
+This is the exact Poisson interface for the *entire rational cone* \(I_F\), rather than just one clipped Sladkey rectangle. Its interior dual kernel is the Fresnel transform (12.5); the positive-cone axes are handled by the exact factors \(\rho_+\), and the product endpoints by \(\rho_{A,B}\).
+
+**Cost caveat:** (14.7)–(14.8) are exact identities, not complexity bounds. The smooth-window Fourier transforms have to be evaluated or truncated with certified total error. In particular, the \(\xi=0\) singularity in the full-plane Fresnel representation and the high-frequency tails of the finite windows remain to be handled.
