@@ -2022,3 +2022,20 @@ The main term is bounded because \(p\le q\), \(D-q=p+K\), and \(K\ge2\sqrt{pq}\)
 \]
 The right-spine case is transposed. If the first one-sided branch/leaf mismatch can be shown to be a union of \(O(1)\) strips of this total thickness, then the mismatch cost per low spine is \(N^{1/15+o(1)}\); multiplying by \(O(P\log P)\) spine heads gives \(N^{4/15+o(1)}\). The mismatch-strip geometry is still an explicit open lemma, not a consequence of boundary displacement alone.
 
+
+### 10.26 Euclidean root quotient for the restricted divisor moments
+
+For \(X_->4S^2\), every pair \(r,s\) with \(S\le s<2S\) and \(X_-\le rs\le X_+\) satisfies \(r>s\). Put \(q=\lfloor r/s\rfloor\), \(m=r-qs\), \(n=s-m\). Then \(0\le m<s\), \(n\ge1\), and
+\[
+s=m+n,\qquad r=(q+1)m+qn,
+\qquad rs=q(m+n)^2+m(m+n).
+\]
+This is precisely the root Farey form at \(F_q=((q+1,1),(q,1))\), with the Euclidean half-open convention assigning each pair to one root. The weight \(s^ir^j\) becomes the polynomial \((m+n)^i((q+1)m+qn)^j\).
+
+The relevant root indices satisfy
+\[
+\max\left(1,\left\lfloor X_-/(4S^2)\right\rfloor-1\right)
+\le q\le\lfloor X_+/S^2\rfloor,
+\]
+so there are \(O(X/S^2)\) quotient roots. A direct scan costs \(O(S)\); an optimistic polylog-cost-per-root sweep costs \(O(X/S^2)\). Their minimum balances at \(S=X^{1/3}\) with cost \(X^{1/3}\). For the top block \(S=N^{2/5}\), the quotient count is only \(N^{1/5}\), but the critical block \(S=N^{1/3}\) remains \(N^{1/3}\). A \(4/15\) evaluator therefore needs to aggregate over the critical quotient range, not merely replace divisor enumeration by root enumeration.
+
