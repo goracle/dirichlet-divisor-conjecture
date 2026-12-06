@@ -289,7 +289,7 @@ theorem lowProductPath_child_iff_spineOrLowMax
       (spineIdx (nodeF (s, pre))).2 = b ∨
         (nodeF (s, pre)).M ≤ P := by
   rw [lowProductPath_child_iff P s pre b hpre]
-  exact (nodeF (s, pre)).lowProductChild_iff_spineOrLowMax P hp
+  exact lowProductChild_iff_spineOrLowMax (nodeF (s, pre)) P hp
     (by simpa [lowProductPath] using hpre) b
 
 
@@ -400,7 +400,7 @@ theorem walk_append_increases_m_iff_turn
   · intro hturn
     have hne : (F.walk l).m ≠ (F.walk (l ++ [b])).m := by
       intro hsame
-      exact hturn (heq.mp hsame)
+      exact hturn (heq.mp hsame.symm)
     omega
 
 /--
@@ -511,7 +511,7 @@ theorem step_branch_lowProductChild_iff
     | false => simpa [Farey.child] using hL
     | true => simpa [Farey.child] using hR
   rw [hchild]
-  exact N.F.lowProductChild_iff_spineOrLowMax P hp hLow b
+  exact lowProductChild_iff_spineOrLowMax N.F P hp hLow b
 
 end Sladkey
 end DirichletDivisor
