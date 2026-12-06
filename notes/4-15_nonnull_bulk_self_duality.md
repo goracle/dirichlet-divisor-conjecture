@@ -130,6 +130,47 @@ Indeed, for fixed \(j\), the allowed multiples \(m=j\ell\le X\) have
 \((\lfloor X/j\rfloor-q_0j)_+\).
 This is a truncated divisor/floor-sum object and gives a direct interface to the existing weighted initial-column machinery.
 
+### 1.2 Exact reduction of the restricted-divisor prefix to a truncated Riesz difference
+
+For integer \(X\), let
+\[
+J=J(X)=\left\lfloor\frac{\sqrt{1+4q_0X}-1}{2q_0}\right\rfloor,
+\qquad
+\mathcal R_J(X)=\sum_{j=1}^J\sum_{k\le X/j}(X-jk).
+\]
+The discrete difference identity
+\[
+\mathcal R_J(X+1)-\mathcal R_J(X)
+=\sum_{j=1}^J\left\lfloor\frac Xj\right\rfloor
+\tag{1.8}
+\]
+is exact: for each fixed \(j\), increasing \(X\) by one adds one to each of the old \(\lfloor X/j\rfloor\) summands, and any newly admitted product \(jk=X+1\) has weight zero. Hence
+\[
+\boxed{\displaystyle
+A_{q_0}(X)
+=\mathcal R_J(X+1)-\mathcal R_J(X)
+-\frac{q_0J(J+1)}2.
+}
+\tag{1.9}
+\]
+Thus the moving-divisor prefix is exactly a first difference of a **truncated first Riesz mean**, plus a quadratic correction. It is not merely analogous to the existing weighted initial-column primitive.
+
+For the convention
+\[
+\operatorname{weightedS1}(X+1,J+1)
+=\sum_{j\le J}\sum_{k\le X/j}(X+1-jk)
+=\mathcal R_J(X)+\sum_{j\le J}\left\lfloor\frac Xj\right\rfloor,
+\]
+one may equivalently write
+\[
+A_{q_0}(X)
+=\operatorname{weightedS1}(X+1,J+1)
+-2\mathcal R_J(X)-\frac{q_0J(J+1)}2.
+\tag{1.10}
+\]
+This makes the connection to the current Lean/Python initial-column infrastructure exact. It does **not** yet provide a fast evaluator for the oscillatory sum (1.5): the required \(X\)-range and the number/precision of prefix evaluations still need to be costed.
+
+
 For \(\Re s>1\), the Dirichlet series of the coefficient is
 \[
 \boxed{\displaystyle
