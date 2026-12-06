@@ -114,5 +114,48 @@ theorem rectangle_sdiff_four_disjoint
       le_min_iff, max_le_iff] at hz₁ hz₂
     omega
 
+
+/-- Exact weighted sum decomposition over the four disjoint difference strips. -/
+theorem rectangle_sdiff_sum_eq_four
+    (tLo tHi sLo sHi tLo' tHi' sLo' sHi' : ℤ)
+    (ht₀ : tLo ≤ tHi) (hs₀ : sLo ≤ sHi)
+    (ht₁ : tLo' ≤ tHi') (hs₁ : sLo' ≤ sHi')
+    (f : ℤ × ℤ → ℤ) :
+    (∑ z ∈ rectangle tLo tHi sLo sHi \ rectangle tLo' tHi' sLo' sHi', f z) =
+      (((∑ z ∈ leftRectPiece tLo tHi sLo sHi tLo', f z) +
+          (∑ z ∈ rightRectPiece tLo tHi sLo sHi tHi', f z)) +
+          (∑ z ∈ bottomRectPiece tLo tHi sLo sHi tLo' tHi' sLo', f z)) +
+          (∑ z ∈ topRectPiece tLo tHi sLo sHi tLo' tHi' sHi', f z) := by
+  classical
+  let L := leftRectPiece tLo tHi sLo sHi tLo'
+  let R := rightRectPiece tLo tHi sLo sHi tHi'
+  let B := bottomRectPiece tLo tHi sLo sHi tLo' tHi' sLo'
+  let T := topRectPiece tLo tHi sLo sHi tLo' tHi' sHi'
+  have hparts : rectangle tLo tHi sLo sHi \ rectangle tLo' tHi' sLo' sHi' =
+      (((L ∪ R) ∪ B) ∪ T) := by
+    simpa [L, R, B, T] using
+      rectangle_sdiff_eq_four tLo tHi sLo sHi tLo' tHi' sLo' sHi'
+        ht₀ hs₀ ht₁ hs₁
+  obtain ⟨hLR, hLB, hLT, hRB, hRT, hBT⟩ :=
+    rectangle_sdiff_four_disjoint
+      tLo tHi sLo sHi tLo' tHi' sLo' sHi' ht₀ hs₀ ht₁ hs₁
+  have hLRB : Disjoint (L ∪ R) B := by
+    apply Finset.disjoint_left.mpr
+    intro z hz hzb
+    rcases Finset.mem_union.mp hz with hzl | hzr
+    · exact (Finset.disjoint_left.mp hLB) hzl hzb
+    · exact (Finset.disjoint_left.mp hRB) hzr hzb
+  have hLRTB : Disjoint ((L ∪ R) ∪ B) T := by
+    apply Finset.disjoint_left.mpr
+    intro z hz hzt
+    rcases Finset.mem_union.mp hz with hzlOrR | hzb
+    · rcases Finset.mem_union.mp hzlOrR with hzl | hzr
+      · exact (Finset.disjoint_left.mp hLT) hzl hzt
+      · exact (Finset.disjoint_left.mp hRT) hzr hzt
+    · exact (Finset.disjoint_left.mp hBT) hzb hzt
+  rw [hparts, Finset.sum_union hLRTB,
+    Finset.sum_union hLRB, Finset.sum_union hLR]
+  simp [L, R, B, T]
+
 end Paired
 end DirichletDivisor
