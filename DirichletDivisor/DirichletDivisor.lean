@@ -87,6 +87,7 @@ import DirichletDivisor.Paired.TruncatedRun
 import DirichletDivisor.Paired.TruncatedCertificate
 import DirichletDivisor.Paired.TruncatedSpines
 import DirichletDivisor.Paired.RootBranchStability
+import DirichletDivisor.Paired.TruncatedFromRoot
 
 import DirichletDivisor.Sladkey.Basic
 import DirichletDivisor.Sladkey.Spine
