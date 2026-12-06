@@ -67,6 +67,7 @@ import DirichletDivisor.BlockSchedule
 import DirichletDivisor.BlockCost
 import DirichletDivisor.LocalStage
 import DirichletDivisor.LocalCover
+import DirichletDivisor.Paired.Basic
 
 import DirichletDivisor.Sladkey.Basic
 import DirichletDivisor.Sladkey.Spine
