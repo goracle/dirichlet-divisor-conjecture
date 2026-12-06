@@ -1843,3 +1843,12 @@ A_{q_0}(X)=
 }
 \]
 In particular, the correction is one copy of \(\mathcal R_J\), not two. The two equivalent representations (first difference of \(\mathcal R_J\), or weightedS1 minus \(\mathcal R_J\)) are exact; neither by itself yields a fast oscillatory evaluator for the restricted-divisor sum.
+
+
+### 10.16 The square-root B-process is self-inverting at principal order
+
+For fixed \(a\), the first B-process has dual phase \(2\sqrt{aNk}+1/8\) and amplitude \((aN)^{3/4}k^{-5/4}/\sqrt2\). Poisson summation in \(k\), with dual frequency \(h>0\), has stationary point \(k_*=aN/h^2\). The transformed phase is \(aN/h\), the negative-curvature phase \(-1/8\) cancels \(+1/8\), and the amplitude is exactly \(h\). The cutoff becomes \(\omega(h/X)\). Hence the second B-process reconstructs
+\[
+\sum_{h\ge1}h\,\omega(h/X)e(aN/h)=W_{a,X}
+\]
+at principal stationary-phase order. This rules out a naive second B-process as a complexity improvement; a new transform must exploit the moving divisor coefficient or other arithmetic coupling, not just re-transform the square-root phase.
