@@ -22,6 +22,10 @@ def nodeProductPointSet (N : Node) (r : ℤ) : Finset (ℕ × ℕ) :=
   (Finset.Icc 1 N.w ×ˢ Finset.Icc 1 N.h).filter
     (fun p => N.H p.1 p.2 ≤ r)
 
+/-- Number of local node points below a product cutoff. -/
+def nodeProductPointCount (N : Node) (r : ℤ) : ℕ :=
+  (nodeProductPointSet N r).card
+
 /-- The same region with a fixed weight parameter, independent of its cutoff. -/
 def nodeProductRegionSum (W : ℕ) (N : Node) (r : ℤ) : ℤ :=
   ∑ p ∈ nodeProductPointSet N r,
@@ -171,6 +175,34 @@ theorem nodeProductRegionSum_eq_regionSum_of_positive
               (fareyCoord N.F (nodeChartPoint N p)).2 := by
                 rw [← hchart]
 
+/--
+Changing only the additive weight parameter adds the same constant at every
+point of the retained product region.
+-/
+theorem nodeProductRegionSum_changeWeight
+    (W₀ W₁ : ℕ) (N : Node) (r : ℤ) :
+    nodeProductRegionSum W₁ N r - nodeProductRegionSum W₀ N r =
+      ((W₁ : ℤ) - (W₀ : ℤ)) * (nodeProductPointCount N r : ℤ) := by
+  classical
+  unfold nodeProductRegionSum
+  calc
+    (∑ p ∈ nodeProductPointSet N r,
+        (W₁ : ℤ) + 1 - N.H p.1 p.2) -
+      ∑ p ∈ nodeProductPointSet N r,
+        (W₀ : ℤ) + 1 - N.H p.1 p.2 =
+      ∑ p ∈ nodeProductPointSet N r,
+        ((W₁ : ℤ) + 1 - N.H p.1 p.2 -
+          ((W₀ : ℤ) + 1 - N.H p.1 p.2)) := by
+            rw [← Finset.sum_sub_distrib]
+    _ = ∑ p ∈ nodeProductPointSet N r, ((W₁ : ℤ) - (W₀ : ℤ)) := by
+      apply Finset.sum_congr rfl
+      intro p hp
+      ring
+    _ = ((W₁ : ℤ) - (W₀ : ℤ)) *
+          (nodeProductPointCount N r : ℤ) := by
+            simp [nodeProductPointCount, Finset.sum_const,
+              nsmul_eq_mul, mul_comm]
+
 /-- The standard weighted specification is the diagonal instance W = r = n. -/
 theorem weightedRegionSpec_eq_nodeProductRegionSum
     (n : ℕ) (N : Node) :
@@ -223,6 +255,53 @@ theorem pairedNodeRegionDifference_identity
       pairedFareyRegionDifference_identity N₁.F
         (nodeChartRectangle N₀) (nodeChartRectangle N₁) a b hab
         (fun k => (W : ℤ) + 1 - k)
+
+/--
+The paired identity also compares the actual weighted specifications at two
+different thresholds. Since their additive weights are n₁+1 and n₀+1,
+respectively, the low region contributes the exact cardinality correction.
+-/
+theorem pairedWeightedRegionSpecDifference_identity
+    (n₀ n₁ : ℕ) (N₀ N₁ : Node)
+    (hF : N₀.F = N₁.F)
+    (hpos₀ : ∀ u ∈ Finset.Icc 1 N₀.w,
+      ∀ v ∈ Finset.Icc 1 N₀.h, N₀.H u v ≤ (n₀ : ℤ) →
+        1 ≤ N₀.weightedX u v ∧ 1 ≤ N₀.weightedY u v)
+    (hpos₁ : ∀ u ∈ Finset.Icc 1 N₁.w,
+      ∀ v ∈ Finset.Icc 1 N₁.h, N₁.H u v ≤ (n₁ : ℤ) →
+        1 ≤ N₁.weightedX u v ∧ 1 ≤ N₁.weightedY u v) :
+    Node.weightedRegionSpec n₁ N₁ -
+        Node.weightedRegionSpec n₀ N₀ =
+      (bandSum (fareyCoord N₁.F)
+          (nodeChartRectangle N₀ ∩ nodeChartRectangle N₁)
+          (n₀ : ℤ) (n₁ : ℤ)
+          (fun k => (n₁ : ℤ) + 1 - k) +
+        regionSum (fareyCoord N₁.F)
+          (nodeChartRectangle N₁ \\ nodeChartRectangle N₀) (n₁ : ℤ)
+          (fun k => (n₁ : ℤ) + 1 - k) -
+        regionSum (fareyCoord N₁.F)
+          (nodeChartRectangle N₀ \\ nodeChartRectangle N₁) (n₀ : ℤ)
+          (fun k => (n₁ : ℤ) + 1 - k)) +
+        ((n₁ : ℤ) - (n₀ : ℤ)) *
+          (nodeProductPointCount N₀ (n₀ : ℤ) : ℤ) := by
+  rw [weightedRegionSpec_eq_nodeProductRegionSum,
+    weightedRegionSpec_eq_nodeProductRegionSum]
+  calc
+    nodeProductRegionSum n₁ N₁ (n₁ : ℤ) -
+        nodeProductRegionSum n₀ N₀ (n₀ : ℤ) =
+      (nodeProductRegionSum n₁ N₁ (n₁ : ℤ) -
+        nodeProductRegionSum n₁ N₀ (n₀ : ℤ)) +
+        (nodeProductRegionSum n₁ N₀ (n₀ : ℤ) -
+          nodeProductRegionSum n₀ N₀ (n₀ : ℤ)) := by ring
+    _ = (nodeProductRegionSum n₁ N₁ (n₁ : ℤ) -
+          nodeProductRegionSum n₁ N₀ (n₀ : ℤ)) +
+        ((n₁ : ℤ) - (n₀ : ℤ)) *
+          (nodeProductPointCount N₀ (n₀ : ℤ) : ℤ) := by
+            rw [nodeProductRegionSum_changeWeight n₀ n₁ N₀ (n₀ : ℤ)]
+    _ = _ := by
+      rw [pairedNodeRegionDifference_identity N₀ N₁ n₁
+        (n₀ : ℤ) (n₁ : ℤ) (by exact_mod_cast Nat.le_of_lt (Nat.lt_succ_of_le (Nat.zero_le _)))
+        hF hpos₀ hpos₁]
 
 end Paired
 end DirichletDivisor
