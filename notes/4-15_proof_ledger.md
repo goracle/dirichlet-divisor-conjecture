@@ -1757,4 +1757,15 @@ For the cone-coordinate saddle, writing \(\ell=q_0j+d\), one has
 \[
 m_*=\sqrt{N/(j\ell)}\,d,\qquad n_*=\sqrt{N/(j\ell)}\,j.
 \]
+Hence for \(j\ell=o(N)\) both saddle coordinates are large and the unwindowed \(K_2\) kernel supplies the interior stationary contribution (subject to a uniform nonstationary-complement estimate). At \(j\ell\gg N\), a thin family with \(d\lesssim\sqrt{j\ell/N}\) has \(m_*=O(1)\) and feels the cone-edge cutoff; it must be kept as a separate window-edge family. The restricted-divisor Bessel sum is only the interior bulk model, not yet the full finite-cone Fourier coefficient. The half-line cutoff \\(\\ell\\ge q_0a+1\\) also produces a lower-endpoint term; (3.3) is only the interior stationary contribution. That endpoint is the cone-edge family and is not included in the formal inverse calculation.
+
+A two-variable Poisson phase \(2\sqrt{Nak}-ra-sk\) has stationary set iff \(rs=N\), \(k/a=r/s\), but its Hessian determinant is zero. The high-cone exact rays correspond to divisors \(s\mid N\), \(s\le\sqrt{N/q_0}\). Non-divisor pairs with \(|N-rs|\le s/2\) are still near-resonant, so the exact divisor rays do not exhaust the dual. Boundary terms and the rank-one clean stationary set remain.
+
+The non-null target is therefore the restricted-divisor square-root sum above, not an independently shorter Bessel sum. No \(4/15\) evaluator has been obtained.
+
+
+For the cone-coordinate saddle, writing \(\ell=q_0j+d\), one has
+\[
+m_*=\sqrt{N/(j\ell)}\,d,\qquad n_*=\sqrt{N/(j\ell)}\,j.
+\]
 Hence for \(j\ell=o(N)\) both saddle coordinates are large and the unwindowed \(K_2\) kernel supplies the interior stationary contribution (subject to a uniform nonstationary-complement estimate). At \(j\ell\gg N\), a thin family with \(d\lesssim\sqrt{j\ell/N}\) has \(m_*=O(1)\) and feels the cone-edge cutoff; it must be kept as a separate window-edge family. The restricted-divisor Bessel sum is only the interior bulk model, not yet the full finite-cone Fourier coefficient.
