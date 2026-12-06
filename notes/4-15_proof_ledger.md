@@ -1772,3 +1772,45 @@ Hence for \(j\ell=o(N)\) both saddle coordinates are large and the unwindowed \(
 
 
 The same return map is visible directly in the cone offset \(d=\ell-q_0j\). For fixed \(j\gg A_0:=\sqrt N/q_0^{3/2}=Y^3/N\), the \(d\)-phase has curvature at most \(A_0/(2j)\). Its B-process saddle is \(d_*=j(N/h^2-q_0)\), its phase is \(j(N/h+q_0h)\), and its weighted amplitude is \(\sqrt2\,h/j^2\). Since \(q_0h\in\mathbb Z\), the exponential reduces to \(e(jN/h)\), the high-\(j\) tail of the original Bernoulli Fourier series. The endpoint \(d\ge1\) must be retained when \(d_*<1\); the transition \(j\asymp A_0\) is the unresolved order-one-curvature layer.
+
+
+### 10.18 Incomplete Fresnel profile for the sharp-cone transition
+
+For \(\ell>q_0j\), \(R=j\ell\), and
+\(\delta=\tfrac12\log(\ell/(q_0j))\), the sharp-cone Fourier kernel is exactly
+\[
+J_\delta(u)=\int_{-\delta}^{\infty}
+e(-2\sqrt{uR}\cosh v)\,dv
+=K_0(4\pi i\sqrt{uR})
++\int_0^\delta e^{-4\pi i\sqrt{uR}\cosh v}\,dv.
+\]
+With \(\eta=\delta(uR)^{1/4}\), its bounded-\(\eta\) asymptotic is
+\[
+J_\delta(u)=2K_0(4\pi i\sqrt{uR})\,
+\mathfrak q(\eta)+O((uR)^{-3/4}),
+\quad
+\mathfrak q(\eta)=\frac12\left(1+2\sqrt2e(1/8)
+\int_0^\eta e(-s^2)\,ds\right).
+\]
+The incomplete twice-primitive has the same leading multiplier on the full \(K_2\) kink contribution, with relative \(O((uR)^{-1/2})\) WKB correction modulo affine terms.
+
+Writing \(d=\ell-q_0j\), \(Y=\sqrt{N/q_0}\), \(A_0=Y/q_0=\sqrt N/q_0^{3/2}\), the transition range is \(j\ge A_0d^2\), where
+\[
+\eta_N=\frac d2\sqrt{A_0/j}\left(1+O((Yd)^{-1})\right).
+\]
+The absolute tail for \(d>D\) is \(O(q_0/D^2)\); for \(d\le D\), the tail \(j>Y_1\) is \(O((D/\sqrt{q_0})(Y/Y_1)^{3/2})\). Fixed large multiples \(D\asymp\sqrt{q_0}\), \(Y_1\asymp Y\) retain only \(O(\sqrt{q_0})=N^{1/10+o(1)}\) rows.
+
+In each row set \(w=d\sqrt{A_0/j}\in[0,1]\). After factoring the linear oscillation
+\(e(-2j\sqrt{Nq_0}-d\sqrt{N/q_0})\), the remaining amplitude is analytic in \(w\) on a fixed complex neighborhood of \([0,1]\), uniformly in \(d\). Its Taylor expansion leaves moments
+\[
+\sum_{L\le j\le U}j^{-s}e(-j\theta),
+\quad s=5/2+r/2,\quad
+\theta\in[-1/2,1/2].
+\]
+Oscillatory Euler--Maclaurin has remainder
+\[
+O\!\left(L^{1-s}(1/2+Cp/L)^{2p}\right)
+\]
+for \(s=5/2+O(p)\), \(L\ge A_0\gg p^2\). The integral terms are incomplete gamma functions; the \(\theta=0\) case is elementary. Taking Taylor and Euler--Maclaurin orders \(O(\log N)\) makes the summed approximation error \(O(N^{-B})\) for fixed \(B\), conditional on a certified incomplete-gamma evaluator. This gives a candidate \(N^{1/10+o(1)}\) evaluator for the **sharp-cone angular transition band only**.
+
+The incomplete-primitive remainder, the difference from the actual smooth spatial window, and the interior restricted-divisor bulk remain open. This is not a \(4/15\) theorem.
