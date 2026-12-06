@@ -79,6 +79,7 @@ import DirichletDivisor.Paired.WeightedRunCut
 import DirichletDivisor.Paired.SplitDisplacement
 import DirichletDivisor.Paired.RootBalanced
 import DirichletDivisor.Paired.RootStability
+import DirichletDivisor.Paired.RootStrips
 
 import DirichletDivisor.Sladkey.Basic
 import DirichletDivisor.Sladkey.Spine
