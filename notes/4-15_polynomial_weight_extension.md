@@ -1275,14 +1275,14 @@ once this quantity is at least \(2\). In particular,
 \boxed{R_N\asymp N^{1/3}.}
 \tag{10.22}
 \]
-Thus the low-side root loop can absorb the boundary labels \(s\le R_N\) at its existing root scale. Boundary labels \(s>R_N\) are not covered by the low-side spine theorem or by the positive-root head certificates. Their stationary contributions form a separate high-side one-dimensional sum.
+The full legacy root loop emits all labels \(s\le R_N\) at its \(N^{1/3}\) root scale. But the proposed truncated low-side forest retains only \(s\le P_*\). Thus labels \(P_*<s\le R_N\) are not available as low-side work in a \(4/15\) or \(1/5\) algorithm; they must be handled by the high-side evaluator just like labels \(s>R_N\). The latter are also the roots lying beyond the legacy loop and in its initial-column region.
 
-**Updated interface.** After reflecting \(0<c/b<1\) with \(c\ge2\), all non-boundary stationary modes are indexed by the actual positive-root Farey forest, with \(D\) and \(m\) preserved. The \(1/b\) modes are nonstationary and need a uniform remainder bound. The integer-slope modes split at \(s=R_N\): the low labels are root-loop work, while the high labels \(s>R_N\) require an additional oscillatory boundary evaluator. This is a genuine extra obligation in the high-side theorem, not a finite endpoint correction.
+**Updated interface.** After reflecting \(0<c/b<1\) with \(c\ge2\), all non-boundary stationary modes are indexed by the actual positive-root Farey forest, with \(D\) and \(m\) preserved. The \(1/b\) modes are nonstationary and need a uniform remainder bound. The full legacy root-loop split is at \(s=R_N\), but the target truncated algorithm's low/high frontier is \(s=P_*\). Hence every integer-slope label \(s>P_*\), including emitted roots \(P_*<s\le R_N\), belongs to the high-side obligation. This is a genuine extra obligation in the high-side theorem, not a finite endpoint correction.
 
 
 ### 10.7 The integer-boundary stationary sum is a square-divisor exponential sum
 
-The high boundary labels in §10.6 deserve a more explicit form. Restrict (10.18) to \(b=1,c=s\), so \(D=s\) and \(t_F=\sqrt{N/s}\). The exact boundary contribution is
+The integer-slope contribution deserves a more explicit form. Restrict (10.18) to \(b=1,c=s\), so \(D=s\) and \(t_F=\sqrt{N/s}\). The exact boundary contribution is
 \[
 \begin{aligned}
 \mathcal C_{\partial}
@@ -1296,9 +1296,9 @@ e\!\left(-g\sqrt{Ns}(z+z^{-1})\right)\,dz,
 \end{aligned}
 \tag{10.23}
 \]
-with the inherited order \(j=g\), \(\ell=gs\). The part relevant to the low/high frontier has \(s>R_N\).
+with the inherited order \(j=g\), \(\ell=gs\). For the target truncated low/high split, the high-side portion has \(s>P_*\).
 
-For \(s>R_N\asymp N^{1/3}\), the stationary parameter
+For the relevant high-side range \(s>P_*\), the stationary parameter
 \[
 \lambda=g\sqrt{Ns}
 \]
@@ -1321,7 +1321,7 @@ g\sqrt{Ns}=\sqrt{Nr},\qquad
 g^{-5/2}s^{-5/4}=r^{-5/4},\qquad
 g\sqrt{s/P}=\sqrt{r/P}.
 \]
-Hence the formal grouped stationary main term for \(s>R_N\) is
+Hence the formal grouped stationary main term for \(s>P_*\) is
 \[
 \boxed{\begin{aligned}
 \frac{N^{3/4}}{\pi^2\sqrt2}
@@ -1329,7 +1329,7 @@ Hence the formal grouped stationary main term for \(s>R_N\) is
 &\left(\widehat\rho\!\left(\sqrt{\frac rP}\right)-1\right)
 e\!\left(-2\sqrt{Nr}-\frac18\right)\\
 {}\cdot&
-\sum_{\substack{g\ge1\\g^2\mid r\\r/g^2>R_N}}
+\sum_{\substack{g\ge1\\g^2\mid r\\r/g^2>P_*}}
 \omega_A\!\left(g\sqrt{\frac Nr}\right).
 \end{aligned}}
 \tag{10.25}
