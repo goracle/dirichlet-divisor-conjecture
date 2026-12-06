@@ -217,12 +217,10 @@ as their Farey pairs: one child continues the current spine, the other
 starts a new spine at the parent's larger product.
 -/
 theorem step_branch_smallProduct_partition
-    (n C : ℕ) (N L R : Node) (w : ℕ)
+    (n C : ℕ) (N L R : Node) (w : ℕ) (hp : 0 < N.F.p)
     (hstep : step n C N = .branch w L R) :
     (N.F.p < N.F.q ∧ L.F.m = N.F.m ∧ R.F.m = N.F.M) ∨
       (N.F.q < N.F.p ∧ R.F.m = N.F.m ∧ L.F.m = N.F.M) := by
-  have hp : 0 < N.F.p := by
-    exact (N.F.p_lt_D.trans_le (by omega))
   obtain ⟨hL, hR⟩ := step_branch_F n C N L R w hstep
   rcases N.F.m_children_partition hp with h | h
   · rcases h with ⟨hpq, hmL, hMR⟩
