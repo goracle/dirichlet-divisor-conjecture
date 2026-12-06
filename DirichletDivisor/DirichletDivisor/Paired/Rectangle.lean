@@ -177,15 +177,16 @@ theorem regionSum_union_of_disjoint
         (B.filter (inProductSublevel coord r)) := by
     apply Finset.disjoint_left.mpr
     intro z hzA hzB
-    exact (Finset.disjoint_left.mp hdisj) hzA.1 hzB.1
+    have hzA' : z ∈ A := (Finset.mem_filter.mp hzA).1
+    have hzB' : z ∈ B := (Finset.mem_filter.mp hzB).1
+    exact (Finset.disjoint_left.mp hdisj) hzA' hzB'
   unfold regionSum
   rw [hfilter, Finset.sum_union hfilterDisj]
 
 /-- The exact product-sublevel sum over the difference of two rectangles is
 the sum over its four disjoint rectangular strips. -/
 theorem regionSum_rectangle_sdiff_eq_four
-    {α : Type*} [DecidableEq α]
-    (coord : α → ℤ × ℤ)
+    (coord : ℤ × ℤ → ℤ × ℤ)
     (tLo tHi sLo sHi tLo' tHi' sLo' sHi' : ℤ)
     (ht₀ : tLo ≤ tHi) (hs₀ : sLo ≤ sHi)
     (ht₁ : tLo' ≤ tHi') (hs₁ : sLo' ≤ sHi')
@@ -236,8 +237,7 @@ theorem regionSum_rectangle_sdiff_eq_four
 Each one-sided rectangle difference is already expanded into its four
 disjoint strips; the common part is the exact product band. -/
 theorem pairedRectangleRegionDifference_identity
-    {α : Type*} [DecidableEq α]
-    (coord : α → ℤ × ℤ)
+    (coord : ℤ × ℤ → ℤ × ℤ)
     (tLo₀ tHi₀ sLo₀ sHi₀ tLo₁ tHi₁ sLo₁ sHi₁ : ℤ)
     (ht₀ : tLo₀ ≤ tHi₀) (hs₀ : sLo₀ ≤ sHi₀)
     (ht₁ : tLo₁ ≤ tHi₁) (hs₁ : sLo₁ ≤ sHi₁)
