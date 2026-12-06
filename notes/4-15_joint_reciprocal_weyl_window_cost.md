@@ -427,7 +427,7 @@ The symmetric smooth step makes \(\mathscr A\in C_c^\infty(\mathbb R)\), so one-
 \]
 Here \(M=-\operatorname{Var}(X)/2\). The continuous transition slice (5.7) is distinct from the discrete transition row \(T_{\rm tr}\) in the primal cone identity. The remaining non-null modes supply the difference between these continuous slices and the original discrete \(x\)-sum, including the Bernoulli kink.
 
-Thus, for the high boundary cone with its *actual smooth positive-coordinate window*, the complete null-axis family reduces to a harmonic number and one explicit integral. This closes the null-axis structure for this cone; the non-null reciprocal-Weyl modes remain the hard part.
+Thus, for the high boundary cone with its *actual smooth positive-coordinate window*, the \((\gamma=0)\) null-axis subfamily reduces to a harmonic number and one explicit integral. The opposite axis \((\gamma,\delta)=(\ell,0)\) is another one-dimensional slice, obtained by fixing \(x\) and integrating in \(y\); formula (5.2) applies, but its smooth \(\rho_+(y)\) transition spans a macroscopic range of the fixed coordinate. It is not evaluated by this harmonic argument and remains a separate cost item. The non-null reciprocal-Weyl modes remain the other hard part.
 
 
 ---
