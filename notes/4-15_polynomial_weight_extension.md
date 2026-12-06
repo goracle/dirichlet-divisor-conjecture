@@ -1191,3 +1191,90 @@ This is the cleanest exact interface obtained so far:
 - the low-side cutoff can be enlarged by \((\log N)^4\) without changing the \(4/15\) exponent.
 
 The remaining theorem is now a concrete comparison of two \(F\)-indexed representations: prove that the original correction cell attached to \(F\) equals the corresponding \(g\)-summed dual integral in (10.18), with the nonstationary and endpoint terms assigned exactly once. The global Poisson formula alone does not yet imply this cellwise identity, but it supplies the explicit candidate dual contribution and the correct Farey index for it.
+
+
+### 10.6 Compatibility with the actual positive-root forest and the boundary obstruction
+
+There is a small but important distinction between the full Stern--Brocot tree and the root forest used by the implementation. \`Chain.lean\` defines
+\[
+F_s=\operatorname{rootS}(s)=((s+1,1),(s,1)),
+\qquad s\in\mathbb Z_{\ge1},
+\]
+and proves that its descendants have both parent fractions in \([s,s+1]\). Thus the implementation's root forest covers nonintegral slopes \(c/b>1\), but not the interval \((0,1)\). The latter can be reflected.
+
+Suppose \(0<c/b<1\) is reduced and \(c\ge2\). Let
+\[
+F=((a_1,b_1),(a_2,b_2))
+\]
+be its unique Farey parent pair, ordered so that \(a_1/b_1>a_2/b_2\), with mediant \(c/b\). Since \(c=a_1+a_2\ge2\), both \(a_1,a_2\) are positive. Define the reciprocal-transpose pair
+\[
+\boxed{
+F^\vee=((b_2,a_2),(b_1,a_1)).
+}
+\tag{10.19}
+\]
+Its determinant is
+\[
+b_2a_1-b_1a_2=1,
+\]
+and its mediant is
+\[
+\frac{b_2+b_1}{a_2+a_1}=\frac bc>1.
+\]
+Furthermore,
+\[
+\boxed{
+p(F^\vee)=q(F),\quad q(F^\vee)=p(F),\quad
+D(F^\vee)=D(F)=bc,\quad m(F^\vee)=m(F).
+}
+\tag{10.20}
+\]
+So every reduced nonintegral slope below one with numerator at least two is represented by the actual positive-root forest after this involution, and both the dual phase and the low/high cutoff are unchanged. This closes the below-one *interior-slope* coverage issue.
+
+The exceptional reduced slopes below one have \(c=1\), so they are \(1/b\), \(b\ge2\). Their stationary point is
+\[
+t_F=\sqrt{Nb}\ge\sqrt{2N}.
+\]
+On the support of \(\omega_A\), we have \(t\le A+1/2=\sqrt N+O(1+H/\sqrt N)\), hence \(t\le(6/5)\sqrt N\) for all sufficiently large \(N\). Therefore
+\[
+\frac{jN}{t^2}-\ell
+=g\left(\frac{bN}{t^2}-1\right)
+\ge g\left(\frac{2}{(6/5)^2}-1\right)
+=\frac{7g}{18}>0.
+\tag{10.21}
+\]
+These modes have no stationary point on the support and belong to the nonstationary remainder. A uniform repeated-integration-by-parts estimate is still needed to show that their *total* contribution is within the allocated error budget; absence of a stationary point alone is not a size bound.
+
+The remaining boundary slopes are the positive integers \(c/b=s\), i.e. \(b=1,c=s\). They are the \(\partial_s\) terms in §10.5, not mediants of the positive-root nodes. For such a mode,
+\[
+D(\partial_s)=m(\partial_s)=s,\qquad
+t_{\partial_s}=\sqrt{N/s}.
+\]
+Unlike the \(1/b\) family, these modes do have stationary points on the support for a long range of \(s\). They must therefore be treated explicitly; they cannot be put into the nonstationary remainder.
+
+The actual top-level root loop emits only the initial segment
+\[
+1\le s\le R_N,\qquad R_N=\operatorname{rootLoopLastRoot}(N,\operatorname{rootLoopXMin}(N)).
+\]
+From \`SurvHexLoopModel.lean\`,
+\[
+\operatorname{rootLoopXMin}(N)=\lceil(2N)^{1/3}\rceil
+\]
+for sufficiently large \(N\), and the stopping condition is
+\[
+\left\lfloor\sqrt{\frac{N}{R_N+2}}\right\rfloor
+\le \operatorname{rootLoopXMin}(N).
+\]
+Equivalently, using \(\lfloor\sqrt{x}\rfloor\le X\iff x<(X+1)^2\), the first failed candidate is
+\[
+R_N+2
+=\left\lfloor\frac{N}{(\operatorname{rootLoopXMin}(N)+1)^2}\right\rfloor+1
+\]
+once this quantity is at least \(2\). In particular,
+\[
+\boxed{R_N\asymp N^{1/3}.}
+\tag{10.22}
+\]
+Thus the low-side root loop can absorb the boundary labels \(s\le R_N\) at its existing root scale. Boundary labels \(s>R_N\) are not covered by the low-side spine theorem or by the positive-root head certificates. Their stationary contributions form a separate high-side one-dimensional sum.
+
+**Updated interface.** After reflecting \(0<c/b<1\) with \(c\ge2\), all non-boundary stationary modes are indexed by the actual positive-root Farey forest, with \(D\) and \(m\) preserved. The \(1/b\) modes are nonstationary and need a uniform remainder bound. The integer-slope modes split at \(s=R_N\): the low labels are root-loop work, while the high labels \(s>R_N\) require an additional oscillatory boundary evaluator. This is a genuine extra obligation in the high-side theorem, not a finite endpoint correction.
