@@ -1430,3 +1430,59 @@ This is a structural identity at the level of stationary main terms. To promote 
 \sum_{g\ge1}g^{-4}W_{g^2}(N;K_g)
 \]
 before evaluating its members independently. This links the high-side boundary obligation to the separate reciprocal-Weyl-sum optimization problem, but does not yet close either complexity bound.
+
+
+### 10.9 GCD reduction of the square-parameter Weyl family
+
+There is a useful joint reindexing of the stationary main term (10.29). Write
+\[
+d=\gcd(g,m),\qquad g=dq,\qquad m=dp,\qquad (p,q)=1.
+\]
+Then
+\[
+g^{-4}m=d^{-3}\frac{p}{q^4},
+\qquad
+\frac{g^2N}{m}=d\,\frac{Nq^2}{p},
+\qquad
+\frac{g^2N}{m^2S}=\frac{Nq^2}{p^2S}.
+\]
+In particular, the dyadic cutoff is independent of the common dilation \(d\). Since
+\[
+\sum_{d\ge1}\frac{e(-d\theta)}{d^3}
+=\operatorname{Li}_3(e(-\theta))
+\]
+is absolutely convergent, the double stationary main term (10.29) becomes the exact reindexing
+\[
+\boxed{
+-\frac1{\pi^2}\operatorname{Re}
+\sum_{\substack{p,q\ge1\\(p,q)=1}}
+\frac{p}{q^4}
+V\!\left(\frac{Nq^2}{p^2S}\right)
+\operatorname{Li}_3\!\left(e\!\left(-\frac{Nq^2}{p}\right)\right).
+}
+\tag{10.32}
+\]
+Here “exact” refers to the reindexing of the already-formed stationary main term; it does not remove the stationary-phase remainder in passing from (10.27) to (10.29). The reduced rational \(p/q\) again has a unique Farey/Stern--Brocot label. The ratio support of \(V\) is
+\[
+\frac pq\asymp \sqrt{\frac NS}.
+\]
+
+A crude absolute estimate illustrates why this identity is not yet a speedup. Since \(|\operatorname{Li}_3(e(\theta))|\le\zeta(3)\), the contribution from a fixed \(q\) is
+\[
+\ll \sum_{p\asymp Kq}\frac{p}{q^4}
+\ll \frac{K^2}{q^2},
+\qquad K=\sqrt{\frac NS}.
+\]
+Therefore the tail \(q>Q\) is
+\[
+\ll \frac{K^2}{Q}=\frac{N}{S\,Q}.
+\tag{10.33}
+\]
+Absolute truncation to \(O(1)\) still requires \(Q\gg N/S\). The new representation has moved the difficulty from a large family of \(W_{g^2}\) to cancellation in the reduced-rational sum (10.32); it has not made the tail small by itself.
+
+The promising feature is that all dilation variables have been summed analytically into a weight of order three, while the remaining terms are indexed by reduced rationals. The next possible gain would have to come from a reciprocity or a fast summation theorem for
+\[
+\sum_{\substack{p/q\asymp K\\(p,q)=1}}
+\frac{p}{q^4}\operatorname{Li}_3\!\left(e\!\left(-\frac{Nq^2}{p}\right)\right),
+\]
+not from termwise stationary phase.
