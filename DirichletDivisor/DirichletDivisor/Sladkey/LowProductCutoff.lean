@@ -178,19 +178,19 @@ theorem spineIdx_child_slot (F : Farey) (b : Bool) :
   cases b with
   | false =>
       simp only [Farey.child, spineIdx]
-      split_ifs with h
-      · rfl
+      by_cases h : F.leftChild.p ≤ F.leftChild.q
+      · simp [h]
       · have hp : F.leftChild.p ≤ F.leftChild.q := by
           rw [Farey.leftChild_p, Farey.leftChild_q]
           exact F.p_lt_D.le
         exact (h hp).elim
   | true =>
       simp only [Farey.child, spineIdx]
-      split_ifs with h
+      by_cases h : F.rightChild.p ≤ F.rightChild.q
       · have hDq : F.D ≤ F.q := by
           simpa only [Farey.rightChild_p, Farey.rightChild_q] using h
         exact (not_le_of_gt F.q_lt_D hDq).elim
-      · rfl
+      · simp [h]
 
 
 /--
