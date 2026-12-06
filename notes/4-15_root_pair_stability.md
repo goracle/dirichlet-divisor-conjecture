@@ -1,0 +1,257 @@
+# Root-box stability for the paired \(4/15\) correction
+
+## 0. Result
+
+Let
+\[
+H=\lfloor N^{2/5}\rfloor,\qquad
+n_0=N-H,\qquad n_1=N+H+1,\qquad
+P=\left\lceil\frac{N}{H^2}\right\rceil.
+\]
+For \(N\ge10^9\) and every root index \(1\le a\le P\), the four integer edges of the root Farey rectangle at threshold \(n_0\) and at threshold \(n_1\) differ by at most \(13\).
+
+Consequently, the symmetric difference of the two root rectangles is a union of \(O(1)\) thin strips: each strip is at most \(14\) rows or columns thick. For a product-band weight supported on \(n_0<xy\le n_1\), every such strip can be evaluated by a constant number of exact one-dimensional polynomial-moment sums. With polynomial degree \(O((\log N)^2)\), the total root-box transition work over all low roots \(a\le P\) is
+\[
+O(P\operatorname{polylog}N)=N^{1/5+o(1)}.
+\]
+
+This closes the root-rectangle displacement part of the paired traversal. It does not yet prove that the clipped common rectangles inherit the survival certificates needed to continue down the source Farey trees; that is the remaining root-to-recursion transfer.
+
+---
+
+## 1. The exact root rectangle
+
+For a positive integer \(a\), the root Farey node has
+\[
+F_a=((a+1,1),(a,1)),\qquad
+p=a(a+1)\text{ is not the relevant notation here};
+\]
+for clarity, in the Farey definitions the two products are
+\[
+p=a+1,\qquad q=a,\qquad K=2a+1,
+\]
+because the vectors are \((a+1,1)\) and \((a,1)\).
+
+The root-loop definitions in SurvHexLoopRoots.lean are
+\[
+X_a^-(n)=\operatorname{isqrt}\!\left(\left\lfloor\frac na\right\rfloor\right),
+\qquad
+Y_a^-(n)=\left\lfloor\frac{n}{X_a^-(n)}\right\rfloor,
+\]
+and
+\[
+X_{a+1}^+(n)=
+\operatorname{isqrt}\!\left(\left\lfloor\frac n{a+1}\right\rfloor\right)+1,
+\qquad
+Y_{a+1}^+(n)=\left\lfloor\frac{n}{X_{a+1}^+(n)}\right\rfloor.
+\]
+Define the two balanced edge quantities
+\[
+Q_a^-(n)=aX_a^-(n)+Y_a^-(n),
+\qquad
+Q_{a+1}^+(n)=(a+1)X_{a+1}^+(n)+Y_{a+1}^+(n).
+\]
+
+The integer rectangle represented by the root Node, in global coordinates
+\[
+t=u+c_1,\qquad z=v+c_2,
+\]
+is
+\[
+B_a(n)=[t_0(n,a),t_1(n,a)]_{\mathbb Z}
+       \times[z_0(n,a),z_1(n,a)]_{\mathbb Z},
+\]
+where the exact root definitions give
+\[
+\boxed{\begin{aligned}
+t_0(n,a)&=Q_{a+1}^+(n)+1,\\
+t_1(n,a)&=Q_a^-(n)+X_a^-(n),\\
+z_0(n,a)&=Q_a^-(n)+1,\\
+z_1(n,a)&=Q_{a+1}^+(n)-X_{a+1}^+(n).
+\end{aligned}}
+\tag{1.1}
+\]
+These are just the identities \(c_1+1,c_1+w,c_2+1,c_2+h\), not asymptotic approximations.
+
+---
+
+## 2. Balanced floor-quotient lemma
+
+For \(r\ge1\), put
+\[
+X_r^-(n)=\lfloor\sqrt{n/r}\rfloor,\qquad
+X_r^+(n)=X_r^-(n)+1,
+\]
+and \(Y_r^\pm(n)=\lfloor n/X_r^\pm(n)\rfloor\). Let
+\[
+Q_r^\pm(n)=rX_r^\pm(n)+Y_r^\pm(n).
+\]
+
+### Lemma 2.1
+
+If \(n/r\ge4\) and
+\[
+\frac{r}{X_r^-(n)}\le1,
+\]
+then
+\[
+\boxed{\left|Q_r^-(n)-2\sqrt{rn}\right|\le1,\qquad
+       \left|Q_r^+(n)-2\sqrt{rn}\right|\le1.}
+\tag{2.1}
+\]
+
+**Proof.** Let \(\alpha=\sqrt{n/r}\). For either \(x=X_r^-(n)\) or \(x=X_r^+(n)\), we have \(|x-\alpha|\le1\) and \(x>0\). The exact identity
+\[
+rx+\frac nx
+=2\sqrt{rn}+\frac{r(x-\alpha)^2}{x}
+\]
+therefore gives
+\[
+2\sqrt{rn}\le rx+\frac nx\le2\sqrt{rn}+\frac rx.
+\]
+Replacing \(n/x\) by \(\lfloor n/x\rfloor\) subtracts a number in \([0,1)\). For \(x=X_r^-\), the assumed bound gives \(r/x\le1\); for \(x=X_r^+\), the denominator is larger, so it also holds. Both errors are therefore between \(-1\) and \(1\). \(\square\)
+
+### Lemma 2.2 (root-edge displacement)
+
+Assume \(N\ge10^9\), \(1\le a\le P\), and \(r\in\{a,a+1\}\). For \(n_0=N-H\), \(n_1=N+H+1\),
+\[
+\boxed{|Q_r^\pm(n_1)-Q_r^\pm(n_0)|\le12,\qquad
+|X_r^\pm(n_1)-X_r^\pm(n_0)|\le1.}
+\tag{2.2}
+\]
+
+**Proof.** Since \(H\ge\tfrac12N^{2/5}\),
+\[
+P=\left\lceil\frac N{H^2}\right\rceil
+\le4N^{1/5}+1\le5N^{1/5},
+\]
+so \(r\le P+1\le6N^{1/5}\). Also \(n_0\ge N/2\), \(n_1\le2N\), and
+\[
+\Delta=n_1-n_0=2H+1\le3N^{2/5}.
+\]
+For \(n\in\{n_0,n_1\}\), \(n/r\ge N^{4/5}/12\), so \(n/r\ge4\). Moreover,
+\[
+X_r^-(n)\ge\tfrac12\sqrt{n/r}
+\]
+and hence
+\[
+\frac r{X_r^-(n)}
+\le\frac{2r^{3/2}}{\sqrt n}
+\le 2\cdot6^{3/2}\sqrt2\,N^{-1/5}<1
+\]
+for \(N\ge10^9\). Lemma 2.1 applies at both endpoints.
+
+It follows that
+\[
+\begin{aligned}
+|Q_r^\pm(n_1)-Q_r^\pm(n_0)|
+&\le2\sqrt r\,(\sqrt{n_1}-\sqrt{n_0})+2\\
+&=\frac{2\sqrt r\,\Delta}{\sqrt{n_1}+\sqrt{n_0}}+2\\
+&\le\frac{\sqrt r\,\Delta}{\sqrt{n_0}}+2\\
+&\le3\sqrt{12}+2<13.
+\end{aligned}
+\]
+The quantities are integers, so the difference is at most \(12\).
+
+For the square-root terms,
+\[
+\sqrt{\frac{n_1}{r}}-\sqrt{\frac{n_0}{r}}
+=\frac{\Delta}{\sqrt r(\sqrt{n_1}+\sqrt{n_0})}
+\le\frac{\Delta}{2\sqrt{rn_0}}
+\le\frac{3}{\sqrt2}N^{-1/10}<1.
+\]
+Taking floors changes by at most one; adding one preserves the same bound. \(\square\)
+
+### Theorem 2.3 (all four root-box edges move by at most 13)
+
+For \(N\ge10^9\) and \(1\le a\le P\),
+\[
+\boxed{
+\max\left\{
+|t_0(n_1,a)-t_0(n_0,a)|,\,
+|t_1(n_1,a)-t_1(n_0,a)|,\,
+|z_0(n_1,a)-z_0(n_0,a)|,\,
+|z_1(n_1,a)-z_1(n_0,a)|
+\right\}\le13.
+}
+\tag{2.3}
+\]
+
+**Proof.** Use the four exact formulas (1.1) and Lemma 2.2. The two endpoints involving \(Q\) alone move by at most \(12\). The other two involve one additional \(X\)-term, which moves by at most \(1\). \(\square\)
+
+---
+
+## 3. The root symmetric difference is only a constant number of thin strips
+
+Let \(B_0=B_a(n_0)\) and \(B_1=B_a(n_1)\). By Theorem 2.3, the endpoints of the two \(t\)-intervals and the two \(z\)-intervals differ by at most \(13\).
+
+If both coordinate intervals overlap, the rectangle difference \(B_1\setminus B_0\) is a disjoint union of at most four axis-parallel strips, each at most \(13\) rows or columns thick. If the \(t\)-intervals are disjoint, each \(t\)-interval has at most \(13\) elements: disjointness together with endpoint displacement at most \(13\) forces both widths to be at most \(13\). The same statement holds if the \(z\)-intervals are disjoint. Thus in every case the correction region in \(B_1\setminus B_0\) is a union of \(O(1)\) slices, each with at most \(14\) fixed-\(t\) rows or fixed-\(z\) columns.
+
+This is the relevant root-level paired identity. If the local correction weight vanishes for \(xy\le n_0\), then
+\[
+\sum_{\substack{(t,z)\in B_1\\x,y>0\\n_0<xy\le n_1}}c_{s,L}(xy)
+=
+\sum_{\substack{(t,z)\in B_0\cap B_1\\x,y>0\\n_0<xy\le n_1}}c_{s,L}(xy)
++
+\sum_{\substack{(t,z)\in B_1\setminus B_0\\x,y>0\\n_0<xy\le n_1}}c_{s,L}(xy).
+\tag{3.1}
+\]
+The second term is supported on the constant number of thin strips just described. It can be evaluated directly by row/column moments. The first term is the common root rectangle that must be passed to the recursive paired traversal.
+
+---
+
+## 4. Exact row/column moment formula for a band slice
+
+In the root Farey chart,
+\[
+H(t,z)=x\,y
+=q t^2-Ktz+pz^2,
+\qquad K^2-4pq=1.
+\]
+For fixed \(t\), the sublevel condition \(H(t,z)\le r\) is an interval in \(z\), because the leading coefficient is \(p>0\). Its real endpoints are exactly
+\[
+z_\pm(t;r)=
+\frac{Kt\pm\sqrt{t^2+4pr}}{2p}.
+\tag{4.1}
+\]
+The discriminant simplifies to \(t^2+4pr\) by \(K^2-4pq=1\).
+
+Include the positivity constraints \(x,y\ge1\), and the fixed rectangle slice, by taking the maximum of all lower endpoints and minimum of all upper endpoints. Denote the resulting integer endpoints by \(L_r(t),U_r(t)\). They are explicit floor/ceiling expressions from (4.1). As \(r\) increases, \(L_r(t)\) is nonincreasing and \(U_r(t)\) is nondecreasing. Therefore the band \(r_0< H(t,z)\le r_1\) is the disjoint union of at most two integer intervals:
+\[
+[L_{r_1}(t),\,L_{r_0}(t)-1]
+\quad\text{and}\quad
+[U_{r_0}(t)+1,\,U_{r_1}(t)],
+\tag{4.2}
+\]
+after omitting empty intervals.
+
+For fixed \(t\), \(P(H(t,z))\) is a univariate polynomial in \(z\) of degree at most \(2d\) when \(\deg P=d\). Each interval in (4.2) is summed exactly by Faulhaber moments. The fixed-\(z\) column formula is symmetric:
+\[
+t_\pm(z;r)=
+\frac{Kz\pm\sqrt{z^2+4qr}}{2q},
+\tag{4.3}
+\]
+and again gives at most two intervals for a product band.
+
+Hence each thin root boundary strip costs \(O(1)\) times \(\operatorname{poly}(d)\) arithmetic operations. The Gevrey approximation in the polynomial-weight note uses \(d=O((\log N)^2)\), so the boundary cost per low root is polylogarithmic.
+
+### Corollary 4.1 (total root-box transition cost)
+
+Summing over \(1\le a\le P\), the root-box symmetric-difference corrections cost
+\[
+O(P\operatorname{polylog}N)=N^{1/5+o(1)}.
+\]
+This is below the \(N^{4/15+o(1)}\) budget and matches the \(N^{1/5+o(1)}\) budget.
+
+---
+
+## 5. What is and is not closed
+
+**Closed:** for every low root \(a\le P\), the two threshold-dependent root rectangles differ by only a constant-width boundary. Their correction contribution is exactly a constant number of row/column moment sums. This removes the root-box drift as a possible source of a larger power of \(N\).
+
+**Still open:** the common rectangle \(B_a(n_0)\cap B_a(n_1)\) is not itself automatically a standard root node. To continue the low-side recursion, prove that:
+1. the clipped common root rectangle can be represented by a node with the same Farey pair and a valid head certificate, or its first \(O(1)\) boundary changes can be absorbed into an admissible root perturbation lemma;
+2. after the first common branch, paired children retain the same Farey pair and the corresponding clipped intersections have constant-complexity geometry;
+3. every branch/leaf mismatch is covered by the row/column clipping formula, without losing the prefix-antichain and smaller-product-spine structure.
+
+The first item is now a finite perturbation problem of size at most \(13\) in each root edge, rather than an \(N\)-scale change. It is the next local theorem to prove.
