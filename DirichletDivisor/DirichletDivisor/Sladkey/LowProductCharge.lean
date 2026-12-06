@@ -32,6 +32,36 @@ theorem lowProductFallbackSet_antiCh
     y (Finset.mem_filter.mp hy).1 hxy hpre
 
 /--
+When the source family has the canonical Farey root at each index, the
+low-product filter can equivalently be stated using the Farey pair of the
+actual node reached by the recursion path.
+-/
+theorem lowProductFallbackSet_actualCutoff
+    (n C P : ℕ) (root : ℕ → Node) (S : Finset (ℕ × List Bool))
+    (hroot : ∀ s, (root s).F = rootS s)
+    (hLeaves : ∀ x ∈ S, ∃ M r w,
+      pathNode n C (root x.1) x.2 = some M ∧
+        step n C M = .leaf (.fallback r) w) :
+    lowProductFallbackSet P S =
+      S.filter (fun x =>
+        ∃ M, pathNode n C (root x.1) x.2 = some M ∧ M.F.m ≤ P) := by
+  classical
+  ext x
+  simp only [lowProductFallbackSet, Finset.mem_filter]
+  constructor
+  · rintro ⟨hx, hm⟩
+    obtain ⟨M, r, w, hM, _⟩ := hLeaves x hx
+    refine ⟨hx, M, hM, ?_⟩
+    have hF := pathNode_nodeF n C root hroot x M hM
+    rw [hF] at hm
+    exact hm
+  · rintro ⟨hx, M, hM, hm⟩
+    refine ⟨hx, ?_⟩
+    have hF := pathNode_nodeF n C root hroot x M hM
+    rw [← hF]
+    exact hm
+
+/--
 The low-product fallback frontier has the reciprocal-square-root envelope
 of the Farey divisor-pair set:
   sum_{x in S, m(nodeF x) <= P} 1/sqrt(m(nodeF x))
