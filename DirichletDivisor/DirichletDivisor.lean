@@ -69,6 +69,7 @@ import DirichletDivisor.LocalStage
 import DirichletDivisor.LocalCover
 import DirichletDivisor.Paired.Basic
 import DirichletDivisor.Paired.Rectangle
+import DirichletDivisor.Paired.FareyChart
 
 import DirichletDivisor.Sladkey.Basic
 import DirichletDivisor.Sladkey.Spine
