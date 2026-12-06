@@ -1580,3 +1580,60 @@ The truncated Riesz object is the existing weighted initial-column primitive:
 \qquad D_Y(N)=\sum_{y\le Y}\lfloor N/y\rfloor.
 \]
 So the boundary analysis has reduced to evaluating the same finite initial-column quantity already represented in WeightedTop.lean, together with its floor sum. The outstanding complexity question is unchanged: no \(N^{4/15+o(1)}\) evaluator for this truncated initial strip has been obtained.
+
+
+### 10.12 Joint reciprocal-Weyl dual and finite-cell zero/edge ledger
+
+A dyadic B-process in \(y\) for \(W_a(N;Y)\) gives the stationary phase
+\[
+\frac{aN}{y}+ky,\qquad y_*=\sqrt{\frac{aN}{k}},
+\qquad \phi(y_*)=2\sqrt{aNk}.
+\]
+The weighted stationary amplitude is
+\[
+\frac{y_*}{\sqrt{\phi''(y_*)}}
+=\frac{(aN)^{3/4}}{\sqrt2\,k^{5/4}}.
+\]
+After multiplying by \(a^{-2}\), the pair enters through \(m=ak\). The resulting principal dual sum has coefficient
+\[
+D_{X,A}(m)=\sum_{\substack{a\mid m\\a\le A}}
+\omega\!\left(\frac{a}{X}\sqrt{\frac Nm}\right),
+\]
+a divisor count in \(X\sqrt{m/N}\lesssim a\lesssim2X\sqrt{m/N}\). At the low-curvature cutoff \(A\asymp X^3/N\), its range reaches \(m\asymp X^4/N\asymp N^{3/5-o(1)}\), so this first B-process is a structural reindexing, not yet a \(4/15\) evaluator.
+
+The \(a\)-tail also admits the rational-period bound
+\[
+\left|\sum_{a>A}\frac{e(aN/y)}{a^2}\right|
+\ll
+\begin{cases}
+q_y/A^2,&q_y=y/(N,y)\ge2,\\
+1/A,&q_y=1.
+\end{cases}
+\]
+Summing with weight \(y\) gives
+\[
+|T_A(N;Y)|\ll Y^3/A^2+Y\tau(N)/A.
+\]
+Thus fixed absolute precision needs only \(A=Y^{3/2+o(1)}\) for a discarded Fourier tail, improving the trivial \(Y^2/A\) estimate, but this still does not make direct double summation competitive.
+
+For the finite cell, setting \(t=m/n\), \(u=Q_F^+(m,n)\), and
+\[
+q_F(t)=pt^2+Kt+q=(a_1t+a_2)(b_1t+b_2)
+\]
+gives the exact Jacobian \(dm\,dn=du\,dt/(2q_F(t))\). Hence the zero spatial mode is the one-dimensional coarea integral
+\[
+\frac12\int P(u)\int_0^\infty
+\frac{W_F(t\sqrt{u/q_F(t)},\sqrt{u/q_F(t)})}{q_F(t)}\,dt\,du.
+\]
+In the unimodular product coordinates \((x,y)=U_F(m,n)\), the two null lines of the dual form \(Q_F^*=\gamma\delta\) are one-dimensional lattice axes. Their finite-window coefficients reduce by \(u=xy\) to one-dimensional Fourier integrals
+\[
+\int e(-\ell y)\frac1y\int
+\widetilde W_F(u/y,y)P(u)\,du\,dy.
+\]
+These formulae isolate the zero/null-axis cost from the bulk Fresnel modes.
+
+The mean \(M=\int c=-\operatorname{Var}(X)/2\) can be removed by a smooth reference \(c_{\rm ref}(u)=M H^{-1}\phi((u-N)/H)\), \(\int\phi=1\). Then \(h=c-c_{\rm ref}\) has \(\widehat h(0)=0\), so \(\widehat h(\xi)=O(|\xi|)\) and \(\widehat h(\xi)/|\xi|\in L^1\); the residual Fresnel kernel no longer has a nonintegrable \(\xi=0\) amplitude. The reference's zero and null-axis modes remain assigned to the finite-window coarea/slice integrals.
+
+Finally, a symmetric step with \(\sigma(t)+\sigma(-t)=1\) yields complementary smooth child selectors \(\sigma(m-n)\) and \(\sigma(n-m)\). The common diagonal receives one half from each child both on the lattice and in the continuous integral. This removes the abstract Farey mediant edge exactly, provided the actual clipped child windows are matched pullbacks; the node offsets, outer parallelogram edges, and \(m=P_*\) frontier still need their own ledger.
+
+The detailed derivations, including the Gevrey Fourier-tail certificate and the remaining aggregate scale condition, are in the new joint reciprocal-Weyl/window-cost note. No \(N^{4/15+o(1)}\) total-cost bound is claimed.
