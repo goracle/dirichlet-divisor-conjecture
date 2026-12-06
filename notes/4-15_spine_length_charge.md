@@ -435,3 +435,56 @@ P=\left\lceil\frac{n}{H^2}\right\rceil\asymp n^{1/5}
 =o(n^{1/3})=o(t).
 \]
 So (5.6) holds for all sufficiently large \(n\). No new exponent loss is incurred by the root/head survival hypotheses.
+
+
+## 7. Fixed-many thresholds: the low-side trees need not be paired
+
+There is a useful simplification for the compact-bump application. The correction profile is split at its single kink \(\bar x\), and each one-sided piece is approximated by a polynomial:
+\[
+P_-(k)\quad\text{on }(x_-,\bar x],
+\qquad
+P_+(k)\quad\text{on }(\bar x,x_+).
+\]
+Each band sum is a difference of two cumulative polynomial-weighted sums. For example,
+\[
+\sum_{x_-<xy\le\bar x}P_-(xy)
+=\mathcal W_{P_-}(\bar x)-\mathcal W_{P_-}(x_-),
+\]
+where
+\[
+\mathcal W_P(r)=\sum_{x,y\ge1,\ xy\le r}P(xy).
+\]
+The other half is analogous. With integerized cutoffs and half-open conventions, this requires at most four cumulative threshold evaluations.
+
+For each threshold \(r\), run the **same deterministic low-\(m\) truncation independently**:
+
+- begin at the standard root family;
+- at a node \(F\), continue the ordinary Sladkey step only if \(m(F)=\min(F.p,F.q)\le P\);
+- if a child has \(m>P\), cut it and assign its entire contribution to the high-\(m\) residual;
+- keep all children with \(m\le P\).
+
+Because \(m\) is constant along the smaller-product child and strictly increases along the other child, this cut is prefix-closed along every non-spine direction. Every retained maximal smaller-product spine has fixed \(m\le P\); by the existing survival-to-fallback theorem it ends at a fallback. Its fallback leaves form a prefix-antichain, and the root/path injection applies exactly as in §§1--4.
+
+Thus the conditional \(4/15\) estimate applies **separately to each threshold**:
+\[
+T_{\mathrm{low}}(r)
+\ll \operatorname{polylog}N\,
+N^{1/6}\sqrt P\log(2P).
+\]
+The number of thresholds is at most four, independent of \(N\), so their combined low-side cost remains
+\[
+\boxed{T_{\mathrm{low,total}}
+=O\!\left(N^{1/6}\sqrt P\,\operatorname{polylog}N\right)
+=N^{4/15+o(1)}.}
+\tag{7.1}
+\]
+
+This is important: **the \(4/15\) low-side theorem does not require a paired recursion tree.** Pairing may still save constants, but it is not needed for the exponent. The independent-threshold method also avoids the one-sided branch/leaf mismatch problem for the low-side cost itself.
+
+There are two conditions that remain explicit:
+
+1. the polynomial-weight evaluator must support cumulative \(\mathcal W_P(r)\) with the same branch/strip geometry and a \(\operatorname{polylog}N\) overhead, as established algebraically in the companion polynomial-weight note;
+2. for each threshold, every high child cut at \(m>P\) must be evaluated exactly once by a separately proved high-\(m\) routine.
+
+The second condition is still the main unresolved one. The compact-correction Fourier transform gives a smooth dual component with \(N^{1/5}\operatorname{polylog}N\) candidate stationary modes, but the algebraic kink term is a root-half Riesz mean. The present note does not identify that high-\(m\) residual with the smooth dual component.
+
