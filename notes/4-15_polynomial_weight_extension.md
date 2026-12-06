@@ -738,3 +738,30 @@ Under this invariant, apply (9.1) at each common state and recurse on the corres
 
 **Open point:** the existing step theorem gives the same child Farey pairs when both sides branch, but it does not yet prove that the paired run reaches only \(O(N^{4/15+o(1)})\) such states, nor that the one-sided branch/leaf mismatch intersections have bounded geometric complexity. Those are the next obligations.
 
+
+
+### 9.4 The exact common-branch recurrence
+
+Suppose both paired states at \(F\) branch:
+\[
+\Omega_i=\Pi_i\ \dot\cup\ \Omega_{i,L}\ \dot\cup\ \Omega_{i,R},
+\qquad i=0,1,
+\]
+where \(\Pi_i\) is the middle branch polygon and \(\Omega_{i,L},\Omega_{i,R}\) are the two child regions. These are the exact disjoint decompositions from weightedRegionSpec_branch_eq_children_of_shifted_tangent.
+
+For any product weight \(P(xy)\), finite additivity gives
+\[
+\boxed{\begin{aligned}
+\mathcal W_P(\Omega_1)-\mathcal W_P(\Omega_0)
+={}&\bigl(\mathcal W_P(\Pi_1)-\mathcal W_P(\Pi_0)\bigr)\\
+&+\bigl(\mathcal W_P(\Omega_{1,L})-\mathcal W_P(\Omega_{0,L})\bigr)\\
+&+\bigl(\mathcal W_P(\Omega_{1,R})-\mathcal W_P(\Omega_{0,R})\bigr).
+\end{aligned}}
+\tag{9.5}
+\]
+The two left child regions have the same Farey pair \(F_{\rm L}\); the two right child regions have the same Farey pair \(F_{\rm R}\). The exact child coordinate identities in WeightedAlgebra.lean preserve \(x,y\), so the child differences are paired states of the form treated in Theorem 9.1. Each polygon term is a fixed signed combination of translated triangles, so its polynomial-weighted sum costs \(\operatorname{poly}(d)\) operations by §2.
+
+Thus a common branch pair can be processed without recursively evaluating either endpoint tree independently: evaluate the two middle polygons, then recurse on the left pair and the right pair. The potential cost is one paired state rather than two unrelated states.
+
+This common-branch recurrence is exact. The missing step is a stability theorem guaranteeing that most paired states are common branches. For a branch/leaf mismatch, the leaf-side sublevel set must be intersected with the branch-side polygon and child pieces. The intersections are bounded by explicit floor curves but are not automatically rectangles. One must prove a constant-complexity clipping decomposition (or derive exact row/column moment formulas for the clipped pieces) and then bound the number of mismatch states.
+
