@@ -226,12 +226,12 @@ noncomputable def heatKernelDD (t x : ℝ) : ℝ :=
 theorem heatKernel_hasDerivAt (t x : ℝ) (ht : 0 < t) :
     HasDerivAt (heatKernel t) (heatKernelD t x) x := by
   have h := (gaussianProfile_hasDerivAt t x ht).const_mul (heatKernelScale t)
-  simpa [heatKernel, heatKernelD] using h
+  convert h using 1 <;> rfl
 
 theorem heatKernelD_hasDerivAt (t x : ℝ) (ht : 0 < t) :
     HasDerivAt (heatKernelD t) (heatKernelDD t x) x := by
   have h := (gaussianProfileD_hasDerivAt t x ht).const_mul (heatKernelScale t)
-  simpa [heatKernelD, heatKernelDD] using h
+  convert h using 1 <;> rfl
 
 theorem continuous_heatKernelDD (t : ℝ) :
     Continuous (heatKernelDD t) := by
@@ -338,8 +338,7 @@ theorem gaussianProfile_hasDerivAt_time (t x : ℝ) (ht : 0 < t) :
   · rfl
   · simp only [gaussianProfile]
     field_simp
-    apply congrArg (fun z : ℝ => x ^ 2 * Real.exp z)
-    field_simp
+    rw [← neg_div]
     ring
 
 theorem heatKernelScale_hasDerivAt (t : ℝ) (ht : 0 < t) :
