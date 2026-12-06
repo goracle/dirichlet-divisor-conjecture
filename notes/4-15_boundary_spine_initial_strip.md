@@ -636,3 +636,122 @@ The two dual endpoint saddles are the analytic counterparts of the same ray. Whe
 This is the precise telescoping mechanism to prove. It is stronger and more accurate than trying to identify the ray sum with a full-plane Bessel integral term by term. The missing theorem is now a **rational-cone Poisson formula with finite rectangle clipping**, including exact endpoint weights, for the quadratic form \(Q_F\). The \(SL_2(\mathbb Z)\) Fresnel identity and the \(K_0\) kernel supply its interior transform; the finite cone/rectangle edges and the \(\xi=0\) contribution remain to be evaluated.
 
 No high-side complexity bound is claimed until those edge terms are summed over the actual pruned frontier and shown to fit \(N^{4/15+o(1)}\).
+
+
+## 12. Canonical cone coordinates make the mediant edge the diagonal
+
+The Farey vectors themselves form an integer basis. Put
+\[
+U_F=
+\begin{pmatrix}
+a_1&a_2\\
+b_1&b_2
+\end{pmatrix},
+\qquad \det U_F=1.
+\]
+Every integer point in the open slope cone \(I_F=(a_2/b_2,a_1/b_1)\) therefore has a unique representation
+\[
+\binom{x}{y}=U_F\binom{m}{n}
+=
+\binom{a_1m+a_2n}{b_1m+b_2n},
+\qquad m,n\in\mathbb Z_{>0}.
+\tag{12.1}
+\]
+Conversely, every positive \(m,n\) gives a lattice point in that cone. In these canonical cone coordinates the product is
+\[
+\boxed{\displaystyle
+Q_F^+(m,n)=xy
+=p\,m^2+Kmn+q\,n^2.
+}
+\tag{12.2}
+\]
+The mediant slope is attained exactly when \(m=n\):
+\[
+\frac{a_1m+a_2n}{b_1m+b_2n}
+=\frac{a_1+a_2}{b_1+b_2}
+\quad\Longleftrightarrow\quad m=n.
+\]
+Thus the two child cones and the boundary ray are literally
+\[
+m>n,\qquad n>m,\qquad m=n.
+\]
+
+The child substitutions are unimodular and exact:
+\[
+(m,n)=(r+s,s)\quad(r,s\ge1)
+\]
+parametrizes the left-child cone, while
+\[
+(m,n)=(r,r+s)\quad(r,s\ge1)
+\]
+parametrizes the right-child cone. The corresponding basis matrices are
+\[
+U_{F_L}=U_F
+\begin{pmatrix}1&1\\0&1\end{pmatrix},
+\qquad
+U_{F_R}=U_F
+\begin{pmatrix}1&0\\1&1\end{pmatrix}.
+\]
+Therefore, for every finitely supported product weight \(h\), there is the exact local recursion
+\[
+\boxed{\displaystyle
+\sum_{m,n\ge1}h(Q_F^+(m,n))
+=
+\sum_{r,s\ge1}h(Q_{F_L}^+(r,s))
++\sum_{r,s\ge1}h(Q_{F_R}^+(r,s))
++\sum_{g\ge1}h(g^2D(F)).
+}
+\tag{12.3}
+\]
+No asymptotics or divisor estimates are used. The final term is precisely the diagonal \(m=n=g\), i.e. the mediant ray.
+
+For the boundary node \(B_s=((1,0),(s-1,1))\), this basis is
+\[
+U_{B_s}=\begin{pmatrix}1&s-1\\0&1\end{pmatrix},
+\qquad
+Q_{B_s}^+(m,n)=n(m+(s-1)n).
+\]
+Its diagonal \(m=n=g\) is \((x,y)=(sg,g)\), with product \(s g^2\). Its two strict sides are \(m>n\), the cone of \(B_{s+1}\), and \(n>m\), the cone of \(\operatorname{rootS}(s-1)\). This gives the integer boundary-spine split as the same diagonal decomposition as every positive Farey node.
+
+### 12.1 The Fresnel dual is exactly the inverse cone form
+
+The Hessian matrix of \(Q_F^+\) is
+\[
+A_F^+=
+\begin{pmatrix}2p&K\\K&2q\end{pmatrix},
+\qquad \det A_F^+=4pq-K^2=-1.
+\]
+Its inverse is
+\[
+(A_F^+)^{-1}
+=
+\begin{pmatrix}-2q&K\\K&-2p\end{pmatrix}.
+\]
+Consequently the dual quadratic form is
+\[
+\begin{aligned}
+(Q_F^+)^*(\alpha,\beta)
+&=-q\alpha^2+K\alpha\beta-p\beta^2\\
+&=(b_2\alpha-b_1\beta)(a_1\beta-a_2\alpha).
+\end{aligned}
+\tag{12.4}
+\]
+The map
+\[
+(\alpha,\beta)\longmapsto
+(X,Y)=(b_2\alpha-b_1\beta,\ a_1\beta-a_2\alpha)
+\]
+has determinant \(a_1b_2-a_2b_1=1\). Hence the dual quadratic form is again an ordinary product on a unimodular integer lattice. This is exactly the \(Q_F\) form of §8: the finite-cell coordinate map used by the Lean recursion is the dual coordinate chart for the canonical Farey cone basis.
+
+The full-plane Fresnel identity for \(Q_F^+\) is therefore
+\[
+\int_{\mathbb R^2}^{\rm osc}
+e\!\left(\xi Q_F^+(m,n)-\alpha m-\beta n\right)\,dm\,dn
+=
+\frac1{|\xi|}
+e\!\left(-\frac{(Q_F^+)^*(\alpha,\beta)}{\xi}\right).
+\tag{12.5}
+\]
+Again, this is an identity for the full-plane oscillatory kernel, not yet the positive-cone/finite-rectangle transform.
+
+**Why this is the right local starting point.** Equation (12.3) isolates the exact primal edge term before any Fourier transform. Equation (12.5) gives the exact interior dual kernel in the same coordinates. The missing rational-cone Poisson theorem must connect them: it must transform the positive-quadrant cone \(m,n>0\), retain the diagonal \(m=n\) as an explicit lattice edge, and then include the finite rectangle clipping from the actual Sladkey node. When two child cones are summed, their oriented common-edge corrections must combine to the parent diagonal term in (12.3). This is now an explicit algebraic identity to target, not an informal expectation of telescoping.
