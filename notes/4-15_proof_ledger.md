@@ -1637,3 +1637,21 @@ The mean \(M=\int c=-\operatorname{Var}(X)/2\) can be removed by a smooth refere
 Finally, a symmetric step with \(\sigma(t)+\sigma(-t)=1\) yields complementary smooth child selectors \(\sigma(m-n)\) and \(\sigma(n-m)\). The common diagonal receives one half from each child both on the lattice and in the continuous integral. This removes the abstract Farey mediant edge exactly, provided the actual clipped child windows are matched pullbacks; the node offsets, outer parallelogram edges, and \(m=P_*\) frontier still need their own ledger.
 
 The detailed derivations, including the Gevrey Fourier-tail certificate and the remaining aggregate scale condition, are in the new joint reciprocal-Weyl/window-cost note. No \(N^{4/15+o(1)}\) total-cost bound is claimed.
+
+
+### 10.13 Smooth-window null-axis sum for the high boundary cone
+
+The null-axis slice must retain the positive-coordinate smooth window; without it, the continuous slice has a spurious \(1/y\) singularity at \(y=0\). For \(B_{Q+2}\), \(q_0=Q+1\), and product coordinates \(x=m+q_0n,\ y=n\), the actual slice is
+\[
+\mathscr A(y)=\rho_+(y)\int_{\mathbb R}\rho_+(x-q_0y)c(xy)\,dx
+=\frac{\rho_+(y)}y\int_0^\infty
+\rho_+(u/y-q_0y)c(u)\,du.
+\]
+Let \(r_\alpha(C)\) solve \(q_0r^2+\alpha r=C\), and take
+\(Y_-=\lfloor r_{3/4}(x_-)\rfloor\). Then \(\mathscr A(y)=M/y\) at integers \(1\le y\le Y_-\), while it vanishes at integers \(y\ge Y_-+2\), provided
+\[
+r_{1/4}(x_+)-r_{3/4}(x_-)<1.
+\]
+This follows from \(x_+-x_-=O(H)\), \(x_-\asymp N\), and
+\(q_0\asymp(N/H^2)\log^4N\). The sole possible transition sample is the explicit smooth integral at \(Y_-+1\). Since the slice is compactly supported and smooth, 1D Poisson gives its full null-axis sum as
+\(M\mathcal H_{Y_-}+\mathscr A(Y_-+1)\), \(M=-\operatorname{Var}(X)/2\). This continuous transition slice is not the discrete primal transition row \(T_{\rm tr}\); non-null modes still account for the Bernoulli kink.
