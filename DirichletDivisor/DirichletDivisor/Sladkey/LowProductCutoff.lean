@@ -177,15 +177,17 @@ theorem spineIdx_child_slot (F : Farey) (b : Bool) :
     (spineIdx (F.child b)).2 = b := by
   cases b with
   | false =>
-      have hp : F.leftChild.p ≤ F.leftChild.q := by
-        rw [Farey.leftChild_p, Farey.leftChild_q]
+      have hp : F.p ≤ F.leftChild.q := by
+        rw [Farey.leftChild_q]
         exact F.p_lt_D.le
-      simp [Farey.child, spineIdx, hp]
+      change (if F.p ≤ F.leftChild.q then false else true) = false
+      exact if_pos hp
   | true =>
-      have hq : ¬ F.rightChild.p ≤ F.rightChild.q := by
-        rw [Farey.rightChild_p, Farey.rightChild_q]
+      have hq : ¬ F.rightChild.p ≤ F.q := by
+        rw [Farey.rightChild_p]
         exact not_le.mpr F.q_lt_D
-      simp [Farey.child, spineIdx, hq]
+      change (if F.rightChild.p ≤ F.q then false else true) = true
+      exact if_neg hq
 
 
 /--
