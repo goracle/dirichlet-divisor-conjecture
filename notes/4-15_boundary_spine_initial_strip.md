@@ -324,17 +324,17 @@ e\!\left(-\frac{Q_F^*(\alpha,\beta)}{\xi}\right).
 \]
 Here the integral is the usual oscillatory Gaussian integral, equivalently defined by Gaussian regularization. To check the constant, the Hessian of the quadratic phase is \(\xi A_F\), whose determinant has absolute value \(\xi^2\); the Gaussian amplitude is therefore \(1/|\xi|\). Its signature is zero, so there is no additional \(e(\pm1/8)\) Gaussian phase. Completing the square gives the phase \(-v^TA_F^{-1}v/(2\xi)=-Q_F^*(v)/\xi\).
 
-Consequently, for a Schwartz function \(f\) whose Fourier transform is supported away from \(\xi=0\), Fourier inversion and (8.2) give the exact transform
+Consequently, if \(f\) is the Schwartz function with \(\widehat f\in C_c^\infty(\mathbb R\setminus\{0\})\), then the Fourier transform of \(f\circ Q_F\), interpreted in the **tempered-distribution sense**, is the smooth function
 \[
 \boxed{\displaystyle
-\int_{\mathbb R^2} f(Q_F(t,s))e(-\alpha t-\beta s)\,dt\,ds
+\mathcal F_{(t,s)\to(\alpha,\beta)}[f(Q_F)](\alpha,\beta)
 =
 \int_{\mathbb R}
 \widehat f(\xi)\frac{e(-Q_F^*(\alpha,\beta)/\xi)}{|\xi|}\,d\xi.
 }
 \tag{8.3}
 \]
-After the dual \(SL_2(\mathbb Z)\) change of variables, the frequency-side quadratic form is again a product. This is a genuine local algebraic self-duality, not an asymptotic resemblance.
+This is not an ordinary absolutely convergent integral of \(f(Q_F(t,s))\) over the plane: the indefinite quadratic form has null directions along which \(Q_F\) remains bounded. The identity follows by integrating the Fresnel identity (8.2) against \(\widehat f(\xi)\,d\xi\) in the space of tempered distributions. After the dual \(SL_2(\mathbb Z)\) change of variables, the frequency-side quadratic form is again a product. This is a genuine local algebraic self-duality, not an asymptotic resemblance.
 
 ### Why this is relevant to the missing cellwise identity
 
@@ -351,3 +351,85 @@ This gives a concrete finite-cell route:
 There is an important singularity: the factor \(1/|\xi|\) in (8.2) is not integrable at \(\xi=0\) for a general compact-bump \(f\). The zero-frequency component must be separated before (8.3) is applied to the actual correction \(c\). It cannot be silently absorbed into the Fresnel integral; it is part of the main/edge ledger.
 
 **Net result.** We now have an exact self-dual kernel for an individual Farey node and an explicit description of why finite cells differ from it. This is a much sharper target for the cellwise theorem: prove the finite-window convolution/edge identity, sum the shared edges across the tree, and isolate the zero mode and the cutoff frontier. The identity (8.2) alone does not prove that these edges cancel or that the resulting dual sum has \(N^{4/15+o(1)}\) cost.
+
+
+## 9. The positive-quadrant transform is an exact \(K_0\) kernel
+
+The integer-boundary issue becomes cleaner if the local transform is written in product/ratio coordinates before splitting into Farey sectors. Let \(h\) be supported in a compact subinterval of \((0,\infty)\), and for positive integers \(j,\ell\) define the Abel-regularized positive-quadrant transform
+\[
+\mathcal B_{j,\ell}(h)
+=
+\lim_{\varepsilon\downarrow0}
+\int_0^\infty\!\!\int_0^\infty
+h(xy)e(-jx-\ell y)e^{-\varepsilon(x+y)}\,dx\,dy.
+\]
+The limit is evaluated exactly by setting \(u=xy\) and using the classical Laplace representation
+\[
+\int_0^\infty x^{-1}e^{-\beta x-\gamma/x}\,dx
+=2K_0(2\sqrt{\beta\gamma}),
+\qquad \Re\beta,\Re\gamma>0.
+\]
+Indeed, \(y=u/x\), so
+\[
+\begin{aligned}
+\mathcal B_{j,\ell}(h)
+&=
+\lim_{\varepsilon\downarrow0}
+\int_0^\infty h(u)
+\int_0^\infty
+x^{-1}
+e^{-(\varepsilon+2\pi i j)x-u(\varepsilon+2\pi i\ell)/x}
+\,dx\,du\\
+&=
+\boxed{\displaystyle
+2\int_0^\infty h(u)K_0(4\pi i\sqrt{u j\ell})\,du.
+}
+\end{aligned}
+\tag{9.1}
+\]
+The branch is the limit from \(\varepsilon>0\), so the argument approaches the positive imaginary axis. This fixes the transform and its phase without a stationary-phase approximation.
+
+Now use
+\[
+x=\sqrt u\,e^{r/2},\qquad y=\sqrt u\,e^{-r/2},
+\qquad dx\,dy=\frac12\,du\,dr.
+\]
+The frequency phase becomes
+\[
+jx+\ell y
+=\sqrt u\bigl(je^{r/2}+\ell e^{-r/2}\bigr).
+\]
+Its unique stationary point in the ratio variable is
+\[
+\boxed{r_0=\log(\ell/j),}
+\]
+and the exact recentering identity is
+\[
+je^{r/2}+\ell e^{-r/2}
+=2\sqrt{j\ell}\cosh\!\left(\frac{r-r_0}{2}\right).
+\tag{9.2}
+\]
+Thus the integer-slope modes \(\ell/j=s\) have \(r_0=\log s\), exactly like every other rational slope. There is no special analytic kernel at an integer slope. It becomes a sector boundary only after we choose to split the ratio axis into the intervals \((s,s+1)\) used by the positive-root forest.
+
+The large-argument expansion of \(K_0\) gives
+\[
+2K_0(4\pi i\sqrt{uR})
+=
+\frac{e(-2\sqrt{uR}-1/8)}{\sqrt2\,(uR)^{1/4}}
+\left(1+O((uR)^{-1/2})\right).
+\tag{9.3}
+\]
+This recovers the square-root stationary phase and the \(-1/8\) phase shift, but here the exact kernel depends only on the product \(R=j\ell\). Consequently all factorizations \(j\ell=R\)—including the integer-boundary subfamily—are different ratio labels for the same Bessel kernel. Grouping all positive frequencies by \(R\) produces the divisor multiplicity \(d(R)\); it does **not** preserve the low/high split by \(m(F)\), because \(R=g^2D(F)\) while \(m(F)\) distinguishes the parent products.
+
+### 9.1 What this says about the boundary-spine telescope
+
+Equation (9.2) separates the two issues that were previously entangled:
+
+- **Analytically**, an integer slope \(s\) is an ordinary interior saddle in the full ratio variable \(r\). The positive-quadrant Bessel transform (9.1) treats it identically to a nonintegral rational slope.
+- **Combinatorially**, \(s\) is the common endpoint of the open slope intervals \((s-1,s)\) and \((s,s+1)\), and the primal lattice ray \(x=sy\) is a separate set represented by \(B_s\). It must be assigned once in a sector decomposition.
+
+Thus there is no missing integer-slope Bessel term in the global positive-quadrant transform. The boundary spine is needed only to make a disjoint arithmetic partition and to impose the low/high cutoff. A local sector partition with a smooth partition of unity can assign the saddle at \(r_0=\log s\) once, instead of trying to force it through the positive-\(m\) antichain injection. The price is an explicit transition/overlap term and the need to preserve the \(m(F)\) cutoff in the sector weights.
+
+The product-only \(K_0\) kernel is therefore a useful common transform for all Farey labels, but it is not yet a fast evaluator: grouping by \(R=j\ell\) collapses the ratio label and with it the parent-product cutoff. The next finite-cell theorem must retain a smooth sector weight (or an equivalent cell window) while controlling its transition and edge terms.
+
+**Net gain.** The integer-boundary family is no longer an analytically exceptional dual problem. It is an ordinary ratio saddle in the exact \(K_0\) transform, with a special *combinatorial* label \(B_s\). This points toward solving the remaining boundary problem by a smooth partition of unity in ratio, not by evaluating a separate integer-slope Bessel family.
