@@ -1665,7 +1665,7 @@ For the other null axis of \(B_{Q+2}\), put
 Let
 \[
 \lambda_\eta(C)=\frac{\eta+\sqrt{\eta^2+4q_0C}}2,\quad
-L=\lceil\lambda_{3/4}(q_0B)\rceil,\quad
+L=\lceil\lambda_{3/4}(B)\rceil,\quad
 K=\lfloor4A/3\rfloor.
 \]
 The lower transition contains only
