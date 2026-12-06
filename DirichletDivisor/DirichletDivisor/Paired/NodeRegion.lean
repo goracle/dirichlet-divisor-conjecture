@@ -284,8 +284,8 @@ theorem pairedWeightedRegionSpecDifference_identity
           (fun k => (n₁ : ℤ) + 1 - k)) +
         ((n₁ : ℤ) - (n₀ : ℤ)) *
           (nodeProductPointCount N₀ (n₀ : ℤ) : ℤ) := by
-  rw [weightedRegionSpec_eq_nodeProductRegionSum,
-    weightedRegionSpec_eq_nodeProductRegionSum]
+  rw [weightedRegionSpec_eq_nodeProductRegionSum n₁ N₁,
+    weightedRegionSpec_eq_nodeProductRegionSum n₀ N₀]
   calc
     nodeProductRegionSum n₁ N₁ (n₁ : ℤ) -
         nodeProductRegionSum n₀ N₀ (n₀ : ℤ) =
