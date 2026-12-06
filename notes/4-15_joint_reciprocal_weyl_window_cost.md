@@ -1608,3 +1608,87 @@ when \(S\asymp X\asymp N^{2/5}(\log N)^{O(1)}\). Hence the first split coordinat
 
 This is stronger than an \(O(1)\) root-only bound, but deliberately weaker than a paired-tree stability theorem: it controls this one square-root split coordinate only. It does not by itself control the other polygon endpoints, strip-state changes, or branch/leaf mismatches. Those still need their own displacement and frontier charges.
 
+
+## 2.10 A fixed-dimensional exact oracle for every clipped polynomial-moment piece
+
+The remaining local issue in §2.9 is the lattice-point sum over the intersection of a branch polygon with the factor-window inequalities. There is a general exact algorithmic primitive for this: short rational generating functions in fixed dimension.
+
+Let \(P\subset\mathbb R^2\) be a bounded rational polygon given by at most \(m_0\) rational linear inequalities, with all coefficient numerators and denominators having at most \(L\) bits. Let \(Q(u,v)\in\mathbb Q[u,v]\) have total degree at most \(d\), and coefficient bit length at most \(B\).
+
+### Theorem 2.10.1 (weighted rational-polygon oracle)
+
+For fixed \(m_0\), the exact sum
+\[
+\boxed{\displaystyle
+\sum_{(u,v)\in P\cap\mathbb Z^2}Q(u,v)
+}
+\tag{2.48}
+\]
+can be computed in time polynomial in \(L+B+d\). In particular, when \(L,B,d=(\log N)^{O(1)}\), the bit complexity is \(N^{o(1)}\).
+
+**Proof.** First compute the short rational generating function
+\[
+G_P(z_1,z_2)=
+\sum_{(u,v)\in P\cap\mathbb Z^2}z_1^uz_2^v.
+\]
+By Barvinok's fixed-dimension algorithm, for dimension two this has a rational representation of size polynomial in the input bit length. After expanding any bounded-size numerators, write it as a signed sum of terms whose denominators are products of at most two factors
+\[
+1-z_1^{a}z_2^{b},\qquad (a,b)\in\mathbb Z^2\setminus\{(0,0)\}.
+\]
+Let \(R\) be the number of denominator vectors in this representation; \(R\) is polynomial in \(L\).
+
+Choose an integer \(\lambda\) and specialize
+\[
+z_1=e^t,\qquad z_2=e^{\lambda t}.
+\]
+For a denominator vector \((a,b)\), the corresponding factor becomes
+\[
+1-e^{(a+\lambda b)t}.
+\]
+It is not identically zero provided \(a+\lambda b\ne0\). Each vector with \(b\ne0\) forbids at most one integer \(\lambda\), and a vector with \(b=0\) forbids none. Hence among any \(R+d+1\) consecutive integers there are at least \(d+1\) admissible values. Choose distinct admissible values
+\[
+\lambda_0,\ldots,\lambda_d.
+\]
+
+For each admissible \(\lambda\),
+\[
+G_P(e^t,e^{\lambda t})
+=\sum_{(u,v)\in P\cap\mathbb Z^2}e^{t(u+\lambda v)}.
+\]
+The coefficient of \(t^k\) is
+\[
+\frac1{k!}M_k(\lambda),\qquad
+M_k(\lambda)=
+\sum_{(u,v)\in P\cap\mathbb Z^2}(u+\lambda v)^k.
+\]
+Each rational-function summand has pole order at most two at \(t=0\). Expand every summand as a Laurent series through degree \(d\), sum the expansions, and use the fact that the total is the finite exponential sum above, hence analytic at zero. The negative powers cancel exactly. This computes \(M_k(\lambda_j)\) for every \(0\le k\le d\) and every selected \(\lambda_j\).
+
+For fixed \(k\),
+\[
+M_k(\lambda)
+=\sum_{j=0}^k {k\choose j}\lambda^j\mu_{k-j,j},
+\qquad
+\mu_{i,j}:=\sum_{(u,v)\in P\cap\mathbb Z^2}u^iv^j.
+\]
+This is a polynomial in \(\lambda\) of degree at most \(k\). Its values at any \(k+1\) of the selected distinct \(\lambda_j\)'s determine all its coefficients by exact rational interpolation. Thus every mixed moment \(\mu_{i,j}\), \(i+j\le d\), is computed. Expanding \(Q\) in monomials gives (2.48).
+
+The number of selected directions is \(O(R+d)\). Laurent expansion to order \(d\), rational interpolation, and the final polynomial combination all require polynomially many rational operations. The coefficient bit lengths remain polynomial: the direction parameters have \(O(\log(R+d))\) bits, the exponential-series coefficients through order \(d\) have \(O(d(L+\log(R+d)+\log d))\) bits per term up to polynomial accumulation, and the output moment has \(O(dL+B+L)\) bits beyond the input coefficient growth. Therefore the whole procedure is polynomial in \(L+B+d\). Degenerate polygons are handled separately as rational segments or points, or by the corresponding lower-dimensional generating function. \(\square\)
+
+### Application to the clipped Farey pieces
+
+In §2.9, the factor window
+\[
+S\le s\le2S-1,\qquad 1\le r\le R
+\]
+becomes four affine inequalities in any determinant-one chart. Every branch triangle, terminal strip, or bounded node polygon is already described by a constant number of affine inequalities. Intersecting it with the factor window therefore gives a rational polygon with \(m_0=O(1)\) facets. Under a unimodular child shear, the factor-window inequalities remain affine and their coefficient bit lengths remain \(O(\log N)\).
+
+The weight
+\[
+s^ar^b=(\alpha u+\beta v)^a(\gamma u+\delta v)^b
+\]
+is a polynomial of degree \(a+b\). If \(a+b\le(\log N)^{O(1)}\) and the chart coefficients have \(O(\log N)\) bits, its coefficient bit lengths are also \((\log N)^{O(1)}\). Theorem 2.10.1 therefore evaluates each clipped branch/strip/terminal piece in \(N^{o(1)}\) bit operations, without enumerating its lattice points and without requiring a bespoke triangle decomposition.
+
+This closes the *local clipped-moment evaluation* gap in §2.9, subject to the usual exact description of each branch piece by its affine inequalities. It does not bound how many paired states or clipped pieces the global traversal visits. In particular, it does not prove the paired-frontier coverage, common-branch recurrence, or \(N^{4/15+o(1)}\) total state count. Those global traversal obligations remain the main obstacle.
+
+**References.** A. I. Barvinok, “A Polynomial Time Algorithm for Counting Integral Points in Polyhedra When the Dimension is Fixed,” *Mathematics of Operations Research* 19 (1994), 769–779; A. Barvinok and K. Woods, “Short Rational Generating Functions for Lattice Point Problems,” *Journal of the AMS* 16 (2003), 957–979.
+
