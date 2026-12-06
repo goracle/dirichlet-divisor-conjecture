@@ -67,6 +67,7 @@ import DirichletDivisor.BlockSchedule
 import DirichletDivisor.BlockCost
 import DirichletDivisor.LocalStage
 import DirichletDivisor.LocalCover
+
 import DirichletDivisor.Paired.Basic
 import DirichletDivisor.Paired.Rectangle
 import DirichletDivisor.Paired.FareyChart
@@ -77,6 +78,7 @@ import DirichletDivisor.Paired.StepBridge
 import DirichletDivisor.Paired.WeightedRunCut
 import DirichletDivisor.Paired.SplitDisplacement
 import DirichletDivisor.Paired.RootBalanced
+import DirichletDivisor.Paired.RootStability
 
 import DirichletDivisor.Sladkey.Basic
 import DirichletDivisor.Sladkey.Spine
