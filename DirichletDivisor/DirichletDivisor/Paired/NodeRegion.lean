@@ -58,12 +58,8 @@ theorem nodeChartPoint_mem_rectangle
     nodeChartPoint N (u, v) ∈ nodeChartRectangle N := by
   rcases Finset.mem_Icc.mp hu with ⟨hu1, huw⟩
   rcases Finset.mem_Icc.mp hv with ⟨hv1, hvh⟩
-  change
-    ((N.c1 : ℤ) + 1 ≤ N.tt u ∧
-      N.tt u ≤ (N.c1 : ℤ) + (N.w : ℤ)) ∧
-    ((N.c2 : ℤ) + 1 ≤ N.ss v ∧
-      N.ss v ≤ (N.c2 : ℤ) + (N.h : ℤ))
-  simp only [Node.tt, Node.ss]
+  simp only [nodeChartPoint, nodeChartRectangle, rectangle,
+    Finset.mem_product, Finset.mem_Icc, Node.tt, Node.ss]
   omega
 
 /--
