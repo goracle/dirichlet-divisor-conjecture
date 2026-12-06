@@ -355,3 +355,44 @@ H_N(u,v)\le
 If the right side is at most \(a\), this node contributes nothing to the band and can be skipped exactly. This is a cheap sufficient pruning criterion; it is not a bound on the number of remaining active nodes.
 
 **Status:** the exact polynomial evaluator and the local band-zero test are established algebraically. The paired traversal and its total node count remain open.
+
+
+## 7. Do not identify the two different dual cutoffs
+
+There are now two distinct objects in the proposed hybrid, and their roles must be kept separate.
+
+The exact smoothing identity is
+\[
+R(\bar x)=S_{\rm smooth}+\mathcal C,
+\]
+where \(S_{\rm smooth}=\int\eta(u)R((s+Lu)^2)\,du\) and \(\mathcal C\) is the compact local correction (3.1). The existing Voronoï analysis, including the cutoff
+\[
+M_H\asymp \frac{N}{H^2}(\log N)^4,
+\]
+evaluates \(S_{\rm smooth}\). Its tail theorem controls omitted Voronoï indices in this smoothed Riesz term.
+
+It does **not** automatically evaluate any part of \(\mathcal C\). In particular, splitting the Farey recursion for \(\mathcal C\) into nodes with \(m(F)\le P\) and nodes with \(m(F)>P\), then evaluating only the first class by the local recursion, leaves the exact residual
+\[
+\mathcal C_{>P}
+=
+\sum_{\substack{\text{correction cells }F\\m(F)>P}}
+\ \sum_{(u,v)\in\mathcal P_F}
+c_{s,L}(H_F(u,v)).
+\]
+The fact that \(M_H\asymp P(\log N)^4\) is only an exponent match. It does not identify \(\mathcal C_{>P}\) with the discarded Voronoï tail, nor with any other part of \(S_{\rm smooth}\).
+
+The exact algebra makes the issue unavoidable:
+\[
+R(\bar x)-S_{\rm smooth}-\mathcal C_{\le P}
+=\mathcal C_{>P}.
+\]
+Therefore a correct hybrid must supply one of the following, with a proof:
+
+1. an exact transform expressing \(\mathcal C_{>P}\) as a specified dual sum, together with its own truncation and rounding bounds;
+2. a direct \(N^{4/15+o(1)}\) (or \(N^{1/5+o(1)}\)) evaluator for \(\mathcal C_{>P}\);
+3. a uniform bound showing \(|\mathcal C_{>P}|\) is below the allocated error budget.
+
+The current compact-bump Voronoï tail theorem proves none of these three statements by itself. Its dual indices are indices in the Voronoï expansion of \(S_{\rm smooth}\); the Farey \(m(F)\) is the smaller of the two products attached to a recursion cell. No canonical bijection or identity between them has been established in the repo notes.
+
+**Consequence for the \(4/15\) roadmap.** The branch-spine theorem in the companion spine-length note is a valid conditional bound for the low-\(m\) forest, and the polynomial-moment extension evaluates its cell contributions efficiently. The remaining central theorem must partition the *correction itself* into that low forest and a separately evaluated high-\(m\) residual. It is not enough to cite the retained-index bound for the smoothed Riesz mean.
+
