@@ -1313,3 +1313,14 @@ Thus the surviving algebraic kink is not merely "like" the initial strip: it is 
 Y\asymp H/(\log N)^2=N^{2/5-o(1)},
 \]
 direct column evaluation is still too expensive. This result therefore identifies the residual but does not improve its power exponent. It also shows why the earlier full-line cancellation audit was right: the target-bearing component survives, but here it is a *truncated* Riesz mean rather than the full target.
+
+
+The finite Riesz mean is directly the existing weighted initial-column primitive:
+\[
+\operatorname{weightedS1}(N,Y+1)
+=
+\mathcal R_Y(N)+D_Y(N),
+\qquad
+D_Y(N)=\sum_{y=1}^Y\left\lfloor\frac Ny\right\rfloor,
+\]
+by the exact column identity in the Sladkey/WeightedTop.lean development. Thus the boundary reduction lands on a quantity already present in the Lean/Python evaluator, with only the separate floor sum \(D_Y(N)\) needed to switch between weights \(N-xy\) and \(N+1-xy\). It does not, by itself, provide a faster evaluation of either component.
