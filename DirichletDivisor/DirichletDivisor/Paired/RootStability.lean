@@ -72,7 +72,18 @@ theorem rootQm_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
     rootQ_minus_displacement r n0 (n0 + Δ) hr hn0 (Nat.le_add_right _ _) hX0 hX1
   have hb := rootDisp_term_le r n0 Δ hr hn0 hΔ
   have hΔe : ((n0 + Δ : ℕ) : ℝ) - n0 = Δ := by push_cast; ring
-  rw [hΔe] at h
+  have hbound :
+      |((rootQm r (n0 + Δ) : ℕ) : ℝ) -
+        ((rootQm r n0 : ℕ) : ℝ)| ≤
+        2 + (r : ℝ) * (Δ : ℝ) / Real.sqrt ((r : ℝ) * n0) := by
+    calc
+      |((rootQm r (n0 + Δ) : ℕ) : ℝ) -
+          ((rootQm r n0 : ℕ) : ℝ)| ≤
+        2 + (r : ℝ) *
+          (((n0 + Δ : ℕ) : ℝ) - n0) /
+            Real.sqrt ((r : ℝ) * n0) := h
+      _ = 2 + (r : ℝ) * (Δ : ℝ) /
+            Real.sqrt ((r : ℝ) * n0) := by rw [hΔe]
   apply int_abs_le_twelve
   have hz : (((rootQm r (n0 + Δ) : ℤ) - (rootQm r n0 : ℤ) : ℤ) : ℝ) =
       ((rootQm r (n0 + Δ) : ℕ) : ℝ) - ((rootQm r n0 : ℕ) : ℝ) := by simp
@@ -123,18 +134,15 @@ theorem rootXm_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
       rw [ha2]
       field_simp
     have hΔ' : (Δ : ℝ) ^ 2 ≤ 4 * r * n0 := by exact_mod_cast hΔ
-    have hΔa : (Δ : ℝ) ≤ 2 * r * a := by
-      by_contra hc
-      push_neg at hc
-      have hprod := mul_pos (sub_pos.mpr hc)
-        (by positivity : (0 : ℝ) ≤ 2 * r * a).trans_lt' hc |>.le
-      have hpos : 0 < (Δ : ℝ) + 2 * r * a := by
-        have : 0 ≤ 2 * (r : ℝ) * a := by positivity
-        linarith
-      have hprod2 := mul_pos (sub_pos.mpr hc) hpos
-      have h4r := congrArg (fun t : ℝ => 4 * (r : ℝ) * t) hra
-      simp only at h4r
-      nlinarith [hprod2, h4r, hΔ']
+    have hΔa : (Δ : ℝ) ≤ 2 * (r : ℝ) * a := by
+      have hsq :
+          (Δ : ℝ) ^ 2 ≤ (2 * (r : ℝ) * a) ^ 2 := by
+        calc
+          (Δ : ℝ) ^ 2 ≤ 4 * (r : ℝ) * n0 := hΔ'
+          _ = (2 * (r : ℝ) * a) ^ 2 := by rw [hra]; ring
+      have hΔnonneg : 0 ≤ (Δ : ℝ) := by positivity
+      have hRanonneg : 0 ≤ 2 * (r : ℝ) * a := by positivity
+      nlinarith
     have hDr : (Δ : ℝ) / r ≤ 2 * a := by
       rw [div_le_iff₀ hrr]
       linarith
@@ -181,7 +189,7 @@ theorem root_edges_displacement (a n0 Δ : ℕ) (ha : 1 ≤ a) (hn0 : 1 ≤ n0)
   obtain ⟨y1, y2⟩ := hXp
   refine ⟨abs_le.mpr ⟨?_, ?_⟩, abs_le.mpr ⟨?_, ?_⟩,
     abs_le.mpr ⟨?_, ?_⟩, abs_le.mpr ⟨?_, ?_⟩⟩ <;>
-  simp only [rootT0, rootT1, rootZ0, rootZ1] <;> omega
+  simp only [rootT0, rootT1, rootZ0, rootZ1, rootXp, rootXm] <;> omega
 
 end Paired
 end DirichletDivisor
