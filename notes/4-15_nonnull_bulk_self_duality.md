@@ -187,22 +187,32 @@ The Gaussian phase \(e(-1/8)\) cancels the \(e(+1/8)\) already present in the fi
 \]
 up to the same fixed transform constants and the corresponding B-process remainders. The saddle condition \(k_*\ge q_0a+1\) gives
 \[
-h^2\le\frac{N}{q_0+1/a},
+h^2\le\frac{aN}{q_0a+1}
+=\frac{N}{q_0+1/a},
 \]
-which is the exact integer version of the shorter initial-strip cutoff. But the B-process in \(k\) is justified only while its curvature is small:
+which is the exact integer version of the shorter initial-strip cutoff. However, the second B-process is low-curvature only when
 \[
-|f_a''(k_*)|=\frac{h^3}{2aN}\ll1.
+\frac{h^3}{aN}\ll1,
+\qquad\text{hence uniformly for }h\lesssim Y
+\text{ only when }a\gg\frac{Y^3}{N}.
 \tag{3.5}
 \]
-Thus it covers \(h\ll(aN)^{1/3}\). To cover the full range \(h\lesssim\sqrt{N/q_0}\), one needs
+By contrast, the first B-process in \(y\) is low-curvature when
 \[
-a\gtrsim \frac{N^{1/2}}{q_0^{3/2}}
-\asymp \frac{Y^3}{N}
+\frac{aN}{Y^3}\ll1,
+\qquad\text{that is, }a\ll\frac{Y^3}{N}.
+\tag{3.6}
 \]
-up to the fixed curvature constant. For \(a\) below this threshold, the upper part of the dual \(h\)-range is itself high-curvature, so the second B-process cannot be invoked there.
+The two curvature parameters are reciprocals at the scale \(h\asymp Y\):
+\[
+\left(\frac{aN}{Y^3}\right)
+\left(\frac{Y^3}{aN}\right)=1.
+\]
+Thus there is no asymptotic range in which both standard B-processes are simultaneously low-curvature. The stationary formulas are formal inverses, but one cannot use them as two successive valid transformations to reduce the computation. The transition \(a\asymp Y^3/N\), together with the large-curvature side of each representation, is precisely where a genuinely different estimate is needed.
 
-This is the key diagnostic: a second one-dimensional B-process in the dual index is the inverse transformation. It does not create a shorter independent sum in the common low-curvature range; it reconstructs the original reciprocal-Weyl/Bernoulli phase and weight. The remaining (a\lesssim Y^3/N) high-curvature range still needs a new argument. Any real speedup has to use cancellation across \(a\), the restricted divisor coefficient, or a different global organization—not merely apply the same B-process again.
+This is the key diagnostic:
 
+Within the formal stationary correspondence, the second transform returns the original reciprocal-Weyl phase and weight. It does not create a shorter independent sum; the curvature obstruction above prevents this formal inversion from becoming an algorithmic cycle. Any real speedup has to use cancellation across \(a\), the restricted divisor coefficient, or a different global organization—not merely apply the same B-process again.
 ---
 
 ## 4. Why a naive two-dimensional Poisson transform is degenerate
