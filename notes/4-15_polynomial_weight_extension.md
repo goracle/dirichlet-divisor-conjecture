@@ -237,7 +237,7 @@ Taking \(r\) to be a sufficiently small constant multiple of \(\sqrt j\) proves 
 \tag{4.7}
 \]
 
-Approximate each of the \(D+1\) coefficients \(a_j\) by a dyadic rational with absolute error at most \(N^{-B}/(D+1)\). Since \(|T_j(x)|\le1\) on \([-1,1]\), this adds at most \(N^{-B}\) to the uniform error. The dyadic coefficient numerators and denominators require \(O(\log N+\log D)\) bits. Converting from the Chebyshev basis to the monomial basis increases coefficient bit length by at most \(O(D)\), since the sum of absolute monomial coefficients of \(T_j\) is at most \(3^j\).
+Approximate each of the \(D+1\) coefficients \(a_j\) by a dyadic rational with absolute error at most \(N^{-B}/(D+1)\). Since \(|T_j(x)|\le1\) on \([-1,1]\), this adds at most \(N^{-B}\) to the uniform error. The dyadic coefficient numerators and denominators require \(O(\log N+\log D)\) bits. Converting from the Chebyshev basis to the monomial basis increases coefficient bit length by at most \(O(D)\), since the sum of absolute monomial coefficients of \(T_j\) is at most \(3^j\). Finally, substituting \(z=(k-N)/H\) to express the polynomial in the integer product \(k\) introduces denominators of size at most \(H^D\) and binomial coefficients. The safe final coefficient bit bound is therefore \(O(D\log N+\log N)\), still polylogarithmic for \(D=O((\log N)^2)\).
 
 We have therefore proved the existence statement:
 
