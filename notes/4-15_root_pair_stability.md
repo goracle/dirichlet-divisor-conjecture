@@ -300,6 +300,77 @@ For fixed \(t\), \(P(H(t,z))\) is a univariate polynomial in \(z\) of degree at 
 
 Hence each thin root boundary strip costs \(O(1)\) times \(\operatorname{poly}(d)\) arithmetic operations, using exact row/column floor boundaries and no lattice-point enumeration.
 
+### 4.1 The first root branch split also moves by \(O(1)\)
+
+This strengthens the root-box result: the split coordinates used by the weighted branch polygon are stable across the same window.
+
+For the root Farey pair \(p=a+1\), \(q=a\), \(K=2a+1\), \(D=4a+2\), define
+\[
+U(n)=\operatorname{isqrt}\!\left((K+2p)^2n/D\right)
+=\operatorname{isqrt}\!\left(4pn+\lfloor n/D\rfloor\right).
+\]
+The second equality is exact because \((K+2p)^2=4pD+1\). For \(N\ge10^{25}\) and \(a\le P\), the paired split-displacement inequality from §4 of the proof ledger gives
+\[
+|U(n_1)-U(n_0)|\le12.
+\tag{4.4}
+\]
+Indeed \(p\le6N^{1/5}\), \(D\ge p\), and the leading displacement term is at most \(3\sqrt{12}\), while the remaining floor term tends to zero.
+
+Set \(t_i=U(n_i)\), and define the global lower-root boundary
+\[
+Z(t,n)=\frac{Kt-\sqrt{t^2-4pn}}{2p}.
+\]
+The exact Node.Vfloor formula gives
+\[
+v_4(n_i)+c_2(n_i)=\lfloor Z(t_i,n_i)\rfloor,
+\qquad
+v_5(n_i)+c_2(n_i)=\lfloor Z(t_i+1,n_i)\rfloor.
+\tag{4.5}
+\]
+We now bound the variation of these values. For \(n\in[n_0,n_1]\) and \(t\in[t_0,t_1+1]\), where \(t_0=U(n_0)\) and \(t_1=U(n_1)\), the exact square-root definition gives
+\[
+t^2-4pn\ge \frac{n_0}{2D}>0.
+\tag{4.6}
+\]
+To see this, use \(U(n_0)^2\ge4pn_0+\lfloor n_0/D\rfloor-2\sqrt{4pn_0+\lfloor n_0/D\rfloor}\), then subtract \(4pn_1\). Since \(p\le6N^{1/5}\), \(D\le4p\), and \(n_1-n_0\le3N^{2/5}\), the total loss is \(O(N^{3/5})\), whereas \(n_0/(2D)\gg N^{4/5}\); the stated inequality follows for \(N\ge10^{25}\).
+
+Differentiating on this rectangle,
+\[
+\left|\frac{\partial Z}{\partial t}\right|
+=\frac1{2p}\left|K-\frac{t}{\sqrt{t^2-4pn}}\right|
+\le 10,
+\qquad
+\left|\frac{\partial Z}{\partial n}\right|
+=\frac1{\sqrt{t^2-4pn}}
+\le 4\sqrt6\,N^{-2/5}.
+\tag{4.7}
+\]
+For the first inequality, \(K<2p\), \(t^2\le 2(4pn_1+n_1/D)+2\), and (4.6) imply \(t/\sqrt{t^2-4pn}\le17p\). The second follows from (4.6), \(D\le4p\), and \(p\le6N^{1/5}\).
+
+Combining (4.4), (4.7), and \(n_1-n_0\le3N^{2/5}\), we obtain
+\[
+|Z(t_1,n_1)-Z(t_0,n_0)|
+\le120+12\sqrt6<150.
+\]
+The same estimate holds with \(t_i+1\) in place of \(t_i\). Taking floors adds at most one, and \(c_2(n)\) moves by at most \(12\) by Theorem 2.3. Therefore
+\[
+\boxed{
+|v_4(n_1)-v_4(n_0)|\le163,\qquad
+|v_5(n_1)-v_5(n_0)|\le163.
+}
+\tag{4.8}
+\]
+Also \(u_4(n)=U(n)-c_1(n)\), so
+\[
+\boxed{|u_4(n_1)-u_4(n_0)|\le24.}
+\tag{4.9}
+\]
+
+Thus the three parameters \((u_4,v_4,v_5)\) defining the root branch polygon move by absolute constants. The polygon is a fixed signed combination of translated triangles; its polynomial-weighted moment formula is already closed form. Consequently, when both root states branch, the difference of their two middle-polygon contributions costs only \(\operatorname{poly}(d)=\operatorname{polylog}N\), not a traversal of the polygon's lattice points.
+
+This gives a common-branch root transition with polylogarithmic cost. The one-sided branch/leaf mismatch is still separate: it must be handled by the exact clipping formulas in §4 and charged to the paired frontier.
+
+
 ## 5. What is and is not closed
 
 **Closed:** for every low root \(a\le P\), the two threshold-dependent root rectangles differ by a constant-width boundary. Their correction contribution is exactly a constant number of row/column moment sums. This removes root-box drift as a source of a larger power of \(N\).
