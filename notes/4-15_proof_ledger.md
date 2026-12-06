@@ -1446,3 +1446,56 @@ U_{F_R}=U_F\begin{pmatrix}1&0\\1&1\end{pmatrix}.
 They induce node-chart shears \((t_L,s_L)=(t,t+s)\), \((t_R,s_R)=(t+s,s)\), and cone-coordinate changes \((m_L,n_L)=(m-n,n)\) for \(m>n\), \((m_R,n_R)=(m,n-m)\) for \(n>m\). These are precisely the child coordinates and offset shifts in Node.child1/Node.child2.
 
 **Updated finite-cell target:** write the actual node correction as a smooth-windowed \(h(Q_F^+(m,n))\) on the \(G_F\)-parallelogram, apply lattice Poisson in \((m,n)\), and retain the diagonal \(m=n\) plus the four clipped parallelogram edges. The full-plane Fresnel transform is exact; the zero mode and finite-window edge transforms, and their sum over the actual pruned frontier, remain open.
+
+
+### 10.7 High integer boundary as one tail cone and one shorter initial strip
+
+Let \(Q=\lfloor P_*\rfloor\). The boundary node \(B_{Q+2}\) has cone interval \((Q+1,\infty)\). Its first positive child is \(\operatorname{rootS}(Q+1)\) with smaller product \(Q+1>P_*\); all descendants remain above the cutoff. All its boundary descendants \(B_s\) have \(D(B_s)=s>P_*\). The only integer rays outside that tail cone are \(s\le Q+1\), and each such ray has at most one dilation \(g\) in the support band \(x_-<g^2s<x_+\), since the gap between consecutive \(g^2s\) values exceeds the \(O(H)\) window width. Thus the low boundary segment costs \(O(P_*\operatorname{polylog}N)\).
+
+Put \(q=Q+1\), \(Y=\lfloor\sqrt{x_-/q}\rfloor\). For the compact correction support \(x_-<xy<x_+\), the tail cone \(x/y>q\) is exactly
+\[
+\sum_{x/y>q}c(xy)
+=
+\sum_{y\le Y}\sum_{x\ge1}c(xy)
++\sum_{x>q(Y+1)}c(x(Y+1)).
+\]
+The second, transition row has \(O((\log N)^2)\) summands because
+\[
+\sqrt{x_+/q}-\sqrt{x_-/q}
+\ll H/\sqrt{Nq}
+\asymp N^{-1/5}(\log N)^{-2}<1,
+\]
+and \(Y\asymp H/(\sqrt C\log^2N)\). This is a work count; the transition row should be retained exactly, not treated as an \(O(\log^2N)\) value error.
+
+### 10.8 Exact Bernoulli identity for the shorter high-boundary strip
+
+For \(c(u)=(N-u)_+-\mathbb E[(X-u)_+]\), \(\mathbb E X=N\), one has
+\[
+\widehat c(0)=-\operatorname{Var}(X)/2,\qquad
+\widehat c(\xi)=\frac{\widehat f_X(\xi)-e(-N\xi)}{4\pi^2\xi^2}\quad(\xi\ne0).
+\]
+Poisson summation in the long coordinate, for each \(y\ge1\), gives the exact formula
+\[
+\sum_{x\ge1}c(xy)
+=
+-\frac{\operatorname{Var}(X)}{2y}
++\frac y2\left(
+\mathbb E B_2(\{X/y\})-B_2(\{N/y\})
+\right).
+\]
+Summing to \(Y\) separates the shorter initial strip into an explicit variance-harmonic term, a Gevrey-smoothed Bernoulli term, and the algebraic kink:
+\[
+\mathcal S_Y(c)
+=-\frac{\operatorname{Var}(X)}2\mathcal H_Y
++\frac12\sum_{y\le Y}y\,\mathbb E B_2(\{X/y\})
+-\frac12\sum_{y\le Y}y\,B_2(\{N/y\}).
+\]
+Since \(H/Y\asymp\sqrt C(\log N)^2\), the uniform Gevrey-2 bound makes the smoothed Bernoulli sum \(O(N^{-B_0})\) for any fixed \(B_0\), on increasing \(C\). Thus the high boundary contribution is exactly the truncated reciprocal-Weyl/Bernoulli sum
+\[
+-\frac12\sum_{y\le Y}y B_2(\{N/y\})
+=
+-\frac1{2\pi^2}\sum_{a\ge1}\frac{\operatorname{Re}W_a(N;Y)}{a^2}
+\]
+plus the explicitly retained transition row and the variance-harmonic term, with a power-saving smooth-density error.
+
+**Interpretation:** the integer boundary is no longer an independent analytic obstruction. Its high tail is the same truncated initial-strip problem at \(Y\asymp H/\log^2N\); its smooth-density part is negligible, and the only unresolved term is the algebraic Bernoulli kink. This is an exact reduction, not an \(N^{4/15+o(1)}\) evaluator: the truncated reciprocal-Weyl sum still needs joint cancellation/fast evaluation, and the cellwise cone-window transform still needs a certified operation/bit-cost ledger.
