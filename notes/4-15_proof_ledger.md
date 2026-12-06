@@ -1403,3 +1403,27 @@ e(-2\sqrt{RN}-1/8).
 The smoothing term has normalized frequency \(H\sqrt{R/N}=\sqrt{R/P}\), so its Gevrey-2 decay becomes power-saving past \(R/P\gg(\log N)^4\).
 
 This is an exact per-positive-mode decomposition. It does not include \(j\ell=0\) axis terms, and grouping modes by \(R=j\ell\) loses the parent-product label \(m(F)\). It therefore sharpens the high-mode formula but does not yet give the truncated high-\(m(F)\) evaluator.
+
+
+### 10.5 The Farey mediant ray is the shared edge of the child sectors
+
+The exact definitions of leftChild and rightChild in Sladkey/Basic.lean give, for
+\[
+\theta_1=a_1/b_1,\quad \theta_2=a_2/b_2,\quad
+\theta_3=(a_1+a_2)/(b_1+b_2),
+\]
+the interval split
+\[
+(\theta_2,\theta_1)
+=(\theta_2,\theta_3)\ \dot\cup\ \{\theta_3\}\ \dot\cup\ (\theta_3,\theta_1).
+\]
+The primal ray \(x/y=\theta_3\) consists of \((x,y)=g(a_1+a_2,b_1+b_2)\), with product \(g^2D(F)\). The positive-frequency dual pair \((j,\ell)=g(b_1+b_2,a_1+a_2)\) has its ratio saddle at \(r_0=\log\theta_3\), exactly the common angular endpoint of the two child sectors.
+
+For the integer boundary,
+\[
+B_s.\mathrm{leftChild}=B_{s+1},\qquad
+B_s.\mathrm{rightChild}=\operatorname{rootS}(s-1).
+\]
+Thus its mediant ray \(x/y=s\) is the shared edge between adjacent unit root sectors after the boundary spine is expanded. This clarifies the telescope: the ray is a lattice edge term; its dual saddle is the pair of endpoint half-saddles in the two adjacent sector integrals. Summing a frontier should cancel internal *oriented edge terms*, leaving only root and cutoff-frontier terms.
+
+This is the correct local theorem target: a rational-cone Poisson formula for each finite Farey sector, with exact edge weights and the finite rectangle clipping carried through. The full-plane Fresnel and positive-quadrant \(K_0/K_2\) kernels give the interior transform, but not the finite-cone edge formula. The slope-label decomposition in section 9 is not itself the finite spatial partition used by the recursion, and must not be substituted for that missing theorem.
