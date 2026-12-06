@@ -104,10 +104,10 @@ theorem lowProductCutoff_children
 end Farey
 
 /-- Appending a suffix to a Farey path cannot decrease its smaller product. -/
-theorem nodeF_mono_append (s : ℕ) (prefix suffix : List Bool) :
-    (nodeF (s, prefix)).m ≤ (nodeF (s, prefix ++ suffix)).m := by
+theorem nodeF_mono_append (s : ℕ) (pre suffix : List Bool) :
+    (nodeF (s, pre)).m ≤ (nodeF (s, pre ++ suffix)).m := by
   simpa [nodeF, Farey.walk_append] using
-    (Farey.m_le_walk suffix ((rootS s).walk prefix))
+    (Farey.m_le_walk suffix ((rootS s).walk pre))
 
 /-- A path belongs to the low-product source forest at cutoff P. -/
 def lowProductPath (P : ℕ) (x : ℕ × List Bool) : Prop :=
@@ -115,15 +115,15 @@ def lowProductPath (P : ℕ) (x : ℕ × List Bool) : Prop :=
 
 /--
 The low-product source forest is ancestor-closed: if a path endpoint is
-below the cutoff, then every prefix of that path is below the cutoff.
+below the cutoff, then every pre of that path is below the cutoff.
 -/
-theorem lowProductPath_prefix_closed
-    (P s : ℕ) (prefix suffix : List Bool)
-    (h : lowProductPath P (s, prefix ++ suffix)) :
-    lowProductPath P (s, prefix) := by
-  change (nodeF (s, prefix ++ suffix)).m ≤ P at h
-  change (nodeF (s, prefix)).m ≤ P
-  exact (nodeF_mono_append s prefix suffix).trans h
+theorem lowProductPath_pre_closed
+    (P s : ℕ) (pre suffix : List Bool)
+    (h : lowProductPath P (s, pre ++ suffix)) :
+    lowProductPath P (s, pre) := by
+  change (nodeF (s, pre ++ suffix)).m ≤ P at h
+  change (nodeF (s, pre)).m ≤ P
+  exact (nodeF_mono_append s pre suffix).trans h
 
 /--
 For an actual branch of the source recursion, if its parent lies below P
