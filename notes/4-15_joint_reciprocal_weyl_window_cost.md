@@ -1173,3 +1173,13 @@ s\,\widehat{\chi_U(a)a^{-2}}
 \tag{2.15}
 \]
 with the actual smooth radial partition and the correct stationary-phase remainders. No \(N^{4/15}\) bound follows from the geometry alone.
+
+
+There is also an exact warning hidden in (2.15). If the radial amplitude is \(f_U(a)\), then summing its Fourier samples over *all* \(r\) gives, by Poisson,
+\[
+\sum_{r\in\mathbb Z}\int_{\mathbb R}
+f_U(a)e\!\left(a\left(\frac Ns-r\right)\right)\,da
+=\sum_{a\in\mathbb Z}f_U(a)e(aN/s).
+\tag{2.16}
+\]
+Thus an unrestricted \(r\)-sum reconstructs the original periodic \(a\)-sum at \(y=s\). The apparent dual localization near \(r=N/s\) is not by itself a compression: the remaining \(r\)-frequencies collectively encode the Bernoulli value \(B_2(\{N/s\})\). A successful use of (2.15) must either evaluate that periodization faster across \(s\), or prove that a restricted near-resonant \(r\)-window captures the required total with a certified tail. This makes the connection to the original truncated Bernoulli sum exact, not just asymptotic.
