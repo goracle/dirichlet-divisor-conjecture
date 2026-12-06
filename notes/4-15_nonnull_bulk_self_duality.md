@@ -205,6 +205,8 @@ The weighted stationary amplitude is
 \frac{\sqrt2\,h}{(aN)^{3/4}}.
 \tag{3.3}
 \]
+This is only the *interior stationary contribution*. The \(k\)-sum is a half-line beginning at \(k=q_0a+1\), so Poisson/B-process also has an endpoint term from that lower boundary. When the stationary point approaches \(q_0a\), this endpoint term is not negligible; it is the same cone-edge family isolated by the incomplete angular saddle in §1.1. It must be retained separately in any rigorous use of (3.3).
+
 Multiplying by the outer factor \(N^{3/4}a^{-5/4}\) from (1.3) gives
 \[
 \sqrt2\,\frac{h}{a^2}.
