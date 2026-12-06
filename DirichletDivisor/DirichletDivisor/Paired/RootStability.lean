@@ -121,7 +121,7 @@ theorem rootQp_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
   have hz : (((rootQp r (n0 + Δ) : ℤ) - (rootQp r n0 : ℤ) : ℤ) : ℝ) =
       ((rootQp r (n0 + Δ) : ℕ) : ℝ) - ((rootQp r n0 : ℕ) : ℝ) := by simp
   rw [hz]
-  linarith
+  linarith [hbound, hb]
 
 /-- The floor-root `X⁻` moves up by at most one. -/
 theorem rootXm_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
