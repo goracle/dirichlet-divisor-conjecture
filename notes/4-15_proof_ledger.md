@@ -1653,3 +1653,43 @@ Let \(r_\alpha(C)\) solve \(q_0r^2+\alpha r=C\), and take
 r_{1/4}(x_+)-r_{3/4}(x_-)<1.
 \]
 More precisely, the root gap is \(O((x_+-x_-)/\sqrt{q_0x_-}+1/q_0)\), which is less than one at the stated scales. This follows from \(x_+-x_-=O(H)\), \(x_-\asymp N\), and \(q_0\asymp(N/H^2)\log^4N\). The sole possible transition sample is the explicit smooth integral at \(Y_-+1\). Since the slice is compactly supported and smooth, 1D Poisson gives the \((\gamma=0)\) null-axis subfamily as \(M\mathcal H_{Y_-}+\mathscr A(Y_-+1)\), \(M=-\operatorname{Var}(X)/2\). This continuous transition slice is not the discrete primal transition row \(T_{\rm tr}\). The opposite null axis \((\gamma,\delta)=(\ell,0)\) has its own one-dimensional slice and is not evaluated by this harmonic argument; neither are the non-null reciprocal-Weyl modes.
+
+
+### 10.14 The opposite high-boundary null axis has a short-edge / harmonic / EM formula
+
+For the other null axis of \(B_{Q+2}\), put
+\[
+\mathscr B(x)=\int_{\mathbb R}\rho_+(x-q_0y)\rho_+(y)c(xy)\,dy
+=\frac1x\int_A^B c(u)\rho_+(x-q_0u/x)\rho_+(u/x)\,du.
+\]
+Let
+\[
+\lambda_\eta(C)=\frac{\eta+\sqrt{\eta^2+4q_0C}}2,\quad
+L=\lceil\lambda_{3/4}(q_0B)\rceil,\quad
+K=\lfloor4A/3\rfloor.
+\]
+The lower transition contains only
+\[
+O\!\left(1+\sqrt{q_0}(\sqrt B-\sqrt A)\right)
+=O(\log^2N)
+\]
+integer values of \(x\). For \(L\le x\le K\), both cutoffs equal one and \(\mathscr B(x)=M/x\). For \(x\ge K+1\), the cone cutoff is one and
+\[
+F_K(x)=x^{-1}\int_A^B c(u)\rho_+(u/x)\,du.
+\]
+Euler--Maclaurin applies to this smooth scale-\(N\) tail. Its endpoint derivatives are exactly
+\(F_K^{(r)}(K)=(-1)^r r!M/K^{r+1}\), and the remainder after \(p\) terms is bounded by
+\[
+O\!\left(\|c\|_1(Cp^2/N)^{2p}\right).
+\]
+The tail integral is
+\[
+I_K=M(C_\rho+\log(4/(3K)))+\int c(u)\log u\,du,
+\quad C_\rho=\int_{1/4}^{3/4}\rho_+(z)\,dz/z.
+\]
+For the correction \(c(u)=(N-u)_+-\mathbb E(X-u)_+\), the log moment is
+\[
+\int c(u)\log u\,du=L(N)-\mathbb E L(X),\quad
+L(t)=\tfrac12t^2\log t-\tfrac34t^2.
+\]
+Thus the second null-axis family is reduced to \(O(\log^2N)\) edge slices, a harmonic block, \(O(\log N)\) endpoint corrections, and one smooth expectation. The finite-precision quadrature cost and frontier sum remain to be certified; the non-null modes are untouched.
