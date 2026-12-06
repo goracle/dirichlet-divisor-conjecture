@@ -4,7 +4,7 @@
 
 This note is a research roadmap for the next complexity improvements. It is **not** a claim that either new exponent has been proved.
 
-A companion [proof ledger](4-15_proof_ledger.md) now proves the exact compact-bump local-correction identity, the (N^{1/5+o(1)}) dual-index cutoff at (H=N^{2/5}), and a conditional (N^{4/15+o(1)}) fallback-cost theorem. The remaining issue is to prove that the actual local recursion satisfies the theorem's frontier hypotheses and to charge the full tree and oracle costs.
+A companion [proof ledger](4-15_proof_ledger.md) records the exact compact-bump smoothing identity, the dual-index cutoff for the *smoothed Riesz term*, and a conditional fallback-cost theorem. Two further notes now isolate the [low-side branch-spine charge](4-15_spine_length_charge.md) and the [polynomial-weight and paired-rectangle machinery](4-15_polynomial_weight_extension.md). The remaining issue is to prove that the actual correction traversal is the required pruned paired subforest and to identify an exact high-side evaluation of its residual.
 
 The existing results are the baseline:
 
@@ -412,6 +412,8 @@ O\!\left(N^{1/6}\sqrt{P_H}\log P_H\right).
 At \(H=N^{2/5}\), this is \(O(N^{4/15}\log N)\). The exponent arithmetic and the spine-index/divisor-pair charge are proved; the unresolved algorithmic statement is that the actual correction recursion has precisely such a frontier.
 
 ### 5.3 Required remaining results
+
+The paired-rectangle identity is now exact whenever the two states have the same Farey chart: the difference of cumulative cell sums is the common product band plus at most eight rectangle strips. If both states branch, the two polygon differences plus the two corresponding child-pair differences also satisfy an exact additive recurrence. The unresolved cases are precisely the one-sided branch/leaf mismatches and the global proof that high-(m(F)) correction pieces are covered by a separate dual evaluation.
 
 1. Prove the exact local-recursion coverage of the correction window and the cutoff \(m(F)\leq P_H\) for every fallback leaf routed to Sladkey.
 2. Generalize the branch-polygon and terminal-strip evaluator from the affine weight \(N+1-H(u,v)\) to \(c_{s,L}(H(u,v))\). A piecewise polynomial/Chebyshev approximation in \((k-N)/H\) of degree \(O((\log N)^2)\), combined with product moments, is a plausible route; its uniform error and per-node bit cost must be proved.
