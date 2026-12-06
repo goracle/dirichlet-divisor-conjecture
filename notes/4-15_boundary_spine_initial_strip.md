@@ -544,3 +544,95 @@ H\sqrt{\frac RN}=\sqrt{\frac RP},
 so Gevrey-2 decay predicts power saving once \(R/P\) exceeds a sufficiently large multiple of \((\log N)^4\). This recovers the previously derived stationary multiplier, now from an exact Bessel identity.
 
 **Important limitation.** Formula (10.1) is a positive-frequency, positive-quadrant transform. It does not include the zero/axis frequencies \(j\ell=0\), where the \(K_0\) representation is singular and separate boundary terms are required. Nor does grouping by \(R=j\ell\) preserve the Farey parent-product cutoff \(m(F)\). It is an exact per-mode kink/density split, not yet a fast evaluator for the truncated high-\(m(F)\) family.
+
+
+## 11. Every Farey mode is the edge between its two child sectors
+
+The slope geometry in the Lean definitions gives an exact interpretation of the ray label \(F\). Write
+\[
+\theta_1=\frac{a_1}{b_1},\qquad
+\theta_2=\frac{a_2}{b_2},\qquad
+\theta_3=\frac{a_1+a_2}{b_1+b_2},
+\]
+with \(\theta_1>\theta_2\), as follows from \(a_1b_2-a_2b_1=1\). The parent Farey interval is
+\[
+I_F=(\theta_2,\theta_1).
+\]
+By the actual left/right child definitions in Sladkey/Basic.lean,
+\[
+F.\mathrm{leftChild}=((a_1,b_1),(a_1+a_2,b_1+b_2)),
+\]
+\[
+F.\mathrm{rightChild}=((a_1+a_2,b_1+b_2),(a_2,b_2)).
+\]
+Thus their intervals are
+\[
+I_{F_L}=(\theta_3,\theta_1),\qquad
+I_{F_R}=(\theta_2,\theta_3),
+\]
+and
+\[
+\boxed{I_F=I_{F_R}\ \dot\cup\ \{\theta_3\}\ \dot\cup\ I_{F_L}.}
+\tag{11.1}
+\]
+The mediant is reduced: any common divisor of \(a_1+a_2\) and \(b_1+b_2\) divides
+\(a_1(b_1+b_2)-b_1(a_1+a_2)=1\).
+
+Consequently, for the primal product lattice, the points with slope \(x/y=\theta_3\) are exactly
+\[
+(x,y)=g(a_1+a_2,b_1+b_2),\qquad g\ge1,
+\]
+and their products are \(g^2D(F)\). They are precisely the **shared edge ray** between the two child slope sectors. The left and right child cones contain the strict intervals on either side; the ray itself is assigned to the parent label \(F\).
+
+This is also the location of the dual saddle. For the positive-frequency pair
+\[
+(j,\ell)=g(b_1+b_2,a_1+a_2),
+\]
+the ratio stationary point from (9.2) is
+\[
+r_0=\log\frac{\ell}{j}=\log\theta_3.
+\]
+It lies at the common angular endpoint of the two child sectors. In a sector-local Poisson transform, the two child integrals each see an endpoint stationary point; their half-saddle contributions combine to the full \(K_0\) saddle. The primal edge ray is the corresponding lattice-boundary term in the local cone Poisson formula.
+
+### 11.1 The integer spine is the same edge mechanism at the root boundary
+
+For
+\[
+B_s=((1,0),(s-1,1)),
+\]
+the mediant is \(s/1\), and the exact child definitions give
+\[
+B_s.\mathrm{leftChild}=B_{s+1},\qquad
+B_s.\mathrm{rightChild}=\operatorname{rootS}(s-1).
+\]
+Their slope intervals are
+\[
+(s,\infty)\quad\text{and}\quad(s-1,s),
+\]
+with shared boundary \(s\). The next boundary node \(B_{s+1}\) attaches \(\operatorname{rootS}(s)\) on the interval \((s,s+1)\). Thus the primal ray \(x=sy\) is exactly the common edge between the adjacent unit root sectors \((s-1,s)\) and \((s,s+1)\), after the intervening boundary-spine continuation is expanded.
+
+This resolves the *geometric* part of the boundary-spine question: \(B_s\) is not a second bulk family that should be counted independently of the adjacent sectors. It is their common edge label. It does **not** mean its lattice sum vanishes; it means a local Poisson formula must include that edge term once, and the dual saddle is split across the two adjacent sector integrals.
+
+### 11.2 The local identity now has a concrete form
+
+For a parent cone \(I_F\), a correct local formula must have the schematic form
+\[
+\mathrm{LatticeSum}(I_F)
+=
+\mathrm{DualIntegral}(I_F)
++\mathrm{EdgeTerm}(\theta_2)
++\mathrm{EdgeTerm}(\theta_1),
+\]
+with a consistent half-open convention. Subtracting the two child formulas from the parent formula isolates the shared mediant edge:
+\[
+\mathrm{RaySum}(\theta_3)
+=
+\mathrm{EdgeTerm}_{F_L}(\theta_3)
++\mathrm{EdgeTerm}_{F_R}(\theta_3)
++\text{any finite-window correction}.
+\]
+The two dual endpoint saddles are the analytic counterparts of the same ray. When summing over a frontier, internal edge terms should cancel in oriented pairs; only the root boundary and the low/high cutoff frontier should remain.
+
+This is the precise telescoping mechanism to prove. It is stronger and more accurate than trying to identify the ray sum with a full-plane Bessel integral term by term. The missing theorem is now a **rational-cone Poisson formula with finite rectangle clipping**, including exact endpoint weights, for the quadratic form \(Q_F\). The \(SL_2(\mathbb Z)\) Fresnel identity and the \(K_0\) kernel supply its interior transform; the finite cone/rectangle edges and the \(\xi=0\) contribution remain to be evaluated.
+
+No high-side complexity bound is claimed until those edge terms are summed over the actual pruned frontier and shown to fit \(N^{4/15+o(1)}\).
