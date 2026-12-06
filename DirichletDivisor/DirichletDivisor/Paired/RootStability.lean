@@ -183,6 +183,20 @@ def rootT1 (a n : ℕ) : ℤ := (rootQm a n : ℤ) + (rootXm a n : ℤ)
 def rootZ0 (a n : ℕ) : ℤ := (rootQm a n : ℤ) + 1
 def rootZ1 (a n : ℕ) : ℤ := (rootQp (a + 1) n : ℤ) - (rootXp (a + 1) n : ℤ)
 
+/-- Pure-`ℤ` arithmetic core of Theorem 2.3: the eight root quantities are
+opaque integer atoms, so no `Nat.cast`/`abbrev` unfolding can desynchronise
+the atoms seen by `linarith`. -/
+theorem root_edges_aux (Qm0 Qm1 Qp0 Qp1 Xm0 Xm1 Xp0 Xp1 : ℤ)
+    (q1 : -12 ≤ Qm1 - Qm0) (q2 : Qm1 - Qm0 ≤ 12)
+    (p1 : -12 ≤ Qp1 - Qp0) (p2 : Qp1 - Qp0 ≤ 12)
+    (x1 : Xm0 ≤ Xm1) (x2 : Xm1 ≤ Xm0 + 1)
+    (y1 : Xp0 ≤ Xp1) (y2 : Xp1 ≤ Xp0 + 1) :
+    |(Qp1 + 1) - (Qp0 + 1)| ≤ 13 ∧
+    |(Qm1 + Xm1) - (Qm0 + Xm0)| ≤ 13 ∧
+    |(Qm1 + 1) - (Qm0 + 1)| ≤ 13 ∧
+    |(Qp1 - Xp1) - (Qp0 - Xp0)| ≤ 13 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [abs_le] <;> constructor <;> linarith
+
 /-- **Theorem 2.3.** All four root-box edges move by at most `13`. -/
 theorem root_edges_displacement (a n0 Δ : ℕ) (ha : 1 ≤ a) (hn0 : 1 ≤ n0)
     (hc0 : a ^ 3 ≤ n0) (hc1 : (a + 1) ^ 3 ≤ n0)
@@ -206,36 +220,24 @@ theorem root_edges_displacement (a n0 Δ : ℕ) (ha : 1 ≤ a) (hn0 : 1 ≤ n0)
     exact_mod_cast x1
   have x2Z : (rootXm a (n0 + Δ) : ℤ) ≤ rootXm a n0 + 1 := by
     exact_mod_cast x2
-  have y1Nat : rootXp (a + 1) n0 ≤ rootXp (a + 1) (n0 + Δ) := by
-    dsimp [rootXp, rootXm]
-    omega
-  have y2Nat : rootXp (a + 1) (n0 + Δ) ≤
-      rootXp (a + 1) n0 + 1 := by
-    dsimp [rootXp, rootXm]
-    omega
+  -- `rootXp r n = rootXm r n + 1` definitionally; avoid unfolding the abbrevs
+  -- (which desynchronises the atoms seen by `omega`/`linarith`).
+  have y1Nat : rootXp (a + 1) n0 ≤ rootXp (a + 1) (n0 + Δ) :=
+    Nat.add_le_add_right y1 1
+  have y2Nat : rootXp (a + 1) (n0 + Δ) ≤ rootXp (a + 1) n0 + 1 :=
+    Nat.add_le_add_right y2 1
   have y1Z : (rootXp (a + 1) n0 : ℤ) ≤
       rootXp (a + 1) (n0 + Δ) := by
     exact_mod_cast y1Nat
   have y2Z : (rootXp (a + 1) (n0 + Δ) : ℤ) ≤
       rootXp (a + 1) n0 + 1 := by
     exact_mod_cast y2Nat
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [abs_le]
-    constructor <;> dsimp [rootT0] <;> linarith [p1, p2]
-  · rw [abs_le]
-    constructor
-    · dsimp [rootT1]
-      linarith [q1, x1Z]
-    · dsimp [rootT1]
-      linarith [q2, x2Z]
-  · rw [abs_le]
-    constructor <;> dsimp [rootZ0] <;> linarith [q1, q2]
-  · rw [abs_le]
-    constructor
-    · dsimp [rootZ1]
-      linarith [p1, y2Z]
-    · dsimp [rootZ1]
-      linarith [p2, y1Z]
+  exact root_edges_aux
+    (rootQm a n0 : ℤ) (rootQm a (n0 + Δ) : ℤ)
+    (rootQp (a + 1) n0 : ℤ) (rootQp (a + 1) (n0 + Δ) : ℤ)
+    (rootXm a n0 : ℤ) (rootXm a (n0 + Δ) : ℤ)
+    (rootXp (a + 1) n0 : ℤ) (rootXp (a + 1) (n0 + Δ) : ℤ)
+    q1 q2 p1 p2 x1Z x2Z y1Z y2Z
 
 end Paired
 end DirichletDivisor
