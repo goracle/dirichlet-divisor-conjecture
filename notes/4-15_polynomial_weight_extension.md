@@ -1360,3 +1360,73 @@ N^{3/4}\sum_{s>S}s^{-5/4}\asymp N^{3/4}S^{-1/4},
 so an \(O(1)\) truncation by size alone would require \(S\gg N^3\). The high-boundary sum therefore remains a real part of the \(4/15\) bottleneck, not something removed by the Farey relabeling.
 
 The next analytic target is a uniform fast evaluator for the cutoff square-divisor sum (10.25), or an exact identity that merges it with the non-boundary Farey-node sum before stationary phase. Any proposed estimate must retain the oscillatory factor and certify the total absolute error; bounding each summand separately cannot reach the target.
+
+
+### 10.8 The boundary \(B\)-process returns to square-parameter reciprocal Weyl sums
+
+Work on a smooth dyadic \(s\)-block in (10.24), and suppose \(s>P_*\), so the smooth-density factor is power-saving near the stationary point and the multiplier is \(-1\) there. The remaining stationary main term has the form
+\[
+-\frac{N^{3/4}}{\pi^2\sqrt2}
+\sum_{g\ge1}g^{-5/2}
+\sum_s s^{-5/4}V(s/S)
+e\!\left(-2g\sqrt{Ns}-\frac18\right),
+\tag{10.27}
+\]
+where \(V\) is a fixed smooth dyadic cutoff. Apply Poisson summation in \(s\), using the negative Poisson frequencies \(-m\), \(m>0\). The phase in the resulting integral is
+\[
+f_{g,m}(s)=-2g\sqrt{Ns}+ms.
+\]
+It has a unique stationary point
+\[
+s_0=\frac{g^2N}{m^2},
+\qquad
+f_{g,m}(s_0)=-\frac{g^2N}{m},
+\qquad
+f_{g,m}''(s_0)=\frac{m^3}{2g^2N}>0.
+\]
+The leading stationary-phase term is therefore
+\[
+\begin{aligned}
+\int s^{-5/4}V(s/S)e(f_{g,m}(s))\,ds
+\sim{}&
+\sqrt2\,g^{-3/2}N^{-3/4}m\\
+&\cdot V\!\left(\frac{g^2N}{m^2S}\right)
+e\!\left(-\frac{g^2N}{m}+\frac18\right).
+\end{aligned}
+\tag{10.28}
+\]
+The \(+1/8\) in (10.28) cancels the \(-1/8\) already present in (10.27). After multiplying the prefactors, the dyadic boundary main term becomes
+\[
+\boxed{
+-\frac1{\pi^2}\operatorname{Re}
+\sum_{g\ge1}g^{-4}
+\sum_{m\ge1}
+m\,V\!\left(\frac{g^2N}{m^2S}\right)
+e\!\left(-\frac{g^2N}{m}\right).
+}
+\tag{10.29}
+\]
+The \(m\)-range is \(m\asymp g\sqrt{N/S}\). In particular, after summing the dyadic blocks with \(s>P_*\), it is contained in
+\[
+m\ll g\sqrt{\frac{N}{P_*}}.
+\]
+Thus each fixed-\(g\) inner sum is a smoothly weighted, incomplete conjugate of the reciprocal Weyl sum
+\[
+W_{g^2}(N;K)=\sum_{m\le K}m\,e(g^2N/m),
+\qquad K_g\asymp g\sqrt{\frac{N}{P_*}}.
+\tag{10.30}
+\]
+At this length, the usual reciprocal \(B\)-process has dual length
+\[
+\frac{g^2N}{K_g^2}\asymp P_*.
+\tag{10.31}
+\]
+So the high integer-boundary piece of the compact-bump correction is linked directly to the square-parameter subfamily \(W_{g^2}\), and a second reciprocal transform returns to the same \(P_*\)-scale.
+
+This is a structural identity at the level of stationary main terms. To promote it to an evaluator one still needs: a uniform \(B\)-process expansion on all dyadic blocks; endpoint and nonstationary estimates; smooth-weight handling for the incomplete \(W_{g^2}\); and a joint treatment of the \(g\)-sum. In particular, multiplying the operation count for each \(W_{g^2}\) by \(g^{-4}\) is invalid. The \(g^{-4}\) coefficient controls value tails, not the number of operations needed to evaluate each term.
+
+**Interpretation.** The two \(B\)-processes do not by themselves improve the exponent: they form a self-dual loop. The possible speedup must come from exploiting the *joint square-parameter family*
+\[
+\sum_{g\ge1}g^{-4}W_{g^2}(N;K_g)
+\]
+before evaluating its members independently. This links the high-side boundary obligation to the separate reciprocal-Weyl-sum optimization problem, but does not yet close either complexity bound.
