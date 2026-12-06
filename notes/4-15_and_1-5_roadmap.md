@@ -435,13 +435,27 @@ The same note proves an exact paired-rectangle identity for two cumulative state
 
 ### 5.5 Remaining obligations
 
-1. Prove that the actual local correction traversal is a paired/band traversal and that its low-\(m(F)\) component is exactly a pruned subforest to which the branch-spine charge applies.
-2. Prove a constant-complexity clipping decomposition for one-sided branch/leaf mismatches. The lower-threshold sublevel set intersected with the higher-threshold polygon/child pieces is not automatically an axis-parallel rectangle.
-3. Identify an exact evaluation or bound for the high-\(m(F)\) residual of \(\mathcal C\). The smoothed-Riesz Voronoï tail is not this residual. The compact-correction Fourier split is promising, but its algebraic part is a root-half first Riesz mean and the map from high-\(m(F)\) cells to the smooth dual sum is open.
-4. Complete the B-process/nonstationary/endpoint analysis and prove polylogarithmic bit cost for the smooth dual modes and polynomial coefficients.
-5. Combine the smoothing-centre displacement, Hankel/K2 remainder, local-weight approximation, smooth dual error, high-\(m(F)\) residual, and final rounding error into one strict \(<1/2\) ledger.
+The low side has a simpler route than a full paired recursion. The compact correction is split at its kink and each one-sided piece is approximated by a polynomial. With
+\[
+a_-=\lfloor x_-\rfloor,\qquad
+m_0=\lfloor\bar x\rfloor,\qquad
+b_+=\lceil x_+\rceil-1,
+\]
+the correction is a sum of two exact band expressions:
+\[
+\mathcal W_{P_-}(m_0)-\mathcal W_{P_-}(a_-)
++\mathcal W_{P_+}(b_+)-\mathcal W_{P_+}(m_0).
+\]
+Thus at most four cumulative polynomial-weighted evaluations are needed.
 
-**Deliverable D:** an exact paired low/high correction algorithm with total cost \(N^{4/15+o(1)}\); then strengthen the low-side forest to \(N^{1/5+o(1)}\operatorname{polylog}N\) for the stronger target.
+1. For each of these fixed thresholds independently, prove the \(m(F)\le P_H\) truncation is a pruned subforest of the original source recursion. The [branch-spine note](4-15_spine_length_charge.md), §7, shows that each such low forest has cost \(N^{4/15+o(1)}\); the fixed number of thresholds only changes the constant. This avoids requiring paired branch/leaf geometry for the low-side exponent.
+2. Identify an exact evaluation or bound for the high-\(m(F)\) residual of each cumulative evaluation, or directly for their two band differences. The smoothed-Riesz Voronoï tail is not this residual. The compact-correction Fourier split is promising, but its algebraic part is a root-half first Riesz mean and the map from high-\(m(F)\) cells to the smooth dual sum is open.
+3. Complete the B-process/nonstationary/endpoint analysis and prove polylogarithmic bit cost for the smooth dual modes and polynomial coefficients.
+4. Combine the smoothing-centre displacement, Hankel/K2 remainder, local-weight approximation, smooth dual error, high-\(m(F)\) residual, and final rounding error into one strict \(<1/2\) ledger.
+
+The paired-rectangle and root-pair stability results remain useful for sharing work and controlling transition terms, but they are not prerequisites for the conservative low-side \(4/15\) charge.
+
+**Deliverable D:** a finite-threshold low/high decomposition in which each low part is independently charged at \(N^{4/15+o(1)}\), and the high-\(m(F)\) residual is evaluated separately at \(N^{1/5+o(1)}\) or better. Then strengthen the low side to \(N^{1/5+o(1)}\operatorname{polylog}N\) for the ambitious target.
 
 
 ## 6. Work package E: polynomial moments, kernel approximation, and exact rounding
@@ -503,14 +517,14 @@ Set \(H=\lfloor N^{2/5}\rfloor\) and \(P_H=\lceil N/H^2\rceil\asymp N^{1/5}\). T
 \boxed{T(N)\ll_\varepsilon N^{4/15+\varepsilon}
        \quad\text{for every }\varepsilon>0.}
 \]
-The low-side branch-spine note gives, conditional on the actual paired correction traversal being the corresponding pruned source-tree subforest,
+For the two one-sided polynomial approximants to the compact correction, write each band as a difference of cumulative weighted sums at its two integer endpoints. This produces at most four cumulative evaluations. The [branch-spine note](4-15_spine_length_charge.md), §7, shows that the low-\(m(F)\) forest for each threshold can be truncated and charged independently:
 \[
-T_{\rm low}\ll N^{1/6}\sqrt{P_H}\operatorname{polylog}N
+T_{\rm low,total}\ll N^{1/6}\sqrt{P_H}\operatorname{polylog}N
 =N^{4/15+o(1)}.
 \]
-The smoothed Riesz term has an \(N^{1/5}\operatorname{polylog}N\) retained Voronoï-index count. The compact correction also has an \(N^{1/5}\operatorname{polylog}N\) smooth stationary-frequency count, but its algebraic kink term is a root-half Riesz mean.
+No paired recursion is required for this low-side exponent.
 
-Thus the full \(4/15\) theorem still requires an exact paired band traversal, a clipping theorem for branch/leaf mismatches, an exact high-\(m(F)\) correction residual evaluation, and certified bit-cost/error bounds. In particular, the Voronoï cutoff for the smoothed Riesz term cannot be substituted for the high-\(m(F)\) correction theorem.
+The remaining theorem is an exact high-\(m(F)\) evaluator for the local-correction residual, with cost \(N^{1/5+o(1)}\), plus certified bit-cost and error bounds. The smoothed-Riesz Voronoï cutoff alone does not supply this residual. The compact-correction smooth Fourier component has an \(N^{1/5}\operatorname{polylog}N\) stationary-frequency count, but its algebraic kink component is a root-half Riesz mean and still needs an exact matching argument.
 
 
 ### 7.2 The \(1/5\) theorem
@@ -520,28 +534,22 @@ Under the same \(H,P_H\), the stronger target is
 \boxed{T(N)\ll_\varepsilon N^{1/5+\varepsilon}
        \quad\text{for every }\varepsilon>0.}
 \]
-In addition to the paired-traversal and high-correction-residual obligations, prove:
-- the paired terminal frontier is a prefix-antichain;
-- it injects into product pairs \(ab\le P_H\);
-- each injected column is evaluated in polylogarithmic arithmetic/bit cost;
-- shared traversal, root generation, clipping transitions, and all high-side work fit \(P_H\operatorname{polylog}N\).
-
-Then the low side costs
+In addition to the exact high-\(m(F)\) correction residual and its bit-cost proof, strengthen each independent low-threshold forest from the branch-spine envelope to a paired-frontier/column bound
 \[
-T_{\rm low}^{\rm pair}\ll P_H\operatorname{polylog}N
-=N^{1/5+o(1)},
+T_{\rm low,total}\ll P_H\operatorname{polylog}N
+=N^{1/5+o(1)}.
 \]
-matching the desired \(N^{1/5+o(1)}\) high-side scale. The paired-frontier theorem remains strictly stronger than the branch-spine result used for \(4/15\).
+The stronger low-side statement requires the paired terminal frontier to be a prefix-antichain, inject into pairs \(ab\le P_H\), and be evaluable with polylogarithmic cost per column. Shared traversal may improve constants, but the \(1/5\) theorem does require this stronger low-side frontier compression.
 
 
 ## 8. Recommended order of attack
 
-1. Keep the compact-bump identity as the exact decomposition; retain the distinction between the smoothed Riesz term and the local correction.
-2. Use the paired-rectangle identity for states with the same Farey chart. Prove the common-branch recursion and the geometry of one-sided branch/leaf mismatch intersections. The low-root box drift is already (O(1)) per edge by the root-pair stability note; transfer its clipped common rectangle to a valid head certificate.
-3. Prove that the actual low correction forest is a pruned subforest of the original source tree. Then the branch-spine charge gives the conditional \(N^{4/15+o(1)}\) low-side cost.
-4. Identify an exact high-\(m(F)\) correction residual and prove it is evaluated by the smooth dual component or another explicit algorithm. Do not infer this from \(M_H\asymp P_H\).
-5. Complete the B-process, nonstationary, endpoint, bit-cost, and rounding ledgers.
-6. Only after the \(4/15\) theorem is closed, strengthen the low-side frontier to \(O(P_H\operatorname{polylog}N)\) for \(1/5\).
+1. Use the exact polynomial-weight approximation to write the correction as at most four cumulative weighted evaluations with integer cutoffs.
+2. Prove that, for each threshold independently, the \(m(F)\le P_H\) truncation is the source-tree pruned forest covered by the branch-spine theorem. This should close the conditional \(N^{4/15+o(1)}\) low-side cost without any paired-tree mismatch argument.
+3. Attack the exact high-\(m(F)\) correction residual. Keep separate the smoothed-Riesz Voronoï tail, the smooth compact-correction Fourier modes, and the algebraic root-half Riesz term; do not identify their indices without an exact theorem.
+4. Complete the smooth dual B-process, nonstationary, endpoint, bit-cost, and rounding ledgers.
+5. Use the paired-rectangle and root-pair stability notes as optional mechanisms for reducing repeated work or proving transition estimates.
+6. Only after the \(4/15\) theorem is closed, strengthen the low-side frontier to \(O(P_H\operatorname{polylog}N)\) for \(1/5$.
 
 
 ## 9. Immediate next mathematical questions
