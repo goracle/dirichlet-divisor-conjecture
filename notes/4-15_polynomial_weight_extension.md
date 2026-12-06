@@ -1078,3 +1078,116 @@ So the cutoff can be moved from \(P\) to \(P_*\) without changing the \(4/15\) e
 **What is now established:** there is an exact combinatorial labeling of every nonintegral rational stationary mode by a unique Farey node \(F\) and dilation \(g\); its mediant height is \(D(F)\), and the compact-bump smooth multiplier is negligible on the high-\(m(F)\) side after a polylogarithmic enlargement of the frontier.
 
 **What is not yet established:** the uniform B-process remainder over all \(a,\ell\), the root-boundary modes, and—most importantly—the cellwise identity showing that the high-\(m(F)\) Farey residual of the original correction is exactly the sum of the \((F,g)\) stationary contributions plus the certified remainder. The node-label correspondence and the Gevrey cutoff calculation make that identity a much more concrete theorem to prove, but do not prove it by themselves.
+
+
+### 10.5 Exact Poisson formula in Farey-reduced coordinates
+
+The preceding stationary-phase calculation can be placed on an exact footing before making any stationary approximation. Combining (8.7)--(8.14), with \(\bar x=N\), gives
+\[
+\boxed{\begin{aligned}
+\mathcal C={}&-\operatorname{Var}(X)H_A-c(A^2)\\
+&+\frac1{\pi^2}\sum_{j=1}^{\infty}\frac1{j^2}
+\operatorname{Re}\sum_{k=1}^{A}
+k\,e\!\left(-\frac{jN}{k}\right)
+\left(\widehat\rho\!\left(\frac{Hj}{k}\right)-1\right).
+\end{aligned}}
+\tag{10.15}
+\]
+The combined multiplier \(\widehat\rho(Hj/k)-1\) is essential: it is the nonsingular difference inherited from the compact correction, and the two terms should not be Poisson-transformed separately near zero frequency.
+
+Choose a smooth cutoff \(\omega_A\in C_c^\infty((0,\infty))\) supported in \([1/2,A+1/2]\) and satisfying
+\[
+\omega_A(k)=1\quad(1\le k\le A,\ k\in\mathbb Z),
+\qquad
+\omega_A(k)=0\quad(k\in\mathbb Z\setminus[1,A]).
+\]
+Such a cutoff is obtained from fixed smooth step functions at the two endpoints. For \(j\ge1\), set
+\[
+f_j(t)=t\,\omega_A(t)
+e\!\left(-\frac{jN}{t}\right)
+\left(\widehat\rho\!\left(\frac{Hj}{t}\right)-1\right).
+\]
+Poisson summation is exact for each fixed \(j\):
+\[
+\sum_{k=1}^{A}
+k\,e\!\left(-\frac{jN}{k}\right)
+\left(\widehat\rho\!\left(\frac{Hj}{k}\right)-1\right)
+=
+\sum_{\ell\in\mathbb Z}
+\int_0^\infty
+t\,\omega_A(t)
+\left(\widehat\rho\!\left(\frac{Hj}{t}\right)-1\right)
+e\!\left(-\frac{jN}{t}-\ell t\right)\,dt.
+\tag{10.16}
+\]
+The phase derivative is
+\[
+\frac{jN}{t^2}-\ell.
+\]
+There is no stationary point for \(\ell\le0\). Put all such terms, with their inherited \(j\)-summation order, into the explicit nonstationary remainder
+\[
+E_{\rm ns}
+=
+\frac1{\pi^2}\sum_{j\ge1}\frac1{j^2}
+\operatorname{Re}\sum_{\ell\le0}
+\int_0^\infty
+t\,\omega_A(t)
+\left(\widehat\rho\!\left(\frac{Hj}{t}\right)-1\right)
+e\!\left(-\frac{jN}{t}-\ell t\right)\,dt.
+\tag{10.17}
+\]
+Its uniform bound/evaluation remains a separate endpoint and integration-by-parts lemma.
+
+For \(\ell>0\), reduce the pair \((j,\ell)\) uniquely as
+\[
+g=\gcd(j,\ell),\qquad j=gb,\quad \ell=gc,\qquad (b,c)=1.
+\]
+The stationary point is
+\[
+t_F=\sqrt{\frac{bN}{c}}.
+\]
+If \(c/b\) is nonintegral, let \(F\) be its unique Stern--Brocot/Farey parent pair, whose mediant is \(c/b\); then \(D(F)=bc\), as in (10.10). If \(c/b=s\in\mathbb Z_{>0}\), regard it as the root-boundary label \(\partial_s\), with \(D(\partial_s)=s\) and \(m(\partial_s)=s\). This convention keeps the integer slopes separate without assigning them a false mediant node.
+
+For either a genuine Farey node or a root-boundary label, write \(D= D(F)\) and \(t_F=\sqrt{Nb/c}\) (with \(b=1,c=s\) at a boundary). Substitute \(t=t_Fz\) into the \((j,\ell)\)-integral. Since
+\[
+\frac{jN}{t}+\ell t
+=g\sqrt{ND}\left(z^{-1}+z\right),
+\qquad
+\frac{Hj}{t}
+=\frac{g}{z}\sqrt{\frac DP},
+\qquad P=\frac N{H^2},
+\]
+and \(t_F^2/(j^2)=N/(g^2D)\), the exact positive-\(\ell\) contribution is
+\[
+\boxed{\begin{aligned}
+\mathcal C_{\rm stat}
+={}&\frac N{\pi^2}\operatorname{Re}
+\sum_{\substack{g\ge1,\ (b,c)=1\\b,c\ge1}}
+\frac1{g^2D}\\
+&\qquad\cdot
+\int_0^\infty
+z\,\omega_A(t_Fz)
+\left(\widehat\rho\!\left(\frac g z\sqrt{\frac DP}\right)-1\right)
+e\!\left(-g\sqrt{ND}\,(z+z^{-1})\right)\,dz,
+\end{aligned}}
+\tag{10.18}
+\]
+where the sum is interpreted in the inherited order \(j=gb\) from (10.16), and \(D=bc\) for nonintegral \(c/b\), while \(D=s\) for the boundary label \(c/b=s\). Equation (10.18), together with (10.17), is an exact Poisson representation; no stationary-phase approximation has yet been made. The integrals with \(t_F\) outside the support of \(\omega_A\) are nonstationary and may be included with the nonstationary remainder instead.
+
+Localizing (10.18) to \(z\) near \(1\) gives the stationary modes of §§10.1--10.4. In that neighborhood, the smooth-density factor is
+\[
+\widehat\rho\!\left(\frac g z\sqrt{\frac DP}\right),
+\]
+and the algebraic kink contributes \(-1\). For a genuine Farey node, \(D(F)>4m(F)\). Hence if
+\[
+m(F)>P_*=C_B P(\log N)^4,
+\]
+then \(g\sqrt{D(F)/P}\gg\log^2N\); on a fixed neighborhood of \(z=1\), the Gevrey bound makes the smooth-density factor \(O(N^{-B})\), after choosing \(C_B\) sufficiently large. The same conclusion holds for root-boundary labels with \(m(\partial_s)=D(\partial_s)=s>P_*\).
+
+This is the cleanest exact interface obtained so far:
+
+- the dual stationary modes are indexed by precisely the Farey nodes \(F\) (and root-boundary labels) used by the recursion, together with a dilation \(g\);
+- the high-\(m(F)\) stationary modes see only the algebraic-kink part, up to a power-saving smooth-density contribution;
+- the low-side cutoff can be enlarged by \((\log N)^4\) without changing the \(4/15\) exponent.
+
+The remaining theorem is now a concrete comparison of two \(F\)-indexed representations: prove that the original correction cell attached to \(F\) equals the corresponding \(g\)-summed dual integral in (10.18), with the nonstationary and endpoint terms assigned exactly once. The global Poisson formula alone does not yet imply this cellwise identity, but it supplies the explicit candidate dual contribution and the correct Farey index for it.
