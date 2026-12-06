@@ -335,9 +335,8 @@ theorem gaussianProfile_hasDerivAt_time (t x : ℝ) (ht : 0 < t) :
   have hq : HasDerivAt (fun s : ℝ => -(x ^ 2) / (4 * s))
       (x ^ 2 / (4 * t ^ 2)) t := by
     convert hnum.div hden hden0 using 1
-    · rfl
-    · field_simp
-      <;> ring
+    field_simp
+    <;> ring
   have hexp := hq.exp
   convert hexp using 1
   · rfl
