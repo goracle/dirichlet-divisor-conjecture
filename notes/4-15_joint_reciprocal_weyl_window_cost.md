@@ -1,0 +1,505 @@
+# Joint reciprocal-Weyl structure and a finite-cell zero/edge ledger
+
+## Status and scope
+
+This note follows the reduction
+\[
+-\frac1{2\pi^2}\sum_{a\ge1}\frac{\Re W_a(N;Y)}{a^2},
+\qquad
+W_a(N;Y)=\sum_{y\le Y}y\,e(aN/y),
+\qquad
+Y\asymp N^{2/5}(\log N)^{-2}.
+\]
+It also revisits the exact finite-cell Poisson window from the boundary-spine note.
+
+The main new conclusions are:
+
+1. The original phase \(aN/y\) has no interior stationary point in the continuous \((a,y)\)-plane. Its joint structure appears after Poisson summation in \(y\).
+2. On a dyadic \(y\)-block, the B-process produces a square-root phase \(2\sqrt{Nak}\). After the \(a^{-2}\) weight is included, the dual sum groups by \(m=ak\) with a short-interval divisor-count coefficient.
+3. A periodic-tail estimate improves the elementary absolute truncation bound for the \(a\)-series from \(Y^2/A\) to \(Y^3/A^2+Y\tau(N)/A\). At constant absolute precision, this allows \(A=Y^{3/2+o(1)}\), but it is still nowhere near the target exponent.
+4. The zero spatial-frequency coefficient of a finite Farey cell has an exact one-dimensional coarea formula. The two dual null axes reduce exactly to one-dimensional sliced integrals.
+5. A mean-matched smooth reference removes the \(\xi=0\) singularity from the residual full-plane Fresnel kernel.
+6. A symmetric Gevrey step gives an exact continuous partition of unity across each shared Farey diagonal, including the lattice diagonal with half-weight on each side. This resolves the internal diagonal edge at the abstract cone level; actual node-rectangle compatibility and the outer frontier remain to be certified.
+
+No \(N^{4/15+o(1)}\) evaluator is obtained here.
+
+---
+
+## 1. The original two-variable phase has no critical point
+
+Write
+\[
+\Phi(a,y)=\frac{aN}{y}.
+\]
+Then
+\[
+\partial_a\Phi=\frac Ny>0,\qquad
+\partial_y\Phi=-\frac{aN}{y^2}<0.
+\]
+So there is no interior stationary point in the original continuous variables. In particular, it is misleading to search for a simultaneous stationary point of \(aN/y\) before applying a summation transform. The useful coupling is a *dual* stationary relation.
+
+The \(a\)-series is absolutely convergent, and the exact identity
+\[
+\sum_{a\ge1}\frac{\cos(2\pi aN/y)}{a^2}
+=\pi^2 B_2(\{N/y\})
+\]
+is simply the Fourier expansion of \(B_2\). Summing over \(y\) therefore recovers the truncated Bernoulli sum; it does not itself produce cancellation across \(y\).
+
+## 2. Dyadic B-process and the joint divisor coefficient
+
+Let \(\omega\in C_c^\infty((1,2))\), and isolate
+\[
+W_{a,X}
+=\sum_{y\ge1} y\,\omega(y/X)e(aN/y),
+\qquad X\le Y.
+\]
+The phase for the Poisson integral with dual index \(-k\), \(k>0\), is
+\[
+\phi_{a,k}(y)=\frac{aN}{y}+ky.
+\]
+Its unique stationary point is
+\[
+y_{a,k}=\sqrt{\frac{aN}{k}},
+\qquad
+\phi_{a,k}(y_{a,k})=2\sqrt{aNk},
+\qquad
+\phi_{a,k}''(y_{a,k})=\frac{2aN}{y_{a,k}^3}>0.
+\]
+The weighted stationary-phase amplitude is therefore
+\[
+\frac{y_{a,k}}{\sqrt{\phi_{a,k}''(y_{a,k})}}
+=\frac{(aN)^{3/4}}{\sqrt2\,k^{5/4}}.
+\]
+The B-process principal term is
+\[
+W_{a,X}\ \leadsto\
+\frac{(aN)^{3/4}}{\sqrt2}
+\sum_{k\ge1} k^{-5/4}
+\omega\!\left(\frac{\sqrt{aN/k}}X\right)
+e\!\left(2\sqrt{aNk}+\frac18\right),
+\tag{2.1}
+\]
+with the usual B-process remainder. The support of the cutoff forces
+\[
+\frac{aN}{4X^2}\ \lesssim k\lesssim\frac{aN}{X^2}.
+\]
+The standard B-process is applicable on this block when the curvature scale
+\[
+\lambda_{a,X}\asymp\frac{aN}{X^3}
+\]
+is bounded by a sufficiently small absolute constant; the higher derivatives satisfy the corresponding \(X^{-1}\) and \(X^{-2}\) derivative-ratio conditions. A rigorous algorithm still has to sum the B-process remainders over \(a\) and over the dyadic \(X\)-blocks.
+
+Now include the original \(a^{-2}\) coefficient. The amplitude simplifies:
+\[
+a^{-2}(aN)^{3/4}k^{-5/4}
+=N^{3/4}(ak)^{-5/4}.
+\]
+Put \(m=ak\). The principal dual expression becomes
+\[
+\frac{N^{3/4}}{\sqrt2}
+\sum_{m\ge1}m^{-5/4}
+e\!\left(2\sqrt{Nm}+\frac18\right)D_{X,A}(m),
+\tag{2.2}
+\]
+where, after truncating \(a\le A\),
+\[
+D_{X,A}(m)
+=\sum_{\substack{a\mid m\\a\le A}}
+\omega\!\left(\frac{a}{X}\sqrt{\frac Nm}\right).
+\tag{2.3}
+\]
+Thus \(D_{X,A}(m)\) counts divisors in a *multiplicative interval*:
+\[
+X\sqrt{\frac mN}\lesssim a\lesssim2X\sqrt{\frac mN}.
+\tag{2.4}
+\]
+Equivalently, the stationary dual pairs satisfy
+\[
+\frac{a^2N}{4X^2}\lesssim m=ak\lesssim\frac{a^2N}{X^2}.
+\]
+
+This is the cleanest joint structure found so far. It is not the unweighted divisor function: the divisor interval moves with \(m\), and its endpoint is tied to the original \(y\)-block. Summing over dyadic \(X\) gives a controlled family of such short-interval divisor coefficients.
+
+### 2.1 Why one B-process does not yet save the exponent
+
+The low-curvature range is
+\[
+a\lesssim A_0:=\frac{X^3}{N}.
+\]
+With \(A=A_0\), the largest \(m\) in (2.2) is
+\[
+m_{\max}\asymp \frac{A_0^2N}{X^2}
+=\frac{X^4}{N}.
+\]
+At the relevant scale \(X\asymp Y\asymp N^{2/5}(\log N)^{-2}\),
+\[
+A_0\asymp N^{1/5}(\log N)^{-6},
+\qquad
+m_{\max}\asymp N^{3/5}(\log N)^{-8}.
+\]
+The number of possible \(m\)-values is therefore \(N^{3/5+o(1)}\), not \(N^{4/15+o(1)}\). Reindexing \((a,k)\) by \(m=ak\) is structurally useful, but the raw support length is essentially the same as the number of pairs in the original low-curvature block:
+\[
+A_0X\asymp X^4/N.
+\]
+The remaining gain would have to come from cancellation in the \(m\)-sum with coefficient \(D_{X,A}(m)\), or from a second transform that exploits this short-interval divisor structure. A second B-process without controlling the divisor coefficient merely risks cycling back to another reciprocal sum.
+
+## 3. How much of the \(a^{-2}\) tail can be discarded?
+
+For
+\[
+T_A(N;Y)
+=\sum_{y\le Y}y\sum_{a>A}\frac{e(aN/y)}{a^2},
+\]
+the trivial absolute estimate is
+\[
+|T_A(N;Y)|
+\le\sum_{y\le Y}y\sum_{a>A}a^{-2}
+\ll\frac{Y^2}{A}.
+\tag{3.1}
+\]
+
+There is a sharper estimate using the rational period in \(a\). Write
+\[
+d_y=(N,y),\qquad q_y=\frac{y}{d_y},
+\qquad \frac Ny=\frac{r_y}{q_y},\quad (r_y,q_y)=1.
+\]
+If \(q_y\ge2\), the geometric progression has uniformly bounded partial sums
+\[
+\sup_{L_1\le L_2}
+\left|\sum_{L_1\le a\le L_2}e(ar_y/q_y)\right|
+\ll q_y.
+\]
+Partial summation against \(a^{-2}\) gives
+\[
+\left|\sum_{a>A}\frac{e(aN/y)}{a^2}\right|
+\ll\frac{q_y}{A^2}
+\qquad(q_y\ge2).
+\tag{3.2}
+\]
+If \(q_y=1\), then \(y\mid N\), there is no cancellation in \(a\), and the correct bound is \(O(A^{-1})\). Consequently
+\[
+\begin{aligned}
+|T_A(N;Y)|
+&\ll \frac1{A^2}\sum_{\substack{y\le Y\\y\nmid N}}yq_y
+  +\frac1A\sum_{\substack{y\le Y\\y\mid N}}y\\
+&\ll \frac{Y^3}{A^2}+\frac{Y\tau(N)}A.
+\end{aligned}
+\tag{3.3}
+\]
+Here \(yq_y=y^2/(N,y)\le y^2\), and the divisor contribution is at most \(Y\tau(N)\).
+
+For an absolute tail budget \(\varepsilon\), it is sufficient to take
+\[
+A\gg
+\max\!\left(
+Y^{3/2}\varepsilon^{-1/2},
+Y\tau(N)\varepsilon^{-1}
+\right).
+\tag{3.4}
+\]
+At fixed precision, using \(\tau(N)=N^{o(1)}\), this is
+\[
+A=Y^{3/2+o(1)}=N^{3/5+o(1)}
+\]
+rather than the \(Y^2=N^{4/5}\) cutoff from (3.1).
+
+This is a real improvement in the tail certificate, but it is not yet an algorithmic speedup: evaluating all \(a\le A\) and \(y\le Y\) directly would be much more expensive than the original \(O(Y)\) Bernoulli evaluation. The bound is useful only when paired with a fast evaluator for the low-\(a\) block and a separate treatment of the periodic tail. For an exact-integer output assembled by rounding, one may set the final total absolute error below \(1/2\), but that rounding step has to be justified in the complete algorithm; otherwise \(\varepsilon\) should remain an explicit error-budget parameter in (3.4).
+
+---
+
+## 4. Exact zero-frequency formula for a finite Farey cell
+
+Let
+\[
+Q_F^+(m,n)=pm^2+Kmn+qn^2,
+\]
+where
+\[
+p=a_1b_1,\quad K=a_1b_2+a_2b_1,\quad q=a_2b_2,
+\]
+so that
+\[
+Q_F^+(m,n)=(a_1m+a_2n)(b_1m+b_2n).
+\]
+Let \(W_F\in C_c^\infty(\mathbb R^2)\) be the exact smooth node window, optionally including the product-band factor, and let \(P\) be the polynomial weight. The zero spatial-frequency coefficient in Poisson summation is
+\[
+I_{F,0}
+=\int_{\mathbb R^2}W_F(m,n)P(Q_F^+(m,n))\,dm\,dn.
+\tag{4.1}
+\]
+
+Set
+\[
+t=\frac mn,\qquad
+q_F(t)=pt^2+Kt+q=(a_1t+a_2)(b_1t+b_2),
+\qquad u=Q_F^+(m,n)=n^2q_F(t).
+\]
+The Jacobian is exact:
+\[
+dm\,dn=\frac{du\,dt}{2q_F(t)}.
+\tag{4.2}
+\]
+Thus
+\[
+\boxed{\displaystyle
+I_{F,0}
+=\frac12\int_0^\infty P(u)
+\int_0^\infty
+\frac{
+W_F\!\left(
+t\sqrt{u/q_F(t)},\sqrt{u/q_F(t)}
+\right)}
+{q_F(t)}\,dt\,du.
+}
+\tag{4.3}
+\]
+If the window contains \(\rho_{A,B}(Q_F^+)\), it simply inserts \(\rho_{A,B}(u)\) in the outer integral. The zero mode is therefore a one-dimensional coarea integral in \(t\), followed by a one-dimensional \(u\)-integral. There is no need to obtain it as a limit of the singular \(1/|\xi|\) Fresnel kernel.
+
+For the boundary cone \(B_s\),
+\[
+p=0,\quad K=1,\quad q=s-1,\quad q_{B_s}(t)=t+s-1.
+\]
+With the positive-coordinate cutoff \(m,n\ge\delta\), the condition \(u=n^2(t+s-1)\) gives
+\[
+t_-(u)\le t\le t_+(u),
+\]
+where
+\[
+t_-(u)
+=\frac{\delta^2+\sqrt{\delta^4+4u\delta^2(s-1)}}{2u},
+\qquad
+t_+(u)=\frac{u}{\delta^2}-(s-1).
+\]
+Hence its angular/coarea factor is explicitly
+\[
+\boxed{\displaystyle
+L_{B_s}(u)
+=\frac12\log
+\frac{t_+(u)+s-1}{t_-(u)+s-1}.
+}
+\tag{4.4}
+\]
+For \(\delta=1/4\) and \(u\asymp N\), this is
+\[
+L_{B_s}(u)=\frac12\log\!\left(\frac{16u}{s}\right)+
+O\!\left(\sqrt{\frac{s}{u}}\right)
+\]
+when \(1\ll s\ll u\). Thus the tail-cone zero mode has an explicit logarithmic angular measure; it is not an uncontrolled two-dimensional bulk term.
+
+For a finite node rectangle, the four affine inequalities in the Gram chart restrict \(t\) through expressions of the form
+\[
+\sqrt{\frac{u}{q_F(t)}}(\alpha t+\beta).
+\]
+A transition point at value \(c\) solves
+\[
+u(\alpha t+\beta)^2=c^2q_F(t),
+\]
+a quadratic equation in \(t\). There are only finitely many such breakpoints (at most two per affine edge unless the equation degenerates). Between them, the inner integrand in (4.3) is a fixed smooth expression. This gives an explicit one-dimensional decomposition for the zero mode of each clipped finite cell.
+
+What is still absent is a uniform condition-number/quadrature bound for those intervals, summed over the actual high frontier.
+
+---
+
+## 5. The two dual null axes are one-dimensional edge transforms
+
+In canonical cone coordinates
+\[
+(x,y)^T=U_F(m,n)^T,\qquad
+U_F=\begin{pmatrix}a_1&a_2\\b_1&b_2\end{pmatrix}\in SL_2(\mathbb Z),
+\]
+a dual lattice frequency \(\nu=(\alpha,\beta)\) becomes
+\[
+(\gamma,\delta)^T=U_F^{-T}\nu.
+\]
+The dual quadratic form factors as
+\[
+(Q_F^+)^*(\nu)=\gamma\delta.
+\tag{5.1}
+\]
+The exceptional set for the full-plane Fresnel formula is therefore exactly the union of the two primitive dual lattice axes
+\[
+\gamma=0\quad\text{or}\quad\delta=0.
+\]
+These are not a two-dimensional family: up to height \(R\), they contain only \(O(R)\) lattice frequencies.
+
+Write
+\[
+\widetilde W_F(x,y)=W_F(U_F^{-1}(x,y)).
+\]
+For a null-axis frequency \((\gamma,\delta)=(0,\ell)\), the finite-cell Fourier coefficient is
+\[
+\begin{aligned}
+\widehat{W_FP(Q_F^+)}(0,\ell)
+&=\int_0^\infty e(-\ell y)
+  \int_0^\infty \widetilde W_F(x,y)P(xy)\,dx\,dy\\
+&=\boxed{\displaystyle
+\int_0^\infty e(-\ell y)\,A_F(y)\,dy,}\\
+A_F(y)&=\frac1y\int_0^\infty
+\widetilde W_F(u/y,y)P(u)\,du.
+\end{aligned}
+\tag{5.2}
+\]
+The other axis is symmetric. The inner integral is over the product coordinate \(u=xy\); for a polygonal node window, the horizontal cross-section is an interval, and its endpoints are obtained from the affine edge equations. Thus every null-axis coefficient is an explicit one-dimensional Fourier integral. The zero vector \(\ell=0\) is the zero mode in (4.1).
+
+This provides the correct finite-window interpretation of the \(\xi=0\) obstruction: the two full-plane null lines are replaced by one-dimensional transforms of the actual clipped edges. Their cost can be certified using one-dimensional derivative bounds for \(A_F\), rather than by pretending the full-plane \(1/|\xi|\) kernel is integrable on those lines.
+
+---
+
+## 6. Removing the Fresnel singularity by matching the mean
+
+For the correction
+\[
+c(u)=(N-u)_+-\mathbb E[(X-u)_+],
+\qquad \mathbb E X=N,
+\]
+the mean is
+\[
+M:=\int_{\mathbb R}c(u)\,du
+=-\frac{\operatorname{Var}(X)}2.
+\tag{6.1}
+\]
+Choose a fixed Gevrey-two function \(\phi\in C_c^\infty((-1,1))\) with \(\int\phi=1\), and define
+\[
+c_{\rm ref}(u)=\frac{M}{H}\phi\!\left(\frac{u-N}{H}\right),
+\qquad h(u)=c(u)-c_{\rm ref}(u).
+\tag{6.2}
+\]
+Then
+\[
+\int h(u)\,du=0,\qquad
+\widehat h(\xi)=O(|\xi|)\quad(\xi\to0).
+\]
+At infinity, \(c''=\delta_N-f_X\) is a finite measure, so \(\widehat c(\xi)=O(|\xi|^{-2})\), while \(\widehat{c_{\rm ref}}\) has Gevrey-two decay. Hence
+\[
+\frac{\widehat h(\xi)}{|\xi|}\in L^1(\mathbb R).
+\tag{6.3}
+\]
+The full-plane Fresnel representation for \(h(Q_F^+)\) now has an absolutely integrable \(\xi\)-amplitude even at \(\xi=0\):
+\[
+\mathcal K_h(\nu)
+=\int_{\mathbb R}
+\frac{\widehat h(\xi)}{|\xi|}
+e\!\left(-\frac{(Q_F^+)^*(\nu)}{\xi}\right)\,d\xi.
+\tag{6.4}
+\]
+This removes the formal low-\(\xi\) divergence for the mean-zero residual. The reference \(c_{\rm ref}\) is smooth and Gevrey; its positive-product modes are subject to the already established Gevrey suppression once \(j\ell/P\gg(\log N)^4\). Its zero and null-axis terms are instead assigned to the explicit finite-window coarea/slice formulas (4.3) and (5.2).
+
+This mean-matching does not make the whole finite-window transform free: the residual still has its finite spatial-window convolution, and the smooth reference still has zero/edge modes. It does, however, isolate the only part that genuinely requires a singular Fresnel limiting argument.
+
+---
+
+## 7. An exact smooth partition across the shared Farey diagonal
+
+The child-cone split can be made exact at the level of *continuous windows*, not merely by taking half of a stationary-phase contribution.
+
+Choose the Gevrey-two step \(\sigma\) so that
+\[
+\sigma(t)=0\ (t\le-1/4),\qquad
+\sigma(t)=1\ (t\ge1/4),\qquad
+\sigma(t)+\sigma(-t)=1.
+\tag{7.1}
+\]
+Such a step is obtained by integrating an even compactly supported Gevrey-two probability density. In particular,
+\[
+\sigma(k)=
+\begin{cases}
+1,&k\ge1,\\[1mm]
+1/2,&k=0,\\[1mm]
+0,&k\le-1,
+\end{cases}
+\qquad k\in\mathbb Z.
+\]
+For a parent Farey cone with canonical coordinates \(m,n>0\), set
+\[
+\chi_L(m,n)=\sigma(m-n),\qquad
+\chi_R(m,n)=\sigma(n-m).
+\]
+Then
+\[
+\boxed{\chi_L+\chi_R=1}
+\tag{7.2}
+\]
+for every real \((m,n)\), not just for lattice points. On the lattice, the left child receives all points \(m>n\), the right child receives all points \(n>m\), and the common diagonal \(m=n\) is split half-and-half. Thus both the lattice sum and the continuous Poisson integral satisfy the exact identity
+\[
+\sum_{(m,n)\in\mathbb Z^2}F(m,n)
+=
+\sum_{(m,n)\in\mathbb Z^2}\chi_L(m,n)F(m,n)
++
+\sum_{(m,n)\in\mathbb Z^2}\chi_R(m,n)F(m,n),
+\tag{7.3}
+\]
+and the corresponding integral identity holds with the same two windows.
+
+Under the child shears
+\[
+(m_L,n_L)=(m-n,n),\qquad
+(m_R,n_R)=(m,n-m),
+\]
+these are precisely the two child cones with complementary smooth boundary weights. The parent mediant ray is not an extra leftover term: it is the sum of two half-weights. This gives an exact analytic realization of the diagonal half-saddle matching from the earlier note.
+
+The same construction applies to any primitive rational boundary: use the primitive integral linear form vanishing on that ray as the argument of \(\sigma\). A symmetric step can also make adjacent integer coordinate intervals form a smooth partition of unity across their shared half-integer boundary.
+
+**Important limitation.** Equation (7.3) resolves the internal cone diagonal only when the remaining spatial windows on the two children are the matching pullbacks of the parent window. The actual Lean node children have additional offset and dimension truncations. Their rectangle windows still have to be shown to obey the same complementary identity, or their discrepancy must be charged to the four outer parallelogram edges. The \(m=P_*\) frontier and the root edges also remain.
+
+---
+
+## 8. A quantitative window-tail certificate
+
+Let
+\[
+F_F(m,n)=W_F(m,n)P(Q_F^+(m,n))
+\]
+be one compact finite-cell summand. A sufficient Gevrey certificate is the existence of \(C_F,L_F\ge1\) such that for every multi-index \(\alpha\),
+\[
+\|D^\alpha F_F\|_{L^1(\mathbb R^2)}
+\le C_F L_F^{|\alpha|}(|\alpha|!)^2.
+\tag{8.1}
+\]
+Repeated integration by parts and optimization in the derivative order give
+\[
+|\widehat F_F(\nu)|
+\ll C_F\exp\!\left(-c\sqrt{\frac{\|\nu\|}{L_F}}\right).
+\tag{8.2}
+\]
+Consequently, for \(R\ge L_F\),
+\[
+\sum_{\|\nu\|_\infty>R}|\widehat F_F(\nu)|
+\ll C_F L_F^2
+\left(1+\sqrt{R/L_F}\right)^3
+\exp\!\left(-c\sqrt{R/L_F}\right).
+\tag{8.3}
+\]
+It suffices to take
+\[
+R_F\asymp L_F
+\left(1+\log\frac{C_FL_F^2}{\varepsilon_F}\right)^2
+\tag{8.4}
+\]
+to make the omitted two-dimensional Fourier tail at most \(\varepsilon_F\). This costs \(O(R_F^2)\) bulk modes. The null axes contain only \(O(R_F)\) modes and are instead handled by (5.2), with the corresponding one-dimensional Gevrey tail.
+
+This turns the vague phrase “bound the finite-window tails” into a concrete quantity: compute \(C_F,L_F\) from the four affine rectangle cutoffs, the product-band cutoff (if retained), and the polynomial weight, then sum the per-cell costs. If the product-band step has transition width \(1/2\) in \(Q\), its derivatives introduce a factor comparable to \(\sup_{\operatorname{supp}W_F}\|\nabla Q_F^+\|\); it cannot be ignored. Using the true compact bump instead of a separate sharp-in-\(Q\) window may improve this scale, but then the kink at \(u=N\) has to be handled as a separate one-dimensional singular component.
+
+A sufficient (not necessary) global target for this direct Fourier-truncation route is
+\[
+\sum_{F\in\mathcal F_{\rm high}}R_F^2
+\le N^{4/15+o(1)}.
+\tag{8.5}
+\]
+No bound of this strength has been proved. In particular, the Gram coefficients in the rectangle window and \(\|\nabla Q_F^+\|\) may make \(L_F\) much too large. Formulae (4.3), (5.2), and (7.3) are intended to reduce the difficult part before attempting (8.5), not to claim it already holds.
+
+---
+
+## 9. Current assessment and next mathematical target
+
+The joint reciprocal-Weyl calculation identifies a natural transformed object:
+\[
+\sum_m m^{-5/4}e(2\sqrt{Nm}+1/8)D_{X,A}(m),
+\]
+where \(D_{X,A}(m)\) counts divisors in the moving interval (2.4). This is the most promising interface with divisor-sum machinery, but the first transform leaves a \(N^{3/5+o(1)}\)-length range at the natural curvature threshold. The periodic tail estimate (3.3) improves the cutoff required for a fixed error, but still asks for \(a\) up to \(N^{3/5+o(1)}\) if the tail is simply discarded. Neither fact closes the \(4/15\) gap.
+
+For finite cells, the zero mode and dual null axes now have exact lower-dimensional descriptions. The \(\xi=0\) issue can be split into (i) a mean-matched smooth reference and (ii) a zero-mean residual with an integrable Fresnel amplitude. The shared mediant diagonal can be assigned by an exact smooth partition of unity. The remaining cellwise work is therefore concentrated in:
+- verifying the complementary window identity against the actual child offset/dimension formulas;
+- evaluating the reference's zero/null-axis edge integrals with a uniform total cost;
+- proving a frontier-summed bound for the non-null bulk modes, using the actual \(L_F\) rather than a formal \(C^\infty\) assertion.
+
+**Bottom line:** the zero-frequency singularity is now explicitly isolable, the internal diagonal can be split exactly, and the reciprocal-Weyl B-process has a concrete short-divisor dual. The missing \(N^{4/15+o(1)}\) saving is still in the cancellation/evaluation of that short-divisor oscillatory sum and in the frontier-summed geometric scale \(L_F\).
