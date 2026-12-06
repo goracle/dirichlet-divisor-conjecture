@@ -213,8 +213,14 @@ theorem lowProductFallback_spineLength_charge
         (∑ x ∈ Sₚ, 1 / Real.sqrt ((nodeF x).m : ℝ)) ≤
         4 * Real.sqrt t * Real.sqrt (P : ℝ) *
           (1 + Real.log P / 2) := by
-    rw [← hfactor]
-    exact mul_le_mul_of_nonneg_left hRecip (Real.sqrt_nonneg t)
+    calc
+      Real.sqrt t *
+          (∑ x ∈ Sₚ, 1 / Real.sqrt ((nodeF x).m : ℝ))
+          ≤ Real.sqrt t *
+            (4 * Real.sqrt (P : ℝ) * (1 + Real.log P / 2)) :=
+              mul_le_mul_of_nonneg_left hRecip (Real.sqrt_nonneg t)
+      _ = 4 * Real.sqrt t * Real.sqrt (P : ℝ) *
+            (1 + Real.log P / 2) := by ring
   calc
     (∑ x ∈ lowProductFallbackSet P S, (length x : ℝ)) =
         ∑ x ∈ Sₚ, (length x : ℝ) := by rfl
