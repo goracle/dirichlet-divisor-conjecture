@@ -338,19 +338,19 @@ Differentiating on this rectangle,
 \[
 \left|\frac{\partial Z}{\partial t}\right|
 =\frac1{2p}\left|K-\frac{t}{\sqrt{t^2-4pn}}\right|
-\le 10,
+\le 11,
 \qquad
 \left|\frac{\partial Z}{\partial n}\right|
 =\frac1{\sqrt{t^2-4pn}}
 \le 4\sqrt6\,N^{-2/5}.
 \tag{4.7}
 \]
-For the first inequality, \(K<2p\), \(t^2\le 2(4pn_1+n_1/D)+2\), and (4.6) imply \(t/\sqrt{t^2-4pn}\le17p\). The second follows from (4.6), \(D\le4p\), and \(p\le6N^{1/5}\).
+For the first inequality, write \(R_1=4pn_1+\lfloor n_1/D\rfloor\). Since \(t\le\sqrt{R_1}+1\), \(R_1\ge4\), and \(R_1\le10pN\), we have \(t^2\le2R_1+1\le21pN\). Together with (4.6) and \(D\le4p\), this gives \(t/\sqrt{t^2-4pn}\le19p\), hence the stated derivative bound. The second follows from (4.6), \(D\le4p\), and \(p\le6N^{1/5}\).
 
 Combining (4.4), (4.7), and \(n_1-n_0\le3N^{2/5}\), we obtain
 \[
 |Z(t_1,n_1)-Z(t_0,n_0)|
-\le120+12\sqrt6<150.
+\le132+12\sqrt6<162.
 \]
 The same estimate holds with \(t_i+1\) in place of \(t_i\). Taking floors adds at most one, and \(c_2(n)\) moves by at most \(12\) by Theorem 2.3. Therefore
 \[
@@ -366,7 +366,7 @@ Also \(u_4(n)=U(n)-c_1(n)\), so
 \tag{4.9}
 \]
 
-Thus the three parameters \((u_4,v_4,v_5)\) defining the root branch polygon move by absolute constants. The polygon is a fixed signed combination of translated triangles; its polynomial-weighted moment formula is already closed form. Consequently, when both root states branch, the difference of their two middle-polygon contributions costs only \(\operatorname{poly}(d)=\operatorname{polylog}N\), not a traversal of the polygon's lattice points.
+Thus the three parameters \((u_4,v_4,v_5)\) defining the root branch polygon move by absolute constants: at most \(24,175,175\), respectively. The polygon is a fixed signed combination of translated triangles; its polynomial-weighted moment formula is already closed form. Consequently, when both root states branch, the difference of their two middle-polygon contributions costs only \(\operatorname{poly}(d)=\operatorname{polylog}N\), not a traversal of the polygon's lattice points.
 
 This gives a common-branch root transition with polylogarithmic cost. The one-sided branch/leaf mismatch is still separate: it must be handled by the exact clipping formulas in §4 and charged to the paired frontier.
 
