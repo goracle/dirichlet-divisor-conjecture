@@ -417,6 +417,18 @@ The head hypotheses are supplied by the existing context machinery, with one exp
 
 Thus every low-side spine head that is either a standard root \(s\leq P\) or an off-spine child of a retained source branch has the exact \`LeftHeadG\`/\`RightHeadG\` data consumed by \`left_spine_fallback2\`/\`right_spine_fallback2\`. This closes the *head-type* and *numerical-scale* obligations for a pruned subforest of the original step tree. The remaining transfer is to prove that the compact-correction band traversal is exactly such a pruned subforest, and that every omitted child is supplied by the high-side dual term.
 
+For completeness, the asymptotic comparison in (5.6) can be made explicit. For \(n\geq6\),
+\[
+H=\lfloor n^{2/5}\rfloor\geq\tfrac12n^{2/5},
+\qquad
+P=\left\lceil\frac{n}{H^2}\right\rceil\leq4n^{1/5}+1\leq5n^{1/5}.
+\]
+Thus it is enough that
+\[
+n^{2/15}\geq \frac{50\,000\,000}{9},
+\]
+which ensures \(P\leq(9/10^7)n^{1/3}=(9/10^7)t\). In particular this same inequality implies \(t\geq10091\), so the \(+1\) in the root conversion \(s+1\leq t/10000\) is absorbed. Since \(P<t/11\leq\operatorname{rootLoopHeadLimit}(t)\), every low root is actually in the certified root-head interval.
+
 Finally, for the target choice \(H=\lfloor n^{2/5}\rfloor\),
 \[
 P=\left\lceil\frac{n}{H^2}\right\rceil\asymp n^{1/5}
