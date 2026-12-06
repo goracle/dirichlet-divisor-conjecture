@@ -83,6 +83,7 @@ import DirichletDivisor.Sladkey.UpperSL
 import DirichletDivisor.Sladkey.Chain
 import DirichletDivisor.Sladkey.LowProductCutoff
 import DirichletDivisor.Sladkey.LowProductCharge
+import DirichletDivisor.Sladkey.LowProductSpineLength
 import DirichletDivisor.Sladkey.Tree
 import DirichletDivisor.Sladkey.Fold
 import DirichletDivisor.Sladkey.Lower
