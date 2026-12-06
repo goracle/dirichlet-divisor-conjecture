@@ -838,3 +838,82 @@ The actual finite Sladkey cell is therefore not an arbitrary polygon in unrelate
 5. Carry the four parallelogram edges and the diagonal edge through the transform. On summing over a prefix-free frontier, internal oriented edges should cancel; root edges and the \(m=P_*\) cutoff edges remain.
 
 Steps 1 and the coordinate changes in steps 4–5 are exact algebra. Step 2 is exact after choosing a smooth window that takes the correct values on lattice points. The unresolved analytic work is step 3 with the \(\xi=0\) component, and the quantitative summation/cancellation of the finite-window edge transforms in step 5. This is the explicit finite-cell interface the earlier abstract “cellwise dual identity” was missing.
+
+
+## 14. An exact smooth lattice window for each finite Lean node
+
+The finite rectangle can be encoded by a smooth compactly supported function without changing a single lattice value. Choose one fixed smooth step \(\sigma:\mathbb R\to[0,1]\) satisfying
+\[
+\sigma(t)=0\quad(t\le-1/4),\qquad
+\sigma(t)=1\quad(t\ge1/4).
+\]
+For integers \(A\le B\), define
+\[
+\rho_{A,B}(t)=\sigma(t-A+1/2)\sigma(B+1/2-t),
+\qquad
+\rho_+(t)=\sigma(t-1/2).
+\]
+Then on integer arguments,
+\[
+\rho_{A,B}(k)=1_{A\le k\le B},\qquad
+\rho_+(k)=1_{k\ge1}.
+\tag{14.1}
+\]
+
+For a Lean node \(N=(w,h,c_1,c_2,F)\), let
+\[
+G_F=
+\begin{pmatrix}A&C\\C&B\end{pmatrix}
+=U_F^TU_F,
+\]
+where \(A=a_1^2+b_1^2\), \(B=a_2^2+b_2^2\), and \(C=a_1a_2+b_1b_2\). In canonical cone coordinates \(z=(m,n)\), write \(t=Am+Cn\), \(s=Cm+Bn\). Define the smooth window
+\[
+\boxed{\displaystyle
+W_N(m,n)=
+\rho_+(m)\rho_+(n)\,
+\rho_{c_1+1,c_1+w}(Am+Cn)\,
+\rho_{c_2+1,c_2+h}(Cm+Bn).
+}
+\tag{14.2}
+\]
+It is compactly supported because \(G_F\) is invertible and the last two factors confine \(G_Fz\) to a bounded rectangle. By (14.1), at every integer pair \((m,n)\), \(W_N(m,n)\) is exactly the indicator that \(m,n\ge1\) and that the corresponding Lean coordinates satisfy
+\[
+c_1+1\le t\le c_1+w,\qquad c_2+1\le s\le c_2+h.
+\]
+Since \(H_N(u,v)=Q_F^+(m,n)\) under the exact integer coordinate changes, for every polynomial \(P\)
+\[
+\boxed{\displaystyle
+\sum_{\substack{1\le u\le w,\ 1\le v\le h\\
+\text{corresponding }x,y>0}}
+P(H_N(u,v))
+=
+\sum_{(m,n)\in\mathbb Z^2}
+W_N(m,n)P(Q_F^+(m,n)).
+}
+\tag{14.3}
+\]
+The positivity condition can be omitted when it is already part of the node's region certificate; keeping it explicit makes the coordinate identity unconditional.
+
+The summand on the right is \(C_c^\infty(\mathbb R^2)\). Hence ordinary two-dimensional Poisson summation gives the **exact finite-node identity**
+\[
+\boxed{\displaystyle
+\sum_{(m,n)\in\mathbb Z^2}W_N(m,n)P(Q_F^+(m,n))
+=
+\sum_{(r,s)\in\mathbb Z^2}
+\int_{\mathbb R^2}
+W_N(m,n)P(Q_F^+(m,n))e(-rm-sn)\,dm\,dn.
+}
+\tag{14.4}
+\]
+Both sides converge absolutely. No convention about half-weighting integer rectangle edges is needed: the smooth window has the exact desired values at every lattice point.
+
+For a smooth product weight \(h\), the same construction gives
+\[
+\widehat{W_N(h\circ Q_F^+)}
+=
+\widehat W_N * \mathcal F(h\circ Q_F^+)
+\tag{14.5}
+\]
+as a convolution of a Schwartz function with a tempered distribution. Away from the zero product-frequency, the second factor is given by the Fresnel kernel (12.5), or equivalently by the Bessel representation after transforming to the positive quadrant. Thus (14.5) is the precise finite-window version of the global dual kernel: it is the full-plane transform convolved with the Fourier transform of the clipped node window.
+
+**What is now exact:** the node's integer rectangle, its positive-cone restriction, the polynomial/product weight, and its Poisson representation (14.4). The low-frequency component around \(\xi=0\) must still be isolated before inserting the \(1/|\xi|\) Fresnel factor; the high-frequency convolution and its finite-window edge tails still need a total cost bound. But the finite-cell identity itself no longer has an unspecified boundary convention.
