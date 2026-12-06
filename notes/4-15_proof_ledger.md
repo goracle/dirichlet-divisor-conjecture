@@ -1279,3 +1279,41 @@ What remains unresolved is the other side of the partition: prove that every non
 The structural total-work theorem in Sladkey/Total.lean gives the correct accounting once the low forest is certified: its terminal/fallback leaves and branch spines are charged as in 4-15_spine_length_charge.md, with fallback work separately bounded. The cut subtrees are not included in that low-side work; they belong to the still-to-be-proved high-side identity.
 
 **Conclusion:** the low-side branch count has a conditional \(N^{4/15+o(1)}\) proof in the companion spine-length note. The central unresolved theorem is the exact low/high Farey partition identity connecting the omitted high-\(m\) subtrees to a noncircular dual computation.
+
+
+## 9. Exact primal Farey-cell decomposition and the boundary/initial-strip interface
+
+A new companion note, [4-15_boundary_spine_initial_strip.md](4-15_boundary_spine_initial_strip.md), records an exact decomposition of the product lattice by reduced rational slope.
+
+For every finitely supported product weight \(w\),
+\[
+\sum_{x,y\ge1}w(xy)
+=
+\sum_{g\ge1}w(g^2)
++2\sum_{s\ge2}\sum_{g\ge1}w(g^2s)
++2\sum_{s\ge1}\sum_{F\in\mathcal T_s}\sum_{g\ge1}w(g^2D(F)),
+\]
+where \(\mathcal T_s\) is the rootS(s) subtree, whose mediants lie in \((s,s+1)\). The integer-slope boundary \(x=sy\) is the zero-product spine node \(B_s\), with \(D(B_s)=s\); nonintegral slopes belong to exactly one positive-root cell. This gives an exact primal high/low split by \(m(F)\), with the \(B_s\) contribution cut separately by \(s\).
+
+There is also an exact index bijection in the positive-frequency Poisson formula. If \((j,\ell)=(gb,gc)\) with \((b,c)=1\), then its primal pair is \((x,y)=(\ell,j)\), and
+\[
+xy=j\ell=g^2bc=g^2D(F)
+\]
+for the corresponding nonintegral Farey node, or \(g^2s\) for the integer boundary \(B_s\). Thus the primal and positive-frequency index sets have identical Farey/dilation labels and products. **This is not yet a cellwise Poisson identity:** matching indices does not match transformed amplitudes or prove the local endpoint terms cancel.
+
+For the integer boundary, the stationary point is \(t_s=\sqrt{N/s}\). With \(P=N/H^2\), \(s\ge P\) is exactly the range \(t_s\le H\), so the high integer-slope modes are the stationary dual range of the initial \(H\) columns. The enlarged \(P_*=CP(\log N)^4\) cutoff corresponds to \(t_s\le H/(\sqrt C\log^2N)\).
+
+Finally, for the initial-strip term \(S_1(N,H+1)\), let \(D_H(N)=\sum_{x\le H}\lfloor N/x\rfloor\) and \(\mathcal R_H(N)=\sum_{x\le H}\sum_{y\le N/x}(N-xy)\). Then
+\[
+S_1(N,H+1)=\mathcal R_H(N)+D_H(N),
+\]
+and the exact truncated Bernoulli identity gives
+\[
+S_1(N,H+1)=
+\frac{N^2}{2}\mathcal H_H+D_H(N)-\frac{NH}{2}
++\frac{H(H+1)}{24}
+-\frac{1}{2\pi^2}\sum_{a\ge1}\frac{\operatorname{Re}W_a(N;H)}{a^2}.
+\]
+This is the noncircular finite-cutoff object; it is a truncated first Riesz mean, not the full target. It identifies the high-side arithmetic problem with accelerating the initial-strip/floor-sum/reciprocal-Weyl residual. The complete-line Poisson route with cutoff \(\asymp\sqrt N\) still inserts the full target and remains invalid as a shortcut.
+
+**Updated status:** the exact primal cell decomposition and the primal/dual index correspondence are now established on paper. The analytic sector-local identity—primal cell contribution equals its Farey-indexed dual transform plus explicit edge terms—remains open, as does an \(N^{4/15+o(1)}\) evaluator for the truncated initial strip. No end-to-end complexity claim is promoted.
