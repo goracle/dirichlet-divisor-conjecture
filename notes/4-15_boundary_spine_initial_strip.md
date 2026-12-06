@@ -1,0 +1,250 @@
+# The integer boundary spine as the initial-strip interface
+
+## Status
+
+This note records an exact arithmetic decomposition that sharpens the boundary-spine discussion in §§10.5–10.11 of
+\`4-15_polynomial_weight_extension.md\`.
+
+There are two distinct facts:
+
+1. The primal product lattice and the positive-frequency Poisson indices have **the same Farey/dilation labels**, with the two coordinates transposed. This is an exact bijection, not just a match of stationary phase parameters.
+2. The high integer-slope modes are the stationary dual range of the initial strip \(x\le H\). The finite-cutoff Bernoulli identity for that strip gives an exact, noncircular target: a truncated first Riesz mean plus a floor sum.
+
+Neither fact alone proves that a primal Farey cell equals its corresponding Poisson integral. The local Poisson formula, including the sector-edge terms, is still required.
+
+## 1. Exact decomposition of the product lattice by Farey cells
+
+Let \(w:\mathbb N\to\mathbb C\) have finite support. For \(s\ge1\), let \(\mathcal T_s\) denote the positive-root subtree below
+\[
+\operatorname{rootS}(s)=((s+1,1),(s,1)).
+\]
+Its Farey mediants are exactly the reduced rationals \(c/b\) in the open interval \((s,s+1)\). For \(F\in\mathcal T_s\), write
+\[
+D(F)=(a_1+a_2)(b_1+b_2).
+\]
+
+For every positive integer pair with \(x>y\), write
+\[
+g=\gcd(x,y),\qquad x=gc,\qquad y=gb,\qquad (b,c)=1,\quad c>b.
+\]
+There are exactly two cases.
+
+- If \(c/b=s\in\mathbb Z\), then \(b=1\), \(c=s\ge2\), and the corresponding boundary Farey pair is
+  \[
+  B_s=((1,0),(s-1,1)),\qquad D(B_s)=s.
+  \]
+- If \(c/b\notin\mathbb Z\), there is a unique \(s\ge1\) with \(s<c/b<s+1\), and a unique \(F\in\mathcal T_s\) whose mediant is \(c/b\). Since the mediant is
+  \[
+  \frac{a_1+a_2}{b_1+b_2}=\frac cb,
+  \]
+  we have the exact identity
+  \[
+  D(F)=bc.
+  \]
+
+In both cases,
+\[
+xy=g^2bc
+\]
+is \(g^2D(F)\), or \(g^2D(B_s)\) on the integer boundary. The diagonal \(x=y\) is \(x=y=g\), with product \(g^2\). Reflecting the \(x>y\) half across the diagonal therefore gives the exact identity
+\[
+\boxed{\displaystyle
+\sum_{x,y\ge1}w(xy)
+=
+\sum_{g\ge1}w(g^2)
++2\sum_{s\ge2}\sum_{g\ge1}w(g^2s)
++2\sum_{s\ge1}\sum_{F\in\mathcal T_s}\sum_{g\ge1}w(g^2D(F)).
+}
+\tag{1.1}
+\]
+All sums are finite because \(w\) has finite support.
+
+This is the primal cell decomposition. The boundary ray \(x=sy\) is a genuine, disjoint part of the lattice; it is not a duplicated endpoint that can simply be discarded.
+
+## 2. The same labels occur in the positive-frequency Poisson formula
+
+In the exact Poisson formula (10.16)–(10.18), a positive-frequency pair is
+\[
+(j,\ell)\in\mathbb Z_{>0}^2.
+\]
+Reduce it by its gcd:
+\[
+g=\gcd(j,\ell),\qquad j=gb,\qquad \ell=gc,\qquad (b,c)=1.
+\]
+If \(c/b\notin\mathbb Z\), its unique Farey label is the node \(F\in\mathcal T_s\) whose mediant is \(c/b\). If \(c/b=s\in\mathbb Z_{\ge2}\), its label is \(B_s\).
+
+The corresponding primal pair is exactly the transposed pair
+\[
+(x,y)=(\ell,j)=(gc,gb).
+\]
+In particular,
+\[
+\boxed{\quad xy=j\ell=g^2bc=g^2D(F).\quad}
+\tag{2.1}
+\]
+For an integer slope \(c/b=s\), the same formula reads
+\[
+xy=g^2s=g^2D(B_s).
+\]
+
+Thus the correspondence
+\[
+(x,y)\longleftrightarrow(j,\ell)=(y,x)
+\]
+is an exact bijection between the off-diagonal primal lattice pairs and the positive-frequency index pairs. After gcd reduction, it is precisely the \((F,g)\) indexing used in the Farey stationary formula, with \(B_s\) for integer slopes.
+
+This strengthens the earlier conclusion \(j\ell=g^2D(F)\): the primal correction cells and the positive-frequency modes are indexed by the same pairs, and their integer products agree exactly.
+
+**Important limitation.** This is an index-set identity, not a cellwise Poisson identity. Poisson summation transforms amplitudes as well as indices. It does not imply that the single primal ray sum \(\sum_g w(g^2D(F))\) equals the corresponding integral in (10.18). Establishing that equality, with its local endpoint terms, is the remaining analytic step.
+
+## 3. Exact high/low partition, including the zero-product spine
+
+For an integer cutoff \(P\ge1\), the arithmetic partition (1.1) splits without overlap into
+\[
+\begin{aligned}
+\mathcal C_{\le P}(w)
+={}&\sum_{g\ge1}w(g^2)
++2\sum_{2\le s\le P}\sum_{g\ge1}w(g^2s)\\
+&+2\sum_{\substack{s\ge1,\ F\in\mathcal T_s\\m(F)\le P}}
+       \sum_{g\ge1}w(g^2D(F)),
+\\[2mm]
+\mathcal C_{>P}(w)
+={}&2\sum_{s>P}\sum_{g\ge1}w(g^2s)
++2\sum_{\substack{F\\m(F)>P}}\sum_{g\ge1}w(g^2D(F)).
+\end{aligned}
+\tag{3.1}
+\]
+The second line is the exact complement of the low-\(m\) positive-root forest, with the integer boundary cut separately by \(D(B_s)=s\). In particular, the \(B_s\) family cannot be passed through the positive-\(m\) prefix-antichain injection: \(m(B_s)=0\) for every \(s\).
+
+The tree attachment
+\[
+B_s.\operatorname{rightChild}=\operatorname{rootS}(s-1)
+\]
+identifies the boundary ray as the upper endpoint of the rational-slope cell \((s-1,s)\). It gives a clean disjoint partition of primal slopes, but it does not by itself give cancellation between neighboring cells. Such cancellation would have to arise from the **analytic endpoint terms** in a sector-local Poisson formula.
+
+## 4. The integer-boundary cutoff is the initial-strip cutoff
+
+The stationary point of the phase in (10.16),
+\[
+-\frac{jN}{t}-\ell t,
+\]
+satisfies
+\[
+t^2=\frac{jN}{\ell}.
+\]
+For the integer-boundary label \((j,\ell)=(g,gs)\), this becomes
+\[
+\boxed{\quad t_s=\sqrt{\frac Ns}.\quad}
+\tag{4.1}
+\]
+Let \(H\) be the initial-column cutoff and \(P=N/H^2\). Then
+\[
+t_s\le H
+\quad\Longleftrightarrow\quad
+s\ge P.
+\tag{4.2}
+\]
+More generally, on a dyadic \(t\)-block \(X\le t\le2X\), the integer stationary slopes satisfy
+\[
+\frac{N}{4X^2}\le s\le\frac{N}{X^2}.
+\tag{4.3}
+\]
+Thus the high integer-slope family is not a separate correction that can be ignored: it is the stationary dual range associated with the initial columns \(x\le H\).
+
+For the enlarged cutoff \(P_*=C P(\log N)^4\), the range \(s>P_*\) has
+\[
+t_s<\frac{H}{\sqrt C\,(\log N)^2}.
+\]
+The band \(P\le s\le P_*\), corresponding to \(H/(\sqrt C\log^2N)\le t_s\le H\), is part of the logarithmically enlarged low-side allowance. The boundary cutoff therefore has the same scale interpretation as the positive-\(m\) cutoff.
+
+## 5. The exact truncated Bernoulli identity for the initial strip
+
+Let \(H\in\mathbb N\), and put
+\[
+D_H(N)=\sum_{x=1}^H\left\lfloor\frac Nx\right\rfloor,\qquad
+\mathcal R_H(N)=
+\sum_{x=1}^H\sum_{y\le N/x}(N-xy),
+\qquad
+\mathcal H_H=\sum_{x=1}^H\frac1x.
+\]
+The initial-strip contribution in WeightedTop.lean, with \(x_{\min}=H+1\), is
+\[
+S_1(N,H+1)
+=\sum_{x=1}^H\sum_{y\le N/x}(N+1-xy).
+\]
+Consequently,
+\[
+\boxed{\quad S_1(N,H+1)=\mathcal R_H(N)+D_H(N).\quad}
+\tag{5.1}
+\]
+
+For \(q_x=\lfloor N/x\rfloor\) and \(\theta_x=\{N/x\}\), the Bernoulli polynomial identity
+\[
+xB_2(\theta_x)
+=\frac{N^2}{x}-N+\frac{x}{6}
+-2\sum_{y=1}^{q_x}(N-xy)
+\]
+is exact. Summing over \(x\le H\) gives
+\[
+\boxed{\displaystyle
+S_1(N,H+1)
+=
+\frac{N^2}{2}\mathcal H_H
++D_H(N)-\frac{NH}{2}
++\frac{H(H+1)}{24}
+-\frac12\sum_{x=1}^H xB_2\!\left(\left\{\frac Nx\right\}\right).
+}
+\tag{5.2}
+\]
+Using the absolutely convergent Fourier series for \(B_2\), and
+\[
+W_a(N;H)=\sum_{x=1}^H x\,e(aN/x),
+\]
+this is equivalently
+\[
+\boxed{\displaystyle
+S_1(N,H+1)
+=
+\frac{N^2}{2}\mathcal H_H
++D_H(N)-\frac{NH}{2}
++\frac{H(H+1)}{24}
+-\frac{1}{2\pi^2}\sum_{a\ge1}\frac{\operatorname{Re}W_a(N;H)}{a^2}.
+}
+\tag{5.3}
+\]
+
+The key point is the finite cutoff: \(\mathcal R_H(N)\) is the truncated first Riesz mean, not the full \(\mathcal R(N)\). This is the noncircular object left after the low-side root forest is removed. Replacing \(H\) by a cutoff of size \(\sqrt N\) and reflecting the whole half-region recovers the full target-bearing Bernoulli term from the cancellation audit; that is precisely the circular route to avoid.
+
+## 6. What this says about telescoping and the missing theorem
+
+There is now an exact answer to the *combinatorial* part of the boundary question:
+
+- \(B_s\) is the boundary ray \(x=sy\).
+- Its right child \(\operatorname{rootS}(s-1)\) covers the adjacent open rational-slope interval \((s-1,s)\).
+- Every off-diagonal integer pair belongs to exactly one such boundary ray or one positive-root Farey cell.
+- The Poisson positive-frequency pair has the same Farey/dilation label and the same product \(g^2D\), with the coordinates transposed.
+
+Therefore a telescope cannot be obtained by saying the boundary ray is duplicated between neighboring root subtrees. It is not. A telescope remains possible only if the **local Fourier/Poisson endpoint contributions** of adjacent cells cancel after the half-open slope convention is carried through.
+
+The precise remaining analytic task is to derive, for the truncated high-side product domain, a sector-local identity of the form
+\[
+\text{primal contribution of cell }F
+=
+\text{its Farey-indexed dual integral}
++\text{explicit local edge terms},
+\]
+and the corresponding boundary identity for \(B_s\). Then sum over \(m(F)>P_*\) and \(s>P_*\), proving that each edge term is either paired with exactly one neighboring cell or is evaluated within the \(N^{4/15+o(1)}\) budget.
+
+The global formula (10.18) supplies the candidate dual integrals, and (1.1)–(3.1) supply the exact primal partition. What is still missing is the local analytic identity joining them. The complete-line kink formula cannot substitute for it: by the separate cancellation audit, that route inserts the full target with coefficient one.
+
+## 7. Consequence for the \(4/15\) plan
+
+This removes one ambiguity from the proof plan but does not yet close the exponent.
+
+The high-side target is now precisely the truncated initial-strip evaluator (5.3), together with its equivalent Farey-cell decomposition (3.1). The integer boundary is part of that same problem, not a term that can be silently absorbed into the smooth \(N^{1/5+o(1)}\) mode count.
+
+A valid \(4/15\) proof still needs both:
+1. an \(N^{4/15+o(1)}\) evaluator for the truncated Bernoulli/floor-sum residual (or an equivalent sector-local dual algorithm); and
+2. a certified sector-local Poisson remainder/edge ledger that makes the \((F,g)\) dual representation noncircular.
+
+No end-to-end \(4/15\) complexity theorem is claimed here.
