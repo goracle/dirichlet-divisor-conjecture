@@ -12,7 +12,7 @@ There are two distinct facts:
 
 Neither fact alone proves that a primal Farey cell equals its corresponding Poisson integral. The local Poisson formula, including the sector-edge terms, is still required.
 
-## 1. Exact decomposition of the product lattice by Farey cells
+## 1. Exact decomposition of the product lattice by reduced-slope Farey labels
 
 Let \(w:\mathbb N\to\mathbb C\) have finite support. For \(s\ge1\), let \(\mathcal T_s\) denote the positive-root subtree below
 \[
@@ -59,7 +59,7 @@ is \(g^2D(F)\), or \(g^2D(B_s)\) on the integer boundary. The diagonal \(x=y\) i
 \]
 All sums are finite because \(w\) has finite support.
 
-This is the primal cell decomposition. The boundary ray \(x=sy\) is a genuine, disjoint part of the lattice; it is not a duplicated endpoint that can simply be discarded.
+This is an exact decomposition by primitive slope (ray) labels. It should not be confused with the finite spatial rectangles and branch polygons of the Sladkey recursion: those regions contain many slopes and require a separate local-window identity. The boundary ray \(x=sy\) is a genuine, disjoint part of the lattice; it is not a duplicated endpoint that can simply be discarded.
 
 ## 2. The same labels occur in the positive-frequency Poisson formula
 
@@ -431,5 +431,28 @@ Equation (9.2) separates the two issues that were previously entangled:
 Thus there is no missing integer-slope Bessel term in the global positive-quadrant transform. The boundary spine is needed only to make a disjoint arithmetic partition and to impose the low/high cutoff. A local sector partition with a smooth partition of unity can assign the saddle at \(r_0=\log s\) once, instead of trying to force it through the positive-\(m\) antichain injection. The price is an explicit transition/overlap term and the need to preserve the \(m(F)\) cutoff in the sector weights.
 
 The product-only \(K_0\) kernel is therefore a useful common transform for all Farey labels, but it is not yet a fast evaluator: grouping by \(R=j\ell\) collapses the ratio label and with it the parent-product cutoff. The next finite-cell theorem must retain a smooth sector weight (or an equivalent cell window) while controlling its transition and edge terms.
+
+A natural exact formulation is a smooth partition of unity \(\{\chi_\nu(r)\}_{\nu\in\mathcal F}\) subordinate to the slope intervals of a finite Farey frontier:
+\[
+\chi_\nu(r)\ge0,\qquad \sum_{\nu\in\mathcal F}\chi_\nu(r)=1
+\]
+on the ratio range meeting the support. Define the sector transform by
+\[
+\mathcal B_{j,\ell}^{(\nu)}(h)
+=\frac12\int_0^\infty h(u)\int_{\mathbb R}
+\chi_\nu(r)e\!\left(-\sqrt u(je^{r/2}+\ell e^{-r/2})\right)\,dr\,du.
+\]
+Then, with the same Abel convention,
+\[
+\boxed{\quad
+\sum_{\nu\in\mathcal F}\mathcal B_{j,\ell}^{(\nu)}(h)
+=\mathcal B_{j,\ell}(h).
+\quad}
+\tag{9.4}
+\]
+This is exact, not stationary phase. At a rational boundary slope \(\ell/j=s\), the saddle \(r_0=\log s\) is apportioned among the adjacent sector cutoffs by their values at \(r_0\); those values sum to one. There is no leftover boundary saddle to add separately.
+
+The open algorithmic theorem is to choose the \(\chi_\nu\) from the actual low/high Farey frontier so that: (i) low-sector pieces are evaluated by the surviving local recursion; (ii) high-sector pieces have the \(N^{4/15+o(1)}\) dual cost; and (iii) the transition layers where the cutoffs vary, plus the finitely many root/frontier edges, have a certified total cost within the same budget. The partition identity (9.4) removes the *formal double-counting problem* at integer slopes; it does not yet prove these three cost statements.
+
 
 **Net gain.** The integer-boundary family is no longer an analytically exceptional dual problem. It is an ordinary ratio saddle in the exact \(K_0\) transform, with a special *combinatorial* label \(B_s\). This points toward solving the remaining boundary problem by a smooth partition of unity in ratio, not by evaluating a separate integer-slope Bessel family.
