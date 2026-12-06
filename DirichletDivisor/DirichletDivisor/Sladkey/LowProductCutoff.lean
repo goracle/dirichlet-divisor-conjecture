@@ -115,9 +115,9 @@ def lowProductPath (P : ℕ) (x : ℕ × List Bool) : Prop :=
 
 /--
 The low-product source forest is ancestor-closed: if a path endpoint is
-below the cutoff, then every pre of that path is below the cutoff.
+below the cutoff, then every prefix of that path is below the cutoff.
 -/
-theorem lowProductPath_pre_closed
+theorem lowProductPath_ancestor_closed
     (P s : ℕ) (pre suffix : List Bool)
     (h : lowProductPath P (s, pre ++ suffix)) :
     lowProductPath P (s, pre) := by
