@@ -1890,3 +1890,15 @@ Even granting polylogarithmic listing/evaluation of the dominant resonances, com
 \]
 whose crossover is \(U_c=X/N^{1/3}\) and whose worst-shell cost is \(N^{1/3+o(1)}\) at \(X=N^{2/5-o(1)}\). This misses \(9/28\), \(4/15\), and \(1/5\). The divisor-sparsity lemma is a useful quantitative refinement of the near-resonance obstruction, not a complexity theorem.
 
+
+### 10.22 Worst-case sharpness of the near-resonance count
+
+For fixed \(s\), the condition \(\|N/s\|\le1/U\) selects \(K_s=2\lfloor s/U\rfloor+1\asymp s/U\) residue classes modulo \(s\). Any interval of \(2S\) consecutive integers contains a complete residue system for every \(s\in[S,2S)\). Hence, with \(R_U(N;S)=\#\{s\in[S,2S):\|N/s\|\le1/U\}\),
+\[
+\sum_{N\in[N_0+1,N_0+2S]}R_U(N;S)
+\gg S^2/U,
+\qquad
+\max_{N\in[N_0+1,N_0+2S]}R_U(N;S)\gg S/U.
+\]
+The \(S/U\) term count is thus worst-case sharp in short input intervals. At the balanced scale \(S=X=N^{2/5-o(1)}\), \(U=X/N^{1/3}\), termwise processing necessarily costs \(\Omega(N^{1/3})\) for some inputs. Further progress requires aggregating the shifted-divisor sum, not further sharpening this count.
+
