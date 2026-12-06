@@ -609,3 +609,132 @@ the full first Riesz mean itself is twice its root-half contribution minus the e
 
 A genuine \(4/15\) hybrid must do more than evaluate \(D_{\rm sm}\): it must split the root-half Riesz contribution by the Farey frontier, compute its low-\(m(F)\) part with the branch-spine algorithm, and prove an exact identity or bounded residual for the remaining high-\(m(F)\) part. The smooth dual frequency count is a candidate ingredient for that residual, but (8.14) alone does not identify the two.
 
+
+
+## 9. Exact paired-rectangle band primitive
+
+The next useful step is to make the two-threshold subtraction local to a single Farey chart. This gives an exact merge operation whenever the two runs reach the same Farey pair \(F\), even if their local rectangle dimensions and offsets differ.
+
+Let \(F=(a_1,b_1;a_2,b_2)\) satisfy
+\[
+a_1b_2-a_2b_1=1,\qquad a_i,b_i>0.
+\]
+For integer coordinates \((t,s)\), define
+\[
+x=b_2t-b_1s,\qquad y=a_1s-a_2t.
+\]
+The determinant-one inverse is
+\[
+t=a_1x+b_1y,\qquad s=a_2x+b_2y,
+\]
+and the product form is \(xy\).
+
+For an integer rectangle
+\[
+B=[t_0,t_1]_{\mathbb Z}\times[s_0,s_1]_{\mathbb Z},
+\]
+let
+\[
+\mathcal W_P(F,B;r)
+=\sum_{\substack{(t,s)\in B\\x,y\ge1\\xy\le r}}P(xy),
+\]
+where \(P\) is any polynomial. On a certified Farey cell whose represented points all have \(x,y>0\), this is exactly the corresponding polynomial-weighted node region.
+
+### Theorem 9.1 (paired-rectangle identity)
+
+Let \(a\le b\) be nonnegative integers, and let \(B_0,B_1\) be two integer rectangles in the same Farey chart \(F\). Then
+\[
+\boxed{\begin{aligned}
+\mathcal W_P(F,B_1;b)-\mathcal W_P(F,B_0;a)
+={}&
+\sum_{\substack{(t,s)\in B_0\cap B_1\\x,y\ge1\\a<xy\le b}}P(xy)\\
+&+\mathcal W_P(F,B_1\setminus B_0;b)
+-\mathcal W_P(F,B_0\setminus B_1;a),
+\end{aligned}}
+\tag{9.1}
+\]
+where the notation for a set difference means summing over that finite set rather than over a rectangle.
+
+**Proof.** For each \((t,s)\), write \(I_i=1_{B_i}(t,s)\), and \(J_r=1_{\{x,y\ge1,\ xy\le r\}}\). Then
+\[
+I_1J_b-I_0J_a
+=1_{B_0\cap B_1}(J_b-J_a)
++1_{B_1\setminus B_0}J_b
+-1_{B_0\setminus B_1}J_a.
+\]
+Since \(J_b-J_a=1_{\{x,y\ge1,\ a<xy\le b\}}\), multiply by \(P(xy)\) and sum. \(\square\)
+
+The rectangle difference \(B_1\setminus B_0\) is a disjoint union of at most four axis-parallel integer rectangles: take the intersection \(I=B_0\cap B_1\), remove from \(B_1\) its left and right \(t\)-strips, then its bottom and top \(s\)-strips over the remaining \(t\)-interval. The same decomposition applies to \(B_0\setminus B_1\). If \(I\) is empty, each difference is just its original rectangle. Therefore (9.1) uses at most nine rectangular pieces: one common band and at most four strips from each side.
+
+### 9.1 Exact one-dimensional evaluation of each piece
+
+For one rectangle \(B=[t_0,t_1]\times[s_0,s_1]\), fix an integer \(x\ge1\). The inverse transform gives
+\[
+t=a_1x+b_1y,\qquad s=a_2x+b_2y.
+\]
+Thus the admissible \(y\)'s in the band \(a<xy\le b\) are precisely
+\[
+L(x)\le y\le U(x),
+\]
+where
+\[
+\begin{aligned}
+L(x)=\max\bigg\{&
+\left\lfloor\frac ax\right\rfloor+1,\,
+\left\lceil\frac{t_0-a_1x}{b_1}\right\rceil,\,
+\left\lceil\frac{s_0-a_2x}{b_2}\right\rceil
+\bigg\},\\
+U(x)=\min\bigg\{&
+\left\lfloor\frac bx\right\rfloor,\,
+\left\lfloor\frac{t_1-a_1x}{b_1}\right\rfloor,\,
+\left\lfloor\frac{s_1-a_2x}{b_2}\right\rfloor
+\bigg\}.
+\end{aligned}
+\tag{9.2}
+\]
+The feasible \(x\)-projection is finite and explicitly contained in
+\[
+\boxed{
+\max(1,b_2t_0-b_1s_1)
+\le x\le
+\min(b,b_2t_1-b_1s_0).
+}
+\tag{9.3}
+\]
+For \(P(z)=\sum_{j=0}^d c_jz^j\), the column is evaluated exactly by
+\[
+\boxed{
+\sum_{y=L(x)}^{U(x)}P(xy)
+=
+\sum_{j=0}^d c_jx^j
+\left(S_j(U(x))-S_j(L(x)-1)\right),
+}
+\tag{9.4}
+\]
+with \(S_j(q)=\sum_{1\le y\le q}y^j\) the Faulhaber polynomial. An empty column contributes zero.
+
+Thus, once the finite \(x\)-projection is traversed, every column costs \(\operatorname{poly}(d)\) rational operations and does not enumerate its \(y\)-points.
+
+### 9.2 What the paired-rectangle primitive buys us
+
+Suppose two cumulative runs at thresholds \(a,b\) reach the same Farey pair \(F\), represented by rectangles \(B_0,B_1\) in its local chart. Instead of evaluating both cumulative regions independently, (9.1) reduces their difference to:
+
+- the actual product band \(a<xy\le b\) in the common rectangle;
+- at most eight cumulative rectangle strips caused by the change of local rectangle.
+
+Every term is an exact finite-node reciprocal-column sum of the form (9.2)--(9.4). This is a genuine shared-work identity, not a heuristic cancellation.
+
+It is not yet a complexity theorem. In particular, the total length of the \(x\)-projections in (9.3) can still be large. To reach \(4/15\), one must show that low-\(m(F)\) paired rectangles are handled by the branch-spine forest in the companion spine-length note, while the remaining high-\(m(F)\) columns are compressed by the smooth dual transform or another exact evaluator. The current result isolates the exact interface those two mechanisms must cover.
+
+### 9.3 Recursive paired-state invariant
+
+The natural paired recursion state is
+\[
+\mathfrak P=(F,B_0,B_1,a,b),
+\]
+with the invariant that both cumulative cell specifications use the same Farey pair \(F\), and \(B_i\) is the integer rectangle in the \((t,s)\)-chart of that \(F\). A paired branch step is admissible when both endpoint runs branch at \(F\). The left children then have the same Farey pair \(F_{\rm L}\), as do the right children \(F_{\rm R}\); the determinant-one child coordinate identities in WeightedAlgebra.lean preserve \(x,y\), hence \(xy\), on the child domains.
+
+Under this invariant, apply (9.1) at each common state and recurse on the corresponding left and right child pairs. If only one endpoint branches, use that endpoint's exact polygon-plus-children partition and intersect each piece with the other endpoint's sublevel set \(xy\le a\). This is still an exact set partition, but the intersections need not be axis-parallel rectangles in the child chart. A complete paired algorithm must either prove they are unions of \(O(1)\) rectangles/polygons with polylogarithmic moment evaluation, or provide a different finite clipping representation.
+
+**Open point:** the existing step theorem gives the same child Farey pairs when both sides branch, but it does not yet prove that the paired run reaches only \(O(N^{4/15+o(1)})\) such states, nor that the one-sided branch/leaf mismatch intersections have bounded geometric complexity. Those are the next obligations.
+
