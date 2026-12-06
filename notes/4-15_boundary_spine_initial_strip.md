@@ -1258,11 +1258,16 @@ Hence the high boundary contribution is
 =
 -\frac{\operatorname{Var}(X)}2\,\mathcal H_Y
 -\frac12\sum_{y=1}^Y y B_2\!\left(\left\{\frac Ny\right\}\right)
-+O(N^{-B_0})+O((\log N)^2).
++T_{\rm tr}
++O(N^{-B_0}),
 }
 \tag{18.5}
 \]
-The last \(O((\log N)^2)\) term is the explicitly enumerable transition row from (17.2); it may instead be retained exactly as that finite row sum.
+where the transition row is retained exactly as
+\[
+T_{\rm tr}=\sum_{x>q(Y+1)}c(x(Y+1)).
+\]
+It has \(O((\log N)^2)\) summands, each individually computable from the compact-bump quadrature/weight evaluator; the \(O((\log N)^2)\) count is a work bound, not a bound on the magnitude of \(T_{\rm tr}\).
 
 The remaining Bernoulli term has the exact reciprocal-Weyl representation
 \[
