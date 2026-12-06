@@ -152,13 +152,15 @@ The other child's smaller product is the larger product of the parent.
 This is the local combinatorial split into a maximal smaller-product
 spine and the head of the next spine.
 -/
-theorem Farey.m_children_partition (F : Farey) :
-    (F.p ≤ F.q ∧ F.leftChild.m = F.m ∧ F.rightChild.m = F.M) ∨
+theorem Farey.m_children_partition (F : Farey) (hp : 0 < F.p) :
+    (F.p < F.q ∧ F.leftChild.m = F.m ∧ F.rightChild.m = F.M) ∨
       (F.q < F.p ∧ F.rightChild.m = F.m ∧ F.leftChild.m = F.M) := by
+  have hne : F.p ≠ F.q := F.p_ne_q hp
   by_cases hpq : F.p ≤ F.q
-  · have hM : F.M = F.q := by
+  · have hpq' : F.p < F.q := lt_of_le_of_ne hpq hne
+    have hM : F.M = F.q := by
       simp [M, max_eq_right hpq]
-    exact Or.inl ⟨hpq, F.leftChild_m hpq, by
+    exact Or.inl ⟨hpq', F.leftChild_m hpq, by
       rw [F.rightChild_m_eq_q, hM]⟩
   · have hqp : F.q ≤ F.p := by omega
     have hM : F.M = F.p := by
@@ -217,10 +219,12 @@ starts a new spine at the parent's larger product.
 theorem step_branch_smallProduct_partition
     (n C : ℕ) (N L R : Node) (w : ℕ)
     (hstep : step n C N = .branch w L R) :
-    (N.F.p ≤ N.F.q ∧ L.F.m = N.F.m ∧ R.F.m = N.F.M) ∨
+    (N.F.p < N.F.q ∧ L.F.m = N.F.m ∧ R.F.m = N.F.M) ∨
       (N.F.q < N.F.p ∧ R.F.m = N.F.m ∧ L.F.m = N.F.M) := by
+  have hp : 0 < N.F.p := by
+    exact (N.F.p_lt_D.trans_le (by omega))
   obtain ⟨hL, hR⟩ := step_branch_F n C N L R w hstep
-  rcases N.F.m_children_partition with h | h
+  rcases N.F.m_children_partition hp with h | h
   · rcases h with ⟨hpq, hmL, hMR⟩
     exact Or.inl ⟨hpq, by rw [hL]; exact hmL, by rw [hR]; exact hMR⟩
   · rcases h with ⟨hqp, hmR, hML⟩
