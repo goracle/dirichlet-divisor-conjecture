@@ -1517,3 +1517,94 @@ References:
 - P. Letendre, [Divisors of an Integer in a Short Interval](https://math.colgate.edu/~integers/aa115/aa115.pdf), *Integers* 26 (2026), A115; [arXiv:2503.12146](https://arxiv.org/abs/2503.12146).
 - K. Matomäki, M. Radziwiłł, X. Shao, T. Tao and J. Teräväinen, [Higher uniformity of arithmetic functions in short intervals II. Almost all intervals](https://doi.org/10.1007/s00222-026-01408-6), *Inventiones Mathematicae* 244 (2026), 967–1091.
 
+
+
+## 2.9 Compatibility with the existing polynomial-moment recursion
+
+The new moments \(H_{a,b}\) are not a new weight class. They are a product-band sum with a fixed factor rectangle.
+
+Let \(X_-\le X_+\), \(S\ge1\), and \(R=\lfloor X_+/S\rfloor\). Then
+\[
+\boxed{\displaystyle
+H_{a,b}(X_+;S)-H_{a,b}(X_--1;S)
+=
+\sum_{\substack{S\le s\le2S-1,\ 1\le r\le R\\
+X_-\le sr\le X_+}}s^ar^b.
+}
+\tag{2.44}
+\]
+The restriction \(r\le R\) is redundant on the product band, but makes the finite window explicit.
+
+Now take any determinant-one chart
+\[
+\binom{s}{r}
+=
+\begin{pmatrix}\alpha&\beta\\ \gamma&\delta\end{pmatrix}
+\binom{x}{y},
+\qquad \alpha\delta-\beta\gamma=1.
+\]
+The weight becomes the bivariate polynomial
+\[
+Q_{a,b}(x,y)
+=(\alpha x+\beta y)^a(\gamma x+\delta y)^b,
+\qquad \deg Q_{a,b}=a+b.
+\tag{2.45}
+\]
+The factor rectangle \(S\le s<2S,\ 1\le r\le R\) becomes the intersection of four affine half-planes in \((x,y)\), hence a convex lattice polygon. Under every unimodular child shear, those four inequalities remain affine. Thus the algebraic part of the \(H_{a,b}\) oracle is already covered by the mixed-moment calculation in the polynomial-weight extension: once a clipped branch piece is represented as a bounded-complexity union of the supported triangle/strip pieces, its polynomial weight is evaluated with \(\operatorname{poly}(a+b)\) exact rational operations per piece.
+
+There is also an immediate bivariate extension of the paired-rectangle identity from that note. For any polynomial \(Q(x,y)\), define
+\[
+\mathcal W_Q(F,B;X)
+=\sum_{\substack{(t,s)\in B\\x,y\ge1,\ xy\le X}}Q(x,y).
+\]
+Then for \(X_-\le X_+\),
+\[
+\boxed{\displaystyle
+\mathcal W_Q(F,B_1;X_+)-\mathcal W_Q(F,B_0;X_--1)
+=
+\sum_{\substack{(t,s)\in B_0\cap B_1\\X_-\le xy\le X_+}}Q(x,y)
++\mathcal W_Q(F,B_1\setminus B_0;X_+)
+-\mathcal W_Q(F,B_0\setminus B_1;X_--1).
+}
+\tag{2.46}
+\]
+The proof is the same pointwise indicator identity as Theorem 9.1 of the polynomial-weight note; it uses no property of \(Q\) beyond being a well-defined weight. For \(H_{a,b}\), take \(B_0=B_1\) to be the same factor-window polygon. The entire query is then a single product band in a fixed window; no root-rectangle displacement term is introduced at this algebraic level.
+
+**What is not automatic.** The existing moment formulas are explicit for the branch triangles and terminal row/column pieces in the current recursion. After intersecting them with the four affine factor-window inequalities, one still has to prove that every clipped piece has a constant- or polylogarithmic-size decomposition into moment-evaluable lattice polygons, and that the number of paired states/mismatch pieces stays within the target budget. The child shears preserve affine inequalities, but that alone does not bound the total number of states or prove a common-branch recurrence. Thus the polynomial degree issue is closed; the clipped traversal/cost issue is not.
+
+### 2.9.1 The low-\(m\) split coordinate is stable on the resonant width
+
+There is one useful stability consequence of the existing split-displacement inequality (4.1) in the proof ledger. Let
+\[
+u(n)=\operatorname{isqrt}\!\left(4pn+\left\lfloor\frac n{D_0}\right\rfloor\right),
+\qquad D_0\ge p\ge1,
+\]
+and let \(n_1=n_0+\Delta\), with
+\[
+n_0\ge N/2,\quad p\le C_0N^{1/5},\quad
+0\le\Delta\le C_1N^{1/3}(\log N)^2.
+\]
+Then (4.1) gives
+\[
+u(n_1)-u(n_0)
+\le
+1+O(N^{-1/15}(\log N)^2)
+ +O(N^{-1/6}(\log N)^2)
+ +O(N^{-1/2})<2
+\]
+for sufficiently large \(N\), with constants depending only on \(C_0,C_1\). Since \(u(n_i)\) are integers,
+\[
+\boxed{u(n_1)-u(n_0)\le1.}
+\tag{2.47}
+\]
+The transposed statement holds with \(q\le C_0N^{1/5}\) for the other split coordinate.
+
+At the crossover \(U_c=X/N^{1/3}\), the product-band half-width in (2.38) is
+\[
+DT\asymp\frac{S}{U_c}(\log N)^2
+\asymp N^{1/3}(\log N)^{O(1)}
+\]
+when \(S\asymp X\asymp N^{2/5}(\log N)^{O(1)}\). Hence the first split coordinate moves by at most one throughout the low-\(m\) range \(p\le P_H\asymp N^{1/5}\).
+
+This is stronger than an \(O(1)\) root-only bound, but deliberately weaker than a paired-tree stability theorem: it controls this one square-root split coordinate only. It does not by itself control the other polygon endpoints, strip-state changes, or branch/leaf mismatches. Those still need their own displacement and frontier charges.
+
