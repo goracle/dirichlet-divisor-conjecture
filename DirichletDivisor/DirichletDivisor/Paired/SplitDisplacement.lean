@@ -1,6 +1,11 @@
-import DirichletDivisor.Sladkey.Basic
-import DirichletDivisor.Sladkey.Spine
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib
+public import DirichletDivisor.Sladkey.Basic
+public import DirichletDivisor.Sladkey.Spine
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 
