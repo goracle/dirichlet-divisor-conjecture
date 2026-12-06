@@ -1902,3 +1902,44 @@ For fixed \(s\), the condition \(\|N/s\|\le1/U\) selects \(K_s=2\lfloor s/U\rflo
 \]
 The \(S/U\) term count is thus worst-case sharp in short input intervals. At the balanced scale \(S=X=N^{2/5-o(1)}\), \(U=X/N^{1/3}\), termwise processing necessarily costs \(\Omega(N^{1/3})\) for some inputs. Further progress requires aggregating the shifted-divisor sum, not further sharpening this count.
 
+
+### 10.23 Near-resonant bulk as weighted hyperbola-prefix moments
+
+For \(f_U(a)=a^{-2}\chi(a/U)\), let \(F(z)=\int t^{-2}\chi(t)e(-zt)\,dt\), so \(\widehat f_U(\xi)=U^{-1}F(U\xi)\). The leading two-dimensional Poisson block satisfies the exact rescaling
+\[
+\sum_{S\le s<2S}\sum_r s\widehat f_U(N/s-r)
+=\frac SU\sum_{s,r}\frac sS
+F\!\left(\frac{U(N-rs)}s\right).
+\]
+With \(D=S/U\), \(w=s/S\), and \(z=(N-rs)/D\), the summand is \(D\,wF(z/w)\). Gevrey-two decay truncates \(|z|\) at \(T=C\log^2N\) with negligible total error. On \(1\le w\le2\), \(|z|\le T\), a bivariate polynomial approximation of polylogarithmic degree gives a polylogarithmic number of monomials \(w^jz^k\).
+
+Define
+\[
+H_{a,b}(X;S)=
+\sum_{\substack{S\le s<2S,\ r\ge1\\sr\le X}}s^ar^b.
+\]
+Expanding \((N-sr)^k\) shows that the entire leading block is a polylogarithmic linear combination of
+\[
+H_{j+\ell,\ell}(N+DT;S)-H_{j+\ell,\ell}(N-DT;S),
+\]
+with integer rounding of the endpoints as in (2.41). This removes the need to list the near-resonant factor pairs, provided a fast evaluator for these coordinate-weighted restricted hyperbola moments is available.
+
+For the sharp unweighted window, if \(2D+1<S\),
+\[
+\sum_{S\le s<2S}\mathbf1_{\{\exists r:\ |N-rs|\le D\}}
+=H_{0,0}(N+D;S)-H_{0,0}(N-D-1;S).
+\]
+Since \(H_{0,0}(X;S)=\mathcal R_S(X+1)-\mathcal R_S(X)\), the sharp count is a four-term finite difference of the partial first Riesz mean \(\mathcal R_S\). This exact identity proves that divisor enumeration is not necessary in principle for aggregate counts. The smooth weighted block needs the higher \(H_{a,b}\) moments.
+
+The missing algorithmic statement is a uniform \(N^{4/15+o(1)}\) evaluator for \(H_{a,b}(X;S)\) when \(S\asymp N^{2/5}\), \(X=N+O(N^{1/3}\log^2N)\), and \(a,b\) have polylogarithmic size. The existing general-weight/Farey discussion suggests polynomial moments on branch polygons, but it has not yet been shown to cover this factor-size-restricted hyperbola family with polylogarithmic dependence on the degrees. Thus this is a concrete candidate interface, not a proved \(4/15\) algorithm.
+
+
+### 10.24 The \(4/15\) short-divisor exponent coincidence
+
+Letendre's 2026 theorem on divisors in short intervals, specialized to \(\theta=2/5,\eta=1/3\), has \(\xi=4(\theta-\eta)=4/15\) and gives
+\[
+D_n(n^{2/5},n^{1/3})
+\ll \tau(n)^{11/15}V(n)\log\tau(n)=n^{o(1)}.
+\]
+This is a pointwise sparsity theorem for a power-aligned divisor interval, not an algorithm for the weighted sum of incidences across \(n=N+O(N^{1/3})\) and the full dyadic factor range \(s\asymp N^{2/5}\). The equal exponent \(4/15\) is suggestive but does not prove the desired complexity. Almost-all short-interval uniformity results likewise do not provide a worst-case guarantee for the fixed input \(N\).
+
