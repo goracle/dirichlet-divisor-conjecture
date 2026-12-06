@@ -131,7 +131,7 @@ H=\lfloor N^{2/5}\rfloor,\qquad H\asymp N^{2/5},
 and the parameter choice
 \[
 L=\frac{H}{4\sqrt N},\qquad
-s^2=N-L^2\sigma,\qquad 0\le\sigma\le1.
+s^2=N-L^2\sigma,\qquad \sigma=\etaVar\in(0,1).
 \]
 Taking \(H\) integer is useful: the rational polynomial in \(z=(k-N)/H\) then becomes a rational polynomial in the integer product \(k\), as required by Theorem 2.1. Rounding \(N^{2/5}\) to an integer does not change any exponent.
 Set
@@ -802,3 +802,155 @@ There are only four thresholds, so the combined low-side cost retains the \(4/15
 
 This does **not** solve the high side: for each threshold, every non-spine child cut at \(m(F)>P_H\) must be represented exactly once by the high-side routine. The Voronoï tail cutoff \(M_H\) for the smoothed Riesz term is not, by itself, that identity. The exact matching between the high-\(m\) Farey residual and a noncircular dual expansion remains the main theorem.
 
+
+
+## 10. The algebraic kink is a reciprocal-Weyl superposition
+
+The smoothing parameter in §4 can be chosen so that the centre is exactly the integer target. Since \(\eta\) is even and normalized,
+\[
+\bar x=\int_{-1}^1\eta(u)(s+Lu)^2\,du
+=s^2+L^2\etaVar.
+\]
+With the specialization \(\sigma=\etaVar\) in §4, this gives
+\[
+\boxed{\bar x=N.}
+\tag{10.1}
+\]
+This is more than a cosmetic normalization: every algebraic phase in §8 is now the rational phase \(e(-jN/x)\).
+
+For \(A=\lfloor\sqrt{x_+}\rfloor\), define the reciprocal Weyl sum
+\[
+W_a(N;A)=\sum_{k=1}^{A}k\,e(aN/k),
+\qquad e(z)=e^{2\pi iz}.
+\]
+The Fourier series
+\[
+B_2(\{z\})=\frac1{2\pi^2}
+\sum_{a\ne0}\frac{e(az)}{a^2}
+\]
+is absolutely convergent. Therefore
+\[
+\boxed{
+\sum_{k=1}^{A}kB_2(\{N/k\})
+=\frac1{\pi^2}\sum_{a=1}^{\infty}
+\frac{\operatorname{Re}W_a(N;A)}{a^2}.
+}
+\tag{10.2}
+\]
+Substituting this into (8.14) gives the exact decomposition
+\[
+\boxed{\begin{aligned}
+\mathcal C={}&
+-\frac1{\pi^2}\sum_{a=1}^{\infty}
+\frac{\operatorname{Re}W_a(N;A)}{a^2}
+-\operatorname{Var}(X)H_A\\
+&+D_{\rm sm}(N,H)-c(A^2).
+\end{aligned}}
+\tag{10.3}
+\]
+Thus the reciprocal-Weyl superposition is exactly the algebraic part of the compact-bump correction, not an analogy or a Gaussian model.
+
+### 10.1 The individual B-process and its stationary modes
+
+Take a smooth dyadic partition in \(k\), with one block \(k\asymp X\), and consider
+\[
+W_{a,X}=\sum_k k\,w(k/X)e(aN/k),
+\]
+where \(w\) is supported in a fixed compact subinterval of \((1,2)\). Poisson summation produces integrals with phase
+\[
+\phi_{a,q}(t)=\frac{aN}{t}+qt.
+\]
+A stationary point exists exactly when
+\[
+q=\frac{aN}{t^2},\qquad
+t_{a,q}=\sqrt{\frac{aN}{q}}.
+\]
+Consequently the stationary dual indices lie in
+\[
+\frac{aN}{4X^2}\ll q\ll\frac{aN}{X^2},
+\]
+and their number is \(O(1+aN/X^2)\).
+
+At a stationary point,
+\[
+\phi_{a,q}(t_{a,q})=2\sqrt{aNq},\qquad
+\phi_{a,q}''(t_{a,q})=\frac{2q}{t_{a,q}}.
+\]
+The leading stationary-phase contribution from the amplitude \(t\,w(t/X)\) is therefore
+\[
+\frac{(aN)^{3/4}}{\sqrt2\,q^{5/4}}\,
+w\!\left(\frac{t_{a,q}}X\right)
+e\!\left(2\sqrt{aNq}+\frac18\right).
+\tag{10.4}
+\]
+Equation (10.4) records the stationary main term only; a complete B-process identity still has endpoint, nonstationary-integral, and uniform remainder terms to account for.
+
+If we evaluate each \(a\) independently, the usual direct/B-process balance is
+\[
+K_0\asymp (aN)^{1/3},
+\qquad
+K_0+\frac{aN}{K_0^2}\asymp(aN)^{1/3}.
+\]
+After the coefficient \(a^{-2}\) in (10.3), the total cost of this separate treatment is bounded at the scale
+\[
+N^{1/3}\sum_{a\ge1}a^{-5/3}=O(N^{1/3}).
+\tag{10.5}
+\]
+So applying a standard B-process independently to each \(W_a\) does not reach either \(4/15\) or \(1/5\). The sum over \(a\) has to be transformed jointly, or matched to the Farey recursion before paying for the individual stationary modes.
+
+### 10.2 A common dual index appears after reindexing
+
+There is an exact structural simplification in the stationary main terms. Multiply (10.4) by the outer weight \(a^{-2}\), and put
+\[
+r=aq.
+\]
+Then
+\[
+\frac1{a^2}\frac{(aN)^{3/4}}{q^{5/4}}
+=\frac{N^{3/4}}{(aq)^{5/4}}
+=\frac{N^{3/4}}{r^{5/4}},
+\qquad
+2\sqrt{aNq}=2\sqrt{Nr}.
+\]
+Both the amplitude and the oscillatory phase now depend only on \(r\):
+\[
+\frac{N^{3/4}}{\sqrt2\,r^{5/4}}\,
+e\!\left(2\sqrt{Nr}+\frac18\right).
+\tag{10.6}
+\]
+The remaining dependence on the factorization \(r=aq\) is solely the location of the stationary point,
+\[
+t_{a,q}=a\sqrt{\frac Nr}.
+\]
+For the full interval \(1\le t\le A\), the stationary factorization condition is
+\[
+\sqrt{\frac rN}\le a\le A\sqrt{\frac rN},
+\qquad a\mid r.
+\tag{10.7}
+\]
+Thus the formal grouped stationary main term has a divisor-type multiplicity
+\[
+c_A(r;N)=
+\#\left\{a\mid r:
+\sqrt{\frac rN}\le a\le A\sqrt{\frac rN}\right\}.
+\tag{10.8}
+\]
+For \(r\le N\), the lower bound in (10.7) is at most \(1\), and since \(A^2\asymp N\), the upper bound is approximately \(\sqrt r\). Hence \(c_A(r;N)\) is essentially the number of divisors of \(r\) not exceeding \(\sqrt r\), with the exact cutoff retained in (10.8).
+
+This is the promising joint-transform observation: all \(a\)-factors and all stationary dual indices \(q\) collapse onto the single product index \(r=aq\), with a divisor-type coefficient and the common phase \(2\sqrt{Nr}\). It is the same square-root phase that appears in divisor Voronoï transforms, but here it has been derived directly from the reciprocal-Weyl superposition.
+
+### 10.3 What this does and does not establish
+
+The reindexing in §10.2 is exact for the stationary main terms once a smooth dyadic B-process has been applied. It is not yet an exact identity for the original infinite superposition: the B-process remainders must be summed uniformly in \(a\), the dyadic partition must be recombined, and the transition where stationary points meet the endpoints must be handled.
+
+More importantly, the grouped dual sum still has to be evaluated. On a dyadic block \(r\asymp R\), its phase derivative is
+\[
+\frac{d}{dr}\bigl(2\sqrt{Nr}\bigr)=\sqrt{\frac NR}.
+\]
+A second one-dimensional B-process has \(O(\sqrt{N/R})\) stationary dual frequencies, while direct summation costs \(O(R)\). Balancing these costs again gives the familiar \(N^{1/3}\) scale near \(R=N^{1/3}\). Merely reindexing \(r=aq\) therefore does not improve the exponent.
+
+The useful new target is now sharper:
+
+> Prove that the high-\(m(F)\) Farey residual is represented by the *grouped* \(r=aq\) transform, with a cutoff or coefficient identity that lets the low-\(m(F)\) spine forest absorb the \(r\)-range where the second B-process would otherwise cost \(N^{1/3}\).
+
+In particular, one must not assert \(r=m(F)\). The Farey smaller-product \(m(F)\) and the stationary product \(r=aq\) are currently different objects. A map between them, or an exact weighted identity relating their sums, is still required.
