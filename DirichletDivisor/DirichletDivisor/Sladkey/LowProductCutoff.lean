@@ -223,6 +223,52 @@ theorem lowProductChild_iff_spineOrLowMax
         simpa [Farey.child, hR, hLow, hslot]
 
 
+/-- The canonical source root has smaller product exactly s. -/
+theorem nodeF_root_m_eq (s : ℕ) :
+    (nodeF (s, [])).m = s := by
+  simp [nodeF, rootS, Farey.walk, Farey.m, Farey.p, Farey.q]
+  omega
+
+/-- The root belongs to the low-product forest exactly for indices s ≤ P. -/
+theorem lowProductPath_root_iff (P s : ℕ) :
+    lowProductPath P (s, []) ↔ s ≤ P := by
+  change (nodeF (s, [])).m ≤ P ↔ s ≤ P
+  rw [nodeF_root_m_eq]
+
+/--
+A one-edge extension is in the low-product forest iff both its parent and
+the new child are in it. The parent condition is redundant when the child
+is low, by monotonicity, but is useful for the recursive tree invariant.
+-/
+theorem lowProductPath_append_single_iff
+    (P s : ℕ) (pre : List Bool) (b : Bool) :
+    lowProductPath P (s, pre ++ [b]) ↔
+      lowProductPath P (s, pre) ∧
+        ((nodeF (s, pre)).child b).m ≤ P := by
+  constructor
+  · intro h
+    constructor
+    · exact lowProductPath_ancestor_closed P s pre [b] h
+    · change (nodeF (s, pre ++ [b])).m ≤ P at h
+      simpa [nodeF_append] using h
+  · rintro ⟨_, hb⟩
+    change (nodeF (s, pre ++ [b])).m ≤ P
+    rw [nodeF_append]
+    exact hb
+
+/-- On an already-retained path, retention of the next edge is purely local. -/
+theorem lowProductPath_child_iff
+    (P s : ℕ) (pre : List Bool) (b : Bool)
+    (hpre : lowProductPath P (s, pre)) :
+    lowProductPath P (s, pre ++ [b]) ↔
+      ((nodeF (s, pre)).child b).m ≤ P := by
+  rw [lowProductPath_append_single_iff]
+  constructor
+  · exact And.right
+  · intro hb
+    exact ⟨hpre, hb⟩
+
+
 /--
 A child edge continues the current smaller-product spine exactly when its
 direction agrees with the slot stored by spineIdx.
