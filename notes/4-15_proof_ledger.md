@@ -1858,3 +1858,35 @@ at principal stationary-phase order. This rules out a naive second B-process as 
 
 For the B-process dual phase \(2\sqrt{Nak}\), Poisson in both lattice variables gives critical equations \(r=\sqrt{Nk/a}\), \(s=\sqrt{Na/k}\), hence \(rs=N\). The critical set for an exact divisor pair is the full ray \(k=(r/s)a\), not an isolated saddle; the Hessian is singular. For \(rs\ne N\), the \(t=k/a\) stationary point has residual phase \((N-rs)/s\), so a radial block \(a\asymp U\) cannot resolve products satisfying \(|N-rs|\lesssim s/U\). In the low-curvature range this is a wide near-resonant band. Thus counting the \(\tau(N)\) exact divisor pairs is insufficient; a uniform aggregate bound for the near-resonant radial Fourier transforms is still needed.
  The full \(r\)-sum in the radial Fourier transform is exactly the periodization \(\sum_a f_U(a)e(aN/s)\), by one-dimensional Poisson. Hence unrestricted summation reconstructs the original periodic \(a\)-sum; compression requires a certified near-resonant truncation or a faster evaluation of the periodized values across \(s\).
+
+
+### 10.21 Divisor sparsity of the two-dimensional Poisson near-resonances
+
+For a radial block \(a\asymp U\), \(U\ge4\), and a dual block \(S\le s<2S\), put \(\delta_s=\|N/s\|_{\mathbb R/\mathbb Z}\). If \(1\le T\le U/4\), every \(s\) with \(\delta_s\le T/U\) determines a unique nearest integer \(r\) and an integer
+\[
+d=N-rs,\qquad |d|\le 2ST/U,\qquad s\mid N-d.
+\]
+Therefore
+\[
+\#\{S\le s<2S:\delta_s\le T/U\}
+\ll_\epsilon (1+ST/U)N^\epsilon.
+\]
+In particular, the dominant band \(U\delta_s\le1\) has only \(O_\epsilon((1+S/U)N^\epsilon)\) pairs. For \(f_U(a)=a^{-2}\chi(a/U)\), smooth compact support gives
+\[
+|\widehat f_U(\xi)|\ll_M U^{-1}(1+U|\xi|)^{-M}.
+\]
+Dyadic decomposition in \(U\delta_s\) yields
+\[
+\sum_{s\asymp S}\sum_r
+s\left|\widehat f_U(N/s-r)\right|
+\ll_{\epsilon,M}
+N^\epsilon(S/U+S^2/U^2)+S^2/U^{M+1}.
+\]
+This is a count/aggregate estimate, not yet an enumeration algorithm. Listing the sparse set either by scanning \(s\) costs \(S\), or by scanning the short shifts \(d\) requires a fast divisor-enumeration method for \(N-d\), which has not been supplied.
+
+Even granting polylogarithmic listing/evaluation of the dominant resonances, comparison with the first B-process cost \(U^2N/X^2\) gives
+\[
+\min(U^2N/X^2,X/U),
+\]
+whose crossover is \(U_c=X/N^{1/3}\) and whose worst-shell cost is \(N^{1/3+o(1)}\) at \(X=N^{2/5-o(1)}\). This misses \(9/28\), \(4/15\), and \(1/5\). The divisor-sparsity lemma is a useful quantitative refinement of the near-resonance obstruction, not a complexity theorem.
+
