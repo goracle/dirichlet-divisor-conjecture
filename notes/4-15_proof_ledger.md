@@ -1572,3 +1572,11 @@ The smooth-density Bernoulli term is \(O(N^{-B_0})\) for any fixed \(B_0\) becau
 +O(N^{-B_0}),
 \]
 where \(\mathcal R_Y(N)=\sum_{y\le Y}\sum_{x\le N/y}(N-xy)\). Thus the high integer boundary is the truncated first Riesz mean at \(Y\asymp H/\log^2N=N^{2/5-o(1)}\), plus an explicit transition row and elementary terms. This is a precise reduction, not a complexity improvement; direct evaluation is still too expensive, and the truncated Bernoulli/reciprocal-Weyl sum needs genuine cancellation or a joint fast evaluator.
+
+
+The truncated Riesz object is the existing weighted initial-column primitive:
+\[
+\operatorname{weightedS1}(N,Y+1)=\mathcal R_Y(N)+D_Y(N),
+\qquad D_Y(N)=\sum_{y\le Y}\lfloor N/y\rfloor.
+\]
+So the boundary analysis has reduced to evaluating the same finite initial-column quantity already represented in WeightedTop.lean, together with its floor sum. The outstanding complexity question is unchanged: no \(N^{4/15+o(1)}\) evaluator for this truncated initial strip has been obtained.
