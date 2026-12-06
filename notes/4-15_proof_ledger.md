@@ -1599,7 +1599,7 @@ After multiplying by \(a^{-2}\), the pair enters through \(m=ak\). The resulting
 D_{X,A}(m)=\sum_{\substack{a\mid m\\a\le A}}
 \omega\!\left(\frac{a}{X}\sqrt{\frac Nm}\right),
 \]
-a divisor count in \(X\sqrt{m/N}\lesssim a\lesssim2X\sqrt{m/N}\). At the low-curvature cutoff \(A\asymp X^3/N\), its range reaches \(m\asymp X^4/N\asymp N^{3/5-o(1)}\), so this first B-process is a structural reindexing, not yet a \(4/15\) evaluator.
+a divisor count in \(X\sqrt{m/N}\lesssim a\lesssim2X\sqrt{m/N}\). At the low-curvature cutoff \(A\asymp X^3/N\), its range reaches \(m\asymp X^4/N\asymp N^{3/5-o(1)}\), so this first B-process is a structural reindexing, not yet a \(4/15\) evaluator. The certified absolute-tail cutoff is much larger: \(A_{\rm tail}\asymp Y^{3/2+o(1)}=N^{3/5+o(1)}\), while the small-curvature B-process only reaches \(A_0\asymp X^3/N=N^{1/5+o(1)}\). The intervening range \(A_0<a\le A_{\rm tail}\) remains untreated and requires a separate large-curvature or short-sum estimate.
 
 The \(a\)-tail also admits the rational-period bound
 \[
