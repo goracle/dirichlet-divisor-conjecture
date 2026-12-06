@@ -1732,7 +1732,7 @@ D_{q_0}(m)=\#\{j\mid m:m\ge q_0j^2+j\},
 with exact prefix
 \[
 \sum_{m\le X}D_{q_0}(m)
-=\sum_{j\le(\sqrt{q_0^2+4X}-q_0)/2}
+=\sum_{j\le(\sqrt{1+4q_0X}-1)/(2q_0)}
 \left(\lfloor X/j\rfloor-q_0j\right)_+.
 \]
 The corresponding Dirichlet series is
