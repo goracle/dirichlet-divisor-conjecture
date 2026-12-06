@@ -430,6 +430,239 @@ Here \(M=-\operatorname{Var}(X)/2\). The continuous transition slice (5.7) is di
 Thus, for the high boundary cone with its *actual smooth positive-coordinate window*, the \((\gamma=0)\) null-axis subfamily reduces to a harmonic number and one explicit integral. The opposite axis \((\gamma,\delta)=(\ell,0)\) is another one-dimensional slice, obtained by fixing \(x\) and integrating in \(y\); formula (5.2) applies, but its smooth \(\rho_+(y)\) transition spans a macroscopic range of the fixed coordinate. It is not evaluated by this harmonic argument and remains a separate cost item. The non-null reciprocal-Weyl modes remain the other hard part.
 
 
+
+### 5.2 The opposite high-boundary null axis: short edge, harmonic block, smooth tail
+
+Now take the other null axis, with frequency \((\gamma,\delta)=(\ell,0)\). Integrating in \(y\) at fixed \(x\) gives the slice
+\[
+\mathscr B(x)
+=\int_{\mathbb R}\rho_+(x-q_0y)\rho_+(y)c(xy)\,dy.
+\tag{5.9}
+\]
+For \(x>0\), substitute \(u=xy\):
+\[
+\boxed{\displaystyle
+\mathscr B(x)=\frac1x\int_A^B
+c(u)\rho_+\!\left(x-\frac{q_0u}{x}\right)
+\rho_+\!\left(\frac ux\right)\,du.
+}
+\tag{5.10}
+\]
+It is zero for \(x\le0\). The smooth cutoffs and compact \(u\)-support make \(\mathscr B\in C_c^\infty(\mathbb R)\), so
+\[
+\sum_{\ell\in\mathbb Z}\widehat{\mathscr B}(\ell)
+=\sum_{x\in\mathbb Z}\mathscr B(x)
+\tag{5.11}
+\]
+is an exact one-dimensional Poisson identity.
+
+Define the threshold function
+\[
+\lambda_\eta(C)=\frac{\eta+\sqrt{\eta^2+4q_0C}}2,
+\qquad
+\lambda_\eta(C)-\frac{q_0C}{\lambda_\eta(C)}=\eta.
+\tag{5.12}
+\]
+It satisfies
+\[
+\lambda_{3/4}(Bq_0)-\lambda_{1/4}(Aq_0)
+\ll 1+\sqrt{q_0}(\sqrt B-\sqrt A)
+\ll 1+H\sqrt{\frac{q_0}{N}}
+\asymp 1+\sqrt C\,(\log N)^2.
+\tag{5.13}
+\]
+Set
+\[
+L=\left\lceil\lambda_{3/4}(Bq_0)\right\rceil,
+\qquad
+K=\left\lfloor\frac{4A}{3}\right\rfloor,
+\qquad
+E=\left\{x\in\mathbb Z:
+\left\lfloor\lambda_{1/4}(Aq_0)\right\rfloor\le x<L
+\right\}.
+\tag{5.14}
+\]
+At the chosen scales \(q_0=o(N)\), so \(L<K\) for sufficiently large \(N\). Moreover \(|E|=O(1+\sqrt C\log^2N)\).
+
+The three ranges are now exact.
+
+- If \(x\in E\), then \(x\le L\ll N\), so \(u/x\ge3/4\) throughout \(u\in[A,B]\). The second cutoff in (5.10) is identically one, and
+  \[
+  \mathscr B(x)=\frac1x\int_A^B
+  c(u)\rho_+\!\left(x-\frac{q_0u}{x}\right)\,du.
+  \tag{5.15}
+  \]
+  If \(x<\lambda_{1/4}(Aq_0)\), the first cutoff is zero for every \(u\in[A,B]\). Thus all nonzero lower-edge samples are contained in \(E\), a set of \(O(\log^2N)\) integers.
+
+- If \(L\le x\le K\), both cutoffs in (5.10) are identically one, and
+  \[
+  \mathscr B(x)=\frac Mx,\qquad M=\int_A^B c(u)\,du.
+  \tag{5.16}
+  \]
+
+- If \(x\ge K+1\), the first cutoff is identically one, and
+  \[
+  \mathscr B(x)=F_K(x):=\frac1x\int_A^B c(u)\rho_+(u/x)\,du.
+  \tag{5.17}
+  \]
+  This is the long upper transition, but it varies on the scale \(N\), not on the lattice scale.
+
+The integer sum is therefore exactly
+\[
+\boxed{\displaystyle
+\sum_{x\in\mathbb Z}\mathscr B(x)
+=
+\sum_{x\in E}\mathscr B(x)
++M(\mathcal H_K-\mathcal H_{L-1})
++\sum_{x=K+1}^\infty F_K(x).
+}
+\tag{5.18}
+\]
+The first term has only \(O(\log^2N)\) one-dimensional integrals; the second is a harmonic-number difference.
+
+For the final sum, apply Euler--Maclaurin on \([K,\infty)\). Since \(K\asymp N\), \(u\asymp N\), and \(\rho_+\) is Gevrey-two, differentiation under the \(u\)-integral gives, for \(r\ge1\),
+\[
+\|F_K^{(r)}\|_{L^1([K,\infty))}
+\ll
+\|c\|_{L^1}\frac{C_1^r(r!)^2}{N^r}.
+\tag{5.19}
+\]
+At the lower endpoint, \(u/K\ge A/K\ge3/4\), so the step is on its constant plateau to infinite order. Thus
+\[
+F_K^{(r)}(K)=(-1)^r r!\frac{M}{K^{r+1}}.
+\tag{5.20}
+\]
+With \(p\ge1\) Euler--Maclaurin terms,
+\[
+\begin{aligned}
+\sum_{x=K+1}^\infty F_K(x)
+={}&I_K-\frac{M}{2K}
++\sum_{r=1}^p\frac{B_{2r}M}{2rK^{2r}}
++\mathcal E_p,\\
+|\mathcal E_p|
+\ll{}&\|c\|_{L^1}
+\left(\frac{C_2p^2}{N}\right)^{2p},
+\end{aligned}
+\tag{5.21}
+\]
+where \(B_{2r}\) are Bernoulli numbers and
+\[
+I_K=\int_K^\infty F_K(x)\,dx.
+\]
+Taking \(p=\lceil c_0\log N\rceil\) makes \(\mathcal E_p=O(N^{-B_0})\) for any fixed \(B_0>0\), after fixing \(c_0>0\) and taking \(N\) sufficiently large. The error is in fact stretched-exponentially small in \(\log N\).
+
+The integral \(I_K\) is explicit. Fubini and \(z=u/x\) give
+\[
+I_K
+=\int_A^B c(u)\Psi(u/K)\,du,
+\qquad
+\Psi(v)=\int_0^v\frac{\rho_+(z)}z\,dz.
+\]
+Since \(u/K\ge3/4\),
+\[
+\Psi(u/K)=C_\rho+\log\frac{4u}{3K},
+\qquad
+C_\rho=\int_{1/4}^{3/4}\frac{\rho_+(z)}z\,dz.
+\]
+Consequently
+\[
+\boxed{\displaystyle
+I_K
+=M\left(C_\rho+\log\frac4{3K}\right)
++\int_A^B c(u)\log u\,du.
+}
+\tag{5.22}
+\]
+For the correction \(c(u)=(N-u)_+-\mathbb E[(X-u)_+]\), the remaining log moment is itself an elementary expectation:
+\[
+\int_A^B c(u)\log u\,du
+=L(N)-\mathbb E L(X),
+\qquad
+L(t)=\frac{t^2}{2}\log t-\frac{3t^2}{4}.
+\tag{5.23}
+\]
+Indeed \(L(t)=\int_0^t(t-u)\log u\,du\).
+
+Combining (5.18)--(5.23) gives a complete costed representation of the opposite null-axis sum:
+\[
+\boxed{\begin{aligned}
+\sum_{\ell\in\mathbb Z}\widehat{\mathscr B}(\ell)
+={}&\sum_{x\in E}\frac1x\int_A^B
+c(u)\rho_+\!\left(x-\frac{q_0u}{x}\right)\,du
++M(\mathcal H_K-\mathcal H_{L-1})\\
+&+M\left(C_\rho+\log\frac4{3K}\right)
++L(N)-\mathbb E L(X)
+-\frac{M}{2K}
++\sum_{r=1}^p\frac{B_{2r}M}{2rK^{2r}}
++O(N^{-B_0}).
+\end{aligned}}
+\tag{5.24}
+\]
+Thus this second null axis is also reduced to \(O(\log^2N)\) lower-edge slices, harmonic numbers, \(O(\log N)\) Bernoulli corrections, and one smooth one-dimensional expectation. The macroscopic transition is not summed pointwise; Euler--Maclaurin collapses it to its integral and explicit endpoint data.
+
+The remaining qualifications are computational rather than structural: the \(O(\log^2N)\) edge integrals and \(\mathbb E L(X)\) must be evaluated with the already-used Gevrey quadrature at the required bit precision, and the full finite-cell frontier must still sum these costs within the target budget. This closes the *formula* for the opposite null axis of the high boundary cone, not the non-null reciprocal-Weyl modes or the global \(4/15\) theorem.
+
+
+### 5.3 The log moment reduces to the first few moments of the bump
+
+Write \(X=N+HZ\), with \(|Z|\le1\) and \(\mathbb EZ=0\). Since
+\[
+L'(t)=t(\log t-1),\quad L''(t)=\log t,\quad
+L'''(t)=1/t,\quad L^{(4)}(t)=-1/t^2,
+\]
+Taylor's theorem on \([N-H,N+H]\), for \(H\le N/2\), gives
+\[
+\boxed{\displaystyle
+L(N)-\mathbb E L(X)
+=M\log N-\frac{H^3}{6N}\mathbb E Z^3
++O\!\left(\frac{H^4}{N^2}\right),
+}
+\tag{5.25}
+\]
+where \(M=-H^2\mathbb EZ^2/2\). The remainder can be bounded explicitly by
+\[
+\frac{H^4}{24(N-H)^2}.
+\]
+At \(H\asymp N^{2/5}\), this is \(O(N^{-2/5})\), already below unit absolute precision. If the bump law is symmetric, \(\mathbb EZ^3=0\), and the log moment is \(M\log N+O(N^{-2/5})\). Thus (5.24) needs only the second and third centered moments, not a separate numerical evaluation of a logarithmic expectation, at the precision relevant to integer rounding.
+
+### 5.4 The lower-edge slices have a polylogarithmic integration scale
+
+For \(x\in E\), the factor \(\rho_+(u/x)\) is one. In (5.15), make the affine substitution
+\[
+v=x-\frac{q_0u}{x},\qquad
+u=\frac{x(x-v)}{q_0},\qquad
+du=-\frac{x}{q_0}\,dv.
+\]
+This gives
+\[
+\boxed{\displaystyle
+\mathscr B(x)=\frac1{q_0}
+\int_{x-q_0B/x}^{x-q_0A/x}
+c\!\left(\frac{x(x-v)}{q_0}\right)\rho_+(v)\,dv.
+}
+\tag{5.26}
+\]
+The integration interval has length
+\[
+\frac{q_0(B-A)}x
+\ll \frac{q_0H}{\sqrt{q_0N}}
+=H\sqrt{\frac{q_0}{N}}
+\asymp \sqrt C\,(\log N)^2.
+\tag{5.27}
+\]
+The only nonsmooth point of \(c\) is its hinge at \(u=N\), corresponding to
+\[
+v_N(x)=x-\frac{q_0N}{x}.
+\]
+Split the integral at \(v_N(x)\) whenever that point lies in the interval. On each side, the hinge is affine and the expectation term has the Gevrey-two regularity inherited from \(f_X\). Since \(du/dv=x/q_0\asymp H/(\sqrt C\log^2N)\), the Gevrey scale in \(v\) is polylogarithmic. Hence each of the \(O(\log^2N)\) edge slices is a one-dimensional Gevrey quadrature problem on a polylogarithmic interval, rather than a length-\(H\) or length-\(N\) sum.
+
+Split additionally at \(v=1/4\), \(v=3/4\), and \(v_N(x)\). There are at most four nontrivial pieces. On the plateau pieces, rescale the whole interval to \([0,1]\); the \(u\)-range is \(O(H)\), so the composed expectation term has uniform Gevrey-two constants. On the cutoff-transition piece, the \(v\)-interval has fixed length \(1/2\), while the \(u\)-variation is only \(O(H/\log^2N)\), again giving uniform Gevrey-two constants. A standard Gevrey-two trapezoidal/Clenshaw--Curtis rule therefore needs \(O((\log N)^2)\) nodes per slice for error \(N^{-B_0}/|E|\), with constants depending on the fixed bump and \(B_0\). Since \(|E|=O(\log^2N)\), the total quadrature-node count is \(O(\log^4N)\) for this opposite-axis family.
+
+This is a structural quadrature reduction. To turn the node count into a bit-complexity theorem, one still needs explicit derivative constants for the chosen bump and a precision allocation across all edge slices.
+
+
+The preceding rescaling shows that this is polylogarithmic in a more concrete sense: split at the two fixed step endpoints and the transported hinge, then use \(O(\log^2N)\) Gevrey-two quadrature nodes on each of the at most four normalized pieces per \(x\). With \(O(\log^2N)\) values of \(x\), this gives \(O(\log^4N)\) quadrature nodes for the opposite-axis family, conditional only on the uniform derivative constants of the fixed bump.
+
 ---
 
 ## 6. Removing the Fresnel singularity by matching the mean
