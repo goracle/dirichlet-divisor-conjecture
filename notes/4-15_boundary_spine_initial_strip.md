@@ -917,3 +917,79 @@ For a smooth product weight \(h\), the same construction gives
 as a convolution of a Schwartz function with a tempered distribution. Away from zero product-frequency, the full-plane transform is given by the Fresnel kernel (12.5). If instead one extends the integration only over the full positive Farey cone and removes the finite rectangle window, the corresponding integral can be changed back by \((x,y)=U_F(m,n)\) to the positive-quadrant \(K_0\) transform (9.1), with the frequency pair transformed by \(U_F^{-T}\). The finite window is still an additional convolution/edge factor; it must not be replaced by the unwindowed Bessel integral.
 
 **What is now exact:** the node's integer rectangle, its positive-cone restriction, the polynomial/product weight, and its Poisson representation (14.4). The low-frequency component around \(\xi=0\) must still be isolated before inserting the \(1/|\xi|\) Fresnel factor; the high-frequency convolution and its finite-window edge tails still need a total cost bound. But the finite-cell identity itself no longer has an unspecified boundary convention.
+
+
+## 15. The \((F,g)\) dual mode has its Fresnel saddle exactly on the mediant diagonal
+
+This is the exact bridge between the Farey labels in the Poisson formula and the edge decomposition in §12.
+
+Let \(F\) have mediant
+\[
+(a_3,b_3)=(a_1+a_2,b_1+b_2),
+\]
+and take its positive-frequency mode with dilation \(g\):
+\[
+(j,\ell)=(g b_3,g a_3).
+\tag{15.1}
+\]
+In the canonical cone basis, the Fourier frequency is
+\[
+\nu=U_F^T(j,\ell)^T
+=g\binom{a_1b_3+b_1a_3}{a_2b_3+b_2a_3}
+=g\binom{2p+K}{K+2q}.
+\]
+But
+\[
+A_F^+=\begin{pmatrix}2p&K\\K&2q\end{pmatrix},
+\]
+so this is the exact identity
+\[
+\boxed{\nu=g A_F^+\binom11.}
+\tag{15.2}
+\]
+Consequently,
+\[
+\boxed{
+(Q_F^+)^*(\nu)
+=\frac12\nu^T(A_F^+)^{-1}\nu
+=g^2D(F).
+}
+\tag{15.3}
+\]
+This is the same \(g^2D(F)\) that labels the primal mediant ray.
+
+More explicitly, consider the full-plane Fresnel phase
+\[
+\Phi(m,n)=\xi Q_F^+(m,n)-\nu_1m-\nu_2n.
+\]
+Its stationary equation is
+\[
+\xi A_F^+\binom mn=\nu.
+\]
+Using (15.2), for \(\xi>0\) the unique stationary point is
+\[
+\boxed{\quad (m_*,n_*)=(g/\xi,g/\xi).\quad}
+\tag{15.4}
+\]
+It lies exactly on the diagonal \(m=n\), the common edge of the two child cones. At the saddle,
+\[
+\Phi(m_*,n_*)=-\frac{g^2D(F)}{\xi},
+\]
+which is exactly the Fresnel phase in (15.3). The Hessian is \(\xi A_F^+\), with determinant \(-\xi^2\) and signature zero, so the full-plane stationary factor is \(1/|\xi|\), with no extra signature phase.
+
+For \(\xi<0\), the stationary point is on the negative diagonal \(m=n<0\), outside the positive Farey cone. Thus the positive-cone saddle is the \(\xi>0\) contribution. In local coordinates tangent/normal to the diagonal, the tangential quadratic coefficient is
+\[
+\frac12(1,1)A_F^+(1,1)^T=D(F)>0.
+\]
+Completing the square in the tangential variable leaves an even one-dimensional quadratic phase in the normal variable. Therefore, when the amplitude is locally constant at the saddle, each one-sided child cone contributes one half of the full Fresnel stationary factor; the two halves add to the full mode.
+
+For the integer boundary \(B_s\), \(p=0,q=s-1,K=1\), \(a_3=s,b_3=1\), and
+\[
+(j,\ell)=(g,gs),\qquad
+\nu=g(1,2s-1)=gA_{B_s}^+(1,1).
+\]
+Its saddle is again \((m,n)=(g/\xi,g/\xi)\), on the same diagonal. There is no exceptional analytic formula for the zero-product spine.
+
+**This is the precise cellwise stationary identity sought earlier:** the dual frequency with Farey label \((F,g)\) has exactly the stationary point on the primal boundary ray \(m=n\) whose product is \(g^2D(F)\). The left/right child sectors split this saddle into endpoint halves, while the primal lattice assigns the diagonal ray to the parent \(F\).
+
+What remains is now sharply localized: prove the *finite-window* rational-cone Poisson formula for the clipped parallelogram (13.3)/(14.2), including the diagonal edge term, the outer cone edges, and the \(\xi=0\) component. The full-plane Fresnel calculation and the saddle location are exact; the finite-window edge transforms and their total operation/bit cost are not yet bounded.
