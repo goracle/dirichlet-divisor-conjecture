@@ -958,4 +958,123 @@ The useful new target is now sharper:
 
 > Prove that the high-\(m(F)\) Farey residual is represented by the *grouped* \(r=aq\) transform, with a cutoff or coefficient identity that lets the low-\(m(F)\) spine forest absorb the \(r\)-range where the second B-process would otherwise cost \(N^{1/3}\).
 
-In particular, one must not assert \(r=m(F)\). The Farey smaller-product \(m(F)\) and the stationary product \(r=aq\) are currently different objects. A map between them, or an exact weighted identity relating their sums, is still required.
+In particular, one must not assert \(r=m(F)\). Section 10.4 gives the correct reduced-rational map: the stationary pair \((a,q)\) determines a Farey node \(F\) and dilation \(g\), with \(r=g^2D(F)\), while \(m(F)\) is the smaller product of the two parent fractions. This is an indexing correspondence, not yet the required equality between the high-\(m(F)\) cell residual and the dual stationary sum.
+
+
+### 10.4 Reduction to a Farey node: the correct relation to the frontier
+
+Rename the positive Poisson stationary index in §10.1 as \(\ell\), to distinguish it from the Farey quantity \(q(F)\). A stationary mode is a pair
+\[
+(a,\ell)\in\mathbb Z_{>0}^2,\qquad
+t_{a,\ell}=\sqrt{\frac{aN}{\ell}}.
+\]
+Let
+\[
+g=\gcd(a,\ell),\qquad a=gb,\qquad \ell=gc,\qquad (b,c)=1.
+\]
+Then the stationary point is independent of the dilation:
+\[
+t_{a,\ell}=\sqrt{\frac{bN}{c}},
+\]
+while the phase and the weighted stationary amplitude become
+\[
+2\sqrt{aN\ell}=2g\sqrt{Nbc},
+\]
+and
+\[
+\frac1{a^2}\frac{(aN)^{3/4}}{\sqrt2\,\ell^{5/4}}
+=
+\frac{N^{3/4}}{\sqrt2}\,
+g^{-5/2}(bc)^{-5/4}.
+\tag{10.9}
+\]
+
+For every positive reduced nonintegral rational \(c/b\), the Stern--Brocot construction gives a unique adjacent Farey pair
+\[
+F=((a_1,b_1),(a_2,b_2))
+\]
+whose mediant is \(c/b\):
+\[
+c=a_1+a_2,\qquad b=b_1+b_2.
+\]
+The integer-boundary rationals \(c/b\in\mathbb Z\) are treated separately as root-boundary modes. For the nonintegral modes,
+\[
+\boxed{D(F)=(a_1+a_2)(b_1+b_2)=bc.}
+\tag{10.10}
+\]
+Consequently
+\[
+\boxed{a\ell=g^2D(F),}
+\tag{10.11}
+\]
+and the stationary main term is indexed by \((F,g)\):
+\[
+\boxed{
+\frac{N^{3/4}}{\sqrt2}\,
+D(F)^{-5/4}g^{-5/2}
+e\!\left(2g\sqrt{ND(F)}+\frac18\right)
+w\!\left(\frac{\sqrt{N b/c}}{X}\right).
+}
+\tag{10.12}
+\]
+The cutoff \(w\) depends on the reduced Farey slope \(c/b\), not on \(g\). Summing the leading stationary contributions over \(g\) therefore produces a polylogarithmic weight of order \(5/2\), with argument \(e(2\sqrt{ND(F)})\), before the remaining Farey-node sum is taken.
+
+This identifies the exact relation to the Sladkey tree. If \(p(F)=a_1b_1\) and \(q(F)=a_2b_2\), then
+\[
+D(F)=p(F)+q(F)+K(F).
+\]
+Writing \(m(F)=\min(p(F),q(F))\), we have
+\[
+K(F)=\sqrt{4p(F)q(F)+1}>2\sqrt{p(F)q(F)}\ge2m(F),
+\]
+and \(p(F)+q(F)\ge2m(F)\). Hence
+\[
+\boxed{D(F)>4m(F).}
+\tag{10.13}
+\]
+Thus the stationary rational modes are genuinely indexed by the same Farey nodes used by the recursion, and a high-\(m(F)\) condition forces the associated mediant height \(D(F)\), and every \(a\ell=g^2D(F)\), to be large. The relation is
+\[
+\boxed{m(F)\ \text{is the smaller parent height},\qquad
+a\ell=g^2D(F),\qquad D(F)>4m(F),}
+\]
+not \(a\ell=m(F)\).
+
+There is also a quantitative compatibility with the compact-bump Fourier multiplier. At the stationary point,
+\[
+\frac{Ha}{t_{a,\ell}}
+=H\sqrt{\frac{a\ell}{N}}
+=H\sqrt{\frac{g^2D(F)}N}
+=\sqrt{\frac{g^2D(F)}P},
+\qquad P=\frac{N}{H^2}.
+\tag{10.14}
+\]
+The smooth-density part of the exact correction transform carries the factor
+\[
+\widehat\rho\!\left(\sqrt{\frac{g^2D(F)}P}\right),
+\]
+whereas the algebraic kink carries factor \(-1\). Since \(\rho\) is uniformly Gevrey-two,
+\[
+|\widehat\rho(\xi)|\le C e^{-c\sqrt{|\xi|}}.
+\]
+If the low-side cutoff is enlarged to
+\[
+P_* = P(\log N)^4
+\]
+(up to a sufficiently large absolute constant), then for every node with \(m(F)>P_*\), (10.13)--(10.14) give
+\[
+\frac{g^2D(F)}P>4(\log N)^4,\qquad
+\left|\widehat\rho\!\left(\sqrt{\frac{g^2D(F)}P}\right)\right|
+\le C e^{-c'\log N}=O(N^{-B})
+\]
+for any prescribed fixed \(B\), after increasing the constant in \(P_*\). Thus, beyond this slightly enlarged frontier, the smooth-density multiplier is negligible and the stationary transform is asymptotically the algebraic-kink transform.
+
+The enlargement costs only a polylogarithmic factor on the low side:
+\[
+N^{1/6}\sqrt{P_*}\operatorname{polylog}N
+=N^{4/15+o(1)}.
+\]
+So the cutoff can be moved from \(P\) to \(P_*\) without changing the \(4/15\) exponent.
+
+**What is now established:** there is an exact combinatorial labeling of every nonintegral rational stationary mode by a unique Farey node \(F\) and dilation \(g\); its mediant height is \(D(F)\), and the compact-bump smooth multiplier is negligible on the high-\(m(F)\) side after a polylogarithmic enlargement of the frontier.
+
+**What is not yet established:** the uniform B-process remainder over all \(a,\ell\), the root-boundary modes, and—most importantly—the cellwise identity showing that the high-\(m(F)\) Farey residual of the original correction is exactly the sum of the \((F,g)\) stationary contributions plus the certified remainder. The node-label correspondence and the Gevrey cutoff calculation make that identity a much more concrete theorem to prove, but do not prove it by themselves.
