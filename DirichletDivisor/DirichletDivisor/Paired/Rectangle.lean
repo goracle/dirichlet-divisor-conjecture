@@ -155,7 +155,6 @@ theorem rectangle_sdiff_sum_eq_four
     · exact (Finset.disjoint_left.mp hBT) hzb hzt
   rw [hparts, Finset.sum_union hLRTB,
     Finset.sum_union hLRB, Finset.sum_union hLR]
-  simp [L, R, B, T]
 
 end Paired
 end DirichletDivisor
