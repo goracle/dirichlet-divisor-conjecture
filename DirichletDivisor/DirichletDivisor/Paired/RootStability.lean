@@ -88,7 +88,7 @@ theorem rootQm_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
   have hz : (((rootQm r (n0 + Δ) : ℤ) - (rootQm r n0 : ℤ) : ℤ) : ℝ) =
       ((rootQm r (n0 + Δ) : ℕ) : ℝ) - ((rootQm r n0 : ℕ) : ℝ) := by simp
   rw [hz]
-  linarith
+  linarith [hbound, hb]
 
 /-- `|ΔQ⁺| ≤ 12`. -/
 theorem rootQp_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
@@ -105,7 +105,18 @@ theorem rootQp_displacement (r n0 Δ : ℕ) (hr : 1 ≤ r) (hn0 : 1 ≤ n0)
     rootQ_plus_displacement r n0 (n0 + Δ) hr hn0 (Nat.le_add_right _ _) hX0 hX1
   have hb := rootDisp_term_le r n0 Δ hr hn0 hΔ
   have hΔe : ((n0 + Δ : ℕ) : ℝ) - n0 = Δ := by push_cast; ring
-  rw [hΔe] at h
+  have hbound :
+      |((rootQp r (n0 + Δ) : ℕ) : ℝ) -
+        ((rootQp r n0 : ℕ) : ℝ)| ≤
+        2 + (r : ℝ) * (Δ : ℝ) / Real.sqrt ((r : ℝ) * n0) := by
+    calc
+      |((rootQp r (n0 + Δ) : ℕ) : ℝ) -
+          ((rootQp r n0 : ℕ) : ℝ)| ≤
+        2 + (r : ℝ) *
+          (((n0 + Δ : ℕ) : ℝ) - n0) /
+            Real.sqrt ((r : ℝ) * n0) := h
+      _ = 2 + (r : ℝ) * (Δ : ℝ) /
+            Real.sqrt ((r : ℝ) * n0) := by rw [hΔe]
   apply int_abs_le_twelve
   have hz : (((rootQp r (n0 + Δ) : ℤ) - (rootQp r n0 : ℤ) : ℤ) : ℝ) =
       ((rootQp r (n0 + Δ) : ℕ) : ℝ) - ((rootQp r n0 : ℕ) : ℝ) := by simp
