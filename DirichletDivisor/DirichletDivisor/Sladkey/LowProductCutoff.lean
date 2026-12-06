@@ -145,5 +145,86 @@ theorem step_branch_cutoff_children
     exact Or.inr ⟨hqp, by simpa only [hR] using hRlow,
       by simpa only [hL] using hLhigh⟩
 
+
+/--
+At every Farey node, exactly one child preserves the smaller product.
+The other child's smaller product is the larger product of the parent.
+This is the local combinatorial split into a maximal smaller-product
+spine and the head of the next spine.
+-/
+theorem Farey.m_children_partition (F : Farey) :
+    (F.p ≤ F.q ∧ F.leftChild.m = F.m ∧ F.rightChild.m = F.M) ∨
+      (F.q < F.p ∧ F.rightChild.m = F.m ∧ F.leftChild.m = F.M) := by
+  by_cases hpq : F.p ≤ F.q
+  · have hM : F.M = F.q := by
+      simp [M, max_eq_right hpq]
+    exact Or.inl ⟨hpq, F.leftChild_m hpq, by
+      rw [F.rightChild_m_eq_q, hM]⟩
+  · have hqp : F.q ≤ F.p := by omega
+    have hM : F.M = F.p := by
+      simp [M, max_eq_left hqp]
+    exact Or.inr ⟨by omega, F.rightChild_m hqp, by
+      rw [F.leftChild_m_eq_p, hM]⟩
+
+/--
+The slot in spineIdx is the direction of the smaller-product child.
+After taking either child, that direction becomes the preserving direction
+at the child.
+-/
+theorem spineIdx_child_slot (F : Farey) (b : Bool) :
+    (spineIdx (F.child b)).2 = b := by
+  cases b with
+  | false =>
+      have hp : F.leftChild.p ≤ F.leftChild.q := by
+        rw [Farey.leftChild_p, Farey.leftChild_q]
+        exact F.p_lt_D.le
+      simp [Farey.child, spineIdx, hp]
+  | true =>
+      have hq : ¬ F.rightChild.p ≤ F.rightChild.q := by
+        rw [Farey.rightChild_p, Farey.rightChild_q]
+        exact not_le.mpr F.q_lt_D
+      simp [Farey.child, spineIdx, hq]
+
+/--
+At every nonempty walk endpoint, the spine slot records the last edge
+direction. Equivalently, the edge direction just taken is the unique
+smaller-product-preserving direction at the new node.
+-/
+theorem spineIdx_walk_last :
+    ∀ (F : Farey) (l : List Bool) (b : Bool),
+      l.getLast? = some b → (spineIdx (F.walk l)).2 = b := by
+  intro F l
+  induction l generalizing F with
+  | nil =>
+      intro b h
+      simp at h
+  | cons a l ih =>
+      intro b h
+      cases l with
+      | nil =>
+          simp at h
+          subst b
+          simpa [Farey.walk_cons] using (spineIdx_child_slot F a)
+      | cons c rest =>
+          rw [Farey.walk_cons]
+          exact ih (F.child a) b (by simpa using h)
+
+/--
+The actual recursion children inherit the same smaller-product partition
+as their Farey pairs: one child continues the current spine, the other
+starts a new spine at the parent's larger product.
+-/
+theorem step_branch_smallProduct_partition
+    (n C : ℕ) (N L R : Node) (w : ℕ)
+    (hstep : step n C N = .branch w L R) :
+    (N.F.p ≤ N.F.q ∧ L.F.m = N.F.m ∧ R.F.m = N.F.M) ∨
+      (N.F.q < N.F.p ∧ R.F.m = N.F.m ∧ L.F.m = N.F.M) := by
+  obtain ⟨hL, hR⟩ := step_branch_F n C N L R w hstep
+  rcases N.F.m_children_partition with h | h
+  · rcases h with ⟨hpq, hmL, hMR⟩
+    exact Or.inl ⟨hpq, by rw [hL]; exact hmL, by rw [hR]; exact hMR⟩
+  · rcases h with ⟨hqp, hmR, hML⟩
+    exact Or.inr ⟨hqp, by rw [hR]; exact hmR, by rw [hL]; exact hML⟩
+
 end Sladkey
 end DirichletDivisor
