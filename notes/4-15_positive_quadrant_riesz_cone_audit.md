@@ -5247,3 +5247,108 @@ stationary self-duality calculation only. Its claim that adding the
 original hyperbola square diagonal restores the full (	au(R))
 coefficient is conditional on this boundary match. This is a genuine
 gap in the stationary ledger, not a proof that the formula is false.
+
+
+## 46. Exact first-Poisson endpoint correction cancels the hyperbola square diagonal
+
+The square-diagonal ledger in §§40–41 must be interpreted together with
+the half-line Poisson endpoint. This gives an exact cancellation before
+any stationary-phase approximation.
+
+For a fixed divisor (d), define
+[
+f_d(x)=x^{-5/4}W(dx)
+e\!\left(-2\sqrt{Ndx}-\frac18\right).
+]
+The strict hyperbola part is
+[
+S_{\rm off}=
+2N^{3/4}\sum_d d^{-5/4}
+\sum_{m=d+1}^{\infty}f_d(m).
+]
+For a compactly supported smooth (f_d) on ([d,\infty)), the
+half-line Poisson formula, with the endpoint excluded from the integer
+sum, is
+[
+\boxed{
+\sum_{m=d+1}^{\infty}f_d(m)
+=
+\sum_{q\in\mathbb Z}
+\int_d^{\infty}f_d(x)e\!\left(q(x-d)\right)dx
+-\frac12 f_d(d).
+}
+\tag{46.1}
+]
+The integer shift (d) contributes no phase because (q,d\in\mathbb Z).
+
+The endpoint term in (S_{\rm off}) is therefore
+[
+\begin{aligned}
+-2N^{3/4}\sum_d d^{-5/4}\frac12 f_d(d)
+&=-N^{3/4}\sum_d d^{-5/2}
+W(d^2)e\!\left(-2d\sqrt N-\frac18\right)\\
+&=-S_{\rm sq},
+end{aligned}
+\tag{46.2}
+]
+where (S_{\rm sq}) is exactly the explicit square diagonal in the
+hyperbola identity
+[
+S_W=S_{\rm off}+S_{\rm sq}.
+]
+Consequently
+[
+\boxed{
+S_W=
+2N^{3/4}\sum_d d^{-5/4}
+\sum_{q\in\mathbb Z}
+\int_d^{\infty}
+f_d(x)e\!\left(q(x-d)\right)dx,
+}
+\tag{46.3}
+]
+with no separate square-diagonal term left after the exact first
+Poisson formula is used.
+
+This is independent of whether (N) is a square. It is simply the
+endpoint convention for the strict inequality (m>d). The positive
+dual frequency whose phase is (-2\sqrt{Ndx}+qx) has saddle
+(x_*=Nd/q^2); it lies strictly inside the half-line when
+(q<\sqrt N), at the endpoint when (q=\sqrt N), and outside when
+(q>\sqrt N). Even for (q<\sqrt N), a uniform full-saddle
+approximation requires a separation from (x=d); the near-boundary
+range must be treated by an incomplete stationary profile.
+
+### Consequence for §41
+
+Section 41's off-diagonal count (b<n) gives the coefficient
+(	au(R)-\mathbf1_{R\text{ square}}). It then adds the original
+hyperbola square diagonal (S_{\rm sq}) to restore (	au(R)).
+But §46.2 shows that this explicit square diagonal has already been
+canceled by the (-f_d(d)/2) endpoint term when the first Poisson
+transform is written exactly.
+
+Meanwhile the second-transform diagonal (b=n) has saddle at
+(x=\sqrt N), within (O(1)) of its cutoff and with Gaussian width
+(\gg1), as shown in §45. Its half-saddle is at exactly the scale of
+(S_{\rm sq}). Thus the consistent candidate bookkeeping is that the
+second-transform (b=n) boundary may supply the missing square
+multiplicity after the first-transform (S_{\rm sq}) cancellation.
+This is a candidate interpretation, not yet a proved equality: the
+first-transform near-(q=\sqrt N) Fresnel family and the second-transform
+(b=n) cutoff profile must be compared with the same smooth cutoff and
+Fourier convention.
+
+**Corrected status.** The stationary interior of §41 is still a valid
+self-duality calculation for (b<n). The statement that the separate
+(S_{\rm sq}) term restores the full divisor coefficient is withdrawn
+unless the endpoint convention is changed consistently throughout.
+The exact next lemma is a two-stage boundary matching theorem:
+[
+\text{first half-line endpoint/Fresnel profile}
+\quad\longleftrightarrow\quad
+\text{second-transform }b=n\text{ cutoff profile}.
+]
+This is a finite, structured family, with (O(\sqrt{M_0})) square
+indices. It is a much more sharply posed task than a generic new
+reciprocal-cone transform.
