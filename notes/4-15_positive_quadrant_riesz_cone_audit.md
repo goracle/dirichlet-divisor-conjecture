@@ -1921,3 +1921,115 @@ This makes the “sum over \(d\) / sum over \(b\) before evaluating” step in S
 4. integrate the remaining polynomial-exponential moments on the \(s\) spline pieces.
 
 The algebraic endpoint reduction is therefore closed at every fixed integration-by-parts order. The remaining implementation obligation is a certified interval evaluator for the finite list of digamma, polygamma, Hurwitz-zeta, and polynomial-exponential values, with a precision ledger uniform in the diagonal choice \(s(N)\). The existence of the closed formulas does not itself prove that bit-cost.
+
+
+## 21. Certified polylogarithmic evaluation of the endpoint special functions
+
+The finite endpoint formulas in §20 require only digamma values and Hurwitz zeta values
+\[
+\psi(z),\qquad \zeta(j,z),\quad j\ge2,
+\]
+at positive rational arguments \(z\ge1\) of \(O(\log N)\) bit length. These admit a uniform certified interval algorithm with polylogarithmic bit complexity.
+
+Fix a desired absolute error \(N^{-B}\), where \(B>0\) is fixed. Choose
+\[
+L_0=\lceil C_B\log N\rceil,\qquad
+p=\lceil c_B\log N\rceil,
+\]
+with \(C_B\) sufficiently large compared with \(c_B\), as specified below.
+
+### 21.1 Hurwitz zeta
+
+Use the exact shift identity
+\[
+\zeta(j,z)=\sum_{n=0}^{L_0-1}(z+n)^{-j}
++\zeta(j,z+L_0).
+\]
+For \(w=z+L_0\), Euler–Maclaurin gives
+\[
+\begin{aligned}
+\zeta(j,w)
+={}&\frac{w^{1-j}}{j-1}+\frac12w^{-j}\\
+&+\sum_{\ell=1}^{p}
+\frac{B_{2\ell}}{(2\ell)!}
+(j)_{2\ell-1}w^{-j-2\ell+1}
++R_{p,j}(w),
+\end{aligned}
+\tag{21.1}
+\]
+where \((j)_k=j(j+1)\cdots(j+k-1)\), and the periodic-Bernoulli remainder satisfies
+\[
+\boxed{
+|R_{p,j}(w)|
+\le
+\frac{2\zeta(2p)}{(2\pi)^{2p}}
+\frac{(j)_{2p}}{j+2p-1}
+w^{-j-2p+1}.
+}
+\tag{21.2}
+\]
+For fixed \(j\), Stirling's inequality shows that the right side is at most
+\[
+\left(\frac{C p}{w}\right)^{2p}
+\]
+for an absolute \(C\), once \(p\ge2\). Since \(w\ge L_0\), choose \(C_B/c_B\) sufficiently large so that
+\[
+(Cp/L_0)^{2p}\le N^{-B-3}.
+\]
+The finite shift sum has \(O(\log N)\) terms.
+
+### 21.2 Digamma
+
+The shift identity is
+\[
+\psi(z)=\psi(z+L_0)-\sum_{n=0}^{L_0-1}\frac1{z+n}.
+\]
+For \(w=z+L_0\), use
+\[
+\psi(w)=\log w-\frac1{2w}
+-\sum_{\ell=1}^{p}
+\frac{B_{2\ell}}{2\ell\,w^{2\ell}}
++\mathcal R_p(w).
+\]
+For positive \(w\), the Euler–Maclaurin remainder obeys
+\[
+|\mathcal R_p(w)|
+\le
+\frac{|B_{2p+2}|}{(2p+2)w^{2p+2}}
+\le
+\left(\frac{Cp}{w}\right)^{2p+2}.
+\tag{21.3}
+\]
+The same choice of \(L_0,p\), with a larger absolute \(C_B/c_B\) if necessary, makes this at most \(N^{-B-3}\).
+
+### 21.3 Bit complexity and interval certification
+
+The shifted arguments are rational with \(O(\log N)\)-bit numerator and denominator. The finite shift sums in §21.1–21.2 have \(O(\log N)\) rational terms. The Bernoulli coefficients through order \(2p=O(\log N)\) have \(O(p\log p)\) bits, and the rational powers of \(w^{-1}\) have polynomial-in-\(\log N\) bit length.
+
+The only transcendental in these expressions is \(\log w\). Reduce \(w=2^k u\), \(1\le u<2\), and use
+\[
+\log u=2\sum_{n=0}^{J-1}
+\frac{v^{2n+1}}{2n+1}+\mathcal E_J,
+\qquad
+v=\frac{u-1}{u+1},\quad |v|\le\frac13,
+\]
+with
+\[
+|\mathcal E_J|
+\le
+\frac{2|v|^{2J+1}}{(2J+1)(1-v^2)}.
+\]
+The same series with \(u=2\) gives \(\log2\), and
+\(\log w=k\log2+\log u\). Taking \(J=O(\log N)\) gives a rational interval of width \(N^{-B-2}\).
+
+All additions, multiplications, divisions, and powers can be performed with outward-rounded dyadic intervals at \(P=O(\log N)\) bits plus \(O(\log\log N)\) guard bits per accumulated operation; if the endpoint Taylor coefficients are subsequently multiplied by a polynomial-sized prefactor, increase the working precision by the corresponding fixed multiple of \(\log N\). The total number of arithmetic operations is \(O((\log N)^2)\), and the bit lengths remain \((\log N)^{O(1)}\).
+
+Therefore, for every fixed \(B\) and fixed maximum order \(J_0\), all values
+\[
+\psi(z),\qquad \zeta(j,z),\quad 2\le j\le J_0,
+\]
+at positive rational \(z\ge1\) of \(O(\log N)\) bits can be enclosed to absolute error \(N^{-B}\) in \((\log N)^{O(1)}\) bit operations.
+
+### 21.4 Scope and remaining special functions
+
+This closes the special-function subroutine needed for the *finite endpoint denominator sums* in §§9, 12, 15, and 20. It does not yet certify the incomplete Fresnel integrals in the moving-saddle band, the incomplete-gamma values arising in the radial polynomial-exponential integrals, or the interval errors in the restricted Li table. Those should be treated with separate uniform routines rather than folded into this claim.
