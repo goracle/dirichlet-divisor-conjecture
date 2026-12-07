@@ -6849,166 +6849,25 @@ and (54.4) give
 \]
 So the infinite \(k\)-sum has an exact closed form; no truncation of that Fourier series is necessary.
 
-### 54.3 Why this is the relevant matching, and its limit
+### 54.3 What the same-cutoff identity does and does not match
 
 The reciprocal-cone complete-saddle calculation returns
 \[
 \mathcal R_A(T-1)
 \]
-with \(A\) determined by its reciprocal cutoff (in §26, \(A\asymp\sqrt{N/M}\)). Identity (54.8) holds for **every** \(A\), not only for a root-half cutoff. Therefore we can set \(A\) equal to that exact returned cutoff and match the complementary local term to
+with \(A\) determined by its reciprocal cutoff (in §26, \(A\asymp\sqrt{N/M}\)). Identity (54.8) holds for **every** \(A\), so it can be specialized to that exact integer cutoff and gives an algebraic conversion between the partial Riesz block and the same-cutoff local spline correction.
+
+The conversion is useful, but its sign must be respected. The identity (54.8) concerns
+\(\mathcal R_A+\mathcal Q_A\). The target spline identity is
 \[
-\mathcal Q_A(T)
-=\sum_{v<sh}\Phi_{s,h}(-v)\,
-  \#\{x\leq A:x\mid T+v\}.
+R_1(T-1)=\sum_{x,y\ge1}\Phi_{s,h}(T-xy)-\mathcal Q_\infty(T),
 \]
-This is the precise overlap that was missing from the earlier scale-only comparison.
+so (54.8) alone does **not** prove that the end-to-end algorithm contains
+\(\mathcal R_A+\mathcal Q_A\) with those signs. It does not establish an automatic cancellation in the target. The exact same-sign Bernoulli overlap that is established is recorded separately in §54.4.
 
-There is a genuine joint-evaluation opportunity: whenever the reciprocal-cone analysis and the local recursion would separately produce \(\mathcal R_A\) and \(\mathcal Q_A\), replace the pair by the single filtered expression on the right of (54.8). Equivalently, one can regard (54.9) as a high-order Bernoulli evaluator for their sum. This avoids charging the returned partial Riesz block a second time if the filtered column sum is already part of the smoothed positive-quadrant calculation.
+Nor does (54.8) by itself prove a faster algorithm: (54.9) still has an \(x\leq A\) sum, and the same-cutoff divisor prefix in (54.2) needs a shared evaluator or the existing polynomial-weight/Farey machinery. The remaining columns \(x>A\) of the full local correction are not represented by \(\mathcal Q_A\); they must remain assigned to the complementary cone/central region.
 
-This is **not** a cancellation of \(\mathcal R_A\) against \(\mathcal Q_A\) alone. Their sum is generally nonzero and equals an explicit polynomial/harmonic term plus \(\mathcal S_{\Phi,A}\). Nor does (54.8) by itself prove a faster algorithm: (54.9) still has an \(x\leq A\) sum, and the same-cutoff divisor prefix in (54.2) needs a shared evaluator or the existing polynomial-weight/Farey machinery. The remaining columns \(x>A\) of the full local correction are not represented by \(\mathcal Q_A\); they must remain assigned to the complementary cone/central region.
-
-The important correction to the previous audit is therefore:
-- the point-kink reciprocal tail's partial Riesz block is exactly paired with a partial piece of the higher-order transition correction at the **same integer cutoff**;
-- their sum has an exact order-\((s+1)\) Bernoulli representation with \(s+1\)-st order Fourier decay;
-- the next algorithmic target is to evaluate (54.8) jointly on the existing Farey/polynomial-moment traversal, rather than evaluating the partial Riesz prefix and local divisor correction independently.
-
-This identity supplies the algebraic interface; it does not yet close the mode-count, branch-count, or certified bit-cost ledger.
-
-
-## 55. Piecewise-polynomial bands and the actual order/cutoff tradeoff
-
-The exact identity (54.8) suggests an implementation that is particularly compatible with the repository's generic paired top loop. The local correction is not a generic smooth function: it is a sum over only \(s\) product bands, with an exact polynomial of degree \(s\) on each band.
-
-### 55.1 Exact polynomial on each transition band
-
-Write \(v=xy-T\). For integers \(j=0,\ldots,s-1\), on the half-open band
-\[
-jh<v\leq(j+1)h
-\]
-only the terms \(\ell\geq j+1\) in \(\Phi_{s,h}(-v)\) are nonzero. Therefore
-\[
-\boxed{\displaystyle
-P_j(v):=\Phi_{s,h}(-v)
-=\frac{h^{1-s}}{s!}
-  \sum_{\ell=j+1}^{s}c_\ell(\ell h-v)^s,
-\qquad jh<v\leq(j+1)h.
-}
-\tag{55.1}
-\]
-Each \(P_j\) is a rational polynomial of degree at most \(s\). The endpoint convention is exact: adjacent polynomials agree at their shared knot, and \(P_{s-1}(sh)=0\). Hence
-\[
-\boxed{\displaystyle
-\mathcal Q_A(T)=
-\sum_{j=0}^{s-1}
-\ \sum_{\substack{x\leq A,\ y\geq1\\
-T+jh<xy\leq T+(j+1)h}}
-P_j(xy-T).
-}
-\tag{55.2}
-\]
-This is an exact disjoint decomposition into \(s\) weighted hyperbola bands. It avoids factoring the \(sh-1\) integers \(T+v\) individually.
-
-For a fixed column \(x\), the inner \(y\)-range in band \(j\) is explicitly
-\[
-\left\lfloor\frac{T+jh}{x}\right\rfloor+1
-\ \leq y\leq\
-\left\lfloor\frac{T+(j+1)h}{x}\right\rfloor.
-\tag{55.3}
-\]
-Because \(P_j(xy-T)\) is polynomial in \(y\) of degree at most \(s\), its sum over (55.3), intersected with any existing tangent-strip interval, is evaluated exactly by Faulhaber moments through degree \(s\).
-
-This is the natural division of labor:
-- the generic paired top loop in GenericTopLoop.lean already states the tangent-band telescoping identities with an opaque \(F:\mathbb Z\to R\), so the geometric partition does not need the weight to be affine;
-- the polynomial-weight extension supplies exact polynomial moments on isolated polygons and columns;
-- for the spline correction, use (55.1)–(55.3) at the product-band endpoints.
-
-The remaining formal interface is to combine the node's tangent interval with the two quotient endpoints in (55.3), and to show the resulting band pieces are disjoint and exhaustive at all floor boundaries. The arbitrary-\(F\) telescope alone does not supply this polynomial-moment implementation.
-
-### 55.2 The high-frequency filter and its cutoff
-
-From (54.4) and \(\sum_j|c_j|\leq(s+1)2^{s-1}\),
-\[
-|\widehat\Phi_{s,h}(\xi)|
-\leq \frac{s+1}{4\pi^{s+1}}h^2(h|\xi|)^{-s-1}.
-\]
-Relative to the ramp transform \(\widehat r(\xi)=-1/(4\pi^2\xi^2)\), the multiplier obeys
-\[
-\boxed{\displaystyle
-\left|\frac{\widehat\Phi_{s,h}(\xi)}
-{\widehat r(\xi)}\right|
-\leq(s+1)(\pi h|\xi|)^{-(s-1)}.
-}
-\tag{55.4}
-\]
-At the order-two divisor-Voronoi saddle, \(|\xi|\asymp\sqrt{m/N}\). Multiplying the first-Riesz envelope
-\(N^{3/4}d(m)m^{-5/4}\) by (55.4), and using
-\(d(m)\ll_\epsilon m^\epsilon\), gives for \(s\geq3\)
-\[
-\boxed{\displaystyle
-E_{\rm tail}(M)
-\ll_\epsilon
-(s+1)N^{3/4}M^{-1/4+\epsilon}
-\left(\pi h\sqrt{\frac MN}\right)^{-(s-1)}.
-}
-\tag{55.5}
-\]
-This is the leading-symbol tail only; the separate Bessel-symbol and radial-transform remainders still need their own uniform bounds.
-
-A useful diagonal choice is any \(s=s(N)\to\infty\) with
-\(s\log s=o(\log N)\), for example
-\[
-s(N)=\left\lfloor\sqrt{\log\log N}\right\rfloor
-\]
-once it is at least \(3\). Given any fixed target precision \(N^{-B}\), take
-\[
-M=\frac{N}{h^2}\,N^{2C/(s-1)}
-\tag{55.6}
-\]
-with \(C\) a sufficiently large constant depending on \(B\). Then
-\[
-h\sqrt{M/N}=N^{C/(s-1)}
-\]
-and (55.5) is \(O(N^{-B})\), after choosing \(C\) to dominate the polynomial prefactor. Since \(s\to\infty\), the extra factor \(N^{2C/(s-1)}\) is \(N^{o(1)}\). Thus the effective cutoff remains
-\[
-M=N^{1+o(1)}/h^2
-\]
-at the exponent level, while the filter has enough order for any prescribed fixed absolute precision. The coefficient and derivative constants from §1 are \(N^{o(1)}\) for this diagonal order.
-
-### 55.3 Matching the reciprocal cutoff and the local frontier
-
-The reciprocal complete-saddle return has \(A\asymp\sqrt{N/M}\). With (55.6),
-\[
-A=h\,N^{-C/(s-1)}=hN^{o(1)}.
-\]
-So the same cutoff \(A\) occurs in both sides of (54.8): it is the returned partial Riesz prefix and the column-restricted local spline correction.
-
-If the transition support is \(W=sh\), the frontier scale indicated by the filtered spectrum is
-\[
-P\asymp M\asymp N/h^2
-\]
-up to \(N^{o(1)}\), not \(N/W^2\). The conditional prefix-antichain estimate in proof-ledger §7.3 therefore gives
-\[
-T_{\rm fallback}
-\ll N^{1/6}\sqrt P\,N^{o(1)}
-=N^{2/3}/h\cdot N^{o(1)}.
-\tag{55.7}
-\]
-The geometric root-pair stability currently available is for a transition window of size at most \(N^{2/5+o(1)}\). Taking
-\[
-W=sh=N^{2/5+o(1)}
-\quad\Longleftrightarrow\quad
-h=N^{2/5+o(1)}
-\]
-makes (55.7) \(N^{4/15+o(1)}\). The finite cubic high-cone table through \(M=N^{1/5+o(1)}\) costs only
-\[
-N^{1/35}M^{5/7}=N^{6/35+o(1)}.
-\]
-Thus the spline filter and exact polynomial local weights are compatible with the existing \(4/15\) frontier scale.
-
-Within this particular frontier estimate and the currently proved \(W\leq N^{2/5+o(1)}\) geometric envelope, increasing the Riesz/spline order does **not** lower the power exponent below \(4/15\): \(s=N^{o(1)}\) changes \(W/h\), the mode cutoff, and the polynomial degree only by subpower factors. To improve the exponent, one needs either a larger admissible transition window with a new paired-geometry theorem, or a local-correction evaluator whose cost is better than (55.7).
-
-This is not a no-go theorem for higher Riesz means. It isolates the exact bottleneck: higher order supplies an arbitrarily strong algebraic spectral filter and an exactly polynomial correction, but the present local-frontier geometry still charges essentially \(N^{2/3}/h\).
-
+Thus the result is an exact same-cutoff algebraic interface, not yet a global cancellation or complexity theorem. The next algorithmic target is to prove the cellwise sign/multiplicity identity linking this partial-column formula to the high-\(m(F)\) residual in the paired Farey traversal.
 
 ### 54.4 Signed identification with the returned reciprocal block
 
