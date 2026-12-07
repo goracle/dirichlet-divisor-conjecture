@@ -604,3 +604,14 @@ Taylor expansion in the scaled parameter has worst aggregate remainder
 polynomial-exponential interval evaluation. This closes the algebraic
 endpoint aggregation at the operation-count level; it does not close the
 global high-cone Li table or reciprocal-cone problem.
+
+
+**Coupled reciprocal-cone transform (2026-12-07).** Section 30 of the cone
+audit computes the full two-dimensional stationary map for the complementary
+reciprocal cone. For dual variables \(u<0<v\), the saddle is
+\(k=N/v,\ j=-uN/v^2\); after \(h=-u\), the transformed kernel is again
+\(v h^{-2}e(-Nh/v)\). Its support is
+\(N/K_q<v<N/K_0,\ h>v/K_0\), and the map is an involution on the denominator
+interval. Therefore a coupled interior stationary transform does not shorten
+the reciprocal cone either. Nonstationary dual modes and all boundary terms
+remain essential; the next gain must be arithmetic or cancellation-based.
