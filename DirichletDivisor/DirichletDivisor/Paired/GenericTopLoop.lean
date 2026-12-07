@@ -220,7 +220,7 @@ theorem weightedTopNodeHyperbolaBandNat_sum_eq_piecewiseLowerG
   · have hcx : c2 + x ≤ c5 := by omega
     have hNewBound : (a2 + 1) * x ≤ c5 := by
       calc
-        (a2 + 1) * x = a2 * x + x := by first | abel | ring
+        (a2 + 1) * x = a2 * x + x := by rw [Nat.add_mul, Nat.one_mul]
         _ ≤ c2 + x := Nat.add_le_add_right hOldBound x
         _ ≤ c5 := hcx
     have hLowerCast :
@@ -373,16 +373,16 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3SuffixG
       ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
         (F ((x : ℤ) * (y : ℤ))) := by
   classical
-  let wt : ℕ → ℕ → ℤ := fun x y =>
+  let wt : ℕ → ℕ → R := fun x y =>
     F ((x : ℤ) * (y : ℤ))
-  let stripCol : ℕ → ℤ := fun x =>
+  let stripCol : ℕ → R := fun x =>
     ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
       (c2 - a2 * x + (c5 - c2 - x)), wt x y
-  let bandCol : ℕ → ℤ := fun x =>
+  let bandCol : ℕ → R := fun x =>
     ∑ y ∈ Finset.Icc
       ((if x < c5 - c2 then c5 - (a2 + 1) * x
         else c2 - a2 * x) + 1) (n / x), wt x y
-  let oldCol : ℕ → ℤ := fun x =>
+  let oldCol : ℕ → R := fun x =>
     ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x), wt x y
 
   have hdpos : 0 < c5 - c2 := by omega
@@ -411,11 +411,7 @@ theorem weightedTopSecondStrip_add_nodeBand_eq_oldS3SuffixG
       rw [hend, hstart] at hconcat
       exact hconcat.symm
     · have hcrossEq : c5 - c2 = x5 + 1 := by omega
-      have hlast : c5 - c2 - 1 = x5 := by omega
-      have hempty : Finset.Icc (x5 + 1) x5 = ∅ := by
-        ext x
-        simp
-      simp [hcrossEq, hlast, hempty]
+      simp [hcrossEq]
 
   have hBand :
       Finset.sum
@@ -515,14 +511,14 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3PrefixG
       ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
         (F ((x : ℤ) * (y : ℤ))) := by
   classical
-  let wt : ℕ → ℕ → ℤ := fun x y =>
+  let wt : ℕ → ℕ → R := fun x y =>
     F ((x : ℤ) * (y : ℤ))
-  let oldCol : ℕ → ℤ := fun x =>
+  let oldCol : ℕ → R := fun x =>
     ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x), wt x y
-  let stripCol : ℕ → ℤ := fun x =>
+  let stripCol : ℕ → R := fun x =>
     ∑ y ∈ Finset.Icc (c2 - a2 * x + 1)
       (c2 - a2 * x + (c4 - c2 - x)), wt x y
-  let newCol : ℕ → ℤ := fun x =>
+  let newCol : ℕ → R := fun x =>
     ∑ y ∈ Finset.Icc ((a2 + 1) * (x4 - x) + y4 + 1)
       (n / x), wt x y
 
@@ -569,7 +565,7 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3PrefixG
     have hxhi : x ≤ x4 := (Finset.mem_Icc.mp hx).2
     have hax : a2 * x ≤ c2 := hOldBound x hx
     have hxGap : c2 + x ≤ c4 := by omega
-    have hmul : (a2 + 1) * x = a2 * x + x := by first | abel | ring
+    have hmul : (a2 + 1) * x = a2 * x + x := by rw [Nat.add_mul, Nat.one_mul]
     rw [hmul]
     omega
 
@@ -624,7 +620,8 @@ theorem weightedTopFirstStrip_add_newS3_eq_oldS3PrefixG
       have hc2add' : c2 + x4 = (a2 + 1) * x4 + y4 := by
         rw [hC4form] at hc2add
         exact hc2add
-      have hmul : (a2 + 1) * x4 = a2 * x4 + x4 := by first | abel | ring
+      have hmul : (a2 + 1) * x4 = a2 * x4 + x4 := by
+        rw [Nat.add_mul, Nat.one_mul]
       rw [hmul] at hc2add'
       have hc2 : c2 - a2 * x4 = y4 := by omega
       have hstrip : stripCol x = 0 := by
@@ -697,9 +694,9 @@ theorem weightedTopLocalS3TelescopeG
       ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x),
         (F ((x : ℤ) * (y : ℤ))) := by
   classical
-  let wt : ℕ → ℕ → ℤ := fun x y =>
+  let wt : ℕ → ℕ → R := fun x y =>
     F ((x : ℤ) * (y : ℤ))
-  let oldCol : ℕ → ℤ := fun x =>
+  let oldCol : ℕ → R := fun x =>
     ∑ y ∈ Finset.Icc (c2 - a2 * x + 1) (n / x), wt x y
   have hFirst := weightedTopFirstStrip_add_newS3_eq_oldS3PrefixG F
     n xMin x2 x4 a2 y2 y4 c2 c4
