@@ -615,3 +615,13 @@ reciprocal cone. For dual variables \(u<0<v\), the saddle is
 interval. Therefore a coupled interior stationary transform does not shorten
 the reciprocal cone either. Nonstationary dual modes and all boundary terms
 remain essential; the next gain must be arithmetic or cancellation-based.
+
+
+**GCD/Möbius audit (2026-12-07).** Section 31 of the cone audit checks the
+other obvious arithmetic compression of the complementary reciprocal cone.
+After writing \(j=ga,k=gb\) and applying Möbius inversion, the harmonic
+dilation sum collapses by \(\sum_{d\mid n}\mu(d)=1_{n=1}\), leaving the
+original reciprocal cone exactly. Thus neither the coupled two-dimensional
+stationary map (§30) nor this gcd/Möbius reindexing shortens the interior
+region. Both point to the same requirement: exploit endpoint terms or a
+cancellation with a separate smoothing component.
