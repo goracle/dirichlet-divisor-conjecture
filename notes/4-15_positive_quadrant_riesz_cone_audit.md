@@ -4392,7 +4392,8 @@ omega_A(t)=1quad(1le tle A),qquad
 operatorname{supp}omega_Asubset[1/2,A+1/2].
 ]
 The target parameters have (x_+=N+O(H)), (H=N^{2/5+o(1)}), and
-(A=lfloorsqrt{x_+}floor), so
+(A=lfloorsqrt{x_+}
+floor), so
 [
 A=sqrt N+O(1).
 ]
@@ -4408,8 +4409,10 @@ t_F=bsqrt{N/D}gesqrt{N/M},
 while
 [
 sqrt N-t_F
-=sqrt Nleft(1-sqrt{b/c}ight)
-ge sqrt Nleft(1-sqrt{b/(b+1)}ight)
+=sqrt Nleft(1-sqrt{b/c}
+ight)
+ge sqrt Nleft(1-sqrt{b/(b+1)}
+ight)
 ggrac{sqrt N}{b+1}
 ggsqrt{N/M}.
 ]
@@ -4470,9 +4473,13 @@ mathcal K_R(N)=
 rac{N}{pi^2R}operatorname{Re}
 int_0^infty z,chi_eta(z)
 left(
-widehatho!left(rac{sqrt{R/P}}{z}ight)-1
-ight)
-e!left(-sqrt{NR},(z+z^{-1})ight),dz,
+widehat
+ho!left(rac{sqrt{R/P}}{z}
+ight)-1
+
+ight)
+e!left(-sqrt{NR},(z+z^{-1})
+ight),dz,
 }
 	ag{39.2}
 ]
@@ -4485,7 +4492,8 @@ coprime factorization (D=bc>1) with (c>b), and identically zero for
 (R=g^2D). Therefore the complete localized contribution from
 (R=g^2Dle M), excluding (D=1), is exactly
 [
-sum_{R=2}^{lfloor Mfloor}
+sum_{R=2}^{lfloor M
+floor}
 mathcal K_R(N)
 sum_{substack{g^2D=R\D>1}}
 #{(b,c):bc=D, (b,c)=1, c>b}.
@@ -4518,8 +4526,12 @@ slope (b=c=1) is omitted.
 The leading stationary-phase term of (39.2) is
 [
 -rac{N^{3/4}}{pi^2sqrt2,R^{5/4}}
-left(widehatho!left(sqrt{R/P}ight)-1ight)
-e!left(-2sqrt{NR}-rac18ight).
+left(widehat
+ho!left(sqrt{R/P}
+ight)-1
+ight)
+e!left(-2sqrt{NR}-rac18
+ight).
 	ag{39.4}
 ]
 In particular, the arithmetic coefficient is now the ordinary divisor
@@ -5598,7 +5610,8 @@ For product cutoff (M=N^\rho), the returned reciprocal cutoff is
 [
 K_0=\sqrt{N/M}=N^{(1-\rho)/2}.
 ]
-At (ho=7/19), this is (N^{6/19}). The complete low-dual block
+At (
+ho=7/19), this is (N^{6/19}). The complete low-dual block
 does have the exact partial-Riesz representation (26.4):
 [
 \mathcal R_{K_0}(N)
@@ -5606,7 +5619,8 @@ does have the exact partial-Riesz representation (26.4):
 =\operatorname{weightedS1}(N-1,K_0+1).
 ]
 The inner (y)-sum is an explicit quadratic polynomial in
-(lfloor N/kfloor), so this block is evaluable in (O(K_0))
+(lfloor N/k
+floor), so this block is evaluable in (O(K_0))
 arithmetic operations. This is why its cost naturally matches the
 length of a short local correction.
 
@@ -7031,7 +7045,7 @@ This is the first scale choice in the current notes that makes the *spectral* cu
 
 ## 57. Lean status: the local signed matching of §54.10–54.11
 
-*Build status: written in `HigherSplineMatch.lean`; to be treated as formalized only once `lake build` is green.*
+*Build status: green (`lake build`).*
 
 New module `DirichletDivisor/DirichletDivisor/HigherSplineMatch.lean` (imports `HigherSplineMain`) proves:
 
@@ -7043,3 +7057,16 @@ New module `DirichletDivisor/DirichletDivisor/HigherSplineMatch.lean` (imports `
 - `splineQ_signed_reciprocal_match` and `splineQ_signed_expanded`: the signed identity (54.10)–(54.11), with \(\mathcal B_A\) entering with the same sign inside \(-\mathcal Q_A\), the filtered Bernoulli term as \(-\mathcal S\), and zero-mode coefficient \(+n(3n+5)h^2/24\).
 
 This closes only the exact same-cutoff algebraic interface. It does **not** show that the reciprocal block cancels the spline correction globally; the cellwise cutoff identity of §56.4 (high-\(m(F)\) residual versus the transformed positive-quadrant pieces) remains open.
+
+## 58. Lean audit of the cellwise cutoff obligation (§56.4)
+
+What is already formalized (`Paired/WeightedRunCut.lean`), for the **Riesz weight only** (\(s=1\), weight \(n+1-xy\)): `weightedRunLow_add_cutRun` (unconditional low/cut split, no gap or multiplicity) and `weightedRegionSpec_eq_runLow_add_cutSpec` (certified nodes: region spec \(=\) pruned low run \(+\) sum of first-high cut-subtree specs).
+
+What is missing for the spline weight:
+
+1. `weightedRun`, `weightedStripContribution`, `weightedBranchPolygon`, `weightedTerminal*`, `weightedFallback` and `Node.weightedRegionSpec` are all specific to the weight \(n+1-xy\). Only the *top loop* has a generic-weight (`…G`) version (`Paired/GenericTopLoop`). There is no generic-weight run, region spec, or certificate, so the spline analogue of the cut identity cannot be stated yet.
+2. Even with (1), the identification of the cut residual with the truncated positive-quadrant transform (central wedge, axes, moving boundaries) is the actual mathematical content of §56.4 and has no Lean counterpart.
+
+Reduction proved in `HigherSplineCell.lean`: `sum_splineWeight_decompose` shows that on any finite index set the spline-weight sum is \(\frac1{\text{norm}}\sum_j c_j\sum_i(T+jh-z_i)_+^s\). The cellwise identity therefore only needs to be established for the \(s+1\) truncated-power weights \(z\mapsto(T+jh-z)_+^s\), uniformly in the shift; the \(c_j\) and normalisation factor out of every cell.
+
+Suggested order: (a) generalise `weightedPoint`/region spec/polygon/strip formulas from \(n+1-xy\) to a weight \(G(xy)\) that is polynomial of degree \(s\) on the support; (b) rerun the certificate induction for that weight; (c) only then attack the positive-quadrant identification.
