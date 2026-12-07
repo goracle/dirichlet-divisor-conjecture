@@ -2556,7 +2556,7 @@ N^{3/4}
 (j\ell)^{-5/4}
 e\!\left(-2\sqrt{Nj\ell}-\frac18\right),
 \]
-with the understanding that the conjugate exponential is added when taking the real Bessel contribution. The finite Li table evaluates the portion \(j\ell\le M\). The omitted tail has, for fixed \(j\),
+with the understanding that the conjugate exponential is added when taking the real Bessel contribution. A proposed finite Li table is intended to evaluate the portion \(j\ell\le M\); its \(M^{6/7+o(1)}\) cost is still a custom-table conjecture, not a proved consequence of Hiary. Section 27 gives the direct-Hiary block-size restriction. The omitted tail has, for fixed \(j\),
 \[
 \ell\ge B_j:=\max\!\left(qj+1,\left\lfloor\frac Mj\right\rfloor+1\right).
 \]
