@@ -114,7 +114,7 @@ F_{a,b}=
 \int_1^\infty\int_1^\infty
 f(x,y)\cos(2\pi ax)\cos(2\pi by)\,dx\,dy.
 \]
-On the domain \\(x,y\\ge1\\), the support of \\(f\\) is bounded because \\(xy\\le T+sh\\); hence \\(F_{a,b}\\) is an ordinary finite integral and no Abel factor is needed. The complete-quadrant transform in Section 3 is unbounded in the ratio direction and is the part requiring the Abel prescription.
+On the domain \(x,y\\ge1\), the support of \(f\) is bounded because \(xy\\le T+sh\); hence \(F_{a,b}\) is an ordinary finite integral and no Abel factor is needed. The complete-quadrant transform in Section 3 is unbounded in the ratio direction and is the part requiring the Abel prescription.
 
 For an integer frequency \(a\),
 \[
@@ -328,15 +328,20 @@ because \(bX\in\mathbb Z\). The first integration-by-parts boundary term at this
 \[
 \frac{e(ar/X)}{X(d+a\theta)}.
 \]
-After including the Poisson denominators \(a^{-2}b^{-2}\), the corresponding leading boundary function is
+For a finite product cutoff \(ab\le M\), put
 \[
-\mathcal E_Q(r)=
+D_a=\left\lfloor\frac Ma\right\rfloor-Qa.
+\]
+Only \(a\) with \(D_a\ge1\) occur, and the boundary sum is
+\[
+\mathcal E_{Q,M}(r)=
 \frac{i}{2\pi X}
-\sum_{a\ge1}\frac{e(ar/X)}{a^2}
-\sum_{d\ge1}
+\sum_{a:D_a\ge1}\frac{e(ar/X)}{a^2}
+\sum_{1\le d\le D_a}
 \frac1{(Qa+d)^2(d+a\theta(r))}.
 \tag{5.1}
 \]
+The infinite \(d\)-sum below is a convenient majorant and special-function primitive. The finite sum in (5.1) is the difference of two such infinite sums: subtract from the sum starting at \((A,B)=(Qa,a\theta)\) the tail starting at \((A+D_a,B+D_a)\).
 
 The inner sum is exactly evaluable. For \(A=Qa\), \(B=a\theta\), and \(D=A-B=a(Q-\theta)\), partial fractions give
 \[
@@ -376,8 +381,10 @@ X=N^{2/5},\quad Q\asymp N^{1/5},\quad
 h=N^{\delta+o(1)},\quad
 \delta\to6/19.
 \]
-Split the \(a\)-sum in (5.1) at \(A_0=N^{1/5}\).
-
+Split the \(a\)-sum in (5.1) at
+\[
+A_0=N^{39/200}=N^{0.195}.
+\]
 For \(a>A_0\), (5.3), the outer \(a^{-2}\), and
 \[
 \|G\|_1\ll C_s N^2h^{-2}
@@ -387,10 +394,11 @@ give
 \left|\int G(r)\mathcal E_{a>A_0}(r)\,dr\right|
 \ll
 C_s\frac{N^2h^{-2}}{XQ^2A_0^3}\log N
-=N^{3/5-2\delta+o(1)}
-=N^{-3/95+o(1)}.
+=N^{54/95-117/200+o(1)}
+=o(1).
 \tag{5.4}
 \]
+The exponent margin is small but positive; any fixed cutoff exponent slightly above \(0.1895\) and below \(1/5\) works.
 
 For \(a\le A_0\), expand only \(S_a(\theta(r))\), not \(e(ar/X)\). The nearest digamma pole is at \(\theta=-1/a\), so on the interval \(r\in[T,T+sh]\) its Taylor parameter is
 \[
@@ -529,3 +537,226 @@ This is geometric information, not yet an exact arithmetic partition of the targ
 6. Only after 1–5, combine the high side with the existing low-side \(N^{4/15+o(1)}\) conditional traversal.
 
 **Bottom line:** the positive-quadrant integration-by-parts reduction and the leading high-cone endpoint sum are genuine analytic simplifications. The \(N^{1/5+o(1)}\) leading-boundary calculation and the \(6/19+o(1)\) high-side balance are promising conditional targets. Neither is presently a proof of a faster end-to-end first-Riesz algorithm.
+
+
+## 9. Closed recurrence for all angular endpoint symbols
+
+The integration-by-parts expansion in Section 6 has a particularly simple algebraic structure. This is useful because it separates the finitely many endpoint terms that need evaluation from a remainder that can be bounded absolutely.
+
+For \(t=\log x\), put
+\[
+p=ae^t=ax,\qquad q=bre^{-t}=br/x,\qquad
+P=p+q,\qquad D=q-p.
+\]
+On the far high cone \(b>Qa\), \(D>0\) throughout \(X\le x\le r/X\). The logarithmic derivatives are
+\[
+P'=-D,\qquad D'=-P,\qquad \Psi'=-2\pi D.
+\]
+Let
+\[
+B(t)=\frac1{i\Psi'(t)}=\frac{i}{2\pi D},
+\qquad A_0(t)=1,\qquad
+A_{n+1}(t)=-\left(A_n(t)B(t)\right)'.
+\]
+Repeated integration by parts is the exact identity
+\[
+\boxed{
+I_{a,b}(r)=
+\sum_{n=0}^{K-1}
+\left[A_n(t)B(t)e^{i\Psi(t)}\right]_{t=\log X}^{t=\log(r/X)}
++\int_{\log X}^{\log(r/X)}A_K(t)e^{i\Psi(t)}\,dt.
+}
+\tag{9.1}
+\]
+
+### 9.1 Algebraic form of the coefficients
+
+Induction using \(P'=-D\) and \(D'=-P\) shows that
+\[
+\boxed{
+A_n(t)=
+\sum_{\substack{0\le k\le n\\k\equiv n\pmod2}}
+C_{n,k}P^kD^{-(n+k)},
+}
+\tag{9.2}
+\]
+where \(C_{n,k}\) are rational constants with
+\[
+\max_k|C_{n,k}|\le (Cn)^n.
+\]
+Indeed, differentiating \(P^kD^{-(n+k+1)}\) produces only
+\[
+-kP^{k-1}D^{-(n+k)}
++(n+k+1)P^{k+1}D^{-(n+k+2)},
+\]
+which has exactly the required form at order \(n+1\).
+
+At the upper endpoint, write \(d_0=d+a\theta\). Then
+\[
+D=X d_0,\qquad
+P=\frac{2ar}{X}+Xd_0.
+\]
+Expanding \(A_nB\) using (9.2) shows that every upper endpoint symbol is a finite linear combination of
+\[
+\boxed{
+a^j r^jX^{-n-2j-1}(d+a\theta)^{-n-j-1},
+\qquad 0\le j\le n.
+}
+\tag{9.3}
+\]
+After multiplying by \(a^{-2}(Qa+d)^{-2}\), the \(d\)-sum is
+\[
+\Sigma_v(a,\theta;D_a)
+=
+\sum_{1\le d\le D_a}
+\frac1{(Qa+d)^2(d+a\theta)^v},
+\qquad v=n+j+1.
+\tag{9.4}
+\]
+For \(n\ge1\), \(v\ge2\), so this is absolutely convergent even with \(D_a=\infty\). Partial fractions at the two poles \(d=-Qa\) and \(d=-a\theta\) express (9.4) as a finite combination of digamma / polygamma and Hurwitz-zeta values. For finite \(D_a\), subtract the same formula with both shifts increased by \(D_a\).
+
+### 9.2 Which endpoint orders actually need evaluation?
+
+For \(n\ge1\), the crude bound
+\[
+\Sigma_v(a,\theta;D_a)
+\le (Qa)^{-2}\zeta(v)
+\]
+and \(r\asymp N\) give the aggregate estimate for the \((n,j)\) symbol
+\[
+E_{n,j}\ll
+C_{n,j,s}
+N^2h^{-2}Q^{-2}
+X^{-n-2j-1}N^j
+\sum_{a\le A_*}a^{j-4},
+\qquad
+A_*=\sqrt{M/Q}.
+\tag{9.5}
+\]
+At the limiting scales
+\[
+Q=N^{1/5+o(1)},\quad X=N^{2/5},\quad
+M=N^{7/19+o(1)},\quad h=N^{6/19+o(1)},
+\]
+we have \(A_*=N^{8/95+o(1)}\), and the exponent in (9.5) is
+\[
+\frac{54}{95}-\frac25n+\frac15j+
+\begin{cases}
+0,&0\le j\le2,\\
+o(1),&j=3,\\
+\frac8{95}(j-3),&j\ge4.
+\end{cases}
+\tag{9.6}
+\]
+
+Since \(j\le n\), every term with \(n\ge3\) has a negative exponent:
+- for \(j\le2\), the largest case is \((n,j)=(3,2)\), exponent \(-22/95\);
+- for \(j=3\), the largest case is \((3,3)\), exponent \(-3/95\), up to a logarithm;
+- for \(j\ge4\), the exponent is at most
+  \[
+  \frac6{19}-\frac{11}{95}j<0.
+  \]
+
+Thus all upper endpoint symbols of orders \(n\ge3\) can be discarded by an absolute bound after summing the finite cone.
+
+The only higher upper endpoint symbols needing explicit evaluation are:
+\[
+(n,j)=(1,0),(1,1),
+\qquad
+(n,j)=(2,0),(2,1),(2,2).
+\]
+Their largest prefactor exponents are \(16/95\) for \((1,0)\), \(35/95\) for \((1,1)\), and \(16/95\) for \((2,2)\); the remaining cases are smaller.
+
+Take a common \(a\)-cutoff
+\[
+A_1=N^{39/200}.
+\]
+The discarded tails are bounded using
+\[
+\sum_{a>A_1}a^{j-4}
+\ll A_1^{j-3}\quad(j\le2).
+\]
+For \((1,1)\), the tail exponent is
+\[
+\frac{35}{95}-2\frac{39}{200}<0;
+\]
+for \((2,2)\), it is
+\[
+\frac{16}{95}-\frac{39}{200}<0.
+\]
+The leading \(n=0\) symbol has tail exponent
+\[
+\frac{54}{95}-3\frac{39}{200}<0
+\]
+as in (5.4).
+
+For \(a\le A_1\), the Taylor parameter for the \(\theta\)-dependence is
+\[
+\eta_1=\frac{A_1sh}{X^2}=N^{-0.289\ldots+o(1)}.
+\]
+A fixed Taylor degree (degree three is more than enough) gives a power-saving remainder for all five higher symbols. The resulting integrals are again polynomial-exponential integrals on the \(s\) spline pieces. Therefore the *finite list of upper endpoint symbols through order two* has a candidate \(N^{39/200+o(1)}\) evaluator, subject to certified special-function evaluation.
+
+### 9.3 The remaining \(K\)-fold integration-by-parts remainder
+
+From (9.2),
+\[
+|A_K(t)|\le C_K\left(\frac{P}{D^2}\right)^K
+\]
+after using \(D\ge X\) and the fact that the maximal value of \(P/D^2\) occurs at the upper endpoint. At that endpoint,
+\[
+\frac{P}{D^2}
+=
+\frac{2ar}{X^3(d+a\theta)^2}
++\frac1{X(d+a\theta)}.
+\]
+For \(ab\le M\), \(a\le\sqrt{M/Q}=N^{8/95+o(1)}\), hence
+\[
+\sup_t\frac{P}{D^2}
+\ll \frac{aN}{X^3}+\frac1X
+\ll N^{-11/95+o(1)}.
+\tag{9.7}
+\]
+The \(t\)-interval has length \(O(\log N)\). Summing the remainder over the finite high cone with the Poisson weights gives
+\[
+E_{\rm rem}
+\ll C_{K,s}N^2h^{-2}Q^{-1}
+N^{-11K/95+o(1)}\log N.
+\]
+At \(h=N^{6/19+o(1)}\), choosing \(K=11\) makes the exponent
+\[
+2-\frac{12}{19}-\frac15-\frac{121}{95}
+=-\frac2{19}.
+\]
+Thus the \(K=11\) nonstationary remainder is negligible, assuming the elementary derivative induction in (9.2) is carried through with its stated constants.
+
+### 9.4 Lower endpoint \(x=X\)
+
+At the lower endpoint,
+\[
+\frac{br/X}{aX}=\frac{br}{aX^2}\gg N^{2/5},
+\]
+so \(P\asymp D\asymp br/X\). The \(n\)-th lower boundary symbol is therefore
+\[
+O_n\left((X/(br))^{n+1}\right).
+\]
+The worst one is \(n=0\). Its phase is \(e(br/X)\), and one integration by parts in \(r\) gains \(X/b\). Repeating \(k\) times and using
+\[
+\left\|\left(\frac{G(r)}r\right)^{(k)}\right\|_1
+\ll C_sN h^{-k-2}
+\]
+gives
+\[
+E_{\rm lower}
+\ll C_s X^{k+1}Q^{-(k+2)}N h^{-k-2}.
+\]
+At the limiting exponents this is
+\[
+N^{\,1+\frac{k}{5}-(k+2)\frac6{19}+o(1)}.
+\]
+For \(k=4\) the exponent is \(-9/95\). Thus four radial integrations by parts make the lower endpoint negligible. Higher lower-endpoint symbols have additional powers of \(X/(br)\) and are smaller.
+
+### 9.5 Scope
+
+Sections 9.1–9.4 give a plausible complete finite-cone endpoint ledger: only the leading symbol and the first two corrections require explicit summation; orders three and higher, the \(K=11\) interior remainder, and the lower endpoint have power-saving bounds.
+
+This still does not prove the central-wedge / paired-Sladkey identity, the radial Bessel-tail theorem, or the certified bit-cost of the special-function sums. The \(N^{39/200+o(1)}\) endpoint cost is a conditional arithmetic-operation estimate, not an end-to-end algorithmic result.
