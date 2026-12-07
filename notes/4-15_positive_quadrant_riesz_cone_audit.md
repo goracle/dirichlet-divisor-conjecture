@@ -5352,3 +5352,207 @@ The exact next lemma is a two-stage boundary matching theorem:
 This is a finite, structured family, with (O(\sqrt{M_0})) square
 indices. It is a much more sharply posed task than a generic new
 reciprocal-cone transform.
+
+
+## 47. Direct comparison with Darren Li's reusable moment tables
+
+Li's preprint, *Computing the divisor summatory function in
+(N^{9/28+o(1)})* (arXiv:2609.29949, 24 September 2026), is directly
+relevant to the finite high-product point-kink sum. The relevant machinery
+is Sections 4–6 of that paper: its own quartic moment tables, constructed
+by FFT, not Hiary's cubic exponential-sum algorithm.
+
+### 47.1 The part that transfers essentially verbatim
+
+Li reduces his finite dual sum to rows
+[
+sum_{a\le\sqrt M}
+\sum_{a\le b\le M/a}
+W(ab)e\!\left(2\sqrt{Nab}\right),
+]
+with a smooth weight (W) that is holomorphic and controlled on the
+Bernstein ellipse used for block interpolation. On a block
+(b=B+Kt), the phase is Taylor-expanded through degree four. The
+integer polynomial coefficients are reduced modulo (K^j), and a
+single moment table indexed by those residues serves every block of
+that length. Li's Theorem 8 gives polylogarithmic query cost once the
+tables are available; Section 5 constructs the tables by FFT.
+
+In Section 6, for a dyadic product shell (X\le ab<2X), Li's fourth
+Taylor coefficient is
+[
+\alpha_4
+=-\frac5{64}\sqrt N(aB)^{-3/2}
+\left(\frac aB\right)^2K^4.
+]
+The unrestricted shell has (a/B\le1), so its fourth-coordinate
+range is (O(1+\sqrt N X^{-3/2}K^4)), and the corresponding table costs
+[
+\widetilde O(K^6+\sqrt N X^{-3/2}K^{10}).
+]
+That is the source of his shell improvement, not a call to Hiary.
+
+For our high cone, the extra condition is
+[
+B\ge q_0a,qquad q_0=N^{1/5+o(1)}.
+]
+Therefore
+[
+\boxed{
+|\alpha_4|
+\ll \sqrt N X^{-3/2}q_0^{-2}K^4.
+}
+\tag{47.1}
+]
+The number of possible fourth residues is only
+(O(1+C_{X,q_0}K^4)), with
+[
+C_{X,q_0}=\sqrt N X^{-3/2}q_0^{-2}.
+]
+Li's FFT construction can build just this restricted set of
+fourth-coordinate transforms. Thus the table size is
+[
+\boxed{
+\widetilde O(K^6+C_{X,q_0}K^{10}).
+}
+\tag{47.2}
+]
+
+Take
+[
+q_0=N^{1/5},\qquad q_0\le X\le M=N^{7/19},
+\qquad K=\lfloor X^{1/7}\rfloor.
+]
+Then
+[
+C_{X,q_0}K^4
+\ll \sqrt N q_0^{-2}X^{-13/14}
+\le N^{-3/35},
+]
+so the second table term in (47.2) is no larger than the first.
+The number of block queries in a shell is
+[
+\widetilde O(X/K)=\widetilde O(X^{6/7}).
+]
+
+The Li admissibility constraints also hold throughout this range.
+Indeed (B\ge q_0a), (K\le M^{1/7}=N^{1/19+o(1)}\ll q_0),
+and the quartic-curvature condition
+[
+2^{20}NaK^{10}\le B^9
+]
+follows from the sufficient inequality
+[
+2^{20}NK^{10}\le q_0^9,
+]
+which holds since
+[
+NK^{10}\le NM^{10/7}
+=N^{29/19+o(1)}
+\ll N^{9/5}=q_0^9.
+]
+The analytic amplitude (R^{-5/4}) is holomorphic on every such
+block's Bernstein ellipse ((B\ge8K)); the sharp shell and cone
+boundaries are handled by ending blocks at the corresponding row
+endpoints, as in Li's partition.
+
+Summing geometrically over the shells proves the finite high-cone
+operation-count bound
+[
+\boxed{
+T_{\rm high,finite}(M)
+=\widetilde O(M^{6/7}).
+}
+\tag{47.3}
+]
+At (M=N^{7/19}), this is (N^{6/19+o(1)}). This is a genuine
+specialization of Li's moment-table method. It does not rely on the
+unproved Hiary-based shortcut discussed in §27. The qualification is
+that (47.3) is for the finite, analytically weighted shells; it is not
+an evaluator for the infinite point-kink tail.
+
+### 47.2 Why Li's tail cutoff does not transfer to our (-1) component
+
+The distinction is the weight. Li first smooths (D(N)), applies
+Voronoï, and obtains a finite dual sum
+[
+\sum_{m\ge1}d(m)W_{\rm Li}(m)e(2\sqrt{Nm}),
+]
+where (W_{\rm Li}) is a Fourier transform of the smoothing density.
+Its Gevrey estimate gives stretched-exponential decay in
+(L\sqrt m). In particular, Li proves a bound of the shape
+[
+|W_{\rm Li}(m)|\ll
+\exp\!\left(-c(L\sqrt m)^{1/2}\right),
+\qquad L\asymp H/\sqrt N,
+]
+and may truncate at
+[
+M=\frac N{H^2}(\log N)^{O(1)}.
+]
+The (K_1) Bessel term is exponentially small and the Hankel remainder
+is absolutely summable. This decay is essential to his finite cutoff.
+
+Our high point-kink term instead has weight
+[
+-\,N^{3/4}R^{-5/4}
+e\!\left(-2\sqrt{NR}-\frac18\right)
+]
+on the high side, because
+(widehat\rho(\sqrt{R/P})-1=-1+O(N^{-B})) there.
+The (-1) does not decay with (R). Its absolute tail satisfies only
+[
+\sum_{R>M}\tau(R)N^{3/4}R^{-5/4}
+\ll_\epsilon N^{3/4}M^{-1/4+\epsilon}.
+]
+Absolute truncation to error (O(1)) would require
+(M\ge N^{3-o(1)}), not (M=N^{7/19+o(1)}).
+The missing cancellation is precisely the reciprocal cone of §§25–32.
+Li's smooth Fourier weight has no analogue of this non-decaying
+algebraic kink.
+
+One can avoid creating the (-1) tail by following Li's *other* step:
+evaluate the local smoothing correction directly from the (O(H))
+divisor values near (N), using factorization. That is the natural
+baseline adaptation of Li to a first Riesz mean, but its correction
+cost is (H\,N^{o(1)}); deriving the integrated first-Riesz Voronoï
+formula and balancing its table cost gives a (9/28)-type baseline,
+not the (4/15) target. The present low-Farey method is trying to beat
+that correction cost by handling the low part recursively. It cannot
+then simply discard the residual high-kink tail.
+
+### 47.3 The precise exponent bottleneck
+
+If we use the restricted Li table (47.3) below product (M=N^\rho)
+and process the returned complete reciprocal block modewise, the two
+costs are
+[
+M^{6/7}=N^{6\rho/7},
+\qquad
+K_0=\sqrt{N/M}=N^{(1-\rho)/2}.
+]
+Balancing gives
+[
+\rho=\frac7{19},\qquad
+\beta=\frac6{19}.
+]
+This is the (6/19) barrier already identified in §25, now with the
+finite-table side justified by Li's actual construction. To make the
+finite table cost at most (N^{4/15}), one needs
+[
+\rho\le\frac{14}{45};
+]
+then the returned reciprocal block has length at least
+[
+K_0\ge N^{31/90},
+]
+which is larger than (N^{4/15}). Thus Li's table alone cannot close
+the target: the returned block must be evaluated collectively or
+cancelled/matched to the low-side recursion.
+
+**Conclusion.** We can handle the finite high cone *exactly in the
+spirit of Li*, and its restricted slope actually improves the table
+count. What we cannot import from Li is his global spectral truncation:
+that depends on a Gevrey-decaying weight, whereas our algebraic kink
+leaves a non-decaying (-1). The remaining research target is the
+reciprocal tail, not the finite Li-table evaluation.
