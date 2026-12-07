@@ -311,3 +311,6 @@ import DirichletDivisor.Sladkey.SurvSpineNodeWide
 import DirichletDivisor.Sladkey.TreeSpan3RootWide
 import DirichletDivisor.Sladkey.WeightedRightHeadCurvature
 import DirichletDivisor.Sladkey.WeightedSpineEntryBounds
+
+import DirichletDivisor.HigherSpline
+import DirichletDivisor.HigherSplineAux
