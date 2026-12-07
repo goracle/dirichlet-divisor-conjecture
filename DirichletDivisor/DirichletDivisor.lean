@@ -320,3 +320,4 @@ import DirichletDivisor.HigherSplineBands
 import DirichletDivisor.HigherSplineDisplacement
 import DirichletDivisor.HigherSplineFaulhaber
 import DirichletDivisor.HigherSplineBernoulli
+import DirichletDivisor.HigherSplineMain
