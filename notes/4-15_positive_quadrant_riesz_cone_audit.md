@@ -260,7 +260,7 @@ Therefore
 }
 \tag{3.3}
 \]
-The \(q^{-1}\) term is the worse one. For any slowly increasing \(s\) with \(L=s-4\), \(h=N^{6/19+o(1)}\), and \(q=N^{1/5+o(1)}\), this is negligible. This justifies the complete-quadrant Bessel kernel for the *high-cone Fourier coefficients* after the explicit corner/edge ledger; it does not identify that frequency cone with the spatial low-side Sladkey region.
+The \(q^{-1}\) term is the worse one. For any slowly increasing \(s\) with \(L=s-4\), \(h=N^{6/19+o(1)}\), and \(q=N^{39/200+o(1)}\), this is negligible. This justifies the complete-quadrant Bessel kernel for the *high-cone Fourier coefficients* after the explicit corner/edge ledger; it does not identify that frequency cone with the spatial low-side Sladkey region.
 
 ---
 
@@ -757,3 +757,51 @@ For \(k=4\) the exponent is \(-9/95\). Thus four radial integrations by parts ma
 Sections 9.1–9.4 give a plausible complete finite-cone endpoint ledger: only the leading symbol and the first two corrections require explicit summation; orders three and higher, the \(K=11\) interior remainder, and the lower endpoint have power-saving bounds.
 
 This still does not prove the central-wedge / paired-Sladkey identity, the radial Bessel-tail theorem, or the certified bit-cost of the special-function sums. The \(N^{39/200+o(1)}\) endpoint cost is a conditional arithmetic-operation estimate, not an end-to-end algorithmic result.
+
+
+## 10. Exact strip/square decomposition of the mixed-derivative transform
+
+For each \(r\in[T,T+sh]\), define the matching-sign kernels
+\[
+J_\infty(a,b;r)=\int_0^\infty
+e\!\left(ax+\frac{br}{x}\right)\frac{dx}{x},
+\qquad
+J_X(a,b;r)=\int_X^{r/X}
+e\!\left(ax+\frac{br}{x}\right)\frac{dx}{x}.
+\]
+These are understood with Abel regularization where needed. Since \(r\ge T>X^2\),
+\[
+\boxed{
+J_\infty-J_X
+=
+\int_0^X e\!\left(ax+\frac{br}{x}\right)\frac{dx}{x}
++
+\int_{r/X}^{\infty}
+e\!\left(ax+\frac{br}{x}\right)\frac{dx}{x}.
+}
+\tag{10.1}
+\]
+This is an exact identity: the difference between the complete-quadrant and square transforms is precisely the two spatial strips.
+
+The stationary point is
+\[
+x_*=\sqrt{\frac{br}{a}},\qquad y_*=\sqrt{\frac{ar}{b}}.
+\]
+It lies in the square iff
+\[
+X^2/r\le b/a\le r/X^2.
+\]
+Consequently:
+
+- if \(b/a<X^2/(T+sh)\), the saddle lies in the left strip for every \(r\) in the transition window;
+- if \(b/a>(T+sh)/X^2\), it lies in the right strip for every \(r\);
+- if \(X^2/T<b/a<T/X^2\), it lies in the square for every \(r\), so both strip integrals in (10.1) are nonstationary;
+- the two remaining slope intervals are the narrow moving-boundary transition bands counted in (4.1).
+
+Thus the central cone is not a missing-frequency region: it is the region where the complete and square integrals have the same interior saddle, and their difference is represented entirely by nonstationary strip integrals. The exterior cones are precisely where the saddle belongs to one of the strips.
+
+This is the exact geometric content behind the proposed spatial/frequency split. It is not yet the desired Sladkey interface theorem: the lower-order boundary terms from applying Poisson / integration by parts on the square still have to be identified with the exact root-half decomposition and its paired frontier. In particular, a stationary-point location argument is not a proof that the central cone is already evaluated by the existing recursion.
+
+### Suggested next lemma
+
+Prove a uniform summed estimate for the two nonstationary strip integrals in (10.1) on the strict central cone, with the transition bands kept separate. Then compare the square-side axis and boundary terms to the exact S2+S3 decomposition in notes/4-15_initial_strip_reciprocal_weyl.md. This is the local analytic/geometric statement needed to turn the saddle correspondence into an exact low/high interface.
