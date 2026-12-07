@@ -2033,3 +2033,100 @@ at positive rational \(z\ge1\) of \(O(\log N)\) bits can be enclosed to absolute
 ### 21.4 Scope and remaining special functions
 
 This closes the special-function subroutine needed for the *finite endpoint denominator sums* in §§9, 12, 15, and 20. It does not yet certify the incomplete Fresnel integrals in the moving-saddle band, the incomplete-gamma values arising in the radial polynomial-exponential integrals, or the interval errors in the restricted Li table. Those should be treated with separate uniform routines rather than folded into this claim.
+
+
+## 22. Certified polylogarithmic incomplete-Fresnel evaluation
+
+The moving-saddle transition in §§4 and 12 uses
+\[
+\mathfrak F(\eta)=2\sqrt2\,e(1/8)
+\int_0^\eta e(-u^2)\,du,
+\qquad e(t)=e^{2\pi it},
+\qquad \eta\ge0.
+\]
+For every fixed \(B,C>0\), and \(0\le\eta\le N^C\), this function can be enclosed to absolute error \(N^{-B}\) with \((\log N)^{O(1)}\) bit operations.
+
+### 22.1 Small and moderate arguments: the entire power series
+
+Since
+\[
+e(-u^2)=\exp(-2\pi i u^2),
+\]
+termwise integration gives
+\[
+\boxed{
+\int_0^\eta e(-u^2)\,du
+=
+\sum_{n=0}^{K-1}
+\frac{(-2\pi i)^n\eta^{2n+1}}{n!(2n+1)}
++R_K(\eta).
+}
+\tag{22.1}
+\]
+For \(x=2\pi\eta^2\), the tail is bounded by
+\[
+\boxed{
+|R_K(\eta)|
+\le
+\frac{\eta e^x x^K}{(2K+1)K!}.
+}
+\tag{22.2}
+\]
+Choose a fixed \(C_0>0\). If \(\eta^2\le C_0\log N\), take \(K=C_1\log N\), with \(C_1\) sufficiently large in terms of \(B,C_0\). Stirling's bound \(K!\ge(K/e)^K\) then makes (22.2) at most \(N^{-B-2}\).
+
+### 22.2 Large arguments: an exact tail recurrence
+
+Let
+\[
+I_k(\eta)=\int_\eta^\infty e(-u^2)u^{-2k}\,du
+\]
+with the standard Abel interpretation. Since
+\[
+\frac{d}{du}e(-u^2)=-4\pi i u\,e(-u^2),
+\]
+one integration by parts gives the exact recurrence
+\[
+\boxed{
+I_k(\eta)=
+-\frac{i}{4\pi}\eta^{-2k-1}e(-\eta^2)
++\frac{i(2k+1)}{4\pi}I_{k+1}(\eta).
+}
+\tag{22.3}
+\]
+For \(K\ge1\),
+\[
+|I_K(\eta)|
+\le\int_\eta^\infty u^{-2K}\,du
+=\frac{\eta^{1-2K}}{2K-1}.
+\]
+Iterating (22.3) \(K\) times therefore gives an explicit \(K\)-term asymptotic expansion for \(I_0\), with remainder
+\[
+\boxed{
+|R^{\rm tail}_K(\eta)|
+\le
+\frac{(2K-3)!!}{(4\pi)^K}\eta^{1-2K}.
+}
+\tag{22.4}
+\]
+Use the exact Fresnel limit
+\[
+\int_0^\infty e(-u^2)\,du=\frac{e(-1/8)}{2\sqrt2}
+\]
+to recover
+\[
+\int_0^\eta e(-u^2)\,du
+=\frac{e(-1/8)}{2\sqrt2}-I_0(\eta).
+\]
+If \(\eta^2\ge C_0\log N\), choose \(K=C_1\log N\). Stirling's bound for \((2K-3)!!\) shows that (22.4) is at most
+\[
+\eta\left(\frac{C K}{\eta^2}\right)^K.
+\]
+Taking \(C_0\) sufficiently large compared with \(C_1\) makes this \(O(N^{-B-2})\), uniformly for \(\eta\le N^C\).
+
+### 22.3 Bit cost
+
+The two regimes overlap at \(\eta^2=C_0\log N\). In the first regime, (22.1) uses \(O(\log N)\) terms. In the second, (22.3) also uses \(O(\log N)\) terms. The phase \(e(-\eta^2)\) and the powers of \(\eta\) are evaluated with outward-rounded dyadic intervals. Since \(\eta\le N^C\), \(O(\log N)\) working precision plus a fixed multiple of \(\log N\) guard bits suffices for absolute error \(N^{-B}\). The recurrence coefficients have \(O(K\log K)\) bits, so all intermediate interval widths and bit lengths are polynomial in \(\log N\).
+
+Therefore the incomplete-Fresnel multiplier in the moving-saddle band has a certified polylogarithmic evaluator on the full polynomial range of its argument. Combined with the mode count \(N^{16/95+o(1)}\) in the conservative rounded central band (or \(N^{8/95+o(1)}\) for the exact moving interval), this removes the special-function cost as a power-of-\(N\) obstruction.
+
+This section only certifies the Fresnel profile itself. It does not certify the error term in the incomplete stationary-phase approximation that replaces the original finite angular integral by this profile; that uniform saddle-expansion remainder still has to be summed over the transition modes.
