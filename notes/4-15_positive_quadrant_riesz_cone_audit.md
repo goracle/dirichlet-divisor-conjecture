@@ -1595,3 +1595,50 @@ Consequently,
 is computable with \(\operatorname{poly}(s)\) rational operations, harmonic numbers, and at most one exceptional transition sample near \(T/X\). The endpoint half-weights at \(x=1,X\) are given by the same explicit primitive \(A\) and are likewise elementary.
 
 The zero-frequency axis in the \(x\)-direction is handled by (17.2); the zero-frequency axis in the \(y\)-direction is handled by (17.3)–(17.5). Thus the strip's axes do not require a new power-sized computation. The remaining analytic work is the nonzero/nonzero strip transform (16.1), whose central far-cone part is treated conditionally in §15 and whose moving-saddle band is counted in §12.2.
+
+
+### 17.3 The finite Poisson endpoint rows are explicit lattice sums
+
+For completeness, the endpoint terms in the tensor half-line / finite-interval Poisson formula can be recombined by one-dimensional Poisson summation into the actual boundary rows of the strip. These are all elementary.
+
+At \(x=1\),
+\[
+\boxed{
+\sum_{y\ge X}\Phi(T-y)
+=
+\frac{(T-X)(T-X+1)}2
++\sum_{r=1}^{sh-1}\Phi(-r).
+}
+\tag{17.6}
+\]
+The first term is the affine ramp over \(X\le y\le T\); the second is the \(s\)-piece transition sum.
+
+At \(x=X\), put \(q_X=\lfloor T/X\rfloor\) and
+\[
+r_X=X(q_X+1)-T,\qquad 0\le r_X<X.
+\]
+Since \(sh<X\), at most one integer \(y\) lies in the transition band \(T<Xy<T+sh\). Thus
+\[
+\boxed{
+\sum_{y\ge X}\Phi(T-Xy)
+=
+\sum_{y=X}^{q_X}(T-Xy)
++\mathbf 1_{\,0<r_X<sh}\Phi(-r_X).
+}
+\tag{17.7}
+\]
+The first sum is an arithmetic progression and the second is at most one transition value.
+
+At \(y=X\), every \(1\le x<X\) satisfies \(Xx<T\), so
+\[
+\boxed{
+\sum_{x=1}^{X-1}\Phi(T-Xx)
+=(X-1)T-\frac{X^2(X-1)}2.
+}
+\tag{17.8}
+\]
+The corner values \(f(1,X)\) and \(f(X,X)\) are just \(T-X\) and \(T-X^2\), respectively.
+
+Applying the one-dimensional Poisson identity to the boundary functions shows that the endpoint half-weights, boundary cosine rows, and corner terms in the tensor formula combine to the half-weighted versions of (17.6)–(17.8). Therefore they require only arithmetic progressions and the already-present \(s\)-piece transition sums; they do not introduce another oscillatory two-dimensional cost.
+
+Together, §§16–17 account for the central strip's nonzero/nonzero mixed transform, its zero axes, and its finite/infinite boundary rows. The only still-conditional part of its nonzero/nonzero transform is the finite special-function evaluation of the far-central endpoint symbols in §15 and the incomplete-Fresnel evaluation of the \(N^{16/95+o(1)}\) moving-saddle modes in §12.2.
