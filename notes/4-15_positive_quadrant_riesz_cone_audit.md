@@ -5962,3 +5962,147 @@ covered by (o(N^{33/76})) FFT slices of polylogarithmic cost per
 query. If that cannot be done, the ordinary Li moment-table mechanism
 has reached its limit on this tail and we should switch to a genuinely
 two-dimensional or arithmetic summation method.
+
+
+## 50. Degree-three Li tables improve the finite high-cone exponent
+
+Section 49 used Li's quartic table and restricted its fourth-coordinate
+slices. On the high-slope cone one can do better: retain only a *cubic*
+integer phase and absorb the quartic-and-higher Taylor tail into the
+analytic weight. The high-cone restriction makes both the cubic key
+range and the quartic remainder small.
+
+Work on a dyadic product shell (X\le aB<2X), with
+[
+B\ge q_0a,qquad q_0=N^{1/5},qquad q_0\le X\le M.
+]
+Then (a\ll\sqrt{X/q_0}) and (B\gg X/a). The phase in Li's
+block (b=B+Kt) is
+[
+phi(t)=2\sqrt{NaB}\left(1+\frac KBt\right)^{1/2}.
+]
+Its Taylor coefficients are
+[
+\alpha_j=2\sqrt{NaB}\binom{1/2}{j}\left(\frac KB\right)^j.
+]
+In particular,
+[
+|\alpha_3|
+\ll\sqrt N\,a^{1/2}B^{-5/2}K^3
+\ll\frac{\sqrt N}{Xq_0^{3/2}}K^3
+=:C_3(X)K^3,
+\qquad
+C_3(X)=\frac{\sqrt N}{Xq_0^{3/2}}.
+\tag{50.1}
+]
+Since (X\ge q_0=N^{1/5}), we have (C_3(X)\le1).
+Thus the nearest-integer cubic coordinate (q_3), reduced modulo
+(K^3), occupies only
+[
+|\mathcal Q_3|\ll1+C_3(X)K^3
+\tag{50.2}
+]
+values, with no modular wrap.
+
+The quartic coefficient satisfies
+[
+|\alpha_4|
+\ll\frac{\sqrt N}{X^{3/2}q_0^2}K^4
+=:C_4(X)K^4.
+\tag{50.3}
+]
+Choose
+[
+\boxed{
+K\asymp\left(\frac{X}{C_3(X)}\right)^{1/7}
+=\left(\frac{X^2q_0^{3/2}}{\sqrt N}\right)^{1/7}.
+}
+\tag{50.4}
+]
+Then
+[
+C_4(X)K^4
+\ll
+\left(\frac{N^3}{X^5q_0^{16}}\right)^{1/14}
+\le N^{-3/35}.
+\tag{50.5}
+]
+The entire Taylor tail from degree four onwards is therefore
+(O(N^{-3/35})) on the fixed complex disk used in Li's analytic
+interpolation argument. It can be absorbed into the weight with
+uniformly bounded exponential growth; no fourth coordinate is required.
+
+The required cubic curvature condition is the (R=3) version of Li's
+condition:
+[
+N aK^8\ll B^7.
+\tag{50.6}
+]
+Using (a\ll\sqrt{X/q_0}) and (B\gg X/a), its left-to-right ratio
+is bounded by
+[
+\frac{NaK^8}{B^7}
+\ll\frac{NK^8}{X^3q_0^4}
+\ll
+\left(\frac{N^3}{X^5q_0^{16}}\right)^{1/7}
+\le N^{-6/35}.
+\tag{50.7}
+]
+Also (K\ll\sqrt{Xq_0}\ll B), so the block geometry condition
+(8K\le B) holds for sufficiently large (N).
+
+For a cubic moment table, fixing (q_2,q_3,r) leaves the (K)
+moments indexed by (q_1\bmod K), computed by one length-(K)
+Bluestein FFT. There are (K^2) choices of (q_2), only
+(O(1+C_3K^3)) choices of (q_3), and polylogarithmically many
+polynomial moments (r). Hence the table construction costs
+[
+\boxed{
+\widetilde O\left(K^3(1+C_3K^3)\right)
+=\widetilde O(K^3+C_3K^6).
+}
+\tag{50.8}
+]
+This is the direct cubic analogue of Li's Lemma 10; its proof is the
+same FFT-in-(q_1) construction, with (q_4) omitted. Li's Theorem 8
+interpolation argument also applies with the Taylor polynomial stopped
+at degree three, using (50.5) as the absorbed analytic remainder.
+
+The number of high-cone block queries in the shell is
+[
+\widetilde O(X/K);
+]
+the (O(\sqrt{X/q_0})) row-end fragments are smaller. With (50.4),
+[
+C_3K^7\asymp X,
+]
+so (C_3K^6\asymp X/K). Also (K^3\le X/K) throughout
+(q_0\le X\le N^{7/19}). The table plus query cost is therefore
+[
+\boxed{
+T_X\ll\widetilde O\left(C_3(X)^{1/7}X^{6/7}\right)
+=\widetilde O\left(N^{1/14}q_0^{-3/14}X^{5/7}\right).
+}
+\tag{50.9}
+]
+This increases with (X), so summing dyadically through
+(M=N^{7/19}) gives
+[
+\boxed{
+T_{\rm high,finite}(M)
+=\widetilde O\left(N^{194/665}\right),
+\qquad
+\frac{194}{665}=0.291729\ldots.
+}
+\tag{50.10}
+]
+This improves the quartic specialization (M^{6/7}=N^{6/19})
+from §47/§49.1. It is still above (4/15), so it does not finish the
+first-Riesz target. It is a finite-shell evaluator only; the
+undamped reciprocal tail (R>M) remains untouched.
+
+The only Li-paper facts used here are its general Taylor/moment
+construction and the FFT-in-(q_1) lemma. Li remarks that degree three
+does not improve the *unrestricted* divisor-sum problem because its
+curvature forces too many blocks; (50.1)–(50.7) show why that conclusion
+does not carry over to this strongly restricted high-slope cone.
