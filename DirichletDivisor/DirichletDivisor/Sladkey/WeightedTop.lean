@@ -2298,7 +2298,7 @@ When the new tangent is above the old one, the maximum lower boundary is
 exactly the new tangent.  The strict inequality on x makes the subtraction
 in the natural-number expression legitimate.
 -/
-private theorem weightedTopNodeHyperbolaLower_cast_eq_new
+theorem weightedTopNodeHyperbolaLower_cast_eq_new
     (a2 c2 c5 x : ℕ) (hOldBound : a2 * x ≤ c2)
     (hx : x < c5 - c2) :
     (weightedTopNodeHyperbolaLower a2 c2 c5 x : ℤ) =
@@ -2341,7 +2341,7 @@ private theorem weightedTopNodeHyperbolaLower_cast_eq_new
 Once x reaches the crossing of the two tangent lines, the maximum lower
 boundary is the old tangent.
 -/
-private theorem weightedTopNodeHyperbolaLower_cast_eq_old
+theorem weightedTopNodeHyperbolaLower_cast_eq_old
     (a2 c2 c5 x : ℕ) (hOldBound : a2 * x ≤ c2)
     (hx : c5 - c2 ≤ x) :
     (weightedTopNodeHyperbolaLower a2 c2 c5 x : ℤ) =
@@ -2373,7 +2373,7 @@ private theorem weightedTopNodeHyperbolaLower_cast_eq_old
   exact Int.toNat_of_nonneg hOldNonneg
 
 /-- The lower endpoint is exactly the conjunction of the two tangent bounds. -/
-private theorem weightedTopNodeHyperbolaLower_spec
+theorem weightedTopNodeHyperbolaLower_spec
     (a2 c2 c5 x y : ℕ) (hOldBound : a2 * x ≤ c2) :
     weightedTopNodeHyperbolaLower a2 c2 c5 x + 1 ≤ y ↔
       c2 - a2 * x + 1 ≤ y ∧
@@ -3564,7 +3564,7 @@ theorem weightedTop_oldTangent_endpoint_of_sqrt
 At the left square-root endpoint, the quotient is at least the tangent
 slope times the endpoint: (a₁*x₄) ≤ floor(n/x₄).
 -/
-private theorem weightedTop_left_sqrt_endpoint_bound
+theorem weightedTop_left_sqrt_endpoint_bound
     (n a1 x4 y4 : ℕ)
     (hx4pos : 0 < x4)
     (hx4 : x4 = Nat.sqrt (n / a1))
@@ -3591,7 +3591,7 @@ private theorem weightedTop_left_sqrt_endpoint_bound
 At the next integer after the square-root endpoint, the quotient has
 fallen below the tangent slope times that integer.
 -/
-private theorem weightedTop_right_sqrt_endpoint_bound
+theorem weightedTop_right_sqrt_endpoint_bound
     (n a1 x5 y5 : ℕ)
     (ha1 : 0 < a1)
     (hx5pos : 0 < x5)
@@ -3623,7 +3623,7 @@ private theorem weightedTop_right_sqrt_endpoint_bound
 For every positive x no larger than x₄, the new lower tangent through
 (x₄,y₄) lies below floor(n/x), provided its endpoint slope is bounded.
 -/
-private theorem weightedTop_c4_line_le_quotient
+theorem weightedTop_c4_line_le_quotient
     (n a1 x4 y4 c4 x : ℕ)
     (hx4pos : 0 < x4)
     (hxpos : 0 < x)
@@ -3670,7 +3670,7 @@ private theorem weightedTop_c4_line_le_quotient
 For every x at or to the right of x₅, the new lower tangent through
 (x₅,y₅), truncated at zero, lies below floor(n/x).
 -/
-private theorem weightedTop_c5_line_le_quotient
+theorem weightedTop_c5_line_le_quotient
     (n a1 x5 y5 c5 x : ℕ)
     (hx5pos : 0 < x5)
     (hxpos : 0 < x)
@@ -4216,7 +4216,7 @@ theorem weightedTopNodeHyperbolaBandNat_sum_eq_piecewiseLower
 The second M-strip's upper endpoint is the new tangent line, provided the
 old tangent subtraction is nonnegative and x has not passed the crossing.
 -/
-private theorem weightedTopSecondStrip_upper_eq_newTangent
+theorem weightedTopSecondStrip_upper_eq_newTangent
     (a2 c2 c5 x : ℕ)
     (hOldBound : a2 * x ≤ c2)
     (hc2 : c2 ≤ c5)
