@@ -1421,3 +1421,163 @@ Consequently, the central strip has a plausible total cost below \(N^{4/15+o(1)}
 N^{16/95+o(1)}+N^{3/20+o(1)},
 \]
 provided the finite special-function endpoint ledger is certified. This is an arithmetic-operation estimate for the central strip, not a proof of the global high-side algorithm.
+
+
+## 16. Exact mixed-derivative identity for the finite/infinite spatial strip
+
+The central strip is
+\[
+\mathcal L_X=\{(x,y):1\le x<X,\ y\ge X\}.
+\]
+Use the closed integration interval \([1,X]\) with the trapezoidal endpoint convention; the integer sum over \(1,\ldots,X-1\) is obtained by the endpoint correction \(\tfrac12(g(1)-g(X))\). For positive integer frequencies \(a,b\), define
+\[
+F^{\rm strip}_{a,b}
+=\int_1^X\int_X^\infty
+f(x,y)\cos(2\pi ax)\cos(2\pi by)\,dy\,dx,
+\qquad f(x,y)=\Phi(T-xy).
+\]
+Two integrations by parts in the finite \(x\)-interval and two in the half-line \(y\)-interval give the exact identity
+\[
+\begin{aligned}
+(2\pi a)^2(2\pi b)^2F^{\rm strip}_{a,b}
+={}&-f_{xy}(X,X)+f_{xy}(1,X)\\
+&-\int_X^\infty
+\big(f_{xyy}(X,y)-f_{xyy}(1,y)\big)
+\cos(2\pi by)\,dy\\
+&+\int_1^X f_{xxy}(x,X)\cos(2\pi ax)\,dx\\
+&+\int_1^X\int_X^\infty
+f_{xxyy}(x,y)\cos(2\pi ax)\cos(2\pi by)\,dy\,dx.
+\end{aligned}
+\tag{16.1}
+\]
+Because \(xX\le X^2<T\) on \(1\le x\le X\), the kernel is exactly affine there:
+\[
+f_{xy}(x,X)=-1,\qquad f_{xxy}(x,X)=0.
+\]
+The first two terms and the \(y=X\) edge therefore vanish. The remaining one-dimensional edge functions are
+\[
+e_1(y)=2\Phi''(T-y)-y\Phi'''(T-y),
+\]
+\[
+e_X(y)=2X\Phi''(T-Xy)-X^2y\Phi'''(T-Xy).
+\]
+They are supported respectively on
+\[
+T\le y\le T+sh,\qquad
+T/X\le y\le(T+sh)/X.
+\]
+Their derivative norms satisfy, for \(L\le s-4\),
+\[
+\|e_1^{(L)}\|_1+\|e_X^{(L)}\|_1
+\ll C_sNh^{-L-1}.
+\]
+The \(e_X\) support has length \(sh/X<1\) for the exponents under consideration, but the integral formula is exact irrespective of whether it contains an integer. Repeated integration by parts gives
+\[
+\boxed{
+\sum_{b\ge1}\frac1{b^2}
+\left|\int_X^\infty(e_X(y)-e_1(y))\cos(2\pi by)\,dy\right|
+\ll C_sNh^{-L-1}.
+}
+\tag{16.2}
+\]
+The double integral in (16.1) is exactly the mixed-derivative strip kernel in (12.3), with
+\[
+f_{xxyy}(x,y)=G(xy).
+\]
+Thus the positive-positive strip transform is reduced to the central-strip oscillatory integral plus two explicit one-dimensional transition edges. For \(L=s-4\) and \(h=N^{6/19+o(1)}\), (16.2) is negligible for slowly increasing \(s\).
+
+The other three sign combinations in the cosine product are handled by the same formula after changing signs in the phases; the derivative identities and edge supports are unchanged.
+
+---
+
+## 17. Exact zero-axis evaluation for the spatial strip
+
+The two zero-frequency axes of the strip can also be evaluated without a two-dimensional oscillatory sum. Use the primitive
+\[
+A(u)=\int_{-\infty}^u\Phi(v)\,dv
+=
+\begin{cases}
+u^2/2-\kappa_s h^2,&u\ge0,\\
+0,&u\le-sh,
+\end{cases}
+\]
+with its piecewise-polynomial transition on \([-sh,0]\).
+
+### 17.1 Integrating the long \(y\)-direction first
+
+For fixed integer \(1\le x<X\),
+\[
+J_X(x)=\int_X^\infty\Phi(T-xy)\,dy
+=\frac{A(T-Xx)}x.
+\]
+Since \(Xx<X^2<T\), this is exactly
+\[
+\boxed{
+J_X(x)=
+\frac{T^2/2-\kappa_sh^2}{x}
+-TX+\frac{X^2x}{2}.
+}
+\tag{17.1}
+\]
+Therefore its sum over the small-coordinate columns is
+\[
+\boxed{
+\sum_{x=1}^{X-1}J_X(x)
+=
+\left(\frac{T^2}{2}-\kappa_sh^2\right)H_{X-1}
+-TX(X-1)
++\frac{X^2(X-1)X}{4}.
+}
+\tag{17.2}
+\]
+This is the exact zero-frequency contribution in the long direction. The associated \(x\)-cosine axis terms combine with it by the finite-interval Poisson formula, so no separate high-frequency evaluation of \(J_X\) is required.
+
+### 17.2 Integrating the short \(x\)-direction first
+
+For fixed \(y\ge X\), define
+\[
+K_X(y)=\int_1^X\Phi(T-xy)\,dx
+=\frac{A(T-y)-A(T-Xy)}y.
+\tag{17.3}
+\]
+Its integer sum over \(y\ge X\) is explicitly decomposed into the following ranges (all endpoints rounded by the indicated floor/ceiling convention):
+
+1. **Both arguments nonnegative**, \(X\le y\le T/X\). Here the \(-\kappa_sh^2\) constants cancel and
+   \[
+   \boxed{
+   K_X(y)=T(X-1)-\frac{X^2-1}{2}\,y.
+   }
+   \tag{17.4}
+   \]
+   Its sum is a Faulhaber polynomial.
+
+2. **First moving transition**, \(T/X<y<(T+sh)/X\). This interval has length \(sh/X<1\), so it contains at most one integer. Its contribution is either zero or one explicit evaluation of (17.3) using the transition polynomial for \(A(T-Xy)\).
+
+3. **Only the first primitive remains active**, \((T+sh)/X\le y\le T\). Here \(A(T-Xy)=0\) and \(A(T-y)\) is quadratic, so
+   \[
+   \boxed{
+   K_X(y)=
+   \frac{T^2/2-\kappa_sh^2}{y}
+   -T+\frac y2.
+   }
+   \tag{17.5}
+   \]
+   Its sum is a harmonic-number difference plus first-power sums.
+
+4. **Final transition**, \(T<y<T+sh\). Here
+   \[
+   K_X(y)=\frac{A(T-y)}y.
+   \]
+   Split this interval into the \(s\) subintervals on which \(A(T-y)\) is a polynomial of degree \(s+1\). Divide each polynomial by \(y\); the quotient sums by Faulhaber and the remainder by a harmonic-number difference.
+
+5. For \(y\ge T+sh\), \(K_X(y)=0\).
+
+Consequently,
+\[
+\boxed{
+\sum_{y\ge X}K_X(y)
+}
+\]
+is computable with \(\operatorname{poly}(s)\) rational operations, harmonic numbers, and at most one exceptional transition sample near \(T/X\). The endpoint half-weights at \(x=1,X\) are given by the same explicit primitive \(A\) and are likewise elementary.
+
+The zero-frequency axis in the \(x\)-direction is handled by (17.2); the zero-frequency axis in the \(y\)-direction is handled by (17.3)–(17.5). Thus the strip's axes do not require a new power-sized computation. The remaining analytic work is the nonzero/nonzero strip transform (16.1), whose central far-cone part is treated conditionally in §15 and whose moving-saddle band is counted in §12.2.
