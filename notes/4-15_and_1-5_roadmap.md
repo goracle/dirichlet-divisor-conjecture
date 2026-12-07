@@ -688,3 +688,8 @@ Section 45 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_au
 ### 9.7 Exact square-diagonal cancellation at the first Poisson endpoint
 
 Section 46 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) shows that the strict hyperbola sum (m>d) has a (-f_d(d)/2) half-line Poisson endpoint. After the outer factor (2N^{3/4}d^{-5/4}), this is exactly (-S_{\rm sq}), canceling the explicit square diagonal in the hyperbola identity. Therefore §41's separate restoration of that diagonal is not justified as written. The candidate missing square coefficient must instead be matched to the second-transform (b=n) half-saddle, with the first-transform near-(q=\sqrt N) Fresnel transition included. The two boundary profiles must be compared under one common cutoff convention.
+
+
+### 9.8 Direct Li-table transfer: finite high cone solved, tail not solved
+
+Section 47 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) specializes Li's Sections 4–6 to the high-slope rows (b\ge q_0a), (q_0=N^{1/5}). The extra ((a/B)^2\le q_0^{-2}) factor restricts the fourth Taylor residue set; with (K=X^{1/7}), Li's actual FFT moment tables evaluate a finite product shell at \(\widetilde O(X^{6/7})\), and the curvature/admissibility conditions hold through (M=N^{7/19}). Thus the finite high cone costs \(M^{6/7}), without using Hiary. The transfer stops at the infinite point-kink tail: Li's (W(m)) decays Gevrey in (L\sqrt m), while our high-side factor is (-1+o(1)), so Li's (M=N/H^2\) truncation is unavailable. The tail B-process returns the reciprocal cone; table plus modewise tail balances at (6/19), not (4/15).
