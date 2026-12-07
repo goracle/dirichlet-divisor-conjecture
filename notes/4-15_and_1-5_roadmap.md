@@ -567,3 +567,10 @@ The most leveraged questions are now:
 5. For the stronger \(1/5\) target, determine whether the independent low-tree fallback frontier can be compressed to \(O(P_H\operatorname{polylog}N)\), or whether a genuinely paired terminal frontier is needed.
 
 The strategic distinction is now clear: \(4/15\) does not require paired low trees; its central unresolved part is the exact high-\(m(F)\) residual. The \(1/5\) target additionally needs a stronger low-side frontier compression.
+
+
+**Stationary-phase remainder audit (2026-12-07).** The exact quadratic Morse coordinate in §23 is retained, but §23.2's original one-regime amplitude derivative bound was too strong for \(|u|\gg\sqrt\Lambda\). The corrected two-regime recurrence splits at \(\sqrt\Lambda\), giving remainder
+\[
+O_K\!\left(\Lambda^{-1/2}R^{1-2K}+\Lambda^{-K}\right).
+\]
+After the existing mode weights and \(\|G\|_1\) bound, the two contributions are \(N^{73/95-K/5+o(1)}\) and \(N^{92/95-3K/5+o(1)}\), respectively, so fixed \(K=K(B)\) still gives \(O(N^{-B})\). The \(e(+u^2)\) versus \(e(-u^2)\) Fresnel convention is also made explicit by conjugation. This repairs the displayed tail estimate; the remaining obligations are the boundary-symbol aggregation and the uniformity/bit-cost of the complete mode sum, so the global exponent remains conditional.
