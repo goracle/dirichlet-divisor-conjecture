@@ -5724,3 +5724,241 @@ promising candidate with a plausible quartic-coefficient advantage.
 Its selected-slice FFT cost, final precision, and exact interface with
 the low Farey forest are not closed. The (6/19) figure remains a
 finite-component balance, not a complexity theorem for (R_1(N)).
+
+
+## 49. High-cone-only Li audit: finite table verified, reciprocal-tail table bottleneck quantified
+
+This section audits only the high-cone transforms. It does not revisit
+the low-side recursion or its complexity.
+
+### 49.1 The finite product cone really does fit Li's table construction
+
+Li's paper explicitly proves the selected-fourth-coordinate statement
+needed in §47. In Lemma 10 (Section 5), for each fixed
+((q_2,q_3,q_4,r)), the (q_1)-moments are one length-(K) DFT.
+Consequently, if only a set
+(mathcal Q_4\subseteq\{0,\ldots,K^4-1\}) of fourth residues is
+needed, the construction costs
+[
+\widetilde O(K^6|\mathcal Q_4|),
+]
+rather than (\widetilde O(K^{10})). This is stated explicitly at
+arXiv:2609.29949, Section 5, immediately after Lemma 10. Section 6
+then uses exactly this selected-slice construction for the dyadic
+product shells. Thus §48.3's earlier warning that this particular
+FFT saving still needed to be supplied is superseded.
+
+For our high cone (b\ge q_0a), on a shell (X\le aB<2X),
+[
+|\alpha_4|
+=\frac5{64}\sqrt N(aB)^{-3/2}
+\left(\frac aB\right)^2K^4
+\ll \sqrt N X^{-3/2}q_0^{-2}K^4.
+]
+Hence only
+[
+|\mathcal Q_4|
+\ll1+\sqrt N X^{-3/2}q_0^{-2}K^4
+]
+fourth-coordinate slices occur. With (q_0=N^{1/5}),
+(X\ge q_0), and (K=X^{1/7}),
+[
+\sqrt N X^{-3/2}q_0^{-2}K^4
+\le \sqrt Nq_0^{-2}X^{-13/14}
+\le N^{-3/35}.
+]
+Therefore the selected table costs (\widetilde O(K^6)), matching
+the (\widetilde O(X/K)) block-query count.
+
+The remaining Li hypotheses are also compatible on these blocks:
+(B\ge q_0a), (K\le M^{1/7}=N^{1/19+o(1)}\ll q_0\le B), and
+[
+2^{20}NaK^{10}\le B^9
+]
+follows from
+(2^{20}NK^{10}\le q_0^9), since
+(NK^{10}\le N M^{10/7}=N^{29/19+o(1)}\ll N^{9/5}=q_0^9).
+The number of rows is at most (O(\sqrt{X/q_0})); summing
+(X/(aK)) over the rows gives
+(\widetilde O(X/K)=\widetilde O(X^{6/7})) blocks.
+
+There is also no hidden analyticity problem from the smoothing multiplier.
+For the actual weight
+[
+V(R)=R^{-5/4}\left(\widehat\rho(\sqrt{R/P})-1\right),
+\qquad P=N/H^2\asymp N^{1/5},
+]
+let (R=a(B+Kt)), with (t) on Li's Bernstein ellipse (E_2).
+As in Li's Lemma 7,
+(Re R\gg aB) and (|\Im R|\ll aK). Thus
+[
+\left|\Im\sqrt{R/P}\right|
+\ll \frac{K}{\sqrt P}\sqrt{\frac aB}
+\le \frac{K}{\sqrt{Pq_0}}
+\ll N^{1/19-1/5+o(1)}=o(1).
+]
+Since (widehat\rho) is the Fourier transform of a compactly
+supported density,
+[
+|\widehat\rho(z)|\le e^{2\pi|\Im z|}.
+]
+So (V(a(B+Kt))) is holomorphic and polynomially bounded on (E_2).
+The global factor (N^{3/4}) is absorbed into the coefficient/precision
+budget by increasing the requested block precision by (O(\log N))
+bits. Li's Theorem 8 then gives polylogarithmic cost per block.
+
+**Conclusion for the finite cone.** The (\widetilde O(M^{6/7}))
+finite high-cone evaluator in §47 is a valid specialization of Li's
+actual Section 5–6 construction, once the dyadic row endpoints are
+stopped at the high-cone boundary. This conclusion concerns only
+(R\le M); it says nothing about the undamped tail (R>M).
+
+### 49.2 The reciprocal phase is smooth, but the naive Li key set does not reuse well
+
+In the primitive-fraction form (42.1), the phase is
+[
+\phi_p(q)=-\frac{Np}{q}.
+]
+This is a smooth analytic phase in (q), not a Kloosterman phase.
+On a block (q=B+Kt),
+[
+\phi_p(B+Kt)
+=-\frac{Np}{B}
++\sum_{j\ge1}(-1)^{j+1}
+\frac{NpK^j}{B^{j+1}}t^j.
+]
+A quartic Li table would use the keys
+[
+q_j\equiv
+\operatorname{nint}\!\left(
+(-1)^{j+1}\frac{NpK^j}{B^{j+1}}
+\right)\pmod{K^j},
+\qquad 1\le j\le4,
+]
+and the curvature restriction is
+[
+\frac{NpK^5}{B^6}\ll1.
+\tag{49.1}
+]
+
+There is a quantitative key-count obstruction to the *straightforward
+one-dimensional Li table in the denominator variable*. Consider the
+top denominator band (B\asymp\sqrt N), where
+(q\in[A/2,3A/4]), (A\asymp\sqrt N). On this band
+(H_{\lfloor A/q\rfloor}=1), so the harmonic multiplier in (42.1)
+is constant. There are
+[
+P_*\asymp\frac{B}{\kappa_-}
+\asymp N^{7/38}
+]
+admissible numerator values (p), with
+(kappa_-=N^{6/19}); one can choose a fixed block start (B)
+for all these (p).
+
+For that family the quadratic coefficient is
+[
+\alpha_2(p)=-\frac{NpK^2}{B^3}.
+]
+As (p) increases by one, its step is
+[
+\Delta_p\alpha_2\asymp \frac{NK^2}{B^3}
+\asymp K^2N^{-1/2}.
+]
+Across the (P_*\) numerator values, its total variation is
+[
+\Delta\alpha_2\asymp
+\frac{NK^2}{B^2\kappa_-}
+\asymp K^2N^{-6/19}.
+]
+This is strictly smaller than the modulus (K^2), so there is no
+modular wrap in this coordinate. The number of distinct rounded
+(q_2)-keys is therefore
+[
+\boxed{
+Q_2\asymp
+\min\left(N^{7/38},\ K^2N^{-6/19}\right),
+}
+\tag{49.2}
+]
+up to constant factors (with (Q_2=O(1)) below the point where the
+second quantity reaches one).
+
+Li's Section 5 constructs a length-(K) Fourier transform for each
+fixed ((q_2,q_3,q_4,r)). Thus distinct (q_2)-values alone force
+at least (KQ_2) table work for this block family; variation in
+(q_3,q_4) can only increase the number of distinct tuples. Computing
+only the single (q_1) moment actually queried by a block directly
+costs (K) as well, so it does not evade this count.
+
+The full primitive cone contains
+[
+\asymp \frac{A^2}{\kappa_-}
+\asymp N^{13/19}
+]
+lattice pairs in this top-scale region, and hence
+(\asymp N^{13/19}/K) length-(K) block queries. The resulting
+cost lower envelope for this *standard q-block table architecture* is
+[
+T(K)\gtrsim
+\max\left{
+K\min(N^{7/38},K^2N^{-6/19}),
+\frac{N^{13/19}}K
+\right}.
+]
+Its optimum occurs at (K\asymp N^{1/4}), where both terms have
+exponent
+[
+\boxed{
+\frac14+\frac7{38}
+=\frac{13}{19}-\frac14
+=\frac{33}{76}
+=0.43421\ldots.
+}
+\tag{49.3}
+]
+For smaller (K), the number of block queries is larger; for larger
+(K), the distinct-(q_2) table cost is larger. Thus a direct
+one-dimensional Li quartic table in (q) does not reach (4/15),
+or even (1/3), on this high-denominator subregion.
+
+This is **not** a lower bound for arbitrary algorithms or for every
+possible use of Li's ideas. It diagnoses why the naive proposal
+“precompute a Li table indexed by the short numerator (p)” is
+insufficient: the quadratic Taylor key changes across the (p)-rows
+fast enough that the length-(K) transforms are not reused enough.
+The primitive form also carries ((p,q)=1); the harmonic factor is
+constant on the chosen top band, but coprimality must still be
+handled, for example by Möbius inversion. Removing that coprimality
+and its dilation weights by the exact identity in §40 returns the
+unreduced cone, where the phase is linear in one variable but the
+number of rows is (\asymp\sqrt N). Neither representation, with a
+one-dimensional block table alone, closes the tail.
+
+### 49.3 What a genuinely new high-tail table would need
+
+A viable improvement must couple different numerator rows, rather than
+building a separate (q_2,q_3,q_4) slice for almost every block.
+There are two plausible routes:
+
+1. A genuinely two-dimensional table in ((p,q)), exploiting the
+   relation
+   [
+   \phi(p,q)=-Np/q
+   ]
+   and the fact that the Taylor coefficient vector is generated by
+   the ratio (p/q). The table must share work across both (p) and
+   (q), while handling the coprimality condition and the sharp
+   product-ratio boundaries.
+
+2. A reciprocal/Farey transform that batches the rational slopes
+   (p/q) before local Taylor expansion. Any proposed transform must
+   give an explicit count of occupied moment-key tuples and a
+   preprocessing cost; merely noting that (p\le N^{7/38}) is not
+   enough.
+
+The immediate falsifiable target is to exhibit a family of distinct
+blocks of total size (N^{13/19+o(1)}) whose joint key tuples can be
+covered by (o(N^{33/76})) FFT slices of polylogarithmic cost per
+query. If that cannot be done, the ordinary Li moment-table mechanism
+has reached its limit on this tail and we should switch to a genuinely
+two-dimensional or arithmetic summation method.
