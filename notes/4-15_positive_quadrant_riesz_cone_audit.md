@@ -4180,3 +4180,85 @@ problem is a weighted count/evaluation of the near-square pairs
 \((m,h)\) in (36.5), plus the angular transition, nonstationary tails, and
 the dilation-\(g\) ledger.
 
+
+
+## 37. The CRT product does not by itself average the near-square set
+
+There is a useful reformulation of the stationary condition in §36.4 that
+shows why simply applying a complete-period average in the unitary divisor
+\(\alpha\) will not finish the calculation.
+
+Put \(Q=4g^2N\). For fixed \(g,h,\beta\), the stationary condition for
+\(m=\alpha\beta\) is
+\[
+0<\Delta=h^2-Q\alpha\beta
+\ll \frac{Q}{\alpha\beta}.
+\]
+Writing \(\alpha_0=h^2/(Q\beta)\), this forces
+\[
+\boxed{
+0<\alpha_0-\alpha
+\ll\frac1{\alpha\beta^2}
+\le\frac1{\alpha\beta}
+=\frac1m.
+}
+\tag{37.1}
+\]
+On the high side \(m>P_*=N^{1/5+o(1)}\), the admissible interval in
+\(\alpha\) has width \(O(N^{-1/5+o(1)})\). Thus for fixed \(h,\beta\) it
+contains at most one integer \(\alpha\) for sufficiently large \(N\).
+There is no complete block of \(\alpha\bmod\beta\) over which to replace
+the inverse phase by a Ramanujan sum. The CRT product (36.4) aggregates all
+roots at fixed \(m,h\), but it does not smooth the coupled near-square
+constraint when \(m\) itself is being summed.
+
+The condition can also be written as a small-residue problem. Since
+\(\Delta\ll Q/m<Q\) for \(m>P_*\), we have
+\[
+m=\left\lfloor\frac{h^2}{Q}\right\rfloor,\qquad
+\Delta=h^2\bmod Q,
+\]
+and hence
+\[
+\boxed{
+1\le h^2\bmod Q
+\ll \frac{Q^2}{h^2},
+\qquad
+\sqrt{QP_*}\ll h\ll Q
+}
+\tag{37.2}
+\]
+in the finite-stationary range \(m\ll Q\). This is a very thin set of
+integers whose square has a small *positive* least residue modulo \(Q\).
+For a dyadic interval \(h\asymp H\), the allowed residue interval has
+length \(O(Q^2/H^2)\). Uniform distribution would predict
+\[
+\#\{h\asymp H:\ 1\le h^2\bmod Q\ll Q^2/H^2\}
+\asymp \frac QH.
+\]
+At the lower endpoint \(H\asymp\sqrt{QP_*}\), this heuristic count is
+\[
+\frac QH\asymp\sqrt{\frac Q{P_*}}
+=g\,N^{2/5+o(1)}.
+\]
+This is a heuristic, not a proved upper bound. A usable algorithm needs a
+deterministic way to enumerate or sum this small-residue set with a cost
+below the target exponent; scanning all \(h\) costs \(O(Q)\), while the
+standard complete quadratic Gauss-sum discrepancy error is too large at
+the \(Q/H\) scale in the first dyadic block.
+
+There is a second practical qualification: evaluating (36.4) by its local
+product requires the prime-power factorization of each resonant \(m\).
+A straightforward smallest-prime-factor sieve through \(m\asymp Q\) costs
+\(Q^{1+o(1)}\), so the product formula alone does not give a sublinear
+batch algorithm. One would need either a factorization-free evaluation of
+the weighted root sum or a way to generate only the resonant \(m\)'s and
+factor that sparse set.
+
+**Conclusion.** The progression transform has reduced the root-index
+problem to two explicit arithmetic tasks: (i) enumerate/evaluate small
+positive square residues \(h^2\bmod 4g^2N\) in the moving range (37.2);
+(ii) evaluate the associated CRT root products without paying for a full
+factorization table. Neither task is solved here. This explains precisely
+why the promising CRT identity is a structural reduction, not yet a
+complexity improvement.
