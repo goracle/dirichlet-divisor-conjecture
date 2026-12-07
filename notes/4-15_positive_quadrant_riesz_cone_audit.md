@@ -1649,3 +1649,175 @@ The corner values \(f(1,X)\) and \(f(X,X)\) are just \(T-X\) and \(T-X^2\), resp
 Applying the one-dimensional Poisson identity to the boundary functions shows that the endpoint half-weights, boundary cosine rows, and corner terms in the tensor formula combine to the half-weighted versions of (17.6)–(17.8). Therefore they require only arithmetic progressions and the already-present \(s\)-piece transition sums; they do not introduce another oscillatory two-dimensional cost.
 
 Together, §§16–17 account for the central strip's nonzero/nonzero mixed transform, its zero axes, and its finite/infinite boundary rows. The only still-conditional part of its nonzero/nonzero transform is the finite special-function evaluation of the far-central endpoint symbols in §15 and the incomplete-Fresnel evaluation of the \(N^{16/95+o(1)}\) moving-saddle modes in §12.2.
+
+
+## 18. Lean target for the exact high-square / Sladkey identity
+
+The repository already contains the exact ingredients in
+DirichletDivisor/Sladkey/WeightedTop.lean:
+
+- weightedS1_eq_nestedSum;
+- weightedS2_eq_diagonalSum;
+- weightedS3_eq_nestedSum;
+- weightedS1_add_weightedS2_add_weightedS3_eq_sqrtHalfRegion;
+- weightedDiagonalSquare_eq_squareBoxSum.
+
+The finite-set theorem should be formalized independently of the asymptotic argument. A clean helper definition is
+\[
+\operatorname{wRect}(N,a,b,c,d)
+=\sum_{x\in[a,b]}\sum_{y\in[c,d]}(N+1-xy),
+\]
+with integer casts as in the existing weightedS1/2/3.
+
+Set \(m=\operatorname{Nat.sqrt}N\), assume \(1\le X\le m\), and abbreviate
+\[
+S_{23}= \operatorname{weightedS2}(N,X,m,N/m)
++\operatorname{weightedS3}(N,X,m,1,N/m).
+\]
+The first theorem target is
+\[
+\boxed{
+S_{23}
+=
+\sum_{x=X}^{m}\sum_{y=1}^{\lfloor N/x\rfloor}(N+1-xy).
+}
+\tag{18.1}
+\]
+A short proof is to take weightedS1_add_weightedS2_add_weightedS3_eq_sqrtHalfRegion, rewrite weightedS1 by weightedS1_eq_nestedSum, and split the outer Finset.Icc 1 m at \(X-1\).
+
+Next define the lower cross-rectangle and high overlap square:
+\[
+B_X=\operatorname{wRect}(N,X,m,1,X-1),\qquad
+D_X=\operatorname{wRect}(N,X,m,X,m).
+\]
+Since \(x,y\le m\) implies \(xy\le m^2\le N\), there is no product filter in either rectangle. The rectangle formulas are exactly
+\[
+B_X=(X-1)(m-X+1)(N+1)
+-\left(\sum_{x=X}^{m}x\right)\left(\sum_{y=1}^{X-1}y\right),
+\]
+\[
+D_X=(m-X+1)^2(N+1)
+-\left(\sum_{x=X}^{m}x\right)^2.
+\]
+These follow from Finset.sum_mul and the first-power-sum formula already used by weightedP1.
+
+The final high-square theorem target is
+\[
+\boxed{
+\sum_{\substack{X\le x,y\\xy\le N}}(N+1-xy)
+=2(S_{23}-B_X)-D_X.
+}
+\tag{18.2}
+\]
+Use the involution \((x,y)\mapsto(y,x)\): every high-square pair has \(x\le m\) or \(y\le m\), because \((m+1)^2>N\); the intersection is precisely \([X,m]^2\). This is a finite Finset inclusion-exclusion proof.
+
+Finally, combining (18.2) with the analogous split of weightedS1 into the low overlap square and one strip gives
+\[
+\boxed{
+R_1(N)
+=2(S_1+S_2+S_3)-\operatorname{weightedDiagonalSquare}(N).
+}
+\tag{18.3}
+\]
+The last equality is already the content of the existing reflection theorem, but writing the two intermediate rectangle identities makes the spatial high-square interpretation explicit.
+
+**Implementation advice.** Add a new WeightedSpatialCut.lean importing WeightedTop.lean, prove (18.1) first, then the two rectangle closed forms, then (18.2). Avoid introducing a new recursive object: this is pure finite-set algebra. This theorem package is ready for Lean formalization, but it has not been added to the Lean project or locally built in this pass.
+
+---
+
+## 19. Radial Bessel-tail integration by parts with explicit recurrence
+
+This section supplies the repeated-integration-by-parts mechanism behind the conditional tail estimate in §7.1.
+
+Let
+\[
+A_m(r)=G(r)r^{-1/4},\qquad
+\lambda_m(r)=4\pi\sqrt{mr},\qquad
+q_m(r)=\frac1{i\lambda_m'(r)}
+=\frac{\sqrt r}{2\pi i\sqrt m}.
+\]
+Define
+\[
+A_{m,0}=A_m,\qquad
+A_{m,j+1}=-(q_m A_{m,j})'.
+\]
+Then for every integer \(L\le s-4\),
+\[
+\boxed{
+\int_T^{T+sh}A_m(r)e^{i\lambda_m(r)}\,dr
+=
+\int_T^{T+sh}A_{m,L}(r)e^{i\lambda_m(r)}\,dr.
+}
+\tag{19.1}
+\]
+All boundary terms vanish: \(G^{(j)}(T)=G^{(j)}(T+sh)=0\) for \(0\le j<L\), because \(G=(r^2g'')''\) and the transition kernel matches its linear/zero extensions through derivative order \(s-1\).
+
+### 19.1 Coefficient expansion and derivative norm
+
+Repeated use of the product rule gives
+\[
+A_{m,L}(r)=
+\sum_{k=0}^{L}c_{L,k}(r)A_m^{(k)}(r),
+\]
+where
+\[
+|c_{L,k}(r)|
+\le (CL)^{2L}m^{-L/2}N^{k-L/2},
+\qquad T\le r\le T+sh.
+\tag{19.2}
+\]
+To see the scale, each of the \(L\) recurrence steps contributes one factor \(q_m\asymp N^{1/2}m^{-1/2}\). If \(k\) derivatives land on \(A_m\), the remaining \(L-k\) derivatives land on factors \(r^{1/2}\); each such derivative costs \(N^{-1}\). The number of product-rule terms and their integer coefficients are bounded by \((CL)^{2L}.
+
+The spline scaling gives, uniformly for \(0\le k\le L\),
+\[
+\boxed{
+\|A_m^{(k)}\|_{L^1([T,T+sh])}
+\le C_sN^{7/4}h^{-k-2}.
+}
+\tag{19.3}
+\]
+Indeed \(G\) is dominated by \(r^2\Phi''''(T-r)\), whose \(k\)-th derivative has pointwise scale \(N^2h^{-k-3}\); multiplication by \(r^{-1/4}\) and integration over a length-\(O(sh)\) interval gives (19.3), with all polynomial-in-\(s\) factors absorbed into \(C_s\).
+
+Combining (19.2) and (19.3), and using \(h<N\), yields
+\[
+\boxed{
+\|A_{m,L}\|_1
+\le
+C_s(CL)^{2L}
+N^{7/4}h^{-2}
+\left(\frac{\sqrt{N/m}}{h}\right)^L.
+}
+\tag{19.4}
+\]
+This is the desired radial oscillatory gain. It is important that the terms with \(k<L\) are no larger than the \(k=L\) scale: their ratio contains \((h/N)^{L-k}\le1\).
+
+### 19.2 Summing the product tail
+
+The leading \(Y_0\) Bessel term, after the two cosine-Poisson denominators, has coefficient bounded by
+\[
+C\,D_q(m)m^{-9/4}
+\]
+with
+\[
+D_q(m)=\#\{a\mid m:m\ge qa^2+a\}\le d(m).
+\]
+Thus (19.4) gives
+\[
+\begin{aligned}
+E_{\rm tail}(M)
+&\ll C_s(CL)^{2L}N^{7/4}h^{-2-L}N^{L/2}
+\sum_{m>M}d(m)m^{-9/4-L/2}\\
+&\ll C_s(CL)^{2L}
+N^{7/4+L/2}h^{-L-2}
+M^{-5/4-L/2+\epsilon}.
+\end{aligned}
+\]
+The elementary divisor bound \(d(m)\ll_\epsilon m^\epsilon\) is sufficient for the second line.
+
+Therefore the exponent balance in (7.2) is supported by an explicit integration-by-parts recurrence. For the diagonal choice \(s(N)=\lfloor\sqrt{\log\log N}\rfloor\) and \(L=s-4\),
+\[
+\log\big(C_s(CL)^{2L}\big)=O(s\log s)=o(\log N),
+\]
+so the recurrence constants are \(N^{o(1)}\).
+
+**Remaining qualification.** This establishes the radial tail for the leading Bessel asymptotic term. The next Bessel asymptotic term can be handled by the same recurrence with one extra power of \(m^{-1/2}\). The residual after a fixed number of Bessel terms should be bounded absolutely, as in §7, rather than differentiated \(L\) times. The finite restricted Li-table bit-cost and the exact summation of the transition/endpoint symbols are still separate obligations. Thus §19 strengthens the radial-tail lemma but does not, by itself, turn the \(6/19+o(1)\) balance into an end-to-end algorithm.
