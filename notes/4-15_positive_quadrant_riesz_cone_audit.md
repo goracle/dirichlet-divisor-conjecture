@@ -1766,7 +1766,7 @@ where
 \qquad T\le r\le T+sh.
 \tag{19.2}
 \]
-To see the scale, each of the \(L\) recurrence steps contributes one factor \(q_m\asymp N^{1/2}m^{-1/2}\). If \(k\) derivatives land on \(A_m\), the remaining \(L-k\) derivatives land on factors \(r^{1/2}\); each such derivative costs \(N^{-1}\). The number of product-rule terms and their integer coefficients are bounded by \((CL)^{2L}.
+To see the scale, each of the \(L\) recurrence steps contributes one factor \(q_m\asymp N^{1/2}m^{-1/2}\). If \(k\) derivatives land on \(A_m\), the remaining \(L-k\) derivatives land on factors \(r^{1/2}\); each such derivative costs \(N^{-1}\). The number of product-rule terms and their integer coefficients are bounded by \((CL)^{2L}\).
 
 The spline scaling gives, uniformly for \(0\le k\le L\),
 \[
