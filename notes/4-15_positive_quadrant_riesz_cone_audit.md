@@ -3162,3 +3162,111 @@ combined with the slowly varying transition parameter and the
 polynomial-exponential spline integrals described in §§5 and 20, with one
 uniform precision ledger. The complementary reciprocal cone and the
 restricted Li-table construction also remain open.
+
+
+### 29.1 Outer aggregation for the only retained upper-endpoint orders
+
+For the far high cone of §9, write
+\[
+Q=\left\lceil\frac{T+sh}{X^2}\right\rceil,\qquad
+b=Qa+d,\qquad
+\theta(r)=Q-\frac r{X^2}\ge0,\qquad
+D_a=\left\lfloor\frac Ma\right\rfloor-Qa.
+\]
+Then \(1\le d\le D_a\), \(a\le A_*=\sqrt{M/Q}\), and
+\[
+b-\frac{ar}{X^2}=d+a\theta(r).
+\]
+The \(n\)-th upper endpoint symbol from (29.4), with \(j=n-t\), is therefore
+\[
+C_{n,j}\,
+a^j r^j X^{-n-2j-1}
+(d+a\theta(r))^{-n-j-1},
+\qquad 0\le j\le n,
+\]
+for a rational constant \(C_{n,j}\). After including the actual Fourier weights
+\(a^{-2}(Qa+d)^{-2}\), the finite \(d\)-sum is exactly
+\[
+\Sigma_v(a,\theta;D_a)
+=S_v(Qa,a\theta;D_a),
+\qquad v=n+j+1,
+\]
+with \(S_v\) from §20.1.
+
+Use the scaled transition variable
+\[
+\tau=a\theta,\qquad
+\tau_0=a\left(Q-\frac{r_0}{X^2}\right),
+\qquad r_0=T+\frac{sh}{2}.
+\]
+The exact derivative identity is
+\[
+\boxed{
+\frac{d^\ell}{d\tau^\ell}S_v(Qa,\tau;D_a)
+=(-1)^\ell(v)_\ell S_{v+\ell}(Qa,\tau;D_a).
+}
+\tag{29.6}
+\]
+For \(v+\ell\ge2\) and \(\tau\ge0\),
+\[
+S_{v+\ell}(Qa,\tau;D_a)
+\le (Qa)^{-2}\zeta(v+\ell)
+\ll_v \frac1{Q^2a^2}.
+\tag{29.7}
+\]
+For the unique \(v=1\) case, the undifferentiated sum has the logarithmic bound
+\(S_1(Qa,\tau;D_a)\ll \log(2Qa)/(Q^2a^2)\), while every positive derivative
+satisfies (29.7). Thus a degree-three Taylor expansion in \(\tau-\tau_0\)
+has a uniform fourth-order remainder bounded by
+\[
+C_{n,j}\frac{\eta_*^4}{Q^2a^2},
+\qquad
+\eta_*:=\sup_{a\le A_*}a|\theta(r)-\theta(r_0)|
+\le \frac{A_*sh}{X^2}
+=N^{-2/5+o(1)}.
+\tag{29.8}
+\]
+
+For the explicitly retained orders from §9.2,
+\[
+(n,j)\in\{(0,0),(1,0),(1,1),(2,0),(2,1),(2,2)\},
+\]
+the \(a\)-sum in the Taylor remainder is bounded by
+\[
+\sum_{a\le A_*}a^{-2}\,a^j\,(Q^2a^2)^{-1}
+\le Q^{-2}\sum_{a\ge1}a^{j-4}
+\ll Q^{-2},
+\]
+because \(j\le2\). Multiplying by \(\|G\|_1\ll N^{26/19+o(1)}\), by
+\(r^j\ll N^j\), by \(X^{-n-2j-1}\), and by \(\eta_*^4\), gives
+\[
+\boxed{
+E_{n,j}^{\rm Taylor}
+\ll
+N^{(-98-38n+19j)/95+o(1)}.
+}
+\tag{29.9}
+\]
+The worst case is \((n,j)=(0,0)\), giving \(N^{-98/95+o(1)}\);
+all five higher symbols are smaller.
+
+The Taylor coefficients at \(\tau_0\) are finite combinations of
+\(S_{v+\ell}(Qa,\tau_0;D_a)\), hence are evaluated by §20.1–§21 with
+\(O(\operatorname{polylog}N)\) bit operations per \(a\). Since there are
+\(A_*=N^{8/95+o(1)}\) values of \(a\), and the remaining \(r\)-dependence is
+a polynomial times \(e(ar/X)\), the spline-piece integrals are exactly the
+polynomial-exponential moments already used in §5.1. This yields the
+candidate bound
+\[
+\boxed{T_{\rm upper\ endpoint}=N^{8/95+o(1)}}
+\tag{29.10}
+\]
+for the complete finite list of upper endpoint symbols, conditional on the
+certified interval implementations and the already-stated uniform
+precision/rounding ledger.
+
+This sharpens the status of the endpoint calculation: the algebraic
+\(b\)-sum and the outer \(a,r\) aggregation for \(n\le2\) now have explicit
+finite formulas and a power-saving Taylor remainder. The \(n\ge3\) symbols,
+the lower endpoint, and the interior remainder retain the absolute bounds
+of §9.2–§9.4.
