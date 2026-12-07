@@ -315,3 +315,4 @@ import DirichletDivisor.Sladkey.WeightedSpineEntryBounds
 import DirichletDivisor.HigherSpline
 import DirichletDivisor.HigherSplineAux
 import DirichletDivisor.HigherSplineRiesz
+import DirichletDivisor.HigherSplineTransition
