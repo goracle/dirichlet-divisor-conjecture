@@ -4262,3 +4262,114 @@ positive square residues \(h^2\bmod 4g^2N\) in the moving range (37.2);
 factorization table. Neither task is solved here. This explains precisely
 why the promising CRT identity is a structural reduction, not yet a
 complexity improvement.
+
+
+## 38. The initial stationary cutoff is root-dependent
+
+The complete CRT product in §36.3 aggregates the *unrestricted* root sum at
+a fixed pair ((m,h)). The stationary B-process has an additional
+root-dependent admissibility condition: the stationary point must lie
+after the first integer in its progression. This creates a partial-root
+fringe that is not represented by the complete product.
+
+Use representatives (r\in\{1,\ldots,m\}), with (r=m) representing
+the zero residue. Then every progression can be written
+(u=r+km) with initial index (k_0=2), including the zero root. Put
+[
+z_0(r)=2mk_0+2r-1=4m+2r-1,qquad
+\lambda=2g\sqrt{Nm},qquad
+\Delta=h^2-\lambda^2.
+]
+The stationary point is
+[
+k_h=\frac1{2m}\left(\frac h{\sqrt\Delta}-(2r-1)\right).
+]
+Thus (k_h\ge2) is equivalent to
+[
+\frac h{\sqrt{h^2-\lambda^2}}\ge4m+2r-1,
+]
+or, exactly,
+[
+\boxed{
+\lambda<h\le h_+(r):=
+\lambda\frac{4m+2r-1}
+{\sqrt{(4m+2r-1)^2-1}}.
+}
+\tag{38.1}
+]
+The function (z\mapsto z/\sqrt{z^2-1}) is decreasing. Hence
+(h_+(r)) decreases with (r).
+
+Define the common and full stationary endpoints
+[
+h_{\rm all}=\lambda\frac{6m-1}{\sqrt{(6m-1)^2-1}},
+\qquad
+h_{\rm any}=\lambda\frac{4m+1}{\sqrt{(4m+1)^2-1}}.
+]
+For (\lambda<h\le h_{\rm all}), every root contributes, so the
+complete CRT product (S_m(h)) is available. For
+(h_{\rm all}<h\le h_{\rm any}), only the initial segment
+[
+\boxed{
+r\le R_m(h):=
+\left\lfloor
+\frac12\left(
+\frac h{\sqrt{h^2-\lambda^2}}-4m+1
+\right)
+\right\rfloor
+}
+\tag{38.2}
+]
+of the CRT roots contributes. The exact root factor in this fringe is
+[
+e\!\left(-\frac h{2m}\right)
+\sum_{\substack{1\le r\le R_m(h)\\r(r-1)\equiv0\pmod m}}
+e\!\left(\frac{hr}{m}\right),
+]
+a partial idempotent exponential sum. It is not the full product (36.4).
+
+The fringe is a positive proportion of the stationary interval, not a
+lower-order endpoint correction. Using
+(z/\sqrt{z^2-1}=1+(2z^2)^{-1}+O(z^{-4})), we get
+[
+h_{\rm all}-\lambda
+=\frac{\lambda}{72m^2}(1+O(m^{-1})),
+\qquad
+h_{\rm any}-\lambda
+=\frac{\lambda}{32m^2}(1+O(m^{-1})).
+]
+Consequently the common band occupies asymptotically (4/9) of the full
+stationary interval and the partial-root fringe occupies (5/9).
+
+This is a qualification, not a fatal loss of subpolynomial root complexity:
+there are (2^{\nu(m)}=m^{o(1)}) roots, so a partial sum can still be
+formed by explicit root enumeration at (m^{o(1)}) cost per ((m,h)).
+But the (O(\nu(m))) product formula alone does not evaluate the fringe.
+The angular factor (\omega_A(t_F)), already identified in §36 as
+root-split dependent, is an additional weight and also prevents using the
+unweighted complete product without an interior/edge decomposition.
+
+For a dyadic block (m\asymp X), each root has a stationary interval of
+length
+[
+h_+(r)-\lambda\asymp g\sqrt N\,X^{-3/2}.
+]
+Thus modewise enumeration over (m\in(P,M]), for a fixed dilation (g),
+has the deterministic incidence upper bound
+[
+\boxed{
+\sum_{P<m\le M}2^{\nu(m)}
+\left(1+g\sqrt N\,m^{-3/2}\right)
+\ll_\epsilon
+M^{1+\epsilon}+g\sqrt N\,P^{-1/2+\epsilon}.
+}
+\tag{38.3}
+]
+At (P=N^{1/5}), the near-bottom term is
+(gN^{2/5+o(1)}). This count is an enumeration bound, not a lower bound
+on the number of modes; exploiting cancellation or aggregating the
+partial-root sums across (m,h) remains the actual algorithmic target.
+
+The result audits only the lower progression endpoint (k_0=2). Any
+additional finite upper cutoff in (k) would impose another
+root-dependent condition and must be handled separately.
