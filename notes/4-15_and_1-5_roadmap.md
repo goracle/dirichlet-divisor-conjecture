@@ -668,3 +668,8 @@ cancels the harmonic factor. This yields the unrestricted rational cone (40.9). 
 ### 9.3 Exact stationary self-duality of the Möbius cone
 
 Section 41 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) applies Poisson in the numerator of (40.9). For (P_0\le bn\le M_0), the saddle is (x=\sqrt{Nb/n}); it lies on the cutoff plateau exactly for (b<n), and is uniformly separated from the cutoff edge by \(\gg\sqrt{N/M_0}\). The stationary amplitude is \(N^{3/4}/(\sqrt2(bn)^{5/4})\). After the external \(2\sqrt2\), the number of pairs \(b<n\) with product (R) gives \(\tau(R)-\mathbf1_{R\text{ square}}\); the original hyperbola square diagonal restores the full \(\tau(R)\). Thus the second stationary B-process returns the original shell exactly at main-term level. It is a self-duality obstruction, not a complexity improvement. The last numerator row costs only \(O(\sqrt{M_0})\); cutoff-diagonal and nonstationary remainders remain separate.
+
+
+### 9.4 Primitive-fraction form and the small-numerator batch problem
+
+Section 42 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) reduces the rational cone by (g=(a,b)), (a=gq,b=gp). The exact result is a weighted Farey sum with ((p,q)=1), denominator (q\le\sqrt N), and reduced numerator (p\le\sqrt M=N^{7/38+o(1)}). The (p=1) boundary is a weighted reciprocal Weyl sum over (q\asymp[N^{6/19},N^{2/5}]); the other (O(\sqrt M)) numerator layers need a shared/batched evaluator. Complete Dedekind reciprocity does not apply directly because the p-range is a short initial interval, not a complete residue system.
