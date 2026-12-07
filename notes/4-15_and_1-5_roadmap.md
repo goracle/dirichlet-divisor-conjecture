@@ -723,3 +723,8 @@ Since \(4/15<26/85<9/28\), this is the first plausible end-to-end first-Riesz ar
 ### 9.13 Direct tensor-table experiment rejected
 
 Section 52 of the cone audit tests a bivariate Li table for \(e(-Np/q)\) on the top high-cone denominator band. The first mixed Taylor key is \(q_{11}\bmod LK\), giving \(\asymp LK\) slices, and each slice needs an \(L\times K\) two-dimensional Fourier table. The preprocessing is therefore \((LK)^2\), against \(N^{13/19}/(LK)\) block queries; balance is \(N^{26/57}\), not useful. A successful joint method must exploit the bilinear Fourier kernel structurally rather than tensor Li's one-dimensional tables.
+
+
+### 9.14 Higher Riesz means: exact lift, no automatic exponent gain
+
+Section 53 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) studies the exact binomial means \(S_k(N)=\\sum_{n\\le N}\\binom{N-n}{k}d(n)\). They satisfy \(R_1(N)=\\Delta^{k-1}S_k(N+1)\); in particular \(R_1(N)=S_2(N+2)-S_2(N+1)\). For \(k=2\), an explicit signed Gevrey bump with moments 1 through 4 equal to zero preserves the quadratic kernel below the transition, so the local correction is still only \(H+O(1)\) divisor values. The order-\(k\) dual amplitude gains \( (N/m)^{(k-1)/2}\), but the \(k-1\) finite differences multiply it by the inverse factor \((m/N)^{(k-1)/2}\). Thus the target's high-frequency symbol returns to \(N^{3/4}m^{-5/4}\). For fixed \(k\), the same cubic Li table/local-correction balance remains \(26/85\); increasing Riesz order alone does not improve the exponent. A faster method would need joint cancellation across neighboring Riesz values before their high-frequency sums are evaluated, or a local correction faster than \(H\).
