@@ -3270,3 +3270,118 @@ This sharpens the status of the endpoint calculation: the algebraic
 finite formulas and a power-saving Taylor remainder. The \(n\ge3\) symbols,
 the lower endpoint, and the interior remainder retain the absolute bounds
 of §9.2–§9.4.
+
+
+## 30. The coupled two-dimensional stationary transform is also an involution
+
+The remaining complementary reciprocal cone from §28 is
+\[
+\mathcal C(K_0,K_q)
+=
+\sum_{K_0<k<K_q}
+\sum_{j>k/K_0}
+\frac{k}{j^2}e\!\left(-\frac{Nj}{k}\right).
+\tag{30.1}
+\]
+A natural alternative to repeating one-dimensional B-processes is to Poisson
+summate in \(k\) and \(j\) simultaneously. The interior stationary map can
+be computed exactly, and it returns the same cone geometry.
+
+For a smooth cutoff supported strictly inside
+\(K_0<k<K_q,\ j>k/K_0\), a dual frequency pair \((u,v)\) gives the phase
+\[
+\Phi_{u,v}(k,j)=-\frac{Nj}{k}+uk+vj.
+\]
+Its critical equations are
+\[
+-\frac Nk+v=0,\qquad \frac{Nj}{k^2}+u=0.
+\]
+Thus a critical point exists only for \(u<0<v\), and is
+\[
+k_*=\frac Nv,\qquad j_*=-\frac{uN}{v^2}.
+\]
+The Hessian is
+\[
+\nabla^2\Phi=
+\begin{pmatrix}
+-2Nj/k^3&N/k^2\\
+N/k^2&0
+\end{pmatrix},
+\qquad
+\det\nabla^2\Phi=-\frac{N^2}{k^4}<0.
+\]
+Its signature is zero, so the leading two-dimensional stationary-phase
+factor has no eighth-root phase. Since
+\[
+\frac{k_*}{j_*^2}
+\frac1{\sqrt{|\det\nabla^2\Phi(k_*,j_*)|}}
+=
+\frac{v}{u^2},
+\qquad
+\Phi(k_*,j_*)=\frac{uN}{v},
+\]
+the stationary main term is
+\[
+\frac{v}{u^2}e\!\left(\frac{uN}{v}\right).
+\]
+Writing \(h=-u>0\), this is exactly
+\[
+\boxed{
+\frac{v}{h^2}e\!\left(-\frac{Nh}{v}\right),
+}
+\tag{30.2}
+\]
+the same reciprocal kernel as in (30.1).
+
+The stationary point lies in the original cone precisely when
+\[
+K_0<\frac Nv<K_q,\qquad
+-\frac{uN}{v^2}>\frac{N}{vK_0}.
+\]
+Equivalently, the dual variables satisfy
+\[
+\boxed{
+\frac N{K_q}<v<\frac N{K_0},
+\qquad h>\frac v{K_0}.
+}
+\tag{30.3}
+\]
+Therefore the interior stationary transform maps
+\[
+\boxed{
+\mathcal C(K_0,K_q)
+\longmapsto
+\mathcal C\!\left(\frac N{K_q},\frac N{K_0}\right),
+}
+\tag{30.4}
+\]
+with the same slope parameter \(K_0\). Applying the map again restores the
+original interval:
+\[
+\frac{N}{N/K_0}=K_0,\qquad
+\frac{N}{N/K_q}=K_q.
+\]
+The ratio of the two denominator endpoints is unchanged:
+\[
+\frac{N/K_0}{N/K_q}=\frac{K_q}{K_0}.
+\]
+At the current scales
+\[
+K_0=\sqrt{\frac NM},\qquad K_q=\sqrt{\frac Nq},
+\]
+the dual interval is
+\[
+\sqrt{Nq}<v<\sqrt{NM},
+\]
+which is not shorter; it is the same multiplicative width at a higher
+frequency scale.
+
+This is a stationary-main-term identity, not an exact equality of the
+original lattice sum and its Poisson transform. A full formula must retain
+the dual nonstationary frequencies, the axes \(u=0\) or \(v=0\), and the
+endpoint terms from all three cone boundaries. But it establishes that a
+coupled two-dimensional B-process, just like the sequential one-dimensional
+B-processes in §§25 and 28, does not shrink the interior reciprocal cone.
+Any improvement must use a new arithmetic mechanism in the boundary terms,
+or cancellation between the cone and another component of the original
+smoothing identity.
