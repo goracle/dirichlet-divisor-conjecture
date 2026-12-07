@@ -7096,3 +7096,4 @@ Full details: [4-15_cellwise_cutoff_transfer.md](4-15_cellwise_cutoff_transfer.m
 - The \(\Phi\)-weighted head is elementary plus \(\mathcal S_{\Phi,A}\), with \(|\mathcal S_{\Phi,A}|\le(s+1)h^2(A/\pi h)^{s+1}\). Making this small needs \(P=N^{4/s+o(1)}\), not \(P_h\).
 - The head of the local correction still contains \(\mathcal R_A(T-1)\). The §56.4 claim that the high part of the correction is suppressed by the filter is false there.
 - The deeper cut cells have no transform identification; their cut sets differ between thresholds.
+- Follow-up (cutoff note §7): the cut list is independent of the weight, and on any common family \(\Phi\)-high minus \(q\)-high is the ramp-high. Common refinement with \(\Phi,q\) coupled therefore does not use the smoothing.

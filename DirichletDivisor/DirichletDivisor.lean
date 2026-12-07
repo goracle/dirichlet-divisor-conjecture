@@ -331,3 +331,4 @@ import DirichletDivisor.HigherSplineTopDecomp
 import DirichletDivisor.HigherSplineCutoff
 import DirichletDivisor.HigherSplineTailBound
 import DirichletDivisor.HigherSplineResidual
+import DirichletDivisor.HigherSplineCoupled

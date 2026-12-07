@@ -114,3 +114,41 @@ What remains in \(\sum\Phi\) is \(2\sum_j\tilde c_j\sum_{M\in\mathcal C_j}\mathc
 5. Bit complexity: precision for \(H_A\) and for the cancellation in \(\sum_j\tilde c_j\).
    (Point-level disjointness of the cells is also still unformalized.)
 6. The radial estimate (7.1), where the high-slope cone is still used. Theorem B does not need it. It was not investigated here.
+
+## 7. Common cell family with \(\Phi\) and \(q\) coupled
+
+Question: combine the spline coefficients first, use one cell family for all thresholds, and keep \(\Phi\) and \(q\) together. Does this give a fast evaluation, or move the Riesz cost?
+
+**Answer: it moves the cost.** Coupling removes the smoothing from the high cells.
+
+### 7.1 A common family already exists **[Lean, unbuilt]**
+
+The cut list of `truncRun` depends on \((n,C,P)\) and the roots, not on the weight (`truncRun_snd_indep`). One run at \(n=T+sh\) with weight \(\Phi\), the coefficients already combined, is a common family (`spline_trunc_split_exact_of_loop`, or the same with roots stopped at \(P\)). It needs no threshold strips. Its price is §1.2: strips and polygons cross the transition band, so moment formulas do not apply there.
+
+### 7.2 The coupled identity **[Lean, unbuilt]**
+
+Let \(\mathcal H\) be the high part of any family, and \(q(u)=\Phi(u)-u_+\). Then
+\[\boxed{\sum_{\mathcal H}\Phi(T-xy)-\sum_{\mathcal H}q(T-xy)=\sum_{\mathcal H}(T-xy)_+.}\]
+(`spline_coupled_cut_residual` for the recursion's cut cells.) It is linearity, so it holds for head columns, boundary strips with any signs and multiplicities, and any other refinement. The parameters \(s,h\) drop out. A transform of the high cells that keeps the two terms together is therefore a transform of the unsmoothed ramp on those cells. With \(\mathcal H\) = head columns it is \(\mathcal R_A\), which is why §4 was not an artefact of the order of operations.
+
+### 7.3 Splitting them apart
+
+The smoothing helps only if \(\sum\Phi\) is evaluated globally (spectrally) while \(q\) is evaluated locally. But then
+\[R_1(T-1)=\sum\Phi-\mathcal Q_\infty(T),\]
+and if \(\sum\Phi\) costs \(N^{o(1)}\) at the §56 scales (**conditional**: needs the dual evaluation, its tail bound and precision), computing \(\mathcal Q_\infty\) and computing \(R_1\) are equivalent up to \(N^{o(1)}\) time. Any decomposition of \(\mathcal Q_\infty\) is then an algorithm for \(R_1\) itself; the reduction to a "local correction" gains nothing at these scales. This is not a lower bound.
+
+### 7.4 One tree at the lower threshold, with explicit strips **[heuristic]**
+
+One may instead build the geometry at \(n_0=T\), where all strips and polygons have \(q=0\), and add the points up to \(T+sh\) as boundary rows. At a mediant tangent point \(\partial H/\partial v=\sqrt{n/D}\), so the band is about
+\[sh\sqrt{D/n}=s\sqrt{D/P_h}\]
+lattice rows thick. §56.2 covers \(D\lesssim P_h\), where this is \(O(s)\). Low spines go much deeper: with \(D_k\approx k^2m\) and spine length \(n^{1/6}/\sqrt m\), the rows sum to about \(s\,n^{1/3}/\sqrt{mP_h}\) per spine, and over spines with \(m\le P\) to about \(n^{1/3}\sqrt{P/P_h}\) up to logarithms and \(s\). This is a budget for this method, not a lower bound; it exceeds the target. The signs and multiplicities of these rows were not derived, since §7.2 holds for any choice of them.
+
+Independent per-threshold trees avoid this cost on the low side. A common family was wanted only for the high cells, where §7.2 applies.
+
+### 7.5 A smaller-window observation **[conditional, not analysed]**
+
+\(\mathcal Q_\infty=\sum_{v<sh}\Phi(-v)\,d(T+v)\). Each \(d(T+v)\) can be found by factoring in \(N^{o(1)}\) (subexponential factoring), so \(\mathcal Q_\infty\) costs \((sh)N^{o(1)}\). Balanced against about \(N/h^2\) dual terms this gives \(h\approx N^{1/3}\) and \(N^{1/3+o(1)}\). It does not reach \(1/6\). Going lower this way needs a short-interval divisor sum in time below its length.
+
+### 7.6 What would count as progress
+
+An evaluation of \(\sum_{\mathcal H}(T-xy)_+\) (equivalently of \(\sum_{\mathcal H}q\) given \(\sum_{\mathcal H}\Phi\)) that uses arithmetic structure of \(\mathcal H\). Refinement and reordering alone cannot supply it.
