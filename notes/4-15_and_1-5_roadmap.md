@@ -710,3 +710,16 @@ For the reciprocal tail, (e(-Np/q)) is a smooth rational phase, not a Kloosterma
 ### 9.11 Cubic-table improvement for the finite high cone
 
 Section 50 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) lowers the Li table degree from four to three on the high-slope cone (b\ge q_0a). The cubic Taylor coordinate occupies (O(1+C_3K^3)) values with (C_3=\sqrt N/(Xq_0^{3/2})\le1); the quartic remainder and the cubic curvature ratio are both power-small at (K=(X/C_3)^{1/7}). The cubic FFT table costs \(\widetilde O(K^3+C_3K^6)), balanced with (X/K) block queries. Summing shells through (M=N^{7/19}) gives finite high-cone cost (N^{194/665+o(1)}\approx N^{0.29173}), improving the quartic (N^{6/19}) specialization. This remains a finite-cone subroutine; the undamped reciprocal tail is not addressed.
+
+
+### 9.12 Two-scale smoothing candidate below Li
+
+Section 51 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) uses the exact compact-Gevrey smoothing identity for the first Riesz mean, rather than Fourier-transforming the unsmoothed kink minus its mollification. The local correction costs \(H N^{o(1)}\) expected time by factoring its \(O(H)\) nearby integers; the averaged order-two Voronoï term has a Gevrey-decaying dual weight and truncates at \(M=N/H^2\operatorname{polylog}N\). Keep the spatial high-cone boundary \(q_0=N^{1/5}\) fixed by \(X=N^{2/5}\), independently of the smoothing width. The cubic Li table then costs \(N^{1/35}M^{5/7}\). Balancing with \(H\) gives
+\[
+H=N^{26/85},\quad M=N^{33/85},\quad T=N^{26/85+o(1)}.
+\]
+Since \(4/15<26/85<9/28\), this is the first plausible end-to-end first-Riesz architecture below Li. It is not yet a theorem: the exact cone partition of the smoothed order-two Voronoï sum, cubic selected-key FFT/precision ledger, and final rounding remain.
+
+### 9.13 Direct tensor-table experiment rejected
+
+Section 52 of the cone audit tests a bivariate Li table for \(e(-Np/q)\) on the top high-cone denominator band. The first mixed Taylor key is \(q_{11}\bmod LK\), giving \(\asymp LK\) slices, and each slice needs an \(L\times K\) two-dimensional Fourier table. The preprocessing is therefore \((LK)^2\), against \(N^{13/19}/(LK)\) block queries; balance is \(N^{26/57}\), not useful. A successful joint method must exploit the bilinear Fourier kernel structurally rather than tensor Li's one-dimensional tables.
