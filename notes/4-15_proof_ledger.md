@@ -2155,3 +2155,78 @@ For \(k>K_0\), the stationary condition imposes \(j>k/K_0\). The remaining dual 
 K_0<k<K_q,\qquad j>k/K_0,
 \]
 plus the \(O(K_0)\)-wide incomplete-saddle boundary near \(k=K_0\) and the original Poisson endpoint terms at \(\ell=B_j\). No aggregate evaluator for this region is known. This is the next precise high-tail target; repeating the same B-process only recreates the reciprocal sum.
+
+
+### 10.29 Exact Lean identification and Hiary compatibility check
+
+The leading point-mass kink coefficient is (10.4)
+\[
+-\frac{N^{3/4}}{4\sqrt2\,\pi^2(j\ell)^{5/4}}
+e\!\left(-2\sqrt{Nj\ell}-\frac18\right).
+\]
+After Poisson in \(\ell\), the stationary amplitude is
+\[
+\frac{(j\ell_*)^{-5/4}}{\sqrt{\phi''(\ell_*)}}
+=\sqrt2\,N^{-3/4}j^{-2}k.
+\]
+Pairing the same-sign mode with its complex conjugate therefore gives, for the complete-saddle block \(k\le A=\lfloor cK_0\rfloor\),
+\[
+-\frac1{2\pi^2}
+\sum_{k\le A}k\sum_{j\ge1}\frac{\cos(2\pi Nj/k)}{j^2}
+=
+-\frac12\sum_{k\le A}kB_2(\{N/k\}).
+\tag{10.29.1}
+\]
+The exact Bernoulli-to-Riesz identity is
+\[
+\sum_{k\le A}kB_2(\{N/k\})
+=N^2H_A-NA+\frac{A(A+1)}{12}
+-2\mathcal R_A(N),
+\]
+where
+\[
+\mathcal R_A(N)=
+\sum_{k\le A}\sum_{y\le N/k}(N-ky).
+\]
+The boundary term \(ky=N\) has zero weight, so this is exactly
+\[
+\boxed{\mathcal R_A(N)=\operatorname{weightedS1}(N-1,A+1).}
+\tag{10.29.2}
+\]
+Consequently the complete-saddle return (10.29.1) is
+\[
+-\frac{N^2}{2}H_A+\frac{NA}{2}
+-\frac{A(A+1)}{24}
++\operatorname{weightedS1}(N-1,A+1).
+\tag{10.29.3}
+\]
+Thus the high-kink tail reproduces the existing Lean partial initial-column Riesz primitive exactly, with only elementary harmonic/polynomial terms added. This is self-reproduction, not a new fast evaluator. The corresponding floor-sum term in the weight \(N+1-ky\) is
+\[
+D_A(N)=\sum_{k\le A}\lfloor N/k\rfloor,
+\qquad
+\operatorname{weightedS1}(N,A+1)
+=\operatorname{weightedS1}(N-1,A+1)+D_A(N).
+\]
+
+There is also a necessary compatibility check on the proposed finite Li table. Hiary's Theorem 2.2 in arXiv:0711.5005 allows a cubic exponential sum of length \(K\) only when its *raw* cubic coefficient \(c\) satisfies \(c\le K^{\mu-3}\), \(\mu\le1\); hence \(c\le K^{-2}\) is the most permissive case. For the row phase
+\[
+2\sqrt{Na(B+Kt)},\qquad aB\asymp X,\quad B\ge q_0a,
+\]
+the cubic Taylor coefficient obeys
+\[
+|c|\asymp|\beta_3|
+\ll \frac{\sqrt N}{q_0^{3/2}X}K^3.
+\]
+Therefore a direct Hiary call requires
+\[
+K^5\ll\frac{Xq_0^{3/2}}{\sqrt N}.
+\tag{10.29.4}
+\]
+For \(q_0=N^{1/5}\), \(X=N^{7/19}\), this forces
+\[
+K\le N^{16/475+o(1)},\qquad
+X/K\ge N^{159/475+o(1)}.
+\]
+At the critical shell \(X=N^{1/3}\), it forces \(K\le N^{2/75+o(1)}\) and \(X/K\ge N^{23/75+o(1)}\).
+
+The quartic coefficient bound in §10.27 controls only the error of the cubic Taylor model. It does not imply the cubic sum satisfies Hiary's small-\(c\) condition. Thus §10.27's \(X^{6/7+o(1)}\) table must be treated as a *separate conjectural custom-table construction*, not as a consequence of Hiary Theorem 2.2. To promote it, one must provide the actual restricted-query interpolation grid, prove the query and preprocessing costs, and account for wrapping of the coefficient surface modulo one. The relation \(\beta_3=2\beta_2^2/\beta_1\) is suggestive but is not itself a table-size proof.
