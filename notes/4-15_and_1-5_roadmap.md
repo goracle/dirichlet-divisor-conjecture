@@ -649,3 +649,8 @@ until that tail is evaluated uniformly, including near resonances.
 
 
 The CRT progression audit has one further qualification: the stationary lower-endpoint condition depends on the root representative. In the common (4/9) portion of the stationary frequency interval the complete CRT product applies; the remaining (5/9) is a partial-idempotent fringe (§38 of the cone audit). This fringe is still only (m^{o(1)}) roots per mode, but it must not be silently replaced by the complete product. The modewise near-square enumeration remains (N^{2/5+o(1)}) at (P=N^{1/5}) for fixed dilation, so an aggregate evaluator is still necessary.
+
+
+### 9.1 Exact divisor regrouping of the finite central saddle
+
+The new §39 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) proves that, for the finite positive-ℓ block (R=g^2bc\le M=N^{7/19+o(1)}), the localized first-Poisson saddle lies on the constant plateau of ω_A exactly when (c>b). The localized integral is then a function of (R) alone, and the complete multiplicity is ((\tau(R)-\mathbf1_{R\text{ square}})/2). This bypasses the CRT partial-root fringe of §38 for the central saddle germ, but not for the nonstationary cutoff-edge complement. The resulting one-dimensional τ-weighted oscillatory sum and that edge complement are now the two explicit finite-block obligations.
