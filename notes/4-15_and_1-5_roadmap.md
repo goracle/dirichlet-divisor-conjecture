@@ -4,7 +4,11 @@
 
 This note is a research roadmap for the next complexity improvements. It is **not** a claim that either new exponent has been proved.
 
-A companion [proof ledger](4-15_proof_ledger.md) records the exact compact-bump smoothing identity, the dual-index cutoff for the *smoothed Riesz term*, and a conditional fallback-cost theorem. Two further notes now isolate the [low-side branch-spine charge](4-15_spine_length_charge.md) and the [polynomial-weight and paired-rectangle machinery](4-15_polynomial_weight_extension.md). The remaining issue is to prove that the actual correction traversal is the required pruned paired subforest and to identify an exact high-side evaluation of its residual.
+A companion [proof ledger](4-15_proof_ledger.md) records the exact compact-bump smoothing identity, the dual-index cutoff for the *smoothed Riesz term*, and a conditional fallback-cost theorem. Further notes isolate the [low-side branch-spine charge](4-15_spine_length_charge.md), the [polynomial-weight and paired-rectangle machinery](4-15_polynomial_weight_extension.md), and the newer [positive-quadrant higher-Riesz cone audit](4-15_positive_quadrant_riesz_cone_audit.md). The cone audit now records exact positive-quadrant integration-by-parts, Bessel, zero-axis, and spatial-square identities. Section 13 identifies the unsmoothed spatial high square exactly as (2(S_2+S_3-B_X)-D_X), with (B_X,D_X) closed-form rectangles; Section 14 allocates the compact-Riesz transition band by the same short factorizations used in the finite-difference correction. Sections 15–17 give the central-strip recurrence, corrected compressed-edge cost, and exact zero-axis / boundary-row formulas; the central far-strip endpoint cost is conditionally below 4/15. Section 18 gives the precise Lean theorem package for the spatial high-square identity. Sections 19 and 24 derive the radial recurrence and close the fixed-order Bessel asymptotic remainder. Sections 20–22 give explicit finite shifted-denominator sums and certified polylogarithmic evaluators for digamma/Hurwitz-zeta values and the incomplete-Fresnel profile. Section 23 gives an exact quadratic coordinate and a uniform fixed-order remainder estimate for the incomplete angular integral, with a refined \(N^{12/95+o(1)}\) Fresnel-band count.
+
+Sections 25–26 and proof-ledger §§10.28–10.29 show that the complete-saddle part of the product-cutoff point-kink tail returns exactly the partial Riesz primitive \(\operatorname{weightedS1}(N-1,A+1)\), plus elementary terms. Thus this B-process self-reproduces the original initial-strip problem; no matching cancellation with the smoothed main term has been identified. Balancing the *conjectural* \(M^{6/7}\) finite table against modewise evaluation of the returned block gives an architecture-specific \(6/19\) barrier, not a general lower bound.
+
+The finite \(X^{6/7}\) restricted Li table is not yet proved. Section 27 shows that direct use of Hiary's cubic exponential-sum theorem imposes the raw-coefficient condition \(c\le K^{-2}\), which forces shorter blocks than the claimed \(K=X^{1/7}\). A custom restricted-query interpolation scheme may still do better, but its precomputation grid, modulo-one coefficient wrapping, query cost, and bit complexity have not been established. The remaining global tasks are therefore (i) a genuinely faster partial-Riesz evaluator or a new aggregate algorithm for the complementary reciprocal cone, (ii) a proved finite Li-table construction, and (iii) the combined end-to-end error ledger. No \(4/15\) or \(1/5\) algorithm is claimed.
 
 The existing results are the baseline:
 
@@ -563,3 +567,134 @@ The most leveraged questions are now:
 5. For the stronger \(1/5\) target, determine whether the independent low-tree fallback frontier can be compressed to \(O(P_H\operatorname{polylog}N)\), or whether a genuinely paired terminal frontier is needed.
 
 The strategic distinction is now clear: \(4/15\) does not require paired low trees; its central unresolved part is the exact high-\(m(F)\) residual. The \(1/5\) target additionally needs a stronger low-side frontier compression.
+
+
+**Stationary-phase remainder audit (2026-12-07).** The exact quadratic Morse coordinate in §23 is retained, but §23.2's original one-regime amplitude derivative bound was too strong for \(|u|\gg\sqrt\Lambda\). The corrected two-regime recurrence splits at \(\sqrt\Lambda\), giving remainder
+\[
+O_K\!\left(\Lambda^{-1/2}R^{1-2K}+\Lambda^{-K}\right).
+\]
+After the existing mode weights and \(\|G\|_1\) bound, the two contributions are \(N^{73/95-K/5+o(1)}\) and \(N^{92/95-3K/5+o(1)}\), respectively, so fixed \(K=K(B)\) still gives \(O(N^{-B})\). The \(e(+u^2)\) versus \(e(-u^2)\) Fresnel convention is also made explicit by conjugation. This repairs the displayed tail estimate. Section 29 of the cone audit now closes the *inner* endpoint algebra: an all-order rational recurrence in the original angular coordinate reduces each finite b-sum to the existing S_v/T_v digamma-Hurwitz families. Section 29.1 also gives a candidate (N^{8/95+o(1)}) outer aggregation for the retained upper-endpoint symbols, with a power-saving Taylor remainder. What remains there is certified interval/rounding implementation; the restricted Li-table construction and complementary reciprocal-cone evaluation remain the major global obstructions.
+
+
+**Rational endpoint-symbol update (2026-12-07).** The new §29 of the
+[positive-quadrant cone audit](4-15_positive_quadrant_riesz_cone_audit.md)
+derives
+\[
+F_0(y)=y^{-1},\qquad
+F_{k+1}=-\left(\frac{F_k}{\phi'(y)}\right)',
+\qquad \phi'(y)=b-\frac{ar}{y^2}, and proves that the endpoint symbols are rational
+functions of \(bX^2-ar\) at every fixed order. The shifted polynomial
+recurrence \(Q_{k+1}=((3k+1)z+k+1)Q_k-2z(z-1)Q_k'\) controls all orders.
+Since \(X\) is integral, the endpoint phases are independent of \(b\), and
+the weighted finite b-sums reduce exactly to the existing \(S_v/T_v\)
+families. This removes the suspected radical obstruction from the inner
+endpoint aggregation; it does **not** yet prove the outer \(a,r\) summation
+or the end-to-end complexity.
+
+
+**Upper-endpoint aggregation update (2026-12-07).** Section 29.1 now
+recasts the \(b=Qa+d\) sum as \(S_v(Qa,\tau;D_a)\) with
+\(\tau=a(Q-r/X^2)\). Its derivatives satisfy the exact shift rule
+\(\partial_\tau^\ell S_v=(-1)^\ell(v)_\ell S_{v+\ell}\). For the only
+explicitly retained upper-endpoint orders \(n\le2\), the remaining
+\(a\)-weights are \(a^{j-4}\), \(j\le2\), hence summable. A fourth-order
+Taylor expansion in the scaled parameter has worst aggregate remainder
+\(N^{-98/95+o(1)}\), and the candidate endpoint cost is
+\(N^{8/95+o(1)}\), conditional on certified special-function and
+polynomial-exponential interval evaluation. This closes the algebraic
+endpoint aggregation at the operation-count level; it does not close the
+global high-cone Li table or reciprocal-cone problem.
+
+
+**Coupled reciprocal-cone transform (2026-12-07).** Section 30 of the cone
+audit computes the full two-dimensional stationary map for the complementary
+reciprocal cone. For dual variables \(u<0<v\), the saddle is
+\(k=N/v,\ j=-uN/v^2\); after \(h=-u\), the transformed kernel is again
+\(v h^{-2}e(-Nh/v)\). Its support is
+\(N/K_q<v<N/K_0,\ h>v/K_0\), and the map is an involution on the denominator
+interval. Therefore a coupled interior stationary transform does not shorten
+the reciprocal cone either. Nonstationary dual modes and all boundary terms
+remain essential; the next gain must be arithmetic or cancellation-based.
+
+
+**GCD/Möbius audit (2026-12-07).** Section 31 of the cone audit checks the
+other obvious arithmetic compression of the complementary reciprocal cone.
+After writing \(j=ga,k=gb\) and applying Möbius inversion, the harmonic
+dilation sum collapses by \(\sum_{d\mid n}\mu(d)=1_{n=1}\), leaving the
+original reciprocal cone exactly. Thus neither the coupled two-dimensional
+stationary map (§30) nor this gcd/Möbius reindexing shortens the interior
+region. Both point to the same requirement: exploit endpoint terms or a
+cancellation with a separate smoothing component.
+
+
+**CRT-root description of the low Farey frontier (2026-12-07).** Section 34
+of the cone audit proves a bijection
+\[
+F\longleftrightarrow (m,u),\qquad
+u\ge2m+1,\quad m\mid u(u-1),\quad
+D(F)=\frac{u(u-1)}m,
+\]
+where \(m=m(F)\) is the smaller parent product. For fixed \(m\), the
+admissible \(u\)'s lie in exactly \(2^{\nu(m)}\) residue classes modulo
+\(m\), the CRT roots of \(u(u-1)\equiv0\pmod m\). Writing \(u=r+km\)
+makes the mediant height the exact quadratic
+\[
+D_{m,r}(k)=mk^2+(2r-1)k+\frac{r(r-1)}m.
+\]
+This gives a new progression-sum formulation of the low-side stationary
+modes. The number of progressions up to \(P\) is
+\(P\log P/\zeta(2)+O(P)\), but each progression still has an infinite
+quadratic-root exponential tail; no complexity improvement is claimed
+until that tail is evaluated uniformly, including near resonances.
+
+
+The CRT progression audit has one further qualification: the stationary lower-endpoint condition depends on the root representative. In the common (4/9) portion of the stationary frequency interval the complete CRT product applies; the remaining (5/9) is a partial-idempotent fringe (§38 of the cone audit). This fringe is still only (m^{o(1)}) roots per mode, but it must not be silently replaced by the complete product. The modewise near-square enumeration remains (N^{2/5+o(1)}) at (P=N^{1/5}) for fixed dilation, so an aggregate evaluator is still necessary.
+
+
+### 9.1 Exact divisor regrouping of the finite central saddle
+
+The new §39 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) proves that, for the finite positive-ℓ block (R=g^2bc\le M=N^{7/19+o(1)}), the localized first-Poisson saddle lies on the constant plateau of ω_A exactly when (c>b). The localized integral is then a function of (R) alone, and the complete multiplicity is ((\tau(R)-\mathbf1_{R\text{ square}})/2). This bypasses the CRT partial-root fringe of §38 for the central saddle germ, but not for the nonstationary cutoff-edge complement. The resulting one-dimensional τ-weighted oscillatory sum and that edge complement are now the two explicit finite-block obligations.
+
+
+### 9.2 Gcd/harmonic cancellation in the divisor-weighted saddle
+
+Section 40 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) now gives a direct hyperbola/B-process derivation of the incomplete reciprocal cone from the grouped τ-weighted saddle. After reducing the dual frequency and divisor by their gcd, the dilation contributes (H_{\lfloor\sqrt{N-1}/u\rfloor}). Möbius inversion removes coprimality, and the exact identity
+\[
+\sum_{d\le B}\frac{\mu(d)}d H_{\lfloor B/d\rfloor}=1
+\]
+cancels the harmonic factor. This yields the unrestricted rational cone (40.9). It avoids factoring the resonant integers, but it does not evaluate the cone faster: summing either coordinate returns truncated dilogarithms or reciprocal Weyl sums. The next algorithmic problem is therefore the aggregate evaluation of that cone, not the original τ-weighted sum.
+
+
+### 9.3 Exact stationary self-duality of the Möbius cone
+
+Section 41 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) applies Poisson in the numerator of (40.9). For (P_0\le bn\le M_0), the saddle is (x=\sqrt{Nb/n}); it lies on the cutoff plateau exactly for (b<n), and is uniformly separated from the cutoff edge by \(\gg\sqrt{N/M_0}\). The stationary amplitude is \(N^{3/4}/(\sqrt2(bn)^{5/4})\). After the external \(2\sqrt2\), the number of pairs \(b<n\) with product (R) gives \(\tau(R)-\mathbf1_{R\text{ square}}\); the original hyperbola square diagonal restores the full \(\tau(R)\). Thus the second stationary B-process returns the original shell exactly at main-term level. It is a self-duality obstruction, not a complexity improvement. The last numerator row costs only \(O(\sqrt{M_0})\); cutoff-diagonal and nonstationary remainders remain separate.
+
+
+### 9.4 Primitive-fraction form and the small-numerator batch problem
+
+Section 42 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) reduces the rational cone by (g=(a,b)), (a=gq,b=gp). The exact result is a weighted Farey sum with ((p,q)=1), denominator (q\le\sqrt N), and reduced numerator (p\le\sqrt M=N^{7/38+o(1)}). The (p=1) boundary is a weighted reciprocal Weyl sum over (q\asymp[N^{6/19},N^{2/5}]); the other (O(\sqrt M)) numerator layers need a shared/batched evaluator. Complete Dedekind reciprocity does not apply directly because the p-range is a short initial interval, not a complete residue system.
+
+
+### 9.5 Higher-Riesz-order check
+
+Section 43 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) tests computing a higher Riesz mean and differencing back to (\mathcal R_1). For order (\ell), the B-process amplitude becomes (q^\ell/d^{\ell+1}); after gcd/Möbius cancellation and reducing the slope to (q/p), the primitive weight is ((q/p)^\ell/p). Thus higher Riesz order changes the ratio profile but does not give stronger than (1/p) decay in the reduced numerator. Simple absolute truncation of (p\ge2) therefore does not improve with order. Any benefit must come from a different phase cancellation or batch evaluator.
+
+
+### 9.6 Mandatory square-endpoint matching in the two-stage B-process
+
+Section 45 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) identifies a missing boundary lemma in §41. For the diagonal (b=n), the second-transform saddle is at (x=\sqrt N), only (O(1)) from the cutoff, while its Gaussian width is at least (N^{3/19+o(1)}). Its half-saddle is of the same size and phase as the explicit hyperbola square diagonal. This does not prove a double count: the first transform's strict (m>d) endpoint correction may cancel or match it. But the two boundary conventions must be computed together before the stationary self-duality can be treated as a complete identity. The family has only (O(\sqrt M)) terms, so this is a concrete finite audit target.
+
+
+### 9.7 Exact square-diagonal cancellation at the first Poisson endpoint
+
+Section 46 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) shows that the strict hyperbola sum (m>d) has a (-f_d(d)/2) half-line Poisson endpoint. After the outer factor (2N^{3/4}d^{-5/4}), this is exactly (-S_{\rm sq}), canceling the explicit square diagonal in the hyperbola identity. Therefore §41's separate restoration of that diagonal is not justified as written. The candidate missing square coefficient must instead be matched to the second-transform (b=n) half-saddle, with the first-transform near-(q=\sqrt N) Fresnel transition included. The two boundary profiles must be compared under one common cutoff convention.
+
+
+### 9.8 Direct Li-table transfer: finite high cone solved, tail not solved
+
+Section 47 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) specializes Li's Sections 4–6 to the high-slope rows (b\ge q_0a), (q_0=N^{1/5}). The extra ((a/B)^2\le q_0^{-2}) factor restricts the fourth Taylor residue set; with (K=X^{1/7}), Li's actual FFT moment tables evaluate a finite product shell at \(\widetilde O(X^{6/7})\), and the curvature/admissibility conditions hold through (M=N^{7/19}). Thus the finite high cone costs \(M^{6/7}), without using Hiary. The transfer stops at the infinite point-kink tail: Li's (W(m)) decays Gevrey in (L\sqrt m), while our high-side factor is (-1+o(1)), so Li's (M=N/H^2\) truncation is unavailable. The tail B-process returns the reciprocal cone; table plus modewise tail balances at (6/19), not (4/15).
+
+
+### 9.9 Sanity audit of the apparent (6/19) improvement
+
+Section 48 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) records the scope checks. The high-cone slope cut (b\ge q_0a) is not yet identified with the complement of the low Farey cutoff (m(F)\le P_H). The returned complete reciprocal block is an (O(K_0))-cost partial first Riesz primitive with (K_0=\sqrt{N/M}), but this is not yet the same formula as the existing compact-bump local correction. Retuning the current bump to (H=K_0=N^{6/19}) would change (P_H=N/H^2) to (N^{7/19}) and worsen the present low-fallback envelope to (N^{20/57}). The finite Li table additionally needs a proof that only occupied fourth-coordinate FFT slices can be built at cost (K^6|\mathcal Q_4|), and a final absolute error allocation below (1/2). Finally, (e(-Np/q)) is a smooth rational phase, not a Kloosterman phase; the hard key-count problem is the joint Farey/coprimality/weight structure. Therefore (6/19) is not presently an end-to-end first-Riesz algorithm.

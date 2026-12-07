@@ -2068,3 +2068,165 @@ O\!\left(N^{3/4}R^{-1/4}(1+\log(R/q_0))\right),
 \]
 which at \(R=q_0\operatorname{polylog}N\) is \(N^{7/10+o(1)}\). Absolute truncation requires \(R\ge N^{3-o(1)}\). The finite restricted Li-table improvement is therefore real but conditional on a new oscillatory tail transformation; the smooth-density component is Gevrey-small, while the point-mass K2 term is not.
 
+
+
+### 10.28 The product-cutoff tail returns a complete reciprocal-Bernoulli block
+
+Consider the leading point-kink term
+\[
+N^{3/4}\sum_{j\ge1}\sum_{\ell\ge qj+1}
+(j\ell)^{-5/4}e\!\left(-2\sqrt{Nj\ell}-\frac18\right),
+\]
+and suppose the finite Li table has evaluated \(j\ell\le M\). For fixed \(j\), the tail begins at
+\[
+\ell\ge B_j=\max(qj+1,\lfloor M/j\rfloor+1).
+\]
+Poisson in \(\ell\) with positive dual frequency \(k\) gives phase
+\[
+\phi_{j,k}(\ell)=-2\sqrt{Nj\ell}+k\ell.
+\]
+Its saddle is
+\[
+\ell_*=\frac{Nj}{k^2},\qquad
+\phi_{j,k}(\ell_*)=-\frac{Nj}{k},\qquad
+\phi_{j,k}''(\ell_*)=\frac{k^3}{2Nj}.
+\]
+The positive-curvature Gaussian factor \(e(1/8)\) cancels the original \(e(-1/8)\), and the stationary amplitude is exactly
+\[
+\boxed{
+N^{3/4}e(-1/8)(j\ell_*)^{-5/4}
+\frac{e(\phi_{j,k}(\ell_*)+1/8)}
+{\sqrt{\phi_{j,k}''(\ell_*)}}
+=
+\sqrt2\,\frac{k}{j^2}e(-Nj/k).
+}
+\tag{10.28.1}
+\]
+
+The saddle lies beyond both tail boundaries when
+\[
+k<\sqrt{N/q}=:K_q,\qquad
+k<j\sqrt{N/M}=:jK_0,\qquad K_0=\sqrt{N/M}.
+\]
+Assume \(M\ge q\). For any fixed \(0<c<1\), every \(k\le cK_0\) is separated from both lower boundaries uniformly for all \(j\ge1\). Its complete \(j\)-sum is therefore
+\[
+\boxed{
+\sqrt2\sum_{k\le cK_0}k
+\sum_{j\ge1}j^{-2}e(-Nj/k)
+=
+\sqrt2\sum_{k\le cK_0}k\,\operatorname{Li}_2(e(-N/k)).
+}
+\tag{10.28.2}
+\]
+Taking the real part and using
+\[
+\operatorname{Re}\operatorname{Li}_2(e(-x))
+=\pi^2B_2(\{x\})
+\]
+returns
+\[
+\boxed{
+\sqrt2\pi^2\sum_{k\le cK_0}kB_2(\{N/k\}),
+}
+\tag{10.28.3}
+\]
+which is precisely a truncated initial-strip reciprocal-Bernoulli sum. Thus the low part of the high-kink tail is not eliminated by the Li transform; it is sent back to the same reciprocal-Weyl problem.
+
+If the finite Li table has cost \(M^{6/7+o(1)}\) and this returned block is processed modewise, the two lengths are
+\[
+M^{6/7},\qquad K_0=(N/M)^{1/2}.
+\]
+With \(M=N^\rho\), balancing gives
+\[
+\frac67\rho=\frac{1-\rho}{2},
+\qquad \rho=\frac7{19},
+\qquad \beta=\frac6{19}.
+\]
+Within this two-stage strategy, simultaneous cost \(N^\beta\) requires
+\[
+\rho\le\frac{7\beta}{6},
+\qquad
+\rho\ge1-2\beta,
+\]
+which is feasible only for \(\beta\ge6/19\). This is a barrier for the *finite-Li-table plus modewise returned-block architecture*, not a general lower bound.
+
+For \(k>K_0\), the stationary condition imposes \(j>k/K_0\). The remaining dual region is the reciprocal cone
+\[
+K_0<k<K_q,\qquad j>k/K_0,
+\]
+plus the \(O(K_0)\)-wide incomplete-saddle boundary near \(k=K_0\) and the original Poisson endpoint terms at \(\ell=B_j\). No aggregate evaluator for this region is known. This is the next precise high-tail target; repeating the same B-process only recreates the reciprocal sum.
+
+
+### 10.29 Exact Lean identification and Hiary compatibility check
+
+The leading point-mass kink coefficient is (10.4)
+\[
+-\frac{N^{3/4}}{4\sqrt2\,\pi^2(j\ell)^{5/4}}
+e\!\left(-2\sqrt{Nj\ell}-\frac18\right).
+\]
+After Poisson in \(\ell\), the stationary amplitude is
+\[
+\frac{(j\ell_*)^{-5/4}}{\sqrt{\phi''(\ell_*)}}
+=\sqrt2\,N^{-3/4}j^{-2}k.
+\]
+Pairing the same-sign mode with its complex conjugate therefore gives, for the complete-saddle block \(k\le A=\lfloor cK_0\rfloor\),
+\[
+-\frac1{2\pi^2}
+\sum_{k\le A}k\sum_{j\ge1}\frac{\cos(2\pi Nj/k)}{j^2}
+=
+-\frac12\sum_{k\le A}kB_2(\{N/k\}).
+\tag{10.29.1}
+\]
+The exact Bernoulli-to-Riesz identity is
+\[
+\sum_{k\le A}kB_2(\{N/k\})
+=N^2H_A-NA+\frac{A(A+1)}{12}
+-2\mathcal R_A(N),
+\]
+where
+\[
+\mathcal R_A(N)=
+\sum_{k\le A}\sum_{y\le N/k}(N-ky).
+\]
+The boundary term \(ky=N\) has zero weight, so this is exactly
+\[
+\boxed{\mathcal R_A(N)=\operatorname{weightedS1}(N-1,A+1).}
+\tag{10.29.2}
+\]
+Consequently the complete-saddle return (10.29.1) is
+\[
+-\frac{N^2}{2}H_A+\frac{NA}{2}
+-\frac{A(A+1)}{24}
++\operatorname{weightedS1}(N-1,A+1).
+\tag{10.29.3}
+\]
+Thus the high-kink tail reproduces the existing Lean partial initial-column Riesz primitive exactly, with only elementary harmonic/polynomial terms added. This is self-reproduction, not a new fast evaluator. The corresponding floor-sum term in the weight \(N+1-ky\) is
+\[
+D_A(N)=\sum_{k\le A}\lfloor N/k\rfloor,
+\qquad
+\operatorname{weightedS1}(N,A+1)
+=\operatorname{weightedS1}(N-1,A+1)+D_A(N).
+\]
+
+There is also a necessary compatibility check on the proposed finite Li table. Hiary's Theorem 2.2 in arXiv:0711.5005 allows a cubic exponential sum of length \(K\) only when its *raw* cubic coefficient \(c\) satisfies \(c\le K^{\mu-3}\), \(\mu\le1\); hence \(c\le K^{-2}\) is the most permissive case. For the row phase
+\[
+2\sqrt{Na(B+Kt)},\qquad aB\asymp X,\quad B\ge q_0a,
+\]
+the cubic Taylor coefficient obeys
+\[
+|c|\asymp|\beta_3|
+\ll \frac{\sqrt N}{q_0^{3/2}X}K^3.
+\]
+Therefore a direct Hiary call requires
+\[
+K^5\ll\frac{Xq_0^{3/2}}{\sqrt N}.
+\tag{10.29.4}
+\]
+For \(q_0=N^{1/5}\), \(X=N^{7/19}\), this forces
+\[
+K\le N^{16/475+o(1)},\qquad
+X/K\ge N^{159/475+o(1)}.
+\]
+At the critical shell \(X=N^{1/3}\), it forces \(K\le N^{2/75+o(1)}\) and \(X/K\ge N^{23/75+o(1)}\).
+
+The quartic coefficient bound in §10.27 controls only the error of the cubic Taylor model. It does not imply the cubic sum satisfies Hiary's small-\(c\) condition. Thus §10.27's \(X^{6/7+o(1)}\) table must be treated as a *separate conjectural custom-table construction*, not as a consequence of Hiary Theorem 2.2. To promote it, one must provide the actual restricted-query interpolation grid, prove the query and preprocessing costs, and account for wrapping of the coefficient surface modulo one. The relation \(\beta_3=2\beta_2^2/\beta_1\) is suggestive but is not itself a table-size proof.
