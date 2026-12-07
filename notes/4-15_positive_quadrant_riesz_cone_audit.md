@@ -114,7 +114,7 @@ F_{a,b}=
 \int_1^\infty\int_1^\infty
 f(x,y)\cos(2\pi ax)\cos(2\pi by)\,dx\,dy.
 \]
-The ramp \(f\) is not compactly supported in the region \(xy<T\), so this displayed integral is interpreted by inserting a decaying Abel factor and then taking its limit. After two integrations by parts in each variable, all nontrivial derivatives below are compactly supported in \(T\le xy\le T+sh\), and the resulting identity is ordinary.
+On the domain \\(x,y\\ge1\\), the support of \\(f\\) is bounded because \\(xy\\le T+sh\\); hence \\(F_{a,b}\\) is an ordinary finite integral and no Abel factor is needed. The complete-quadrant transform in Section 3 is unbounded in the ratio direction and is the part requiring the Abel prescription.
 
 For an integer frequency \(a\),
 \[
@@ -123,7 +123,7 @@ For an integer frequency \(a\),
 -\frac1{(2\pi a)^2}
 \int_1^\infty u''(x)\cos(2\pi ax)\,dx,
 \]
-whenever the Abel limit and derivatives are valid. Applying this successively in \(x\) and \(y\) gives
+whenever the boundary terms at infinity vanish; this applies directly to the compactly supported derivative expressions used here. Applying this successively in \(x\) and \(y\) gives
 \[
 \boxed{
 \begin{aligned}
