@@ -3472,57 +3472,51 @@ endpoint contribution or cancellation with another term in the original
 smoothing identity.
 
 
+
 ## 32. Exact dilogarithm split of the reciprocal cone
 
-For each integer denominator (k), put
-[
-J_k=leftlfloorrac{k}{K_0}ightfloor+1.
-]
+For each integer denominator \(k\), put
+\[
+J_k=\left\lfloor\frac{k}{K_0}\right\rfloor+1.
+\]
 The inner reciprocal tail in (30.1) is exactly
-[
-sum_{jge J_k}rac{e(-Nj/k)}{j^2}
+\[
+\sum_{j\ge J_k}\frac{e(-Nj/k)}{j^2}
 =
-operatorname{Li}_2(e(-N/k))
--sum_{1le jle k/K_0}rac{e(-Nj/k)}{j^2},
-]
-where the dilogarithm is understood by its absolutely convergent Fourier
+\operatorname{Li}_2(e(-N/k))
+-\sum_{1\le j\le k/K_0}\frac{e(-Nj/k)}{j^2},
+\]
+where the dilogarithm is defined by its absolutely convergent Fourier
 series on the unit circle. Therefore
-[
-oxed{
-mathcal C(K_0,K_q)
+\[
+\boxed{
+\mathcal C(K_0,K_q)
 =
-sum_{K_0<k<K_q}k,operatorname{Li}_2(e(-N/k))
+\sum_{K_0<k<K_q}k\,\operatorname{Li}_2(e(-N/k))
 -
-sum_{substack{K_0<k<K_q\1le jle k/K_0}}
-rac{k}{j^2}e(-Nj/k).
+\sum_{\substack{K_0<k<K_q\\1\le j\le k/K_0}}
+\frac{k}{j^2}e(-Nj/k).
 }
-	ag{32.1}
-]
+\tag{32.1}
+\]
 The finite correction can be reordered without approximation:
-[
-oxed{
-sum_{1le jle (K_q-1)/K_0}rac1{j^2}
-sum_{substack{K_0<k<K_q\kge jK_0}}
-k,e(-Nj/k),
+\[
+\boxed{
+\sum_{1\le j\le (K_q-1)/K_0}\frac1{j^2}
+\sum_{\substack{K_0<k<K_q\\k\ge jK_0}}
+k\,e(-Nj/k).
 }
-	ag{32.2}
-]
-with integer bounds interpreted by the displayed inequalities (or by the
-corresponding ceilings and floors).
+\tag{32.2}
+\]
+Integer bounds in these formulas are interpreted using the corresponding
+ceilings and floors.
 
 This is an exact complement decomposition, not a complexity improvement:
-(32.2) is the complementary triangular cone, and evaluating the
-dilogarithm term by its Fourier series recreates the original (j)-sum.
-It is nevertheless a useful alternative interface. A successful algorithm
-could evaluate the smooth-in-(k) dilogarithm sum by a one-dimensional
-oscillatory method and handle the finite complementary cone by a distinct
-arithmetic method. If both pieces are treated by the same Poisson/B-process,
-the split merely moves the original work and gives no gain.
-
-In particular, this rules out treating the dilogarithm identity itself as a
-compression theorem. Any claimed saving must come from a genuinely faster
-evaluation of the (k)-sum of (operatorname{Li}_2(e(-N/k))), or from
-cancellation between that sum and the complementary finite cone.
+(32.2) is the complementary triangular cone, and expanding the dilogarithm
+term into its Fourier series recreates the original \(j\)-sum. A saving would
+have to come from a genuinely faster evaluator for the one-dimensional
+dilogarithm sum, or from cancellation between that sum and the complementary
+finite cone.
 
 
 ## 33. The unrestricted Farey stationary multiplicity is exactly the divisor function
@@ -3824,3 +3818,136 @@ truncation of \(k\) is too expensive at the desired error. The next analytic
 lemma would need a uniform polylogarithmic or sub-\(N^{4/15}\) evaluator for
 (34.5), including its near-resonant case when \(2\sqrt{Nm}\) is close to an
 integer. No such bound is claimed here.
+
+
+## 35. Resonance partition of the dilogarithm sum: no compression at the current scales
+
+The real part of the one-dimensional sum in (32.1) is the relevant quantity
+after pairing the conjugate Poisson branches. The exact Fourier identity is
+\[
+\operatorname{Re}\operatorname{Li}_2(e(-x))
+=\sum_{j\ge1}\frac{\cos(2\pi jx)}{j^2}
+=\pi^2B_2(\{x\}),
+\qquad B_2(t)=t^2-t+\frac16.
+\]
+Thus, for an integer prefix \(A\),
+\[
+\operatorname{Re}\sum_{k\le A}k\operatorname{Li}_2(e(-N/k))
+=
+\pi^2\sum_{k\le A}kB_2(\{N/k\}).
+\]
+With \(q_k=\lfloor N/k\rfloor\), the exact identity from §26 is
+\[
+\boxed{
+\sum_{k\le A}kB_2(\{N/k\})
+=N^2H_A-NA+\frac{A(A+1)}{12}-2\mathcal R_A(N),
+}
+\tag{35.1}
+\]
+where
+\[
+\mathcal R_A(N)=
+\sum_{k\le A}\sum_{1\le y\le N/k}(N-ky)
+=\operatorname{weightedS1}(N-1,A+1).
+\]
+Consequently the real part of the band in (32.1) is the difference of two
+partial first Riesz primitives, with cutoffs
+\[
+A_0=\lfloor K_0\rfloor,\qquad A_q=\lceil K_q\rceil-1.
+\]
+It is not a new smooth sum independent of the initial-strip primitive.
+
+There is also a direct obstruction to partitioning this band into
+Euler--Maclaurin pieces at the integer resonances. The continuous function
+\[
+g(u)=uB_2(\{N/u\})
+\]
+is continuous, but is only piecewise differentiable. If
+\(m=\lfloor N/u\rfloor\) and \(t=N/u-m\), then away from a resonance
+\[
+g'(u)=B_2(t)-(m+t)(2t-1).
+\]
+At \(u=N/m\), the one-sided derivatives are \(1/6+m\) and \(1/6-m\);
+the derivative jump has magnitude \(2m\).
+
+The resonance intervals on which \(\lfloor N/u\rfloor=m\) are
+\[
+I_m=\left(\frac{N}{m+1},\frac Nm\right],
+\qquad
+|I_m|=\frac{N}{m(m+1)}.
+\]
+At the current cone scales
+\[
+K_0=N^{6/19+o(1)},\qquad K_q=N^{2/5+o(1)},
+\]
+the resonance index runs through
+\[
+m\asymp \frac N{K_q}\ \text{to}\ \frac N{K_0},
+\quad\text{that is,}\quad
+N^{3/5+o(1)}\ \text{to}\ N^{13/19+o(1)}.
+\]
+Moreover
+\[
+|I_m|\ll \frac{K_q^2}{N}=N^{-1/5+o(1)}<1.
+\]
+Each resonance interval contains at most one integer \(u=k\). Conversely,
+\[
+\frac Nk-\frac N{k+1}
+=\frac{N}{k(k+1)}
+\ge N^{1/5+o(1)}
+\qquad(k\le K_q),
+\]
+so \(\lfloor N/k\rfloor\) takes distinct values at consecutive integer
+\(k\)'s, with gaps much larger than one. The map
+\[
+k\longmapsto \left\lfloor\frac Nk\right\rfloor
+\]
+is therefore injective on the whole band. Splitting at every resonance
+creates about \(N/K_0=N^{13/19+o(1)}\) continuous pieces, while the original
+integer sum has only \(O(K_q)=N^{2/5+o(1)}\) terms. It is a finer partition,
+not a compressed one.
+
+In particular, a continuous Euler--Maclaurin argument would have to account
+for many derivative jumps between consecutive integer sample points. The
+fact that the real dilogarithm part is piecewise quadratic removes the
+logarithmic singularity of the unpaired complex derivative, but does not
+remove this rapid resonance structure.
+
+### 35.1 Relation to the current Chowla--Walum literature
+
+Bordellès and Daval, *On a Smoothed Dirichlet Divisor Problem*,
+arXiv:2601.01905v3 (26 June 2026), prove in Corollary 2 that
+\[
+\left|\sum_{n\le\sqrt x}nB_2(\{x/n\})\right|
+<9x^{3/4}\log x\qquad(x\ge170).
+\]
+Their proof expands \(B_2\) into its absolutely convergent Fourier series
+and applies a second-derivative estimate to sums \(e(mx/n)\); see
+Proposition 1 and its proof in §§2.3.1--2.3.3. This is a useful analytic
+bound, but it is not an evaluation algorithm.
+
+For our lower cutoff \(A=N^{6/19+o(1)}\), the notation of their
+\(G_{\alpha,\beta,j}\) estimate has
+\[
+\alpha=\frac{19}{6}>3,\qquad \beta=1,\qquad j=2.
+\]
+Their Remark 1 explicitly says the trivial pointwise estimate is better
+when \(\alpha\ge3\). Here that trivial estimate is
+\[
+\left|\sum_{k\le A}kB_2(\{N/k\})\right|
+\ll A^2=N^{12/19+o(1)}.
+\]
+Neither estimate supplies the absolute \(O(1)\) precision needed to replace
+the partial Riesz primitive in (35.1). The paper therefore confirms the
+analytic nature of the obstruction, but does not give the required
+sublinear evaluator.
+
+**Conclusion.** The resonance partition does not reduce the operation
+count. The real one-dimensional dilogarithm component is exactly the
+partial first Riesz primitive already identified in §26, and the resonance
+intervals are shorter than one integer spacing. Any improvement must
+evaluate that primitive collectively (or cancel it against a matching term
+elsewhere in the full smoothing identity), rather than sum its continuous
+resonance pieces.
+
+Primary source: https://arxiv.org/abs/2601.01905
