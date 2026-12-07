@@ -663,3 +663,8 @@ Section 40 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_au
 \sum_{d\le B}\frac{\mu(d)}d H_{\lfloor B/d\rfloor}=1
 \]
 cancels the harmonic factor. This yields the unrestricted rational cone (40.9). It avoids factoring the resonant integers, but it does not evaluate the cone faster: summing either coordinate returns truncated dilogarithms or reciprocal Weyl sums. The next algorithmic problem is therefore the aggregate evaluation of that cone, not the original τ-weighted sum.
+
+
+### 9.3 Exact stationary self-duality of the Möbius cone
+
+Section 41 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) applies Poisson in the numerator of (40.9). For (P_0\le bn\le M_0), the saddle is (x=\sqrt{Nb/n}); it lies on the cutoff plateau exactly for (b<n), and is uniformly separated from the cutoff edge by \(\gg\sqrt{N/M_0}\). The stationary amplitude is \(N^{3/4}/(\sqrt2(bn)^{5/4})\). After the external \(2\sqrt2\), the number of pairs \(b<n\) with product (R) gives \(\tau(R)-\mathbf1_{R\text{ square}}\); the original hyperbola square diagonal restores the full \(\tau(R)\). Thus the second stationary B-process returns the original shell exactly at main-term level. It is a self-duality obstruction, not a complexity improvement. The last numerator row costs only \(O(\sqrt{M_0})\); cutoff-diagonal and nonstationary remainders remain separate.
