@@ -673,3 +673,8 @@ Section 41 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_au
 ### 9.4 Primitive-fraction form and the small-numerator batch problem
 
 Section 42 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) reduces the rational cone by (g=(a,b)), (a=gq,b=gp). The exact result is a weighted Farey sum with ((p,q)=1), denominator (q\le\sqrt N), and reduced numerator (p\le\sqrt M=N^{7/38+o(1)}). The (p=1) boundary is a weighted reciprocal Weyl sum over (q\asymp[N^{6/19},N^{2/5}]); the other (O(\sqrt M)) numerator layers need a shared/batched evaluator. Complete Dedekind reciprocity does not apply directly because the p-range is a short initial interval, not a complete residue system.
+
+
+### 9.5 Higher-Riesz-order check
+
+Section 43 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) tests computing a higher Riesz mean and differencing back to (\mathcal R_1). For order (\ell), the B-process amplitude becomes (q^\ell/d^{\ell+1}); after gcd/Möbius cancellation and reducing the slope to (q/p), the primitive weight is ((q/p)^\ell/p). Thus higher Riesz order changes the ratio profile but does not give stronger than (1/p) decay in the reduced numerator. Simple absolute truncation of (p\ge2) therefore does not improve with order. Any benefit must come from a different phase cancellation or batch evaluator.
