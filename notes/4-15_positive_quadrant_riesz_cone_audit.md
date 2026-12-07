@@ -2885,3 +2885,89 @@ A specialized precomputation exploiting the restricted query family may still do
 so queries lie on a two-dimensional algebraic surface in the three-dimensional coefficient space. But this is not yet a complexity saving: \(\beta_1,\beta_2,\beta_3\) wrap modulo one, and the surface can wind through many interpolation cells. A valid improvement must count the occupied cells at the anisotropic resolutions \(K^{-1},K^{-2},K^{-3}\), include all higher Taylor coefficients/derivatives, and prove a query algorithm on that restricted grid.
 
 **Status correction:** the \(X^{6/7+o(1)}\) table should be treated as a conjectural custom-table target, not as an established consequence of Hiary. A direct Hiary implementation obeys (27.3) and does not break the \(6/19\) architecture barrier. This makes the restricted Li-table precomputation/query construction an even more concrete open problem.
+
+
+## 28. The complementary reciprocal cone is sent back to the high-product kink tail
+
+The unresolved part of §25.2 is
+\[
+\mathcal T_{\rm comp}
+=
+\sum_{K_0<k<K_q}
+\sum_{j>k/K_0}
+\frac{k}{j^2}e(-Nj/k),
+\qquad
+K_0=\sqrt{N/M},\quad K_q=\sqrt{N/q}.
+\]
+For fixed \(j\), its \(k\)-interval is
+\[
+K_0<k<k_+(j):=\min(K_q,K_0j).
+\]
+The interval is empty for \(j\le1\). Its endpoints switch at
+\[
+j_*=\frac{K_q}{K_0}=\sqrt{M/q}.
+\]
+
+Apply Poisson in \(k\). With positive dual frequency \(h\), the phase is
+\[
+\varphi_{j,h}(k)=-\frac{Nj}{k}-hk.
+\]
+It has a unique stationary point
+\[
+k_*=\sqrt{\frac{Nj}{h}},
+\qquad
+\varphi_{j,h}(k_*)=-2\sqrt{Njh},
+\qquad
+\varphi_{j,h}''(k_*)=-\frac{2Nj}{k_*^3}<0.
+\]
+The negative-curvature Gaussian factor is \(e(-1/8)\). Hence the stationary contribution of the amplitude \(k/j^2\) is
+\[
+\boxed{
+\frac{k_*}{j^2}\frac{e(\varphi_{j,h}(k_*)-1/8)}
+{\sqrt{|\varphi_{j,h}''(k_*)|}}
+=
+\frac{N^{3/4}}{\sqrt2\,(jh)^{5/4}}
+e\!\left(-2\sqrt{Njh}-\frac18\right).
+}
+\tag{28.1}
+\]
+This is exactly the original point-kink Bessel amplitude, up to the same fixed global Fourier normalization. Thus a second B-process reproduces the high-product kink kernel rather than creating a new, simpler dual object.
+
+The dual saddle must lie inside the \(k\)-interval. Since \(h=Nj/k_*^2\), the endpoints give
+\[
+h_{\max}(j)=\frac{Nj}{K_0^2}=Mj,
+\]
+and
+\[
+h_{\min}(j)=\frac{Nj}{k_+(j)^2}
+=
+\begin{cases}
+M/j,&1<j<\sqrt{M/q},\\
+qj,&j\ge\sqrt{M/q}.
+\end{cases}
+\]
+Equivalently,
+\[
+\boxed{
+\max(qj,M/j)<h<Mj.
+}
+\tag{28.2}
+\]
+In particular,
+\[
+jh>\max(qj^2,M)\ge M.
+\tag{28.3}
+\]
+Every interior stationary mode after this second transform lies *above* the product cutoff \(M\). The transformed region is therefore another high-product kink tail.
+
+The three endpoint curves have exact meanings:
+
+- \(k=K_0\) maps to \(h=Mj\), the upper dual boundary;
+- \(k=K_0j\), when \(j<\sqrt{M/q}\), maps to \(h=M/j\), the product-cutoff boundary \(jh=M\);
+- \(k=K_q\), when \(j>\sqrt{M/q}\), maps to \(h=qj\), the high-cone ratio boundary.
+
+The nonstationary Poisson remainders and these endpoint terms must still be retained; the stationary map alone is not an identity of the original discrete sums. But it does show that the second B-process has the same geometry as an involution: the unresolved reciprocal cone maps back to the point-kink high-product tail, with the product and ratio boundary curves exchanged.
+
+### Consequence
+
+A repeated one-dimensional B-process cannot by itself resolve the complementary cone. After two transforms the interior stationary phase is back to the original square-root phase, and all new information is in the finite endpoints / near-resonant modes. Any improvement below the \(6/19\) finite-table architecture must therefore use a genuinely different ingredient: a coupled two-variable transform, an aggregate arithmetic evaluation of the reciprocal cone, or cancellation among its endpoint terms. This is not a lower bound for arbitrary algorithms.
