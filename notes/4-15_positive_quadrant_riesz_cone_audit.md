@@ -1821,3 +1821,103 @@ Therefore the exponent balance in (7.2) is supported by an explicit integration-
 so the recurrence constants are \(N^{o(1)}\).
 
 **Remaining qualification.** This establishes the radial tail for the leading Bessel asymptotic term. The next Bessel asymptotic term can be handled by the same recurrence with one extra power of \(m^{-1/2}\). The residual after a fixed number of Bessel terms should be bounded absolutely, as in §7, rather than differentiated \(L\) times. The finite restricted Li-table bit-cost and the exact summation of the transition/endpoint symbols are still separate obligations. Thus §19 strengthens the radial-tail lemma but does not, by itself, turn the \(6/19+o(1)\) balance into an end-to-end algorithm.
+
+
+## 20. Closed finite formulas for all endpoint denominator sums
+
+The upper-endpoint symbols in Sections 9 and 15 reduce to finite sums with two shifted denominator factors. The required partial fractions can be written explicitly for arbitrary fixed orders, so no term-by-term enumeration of the inner index is necessary.
+
+Let \(A>B\ge0\), \(\Delta=A-B\), \(D\ge1\), and \(v\ge1\) be integers (the same identities hold for real \(A,B\) with \(\Delta>0\)). Define
+\[
+S_v(A,B;D)=
+\sum_{d=1}^{D}\frac1{(d+A)^2(d+B)^v},
+\]
+and
+\[
+H^{(j)}(z;D)=\sum_{d=1}^{D}(d+z)^{-j}.
+\]
+Partial fractions at the poles \(d=-A\) and \(d=-B\) give the exact identity
+\[
+\boxed{
+\begin{aligned}
+S_v(A,B;D)
+={}&(-1)^v\left[
+\Delta^{-v}H^{(2)}(A;D)
++v\Delta^{-v-1}H^{(1)}(A;D)
+\right]\\
+&+\sum_{j=1}^{v}
+(-1)^{v-j}(v-j+1)\Delta^{-(v-j+2)}
+H^{(j)}(B;D).
+\end{aligned}
+}
+\tag{20.1}
+\]
+For example, when \(v=1\),
+\[
+\frac1{(d+A)^2(d+B)}
+=
+-\frac1{\Delta(d+A)^2}
+-\frac1{\Delta^2(d+A)}
++\frac1{\Delta^2(d+B)},
+\]
+which agrees with (5.2) after summing.
+
+Each shifted harmonic sum is a standard special-function difference:
+\[
+H^{(1)}(z;D)=\psi(z+D+1)-\psi(z+1),
+\]
+and, for \(j\ge2\),
+\[
+H^{(j)}(z;D)=
+\zeta(j,z+1)-\zeta(j,z+D+1).
+\]
+Thus (20.1) evaluates the finite product-cutoff endpoint sum with \(O(v)\) digamma/Hurwitz-zeta terms.
+
+For the central-strip endpoint sums, the other common shape is
+\[
+T_v(c;B)=\sum_{b=1}^{B}\frac1{b^2(c-b)^v},
+\qquad c-B>0.
+\]
+Expanding at the two poles \(b=0,c\) gives
+\[
+\boxed{
+\begin{aligned}
+T_v(c;B)
+={}&c^{-v}H_B^{(2)}
++v c^{-v-1}H_B\\
+&+\sum_{j=1}^{v}
+(v-j+1)c^{-(v-j+2)}
+\sum_{b=1}^{B}(c-b)^{-j}.
+\end{aligned}
+}
+\tag{20.2}
+\]
+Here
+\[
+\sum_{b=1}^{B}(c-b)^{-1}=\psi(c)-\psi(c-B),
+\]
+and, for \(j\ge2\),
+\[
+\sum_{b=1}^{B}(c-b)^{-j}
+=\zeta(j,c-B)-\zeta(j,c).
+\]
+Consequently \(T_v(c;B)\) is also a finite combination of harmonic, digamma, and Hurwitz-zeta values.
+
+If an endpoint symbol has a polynomial numerator \(P(d)\) or \(P(b)\) of degree \(D_0\), expand the numerator around one pole:
+\[
+P(d)=\sum_{j=0}^{D_0}p_j(d+A)^j,
+\qquad
+P(b)=\sum_{j=0}^{D_0}\tilde p_j(c-b)^j.
+\]
+Each summand reduces to the same formula with one denominator exponent shifted by an integer. Polynomial quotient terms are ordinary Faulhaber sums. For fixed endpoint truncation order \(K\), both the numerator degree and denominator exponent are \(O(K)\); the resulting number of special-function terms is \(O(K^2)\), independent of \(N,M,Q\).
+
+### Consequence
+
+This makes the “sum over \(d\) / sum over \(b\) before evaluating” step in Sections 9, 12, and 15 an explicit symbolic algorithm:
+
+1. expand the endpoint numerator in powers around one pole;
+2. apply (20.1) or (20.2) to each term;
+3. Taylor-expand the resulting special-function coefficients only in the slowly varying transition parameter;
+4. integrate the remaining polynomial-exponential moments on the \(s\) spline pieces.
+
+The algebraic endpoint reduction is therefore closed at every fixed integration-by-parts order. The remaining implementation obligation is a certified interval evaluator for the finite list of digamma, polygamma, Hurwitz-zeta, and polynomial-exponential values, with a precision ledger uniform in the diagonal choice \(s(N)\). The existence of the closed formulas does not itself prove that bit-cost.
