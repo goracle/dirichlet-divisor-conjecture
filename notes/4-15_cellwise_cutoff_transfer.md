@@ -9,14 +9,14 @@
 
 Numerical check for Theorem A: four small cases, \(s\in\{2,3,4\}\), \(T\le 20000\), exact equality, using whole root-node sums (not `truncRuns`); all had \(A_j=A\). Three further cases (\(T\le 2999\)) also gave exact equality, two of them with \(A_j-A=1\), exercising the moving-edge term.
 
-Status labels: **[Lean, unbuilt]** written in Lean, not yet compiled; **[Lean]** existing theorem; **[paper]** proved here by hand; **[num]** also checked in exact rational arithmetic; **[heuristic]**; **[open]**.
+Status labels: **[Lean]** proved in Lean (owner reports a green build of the modules named in §§1–3, at commit `9e39fba`); **[paper]** proved here by hand; **[num]** also checked in exact rational arithmetic; **[heuristic]**; **[open]**.
 
 ## 1. Source cells
 
 A node \(N=(w,h_N,c_1,c_2,F)\), \(F=((a_1,b_1),(a_2,b_2))\), \(a_1b_2-a_2b_1=1\), has region sum
 \[\mathcal W_G(N)=\sum_{(x,y)\in\mathcal Z_n(N)}G(xy),\]
 \[\mathcal Z_n(N)=\{(x,y)\in\mathbb Z^2:\ c_1<a_1x+b_1y\le c_1+w,\ \ c_2<a_2x+b_2y\le c_2+h_N,\ \ xy\le n\}.\]
-The local coordinates are \(u=a_1x+b_1y-c_1\), \(v=a_2x+b_2y-c_2\). Positivity of \(x,y\) comes from the node invariants, not from this formula. **[Lean, unbuilt]** `mem_nodeCell`, `nodeWeightSum_eq_cellSum`.
+The local coordinates are \(u=a_1x+b_1y-c_1\), \(v=a_2x+b_2y-c_2\). Positivity of \(x,y\) comes from the node invariants, not from this formula. **[Lean]** `mem_nodeCell`, `nodeWeightSum_eq_cellSum`.
 
 The cut is on \(m(F)=\min(a_1b_1,a_2b_2)\), not on \(xy\).
 
@@ -27,7 +27,7 @@ The cut is on \(m(F)=\min(a_1b_1,a_2b_2)\), not on \(xy\).
 1. `truncRoots` tests `mIdx` only on children. Root \(a\) has \(m=a\), and every emitted root is stepped, including those with \(a>P\). There are of order \(n^{1/3}\) of them.
 2. `genHalfPiece` contains `genS1`, the columns \(x<x_{\min}\asymp n^{1/3}\), whose quotient endpoints \(\lfloor n/x\rfloor\) are summed column by column.
 
-So that output cannot be charged \(n^{1/6}\sqrt P\). The spine note §4 already assumes the roots are restricted to \(a\le P\). The fix is to stop the top loop after \(P\) steps. **[Lean, unbuilt]** `genTopLoop_mIdx`, `genHalf_decomp_upTo`, `cumSum_cutoff_split`.
+So that output cannot be charged \(n^{1/6}\sqrt P\). The spine note §4 already assumes the roots are restricted to \(a\le P\). The fix is to stop the top loop after \(P\) steps. **[Lean]** `genTopLoop_mIdx`, `genHalf_decomp_upTo`, `cumSum_cutoff_split`.
 
 ### 1.2 The recursion must run once per truncated-power threshold
 
@@ -64,20 +64,20 @@ There is no other remainder.
 4. Apply `truncRoots_exact` to the roots \(a\le P\).
 5. Split \(x\le A_j\) at \(A\le A_j\) (`spline_head_moving_edge`) and use \(\sum_j\tilde c_j\,\mathrm{col}_j(x)=\sum_y\Phi_{s,h}(T-xy)\) (`pospart_sum`). ∎
 
-The assembled statement is `spline_cut_residual` in `HigherSplineResidual.lean` **[Lean, unbuilt]**, with `cumSum_spline_eq_components` for the left side. There \(P\) of this note is the root count `K`; the descendant cutoff `P` is a separate argument (take them equal).
+The assembled statement is `spline_cut_residual` in `HigherSplineResidual.lean` **[Lean]**, with `cumSum_spline_eq_components` for the left side. There \(P\) of this note is the root count `K`; the descendant cutoff `P` is a separate argument (take them equal).
 
 **Moving edges.** \(\sqrt{r_j/(P+1)}-\sqrt{r_0/(P+1)}\le sh/(2\sqrt{r_0(P+1)})\). When this is below 1, \(A_j-A\in\{0,1\}\), so there are at most \(s+1\) extra columns.
 
 **Multiplicity.** The factor 2 is the half \(x\le\sqrt{r_j}\) and its transpose \((x,y)\mapsto(y,x)\); the overlap is the square, subtracted once. Cells are half-open in both Farey forms. Within one half, the branch proof (`nodeWeightSum_branch`) splits a region into the polygon and two disjoint child images, so strips, polygons, leaves and cut cells are disjoint by induction. **[paper]** Lean states this for every product-only weight, not for arbitrary point weights, so point-level disjointness is not itself formalized.
 
-## 3. Theorem B: the head columns **[Lean identity, unbuilt; bound paper; num]**
+## 3. Theorem B: the head columns **[Lean; num]**
 
 With \(n'=s-1\),
 \[\sum_{x\le A}\sum_{y\ge1}\Phi_{s,h}(T-xy)=\Big(\frac{T^2}{2}-\frac{n'(3n'+5)}{24}h^2\Big)H_A-\frac{TA}{2}+\frac{A(A+1)}{24}+\mathcal S_{\Phi,A}(T)\]
 (`spline_head_columns`, from `spline_partial_riesz_identity`), and
 \[\boxed{|\mathcal S_{\Phi,A}(T)|\le(s+1)\,h^2\Big(\frac{A}{\pi h}\Big)^{s+1}.}\]
 
-**Proof of the bound.** In (54.9), use \(|B_{s+1}(\{u\})|\le 2(s+1)!\,\zeta(s+1)/(2\pi)^{s+1}\), \(\sum_j|c_j|\le 2^s(s+1)/2\), and \(\sum_{x\le A}x^s\le A^{s+1}\). This gives \(\tfrac{\zeta(s+1)}2(s+1)h^2(A/\pi h)^{s+1}\), and \(\zeta(s+1)<2\). ∎ **[Lean, unbuilt]** `abs_splineBernS_le` in `HigherSplineTailBound.lean` (via `abs_bernoulliFun_le`).
+**Proof of the bound.** In (54.9), use \(|B_{s+1}(\{u\})|\le 2(s+1)!\,\zeta(s+1)/(2\pi)^{s+1}\), \(\sum_j|c_j|\le 2^s(s+1)/2\), and \(\sum_{x\le A}x^s\le A^{s+1}\). This gives \(\tfrac{\zeta(s+1)}2(s+1)h^2(A/\pi h)^{s+1}\), and \(\zeta(s+1)<2\). ∎ **[Lean]** `abs_splineBernS_le` in `HigherSplineTailBound.lean` (via `abs_bernoulliFun_le`).
 
 **Choice of cut.** \(|\mathcal S|<1/8\) whenever \(A\le\pi h\,(8(s+1)h^2)^{-1/(s+1)}\). With the §56 scales this holds for some \(P=N^{4/s+o(1)}=N^{o(1)}\). It is **not** guaranteed at \(P=P_h=\lceil N/h^2\rceil\), where \(A\approx h\) and the bound is only about \(h^2\pi^{-(s+1)}\), which is large for \(s\approx\sqrt{\log\log N}\). The low-side charge becomes \(N^{1/6+2/s+o(1)}\), still \(N^{1/6+o(1)}\).
 

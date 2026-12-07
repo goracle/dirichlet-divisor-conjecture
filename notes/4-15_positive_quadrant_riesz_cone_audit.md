@@ -7092,7 +7092,7 @@ Still open: §58 item 2 (identifying the cut residual with the truncated positiv
 Full details: [4-15_cellwise_cutoff_transfer.md](4-15_cellwise_cutoff_transfer.md). **§56.4 is not proved.**
 
 - The existing `truncRoots` split never cuts roots, and keeps the `genS1` columns, so its low term is not chargeable at \(N^{1/6}\sqrt P\). Stop the top loop after \(P\) steps.
-- With one recursion per threshold \(T+jh\), the residual is exactly: head columns \(x\le A\), moving column edges, and the deeper cut cells (paper proof; partly formalized, **not yet built**).
+- With one recursion per threshold \(T+jh\), the residual is exactly: head columns \(x\le A\), moving column edges, and the deeper cut cells (formalized as `spline_cut_residual`; build reported green).
 - The \(\Phi\)-weighted head is elementary plus \(\mathcal S_{\Phi,A}\), with \(|\mathcal S_{\Phi,A}|\le(s+1)h^2(A/\pi h)^{s+1}\). Making this small needs \(P=N^{4/s+o(1)}\), not \(P_h\).
 - The head of the local correction still contains \(\mathcal R_A(T-1)\). The §56.4 claim that the high part of the correction is suppressed by the filter is false there.
 - The deeper cut cells have no transform identification; their cut sets differ between thresholds.
