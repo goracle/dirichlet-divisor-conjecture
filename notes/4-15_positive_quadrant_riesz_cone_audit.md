@@ -403,7 +403,7 @@ The exponent margin is small but positive; any fixed cutoff exponent slightly ab
 For \(a\le A_0\), expand only \(S_a(\theta(r))\), not \(e(ar/X)\). The nearest digamma pole is at \(\theta=-1/a\), so on the interval \(r\in[T,T+sh]\) its Taylor parameter is
 \[
 \eta=\frac{A_0 sh}{X^2}
-=N^{-27/95+o(1)}.
+=N^{-1099/3800+o(1)}.
 \]
 A degree-three Taylor expansion has uniform error bounded by
 \[
@@ -415,7 +415,7 @@ After summing \(a\le A_0\), including the outside \(a^{-2}X^{-1}\), and integrat
 E_{\rm Taylor}
 \ll
 C_s\frac{N^2h^{-2}}{XQ^2}\eta^4
-=N^{-54/95+o(1)}.
+=N^{-559/950+o(1)}.
 }
 \tag{5.5}
 \]
@@ -465,7 +465,7 @@ For \(ab\le M\) and \(b>Qa\), \(a\le\sqrt{M/Q}\). At \(M=N^{7/19+o(1)}\),
 \]
 The ratio decreases as one moves away from the upper endpoint. This supplies a small parameter for iterating the nonstationary integration-by-parts expansion.
 
-However, (6.1) alone is not yet a summed remainder theorem. An all-order induction must bound derivatives of every generated amplitude, sum the resulting rational endpoint symbols over \(d\), and account for the lower endpoint \(x=X\). The lower endpoint has phase \(e(br/X)\) because \(aX\in\mathbb Z\), and is radially nonstationary, but its full weighted sum still needs to be written down. Do not infer an \(N^{1/5+o(1)}\) cost for the entire endpoint expansion from the leading-term calculation alone.
+The all-order recurrence and the endpoint-symbol ledger are developed in Section 9. They show that, for the finite cone \(ab\le M\), only the first two correction orders require explicit special-function summation; higher orders and the lower endpoint have power-saving absolute bounds. The remaining certification is the uniform bit-cost of the special-function and polynomial-exponential evaluations.
 
 ---
 
@@ -698,11 +698,7 @@ A fixed Taylor degree (degree three is more than enough) gives a power-saving re
 
 ### 9.3 The remaining \(K\)-fold integration-by-parts remainder
 
-From (9.2),
-\[
-|A_K(t)|\le C_K\left(\frac{P}{D^2}\right)^K
-\]
-after using \(D\ge X\) and the fact that the maximal value of \(P/D^2\) occurs at the upper endpoint. At that endpoint,
+From (9.2), each monomial in \(A_K\) is \(P^kD^{-(K+k)}\), with \(k\le K\). Since \(D\ge X\), and since \(P/D^2\le\epsilon_0\) with \(\epsilon_0\ge X^{-1}\), each such monomial is at most \(\epsilon_0^kX^{-(K-k)}\le\epsilon_0^K\). The ratio \(P/D^2\) is maximal at the upper endpoint. There,
 \[
 \frac{P}{D^2}
 =
@@ -711,9 +707,10 @@ after using \(D\ge X\) and the fact that the maximal value of \(P/D^2\) occurs a
 \]
 For \(ab\le M\), \(a\le\sqrt{M/Q}=N^{8/95+o(1)}\), hence
 \[
-\sup_t\frac{P}{D^2}
-\ll \frac{aN}{X^3}+\frac1X
-\ll N^{-11/95+o(1)}.
+\epsilon_0:=\frac{aN}{X^3}+\frac1X
+\ll N^{-11/95+o(1)},
+\qquad
+\sup_t|A_K(t)|\ll C_K\epsilon_0^K.
 \tag{9.7}
 \]
 The \(t\)-interval has length \(O(\log N)\). Summing the remainder over the finite high cone with the Poisson weights gives
