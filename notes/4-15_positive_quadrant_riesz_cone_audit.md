@@ -4760,3 +4760,150 @@ as in Ivić, *The Riemann Zeta-Function*, Chapter 3, §1, formulae
 (3.2)–(3.3). The hyperbola/B-process calculation above does not require
 applying that full Voronoï formula; it works directly on the stationary
 model (40.1).
+
+
+## 41. A second B-process of the Möbius cone returns the original divisor shell
+
+The cone (40.9) is not merely reminiscent of the original \\(\\tau\\)-sum.
+A second one-dimensional Poisson transform in its numerator variable
+recovers the original stationary divisor shell, with exactly the correct
+off-diagonal multiplicity. The square diagonal from the first hyperbola
+split supplies the missing square terms. Thus two consecutive stationary
+B-processes form an explicit self-duality.
+
+Let (W\in C_c^\infty((0,\infty))) be supported in
+([P_0,M_0]), where
+[
+1<P_0<M_0=o(N),\qquad M_0=N^{7/19+o(1)}.
+]
+Write
+[
+A=\lfloor\sqrt{N-1}\rfloor,quad
+\kappa_-=\sqrt{N/M_0},quad
+\kappa_+=\sqrt{N/P_0}.
+]
+The cone obtained in (40.9), with its exact prefactor, is
+[
+\mathcal C_W=
+2\sqrt2
+\sum_{a=1}^{A}a
+\sum_{\substack{b\ge1\\
+a/\kappa_+\le b\le a/\kappa_-}}
+\frac{W(Nb^2/a^2)}{b^2}
+e\!\left(-\frac{Nb}{a}\right).
+\tag{41.1}
+]
+Since (a\le A) and (Nb^2/a^2\ge P_0), necessarily
+(b\le A/\kappa_-=O(\sqrt{M_0})).
+
+For each (b), isolate the last row (a=A), which costs
+(O(\sqrt{M_0})) direct terms. Apply Poisson summation to the remaining
+(1\le a\le A-1), using a smooth cutoff equal to one at those integers
+and supported in ([1/2,A-1/2]). For a positive dual frequency (n),
+the phase is
+[
+\phi_{b,n}(x)=-\frac{Nb}{x}-nx.
+]
+It has a unique stationary point if (n\ge1):
+[
+x_* =\sqrt{\frac{Nb}{n}},\qquad
+\phi(x_*)=-2\sqrt{Nbn},\qquad
+\phi''(x_*)=-\frac{2Nb}{x_*^3}<0.
+\tag{41.2}
+]
+The stationary point lies in the product window precisely when
+[
+P_0\le bn\le M_0.
+\tag{41.3}
+]
+It lies on the constant plateau of the (a)-cutoff precisely when
+(b<n), apart from the diagonal (b=n). To verify that this is a
+uniform separation rather than just a sign test, use (bn\le M_0):
+[
+b<n\quad\Longrightarrow\quad
+1-\sqrt{b/n}\gg M_0^{-1/2},
+]
+and
+[
+b>n\quad\Longrightarrow\quad
+\sqrt{b/n}-1\gg M_0^{-1/2}.
+]
+Indeed, if (n\le\sqrt{M_0}+1), use (n-b\ge1); if
+(n>\sqrt{M_0}+1), use (b\le M_0/n). Thus every off-diagonal
+stationary point is at distance
+[
+\boxed{
+|x_*-\sqrt N|\gg\sqrt{N/M_0}
+=N^{6/19+o(1)}
+}
+\tag{41.4}
+]
+from the upper cutoff transition. The stationary width is
+[
+|\phi''(x_*)|^{-1/2}
+\asymp N^{1/4}(bn)^{-1/4}
+\le N^{1/4}P_0^{-1/4}
+=N^{1/5+o(1)},
+]
+so the off-diagonal saddles are many stationary widths inside or outside
+the cutoff. Frequencies (n\le0) have no stationary point. The case
+(b=n) has its saddle at (x=\sqrt N) on the cutoff boundary and is
+kept with the square/endpoint family rather than included in the interior
+saddle formula.
+
+The stationary amplitude is
+[
+\frac{x_*}{b^2}\,
+\frac1{\sqrt{|\phi''(x_*)|}}
+=
+\frac{x_*^{5/2}}{\sqrt{2N}\,b^{5/2}}
+=
+\frac{N^{3/4}}{\sqrt2\,(bn)^{5/4}}.
+\tag{41.5}
+]
+The negative curvature contributes (e(-1/8)). Multiplying by
+(2\sqrt2) from (41.1), the interior stationary contribution is
+[
+2N^{3/4}
+\sum_{\substack{b<n\\P_0\le bn\le M_0}}
+(bn)^{-5/4}W(bn)
+e\!\left(-2\sqrt{Nbn}-\frac18\right).
+\tag{41.6}
+]
+For each integer (R), the number of ordered factor pairs (bn=R)
+with (b<n) is exactly
+[
+\frac{\tau(R)-\mathbf1_{R\text{ square}}}{2}.
+]
+Therefore (41.6) is
+[
+N^{3/4}
+\sum_{P_0\le R\le M_0}
+\bigl(\tau(R)-\mathbf1_{R\text{ square}}\bigr)
+R^{-5/4}W(R)
+e\!\left(-2\sqrt{NR}-\frac18\right).
+\tag{41.7}
+]
+The omitted square term from the original hyperbola identity is
+[
+S_{\rm sq}=
+N^{3/4}
+\sum_{d\ge1}
+d^{-5/2}W(d^2)
+e\!\left(-2d\sqrt N-\frac18\right),
+]
+which adds exactly the missing
+(mathbf1_{R\text{ square}}) coefficient. Thus the two interior
+stationary transforms recover the original complete stationary model
+(40.1), with the correct normalization and divisor multiplicity.
+
+**Interpretation.** This is a self-duality theorem for the stationary
+main terms, not an equality of the full Poisson formulas. The last
+(a=A) row costs (O(\sqrt{M_0})=N^{7/38+o(1)}), but the (b=n)
+cutoff-boundary family, the nonstationary frequencies, and both
+stationary-phase remainders still need their own estimates. The result
+does establish that a second B-process of the Möbius-reduced cone does
+not shorten its interior: it reproduces the original (	au(R))-weighted
+square-root phase sum. A speedup must therefore come from a genuinely
+different treatment of the first- or second-transform boundary/remainder,
+or from cancellation with another term in the smoothing identity.
