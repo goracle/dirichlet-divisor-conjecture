@@ -678,3 +678,8 @@ Section 42 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_au
 ### 9.5 Higher-Riesz-order check
 
 Section 43 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) tests computing a higher Riesz mean and differencing back to (\mathcal R_1). For order (\ell), the B-process amplitude becomes (q^\ell/d^{\ell+1}); after gcd/Möbius cancellation and reducing the slope to (q/p), the primitive weight is ((q/p)^\ell/p). Thus higher Riesz order changes the ratio profile but does not give stronger than (1/p) decay in the reduced numerator. Simple absolute truncation of (p\ge2) therefore does not improve with order. Any benefit must come from a different phase cancellation or batch evaluator.
+
+
+### 9.6 Mandatory square-endpoint matching in the two-stage B-process
+
+Section 45 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) identifies a missing boundary lemma in §41. For the diagonal (b=n), the second-transform saddle is at (x=\sqrt N), only (O(1)) from the cutoff, while its Gaussian width is at least (N^{3/19+o(1)}). Its half-saddle is of the same size and phase as the explicit hyperbola square diagonal. This does not prove a double count: the first transform's strict (m>d) endpoint correction may cancel or match it. But the two boundary conventions must be computed together before the stationary self-duality can be treated as a complete identity. The family has only (O(\sqrt M)) terms, so this is a concrete finite audit target.
