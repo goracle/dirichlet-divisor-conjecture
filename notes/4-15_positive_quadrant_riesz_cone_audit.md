@@ -6,24 +6,19 @@ Date: 2026-12-06
 
 This note records an audited analytic reduction for the higher-Riesz compact-transition kernel. It is deliberately not an end-to-end complexity claim.
 
-The following are established by direct calculation, subject to the Abel interpretation stated below:
+The following reductions are now explicit in this note:
 
-1. the exact finite-difference ramp \(\Phi_{s,h}\);
-2. the exact double integration-by-parts identity for nonzero cosine modes;
-3. the complete-positive-quadrant \(K_0-Y_0\) transform of the compact mixed derivative;
-4. a quantitative bound for replacing the positive-integer quadrant by the complete positive quadrant;
-5. an exact digamma/Hurwitz-zeta evaluation of the leading high-cone endpoint denominator sum;
-6. the corrected count \(N^{8/95+o(1)}\) for the finite angular transition modes.
+1. the exact finite-difference ramp and double integration-by-parts identities;
+2. the correctly normalized complete-positive-quadrant \(K_0-Y_0\) transform;
+3. the spatial-square / Sladkey root-half identity and exact transition-band allocation;
+4. the central-strip endpoint, axis, and boundary-row formulas;
+5. the exact quadratic coordinate for the incomplete angular integral, with a fixed-order local-amplitude expansion and nonstationary tail recurrence;
+6. fixed-order DLMF Bessel-symbol expansion with an absolutely summable full remainder;
+7. finite endpoint denominator sums expressed in digamma/Hurwitz-zeta values, with polylogarithmic certified evaluators.
 
-The following remain conditional/open:
+The main remaining global obstruction is the point-kink bulk of the restricted Li/Voronoi sum. The finite restricted Li table is only an evaluator for a truncated range: its absolute tail at the natural short cutoff is much too large. A separate oscillatory tail transformation is required. The table's own construction, query cost, and bit-complexity also need a proof rather than a heuristic table-size count. The final combined smoothing/transition/low-side error ledger remains conditional.
 
-- the uniform all-order expansion of the finite-square angular integral and the summed bound for all endpoint symbols beyond the leading one;
-- a certified implementation of the resulting special-function / polynomial-exponential sums;
-- a precise identity assigning the central frequency wedge to the paired Sladkey frontier;
-- the finite restricted Li-table theorem with certified bit-cost and precision bounds.
-
-In particular, \(6/19+o(1)\) is still a conditional high-side target, not an established algorithm for the first Riesz mean.
-
+Thus \(6/19+o(1)\) remains a conditional high-side balance, not an established algorithm for the first Riesz mean.
 ---
 
 ## 1. Exact finite-difference ramp
