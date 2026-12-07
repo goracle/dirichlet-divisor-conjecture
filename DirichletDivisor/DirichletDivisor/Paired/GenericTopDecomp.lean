@@ -1,4 +1,5 @@
 import DirichletDivisor.Paired.GenericTopRun
+import DirichletDivisor.Paired.FourThreshold
 
 set_option linter.style.whitespace false
 
@@ -64,6 +65,11 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
   have hsn : s ≤ n := Nat.sqrt_le_self n
   let f : ℕ × ℕ → R := fun p => W ((p.1 : ℤ) * (p.2 : ℤ))
   let P : Finset (ℕ × ℕ) := cumSet n
+  have hPmem (p : ℕ × ℕ) :
+      p ∈ P ↔
+        (((1 ≤ p.1 ∧ p.1 ≤ n) ∧ (1 ≤ p.2 ∧ p.2 ≤ n)) ∧
+          p.1 * p.2 ≤ n) := by
+    simp only [P, cumSet, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
   let A : Finset (ℕ × ℕ) := P.filter (fun p => p.1 ≤ s)
   let B : Finset (ℕ × ℕ) := P.filter (fun p => p.2 ≤ s)
   have hcum : cumSum (fun k : ℕ => W (k : ℤ)) n = ∑ p ∈ P, f p := by
@@ -84,10 +90,7 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
       · by_cases h2 : p.2 ≤ s
         · exact Or.inr ⟨hp, h2⟩
         · exfalso
-          have hp3 : p.1 * p.2 ≤ n := by
-            have := hp
-            simp only [P, cumSet, Finset.mem_filter] at this
-            exact this.2
+          have hp3 : p.1 * p.2 ≤ n := ((hPmem p).mp hp).2
           have hge1 : s + 1 ≤ p.1 := by omega
           have hge2 : s + 1 ≤ p.2 := by omega
           have := Nat.mul_le_mul hge1 hge2
@@ -96,22 +99,32 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
     fun p a b => le_trans (Nat.mul_le_mul a b) hss
   have hInter : A ∩ B = Finset.Icc 1 s ×ˢ Finset.Icc 1 s := by
     ext p
-    simp only [A, B, P, cumSet, Finset.mem_inter, Finset.mem_filter, Finset.mem_product,
+    simp only [A, B, Finset.mem_inter, Finset.mem_filter, Finset.mem_product,
       Finset.mem_Icc]
-    have hp : s < p.1 ∨ s < p.2 ∨ p.1 * p.2 ≤ n := by
-      by_cases a : p.1 ≤ s
-      · by_cases b : p.2 ≤ s
-        · exact Or.inr (Or.inr (hprod p a b))
-        · exact Or.inr (Or.inl (by omega))
-      · exact Or.inl (by omega)
-    omega
+    rw [hPmem p, hPmem p]
+    constructor
+    · rintro ⟨⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, _hprod⟩, hp1s⟩,
+        ⟨_, hp2s⟩⟩
+      exact ⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2s⟩⟩
+    · rintro ⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2s⟩⟩
+      have hp1n : p.1 ≤ n := hp1s.trans hsn
+      have hp2n : p.2 ≤ n := hp2s.trans hsn
+      have hprod' : p.1 * p.2 ≤ n := hprod p hp1s hp2s
+      have hP : p ∈ P := (hPmem p).mpr
+        ⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod'⟩
+      exact ⟨⟨hP, hp1s⟩, ⟨hP, hp2s⟩⟩
   have hSwap : ∑ p ∈ B, f p = ∑ p ∈ A, f p := by
     refine Finset.sum_equiv (Equiv.prodComm ℕ ℕ) ?_ ?_
     · intro p
-      simp only [A, B, P, cumSet, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc,
+      simp only [A, B, Finset.mem_filter, hPmem,
         Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]
-      have hc : p.2 * p.1 = p.1 * p.2 := Nat.mul_comm _ _
-      omega
+      constructor
+      · rintro ⟨⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp2s⟩
+        exact ⟨⟨⟨⟨hp2lo, hp2n⟩, ⟨hp1lo, hp1n⟩⟩,
+          (by simpa [Nat.mul_comm] using hprod)⟩, hp2s⟩
+      · rintro ⟨⟨⟨⟨hp2lo, hp2n⟩, ⟨hp1lo, hp1n⟩⟩, hprod⟩, hp2s⟩
+        exact ⟨⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩,
+          (by simpa [Nat.mul_comm] using hprod)⟩, hp2s⟩
     · intro p _
       first
         | (simp only [f, Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]; rw [mul_comm])
@@ -119,8 +132,14 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
   have hSumA : ∑ p ∈ A, f p = genHalf W n := by
     have hA : A = ((Finset.Icc 1 s) ×ˢ (Finset.Icc 1 n)).filter (fun p => p.1 * p.2 ≤ n) := by
       ext p
-      simp only [A, P, cumSet, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
-      omega
+      simp only [A, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+      rw [hPmem p]
+      constructor
+      · rintro ⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp1s⟩
+        exact ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
+      · rintro ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
+        have hp1n : p.1 ≤ n := hp1s.trans hsn
+        exact ⟨⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp1s⟩
     rw [hA, Finset.sum_filter, Finset.sum_product]
     unfold genHalf
     apply Finset.sum_congr rfl
