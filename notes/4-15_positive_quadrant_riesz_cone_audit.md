@@ -2600,16 +2600,23 @@ k<jK_0,\qquad
 K_0:=\sqrt{\frac NM}.
 \tag{25.2}
 \]
-Assume \(M\ge q\), as at the scales of interest. Then \(K_0\le K_q\). For every integer \(1\le k<K_0\), the second inequality in (25.2) holds for every \(j\ge1\). Thus the low dual frequencies form a *complete* \(j\)-sum:
+Assume \(M\ge q\), as at the scales of interest. Then \(K_0\le K_q\). For a fixed constant (0<c<1), every integer (1le kle cK_0) has its saddle uniformly separated from both lower endpoints, for every (jge1). Indeed,
+\[
+\frac{\ell_*}{M/j}=\left(\frac{jK_0}{k}\right)^2\ge c^{-2},
+\qquad
+\frac{\ell_*}{qj}=\left(\frac{K_q}{k}\right)^2\gg1.
+\]
+Thus the interior stationary contributions in this block form a *complete* (j)-sum:
 \[
 \boxed{
-\sqrt2\sum_{k<K_0}k
+\sqrt2\sum_{k\le cK_0}k
 \sum_{j\ge1}\frac{e(-Nj/k)}{j^2}
 =
-\sqrt2\sum_{k<K_0}k\,\operatorname{Li}_2(e(-N/k)).
+\sqrt2\sum_{k\le cK_0}k\,\operatorname{Li}_2(e(-N/k)).
 }
 \tag{25.3}
 \]
+The boundary layer (cK_0<k<K_0) has the same (O(K_0)) frequency scale and must be treated with the incomplete stationary profile / lower-endpoint terms; it is not included in the complete-saddle identity (25.3).
 When the conjugate Bessel branch is included, this contributes the real part. The exact Fourier identity
 \[
 \operatorname{Re}\operatorname{Li}_2(e(-x))
@@ -2622,7 +2629,7 @@ then gives
 \operatorname{Re}\mathcal K_{\rm dual,low}
 =
 \sqrt2\,\pi^2
-\sum_{k<K_0}k\,B_2\!\left(\left\{\frac Nk\right\}\right),
+\sum_{k\le cK_0}k\,B_2\!\left(\left\{\frac Nk\right\}\right),
 }
 \tag{25.4}
 \]
@@ -2674,7 +2681,7 @@ The rest of the dual tail is therefore the genuinely two-dimensional region
 \[
 K_0<k<K_q,\qquad j>k/K_0,
 \]
-with phase \(e(-Nj/k)\) and weight \(k/j^2\). Its boundary is another reciprocal cone. The stationary calculation alone does not evaluate this region; its near-resonant values \(k\mid N\) and the nearby fractions \(N/k\) must be aggregated, and the nonstationary Poisson endpoints at \(\ell=B_j\) must be retained.
+with phase \(e(-Nj/k)\) and weight \(k/j^2\). Its boundary is another reciprocal cone. The stationary calculation alone does not evaluate this region; its near-resonant values \(k\mid N\) and the nearby fractions \(N/k\) must be aggregated, and the nonstationary Poisson endpoints at \(\ell=B_j\) must be retained. The transition strip \(cK_0<k<K_0\) is also a boundary/Fresnel family, but it has only (O(K_0)) frequencies.
 
 Thus the \(6/19\) balance is now explained structurally, but the full tail has not been evaluated. The next genuinely new target is an aggregate algorithm for
 \[
