@@ -2068,3 +2068,90 @@ O\!\left(N^{3/4}R^{-1/4}(1+\log(R/q_0))\right),
 \]
 which at \(R=q_0\operatorname{polylog}N\) is \(N^{7/10+o(1)}\). Absolute truncation requires \(R\ge N^{3-o(1)}\). The finite restricted Li-table improvement is therefore real but conditional on a new oscillatory tail transformation; the smooth-density component is Gevrey-small, while the point-mass K2 term is not.
 
+
+
+### 10.28 The product-cutoff tail returns a complete reciprocal-Bernoulli block
+
+Consider the leading point-kink term
+\[
+N^{3/4}\sum_{j\ge1}\sum_{\ell\ge qj+1}
+(j\ell)^{-5/4}e\!\left(-2\sqrt{Nj\ell}-\frac18\right),
+\]
+and suppose the finite Li table has evaluated \(j\ell\le M\). For fixed \(j\), the tail begins at
+\[
+\ell\ge B_j=\max(qj+1,\lfloor M/j\rfloor+1).
+\]
+Poisson in \(\ell\) with positive dual frequency \(k\) gives phase
+\[
+\phi_{j,k}(\ell)=-2\sqrt{Nj\ell}+k\ell.
+\]
+Its saddle is
+\[
+\ell_*=\frac{Nj}{k^2},\qquad
+\phi_{j,k}(\ell_*)=-\frac{Nj}{k},\qquad
+\phi_{j,k}''(\ell_*)=\frac{k^3}{2Nj}.
+\]
+The positive-curvature Gaussian factor \(e(1/8)\) cancels the original \(e(-1/8)\), and the stationary amplitude is exactly
+\[
+\boxed{
+N^{3/4}e(-1/8)(j\ell_*)^{-5/4}
+\frac{e(\phi_{j,k}(\ell_*)+1/8)}
+{\sqrt{\phi_{j,k}''(\ell_*)}}
+=
+\sqrt2\,\frac{k}{j^2}e(-Nj/k).
+}
+\tag{10.28.1}
+\]
+
+The saddle lies beyond both tail boundaries when
+\[
+k<\sqrt{N/q}=:K_q,\qquad
+k<j\sqrt{N/M}=:jK_0,\qquad K_0=\sqrt{N/M}.
+\]
+Assume \(M\ge q\). For any fixed \(0<c<1\), every \(k\le cK_0\) is separated from both lower boundaries uniformly for all \(j\ge1\). Its complete \(j\)-sum is therefore
+\[
+\boxed{
+\sqrt2\sum_{k\le cK_0}k
+\sum_{j\ge1}j^{-2}e(-Nj/k)
+=
+\sqrt2\sum_{k\le cK_0}k\,\operatorname{Li}_2(e(-N/k)).
+}
+\tag{10.28.2}
+\]
+Taking the real part and using
+\[
+\operatorname{Re}\operatorname{Li}_2(e(-x))
+=\pi^2B_2(\{x\})
+\]
+returns
+\[
+\boxed{
+\sqrt2\pi^2\sum_{k\le cK_0}kB_2(\{N/k\}),
+}
+\tag{10.28.3}
+\]
+which is precisely a truncated initial-strip reciprocal-Bernoulli sum. Thus the low part of the high-kink tail is not eliminated by the Li transform; it is sent back to the same reciprocal-Weyl problem.
+
+If the finite Li table has cost \(M^{6/7+o(1)}\) and this returned block is processed modewise, the two lengths are
+\[
+M^{6/7},\qquad K_0=(N/M)^{1/2}.
+\]
+With \(M=N^\rho\), balancing gives
+\[
+\frac67\rho=\frac{1-\rho}{2},
+\qquad \rho=\frac7{19},
+\qquad \beta=\frac6{19}.
+\]
+Within this two-stage strategy, simultaneous cost \(N^\beta\) requires
+\[
+\rho\le\frac{7\beta}{6},
+\qquad
+\rho\ge1-2\beta,
+\]
+which is feasible only for \(\beta\ge6/19\). This is a barrier for the *finite-Li-table plus modewise returned-block architecture*, not a general lower bound.
+
+For \(k>K_0\), the stationary condition imposes \(j>k/K_0\). The remaining dual region is the reciprocal cone
+\[
+K_0<k<K_q,\qquad j>k/K_0,
+\]
+plus the \(O(K_0)\)-wide incomplete-saddle boundary near \(k=K_0\) and the original Poisson endpoint terms at \(\ell=B_j\). No aggregate evaluator for this region is known. This is the next precise high-tail target; repeating the same B-process only recreates the reciprocal sum.
