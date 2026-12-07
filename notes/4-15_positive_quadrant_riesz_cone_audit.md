@@ -3644,3 +3644,183 @@ terms. The condition \(m(F)>P\) also cannot be replaced by \(D>4P\):
 mediant height. Thus (33.5) identifies the arithmetic coefficient that a
 cellwise stationary-to-Sladkey theorem must produce; it does not prove
 that theorem or an algorithmic saving by itself.
+
+
+## 34. Farey nodes are CRT roots of \(u(u-1)\), with \(D=u(u-1)/m\)
+
+The low-parent-product condition has a useful exact parametrization that
+does not require reconstructing the Farey pair by a continued-fraction
+search.
+
+Let
+\[
+F=((a_1,b_1),(a_2,b_2)),\qquad
+a_1b_2-a_2b_1=1,
+\]
+with all four entries positive. Write
+\[
+b=b_1+b_2,\qquad c=a_1+a_2,\qquad D=bc.
+\]
+After swapping the two parents if necessary, assume
+\[
+m=a_1b_1<a_2b_2.
+\]
+Define
+\[
+u=a_1b.
+\]
+The determinant identity gives
+\[
+u=a_1(b_1+b_2)=cb_1+1,
+\]
+so
+\[
+u\equiv0\pmod b,\qquad u\equiv1\pmod c.
+\]
+In particular \(D=bc\mid u(u-1)\), and
+\[
+\boxed{
+m=a_1b_1=\frac{u(u-1)}{D}.
+}
+\tag{34.1}
+\]
+The other parent product is
+\[
+a_2b_2=\frac{(D-u)(D-u+1)}D,
+\]
+so their difference is
+\[
+a_2b_2-a_1b_1=D+1-2u.
+\]
+Since \(m\) is the strictly smaller parent product, \(u\le D/2\).
+Combining this with (34.1) gives
+\[
+\boxed{u\ge2m+1,\qquad m\mid u(u-1),\qquad D=\frac{u(u-1)}m.}
+\tag{34.2}
+\]
+
+Conversely, suppose \(m\ge1\), \(u\ge2m+1\), and \(m\mid u(u-1)\).
+Put \(D=u(u-1)/m\). Since \(\gcd(u,u-1)=1\), every prime power dividing
+\(D\) divides exactly one of \(u,u-1\). There is therefore a unique
+factorization
+\[
+D=bc,\qquad \gcd(b,c)=1,\qquad b\mid u,\quad c\mid u-1.
+\]
+The four positive integers
+\[
+a_1=\frac ub,\quad b_1=\frac{u-1}{c},\quad
+a_2=\frac{D-u}{b},\quad b_2=\frac{D-u+1}{c}
+\]
+are well-defined because \(D\ge2u\). Direct calculation gives
+\[
+a_1b_2-a_2b_1=1,\qquad
+a_1+a_2=c,\qquad b_1+b_2=b,
+\]
+and
+\[
+a_1b_1=m,\qquad
+a_2b_2=m+D+1-2u>m.
+\]
+Thus these are the unique positive Farey parents with smaller parent
+product \(m\) and mediant height \(D\).
+
+We have proved the bijection
+\[
+\boxed{
+\left\{\begin{array}{c}
+\text{positive Farey nodes }F\\
+\text{with }m(F)=m
+\end{array}\right\}
+\longleftrightarrow
+\left\{u\ge2m+1:\ u(u-1)\equiv0\pmod m\right\},
+}
+\tag{34.3}
+\]
+with \(D(F)=u(u-1)/m\). The congruence has exactly
+\(2^{\nu(m)}\) residue classes modulo \(m\), since each prime power
+\(p^e\Vert m\) must divide either \(u\) or \(u-1\). Hence the entire
+fixed-\(m\) Farey layer is a union of exactly \(2^{\nu(m)}\) arithmetic
+progressions in \(u\).
+
+There is also a fixed-\(D\) form. The roots \(u\pmod D\) of
+\[
+u(u-1)\equiv0\pmod D
+\]
+are in bijection with ordered coprime factorizations \(D=bc\), via
+\(u\equiv0\pmod b,\ u\equiv1\pmod c\). The positive-\(m\) nodes correspond
+to the representatives
+\[
+2\le u\le D/2,
+\qquad
+m(F)=\frac{u(u-1)}D.
+\]
+Thus the exact low-frontier multiplicity from §33 can equivalently be
+written
+\[
+\boxed{
+L_P(D)=
+\#\left\{u\in\mathbb Z:
+2\le u\le D/2,\ 
+D\mid u(u-1),\
+u(u-1)\le PD
+\right\}.
+}
+\tag{34.4}
+\]
+This is a short-interval count of the CRT roots of \(u(u-1)\) modulo \(D\).
+
+### 34.1 Exact quadratic progression for the stationary kernel
+
+Fix \(m\), and choose one residue class \(r\pmod m\) satisfying
+\(r(r-1)\equiv0\pmod m\). Write
+\[
+u=r+km.
+\]
+Then the mediant height is exactly the quadratic polynomial
+\[
+\boxed{
+D_{m,r}(k)
+=mk^2+(2r-1)k+\frac{r(r-1)}m.
+}
+\tag{34.5}
+\]
+Equivalently,
+\[
+\boxed{
+4mD_{m,r}(k)=(2mk+2r-1)^2-1.
+}
+\tag{34.6}
+\]
+The stationary phase and amplitude in this progression are therefore
+\[
+2g\sqrt{N D_{m,r}(k)},\qquad
+g^{-5/2}D_{m,r}(k)^{-5/4},
+\]
+up to the common prefactor and the smooth angular cutoff. The derivative
+of the positive phase is explicit:
+\[
+\frac{d}{dk}\left(2\sqrt{N D_{m,r}(k)}\right)
+=
+2\sqrt{Nm}\,
+\frac{2mk+2r-1}
+{\sqrt{(2mk+2r-1)^2-1}},
+\]
+which decreases monotonically to \(2\sqrt{Nm}\) from above.
+
+This gives a concrete alternative to enumerating low-\(m\) Farey nodes:
+one would evaluate a family of quadratic-root exponential sums, one for
+each of the \(2^{\nu(m)}\) residue classes, rather than traverse the tree
+node by node. The number of progressions over \(m\le P\) is
+\[
+\sum_{m\le P}2^{\nu(m)}=P\log P+O(P)
+\]
+(up to the standard summatory error), which is at the \(N^{1/5+o(1)}\)
+scale when \(P=N^{1/5+o(1)}\).
+
+**Important limitation.** This is a parametrization and a mode-count
+observation, not yet an evaluator. Each progression is infinite, and the
+quadratic-root phase is not linear near its initial terms. Absolute
+truncation of \(k\) is too expensive at the desired error. The next analytic
+lemma would need a uniform polylogarithmic or sub-\(N^{4/15}\) evaluator for
+(34.5), including its near-resonant case when \(2\sqrt{Nm}\) is close to an
+integer. No such bound is claimed here.
