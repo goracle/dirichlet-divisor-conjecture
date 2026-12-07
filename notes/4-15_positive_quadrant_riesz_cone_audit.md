@@ -3523,3 +3523,124 @@ In particular, this rules out treating the dilogarithm identity itself as a
 compression theorem. Any claimed saving must come from a genuinely faster
 evaluation of the (k)-sum of (operatorname{Li}_2(e(-N/k))), or from
 cancellation between that sum and the complementary finite cone.
+
+
+## 33. The unrestricted Farey stationary multiplicity is exactly the divisor function
+
+There is a second useful aggregation of the Farey labels, complementary to
+the reciprocal-cone involution in §30. It concerns the *unrestricted*
+stationary labels before the finite angular factor \(\omega_A(t_F)\) is
+restored.
+
+For a mediant \(c/b\) in lowest terms, write
+\[
+D=bc,\qquad (b,c)=1.
+\]
+Every ordered coprime factorization \(D=bc\) gives exactly one reduced
+positive rational \(c/b\), hence one Farey node, except that \(b=1\) or
+\(c=1\) gives one of the two zero-product boundary spines. The number of
+ordered coprime factorizations is
+\[
+\#\{(b,c):bc=D,\ (b,c)=1\}=2^{\nu(D)},
+\]
+where \(\nu(D)\) is the number of distinct prime divisors of \(D\): each
+prime power of \(D\) is assigned wholly to one of the two factors.
+
+The two boundary factorizations are \((1,D)\) and \((D,1)\) when \(D>1\);
+for \(D=1\) they coincide. Thus
+\[
+B(D)=2-\mathbf 1_{D=1},
+\qquad
+I(D)=2^{\nu(D)}-2+\mathbf 1_{D=1},
+\]
+where \(I(D)\) counts precisely the positive-\(m(F)\) interior nodes.
+
+Now include the square dilation from the stationary reduction,
+\[
+r=g^2D.
+\]
+The exact divisor identity
+\[
+\boxed{\sum_{g^2\mid r}2^{\nu(r/g^2)}=\tau(r)}
+\tag{33.1}
+\]
+follows from
+\[
+\sum_{D\ge1}\frac{2^{\nu(D)}}{D^s}
+=\prod_p\left(1+\frac{2p^{-s}}{1-p^{-s}}\right)
+=\frac{\zeta(s)^2}{\zeta(2s)}
+\]
+and multiplication by \(\zeta(2s)=\sum_{g\ge1}g^{-2s}\).
+Equivalently, for each prime power \(p^e\), the local sum
+\[
+\sum_{0\le j\le e/2}2^{\mathbf 1_{e-2j>0}}=e+1
+\]
+is exactly the local factor of \(\tau(p^e)\).
+
+Define the square-divisor counting function
+\[
+q_2(r)=\#\{g\ge1:g^2\mid r\}.
+\]
+The boundary-spine multiplicity after dilation is
+\[
+\boxed{
+B_\square(r)
+=\sum_{g^2\mid r}B(r/g^2)
+=2q_2(r)-\mathbf 1_{r\ {\rm square}}.
+}
+\tag{33.2}
+\]
+Consequently the unrestricted positive-\(m(F)\) interior multiplicity is
+\[
+\boxed{
+I_\square(r)
+=\tau(r)-2q_2(r)+\mathbf 1_{r\ {\rm square}},
+}
+\tag{33.3}
+\]
+whose Dirichlet series is
+\[
+\boxed{
+\sum_{r\ge1}\frac{I_\square(r)}{r^s}
+=\zeta(s)^2-2\zeta(s)\zeta(2s)+\zeta(2s).
+}
+\tag{33.4}
+\]
+This explicitly separates the two root-boundary spines from the positive
+Farey forest. The square-divisor term is the same arithmetic family that
+appears in the integer-boundary stationary calculation in
+notes/4-15_polynomial_weight_extension.md, §10.25.
+
+For a positive-integer cutoff \(P\), let
+\[
+L_P(D)=
+\#\{(b,c):bc=D,\ (b,c)=1,\ b,c>1,\ m(F_{b,c})\le P\}.
+\]
+Then the unrestricted high-\(m\) coefficient is exactly
+\[
+\boxed{
+I_{>P,\square}(r)
+=\tau(r)-2q_2(r)+\mathbf 1_{r\ {\rm square}}
+-\sum_{g^2\mid r}L_P(r/g^2).
+}
+\tag{33.5}
+\]
+So the potential hybrid has a precise arithmetic form:
+\[
+\text{all divisor modes}
+-\text{two zero-product spines}
+-\text{positive-}m\text{ low Farey modes}.
+\]
+The first term has coefficient \(\tau\), the second has coefficient
+\(2q_2-\mathbf 1_{\square}\), and the last is the exact low-frontier
+coefficient that must be matched to the Sladkey traversal.
+
+**Scope warning.** This is an exact multiplicity identity for the
+unrestricted Farey/dilation labels, not yet an identity for the complete
+Poisson integral. The latter still has the angular window
+\(\omega_A(\sqrt{Nb/c})\), its endpoint transition, and nonstationary
+terms. The condition \(m(F)>P\) also cannot be replaced by \(D>4P\):
+\(D>4P\) is necessary, but low-\(m\) nodes can have arbitrarily large
+mediant height. Thus (33.5) identifies the arithmetic coefficient that a
+cellwise stationary-to-Sladkey theorem must produce; it does not prove
+that theorem or an algorithmic saving by itself.
