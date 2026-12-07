@@ -260,7 +260,7 @@ Therefore
 }
 \tag{3.3}
 \]
-The \(q^{-1}\) term is the worse one. For any slowly increasing \(s\) with \(L=s-4\), \(h=N^{6/19+o(1)}\), and \(q=N^{39/200+o(1)}\), this is negligible. This justifies the complete-quadrant Bessel kernel for the *high-cone Fourier coefficients* after the explicit corner/edge ledger; it does not identify that frequency cone with the spatial low-side Sladkey region.
+The \(q^{-1}\) term is the worse one. For any slowly increasing \(s\) with \(L=s-4\), \(h=N^{6/19+o(1)}\), and \(q=N^{1/5+o(1)}\), this is negligible. This justifies the complete-quadrant Bessel kernel for the *high-cone Fourier coefficients* after the explicit corner/edge ledger; it does not identify that frequency cone with the spatial low-side Sladkey region.
 
 ---
 
@@ -1090,4 +1090,4 @@ The remaining assembly is now explicit:
 4. evaluate the axes and overlap by Sections 11 and (12.2);
 5. combine with the exact short divisor correction in (1.1), and charge the radial Bessel tail (7.1).
 
-The spatial partition is exact. The central far-region exponent bounds are explicit conditional estimates. The full central endpoint-symbol ledger, exact identification of \(\mathcal S_{\mathcal Q_X}\) with the repository's Sladkey residual, and the uniform radial Li-table theorem are still open. Therefore the overall \(N^{6/19+o(1)}\) remains a conditional target, not a proved end-to-end algorithm.
+The spatial partition is exact. The far-central exponent bounds are conditional on completing the finite endpoint-symbol ledger. The near-boundary count is exact, but evaluating each moving-saddle mode with certified precision still requires the incomplete-Fresnel routine. The strip Poisson formula also has one-dimensional boundary terms at \(y=1,X\); these must be included in the explicit edge ledger. The exact identification of \(\mathcal S_{\mathcal Q_X}\) with the repository's Sladkey residual, and the uniform radial Li-table theorem, remain open. Therefore the overall \(N^{6/19+o(1)}\) remains a conditional target, not a proved end-to-end algorithm.
