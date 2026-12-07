@@ -4373,3 +4373,178 @@ partial-root sums across (m,h) remains the actual algorithmic target.
 The result audits only the lower progression endpoint (k_0=2). Any
 additional finite upper cutoff in (k) would impose another
 root-dependent condition and must be handled separately.
+
+
+## 39. The finite first-Poisson saddle germ groups exactly by the divisor function
+
+The root-dependent cutoff in §38 belongs to the *second* B-process in the
+quadratic progression variable. There is an alternative way to treat the
+same finite high-side contribution: stay with the exact first-Poisson
+representation (10.18), isolate a small neighborhood of its saddle
+(z=1), and only then group the Farey labels. On that localized component,
+the root dependence disappears exactly.
+
+### 39.1 The saddle is uniformly inside the cutoff plateau
+
+In (10.16), the cutoff (omega_A) may be chosen to satisfy
+[
+omega_A(t)=1quad(1le tle A),qquad
+operatorname{supp}omega_Asubset[1/2,A+1/2].
+]
+The target parameters have (x_+=N+O(H)), (H=N^{2/5+o(1)}), and
+(A=lfloorsqrt{x_+}floor), so
+[
+A=sqrt N+O(1).
+]
+Let
+[
+R=g^2D=g^2bcle M,qquad M=N^{7/19+o(1)},
+]
+and (t_F=sqrt{Nb/c}). If (c>b), then
+(blesqrt{D}lesqrt M), and
+[
+t_F=bsqrt{N/D}gesqrt{N/M},
+]
+while
+[
+sqrt N-t_F
+=sqrt Nleft(1-sqrt{b/c}ight)
+ge sqrt Nleft(1-sqrt{b/(b+1)}ight)
+ggrac{sqrt N}{b+1}
+ggsqrt{N/M}.
+]
+Thus
+[
+oxed{
+sqrt{N/M}ll t_Flesqrt N-csqrt{N/M}.
+}
+	ag{39.1}
+]
+If (c<b), then (clesqrt Dlesqrt M), and
+[
+t_F=sqrt Nsqrt{b/c}
+gesqrt Nsqrt{1+1/c}
+gesqrt N+c'sqrt{N/M}.
+]
+Consequently (t_F>A+1/2) for all sufficiently large (N): these
+slopes have no stationary point on the support of (omega_A).
+The diagonal case (b=c=1), (D=1), is exceptional and is kept separate.
+
+Since
+[
+sqrt{N/M}=N^{6/19+o(1)},qquad
+rac{sqrt{N/M}}{sqrt N}=M^{-1/2}=N^{-7/38+o(1)},
+]
+choose (eta=N^{-1/5}). The exponent gap
+(1/5-7/38=3/190>0) gives, uniformly for (c>b),
+[
+t_F[1-2eta,1+2eta]subset[1,A].
+]
+For (c<b), the same window lies entirely above (A+1/2). Thus a smooth
+localizer (chi_eta(z)=chi((z-1)/eta)), with
+(chiin C_c^infty((-2,2))) and (chi=1) on ([-1,1]), satisfies
+[
+omega_A(t_Fz)=
+egin{cases}
+1,&c>b,\
+0,&c<b,
+end{cases}
+qquad zinoperatorname{supp}chi_eta,
+]
+for (Rle M), apart from (D=1).
+
+The phase parameter is (lambda=sqrt{NR}). For (Rge2),
+[
+lambdaeta^2gesqrt{2N},N^{-2/5}
+asymp N^{1/10}longrightarrowinfty,
+]
+so this window contains the full Gaussian saddle scale, with a
+power-separated nonstationary edge.
+
+### 39.2 Exact one-dimensional divisor regrouping
+
+Define the *localized saddle kernel*
+[
+oxed{
+mathcal K_R(N)=
+rac{N}{pi^2R}operatorname{Re}
+int_0^infty z,chi_eta(z)
+left(
+widehatho!left(rac{sqrt{R/P}}{z}ight)-1
+ight)
+e!left(-sqrt{NR},(z+z^{-1})ight),dz,
+}
+	ag{39.2}
+]
+where (P=N/H^2), as in (10.18). This is an exact finite-precision
+integral definition; no stationary-phase approximation has been used.
+
+On the support of (chi_eta), the cutoff is identically one for every
+coprime factorization (D=bc>1) with (c>b), and identically zero for
+(c<b). All remaining factors in (10.18) depend on ((g,D)) only through
+(R=g^2D). Therefore the complete localized contribution from
+(R=g^2Dle M), excluding (D=1), is exactly
+[
+sum_{R=2}^{lfloor Mfloor}
+mathcal K_R(N)
+sum_{substack{g^2D=R\D>1}}
+#{(b,c):bc=D, (b,c)=1, c>b}.
+]
+For every (D>1), swapping (b,c) pairs the (2^{
+u(D)}) coprime
+factorizations with no fixed point, so exactly (2^{
+u(D)-1}) have
+(c>b). Using the divisor identity from (33.1),
+[
+sum_{g^2mid R}2^{
+u(R/g^2)}=	au(R),
+]
+and removing the (D=1) term when (R) is a square gives
+[
+oxed{
+mathcal C_{mathrm{loc}}(N;M)
+=
+rac12sum_{2le Rle M}
+igl(	au(R)-mathbf1_{R	ext{ square}}igr)
+mathcal K_R(N).
+}
+	ag{39.3}
+]
+This is an exact regrouping of the *localized saddle component* of the
+finite positive-(ell) sum. It includes the integer-slope boundary
+labels (b=1,c=D>1) in the (c>b) count. The one exceptional diagonal
+slope (b=c=1) is omitted.
+
+The leading stationary-phase term of (39.2) is
+[
+-rac{N^{3/4}}{pi^2sqrt2,R^{5/4}}
+left(widehatho!left(sqrt{R/P}ight)-1ight)
+e!left(-2sqrt{NR}-rac18ight).
+	ag{39.4}
+]
+In particular, the arithmetic coefficient is now the ordinary divisor
+function, with an easily enumerable square correction. The square term
+requires only (O(sqrt M)=N^{7/38+o(1)}) kernel evaluations.
+
+### 39.3 What this does—and does not—remove
+
+Equation (39.3) bypasses the partial-idempotent fringe of §38 for the
+*central first-Poisson saddle germ*: no root cutoff needs to be evaluated
+there, because the localized integrand is already independent of the
+Farey split. It also avoids the factorization cost in evaluating the
+complete CRT product (36.4).
+
+It does **not** replace the whole finite positive-(ell) sum. The exact
+complement (1-chi_eta) still contains the upper cutoff-transition
+contribution and the other nonstationary portions; there
+(omega_A(t_Fz)) depends on the individual ratio (b/c). The
+(ellle0) terms, the diagonal (D=1), and the tail (R>M) remain
+separate. No bound of the required size for these remainders is claimed.
+
+Nor does (39.3) by itself give an (N^{4/15+o(1)}) algorithm: it leaves a
+one-dimensional oscillatory divisor-weighted sum. The phase in (39.4) is
+(2sqrt{NR}), so the existing polynomial-weighted Riesz evaluator
+cannot be applied without a new weighted-exponential-sum theorem or a
+certified fast transform. The concrete next target is now narrower:
+evaluate (39.3) in sub-(N^{4/15}) time, and independently prove that the
+cutoff-edge complement is within the same budget.
