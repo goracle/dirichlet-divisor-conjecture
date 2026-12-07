@@ -7,7 +7,7 @@
 - The statement "the high-\(m(F)\) part of the **local correction** is suppressed by the high-order filter" is **false** for the head: it still contains the partial Riesz block \(\mathcal R_A(T-1)\) (§4).
 - The deeper cut cells are **not** identified with any transform. §56.4 is not proved, and \(N^{1/6+o(1)}\) is not established.
 
-Numerical check for Theorem A: four small cases, \(s\in\{2,3,4\}\), \(T\le 20000\), exact equality, using whole root-node sums (not `truncRuns`); all had \(A_j=A\), so the moving-edge term was not exercised.
+Numerical check for Theorem A: four small cases, \(s\in\{2,3,4\}\), \(T\le 20000\), exact equality, using whole root-node sums (not `truncRuns`); all had \(A_j=A\). Three further cases (\(T\le 2999\)) also gave exact equality, two of them with \(A_j-A=1\), exercising the moving-edge term.
 
 Status labels: **[Lean, unbuilt]** written in Lean, not yet compiled; **[Lean]** existing theorem; **[paper]** proved here by hand; **[num]** also checked in exact rational arithmetic; **[heuristic]**; **[open]**.
 
@@ -64,7 +64,7 @@ There is no other remainder.
 4. Apply `truncRoots_exact` to the roots \(a\le P\).
 5. Split \(x\le A_j\) at \(A\le A_j\) (`spline_head_moving_edge`) and use \(\sum_j\tilde c_j\,\mathrm{col}_j(x)=\sum_y\Phi_{s,h}(T-xy)\) (`pospart_sum`). ∎
 
-Steps 3 and parts of 5 are **[Lean, unbuilt]**. The assembled boxed statement is not yet a single Lean theorem.
+The assembled statement is `spline_cut_residual` in `HigherSplineResidual.lean` **[Lean, unbuilt]**, with `cumSum_spline_eq_components` for the left side. There \(P\) of this note is the root count `K`; the descendant cutoff `P` is a separate argument (take them equal).
 
 **Moving edges.** \(\sqrt{r_j/(P+1)}-\sqrt{r_0/(P+1)}\le sh/(2\sqrt{r_0(P+1)})\). When this is below 1, \(A_j-A\in\{0,1\}\), so there are at most \(s+1\) extra columns.
 
@@ -77,7 +77,7 @@ With \(n'=s-1\),
 (`spline_head_columns`, from `spline_partial_riesz_identity`), and
 \[\boxed{|\mathcal S_{\Phi,A}(T)|\le(s+1)\,h^2\Big(\frac{A}{\pi h}\Big)^{s+1}.}\]
 
-**Proof of the bound.** In (54.9), use \(|B_{s+1}(\{u\})|\le 2(s+1)!\,\zeta(s+1)/(2\pi)^{s+1}\), \(\sum_j|c_j|\le 2^s(s+1)/2\), and \(\sum_{x\le A}x^s\le A^{s+1}\). This gives \(\tfrac{\zeta(s+1)}2(s+1)h^2(A/\pi h)^{s+1}\), and \(\zeta(s+1)<2\). ∎ The bound is not yet in Lean.
+**Proof of the bound.** In (54.9), use \(|B_{s+1}(\{u\})|\le 2(s+1)!\,\zeta(s+1)/(2\pi)^{s+1}\), \(\sum_j|c_j|\le 2^s(s+1)/2\), and \(\sum_{x\le A}x^s\le A^{s+1}\). This gives \(\tfrac{\zeta(s+1)}2(s+1)h^2(A/\pi h)^{s+1}\), and \(\zeta(s+1)<2\). ∎ **[Lean, unbuilt]** `abs_splineBernS_le` in `HigherSplineTailBound.lean` (via `abs_bernoulliFun_le`).
 
 **Choice of cut.** \(|\mathcal S|<1/8\) whenever \(A\le\pi h\,(8(s+1)h^2)^{-1/(s+1)}\). With the §56 scales this holds for some \(P=N^{4/s+o(1)}=N^{o(1)}\). It is **not** guaranteed at \(P=P_h=\lceil N/h^2\rceil\), where \(A\approx h\) and the bound is only about \(h^2\pi^{-(s+1)}\), which is large for \(s\approx\sqrt{\log\log N}\). The low-side charge becomes \(N^{1/6+2/s+o(1)}\), still \(N^{1/6+o(1)}\).
 
@@ -112,4 +112,5 @@ What remains in \(\sum\Phi\) is \(2\sum_j\tilde c_j\sum_{M\in\mathcal C_j}\mathc
 3. A route to \(R_1\) that does not require \(\mathcal R_A\) with \(A=N^{1/2-o(1)}\) (§4). As posed, the correction decomposition does not provide one.
 4. Survival hypotheses for the per-threshold low spines.
 5. Bit complexity: precision for \(H_A\) and for the cancellation in \(\sum_j\tilde c_j\).
+   (Point-level disjointness of the cells is also still unformalized.)
 6. The radial estimate (7.1), where the high-slope cone is still used. Theorem B does not need it. It was not investigated here.

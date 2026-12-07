@@ -329,3 +329,5 @@ import DirichletDivisor.HigherSplineCell
 import DirichletDivisor.HigherSplineTruncSplit
 import DirichletDivisor.HigherSplineTopDecomp
 import DirichletDivisor.HigherSplineCutoff
+import DirichletDivisor.HigherSplineTailBound
+import DirichletDivisor.HigherSplineResidual
