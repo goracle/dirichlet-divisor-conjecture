@@ -93,6 +93,7 @@ import DirichletDivisor.Paired.GenericTopNode
 import DirichletDivisor.Paired.GenericTopLoop
 import DirichletDivisor.Paired.GenericTopRun
 import DirichletDivisor.Paired.GenericTopDecomp
+import DirichletDivisor.Paired.CellwiseCutoff
 
 import DirichletDivisor.Sladkey.Basic
 import DirichletDivisor.Sladkey.Spine
@@ -327,3 +328,4 @@ import DirichletDivisor.HigherSplineMatch
 import DirichletDivisor.HigherSplineCell
 import DirichletDivisor.HigherSplineTruncSplit
 import DirichletDivisor.HigherSplineTopDecomp
+import DirichletDivisor.HigherSplineCutoff
