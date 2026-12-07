@@ -683,3 +683,8 @@ Section 43 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_au
 ### 9.6 Mandatory square-endpoint matching in the two-stage B-process
 
 Section 45 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) identifies a missing boundary lemma in §41. For the diagonal (b=n), the second-transform saddle is at (x=\sqrt N), only (O(1)) from the cutoff, while its Gaussian width is at least (N^{3/19+o(1)}). Its half-saddle is of the same size and phase as the explicit hyperbola square diagonal. This does not prove a double count: the first transform's strict (m>d) endpoint correction may cancel or match it. But the two boundary conventions must be computed together before the stationary self-duality can be treated as a complete identity. The family has only (O(\sqrt M)) terms, so this is a concrete finite audit target.
+
+
+### 9.7 Exact square-diagonal cancellation at the first Poisson endpoint
+
+Section 46 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) shows that the strict hyperbola sum (m>d) has a (-f_d(d)/2) half-line Poisson endpoint. After the outer factor (2N^{3/4}d^{-5/4}), this is exactly (-S_{\rm sq}), canceling the explicit square diagonal in the hyperbola identity. Therefore §41's separate restoration of that diagonal is not justified as written. The candidate missing square coefficient must instead be matched to the second-transform (b=n) half-saddle, with the first-transform near-(q=\sqrt N) Fresnel transition included. The two boundary profiles must be compared under one common cutoff convention.
