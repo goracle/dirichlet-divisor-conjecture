@@ -93,7 +93,9 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
           have hp3 : p.1 * p.2 ≤ n := ((hPmem p).mp hp).2
           have hge1 : s + 1 ≤ p.1 := by omega
           have hge2 : s + 1 ≤ p.2 := by omega
-          have := Nat.mul_le_mul hge1 hge2
+          have hprodLower : (s + 1) * (s + 1) ≤ p.1 * p.2 :=
+            Nat.mul_le_mul hge1 hge2
+          have hbad : (s + 1) * (s + 1) ≤ n := hprodLower.trans hp3
           omega
   have hprod : ∀ p : ℕ × ℕ, p.1 ≤ s → p.2 ≤ s → p.1 * p.2 ≤ n :=
     fun p a b => le_trans (Nat.mul_le_mul a b) hss
@@ -103,7 +105,7 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
       Finset.mem_Icc]
     rw [hPmem p, hPmem p]
     constructor
-    · rintro ⟨⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, _hprod⟩, hp1s⟩,
+    · rintro ⟨⟨⟨⟨hp1lo, _hp1n⟩, ⟨hp2lo, _hp2n⟩⟩, _hprod⟩, hp1s⟩,
         ⟨_, hp2s⟩⟩
       exact ⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2s⟩⟩
     · rintro ⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2s⟩⟩
@@ -135,7 +137,7 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
       simp only [A, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
       rw [hPmem p]
       constructor
-      · rintro ⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp1s⟩
+      · rintro ⟨⟨⟨hp1lo, _hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp1s⟩
         exact ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
       · rintro ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
         have hp1n : p.1 ≤ n := hp1s.trans hsn
