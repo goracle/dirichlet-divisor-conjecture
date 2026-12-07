@@ -6672,3 +6672,204 @@ high-frequency sums, or a new local-correction algorithm that costs
 less than \(H\). For growing \(k\), one also needs uniform bounds for
 the moment-corrected Gevrey bump and its polynomial Fourier factor;
 the fixed-order argument alone does not justify letting \(k\to\infty\).
+
+
+## 54. Exact matching identity: the reciprocal partial Riesz block plus the spline correction
+
+This section puts the returned partial Riesz primitive from §§26 and 10.29 in exactly the same coordinates as the higher-order compact transition in §1. The result is an exact *joint-evaluation identity*. It does not identify the local correction with the Riesz block by itself; rather, their sum is the high-order filtered column sum.
+
+Let
+\[
+T\in\mathbb Z_{>0},\qquad
+r(u)=u_+,\qquad
+q_{s,h}(u)=\Phi_{s,h}(u)-r(u),
+\]
+with \(\Phi_{s,h}\) and \(c_j\) as in §1. Then \(q_{s,h}\) is supported on \([-sh,0]\), and for integers \(1\leq v<sh\),
+\[
+q_{s,h}(-v)=\Phi_{s,h}(-v).
+\]
+Thus the full local transition correction at \(T=N+1\) is
+\[
+\mathcal C_{s,h}(T)
+=\sum_{x,y\geq1}q_{s,h}(T-xy)
+=\sum_{v=1}^{sh-1}\Phi_{s,h}(-v)d(T+v).
+\tag{54.1}
+\]
+
+For an arbitrary integer column cutoff \(A\geq1\), define the *matching partial correction*
+\[
+\mathcal Q_A(T)
+=\sum_{x=1}^{A}\sum_{y\in\mathbb Z}q_{s,h}(T-xy)
+=\sum_{v=1}^{sh-1}\Phi_{s,h}(-v)
+  \#\{x\leq A:x\mid T+v\},
+\tag{54.2}
+\]
+and the partial first Riesz mean
+\[
+\mathcal R_A(T-1)
+=\sum_{x=1}^{A}\sum_{y\geq1}(T-xy)_+.
+\tag{54.3}
+\]
+The \(y\)-sum in (54.2) is automatically over positive \(y\), because \(q_{s,h}(T-xy)\ne0\) forces \(T<xy<T+sh\).
+
+### 54.1 Fourier transform of the compact correction
+
+With
+\[
+\widehat f(\xi)=\int_{\mathbb R}f(u)e^{-2\pi i\xi u}\,du,
+\]
+the distributional derivative is
+\[
+\Phi_{s,h}^{(s+1)}
+=h^{1-s}\sum_{j=0}^{s}c_j\delta_{-jh}.
+\]
+Consequently, for \(\xi\ne0\),
+\[
+\widehat\Phi_{s,h}(\xi)
+=\frac{h^{1-s}}{(2\pi i\xi)^{s+1}}
+  \sum_{j=0}^{s}c_j e(jh\xi).
+\tag{54.4}
+\]
+The ramp has the nonzero-frequency transform
+\[
+\widehat r(\xi)=-\frac1{4\pi^2\xi^2}.
+\]
+Since \(q_{s,h}=\Phi_{s,h}-r\),
+\[
+\boxed{\displaystyle
+\widehat q_{s,h}(\xi)
+=\widehat\Phi_{s,h}(\xi)+\frac1{4\pi^2\xi^2},
+\qquad \xi\ne0.
+}
+\tag{54.5}
+\]
+The apparent pole at zero cancels: the binomial moments of \(c_j\) make the leading term of (54.4) equal to \(-1/(4\pi^2\xi^2)\). This is consistent with the compact support of \(q_{s,h}\).
+
+The zero mode is explicit. Integrating the truncated powers gives
+\[
+\begin{aligned}
+\widehat q_{s,h}(0)
+&=\int_{-sh}^{0}\Phi_{s,h}(u)\,du\\
+&=\frac{h^2}{(s+1)!}\sum_{j=0}^{s}c_jj^{s+1}\\
+&=\boxed{-\frac{(s-1)(3s+2)}{24}h^2}.
+\end{aligned}
+\tag{54.6}
+\]
+For the last equality, write
+\[
+\sum_jc_jj^{s+1}
+=-s!\left(\frac{s+1}{2}\,\left\{\begin{matrix}s+1\\s\end{matrix}\right\}
+-\frac1s\,\left\{\begin{matrix}s+2\\s\end{matrix}\right\}\right),
+\]
+and use
+\[
+\left\{\begin{matrix}s+1\\s\end{matrix}\right\}
+=\binom{s+1}{2},\qquad
+\left\{\begin{matrix}s+2\\s\end{matrix}\right\}
+=\binom{s+2}{3}+3\binom{s+2}{4}.
+\]
+
+### 54.2 Exact periodization and the Bernoulli/Riesz identity
+
+For each positive integer \(x\), Poisson summation applies to the compact, piecewise-polynomial function \(q_{s,h}\):
+\[
+\begin{aligned}
+\sum_{y\in\mathbb Z}q_{s,h}(T-xy)
+&=\frac1x\sum_{k\in\mathbb Z}
+  \widehat q_{s,h}(k/x)e(kT/x)\\
+&=\frac{\widehat q_{s,h}(0)}x
+ +\frac{x}{4\pi^2}\sum_{k\ne0}\frac{e(kT/x)}{k^2}
+ +\frac1x\sum_{k\ne0}\widehat\Phi_{s,h}(k/x)e(kT/x).
+\end{aligned}
+\]
+Using
+\[
+B_2(\{u\})=\frac1{2\pi^2}\sum_{k\ne0}\frac{e(ku)}{k^2},
+\]
+we obtain
+\[
+\boxed{\displaystyle
+\sum_{y\in\mathbb Z}q_{s,h}(T-xy)
+=\frac{\widehat q_{s,h}(0)}x
++\frac{x}{2}B_2(\{T/x\})
++\frac1x\sum_{k\ne0}\widehat\Phi_{s,h}(k/x)e(kT/x).
+}
+\tag{54.7}
+\]
+
+Define
+\[
+\mathcal S_{\Phi,A}(T)
+=\sum_{x=1}^{A}\frac1x
+  \sum_{k\ne0}\widehat\Phi_{s,h}(k/x)e(kT/x),
+\qquad
+H_A=\sum_{x=1}^{A}\frac1x.
+\]
+Summing (54.7) over \(x\leq A\), and using the exact Bernoulli-to-Riesz identity
+\[
+\sum_{x=1}^{A}xB_2(\{T/x\})
+=T^2H_A-TA+\frac{A(A+1)}{12}
+-2\mathcal R_A(T-1),
+\]
+gives the central identity
+\[
+\boxed{\displaystyle
+\begin{aligned}
+\mathcal R_A(T-1)+\mathcal Q_A(T)
+={}&
+\left(\frac{T^2}{2}
+-\frac{(s-1)(3s+2)}{24}h^2\right)H_A\\
+&-\frac{TA}{2}+\frac{A(A+1)}{24}
++\mathcal S_{\Phi,A}(T).
+\end{aligned}
+}
+\tag{54.8}
+\]
+There are no asymptotic errors in (54.8). In repository notation,
+\[
+\mathcal R_A(T-1)=\operatorname{weightedS1}(T-1,A+1).
+\]
+Thus the exact partial Riesz primitive returned by the reciprocal-cone calculation and the *same-cutoff* partial spline correction are not separate objects: their sum is the high-order filtered column sum (54.8).
+
+The filtered Fourier sum is itself a finite Bernoulli-polynomial sum. For \(s\geq2\), the Fourier series
+\[
+\sum_{k\ne0}\frac{e(ku)}{k^{s+1}}
+=-\frac{(2\pi i)^{s+1}}{(s+1)!}B_{s+1}(\{u\})
+\]
+and (54.4) give
+\[
+\boxed{\displaystyle
+\mathcal S_{\Phi,A}(T)
+=-\frac{h^{1-s}}{(s+1)!}
+ \sum_{x=1}^{A}x^s
+ \sum_{j=0}^{s}c_j
+ B_{s+1}\!\left(\left\{\frac{T+jh}{x}\right\}\right).
+}
+\tag{54.9}
+\]
+So the infinite \(k\)-sum has an exact closed form; no truncation of that Fourier series is necessary.
+
+### 54.3 Why this is the relevant matching, and its limit
+
+The reciprocal-cone complete-saddle calculation returns
+\[
+\mathcal R_A(T-1)
+\]
+with \(A\) determined by its reciprocal cutoff (in §26, \(A\asymp\sqrt{N/M}\)). Identity (54.8) holds for **every** \(A\), not only for a root-half cutoff. Therefore we can set \(A\) equal to that exact returned cutoff and match the complementary local term to
+\[
+\mathcal Q_A(T)
+=\sum_{v<sh}\Phi_{s,h}(-v)\,
+  \#\{x\leq A:x\mid T+v\}.
+\]
+This is the precise overlap that was missing from the earlier scale-only comparison.
+
+There is a genuine joint-evaluation opportunity: whenever the reciprocal-cone analysis and the local recursion would separately produce \(\mathcal R_A\) and \(\mathcal Q_A\), replace the pair by the single filtered expression on the right of (54.8). Equivalently, one can regard (54.9) as a high-order Bernoulli evaluator for their sum. This avoids charging the returned partial Riesz block a second time if the filtered column sum is already part of the smoothed positive-quadrant calculation.
+
+This is **not** a cancellation of \(\mathcal R_A\) against \(\mathcal Q_A\) alone. Their sum is generally nonzero and equals an explicit polynomial/harmonic term plus \(\mathcal S_{\Phi,A}\). Nor does (54.8) by itself prove a faster algorithm: (54.9) still has an \(x\leq A\) sum, and the same-cutoff divisor prefix in (54.2) needs a shared evaluator or the existing polynomial-weight/Farey machinery. The remaining columns \(x>A\) of the full local correction are not represented by \(\mathcal Q_A\); they must remain assigned to the complementary cone/central region.
+
+The important correction to the previous audit is therefore:
+- the point-kink reciprocal tail's partial Riesz block is exactly paired with a partial piece of the higher-order transition correction at the **same integer cutoff**;
+- their sum has an exact order-\((s+1)\) Bernoulli representation with \(s+1\)-st order Fourier decay;
+- the next algorithmic target is to evaluate (54.8) jointly on the existing Farey/polynomial-moment traversal, rather than evaluating the partial Riesz prefix and local divisor correction independently.
+
+This identity supplies the algebraic interface; it does not yet close the mode-count, branch-count, or certified bit-cost ledger.
