@@ -573,4 +573,22 @@ The strategic distinction is now clear: \(4/15\) does not require paired low tre
 \[
 O_K\!\left(\Lambda^{-1/2}R^{1-2K}+\Lambda^{-K}\right).
 \]
-After the existing mode weights and \(\|G\|_1\) bound, the two contributions are \(N^{73/95-K/5+o(1)}\) and \(N^{92/95-3K/5+o(1)}\), respectively, so fixed \(K=K(B)\) still gives \(O(N^{-B})\). The \(e(+u^2)\) versus \(e(-u^2)\) Fresnel convention is also made explicit by conjugation. This repairs the displayed tail estimate; the remaining obligations are the boundary-symbol aggregation and the uniformity/bit-cost of the complete mode sum, so the global exponent remains conditional.
+After the existing mode weights and \(\|G\|_1\) bound, the two contributions are \(N^{73/95-K/5+o(1)}\) and \(N^{92/95-3K/5+o(1)}\), respectively, so fixed \(K=K(B)\) still gives \(O(N^{-B})\). The \(e(+u^2)\) versus \(e(-u^2)\) Fresnel convention is also made explicit by conjugation. This repairs the displayed tail estimate. Section 29 of the cone audit now closes the *inner* endpoint algebra: an all-order rational recurrence in the original angular coordinate reduces each finite b-sum to the existing S_v/T_v digamma-Hurwitz families. What remains is the outer a,r aggregation with a uniform precision ledger, together with the restricted Li-table construction and complementary reciprocal-cone evaluation; the global exponent remains conditional.
+
+
+**Rational endpoint-symbol update (2026-12-07).** The new §29 of the
+[positive-quadrant cone audit](4-15_positive_quadrant_riesz_cone_audit.md)
+derives
+\[
+F_0(y)=y^{-1},\qquad
+F_{k+1}=-\left(\frac{F_k}{ar/y^2\text{ derivative}}\right)'
+\]
+more cleanly written with phase derivative
+\(\phi'(y)=b-ar/y^2\), and proves that the endpoint symbols are rational
+functions of \(bX^2-ar\) at every fixed order. The shifted polynomial
+recurrence \(Q_{k+1}=((3k+1)z+k+1)Q_k-2z(z-1)Q_k'\) controls all orders.
+Since \(X\) is integral, the endpoint phases are independent of \(b\), and
+the weighted finite b-sums reduce exactly to the existing \(S_v/T_v\)
+families. This removes the suspected radical obstruction from the inner
+endpoint aggregation; it does **not** yet prove the outer \(a,r\) summation
+or the end-to-end complexity.
