@@ -5002,3 +5002,115 @@ uses only the short initial interval
 Farey/Ramanujan transform, not a complete Dedekind sum. A usable
 reciprocity theorem would have to preserve this interval and the
 (p^{-2}W(Np^2/q^2)) weight.
+
+
+## 43. Higher Riesz order does not damp the primitive numerator
+
+One possible way to improve the cone is to compute a higher Riesz mean
+and take finite differences. Define
+[
+\mathcal R_\ell(N)=
+\sum_{n\le N}\binom{N-n+\ell}{\ell}\tau(n),
+\qquad \ell\ge1.
+]
+Then
+[
+\mathcal R_\ell(N)-\mathcal R_\ell(N-1)
+=\mathcal R_{\ell-1}(N),
+]
+so (\ell-1) finite differences recover the target first Riesz mean
+(\mathcal R_1(N)).
+
+The endpoint (z=N) of the product-variable Bessel transform now has
+vanishing order (\ell). Since the leading Bessel amplitude is
+((Rz)^{-1/4}), the endpoint Fourier integral gives the stationary
+coefficient shape
+[
+\boxed{
+\mathcal R_\ell:\qquad
+C_\ell N^{\ell/2+1/4}
+R^{-(2\ell+3)/4}
+e\!\left(-2\sqrt{NR}+\vartheta_\ell\right),
+}
+\tag{43.1}
+]
+with a constant (C_\ell) and phase shift (\vartheta_\ell)
+depending only on the order. This is the higher-order analogue of the
+(N^{3/4}R^{-5/4}e(-2\sqrt{NR}-1/8)) coefficient in §39.
+
+Put (\beta=(2\ell+3)/4) and split (R=dm), (d<m), as before.
+For the phase
+[
+\phi(x)=-2\sqrt{Ndx}+qx,
+]
+the saddle is still (x_*=Nd/q^2), with
+[
+\phi(x_*)=-Nd/q,qquad
+\phi''(x_*)=q^3/(2Nd).
+]
+Its amplitude transforms as
+[
+N^{\ell/2+1/4}d^{-\beta}x_*^{-\beta}
+(\phi''(x_*))^{-1/2}
+\asymp
+N^{\ell/2+3/4-\beta}
+q^{2\beta-3/2}d^{-2\beta+1/2}.
+]
+The (N)-power vanishes, while
+[
+2\beta-\frac32=\ell,qquad
+-2\beta+\frac12=-(\ell+1).
+]
+Thus the stationary kernel is
+[
+\boxed{\frac{q^\ell}{d^{\ell+1}}.}
+\tag{43.2}
+]
+
+Now write (d=gv, q=gu), ((u,v)=1). The dilation weight is
+[
+\frac{q^\ell}{d^{\ell+1}}
+=\frac{u^\ell}{g v^{\ell+1}},
+]
+so summing (g) again supplies (H_{\lfloor A/u\rfloor}).
+Removing coprimality by (u=\delta a,v=\delta b) again gives the
+factor (1/\delta), not (1/\delta^\ell):
+[
+\frac{u^\ell}{v^{\ell+1}}
+=\frac{a^\ell}{\delta b^{\ell+1}}.
+]
+Consequently the same exact Möbius-harmonic identity (40.8) applies.
+The resulting unrestricted cone has kernel
+[
+\boxed{
+\sum_{a\le A}a^\ell
+\sum_b b^{-\ell-1}
+W\!\left(\frac{Nb^2}{a^2}\right)
+e\!\left(-\frac{Nb}{a}\right).
+}
+\tag{43.3}
+]
+
+Finally reduce (a/b=q/p) to lowest terms. The primitive-fraction
+weight becomes
+[
+\boxed{
+\frac{q^\ell}{p^{\ell+1}}
+=\frac1p\left(\frac qp\right)^\ell.
+}
+\tag{43.4}
+]
+The ratio (q/p) lies in the fixed window
+([\kappa_-,\kappa_+]). Thus raising the Riesz order changes the
+smooth ratio weight but leaves only (1/p) decay in the reduced
+numerator. The (p\ge2) layers are not exponentially or
+(p^{-\ell})-suppressed; their aggregate still has a harmonic
+numerator profile.
+
+**Conclusion.** Taking a higher Riesz mean and differencing it back is
+not, by itself, a way to discard the primitive-numerator layers. It may
+still help through a different cancellation or a better evaluator for
+the one-dimensional ratio phase, but the naive absolute-truncation
+argument fails for every fixed order (\ell). This is a stationary
+main-term calculation; finite-difference conditioning and the full
+higher-order Bessel remainder must also be charged in any algorithm.
