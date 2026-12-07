@@ -1466,21 +1466,35 @@ They are supported respectively on
 T\le y\le T+sh,\qquad
 T/X\le y\le(T+sh)/X.
 \]
-Their derivative norms satisfy, for \(L\le s-4\),
+For \(L\le s-4\), the correct derivative scales are
 \[
-\|e_1^{(L)}\|_1+\|e_X^{(L)}\|_1
-\ll C_sNh^{-L-1}.
-\]
-The \(e_X\) support has length \(sh/X<1\) for the exponents under consideration, but the integral formula is exact irrespective of whether it contains an integer. Repeated integration by parts gives
-\[
-\boxed{
-\sum_{b\ge1}\frac1{b^2}
-\left|\int_X^\infty(e_X(y)-e_1(y))\cos(2\pi by)\,dy\right|
-\ll C_sNh^{-L-1}.
-}
+\|e_1^{(L)}\|_1\ll C_sNh^{-L-1},
+\qquad
+\|e_X^{(L)}\|_1\ll C_sNX^Lh^{-L-1}.
 \tag{16.2}
 \]
-The double integral in (16.1) is exactly the mixed-derivative strip kernel in (12.3), with
+The extra \(X^L\) in the second estimate is essential: the \(e_X\) transition is compressed to width \(sh/X\). The first edge is negligible after summing its \(b^{-2}\)-weighted Fourier coefficients:
+\[
+\sum_{b\ge1}b^{-2}
+\left|\int e_1(y)\cos(2\pi by)\,dy\right|
+\ll C_sNh^{-L-1}.
+\]
+For the compressed edge, retain modes through
+\[
+B=\left\lceil\frac Xh\,N^{(3/5+A)/(L+1)}\right\rceil,
+\]
+where \(A>0\) is any fixed desired tail-saving exponent. For \(b>B\), \(L\) integrations by parts give
+\[
+\sum_{b>B}b^{-2}
+\left|\int e_X(y)\cos(2\pi by)\,dy\right|
+\ll C_sNX^Lh^{-L-1}B^{-L-1}
+\ll C_sN^{-A}.
+\]
+Here \(X=N^{2/5+o(1)}\), \(h=N^{6/19+o(1)}\), and \(L=s-4\to\infty\), so
+\[
+B=N^{8/95+o(1)}.
+\]
+For \(b\le B\), each integral is a finite sum of polynomial-exponential integrals on the \(s\) transition pieces of \(e_X\); it is evaluated by the same recurrence used in Sections 5 and 9. The compressed boundary therefore has candidate cost \(N^{8/95+o(1)}\), rather than being discarded by an invalid \(X\)-independent derivative bound. The double integral in (16.1) is exactly the mixed-derivative strip kernel in (12.3), with
 \[
 f_{xxyy}(x,y)=G(xy).
 \]
