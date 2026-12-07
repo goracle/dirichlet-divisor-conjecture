@@ -373,67 +373,38 @@ S_a(\theta):=
 \tag{5.3}
 \]
 
-### 5.1 A candidate \(N^{1/5+o(1)}\) evaluator for the leading boundary term
+### 5.1 A candidate \(N^{8/95+o(1)}\) evaluator for the leading boundary term
 
 Assume
 \[
-X=N^{2/5},\quad Q\asymp N^{1/5},\quad
-h=N^{\delta+o(1)},\quad
-\delta\to6/19.
+X=N^{2/5+o(1)},\quad Q=N^{1/5+o(1)},\quad
+h=N^{\delta+o(1)},\quad \delta\to6/19.
 \]
-Split the \(a\)-sum in (5.1) at
+The finite product cutoff \(ab\le M\) and \(b=Qa+d\ge Qa+1\) imply
 \[
-A_0=N^{39/200}=N^{0.195}.
+a^2Q+a\le M,\qquad
+a\le A_*:=\sqrt{M/Q}=N^{8/95+o(1)}.
 \]
-For \(a>A_0\), (5.3), the outer \(a^{-2}\), and
-\[
-\|G\|_1\ll C_s N^2h^{-2}
-\]
-give
-\[
-\left|\int G(r)\mathcal E_{a>A_0}(r)\,dr\right|
-\ll
-C_s\frac{N^2h^{-2}}{XQ^2A_0^3}\log N
-=N^{54/95-117/200+o(1)}
-=o(1).
-\tag{5.4}
-\]
-The exponent margin is small but positive; any fixed cutoff exponent slightly above \(0.1895\) and below \(1/5\) works.
+Thus there is no \(a\)-tail beyond \(A_*\) in (5.1).
 
-For \(a\le A_0\), expand only \(S_a(\theta(r))\), not \(e(ar/X)\). The nearest digamma pole is at \(\theta=-1/a\), so on the interval \(r\in[T,T+sh]\) its Taylor parameter is
+For every occurring \(a\), expand only \(S_a(\theta(r))\), not \(e(ar/X)\). The nearest digamma pole is at \(\theta=-1/a\), so the Taylor parameter is
 \[
-\eta=\frac{A_0 sh}{X^2}
-=N^{-1099/3800+o(1)}.
+\eta_*=\frac{A_*sh}{X^2}=N^{-2/5+o(1)}.
 \]
-A degree-three Taylor expansion has uniform error bounded by
+A degree-three Taylor expansion has a power-saving remainder. Using the same uniform derivative bound as in (5.3), the crude aggregate bound
 \[
-\frac{\log(2Qa)}{Q^2a^2}(a\,sh/X^2)^4.
+E_{\rm Taylor}\ll
+C_s\frac{N^2h^{-2}}{XQ^2}\eta_*^4
+=N^{-98/95+o(1)}
 \]
-After summing \(a\le A_0\), including the outside \(a^{-2}X^{-1}\), and integrating against \(G\), the error is
-\[
-\boxed{
-E_{\rm Taylor}
-\ll
-C_s\frac{N^2h^{-2}}{XQ^2}\eta^4
-=N^{-559/950+o(1)}.
-}
-\tag{5.5}
-\]
-The remaining integrals are
+is sufficient. The remaining integrals are
 \[
 J_{a,k}=
 \int_T^{T+sh}G(r)(r-r_0)^k e(ar/X)\,dr,
 \qquad 0\le k\le3,
 \]
-where \(r_0=T+sh/2\). On each of the \(s\) transition pieces, \(G(r)(r-r_0)^k\) is a rational polynomial. Its exponential integral is computed by the recurrence
-\[
-I_n(\omega;u,v)=
-\frac{v^ne^{i\omega v}-u^ne^{i\omega u}}{i\omega}
--\frac n{i\omega}I_{n-1}(\omega;u,v).
-\]
-Thus the *leading upper endpoint symbol* has a candidate \(N^{39/200+o(1)}\) arithmetic-operation evaluator, provided special-function values and exponential integrals are certified at the required precision. This is not yet a bound for the complete square integral: higher integration-by-parts endpoint symbols must also be included.
+where \(r_0=T+sh/2\). On each transition piece, the nonexponential factor is a rational polynomial, and its exponential integral is evaluated by the recurrence in Section 5. There are \(A_*=N^{8/95+o(1)}\) values of \(a\), so the leading upper endpoint symbol has candidate cost \(N^{8/95+o(1)}\), conditional on certified special-function evaluation.
 
----
 
 ## 6. Size of higher angular endpoint symbols
 
@@ -622,7 +593,7 @@ For \(n\ge1\), the crude bound
 \Sigma_v(a,\theta;D_a)
 \le (Qa)^{-2}\zeta(v)
 \]
-and \(r\asymp N\) give the aggregate estimate for the \((n,j)\) symbol
+gives
 \[
 E_{n,j}\ll
 C_{n,j,s}
@@ -630,15 +601,10 @@ N^2h^{-2}Q^{-2}
 X^{-n-2j-1}N^j
 \sum_{a\le A_*}a^{j-4},
 \qquad
-A_*=\sqrt{M/Q}.
+A_*=\sqrt{M/Q}=N^{8/95+o(1)}.
 \tag{9.5}
 \]
-At the limiting scales
-\[
-Q=N^{1/5+o(1)},\quad X=N^{2/5},\quad
-M=N^{7/19+o(1)},\quad h=N^{6/19+o(1)},
-\]
-we have \(A_*=N^{8/95+o(1)}\), and the exponent in (9.5) is
+At the limiting scales, the exponent is
 \[
 \frac{54}{95}-\frac25n+\frac15j+
 \begin{cases}
@@ -648,53 +614,18 @@ o(1),&j=3,\\
 \end{cases}
 \tag{9.6}
 \]
+Since \(j\le n\), every term with \(n\ge3\) has a negative exponent. Thus all upper endpoint symbols of orders \(n\ge3\) are negligible by absolute summation over the finite cone.
 
-Since \(j\le n\), every term with \(n\ge3\) has a negative exponent:
-- for \(j\le2\), the largest case is \((n,j)=(3,2)\), exponent \(-22/95\);
-- for \(j=3\), the largest case is \((3,3)\), exponent \(-3/95\), up to a logarithm;
-- for \(j\ge4\), the exponent is at most
-  \[
-  \frac6{19}-\frac{11}{95}j<0.
-  \]
-
-Thus all upper endpoint symbols of orders \(n\ge3\) can be discarded by an absolute bound after summing the finite cone.
-
-The only higher upper endpoint symbols needing explicit evaluation are:
+The only higher upper endpoint symbols needing explicit evaluation are
 \[
-(n,j)=(1,0),(1,1),
-\qquad
+(n,j)=(1,0),(1,1),\qquad
 (n,j)=(2,0),(2,1),(2,2).
 \]
-Their largest prefactor exponents are \(16/95\) for \((1,0)\), \(35/95\) for \((1,1)\), and \(16/95\) for \((2,2)\); the remaining cases are smaller.
-
-Take a common \(a\)-cutoff
+Their sums have \(a\le A_*\); there is no need for the earlier \(N^{39/200}\) cutoff or its artificial high-\(a\) tail. For each symbol, the finite \(d\)-sum is a finite combination of polygamma / Hurwitz-zeta values. Its dependence on \(\theta(r)\) has Taylor parameter at most
 \[
-A_1=N^{39/200}.
+\eta_*=\frac{A_*sh}{X^2}=N^{-2/5+o(1)}.
 \]
-The discarded tails are bounded using
-\[
-\sum_{a>A_1}a^{j-4}
-\ll A_1^{j-3}\quad(j\le2).
-\]
-For \((1,1)\), the tail exponent is
-\[
-\frac{35}{95}-2\frac{39}{200}<0;
-\]
-for \((2,2)\), it is
-\[
-\frac{16}{95}-\frac{39}{200}<0.
-\]
-The leading \(n=0\) symbol has tail exponent
-\[
-\frac{54}{95}-3\frac{39}{200}<0
-\]
-as in (5.4).
-
-For \(a\le A_1\), the Taylor parameter for the \(\theta\)-dependence is
-\[
-\eta_1=\frac{A_1sh}{X^2}=N^{-0.289\ldots+o(1)}.
-\]
-A fixed Taylor degree (degree three is more than enough) gives a power-saving remainder for all five higher symbols. The resulting integrals are again polynomial-exponential integrals on the \(s\) spline pieces. Therefore the *finite list of upper endpoint symbols through order two* has a candidate \(N^{39/200+o(1)}\) evaluator, subject to certified special-function evaluation.
+A fixed Taylor degree, followed by polynomial-exponential integration on the \(s\) spline pieces, gives candidate cost \(N^{8/95+o(1)}\) for this finite list, subject to certified special-function evaluation.
 
 ### 9.3 The remaining \(K\)-fold integration-by-parts remainder
 
@@ -756,7 +687,7 @@ For \(k=4\) the exponent is \(-9/95\). Thus four radial integrations by parts ma
 
 Sections 9.1–9.4 give a plausible complete finite-cone endpoint ledger: only the leading symbol and the first two corrections require explicit summation; orders three and higher, the \(K=11\) interior remainder, and the lower endpoint have power-saving bounds.
 
-This still does not prove the central-wedge / paired-Sladkey identity, the radial Bessel-tail theorem, or the certified bit-cost of the special-function sums. The \(N^{39/200+o(1)}\) endpoint cost is a conditional arithmetic-operation estimate, not an end-to-end algorithmic result.
+This still does not prove the central-wedge / paired-Sladkey identity, the radial Bessel-tail theorem, or the certified bit-cost of the special-function sums. The \(N^{8/95+o(1)}\) endpoint cost is a conditional arithmetic-operation estimate, not an end-to-end algorithmic result.
 
 
 ## 10. Exact strip/square decomposition of the mixed-derivative transform
@@ -945,3 +876,220 @@ Since \(h\) is an integer, the sums in (11.4) and (11.5) split into \(s\) intege
 Thus for fixed \(s\), the entire zero-frequency / one-dimensional-boundary contribution (11.2) is computable using \(\operatorname{poly}(s)\) rational operations, harmonic numbers, and logarithms. For slowly growing \(s(N)=N^{o(1)}\), this axis cost is still \(N^{o(1)}\) in the arithmetic model, with the corresponding precision / bit-size ledger to be supplied in an implementation.
 
 This closes the axis algebra exactly. It does not close the nonzero-frequency central wedge or the uniform high-cone radial tail.
+
+
+## 12. The central frequency wedge is a nonstationary spatial strip
+
+This section gives a more concrete route to the central-wedge interface. The key is to use the exact *spatial* partition before applying Poisson, rather than trying to identify the central frequency wedge with the Sladkey recursion by stationary-point intuition alone.
+
+Let \(X\) be an integer with \(X^2<T\), and write
+\[
+\mathcal S_\Phi(T)=\sum_{x,y\ge1}\Phi(T-xy).
+\]
+Partition the positive lattice into
+\[
+\mathcal Q_X=\{x,y\ge X\},\quad
+\mathcal L_X=\{x<X,\ y\ge X\},\quad
+\mathcal L_X^\top=\{x\ge X,\ y<X\},\quad
+\mathcal O_X=\{x,y<X\}.
+\]
+Symmetry gives the exact identity
+\[
+\boxed{
+\mathcal S_\Phi(T)=
+\mathcal S_{\mathcal Q_X}(T)+2\mathcal S_{\mathcal L_X}(T)
++\mathcal S_{\mathcal O_X}(T).
+}
+\tag{12.1}
+\]
+On the overlap, \(xy<X^2<T\), so \(\Phi(T-xy)=T-xy\). Hence
+\[
+\boxed{
+\mathcal S_{\mathcal O_X}(T)
+=(X-1)^2T-\left(\frac{X(X-1)}2\right)^2.
+}
+\tag{12.2}
+\]
+This identity is exact for the compact-transition kernel, not merely for the unsmoothed target.
+
+The square term \(\mathcal S_{\mathcal Q_X}\) is the natural object to compare with the residual Farey/Sladkey recursion. The exact identification with the repository's \(S_2+S_3\) root-half pieces (including reflection and diagonal conventions) must still be proved; (12.1) isolates precisely what that comparison must establish.
+
+### 12.1 Mixed-derivative transform of one strip
+
+After the two-variable integration by parts, the mixed-derivative kernel on the strip \(x\ge X,\ 1\le y<X\) is
+\[
+\boxed{
+B^{\rm strip}_{a,b}
+=
+\int_T^{T+sh}G(r)
+\int_1^X
+e\!\left(\frac{ar}{y}+by\right)\frac{dy}{y}\,dr.
+}
+\tag{12.3}
+\]
+Indeed, put \(r=xy\), so \(dx\,dy=dr\,dy/y\). Since \(r\ge T>X^2\), the condition \(x=r/y\ge X\) is automatic on \(1\le y<X\).
+
+The phase in \(y\) is
+\[
+\varphi(y)=\frac{ar}{y}+by,
+\qquad
+y_*=\sqrt{\frac{ar}{b}}.
+\]
+Thus:
+- if \(b/a>(T+sh)/X^2\), the saddle is inside the strip for every \(r\) in the transition interval;
+- if \(b/a<T/X^2\), the saddle is outside the strip for every \(r\);
+- the moving transition band has width \(sh/X^2\).
+
+The first region is the outer cone handled by the restricted Bessel/Li table after exchanging the labels \(a,b\). The second is the central wedge, but its strip integral is nonstationary and can be handled separately.
+
+### 12.2 Exact partition of central modes into a thin boundary band and a far-central part
+
+Set
+\[
+Q=\left\lfloor\frac{T}{X^2}\right\rfloor,\qquad
+R=T-QX^2,\qquad 0\le R<X^2.
+\]
+Use the finite product cutoff \(ab\le M\), with \(M=N^{7/19+o(1)}\). Define
+\[
+A_*=\sqrt{M/Q}=N^{8/95+o(1)}.
+\]
+
+The central wedge is \(b/a\le T/X^2=Q+R/X^2\). Split it into:
+
+1. the near-boundary band
+   \[
+   Qa\le b\le \left\lfloor\frac{aT}{X^2}\right\rfloor;
+   \]
+2. the far-central region
+   \[
+   1\le b\le Qa-1.
+   \]
+
+In the near-boundary band, \(ab\le M\) and \(b\ge Qa\) imply \(a\le A_*\). For each \(a\), the number of \(b\)'s is at most \(1+aR/X^2\le1+a\). Therefore
+\[
+\boxed{
+\#\mathcal T_{\rm round}
+\ll A_*+A_*^2=N^{16/95+o(1)}.
+}
+\tag{12.4}
+\]
+This band includes exact endpoint resonances \(aT=bX^2\) if they occur; no coprimality assumption on \(X,T\) is needed.
+
+In the far-central region, put \(u=r-T\). Then
+\[
+ar-bX^2=(aT-bX^2)+au,
+\]
+and
+\[
+aT-bX^2=aR+(Qa-b)X^2\ge X^2.
+\tag{12.5}
+\]
+Thus the logarithmic phase derivative in \(y\) never vanishes on \(1\le y\le X\), and its endpoint gap at \(y=X\) is uniformly at least \(X\).
+
+### 12.3 Large-\(a\) far-central modes: integrate in the product variable
+
+For fixed \(y\), the phase in (12.3) is linear in \(r\), with derivative \(a/y\ge a/X\). Integrating by parts \(L\) times in \(r\) and then integrating \(y\) gives
+\[
+|B^{\rm strip}_{a,b}|
+\ll_{L,s}
+N^2h^{-L-2}\frac{X^L}{a^L},
+\qquad L\le s-4.
+\tag{12.6}
+\]
+The bound uses
+\[
+\|G^{(L)}\|_1\ll C_sN^2h^{-L-2},
+\qquad
+\int_1^X y^{L-1}\,dy\ll X^L.
+\]
+Summing with the Poisson weights \(a^{-2}b^{-2}\), and using
+\(\sum_{b\le Qa}b^{-2}\le\zeta(2)\), gives for \(a>A_0=N^{3/20}\)
+\[
+E_{\rm far,large\ a}
+\ll C_sN^2h^{-L-2}X^L A_0^{-L-1}.
+\]
+At \(X=N^{2/5}\), \(h=N^{6/19+o(1)}\), and \(L=20\), the exponent is
+\[
+2-\frac{22\cdot6}{19}+20\cdot\frac25-21\cdot\frac3{20}
+=-\frac{37}{380}<0.
+\]
+So this large-\(a\) part is absolutely negligible, with a fixed number of integrations by parts.
+
+### 12.4 Small-\(a\) far-central modes: sum the boundary symbols before enumerating \(b\)
+
+For \(a\le A_0=N^{3/20}\), the phase in \(y\) is nonstationary with logarithmic derivative gap at least \(X\). At \(y=X\), write
+\[
+k=aT-bX^2,\qquad
+D=\frac{k+au}{X},\qquad
+P=\frac{a(T+u)+bX^2}{X}.
+\]
+For the far-central region, \(k\ge X^2\), and
+\[
+\frac{P}{D^2}\ll\frac{aN}{X^3}+\frac1X
+\ll N^{-1/20+o(1)}.
+\tag{12.7}
+\]
+The all-order recurrence of Section 9 therefore applies, now with the logarithmic variable \(\log y\). Truncating after \(K=30\) terms gives a remainder bounded by
+\[
+C_{s,K}N^2h^{-2}N^{-K/20+o(1)}=o(1).
+\]
+Only finitely many upper/lower endpoint symbols remain.
+
+At the upper endpoint \(y=X\), each symbol is a finite sum of terms with factors
+\[
+b^{-2}(k+au)^{-v}
+=b^{-2}\big(a(T+u)-bX^2\big)^{-v},
+\]
+times a polynomial in \(a,b,T+u,X\). For fixed \(a\), the \(b\)-range is
+\[
+1\le b\le B_a,\qquad
+B_a=\min\!\left(Qa-1,\left\lfloor\frac Ma\right\rfloor\right).
+\]
+Put
+\[
+c_a(u)=\frac{a(T+u)}{X^2}.
+\]
+Then
+\[
+k+au=X^2(c_a(u)-b),\qquad c_a(u)-B_a\ge1.
+\]
+Partial fractions reduce every finite sum
+\[
+\sum_{b=1}^{B_a}\frac{P(b)}{b^2(c_a(u)-b)^v}
+\]
+to harmonic numbers, generalized harmonic numbers, and polygamma values at \(c_a(u)\) and \(c_a(u)-B_a\). These are explicit one-dimensional special-function expressions; they do not require enumerating the \(b\)-values.
+
+The \(u\)-variation of \(c_a\) over the transition interval is
+\[
+\Delta c_a=\frac{a sh}{X^2}
+\le \frac{A_0sh}{X^2}
+=N^{-1/3+o(1)}.
+\]
+A fixed Taylor degree therefore suffices for every endpoint symbol. The remaining integrals are polynomial-exponential moments
+\[
+\int_T^{T+sh}G(r)(r-r_0)^j e(ar/X)\,dr
+\]
+or their lower-endpoint counterparts; each is evaluated piecewise by the recurrence in Section 5. Since there are only \(A_0=N^{3/20}\) choices of \(a\) and \(K=30\) is fixed, the candidate arithmetic-operation cost for the small-\(a\) far-central symbols is
+\[
+\boxed{N^{3/20+o(1)}.}
+\tag{12.8}
+\]
+This estimate is conditional on writing out the finite partial-fraction formulas for every \(K=30\) endpoint symbol and certifying their special-function evaluation. The lower endpoint \(y=1\) has phase \(e(ar+b)=e(ar)\); its product-variable frequency is \(a\), so it has stronger radial oscillation and can be included in the same finite symbol ledger.
+
+### 12.5 Central-wedge cost target and what this accomplishes
+
+Equations (12.4), (12.6), and (12.8) suggest that the central strip contribution can be handled within
+\[
+N^{16/95+o(1)}+N^{3/20+o(1)}
+\]
+operations, both below \(N^{4/15}\). This is materially better than treating the central wedge as a generic Li-table sum.
+
+The remaining assembly is now explicit:
+
+1. evaluate the spatial square term \(\mathcal S_{\mathcal Q_X}\) with the paired Sladkey/Farey recursion, after proving its exact equality with the corresponding \(S_2+S_3\) pieces;
+2. evaluate the outer strip cone by the restricted \(M^{6/7+o(1)}\) Li table, with the square-side endpoint corrections of Sections 5 and 9;
+3. evaluate the central strip with the near-boundary enumeration and far-central endpoint sums above;
+4. evaluate the axes and overlap by Sections 11 and (12.2);
+5. combine with the exact short divisor correction in (1.1), and charge the radial Bessel tail (7.1).
+
+The spatial partition is exact. The central far-region exponent bounds are explicit conditional estimates. The full central endpoint-symbol ledger, exact identification of \(\mathcal S_{\mathcal Q_X}\) with the repository's Sladkey residual, and the uniform radial Li-table theorem are still open. Therefore the overall \(N^{6/19+o(1)}\) remains a conditional target, not a proved end-to-end algorithm.
