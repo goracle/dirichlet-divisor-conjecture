@@ -625,3 +625,24 @@ original reciprocal cone exactly. Thus neither the coupled two-dimensional
 stationary map (§30) nor this gcd/Möbius reindexing shortens the interior
 region. Both point to the same requirement: exploit endpoint terms or a
 cancellation with a separate smoothing component.
+
+
+**CRT-root description of the low Farey frontier (2026-12-07).** Section 34
+of the cone audit proves a bijection
+\[
+F\longleftrightarrow (m,u),\qquad
+u\ge2m+1,\quad m\mid u(u-1),\quad
+D(F)=\frac{u(u-1)}m,
+\]
+where \(m=m(F)\) is the smaller parent product. For fixed \(m\), the
+admissible \(u\)'s lie in exactly \(2^{\nu(m)}\) residue classes modulo
+\(m\), the CRT roots of \(u(u-1)\equiv0\pmod m\). Writing \(u=r+km\)
+makes the mediant height the exact quadratic
+\[
+D_{m,r}(k)=mk^2+(2r-1)k+\frac{r(r-1)}m.
+\]
+This gives a new progression-sum formulation of the low-side stationary
+modes. The number of progressions up to \(P\) is
+\(P\log P/\zeta(2)+O(P)\), but each progression still has an infinite
+quadratic-root exponential tail; no complexity improvement is claimed
+until that tail is evaluated uniformly, including near resonances.
