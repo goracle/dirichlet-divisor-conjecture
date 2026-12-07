@@ -4907,3 +4907,98 @@ not shorten its interior: it reproduces the original (	au(R))-weighted
 square-root phase sum. A speedup must therefore come from a genuinely
 different treatment of the first- or second-transform boundary/remainder,
 or from cancellation with another term in the smoothing identity.
+
+
+## 42. Primitive-slope form: a short numerator Farey cone
+
+The unrestricted rational cone (40.9) has a useful complementary
+description after reducing each fraction (b/a) to lowest terms. This
+shows that the large two-dimensional lattice region has only
+(O(\sqrt{M_0})) possible reduced numerators.
+
+Start from
+[
+\mathcal C_W=
+2\sqrt2
+\sum_{a\le A}
+a\!
+\sum_{\substack{b\ge1\\
+\kappa_-\le a/b\le\kappa_+}}
+\frac{W(Nb^2/a^2)}{b^2}
+e\!\left(-\frac{Nb}{a}\right).
+]
+Write
+[
+g=(a,b),\qquad a=gq,\quad b=gp,\quad (p,q)=1.
+]
+Then
+[
+\frac a{b^2}=\frac q{gp^2},\qquad
+\frac{Nb^2}{a^2}=\frac{Np^2}{q^2},\qquad
+e\!\left(-\frac{Nb}{a}\right)=e\!\left(-\frac{Np}{q}\right).
+]
+Summing the dilation (g\le\lfloor A/q\rfloor) gives the exact
+primitive-fraction formula
+[
+\boxed{
+\begin{aligned}
+\mathcal C_W=2\sqrt2
+\sum_{q\le A}qH_{\lfloor A/q\rfloor}
+\sum_{\substack{p\ge1, (p,q)=1\\
+q/\kappa_+\le p\le q/\kappa_-}}
+\frac{W(Np^2/q^2)}{p^2}
+e\!\left(-\frac{Np}{q}\right).
+\end{aligned}
+}
+\tag{42.1}
+]
+Thus it is a weighted exponential sum over reduced Farey fractions
+(p/q\in[1/\kappa_+,1/\kappa_-]), with denominator (q\le A).
+Since (p\le q/\kappa_-\le A/\kappa_-),
+[
+\boxed{
+p\le O(A/\kappa_-)=O(\sqrt{M_0})
+=N^{7/38+o(1)}.
+}
+\tag{42.2}
+]
+The small coordinate is therefore the reduced numerator, not the
+denominator. The (p=1) boundary is the one-dimensional sum
+[
+\boxed{
+\mathcal C_{W,p=1}
+=
+2\sqrt2
+\sum_{\kappa_-\le q\le\kappa_+}
+qH_{\lfloor A/q\rfloor}
+W(N/q^2)e\!\left(-\frac Nq\right).
+}
+\tag{42.3}
+]
+It is a weighted reciprocal Weyl sum of length
+(\asymp\kappa_+=N^{2/5+o(1)}). The remaining (p\ge2) part consists
+of at most (O(\sqrt{M_0})) numerator layers, with (q) ranging over
+([p\kappa_-,p\kappa_+]\cap[1,A]).
+
+This is not yet a fast algorithm: a separate reciprocal Weyl sum for
+each (p) still costs too much, and the (p=1) layer is itself a
+substantial oscillatory sum. But it identifies a sharper possible
+compression mechanism than a generic two-dimensional transform: a
+*batched* evaluator for the family
+[
+\sum_{q\in I_p}
+qH_{\lfloor A/q\rfloor}
+W(Np^2/q^2)e\!\left(-\frac{Np}{q}\right),
+\qquad 1\le p\ll\sqrt{M_0},
+]
+with shared precomputation across the small numerator (p).
+
+There is also an exact obstruction to applying classical Dedekind-sum
+reciprocity directly. Those reciprocity formulae sum a periodic
+Bernoulli weight over a complete residue system modulo (q); (42.1)
+uses only the short initial interval
+(q/\kappa_+\le p\le q/\kappa_-), generally of length
+(q/\kappa_-=o(q)). The required object is an incomplete
+Farey/Ramanujan transform, not a complete Dedekind sum. A usable
+reciprocity theorem would have to preserve this interval and the
+(p^{-2}W(Np^2/q^2)) weight.
