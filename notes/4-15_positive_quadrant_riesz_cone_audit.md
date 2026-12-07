@@ -805,3 +805,143 @@ This is the exact geometric content behind the proposed spatial/frequency split.
 ### Suggested next lemma
 
 Prove a uniform summed estimate for the two nonstationary strip integrals in (10.1) on the strict central cone, with the transition bands kept separate. Then compare the square-side axis and boundary terms to the exact S2+S3 decomposition in notes/4-15_initial_strip_reciprocal_weyl.md. This is the local analytic/geometric statement needed to turn the saddle correspondence into an exact low/high interface.
+
+
+## 11. Exact zero-frequency axes and one-dimensional boundary rows
+
+The positive-quadrant half-line Poisson formula also has zero-frequency terms. They can be evaluated exactly and should not be obtained by taking \(a\to0\) or \(b\to0\) in (3.1).
+
+For a sufficiently smooth compactly supported function on \([1,\infty)^2\), tensoring the one-dimensional half-line identity
+\[
+\sum_{n\ge1}u(n)
+=\frac12u(1)+\int_1^\infty u(x)\,dx
++2\sum_{k\ge1}\int_1^\infty u(x)\cos(2\pi kx)\,dx
+\]
+gives, with \(f(x,y)=\Phi(T-xy)\),
+\[
+\begin{aligned}
+\sum_{m,n\ge1}f(m,n)
+={}&\frac14 f(1,1)
++\frac12\int_1^\infty f(1,y)\,dy
++\frac12\int_1^\infty f(x,1)\,dx\\
+&+\iint_{x,y\ge1}f(x,y)\,dx\,dy\\
+&+\sum_{k\ge1}\int_1^\infty f(1,y)\cos(2\pi ky)\,dy\\
+&+\sum_{k\ge1}\int_1^\infty f(x,1)\cos(2\pi kx)\,dx\\
+&+2\sum_{k\ge1}F_{k,0}
++2\sum_{k\ge1}F_{0,k}
++4\sum_{a,b\ge1}F_{a,b}.
+\end{aligned}
+\tag{11.1}
+\]
+The formula is valid here for fixed sufficiently large \(s\); the finite support on \(x,y\ge1\) and \(C^{s-1}\) regularity give absolute convergence of the needed Fourier series.
+
+Define
+\[
+A(u)=\int_{-\infty}^{u}\Phi(v)\,dv,\qquad
+H(x)=\Phi(T-x),\qquad
+J(x)=\frac{A(T-x)}x.
+\]
+Then
+\[
+\int_1^\infty f(x,y)\,dy=J(x),
+\qquad
+\iint_{x,y\ge1}f(x,y)\,dx\,dy
+=\int_1^\infty J(x)\,dx.
+\]
+By symmetry, \(F_{k,0}=F_{0,k}=\int_1^\infty J(x)\cos(2\pi kx)\,dx\).
+
+Apply one-dimensional half-line Poisson separately to \(H\) and \(J\). The one-dimensional boundary terms and the two cosine boundary rows in (11.1) combine to
+\[
+\sum_{n\ge1}H(n)-\frac14H(1),
+\]
+while the zero-frequency double integral and the two nonzero axes combine to
+\[
+2\sum_{n\ge1}J(n)-J(1)-\int_1^\infty J(x)\,dx.
+\]
+Therefore the full two-dimensional formula simplifies to
+\[
+\boxed{
+\sum_{m,n\ge1}\Phi(T-mn)
+=
+B(T)+2C(T)-A(T-1)-I(T)
++4\sum_{a,b\ge1}F_{a,b},
+}
+\tag{11.2}
+\]
+where
+\[
+B(T)=\sum_{n\ge1}\Phi(T-n)-\frac14\Phi(T-1),
+\]
+\[
+C(T)=\sum_{n\ge1}\frac{A(T-n)}n,
+\qquad
+I(T)=\int_1^\infty\frac{A(T-x)}x\,dx.
+\]
+
+The primitive \(A\) has the exact form
+\[
+\boxed{
+A(u)=\frac{u^2}{2}-\kappa_s h^2\quad(u\ge0),
+\qquad
+A(u)=0\quad(u\le-sh),
+\qquad
+\kappa_s=\frac{(s-1)(3s+2)}{24}.
+}
+\tag{11.3}
+\]
+Indeed,
+\[
+A(0)=\frac{h^2}{(s+1)!}\sum_{j=0}^s c_jj^{s+1}
+=-\kappa_s h^2.
+\]
+
+For integer \(T>1\), all three terms in (11.2) are explicit:
+\[
+\boxed{
+B(T)=\frac{T(T-1)}2-\frac{T-1}{4}
++\sum_{r=1}^{sh-1}\Phi(-r),
+}
+\tag{11.4}
+\]
+\[
+\boxed{
+C(T)=
+\left(\frac{T^2}{2}-\kappa_s h^2\right)H_T
+-\frac{3T^2-T}{4}
++\sum_{r=1}^{sh-1}\frac{A(-r)}{T+r},
+}
+\tag{11.5}
+\]
+and
+\[
+\boxed{
+\begin{aligned}
+I(T)={}&
+\left(\frac{T^2}{2}-\kappa_s h^2\right)\log T
+-T(T-1)+\frac{T^2-1}{4}\\
+&+\int_{-sh}^{0}\frac{A(u)}{T-u}\,du.
+\end{aligned}
+}
+\tag{11.6}
+\]
+Here \(H_T=\sum_{n=1}^T1/n\).
+
+### 11.1 Exact evaluation cost of the axes
+
+The transition functions \(\Phi(-r)\) and \(A(-r)\) are polynomials of degree at most \(s\) and \(s+1\), respectively, on each of the \(s\) intervals
+\[
+-jh\le -r\le -(j-1)h.
+\]
+Since \(h\) is an integer, the sums in (11.4) and (11.5) split into \(s\) integer intervals.
+
+- The sum of \(\Phi(-r)\) is evaluated by Faulhaber polynomials.
+- On each interval, divide the polynomial \(P(r)\) representing \(A(-r)\) by \(T+r\):
+  \[
+  P(r)=(T+r)Q(r)+P(-T).
+  \]
+  The quotient sum is a Faulhaber sum; the remainder is a harmonic-number difference.
+- The transition integral in (11.6) is evaluated by the same polynomial division, with the remainder producing a logarithm of the interval endpoints.
+
+Thus for fixed \(s\), the entire zero-frequency / one-dimensional-boundary contribution (11.2) is computable using \(\operatorname{poly}(s)\) rational operations, harmonic numbers, and logarithms. For slowly growing \(s(N)=N^{o(1)}\), this axis cost is still \(N^{o(1)}\) in the arithmetic model, with the corresponding precision / bit-size ledger to be supplied in an implementation.
+
+This closes the axis algebra exactly. It does not close the nonzero-frequency central wedge or the uniform high-cone radial tail.
