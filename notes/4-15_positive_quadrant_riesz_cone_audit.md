@@ -3812,7 +3812,7 @@ one would evaluate a family of quadratic-root exponential sums, one for
 each of the \(2^{\nu(m)}\) residue classes, rather than traverse the tree
 node by node. The number of progressions over \(m\le P\) is
 \[
-\sum_{m\le P}2^{\nu(m)}=P\log P+O(P)
+\sum_{m\le P}2^{\nu(m)}=\frac{P\log P}{\zeta(2)}+O(P)
 \]
 (up to the standard summatory error), which is at the \(N^{1/5+o(1)}\)
 scale when \(P=N^{1/5+o(1)}\).
