@@ -6106,3 +6106,279 @@ construction and the FFT-in-(q_1) lemma. Li remarks that degree three
 does not improve the *unrestricted* divisor-sum problem because its
 curvature forces too many blocks; (50.1)–(50.7) show why that conclusion
 does not carry over to this strongly restricted high-slope cone.
+
+
+## 51. Two-scale Gevrey smoothing gives a conditional \(26/85\) first-Riesz target
+
+The undamped \(-1\) in §§39–40 is attached to the *difference*
+between an unsmoothed kink and its smoothed version. It is not forced
+on the original first-Riesz problem. The exact compact-bump identity
+in proof-ledger §7.1 allows us to smooth the first Riesz mean itself
+and pay for the local correction. This replaces the infinite
+point-kink tail by a Gevrey-decaying dual weight.
+
+This is the most promising current route to a complete exponent below
+Li's \(9/28\). It remains conditional on the high/low cone identity
+and on the cubic-table proof being carried through for the actual
+order-two Riesz Voronoï weight.
+
+### 51.1 Exact smoothing and the high-frequency cutoff
+
+Use the existing exact identity
+\[
+R_1(\bar x)=
+\int_{-1}^1\eta(u)R_1((s+Lu)^2)\,du
++\sum_{(s-L)^2<k<(s+L)^2}d(k)c_{s,L}(k),
+\]
+where \(\eta\) is the compact Gevrey-2 bump from proof-ledger §7.1.
+The correction has \(H+O(1)\) terms when \(L=H/(4\sqrt N)\).
+Factoring these integers costs
+\[
+T_{\rm corr}=H N^{o(1)}
+\]
+expected bit operations by the same Lenstra--Pomerance subroutine used
+by Li. The weights \(c_{s,L}(k)\) are evaluated to the required
+precision using the existing quadrature interface.
+
+The averaged first Riesz mean has an order-two Voronoï expansion.
+Its oscillatory dual weight is an entire Gevrey transform evaluated
+at
+\[
+\xi_m\asymp H\sqrt{m/N}.
+\]
+The bound in proof-ledger §7.2 gives stretched-exponential decay
+\[
+|W_H(m)|\ll N^{O(1)}m^{O(1)}
+\exp\left(-c(H^2m/N)^{1/4}\right).
+\]
+Consequently, for any fixed sufficiently large \(C\), the dual sum
+can be truncated at
+\[
+\boxed{M=\frac{N}{H^2}(\log N)^4}
+\tag{51.1}
+\]
+with total tail \(O(N^{-A})\) for any prescribed fixed \(A\), by
+increasing \(C\). Unlike the correction-difference multiplier
+\(\widehat\rho-1\), the averaged term carries \(\widehat\rho\)
+itself; there is no non-decaying \(-1\) tail.
+
+### 51.2 Keep the spatial cone cut independent of the smoothing width
+
+Fix the spatial square side
+\[
+X=N^{2/5}.
+\]
+The exterior/high frequency cone has slope boundary
+\[
+q_0=\frac{N}{X^2}=N^{1/5}.
+\]
+This is determined by the spatial partition, not by the Gevrey
+smoothing width \(H\). Moving the smoothing width changes the product
+cutoff \(M\), but it changes the moving slope boundary by only
+\[
+\Delta q\asymp\frac{H}{X^2}
+=N^{26/85-4/5+o(1)}
+=N^{-42/85+o(1)}=o(1).
+\]
+Thus the high-cone table may retain the fixed ratio restriction
+\(b\ge q_0a\) while \(H\) is optimized separately. The low cone is
+taken as the already-handled component; no new low-cone estimate is
+claimed in this section.
+
+### 51.3 Cubic Li table for the smoothed order-two Riesz weight
+
+On a high-cone product shell \(Y\le aB<2Y\), \(B\ge q_0a\), the
+phase is still
+\[
+2\sqrt{Na(B+Kt)}.
+\]
+The cubic coefficient and quartic remainder are exactly those in
+§50:
+\[
+C_3(Y)=\frac{\sqrt N}{Yq_0^{3/2}},
+\qquad
+K\asymp(Y/C_3(Y))^{1/7}.
+\]
+For \(q_0=N^{1/5}\) and \(Y\ge q_0\), the quartic remainder is
+\[
+C_4(Y)K^4
+\ll\left(\frac{N^3}{Y^5q_0^{16}}\right)^{1/14}
+\le N^{-3/35}.
+\]
+The cubic curvature ratio is at most
+\[
+\frac{NaK^8}{B^7}
+\ll\left(\frac{N^3}{Y^5q_0^{16}}\right)^{1/7}
+\le N^{-6/35}.
+\]
+So the integer phase may again be truncated at degree three.
+
+The actual analytic weight is now the smoothed Riesz weight
+\[
+W_H(m)=m^{-3/4}\widehat\eta\left(cH\sqrt{m/N}\right)
+\]
+up to fixed powers of \(N\), smooth prefactors, and harmless
+normalization constants. It satisfies the Bernstein-ellipse condition
+in Li's Theorem 8. On \(m=a(B+Kt)\), the imaginary part of its Gevrey
+argument is bounded by
+\[
+O\left(H\sqrt{Y/N}\,\frac KB\right).
+\]
+Since \(Y\le M=N H^{-2}(\log N)^4\), this is
+\[
+O((\log N)^2K/B),
+\]
+which is \(N^{-c+o(1)}\) on the high-cone blocks. The polynomial
+factor \(m^{-3/4}\) is analytic on the same ellipse because
+\(\Re(B+Kt)>0\). Thus the same cubic moment tables apply to this
+weight; the global \(N^{O(1)}\) amplitude costs only \(O(\log N)\)
+extra precision bits.
+
+From §50, the total finite high-cone table/query cost through \(M\)
+is
+\[
+\boxed{
+T_{\rm high,finite}
+=\widetilde O\left(N^{1/35}M^{5/7}\right).
+}
+\tag{51.2}
+\]
+
+### 51.4 Optimize the two high-side costs
+
+Write \(H=N^h\). Then \(M=N^{1-2h+o(1)}\), so
+\[
+T_{\rm high,finite}
+=N^{1/35+(5/7)(1-2h)+o(1)}.
+\]
+The local correction costs \(N^{h+o(1)}\). Balance:
+\[
+h=\frac1{35}+\frac57(1-2h)
+\quad\Longleftrightarrow\quad
+\boxed{h=\frac{26}{85}.
+}
+\]
+Therefore
+\[
+H=N^{26/85},\qquad
+M=N^{33/85+o(1)},
+\]
+and both high-side costs are
+\[
+\boxed{N^{26/85+o(1)}.}
+\tag{51.3}
+\]
+The existing low-cone target \(N^{4/15+o(1)}\) is smaller:
+\[
+\frac4{15}<\frac{26}{85}<\frac9{28}.
+\]
+More precisely,
+\[
+\frac{26}{85}-\frac4{15}=\frac2{51},
+\qquad
+\frac9{28}-\frac{26}{85}=\frac{37}{2380}.
+\]
+Thus, **conditional on the stated exact cone partition and the
+cubic-table implementation**, the first Riesz mean has a candidate
+expected bit complexity
+\[
+\boxed{T_{R_1}(N)=N^{26/85+o(1)},}
+\]
+strictly below Li's \(N^{9/28+o(1)}\) expected-time algorithm for
+\(D(N)\).
+
+This is not yet a theorem. The remaining high-side obligations are:
+1. prove that the fixed \(q_0=N^{1/5}\) spatial cone split is the exact
+   partition of the *smoothed order-two Voronoï dual sum*, including
+   the moving boundary, axes, and all endpoint terms;
+2. write out the degree-three selected-key FFT table for the actual
+   \(W_H\), with its bit-precision and coefficient-norm bounds;
+3. sum the cubic-table Taylor error and Gevrey tail with the global
+   \(N^{O(1)}\) amplitude, leaving total absolute error below \(1/2\);
+4. retain the local correction's \(H N^{o(1)}\) factorization cost and
+   its precision budget in the final exact-rounding statement.
+
+The key structural point is that this route does **not** evaluate the
+undamped reciprocal cone by another B-process. It changes the exact
+representation first: smooth the kink, pay a short local correction,
+and evaluate only a finite, decaying high cone. If the cone interface
+and cubic-table ledger close, the reciprocal-cone obstruction is
+bypassed rather than solved term by term.
+
+
+
+
+## 52. Direct two-dimensional Li tables do not share enough keys
+
+This section tests the proposed tensor-product moment table for the
+primitive reciprocal phase. It rejects the most straightforward
+two-dimensional extension, not all possible joint algorithms.
+
+On the top denominator band \(q\asymp\sqrt N\), the reduced numerator
+satisfies \(p\ll P_*:=N^{7/38}\), and the lattice region contains
+\[
+V\asymp\frac{N}{q_0}=N^{13/19}
+\]
+pairs. Take a rectangular block
+\[
+p=P+Lu,\qquad q=B+Kv,\qquad 0\le u<L,\quad0\le v<K.
+\]
+The phase expansion begins
+\[
+\begin{aligned}
+-\frac{N(P+Lu)}{B+Kv}
+={}&-\frac{NP}{B}-\frac{NL}{B}u
++\frac{NPK}{B^2}v
++\frac{NLK}{B^2}uv\\
+&-\frac{NPK^2}{B^3}v^2
+-\frac{NLK^2}{B^3}uv^2+\cdots.
+\end{aligned}
+\tag{52.1}
+\]
+For normalized lattice coordinates \(u/L,v/K\), the bilinear
+coefficient has key modulus \(LK\):
+\[
+q_{11}\equiv\operatorname{nint}\left(\frac{NLK}{B^2}\right)
+\pmod{LK}.
+\]
+As \(B\) traverses a fixed proportional subinterval of
+\([\sqrt N/2,3\sqrt N/4]\), \(N/B^2\) traverses an interval of
+constant length. If \(LK\ll\sqrt N/K\), the block starts sample
+\(\asymp LK\) distinct \(q_{11}\)-keys. At the balanced block lengths
+below, the quadratic coefficients \(NPK^2/B^3\) and \(NLK^2/B^3\)
+are \(o(1)\), so the bilinear key is already the first nontrivial
+nonlinear table coordinate.
+
+For each fixed \(q_{11}\), a tensor Li table must provide the
+\(LK\) moments indexed by the two linear keys
+\[
+q_{10}\pmod L,\qquad q_{01}\pmod K.
+\]
+A direct two-dimensional FFT therefore costs \(\widetilde O(LK)\)
+per bilinear slice. Since there are \(\asymp LK\) such slices, the
+table cost is
+\[
+\widetilde O((LK)^2).
+\]
+The number of block queries is
+\[
+\widetilde O\left(\frac{V}{LK}\right).
+\]
+Balancing these gives
+\[
+LK\asymp V^{1/3}=N^{13/57},
+\qquad
+T\asymp V^{2/3}=N^{26/57}
+=N^{0.45614\ldots}.
+\tag{52.2}
+\]
+This is much worse than \(4/15\), and even worse than the one-dimensional
+\(N^{33/76+o(1)}\) key-count barrier in §49. It shows that simply
+tensoring Li's table over numerator and denominator does not create
+useful reuse.
+
+A faster joint method would need to exploit the bilinear Fourier
+kernel \(e(q_{11}uv/(LK))\) *without* tabulating all \(LK\) linear
+frequencies for each of \(LK\) mixed keys. This is a genuinely
+different algorithmic primitive (for example, a structured partial
+Fourier transform), not a routine tensor product of Li's construction.
