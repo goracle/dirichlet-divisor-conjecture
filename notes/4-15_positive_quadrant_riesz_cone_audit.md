@@ -2540,3 +2540,145 @@ The high-cone radial Bessel tail is now reduced to:
 In particular, no derivative bounds for a Bessel remainder of order \(s(N)\) are needed. The full Bessel asymptotic remainder is no longer an independent obstruction to the \(6/19+o(1)\) high-side balance.
 
 The remaining major global obligation is the certified finite restricted Li-table evaluator (including its precision and query-construction cost), followed by one combined error/bit-cost ledger for the strip and square. This does not yet establish the \(4/15\) or \(1/5\) end-to-end targets.
+
+
+## 25. The high-kink tail B-process returns the initial-strip Bernoulli sum
+
+This section makes the self-duality in §10.16 quantitative at the product cutoff \(M\). It explains why a finite \(M^{6/7}\) Li table plus a modewise treatment of its tail naturally stops at exponent \(6/19\).
+
+Write the leading point-kink sum in factor coordinates as
+\[
+\mathcal K_{q}(N)
+=
+N^{3/4}
+\sum_{j\ge1}\sum_{\ell\ge qj+1}
+(j\ell)^{-5/4}
+e\!\left(-2\sqrt{Nj\ell}-\frac18\right),
+\]
+with the understanding that the conjugate exponential is added when taking the real Bessel contribution. The finite Li table evaluates the portion \(j\ell\le M\). The omitted tail has, for fixed \(j\),
+\[
+\ell\ge B_j:=\max\!\left(qj+1,\left\lfloor\frac Mj\right\rfloor+1\right).
+\]
+
+Apply Poisson summation in \(\ell\). For a positive dual frequency \(k\), the phase is
+\[
+\phi_{j,k}(\ell)=-2\sqrt{Nj\ell}+k\ell.
+\]
+Its unique stationary point is
+\[
+\ell_*=\frac{Nj}{k^2},\qquad
+\phi_{j,k}(\ell_*)=-\frac{Nj}{k},\qquad
+\phi_{j,k}''(\ell_*)=\frac{k^3}{2Nj}.
+\]
+The stationary contribution, including the factor \(e(1/8)\) from positive curvature, is
+\[
+(j\ell_*)^{-5/4}
+\frac{e(\phi_{j,k}(\ell_*)+1/8)}
+{\sqrt{\phi_{j,k}''(\ell_*)}}
+=
+\sqrt2\,N^{-3/4}j^{-2}k\,
+e\!\left(-\frac{Nj}{k}+\frac18\right).
+\]
+The \(e(1/8)\) cancels the original \(e(-1/8)\). After restoring the outer \(N^{3/4}\), the principal transformed summand is exactly
+\[
+\boxed{
+\sqrt2\,\frac{k}{j^2}e\!\left(-\frac{Nj}{k}\right).
+}
+\tag{25.1}
+\]
+
+The saddle lies beyond both lower cutoffs precisely when
+\[
+\frac{Nj}{k^2}>qj,\qquad
+\frac{Nj}{k^2}>\frac Mj,
+\]
+or
+\[
+k<K_q:=\sqrt{\frac Nq},
+\qquad
+k<jK_0,\qquad
+K_0:=\sqrt{\frac NM}.
+\tag{25.2}
+\]
+Assume \(M\ge q\), as at the scales of interest. Then \(K_0\le K_q\). For every integer \(1\le k<K_0\), the second inequality in (25.2) holds for every \(j\ge1\). Thus the low dual frequencies form a *complete* \(j\)-sum:
+\[
+\boxed{
+\sqrt2\sum_{k<K_0}k
+\sum_{j\ge1}\frac{e(-Nj/k)}{j^2}
+=
+\sqrt2\sum_{k<K_0}k\,\operatorname{Li}_2(e(-N/k)).
+}
+\tag{25.3}
+\]
+When the conjugate Bessel branch is included, this contributes the real part. The exact Fourier identity
+\[
+\operatorname{Re}\operatorname{Li}_2(e(-x))
+=\sum_{j\ge1}\frac{\cos(2\pi jx)}{j^2}
+=\pi^2B_2(\{x\})
+\]
+then gives
+\[
+\boxed{
+\operatorname{Re}\mathcal K_{\rm dual,low}
+=
+\sqrt2\,\pi^2
+\sum_{k<K_0}k\,B_2\!\left(\left\{\frac Nk\right\}\right),
+}
+\tag{25.4}
+\]
+up to the fixed global normalization of the chosen Bessel branch. This is exactly the same reciprocal-Bernoulli sum that occurs in the initial-strip formula (1.2)–(1.3), now with cutoff \(K_0\). The high-product point-kink tail has returned the initial-strip obstruction rather than eliminating it.
+
+### 25.1 The \(6/19\) balance is forced inside this two-stage architecture
+
+Suppose the finite restricted Li table is charged at the claimed cost
+\[
+T_{\rm table}(M)=M^{6/7+o(1)},
+\]
+and suppose the complete low-dual block (25.3) is processed mode-by-mode at cost \(K_0=N^{1/2}M^{-1/2}\). Writing \(M=N^\rho\), the two costs have exponents
+\[
+\frac67\rho,\qquad \frac{1-\rho}{2}.
+\]
+Balancing gives
+\[
+\frac67\rho=\frac{1-\rho}{2}
+\quad\Longleftrightarrow\quad
+\rho=\frac7{19},
+\]
+and the common exponent is
+\[
+\boxed{\beta=\frac6{19}.}
+\tag{25.5}
+\]
+More generally, a target exponent \(\beta\) would require simultaneously
+\[
+\rho\le\frac{7\beta}{6}
+\quad\text{and}\quad
+\rho\ge1-2\beta.
+\]
+These are compatible only if
+\[
+\boxed{\beta\ge\frac6{19}.}
+\tag{25.6}
+\]
+In particular, this finite-table-plus-modewise-low-dual strategy cannot reach \(4/15\) or \(1/5\), even before charging its remaining dual tail.
+
+This is **not** a lower bound for all algorithms. It is a barrier for this specific architecture: improve the table exponent below \(6/7\), or evaluate the reciprocal-Bernoulli block (25.4) faster than direct mode processing, or couple the two stages so their costs are not additive.
+
+### 25.2 What remains after the returned Bernoulli block
+
+For \(k>K_0\), the stationary condition \(k<jK_0\) imposes
+\[
+j>\frac{k}{K_0}.
+\]
+The rest of the dual tail is therefore the genuinely two-dimensional region
+\[
+K_0<k<K_q,\qquad j>k/K_0,
+\]
+with phase \(e(-Nj/k)\) and weight \(k/j^2\). Its boundary is another reciprocal cone. The stationary calculation alone does not evaluate this region; its near-resonant values \(k\mid N\) and the nearby fractions \(N/k\) must be aggregated, and the nonstationary Poisson endpoints at \(\ell=B_j\) must be retained.
+
+Thus the \(6/19\) balance is now explained structurally, but the full tail has not been evaluated. The next genuinely new target is an aggregate algorithm for
+\[
+\sum_{K_0<k<K_q} k
+\sum_{j>k/K_0}\frac{e(-Nj/k)}{j^2}
+\]
+together with its finite-endpoint corrections, at cost \(N^{4/15+o(1)}\) or below. Merely applying the same B-process again returns the reciprocal sum and does not meet that target.
