@@ -3385,3 +3385,88 @@ B-processes in §§25 and 28, does not shrink the interior reciprocal cone.
 Any improvement must use a new arithmetic mechanism in the boundary terms,
 or cancellation between the cone and another component of the original
 smoothing identity.
+
+
+## 31. GCD/Möbius reindexing of the reciprocal cone reconstructs it exactly
+
+There is a tempting arithmetic compression of (30.1): group the original
+lattice points by \(g=\gcd(j,k)\), then use Möbius inversion to remove the
+coprimality condition. The resulting dilation sum can be evaluated exactly,
+but it reconstructs the same reciprocal cone rather than shortening it.
+
+Write
+\[
+j=ga,\qquad k=gb,\qquad (a,b)=1.
+\]
+Then
+\[
+\frac{k}{j^2}=\frac{b}{g a^2},\qquad
+\frac{Nj}{k}=\frac{Na}{b},\qquad
+a>\frac b{K_0}.
+\]
+Define the finite harmonic dilation weight
+\[
+H_b=\sum_{\substack{g\ge1\\K_0<gb<K_q}}\frac1g.
+\]
+The reciprocal cone becomes
+\[
+\mathcal C(K_0,K_q)
+=
+\sum_b bH_b
+\sum_{\substack{a>b/K_0\\(a,b)=1}}
+\frac{e(-Na/b)}{a^2}.
+\tag{31.1}
+\]
+Insert
+\[
+1_{(a,b)=1}=\sum_{d\mid a,\ d\mid b}\mu(d),
+\qquad a=dm,\quad b=dc.
+\]
+The lower bound becomes \(m>c/K_0\), independent of \(d\), and the phase
+becomes \(e(-Nm/c)\). Hence
+\[
+\mathcal C(K_0,K_q)
+=
+\sum_c c
+\left(\sum_{m>c/K_0}\frac{e(-Nm/c)}{m^2}\right)
+W_c,
+\]
+where
+\[
+W_c=\sum_{d\ge1}\frac{\mu(d)}d H_{dc}.
+\]
+Now expand the harmonic weight and put \(n=dg\):
+\[
+\begin{aligned}
+W_c
+&=\sum_{d,g\ge1}
+\frac{\mu(d)}{dg}\,
+1_{\{K_0<cdg<K_q\}}\\
+&=\sum_{\substack{n\ge1\\K_0<cn<K_q}}
+\frac1n\sum_{d\mid n}\mu(d)\\
+&=\boxed{1_{\{K_0<c<K_q\}}}.
+\end{aligned}
+\tag{31.2}
+\]
+The last equality is the elementary divisor identity
+\(\sum_{d\mid n}\mu(d)=1\) for \(n=1\) and \(0\) for \(n>1\).
+Substitution of (31.2) gives
+\[
+\mathcal C(K_0,K_q)
+=
+\sum_{K_0<c<K_q}c
+\sum_{m>c/K_0}\frac{e(-Nm/c)}{m^2},
+\]
+which is exactly (30.1) after renaming \(c\) as \(k\) and \(m\) as \(j\).
+
+All rearrangements are justified by absolute convergence of the \(j^{-2}\)
+tail and the finiteness of the denominator interval. Thus this is an exact
+identity, not merely a stationary-phase heuristic.
+
+**Conclusion.** GCD grouping followed by Möbius inversion is an arithmetic
+involution on this cone: the harmonic dilation weights \(H_b\) are precisely
+the weights needed for the Möbius divisor sum to collapse back to the
+original denominator interval. This rules out a speedup from this
+reindexing alone. As in §30, the remaining possibilities are a nontrivial
+endpoint contribution or cancellation with another term in the original
+smoothing identity.
