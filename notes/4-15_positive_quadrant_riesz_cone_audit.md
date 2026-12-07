@@ -2240,14 +2240,7 @@ E_{\rm local}
 }
 \tag{23.6}
 \]
-For any fixed target power \(N^{-B}\), a fixed \(J=J(B)\) makes the *weighted sum* of these errors negligible. Indeed,
-\[
-\sum_{a\le A_*}\sum_{b\asymp aQ}\frac1{a^2b^2}
-\ll Q^{-2}\sum_{a\ge1}a^{-4}
-\ll N^{-2/5},
-\]
-and
-\[
+For any fixed target power \(N^{-B}\), a fixed \(J=J(B)\) makes the *weighted sum* of these errors negligible. Indeed, \[
 \|G\|_1\ll C_sN^2h^{-2}
 =N^{26/19+o(1)}.
 \]
@@ -2333,7 +2326,7 @@ Since the (r)-variation is (o(1)), all such modes satisfy
 In this range, \(b\asymp aQ\), and
 \[
 \frac{\partial u_X}{\partial b}
-=\frac{\sqrt{bX}+\sqrt{ar/X}}{4b}
+=\frac{\sqrt X}{2\sqrt b}
 \asymp \frac{\sqrt{\Lambda}}b
 \asymp N^{1/10}a^{-1/2}.
 \]
