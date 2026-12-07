@@ -581,10 +581,8 @@ After the existing mode weights and \(\|G\|_1\) bound, the two contributions are
 derives
 \[
 F_0(y)=y^{-1},\qquad
-F_{k+1}=-\left(\frac{F_k}{ar/y^2\text{ derivative}}\right)'
-\]
-more cleanly written with phase derivative
-\(\phi'(y)=b-ar/y^2\), and proves that the endpoint symbols are rational
+F_{k+1}=-\left(\frac{F_k}{\phi'(y)}\right)',
+\qquad \phi'(y)=b-\frac{ar}{y^2}, and proves that the endpoint symbols are rational
 functions of \(bX^2-ar\) at every fixed order. The shifted polynomial
 recurrence \(Q_{k+1}=((3k+1)z+k+1)Q_k-2z(z-1)Q_k'\) controls all orders.
 Since \(X\) is integral, the endpoint phases are independent of \(b\), and
