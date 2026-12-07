@@ -1498,7 +1498,7 @@ For \(b\le B\), each integral is a finite sum of polynomial-exponential integral
 \[
 f_{xxyy}(x,y)=G(xy).
 \]
-Thus the positive-positive strip transform is reduced to the central-strip oscillatory integral plus two explicit one-dimensional transition edges. For \(L=s-4\) and \(h=N^{6/19+o(1)}\), (16.2) is negligible for slowly increasing \(s\).
+Thus the positive-positive strip transform is reduced to the central-strip oscillatory integral plus two explicit one-dimensional transition edges. The (x=1) edge is negligible for slowly increasing (s); the compressed (x=X) edge is retained through (B=N^{8/95+o(1)}) frequencies and has that candidate evaluation cost, conditional on certified polynomial-exponential evaluation.
 
 The other three sign combinations in the cosine product are handled by the same formula after changing signs in the phases; the derivative identities and edge supports are unchanged.
 
