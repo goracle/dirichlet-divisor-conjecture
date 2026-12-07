@@ -3951,3 +3951,232 @@ elsewhere in the full smoothing identity), rather than sum its continuous
 resonance pieces.
 
 Primary source: https://arxiv.org/abs/2601.01905
+
+
+## 36. CRT root aggregation after the progression B-process
+
+Section 34 gives one quadratic progression for each root
+\(r(r-1)\equiv0\pmod m\). There is more arithmetic structure in that root
+index: it is exactly a *unitary divisor split* of \(m\), and the stationary
+dual phases of the progression have an explicit CRT product formula.
+
+### 36.1 Replace the root residue by a coprime factor pair
+
+Fix \(m\ge2\), a root \(r\bmod m\), and a representative
+\(u=r+km\ge2m+1\). Define
+\[
+\alpha=\gcd(u,m)=\gcd(r,m),\qquad \beta=\frac m\alpha.
+\]
+Because \(m\mid u(u-1)\) and \(\gcd(u,u-1)=1\), each prime power
+\(p^e\Vert m\) divides exactly one of \(u,u-1\). Thus
+\[
+\alpha\beta=m,\qquad \gcd(\alpha,\beta)=1,
+\qquad
+u\equiv0\pmod\alpha,\quad u\equiv1\pmod\beta.
+\]
+Conversely every *unitary divisor* \(\alpha\parallel m\), meaning
+\(\alpha\mid m\) and \(\gcd(\alpha,m/\alpha)=1\), gives exactly one root
+\(r\bmod m\) through these two congruences. Hence the roots and unitary
+divisor splits are in bijection.
+
+Put
+\[
+U=\frac u\alpha,\qquad V=\frac{u-1}{\beta}.
+\]
+Then \(U,V\) are positive coprime integers, and
+\[
+\boxed{
+D_{m,r}(k)=UV,\qquad
+\frac cb=\frac VU
+=\frac{\alpha(u-1)}{\beta u},\qquad
+t_F^2=N\frac bc
+=\frac{N\beta u}{\alpha(u-1)}.
+}
+\tag{36.1}
+\]
+Here \(b=U,c=V\) are precisely the coprime mediant factors of §34.
+This is useful for the angular cutoff: its saddle parameter depends on the
+root split \(\alpha/\beta\), up to the explicit factor \(u/(u-1)\), rather
+than on an unrelated CRT residue. Since \(u\ge2m+1\),
+\[
+1<\frac u{u-1}\le1+\frac1{2m}.
+\]
+Thus for \(m>P_*=N^{1/5+o(1)}\), the slope and saddle ratio differ from
+their limiting split values by a relative \(O(N^{-1/5+o(1)})\).
+
+The progression can equivalently be written
+\[
+U=U_0+\beta k,\qquad V=V_0+\alpha k,
+\qquad \beta V_0=\alpha U_0-1.
+\]
+This displays its two coprime coordinates directly.
+
+### 36.2 Exact stationary transform in the progression variable
+
+Write
+\[
+z=2mk+2r-1,\qquad
+\lambda=2g\sqrt{Nm}.
+\]
+Then the point-kink phase is exactly
+\[
+\phi_{m,r,g}(k)
+=2g\sqrt{N D_{m,r}(k)}
+=\sqrt{\frac{g^2N}{m}}\sqrt{z^2-1},
+\]
+and
+\[
+\phi'(k)=\lambda\frac{z}{\sqrt{z^2-1}},
+\qquad
+\phi''(k)=-\frac{2m\lambda}{(z^2-1)^{3/2}}.
+\]
+For the Poisson integral with phase \(\phi(k)-hk\), a stationary point
+exists precisely when \(h>\lambda\). Set
+\[
+\Delta=h^2-\lambda^2=h^2-4g^2Nm.
+\]
+The saddle is
+\[
+z_h=\frac h{\sqrt\Delta},\qquad
+k_h=\frac1{2m}\left(\frac h{\sqrt\Delta}-(2r-1)\right),
+\qquad
+D_{m,r}(k_h)=\frac{g^2N}{\Delta}.
+\]
+The Legendre phase and curvature are exactly
+\[
+\boxed{
+\phi(k_h)-hk_h
+=\frac{(2r-1)h-\sqrt\Delta}{2m},
+\qquad
+|\phi''(k_h)|=\frac{\Delta^{3/2}}{2g^2N}.
+}
+\tag{36.2}
+\]
+
+The leading B-process amplitude of the original kink coefficient
+\[
+N^{3/4}g^{-5/2}D^{-5/4}
+\]
+therefore simplifies to
+\[
+\boxed{
+\frac{N^{3/4}g^{-5/2}D(k_h)^{-5/4}}
+{\sqrt{|\phi''(k_h)|}}
+=\sqrt2\,g^{-4}\sqrt\Delta.
+}
+\tag{36.3}
+\]
+The fixed global Bessel coefficient is not included in (36.3). The Gaussian
+eighth-phase cancels the original \(\mp1/8\) in the conjugate Bessel
+branches, as in §26. Formulae (36.2)--(36.3) are stationary-main-term
+identities; the Poisson endpoint, nonstationary integrals, and uniform
+stationary remainder must still be included in a full algorithm.
+
+### 36.3 The complete root sum is an explicit CRT product
+
+Define
+\[
+S_m(h)=
+\sum_{\substack{r\bmod m\\r(r-1)\equiv0\pmod m}}
+e\!\left(\frac{hr}{m}\right).
+\]
+Let \(p^e\Vert m\), and let
+\(\overline{m/p^e}\) denote the inverse of \(m/p^e\) modulo \(p^e\).
+The CRT idempotent for the choice \(r\equiv1\pmod{p^e}\) contributes
+\[
+e\!\left(\frac{h\,\overline{m/p^e}}{p^e}\right);
+\]
+the choice \(r\equiv0\pmod{p^e}\) contributes \(1\). Choices are independent
+over the prime powers. Therefore the exact factorization is
+\[
+\boxed{
+S_m(h)=
+\prod_{p^e\Vert m}
+\left(1+
+e\!\left(\frac{h\,\overline{m/p^e}}{p^e}\right)\right).
+}
+\tag{36.4}
+\]
+In particular,
+\[
+\sum_{r(r-1)\equiv0\ (m)}
+e\!\left(\frac{(2r-1)h}{2m}\right)
+=e\!\left(-\frac h{2m}\right)S_m(h).
+\]
+The expression on the left is real: roots pair under \(r\mapsto1-r\),
+which conjugates the corresponding summands. Thus, **when the stationary
+amplitude is independent of the root split**, the entire exponential-size
+root family can be aggregated using \(O(\omega(m))\) local factors rather
+than enumerating \(2^{\omega(m)}\) roots. For example, for \(m=12\) the
+roots are \(0,1,4,9\), and
+\[
+S_{12}(h)=
+\left(1+e(3h/4)\right)\left(1+e(h/3)\right).
+\]
+
+This is a genuine exact arithmetic compression of the *root sum*. It is not
+yet a compression of the complete high-side algorithm: the factor
+\(S_m(h)\) can itself have size \(2^{\omega(m)}\), and evaluating all
+relevant \(m,h\) pairs remains a separate problem.
+
+### 36.4 The near-square resonance condition is now explicit
+
+For a progression beginning at \(k_0=2\), except the single root \(r=0\)
+which begins at \(k_0=3\), the stationary frequency must satisfy
+\[
+\lambda<h<
+\lambda\frac{z_0}{\sqrt{z_0^2-1}},
+\qquad z_0=2mk_0+2r-1.
+\]
+Since \(z_0\gg m\), this gives
+\[
+\boxed{
+0<h-\lambda\ll\frac{g\sqrt N}{m^{3/2}},
+\qquad
+1\le\Delta=h^2-4g^2Nm\ll\frac{g^2N}{m}.
+}
+\tag{36.5}
+\]
+Thus the dual stationary modes are exactly near-square solutions
+\[
+h^2\equiv\Delta\pmod{4g^2N},
+\qquad
+1\le\Delta\ll\frac{g^2N}{m},
+\qquad m>P_*.
+\]
+There is at most one integer \(h\) per \(m\) once the interval in (36.5)
+has length below one.
+
+There is also a useful rigorous cutoff. Since \(\lambda^2\) is an integer,
+every integer \(h>\lambda\) satisfies
+\[
+h-\lambda\ge\frac1{2\lambda+1};
+\]
+if \(\lambda\) is itself an integer, the next admissible \(h\) is even
+farther away. Comparing this with the upper width in (36.5) shows that,
+for an absolute sufficiently large \(C\),
+\[
+\boxed{m>Cg^2N\quad\Longrightarrow\quad
+\text{there is no finite stationary Poisson frequency }h.}
+\tag{36.6}
+\]
+The remaining \(m>Cg^2N\) progression tails are nonstationary, but their
+aggregate endpoint-at-infinity contribution still needs a uniform bound.
+For \(P_*<m\le Cg^2N\), the unresolved arithmetic task is to count or
+evaluate the near-square pairs in (36.5) with the CRT weight (36.4).
+
+Finally, the exact angular multiplier in (36.1) depends on
+\(\alpha/\beta\). It is constant on safely interior saddle ranges but not
+near the lower \(t_F\asymp1\) transition or the root-half ratio transition
+near \(c/b=1\). Those edge families must be retained separately; replacing
+them by the unweighted product (36.4) without an edge estimate would be
+incorrect.
+
+**Net result.** We have an exact CRT product for the root sum and an exact
+near-square congruence for every dual stationary mode. This removes the
+\(2^{\omega(m)}\) root enumeration from the unweighted interior transform.
+It does **not** yet give an \(N^{4/15+o(1)}\) evaluator: the decisive remaining
+problem is a weighted count/evaluation of the near-square pairs
+\((m,h)\) in (36.5), plus the angular transition, nonstationary tails, and
+the dilation-\(g\) ledger.
+
