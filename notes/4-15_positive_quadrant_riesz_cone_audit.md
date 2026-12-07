@@ -1091,3 +1091,126 @@ The remaining assembly is now explicit:
 5. combine with the exact short divisor correction in (1.1), and charge the radial Bessel tail (7.1).
 
 The spatial partition is exact. The far-central exponent bounds are conditional on completing the finite endpoint-symbol ledger. The near-boundary count is exact, but evaluating each moving-saddle mode with certified precision still requires the incomplete-Fresnel routine. The strip Poisson formula also has one-dimensional boundary terms at \(y=1,X\); these must be included in the explicit edge ledger. The exact identification of \(\mathcal S_{\mathcal Q_X}\) with the repository's Sladkey residual, and the uniform radial Li-table theorem, remain open. Therefore the overall \(N^{6/19+o(1)}\) remains a conditional target, not a proved end-to-end algorithm.
+
+
+## 13. Exact identification of the spatial square with the Sladkey \(S_2+S_3\) region
+
+This is an exact finite-lattice identity, not a stationary-phase correspondence. It resolves the reflection/diagonal convention that was left open at the end of Section 12.
+
+Let
+\[
+m=\lfloor\sqrt N\rfloor,\qquad L=X-1,\qquad
+\mathfrak w_N(x,y)=N+1-xy,
+\]
+with \(1\le X\le m\). Define the root-half region
+\[
+\mathcal H_X=
+\{(x,y)\in\mathbb Z_{>0}^2:
+X\le x\le m,\ xy\le N\}.
+\]
+The Lean theorem
+\[
+\texttt{weightedS1\_add\_weightedS2\_add\_weightedS3\_eq\_sqrtHalfRegion}
+\]
+together with the exact initial-column identity identifies the complement of the initial columns:
+\[
+\boxed{
+S_2(N,X)+S_3(N,X)
+=\sum_{(x,y)\in\mathcal H_X}\mathfrak w_N(x,y).
+}
+\tag{13.1}
+\]
+Here \(S_2\) is the diagonal-line lower portion of each root-half column and \(S_3\) is the complementary interval above that line. The pointwise partition is exact, including the diagonal-line endpoint: \(S_2\) ends at \(y=\lfloor N/m\rfloor+m-x\), and \(S_3\) begins at the next integer \(y=\lfloor N/m\rfloor+m-x+1\).
+
+Now define the lower cross-rectangle and high square:
+\[
+\mathcal B_X=\{(x,y):X\le x\le m,\ 1\le y<X\},
+\]
+\[
+\mathcal D_X=\{(x,y):X\le x\le m,\ X\le y\le m\}.
+\]
+Because \(x,y\le m\) implies \(xy\le m^2\le N\), every point in these rectangles is admissible; there are no product cutoffs inside them. Removing \(\mathcal B_X\) from \(\mathcal H_X\) leaves exactly the part of the spatial high square with \(x\le m\):
+\[
+\mathcal H_X\setminus\mathcal B_X
+=\{(x,y):X\le x\le m,\ y\ge X,\ xy\le N\}.
+\]
+Every pair with \(x,y\ge X\) and \(xy\le N\) has at least one coordinate at most \(m\), since \((m+1)^2>N\). The two reflected root halves therefore cover the high square, with intersection exactly \(\mathcal D_X\). Thus
+\[
+\boxed{
+\sum_{\substack{x,y\ge X\\xy\le N}}\mathfrak w_N(x,y)
+=
+2\big(S_2(N,X)+S_3(N,X)-B_X(N)\big)-D_X(N),
+}
+\tag{13.2}
+\]
+where \(B_X,D_X\) are the weighted sums over \(\mathcal B_X,\mathcal D_X\).
+
+The cross-rectangle and high-square corrections are elementary. Put
+\[
+r=m-X+1,\qquad
+U=\sum_{x=X}^m x=\frac{m(m+1)-(X-1)X}{2},
+\qquad
+V=\sum_{y=1}^{X-1}y=\frac{X(X-1)}2.
+\]
+Then
+\[
+\boxed{
+B_X(N)=(X-1)r(N+1)-UV,
+\qquad
+D_X(N)=r^2(N+1)-U^2.
+}
+\tag{13.3}
+\]
+The low overlap square from (12.2) is
+\[
+O_X(N)=(X-1)^2(N+1)-V^2.
+\tag{13.4}
+\]
+
+Since the initial columns are the disjoint union of the low overlap square and one spatial strip,
+\[
+S_1(N,X)=O_X(N)+L_X(N),
+\]
+the full positive-lattice target has the exact spatial decomposition
+\[
+\boxed{
+R_1(N)=2S_1(N,X)-O_X(N)
++2(S_2(N,X)+S_3(N,X)-B_X(N))-D_X(N).
+}
+\tag{13.5}
+\]
+Equivalently,
+\[
+R_1(N)=2(S_1+S_2+S_3)
+-\big(O_X+2B_X+D_X\big).
+\]
+The parenthesized correction is exactly the root diagonal square:
+\[
+\boxed{
+O_X(N)+2B_X(N)+D_X(N)
+=m^2(N+1)-\left(\frac{m(m+1)}2\right)^2
+=\texttt{weightedDiagonalSquare}(N).
+}
+\tag{13.6}
+\]
+This agrees with the existing reflection formula
+\[
+\texttt{weightedEvaluate}=2\,\texttt{weightedHalfRegion}
+-\texttt{weightedDiagonalSquare}
+\]
+in WeightedTop.lean / WeightedTarget.lean.
+
+### Consequence for the analytic split
+
+The spatial square term in Section 12 is now exactly the already-existing Sladkey residual, with only the explicit rectangles \(B_X,D_X\) to correct. Both have closed forms (13.3). The initial-column term \(S_1\) splits into the overlap \(O_X\) and the two symmetric strips, again with \(O_X\) explicit.
+
+Therefore no extra unknown lattice region remains between the spatial partition and the repository's root-half decomposition. The combinatorial spatial interface is closed.
+
+What remains open is analytic and algorithmic:
+
+1. evaluate the two strip transforms with their endpoint/axis terms at the claimed cost;
+2. prove the uniform radial Bessel tail and finite restricted Li-table bit-cost;
+3. establish the all-order uniformity for \(s=s(N)\);
+4. combine the short divisor correction (1.1), the strip/square transform, and the existing low-side cost with a complete error ledger.
+
+The identity (13.5) is exact regardless of the proposed Fourier method. It should be formalized directly from the existing Lean theorem and the two rectangle formulas before being used in any complexity theorem.
