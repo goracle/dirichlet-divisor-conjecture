@@ -5163,3 +5163,87 @@ This audit illustrates the required standard for future entries:
 (ii) derive the Bessel coefficient from that weight before any exponent
 balance; and (iii) keep stationary-main-term identities separate from
 the full Poisson formula and its boundary/remainder terms.
+
+
+## 45. Falsification audit: the (b=n) endpoint in §41 is not negligible
+
+Section 41 correctly excludes the diagonal (b=n) from its *interior*
+stationary formula, but its endpoint is not an ordinary nonstationary
+remainder. It is a half-saddle boundary layer, and it is at exactly the
+scale of the square diagonal that the hyperbola identity separately adds.
+
+For (b=n), the second Poisson phase is
+[
+\phi_b(x)=-\frac{Nb}{x}-bx.
+]
+Its stationary point and curvature are
+[
+x_* =\sqrt N,qquad
+\phi_b(x_*)=-2b\sqrt N,qquad
+\phi_b''(x_*)=-\frac{2b}{\sqrt N}.
+]
+The cutoff in §41 is supported up to (A-1/2), where
+(A=\lfloor\sqrt{N-1}\rfloor). Uniformly in integral (N),
+[
+0<\sqrt N-(A-1/2)<2.
+]
+Thus the saddle is only (O(1)) beyond the cutoff edge.
+
+On the stationary support, (b^2\in[P_0,M_0]), so
+(b\le\sqrt{M_0}). The Gaussian width is
+[
+\sigma_b=|\phi_b''(x_*)|^{-1/2}
+\asymp N^{1/4}b^{-1/2}
+\ge N^{1/4}M_0^{-1/4}
+=N^{3/19+o(1)}
+\longrightarrow\infty
+]
+at (M_0=N^{7/19+o(1)}). The distance from the saddle to the cutoff
+is therefore (o(\sigma_b)). Provided the cutoff transition has bounded
+width and bounded derivatives as in §41, its leading contribution is
+the half-Gaussian saddle, not a power-saving nonstationary term.
+
+The full stationary amplitude of the cone integrand, including the
+external (2\sqrt2), is
+[
+2N^{3/4}b^{-5/2}
+W(b^2)e\!\left(-2b\sqrt N-\frac18\right).
+]
+The half-saddle leading term is consequently
+[
+oxed{
+N^{3/4}b^{-5/2}
+W(b^2)e\!\left(-2b\sqrt N-\frac18\right),
+}
+\tag{45.1}
+]
+which is exactly the size and phase of the explicit square-diagonal term
+(S_{\rm sq}) in §40.1, at (R=b^2).
+
+This observation does **not** yet determine whether (45.1) adds to,
+cancels against, or is already represented by the first-transform
+endpoint correction. The first B-process also has a stationary point at
+its lower boundary (m=d) when its dual frequency is (q=\sqrt N).
+The exact Poisson formula for the strict hyperbola range (m>d) has an
+endpoint correction there. The two endpoint conventions must be matched
+before one can add the explicit hyperbola diagonal or claim the full
+square coefficient has been recovered.
+
+**Required lemma.** Write the first Poisson transform with the actual
+half-line indicator (m>d), including its Euler/Poisson endpoint term,
+and write the second transform with the actual (a\le A) cutoff,
+including the (b=n) transition. Prove that their combined coefficient
+at each square (R=b^2) is exactly one copy of
+[
+N^{3/4}b^{-5/2}W(b^2)e\!\left(-2b\sqrt N-\frac18\right),
+]
+not zero copies or two copies. This is an (O(\sqrt{M_0}))-term
+boundary family, so even direct evaluation costs only
+(N^{7/38+o(1)}) operations; the main issue is correct normalization
+and avoiding double counting, not its raw count.
+
+Until this lemma is supplied, §41 should be read as an interior
+stationary self-duality calculation only. Its claim that adding the
+original hyperbola square diagonal restores the full (	au(R))
+coefficient is conditional on this boundary match. This is a genuine
+gap in the stationary ledger, not a proof that the formula is false.
