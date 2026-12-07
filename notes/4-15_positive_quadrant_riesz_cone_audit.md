@@ -7071,3 +7071,18 @@ Still open:
 
 1. `hdecomp`, the generic-weight **top-level decomposition** \(\mathrm{cumSum}\,f\,r=\text{rootPiece}+\sum_{\text{roots}}\mathcal W_F(N)\). The repository proves it only for \(n+1-xy\) (`WeightedTopRunBridge*`); `Paired/GenericTopNode.lean` supplies the node-level ingredient.
 2. The identification of the cut residual \(\sum_{\text{cut}}\mathcal W_F(N)\) with the truncated positive-quadrant transform (central wedge, axes, moving boundaries). This is the actual content of §56.4 and has no Lean counterpart.
+
+## 59. Generic-weight top-level decomposition (`hdecomp`) — item 1 of §58
+
+*Build status: **written but not yet built** — confirm on a green `lake build` before relying on it.*
+
+New modules `Paired/GenericTopRun.lean`, `Paired/GenericTopDecomp.lean` and `HigherSplineTopDecomp.lean` formalize, for an arbitrary weight \(W:\mathbb Z\to R\) (\(R\) an additive commutative group), the top-level decomposition that §58 listed as open item 1.
+
+- `genTopStrips`, `topNode`, `genOldCol`, `S3G_eq_oldCols`: the two polygon strips as plain nested sums of \(W(xy)\) (no moment machinery), the emitted Farey node, and the old-column form of the residual \(S_3\).
+- `genTopNodeStep_of_sqrt`, `genTopNodeStep_of_sqrt_zeroHeight`, `genTopStep_of_defaultCutoff`: the one-step identity \(\text{strips}+\mathcal W_W(N)+S_3^{\rm new}=S_3^{\rm old}\), generic-weight copies of `weightedTopNodeStep_eq_of_sqrt{,_zeroHeight}` with the SR evaluator replaced by the exact node sum. The zero-height case needs no band computation: the node is empty and the old suffix columns lie above the hyperbola.
+- `genTopLoop`, `genTopLoop_exact`: the loop (terminal tail plus emitted node list) satisfies `loop.1 + ∑ nodeWeightSum = S3G` from the default cube-root cutoff, for any fuel.
+- `cumSum_eq_half_add_half_sub_square`: \(\mathrm{cumSum}=H+H-Q\) (half hyperbola, root square). `half_eq_S1_S2_S3`: \(H=S_1+S_2+S_3\).
+- `genTop_cumSum_decomp`, `genTop_hdecomp`: \(\mathrm{cumSum}=\text{rootPiece}+\sum_{\text{roots}}\mathcal W_F+\sum_{\text{roots}}\mathcal W_F\); the node list is traversed once per mirror half, so the `hdecomp` input of `trunc_split_exact` holds for `roots ++ roots`.
+- `spline_hdecomp_of_loop`, `spline_trunc_split_exact_of_loop`: specialization to `splineWeight s h T`; only the `TruncCert` hypotheses remain.
+
+Still open: §58 item 2 (identifying the cut residual with the truncated positive-quadrant transform, §56.4) and the uniform radial estimate (7.1). Nothing here is a global cancellation claim.
