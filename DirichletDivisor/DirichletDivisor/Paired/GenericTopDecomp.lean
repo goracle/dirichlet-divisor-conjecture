@@ -102,8 +102,9 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
   have hInter : A ∩ B = Finset.Icc 1 s ×ˢ Finset.Icc 1 s := by
     ext p
     change ((p ∈ P ∧ p.1 ≤ s) ∧ (p ∈ P ∧ p.2 ≤ s)) ↔
-      ((1 ≤ p.1 ∧ p.1 ≤ s) ∧ (1 ≤ p.2 ∧ p.2 ≤ s))
+      p ∈ Finset.Icc 1 s ×ˢ Finset.Icc 1 s
     rw [hPmem p, hPmem p]
+    simp only [Finset.mem_product, Finset.mem_Icc]
     constructor
     · rintro ⟨⟨hpP, hp1s⟩, ⟨_, hp2s⟩⟩
       exact ⟨⟨hpP.1.1.1, hp1s⟩, ⟨hpP.1.2.1, hp2s⟩⟩
@@ -134,8 +135,9 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
     have hA : A = ((Finset.Icc 1 s) ×ˢ (Finset.Icc 1 n)).filter (fun p => p.1 * p.2 ≤ n) := by
       ext p
       change (p ∈ P ∧ p.1 ≤ s) ↔
-        (((1 ≤ p.1 ∧ p.1 ≤ s) ∧ (1 ≤ p.2 ∧ p.2 ≤ n)) ∧ p.1 * p.2 ≤ n)
+        (p ∈ Finset.Icc 1 s ×ˢ Finset.Icc 1 n) ∧ p.1 * p.2 ≤ n
       rw [hPmem p]
+      simp only [Finset.mem_product, Finset.mem_Icc]
       constructor
       · rintro ⟨⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp1s⟩
         exact ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
