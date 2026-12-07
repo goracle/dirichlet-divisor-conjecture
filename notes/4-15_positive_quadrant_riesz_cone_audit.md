@@ -2130,3 +2130,279 @@ The two regimes overlap at \(\eta^2=C_0\log N\). In the first regime, (22.1) use
 Therefore the incomplete-Fresnel multiplier in the moving-saddle band has a certified polylogarithmic evaluator on the full polynomial range of its argument. Combined with the mode count \(N^{16/95+o(1)}\) in the conservative rounded central band (or \(N^{8/95+o(1)}\) for the exact moving interval), this removes the special-function cost as a power-of-\(N\) obstruction.
 
 This section only certifies the Fresnel profile itself. It does not certify the error term in the incomplete stationary-phase approximation that replaces the original finite angular integral by this profile; that uniform saddle-expansion remainder still has to be summed over the transition modes.
+
+
+## 23. Uniform endpoint stationary phase from an exact quadratic coordinate
+
+The transition integral in §§12 and 15 admits an exact Morse coordinate. This removes the need to invoke an unspecified uniform stationary-phase theorem.
+
+For
+\[
+I_{a,b}(r)=\int_1^X e\!\left(\frac{ar}{y}+by\right)\frac{dy}{y},
+\qquad e(t)=e^{2\pi it},
+\]
+put
+\[
+\Lambda=\sqrt{abr},\qquad
+u=\sqrt{by}-\sqrt{\frac{ar}{y}}.
+\]
+Then
+\[
+u^2=\frac{ar}{y}+by-2\sqrt{abr},
+\qquad
+\frac{du}{d\log y}
+=\frac12\left(\sqrt{by}+\sqrt{\frac{ar}{y}}\right)
+=\frac12\sqrt{4\Lambda+u^2}.
+\]
+Consequently
+\[
+\boxed{
+I_{a,b}(r)=
+e(2\Lambda)
+\int_{u_1(r)}^{u_X(r)}
+\frac{2e(u^2)}{\sqrt{4\Lambda+u^2}}\,du,
+}
+\tag{23.1}
+\]
+where the endpoints are the particularly simple algebraic expressions
+\[
+\boxed{
+u_1(r)=\sqrt b-\sqrt{ar},\qquad
+u_X(r)=\sqrt{bX}-\sqrt{\frac{ar}{X}}.
+}
+\tag{23.2}
+\]
+This is an exact identity for every \(a,b,r>0\). In particular, the Fresnel profile is not guessed: it is the leading term in the exact transformed amplitude.
+
+### 23.1 Uniform scale in the endpoint band
+
+Let
+\[
+Q=\frac{N}{X^2}\asymp N^{1/5},\qquad
+M=N^{7/19+o(1)},\qquad
+ab\le M.
+\]
+Every mode for which \(u_X(r)\) is \(O(N^{1/10})\) for some
+\(r\in[T,T+sh]\) has
+\[
+b\asymp aQ,\qquad
+a\le A_*:=\sqrt{M/Q}=N^{8/95+o(1)}.
+\]
+Uniformly on such modes,
+\[
+\boxed{
+\Lambda=\sqrt{abr}\asymp aN^{3/5}\ge N^{3/5}.
+}
+\tag{23.3}
+\]
+Also
+\[
+u_1(r)=\sqrt b-\sqrt{ar}
+=-\sqrt{ar}\,(1+o(1)),
+\]
+so \(|u_1(r)|\gg N^{1/2}\), far beyond the local saddle scale.
+
+Choose the canonical cutoff
+\[
+R=N^{1/10}.
+\]
+For the endpoint band \(|u_X(r)|\le 3R\),
+\[
+\frac{(3R)^2}{4\Lambda}\ll N^{-2/5}.
+\tag{23.4}
+\]
+Thus the exact amplitude in (23.1) has the uniform binomial expansion
+\[
+\boxed{
+\frac{2}{\sqrt{4\Lambda+u^2}}
+=
+\Lambda^{-1/2}
+\sum_{j=0}^{J-1}
+\binom{-1/2}{j}\left(\frac{u^2}{4\Lambda}\right)^j
++\mathcal R_J(u,\Lambda),
+}
+\tag{23.5}
+\]
+with
+\[
+|\mathcal R_J(u,\Lambda)|
+\le C_J\Lambda^{-1/2}
+\left(\frac{u^2}{\Lambda}\right)^J
+\quad(|u|\le3R).
+\]
+Integrating over an interval of length \(O(R)\), the local angular-integral error is
+\[
+\boxed{
+E_{\rm local}
+\ll C_J\Lambda^{-1/2}R
+\left(\frac{R^2}{\Lambda}\right)^J
+\ll C_JN^{-1/5-2J/5}a^{-J-1/2}.
+}
+\tag{23.6}
+\]
+For any fixed target power \(N^{-B}\), a fixed \(J=J(B)\) makes the *weighted sum* of these errors negligible. Indeed,
+\[
+\sum_{a\le A_*}\sum_{b\asymp aQ}\frac1{a^2b^2}
+\ll Q^{-2}\sum_{a\ge1}a^{-4}
+\ll N^{-2/5},
+\]
+and
+\[
+\|G\|_1\ll C_sN^2h^{-2}
+=N^{26/19+o(1)}.
+\]
+The total local-amplitude error in the mixed-derivative sum is therefore
+\[
+\ll C_{s,J}N^{26/19-2/5-1/5-2J/5+o(1)}
+=N^{\,73/95-2J/5+o(1)},
+\]
+which is \(O(N^{-B})\) once \(J\) is chosen sufficiently large in terms of \(B\).
+
+### 23.2 The tails outside the local Fresnel window
+
+Write
+\[
+w_\Lambda(u)=\frac{2}{\sqrt{4\Lambda+u^2}},
+\qquad E(u)=e(u^2),\qquad E'(u)=4\pi i uE(u).
+\]
+On either tail \(|u|\ge R\), define
+\[
+w_{\Lambda,0}=w_\Lambda,\qquad
+w_{\Lambda,k+1}
+=-\left(\frac{w_{\Lambda,k}}{4\pi i u}\right)'.
+\]
+Repeated integration by parts gives the exact finite identity
+\[
+\boxed{
+\int_\alpha^\beta w_\Lambda(u)E(u)\,du
+=
+\sum_{k=0}^{K-1}
+\left[
+\frac{w_{\Lambda,k}(u)}{4\pi i u}E(u)
+\right]_\alpha^\beta
++\int_\alpha^\beta w_{\Lambda,K}(u)E(u)\,du.
+}
+\tag{23.7}
+\]
+For \(|u|\ge R\), direct differentiation of
+\(w_\Lambda=2(4\Lambda+u^2)^{-1/2}\) gives
+\[
+|w_{\Lambda,k}(u)|
+\le C_K\Lambda^{-1/2}|u|^{-2k}.
+\]
+Hence the final tail is bounded by
+\[
+\boxed{
+\left|\int_\alpha^\beta w_{\Lambda,K}(u)E(u)\,du\right|
+\ll_K \Lambda^{-1/2}R^{1-2K}.
+}
+\tag{23.8}
+\]
+The boundary terms at \(u=u_1,u_X,\pm R\) are explicit algebraic multiples of
+\[
+e(2\Lambda+u_1^2)=e(ar+b)=e(ar),
+\qquad
+e(2\Lambda+u_X^2)=e(ar/X+bX),
+\qquad
+e(2\Lambda+R^2).
+\]
+The \(u_1\) row is the already-isolated \(y=1\) edge; the \(u_X\) row is the square-boundary endpoint ledger from §§9, 15, and 20; the artificial \(\pm R\) terms cancel against the corresponding local-interval endpoint terms, up to the controlled amplitude-expansion error (23.6).
+
+After multiplication by \(\|G\|_1\) and the \(a^{-2}b^{-2}\) weights, (23.8) contributes at most
+\[
+N^{26/19-2/5-3/10+(1-2K)/10+o(1)}
+=N^{\,73/95-K/5+o(1)}.
+\]
+Thus \(K=K(B)\) fixed makes the summed tail \(O(N^{-B})\). This gives a uniform remainder estimate, not just a formal Fresnel replacement.
+
+### 23.3 The exact number of modes requiring the local Fresnel profile
+
+The local profile is needed only for pairs satisfying
+\[
+\min_{T\le r\le T+sh}|u_X(r)|\le 2R.
+\tag{23.9}
+\]
+In this range, \(b\asymp aQ\), and
+\[
+\frac{\partial u_X}{\partial b}
+=\frac{\sqrt{bX}+\sqrt{ar/X}}{4b}
+\asymp \frac{\sqrt{\Lambda}}b
+\asymp N^{1/10}a^{-1/2}.
+\]
+The variation of \(u_X\) over the product window is
+\[
+|u_X(T+sh)-u_X(T)|
+\ll \sqrt a\,N^{-0.384+o(1)}=o(1)
+\]
+uniformly for \(a\le A_*\). Thus the union over \(r\) in (23.9) has \(b\)-width
+\[
+\Delta b\ll 1+R\,a^{1/2}N^{-1/10}
+\ll 1+\sqrt a.
+\]
+Summing over \(a\le A_*\) gives
+\[
+\boxed{
+\#\mathcal E_{\rm Fresnel}
+\ll \sum_{a\le A_*}(1+\sqrt a)
+\ll A_*^{3/2}
+=N^{12/95+o(1)}.
+}
+\tag{23.10}
+\]
+This sharpens the earlier conservative \(N^{16/95+o(1)}\) rounded-band count in §12.2. The exact moving-saddle crossing set itself is even smaller: because its \(b\)-interval has width \(a sh/X^2<1\), it has \(O(A_*)=N^{8/95+o(1)}\) modes. The \(N^{12/95}\) count includes the full canonical \(O(R)\) Fresnel neighborhood on both sides of the moving endpoint.
+
+### 23.4 Evaluating the radial integral for each Fresnel mode
+
+For \(0\le j<J\), define the finite Fresnel moments
+\[
+F_j(\eta;R)=\int_{-R}^{\eta}u^{2j}e(u^2)\,du,
+\qquad |\eta|\le3R.
+\]
+Integration by parts gives the recurrence
+\[
+F_j(\eta;R)
+=
+\left[\frac{u^{2j-1}e(u^2)}{4\pi i}\right]_{-R}^{\eta}
+-\frac{2j-1}{4\pi i}F_{j-1}(\eta;R),
+\quad j\ge1,
+\tag{23.11}
+\]
+so every moment is a finite combination of the certified incomplete Fresnel function in §22 and explicit endpoint terms.
+
+The remaining radial factor is
+\[
+e(2\Lambda(r))\Lambda(r)^{-j-1/2}F_j(u_X(r);R).
+\]
+On \(r=T+O(sh)\), the following bounds hold uniformly for the Fresnel band:
+\[
+\Lambda(r)\asymp aN^{3/5},\qquad
+\Delta u_X\ll \sqrt a\,N^{-0.384+o(1)},
+\]
+\[
+\Delta\big(2\Lambda(r)\big)_{\rm quadratic}
+\ll aN^{-0.768+o(1)}
+\le N^{-0.684+o(1)}.
+\]
+Keep the linear phase
+\[
+e\!\left(2\Lambda(T)+\Lambda'(T)(r-T)\right)
+\]
+exact and Taylor-expand only the quadratic phase defect, the algebraic amplitude, and \(F_j(u_X(r);R)\). Since the endpoint-profile variation is \(N^{-0.342+o(1)}\) and \(F_j^{(k)}(\eta)\) is bounded by \(C_{j,k}(1+R)^{2j+k}\) on the real interval, a fixed Taylor order depending on \(B,J\) makes the radial approximation error \(O(N^{-B})\) after the same \(\|G\|_1\) and Poisson-weight summation.
+
+After Taylor expansion, \(G(r)\) and all remaining amplitudes are piecewise polynomials on the \(s\) spline intervals, multiplied by one linear exponential. Their integrals are evaluated by the polynomial-exponential recurrence in §5.1. The per-mode cost is \(\operatorname{poly}(s,\log N)\), so (23.10) gives
+\[
+\boxed{
+T_{\rm Fresnel\ band}=N^{12/95+o(1)}.
+}
+\tag{23.12}
+\]
+
+### 23.5 Uniformity and scope
+
+For the complementary modes, \(|u_X|\ge2R\) uniformly throughout the product window. If the saddle is outside the strip, apply the nonstationary recurrence of §15; if it is inside, use the complete-saddle Bessel/Li bulk and apply the same tail recurrence only to the separated endpoint tail. In both cases the endpoint small parameter is
+\[
+\frac{P}{D^2}\ll |u_X|^{-2}\ll R^{-2}=N^{-1/5},
+\]
+so a fixed number \(K=K(B)\) of endpoint integrations suffices. The rational endpoint sums are exactly those in §20, and their special-function evaluations are covered by §21.
+
+Thus the *uniform incomplete-stationary-phase remainder* is now reduced to explicit local-amplitude and nonstationary-tail bounds, with a special-mode count \(N^{12/95+o(1)}\). The remaining global bottlenecks are the full Bessel-symbol remainder and the finite restricted Li-table bit-cost; no end-to-end \(4/15\) or \(1/5\) theorem is claimed here.
