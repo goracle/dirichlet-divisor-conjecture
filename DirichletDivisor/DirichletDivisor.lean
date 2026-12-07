@@ -319,3 +319,4 @@ import DirichletDivisor.HigherSplineTransition
 import DirichletDivisor.HigherSplineBands
 import DirichletDivisor.HigherSplineDisplacement
 import DirichletDivisor.HigherSplineFaulhaber
+import DirichletDivisor.HigherSplineBernoulli
