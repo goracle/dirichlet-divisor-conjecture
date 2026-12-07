@@ -14,11 +14,12 @@ The following reductions are now explicit in this note:
 4. the central-strip endpoint, axis, and boundary-row formulas;
 5. the exact quadratic coordinate for the incomplete angular integral, with a fixed-order local-amplitude expansion and nonstationary tail recurrence;
 6. fixed-order DLMF Bessel-symbol expansion with an absolutely summable full remainder;
-7. finite endpoint denominator sums expressed in digamma/Hurwitz-zeta values, with polylogarithmic certified evaluators.
+7. finite endpoint denominator sums expressed in digamma/Hurwitz-zeta values, with polylogarithmic certified evaluators;
+8. the exact self-dual return of the Li point-kink tail to the Lean partial initial-column Riesz primitive.
 
-The main remaining global obstruction is the point-kink bulk of the restricted Li/Voronoi sum. The finite restricted Li table is only an evaluator for a truncated range: its absolute tail at the natural short cutoff is much too large. A separate oscillatory tail transformation is required. The table's own construction, query cost, and bit-complexity also need a proof rather than a heuristic table-size count. The final combined smoothing/transition/low-side error ledger remains conditional.
+The remaining global obstruction is the complementary restricted reciprocal cone and a genuinely faster evaluator for the partial Riesz primitive it returns. The proposed \(X^{6/7}\) finite Li table is not yet justified by Hiary alone: §27 shows that the direct Hiary cubic theorem's raw-coefficient condition forces shorter blocks. A custom restricted-query table may still improve this, but its interpolation grid, modulo-one wrapping, preprocessing, and query costs must be proved. The final combined smoothing/transition/low-side error ledger remains conditional.
 
-Thus \(6/19+o(1)\) remains a conditional high-side balance, not an established algorithm for the first Riesz mean.
+Thus \(6/19+o(1)\) is an architecture balance, not an established algorithm for the first Riesz mean.
 ---
 
 ## 1. Exact finite-difference ramp
@@ -2636,7 +2637,7 @@ then gives
 }
 \tag{25.4}
 \]
-up to the fixed global normalization of the chosen Bessel branch. This is exactly the same reciprocal-Bernoulli sum that occurs in the initial-strip formula (1.2)–(1.3), now with cutoff \(K_0\). The high-product point-kink tail has returned the initial-strip obstruction rather than eliminating it.
+up to the fixed global normalization of the chosen Bessel branch. This is exactly the same reciprocal-Bernoulli sum that occurs in the initial-strip formula (1.2)–(1.3), now with cutoff \(K_0\). Section 26 fixes the global coefficient: after pairing conjugates, the returned block is exactly \(-\tfrac12\sum_{k\le cK_0}kB_2(\{N/k\})\), whose position-side form is an elementary term plus \(\operatorname{weightedS1}(N-1,\lfloor cK_0\rfloor+1)\). The high-product point-kink tail has returned the initial-strip obstruction rather than eliminating it.
 
 ### 25.1 The \(6/19\) balance is forced inside this two-stage architecture
 
