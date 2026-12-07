@@ -212,21 +212,28 @@ The product of cosines is half the sum of the matching-sign and opposite-sign co
 B^{\rm all}_{a,b}
 =\int_T^{T+sh}G(r)
 \left[
-K_0(4\pi\sqrt{abr})
--\frac{\pi}{2}Y_0(4\pi\sqrt{abr})
+\frac12K_0(4\pi\sqrt{abr})
+-\frac{\pi}{4}Y_0(4\pi\sqrt{abr})
 \right]\,dr.
 }
 \tag{3.1}
 \]
-The constants follow from
+Indeed,
 \[
-\int_{-\infty}^{\infty}
-\cos(z\cosh u)\,du=-\pi Y_0(z),
-\qquad
-\int_{-\infty}^{\infty}
-\cos(z\sinh u)\,du=2K_0(z).
+\cos(2\pi ax)\cos(2\pi by)
+=\frac12\{\cos(2\pi(ax+by))+\cos(2\pi(ax-by))\},
 \]
-The Jacobian and cosine-product factors combine to give (3.1).
+and the product/ratio substitution has Jacobian \(dx\,dy=\tfrac12\,dr\,dv\), where
+\[
+x=\sqrt r\,e^{v/2},\qquad y=\sqrt r\,e^{-v/2}.
+\]
+After recentering \(v\) at \(\log(b/a)\), the matching-sign phase becomes \(z\cosh w\), while the opposite-sign phase becomes \(z\sinh w\), with \(z=4\pi\sqrt{abr}\). The Abel integral identities are
+\[
+\int_{-\infty}^{\infty}\cos(z\cosh w)\,dw=-\pi Y_0(z),
+\qquad
+\int_{-\infty}^{\infty}\cos(z\sinh w)\,dw=2K_0(z).
+\]
+Multiplication by the combined factor \(1/4\) gives (3.1).
 
 ### 3.1 Error from replacing \(x,y\ge1\) by \(x,y>0\)
 
