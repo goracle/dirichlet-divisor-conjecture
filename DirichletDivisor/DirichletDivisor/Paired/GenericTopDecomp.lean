@@ -101,13 +101,12 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
     fun p a b => le_trans (Nat.mul_le_mul a b) hss
   have hInter : A ∩ B = Finset.Icc 1 s ×ˢ Finset.Icc 1 s := by
     ext p
-    simp only [A, B, Finset.mem_inter, Finset.mem_filter, Finset.mem_product,
-      Finset.mem_Icc]
+    change ((p ∈ P ∧ p.1 ≤ s) ∧ (p ∈ P ∧ p.2 ≤ s)) ↔
+      ((1 ≤ p.1 ∧ p.1 ≤ s) ∧ (1 ≤ p.2 ∧ p.2 ≤ s))
     rw [hPmem p, hPmem p]
     constructor
-    · rintro ⟨⟨⟨⟨hp1lo, _hp1n⟩, ⟨hp2lo, _hp2n⟩⟩, _hprod⟩, hp1s⟩,
-        ⟨_, hp2s⟩⟩
-      exact ⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2s⟩⟩
+    · rintro ⟨⟨hpP, hp1s⟩, ⟨_, hp2s⟩⟩
+      exact ⟨⟨hpP.1.1.1, hp1s⟩, ⟨hpP.1.2.1, hp2s⟩⟩
     · rintro ⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2s⟩⟩
       have hp1n : p.1 ≤ n := hp1s.trans hsn
       have hp2n : p.2 ≤ n := hp2s.trans hsn
@@ -134,10 +133,11 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
   have hSumA : ∑ p ∈ A, f p = genHalf W n := by
     have hA : A = ((Finset.Icc 1 s) ×ˢ (Finset.Icc 1 n)).filter (fun p => p.1 * p.2 ≤ n) := by
       ext p
-      simp only [A, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+      change (p ∈ P ∧ p.1 ≤ s) ↔
+        (((1 ≤ p.1 ∧ p.1 ≤ s) ∧ (1 ≤ p.2 ∧ p.2 ≤ n)) ∧ p.1 * p.2 ≤ n)
       rw [hPmem p]
       constructor
-      · rintro ⟨⟨⟨hp1lo, _hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp1s⟩
+      · rintro ⟨⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp1s⟩
         exact ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
       · rintro ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
         have hp1n : p.1 ≤ n := hp1s.trans hsn
