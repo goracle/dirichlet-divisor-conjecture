@@ -2803,3 +2803,84 @@ R(\bar x)=S_{\rm smooth}+\mathcal C,
 so any cancellation must be exhibited between (26.6) and an independently derived term in \(S_{\rm smooth}\) or in the finite-cone edge/axis ledger, with matching cutoff \(A\), not inferred from both containing \(B_2\).
 
 At present, the established formulas show that the high-kink tail returns the same partial Riesz computation with the same sign as its Bernoulli representation. No opposite copy with matching finite cutoff has been identified. The correct conclusion is therefore *self-reproduction, not cancellation*. A useful next test is to derive the corresponding algebraic Bernoulli term in the smooth Voronoï component with the same cutoff and compare it before any further B-process.
+
+
+## 27. Compatibility audit: the \(X^{6/7}\) table is not justified by Hiary's cubic theorem alone
+
+The finite-shell estimate in proof-ledger §10.27 uses the fourth Taylor coefficient
+\[
+|\alpha_4|
+\ll \sqrt N\,X^{-3/2}q_0^{-2}K^4
+\]
+to control the error of replacing the square-root phase by a cubic polynomial on a block of length \(K\). This is a valid quartic-remainder check. It is **not** by itself a fast evaluator for the resulting cubic exponential sum.
+
+The relevant Hiary theorem is Theorem 2.2 of *Fast methods to compute the Riemann zeta function*, arXiv:0711.5005, [HTML text, §2](https://arxiv.org/abs/0711.5005). In its notation
+\[
+H(K,j;a,b,c)=K^{-j}\sum_{t=0}^{K}t^j
+e(at+bt^2+ct^3),
+\]
+and the hypothesis is
+\[
+0\le c\le K^{\mu-3},\qquad \mu\le1.
+\]
+The least restrictive allowed case is \(\mu=1\), so the raw cubic coefficient must satisfy
+\[
+\boxed{|c|\le K^{-2}.}
+\tag{27.1}
+\]
+The precomputation is \(K^{4\mu}\) up to polylogarithms, and a query is polylogarithmic only *after* that precomputation. Hiary explicitly notes that the cubic-coefficient restriction is essential to the first phase of the algorithm; see the theorem statement and discussion at arXiv:0711.5005, lines 136–140 and 302–313.
+
+For the actual Li row block
+\[
+\phi(t)=2\sqrt{Na(B+Kt)},
+\qquad aB\asymp X,\quad B\ge q_0a,
+\]
+the cubic Taylor coefficient is
+\[
+\beta_3=\frac{K^3}{8B^2}\sqrt{\frac{Na}{B}}
+\ll \frac{\sqrt N}{q_0^{3/2}X}\,K^3.
+\tag{27.2}
+\]
+Thus direct invocation of Hiary requires
+\[
+\frac{\sqrt N}{q_0^{3/2}X}K^3\le K^{-2},
+\qquad\text{i.e.}\qquad
+\boxed{
+K\le
+\left(\frac{Xq_0^{3/2}}{\sqrt N}\right)^{1/5}.
+}
+\tag{27.3}
+\]
+
+At the proposed top cutoff
+\[
+q_0=N^{1/5+o(1)},\qquad X=M=N^{7/19+o(1)},
+\]
+this gives
+\[
+K\le N^{16/475+o(1)},
+\qquad
+\frac XK\ge N^{159/475+o(1)}.
+\tag{27.4}
+\]
+At the critical shell \(X=N^{1/3}\), it gives
+\[
+K\le N^{2/75+o(1)},\qquad
+\frac XK\ge N^{23/75+o(1)}.
+\tag{27.5}
+\]
+These query counts are larger than \(N^{6/19}\) at the top scale and larger than \(N^{4/15}\) at the critical shell. Therefore the claimed \(O(X^{6/7+o(1)})\) finite restricted evaluator in proof-ledger §10.27 is **not yet derived from Hiary Theorem 2.2**.
+
+The distinction is important:
+
+- The bound on \(\alpha_4\) certifies the cubic Taylor approximation.
+- The bound on \(\beta_3\) determines whether the resulting cubic sum can be answered by Hiary's precomputed evaluator.
+- One cannot use the first inequality as a substitute for the second.
+
+A specialized precomputation exploiting the restricted query family may still do better. The actual coefficients obey
+\[
+\beta_3=\frac{2\beta_2^2}{\beta_1},
+\]
+so queries lie on a two-dimensional algebraic surface in the three-dimensional coefficient space. But this is not yet a complexity saving: \(\beta_1,\beta_2,\beta_3\) wrap modulo one, and the surface can wind through many interpolation cells. A valid improvement must count the occupied cells at the anisotropic resolutions \(K^{-1},K^{-2},K^{-3}\), include all higher Taylor coefficients/derivatives, and prove a query algorithm on that restricted grid.
+
+**Status correction:** the \(X^{6/7+o(1)}\) table should be treated as a conjectural custom-table target, not as an established consequence of Hiary. A direct Hiary implementation obeys (27.3) and does not break the \(6/19\) architecture barrier. This makes the restricted Li-table precomputation/query construction an even more concrete open problem.
