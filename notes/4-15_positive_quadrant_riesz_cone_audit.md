@@ -6382,3 +6382,293 @@ kernel \(e(q_{11}uv/(LK))\) *without* tabulating all \(LK\) linear
 frequencies for each of \(LK\) mixed keys. This is a genuinely
 different algorithmic primitive (for example, a structured partial
 Fourier transform), not a routine tensor product of Li's construction.
+
+
+## 53. The second and higher discrete Riesz means: exact lift, but no automatic exponent gain
+
+The incorrect endpoint argument in §43 is withdrawn in §44. The
+correct higher Riesz family is the *binomial* family
+\[
+S_k(N)=\sum_{n\le N}\binom{N-n}{k}d(n),
+\qquad S_0(N)=D(N).
+\]
+It has the exact forward-difference relation
+\[
+S_k(N+1)-S_k(N)=S_{k-1}(N).
+\tag{53.1}
+\]
+Since \(S_1(N+1)=R_1(N)\), iteration gives
+\[
+\boxed{
+R_1(N)=\Delta^{k-1}S_k(N+1),
+\qquad
+\Delta F(N)=F(N+1)-F(N).
+}
+\tag{53.2}
+\]
+In particular, the *next* Riesz mean already gives the especially
+simple identity
+\[
+\boxed{
+R_1(N)=S_2(N+2)-S_2(N+1).
+}
+\tag{53.3}
+\]
+No separate \(D(N)\) computation is required.
+
+### 53.1 Exact compact correction for the second Riesz mean
+
+The positive bump in proof-ledger §7.1 works exceptionally well for
+\(R_1\) because its kernel is affine below the transition. For a
+quadratic kernel, ordinary averaging leaves a variance term extending
+over every \(n\) below the window. This can be fixed with a *signed
+moment-corrected Gevrey bump*.
+
+Let \(\rho\) be the even normalized Gevrey-2 bump already used in
+§7.1, and write
+\[
+\mu_2=\int u^2\rho(u)\,du,\qquad
+\mu_4=\int u^4\rho(u)\,du.
+\]
+Define
+\[
+\boxed{
+\eta_2(u)=
+\rho(u)-\frac{\mu_2}{2}\rho''(u)
++\frac{6\mu_2^2-\mu_4}{24}\rho^{(4)}(u).
+}
+\tag{53.4}
+\]
+Integration by parts gives
+\[
+\int\eta_2=1,\qquad
+\int u^j\eta_2(u)\,du=0\quad(1\le j\le4).
+\tag{53.5}
+\]
+It is compactly supported and Gevrey-2, but it is signed. Its Fourier
+transform is
+\[
+\boxed{
+\widehat{\eta_2}(\xi)=
+\left[
+1+\frac{\mu_2}{2}(2\pi\xi)^2
++\frac{6\mu_2^2-\mu_4}{24}(2\pi\xi)^4
+\right]\widehat\rho(\xi),
+}
+\tag{53.6}
+\]
+so it retains the same stretched-exponential decay, up to a fixed
+polynomial factor.
+
+For real \(x\), use the continuous interpolation
+\[
+G_2(x,n)=\frac12\left((x-n)_+^2-(x-n)_+\right).
+\]
+At integral \(N\),
+\[
+\sum_n d(n)G_2(N,n)=S_2(N),
+\]
+because \(G_2(N,n)=\binom{N-n}{2}\) for \(n\le N\).
+
+Put \(s=\sqrt N\), \(x(u)=(s+Lu)^2\), and
+\(x_\pm=(s\pm L)^2\). Since \(x(u)-N\) is quadratic in \(u\),
+(53.5) implies
+\[
+\int\eta_2(u)(x(u)-N)\,du=0,\qquad
+\int\eta_2(u)(x(u)-N)^2\,du=0.
+\]
+Thus every polynomial of degree at most two in \(x(u)\) is reproduced
+at \(N\). In particular, for each \(n\le x_-\),
+\[
+G_2(N,n)=\int\eta_2(u)G_2(x(u),n)\,du.
+\]
+For \(n\ge x_+\), both sides vanish. Therefore the exact correction
+\[
+c_2(n)=G_2(N,n)-\int\eta_2(u)G_2(x(u),n)\,du
+\]
+is supported only on \(x_-<n<x_+\). We obtain the exact identity
+\[
+\boxed{
+S_2(N)=
+\int_{-1}^1\eta_2(u)S_2((\sqrt N+Lu)^2)\,du
++\sum_{x_-<n<x_+}d(n)c_2(n).
+}
+\tag{53.7}
+\]
+With \(L=H/(4\sqrt N)\), the correction has \(H+O(1)\) terms.
+The two values in (53.3) have overlapping windows, so their union
+still contains only \(H+O(1)\) integers. Factoring the local
+correction therefore costs \(H N^{o(1)}\) expected operations.
+
+This is a genuine higher-Riesz smoothing identity. The positivity of
+the original bump is not needed for the algebraic identity or for
+Fourier decay; the price is that the correction weights and quadrature
+are signed.
+
+### 53.2 The order-two dual amplitude and its finite difference
+
+For \(r\ge1\), define the continuous power Riesz mean
+\[
+P_r(x)=\frac1{r!}\sum_{n\ge1}d(n)(x-n)_+^r.
+\]
+Its Mellin transform is exactly
+\[
+\boxed{
+P_r(x)=\frac1{2\pi i}
+\int_{(c)}
+\frac{\zeta(s)^2x^{s+r}}
+{s(s+1)\cdots(s+r)}\,ds,
+\qquad c>1.
+}
+\tag{53.8}
+\]
+Indeed,
+\[
+\frac1{r!}\int_n^\infty
+(x-n)^r x^{-s-r-1}\,dx
+=\frac{n^{-s}}{s(s+1)\cdots(s+r)}.
+\]
+For the second binomial mean,
+\[
+S_2(x)=P_2(x)-\frac12P_1(x).
+\tag{53.9}
+\]
+
+After the divisor functional equation, the saddle in the dual
+variable has height \(t\asymp\sqrt{mx}\). The extra denominator
+\((s+1)(s+2)\) in (53.8) contributes two extra powers of \(t^{-1}\)
+relative to \(P_0\). The leading oscillatory symbol is therefore
+\[
+\boxed{
+P_r:\qquad
+C_r x^{r/2+1/4}d(m)m^{-r/2-3/4}
+e\!\left(2\sqrt{mx}+\theta_r\right),
+}
+\tag{53.10}
+\]
+with \(C_r\) and \(\theta_r\) depending only on the fixed order.
+For \(S_2\), the \(P_2\) symbol is
+\[
+C_2 N^{5/4}d(m)m^{-7/4}
+e\!\left(2\sqrt{Nm}+\theta_2\right),
+\tag{53.11}
+\]
+and the \(-P_1/2\) term is lower by a factor
+\((m/N)^{1/2}\) throughout \(m=o(N)\).
+
+Now apply the exact first difference in (53.3). At the phase level,
+\[
+e(2\sqrt{(N+2)m})-e(2\sqrt{(N+1)m})
+=
+\left(2\pi i\sqrt{\frac mN}
++O\!\left(\frac mN+\frac{\sqrt m}{N^{3/2}}\right)\right)
+e(2\sqrt{Nm}),
+\tag{53.12}
+\]
+up to the harmless choice of the central phase. Thus the extra
+\(m^{-1/2}\) in the order-two Riesz amplitude is canceled:
+\[
+N^{5/4}m^{-7/4}
+\left(\frac mN\right)^{1/2}
+=
+N^{3/4}m^{-5/4}.
+\tag{53.13}
+\]
+The constant and phase also match the first-Riesz symbol after the
+standard Voronoï normalization: the finite difference contributes
+the missing \(2\pi i\) and \(+\pi/2\) phase. This is forced globally
+by the exact identity (53.3).
+
+So the higher Riesz mean has a smoother-looking dual coefficient,
+but the finite difference that recovers \(R_1\) removes exactly the
+extra smoothing at each high frequency. It does not produce an
+additional power of \(m\)-decay in the target.
+
+### 53.3 General order: the same cancellation persists
+
+The exact binomial polynomial has the Stirling expansion
+\[
+\binom{x-n}{k}
+=\sum_{r=1}^k
+\frac{r!\,s(k,r)}{k!}\,
+\frac{(x-n)_+^r}{r!}
+\quad(x\ge n),
+\]
+where \(s(k,r)\) are the signed Stirling numbers of the first kind.
+Its top term is \(P_k\). For \(m=o(N)\), the successive power-Riesz
+symbols in (53.10) differ by factors \((N/m)^{1/2}\), so the top
+order-\(k\) symbol controls the high-frequency envelope:
+\[
+A_k(N,m)\asymp
+N^{k/2+1/4}d(m)m^{-k/2-3/4}.
+\tag{53.14}
+\]
+On the other hand, each unit finite difference in \(N\) contributes
+\[
+e(2\sqrt{(N+1)m})/e(2\sqrt{Nm})-1
+\asymp \sqrt{m/N}.
+\]
+The \(k-1\) differences in (53.2) therefore give
+\[
+\boxed{
+A_k(N,m)\left(\sqrt{\frac mN}\right)^{k-1}
+\asymp N^{3/4}d(m)m^{-5/4}.
+}
+\tag{53.15}
+\]
+The same conclusion follows from the exact Mellin denominator:
+the \(k\) extra powers of \(s^{-1}\) in the order-\(k\) Riesz kernel
+are canceled by the \(k-1\) finite differences, leaving the first
+Riesz transform's one-integration factor.
+
+For fixed \(k\), the higher-order smoothing correction can also be
+made compact. Choose an even compact Gevrey bump \(\eta_k\) with
+\[
+\int\eta_k=1,\qquad
+\int u^j\eta_k(u)\,du=0\quad(1\le j\le2k).
+\tag{53.16}
+\]
+Such a function is obtained from the base bump by adding a linear
+combination of its even derivatives through order \(2k\); the moment
+system is triangular. Its Fourier transform is a polynomial of
+degree \(2k\) times the original Gevrey transform. Since
+\((\sqrt N+Lu)^2-n\) is quadratic in \(u\), every polynomial Riesz
+kernel of degree at most \(k\) is reproduced below the transition.
+Thus the local correction remains supported on \(H+O(1)\) integers.
+For every fixed \(k\), the polynomial Fourier factor changes only
+constants and logarithmic factors in the spectral cutoff.
+
+### 53.4 Complexity conclusion
+
+The phase of the high-cone dual sum remains \(2\sqrt{Nab}\) for every
+Riesz order. The cubic Taylor coefficient, the high-slope restriction,
+and the Li moment-table key counts are unchanged. For fixed \(k\), the
+higher-order analytic weight is still holomorphic on the same Bernstein
+ellipses; its extra factor \(m^{-k/2}\) and the fixed polynomial
+\(\widehat\eta_k/\widehat\rho\) cost only \(O_k(\log N)\) extra
+precision and \(N^{o(1)}\) overhead.
+
+Consequently the same high-cone table and local-correction balance is
+\[
+H \quad\hbox{versus}\quad
+N^{1/35}(N/H^2)^{5/7},
+\]
+and still gives
+\[
+\boxed{H=N^{26/85},\qquad T=N^{26/85+o(1)}.}
+\tag{53.17}
+\]
+Taking the second, third, or any other *fixed* Riesz order does not
+lower the \(26/85\) exponent within this Li-table plus local-correction
+architecture. It changes the intermediate representation, but the
+finite differences required to recover the first mean restore the
+same high-frequency symbol.
+
+This is a useful negative result, not a general impossibility theorem.
+A gain would require something beyond ordinary finite differencing:
+for example, a shared evaluator that exploits cancellation between
+the \(k\) neighboring Riesz transforms *before* evaluating their
+high-frequency sums, or a new local-correction algorithm that costs
+less than \(H\). For growing \(k\), one also needs uniform bounds for
+the moment-corrected Gevrey bump and its polynomial Fourier factor;
+the fixed-order argument alone does not justify letting \(k\to\infty\).
