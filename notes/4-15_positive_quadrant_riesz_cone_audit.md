@@ -18,7 +18,7 @@ The following reductions are now explicit in this note:
 8. finite endpoint denominator sums expressed in digamma/Hurwitz-zeta values, with polylogarithmic certified evaluators;
 9. the exact self-dual return of the Li point-kink tail to the Lean partial initial-column Riesz primitive.
 
-The remaining global obstructions include the complementary restricted reciprocal cone, a genuinely faster evaluator for the partial Riesz primitive it returns, and the uniform outer a,r aggregation/precision ledger for the endpoint symbols. The proposed \(X^{6/7}\) finite Li table is not yet justified by Hiary alone: §27 shows that the direct Hiary cubic theorem's raw-coefficient condition forces shorter blocks. A custom restricted-query table may still improve this, but its interpolation grid, modulo-one wrapping, preprocessing, and query costs must be proved. The final combined smoothing/transition/low-side error ledger remains conditional.
+The remaining global obstructions include the complementary restricted reciprocal cone, a genuinely faster evaluator for the partial Riesz primitive it returns, and the certified interval/rounding realization of the candidate (N^{8/95+o(1)}) endpoint evaluator. The proposed \(X^{6/7}\) finite Li table is not yet justified by Hiary alone: §27 shows that the direct Hiary cubic theorem's raw-coefficient condition forces shorter blocks. A custom restricted-query table may still improve this, but its interpolation grid, modulo-one wrapping, preprocessing, and query costs must be proved. The final combined smoothing/transition/low-side error ledger remains conditional.
 
 Thus \(6/19+o(1)\) is an architecture balance, not an established algorithm for the first Riesz mean.
 ---
