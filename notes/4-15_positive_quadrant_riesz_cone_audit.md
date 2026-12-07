@@ -7008,3 +7008,164 @@ Thus the spline filter and exact polynomial local weights are compatible with th
 Within this particular frontier estimate and the currently proved \(W\leq N^{2/5+o(1)}\) geometric envelope, increasing the Riesz/spline order does **not** lower the power exponent below \(4/15\): \(s=N^{o(1)}\) changes \(W/h\), the mode cutoff, and the polynomial degree only by subpower factors. To improve the exponent, one needs either a larger admissible transition window with a new paired-geometry theorem, or a local-correction evaluator whose cost is better than (55.7).
 
 This is not a no-go theorem for higher Riesz means. It isolates the exact bottleneck: higher order supplies an arbitrarily strong algebraic spectral filter and an exactly polynomial correction, but the present local-frontier geometry still charges essentially \(N^{2/3}/h\).
+
+
+### 54.4 Signed identification with the returned reciprocal block
+
+Define the normalized returned Bernoulli block
+\[
+\mathcal B_A(T):=-\frac12\sum_{x\le A}xB_2(\{T/x\}).
+\]
+Then (54.7) gives the exact identity
+\[
+\boxed{\displaystyle
+-\mathcal Q_A(T)
+=\mathcal B_A(T)
++\frac{(s-1)(3s+2)}{24}h^2H_A
+-\mathcal S_{\Phi,A}(T).
+}
+\tag{54.10}
+\]
+On the other hand, the reciprocal complete-saddle calculation in §26 gives
+\[
+\boxed{\displaystyle
+\mathcal B_A(T)
+=\mathcal R_A(T-1)
+-\frac{T^2}{2}H_A+\frac{TA}{2}
+-\frac{A(A+1)}{24}.
+}
+\tag{54.11}
+\]
+Here the symbol \(N\) in §26 is to be read as the same shifted integer \(T\); for the original input \(N_0\) with weight \(N_0+1-xy\), put \(T=N_0+1\).
+
+Thus the returned block is exactly the Bernoulli component of the **subtracted** local spline correction, with the same sign. This is a shared algebraic component, not an opposite-sign cancellation. In particular, a derivation that has already included \(\mathcal B_A(T)\) must not include that Bernoulli piece a second time when it evaluates \(-\mathcal Q_A(T)\) by (54.10).
+
+Equations (54.10)–(54.11) also make the sign-sensitive limitation explicit: the identity \( \mathcal R_A+\mathcal Q_A=\text{elementary}+\mathcal S_{\Phi,A}\) is exact, but it does not say that the end-to-end target decomposition contains \(\mathcal R_A+\mathcal Q_A\) with those signs. The spline smoothing identity has the form
+\[
+R_1(T-1)=\sum_{x,y\ge1}\Phi(T-xy)-\mathcal Q_{\infty}(T).
+\]
+A cancellation in the actual algorithm requires a cellwise derivation showing that the returned reciprocal block and the matching part of this correction enter with opposite coefficients. That global sign/multiplicity match is still open. What is now settled is the local algebra and the precise term that must be shared rather than charged twice.
+
+---
+
+## 56. Growing-order spline with a near-square-root support: a new conditional \(1/6\) target
+
+The previous exponent balances in §§7 and 55 fixed the *total* transition support at \(N^{2/5+o(1)}\). For the spline, however, there are two separate scales:
+\[
+W=sh\quad\hbox{(total support)},\qquad h\quad\hbox{(knot spacing)}.
+\]
+The exact Fourier multiplier in (55.4) is controlled by \(h\), whereas the root-rectangle drift is controlled by \(W\). Since the order \(s\) can grow subpolynomially, these scales can be separated without changing either power exponent.
+
+### 56.1 A diagonal choice
+
+Take
+\[
+s=\left\lfloor\sqrt{\log\log N}\right\rfloor,\qquad
+h=\left\lfloor N^{1/2-1/s}\right\rfloor,\qquad
+W=sh,
+\]
+for sufficiently large \(N\). Then
+\[
+W=sN^{1/2-1/s}=o(\sqrt N),\qquad
+h=N^{1/2-o(1)},\qquad
+P_h:=\left\lceil\frac N{h^2}\right\rceil=N^{2/s+o(1)}=N^{o(1)}.
+\tag{56.1}
+\]
+The transition still has only \(s=N^{o(1)}\) exact polynomial bands, each of degree \(s=N^{o(1)}\). Their coefficient bit lengths are \(O(s\log N)\), and the derivative constants \(\exp(O(s\log s))\) are \(N^{o(1)}\).
+
+### 56.2 Root stability scales with \(W\sqrt{P_h/N}\), not with \(W\) alone
+
+The balanced floor-quotient estimate used in the root-pair note gives, for \(r\le P_h+1\),
+\[
+|Q_r^\pm(n_1)-Q_r^\pm(n_0)|
+\le 2+O\!\left(W\sqrt{\frac{P_h}{N}}\right)
+=O(s),
+\tag{56.2}
+\]
+provided \(n_0,n_1\asymp N\) and \(h\ge N^{1/3+o(1)}\). Indeed
+\[
+W\sqrt{\frac{P_h}{N}}
+\asymp sh\sqrt{\frac{N/h^2}{N}}=s.
+\]
+The square-root quotient edges satisfy
+\[
+|X_r^\pm(n_1)-X_r^\pm(n_0)|
+\le 1
+\]
+because \(W/\sqrt N=sN^{-1/s}=o(1)\). Thus the four root-box edges move by \(O(s)\), rather than the constant \(13\) in the fixed \(N^{2/5}\)-window theorem.
+
+The integer split estimate from proof-ledger §4 similarly becomes
+\[
+|u(n_1)-u(n_0)|
+\le 1+O\!\left(W\sqrt{\frac{P_h}{N}}\right)
++O\!\left(\frac{W}{\sqrt N}\right)
+=O(s).
+\tag{56.3}
+\]
+At a root branch, the lower-root boundary
+\[
+Z(t,n)=\frac{Kt-\sqrt{t^2-4pn}}{2p}
+\]
+has \(\partial_t Z=O(1)\) and
+\(\partial_nZ=O(\sqrt{p/N})=O(1/h)\) in the same root regime. Combining these derivative bounds with (56.2)–(56.3) gives \(O(s)\) movement of the first branch polygon parameters \((u_4,v_4,v_5)\).
+
+Therefore the root transition strips and first common-branch polygon differences still have only \(N^{o(1)}\) moment cost per root. Summed over \(P_h=N^{2/s+o(1)}\) roots, their cost is
+\[
+P_h\,\operatorname{poly}(s,\log N)=N^{o(1)}.
+\tag{56.4}
+\]
+This is a genuine extension of the fixed-window root estimate. It does **not** yet prove the corresponding statement at every depth of the paired trees or close the one-sided branch/leaf mismatch.
+
+### 56.3 The high-slope reciprocal cone is suppressed beyond its first possible product
+
+Keep the spatial square \(X=N^{2/5}\), hence \(q_0=N/X^2=N^{1/5}\). In the high-slope cone \(b\ge q_0a\), every positive integer pair has
+\[
+ab\ge q_0+1.
+\]
+Thus there are no finite high-slope modes below \(M=q_0\).
+
+For the order-\(s\) radial tail estimate (7.1), take \(L=s-4\), \(h=N^{1/2-1/s}\), and \(M=q_0=N^{1/5}\). Its exponent is
+\[
+\begin{aligned}
+&\frac74+\frac L2
+-\left(L+2\right)\left(\frac12-\frac1s\right)
+-\left(\frac54+\frac L2\right)\frac15\\
+&\hspace{35mm}
+=\frac{19}{10}-\frac{s}{10}-\frac2s.
+\end{aligned}
+\]
+Consequently, **if** the uniform radial-symbol estimate (7.1) is proved for this diagonal order, the high-slope tail is
+\[
+E_{\rm high}
+\le \exp(O(s\log s))N^{19/10-s/10+o(1)}
+=N^{-\omega(1)}.
+\tag{56.5}
+\]
+The edge and complete-quadrant replacement bounds (2.2) and (3.3) also become \(N^{-\omega(1)}\) at these scales. This would eliminate the finite high-slope Li table entirely: the first admissible high-slope product is already beyond the high-order radial cutoff.
+
+The qualification is important. Section 7.1 records (7.1) as a suggested radial estimate whose uniform proof is still an explicit obligation. Formula (56.5) is the exponent obtained *assuming that estimate*, not a completed tail theorem.
+
+### 56.4 Conditional local cost and the unresolved central/high-\(m(F)\) transfer
+
+If the local spline correction can be run through the existing prefix-antichain fallback with frontier
+\[
+m(F)\le P_h=N/h^2,
+\]
+then Theorem 7.2 charges its fallback by
+\[
+T_{\rm fallback}
+\ll N^{1/6}\sqrt{P_h}\,\operatorname{polylog}N
+=N^{1/6+1/s+o(1)}.
+\tag{56.6}
+\]
+Together with the root transition cost (56.4), this suggests the conditional target
+\[
+\boxed{T(N)=N^{1/6+o(1)}.}
+\tag{56.7}
+\]
+
+But there is a specific missing theorem, not just routine bookkeeping: the high-\(m(F)\) residual of the local Farey recursion must be identified *exactly* with the transformed positive-quadrant pieces, including the central wedge, axes, and every moving boundary. The high-slope estimate (56.5) alone does not evaluate that central residual. The existing roadmap §5.5 explicitly leaves this high-\(m(F)\)-to-smooth-dual map open. Nor does root-level \(O(s)\) drift prove propagation through the paired trees.
+
+The next decisive lemma is therefore a **cellwise cutoff identity**: for each source Farey cell, split the product-band spline weight into \(m(F)\le P_h\) and \(m(F)>P_h\), and prove that the sum of all high-\(m(F)\) cell contributions equals the corresponding truncated positive-quadrant Bessel transform plus its exact axis/edge terms. The local low part is then charged by (56.6), while the high part is suppressed by the high-order filter and (56.5). Until this cellwise identity and the uniform radial bound are proved, \(1/6\) is a research target, not an algorithmic result.
+
+This is the first scale choice in the current notes that makes the *spectral* cutoff subpolynomial while keeping root-boundary motion subpolynomial. It is worth pursuing before returning to the fixed \(N^{2/5}\)-support balance.
