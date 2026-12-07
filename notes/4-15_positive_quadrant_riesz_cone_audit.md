@@ -2127,7 +2127,7 @@ Taking \(C_0\) sufficiently large compared with \(C_1\) makes this \(O(N^{-B-2})
 
 The two regimes overlap at \(\eta^2=C_0\log N\). In the first regime, (22.1) uses \(O(\log N)\) terms. In the second, (22.3) also uses \(O(\log N)\) terms. The phase \(e(-\eta^2)\) and the powers of \(\eta\) are evaluated with outward-rounded dyadic intervals. Since \(\eta\le N^C\), \(O(\log N)\) working precision plus a fixed multiple of \(\log N\) guard bits suffices for absolute error \(N^{-B}\). The recurrence coefficients have \(O(K\log K)\) bits, so all intermediate interval widths and bit lengths are polynomial in \(\log N\).
 
-Therefore the incomplete-Fresnel multiplier in the moving-saddle band has a certified polylogarithmic evaluator on the full polynomial range of its argument. Combined with the mode count \(N^{16/95+o(1)}\) in the conservative rounded central band (or \(N^{8/95+o(1)}\) for the exact moving interval), this removes the special-function cost as a power-of-\(N\) obstruction.
+Therefore the incomplete-Fresnel multiplier in the moving-saddle band has a certified polylogarithmic evaluator on the full polynomial range of its argument. Combined with the refined canonical-band count \(N^{12/95+o(1)}\) from §23.10 (and the (N^{8/95+o(1)}) exact moving-crossing count), this removes the Fresnel evaluation cost as a power-of-(N) obstruction.
 
 This section only certifies the Fresnel profile itself. It does not certify the error term in the incomplete stationary-phase approximation that replaces the original finite angular integral by this profile; that uniform saddle-expansion remainder still has to be summed over the transition modes.
 
@@ -2251,6 +2251,12 @@ and
 \|G\|_1\ll C_sN^2h^{-2}
 =N^{26/19+o(1)}.
 \]
+For each \(a\), the Fresnel band contains \(O(1+\sqrt a)\) values of \(b\), all with \(b\asymp aQ\). Hence
+\[
+\sum_{(a,b)\in\mathcal E_{\rm Fresnel}}\frac1{a^2b^2}
+\ll Q^{-2}\sum_{a\ge1}\frac{1+\sqrt a}{a^4}
+\ll N^{-2/5}.
+\]
 The total local-amplitude error in the mixed-derivative sum is therefore
 \[
 \ll C_{s,J}N^{26/19-2/5-1/5-2J/5+o(1)}
@@ -2322,6 +2328,8 @@ The local profile is needed only for pairs satisfying
 \min_{T\le r\le T+sh}|u_X(r)|\le 2R.
 \tag{23.9}
 \]
+Since the (r)-variation is (o(1)), all such modes satisfy
+(|u_X(r)|le3R) throughout the full transition interval, so the local amplitude expansion in §23.1 covers the entire signed interval from (-R) to (u_X(r)).
 In this range, \(b\asymp aQ\), and
 \[
 \frac{\partial u_X}{\partial b}
@@ -2385,7 +2393,7 @@ On \(r=T+O(sh)\), the following bounds hold uniformly for the Fresnel band:
 \]
 Keep the linear phase
 \[
-e\!\left(2\Lambda(T)+\Lambda'(T)(r-T)\right)
+e\!\left(2\Lambda(T)+2\Lambda'(T)(r-T)\right)
 \]
 exact and Taylor-expand only the quadratic phase defect, the algebraic amplitude, and \(F_j(u_X(r);R)\). Since the endpoint-profile variation is \(N^{-0.342+o(1)}\) and \(F_j^{(k)}(\eta)\) is bounded by \(C_{j,k}(1+R)^{2j+k}\) on the real interval, a fixed Taylor order depending on \(B,J\) makes the radial approximation error \(O(N^{-B})\) after the same \(\|G\|_1\) and Poisson-weight summation.
 
