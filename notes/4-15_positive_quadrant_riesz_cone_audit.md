@@ -946,45 +946,43 @@ The first region is the outer cone handled by the restricted Bessel/Li table aft
 
 Set
 \[
-Q=\left\lfloor\frac{T}{X^2}\right\rfloor,\qquad
-R=T-QX^2,\qquad 0\le R<X^2.
+Q_-=\left\lfloor\frac{T}{X^2}\right\rfloor,\qquad
+R=T-Q_-X^2,\qquad 0\le R<X^2,
 \]
-Use the finite product cutoff \(ab\le M\), with \(M=N^{7/19+o(1)}\). Define
+and
 \[
-A_*=\sqrt{M/Q}=N^{8/95+o(1)}.
+Q_+=\left\lceil\frac{T+sh}{X^2}\right\rceil.
+\]
+The two integers differ by \(O(1)\), since \(sh<X^2\) for the chosen exponents. Use the finite product cutoff \(ab\le M\), with \(M=N^{7/19+o(1)}\), and put
+\[
+A_*=\sqrt{M/Q_-}=N^{8/95+o(1)}.
 \]
 
-The central wedge is \(b/a\le T/X^2=Q+R/X^2\). Split it into:
-
-1. the near-boundary band
-   \[
-   Qa\le b\le \left\lfloor\frac{aT}{X^2}\right\rfloor;
-   \]
-2. the far-central region
-   \[
-   1\le b\le Qa-1.
-   \]
-
-In the near-boundary band, \(ab\le M\) and \(b\ge Qa\) imply \(a\le A_*\). For each \(a\), the number of \(b\)'s is at most \(1+aR/X^2\le1+a\). Therefore
+The *far-central region* is
+\[
+1\le b\le Q_-a-1.
+\]
+The remaining modes with \(Q_-a\le b\le Q_+a\) form a rounded/moving-boundary band. In this band \(ab\le M\) and \(b\ge Q_-a\) imply \(a\le A_*\). Since \(Q_+-Q_-=O(1)\), the number of such modes is
 \[
 \boxed{
-\#\mathcal T_{\rm round}
-\ll A_*+A_*^2=N^{16/95+o(1)}.
+\#\mathcal T_{\rm boundary}
+\ll (Q_+-Q_-+1)\sum_{a\le A_*}a
+\ll A_*^2=N^{16/95+o(1)}.
 }
 \tag{12.4}
 \]
-This band includes exact endpoint resonances \(aT=bX^2\) if they occur; no coprimality assumption on \(X,T\) is needed.
+This includes the exact stationary-endpoint resonances \(aT=bX^2\) and all moving Fresnel modes; no coprimality assumption on \(X,T\) is needed.
 
-In the far-central region, put \(u=r-T\). Then
+For far-central modes, put \(u=r-T\). Then
 \[
 ar-bX^2=(aT-bX^2)+au,
 \]
 and
 \[
-aT-bX^2=aR+(Qa-b)X^2\ge X^2.
+aT-bX^2=aR+(Q_-a-b)X^2\ge X^2.
 \tag{12.5}
 \]
-Thus the logarithmic phase derivative in \(y\) never vanishes on \(1\le y\le X\), and its endpoint gap at \(y=X\) is uniformly at least \(X\).
+Thus the logarithmic phase derivative in \(y\) never vanishes on \(1\le y\le X\), and its endpoint gap at \(y=X\) is uniformly at least \(X\). The outer cone \(b>Q_+a\) has its saddle in the strip for every \(r\) in the window, and is the cone used for the restricted Li table.
 
 ### 12.3 Large-\(a\) far-central modes: integrate in the product variable
 
