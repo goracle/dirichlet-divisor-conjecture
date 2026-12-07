@@ -646,3 +646,6 @@ modes. The number of progressions up to \(P\) is
 \(P\log P/\zeta(2)+O(P)\), but each progression still has an infinite
 quadratic-root exponential tail; no complexity improvement is claimed
 until that tail is evaluated uniformly, including near resonances.
+
+
+The CRT progression audit has one further qualification: the stationary lower-endpoint condition depends on the root representative. In the common (4/9) portion of the stationary frequency interval the complete CRT product applies; the remaining (5/9) is a partial-idempotent fringe (§38 of the cone audit). This fringe is still only (m^{o(1)}) roots per mode, but it must not be silently replaced by the complete product. The modewise near-square enumeration remains (N^{2/5+o(1)}) at (P=N^{1/5}) for fixed dilation, so an aggregate evaluator is still necessary.
