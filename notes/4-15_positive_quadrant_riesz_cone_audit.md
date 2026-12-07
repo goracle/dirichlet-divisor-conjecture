@@ -431,7 +431,7 @@ I_n(\omega;u,v)=
 \frac{v^ne^{i\omega v}-u^ne^{i\omega u}}{i\omega}
 -\frac n{i\omega}I_{n-1}(\omega;u,v).
 \]
-Thus the *leading upper endpoint symbol* has a candidate \(N^{1/5+o(1)}\) arithmetic-operation evaluator, provided special-function values and exponential integrals are certified at the required precision. This is not yet a bound for the complete square integral: higher integration-by-parts endpoint symbols must also be included.
+Thus the *leading upper endpoint symbol* has a candidate \(N^{39/200+o(1)}\) arithmetic-operation evaluator, provided special-function values and exponential integrals are certified at the required precision. This is not yet a bound for the complete square integral: higher integration-by-parts endpoint symbols must also be included.
 
 ---
 
