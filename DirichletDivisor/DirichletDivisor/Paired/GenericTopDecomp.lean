@@ -122,9 +122,11 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
       have hp1n : p.1 ≤ n := hp1s.trans hsn
       have hp2n : p.2 ≤ n := hp2s.trans hsn
       have hprod' : p.1 * p.2 ≤ n := hprod p hp1s hp2s
-      have hP : p ∈ P := (hPmem p).mpr
+      have hpBase :
+          (((1 ≤ p.1 ∧ p.1 ≤ n) ∧ (1 ≤ p.2 ∧ p.2 ≤ n)) ∧
+            p.1 * p.2 ≤ n) :=
         ⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod'⟩
-      exact ⟨⟨hP, hp1s⟩, ⟨hP, hp2s⟩⟩
+      exact ⟨⟨hpBase, hp1s⟩, ⟨hpBase, hp2s⟩⟩
   have hSwap : ∑ p ∈ B, f p = ∑ p ∈ A, f p := by
     refine Finset.sum_equiv (Equiv.prodComm ℕ ℕ) ?_ ?_
     · intro p
@@ -151,9 +153,11 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
         exact ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
       · rintro ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
         have hp1n : p.1 ≤ n := hp1s.trans hsn
-        have hP : p ∈ P := (hPmem p).mpr
+        have hpBase :
+            (((1 ≤ p.1 ∧ p.1 ≤ n) ∧ (1 ≤ p.2 ∧ p.2 ≤ n)) ∧
+              p.1 * p.2 ≤ n) :=
           ⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
-        exact ⟨hP, hp1s⟩
+        exact ⟨hpBase, hp1s⟩
     rw [hA, Finset.sum_filter, Finset.sum_product]
     unfold genHalf
     apply Finset.sum_congr rfl
