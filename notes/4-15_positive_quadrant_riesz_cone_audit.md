@@ -3470,3 +3470,56 @@ original denominator interval. This rules out a speedup from this
 reindexing alone. As in §30, the remaining possibilities are a nontrivial
 endpoint contribution or cancellation with another term in the original
 smoothing identity.
+
+
+## 32. Exact dilogarithm split of the reciprocal cone
+
+For each integer denominator (k), put
+[
+J_k=leftlfloorrac{k}{K_0}ightfloor+1.
+]
+The inner reciprocal tail in (30.1) is exactly
+[
+sum_{jge J_k}rac{e(-Nj/k)}{j^2}
+=
+operatorname{Li}_2(e(-N/k))
+-sum_{1le jle k/K_0}rac{e(-Nj/k)}{j^2},
+]
+where the dilogarithm is understood by its absolutely convergent Fourier
+series on the unit circle. Therefore
+[
+oxed{
+mathcal C(K_0,K_q)
+=
+sum_{K_0<k<K_q}k,operatorname{Li}_2(e(-N/k))
+-
+sum_{substack{K_0<k<K_q\1le jle k/K_0}}
+rac{k}{j^2}e(-Nj/k).
+}
+	ag{32.1}
+]
+The finite correction can be reordered without approximation:
+[
+oxed{
+sum_{1le jle (K_q-1)/K_0}rac1{j^2}
+sum_{substack{K_0<k<K_q\kge jK_0}}
+k,e(-Nj/k),
+}
+	ag{32.2}
+]
+with integer bounds interpreted by the displayed inequalities (or by the
+corresponding ceilings and floors).
+
+This is an exact complement decomposition, not a complexity improvement:
+(32.2) is the complementary triangular cone, and evaluating the
+dilogarithm term by its Fourier series recreates the original (j)-sum.
+It is nevertheless a useful alternative interface. A successful algorithm
+could evaluate the smooth-in-(k) dilogarithm sum by a one-dimensional
+oscillatory method and handle the finite complementary cone by a distinct
+arithmetic method. If both pieces are treated by the same Poisson/B-process,
+the split merely moves the original work and gives no gain.
+
+In particular, this rules out treating the dilogarithm identity itself as a
+compression theorem. Any claimed saving must come from a genuinely faster
+evaluation of the (k)-sum of (operatorname{Li}_2(e(-N/k))), or from
+cancellation between that sum and the complementary finite cone.
