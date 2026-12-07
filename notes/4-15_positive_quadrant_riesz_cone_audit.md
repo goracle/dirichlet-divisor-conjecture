@@ -439,8 +439,8 @@ Moreover, at the upper endpoint,
 =
 \frac{ar/X+bX}{2\pi X^2(d+a\theta)^2}
 =
-\frac{ar/(\pi X^3)+1/(2\pi X(d+a\theta))}
-{(d+a\theta)^0},
+\frac{ar}{\pi X^3(d+a\theta)^2}
++\frac1{2\pi X(d+a\theta)},
 \]
 where in the last display the first term is bounded using \(d+a\theta\ge1\). Thus, uniformly on the square,
 \[
