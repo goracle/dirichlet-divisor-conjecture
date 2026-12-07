@@ -465,7 +465,7 @@ E_{\rm tail}(M)
 N^{7/4+L/2}h^{-L-2}M^{-5/4-L/2+\epsilon}.
 \tag{7.1}
 \]
-A complete proof must state and prove a uniform symbol bound for the Bessel asymptotic remainder and its derivatives at order \(L=s-4\).
+The full Bessel remainder is handled in §24 by a fixed-order DLMF expansion and absolute summation; it is not necessary to differentiate the Bessel remainder at order \(L=s-4\). The remaining tail estimate is therefore reduced to the finite oscillatory Bessel symbols in §24.2.
 
 If the finite restricted Li-table evaluator costs \(M^{6/7+o(1)}\), balance \(h=N^\delta\), \(M=N^\rho\), and \(L=s-4\) by
 \[
@@ -2406,7 +2406,7 @@ For the complementary modes, \(|u_X|\ge2R\) uniformly throughout the product win
 \]
 so a fixed number \(K=K(B)\) of endpoint integrations suffices. The rational endpoint sums are exactly those in §20, and their special-function evaluations are covered by §21.
 
-Thus the *uniform incomplete-stationary-phase remainder* is now reduced to explicit local-amplitude and nonstationary-tail bounds, with a special-mode count \(N^{12/95+o(1)}\). The remaining global bottlenecks are the full Bessel-symbol remainder and the finite restricted Li-table bit-cost; no end-to-end \(4/15\) or \(1/5\) theorem is claimed here.
+Thus the *uniform incomplete-stationary-phase remainder* is reduced to explicit local-amplitude and nonstationary-tail bounds, with a special-mode count \(N^{12/95+o(1)}\). Section 24 also closes the full Bessel-symbol remainder. The remaining global bottleneck in this analytic route is the certified finite restricted Li-table evaluator and its interaction with the combined precision/error ledger; no end-to-end \(4/15\) or \(1/5\) theorem is claimed here.
 
 
 ## 24. Full Bessel-symbol tail: finitely many oscillatory terms plus an absolute remainder
