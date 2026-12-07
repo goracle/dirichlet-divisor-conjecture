@@ -14,11 +14,11 @@ The following reductions are now explicit in this note:
 4. the central-strip endpoint, axis, and boundary-row formulas;
 5. the exact quadratic coordinate for the incomplete angular integral, with a fixed-order local-amplitude expansion and nonstationary tail recurrence;
 6. the all-order rational endpoint recurrence in the original angular coordinate, with exact finite b-aggregation into the existing S_v/T_v sums;
-6. fixed-order DLMF Bessel-symbol expansion with an absolutely summable full remainder;
-7. finite endpoint denominator sums expressed in digamma/Hurwitz-zeta values, with polylogarithmic certified evaluators;
-8. the exact self-dual return of the Li point-kink tail to the Lean partial initial-column Riesz primitive.
+7. fixed-order DLMF Bessel-symbol expansion with an absolutely summable full remainder;
+8. finite endpoint denominator sums expressed in digamma/Hurwitz-zeta values, with polylogarithmic certified evaluators;
+9. the exact self-dual return of the Li point-kink tail to the Lean partial initial-column Riesz primitive.
 
-The remaining global obstruction is the complementary restricted reciprocal cone and a genuinely faster evaluator for the partial Riesz primitive it returns. The proposed \(X^{6/7}\) finite Li table is not yet justified by Hiary alone: §27 shows that the direct Hiary cubic theorem's raw-coefficient condition forces shorter blocks. A custom restricted-query table may still improve this, but its interpolation grid, modulo-one wrapping, preprocessing, and query costs must be proved. The final combined smoothing/transition/low-side error ledger remains conditional.
+The remaining global obstructions include the complementary restricted reciprocal cone, a genuinely faster evaluator for the partial Riesz primitive it returns, and the uniform outer a,r aggregation/precision ledger for the endpoint symbols. The proposed \(X^{6/7}\) finite Li table is not yet justified by Hiary alone: §27 shows that the direct Hiary cubic theorem's raw-coefficient condition forces shorter blocks. A custom restricted-query table may still improve this, but its interpolation grid, modulo-one wrapping, preprocessing, and query costs must be proved. The final combined smoothing/transition/low-side error ledger remains conditional.
 
 Thus \(6/19+o(1)\) is an architecture balance, not an established algorithm for the first Riesz mean.
 ---
