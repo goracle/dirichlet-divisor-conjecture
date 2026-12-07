@@ -99,12 +99,22 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
           omega
   have hprod : ∀ p : ℕ × ℕ, p.1 ≤ s → p.2 ≤ s → p.1 * p.2 ≤ n :=
     fun p a b => le_trans (Nat.mul_le_mul a b) hss
+  have hAmem (p : ℕ × ℕ) :
+      p ∈ A ↔
+        ((((1 ≤ p.1 ∧ p.1 ≤ n) ∧ (1 ≤ p.2 ∧ p.2 ≤ n)) ∧
+          p.1 * p.2 ≤ n) ∧ p.1 ≤ s) := by
+    change p ∈ P.filter (fun p => p.1 ≤ s) ↔ _
+    rw [Finset.mem_filter, hPmem p]
+  have hBmem (p : ℕ × ℕ) :
+      p ∈ B ↔
+        ((((1 ≤ p.1 ∧ p.1 ≤ n) ∧ (1 ≤ p.2 ∧ p.2 ≤ n)) ∧
+          p.1 * p.2 ≤ n) ∧ p.2 ≤ s) := by
+    change p ∈ P.filter (fun p => p.2 ≤ s) ↔ _
+    rw [Finset.mem_filter, hPmem p]
   have hInter : A ∩ B = Finset.Icc 1 s ×ˢ Finset.Icc 1 s := by
     ext p
-    change ((p ∈ P ∧ p.1 ≤ s) ∧ (p ∈ P ∧ p.2 ≤ s)) ↔
-      p ∈ Finset.Icc 1 s ×ˢ Finset.Icc 1 s
-    rw [hPmem p, hPmem p]
-    simp only [Finset.mem_product, Finset.mem_Icc]
+    rw [Finset.mem_inter, hAmem p, hBmem p, Finset.mem_product]
+    simp only [Finset.mem_Icc]
     constructor
     · rintro ⟨⟨hpP, hp1s⟩, ⟨_, hp2s⟩⟩
       exact ⟨⟨hpP.1.1.1, hp1s⟩, ⟨hpP.1.2.1, hp2s⟩⟩
@@ -134,16 +144,16 @@ theorem cumSum_eq_half_add_half_sub_square (W : ℤ → R) (n : ℕ) :
   have hSumA : ∑ p ∈ A, f p = genHalf W n := by
     have hA : A = ((Finset.Icc 1 s) ×ˢ (Finset.Icc 1 n)).filter (fun p => p.1 * p.2 ≤ n) := by
       ext p
-      change (p ∈ P ∧ p.1 ≤ s) ↔
-        (p ∈ Finset.Icc 1 s ×ˢ Finset.Icc 1 n) ∧ p.1 * p.2 ≤ n
-      rw [hPmem p]
-      simp only [Finset.mem_product, Finset.mem_Icc]
+      rw [hAmem p]
+      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
       constructor
       · rintro ⟨⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp1s⟩
         exact ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
       · rintro ⟨⟨⟨hp1lo, hp1s⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
         have hp1n : p.1 ≤ n := hp1s.trans hsn
-        exact ⟨⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩, hp1s⟩
+        have hP : p ∈ P := (hPmem p).mpr
+          ⟨⟨⟨hp1lo, hp1n⟩, ⟨hp2lo, hp2n⟩⟩, hprod⟩
+        exact ⟨hP, hp1s⟩
     rw [hA, Finset.sum_filter, Finset.sum_product]
     unfold genHalf
     apply Finset.sum_congr rfl
