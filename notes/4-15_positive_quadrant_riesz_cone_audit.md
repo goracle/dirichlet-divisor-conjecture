@@ -1285,3 +1285,139 @@ This is the exact way to combine the spatial partition with the higher-Riesz lif
 - subtract the full transition correction (14.1) as required by the finite-difference identity.
 
 Thus the smoothed high-square contribution is the unsmoothed Sladkey high square plus \(C_{\rm hh}\), while the two strips receive \(C_{\rm lh}\). The transition correction is not silently absorbed into the \(S_2+S_3\) formulas.
+
+
+## 15. Central-strip all-order recurrence and the small/large-\(a\) split
+
+This section makes the central far-cone calculation in §12.3–12.4 more explicit. It is the same nonstationary recurrence as §9, but with the spatial variable \(y\in[1,X]\).
+
+For one sign choice, the strip phase is
+\[
+\Psi(y;r)=2\pi\left(\frac{ar}{y}+by\right).
+\]
+Put \(t=\log y\), \(p=by\), \(q=ar/y\), \(P=p+q\), \(D=q-p\). Then
+\[
+P'=-D,\qquad D'=-P,\qquad \Psi'=-2\pi D.
+\]
+For the strict far-central modes \(b\le Q_-a-1\), where
+\[
+Q_-=\left\lfloor T/X^2\right\rfloor,\quad
+R=T-Q_-X^2,
+\]
+we have at the upper endpoint \(y=X\)
+\[
+D(X)=\frac{aT-bX^2+au}{X}
+=\frac{aR+(Q_-a-b)X^2+au}{X}\ge X,
+\qquad u=r-T\ge0.
+\]
+The gap increases as \(y\) decreases, so \(D(y)\ge X\) throughout \(1\le y\le X\). The opposite-sign phase \(ar/y-by\) is also nonstationary, with an even larger derivative gap.
+
+The same recurrence
+\[
+B(t)=\frac1{i\Psi'(t)}=\frac{i}{2\pi D(t)},\qquad
+A_0=1,\qquad A_{n+1}=-(A_nB)'
+\]
+therefore gives an exact \(K\)-step endpoint expansion for the central strip integral. Its coefficients again have the form
+\[
+A_n(t)=\sum_{\substack{0\le j\le n\\j\equiv n\ (2)}}
+C_{n,j}P(t)^jD(t)^{-(n+j)},
+\qquad |C_{n,j}|\le(Cn)^n.
+\]
+
+### 15.1 Large \(a\): product-variable integration
+
+For fixed \(y\), the phase \(ar/y+by\) is linear in \(r\), with derivative \(a/y\ge a/X\). Integrating by parts \(L\) times in \(r\) gives
+\[
+|B^{\rm strip}_{a,b}|
+\ll_{L,s}
+\|G^{(L)}\|_1\frac{X^L}{a^L}
+\ll C_sN^2h^{-L-2}\frac{X^L}{a^L},
+\qquad L\le s-4.
+\]
+After inserting the Poisson weights \(a^{-2}b^{-2}\), summing \(b\le Q_-a\) by \(\sum b^{-2}\le\zeta(2)\), and summing \(a>A_0\), one obtains
+\[
+\boxed{
+E_{\rm strip,large}
+\ll C_sN^2h^{-L-2}X^L A_0^{-L-1}.
+}
+\tag{15.1}
+\]
+With \(A_0=N^{3/20}\), \(L=20\), \(X=N^{2/5}\), \(h=N^{6/19+o(1)}\), the exponent is \(-37/380+o(1)\). This part is absolutely negligible.
+
+### 15.2 Small \(a\): a uniform nonstationary endpoint parameter
+
+For \(a\le A_0=N^{3/20}\), at the upper endpoint \(y=X\), write
+\[
+k=aT-bX^2\ge X^2,\qquad
+D=\frac{k+au}{X},\qquad
+P=\frac{a(T+u)+bX^2}{X}.
+\]
+Then
+\[
+\frac{P}{D^2}
+=
+\frac{X(a(T+u)+bX^2)}{(k+au)^2}
+\ll\frac{aN}{X^3}
+\ll N^{-1/20+o(1)}.
+\tag{15.2}
+\]
+The ratio decreases as \(y\) moves into the interval. Hence the \(K\)-step remainder after \(K=30\) integrations by parts is bounded, after summing the Poisson weights, by
+\[
+C_{s,K}N^2h^{-2}N^{-K/20+o(1)}=o(1).
+\]
+Only the finitely many endpoint symbols \(n<K\) remain.
+
+### 15.3 Exact summation over the central \(b\)-range
+
+Fix \(a\le A_0\) and put
+\[
+B_a=\min\left(Q_-a-1,\left\lfloor M/a\right\rfloor\right),
+\qquad
+c_a(u)=\frac{a(T+u)}{X^2}.
+\]
+At \(y=X\),
+\[
+k+au=X^2(c_a(u)-b),\qquad c_a(u)-B_a\ge1.
+\]
+Each endpoint symbol is a finite linear combination of sums
+\[
+\sum_{b=1}^{B_a}
+\frac{P_{n,j}(a,b,u)}{b^2(c_a(u)-b)^v},
+\]
+where \(P_{n,j}\) is a polynomial of degree bounded in terms of the fixed truncation order \(K\), and \(v\ge1\).
+
+Partial fractions in \(b\) reduce these to:
+- Faulhaber sums of polynomial powers of \(b\);
+- ordinary/generalized harmonic sums from \(b^{-j}\);
+- finite polygamma differences from \((c_a-b)^{-j}\).
+
+The nearest pole \(c_a-b=0\) lies at distance at least one from the summation interval. As \(u\) ranges over \([0,sh]\), the parameter moves by
+\[
+\Delta c_a=\frac{a sh}{X^2}
+\le\frac{A_0sh}{X^2}
+=N^{-1/3+o(1)}.
+\]
+Therefore a fixed Taylor degree gives a power-saving uniform approximation to each special-function coefficient. The phase at the upper endpoint is \(e(ar/X+bX)=e(ar/X)\), since \(bX\in\mathbb Z\). The remaining \(r\)-integrals are polynomial-exponential moments on the \(s\) transition pieces.
+
+At the lower endpoint \(y=1\), the phase is \(e(ar+b)=e(ar)\). Moreover,
+\[
+\frac{b}{ar}\le\frac{Q_-}{r}\ll N^{-4/5},
+\]
+so the rational endpoint symbols can be expanded uniformly in \(b/(ar)\); the finite sums in \(b\) again reduce to power sums and harmonic numbers.
+
+There are \(A_0=N^{3/20}\) possible \(a\)'s and a fixed number of endpoint symbols. Thus the small-\(a\) central-strip endpoint calculation has candidate cost
+\[
+\boxed{N^{3/20+o(1)}.}
+\tag{15.3}
+\]
+This remains conditional on writing out the finite partial-fraction coefficients for all \(K=30\) symbols and certifying their polygamma / polynomial-exponential evaluations.
+
+### 15.4 Scope of the central-strip estimate
+
+The transition band \(Q_-a\le b\le Q_+a\) is not covered by this nonstationary expansion; it is the \(N^{16/95+o(1)}\) finite set in (12.4) and must be evaluated with the incomplete Fresnel profile. The outer cone \(b>Q_+a\) is handled by the restricted high-cone Bessel/Li table. The zero axes are handled by §11.
+
+Consequently, the central strip has a plausible total cost below \(N^{4/15+o(1)}\):
+\[
+N^{16/95+o(1)}+N^{3/20+o(1)},
+\]
+provided the finite special-function endpoint ledger is certified. This is an arithmetic-operation estimate for the central strip, not a proof of the global high-side algorithm.
