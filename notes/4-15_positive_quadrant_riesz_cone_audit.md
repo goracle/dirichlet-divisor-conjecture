@@ -2570,21 +2570,24 @@ Its unique stationary point is
 \phi_{j,k}(\ell_*)=-\frac{Nj}{k},\qquad
 \phi_{j,k}''(\ell_*)=\frac{k^3}{2Nj}.
 \]
-The stationary contribution, including the factor \(e(1/8)\) from positive curvature, is
+The stationary contribution, including the original factor \(e(-1/8)\) and the factor \(e(1/8)\) from positive curvature, is
 \[
-(j\ell_*)^{-5/4}
+\boxed{
+N^{3/4}e(-1/8)(j\ell_*)^{-5/4}
 \frac{e(\phi_{j,k}(\ell_*)+1/8)}
 {\sqrt{\phi_{j,k}''(\ell_*)}}
 =
-\sqrt2\,N^{-3/4}j^{-2}k\,
-e\!\left(-\frac{Nj}{k}+\frac18\right).
-\]
-The \(e(1/8)\) cancels the original \(e(-1/8)\). After restoring the outer \(N^{3/4}\), the principal transformed summand is exactly
-\[
-\boxed{
 \sqrt2\,\frac{k}{j^2}e\!\left(-\frac{Nj}{k}\right).
 }
 \tag{25.1}
+\]
+Indeed,
+\[
+\ell_*^{-5/4}j^{-5/4}
+\left(\phi_{j,k}''(\ell_*)\right)^{-1/2}
+=\sqrt2\,N^{-3/4}j^{-2}k,
+\]
+and the two eighth-phase factors cancel.
 \]
 
 The saddle lies beyond both lower cutoffs precisely when
