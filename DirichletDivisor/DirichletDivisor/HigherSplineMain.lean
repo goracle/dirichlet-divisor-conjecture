@@ -207,7 +207,7 @@ def splinePolyR (n h : ℕ) : ℚ :=
   ((n + 2).choose 2 : ℚ) / 6 * ((Nat.factorial n : ℚ) * (h : ℚ) ^ n)
 
 /-- Zero mode `h² M_{s+1} / (s+1)!` (`s = n + 1`); its closed form is
-`-(s-1)(3s+2) h²/24` (to be proved separately from the moment `M_{s+1}`). -/
+`-(s-1)(3s+2) h²/24 = -n(3n+5) h²/24`, proved as `splineZeroMode_eq` in `HigherSplineMatch`. -/
 def splineZeroMode (n h : ℕ) : ℚ :=
   (h : ℚ) ^ 2 * splineMoment (n + 1) (n + 2) / (Nat.factorial (n + 2) : ℚ)
 

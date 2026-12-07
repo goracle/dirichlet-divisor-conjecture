@@ -7028,3 +7028,18 @@ But there is a specific missing theorem, not just routine bookkeeping: the high-
 The next decisive lemma is therefore a **cellwise cutoff identity**: for each source Farey cell, split the product-band spline weight into \(m(F)\le P_h\) and \(m(F)>P_h\), and prove that the sum of all high-\(m(F)\) cell contributions equals the corresponding truncated positive-quadrant Bessel transform plus its exact axis/edge terms. The local low part is then charged by (56.6), while the high part is suppressed by the high-order filter and (56.5). Until this cellwise identity and the uniform radial bound are proved, \(1/6\) is a research target, not an algorithmic result.
 
 This is the first scale choice in the current notes that makes the *spectral* cutoff subpolynomial while keeping root-boundary motion subpolynomial. It is worth pursuing before returning to the fixed \(N^{2/5}\)-support balance.
+
+## 57. Lean status: the local signed matching of §54.10–54.11
+
+*Build status: written in `HigherSplineMatch.lean`; to be treated as formalized only once `lake build` is green.*
+
+New module `DirichletDivisor/DirichletDivisor/HigherSplineMatch.lean` (imports `HigherSplineMain`) proves:
+
+- `altSum_eq_factorial_stirling`: \(\operatorname{altSum}(s,r)=s!\,S(r,s)\) for \(s\le r\), from Mathlib's Stirling expansion of \(j^r\) and the forward difference of \(\binom{\cdot}{m}\) (`altChoose`).
+- `altSum_add_two`: \(\operatorname{altSum}(s,s+2)=s!\,s(s+1)(s+2)(3s+1)/24\) for all \(s\) (via `stirlingSecond_add_two_cast`).
+- `splineMoment_succ_add_two`: \(\operatorname{splineMoment}(n+1,n+2)=-(n+2)!\,n(3n+5)/24\).
+- `splineZeroMode_eq`: \(\operatorname{splineZeroMode}(n,h)=-n(3n+5)h^2/24\).
+- `splineHarmonic`, `reciprocalBernoulliBlock`, and `reciprocalBernoulliBlock_eq`: \(\mathcal B_A(T)=\mathcal R_A-\tfrac{T^2}{2}H_A+\tfrac{TA}{2}-\tfrac{A(A+1)}{24}\).
+- `splineQ_signed_reciprocal_match` and `splineQ_signed_expanded`: the signed identity (54.10)–(54.11), with \(\mathcal B_A\) entering with the same sign inside \(-\mathcal Q_A\), the filtered Bernoulli term as \(-\mathcal S\), and zero-mode coefficient \(+n(3n+5)h^2/24\).
+
+This closes only the exact same-cutoff algebraic interface. It does **not** show that the reciprocal block cancels the spline correction globally; the cellwise cutoff identity of §56.4 (high-\(m(F)\) residual versus the transformed positive-quadrant pieces) remains open.

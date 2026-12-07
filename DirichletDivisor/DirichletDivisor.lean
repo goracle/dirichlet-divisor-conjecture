@@ -321,3 +321,4 @@ import DirichletDivisor.HigherSplineDisplacement
 import DirichletDivisor.HigherSplineFaulhaber
 import DirichletDivisor.HigherSplineBernoulli
 import DirichletDivisor.HigherSplineMain
+import DirichletDivisor.HigherSplineMatch
