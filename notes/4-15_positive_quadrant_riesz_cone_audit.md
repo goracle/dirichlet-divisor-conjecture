@@ -4548,3 +4548,215 @@ cannot be applied without a new weighted-exponential-sum theorem or a
 certified fast transform. The concrete next target is now narrower:
 evaluate (39.3) in sub-(N^{4/15}) time, and independently prove that the
 cutoff-edge complement is within the same budget.
+
+
+## 40. Hyperbola B-process: the divisor weight collapses to the reciprocal cone
+
+Section 39 reduced the finite central saddle to a one-dimensional divisor
+sum. There is a useful second representation of its leading stationary
+symbol. Apply Dirichlet's hyperbola identity to the divisor coefficient,
+then Poisson/B-process in the larger factor. The gcd sum and the resulting
+harmonic factor cancel exactly under Möbius inversion. What remains is the
+unrestricted rational reciprocal cone already encountered in §32.
+
+This is a structural identity for the *stationary main term*. It is not an
+error-free replacement for the original sum: the nonstationary Poisson
+integrals, finite endpoints, and uniform B-process remainder must still be
+charged separately.
+
+### 40.1 One-dimensional divisor sum and its hyperbola split
+
+Let (P_0<M_0<N), put
+[
+kappa_-:=\sqrt{N/M_0},\qquad
+kappa_+:=\sqrt{N/P_0},
+]
+and let (Win C_c^\infty((0,\infty))) be supported in
+([P_0,M_0]). Consider the leading stationary model
+[
+S_W(N)=N^{3/4}
+\sum_{P_0<R<M_0}
+\tau(R)R^{-5/4}W(R)
+e\!\left(-2\sqrt{NR}-\frac18\right).
+\tag{40.1}
+]
+The exact divisor identity
+[
+\tau(R)=2\sum_{d\mid R,\ d<\sqrt R}1+
+\mathbf1_{R\text{ square}}
+]
+gives
+[
+S_W=2N^{3/4}
+\sum_{d\le\sqrt{M_0}}d^{-5/4}
+\sum_{\substack{m>d\\P_0<dm<M_0}}
+m^{-5/4}W(dm)
+e\!\left(-2\sqrt{Ndm}-\frac18\right)
++S_{\rm sq}.
+\tag{40.2}
+]
+The square diagonal (S_{\rm sq}) contains only (O(\sqrt{M_0}))
+terms and can be evaluated directly.
+
+Poisson summation in (m) is exact. For a positive dual frequency
+(q), the relevant integral has phase
+[
+\varphi_{d,q}(x)=-2\sqrt{Ndx}+qx.
+]
+It has a stationary point precisely at
+[
+x_*={Nd\over q^2},\qquad
+\varphi_{d,q}(x_*)=-{Nd\over q},\qquad
+\varphi''_{d,q}(x_*)={q^3\over2Nd}>0.
+\tag{40.3}
+]
+The Gaussian factor (e(1/8)) cancels the (e(-1/8)) in (40.2).
+The stationary amplitude is
+[
+N^{3/4}d^{-5/4}x_*^{-5/4}
+\left(\varphi''_{d,q}(x_*)\right)^{-1/2}
+=\sqrt2\,{q\over d^2}.
+\tag{40.4}
+]
+Including the factor (2) from the hyperbola identity, the stationary
+main term is therefore
+[
+2\sqrt2
+\sum_{d,q}
+{q\over d^2}
+W\!\left({Nd^2\over q^2}\right)
+e\!\left(-{Nd\over q}\right),
+\tag{40.5}
+]
+where the stationary point must lie in the original (m)-interval and
+satisfy (m_*>d).
+
+Those conditions are exactly
+[
+\kappa_-\le {q\over d}\le\kappa_+,
+\qquad q<\sqrt N.
+\tag{40.6}
+]
+The second inequality is the smaller-factor condition (m_*>d);
+it must not be dropped.
+
+### 40.2 Reduce the gcd and sum its dilations
+
+Write
+[
+g=(d,q),\qquad d=gv,\qquad q=gu,qquad (u,v)=1.
+]
+Then
+[
+{q\over d^2}={u\over gv^2},\qquad
+{Nd^2\over q^2}={Nv^2\over u^2},\qquad
+{Nd\over q}={Nv\over u}.
+]
+The constraints (40.6) become
+[
+\kappa_-\le {u\over v}\le\kappa_+,
+\qquad g u<\sqrt N.
+]
+Thus the sum over (g) is a harmonic number:
+[
+\sum_{g\le\lfloor\sqrt{N-1}/u\rfloor}{1\over g}
+=H_{\lfloor A_N/u\rfloor},\qquad
+A_N:=\lfloor\sqrt{N-1}\rfloor.
+]
+The stationary main term becomes
+[
+2\sqrt2
+\sum_{\substack{u,v\ge1\\(u,v)=1\\
+\kappa_-\le u/v\le\kappa_+}}
+{u\over v^2}
+H_{\lfloor A_N/u\rfloor}
+W\!\left({Nv^2\over u^2}\right)
+e\!\left(-{Nv\over u}\right).
+\tag{40.7}
+]
+
+Now remove coprimality by Möbius inversion. Set
+(u=\delta a, v=\delta b) in the term indexed by
+(delta\mid(u,v)). The ratio, phase, and (W)-argument are unchanged,
+while
+[
+{u\over v^2}={a\over\delta b^2}.
+]
+For each fixed ((a,b)), the entire (delta)-sum is
+[
+\sum_{\delta\le\lfloor A_N/a\rfloor}
+{\mu(\delta)\over\delta}
+H_{\lfloor A_N/(a\delta)\rfloor}.
+]
+This has the exact value (1). Indeed, with
+(B=\lfloor A_N/a\rfloor),
+[
+\begin{aligned}
+\sum_{\delta\le B}{\mu(\delta)\over\delta}
+H_{\lfloor B/\delta\rfloor}
+&=\sum_{\delta\le B}{\mu(\delta)\over\delta}
+  \sum_{j\le B/\delta}{1\over j}\\
+&=\sum_{n\le B}{1\over n}\sum_{\delta\mid n}\mu(\delta)
+=1.
+\end{aligned}
+\tag{40.8}
+]
+The last equality is simply
+(sum_{d\mid n}\mu(d)=\mathbf1_{n=1}).
+
+Substituting (40.8) into (40.7) gives the clean formula
+[
+\boxed{
+S_W^{\rm stat}(N)=
+2\sqrt2
+\sum_{1\le a\le A_N}
+a\!
+\sum_{\lceil a/\kappa_+\rceil\le b\le
+       \lfloor a/\kappa_-\rfloor}
+{W(Nb^2/a^2)\over b^2}
+e\!\left(-{Nb\over a}\right).
+}
+\tag{40.9}
+]
+Here (S_W^{\rm stat}) denotes the stationary main term of (40.1),
+not the complete Poisson transform.
+
+### 40.3 Connection to the incomplete dilogarithm cone
+
+The phase in (40.9) depends only on the rational slope (a/b).
+If the inner (b)-range were unrestricted, it would give
+[
+a\sum_{b\ge1}{e(-Nb/a)\over b^2}
+=a\operatorname{Li}_2(e(-N/a)).
+]
+The actual range is the complementary triangular restriction
+[
+a/\kappa_+\le b\le a/\kappa_-,
+]
+with the smooth factor (W(Nb^2/a^2)). Thus (40.9) is the same
+incomplete reciprocal cone as §32, now obtained directly from the
+(	au(R))-weighted local saddle.
+
+The Möbius-harmonic identity (40.8) is the new point: it eliminates both
+the gcd dilation and its harmonic weight *exactly*. Consequently, factoring
+the resonant (R)'s or evaluating the complete CRT product is not needed
+for this stationary main term. The unresolved operation is now solely the
+aggregate evaluation of the rational cone (40.9), together with its
+Poisson endpoint/remainder ledger.
+
+A raw scan of (40.9) is not a complexity improvement. Its number of
+lattice pairs is generally much larger than (M_0), and summing in (b)
+returns truncated dilogarithms while summing in (a) returns reciprocal
+Weyl sums. Applying the same B-process again reproduces (40.1). This
+confirms that the remaining obstacle is not the divisor multiplicity:
+it is a genuinely faster evaluation of the *incomplete reciprocal cone*.
+
+For the classical divisor Voronoï normalization used in the alternative
+route, one may take
+[
+\alpha(x)=4K_0(4\pi\sqrt{x})-2\pi Y_0(4\pi\sqrt{x}),
+]
+as in Ivić, *The Riemann Zeta-Function*, Chapter 3, §1, formulae
+(3.2)–(3.3). The hyperbola/B-process calculation above does not require
+applying that full Voronoï formula; it works directly on the stationary
+model (40.1).
