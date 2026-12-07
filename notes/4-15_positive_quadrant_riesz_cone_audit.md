@@ -7060,13 +7060,14 @@ This closes only the exact same-cutoff algebraic interface. It does **not** show
 
 ## 58. Lean audit of the cellwise cutoff obligation (§56.4)
 
-What is already formalized (`Paired/WeightedRunCut.lean`), for the **Riesz weight only** (\(s=1\), weight \(n+1-xy\)): `weightedRunLow_add_cutRun` (unconditional low/cut split, no gap or multiplicity) and `weightedRegionSpec_eq_runLow_add_cutSpec` (certified nodes: region spec \(=\) pruned low run \(+\) sum of first-high cut-subtree specs).
+**Correction to an earlier draft of this section:** the generic-weight machinery already exists. `Paired/GeneralWeightPartition.lean` proves the strip and branch partitions for any product-only weight \(F\); `Paired/TruncatedRun.lean` gives `truncRun_exact` (region sum \(=\) truncated low value \(+\) region sums of the cut nodes) with `truncRun_cut_mIdx` (every cut node has \(P<m\)); `Paired/TruncatedAssembly.lean` gives `trunc_split_exact`; `Paired/TruncatedFromRoot.lean` builds the local certificates from root data.
 
-What is missing for the spline weight:
+Formalized here (`HigherSplineCell.lean`, `HigherSplineTruncSplit.lean`):
 
-1. `weightedRun`, `weightedStripContribution`, `weightedBranchPolygon`, `weightedTerminal*`, `weightedFallback` and `Node.weightedRegionSpec` are all specific to the weight \(n+1-xy\). Only the *top loop* has a generic-weight (`…G`) version (`Paired/GenericTopLoop`). There is no generic-weight run, region spec, or certificate, so the spline analogue of the cut identity cannot be stated yet.
-2. Even with (1), the identification of the cut residual with the truncated positive-quadrant transform (central wedge, axes, moving boundaries) is the actual mathematical content of §56.4 and has no Lean counterpart.
+- `sum_splineWeight_decompose`, `nodeWeightSum_spline_decompose`: any region sum of the spline weight is \(\frac1{\text{norm}}\sum_j c_j\sum(T+jh-H)_+^s\), so cut-node contributions reduce to the \(s+1\) truncated-power weights.
+- `spline_trunc_split_exact`: `trunc_split_exact` specialised to \(F=\)`splineWeight s h T`, \(n=T+sh\): exact low/high split, with `spline_truncRoots_cut_mIdx` (all cut nodes have \(P<m(F)\)).
 
-Reduction proved in `HigherSplineCell.lean`: `sum_splineWeight_decompose` shows that on any finite index set the spline-weight sum is \(\frac1{\text{norm}}\sum_j c_j\sum_i(T+jh-z_i)_+^s\). The cellwise identity therefore only needs to be established for the \(s+1\) truncated-power weights \(z\mapsto(T+jh-z)_+^s\), uniformly in the shift; the \(c_j\) and normalisation factor out of every cell.
+Still open:
 
-Suggested order: (a) generalise `weightedPoint`/region spec/polygon/strip formulas from \(n+1-xy\) to a weight \(G(xy)\) that is polynomial of degree \(s\) on the support; (b) rerun the certificate induction for that weight; (c) only then attack the positive-quadrant identification.
+1. `hdecomp`, the generic-weight **top-level decomposition** \(\mathrm{cumSum}\,f\,r=\text{rootPiece}+\sum_{\text{roots}}\mathcal W_F(N)\). The repository proves it only for \(n+1-xy\) (`WeightedTopRunBridge*`); `Paired/GenericTopNode.lean` supplies the node-level ingredient.
+2. The identification of the cut residual \(\sum_{\text{cut}}\mathcal W_F(N)\) with the truncated positive-quadrant transform (central wedge, axes, moving boundaries). This is the actual content of §56.4 and has no Lean counterpart.
