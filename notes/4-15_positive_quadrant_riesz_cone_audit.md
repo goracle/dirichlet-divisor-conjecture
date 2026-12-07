@@ -2692,3 +2692,114 @@ Thus the \(6/19\) balance is now explained structurally, but the full tail has n
 \sum_{j>k/K_0}\frac{e(-Nj/k)}{j^2}
 \]
 together with its finite-endpoint corrections, at cost \(N^{4/15+o(1)}\) or below. Merely applying the same B-process again returns the reciprocal sum and does not meet that target.
+
+
+## 26. Exact normalization: the returned Bernoulli block is the Lean partial Riesz primitive
+
+The self-dual return in §25 can be matched to the actual point-mass coefficient in proof-ledger §10.4. There the leading kink term for one positive-frequency pair \((j,\ell)\), \(R=j\ell\), is
+\[
+-\frac{N^{3/4}}{4\sqrt2\,\pi^2R^{5/4}}
+e\!\left(-2\sqrt{RN}-\frac18\right).
+\tag{26.1}
+\]
+Poisson in \(\ell\) contributes the stationary amplitude
+\[
+\frac{(j\ell_*)^{-5/4}}{\sqrt{\phi''(\ell_*)}}
+=\sqrt2\,N^{-3/4}j^{-2}k,
+\qquad \ell_*=\frac{Nj}{k^2}.
+\]
+The positive-curvature Gaussian phase \(e(1/8)\) cancels the \(\,e(-1/8)\,\) in (26.1). Therefore the transformed *single complex branch* has coefficient
+\[
+-\frac1{4\pi^2}\frac{k}{j^2}e(-Nj/k).
+\]
+The conjugate frequency branch contributes its complex conjugate. Their sum is
+\[
+-\frac1{2\pi^2}\frac{k}{j^2}
+\cos(2\pi Nj/k).
+\]
+Summing over \(j\ge1\) gives
+\[
+-\frac{k}{2\pi^2}
+\operatorname{Re}\operatorname{Li}_2(e(-N/k))
+=-\frac{k}{2}B_2(\{N/k\}).
+\]
+Thus, after the positive/negative frequency pairing, the safe complete-saddle block \(k\le cK_0\) in §25 is exactly
+\[
+\boxed{
+-\frac12\sum_{k\le cK_0}kB_2(\{N/k\}),
+}
+\tag{26.2}
+\]
+with no undetermined factor of \(2\) or \(\pi\). The opposite-sign Fourier quadrant is exponentially decaying and belongs to the \(K_0\)-type remainder; (26.2) is the oscillatory same-sign pair.
+
+### 26.1 Exact conversion to a partial first Riesz mean
+
+For any integer \(A\ge1\), set
+\[
+q_k=\left\lfloor\frac Nk\right\rfloor,\qquad
+r_k=N-kq_k,
+\qquad
+\mathcal R_A(N)=
+\sum_{k=1}^{A}\sum_{y=1}^{q_k}(N-ky).
+\]
+Termwise expansion gives
+\[
+kB_2(r_k/k)
+=\frac{N^2}{k}-N(2q_k+1)
++k\left(q_k^2+q_k+\frac16\right).
+\]
+On the other hand,
+\[
+2\sum_{y=1}^{q_k}(N-ky)
+=2Nq_k-kq_k(q_k+1).
+\]
+Subtracting the latter from the former and summing \(k\le A\) yields the exact identity
+\[
+\boxed{
+\sum_{k=1}^{A}kB_2(\{N/k\})
+=N^2H_A-NA+\frac{A(A+1)}{12}
+-2\mathcal R_A(N).
+}
+\tag{26.3}
+\]
+The zero-weight boundary \(ky=N\) can be included or omitted, so
+\[
+\boxed{
+\mathcal R_A(N)
+=\operatorname{weightedS1}(N-1,A+1),
+}
+\tag{26.4}
+\]
+where weightedS1 is the exact Lean definition in WeightedTop.lean (its weight is \((N-1)+1-ky=N-ky\)). The initial strip with weight \(N+1-ky\) is
+\[
+\operatorname{weightedS1}(N,A+1)
+=\mathcal R_A(N)+D_A(N),
+\qquad
+D_A(N)=\sum_{k\le A}\left\lfloor\frac Nk\right\rfloor.
+\tag{26.5}
+\]
+
+Combining (26.2) and (26.3), the complete-saddle return is
+\[
+\boxed{
+-\frac12\sum_{k\le A}kB_2(\{N/k\})
+=
+-\frac{N^2}{2}H_A+\frac{NA}{2}
+-\frac{A(A+1)}{24}
++\operatorname{weightedS1}(N-1,A+1),
+}
+\tag{26.6}
+\]
+for \(A=\lfloor cK_0\rfloor\).
+
+This identifies the returned dual block with the existing Lean initial-column primitive *exactly*. It is not a faster new object: evaluating it by the existing direct weightedS1 definition still costs \(A\) columns, while the desired gain requires a new fast evaluator for this partial Riesz primitive together with its floor-sum companion when the weight is \(N+1-ky\).
+
+### 26.2 Cancellation question: what is and is not established
+
+Equation (26.6) fixes the sign and normalization of the returned same-sign Bessel branch. It does **not** prove that this partial Riesz term cancels another term in the full compact-bump smoothing identity. The exact smoothing identity is
+\[
+R(\bar x)=S_{\rm smooth}+\mathcal C,
+\]
+so any cancellation must be exhibited between (26.6) and an independently derived term in \(S_{\rm smooth}\) or in the finite-cone edge/axis ledger, with matching cutoff \(A\), not inferred from both containing \(B_2\).
+
+At present, the established formulas show that the high-kink tail returns the same partial Riesz computation with the same sign as its Bernoulli representation. No opposite copy with matching finite cutoff has been identified. The correct conclusion is therefore *self-reproduction, not cancellation*. A useful next test is to derive the corresponding algebraic Bernoulli term in the smooth Voronoï component with the same cutoff and compare it before any further B-process.
