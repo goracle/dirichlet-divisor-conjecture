@@ -2278,18 +2278,26 @@ Repeated integration by parts gives the exact finite identity
 }
 \tag{23.7}
 \]
-For \(|u|\ge R\), direct differentiation of
-\(w_\Lambda=2(4\Lambda+u^2)^{-1/2}\) gives
+The bound must distinguish the two amplitude regimes. For \(R\le |u|\le\sqrt\Lambda\), differentiation gives
 \[
 |w_{\Lambda,k}(u)|
 \le C_K\Lambda^{-1/2}|u|^{-2k}.
 \]
-Hence the final tail is bounded by
+For \(|u|\ge\sqrt\Lambda\), the correct bound is instead
 \[
-\boxed{
-\left|\int_\alpha^\beta w_{\Lambda,K}(u)E(u)\,du\right|
-\ll_K \Lambda^{-1/2}R^{1-2K}.
-}
+|w_{\Lambda,k}(u)|
+\le C_K|u|^{-1-2k}.
+\]
+These follow inductively from the recurrence: in the first range derivatives of \(w_\Lambda\) cost \(\Lambda^{-1/2}|u|^{-j}\), while in the second they cost \(|u|^{-1-j}\); each recurrence step adds two inverse powers of \(u\). Splitting the tail at \(\sqrt\Lambda\) (the artificial boundary terms cancel between the adjacent intervals) gives
+\[
+\begin{aligned}
+\left|\int_{\alpha}^{\beta}w_{\Lambda,K}(u)E(u)\,du\right|
+&\ll_K
+\Lambda^{-1/2}\int_R^{\sqrt\Lambda}u^{-2K}\,du
++\int_{\sqrt\Lambda}^{\infty}u^{-1-2K}\,du\\
+&\ll_K
+\boxed{\Lambda^{-1/2}R^{1-2K}+\Lambda^{-K}}.
+\end{aligned}
 \tag{23.8}
 \]
 The boundary terms at \(u=u_1,u_X,\pm R\) are explicit algebraic multiples of
@@ -2302,12 +2310,17 @@ e(2\Lambda+R^2).
 \]
 The \(u_1\) row is the already-isolated \(y=1\) edge; the \(u_X\) row is the square-boundary endpoint ledger from §§9, 15, and 20; the artificial \(\pm R\) terms cancel against the corresponding local-interval endpoint terms, up to the controlled amplitude-expansion error (23.6).
 
-After multiplication by \(\|G\|_1\) and the \(a^{-2}b^{-2}\) weights, (23.8) contributes at most
+After multiplication by \(\|G\|_1\) and the \(a^{-2}b^{-2}\) weights, the first term in (23.8) contributes
 \[
 N^{26/19-2/5-3/10+(1-2K)/10+o(1)}
 =N^{\,73/95-K/5+o(1)}.
 \]
-Thus \(K=K(B)\) fixed makes the summed tail \(O(N^{-B})\). This gives a uniform remainder estimate, not just a formal Fresnel replacement.
+The second contributes
+\[
+N^{26/19-2/5-3K/5+o(1)}
+=N^{\,92/95-3K/5+o(1)},
+\]
+using \(\Lambda\gg N^{3/5}\). Both are \(O(N^{-B})\) for a sufficiently large fixed \(K=K(B)\). This gives a uniform remainder estimate, not just a formal Fresnel replacement.
 
 ### 23.3 The exact number of modes requiring the local Fresnel profile
 
@@ -2971,3 +2984,13 @@ The nonstationary Poisson remainders and these endpoint terms must still be reta
 ### Consequence
 
 A repeated one-dimensional B-process cannot by itself resolve the complementary cone. After two transforms the interior stationary phase is back to the original square-root phase, and all new information is in the finite endpoints / near-resonant modes. Any improvement below the \(6/19\) finite-table architecture must therefore use a genuinely different ingredient: a coupled two-variable transform, an aggregate arithmetic evaluation of the reciprocal cone, or cancellation among its endpoint terms. This is not a lower bound for arbitrary algorithms.
+
+
+### 23.4 Fresnel sign convention
+
+The exact Morse-coordinate identity (23.1) contains \(e(+u^2)\), whereas §22 defined the evaluator using \(e(-u^2)\). They are complex conjugates:
+\[
+\int_0^\eta e(+u^2)\,du
+=\overline{\int_0^\eta e(-u^2)\,du}.
+\]
+Thus the §22 routine applies without change to absolute-error bounds; for complex interval output, conjugate its enclosure. This is a convention alignment, not an additional analytic cost.
