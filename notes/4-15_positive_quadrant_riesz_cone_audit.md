@@ -5114,3 +5114,52 @@ the one-dimensional ratio phase, but the naive absolute-truncation
 argument fails for every fixed order (\ell). This is a stationary
 main-term calculation; finite-difference conditioning and the full
 higher-order Bessel remainder must also be charged in any algorithm.
+
+
+## 44. Falsification audit: §43 higher-Riesz endpoint claim is invalid
+
+**Status correction (2026-12-07).** The proposed higher-Riesz shortcut in
+§43 is not established and its displayed endpoint-order argument is
+incorrect.
+
+The definition there is
+[
+\mathcal R_\ell(N)=
+\sum_{n\le N}\binom{N-n+\ell}{\ell}\tau(n).
+]
+At the endpoint (n=N), its weight is
+[
+\binom{0+\ell}{\ell}=1,
+]
+not zero. As a polynomial in (j=N-n), the weight
+[
+\binom{j+\ell}{\ell}
+=1+\frac{\ell(\ell+1)}{2}j+O(j^2)
+]
+has a nonzero constant term. It therefore does not have vanishing order
+(ell) at (j=0).
+
+The finite-difference identity
+[
+\mathcal R_\ell(N)-\mathcal R_\ell(N-1)
+=\mathcal R_{\ell-1}(N)
+]
+is algebraically correct with the corresponding definition at lower
+orders, but it does not imply endpoint vanishing. In particular, the
+Bessel endpoint expansion cannot be assigned the factor (j^\ell)
+claimed in §43.1. The coefficient shape (43.1), the transformed kernel
+(43.2), the primitive-numerator weight (43.4), and the conclusion that
+higher Riesz order leaves only (1/p) decay are therefore **withdrawn**.
+They must not be used in the complexity ledger.
+
+A modified weight that actually vanishes at (n=N), such as
+(inom{N-n}{\ell}), would define a different summatory transform;
+its finite differences and its relation to the target first Riesz mean
+must be derived afresh. One cannot repair §43 merely by changing the
+binomial coefficient in the displayed definition.
+
+This audit illustrates the required standard for future entries:
+(i) verify the exact endpoint order from the actual discrete weight;
+(ii) derive the Bessel coefficient from that weight before any exponent
+balance; and (iii) keep stationary-main-term identities separate from
+the full Poisson formula and its boundary/remainder terms.
