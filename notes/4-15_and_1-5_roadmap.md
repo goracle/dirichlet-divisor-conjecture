@@ -4,7 +4,7 @@
 
 This note is a research roadmap for the next complexity improvements. It is **not** a claim that either new exponent has been proved.
 
-A companion [proof ledger](4-15_proof_ledger.md) records the exact compact-bump smoothing identity, the dual-index cutoff for the *smoothed Riesz term*, and a conditional fallback-cost theorem. Two further notes now isolate the [low-side branch-spine charge](4-15_spine_length_charge.md) and the [polynomial-weight and paired-rectangle machinery](4-15_polynomial_weight_extension.md). The remaining issue is to prove that the actual correction traversal is the required pruned paired subforest and to identify an exact high-side evaluation of its residual.
+A companion [proof ledger](4-15_proof_ledger.md) records the exact compact-bump smoothing identity, the dual-index cutoff for the *smoothed Riesz term*, and a conditional fallback-cost theorem. Further notes isolate the [low-side branch-spine charge](4-15_spine_length_charge.md), the [polynomial-weight and paired-rectangle machinery](4-15_polynomial_weight_extension.md), and the newer [positive-quadrant higher-Riesz cone audit](4-15_positive_quadrant_riesz_cone_audit.md). The cone audit records exact positive-quadrant integration-by-parts and Bessel identities, plus a conditional finite-cone endpoint analysis; it does not claim an end-to-end improvement. The remaining issue is to prove the actual correction traversal / central-wedge interface and the uniform high-side tail evaluation.
 
 The existing results are the baseline:
 
