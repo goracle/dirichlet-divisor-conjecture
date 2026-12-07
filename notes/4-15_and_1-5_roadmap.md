@@ -654,3 +654,12 @@ The CRT progression audit has one further qualification: the stationary lower-en
 ### 9.1 Exact divisor regrouping of the finite central saddle
 
 The new §39 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) proves that, for the finite positive-ℓ block (R=g^2bc\le M=N^{7/19+o(1)}), the localized first-Poisson saddle lies on the constant plateau of ω_A exactly when (c>b). The localized integral is then a function of (R) alone, and the complete multiplicity is ((\tau(R)-\mathbf1_{R\text{ square}})/2). This bypasses the CRT partial-root fringe of §38 for the central saddle germ, but not for the nonstationary cutoff-edge complement. The resulting one-dimensional τ-weighted oscillatory sum and that edge complement are now the two explicit finite-block obligations.
+
+
+### 9.2 Gcd/harmonic cancellation in the divisor-weighted saddle
+
+Section 40 of the [positive-quadrant audit](4-15_positive_quadrant_riesz_cone_audit.md) now gives a direct hyperbola/B-process derivation of the incomplete reciprocal cone from the grouped τ-weighted saddle. After reducing the dual frequency and divisor by their gcd, the dilation contributes (H_{\lfloor\sqrt{N-1}/u\rfloor}). Möbius inversion removes coprimality, and the exact identity
+\[
+\sum_{d\le B}\frac{\mu(d)}d H_{\lfloor B/d\rfloor}=1
+\]
+cancels the harmonic factor. This yields the unrestricted rational cone (40.9). It avoids factoring the resonant integers, but it does not evaluate the cone faster: summing either coordinate returns truncated dilogarithms or reciprocal Weyl sums. The next algorithmic problem is therefore the aggregate evaluation of that cone, not the original τ-weighted sum.
