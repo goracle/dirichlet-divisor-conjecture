@@ -2407,3 +2407,142 @@ For the complementary modes, \(|u_X|\ge2R\) uniformly throughout the product win
 so a fixed number \(K=K(B)\) of endpoint integrations suffices. The rational endpoint sums are exactly those in §20, and their special-function evaluations are covered by §21.
 
 Thus the *uniform incomplete-stationary-phase remainder* is now reduced to explicit local-amplitude and nonstationary-tail bounds, with a special-mode count \(N^{12/95+o(1)}\). The remaining global bottlenecks are the full Bessel-symbol remainder and the finite restricted Li-table bit-cost; no end-to-end \(4/15\) or \(1/5\) theorem is claimed here.
+
+
+## 24. Full Bessel-symbol tail: finitely many oscillatory terms plus an absolute remainder
+
+The remaining qualification in §19 can be removed. For real \(z>0\), NIST DLMF §10.17(iii), equations 10.17.3–10.17.4 and the real-argument error statement following them, gives separate first-omitted-term bounds for the even and odd Hankel series of \(Y_\nu(z)\). The hypotheses hold for \(\nu=0\) and every truncation order at least one. See [DLMF §10.17](https://dlmf.nist.gov/10.17), in particular equations 10.17.1–10.17.4 and the error bounds in §10.17(iii).
+
+Let
+\[
+a_0(0)=1,\qquad
+a_k(0)=\frac{(-1)(-9)\cdots(-(2k-1)^2)}{k!\,8^k}
+\quad(k\ge1),
+\qquad
+\omega=z-\frac\pi4.
+\]
+For any fixed integer \(J_B\ge1\),
+\[
+Y_0(z)=\sqrt{\frac2{\pi z}}\left[
+\sin\omega\sum_{k=0}^{J_B-1}
+\frac{(-1)^ka_{2k}(0)}{z^{2k}}
++
+\cos\omega\sum_{k=0}^{J_B-1}
+\frac{(-1)^ka_{2k+1}(0)}{z^{2k+1}}
+\right]+\mathcal R_{J_B}(z),
+\]
+with
+\[
+\boxed{
+|\mathcal R_{J_B}(z)|
+\le
+\sqrt{\frac2{\pi z}}\left(
+|a_{2J_B}(0)|z^{-2J_B}
++
+|a_{2J_B+1}(0)|z^{-2J_B-1}
+\right).
+}
+\tag{24.1}
+\]
+For fixed \(J_B\), the coefficients are rational and have \(O(J_B\log J_B)\) bits. In particular,
+\[
+|\mathcal R_{J_B}(4\pi\sqrt{mr})|
+\le C_{J_B}(mr)^{-1/4-J_B}.
+\tag{24.2}
+\]
+
+### 24.1 The Bessel remainder is absolutely negligible over the entire product spectrum
+
+Recall that the Poisson denominators contribute \(a^{-2}b^{-2}=(ab)^{-2}=m^{-2}\), and the number of pairs with product \(m\) in any restricted cone is at most \(d(m)\). Thus the contribution of (24.2) to the complete positive-quadrant sum is bounded by
+\[
+\begin{aligned}
+E_{\rm Bessel\ rem}
+&\ll C_{J_B}\|G\|_1
+N^{-1/4-J_B}
+\sum_{m\ge1}d(m)m^{-9/4-J_B}\\
+&\ll C_{J_B,s}
+N^{26/19-1/4-J_B}.
+\end{aligned}
+\tag{24.3}
+\]
+The divisor series converges absolutely. The exponent is
+\[
+\frac{26}{19}-\frac14-J_B
+=\frac{85}{76}-J_B.
+\]
+Therefore for any desired error \(N^{-B}\), choosing the *fixed* truncation order
+\[
+J_B>\frac{85}{76}+B
+\]
+makes (24.3) \(O(N^{-B})\). This is an absolute estimate over all \(m\), so it does not depend on the high-cone cutoff \(M\), the number of radial integrations, or the diagonal smoothing order \(s(N)\).
+
+The modified Bessel term is easier. DLMF §10.40(ii), equations 10.40.2 and the real-argument remainder statement, gives for \(z>0\)
+\[
+K_0(z)=\sqrt{\frac{\pi}{2z}}e^{-z}
+\left(1+O(z^{-1})\right),
+\]
+with the remainder bounded by the first omitted term. Consequently
+\[
+E_{K_0}
+\ll C_sN^{26/19-1/4}e^{-c\sqrt N},
+\tag{24.4}
+\]
+which is smaller than every fixed negative power of \(N\). See [DLMF §10.40](https://dlmf.nist.gov/10.40), equations 10.40.2 and the real-argument error statement in §10.40(ii).
+
+### 24.2 The finitely many retained Bessel symbols
+
+Each retained \(Y_0\) term is a sine or cosine of
+\[
+\lambda_m(r)=4\pi\sqrt{mr}
+\]
+times an amplitude
+\[
+c_j\,m^{-1/4-j/2}r^{-1/4-j/2}G(r),
+\qquad 0\le j\le 2J_B-1.
+\]
+After including the two Poisson denominators and grouping by \(m=ab\), the coefficient is \(D_q(m)m^{-9/4-j/2}\), where \(D_q(m)\le d(m)\).
+
+Apply the radial recurrence of §19 with
+\[
+A_{m,j}(r)=G(r)r^{-1/4-j/2},\qquad
+q_m(r)=\frac{\sqrt r}{2\pi i\sqrt m},
+\]
+and \(K\) integrations by parts. For fixed \(j\),
+\[
+\|A_{m,j}^{(k)}\|_1
+\le C_{s,j}N^{7/4-j/2}h^{-k-2},
+\]
+and the same product-rule argument as §19 gives
+\[
+\left\|\mathcal L_m^K A_{m,j}\right\|_1
+\le C_{s,j,K}
+N^{7/4-j/2}h^{-2}
+\left(\frac{\sqrt{N/m}}h\right)^K.
+\]
+Thus the finite-symbol tail is
+\[
+\boxed{
+E_j(M)
+\ll C_{s,j,K}
+N^{7/4-j/2+K/2}h^{-K-2}
+M^{-5/4-j/2-K/2+\epsilon}.
+}
+\tag{24.5}
+\]
+For every \(j\ge0\), the exponent is no worse than the leading \(j=0\) exponent from §19. Therefore the original balance
+\[
+h=N^{6/19+o(1)},\qquad M=N^{7/19+o(1)}
+\]
+continues to control the entire finite Bessel expansion. The coefficient growth is harmless because \(J_B\) is fixed once the requested absolute error power \(B\) is fixed.
+
+### 24.3 What this closes
+
+The high-cone radial Bessel tail is now reduced to:
+
+1. finitely many explicit oscillatory symbols, all covered by the radial recurrence and the balance in §19;
+2. an absolutely summable Bessel remainder, covered by (24.3);
+3. an exponentially small \(K_0\) term, covered by (24.4).
+
+In particular, no derivative bounds for a Bessel remainder of order \(s(N)\) are needed. The full Bessel asymptotic remainder is no longer an independent obstruction to the \(6/19+o(1)\) high-side balance.
+
+The remaining major global obligation is the certified finite restricted Li-table evaluator (including its precision and query-construction cost), followed by one combined error/bit-cost ledger for the strip and square. This does not yet establish the \(4/15\) or \(1/5\) end-to-end targets.
