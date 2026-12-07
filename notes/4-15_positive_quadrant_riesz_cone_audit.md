@@ -1,0 +1,531 @@
+# Higher-Riesz positive-quadrant transform: endpoint audit
+
+Date: 2026-12-06
+
+## Status
+
+This note records an audited analytic reduction for the higher-Riesz compact-transition kernel. It is deliberately not an end-to-end complexity claim.
+
+The following are established by direct calculation, subject to the Abel interpretation stated below:
+
+1. the exact finite-difference ramp \(\Phi_{s,h}\);
+2. the exact double integration-by-parts identity for nonzero cosine modes;
+3. the complete-positive-quadrant \(K_0-Y_0\) transform of the compact mixed derivative;
+4. a quantitative bound for replacing the positive-integer quadrant by the complete positive quadrant;
+5. an exact digamma/Hurwitz-zeta evaluation of the leading high-cone endpoint denominator sum;
+6. the corrected count \(N^{8/95+o(1)}\) for the finite angular transition modes.
+
+The following remain conditional/open:
+
+- the uniform all-order expansion of the finite-square angular integral and the summed bound for all endpoint symbols beyond the leading one;
+- a certified implementation of the resulting special-function / polynomial-exponential sums;
+- a precise identity assigning the central frequency wedge to the paired Sladkey frontier;
+- the full high-cone radial Bessel-tail / restricted Li-table theorem with bit-cost and precision bounds.
+
+In particular, \(6/19+o(1)\) is still a conditional high-side target, not an established algorithm for the first Riesz mean.
+
+---
+
+## 1. Exact finite-difference ramp
+
+Fix an integer \(s\ge 2\), an integer \(h\ge1\), and define
+\[
+c_j=(-1)^{s-j+1}\binom sj
+\left(\frac{s+1}{2}-\frac js\right),
+\qquad 0\le j\le s.
+\]
+The binomial moment identities are
+\[
+\sum_{j=0}^s c_jj^r=0\quad(0\le r\le s-2),
+\qquad
+\sum_{j=0}^s c_jj^{s-1}=(s-1)!,
+\qquad
+\sum_{j=0}^s c_jj^s=0.
+\]
+Equivalently,
+\[
+\sum_{j=0}^s c_j(t+j)^s=s!\,t.
+\]
+
+Put
+\[
+\Phi_{s,h}(u)=\frac{h^{1-s}}{s!}
+\sum_{j=0}^s c_j(u+jh)_+^s.
+\]
+Then exactly
+\[
+\Phi_{s,h}(u)=u\quad(u\ge0),
+\qquad
+\Phi_{s,h}(u)=0\quad(u\le-sh).
+\]
+It is a piecewise polynomial of degree \(s\), globally \(C^{s-1}\).
+
+For \(T=N+1\), the target first Riesz mean
+\[
+R_1(N)=\sum_{ab\le N}(N+1-ab)
+\]
+has the exact finite-transition representation
+\[
+\boxed{
+R_1(N)=
+\sum_{a,b\ge1}\Phi_{s,h}(T-ab)
+-\sum_{r=1}^{sh-1}\Phi_{s,h}(-r)d(T+r).
+}
+\tag{1.1}
+\]
+The second term involves only \(sh-1\) consecutive divisor values. Its factorization / evaluation cost must still be charged in the chosen computational model.
+
+A useful coefficient bound is
+\[
+\sum_{j=0}^s|c_j|
+\le (s+1)2^{s-1}.
+\]
+Writing
+\[
+p_s(t)=\frac1{s!}\sum_{j=0}^s c_j(j-t)_+^s,
+\qquad \Phi_{s,h}(-ht)=h\,p_s(t),
+\]
+gives, for \(0\le k\le s\),
+\[
+p_s^{(k)}(t)=
+\frac{(-1)^k}{(s-k)!}
+\sum_{j>t}c_j(j-t)^{s-k}.
+\]
+Hence
+\[
+\max_{0\le k\le s}\|p_s^{(k)}\|_\infty
+\le (s+1)2^{s-1}e^s
+=\exp(O(s)).
+\tag{1.2}
+\]
+The exact rational coefficients on the \(s\) transition pieces have bit lengths \(O(s\log(sh))\). Cruder derivative / composition bounds of the form \(\exp(O(s\log s))\) are therefore safe for the later diagonal-order discussion.
+
+---
+
+## 2. Exact double integration by parts
+
+Let
+\[
+f(x,y)=\Phi_{s,h}(T-xy),
+\]
+and for positive integers \(a,b\) define the Abel-regularized cosine coefficient
+\[
+F_{a,b}=
+\int_1^\infty\int_1^\infty
+f(x,y)\cos(2\pi ax)\cos(2\pi by)\,dx\,dy.
+\]
+The ramp \(f\) is not compactly supported in the region \(xy<T\), so this displayed integral is interpreted by inserting a decaying Abel factor and then taking its limit. After two integrations by parts in each variable, all nontrivial derivatives below are compactly supported in \(T\le xy\le T+sh\), and the resulting identity is ordinary.
+
+For an integer frequency \(a\),
+\[
+\int_1^\infty u(x)\cos(2\pi ax)\,dx
+=-\frac{u'(1)}{(2\pi a)^2}
+-\frac1{(2\pi a)^2}
+\int_1^\infty u''(x)\cos(2\pi ax)\,dx,
+\]
+whenever the Abel limit and derivatives are valid. Applying this successively in \(x\) and \(y\) gives
+\[
+\boxed{
+\begin{aligned}
+(2\pi a)^2(2\pi b)^2F_{a,b}
+={}& f_{xy}(1,1)\\
+&+\int_1^\infty f_{xyy}(1,y)\cos(2\pi by)\,dy\\
+&+\int_1^\infty f_{xxy}(x,1)\cos(2\pi ax)\,dx\\
+&+\int_1^\infty\int_1^\infty
+f_{xxyy}(x,y)\cos(2\pi ax)\cos(2\pi by)\,dx\,dy.
+\end{aligned}
+}
+\tag{2.1}
+\]
+The derivatives are
+\[
+f_{xy}(1,1)=-1,
+\]
+\[
+f_{xyy}(1,y)=2\Phi''(T-y)-y\Phi'''(T-y),
+\]
+\[
+f_{xxy}(x,1)=2\Phi''(T-x)-x\Phi'''(T-x),
+\]
+and
+\[
+f_{xxyy}(x,y)
+=2\Phi''(T-xy)-4xy\Phi'''(T-xy)+(xy)^2\Phi''''(T-xy).
+\]
+
+Define
+\[
+g(r)=\Phi(T-r),\qquad G(r)=(r^2g''(r))''.
+\]
+Then
+\[
+G(r)=2\Phi''(T-r)-4r\Phi'''(T-r)+r^2\Phi''''(T-r),
+\]
+and the double integral in (2.1) is
+\[
+B^+_{a,b}=
+\int_1^\infty\int_1^\infty
+G(xy)\cos(2\pi ax)\cos(2\pi by)\,dx\,dy.
+\]
+The function \(G\) is supported on \([T,T+sh]\).
+
+The two one-dimensional edge functions are supported on \([T,T+sh]\) as well. For \(L=s-3\), their derivatives through order \(L-1=s-4\) vanish at both endpoints, and
+\[
+\|[2\Phi''(T-\cdot)-(\cdot)\Phi'''(T-\cdot)]^{(L)}\|_1
+\le C_s N h^{-L-1},
+\]
+where \(C_s=\exp(O(s\log s))\) is a safe bound. Repeated integration by parts in the edge variable therefore gives, after summing with the \(a^{-2}b^{-2}\) factors over \(b>qa\),
+\[
+E_{\rm edge}
+\ll C_s N h^{-L-1}q^{-L-1}.
+\tag{2.2}
+\]
+The corner term contributes at most
+\[
+\sum_{a\ge1}\sum_{b>qa}
+\frac1{(2\pi a)^2(2\pi b)^2}
+\ll q^{-1}.
+\tag{2.3}
+\]
+These are explicit lower-dimensional corrections, not part of the Bessel bulk.
+
+---
+
+## 3. Complete-positive-quadrant Bessel transform
+
+Define the complete-quadrant coefficient
+\[
+B^{\rm all}_{a,b}
+=\int_0^\infty\int_0^\infty
+G(xy)\cos(2\pi ax)\cos(2\pi by)\,dx\,dy,
+\]
+again with the natural Abel prescription.
+
+Use
+\[
+x=\sqrt r\,e^{v/2},\qquad y=\sqrt r\,e^{-v/2},
+\qquad dx\,dy=\frac12\,dr\,dv.
+\]
+The product of cosines is half the sum of the matching-sign and opposite-sign cosine phases. Recentring \(v\) at \(\log(b/a)\) for the matching-sign phase, and using the standard Abel integral representations of \(Y_0\) and \(K_0\), yields
+\[
+\boxed{
+B^{\rm all}_{a,b}
+=\int_T^{T+sh}G(r)
+\left[
+K_0(4\pi\sqrt{abr})
+-\frac{\pi}{2}Y_0(4\pi\sqrt{abr})
+\right]\,dr.
+}
+\tag{3.1}
+\]
+The constants follow from
+\[
+\int_{-\infty}^{\infty}
+\cos(z\cosh u)\,du=-\pi Y_0(z),
+\qquad
+\int_{-\infty}^{\infty}
+\cos(z\sinh u)\,du=2K_0(z).
+\]
+The Jacobian and cosine-product factors combine to give (3.1).
+
+### 3.1 Error from replacing \(x,y\ge1\) by \(x,y>0\)
+
+The difference between \(B^+_{a,b}\) and \(B^{\rm all}_{a,b}\) is supported on \(x<1\) or \(y<1\). These regions are disjoint on the support \(xy\ge T>1\).
+
+On \(x<1\), set \(r=xy\), so \(dx\,dy=dr\,dx/x\), with \(0<x<1\). Each exponential sign choice has phase
+\[
+\pm ax\pm br/x,
+\]
+whose \(r\)-derivative has magnitude \(b/x\). Integrating by parts \(L\) times in \(r\), with no boundary terms because \(G^{(j)}\) vanishes at both product-window endpoints for \(j<L\), gives
+\[
+|E_x(a,b)|\le \frac{\|G^{(L)}\|_1}{L(2\pi b)^L}
+\int_0^1x^{L-1}\,dx
+\ll_L b^{-L}\|G^{(L)}\|_1.
+\]
+On \(y<1\), use \(x=r/y\) instead; the phase derivative is \(a/y\), giving the analogous bound \(a^{-L}\|G^{(L)}\|_1\).
+
+For \(0\le L\le s-4\), scaling of the transition spline gives
+\[
+\|G^{(L)}\|_1
+\le C_s N^2h^{-L-2}.
+\tag{3.2}
+\]
+Therefore
+\[
+\boxed{
+\sum_{\substack{a\ge1,\ b>qa}}
+\frac{|B^+_{a,b}-B^{\rm all}_{a,b}|}{a^2b^2}
+\ll_L C_s N^2h^{-L-2}
+\left(q^{-1}+q^{-L-1}\right).
+}
+\tag{3.3}
+\]
+The \(q^{-1}\) term is the worse one. For any slowly increasing \(s\) with \(L=s-4\), \(h=N^{6/19+o(1)}\), and \(q=N^{1/5+o(1)}\), this is negligible. This justifies the complete-quadrant Bessel kernel for the *high-cone Fourier coefficients* after the explicit corner/edge ledger; it does not identify that frequency cone with the spatial low-side Sladkey region.
+
+---
+
+## 4. Finite-square cone geometry
+
+Let \(X\) be a positive integer and \(r\in[T,T+sh]\). The stationary point of
+\[
+ax+\frac{br}{x}
+\]
+is \(x_*=\sqrt{br/a}\), with \(y_*=r/x_*=\sqrt{ar/b}\).
+
+It lies in the spatial square \(x,y\ge X\), equivalently \(X\le x\le r/X\), exactly when
+\[
+\frac{X^2}{r}\le\frac ba\le\frac r{X^2}.
+\]
+Hence the slopes whose saddle is in the square for every \(r\) in the window are
+\[
+\frac{X^2}{T}\le\frac ba\le\frac{T}{X^2}.
+\]
+The two moving-boundary transition bands have width
+\[
+\Delta q\asymp\frac{sh}{X^2}.
+\]
+
+For product cutoff \(ab\le M\) and slopes \(b/a\asymp q\asymp N^{1/5}\), one has
+\[
+a\ll\sqrt{M/q}.
+\]
+The number of integer pairs in either transition band is therefore
+\[
+\#\mathcal T
+\ll \sqrt{M/q}+\frac{sh}{X^2}\frac Mq.
+\tag{4.1}
+\]
+At \(X=N^{2/5}\), \(M=N^{7/19+o(1)}\), \(h=N^{6/19+o(1)}\), and \(q=N^{1/5+o(1)}\),
+\[
+\boxed{\#\mathcal T=N^{8/95+o(1)}.}
+\tag{4.2}
+\]
+The second term in (4.1) has exponent \(\delta+\rho-1\to-6/19\), so the first term dominates. This corrects the earlier \(N^{2/95}\) count.
+
+---
+
+## 5. Exact leading upper-boundary sum in the far high cone
+
+For fixed \(r\), consider the square integral
+\[
+I_{a,b}(r)=
+\int_X^{r/X}e\!\left(ax+\frac{br}{x}\right)\frac{dx}{x},
+\qquad e(t)=e^{2\pi it}.
+\]
+Put \(t=\log x\) and \(\Psi(t)=2\pi(ax+br/x)\). Choose
+\[
+Q=\left\lceil\frac{T+sh}{X^2}\right\rceil,\qquad
+b=Qa+d,\quad d\ge1,\qquad
+\theta(r)=Q-\frac r{X^2}\ge0.
+\]
+At the upper endpoint \(x=r/X\),
+\[
+\Psi'=-2\pi X(d+a\theta),
+\qquad
+e\!\left(\frac{ar}{X}+bX\right)=e(ar/X),
+\]
+because \(bX\in\mathbb Z\). The first integration-by-parts boundary term at this endpoint is, up to its fixed factor \(i/(2\pi)\),
+\[
+\frac{e(ar/X)}{X(d+a\theta)}.
+\]
+After including the Poisson denominators \(a^{-2}b^{-2}\), the corresponding leading boundary function is
+\[
+\mathcal E_Q(r)=
+\frac{i}{2\pi X}
+\sum_{a\ge1}\frac{e(ar/X)}{a^2}
+\sum_{d\ge1}
+\frac1{(Qa+d)^2(d+a\theta(r))}.
+\tag{5.1}
+\]
+
+The inner sum is exactly evaluable. For \(A=Qa\), \(B=a\theta\), and \(D=A-B=a(Q-\theta)\), partial fractions give
+\[
+\frac1{(d+A)^2(d+B)}
+=-\frac1{D^2(d+A)}
+-\frac1{D(d+A)^2}
++\frac1{D^2(d+B)}.
+\]
+Summing over \(d\ge1\) yields
+\[
+\boxed{
+\sum_{d\ge1}
+\frac1{(Qa+d)^2(d+a\theta)}
+=
+\frac{\psi(Qa+1)-\psi(a\theta+1)}
+{a^2(Q-\theta)^2}
+-\frac{\zeta(2,Qa+1)}{a(Q-\theta)}.
+}
+\tag{5.2}
+\]
+Here \(\psi\) is the digamma function and \(\zeta(s,z)\) is the Hurwitz zeta function. Since \(Q-\theta=r/X^2\asymp q\) and \(0\le\theta\le1+o(1)\),
+\[
+\boxed{
+S_a(\theta):=
+\sum_{d\ge1}
+\frac1{(Qa+d)^2(d+a\theta)}
+\ll \frac{\log(2Qa)}{Q^2a^2}.
+}
+\tag{5.3}
+\]
+
+### 5.1 A candidate \(N^{1/5+o(1)}\) evaluator for the leading boundary term
+
+Assume
+\[
+X=N^{2/5},\quad Q\asymp N^{1/5},\quad
+h=N^{\delta+o(1)},\quad
+\delta\to6/19.
+\]
+Split the \(a\)-sum in (5.1) at \(A_0=N^{1/5}\).
+
+For \(a>A_0\), (5.3), the outer \(a^{-2}\), and
+\[
+\|G\|_1\ll C_s N^2h^{-2}
+\]
+give
+\[
+\left|\int G(r)\mathcal E_{a>A_0}(r)\,dr\right|
+\ll
+C_s\frac{N^2h^{-2}}{XQ^2A_0^3}\log N
+=N^{3/5-2\delta+o(1)}
+=N^{-3/95+o(1)}.
+\tag{5.4}
+\]
+
+For \(a\le A_0\), expand only \(S_a(\theta(r))\), not \(e(ar/X)\). The nearest digamma pole is at \(\theta=-1/a\), so on the interval \(r\in[T,T+sh]\) its Taylor parameter is
+\[
+\eta=\frac{A_0 sh}{X^2}
+=N^{-27/95+o(1)}.
+\]
+A degree-three Taylor expansion has uniform error bounded by
+\[
+\frac{\log(2Qa)}{Q^2a^2}(a\,sh/X^2)^4.
+\]
+After summing \(a\le A_0\), including the outside \(a^{-2}X^{-1}\), and integrating against \(G\), the error is
+\[
+\boxed{
+E_{\rm Taylor}
+\ll
+C_s\frac{N^2h^{-2}}{XQ^2}\eta^4
+=N^{-54/95+o(1)}.
+}
+\tag{5.5}
+\]
+The remaining integrals are
+\[
+J_{a,k}=
+\int_T^{T+sh}G(r)(r-r_0)^k e(ar/X)\,dr,
+\qquad 0\le k\le3,
+\]
+where \(r_0=T+sh/2\). On each of the \(s\) transition pieces, \(G(r)(r-r_0)^k\) is a rational polynomial. Its exponential integral is computed by the recurrence
+\[
+I_n(\omega;u,v)=
+\frac{v^ne^{i\omega v}-u^ne^{i\omega u}}{i\omega}
+-\frac n{i\omega}I_{n-1}(\omega;u,v).
+\]
+Thus the *leading upper endpoint symbol* has a candidate \(N^{1/5+o(1)}\) arithmetic-operation evaluator, provided special-function values and exponential integrals are certified at the required precision. This is not yet a bound for the complete square integral: higher integration-by-parts endpoint symbols must also be included.
+
+---
+
+## 6. Size of higher angular endpoint symbols
+
+For \(b>Qa\), the logarithmic phase derivative is negative throughout \(X\le x\le r/X\), and
+\[
+|\Psi'(t)|\ge 2\pi X(d+a\theta)\ge2\pi X.
+\]
+Moreover, at the upper endpoint,
+\[
+\frac{\Psi''}{|\Psi'|^2}
+=
+\frac{ar/X+bX}{2\pi X^2(d+a\theta)^2}
+=
+\frac{ar/(\pi X^3)+1/(2\pi X(d+a\theta))}
+{(d+a\theta)^0},
+\]
+where in the last display the first term is bounded using \(d+a\theta\ge1\). Thus, uniformly on the square,
+\[
+\sup_t\frac{\Psi''(t)}{|\Psi'(t)|^2}
+\ll \frac{aN}{X^3}+\frac1X.
+\]
+For \(ab\le M\) and \(b>Qa\), \(a\le\sqrt{M/Q}\). At \(M=N^{7/19+o(1)}\),
+\[
+\boxed{
+\frac{aN}{X^3}+\frac1X
+\ll N^{-11/95+o(1)}.
+}
+\tag{6.1}
+\]
+The ratio decreases as one moves away from the upper endpoint. This supplies a small parameter for iterating the nonstationary integration-by-parts expansion.
+
+However, (6.1) alone is not yet a summed remainder theorem. An all-order induction must bound derivatives of every generated amplitude, sum the resulting rational endpoint symbols over \(d\), and account for the lower endpoint \(x=X\). The lower endpoint has phase \(e(br/X)\) because \(aX\in\mathbb Z\), and is radially nonstationary, but its full weighted sum still needs to be written down. Do not infer an \(N^{1/5+o(1)}\) cost for the entire endpoint expansion from the leading-term calculation alone.
+
+---
+
+## 7. Conditional high-cone tail balance
+
+For the complete-quadrant Bessel term, the large-\(z\) expansion of \(Y_0(z)\), \(z=4\pi\sqrt{mr}\), has leading oscillatory size \((mr)^{-1/4}\). Combining it with the two Poisson denominators gives a radial sum with coefficient \(D_q(m)m^{-9/4}\), where
+\[
+D_q(m)=\#\{a\mid m:m\ge qa^2+a\}.
+\]
+For \(L\le s-4\), scaling gives
+\[
+\|(G(r)r^{-1/4})^{(L)}\|_1
+\ll C_sN^{7/4}h^{-L-2}.
+\]
+A repeated radial integration-by-parts argument, using the square-root phase derivative \(\asymp\sqrt{m/N}\), suggests the tail bound
+\[
+E_{\rm tail}(M)
+\ll C_s
+N^{7/4+L/2}h^{-L-2}M^{-5/4-L/2+\epsilon}.
+\tag{7.1}
+\]
+A complete proof must state and prove a uniform symbol bound for the Bessel asymptotic remainder and its derivatives at order \(L=s-4\).
+
+If the finite restricted Li-table evaluator costs \(M^{6/7+o(1)}\), balance \(h=N^\delta\), \(M=N^\rho\), and \(L=s-4\) by
+\[
+\delta=\frac67\rho,\qquad
+\frac74+\frac L2-(L+2)\delta-\left(\frac54+\frac L2\right)\rho=0.
+\]
+This gives
+\[
+\boxed{
+\rho_s=\frac{14s-7}{38s-69},
+\qquad
+\delta_s=\frac{12s-6}{38s-69}.
+}
+\tag{7.2}
+\]
+Hence \(\delta_s\to6/19\), \(\rho_s\to7/19\). Formula (7.2) is only a conditional balance until (7.1), the finite-table bit-cost theorem, and the endpoint ledger are made uniform.
+
+For a diagonal order such as
+\[
+s(N)=\max\{40,\lfloor\sqrt{\log\log N}\rfloor\},
+\]
+any constants bounded by \(\exp(O(s\log s))\) are \(N^{o(1)}\), and the \(O(s)\) shifts / pieces are also \(N^{o(1)}\). This makes a slowly growing order plausible. It does not by itself establish uniformity of the Li-table theorem or of every endpoint symbol.
+
+---
+
+## 8. Central-wedge interface remains open
+
+The spatial-square saddle condition is
+\[
+X^2/r\le b/a\le r/X^2.
+\]
+The central frequency cone
+\[
+X^2/T\le b/a\le T/X^2
+\]
+has its saddle in \(x,y\ge X\) throughout the product window. The exterior cones have their saddle outside the square. The narrow moving-boundary bands have only \(N^{8/95+o(1)}\) modes below \(ab\le M\).
+
+This is geometric information, not yet an exact arithmetic partition of the target. In particular, one must still prove that the central frequency wedge plus its two transition boundaries is exactly the contribution handled by the paired Sladkey square/frontier, with no missing terms or multiplicity. The fact that the saddle maps to the spatial boundary does not establish that identity.
+
+### Next proof obligations
+
+1. Prove the all-order nonstationary expansion for the square integral, including every endpoint symbol and the lower endpoint.
+2. Sum all higher upper-endpoint symbols over \(d\) and show they admit the same polylogarithmic / \(N^{1/5+o(1)}\) evaluation as (5.1).
+3. Give a certified bit-cost bound for the leading special-function sums and polynomial-exponential integrals.
+4. Prove the uniform radial Bessel-symbol estimate needed for (7.1) with \(L=s(N)-4\).
+5. Prove the exact central-wedge / paired-Sladkey boundary identity.
+6. Only after 1–5, combine the high side with the existing low-side \(N^{4/15+o(1)}\) conditional traversal.
+
+**Bottom line:** the positive-quadrant integration-by-parts reduction and the leading high-cone endpoint sum are genuine analytic simplifications. The \(N^{1/5+o(1)}\) leading-boundary calculation and the \(6/19+o(1)\) high-side balance are promising conditional targets. Neither is presently a proof of a faster end-to-end first-Riesz algorithm.
