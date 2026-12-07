@@ -1215,10 +1215,9 @@ The compact-transition kernel has an additional band \(N<xy<N+sh\). It is not pa
 
 What remains open is analytic and algorithmic:
 
-1. evaluate the two strip transforms with their endpoint/axis terms at the claimed cost;
-2. prove the uniform radial Bessel tail and finite restricted Li-table bit-cost;
-3. establish the all-order uniformity for \(s=s(N)\);
-4. combine the short divisor correction (1.1), the strip/square transform, and the existing low-side cost with a complete error ledger.
+1. certify the finite restricted Li-table bit-cost and query construction;
+2. finish the combined strip/square endpoint and precision ledger, including uniformity for \(s=s(N)\);
+3. combine the short divisor correction (1.1), the strip/square transform, and the existing low-side cost into one end-to-end complexity theorem.
 
 The identity (13.5) is exact regardless of the proposed Fourier method. It should be formalized directly from the existing Lean theorem and the two rectangle formulas before being used in any complexity theorem.
 
@@ -1820,7 +1819,7 @@ Therefore the exponent balance in (7.2) is supported by an explicit integration-
 \]
 so the recurrence constants are \(N^{o(1)}\).
 
-**Remaining qualification.** This establishes the radial tail for the leading Bessel asymptotic term. The next Bessel asymptotic term can be handled by the same recurrence with one extra power of \(m^{-1/2}\). The residual after a fixed number of Bessel terms should be bounded absolutely, as in §7, rather than differentiated \(L\) times. The finite restricted Li-table bit-cost and the exact summation of the transition/endpoint symbols are still separate obligations. Thus §19 strengthens the radial-tail lemma but does not, by itself, turn the \(6/19+o(1)\) balance into an end-to-end algorithm.
+**Updated status after §24.** Section 24 extends the radial recurrence to every fixed Bessel asymptotic symbol and bounds the residual Bessel remainder absolutely. No derivatives of the Bessel remainder at order \(L=s-4\) are required. The high-cone radial Bessel tail is therefore covered, conditional on the finite Li-table cutoff and the common endpoint/error ledger.
 
 
 ## 20. Closed finite formulas for all endpoint denominator sums
