@@ -5556,3 +5556,171 @@ count. What we cannot import from Li is his global spectral truncation:
 that depends on a Gevrey-decaying weight, whereas our algebraic kink
 leaves a non-decaying (-1). The remaining research target is the
 reciprocal tail, not the finite Li-table evaluation.
+
+
+## 48. Independent sanity audit of the Li-table / reciprocal-cone proposal
+
+This section records a useful external critique and separates what it
+validates from what the current argument has not proved.
+
+### 48.1 The exponent (6/19) is a subroutine balance, not a first-Riesz theorem
+
+Numerically,
+[
+\frac6{19}=0.315789\ldots
+<\frac9{28}=0.321428\ldots,
+\qquad
+\frac4{15}=0.266666\ldots.
+]
+There is no contradiction with Li's (N^{9/28+o(1)}) divisor-summatory
+algorithm: the (6/19) calculation in §47 includes only the finite
+restricted high-cone table and a modewise cost for the returned reciprocal
+block. It does not include a proved partition of the *entire* first-Riesz
+correction into (i) the low Sladkey forest, (ii) the finite high cone,
+and (iii) every reciprocal-cone tail and boundary term.
+
+In particular, the low-side theorem 7.2 of the proof ledger is stated in
+terms of the Farey parent minimum (m(F)le P_H), while §47's finite
+high-cone table uses a slope inequality (bge q_0a). The known
+stationary correspondence gives
+[
+a\ell=g^2D(F),\qquad D(F)>4m(F),
+]
+but does not identify the slope complement (b<q_0a) with the
+low-(m(F)) forest. A cellwise identity and multiplicity allocation
+between these two descriptions are still required. Therefore the
+complementary cone cannot yet be charged at (N^{4/15+o(1)}) merely by
+citing Theorem 7.2.
+
+### 48.2 The returned block and the local correction have the same scale, but are not yet the same formula
+
+For product cutoff (M=N^\rho), the returned reciprocal cutoff is
+[
+K_0=\sqrt{N/M}=N^{(1-\rho)/2}.
+]
+At (ho=7/19), this is (N^{6/19}). The complete low-dual block
+does have the exact partial-Riesz representation (26.4):
+[
+\mathcal R_{K_0}(N)
+=\sum_{k\le K_0}\sum_{y\le N/k}(N-ky)
+=\operatorname{weightedS1}(N-1,K_0+1).
+]
+The inner (y)-sum is an explicit quadratic polynomial in
+(lfloor N/kfloor), so this block is evaluable in (O(K_0))
+arithmetic operations. This is why its cost naturally matches the
+length of a short local correction.
+
+However, the actual compact-bump identity (7.2) currently uses a
+different named smoothing width (H). Its local correction contains
+(H+O(1)) divisor values and its low-side cutoff is
+[
+P_H=N/H^2.
+]
+The established (4/15) choice is (H=N^{2/5}), hence
+(P_H=N^{1/5}). If one simply retunes this same smoothing parameter to
+(H=K_0=N^{6/19}), then (P_H=N^{7/19}), and the present low-fallback
+envelope becomes
+[
+N^{1/6}\sqrt{P_H}
+=N^{1/6+7/38}=N^{20/57},
+]
+which is worse than (N^{6/19}). Thus the slogan “the reciprocal tail
+is the local correction” is a plausible structural interpretation and
+a correct scale comparison, but it is not yet an exact identity for the
+current compact-bump correction. To use it, one must either prove a
+second smoothing stage that changes the high-side width without
+worsening the existing low-side frontier, or derive a direct identity
+between the local correction (7.13) and the returned partial Riesz
+primitive plus explicitly bounded terms.
+
+### 48.3 The restricted fourth-coordinate FFT saving is still a lemma to prove
+
+The operation count in §47 assumes that, for fixed block length (K),
+the moment-table FFT can construct only the required fourth-coordinate
+slices, at cost
+[
+\widetilde O(K^6\,|mathcal Q_4|),
+]
+where (mathcal Q_4) is the set of fourth-coordinate keys actually
+occupied by the high-slope blocks. The estimate
+[
+|mathcal Q_4|\ll 1+C_{X,q_0}K^4
+]
+then gives (\widetilde O(K^6+C_{X,q_0}K^{10})).
+This selected-slice complexity does not follow solely from the smallness
+of the fourth Taylor coefficient: it must be derived from the actual
+FFT construction, with the coefficient normalization, rounding to
+residues, modular wrapping, and all other moment indices specified.
+
+The public abstract confirms Li's (N^{9/28+o(1)}) algorithm and its
+Voronoï/exponential-sum approach. A secondary literature summary reports
+quartic moment tables, a full-table (K^9) cost, and the curvature
+condition (NaK^{10}\lesssim B^9). Neither source alone verifies the
+restricted-slice adaptation in §47. Until that selected-slice FFT lemma
+is written out against Li's exact table definitions, §47's
+(\widetilde O(X^{6/7})) should be labeled a conditional
+specialization, not a completed evaluator.
+
+### 48.4 Precision is an independent obligation
+
+The inequality
+[
+C_{X,q_0}K^4\le N^{-3/35}
+]
+in §47 controls the range of the fourth Taylor coordinate. It is not
+an approximation-error bound and does not provide the final rounding
+margin.
+
+The target (R_1(N)) is integer-valued, so the total error after
+combining the smoothed Riesz term, local correction, low-tree part,
+finite high-cone table, reciprocal tail, boundary/Fresnel terms, and
+all analytic remainders must be strictly less than (1/2). In
+particular, the table's normalized block errors must be multiplied by
+the actual (N^{3/4}) amplitude and summed over every block. FFT
+rounding, moment-table construction, Taylor truncation, analytic-weight
+approximation, and any final finite difference need an explicit common
+absolute-error allocation. Li's rounding result for (D(N)) does not
+automatically provide this ledger for the first Riesz mean.
+
+### 48.5 The reciprocal phase is smooth; the arithmetic sampling is the issue
+
+The phase in the primitive-fraction form (42.1) is
+[
+e\!\left(-\frac{Np}{q}\right).
+]
+It is **not** a classical Kloosterman phase: there is no modular inverse
+(p^{-1}\bmod q). For fixed (p), it is the smooth analytic phase
+[
+\phi_p(q)=-Np/q,
+]
+and in the slope variable (t=p/q) it is simply the linear phase
+(e(-Nt)). On a block (q=B+Kt), its Taylor coefficients are
+[
+\alpha_r=(-1)^{r+1}\frac{NpK^r}{B^{r+1}},
+qquad r\ge1.
+]
+Thus Li-style polynomial/moment tables are not ruled out by a
+nonsmooth modular phase. The actual difficulty is counting the
+occupied joint moment keys across (p,B,K), while retaining
+((p,q)=1), the harmonic factor (H_{\lfloor A/q\rfloor}), the
+product-window weight, and the sharp denominator limits. In particular,
+the already-proved gcd/Möbius identity (40.8) shows that removing
+coprimality and the harmonic dilation naively simply reconstructs the
+unrestricted reciprocal cone; that reindexing alone is not a speedup.
+
+A meaningful next experiment is therefore:
+1. fix dyadic blocks (p\asymp P_1), (q\asymp B), respecting
+   (q/\kappa_+\le p\le q/\kappa_-);
+2. compute the exact Li-style residue keys for
+   (alpha_1,ldots,alpha_4), including the normalization by
+   (K^r) used by the moment table;
+3. count distinct tuples, not merely the range of (alpha_4);
+4. prove the selected-key FFT cost and query cost;
+5. sum those costs over all (p,B) blocks and compare with
+   (N^{6/19}) and (N^{4/15}).
+
+**Revised status of §47.** The restricted high-cone table is a
+promising candidate with a plausible quartic-coefficient advantage.
+Its selected-slice FFT cost, final precision, and exact interface with
+the low Farey forest are not closed. The (6/19) figure remains a
+finite-component balance, not a complexity theorem for (R_1(N)).
