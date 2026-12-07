@@ -13,6 +13,7 @@ The following reductions are now explicit in this note:
 3. the spatial-square / Sladkey root-half identity and exact transition-band allocation;
 4. the central-strip endpoint, axis, and boundary-row formulas;
 5. the exact quadratic coordinate for the incomplete angular integral, with a fixed-order local-amplitude expansion and nonstationary tail recurrence;
+6. the all-order rational endpoint recurrence in the original angular coordinate, with exact finite b-aggregation into the existing S_v/T_v sums;
 6. fixed-order DLMF Bessel-symbol expansion with an absolutely summable full remainder;
 7. finite endpoint denominator sums expressed in digamma/Hurwitz-zeta values, with polylogarithmic certified evaluators;
 8. the exact self-dual return of the Li point-kink tail to the Lean partial initial-column Riesz primitive.
@@ -2994,3 +2995,170 @@ The exact Morse-coordinate identity (23.1) contains \(e(+u^2)\), whereas §22 de
 =\overline{\int_0^\eta e(-u^2)\,du}.
 \]
 Thus the §22 routine applies without change to absolute-error bounds; for complex interval output, conjugate its enclosure. This is a convention alignment, not an additional analytic cost.
+
+
+## 29. Rational endpoint symbols in the original angular coordinate
+
+The algebraic endpoint terms in §23.2 look radical when written as
+\(w_{\Lambda,k}(u_X)/(4\pi i u_X)\). They become rational immediately in the
+original \(y\)-coordinate. This gives an all-order exact reduction to the
+finite denominator sums of §20.
+
+For
+\[
+I_{a,b}(r)=\int_1^X e\!\left(\frac{ar}{y}+by\right)\frac{dy}{y},
+\qquad A=ar,\qquad \phi(y)=\frac Ay+by,
+\]
+we have
+\[
+\phi'(y)=b-\frac A{y^2}
+=\frac{A}{y^2}(z-1),\qquad z=\frac{by^2}{A}.
+\]
+On every nonstationary piece of the integral, set
+\[
+F_0(y)=\frac1y,\qquad
+F_{k+1}(y)=-\left(\frac{F_k(y)}{\phi'(y)}\right)',
+\qquad H_k(y)=\frac{F_k(y)}{\phi'(y)}.
+\]
+Repeated integration by parts is the exact identity
+\[
+\boxed{
+I_{a,b}(r)=
+\sum_{k=0}^{K-1}\frac1{(2\pi i)^{k+1}}
+\left[H_k(y)e(\phi(y))\right]_{\partial}
++\frac1{(2\pi i)^K}\int F_K(y)e(\phi(y))\,dy,
+}
+\tag{29.1}
+\]
+where \([\cdot]_{\partial}\) denotes the endpoints of the chosen nonstationary
+piece. If the saddle lies inside \([1,X]\), split at the two Fresnel-window
+boundaries. The artificial-boundary terms are the same terms already paired
+with the local Fresnel expansion in §23.2; the physical endpoints remain
+\(y=1,X\).
+
+The recurrence has a closed rational form. Put
+\[
+F_k(y)=y^{k-1}A^{-k}P_k(z).
+\]
+Then
+\[
+P_0(z)=1,\qquad
+P_{k+1}(z)=-(k+1)\frac{P_k(z)}{z-1}
+-2z\left(\frac{P_k(z)}{z-1}\right)'.
+\]
+Writing \(P_k(z)=Q_k(z)/(z-1)^{2k}\) gives the polynomial recurrence
+\[
+\boxed{
+Q_0(z)=1,\qquad
+Q_{k+1}(z)=
+\bigl((3k+1)z+k+1\bigr)Q_k(z)
+-2z(z-1)Q_k'(z).
+}
+\tag{29.2}
+\]
+Thus \(Q_k\in\mathbb Z[z]\), \(\deg Q_k=k\), and every fixed-order endpoint
+symbol is rational in \(a,b,r,y\). The first three are
+\[
+Q_0=1,\qquad Q_1=z+1,\qquad
+Q_2=2(z^2+4z+1).
+\]
+In particular,
+\[
+\begin{aligned}
+H_0(y)&=\frac{y}{by^2-A},\\
+H_1(y)&=\frac{y^2(by^2+A)}{(by^2-A)^3},\\
+H_2(y)&=
+\frac{2y^3\bigl((by^2)^2+4Aby^2+A^2\bigr)}
+{(by^2-A)^5}.
+\end{aligned}
+\tag{29.3}
+\]
+The first identity also checks the coordinate conversion directly:
+\[
+\frac{w_\Lambda(u)}{4\pi i u}
+=\frac{1}{2\pi i(by-A/y)}
+=\frac{F_0(y)}{2\pi i\phi'(y)}.
+\]
+The higher identities agree by induction because the integration-by-parts
+recurrence is invariant under the exact change of variable in §23.1.
+
+Now evaluate at the upper square endpoint \(y=X\). Since \(X\) is an integer,
+\[
+e(\phi(X))=e(A/X+bX)=e(A/X),
+\]
+which is independent of \(b\). At the lower endpoint,
+\[
+e(\phi(1))=e(A+b)=e(A),
+\]
+also independent of \(b\). Therefore the \(b\)-sum can be performed before the
+remaining \(a,r\) aggregation.
+
+For an explicit finite expansion, write
+\[
+Q_k(1+w)=\sum_{t=0}^{k}q_{k,t}w^t,
+\qquad q_{k,t}\in\mathbb Z,\qquad
+\alpha=\frac{A}{X^2}.
+\]
+Substitution into \(H_k(X)\) gives
+\[
+\boxed{
+H_k(X)=
+\sum_{t=0}^{k}
+q_{k,t}\,
+X^{\,2t-3k-1}A^{\,k-t}
+(b-\alpha)^{-(2k+1-t)}.
+}
+\tag{29.4}
+\]
+Consequently, with the actual Poisson weight \(b^{-2}\), every fixed-order
+endpoint sum is a linear combination of
+\[
+\boxed{
+\sum_{b=B_0}^{B_1}
+\frac1{b^2(b-\alpha)^v},
+\qquad k+1\le v\le2k+1.
+}
+\tag{29.5}
+\]
+The local Fresnel band is excluded from this formula, so \(|b-\alpha|\) is
+bounded away from zero. For the upper side \(b>\alpha\), (29.5) is exactly
+\(S_v(A_0,B_0';D)\) from §20.1 after shifting the index, with
+\[
+A_0=B_0-1,\quad B_0'=B_0-1-\alpha,\quad D=B_1-B_0+1.
+\]
+For the lower side \(b<\alpha\), it is the difference of two \(T_v\) sums
+from §20.2, with \(c=\alpha\). Thus the endpoint symbols require no new
+special functions: they reduce to the same finite lists of digamma and
+Hurwitz-zeta values already treated in §21. Any product or ratio cutoff that
+gives a bounded number of contiguous \(b\)-intervals for fixed \(a,r\) is
+handled by applying these formulas to each interval.
+
+At the square endpoint, the separation from the pole follows quantitatively
+from
+\[
+X(b-\alpha)=u_X\sqrt{4\Lambda+u_X^2}.
+\]
+Outside the Fresnel band, \(|u_X|\ge2R\), while
+\(\Lambda\gg N^{3/5}\), \(X\asymp N^{2/5}\), and \(R=N^{1/10}\). Hence
+\[
+|b-\alpha|
+\gg R\frac{\sqrt\Lambda}{X}\gg1.
+\]
+At \(y=1\), the analogous endpoint is far from the saddle by §23.1, and
+\(\alpha=A\) is an integer. There is therefore no near-pole denominator in
+the nonstationary endpoint ledger.
+
+**What this closes.** The apparent radicals in the Morse-coordinate
+endpoint coefficients are a coordinate artifact. At every fixed
+integration-by-parts order, the physical square/axis endpoint symbols are
+exact rational functions of the integer mode \(b\), and their complete
+finite \(b\)-sums are precisely the \(S_v/T_v\) families already evaluated
+in §§20–21. The number of special-function terms is \(O(K^2)\) for fixed
+order \(K\), independent of the product cutoff.
+
+**What remains.** This is the exact inner \(b\)-aggregation, not by itself the
+full global endpoint theorem. The remaining \(a,r\)-sum must still be
+combined with the slowly varying transition parameter and the
+polynomial-exponential spline integrals described in §§5 and 20, with one
+uniform precision ledger. The complementary reciprocal cone and the
+restricted Li-table construction also remain open.
