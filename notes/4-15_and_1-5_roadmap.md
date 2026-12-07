@@ -573,7 +573,7 @@ The strategic distinction is now clear: \(4/15\) does not require paired low tre
 \[
 O_K\!\left(\Lambda^{-1/2}R^{1-2K}+\Lambda^{-K}\right).
 \]
-After the existing mode weights and \(\|G\|_1\) bound, the two contributions are \(N^{73/95-K/5+o(1)}\) and \(N^{92/95-3K/5+o(1)}\), respectively, so fixed \(K=K(B)\) still gives \(O(N^{-B})\). The \(e(+u^2)\) versus \(e(-u^2)\) Fresnel convention is also made explicit by conjugation. This repairs the displayed tail estimate. Section 29 of the cone audit now closes the *inner* endpoint algebra: an all-order rational recurrence in the original angular coordinate reduces each finite b-sum to the existing S_v/T_v digamma-Hurwitz families. What remains is the outer a,r aggregation with a uniform precision ledger, together with the restricted Li-table construction and complementary reciprocal-cone evaluation; the global exponent remains conditional.
+After the existing mode weights and \(\|G\|_1\) bound, the two contributions are \(N^{73/95-K/5+o(1)}\) and \(N^{92/95-3K/5+o(1)}\), respectively, so fixed \(K=K(B)\) still gives \(O(N^{-B})\). The \(e(+u^2)\) versus \(e(-u^2)\) Fresnel convention is also made explicit by conjugation. This repairs the displayed tail estimate. Section 29 of the cone audit now closes the *inner* endpoint algebra: an all-order rational recurrence in the original angular coordinate reduces each finite b-sum to the existing S_v/T_v digamma-Hurwitz families. Section 29.1 also gives a candidate (N^{8/95+o(1)}) outer aggregation for the retained upper-endpoint symbols, with a power-saving Taylor remainder. What remains there is certified interval/rounding implementation; the restricted Li-table construction and complementary reciprocal-cone evaluation remain the major global obstructions.
 
 
 **Rational endpoint-symbol update (2026-12-07).** The new §29 of the
@@ -590,3 +590,17 @@ the weighted finite b-sums reduce exactly to the existing \(S_v/T_v\)
 families. This removes the suspected radical obstruction from the inner
 endpoint aggregation; it does **not** yet prove the outer \(a,r\) summation
 or the end-to-end complexity.
+
+
+**Upper-endpoint aggregation update (2026-12-07).** Section 29.1 now
+recasts the \(b=Qa+d\) sum as \(S_v(Qa,\tau;D_a)\) with
+\(\tau=a(Q-r/X^2)\). Its derivatives satisfy the exact shift rule
+\(\partial_\tau^\ell S_v=(-1)^\ell(v)_\ell S_{v+\ell}\). For the only
+explicitly retained upper-endpoint orders \(n\le2\), the remaining
+\(a\)-weights are \(a^{j-4}\), \(j\le2\), hence summable. A fourth-order
+Taylor expansion in the scaled parameter has worst aggregate remainder
+\(N^{-98/95+o(1)}\), and the candidate endpoint cost is
+\(N^{8/95+o(1)}\), conditional on certified special-function and
+polynomial-exponential interval evaluation. This closes the algebraic
+endpoint aggregation at the operation-count level; it does not close the
+global high-cone Li table or reciprocal-cone problem.
