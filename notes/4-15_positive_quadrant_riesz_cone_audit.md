@@ -20,7 +20,7 @@ The following remain conditional/open:
 - the uniform all-order expansion of the finite-square angular integral and the summed bound for all endpoint symbols beyond the leading one;
 - a certified implementation of the resulting special-function / polynomial-exponential sums;
 - a precise identity assigning the central frequency wedge to the paired Sladkey frontier;
-- the full high-cone radial Bessel-tail / restricted Li-table theorem with bit-cost and precision bounds.
+- the finite restricted Li-table theorem with certified bit-cost and precision bounds.
 
 In particular, \(6/19+o(1)\) is still a conditional high-side target, not an established algorithm for the first Riesz mean.
 
