@@ -1202,9 +1202,9 @@ in WeightedTop.lean / WeightedTarget.lean.
 
 ### Consequence for the analytic split
 
-The spatial square term in Section 12 is now exactly the already-existing Sladkey residual, with only the explicit rectangles \(B_X,D_X\) to correct. Both have closed forms (13.3). The initial-column term \(S_1\) splits into the overlap \(O_X\) and the two symmetric strips, again with \(O_X\) explicit.
+For the *unsmoothed ramp portion* \(xy\le N\), the spatial square term in Section 12 is exactly the existing Sladkey residual, with only the explicit rectangles \(B_X,D_X\) to correct. Both have closed forms (13.3). The initial-column ramp term \(S_1\) splits into the overlap \(O_X\) and the two symmetric strips, again with \(O_X\) explicit.
 
-Therefore no extra unknown lattice region remains between the spatial partition and the repository's root-half decomposition. The combinatorial spatial interface is closed.
+The compact-transition kernel has an additional band \(N<xy<N+sh\). It is not part of \(S_2+S_3\); its spatial allocation is given separately in Section 14. Thus the *combinatorial ramp interface* is closed, while the smoothed interface also requires the short transition-factor ledger.
 
 What remains open is analytic and algorithmic:
 
@@ -1214,3 +1214,74 @@ What remains open is analytic and algorithmic:
 4. combine the short divisor correction (1.1), the strip/square transform, and the existing low-side cost with a complete error ledger.
 
 The identity (13.5) is exact regardless of the proposed Fourier method. It should be formalized directly from the existing Lean theorem and the two rectangle formulas before being used in any complexity theorem.
+
+
+## 14. Exact allocation of the short Riesz transition band
+
+The distinction in Section 13 matters because
+\[
+\Phi_{s,h}(T-xy)=
+\begin{cases}
+N+1-xy,&xy\le N,\\
+\Phi_{s,h}(-(xy-N-1)),&N+1\le xy\le N+sh,\\
+0,&xy>N+sh.
+\end{cases}
+\]
+Thus
+\[
+\boxed{
+\sum_{x,y\ge1}\Phi_{s,h}(T-xy)
+=
+R_1(N)+
+\sum_{r=1}^{sh-1}\Phi_{s,h}(-r)d(N+1+r).
+}
+\tag{14.1}
+\]
+This is the same exact short correction as (1.1), with \(T=N+1\).
+
+For sufficiently large \(N\), \(X^2<N+1\). Hence no transition-band pair can have both coordinates \(<X\). For each \(k=N+1+r\), define
+\[
+d_{\rm hh}(k;X)
+=\#\{a\mid k:X\le a\le k/X\},
+\]
+and
+\[
+d_{\rm lh}(k;X)
+=\#\{a\mid k:1\le a<X\}.
+\]
+Every factor pair \(xy=k\) belongs to exactly one of:
+- high-high: \(x,y\ge X\), counted by \(d_{\rm hh}(k;X)\);
+- low-high: exactly one coordinate is \(<X\), counted by \(2d_{\rm lh}(k;X)\).
+
+There is no low-low case because \(xy<X^2<k\). Therefore
+\[
+\boxed{
+d(k)=d_{\rm hh}(k;X)+2d_{\rm lh}(k;X).
+}
+\tag{14.2}
+\]
+
+Consequently the transition correction itself splits exactly:
+\[
+\boxed{
+\begin{aligned}
+C_{\rm hh}(N;X)
+&=\sum_{r=1}^{sh-1}
+\Phi_{s,h}(-r)\,d_{\rm hh}(N+1+r;X),\\
+C_{\rm lh}(N;X)
+&=2\sum_{r=1}^{sh-1}
+\Phi_{s,h}(-r)\,d_{\rm lh}(N+1+r;X),\\
+C_{\rm hh}+C_{\rm lh}
+&=\sum_{r=1}^{sh-1}\Phi_{s,h}(-r)d(N+1+r).
+\end{aligned}
+}
+\tag{14.3}
+\]
+Once the short interval factorizations of \(N+2,\ldots,N+sh\) have been obtained for the global finite-difference correction, both restricted divisor counts in (14.2) are obtained by filtering the divisor list at \(X\) and \(k/X\). There is no second factorization problem. The arithmetic cost is therefore no larger than the existing short correction factorization cost, plus \(O(sh)\) divisor-filter operations; its expected \(N^{\delta+o(1)}\) cost remains conditional on the same factorization oracle used for (1.1).
+
+This is the exact way to combine the spatial partition with the higher-Riesz lift:
+- use (13.2)–(13.6) for the ramp portion \(xy\le N\);
+- allocate the compact-transition band by (14.2)–(14.3);
+- subtract the full transition correction (14.1) as required by the finite-difference identity.
+
+Thus the smoothed high-square contribution is the unsmoothed Sladkey high square plus \(C_{\rm hh}\), while the two strips receive \(C_{\rm lh}\). The transition correction is not silently absorbed into the \(S_2+S_3\) formulas.
