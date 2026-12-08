@@ -1,0 +1,7 @@
+Endpoint formula test (sharp cutoff 1_{a<=Y}): does the Fresnel factor close the gap?
+        N     Y    O(primal)        D_int       D_full  |O-Dint|/O  |O-Dfull|/O
+  1000000   500     6957.759     8422.860     6595.568      0.2106      0.05206
+  2000000   700     2889.899     3664.840     2552.978      0.2682      0.11659
+  4000000  1000    24185.896    28667.578    23357.462      0.1853      0.03425
+
+If |O-D_full|/O << |O-D_int|/O, the explicit a=Y Fresnel endpoint term is correct.
