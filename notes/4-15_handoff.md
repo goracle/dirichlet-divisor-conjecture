@@ -56,3 +56,25 @@ Pushed, build result not yet reported: `TruncatedSpines.lean` (3d4a2ee).
 - `4-15_spine_length_charge.md` sec. 7: four independent thresholds, so no paired low tree is needed.
   The older gap list in `4-15_proof_ledger.md` still mentions a common traversal.
 - The link between the recorded cut nodes and that analytic sum has not been established in this work.
+
+## Conditional \(3/10\) candidate (2026-12-08)
+
+See [3-10_conditional_case.md](3-10_conditional_case.md). This is a separate partial-first-Riesz/box-spline architecture, not the compact-spatial-cone construction in 4-15_nonnull_bulk_self_duality.md.
+
+Its proposed parameters are
+\[
+L=N^{3/10},\quad Y=N^{11/30},\quad Q=N/Y^2=N^{4/15},
+\quad M=N^{2/5+o(1)}.
+\]
+The local correction costs \(L N^{o(1)}\) expected time; the conditional low-spine charge with frontier \(P=Q\) costs \(N^{1/6}\sqrt Q\,\mathrm{polylog}N=N^{3/10+o(1)}\); the restricted high-cone quartic table has shell cost
+\[
+\widetilde O\!\left(X^{3/4}+\sqrt N\,Q^{-3/2}X^{1/2}\right)
+\]
+and reaches \(N^{3/10+o(1)}\) at \(X\le M\). The quartic condition has margin \(NaK^{10}/B^9\ll N^{-11/15}\); the cubic table is not valid at the same block size.
+
+**Conditional only.** The exact partial-Riesz/low-forest split \(P=Q\), the finite-interval B-process (especially the \(a=Y\) incomplete saddle), the uniform analytic block-weight bound, exact high-child coverage, and the global error/rounding ledger remain open. No Lean build or theorem is implied.
+
+Keep \(Q=N/Y^2\) distinct from the \(q_0\asymp N/H^2\) parameter in the other compact-spatial-cone transform. Also, the \(3/10\) table estimate budgets the full \(K^3\) first-two-coordinate table and does not rely on the occupancy experiment in 4-15_q1_q2_phase_aggregation.md; reconcile that note's stride-block convention with Li's contiguous normalized blocks before importing its detailed key-equivalence claims.
+
+The \(4/15\) goal remains a reach target: it needs a genuinely faster aggregate evaluator (at least \(M^{4/7+o(1)}\) in the simplified smoothing/table balance, plus control of the restricted cubic-coordinate range), not a small adjustment to the present table.
+
