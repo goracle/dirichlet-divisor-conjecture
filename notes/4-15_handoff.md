@@ -46,6 +46,13 @@ Pushed, build result not yet reported: `TruncatedSpines.lean` (3d4a2ee).
 - `4-15_nonnull_bulk_self_duality.md` sec. 5: remaining sum
   `sum_{m >= q0+1} D_{q0}(m) m^(-5/4) e(-2 sqrt(N m) - 1/8)`, with `D_{q0}` a truncated divisor count.
 - Recorded failures: absolute truncation, a second B-process (returns the original sum), naive 2D Poisson.
+- `4-15_q1_q2_phase_aggregation.md` (new): the `(q_1,q_2)` phase-table has no exploitable
+  structure. Keys fill the full `K^3` table (certified, uniform-random occupancy), full keys
+  are all distinct, binomial = monomial count. Binomial coords `(theta_1,theta_2,theta_3)` are
+  canonical (equivalence lattice = Z^3); fixed-B keys lie on a 1-D ray `theta = alpha_1*mu(B)`,
+  but the real coefficient relation washes out mod 1. `M^{3/4}` phase-table cost is not reducible
+  this way; `M^{4/7}` needs cancellation in the shell sum, not the table. Scripts in
+  `notes/q1_q2_scripts/`.
 - `4-15_spine_length_charge.md` sec. 7: four independent thresholds, so no paired low tree is needed.
   The older gap list in `4-15_proof_ledger.md` still mentions a common traversal.
 - The link between the recorded cut nodes and that analytic sum has not been established in this work.
