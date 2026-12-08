@@ -1,0 +1,12 @@
+         n  tot_nodes low_br(P=n^4/15)      cut
+  1.00e+09       1341              357      389
+  9.99e+09       3216              931      952
+  1.00e+11       7623             2351     2314
+  1.00e+12      17846             5775     5651
+  1.00e+13      41761            14096    13814
+  1.00e+14      96731            33747    33744
+
+ total uncut node exponent: all=0.371 last3=0.367  (plain Sladkey ~1/3=0.333)
+ low-branch exponent (P=n^4/15): all=0.395 last3=0.383  (spine target 3/10=0.300)
+ NOTE: if low-branch exponent > total exponent, the cut-full-recursion low side is
+       NOT the spine-charge object; the 3/10 low side is the smoothed-correction forest.
