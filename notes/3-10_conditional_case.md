@@ -69,11 +69,15 @@ Interchanging the finite divisor sum with the compact integral gives the exact c
 \[
 \boxed{
 \mathcal R_Y(N)-\mathcal S_{Y,L}(N)
-=\sum_{|v|\leq L}c_L(v)\,d_Y(N+v),
+=-\sum_{|v|\leq L}E_L(-v)\,d_Y(N+v),
 }
 \tag{2.2}
 \]
-where \(c_L(v)=E_L(-v)\), with integer endpoints adjusted by floors and ceilings. There are \(O(L)\) terms.
+with integer endpoints adjusted by floors and ceilings. Equivalently, if the correction is written with coefficients \(c_L(v)\), then
+\[
+c_L(v)=-E_L(-v).
+\]
+The sign is negative because \(u\mapsto u_+\) is convex and \(\psi_L\) is a mean-zero probability measure, so \(E_L(u)\geq0\). There are \(O(L)\) terms.
 
 For each integer \(N+v\), factorization gives its divisors and hence \(d_Y(N+v)\). Standard randomized subexponential-in-\(\log N\) factorization has expected cost \(N^{o(1)}\) per integer. Consequently,
 \[
@@ -108,11 +112,24 @@ a_*=\sqrt{\frac{Nn}{k}},
 \frac{Nn}{a_*}+ka_*=2\sqrt{Nnk}.
 \tag{3.3}
 \]
-The stationary amplitude, including the original factor \(a/n^2\), is a constant multiple of
+For the positive-frequency cosine sum
 \[
-N^{3/4}(nk)^{-5/4}.
+O_{Y,L}(N)=\sum_{a\leq Y}\sum_{n\geq1}
+\frac{a}{n^2}\cos\!\left(2\pi\frac{nN}{a}\right)
+\widehat\psi_L(n/a),
+\]
+the stationary amplitude, including the factor \(a/n^2\), is exactly
+\[
+\frac1{\sqrt2}N^{3/4}(nk)^{-5/4},
+\]
+and the stationary-phase shift is \(+\pi/4\) in the cosine. Thus its interior dual term is
+\[
+\frac1{\sqrt2}N^{3/4}(nk)^{-5/4}
+\widehat\psi_L\!\left(\sqrt{nk/N}\right)
+\cos\!\left(4\pi\sqrt{Nnk}+\frac\pi4\right).
 \tag{3.4}
 \]
+The original Bernoulli Fourier series (3.2) has the additional global factor \(-1/(4\pi^2)\); it must be carried unchanged in the full Riesz identity.
 The upper column restriction \(a_*\leq Y\) is exactly
 \[
 k\geq \frac{N}{Y^2}n=Qn.
@@ -162,9 +179,9 @@ n\ll\sqrt{X/Q},\qquad k\gg\sqrt{XQ}.
 \]
 Only shells \(Q\lesssim X\lesssim M\) need be considered.
 
-## 4. Quartic Li-style blocks on the restricted cone
+## 4. Cubic Li-style blocks on the restricted cone
 
-This section is the main finite-cost calculation. It uses the quartic phase table, not the cubic table.
+This section is the main finite-cost calculation. It uses Li's actual contiguous blocks with normalized parameter \(t=j/K\in[0,1)\). Under this convention the quartic Taylor term is uniformly \(o(1)\), so a cubic table suffices. The earlier quartic-table variant is a conservative alternative, but it is not needed.
 
 Fix a dyadic shell \(X\leq nk<2X\), and write the factor variables as \(a,b\), with \(ab\asymp X\) and \(b\geq Qa\). Then
 \[
@@ -205,18 +222,18 @@ A_3(X)=\frac{\sqrt N}{X^{1/4}Q^{3/2}},
 A_4(X)=\frac{\sqrt N}{X^{1/2}Q^2}.
 \tag{4.5}
 \]
-The integer part of the cubic coefficient has \(O(1+A_3(X))\) possible values, while the quartic coefficient has \(O(1+A_4(X))\) possible values. The first two coefficients contribute at most \(K\cdot K^2=K^3\) keys. Thus the quartic table has size
+The integer part of the cubic coefficient has \(O(1+A_3(X))\) possible values. The first two coefficients contribute at most \(K\cdot K^2=K^3\) keys. Thus the cubic table has size
 \[
-\widetilde O\!\left(K^3(1+A_3(X))(1+A_4(X))\right).
+\widetilde O\!\left(K^3(1+A_3(X))\right).
 \tag{4.6}
 \]
-
-At the proposed parameters \(Q=N^{4/15}\), \(M=N^{2/5+o(1)}\), for \(Q\leq X\leq M\),
+The omitted quartic coefficient satisfies
 \[
-A_4(X)\leq \sqrt N\,Q^{-5/2}=N^{-1/6},
+|\alpha_4|\ll A_4(X):=\frac{\sqrt N}{X^{1/2}Q^2}
+\leq \sqrt N\,Q^{-5/2}=N^{-1/6},
 \tag{4.7}
 \]
-so the quartic coordinate has \(O(1)\) choices. Since \(K^3\asymp X^{3/4}\), (4.6) becomes
+so it belongs to the bounded analytic residual and needs no fourth table coordinate. Since \(K^3\asymp X^{3/4}\), (4.6) becomes
 \[
 \begin{aligned}
 T_{\rm table}(X)
@@ -255,36 +272,35 @@ M^{3/4}=N^{3/10+o(1)},
 \]
 The same is true of the query count (4.9). Summing over \(O(\log N)\) product shells does not change the exponent.
 
-### 4.1 Validity of the quartic approximation
+### 4.1 Validity of the cubic approximation
 
-Li's quartic-block condition is
+For a cubic phase table, Li's curvature condition is
 \[
-NaK^{10}\ll B^9.
+NaK^8\ll B^7.
 \tag{4.12}
 \]
 Using \(a\ll\sqrt{X/Q}\), \(B\gg\sqrt{XQ}\), and \(K=X^{1/4}\),
 \[
-\frac{NaK^{10}}{B^9}
+\frac{NaK^8}{B^7}
 \ll
-\frac{N}{X^{3/2}Q^5}
-\leq \frac{N}{Q^{13/2}}
-=N^{-11/15}.
+\frac{N}{XQ^4}
+\leq\frac{N}{Q^5}
+=N^{-1/3}.
 \tag{4.13}
 \]
-There is therefore a polynomial margin throughout the restricted shell range.
+There is a polynomial margin throughout \(Q\leq X\leq M\).
 
-The fifth-and-higher Taylor tail on a fixed Bernstein ellipse is bounded by
+More directly, the discarded quartic term on a fixed Bernstein ellipse is
 \[
-\sum_{\nu\geq5}2^\nu|\alpha_\nu|
-\ll
-\sqrt N\,X^{-3/4}Q^{-5/2}
-\leq \sqrt N\,Q^{-13/4}
-=N^{-11/30}.
+|\alpha_4|
+\ll\frac{\sqrt N K^4}{X^{3/2}Q^2}
+=\frac{\sqrt N}{X^{1/2}Q^2}
+\leq N^{-1/6}.
 \tag{4.14}
 \]
-Also \(K/B\ll Q^{-3/4}=N^{-1/5}\), so the expansion is uniform. With the standard Li construction, the residual analytic block function can then be approximated to \(N^{-A}\) accuracy by degree \(O_A(\log N)\) polynomials, provided the smoothed amplitude has the required uniform Bernstein-ellipse bound.
+The fifth-and-higher Taylor tail is smaller by an additional factor \(K/B\ll Q^{-3/4}=N^{-1/5}\). Thus the cubic phase plus the analytic amplitude has a bounded Bernstein-ellipse residual, and the standard Chebyshev construction gives degree \(O_A(\log N)\) approximation at accuracy \(N^{-A}\), provided the smoothed amplitude has the required uniform Bernstein-ellipse bound.
 
-This is why the cubic table should **not** be used at \(K=X^{1/4}\): the quartic term is the first one that must be retained. The quartic validity estimate (4.13), rather than the cubic curvature estimate, is the relevant check.
+This is the correct contiguous-block conclusion: the quartic coefficient is absorbed into the residual; the cubic phase table already suffices.
 
 ## 5. The low-side forest budget
 
