@@ -81,11 +81,19 @@ a genuine leading-order contribution, confirming `3-10_conditional_case.md`'s "b
 warning": it cannot be dropped and needs the incomplete stationary/Fresnel treatment with
 a certified error.
 
-**But it is cheap.** The saddle range \(Qn\le k\le M/n\) is nonempty only for
-\(n\le\sqrt{M/Q}=N^{1/15}\), so there are \(\le N^{1/15}\) endpoint terms (one per \(n\)),
-each an \(O(\mathrm{polylog})\) incomplete-Fresnel integral. \(N^{1/15}\ll N^{3/10}\): the
-endpoint does **not** threaten the exponent. The open work is the certified error ledger
-for it, not its cost — a meaningful narrowing of the obligation.
+**The active row range is small.** The saddle range \(Qn\le k\le M/n\) is nonempty only for
+\[
+n\le\sqrt{M/Q}=Y/h=N^{1/15+o(1)}.
+\]
+Thus only \(N^{1/15+o(1)}\) values of the original Fourier index \(n\) contribute active
+interior saddles. This is encouraging, but it does **not by itself prove** that the complete
+sharp-endpoint correction costs one polylogarithmic-time incomplete-Fresnel evaluation per
+row: the uniform endpoint formula must show how the nonresonant \(k\)-tails are combined
+or bounded, and certify their total error. The numerical residual \(O-D\) is consistent
+with the leading endpoint, but does not separate that endpoint from all finite-cutoff and
+stationary-phase remainders. If the anticipated one-endpoint-per-row formula is proved with
+polylogarithmic work, its cost is only \(N^{1/15+o(1)}\) and is negligible; until then the
+endpoint's **cost as well as its certified error** remain an explicit proof obligation.
 
 ---
 
