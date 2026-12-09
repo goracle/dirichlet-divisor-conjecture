@@ -133,7 +133,15 @@ that still needs the per-row error accounting and the sums over `ν, n`.
 * `ThreeTen/HadamardChain.lean`: weighted Hadamard quotients `hadQ j f v = ∫₀¹ s^j f(sv) ds`
   with `(hadQ j f)' = hadQ (j+1) f'`; derivative towers; the chain `chainT G n` built from a
   smooth amplitude tower `G`; `chain_expansion` (all algebraic hypotheses discharged).
-* Still open for the model lemma: integrability of `g_n`, `v q_n` and decay of `q_n` along the
-  chain (via `∫_ℝ |hadQ j f| ≤ j⁻¹ ∫ |f|` for `j ≥ 1`), then (Hadamard quotients are
+* `ThreeTen/HadamardL1.lean`: `∫_ℝ |hadQ j f| ≤ j⁻¹ ∫ |f|` (`j ≥ 1`, Fubini + `u = sv`);
+  `ψ₀^{(k)} = P_k e^{−πv²}` (explicit polynomials) so all Gaussian derivatives are integrable;
+  decay `q = φ/v → 0`.  Result: **`chain_expansion_explicit`** — for any amplitude tower `G`
+  with integrable derivatives,
+  `|∫ G e(−λv²) − (∑_{k<K} (4πiλ)^{-k} g_k(0)) γ(λ)| ≤ (4π|λ|)^{-K} M_K(G)`
+  with the explicit majorant `M_0 k = ∫|G^{(k)}|`, `M_{n+1} k = M_n (k+2) + M_n 1 ∫|ψ₀^{(k+2)}|`
+  (`chainMaj`), and `|g_k(0)| ≤ M_k 1`.  No hypotheses beyond smoothness and `L¹`.
+* Still open for the model lemma: nothing structural; next is applying it — the amplitude
+  `G = (χ φ ∘ x(v)) · x'(v)` in the normal-form variable, its tower and `L¹` norms in powers of
+  `N`; then (Hadamard quotients are
   smooth, decay, and `∫ |g_K|` is bounded by derivatives of `G`), then evaluate the main
   terms `g_k(0)`.
