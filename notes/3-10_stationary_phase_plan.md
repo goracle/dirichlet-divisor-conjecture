@@ -64,5 +64,7 @@ uniformity, and those must be proved.
 * `ThreeTen/EulerMaclaurin.lean`: exact truncated-Poisson / Euler–Maclaurin step in `a`. **Done.**
 * `ThreeTen/Oscillatory.lean`: the exact one-step integration by parts and the
   first-derivative bound (Lemma A, `J = 1`). **Done.**
-* Next: iterate to order `J` (Lemma A in full); then Lemma B (trapezoid/Simpson error
-  bounds via the Euler–Maclaurin remainder); then Lemma C.
+* `ThreeTen/Oscillatory.lean`: Lemma A at order `J` (`osc_ibp_iter`, `osc_ibp_iter_bound`).
+* `ThreeTen/Quadrature.lean`: Lemma B, certified trapezoid rule (unit exact identity, unit
+  bound `η³C/8`, composite bound `nη³C/8`) for complex-valued `C²` functions.
+* Next: Lemma C (complete saddle, interior), then the assembly of one row's `J_ν`.

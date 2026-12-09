@@ -91,7 +91,7 @@ theorem osc_ibp_bound (F F1 : ℝ → ℝ) (q q' : ℝ → ℂ) (a b : ℝ) (hab
   have h2 : ‖q a * eF F a‖ = ‖q a‖ := by rw [norm_mul, norm_eF, mul_one]
   have h3 : ‖∫ x in a..b, q' x * eF F x‖ ≤ ∫ x in a..b, ‖q' x‖ := by
     calc ‖∫ x in a..b, q' x * eF F x‖ ≤ ∫ x in a..b, ‖q' x * eF F x‖ :=
-          norm_integral_le_integral_norm hab
+          intervalIntegral.norm_integral_le_integral_norm hab
       _ = ∫ x in a..b, ‖q' x‖ := by
           congr 1
           funext x
@@ -104,6 +104,73 @@ theorem osc_ibp_bound (F F1 : ℝ → ℝ) (q q' : ℝ → ℂ) (a b : ℝ) (hab
     _ ≤ ‖q a‖ + ‖q b‖ + ∫ x in a..b, ‖q' x‖ := by
         rw [h1, h2]
         linarith
+
+/-! ## Order `J`: iterated integration by parts (Lemma A) -/
+
+/-- **Lemma A, exact form.**  Let `h j = q j · 2πi F'` and `h (j+1) = -(q j)'` on `[a, b]`
+(so `q j = h j / (2πi F')` when `F' ≠ 0`).  Then
+`∫ h₀ e(F) = Σ_{j<J} [q j · e(F)]_a^b + ∫ h_J e(F)`. -/
+theorem osc_ibp_iter (F F1 : ℝ → ℝ) (h q qd : ℕ → ℝ → ℂ) (a b : ℝ) (hab : a ≤ b)
+    (hF : ∀ x ∈ Set.Icc a b, HasDerivAt F (F1 x) x) (hF1 : ContinuousOn F1 (Set.Icc a b))
+    (hq : ∀ j : ℕ, ∀ x ∈ Set.Icc a b, HasDerivAt (q j) (qd j x) x)
+    (hqd : ∀ j : ℕ, ContinuousOn (qd j) (Set.Icc a b))
+    (hhq : ∀ j : ℕ, ∀ x ∈ Set.Icc a b, h j x = q j x * (2 * Real.pi * I * (F1 x : ℂ)))
+    (hnext : ∀ j : ℕ, ∀ x ∈ Set.Icc a b, h (j + 1) x = -qd j x) (J : ℕ) :
+    ∫ x in a..b, h 0 x * eF F x
+      = ∑ j ∈ Finset.range J, (q j b * eF F b - q j a * eF F a)
+        + ∫ x in a..b, h J x * eF F x := by
+  have huIcc : Set.uIcc a b = Set.Icc a b := Set.uIcc_of_le hab
+  induction J with
+  | zero => simp
+  | succ J ih =>
+    rw [ih, Finset.sum_range_succ]
+    have s1 : ∫ x in a..b, h J x * eF F x
+        = ∫ x in a..b, q J x * (2 * Real.pi * I * (F1 x : ℂ)) * eF F x := by
+      apply intervalIntegral.integral_congr
+      intro x hx
+      rw [huIcc] at hx
+      show h J x * eF F x = q J x * (2 * Real.pi * I * (F1 x : ℂ)) * eF F x
+      rw [hhq J x hx]
+    have s2 := osc_ibp F F1 (q J) (qd J) a b hab hF hF1 (hq J) (hqd J)
+    have s3 : ∫ x in a..b, h (J + 1) x * eF F x = -∫ x in a..b, qd J x * eF F x := by
+      rw [← intervalIntegral.integral_neg]
+      apply intervalIntegral.integral_congr
+      intro x hx
+      rw [huIcc] at hx
+      show h (J + 1) x * eF F x = -(qd J x * eF F x)
+      rw [hnext J x hx]
+      ring
+    rw [s1, s2, s3]
+    ring
+
+/-- **Lemma A, bound.**  `‖∫ h₀ e(F)‖ ≤ Σ_{j<J} (‖q j a‖ + ‖q j b‖) + ∫ ‖h_J‖`. -/
+theorem osc_ibp_iter_bound (F F1 : ℝ → ℝ) (h q qd : ℕ → ℝ → ℂ) (a b : ℝ) (hab : a ≤ b)
+    (hF : ∀ x ∈ Set.Icc a b, HasDerivAt F (F1 x) x) (hF1 : ContinuousOn F1 (Set.Icc a b))
+    (hq : ∀ j : ℕ, ∀ x ∈ Set.Icc a b, HasDerivAt (q j) (qd j x) x)
+    (hqd : ∀ j : ℕ, ContinuousOn (qd j) (Set.Icc a b))
+    (hhq : ∀ j : ℕ, ∀ x ∈ Set.Icc a b, h j x = q j x * (2 * Real.pi * I * (F1 x : ℂ)))
+    (hnext : ∀ j : ℕ, ∀ x ∈ Set.Icc a b, h (j + 1) x = -qd j x) (J : ℕ) :
+    ‖∫ x in a..b, h 0 x * eF F x‖
+      ≤ ∑ j ∈ Finset.range J, (‖q j a‖ + ‖q j b‖) + ∫ x in a..b, ‖h J x‖ := by
+  rw [osc_ibp_iter F F1 h q qd a b hab hF hF1 hq hqd hhq hnext J]
+  have hsum : ‖∑ j ∈ Finset.range J, (q j b * eF F b - q j a * eF F a)‖
+      ≤ ∑ j ∈ Finset.range J, (‖q j a‖ + ‖q j b‖) := by
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum (fun j _ => ?_))
+    calc ‖q j b * eF F b - q j a * eF F a‖ ≤ ‖q j b * eF F b‖ + ‖q j a * eF F a‖ :=
+          norm_sub_le _ _
+      _ = ‖q j a‖ + ‖q j b‖ := by
+          rw [norm_mul, norm_mul, norm_eF, norm_eF, mul_one, mul_one, add_comm]
+  have hint : ‖∫ x in a..b, h J x * eF F x‖ ≤ ∫ x in a..b, ‖h J x‖ := by
+    calc ‖∫ x in a..b, h J x * eF F x‖ ≤ ∫ x in a..b, ‖h J x * eF F x‖ :=
+          intervalIntegral.norm_integral_le_integral_norm hab
+      _ = ∫ x in a..b, ‖h J x‖ := by
+          congr 1
+          funext x
+          rw [norm_mul, norm_eF, mul_one]
+  calc ‖∑ j ∈ Finset.range J, (q j b * eF F b - q j a * eF F a) + ∫ x in a..b, h J x * eF F x‖
+      ≤ ‖∑ j ∈ Finset.range J, (q j b * eF F b - q j a * eF F a)‖
+        + ‖∫ x in a..b, h J x * eF F x‖ := norm_add_le _ _
+    _ ≤ ∑ j ∈ Finset.range J, (‖q j a‖ + ‖q j b‖) + ∫ x in a..b, ‖h J x‖ := by linarith
 
 end ThreeTen
 end DirichletDivisor
