@@ -370,4 +370,5 @@ import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
 import DirichletDivisor.ThreeTen.AmpBounds
 import DirichletDivisor.ThreeTen.PairedEndpoints
+import DirichletDivisor.ThreeTen.RowAssemblyModel
 import DirichletDivisor.ThreeTen.Conditional
