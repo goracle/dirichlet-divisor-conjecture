@@ -15,6 +15,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `Hyperbola.lean` | **exact decomposition** `R(N) = 2(S − Corr) − Box + Mid`: `R` as a ramp sum over pairs, hyperbola split at column `Y`, closed-form `Box`, bridge to `SmoothDefect` | proved |
 | `BernoulliReal.lean` | Bernoulli identity (3.1) for **real** `T`; `S = (N² + m₂)/2·H_Y − NY/2 + Y(Y+1)/24 + Osc` with `Osc = ∫ −½Σ a B₂({(N+t)/a}) dψ` — the exact B-process target | proved |
 | `FourierB2.lean` | `B₂({x}) = π⁻² Σ cos(2πnx)/n²` (from Mathlib's `hasSum_one_div_nat_pow_mul_cos`) and **(3.2)**: `Osc = −(2π²)⁻¹ Σ_{a≤Y} a Σ_n n⁻² ∫ cos(2πn(N+t)/a) dψ` | proved |
+| `EulerMaclaurin.lean` | first-order Euler–Maclaurin on `(m, M]` with per-unit-interval remainder `∫_k^{k+1}(t−k−½)f'` — the exact truncated-Poisson step of the B-process | proved |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
@@ -43,6 +44,8 @@ Open, as fields of `ThreeTenData` (cost): `hhigh` (block evaluator's work is
   `m₂ = r h²/12`.
 * For symmetric `ψ`: `∫ cos(2πn(N+t)/a) dψ = cos(2πnN/a) ψ̂(n/a)`; box spline `ψ̂ = sinc^r`.
 * Finite-interval B-process (Poisson in `a`) on the reciprocal sum, with the `a = Y` Fresnel
-  term — the heart of `hS`.
+  term — the heart of `hS`.  **Needs `K ≥ 5` stationary-phase orders** to reach the ledger's
+  absolute `1/N` (gain `N^{-19/60}` per order): see `notes/3-10_stationary_phase_order.md`.
+  Next paper item: the `K`-th order incomplete stationary-phase lemma with explicit remainder.
 * Tie `ThreeTenData` cost fields to the ledger's `L, Y` (e.g. `L n ≤ N^{3/10}`).
 * `hMid`: relate the lens to the `Paired/` truncated-run cells.
