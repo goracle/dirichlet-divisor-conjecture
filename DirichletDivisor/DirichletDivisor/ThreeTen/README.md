@@ -36,6 +36,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `RowSplit.lean` | each Poisson row = `½ Re ∫ A e(Fphase(nN,k))` (saddle at `√(nN/k)`, to `row_assembly`) `+ ½ ∫ A cos(2π(kt − nN/t))` (no saddle, Lemma A) | not yet built |
 | `NonStationary.lean` | first-derivative test with explicit constants: `F' ≥ κ > 0` ⇒ `|∫A e(F)| ≤ (|A(a)|+|A(b)|)/(2πκ) + (2π)⁻¹∫(|A'|/κ + |A||F''|/κ²)` | not yet built |
 | `FmRowBound.lean` | non-stationary half of a row, phase `kt − c/t`: `≤ 2B/(2πk) + (Y−m)(D/k + 2Bc/(m³k²))/(2π)` for `|A| ≤ B`, `|A'| ≤ D` | not yet built |
+| `AmpBounds.lean` | row amplitude `A = t sinc^r`: `|A| ≤ t`, `A' = S^r − rS^{r−1}(cos x − S)`, `|A'| ≤ 1 + 2r`; **`fm_row_ampR`**: every non-stationary half-row `≤ 2Y/(2πk) + (Y−m)((1+2r)/k + 2nNY/(m³k²))/(2π)` | not yet built |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |

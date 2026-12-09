@@ -367,4 +367,5 @@ import DirichletDivisor.ThreeTen.ColumnPoisson
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
+import DirichletDivisor.ThreeTen.AmpBounds
 import DirichletDivisor.ThreeTen.Conditional
