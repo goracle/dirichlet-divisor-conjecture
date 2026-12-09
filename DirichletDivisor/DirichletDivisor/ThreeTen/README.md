@@ -24,6 +24,11 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `WindowQuadrature.lean` | band window: trapezoid error `n η³ C/8` for an integrand supported in `[a, a+nη]` | proved |
 | `UniversalPhase.lean`, `FhatDerivs.lean` | every row's phase is `f̂(z) = −z²/(1+δz)` after rescaling; all derivatives, uniform bounds, nondegeneracy | proved |
 | `PoissonInterval.lean` | **Poisson summation on `(m, M]` with half endpoint weights**: `Σ f(k) = ∫f + (f(M)−f(m))/2 + Σ_{n≥1} 2∫cos(2πnt) f`, via `B₂` Fourier + dominated convergence + two IBPs (no conditionally convergent `B₁`) | proved |
+| `ChirpModel.lean`, `ChirpExpansion.lean` | exact Gaussian reference `∫ψ₀ e(−λv²)`; one IBP against the chirp on `ℝ`; `K`-fold expansion for any peeling chain, error `(4π|λ|)^{-K}∫|g_K|` | written (ChirpModel green) |
+| `HadamardChain.lean` | Hadamard quotients `hadQ j f = ∫₀¹ s^j f(sv) ds`, `(hadQ j f)' = hadQ (j+1) f'`; derivative towers; the peeling chain from an amplitude | green |
+| `HadamardL1.lean` | `∫|hadQ (i+1) f| ≤ (i+1)⁻¹∫|f|`; Gaussian derivatives `P_k e^{−πv²}`; **`chain_expansion_explicit`**: model stationary phase with explicit majorant, no Hörmander | not yet built |
+| `CorrQuadrature.lean` | `d_{Y,X}(m) ≤ Y`; `hCorr` ledger field from per-value defect accuracy `η` (error `≤ Y(2L+1)η`) | not yet built |
+| `BoxSpline.lean` | `CompactMeanZero` closed under convolution; uniform law; box spline of radius `r h`; `m₂ = r h²/3` | not yet built |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
