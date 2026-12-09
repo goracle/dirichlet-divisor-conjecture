@@ -1,6 +1,10 @@
-import Mathlib
+module
+
+public import Mathlib
 
 set_option linter.style.whitespace false
+
+@[expose] public section
 
 /-!
 # Restricted-cone geometry and the cubic block table (`notes/3-10_conditional_case.md` §4)

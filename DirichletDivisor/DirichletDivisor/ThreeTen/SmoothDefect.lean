@@ -1,6 +1,10 @@
-import Mathlib
+module
+
+public import Mathlib
 
 set_option linter.style.whitespace false
+
+@[expose] public section
 
 /-!
 # The compact smoothing correction (`notes/3-10_conditional_case.md` §2, eq. 2.2)
