@@ -162,3 +162,33 @@ remainder that IS summable) and summed over `k` in closed form — they recombin
 Bernoulli/Euler–Maclaurin boundary terms of the column sum (`poisson_interval`'s
 `(f(M) − f(m))/2` is the `J = 1` shadow of this).  `fm_row_ampR` is therefore a per-row
 estimate, not the final k-summed bound.
+
+## 6. Organizing the `k`-sum (design note)
+
+Poisson in `a` (`gcol_poisson`) produces rows `R_k = 2∫_m^Y cos(2πkt) g_n(t) dt`, `k ≥ 1`,
+whose sum converges only conditionally: integration by parts shows
+`R_k = (endpoint terms)/k + O(k^{-2})`, with endpoint terms at integer `t = m, Y` where
+`e(±kt) = 1`.  Three ways to organize this, in order of preference:
+
+1. **Pair `±k` and sum the first-order endpoint terms in closed form.**  Writing
+   `cos(2πkt) = (e(kt) + e(−kt))/2`, the first-order endpoint term at `t = Y` of the two
+   halves is `A(Y) e(f(Y)) / (2πi) · [1/(f'(Y) − k) + 1/(f'(Y) + k)]`, `f'(Y) = nN/Y²`, and
+   Mathlib's `Complex.cot_series_rep` sums it:
+   `Σ_{k≥1} [1/(x−k) + 1/(x+k)] = π cot(πx) − 1/x`.  The remainders are `O(k^{-2})`,
+   absolutely summable.  **Caveat:** `cot(π nN/Y²)` blows up when `nN/Y²` is near an integer —
+   exactly the rows whose saddle sits at the boundary `a = Y`.  Those rows need the uniform
+   (Fresnel) treatment of `3-10_finite_interval_bprocess.md` §2–3, or Lemma B (certified
+   trapezoid) on the boundary band, as in the existing plan.
+2. **Euler–Maclaurin of order `J` first** (`EulerMaclaurin.lean`), then Poisson only on the
+   remainder `∫ g^{(J)} B̃_J`: endpoint terms become finitely many Bernoulli terms and the
+   `k`-sum converges like `k^{-J}`.  But the stationary-phase rows then carry `g^{(J)}`,
+   whose size grows like `(nN/t²)^J` near the saddle — this undoes the B-process gain, so it is
+   only usable away from saddles.
+3. **Smooth the `a`-cutoff at `Y`** (replace the sharp `a ≤ Y` by a smooth taper).  Changes
+   the decomposition `R = 2(S − Corr) − Box + Mid` (the lens would need a matching taper), so
+   it is a larger redesign.
+
+Recommendation: (1), with the boundary band (rows with `dist(nN/Y², ℤ) ≲ polylog/√κ`) handled
+by Lemma B / Fresnel.  Lean pieces needed next: (a) second-order IBP on `[m, Y]` with exact
+first-order endpoint terms (`osc_ibp_iter` with `J = 2` for the concrete amplitude `ampR`);
+(b) the `±k` pairing and `cot_series_rep`; (c) the band split by `dist(nN/Y², ℤ)`.
