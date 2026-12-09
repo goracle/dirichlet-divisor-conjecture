@@ -29,6 +29,8 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `HadamardL1.lean` | `∫|hadQ (i+1) f| ≤ (i+1)⁻¹∫|f|`; Gaussian derivatives `P_k e^{−πv²}`; **`chain_expansion_explicit`**: model stationary phase with explicit majorant, no Hörmander | not yet built |
 | `CorrQuadrature.lean` | `d_{Y,X}(m) ≤ Y`; `hCorr` ledger field from per-value defect accuracy `η` (error `≤ Y(2L+1)η`) | not yet built |
 | `BoxSpline.lean` | `CompactMeanZero` closed under convolution; uniform law; box spline of radius `r h`; `m₂ = r h²/3` | not yet built |
+| `BoxSplineFourier.lean` | cosine/sine moments under convolution; uniform law `sin(ch)/(ch)`; box spline `ψ̂ = sinc^r`, sine moments vanish; `oscS_boxSpline` ((3.2) for the box spline, unconditional) | not yet built |
+| `DualTail.lean` | `Σ_{n>M} n⁻² ≤ 1/M`; dual tail `|Σ_{n>M} n⁻² cos θ_n sinc(2πnh/a)^r| ≤ (a/(2πhM))^r/M` | not yet built |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
