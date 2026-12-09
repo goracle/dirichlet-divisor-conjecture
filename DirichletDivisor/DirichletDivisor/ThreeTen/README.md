@@ -16,6 +16,10 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `BernoulliReal.lean` | Bernoulli identity (3.1) for **real** `T`; `S = (N² + m₂)/2·H_Y − NY/2 + Y(Y+1)/24 + Osc` with `Osc = ∫ −½Σ a B₂({(N+t)/a}) dψ` — the exact B-process target | proved |
 | `FourierB2.lean` | `B₂({x}) = π⁻² Σ cos(2πnx)/n²` (from Mathlib's `hasSum_one_div_nat_pow_mul_cos`) and **(3.2)**: `Osc = −(2π²)⁻¹ Σ_{a≤Y} a Σ_n n⁻² ∫ cos(2πn(N+t)/a) dψ` | proved |
 | `EulerMaclaurin.lean` | first-order Euler–Maclaurin on `(m, M]` with per-unit-interval remainder `∫_k^{k+1}(t−k−½)f'` — the exact truncated-Poisson step of the B-process | proved |
+| `Oscillatory.lean` | Lemma A: exact oscillatory IBP to order `J`, with bound | proved |
+| `Quadrature.lean` | Lemma B: certified composite trapezoid for `ℂ`-valued `C²` functions | proved |
+| `StationaryPhaseInput.lean` | Lemma C: `HormanderSP` (Hörmander Thm 7.7.5, 1-D), classical input, `L_j` explicit | classical input |
+| `RowAssembly.lean` | one row `J_ν`: window (C or B) + two non-stationary pieces (A), all boundary terms explicit | proved |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |

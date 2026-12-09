@@ -73,6 +73,10 @@ uniformity, and those must be proved.
   (interior) expansion is a textbook theorem with uniform constants, so the repo convention
   allows it.  The *incomplete* expansion at the `a = Y` endpoint is not cited; it is
   replaced by Lemmas A + B, which are proved.
-* Next: assemble one row `J_ν`: a smooth partition of `[1, Y]` into the saddle window (Lemma C
-  inside, Lemma B in the boundary band) and its complement (Lemma A), with every boundary
-  term explicit.
+* `ThreeTen/RowAssembly.lean`: one row `J = ∫_A^B φ e(F)`: exact split
+  `J = ∫_ℝ χφe(F) + ∫_A^p (1−χ)φe(F) + ∫_r^B (1−χ)φe(F)` (`row_split`), and
+  `row_assembly`, which bounds the error by the window error plus Lemma A's two remainders,
+  with every boundary term explicit.
+* Next: (i) the window error `εW` from `HormanderSP` by rescaling `x = x₀ + ℓy` (interior)
+  and from `trap_composite` (band); (ii) the concrete phase `F = −nN/x − νx`, the box-spline
+  amplitude and a flat bump `χ`, with bounds on `L^J g` in powers of `N`.
