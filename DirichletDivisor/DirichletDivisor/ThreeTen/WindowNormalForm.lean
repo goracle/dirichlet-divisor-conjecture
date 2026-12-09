@@ -46,8 +46,10 @@ noncomputable def vmap (x0 x : ℝ) : ℝ :=
 theorem r_pos (v : ℝ) : 0 < r v := by
   have hs : (Real.sqrt (v ^ 2 + 4)) ^ 2 = v ^ 2 + 4 :=
     Real.sq_sqrt (by positivity)
+  have hsqrt_nonneg : 0 ≤ Real.sqrt (v ^ 2 + 4) :=
+    Real.sqrt_nonneg _
   have hlt : |v| < Real.sqrt (v ^ 2 + 4) := by
-    nlinarith [hs, sq_abs v]
+    nlinarith [hs, sq_abs v, hsqrt_nonneg]
   have hlow := (abs_lt.mp hlt).1
   unfold r
   linarith
@@ -157,7 +159,11 @@ theorem X_vmap (x0 x : ℝ) (hx0 : 0 < x0) (hx : 0 < x) :
       x0 * s ^ 2 = x0 * (x / x0) := by rw [hsquare]
       _ = x := by field_simp [hx0.ne']
   have hsqrt : Real.sqrt (x * x0) = x0 * s := by
-    have hsq : (x0 * s) ^ 2 = x * x0 := by nlinarith [hxfactor]
+    have hsq : (x0 * s) ^ 2 = x * x0 := by
+      calc
+        (x0 * s) ^ 2 = x0 * (x0 * s ^ 2) := by ring
+        _ = x0 * x := by rw [hxfactor]
+        _ = x * x0 := by ring
     rw [← hsq, Real.sqrt_sq (le_of_lt (mul_pos hx0 hspos))]
   have hvm : vmap x0 x = s - s⁻¹ := by
     unfold vmap
@@ -375,6 +381,14 @@ theorem window_normal_form
     isTower_iteratedDeriv hGcont
   have hmodel := chain_expansion_explicit lam hlam.ne'
     (fun k => iteratedDeriv k G) hGtower hderivIntegrable K
+  have hmodel' :
+      ‖(∫ v : ℝ, G v * chirp lam v)
+          - (∑ k ∈ Finset.range K,
+              stepFactor lam ^ k * chainT (fun j => iteratedDeriv j G) k 0 0)
+              * gammaChirp lam‖
+        ≤ (1 / (4 * Real.pi * lam)) ^ K
+            * chainMaj (fun j => iteratedDeriv j G) K 0 := by
+    simpa only [iteratedDeriv_zero, abs_of_pos hlam] using hmodel
   have hwindow : ∫ x : ℝ, w x * eF (Fphase c ν) x =
       Complex.exp (2 * Real.pi * I * (-2 * lam : ℝ)) *
         ∫ v : ℝ, G v * chirp lam v := by
@@ -389,7 +403,7 @@ theorem window_normal_form
     rw [harg]
     exact Complex.norm_exp_ofReal_mul_I _
   rw [hwindow, ← mul_sub, norm_mul, hunit, one_mul]
-  exact hmodel
+  simpa [G] using hmodel'
 
 end ThreeTen
 end DirichletDivisor
