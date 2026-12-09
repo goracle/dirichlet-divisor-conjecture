@@ -138,7 +138,7 @@ theorem vmap_X (x0 v : ℝ) (hx0 : 0 < x0) :
       ring
     rw [← hsquare, Real.sqrt_sq (le_of_lt (mul_pos hx0 hrpos))]
   unfold vmap
-  rw [X, hsqrt]
+  rw [hsqrt, X]
   have hx0ne : x0 ≠ 0 := hx0.ne'
   have hrne : r v ≠ 0 := hrpos.ne'
   field_simp [hx0ne, hrne]
