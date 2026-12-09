@@ -67,8 +67,9 @@ theorem window_change (F : ℝ → ℝ) (w : ℝ → ℂ) (x0 ℓ lam : ℝ) (h�
 theorem window_hormander (hSP : HormanderSP) (k : ℕ) (hk : 1 ≤ k) (α β B : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (F : ℝ → ℝ) (w : ℝ → ℂ) (x0 ℓ lam U : ℝ),
       0 < ℓ → 0 < lam → (0 : ℝ) ∈ Set.Icc α β →
-      ContDiff ℝ (3 * k + 1) (rescF F x0 ℓ lam) →
-      (∀ m ≤ 3 * k + 1, ∀ y ∈ Set.Icc α β, |iteratedDeriv m (rescF F x0 ℓ lam) y| ≤ B) →
+      ContDiffOn ℝ (3 * k + 1) (rescF F x0 ℓ lam) (Set.Ioo (α - 1) (β + 1)) →
+      (∀ m ≤ 3 * k + 1, ∀ y ∈ Set.Ioo (α - 1) (β + 1),
+        |iteratedDeriv m (rescF F x0 ℓ lam) y| ≤ B) →
       deriv (rescF F x0 ℓ lam) 0 = 0 →
       (∀ y ∈ Set.Icc α β, |y - 0| ≤ B * |deriv (rescF F x0 ℓ lam) y|) →
       ContDiff ℝ (2 * k) (rescW w x0 ℓ) →

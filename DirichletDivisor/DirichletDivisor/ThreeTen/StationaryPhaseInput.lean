@@ -25,11 +25,11 @@ In one variable `⟨f''^{-1}D, D⟩^ν φ = (−1)^ν f''(x₀)^{-ν} φ^{(2ν)}
 `2ν ≥ 3μ` with `ν = j + μ` is `μ ≤ 2j`, and
 `(ωf''(x₀)/2πi)^{-1/2} = (2π/(ω|f''(x₀)|))^{1/2} e^{iπ/4·sgn f''(x₀)}`.
 
-We state the special case: `f` real and `C^{3k+1}` on all of `ℝ`, `u` vanishing off a
-compact interval `[α, β]` containing `x₀`, uniformity through a single bound `B` on
-`f^{(m)}` (`m ≤ 3k+1`) on `[α, β]` and on `|x − x₀| / |f'(x)|`.  That is a special case of
-the theorem as cited (global smoothness strengthens the hypotheses), so `HormanderSP` is the
-cited theorem, not a new claim.
+We state the special case `K = [α, β]`, `X = (α − 1, β + 1)`: `f` real and `C^{3k+1}` on
+`X`, `u` vanishing off `K ∋ x₀`, uniformity through a single bound `B` on `f^{(m)}`
+(`m ≤ 3k+1`) over `X` (a bounded set of `C^{3k+1}(X)`) and on `|x − x₀| / |f'(x)|` over `K`.
+This is a special case of the theorem as cited, so `HormanderSP` is the cited theorem,
+not a new claim.
 
 Nothing in the repo proves `HormanderSP`; theorems that use it take it as a hypothesis.
 -/
@@ -65,8 +65,8 @@ def HormanderSP : Prop :=
   ∀ (k : ℕ), 1 ≤ k → ∀ (α β B : ℝ), ∃ C : ℝ, 0 ≤ C ∧
     ∀ (f : ℝ → ℝ) (u : ℝ → ℂ) (x0 ω U : ℝ),
       0 < ω → x0 ∈ Set.Icc α β →
-      ContDiff ℝ (3 * k + 1) f →
-      (∀ m ≤ 3 * k + 1, ∀ x ∈ Set.Icc α β, |iteratedDeriv m f x| ≤ B) →
+      ContDiffOn ℝ (3 * k + 1) f (Set.Ioo (α - 1) (β + 1)) →
+      (∀ m ≤ 3 * k + 1, ∀ x ∈ Set.Ioo (α - 1) (β + 1), |iteratedDeriv m f x| ≤ B) →
       deriv f x0 = 0 →
       (∀ x ∈ Set.Icc α β, |x - x0| ≤ B * |deriv f x|) →
       ContDiff ℝ (2 * k) u →

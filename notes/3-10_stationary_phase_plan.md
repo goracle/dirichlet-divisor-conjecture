@@ -84,3 +84,15 @@ uniformity, and those must be proved.
   `trap_composite` for an integrand supported in `[a, a + nη]`.
 * Next: (ii) the concrete phase `F = −nN/x − νx`, the box-spline
   amplitude and a flat bump `χ`, with bounds on `L^J g` in powers of `N`.
+* `ThreeTen/UniversalPhase.lean`: `F(x₀(1+δz)) = −2λ − λδ² z²/(1+δz)` exactly, so after
+  `x = x₀(1+δz)` every row has the same shape `f̂(z) = −z²/(1+δz)`, `ω = 2πλδ²`;
+  `|z| ≤ (3/2)|f̂'(z)|` on `|z| ≤ 2`.
+* `ThreeTen/FhatDerivs.lean`: every derivative of `f̂` in closed form
+  (`f̂^{(j+2)} = (−1)^{j+3}(j+2)! δ^j (1+δz)^{−(j+3)}`), the uniform bound
+  `|f̂^{(m)}| ≤ 32 (m+2)! 2^{m+3}` on `(−3, 3)`, and smoothness there.  With these, the
+  phase hypotheses of `HormanderSP` hold with one `B` for all rows (`α, β = ∓2`).
+  `HormanderSP` now asks for `C^{3k+1}` and the bounds on `X = (α−1, β+1)`, as in Hörmander,
+  not on all of `ℝ` (the phase is singular at `z = −1/δ`).
+* Next: the amplitude side (`u(z) = χ(z) φ(x₀(1+δz))` with a fixed bump `χ`), then the
+  per-row error in powers of `N`.
+

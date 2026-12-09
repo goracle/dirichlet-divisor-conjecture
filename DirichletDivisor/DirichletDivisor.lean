@@ -351,4 +351,5 @@ import DirichletDivisor.ThreeTen.RowAssembly
 import DirichletDivisor.ThreeTen.WindowHormander
 import DirichletDivisor.ThreeTen.WindowQuadrature
 import DirichletDivisor.ThreeTen.UniversalPhase
+import DirichletDivisor.ThreeTen.FhatDerivs
 import DirichletDivisor.ThreeTen.Conditional
