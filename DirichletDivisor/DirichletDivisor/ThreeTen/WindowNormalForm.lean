@@ -71,11 +71,13 @@ theorem r_quadratic (v : ℝ) : r v ^ 2 - v * r v - 1 = 0 := by
 
 theorem X_pos (x0 v : ℝ) (hx0 : 0 < x0) : 0 < X x0 v := by
   unfold X
-  positivity
+  exact mul_pos hx0 (pow_pos (r_pos v) 2)
 
 theorem Xprime_pos (x0 v : ℝ) (hx0 : 0 < x0) : 0 < X' x0 v := by
   unfold X'
-  positivity
+  apply div_pos
+  · positivity [r_pos v]
+  · exact Real.sqrt_pos.mpr (by positivity)
 
 theorem contDiff_r : ContDiff ℝ ⊤ r := by
   have hbase : ContDiff ℝ ⊤ (fun v : ℝ => v ^ 2 + 4) := by
