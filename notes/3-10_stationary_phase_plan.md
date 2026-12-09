@@ -122,3 +122,14 @@ and no Fourier analysis.  When it is in Lean, `HormanderSP` and `WindowHormander
 be deleted.  (They are not used by the conditional theorem; `row_assembly` only consumes a
 window value and error.)  Note that this does not by itself discharge `ThreeTenLedger.hS`:
 that still needs the per-row error accounting and the sums over `ν, n`.
+
+**Lean status of §4.**
+* `ThreeTen/ChirpModel.lean`: `integral_gauss_chirp` (exact Gaussian reference),
+  `chirp_ibp` (one integration by parts on `ℝ`).
+* `ThreeTen/ChirpExpansion.lean`: `chirp_peel` (one step `g = g(0)ψ₀ + v q`),
+  `chirp_expansion` (the `K`-fold expansion for any peeling chain `g_{k+1} = q_k'`),
+  `chirp_expansion_error` (error `≤ (4π|λ|)^{-K} ∫ |g_K|`), `hadamard_sub`
+  (`φ(v) − φ(0) = v ∫₀¹ φ'(sv) ds`).
+* Still open for the model lemma: build the chain from a given `G` (Hadamard quotients are
+  smooth, decay, and `∫ |g_K|` is bounded by derivatives of `G`), then evaluate the main
+  terms `g_k(0)`.
