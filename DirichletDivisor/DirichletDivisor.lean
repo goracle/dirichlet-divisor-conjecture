@@ -358,4 +358,5 @@ import DirichletDivisor.ThreeTen.ChirpModel
 import DirichletDivisor.ThreeTen.ChirpExpansion
 import DirichletDivisor.ThreeTen.HadamardChain
 import DirichletDivisor.ThreeTen.HadamardL1
+import DirichletDivisor.ThreeTen.CorrQuadrature
 import DirichletDivisor.ThreeTen.Conditional
