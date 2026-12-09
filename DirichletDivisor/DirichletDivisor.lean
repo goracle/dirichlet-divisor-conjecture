@@ -338,4 +338,7 @@ import DirichletDivisor.ThreeTen.Cone
 import DirichletDivisor.ThreeTen.SmoothDefect
 import DirichletDivisor.ThreeTen.Costs
 import DirichletDivisor.ThreeTen.LowSide
+import DirichletDivisor.ThreeTen.Hyperbola
+import DirichletDivisor.ThreeTen.Ledger
+import DirichletDivisor.ThreeTen.CorrWindow
 import DirichletDivisor.ThreeTen.Conditional

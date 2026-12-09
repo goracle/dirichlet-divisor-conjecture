@@ -1,6 +1,6 @@
 import DirichletDivisor.CostLedger
-import DirichletDivisor.NearestInteger
 import DirichletDivisor.ThreeTen.Costs
+import DirichletDivisor.ThreeTen.Ledger
 
 set_option linter.style.whitespace false
 
@@ -10,10 +10,10 @@ set_option linter.style.whitespace false
 `ThreeTenData` packages one run of the partial-Riesz / box-spline evaluator for
 `A_n = R(n+1)` (the Hoying sum).  Its fields split into three kinds.
 
-**Open research obligations** (the items still open in the notes):
-* `herr` — the global ledger: exact decomposition (§7.1), finite-interval B-process with the
-  `a = Y` Fresnel endpoint (§7.2), dual tail (§7.3), block approximation and precision
-  (§7.4, §7.6) together give `|Â(n) - R(n+1)| < 1/4`.
+**Error ledger** (`ledger : ThreeTenLedger`, see `Ledger.lean`): the exact decomposition
+`R = 2(S - Corr) - Box + Mid` is proved (`R_exact_decomp`); the remaining open analytic
+obligations are its per-source fields (B-process, Fresnel endpoint, dual tail, blocks,
+quadrature, low/high transfer), each `≤ 1/N`, and the budget `13/N < 1/4` is proved.
 
 **Structural cost model** (each field says how the run's work is counted, not what its
 exponent is; the exponent `3/10` is then PROVED here):
@@ -30,7 +30,7 @@ exponent is; the exponent `3/10` is then PROVED here):
 **Classical input** (allowed by the repo convention):
 * `hfactor` — factoring is `N^{o(1)}` expected time (Lenstra–Pomerance).
 
-`ThreeTenData.correct_and_fast` : for `n + 1 ≥ N0`, `a(n) = round Â(n)`; and for every
+`ThreeTenData.correct_and_fast` : for `n + 1 ≥ ledger.N0`, `a(n) = round Â(n)`; and for every
 `ε > 0` the total cost is `≤ C_ε N^{3/10 + ε}` for all `N ≥ 2`.
 -/
 
@@ -39,14 +39,10 @@ namespace ThreeTen
 
 open Finset
 
-/-- One run of the `3/10` evaluator: output, ledger, and structural cost model. -/
+/-- One run of the `3/10` evaluator: error ledger and structural cost model. -/
 structure ThreeTenData where
-  /-- Output `Â(n)`. -/
-  Ahat : ℕ → ℝ
-  /-- Threshold above which the ledger is claimed. -/
-  N0 : ℝ
-  /-- **Open:** the global error ledger (§7 items 1, 2, 3, 6). -/
-  herr : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 → |Ahat n - R ((n : ℝ) + 1)| < 1 / 4
+  /-- The error ledger; the output is `ledger.Ahat`. -/
+  ledger : ThreeTenLedger
   /-- Polylogarithmic work/precision factor (block degree, bit length, …). -/
   Pf : ℝ → ℝ
   Pf_one : ∀ N : ℝ, 2 ≤ N → 1 ≤ Pf N
@@ -188,14 +184,17 @@ theorem cost_le (ε : ℝ) (hε : 0 < ε) :
   rw [hexp]
   linarith
 
+/-- Output `Â(n)`. -/
+noncomputable def Ahat (n : ℕ) : ℝ := D.ledger.Ahat n
+
 /-- **Correctness.**  For `n + 1 ≥ N0`, the nearest integer to `Â(n)` is `a(n)`. -/
-theorem correct (n : ℕ) (hn : D.N0 ≤ (n : ℝ) + 1) :
+theorem correct (n : ℕ) (hn : D.ledger.N0 ≤ (n : ℝ) + 1) :
     (hoyingSum n : ℤ) = round (D.Ahat n) :=
-  (round_eq_hoyingSum_of_R n (D.Ahat n) (D.herr n hn)).symm
+  D.ledger.correct n hn
 
 /-- **Top-level conditional `3/10` statement.** -/
 theorem correct_and_fast :
-    (∀ n : ℕ, D.N0 ≤ (n : ℝ) + 1 → (hoyingSum n : ℤ) = round (D.Ahat n)) ∧
+    (∀ n : ℕ, D.ledger.N0 ≤ (n : ℝ) + 1 → (hoyingSum n : ℤ) = round (D.Ahat n)) ∧
     (∀ ε : ℝ, 0 < ε →
       ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℝ, 2 ≤ N → D.totalCost N ≤ C * N ^ (3 / 10 + ε)) :=
   ⟨fun n hn => D.correct n hn, fun ε hε => D.cost_le ε hε⟩
