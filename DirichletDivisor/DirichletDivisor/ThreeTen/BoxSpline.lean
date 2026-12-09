@@ -101,5 +101,60 @@ theorem compactMeanZero_boxSpline {h : ℝ} (hh : 0 < h) (r : ℕ) :
     push_cast
     ring
 
+/-! ## Second moment `m₂(boxSpline h r) = r h²/3` -/
+
+theorem CompactMeanZero.integrable_sq {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L) :
+    Integrable (fun t : ℝ => t ^ 2) ψ := by
+  haveI := h.prob
+  refine Integrable.of_bound (by fun_prop) (L ^ 2) (h.supp.mono fun t ht => ?_)
+  rw [Real.norm_eq_abs, abs_pow]
+  exact pow_le_pow_left₀ (abs_nonneg _) ht 2
+
+/-- Second moments add under convolution of mean-zero laws. -/
+theorem CompactMeanZero.moment2_conv {μ ν : Measure ℝ} {L1 L2 : ℝ} (h1 : CompactMeanZero μ L1)
+    (h2 : CompactMeanZero ν L2) :
+    ∫ t, t ^ 2 ∂(Measure.conv μ ν) = (∫ t, t ^ 2 ∂μ) + ∫ t, t ^ 2 ∂ν := by
+  haveI := h1.prob
+  haveI := h2.prob
+  rw [integral_conv (h1.conv h2).integrable_sq]
+  have hin : ∀ x : ℝ, ∫ y, (x + y) ^ 2 ∂ν = x ^ 2 + ∫ y, y ^ 2 ∂ν := by
+    intro x
+    have hfun : (fun y : ℝ => (x + y) ^ 2) = fun y : ℝ => (x ^ 2 + 2 * x * y) + y ^ 2 := by
+      funext y
+      ring
+    rw [hfun, integral_add ((integrable_const _).add (h2.integ.const_mul _)) h2.integrable_sq,
+      integral_add (integrable_const _) (h2.integ.const_mul _), integral_const_mul, h2.mean]
+    simp
+  simp only [hin]
+  rw [integral_add h1.integrable_sq (integrable_const _)]
+  simp
+
+theorem moment2_unifH {h : ℝ} (hh : 0 < h) : ∫ t, t ^ 2 ∂(unifH h) = h ^ 2 / 3 := by
+  have hvol : volume (Set.Icc (-h) h) = ENNReal.ofReal (h - -h) := Real.volume_Icc
+  show ∫ t, t ^ 2 ∂((volume (Set.Icc (-h) h))⁻¹ • volume.restrict (Set.Icc (-h) h)) = h ^ 2 / 3
+  rw [integral_smul_measure, integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le (by linarith : -h ≤ h), integral_pow, hvol,
+    ENNReal.toReal_inv, ENNReal.toReal_ofReal (by linarith), smul_eq_mul,
+    show h - -h = 2 * h by ring]
+  have h2h : (2 : ℝ) * h ≠ 0 := mul_ne_zero two_ne_zero hh.ne'
+  push_cast
+  field_simp
+  ring
+
+/-- **`m₂` of the box spline.**  `∫ t² d(boxSpline h r) = r h²/3`. -/
+theorem moment2_boxSpline {h : ℝ} (hh : 0 < h) (r : ℕ) :
+    ∫ t, t ^ 2 ∂(boxSpline h r) = r * h ^ 2 / 3 := by
+  induction r with
+  | zero =>
+    show ∫ t, t ^ 2 ∂(Measure.dirac (0 : ℝ)) = ((0 : ℕ) : ℝ) * h ^ 2 / 3
+    rw [integral_dirac]
+    simp
+  | succ r ih =>
+    show ∫ t, t ^ 2 ∂(Measure.conv (boxSpline h r) (unifH h)) = ((r + 1 : ℕ) : ℝ) * h ^ 2 / 3
+    rw [(compactMeanZero_boxSpline hh r).moment2_conv (compactMeanZero_unifH hh), ih,
+      moment2_unifH hh]
+    push_cast
+    ring
+
 end ThreeTen
 end DirichletDivisor
