@@ -361,4 +361,5 @@ import DirichletDivisor.ThreeTen.HadamardL1
 import DirichletDivisor.ThreeTen.CorrQuadrature
 import DirichletDivisor.ThreeTen.BoxSpline
 import DirichletDivisor.ThreeTen.BoxSplineFourier
+import DirichletDivisor.ThreeTen.DualTail
 import DirichletDivisor.ThreeTen.Conditional
