@@ -1,0 +1,68 @@
+# Certified evaluation of the B-process integrals: plan of record
+
+**Status: design decision + lemma statements. Lean progress is tracked at the end.**
+This follows `3-10_stationary_phase_order.md`, which found that the dual terms need absolute
+accuracy `1/N`, i.e. the leading term plus `K ≥ 5` correction orders.
+
+## 1. Decision: expansion for interior saddles, certified quadrature for the boundary band
+
+The two candidate routes behave differently, depending on whether the B-process terms
+are evaluated in bulk or one by one:
+
+* **Interior saddles** (`x_ν` well inside `[1, Y]`). There are about `M = N^{2/5+o(1)}` of
+  them, more than `N^{3/10}`, so they can only be afforded through the block evaluator.
+  That needs each term's amplitude to be an explicit smooth function of `ν`. A
+  stationary-phase expansion to order `K` gives exactly that: the leading amplitude times
+  `1 + Σ_{k≤K} c_k(ν)`, smooth on each Chebyshev block. Per-term quadrature does not batch,
+  so it is ruled out here.
+* **Boundary band** (`x_ν` within a window of `a = Y`). There are only `N^{1/15+o(1)}` such
+  terms in total, so they can be evaluated one at a time. On a window of width
+  `w = κ^{-1/2} N^{δ}` around the saddle the phase moves by only `O(N^{2δ})`. Composite
+  quadrature with an explicit derivative bound therefore reaches error `N^{-A}` with
+  `N^{2δ+o(1)}` nodes. The total band cost is `N^{1/15+2δ+o(1)} ≪ N^{3/10}`. This removes
+  the incomplete-Fresnel asymptotics altogether: the endpoint is simply a limit of the
+  quadrature window.
+* **Outside the windows** the phase is non-stationary. Repeated integration by parts
+  (Lemma A) gives explicit boundary terms plus a remainder that gains `1/(κw²) = N^{-2δ}`
+  per step, so `J = O(A/δ)` steps reach `N^{-A}`.
+
+Direct quadrature of a whole `J_ν` over `[1, Y]` would cost on the order of its total phase
+variation, about `nN`, which is far too much. Quadrature is only used inside the saddle
+windows.
+
+## 2. Lemmas
+
+With `e(F) = exp(2πiF)`, and `F, g` smooth on `[α, β]`:
+
+**Lemma A (non-stationary IBP, order `J`).** Put `L h := −(h/(2πi F'))'`. If `F' ≠ 0` on
+`[α, β]`, then
+
+  `∫_α^β g e(F) = Σ_{j<J} [ (L^j g) e(F) / (2πi F') ]_α^β + ∫_α^β (L^J g) e(F)`,
+
+so the remainder is at most `∫ |L^J g|`. If `|F'| ≥ μ`, `|F''| ≤ μ/ℓ`, and `g^{(i)}` is at
+most `G ℓ^{-i}` for `i ≤ J`, then `|L^J g| ≤ C_J G (μℓ)^{-J}`.
+
+**Lemma B (window quadrature).** Composite rule with step `η` on `[u, v]`: the error is at
+most `(v − u) η^p sup|(g e(F))^{(p)}| / c_p`. The `p`-th derivative of `g e(F)` is
+controlled by `(|F'| + 1/ℓ)^p G`, and inside the window `|F'| ≤ κw`.
+
+**Lemma C (complete saddle, interior).** Take `x₀` the saddle, `κ = |F''(x₀)|`, a smooth
+bump `χ` equal to `1` on `|x − x₀| ≤ w` and supported in `|x − x₀| ≤ 2w`, both windows
+inside `[α, β]`. Then
+
+  `∫ χ g e(F) = e(F(x₀) − 1/8) κ^{-1/2} [ g(x₀) + Σ_{1≤k≤K} P_k(g, F; x₀) κ^{-k} ] + R_K`,
+
+with `|R_K| ≪ G κ^{-1/2} (x₀ √κ)^{-(2K+2)} N^{O(δ)}`. The `P_k` are the standard
+stationary-phase polynomials. The `(1 − χ)` part goes to Lemma A, with no boundary terms
+where the bump is smooth.
+
+All three lemmas are classical in form. What is new is the explicit constants and the
+uniformity, and those must be proved.
+
+## 3. Lean progress
+
+* `ThreeTen/EulerMaclaurin.lean`: exact truncated-Poisson / Euler–Maclaurin step in `a`. **Done.**
+* `ThreeTen/Oscillatory.lean`: the exact one-step integration by parts and the
+  first-derivative bound (Lemma A, `J = 1`). **Done.**
+* Next: iterate to order `J` (Lemma A in full); then Lemma B (trapezoid/Simpson error
+  bounds via the Euler–Maclaurin remainder); then Lemma C.

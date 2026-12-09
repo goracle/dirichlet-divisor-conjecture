@@ -344,4 +344,5 @@ import DirichletDivisor.ThreeTen.CorrWindow
 import DirichletDivisor.ThreeTen.BernoulliReal
 import DirichletDivisor.ThreeTen.FourierB2
 import DirichletDivisor.ThreeTen.EulerMaclaurin
+import DirichletDivisor.ThreeTen.Oscillatory
 import DirichletDivisor.ThreeTen.Conditional
