@@ -46,10 +46,19 @@ noncomputable def vmap (x0 x : ℝ) : ℝ :=
 theorem r_pos (v : ℝ) : 0 < r v := by
   have hs : (Real.sqrt (v ^ 2 + 4)) ^ 2 = v ^ 2 + 4 :=
     Real.sq_sqrt (by positivity)
-  have hsqrt_nonneg : 0 ≤ Real.sqrt (v ^ 2 + 4) :=
-    Real.sqrt_nonneg _
   have hlt : |v| < Real.sqrt (v ^ 2 + 4) := by
-    nlinarith [hs, sq_abs v, hsqrt_nonneg]
+    by_contra h
+    have hle : Real.sqrt (v ^ 2 + 4) ≤ |v| := le_of_not_gt h
+    have hp : 0 ≤ (|v| - Real.sqrt (v ^ 2 + 4)) *
+        (|v| + Real.sqrt (v ^ 2 + 4)) :=
+      mul_nonneg (sub_nonneg.mpr hle)
+        (add_nonneg (abs_nonneg v) (Real.sqrt_nonneg _))
+    have hfactor :
+        (|v| - Real.sqrt (v ^ 2 + 4)) *
+          (|v| + Real.sqrt (v ^ 2 + 4))
+          = |v| ^ 2 - (Real.sqrt (v ^ 2 + 4)) ^ 2 := by ring
+    rw [hfactor] at hp
+    nlinarith [hs, sq_abs v]
   have hlow := (abs_lt.mp hlt).1
   unfold r
   linarith
