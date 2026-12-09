@@ -356,4 +356,5 @@ import DirichletDivisor.ThreeTen.PoissonInterval
 import DirichletDivisor.ThreeTen.QuadraticNormalForm
 import DirichletDivisor.ThreeTen.ChirpModel
 import DirichletDivisor.ThreeTen.ChirpExpansion
+import DirichletDivisor.ThreeTen.HadamardChain
 import DirichletDivisor.ThreeTen.Conditional
