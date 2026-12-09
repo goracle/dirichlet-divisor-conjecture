@@ -46,8 +46,9 @@ theorem hasDerivAt_fhat1 (δ z : ℝ) (hz : 1 + δ * z ≠ 0) :
     HasDerivAt (fhat1 δ) (Pj δ 0 z) z := by
   have hnum : HasDerivAt (fun y : ℝ => -(y * (2 + δ * y))) (-(1 * (2 + δ * z) + z * (δ * 1))) z :=
     ((hasDerivAt_id' z).mul (((hasDerivAt_id' z).const_mul δ).const_add 2)).neg
+  have hden0 := (hasDerivAt_pow 2 (1 + δ * z)).comp z (hasDerivAt_affine δ z)
   have hden : HasDerivAt (fun y : ℝ => (1 + δ * y) ^ 2) ((2 : ℕ) * (1 + δ * z) ^ (2 - 1) * δ) z :=
-    (hasDerivAt_pow 2 (1 + δ * z)).comp z (hasDerivAt_affine δ z)
+    hden0
   rw [show 2 - 1 = 1 by norm_num] at hden
   have h := hnum.div hden (pow_ne_zero 2 hz)
   rw [Pj_zero]
@@ -67,9 +68,10 @@ theorem factorial_step (j : ℕ) :
 /-- `(Pj j)' = Pj (j+1)`. -/
 theorem hasDerivAt_Pj (δ : ℝ) (j : ℕ) (z : ℝ) (hz : 1 + δ * z ≠ 0) :
     HasDerivAt (Pj δ j) (Pj δ (j + 1) z) z := by
+  have hp0 := (hasDerivAt_pow (j + 3) (1 + δ * z)).comp z (hasDerivAt_affine δ z)
   have hp : HasDerivAt (fun y : ℝ => (1 + δ * y) ^ (j + 3))
       (((j + 3 : ℕ) : ℝ) * (1 + δ * z) ^ (j + 3 - 1) * δ) z :=
-    (hasDerivAt_pow (j + 3) (1 + δ * z)).comp z (hasDerivAt_affine δ z)
+    hp0
   rw [show j + 3 - 1 = j + 2 by omega] at hp
   have hi := hp.inv (pow_ne_zero (j + 3) hz)
   have hk := hi.const_mul ((-1) ^ (j + 3) * ((j + 2).factorial : ℝ) * δ ^ j)
