@@ -374,4 +374,6 @@ import DirichletDivisor.ThreeTen.RowAssemblyModel
 import DirichletDivisor.ThreeTen.LemmaAData
 import DirichletDivisor.ThreeTen.RowModel
 import DirichletDivisor.ThreeTen.RowBox
+import DirichletDivisor.ThreeTen.RowNoSaddle
+import DirichletDivisor.ThreeTen.EndpointPairing
 import DirichletDivisor.ThreeTen.Conditional
