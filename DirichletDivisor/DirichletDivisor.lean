@@ -365,4 +365,5 @@ import DirichletDivisor.ThreeTen.DualTail
 import DirichletDivisor.ThreeTen.SmoothSBox
 import DirichletDivisor.ThreeTen.ColumnPoisson
 import DirichletDivisor.ThreeTen.RowSplit
+import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.Conditional

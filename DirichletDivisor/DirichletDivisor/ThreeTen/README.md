@@ -34,6 +34,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `SmoothSBox.lean` | `S = elemBox + Osc` for the box spline (closed-form `m₂`); truncating the inner Fourier sums at `n ≤ M` costs `≤ (2π²)⁻¹ Σ_a a (a/(2πhM))^r/M` | not yet built |
 | `ColumnPoisson.lean` | `poisson_interval` for `C²` functions on `(0,∞)`; column function `g_n(a) = a cos(2πnN/a) sinc(2πnh/a)^r` is `C²`, Poisson in `a` on `(m, Y]`; `a n² oscInner = g_n(a)` | not yet built |
 | `RowSplit.lean` | each Poisson row = `½ Re ∫ A e(Fphase(nN,k))` (saddle at `√(nN/k)`, to `row_assembly`) `+ ½ ∫ A cos(2π(kt − nN/t))` (no saddle, Lemma A) | not yet built |
+| `NonStationary.lean` | first-derivative test with explicit constants: `F' ≥ κ > 0` ⇒ `|∫A e(F)| ≤ (|A(a)|+|A(b)|)/(2πκ) + (2π)⁻¹∫(|A'|/κ + |A||F''|/κ²)` | not yet built |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
