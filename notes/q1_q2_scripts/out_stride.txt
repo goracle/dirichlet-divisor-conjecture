@@ -1,0 +1,14 @@
+R=3 phase error (cycles) at the working balance, top shell X=M=N^{2/5}:
+      N    K    a          B   err stride-1   err stride-K  maxK s1  maxK sK
+1e10      10    4       2500      0.0001309           1.28       46        7
+1e12      16    6      10516       8.116e-5           5.24       86        9
+1e14      25    8      49763       2.666e-5          10.33      180       13
+1e16      40   11     228353       1.053e-5          26.84      200       19
+1e18      63   15    1056595       3.687e-6          57.94      200       28
+
+Exponent of largest valid K (as N^e) at the top shell:
+  stride-1 : Na K^8 <= B^7  -> K <= (B^7/(Na))^{1/8}
+  stride-K : Na K^16<= B^7  -> K <= (B^7/(Na))^{1/16}
+  N=1e12: stride-1 maxK~N^0.1583 (need N^0.1=0.1); stride-K maxK~N^0.0792  [K=N^0.1 valid? s1=True, sK=False]
+  N=1e24: stride-1 maxK~N^0.1583 (need N^0.1=0.1); stride-K maxK~N^0.0792  [K=N^0.1 valid? s1=True, sK=False]
+  N=1e48: stride-1 maxK~N^0.1583 (need N^0.1=0.1); stride-K maxK~N^0.0792  [K=N^0.1 valid? s1=True, sK=False]

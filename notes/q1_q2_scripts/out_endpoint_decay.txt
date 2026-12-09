@@ -1,0 +1,6 @@
+         N     Y            O  |O-Dint|/O  |O-Dfull|/O
+    250000   100      235.615      0.0422      0.08137
+   1000000   200     1125.384      0.0270      0.04977
+   4000000   400     7329.756      0.0290      0.02443
+  16000000   800    14796.089      0.0584      0.02094
+decreasing |O-Dfull|/O with N  => leading Fresnel endpoint is asymptotically exact.

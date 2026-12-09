@@ -1,0 +1,38 @@
+=== Key-count experiments (R=3 phase table) ===
+
+  [N=1e9] q0=251 X=3981 K=8 a_max=3 pairs=6319 K^3=512
+    (q1,q2): monomial=512  binomial=512  (binom occ vs min(pairs,K^3)=1.000)
+    (q1,q2,q3) binom=4127   true phase-vectors=5698
+    per-fixed-B (q1,q2) spread: mean=496.3 max=506 / 3 B-values   [a_max=3]
+    half-integer ambiguities=1 (must be 0)
+
+  [N=1e10] q0=464 X=10000 K=10 a_max=4 pairs=11501 K^3=1000
+    (q1,q2): monomial=1000  binomial=1000  (binom occ vs min(pairs,K^3)=1.000)
+    (q1,q2,q3) binom=10004   true phase-vectors=11367
+    per-fixed-B (q1,q2) spread: mean=947.5 max=961 / 4 B-values   [a_max=4]
+    half-integer ambiguities=2 (must be 0)
+
+  [N=1e11] q0=858 X=25119 K=13 a_max=5 pairs=15000 K^3=2197
+    (q1,q2): monomial=2194  binomial=2195  (binom occ vs min(pairs,K^3)=0.999)
+    (q1,q2,q3) binom=14475   true phase-vectors=14987
+    per-fixed-B (q1,q2) spread: mean=1644.6 max=1654 / 5 B-values   [a_max=5]
+    half-integer ambiguities=1 (must be 0)
+
+  [N=1e12] q0=1585 X=63096 K=16 a_max=6 pairs=18000 K^3=4096
+    (q1,q2): monomial=4047  binomial=4047  (binom occ vs min(pairs,K^3)=0.988)
+    (q1,q2,q3) binom=17822   true phase-vectors=17999
+    per-fixed-B (q1,q2) spread: mean=2144.0 max=2173 / 6 B-values   [a_max=6]
+    half-integer ambiguities=0 (must be 0)
+
+  [N=1e13] q0=2929 X=158489 K=20 a_max=7 pairs=21000 K^3=8000
+    (q1,q2): monomial=7407  binomial=7415  (binom occ vs min(pairs,K^3)=0.927)
+    (q1,q2,q3) binom=20950   true phase-vectors=21000
+    per-fixed-B (q1,q2) spread: mean=2509.7 max=2528 / 7 B-values   [a_max=7]
+    half-integer ambiguities=1 (must be 0)
+
+  [N=1e14] q0=5412 X=398107 K=25 a_max=8 pairs=24000 K^3=15625
+    (q1,q2): monomial=12264  binomial=12270  (binom occ vs min(pairs,K^3)=0.785)
+    (q1,q2,q3) binom=23996   true phase-vectors=24000
+    per-fixed-B (q1,q2) spread: mean=2731.5 max=2780 / 8 B-values   [a_max=8]
+    half-integer ambiguities=0 (must be 0)
+

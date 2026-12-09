@@ -1,0 +1,11 @@
+N=1e13  Q=N^(4/15)=2929  M=N^(2/5)=158489   (contiguous blocks, K=floor(X^1/4))
+           X     X/M    K    a~         B~     R=3 err     R=4 err
+      158489   1.000   19     7      22641    3.927e-5    2.185e-8
+       79244   0.500   16     5      15848    5.578e-5    3.695e-8
+       31697   0.200   13     3      10565    7.315e-5    5.815e-8
+       12679   0.080   10     2       6339   0.0001129    1.122e-7
+        4754   0.030    8     1       4754    7.999e-5    8.244e-8
+        2930   0.018    7     1       2930   0.0002348    3.366e-7
+
+R=3 err is the size of the dropped quartic term |alpha_4|; if o(1) it is
+absorbable into the interpolated smooth weight, so the cubic table suffices.

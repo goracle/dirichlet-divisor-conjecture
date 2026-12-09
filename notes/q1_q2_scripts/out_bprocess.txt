@@ -1,0 +1,11 @@
+(A) SMOOTH cutoff w(a)=exp(-(a/Y)^6): tests the SP constant/phase (no endpoint)
+        N     Y    h     primal_w       dual_w    ratio
+  1000000   500  2.0     5434.348     5434.023   1.0001
+  2000000   700  2.0     8395.546     8396.542   0.9999
+  4000000  1000  2.0    19423.295    19423.030   1.0000
+
+(B) SHARP cutoff 1_{a<=Y}: primal - dual = a=Y endpoint (incomplete Fresnel)
+        N     Y       primal         dual  endpoint=O-D  |O-D|/|O|
+  1000000   500     6957.759     8422.860     -1465.101     0.2106
+  2000000   700     2889.899     3664.840      -774.941     0.2682
+  4000000  1000    24185.896    28667.578     -4481.682     0.1853

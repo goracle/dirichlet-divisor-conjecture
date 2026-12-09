@@ -1,0 +1,25 @@
+(1) Growth lemma 1.1 (sqrt(other product) grows by > sqrt(m) per spine step): True
+
+(2) Spine length vs n^{1/6}/sqrt(m)  (t=1000, n=1e9, P=60):
+    m=  1: measured spine length=  23  bound n^1/6/sqrt(m)=  31.62
+    m=  2: measured spine length=  16  bound n^1/6/sqrt(m)=  22.36
+    m=  3: measured spine length=  13  bound n^1/6/sqrt(m)=  18.26
+    m=  4: measured spine length=  11  bound n^1/6/sqrt(m)=  15.81
+    m=  5: measured spine length=  10  bound n^1/6/sqrt(m)=  14.14
+    m=  6: measured spine length=   9  bound n^1/6/sqrt(m)=  12.91
+    m=  7: measured spine length=   8  bound n^1/6/sqrt(m)=  11.95
+    m=  8: measured spine length=   7  bound n^1/6/sqrt(m)=  11.18
+    ... all 60 spines satisfy length < n^1/6/sqrt(m): True
+
+(3) Pair-sum bound  sum_{b<=a,ab<=P} 1/sqrt(ab) <= 2 sqrt(P)(1+(1/2)log P):
+    P=   100: sum=    40.42  bound=    66.05  holds=True
+    P=  1000: sum=   194.89  bound=   281.69  holds=True
+    P= 10000: sum=   840.24  bound=  1121.03  holds=True
+    P=100000: sum=  3377.57  bound=  4273.16  holds=True
+
+(4) Idealized low branch count vs 4 n^{1/6} sqrt(P)(1+(1/2)log P):
+    t=1000 n~1e9 P=60: branch nodes=442 (total kept=641)  predicted upper bound=2986  within=True
+    t=1000 n~1e9 P=120: branch nodes=450 (total kept=801)  predicted upper bound=4703  within=True
+    t=2154 n~1e10 P=200: branch nodes=1181 (total kept=1911)  predicted upper bound=9581  within=True
+
+  Exponent: n^{1/6} sqrt(P) at P=n^{4/15} = n^{1/6+2/15} = n^{3/10}: True

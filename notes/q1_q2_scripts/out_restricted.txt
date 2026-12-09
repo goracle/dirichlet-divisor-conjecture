@@ -1,0 +1,18 @@
+N=1e13  q0=N^(4/15)=2929  M=N^(2/5)=158489  X0=N^2/q0^6=158374  (X0/M=1.00)
+Predict: q3 collapses to O(1) for X>=X0; table q3-dim ~ (1+rho_X K^3).
+
+           X  K~X^1/4   rho_X*K^3  n3(distinct q3)  1+rho K^3    |a3|max      rho/8  amb
+      158489       20       1.007                1       2.01   1.36e-05   1.57e-05    0
+       79244       17       1.237                1       2.24   2.80e-05   3.15e-05    0
+       39622       14       1.382                1       2.38   3.41e-05   6.29e-05    0
+       19018       12       1.813                1       2.81   6.34e-05   1.31e-04    0
+        9509       10       2.098                1       3.10   4.48e-05   2.62e-04    0
+        4754        8       2.148                1       3.15   2.54e-04   5.25e-04    0
+
+(n3 should track max(1, rho_X K^3) up to a small constant; |a3|max<=rho/8 confirms the bound.)
+
+Distinct (q1,q2,q3) occurring triples vs number of blocks X/K:
+           X      K    triples  X/K(blocks)   K^3(1+rhoK3)
+      158489     20       3981         7924          16055
+       39622     14       2258         2830           6534
+        9509     10        551          950           3097

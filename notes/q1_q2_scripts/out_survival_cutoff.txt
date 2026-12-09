@@ -1,0 +1,10 @@
+         n  P=n^4/15  low_br (m-cut only)  low_br (m-cut & D<=0.62t)
+   1.0e+09       251                  357                        357
+   1.0e+10       464                  931                        931
+   1.0e+11       858                 2351                       2351
+   1.0e+12      1585                 5775                       5775
+   1.0e+13      2929                14096                      14096
+   1.0e+14      5412                33747                      33747
+
+ m-cut only:        exponent all=0.395 last3=0.383
+ m-cut & D<=0.62t:  exponent all=0.395 last3=0.383   (spine target 3/10=0.300)

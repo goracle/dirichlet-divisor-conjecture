@@ -1,0 +1,13 @@
+Transfer check on the REAL weighted-Sladkey recursion (A_n = Hoying sum),
+at the 3/10 balance frontier P = round(n^{4/15}):
+
+ t=  1000 n=1.00e+09 P=  251: exact=True  low_branch=   357 cut=   389 leaves=  595 | branch<=bound:True inv_sqrt_m=77.9<=238:True m<=P:True
+ t=  2154 n=9.99e+09 P=  464: exact=True  low_branch=   931 cut=   952 leaves= 1333 | branch<=bound:True inv_sqrt_m=126.3<=351:True m<=P:True
+ t=  4642 n=1.00e+11 P=  858: exact=True  low_branch=  2351 cut=  2314 leaves= 2958 | branch<=bound:True inv_sqrt_m=201.9<=513:True m<=P:True
+ t= 10000 n=1.00e+12 P= 1585: exact=True  low_branch=  5775 cut=  5651 leaves= 6420 | branch<=bound:True inv_sqrt_m=316.1<=746:True m<=P:True
+ t= 21544 n=1.00e+13 P= 2929: exact=True  low_branch= 14096 cut= 13814 leaves=13851 | branch<=bound:True inv_sqrt_m=490.1<=1081:True m<=P:True
+
+ all exact partitions hold: True
+ fitted exponent of low_branch vs n = 0.399  (target 3/10 = 0.300)
+ fitted exponent of cut_nodes vs n  = 0.387
+ (low branch count ~ n^{0.40} on the real recursion => low side ~ N^{3/10}.)
