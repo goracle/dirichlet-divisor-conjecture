@@ -158,5 +158,51 @@ theorem oscS_fourier {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L) (N 
   refine Finset.sum_congr rfl (fun a _ => ?_)
   rw [integral_const_mul, integral_Fsum h N a]
 
+/-! ## Symmetric smoothing: the multiplier `ψ̂` -/
+
+/-- Cosine transform of the smoothing measure, `ψ̂(ξ) = ∫ cos(2πξt) dψ(t)`. -/
+noncomputable def cosHat (ψ : Measure ℝ) (ξ : ℝ) : ℝ := ∫ t, Real.cos (2 * π * ξ * t) ∂ψ
+
+/-- For `ψ` with vanishing sine moments (e.g. symmetric `ψ`), the shifted cosine integral
+factors: `∫ cos(2πn(N+t)/a) dψ = cos(2πnN/a) · ψ̂(n/a)`. -/
+theorem integral_cos_shift {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L)
+    (hsin : ∀ c : ℝ, ∫ t, Real.sin (c * t) ∂ψ = 0) (N : ℝ) (a n : ℕ) :
+    ∫ t, Real.cos (2 * π * n * ((N + t) / a)) ∂ψ
+      = Real.cos (2 * π * n * N / a) * cosHat ψ (n / a) := by
+  have := h.prob
+  have hpt : (fun t : ℝ => Real.cos (2 * π * n * ((N + t) / a)))
+      = fun t => Real.cos (2 * π * n * N / a) * Real.cos (2 * π * (n / a) * t)
+          - Real.sin (2 * π * n * N / a) * Real.sin ((2 * π * (n / a)) * t) := by
+    funext t
+    rw [show 2 * π * (n : ℝ) * ((N + t) / a) = 2 * π * n * N / a + 2 * π * (n / a) * t by ring,
+      Real.cos_add]
+  have hc : Integrable (fun t : ℝ => Real.cos (2 * π * (n / a) * t)) ψ :=
+    Integrable.of_bound
+      (by fun_prop : Continuous fun t : ℝ => Real.cos (2 * π * (n / a) * t)).aestronglyMeasurable
+      1 (ae_of_all _ (fun t => by
+        rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _))
+  have hs : Integrable (fun t : ℝ => Real.sin ((2 * π * (n / a)) * t)) ψ :=
+    Integrable.of_bound
+      (by fun_prop : Continuous fun t : ℝ => Real.sin ((2 * π * (n / a)) * t)).aestronglyMeasurable
+      1 (ae_of_all _ (fun t => by
+        rw [Real.norm_eq_abs]; exact Real.abs_sin_le_one _))
+  rw [hpt, integral_sub (hc.const_mul _) (hs.const_mul _), integral_const_mul,
+    integral_const_mul, hsin]
+  unfold cosHat
+  ring
+
+/-- **(3.2) with the multiplier.**  For `L ≤ N` and `ψ` with vanishing sine moments:
+`Osc = -(1/(2π²)) Σ_{a≤Y} a Σ_n cos(2πnN/a) ψ̂(n/a) / n²`. -/
+theorem oscS_fourier_symm {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L)
+    (hsin : ∀ c : ℝ, ∫ t, Real.sin (c * t) ∂ψ = 0) (N : ℝ) (hNL : L ≤ N) (Y : ℕ) :
+    oscS ψ N Y = -(1 / (2 * π ^ 2)) * ∑ a ∈ Ioc 0 Y, (a : ℝ) *
+      ∑' n : ℕ, 1 / (n : ℝ) ^ 2 * (Real.cos (2 * π * n * N / a) * cosHat ψ (n / a)) := by
+  rw [oscS_fourier h N hNL Y]
+  congr 1
+  refine Finset.sum_congr rfl (fun a _ => ?_)
+  congr 1
+  refine tsum_congr (fun n => ?_)
+  rw [integral_cos_shift h hsin N a n]
+
 end ThreeTen
 end DirichletDivisor
