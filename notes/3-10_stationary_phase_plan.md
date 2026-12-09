@@ -96,3 +96,29 @@ uniformity, and those must be proved.
 * Next: the amplitude side (`u(z) = χ(z) φ(x₀(1+δz))` with a fixed bump `χ`), then the
   per-row error in powers of `N`.
 
+
+## 4. Removing the Hörmander input
+
+The phase has an **exact quadratic normal form**, proved in
+`ThreeTen/QuadraticNormalForm.lean` (observation via GPT): with `x₀ = √(c/ν)`,
+`λ = √(cν)`, `v = (x − x₀)/√(x x₀)`,
+
+  `F(x) − F(x₀) = −ν (x − x₀)²/x = −λ v²`,
+
+and `x = x₀((v + √(v²+4))/2)²` is an explicit smooth bijection `ℝ → (0, ∞)` with
+`dx/dv = 2x₀ s³/(s² + 1)`, `s = √(x/x₀)`.  So every `J_ν` equals
+`e(−2λ) ∫ G(v) e(−λv²) dv` with `G = (g ∘ x) · x'`, and only the **model** chirp needs an
+expansion.  That model case is provable in Lean from Mathlib's complex Gaussian integral
+(`integral_gaussian_complex`, `∫ e^{−bx²} = (π/b)^{1/2}` for `Re b > 0`):
+
+* reference function `ψ₀(v) = e^{−πv²}`: `∫ ψ₀ e(−λv²) dv = (1 + 2iλ)^{−1/2}` exactly;
+* division step: `G = G(0) ψ₀ + v H` with `H(v) = ∫₀¹ (G − G(0)ψ₀)'(sv) ds` (Hadamard);
+* integration by parts: `∫ v H e(−λv²) = (4πiλ)^{−1} ∫ H' e(−λv²)`;
+* iterating `K` times gives explicit main terms (computable in closed form) plus a remainder
+  `(4πλ)^{−K} ∫ |H_K|`, with `H_K` controlled by derivatives of `G` via the Hadamard form.
+
+This is the elementary proof of the model stationary-phase lemma, with explicit constants
+and no Fourier analysis.  When it is in Lean, `HormanderSP` and `WindowHormander.lean` can
+be deleted.  (They are not used by the conditional theorem; `row_assembly` only consumes a
+window value and error.)  Note that this does not by itself discharge `ThreeTenLedger.hS`:
+that still needs the per-row error accounting and the sums over `ν, n`.

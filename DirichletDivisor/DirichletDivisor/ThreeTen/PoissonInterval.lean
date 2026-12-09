@@ -200,7 +200,7 @@ theorem unit_identity (f f' f'' : ℝ → ℂ) (k : ℝ)
     (hc'' : ContinuousOn f'' (Set.Icc k (k + 1))) :
     ∫ t in k..k + 1, f t
       = (f k + f (k + 1)) / 2
-        + ((1 / (2 * π ^ 2) : ℝ) : ℂ) * ∫ t in k..k + 1, ((π ^ 2 * B2 (t - k) : ℝ) : ℂ) * f'' t
+        + ((1 / (2 * π ^ 2) : ℝ) : ℂ) * (∫ t in k..k + 1, ((π ^ 2 * B2 (t - k) : ℝ) : ℂ) * f'' t)
         - (f' (k + 1) - f' k) / 12 := by
   have hle : k ≤ k + 1 := by linarith
   have huIcc : Set.uIcc k (k + 1) = Set.Icc k (k + 1) := Set.uIcc_of_le hle
@@ -219,7 +219,7 @@ theorem unit_identity (f f' f'' : ℝ → ℂ) (k : ℝ)
   have hftc : ∫ t in k..k + 1, f'' t = f' (k + 1) - f' k :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t ht => hf' t (huIcc ▸ ht)) hi2
   have hW : ∫ t in k..k + 1, ((((t - k) * (t - k) - 1 * (t - k)) / 2 : ℝ) : ℂ) * f'' t
-      = ((1 / (2 * π ^ 2) : ℝ) : ℂ) * ∫ t in k..k + 1, ((π ^ 2 * B2 (t - k) : ℝ) : ℂ) * f'' t
+      = ((1 / (2 * π ^ 2) : ℝ) : ℂ) * (∫ t in k..k + 1, ((π ^ 2 * B2 (t - k) : ℝ) : ℂ) * f'' t)
         - (1 / 12 : ℂ) * ∫ t in k..k + 1, f'' t := by
     rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
       ← intervalIntegral.integral_sub (hi1.const_mul _) (hi2.const_mul _)]
@@ -288,7 +288,7 @@ theorem poisson_interval (f f' f'' : ℝ → ℂ) (m M : ℕ) (hmM : m ≤ M)
     have hunits : ∑ k ∈ Ico m M, ∫ t in (k : ℝ)..(k : ℝ) + 1, f t
         = ∑ k ∈ Ico m M, ((f k + f ((k : ℝ) + 1)) / 2
           + ((1 / (2 * π ^ 2) : ℝ) : ℂ)
-            * ∫ t in (k : ℝ)..(k : ℝ) + 1, ((π ^ 2 * B2 (t - k) : ℝ) : ℂ) * f'' t
+            * (∫ t in (k : ℝ)..(k : ℝ) + 1, ((π ^ 2 * B2 (t - k) : ℝ) : ℂ) * f'' t)
           - (f' ((k : ℝ) + 1) - f' k) / 12) := by
       refine Finset.sum_congr rfl (fun k hk => ?_)
       exact unit_identity f f' f'' (k : ℝ) (fun t ht => hf t (sub k hk ht))
@@ -343,7 +343,6 @@ theorem poisson_interval (f f' f'' : ℝ → ℂ) (m M : ℕ) (hmM : m ≤ M)
     have hnc : ((n : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
     push_cast
     field_simp
-    ring
   have hD := hZ.sub hF1
   have hD' : HasSum (fun n : ℕ => ((4 * π ^ 2 : ℝ) : ℂ) * ∫ t in (m : ℝ)..M, cosW (n + 1) t * f t)
       (((π ^ 2 / 6 : ℝ) : ℂ) * Δ - G) := by

@@ -353,4 +353,5 @@ import DirichletDivisor.ThreeTen.WindowQuadrature
 import DirichletDivisor.ThreeTen.UniversalPhase
 import DirichletDivisor.ThreeTen.FhatDerivs
 import DirichletDivisor.ThreeTen.PoissonInterval
+import DirichletDivisor.ThreeTen.QuadraticNormalForm
 import DirichletDivisor.ThreeTen.Conditional
