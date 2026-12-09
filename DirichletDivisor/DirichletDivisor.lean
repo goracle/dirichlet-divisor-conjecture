@@ -348,4 +348,5 @@ import DirichletDivisor.ThreeTen.Oscillatory
 import DirichletDivisor.ThreeTen.Quadrature
 import DirichletDivisor.ThreeTen.StationaryPhaseInput
 import DirichletDivisor.ThreeTen.RowAssembly
+import DirichletDivisor.ThreeTen.WindowHormander
 import DirichletDivisor.ThreeTen.Conditional

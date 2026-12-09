@@ -77,6 +77,8 @@ uniformity, and those must be proved.
   `J = ∫_ℝ χφe(F) + ∫_A^p (1−χ)φe(F) + ∫_r^B (1−χ)φe(F)` (`row_split`), and
   `row_assembly`, which bounds the error by the window error plus Lemma A's two remainders,
   with every boundary term explicit.
-* Next: (i) the window error `εW` from `HormanderSP` by rescaling `x = x₀ + ℓy` (interior)
-  and from `trap_composite` (band); (ii) the concrete phase `F = −nN/x − νx`, the box-spline
+* `ThreeTen/WindowHormander.lean`: (i, interior) `window_hormander`: the window error
+  `εW = ℓ C ω^{-k} U` from `HormanderSP` after `x = x₀ + ℓy`, `F = λf`, `ω = 2πλ`
+  (`window_change` is the exact change of variables).
+* Next: (i, band) the window error from `trap_composite`; (ii) the concrete phase `F = −nN/x − νx`, the box-spline
   amplitude and a flat bump `χ`, with bounds on `L^J g` in powers of `N`.
