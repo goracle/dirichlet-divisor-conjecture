@@ -29,22 +29,22 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 /-- Exponent of the local smoothing correction (`L` integers to factor). -/
-def eCorr (lam _y : ℝ) : ℝ := lam
+noncomputable def eCorr (lam _y : ℝ) : ℝ := lam
 
 /-- Exponent of the low-side forest `N^{1/6} √Q` with `Q = N^{1-2y}`. -/
-def eLow (_lam y : ℝ) : ℝ := 2 / 3 - y
+noncomputable def eLow (_lam y : ℝ) : ℝ := 2 / 3 - y
 
 /-- Exponent of the base table / block-query count `M^{3/4}`, `M = N^{1-2λ}`. -/
-def eBase (lam _y : ℝ) : ℝ := 3 / 4 * (1 - 2 * lam)
+noncomputable def eBase (lam _y : ℝ) : ℝ := 3 / 4 * (1 - 2 * lam)
 
 /-- Exponent of the restricted cubic-coordinate term `√N Q^{-3/2} M^{1/2}`. -/
-def eCubic (lam y : ℝ) : ℝ := 3 * y - lam - 1 / 2
+noncomputable def eCubic (lam y : ℝ) : ℝ := 3 * y - lam - 1 / 2
 
 /-- `Q = N^{1-2y}`. -/
-def eQ (y : ℝ) : ℝ := 1 - 2 * y
+noncomputable def eQ (y : ℝ) : ℝ := 1 - 2 * y
 
 /-- `M = N^{1-2λ}` (up to `N^{o(1)}`). -/
-def eM (lam : ℝ) : ℝ := 1 - 2 * lam
+noncomputable def eM (lam : ℝ) : ℝ := 1 - 2 * lam
 
 /-- The low-side exponent is `1/6 + (1/2)·eQ`. -/
 theorem eLow_eq (lam y : ℝ) : eLow lam y = 1 / 6 + eQ y / 2 := by

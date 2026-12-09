@@ -43,7 +43,7 @@ theorem cone_b_sq (a b Q X : ℝ) (hb : 0 ≤ b) (hQ : 0 ≤ Q) (hcone : Q * a �
     _ = b ^ 2 := by ring
 
 /-- Key polynomial inequality behind the cubic range: `a Q³ X² ≤ 2 B⁵`. -/
-theorem cone_aQX_le (a B Q X : ℝ) (ha : 0 ≤ a) (hB : 0 < B) (hQ : 0 ≤ Q) (hX : 0 ≤ X)
+theorem cone_aQX_le (a B Q X : ℝ) (hB : 0 < B) (hQ : 0 ≤ Q) (hX : 0 ≤ X)
     (hshell : a * B ≤ 2 * X) (hQX : Q * X ≤ B ^ 2) :
     a * Q ^ 3 * X ^ 2 ≤ 2 * B ^ 5 := by
   have hQX0 : 0 ≤ Q * X := mul_nonneg hQ hX
@@ -60,10 +60,10 @@ theorem cone_aQX_le (a B Q X : ℝ) (ha : 0 ≤ a) (hB : 0 < B) (hQ : 0 ≤ Q) (
 
 /-- **Cubic key range (4.3).**  `N a K⁶ · Q³ X² ≤ 2 N K⁶ · B⁵`; since
 `(8α₃)² = N a K⁶ / B⁵` (`alpha3_sq`), this says `|α₃| ≤ (√2/8) √N K³ / (X Q^{3/2})`. -/
-theorem cubic_range (N a B K Q X : ℝ) (hN : 0 ≤ N) (ha : 0 ≤ a) (hB : 0 < B) (hQ : 0 ≤ Q)
+theorem cubic_range (N a B K Q X : ℝ) (hN : 0 ≤ N) (hB : 0 < B) (hQ : 0 ≤ Q)
     (hX : 0 ≤ X) (hshell : a * B ≤ 2 * X) (hQX : Q * X ≤ B ^ 2) :
     N * a * K ^ 6 * (Q ^ 3 * X ^ 2) ≤ 2 * N * K ^ 6 * B ^ 5 := by
-  have h := cone_aQX_le a B Q X ha hB hQ hX hshell hQX
+  have h := cone_aQX_le a B Q X hB hQ hX hshell hQX
   have hNK : 0 ≤ N * K ^ 6 := mul_nonneg hN (by positivity)
   calc N * a * K ^ 6 * (Q ^ 3 * X ^ 2) = (N * K ^ 6) * (a * Q ^ 3 * X ^ 2) := by ring
     _ ≤ (N * K ^ 6) * (2 * B ^ 5) := mul_le_mul_of_nonneg_left h hNK
@@ -71,7 +71,7 @@ theorem cubic_range (N a B K Q X : ℝ) (hN : 0 ≤ N) (ha : 0 ≤ a) (hB : 0 < 
 
 /-- **Curvature (4.13).**  With `K⁴ ≤ X` on the restricted cone:
 `(N a K⁸)² X² Q⁸ ≤ 2 N² B¹⁴`, i.e. `N a K⁸ / B⁷ ≤ √2 N / (X Q⁴)`. -/
-theorem curvature (N a B K Q X : ℝ) (ha : 0 ≤ a) (hB : 0 ≤ B) (hK : 0 ≤ K) (hQ : 0 ≤ Q)
+theorem curvature (N a B K Q X : ℝ) (hQ : 0 ≤ Q)
     (hX : 0 ≤ X) (haQ : a ^ 2 * Q ≤ 2 * X) (hQX : Q * X ≤ B ^ 2) (hKX : K ^ 4 ≤ X) :
     (N * a * K ^ 8) ^ 2 * X ^ 2 * Q ^ 8 ≤ 2 * N ^ 2 * B ^ 14 := by
   have hK16 : K ^ 16 ≤ X ^ 4 := by
@@ -102,7 +102,6 @@ theorem alpha3_sq (N a B K : ℝ) (hN : 0 ≤ N) (ha : 0 ≤ a) (hB : 0 < B) :
   have hB0 : B ≠ 0 := hB.ne'
   rw [mul_pow, Real.sq_sqrt (by positivity)]
   field_simp
-  ring
 
 /-- `(√(NaB) (K/B)⁴)² = N a K⁸ / B⁷`, so `(64α₄/5)²` is the curvature ratio. -/
 theorem alpha4_sq (N a B K : ℝ) (hN : 0 ≤ N) (ha : 0 ≤ a) (hB : 0 < B) :
@@ -110,7 +109,6 @@ theorem alpha4_sq (N a B K : ℝ) (hN : 0 ≤ N) (ha : 0 ≤ a) (hB : 0 < B) :
   have hB0 : B ≠ 0 := hB.ne'
   rw [mul_pow, Real.sq_sqrt (by positivity)]
   field_simp
-  ring
 
 /-- `(N^{4/15})^5 = N^{4/3}`. -/
 theorem Q5_eq (N : ℝ) (hN : 0 < N) : (N ^ (4 / 15 : ℝ)) ^ 5 = N ^ (4 / 3 : ℝ) := by

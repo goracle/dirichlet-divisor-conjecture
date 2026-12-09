@@ -38,13 +38,13 @@ noncomputable def defect (ψ : Measure ℝ) (u : ℝ) : ℝ :=
 
 theorem CompactMeanZero.integral_add {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L)
     (u : ℝ) : ∫ t, (u + t) ∂ψ = u := by
-  haveI := h.prob
+  have := h.prob
   rw [MeasureTheory.integral_add (integrable_const u) h.integ, h.mean]
   simp
 
 theorem CompactMeanZero.integrable_ramp {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L)
     (u : ℝ) : Integrable (fun t => max (u + t) 0) ψ := by
-  haveI := h.prob
+  have := h.prob
   have hI : Integrable (fun t : ℝ => u + t) ψ := (integrable_const u).add h.integ
   exact hI.pos_part
 
@@ -77,7 +77,7 @@ theorem defect_eq_zero_of_le {ψ : Measure ℝ} {L u : ℝ} (h : CompactMeanZero
 /-- `E(u) = 0` whenever `L ≤ |u|`. -/
 theorem defect_eq_zero_of_abs {ψ : Measure ℝ} {L u : ℝ} (h : CompactMeanZero ψ L)
     (hL : 0 ≤ L) (hu : L ≤ |u|) : defect ψ u = 0 := by
-  rcases le_or_lt 0 u with h0 | h0
+  rcases le_or_gt 0 u with h0 | h0
   · rw [abs_of_nonneg h0] at hu
     exact defect_eq_zero_of_ge h hL hu
   · rw [abs_of_neg h0] at hu
@@ -87,7 +87,7 @@ theorem defect_eq_zero_of_abs {ψ : Measure ℝ} {L u : ℝ} (h : CompactMeanZer
 theorem defect_nonneg {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L) (u : ℝ) :
     0 ≤ defect ψ u := by
   have hI : Integrable (fun t : ℝ => u + t) ψ := by
-    haveI := h.prob
+    have := h.prob
     exact (integrable_const u).add h.integ
   have h1 : u ≤ ∫ t, max (u + t) 0 ∂ψ := by
     calc u = ∫ t, (u + t) ∂ψ := (h.integral_add u).symm
@@ -102,7 +102,7 @@ theorem defect_nonneg {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L) (u
 /-- `E(u) ≤ L`: smoothing moves a ramp by at most the support radius. -/
 theorem defect_le {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L) (hL : 0 ≤ L) (u : ℝ) :
     defect ψ u ≤ L := by
-  haveI := h.prob
+  have := h.prob
   have hmono : ∫ t, max (u + t) 0 ∂ψ ≤ ∫ _t, (max u 0 + L) ∂ψ := by
     apply integral_mono_ae (h.integrable_ramp u) (integrable_const _)
     filter_upwards [h.supp] with t ht
@@ -136,7 +136,7 @@ theorem smoothing_correction {ι : Type*} {ψ : Measure ℝ} {L : ℝ} (h : Comp
       have hi := (h.integrable_ramp (N - pos i)).const_mul (w i)
       rw [hshift i]
       exact hi
-    rw [integral_finset_sum F hInt]
+    rw [integral_finsetSum F hInt]
     refine Finset.sum_congr rfl (fun i _ => ?_)
     rw [hshift i, integral_const_mul]
   have hfull : ∫ t, (∑ i ∈ F, w i * max (N + t - pos i) 0) ∂ψ - ∑ i ∈ F, w i * max (N - pos i) 0
