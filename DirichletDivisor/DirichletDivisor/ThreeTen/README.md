@@ -42,6 +42,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `RowAssemblyModel.lean` | `contDiff_cutoff_mul`; **`row_assembly_model`**: `row_assembly` with the window supplied by `window_normal_form` — Hörmander-free row identity | not yet built |
 | `LemmaAData.lean` | Lemma A chains defined by `deriv` (`lemA`, `qA`); `lemmaA_data`: all of `row_assembly`'s outer-piece hypotheses from smoothness and `F' ≠ 0` on an open `U` | not yet built |
 | `RowModel.lean` | `F' = c/x² − ν`, sign on each side of `x₀ = √(c/ν)`; **`row_model`**: a full stationary row from smoothness of `φ, χ` and `p < x₀ < r` only | not yet built |
+| `RowBox.lean` | `ampR` smooth on `(0,∞)`; **`row_box`**: interior-saddle row of the box-spline B-process (`m < p < √(nN/k) < r < Y`) via `row_model` | not yet built |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
