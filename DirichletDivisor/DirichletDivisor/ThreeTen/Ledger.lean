@@ -16,20 +16,23 @@ analytic obligation, each required to be `≤ 1/N`:
 
 | field     | source                                                              |
 |-----------|---------------------------------------------------------------------|
-| `eElem`   | Bernoulli/harmonic main terms of `S` (asymptotic evaluation)        |
+| `eElem`   | evaluating `H_Y` and `m₂` in `S = Elem + Osc` (`smoothS_split`)     |
 | `eBproc`  | finite-interval B-process: cubic-and-higher saddle remainders, IBP  |
 | `eEnd`    | the `a = Y` incomplete-Fresnel endpoint after its explicit term     |
 | `eTail`   | box-spline dual tail `nk > M`                                       |
 | `eBlock`  | Chebyshev block approximation + table/precision rounding            |
 | `eQuad`   | quadrature of the `O(L)` defect values in `Corr`                    |
-| `eMid`    | `Mid` = low forest (exact) + high cut cells evaluated by the dual   |
+| `eMid`    | `Mid` (lens `a, b > Y`) by the low Farey forest `m ≤ P = N/Y²`      |
 
 Each "≤ 1/N" is how the notes state them ("`< N^{-A}` for any fixed `A`").  The budget
 `2·5 + 2 + 1 = 13` sources' worth of `1/N` is `< 1/4` once `N ≥ 64`, so the output rounds
 to `a(n)` (`ThreeTenLedger.correct`).
 
-The decomposition of `S`'s error into the five sources is an inequality field (`hS`): it is
-the B-process transformation theorem, still open.  Everything else here is proved.
+`S = Elem + Osc` is exact (`BernoulliReal.smoothS_split`), so the B-process sources
+(`eBproc`, `eEnd`, `eTail`, `eBlock`) concern only `Osc`.  The split of `S`'s error into the
+five sources is still an inequality field (`hS`): the B-process transformation theorem.
+`hMid` asks that the low forest's cells tile the lens `a, b > Y` exactly (the low/high
+transfer of `3-10_low_forest_real_recursion.md` §5).  Everything else here is proved.
 -/
 
 namespace DirichletDivisor
@@ -73,7 +76,7 @@ structure ThreeTenLedger where
   /-- **Open (quadrature of the defect):** the local correction. -/
   hCorr : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
     |cCorr n - corrSum (ψ n) (L n) ((n : ℝ) + 1) (Y n) (X n)| ≤ eQuad n
-  /-- **Open (low/high transfer):** the middle region. -/
+  /-- **Open (low/high transfer):** the lens `a, b > Y`, by the `m ≤ P` Farey forest. -/
   hMid : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 → |cMid n - midTerm ((n : ℝ) + 1) (Y n)| ≤ eMid n
   /-- **Open (per-source analytic bounds):** each source is `≤ 1/N`. -/
   bElem : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 → eElem n ≤ 1 / ((n : ℝ) + 1)

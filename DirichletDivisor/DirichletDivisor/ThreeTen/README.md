@@ -1,53 +1,46 @@
 # `ThreeTen/` — Lean formalization of the `N^{3/10+o(1)}` route
 
-Target: `A_n = R(n+1)` (Hoying sum / first Riesz mean), via the partial-Riesz +
-box-spline architecture of `notes/3-10_*.md`.  Convention as elsewhere in the repo:
-classical inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are
-hypotheses; **open research obligations are also hypotheses, and are labelled as such.**
+Target: `A_n = R(n+1)` (Hoying sum / first Riesz mean; `D(N)` follows from it), via the
+partial-Riesz + box-spline architecture of `notes/3-10_*.md`.  Repo convention: classical
+inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypotheses;
+**open research obligations are also hypotheses, and are labelled "Open" in the source.**
 
-## Files
+## Files (dependency order)
 
 | file | content | status |
 |---|---|---|
-| `Exponents.lean` | §6 balance: the four cost exponents meet at `3/10` at `(λ,y) = (3/10, 11/30)`; this point is the **unique** one with all four `≤ 3/10`; `max ≥ 3/10` always; `4/15` unreachable by tuning; side margins (`-1/3`, `-1/6`, `-1/5`, `1/15`) | proved |
-| `Cone.lean` | §4 restricted-cone geometry: `a²Q ≤ 2X`, `QX ≤ B²`; cubic key range (4.3); curvature `(NaK⁸)² X² Q⁸ ≤ 2N²B¹⁴` (4.13); `α₃²`, `α₄²` identities; `N/(XQ⁴) ≤ N^{-1/3}` at `Q = N^{4/15}` | proved |
-| `SmoothDefect.lean` | §2 for any mean-zero probability measure supported in `[-L,L]`: defect `E` vanishes off `(-L,L)`, `0 ≤ E ≤ L`; exact smoothing-correction identity (2.2) for any finite ramp family, and over divisor pairs (`partialRiesz_smoothing_correction`), sign `smoothed − sharp = +ΣE ≥ 0` | proved |
-| `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost` (4.8)–(4.10) and `shellCost_le : ≤ 4 N^{3/10} P` for every shell `X ≤ N^{2/5}P`; `low_exponent : √(N^{1/3})√(N^{4/15}) = N^{3/10}` | proved |
-| `LowSide.lean` | `lowSide_charge_at_balance`: the already-proved Sladkey spine charge instantiated at `t = N^{1/3}`, frontier `P ≤ N^{4/15}` ⇒ `≤ 4 N^{3/10}(1 + log N / 2)` | proved (from existing `Sladkey/LowProductSpineLength`) |
-| `Conditional.lean` | `ThreeTenData` + `correct_and_fast`: rounding gives `a(n)`, and total cost `≤ C_ε N^{3/10+ε}` — the exponent is derived from the structural cost model, not assumed | proved, conditional on the fields below |
+| `Exponents.lean` | §6 balance: four cost exponents meet at `3/10` at `(λ,y) = (3/10, 11/30)`, uniquely; `max ≥ 3/10` always; `4/15` unreachable by tuning; side margins | proved |
+| `Cone.lean` | §4 restricted cone: `a²Q ≤ 2X`, `QX ≤ B²`; cubic key range (4.3); curvature (4.13); `α₃²`, `α₄²`; `N/(XQ⁴) ≤ N^{-1/3}` at `Q = N^{4/15}` | proved |
+| `SmoothDefect.lean` | §2 for any compact mean-zero probability `ψ`: defect `E` vanishes off `(-L,L)`, `0 ≤ E ≤ L`; exact correction identity (2.2) (generic and over divisor pairs), sign `smoothed − sharp ≥ 0` | proved |
+| `Hyperbola.lean` | **exact decomposition** `R(N) = 2(S − Corr) − Box + Mid`: `R` as a ramp sum over pairs, hyperbola split at column `Y`, closed-form `Box`, bridge to `SmoothDefect` | proved |
+| `BernoulliReal.lean` | Bernoulli identity (3.1) for **real** `T`; `S = (N² + m₂)/2·H_Y − NY/2 + Y(Y+1)/24 + Osc` with `Osc = ∫ −½Σ a B₂({(N+t)/a}) dψ` — the exact B-process target | proved |
+| `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
+| `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
+| `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
+| `LowSide.lean` | Sladkey spine charge at `t = N^{1/3}`, `P ≤ N^{4/15}` ⇒ `≤ 4 N^{3/10}(1 + log N / 2)` | proved |
+| `Conditional.lean` | `ThreeTenData` (ledger + structural cost model) and `correct_and_fast`: rounding gives `a(n)`, total cost `≤ C_ε N^{3/10+ε}`; the exponent is derived, not assumed | proved from the fields |
 
-Nothing here has been compiled in the authoring environment (no toolchain there); first
-build may need small fixes.
-
-## What `ThreeTenData` still assumes
+## What is still assumed
 
 Classical (allowed): `hfactor` — factoring in `N^{o(1)}` expected time.
 
-Open (the remaining research/write-up items, from `3-10_conditional_case.md` §7 and
-`3-10_analytic_pipeline_checks.md` §5):
+Open, as fields of `ThreeTenLedger` (correctness):
+1. `hS` — B-process transformation of `Osc` (finite interval `1 ≤ a ≤ Y`, the `a = Y`
+   Fresnel endpoint with certified remainder, dual tail, block/Chebyshev approximation),
+   plus evaluation of `H_Y` and `m₂`; each source `≤ 1/N`.
+2. `hCorr` — quadrature of the `≤ 2L + 1` defect values.
+3. `hMid` — the `m ≤ P` low Farey forest tiles the lens `a, b > Y` exactly
+   (`3-10_low_forest_real_recursion.md` §5).
 
-1. **`herr` — the global ledger.** Bundles:
-   * exact decomposition: partial-Riesz ↔ low forest with frontier `P = Q = N^{4/15}`
-     (exact-once coverage verified numerically, `3-10_low_forest_real_recursion.md` §2;
-     the *correction-specific* traversal is not yet tied to the forest);
-   * finite-interval B-process incl. the `a = Y` Fresnel endpoint with a certified
-     remainder (`3-10_finite_interval_bprocess.md` §6);
-   * dual tail from the box-spline multiplier;
-   * Chebyshev/table approximation and bit precision.
-2. **`hhigh`** — that the block evaluator's work really is `Pf · Σ shellCost` (the
-   cost model of the cubic table on the restricted cone; the analytic validity of the
-   cubic truncation is `Cone.lean`).
-3. **`hlow`** — that the correction's low traversal is the `m ≤ P` forest with the
-   `hLeaves`/`hSpines` certificates of `lowSide_charge_at_balance`.
-4. **`hend`, `helem`** — endpoint rows polylog each; elementary terms polylog
-   (harmonic numbers need an asymptotic evaluation, not `Y` additions).
+Open, as fields of `ThreeTenData` (cost): `hhigh` (block evaluator's work is
+`Pf · Σ shellCost`), `hlow` (forest certificates of `lowSide_charge_at_balance`), `hend`,
+`helem`, `hcorr` (now justified in shape by `card_window_le`).
 
-## Suggested next steps
+## Next steps
 
-* Pair-level → `d_Y(m)` form of (2.2), and the count `#{m : |N − m| < L} ≤ 2L + 1`
-  to discharge the shape of `hcorr`.
-* Box spline `ψ_L` as an instance of `CompactMeanZero` (r-fold convolution of uniform
-  measures; mean zero by symmetry, support `[-L, L]`).
-* Replace `hlow` by a statement about an explicit `truncRun` (Paired/) forest.
-* Replace `herr` by a ledger structure with one field per error source, as in
-  `CostLedger.lean`.
+* Box spline `ψ_L` (law of `h(U₁+…+U_r)`) as an instance of `CompactMeanZero`, with
+  `m₂ = r h²/12`.
+* Fourier expansion of `B₂` and the smoothed multiplier `sinc(h n/a)^r`: turn `Osc` into the
+  reciprocal sum (3.2) exactly.
+* Tie `ThreeTenData` cost fields to the ledger's `L, Y` (e.g. `L n ≤ N^{3/10}`).
+* `hMid`: relate the lens to the `Paired/` truncated-run cells.
