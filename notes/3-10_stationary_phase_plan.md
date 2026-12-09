@@ -67,4 +67,12 @@ uniformity, and those must be proved.
 * `ThreeTen/Oscillatory.lean`: Lemma A at order `J` (`osc_ibp_iter`, `osc_ibp_iter_bound`).
 * `ThreeTen/Quadrature.lean`: Lemma B, certified trapezoid rule (unit exact identity, unit
   bound `η³C/8`, composite bound `nη³C/8`) for complex-valued `C²` functions.
-* Next: Lemma C (complete saddle, interior), then the assembly of one row's `J_ν`.
+* `ThreeTen/StationaryPhaseInput.lean`: Lemma C is taken as a **classical input**,
+  `HormanderSP` (Hörmander, *ALPDO I*, Thm 7.7.5, one variable, real phase), with the
+  coefficients `L_j` written out (`spCoeff`, `spCoeff_zero : L₀u = u(x₀)`).  The complete
+  (interior) expansion is a textbook theorem with uniform constants, so the repo convention
+  allows it.  The *incomplete* expansion at the `a = Y` endpoint is not cited; it is
+  replaced by Lemmas A + B, which are proved.
+* Next: assemble one row `J_ν`: a smooth partition of `[1, Y]` into the saddle window (Lemma C
+  inside, Lemma B in the boundary band) and its complement (Lemma A), with every boundary
+  term explicit.
