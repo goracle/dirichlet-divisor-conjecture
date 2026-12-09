@@ -332,3 +332,10 @@ import DirichletDivisor.HigherSplineCutoff
 import DirichletDivisor.HigherSplineTailBound
 import DirichletDivisor.HigherSplineResidual
 import DirichletDivisor.HigherSplineCoupled
+
+import DirichletDivisor.ThreeTen.Exponents
+import DirichletDivisor.ThreeTen.Cone
+import DirichletDivisor.ThreeTen.SmoothDefect
+import DirichletDivisor.ThreeTen.Costs
+import DirichletDivisor.ThreeTen.LowSide
+import DirichletDivisor.ThreeTen.Conditional
