@@ -80,5 +80,7 @@ uniformity, and those must be proved.
 * `ThreeTen/WindowHormander.lean`: (i, interior) `window_hormander`: the window error
   `εW = ℓ C ω^{-k} U` from `HormanderSP` after `x = x₀ + ℓy`, `F = λf`, `ω = 2πλ`
   (`window_change` is the exact change of variables).
-* Next: (i, band) the window error from `trap_composite`; (ii) the concrete phase `F = −nN/x − νx`, the box-spline
+* `ThreeTen/WindowQuadrature.lean`: (i, band) `window_trap`, the window error from
+  `trap_composite` for an integrand supported in `[a, a + nη]`.
+* Next: (ii) the concrete phase `F = −nN/x − νx`, the box-spline
   amplitude and a flat bump `χ`, with bounds on `L^J g` in powers of `N`.

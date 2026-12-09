@@ -20,6 +20,8 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `Quadrature.lean` | Lemma B: certified composite trapezoid for `ℂ`-valued `C²` functions | proved |
 | `StationaryPhaseInput.lean` | Lemma C: `HormanderSP` (Hörmander Thm 7.7.5, 1-D), classical input, `L_j` explicit | classical input |
 | `RowAssembly.lean` | one row `J_ν`: window (C or B) + two non-stationary pieces (A), all boundary terms explicit | proved |
+| `WindowHormander.lean` | interior window: exact change of variables `x = x₀ + ℓy`, error `ℓ C ω^{-k} U` from `HormanderSP` | proved (from the input) |
+| `WindowQuadrature.lean` | band window: trapezoid error `n η³ C/8` for an integrand supported in `[a, a+nη]` | proved |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
