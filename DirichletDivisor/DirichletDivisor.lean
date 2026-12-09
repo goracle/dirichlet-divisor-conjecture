@@ -363,4 +363,5 @@ import DirichletDivisor.ThreeTen.BoxSpline
 import DirichletDivisor.ThreeTen.BoxSplineFourier
 import DirichletDivisor.ThreeTen.DualTail
 import DirichletDivisor.ThreeTen.SmoothSBox
+import DirichletDivisor.ThreeTen.ColumnPoisson
 import DirichletDivisor.ThreeTen.Conditional

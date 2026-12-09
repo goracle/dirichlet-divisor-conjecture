@@ -32,6 +32,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `BoxSplineFourier.lean` | cosine/sine moments under convolution; uniform law `sin(ch)/(ch)`; box spline `ψ̂ = sinc^r`, sine moments vanish; `oscS_boxSpline` ((3.2) for the box spline, unconditional) | not yet built |
 | `DualTail.lean` | `Σ_{n>M} n⁻² ≤ 1/M`; dual tail `|Σ_{n>M} n⁻² cos θ_n sinc(2πnh/a)^r| ≤ (a/(2πhM))^r/M` | not yet built |
 | `SmoothSBox.lean` | `S = elemBox + Osc` for the box spline (closed-form `m₂`); truncating the inner Fourier sums at `n ≤ M` costs `≤ (2π²)⁻¹ Σ_a a (a/(2πhM))^r/M` | not yet built |
+| `ColumnPoisson.lean` | `poisson_interval` for `C²` functions on `(0,∞)`; column function `g_n(a) = a cos(2πnN/a) sinc(2πnh/a)^r` is `C²`, Poisson in `a` on `(m, Y]`; `a n² oscInner = g_n(a)` | not yet built |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
