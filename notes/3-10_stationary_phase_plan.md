@@ -145,3 +145,20 @@ that still needs the per-row error accounting and the sums over `ν, n`.
   `N`; then (Hadamard quotients are
   smooth, decay, and `∫ |g_K|` is bounded by derivatives of `G`), then evaluate the main
   terms `g_k(0)`.
+
+## 5. Row-level pieces now in Lean (box-spline route)
+
+`SmoothSBox` (S = closed-form Elem + truncated finite Fourier sum + explicit dual tail),
+`ColumnPoisson` (Poisson in `a` for each frequency `n`), `RowSplit` (each Poisson row =
+½ Re ∫A e(Fphase(nN,k)) + ½ ∫A cos(2π(kt − nN/t))), `NonStationary` / `FmRowBound` /
+`AmpBounds` (first-derivative test; every non-stationary half-row is
+`≤ 2Y/(2πk) + (Y−m)((1+2r)/k + 2nNY/(m³k²))/(2π)`).
+
+**Caveat for the k-sum.**  The first-derivative bound is `O(Y/k)` per row, which is NOT
+summable over `k`: its endpoint part `(|A(m)| + |A(Y)|)/(2πk)` sits on integers `t = m, Y`
+where `e(kt) = 1` does not oscillate in `k`.  So the endpoint terms must be kept exactly
+(Lemma A of order `J`, `osc_ibp_iter`, gives them in closed form plus an `O(k^{-J})`
+remainder that IS summable) and summed over `k` in closed form — they recombine into the
+Bernoulli/Euler–Maclaurin boundary terms of the column sum (`poisson_interval`'s
+`(f(M) − f(m))/2` is the `J = 1` shadow of this).  `fm_row_ampR` is therefore a per-row
+estimate, not the final k-summed bound.
