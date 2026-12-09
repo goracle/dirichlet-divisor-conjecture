@@ -103,7 +103,7 @@ theorem compactMeanZero_boxSpline {h : ℝ} (hh : 0 < h) (r : ℕ) :
 
 /-! ## Second moment `m₂(boxSpline h r) = r h²/3` -/
 
-theorem CompactMeanZero.integrable_sq {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L) :
+theorem CompactMeanZero.integrable_t_sq {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L) :
     Integrable (fun t : ℝ => t ^ 2) ψ := by
   haveI := h.prob
   refine Integrable.of_bound (by fun_prop) (L ^ 2) (h.supp.mono fun t ht => ?_)
@@ -116,17 +116,17 @@ theorem CompactMeanZero.moment2_conv {μ ν : Measure ℝ} {L1 L2 : ℝ} (h1 : C
     ∫ t, t ^ 2 ∂(Measure.conv μ ν) = (∫ t, t ^ 2 ∂μ) + ∫ t, t ^ 2 ∂ν := by
   haveI := h1.prob
   haveI := h2.prob
-  rw [integral_conv (h1.conv h2).integrable_sq]
+  rw [integral_conv (h1.conv h2).integrable_t_sq]
   have hin : ∀ x : ℝ, ∫ y, (x + y) ^ 2 ∂ν = x ^ 2 + ∫ y, y ^ 2 ∂ν := by
     intro x
     have hfun : (fun y : ℝ => (x + y) ^ 2) = fun y : ℝ => (x ^ 2 + 2 * x * y) + y ^ 2 := by
       funext y
       ring
-    rw [hfun, integral_add ((integrable_const _).add (h2.integ.const_mul _)) h2.integrable_sq,
+    rw [hfun, integral_add ((integrable_const _).add (h2.integ.const_mul _)) h2.integrable_t_sq,
       integral_add (integrable_const _) (h2.integ.const_mul _), integral_const_mul, h2.mean]
     simp
   simp only [hin]
-  rw [integral_add h1.integrable_sq (integrable_const _)]
+  rw [integral_add h1.integrable_t_sq (integrable_const _)]
   simp
 
 theorem moment2_unifH {h : ℝ} (hh : 0 < h) : ∫ t, t ^ 2 ∂(unifH h) = h ^ 2 / 3 := by
