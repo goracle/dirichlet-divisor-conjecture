@@ -264,3 +264,9 @@ Farey-fraction sum, or exploit the conormal transform concentrated near \(rs=N\)
 This is a research direction only; it does not prove R2 or improve the current conditional
 Li-table exponents. Do not start Lean on the lens until the exact cut-cell identity and a
 complete cost theorem exist.
+
+**Audit (Claude, 2026-12-09):** `notes/3-10_lens_bespoke_audit.md` — the rational-phase/Farey
+transform of the balanced dual is the inverse B-process and returns exactly the primal lens
+column sum; no compression.  Recommendation: retarget the proven theorem to `N^{9/28+o(1)}`
+(rebalanced architecture, `3-10_lens_partition.md` §10.3); keep `3/10` as a conjecture whose
+obstruction is beating Li's table on the balanced region.
