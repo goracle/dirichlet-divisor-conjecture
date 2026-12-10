@@ -94,11 +94,11 @@ For h > 0, n ≥ 1, and every natural spline order r, the pointwise estimate is
 \]
 This follows directly from gcolR, |cos| ≤ 1, and |sin x| ≤ 1; the denominator 2πnh is positive. The estimate is valid at r = 0, where it only says |gcolR| ≤ 1.
 
-To call the term negligible, the parameter choice matters. In the conditional 3/10 balance, the spline order is r = ceil(C log N) and h = 2L/r, with L = N^(3/10). Hence the base 1/(2πh) tends to zero while the exponent grows like log N, giving super-polynomial decay. The Lean lemma should prove (3.1) independently of this asymptotic parameter substitution; the later parameter lemma should discharge the required 1/N budget.
+To call the term negligible, the parameter choice matters, and there is a factor-of-two naming distinction between the analysis note and Lean. In `3-10_conditional_case.md`, `h_note = 2L/r` is the *full interval width* of the uniform law on `[-h_note/2,h_note/2]`. Lean's `unifH hLean` is uniform on `[-hLean,hLean]`, so the exact identification is `hLean = h_note/2 = L/r`. Then `boxSpline hLean r` has support radius `r*hLean = L`, as required by `ThreeTenLedger.hψ`, and its Fourier multiplier is `sinc(2π hLean ξ)^r = sinc(π h_note ξ)^r`. The pointwise bound (3.1) uses the Lean parameter `hLean`, not `h_note`. Since `hLean = N^(3/10)/r`, the base `1/(2π hLean)` tends to zero while the exponent grows like `log N`, giving super-polynomial decay. The Lean lemma should prove (3.1) independently of this asymptotic parameter substitution; the later parameter lemma should discharge the required 1/N budget.
 
 Since the regrouped Fourier sum also carries 1/n^2, summing the first-column contribution over n ≥ 1 costs at most
 \[
-\left(\frac1{2\pi h}\right)^r\sum_{n\geq1}n^{-2},
+\left(\frac1{2\pi h_{\mathrm{Lean}}}\right)^r\sum_{n\geq1}n^{-2},
 \]
 so no extra factor M is needed.
 
