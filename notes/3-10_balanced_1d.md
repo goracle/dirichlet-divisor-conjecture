@@ -196,3 +196,46 @@ what's needed is a multipoint evaluator for {Σ_{t<K} w(t) e(θ·(t,t²,…,t⁶
 that lie (mod 1) on the 2-parameter surface θ(a,B) — not at arbitrary points.
 Known tools: NUFFT costs ~ grid size (= the table again); Hiary-type iterated
 Poisson/normalisation is polylog for degree 2 and sub-table for small-cubic degree 3 only.
+
+## §H. 2-D blocks, the zeta analogy, and the missing symmetry
+
+Script: `notes/q1_q2_scripts/li_2d_blocks.py` (K×K blocks in (a, b), bivariate Taylor degree d,
+e+1 monomials of degree e, keys min(K^e, A_e) each, queries X/K²).
+
+| d | 2-D Li-type table | 2-D ideal (polylog per block) = 2/(d+3) |
+|---|---|---|
+| 3 | 1/3 | 1/3 |
+| 4 | 0.3262 (worse than 9/28) | **2/7 ≈ 0.286** at m ≈ 3/7 |
+| 5 | 0.3262 | 1/4 |
+
+So two "ideal" routes reach 3/10: 1-D blocks of degree 6 (§G), or 2-D blocks of degree 4.
+Both need polylog evaluation of polynomial exponential sums of degree ≥ 4. Tables can't do it
+(the 2-D table is worse than Li's 1-D one).
+
+**Zeta analogy.** For Riemann–Siegel, Σ_{n≤√t} n^{-it}, the same ideal bookkeeping gives
+t^{1/(d+1)}. Degree 2 (Hiary's polylog theta algorithm) gives 1/3; Hiary's cubic algorithm
+only handles a *small* cubic coefficient (c ≤ K^{μ−3}) and gives 4/13, not the ideal 1/4.
+That 4/13 has stood since 2011. Our 3/10 target needs degree 4 (2-D) or 6 (1-D) — well past
+the frontier where even general cubic sums have no fast algorithm. (Cai–Chen–Lipton–Lu,
+arXiv:1005.2632: multivariate degree ≥ 3 sums mod N are #P-hard in general; not our setting,
+but consistent with the picture that degree 2 is special.)
+
+**Why degree 2 is special, and why the square-root family doesn't inherit it.**
+Theta recursion = Poisson + two translations: the linear coefficient mod 1 *and* the quadratic
+coefficient mod 1 (e(n²·integer) = 1). Together these generate SL₂(ℤ), which shrinks the length
+geometrically.
+
+Our blocks are exactly the family G = {Σ_b e(λ√b + βb)}. Poisson maps it to
+{Σ_ℓ e(c/(ℓ − β))} with c = λ²/4, and Poisson of that maps back to G (λ' = −2√c). So the
+family *is* closed under Poisson, and β is translatable mod 1. But the curvature ratio inverts:
+if the b-sum has f'' ≍ ρ = λ/(4B^{3/2}) < 1, the dual has f'' ≍ 1/ρ > 1, and there is **no
+translation of the curvature** (e(c/ℓ) has no periodicity in c). The recursion stalls after one
+step. Taylor-expanding to restore polynomial periodicity is exactly Li's table, with the K^6
+cost of §G.
+
+**Status of the 3/10 balanced region.** Every route tried (rays, ratio bands, product+character,
+shuffles, blocks of blocks, higher-degree tables, 2-D blocks) reduces either to Li's 9/28 table
+or to a fast evaluator for degree ≥ 4 exponential sums / a curvature symmetry for the
+square-root family. The latter would be a new result in computational number theory (it would
+very likely also improve Hiary's 4/13 for ζ). 9/28 is the best exponent supported by known
+primitives.
