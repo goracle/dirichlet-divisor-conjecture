@@ -64,7 +64,7 @@ Now instantiate the existing theorem gcol_poisson hh r N hn 1 Y h1 h1Y. It gives
 \begin{aligned}
 \operatorname{HasSum}\Bigl(
  k\mapsto 2\int_1^Y
-   \cosW(k+1,t)\,gcol(h,r,N,n,t),\quad
+   \operatorname{cosW}(k+1)\,t\,gcol(h,r,N,n,t),\quad
  &\sum_{a\in Ioc(1,Y)}gcol(h,r,N,n,a)\\
  &-\int_1^Y gcol(h,r,N,n,t)\,dt
  -\frac{gcol(h,r,N,n,Y)-gcol(h,r,N,n,1)}2
@@ -79,7 +79,7 @@ Combining (2.1) and (2.2), the exact endpoint form is
 \int_1^Y gcol(h,r,N,n,t)\,dt
 +\frac{gcol(h,r,N,n,1)+gcol(h,r,N,n,Y)}2
 +\sum_{k\geq0}^{\!*}2\int_1^Y
- \cosW(k+1,t)gcol(h,r,N,n,t)\,dt,
+ \operatorname{cosW}(k+1)\,t\,gcol(h,r,N,n,t)\,dt,
 \tag{2.3}
 \]
 where the starred sum is represented by the HasSum in (2.2). In particular, after splitting off a = 1, the lower endpoint terms combine to the half-weight gcol(...,1)/2; they do not remain as a full gcol(...,1) plus an independent unpaired boundary term.
