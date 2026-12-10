@@ -24,26 +24,26 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `PoissonInterval.lean` | **Poisson summation on `(m, M]` with half endpoint weights**: `Σ f(k) = ∫f + (f(M)−f(m))/2 + Σ_{n≥1} 2∫cos(2πnt) f`, via `B₂` Fourier + dominated convergence + two IBPs (no conditionally convergent `B₁`) | proved |
 | `ChirpModel.lean`, `ChirpExpansion.lean` | exact Gaussian reference `∫ψ₀ e(−λv²)`; one IBP against the chirp on `ℝ`; `K`-fold expansion for any peeling chain, error `(4π|λ|)^{-K}∫|g_K|` | written (ChirpModel green) |
 | `HadamardChain.lean` | Hadamard quotients `hadQ j f = ∫₀¹ s^j f(sv) ds`, `(hadQ j f)' = hadQ (j+1) f'`; derivative towers; the peeling chain from an amplitude | green |
-| `HadamardL1.lean` | `∫|hadQ (i+1) f| ≤ (i+1)⁻¹∫|f|`; Gaussian derivatives `P_k e^{−πv²}`; **`chain_expansion_explicit`**: model stationary phase with explicit majorant, no Hörmander | not yet built |
-| `CorrQuadrature.lean` | `d_{Y,X}(m) ≤ Y`; `hCorr` ledger field from per-value defect accuracy `η` (error `≤ Y(2L+1)η`) | not yet built |
-| `BoxSpline.lean` | `CompactMeanZero` closed under convolution; uniform law; box spline of radius `r h`; `m₂ = r h²/3` | not yet built |
-| `BoxSplineFourier.lean` | cosine/sine moments under convolution; uniform law `sin(ch)/(ch)`; box spline `ψ̂ = sinc^r`, sine moments vanish; `oscS_boxSpline` ((3.2) for the box spline, unconditional) | not yet built |
-| `DualTail.lean` | `Σ_{n>M} n⁻² ≤ 1/M`; dual tail `|Σ_{n>M} n⁻² cos θ_n sinc(2πnh/a)^r| ≤ (a/(2πhM))^r/M` | not yet built |
-| `SmoothSBox.lean` | `S = elemBox + Osc` for the box spline (closed-form `m₂`); truncating the inner Fourier sums at `n ≤ M` costs `≤ (2π²)⁻¹ Σ_a a (a/(2πhM))^r/M` | not yet built |
-| `ColumnPoisson.lean` | `poisson_interval` for `C²` functions on `(0,∞)`; column function `g_n(a) = a cos(2πnN/a) sinc(2πnh/a)^r` is `C²`, Poisson in `a` on `(m, Y]`; `a n² oscInner = g_n(a)` | not yet built |
-| `RowSplit.lean` | each Poisson row = `½ Re ∫ A e(Fphase(nN,k))` (saddle at `√(nN/k)`, to `row_assembly`) `+ ½ ∫ A cos(2π(kt − nN/t))` (no saddle, Lemma A) | not yet built |
-| `NonStationary.lean` | first-derivative test with explicit constants: `F' ≥ κ > 0` ⇒ `|∫A e(F)| ≤ (|A(a)|+|A(b)|)/(2πκ) + (2π)⁻¹∫(|A'|/κ + |A||F''|/κ²)` | not yet built |
-| `FmRowBound.lean` | non-stationary half of a row, phase `kt − c/t`: `≤ 2B/(2πk) + (Y−m)(D/k + 2Bc/(m³k²))/(2π)` for `|A| ≤ B`, `|A'| ≤ D` | not yet built |
-| `AmpBounds.lean` | row amplitude `A = t sinc^r`: `|A| ≤ t`, `A' = S^r − rS^{r−1}(cos x − S)`, `|A'| ≤ 1 + 2r`; **`fm_row_ampR`**: every non-stationary half-row `≤ 2Y/(2πk) + (Y−m)((1+2r)/k + 2nNY/(m³k²))/(2π)` | not yet built |
-| `WindowNormalForm.lean` | (GPT) global substitution `x = X(v)`, exact phase `F(X(v)) = −2λ − λv²`, change of variables, `window_normal_form` (model-chirp window value + explicit error) | not yet built |
-| `PairedEndpoints.lean` | `Σ_{k≥1} (1/(x−k) + 1/(x+k)) = π cot(πx) − 1/x` (pairs the first-order endpoint terms of the `±k` Poisson halves) | not yet built |
-| `RowAssemblyModel.lean` | `contDiff_cutoff_mul`; **`row_assembly_model`**: `row_assembly` with the window supplied by `window_normal_form` — Hörmander-free row identity | not yet built |
-| `LemmaAData.lean` | Lemma A chains defined by `deriv` (`lemA`, `qA`); `lemmaA_data`: all of `row_assembly`'s outer-piece hypotheses from smoothness and `F' ≠ 0` on an open `U` | not yet built |
-| `RowModel.lean` | `F' = c/x² − ν`, sign on each side of `x₀ = √(c/ν)`; **`row_model`**: a full stationary row from smoothness of `φ, χ` and `p < x₀ < r` only | not yet built |
-| `RowBox.lean` | `ampR` smooth on `(0,∞)`; **`row_box`**: interior-saddle row of the box-spline B-process (`m < p < √(nN/k) < r < Y`) via `row_model` | not yet built |
-| `RowNoSaddle.lean` | rows with the saddle outside `[a,b]`: exact `J`-fold Lemma A with chains from smoothness | not yet built |
-| `EndpointPairing.lean` | `e(Fphase(Y)) = e(phaseM(Y)) = e(−nN/Y)` at integer `Y`; paired first-order endpoint terms sum to `Φ/(2πi)(π cot πx − 1/x)` | not yet built |
-| `RowBand.lean` | `e(Fphase)` smooth on `(0,∞)`; trapezoid from smoothness; **`row_band`**: saddle near `Y` — Lemma A on `[m,p]` + trapezoid on `[p, p+nη]`, error `∫‖h_J‖ + nη³C/8` | not yet built |
+| `HadamardL1.lean` | `∫|hadQ (i+1) f| ≤ (i+1)⁻¹∫|f|`; Gaussian derivatives `P_k e^{−πv²}`; **`chain_expansion_explicit`**: model stationary phase with explicit majorant, no Hörmander | proved |
+| `CorrQuadrature.lean` | `d_{Y,X}(m) ≤ Y`; `hCorr` ledger field from per-value defect accuracy `η` (error `≤ Y(2L+1)η`) | proved |
+| `BoxSpline.lean` | `CompactMeanZero` closed under convolution; uniform law; box spline of radius `r h`; `m₂ = r h²/3` | proved |
+| `BoxSplineFourier.lean` | cosine/sine moments under convolution; uniform law `sin(ch)/(ch)`; box spline `ψ̂ = sinc^r`, sine moments vanish; `oscS_boxSpline` ((3.2) for the box spline, unconditional) | proved |
+| `DualTail.lean` | `Σ_{n>M} n⁻² ≤ 1/M`; dual tail `|Σ_{n>M} n⁻² cos θ_n sinc(2πnh/a)^r| ≤ (a/(2πhM))^r/M` | proved |
+| `SmoothSBox.lean` | `S = elemBox + Osc` for the box spline (closed-form `m₂`); truncating the inner Fourier sums at `n ≤ M` costs `≤ (2π²)⁻¹ Σ_a a (a/(2πhM))^r/M` | proved |
+| `ColumnPoisson.lean` | `poisson_interval` for `C²` functions on `(0,∞)`; column function `g_n(a) = a cos(2πnN/a) sinc(2πnh/a)^r` is `C²`, Poisson in `a` on `(m, Y]`; `a n² oscInner = g_n(a)` | proved |
+| `RowSplit.lean` | each Poisson row = `½ Re ∫ A e(Fphase(nN,k))` (saddle at `√(nN/k)`, to `row_assembly`) `+ ½ ∫ A cos(2π(kt − nN/t))` (no saddle, Lemma A) | proved |
+| `NonStationary.lean` | first-derivative test with explicit constants: `F' ≥ κ > 0` ⇒ `|∫A e(F)| ≤ (|A(a)|+|A(b)|)/(2πκ) + (2π)⁻¹∫(|A'|/κ + |A||F''|/κ²)` | proved |
+| `FmRowBound.lean` | non-stationary half of a row, phase `kt − c/t`: `≤ 2B/(2πk) + (Y−m)(D/k + 2Bc/(m³k²))/(2π)` for `|A| ≤ B`, `|A'| ≤ D` | proved |
+| `AmpBounds.lean` | row amplitude `A = t sinc^r`: `|A| ≤ t`, `A' = S^r − rS^{r−1}(cos x − S)`, `|A'| ≤ 1 + 2r`; **`fm_row_ampR`**: every non-stationary half-row `≤ 2Y/(2πk) + (Y−m)((1+2r)/k + 2nNY/(m³k²))/(2π)` | proved |
+| `WindowNormalForm.lean` | (GPT) global substitution `x = X(v)`, exact phase `F(X(v)) = −2λ − λv²`, change of variables, `window_normal_form` (model-chirp window value + explicit error) | proved |
+| `PairedEndpoints.lean` | `Σ_{k≥1} (1/(x−k) + 1/(x+k)) = π cot(πx) − 1/x` (pairs the first-order endpoint terms of the `±k` Poisson halves) | proved |
+| `RowAssemblyModel.lean` | `contDiff_cutoff_mul`; **`row_assembly_model`**: `row_assembly` with the window supplied by `window_normal_form` — Hörmander-free row identity | proved |
+| `LemmaAData.lean` | Lemma A chains defined by `deriv` (`lemA`, `qA`); `lemmaA_data`: all of `row_assembly`'s outer-piece hypotheses from smoothness and `F' ≠ 0` on an open `U` | proved |
+| `RowModel.lean` | `F' = c/x² − ν`, sign on each side of `x₀ = √(c/ν)`; **`row_model`**: a full stationary row from smoothness of `φ, χ` and `p < x₀ < r` only | proved |
+| `RowBox.lean` | `ampR` smooth on `(0,∞)`; **`row_box`**: interior-saddle row of the box-spline B-process (`m < p < √(nN/k) < r < Y`) via `row_model` | proved |
+| `RowNoSaddle.lean` | rows with the saddle outside `[a,b]`: exact `J`-fold Lemma A with chains from smoothness | proved |
+| `EndpointPairing.lean` | `e(Fphase(Y)) = e(phaseM(Y)) = e(−nN/Y)` at integer `Y`; paired first-order endpoint terms sum to `Φ/(2πi)(π cot πx − 1/x)` | proved |
+| `RowBand.lean` | `e(Fphase)` smooth on `(0,∞)`; trapezoid from smoothness; **`row_band`**: saddle near `Y` — Lemma A on `[m,p]` + trapezoid on `[p, p+nη]`, error `∫‖h_J‖ + nη³C/8` | proved |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |

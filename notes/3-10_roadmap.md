@@ -26,7 +26,7 @@ So the theorem is finished when every field is discharged.  The fields:
 | Field | Meaning | Status |
 |---|---|---|
 | `hS` | `|cS − S| ≤ eElem + eBproc + eEnd + eTail + eBlock` (B-process) | **open — main work, §2** |
-| `hCorr` | `|cCorr − Corr| ≤ eQuad` | reduced to per-value defect accuracy (`CorrQuadrature`, written); WP-C |
+| `hCorr` | `|cCorr − Corr| ≤ eQuad` | reduced to per-value defect accuracy (`CorrQuadrature`, green); WP-C |
 | `hMid` | `|cMid − Mid| ≤ eMid` (lens `a, b > Y` via the low forest) | **open — structural, §4** |
 | `b*` | each `e* ≤ 1/N` | follow from §2–§4 parameter choices |
 | `hhigh, hlow, hend, helem, hcorr` | cost model | modelling fields; WP-K |
@@ -40,7 +40,7 @@ So the theorem is finished when every field is discharged.  The fields:
 `Hyperbola`, `Ledger`, `CorrWindow`, `SmoothDefect`, `BernoulliReal`, `FourierB2`, `Exponents`,
 `Cone`, `Costs`, `LowSide`, `Conditional`, `EulerMaclaurin`.
 
-### 1b. Smoothing measure = box spline (written)
+### 1b. Smoothing measure = box spline (green)
 * `BoxSpline`: `CompactMeanZero` closed under convolution; uniform law; box spline of radius
   `r h`; `m₂ = r h²/3`.
 * `BoxSplineFourier`: `ψ̂ = sinc^r`, sine moments vanish; `oscS_boxSpline` ((3.2) for the box
@@ -48,14 +48,14 @@ So the theorem is finished when every field is discharged.  The fields:
 * `DualTail`: `|Σ_{n>M} n⁻² cos θ_n sinc(2πnh/a)^r| ≤ (a/(2πhM))^r / M`.
 * `SmoothSBox`: `S = elemBox + oscTrunc M + tail`, `elemBox` closed form, tail explicit.
 
-### 1c. Model stationary phase, no Hörmander (green/written)
-* `ChirpModel` (green), `ChirpExpansion`, `HadamardChain` (green), `HadamardL1` (written):
+### 1c. Model stationary phase, no Hörmander (green)
+* `ChirpModel` (green), `ChirpExpansion`, `HadamardChain` (green), `HadamardL1` (green):
   `chain_expansion_explicit` — `|∫G e(−λv²) − (Σ_{k<K} s^k g_k(0))γ(λ)| ≤ (4π|λ|)^{-K} M_K(G)`,
   `M` = `chainMaj` (explicit recursion in `∫|G^{(j)}|` and Gaussian constants).
-* `WindowNormalForm` (GPT, written): global substitution `x = X(v)`, exact phase,
+* `WindowNormalForm` (GPT, green): global substitution `x = X(v)`, exact phase,
   `window_normal_form`.
 
-### 1d. Rows of the B-process (written)
+### 1d. Rows of the B-process (green)
 * `ColumnPoisson`: Poisson in `a` for each frequency `n` (column function `g_n`).
 * `RowSplit`: row = `½ Re ∫A e(Fphase(nN,k))` + `½ ∫A cos(2π(kt − nN/t))`.
 * `NonStationary`, `FmRowBound`, `AmpBounds`: first-derivative test; per-row bound for the
@@ -67,11 +67,12 @@ So the theorem is finished when every field is discharged.  The fields:
 * `PairedEndpoints`, `EndpointPairing`: paired first-order endpoint terms sum to
   `Φ/(2πi)(π cot πx − 1/x)`, `x = nN/Y²`.
 
-### 1e. Correction (written)
+### 1e. Correction (green)
 * `CorrQuadrature`: `hCorr` from per-value accuracy `η`, error `≤ Y(2L+1)η`.
 
-**Cleanup once the build is green:** delete `StationaryPhaseInput.lean` and
-`WindowHormander.lean` (Hörmander scaffolding, now unused).
+**Build status (2026-12-09 late):** every file in §1 is **green**.  The Hörmander scaffolding
+(`StationaryPhaseInput.lean`, `WindowHormander.lean`) has been deleted; the interior window
+goes through the model chirp only.
 
 ---
 
