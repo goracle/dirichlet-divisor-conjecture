@@ -253,3 +253,14 @@ smaller products up to `≈ 0.08 N^{1/3}`, exceeding `P = N^{4/15}` for `N ≳ 1
 to absorb the lens's high-`m` part (frequency pairs with `k/n ∈ [1, Q]`, `nk > P`), whose
 block-evaluation cost has not been derived.  Prioritize settling this mathematically before
 further Lean on `hMid`/`hlow`; `hS` (the `S` side) proceeds independently.
+
+
+### 8.1 Bespoke dual-phase route opened (2026-12-09)
+
+A new exploratory note, notes/3-10_lens_bespoke_phase.md, records exact product regrouping,
+the rank-one Hessian of \(2\sqrt{Nnk}\), and a formal one-variable Poisson transform to the
+rational phase \(e(Nn/\ell)\). It gives two arithmetic targets: compress the resulting
+Farey-fraction sum, or exploit the conormal transform concentrated near \(rs=N\).
+This is a research direction only; it does not prove R2 or improve the current conditional
+Li-table exponents. Do not start Lean on the lens until the exact cut-cell identity and a
+complete cost theorem exist.
