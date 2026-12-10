@@ -109,7 +109,11 @@ t_-=\max(m,x_0/2),\qquad t_+=\min(Y,2x_0).
 \]
 The central interval \([t_-,t_+]\) maps into \(|v|\leq1/\sqrt2\) and contains the saddle. Apply (2.1) to this central interval. Apply J-fold Lemma A in the original t-variable to the left and right tails, when present. The incomplete Fresnel factor on the central interval retains the \(a=Y\) transition exactly, even when Y is arbitrarily close to \(x_0\); no narrow boundary band is needed for that transition.
 
-The central formula has endpoint q_j-terms at \(t_-,t_+\). When one of these is an artificial split point \(x_0/2\) or \(2x_0\), keep it explicitly and combine it with the corresponding outer Lemma A endpoint term. Do not silently discard it. Since \(|F'|=3k\) at \(x_0/2\) and \(3k/4\) at \(2x_0\), these are regular explicit row contributions. The lower true endpoint \(m=1\) remains covered by the left-tail damping/endpoint analysis.
+The central formula has endpoint q_j-terms at \(t_-,t_+\). When one of these is an artificial split point \(x_0/2\) or \(2x_0\), keep it explicitly and combine it with the corresponding outer Lemma A endpoint term. Do not silently discard it. Since \(|F'|=3k\) at \(x_0/2\) and \(3k/4\) at \(2x_0\), these are regular explicit row contributions. In fact the phase has the same value at both split points:
+\[
+F_{\rm phase}(x_0/2)=F_{\rm phase}(2x_0)=-5\lambda/2.
+\]
+So their combined correction is one smooth coefficient times \(e(-5\lambda/2)\), a fixed rescaling of the same \(\sqrt{nk}\) phase handled by the block evaluator. If \(m=1\) lies inside the central interval, it is an actual endpoint in \(\Phi_\lambda,q_j\) and its contribution still receives the existing sinc-damping bound; if it lies in the left tail, it is handled by the left-tail Lemma A estimate.
 
 For the central interval \(|v|\leq1/\sqrt2\), the true transformed amplitude has the scale
 \[
