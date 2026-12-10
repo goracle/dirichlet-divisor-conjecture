@@ -344,17 +344,19 @@ The inverse-power coefficients in (6.6) cancel the central corrections \(R_j\) a
 * the ordinary endpoint coefficients \(B_0,B_1,B_2,B_3\), paired with the F_m half by cotangent derivatives;
 * the Fresnel-tail remainder from (6.5), plus the already-budgeted K=4 integral remainder.
 
-The Fresnel-tail remainder sums absolutely. Near \(k=k_0\),
+The Fresnel-tail remainder sums absolutely on both sides of the transition. Put \(w=|u_Y|\). For \(k\in[k_0/2,2k_0]\),
 \[
 x_0^2\lambda^{-1/2}\ll N^{5/12}n^{-1/2},\qquad
-\frac{dk}{du_Y}=\sqrt{\frac{2k_0}{Y}}+\frac{u_Y}{Y}.
+\left|\frac{dk}{du_Y}\right|
+=\left|\sqrt{\frac{2k_0}{Y}}+\frac{u_Y}{Y}\right|
+\ll\sqrt{\frac{k_0}{Y}}+\frac{w}{Y}.
 \]
-Therefore
+Consequently, on either side of the band,
 \[
 \begin{aligned}
 \sum_{n\geq1}\frac1{n^2}
-\sum_{\substack{k\geq k_0\\u_Y\geq U}}
-x_0^2\lambda^{-1/2}u_Y^{-9}
+\sum_{\substack{k_0/2\leq k\leq2k_0\\w\geq U}}
+x_0^2\lambda^{-1/2}w^{-9}
 &\ll
 \sum_{n\geq1}\frac{N^{5/12}n^{-1/2}}{n^2}
 \left(\sqrt{\frac{k_0}{Y}}U^{-8}+\frac{U^{-7}}Y\right)\\
@@ -363,7 +365,20 @@ x_0^2\lambda^{-1/2}u_Y^{-9}
 \end{aligned}
 \tag{6.8}
 \]
-The second density term is smaller. The coefficient contributions with \(\ell=1,2,3\) have extra factors \((r^2/\lambda)^\ell\) and are smaller still. Thus the off-band Fresnel remainder is \(N^{-37/30+o(1)}<1/N\).
+For the remaining left tail \(1\leq k<k_0/2\), we have \(w\gg\sqrt{Yk_0}\) and
+\(x_0^2\lambda^{-1/2}=N^{3/4}n^{3/4}k^{-5/4}\leq N^{3/4}n^{3/4}\). Bounding the number of such k by \(k_0\) gives
+\[
+\sum_{n\geq1}\frac1{n^2}
+\sum_{1\leq k<k_0/2}
+x_0^2\lambda^{-1/2}w^{-9}
+\ll N^{3/4}(YQ)^{-9/2}Q
+\sum_{n\geq1}n^{-19/4}
+\ll N^{-11/6}.
+\tag{6.9}
+\]
+Thus the whole off-band Fresnel remainder, on both \(u_Y>U\) and \(u_Y<-U\), is \(N^{-37/30+o(1)}<1/N\). The coefficient contributions with \(\ell=1,2,3\) have additional factors \((r^2/\lambda)^\ell\) in the near-transition range and are smaller; the far-left tail has still more decay because \(\lambda^{-1}\) grows as k decreases.
+
+For the ordinary endpoint coefficients \(B_0,\ldots,B_3\), apply the full paired cotangent-derivative HasSum first, then subtract the finitely many terms with \(|u_Y|\leq U\) that were evaluated directly by the transition formula. This prevents double-counting and does not change the \(N^{1/4+o(1)}\) work bound.
 
 For completeness, the omitted complete-saddle coefficient \(s^3f_3(0)\) has total \(O(r^6N^{-73/60})\), and the q_3 endpoint term has total \(O(r^7N^{-23/15})\); both are below \(1/N\). The K=4 whole-interval remainder is \(O(r^8N^{-23/15})\). Hence the transition evaluator may retain q_0,q_1,q_2 (and may include q_3 for convenience), while the off-band ordinary B_0,\ldots,B_3 coefficients are evaluated by cotangent derivatives.
 
