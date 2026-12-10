@@ -208,9 +208,59 @@ For the remaining orders:
 
 Therefore the upper-endpoint evaluator needs q_0,q_1,q_2 exactly (together with the incomplete Fresnel main term); q_3 and the K=4 remainder are below \(1/N\). For q_0,q_1,q_2, the ordinary Lemma A pieces B_0,B_1,B_2 pair with the F_m half by cotangent sums and their derivatives, while the central corrections are exactly R_0,R_1,R_2 from (3.5). Their combined expressions are smooth through v_Y=0 and depend on the saddle derivatives G(0), G''(0), G⁽⁴⁾(0).
 
-At the lower endpoint T=1, do not apply (5.1) to the central corrections separately. Since \(nk\leq C N/h^2\) implies \(x_0^2=nN/k\geq n^2h^2/C\), we have \(x_0\gg1\). Hence
+At the lower endpoint T=1, do not estimate the Fresnel tail and q_j terms separately. There is an exact interpretation: write \(\Phi_\lambda(-\infty,v_1)=\int_{-\infty}^{v_1}E_\lambda(v)\,dv\). The lower-endpoint package in the finite-interval expansion is
 \[
-\lambda v_1^2=k(x_0-1)^2\asymp kx_0^2=nN
+-\Phi_\lambda(-\infty,v_1)\sum_{j<K}s^jf_j(0)
++s\sum_{j<K}s^jq_j(v_1)E_\lambda(v_1).
+\tag{5.2}
 \]
-throughout the finite product cone. The lower incomplete-Fresnel tail has an asymptotic expansion in \((nN)^{-1}\). Its first three coefficients must be combined with q_0,q_1,q_2 (equivalently with R_0,R_1,R_2 plus their ordinary pieces) before applying the sinc damping of the true endpoint amplitude \(A(1)\). This combined lower-endpoint cancellation is still a proof obligation.
+Applying the same K-step recurrence to \((-\infty,v_1]\) shows that (5.2) equals
+\[
+-\int_{-\infty}^{v_1}G(v)E_\lambda(v)\,dv
++O\!\left(|s|^K\int_{-\infty}^{v_1}|f_K(v)|\,dv\right).
+\tag{5.3}
+\]
+After multiplying by the common saddle phase and changing back to t, the integral is exactly \(-\int_0^1 A(t)e^{2\pi iF_+(t)}\,dt\). Thus it is enough to bound this *whole original lower tail* in the t-variable; all apparent central \(G(0)/v_1\), \(G''(0)/v_1\), and \(G^{(4)}(0)/v_1\) terms are already included in it.
+
+On the product cutoff \(nk\leq C_0N/h^2\),
+\[
+x_0^2=\frac{nN}{k}\geq\frac{n^2h^2}{C_0},
+\]
+so \(k/c=x_0^{-2}\leq C_0/h^2<1/2\) for N large, where \(c=nN\). Hence for \(0<t\leq1\),
+\[
+F_+'(t)=\frac c{t^2}-k\geq\frac c{2t^2}.
+\tag{5.4}
+\]
+Put \(B=2\pi nh\). Since
+\[
+A(t)=B^{-r}t^{r+1}\sin^r(B/t),
+\]
+repeated product/chain differentiation gives, for each fixed m≤J and r≥m,
+\[
+|A^{(m)}(t)|\leq C_m r^m B^{m-r}t^{r+1-2m}
+\qquad(0<t\leq1,\ B\geq1).
+\tag{5.5}
+\]
+Also \(D(t)=1/F_+'(t)=t^2/(c-kt^2)\) satisfies
+\[
+|D^{(m)}(t)|\leq C_m c^{-1}t^{2-m}
+\qquad(0<t\leq1,\ k/c\leq1/2).
+\tag{5.6}
+\]
+For the standard Lemma A chain \(q_0=A/(2\pi iF_+')\), \(q_{j+1}=-q_j'/(2\pi iF_+')\), induction from (5.5)–(5.6) gives
+\[
+|q_j^{(m)}(t)|
+\leq C_{j,m}r^{j+m}B^{j+m-r}c^{-j-1}t^{r+3-2m}.
+\tag{5.7}
+\]
+In particular \(q_j(t)\to0\) at t=0 for r large, and for J=5,
+\[
+\left|\int_0^1 A(t)e^{2\pi iF_+(t)}\,dt\right|
+\leq C r^5c^{-1}B^{-r}
+\sum_{j=0}^{5}\left(\frac{rB}{c}\right)^j
+\ll r^5(nN)^{-1}(2\pi nh)^{-r},
+\tag{5.8}
+\]
+because \(rB/c=2\pi rh/N=O(N^{-7/10})\) when \(h=N^{3/10}/r\). The right side is super-polynomially small uniformly for n≥1, since h grows like \(N^{3/10}/\log N\) and r is a sufficiently large constant multiple of log N. This proves the lower endpoint package is negligible, conditional only on the routine fixed-order derivative inductions (5.5)–(5.7), plus the already-budgeted global K=4 remainder in (5.3).
+
 
