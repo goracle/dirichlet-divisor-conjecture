@@ -413,3 +413,29 @@ lens-only \(N^{1/3+o(1)}\) product cap is proved. None of these estimates
 supplies the missing exact identity from the lens cut residual to the dual
 frequency sum. That identity remains the first theorem to attack. No Lean
 formalization should start until it is established.
+
+
+### 10.5 Arithmetic correction to §10.4
+
+The degree-five table from the first bullet of §10.4 remains valid on the **entire**
+range \(P\le X\le N^{1/3}\), not merely up to \(N^{6/19}\). Indeed its sixth-order
+residual is
+\[
+A_6\ll \sqrt N K^6X^{-5/2}
+=N^{5/16}X^{-11/8},
+\]
+which is at most 1 as soon as \(X\ge N^{5/22}\), and
+\(P=N^{4/15}>N^{5/22}\). Its shell cost is
+\[
+N^{1/32}X^{13/16},
+\]
+so at \(X=N^{1/3}\) the exponent is
+\[
+\frac1{32}+\frac{13}{48}=\frac{29}{96}
+=\frac3{10}+\frac1{480}.
+\]
+Thus the degree-four/degree-five split in §10.4 is unnecessary, and the best
+stated Li-table cap estimate there is \(N^{29/96+o(1)}\), not \(N^{10/33+o(1)}\).
+It is still a fixed loss over \(3/10\), conditional on a genuine lens product cap
+\(M_{\rm lens}\le N^{1/3+o(1)}\). The bespoke rank-one/Farey route is recorded
+separately in notes/3-10_lens_bespoke_phase.md.
