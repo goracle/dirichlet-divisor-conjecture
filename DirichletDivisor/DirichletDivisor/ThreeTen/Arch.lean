@@ -225,12 +225,12 @@ theorem mid_approx_error (n : ℕ) (hn : D.base.N0 ≤ (n : ℝ) + 1) :
     |D.low.output n + D.balanced.output n -
         midTerm ((n : ℝ) + 1) (D.base.Y n)|
         = |(D.balanced.output n - D.transfer.target n) +
-            (D.transfer.partition.balancedValue n - D.split.cutSubtreeValue n)| := by
+            (D.transfer.target n - D.split.cutSubtreeValue n)| := by
           rw [D.low.exact n hn, D.split.exact_split n hn]
           congr 1
           ring
     _ ≤ |D.balanced.output n - D.transfer.partition.balancedValue n| +
-          |D.transfer.partition.balancedValue n - D.split.cutSubtreeValue n| :=
+          |D.transfer.target n - D.split.cutSubtreeValue n| :=
         abs_add _ _
     _ ≤ D.balanced.error n + D.transfer.error n :=
       add_le_add (D.balanced.accuracy n hn) (D.transfer.accuracy n hn)
