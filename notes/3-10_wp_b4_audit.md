@@ -163,26 +163,29 @@ The price is a wider endpoint band. Since \(k\sim Qn\), \(x_0\sim Y\), and \(|dk
 \]
 For K=10, \(\epsilon=3/40\), this is \(N^{1/8+o(1)}\). This count by itself is affordable. It is **not yet a complexity proof**: the present RowBand uses composite trapezoid quadrature, and Quadrature.lean says the number of samples also depends on the requested accuracy \(N^{-A}\) and the phase travel \(V\) (roughly \(N^{2\epsilon}\) here). The certified eEnd cost must be recomputed before accepting this tradeoff.
 
-**B. Replace the compact cutoff by an exact finite-interval chirp expansion.** The new companion note `3-10_incomplete_chirp_expansion.md` gives an elementary recurrence: for
-\[
-E_\lambda(v)=e^{-2\pi i\lambda v^2},\qquad
-q_f(v)=\frac{f(v)-f(0)}v,\qquad Tf=q_f',
-\]
-iterate the exact identity
-\[
-\int_a^b fE_\lambda
-=f(0)\Phi_\lambda(a,b)-s[q_fE_\lambda]_a^b+s\int_a^b(Tf)E_\lambda,
-\qquad s=(4\pi i\lambda)^{-1}.
-\]
-This produces all-order coefficients \(f_j(0)=f^{(2j)}(0)/(2^j j!)\), explicit endpoint terms at the actual interval endpoints, and a remainder controlled by the true amplitude's derivatives. Split the original t-row at \(x_0/2\) and \(2x_0\); on the central interval the Morse coordinate lies in \([-1/\sqrt2,1/\sqrt2]\), so the majorant is \(O_K(x_0^2r^{2K}\lambda^{-K})\), with no shrinking-cutoff derivatives. On the outer pieces \(|F'|\geq3k/4\), so the WP-B3 J=5 Lemma A bound applies. The internal split-point phases coincide at \(-5\lambda/2\), so their explicit corrections form one additional smooth \(\sqrt{nk}\)-phase amplitude for the block evaluator. The central remainder sum is conditionally \(O(r^{2K}N^{1-19K/30})\), hence K=4 would clear the \(1/N\) ledger if the transformed-amplitude derivative and endpoint-accounting lemmas are proved. This also removes the need for a narrow upper-endpoint trapezoid band for the stationary half: the incomplete Fresnel factor retains the transition at Y exactly.
+**B. Exact finite-interval chirp expansion, first with a fixed relative split.** The companion note 3-10_incomplete_chirp_expansion.md gives an elementary recurrence for \(E_\lambda(v)=e^{-2\pi i\lambda v^2}\), using \(q_f=(f-f(0))/v\), \(Tf=q_f'\). It yields all-order coefficients, explicit endpoint terms at the actual interval endpoints, and a remainder controlled by derivatives of the true amplitude. A fallback proof splits the original t-row at \(x_0/2\) and \(2x_0\); the central interval has bounded v-coordinate and the outer pieces satisfy \(|F'|\geq3k/4\), so the WP-B3 J=5 estimate applies. The central remainder sum is conditionally \(O(r^{2K}N^{1-19K/30})\), hence K=4 is enough. The artificial split-point terms must be kept, although their phases coincide at \(-5\lambda/2\).
 
-This is a much more concrete alternative than the earlier generic incomplete-Fresnel idea, but it is still a proposed lemma. In particular, the split-point q_j corrections must be combined with the outer Lemma A endpoint terms rather than assumed to cancel, and the lower endpoint m=1 still needs its existing sinc-damping treatment.
+**C. Preferred stronger target: a global L1 symbol lemma, no split points either.** The latest version of 3-10_incomplete_chirp_expansion.md observes that
+\[
+G(v)=x_0^2g_{\alpha,r}(v),\quad
+g_{\alpha,r}(v)=z(v)z'(v)\operatorname{sinc}(\alpha/z(v))^r,\quad
+z(v)=\rho(v)^2,\quad
+\alpha=2\pi h\sqrt{nk/N}.
+\]
+On \(nk\leq M_{\rm prod}\asymp N/h^2\), \(\alpha=O(1)\). At \(+\infty\), \(zz'=2v^3+4v+O(v^{-1})\) and the sinc multiplier is \(1+O(r\alpha^2v^{-4})\), so the only nonintegrable terms are the cubic and linear polynomials; every derivative of order at least four kills them. At \(-\infty\), \(zz'=O(|v|^{-5})\); splitting according to \(\alpha/z\leq1\) or \(\geq1\) gives the target
+\[
+\int_{\mathbb R}|g_{\alpha,r}^{(m)}(v)|\,dv\leq C_{m,C}r^m
+\quad(m\geq4,\ r\geq m,\ 0\leq\alpha\leq C).
+\]
+If this global symbol lemma is proved, the exact recurrence applies directly to the entire interval \([v_1,v_Y]\). Fubini and the iterated kernel representation give \(\|T^KG\|_1\ll_K x_0^2r^{2K}\); the whole-interval error is \(O_K(x_0^2r^{2K}\lambda^{-K})\), and its total over the cone is \(O_K(r^{2K}N^{1-19K/30})\). K=4 clears the \(1/N\) budget. This avoids both the compact cutoff and the artificial split points.
+
+This is now the preferred WP-B4 direction, but the global symbol lemma is still only an analytic target. In addition, the genuine q_j boundary corrections at t=1,Y must be explicitly evaluated and their total cost charged. The lower endpoint requires the existing sinc-damping estimate; the upper endpoint remains in the incomplete Fresnel factor. Neither endpoint obligation is automatic.
 
 ## 5. Lean interface consequences
 
-1. The first WP-B4 lemma should be the precise chainMaj-to-L1 combination bound (1.1), with the largest derivative index stated as \(2K\).
-2. Add a scaled cutoff definition and prove (2.1); RowBox currently assumes an arbitrary smooth χ with plateau/support properties and contains no derivative bounds.
-3. Prove the amplitude derivative estimates (2.2) through order \(2K\), then instantiate the coordinate-chain estimate (2.4).
-4. Before using the current \(\Delta\asymp\operatorname{polylog}/\sqrt\kappa\) choice, resolve the loss in §3. Either re-budget the widened band and its certified quadrature, or replace the compact cutoff argument by a uniform incomplete-Fresnel remainder.
-5. Do not claim that K=5 from the complete-saddle heuristic discharges the present compact-window error. In the current normal form, that conclusion does not follow.
-
+1. Formalize smoothness of \(q_f=(f-f(0))/v\) at zero and the exact one-step/K-fold recurrence (1.1)–(2.3).
+2. Formalize the global symbol lemma for \(g_{\alpha,r}\), uniformly over the full product cutoff, with derivative order \(m\geq4\) and spline order \(r\geq m\).
+3. Use the integral-kernel representation to prove \(\|T^KG\|_1\leq(\prod_{j=1}^K(2j-1)^{-1})\|G^{(2K)}\|_1\), then derive the whole-interval remainder.
+4. Sum that remainder over \(k\geq Qn\), obtaining \(O(r^{2K}N^{1-19K/30})\); K=4 suffices for the \(1/N\) budget.
+5. Work out the genuine q_j endpoint terms in the original t-variable, and prove their evaluation/cost bounds. Do not treat them as part of the remainder or silently assume they cancel.
+6. Keep the compact-window RowBox/RowBand implementation as a fallback until the global symbol and endpoint lemmas are proved; do not delete existing files prematurely.
