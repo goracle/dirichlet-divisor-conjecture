@@ -186,11 +186,11 @@ Target options:
 
 ---
 
-## 4. \`hMid\` — the lens via weighted Sladkey recursion (structural; cost open)
+## 4. `hMid` — the lens via weighted Sladkey recursion (structural; cost open)
 
-\`Mid = rect N Y ⌊N⌋ Y ⌊N⌋\` (pairs with \`a,b>Y\`). The exact weighted Sladkey recursion on the lens gives the right candidate for \`cMid\`; with its correctness theorem instantiated on the top regions \`x₄>Y\`, one can take the **uncut** lens recursion and set \`eMid=0\`.
+`Mid = rect N Y ⌊N⌋ Y ⌊N⌋` (pairs with `a,b>Y`). The exact weighted Sladkey recursion on the lens gives the right candidate for `cMid`; with its correctness theorem instantiated on the top regions `x₄>Y`, one can take the **uncut** lens recursion and set `eMid=0`.
 
-The proposed shortcut R1′ is false. \`notes/3-10_lens_partition.md\` §8 gives an exact counterexample at
+The proposed shortcut R1′ is false. `notes/3-10_lens_partition.md` §8 gives an exact counterexample at
 \[
 N=10^{30},\quad Y=10^{11},\quad P=N^{4/15}=10^8.
 \]
@@ -200,12 +200,12 @@ p=399\,999\,994,\qquad q=899\,999\,985,\qquad m=\min(p,q)=399\,999\,994>P,
 \]
 dimensions \(w=13,h=21\), and split data \(u_4=4,v_4=5,v_5=3,u_7=8,v_6=9\). It therefore branches with \(m>P\). The finite tests through \(N=10^{13}\) saw only leaf cut nodes, but that is not a universal property.
 
-**Do not formalize \`lens_branch_small\`** and do not use the binary-tree leaf count to justify \`hlow\`. The remaining options are:
+**Do not formalize `lens_branch_small`** and do not use the binary-tree leaf count to justify `hlow`. The remaining options are:
 1. Prove a direct \(O(N^{3/10+o(1)})\) cost bound for the **full uncut lens recursion**, including these high-product branch nodes and all their descendants.
 2. Find a slope-dependent/larger cutoff \(P_{\rm lens}\), prove a corresponding branch theorem, and separately charge every cut subtree.
 3. Restructure the \(hS/hMid\) ledger under the dual-accounting reading R2, after proving the required exact overlap identity.
 
-The current \`lowSide_charge_at_balance\` only charges the forest with \(m\le P\); it does not imply any of these full-lens cost bounds. Thus \(hMid\) can be exact with the uncut recursion, but the cost field \`hlow\` is open again until one of the three routes is proved.
+The current `lowSide_charge_at_balance` only charges the forest with \(m\le P\); it does not imply any of these full-lens cost bounds. Thus \(hMid\) can be exact with the uncut recursion, but the cost field `hlow` is open again until one of the three routes is proved.
 
 
 ---
