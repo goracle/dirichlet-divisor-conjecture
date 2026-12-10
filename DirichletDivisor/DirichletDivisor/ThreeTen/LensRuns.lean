@@ -153,7 +153,8 @@ private theorem midTerm_eq_half_formula
       apply mul_pos
       · linarith
       · positivity
-    nlinarith [hY, hprod]
+    have hm1 : 1 ≤ (n : ℝ) + 1 := by positivity
+    nlinarith [hY, hprod, hm1]
   have hYle : Y ≤ n + 1 := by
     exact_mod_cast hYleR
   have hfloor : ⌊((n : ℝ) + 1)⌋₊ = n + 1 := by
@@ -188,6 +189,15 @@ private theorem midTerm_eq_half_formula
     Paired.cumSum_eq_half_add_half_sub_square (lensWeight n) n,
     partialRieszBox_square_eq_genSquare n Y hY]
   ring
+
+/-- Split a list sum of pointwise additions. -/
+theorem list_sum_map_add_node (l : List Node) (f g : Node → ℝ) :
+    (l.map (fun x => f x + g x)).sum = (l.map f).sum + (l.map g).sum := by
+  induction l with
+  | nil => simp
+  | cons a t ih =>
+      simp only [List.map_cons, List.sum_cons, ih]
+      ring
 
 /-- Replace a pointwise-equal list summand under a finite list sum. -/
 private theorem list_sum_map_congr
