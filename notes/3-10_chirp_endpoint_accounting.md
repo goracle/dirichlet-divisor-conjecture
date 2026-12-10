@@ -265,7 +265,7 @@ because \(rB/c=2\pi rh/N=O(N^{-7/10})\) when \(h=N^{3/10}/r\). The right side is
 
 
 
-## 6. The upper Fresnel transition band is only O(1) rows per n
+## 6. The upper Fresnel transition band and off-band cancellation
 
 Put \(k_0=c/Y^2=nN/Y^2=Qn\) and \(u_Y=\sqrt{2\lambda}\,v_Y\). The exact Morse coordinate gives
 \[
@@ -275,61 +275,96 @@ u_Y=\sqrt{2k_0Y}\left(\sqrt{\frac{k}{k_0}}-1\right)
 }
 \tag{6.1}
 \]
-Thus the transition band \(|u_Y|\leq U\), with \(U=(\log N)^A\), is equivalent to
-\[
-|\sqrt{k}-\sqrt{k_0}|\leq \frac{U}{\sqrt{2Y}},
-\qquad
-|k-k_0|\ll U\sqrt{\frac{k_0}{Y}}+U^2/Y.
-\tag{6.2}
-\]
-The product cone has \(k_0=Qn\), \(n\leq\sqrt{M_{\rm prod}/Q}=N^{1/15+o(1)}\), and \(Q/Y=N^{-1/10}\). Hence
-\[
-U\sqrt{k_0/Y}\leq(\log N)^A N^{-1/60+o(1)}=o(1).
-\]
-For N sufficiently large the interval (6.2) contains at most one integer k for each n. Direct evaluation of the *combined smooth* Fresnel-plus-q_0,q_1,q_2 package on this band therefore costs \(N^{1/15+o(1)}\), safely below the \(N^{3/10}\) budget. This is the exact-Morse version of the boundary-row count in notes/3-10_finite_interval_bprocess.md §4.
-
-For clarity, the upper main term is governed by the *incomplete Gaussian cumulative*
+The upper main term is governed by the incomplete Gaussian cumulative
 \[
 \Psi(u)=\int_{-\infty}^{u}e^{-i\pi s^2}\,ds
 =e^{-i\pi/4}-\Phi(u)
 =\begin{cases}
 \Phi(-u),&u<0,\\
-e^{-i\pi/4}-\Phi(u),&u>0.
+e^{-i\pi/4}-\Phi(u),&u>0,
 \end{cases}
+\tag{6.2}
+\]
+where \(\Phi(w)=\int_w^\infty e^{-i\pi s^2}\,ds\) for \(w>0\). Thus \(e(-2\sqrt{ck})\Psi(u_Y)/\sqrt{2\lambda}\) is the exact transition: for \(u_Y\gg1\) it contains the complete saddle term \(e(-2\sqrt{ck})e^{-i\pi/4}/\sqrt{2\lambda}\), while for \(u_Y\ll-1\) that term is absent and the saddle-outside contribution tends to zero.
+
+Choose a polynomial transition width
+\[
+U=N^{1/5}.
+\]
+The condition \(|u_Y|\leq U\) is equivalent to
+\[
+|\sqrt{k}-\sqrt{k_0}|\leq\frac{U}{\sqrt{2Y}},
+\qquad
+|k-k_0|\ll U\sqrt{\frac{k_0}{Y}}+\frac{U^2}{Y}.
 \tag{6.3}
 \]
-Thus \(e(-2\sqrt{ck})\Psi(u_Y)/\sqrt{2\lambda}\) is the exact transition: for \(u_Y\gg1\) it contains the complete saddle term \(e(-2\sqrt{ck})e^{-i\pi/4}/\sqrt{2\lambda}\), while for \(u_Y\ll-1\) that term is absent and the saddle-outside contribution tends to zero.
+The cone has \(k_0=Qn\) and \(n\leq\sqrt{M_{\rm prod}/Q}=N^{1/15+o(1)}\). Since \(Q/Y=N^{-1/10}\), summing (6.3) over n gives
+\[
+\begin{aligned}
+\#\{(n,k):|u_Y|\leq U\}
+&\ll N^{1/15}
++U\sqrt{Q/Y}\sum_{n\leq N^{1/15}}\sqrt n
++\frac{U^2}{Y}N^{1/15}\\
+&=N^{1/4+o(1)}.
+\end{aligned}
+\tag{6.4}
+\]
+So the exact combined Fresnel-plus-q_0,\ldots,q_3 expression can be evaluated directly on the transition band in \(N^{1/4+o(1)}\) work, still below the \(N^{3/10}\) budget.
 
-Outside the band, use the Fresnel-tail expansion for \(w=|u_Y|>0\):
+Outside the band, \(w=|u_Y|\geq U\). Four integrations by parts in the Fresnel tail give
 \[
 \Phi(w)=e^{-i\pi w^2}
 \left(\frac{1}{2\pi i w}+\frac{1}{4\pi^2w^3}
-+\frac{3}{(2\pi i)^3w^5}+\cdots\right)
-+O_A(w^{-2A-1}).
-\tag{6.4}
-\]
-Equivalently, in the original v-coordinate,
-\[
-\Phi_\lambda(v)=e^{-2\pi i\lambda v^2}
-\left(\frac{s}{v}-\frac{s^2}{v^3}
-+\frac{3s^3}{v^5}-\frac{15s^4}{v^7}+\cdots\right),
-\qquad s=(4\pi i\lambda)^{-1},
++\frac{3}{(2\pi i)^3w^5}
+-\frac{15}{(2\pi i)^4w^7}\right)
++O(w^{-9}).
 \tag{6.5}
 \]
-with the sign for \(v<0\) supplied by using \(w=-u_Y\). After multiplying by the common saddle phase,
+Equivalently, for \(v\ne0\),
+\[
+\Phi_\lambda(|v|)
+=e^{-2\pi i\lambda v^2}
+\left(\frac{s}{|v|}-\frac{s^2}{|v|^3}
++\frac{3s^3}{|v|^5}-\frac{15s^4}{|v|^7}\right)
++O\!\left(\lambda^{-1/2}|u|^{-9}\right),
+\quad s=(4\pi i\lambda)^{-1}.
+\tag{6.6}
+\]
+The sign when rewriting in signed v is supplied by the odd powers of \(v^{-1}\). Crucially, after multiplying by the common saddle phase,
 \[
 e(-2\sqrt{ck})\,e^{-i\pi u_Y^2}
 =e^{2\pi iF_+(Y)}
 =e(-c/Y),
-\tag{6.6}
+\tag{6.7}
 \]
-because Y and k are integers. Thus every Fresnel-tail term outside the band has **no k-oscillatory phase**.
+because Y and k are integers, so every Fresnel-tail term has no k-oscillatory phase.
 
-More importantly, the inverse-power coefficients in (6.5) cancel the central corrections \(R_j\) algebraically. For each total order \(j\), the coefficient of \(s^{j+1}e^{-2\pi i\lambda v_Y^2}\) in the signed Fresnel tail is \(-R_j(v_Y)\); this follows by grouping the tail index m and the stationary coefficient index \(\ell\) with \(m+\ell=j\), using \(f_\ell(0)=G^{(2\ell)}(0)/(2^\ell\ell!)\) and the central-correction formula (3.4). Hence, off the transition band, the upper package reduces to the ordinary Lemma A endpoint coefficients \(B_j\), plus the complete-saddle term when \(u_Y>0\), plus the Fresnel asymptotic remainder. The ordinary B_0,B_1,B_2 pieces pair with the F_m half by cotangent derivatives; the complete-saddle piece is precisely the interior dual block term. The K=4 recurrence and the j=3 endpoint bound control the remaining higher-order contribution once this tail matching is formalized.
+The inverse-power coefficients in (6.6) cancel the central corrections \(R_j\) algebraically through j=3. For each total order j, group the Fresnel-tail index m and the stationary coefficient index \(\ell\) with \(m+\ell=j\). The coefficient of \(s^{j+1}e^{-2\pi i\lambda v_Y^2}\) in the signed Fresnel tail is \(-R_j(v_Y)\), by the explicit formula (3.4). Adding the boundary coefficient \(B_j+R_j\) therefore leaves exactly the ordinary Lemma A coefficient \(B_j\). Off-band, the complete upper package is consequently:
+* the complete-saddle term when \(u_Y>0\), which is the existing interior dual block contribution;
+* the ordinary endpoint coefficients \(B_0,B_1,B_2,B_3\), paired with the F_m half by cotangent derivatives;
+* the Fresnel-tail remainder from (6.5), plus the already-budgeted K=4 integral remainder.
 
-The endpoint decomposition is therefore:
-* one transition row (at most) per n, evaluated directly with the combined q_0,q_1,q_2/Fresnel formula, total \(N^{1/15+o(1)}\);
-* outside the transition band, the central corrections are not a new block weight: they cancel the Fresnel-tail expansion, leaving the ordinary cotangent-paired endpoint coefficients and the existing interior dual;
-* q_3 and the global K=4 remainder are already below \(1/N\).
+The Fresnel-tail remainder sums absolutely. Near \(k=k_0\),
+\[
+x_0^2\lambda^{-1/2}\ll N^{5/12}n^{-1/2},\qquad
+\frac{dk}{du_Y}=\sqrt{\frac{2k_0}{Y}}+\frac{u_Y}{Y}.
+\]
+Therefore
+\[
+\begin{aligned}
+\sum_{n\geq1}\frac1{n^2}
+\sum_{\substack{k\geq k_0\\u_Y\geq U}}
+x_0^2\lambda^{-1/2}u_Y^{-9}
+&\ll
+\sum_{n\geq1}\frac{N^{5/12}n^{-1/2}}{n^2}
+\left(\sqrt{\frac{k_0}{Y}}U^{-8}+\frac{U^{-7}}Y\right)\\
+&\ll N^{11/30}U^{-8}
+=N^{-37/30}.
+\end{aligned}
+\tag{6.8}
+\]
+The second density term is smaller. The coefficient contributions with \(\ell=1,2,3\) have extra factors \((r^2/\lambda)^\ell\) and are smaller still. Thus the off-band Fresnel remainder is \(N^{-37/30+o(1)}<1/N\).
 
-The remaining WP-B5 theorem is a uniform asymptotic-remainder bound and certified \(N^{-A}\) evaluation cost for the combined expression on the single transition row per n. The direct transition formula must be evaluated without splitting its individually singular \(B_j,R_j\) components. This is more precise than simply saying “evaluate a smooth endpoint weight”: outside the band the endpoint corrections reduce to cotangent formulas, while only \(N^{1/15+o(1)}\) rows need the full smooth Fresnel expression.
+For completeness, the omitted complete-saddle coefficient \(s^3f_3(0)\) has total \(O(r^6N^{-73/60})\), and the q_3 endpoint term has total \(O(r^7N^{-23/15})\); both are below \(1/N\). The K=4 whole-interval remainder is \(O(r^8N^{-23/15})\). Hence the transition evaluator may retain q_0,q_1,q_2 (and may include q_3 for convenience), while the off-band ordinary B_0,\ldots,B_3 coefficients are evaluated by cotangent derivatives.
+
+This makes the remaining WP-B5 task quite specific: formalize the four-term Fresnel expansion with its uniform \(O(w^{-9})\) remainder, prove the coefficient cancellation with \(R_0,\ldots,R_3\), and give a certified polylogarithmic evaluation of the combined smooth transition expression on the \(N^{1/4+o(1)}\) band. No singular \(B_j\) or \(R_j\) term is evaluated separately near \(u_Y=0\).
