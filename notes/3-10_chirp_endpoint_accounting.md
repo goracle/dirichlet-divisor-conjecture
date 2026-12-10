@@ -85,12 +85,35 @@ Every q_j is smooth at v=0. The endpoint contribution in the K-step expansion is
 \]
 times the common saddle phase \(e^{-2\pi i\sqrt{ck}}\).
 
-For j≥1 these are not literally the q_j functions from LemmaAData.lean: the subtraction of f_j(0) at each step inserts central Taylor-coefficient corrections. Thus one may not apply paired_first_endpoint to all j by simply replacing its numerator. The correct next target is an explicit recurrence expressing each transformed q_j(v_T) as the ordinary t-variable Lemma A coefficient plus a finite combination of
+For j≥1 these are not literally the q_j functions from LemmaAData.lean: the subtraction of f_j(0) at each step inserts central Taylor-coefficient corrections. However, the correction can be written exactly. For v≠0 define
 \[
-G^{(2\ell)}(0),\quad v_T^{-a},\quad
-\text{and endpoint derivatives of }A(T),
+L f(v)=\left(\frac{f(v)}v\right)'.
 \]
-with the singularities at v_T=0 combined before estimation.
+Then
+\[
+Tf=Lf+f(0)v^{-2},\qquad
+L^m(v^{-2})=(-1)^m(2m+1)!!\,v^{-2m-2}.
+\]
+Induction gives
+\[
+f_j(v)=L^jG(v)+C_j(v),\qquad
+C_j(v)=\sum_{\ell=0}^{j-1}
+f_\ell(0)(-1)^{j-1-\ell}(2(j-\ell)-1)!!\,v^{-2(j-\ell)}.
+\tag{3.3}
+\]
+Therefore the actual endpoint coefficient splits as
+\[
+\boxed{
+-s^{j+1}q_j(v)
+=
+\underbrace{-s^{j+1}\frac{L^jG(v)}v}_{B_j(v)}
+-\;s^{j+1}\frac{C_j(v)-f_j(0)}v.
+}
+\tag{3.4}
+\]
+The first term \(B_j\) is exactly the ordinary j-th Lemma A endpoint coefficient: at j=0 it is \(-sG/v=A/(2\pi iF'_+)\), and the recurrence \(B_{j+1}=-B_j'/(2\pi iF'_v)\) is invariant under the change of variable \(t=X(v)\). Consequently all ordinary \(B_j\) terms at T=Y can be paired with their F_m partners by the cotangent-derivative sums from the WP-B3 audit. The second term in (3.4) is an explicit finite combination of central Taylor coefficients \(f_\ell(0)=G^{(2\ell)}(0)/(2^\ell\ell!)\) divided by odd powers of \(v_T\).
+
+At \(v_T=0\), the two terms on the right of (3.4) are individually singular but their sum is the smooth left-hand side. Thus the ordinary cotangent sum and the central correction must be combined in the resonant boundary band; do not separate them there.
 
 The cost target is:
 * at T=Y, combine the ordinary Lemma A terms with their opposite-sign F_m partners by cotangent derivatives, and evaluate the remaining central corrections together with the incomplete Fresnel transition as a smooth endpoint weight;
