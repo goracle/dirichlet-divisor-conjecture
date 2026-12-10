@@ -1,12 +1,8 @@
-module
-
-public import DirichletDivisor.CostLedger
-public import DirichletDivisor.ThreeTen.BalancedExponents
-public import DirichletDivisor.ThreeTen.Ledger
+import DirichletDivisor.CostLedger
+import DirichletDivisor.ThreeTen.BalancedExponents
+import DirichletDivisor.ThreeTen.Ledger
 
 set_option linter.style.whitespace false
-
-@[expose] public section
 
 /-!
 # Lens-aware, parametric architecture for the ThreeTen route
