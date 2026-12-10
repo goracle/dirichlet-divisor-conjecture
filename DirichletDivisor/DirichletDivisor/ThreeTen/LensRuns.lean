@@ -261,6 +261,8 @@ noncomputable def roots (R : LensRoots Lg) (n : ℕ) : List Node :=
 noncomputable def rootPiece (R : LensRoots Lg) (n : ℕ) : ℝ :=
   lensRootPiece Lg n
 
+variable (R : LensRoots Lg)
+
 /-- Output of the pruned m ≤ P forest (plus the explicit direct part). -/
 noncomputable def lowValue (n : ℕ) : ℝ :=
   R.rootPiece n +
