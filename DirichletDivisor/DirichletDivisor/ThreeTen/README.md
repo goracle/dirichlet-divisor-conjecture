@@ -45,6 +45,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `RowBox.lean` | `ampR` smooth on `(0,∞)`; **`row_box`**: interior-saddle row of the box-spline B-process (`m < p < √(nN/k) < r < Y`) via `row_model` | not yet built |
 | `RowNoSaddle.lean` | rows with the saddle outside `[a,b]`: exact `J`-fold Lemma A with chains from smoothness | not yet built |
 | `EndpointPairing.lean` | `e(Fphase(Y)) = e(phaseM(Y)) = e(−nN/Y)` at integer `Y`; paired first-order endpoint terms sum to `Φ/(2πi)(π cot πx − 1/x)` | not yet built |
+| `RowBand.lean` | `e(Fphase)` smooth on `(0,∞)`; trapezoid from smoothness; **`row_band`**: saddle near `Y` — Lemma A on `[m,p]` + trapezoid on `[p, p+nη]`, error `∫‖h_J‖ + nη³C/8` | not yet built |
 | `CorrWindow.lean` | `Corr = Σ_{|N−m|<L} d_{Y,X}(m) E(N−m)` and `#window ≤ 2L + 1` | proved |
 | `Ledger.lean` | `ThreeTenLedger`: one error field per open analytic source, each `≤ 1/N`; budget `13/N < 1/4` (N ≥ 64) and rounding to `a(n)` | proved from the fields |
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
