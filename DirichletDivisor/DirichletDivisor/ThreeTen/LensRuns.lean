@@ -309,9 +309,12 @@ theorem decomposition (n : ℕ) (hn : Lg.N0 ≤ (n : ℝ) + 1) :
       (Paired.nodeWeightSum (lensWeight n) n)
       (R.run_eq_nodeWeightSum n hn)
   rw [hhalf] at hmid
-  unfold rootPiece roots lensRootPiece lensRootList
-  rw [List.map_append, List.sum_append, hmap, hmap]
-  unfold lensHalfDirect
+  -- put hmap's node list in the same `genTopRootsUpTo` form as the unfolded goal
+  unfold lensTopData at hmap
+  rw [hmid]
+  unfold rootPiece roots lensRootPiece lensRootList lensHalfDirect lensTopData
+  -- one rewrite handles both identical copies of the node-sum
+  rw [List.map_append, List.sum_append, hmap]
   ring
 
 /-- I1 from the recursion: midTerm = lowValue + cutValue. -/
