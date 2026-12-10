@@ -263,3 +263,153 @@ these are frequency pairs `(n, k)` with `1 ≤ k/n ≤ Q` and `nk > P` — **out
 
 Until (R2)'s cost is settled, `hMid`/`hlow` are not just unformalized — the 3/10 claim for the
 lens is unproven at the mathematical level.  `hS` work (the `S`-side B-process) is unaffected.
+
+
+## 10. Conditional block-cost audit for the widened dual region (2026-12-09)
+
+This section prices the *hypothesized* R2 dual region. It does **not** prove the exact
+cut-node-to-frequency identity. Interpret the additional lens contribution, after sorting
+the factors, as the balanced sector
+\[
+P<nk\le M,\qquad 1\le a/b\le Q
+\]
+with \(a=\min(n,k)\), \(b=\max(n,k)\), up to the harmless orientation/symmetry factor.
+The old B-process already handles the complementary unbalanced sector \(b\ge Qa\).
+The new sector contains \(a\asymp b\asymp\sqrt X\) on every product shell
+\(X\le ab<2X\); that is the worst curvature range.
+
+Write a contiguous block as \(b=B+j\), \(0\le j<K\), and use normalized
+\(t=j/K\). On a balanced block, \(B\gg\sqrt X\), \(aB\asymp X\), and the phase
+\[
+\phi(t)=2\sqrt{Na(B+Kt)}
+\]
+has Taylor coefficients satisfying
+\[
+A_\nu(X,K)\ll \sqrt{NX}\left(\frac K{\sqrt X}\right)^\nu
+=\sqrt N\,X^{(1-\nu)/2}K^\nu.
+\]
+The number of blocks on one product shell is \(\widetilde O(X/K)\); the
+polylogarithm includes the dyadic slope bands and block-edge work.
+
+### 10.1 The old cubic table does not survive the wider sector
+
+For a cubic phase table the key count is
+\[
+\widetilde O\bigl(K^3(1+A_3)\bigr),\qquad
+A_3\ll\sqrt N\,K^3/X.
+\]
+But the omitted quartic coefficient is
+\[
+A_4\ll\sqrt N\,K^4/X^{3/2}.
+\]
+At the old choice \(K=X^{1/4}\), this is \(\sqrt{N/X}\), which is large
+throughout the relevant range. Enforcing \(A_4\ll1\) gives
+\[
+K\ll N^{-1/8}X^{3/8}.
+\]
+At the old top shell \(M=N^{2/5+o(1)}\), this permits only
+\(K=N^{1/40+o(1)}\), so the block count is
+\[
+\widetilde O(X/K)=N^{3/8+o(1)}.
+\]
+The cubic table itself is only \(N^{1/4+o(1)}\) there. Thus the old
+\(N^{3/10}\) estimate in §4 cannot simply be reused after widening the cone.
+
+### 10.2 A quartic phase table gives a conditional \(39/110\) cost at the old cutoff
+
+Retain the phase through degree four. The four-coordinate Li table has size
+\[
+\widetilde O\bigl(K^6(1+A_4)\bigr),\qquad
+A_4\ll\sqrt N\,K^4X^{-3/2},
+\]
+because the first three phase coordinates have at most \(K,K^2,K^3\)
+choices, respectively, and the integer part of the quartic coefficient has
+\(O(1+A_4)\) choices. The fifth-order residual is
+\[
+A_5\ll\sqrt N\,K^5X^{-2}.
+\]
+Choose
+\[
+K\asymp N^{-1/22}X^{5/22}.
+\]
+Then
+\[
+X/K\asymp K^6A_4
+\asymp N^{1/22}X^{17/22},
+\qquad
+A_5\ll N^{3/11}X^{-19/22}.
+\]
+The residual is bounded once \(X\ge N^{6/19}\). The lower shells
+\(P<X<N^{6/19}\) can be enumerated directly at
+\(N^{6/19+o(1)}\) cost. Since \(P=N^{4/15}\) lies below this threshold,
+this does not affect the top-shell exponent.
+
+At the original smoothing cutoff \(M=N^{2/5+o(1)}\), the balanced-sector
+cost is therefore
+\[
+\widetilde O\left(N^{1/22}M^{17/22}\right)
+=N^{39/110+o(1)}.
+\]
+This is a cost for the stated Li-style table construction, not a lower bound
+against other algorithms. It is larger than \(3/10\), but smaller than \(1/3\).
+
+### 10.3 Rebalancing the full-\(M\) construction gives \(9/28\)
+
+If the widened dual really must run to the full smoothing cutoff, set
+\[
+L=N^{9/28},\qquad M=N/L^2=N^{5/14+o(1)}.
+\]
+Keep \(P=Q=N^{4/15}\) and \(Y=N^{11/30}\). The quartic-table top-shell cost is
+\[
+N^{1/22}M^{17/22}
+=N^{1/22+85/308+o(1)}
+=N^{9/28+o(1)}.
+\]
+The low-forest charge remains \(N^{3/10+o(1)}\). The old unbalanced
+B-process cone has cost bounded by the two terms
+\[
+M^{3/4}=N^{15/56+o(1)},\qquad
+N^{1/2}Q^{-3/2}M^{1/2}=N^{39/140+o(1)},
+\]
+both below \(N^{9/28}\). The correction costs \(L N^{o(1)}=N^{9/28+o(1)}\).
+Thus, **conditional on the exact R2 identity and on the existing \(hS\)
+endpoint/remainder estimates surviving this parameter change**, the full-\(M\)
+architecture closes at \(N^{9/28+o(1)}\), not \(N^{3/10+o(1)}\).
+
+### 10.4 A possible improvement depends on a genuine lens product cap
+
+The observed branching-node maximum suggests that the *lens-only* high part may
+stop at \(M_{\rm lens}=N^{1/3+o(1)}\), even though the S-side smoothed dual
+continues to \(M=N^{2/5+o(1)}\). This is only a numerical/geometric heuristic
+at present: the maximum over sampled branching nodes is not a proof that every
+high cut contribution, including terminal cut nodes and all descendants, is
+represented below this product.
+
+If a theorem establishes that cap, the balanced contribution up to
+\(N^{1/3+o(1)}\) can be priced at \(N^{10/33+o(1)}\). One way to cover the
+whole interval \(P\le X\le N^{1/3}\) is:
+- degree-five tables for \(P\le X\le N^{6/19}\), with
+  \(K=N^{-1/32}X^{3/16}\), table
+  \(K^{10}(1+A_5)\), \(A_5\ll\sqrt N K^5X^{-2}\), and residual
+  \(A_6\ll\sqrt N K^6X^{-5/2}\);
+- degree-four tables for \(N^{6/19}\le X\le N^{1/3}\), as in §10.2.
+
+For the degree-five range, \(A_6\le1\) follows from \(X\ge N^{5/22}\),
+and \(P=N^{4/15}>N^{5/22}\). Its worst table/block exponent at
+\(X=N^{6/19}\) is \(175/608<10/33\). The degree-four range increases
+to \(N^{10/33+o(1)}\) at \(X=N^{1/3}\). With \(L=N^{3/10}\) and
+\(P=Q=N^{4/15}\), the correction, S-side B-process, and low forest are
+all at most \(N^{3/10+o(1)}\); the lens table would then dominate at
+\[
+N^{10/33+o(1)},\qquad 10/33-3/10=1/330.
+\]
+This is tantalizingly close to \(3/10\), but it is still a fixed exponent
+loss, not an \(o(1)\) loss.
+
+**Status.** The widened-sector *cost* now has conditional Li-table estimates:
+\(N^{39/110+o(1)}\) at the original full cutoff, or \(N^{9/28+o(1)}\)
+after rebalancing; \(N^{10/33+o(1)}\) is available only if a separate
+lens-only \(N^{1/3+o(1)}\) product cap is proved. None of these estimates
+supplies the missing exact identity from the lens cut residual to the dual
+frequency sum. That identity remains the first theorem to attack. No Lean
+formalization should start until it is established.
