@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import DirichletDivisor.ThreeTen.Exponents
 
 set_option linter.style.whitespace false
 
@@ -62,24 +63,31 @@ theorem li_max_ge (lam θ : ℝ) (hcorr : lam ≤ θ) (hli : eLi lam ≤ θ) : 9
 
 /-! ## What `3/10` requires of the balanced evaluator -/
 
-/-- **`3/10` iff the balanced evaluator handles `M = N^{2/5}` in `N^{3/10}`.**
-If all five exponents are `≤ 3/10`, then `(λ, y) = (3/10, 11/30)` and `β + (2/5)γ ≤ 3/10`;
-conversely `β + (2/5)γ ≤ 3/10` makes the balanced term `≤ 3/10` at that point. -/
+/-- The complete five-exponent criterion for reaching 3/10.
+Necessity uses balance_unique; sufficiency uses the four equalities in Exponents.balance. -/
 theorem threeTen_iff (β γ : ℝ) :
-    (∀ lam y : ℝ, lam ≤ 3 / 10 → 2 / 3 - y ≤ 3 / 10 → 3 / 4 * (1 - 2 * lam) ≤ 3 / 10 →
-        3 * y - lam - 1 / 2 ≤ 3 / 10 → eBal β γ lam ≤ 3 / 10 →
+    (∀ lam y : ℝ, eCorr lam y ≤ 3 / 10 → eLow lam y ≤ 3 / 10 →
+        eBase lam y ≤ 3 / 10 → eCubic lam y ≤ 3 / 10 →
+        eBal β γ lam ≤ 3 / 10 →
         lam = 3 / 10 ∧ y = 11 / 30 ∧ β + 2 / 5 * γ ≤ 3 / 10) ∧
-    (β + 2 / 5 * γ ≤ 3 / 10 → eBal β γ (3 / 10) ≤ 3 / 10) := by
+    (β + 2 / 5 * γ ≤ 3 / 10 →
+        eCorr (3 / 10) (11 / 30) ≤ 3 / 10 ∧
+        eLow (3 / 10) (11 / 30) ≤ 3 / 10 ∧
+        eBase (3 / 10) (11 / 30) ≤ 3 / 10 ∧
+        eCubic (3 / 10) (11 / 30) ≤ 3 / 10 ∧
+        eBal β γ (3 / 10) ≤ 3 / 10) := by
   have e : eBal β γ (3 / 10) = β + 2 / 5 * γ := by
     unfold eBal
     ring
   refine ⟨fun lam y h1 h2 h3 h4 h5 => ?_, fun h => ?_⟩
-  · have hl : lam = 3 / 10 := by linarith
+  · obtain ⟨hl, hy⟩ := balance_unique lam y h1 h2 h3 h4
     subst hl
-    refine ⟨rfl, by linarith, ?_⟩
+    refine ⟨rfl, hy, ?_⟩
     rw [e] at h5
     exact h5
-  · rw [e]
+  · obtain ⟨b1, b2, b3, b4⟩ := balance
+    refine ⟨b1.le, b2.le, b3.le, b4.le, ?_⟩
+    rw [e]
     exact h
 
 /-- **Li misses.**  At `M = N^{2/5}` Li's balanced cost has exponent `39/110 > 3/10`. -/
