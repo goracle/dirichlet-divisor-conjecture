@@ -58,8 +58,12 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 The original `Conditional.lean` / `ThreeTenData` remains the earlier conditional
 specification. Its `hMid` and `hlow` fields are independent and therefore do not
 charge the computation producing `cMid`. The new `Arch.lean` is the evaluator-aware
-specification intended to replace that interface: it defines the midpoint approximation
-from the low-forest and balanced evaluator outputs and charges both evaluators.
+specification intended to replace that interface. Its Mid-free `ThreeTenBaseLedger`
+means an instantiation supplies no dummy `hMid`. The midpoint approximation is
+defined from the low-forest and balanced evaluator outputs. The S-side evaluator
+is decomposed into bulk, endpoint, and elementary outputs whose sum is `cS`;
+the correction evaluator output is tied to `cCorr`. Each corresponding cost is
+carried by the evaluator structure that produces that output.
 
 The new architecture does **not** claim the remaining research identities are proved.
 `LensSplit.exact_split` (I1) and `BalancedTransfer.accuracy` (I2) are explicit open
