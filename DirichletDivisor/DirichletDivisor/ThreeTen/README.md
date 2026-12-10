@@ -12,7 +12,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `Exponents.lean` | §6 balance: four cost exponents meet at `3/10` at `(λ,y) = (3/10, 11/30)`, uniquely; `max ≥ 3/10` always; `4/15` unreachable by tuning; side margins | proved |
 | `BalancedExponents.lean` | fifth exponent: balanced dual region `N^β M^γ`. With Li's `N^{1/22}M^{17/22}` the optimum is `9/28`; `3/10` iff `β + (2/5)γ ≤ 3/10`; needed saving over Li `δ ≥ 3/55`; free degree-`d` blocks force `(d+3)/(4d+6)` (so `d ≥ 6`); full-key tables force `6/19` (cost-model statements, not lower bounds against arbitrary algorithms) | green |
 | `Arch.lean` | evaluator-aware lens split: `cMid` is derived from low and balanced evaluator outputs; combined accuracy proves the replacement `hMid`; each evaluator carries its own `CostBound`; parameterized maximum-exponent cost theorem; explicit Li `9/28` and research `3/10` configurations | green |
-| `LensRuns.lean` | I1 finite-sum decomposition is now derived from `genHalf_decomp_upTo`, `cumSum_eq_half_add_half_sub_square`, and the exact hyperbola split; `LensRoots` fixes the mirrored top-loop root list and direct root piece. The only open field is the per-root equality `weightedRun = nodeWeightSum`, i.e. the Sladkey survival certificate | unbuilt |
+| `LensRuns.lean` | I1 finite-sum decomposition is now derived from `genHalf_decomp_upTo`, `cumSum_eq_half_add_half_sub_square`, and the exact hyperbola split; `LensRoots` fixes the mirrored top-loop root list and direct root piece. The only open field is the per-root equality `weightedRun = nodeWeightSum`, i.e. the Sladkey survival certificate | green |
 | `Cone.lean` | §4 restricted cone: `a²Q ≤ 2X`, `QX ≤ B²`; cubic key range (4.3); curvature (4.13); `α₃²`, `α₄²`; `N/(XQ⁴) ≤ N^{-1/3}` at `Q = N^{4/15}` | proved |
 | `SmoothDefect.lean` | §2 for any compact mean-zero probability `ψ`: defect `E` vanishes off `(-L,L)`, `0 ≤ E ≤ L`; exact correction identity (2.2) (generic and over divisor pairs), sign `smoothed − sharp ≥ 0` | proved |
 | `Hyperbola.lean` | **exact decomposition** `R(N) = 2(S − Corr) − Box + Mid`: `R` as a ramp sum over pairs, hyperbola split at column `Y`, closed-form `Box`, bridge to `SmoothDefect` | proved |
@@ -106,13 +106,24 @@ For the new Arch.lean path, the remaining obligations are:
    The uncut-recursion alternative is not assigned a 3/10 cost bound here.
 
 The cost theorem in Arch.lean is conditional on these fields. Its exponent
-arithmetic is proved separately; it is not a proof that the evaluator assumptions
-are satisfiable.
+arithmetic is proved separately.
+
+**Caveat: the cost fields are currently vacuous.** `CostBound a f` only says the
+real function `f` is `O(N^a log^k N)`; nothing ties `f` to the work of computing
+the evaluator's `output`. Taking `cost := fun _ => 0` satisfies every `CostBound`.
+Likewise `output` may be the (noncomputable) target itself with `error := 0`, and
+`BalancedTransfer.endpointTerm` is free. So once `hS`, `hCorr` and the I1
+certificate are proved, an `ArchData (3/10) (11/30) β γ` is constructible
+without any fast balanced algorithm. `correct_and_fast` therefore certifies the
+*formula*, not the *speed*. To make the speed half meaningful, each evaluator's
+output must be defined as a sum over an explicit finite set of primitive calls,
+with `cost` defined as (number of calls) × (assumed per-call cost), the call count
+proved from `Finset.card`, and the per-call cost an explicitly named primitive
+hypothesis (e.g. degree-6 block evaluation in `N^{o(1)}`).
 
 
 ## Next steps
 
-1. Compile LensRuns.lean (Arch.lean and BalancedExponents.lean are green).
 2. Prove LensRoots.decomposition: a lens version of the top-level region decomposition
    (columns a > Y) plus weightedRun_eq_regionSpec_of_certificate at each root.
 3. Specify the balanced frequency index set, including boundary conventions,
