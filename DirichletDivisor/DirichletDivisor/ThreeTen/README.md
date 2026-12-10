@@ -71,28 +71,45 @@ the repository's pinned Lean toolchain.
 
 ## What is still assumed
 
-Classical (allowed): `hfactor` — factoring in `N^{o(1)}` expected time.
+Classical (allowed): factoring in N^{o(1)} expected time.
 
-Open, as fields of `ThreeTenLedger` (correctness):
-1. `hS` — B-process transformation of `Osc` (finite interval `1 ≤ a ≤ Y`, the `a = Y`
-   Fresnel endpoint with certified remainder, dual tail, block/Chebyshev approximation),
-   plus evaluation of `H_Y` and `m₂`; each source `≤ 1/N`.
-2. `hCorr` — quadrature of the `≤ 2L + 1` defect values.
-3. `hMid` — the `m ≤ P` low Farey forest tiles the lens `a, b > Y` exactly
-   (`3-10_low_forest_real_recursion.md` §5).
+The older ThreeTenLedger / ThreeTenData path remains available, but is not the
+evaluator-aware specification. In particular, its hMid and hlow fields are
+independent. Do not discharge the old hMid by claiming that the m ≤ P forest
+tiles the entire lens: the exact counterexample in
+notes/3-10_lens_partition.md §8 disproves that claim.
 
-Open, as fields of `ThreeTenData` (cost): `hhigh` (block evaluator's work is
-`Pf · Σ shellCost`), `hlow` (forest certificates of `lowSide_charge_at_balance`), `hend`,
-`helem`, `hcorr` (now justified in shape by `card_window_le`).
+For the new Arch.lean path, the remaining obligations are:
+
+1. hS — the B-process transformation of Osc, including finite-interval
+   stationary and non-stationary remainders, endpoint accounting, dual tail,
+   and block evaluation.
+2. hCorr — quadrature of the O(L) defect values.
+3. I1, LensSplit.exact_split — prove that the pruned low forest plus the
+   uncut subtrees rooted at its cut nodes equals midTerm exactly.
+4. I2, BalancedTransfer.accuracy — identify the cut-subtree contribution
+   with the balanced dual target, with explicit endpoint and error terms.
+5. I3 — instantiate the disjoint dual index partition with the actual S-side
+   B-process cone and the balanced region. DualIndexPartition.fullValue_eq
+   proves the abstract finite-set partition; the link to the concrete hS
+   summation is still open.
+6. Evaluator costs — prove the low, balanced, unbalanced, endpoint, and
+   elementary CostBound fields for the same outputs used in correctness.
+   The uncut-recursion alternative is not assigned a 3/10 cost bound here.
+
+The cost theorem in Arch.lean is conditional on these fields. Its exponent
+arithmetic is proved separately; it is not a proof that the evaluator assumptions
+are satisfiable.
+
 
 ## Next steps
 
-* Box spline `ψ_L` (law of `h(U₁+…+U_r)`) as an instance of `CompactMeanZero`, with
-  `m₂ = r h²/12`.
-* For symmetric `ψ`: `∫ cos(2πn(N+t)/a) dψ = cos(2πnN/a) ψ̂(n/a)`; box spline `ψ̂ = sinc^r`.
-* Finite-interval B-process (Poisson in `a`) on the reciprocal sum, with the `a = Y` Fresnel
-  term — the heart of `hS`.  **Needs `K ≥ 5` stationary-phase orders** to reach the ledger's
-  absolute `1/N` (gain `N^{-19/60}` per order): see `notes/3-10_stationary_phase_order.md`.
-  Next paper item: the `K`-th order incomplete stationary-phase lemma with explicit remainder.
-* Tie `ThreeTenData` cost fields to the ledger's `L, Y` (e.g. `L n ≤ N^{3/10}`).
-* `hMid`: relate the lens to the `Paired/` truncated-run cells.
+1. Compile the new Arch.lean and the corrected BalancedExponents.lean with
+   the repository's pinned Lean toolchain; do not mark them green before that.
+2. Prove I1 using the weighted Sladkey recursion, with the cutoff nodes and
+   their uncut subtrees represented explicitly.
+3. Specify the balanced frequency index set, including boundary conventions,
+   and prove I2 and the identification required by I3 before charging it.
+4. Attach the hS B-process implementation to the unbalanced frequency set.
+5. Discharge the evaluator-specific cost and error budgets. Keep the Li
+   configuration (9/28) separate from the research configuration (3/10).
