@@ -114,3 +114,30 @@ with block size set by curvature, and that is exactly where the `1/3 → 9/28` e
 from.  To go further, the shuffle would need to be valid over longer stretches than a Taylor
 block — a non-local rearrangement adapted to `√m` — together with a fast way to sum `d_Q` over
 the resulting sets.
+
+## §E. What breaks across Taylor blocks (why a shuffle can't be reused)
+
+Block of K consecutive m near m₀: phase 2√(Nm) ≈ θ₀ + α(m−m₀) + β(m−m₀)²,
+α = √(N/m₀), β = −¼√N m₀^{-3/2}. Block length is capped by |β|K² ≲ 1.
+
+* **Drift between blocks.** From one block to the next, α (mod 1) shifts by ≈ 2βK ~ 1/K.
+* **Precision a shuffle needs.** The phase-sorted order of {jα}, j < K, is fixed by α only
+  to precision ~1/K² (three-gap / Farey structure: the order changes whenever α passes a
+  fraction a/q with q < K).
+* **Numerics** (K = 400, 30 random α, fraction of adjacent pairs keeping their order after α → α+d):
+
+  | K²·d | 0.1 | 1 | 10 | 400 (= d·K: 1) | 4000 |
+  |---|---|---|---|---|---|
+  | order kept | 0.993 | 0.917 | 0.611 | 0.433 | 0.439 |
+
+  Random ≈ 0.5. So a drift of 1/K (one block step) scrambles the order completely.
+* **Interpretation.** Each block needs its own shuffle; equivalently the best rational
+  approximant of the slope moves to the next convex-hull vertex. With Ω(N^{1/3}) hull
+  vertices this is exactly the N^{1/3} barrier.
+* **Only escape = Li's mechanism.** Reuse needs blocks whose α agree mod 1 to ~1/K²
+  (and β, γ… to their own precisions). Distant blocks can share that; neighbours can't.
+  Keying tables on Taylor coefficients mod K^{-j} is precisely Darren Li's table.
+* **Coefficient.** d_Q(m) is arithmetic in m, not in the shuffled index, so a reorder also
+  destroys any multiplicative structure the weight had.
+
+Verdict: the shuffle idea collapses to (Li's table) ∘ (hull walk); no new saving.
