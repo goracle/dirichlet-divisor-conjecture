@@ -109,7 +109,7 @@ t_-=\max(m,x_0/2),\qquad t_+=\min(Y,2x_0).
 \]
 The central interval \([t_-,t_+]\) maps into \(|v|\leq1/\sqrt2\) and contains the saddle. Apply (2.1) to this central interval. Apply J-fold Lemma A in the original t-variable to the left and right tails, when present. The incomplete Fresnel factor on the central interval retains the \(a=Y\) transition exactly, even when Y is arbitrarily close to \(x_0\); no narrow boundary band is needed for that transition.
 
-The central formula has endpoint q_j-terms at \(t_-,t_+\). When one of these is an artificial split point \(x_0/2\) or \(2x_0\), keep it explicitly and combine it with the corresponding outer Lemma A endpoint term. Do not silently discard it. Since \(|F'|=3k\) at either split point, these are regular explicit row contributions. The lower true endpoint \(m=1\) remains covered by the left-tail damping/endpoint analysis.
+The central formula has endpoint q_j-terms at \(t_-,t_+\). When one of these is an artificial split point \(x_0/2\) or \(2x_0\), keep it explicitly and combine it with the corresponding outer Lemma A endpoint term. Do not silently discard it. Since \(|F'|=3k\) at \(x_0/2\) and \(3k/4\) at \(2x_0\), these are regular explicit row contributions. The lower true endpoint \(m=1\) remains covered by the left-tail damping/endpoint analysis.
 
 For the central interval \(|v|\leq1/\sqrt2\), the true transformed amplitude has the scale
 \[
@@ -126,7 +126,7 @@ Unlike the compact-window estimate, there is no factor \(\delta^{-2K}\).
 
 The interval \([m,Y]\) can be split at the fixed relative points \(x_0/2\) and \(2x_0\). On the two outer pieces, when present,
 \[
-|F_{\rm phase}'(t)|=|c/t^2-k|\geq 3k.
+|F_{\rm phase}'(t)|=|c/t^2-k|\geq 3k/4.
 \]
 There the fifth-order Lemma A estimate from WP-B3 applies with denominator \(k^5\). The internal split-point boundary corrections must be retained and matched with the q_j terms from (2.1); they are explicit terms, not discarded errors. This gives a possible decomposition into one incomplete-chirp central piece and two uniformly non-stationary outer pieces, with no narrow cutoff.
 
