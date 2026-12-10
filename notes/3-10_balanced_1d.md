@@ -61,3 +61,27 @@ the phase is linear (so rays are characters `e(gθ_{ab})`) *and* that `θ_{ab} =
 slowly across nearby Farey directions — a 2-D table over `(a,b)` in which the ray sums are
 looked up rather than computed.  That is Li's construction again, specialized to rays; whether
 the ray-linearity lets the table be smaller than Li's is the one sharp question left.
+
+## C. Grouping by product *and* character (follow-up)
+
+Idea: group terms by a key that absorbs part of the summand, so each group is summed once.
+
+* **Product already fixes the character.**  The character is `e(2√(Nm))`, a function of `m`
+  alone, so the key "(product, character)" is just "product": that is the 1-D sum, `≍ M` keys.
+  On rays, `(g²m₀)` gives `e(g·2√(Nm₀))`: keying by `m₀` absorbs `g` but leaves `≍ (6/π²)M`
+  keys (§A).
+* **Keying by the character *value* (bins of `{2√(Nm)}`).**  A bin
+  `{m : 2√(Nm) ∈ ℓ + [α, α+δ]}` is `{m : 4Nm ∈ [(ℓ+α)², (ℓ+α+δ)²]}` — lattice points near
+  `4Nm = ℓ²`, `ℓ ≤ 2√(NM) = N^{0.7}`: the primal problem (involution once more).  Consecutive
+  `m` have phase jumps `√(N/m) ≫ 1`, so the character is aliased in `m` and bins are not
+  intervals.  Precision is also fatal for plain binning: total absolute dual mass is
+  `≍ N^{3/4}P^{-1/4} = N^{0.68}`, so a phase error `δ` costs `δN^{0.68}`, forcing `δ ≤ N^{-1.68}`;
+  only Taylor moments within a bin are viable.
+* **This is exactly Li's mechanism.**  Li's table groups blocks by the residues of their phase
+  polynomial's coefficients `q_j mod K^j` — i.e. by the character the block induces — and sums
+  each group once via table moments.  "Group by character" is the right idea; Li already
+  implements it in the 2-D `(a,b)` block coordinates.  The only open variant is the ray version:
+  key rays by `(m₀ mod …, θ_{m₀} mod 1)` with a 1-parameter character `e(gθ)` instead of a
+  degree-4 polynomial.  The obstacle there is that across neighbouring rays `θ` varies by
+  `≍ √(N/m₀)·(relative step) ≫ 1`, so nearby rays do not share characters unless one Taylor-
+  expands `2√(Nab)` in a 2-D `(a,b)` block — which returns to Li's polynomial keys.
