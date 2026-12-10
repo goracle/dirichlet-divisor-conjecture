@@ -127,9 +127,14 @@ explicitly in `n, k, N, h, r`.  Strategy:
 2. `G = (w ∘ X)·X'`, `X(v) = x₀ r(v)²`: Faà di Bruno with `|X^{(i)}| ≤ x₀ C_i` on `|v| ≤ V`
    (`FhatDerivs.lean` has the analogous bounds for `f̂`); `w = χ·ampR` with
    `|χ^{(i)}| ≤ C_i (x₀δ)^{-i}` and `|ampR^{(i)}| ≤ C_{r,i} t^{1-i}`.
-3. Result: `M_K(G) ≲_K x₀ · (stuff)^{2K}`; combined with `(4πλ)^{-K}`, `λ = √(nNk)`, the gain per
-   order is the `N^{-19/60}` of `3-10_stationary_phase_order.md`.
-Lean shape: a `Polylog`-style bound lemma per factor, then an inductive bound on `chainMaj`.
+3. The actual transformed amplitude includes the Jacobian `X'`: `G=(χ·ampR)∘X · X'`. With `Δ=x₀δ`, the natural bound is
+   `∫|G^(j)| ≲_j x₀² δ (r + δ⁻¹)^j`, hence
+   `M_K(G) ≲_K x₀² δ (r + δ⁻¹)^{2K}`.
+   Combined with `(4πλ)^{-K}`, this gives `Ewin ≲ x₀²δ(λδ²)^{-K}` when `δ⁻¹≫r`.
+   The current `Δ ≍ polylog/√κ` choice has `λδ² ≍ polylog²`, so the cutoff derivatives cancel the polynomial stationary-phase gain; fixed `K=5` does not establish the `1/N` window budget.
+Lean shape: prove the chainMaj-to-L1 combination first, then derivative bounds for a genuinely scaled cutoff and amplitude. The window-width/boundary-band tradeoff or an incomplete-Fresnel remainder must be repaired before assigning `eBproc`.
+
+Companion audit: `notes/3-10_wp_b4_audit.md` derives the (x₀²δ) scale and the cutoff-loss obstruction. It also records the widened-band and incomplete-Fresnel alternatives; neither has yet been shown to meet the certified `eEnd` cost.
 
 ### WP-B5 — Parameter choice per row and the boundary band (medium)
 Target: a row classifier: given `(n, k)` with `x₀ = √(nN/k)`:
