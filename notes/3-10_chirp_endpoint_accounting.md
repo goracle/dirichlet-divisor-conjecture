@@ -206,7 +206,7 @@ For the remaining orders:
 * j=2 is only \(N^{-9/10+o(1)}\), still above the \(1/N\) budget, so q_2 must also be evaluated;
 * j=3 is \(N^{-23/15+o(1)}\), so q_3 can be absorbed into the error.
 
-Therefore the upper-endpoint evaluator needs q_0,q_1,q_2 exactly (together with the incomplete Fresnel main term); q_3 and the K=4 remainder are below \(1/N\). For q_0,q_1,q_2, the ordinary Lemma A pieces B_0,B_1,B_2 pair with the F_m half by cotangent sums and their derivatives, while the central corrections are exactly R_0,R_1,R_2 from (3.5). Their combined expressions are smooth through v_Y=0 and depend on the saddle derivatives G(0), G''(0), G⁽⁴⁾(0).
+The K=4 recurrence has a q_3 endpoint term, but its total is \(O(r^7N^{-23/15})\). The corresponding main coefficient \(s^3f_3(0)\Phi_\lambda(v_1,v_Y)\) is also negligible: using \(|f_3(0)|\ll x_0^2r^6\) and the uniform Fresnel bound \(|\Phi_\lambda(a,b)|\ll\lambda^{-1/2}\), its total is \(O(r^6N^{-73/60})\). Thus the evaluator only needs \(f_0(0),f_1(0),f_2(0)\) and q_0,q_1,q_2 exactly; q_3 and the K=4 integral remainder are below \(1/N\). For q_0,q_1,q_2, the ordinary Lemma A pieces B_0,B_1,B_2 pair with the F_m half by cotangent sums and their derivatives, while the central corrections are exactly R_0,R_1,R_2 from (3.5). Their combined expressions are smooth through v_Y=0 and depend on the saddle derivatives G(0), G''(0), G⁽⁴⁾(0).
 
 At the lower endpoint T=1, do not estimate the Fresnel tail and q_j terms separately. There is an exact interpretation: write \(\Phi_\lambda(-\infty,v_1)=\int_{-\infty}^{v_1}E_\lambda(v)\,dv\). The lower-endpoint package in the finite-interval expansion is
 \[
