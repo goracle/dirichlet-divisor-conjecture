@@ -199,8 +199,10 @@ prefix-closed partition lemma: every lattice pair in the lens lies in exactly on
 This is a combinatorics-of-Farey-trees statement; it should be stated and proved in the Sladkey
 files' language.  **See `notes/3-10_lens_partition.md`: numerically, the lens tree pruned at
 `m ≤ P` DOES have cut nodes with nonzero total (13 → 940 for N = 10⁹ → 10¹²), so the naive
-reading `cMid = pruned forest, eMid = 0` is false; the lens cut nodes need a separate
-evaluation (and cost bound) or a dual-side identity.**
+reading `cMid = pruned forest, eMid = 0` is false.  But every lens cut node is a LEAF (all
+branching nodes have `m ≤ P`), so the uncut lens recursion computes `Mid` exactly at
+`N^{3/10+o(1)}` cost (leaves = branches + roots).  Lean target (R1′): `lens_branch_small` —
+a lens node with smaller product `> P` cannot branch — plus a leaf-work bound; `eMid = 0`.**
 
 ---
 
