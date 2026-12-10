@@ -49,7 +49,7 @@ theorem row_box {h : ℝ} (hh : 0 < h) (rr : ℕ) (N : ℝ) (hN : 0 < N) {n k : 
     (hpr : p ≤ r) (hrY : r ≤ Y)
     (hpx : p < Real.sqrt (n * N / k)) (hxr : Real.sqrt (n * N / k) < r)
     (hχs : ContDiff ℝ ⊤ χ) (hχ1 : ∀ x ∈ Set.Icc p r, χ x = 1)
-    (hχ0 : ∀ x, x ≤ m ∨ (Y : ℝ) ≤ x → χ x = 0) (K J : ℕ) :
+    (hχ0 : ∀ x : ℝ, x ≤ m ∨ (Y : ℝ) ≤ x → χ x = 0) (K J : ℕ) :
     let φ : ℝ → ℂ := fun t => (ampR h rr n t : ℂ)
     let c : ℝ := n * N
     let ν : ℝ := k

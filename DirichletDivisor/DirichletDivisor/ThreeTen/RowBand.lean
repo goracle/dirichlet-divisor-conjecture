@@ -78,9 +78,10 @@ theorem row_band (c ν : ℝ) (hc : 0 < c) (hν : 0 < ν) (φ : ℝ → ℂ) (m 
     linarith
   have hp0 : 0 < p := lt_of_lt_of_le hm hmp
   have i1 : IntervalIntegrable (fun x => φ x * eF (Fphase c ν) x) volume m p :=
-    (hgs.continuousOn.mono (fun x hx => lt_of_lt_of_le hm hx.1)).intervalIntegrable_of_Icc hmp
+    (hgs.continuousOn.mono (fun x (hx : x ∈ Set.Icc m p) => lt_of_lt_of_le hm hx.1)).intervalIntegrable_of_Icc hmp
   have i2 : IntervalIntegrable (fun x => φ x * eF (Fphase c ν) x) volume p (p + n * η) :=
-    (hgs.continuousOn.mono (fun x hx => lt_of_lt_of_le hp0 hx.1)).intervalIntegrable_of_Icc hpn
+    (hgs.continuousOn.mono
+      (fun x (hx : x ∈ Set.Icc p (p + n * η)) => lt_of_lt_of_le hp0 hx.1)).intervalIntegrable_of_Icc hpn
   have hsplit : (∫ x in m..p + n * η, φ x * eF (Fphase c ν) x)
       = (∫ x in m..p, φ x * eF (Fphase c ν) x) + ∫ x in p..p + n * η, φ x * eF (Fphase c ν) x :=
     (intervalIntegral.integral_add_adjacent_intervals i1 i2).symm
