@@ -88,7 +88,8 @@ private theorem R_succ_eq_cumSum (n : ℕ) :
           intro k hk
           have hkn : k ≤ n := (Finset.mem_Icc.mp hk).2
           rw [Nat.cast_sub (by omega : k ≤ n + 1)]
-          ring_nf
+          push_cast
+          ring
   have hpair :=
     sum_d_mul_eq_sum_pairs n (fun k : ℕ => (n : ℝ) + 1 - (k : ℝ))
   calc
