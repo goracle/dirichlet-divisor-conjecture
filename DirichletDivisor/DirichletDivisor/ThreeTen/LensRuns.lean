@@ -55,7 +55,7 @@ noncomputable def lensHalfDirect (Lg : ThreeTenBaseLedger) (n : ℕ) : ℝ :=
     (lensTopData Lg n).1
 
 /-- The two mirrored copies of the emitted top-loop root list. -/
-def lensRootList (Lg : ThreeTenBaseLedger) (n : ℕ) : List Node :=
+noncomputable def lensRootList (Lg : ThreeTenBaseLedger) (n : ℕ) : List Node :=
   (lensTopData Lg n).2 ++ (lensTopData Lg n).2
 
 /--
@@ -88,17 +88,17 @@ private theorem R_succ_eq_cumSum (n : ℕ) :
           intro k hk
           have hkn : k ≤ n := (Finset.mem_Icc.mp hk).2
           rw [Nat.cast_sub (by omega : k ≤ n + 1)]
-          ring
+          ring_nf
   have hpair :=
     sum_d_mul_eq_sum_pairs n (fun k : ℕ => (n : ℝ) + 1 - (k : ℝ))
   calc
     R ((n : ℝ) + 1) =
         ∑ k ∈ Finset.Icc 1 n,
           (d k : ℝ) * ((n : ℝ) + 1 - (k : ℝ)) := hRsum
-    _ = ∑ p ∈
-          (Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter
-            (fun p => p.1 * p.2 ≤ n),
-          (n : ℝ) + 1 - (p.1 * p.2 : ℕ) := hpair
+    _ = Finset.sum
+          ((Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter
+            (fun q : ℕ × ℕ => q.1 * q.2 ≤ n))
+          (fun p : ℕ × ℕ => (n : ℝ) + 1 - (p.1 * p.2 : ℕ)) := hpair
     _ = Paired.cumSum (fun k : ℕ => lensWeight n (k : ℤ)) n := by
           unfold Paired.cumSum Paired.cumSet
           apply Finset.sum_congr rfl
@@ -122,8 +122,13 @@ private theorem partialRieszBox_square_eq_genSquare
     exact_mod_cast (Finset.mem_Icc.mp hx).2
   have hyY : (y : ℝ) ≤ (Y : ℝ) := by
     exact_mod_cast (Finset.mem_Icc.mp hy).2
-  have hxy : (x : ℝ) * (y : ℝ) ≤ (Y : ℝ) ^ 2 :=
-    mul_le_mul hxY hyY (by positivity) (by positivity)
+  have hxy : (x : ℝ) * (y : ℝ) ≤ (Y : ℝ) ^ 2 := by
+    calc
+      (x : ℝ) * (y : ℝ) ≤ (Y : ℝ) * (y : ℝ) :=
+        mul_le_mul_of_nonneg_right hxY (by positivity)
+      _ ≤ (Y : ℝ) * (Y : ℝ) :=
+        mul_le_mul_of_nonneg_left hyY (by positivity)
+      _ = (Y : ℝ) ^ 2 := by ring
   have hnonneg : 0 ≤ (n : ℝ) + 1 - (x : ℝ) * (y : ℝ) := by
     linarith
   have hcast : ((x * y : ℕ) : ℝ) = (x : ℝ) * (y : ℝ) := by
@@ -159,7 +164,9 @@ private theorem midTerm_eq_half_formula
       apply mul_pos
       · linarith
       · positivity
-    have hm1 : 1 ≤ (n : ℝ) + 1 := by positivity
+    have hm1 : 1 ≤ (n : ℝ) + 1 := by
+      have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
+      linarith
     nlinarith [hY, hprod, hm1]
   have hYle : Y ≤ n + 1 := by
     exact_mod_cast hYleR
@@ -180,7 +187,6 @@ private theorem midTerm_eq_half_formula
         ThreeTen.rect ((n : ℝ) + 1) Y (n + 1) Y (n + 1) := by
     unfold ThreeTen.midTerm
     rw [hfloor]
-    rfl
   have hMidR :
       ThreeTen.midTerm ((n : ℝ) + 1) Y =
         R ((n : ℝ) + 1) -
@@ -194,7 +200,6 @@ private theorem midTerm_eq_half_formula
   rw [hMidR, R_succ_eq_cumSum,
     Paired.cumSum_eq_half_add_half_sub_square (lensWeight n) n,
     partialRieszBox_square_eq_genSquare n Y hY]
-  ring
 
 /-- Split a list sum of pointwise additions. -/
 theorem list_sum_map_add_node (l : List Node) (f g : Node → ℝ) :
@@ -211,7 +216,7 @@ private theorem list_sum_map_congr
     (l : List α) (f g : α → β)
     (h : ∀ a ∈ l, f a = g a) :
     (l.map f).sum = (l.map g).sum := by
-  induction l generalizing h with
+  induction l with
   | nil =>
       simp
   | cons a t ih =>
@@ -246,13 +251,15 @@ structure LensRoots (Lg : ThreeTenBaseLedger) where
 
 namespace LensRoots
 
-variable {Lg : ThreeTenBaseLedger} (R : LensRoots Lg)
+variable {Lg : ThreeTenBaseLedger}
 
 /-- The root list, with one copy for each symmetric half. -/
-def roots (n : ℕ) : List Node := lensRootList Lg n
+noncomputable def roots (R : LensRoots Lg) (n : ℕ) : List Node :=
+  lensRootList Lg n
 
 /-- Directly evaluated contribution left after removing the Y-low rectangle. -/
-noncomputable def rootPiece (n : ℕ) : ℝ := lensRootPiece Lg n
+noncomputable def rootPiece (R : LensRoots Lg) (n : ℕ) : ℝ :=
+  lensRootPiece Lg n
 
 /-- Output of the pruned m ≤ P forest (plus the explicit direct part). -/
 noncomputable def lowValue (n : ℕ) : ℝ :=
