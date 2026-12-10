@@ -55,16 +55,19 @@ theorem contDiffOn_lemA {U : Set ℝ} (hU : IsOpen U) {F1 : ℝ → ℝ}
     exact contDiffOn_const.mul hc
   have hdne : ∀ x ∈ U, 2 * (Real.pi : ℂ) * I * (F1 x : ℂ) ≠ 0 :=
     fun x hx => two_pi_I_mul_ne (hF1ne x hx)
+  have hq : ∀ k : ℕ, ContDiffOn ℝ ⊤ (lemA h0 F1 k) U → ContDiffOn ℝ ⊤ (qA h0 F1 k) U :=
+    fun k hk => (hk.mul (hden.inv hdne)).congr fun y _ => by
+      simp only [qA, Pi.inv_apply, div_eq_mul_inv]
   induction j with
   | zero =>
-    exact ⟨hh0, hh0.div hden hdne⟩
+    exact ⟨hh0, hq 0 hh0⟩
   | succ j ih =>
     have hd : ContDiffOn ℝ ⊤ (deriv (qA h0 F1 j)) U :=
-      ih.2.deriv_of_isOpen hU le_top
+      ih.2.deriv_of_isOpen (m := ⊤) hU le_top
     have hl : ContDiffOn ℝ ⊤ (lemA h0 F1 (j + 1)) U := by
       show ContDiffOn ℝ ⊤ (fun x => -deriv (qA h0 F1 j) x) U
       exact hd.neg
-    exact ⟨hl, hl.div hden hdne⟩
+    exact ⟨hl, hq (j + 1) hl⟩
 
 /-- **Lemma A data from smoothness.**  On `[a, b] ⊆ U` the chain satisfies every hypothesis
 of `row_assembly`'s outer pieces. -/
@@ -80,7 +83,7 @@ theorem lemmaA_data {U : Set ℝ} (hU : IsOpen U) {F1 : ℝ → ℝ}
   refine ⟨fun j x hx => ?_, fun j => ?_, fun j x hx => ?_, fun j x _ => lemA_succ h0 F1 j x⟩
   · have hdiff := (hcd j).2.differentiableOn (by simp)
     exact (hdiff.differentiableAt (hU.mem_nhds (hsub hx))).hasDerivAt
-  · exact (((hcd j).2.deriv_of_isOpen hU le_top).continuousOn).mono hsub
+  · exact (((hcd j).2.deriv_of_isOpen (m := ⊤) hU le_top).continuousOn).mono hsub
   · show lemA h0 F1 j x
       = lemA h0 F1 j x / (2 * Real.pi * I * (F1 x : ℂ)) * (2 * Real.pi * I * (F1 x : ℂ))
     rw [div_mul_cancel₀ _ (two_pi_I_mul_ne (hF1ne x (hsub hx)))]

@@ -27,13 +27,13 @@ namespace ThreeTen
 `[-L₁, L₁]`, `[-L₂, L₂]`, then `μ ∗ ν` is one supported in `[-(L₁+L₂), L₁+L₂]`. -/
 theorem CompactMeanZero.conv {μ ν : Measure ℝ} {L1 L2 : ℝ} (h1 : CompactMeanZero μ L1)
     (h2 : CompactMeanZero ν L2) : CompactMeanZero (Measure.conv μ ν) (L1 + L2) := by
-  haveI := h1.prob
-  haveI := h2.prob
+  have := h1.prob
+  have := h2.prob
   have hsupp : ∀ᵐ t ∂(Measure.conv μ ν), |t| ≤ L1 + L2 := by
     have hadd : Measurable (fun p : ℝ × ℝ => p.1 + p.2) := measurable_fst.add measurable_snd
     show ∀ᵐ t ∂(Measure.map (fun p : ℝ × ℝ => p.1 + p.2) (μ.prod ν)), |t| ≤ L1 + L2
     rw [ae_map_iff hadd.aemeasurable (measurableSet_le continuous_abs.measurable measurable_const),
-      ae_prod_iff_ae_ae (measurableSet_le
+      Measure.ae_prod_iff_ae_ae (measurableSet_le
         (continuous_abs.comp (continuous_fst.add continuous_snd)).measurable measurable_const)]
     filter_upwards [h1.supp] with x hx
     filter_upwards [h2.supp] with y hy
@@ -59,12 +59,11 @@ theorem compactMeanZero_unifH {h : ℝ} (hh : 0 < h) : CompactMeanZero (unifH h)
   have hnetop : volume (Set.Icc (-h) h) ≠ ⊤ := by
     rw [hvol]
     exact ENNReal.ofReal_ne_top
-  haveI hprob : IsProbabilityMeasure (unifH h) :=
+  have hprob : IsProbabilityMeasure (unifH h) :=
     ProbabilityTheory.cond_isProbabilityMeasure_of_finite hne0 hnetop
   have hsupp : ∀ᵐ t ∂(unifH h), |t| ≤ h := by
-    show ∀ᵐ t ∂((volume (Set.Icc (-h) h))⁻¹ • volume.restrict (Set.Icc (-h) h)), |t| ≤ h
-    exact ae_smul_measure ((ae_restrict_mem measurableSet_Icc).mono
-      (fun t ht => abs_le.mpr ⟨ht.1, ht.2⟩)) _
+    exact ProbabilityTheory.ae_cond_of_forall_mem measurableSet_Icc
+      (fun t ht => abs_le.mpr ⟨ht.1, ht.2⟩)
   have hint : Integrable (fun t : ℝ => t) (unifH h) :=
     Integrable.of_bound aestronglyMeasurable_id h
       (hsupp.mono fun t ht => by rwa [Real.norm_eq_abs])
@@ -105,7 +104,7 @@ theorem compactMeanZero_boxSpline {h : ℝ} (hh : 0 < h) (r : ℕ) :
 
 theorem CompactMeanZero.integrable_t_sq {ψ : Measure ℝ} {L : ℝ} (h : CompactMeanZero ψ L) :
     Integrable (fun t : ℝ => t ^ 2) ψ := by
-  haveI := h.prob
+  have := h.prob
   refine Integrable.of_bound (by fun_prop) (L ^ 2) (h.supp.mono fun t ht => ?_)
   rw [Real.norm_eq_abs, abs_pow]
   exact pow_le_pow_left₀ (abs_nonneg _) ht 2
@@ -114,19 +113,22 @@ theorem CompactMeanZero.integrable_t_sq {ψ : Measure ℝ} {L : ℝ} (h : Compac
 theorem CompactMeanZero.moment2_conv {μ ν : Measure ℝ} {L1 L2 : ℝ} (h1 : CompactMeanZero μ L1)
     (h2 : CompactMeanZero ν L2) :
     ∫ t, t ^ 2 ∂(Measure.conv μ ν) = (∫ t, t ^ 2 ∂μ) + ∫ t, t ^ 2 ∂ν := by
-  haveI := h1.prob
-  haveI := h2.prob
+  have := h1.prob
+  have := h2.prob
   rw [integral_conv (h1.conv h2).integrable_t_sq]
   have hin : ∀ x : ℝ, ∫ y, (x + y) ^ 2 ∂ν = x ^ 2 + ∫ y, y ^ 2 ∂ν := by
     intro x
     have hfun : (fun y : ℝ => (x + y) ^ 2) = fun y : ℝ => (x ^ 2 + 2 * x * y) + y ^ 2 := by
       funext y
       ring
-    rw [hfun, integral_add ((integrable_const _).add (h2.integ.const_mul _)) h2.integrable_t_sq,
-      integral_add (integrable_const _) (h2.integ.const_mul _), integral_const_mul, h2.mean]
+    rw [hfun,
+      MeasureTheory.integral_add ((integrable_const _).add (h2.integ.const_mul _))
+        h2.integrable_t_sq,
+      MeasureTheory.integral_add (integrable_const _) (h2.integ.const_mul _),
+      MeasureTheory.integral_const_mul, h2.mean]
     simp
   simp only [hin]
-  rw [integral_add h1.integrable_t_sq (integrable_const _)]
+  rw [MeasureTheory.integral_add h1.integrable_t_sq (integrable_const _)]
   simp
 
 theorem moment2_unifH {h : ℝ} (hh : 0 < h) : ∫ t, t ^ 2 ∂(unifH h) = h ^ 2 / 3 := by

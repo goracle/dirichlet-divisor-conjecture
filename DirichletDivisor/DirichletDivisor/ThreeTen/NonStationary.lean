@@ -113,7 +113,7 @@ theorem nonstationary_bound (F F1 F2 A A' : ℝ → ℝ) (a b κ : ℝ) (hab : a
         / (c * (F1 x : ℂ)) ^ 2‖ ≤ _
     rw [show (A' x : ℂ) * (c * (F1 x : ℂ)) - (A x : ℂ) * (c * (F2 x : ℂ))
         = c * ((A' x * F1 x - A x * F2 x : ℝ) : ℂ) by push_cast; ring,
-      norm_div, norm_pow, norm_mul, norm_mul, hcn, Complex.norm_real, Complex.norm_real,
+      norm_div, norm_pow, norm_mul c, norm_mul c, hcn, Complex.norm_real, Complex.norm_real,
       Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hF1x]
     have hkey := quot_deriv_bound (A := A x) (A' := A' x) (F2 := F2 x) hκ (hlow x hx)
     have he : 2 * Real.pi * |A' x * F1 x - A x * F2 x| / (2 * Real.pi * F1 x) ^ 2

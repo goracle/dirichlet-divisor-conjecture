@@ -79,11 +79,9 @@ theorem integral_norm_hadQ_le (i : ℕ) {f : ℝ → ℂ} (hf : Continuous f) (h
           ∂((volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) 1))
         rw [hadQ_eq_kernel]
         exact norm_integral_le_integral_norm _
-    _ = ∫ s, ∫ v : ℝ, ‖(s : ℂ) ^ (i + 1) * f (s * v)‖
-          ∂((volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) 1)) :=
-        integral_integral_swap (f := fun v s => ‖(s : ℂ) ^ (i + 1) * f (s * v)‖) hkn
-    _ = ∫ s, s ^ i * ∫ y : ℝ, ‖f y‖
-          ∂((volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) 1)) := by
+    _ = ∫ s in Set.Ioc (0 : ℝ) 1, ∫ v : ℝ, ‖(s : ℂ) ^ (i + 1) * f (s * v)‖ :=
+        integral_integral_swap (f := fun (v s : ℝ) => ‖(s : ℂ) ^ (i + 1) * f (s * v)‖) hkn
+    _ = ∫ s in Set.Ioc (0 : ℝ) 1, s ^ i * ∫ y : ℝ, ‖f y‖ := by
         refine integral_congr_ae ?_
         filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
         exact integral_norm_scaled i f hs.1

@@ -72,12 +72,12 @@ theorem corr_quadrature (ψ : Measure ℝ) (L N : ℝ) (Y X : ℕ) (Ehat : ℕ �
 provided `Y (2L + 1) η ≤ eQuad`. -/
 theorem hCorr_of_quadrature (N0 : ℝ) (Y X : ℕ → ℕ) (ψ : ℕ → Measure ℝ) (L : ℕ → ℝ)
     (cCorr eQuad η : ℕ → ℝ) (Ehat : ℕ → ℕ → ℝ)
-    (hL : ∀ n, 0 ≤ L n) (hη : ∀ n, 0 ≤ η n)
-    (hcomp : ∀ n, cCorr n
+    (hL : ∀ n : ℕ, 0 ≤ L n) (hη : ∀ n : ℕ, 0 ≤ η n)
+    (hcomp : ∀ n : ℕ, cCorr n
       = ∑ m ∈ window ((n : ℝ) + 1) (L n), (dYX (Y n) (X n) m : ℝ) * Ehat n m)
-    (hacc : ∀ n, ∀ m ∈ window ((n : ℝ) + 1) (L n),
+    (hacc : ∀ n : ℕ, ∀ m ∈ window ((n : ℝ) + 1) (L n),
       |Ehat n m - defect (ψ n) ((n : ℝ) + 1 - (m : ℝ))| ≤ η n)
-    (hbud : ∀ n, (Y n : ℝ) * (2 * L n + 1) * η n ≤ eQuad n) :
+    (hbud : ∀ n : ℕ, (Y n : ℝ) * (2 * L n + 1) * η n ≤ eQuad n) :
     ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
       |cCorr n - corrSum (ψ n) (L n) ((n : ℝ) + 1) (Y n) (X n)| ≤ eQuad n := by
   intro n _
