@@ -117,6 +117,28 @@ and the outer n^{-2} sum gives \(\widetilde O(Q^{1-J})\). Since \(Q=N^{4/15}\), 
 
 The second-order endpoint coefficient q1 has the same issue: absolute summability alone does not make its sum negligible. It must either be evaluated as part of cS or carried through enough further orders to meet the ledger.
 
+
+There is a useful exact-evaluation route for the upper-endpoint q1 sum. At an integer endpoint T, put x=c/T², and assume x is not an integer (the upper endpoint band handles the resonant case). Since the two phases have derivatives F1+=x-k and F1-=x+k and share F2=-2c/T³, their q1 coefficients pair as
+\[
+q_1^+(T,k)+q_1^-(T,k)
+=\frac{\phi'(T)}{4\pi^2}
+ \left(\frac1{(x-k)^2}+\frac1{(x+k)^2}\right)
+-\frac{\phi(T)F_2(T)}{4\pi^2}
+ \left(\frac1{(x-k)^3}+\frac1{(x+k)^3}\right).
+\]
+Differentiating the already-used paired cotangent identity gives
+\[
+\sum_{k\geq1}\left(\frac1{(x-k)^2}+\frac1{(x+k)^2}\right)
+=\pi^2\csc^2(\pi x)-\frac1{x^2},
+\]
+\[
+\sum_{k\geq1}\left(\frac1{(x-k)^3}+\frac1{(x+k)^3}\right)
+=\pi^3\csc^2(\pi x)\cot(\pi x)-\frac1{x^3}.
+\]
+Thus the q1 endpoint pair can itself be evaluated in closed form rather than thrown into the error. This is a natural follow-on to paired_first_endpoint. It applies at T=Y only away from the upper endpoint resonance band. At T=1, x=nN is an integer, so this cotangent formula is singular; the lower endpoint must instead be removed by the smoothing-damping estimate in 3-10_finite_interval_bprocess.md §3.
+
+The amplitude derivative side has a systematic route to all fixed orders. Let D=x·d/dx. For fixed j and r≥j, Leibniz expansion of D^j(S^r), together with |D^m S(x)|≤C_m max(1,|x|^{m−1}) for m≥1, gives |D^j(S^r)|≤C_j r^j: at |x|≥1 the r factors contribute total decay |x|^{−r}, while the j derivatives contribute at most |x|^j. Since A(t)=tS(C/t)^r, this implies |A^(j)(t)|≤C_j r^j t^{1−j}. On the F_m phase, |F_{m+1}|/F_1≤(m+1)!/t^m. These are the natural induction inputs for proving a uniform J-fold bound of the shape (3.4); the remaining task is to formalize the chain recurrence with constants.
+
 ## 4. Do not use a uniform k-denominator for the stationary half
 
 For F+(t)=-c/t-kt,
