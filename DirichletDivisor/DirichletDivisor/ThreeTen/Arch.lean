@@ -163,9 +163,19 @@ not overlap the declared S-side index set. -/
 structure BalancedTransfer {Lg : ThreeTenBaseLedger}
     (S : LensSplit Lg) where
   partition : DualIndexPartition
+  endpointTerm : ℕ → ℝ
   error : ℕ → ℝ
   accuracy : ∀ n : ℕ, Lg.N0 ≤ (n : ℝ) + 1 →
-    |partition.balancedValue n - S.cutSubtreeValue n| ≤ error n
+    |partition.balancedValue n + endpointTerm n - S.cutSubtreeValue n| ≤ error n
+
+namespace BalancedTransfer
+
+/-- The complete transferred target includes the explicit endpoint correction. -/
+noncomputable def target {Lg : ThreeTenBaseLedger} {S : LensSplit Lg}
+    (T : BalancedTransfer S) (n : ℕ) : ℝ :=
+  T.partition.balancedValue n + T.endpointTerm n
+
+end BalancedTransfer
 
 /-- Evaluator for the balanced dual target. Its cost and accuracy refer to the
 same output function. -/
@@ -176,14 +186,15 @@ structure BalancedEvaluator {Lg : ThreeTenBaseLedger}
   error : ℕ → ℝ
   cost : ℝ → ℝ
   accuracy : ∀ n : ℕ, Lg.N0 ≤ (n : ℝ) + 1 →
-    |output n - T.partition.balancedValue n| ≤ error n
+    |output n - T.target n| ≤ error n
   cost_bound : CostBound (eBal beta gamma lam) cost
 
 /-- The lens-aware correctness ledger.
 
 Unlike the former free cMid/lowCost fields, midApprox is defined from
 low.output and balanced.output. The combined error includes both the
-lens-to-dual transfer error and the balanced evaluator error. -/
+lens-to-dual transfer error and the balanced evaluator error; the transfer target
+includes its explicit endpoint correction. -/
 structure LensAwareLedger (lam y beta gamma : ℝ) where
   base : ThreeTenBaseLedger
   split : LensSplit base
@@ -213,7 +224,7 @@ theorem mid_approx_error (n : ℕ) (hn : D.base.N0 ≤ (n : ℝ) + 1) :
   calc
     |D.low.output n + D.balanced.output n -
         midTerm ((n : ℝ) + 1) (D.base.Y n)|
-        = |(D.balanced.output n - D.transfer.partition.balancedValue n) +
+        = |(D.balanced.output n - D.transfer.target n) +
             (D.transfer.partition.balancedValue n - D.split.cutSubtreeValue n)| := by
           rw [D.low.exact n hn, D.split.exact_split n hn]
           congr 1
@@ -348,7 +359,7 @@ theorem research_arch_exponent (beta gamma : ℝ)
           (max (max (beta + 2 / 5 * gamma) (1 / 15)) 0))
         = max (3 / 10) (max (3 / 10)
             (max (max (beta + 2 / 5 * gamma) (1 / 15)) 0)) := by
-              rw [hsame, hsame]
+              simp [hsame]
     _ = 3 / 10 := by
       rw [max_eq_left htail]
       rfl
