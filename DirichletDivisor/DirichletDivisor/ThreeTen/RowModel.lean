@@ -124,7 +124,7 @@ theorem row_model (c ν : ℝ) (hc : 0 < c) (hν : 0 < ν) (φ χ : ℝ → ℂ)
   exact row_assembly_model c ν hc hν (Fphase1 c ν) φ χ A p r B hA0 hAp hpr hrB
     (fun x hx => hasDerivAt_Fphase c ν (hpos hx).ne')
     ((contDiffOn_Fphase1 c ν).continuousOn.mono hpos)
-    (hφs.continuousOn.mono hpos) hχs.continuous hχs hχ1 hχ0 K
+    (hφs.continuousOn.mono hpos) hφs hχs.continuous hχs hχ1 hχ0 K
     (lemA (fun x => (1 - χ x) * φ x) (Fphase1 c ν)) (qA (fun x => (1 - χ x) * φ x) (Fphase1 c ν))
     (fun j => deriv (qA (fun x => (1 - χ x) * φ x) (Fphase1 c ν) j))
     hqL hqdL hhqL hnextL (fun x _ => rfl)
