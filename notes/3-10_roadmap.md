@@ -150,7 +150,7 @@ The earlier row classifier (row_nosaddle_*, row_box, row_band) is the existing c
 
 WP-B5 is therefore narrowed to:
 * prove the product cutoff nk ≤ M_prod ≍ N/h² uniformly gives α=O(1);
-* derive explicit formulas for the q_j endpoint corrections and show they are smooth/evaluable in the block variables;
+* derive explicit formulas for the q_j endpoint corrections and show they are smooth/evaluable in the block variables; `notes/3-10_chirp_endpoint_accounting.md` gives the exact q_0 identity: ordinary Lemma A endpoint term plus `s G(0)/v_T`;
 * prove the t=1 corrections are killed to the required budget by sinc damping;
 * include the t=Y incomplete Fresnel and q_j corrections in the finite high-cone evaluator, with total cost charged to eBproc/eEnd.
 
