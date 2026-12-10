@@ -22,7 +22,7 @@ Then \(f(v)=f(0)+v q_f(v)\), and
 \[
 E_\lambda'(v)=-4\pi i\lambda\,vE_\lambda(v).
 \]
-Integration by parts on any finite interval \(a\leq0\leq b\) gives the exact formula
+Integration by parts on any finite interval \(a\leq b\) gives the exact formula
 \[
 \boxed{
 \int_a^b f(v)E_\lambda(v)\,dv
@@ -134,7 +134,75 @@ The interval \([m,Y]\) can be split at the fixed relative points \(x_0/2\) and \
 \]
 There the fifth-order Lemma A estimate from WP-B3 applies with denominator \(k^5\). The internal split-point boundary corrections must be retained and matched with the q_j terms from (2.1); they are explicit terms, not discarded errors. This gives a possible decomposition into one incomplete-chirp central piece and two uniformly non-stationary outer pieces, with no narrow cutoff.
 
-## 4. Conditional summed exponent
+## 4. Stronger target: a global L1 bound with no artificial split points
+
+There may be no need even for the fixed relative split in §3. Write
+\[
+z(v)=\rho(v)^2,\qquad
+\alpha=\frac{2\pi nh}{x_0}=2\pi h\sqrt{\frac{nk}{N}}.
+\]
+Then the *global* transformed amplitude is
+\[
+G(v)=x_0^2\,g_{\alpha,r}(v),\qquad
+g_{\alpha,r}(v)=z(v)z'(v)
+  \left(\frac{\sin(\alpha/z(v))}{\alpha/z(v)}\right)^r.
+\tag{4.1}
+\]
+The product-frequency cutoff is \(nk\leq M_{\rm prod}\asymp N/h^2\), so
+\[
+0<\alpha\leq 2\pi h\sqrt{M_{\rm prod}/N}=O(1).
+\tag{4.2}
+\]
+This compact range for the sinc scale is the key.
+
+The geometry of z gives
+\[
+z(v)z'(v)=2v^3+4v+O(v^{-1})\quad(v\to+\infty),
+\qquad
+z(v)z'(v)=O(|v|^{-5})\quad(v\to-\infty).
+\tag{4.3}
+\]
+At \(+\infty\), \(\operatorname{sinc}(\alpha/z)^r=1+O(r\alpha^2v^{-4})\); hence the only nonintegrable pieces of \(g_{\alpha,r}\) are the explicit cubic and linear terms \(2v^3+4v\). Every derivative of order at least four kills those two polynomial terms, leaving an integrable \(O_{m}(r^m v^{-m-1})\) tail. At \(-\infty\), \(z z'=O(|v|^{-5})\); split into \(\alpha/z\leq1\) and \(\alpha/z\geq1\), and use
+\[
+|\operatorname{sinc}(u)|\leq\min(1,|u|^{-1}),\qquad
+|\operatorname{sinc}^{(j)}(u)|\ll_j\min(1,|u|^{-1})
+\quad(|u|\geq1)
+\]
+to control the derivatives. On compact v-intervals, smoothness and \(0\leq\alpha\leq C\) give ordinary \(O_m(r^m)\) bounds.
+
+The target global symbol lemma is therefore
+\[
+\boxed{
+\int_{\mathbb R}|g_{\alpha,r}^{(m)}(v)|\,dv
+\leq C_{m,C}r^m
+\quad(m\geq4,\ r\geq m,\ 0\leq\alpha\leq C).
+}
+\tag{4.4}
+\]
+This is a proof obligation, not yet an established theorem. Its tail proof should be made quantitative in the two regimes above; the product cutoff (4.2) is essential.
+
+Now combine the exact kernel formula (2.3) with Fubini. Since
+\[
+T^K G(v)=\int_{[0,1]^K}
+ \left(\prod_{j=1}^K t_j^{2j-1}\right)
+ G^{(2K)}(v t_1\cdots t_K)\,dt_1\cdots dt_K,
+\]
+one obtains
+\[
+\|T^K G\|_{L^1(\mathbb R)}
+\leq \left(\prod_{j=1}^K\frac1{2j-1}\right)
+ \|G^{(2K)}\|_{L^1(\mathbb R)}
+\ll_K x_0^2r^{2K}.
+\tag{4.5}
+\]
+Thus (2.1) can be applied directly to the *entire* interval \([v_m,v_Y]\), even when it does not contain zero. The remainder is bounded by
+\[
+\boxed{E_{\rm whole}\ll_K x_0^2r^{2K}\lambda^{-K},}
+\tag{4.6}
+\]
+and the only boundary terms are the genuine endpoints \(m,Y\). There are no artificial split points and no \(\chi\)-derivatives. This is the preferred WP-B4 target if (4.4) can be proved.
+
+## 5. Conditional summed exponent
 
 Assume the central remainder bound (3.2) holds uniformly for the stationary rows \(k\geq Qn\), and the outer weights contribute the existing \(n^{-2}\). Since
 \[
@@ -159,7 +227,7 @@ because \(Q=N^{4/15}\). At K=4 this is \(N^{-23/15+o(1)}\), which clears the led
 
 This exponent calculation is conditional on the uniform L1/supremum bounds for the transformed central amplitude and on the explicit accounting of the split-point and true endpoint terms. It is not yet a proved hS bound.
 
-## 5. Why this is preferable to a narrow compact window
+## 6. Why this is preferable to a narrow compact window
 
 The compact-window route uses \(G=(\chi A)\circ X\cdot X'\). If the cutoff width is \(\Delta=x_0\delta\), its derivatives cost \(\delta^{-j}\). At the current \(\Delta\asymp\operatorname{polylog}/\sqrt{\kappa}\), \(\lambda\delta^2\) is only polylogarithmic, so the normal-form factor \(\lambda^{-K}\) is cancelled by those cutoff derivatives.
 
