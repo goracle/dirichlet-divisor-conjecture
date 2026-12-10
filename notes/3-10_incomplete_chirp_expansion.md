@@ -1,0 +1,165 @@
+# An exact finite-interval chirp expansion without a compact cutoff
+
+**Status: proposed replacement lemma for WP-B4, 2026-12-09.** This is an elementary integration-by-parts identity in the exact Morse coordinate already defined in WindowNormalForm.lean. It avoids differentiating a window cutoff at the stationary scale. The identity is exact; the global remainder bounds and cost integration described below remain to be formalized.
+
+## 1. The one-step identity
+
+Let
+\[
+E_\lambda(v)=e^{-2\pi i\lambda v^2},\qquad
+\Phi_\lambda(a,b)=\int_a^b E_\lambda(v)\,dv,\qquad
+s=(4\pi i\lambda)^{-1},\quad \lambda\ne0.
+\]
+For a smooth function \(f\), define the divided difference
+\[
+q_f(v)=
+\begin{cases}
+(f(v)-f(0))/v,&v\ne0,\\
+f'(0),&v=0.
+\end{cases}
+\]
+Then \(f(v)=f(0)+v q_f(v)\), and
+\[
+E_\lambda'(v)=-4\pi i\lambda\,vE_\lambda(v).
+\]
+Integration by parts on any finite interval \(a\leq0\leq b\) gives the exact formula
+\[
+\boxed{
+\int_a^b f(v)E_\lambda(v)\,dv
+=f(0)\Phi_\lambda(a,b)
+-s\big[q_f(v)E_\lambda(v)\big]_a^b
++s\int_a^b q_f'(v)E_\lambda(v)\,dv.
+}
+\tag{1.1}
+\]
+There is no cutoff and no appeal to stationary-phase asymptotics.
+
+## 2. Iterating the identity
+
+Set
+\[
+f_0=f,\qquad q_j=q_{f_j},\qquad f_{j+1}=q_j'.
+\]
+Iterating (1.1) exactly K times yields
+\[
+\boxed{
+\begin{aligned}
+\int_a^b f(v)E_\lambda(v)\,dv
+={}&\Phi_\lambda(a,b)\sum_{j=0}^{K-1}s^j f_j(0)\\
+&-s\sum_{j=0}^{K-1}s^j
+  \big(q_j(b)E_\lambda(b)-q_j(a)E_\lambda(a)\big)\\
+&+s^K\int_a^b f_K(v)E_\lambda(v)\,dv.
+\end{aligned}
+}
+\tag{2.1}
+\]
+This is uniform in the positions of a and b, including an endpoint exactly at the saddle. The incomplete Fresnel factor is \(\Phi_\lambda(a,b)\); the boundary corrections are explicit q_j values at the *actual* endpoints.
+
+The coefficients at the saddle have the standard even-derivative form
+\[
+\boxed{f_j(0)=\frac{f^{(2j)}(0)}{2^j j!}.}
+\tag{2.2}
+\]
+Indeed the operator \(T f=((f-f(0))/v)'\) sends \(v^m\) to \((m-1)v^{m-2}\), so only the \(2j\)-th Taylor coefficient contributes to \(T^jf(0)\).
+
+The remainder operator has an integral representation:
+\[
+Tf(v)=\int_0^1 t f''(tv)\,dt.
+\]
+Iterating,
+\[
+T^Kf(v)=
+\int_{[0,1]^K}
+\left(\prod_{j=1}^K t_j^{2j-1}\right)
+f^{(2K)}(v t_1\cdots t_K)\,dt_1\cdots dt_K.
+\tag{2.3}
+\]
+Consequently, on \([-V,V]\),
+\[
+\boxed{
+\sup_{|v|\leq V}|f_K(v)|
+\leq \frac1{2^K K!}
+\sup_{|v|\leq V}|f^{(2K)}(v)|.
+}
+\tag{2.4}
+\]
+This is a direct route to a uniform error bound on a fixed-size v-window.
+
+## 3. Application to the stationary row
+
+For \(c=nN>0\), \(\nu=k>0\), put
+\[
+x_0=\sqrt{c/\nu},\qquad \lambda=\sqrt{c\nu},\qquad
+X(v)=X(x_0,v),\qquad G(v)=A(X(v))X'(v),
+\]
+where \(A(t)=\operatorname{ampR}(h,r,n,t)\). The exact identity in WindowNormalForm gives
+\[
+F_{\rm phase}(X(v))=-2\sqrt{c\nu}-\lambda v^2.
+\]
+Thus, on any finite interval \(v_m\leq v\leq v_Y\) corresponding to \(m\leq t\leq Y\),
+\[
+\int_m^Y A(t)e(F_{\rm phase}(t))\,dt
+=e(-2\sqrt{c\nu})
+\int_{v_m}^{v_Y}G(v)E_\lambda(v)\,dv.
+\tag{3.1}
+\]
+Apply (2.1) to this integral. The endpoint terms are at \(m,Y\); there is no auxiliary cutoff \(\chi\). The incomplete Fresnel factor automatically retains the \(a=Y\) transition, and no row classifier is needed to decide whether the saddle is just inside, on, or just outside that endpoint (when the saddle itself belongs to the original interval).
+
+For a bounded central interval \(|v|\leq1\), the true transformed amplitude has the scale
+\[
+|G^{(j)}(v)|\leq C_jx_0^2r^j
+\]
+provided the fixed-order amplitude derivative bounds from WP-B3 are proved. This follows from \(|X^{(i)}|\leq C_i x_0\), \(X'(v)\asymp x_0\), and \(|A^{(i)}(t)|\leq C_i r^i t^{1-i}\) for \(t\asymp x_0\). Using (2.4), a central-interval remainder has the scale
+\[
+\boxed{
+E_{\rm central}\ll_K x_0^2r^{2K}\lambda^{-K}.
+}
+\tag{3.2}
+\]
+Unlike the compact-window estimate, there is no factor \(\delta^{-2K}\).
+
+The interval \([m,Y]\) can be split at the fixed relative points \(x_0/2\) and \(2x_0\). On the two outer pieces, when present,
+\[
+|F_{\rm phase}'(t)|=|c/t^2-k|\geq 3k.
+\]
+There the fifth-order Lemma A estimate from WP-B3 applies with denominator \(k^5\). The internal split-point boundary corrections must be retained and matched with the q_j terms from (2.1); they are explicit terms, not discarded errors. This gives a possible decomposition into one incomplete-chirp central piece and two uniformly non-stationary outer pieces, with no narrow cutoff.
+
+## 4. Conditional summed exponent
+
+Assume the central remainder bound (3.2) holds uniformly for the stationary rows \(k\geq Qn\), and the outer weights contribute the existing \(n^{-2}\). Since
+\[
+x_0^2=\frac{nN}{k},\qquad
+\lambda=\sqrt{nNk},
+\]
+its total is bounded by
+\[
+\begin{aligned}
+\sum_{n\geq1}\frac1{n^2}\sum_{k\geq Qn}
+ x_0^2\lambda^{-K}r^{2K}
+&\ll_K r^{2K}N^{1-K/2}
+ \sum_{n\geq1}n^{-2}\,n^{1-K/2}
+ \sum_{k\geq Qn}k^{-1-K/2}\\
+&\ll_K r^{2K}N^{1-K/2}Q^{-K/2}
+ \sum_{n\geq1}n^{-K-1}\\
+&=O_K\!\left(r^{2K}N^{\,1-19K/30}\right),
+\end{aligned}
+\tag{4.1}
+\]
+because \(Q=N^{4/15}\). At K=4 this is \(N^{-23/15+o(1)}\), which clears the ledger's \(1/N\) budget. The WP-B3 outer-tail remainder with J=5 is separately \(N^{-16/15+o(1)}\).
+
+This exponent calculation is conditional on the uniform L1/supremum bounds for the transformed central amplitude and on the explicit accounting of the split-point and true endpoint terms. It is not yet a proved hS bound.
+
+## 5. Why this is preferable to a narrow compact window
+
+The compact-window route uses \(G=(\chi A)\circ X\cdot X'\). If the cutoff width is \(\Delta=x_0\delta\), its derivatives cost \(\delta^{-j}\). At the current \(\Delta\asymp\operatorname{polylog}/\sqrt{\kappa}\), \(\lambda\delta^2\) is only polylogarithmic, so the normal-form factor \(\lambda^{-K}\) is cancelled by those cutoff derivatives.
+
+The finite-interval identity (2.1) puts the endpoint transition into \(\Phi_\lambda(a,b)\) exactly. It has no rescaled cutoff, and its only remainder is controlled by the derivatives of the true amplitude. The main formalization targets are:
+
+1. Prove smoothness of q_f at zero and the one-step identity (1.1).
+2. Prove the K-fold identity (2.1) and coefficient formula (2.2).
+3. Prove the integral representation (2.3) and bound (2.4).
+4. Prove the true-amplitude derivative bounds for G on the central v-interval.
+5. Derive explicit split-point terms and combine them with the outer Lemma A terms.
+6. Prove the central remainder sum (4.1), keeping the actual endpoint Fresnel factor in the computed value.
+
+This supplies a concrete candidate for a replacement of the narrow compact-window expansion. It does not make the incomplete-Fresnel remainder or the endpoint accounting automatic; those are precisely the remaining proof obligations.
