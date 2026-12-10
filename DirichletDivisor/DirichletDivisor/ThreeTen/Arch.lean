@@ -228,7 +228,7 @@ theorem mid_approx_error (n : ℕ) (hn : D.base.N0 ≤ (n : ℝ) + 1) :
           ring
     _ ≤ |D.balanced.output n - D.transfer.target n| +
           |D.transfer.target n - D.split.cutSubtreeValue n| :=
-        abs_add _ _
+        abs_add_le _ _
     _ ≤ D.balanced.error n + D.transfer.error n :=
       add_le_add (D.balanced.accuracy n hn) (D.transfer.accuracy n hn)
     _ = D.midError n := by
@@ -298,7 +298,7 @@ noncomputable def eArch (lam y beta gamma : ℝ) : ℝ :=
 /-- The S-side evaluator is decomposed into the three pieces whose costs
 appear in the exponent model. Its assembled output is exactly the cS value
 used by the base error ledger. -/
-structure SEvaluator {Lg : ThreeTenBaseLedger} (lam y : ℝ) where
+structure SEvaluator (Lg : ThreeTenBaseLedger) (lam y : ℝ) where
   bulkOutput : ℕ → ℝ
   endpointOutput : ℕ → ℝ
   elementaryOutput : ℕ → ℝ
@@ -315,7 +315,7 @@ structure SEvaluator {Lg : ThreeTenBaseLedger} (lam y : ℝ) where
 
 /-- The local-correction evaluator. Its output is exactly cCorr, and the cost
 bound charges this same evaluator rather than a detached correctionCost. -/
-structure CorrectionEvaluator {Lg : ThreeTenBaseLedger} (lam : ℝ) where
+structure CorrectionEvaluator (Lg : ThreeTenBaseLedger) (lam : ℝ) where
   output : ℕ → ℝ
   output_eq_cCorr : ∀ n : ℕ, output n = Lg.cCorr n
   cost : ℝ → ℝ
@@ -373,23 +373,26 @@ contributions in the overall maximum. -/
 theorem research_arch_exponent (beta gamma : ℝ)
     (h : beta + 2 / 5 * gamma ≤ 3 / 10) :
     eArch (3 / 10) (11 / 30) beta gamma = 3 / 10 := by
-  unfold eArch eHigh eCorr eLow eBase eCubic eBal eEnd
-  have htail : max (max (beta + 2 / 5 * gamma) (1 / 15 : ℝ)) 0 ≤ 3 / 10 := by
-    apply max_le
-    · exact max_le h (by norm_num)
-    · norm_num
-  have hsame : max (3 / 10 : ℝ) (3 / 10) = 3 / 10 :=
-    max_eq_left le_rfl
-  calc
-    max (max (3 / 10 : ℝ) (3 / 10))
-        (max (max (3 / 10 : ℝ) (3 / 10))
-          (max (max (beta + 2 / 5 * gamma) (1 / 15)) 0))
-        = max (3 / 10) (max (3 / 10)
-            (max (max (beta + 2 / 5 * gamma) (1 / 15)) 0)) := by
-              simp [hsame]
-    _ = 3 / 10 := by
-      rw [max_eq_left htail]
+  have hb : eBal beta gamma (3 / 10) = beta + 2 / 5 * gamma := by
+    unfold eBal
+    ring
+  apply le_antisymm
+  · unfold eArch
+    refine max_le (max_le ?_ ?_) (max_le ?_ (max_le (max_le ?_ ?_) ?_))
+    · unfold eCorr
       norm_num
+    · unfold eLow
+      norm_num
+    · unfold eHigh eBase eCubic
+      refine max_le ?_ ?_ <;> norm_num
+    · rw [hb]
+      exact h
+    · unfold eEnd
+      norm_num
+    · norm_num
+  · have hc := eCorr_le_eArch (3 / 10) (11 / 30) beta gamma
+    unfold eCorr at hc
+    exact hc
 
 /-- Full parametric architecture.
 
