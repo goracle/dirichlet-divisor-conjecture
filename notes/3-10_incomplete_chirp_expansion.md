@@ -155,20 +155,55 @@ The product-frequency cutoff is \(nk\leq M_{\rm prod}\asymp N/h^2\), so
 \]
 This compact range for the sinc scale is the key.
 
-The geometry of z gives
+The exact identities
 \[
-z(v)z'(v)=2v^3+4v+O(v^{-1})\quad(v\to+\infty),
-\qquad
-z(v)z'(v)=O(|v|^{-5})\quad(v\to-\infty).
+\rho'(v)=\frac{\rho(v)}{\sqrt{v^2+4}},\qquad
+z'(v)=\frac{2z(v)}{\sqrt{v^2+4}},\qquad
+P(v):=z(v)z'(v)=\frac{2z(v)^2}{\sqrt{v^2+4}}
 \tag{4.3}
 \]
-At \(+\infty\), \(\operatorname{sinc}(\alpha/z)^r=1+O(r\alpha^2v^{-4})\); hence the only nonintegrable pieces of \(g_{\alpha,r}\) are the explicit cubic and linear terms \(2v^3+4v\). Every derivative of order at least four kills those two polynomial terms, leaving an integrable \(O_{m}(r^m v^{-m-1})\) tail. At \(-\infty\), \(z z'=O(|v|^{-5})\); split into \(\alpha/z\leq1\) and \(\alpha/z\geq1\), and use
+give, with all fixed-order derivatives,
 \[
-|\operatorname{sinc}(u)|\leq\min(1,|u|^{-1}),\qquad
-|\operatorname{sinc}^{(j)}(u)|\ll_j\min(1,|u|^{-1})
-\quad(|u|\geq1)
+\begin{array}{ll}
+z(v)=v^2+2+O_j(v^{-2-j}),&
+P(v)=2v^3+4v+O_j(v^{-1-j}),\quad v\to+\infty,\\[2mm]
+z^{(j)}(v)=O_j(|v|^{-2-j}),&
+P^{(j)}(v)=O_j(|v|^{-5-j}),\quad v\to-\infty.
+\end{array}
+\tag{4.4}
 \]
-to control the derivatives. On compact v-intervals, smoothness and \(0\leq\alpha\leq C\) give ordinary \(O_m(r^m)\) bounds.
+Here \(O_j\) means the same estimate after any fixed number j of derivatives; these expansions follow by differentiating the convergent binomial expansions of \(\sqrt{v^2+4}\) on each tail.
+
+Put \(S(u)=\sin(u)/u\), with its smooth value 1 at zero, and \(H(v)=S(\alpha/z(v))^r\). On the positive tail choose \(V_C\) so that \(0\leq\alpha/z(v)\leq1\) for \(v\geq V_C\), uniformly for \(0\leq\alpha\leq C\). Since \(S(u)=1+u^2B(u)\) with B smooth and bounded with all fixed derivatives on [-1,1], Leibniz and Faà di Bruno give
+\[
+|(H-1)^{(j)}(v)|\leq C_{j,C}r^j\alpha^2v^{-4-j}.
+\]
+Consequently
+\[
+g_{\alpha,r}(v)
+=2v^3+4v+R_+(v),\qquad
+|R_+^{(j)}(v)|\leq C_{j,C}r^jv^{-1-j}.
+\tag{4.5}
+\]
+Thus for m≥4, \(g_{\alpha,r}^{(m)}=R_+^{(m)}\) and is integrable on the positive tail.
+
+On the negative tail write \(R=|v|\) and \(u=\alpha/z(v)\). The geometry gives
+\[
+|u^{(j)}(v)|\leq C_j uR^{-j}\quad(j\geq1).
+\tag{4.6}
+\]
+If \(u\leq1\), all fixed derivatives of S are bounded on [-1,1]; differentiating \(S(u)^r\) gives \(|H^{(j)}(v)|\leq C_jr^jR^{-j}\). If \(u\geq1\), then
+\[
+|S^{(j)}(u)|\leq C_j/u\quad(j\geq0).
+\]
+A Faà di Bruno term with \(\ell\leq j\) differentiated S-factors is bounded by
+\(C_jr^jR^{-j}u^{\ell-r}\leq C_jr^jR^{-j}\), using \(r\geq j\). Thus in both regimes
+\[
+|H^{(j)}(v)|\leq C_jr^jR^{-j},\qquad
+|g_{\alpha,r}^{(j)}(v)|\leq C_jr^jR^{-5-j}.
+\tag{4.7}
+\]
+The last expression is integrable. On the remaining compact interval, z is bounded away from zero and all derivatives of S(alpha/z) are uniformly bounded for alpha in [0,C], giving the same \(C_{m,C}r^m\) control. This proves the target (4.4) with an L1 constant uniform in alpha and r≥m, once the stated tail differentiations are written out.
 
 The target global symbol lemma is therefore
 \[
