@@ -19,7 +19,7 @@ roots:
 
 `LensRoots.toSplit` proves `exact_split` from one remaining hypothesis:
 
-* `decomp` (**open, lens root decomposition**): the full uncut recursion over the roots,
+* `decomposition` (**open, lens root decomposition of the divisor lattice sum**): the full uncut recursion over the roots,
   plus a directly computed root piece, equals `midTerm`.  This is the statement that the
   ordinary weighted Sladkey evaluation is correct on the lens `a, b > Y`; it should follow
   from a lens version of the top-level region decomposition together with
@@ -56,8 +56,10 @@ structure LensRoots (Lg : ThreeTenBaseLedger) where
   roots : ℕ → List Node
   /-- Directly computed part of the lens outside the roots (top-loop strips etc.). -/
   rootPiece : ℕ → ℤ
-  /-- **Open (lens root decomposition):** the full weighted recursion computes the lens. -/
-  decomp : ∀ n : ℕ, Lg.N0 ≤ (n : ℝ) + 1 →
+  /-- **Open (lens root decomposition, number theory):** splitting the lattice-point sum
+  `Σ_{a,b > Y, ab ≤ n} (n + 1 - ab)` into Farey root regions, the full weighted Sladkey
+  recursion over the roots computes the lens. -/
+  decomposition : ∀ n : ℕ, Lg.N0 ≤ (n : ℝ) + 1 →
     midTerm ((n : ℝ) + 1) (Lg.Y n) =
       (rootPiece n : ℝ) +
         ((roots n).map (fun N => ((weightedRun n (C n) (fuel n) N : ℤ) : ℝ))).sum
@@ -77,10 +79,10 @@ noncomputable def cutValue (n : ℕ) : ℝ :=
   ((R.roots n).map
     (fun N => ((weightedCutRun n (R.C n) (R.P n) (R.fuel n) N : ℤ) : ℝ))).sum
 
-/-- **(I1) from the recursion:** `midTerm = lowValue + cutValue`, given only `decomp`. -/
+/-- **(I1) from the recursion:** `midTerm = lowValue + cutValue`, given only `decomposition`. -/
 theorem exact_split (n : ℕ) (hn : Lg.N0 ≤ (n : ℝ) + 1) :
     midTerm ((n : ℝ) + 1) (Lg.Y n) = R.lowValue n + R.cutValue n := by
-  rw [R.decomp n hn]
+  rw [R.decomposition n hn]
   have hf : (fun N => ((weightedRun n (R.C n) (R.fuel n) N : ℤ) : ℝ)) =
       (fun N => ((weightedRunLow n (R.C n) (R.P n) (R.fuel n) N : ℤ) : ℝ) +
         ((weightedCutRun n (R.C n) (R.P n) (R.fuel n) N : ℤ) : ℝ)) := by
