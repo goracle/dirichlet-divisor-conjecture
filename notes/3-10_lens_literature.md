@@ -39,7 +39,7 @@ accident of small `N`.  A practical, range-limited algorithm is a separate (fine
 
 ## 3. Leads (not results)
 
-1. **Lens-only dual length.**  The lens high nodes have `m ≲ 0.08 N^{1/3}`.  If the lens's dual
+1. **(WITHDRAWN — see `3-10_lens_pairing.md` §2)** **Lens-only dual length.**  The lens high nodes have `m ≲ 0.08 N^{1/3}`.  If the lens's dual
    part can be truncated at `M_lens ≍ N^{1/3}` (instead of the smoothing-forced `N^{2/5}`), Li's
    dominant shell cost becomes `N^{1/22}·N^{17/66} = N^{10/33} ≈ N^{0.3030}` — just above
    `3/10`.  This requires (a) an exact correspondence between lens Farey nodes of product `m`
