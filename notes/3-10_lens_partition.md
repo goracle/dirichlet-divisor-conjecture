@@ -151,31 +151,10 @@ Growth ×2.37–2.41 per decade (pure-power exponent ≈ 0.38, the same polylog-
 `N^{3/10}` pattern as `3-10_low_forest_real_recursion.md` §3, where the two-parameter fit gives
 `α ≈ 0.295`, `β ≈ 2.6`).
 
-**Reading (R1′) — recommended.**  Compute `Mid` by the *uncut* lens recursion: `cMid = Mid`
-exactly, `eMid = 0`.  The cost is controlled because
-1. every branching node has `m ≤ P` (so the branch count is the spine-charge-bounded low
-   forest, `lowSide_charge_at_balance`);
-2. a binary tree has `#leaves = #branch nodes + #roots`, so the extra (cut) leaves cost at most
-   one leaf evaluation per branch node;
-3. leaf work is `≤ C₂` (terminal) or the fallback axis `min(w, h)` — the fallback bound of the
-   spine note applies to all fallback leaves, cut or not (to be checked: the spine note assumes
-   `m ≤ P` for *fallback* leaves; the cut leaves need the same `min(w,h)` bound — observed max
-   113 at `N = 10¹³`).
-
-So the Lean target becomes:
-
-  `lens_branch_small : ∀ node ∈ lensTree N Y, isBranch node → min (a₁b₁) (a₂b₂) ≤ P`,
-  `lens_exact : lensRecursion N Y = midTerm N Y`  (the Sladkey development's exactness),
-
-plus a leaf-work bound for leaves with `m > P`.  `hMid` then holds with `eMid = 0`, and the cost
-field `hlow` should be restated for the full lens tree (branches + leaves) rather than the
-pruned forest.  The mathematical claim to prove is `lens_branch_small`: *a lens node whose
-smaller product exceeds `P = N^{4/15}` cannot branch* (the region it bounds is too thin to
-contain a mediant cut) — a curvature statement at slopes in `[1, Q]`.
+**Historical interpretation (withdrawn).** At the tested values, the uncut lens recursion equalled the pruned low forest plus cut leaves, and the cut leaves did not add recursive work. This suggested R1′, but §8 gives a branching cut node at \(N=10^{30}\). The leaf-count identity still holds abstractly for a finite binary forest, but it cannot be applied with the claim that all nodes above \(P\) are leaves. The full lens recursion may still have the desired cost; that now requires a separate global work bound.
 
 
-
-## 8. Exact counterexample: \`lens_branch_small\` fails at N = 10^30
+## 8. Exact counterexample: `lens_branch_small` fails at N = 10^30
 
 The proposed universal lemma is false for the current cutoff \(P=\lfloor N^{4/15}\rfloor\) and terminal parameter \(C_2=10\). The first counterexample found by exact integer simulation is:
 
@@ -191,7 +170,7 @@ Then
 \[
 x_4=\left\lfloor\sqrt{N/a_1}\right\rfloor=100\,000\,000\,500>Y,
 \]
-and \(x_{\min}=\lceil(2N)^{1/3}\rceil=12\,599\,210\,498<x_4<\lfloor\sqrt N\rfloor\), so this root really is one of the top regions included in \`lens_cut_test.py\`.
+and \(x_{\min}=\lceil(2N)^{1/3}\rceil=12\,599\,210\,498<x_4<\lfloor\sqrt N\rfloor\), so this root really is one of the top regions included in `lens_cut_test.py`.
 
 The initial node (fields ordered as \(w,h,a_1,b_1,c_1,a_2,b_2,c_2\)) is
 \[
@@ -234,6 +213,6 @@ u_7<w,\quad v_6<h.
 \]
 Thus this node with \(m>P\) is itself a branching node. In particular, its uncut subtree has more than one node, contradicting the “all cut nodes are leaves” claim.
 
-This is an exact integer counterexample to \`lens_branch_small\`, not a numerical floating-point failure. It explains why the tests up to \(10^{13}\) did not expose the issue: the relevant descendant first grows past the fixed terminal threshold at a much larger scale. The R1′ leaf-count argument cannot be used to justify \`hMid\` or the current \`hlow\`.
+This is an exact integer counterexample to `lens_branch_small`, not a numerical floating-point failure. It explains why the tests up to \(10^{13}\) did not expose the issue: the relevant descendant first grows past the fixed terminal threshold at a much larger scale. The R1′ leaf-count argument cannot be used to justify `hMid` or the current `hlow`.
 
-**Revised next target.** Do not formalize \`lens_branch_small\`. Instead, either (i) prove a direct cost bound for the *full* lens recursion, including branching nodes with \(m>P\), or (ii) find a larger/sloped cutoff \(P_{\rm lens}\) and prove a branch theorem for that cutoff together with a separate bound for all cut subtrees. The present \`lowSide_charge_at_balance\` only charges the \(m\le P\) forest and does not discharge either alternative.
+**Revised next target.** Do not formalize `lens_branch_small`. Instead, either (i) prove a direct cost bound for the *full* lens recursion, including branching nodes with \(m>P\), or (ii) find a larger/sloped cutoff \(P_{\rm lens}\) and prove a branch theorem for that cutoff together with a separate bound for all cut subtrees. The present `lowSide_charge_at_balance` only charges the \(m\le P\) forest and does not discharge either alternative.
