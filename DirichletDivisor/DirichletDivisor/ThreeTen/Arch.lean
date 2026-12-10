@@ -456,8 +456,9 @@ theorem cost_le (ε : ℝ) (hε : 0 < ε) :
         ring
       _ ≤ C6 * N ^ (eArch lam y beta gamma + ε) := by
         apply mul_le_mul_of_nonneg_left
-        · exact Real.rpow_le_rpow_of_exponent_le hN1
-            (add_le_add_right (eCorr_le_eArch lam y beta gamma) ε)
+        · have hc := eCorr_le_eArch lam y beta gamma
+          unfold eCorr at hc
+          exact Real.rpow_le_rpow_of_exponent_le hN1 (by linarith)
         · exact hC6
   have a1 := h1 N hN
   have a2 := h2 N hN
