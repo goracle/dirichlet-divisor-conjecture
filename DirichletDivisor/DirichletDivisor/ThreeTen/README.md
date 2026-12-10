@@ -11,6 +11,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 |---|---|---|
 | `Exponents.lean` | §6 balance: four cost exponents meet at `3/10` at `(λ,y) = (3/10, 11/30)`, uniquely; `max ≥ 3/10` always; `4/15` unreachable by tuning; side margins | proved |
 | `BalancedExponents.lean` | fifth exponent: balanced dual region `N^β M^γ`. With Li's `N^{1/22}M^{17/22}` the optimum is `9/28`; `3/10` iff `β + (2/5)γ ≤ 3/10`; needed saving over Li `δ ≥ 3/55`; free degree-`d` blocks force `(d+3)/(4d+6)` (so `d ≥ 6`); full-key tables force `6/19` | written (unbuilt) |
+| `Arch.lean` | evaluator-aware lens split: `cMid` is derived from low and balanced evaluator outputs; combined accuracy proves the replacement `hMid`; each evaluator carries its own `CostBound`; parameterized maximum-exponent cost theorem; explicit Li `9/28` and research `3/10` configurations | written (unbuilt) |
 | `Cone.lean` | §4 restricted cone: `a²Q ≤ 2X`, `QX ≤ B²`; cubic key range (4.3); curvature (4.13); `α₃²`, `α₄²`; `N/(XQ⁴) ≤ N^{-1/3}` at `Q = N^{4/15}` | proved |
 | `SmoothDefect.lean` | §2 for any compact mean-zero probability `ψ`: defect `E` vanishes off `(-L,L)`, `0 ≤ E ≤ L`; exact correction identity (2.2) (generic and over divisor pairs), sign `smoothed − sharp ≥ 0` | proved |
 | `Hyperbola.lean` | **exact decomposition** `R(N) = 2(S − Corr) − Box + Mid`: `R` as a ramp sum over pairs, hyperbola split at column `Y`, closed-form `Box`, bridge to `SmoothDefect` | proved |
@@ -50,6 +51,23 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `Costs.lean` | `Polylog`, bridge to `CostBound`; `shellCost_le : ≤ 4 N^{3/10} P`; `low_exponent` | proved |
 | `LowSide.lean` | Sladkey spine charge at `t = N^{1/3}`, `P ≤ N^{4/15}` ⇒ `≤ 4 N^{3/10}(1 + log N / 2)` | proved |
 | `Conditional.lean` | `ThreeTenData` (ledger + structural cost model) and `correct_and_fast`: rounding gives `a(n)`, total cost `≤ C_ε N^{3/10+ε}`; the exponent is derived, not assumed | proved from the fields |
+
+
+## Architecture status
+
+The original `Conditional.lean` / `ThreeTenData` remains the earlier conditional
+specification. Its `hMid` and `hlow` fields are independent and therefore do not
+charge the computation producing `cMid`. The new `Arch.lean` is the evaluator-aware
+specification intended to replace that interface: it defines the midpoint approximation
+from the low-forest and balanced evaluator outputs and charges both evaluators.
+
+The new architecture does **not** claim the remaining research identities are proved.
+`LensSplit.exact_split` (I1) and `BalancedTransfer.accuracy` (I2) are explicit open
+inputs. `DualIndexPartition` proves a disjoint weighted index partition (I3) for the
+declared finite sets, but identifying its unbalanced set with the concrete frequency
+set used by `hS` is still open. Scale bounds and evaluator cost bounds are also
+instantiation obligations. All new files are written but unbuilt until checked with
+the repository's pinned Lean toolchain.
 
 ## What is still assumed
 
