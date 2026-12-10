@@ -115,6 +115,23 @@ The first term \(B_j\) is exactly the ordinary j-th Lemma A endpoint coefficient
 
 At \(v_T=0\), the two terms on the right of (3.4) are individually singular but their sum is the smooth left-hand side. Thus the ordinary cotangent sum and the central correction must be combined in the resonant boundary band; do not separate them there.
 
+For the orders needed by a K=4 expansion, the central corrections in (3.4) are explicitly
+\[
+\boxed{
+R_0(v)=s\frac{G(0)}v,\qquad
+R_1(v)=s^2\left(\frac{G''(0)}{2v}-\frac{G(0)}{v^3}\right),\qquad
+R_2(v)=s^3\left(\frac{G^{(4)}(0)}{8v}
+-\frac{G''(0)}{2v^3}+\frac{3G(0)}{v^5}\right).
+}
+\tag{3.5}
+\]
+Here \(-s^{j+1}q_j=B_j+R_j\). These are algebraically explicit, but they are not separate functions to evaluate near resonance: each \(R_j\) must be added to \(B_j\) before taking \(v\to0\). All pieces of the endpoint package have the same original endpoint phase \(e^{-2\pi i c/T}\) when \(T\) is an integer, since
+\[
+e^{-2\pi i\sqrt{ck}}e^{-2\pi i\lambda v_T^2}
+=e^{2\pi iF_+(T)}=e^{-2\pi i c/T}.
+\]
+Thus the central corrections do not create a new oscillatory phase in k. Their remaining k-dependence is through \(\lambda\), \(v_T\), and \(\alpha\); the block evaluator must accept this as an additional smooth weight, with uniform analytic bounds across \(v_T=0\).
+
 The cost target is:
 * at T=Y, combine the ordinary Lemma A terms with their opposite-sign F_m partners by cotangent derivatives, and evaluate the remaining central corrections together with the incomplete Fresnel transition as a smooth endpoint weight;
 * at T=1, combine all q_j corrections with the lower Fresnel tail first, then prove the resulting complete lower-endpoint package is \(N^{-A}\) for the chosen smoothing order;
@@ -173,7 +190,7 @@ The global tail calculation gives the required sup bounds for derivative order a
 
 ## 5. Which endpoint orders must actually be evaluated?
 
-For K=4, the recurrence has endpoint indices j=0,1,2,3. For j≥1, (4.3) and the global derivative supremum bounds give the absolute total over the high cone
+For K=4, the recurrence has endpoint indices j=0,1,2,3. For j≥1, the Hadamard representation in (4.3) and the global derivative supremum bounds give the absolute total over the high cone
 \[
 r^{2j+1}
 \sum_{n\geq1}\frac1{n^2}
@@ -182,21 +199,18 @@ r^{2j+1}
 r^{2j+1}N^{\,11/30-19j/30}.
 \tag{5.1}
 \]
-This estimate does not apply to j=0: G' has quadratic growth at +∞, and q_0(v_Y) has the corresponding large ordinary endpoint piece. That ordinary B_0 piece is paired exactly with the F_m endpoint by the cotangent identity; its central correction sG(0)/v_Y must be retained together with the incomplete Fresnel transition, without splitting it near v_Y=0.
+This estimate does **not** apply to j=0: G' grows quadratically at +∞, and q_0(v_Y) contains the corresponding large ordinary endpoint term. That ordinary B_0 piece is paired exactly with the F_m endpoint by the cotangent identity; its central correction \(R_0=sG(0)/v_Y\) must be retained with the incomplete Fresnel transition, without splitting it near v_Y=0.
 
 For the remaining orders:
-* j=1 is only \(N^{-4/15+o(1)}\), so it must be evaluated, not discarded;
-* j=2 is only \(N^{-9/10+o(1)}\), still above the \(1/N\) budget, so it must also be evaluated;
-* j=3 is \(N^{-23/15+o(1)}\), so it can be absorbed into the error.
+* j=1 is only \(N^{-4/15+o(1)}\), so q_1 must be evaluated;
+* j=2 is only \(N^{-9/10+o(1)}\), still above the \(1/N\) budget, so q_2 must also be evaluated;
+* j=3 is \(N^{-23/15+o(1)}\), so q_3 can be absorbed into the error.
 
-Therefore the upper-endpoint evaluator needs q_0,q_1,q_2 exactly (together with the incomplete Fresnel main term); q_3 and the K=4 remainder are already below \(1/N\). For q_0,q_1,q_2, the ordinary Lemma A parts in (3.4) are handled by the cotangent sums, while the remaining central corrections involve only
-\[
-G(0),\quad G''(0),\quad G^{(4)}(0)
-\]
-and the endpoint coordinate \(v_Y\). Their combined expression is smooth through \(v_Y=0\) because it is exactly the original q_j.
+Therefore the upper-endpoint evaluator needs q_0,q_1,q_2 exactly (together with the incomplete Fresnel main term); q_3 and the K=4 remainder are below \(1/N\). For q_0,q_1,q_2, the ordinary Lemma A pieces B_0,B_1,B_2 pair with the F_m half by cotangent sums and their derivatives, while the central corrections are exactly R_0,R_1,R_2 from (3.5). Their combined expressions are smooth through v_Y=0 and depend on the saddle derivatives G(0), G''(0), G⁽⁴⁾(0).
 
 At the lower endpoint T=1, do not apply (5.1) to the central corrections separately. Since \(nk\leq C N/h^2\) implies \(x_0^2=nN/k\geq n^2h^2/C\), we have \(x_0\gg1\). Hence
 \[
 \lambda v_1^2=k(x_0-1)^2\asymp kx_0^2=nN
 \]
-throughout the finite product cone, the lower incomplete-Fresnel tail has a rapidly convergent endpoint expansion in \((\lambda v_1^2)^{-1}\). Its first three coefficients must be combined with q_0,q_1,q_2 before applying the sinc damping of the true amplitude A(1). This is the precise lower-endpoint cancellation target.
+throughout the finite product cone. The lower incomplete-Fresnel tail has an asymptotic expansion in \((nN)^{-1}\). Its first three coefficients must be combined with q_0,q_1,q_2 (equivalently with R_0,R_1,R_2 plus their ordinary pieces) before applying the sinc damping of the true endpoint amplitude \(A(1)\). This combined lower-endpoint cancellation is still a proof obligation.
+
