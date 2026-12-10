@@ -283,7 +283,7 @@ theorem research_arch_exponent (beta gamma : ℝ)
               rw [hsame, hsame]
     _ = 3 / 10 := by
       rw [max_eq_left htail]
-      exact hsame
+      rfl
 
 /-- Full parametric architecture.
 
