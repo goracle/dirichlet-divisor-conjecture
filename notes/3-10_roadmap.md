@@ -146,18 +146,24 @@ Formalization order:
 Companions: notes/3-10_wp_b4_audit.md records why the compact cutoff fails; notes/3-10_incomplete_chirp_expansion.md contains the global tail estimate and conditional exponent sum.
 
 ### WP-B5 — Endpoint correction evaluation and parameter closure (re-scoped)
-The earlier row classifier (row_nosaddle_*, row_box, row_band) is the existing compact-window architecture. If WP-B4's global whole-interval recurrence is proved, no stationary-side saddle-inside/outside/Y-band classifier is needed: the interval Fresnel factor handles all endpoint positions. The stationary contribution then consists of the finite-interval main term plus its q_j endpoint corrections.
+The earlier row classifier (row_nosaddle_*, row_box, row_band) belongs to the compact-window architecture. If WP-B4's global whole-interval recurrence is proved, no stationary-side saddle-inside/outside/Y-band classifier is needed: the incomplete Fresnel factor handles all endpoint positions. The remaining job is the genuine t=1,Y endpoint package.
 
-WP-B5 is therefore narrowed to:
-* prove the product cutoff nk ≤ M_prod ≍ N/h² uniformly gives α=O(1);
-* use the exact decomposition in `notes/3-10_chirp_endpoint_accounting.md`: every transformed endpoint coefficient is the ordinary Lemma A coefficient plus an explicit finite central correction built from `G^(2ℓ)(0)` and odd powers of `v_T`;
-* prove the combined endpoint weights are smooth through `v_T = 0` and fit the finite high-cone block evaluator (do not estimate the two singular pieces separately);
-* prove the t=1 corrections are killed to the required budget by sinc damping;
-* include the t=Y incomplete Fresnel and q_j corrections in the finite high-cone evaluator, with total cost charged to eBproc/eEnd.
+Use `notes/3-10_chirp_endpoint_accounting.md`:
+* The Hadamard quotient API already in HadamardChain/HadamardL1 gives \(q_j=H_0H_2\cdots H_{2j}G^{(2j+1)}\) and \(T^KG=H_1H_3\cdots H_{2K-1}G^{(2K)}\). Thus the derivative recurrence and L1 control need only a finite composition lemma, not new improper-integral machinery.
+* For K=4, q_0,q_1,q_2 must be evaluated; q_3 and the global remainder are below \(1/N\). For j≥1, their absolute high-cone totals are bounded by \(r^{2j+1}N^{11/30-19j/30}\): j=1 gives \(N^{-4/15+o(1)}\), j=2 gives \(N^{-9/10+o(1)}\), and j=3 gives \(N^{-23/15+o(1)}\). This bound does not apply to q_0 because G' grows quadratically at +∞.
+* The exact q_0,q_1,q_2 central corrections are
+  \[
+  R_0=sG(0)/v,\quad
+  R_1=s^2(G''(0)/(2v)-G(0)/v^3),\quad
+  R_2=s^3(G^{(4)}(0)/(8v)-G''(0)/(2v^3)+3G(0)/v^5).
+  \]
+  Add these to the ordinary Lemma A coefficients before evaluation; the separate pieces have poles at \(v=0\), but their sums are smooth.
+* At T=Y, the ordinary q_0,q_1,q_2 Lemma A pieces pair with the F_m half through cotangent derivatives. The central corrections have the same endpoint phase \(e^{-2\pi i nN/Y}\), independent of k, and must be retained as a smooth block weight together with the incomplete Fresnel factor.
+* At T=1, \(x_0\gg1\) on the finite product cone and \(\lambda v_1^2\asymp nN\). Expand the lower incomplete-Fresnel tail through the first three coefficients and combine it with q_0,q_1,q_2 before applying sinc damping to A(1). The extra \(G(0)/v_1\) term is not itself sinc-damped.
 
-At T=Y the ordinary Lemma A pieces can be paired by cotangent derivatives; the remaining central corrections are in the same endpoint phase. At T=1 they must be combined with the lower incomplete-Fresnel tail before applying sinc damping.
+The high-cone evaluator must include these combined q_0,q_1,q_2 endpoint weights with uniform analytic/bit-complexity bounds and charge them to eBproc/eEnd. This block-evaluation bound, especially uniformity through \(v_Y=0\) and the lower-tail cancellation at T=1, is the main remaining WP-B5 proof obligation. Smoothness alone is not a cost bound.
 
-The RowBand trapezoid cost and the N^{1/15} stationary boundary-band count become unnecessary only after these statements are proved. Until then, keep the existing row files intact; do not delete them.
+The RowBand trapezoid cost and the \(N^{1/15}\) stationary boundary-band count become unnecessary only after these statements are proved. Until then, keep the existing row files intact; do not delete them.
 
 ### WP-B6 — Sum over `k` and `n`, define `cS`, discharge `hS` (medium, bookkeeping)
 Target: the ledger field `hS` with
