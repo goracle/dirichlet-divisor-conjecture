@@ -166,6 +166,20 @@ t to x0=sqrt(c/k), not by k alone. Near the edge of a stationary window,
 \]
 Therefore a claim that all stationary-half q1 endpoints and h2 remainders are O(k^{-2}) uniformly is not justified by row_nosaddle_left/right: those theorems only know that F1 is nonzero. Their quantitative versions must retain a lower bound kappa_gap for |F1|, supplied by the actual cutoff/window parameters. The flatness of the cutoff kills artificial endpoint terms at the window joins, but it does not remove the need to bound the remainders on the outer pieces or the terms at m,Y.
 
+For the actual symmetric window \(p=x_0-\Delta/2\), \(r=x_0+\Delta/2\), if \(0<\Delta\leq x_0\), monotonicity of \(F_1\) gives a concrete gap on both outer pieces:
+\[
+|F_1(t)|\geq \frac{4}{9}\frac{k\Delta}{x_0}
+\quad\text{for }t\in(0,p]\cup[r,\infty).
+\tag{4.1}
+\]
+Indeed \(F_1(p)=k(x_0^2/p^2-1)\) and
+\(|F_1(r)|=k(1-x_0^2/r^2)\); the two endpoint expressions are respectively at least \(3k\Delta/(4x_0)\) and \(4k\Delta/(9x_0)\). Since \(F_1'=-2c/t^3<0\), these are the minima on the left and right pieces. Thus one can take
+\[
+\kappa_{\rm gap}=\frac{4k\Delta}{9x_0}
+\asymp \sqrt{|F''(x_0)|}\,\operatorname{polylog}N
+\]
+when \(\Delta\asymp\operatorname{polylog}N/\sqrt{|F''(x_0)|}\). This is the quantitative input missing from row_nosaddle_left/right; it does not by itself bound cutoff derivatives, which still have to be included in the outer-amplitude estimates.
+
 ## 5. Revised implementation order
 
 1. Add ampDD and prove (1.1)–(1.2) for r≥2.
