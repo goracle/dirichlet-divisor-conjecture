@@ -239,3 +239,34 @@ or to a fast evaluator for degree ≥ 4 exponential sums / a curvature symmetry 
 square-root family. The latter would be a new result in computational number theory (it would
 very likely also improve Hiary's 4/13 for ζ). 9/28 is the best exponent supported by known
 primitives.
+
+## §I. Natural coordinates on the key surface: which keys move fast, which crawl
+
+Script: `notes/q1_q2_scripts/block_key_moves.py` (N = 10^30, a = B = 10^6 = N^{1/5},
+K = 10^3 = N^{1/10}, exact Taylor coefficients c_j of 2√(N a (B+t)) via mpmath).
+
+Exact form: c_j = λ · binom(1/2, j) · h^j with λ = 2√(N a B), h = 1/B. So the key is
+θ = λ·v(h) mod 1 with v(h) = (binom(1/2,j) h^j)_j: for a fixed block position B, the keys of all
+rows lie on one straight line through the 6-torus, parametrised by λ.
+
+"Cells moved" in coordinate j (cell = 1/K^j) by natural moves:
+
+| move | θ₁ | θ₂ | θ₃ | θ₄ | θ₅ | θ₆ | θ₇ |
+|---|---|---|---|---|---|---|---|
+| next row a → a+1 | 0.06 | 31 | 6·10⁴ | 39 | 0.03 | 2·10⁻⁵ | 2·10⁻⁸ |
+| block start B → B+1 | 0.3 | 470 | 3·10⁵ | 270 | 0.25 | 2·10⁻⁴ | 2·10⁻⁷ |
+| next block B → B+K | 190 | 2·10⁵ | 3·10⁸ | 3·10⁵ | 250 | 0.2 | 2·10⁻⁴ |
+
+Low coordinates (j ≤ 3–4) wrap many times per step: their cell is effectively random.
+High coordinates (j ≥ 5) crawl: they stay in one cell for many rows. Scaling: per row step,
+coordinate j moves ≈ N^{0.5−0.1j} cells once it stops wrapping.
+
+Search over all combined moves |δa|, |δB| ≤ 150 (90 000 moves) for one that is slow in θ₁ and
+θ₂ simultaneously: none, consistent with chance (expected ≈ 0.03). No hidden slow direction.
+
+Consequence for a "natural" table: share the slow coordinates across rows, handle the fast ones
+by an algorithm valid for arbitrary values. Fast-for-arbitrary-values exists only for degree ≤ 2
+(Hiary). Here θ₃, θ₄ are fast (scrambled, and large: θ₃K³ ≈ N^{0.4}), so the split needs an
+arbitrary-coefficient quartic evaluator. Making θ₃ slow forces K ≤ N^{1/30}, i.e.
+N^{0.367} blocks, worse than 9/28. And per slow key, a table over the fast coordinates is the
+full table again.
