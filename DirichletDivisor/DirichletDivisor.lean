@@ -336,6 +336,7 @@ import DirichletDivisor.HigherSplineCoupled
 import DirichletDivisor.ThreeTen.Exponents
 import DirichletDivisor.ThreeTen.BalancedExponents
 import DirichletDivisor.ThreeTen.Arch
+import DirichletDivisor.ThreeTen.LensRuns
 import DirichletDivisor.ThreeTen.Cone
 import DirichletDivisor.ThreeTen.SmoothDefect
 import DirichletDivisor.ThreeTen.Costs

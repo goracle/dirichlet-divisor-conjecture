@@ -10,8 +10,9 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | file | content | status |
 |---|---|---|
 | `Exponents.lean` | §6 balance: four cost exponents meet at `3/10` at `(λ,y) = (3/10, 11/30)`, uniquely; `max ≥ 3/10` always; `4/15` unreachable by tuning; side margins | proved |
-| `BalancedExponents.lean` | fifth exponent: balanced dual region `N^β M^γ`. With Li's `N^{1/22}M^{17/22}` the optimum is `9/28`; `3/10` iff `β + (2/5)γ ≤ 3/10`; needed saving over Li `δ ≥ 3/55`; free degree-`d` blocks force `(d+3)/(4d+6)` (so `d ≥ 6`); full-key tables force `6/19` | written (unbuilt) |
-| `Arch.lean` | evaluator-aware lens split: `cMid` is derived from low and balanced evaluator outputs; combined accuracy proves the replacement `hMid`; each evaluator carries its own `CostBound`; parameterized maximum-exponent cost theorem; explicit Li `9/28` and research `3/10` configurations | written (unbuilt) |
+| `BalancedExponents.lean` | fifth exponent: balanced dual region `N^β M^γ`. With Li's `N^{1/22}M^{17/22}` the optimum is `9/28`; `3/10` iff `β + (2/5)γ ≤ 3/10`; needed saving over Li `δ ≥ 3/55`; free degree-`d` blocks force `(d+3)/(4d+6)` (so `d ≥ 6`); full-key tables force `6/19` (cost-model statements, not lower bounds against arbitrary algorithms) | green |
+| `Arch.lean` | evaluator-aware lens split: `cMid` is derived from low and balanced evaluator outputs; combined accuracy proves the replacement `hMid`; each evaluator carries its own `CostBound`; parameterized maximum-exponent cost theorem; explicit Li `9/28` and research `3/10` configurations | green |
+| `LensRuns.lean` | I1 made concrete: `LensRoots` defines the low value as the pruned `m ≤ P` weighted run (`weightedRunLow`) and the cut value as the uncut cut subtrees (`weightedCutRun`) over a lens root family; `LensRoots.toSplit` proves `exact_split` from the single open field `decomp` (full weighted recursion over the roots computes `midTerm`) | written (unbuilt) |
 | `Cone.lean` | §4 restricted cone: `a²Q ≤ 2X`, `QX ≤ B²`; cubic key range (4.3); curvature (4.13); `α₃²`, `α₄²`; `N/(XQ⁴) ≤ N^{-1/3}` at `Q = N^{4/15}` | proved |
 | `SmoothDefect.lean` | §2 for any compact mean-zero probability `ψ`: defect `E` vanishes off `(-L,L)`, `0 ≤ E ≤ L`; exact correction identity (2.2) (generic and over divisor pairs), sign `smoothed − sharp ≥ 0` | proved |
 | `Hyperbola.lean` | **exact decomposition** `R(N) = 2(S − Corr) − Box + Mid`: `R` as a ramp sum over pairs, hyperbola split at column `Y`, closed-form `Box`, bridge to `SmoothDefect` | proved |
@@ -89,8 +90,11 @@ For the new Arch.lean path, the remaining obligations are:
    stationary and non-stationary remainders, endpoint accounting, dual tail,
    and block evaluation.
 2. hCorr — quadrature of the O(L) defect values.
-3. I1, LensSplit.exact_split — prove that the pruned low forest plus the
-   uncut subtrees rooted at its cut nodes equals midTerm exactly.
+3. I1, LensSplit.exact_split — reduced by LensRuns.lean to LensRoots.decomp:
+   the full weighted recursion over a lens root family (plus a root piece)
+   equals midTerm. The low/cut split itself is weightedRunLow_add_cutRun.
+   Instantiate ArchData with `split := R.toSplit` so the low evaluator is the
+   actual pruned forest, not a free value.
 4. I2, BalancedTransfer.accuracy — identify the cut-subtree contribution
    with the balanced dual target, with explicit endpoint and error terms.
 5. I3 — instantiate the disjoint dual index partition with the actual S-side
@@ -108,10 +112,9 @@ are satisfiable.
 
 ## Next steps
 
-1. Compile the new Arch.lean and the corrected BalancedExponents.lean with
-   the repository's pinned Lean toolchain; do not mark them green before that.
-2. Prove I1 using the weighted Sladkey recursion, with the cutoff nodes and
-   their uncut subtrees represented explicitly.
+1. Compile LensRuns.lean (Arch.lean and BalancedExponents.lean are green).
+2. Prove LensRoots.decomp: a lens version of the top-level region decomposition
+   (columns a > Y) plus weightedRun_eq_regionSpec_of_certificate at each root.
 3. Specify the balanced frequency index set, including boundary conventions,
    and prove I2 and the identification required by I3 before charging it.
 4. Attach the hS B-process implementation to the unbalanced frequency set.
