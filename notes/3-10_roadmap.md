@@ -197,8 +197,10 @@ assembly), `LowSide.lean` (cost charge).
 Target: `hMid` with `cMid` := the forest evaluator's output and `eMid = 0` (exact), via a
 prefix-closed partition lemma: every lattice pair in the lens lies in exactly one low leaf.
 This is a combinatorics-of-Farey-trees statement; it should be stated and proved in the Sladkey
-files' language.  **Needs a precise mathematical statement first** — write
-`notes/3-10_lens_partition.md` before Lean.
+files' language.  **See `notes/3-10_lens_partition.md`: numerically, the lens tree pruned at
+`m ≤ P` DOES have cut nodes with nonzero total (13 → 940 for N = 10⁹ → 10¹²), so the naive
+reading `cMid = pruned forest, eMid = 0` is false; the lens cut nodes need a separate
+evaluation (and cost bound) or a dual-side identity.**
 
 ---
 

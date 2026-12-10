@@ -1,0 +1,126 @@
+# `hMid`: what exactly has to be proved about the lens (statement note)
+
+**Status: problem statement + one numerical test, 2026-12-09.**  Result of the test (§4): reading (R1) is **false**.  The roadmap
+(§4) asks for a precise statement before any Lean.  Writing it down exposes an ambiguity in
+how the ledger field `hMid` relates to the cost model; this note records the ambiguity, the two
+coherent readings, and a numerical test that decides between them.
+
+## 1. The objects
+
+Exact decomposition (`Hyperbola.lean`, `R_exact_decomp`, proved):
+
+  `R(N) = 2(S − Corr) − Box + Mid`,  `Mid = midTerm N Y = rect N Y ⌊N⌋ Y ⌊N⌋`,
+
+i.e. `Mid = Σ_{a, b > Y, ab ≤ N} (N − ab)` (first-Riesz weight).  The pairs lie in the **lens**
+`Λ = {(a, b) : Y < a, Y < b, ab ≤ N}`, whose upper boundary is the hyperbola arc from
+`(Y, N/Y)` to `(N/Y, Y)`, slopes `|db/da| = N/a²` running from `Q = N/Y² = N^{4/15}` down to
+`1/Q`.
+
+Ledger field (`Ledger.lean`):
+
+  `hMid : |cMid n − midTerm (n+1) (Y n)| ≤ eMid n`,   `eMid ≤ 1/N`.
+
+Cost field (`Conditional.lean`): `hlow : lowCost N ≤ Pf N · 4 N^{3/10}(1 + log N / 2)` — the
+**pruned** forest (smaller products `m ≤ P = N^{4/15}`), from `lowSide_charge_at_balance`.
+
+## 2. The ambiguity
+
+The weighted Sladkey recursion (`cuberoot/weighted_sladkey.py`, Lean in `Sladkey/`) computes
+lattice sums under the hyperbola by a Farey/convex-hull tree.  `transfer_check.py` shows, on the
+**full** `A_n` recursion, that cutting at `m > P` gives an exact partition
+`low total + cut total = full total`, where the cut nodes are evaluated **by the uncut
+recursion** (cost not counted in the `N^{3/10}` budget).
+
+So there are two readings of "the low forest computes `Mid`":
+
+**(R1) The lens is computed entirely by the pruned forest.**  Then one needs a lemma: *the
+Sladkey recursion restricted to `Λ`, pruned at `m ≤ P`, has no cut nodes* (every node of the
+lens tree has smaller product `≤ P`), so `cMid = Mid` exactly with `eMid = 0` and cost within
+`hlow`.  Heuristic check: a Farey node with slope `k/n` (denominators of the convex-hull
+edge) touches the hyperbola where `N/a² ≈ k/n`; its product `m ≈ nk`-type quantity grows as the
+slope's denominators grow.  Whether *all* lens nodes satisfy `m ≤ N^{4/15}` is a concrete
+claim about the slope range `[1/Q, Q]` — it is **not** obviously true (large-denominator slopes
+inside `[1/Q, Q]` exist), so (R1) needs either a proof or a counterexample.
+
+**(R2) The lens's cut nodes are accounted for by the dual sum.**  This is the reading of
+`3-10_conditional_case.md` §5 ("every high child cut at `m > P` is represented exactly once in
+(3.7)").  But in the exact decomposition, the dual sum (3.7) arises from the B-process on `S`
+(columns `a ≤ Y`), which is a *different* region from `Λ`.  For (R2) to be consistent with
+`R = 2(S − Corr) − Box + Mid`, one needs an identity of the shape
+
+  `Σ_{cut nodes of the lens tree} (node value) = (some explicit part of the B-process dual sum)
+   + (terms already in the ledger)`,
+
+and then the ledger must be restructured: `hS` and `hMid` would share that part (it cannot be
+counted in both).  Under (R2) the current field `hMid`, with `cMid` the pruned-forest output
+alone, is **false as stated** unless the cut part is added to `cMid` from the dual side.
+
+## 3. Why this matters for the exponent
+
+* Under (R1) the decomposition is already right: `S` (B-process, cubic blocks on the cone
+  `k ≥ Qn`) and `Mid` (pruned forest) are disjoint and both `N^{3/10+o(1)}`.
+* Under (R2) the cubic-block dual must be extended to cover the lens's high nodes, or the
+  lens's high part must be shown to vanish / be small.  The cost accounting of `hhigh` would
+  then include it.
+
+The slope ranges suggest (R1) is at least plausible: the dual cone `k ≥ Qn` corresponds to
+hyperbola slopes `≥ Q`, i.e. to the columns `a ≤ Y` that `S` already covers, while the lens has
+slopes in `[1/Q, Q]`.  The Farey nodes whose *smaller product* exceeds `P` are those whose
+edge vectors `(a₁, b₁), (a₂, b₂)` both have `a_i b_i > P`; the question is whether such edges
+occur on the lens boundary.
+
+## 4. The decisive numerical test (cheap)
+
+Run the weighted Sladkey recursion on the lens only (top regions with slopes in `[1/Q, Q]`,
+i.e. restrict the top-level loop of `weighted_half_region` to `x` with `Y < x` and the
+symmetric half) with the `m > P` cutoff of `transfer_check.py`, `P = ⌊N^{4/15}⌋`,
+`Y = ⌊N^{11/30}⌋`, and record:
+
+1. `cut_nodes` and `cut_total` restricted to the lens;
+2. `low_total` vs the exact `Mid` (brute force for small `N`, or `hoying`-based identities).
+
+Outcomes:
+* `cut_nodes = 0` for all tested `N` (10⁹ … 10¹⁴): evidence for (R1); then state and prove the
+  lemma "lens nodes have `m ≤ P`" in the Sladkey files' language.
+* `cut_nodes > 0` with `cut_total ≠ 0`: (R1) is false; the ledger needs the (R2)
+  restructuring, and the identity in §2 must be found and tested numerically before Lean.
+
+## 5. Lean statement to aim for under (R1)
+
+In the `Sladkey/` vocabulary (to be matched to the actual definitions there):
+
+  `lens_nodes_small : ∀ node ∈ lensTree N Y, min (a₁ b₁) (a₂ b₂) ≤ P`,
+  `lens_forest_exact : lensForest N Y P = midTerm N Y`,
+
+with `lensForest` the pruned evaluator and `P = ⌊N^{4/15}⌋`, `Y = ⌊N^{11/30}⌋`.  Then
+`hMid` holds with `cMid := lensForest`, `eMid := 0`, and `hlow` is the existing spine charge.
+
+## 6. Test result (run 2026-12-09): the lens tree has cut nodes
+
+Script: `notes/q1_q2_scripts/lens_cut_test.py` (drives the real recursion via
+`transfer_check.cutoff_region`; top regions with `x₄ > Y` are the lens half `x ∈ (Y, √N]`,
+i.e. integer slope steps `a₁ ≲ Q`).  `P = round(N^{4/15})`, `Y = round(N^{11/30})`:
+
+| `N` | `P` | `Y` | lens regions | lens cut nodes | lens cut total | non-lens regions | non-lens cut nodes |
+|---|---|---|---|---|---|---|---|
+| 1e9  | 251  | 1995  | 250  | 13  | 441       | 377  | 376  |
+| 1e10 | 464  | 4641  | 462  | 62  | 6003      | 892  | 890  |
+| 1e11 | 858  | 10799 | 856  | 251 | 153736    | 2065 | 2063 |
+| 1e12 | 1585 | 25119 | 1583 | 940 | 2059688   | 4713 | 4711 |
+
+* Non-lens regions (slopes `≥ Q`, the part `S` covers) are cut at the root, as expected — the
+  whole non-lens part is the B-process side.
+* **Lens regions do contain cut nodes (`m > P`) with nonzero total**, and their number grows
+  (×4.8, ×4.0, ×3.7 per decade).  So "the pruned forest computes `Mid` exactly" (R1) is false
+  with this cutoff, and `hMid` with `cMid :=` pruned forest, `eMid = 0` cannot hold.
+
+Consequences / next questions:
+1. The lens cut nodes are deep Farey nodes (large-denominator slopes inside `[1, Q]`).  Their
+   total must come from somewhere: either the cubic-block dual (R2 — then the dual cone must be
+   enlarged beyond `k ≥ Qn`, and `hS`/`hhigh` restructured), or a cheaper direct evaluation.
+2. Measure the cost of evaluating the lens cut nodes by the uncut recursion (count of nodes in
+   their subtrees) to see whether it already fits `N^{3/10+o(1)}`; if yes, (R1′): "pruned
+   forest + uncut evaluation of lens cut nodes" with a separate cost bound — then `hMid` holds
+   exactly and only the cost model changes.
+3. Check whether a different lens cutoff (e.g. `P_lens` depending on the slope, or the
+   survival-certificate pruning of `4-15_spine_length_charge.md`) removes the cut nodes.
