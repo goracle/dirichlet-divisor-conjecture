@@ -201,7 +201,7 @@ A Faà di Bruno term with \(\ell\leq j\) differentiated S-factors is bounded by
 \[
 |H^{(j)}(v)|\leq C_jr^jR^{-j},\qquad
 |g_{\alpha,r}^{(j)}(v)|\leq C_jr^jR^{-5-j}.
-\tag{4.8}
+\tag{4.6}
 \]
 The last expression is integrable. On the remaining compact interval, z is bounded away from zero and all derivatives of S(alpha/z) are uniformly bounded for alpha in [0,C], giving the same \(C_{m,C}r^m\) control. Together, the compact and tail estimates prove the global symbol target (4.7), with an L1 constant uniform in alpha and r≥m, once the stated tail differentiations are written out.
 
@@ -212,7 +212,7 @@ The target global symbol lemma is therefore
 \leq C_{m,C}r^m
 \quad(m\geq4,\ r\geq m,\ 0\leq\alpha\leq C).
 }
-\tag{4.9}
+\tag{4.7}
 \]
 This is a proof obligation, not yet an established theorem. Its tail proof should be made quantitative in the two regimes above; the product cutoff (4.2) is essential.
 
@@ -228,17 +228,17 @@ one obtains
 \leq \left(\prod_{j=1}^K\frac1{2j-1}\right)
  \|G^{(2K)}\|_{L^1(\mathbb R)}
 \ll_K x_0^2r^{2K}.
-\tag{4.10}
+\tag{4.8}
 \]
 Thus (2.1) can be applied directly to the *entire* interval \([v_m,v_Y]\), even when it does not contain zero. The remainder is bounded by
 \[
-\boxed{E_{\rm whole}\ll_K x_0^2r^{2K}\lambda^{-K},}\tag{5.1}}
+\boxed{E_{\rm whole}\ll_K x_0^2r^{2K}\lambda^{-K},}\tag{4.9}
 \]
-and the only boundary terms are the genuine endpoints \(m,Y\). There are no artificial split points and no \(\chi\)-derivatives. This is the preferred WP-B4 target if (4.4) can be proved.
+and the only boundary terms are the genuine endpoints \(m,Y\). There are no artificial split points and no \(\chi\)-derivatives. This is the preferred WP-B4 target if (4.7) can be proved.
 
 ## 5. Conditional summed exponent
 
-Assume the global symbol lemma (4.7) holds uniformly for the stationary rows \(k\geq Qn\), so that the whole-interval remainder (4.10) applies, and the outer weights contribute the existing \(n^{-2}\). Since
+Assume the global symbol lemma (4.7) holds uniformly for the stationary rows \(k\geq Qn\), so that the whole-interval remainder (4.9) applies, and the outer weights contribute the existing \(n^{-2}\). Since
 \[
 x_0^2=\frac{nN}{k},\qquad
 \lambda=\sqrt{nNk},
