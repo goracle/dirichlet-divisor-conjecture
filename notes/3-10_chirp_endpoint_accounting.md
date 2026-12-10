@@ -376,7 +376,7 @@ x_0^2\lambda^{-1/2}w^{-9}
 \ll N^{-11/6}.
 \tag{6.9}
 \]
-The coefficient contributions with \(\\ell=1,2,3\) have the extra factor \((r^2/\\lambda)^\\ell\). Since \(k\\geq1\) gives \(\\lambda\\geq\\sqrt N\), these factors are uniformly at most \(N^{-\\ell/2+o(1)}\), including on the far-left tail.
+The coefficient contributions with \(\ell=1,2,3\) have the extra factor \((r^2/\lambda)^\ell\). Since \(k\geq1\) gives \(\lambda\geq\\sqrt N\), these factors are uniformly at most \(N^{-\ell/2+o(1)}\), including on the far-left tail.
 
 For the ordinary endpoint coefficients \(B_0,\ldots,B_3\), apply the full paired cotangent-derivative HasSum first, then subtract the finitely many terms with \(|u_Y|\leq U\) that were evaluated directly by the transition formula. This prevents double-counting and does not change the \(N^{1/4+o(1)}\) work bound.
 
