@@ -120,10 +120,13 @@ private theorem partialRieszBox_square_eq_genSquare
     mul_le_mul hxY hyY (by positivity) (by positivity)
   have hnonneg : 0 ≤ (n : ℝ) + 1 - (x : ℝ) * (y : ℝ) := by
     linarith
-  change
-    max ((n : ℝ) + 1 - (x : ℝ) * (y : ℝ)) 0 =
-      (n : ℝ) + 1 - (x : ℝ) * (y : ℝ)
-  rw [max_eq_left hnonneg]
+  have hcast : ((x * y : ℕ) : ℝ) = (x : ℝ) * (y : ℝ) := by
+    norm_cast
+  have hweight :
+      lensWeight n ((x : ℤ) * (y : ℤ)) =
+        (n : ℝ) + 1 - (x : ℝ) * (y : ℝ) := by
+    simp [lensWeight]
+  rw [hcast, hweight, max_eq_left hnonneg]
 
 /--
 Exact lens identity before the top-loop partition:
@@ -153,6 +156,9 @@ private theorem midTerm_eq_half_formula
     nlinarith [hY, hprod]
   have hYle : Y ≤ n + 1 := by
     exact_mod_cast hYleR
+  have hfloor : ⌊((n : ℝ) + 1)⌋₊ = n + 1 := by
+    rw [← Nat.cast_one, ← Nat.cast_add]
+    exact Nat.floor_natCast _
   have hHyp :=
     ThreeTen.hyperbola ((n : ℝ) + 1) Y (n + 1) hYle
   have hLow :=
@@ -161,10 +167,13 @@ private theorem midTerm_eq_half_formula
     ThreeTen.rect_eq_partialRieszBox ((n : ℝ) + 1) Y Y
   have hFull :=
     ThreeTen.R_eq_rect ((n : ℝ) + 1) (by positivity)
+  rw [hfloor] at hFull
   have hMidRect :
       ThreeTen.midTerm ((n : ℝ) + 1) Y =
         ThreeTen.rect ((n : ℝ) + 1) Y (n + 1) Y (n + 1) := by
-    simp [ThreeTen.midTerm]
+    unfold ThreeTen.midTerm
+    rw [hfloor]
+    rfl
   have hMidR :
       ThreeTen.midTerm ((n : ℝ) + 1) Y =
         R ((n : ℝ) + 1) -
@@ -173,7 +182,7 @@ private theorem midTerm_eq_half_formula
     have hHyp' := hHyp
     rw [hLow, hBox] at hHyp'
     rw [← hFull] at hHyp'
-    rw [← hMidRect]
+    rw [← hMidRect] at hHyp'
     linarith
   rw [hMidR, R_succ_eq_cumSum,
     Paired.cumSum_eq_half_add_half_sub_square (lensWeight n) n,
@@ -258,10 +267,10 @@ theorem decomposition (n : ℕ) (hn : Lg.N0 ≤ (n : ℝ) + 1) :
     have hspec := Sladkey.ceilCubeRoot_spec (2 * n)
     rw [hz] at hspec
     omega
-  have hsqrtPos : 0 < Nat.sqrt n := Nat.sqrt_pos.2 hnPos
+  have hsqrtPos : 0 < Nat.sqrt n := Nat.sqrt_pos.mpr hnPos
   have hxMin : 0 < lensXMin n := by
     unfold lensXMin
-    exact Nat.min_pos_iff.mpr ⟨hceilPos, hsqrtPos⟩
+    exact lt_min hceilPos hsqrtPos
   have hhalf :=
     Paired.genHalf_decomp_upTo (lensWeight n) n (lensXMin n)
       (lensRootFuel Lg n) hnPos (by rfl) hxMin
