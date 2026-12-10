@@ -201,9 +201,9 @@ A Faà di Bruno term with \(\ell\leq j\) differentiated S-factors is bounded by
 \[
 |H^{(j)}(v)|\leq C_jr^jR^{-j},\qquad
 |g_{\alpha,r}^{(j)}(v)|\leq C_jr^jR^{-5-j}.
-\tag{4.7}
+\tag{4.8}
 \]
-The last expression is integrable. On the remaining compact interval, z is bounded away from zero and all derivatives of S(alpha/z) are uniformly bounded for alpha in [0,C], giving the same \(C_{m,C}r^m\) control. This proves the target (4.4) with an L1 constant uniform in alpha and r≥m, once the stated tail differentiations are written out.
+The last expression is integrable. On the remaining compact interval, z is bounded away from zero and all derivatives of S(alpha/z) are uniformly bounded for alpha in [0,C], giving the same \(C_{m,C}r^m\) control. Together, the compact and tail estimates prove the global symbol target (4.7), with an L1 constant uniform in alpha and r≥m, once the stated tail differentiations are written out.
 
 The target global symbol lemma is therefore
 \[
@@ -212,7 +212,7 @@ The target global symbol lemma is therefore
 \leq C_{m,C}r^m
 \quad(m\geq4,\ r\geq m,\ 0\leq\alpha\leq C).
 }
-\tag{4.4}
+\tag{4.9}
 \]
 This is a proof obligation, not yet an established theorem. Its tail proof should be made quantitative in the two regimes above; the product cutoff (4.2) is essential.
 
@@ -228,18 +228,17 @@ one obtains
 \leq \left(\prod_{j=1}^K\frac1{2j-1}\right)
  \|G^{(2K)}\|_{L^1(\mathbb R)}
 \ll_K x_0^2r^{2K}.
-\tag{4.5}
+\tag{4.10}
 \]
 Thus (2.1) can be applied directly to the *entire* interval \([v_m,v_Y]\), even when it does not contain zero. The remainder is bounded by
 \[
-\boxed{E_{\rm whole}\ll_K x_0^2r^{2K}\lambda^{-K},}
-\tag{4.6}
+\boxed{E_{\rm whole}\ll_K x_0^2r^{2K}\lambda^{-K},}\tag{5.1}}
 \]
 and the only boundary terms are the genuine endpoints \(m,Y\). There are no artificial split points and no \(\chi\)-derivatives. This is the preferred WP-B4 target if (4.4) can be proved.
 
 ## 5. Conditional summed exponent
 
-Assume the central remainder bound (3.2) holds uniformly for the stationary rows \(k\geq Qn\), and the outer weights contribute the existing \(n^{-2}\). Since
+Assume the global symbol lemma (4.7) holds uniformly for the stationary rows \(k\geq Qn\), so that the whole-interval remainder (4.10) applies, and the outer weights contribute the existing \(n^{-2}\). Since
 \[
 x_0^2=\frac{nN}{k},\qquad
 \lambda=\sqrt{nNk},
@@ -260,7 +259,7 @@ its total is bounded by
 \]
 because \(Q=N^{4/15}\). At K=4 this is \(N^{-23/15+o(1)}\), which clears the ledger's \(1/N\) budget. The WP-B3 outer-tail remainder with J=5 is separately \(N^{-16/15+o(1)}\).
 
-This exponent calculation is conditional on the uniform L1/supremum bounds for the transformed central amplitude and on the explicit accounting of the split-point and true endpoint terms. It is not yet a proved hS bound.
+This exponent calculation is conditional on the global L1 symbol lemma and on the explicit evaluation/accounting of the genuine endpoint q_j terms. It is not yet a proved hS bound.
 
 ## 6. Why this is preferable to a narrow compact window
 
@@ -271,8 +270,8 @@ The finite-interval identity (2.1) puts the endpoint transition into \(\Phi_\lam
 1. Prove smoothness of q_f at zero and the one-step identity (1.1).
 2. Prove the K-fold identity (2.1) and coefficient formula (2.2).
 3. Prove the integral representation (2.3) and bound (2.4).
-4. Prove the true-amplitude derivative bounds for G on the central v-interval.
-5. Derive explicit split-point terms and combine them with the outer Lemma A terms.
-6. Prove the central remainder sum (4.1), keeping the actual endpoint Fresnel factor in the computed value.
+4. Prove the global symbol lemma (4.7) for the true transformed amplitude, uniformly on the full product-frequency cutoff.
+5. Derive explicit formulas and summation/cost bounds for the genuine endpoint q_j corrections at t=1,Y; the Fresnel factor already retains the upper transition exactly.
+6. Prove the whole-interval remainder sum (5.1) and combine it with the J=5 non-stationary half.
 
 This supplies a concrete candidate for a replacement of the narrow compact-window expansion. It does not make the incomplete-Fresnel remainder or the endpoint accounting automatic; those are precisely the remaining proof obligations.
