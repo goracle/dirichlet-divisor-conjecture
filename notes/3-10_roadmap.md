@@ -150,9 +150,12 @@ The earlier row classifier (row_nosaddle_*, row_box, row_band) is the existing c
 
 WP-B5 is therefore narrowed to:
 * prove the product cutoff nk ≤ M_prod ≍ N/h² uniformly gives α=O(1);
-* derive explicit formulas for the q_j endpoint corrections and show they are smooth/evaluable in the block variables; `notes/3-10_chirp_endpoint_accounting.md` gives the exact q_0 identity: ordinary Lemma A endpoint term plus `s G(0)/v_T`;
+* use the exact decomposition in `notes/3-10_chirp_endpoint_accounting.md`: every transformed endpoint coefficient is the ordinary Lemma A coefficient plus an explicit finite central correction built from `G^(2ℓ)(0)` and odd powers of `v_T`;
+* prove the combined endpoint weights are smooth through `v_T = 0` and fit the finite high-cone block evaluator (do not estimate the two singular pieces separately);
 * prove the t=1 corrections are killed to the required budget by sinc damping;
 * include the t=Y incomplete Fresnel and q_j corrections in the finite high-cone evaluator, with total cost charged to eBproc/eEnd.
+
+At T=Y the ordinary Lemma A pieces can be paired by cotangent derivatives; the remaining central corrections are in the same endpoint phase. At T=1 they must be combined with the lower incomplete-Fresnel tail before applying sinc damping.
 
 The RowBand trapezoid cost and the N^{1/15} stationary boundary-band count become unnecessary only after these statements are proved. Until then, keep the existing row files intact; do not delete them.
 
