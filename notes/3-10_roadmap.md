@@ -106,14 +106,14 @@ Target: for `n ≥ 1`, `Y ≥ 2`:
 
 Companion audit: `notes/3-10_wp_b1_b2_audit.md` records the exact finite-sum bridge, the `n = 0` edge case, the Poisson endpoint half-weights, and the first-column bound.
 
-### WP-B3 — Second-order Lemma A on each half, exact first two endpoint orders (medium)
+### WP-B3 — Lemma A remainders and endpoint corrections (medium–hard)
 Target: on a no-saddle piece `[a, b]`, `J = 2` from `row_nosaddle_*` gives
 `∫ φ e(F) = (q₀(b)e(F(b)) − q₀(a)e(F(a))) + (q₁(b)… − …) + ∫ h₂ e(F)` with
 `q₀ = φ/(2πi F')`, `q₁ = −(q₀)'/(2πi F')`.
 Needed: `|q₁| ≤ C₁(φ, φ')/F'²` and `∫|h₂| ≤ C₂/k²`-type bounds for `φ = ampR`, `F' = x ∓ k`
 (or `c/t² − k`).  These give the `k`-summable remainder.  The first-order endpoint terms are
 summed in closed form by `paired_first_endpoint` (done); the second-order ones are `O(k⁻²)`
-and summed absolutely.
+and summed absolutely for each fixed row.
 Inputs: `AmpBounds` (`|A'| ≤ 1+2r`), plus `|A''|` (to prove: `≤ C r² / t`).
 
 Companion audit: `notes/3-10_wp_b3_audit.md` derives the exact `A''` formula and the generic `h₂` bound. Important budget correction: `J = 2` proves summability, but its absolute bound on the `F_m` half is only `N^{-4/15+o(1)}` after summing `k,n`, not `1/N`. A `J = 5` estimate (or explicit evaluation/cancellation of the low-order remainder) is needed for that half. For the stationary `Fphase` half, retain the actual gap lower bound `κ_gap = |F'|`; `row_nosaddle_*` alone does not give a uniform `k^{-2}` estimate. The new amplitude bound requires `r ≥ 2`.
