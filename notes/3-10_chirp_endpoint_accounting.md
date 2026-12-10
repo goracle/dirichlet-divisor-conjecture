@@ -83,7 +83,7 @@ Every q_j is smooth at v=0. The endpoint contribution in the K-step expansion is
       -q_j(v_1)e^{-2\pi i\lambda v_1^2}\bigr),
 \tag{3.2}
 \]
-times the common saddle phase \(e^{-2\pi i\sqrt{ck}}\).
+times the common saddle phase \(e(-2\sqrt{ck})\).
 
 For j≥1 these are not literally the q_j functions from LemmaAData.lean: the subtraction of f_j(0) at each step inserts central Taylor-coefficient corrections. However, the correction can be written exactly. For v≠0 define
 \[
@@ -127,7 +127,7 @@ R_2(v)=s^3\left(\frac{G^{(4)}(0)}{8v}
 \]
 Here \(-s^{j+1}q_j=B_j+R_j\). These are algebraically explicit, but they are not separate functions to evaluate near resonance: each \(R_j\) must be added to \(B_j\) before taking \(v\to0\). All pieces of the endpoint package have the same original endpoint phase \(e^{-2\pi i c/T}\) when \(T\) is an integer, since
 \[
-e^{-2\pi i\sqrt{ck}}e^{-2\pi i\lambda v_T^2}
+e(-2\sqrt{ck})e^{-2\pi i\lambda v_T^2}
 =e^{2\pi iF_+(T)}=e^{-2\pi i c/T}.
 \]
 Thus the central corrections do not create a new oscillatory phase in k. Their remaining k-dependence is through \(\lambda\), \(v_T\), and \(\alpha\); the block evaluator must accept this as an additional smooth weight, with uniform analytic bounds across \(v_T=0\).
@@ -261,6 +261,6 @@ In particular \(q_j(t)\to0\) at t=0 for r large, and for J=5,
 \ll r^5(nN)^{-1}(2\pi nh)^{-r},
 \tag{5.8}
 \]
-because \(rB/c=2\pi rh/N=O(N^{-7/10})\) when \(h=N^{3/10}/r\). The right side is super-polynomially small uniformly for n≥1, since h grows like \(N^{3/10}/\log N\) and r is a sufficiently large constant multiple of log N. This proves the lower endpoint package is negligible, conditional only on the routine fixed-order derivative inductions (5.5)–(5.7), plus the already-budgeted global K=4 remainder in (5.3).
+because \(rB/c=2\pi rh/N=O(N^{-7/10})\) when \(h=N^{3/10}/r\). The right side is super-polynomially small uniformly for n≥1, since h grows like \(N^{3/10}/\log N\) and r is a sufficiently large constant multiple of log N. The product cone contains at most \(O(M_{\\rm prod}\log N)=N^{2/5+o(1)}\) pairs, so the estimate remains negligible after summing all rows with their (n^{-2}) weights. This proves the lower endpoint package is negligible, conditional only on the routine fixed-order derivative inductions (5.5)–(5.7), plus the already-budgeted global K=4 remainder in (5.3).
 
 
