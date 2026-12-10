@@ -71,3 +71,43 @@ The strip contains ~L log N points, so the method must count without enumerating
 does globally, but locally and below the global N^{1/3} hull bound. Not known to me; worth a
 literature search ("short interval divisor sum algorithm", "lattice points thin hyperbolic
 strip counting").
+
+## 4. The exact identity: our smoothed sum *is* a difference of a higher Riesz mean
+
+With ψ = box spline of r uniform laws on [−h, h] (Lean `boxSpline h r`) and
+R_p(x) = Σ_{k<x} d(k)(x−k)^p:
+
+  S(N) = Σ_k d(k) (ψ * ramp)(N − k) = δ_{2h}^r R_{r+1}(N) / ((2h)^r (r+1)!),
+
+δ_{2h} the centred difference with step 2h, i.e. the points N + (r − 2i)h, i = 0..r. (Each
+box convolution integrates x₊^p/p! once and takes one difference.) Checked numerically
+(N = 1000, r = 3, h = 2.5: 3281377.2462 both ways, up to quadrature error).
+
+So "higher Riesz mean + differencing" and "smoothing + correction" are literally the same
+computation; Riesz order ↔ number of boxes r, difference step ↔ 2h, smoothing radius L = rh ↔
+correction window. The dual of S has length ≈ N/h² ≈ N/L² (up to r²): the uncertainty trade.
+
+Why Riesz smoothing cannot touch the balanced bottleneck: after the B-process the smoothing
+multiplier ψ̂ is evaluated at n/a ≈ √(nk/N) = √(m/N) — it sees only the **product** m = nk. The
+balanced difficulty is about the **ratio** k/n (near-diagonal dual pairs) at fixed product.
+A weight that is a function of N − k (any Riesz mean) is constant along hyperbolas, so it can't
+damp the ratio direction.
+
+## 5. A combination that does something: Riesz weights on the column split (with "pairing")
+
+The hyperbola split at a = Y (S side a ≤ Y, lens a, b > Y) is sharp in the column variable. That
+sharp cut is what creates
+* the a = Y Fresnel/transition rows on the S side (WP-B5, N^{1/15} transition-row work), and
+* the `endpointTerm` in `BalancedTransfer` (I2) on the lens side.
+Those two boundary terms are each other's mirror ("pairing" the high side with the dual).
+
+Replace the sharp cut by a Riesz-type polynomial partition of unity in a (and b) across a window
+[Y, Y + W]: weight χ(a) = 1 below, a degree-j polynomial ramp inside, 0 above, and 1 − χ on the
+lens side. Because χ is polynomial in a, the lens side keeps polynomial lattice weights, so the
+weighted Sladkey recursion still applies exactly. On the S side the column function g_n(a)χ(a)
+is C^{j−1} at the window ends, so the Y-endpoint terms of the B-process are O((W·stuff)^{-j}) —
+no incomplete-Fresnel row — and the transfer's endpoint term disappears the same way.
+
+Effect: removes the endpoint machinery on both sides (a real simplification of WP-B5 and I2),
+exponent unchanged — the balanced cost is still Li's / FastBlocks. The window costs W extra
+columns on the S side (W ≤ Y keeps eHigh unchanged).
