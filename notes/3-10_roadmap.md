@@ -134,7 +134,7 @@ explicitly in `n, k, N, h, r`.  Strategy:
    The current `Δ ≍ polylog/√κ` choice has `λδ² ≍ polylog²`, so the cutoff derivatives cancel the polynomial stationary-phase gain; fixed `K=5` does not establish the `1/N` window budget.
 Lean shape: prove the chainMaj-to-L1 combination first, then derivative bounds for a genuinely scaled cutoff and amplitude. The window-width/boundary-band tradeoff or an incomplete-Fresnel remainder must be repaired before assigning `eBproc`.
 
-Companion audit: `notes/3-10_wp_b4_audit.md` derives the (x₀²δ) scale and the cutoff-loss obstruction. It also records the widened-band and incomplete-Fresnel alternatives; neither has yet been shown to meet the certified `eEnd` cost.
+Companion audit: `notes/3-10_wp_b4_audit.md` derives the (x₀²δ) scale and the cutoff-loss obstruction. The more concrete proposed replacement is `notes/3-10_incomplete_chirp_expansion.md`: an exact finite-interval divided-difference recurrence with incomplete Fresnel main term, no cutoff, and conditional central error `O(r^{2K}N^{1-19K/30})` (K=4 suffices), plus J=5 outer tails. The transformed-amplitude derivative and split-point endpoint accounting still need proof.
 
 ### WP-B5 — Parameter choice per row and the boundary band (medium)
 Target: a row classifier: given `(n, k)` with `x₀ = √(nN/k)`:
@@ -144,6 +144,8 @@ Target: a row classifier: given `(n, k)` with `x₀ = √(nN/k)`:
   (2πF')²|φ| + …`).
 With `Δ ≍ polylog / √κ`, `κ = |F''(x₀)| = 2k^{3/2}/√(nN)` (`3-10_finite_interval_bprocess.md`
 §2).  Count of band rows is `N^{1/15+o(1)}` (same note §4).
+
+Alternative for the stationary half: the finite-interval expansion in `notes/3-10_incomplete_chirp_expansion.md` uses the central interval `[x₀/2, 2x₀]` and retains the actual upper endpoint through an incomplete Fresnel factor. If that route is implemented, the near-`Y` `row_band` trapezoid is unnecessary for the stationary phase; only the saddle-inside/outside split and the explicit qⱼ endpoint corrections remain. The correction terms at the artificial split points have phase `e(-5√(nNk)/2)` and must be included in the block evaluator, not discarded.
 
 ### WP-B6 — Sum over `k` and `n`, define `cS`, discharge `hS` (medium, bookkeeping)
 Target: the ledger field `hS` with
