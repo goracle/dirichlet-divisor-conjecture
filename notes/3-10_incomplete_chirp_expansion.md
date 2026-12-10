@@ -103,9 +103,15 @@ Thus, on any finite interval \(v_m\leq v\leq v_Y\) corresponding to \(m\leq t\le
 \int_{v_m}^{v_Y}G(v)E_\lambda(v)\,dv.
 \tag{3.1}
 \]
-Apply (2.1) to this integral. The endpoint terms are at \(m,Y\); there is no auxiliary cutoff \(\chi\). The incomplete Fresnel factor automatically retains the \(a=Y\) transition, and no row classifier is needed to decide whether the saddle is just inside, on, or just outside that endpoint (when the saddle itself belongs to the original interval).
+When the saddle \(x_0\) belongs to \([m,Y]\), split the t-interval at the fixed relative points
+\[
+t_-=\max(m,x_0/2),\qquad t_+=\min(Y,2x_0).
+\]
+The central interval \([t_-,t_+]\) maps into \(|v|\leq1/\sqrt2\) and contains the saddle. Apply (2.1) to this central interval. Apply J-fold Lemma A in the original t-variable to the left and right tails, when present. The incomplete Fresnel factor on the central interval retains the \(a=Y\) transition exactly, even when Y is arbitrarily close to \(x_0\); no narrow boundary band is needed for that transition.
 
-For a bounded central interval \(|v|\leq1\), the true transformed amplitude has the scale
+The central formula has endpoint q_j-terms at \(t_-,t_+\). When one of these is an artificial split point \(x_0/2\) or \(2x_0\), keep it explicitly and combine it with the corresponding outer Lemma A endpoint term. Do not silently discard it. Since \(|F'|=3k\) at either split point, these are regular explicit row contributions. The lower true endpoint \(m=1\) remains covered by the left-tail damping/endpoint analysis.
+
+For the central interval \(|v|\leq1/\sqrt2\), the true transformed amplitude has the scale
 \[
 |G^{(j)}(v)|\leq C_jx_0^2r^j
 \]
