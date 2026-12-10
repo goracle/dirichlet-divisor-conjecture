@@ -152,6 +152,35 @@ So a five-step Lemma A expansion need not discard its first four endpoint correc
 
 The amplitude derivative side has a systematic route to all fixed orders. Let D=x·d/dx. For fixed j and r≥j, Leibniz expansion of D^j(S^r), together with |D^m S(x)|≤C_m max(1,|x|^{m−1}) for m≥1, gives |D^j(S^r)|≤C_j r^j: at |x|≥1 the r factors contribute total decay |x|^{−r}, while the j derivatives contribute at most |x|^j. Since A(t)=tS(C/t)^r, this implies |A^(j)(t)|≤C_j r^j t^{1−j}. On the F_m phase, |F_{m+1}|/F_1≤(m+1)!/t^m. These are the natural induction inputs for proving a uniform J-fold bound of the shape (3.4); the remaining task is to formalize the chain recurrence with constants.
 
+In fact, the Lemma A recurrence suggests the stronger joint induction target
+\[
+|h_j^{(s)}(t)|\leq C_{j,s}r^{j+s}t^{1-j-s}F_1(t)^{-j},
+\qquad
+|q_j^{(s)}(t)|\leq C_{j,s}r^{j+s}t^{1-j-s}F_1(t)^{-j-1},
+\tag{3.5}
+\]
+for \(j+s\leq J\), \(r\geq J\). For \(F_m\),
+\[
+F_1^{(m)}(t)=(-1)^m(m+1)!\frac c{t^{m+2}},
+\qquad
+|F_1^{(m)}(t)|\leq (m+1)!\frac{F_1(t)}{t^m}.
+\]
+Repeated differentiation of \(F_1^{-1}\) therefore gives
+\(|(F_1^{-1})^{(m)}|\leq C_m F_1^{-1}t^{-m}\). Combining this with the amplitude bounds and Leibniz's rule proves (3.5) by induction on j, with s descending through the derivative budget. In particular,
+\[
+|h_J(t)|\leq C_Jr^J\frac{t^{1-J}}{(k+nQ)^J}.
+\]
+For \(J\geq3\), \(\int_1^Y t^{1-J}\,dt\leq1/(J-2)\), and
+\[
+\sum_{k\geq1}(k+nQ)^{-J}\leq\frac{(nQ)^{1-J}}{J-1}.
+\]
+Hence the fully summed non-stationary remainder is explicitly
+\[
+\ll_J r^J Q^{1-J}\sum_{n\geq1}n^{-J-1}
+= r^J Q^{1-J}\zeta(J+1).
+\]
+At J=5 this is \(O(r^5N^{-16/15})\), comfortably below \(1/N\) after absorbing the logarithmic factor.
+
 ## 4. Do not use a uniform k-denominator for the stationary half
 
 For F+(t)=-c/t-kt,
