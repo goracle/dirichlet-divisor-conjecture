@@ -117,35 +117,44 @@ Inputs: `AmpBounds` (`|A'| ≤ 1+2r`), plus `|A''|` (to prove: `≤ C r² / t`).
 
 Companion audit: `notes/3-10_wp_b3_audit.md` derives the exact `A''` formula, the generic `h₂` bound, and a high-order derivative strategy. Important budget correction: `J = 2` proves summability, but its absolute bound on the `F_m` half is only `N^{-4/15+o(1)}` after summing `k,n`, not `1/N`. A `J = 5` remainder is the natural target: its bound is `N^{-16/15+o(1)}`. The paired endpoint terms `q₀,…,q₄` can be evaluated using derivatives of `π cot(πx) − 1/x`, generalizing `paired_first_endpoint`; the upper endpoint resonance is the existing band, and the lower endpoint resonance is killed by sinc damping. For the stationary `Fphase` half, keep the actual gap `κ_gap = |F'|` rather than replacing it uniformly by `k`.
 
-### WP-B4 — Size of the window majorant (hard; the analytic heart)
-Target: for the interior-saddle row `(n, k)` with window `[p, r]` around `x₀ = √(nN/k)` of
-width `≍ x₀ · δ` and cutoff `χ` from a fixed bump rescaled to the window:
-`chainMaj (iteratedDeriv · (windowG (χ·ampR) x₀)) K 0 ≤ C_K · (window-size factors)`
-explicitly in `n, k, N, h, r`.  Strategy:
-1. `chainMaj` is bounded by `Σ_{j ≤ 2K} c_{K,j} ∫|G^{(j)}|` (induction on `chainMaj`'s
-   recursion; `psiL1 j` constants).
-2. `G = (w ∘ X)·X'`, `X(v) = x₀ r(v)²`: Faà di Bruno with `|X^{(i)}| ≤ x₀ C_i` on `|v| ≤ V`
-   (`FhatDerivs.lean` has the analogous bounds for `f̂`); `w = χ·ampR` with
-   `|χ^{(i)}| ≤ C_i (x₀δ)^{-i}` and `|ampR^{(i)}| ≤ C_{r,i} t^{1-i}`.
-3. The actual transformed amplitude includes the Jacobian `X'`: `G=(χ·ampR)∘X · X'`. With `Δ=x₀δ`, the natural bound is
-   `∫|G^(j)| ≲_j x₀² δ (r + δ⁻¹)^j`, hence
-   `M_K(G) ≲_K x₀² δ (r + δ⁻¹)^{2K}`.
-   Combined with `(4πλ)^{-K}`, this gives `Ewin ≲ x₀²δ(λδ²)^{-K}` when `δ⁻¹≫r`.
-   The current `Δ ≍ polylog/√κ` choice has `λδ² ≍ polylog²`, so the cutoff derivatives cancel the polynomial stationary-phase gain; fixed `K=5` does not establish the `1/N` window budget.
-Lean shape: prove the chainMaj-to-L1 combination first, then derivative bounds for a genuinely scaled cutoff and amplitude. The window-width/boundary-band tradeoff or an incomplete-Fresnel remainder must be repaired before assigning `eBproc`.
+### WP-B4 — Cutoff-free incomplete chirp and global L¹ symbol bound (hard; the analytic heart)
+The compact-window implementation in RowBox.lean is not yet quantitatively usable: the Jacobian gives G the scale x₀², and a cutoff of width Δ=x₀δ costs δ^{-j} in its j-th derivative. At the prescribed Δ ≍ polylog/√κ, λδ² is only polylogarithmic, so the derivatives cancel the polynomial λ^{-K} stationary-phase gain.
 
-Companion audit: `notes/3-10_wp_b4_audit.md` derives the (x₀²δ) scale and the cutoff-loss obstruction. The more concrete proposed replacement is `notes/3-10_incomplete_chirp_expansion.md`: an exact finite-interval divided-difference recurrence with incomplete Fresnel main term, no cutoff, and conditional central error `O(r^{2K}N^{1-19K/30})` (K=4 suffices), plus J=5 outer tails. The transformed-amplitude derivative and split-point endpoint accounting still need proof.
+Preferred replacement: notes/3-10_incomplete_chirp_expansion.md. For the exact Morse coordinate X=x₀z(v), set
+\[
+g_{\alpha,r}(v)=z(v)z'(v)\operatorname{sinc}(\alpha/z(v))^r,\qquad
+G(v)=x₀^2g_{\alpha,r}(v),\qquad
+\alpha=2\pi h\sqrt{nk/N}.
+\]
+On the finite product cutoff nk ≤ M_prod ≍ N/h², α=O(1). The key target is the global symbol lemma
+\[
+\int_{\mathbb R}|g_{\alpha,r}^{(m)}(v)|\,dv\le C_{m,C}r^m
+\quad(m\ge4,\ r\ge m,\ 0\le\alpha\le C).
+\]
+The tail calculation is explicit: at +∞, zz'=2v³+4v+O(v^{-1}) and sinc(α/z)^r=1+O(rα²v^{-4}), so derivatives of order ≥4 are integrable; at −∞, zz'=O(|v|^{-5}), and splitting at α/z=1 bounds all fixed derivatives by O(r^m|v|^{-5-m}).
 
-### WP-B5 — Parameter choice per row and the boundary band (medium)
-Target: a row classifier: given `(n, k)` with `x₀ = √(nN/k)`:
-* `x₀ ≤ m − Δ` or `x₀ ≥ Y + Δ`: `row_nosaddle_*`;
-* `m + Δ ≤ x₀ ≤ Y − Δ`: `row_box` with `p = x₀ − Δ/2`, `r = x₀ + Δ/2`;
-* `|x₀ − Y| < Δ`: `row_band` (trapezoid on `[Y − 2Δ, Y]`, step `η`, `C` from `|g''| ≤
-  (2πF')²|φ| + …`).
-With `Δ ≍ polylog / √κ`, `κ = |F''(x₀)| = 2k^{3/2}/√(nN)` (`3-10_finite_interval_bprocess.md`
-§2).  Count of band rows is `N^{1/15+o(1)}` (same note §4).
+With this lemma, the divided-difference recurrence (2.1) applies to the entire transformed interval [v_1,v_Y], without compact cutoff or artificial split points. Its remainder is O_K(x₀²r^{2K}λ^{-K}); summing n^{-2} over k≥Qn gives O_K(r^{2K}N^{1-19K/30}), so K=4 is below 1/N. The non-stationary F_m half remains under WP-B3 J=5, with error N^{-16/15+o(1)}.
 
-Alternative for the stationary half: the finite-interval expansion in `notes/3-10_incomplete_chirp_expansion.md` uses the central interval `[x₀/2, 2x₀]` and retains the actual upper endpoint through an incomplete Fresnel factor. If that route is implemented, the near-`Y` `row_band` trapezoid is unnecessary for the stationary phase; only the saddle-inside/outside split and the explicit qⱼ endpoint corrections remain. The correction terms at the artificial split points have phase `e(-5√(nNk)/2)` and must be included in the block evaluator, not discarded.
+What remains after the symbol lemma is not an error estimate but endpoint accounting: evaluate the genuine q_j corrections at t=1,Y, including the incomplete Fresnel factor, and prove their total evaluation cost fits eBproc/eEnd. The lower endpoint still uses sinc damping; the upper endpoint is represented exactly by the incomplete Fresnel interval. No claim that the whole hS field is proved follows until these endpoint sums are handled.
+
+Formalization order:
+1. Prove smoothness of q_f=(f-f(0))/v at zero and the exact one-step / K-fold identities.
+2. Prove the global symbol lemma for g_{α,r} (uniform in the full product cutoff), then the T^K L¹ bound by Fubini.
+3. Prove the summed whole-interval remainder at K=4.
+4. Evaluate and cost the genuine endpoint q_j corrections; combine the lower endpoint with the sinc-damping estimate and the upper one with the finite-interval Fresnel evaluator.
+
+Companions: notes/3-10_wp_b4_audit.md records why the compact cutoff fails; notes/3-10_incomplete_chirp_expansion.md contains the global tail estimate and conditional exponent sum.
+
+### WP-B5 — Endpoint correction evaluation and parameter closure (re-scoped)
+The earlier row classifier (row_nosaddle_*, row_box, row_band) is the existing compact-window architecture. If WP-B4's global whole-interval recurrence is proved, no stationary-side saddle-inside/outside/Y-band classifier is needed: the interval Fresnel factor handles all endpoint positions. The stationary contribution then consists of the finite-interval main term plus its q_j endpoint corrections.
+
+WP-B5 is therefore narrowed to:
+* prove the product cutoff nk ≤ M_prod ≍ N/h² uniformly gives α=O(1);
+* derive explicit formulas for the q_j endpoint corrections and show they are smooth/evaluable in the block variables;
+* prove the t=1 corrections are killed to the required budget by sinc damping;
+* include the t=Y incomplete Fresnel and q_j corrections in the finite high-cone evaluator, with total cost charged to eBproc/eEnd.
+
+The RowBand trapezoid cost and the N^{1/15} stationary boundary-band count become unnecessary only after these statements are proved. Until then, keep the existing row files intact; do not delete them.
 
 ### WP-B6 — Sum over `k` and `n`, define `cS`, discharge `hS` (medium, bookkeeping)
 Target: the ledger field `hS` with
