@@ -216,20 +216,27 @@ The target global symbol lemma is therefore
 \]
 This is a proof obligation, not yet an established theorem. Its tail proof should be made quantitative in the two regimes above; the product cutoff (4.2) is essential.
 
-Now combine the exact kernel formula (2.3) with Fubini. Since
+This L¹ estimate can reuse the quotient API already formalized in HadamardChain.lean and HadamardL1.lean. Write
 \[
-T^K G(v)=\int_{[0,1]^K}
- \left(\prod_{j=1}^K t_j^{2j-1}\right)
- G^{(2K)}(v t_1\cdots t_K)\,dt_1\cdots dt_K,
+H_a f(v):=\operatorname{hadQ}(a,f,v)=\int_0^1 t^a f(tv)\,dt.
 \]
-one obtains
+The existing differentiation theorem hasDerivAt_hadQ and the identity hadamard_hadQ give
+\[
+q_f=H_0(G'),\qquad Tf=H_1(G'').
+\]
+Inductively,
+\[
+T^K G=H_1H_3\cdots H_{2K-1}G^{(2K)}.
+\tag{4.9}
+\]
+The existing integral_norm_hadQ_le theorem gives \(\|H_a f\|_1\leq a^{-1}\|f\|_1\) for every integer a≥1. Applying it successively yields
 \[
 \|T^K G\|_{L^1(\mathbb R)}
 \leq \left(\prod_{j=1}^K\frac1{2j-1}\right)
  \|G^{(2K)}\|_{L^1(\mathbb R)}
 \ll_K x_0^2r^{2K}.
-\tag{4.9}
 \]
+This avoids proving a new Fubini theorem in Lean; only the finite composition identity for H_a remains to be formalized.
 Thus (2.1) can be applied directly to the *entire* interval \([v_m,v_Y]\), even when it does not contain zero. The remainder is bounded by
 \[
 \boxed{E_{\rm whole}\ll_K x_0^2r^{2K}\lambda^{-K},}\tag{4.10}
@@ -271,7 +278,7 @@ The finite-interval identity (2.1) puts the endpoint transition into \(\Phi_\lam
 2. Prove the K-fold identity (2.1) and coefficient formula (2.2).
 3. Prove the integral representation (2.3) and bound (2.4).
 4. Prove the global symbol lemma (4.8) for the true transformed amplitude, uniformly on the full product-frequency cutoff.
-5. Derive explicit formulas and summation/cost bounds for the genuine endpoint q_j corrections at t=1,Y; the Fresnel factor already retains the upper transition exactly.
+5. Use the existing hadQ API to express q_j and prove their smoothness; then derive the endpoint package in notes/3-10_chirp_endpoint_accounting.md. For K=4, q_0,q_1,q_2 must be evaluated, while q_3 is below 1/N. The lower endpoint q_0,q_1,q_2 must be combined with the lower Fresnel tail before sinc damping; the upper endpoint corrections must fit the finite high-cone evaluator.
 6. Prove the whole-interval remainder sum (5.1) and combine it with the J=5 non-stationary half.
 
 This supplies a concrete candidate for a replacement of the narrow compact-window expansion. It does not make the incomplete-Fresnel remainder or the endpoint accounting automatic; those are precisely the remaining proof obligations.
