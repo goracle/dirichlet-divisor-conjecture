@@ -1,9 +1,6 @@
 # `hMid`: what exactly has to be proved about the lens (statement note)
 
-**Status: problem statement + one numerical test, 2026-12-09.**  Result of the test (§4): reading (R1) is **false**.  The roadmap
-(§4) asks for a precise statement before any Lean.  Writing it down exposes an ambiguity in
-how the ledger field `hMid` relates to the cost model; this note records the ambiguity, the two
-coherent readings, and a numerical test that decides between them.
+**Status: updated with an exact counterexample, 2026-12-09.** The first test (§4) disproved the naive pruned-forest reading (R1). Later finite tests suggested R1′ (all cut nodes are leaves), but §8 gives an exact integer counterexample to R1′ at N = 10^30. The note records the remaining correctness/cost distinction and the revised open cost problem.
 
 ## 1. The objects
 
