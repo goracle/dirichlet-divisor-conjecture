@@ -179,5 +179,11 @@ theorem cheap_corr_suffices (c : ℝ) (hc : c ≤ 17 / 19) :
   · unfold eCubic
     norm_num
 
+/-- The degree-6 block plan of `BlockPlan.lean` makes `N^{1/14} M^{4/7}` calls; with free calls
+that is exactly `3/10` at `M = N^{2/5}`. -/
+theorem blockPlan_exponent : eBal (1 / 14) (4 / 7) (3 / 10) = 3 / 10 := by
+  unfold eBal
+  norm_num
+
 end ThreeTen
 end DirichletDivisor

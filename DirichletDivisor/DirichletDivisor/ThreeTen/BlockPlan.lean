@@ -306,6 +306,62 @@ theorem planCost_threeTen (cost : ℕ → ℕ → ℕ × ℕ × ℕ → ℝ) (C�
     _ = 9 * C₀ * (N : ℝ) ^ (3 / 10 : ℝ) * Real.log N ^ (k + 1) := by
         ring
 
+/-! ## General dual length: the plan realises the balanced exponent `N^{1/14} M^{4/7}` -/
+
+/-- **Call count for any `M`.**  `#calls ≤ 3 N^{1/14} M^{4/7} (log₂ M + 1)`.  In the notation of
+`BalancedExponents.lean` this is `eBal (1/14) (4/7)`; at `M = N^{2/5}` it is `3/10`. -/
+theorem card_blockIndex_general (N M : ℕ) (hN : 1 ≤ N) (hM : 1 ≤ M) :
+    ((blockIndex N M).card : ℝ) ≤
+      3 * (N : ℝ) ^ (1 / 14 : ℝ) * (M : ℝ) ^ (4 / 7 : ℝ) * ((Nat.log 2 M : ℝ) + 1) := by
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast hM
+  have hN0 : (0 : ℝ) < N := by linarith
+  have hM0 : (0 : ℝ) < M := by linarith
+  have hsq : (Nat.sqrt M : ℝ) ≤ (M : ℝ) ^ (1 / 2 : ℝ) := by
+    calc (Nat.sqrt M : ℝ) ≤ Real.sqrt (M : ℝ) := Real.nat_sqrt_le_real_sqrt
+      _ = (M : ℝ) ^ (1 / (2 : ℝ)) := Real.sqrt_eq_rpow _
+      _ = (M : ℝ) ^ (1 / 2 : ℝ) := by norm_num
+  have hNM1 : (1 : ℝ) ≤ ((N : ℝ) * M) ^ (1 / 14 : ℝ) :=
+    Real.one_le_rpow (by nlinarith) (by norm_num)
+  have hband : 2 * ((N : ℝ) * M) ^ (1 / 14 : ℝ) + 1 ≤ 3 * ((N : ℝ) * M) ^ (1 / 14 : ℝ) := by
+    linarith
+  have hlog0 : (0 : ℝ) ≤ (Nat.log 2 M : ℝ) + 1 := by positivity
+  have hsplit : ((N : ℝ) * M) ^ (1 / 14 : ℝ) = (N : ℝ) ^ (1 / 14 : ℝ) * (M : ℝ) ^ (1 / 14 : ℝ) :=
+    Real.mul_rpow hN0.le hM0.le
+  calc ((blockIndex N M).card : ℝ)
+      ≤ (Nat.sqrt M : ℝ) * ((Nat.log 2 M : ℝ) + 1) *
+          (2 * ((N : ℝ) * M) ^ (1 / 14 : ℝ) + 1) := card_blockIndex_le N M hN
+    _ ≤ ((M : ℝ) ^ (1 / 2 : ℝ) * ((Nat.log 2 M : ℝ) + 1)) *
+          (3 * ((N : ℝ) * M) ^ (1 / 14 : ℝ)) :=
+      mul_le_mul (mul_le_mul_of_nonneg_right hsq hlog0) hband (by positivity) (by positivity)
+    _ = 3 * (N : ℝ) ^ (1 / 14 : ℝ) * ((M : ℝ) ^ (1 / 2 : ℝ) * (M : ℝ) ^ (1 / 14 : ℝ)) *
+          ((Nat.log 2 M : ℝ) + 1) := by
+      rw [hsplit]
+      ring
+    _ = 3 * (N : ℝ) ^ (1 / 14 : ℝ) * (M : ℝ) ^ (4 / 7 : ℝ) * ((Nat.log 2 M : ℝ) + 1) := by
+      rw [← Real.rpow_add hM0]
+      norm_num
+
+/-- **Cost for any `M`** under `FastBlocks`. -/
+theorem planCost_general (cost : ℕ → ℕ → ℕ × ℕ × ℕ → ℝ) (C₀ : ℝ) (k : ℕ)
+    (hfast : FastBlocks cost C₀ k) (hC₀ : 0 ≤ C₀) (N M : ℕ) (hN : 2 ≤ N) (hM : 1 ≤ M) :
+    planCost N M (cost N M) ≤
+      3 * C₀ * (N : ℝ) ^ (1 / 14 : ℝ) * (M : ℝ) ^ (4 / 7 : ℝ) * ((Nat.log 2 M : ℝ) + 1) *
+        Real.log N ^ k := by
+  have hN1 : 1 ≤ N := le_trans (by norm_num) hN
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hlogpos : 0 ≤ Real.log N := Real.log_nonneg (by linarith)
+  have hκ : 0 ≤ C₀ * Real.log N ^ k := mul_nonneg hC₀ (pow_nonneg hlogpos k)
+  calc planCost N M (cost N M)
+      ≤ ((blockIndex N M).card : ℝ) * (C₀ * Real.log N ^ k) :=
+        planCost_le N M (cost N M) _ (hfast N M hN)
+    _ ≤ (3 * (N : ℝ) ^ (1 / 14 : ℝ) * (M : ℝ) ^ (4 / 7 : ℝ) * ((Nat.log 2 M : ℝ) + 1)) *
+          (C₀ * Real.log N ^ k) :=
+        mul_le_mul_of_nonneg_right (card_blockIndex_general N M hN1 hM) hκ
+    _ = 3 * C₀ * (N : ℝ) ^ (1 / 14 : ℝ) * (M : ℝ) ^ (4 / 7 : ℝ) * ((Nat.log 2 M : ℝ) + 1) *
+          Real.log N ^ k := by
+        ring
+
 end BlockPlan
 end ThreeTen
 end DirichletDivisor
