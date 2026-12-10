@@ -125,7 +125,7 @@ Consequences / next questions:
 3. Check whether a different lens cutoff (e.g. `P_lens` depending on the slope, or the
    survival-certificate pruning of `4-15_spine_length_charge.md`) removes the cut nodes.
 
-## 7. Follow-up (same day): the lens cut nodes are all leaves — reading (R1′)
+## 7. Follow-up (same day): finite tests found only leaf cut nodes
 
 Scripts: `lens_cut_cost.py` (subtree size of each lens cut node under the uncut recursion),
 `lens_work.py` (stats of the full, uncut lens recursion).
@@ -137,9 +137,7 @@ Scripts: `lens_cut_cost.py` (subtree size of each lens cut node under the uncut 
 | 1e11 | 1995 | 5307  | 251 | 251 | 5558  |
 | 1e12 | 3981 | 12193 | 940 | 940 | 13133 |
 
-**Every lens cut node is a leaf** (its uncut subtree has exactly one node).  Equivalently:
-*every branching node of the lens tree has smaller product `m ≤ P`*; only some leaves exceed
-`P`.  Full (uncut) lens recursion work:
+**In the tested range only, every lens cut node was a leaf** (its uncut subtree had exactly one node).  This was evidence for, not a proof of, the global statement that every branching node has `m ≤ P`.  A counterexample at N=10^30 is given in §8.  Full (uncut) lens recursion work:
 
 | `N` | sr nodes | fallbacks | fallback axis work | max fallback axis | terminals (≤ C₂ = 10 each) |
 |---|---|---|---|---|---|
@@ -174,3 +172,68 @@ field `hlow` should be restated for the full lens tree (branches + leaves) rathe
 pruned forest.  The mathematical claim to prove is `lens_branch_small`: *a lens node whose
 smaller product exceeds `P = N^{4/15}` cannot branch* (the region it bounds is too thin to
 contain a mediant cut) — a curvature statement at slopes in `[1, Q]`.
+
+
+
+## 8. Exact counterexample: \`lens_branch_small\` fails at N = 10^30
+
+The proposed universal lemma is false for the current cutoff \(P=\lfloor N^{4/15}\rfloor\) and terminal parameter \(C_2=10\). The first counterexample found by exact integer simulation is:
+
+\[
+N=10^{30},\qquad Y=10^{11},\qquad P=10^8.
+\]
+Choose the top-level lens root
+\[
+a_1=\left\lfloor\frac{N}{(Y+1)^2}\right\rfloor=99\,999\,999,
+\qquad a_2=a_1-1=99\,999\,998.
+\]
+Then
+\[
+x_4=\left\lfloor\sqrt{N/a_1}\right\rfloor=100\,000\,000\,500>Y,
+\]
+and \(x_{\min}=\lceil(2N)^{1/3}\rceil=12\,599\,210\,498<x_4<\lfloor\sqrt N\rfloor\), so this root really is one of the top regions included in \`lens_cut_test.py\`.
+
+The initial node (fields ordered as \(w,h,a_1,b_1,c_1,a_2,b_2,c_2\)) is
+\[
+\begin{aligned}
+(&249,250,\ 99\,999\,999,1,\ 19\,999\,999\,899\,999\,999\,750,\\
+ &99\,999\,998,1,\ 19\,999\,999\,799\,999\,998\,999).
+\end{aligned}
+\]
+Its first row strip fires, giving \(h=249\) and \(c_2=19\,999\,999\,799\,999\,999\,000\); its column strip does not. The split is
+\[
+u_4=62,\quad v_4=63,\quad v_5=62,\quad
+u_7=125,\quad v_6=125,
+\]
+so it branches. Follow its right child. That node has dimensions \(124\times62\), Farey pair \((199\,999\,997,2),(99\,999\,998,1)\), and no strips fire. It also branches, with
+\[
+u_4=13,\quad v_4=28,\quad v_5=27,\quad
+u_7=41,\quad v_6=41.
+\]
+Now follow the left child of that branch. The resulting lens node is
+\[
+\begin{aligned}
+(&13,21,\ 199\,999\,997,2,\ 39\,999\,999\,699\,999\,998\,875,\\
+ &299\,999\,995,3,\ 59\,999\,999\,499\,999\,997\,916).
+\end{aligned}
+\]
+Its smaller Farey product is
+\[
+m=\min(199\,999\,997\cdot2,\ 299\,999\,995\cdot3)
+ =399\,999\,994>P=100\,000\,000.
+\]
+Neither strip fires at this node. Also \(w=13>C_2\) and \(h=21>C_2\). Its exact local split is
+\[
+u_4=4,\quad v_4=5,\quad v_5=3,\quad
+u_7=8,\quad v_6=9.
+\]
+All branch conditions hold:
+\[
+0<u_4<w,\quad 0<v_4,\quad0<v_5,\quad
+u_7<w,\quad v_6<h.
+\]
+Thus this node with \(m>P\) is itself a branching node. In particular, its uncut subtree has more than one node, contradicting the “all cut nodes are leaves” claim.
+
+This is an exact integer counterexample to \`lens_branch_small\`, not a numerical floating-point failure. It explains why the tests up to \(10^{13}\) did not expose the issue: the relevant descendant first grows past the fixed terminal threshold at a much larger scale. The R1′ leaf-count argument cannot be used to justify \`hMid\` or the current \`hlow\`.
+
+**Revised next target.** Do not formalize \`lens_branch_small\`. Instead, either (i) prove a direct cost bound for the *full* lens recursion, including branching nodes with \(m>P\), or (ii) find a larger/sloped cutoff \(P_{\rm lens}\) and prove a branch theorem for that cutoff together with a separate bound for all cut subtrees. The present \`lowSide_charge_at_balance\` only charges the \(m\le P\) forest and does not discharge either alternative.
