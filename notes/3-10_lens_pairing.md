@@ -72,3 +72,34 @@ the high part costs `#cut × polylog ≤ N^{3/10+o(1)}`.
 uniformly.  The observed max subtree sizes (≤ 41) suggest the regions are small; the needed
 inequality is a curvature × size³ estimate, checkable numerically on the recursion before any
 theory (record `w, h, a_i, b_i` of every cut node and evaluate the cubic coefficient).
+
+## 4. Test of the theta-evaluator idea: negative
+
+`lens_cut_cubic.py` computes, for every cut node (lowered `P`), the cubic Taylor term of the
+boundary curve across the node's width, `max|V'''|·w³/6` in the node's `(u,v)` coordinates
+(`V(u) = (Kt − √(t² − 4a₁b₁N))/(2a₁b₁) − c₂`, `t = u + c₁`):
+
+| `N` | `P` | cut nodes | cubic term: median | max | fraction `> 1` |
+|---|---|---|---|---|---|
+| 1e13 | `N^{0.20}` | 10664 | 859  | 4.4e11 | 0.93 |
+| 1e13 | `N^{0.24}` | 9741  | 116  | 1.8e10 | 0.93 |
+| 1e15 | `N^{0.20}` | 46685 | 1840 | 3.9e17 | 0.92 |
+| 1e15 | `N^{0.24}` | 58179 | 244  | 5.0e13 | 0.93 |
+
+The boundary is far from parabolic across a node: ~93% of cut nodes have a cubic term `> 1`.
+This is expected in hindsight — in a node's unimodular frame the boundary is again a full
+hyperbola `xy = N` (that self-similarity is why the Sladkey recursion works), so a node is a
+small divisor problem, not a theta sum.  A polylog evaluator for a node would be a polylog
+evaluator for a (skewed) divisor problem.  **The single-theta-call replacement does not work.**
+A theta-based evaluator would have to split each node into `≈ (cubic term)^{1/3}` parabolic
+pieces, which is exactly the Sladkey/Hiary-`t^{1/3}`-type cost again.
+
+## 5. Bottom line
+
+* Pairing: high lens nodes are the primitive balanced dual frequencies (`nk ≈ m`, `k/n ≈ 1`);
+  this identifies them but gives nothing to cancel against.
+* Cost: the high part is cheap per node but its total grows with `N^{1/3}/P`; it is bounded by
+  `N^{1/3}` and not shown below it.
+* Neither cancellation nor single-theta evaluation rescues `3/10` for the lens.  The remaining
+  credible route is analytic on the balanced region (Li-type tables), which is the `9/28`
+  regime the project has already proved.
