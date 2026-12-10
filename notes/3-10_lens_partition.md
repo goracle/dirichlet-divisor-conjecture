@@ -213,3 +213,53 @@ Thus this node with \(m>P\) is itself a branching node. In particular, its uncut
 This is an exact integer counterexample to `lens_branch_small`, not a numerical floating-point failure. It explains why the tests up to \(10^{13}\) did not expose the issue: the relevant descendant first grows past the fixed terminal threshold at a much larger scale. The R1′ leaf-count argument cannot be used to justify `hMid` or the current `hlow`.
 
 **Revised next target.** Do not formalize `lens_branch_small`. Instead, either (i) prove a direct cost bound for the *full* lens recursion, including branching nodes with \(m>P\), or (ii) find a larger/sloped cutoff \(P_{\rm lens}\) and prove a branch theorem for that cutoff together with a separate bound for all cut subtrees. The present `lowSide_charge_at_balance` only charges the \(m\le P\) forest and does not discharge either alternative.
+
+## 9. Claude's follow-up to §8: counterexample confirmed; the lens is asymptotically a high-`m` object
+
+**§8 reproduced independently** (`lens_counterexample_check.py`, using `_sr_local` directly):
+at `N = 10³⁰`, `Y = 10¹¹`, `P = 10⁸`, root `a₁ = ⌊N/(Y+1)²⌋` gives root `249×250`
+(`m = 99 999 998`, branches) → right child `124×62` (branches) → its left child `13×21`,
+products `399 999 994, 899 999 985`, `m > P`, **branches**.  So `lens_branch_small` is false and
+§7's reading (R1′) is withdrawn.  The §7 tables were an artifact of `N ≤ 10¹³`.
+
+**Why it fails, and the asymptotic picture** (`lens_mmax.py`, `lens_dist.py`):
+
+| `N` | `P = N^{4/15}` | max `m` over lens *branching* nodes | ratio to `P` | lens nodes | nodes/`N^{1/3}` |
+|---|---|---|---|---|---|
+| 1e9  | 251   | 78    | 0.31 | 964    | 0.96 |
+| 1e11 | 858   | 369   | 0.43 | 5570   | 1.20 |
+| 1e13 | 2929  | 1721  | 0.59 | 31087  | 1.44 |
+| 1e14 | 5412  | 3712  | 0.69 | 72772  | 1.57 |
+| 1e15 | 10000 | 8004  | 0.80 | 170174 | 1.70 |
+| 1e16 | 18478 | 17269 | 0.93 | 394931 | 1.83 |
+
+* `max m(branch) ≈ 0.08 N^{1/3}` (×2.16 per decade, exponent 0.334).  Since `P = N^{4/15}`,
+  the ratio grows like `N^{1/15}`, crosses 1 near `N ≈ 10¹⁶·⁵`, and is ≈ 4 at `10³⁰` — exactly
+  §8's counterexample.
+* The high-`m` branching nodes are **deep nodes near the diagonal** (root slope `a₁ ≪ Q`:
+  at `N = 10¹⁴`, 28 659 of 33 681 branching nodes have `a₁ < Q/8`), i.e. Farey fractions
+  `a/b ≈ 1` with large denominators, product `≈ b²` up to `N^{1/3}`.  Not the `a ≈ Y` end.
+* This matches the convex-hull heuristic: on a dyadic slope band `s ∈ [S, 2S] ⊂ [1, Q]`, the arc
+  has length `ℓ ≍ √(NS)` and curvature radius `R ≍ √N S^{3/2}`, so the lattice hull has
+  `≍ ℓ R^{-1/3} = N^{1/3}` vertices **per band** (Balog–Bárány scaling), independent of `S`.
+  The lens is a Sladkey-type region whose natural complexity is `N^{1/3}`, not `N^{3/10}`.
+* Node counts alone cannot separate `N^{1/3}(log N)^{1.1}` from `N^{3/10}(log N)^{2.0}` on
+  `10⁹ … 10¹⁶` (both fit).  The `m`-distribution can: the peak of the branching-node
+  distribution moves up relative to `P` with `N`, so asymptotically most lens branching nodes
+  have `m > P`, and no `m ≤ P` charge can bound them.
+
+**Consequence for the 3/10 design (research-level, not a Lean issue).**  The exact
+decomposition `R = 2(S − Corr) − Box + Mid` splits the *columns* at `a = Y`, but the
+complexity split the cost model needs is by *smaller product* `m ≤ P`.  These do not align:
+the lens contains high-`m` structure (slopes in `[1, Q]`, `m ∈ (P, N^{1/3}]`).  In dual terms
+these are frequency pairs `(n, k)` with `1 ≤ k/n ≤ Q` and `nk > P` — **outside** the cone
+`k ≥ Qn` that the B-process of `S` produces.  So either
+
+* **(R2, required):** the lens's high part must also be sent to the dual side — the dual region
+  becomes `{(n,k) : nk ∈ (P, M], k/n ∈ [1/Q, ∞)}` (with symmetry), and the cubic-block cost of
+  this larger region must be re-derived; this is the "dual identification" item of
+  `3-10_low_forest_real_recursion.md` §5, now shown to be essential, not optional; or
+* the lens is computed by the uncut recursion and the algorithm's exponent is `1/3`, not `3/10`.
+
+Until (R2)'s cost is settled, `hMid`/`hlow` are not just unformalized — the 3/10 claim for the
+lens is unproven at the mathematical level.  `hS` work (the `S`-side B-process) is unaffected.

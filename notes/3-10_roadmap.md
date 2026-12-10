@@ -243,3 +243,13 @@ scope — keep them as fields, but cross-reference each to the lemma that justif
 * Name clashes: `CompactMeanZero.integrable_sq` exists in `BernoulliReal` (BoxSpline uses
   `integrable_t_sq`); `WindowNormalForm` defines top-level `r`, `X`, `X'`, `vmap` in the
   `ThreeTen` namespace — use other binder names where a global would be confusing.
+
+
+## 8. Status flag (2026-12-09, after lens tests)
+
+The lens (`hMid`) is a research question, not a formalization task: lens branching nodes have
+smaller products up to `≈ 0.08 N^{1/3}`, exceeding `P = N^{4/15}` for `N ≳ 10¹⁶·⁵`
+(`notes/3-10_lens_partition.md` §8–9).  The `3/10` exponent for the lens requires the dual side
+to absorb the lens's high-`m` part (frequency pairs with `k/n ∈ [1, Q]`, `nk > P`), whose
+block-evaluation cost has not been derived.  Prioritize settling this mathematically before
+further Lean on `hMid`/`hlow`; `hS` (the `S` side) proceeds independently.
