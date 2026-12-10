@@ -298,6 +298,36 @@ noncomputable def eArch (lam y beta gamma : ℝ) : ℝ :=
   max (max (eCorr lam y) (eLow lam y))
     (max (eHigh lam y) (max (max (eBal beta gamma lam) (eEnd lam y)) 0))
 
+/-- The S-side evaluator is decomposed into the three pieces whose costs
+appear in the exponent model. Its assembled output is exactly the cS value
+used by the base error ledger. -/
+structure SEvaluator {Lg : ThreeTenBaseLedger} (lam y : ℝ) where
+  bulkOutput : ℕ → ℝ
+  endpointOutput : ℕ → ℝ
+  elementaryOutput : ℕ → ℝ
+  output : ℕ → ℝ
+  output_decomp : ∀ n : ℕ,
+    output n = bulkOutput n + endpointOutput n + elementaryOutput n
+  output_eq_cS : ∀ n : ℕ, output n = Lg.cS n
+  bulkCost : ℝ → ℝ
+  bulk_cost_bound : CostBound (eHigh lam y) bulkCost
+  endpointCost : ℝ → ℝ
+  endpoint_cost_bound : CostBound (eEnd lam y) endpointCost
+  elementaryCost : ℝ → ℝ
+  elementary_cost_bound : CostBound 0 elementaryCost
+
+/-- The local-correction evaluator. Its output is exactly cCorr, and the cost
+bound charges this same evaluator rather than a detached correctionCost. -/
+structure CorrectionEvaluator {Lg : ThreeTenBaseLedger} (lam : ℝ) where
+  output : ℕ → ℝ
+  output_eq_cCorr : ∀ n : ℕ, output n = Lg.cCorr n
+  cost : ℝ → ℝ
+  factorCost : ℝ → ℝ
+  cost_bound : ∀ N : ℝ, 2 ≤ N →
+    cost N ≤ N ^ lam * factorCost N
+  hfactor : ∀ ε : ℝ, 0 < ε →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℝ, 2 ≤ N → factorCost N ≤ C * N ^ ε
+
 theorem eCorr_le_eArch (lam y beta gamma : ℝ) :
     eCorr lam y ≤ eArch lam y beta gamma := by
   unfold eArch
@@ -372,30 +402,14 @@ balanced dual length. All CostBound fields are assumptions about the matching
 evaluator outputs; they are not proved merely by defining the structure. -/
 structure ArchData (lam y beta gamma : ℝ) where
   lens : LensAwareLedger lam y beta gamma
+  sEval : SEvaluator lens.base lam y
+  correction : CorrectionEvaluator lens.base lam
   hLScale : NatScaleBound lens.base.N0 lam lens.base.L
   hYScale : NatScaleBound lens.base.N0 y (fun n => (lens.base.Y n : ℝ))
   hPScale : NatScaleBound lens.base.N0 (1 - 2 * y)
     (fun n => (lens.split.cutoff n : ℝ))
   dualLength : ℕ → ℝ
   hMScale : NatScaleBound lens.base.N0 (1 - 2 * lam) dualLength
-  /-- Cost of the unbalanced S-side evaluator, including its base-table and
-  restricted cubic-coordinate work. -/
-  unbalancedCost : ℝ → ℝ
-  unbalanced_cost_bound : CostBound (eHigh lam y) unbalancedCost
-  /-- Endpoint-row cost. -/
-  endpointCost : ℝ → ℝ
-  endpoint_cost_bound : CostBound (eEnd lam y) endpointCost
-  /-- Elementary closed-form work. -/
-  elementaryCost : ℝ → ℝ
-  elementary_cost_bound : CostBound 0 elementaryCost
-  /-- Local correction-window work. -/
-  correctionCost : ℝ → ℝ
-  factorCost : ℝ → ℝ
-  correction_bound : ∀ N : ℝ, 2 ≤ N →
-    correctionCost N ≤ N ^ lam * factorCost N
-  /-- Classical expected-time factoring input, as in the existing architecture. -/
-  hfactor : ∀ ε : ℝ, 0 < ε →
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℝ, 2 ≤ N → factorCost N ≤ C * N ^ ε
 
 namespace ArchData
 
@@ -403,8 +417,8 @@ variable (D : ArchData lam y beta gamma)
 
 /-- The total cost charges every evaluator used by the correctness construction. -/
 def totalCost (N : ℝ) : ℝ :=
-  D.unbalancedCost N + D.lens.low.cost N + D.lens.balanced.cost N +
-    D.endpointCost N + D.elementaryCost N + D.correctionCost N
+  D.sEval.bulkCost N + D.lens.low.cost N + D.lens.balanced.cost N +
+    D.sEval.endpointCost N + D.sEval.elementaryCost N + D.correction.cost N
 
 /-- Parametric speed theorem: the total cost has the maximum of the structural
 exponents (plus endpoint and elementary work), up to N^ε. -/
@@ -412,7 +426,7 @@ theorem cost_le (ε : ℝ) (hε : 0 < ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℝ, 2 ≤ N →
       D.totalCost N ≤ C * N ^ (eArch lam y beta gamma + ε) := by
   obtain ⟨C1, hC1, h1⟩ :=
-    D.unbalanced_cost_bound.eps (b := eArch lam y beta gamma)
+    D.sEval.bulk_cost_bound.eps (b := eArch lam y beta gamma)
       (eHigh_le_eArch lam y beta gamma) ε hε
   obtain ⟨C2, hC2, h2⟩ :=
     D.lens.low.cost_bound.eps (b := eArch lam y beta gamma)
@@ -421,19 +435,19 @@ theorem cost_le (ε : ℝ) (hε : 0 < ε) :
     D.lens.balanced.cost_bound.eps (b := eArch lam y beta gamma)
       (eBal_le_eArch lam y beta gamma) ε hε
   obtain ⟨C4, hC4, h4⟩ :=
-    D.endpoint_cost_bound.eps (b := eArch lam y beta gamma)
+    D.sEval.endpoint_cost_bound.eps (b := eArch lam y beta gamma)
       (eEnd_le_eArch lam y beta gamma) ε hε
   obtain ⟨C5, hC5, h5⟩ :=
-    D.elementary_cost_bound.eps (b := eArch lam y beta gamma)
+    D.sEval.elementary_cost_bound.eps (b := eArch lam y beta gamma)
       (eZero_le_eArch lam y beta gamma) ε hε
-  obtain ⟨C6, hC6, h6⟩ := D.hfactor ε hε
+  obtain ⟨C6, hC6, h6⟩ := D.correction.hfactor ε hε
   refine ⟨C1 + C2 + C3 + C4 + C5 + C6, by positivity, fun N hN => ?_⟩
   have hNpos : 0 < N := by linarith
   have hN1 : 1 ≤ N := by linarith
-  have hCorr : D.correctionCost N ≤ C6 * N ^ (eArch lam y beta gamma + ε) := by
+  have hCorr : D.correction.cost N ≤ C6 * N ^ (eArch lam y beta gamma + ε) := by
     calc
-      D.correctionCost N ≤ N ^ lam * D.factorCost N :=
-        D.correction_bound N hN
+      D.correctionCost N ≤ N ^ lam * D.correction.factorCost N :=
+        D.correction.cost_bound N hN
       _ ≤ N ^ lam * (C6 * N ^ ε) :=
         mul_le_mul_of_nonneg_left (h6 N hN) (Real.rpow_nonneg (le_of_lt hNpos) _)
       _ = C6 * N ^ (lam + ε) := by
