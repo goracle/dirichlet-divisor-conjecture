@@ -9,7 +9,7 @@ set_option linter.style.whitespace false
 /-!
 # The elementary stationary-phase expansion of the model chirp integral
 
-This file replaces the Hörmander input (`StationaryPhaseInput.lean`) by an elementary,
+This file replaces the former Hörmander input (deleted) by an elementary,
 fully proved expansion of `∫ G(v) e(−λv²) dv` on `ℝ` (`notes/3-10_stationary_phase_plan.md` §4).
 
 **Peeling.**  Split `g = g(0) ψ₀ + v · q` with `ψ₀ = e^{−πv²}`.  The Gaussian part integrates

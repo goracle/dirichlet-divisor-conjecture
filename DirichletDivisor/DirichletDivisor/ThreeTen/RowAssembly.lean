@@ -15,7 +15,7 @@ Choose a cutoff `χ` that equals `1` on the saddle window `[p, r]` and vanishes 
   `J = ∫_ℝ χ φ e(F)  +  ∫_A^p (1-χ) φ e(F)  +  ∫_r^B (1-χ) φ e(F)`        (`row_split`).
 
 The first piece is the **window integral**.  It is evaluated by Hörmander
-(`StationaryPhaseInput.lean`, interior saddles) or by certified quadrature
+(the model chirp, `RowAssemblyModel.lean`, interior saddles) or by certified quadrature
 (`Quadrature.lean`, boundary band).  Here it enters only through a value `Wmain` and an
 error `εW`.  The two outer pieces have no stationary point, and Lemma A
 (`osc_ibp_iter`) turns each into explicit boundary terms plus a remainder.

@@ -18,9 +18,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `EulerMaclaurin.lean` | first-order Euler–Maclaurin on `(m, M]` with per-unit-interval remainder `∫_k^{k+1}(t−k−½)f'` — the exact truncated-Poisson step of the B-process | proved |
 | `Oscillatory.lean` | Lemma A: exact oscillatory IBP to order `J`, with bound | proved |
 | `Quadrature.lean` | Lemma B: certified composite trapezoid for `ℂ`-valued `C²` functions | proved |
-| `StationaryPhaseInput.lean` | Lemma C: `HormanderSP` (Hörmander Thm 7.7.5, 1-D), classical input, `L_j` explicit | classical input |
 | `RowAssembly.lean` | one row `J_ν`: window (C or B) + two non-stationary pieces (A), all boundary terms explicit | proved |
-| `WindowHormander.lean` | interior window: exact change of variables `x = x₀ + ℓy`, error `ℓ C ω^{-k} U` from `HormanderSP` | proved (from the input) |
 | `WindowQuadrature.lean` | band window: trapezoid error `n η³ C/8` for an integrand supported in `[a, a+nη]` | proved |
 | `UniversalPhase.lean`, `FhatDerivs.lean` | every row's phase is `f̂(z) = −z²/(1+δz)` after rescaling; all derivatives, uniform bounds, nondegeneracy | proved |
 | `PoissonInterval.lean` | **Poisson summation on `(m, M]` with half endpoint weights**: `Σ f(k) = ∫f + (f(M)−f(m))/2 + Σ_{n≥1} 2∫cos(2πnt) f`, via `B₂` Fourier + dominated convergence + two IBPs (no conditionally convergent `B₁`) | proved |
