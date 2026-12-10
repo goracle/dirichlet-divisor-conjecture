@@ -159,7 +159,7 @@ Use `notes/3-10_chirp_endpoint_accounting.md`:
   \]
   Add these to the ordinary Lemma A coefficients before evaluation; the separate pieces have poles at \(v=0\), but their sums are smooth.
 * At T=Y, the ordinary q_0,q_1,q_2 Lemma A pieces pair with the F_m half through cotangent derivatives. The central corrections have the same endpoint phase \(e^{-2\pi i nN/Y}\), independent of k, and must be retained as a smooth block weight together with the incomplete Fresnel factor.
-* At T=1, \(x_0\gg1\) on the finite product cone and \(\lambda v_1^2\asymp nN\). Expand the lower incomplete-Fresnel tail through the first three coefficients and combine it with q_0,q_1,q_2 before applying sinc damping to A(1). The extra \(G(0)/v_1\) term is not itself sinc-damped.
+* At T=1, the entire lower Fresnel/q_j package is exactly `-∫₀¹ A(t)e^{2πiF₊(t)}dt` plus the already-budgeted K=4 remainder. On the product cutoff, `x₀²=nN/k≥n²h²/C₀`, so `F₊'(t)≥nN/(2t²)` on `0<t≤1`. With `B=2πnh`, `|A^(m)(t)|≪ₘ r^m B^{m-r}t^{r+1-2m}`; five Lemma A steps give `O(r^5(nN)^{-1}(2πnh)^{-r})`, super-polynomially small. This handles the central `G(0)/v₁` correction without estimating it separately.
 
 The high-cone evaluator must include these combined q_0,q_1,q_2 endpoint weights with uniform analytic/bit-complexity bounds and charge them to eBproc/eEnd. This block-evaluation bound, especially uniformity through \(v_Y=0\) and the lower-tail cancellation at T=1, is the main remaining WP-B5 proof obligation. Smoothness alone is not a cost bound.
 
