@@ -183,9 +183,15 @@ This is now the preferred WP-B4 direction, but the global symbol lemma is still 
 
 ## 5. Lean interface consequences
 
-1. Formalize smoothness of \(q_f=(f-f(0))/v\) at zero and the exact one-step/K-fold recurrence (1.1)–(2.3).
-2. Formalize the global symbol lemma for \(g_{\alpha,r}\), uniformly over the full product cutoff, with derivative order \(m\geq4\) and spline order \(r\geq m\).
-3. Use the integral-kernel representation to prove \(\|T^KG\|_1\leq(\prod_{j=1}^K(2j-1)^{-1})\|G^{(2K)}\|_1\), then derive the whole-interval remainder.
-4. Sum that remainder over \(k\geq Qn\), obtaining \(O(r^{2K}N^{1-19K/30})\); K=4 suffices for the \(1/N\) budget.
-5. Work out the genuine q_j endpoint terms in the original t-variable, and prove their evaluation/cost bounds. Do not treat them as part of the remainder or silently assume they cancel.
-6. Keep the compact-window RowBox/RowBand implementation as a fallback until the global symbol and endpoint lemmas are proved; do not delete existing files prematurely.
+1. Reuse the existing Hadamard quotient API: write \(H_a f=\texttt{hadQ}(a,f)\). Then \(q_f=H_0G'\), \(Tf=H_1G''\), \(T^KG=H_1H_3\cdots H_{2K-1}G^{(2K)}\), and \(q_j=H_0H_2\cdots H_{2j}G^{(2j+1)}\). The finite composition identities follow from hasDerivAt_hadQ / hadamard_hadQ; the L1 factors follow from integral_norm_hadQ_le in HadamardL1.lean.
+2. Important: do **not** call chain_expansion_L1 directly on this G. Its hypotheses ask for G itself to be integrable, but \(G(v)\sim2x_0^2v^3\) as \(v\to+\infty\). The finite-interval recurrence only needs \(G^{(2K)}\in L^1\), which the global symbol lemma supplies for K≥2, plus smoothness and endpoint limits of the q_j.
+3. Formalize the global symbol lemma for \(g_{\alpha,r}\), uniformly over the full product cutoff, with derivative order \(m\geq4\) and spline order \(r\geq m\). Its tail calculation also supplies \(\|g^{(m)}\|_\infty\ll r^m\) for \(m\geq3\); this is what controls q_j for j≥1.
+4. Use \(\|H_a f\|_1\leq a^{-1}\|f\|_1\) for odd \(a=1,3,\ldots,2K-1\) to prove
+   \[
+   \|T^KG\|_1\leq\left(\prod_{j=1}^K(2j-1)^{-1}\right)\|G^{(2K)}\|_1.
+   \]
+   Then derive the whole-interval remainder and sum it over \(k\geq Qn\), obtaining \(O(r^{2K}N^{1-19K/30})\); K=4 clears the \(1/N\) budget.
+5. Endpoint obligations are now isolated in notes/3-10_chirp_endpoint_accounting.md. For K=4, retain q_0,q_1,q_2; q_3 and the remainder are below \(1/N\). Pair the ordinary B_0,B_1,B_2 pieces with F_m by cotangent derivatives; combine the central corrections R_0,R_1,R_2 with the incomplete Fresnel factor into smooth endpoint weights.
+6. The lower endpoint package is exactly the negative of the transformed \(0<t<1\) integral plus the already-budgeted K=4 remainder. On the product cutoff this t-interval is uniformly nonstationary; five Lemma A steps and the \(r\)-fold sinc damping give \(O(r^5(nN)^{-1}(2\pi nh)^{-r})\). This is super-polynomially small even after summing the polynomial number of product-cone rows.
+7. The remaining WP-B5 item is a uniform analytic/bit-complexity bound for the combined upper-endpoint q_0,q_1,q_2 weights through \(v_Y=0\), charged to eBproc/eEnd. Smoothness alone is not a cost bound.
+8. Keep the compact-window RowBox/RowBand implementation as a fallback until the global symbol and upper-endpoint evaluator lemmas are proved; do not delete existing files prematurely.
