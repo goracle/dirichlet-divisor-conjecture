@@ -28,6 +28,10 @@ open Sladkey
 /-- The first-Riesz weight used by the Sladkey top loop at cutoff n. -/
 def lensWeight (n : ℕ) (k : ℤ) : ℝ := (n : ℝ) + 1 - k
 
+/-- The weighted square with an arbitrary natural side length. -/
+def lensSquare (W : ℤ → ℝ) (Y : ℕ) : ℝ :=
+  ∑ x ∈ Finset.Icc 1 Y, ∑ y ∈ Finset.Icc 1 Y, W ((x : ℤ) * (y : ℤ))
+
 /-- The default cube-root starting column of the generic top loop. -/
 noncomputable def lensXMin (n : ℕ) : ℕ :=
   min (Sladkey.ceilCubeRoot (2 * n)) (Nat.sqrt n)
@@ -62,8 +66,8 @@ the Y-square restores the overlap of the two low-coordinate strips.
 noncomputable def lensRootPiece (Lg : ThreeTenBaseLedger) (n : ℕ) : ℝ :=
   2 * (lensHalfDirect Lg n -
       ThreeTen.partialRieszBox (Lg.Y n) (n + 1) ((n : ℝ) + 1)) -
-    Paired.genSquare (lensWeight n) n (Nat.sqrt n) +
-    Paired.genSquare (lensWeight n) n (Lg.Y n)
+    Paired.genSquare (lensWeight n) n +
+    lensSquare (lensWeight n) (Lg.Y n)
 
 /-- The sharp Hoying sum is the full pair sum with both low-coordinate strips
 removed and their square intersection restored, written in Riesz-mean form. -/
@@ -106,9 +110,9 @@ its ramp sum is the ordinary product-weighted square. -/
 private theorem partialRieszBox_square_eq_genSquare
     (n Y : ℕ) (hY : (Y : ℝ) ^ 2 ≤ (n : ℝ) + 1) :
     ThreeTen.partialRieszBox Y Y ((n : ℝ) + 1) =
-      Paired.genSquare (lensWeight n) n Y := by
+      lensSquare (lensWeight n) Y := by
   classical
-  unfold ThreeTen.partialRieszBox Paired.genSquare
+  unfold ThreeTen.partialRieszBox lensSquare
   rw [Finset.sum_product]
   apply Finset.sum_congr rfl
   intro x hx
@@ -143,9 +147,9 @@ private theorem midTerm_eq_half_formula
     midTerm ((n : ℝ) + 1) Y =
       (Paired.genHalf (lensWeight n) n +
         Paired.genHalf (lensWeight n) n -
-        Paired.genSquare (lensWeight n) n (Nat.sqrt n)) -
+        Paired.genSquare (lensWeight n) n) -
         2 * ThreeTen.partialRieszBox Y (n + 1) ((n : ℝ) + 1) +
-        Paired.genSquare (lensWeight n) n Y := by
+        lensSquare (lensWeight n) Y := by
   have hYleR : (Y : ℝ) ≤ (n : ℝ) + 1 := by
     by_contra h
     have hlt : (n : ℝ) + 1 < (Y : ℝ) := lt_of_not_ge h
