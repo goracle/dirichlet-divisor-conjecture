@@ -10,6 +10,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | file | content | status |
 |---|---|---|
 | `Exponents.lean` | §6 balance: four cost exponents meet at `3/10` at `(λ,y) = (3/10, 11/30)`, uniquely; `max ≥ 3/10` always; `4/15` unreachable by tuning; side margins | proved |
+| `BalancedExponents.lean` | fifth exponent: balanced dual region `N^β M^γ`. With Li's `N^{1/22}M^{17/22}` the optimum is `9/28`; `3/10` iff `β + (2/5)γ ≤ 3/10`; needed saving over Li `δ ≥ 3/55`; free degree-`d` blocks force `(d+3)/(4d+6)` (so `d ≥ 6`); full-key tables force `6/19` | written (unbuilt) |
 | `Cone.lean` | §4 restricted cone: `a²Q ≤ 2X`, `QX ≤ B²`; cubic key range (4.3); curvature (4.13); `α₃²`, `α₄²`; `N/(XQ⁴) ≤ N^{-1/3}` at `Q = N^{4/15}` | proved |
 | `SmoothDefect.lean` | §2 for any compact mean-zero probability `ψ`: defect `E` vanishes off `(-L,L)`, `0 ≤ E ≤ L`; exact correction identity (2.2) (generic and over divisor pairs), sign `smoothed − sharp ≥ 0` | proved |
 | `Hyperbola.lean` | **exact decomposition** `R(N) = 2(S − Corr) − Box + Mid`: `R` as a ramp sum over pairs, hyperbola split at column `Y`, closed-form `Box`, bridge to `SmoothDefect` | proved |
