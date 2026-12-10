@@ -124,3 +124,53 @@ Consequences / next questions:
    exactly and only the cost model changes.
 3. Check whether a different lens cutoff (e.g. `P_lens` depending on the slope, or the
    survival-certificate pruning of `4-15_spine_length_charge.md`) removes the cut nodes.
+
+## 7. Follow-up (same day): the lens cut nodes are all leaves — reading (R1′)
+
+Scripts: `lens_cut_cost.py` (subtree size of each lens cut node under the uncut recursion),
+`lens_work.py` (stats of the full, uncut lens recursion).
+
+| `N` | `N^{0.3}` | lens low nodes | lens cut nodes | nodes in cut subtrees | full lens nodes |
+|---|---|---|---|---|---|
+| 1e9  | 501  | 951   | 13  | 13  | 964   |
+| 1e10 | 1000 | 2262  | 62  | 62  | 2324  |
+| 1e11 | 1995 | 5307  | 251 | 251 | 5558  |
+| 1e12 | 3981 | 12193 | 940 | 940 | 13133 |
+
+**Every lens cut node is a leaf** (its uncut subtree has exactly one node).  Equivalently:
+*every branching node of the lens tree has smaller product `m ≤ P`*; only some leaves exceed
+`P`.  Full (uncut) lens recursion work:
+
+| `N` | sr nodes | fallbacks | fallback axis work | max fallback axis | terminals (≤ C₂ = 10 each) |
+|---|---|---|---|---|---|
+| 1e9  | 964   | 9   | 122  | 20  | 604   |
+| 1e10 | 2324  | 20  | 339  | 38  | 1388  |
+| 1e11 | 5558  | 62  | 1086 | 62  | 3188  |
+| 1e12 | 13133 | 171 | 2982 | 83  | 7319  |
+| 1e13 | 31119 | 417 | 7479 | 113 | 16922 |
+
+Growth ×2.37–2.41 per decade (pure-power exponent ≈ 0.38, the same polylog-inflated
+`N^{3/10}` pattern as `3-10_low_forest_real_recursion.md` §3, where the two-parameter fit gives
+`α ≈ 0.295`, `β ≈ 2.6`).
+
+**Reading (R1′) — recommended.**  Compute `Mid` by the *uncut* lens recursion: `cMid = Mid`
+exactly, `eMid = 0`.  The cost is controlled because
+1. every branching node has `m ≤ P` (so the branch count is the spine-charge-bounded low
+   forest, `lowSide_charge_at_balance`);
+2. a binary tree has `#leaves = #branch nodes + #roots`, so the extra (cut) leaves cost at most
+   one leaf evaluation per branch node;
+3. leaf work is `≤ C₂` (terminal) or the fallback axis `min(w, h)` — the fallback bound of the
+   spine note applies to all fallback leaves, cut or not (to be checked: the spine note assumes
+   `m ≤ P` for *fallback* leaves; the cut leaves need the same `min(w,h)` bound — observed max
+   113 at `N = 10¹³`).
+
+So the Lean target becomes:
+
+  `lens_branch_small : ∀ node ∈ lensTree N Y, isBranch node → min (a₁b₁) (a₂b₂) ≤ P`,
+  `lens_exact : lensRecursion N Y = midTerm N Y`  (the Sladkey development's exactness),
+
+plus a leaf-work bound for leaves with `m > P`.  `hMid` then holds with `eMid = 0`, and the cost
+field `hlow` should be restated for the full lens tree (branches + leaves) rather than the
+pruned forest.  The mathematical claim to prove is `lens_branch_small`: *a lens node whose
+smaller product exceeds `P = N^{4/15}` cannot branch* (the region it bounds is too thin to
+contain a mediant cut) — a curvature statement at slopes in `[1, Q]`.
