@@ -264,3 +264,49 @@ In particular \(q_j(t)\to0\) at t=0 for r large, and for J=5,
 because \(rB/c=2\pi rh/N=O(N^{-7/10})\) when \(h=N^{3/10}/r\). The right side is super-polynomially small uniformly for n≥1, since h grows like \(N^{3/10}/\log N\) and r is a sufficiently large constant multiple of log N. The product cone contains at most \(O(M_{\\rm prod}\log N)=N^{2/5+o(1)}\) pairs, so the estimate remains negligible after summing all rows with their (n^{-2}) weights. This proves the lower endpoint package is negligible, conditional only on the routine fixed-order derivative inductions (5.5)–(5.7), plus the already-budgeted global K=4 remainder in (5.3).
 
 
+
+## 6. The upper Fresnel transition band is only O(1) rows per n
+
+Put \(k_0=c/Y^2=nN/Y^2=Qn\) and \(u_Y=\sqrt{2\lambda}\,v_Y\). The exact Morse coordinate gives
+\[
+\boxed{
+u_Y=\sqrt{2k_0Y}\left(\sqrt{\frac{k}{k_0}}-1\right)
+=\sqrt{2Y}\,(\sqrt{k}-\sqrt{k_0}).
+}
+\tag{6.1}
+\]
+Thus the transition band \(|u_Y|\leq U\), with \(U=(\log N)^A\), is equivalent to
+\[
+|\sqrt{k}-\sqrt{k_0}|\leq \frac{U}{\sqrt{2Y}},
+\qquad
+|k-k_0|\ll U\sqrt{\frac{k_0}{Y}}+U^2/Y.
+\tag{6.2}
+\]
+The product cone has \(k_0=Qn\), \(n\leq\sqrt{M_{\rm prod}/Q}=N^{1/15+o(1)}\), and \(Q/Y=N^{-1/10}\). Hence
+\[
+U\sqrt{k_0/Y}\leq(\log N)^A N^{-1/60+o(1)}=o(1).
+\]
+For N sufficiently large the interval (6.2) contains at most one integer k for each n. Direct evaluation of the *combined smooth* Fresnel-plus-q_0,q_1,q_2 package on this band therefore costs \(N^{1/15+o(1)}\), safely below the \(N^{3/10}\) budget. This is the exact-Morse version of the boundary-row count in notes/3-10_finite_interval_bprocess.md §4.
+
+Outside this band, use the Fresnel-tail asymptotic
+\[
+\Phi(u)=e^{-i\pi u^2}
+\left(\frac{c_0}{u}+\frac{c_1}{u^3}+\frac{c_2}{u^5}+\cdots\right)
++O_A(|u|^{-2A-1}),\qquad |u|\geq U,
+\tag{6.3}
+\]
+for positive u; for negative u use \(\Phi(u)=e^{-i\pi/4}-\Phi(-u)\). The coefficients \(c_j\) are the usual explicit constants from repeated integration by parts; only the decay and the fact that this is a full inverse-power expansion are used here. Crucially, after multiplying by the common saddle phase,
+\[
+e(-2\sqrt{ck})\,e^{-i\pi u_Y^2}
+=e^{2\pi iF_+(Y)}
+=e(-c/Y),
+\tag{6.4}
+\]
+because Y and k are integers. Thus the Fresnel tail terms outside the band have **no k-oscillatory phase**. The full-Fresnel constant on the u<0 side is the ordinary interior dual phase \(e(-2\sqrt{ck})\), already handled by the high-cone block evaluator.
+
+The endpoint decomposition is therefore:
+* one transition row (at most) per n, evaluated directly with the combined q_0,q_1,q_2 formula, total \(N^{1/15+o(1)}\);
+* outside the transition band, the ordinary B_j pieces are paired by cotangent derivatives, while the Fresnel-tail/central-correction package has a smooth, nonoscillatory k-weight with an inverse-u expansion;
+* q_3 and the global K=4 remainder are already below \(1/N\).
+
+The remaining WP-B5 theorem is a uniform complex-neighborhood/bit-cost bound for this nonoscillatory endpoint weight on dyadic k-blocks, with the combined expression used near \(u_Y=0\). It should be added to the smoothed amplitude class of the existing Li block evaluator. This is more precise than simply saying “evaluate a smooth endpoint weight”: the transition band is small enough for direct work, and only the off-band analytic weight needs a Chebyshev interpolation lemma.
