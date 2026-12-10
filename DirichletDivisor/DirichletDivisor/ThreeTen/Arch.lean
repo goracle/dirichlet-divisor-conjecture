@@ -42,11 +42,55 @@ computation whose cost is being bounded.
 namespace DirichletDivisor
 namespace ThreeTen
 
+open MeasureTheory
+
 /-- A polylogarithmic upper envelope by N^α for a natural-indexed quantity. -/
 def NatScaleBound (N0 α : ℝ) (f : ℕ → ℝ) : Prop :=
   ∃ C : ℝ, ∃ k : ℕ, 0 ≤ C ∧
     ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
       f n ≤ C * ((n : ℝ) + 1) ^ α * Real.log ((n : ℝ) + 1) ^ k
+
+/-- The part of the error ledger independent of the lens midpoint.
+
+This intentionally omits cMid, eMid, hMid, and bMid. In particular, an
+ArchData construction never has to supply a dummy or uncharged midpoint proof. -/
+structure ThreeTenBaseLedger where
+  N0 : ℝ
+  hN0 : 64 ≤ N0
+  Y : ℕ → ℕ
+  hY : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
+    (Y n : ℝ) ^ 2 ≤ (n : ℝ) + 1
+  X : ℕ → ℕ
+  ψ : ℕ → Measure ℝ
+  L : ℕ → ℝ
+  hL : ∀ n : ℕ, 0 ≤ L n
+  hψ : ∀ n : ℕ, CompactMeanZero (ψ n) (L n)
+  hX : ∀ n : ℕ, (n : ℝ) + 1 + L n ≤ (X n : ℝ)
+  cS : ℕ → ℝ
+  cCorr : ℕ → ℝ
+  eElem : ℕ → ℝ
+  eBproc : ℕ → ℝ
+  eEnd : ℕ → ℝ
+  eTail : ℕ → ℝ
+  eBlock : ℕ → ℝ
+  eQuad : ℕ → ℝ
+  hS : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
+    |cS n - smoothS (ψ n) ((n : ℝ) + 1) (Y n) (X n)| ≤
+      eElem n + eBproc n + eEnd n + eTail n + eBlock n
+  hCorr : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
+    |cCorr n - corrSum (ψ n) (L n) ((n : ℝ) + 1) (Y n) (X n)| ≤ eQuad n
+  bElem : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
+    eElem n ≤ 1 / ((n : ℝ) + 1)
+  bBproc : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
+    eBproc n ≤ 1 / ((n : ℝ) + 1)
+  bEnd : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
+    eEnd n ≤ 1 / ((n : ℝ) + 1)
+  bTail : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
+    eTail n ≤ 1 / ((n : ℝ) + 1)
+  bBlock : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
+    eBlock n ≤ 1 / ((n : ℝ) + 1)
+  bQuad : ∀ n : ℕ, N0 ≤ (n : ℝ) + 1 →
+    eQuad n ≤ 1 / ((n : ℝ) + 1)
 
 /-- Indices of a finite dual sum, with the first coordinate the frequency n
 and the second coordinate k. -/
@@ -93,7 +137,7 @@ lowForestValue is intended to be the exact output of the m ≤ P pruned forest.
 cutSubtreeValue is the sum of the uncut subtrees rooted at the first cut nodes
 with smaller Farey product m > P. exact_split is I1; it is not currently proved
 from the weighted Sladkey recursion. -/
-structure LensSplit (Lg : ThreeTenLedger) where
+structure LensSplit (Lg : ThreeTenBaseLedger) where
   cutoff : ℕ → ℕ
   lowForestValue : ℕ → ℝ
   cutSubtreeValue : ℕ → ℝ
@@ -103,7 +147,7 @@ structure LensSplit (Lg : ThreeTenLedger) where
 
 /-- The low-forest evaluator. Its output is tied to the low part of LensSplit,
 and its cost bound is attached to that same evaluator. -/
-structure LowForestEvaluator {Lg : ThreeTenLedger}
+structure LowForestEvaluator {Lg : ThreeTenBaseLedger}
     (S : LensSplit Lg) (lam y : ℝ) where
   output : ℕ → ℝ
   cost : ℝ → ℝ
@@ -116,7 +160,7 @@ structure LowForestEvaluator {Lg : ThreeTenLedger}
 I2 is the transfer estimate. partition.balancedValue is the balanced part of
 an exact disjoint dual partition; the partition theorem above ensures it does
 not overlap the declared S-side index set. -/
-structure BalancedTransfer {Lg : ThreeTenLedger}
+structure BalancedTransfer {Lg : ThreeTenBaseLedger}
     (S : LensSplit Lg) where
   partition : DualIndexPartition
   error : ℕ → ℝ
@@ -125,7 +169,7 @@ structure BalancedTransfer {Lg : ThreeTenLedger}
 
 /-- Evaluator for the balanced dual target. Its cost and accuracy refer to the
 same output function. -/
-structure BalancedEvaluator {Lg : ThreeTenLedger}
+structure BalancedEvaluator {Lg : ThreeTenBaseLedger}
     {S : LensSplit Lg} (T : BalancedTransfer S)
     (lam beta gamma : ℝ) where
   output : ℕ → ℝ
@@ -141,7 +185,7 @@ Unlike the former free cMid/lowCost fields, midApprox is defined from
 low.output and balanced.output. The combined error includes both the
 lens-to-dual transfer error and the balanced evaluator error. -/
 structure LensAwareLedger (lam y beta gamma : ℝ) where
-  base : ThreeTenLedger
+  base : ThreeTenBaseLedger
   split : LensSplit base
   low : LowForestEvaluator split lam y
   transfer : BalancedTransfer split
@@ -185,17 +229,41 @@ theorem mid_approx_error (n : ℕ) (hn : D.base.N0 ≤ (n : ℝ) + 1) :
 
 /-- Replace the uncharged Mid fields in the old ledger by the derived evaluator
 output, error, and proofs. All other analytic fields are inherited unchanged. -/
-noncomputable def toLedger : ThreeTenLedger :=
-  { D.base with
-    cMid := D.midApprox
-    eMid := D.midError
-    hMid := by
-      intro n hn
-      exact D.mid_approx_error n hn
-    bMid := by
-      intro n hn
-      exact D.mid_error_budget n hn
-  }
+noncomputable def toLedger : ThreeTenLedger where
+  N0 := D.base.N0
+  hN0 := D.base.hN0
+  Y := D.base.Y
+  hY := D.base.hY
+  X := D.base.X
+  ψ := D.base.ψ
+  L := D.base.L
+  hL := D.base.hL
+  hψ := D.base.hψ
+  hX := D.base.hX
+  cS := D.base.cS
+  cCorr := D.base.cCorr
+  cMid := D.midApprox
+  eElem := D.base.eElem
+  eBproc := D.base.eBproc
+  eEnd := D.base.eEnd
+  eTail := D.base.eTail
+  eBlock := D.base.eBlock
+  eQuad := D.base.eQuad
+  eMid := D.midError
+  hS := D.base.hS
+  hCorr := D.base.hCorr
+  hMid := by
+    intro n hn
+    exact D.mid_approx_error n hn
+  bElem := D.base.bElem
+  bBproc := D.base.bBproc
+  bEnd := D.base.bEnd
+  bTail := D.base.bTail
+  bBlock := D.base.bBlock
+  bQuad := D.base.bQuad
+  bMid := by
+    intro n hn
+    exact D.mid_error_budget n hn
 
 /-- Correctness now refers to the ledger whose Mid output is actually assembled
 from the low-forest and balanced evaluators. -/
