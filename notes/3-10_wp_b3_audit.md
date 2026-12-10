@@ -138,7 +138,7 @@ Differentiating the already-used paired cotangent identity gives
 Thus the q1 endpoint pair can itself be evaluated in closed form rather than thrown into the error. This is a natural follow-on to paired_first_endpoint. It applies at T=Y only away from the upper endpoint resonance band. At T=1, x=nN is an integer, so this cotangent formula is singular; the lower endpoint must instead be removed by the smoothing-damping estimate in 3-10_finite_interval_bprocess.md §3.
 
 More generally, every fixed-order q_j(T) is a finite linear combination of powers
-\((x\mp k)^{-m}\), with coefficients independent of k: the recurrence only differentiates the current rational expression and divides once more by \(F_1=x\mp k\); all derivatives \(F_2,F_3,\ldots\) are independent of k. Thus all paired q_j endpoints can be evaluated by derivatives of
+\((x\mp k)^{-m}\) with \(j+1\leq m\leq2j+1\), with coefficients independent of k. This follows by induction: q_0 has only power 1; differentiating a term \(C_m(F_1)^{-m}\) to form h_{j+1} raises the largest denominator power by at most one, and dividing by F_1 to form q_{j+1} raises all powers by one. The coefficients involve only φ and F_2,F_3,…, which are independent of k. Thus all paired q_j endpoints can be evaluated by derivatives of
 \[
 S_1(x)=\sum_{k\geq1}\left(\frac1{x-k}+\frac1{x+k}\right)
 =\pi\cot(\pi x)-\frac1x.
