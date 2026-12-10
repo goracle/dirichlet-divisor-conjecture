@@ -116,6 +116,8 @@ summed in closed form by `paired_first_endpoint` (done); the second-order ones a
 and summed absolutely.
 Inputs: `AmpBounds` (`|A'| ≤ 1+2r`), plus `|A''|` (to prove: `≤ C r² / t`).
 
+Companion audit: `notes/3-10_wp_b3_audit.md` derives the exact `A''` formula and the generic `h₂` bound. Important budget correction: `J = 2` proves summability, but its absolute bound on the `F_m` half is only `N^{-4/15+o(1)}` after summing `k,n`, not `1/N`. A `J = 5` estimate (or explicit evaluation/cancellation of the low-order remainder) is needed for that half. For the stationary `Fphase` half, retain the actual gap lower bound `κ_gap = |F'|`; `row_nosaddle_*` alone does not give a uniform `k^{-2}` estimate. The new amplitude bound requires `r ≥ 2`.
+
 ### WP-B4 — Size of the window majorant (hard; the analytic heart)
 Target: for the interior-saddle row `(n, k)` with window `[p, r]` around `x₀ = √(nN/k)` of
 width `≍ x₀ · δ` and cutoff `χ` from a fixed bump rescaled to the window:
