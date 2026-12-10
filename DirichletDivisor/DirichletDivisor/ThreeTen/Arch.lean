@@ -229,7 +229,7 @@ theorem mid_approx_error (n : ℕ) (hn : D.base.N0 ≤ (n : ℝ) + 1) :
           rw [D.low.exact n hn, D.split.exact_split n hn]
           congr 1
           ring
-    _ ≤ |D.balanced.output n - D.transfer.partition.balancedValue n| +
+    _ ≤ |D.balanced.output n - D.transfer.target n| +
           |D.transfer.target n - D.split.cutSubtreeValue n| :=
         abs_add _ _
     _ ≤ D.balanced.error n + D.transfer.error n :=
@@ -446,7 +446,7 @@ theorem cost_le (ε : ℝ) (hε : 0 < ε) :
   have hN1 : 1 ≤ N := by linarith
   have hCorr : D.correction.cost N ≤ C6 * N ^ (eArch lam y beta gamma + ε) := by
     calc
-      D.correctionCost N ≤ N ^ lam * D.correction.factorCost N :=
+      D.correction.cost N ≤ N ^ lam * D.correction.factorCost N :=
         D.correction.cost_bound N hN
       _ ≤ N ^ lam * (C6 * N ^ ε) :=
         mul_le_mul_of_nonneg_left (h6 N hN) (Real.rpow_nonneg (le_of_lt hNpos) _)
