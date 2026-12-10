@@ -150,5 +150,34 @@ theorem full_key_table_ge (lam k θ : ℝ) (htable : 6 * k ≤ θ)
 /-- `6/19 > 3/10`: full-key tables cannot reach `3/10`. -/
 theorem full_key_table_misses : (3 / 10 : ℝ) < 6 / 19 := by norm_num
 
+/-! ## A cheaper correction instead of a faster balanced evaluator -/
+
+/-- **Correction speed-up needed with Li's table.**  Keep Li's balanced evaluator but suppose the
+local correction (`L = N^λ` defect values) costs only `N^{cλ}`.  Reaching `3/10` forces
+`c ≤ 17/19`. -/
+theorem cheap_corr_needed (c lam : ℝ) (hc : c * lam ≤ 3 / 10) (hli : eLi lam ≤ 3 / 10) :
+    c ≤ 17 / 19 := by
+  unfold eLi eBal at hli
+  have hlam : 57 / 170 ≤ lam := by linarith
+  by_contra hcon
+  have hcon' : 17 / 19 < c := not_le.mp hcon
+  nlinarith [mul_pos (sub_pos.mpr hcon') (by linarith : (0 : ℝ) < lam)]
+
+/-- **And it suffices.**  At `λ = 57/170`, `y = 11/30`, a correction of cost `N^{cλ}` with
+`c ≤ 17/19` and Li's table put every exponent at most `3/10`. -/
+theorem cheap_corr_suffices (c : ℝ) (hc : c ≤ 17 / 19) :
+    eLi (57 / 170) = 3 / 10 ∧ c * (57 / 170) ≤ 3 / 10 ∧
+      eLow (57 / 170) (11 / 30) ≤ 3 / 10 ∧ eBase (57 / 170) (11 / 30) ≤ 3 / 10 ∧
+      eCubic (57 / 170) (11 / 30) ≤ 3 / 10 := by
+  refine ⟨?_, by linarith, ?_, ?_, ?_⟩
+  · unfold eLi eBal
+    norm_num
+  · unfold eLow
+    norm_num
+  · unfold eBase
+    norm_num
+  · unfold eCubic
+    norm_num
+
 end ThreeTen
 end DirichletDivisor
