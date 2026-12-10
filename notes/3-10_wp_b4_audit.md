@@ -163,7 +163,20 @@ The price is a wider endpoint band. Since \(k\sim Qn\), \(x_0\sim Y\), and \(|dk
 \]
 For K=10, \(\epsilon=3/40\), this is \(N^{1/8+o(1)}\). This count by itself is affordable. It is **not yet a complexity proof**: the present RowBand uses composite trapezoid quadrature, and Quadrature.lean says the number of samples also depends on the requested accuracy \(N^{-A}\) and the phase travel \(V\) (roughly \(N^{2\epsilon}\) here). The certified eEnd cost must be recomputed before accepting this tradeoff.
 
-**B. Keep the narrow boundary band, but bypass the artificial cutoff in the stationary integral.** The finite-interval note already has the exact incomplete-Fresnel factor \(\Phi(u_+)\) for the \(a=Y\) transition. A uniform explicit remainder for that incomplete stationary-phase formula would avoid differentiating a cutoff at scale \(x_0/\sqrt{\lambda}\). This is analytically closer to the stationary-phase-order heuristic, but the finite-interval note explicitly leaves that uniform remainder open. It is therefore a separate theorem to prove, not something already supplied by window_normal_form.
+**B. Replace the compact cutoff by an exact finite-interval chirp expansion.** The new companion note `3-10_incomplete_chirp_expansion.md` gives an elementary recurrence: for
+\[
+E_\lambda(v)=e^{-2\pi i\lambda v^2},\qquad
+q_f(v)=\frac{f(v)-f(0)}v,\qquad Tf=q_f',
+\]
+iterate the exact identity
+\[
+\int_a^b fE_\lambda
+=f(0)\Phi_\lambda(a,b)-s[q_fE_\lambda]_a^b+s\int_a^b(Tf)E_\lambda,
+\qquad s=(4\pi i\lambda)^{-1}.
+\]
+This produces all-order coefficients \(f_j(0)=f^{(2j)}(0)/(2^j j!)\), explicit endpoint terms at the actual interval endpoints, and a remainder controlled by the true amplitude's derivatives. Split the original t-row at \(x_0/2\) and \(2x_0\); on the central interval the Morse coordinate lies in \([-1/\sqrt2,1/\sqrt2]\), so the majorant is \(O_K(x_0^2r^{2K}\lambda^{-K})\), with no shrinking-cutoff derivatives. On the outer pieces \(|F'|\geq3k/4\), so the WP-B3 J=5 Lemma A bound applies. The internal split-point phases coincide at \(-5\lambda/2\), so their explicit corrections form one additional smooth \(\sqrt{nk}\)-phase amplitude for the block evaluator. The central remainder sum is conditionally \(O(r^{2K}N^{1-19K/30})\), hence K=4 would clear the \(1/N\) ledger if the transformed-amplitude derivative and endpoint-accounting lemmas are proved. This also removes the need for a narrow upper-endpoint trapezoid band for the stationary half: the incomplete Fresnel factor retains the transition at Y exactly.
+
+This is a much more concrete alternative than the earlier generic incomplete-Fresnel idea, but it is still a proposed lemma. In particular, the split-point q_j corrections must be combined with the outer Lemma A endpoint terms rather than assumed to cancel, and the lower endpoint m=1 still needs its existing sinc-damping treatment.
 
 ## 5. Lean interface consequences
 
