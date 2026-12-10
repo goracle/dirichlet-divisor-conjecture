@@ -121,3 +121,81 @@ The cost target is:
 * prove that the endpoint package is evaluable within the finite high-cone block cost. Smoothness alone is not a complexity bound.
 
 Until these are proved, the global remainder exponent from the incomplete-chirp note is conditional and does not yet discharge the hS ledger field.
+
+
+## 4. Use the existing Hadamard quotient API
+
+There is no need to formalize the divided difference from scratch. In HadamardChain.lean, write
+\[
+H_a f(v):=\operatorname{hadQ}(a,f,v)
+=\int_0^1 t^a f(tv)\,dt.
+\]
+The existing lemma hadamard_hadQ gives
+\[
+q_f=H_0(G'),\qquad Tf=H_1(G'').
+\]
+The differentiation theorem hasDerivAt_hadQ then gives, by induction,
+\[
+\boxed{
+T^K G=H_1H_3\cdots H_{2K-1}\,G^{(2K)},\qquad
+q_j=H_0H_2H_4\cdots H_{2j}\,G^{(2j+1)}.
+}
+\tag{4.1}
+\]
+This simultaneously proves smooth extension at v=0 and gives a clean Lean implementation using the existing Hadamard quotient definitions.
+
+For every a≥0,
+\[
+\|H_a f\|_\infty\leq\frac1{a+1}\|f\|_\infty.
+\]
+The existing HadamardL1.lean theorem integral_norm_hadQ_le gives the L1 analogue for a≥1:
+\[
+\|H_a f\|_1\leq\frac1a\|f\|_1.
+\]
+Therefore
+\[
+\boxed{
+\|T^K G\|_1
+\leq\left(\prod_{j=1}^K\frac1{2j-1}\right)
+\|G^{(2K)}\|_1,
+}
+\tag{4.2}
+\]
+which is exactly the bound used in the global incomplete-chirp remainder. Also,
+\[
+\|q_j^{(s)}\|_\infty
+\leq
+\left(\prod_{m=0}^j\frac1{s+2m+1}\right)
+\|G^{(2j+1+s)}\|_\infty.
+\tag{4.3}
+\]
+The global tail calculation gives the required sup bounds for derivative order at least 3, and the L1 bounds for order at least 4.
+
+## 5. Which endpoint orders must actually be evaluated?
+
+For K=4, the recurrence has endpoint indices j=0,1,2,3. From (4.3) and the global derivative bounds, the absolute total over the high cone of the j-th endpoint term is at most
+\[
+r^{2j+1}
+\sum_{n\geq1}\frac1{n^2}
+\sum_{k\geq Qn}x_0^2\lambda^{-j-1}
+\ll
+r^{2j+1}N^{\,11/30-19j/30}.
+\tag{5.1}
+\]
+Thus:
+* j=0 and j=1 are far too large to discard;
+* j=2 is only \(N^{-9/10+o(1)}\), still above the \(1/N\) budget;
+* j=3 is \(N^{-23/15+o(1)}\), so it can be absorbed into the error.
+
+Therefore the upper-endpoint evaluator only needs to retain q_0,q_1,q_2 exactly (together with the incomplete Fresnel main term); q_3 and the K=4 remainder are already below \(1/N\). For q_0,q_1,q_2, the ordinary Lemma A parts in (3.4) are handled by the cotangent sums, while the remaining central corrections involve only
+\[
+G(0),\quad G''(0),\quad G^{(4)}(0)
+\]
+and the endpoint coordinate \(v_Y\). Their combined expression is smooth through \(v_Y=0\) because it is exactly the original q_j.
+
+At the lower endpoint T=1, do not apply (5.1) to the central corrections separately. Since
+\[
+\lambda v_1^2=\frac{(1-x_0)^2}{1}\,k
+\asymp nN
+\]
+throughout the finite product cone, the lower incomplete-Fresnel tail has a rapidly convergent endpoint expansion in \((\lambda v_1^2)^{-1}\). Its first three coefficients must be combined with q_0,q_1,q_2 before applying the sinc damping of the true amplitude A(1). This is the precise lower-endpoint cancellation target.
