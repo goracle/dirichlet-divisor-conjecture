@@ -162,3 +162,37 @@ Gain is possible only from reuse across *different* c (and n): blocks whose
 the Bombieri–Iwaniec first/second spacing problem; doing it with keys mod K^j is Li's table.
 Open, concrete question: does Li's cost formula with degree-d keys (or multiple levels)
 improve below 9/28 as d grows, or does it saturate? That is the real 3/10 test.
+
+## §G. Li's table at general Taylor degree d: it saturates at 9/28
+
+Script: `notes/q1_q2_scripts/li_degree_d.py`. Model (worst, diagonal band a ~ b ~ √X;
+shell X = N^x; block length K = N^k): scaled coefficient A_j = √N X^{(1-j)/2} K^j;
+key choices per coordinate min(K^j, 1+A_j); table T = Σ_{j≤d} min(jk, a_j⁺); queries x − k;
+residual a_{d+1} ≤ 0; each shell may instead be enumerated at cost x; balance against
+L = N^{(1-m)/2}. Reproduces Li: K = N^{-1/22}X^{5/22}, shell cost (17x+1)/22, total 9/28.
+
+| d | Li table | ideal (polylog per block, no table) | (d+3)/(2(2d+3)) |
+|---|---|---|---|
+| 3 | 0.3335 | 0.3335 | 1/3 |
+| 4 | 0.3215 | 0.3183 | 7/22 |
+| 5 | 0.3215 | 0.3077 | 4/13 |
+| 6 | 0.3215 | **0.3000** at m = 0.400 | **3/10** |
+| 7 | 0.3215 | 0.2943 | 6/21… |
+| 8 | 0.3215 | 0.2895 | 11/38 |
+
+**Saturation.** At the top shells x ≥ 6/19 the 5th coefficient is already below 1 at Li's
+optimal K, so more degrees add nothing. The binding cost is the full residue set of the first
+three coordinates, K^{1+2+3} = K^6. Making K larger to cut queries blows this up.
+
+**What 3/10 needs (ideal column).** Block-count-only bound: degree-d blocks have
+k ≤ (dx − 1)/(2(d+1)), cost ((d+2)x + 1)/(2(d+1)); balancing with L gives m = d/(2d+3),
+exponent (d+3)/(2(2d+3)). d = 6 gives exactly 3/10 at m = 2/5 — the M = N^{2/5} the ThreeTen
+ledger already uses. Concretely: N^{3/10} blocks of length K = N^{1/10}, degree-6 phase, each
+evaluated in amortized N^{o(1)}.
+
+**The gap.** At that point a_j = 0.7 − j/10, and the key space Π_j min(K^j, A_j) has size
+N^{0.1+0.2+0.3+0.3+0.2+0.1} = N^{1.2}, against N^{0.3} queries. A full table is hopeless;
+what's needed is a multipoint evaluator for {Σ_{t<K} w(t) e(θ·(t,t²,…,t⁶))} at N^{0.3} points θ
+that lie (mod 1) on the 2-parameter surface θ(a,B) — not at arbitrary points.
+Known tools: NUFFT costs ~ grid size (= the table again); Hiary-type iterated
+Poisson/normalisation is polylog for degree 2 and sub-table for small-cubic degree 3 only.
