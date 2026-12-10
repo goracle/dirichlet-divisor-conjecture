@@ -207,6 +207,7 @@ structure LensAwareLedger (lam y beta gamma : ℝ) where
 
 namespace LensAwareLedger
 
+variable {lam y beta gamma : ℝ}
 variable (D : LensAwareLedger lam y beta gamma)
 
 /-- Approximation to Mid, computed from the two evaluator outputs. -/
@@ -392,7 +393,7 @@ theorem research_arch_exponent (beta gamma : ℝ)
               simp [hsame]
     _ = 3 / 10 := by
       rw [max_eq_left htail]
-      rfl
+      norm_num
 
 /-- Full parametric architecture.
 
@@ -413,6 +414,7 @@ structure ArchData (lam y beta gamma : ℝ) where
 
 namespace ArchData
 
+variable {lam y beta gamma : ℝ}
 variable (D : ArchData lam y beta gamma)
 
 /-- The total cost charges every evaluator used by the correctness construction. -/
