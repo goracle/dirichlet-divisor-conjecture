@@ -103,7 +103,7 @@ theorem contDiff_X' (x0 : ℝ) : ContDiff ℝ ⊤ (X' x0) := by
 theorem hasDerivAt_r (v : ℝ) :
     HasDerivAt r (r v / Real.sqrt (v ^ 2 + 4)) v := by
   have hbase : HasDerivAt (fun t : ℝ => t ^ 2 + 4) (2 * v) v := by
-    convert ((hasDerivAt_id' v).pow 2).const_add 4 using 1 <;> ring
+    simpa using (hasDerivAt_pow 2 v).add_const 4
   have hsqrt := hbase.sqrt (by positivity : v ^ 2 + 4 ≠ 0)
   have hsqrt' : HasDerivAt (fun t : ℝ => Real.sqrt (t ^ 2 + 4))
       (v / Real.sqrt (v ^ 2 + 4)) v := by
@@ -223,7 +223,8 @@ theorem Fphase_X (c ν : ℝ) (hc : 0 < c) (hν : 0 < ν) (v : ℝ) :
         Real.sqrt (X x0 v * Real.sqrt (c / ν)) = v := by
     simpa [x0, vmap] using vmap_X x0 v hx0
   have h := Fphase_quadratic c ν (X x0 v) hc hν (X_pos x0 v hx0)
-  simpa [x0, hcoord] using h
+  rw [hcoord] at h
+  exact h
 
 /-- Factorization of the original oscillatory exponential in the new coordinate. -/
 theorem eF_X (c ν : ℝ) (hc : 0 < c) (hν : 0 < ν) (v : ℝ) :
@@ -260,7 +261,7 @@ theorem continuousOn_vmap (x0 : ℝ) (hx0 : 0 < x0) :
     Real.continuous_sqrt.comp_continuousOn hrad
   apply ContinuousOn.div (continuousOn_id.sub continuousOn_const) hroot
   intro x hx
-  exact (Real.sqrt_pos.mpr (mul_pos hx0 (Set.mem_Ioi.mp hx))).ne'
+  exact (Real.sqrt_pos.mpr (mul_pos (Set.mem_Ioi.mp hx) hx0)).ne'
 
 /-- The transformed window is compactly supported, inside vmap '' [A,B]. -/
 theorem hasCompactSupport_windowG (w : ℝ → ℂ) (x0 A B : ℝ)
@@ -309,7 +310,7 @@ theorem window_integral_change_of_variables
           (w (X x0 v) * eF (Fphase c ν) (X x0 v)) := by
     exact integral_image_eq_integral_abs_deriv_smul
       (s := Set.univ) (f := X x0) (f' := X' x0)
-      measurableSet_univ
+      MeasurableSet.univ
       (fun v hv => (hasDerivAt_X x0 v).hasDerivWithinAt)
       (by
         intro a ha b hb hab

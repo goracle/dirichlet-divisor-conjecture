@@ -32,9 +32,11 @@ theorem CompactMeanZero.conv {μ ν : Measure ℝ} {L1 L2 : ℝ} (h1 : CompactMe
   have hsupp : ∀ᵐ t ∂(Measure.conv μ ν), |t| ≤ L1 + L2 := by
     have hadd : Measurable (fun p : ℝ × ℝ => p.1 + p.2) := measurable_fst.add measurable_snd
     show ∀ᵐ t ∂(Measure.map (fun p : ℝ × ℝ => p.1 + p.2) (μ.prod ν)), |t| ≤ L1 + L2
-    rw [ae_map_iff hadd.aemeasurable (measurableSet_le continuous_abs.measurable measurable_const),
-      Measure.ae_prod_iff_ae_ae (measurableSet_le
-        (continuous_abs.comp (continuous_fst.add continuous_snd)).measurable measurable_const)]
+    rw [ae_map_iff hadd.aemeasurable (measurableSet_le continuous_abs.measurable measurable_const)]
+    refine (Measure.ae_prod_iff_ae_ae (p := fun z : ℝ × ℝ => |z.1 + z.2| ≤ L1 + L2)
+      (measurableSet_le (f := fun z : ℝ × ℝ => |z.1 + z.2|)
+        (continuous_abs.comp (continuous_fst.add continuous_snd)).measurable
+        measurable_const)).mpr ?_
     filter_upwards [h1.supp] with x hx
     filter_upwards [h2.supp] with y hy
     exact (abs_add_le x y).trans (add_le_add hx hy)
@@ -121,10 +123,11 @@ theorem CompactMeanZero.moment2_conv {μ ν : Measure ℝ} {L1 L2 : ℝ} (h1 : C
     have hfun : (fun y : ℝ => (x + y) ^ 2) = fun y : ℝ => (x ^ 2 + 2 * x * y) + y ^ 2 := by
       funext y
       ring
-    rw [hfun,
-      MeasureTheory.integral_add ((integrable_const _).add (h2.integ.const_mul _))
-        h2.integrable_t_sq,
-      MeasureTheory.integral_add (integrable_const _) (h2.integ.const_mul _),
+    have i1 : Integrable (fun y : ℝ => x ^ 2 + 2 * x * y) ν :=
+      (integrable_const _).add (h2.integ.const_mul _)
+    have i2 : Integrable (fun y : ℝ => 2 * x * y) ν := h2.integ.const_mul _
+    rw [hfun, MeasureTheory.integral_add i1 h2.integrable_t_sq,
+      MeasureTheory.integral_add (integrable_const _) i2,
       MeasureTheory.integral_const_mul, h2.mean]
     simp
   simp only [hin]
