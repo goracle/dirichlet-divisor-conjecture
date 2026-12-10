@@ -1,0 +1,209 @@
+# Roadmap: the `N^{3/10}` Hoying-sum theorem in Lean (`DirichletDivisor/ThreeTen/`)
+
+Status as of 2026-12-09.  This file is the map for finishing the formalization.  Each open item
+is a **work package (WP)** with a precise target statement, its inputs, and the files it lives in,
+so that it can be picked up independently (by Claude, GPT, or by hand).
+
+Convention: "green" = builds; "written" = pushed, not yet built.  Classical, well-established
+inputs not in Mathlib may be assumed (repo convention), e.g. Lenstra–Pomerance factoring.
+
+---
+
+## 0. The top-level theorem and how it reduces
+
+`Conditional.lean` (green): `ThreeTenData.correct_and_fast` — for `n + 1 ≥ N0`,
+`a(n) = round Â(n)` and the total cost is `≤ C_ε N^{3/10+ε}`.  It is proved **from the fields**
+of two structures:
+
+* `ThreeTenLedger` (`Ledger.lean`, green) — correctness.  Exact identity
+  `R(N) = 2(S − Corr) − Box + Mid` is proved (`R_exact_decomp`); the fields are the per-source
+  errors, each `≤ 1/N`, and the budget `13/N < 1/4` is proved.
+* the cost model of `ThreeTenData` — the exponent `3/10` is *derived* (`Exponents.lean`,
+  `Costs.lean`), the fields say how work is counted.
+
+So the theorem is finished when every field is discharged.  The fields:
+
+| Field | Meaning | Status |
+|---|---|---|
+| `hS` | `|cS − S| ≤ eElem + eBproc + eEnd + eTail + eBlock` (B-process) | **open — main work, §2** |
+| `hCorr` | `|cCorr − Corr| ≤ eQuad` | reduced to per-value defect accuracy (`CorrQuadrature`, written); WP-C |
+| `hMid` | `|cMid − Mid| ≤ eMid` (lens `a, b > Y` via the low forest) | **open — structural, §4** |
+| `b*` | each `e* ≤ 1/N` | follow from §2–§4 parameter choices |
+| `hhigh, hlow, hend, helem, hcorr` | cost model | modelling fields; WP-K |
+| `hfactor` | factoring in `N^{o(1)}` | classical (allowed) |
+
+---
+
+## 1. What is already in place (by layer)
+
+### 1a. Decomposition and ledger (green)
+`Hyperbola`, `Ledger`, `CorrWindow`, `SmoothDefect`, `BernoulliReal`, `FourierB2`, `Exponents`,
+`Cone`, `Costs`, `LowSide`, `Conditional`, `EulerMaclaurin`.
+
+### 1b. Smoothing measure = box spline (written)
+* `BoxSpline`: `CompactMeanZero` closed under convolution; uniform law; box spline of radius
+  `r h`; `m₂ = r h²/3`.
+* `BoxSplineFourier`: `ψ̂ = sinc^r`, sine moments vanish; `oscS_boxSpline` ((3.2) for the box
+  spline, no hypotheses).
+* `DualTail`: `|Σ_{n>M} n⁻² cos θ_n sinc(2πnh/a)^r| ≤ (a/(2πhM))^r / M`.
+* `SmoothSBox`: `S = elemBox + oscTrunc M + tail`, `elemBox` closed form, tail explicit.
+
+### 1c. Model stationary phase, no Hörmander (green/written)
+* `ChirpModel` (green), `ChirpExpansion`, `HadamardChain` (green), `HadamardL1` (written):
+  `chain_expansion_explicit` — `|∫G e(−λv²) − (Σ_{k<K} s^k g_k(0))γ(λ)| ≤ (4π|λ|)^{-K} M_K(G)`,
+  `M` = `chainMaj` (explicit recursion in `∫|G^{(j)}|` and Gaussian constants).
+* `WindowNormalForm` (GPT, written): global substitution `x = X(v)`, exact phase,
+  `window_normal_form`.
+
+### 1d. Rows of the B-process (written)
+* `ColumnPoisson`: Poisson in `a` for each frequency `n` (column function `g_n`).
+* `RowSplit`: row = `½ Re ∫A e(Fphase(nN,k))` + `½ ∫A cos(2π(kt − nN/t))`.
+* `NonStationary`, `FmRowBound`, `AmpBounds`: first-derivative test; per-row bound for the
+  non-stationary half (`O(Y/k)` — not `k`-summable alone, see §2 WP-B3).
+* `LemmaAData`: Lemma A chains defined by `deriv`, all hypotheses from smoothness.
+* `RowAssemblyModel`, `RowModel`, `RowBox`: interior-saddle rows (`row_box`).
+* `RowNoSaddle`: rows with the saddle outside the range.
+* `RowBand`: saddle near `Y` — Lemma A + certified trapezoid.
+* `PairedEndpoints`, `EndpointPairing`: paired first-order endpoint terms sum to
+  `Φ/(2πi)(π cot πx − 1/x)`, `x = nN/Y²`.
+
+### 1e. Correction (written)
+* `CorrQuadrature`: `hCorr` from per-value accuracy `η`, error `≤ Y(2L+1)η`.
+
+**Cleanup once the build is green:** delete `StationaryPhaseInput.lean` and
+`WindowHormander.lean` (Hörmander scaffolding, now unused).
+
+---
+
+## 2. `hS` — the B-process (main remaining work)
+
+Pipeline (all identities exact; errors explicit):
+
+```
+S  = elemBox + oscTrunc M + tail(M)                         [SmoothSBox, done]
+oscTrunc = −(2π²)⁻¹ Σ_{n≤M} n⁻² Σ_{a≤Y} g_n(a)              [regroup, WP-B1]
+Σ_{a≤Y} g_n(a) = g_n(1) + ∫_1^Y g_n + boundary/2 + Σ_k R_{n,k}   [ColumnPoisson, done]
+R_{n,k} = ½ Re(stationary half) + ½(non-stationary half)    [RowSplit, done]
+each half = endpoint terms + window/band + remainder        [RowBox/RowNoSaddle/RowBand, done]
+Σ_k endpoint terms (paired)  = closed form (cot)            [EndpointPairing, first order done]
+```
+
+Parameters (from `notes/3-10_conditional_case.md`, `3-10_stationary_phase_order.md`):
+`L = N^{3/10}` (smoothing radius = `r h`), `Y = N^{11/30}`, `Q = N/Y² = N^{4/15}`,
+`M ≈ N/h² · polylog` (frequency cutoff from `sinc^r` decay), `K ≥ 5` stationary-phase orders
+(gain per order `≤ N^{-19/60}`, endpoint/dual size `≈ N^{5/12}`).
+
+### WP-B1 — Regroup `oscTrunc` by frequency (easy)
+Target: `oscTrunc h r N Y M = −(2π²)⁻¹ Σ_{n ∈ range (M+1)} n⁻² Σ_{a ∈ Ioc 0 Y} gcolR h r N n a`
+(swap the finite sums; use `oscInner_eq_gcol`; the `n = 0` term vanishes since `1/0² = 0`).
+File: new `OscRegroup.lean` importing `SmoothSBox`, `ColumnPoisson`.
+
+### WP-B2 — Column sum = Poisson with the `a = 1` term split off (easy)
+Target: for `n ≥ 1`, `Y ≥ 2`:
+`Σ_{a∈Ioc 0 Y} g_n(a) = g_n(1) + Σ_{a∈Ioc 1 Y} g_n(a)` and the latter by `gcol_poisson` with
+`m = 1`.  Then `HasSum` over `k` of the rows.  Note `g_n(1)` is super-polynomially small
+(`sinc(2πnh)^r`, `h ≥ N^{3/10}/r`): prove `|g_n(1)| ≤ (2πnh)^{-r}`.
+
+### WP-B3 — Second-order Lemma A on each half, exact first two endpoint orders (medium)
+Target: on a no-saddle piece `[a, b]`, `J = 2` from `row_nosaddle_*` gives
+`∫ φ e(F) = (q₀(b)e(F(b)) − q₀(a)e(F(a))) + (q₁(b)… − …) + ∫ h₂ e(F)` with
+`q₀ = φ/(2πi F')`, `q₁ = −(q₀)'/(2πi F')`.
+Needed: `|q₁| ≤ C₁(φ, φ')/F'²` and `∫|h₂| ≤ C₂/k²`-type bounds for `φ = ampR`, `F' = x ∓ k`
+(or `c/t² − k`).  These give the `k`-summable remainder.  The first-order endpoint terms are
+summed in closed form by `paired_first_endpoint` (done); the second-order ones are `O(k⁻²)`
+and summed absolutely.
+Inputs: `AmpBounds` (`|A'| ≤ 1+2r`), plus `|A''|` (to prove: `≤ C r² / t`).
+
+### WP-B4 — Size of the window majorant (hard; the analytic heart)
+Target: for the interior-saddle row `(n, k)` with window `[p, r]` around `x₀ = √(nN/k)` of
+width `≍ x₀ · δ` and cutoff `χ` from a fixed bump rescaled to the window:
+`chainMaj (iteratedDeriv · (windowG (χ·ampR) x₀)) K 0 ≤ C_K · (window-size factors)`
+explicitly in `n, k, N, h, r`.  Strategy:
+1. `chainMaj` is bounded by `Σ_{j ≤ 2K} c_{K,j} ∫|G^{(j)}|` (induction on `chainMaj`'s
+   recursion; `psiL1 j` constants).
+2. `G = (w ∘ X)·X'`, `X(v) = x₀ r(v)²`: Faà di Bruno with `|X^{(i)}| ≤ x₀ C_i` on `|v| ≤ V`
+   (`FhatDerivs.lean` has the analogous bounds for `f̂`); `w = χ·ampR` with
+   `|χ^{(i)}| ≤ C_i (x₀δ)^{-i}` and `|ampR^{(i)}| ≤ C_{r,i} t^{1-i}`.
+3. Result: `M_K(G) ≲_K x₀ · (stuff)^{2K}`; combined with `(4πλ)^{-K}`, `λ = √(nNk)`, the gain per
+   order is the `N^{-19/60}` of `3-10_stationary_phase_order.md`.
+Lean shape: a `Polylog`-style bound lemma per factor, then an inductive bound on `chainMaj`.
+
+### WP-B5 — Parameter choice per row and the boundary band (medium)
+Target: a row classifier: given `(n, k)` with `x₀ = √(nN/k)`:
+* `x₀ ≤ m − Δ` or `x₀ ≥ Y + Δ`: `row_nosaddle_*`;
+* `m + Δ ≤ x₀ ≤ Y − Δ`: `row_box` with `p = x₀ − Δ/2`, `r = x₀ + Δ/2`;
+* `|x₀ − Y| < Δ`: `row_band` (trapezoid on `[Y − 2Δ, Y]`, step `η`, `C` from `|g''| ≤
+  (2πF')²|φ| + …`).
+With `Δ ≍ polylog / √κ`, `κ = |F''(x₀)| = 2k^{3/2}/√(nN)` (`3-10_finite_interval_bprocess.md`
+§2).  Count of band rows is `N^{1/15+o(1)}` (same note §4).
+
+### WP-B6 — Sum over `k` and `n`, define `cS`, discharge `hS` (medium, bookkeeping)
+Target: the ledger field `hS` with
+`eElem` = 0 (elemBox is exact), `eTail` = DualTail bound, `eBproc` = Σ window majorants +
+Lemma A remainders, `eEnd` = band trapezoid errors, `eBlock` = block-evaluation error (WP-K).
+Each `≤ 1/N` by the parameter choices (`K ≥ 5`, `J ≥ 2`, `M`, `η`).
+
+---
+
+## 3. `hCorr` (WP-C, easy–medium)
+
+`CorrQuadrature.hCorr_of_quadrature` reduces it to: an evaluator `Ehat n m` with
+`|Ehat − E(N − m)| ≤ η`, `η ≤ 1/(N Y (2L+1))`.  For the box spline, `E` is an explicit
+piecewise polynomial (B-spline / Irwin–Hall): `E(u) = ∫(u+t)₊ dψ − u₊`.
+Target options:
+* (exact) prove the closed form of `E` for `boxSpline h r` by induction on `r`
+  (`E_{r+1}(u) = ∫ E_r(u + s) dU_h(s)` + the ramp's convolution), then `η = 0`;
+* (numeric) keep `Ehat` abstract — it is an algorithmic output — and only require the accuracy
+  hypothesis.  This already discharges `hCorr` structurally.
+
+---
+
+## 4. `hMid` — the lens via the low forest (structural; hardest non-analytic item)
+
+`Mid = rect N Y ⌊N⌋ Y ⌊N⌋` (pairs with `a, b > Y`).  Claim: it equals the low-forest sum of the
+weighted Sladkey recursion cut at `m ≤ P`, `P = N^{4/15}`
+(`notes/3-10_low_forest_real_recursion.md` — exact partition verified numerically;
+`3-10_conditional_case.md` §5.1 — the correction-specific identity is open).
+Lean pieces available: the Sladkey development (`DirichletDivisor/Sladkey/*`, survival
+assembly), `LowSide.lean` (cost charge).
+Target: `hMid` with `cMid` := the forest evaluator's output and `eMid = 0` (exact), via a
+prefix-closed partition lemma: every lattice pair in the lens lies in exactly one low leaf.
+This is a combinatorics-of-Farey-trees statement; it should be stated and proved in the Sladkey
+files' language.  **Needs a precise mathematical statement first** — write
+`notes/3-10_lens_partition.md` before Lean.
+
+---
+
+## 5. Cost model (WP-K, modelling)
+
+`hhigh`: block evaluator over dyadic shells (`3-10_conditional_case.md` (4.8)–(4.10));
+`hlow`: from `lowSide_charge_at_balance` (proved); `hend`: band rows `N^{1/15}` (WP-B5 count);
+`helem`: polylog (elemBox closed form); `hcorr`: `card_window_le` (proved).
+These are statements about the algorithm; formalizing an operational cost semantics is out of
+scope — keep them as fields, but cross-reference each to the lemma that justifies its shape.
+
+---
+
+## 6. Suggested order
+
+1. **Build** everything written; fix errors; delete Hörmander files.
+2. WP-B1, WP-B2 (easy, unblock the summation skeleton).
+3. WP-B3 (amplitude second derivative + second-order endpoints).
+4. WP-B5 (classifier) with abstract error budgets, then WP-B6 skeleton with the errors as
+   hypotheses — this produces `hS` conditional only on WP-B4's numeric bounds.
+5. WP-B4 (window majorant sizes) — the analytic heart.
+6. WP-C exact closed form (optional), §4 lens statement in notes, then Lean.
+
+## 7. Pitfalls (Lean, collected)
+
+* `∫ x in a..b, body` swallows a following `+`/`−`: parenthesize integrals.
+* `rw [foo (by tac)]` runs `tac` on metavariables: use `(show … from …)` / `(show … by …)`.
+* Elaborate `HasDerivAt.comp` standalone before ascribing a type.
+* Mathlib names: `integral_finsetSum`, `le_or_gt`, `HasDerivAt.fun_pow` / `.fun_inv` for lambda
+  forms (plain `.pow`/`.inv` give `f ^ n` / `f⁻¹`).
+* `field_simp` may close the goal: use `first | (field_simp; ring) | field_simp`.
+* `push Not`, never `push_neg`; never name anything `H`.
+* Module headers: Mathlib-importing files use `module` / `public import` / `@[expose] public section`.
+* Name clashes: `CompactMeanZero.integrable_sq` exists in `BernoulliReal` (BoxSpline uses
+  `integrable_t_sq`); `WindowNormalForm` defines top-level `r`, `X`, `X'`, `vmap` in the
+  `ThreeTen` namespace — use other binder names where a global would be confusing.
