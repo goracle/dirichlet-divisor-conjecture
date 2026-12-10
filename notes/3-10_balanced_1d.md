@@ -85,3 +85,32 @@ Idea: group terms by a key that absorbs part of the summand, so each group is su
   degree-4 polynomial.  The obstacle there is that across neighbouring rays `θ` varies by
   `≍ √(N/m₀)·(relative step) ≫ 1`, so nearby rays do not share characters unless one Taylor-
   expands `2√(Nab)` in a 2-D `(a,b)` block — which returns to Li's polynomial keys.
+
+## D. Reordering ("shuffling") the rays so neighbours have close phases
+
+Sort the terms (or rays) by `θ_m = {2√(Nm)}`; then consecutive terms have tiny phase gaps, and a
+group of consecutive terms can be summed with one character plus Taylor moments.
+
+* **Sorting itself costs a pass over all terms.**  Any gain needs the permutation to be
+  described *implicitly*, so that the groups can be enumerated without listing their members.
+* **The implicit description is the primal problem.**  The phase is a rotation by `√m`, not by
+  `m`: `{m : θ_m ∈ [α, α+δ]}` = `{m : 4Nm ≈ (ℓ+α)²}`, `ℓ ≤ N^{0.7}` (§C).
+* **Locally it is a linear rotation, and that is the known method.**  On a block of `K`
+  consecutive `m` near `m₀`, `2√(Nm) ≈ θ₀ + α(m − m₀) + β(m − m₀)² + …` with
+  `α = √(N/m₀)`.  For a linear phase `αm`, the continued fraction of `α` gives the shuffle that
+  makes neighbours close (three-distance theorem / Beatty-sum algorithms).  This is the
+  Diophantine-approximation step of the `N^{1/3}` methods (Tao–Croot–Helfgott / Polymath
+  "local linear approximation").  Its block length is capped by the curvature term:
+  `β K² ≲ 1`.  Li's quartic tables are the higher-order version of the same shuffle (keys
+  `q_j mod K^j`).
+* **The coefficient breaks under the shuffle.**  `d_Q(m)` is arithmetic, so a phase-sorted
+  group of `m` carries the sum of `d_Q` over a Beatty/arithmetic-progression-type set.  Summing
+  `d` over such sets is again a divisor problem (in progressions), not a lookup.  On rays the
+  `g`-part of the coefficient is absorbed, but the ray index `m₀` keeps an arithmetic weight.
+
+So "shuffle so neighbouring phases are close" is a correct description of the Polymath/Li
+mechanism.  The phase being `√m` rather than linear means the shuffle is only valid locally,
+with block size set by curvature, and that is exactly where the `1/3 → 9/28` exponents come
+from.  To go further, the shuffle would need to be valid over longer stretches than a Taylor
+block — a non-local rearrangement adapted to `√m` — together with a fast way to sum `d_Q` over
+the resulting sets.
