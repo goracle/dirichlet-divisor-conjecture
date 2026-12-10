@@ -141,3 +141,24 @@ Block of K consecutive m near m₀: phase 2√(Nm) ≈ θ₀ + α(m−m₀) + β
   destroys any multiplicative structure the weight had.
 
 Verdict: the shuffle idea collapses to (Li's table) ∘ (hull walk); no new saving.
+
+## §F. Blocks of blocks = B-process (the recursion lands back on the hyperbola sum)
+
+Level 1: block at m₀ has slope α(m₀) = √(N/m₀). Block sum depends on α only mod 1.
+Level 2: group blocks with α ≡ c (mod 1) to precision 1/K². Write α = n + c, n ∈ ℤ.
+Then m₀ = N/(n+c)², and the block's base phase is 2√(N m₀) = 2N/(n+c). The integer part n
+drops out of e(αj) exactly. So each bin c contributes
+
+    (shared block sum Σ_j e(cj)·…) × Σ_n w_n e(2N/(n+c)),
+
+i.e. the level-2 outer sum is the original hyperbola-type sum in n (length ~ √(N/m),
+here N^{3/10}..N^{11/30}) with shift c. Level 3 would Poisson that back to the m side.
+The hierarchy alternates between the two dual sums (the inverse-B involution of the
+bespoke audit). Arranging blocks to suppress neighbour phase differences IS van der Corput
+A/B iteration.
+
+Gain is possible only from reuse across *different* c (and n): blocks whose
+(θ₀ mod 1, α mod 1, β, …) all coincide to their precisions. Counting those coincidences is
+the Bombieri–Iwaniec first/second spacing problem; doing it with keys mod K^j is Li's table.
+Open, concrete question: does Li's cost formula with degree-d keys (or multiple levels)
+improve below 9/28 as d grows, or does it saturate? That is the real 3/10 test.
