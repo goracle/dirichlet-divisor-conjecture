@@ -1,0 +1,63 @@
+# The balanced dual as a 1-D sum: two attempts at exploiting its structure
+
+**Status: Claude, 2026-12-09.**  Target:
+`S_bal = Σ_{P<m≤M} d_Q(m) f(m)`, `f(m) = m^{-5/4} W_L(m) e(2√(Nm))`,
+`d_Q(m) = #{n | m : m/Q ≤ n² ≤ mQ}`.
+Two ideas: (A) group divisors by ratio band; (B) a Dirichlet-series identity for `d_Q`.
+Verdict: both give exact, checkable reformulations; both land back on the same hard core.
+
+## A. Grouping by ratio → primitive rays
+
+Every `(n, k)` with `nk = m` is `g·(a, b)` with `(a, b)` primitive, so
+
+  `S_bal = Σ_{(a,b) primitive, a/Q ≤ b ≤ aQ} Σ_{g ≥ 1, P < g²ab ≤ M} f(g²ab)`.
+
+Along a ray the phase is **linear**: `2√(N g²ab) = g · 2√(Nab)` (the rank-one Hessian), and the
+amplitude is `(g²ab)^{-5/4} W_L(g²ab)`, so each inner `g`-sum is a damped linear-phase sum,
+evaluable in `O(polylog)` (closed-form geometric/Euler–Maclaurin, or Poisson in `g`).
+
+Check (`balanced_rays.py`, `N = 10⁸`, `M = N^{0.4}`, box-spline `W_L`, `r = 6`): direct sum over
+`(n,k)` and the ray regrouping agree to 15 digits.  Counts: 7060 terms, **4767 primitive rays**
+(ratio ≈ `6/π²`).
+
+Why it does not compress:
+* the number of rays is a fixed fraction `6/π²` of the number of terms — the `g ≥ 2` multiples
+  are only a constant-factor saving;
+* Poisson in `g` makes the ray value a smooth function of `‖2√(Nab)‖` (distance to the nearest
+  integer `ℓ`), resonant when `4Nab ≈ ℓ²` — that is the B-process back to the primal
+  (`3-10_lens_bespoke_audit.md`): grouping rays by resonance re-creates the lattice problem;
+* primitive rays are exactly the Farey directions of the Sladkey nodes
+  (`3-10_lens_pairing.md` §1).  The primal recursion only needs directions with `ab ≲ N^{1/3}`
+  (hull scale); the smoothed dual needs all `ab ≤ M`.  That asymmetry is the price of
+  smoothing, not something the ray view removes.
+
+## B. A Dirichlet-series / Mellin identity for `d_Q`
+
+Hard cutoff: `Z_Q(s) = Σ_m d_Q(m) m^{-s} = Σ_n n^{-s} [ζ(s, ⌈n/Q⌉) − ζ(s, ⌊nQ⌋ + 1)]`
+(Hurwitz zeta).  Smooth cutoff in the ratio: with `φ` a bump on `[−1, 1]`,
+
+  `d_Q^φ(m) = Σ_{n|m} φ(log(n²/m)/log Q) = ∫ φ̂(τ) m^{-iu} σ_{2iu}(m) dτ`,  `u = τ/log Q`,
+
+so the balanced sum becomes a `τ`-integral (bandwidth `O(log Q)`, polylog many nodes after
+quadrature) of **twisted divisor sums** `Σ_m σ_{2iu}(m) m^{-iu} f(m)`.  Each of these has its own
+Voronoï formula (Eisenstein series with spectral shift `u`) and is a divisor-type dual sum of
+the same length and the same arithmetic.
+
+Why it does not compress:
+* the ratio cutoff is *not* the obstruction — it can be made smooth and spectrally local at
+  polylog cost; what remains, for each `u`, is a full twisted divisor dual sum, Li-hard;
+* evaluating via the Mellin side instead needs `Z_Q(s)` on `|t| ≲ 2π√(NM) = N^{7/10}`, sampled
+  densely enough to resolve `e(2√(Nm))` — at least `N^{0.7}` samples, each a zeta-type
+  evaluation.  Far worse.
+
+## Conclusion
+
+Both structures are real and exact, and both confirm the diagnosis: the balanced lens is
+`Σ_m τ-like(m) · e(2√(Nm))` to accuracy `1/N`, i.e. the core of the divisor problem with the
+cheap cones removed.  Neither ratio grouping (= Farey rays) nor Dirichlet-series smoothing of the
+ratio (= twisted Voronoï) changes the cost below Li's table.  A `3/10` evaluator would need a new
+way to sum a divisor-type coefficient against `e(2√(Nm))` — e.g. exploiting that, on each ray,
+the phase is linear (so rays are characters `e(gθ_{ab})`) *and* that `θ_{ab} = 2√(Nab)` varies
+slowly across nearby Farey directions — a 2-D table over `(a,b)` in which the ray sums are
+looked up rather than computed.  That is Li's construction again, specialized to rays; whether
+the ray-linearity lets the table be smaller than Li's is the one sharp question left.
