@@ -69,7 +69,7 @@ noncomputable def lensRootPiece (Lg : ThreeTenBaseLedger) (n : ℕ) : ℝ :=
 removed and their square intersection restored, written in Riesz-mean form. -/
 private theorem R_succ_eq_cumSum (n : ℕ) :
     R ((n : ℝ) + 1) =
-      Paired.cumSum (fun k : ℕ => (n : ℝ) + 1 - (k : ℝ)) n := by
+      Paired.cumSum (fun k : ℕ => lensWeight n (k : ℤ)) n := by
   have hRsum :
       R ((n : ℝ) + 1) =
         ∑ k ∈ Finset.Icc 1 n,
@@ -95,9 +95,11 @@ private theorem R_succ_eq_cumSum (n : ℕ) :
           (Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter
             (fun p => p.1 * p.2 ≤ n),
           (n : ℝ) + 1 - (p.1 * p.2 : ℕ) := hpair
-    _ = Paired.cumSum (fun k : ℕ => (n : ℝ) + 1 - (k : ℝ)) n := by
+    _ = Paired.cumSum (fun k : ℕ => lensWeight n (k : ℤ)) n := by
           unfold Paired.cumSum Paired.cumSet
-          rfl
+          apply Finset.sum_congr rfl
+          intro p hp
+          simp [lensWeight]
 
 /-- The Y-square is wholly inside the nonnegative first-Riesz region; hence
 its ramp sum is the ordinary product-weighted square. -/
