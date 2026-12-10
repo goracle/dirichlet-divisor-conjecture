@@ -104,6 +104,8 @@ Target: for `n ≥ 1`, `Y ≥ 2`:
 `m = 1`.  Then `HasSum` over `k` of the rows.  Note `g_n(1)` is super-polynomially small
 (`sinc(2πnh)^r`, `h ≥ N^{3/10}/r`): prove `|g_n(1)| ≤ (2πnh)^{-r}`.
 
+Companion audit: `notes/3-10_wp_b1_b2_audit.md` records the exact finite-sum bridge, the `n = 0` edge case, the Poisson endpoint half-weights, and the first-column bound.
+
 ### WP-B3 — Second-order Lemma A on each half, exact first two endpoint orders (medium)
 Target: on a no-saddle piece `[a, b]`, `J = 2` from `row_nosaddle_*` gives
 `∫ φ e(F) = (q₀(b)e(F(b)) − q₀(a)e(F(a))) + (q₁(b)… − …) + ∫ h₂ e(F)` with
