@@ -288,25 +288,48 @@ U\sqrt{k_0/Y}\leq(\log N)^A N^{-1/60+o(1)}=o(1).
 \]
 For N sufficiently large the interval (6.2) contains at most one integer k for each n. Direct evaluation of the *combined smooth* Fresnel-plus-q_0,q_1,q_2 package on this band therefore costs \(N^{1/15+o(1)}\), safely below the \(N^{3/10}\) budget. This is the exact-Morse version of the boundary-row count in notes/3-10_finite_interval_bprocess.md §4.
 
-Outside this band, use the Fresnel-tail asymptotic
+For clarity, the upper main term is governed by the *incomplete Gaussian cumulative*
 \[
-\Phi(u)=e^{-i\pi u^2}
-\left(\frac{c_0}{u}+\frac{c_1}{u^3}+\frac{c_2}{u^5}+\cdots\right)
-+O_A(|u|^{-2A-1}),\qquad |u|\geq U,
+\Psi(u)=\int_{-\infty}^{u}e^{-i\pi s^2}\,ds
+=e^{-i\pi/4}-\Phi(u)
+=\begin{cases}
+\Phi(-u),&u<0,\\
+e^{-i\pi/4}-\Phi(u),&u>0.
+\end{cases}
 \tag{6.3}
 \]
-for positive u; for negative u use \(\Phi(u)=e^{-i\pi/4}-\Phi(-u)\). The coefficients \(c_j\) are the usual explicit constants from repeated integration by parts; only the decay and the fact that this is a full inverse-power expansion are used here. Crucially, after multiplying by the common saddle phase,
+Thus \(e(-2\sqrt{ck})\Psi(u_Y)/\sqrt{2\lambda}\) is the exact transition: for \(u_Y\gg1\) it contains the complete saddle term \(e(-2\sqrt{ck})e^{-i\pi/4}/\sqrt{2\lambda}\), while for \(u_Y\ll-1\) that term is absent and the saddle-outside contribution tends to zero.
+
+Outside the band, use the Fresnel-tail expansion for \(w=|u_Y|>0\):
+\[
+\Phi(w)=e^{-i\pi w^2}
+\left(\frac{1}{2\pi i w}+\frac{1}{4\pi^2w^3}
++\frac{3}{(2\pi i)^3w^5}+\cdots\right)
++O_A(w^{-2A-1}).
+\tag{6.4}
+\]
+Equivalently, in the original v-coordinate,
+\[
+\Phi_\lambda(v)=e^{-2\pi i\lambda v^2}
+\left(\frac{s}{v}-\frac{s^2}{v^3}
++\frac{3s^3}{v^5}-\frac{15s^4}{v^7}+\cdots\right),
+\qquad s=(4\pi i\lambda)^{-1},
+\tag{6.5}
+\]
+with the sign for \(v<0\) supplied by using \(w=-u_Y\). After multiplying by the common saddle phase,
 \[
 e(-2\sqrt{ck})\,e^{-i\pi u_Y^2}
 =e^{2\pi iF_+(Y)}
 =e(-c/Y),
-\tag{6.4}
+\tag{6.6}
 \]
-because Y and k are integers. Thus the Fresnel tail terms outside the band have **no k-oscillatory phase**. The full-Fresnel constant on the u<0 side is the ordinary interior dual phase \(e(-2\sqrt{ck})\), already handled by the high-cone block evaluator.
+because Y and k are integers. Thus every Fresnel-tail term outside the band has **no k-oscillatory phase**.
+
+More importantly, the inverse-power coefficients in (6.5) cancel the central corrections \(R_j\) algebraically. For each total order \(j\), the coefficient of \(s^{j+1}e^{-2\pi i\lambda v_Y^2}\) in the signed Fresnel tail is \(-R_j(v_Y)\); this follows by grouping the tail index m and the stationary coefficient index \(\ell\) with \(m+\ell=j\), using \(f_\ell(0)=G^{(2\ell)}(0)/(2^\ell\ell!)\) and the central-correction formula (3.4). Hence, off the transition band, the upper package reduces to the ordinary Lemma A endpoint coefficients \(B_j\), plus the complete-saddle term when \(u_Y>0\), plus the Fresnel asymptotic remainder. The ordinary B_0,B_1,B_2 pieces pair with the F_m half by cotangent derivatives; the complete-saddle piece is precisely the interior dual block term. The K=4 recurrence and the j=3 endpoint bound control the remaining higher-order contribution once this tail matching is formalized.
 
 The endpoint decomposition is therefore:
-* one transition row (at most) per n, evaluated directly with the combined q_0,q_1,q_2 formula, total \(N^{1/15+o(1)}\);
-* outside the transition band, the ordinary B_j pieces are paired by cotangent derivatives, while the Fresnel-tail/central-correction package has a smooth, nonoscillatory k-weight with an inverse-u expansion;
+* one transition row (at most) per n, evaluated directly with the combined q_0,q_1,q_2/Fresnel formula, total \(N^{1/15+o(1)}\);
+* outside the transition band, the central corrections are not a new block weight: they cancel the Fresnel-tail expansion, leaving the ordinary cotangent-paired endpoint coefficients and the existing interior dual;
 * q_3 and the global K=4 remainder are already below \(1/N\).
 
-The remaining WP-B5 theorem is a uniform complex-neighborhood/bit-cost bound for this nonoscillatory endpoint weight on dyadic k-blocks, with the combined expression used near \(u_Y=0\). It should be added to the smoothed amplitude class of the existing Li block evaluator. This is more precise than simply saying “evaluate a smooth endpoint weight”: the transition band is small enough for direct work, and only the off-band analytic weight needs a Chebyshev interpolation lemma.
+The remaining WP-B5 theorem is a uniform asymptotic-remainder bound and certified \(N^{-A}\) evaluation cost for the combined expression on the single transition row per n. The direct transition formula must be evaluated without splitting its individually singular \(B_j,R_j\) components. This is more precise than simply saying “evaluate a smooth endpoint weight”: outside the band the endpoint corrections reduce to cotangent formulas, while only \(N^{1/15+o(1)}\) rows need the full smooth Fresnel expression.
