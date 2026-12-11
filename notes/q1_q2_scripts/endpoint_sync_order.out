@@ -1,0 +1,145 @@
+======================================================================================
+PART A  all-order B_j + R_j cancellation, symbolically, for a GENERIC symbol G
+======================================================================================
+  j=0  R_j(recurrence) - R_j(Fresnel x stationary) = 0             MATCH
+  j=1  R_j(recurrence) - R_j(Fresnel x stationary) = 0             MATCH
+  j=2  R_j(recurrence) - R_j(Fresnel x stationary) = 0             MATCH
+  j=3  R_j(recurrence) - R_j(Fresnel x stationary) = 0             MATCH
+  j=4  R_j(recurrence) - R_j(Fresnel x stationary) = 0             MATCH
+  j=5  R_j(recurrence) - R_j(Fresnel x stationary) = 0             MATCH
+  j=6  R_j(recurrence) - R_j(Fresnel x stationary) = 0             MATCH
+  j=7  R_j(recurrence) - R_j(Fresnel x stationary) = 0             MATCH
+  all orders j=0..7 cancel identically for generic G: True
+
+  explicit R_j (compare with (3.5) of the chirp-endpoint note):
+    R_0 = f0*s/v
+    R_1 = s**2*(-f0 + f1*v**2)/v**3
+    R_2 = s**3*(3*f0 - f1*v**2 + f2*v**4)/v**5
+    R_3 = s**4*(-15*f0 + 3*f1*v**2 - f2*v**4 + f3*v**6)/v**7
+
+  closed form:  R_j(v) = s^{j+1} sum_{p=0}^{j} (-1)^p (2p-1)!! f_{j-p}(0) v^{-(2p+1)}
+  closed form verified for j=0..7: True
+
+======================================================================================
+PART B  the order-8 cross terms that must be kept jointly
+======================================================================================
+  truncating both series at index 7 leaves 28 cross terms with total order >= 8:
+  smallest surviving power of s: s^9 ; largest singular power: v^-15
+  these are retained in the joint remainder, never split (each is singular at v=0)
+========================================================================================
+PART C  lattice sign convention
+========================================================================================
+  k0 = M + th,  j = k - M,  d = k - k0 = j - th.   sum_{j in Z} (j-th)^{-s} =?
+  th       s   direct                 g_s(1-th)              g_s(th)               
+  0.3      3   -3.44187718572676e+01 -3.44187718572676e+01 +3.44187718572676e+01
+  0.3      4   +1.28170152388913e+02 +1.28170152388913e+02 +1.28170152388913e+02
+  0.3      5   -4.05781679243915e+02 -4.05781679243915e+02 +4.05781679243915e+02
+  0.07     3   -2.91499026883694e+03 -2.91499026883694e+03 +2.91499026883694e+03
+  0.07     4   +4.16515788399559e+04 +4.16515788399559e+04 +4.16515788399559e+04
+  0.07     5   -5.94989445984493e+05 -5.94989445984493e+05 +5.94989445984493e+05
+  => use 1-th (equivalently -th). For ODD s, g_s(th) has the WRONG SIGN; even s agree.
+     Parity: d^(s-1)/dx^(s-1)[pi cot(pi x)] has parity (-1)^s, and g_s is 1-periodic.
+
+========================================================================================
+PART D  Fresnel remainder constant
+========================================================================================
+  Laplace route: |int_A^inf e^{-i pi t} t^{-alpha} dt| <= A^{-alpha}/pi
+    A=4.0   alpha=8.5   |value|=1.988000e-06  bound=2.428512e-06  ratio=0.8186
+    A=10.0  alpha=8.5   |value|=9.653394e-10  bound=1.006584e-09  ratio=0.9590
+    A=4.0   alpha=4.5   |value|=5.757413e-04  bound=6.216990e-04  ratio=0.9261
+  hence |R_K(w)| <= |a_K| w^-(2K+1) with constant exactly 1:
+  K    w      |R_K(w)|             |a_K| w^-(2K+1)      ratio   
+  4    2.0    1.9393938791e-05   2.0942088777e-05   0.9261  
+  4    3.0    5.3531355824e-07   5.4475178854e-07   0.9827  
+  4    5.0    5.4769240236e-09   5.4898429203e-09   0.9976  
+  4    10.0   1.0720761342e-11   1.0722349454e-11   0.9999  
+  8    2.0    8.2948122942e-07   1.0132820831e-06   0.8186  
+  8    3.0    9.7747499849e-10   1.0284399997e-09   0.9504  
+  8    5.0    1.7284258963e-13   1.7408053635e-13   0.9929  
+  8    10.0   1.3275292385e-18   1.3281290920e-18   0.9995  
+  |a_m| for m=0..8: 0.15915 0.02533 0.01209 0.00962 0.01072 0.01536 0.02689 0.05563 0.13281
+
+========================================================================================
+PART E  K=8 recurrence identity, exact rational symbol
+========================================================================================
+  lambda=12.5 [a,b]=[0.35,1.9]  |I|=1.860520e-02
+  K    |I-(main+endpoint)|    |s^K int f_K E|        |I - full RHS|        
+  2    1.92268175391996e-07   1.92268175391996e-07   2.14435225152929e-42
+  4    2.53023342851489e-11   2.53023342851489e-11   2.01119674379356e-42
+  6    9.38458071192369e-15   9.38458071192369e-15   2.13093214156598e-42
+  8    6.71964457507044e-18   6.71964457507044e-18   1.90697644212820e-42
+  the identity is exact at every K; the K=8 truncation error IS the s^8 integral.
+
+  individually singular, jointly smooth at v=0 (v=1e-3):
+  j    |B_j|              |R_j|              |B_j+R_j|         
+  1    4.052849e+04      4.052849e+04      1.350948e-08
+  2    7.740369e+08      7.740369e+08      1.433400e-10
+  3    2.463836e+13      2.463836e+13      2.129239e-12
+  5    6.290897e+22      6.290897e+22      9.492423e-16
+  7    3.645934e+32      3.645934e+32      8.335453e-19
+==========================================================================================
+PART F  K=8 cost ledger (exact |a_8| = 0.132813)
+==========================================================================================
+  theta >= (41/30 + delta + log_N|a_8|)/16 ;  band = max(1/15, theta + 1/20)
+  N          theta        band exp     vs 1/4         U=N^theta   
+  1e20       0.083302     0.133302     216 x cheaper  46.35       
+  1e30       0.084215     0.134215     2975 x cheaper 336.1       
+  1e40       0.084672     0.134672     41033 x cheaper 2437        
+  1e60       0.085128     0.135128     7803645 x cheaper 1.281e+05   
+  1e120      0.085585     0.135585     53678142866688 x cheaper 1.863e+10   
+  asymptotic   0.086042     0.136042       (delta=1/100)
+  asymptotic   0.085417     0.135417       (delta=0: exactly 41/480 + 1/20 = 13/96)
+  note: with the constant-1 bound the 'terms decreasing' constraint disappears -
+        |R_K(w)| <= |a_K| w^-(2K+1) holds for ALL w>0, so no validity side condition.
+
+==========================================================================================
+PART G  discrete sum vs integral, first lattice point kept
+==========================================================================================
+  S = sum_{|d|>=D0} (beta|d|)^-(2K+1),  D0 = max(1, ceil(U/beta)),  K=8
+  beta       U          D0     exact sum          bound 2(beta D0)^-17(1+D0/16) ratio   
+  3.0        40.0       14     7.4835804598e-28   9.5234286188e-28   0.7858  
+  10.0       40.0       4      1.1916454925e-27   1.4551915228e-27   0.8189  
+  3.0        300.0      100    1.0475685399e-41   1.1228110344e-41   0.9330  
+  the first lattice point term dominates when D0 is small, the integral term when D0 is
+  large; the stated bound covers both, so no unit-density assumption is made.
+
+==========================================================================================
+PART H  actual rational k0 = nN/Y^2 : difficult fractional parts
+==========================================================================================
+  N=1e20  Y=21544346  nmax=21
+    zero    none in the scanned range
+    near0   n=21    th=0.22720089             beta=2.182       direct=+3.168242e-02  paired(leading)=-1.155920e-01  ratio=-0.2741
+    half    n=1     th=0.48700957             beta=10          direct=+8.084375e-04  paired(leading)=-5.178506e-05  ratio=-15.6114
+    near1   n=2     th=0.97401913             beta=7.071       direct=+8.344832e-03  paired(leading)=+7.304798e-03  ratio=1.1424
+  N=1e30  Y=99999999999  nmax=100
+    zero    none in the scanned range
+    near0   n=1     th=0.002                  beta=31.62       direct=+8.835967e-08  paired(leading)=-8.881984e-05  ratio=-0.0010
+    half    n=100   th=0.2                    beta=3.162       direct=+9.089034e-03  paired(leading)=-4.267180e-02  ratio=-0.2130
+    near1   n=100   th=0.2                    beta=3.162       direct=+9.089034e-03  paired(leading)=-4.267180e-02  ratio=-0.2130
+  the paired value uses only the LEADING d-approximation of u_n(k); the ratio therefore
+  measures the size of the d/k0 Taylor correction, not an error in the identity.
+============================================================================================
+PART H  actual rational k0 = nN/Y^2, exact Hurwitz tails, resonant |d|<=1 removed
+============================================================================================
+  consistency of the two closed forms for sum_{j in Z}(j-th)^{-s}:
+     th=0.3      s=3  cot=-3.44187718572676e+01  hurwitz=-3.44187718572676e+01  rel=4.3e-61
+     th=0.3      s=5  cot=-4.05781679243915e+02  hurwitz=-4.05781679243915e+02  rel=5.9e-61
+     th=0.002    s=3  cot=-1.24999999987012e+08  hurwitz=-1.24999999987012e+08  rel=1.8e-60
+     th=0.002    s=5  cot=-3.12500000000000e+13  hurwitz=-3.12500000000000e+13  rel=3.0e-60
+
+  window j in [-600,600] minus the resonant j=0,1 ;  s=3 ; ratio = size of the d/k0 Taylor tail
+  case    n      theta                  beta      direct (exact u) paired closed form ratio    
+  -- N=1e20  Y=21544346  nmax=21
+     zero    none in range
+     near0   n=21    0.2272008911           2.182     -1.155918689e-01  -1.155919580e-01  1.00000  
+     half    n=1     0.4870095662           10        -5.176665116e-05  -5.178502939e-05  0.99965  
+     near1   n=2     0.9740191325           7.071     +7.304829194e-03  +7.304798046e-03  1.00000  
+  -- N=1e30  Y=100000000000  nmax=99
+     zero    n=1     theta=0 exactly -> j=0 IS the resonant point; removed analytically
+     near0   none in range
+     half    none in range
+     near1   none in range
+
+  ratio -> 1 confirms the paired closed form reproduces the exact lattice sum; the
+  departure is the d/k0 Taylor tail, which the J-order expansion of (sqrt k + sqrt k0)^s
+  supplies and which is O(J_window/k0) here.
