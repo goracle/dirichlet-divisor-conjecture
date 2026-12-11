@@ -15,7 +15,7 @@ Three findings carry the note.
    minima of the cell's own two linear functionals on the hyperbola. **So there is no extra
    arithmetic in the offsets to exploit**: \((c_1,c_2)\) is a closed function of \((p,q,n_1)\),
    and the only data in the cut family is the Farey pair. §3.
-2. **No cancellation is available, in principle.** `defect_nonneg`
+2. **[WITHDRAWN 2026-12-11d — see §5.1.]** ~~No cancellation is available, in principle.~~ `defect_nonneg`
    (`ThreeTen/SmoothDefect.lean:91`) proves the smoothing profile has one sign, and Jensen
    gives the same for the compact bump. \(S_{\rm cut}\) is therefore a **same-sign** sum of
    \(\Theta(N^{2/5})\) terms. Telescoping, endpoint cancellation and floor-term cancellation
@@ -250,7 +250,17 @@ of the \(4D\) bound, not an accident.
 
 ## 5. Part C — aggregation, and where the \(P^2\) survives
 
-### 5.1 No cancellation is available
+### 5.1 No cancellation is available — WITHDRAWN
+
+> **Withdrawn 2026-12-11d.** The argument below is sound as far as it goes (the summand does
+> have one sign) but the *conclusion drawn from it was wrong*: absence of cancellation does
+> not forbid aggregation. \(\sum_{n\le x}d(n)\) is an all-positive sum computable in
+> \(x^{1/3}\) by the hyperbola method. Positivity forbids *cancellation*, not *arithmetic
+> compression*, and §4 of
+> [4-15_parent_vector_scaled_geometry.md](4-15_parent_vector_scaled_geometry.md) exhibits a
+> genuine arithmetic compression of the cut family's CRT data. The correct obstruction is the
+> exponent statement: the per-cell budget is \(w^{1/3}\) and the known method gives
+> \(w^{2/3}\). The sign fact itself is retained below because it is used nowhere else.
 
 `defect_nonneg` (`ThreeTen/SmoothDefect.lean:91`) proves \(0\le E_\psi(u)\) for every \(u\),
 from `IsProbabilityMeasure`, mean zero and convexity of the ramp. The compact bump

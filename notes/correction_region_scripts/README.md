@@ -69,3 +69,13 @@ For [4-15_Dfront_offset_aggregation.md](../4-15_Dfront_offset_aggregation.md):
   positivity, tests the exact offset closed forms `c1 = isqrt(4 p n1)`, `c2 = isqrt(4 q n1)`
   and the candidate extent forms, reports which rectangle edges bind, and counts cut cells
   sharing one Farey direction `(a1,b1)`.
+
+For [4-15_parent_vector_scaled_geometry.md](../4-15_parent_vector_scaled_geometry.md):
+
+- `pv.c` — §§2,3. Validates all six Part A identities and all five Part B transform
+  identities over every band point of every cut cell, plus the first-crossing and shell
+  bounds, using the actual node offsets.
+- `pv2.c` — §§4,5. Reindexing cardinalities (AB, A+B, A-B, k, p, m, x) and the active-root
+  count histogram; also attributes the shell violations to root cells.
+- `pv3.c` — §4. Brute-force check that C_p(t,B) equals the multiplicative
+  M_p(t,B) = prod (1_{l^e|B} + 1_{l^e|B-t}), and the w/p ratio range.
