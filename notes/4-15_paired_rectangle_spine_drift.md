@@ -3,7 +3,9 @@
 ## 0. Why this is the relevant geometry
 
 For two threshold runs that have followed the same branch choices so far, the Farey pair
-at the current node is the same. Write their shifted chart rectangles as
+at the current node is the same. The one-row/one-column strips removed by step are
+evaluated separately as single fixed-coordinate quadratic-moment sums. After those strips
+are removed, write the post-strip shifted chart rectangles as
 \[
 B_i=[T_{0,i},T_{1,i}]_{\mathbb Z}\times
     [S_{0,i},S_{1,i}]_{\mathbb Z},\qquad i=0,1.
@@ -139,7 +141,14 @@ in the tangent-cap note, under the spine survival bound
 D\le0.62\,N^{1/3},
 \tag{2.2}
 \]
-gives the absolute intercept estimate
+gives the upper intercept bounds
+\[
+U(n)+V_0(n)\le2\sqrt{Dn}+2,\qquad
+U(n)+1+V_1(n)\le2\sqrt{Dn}+2.
+\]
+For the lower bounds, the corresponding real root \(s_-(t,n)\) lies on \(xy=n\),
+so \(t+s_-(t,n)=Ax+By\ge2\sqrt{Dxy}=2\sqrt{Dn}\) by AM--GM. The integer
+floor in Vfloor loses less than one. Hence
 \[
 U(n)+V_0(n)=2\sqrt{Dn}+O(1),\qquad
 U(n)+1+V_1(n)=2\sqrt{Dn}+O(1).
@@ -182,7 +191,9 @@ smaller-product spine), the two relevant endpoint differences \(\Delta T_0,\Delt
 
 - at a root this is the root edge-stability theorem (edge displacement at most \(13\));
 - at a non-root head, the preceding parent has \(D\le4m\), where \(m\) is the new
-  smaller product. If the new head is retained in the low region then \(m\le P\), so
+  smaller product. Indeed \(K\le p+q\), since
+  \((p+q)^2-K^2=(p-q)^2-1\ge0\), and the new smaller product is \(\max(p,q)\)
+  at the off-spine child. If the new head is retained in the low region then \(m\le P\), so
   (2.4) at the parent is \(O(1)\). Formula (1.1), applied to the off-spine left child of a right spine, expresses the new
   head's relevant endpoints using just those split coordinates.
 
