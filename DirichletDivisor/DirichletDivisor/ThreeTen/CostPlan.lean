@@ -1,4 +1,4 @@
-import DirichletDivisor.CostLedger
+import DirichletDivisor.ThreeTen.Costs
 
 set_option linter.style.whitespace false
 
@@ -19,19 +19,13 @@ A `CountedPlan ι a` is an algorithm presented as
 * `hper : CostBound 0 perCall` — polylog per call.
 
 Then `output` and `cost` are sums over **the same** call set (`output` at scale `n + 1`, `cost`
-at scale `N`), and `cost_bound : CostBound a cost` is a *theorem* (`costBound_mul` +
-`costBound_of_le`), not a field.  What an instantiation must supply is a concrete `calls` with a
+at scale `N`), and `cost_bound : CostBound a cost` is a *theorem* (`costBound_mul` here plus
+`Costs.costBound_of_le`), not a field.  What an instantiation must supply is a concrete `calls` with a
 proved cardinality bound and a named per-call primitive — never a cost function of its choosing.
 -/
 
 namespace DirichletDivisor
 namespace ThreeTen
-
-/-- A `CostBound` passes to anything pointwise smaller. -/
-theorem costBound_of_le {a : ℝ} {f g : ℝ → ℝ} (hg : CostBound a g)
-    (h : ∀ N : ℝ, 2 ≤ N → f N ≤ g N) : CostBound a f := by
-  obtain ⟨C, k, hC, hb⟩ := hg
-  exact ⟨C, k, hC, fun N hN => le_trans (h N hN) (hb N hN)⟩
 
 /-- **Product rule for `CostBound`**: exponents add, polylog powers add. -/
 theorem costBound_mul {a b : ℝ} {f g : ℝ → ℝ} (hf : CostBound a f) (hg : CostBound b g)
