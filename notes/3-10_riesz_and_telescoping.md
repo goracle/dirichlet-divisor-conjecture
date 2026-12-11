@@ -111,3 +111,37 @@ no incomplete-Fresnel row — and the transfer's endpoint term disappears the sa
 Effect: removes the endpoint machinery on both sides (a real simplification of WP-B5 and I2),
 exponent unchanged — the balanced cost is still Li's / FastBlocks. The window costs W extra
 columns on the S side (W ≤ Y keeps eHigh unchanged).
+
+## 6. Why smoothing cannot absorb the balanced oscillation (it is already at its optimum)
+
+Two different jobs get called "smoothing":
+
+**(a) Smoothing a non-smooth weight → shortens the dual sum.** The ramp `(N−k)₊` has a kink at
+`k = N`; the box spline removes it. In the dual, the smoothed weight appears as the damping
+factor `ψ̂(n/a) = sinc(2πnh/a)^r`, which kills dual terms with `n/a ≳ 1/h`. That is *truncation*:
+`M ≈ N/h² ≈ N^{1-2λ}` terms survive, with tail below `1/N` (`DualTail`). Likewise the sharp
+column cut at `a = Y` is a kink in the envelope, and a polynomial ramp there removes the
+incomplete-Fresnel endpoint terms (§5).
+
+**(b) Taming rapid phase variation.** This is *not* what (a) does. The surviving `M` dual terms
+keep their phases `2√(Nm)` and have amplitudes of size `O(1)` times a smooth factor. Damping is
+a function of the dual variable; it removes high-frequency *tails*, not stationary points. The
+balanced cost is one unit of work per retained saddle, and a smooth weight cannot reduce a count
+of genuine saddles.
+
+**The dial is already at the optimum.** Smoothing *can* shrink the balanced region: more
+smoothing (larger `λ`) gives `M = N^{1-2λ}`. But each unit of smoothing lengthens the correction
+window to `2L+1 ≈ N^λ` integers, one factorisation each. So
+
+* `λ = 9/28`: correction `N^{9/28}`, Li's balanced cost `N^{1/22}M^{17/22} = N^{9/28}` — balanced,
+  total `9/28`.
+* `λ = 3/10`: correction `N^{3/10}` (at budget), but `M = N^{2/5}` and Li gives `N^{39/110}` — over.
+
+Turning the dial further is paid for by the correction, not by the oscillation. Hence exactly the
+two levers already quantified in `BalancedExponents.lean`: a faster balanced evaluator
+(`threeTen_iff`: `β + (2/5)γ ≤ 3/10`, i.e. `FastBlocks`) or a cheaper correction
+(`cheap_corr_needed`: `c ≤ 17/19`). Smoothing is not a third lever.
+
+**And it is blind to the hard direction anyway** (§4): a weight that is a function of `N − k`
+depends only on the product `m = nk`, so it is constant along the near-diagonal direction at
+fixed product — exactly where the balanced difficulty lives.
