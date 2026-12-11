@@ -339,6 +339,136 @@ the fixed-intercept rounding contribution in (2.7); it should not be dropped. At
 \(O(N^{3/10+o(1)})\) would give the desired correction budget. The root-family
 calculation (3.2) verifies this budget at the initial frontier.
 
+### 5.2 Charging a whole mismatch frontier by the existing spine injection
+
+The six-term budget in (5.1) can be summed explicitly if the mismatch nodes are charged
+to fallback leaves of one endpoint tree.
+
+Assume a finite mismatch set \(\mathcal M\) has the following properties:
+
+1. Each \(F\in\mathcal M\) is the Farey node of a fallback leaf in a single endpoint
+   recursion tree, and these leaves form a prefix-antichain.
+2. \(m(F)=\min(p(F),q(F))\le P\).
+3. The spine survival theorem applies at each such leaf, so
+   \(D(F)\le(62/100)t\), where \(N=t^3\).
+4. Each mismatch node contributes at most a fixed number of enlarged tangent caps, with
+   a fixed intercept excess \(\kappa=O(1)\).
+
+The existing spine-index injectivity and product identities then inject the mismatch set,
+up to the left/right slot, into
+\[
+\{(a,b)\in\mathbb N^2:1\le a\le b,\ ab\le P\}\times\{\mathrm L,\mathrm R\}.
+\tag{5.2}
+\]
+In particular, for every \(0\le\alpha<1\),
+\[
+\sum_{F\in\mathcal M}m(F)^{-\alpha}
+\le
+2\sum_{ab\le P}(ab)^{-\alpha}.
+\tag{5.3}
+\]
+The elementary divisor-pair estimates needed here are
+\[
+\begin{aligned}
+\sum_{ab\le P}1&\ll P\log(2P),\\
+\sum_{ab\le P}(ab)^{-1/2}&\ll P^{1/2}\log(2P),\\
+\sum_{ab\le P}(ab)^{-3/4}&\ll P^{1/4}\log(2P),\\
+\sum_{ab\le P}(ab)^{-1/4}&\ll P^{3/4}\log(2P).
+\end{aligned}
+\tag{5.4}
+\]
+For example, the exponent \(\alpha=3/4\) follows from
+\[
+\sum_{a\le P}a^{-3/4}
+\sum_{b\le P/a}b^{-3/4}
+\ll P^{1/4}\sum_{a\le P}a^{-1}
+\ll P^{1/4}\log(2P),
+\]
+and the other estimates are identical.
+
+Since \(D(F)\ge m(F)\) and \(D(F)\le0.62N^{1/3}\), the sum over \(\mathcal M\) of the
+six terms in (5.1) is bounded by
+\[
+\begin{aligned}
+&\#\mathcal M
++\Delta^{1/2}\sum_{\mathcal M}m(F)^{-1/2}
++N^{1/4}\sum_{\mathcal M}m(F)^{-3/4}\\
+&\quad+
+\frac{\Delta\sqrt{0.62N^{1/3}}}{\sqrt N}\#\mathcal M
++\frac{\Delta^{3/2}}{\sqrt N}\#\mathcal M
++\frac{\Delta}{N^{1/4}}\sum_{\mathcal M}m(F)^{-1/4}.
+\end{aligned}
+\tag{5.5}
+\]
+At \(P\asymp N^{1/5}\), \(\Delta\asymp N^{2/5}\), equations (5.3)--(5.4) give
+\[
+\boxed{
+\sum_{F\in\mathcal M}
+\text{(enlarged-cap enumeration cost at \(F\))}
+\ll N^{3/10}\log N.
+}
+\tag{5.6}
+\]
+Term-by-term, the six exponents are at most
+\[
+\frac15,\quad
+\frac15+\frac1{10},\quad
+\frac14+\frac1{20},\quad
+\frac1{15}+\frac15,\quad
+\frac1{10}+\frac15,\quad
+\frac3{20}+\frac3{20},
+\]
+so none exceeds \(3/10\). This is the desired aggregate cap budget, conditional only on the
+four mismatch-frontier hypotheses above.
+
+#### A uniform \(O(1)\) tangent-intercept error at certified fallback nodes
+
+The root-specific \(D^3\le n/256\) estimate in §4 is stronger than necessary for the
+frontier. At a certified fallback endpoint we only know \(D\le0.62\,n^{1/3}\), but this
+still gives a uniform constant error after orienting the chart along the smaller product.
+
+Write \(m=\min(p,q)\), and exchange the two product coordinates if necessary so that
+\(p=m\le q\). Then
+\[
+K+2p=D+p-q\le D,
+\qquad
+t_*=(K+2p)\sqrt{\frac nD}\le\sqrt{Dn}.
+\]
+The discriminant at \(t_*\) is exactly \(n/D\). For \(|t-t_*|\le1\),
+\[
+t^2-4pn
+\ge \frac nD-2\sqrt{Dn}-1
+=\frac nD\left(1-2\frac{D^{3/2}}{\sqrt n}-\frac Dn\right).
+\]
+If \(D\le0.62\,n^{1/3}\) and \(n\) is sufficiently large, the final factor is at least
+\(1/50\). Consequently the second derivative
+\[
+\frac{d^2}{dt^2}
+\left(t+\frac{Kt-\sqrt{t^2-4pn}}{2p}\right)
+=\frac{2n}{(t^2-4pn)^{3/2}}
+\]
+is at most \(2\cdot50^{3/2}D^{3/2}/\sqrt n\) on this interval.
+The first derivative vanishes at \(t_*\), so Taylor's theorem gives
+\[
+t+\frac{Kt-\sqrt{t^2-4pn}}{2p}
+\le 2\sqrt{Dn}+50^{3/2}\frac{D^{3/2}}{\sqrt n}
+<2\sqrt{Dn}+200.
+\tag{5.7}
+\]
+Thus, whenever the branch split uses the smaller-product orientation and its two adjacent
+square-root boundary values are real, the integer branch-polygon intercept is bounded by
+\(2\sqrt{Dn}+200\). The same argument with \(p,q\) exchanged handles the other orientation.
+
+This removes the root-only scale restriction from the tangent-cap count. The explicit
+remaining Lean obligation is to connect the actual branch constructor (including its
+discriminant/nonnegativity certificate) to this smaller-product-oriented split formula.
+The estimate does not assert that every arbitrary node has such a certificate.
+
+**Important:** (5.6) does not yet prove that the *entire* one-sided branch/leaf mismatch is
+contained in these caps. It budgets the caps once that geometric containment is established.
+The child-region overlap and rectangle-difference pieces still need their terminal-slice
+or cap representation.
+
 ## 6. Lean implementation target
 
 The clean formalization unit is a new file such as
