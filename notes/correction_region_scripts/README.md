@@ -61,3 +61,11 @@ For [4-15_Dfront_cut_cell_slicing.md](../4-15_Dfront_cut_cell_slicing.md):
 - `partB.c` — §§3–4. For each D-frontier cut cell, counts occupied lines in the three chart
   directions (best per cell summed into `S_D`), and separately recurses the cell to
   completion to get the local Sladkey cost.
+
+For [4-15_Dfront_offset_aggregation.md](../4-15_Dfront_offset_aggregation.md):
+
+- `offs.c` — §§1,3,4. Over the full D-frontier cut family: validates the floor normal form
+  (1.1)-(1.2) column by column against the recursion's own `Vfloor` test, checks discriminant
+  positivity, tests the exact offset closed forms `c1 = isqrt(4 p n1)`, `c2 = isqrt(4 q n1)`
+  and the candidate extent forms, reports which rectangle edges bind, and counts cut cells
+  sharing one Farey direction `(a1,b1)`.
