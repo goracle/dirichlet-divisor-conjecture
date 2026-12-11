@@ -1,0 +1,23 @@
+# Scripts for `notes/3-10_and_4-15_correction_region_cost.md`
+
+Pure-Python, integer arithmetic, no dependencies. Run from this directory.
+
+- `sladkey_model.py` — faithful transcription of `Sladkey/Recursion.lean`
+  (`floorLinSqrt`, `Node.H`, `Vfloor`, `Ufloor`, `u4Raw`, `strip1`, `strip2`, `stepCore`,
+  `child1`, `child2`) and of the root loop of
+  `cuberoot/weighted_sladkey.py::weighted_half_region`. `global_split` returns the
+  chart-independent split data `(T, A, B, S) = (U, U+V₀, U+1+V₁, V₁)`.
+- `verify_partition.py` — validates the model: checks that the branch partition exactly
+  tiles `{(u,v) ∈ R : H ≤ n}` at every root, by brute force. Run this first.
+- `intra_state_gap.py` — §3.5. Distribution of `v₄ − v₅` over every branch node.
+- `frontier_displacement.py` — §3.6. Max paired displacement of `(U, A, B, V₁)` bucketed by
+  `D ≤ P`, `max(p,q) ≤ P`, `min(p,q) ≤ P`.
+- `mediant_integer_checks.py` — §3.4. The three integer inequalities behind Theorem 3.2,
+  in the exact form proposed for Lean.
+- `overlay_counterexample.py` — §3.2. Brute-force refutation of
+  `Π¹ ∩ band ∩ R⁰ ⊆ G₁⁰ ∪ G₂⁰`; prints the offending lattice points. The `cover` tag
+  checks the cover-cone identity (passes); the `overlay` tag is the failure.
+- `exponent_lp.py` — §2.4 and §2.5. Minimises the four-constraint exponent LP, confirms
+  `θ*(κ) = 3κ/(8κ+2)` for `κ ≤ 1`, and the `1/3` cap for the sieve substitute.
+
+Runtimes are minutes at the default `N` ranges; the brute-force scripts are the slow ones.
