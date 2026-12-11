@@ -12,11 +12,15 @@ Pure-Python, integer arithmetic, no dependencies. Run from this directory.
 - `intra_state_gap.py` — §3.5. Distribution of `v₄ − v₅` over every branch node.
 - `frontier_displacement.py` — §3.6. Max paired displacement of `(U, A, B, V₁)` bucketed by
   `D ≤ P`, `max(p,q) ≤ P`, `min(p,q) ≤ P`.
-- `mediant_integer_checks.py` — §3.4. The three integer inequalities behind Theorem 3.2,
-  in the exact form proposed for Lean.
+- `mediant_integer_checks.py` — §3.4. The three integer inequalities behind Theorem 3.2.
+  Inequality (i) is sampled on nine lattice points per node and is a transcription guard
+  only — Lemma 3.1 is an identity and needs no numerical support.
 - `overlay_counterexample.py` — §3.2. Brute-force refutation of
   `Π¹ ∩ band ∩ R⁰ ⊆ G₁⁰ ∪ G₂⁰`; prints the offending lattice points. The `cover` tag
   checks the cover-cone identity (passes); the `overlay` tag is the failure.
+- `vfloor_step_drop.py` — §5. Shows the one-column `Vfloor` drop is bounded by 2 only *at*
+  the split column (max 2 there, max 257 over all `u ≤ u₄`), which is why the originally
+  proposed `weightedVfloor_step_drop_le_two` is false.
 - `exponent_lp.py` — §2.4 and §2.5. Minimises the four-constraint exponent LP, confirms
   `θ*(κ) = 3κ/(8κ+2)` for `κ ≤ 1`, and the `1/3` cap for the sieve substitute.
 

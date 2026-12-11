@@ -1,5 +1,32 @@
 # The correction region at both scales: exact cost, a circularity barrier, and mediant localisation
 
+> **Revision 2026-12-11 — six corrections after review.** Recorded here rather than
+> silently patched, because two of them change conclusions.
+>
+> 1. **§3 is largely superseded, and I missed the reason.**
+>    [4-15_spine_length_charge.md](4-15_spine_length_charge.md) **§7** already proves that
+>    the `4/15` low side **does not need a paired recursion tree**: the compact bump is four
+>    cumulative polynomial-weighted threshold evaluations, and §7 explicitly notes this
+>    "avoids the one-sided branch/leaf mismatch problem". I verified statements against the
+>    files the task named and did not read that note's §7. In the four-threshold route the
+>    branch polygon is summed with the *whole* polynomial, so the generalised triangle
+>    moments apply directly and there is nothing to slice. **Theorem 3.2 is therefore
+>    optional**, not load-bearing. See §3.0.
+> 2. **The AM–GM ingredient of Lemma 3.1 was already in the repo**, at
+>    [4-15_paired_rectangle_spine_drift.md](4-15_paired_rectangle_spine_drift.md) (2.3):
+>    "`t + s₋(t,n) = Ax + By ≥ 2√(Dxy) = 2√(Dn)` by AM–GM". My increment is only that it
+>    holds at *every lattice point* in integer form, not just on the curve, plus the
+>    application to the band. §3.3 rewritten accordingly.
+> 3. **§2.3's quotient-grouping bound was wrong.** For `a ≤ √N`,
+>    `N/a − N/(a+1) = N/(a(a+1)) > 1`, so `a ↦ ⌊N/a⌋` is injective there: one row per
+>    quotient class, verified. The cost is `Θ(Y)`, the same as row enumeration, not
+>    `≥ N/Y`. I had counted integers in the quotient *range* instead of attained values.
+>    The conclusion (no compression) survives; the reason and the bound were wrong.
+> 4. **§2.3's semiprime reduction was too strong**, now weakened. See §2.3.
+> 5. **§1(a)'s pair count was an unavailable asymptotic**, now a uniform bound. See §1(a).
+> 6. **Both proposed Lean statements in §5 were defective**; `weightedVfloor_step_drop_le_two`
+>    was outright false as stated. See §5.
+
 **Status.** Everything in §1 was checked line by line against the current `main`
 (`f04777a`). §2 is a cost analysis with one exact identity doing the real work; the
 conclusion there is negative and, I believe, decisive. §3 contains one new theorem with a
@@ -42,7 +69,8 @@ partition was validated against brute force. **No Lean was written and no build 
    not contain the band, so the hoped-for nine cross-cells are not a disjoint cover of the
    correction region; the missing cells are not thin. §3.2.
 
-6. **A replacement that does work, with a two-line proof.** Let `(a₃,b₃)` be the mediant
+6. **A replacement that does work, with a two-line proof — but see the revision note: it is
+   optional, and its AM–GM ingredient was already in the drift note.** Let `(a₃,b₃)` be the mediant
    and `r = a₃x + b₃y` the mediant functional. Then AM–GM gives the *integer* inequality
    `4·D·(xy) ≤ r²` with `D = a₃b₃`, so the band `n₀ < xy ≤ n₁` lies above
    `r = 2√(D n₀)`, while the branch polygon lies below `r = max(u₄+v₄, u₄+1+v₅)`. Hence
@@ -73,6 +101,10 @@ partition was validated against brute force. **No Lean was written and no build 
    `|(u₄+v₄) − (u₄+1+v₅)| ≤ 1`. Checked at 90 962 branch nodes up to `n = 3·10^14` with no
    exception. One direction is already available from
    `weightedVfloor_step_mono_of_OffInv_BoxAt`; the other is a precise missing lemma. §3.5.
+   **Low priority**: the drift note bounds the two intercepts independently, so nothing in
+   this note depends on the gap. And the drop is bounded only *at the split column* — the
+   statement I first proposed, with the hypothesis `u + c₁ ≤ u4Raw`, is false (drop up to
+   257 at `u = 1`). §5.
 
 ---
 
@@ -105,10 +137,18 @@ Verified against `main` at `f04777a`:
 
 Two framing corrections.
 
-**(a) Products versus pairs costs only a logarithm here.** The warning not to conflate
-`O(L)` products with `O(L)` pairs is right, but the pair count is
-`Σ_{|N−m|<L} d_{Y,X}(m) ≍ 2L log N`, so both are `N^{3/10+o(1)}`. The distinction does not
-change any exponent in this note.
+**(a) Products versus pairs costs only `N^{o(1)}` here.** The warning not to conflate
+`O(L)` products with `O(L)` pairs is right, but the pair count obeys the uniform bound
+```
+Σ_{m ∈ W(N,L)} d_{Y,X}(m)  ≤  (2L+1) · max_{m ≤ 2N} τ(m)  =  L · N^{o(1)},
+```
+so both are `N^{3/10+o(1)}` and the distinction changes no exponent in this note.
+
+*Corrected 2026-12-11:* I originally wrote `≍ 2L log N`. That asymptotic is **not
+available at this scale**: `Σ_{m≤x} d(m) = x log x + (2γ−1)x + O(x^{1/3})` gives
+`L log N + O(N^{1/3})` on an interval of length `L`, and at `L = N^{3/10} < N^{1/3}` the
+error term swamps the main term. The divisor-bound form above is unconditional and is all
+that is needed.
 
 **(b) `dYX` is `d_Y` up to one term.** For `m ∈ W(N,L)` and `X ≥ ⌊N⌋₊`,
 ```
@@ -190,10 +230,9 @@ still be visited: `O(Y·poly(d)) = N^{11/30+o(1)}`. Faulhaber removes the `L log
 **Sparse large-`a` search — the only real content.** For `a > 2L` a row has length `< 1`,
 so it contributes at most the single term `E(N − a·round(N/a))`, present iff
 `N mod a ≤ L` or `a − (N mod a) ≤ L`. The number of such `a ∈ (2L, Y]` is
-`≍ 2L log(Y/2L) = O(L log N)` — sparse. *Finding* them is the problem, and it is exactly
-"find the divisors in `(2L, Y]` of the `2L` integers nearest `N`". Taking `m = pq` with
-`p` in the interval shows this is at least as hard as splitting semiprimes with a factor in
-a prescribed range. So:
+`O(L·N^{o(1)})` — sparse. *Finding* them is the problem, and it is exactly "find the
+divisors in `(2L, Y]` of the `2L` integers nearest `N`". No method better than the
+following is known. So:
 
 - **factoring** (Lenstra–Pomerance / ECM): `N^{o(1)}` expected per integer, total
   `L·N^{o(1)} = N^{3/10+o(1)}`;
@@ -202,12 +241,37 @@ a prescribed range. So:
 - **divisors in residue classes** (Lenstra, Coppersmith, Howgrave-Graham) needs a modulus
   `≥ m^{1/4}` of known residue, which we do not have; not applicable.
 
-**Quotient grouping — definitively the wrong tool here.** Grouping `a` by
-`q = ⌊N/a⌋` makes `N mod a = N − qa` linear in `a`, so each quotient class contributes one
-Faulhaber sum. But the number of distinct quotients over `a ∈ (T, Y]` is
-`≍ N/T − N/Y`, and `N/T ≤ Y` requires `T ≥ N/Y = N^{19/30}`, which exceeds `Y = N^{11/30}`.
-**Throughout `a ≤ Y < √N` the quotient count strictly exceeds the row count**, so quotient
-grouping is always worse than row enumeration in this range; it is a tool for `a > √N`.
+*How hard is this, exactly? Weaker than I first claimed (corrected 2026-12-11).* I wrote
+that taking `m = pq` with `p ∈ (2L, Y]` makes the problem "at least as hard as splitting
+semiprimes with a factor in a prescribed range". That is right for the problem **as the
+algorithm is currently organised** — enumerating the sparse hits `(a, m)` does hand you the
+divisor `a`, hence the factor. It is *not* right as a statement about what the correction
+intrinsically requires. The correction needs only the weighted counts
+`Σ_m d_Y(m) E(N−m)`; for a semiprime `m = pq` with `q > Y`, knowing `d_Y(m) ∈ {1,2}` reveals
+only *whether* a factor `≤ Y` exists, not what it is. So the honest status is: a
+`d_Y`-evaluator yields a divisor-existence decider, which is not known to be equivalent to
+factoring, and the correction's requirement is weaker still (one weighted sum, not even
+individual counts). There is no known method for any of the three; there is no reduction
+from factoring to the weakest of them. A genuine reduction would have to show how a
+correction evaluator recovers a factor, and I do not have one.
+
+**Quotient grouping — no compression, for a simpler reason than I first gave.** Grouping
+`a` by `q = ⌊N/a⌋` makes `N mod a = N − qa` linear in `a`, so each quotient class
+contributes one Faulhaber sum. But for `a ≤ √N`,
+```
+N/a − N/(a+1) = N/(a(a+1)) > 1,
+```
+so `a ↦ ⌊N/a⌋` is **strictly decreasing, hence injective**, on `a ≤ √N ⊇ (T, Y]`. Each
+quotient class therefore contains exactly one row: grouping gives classes of size one and
+compresses nothing. Cost `Θ(Y − T)`, identical to row enumeration. Verified at `N = 10^12`,
+`T = 2L`, `Y = N^{11/30}`: 17 156 rows, 17 156 distinct quotients.
+
+*Corrected 2026-12-11.* I originally claimed the quotient count was `≍ N/T − N/Y`, hence
+that quotient grouping was *strictly worse* than row enumeration here. That was wrong — it
+counts the integers spanned by the quotient *range* (here about `8.6 × 10^7`), not the
+values actually attained (17 156). Quotient grouping is a tool for `a > √N`, where the
+quotient map stops being injective; in `a ≤ Y < √N` it is neither better nor worse than
+enumerating rows.
 
 **The hybrid.** Total cost
 `O(T + L log T) + (2L+1)·(cost of finding divisors in (T,Y])`. The second factor is
@@ -222,7 +286,7 @@ decide between: the obvious hybrid merely reproduces the existing cost.
 | direct row enumeration | `O(L log N + Y) = N^{11/30}` | deterministic, too slow |
 | row moments | `N^{11/30+o(1)}` | deterministic, too slow |
 | hybrid cutoff `T` | `N^{3/10+o(1)}` for all `T` | no gain over current |
-| quotient grouping | `≥ N/Y = N^{19/30}` | strictly worse in this range |
+| quotient grouping | `Θ(Y)`, one row per class | no compression in `a ≤ Y < √N` |
 | segmented sieve to `Y` (§2.5) | `O(Y/log Y + L log log N)` | deterministic, caps the architecture at `1/3` |
 
 ### 2.4 What a cheaper correction would actually buy
@@ -291,6 +355,58 @@ Different object, different scale. Here `Hw = ⌊N^{2/5}⌋`, `n₀ = N − Hw`,
 `n₁ = N + Hw + 1`, `Δ = n₁ − n₀ = 2Hw + 1`, `P = ⌈N/Hw²⌉ ≍ N^{1/5}`. The correction weight
 is product-only and supported in the band `n₀ < xy ≤ n₁`. **Do not import `L = N^{3/10}`
 here**; the two corrections share no parameter.
+
+### 3.0 Read this first: the low side need not be paired at all
+
+[4-15_spine_length_charge.md](4-15_spine_length_charge.md) §7 already settles the question
+that §§3.1–3.3 below were built around, and settles it better. The compact bump has a single
+kink at `x̄`; with `a₋ = ⌊x₋⌋`, `m₀ = ⌊x̄⌋`, `b₊ = ⌈x₊⌉ − 1` and polynomial approximants
+`P₋`, `P₊` on the two sides, the correction is **four cumulative threshold evaluations**
+```
+𝒞 ≈ [𝒲_{P₋}(m₀) − 𝒲_{P₋}(a₋)] + [𝒲_{P₊}(b₊) − 𝒲_{P₊}(m₀)],      𝒲_P(r) = Σ_{xy ≤ r} P(xy),
+```
+exact as an identity for the approximants, since the *same* polynomial appears in each
+difference and everything below the lower threshold cancels. Each `𝒲_P(r)` is then run with
+its own independent low-`m` truncation at `P ≍ N^{1/5}`, giving
+`T_low = O(N^{1/6}√P polylog N) = N^{4/15+o(1)}` by (7.1), with the constant four absorbed.
+
+The consequences for this section:
+
+- **No pairing, no synchronisation, no branch/leaf mismatch** on the low side. §7 says so
+  explicitly. The one-sided mismatch problem I treat as an open obligation in §6 below is
+  not an obligation for the low-side cost at all.
+- **The branch polygon is summed with the whole polynomial `P`**, not a band-restricted
+  weight, so `triMoments` applies directly and there is nothing to slice into mediant
+  lines. **Theorem 3.2 is optional.** It remains a correct and cheap direct evaluator if a
+  band-restricted polygon sum is ever wanted, and §3.3's integer form is still the right
+  way to state it in Lean, but it is not on the critical path.
+- **§3.2's refutation of the overlay stands and now costs nothing**: the overlay was an
+  answer to a question the four-threshold route does not ask.
+
+One sharpening of §7's condition 2 and §5.5 that I can contribute, since it is a concrete
+implementation constraint rather than a mathematical gap. The four cumulative sums are each
+of size `exp(O(D log N))` with `D = O((log N)²)`, because `P₋` is only small *on its own
+interval*: extended to arguments down to `xy = 1` a degree-`D` approximant on a window of
+width `H` around `N` grows like `(N/H)^D`. Their combination is `O(H · N^{o(1)})`. So the
+route requires roughly
+```
+D log N = O((log N)³)  bits of exact cancellation,
+```
+against `O(log N)` for a band-restricted evaluator. The coefficient bit bound
+`O(D log N + log N)` of
+[4-15_polynomial_weight_extension.md](4-15_polynomial_weight_extension.md) §4.4 line 240
+already covers the *coefficients*, and `(log N)³` is still polylog, so **the exponent is
+safe**. But it means the four cumulative sums must be carried in exact rational/integer
+arithmetic or in `Ω((log N)³)`-bit certified intervals — fixed-precision interval arithmetic
+will silently lose the answer. Separately, the per-point approximation accuracy needed is
+set by the number of *band* points only (the rest cancels exactly), namely
+`ε < 1/(4 · #band points) = N^{-2/5-o(1)}`, which is the concrete target for the Chebyshev
+degree.
+
+The rest of this section is kept because §3.2's refutation and §3.6's frontier measurement
+are independently useful, and because Theorem 3.2 may still be wanted for the high side.
+
+### 3.1 onwards: the paired analysis
 
 Notation, following `4-15_paired_rectangle_spine_drift.md` §1. A post-strip node has Farey
 data `F = ((a₁,b₁),(a₂,b₂))`, determinant `1`, products `p = a₁b₁`, `q = a₂b₂`,
@@ -365,13 +481,25 @@ The two child cells recurse. The problem was the polygon cell: `Π^1` has consta
 combinatorial complexity but its lattice points are not cheap, and a band-restricted weight
 on it is not a polynomial, so `triMoments` does not apply. The following removes it.
 
-> **Lemma 3.1 (mediant AM–GM, exact and unconditional).** For a Farey pair of determinant
-> `1`, with mediant `(a₃,b₃)`, `D = a₃b₃`, and `r = t + s = a₃x + b₃y`,
+> **Lemma 3.1 (mediant AM–GM, as an exact identity).** For a Farey pair of determinant `1`,
+> with mediant `(a₃,b₃)`, `D = a₃b₃`, and `r = t + s = a₃x + b₃y`,
 > ```
-> 4 · D · H_F(u,v)  ≤  r²        for every lattice point.
+> r² − 4·D·H_F(u,v)  =  (a₃x − b₃y)²        at every lattice point,
 > ```
-> *Proof.* `a₃x + b₃y = (a₁b₂ − a₂b₁)(t+s) = t+s`, by direct expansion. Then
-> `r² − 4D·xy = (a₃x + b₃y)² − 4a₃b₃xy = (a₃x − b₃y)² ≥ 0`. ∎
+> hence `4·D·H_F ≤ r²`.
+> *Proof.* `a₃x + b₃y = (a₁b₂ − a₂b₁)(t+s) = t+s` by direct expansion, then expand. ∎
+
+**Attribution (corrected 2026-12-11).** This argument is **already in the repo**:
+[4-15_paired_rectangle_spine_drift.md](4-15_paired_rectangle_spine_drift.md) (2.3) reads
+"the corresponding real root `s₋(t,n)` lies on `xy = n`, so
+`t + s₋(t,n) = Ax + By ≥ 2√(Dxy) = 2√(Dn)` by AM–GM", and uses it for the lower half of the
+tangent-intercept estimate. My increment over that is narrow: the identity form above holds
+at **every lattice point**, not only on the curve `xy = n`, it is integral so it needs no
+real square roots in Lean, and it can therefore be applied to the *band* rather than to the
+intercept. The statement should be formalised as the identity, not the inequality — that is
+what `linear_combination` on `Farey.det` wants, and
+`Node.weightedCoordinates_inverse` (`Sladkey/WeightedAlgebra.lean:112`) already supplies the
+two coordinate identities whose combination gives it.
 
 > **Theorem 3.2 (the branch polygon meets the band in a bounded number of mediant lines).**
 > At a branch with split data `(u₄,v₄,v₅)` and thresholds `n₀ < n₁`,
@@ -379,9 +507,10 @@ on it is not a polynomial, so `triMoments` does not apply. The following removes
 > branchPoly ∩ { n₀ < H_F ≤ n₁ }  ⊆  { isqrt(4·D·n₀) < r ≤ max(A,B) },
 > ```
 > an interval of values of the single integer functional `r`. With the intercept bound
-> `max(A,B) ≤ isqrt(4·D·n₁) + 1` this is at most
+> `max(A,B) ≤ 2√(D·n₁) + 2` — which is exactly (2.3) of the drift note, under its
+> determinant-survival hypothesis `D ≤ 0.62 N^{1/3}` — this is at most
 > ```
-> isqrt(4·D·n₁) − isqrt(4·D·n₀) + 2  =  2√D(√n₁ − √n₀) + O(1)  =  O(1 + Δ√(D/N))
+> isqrt(4·D·n₁) − isqrt(4·D·n₀) + 4  =  2√D(√n₁ − √n₀) + O(1)  =  O(1 + Δ√(D/N))
 > ```
 > integer lines. Each line `r = const` is an integer-affine slice on which `H_F` is a
 > quadratic, so by §§2–3 and §8 of
@@ -394,6 +523,11 @@ the upper bound is the definition of `branchPoly` (`u ≤ u₄ ∧ u+v ≤ u₄+
 `u > u₄ ∧ v ≤ v₅ ∧ u+v ≤ u₄+1+v₅`, i.e. `r ≤ A` or `r ≤ B`). Only the *count* needs the
 intercept estimate, which is (2.3) of the drift note, resting in turn on the curvature
 estimate of [4-15_farey_tangent_cap_count.md](4-15_farey_tangent_cap_count.md).
+
+**Use the `+2` constant, not the `+1`.** §3.4 measures `max(A,B) − 2√(Dn₁) ≤ 0.2`, which
+would give `+1` and a line count of `+2`. That is an observation, not a theorem; the drift
+note's proved `+2` gives a line count of `+4`, which is just as good for every purpose here.
+Any formalisation should be built on the proved constant.
 
 **Why this is the right dichotomy.** `A ≈ 2√(Dn₁)` is the mediant tangent intercept: it is
 where the mediant functional is minimised on the hyperbola `xy = n₁`, by the same AM–GM.
@@ -518,15 +652,23 @@ already does, and which is summable there.
 
 ## 5. The next Lean theorem
 
-Ordered smallest first. Nothing here was written or compiled.
+**Revised 2026-12-11; both original statements were defective.** Nothing here was written
+or compiled. Given §3.0, none of these is the highest-value next target — see §7.
 
 **(1) `Paired/MediantBand.lean`** (new file, importing
 `DirichletDivisor.Paired.GeneralWeightPartition`). Pure algebra, no analysis, no floors:
 
 ```
+theorem mediant_sq_sub_four_D_H (N : Node) (u v : ℕ) :
+    (N.tt u + N.ss v) ^ 2 - 4 * (N.F.D : ℤ) * N.H u v
+      = ((N.F.a1 + N.F.a2 : ℤ) * N.weightedX u v
+          - (N.F.b1 + N.F.b2 : ℤ) * N.weightedY u v) ^ 2
+
 theorem four_D_H_le_mediant_sq (N : Node) (u v : ℕ) :
     4 * (N.F.D : ℤ) * N.H u v ≤ (N.tt u + N.ss v) ^ 2
 ```
+State the **identity** first and get the inequality from `sq_nonneg`; the identity is what
+`linear_combination` closes and it needs no case analysis.
 proved from `Farey.det` (`a₁b₂ = a₂b₁ + 1`) and
 `sq_nonneg ((a₃ : ℤ) * N.weightedX u v − (b₃ : ℤ) * N.weightedY u v)`, via
 `Node.H_eq_weightedX_mul_weightedY`; the step
@@ -537,30 +679,48 @@ on `det`. Then the corollary that makes Theorem 3.2 usable:
 theorem branchPoly_band_mediant_strip
     (n0 : ℕ) (N : Node) (u4 v4 v5 : ℕ) (p : ℕ × ℕ)
     (hp : p ∈ branchPoly N u4 v4 v5) (hband : (n0 : ℤ) < N.H p.1 p.2) :
-    Nat.sqrt (4 * N.F.D * n0) < p.1 + N.c1 + (p.2 + N.c2) ∧
-      p.1 + p.2 ≤ max (u4 + v4) (u4 + 1 + v5)
+    Nat.sqrt (4 * N.F.D * n0) < p.1 + p.2 + N.c1 + N.c2 ∧
+      p.1 + p.2 + N.c1 + N.c2
+        ≤ max (u4 + v4 + N.c1 + N.c2) (u4 + 1 + v5 + N.c1 + N.c2)
 ```
-The second conjunct is `omega` from the `branchPoly` membership unfolding; the first is
-`four_D_H_le_mediant_sq` together with the `Nat.sqrt`/square comparison (whichever of the
-`Nat.sqrt_lt`/`Nat.lt_succ_sqrt` family fits — I have not checked which closes it). This is
-the smallest statement that converts
-the branch polygon's band contribution into a bounded family of mediant slices, and it is
-the one I would write first because it is unconditional and needs no new analysis.
+**Both conjuncts now bound the same quantity.** The original statement had the lower bound
+on the global `t + s` and the upper bound on the local `u + v`, which is internally
+consistent (`A = u₄ + v₄ + c₁ + c₂`) but invites exactly the off-by-`c₁+c₂` error, since the
+line count is the difference of the two bounds. The second conjunct is `omega` after
+unfolding `branchPoly`; the first is `four_D_H_le_mediant_sq` plus a `Nat.sqrt`/square
+comparison (I have not checked which lemma of the `Nat.sqrt_lt` / `Nat.lt_succ_sqrt` family
+closes it).
 
 **(2) the intra-state gap**, `Sladkey/WeightedDiagonalGeometry.lean` (next to
 `weightedVfloor_step_mono_of_OffInv_BoxAt`):
 
+**This statement, as I first wrote it, is false.** I had hypothesis
+`hRaw : u + N.c1 ≤ N.u4Raw n`, which admits columns far to the *left* of the tangent column,
+where the hyperbola is steep and the one-column drop is large. Measured over all `u ≤ u₄`:
+
 ```
-theorem weightedVfloor_step_drop_le_two
-    (n : ℕ) (N : Node) (u : ℕ)
-    (hu : 1 ≤ u) (huw : u + 1 ≤ N.w)
-    (hRaw : u + N.c1 ≤ N.u4Raw n)
+max  Vfloor(u) − Vfloor(u+1)  over u ≤ u4   =  257   (at n = 10^12, u = 1, u4 = 29311, F = (2,1,1,1))
+max  Vfloor(u) − Vfloor(u+1)  at u = u4     =  2
+min  Vfloor(u) − Vfloor(u+1)  at u = u4     =  0
+```
+
+The drop is bounded by `2` only **at the split column itself**, which is where the tangent
+condition pins the slope to `−1`. The statement must be fixed at `u = u₄`, with the
+tangent-column property as an equality rather than an inequality:
+
+```
+theorem weightedVfloor_tangent_step_drop_le_two
+    (n : ℕ) (N : Node) (u4 : ℕ)
+    (hu4 : u4 + N.c1 = N.u4Raw n)
+    (hu : 1 ≤ u4) (huw : u4 + 1 ≤ N.w)
     (hp : 0 < N.F.p) (hI : OffInv n N) (hBox : BoxAt n N) :
-    N.Vfloor n u ≤ N.Vfloor n (u + 1) + 2
+    N.Vfloor n u4 ≤ N.Vfloor n (u4 + 1) + 2
 ```
-the converse of the existing step-monotonicity, at or before the tangent column. With both
-it follows that `|A − B| ≤ 1`, which is what §3.5 measured and what Theorem 3.2's count
-needs on top of the intercept estimate.
+
+With the existing `weightedVfloor_step_mono_of_OffInv_BoxAt` this gives `|A − B| ≤ 1`, which
+is what §3.5 measured. **But it is probably not worth proving**: the drift note's (2.3)
+bounds `A` and `B` *independently* by `2√(Dn) + 2`, so Theorem 3.2's line count never needs
+the gap between them. The gap bound is an elegance, not a dependency.
 
 **(3) the slice count**, once (1) and (2) are in and the intercept bound (2.3) of the drift
 note is formalised: the statement that the mediant-line count is
@@ -580,6 +740,12 @@ to the direction `(1,−1)`, i.e. `r` fixed).
 - Theorem 3.2 handles the branch polygon only. The two child cells still carry the full
   product band and recurse; the dominant cost of the paired traversal is unchanged by
   anything here.
+- **Theorem 3.2's bound is per node, and I did not aggregate it.** The slice count
+  `O(1 + Δ√(D/N))` is local; summing it over the retained forest needs the branch-count
+  estimate of [4-15_spine_length_charge.md](4-15_spine_length_charge.md) Theorem 3.2
+  *together with* a bound on `Σ_F √(D(F))`, which is not the same as the `Σ 1/√m` charge
+  proved there and which I have not attempted. A per-node bound is not an aggregate
+  complexity result. (Moot for the low side given §3.0.)
 - Theorem 3.2 assumes **branch/branch** synchronisation. The one-sided branch/leaf mismatch
   is untouched: on the leaf side there is no polygon and no mediant intercept, so the
   warning in [4-15_three_direction_thin_slices.md](4-15_three_direction_thin_slices.md) §8
@@ -589,4 +755,30 @@ to the direction `(1,−1)`, i.e. `r` fixed).
   or tighten to `max(p,q) ≤ P` and pay on the high side) is left open.
 - All numerics are at `N ≤ 3·10^14`, which is far below the thresholds `N ≥ 10^9` and
   `N ≥ 10^{25}` used in the root-stability estimates. They support the stated constants;
-  they do not replace a proof.
+  they do not replace a proof. In particular `mediant_integer_checks.py` samples nine
+  lattice points per node for inequality (i); that inequality needs no numerical support at
+  all, since Lemma 3.1 is an identity. The script is a guard against transcription error in
+  the model, not evidence for the mathematics.
+
+---
+
+## 7. Priorities, after the revision
+
+In descending order of value, on the current state of the repo:
+
+1. **The cut-to-dual interface.** For each of the four thresholds, prove that the subtrees
+   cut at `m(F) > P` are covered exactly once by the high-`m` compact-bump dual expansion,
+   with the correct boundaries and errors. This is §7's condition 2, §5.1 of the spine note,
+   and line 579 of the polynomial-weight note ("the algebraic part is the root-half first
+   Riesz mean... the mode count alone does not establish that correspondence"). It is the
+   only remaining obstruction to a conditional `4/15`, and it is where the mathematics is.
+2. **Verify the four cumulative identities against the current correction definition**, with
+   the integer endpoint conventions `a₋ = ⌊x₋⌋`, `m₀ = ⌊x̄⌋`, `b₊ = ⌈x₊⌉ − 1`, and confirm
+   that the independent low-`m` truncations really do reuse the existing branch-spine
+   estimate with only a factor of four.
+3. **The cumulative polynomial-moment evaluator with certified bit bounds**, including the
+   `O((log N)³)`-bit exact-cancellation requirement identified in §3.0.
+4. `mediant_sq_sub_four_D_H` (§5 item 1) — cheap, unconditional, half an hour of Lean, worth
+   having on the shelf.
+5. Everything else here, including the intra-state gap lemma, which I would now not spend
+   time on.
