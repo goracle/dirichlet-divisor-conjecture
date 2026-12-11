@@ -21,7 +21,17 @@ Pure-Python, integer arithmetic, no dependencies. Run from this directory.
 - `vfloor_step_drop.py` — §5. Shows the one-column `Vfloor` drop is bounded by 2 only *at*
   the split column (max 2 there, max 257 over all `u ≤ u₄`), which is why the originally
   proposed `weightedVfloor_step_drop_le_two` is false.
-- `exponent_lp.py` — §2.4 and §2.5. Minimises the four-constraint exponent LP, confirms
+- `exponent_lp.py` — §2.4 and §2.5.
+
+For [4-15_cut_to_dual_index_correspondence.md](../4-15_cut_to_dual_index_correspondence.md):
+
+- `farey_dual_index.py` — §2. For every branch node, checks that the B-process stationary
+  point `x* = sqrt(b3*n/a3)` of the dual mode `(j,k) = (b3,a3)` lies inside that node.
+- `mediant_tangency_stationary.py` — §2. Checks `t*+s* = 2*sqrt(D*n)` (the AM–GM equality
+  case) and that the branch polygon's diagonal `max(A,B)` sits within 1 of it.
+- `cutoff_mismatch.py` — §3. Node → mediant injectivity and coprimality, and the retained
+  node counts under the three candidate frontiers `min(p,q) <= P*`, `max(p,q) <= P*`,
+  `D <= P*`. Minimises the four-constraint exponent LP, confirms
   `θ*(κ) = 3κ/(8κ+2)` for `κ ≤ 1`, and the `1/3` cap for the sieve substitute.
 
 Runtimes are minutes at the default `N` ranges; the brute-force scripts are the slow ones.
