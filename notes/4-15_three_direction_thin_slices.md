@@ -14,13 +14,13 @@ improvement is conditional on proving that the mismatch really is a bounded numb
 slices. No global \(3/10\) or \(4/15\) cost conclusion is claimed here.
 
 Relevant existing code:
-- \`Sladkey/Recursion.lean\`: \`stepCore\`, its terminal/fallback cases, and child definitions.
-- \`Sladkey/WeightedAlgebra.lean\`: \`Node.H\`, the unimodular chart, and child-coordinate
+- `Sladkey/Recursion.lean`: `stepCore`, its terminal/fallback cases, and child definitions.
+- `Sladkey/WeightedAlgebra.lean`: `Node.H`, the unimodular chart, and child-coordinate
   preservation.
-- \`Paired/GeneralWeightPartition.lean\`: the exact \`branchPoly\) + child1 + child2 partition.
-- \`Paired/RootStability.lean\` and \`notes/4-15_root_pair_stability.md\`: root-level parameter
+- `Paired/GeneralWeightPartition.lean`: the exact `branchPoly\) + child1 + child2 partition.
+- `Paired/RootStability.lean` and `notes/4-15_root_pair_stability.md`: root-level parameter
   displacement bounds (not yet a descendant-uniform theorem).
-- \`notes/4-15_polynomial_weight_extension.md\`, §9: exact paired-rectangle and common-branch
+- `notes/4-15_polynomial_weight_extension.md`, §9: exact paired-rectangle and common-branch
   identities, and the remaining mismatch obligation.
 
 ## 1. The three natural slice directions
@@ -142,7 +142,7 @@ the spline degree and the number of knots.
 
 The endpoints are exactly computable from the quadratic inequalities using integer
 \(\lfloor\cdot\rfloor/\lceil\cdot\rceil\) square-root formulas, of the same type already used
-by \`Node.Vfloor\` and \`Node.Ufloor\`. A Lean implementation should first prove the interval
+by `Node.Vfloor` and `Node.Ufloor`. A Lean implementation should first prove the interval
 shape and then reuse/extend the existing floor-linear-square-root boundary lemmas.
 
 ## 4. Why this matches the branch polygon
@@ -155,7 +155,7 @@ The current branch polygon is the union of
 \end{aligned}
 \]
 intersected with the parent node rectangle. By the exact hypotheses in
-\`nodeWeightSum_branch\`, every point of these polygons is already below the product cutoff;
+`nodeWeightSum_branch`, every point of these polygons is already below the product cutoff;
 that is why their polynomial moments are available without a hyperbola filter.
 
 Now compare two branch polygons with parameters
@@ -195,8 +195,8 @@ sources of that thinness:
 1. A terminal leaf has, after its boundary strips, one side of length at most the terminal
    threshold \(C\). Then use fixed-\(u\) or fixed-\(v\) slices; the per-mismatch cost is
    \(O(C\,\operatorname{poly}(d))\).
-2. A fallback mismatch occurs near one of the split degeneracies in \`stepCore\`
-   (\`u4Left\`, \`u4Right\`, \`nonposV\`, or \`degenerateChild\`). The branch-side residue
+2. A fallback mismatch occurs near one of the split degeneracies in `stepCore`
+   (`u4Left`, `u4Right`, `nonposV`, or `degenerateChild`). The branch-side residue
    should then be thin in \(u\), \(v\), or \(u+v\), respectively. This is a case-analysis
    target, not yet a theorem: it requires quantitative displacement bounds for the split
    parameters and for the post-strip node.
@@ -231,7 +231,7 @@ descendant-uniform \(D\) needed here.
 
 - It turns every thin mismatch piece into exact one-dimensional interval sums, even when the
   thin direction is diagonal rather than horizontal/vertical.
-- It reuses the same polynomial moment technology as \`triMoments\`/\`polygonNMoments\`,
+- It reuses the same polynomial moment technology as `triMoments`/`polygonNMoments`,
   but allows the product-band cutoff to remain present.
 - It may remove the need to construct a new clipped Node: keep both genuine source nodes and
   evaluate their difference on the thin interface.
