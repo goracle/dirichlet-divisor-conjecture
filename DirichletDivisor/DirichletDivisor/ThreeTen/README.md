@@ -11,6 +11,7 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 |---|---|---|
 | `Exponents.lean` | §6 balance: four cost exponents meet at `3/10` at `(λ,y) = (3/10, 11/30)`, uniquely; `max ≥ 3/10` always; `4/15` unreachable by tuning; side margins | proved |
 | `BalancedExponents.lean` | fifth exponent: balanced dual region `N^β M^γ`. With Li's `N^{1/22}M^{17/22}` the optimum is `9/28`; `3/10` iff `β + (2/5)γ ≤ 3/10`; needed saving over Li `δ ≥ 3/55`; free degree-`d` blocks force `(d+3)/(4d+6)` (so `d ≥ 6`); full-key tables force `6/19` (cost-model statements, not lower bounds against arbitrary algorithms) | green |
+| `BalancedPlan.lean` | the balanced evaluator's cost field **derived**: `planCostReal` (cost of `BlockPlan.blockIndex`), `costBound_planCostReal` proves `CostBound (eBal (1/14) (4/7) λ)` from the proved call count + `FastBlocks` only; `balancedEvaluatorOfPlan` builds an `Arch.BalancedEvaluator` with that cost (only `accuracy` still data); `threeTen_of_plan` | unbuilt |
 | `Arch.lean` | evaluator-aware lens split: `cMid` is derived from low and balanced evaluator outputs; combined accuracy proves the replacement `hMid`; each evaluator carries its own `CostBound`; parameterized maximum-exponent cost theorem; explicit Li `9/28` and research `3/10` configurations | green |
 | `LensRuns.lean` | I1 finite-sum decomposition is now derived from `genHalf_decomp_upTo`, `cumSum_eq_half_add_half_sub_square`, and the exact hyperbola split; `LensRoots` fixes the mirrored top-loop root list and direct root piece. The only open field is the per-root equality `weightedRun = nodeWeightSum`, i.e. the Sladkey survival certificate | green |
 | `OscRegroup.lean` | WP-B1 `oscTrunc_regroup` (frequency-first form `−(2π²)⁻¹Σ_n n⁻²Σ_a g_n(a)`); WP-B2 `column_poisson` (full column `(0,Y]`, half weights at `a=1,Y`); `abs_gcolR_one_le` (`|g_n(1)| ≤ (2πnh)^{-r}`) | green |
@@ -110,7 +111,7 @@ For the new Arch.lean path, the remaining obligations are:
 The cost theorem in Arch.lean is conditional on these fields. Its exponent
 arithmetic is proved separately.
 
-**Caveat: the cost fields are currently vacuous.** `CostBound a f` only says the
+**Caveat: the cost fields are vacuous unless built as in `BalancedPlan.lean`.** `CostBound a f` only says the
 real function `f` is `O(N^a log^k N)`; nothing ties `f` to the work of computing
 the evaluator's `output`. Taking `cost := fun _ => 0` satisfies every `CostBound`.
 Likewise `output` may be the (noncomputable) target itself with `error := 0`, and
@@ -122,6 +123,12 @@ output must be defined as a sum over an explicit finite set of primitive calls,
 with `cost` defined as (number of calls) × (assumed per-call cost), the call count
 proved from `Finset.card`, and the per-call cost an explicitly named primitive
 hypothesis (e.g. degree-6 block evaluation in `N^{o(1)}`).
+
+`BlockPlan.lean` + `BalancedPlan.lean` do exactly this for the **balanced** evaluator:
+its `cost` is the plan cost of an explicit `Finset` of calls, its `CostBound` is a
+theorem, and the only assumption is the named `FastBlocks` primitive. The low-forest,
+S-side (bulk/endpoint/elementary) and correction evaluators still carry free
+`cost`/`CostBound` fields and need the same treatment.
 
 
 ## Next steps
