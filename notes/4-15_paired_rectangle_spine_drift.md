@@ -177,14 +177,14 @@ unchanged to descendants.
 Let \(k\) be the number of common branch steps already taken along a maximal
 smaller-product spine.
 
-At a left spine head (a root or the off-spine right child which starts a new left spine),
-the two relevant endpoint differences \(\Delta T_0,\Delta S_1\) are \(O(1)\):
+At a left spine head (a root or the off-spine left child which starts a new left
+smaller-product spine), the two relevant endpoint differences \(\Delta T_0,\Delta S_1\) are \(O(1)\):
 
 - at a root this is the root edge-stability theorem (edge displacement at most \(13\));
 - at a non-root head, the preceding parent has \(D\le4m\), where \(m\) is the new
   smaller product. If the new head is retained in the low region then \(m\le P\), so
-  (2.4) at the parent is \(O(1)\). Formula (1.2) expresses the new head's relevant
-  endpoints using just those split coordinates.
+  (2.4) at the parent is \(O(1)\). Formula (1.1), applied to the off-spine left child of a right spine, expresses the new
+  head's relevant endpoints using just those split coordinates.
 
 Along the left spine, (1.1) yields
 \[
@@ -200,14 +200,15 @@ while \(T_1(k)\) and \(S_0(k)\) are reset to the current split coordinates. Ther
 \]
 
 The right-spine calculation is symmetric. At a right spine head (a root or the off-spine
-left child which starts a new right spine), \(\Delta S_0,\Delta T_1=O(1)\); along the
+right child which starts a new right smaller-product spine), \(\Delta S_0,\Delta T_1=O(1)\); along the
 right spine,
 \[
 \Delta S_0(k)=\Delta S_0(0),\qquad
 \Delta T_1(k)=\Delta T_1(0)+k\,\Delta S_0(0),
 \]
-and the other two endpoints reset to the current split coordinates. Thus (3.1) holds
-for both spine directions.
+and the other two endpoints reset to the current split coordinates. At a non-root head,
+formula (1.2), applied to the off-spine right child of a left spine, gives the required
+(O(1)) initial pair. Thus (3.1) holds for both spine directions.
 
 This is the useful correction to an overly strong constant-width intuition: descendant
 rectangle edges are not uniformly \(O(1)\)-close. Their displacement grows linearly in
