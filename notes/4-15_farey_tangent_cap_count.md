@@ -474,16 +474,16 @@ C_F(n)\le2\sqrt{Dn}+2.
 \]
 
 The square-root reality condition is already the content of the existing
-`OffInv` hypothesis used in `WeightedTangentGeometry.lean`: its first field is
-[
+\`OffInv\` hypothesis used in \`WeightedTangentGeometry.lean\`: its first field is
+\[
 4pn<(c_1+1)^2.
-]
-For a genuine branch, (u_4>0), so the two arguments are
-(t_0=c_1+u_4ge c_1+1) and (t_0+1). Their discriminants
-(t^2-4pn) are therefore strictly positive. The geometric proof
-`weightedBranchCover_of_shifted_tangent` already takes `OffInv` as an input, and the
-actual branch split theorem supplies (u_4), (v_4), and (v_5). Thus the needed bridge
-is to carry the existing `OffInv` field through the paired mismatch state; no new analytic
+\]
+For a genuine branch, \(u_4>0\), so the two arguments are
+\(t_0=c_1+u_4\ge c_1+1\) and \(t_0+1\). Their discriminants
+\(t^2-4pn\) are therefore strictly positive. The geometric proof
+\`weightedBranchCover_of_shifted_tangent\` already takes \`OffInv\` as an input, and the
+actual branch split theorem supplies \(u_4\), \(v_4\), and \(v_5\). Thus the needed bridge
+is to carry the existing \`OffInv\` field through the paired mismatch state; no new analytic
 hypothesis or smaller-product orientation is needed for (5.10).
 
 **Important:** (5.6) does not yet prove that the *entire* one-sided branch/leaf mismatch is
