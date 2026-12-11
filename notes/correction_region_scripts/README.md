@@ -53,3 +53,11 @@ build with `gcc -O3 -march=native -o band band.c -lm`:
 - `dfront.c` — §11. The D-frontier common tree with the top loop stopped at P: retained
   node count, max/sum of the Theorem 3.2 slice bound, terminal and fallback leaf counts.
 - `dband.c` — §11. Band mass (cone / retained / cut) under that same configuration.
+
+For [4-15_Dfront_cut_cell_slicing.md](../4-15_Dfront_cut_cell_slicing.md):
+
+- `partA.c` — §1. Walks the D-frontier retained tree checking all eight `stepCore` branch
+  tests, reporting the minimum of each and the node-size ratios `w*D^1.5/sqrt(n)`.
+- `partB.c` — §§3–4. For each D-frontier cut cell, counts occupied lines in the three chart
+  directions (best per cell summed into `S_D`), and separately recurses the cell to
+  completion to get the local Sladkey cost.

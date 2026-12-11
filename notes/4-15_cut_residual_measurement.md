@@ -384,13 +384,19 @@ no curvature estimate beyond the one already in (2.3). Observed \(\max L_F=6\) f
 \(N\ge10^{12}\) and 7 at \(10^{10}\) — the bound is attained. Compare §9's min-frontier,
 where \(\max L_F\) grows as \(\Theta(N^{1/15})\) (20 at \(N=10^{16}\)).
 
-**Claim 3, terminal and fallback work — zero, not merely small.** The review asked for this
-not to be transferred silently from the smaller-product spine theorem. It does not need to
-be: there is **no** terminal or fallback leaf at any scale tested. The reason is structural.
-For the left child, \(D_L=(a_1+a_3)(b_1+b_3)>(a_1+a_2)(b_1+b_2)=D\) since \(a_3>a_1\),
-\(b_3>b_1\), and symmetrically on the right, so \(D\) **strictly increases** down the tree.
-The frontier therefore always fires before a node can degenerate into a fallback, and every
-leaf of the retained tree is a frontier cut. So the retained side's entire cost is
+**Claim 3, terminal and fallback work — zero at every scale tested.** There is **no**
+terminal or fallback leaf at any scale tested, and every leaf of the retained tree is a
+frontier cut.
+
+> **Corrected 2026-12-11c.** This paragraph originally called that *structural*, on the
+> ground that \(D\) strictly increases down every child edge so "the frontier fires before a
+> node can degenerate". **That argument is invalid**: monotonicity of \(D\) shows the frontier
+> eventually fires, but says nothing about whether a node with \(D\le P\) returns `.branch`.
+> §1 of [4-15_Dfront_cut_cell_slicing.md](4-15_Dfront_cut_cell_slicing.md) redoes the audit
+> properly: all eight `stepCore` tests do pass, with every margin \(\ge0.26P\), and the
+> derivation goes through the node-size law \(w,h\ge c_0\sqrt n/D^{3/2}\) with
+> \(c_0\approx1.687\) — which is measured, not proved. So zero leaves is an empirical
+> result plus a conditional derivation, not a theorem. So the retained side's entire cost is
 \(O(P\log P)\) branch nodes \(\times\;O(1)\) slices \(\times\;\operatorname{poly}(d)\):
 \[
 \boxed{T_{\rm retained},\ D\text{-frontier}=O\!\left(N^{1/5}\operatorname{polylog}N\right).}
