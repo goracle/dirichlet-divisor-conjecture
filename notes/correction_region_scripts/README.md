@@ -106,3 +106,32 @@ Build and run:
 
 Grouping by \(p\) alone is **incorrect**: `strip1` can shift \(c_1\) within a group and the
 batch then overcounts (112 points at \(N=10^{12}\)). The key must be \((p,c_1)\).
+
+## `gc1.c` — the corrected K-free support condition
+
+Companion to `notes/4-15_global_cut_residual_arithmetic.md` §1. For every \(p\le P+1\) and a
+slab of columns per \(p\), scans the band \(z\)-interval and compares three predicates:
+`4p | t^2-z^2` (what `kb.c` used to generate candidates), `lcm(gcd(A,p),gcd(B,p)) == p` (the
+corrected support condition), and brute-force existence of a root \(r\) mod \(p\) with
+`p | r(r+1)` and `z = (2r+1)t (mod 2p)`. Reports the false-positive rate of the weak condition
+and requires the corrected one to agree with ground truth exactly.
+
+    gcc -O3 -march=native -o gc1 gc1.c -lm && ./gc1 1e10 ; ./gc1 1e11 ; ./gc1 1e12
+
+## `gc2.c` — the continued-fraction characterisation of the cut predicate
+
+Companion to the same note, §2 and §3.C. Enumerates **every** band point in the forest region
+(looping \(x\) then \(y\), no factoring), locates its root rectangle, and classifies it twice:
+
+1. by the exact recursion — traversal with `stepCore` and `poststrip`, using the rectangle
+   conditions in the children's own charts, strict/weak conventions preserved;
+2. by the closed-form Stern–Brocot descent, which uses **only** the comparison `a3*x <= b3*y`
+   and the survival test `a3*x + b3*y > isqrt(4*D*n1) + shift`.
+
+Reports the four-way partition (branch-absorbed / cut cell / retained leaf / stripped), the
+measured range of `A - isqrt(4Dn1)` and `B - isqrt(4Dn1)` over all node visits, the mismatch
+counts for shift 0 and shift 1, and the band points per distinct \(x\).
+
+    gcc -O3 -march=native -o gc2 gc2.c -lm && ./gc2 1e9 ; ./gc2 1e10 ; ./gc2 1e11 ; ./gc2 1e12
+
+Run `./gc2 1e11` for the clean case: 0 mismatches on all 102 137 forest band points.

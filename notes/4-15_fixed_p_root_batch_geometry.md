@@ -10,13 +10,14 @@ cost:
   \((p,c_1,u)\) pairs by a factor **1.283, 1.309, 1.360** — the average number of roots per
   group, not an exponent.
 - **The \(K\)-free scan is worse, by a factor \(\Theta(P)\)**: recovering the points by scanning
-  the band's \(z\)-interval and testing \(4p\mid t^2-z^2\) touched **5.4M, 23.1M, 95.3M**
+  the band's \(z\)-interval and testing the \(K\)-free support condition touched **5.4M, 23.1M, 95.3M**
   integers to output 39 242, 111 870, 317 293 points — ratios **138, 207, 300**, i.e.
   \(\Theta(P)\). Scanning costs \(\Theta(P^3)\) against \(\Theta(P^2)\) for the per-root
   enumeration.
 
 **The precise obstruction.** The only \(K\)-free description of the union is the quadratic
-congruence \(z^2\equiv t^2\ (\mathrm{mod}\ 4p)\) (§3.3). Its solution set *is* the root family:
+support condition \(\operatorname{lcm}(\gcd(A,p),\gcd(B,p))=p\) (§3.3, as corrected). Its
+solution set *is* the root family:
 \(z\equiv Kt\) with \(K\) ranging over the odd square roots of \(1\) mod \(4p\). So
 "batch the \(K\)-family" and "solve the congruence" are the same operation. Dropping the
 \(K\)-labels buys a description, not a computation, and the number of geometrically selected
@@ -228,16 +229,35 @@ single interval
 parabolic constraint can indeed be intersected with the entire root family at once** (question
 7, answered affirmatively), and combining it with Proposition 2.1 gives the \(K\)-free union
 \[
-\boxed{\bigcup_K(\text{candidates})=\big\{(t,z)\;:\;4p\mid t^2-z^2,\ 4pn_0<t^2-z^2\le4pn_1\big\}}
+\boxed{\bigcup_K(\text{candidates})=\Big\{(t,z)\;:\;
+\operatorname{lcm}\big(\gcd(A,p),\gcd(B,p)\big)=p,\ 4pn_0<t^2-z^2\le4pn_1\Big\}}
+\qquad A=\tfrac{t+z}2,\ B=\tfrac{t-z}2
 \]
 with the root recovered as \(K\equiv zt^{-1}\ (\mathrm{mod}\ 2p)\) when \(\gcd(t,2p)=1\).
 
-**And this is exactly where the idea dies.** The condition \(4p\mid t^2-z^2\) is
-\(z^2\equiv t^2\ (\mathrm{mod}\ 4p)\), whose solutions are \(z\equiv\pm Kt\) with \(K\) running
-over the odd square roots of unity mod \(4p\) — i.e. *the root family itself* (Prop. 2.2).
-Enumerating the \(K\)-free set therefore requires solving the congruence, and its solution
-structure is the \(K\)'s. The alternative, scanning the band interval and testing divisibility,
-is measured below and is worse by \(\Theta(P)\).
+> **Correction (supersedes an earlier version of this subsection).** An earlier version stated
+> the union as \(\{4p\mid t^2-z^2\}\), i.e. \(z^2\equiv t^2\ (\mathrm{mod}\ 4p)\). **That
+> condition is necessary but not sufficient** when \(t\) is not coprime to \(2p\), and it
+> contradicted §1C above, which already had the correct multiplicity identity.
+> Counterexample: \(p=9\), \(A=B=3\), so \(t=6\), \(z=0\), \(t^2-z^2=36=4p\), yet the root
+> classes \(K\equiv1,17\ (\mathrm{mod}\ 18)\) give \(Kt\equiv6,12\ne0\). The reason is that
+> \(p\mid AB\) lets a prime power \(\ell^e\parallel p\) be *split* between \(A\) and \(B\),
+> whereas a root needs the **whole** \(\ell^e\) to divide one of them. Derivation, the exact
+> support/multiplicity statement, and validation (0 disagreements against brute-force root
+> existence over 6.3M/19.7M/62M scans) are in
+> [the global-residual note](4-15_global_cut_residual_arithmetic.md) §1, together with an audit
+> of `kb.c`: it generated candidates with the weak condition but decided membership by the
+> exact per-root congruence, so **the measured results below are unaffected** — the weak
+> condition would have overcounted by 12–13 % had it been used as the membership test.
+
+**And this is exactly where the idea dies.** The corrected \(K\)-free condition is still cheap
+to test (two gcds), but its solution structure is still *the root family itself*: by Prop. 2.2
+the admissible \(z\) are \(z\equiv Kt\) with \(K\) running over the odd square roots of unity
+mod \(4p\), now further constrained by prime-power divisibility of \(A\) and \(B\). Enumerating
+the \(K\)-free set therefore requires the same CRT data, and the correction *strengthens* this
+point: the \(K\)-free description needs strictly more arithmetic information than one
+divisibility. The alternative, scanning the band interval and testing the condition, is
+measured below and is worse by \(\Theta(P)\).
 
 ### 3.4 The \(z\)-window contains exactly \(h\) admissible points
 
@@ -277,7 +297,7 @@ they are a partition of the candidates by root, not a new structure.
 ## 4. Measured complexity of the batch method
 
 Implementation: group cut cells by \((p,c_1)\); for each \(u\le\max_K w_K\) form \(t=c_1+u\),
-intersect the common band interval, test \(4p\mid t^2-z^2\), recover the admitting roots, then
+intersect the common band interval, test \(K\)-free support, recover the admitting roots, then
 apply each root's own window with its own \((w_K,h_K)\). Reference: per-cell enumeration using
 the recursion's own `Vfloor` band test.
 
@@ -310,7 +330,7 @@ none of it reduces the number of geometrically selected points. The reason is st
 a failure of the implementation:
 
 > The union of the fixed-\(p\) candidate sets has a \(K\)-free description, namely
-> \(z^2\equiv t^2\ (\mathrm{mod}\ 4p)\) inside the common band. But the solution set of that
+> \(\operatorname{lcm}(\gcd(A,p),\gcd(B,p))=p\) inside the common band. But the solution set of that
 > congruence *is* the root family. Removing the \(K\)-labels therefore changes the description
 > and not the computation: either one solves the congruence (recovering the \(K\)'s, and the
 > work per output point is already \(O(1)\), so nothing is saved), or one scans and pays
