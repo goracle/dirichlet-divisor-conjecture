@@ -240,19 +240,26 @@ Consider the paired traversal that:
    continues with the two corresponding child pairs;
 3. stops a pair at its first branch/leaf mismatch.
 
-A branch/leaf mismatch with a fallback leaf belongs to one maximal smaller-product
-spine. No second mismatch can occur on that same spine: the paired traversal has already
-stopped that child pair. The mismatch fallback leaves form a prefix-antichain, so the
-existing spineIdx injection bounds their number by
+A branch/leaf mismatch belongs to one maximal smaller-product spine. No second
+mismatch can occur on that same spine: the paired traversal has already stopped that child
+pair. At the mismatch, the other endpoint is a branch. Continue that branching endpoint
+along its smaller-product child; the existing survival-to-fallback theorem supplies a
+fallback leaf on this continuation. Charge the mismatch to that future fallback leaf.
+Different mismatch spines give distinct fallback leaves in the corresponding endpoint
+tree, and those leaves form a prefix-antichain.
+
+Split the mismatch set according to which endpoint tree supplies the future fallback.
+Applying the existing \`spineIdx\` injection separately to the two endpoint trees gives
 \[
 \#\mathcal M\ll P\log(2P).
 \tag{4.1}
 \]
-If \(k_F\) is the number of common branch steps on the spine ending at mismatch \(F\),
-then these are disjoint spine segments and
+If \(k_F\) is the number of common branch steps from the head of the mismatch spine to
+the mismatch, it is no larger than the full branch length from that head to the charged
+future fallback. These charged spine segments are disjoint within each endpoint tree, so
 \[
 \sum_{F\in\mathcal M}k_F
-\le B_{\rm low}
+\le B_{\rm low}(n_0)+B_{\rm low}(n_1)
 \ll N^{1/6}\sqrt P\log(2P)
 \tag{4.2}
 \]
@@ -282,18 +289,34 @@ For \(P\asymp N^{1/5}\), both terms have exponent \(4/15\):
 
 At a fallback mismatch, the common-rectangle band uses at most
 \(\min(w,h)\) slices of the fallback-side rectangle, exactly the axis charged by the
-fallback work model. Summing these costs over the mismatch antichain is therefore
-\(O(N^{4/15}\log N)\) by the existing fallback-work theorem. The rectangle-difference
-strips cost at most their thicknesses, whose aggregate is (4.3). The exact one-dimensional
-quadratic-moment formula then gives
+fallback work model. At a terminal mismatch, one post-strip side is at most \(C=10\);
+at an empty mismatch, the post-strip rectangle is empty and the pre-strip node has at
+most one row or one column, which is handled separately. In either of the latter cases,
+the corresponding side of the other endpoint's rectangle is at most
+\(C+O(E_F)\), where
+\[
+E_F=\max_\nu|\Delta\nu(F)|.
+\]
+Thus terminal and empty mismatch regions require \(O(C+E_F)\) fixed-coordinate slices.
+The strip removed by each application of \`strip1\` or \`strip2\` is also one fixed-coordinate
+slice, and is summed separately.
+
+The rectangle-difference strips at every mismatch cost \(O(E_F)\), so their aggregate
+cost is (4.3). The sum of fallback-axis costs is
+\(O(N^{1/6}\sqrt P\log P)\) by the existing fallback-work theorem. The total terminal/empty
+short-side cost is \(O((C+1)P\log P+ \sum_F E_F)\). Each fixed-coordinate product-band
+slice is a union of at most two integer intervals and is summed by the exact
+quadratic-moment / Faulhaber formula. Hence the **all-leaf mismatch subfrontier**, conditional
+on the split-drift and spine-transfer lemmas, has cost
 \[
 \boxed{
-T_{\rm fallback\ mismatch}
-=O(N^{4/15}\operatorname{polylog}N)
+T_{\rm leaf\ mismatch}
+=O(N^{4/15}\operatorname{polylog}N).
 }
 \tag{4.4}
 \]
-for a fixed-degree or polylog-degree piecewise-polynomial product weight.
+This includes fallback, terminal, and empty leaves; the strip removal accounting is
+separate and has only a constant number of slices per mismatch.
 
 ## 5. Exact remaining obligations
 
