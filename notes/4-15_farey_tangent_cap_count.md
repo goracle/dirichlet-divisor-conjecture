@@ -423,46 +423,59 @@ four mismatch-frontier hypotheses above.
 
 #### A uniform \(O(1)\) tangent-intercept error at certified fallback nodes
 
-The root-specific \(D^3\le n/256\) estimate in §4 is stronger than necessary for the
-frontier. At a certified fallback endpoint we only know \(D\le0.62\,n^{1/3}\), but this
-still gives a uniform constant error after orienting the chart along the smaller product.
-
-Write \(m=\min(p,q)\), and exchange the two product coordinates if necessary so that
-\(p=m\le q\). Then
+The root-specific \(D^3\le n/256\) estimate in §4 is stronger than necessary. Assume
+only
 \[
-K+2p=D+p-q\le D,
-\qquad
-t_*=(K+2p)\sqrt{\frac nD}\le\sqrt{Dn}.
+D\le0.62\,n^{1/3},
 \]
-The discriminant at \(t_*\) is exactly \(n/D\). For \(|t-t_*|\le1\),
+as supplied at a certified fallback endpoint by the existing spine-survival theorem. Put
 \[
-t^2-4pn
-\ge \frac nD-2\sqrt{Dn}-1
-=\frac nD\left(1-2\frac{D^{3/2}}{\sqrt n}-\frac Dn\right).
+a=K+2p,\qquad A=\sqrt{n/D},\qquad t_*=aA,\qquad
+f(t)=t+\frac{Kt-\sqrt{t^2-4pn}}{2p}.
 \]
-If \(D\le0.62\,n^{1/3}\) and \(n\) is sufficiently large, the final factor is at least
-\(1/50\). Consequently the second derivative
+The Farey discriminant identity gives \(a^2=4pD+1\), hence
+\(t_*^2-4pn=A^2\) and \(f(t_*)=2\sqrt{Dn}\). For any \(t\) with
+\(B=\sqrt{t^2-4pn}\) real, direct rationalization gives the exact identity
 \[
-\frac{d^2}{dt^2}
-\left(t+\frac{Kt-\sqrt{t^2-4pn}}{2p}\right)
-=\frac{2n}{(t^2-4pn)^{3/2}}
-\]
-is at most \(2\cdot50^{3/2}D^{3/2}/\sqrt n\) on this interval.
-The first derivative vanishes at \(t_*\), so Taylor's theorem gives
-\[
-t+\frac{Kt-\sqrt{t^2-4pn}}{2p}
-\le 2\sqrt{Dn}+50^{3/2}\frac{D^{3/2}}{\sqrt n}
-<2\sqrt{Dn}+200.
+f(t)-f(t_*)
+=(t-t_*)^2\left(
+\frac{a(2t_*+t-t_*)}{2p(A+B)^2}
+-\frac1{2p(A+B)}
+\right).
 \tag{5.7}
 \]
-Thus, whenever the branch split uses the smaller-product orientation and its two adjacent
-square-root boundary values are real, the integer branch-polygon intercept is bounded by
-\(2\sqrt{Dn}+200\). The same argument with \(p,q\) exchanged handles the other orientation.
+In particular, if \(|t-t_*|\le1\), then
+\[
+f(t)-2\sqrt{Dn}
+\le\frac{a(2t_*+1)}{2pA^2}
+=\frac{4D^{3/2}}{\sqrt n}
+ +\frac{\sqrt{D/n}}p
+ +\frac{aD}{2pn}.
+\tag{5.8}
+\]
+Here \(p\ge1\), \(a=K+2p\le2D\), and
+\[
+\frac{D^{3/2}}{\sqrt n}\le0.62^{3/2}<0.489.
+\]
+The last two terms in (5.8) tend to zero uniformly under \(D\le0.62n^{1/3}\).
+Thus, for all sufficiently large \(n\),
+\[
+f(t)\le2\sqrt{Dn}+2
+\qquad(|t-t_*|\le1).
+\tag{5.9}
+\]
+The actual branch polygon uses the two adjacent integer arguments
+\(t_0=\lfloor t_*\rfloor\) and \(t_0+1\). Provided their two discriminants are
+nonnegative, the corresponding floor-linear-square-root values are no larger than
+\(f(t_0)\) and \(f(t_0+1)\), respectively. Therefore its tangent-normal intercept obeys
+\[
+C_F(n)\le2\sqrt{Dn}+2.
+\tag{5.10}
+\]
 
-This removes the root-only scale restriction from the tangent-cap count. The explicit
-remaining Lean obligation is to connect the actual branch constructor (including its
-discriminant/nonnegativity certificate) to this smaller-product-oriented split formula.
-The estimate does not assert that every arbitrary node has such a certificate.
+The only additional formal bridge is the branch-to-discriminant certificate showing
+that these two adjacent square-root boundaries are real in the relevant branch case.
+No smaller-product orientation or root-only size estimate is needed for (5.10).
 
 **Important:** (5.6) does not yet prove that the *entire* one-sided branch/leaf mismatch is
 contained in these caps. It budgets the caps once that geometric containment is established.
