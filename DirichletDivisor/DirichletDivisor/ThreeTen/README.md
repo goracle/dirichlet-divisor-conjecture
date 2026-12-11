@@ -13,6 +13,8 @@ inputs not in Mathlib (Lenstra–Pomerance factoring, DLMF-type bounds) are hypo
 | `BalancedExponents.lean` | fifth exponent: balanced dual region `N^β M^γ`. With Li's `N^{1/22}M^{17/22}` the optimum is `9/28`; `3/10` iff `β + (2/5)γ ≤ 3/10`; needed saving over Li `δ ≥ 3/55`; free degree-`d` blocks force `(d+3)/(4d+6)` (so `d ≥ 6`); full-key tables force `6/19` (cost-model statements, not lower bounds against arbitrary algorithms) | green |
 | `BalancedPlan.lean` | the balanced evaluator's cost field **derived**: `planCostReal` (cost of `BlockPlan.blockIndex`), `costBound_planCostReal` proves `CostBound (eBal (1/14) (4/7) λ)` from the proved call count + `FastBlocks` only; `balancedEvaluatorOfPlan` builds an `Arch.BalancedEvaluator` with that cost (only `accuracy` still data); `threeTen_of_plan` | unbuilt |
 | `CorrectionPlan.lean` | `CorrPlan`: correction evaluator as a counted call set (one call per window integer). `output` and `cost` are sums over the same `window`; `cost_le : cost N ≤ N^λ(3 fc N)` **proved** from `card_window_le`; `toEvaluator` fills `Arch.CorrectionEvaluator`; `hCorr` discharges the ledger field from per-value accuracy only | unbuilt |
+| `CostPlan.lean` | the counted-cost pattern in general: `costBound_of_le`, `costBound_mul` (product rule), and `CountedPlan ι a` — an algorithm as an explicit `Finset` of calls whose `output` and `cost` are sums over the same set; `cost_bound : CostBound a cost` is a **theorem** from the call count (`hcount`) and the per-call envelope (`hper`) | unbuilt |
+| `SSidePlan.lean` | `SPlan`: the S side as three `CountedPlan`s — bulk `(n,b,j)` at `eHigh`, endpoint `(n,k)` at `eEnd`, elementary `n` at `0`; `toEvaluator` fills `Arch.SEvaluator` with all three cost bounds proved. Open: the concrete cone call sets with their card bounds, and `assembles` (WP-B3…B6) | unbuilt |
 | `LowForestPlan.lean` | `Sladkey.runLowNodes` counts the nodes `weightedRunLow` visits (same recursion); `lowNodeCount` over the real root list; `costBound_mul` (product rule); `costBound_lowCostReal`; `lowEvaluatorOfPlan` fills `Arch.LowForestEvaluator` over `R.toSplit`. Open input: `CostBound (eLow λ y)` for the node count (→ `LowSide.lowSide_charge_at_balance`) | unbuilt |
 | `Arch.lean` | evaluator-aware lens split: `cMid` is derived from low and balanced evaluator outputs; combined accuracy proves the replacement `hMid`; each evaluator carries its own `CostBound`; parameterized maximum-exponent cost theorem; explicit Li `9/28` and research `3/10` configurations | green |
 | `LensRuns.lean` | I1 finite-sum decomposition is now derived from `genHalf_decomp_upTo`, `cumSum_eq_half_add_half_sub_square`, and the exact hyperbola split; `LensRoots` fixes the mirrored top-loop root list and direct root piece. The only open field is the per-root equality `weightedRun = nodeWeightSum`, i.e. the Sladkey survival certificate | green |
@@ -130,9 +132,17 @@ hypothesis (e.g. degree-6 block evaluation in `N^{o(1)}`).
 its `cost` is the plan cost of an explicit `Finset` of calls, its `CostBound` is a
 theorem, and the only assumption is the named `FastBlocks` primitive. `CorrectionPlan.lean` does the same for the **correction** evaluator (call set = the
 window, per-call envelope = factoring, classical). `LowForestPlan.lean` does the same for the **low forest** (cost = visited nodes of
-`weightedRunLow` × per-node cost; the node-count bound is the named open input). Only
-the S-side (bulk/endpoint/elementary) evaluators still carry free `cost`/`CostBound`
-fields.
+`weightedRunLow` × per-node cost; the node-count bound is the named open input). `CostPlan.lean` abstracts the pattern (`CountedPlan`) and `SSidePlan.lean` applies it to
+the three S-side pieces. So **all four `Arch.lean` evaluators now derive their cost
+bounds from call counts**; what an instantiation still owes is, for each piece, a
+concrete call set with a proved cardinality bound plus a named per-call primitive:
+
+| evaluator | call set | per-call primitive |
+|---|---|---|
+| balanced | `BlockPlan.blockIndex` (card proved) | `FastBlocks` — **open research** |
+| correction | `window` (card proved) | factoring, `N^{o(1)}` — classical |
+| low forest | `weightedRunLow`'s own nodes | polylog per node; count → `LowSide` |
+| S side | cone blocks / endpoint rows / elementary | polylog per row; counts open (WP-B3…B6) |
 
 
 ## Next steps

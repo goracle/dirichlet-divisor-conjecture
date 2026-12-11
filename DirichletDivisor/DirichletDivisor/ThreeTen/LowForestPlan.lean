@@ -1,4 +1,5 @@
 import DirichletDivisor.ThreeTen.Arch
+import DirichletDivisor.ThreeTen.CostPlan
 import DirichletDivisor.ThreeTen.LensRuns
 
 set_option linter.style.whitespace false
@@ -21,7 +22,7 @@ Third instance of the counted-cost pattern (`BlockPlan`/`BalancedPlan` for the b
   - `hcount` : `CostBound (eLow λ y)` for the node count — the **combinatorial** content
     (intended discharge: `LowSide.lowSide_charge_at_balance`, `4 N^{3/10}(1 + log N/2)`);
   - `hper` : `CostBound 0 perNode` — polylog arithmetic per node.
-* `costBound_mul` is the general product rule for `CostBound` used to combine them.
+* the product rule `CostPlan.costBound_mul` combines them.
 * `lowEvaluatorOfPlan` builds the `Arch.LowForestEvaluator` over `R.toSplit`, so its `output` is
   the actual pruned-forest value `R.lowValue` (`exact` holds by definition) and its cost is the
   counted cost.
@@ -56,23 +57,6 @@ end Sladkey
 namespace ThreeTen
 
 open Sladkey
-
-/-- **Product rule for `CostBound`.** -/
-theorem costBound_mul {a b : ℝ} {f g : ℝ → ℝ} (hf : CostBound a f) (hg : CostBound b g)
-    (hf0 : ∀ N : ℝ, 2 ≤ N → 0 ≤ f N) (hg0 : ∀ N : ℝ, 2 ≤ N → 0 ≤ g N) :
-    CostBound (a + b) (fun N => f N * g N) := by
-  obtain ⟨C1, k1, hC1, h1⟩ := hf
-  obtain ⟨C2, k2, hC2, h2⟩ := hg
-  refine ⟨C1 * C2, k1 + k2, mul_nonneg hC1 hC2, fun N hN => ?_⟩
-  have hNpos : (0 : ℝ) < N := by linarith
-  have e1 := h1 N hN
-  have e2 := h2 N hN
-  have hr1 : (0 : ℝ) ≤ C1 * N ^ a * Real.log N ^ k1 := le_trans (hf0 N hN) e1
-  calc f N * g N ≤ (C1 * N ^ a * Real.log N ^ k1) * (C2 * N ^ b * Real.log N ^ k2) :=
-        mul_le_mul e1 e2 (hg0 N hN) hr1
-    _ = C1 * C2 * N ^ (a + b) * Real.log N ^ (k1 + k2) := by
-        rw [Real.rpow_add hNpos, pow_add]
-        ring
 
 variable {Lg : ThreeTenBaseLedger}
 

@@ -339,9 +339,11 @@ import DirichletDivisor.ThreeTen.Arch
 import DirichletDivisor.ThreeTen.LensRuns
 import DirichletDivisor.ThreeTen.BlockPlan
 import DirichletDivisor.ThreeTen.OscRegroup
+import DirichletDivisor.ThreeTen.CostPlan
 import DirichletDivisor.ThreeTen.BalancedPlan
 import DirichletDivisor.ThreeTen.CorrectionPlan
 import DirichletDivisor.ThreeTen.LowForestPlan
+import DirichletDivisor.ThreeTen.SSidePlan
 import DirichletDivisor.ThreeTen.Cone
 import DirichletDivisor.ThreeTen.SmoothDefect
 import DirichletDivisor.ThreeTen.Costs
