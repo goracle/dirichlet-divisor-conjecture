@@ -197,31 +197,31 @@ For every root \(1\le a\le P\), \(D=4a+2\le22N^{1/5}\). Therefore the number of
 \[
 1+\frac{2\sqrt D\,\Delta}{\sqrt{n_1}+\sqrt{n_0}}=O(1).
 \]
-For each such layer, (2.5) gives
+For the exact cap, (2.5) gives
 \[
 O\!\left(1+\frac{N^{1/5}}{\sqrt a}\right)
 \]
-possible \(k\)'s. Summing over the low roots,
+possible \(k\)'s per layer. For the branch polygon we allow the fixed intercept error
+\(\kappa=1\). Formula (2.7), with \(D=4a+2\), then gives
+\[
+O\!\left(1+\frac{N^{1/5}}{\sqrt a}
+              +\frac{N^{1/4}}{a^{3/4}}\right)
+\]
+possible \(k\)'s per layer. The number of layers is \(O(1)\), so
 \[
 \begin{aligned}
-\sum_{a\le P}\#\mathcal C_{F_a}(n_0,n_1)
-&\ll \sum_{a\le P}\left(1+\frac{N^{1/5}}{\sqrt a}\right)\\
-&\ll P+N^{1/5}\sqrt P\\
+\sum_{a\le P}\#\mathcal C_{F_a,1}(n_0,n_1)
+&\ll \sum_{a\le P}
+ \left(1+\frac{N^{1/5}}{\sqrt a}
+          +\frac{N^{1/4}}{a^{3/4}}\right)\\
+&\ll P+N^{1/5}\sqrt P+N^{1/4}P^{1/4}\\
 &=\boxed{O(N^{3/10})}.
 \end{aligned}
 \tag{3.2}
 \]
 This is not the generic \(O(\Delta)\) correction-window count. It is a much smaller
-enumeration bound for the part of the window lying in one tangent cap per low root.
-
-The fixed-intercept error in the branch polygon does not change the exponent. If the
-intercept exceeds \(2\sqrt{Dn_1}\) by an absolute \(\kappa\), (2.7) contributes the extra
-root sum
-\[
-N^{1/4}\sum_{a\le P}a^{-3/4}
-=O(N^{1/4}P^{1/4})
-=O(N^{3/10}).
-\]
+enumeration bound for the part of the window lying in one slightly enlarged tangent cap
+per low root.
 
 ## 4. Why this cap is the branch-polygon correction
 
@@ -330,10 +330,13 @@ A useful sufficient frontier estimate for the enlarged-cap cost is obtained by s
 +\frac{N^{1/4}}{D^{3/4}}
 +\frac{\sqrt D\,\Delta}{\sqrt N}
 +\frac{\Delta^{3/2}}{\sqrt N}
++\frac{\Delta}{N^{1/4}D^{1/4}}
 \tag{5.1}
 \]
-over mismatch Farey nodes. At \(\Delta=N^{2/5}\), proving the corresponding five sums
-are \(O(N^{3/10+o(1)})\) would give the desired correction budget. The root-family
+over mismatch Farey nodes. The final term is the cross-term between the layer count and
+the fixed-intercept rounding contribution in (2.7); it should not be dropped. At
+\(\Delta=N^{2/5}\), proving that the six sums are
+\(O(N^{3/10+o(1)})\) would give the desired correction budget. The root-family
 calculation (3.2) verifies this budget at the initial frontier.
 
 ## 6. Lean implementation target
