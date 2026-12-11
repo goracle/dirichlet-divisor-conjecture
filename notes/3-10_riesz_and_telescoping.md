@@ -145,3 +145,23 @@ two levers already quantified in `BalancedExponents.lean`: a faster balanced eva
 **And it is blind to the hard direction anyway** (§4): a weight that is a function of `N − k`
 depends only on the product `m = nk`, so it is constant along the near-diagonal direction at
 fixed product — exactly where the balanced difficulty lives.
+
+
+## 7. Hoying square-root audit and the two-scale correction target
+
+The exact Hoying \(O(\sqrt N)\) formula was compared with the weighted Sladkey recursion for the local correction. The square-root formula is a useful exact row decomposition, but on a strip of width \(L<\sqrt N\) it still has \(L\) nonempty small-factor rows. On the partial Riesz prefix \(a\le A<\sqrt N\), the quotients \(\lfloor N/a\rfloor\) are strictly decreasing, so ordinary quotient-block grouping gives no compression.
+
+The exact Poisson-periodized row correction contains
+\[
+\frac{m_2}{2a}+\frac{a}{2\pi^2}\sum_{h\ge1}
+\frac{\cos(2\pi hN/a)}{h^2}(1-\widehat\psi(h/a)),
+\]
+equivalently the sharp Bernoulli term minus its smoothed version. This exposes the reciprocal-Bernoulli prefix as the arithmetic core that any sublinear correction evaluator must compress.
+
+There is a useful refinement of the correction exponent budget using the conditional two-scale high-cone construction in **4-15_positive_quadrant_riesz_cone_audit.md** §51. Its high-cone cost is \(N^{1/35}M^{5/7}\), \(M=N/H^2\). If a correction algorithm costs \(N^{ch+o(1)}\) at \(H=N^h\), reaching \(3/10\) requires
+\[
+h\ge 31/100,\qquad c\le 30/31.
+\]
+Thus the next concrete target is a \(H^{30/31+o(1)}\)-time evaluator at \(H=N^{31/100}\), conditional on the §51 cone, table, endpoint and precision obligations. This is less demanding than the older \(17/19\) target, but the Hoying row formula alone does not meet it.
+
+Full derivation and sign conventions: [3-10_correction_hoying_audit.md](3-10_correction_hoying_audit.md). The higher-order-spline head obstruction is recorded separately in **4-15_positive_quadrant_riesz_cone_audit.md** §60.
