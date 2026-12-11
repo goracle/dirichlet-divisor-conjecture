@@ -491,6 +491,90 @@ contained in these caps. It budgets the caps once that geometric containment is 
 The child-region overlap and rectangle-difference pieces still need their terminal-slice
 or cap representation.
 
+### 5.3 Sum a whole tangent layer by moments (do not enumerate its points)
+
+The cardinality estimate above is deliberately conservative. For the actual correction
+weight, every fixed-\(\ell\) layer can be summed in one polynomial-moment call.
+
+Recall
+\[
+x=Bk+r\ell,\qquad y=-Ak+s\ell,\qquad
+4Dxy=\ell^2-(2Dk-C\ell)^2.
+\]
+For fixed integer \(\ell\), \(xy\) is a quadratic polynomial in \(k\). The condition
+\(n_0<xy\le n_1\) is therefore a central open interval in \(k\), with at most one
+additional central interval removed when \(\ell>2\sqrt{Dn_1}\). Its solution is a union of
+at most two integer intervals. Positivity \(x,y\ge1\), a rectangle clip, and every
+half-space defining a branch/child polygon become linear inequalities in \(k\), so they
+only shorten those intervals; they cannot split an interval further.
+
+If \(P(z)\) has degree \(d\), then \(P(xy)\) on a fixed layer is a polynomial in \(k\) of
+degree at most \(2d\). On every admissible interval \([L,U]\),
+\[
+\sum_{k=L}^{U}P(x(k)y(k))
+=\sum_{j=0}^{2d}\gamma_j
+ \left(S_j(U)-S_j(L-1)\right),
+\qquad S_j(X)=\sum_{1\le k\le X}k^j,
+\tag{5.11}
+\]
+after expanding \(P(x(k)y(k))=\sum_{j\le2d}\gamma_jk^j\). Thus a fixed-\(\ell\) layer
+costs \(\operatorname{poly}(d)\) rational operations, independent of the number of
+lattice points on it. A spline with a fixed number of polynomial pieces is handled by
+splitting the product band at its fixed number of knots; this only multiplies the number
+of intervals by a constant.
+
+Now assume the mismatch nodes satisfy the first three hypotheses of §5.2, with the
+mismatch set partitioned into at most two prefix-antichains (one for each endpoint tree).
+The spine injection gives
+\[
+|\mathcal M|\ll P\log(2P).
+\]
+Each enlarged cap has at most
+\[
+O\!\left(1+\frac{\sqrt D\,\Delta}{\sqrt N}\right)
+\]
+integer \(\ell\)-layers, because its intercept excess is \(O(1)\) and
+\(n_0,n_1\asymp N\). Using \(D\le0.62N^{1/3}\),
+\[
+\begin{aligned}
+\sum_{F\in\mathcal M}\#\{\text{\(\ell\)-layers at \(F\)}\}
+&\ll P\log(2P)
+ +\frac{\Delta N^{1/6}}{\sqrt N}P\log(2P)\\
+&\ll N^{1/5}\log N+
+ N^{-1/10}N^{1/6}N^{1/5}\log N\\
+&=\boxed{O(N^{4/15}\log N)}.
+\end{aligned}
+\tag{5.12}
+\]
+Consequently, **provided the entire one-sided mismatch at each node is contained in a
+fixed number of these enlarged tangent caps or terminal-width slices**, its polynomial
+product-weight contribution can be evaluated in
+\[
+\boxed{O(N^{4/15}\operatorname{polylog}N)}
+\tag{5.13}
+\]
+arithmetic operations. Terminal-width slices can be handled by the same fixed-coordinate
+quadratic-moment argument from the three-direction note.
+
+This is a stronger algorithmic statement than enumerating all cap points: the \(N^{3/10}\)
+bound in (5.6) controls cardinality and therefore approximation error, while exact
+polynomial moment evaluation only pays for the number of tangent layers, giving \(N^{4/15}\)
+up to logarithms.
+
+The unresolved geometric lemma is now very specific:
+
+> For a one-sided branch/leaf mismatch, prove that the difference of the two source regions
+> is a disjoint union of \(O(1)\) enlarged tangent caps and \(O(\delta_F)\) fixed-coordinate
+> slices, with \(\delta_F\) bounded by the paired boundary displacement. The cap part is
+> charged by (5.12); the slice part must have aggregate projection count at most
+> \(N^{4/15+o(1)}\).
+
+The exact paired-node identity in NodeRegion.lean already reduces the mismatch to a product
+band in the common chart plus the symmetric differences of the two chart rectangles. What
+remains is to show that the common-chart band is covered by the branch cap(s) and that the
+rectangle symmetric differences have the stated slice displacement. No claim of a complete
+\(4/15\) correction theorem is made until those two containments are proved.
+
 ## 6. Lean implementation target
 
 The clean formalization unit is a new file such as
