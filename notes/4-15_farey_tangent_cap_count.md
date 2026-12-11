@@ -1,0 +1,352 @@
+# Exact Farey tangent-cap counting for the paired correction
+
+## 0. The new target
+
+The three-direction slice note gives an exact one-dimensional description of a clipped
+mismatch piece, but the slice projection can still be long. There is a better coordinate
+system for the part of a mismatch lying in the branch polygon: use the primitive tangent
+direction of the current Farey cone.
+
+For a Farey pair
+\[
+F=((a_1,b_1),(a_2,b_2)),\qquad a_1b_2-a_2b_1=1,
+\]
+write
+\[
+A=a_1+a_2,\quad B=b_1+b_2,\quad D=AB.
+\]
+Then \(\gcd(A,B)=1\). In global product coordinates \(x,y\), the continuous split point
+of the Sladkey branch is
+\[
+(x_*(n),y_*(n))
+ =\left(B\sqrt{\frac nD},\ A\sqrt{\frac nD}\right),
+\]
+and its tangent line to \(xy=n\) is
+\[
+\boxed{Ax+By=2\sqrt{Dn}.}
+\tag{0.1}
+\]
+Indeed \(Ax_*+By_*=2\sqrt{Dn}\), \(x_*y_*=n\), and the line is the tangent because its
+normal is \((y_*,x_*)\), up to a positive scalar.
+
+The branch polygon is cut out, among other conditions, by upper bounds on \(u+v\). Since
+the affine Farey chart satisfies
+\[
+t+s=(a_1+a_2)x+(b_1+b_2)y=Ax+By,
+\]
+these are precisely bounds on the tangent-normal coordinate \(Ax+By\).
+
+## 1. A unimodular normal form
+
+Choose integers \(r,s\) with
+\[
+Ar+Bs=1,
+\]
+and put
+\[
+v=(B,-A),\qquad w=(r,s).
+\]
+The matrix with columns \(v,w\) has determinant \(Bs+Ar=1\). Thus every lattice point
+\((x,y)\in\mathbb Z^2\) has a unique representation
+\[
+x=Bk+r\ell,\qquad y=-Ak+s\ell,\qquad k,\ell\in\mathbb Z,
+\tag{1.1}
+\]
+and
+\[
+\ell=Ax+By.
+\]
+Set \(C=Bs-Ar\). Since \(Ar+Bs=1\),
+\[
+C^2+4Drs=(Bs-Ar)^2+4ABrs=(Bs+Ar)^2=1.
+\]
+A direct expansion then gives the exact identity
+\[
+\boxed{4Dxy=\ell^2-(2Dk-C\ell)^2.}
+\tag{1.2}
+\]
+This is the key normal form: on each integer tangent-normal layer \(\ell\), the product is
+a concave quadratic in the single integer \(k\), with leading coefficient \(-D\).
+
+No approximation, asymptotic formula, or factoring is involved in (1.2).
+
+## 2. Exact count for a tangent cap
+
+For \(n_0<n_1\), define the positive-lattice tangent cap
+\[
+\mathcal C_F(n_0,n_1)
+=\{(x,y)\in\mathbb Z_{>0}^2:
+       n_0<xy,\quad Ax+By\le 2\sqrt{Dn_1}\}.
+\tag{2.1}
+\]
+The upper tangent inequality already implies \(xy\le n_1\), by (1.2), or by
+\((Ax+By)^2\ge4Dxy\). Also \(xy>n_0\) implies
+\[
+\ell=Ax+By\ge2\sqrt{Dxy}>2\sqrt{Dn_0}.
+\]
+Consequently the integer layer variable lies in
+\[
+2\sqrt{Dn_0}<\ell\le2\sqrt{Dn_1}.
+\tag{2.2}
+\]
+There are at most
+\[
+1+2\sqrt D(\sqrt{n_1}-\sqrt{n_0})
+=1+\frac{2\sqrt D\,(n_1-n_0)}{\sqrt{n_1}+\sqrt{n_0}}
+\tag{2.3}
+\]
+such layers.
+
+For a fixed \(\ell\), (1.2) says that \(xy>n_0\) exactly when
+\[
+|2Dk-C\ell|<\sqrt{\ell^2-4Dn_0}.
+\tag{2.4}
+\]
+The admissible \(k\)'s lie in an interval of length
+\(\sqrt{\ell^2-4Dn_0}/D\). Since
+\[
+\ell\le2\sqrt{Dn_1},
+\qquad
+\ell^2-4Dn_0\le4D(n_1-n_0),
+\]
+there are at most
+\[
+1+2\sqrt{\frac{n_1-n_0}{D}}
+\tag{2.5}
+\]
+integers \(k\) on that layer.
+
+Combining (2.3) and (2.5) proves the unconditional bound
+\[
+\boxed{
+\#\mathcal C_F(n_0,n_1)
+\le
+\left(1+\frac{2\sqrt D\,\Delta}{\sqrt{n_1}+\sqrt{n_0}}\right)
+\left(1+2\sqrt{\frac{\Delta}{D}}\right),
+\quad \Delta=n_1-n_0.
+}
+\tag{2.6}
+\]
+The proof is an exact enumeration algorithm: loop over the \(\ell\)-layers in (2.2), then
+over the \(k\)-interval in (2.4). Each enumerated pair has its product computed from (1.2).
+
+### Slightly enlarged tangent caps
+
+The actual branch-polygon cut is an integer intercept, so it is useful to allow
+\[
+Ax+By\le2\sqrt{Dn_1}+\kappa,\qquad \kappa\ge0.
+\]
+Then the number of \(\ell\)-layers is at most
+\[
+2+\kappa+\frac{2\sqrt D\,\Delta}{\sqrt{n_1}+\sqrt{n_0}},
+\]
+and on each layer
+\[
+\frac{\sqrt{\ell^2-4Dn_0}}{D}
+\le
+2\sqrt{\frac{\Delta}{D}}
++\frac{2\sqrt{\kappa}\,n_1^{1/4}}{D^{3/4}}
++\frac{\kappa}{D}.
+\]
+Thus the same estimate holds with the second factor enlarged by
+\[
+1+2\sqrt{\frac{\Delta}{D}}
++\frac{2\sqrt{\kappa}\,n_1^{1/4}}{D^{3/4}}
++\frac{\kappa}{D}.
+\tag{2.7}
+\]
+This absorbs a fixed rounding error in the tangent intercept.
+
+## 3. The root-family calculation gives exactly \(N^{3/10}\)
+
+For the root family
+\[
+F_a=((a+1,1),(a,1)),
+\]
+we have
+\[
+A=2a+1,\quad B=2,\quad D=4a+2.
+\]
+A particularly convenient Bezout choice is \(r=1,s=-a\). Hence
+\[
+x=2k+\ell,\qquad y=-(2a+1)k-a\ell,
+\]
+and
+\[
+\boxed{
+4(4a+2)xy
+=\ell^2-\bigl(2(4a+2)k+(4a+1)\ell\bigr)^2.
+}
+\tag{3.1}
+\]
+So the cap can be enumerated using only integer square roots and short intervals.
+
+Take
+\[
+H=\lfloor N^{2/5}\rfloor,\quad
+n_0=N-H,\quad n_1=N+H+1,\quad
+P=\left\lceil\frac N{H^2}\right\rceil.
+\]
+For sufficiently large \(N\),
+\[
+\Delta=n_1-n_0=2H+1\le3N^{2/5},\quad
+P\le5N^{1/5},\quad n_0\ge N/2.
+\]
+For every root \(1\le a\le P\), \(D=4a+2\le22N^{1/5}\). Therefore the number of
+\(\ell\)-layers in (2.2) is bounded by an absolute constant:
+\[
+1+\frac{2\sqrt D\,\Delta}{\sqrt{n_1}+\sqrt{n_0}}=O(1).
+\]
+For each such layer, (2.5) gives
+\[
+O\!\left(1+\frac{N^{1/5}}{\sqrt a}\right)
+\]
+possible \(k\)'s. Summing over the low roots,
+\[
+\begin{aligned}
+\sum_{a\le P}\#\mathcal C_{F_a}(n_0,n_1)
+&\ll \sum_{a\le P}\left(1+\frac{N^{1/5}}{\sqrt a}\right)\\
+&\ll P+N^{1/5}\sqrt P\\
+&=\boxed{O(N^{3/10})}.
+\end{aligned}
+\tag{3.2}
+\]
+This is not the generic \(O(\Delta)\) correction-window count. It is a much smaller
+enumeration bound for the part of the window lying in one tangent cap per low root.
+
+The fixed-intercept error in the branch polygon does not change the exponent. If the
+intercept exceeds \(2\sqrt{Dn_1}\) by an absolute \(\kappa\), (2.7) contributes the extra
+root sum
+\[
+N^{1/4}\sum_{a\le P}a^{-3/4}
+=O(N^{1/4}P^{1/4})
+=O(N^{3/10}).
+\]
+
+## 4. Why this cap is the branch-polygon correction
+
+In node-local coordinates, \(t=u+c_1\), \(s=v+c_2\), and
+\[
+t+s=Ax+By.
+\]
+The two components of branchPoly in Paired/GeneralWeightPartition.lean satisfy,
+respectively,
+\[
+u+v\le u_4+v_4,
+\qquad
+u+v\le u_4+1+v_5.
+\]
+Thus their points satisfy
+\[
+Ax+By\le C_F(n):=
+c_1+c_2+\max(u_4+v_4,\ u_4+1+v_5).
+\tag{4.1}
+\]
+The existing branch theorem also supplies hPolyLeft and hPolyRight: every point in
+these two polygon pieces is already below the product cutoff \(xy\le n\).
+
+For a correction supported in \(n_0<xy\le n_1\), the part of the \(n_1\)-branch polygon
+that survives after subtraction of the \(n_0\)-region is therefore contained in
+\[
+\{x,y>0:n_0<xy,\quad Ax+By\le C_F(n_1)\}.
+\tag{4.2}
+\]
+If one proves the fixed-intercept estimate
+\[
+C_F(n_1)\le2\sqrt{Dn_1}+O(1),
+\tag{4.3}
+\]
+then (2.7) applies directly. This turns that entire clipped polygon contribution into
+an explicit finite list of at most \(O(N^{3/10})\) product pairs over the low root family.
+Any weight depending only on \(xy\), including the compact spline defect \(E(N-xy)\),
+can be evaluated on those pairs without factoring the products.
+
+### Root split: a concrete proof of (4.3)
+
+For a general Farey pair write \(p=a_1b_1\), \(q=a_2b_2\), \(K=a_1b_2+a_2b_1\).
+The exact split formula is
+\[
+t_*=(K+2p)\sqrt{n/D},\qquad
+t_*^2-4pn=n/D.
+\]
+The lower product-boundary root in the \(s\)-coordinate is
+\[
+s_-(t)=\frac{Kt-\sqrt{t^2-4pn}}{2p}.
+\]
+At \(t=t_*\),
+\[
+t_*+s_-(t_*)=2\sqrt{Dn},\qquad
+\frac{d}{dt}\bigl(t+s_-(t)\bigr)\bigg|_{t=t_*}=0,
+\]
+and direct differentiation gives
+\[
+\frac{d^2}{dt^2}\bigl(t+s_-(t)\bigr)
+=\frac{2n}{(t^2-4pn)^{3/2}}.
+\tag{4.4}
+\]
+The actual integer split uses \(t_0=\lfloor t_*\rfloor\) and the adjacent value
+\(t_0+1\). If \(D^3\le n/256\), then throughout
+\([t_*-1,t_*+1]\) the discriminant remains at least \(n/(2D)\); hence (4.4) is at
+most \(2^{5/2}D^{3/2}/\sqrt n\). Taylor's theorem, together with
+\(|t-t_*|\le1\), gives
+\[
+t+s_-(t)\le2\sqrt{Dn}+2^{3/2}\frac{D^{3/2}}{\sqrt n}
+<2\sqrt{Dn}+1.
+\]
+Taking floors in the two Vfloor values can only lower the intercept. Thus
+\[
+C_F(n)\le\lfloor2\sqrt{Dn}\rfloor+1
+\]
+under this size condition.
+
+For \(F_a\) with \(a\le P\), \(D=4a+2=O(N^{1/5})\), so \(D^3\le n/256\) for
+all sufficiently large \(N\). This supplies (4.3) for the low-root branch polygons.
+The finite range below that absolute threshold can be absorbed into the implied constant.
+
+## 5. What this closes, and what remains
+
+**Closed unconditionally:** the unimodular normal form (1.2) and the cap count (2.6).
+For the root family, one cap per root costs \(O(N^{3/10})\) in total. The root-specific
+tangent-intercept estimate (4.3) follows from the exact u4Raw/Vfloor formulas once
+the stated discriminant-size condition is established.
+
+**Not yet closed:** the correction on a paired recursive state is not automatically
+contained in its one branch polygon. The exact nodeWeightSum_branch partition also has
+two child regions; common-branch pairs recurse into those children, while one-sided
+branch/leaf mismatches require clipping the child pieces against the leaf-side rectangle.
+The tangent-cap evaluator handles the branch-polygon part of that mismatch. The remaining
+tasks are:
+
+1. prove that the child/leaf overlap and the rectangle symmetric-difference strips are
+   either terminal-width slices or a bounded number of tangent caps of the same form;
+2. bound the total cap budget over the actual mismatch frontier, not merely one cap per root;
+3. keep the same product pairs from being charged twice when a point lies on a shared
+   polygon/child boundary (the existing disjoint branchPoly + child partition gives the
+   required half-open convention).
+
+A useful sufficient frontier estimate for the enlarged-cap cost is obtained by summing
+\[
+1+\frac{\Delta^{1/2}}{\sqrt D}
++\frac{N^{1/4}}{D^{3/4}}
++\frac{\sqrt D\,\Delta}{\sqrt N}
++\frac{\Delta^{3/2}}{\sqrt N}
+\tag{5.1}
+\]
+over mismatch Farey nodes. At \(\Delta=N^{2/5}\), proving the corresponding five sums
+are \(O(N^{3/10+o(1)})\) would give the desired correction budget. The root-family
+calculation (3.2) verifies this budget at the initial frontier.
+
+## 6. Lean implementation target
+
+The clean formalization unit is a new file such as
+Paired/TangentCap.lean, imported after FareyChart.lean:
+
+1. prove Nat.Coprime A B from the Farey determinant;
+2. define a Bezout pair r,s and the unimodular map
+   \((k,\ell)\mapsto(Bk+r\ell,-Ak+s\ell)\);
+3. prove (1.2) with ring after the Bezout identity;
+4. prove the finite Finset layer and k-interval cardinality bounds;
+5. add the root specialization A=2a+1,B=2,D=4a+2.
+
+This module can be built independently of the Sladkey recursion. The later bridge theorem
+should state (4.2) as a subset of the cap; it should not modify nodeWeightSum_branch.
