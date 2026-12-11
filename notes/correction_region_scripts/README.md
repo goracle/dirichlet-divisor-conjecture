@@ -50,3 +50,6 @@ build with `gcc -O3 -march=native -o band band.c -lm`:
 - `common.c` — §9. The one-common-tree route: sums the Theorem 3.2 mediant-slice bound and
   `sqrt(D)` over the retained forest. `NOEXACT=1 ./common 1e16` skips the exact
   occupied-line scan (which is quadratic in the node width).
+- `dfront.c` — §11. The D-frontier common tree with the top loop stopped at P: retained
+  node count, max/sum of the Theorem 3.2 slice bound, terminal and fallback leaf counts.
+- `dband.c` — §11. Band mass (cone / retained / cut) under that same configuration.

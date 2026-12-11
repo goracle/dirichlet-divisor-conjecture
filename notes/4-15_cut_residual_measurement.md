@@ -343,3 +343,121 @@ not the form. Any per-node gain must come from the arithmetic of \((c_1,c_2)\) �
 exactly what §7.6 of the cutoff note asks for when it says an evaluation must "use arithmetic
 structure of \(\mathcal H\)". So §6's reduction to a local problem stands; the suggested
 *method* for it does not, and should not be attempted as stated.
+
+---
+
+## 11. The \(D\)-frontier common tree, audited end to end
+
+The proposal: keep the common tree of §9 but truncate at \(D(F)\le P\) instead of
+\(\min(p,q)\le P\). All three claims hold, and the first two are provable with explicit
+constants. Measured in
+[`correction_region_scripts/dfront.c`](correction_region_scripts/dfront.c), with the top
+loop stopped after \(P\) root steps — which this architecture requires, since the full root
+family is already \(\Theta(N^{1/3})\) and would dominate any \(N^{1/5}\) claim.
+
+| \(N\) | \(P\) | roots | roots cut at once | retained branch nodes | \(P\log P\) | ratio | \(\max L_F\) | avg \(L_F\) | terminal | fallback | cut nodes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| \(10^{10}\) | 100  | 100  | 76    | 80    | 461    | 0.17 | **7** | 5.58 | **0** | **0** | 180   |
+| \(10^{12}\) | 252  | 252  | 190   | 272   | 1 393  | 0.20 | **6** | 5.45 | **0** | **0** | 524   |
+| \(10^{14}\) | 631  | 631  | 474   | 857   | 4 068  | 0.21 | **6** | 5.44 | **0** | **0** | 1 488 |
+| \(10^{16}\) | 1585 | 1585 | 1 190 | 2 590 | 11 679 | 0.22 | **6** | 5.45 | **0** | **0** | 4 175 |
+
+**Claim 1, retained-node count — proved.** Node \(\mapsto\) mediant is injective onto
+coprime pairs (Stern–Brocot; §2 of the correspondence note, verified there), and the
+retained set is exactly \(\{F:D(F)=a_3b_3\le P\}\), so
+\[
+\#\{\text{retained}\}\le\#\{(a,b)\text{ coprime}:ab\le P\}=\tfrac{6}{\pi^2}P\ln P+O(P)
+=O(N^{1/5}\log N).
+\]
+Measured ratio to \(P\log P\) is 0.17–0.22 and flat, so the bound is tight up to the
+constant.
+
+**Claim 2, \(L_F=O(1)\) — proved, with constant 6.** By (2.3) of the drift note
+\(\max(A,B)\le2\sqrt{Dn_1}+2\), and \(\lfloor\sqrt{4Dn_0}\rfloor\ge2\sqrt{Dn_0}-1\), so
+\[
+L_F\le 2\sqrt D(\sqrt{n_1}-\sqrt{n_0})+4
+=\frac{2\sqrt D\,\Delta}{\sqrt{n_1}+\sqrt{n_0}}+4
+\le\frac{\sqrt{N}}{H}\cdot\frac{2H+1}{\sqrt N}+4=6+O(1/H),
+\]
+using \(D\le P=\lceil N/H^2\rceil\) and \(\Delta=2H+1\). No survival bound, no \(N^{1/15}\),
+no curvature estimate beyond the one already in (2.3). Observed \(\max L_F=6\) for
+\(N\ge10^{12}\) and 7 at \(10^{10}\) — the bound is attained. Compare §9's min-frontier,
+where \(\max L_F\) grows as \(\Theta(N^{1/15})\) (20 at \(N=10^{16}\)).
+
+**Claim 3, terminal and fallback work — zero, not merely small.** The review asked for this
+not to be transferred silently from the smaller-product spine theorem. It does not need to
+be: there is **no** terminal or fallback leaf at any scale tested. The reason is structural.
+For the left child, \(D_L=(a_1+a_3)(b_1+b_3)>(a_1+a_2)(b_1+b_2)=D\) since \(a_3>a_1\),
+\(b_3>b_1\), and symmetrically on the right, so \(D\) **strictly increases** down the tree.
+The frontier therefore always fires before a node can degenerate into a fallback, and every
+leaf of the retained tree is a frontier cut. So the retained side's entire cost is
+\(O(P\log P)\) branch nodes \(\times\;O(1)\) slices \(\times\;\operatorname{poly}(d)\):
+\[
+\boxed{T_{\rm retained},\ D\text{-frontier}=O\!\left(N^{1/5}\operatorname{polylog}N\right).}
+\]
+
+**And now the problem.** The same run measures where the band's points actually go
+([`dband.c`](correction_region_scripts/dband.c)):
+
+| \(N\) | band | cone | low (retained) | cut | cut/\(N^{4/15}\) | cut/\(N^{2/5}\) |
+|---|---|---|---|---|---|---|
+| \(10^{10}\) | 241 568    | 81.4 % | **1.241 %** | 17.4 % | 90.6  | 4.20 |
+| \(10^{12}\) | 1 815 983  | 81.0 % | **0.889 %** | 18.1 % | 207.4 | 5.21 |
+| \(10^{14}\) | 13 295 622 | 80.8 % | **0.611 %** | 18.6 % | 456.8 | 6.21 |
+| \(10^{16}\) | 95 445 375 | 80.7 % | **0.421 %** | 18.9 % | 976.5 | 7.18 |
+
+The retained side is cheap because it handles **0.42 % of the band and falling**; 1 190 of
+1 585 roots are cut before a single branch. The residual is \(\Theta(N^{2/5}\operatorname{polylog})\),
+the same exponent as under every other frontier, and 977× over budget at \(N=10^{16}\).
+
+## 12. The invariant that settles the frontier question
+
+Required compression is **\(N^{2/15}\), independent of the frontier.** The residual has
+\(\Theta(N^{2/5+o(1)})\) supported points under every rule measured (§2 min, §4 max and \(D\),
+§11 \(D\) with the top loop stopped), and the budget is \(N^{4/15}\); the quotient is
+\(N^{2/5-4/15}=N^{2/15}\). A frontier only decides how that factor is split between the
+number of cells and the compression demanded of each:
+
+| frontier | cut cells | band points per cell | per-cell budget | compression needed per cell |
+|---|---|---|---|---|
+| \(\min(p,q)\le P\) | \(N^{4/15+o(1)}\) | \(N^{2/15+o(1)}\) | \(\operatorname{polylog}\) | \(N^{2/15}\) |
+| \(D\le P\)         | \(N^{1/5+o(1)}\) | \(N^{1/5+o(1)}\)  | \(N^{1/15+o(1)}\) | \(N^{2/15}\) |
+
+(Measured at \(N=10^{16}\): \(18\,043\,412/4\,175=4\,322\) band points per cut node, against
+a per-node budget of \(N^{4/15}/N^{1/5}=N^{1/15}=11.7\).) So **no frontier choice can change
+the cost**, and the frontier debate — which I have now argued three ways across three
+rounds — is settled: it is about alignment and bookkeeping, not complexity.
+
+What the \(D\)-frontier does buy, and it is worth having:
+
+- **Cardinality alignment.** Cut nodes number \(\Theta(P\log P)\), which is the dual mode
+  count \(N^{1/5}\operatorname{polylog}\) of (8.13). Under the min-frontier the cut cells
+  outnumber the dual modes \(N^{4/15}\) to \(N^{1/5}\), so no term-by-term identity was
+  possible even in principle; now one is. Combined with §2 of the correspondence note
+  (node \(\leftrightarrow\) coprime mediant \(\leftrightarrow\) dual pair \((j,k)=(b_3,a_3)\),
+  \(D=jk\)), the two decompositions are now indexed by the *same* finite set with the *same*
+  cardinality and the *same* cutoff.
+- **Nothing hidden on the retained side**: \(O(1)\) slices per node with an explicit
+  constant, no terminal work, no fallback work, no survival hypothesis, no \(N^{1/15}\).
+  Every unproved thing is now in one place.
+- **A single well-posed target.** Evaluate, for each of \(\Theta(P\log P)\) cut nodes,
+  \[
+  \sum_{(x,y)\in\mathcal P_F,\ n_0<xy\le n_1}c_{s,L}(xy),
+  \qquad
+  \mathcal P_F=\{c_1<a_1x+b_1y\le c_1+w,\ c_2<a_2x+b_2y\le c_2+h\},
+  \]
+  in \(N^{1/15+o(1)}\) time. By §10 the quadratic form is the same \(xy\) in every cell, so
+  the leverage must come from \(\mathcal P_F\) — the Farey basis and the offsets
+  \((c_1,c_2)\) — exactly as §7.6 of the cutoff note demands.
+
+## 13. Two qualifications I accept from the review
+
+- **§9's table sums Theorem 3.2 upper bounds.** It is the cost of the common-tree *plus
+  mediant-slicing* evaluator, not a lower bound against every possible common-tree
+  algorithm. The \(N^{1/3}\) figure should be read as "this evaluator costs \(N^{1/3}\)",
+  which is also how §7.4 of the cutoff note phrases its own version.
+- **§10 kills the form-based proposal, not every per-node transform.** The discriminant
+  argument shows there is no new *quadratic-form* structure; the incomplete translated
+  parallelogram and its offsets still vary between nodes, and that is where a nontrivial
+  method would have to find leverage. §10's closing paragraph says this, and §12's target
+  states it as the object.
