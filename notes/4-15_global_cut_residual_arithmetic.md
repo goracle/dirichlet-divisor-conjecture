@@ -1,5 +1,13 @@
 # Evaluating the global cut residual as one arithmetic object
 
+> **Superseded in part.** §2's criterion is correct in substance but misstated in two ways,
+> both corrected in [the criterion note](4-15_cf_cut_criterion_and_global_evaluator.md):
+> the side test (2.2) is **false** (the exact test is \(a_1x+b_1y\le U_F\), not
+> \(a_3x\le b_3y\)), and the \(T_F+\delta_F\) threshold with its \(O(P\log P)\) boundary
+> layer is replaced by **exact** intrinsic thresholds \(\theta_F^L,\theta_F^R\) computable in
+> \(O(1)\), so there is no \(\delta\) and no layer. The complement identity (3.1), its
+> Corollary 3.1, Prop. 3.2, and §1 are unaffected.
+
 **Verdict: no-go for "global arithmetic evaluation" as a strategy distinct from the one we
 already have — but for a sharp reason that retires a whole family of attempts at once.**
 
@@ -119,15 +127,25 @@ mediant \((a_3,b_3)=(a_1+a_2,b_1+b_2)\), \(D=a_3b_3\), and mediant functional
 Both the side test and the survival test now have closed forms.
 
 **Side.** \(t=a_1x+b_1n/x\) is minimised at \(y/x=a_1/b_1\), an endpoint of the node's Farey
-interval, so \(t\) is monotone on the node and \(u\le u_4\) holds exactly on one side of the
-mediant tangency \(a_3x=b_3y\). Since the node covers slopes between \(a_1/b_1\) and
-\(a_2/b_2\) with the first vector carrying the larger slope,
+interval, so \(t\) is monotone along the hyperbola within the node, and \(u\le u_4\) is the
+condition that the point lies between that endpoint and the mediant tangency. An earlier
+version of this note turned that into
 \[
 \text{left}\iff a_3x\le b_3y,\qquad \text{right}\iff a_3x>b_3y .
-\tag{2.2}
+\tag{2.2, WITHDRAWN}
 \]
-This is precisely the Stern–Brocot comparison for \(y/x\): the descent follows the continued
-fraction of \(y/x\), and the \((a_3,b_3)\) encountered are its semiconvergents.
+
+> **WITHDRAWN.** (2.2) is **false**. \(t\le U_F\) and \(a_3x\le b_3y\) are half-planes with
+> different normals, \((a_1,b_1)\) against \((a_3,-b_3)\), and they disagree on a lens at the
+> mediant tangency: **150 / 227 / 365 / 613** band points at
+> \(N=10^{9},\dots,10^{12}\). The monotonicity argument above is valid for a *fixed* \(m\),
+> but the band contains many \(m\), and the two half-planes cannot coincide. The exact side
+> test is the linear form \(t\le U_F\) in the **original** Farey vectors, with \(U_F\)
+> intrinsic — see [the criterion note](4-15_cf_cut_criterion_and_global_evaluator.md)
+> Prop. 1.1 and §1.3. Consequently the descent is a path in the Stern–Brocot tree but its
+> branching rule is **not** the slope comparison for \(y/x\), and the \((a_3,b_3)\) along the
+> path are not selected as semiconvergents of \(y/x\). Wherever this note calls the criterion
+> "the continued fraction of \(y/x\)", read "a path test in the Stern–Brocot tree".
 
 **Survival.** \(A\) and \(B\) are the two tangent intercepts, and
 
@@ -182,9 +200,20 @@ Three things to read off.
    recursion's verdict on 99.82 %, 99.85 %, 100 %, 99.988 % of points, and **every** exception
    is repaired by \(\delta_F=1\). \(\delta\equiv1\) is much worse, so \(\delta_F=0\) is the
    generic value and the ambiguity is a genuine \(O(1)\) boundary layer, not a fitted constant.
-2. **The boundary layer is within budget.** At most one point per node per side can sit at
-   \(r=T_F+1\), so the layer has \(O(P\log P)=N^{1/5+o(1)}\) points — affordable to handle
-   separately. Measured: 35 points out of 290 052 at \(10^{12}\).
+2. **The boundary-layer claim made here was false — WITHDRAWN.** An earlier version argued
+   that at most one point per node per side can sit at \(r=T_F+1\), hence an
+   \(O(P\log P)\) layer. Both halves are wrong. The line \(r=T_F+1\) carries
+   \(\Theta(1+\sqrt{\Delta/D})\) band points, not \(O(1)\): at \(N=10^{6}\),
+   \(F=((3,1),(2,1))\), the line \(5x+2y=6326\) carries **8**. Aggregated over the retained
+   family the layer is \(N^{3/10+o(1)}\), which would exceed the \(N^{4/15}\) budget by
+   \(N^{1/30}\). The premise is wrong too: there is **no ambiguity to resolve**, because
+   \(\theta_F^L\) and \(\theta_F^R\) are exact integers computable in \(O(1)\) from the
+   Farey pair and \(n_1\) (Prop. 1.1 of
+   [the criterion note](4-15_cf_cut_criterion_and_global_evaluator.md)). The \(\delta_F\)
+   formulation of this section is superseded by that note's Theorem 1.2, which has no
+   \(\delta\) and no layer. The \(\{0,1\}\) range measured above came from recording at
+   top-level roots whose own mediant product already exceeds \(P\); on the retained family the
+   offset is identically \(0\).
 3. **The partition is exact and the leaves are empty.** branch + cut + leaf + stripped equals
    the total at every scale (\(2253+9705+0+20=11978\), etc.), and retained leaves are **0**
    throughout, reconfirming the earlier zero terminal/fallback result on the \(D\)-frontier.

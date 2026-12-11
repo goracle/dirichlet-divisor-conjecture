@@ -135,3 +135,35 @@ counts for shift 0 and shift 1, and the band points per distinct \(x\).
     gcc -O3 -march=native -o gc2 gc2.c -lm && ./gc2 1e9 ; ./gc2 1e10 ; ./gc2 1e11 ; ./gc2 1e12
 
 Run `./gc2 1e11` for the clean case: 0 mismatches on all 102 137 forest band points.
+
+## `cf.c` — intrinsic branch thresholds and the exact path criterion
+
+Companion to `notes/4-15_cf_cut_criterion_and_global_evaluator.md` §§1–2. Walks the retained
+\(D\)-frontier family and, at each node, compares the traversal's `stepCore` values against the
+**intrinsic** quantities computed from the Farey pair and \(n_1\) alone:
+
+    U    = isqrt((K+2p)^2 * n1 / D)
+    V_i  = flms(K*(U+i), (U+i)^2 - 4*p*n1, 2*p)
+    th_L = U + V_0          th_R = (U+1) + V_1
+
+Then classifies every forest band point twice — by the exact recursion, and by the path test
+using no rectangle data after the root — and reports mismatches. Also reports whether the
+mediant comparison `a3*x <= b3*y` agrees with the exact side test `t <= U` (it does not), the
+distribution of `th - floor(2*sqrt(D*n1))`, whether the upper caps can bind, and the predicted
+number of band points on the single line `r = T_F + 1` summed over the family.
+
+    gcc -O3 -march=native -o cf cf.c -lm && ./cf 1e9 ; ./cf 1e10 ; ./cf 1e11 ; ./cf 1e12
+
+## `cf2.c` — the 8-point boundary-layer case, and tangent-cap intervals
+
+Two modes. With a second argument it traces the eight band points on `5x+2y=6326` at
+\(N=10^{6}\), \(F=((3,1),(2,1))\), printing each node on the path with its thresholds and
+verdict:
+
+    gcc -O3 -march=native -o cf2 cf2.c -lm && ./cf2 1e6 case
+
+Without it, it records each retained node's tangent-cap \(x\)-interval on the hyperbola at the
+band midpoint and reports total cap length against the forest \(x\)-range plus the number of
+overlapping cap pairs:
+
+    ./cf2 1e9 ; ./cf2 1e10 ; ./cf2 1e11 ; ./cf2 1e12
