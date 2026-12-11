@@ -21,9 +21,14 @@ When the weight is supported in the threshold band \(n_0<xy\le n_1\), the third 
 vanishes. The remaining rectangle difference is a disjoint union of at most four
 axis-parallel strips by Paired/Rectangle.lean.
 
-For a fixed \(T\) or \(S\), the Farey product is a strictly concave quadratic in the
-other coordinate. Thus its intersection with \(n_0<xy\le n_1\) is a union of at most
-two integer intervals. A polynomial weight \(P(xy)\), with \(\deg P=d\), becomes a
+In node chart coordinates the product is
+\[
+H_F(T,S)=-qT^2+KTS-pS^2.
+\]
+For fixed \(T\) it is strictly concave quadratic in \(S\), and for fixed \(S\) it is
+strictly concave quadratic in \(T\). Thus its intersection with
+\(n_0<H_F(T,S)\le n_1\) is a union of at most two integer intervals on either kind of
+slice. A polynomial weight \(P(xy)\), with \(\deg P=d\), becomes a
 polynomial of degree at most \(2d\) along the slice and is summed exactly by Faulhaber
 moments. Therefore:
 
