@@ -79,3 +79,30 @@ For [4-15_parent_vector_scaled_geometry.md](../4-15_parent_vector_scaled_geometr
   count histogram; also attributes the shell violations to root cells.
 - `pv3.c` — §4. Brute-force check that C_p(t,B) equals the multiplicative
   M_p(t,B) = prod (1_{l^e|B} + 1_{l^e|B-t}), and the w/p ratio range.
+
+## `kb.c` — fixed-\(p\) CRT-root batch geometry
+
+Companion to `notes/4-15_fixed_p_root_batch_geometry.md`. Mirrors
+`Sladkey/Recursion.lean` exactly (`isqrt128`, `flms`, `Vfloor`, `u4Raw`, `poststrip`,
+`C2DEF 10`), walks the \(D\)-frontier, and collects every cut cell with its
+\((p,q,K,r,k,c_1,c_2,w,h,D,\Delta_K)\).
+
+Checks and reports:
+
+- `[1A]` the \(p\)-range, and that each cut cell's \(k\) is the unique class representative in
+  \((T_p,T_p+p]\) with \(T_p=\max(p,\kappa_p)\);
+- `[1B]` the shell bound \(D\le4P\), separating roots from non-roots;
+- `[2]` the four \((u,z,K)\) identities \(K=2r+1\), \(K^2-1=4pq\), \(K^2\equiv1\ (4p)\), \(K\) odd;
+- `[3.1]`/`[3.3]`/`[3.5]`/`[3.6]` whether \(c_1\) is common within a \(p\)-group, the size of
+  \(\Delta_K=Kc_1-2pc_2\) against \(Kc_1\), window nesting, and root collisions;
+- `[4]` the **batch evaluator** — group by \((p,c_1)\), one \(z\)-scan per column over the
+  \(K\)-free band, roots recovered from \(z\equiv Kt\ (2p)\), each root's own window applied —
+  cross-checked against per-cell `Vfloor` enumeration. Requires mismatch 0.
+
+Build and run:
+
+    gcc -O3 -march=native -o kb kb.c -lm
+    ./kb 1e10 ; ./kb 1e11 ; ./kb 1e12
+
+Grouping by \(p\) alone is **incorrect**: `strip1` can shift \(c_1\) within a group and the
+batch then overcounts (112 points at \(N=10^{12}\)). The key must be \((p,c_1)\).

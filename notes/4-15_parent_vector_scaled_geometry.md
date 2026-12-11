@@ -86,14 +86,27 @@ So the nodes with parent product \(p\) are indexed by \(\{k>p:\ p\mid k(k+1)\}\)
 \[
 \kappa_p=\tfrac12\big(\sqrt{1+4pP}-1\big).
 \]
-So the retained/cut split is a single threshold in \(k\), and
+So the retained/cut split is a single threshold in \(k\) — but \(\kappa_p\) alone is not the
+operative threshold, because a positive node also needs \(\lambda=k-p\ge1\), i.e. \(k>p\).
+**Corrected** (see [the root-batch note](4-15_fixed_p_root_batch_geometry.md) §1A), with
+\[
+T_p=\max(p,\ \kappa_p):
+\]
 
 > **Corollary 2.2.** The cut cells with parent product \(p\) are exactly
 > \[
-> \Big\{\,k\in(\kappa_p,\ \kappa_p+p]\ :\ p\mid k(k+1)\,\Big\},
+> \Big\{\,k\in(T_p,\ T_p+p]\ :\ p\mid k(k+1)\,\Big\},
 > \qquad D=\frac{k(k+1)}p,
 > \]
 > one per residue class admitting the CRT shape, i.e. \(2^{\omega(p)}\) of them.
+
+The positivity constraint binds exactly when \(\kappa_p<p\iff pP<p(p+1)\iff p\ge P\), so only
+for \(p\in\{P,P+1\}\). Moreover \(p\le P\) for every non-root cut cell and \(p\le P+1\)
+including roots (root-batch note, Prop. 1.1: \(p\) is inherited from a retained ancestor's
+\(D\), or is the top root's own \(a_1b_1=a_1+1\le P+1\)). This supersedes an earlier claim
+here that \(p\) ranged over \((P/4,4P]\); measured \(p\) ranges are \([2,101]\), \([2,160]\),
+\([2,253]\) at \(N=10^{10},10^{11},10^{12}\) with \(P=100,159,252\), and the corrected window
+statement holds **180/180, 309/309, 524/524**.
 
 ### 2.4 Why each Farey direction carries exactly one cut cell — now proved
 
@@ -103,10 +116,14 @@ k'=b\big(a+(a+c)\big)=b(a+c)+ab=k+p .
 \]
 So descending by left children walks the class \(k\equiv k_0\ (\mathrm{mod}\ p)\) in steps of
 exactly \(p\), with \(D=k(k+1)/p\) strictly increasing. Hence the left spine from \((a,b)\)
-crosses the frontier \(k>\kappa_p\) exactly once, and
+crosses the frontier \(k>T_p\) exactly once, and
 
 > **Corollary 2.3.** Each primitive direction \((a,b)\) contributes exactly one \(D\)-frontier
-> cut cell: the first \(k\) in its class exceeding \(\kappa_p\).
+> cut cell: the first \(k\) in its class exceeding \(T_p=\max(p,\kappa_p)\).
+
+Note that this argument identifies the cell within a class by the *left*-parent \(k-p\); the
+first member of a class is reached as a **right** child from another direction, which is why
+the shell bound below cannot be proved from \(k-p\).
 
 This proves the statement that §4 of
 [the offset note](4-15_Dfront_offset_aggregation.md) could only measure
@@ -116,9 +133,10 @@ This proves the statement that §4 of
 
 Validated over the whole cut family:
 
-| \(N\) | cells | \(k(k+1)>pP\) | previous member \((k-p)(k-p+1)\le pP\) | \(k(k+1)\le4pP\) |
+| \(N\) | cells | \(k(k+1)>pP\) | \(k\in(T_p,T_p+p]\) | \(k(k+1)\le4pP\) |
 |---|---|---|---|---|
 | \(10^{10}\) | 180 | 180 / 0 | 180 / 0 | 179 / **1** |
+| \(10^{11}\) | 309 | 309 / 0 | 309 / 0 | 308 / **1** |
 | \(10^{12}\) | 524 | 524 / 0 | 524 / 0 | 523 / **1** |
 
 The single shell violation at each scale is a **root** cell, and that is not an anomaly: the
@@ -126,8 +144,18 @@ bound \(D\le4D_{\rm parent}\) needs a parent. A root has none, so the correct st
 
 > \(P<D(F)\le4P\) for every **non-root** cut cell; a root cut cell satisfies only \(D>P\).
 
-In \(k\) terms: for a non-root cut cell, \(k-p\) is a valid retained member, so
-\(k(k+1)\le4(k-p)(k-p+1)\le4pP\) using \(k\ge p+1\).
+**Corrected proof.** An earlier version of this section argued through the left-parent
+\(k-p\), writing \(k(k+1)\le4(k-p)(k-p+1)\). That is invalid: a cut cell can be a *right*
+child, and then \(k-p\) is not its tree parent and need not be retained. The repaired argument
+uses the actual tree parent and no \(k\)-arithmetic at all. For a parent \(F=((a,b),(c,d))\)
+with \(D=(a+c)(b+d)\), the two children have mediant products \(D_L=(2a+c)(2b+d)\) and
+\(D_R=(a+2c)(b+2d)\); with \(\mu=\frac a{a+c}\in(0,1)\) and \(\nu=\frac b{b+d}\in(0,1)\),
+\[
+D_L=D(1+\mu)(1+\nu),\qquad D_R=D(2-\mu)(2-\nu),\qquad D<D_L,D_R<4D .
+\]
+Both children therefore satisfy \(D_{\rm child}<4D_{\rm parent}\le4P\), whichever side they
+are on. Details and validation in the
+[root-batch note](4-15_fixed_p_root_batch_geometry.md) §1B.
 
 ### 2.6 Relation to §§33–36 of the positive-quadrant note
 
@@ -205,11 +233,22 @@ family of unitary factorisations,
 \[
 M_p(t,B)=\prod_{\ell^e\parallel p}\big(\mathbf1_{\ell^e\mid B}+\mathbf1_{\ell^e\mid B-t}\big).
 \]
-Equivalently, in gcd form: the condition is \(p=\gcd(A,p)\cdot\gcd(B,p)\) with the two factors
-coprime, i.e. \(p\) is a *unitary-split* divisor of \(AB\).
+equivalently, as a sum over unitary factorisations,
+\[
+M_p(t,B)=\sum_{\substack{ab=p\\ \gcd(a,b)=1}}\mathbf1_{a\mid A}\,\mathbf1_{b\mid B},
+\qquad A=t-B .
+\]
+
+> **Correction.** An earlier version of this paragraph stated the condition in gcd form as
+> \(p=\gcd(A,p)\cdot\gcd(B,p)\) with the two factors coprime. **That is false:** when a prime
+> power \(\ell^e\parallel p\) divides *both* \(A\) and \(B\), the product of the gcds picks up
+> \(\ell^{2e}\) and exceeds \(p\). Such a prime power is exactly the case where both unitary
+> assignments are admissible, so it contributes a factor \(2\) to \(M_p\) — the source of the
+> powers of two measured below. The only correct gcd statement is the inequality
+> \(\gcd(A,p)\gcd(B,p)\ge p\), which is too weak to use. Use the sum or product form above.
 
 > **Validated exactly.** The active-root count
-> \(C_p(t,B)=\#\{k\in(\kappa_p,\kappa_p+p]:B\equiv-kt\ (p),\ p\mid k(k+1)\}\)
+> \(C_p(t,B)=\#\{k\in(T_p,T_p+p]:B\equiv-kt\ (p),\ p\mid k(k+1)\}\)
 > was computed by brute force over the window and compared with \(M_p(t,B)\):
 > **0 mismatches** at \(N=10^{10}\) and \(10^{11}\). Observed values are exactly powers of two —
 > histogram at \(N=10^{10}\): \(1\!:\!23472,\ 2\!:\!13672,\ 4\!:\!1955,\ 8\!:\!143\); at
