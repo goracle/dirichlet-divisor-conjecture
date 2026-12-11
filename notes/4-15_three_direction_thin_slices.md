@@ -238,3 +238,65 @@ descendant-uniform \(D\) needed here.
 - It does **not** show that all branch/leaf mismatches are thin, bound how many mismatches
   occur, or establish the target exponent. Those claims require the missing uniform
   displacement and frontier-count arguments.
+
+## 8. Two refinements: arbitrary integer directions, and the fallback warning
+
+The concavity in the three branch-edge directions is stronger than is actually needed.
+Let a slice be any integer-affine line
+\[
+ (u,v)=(u_0,v_0)+k(\alpha,\beta),\qquad k\in\mathbb Z.
+\]
+Since \(H_F=XY\) is a product of two affine-linear forms, its restriction is a quadratic
+\[
+ q(k)=Ak^2+Bk+C
+\]
+with no sign restriction on \(A\). If \(A>0\), the sublevel sets \(\{q\le r\}\) are
+intervals; if \(A<0\), the superlevel sets \(\{q>r\}\) are intervals; if \(A=0\), the
+level sets are linear half-lines or are constant. In every case,
+\[
+ \{k:r_0<q(k)\le r_1\}
+\]
+is a union of at most two integer intervals (with the linear/constant cases no worse).
+Thus the exact moment evaluator works along *any* integer-affine slice direction, not only
+the three branch-edge directions. This is useful because a strip inherited from a root-box
+edge becomes an oblique family of integer-affine slices after a unimodular Farey coordinate
+change.
+
+More explicitly, if the common Farey chart has
+\[
+ t=a_1x+b_1y,\qquad s=a_2x+b_2y,
+\]
+then a root-coordinate strip \(t_0<t\le t_0+D\) is the union of exactly \(D\) integer
+slices \(a_1x+b_1y=j\). On each slice, \(xy\) is quadratic in the free integer parameter,
+so a polynomial-in-\(xy\) product-band contribution is exactly summable in
+\(O(D\,\operatorname{poly}(d))\) arithmetic operations. The analogous statement holds for
+an \(s\)-strip. Unimodularity guarantees that these are genuine integer lattice slices.
+
+This suggests a potentially better invariant for paired traversal: retain the two original
+root boxes and, at every common Farey state, describe the discrepancy using the *root
+coordinates* \(t,s\), rather than measuring thickness in the descendant's \(u,v\) axes.
+A root-axis strip remains a bounded number of oblique slices in every descendant chart.
+The branch-polygon and child constraints only add linear inequalities on each slice, so they
+do not spoil the interval structure.
+
+There is an important caveat: this observation applies to discrepancies that are already
+known to be inherited root-box strips. A branch split itself depends on \(n\), and the
+child rectangles have \(n\)-dependent tangent boundaries. The root-strip argument does
+not prove that those moving split boundaries differ by bounded root-coordinate width at
+descendant states. That is a separate stability lemma and is still open.
+
+Finally, the fallback cases must not be described as automatically thin. The exact
+stepCore_fallback theorem says only
+\[
+ C<N2.w,\qquad C<N2.h,
+\]
+and the fallback work is \(1+\min(N2.w,N2.h)\). In particular, the terminal-leaf
+argument (one side at most \(C\)) does not apply to fallback leaves. The four fallback
+predicates in stepCore identify why the tangent split failed, but by themselves they do
+not bound the smaller side by \(O(C)\) or by a constant. A paired mismatch ending in a
+fallback therefore needs either:
+- a separate bound from the existing fallback/spine charge, or
+- a new geometric argument showing that its intersection with the other endpoint is thin.
+
+Until one of those is proved, the thin-slice method is an exact evaluator for a thin
+fallback discrepancy, not a proof that every fallback discrepancy is thin.
