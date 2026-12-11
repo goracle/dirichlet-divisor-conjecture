@@ -35,3 +35,13 @@ For [4-15_cut_to_dual_index_correspondence.md](../4-15_cut_to_dual_index_corresp
   `θ*(κ) = 3κ/(8κ+2)` for `κ ≤ 1`, and the `1/3` cap for the sieve substitute.
 
 Runtimes are minutes at the default `N` ranges; the brute-force scripts are the slow ones.
+
+For [4-15_cut_residual_measurement.md](../4-15_cut_residual_measurement.md) — C, `__int128`,
+build with `gcc -O3 -march=native -o band band.c -lm`:
+
+- `band.c` — classifies every band lattice point of the truncated run as cone / low / cut.
+  `./band 1e15 F` with `F` = 0 for the `min(p,q) <= P` frontier, 1 for `D <= P`, 2 for
+  `max(p,q) <= P`. Reproduces the Python model's counts exactly at `1e7..1e9`.
+- `slices.c` — for the cut cells only, counts distinct (node, line) pairs in each of the
+  three chart directions of each cut node's own Farey data, i.e. the cost of a thin-slice
+  evaluator on the residual. `./slices 1e15`.
