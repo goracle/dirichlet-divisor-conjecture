@@ -219,7 +219,7 @@ right spine,
 \]
 and the other two endpoints reset to the current split coordinates. At a non-root head,
 formula (1.2), applied to the off-spine right child of a left spine, gives the required
-(O(1)) initial pair. Thus (3.1) holds for both spine directions.
+\(O(1)\) initial pair. Thus (3.1) holds for both spine directions.
 
 This is the useful correction to an overly strong constant-width intuition: descendant
 rectangle edges are not uniformly \(O(1)\)-close. Their displacement grows linearly in
