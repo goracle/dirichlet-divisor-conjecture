@@ -1,5 +1,16 @@
 # The residual without rectangles: Euler–Maclaurin, and the kink as a single Riesz value
 
+> **Superseded for the actual weight.** Everything below is proved for an **experimental
+> zero-mean test profile**, not for the repository's correction. The actual weight has
+> \(\int c=-\tfrac12\operatorname{Var}(X)\ne0\), so (1.1) acquires a main term
+> \(-\tfrac12\operatorname{Var}(X)H_I\); its kink atom has mass **one**, not two; and the
+> complexity claims in §2 and §4 below are **wrong** — they used the interval
+> \([\sqrt{N/P},\sqrt N]\) rather than the correction's actual \(I=[1,Y]\), which changes the
+> stationary count from \(O(h)\) to \(\asymp N^{2/5}/h\) per frequency. The corrected
+> identities, the exact rational audit and the verdict are in
+> [the actual-weight note](4-15_euler_maclaurin_actual_weight.md). The structural point — that
+> the sawtooth route dissolves the cell apparatus, so the hull bound does not apply — stands.
+
 Claire's objection to [the arc-geometry note](4-15_residual_arc_geometry.md) is correct. The
 hull-complexity bound there is tight **only against polygonal methods** — recursive rectangles,
 Euclidean floor-sum pieces, anything that approximates the curve by straight segments. It says
