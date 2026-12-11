@@ -1,5 +1,27 @@
 # How big is the cut residual? Measuring the one piece that has no method
 
+> **Revision 2026-12-11b — three audits, one flipped conclusion.** §§8–10 added.
+>
+> 1. **The `(c1,c2)` node key is injective.** Audited with the full identity
+>    `(c1,c2,a1,b1,a2,b2)`: **0 collisions** out of 51 364 cut nodes at \(N=10^{15}\), and at
+>    \(10^{10},10^{12},10^{14}\). The §2–3 counts stand. §8.
+> 2. **The exact hybrid identity exists, and it costs \(N^{1/3}\).** A single common tree
+>    (§7.1 of the cutoff note) makes the cut family weight-independent, so the high residual
+>    *is* band-supported and §§2–3 measure the right object for that route. But its low side
+>    then needs the band part of every retained polygon, and the aggregate is measured at
+>    \(N^{0.36}\to N^{1/3}\) — confirming §7.4's prediction that this method "exceeds the
+>    target". **So Theorem 3.2 is un-retired as the correct polygon-band evaluator, and the
+>    two architectures are a dichotomy rather than joinable.** §9.
+> 3. **The per-node Weyl proposal of §6 is structurally dead.** Every node's form has
+>    discriminant \(K^2-4pq=1\) exactly (`Farey.K_sq_int`), so it is unimodularly equivalent
+>    to \(xy\) and any reciprocity on it is the involution the repo already hit globally.
+>    Any gain must come from the offsets \((c_1,c_2)\), not from the quadratic form. §10.
+>
+> Also corrected: §2's "\(\Theta(N^{2/5}/\operatorname{polylog})\)" has the logarithm the
+> wrong way up. The band itself is \(\asymp\Delta\log N=N^{2/5}\log N\) and the cut fraction
+> *rises*, so the right statement is \(N^{2/5+o(1)}\), with \(\Theta(N^{2/5})\) as the
+> empirical hypothesis. Nothing downstream changes.
+
 **Verdict.** The deeper cut cells — verdict bullet 4 of
 [4-15_cellwise_cutoff_transfer.md](4-15_cellwise_cutoff_transfer.md), the "high-\(m(F)\)
 correction residual / Unknown" row of the ledger — carry
@@ -191,3 +213,133 @@ look next, not a claim that it works.
 - The per-node reduction in §6 assumes the cut nodes can be enumerated with their chart data
   in \(O(\operatorname{polylog})\) each, which §5 supports numerically but which is the
   spine charge, i.e. conditional on the existing survival/fallback hypotheses.
+
+---
+
+## 8. Audit: is the `(c1,c2)` node key injective?
+
+`slices.c` grouped cut nodes by `(c1,c2)` alone, but a node's identity also includes its
+basis \((a_1,b_1,a_2,b_2)\), and the slice directions depend on the basis. If two distinct
+nodes shared a `(c1,c2)` pair they would have been merged and the slice counts understated.
+
+Audited in [`correction_region_scripts/keyaudit.c`](correction_region_scripts/keyaudit.c)
+by traversing the truncated run and recording the **full** identity
+`(c1,c2,a1,b1,a2,b2)` of every cut node, then counting pairs that carry more than one
+identity:
+
+| \(N\) | retained branch nodes | cut nodes (full id) | distinct `(c1,c2)` | collisions |
+|---|---|---|---|---|
+| \(10^{10}\) | 911    | 720    | 720    | **0** |
+| \(10^{12}\) | 4 879  | 4 617  | 4 617  | **0** |
+| \(10^{14}\) | 23 098 | 23 773 | 23 773 | **0** |
+| \(10^{15}\) | 48 495 | 51 364 | 51 364 | **0** |
+
+So the reduced key is injective on every forest tested and the §2–3 figures need no
+revision. A plausible reason: \(c_1+c_2\) is strictly increasing down the tree (the left
+child has \(c_1+c_2\mapsto 2c_1+c_2+v_6\), the right \(\mapsto c_1+2c_2+u_7\)), so the pairs
+are stratified by level. **This is verified, not proved**; `keyaudit.c` uses the full key, and
+any future measurement should too.
+
+(The counts here differ slightly from §3's "cut nodes" because §3 counts only cut nodes that
+contain at least one band point: 45 076 of the 51 364 at \(N=10^{15}\).)
+
+## 9. Audit: the exact hybrid identity, and what it costs
+
+**The gap.** §§2–3 classify points of the band of \(\mathcal C\). The four-threshold
+construction computes \(\mathcal W_P(r)=\sum_{xy\le r}P(xy)\), which is not band-supported,
+and builds a *separate* tree at each threshold \(r\) — so the cut sets differ between
+thresholds (§60 bullet 5) and the differences do not telescope into a band sum. The two
+constructions were not joined.
+
+**The identity.** §7.1 of [4-15_cellwise_cutoff_transfer.md](4-15_cellwise_cutoff_transfer.md)
+supplies the missing piece: `truncRun_snd_indep` says the cut list depends on \((n,C,P)\)
+and the roots but **not on the weight**. So build one tree at the top threshold \(b_+\) and
+use it for all four weights. With a common cut family \(\mathcal H\), linearity gives
+\[
+\sum_{F\in\mathcal H}\Big[P_-\!\cdot\!\mathbf 1_{a_-<H\le m_0}+P_+\!\cdot\!\mathbf 1_{m_0<H\le b_+}\Big](H_F)
+=\sum_{F\in\mathcal H}\ \sum_{\substack{(u,v)\in F\\ a_-<H_F\le b_+}} c_{\rm approx}(H_F),
+\]
+which **is** band-supported. So §§2–3 measure exactly the right object for the common-tree
+route, and the architectures are joined by using one tree, not four.
+
+**The price, which is the whole point.** §7.1 flags it: "strips and polygons cross the
+transition band, so moment formulas do not apply there". Each retained node's polygon must
+now have its band part evaluated — which is exactly Theorem 3.2's mediant strip. Measured
+in [`correction_region_scripts/common.c`](correction_region_scripts/common.c), summing the
+Theorem 3.2 bound \(\lfloor\sqrt{4Dn_1}\rfloor-\lfloor\sqrt{4Dn_0}\rfloor+4\) over the
+retained forest:
+
+| \(N\) | retained | max slices in one node | \(\sum\) bound | \(\sum\)/\(N^{4/15}\) | \(\sum\sqrt{D}\) | \(\max D/(0.62N^{1/3})\) |
+|---|---|---|---|---|---|---|
+| \(10^{10}\) | 911    | 10 | 7 070     | 15.2 | 1.69e4 | 0.68 |
+| \(10^{12}\) | 4 879  | 12 | 42 863    | 27.0 | 1.85e5 | 0.67 |
+| \(10^{14}\) | 23 098 | 15 | 237 001   | 43.8 | 1.82e6 | 0.72 |
+| \(10^{16}\) | 99 976 | 20 | 1 217 684 | 65.9 | 1.63e7 | 0.73 |
+
+Per-decade exponent of \(\sum\) bound: 0.39, 0.37, 0.36 — descending towards **\(1/3\)**, not
+\(4/15=0.267\). The algebra agrees: \(\sum\) bound \(=(\Delta/\sqrt N)\sum\sqrt D+4\cdot\)retained,
+and with \(D_k\approx k^2m\) on a spine of length \(\approx n^{1/6}/\sqrt m\),
+\[
+\sum_{\rm retained}\sqrt{D}\approx\tfrac12 n^{1/3}\sum_{\rm heads}m^{-1/2}
+= N^{1/3}\sqrt P\cdot\operatorname{polylog}=N^{13/30+o(1)},
+\]
+using \(\sum_{\rm heads}m^{-1/2}=\sqrt P\operatorname{polylog}\) from the existing branch
+count \(N^{1/6}\sqrt P\). Then \((\Delta/\sqrt N)N^{13/30}=N^{1/3}\). Measured
+\(\sum\sqrt D=1.63\times10^7\) at \(N=10^{16}\) against the formula's \(4.3\times10^6\) — a
+polylog factor, consistent.
+
+**This is §7.4 of the cutoff note, confirmed numerically.** That section estimated the
+one-tree route at \(n^{1/3}\sqrt{P/P_h}\), i.e. \(n^{1/3}\) at \(P=P_h\), and said "it
+exceeds the target". It does.
+
+**Conclusion — a dichotomy, not a join.**
+
+| route | low side | high residual |
+|---|---|---|
+| four independent trees (§7 of the spine note) | \(N^{4/15+o(1)}\) ✓ | not band-supported; cut sets differ between thresholds (§60) |
+| one common tree (§7.1) | \(N^{1/3+o(1)}\) ✗ | band-supported; §§2–3 apply, \(N^{2/5+o(1)}\) points |
+
+Neither side is within budget end to end. **Theorem 3.2 is therefore un-retired** — it is
+the correct and only evaluator for the one-tree route's polygon band parts, with worst-case
+per-node count \(\Theta(N^{1/15})\) (max 20 at \(N=10^{16}\), against the proved bound
+\(1.57N^{1/15}+4\approx22\), so the worst node nearly saturates it; \(\max D\) sits at
+\(0.7\times\) the survival bound \(0.62N^{1/3}\) throughout). The average per node is 8–12,
+but as the review notes, the average does not give a uniform bound and here the worst case
+is genuinely \(N^{1/15}\).
+
+What would make the one-tree route viable is a sharper aggregate: the cost is
+\((\Delta/\sqrt N)\sum_{\rm retained}\sqrt{D}\), so any improvement must reduce
+\(\sum\sqrt D\) below \(N^{11/30}\), i.e. by \(N^{1/15}\). Since \(\sum\sqrt D\) is dominated
+by the deep end of each spine where \(D_k\approx k^2m\) is largest, truncating spines earlier
+would do it — which is the \(D\)-frontier again, at the 4.3× residual price measured in §4.
+
+## 10. Audit: the per-node Weyl proposal is structurally dead
+
+§6 suggested applying a reciprocal/Weyl step per cut node, since \(H_F\) is an explicit
+quadratic there. The review asked for the per-node dual length. The answer is that the
+proposal fails before that calculation, for a reason internal to the Farey data.
+
+The node's form is \(H_F(t,s)=Kts-qt^2-ps^2\), a binary quadratic form with
+\[
+\operatorname{disc}=K^2-4pq=1\qquad\text{exactly, for every node, at every depth,}
+\]
+which is `Farey.K_sq_int` in `Sladkey/Basic.lean`. Discriminant 1 is a perfect square, so the
+form splits into two integral linear factors — which is precisely
+`Node.H_eq_weightedX_mul_weightedY`, \(H_F=XY\) — and the class number of discriminant-1
+binary forms is 1, so **every node's form is unimodularly equivalent to \(xy\)**. The
+unimodular map is the chart itself.
+
+Consequently a reciprocity / theta / Weyl transformation of the per-node form is a
+transformation of \(xy\): the dual form is the same form, and the step is an involution. This
+is the same phenomenon already recorded for the global attempt — "the bespoke B-process on
+the balanced dual turned out to return the primal lens sum; it was essentially an involution,
+not a speedup" ([3-10_lens_bespoke_audit.md](3-10_lens_bespoke_audit.md)) — and it is not
+repaired by localising, because the invariant that would have to differ between nodes is
+constant.
+
+**What survives.** The per-node problem is the form *plus* a rectangle and a band, so the
+data that varies between nodes is the offset pair \((c_1,c_2)\) relative to the Farey basis,
+not the form. Any per-node gain must come from the arithmetic of \((c_1,c_2)\) — which is
+exactly what §7.6 of the cutoff note asks for when it says an evaluation must "use arithmetic
+structure of \(\mathcal H\)". So §6's reduction to a local problem stands; the suggested
+*method* for it does not, and should not be attempted as stated.

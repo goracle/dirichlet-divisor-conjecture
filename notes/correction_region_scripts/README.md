@@ -45,3 +45,8 @@ build with `gcc -O3 -march=native -o band band.c -lm`:
 - `slices.c` — for the cut cells only, counts distinct (node, line) pairs in each of the
   three chart directions of each cut node's own Farey data, i.e. the cost of a thin-slice
   evaluator on the residual. `./slices 1e15`.
+- `keyaudit.c` — §8. Traverses the truncated run recording the full node identity
+  `(c1,c2,a1,b1,a2,b2)` of every cut node; reports collisions of the reduced `(c1,c2)` key.
+- `common.c` — §9. The one-common-tree route: sums the Theorem 3.2 mediant-slice bound and
+  `sqrt(D)` over the retained forest. `NOEXACT=1 ./common 1e16` skips the exact
+  occupied-line scan (which is quadratic in the node width).
