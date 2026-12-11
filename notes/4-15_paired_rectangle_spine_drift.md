@@ -231,6 +231,73 @@ rectangle edges are not uniformly \(O(1)\)-close. Their displacement grows linea
 the current spine length, plus the \(N^{1/15}\) split-point motion. The growth is
 nevertheless summable over the mismatch frontier.
 
+### 3.1 The strip-decision forcing term (important correction)
+
+Equations (1.1) and (1.2) map a post-strip parent to its **raw child**. Before that
+child is used as the next branch state, its own \`strip1\`/\`strip2\` operations may
+change the lower endpoints. This cannot simply be ignored.
+
+Along a left-child spine, let \(\alpha_j\in\{0,1\}\) record whether \`strip2\` removes
+the first column of the \(j\)-th child. The exact post-strip endpoint recurrences are
+\[
+T_{0,j+1}=T_{0,j}+\alpha_{j+1},\qquad
+S_{1,j+1}=T_{0,j}+S_{1,j}-1.
+\tag{3.2}
+\]
+For the two threshold runs, write \(\delta\alpha_j=\alpha_j(n_1)-\alpha_j(n_0)\).
+Then
+\[
+\begin{aligned}
+\delta T_{0,k}
+ &=\delta T_{0,0}+\sum_{j=1}^{k}\delta\alpha_j,\\
+\delta S_{1,k}
+ &=\delta S_{1,0}+k\,\delta T_{0,0}
+   +\sum_{j=1}^{k-1}(k-j)\delta\alpha_j.
+\end{aligned}
+\tag{3.3}
+\]
+The right-child spine has the transpose recurrence: if \(\beta_j\) records whether
+\`strip1\` removes the first row, then
+\[
+\begin{aligned}
+\delta S_{0,k}
+ &=\delta S_{0,0}+\sum_{j=1}^{k}\delta\beta_j,\\
+\delta T_{1,k}
+ &=\delta T_{1,0}+k\,\delta S_{0,0}
+   +\sum_{j=1}^{k-1}(k-j)\delta\beta_j.
+\end{aligned}
+\tag{3.4}
+\]
+
+Thus the linear-in-\(k\) estimate (3.1) is valid when the relevant strip decisions agree
+along the spine, but in general there is an extra *weighted strip-discrepancy* term
+\[
+A_F^{L}:=\sum_{j=1}^{k-1}(k-j)|\delta\alpha_j|,
+\qquad
+A_F^{R}:=\sum_{j=1}^{k-1}(k-j)|\delta\beta_j|.
+\tag{3.5}
+\]
+For a general mismatch spine the correct estimate is
+\[
+E_F\ll 1+k+N^{1/15}+A_F^{L}+A_F^{R}.
+\tag{3.6}
+\]
+The unweighted number of strip discrepancies is \(O(k)\) and each removed strip is
+itself a one-dimensional quadratic-moment sum. But that fact alone does **not** bound
+the weighted quantities (3.5): a discrepancy near the head can move the far endpoint
+of the final child rectangle through many subsequent shears.
+
+There are two plausible ways to close this:
+
+1. prove a sparsity/telescoping lemma for the strip indicators, giving
+   \(\sum_F(A_F^L+A_F^R)\le N^{4/15+o(1)}\); or
+2. carry the discrepant strips as a staircase of fixed-coordinate slices in the common
+   ancestor chart, and sum that staircase directly by polynomial moments, without
+   replacing it by its large axis-aligned bounding rectangle.
+
+Until one of these is proved, the aggregate rectangle-strip estimate below is conditional
+on the extra weighted strip-discrepancy budget. This is the current precise geometric gap.
+
 ## 4. Aggregate strip budget for fallback mismatches
 
 Consider the paired traversal that:
