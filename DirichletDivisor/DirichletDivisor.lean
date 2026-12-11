@@ -340,6 +340,7 @@ import DirichletDivisor.ThreeTen.LensRuns
 import DirichletDivisor.ThreeTen.BlockPlan
 import DirichletDivisor.ThreeTen.OscRegroup
 import DirichletDivisor.ThreeTen.BalancedPlan
+import DirichletDivisor.ThreeTen.CorrectionPlan
 import DirichletDivisor.ThreeTen.Cone
 import DirichletDivisor.ThreeTen.SmoothDefect
 import DirichletDivisor.ThreeTen.Costs
