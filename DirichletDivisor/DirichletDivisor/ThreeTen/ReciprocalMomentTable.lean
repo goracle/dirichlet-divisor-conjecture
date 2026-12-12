@@ -387,7 +387,7 @@ theorem abs_reciprocalResidualModel_sub_geometricTruncation_le
   have htPow : t ^ (J + 4) ≤ 1 := pow_le_one₀ ht₀ ht₁
   have hcoef : 0 ≤ |β| * lam ^ (J + 1) := by positivity
   calc
-    |β| * t ^ 3 * (lam * t) ^ (J + 1) / (1 + lam * t)
+    |β| * t ^ 3 * ((lam * t) ^ (J + 1) / (1 + lam * t))
       ≤ |β| * t ^ 3 * (lam * t) ^ (J + 1) :=
         div_le_self (by positivity) hden₁
     _ = |β| * lam ^ (J + 1) * t ^ (J + 4) := by
