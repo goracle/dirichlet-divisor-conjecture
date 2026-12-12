@@ -229,6 +229,26 @@ theorem reciprocalCutoffScaleBudget_le (N : ℕ) (hN : 1 ≤ N) :
       congr 1
       <;> norm_num
 
+/-- A concrete asymptotic threshold for the endpoint absorption:
+N ≥ 2^36 implies N^(7/36) ≥ 3/2. -/
+theorem reciprocalLargeThreshold_of_two_pow36 (N : ℕ)
+    (hN : 2 ^ 36 ≤ N) :
+    3 / 2 ≤ (N : ℝ) ^ (7 / 36 : ℝ) := by
+  have hbase : (2 : ℝ) ^ 36 ≤ (N : ℝ) := by exact_mod_cast hN
+  have hpow :
+      ((2 : ℝ) ^ 36) ^ (7 / 36 : ℝ) ≤
+        (N : ℝ) ^ (7 / 36 : ℝ) :=
+    Real.rpow_le_rpow (by positivity) hbase (by norm_num)
+  have hpowEq :
+      ((2 : ℝ) ^ 36) ^ (7 / 36 : ℝ) = (2 : ℝ) ^ 7 := by
+    rw [← Real.rpow_natCast]
+    rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+    norm_num
+  calc
+    3 / 2 ≤ (2 : ℝ) ^ 7 := by norm_num
+    _ = ((2 : ℝ) ^ 36) ^ (7 / 36 : ℝ) := hpowEq.symm
+    _ ≤ (N : ℝ) ^ (7 / 36 : ℝ) := hpow
+
 /-- Uniform large-range condition for every selected shell
 X ≤ N^(13/36).  The only size threshold left explicit is
 N^(7/36) ≥ 3/2; the exponent arithmetic is exact. -/
@@ -324,10 +344,9 @@ the floor-defined K and H give O(N^(11/36)) cells, with only the explicit
 large-N threshold and shell endpoints in the hypotheses. -/
 theorem reciprocalBlockTableCellCount_le_elevenThirtySix
     (pairs : Finset (ℕ × ℕ)) (N X : ℕ)
-    (hN : 1 ≤ N) (hX : 0 < X)
+    (hN : 2 ^ 36 ≤ N) (hX : 0 < X)
     (hXscale : reciprocalQuarterScale N ≤ (X : ℝ))
     (hXupper : (X : ℝ) ≤ (N : ℝ) ^ (13 / 36 : ℝ))
-    (hthreshold : 3 / 2 ≤ (N : ℝ) ^ (7 / 36 : ℝ))
     (hRange : ∀ p ∈ pairs,
       p.1 ≤ reciprocalHarmonicCutoff N ∧ X ≤ p.2) :
     (reciprocalBlockLength N X : ℝ) *
@@ -335,6 +354,8 @@ theorem reciprocalBlockTableCellCount_le_elevenThirtySix
           (reciprocalBlockLength N X)).card ≤
       4 * (N : ℝ) ^ (11 / 36 : ℝ) := by
   have hNpos : 0 < N := by omega
+  have hN1 : 1 ≤ N := by omega
+  have hthreshold := reciprocalLargeThreshold_of_two_pow36 N hN
   have hLarge := reciprocalLargeRange_of_shell_upper
     N X hNpos hX hXupper hthreshold
   have hcount := reciprocalBlockTableCellCount_le
@@ -347,16 +368,17 @@ theorem reciprocalBlockTableCellCount_le_elevenThirtySix
         ≤ 2 * ((reciprocalHarmonicCutoff N : ℝ) *
           reciprocalQuarterScale N) := hcount
     _ ≤ 4 * (N : ℝ) ^ (11 / 36 : ℝ) :=
-      reciprocalCutoffScaleBudget_le N hN
+      reciprocalCutoffScaleBudget_le N hN1
 
 /-- Matching O(N^(11/36)) block-query count on a shell whose lower
 endpoint is at least twice the fourth-root scale. -/
 theorem reciprocalBlockQueryCost_le_elevenThirtySix
-    (N X : ℕ) (hN : 1 ≤ N)
+    (N X : ℕ) (hN : 2 ^ 36 ≤ N)
     (hXlarge : 2 * reciprocalQuarterScale N ≤ (X : ℝ)) :
     (reciprocalHarmonicCutoff N : ℝ) * (X : ℝ) /
         (reciprocalBlockLength N X : ℝ) ≤
       4 * (N : ℝ) ^ (11 / 36 : ℝ) := by
+  have hN1 : 1 ≤ N := by omega
   have hcost := reciprocalBlockQueryCost_le
     N X (reciprocalHarmonicCutoff N) (by omega) hXlarge
   calc
@@ -365,7 +387,7 @@ theorem reciprocalBlockQueryCost_le_elevenThirtySix
         ≤ 2 * ((reciprocalHarmonicCutoff N : ℝ) *
           reciprocalQuarterScale N) := hcost
     _ ≤ 4 * (N : ℝ) ^ (11 / 36 : ℝ) :=
-      reciprocalCutoffScaleBudget_le N hN
+      reciprocalCutoffScaleBudget_le N hN1
 
 end ThreeTen
 end DirichletDivisor
