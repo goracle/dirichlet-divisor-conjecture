@@ -696,3 +696,51 @@ formalization; it is the same fact that forces the plus sign at order zero.
 regularization of §8.1. Summability — all the evaluator needs in order to be unconditional —
 is settled at every order. O-HA (§10) and the transition-band term-by-term match are
 untouched and remain the analytic obligations.
+
+## 17. Refactor: `Field` → `CommRing`, and why it was necessary
+
+A structural problem with §13's `Coefficients.lean`, found while looking for the bridge to
+`Oscillatory.qA`, and now fixed.
+
+**17.1 The problem.** `FieldDeriv` required `Field F`. But the ring this has to be instantiated
+at, if it is ever to connect to `osc_ibp_iter`, is a ring of *functions* — `ℝ → ℂ` and its
+smooth subring, where `d = deriv` lives. **Function rings have zero divisors and are never
+fields.** So the field version was unbridgeable in principle, not just unfinished: there was no
+instance to connect it to. The abstraction was wrong, and a green build would have said nothing
+about that either.
+
+**17.2 The fix.** `RingDeriv` over `CommRing`, with nothing inverted:
+
+* the reciprocal of the phase derivative is an element \(u\) carrying the hypothesis
+  \(d u = -(d x)\,u^2\);
+* the constant \(1/c_0\) is an element \(v\);
+* in `ChangeOfVar`, the reciprocal Jacobian is an element \(w\) with \(w\cdot\mathrm{jac}=1\).
+
+The hypothesis \(du=-(dx)u^2\) is worth reading twice, because it is the whole content of the
+old setup in one line: it says exactly "\(u\) is the reciprocal of something whose derivative is
+\(x'\)". Both \(u_+=1/(x-k)\) and \(u_-=1/(x+k)\) satisfy it, since both denominators have
+derivative \(x'\). So the sign-independence is still true by construction — `Cf` takes
+\(A,x,v\) and never mentions \(u\) — and `inv_satisfies_hdu` recovers the familiar field reading
+for continuity.
+
+**17.3 Three gains, not one.**
+
+1. *Instantiability.* The modules can now be instantiated at a smooth function ring, which is
+   where `qA` lives. The bridge is reachable instead of impossible.
+2. *Robustness.* Every `field_simp` is gone — the proofs are `ring` and `linear_combination`
+   throughout. `field_simp` on powers of \(D^{-1}\) was the single largest compile risk in §13.
+3. *Fewer library dependencies.* `map_inv₀`, `map_div₀`, `mul_inv_cancel₀` and the
+   hand-rolled `pull_ne_zero` are no longer used at all, so four more attested-by-usage names
+   drop out of the trust base.
+
+**17.4 Re-checked.** The core-Lean skeleton was re-run against the new five-argument shapes:
+all six `rfl` equation lemmas still hold, so the equation compiler still compiles both
+recursions structurally. (`ring` and `linear_combination` are Mathlib tactics and cannot be
+exercised in a core-only file; the goals they are asked to close are visible in the skeleton
+output and are trivial ring identities.) The *mathematics* is unchanged — \(Q_0=A v u=A/(c D)\)
+and \(Q_{j+1}=-(dQ_j)vu\) are the same sequence as before, so the \(8\times10^{-58}\) symbolic
+check at \(j=0,\dots,8\) and the change-of-variable check at \(j=0,\dots,5\) both still apply
+verbatim.
+
+Downstream, `Lattice` and `Summability` were updated for the renamed coefficient argument;
+`offband_order_zero` now reads \(A\cdot v\), matching `Cf_zero_zero` literally.

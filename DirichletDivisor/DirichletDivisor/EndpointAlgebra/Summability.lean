@@ -89,16 +89,17 @@ theorem tsum_offBand_order_of_notInt (C : ℕ → ℂ) {x : ℂ}
 
 /-- **Order zero, assembled.**
 
-At `j = 0` the coefficient family of `Coefficients.Cf` is `m ↦ if m = 1 then A/c
-else 0` (`Cf_zero_zero`), so the off-band order-zero endpoint sum is `A/c` times the
-closed-form first-order lattice sum, minus the band. This is the four modules
-composed: the coefficients from the recurrence, the band subtraction from the
-full-range evaluator, and the closed form from the cotangent expansion. -/
-theorem offband_order_zero (A c : ℂ) {x : ℂ}
+At `j = 0` the coefficient family of `Coefficients.Cf` is
+`m ↦ if m = 1 then A * v else 0` (`Cf_zero_zero`, with `v` standing for `1/c₀`), so
+the off-band order-zero endpoint sum is `A * v` times the closed-form first-order
+lattice sum, minus the band. This is the four modules composed: the coefficients
+from the recurrence, the band subtraction from the full-range evaluator, and the
+closed form from the cotangent expansion. -/
+theorem offband_order_zero (A v : ℂ) {x : ℂ}
     (hx : x ∈ Complex.integerComplement) (B : Finset ℕ) :
     ∑' k, offBand B
-        (fun k => ∑ m ∈ range 2, (if m = 1 then A / c else 0) * pairTerm x m k) k
-      = (A / c) * (((π : ℂ) * Complex.cot ((π : ℂ) * x) - 1 / x)
+        (fun k => ∑ m ∈ range 2, (if m = 1 then A * v else 0) * pairTerm x m k) k
+      = (A * v) * (((π : ℂ) * Complex.cot ((π : ℂ) * x) - 1 / x)
           - ∑ k ∈ B, pairTerm x 1 k) := by
   rw [tsum_offBand_order_of_notInt _ hx 2 B (by norm_num),
     Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero,

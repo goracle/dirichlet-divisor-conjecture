@@ -137,7 +137,7 @@ The `m = 0` term has to be excluded from the summability hypothesis, and cannot
 simply be assumed away: `pairTerm x 0 k = 2` for every `k`, so it is *not* summable
 and a hypothesis `∀ m ∈ range n, Summable (pairTerm x m)` would be unsatisfiable,
 making the theorem vacuous. It is harmless because the coefficient vanishes —
-`Cf_right_zero` gives `Cf d A x c j 0 = 0` — so `hC0` is exactly what the
+`Cf_right_zero` gives `Cf d A x v j 0 = 0` — so `hC0` is exactly what the
 application supplies. -/
 theorem tsum_offBand_order (C : ℕ → ℂ) (x : ℂ) (n : ℕ) (B : Finset ℕ)
     (hC0 : C 0 = 0)
