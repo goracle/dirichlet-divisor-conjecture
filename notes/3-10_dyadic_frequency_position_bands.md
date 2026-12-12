@@ -205,8 +205,8 @@ When \(H\sqrt N/X\ge3/2\), the endpoint term is absorbed and the count is
 \(O(H\sqrt N/X)\). Multiplying by the \(K\) possible \(q_1\bmod K\) values and using
 \(K\ll XN^{-1/4}\) gives \(O(HN^{1/4})\) table cells.
 
-The user has now reported both \`ReciprocalKeyCount.lean\` and
-\`ReciprocalBlockParameters.lean\` green. The block-parameter module defines
+The user has now reported both `ReciprocalKeyCount.lean` and
+`ReciprocalBlockParameters.lean` green. The block-parameter module defines
 \[
 R_N=\sqrt{\sqrt N},\qquad K_X=\lfloor X/R_N\rfloor,
 \qquad H_N=\lfloor N^{1/18}\rfloor+1.
@@ -225,12 +225,12 @@ so both table cells and complete block-query budget are \(O(N^{11/36})\).
 
 The module also packages the balanced-shell endpoint: if \(X\ge H_N R_N\),
 then \(H_N\ge2\) implies \(X\ge2R_N\), so the block-query estimate includes its
-final partial block. The combined theorem \`reciprocalBalancedShell_bounds\`
+final partial block. The combined theorem `reciprocalBalancedShell_bounds`
 returns table cells \(\le4N^{11/36}\) and complete block queries
 \(\le6N^{11/36}\) on the same shell, assuming \(H_NR_N\le X\le N^{13/36}\)
 and the finite-pair range. The user has confirmed this module builds green.
 
-A new imported module, \`ReciprocalEnvelopeApproximation.lean\`, is written
+A new imported module, `ReciprocalEnvelopeApproximation.lean`, is written
 but awaits its first local build report. It proves a uniform \(J+2\) bound for
 the finite geometric residual when the rounded coefficient errors are at most
 \(1/2\), \(0\le\lambda\le1\), and \(|\beta|\le1\). It also gives an explicit
