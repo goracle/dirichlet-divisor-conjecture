@@ -78,7 +78,7 @@ theorem abs_reciprocalResidualGeometricTruncation_le
   have hβterm : |β| * t ^ 3 ≤ 1 := by
     calc
       |β| * t ^ 3 ≤ 1 * 1 :=
-        mul_le_mul hβ ht₃ (abs_nonneg β) (by norm_num)
+        mul_le_mul hβ ht₃ (pow_nonneg ht₀ 3) (by norm_num)
       _ = 1 := by ring
   have hcubic :
       |β * t ^ 3 *
@@ -91,39 +91,34 @@ theorem abs_reciprocalResidualGeometricTruncation_le
         ≤ 1 * ((J + 1 : ℕ) : ℝ) :=
           mul_le_mul hβterm hkernel (abs_nonneg _) (by norm_num)
       _ = ((J + 1 : ℕ) : ℝ) := by ring
+  have hsum : |δ₁ * t + δ₂ * t ^ 2| ≤ 1 := by
+    apply abs_le.mpr
+    constructor <;>
+      nlinarith [abs_le.mp hδ₁term, abs_le.mp hδ₂term]
+  have htotal :
+      |δ₁ * t + δ₂ * t ^ 2 -
+        β * t ^ 3 *
+          (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j)| ≤
+        1 + ((J + 1 : ℕ) : ℝ) := by
+    apply abs_le.mpr
+    constructor <;>
+      nlinarith [abs_le.mp hsum, abs_le.mp hcubic]
   unfold reciprocalResidualGeometricTruncation
   calc
     |δ₁ * t + δ₂ * t ^ 2 -
         β * t ^ 3 *
           (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j)|
-      = |(δ₁ * t + δ₂ * t ^ 2) +
-          -(β * t ^ 3 *
-            (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j))| := by
-              congr 1
-              ring
-    _ ≤ |δ₁ * t + δ₂ * t ^ 2| +
-        |-(β * t ^ 3 *
-          (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j))| :=
-          abs_add _ _
-    _ ≤ (|δ₁ * t| + |δ₂ * t ^ 2|) +
-        |-(β * t ^ 3 *
-          (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j))| := by
-          exact add_le_add (abs_add _ _) le_rfl
-    _ ≤ 1 / 2 + 1 / 2 + ((J + 1 : ℕ) : ℝ) := by
-          have hcubic' :
-              |-(β * t ^ 3 *
-                (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j))| ≤
-                ((J + 1 : ℕ) : ℝ) := by
-            simpa only [abs_neg] using hcubic
-          linarith
+      ≤ 1 + ((J + 1 : ℕ) : ℝ) := htotal
     _ = ((J + 2 : ℕ) : ℝ) := by push_cast; ring
 
 /-- Norm of the exponential linear functional on a real argument. -/
 theorem norm_two_pi_I_mul_real (x : ℝ) :
     ‖2 * Real.pi * Complex.I * (x : ℂ)‖ =
       2 * Real.pi * |x| := by
-  simp [norm_mul, Complex.norm_I, Complex.norm_ofReal,
-    abs_of_nonneg (by positivity : 0 ≤ 2 * Real.pi)]
+  rw [norm_mul, norm_mul, Complex.norm_I, one_mul,
+    Complex.norm_real, Real.norm_eq_abs]
+  rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * Real.pi)]
+  ring
 
 /-- Quantitative weighted-envelope approximation.
 
@@ -156,15 +151,18 @@ theorem reciprocalResidualModel_weightedTaylor_error
     dsimp [x, y]
     exact abs_reciprocalResidualModel_sub_geometricTruncation_le
       J δ₁ δ₂ lam β t hlam ht₀ ht₁
-  have hphaseNorm :
-      ‖2 * Real.pi * Complex.I * ((x - y : ℝ) : ℂ)‖ ≤ 1 := by
+  have hphaseUpper :
+      ‖2 * Real.pi * Complex.I * ((x - y : ℝ) : ℂ)‖ ≤
+        2 * Real.pi * (|β| * lam ^ (J + 1)) := by
     rw [norm_two_pi_I_mul_real]
-    calc
-      2 * Real.pi * |x - y|
-          ≤ 2 * Real.pi * (|β| * lam ^ (J + 1)) :=
-            mul_le_mul_of_nonneg_left hxy (by positivity)
-      _ = 2 * Real.pi * |β| * lam ^ (J + 1) := by ring
-      _ ≤ 1 := hphase
+    exact mul_le_mul_of_nonneg_left hxy (by positivity)
+  have hphaseNorm :
+      ‖2 * Real.pi * Complex.I * ((x - y : ℝ) : ℂ)‖ ≤ 1 :=
+    hphaseUpper.trans (by
+      calc
+        2 * Real.pi * (|β| * lam ^ (J + 1))
+            = 2 * Real.pi * |β| * lam ^ (J + 1) := by ring
+        _ ≤ 1 := hphase)
   have hyabs :
       |y| ≤ ((J + 2 : ℕ) : ℝ) := by
     dsimp [y]
@@ -179,7 +177,8 @@ theorem reciprocalResidualModel_weightedTaylor_error
     exact mul_le_mul_of_nonneg_left hyabs' (by positivity)
   have hdenCast :
       (((M + 1).succ : ℕ) : ℝ) = (M : ℝ) + 2 := by
-    norm_num
+    push_cast
+    ring
   have hTaylorRatio :
       ‖2 * Real.pi * Complex.I * (y : ℂ)‖ /
         (((M + 1).succ : ℕ) : ℝ) ≤ 1 / 2 := by
@@ -217,7 +216,15 @@ theorem reciprocalResidualModel_weightedTaylor_error
       _ ≤ 2 * (2 * Real.pi * (|β| * lam ^ (J + 1))) +
           (2 * Real.pi * ((J : ℝ) + 2)) ^ (M + 1) /
             (Nat.factorial (M + 1) : ℝ) * 2 := by
-          gcongr
+          have hphaseUpper' :
+              ‖2 * Real.pi * Complex.I * ((x - y : ℝ) : ℂ)‖ ≤
+                2 * Real.pi * (|β| * lam ^ (J + 1)) := hphaseUpper
+          have hTaylorUpper :
+              ‖2 * Real.pi * Complex.I * (y : ℂ)‖ ^ (M + 1) /
+                  (Nat.factorial (M + 1) : ℝ) ≤
+                (2 * Real.pi * ((J : ℝ) + 2)) ^ (M + 1) /
+                  (Nat.factorial (M + 1) : ℝ) := hdiv
+          linarith
       _ = 4 * Real.pi * |β| * lam ^ (J + 1) +
           2 * (2 * Real.pi * ((J : ℝ) + 2)) ^ (M + 1) /
             (Nat.factorial (M + 1) : ℝ) := by ring
@@ -234,7 +241,7 @@ theorem reciprocalResidualModel_weightedTaylor_error
           ring
     _ = (B + K * t) *
         ‖unitPhase x - unitPhaseTaylor (M + 1) y‖ := by
-          rw [norm_mul, Complex.norm_ofReal, abs_of_nonneg hweight]
+          rw [norm_mul, Complex.norm_of_nonneg hweight]
     _ ≤ (B + K * t) *
         (4 * Real.pi * |β| * lam ^ (J + 1) +
           2 * (2 * Real.pi * ((J : ℝ) + 2)) ^ (M + 1) /
@@ -250,10 +257,9 @@ theorem reciprocalResidualEnvelope_norm_le_two_mul_B
     (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
     ‖reciprocalResidualEnvelope h N B K q₁ q₂ t‖ ≤ 2 * B := by
   unfold reciprocalResidualEnvelope
-  rw [norm_mul, Complex.norm_ofReal, unitPhase_norm]
   have hweight : 0 ≤ B + K * t :=
     add_nonneg hB (mul_nonneg hK ht₀)
-  rw [abs_of_nonneg hweight]
+  rw [norm_mul, Complex.norm_of_nonneg hweight, unitPhase_norm]
   have hKt : K * t ≤ B := by
     calc
       K * t ≤ B * t := mul_le_mul_of_nonneg_right hKB ht₀
