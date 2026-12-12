@@ -381,7 +381,8 @@ paired. The second is the numerical face of §7: the individual \(m=1\) tails ge
 
 ## 10. Separate obligation: the high-\(\alpha\) rows (O-HA)
 
-**Not discharged.** The rows with \(nk>M_{\rm prod}\) remain part of `gcol_poisson`'s sum. There
+**Not discharged.** *[Superseded by §§21–22, where it is discharged.]* The rows with
+\(nk>M_{\rm prod}\) remain part of `gcol_poisson`'s sum. There
 is no truncation theorem for them in the source: `DualTail.lean`'s `box_tail_le` bounds the tail
 of the **\(n\)**-sum (the box-spline dual multiplier \(\mathrm{sinc}(2\pi nh/a)^r\)), not the
 \(k\)-sum, and no `M_prod` symbol occurs anywhere in the Lean.
@@ -441,11 +442,14 @@ convergence (§7); the full-range evaluator with exact band subtraction (§8.1),
 at 220 digits (§9).
 
 **Remaining, now a single named obligation:** O-HA, the \(nk>M_{\rm prod}\) rows (§10).
+*Superseded by §22: O-HA is discharged. The only endpoint item still open is the
+transition-band term-by-term match.*
 
 **Still not claimed:** the full \(3/10\) algorithm. The upper endpoint is *not* called proved:
 O-HA is open, and while the transition-band interface is now structurally clean — the band enters
 only as the explicit finite subtraction in (8.1), with no artificial cutoff to reconcile — the
 band evaluator's own output has not been checked term-by-term against that subtraction.
+*Amended by §22: the first clause no longer holds; the band-evaluator clause does.*
 
 Band exponent unchanged: \(13/96=0.135417\) at \(\delta=0\), \(0.136042\) at \(\delta=1/100\).
 
@@ -1123,3 +1127,70 @@ through the global \(L^1\) framework of §4 of the chirp note, and confirming th
 compact-\(\alpha\) hypothesis was the only place the \(nk\le M_{\rm prod}\) cutoff entered the
 row-remainder estimate. Until that is written out, O-HA stays on the ledger and §11's verdict
 stays **CONDITIONAL** — but it is no longer an analytic gap.
+
+## 22. O-HA discharged: the assembly
+
+§21 proved (4.13). This section does the assembly §21.3 asked for, and it is shorter than
+expected, because §5 of `3-10_incomplete_chirp_expansion.md` had already arranged the
+bookkeeping so that removing the cutoff costs nothing.
+
+**22.1 (4.8) now holds for every \(\alpha\ge0\).** The two regimes join:
+
+* \(\alpha\ge1\): by (4.12) and §21, \(\|g_{\alpha,r}^{(m)}\|_1\le C_m\alpha^{2-m/2}r^m\), and
+  \(\alpha^{2-m/2}\le1\) for \(m\ge4\). So (4.8) holds *in its stated form*, with a constant
+  uniform in \(\alpha\).
+* \(\alpha\le1\): the original compact-plus-tail argument of §4 of the chirp note.
+
+The rescaling of §4.1 only covers \(\alpha\ge1\) (it needs \(\epsilon=1/\alpha\le1\)), so the
+bounded regime is still the note's own argument — see §22.4.
+
+**22.2 The exponent does not move, because it never depended on the cutoff.** The displayed
+estimate (5.1) is
+
+\[
+\sum_{n\ge1}\frac1{n^2}\sum_{Qn\le k\le M_{\rm prod}/n}x_0^2\lambda^{-K}r^{2K}
+\;\ll_K\;r^{2K}N^{1-K/2}\sum_{n\ge1}n^{-1-K/2}\sum_{k\ge Qn}k^{-1-K/2},
+\]
+
+and the inner sum on the right is already written \(\sum_{k\ge Qn}\), **with no upper limit**.
+The cutoff was imposed only because (4.8) required bounded \(\alpha\); the bound itself was
+always computed over the full range, since \(\sum k^{-1-K/2}\) converges at its *lower* limit.
+So dropping the cutoff leaves \(O_K(r^{2K}N^{1-19K/30})\) exactly as it stands — at \(K=4\),
+\(N^{-23/15+o(1)}\), clearing the \(1/N\) budget.
+
+**22.3 How much was being thrown away: exactly \(r^{-K}\).** The discarded tail relative to the
+full inner sum is \((Qn^2/M_{\rm prod})^{K/2}\), and with \(Q=N^{4/15}\),
+\(M_{\rm prod}\asymp r^2N^{2/5}\), \(n\le n_{\max}=N^{1/15}\),
+
+\[
+\frac{Qn^2}{M_{\rm prod}}\;\le\;\frac{N^{4/15+2/15-2/5}}{r^2}=\frac1{r^2},
+\qquad 4/15+2/15-2/5=0 .
+\]
+
+The exponents cancel **identically**, not approximately. So the product cutoff sits exactly at
+the corner of the active cone, to within the factor \(r^2\) — the cutoff and the cone top are
+the same surface, which is why imposing it was so nearly free. The discarded tail is
+\(\le r^{-K}\) of the total: \(1.9\times10^{-15}\) at \(K=8\), \(N=10^{30}\)
+(`oha_cutoff_tail_ratio.py`).
+
+**22.4 Verdict: O-HA is discharged; §10 and §11 amended.** The rows with \(nk>M_{\rm prod}\) are
+no longer unaccounted for. They are exactly the \(\alpha\ge1\) rows, and §21's symbol bound
+covers them with a constant that *improves* as \(\alpha\) grows; their contribution to (5.1) is
+bounded by the same expression, whose exponent is unchanged. §10.2's statement that O-HA is
+"the post-IBP remainder integral of those rows" is right, and that remainder is precisely what
+the global \(L^1\) symbol bound controls.
+
+What this leaves is **not** O-HA but two older items, neither specific to the endpoint:
+
+1. **(4.8) for bounded \(\alpha\)** is itself still labelled a proof obligation in §4 of the
+   chirp note — "once the stated tail differentiations are written out". That is the standing
+   global-\(L^1\)-symbol-lemma conditionality of the whole \(3/10\) program, and it predates
+   O-HA. §21 has now proved the \(\alpha\ge1\) half of it outright, which is the half that did
+   not previously exist; the \(\alpha\le1\) half remains as it was.
+2. **The transition-band term-by-term match** (§11), unchanged.
+
+So among endpoint obligations, the ledger now reads: full Poisson domain ✓ (§6), all-order plus
+pairing ✓ (§7), full-range evaluator ✓ (§8, Lean §§14–16), order-zero closed form ✓ (§15),
+O-HA ✓ (§§21–22), transition-band match ✗. §11's overall verdict stays **CONDITIONAL** — on the
+pre-existing global symbol lemma for bounded \(\alpha\) and on the band match — but it is no
+longer conditional on anything about the high-\(\alpha\) rows.
