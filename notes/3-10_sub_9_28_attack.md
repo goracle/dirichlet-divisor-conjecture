@@ -191,3 +191,87 @@ sub-\(9/28\), \(\lambda^*=4/13\), rests on an unverified reading of the coordina
 labelled accordingly.
 
 No Lean was modified; no axioms or `sorry`; the endpoint algebra is untouched.
+
+---
+
+## 7. Addendum: the key count, measured — the improvement is dead
+
+Two corrections from review, both accepted, and then the decisive measurement.
+
+**7.1 My dimensional objection was wrong; open item #1 is closed.** The blocks are in \(b\), not
+in the product \(r\). With \(b=B+Kt\), \(aB\asymp X\), \(B\asymp\sqrt X\) and phase
+\(\phi(t)=2\sqrt{Na(B+Kt)}\),
+
+\[
+\gamma_j=2\sqrt{NaB}\binom{1/2}{j}\Big(\frac KB\Big)^j,
+\qquad |\gamma_j|\asymp\sqrt{NX}\,K^jX^{-j/2}=\sqrt N\,X^{(1-j)/2}K^j=A_j .
+\]
+
+So \(A_j\) *is* the \(j\)-th Taylor coefficient. The translation to \(r\) also agrees, because a
+block of length \(K\) in \(b\) has length \(\Delta r=aK\asymp\sqrt X\,K\), and then
+\(f^{(j)}(r)(\Delta r)^j\asymp\sqrt NX^{1/2-j}(\sqrt XK)^j=\sqrt NX^{(1-j)/2}K^j\). My §4
+objection compared a length-\(K\) block in \(b\) with a length-\(K\) block in \(r\) — not the
+same block. Verified: \(\binom{1/2}{4}=-5/128\) gives
+\(|\gamma_4|=(5/64)\sqrt NK^4X^{-3/2}=(5/64)A_4\).
+
+**7.2 A coefficient *range* below 1 is not a multiplicative factor.** The \(1+A_d\) in §10.2 is a
+bound on a coefficient's range; the number of discrete keys it contributes is
+\(\min(K^d,\,1+A_d)\), which is **1** when \(A_d<1\), not \(A_d\). My \(\beta'=23/32\) multiplied
+the table by \(A_5=N^{-1/28}<1\), i.e. claimed a fractional number of fifth-coordinate keys. That
+is not a cardinality. The \(4/13\) is withdrawn.
+
+**7.3 Measured, at the actual operating point** (`lens_coordinate_key_count.py`; 160000 sampled
+admissible blocks, \(aB\in[X,2X]\), \(B\in[\sqrt X,\sqrt{2X}]\), \(X=M=N^{5/14}\),
+\(K=N^{1/28}\)):
+
+| | \(N=10^{30}\) | \(N=10^{60}\) |
+|---|---|---|
+| \(K\) | 12 | 139 |
+| \(A_4\) / \(K^4\) | \(1759\) / \(2.07\times10^4\) | \(2.69\times10^6\) / \(3.73\times10^8\) |
+| \(\gamma_4\) width | 160 | \(2.44\times10^5\) |
+| distinct \(\lfloor\gamma_4\rfloor\) | 161 | 105617 (sampling-limited) |
+| \(A_5\) | 0.0928 | 0.00721 |
+| distinct \(\lfloor\gamma_5\rfloor\) | **1** | **1** |
+
+So:
+
+* the **fifth coordinate contributes exactly one key**, at both scales, confirming §7.2;
+* the **fourth coordinate's count is \(\Theta(A_4)\), not \(K^4\)** — the \(\gamma_4\) width is
+  \(0.091A_4\) at \(10^{30}\) and \(0.0909A_4\) at \(10^{60}\), i.e. a *constant* fraction
+  (the \(5/128\) times the shell's range factor), so no exponent is saved there either.
+
+Therefore the degree-five table's size at the critical shell is
+
+\[
+K^6\cdot\Theta(A_4)\cdot1=\Theta\big(\sqrt N\,K^{10}X^{-3/2}\big),
+\]
+
+and balancing against the block count \(X/K\) gives \(X^{5/2}=\sqrt NK^{11}\),
+\(K=X^{5/22}N^{-1/22}\), cost \(N^{1/22}X^{17/22}\) — **exactly the quartic table**. At
+\(X=M=N^{5/14}\) that is \(N^{9/28}\). The measured numbers agree: table \(4.8\times10^8\)
+against blocks \(4.3\times10^9\approx N^{9/28}=4.4\times10^9\) at \(10^{30}\), and
+\(7.6\times10^{17}\) against \(1.93\times10^{19}=N^{9/28}\) at \(10^{60}\) — the table sits a
+constant factor below the blocks, so the block count is the cost.
+
+Incidentally \(K=N^{1/28}\) and the balanced quartic \(K=X^{5/22}N^{-1/22}\) coincide at
+\(X=N^{5/14}\), since \(\tfrac5{22}\cdot\tfrac5{14}-\tfrac1{22}=\tfrac{11}{308}=\tfrac1{28}\) —
+another instance of the \(d=4,5\) degeneracy of §3.
+
+**7.4 §3 downgraded.** The degree-\(d\) identity \((d-4)(d-5)<0\) is correct *under the assumed
+cost formula*, but that formula charges the top coefficient \(A_d\) choices, and at \(d=5\),
+\(X=M\) the assumption already fails (\(A_5<1\)). So §3 establishes a property of the idealized
+exponent formula, not a barrier for all-degree tables. Restated accordingly.
+
+**7.5 Where this leaves the attack.** No improvement, and three specific levers are now closed:
+raising the Taylor degree (§3, within the formula), counting the top coordinate by its range
+(§7.2), and counting the fourth coordinate below \(\Theta(A_4)\) (§7.3). The repo's earlier
+key-count experiments point the same way: at \(N=10^{14}\),
+`out_keycount.txt` records 24000 distinct phase-vectors from 24000 blocks — a nominally
+low-dimensional coefficient family filling its key grid completely, exactly the warning in
+`3-10_lens_bespoke_phase.md`.
+
+What remains, and is untouched by any of the above: correlations *between* coordinates (the
+measurements here bound each coordinate's count separately and multiply, which is an upper
+bound — the true joint count could be smaller, and §7.3's per-coordinate figures cannot see
+that); the restricted divisor weight \(d_Q(r)\); and the R2 identity, which every one of these
+costs remains conditional on regardless.
