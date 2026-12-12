@@ -655,7 +655,7 @@ def reciprocalPhaseResidualGeometricTruncation
     reciprocal residual. -/
 theorem abs_reciprocalPhaseResidual_sub_geometricTruncation_le
     (J : ℕ) (h N B K t : ℝ) (q₁ q₂ : ℤ)
-    (hB : 0 < B) (hBK : B + K * t ≠ 0)
+    (hB : 0 < B) (hBK : B + K * t ≠ 0) (hK : 0 ≤ K)
     (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
     |reciprocalPhaseResidual h N B K t q₁ q₂ -
         reciprocalPhaseResidualGeometricTruncation J h N B K t q₁ q₂| ≤
@@ -664,7 +664,7 @@ theorem abs_reciprocalPhaseResidual_sub_geometricTruncation_le
   rw [reciprocalPhaseResidual_eq_reciprocalResidualModel
     h N B K t q₁ q₂ hB.ne' hBK]
   exact abs_reciprocalResidualModel_sub_geometricTruncation_le
-    J _ _ _ _ _ (div_nonneg (by positivity) hB.le) ht₀ ht₁
+    J _ _ _ _ _ (div_nonneg hK hB.le) ht₀ ht₁
 
 /-- A pointwise approximation error ε on each sample accumulates to at most
     K ε over a block of K samples. -/
