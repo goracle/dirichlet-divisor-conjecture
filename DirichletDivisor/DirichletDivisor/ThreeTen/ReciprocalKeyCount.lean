@@ -70,12 +70,13 @@ theorem reciprocalQuadraticCoefficient_le
         (H : ℝ) * (N : ℝ) * (K : ℝ) ^ 2 := by
     exact mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right hhR (by positivity)) (by positivity)
+  have hXpos : (0 : ℝ) < X := by exact_mod_cast hX
+  have hBpos : (0 : ℝ) < B := lt_of_lt_of_le hXpos hXB_R
   have hden : (X : ℝ) ^ 3 ≤ (B : ℝ) ^ 3 := by
     gcongr
   apply (div_le_div_iff₀
-    (show 0 < (B : ℝ) ^ 3 by positivity)
-    (show 0 < (X : ℝ) ^ 3 by
-      exact pow_pos (by exact_mod_cast hX) 3)).2
+    (show 0 < (B : ℝ) ^ 3 by exact pow_pos hBpos 3)
+    (show 0 < (X : ℝ) ^ 3 by exact pow_pos hXpos 3)).2
   calc
     ((h : ℝ) * (N : ℝ) * (K : ℝ) ^ 2) * (X : ℝ) ^ 3
         ≤ ((H : ℝ) * (N : ℝ) * (K : ℝ) ^ 2) * (X : ℝ) ^ 3 :=
@@ -98,13 +99,12 @@ theorem reciprocalQuadraticRoundedKey_le
   calc
     (reciprocalQuadraticRoundedKey h N K B : ℝ)
         ≤ reciprocalQuadraticCoefficient h N K B + 1 / 2 := hfloor
-    _ ≤ reciprocalQuadraticCoefficient H N K X + 1 / 2 :=
-      add_le_add_right
-        (reciprocalQuadraticCoefficient_le h H N K B X hh hXB hX) _
+    _ ≤ reciprocalQuadraticCoefficient H N K X + 1 / 2 := by
+      linarith [reciprocalQuadraticCoefficient_le h H N K B X hh hXB hX]
 
 /-- The set of rounded quadratic coefficients actually occurring among a
 finite family of (harmonic, block-start) pairs. -/
-def reciprocalQuadraticKeySet
+noncomputable def reciprocalQuadraticKeySet
     (pairs : Finset (ℕ × ℕ)) (N K : ℕ) : Finset ℕ :=
   pairs.image (fun p => reciprocalQuadraticRoundedKey p.1 N K p.2)
 
@@ -150,7 +150,7 @@ theorem reciprocalQuadraticKeySet_card_le_real
   linarith
 
 /-- Reduce the occurring quadratic keys modulo the exact K² period. -/
-def reciprocalQuadraticResidueSet
+noncomputable def reciprocalQuadraticResidueSet
     (pairs : Finset (ℕ × ℕ)) (N K : ℕ) : Finset ℕ :=
   (reciprocalQuadraticKeySet pairs N K).image (fun q => q % (K ^ 2))
 
@@ -164,13 +164,18 @@ theorem reciprocalQuadraticResidueSet_card_le
       min (K ^ 2)
         (Nat.floor (reciprocalQuadraticCoefficient H N K X + 1 / 2) + 1) := by
   classical
-  have hperiod :
-      (reciprocalQuadraticResidueSet pairs N K).card ≤ K ^ 2 := by
-    apply Finset.card_le_card
+  have hsubset :
+      reciprocalQuadraticResidueSet pairs N K ⊆ Finset.range (K ^ 2) := by
     intro q hq
     rcases Finset.mem_image.mp hq with ⟨q', hq', rfl⟩
     simp only [Finset.mem_range]
     exact Nat.mod_lt q' (pow_pos hK 2)
+  have hperiod :
+      (reciprocalQuadraticResidueSet pairs N K).card ≤ K ^ 2 := by
+    calc
+      (reciprocalQuadraticResidueSet pairs N K).card
+          ≤ (Finset.range (K ^ 2)).card := Finset.card_le_card hsubset
+      _ = K ^ 2 := Finset.card_range _
   have hraw :
       (reciprocalQuadraticResidueSet pairs N K).card ≤
         Nat.floor (reciprocalQuadraticCoefficient H N K X + 1 / 2) + 1 := by
@@ -226,8 +231,8 @@ theorem reciprocalQuadraticResidueSet_card_le_sqrt_range
     calc
       (Nat.floor (reciprocalQuadraticCoefficient H N K X + 1 / 2) : ℝ)
           ≤ reciprocalQuadraticCoefficient H N K X + 1 / 2 := hfloor'
-      _ ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 1 / 2 :=
-        add_le_add_right hcoeff _
+      _ ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 1 / 2 := by
+        linarith [hcoeff]
   have hcard := reciprocalQuadraticResidueSet_card_le
     pairs H N K X hK hX hRange
   rcases le_min_iff.mp hcard with ⟨hperiod, hraw⟩
@@ -259,7 +264,14 @@ theorem reciprocalQuadraticResidueSet_card_le_two_sqrt_range
   have hfloor := Nat.floor_le
     (show 0 ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 1 / 2 by
       positivity)
-  linarith
+  calc
+    ((reciprocalQuadraticResidueSet pairs N K).card : ℝ)
+        ≤ (Nat.floor ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 1 / 2) : ℝ) + 1 :=
+          hcardR
+    _ ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 3 / 2 := by
+          linarith [hfloor]
+    _ ≤ 2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) := by
+          linarith [hLarge]
 
 /-- The table has K possible linear residues and one column for each occurring
 quadratic residue. Under the block-length bound K ≤ X/N^(1/4), its number
