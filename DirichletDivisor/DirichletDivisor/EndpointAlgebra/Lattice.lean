@@ -131,9 +131,17 @@ range `n` is `2j+2`, within which `Cf_support` confines them to
 `j+1 ≤ m ≤ 2j+1`.
 
 No `K₀`, no `K₁`: every `k ≥ 1` is in the `tsum`, and the band is subtracted
-explicitly. -/
+explicitly.
+
+The `m = 0` term has to be excluded from the summability hypothesis, and cannot
+simply be assumed away: `pairTerm x 0 k = 2` for every `k`, so it is *not* summable
+and a hypothesis `∀ m ∈ range n, Summable (pairTerm x m)` would be unsatisfiable,
+making the theorem vacuous. It is harmless because the coefficient vanishes —
+`Cf_right_zero` gives `Cf d A x c j 0 = 0` — so `hC0` is exactly what the
+application supplies. -/
 theorem tsum_offBand_order (C : ℕ → ℂ) (x : ℂ) (n : ℕ) (B : Finset ℕ)
-    (hsum : ∀ m ∈ range n, Summable (pairTerm x m)) :
+    (hC0 : C 0 = 0)
+    (hsum : ∀ m ∈ range n, m ≠ 0 → Summable (pairTerm x m)) :
     ∑' k, offBand B (fun k => ∑ m ∈ range n, C m * pairTerm x m k) k
       = ∑ m ∈ range n, C m * ((∑' k, pairTerm x m k) - ∑ k ∈ B, pairTerm x m k) := by
   have hptwise : ∀ k,
@@ -142,8 +150,12 @@ theorem tsum_offBand_order (C : ℕ → ℂ) (x : ℂ) (n : ℕ) (B : Finset ℕ
     intro k
     by_cases hk : k ∈ B <;> simp [offBand, hk]
   have hsummable : ∀ m ∈ range n,
-      Summable (fun k => C m * offBand B (pairTerm x m) k) := fun m hm =>
-    (summable_offBand B (pairTerm x m) (hsum m hm)).mul_left (C m)
+      Summable (fun k => C m * offBand B (pairTerm x m) k) := by
+    intro m hm
+    by_cases hm0 : m = 0
+    · subst hm0
+      simp [hC0]
+    · exact (summable_offBand B (pairTerm x m) (hsum m hm hm0)).mul_left (C m)
   calc ∑' k, offBand B (fun k => ∑ m ∈ range n, C m * pairTerm x m k) k
       = ∑' k, ∑ m ∈ range n, C m * offBand B (pairTerm x m) k := tsum_congr hptwise
     _ = ∑ m ∈ range n, ∑' k, C m * offBand B (pairTerm x m) k :=
@@ -156,7 +168,10 @@ theorem tsum_offBand_order (C : ℕ → ℂ) (x : ℂ) (n : ℕ) (B : Finset ℕ
           - ∑ k ∈ B, pairTerm x m k) := by
         refine Finset.sum_congr rfl ?_
         intro m hm
-        rw [tsum_offBand B (pairTerm x m) (hsum m hm)]
+        by_cases hm0 : m = 0
+        · subst hm0
+          simp [hC0]
+        · rw [tsum_offBand B (pairTerm x m) (hsum m hm hm0)]
 
 /-- The first-order pair, in the form that shows why it converges.
 

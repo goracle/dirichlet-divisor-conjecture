@@ -600,3 +600,53 @@ it does depend on are all attested.
 and the intra-repo header convention matches `ThreeTen/RowNoSaddle.lean` (`module`,
 `public import`, whitespace linter off, `@[expose] public section`). Still uncompiled: no
 Mathlib cache was reachable (`cache.mathlib.org` is blocked here).
+
+## 15. Lean: `EndpointAlgebra/Cotangent.lean` — order zero, closed and unconditional
+
+Mathlib turns out to carry exactly what §8 needs at \(m=1\). Its `cotTerm` is
+
+\[
+\texttt{cotTerm}\ x\ n = \frac{1}{x-(n+1)}+\frac{1}{x+(n+1)},
+\]
+
+which is `pairTerm x 1 n` **on the nose, index convention included** — `n : ℕ` standing for
+the row \(n+1\), the same convention `gcol_poisson` uses. So no reindexing is needed anywhere,
+and `summable_cotTerm` together with `cot_series_rep'` give both the summability and
+
+\[
+S_1(x)=\pi\cot(\pi x)-\frac1x,
+\]
+
+the §8 formula verbatim, for every non-integer \(x\).
+
+| declaration | content |
+|---|---|
+| `pairTerm_one_eq_cotTerm` | the identification with Mathlib's term |
+| `summable_pairTerm_one` | summability of the *pair* (neither half is summable) |
+| `tsum_pairTerm_one` | \(S_1(x)=\pi\cot(\pi x)-1/x\) over the full domain \(k\ge1\) |
+| `tsum_offBand_one` | **order zero complete**: closed form with exact band subtraction |
+
+`tsum_offBand_one` has no hypotheses beyond \(x\notin\mathbb Z\). This is the first part of the
+endpoint work to be stated in Lean with nothing assumed — and it is the part that most needed
+it, since \(m=1\) is where the pairing is not a convenience but the only thing making the sum
+converge, and where the minus-pairing's divergence forces the sign.
+
+**15.1 Why \(m\ge2\) does not come for free.** Mathlib's higher-derivative version,
+`iteratedDerivWithin_cot_pi_mul_eq_mul_tsum_div_pow`, gives
+\(\partial^k(\pi\cot\pi z)=(-1)^kk!\sum_{n\in\mathbb Z}(z+n)^{-(k+1)}\) — the right shape, and
+note it is the *bilateral* sum, so \(S_m(x)=\sum_{n\in\mathbb Z}(x+n)^{-m}-x^{-m}\) is the
+cleaner way to write §8 for \(m\ge2\). But it is stated only for \(z\) in the **upper
+half-plane**, because its proof goes through the \(q\)-expansion, and our
+\(x=f'(Y)=nN/Y^2\) is real. So it does not apply. The route for \(m\ge2\) is a norm comparison
+against `Real.summable_one_div_nat_add_rpow`, whose hypothesis \(1<s\) is exactly \(m\ge2\),
+with the Hurwitz closed form supplied separately. Until then those summabilities stay explicit
+hypotheses.
+
+**15.2 A vacuous hypothesis in §14, found and fixed.** `tsum_offBand_order` as first committed
+(43b8a56) assumed `∀ m ∈ range n, Summable (pairTerm x m)`. That is **unsatisfiable**:
+`pairTerm x 0 k = 2` for every \(k\), so the \(m=0\) member is never summable and the theorem
+was vacuously true. The \(m=0\) term is harmless mathematically — its coefficient vanishes,
+`Cf_right_zero` — but the hypothesis has to say so. It now reads
+`hC0 : C 0 = 0` together with `∀ m ∈ range n, m ≠ 0 → Summable (pairTerm x m)`, and `hC0` is
+exactly what the application supplies. Worth recording as the kind of error that a green build
+would *not* have caught: it typechecks, it is provable, and it says nothing.

@@ -389,3 +389,4 @@ import DirichletDivisor.ThreeTen.Conditional
 import DirichletDivisor.EndpointAlgebra.Coefficients
 import DirichletDivisor.EndpointAlgebra.ChangeOfVar
 import DirichletDivisor.EndpointAlgebra.Lattice
+import DirichletDivisor.EndpointAlgebra.Cotangent
