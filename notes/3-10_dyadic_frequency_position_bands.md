@@ -205,11 +205,32 @@ When \(H\sqrt N/X\ge3/2\), the endpoint term is absorbed and the count is
 \(O(H\sqrt N/X)\). Multiplying by the \(K\) possible \(q_1\bmod K\) values and using
 \(K\ll XN^{-1/4}\) gives \(O(HN^{1/4})\) table cells.
 
-The module also states the final table-cell inequality, but its local build has not yet been
-reported green. The remaining formal gap is to derive the block-length inequality and
-\(K\ll XN^{-1/4}\) from the actual floor-defined block length and instantiate the uniform
-large-range condition over the selected shells. The finite-set rounded-key count itself is now
-formalized as a separate lemma family.
+The user has now reported `ReciprocalKeyCount.lean` green. The follow-on
+`ReciprocalBlockParameters.lean` has been pushed but is awaiting its first local build report.
+It defines
+\[
+R_N=\sqrt{\sqrt N},\qquad K_X=\lfloor X/R_N\rfloor,
+\qquad H_N=\lfloor N^{1/18}\rfloor+1.
+\]
+It proves both sides of the floor estimate once \(X\ge2R_N\), in particular
+\[
+K_X\le X/R_N,\qquad NK_X^2\le X^2\sqrt N,
+\]
+and includes the final partial block in the query budget:
+\[
+H_N(X/K_X+1)\le3H_NR_N.
+\]
+Combining the key count with \(K_X\le X/R_N\) gives at most \(2H_NR_N\) table
+cells. The cutoff satisfies \(N^{1/18}\le H_N\le2N^{1/18}\) for \(N\ge1\),
+so both table cells and complete block-query budget are \(O(N^{11/36})\).
+
+For every shell \(X\le N^{13/36}\), the endpoint-absorption condition follows from
+\[
+H_N\sqrt N/X\ge N^{7/36}.
+\]
+The new wrapper makes this unconditional once \(N\ge2^{36}\), an explicit but
+inessential asymptotic threshold. Thus the floor-length and uniform key-count steps are
+now stated as Lean theorems; they remain subject to the pending local build report.
 
 The per-band position-window identity is already the same divisor-window structure formalized
 in `CorrWindow.lean`, with \(L\) replaced by \(Ra/T\). The dyadic refinement does not reduce
@@ -239,11 +260,12 @@ the complete error ledger.
 
 Recommended order from here:
 
-1. Build `ReciprocalKeyCount.lean` and fix any Lean elaboration issues.
-2. Derive \(NK^2\le X^2\sqrt N\) and \(K\ll XN^{-1/4}\) from the floor block length. At the
-   re-optimized point \(H=N^{1/18}\), \(Y=N^{13/36}\), the smallest tabled shell is
-   \(X_0=HN^{1/4}=N^{11/36}\). There \(H\sqrt N/X\ge N^{7/36}\), so the rounding endpoint
-   is uniformly negligible for sufficiently large \(N\).
+1. Build `ReciprocalKeyCount.lean` (user-reported green) and the new
+   `ReciprocalBlockParameters.lean` (build not yet confirmed); fix any elaboration issues.
+2. Instantiate the block-parameter bounds on the actual dyadic shell schedule. The
+   floor-defined \(K_X\), the final-partial-block allowance, and the uniform
+   \(H_N\sqrt N/X\ge3/2\) hypothesis are now formalized; connect the shell endpoints
+   to \(X_0\asymp H_NN^{1/4}=N^{11/36}\) and \(Y=N^{13/36}\).
 3. Prove the residual-envelope approximation at this new endpoint. The normalized cubic
    coefficient is now \(O(1)\), not \(N^{-1/40}\) as in the older \(X\ge N^{1/3}\) range.
    The geometric truncation error remains \(|\beta|(K/B)^{J+1}\), so fixed \(J\) still gives
