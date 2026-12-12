@@ -175,6 +175,60 @@ theorem reciprocalHarmonicCutoff_ge (N : ℕ) :
   push_cast
   linarith
 
+/-- Matching upper estimate for the integer harmonic cutoff. -/
+theorem reciprocalHarmonicCutoff_le (N : ℕ) :
+    (reciprocalHarmonicCutoff N : ℝ) ≤
+      (N : ℝ) ^ (1 / 18 : ℝ) + 1 := by
+  have hfloor := Nat.floor_le
+    (show 0 ≤ (N : ℝ) ^ (1 / 18 : ℝ) by positivity)
+  unfold reciprocalHarmonicCutoff
+  push_cast
+  linarith
+
+/-- For N ≥ 1, the cutoff is at most twice its target power. -/
+theorem reciprocalHarmonicCutoff_le_two (N : ℕ) (hN : 1 ≤ N) :
+    (reciprocalHarmonicCutoff N : ℝ) ≤
+      2 * (N : ℝ) ^ (1 / 18 : ℝ) := by
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hone : (1 : ℝ) ≤ (N : ℝ) ^ (1 / 18 : ℝ) :=
+    Real.one_le_rpow hN1 (by norm_num)
+  calc
+    (reciprocalHarmonicCutoff N : ℝ)
+        ≤ (N : ℝ) ^ (1 / 18 : ℝ) + 1 :=
+      reciprocalHarmonicCutoff_le N
+    _ ≤ 2 * (N : ℝ) ^ (1 / 18 : ℝ) := by linarith
+
+/-- The double-square-root scale is exactly N^(1/4). -/
+theorem reciprocalQuarterScale_eq_rpow (N : ℕ) :
+    reciprocalQuarterScale N = (N : ℝ) ^ (1 / 4 : ℝ) := by
+  unfold reciprocalQuarterScale
+  rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow]
+  rw [← Real.rpow_mul (Nat.cast_nonneg N)]
+  norm_num
+
+/-- The target harmonic-cutoff times block-scale budget is O(N^(11/36)). -/
+theorem reciprocalCutoffScaleBudget_le (N : ℕ) (hN : 1 ≤ N) :
+    2 * ((reciprocalHarmonicCutoff N : ℝ) *
+        reciprocalQuarterScale N) ≤
+      4 * (N : ℝ) ^ (11 / 36 : ℝ) := by
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have hH := reciprocalHarmonicCutoff_le_two N hN
+  have hscale := reciprocalQuarterScale_eq_rpow N
+  calc
+    2 * ((reciprocalHarmonicCutoff N : ℝ) *
+        reciprocalQuarterScale N)
+        ≤ 2 * (2 * ((N : ℝ) ^ (1 / 18 : ℝ)) *
+          reciprocalQuarterScale N) :=
+      mul_le_mul_of_nonneg_left hH (by positivity)
+    _ = 4 * ((N : ℝ) ^ (1 / 18 : ℝ) *
+          (N : ℝ) ^ (1 / 4 : ℝ)) := by
+      rw [hscale]
+      ring
+    _ = 4 * (N : ℝ) ^ (11 / 36 : ℝ) := by
+      rw [← Real.rpow_add hNpos]
+      congr 1
+      <;> norm_num
+
 /-- Uniform large-range condition for every selected shell
 X ≤ N^(13/36).  The only size threshold left explicit is
 N^(7/36) ≥ 3/2; the exponent arithmetic is exact. -/
@@ -264,6 +318,54 @@ theorem reciprocalBlockTableCellCount_le (pairs : Finset (ℕ × ℕ))
       field_simp [hXpos.ne', hrootpos.ne']
       rw [hrootSq]
       ring
+
+/-- Fully instantiated table-cell bound on a selected balanced shell:
+the floor-defined K and H give O(N^(11/36)) cells, with only the explicit
+large-N threshold and shell endpoints in the hypotheses. -/
+theorem reciprocalBlockTableCellCount_le_elevenThirtySix
+    (pairs : Finset (ℕ × ℕ)) (N X : ℕ)
+    (hN : 1 ≤ N) (hX : 0 < X)
+    (hXscale : reciprocalQuarterScale N ≤ (X : ℝ))
+    (hXupper : (X : ℝ) ≤ (N : ℝ) ^ (13 / 36 : ℝ))
+    (hthreshold : 3 / 2 ≤ (N : ℝ) ^ (7 / 36 : ℝ))
+    (hRange : ∀ p ∈ pairs,
+      p.1 ≤ reciprocalHarmonicCutoff N ∧ X ≤ p.2) :
+    (reciprocalBlockLength N X : ℝ) *
+        (reciprocalQuadraticResidueSet pairs N
+          (reciprocalBlockLength N X)).card ≤
+      4 * (N : ℝ) ^ (11 / 36 : ℝ) := by
+  have hNpos : 0 < N := by omega
+  have hLarge := reciprocalLargeRange_of_shell_upper
+    N X hNpos hX hXupper hthreshold
+  have hcount := reciprocalBlockTableCellCount_le
+    pairs N X hNpos hX hXscale
+    (reciprocalHarmonicCutoff N) hRange hLarge
+  calc
+    (reciprocalBlockLength N X : ℝ) *
+        (reciprocalQuadraticResidueSet pairs N
+          (reciprocalBlockLength N X)).card
+        ≤ 2 * ((reciprocalHarmonicCutoff N : ℝ) *
+          reciprocalQuarterScale N) := hcount
+    _ ≤ 4 * (N : ℝ) ^ (11 / 36 : ℝ) :=
+      reciprocalCutoffScaleBudget_le N hN
+
+/-- Matching O(N^(11/36)) block-query count on a shell whose lower
+endpoint is at least twice the fourth-root scale. -/
+theorem reciprocalBlockQueryCost_le_elevenThirtySix
+    (N X : ℕ) (hN : 1 ≤ N)
+    (hXlarge : 2 * reciprocalQuarterScale N ≤ (X : ℝ)) :
+    (reciprocalHarmonicCutoff N : ℝ) * (X : ℝ) /
+        (reciprocalBlockLength N X : ℝ) ≤
+      4 * (N : ℝ) ^ (11 / 36 : ℝ) := by
+  have hcost := reciprocalBlockQueryCost_le
+    N X (reciprocalHarmonicCutoff N) (by omega) hXlarge
+  calc
+    (reciprocalHarmonicCutoff N : ℝ) * (X : ℝ) /
+        (reciprocalBlockLength N X : ℝ)
+        ≤ 2 * ((reciprocalHarmonicCutoff N : ℝ) *
+          reciprocalQuarterScale N) := hcost
+    _ ≤ 4 * (N : ℝ) ^ (11 / 36 : ℝ) :=
+      reciprocalCutoffScaleBudget_le N hN
 
 end ThreeTen
 end DirichletDivisor
