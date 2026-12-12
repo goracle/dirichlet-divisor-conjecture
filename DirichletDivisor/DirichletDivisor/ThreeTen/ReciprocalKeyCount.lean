@@ -123,7 +123,7 @@ theorem reciprocalQuadraticKeySet_card_le
     rcases Finset.mem_image.mp hq with ⟨p, hp, rfl⟩
     have hqle := reciprocalQuadraticRoundedKey_le
       p.1 H N K p.2 X (hRange p hp).1 (hRange p hp).2 hX
-    change reciprocalQuadraticRoundedKey p.1 N K p.2 < R + 1
+    simp only [Finset.mem_range]
     exact Nat.lt_succ_of_le hqle
   calc
     (reciprocalQuadraticKeySet pairs N K).card
