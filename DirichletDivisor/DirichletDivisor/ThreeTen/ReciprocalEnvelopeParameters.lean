@@ -56,9 +56,13 @@ theorem reciprocalLinearRoundedKey_error_le
       (reciprocalLinearRoundedKey h N K B : ℝ) = -(f : ℝ) := by
     simp [reciprocalLinearRoundedKey, f, c]
   rw [hkey]
-  change |-(c) + (f : ℝ)| = |(f : ℝ) - c|
-  congr 1
-  ring
+  rw [sub_neg_eq_add]
+  change |-(c) + (f : ℝ)| ≤ 1 / 2
+  calc
+    |-(c) + (f : ℝ)| = |(f : ℝ) - c| := by
+      congr 1
+      ring
+    _ ≤ 1 / 2 := hround
 
 /-- The fourth-root scale has fourth power exactly N. -/
 theorem reciprocalQuarterScale_fourth (N : ℕ) :
