@@ -1,5 +1,12 @@
 # Attacking the lens product cap
 
+> **SUPERSEDED in its conclusion by `3-10_lens_direct_poisson.md`.** The cap is *false*: the
+> lens's dual support reaches \(hm=N/L^2=N^{5/14}\), attained by the diagonal \(h=m=\sqrt N/L\)
+> whose saddle sits at \(a=\sqrt N\), mid-lens. The measurements below stand — the charged
+> Farey maximum really is \(0.46N^{1/3}\), not the \(0.08N^{1/3}\) of branching nodes — but a
+> Farey product \(ab\) of a tree node is not the dual product \(hm\) the table is charged in,
+> and the two differ. §4's refutation of the aggregate bypass is unaffected.
+
 Target: the cap \(M_{\rm lens}\le N^{\mu+o(1)}\) that §10.5 of `3-10_lens_partition.md` needs to
 price the widened dual region at \(N^{1/32}M_{\rm lens}^{13/16}\). At \(\mu=1/3\) that is
 \(N^{29/96}\); any \(\mu<5/14\) already beats \(9/28\), since
