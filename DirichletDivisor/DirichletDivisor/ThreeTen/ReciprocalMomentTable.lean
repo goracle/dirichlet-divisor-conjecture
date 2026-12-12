@@ -250,96 +250,96 @@ theorem reciprocalSample_factorization_on_block (h N B K t : ℝ) (q₁ q₂ : �
 
 
 /-- The normalized residual phase
-    δ₁ t + δ₂ t² - β t³/(1+λt). -/
-def reciprocalResidualModel (δ₁ δ₂ λ β t : ℝ) : ℝ :=
-  δ₁ * t + δ₂ * t ^ 2 - β * t ^ 3 / (1 + λ * t)
+    δ₁ t + δ₂ t² - β t³/(1+lam t). -/
+def reciprocalResidualModel (δ₁ δ₂ lam β t : ℝ) : ℝ :=
+  δ₁ * t + δ₂ * t ^ 2 - β * t ^ 3 / (1 + lam * t)
 
 /-- The degree-(J+3) geometric truncation of the normalized residual. -/
 def reciprocalResidualGeometricTruncation
-    (J : ℕ) (δ₁ δ₂ λ β t : ℝ) : ℝ :=
+    (J : ℕ) (δ₁ δ₂ lam β t : ℝ) : ℝ :=
   δ₁ * t + δ₂ * t ^ 2 -
-    β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j)
+    β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j)
 
 /-- Finite geometric-series identity in the normalization used by the
     reciprocal residual. -/
 theorem reciprocalResidual_geometric_sum_identity
-    (J : ℕ) (λ t : ℝ) :
-    1 - (1 + λ * t) *
-        (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) =
-      (-λ * t) ^ (J + 1) := by
-  have hgeom := geom_sum_mul (-λ * t) (J + 1)
+    (J : ℕ) (lam t : ℝ) :
+    1 - (1 + lam * t) *
+        (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) =
+      (-lam * t) ^ (J + 1) := by
+  have hgeom := geom_sum_mul (-lam * t) (J + 1)
   calc
-    1 - (1 + λ * t) *
-        (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j)
-      = 1 + (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) *
-          ((-λ * t) - 1) := by ring
-    _ = (-λ * t) ^ (J + 1) := by linarith
+    1 - (1 + lam * t) *
+        (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j)
+      = 1 + (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) *
+          ((-lam * t) - 1) := by ring
+    _ = (-lam * t) ^ (J + 1) := by linarith
 
 /-- Exact error formula for truncating the reciprocal denominator by its
     geometric series. -/
 theorem reciprocalResidualModel_sub_geometricTruncation
-    (J : ℕ) (δ₁ δ₂ λ β t : ℝ) (hden : 1 + λ * t ≠ 0) :
-    reciprocalResidualModel δ₁ δ₂ λ β t -
-        reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t =
-      -β * t ^ 3 * ((-λ * t) ^ (J + 1) / (1 + λ * t)) := by
+    (J : ℕ) (δ₁ δ₂ lam β t : ℝ) (hden : 1 + lam * t ≠ 0) :
+    reciprocalResidualModel δ₁ δ₂ lam β t -
+        reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t =
+      -β * t ^ 3 * ((-lam * t) ^ (J + 1) / (1 + lam * t)) := by
   have hfrac :
-      1 / (1 + λ * t) -
-          (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) =
-        (-λ * t) ^ (J + 1) / (1 + λ * t) := by
+      1 / (1 + lam * t) -
+          (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) =
+        (-lam * t) ^ (J + 1) / (1 + lam * t) := by
     field_simp [hden]
-    exact reciprocalResidual_geometric_sum_identity J λ t
+    exact reciprocalResidual_geometric_sum_identity J lam t
   unfold reciprocalResidualModel reciprocalResidualGeometricTruncation
   calc
-    (δ₁ * t + δ₂ * t ^ 2 - β * t ^ 3 / (1 + λ * t)) -
+    (δ₁ * t + δ₂ * t ^ 2 - β * t ^ 3 / (1 + lam * t)) -
         (δ₁ * t + δ₂ * t ^ 2 -
           β * t ^ 3 *
-            (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j))
+            (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j))
       = -β * t ^ 3 *
-          (1 / (1 + λ * t) -
-            (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j)) := by ring
+          (1 / (1 + lam * t) -
+            (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j)) := by ring
     _ = -β * t ^ 3 *
-          ((-λ * t) ^ (J + 1) / (1 + λ * t)) := by rw [hfrac]
+          ((-lam * t) ^ (J + 1) / (1 + lam * t)) := by rw [hfrac]
 
 /-- On the real unit block, the geometric truncation error is at most
-    |β| λ^(J+1). -/
+    |β| lam^(J+1). -/
 theorem abs_reciprocalResidualModel_sub_geometricTruncation_le
-    (J : ℕ) (δ₁ δ₂ λ β t : ℝ)
-    (hλ : 0 ≤ λ) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
-    |reciprocalResidualModel δ₁ δ₂ λ β t -
-        reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t| ≤
-      |β| * λ ^ (J + 1) := by
-  have hden : 0 < 1 + λ * t := by
+    (J : ℕ) (δ₁ δ₂ lam β t : ℝ)
+    (hλ : 0 ≤ lam) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
+    |reciprocalResidualModel δ₁ δ₂ lam β t -
+        reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t| ≤
+      |β| * lam ^ (J + 1) := by
+  have hden : 0 < 1 + lam * t := by
     nlinarith [mul_nonneg hλ ht₀]
   rw [reciprocalResidualModel_sub_geometricTruncation
-    J δ₁ δ₂ λ β t hden.ne']
+    J δ₁ δ₂ lam β t hden.ne']
   rw [abs_mul, abs_neg, abs_mul, abs_of_nonneg (pow_nonneg ht₀ 3),
     abs_div, abs_pow, abs_neg, abs_mul,
     abs_of_nonneg hλ, abs_of_nonneg ht₀, abs_of_pos hden]
-  have hden₁ : 1 ≤ 1 + λ * t := by
+  have hden₁ : 1 ≤ 1 + lam * t := by
     nlinarith [mul_nonneg hλ ht₀]
   have htPow : t ^ (J + 4) ≤ 1 := pow_le_one₀ ht₀ ht₁
-  have hcoef : 0 ≤ |β| * λ ^ (J + 1) := by positivity
+  have hcoef : 0 ≤ |β| * lam ^ (J + 1) := by positivity
   calc
-    |β| * t ^ 3 * (λ * t) ^ (J + 1) / (1 + λ * t)
-      ≤ |β| * t ^ 3 * (λ * t) ^ (J + 1) :=
+    |β| * t ^ 3 * (lam * t) ^ (J + 1) / (1 + lam * t)
+      ≤ |β| * t ^ 3 * (lam * t) ^ (J + 1) :=
         div_le_self (by positivity) hden₁
-    _ = |β| * λ ^ (J + 1) * t ^ (J + 4) := by
+    _ = |β| * lam ^ (J + 1) * t ^ (J + 4) := by
       rw [mul_pow]
       calc
-        |β| * t ^ 3 * (λ ^ (J + 1) * t ^ (J + 1))
-          = |β| * λ ^ (J + 1) * (t ^ 3 * t ^ (J + 1)) := by ring
-        _ = |β| * λ ^ (J + 1) * t ^ (3 + (J + 1)) := by
+        |β| * t ^ 3 * (lam ^ (J + 1) * t ^ (J + 1))
+          = |β| * lam ^ (J + 1) * (t ^ 3 * t ^ (J + 1)) := by ring
+        _ = |β| * lam ^ (J + 1) * t ^ (3 + (J + 1)) := by
           rw [← pow_add]
-        _ = |β| * λ ^ (J + 1) * t ^ (J + 4) := by congr 2 <;> omega
-    _ ≤ |β| * λ ^ (J + 1) := by
+        _ = |β| * lam ^ (J + 1) * t ^ (J + 4) := by congr 2 <;> omega
+    _ ≤ |β| * lam ^ (J + 1) := by
       calc
-        |β| * λ ^ (J + 1) * t ^ (J + 4)
-          ≤ |β| * λ ^ (J + 1) * 1 :=
+        |β| * lam ^ (J + 1) * t ^ (J + 4)
+          ≤ |β| * lam ^ (J + 1) * 1 :=
             mul_le_mul_of_nonneg_left htPow hcoef
-        _ = |β| * λ ^ (J + 1) := by ring
+        _ = |β| * lam ^ (J + 1) := by ring
 
 /-- The original residual is exactly the normalized model with
-    λ = K/B and β = h N K³/B⁴. -/
+    lam = K/B and β = h N K³/B⁴. -/
 theorem reciprocalPhaseResidual_eq_reciprocalResidualModel
     (h N B K t : ℝ) (q₁ q₂ : ℤ)
     (hB : B ≠ 0) (hBK : B + K * t ≠ 0) :
@@ -356,8 +356,8 @@ theorem reciprocalPhaseResidual_eq_reciprocalResidualModel
 
 /-- The geometric residual polynomial has degree at most J+3. -/
 theorem reciprocalResidualGeometricPolynomial_natDegree_le
-    (J : ℕ) (δ₁ δ₂ λ β : ℝ) :
-    (reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).natDegree ≤ J + 3 := by
+    (J : ℕ) (δ₁ δ₂ lam β : ℝ) :
+    (reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).natDegree ≤ J + 3 := by
   classical
   unfold reciprocalResidualGeometricPolynomial
   have hlin : (Polynomial.C δ₁ * Polynomial.X).natDegree ≤ J + 3 := by
@@ -366,7 +366,7 @@ theorem reciprocalResidualGeometricPolynomial_natDegree_le
     exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega)
   have hsum :
       (∑ j ∈ Finset.range (J + 1),
-        Polynomial.C (-β * (-λ) ^ j) * Polynomial.X ^ (j + 3)).natDegree
+        Polynomial.C (-β * (-lam) ^ j) * Polynomial.X ^ (j + 3)).natDegree
           ≤ J + 3 := by
     apply Polynomial.natDegree_sum_le_of_forall_le
     intro j hj
@@ -407,8 +407,13 @@ theorem norm_unitPhase_sub_le
   have hdecomp :
       unitPhase x - unitPhase y =
         unitPhase y * (unitPhase (x - y) - 1) := by
-    rw [show x = y + (x - y) by ring, unitPhase_add]
-    ring
+    have hx : y + (x - y) = x := by ring
+    calc
+      unitPhase x - unitPhase y
+          = unitPhase (y + (x - y)) - unitPhase y := by rw [hx]
+      _ = unitPhase y * unitPhase (x - y) - unitPhase y := by
+            rw [unitPhase_add]
+      _ = unitPhase y * (unitPhase (x - y) - 1) := by ring
   rw [hdecomp, norm_mul, unitPhase_norm, one_mul]
   unfold unitPhase
   exact Complex.norm_exp_sub_one_le hxy
@@ -441,26 +446,26 @@ theorem norm_unitPhase_sub_taylor_le_of_phase_error
 /-- The complex polynomial obtained by Taylor-expanding the exponential
     of the real geometric residual polynomial. -/
 noncomputable def reciprocalResidualExponentialTaylorPolynomial
-    (J M : ℕ) (δ₁ δ₂ λ β : ℝ) : Polynomial ℂ :=
+    (J M : ℕ) (δ₁ δ₂ lam β : ℝ) : Polynomial ℂ :=
   ∑ m ∈ Finset.range (M + 1),
     Polynomial.C ((2 * Real.pi * Complex.I) ^ m / (m.factorial : ℂ)) *
-      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).map
         (algebraMap ℝ ℂ)) ^ m
 
 /-- Evaluating the complex Taylor polynomial gives exactly the truncated
     exponential series at the real geometric residual. -/
 theorem reciprocalResidualExponentialTaylorPolynomial_eval
-    (J M : ℕ) (δ₁ δ₂ λ β t : ℝ) :
-    (reciprocalResidualExponentialTaylorPolynomial J M δ₁ δ₂ λ β).eval
+    (J M : ℕ) (δ₁ δ₂ lam β t : ℝ) :
+    (reciprocalResidualExponentialTaylorPolynomial J M δ₁ δ₂ lam β).eval
         (t : ℂ) =
       unitPhaseTaylor (M + 1)
-        (reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t) := by
+        (reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t) := by
   unfold reciprocalResidualExponentialTaylorPolynomial unitPhaseTaylor
   rw [Polynomial.eval_finsetSum]
   have hEval :
-      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).map
         (algebraMap ℝ ℂ)).eval (t : ℂ) =
-        (reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t : ℂ) := by
+        (reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t : ℂ) := by
     rw [Polynomial.eval_map, Polynomial.eval₂_at_apply,
       reciprocalResidualGeometricPolynomial_eval]
   apply Finset.sum_congr rfl
@@ -473,33 +478,33 @@ theorem reciprocalResidualExponentialTaylorPolynomial_eval
 
 /-- The exponential Taylor polynomial has degree at most M(J+3). -/
 theorem reciprocalResidualExponentialTaylorPolynomial_natDegree_le
-    (J M : ℕ) (δ₁ δ₂ λ β : ℝ) :
-    (reciprocalResidualExponentialTaylorPolynomial J M δ₁ δ₂ λ β).natDegree
+    (J M : ℕ) (δ₁ δ₂ lam β : ℝ) :
+    (reciprocalResidualExponentialTaylorPolynomial J M δ₁ δ₂ lam β).natDegree
       ≤ M * (J + 3) := by
   classical
   unfold reciprocalResidualExponentialTaylorPolynomial
   have hbase :
-      (reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).natDegree
+      (reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).natDegree
         ≤ J + 3 :=
-    reciprocalResidualGeometricPolynomial_natDegree_le J δ₁ δ₂ λ β
+    reciprocalResidualGeometricPolynomial_natDegree_le J δ₁ δ₂ lam β
   have hmap :
-      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).map
         (algebraMap ℝ ℂ)).natDegree ≤ J + 3 :=
     (Polynomial.natDegree_map_le).trans hbase
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro m hm
   have hmle : m ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
   have hpow :
-      (((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+      (((reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).map
         (algebraMap ℝ ℂ)) ^ m).natDegree ≤ m * (J + 3) :=
     Polynomial.natDegree_pow_le_of_le m hmap
   calc
     (Polynomial.C ((2 * Real.pi * Complex.I) ^ m / (m.factorial : ℂ)) *
-      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).map
         (algebraMap ℝ ℂ)) ^ m).natDegree
       ≤ (Polynomial.C ((2 * Real.pi * Complex.I) ^ m /
             (m.factorial : ℂ))).natDegree +
-          (((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+          (((reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).map
             (algebraMap ℝ ℂ)) ^ m).natDegree :=
         Polynomial.natDegree_mul_le
     _ ≤ 0 + m * (J + 3) := by
@@ -508,34 +513,35 @@ theorem reciprocalResidualExponentialTaylorPolynomial_natDegree_le
       simpa using Nat.mul_le_mul_right (J + 3) hmle
 
 
+/-- The Taylor polynomial for the weighted residual envelope. The linear
+    factor B+Kt is included so its degree is one more than the exponential
+    Taylor polynomial. -/
+noncomputable def reciprocalWeightedEnvelopeTaylorPolynomial
+    (J M : ℕ) (B K δ₁ δ₂ lam β : ℝ) : Polynomial ℂ :=
+  (Polynomial.C (B : ℂ) +
+    Polynomial.C (K : ℂ) * Polynomial.X) *
+      reciprocalResidualExponentialTaylorPolynomial J M δ₁ δ₂ lam β
+
 /-- Evaluation of the weighted complex polynomial is exactly the linear
     amplitude times the finite exponential Taylor sum. -/
 theorem reciprocalWeightedEnvelopeTaylorPolynomial_eval
-    (J M : ℕ) (B K δ₁ δ₂ λ β t : ℝ) :
-    (reciprocalWeightedEnvelopeTaylorPolynomial J M B K δ₁ δ₂ λ β).eval
+    (J M : ℕ) (B K δ₁ δ₂ lam β t : ℝ) :
+    (reciprocalWeightedEnvelopeTaylorPolynomial J M B K δ₁ δ₂ lam β).eval
         (t : ℂ) =
       ((B + K * t : ℝ) : ℂ) *
         unitPhaseTaylor (M + 1)
-          (reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t) := by
+          (reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t) := by
   unfold reciprocalWeightedEnvelopeTaylorPolynomial
   rw [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
     reciprocalResidualExponentialTaylorPolynomial_eval]
   ring
 
-/-- The Taylor polynomial for the weighted residual envelope. The linear
-    factor B+Kt is included so its degree is one more than the exponential
-    Taylor polynomial. -/
-noncomputable def reciprocalWeightedEnvelopeTaylorPolynomial
-    (J M : ℕ) (B K δ₁ δ₂ λ β : ℝ) : Polynomial ℂ :=
-  (Polynomial.C (B : ℂ) +
-    Polynomial.C (K : ℂ) * Polynomial.X) *
-      reciprocalResidualExponentialTaylorPolynomial J M δ₁ δ₂ λ β
 
 /-- The weighted Taylor polynomial has degree at most 1+M(J+3). -/
 theorem reciprocalWeightedEnvelopeTaylorPolynomial_natDegree_le
-    (J M : ℕ) (B K δ₁ δ₂ λ β : ℝ) :
-    (reciprocalWeightedEnvelopeTaylorPolynomial J M B K δ₁ δ₂ λ β).natDegree
+    (J M : ℕ) (B K δ₁ δ₂ lam β : ℝ) :
+    (reciprocalWeightedEnvelopeTaylorPolynomial J M B K δ₁ δ₂ lam β).natDegree
       ≤ 1 + M * (J + 3) := by
   unfold reciprocalWeightedEnvelopeTaylorPolynomial
   have hconst : (Polynomial.C (B : ℂ)).natDegree ≤ 1 := by simp
@@ -547,7 +553,7 @@ theorem reciprocalWeightedEnvelopeTaylorPolynomial_natDegree_le
         Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤ 1 := by
     simpa using Polynomial.natDegree_add_le_of_le hconst hlinear
   have hexp := reciprocalResidualExponentialTaylorPolynomial_natDegree_le
-    J M δ₁ δ₂ λ β
+    J M δ₁ δ₂ lam β
   exact (Polynomial.natDegree_mul_le).trans (Nat.add_le_add hweight hexp)
 
 /-- Every polynomial of degree at most D is evaluated by the first D+1
@@ -561,26 +567,26 @@ theorem polynomial_eval_eq_momentPolynomial_of_natDegree_le
   have hsupport : p.support ⊆ Finset.range (D + 1) := by
     intro r hr
     apply Finset.mem_range.mpr
-    have hrle := Polynomial.le_natDegree_of_mem_supp p hr
+    have hrle := Polynomial.le_natDegree_of_mem_supp r hr
     omega
   rw [Polynomial.sum_eq_of_subset
-    (f := fun n a : ℂ => a * z ^ n)
+    (fun (n : ℕ) (a : ℂ) => a * z ^ n)
     (by intro n; simp) hsupport]
 
 /-- The entire weighted Taylor block is exactly a linear combination of
     the reusable quadratic moments, with D=1+M(J+3). -/
 theorem reciprocalWeightedEnvelopeTaylorBlock_eq_tableMomentBlock
-    (J M K : ℕ) (B Kreal δ₁ δ₂ λ β : ℝ) (q₁ q₂ : ℤ) :
+    (J M K : ℕ) (B Kreal δ₁ δ₂ lam β : ℝ) (q₁ q₂ : ℤ) :
     (∑ k ∈ Finset.range K,
-      (reciprocalWeightedEnvelopeTaylorPolynomial J M B Kreal δ₁ δ₂ λ β).eval
+      (reciprocalWeightedEnvelopeTaylorPolynomial J M B Kreal δ₁ δ₂ lam β).eval
         ((k : ℂ) / (K : ℂ)) * quadraticBlockPhase K k q₁ q₂) =
       tableMomentBlock K (1 + M * (J + 3)) q₁ q₂
-        (reciprocalWeightedEnvelopeTaylorPolynomial J M B Kreal δ₁ δ₂ λ β).coeff := by
-  let P := reciprocalWeightedEnvelopeTaylorPolynomial J M B Kreal δ₁ δ₂ λ β
+        (reciprocalWeightedEnvelopeTaylorPolynomial J M B Kreal δ₁ δ₂ lam β).coeff := by
+  let P := reciprocalWeightedEnvelopeTaylorPolynomial J M B Kreal δ₁ δ₂ lam β
   have hdeg : P.natDegree ≤ 1 + M * (J + 3) := by
     dsimp [P]
     exact reciprocalWeightedEnvelopeTaylorPolynomial_natDegree_le
-      J M B Kreal δ₁ δ₂ λ β
+      J M B Kreal δ₁ δ₂ lam β
   calc
     (∑ k ∈ Finset.range K,
       P.eval ((k : ℂ) / (K : ℂ)) * quadraticBlockPhase K k q₁ q₂)
@@ -619,18 +625,18 @@ theorem abs_reciprocalPhaseResidual_sub_geometricTruncation_le
 /-- The real geometric truncation is represented by an honest polynomial
     of degree at most J+3. -/
 noncomputable def reciprocalResidualGeometricPolynomial
-    (J : ℕ) (δ₁ δ₂ λ β : ℝ) : Polynomial ℝ :=
+    (J : ℕ) (δ₁ δ₂ lam β : ℝ) : Polynomial ℝ :=
   Polynomial.C δ₁ * Polynomial.X +
     Polynomial.C δ₂ * Polynomial.X ^ 2 +
       (∑ j ∈ Finset.range (J + 1),
-        Polynomial.C (-β * (-λ) ^ j) * Polynomial.X ^ (j + 3))
+        Polynomial.C (-β * (-lam) ^ j) * Polynomial.X ^ (j + 3))
 
 /-- Evaluation of the geometric polynomial is the finite geometric
     truncation of the residual phase. -/
 theorem reciprocalResidualGeometricPolynomial_eval
-    (J : ℕ) (δ₁ δ₂ λ β t : ℝ) :
-    (reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).eval t =
-      reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t := by
+    (J : ℕ) (δ₁ δ₂ lam β t : ℝ) :
+    (reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).eval t =
+      reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t := by
   unfold reciprocalResidualGeometricPolynomial reciprocalResidualGeometricTruncation
   simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
     Polynomial.eval_X, Polynomial.eval_pow]
@@ -639,23 +645,23 @@ theorem reciprocalResidualGeometricPolynomial_eval
     Polynomial.eval_pow]
   have hsum :
       (∑ j ∈ Finset.range (J + 1),
-        (-β * (-λ) ^ j) * t ^ (j + 3)) =
-      -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) := by
+        (-β * (-lam) ^ j) * t ^ (j + 3)) =
+      -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) := by
     calc
       (∑ j ∈ Finset.range (J + 1),
-          (-β * (-λ) ^ j) * t ^ (j + 3))
+          (-β * (-lam) ^ j) * t ^ (j + 3))
         = ∑ j ∈ Finset.range (J + 1),
-            (-β * t ^ 3) * ((-λ) ^ j * t ^ j) := by
+            (-β * t ^ 3) * ((-lam) ^ j * t ^ j) := by
               apply Finset.sum_congr rfl
               intro j hj
               rw [show j + 3 = 3 + j by omega, pow_add]
               ring
       _ = ∑ j ∈ Finset.range (J + 1),
-            (-β * t ^ 3) * ((-λ * t) ^ j) := by
+            (-β * t ^ 3) * ((-lam * t) ^ j) := by
               apply Finset.sum_congr rfl
               intro j hj
               rw [← mul_pow]
-      _ = -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) := by
+      _ = -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) := by
               rw [Finset.mul_sum]
   rw [hsum]
   ring
