@@ -205,49 +205,52 @@ When \(H\sqrt N/X\ge3/2\), the endpoint term is absorbed and the count is
 \(O(H\sqrt N/X)\). Multiplying by the \(K\) possible \(q_1\bmod K\) values and using
 \(K\ll XN^{-1/4}\) gives \(O(HN^{1/4})\) table cells.
 
-The user has now reported both `ReciprocalKeyCount.lean` and
-`ReciprocalBlockParameters.lean` green. The block-parameter module defines
-\[
-R_N=\sqrt{\sqrt N},\qquad K_X=\lfloor X/R_N\rfloor,
-\qquad H_N=\lfloor N^{1/18}\rfloor+1.
-\]
-It proves both sides of the floor estimate once \(X\ge2R_N\), in particular
-\[
-K_X\le X/R_N,\qquad NK_X^2\le X^2\sqrt N,
-\]
-and includes the final partial block in the query budget:
-\[
-H_N(X/K_X+1)\le3H_NR_N.
-\]
-Combining the key count with \(K_X\le X/R_N\) gives at most \(2H_NR_N\) table
-cells. The cutoff satisfies \(N^{1/18}\le H_N\le2N^{1/18}\) for \(N\ge1\),
-so both table cells and complete block-query budget are \(O(N^{11/36})\).
-
-The module also packages the balanced-shell endpoint: if \(X\ge H_N R_N\),
-then \(H_N\ge2\) implies \(X\ge2R_N\), so the block-query estimate includes its
-final partial block. The combined theorem `reciprocalBalancedShell_bounds`
-returns table cells \(\le4N^{11/36}\) and complete block queries
-\(\le6N^{11/36}\) on the same shell, assuming \(H_NR_N\le X\le N^{13/36}\)
-and the finite-pair range. The user has confirmed this module builds green.
-
-The user has now reported \`ReciprocalEnvelopeApproximation.lean\` green.
-A companion module, \`ReciprocalEnvelopeParameters.lean\`, is now written and
-awaits its first local build. It defines the signed linear key as the negative
-of the natural-floor nearest integer to the positive linear-coefficient
-magnitude. Thus both rounded coefficients use the same \`floor(x+1/2)\`
-convention.
-
-Its theorem \`reciprocalBalancedEnvelopeParameterBounds\` takes the actual
-floor block length \(K_X\), the harmonic cutoff \(H_N\), a shell start
-\(H_NR_N\le X\), a block start \(X\le B\), and \(h\le H_N\). It derives
+The user has now reported that ReciprocalEnvelopeApproximation.lean,
+ReciprocalEnvelopeParameters.lean, and ReciprocalShellApproximation.lean
+build green. The parameter theorem reciprocalBalancedEnvelopeParameterBounds
+uses the actual floor block length \(K_X\), harmonic cutoff \(H_N\), shell
+start \(H_NR_N\le X\), block start \(X\le B\), and \(h\le H_N\). It derives
 \[
 0\le\lambda=K_X/B\le1,\qquad
 |\beta|=\left|hNK_X^3/B^4\right|\le1,
 \]
 and both linear and quadratic coefficient-rounding errors \(\le1/2\).
-The beta estimate is based on the exact identity \(R_N^4=N\) and the
-cancellation \(H_NN(B/R_N)^3=(H_NR_N)B^3\); it is not an assumption that
-the cubic coefficient tends to zero.
+The signed linear key is the negative natural-floor nearest integer to the
+positive coefficient magnitude, so both rounded coefficients use the same
+floor(x+1/2) convention. The beta estimate uses the exact identity
+\(R_N^4=N\) and the cancellation
+\(H_NN(B/R_N)^3=(H_NR_N)B^3\).
+
+The shell module instantiates the residual-envelope approximation with those
+actual rounded keys and floor blocks, and strengthens the block ratio to
+\(K_X/B\le1/R_N\). Its theorem still exposed the geometric phase-smallness
+and Taylor-ratio conditions. The new module ReciprocalTaylorTail.lean
+now discharges both at a concrete choice:
+\[
+J=7,\qquad M=511+2(\lfloor\log_2N\rfloor+1)
+          =513+2\lfloor\log_2N\rfloor.
+\]
+For \(N\ge2^{36}\), \(R_N\ge512\), making the geometric phase condition
+automatic. The existing Gevrey inequality
+\((r/e)^r\le r!\) gives the factorial tail bound
+\[
+2\frac{(18\pi)^{M+1}}{(M+1)!}\le\frac2{N^2},
+\]
+while \((1/R_N)^8=N^{-2}\). Hence the pointwise weighted-envelope error is
+bounded by
+\[
+(B+K_Xt)\frac{4\pi+2}{N^2},
+\]
+and the weighted Taylor polynomial degree is exactly
+\(5131+20\lfloor\log_2N\rfloor\). This module and its root import are
+pushed but still await the user's compiler check.
+
+At \(Y=N^{13/36}\), summing this pointwise bound over a disjoint partition of
+the columns \(a\le Y\), with the original \(h^{-2}\) weights, has total
+scale \(Y^2N^{-2}=N^{-23/18}\), below the \(1/N\) block-error budget.
+The aggregate theorem and its interaction with the finite table/factorization
+costs still need to be formalized; the pointwise theorem alone is not the
+completed eBlock ledger field.
 
 The per-band position-window identity is already the same divisor-window structure formalized
 in `CorrWindow.lean`, with \(L\) replaced by \(Ra/T\). The dyadic refinement does not reduce
@@ -277,20 +280,24 @@ the complete error ledger.
 
 Recommended order from here:
 
-1. Build \`ReciprocalEnvelopeParameters.lean\`; the key-count, block-parameter,
-   and envelope-approximation modules are user-reported green.
-2. Once the parameter module is green, combine its actual rounded keys and
-   floor-defined block with \`reciprocalResidualModel_weightedTaylor_error\`
-   in one shell-level approximation theorem. Keep the geometric error and
-   factorial Taylor tail separate.
-3. Choose a fixed \(J\) for the desired geometric power saving using
-   \(K_X/B\ll N^{-1/4}\), and prove a factorial-tail lemma with
-   \(M=O(\log N)\) (or a slightly larger fixed multiple) uniformly for the
-   \(J+2\) residual bound.
-4. Formalize the per-band Poisson/Gevrey identity, sum the position-band lengths, and combine
-   the central term \(m=N\) across all sufficiently high-frequency bands only once.
-5. Close the accuracy/cost ledger, including the divisor/factorization model and all endpoint
-   terms.
+1. Build ReciprocalTaylorTail.lean and confirm its root import. The
+   previous key-count, block-parameter, envelope-approximation,
+   envelope-parameter, and shell-instantiation modules are user-reported green.
+2. Once the Taylor-tail module is green, formalize the aggregate
+   \(\sum_{a\le Y}\sum_{h\ge1}h^{-2}\) error bound from the pointwise
+   \((B+K_Xt)O(N^{-2})\) estimate. The target is
+   \(O(Y^2N^{-2})=O(N^{-23/18})\), leaving room below \(1/N\).
+   Keep the table-cell/query count and the certified cost of all degree-
+   \(D=O(\log N)\) moments as separate ledger entries.
+3. Formalize the per-band Poisson/Gevrey identity, sum the shrinking
+   position-band lengths, and combine the central integer \(m=N\) across
+   all sufficiently high-frequency bands exactly once. The dyadic refinement
+   does not improve the widest-band exponent; its value is in making the
+   frequency decomposition and tail accounting exact.
+4. Close the complete accuracy/cost ledger, including the divisor/factorization
+   model, the band tails, and all endpoint terms. Do not identify the
+   \(11/36\) layer bound with a completed algorithmic theorem before this is
+   done.
 
 A direct polylog evaluator for every weighted moment \(quadraticMoment\;K\;r\;q_1\;q_2\)
 would remove the table and its key-count/FFT-precision obligations. But that is a separate
