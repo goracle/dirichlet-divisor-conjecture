@@ -311,6 +311,13 @@ The cone has \(k_0=Qn\) and \(n\leq\sqrt{M_{\rm prod}/Q}=N^{1/15+o(1)}\). Since 
 \]
 So the exact combined Fresnel-plus-q_0,\ldots,q_3 expression can be evaluated directly on the transition band in \(N^{1/4+o(1)}\) work, still below the \(N^{3/10}\) budget.
 
+> **Operating point.** This subsection is the \(K=4\) point: four retained orders
+> \(q_0,\ldots,q_3\), width \(U=N^{1/5}\), band \(N^{1/4}\). The synchronized endpoint work
+> runs at \(K=8\) and carries \(j\le7\), so there the band must evaluate
+> \(q_0,\ldots,q_7\) against the \(K=8\) Fresnel tail, with the \(K\)-matched width. See §23
+> of `3-10_endpoint_pairing_all_orders.md` for the reconciliation and the \(K\)/band
+> trade-off; \(U=N^{1/5}\) is safe but suboptimal even at \(K=4\).
+
 Outside the band, \(w=|u_Y|\geq U\). Four integrations by parts in the Fresnel tail give
 \[
 \Phi(w)=e^{-i\pi w^2}

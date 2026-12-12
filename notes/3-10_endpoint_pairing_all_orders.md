@@ -1194,3 +1194,89 @@ pairing ✓ (§7), full-range evaluator ✓ (§8, Lean §§14–16), order-zero 
 O-HA ✓ (§§21–22), transition-band match ✗. §11's overall verdict stays **CONDITIONAL** — on the
 pre-existing global symbol lemma for bounded \(\alpha\) and on the band match — but it is no
 longer conditional on anything about the high-\(\alpha\) rows.
+
+## 23. The transition-band match: verified, and the two operating points reconciled
+
+This is the last endpoint item §11 left open — "the band evaluator's own output has not been
+checked term-by-term against that subtraction". It has now been checked, and the thing that was
+actually unreconciled was not a proof but an operating point.
+
+**23.1 The per-term identity, verified on the real band set.** On the band the evaluator forms
+the endpoint terms from the same IBP recurrence that `osc_ibp_iter` runs, i.e. \(Q_j^++Q_j^-\)
+at that \(k\); (8.1) subtracts \(\sum_mC_{j,m}\big((x-k)^{-m}+(x+k)^{-m}\big)\). By Lemma 2.1
+these are the same number. Checked directly at 120 digits over the seven band points around
+\(k_0=\lfloor x\rfloor\) and every order \(j=0,\dots,7\)
+(`endpoint_band_match.py`):
+
+| \(k\) | \(j=0\) | \(j=3\) | \(j=7\) |
+|---|---|---|---|
+| \(k_0-3\) | 1.29e-121 | 1.09e-121 | 3.66e-121 |
+| \(k_0\) | 0 | 1.88e-121 | 4.93e-121 |
+| \(k_0+3\) | 1.06e-121 | 2.14e-121 | 4.32e-121 |
+
+Worst over all 56 (point, order) pairs: \(6.9\times10^{-121}\). The resonant row \(k=k_0\) is
+included, where the magnitudes reach \(5.7\times10^{17}\) at \(j=7\) and the match is still
+exact. **So nothing is double-counted and nothing is dropped**: the band evaluator computes
+precisely the terms (8.1) removes.
+
+**23.2 What was really unreconciled: \(K=4\) versus \(K=8\).** §6 of
+`3-10_chirp_endpoint_accounting.md` retains \(q_0,\dots,q_3\) with \(U=N^{1/5}\) and band
+\(N^{1/4}\); the synchronized work of §§2–9 here carries \(j\le7\) at \(K=8\). Those are two
+operating points, not a contradiction, but the match is only an identity if **both sides use the
+same order range and the same width**. At \(K=8\) the band must evaluate \(q_0,\dots,q_7\)
+against the \(K=8\) Fresnel tail. That costs a constant factor per band point and leaves the
+band *count* (6.4) untouched, so it is free. §6 is now annotated to say which point it is.
+This is the version mismatch flagged in review, located and resolved.
+
+**23.3 The width must be \(K\)-matched, and \(N^{1/5}\) is suboptimal.** The band count (6.4)
+with \(U=N^\theta\) has three terms \(N^{1/15}\), \(N^{\theta+1/20}\),
+\(N^{2\theta-3/10}\) — the middle one dominating — so
+
+\[
+\text{band exponent}=\max\!\big(\tfrac1{15},\ \theta+\tfrac1{20}\big),
+\qquad
+\theta_K\ \ge\ \frac{41/30+\delta+\log_N(C_{\rm tot}|a_K|)}{2K}.
+\]
+
+At \(\theta=1/5\) this gives \(1/5+1/20=1/4\), reproducing (6.4) exactly — a good check on both
+formulas. But the \(K\)-matched width is smaller: \(\theta_4=0.1620\) (band 0.2120) and
+\(\theta_8=0.0833\) (band 0.1333) at \(N=10^{30}\). So \(U=N^{1/5}\) is a safe choice that
+leaves a factor \(N^{0.04}\) on the table even at \(K=4\).
+
+**23.4 The \(K\)/band trade-off has an optimum, and it is out of reach.** Raising \(K\) shrinks
+the band, but \(|a_K|=(2K-1)!!/(2\pi)^{K+1}\) grows super-factorially and eventually wins
+(`endpoint_band_order_tradeoff.py`, \(N=10^{30}\)):
+
+| \(K\) | 4 | 6 | 8 | 12 | 20 | 50 | 80 | 120 |
+|---|---|---|---|---|---|---|---|---|
+| band exp | 0.2120 | 0.1591 | 0.1333 | 0.1083 | 0.0897 | 0.0762 | 0.0746 | 0.0747 |
+
+The minimum sits near \(K\approx80\) at this \(N\) and the gain past \(K=12\) is slight. Two
+further points: the \(1/15=0.0667\) floor is **never** reached at \(N=10^{30}\) (an earlier
+guess that it would be hit at \(K=41\) ignored the growth of \(|a_K|\) and is withdrawn); and
+the precision cost rises as \((2K-1)\cdot\tfrac{11}{15}\log_{10}N\) digits — 330 at \(K=8\),
+506 at \(K=12\), 858 at \(K=20\) for \(N=10^{30}\). So \(K=8\) is the sensible operating point:
+band \(13/96=0.1354\) asymptotically, inside the \(N^{3/10}\) budget by a wide margin, at a
+precision the §9 evaluator already meets.
+
+**23.5 Endpoint ledger: closed, modulo one pre-existing obligation.**
+
+| item | status |
+|---|---|
+| full Poisson domain \(1\le k<\infty\) | §6 ✓ |
+| all-order plus pairing \(Q_j^++Q_j^-\) | §7 ✓ |
+| full-range evaluator, exact band subtraction | §8 ✓, Lean §§14–16 |
+| integer-resonance regularization | §8.1 ✓ |
+| order-zero closed form | §15 ✓ |
+| O-HA, the \(nk>M_{\rm prod}\) rows | §§21–22 ✓ |
+| transition-band term-by-term match | §23 ✓ |
+| global \(L^1\) symbol lemma, bounded \(\alpha\) | **open** (pre-existing) |
+
+The upper endpoint now rests on a single obligation, and it is one that predates all of this
+work: (4.8) for \(0\le\alpha\le1\), which §4 of the chirp note still labels a proof obligation
+pending its tail differentiations. §21 proved the \(\alpha\ge1\) half.
+
+§11's verdict therefore moves from CONDITIONAL-with-two-open-endpoint-items to
+**CONDITIONAL on the bounded-\(\alpha\) symbol lemma alone**. The full \(3/10\) algorithm is
+still not claimed: the lens/R2 work, `corrSum`, and the global assembly are untouched by any of
+this, and the Lean modules of §§13–17 remain uncompiled.
