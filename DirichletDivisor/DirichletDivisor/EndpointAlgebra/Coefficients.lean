@@ -309,7 +309,6 @@ theorem Q_eq_sum (d : RingDeriv F) (A x v u : F) (hdu : d u = -(d x) * u ^ 2) :
     rw [Q_zero, show 2 * 0 + 2 = 1 + 1 from by norm_num, Finset.sum_range_succ,
       Finset.sum_range_succ, Finset.sum_range_zero]
     simp only [Cf_right_zero, Cf_zero_zero, if_pos, pow_one, zero_mul, zero_add]
-    ring
   | succ j ih =>
     have hder : d (Q d A v u j)
         = ∑ m ∈ range (2 * j + 2),

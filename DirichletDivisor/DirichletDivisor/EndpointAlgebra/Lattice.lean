@@ -52,7 +52,7 @@ forces the sign at order zero.
 
 The two terms are the contributions of the two phase derivatives `D₊ = x - k` and
 `D₋ = x + k`; by `Coefficients.Q_add_eq_sum` they carry the *same* coefficient. -/
-def pairTerm (x : ℂ) (m k : ℕ) : ℂ :=
+noncomputable def pairTerm (x : ℂ) (m k : ℕ) : ℂ :=
   ((x - ((k : ℂ) + 1))⁻¹) ^ m + ((x + ((k : ℂ) + 1))⁻¹) ^ m
 
 /-- `f` with the finite transition band `B` zeroed out. -/
