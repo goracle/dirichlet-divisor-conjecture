@@ -224,6 +224,13 @@ Combining the key count with \(K_X\le X/R_N\) gives at most \(2H_NR_N\) table
 cells. The cutoff satisfies \(N^{1/18}\le H_N\le2N^{1/18}\) for \(N\ge1\),
 so both table cells and complete block-query budget are \(O(N^{11/36})\).
 
+The module now also packages the balanced-shell endpoint itself:
+if \(X\ge H_N R_N\), then \(H_N\ge2\) implies \(X\ge2R_N\), so the
+block-query estimate includes its final partial block. The combined theorem
+`reciprocalBalancedShell_bounds` returns both the table-cell bound
+\(4N^{11/36}\) and the full block-query bound \(6N^{11/36}\) for the same
+shell, assuming \(H_NR_N\le X\le N^{13/36}\) and the finite-pair range.
+
 For every shell \(X\le N^{13/36}\), the endpoint-absorption condition follows from
 \[
 H_N\sqrt N/X\ge N^{7/36}.
