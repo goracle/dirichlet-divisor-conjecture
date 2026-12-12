@@ -100,6 +100,41 @@ theorem reciprocalBlockLength_square_bound (N X : ℕ)
       rw [hrootSq, ← hNroot]
       ring
 
+/-- Once X is at least twice the fourth-root scale, the floor block
+length is at least half the continuous block length.  This is the lower
+bound needed to turn X/K block queries into O(N^(1/4)) queries per harmonic. -/
+theorem reciprocalBlockLength_ge_half (N X : ℕ) (hN : 0 < N)
+    (hXlarge : 2 * reciprocalQuarterScale N ≤ (X : ℝ)) :
+    (X : ℝ) / (2 * reciprocalQuarterScale N) ≤
+      (reciprocalBlockLength N X : ℝ) := by
+  have hrootpos := reciprocalQuarterScale_pos N hN
+  have hratio : 2 ≤ (X : ℝ) / reciprocalQuarterScale N :=
+    (le_div_iff₀ hrootpos).2 hXlarge
+  have hfloor := Nat.lt_floor_add_one
+    ((X : ℝ) / reciprocalQuarterScale N)
+  have hfloor' :
+      (X : ℝ) / reciprocalQuarterScale N <
+        (reciprocalBlockLength N X : ℝ) + 1 := by
+    simpa [reciprocalBlockLength] using hfloor
+  have hhalf :
+      (X : ℝ) / (2 * reciprocalQuarterScale N) =
+        ((X : ℝ) / reciprocalQuarterScale N) / 2 := by
+    field_simp [hrootpos.ne']
+    <;> ring
+  rw [hhalf]
+  linarith
+
+/-- The floor-defined block has both sides of the expected scale once
+X ≥ 2 N^(1/4): K is between X/(2N^(1/4)) and X/N^(1/4). -/
+theorem reciprocalBlockLength_comparable (N X : ℕ) (hN : 0 < N)
+    (hXlarge : 2 * reciprocalQuarterScale N ≤ (X : ℝ)) :
+    (X : ℝ) / (2 * reciprocalQuarterScale N) ≤
+        (reciprocalBlockLength N X : ℝ) ∧
+      (reciprocalBlockLength N X : ℝ) ≤
+        (X : ℝ) / reciprocalQuarterScale N :=
+  ⟨reciprocalBlockLength_ge_half N X hN hXlarge,
+    reciprocalBlockLength_le N X hN⟩
+
 /-- The chosen integer cutoff is never smaller than N^(1/18). -/
 theorem reciprocalHarmonicCutoff_ge (N : ℕ) :
     (N : ℝ) ^ (1 / 18 : ℝ) ≤ reciprocalHarmonicCutoff N := by
