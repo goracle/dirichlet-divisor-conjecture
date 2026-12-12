@@ -289,6 +289,16 @@ exactly \([X_0,Y]\)), `reciprocalDyadicFamily_weighted_error_le_inv` and
 `reciprocalDyadicFamily_anchor_le_rpow` (every anchor \(\le N^{13/36}\), the
 hypothesis of `reciprocalLargeRange_of_shell_upper` and the key-count theorems).
 
+The family's counting entries are drafted in
+`ThreeTen/ReciprocalDyadicCost.lean`: the distinct blocks \((X,B)\) number at
+most \(3R_N(\log_2Y+1)\) (`reciprocalDyadicBlocks_card_le`, from the
+existing `reciprocalBlockQueryCost_le` shell by shell), so across \(H_N\)
+harmonics the block queries are at most
+\(6N^{11/36}(\log_2Y+1)\) (`reciprocalDyadicBlocks_queryCount_le`, from
+`reciprocalCutoffScaleBudget_le`); and the uncovered low columns number at
+most \(3N^{11/36}\) (`reciprocalShellStart_le_rpow`). These count
+queries only; the cost of the \(D+1\) moments per block is still open.
+
 Still open: columns \(a<X_0<H_NR_N+1\) (about \(N^{1/4+1/18}=N^{11/36}\) of
 them) are not covered by any shell and need their own direct treatment, which
 sits exactly at the \(11/36\) budget; the \(h>H_N\) tail is not handled
