@@ -1,12 +1,8 @@
-module
-
-public import DirichletDivisor.Gevrey
-public import DirichletDivisor.ThreeTen.ReciprocalShellApproximation
-public import Mathlib.Data.Nat.Log
+import DirichletDivisor.Gevrey
+import DirichletDivisor.ThreeTen.ReciprocalShellApproximation
+import Mathlib.Data.Nat.Log
 
 set_option linter.style.whitespace false
-
-@[expose] public section
 
 /-!
 # Fixed geometric order and logarithmic Taylor order for reciprocal shells
