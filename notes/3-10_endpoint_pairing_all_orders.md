@@ -549,3 +549,54 @@ target: the bridge from `Q` to `Oscillatory.qA`, and the analytic half of §7 (e
 from `row_integral_split` against `gcol_poisson`'s factor 2, and the common phase \(e(-c/Y)\)).
 A green theorem that *assumed* O-HA would be useful infrastructure, not a proof of the endpoint
 budget.
+
+## 14. Lean: `EndpointAlgebra/Lattice.lean` — the §8 interface
+
+Third module. It formalises the full-range evaluator of §8 and nothing analytic.
+
+The index convention is taken from the source rather than chosen: `gcol_poisson` is a
+`HasSum` over `fun k : ℕ => ... (k+1)`, so `pairTerm x m k` is the row \(k+1\) and a `tsum`
+over `k : ℕ` **is** the full Poisson domain. The docstring says so explicitly, so the
+\(K_0,K_1\) question cannot quietly come back.
+
+| declaration | content |
+|---|---|
+| `pairTerm` | the paired summand \((x-k)^{-m}+(x+k)^{-m}\), built paired on purpose |
+| `offBand`, `onBand` | the band split, by zeroing rather than by subtypes |
+| `tsum_offBand` | **off-band = full − band**, exactly, for any summable family |
+| `tsum_finsetSum` | finite sum against `tsum`, proved here by induction |
+| `tsum_offBand_order` | the same at order \(j\): \(\sum_m C_m\,(S_m-\text{band}_m)\) |
+| `pairTerm_one_eq` | \((x-k)^{-1}+(x+k)^{-1}=2x/(x^2-k^2)\) |
+
+`pairTerm_one_eq` is small but it is the point of the whole pairing: each half is
+\(O(k^{-1})\) and diverges alone, the pair is \(O(k^{-2})\). That is the algebraic shadow of
+the \(m=1\) divergence of the minus-pairing, which is what forces the plus sign at order
+zero.
+
+**14.1 What is assumed.** The full-range sums enter as explicit `Summable` hypotheses.
+Discharging them — the cotangent closed form at \(m=1\), Hurwitz at \(m\ge2\), and the
+regularizations \(S_m^{\rm reg}(M)=(1+(-1)^m)\zeta(m)-M^{-m}\), \(S_1^{\rm reg}(M)=-1/M\) — is
+the next analytic module. Keeping them as hypotheses is deliberate rather than a shortcut: the
+theorems above are exact and unconditional given them, and the debt is visible in the
+statements.
+
+**14.2 Name auditing, and one near-miss.** Every Mathlib name in all three modules was
+checked against the Mathlib source (8728 files, complete). A method note worth keeping: a
+name's declaration often cannot be grepped, because `to_additive` generates the additive
+version without it ever appearing in source — `Finset.sum_add_distrib`,
+`Finset.sum_range_succ'` and `Summable.sum_add_tsum_subtype_compl` are all like this. *Usage*
+in Mathlib is the reliable signal, not declaration.
+
+But counting raw substring occurrences is not. `tsum_sum` showed 27 "occurrences" and does
+**not exist**: every hit was inside `tsum_mul_tsum_eq_tsum_sum_antidiagonal` and friends. It
+was going to be the interchange step of `tsum_offBand_order`. `Summable.subtype`, needed for
+a subtype formulation of the band split, has genuinely zero occurrences. Both are now
+designed around: the band split uses indicator zeroing instead of subtypes, and
+`tsum_finsetSum` is proved by induction from `Summable.tsum_add` and `summable_sum`, which
+are confirmed by usage. Net effect: the module depends on fewer library names, and the ones
+it does depend on are all attested.
+
+**14.3 Imports added.** All three modules are now imported from `DirichletDivisor.lean`,
+and the intra-repo header convention matches `ThreeTen/RowNoSaddle.lean` (`module`,
+`public import`, whitespace linter off, `@[expose] public section`). Still uncompiled: no
+Mathlib cache was reachable (`cache.mathlib.org` is blocked here).
