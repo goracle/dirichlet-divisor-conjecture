@@ -389,7 +389,9 @@ theorem abs_reciprocalResidualModel_sub_geometricTruncation_le
   calc
     |β| * t ^ 3 * ((lam * t) ^ (J + 1) / (1 + lam * t))
       ≤ |β| * t ^ 3 * (lam * t) ^ (J + 1) :=
-        div_le_self (by positivity) hden₁
+        mul_le_mul_of_nonneg_left
+          (div_le_self (pow_nonneg hprod (J + 1)) hden₁)
+          (by positivity)
     _ = |β| * lam ^ (J + 1) * t ^ (J + 4) := by
       rw [mul_pow]
       calc
