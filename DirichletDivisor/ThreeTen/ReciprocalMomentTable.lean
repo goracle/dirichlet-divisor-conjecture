@@ -95,8 +95,6 @@ theorem quadraticBlockPhase_add_quadratic_period (K k : ℕ) (hK : 0 < K)
     quadraticBlockPhase K k q₁ (q₂ + (K : ℤ) ^ 2) =
       quadraticBlockPhase K k q₁ q₂ := by
   have hK0 : (K : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hK)
-  have hkcast : (((k : ℤ) ^ 2 : ℤ) : ℝ) = (k : ℝ) ^ 2 := by
-    norm_cast
   have harg :
       ((q₁ : ℝ) * ((k : ℝ) / (K : ℝ)) +
           ((q₂ + (K : ℤ) ^ 2 : ℤ) : ℝ) * (((k : ℝ) / (K : ℝ)) ^ 2)) =
