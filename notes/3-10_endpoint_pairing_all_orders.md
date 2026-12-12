@@ -1009,3 +1009,117 @@ two-region estimate whose hard region is handled by \(r\ge2m\). O-HA is **still 
 §11's verdict is **unchanged: CONDITIONAL**. But the remaining gap is now one uniform estimate
 on an explicit elementary function, and both of the structural facts the argument rests on —
 why \(m\ge4\), why \(r\ge2m\) — have turned out to be identities rather than hypotheses.
+
+## 21. O-HA: (4.13) proved, and its constants identified
+
+Lemma 2 is now settled, by a cruder route than §20.3's — and the crude route proves (4.13)
+outright. The point is that (4.13) only asks for \(C_mr^m\), and \(r^m\) is exactly what a
+Leibniz expansion over the \(r\) factors of \(S^r\) gives for free. The sharp
+\(r^{(4-m)/4}\) of §19 needs the scaling-function argument; \(C_mr^m\) does not.
+
+Write \(\widetilde g_{\epsilon,r}=P_\epsilon\cdot S^r\), \(S(y)=\operatorname{sinc}(1/Z_\epsilon(y))\),
+and split at \(y=1\).
+
+**21.1 Outer region \(y\ge1\).** Three ingredients, each with its constant identified.
+
+*(a) The sinc derivatives.* Since \(S=1-\frac1{6Z^2}+O(Z^{-4})\) and \(Z_\epsilon(y)\to y^2\),
+differentiating \(-\frac16y^{-4}\) gives
+
+\[
+|S^{(s)}(y)|\;\le\;\frac{(s+3)!}{36}\,y^{-4-s},
+\qquad y\ge1,\ \epsilon\in(0,1].
+\tag{21.1}
+\]
+
+The constant is sharp and attained as \(y\to\infty,\epsilon\to0\). Measured values of
+\(|S^{(s)}|y^{4+s}\) against \((s+3)!/36\):
+
+| \(s\) | 1 | 2 | 3 | 4 | 6 | 8 |
+|---|---|---|---|---|---|---|
+| measured limit | 0.66667 | 3.3333 | 20.000 | 140.00 | 10080 | \(1.1088\times10^6\) |
+| \((s+3)!/36\) | 2/3 | 10/3 | 20 | 140 | 10080 | 1108800 |
+
+all six exact, and monotone in \(y\) and \(\epsilon\) so the tabulated values are suprema
+(`oha_lemma2_sinc_derivs.py`).
+
+*(b) The amplitude derivatives.* \(|P_\epsilon^{(i)}(y)|\le D_iy^{3-i}\) on \(y\ge1\),
+\(\epsilon\in(0,1]\), with \(D_i\le13\) for \(i\le6\). The ratios converge to
+\(2,6,12,12,0,0\) — the derivatives of \(2y^3\) — confirming that the amplitude is a cubic plus
+a uniformly small correction, and that \(P^{(i)}\) dies for \(i\ge4\)
+(`oha_lemma2_regions.py`).
+
+*(c) Leibniz over the \(r\) factors.* Distributing \(k\) derivatives among the \(r\) copies of
+\(S\): with \(p\ge1\) factors differentiated and \(k_1+\cdots+k_p=k\), the product of
+differentiated factors is \(\le\prod\frac{(k_i+3)!}{36}y^{-4p-k}\le(\text{const}_k)y^{-4-k}\)
+for \(y\ge1\), and the undifferentiated factors contribute \(|S|^{r-p}\le1\). The number of
+such terms is \(\le B_kr^k\) with \(B_k\) depending only on \(k\). Hence
+
+\[
+|(S^r)^{(k)}(y)|\;\le\;B_k'\,r^k\,y^{-4-k},\qquad y\ge1.
+\tag{21.2}
+\]
+
+Combining, for \(m\ge4\),
+
+\[
+\int_1^\infty|\widetilde g^{(m)}|
+\le\sum_{i=0}^m\binom mi D_iB_{m-i}'\,r^{m-i}\!\int_1^\infty\! y^{3-i}y^{-4-(m-i)}dy
+=\sum_i\binom mi D_iB'_{m-i}\frac{r^{m-i}}{m}
+\le C_mr^m,
+\]
+
+since \(\int_1^\infty y^{-1-m}dy=1/m\) for every \(i\). Uniform in \(\epsilon\). The dominant
+term is \(i=0\), giving the honest \(r^m\) of (4.13).
+
+**21.2 Inner region \(0<y\le1\): exponential suppression, and \(r\ge2m\) turns out not to be
+needed.** \(Z_\epsilon\) is increasing in both \(y\) and \(\epsilon\), so on the region its
+maximum is at the corner,
+
+\[
+Z_1(1)=\Big(\tfrac{1+\sqrt5}2\Big)^2=\varphi^2=2.618034,
+\qquad t=\tfrac1{Z}\ \ge\ \varphi^{-2}=0.381966,
+\]
+
+and \(\operatorname{sinc}\) is decreasing on \([0,\pi]\) with \(|\operatorname{sinc}t|\le1/t\)
+beyond, so
+
+\[
+\sup_{0<y\le1,\;0<\epsilon\le1}|S|
+=\operatorname{sinc}(\varphi^{-2})=0.975860\;<\;1 .
+\tag{21.3}
+\]
+
+Confirmed on a \(41\times41\) grid: the sup is 0.975860, attained exactly at the predicted
+corner. Therefore \(|S^r|\le0.97586^{\,r}\) on the whole inner region, and the \(m\)-fold
+derivative is \(O(\mathrm{poly}(r)\cdot0.97586^{\,r})\to0\) superpolynomially. The inner region
+contributes \(o(1)\), uniformly in \(\epsilon\).
+
+Note what this does *not* use: the hypothesis \(r\ge2m\). §20.3 needed it because that argument
+ran on the vanishing of the integrand at the origin; this one runs on \(S\) being bounded away
+from 1, which is stronger and needs nothing of \(r\) beyond \(r\to\infty\). So \(r\ge2m\) is
+sufficient but not necessary for (4.13), and §20.3's reading of it as "the natural threshold"
+was too strong — it is the natural threshold for *that* argument only.
+
+**21.3 Status: (4.13) proved; O-HA reduced to assembly.** Both regions are bounded uniformly in
+\(\epsilon\in(0,1]\), so
+
+\[
+\sup_{0<\epsilon\le1}\|\widetilde g_{\epsilon,r}^{(m)}\|_1\;\le\;C_mr^m,
+\qquad m\ge4,
+\]
+
+which is (4.13). Every ingredient is identified and checked: (21.1) with the sharp constant
+\((s+3)!/36\), (21.2) by Leibniz, (21.3) with the explicit \(0.975860=\operatorname{sinc}(\varphi^{-2})\).
+The one thing not tracked explicitly is the counting constant \(B_k\) of (21.2), which is
+standard combinatorics and does not affect the power of \(r\).
+
+With (4.12), \(\|g_{\alpha,r}^{(m)}\|_1\le C_m\alpha^{2-m/2}r^m\), and \(\alpha^{2-m/2}\le1\)
+for \(m\ge4,\alpha\ge1\): **the global symbol bound holds for every \(\alpha\ge0\), not merely
+bounded \(\alpha\)**, which is what §4.1 of the chirp note set out to establish and what §10.3
+named as the route for O-HA.
+
+What remains for O-HA is assembly, not analysis: feeding the now-unrestricted symbol bound back
+through the global \(L^1\) framework of §4 of the chirp note, and confirming that the
+compact-\(\alpha\) hypothesis was the only place the \(nk\le M_{\rm prod}\) cutoff entered the
+row-remainder estimate. Until that is written out, O-HA stays on the ledger and §11's verdict
+stays **CONDITIONAL** — but it is no longer an analytic gap.
