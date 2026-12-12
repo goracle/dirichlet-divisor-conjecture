@@ -351,6 +351,50 @@ theorem reciprocalPhaseResidual_eq_reciprocalResidualModel
   field_simp [hB, hBK]
   <;> ring
 
+
+/-- The geometric residual truncation for the original reciprocal phase. -/
+def reciprocalPhaseResidualGeometricTruncation
+    (J : ℕ) (h N B K t : ℝ) (q₁ q₂ : ℤ) : ℝ :=
+  reciprocalResidualGeometricTruncation J
+    (-h * N * K / B ^ 2 - (q₁ : ℝ))
+    (h * N * K ^ 2 / B ^ 3 - (q₂ : ℝ))
+    (K / B) (h * N * K ^ 3 / B ^ 4) t
+
+/-- The normalized geometric approximation error for the original
+    reciprocal residual. -/
+theorem abs_reciprocalPhaseResidual_sub_geometricTruncation_le
+    (J : ℕ) (h N B K t : ℝ) (q₁ q₂ : ℤ)
+    (hB : 0 < B) (hBK : B + K * t ≠ 0)
+    (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
+    |reciprocalPhaseResidual h N B K t q₁ q₂ -
+        reciprocalPhaseResidualGeometricTruncation J h N B K t q₁ q₂| ≤
+      |h * N * K ^ 3 / B ^ 4| * (K / B) ^ (J + 1) := by
+  unfold reciprocalPhaseResidualGeometricTruncation
+  rw [reciprocalPhaseResidual_eq_reciprocalResidualModel
+    h N B K t q₁ q₂ hB.ne' hBK]
+  exact abs_reciprocalResidualModel_sub_geometricTruncation_le
+    J _ _ _ _ _ (div_nonneg (by positivity) hB.le) ht₀ ht₁
+
+/-- The real geometric truncation is represented by an honest polynomial
+    of degree at most J+3. -/
+noncomputable def reciprocalResidualGeometricPolynomial
+    (J : ℕ) (δ₁ δ₂ λ β : ℝ) : Polynomial ℝ :=
+  Polynomial.C δ₁ * Polynomial.X +
+    Polynomial.C δ₂ * Polynomial.X ^ 2 -
+      Polynomial.C β * Polynomial.X ^ 3 *
+        (∑ j ∈ Finset.range (J + 1),
+          Polynomial.C ((-λ) ^ j) * Polynomial.X ^ j)
+
+/-- Evaluation of the geometric polynomial is the finite geometric
+    truncation of the residual phase. -/
+theorem reciprocalResidualGeometricPolynomial_eval
+    (J : ℕ) (δ₁ δ₂ λ β t : ℝ) :
+    (reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).eval t =
+      reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t := by
+  simp [reciprocalResidualGeometricPolynomial,
+    reciprocalResidualGeometricTruncation, map_sum]
+  ring
+
 /-- A pointwise approximation error ε on each sample accumulates to at most
     K ε over a block of K samples. -/
 theorem norm_sum_approximation_error_le
