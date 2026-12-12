@@ -376,10 +376,10 @@ theorem abs_reciprocalResidualModel_sub_geometricTruncation_le
   have hden₁ : 1 ≤ 1 + lam * t := by
     nlinarith [mul_nonneg hLam ht₀]
   have hprod : 0 ≤ lam * t := mul_nonneg hLam ht₀
-  have hA : | -β * t ^ 3 | = |β| * t ^ 3 := by
+  have hA : |-β * t ^ 3| = |β| * t ^ 3 := by
     rw [abs_mul, abs_neg, abs_of_nonneg (pow_nonneg ht₀ 3)]
   have hB :
-      | (-(lam * t)) ^ (J + 1) / (1 + lam * t) | =
+      |(-(lam * t)) ^ (J + 1) / (1 + lam * t)| =
         (lam * t) ^ (J + 1) / (1 + lam * t) := by
     rw [abs_div, abs_pow, abs_neg,
       abs_of_nonneg hprod, abs_of_pos hden]
@@ -545,6 +545,7 @@ theorem reciprocalResidualExponentialTaylorPolynomial_eval
         (reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β)) = _
     rw [Polynomial.eval_map_apply,
       reciprocalResidualGeometricPolynomial_eval]
+    rfl
   apply Finset.sum_congr rfl
   intro m hm
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, hEval]
