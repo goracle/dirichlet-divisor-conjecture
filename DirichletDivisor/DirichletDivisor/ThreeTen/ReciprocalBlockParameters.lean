@@ -135,6 +135,38 @@ theorem reciprocalBlockLength_comparable (N X : ℕ) (hN : 0 < N)
   ⟨reciprocalBlockLength_ge_half N X hN hXlarge,
     reciprocalBlockLength_le N X hN⟩
 
+/-- The number of block queries across H harmonics is bounded by
+2 H N^(1/4), using the lower floor bound K ≥ X/(2N^(1/4)). -/
+theorem reciprocalBlockQueryCost_le (N X H : ℕ) (hN : 0 < N)
+    (hXlarge : 2 * reciprocalQuarterScale N ≤ (X : ℝ)) :
+    (H : ℝ) * (X : ℝ) /
+        (reciprocalBlockLength N X : ℝ) ≤
+      2 * ((H : ℝ) * reciprocalQuarterScale N) := by
+  have hXscale : reciprocalQuarterScale N ≤ (X : ℝ) := by
+    have hroot := reciprocalQuarterScale_pos N hN
+    linarith
+  have hKpos : 0 < reciprocalBlockLength N X :=
+    reciprocalBlockLength_pos N X hN hXscale
+  have hrootpos := reciprocalQuarterScale_pos N hN
+  have hKlower := reciprocalBlockLength_ge_half N X hN hXlarge
+  have hXle :
+      (X : ℝ) ≤ (reciprocalBlockLength N X : ℝ) *
+        (2 * reciprocalQuarterScale N) :=
+    (div_le_iff₀ (by positivity : (0 : ℝ) < 2 * reciprocalQuarterScale N)).1
+      hKlower
+  have hratio :
+      (X : ℝ) / (reciprocalBlockLength N X : ℝ) ≤
+        2 * reciprocalQuarterScale N :=
+    (div_le_iff₀ (by exact_mod_cast hKpos)).2 (by
+      simpa [mul_comm] using hXle)
+  calc
+    (H : ℝ) * (X : ℝ) / (reciprocalBlockLength N X : ℝ)
+        = (H : ℝ) *
+            ((X : ℝ) / (reciprocalBlockLength N X : ℝ)) := by ring
+    _ ≤ (H : ℝ) * (2 * reciprocalQuarterScale N) :=
+      mul_le_mul_of_nonneg_left hratio (by positivity)
+    _ = 2 * ((H : ℝ) * reciprocalQuarterScale N) := by ring
+
 /-- The chosen integer cutoff is never smaller than N^(1/18). -/
 theorem reciprocalHarmonicCutoff_ge (N : ℕ) :
     (N : ℝ) ^ (1 / 18 : ℝ) ≤ reciprocalHarmonicCutoff N := by
