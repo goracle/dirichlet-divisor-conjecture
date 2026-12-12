@@ -162,8 +162,8 @@ theorem reciprocalBalancedShell_weightedTaylor_error
     simpa [reciprocalShellBeta] using hbetaAbs
   have hdeltaOne' :
       |reciprocalShellDeltaOne h N X B| ≤ 1 / 2 := by
-    simpa [reciprocalShellDeltaOne, reciprocalShellLinearKey] using
-      hdeltaOne
+    unfold reciprocalShellDeltaOne reciprocalShellLinearKey
+    convert hdeltaOne using 1 <;> ring_nf
   have hdeltaTwo' :
       |reciprocalShellDeltaTwo h N X B| ≤ 1 / 2 := by
     simpa [reciprocalShellDeltaTwo, reciprocalShellQuadraticKey] using
@@ -173,6 +173,11 @@ theorem reciprocalBalancedShell_weightedTaylor_error
         1 / reciprocalQuarterScale N :=
     reciprocalBalancedShell_lambda_le_inv_scale
       N X B hN hXlower hXB
+  have hNpos : 0 < N := by omega
+  have hRpos := reciprocalQuarterScale_pos N hNpos
+  have hInvRnonneg :
+      0 ≤ 1 / reciprocalQuarterScale N := by
+    positivity
   have hpow_all :
       ∀ n : ℕ,
         (reciprocalShellLambda N X B) ^ n ≤
@@ -182,7 +187,9 @@ theorem reciprocalBalancedShell_weightedTaylor_error
     | zero => simp
     | succ n ih =>
         rw [pow_succ, pow_succ]
-        exact mul_le_mul ih hlamTight (by positivity) (by positivity)
+        exact mul_le_mul ih hlamTight
+          (pow_nonneg hlamNonneg' n)
+          (pow_nonneg hInvRnonneg n)
   have hpow := hpow_all (J + 1)
   have hgeomFactor :
       |reciprocalShellBeta h N X B| *
