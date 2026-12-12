@@ -46,7 +46,7 @@ place. Write throughout \(L=N^\lambda\), \(Y=N^y\), \(H=N^\eta\).
 |---|---|
 | \(K=XN^{-1/4}\), cubic remainder \(hNK^3/X^4 = hN^{1/4}/X\) | ✓ |
 | \(\le N^{\eta-1/12}\) at \(X\ge N^{1/3}\), so need \(\eta<1/12\) | ✓ |
-| \(q_2=hN/a^3\) has range \(HN/X^3\), so \(\min(K^2, H\sqrt N/X)\) buckets | ✓ (this is the step that makes the table sub-full-key) |
+| rounded \(q_2=hNK^2/B^3\) has coefficient range \(R=HNK^2/X^3\); exact rounded-value count \(\lfloor R+1/2\rfloor+1\), then reduce modulo \(K^2\) | ✓ (endpoint allowance retained) |
 | table size \(K\min(K^2,H\sqrt N/X)\le HN^{1/4}\) | ✓ |
 | block queries \(HX/K = HN^{1/4}\) | ✓ |
 | band \(h\asymp T\) concentrates on \(|N-ab|\lesssim Ra/T\) | ✓ |
@@ -193,7 +193,7 @@ ends meet, which is also why \(x_0=\theta\) was the right choice in §3.
 
 The periodicity lemmas prove reuse is *valid* with keys `(q₁ mod K, q₂ mod K²)`, which is the
 **full-key** count `K·K² = N^{3k}`. What keeps the table at `HN^{1/4}` is a different fact:
-only `H√N/X` distinct values of `q₂` ever *occur*, because `q₂ = hNK²/B³` has range `HN/X³`
+only \(O(H\sqrt N/X)\) distinct rounded values of \(q_2\) ever *occur*, because \(q_2=hNK^2/B^3\) lies in \([0,HNK^2/X^3+1/2]\). The exact finite count is \(\lfloor HNK^2/X^3+1/2\rfloor+1\); reducing modulo \(K^2\) can only shrink it. The additive endpoint matters for a theorem and is absorbed only once \(H\sqrt N/X\ge3/2\). This is the occurring-key count, not a periodicity.
 (§2, row 3). That is a counting statement about the occurring key set, not a periodicity, and
 it is not yet formalized anywhere.
 
@@ -204,10 +204,10 @@ stated before more analytic work goes in:
 
 ```
 -- occurring-key count, the reason the table is sub-full-key
-theorem occurring_q2_card_le (H X K : ℕ) (N : ℝ) : ...
-    (Finset.image (fun hb => roundKey hb) (keyBlocks H X K)).card
-      ≤ min (K ^ 2) (H * Nat.sqrt N / X)
-```
+theorem reciprocalQuadraticResidueSet_card_le_sqrt_range
+    (pairs : Finset (ℕ × ℕ)) (H N K X : ℕ) : ...
+    (reciprocalQuadraticResidueSet pairs N K).card
+      ≤ min (K ^ 2) (⌊H * sqrt(N) / X + 1/2⌋₊ + 1)
 
 Note the third row: **§2 of the proposal is already `CorrWindow.lean`**, with \(L\) replaced
 by \(Ra/T\) per band. The dyadic refinement in §3 does not reduce the cost below the widest
@@ -245,7 +245,7 @@ assumed.
 
 Recommended order, if pursued:
 1. the two `linarith` lemmas above (cheap, pins the claim at `11/36` and makes it falsifiable);
-2. `occurring_q2_card_le` — the occurring-key count. This is what separates `HN^{1/4}` from a
+2. `ReciprocalKeyCount.lean` now states the occurring-key count with the exact rounding allowance and square-root range reduction. Once this module builds, instantiate its block-length hypothesis from the chosen floor block length, then use the factor-two range bound to recover the \(HN^{1/4}\) table size. This is the combinatorial condition that keeps `full_key_table_ge`'s `6/19` out of the way;
    full-key table, and therefore what keeps `full_key_table_ge`'s `6/19` out of the way. It is
    combinatorics, not analysis, and it is the cheapest thing that could still kill the scheme;
 3. the uniform polynomial approximation of the residual envelope — the one real analysis
