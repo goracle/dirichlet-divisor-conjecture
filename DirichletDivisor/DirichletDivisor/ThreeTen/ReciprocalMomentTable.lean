@@ -18,8 +18,9 @@ to integers produces a quadratic phase whose moments can be reused. The analytic
 claim that the residual envelope has a polylog-degree polynomial approximation is
 intentionally NOT asserted here; that is the next real-analysis obligation.
 
-The file proves only exact algebra and the exact table-reuse identity. The first
-repository build is the next validation step.
+The file now proves exact reciprocal block factorization, exact table reuse,
+and a real-variable geometric truncation bound. The remaining analytic step is
+to approximate the unit-phase exponential by a finite polynomial uniformly.
 -/
 
 namespace DirichletDivisor
@@ -391,8 +392,19 @@ theorem reciprocalResidualGeometricPolynomial_eval
     (J : ℕ) (δ₁ δ₂ λ β t : ℝ) :
     (reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).eval t =
       reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t := by
-  simp [reciprocalResidualGeometricPolynomial,
-    reciprocalResidualGeometricTruncation, map_sum]
+  unfold reciprocalResidualGeometricPolynomial reciprocalResidualGeometricTruncation
+  simp only [Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul,
+    Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_pow]
+  rw [Polynomial.eval_finsetSum]
+  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
+    Polynomial.eval_pow]
+  have hsum :
+      (∑ j ∈ Finset.range (J + 1), (-λ) ^ j * t ^ j) =
+        ∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [← mul_pow]
+  rw [hsum]
   ring
 
 /-- A pointwise approximation error ε on each sample accumulates to at most
