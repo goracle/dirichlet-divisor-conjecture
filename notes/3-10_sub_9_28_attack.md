@@ -275,3 +275,100 @@ measurements here bound each coordinate's count separately and multiply, which i
 bound — the true joint count could be smaller, and §7.3's per-coordinate figures cannot see
 that); the restricted divisor weight \(d_Q(r)\); and the R2 identity, which every one of these
 costs remains conditional on regardless.
+
+---
+
+## 8. Higher Riesz means, and what the correction cost really is
+
+Two halves of the same suggestion — smooth the balanced dual harder, trade the bump for a
+position-space correction, iterate to higher Riesz means — and they come out oppositely.
+
+### 8.1 Higher Riesz means go the wrong way
+
+For the \(k\)-th mean \(\mathrm{Mid}_k=\sum_{a,b>Y}(N-ab)_+^k/k!\), the inner sum produces
+\(B_{k+1}(\{N/a\})\), whose Fourier coefficients decay like \(h^{-(k+1)}\) — one extra power per
+Riesz order, as hoped. But the \(a\)-amplitude is \(a^k\), not \(a\). B-processing
+\(\sum_a a^ke(hN/a)\) with \(g=a^k\), \(f=hN/a\), \(a_s=\sqrt{hN/m}\) gives
+
+\[
+\text{dual term}\;\asymp\;
+\frac{a_s^{k+3/2}}{\sqrt{2hN}}\cdot h^{-(k+1)}
+=N^{\frac{2k+1}4}\,(hm)^{-\frac{2k+3}4},
+\]
+
+(which reproduces the \(k=1\) value \(N^{3/4}(hm)^{-5/4}\)). Such a term falls below 1 at
+
+\[
+hm=N^{\frac{2k+1}{2k+3}}:\qquad
+\tfrac35,\ \tfrac57,\ \tfrac79,\ \tfrac9{11},\ \dots\longrightarrow1 .
+\]
+
+**The threshold rises with \(k\).** The \(h^{-(k+1)}\) gain is more than cancelled by the \(a^k\)
+amplitude growth, so a higher Riesz mean needs a *larger* dual range, not a smaller one. And the
+box-spline cutoff \(M=N/L^2\) is independent of \(k\), so there is nothing to trade against:
+raising the Riesz order buys no suppression here. The useful smoothing is already in place — the
+order-\(r\simeq\log N\) box spline is the \(k\to\infty\) version, with \(h^{-r}\) decay, and its
+inverse is a *finite explicit* band correction rather than a reconstruction by differencing.
+
+So this half of the suggestion does not work, and the reason is worth recording: the gain and
+the loss are both one power per order, and the loss wins.
+
+### 8.2 But the correction cost is not fundamental, and that is where the slack is
+
+The \(9/28\) balance is \(\text{cost}=\max\!\big(L,\;N^{1/22}M^{17/22}\big)\), \(M=N/L^2\). With
+\(L=N^\lambda\) the table exponent is \(\tfrac9{11}-\tfrac{17}{11}\lambda\), equal to \(\lambda\)
+at \(\lambda=9/28\).
+
+The \(L\) term is nothing but the cost of **enumerating** the band \(|N-ab|<L\). That is a
+weighted short-interval divisor sum — the same kind of object the whole programme computes —
+and paying \(L\) for it is paying full price. Suppose instead a band of width \(N^\lambda\) can
+be summed at cost \(N^{\lambda-\delta}\) for some \(\delta>0\). Then
+
+\[
+\lambda-\delta=\tfrac9{11}-\tfrac{17}{11}\lambda
+\;\Longrightarrow\;
+\lambda=\tfrac9{28}+\tfrac{11}{28}\delta,
+\qquad
+\boxed{\ \text{cost}=\tfrac9{28}-\tfrac{17}{28}\delta\ }
+\]
+
+so **every unit of band sublinearity returns \(17/28\) of itself in the final exponent.**
+
+| \(\delta\) | new \(\lambda\) | cost | |
+|---|---|---|---|
+| 0 | 0.32143 | 0.32143 | the current \(9/28\) |
+| 1/100 | 0.32536 | 0.31536 | |
+| **3/85** | **0.33529** | **0.30000** | exactly \(3/10\) |
+| 1/20 | 0.34107 | 0.29107 | below \(3/10\) |
+| 2/15 | 0.37381 | 0.24048 | |
+
+**So \(3/10\) is equivalent to a band sublinearity of \(\delta=3/85\approx0.0353\)**: summing a
+band of width \(N^{0.3353}\) in cost \(N^{0.3000}\). That is a far more modest-sounding statement
+than anything else on the \(3/10\) critical path, and it is the honest reformulation of the
+\(9/28\) barrier: *we are enumerating the correction band one lattice point at a time.*
+
+For calibration, the repo's own \(4/15\) programme targets a band of width \(N^{2/5}\) at cost
+\(N^{4/15}\), i.e. \(\delta=2/15\approx0.133\) — **3.8× more sublinearity than \(3/10\) needs.**
+If any part of that capability is real at \(\lambda\approx1/3\), it feeds straight back here.
+
+**Caveats.** (i) The correction is \(\sum_{|N-ab|<L}\mathrm{defect}_\psi(N-ab)\), a weighted band
+sum rather than a plain lattice count; the reformulation assumes the weight does not obstruct a
+sublinear method, which is plausible (the weight is smooth and explicit) but unverified.
+(ii) Using the \(3/10\) machinery to compute its own correction band is a recursion, and its
+well-foundedness has not been checked — at \(\lambda\approx1/3\) the band is *below* \(N^{1/3}\),
+so a full Sladkey pass (cost \(N^{1/3}\)) is not cheaper than enumeration and the sublinearity
+must come from somewhere else, e.g. the \(4/15\) short-interval machinery. (iii) Everything here
+is still downstream of R2.
+
+### 8.3 Revised priority
+
+This displaces §5's list. The table is not where the slack is — §§3 and 7 closed that off, and
+even a free table only reaches \(13/42\). The slack is in the correction band, where the current
+design pays \(L\) by enumeration and needs only a \(3/85\) discount to reach \(3/10\). The
+question to ask next is:
+
+> Can \(\sum_{|N-ab|<H}\mathrm{defect}_\psi(N-ab)\) be computed in \(o(H)\) for
+> \(H\approx N^{1/3}\), and specifically in \(N^{\lambda-3/85}\)?
+
+That is a short-interval divisor problem of exactly the type `4-15_*` already attacks, at a
+width *below* the \(4/15\) programme's \(N^{2/5}\), needing far less than it claims.
