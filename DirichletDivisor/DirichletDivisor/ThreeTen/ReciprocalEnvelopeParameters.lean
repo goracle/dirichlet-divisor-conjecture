@@ -52,9 +52,10 @@ theorem reciprocalLinearRoundedKey_error_le
   have hround : |(f : ℝ) - c| ≤ 1 / 2 := by
     rw [abs_le]
     constructor <;> linarith
-  change |-c - (-(f : ℤ) : ℝ)| ≤ 1 / 2
-  have hcast : (-(f : ℤ) : ℝ) = -(f : ℝ) := by norm_num
-  rw [hcast]
+  have hkey :
+      (reciprocalLinearRoundedKey h N K B : ℝ) = -(f : ℝ) := by
+    simp [reciprocalLinearRoundedKey, f, c]
+  rw [hkey]
   convert hround using 1 <;> ring
 
 /-- The fourth-root scale has fourth power exactly N. -/
@@ -219,7 +220,8 @@ theorem reciprocalBalancedEnvelopeParameterBounds
       mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right hhreal (by positivity))
         (by positivity)
-    exact hnum'.trans hnum
+    have hnum'' := hnum'.trans hnum
+    simpa only [one_mul] using hnum''
   have hq₁error := reciprocalLinearRoundedKey_error_le
     h N (reciprocalBlockLength N X) B
   have hq₂error := reciprocalQuadraticRoundedKey_error_le
@@ -233,10 +235,24 @@ theorem reciprocalBalancedEnvelopeParameterBounds
   refine ⟨hlamNonneg, hlamLe, ?_, ?_, ?_⟩
   · rw [abs_of_nonneg hbetaNonneg]
     exact hbetaLe
-  · simpa [reciprocalLinearMagnitudeCoefficient,
-      reciprocalLinearRoundedKey] using hq₁error
-  · simpa [reciprocalQuadraticCoefficient,
-      reciprocalQuadraticRoundedIntKey] using hq₂error
+  · have hq₁error' :
+        |-( (h : ℝ) * (N : ℝ) * (reciprocalBlockLength N X : ℝ)) /
+            (B : ℝ) ^ 2 +
+          (Nat.floor
+            (reciprocalLinearMagnitudeCoefficient h N
+              (reciprocalBlockLength N X) B + 1 / 2) : ℝ)| ≤ 1 / 2 := by
+      convert hq₁error using 1 <;>
+        simp only [reciprocalLinearMagnitudeCoefficient] <;> ring
+    exact hq₁error'
+  · have hq₂error' :
+        |(h : ℝ) * (N : ℝ) * (reciprocalBlockLength N X : ℝ) ^ 2 /
+            (B : ℝ) ^ 3 -
+          (reciprocalQuadraticRoundedKey h N
+            (reciprocalBlockLength N X) B : ℝ)| ≤ 1 / 2 := by
+      rw [abs_sub_comm]
+      exact hq₂error
+    simpa [reciprocalQuadraticCoefficient,
+      reciprocalQuadraticRoundedIntKey] using hq₂error'
 
 end ThreeTen
 end DirichletDivisor
