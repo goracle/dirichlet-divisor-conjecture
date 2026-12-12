@@ -174,10 +174,32 @@ P^{(j)}(v)=O_j(|v|^{-5-j}),\quad v\to-\infty.
 \]
 Here \(O_j\) means the same estimate after any fixed number j of derivatives; these expansions follow by differentiating the convergent binomial expansions of \(\sqrt{v^2+4}\) on each tail.
 
-Put \(S(u)=\sin(u)/u\), with its smooth value 1 at zero, and \(H(v)=S(\alpha/z(v))^r\). On the positive tail choose \(V_C\) so that \(0\leq\alpha/z(v)\leq1\) for \(v\geq V_C\), uniformly for \(0\leq\alpha\leq C\). Since \(S(u)=1+u^2B(u)\) with B smooth and bounded with all fixed derivatives on [-1,1], Leibniz and Faà di Bruno give
+Put \(S(u)=\sin(u)/u\), with its smooth value 1 at zero, and \(H(v)=S(\alpha/z(v))^r\).
+**Throughout, \(r\) is a positive integer and \(r\ge m\).** On the positive tail choose
+\(V_C\) so that \(0\leq\alpha/z(v)\leq1\) for \(v\geq V_C\), uniformly for
+\(0\leq\alpha\leq C\). Since \(S(u)=1+u^2B(u)\) with B smooth and bounded with all fixed
+derivatives on [-1,1], Leibniz and Faà di Bruno give
 \[
-|(H-1)^{(j)}(v)|\leq C_{j,C}r^j\alpha^2v^{-4-j}.
+|(H-1)^{(j)}(v)|\leq C_{j,C}\,r^{\max(1,j)}\alpha^2v^{-4-j}.
 \]
+
+**Explicit derivation, with the \(j=0\) factor of \(r\) corrected.** Write \(L(u)=\log S(u)
+=u^2B_1(u)\) for \(0\le u\le1\), where \(B_1=\log(1+u^2B)/u^2\) is smooth and bounded with
+all fixed derivatives on \([0,1]\) (\(S\ge S(1)=0.841>0\) there, so the logarithm is
+harmless). From \(u=\alpha/z\) and \(u'/u=-z'/z=-2/\sqrt{v^2+4}\),
+\[
+|u^{(j)}(v)|\ll_j u(v)\,|v|^{-j},\qquad
+\Big|\frac{d^j}{dv^j}L(u(v))\Big|\ll_j u(v)^2|v|^{-j}\ll_{j,C}\alpha^2v^{-4-j}.
+\]
+Faà di Bruno on \(H=e^{rL}\) gives \((e^{rL})^{(j)}=e^{rL}\sum_{p\le j}r^p
+\sum c\prod_{i}L^{(i)}\) over compositions of \(j\) into \(p\) parts; since \(L\le0\) we
+have \(e^{rL}\le1\), and a \(p\)-fold term is \(\ll r^pu^{2p}v^{-j}\le r^pu^2v^{-j}\)
+because \(u\le1\). Summing over \(p\le j\) gives the display for \(j\ge1\). For
+\(j=0\), \(|H-1|=|e^{rL}-1|\le r|L|\ll r\alpha^2v^{-4}\): **the exponent is
+\(r^{\max(1,j)}\), not \(r^j\)** — an earlier version of this note dropped the \(r\) at
+\(j=0\). Leibniz against \(P^{(m-i)}=O(v^{3-(m-i)})\) returns
+\(r^{\max(1,i)}\alpha^2v^{-1-m}\le r^mv^{-1-m}\) in every term, so the conclusion (4.5)
+below is unchanged.
 Consequently
 \[
 g_{\alpha,r}(v)
@@ -187,6 +209,13 @@ g_{\alpha,r}(v)
 \]
 Thus for m≥4, \(g_{\alpha,r}^{(m)}=R_+^{(m)}\) and is integrable on the positive tail.
 
+**Why the threshold is sharp.** \(\frac{d^4}{dv^4}(2v^3+4v)=0\) annihilates the polynomial
+part, whereas \(g'''(v)\to12\ne0\) as \(v\to+\infty\), so \(g'''\notin L^1\): the
+restriction \(m\ge4\) in (4.8) is necessary, not a convenience. Verified numerically —
+\(g'''(v)=12.000095,\,12.000001,\,12.000000\) at \(v=20,60,200\) — in
+[`3-10_endpoint_l1_symbol_closure.md`](3-10_endpoint_l1_symbol_closure.md) §1, together with
+\(\int|g^{(m)}|\,dv/r^m\) bounded (indeed decreasing) in \(r\) at \(m=4,6,8\).
+
 On the negative tail write \(R=|v|\) and \(u=\alpha/z(v)\). The geometry gives
 \[
 |u^{(j)}(v)|\leq C_j uR^{-j}\quad(j\geq1).
@@ -194,10 +223,24 @@ On the negative tail write \(R=|v|\) and \(u=\alpha/z(v)\). The geometry gives
 \]
 If \(u\leq1\), all fixed derivatives of S are bounded on [-1,1]; differentiating \(S(u)^r\) gives \(|H^{(j)}(v)|\leq C_jr^jR^{-j}\). If \(u\geq1\), then
 \[
-|S^{(j)}(u)|\leq C_j/u\quad(j\geq0).
+|S^{(j)}(u)|\leq C_j/u\quad(j\geq0),
 \]
-A Faà di Bruno term with \(\ell\leq j\) differentiated S-factors is bounded by
-\(C_jr^jR^{-j}u^{\ell-r}\leq C_jr^jR^{-j}\), using \(r\geq j\). Thus in both regimes
+which follows from \(S^{(a)}(u)=\sum_i\binom ai(\sin u)^{(i)}\big(u^{-1}\big)^{(a-i)}\),
+every term being \(\ll_a u^{-(a-i)-1}\ll_a u^{-1}\) for \(u\ge1\).
+
+**The chain-rule exponent count, written out.** Expand
+\(\frac{d^\ell}{du^\ell}S(u)^r=\sum_{p\le\ell}(r)_p\sum c\,S^{r-p}\prod_iS^{(j_i)}\)
+over compositions \(j_1+\dots+j_p=\ell\) with \(j_i\ge1\). Using \((r)_p\le r^p\),
+\(|S|\le u^{-1}\) and \(|S^{(j_i)}|\ll u^{-1}\), each term is
+\(\ll r^pu^{-(r-p)}u^{-p}=r^pu^{-r}\), so
+\(|\frac{d^\ell}{du^\ell}S(u)^r|\ll_\ell r^\ell u^{-r}\). Composing with \(u(v)\) by
+Faà di Bruno: a term with \(\ell\) differentiated \(S\)-factors and total order \(j\)
+carries \(\prod_i u^{(j_{s,i})}\), and each **differentiated** factor of order \(j_s\)
+contributes \(u^{j_s-1}R^{-j_s}\) while each undifferentiated one contributes \(u^{-1}\);
+multiplying, the \(u\)-exponent is \(\ell-r\) and the \(R\)-exponent is \(-j\), i.e. the
+term is \(\ll r^jR^{-j}u^{\ell-r}\le C_jr^jR^{-j}\), using \(u\ge1\) and \(r\ge j\ge\ell\).
+The exponent \(u^{\ell-r}\le1\) is exactly where the integrality of \(r\) and \(r\ge m\)
+are used; no logarithmic derivative appears, so the zeros of \(\sin u\) are harmless. Thus in both regimes
 \[
 |H^{(j)}(v)|\leq C_jr^jR^{-j},\qquad
 |g_{\alpha,r}^{(j)}(v)|\leq C_jr^jR^{-5-j}.
@@ -319,7 +362,7 @@ x_0^2=\frac{nN}{k},\qquad
 its total is bounded by
 \[
 \begin{aligned}
-\sum_{n\geq1}\frac1{n^2}\sum_{k\geq Qn}
+\sum_{n\geq1}\frac1{n^2}\sum_{Qn\leq k\leq M_{\rm prod}/n}
  x_0^2\lambda^{-K}r^{2K}
 &\ll_K r^{2K}N^{1-K/2}
  \sum_{n\geq1}n^{-2}\,n^{1-K/2}
@@ -330,7 +373,10 @@ its total is bounded by
 \end{aligned}
 \tag{5.1}
 \]
-because \(Q=N^{4/15}\). At K=4 this is \(N^{-23/15+o(1)}\), which clears the ledger's \(1/N\) budget. The WP-B3 outer-tail remainder with J=5 is separately \(N^{-16/15+o(1)}\).
+because \(Q=N^{4/15}\). **The upper cutoff \(k\le M_{\rm prod}/n\) is required**, since (4.8)
+holds only for \(0\le\alpha\le C\) and \(\alpha=2\pi h\sqrt{nk/N}\); the inner sum
+\(\sum k^{-1-K/2}\) converges at its *lower* limit, so imposing it only decreases the total and
+the exponent is unchanged. At K=4 this is \(N^{-23/15+o(1)}\), which clears the ledger's \(1/N\) budget. The WP-B3 outer-tail remainder with J=5 is separately \(N^{-16/15+o(1)}\).
 
 This exponent calculation is conditional on the global L1 symbol lemma and on the explicit evaluation/accounting of the genuine endpoint q_j terms. It is not yet a proved hS bound.
 
