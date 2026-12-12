@@ -248,9 +248,39 @@ pushed but still await the user's compiler check.
 At \(Y=N^{13/36}\), summing this pointwise bound over a disjoint partition of
 the columns \(a\le Y\), with the original \(h^{-2}\) weights, has total
 scale \(Y^2N^{-2}=N^{-23/18}\), below the \(1/N\) block-error budget.
-The aggregate theorem and its interaction with the finite table/factorization
-costs still need to be formalized; the pointwise theorem alone is not the
-completed eBlock ledger field.
+The aggregate theorem is now written in
+`ThreeTen/ReciprocalBlockErrorLedger.lean` (status: drafted, awaiting the
+user's compiler check; it is not yet reported green):
+
+- `reciprocalShellSample_error_le`: per-sample bound
+  \(\|\text{exact}-\text{Taylor}\|\le\frac{4\pi+2}{N^2}(B+k)\) for
+  \(k<K_X\), obtained from `reciprocalBalancedShell_weightedTaylor_error_J7`
+  and the exact factorization `reciprocalSample_factorization_on_block`
+  (the constant phase and quadratic block phase have norm one).
+- `reciprocalShellBlock_error_le` (any prefix length \(r\le K_X\), so the
+  partial final block is covered) and `reciprocalShellFullBlock_error_le`
+  (\(r=K_X\)).
+- `reciprocalShellTaylorBlock_full_eq_table` (reuses
+  `reciprocalWeightedEnvelopeTaylorBlock_eq_tableMomentBlock`) and
+  `reciprocalShellTaylorBlock_eq_prefixMoments` (prefix moments
+  `quadraticPrefixMoment`; same finite algebra, cut at \(r\)).
+- `reciprocalBlockSamples_weighted_error_le`: for any finite family of
+  samples \((X,B,k)\) with `ReciprocalAdmissibleSample` and injective
+  column map, the \(h^{-2}\)-weighted sum over \(1\le h\le H_N\) is at most
+  \(\frac{4\pi+2}{N^2}\bigl(\sum_h h^{-2}\bigr)\sum_{a\le Y}a\).
+- `sum_Icc_inv_sq_le_two_sub` (telescoping, \(\le 2-1/n\)),
+  `sum_Icc_inv_sq_le_two`, `sum_Icc_nat_le_sq`.
+- `reciprocalBlockSamples_weighted_error_le_two`: \(\le 2(4\pi+2)Y^2/N^2\).
+- `reciprocalBlockSamples_weighted_error_le_inv`: for \(N\ge2^{36}\) and
+  \(Y^{36}\le N^{13}\) (i.e. \(Y\le N^{13/36}\)) the aggregate error is
+  \(\le 1/N\) (via `reciprocal_thirtySix_mul_sq_le`: \(36Y^2\le N\)).
+
+Still open: no admissible family has been exhibited. The dyadic shell
+construction \(X_j=2^jH_NR_N\) with blocks of length \(K_{X_j}\) and a
+partial final block per shell is a separate follow-up theorem, so the ledger
+is not closed. Columns \(a<H_NR_N\) are not covered by any shell and need
+their own (direct) treatment, as does the \(h>H_N\) tail. The moment
+evaluation cost is a separate open obligation.
 
 The per-band position-window identity is already the same divisor-window structure formalized
 in `CorrWindow.lean`, with \(L\) replaced by \(Ra/T\). The dyadic refinement does not reduce
@@ -283,7 +313,9 @@ Recommended order from here:
 1. Build ReciprocalTaylorTail.lean and confirm its root import. The
    previous key-count, block-parameter, envelope-approximation,
    envelope-parameter, and shell-instantiation modules are user-reported green.
-2. Once the Taylor-tail module is green, formalize the aggregate
+2. (Taylor-tail module is green; aggregate theorem drafted in
+   `ReciprocalBlockErrorLedger.lean`, abstract family only, awaiting build.)
+   Formalize the aggregate
    \(\sum_{a\le Y}\sum_{h\ge1}h^{-2}\) error bound from the pointwise
    \((B+K_Xt)O(N^{-2})\) estimate. The target is
    \(O(Y^2N^{-2})=O(N^{-23/18})\), leaving room below \(1/N\).
