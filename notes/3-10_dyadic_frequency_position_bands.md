@@ -230,15 +230,24 @@ returns table cells \(\le4N^{11/36}\) and complete block queries
 \(\le6N^{11/36}\) on the same shell, assuming \(H_NR_N\le X\le N^{13/36}\)
 and the finite-pair range. The user has confirmed this module builds green.
 
-A new imported module, `ReciprocalEnvelopeApproximation.lean`, is written
-but awaits its first local build report. It proves a uniform \(J+2\) bound for
-the finite geometric residual when the rounded coefficient errors are at most
-\(1/2\), \(0\le\lambda\le1\), and \(|\beta|\le1\). It also gives an explicit
-weighted Taylor approximation error: a geometric term
-\(4\pi|\beta|\lambda^{J+1}\) plus the factorial Taylor tail at degree \(M\).
-The conditions \(2\pi|\beta|\lambda^{J+1}\le1\) and
-\(2\pi(J+2)/(M+2)\le1/2\) remain explicit hypotheses, rather than being
-hidden in an asymptotic claim.
+The user has now reported \`ReciprocalEnvelopeApproximation.lean\` green.
+A companion module, \`ReciprocalEnvelopeParameters.lean\`, is now written and
+awaits its first local build. It defines the signed linear key as the negative
+of the natural-floor nearest integer to the positive linear-coefficient
+magnitude. Thus both rounded coefficients use the same \`floor(x+1/2)\`
+convention.
+
+Its theorem \`reciprocalBalancedEnvelopeParameterBounds\` takes the actual
+floor block length \(K_X\), the harmonic cutoff \(H_N\), a shell start
+\(H_NR_N\le X\), a block start \(X\le B\), and \(h\le H_N\). It derives
+\[
+0\le\lambda=K_X/B\le1,\qquad
+|\beta|=\left|hNK_X^3/B^4\right|\le1,
+\]
+and both linear and quadratic coefficient-rounding errors \(\le1/2\).
+The beta estimate is based on the exact identity \(R_N^4=N\) and the
+cancellation \(H_NN(B/R_N)^3=(H_NR_N)B^3\); it is not an assumption that
+the cubic coefficient tends to zero.
 
 The per-band position-window identity is already the same divisor-window structure formalized
 in `CorrWindow.lean`, with \(L\) replaced by \(Ra/T\). The dyadic refinement does not reduce
@@ -268,20 +277,18 @@ the complete error ledger.
 
 Recommended order from here:
 
-1. Build the newly written `ReciprocalEnvelopeApproximation.lean`; the key-count
-   and floor-defined block-parameter modules are user-reported green.
-2. Instantiate the block-parameter bounds on an actual dyadic shell schedule. The
-   floor-defined (K_X), final-partial-block allowance, and uniform
-   (H_N\sqrt N/X\ge3/2) hypothesis are formalized; connect shell endpoints
-   to (X_0\asymp H_NN^{1/4}=N^{11/36}) and (Y=N^{13/36}).
-3. Complete the residual-envelope proof by deriving (lambda\le1),
-   (|\beta|\le1), and the rounded-coefficient error bounds from the actual
-   floor-defined block and rounded keys. Then choose fixed (J) for the desired
-   geometric power saving and (M=O(\log N)) for the factorial Taylor tail.
-   At this endpoint the normalized cubic coefficient is only (O(1)), not
-   (N^{-1/40}); the new theorem keeps that distinction explicit.
+1. Build \`ReciprocalEnvelopeParameters.lean\`; the key-count, block-parameter,
+   and envelope-approximation modules are user-reported green.
+2. Once the parameter module is green, combine its actual rounded keys and
+   floor-defined block with \`reciprocalResidualModel_weightedTaylor_error\`
+   in one shell-level approximation theorem. Keep the geometric error and
+   factorial Taylor tail separate.
+3. Choose a fixed \(J\) for the desired geometric power saving using
+   \(K_X/B\ll N^{-1/4}\), and prove a factorial-tail lemma with
+   \(M=O(\log N)\) (or a slightly larger fixed multiple) uniformly for the
+   \(J+2\) residual bound.
 4. Formalize the per-band Poisson/Gevrey identity, sum the position-band lengths, and combine
-   the central term (m=N) across all sufficiently high-frequency bands only once.
+   the central term \(m=N\) across all sufficiently high-frequency bands only once.
 5. Close the accuracy/cost ledger, including the divisor/factorization model and all endpoint
    terms.
 
