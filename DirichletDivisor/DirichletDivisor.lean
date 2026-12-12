@@ -365,6 +365,7 @@ import DirichletDivisor.ThreeTen.QuadraticNormalForm
 import DirichletDivisor.ThreeTen.ChirpModel
 import DirichletDivisor.ThreeTen.ChirpExpansion
 import DirichletDivisor.ThreeTen.ReciprocalMomentTable
+import DirichletDivisor.ThreeTen.ReciprocalKeyCount
 import DirichletDivisor.ThreeTen.HadamardChain
 import DirichletDivisor.ThreeTen.HadamardL1
 import DirichletDivisor.ThreeTen.WindowNormalForm
