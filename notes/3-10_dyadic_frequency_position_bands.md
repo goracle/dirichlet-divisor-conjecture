@@ -275,11 +275,24 @@ user's compiler check; it is not yet reported green):
   \(Y^{36}\le N^{13}\) (i.e. \(Y\le N^{13/36}\)) the aggregate error is
   \(\le 1/N\) (via `reciprocal_thirtySix_mul_sq_le`: \(36Y^2\le N\)).
 
-Still open: no admissible family has been exhibited. The dyadic shell
-construction \(X_j=2^jH_NR_N\) with blocks of length \(K_{X_j}\) and a
-partial final block per shell is a separate follow-up theorem, so the ledger
-is not closed. Columns \(a<H_NR_N\) are not covered by any shell and need
-their own (direct) treatment, as does the \(h>H_N\) tail. The moment
+An explicit admissible family is drafted in
+`ThreeTen/ReciprocalDyadicFamily.lean` (also awaiting the compiler check).
+With \(X_0=\lceil H_NR_N\rceil\), column \(a\in[X_0,Y]\) gets anchor
+\(X=X_02^{\lfloor\log_2(a/X_0)\rfloor}\) (so \(X\le a<2X\)), block start
+\(B=X+K_X\lfloor(a-X)/K_X\rfloor\) and offset \(k=(a-X)\bmod K_X\), where
+\(K_X\) is the actual floor block length. Blocks cut by a shell boundary or by
+\(Y\) appear as truncated blocks. Theorems: `reciprocalColumnSample_column`
+(\(B+k=a\), by `Nat.div_add_mod`), `reciprocalDyadicFamily_admissible`,
+`reciprocalDyadicFamily_injOn`, `reciprocalDyadicFamily_columns` (columns are
+exactly \([X_0,Y]\)), `reciprocalDyadicFamily_weighted_error_le_inv` and
+`..._le_two` (the ledger on this family),
+`reciprocalDyadicFamily_anchor_le_rpow` (every anchor \(\le N^{13/36}\), the
+hypothesis of `reciprocalLargeRange_of_shell_upper` and the key-count theorems).
+
+Still open: columns \(a<X_0<H_NR_N+1\) (about \(N^{1/4+1/18}=N^{11/36}\) of
+them) are not covered by any shell and need their own direct treatment, which
+sits exactly at the \(11/36\) budget; the \(h>H_N\) tail is not handled
+here. The moment
 evaluation cost is a separate open obligation.
 
 The per-band position-window identity is already the same divisor-window structure formalized
