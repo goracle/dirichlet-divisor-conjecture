@@ -236,7 +236,11 @@ theorem reciprocalQuadraticResidueSet_card_le_sqrt_range
   have hcard := reciprocalQuadraticResidueSet_card_le
     pairs H N K X hK hX hRange
   rcases le_min_iff.mp hcard with ⟨hperiod, hraw⟩
-  exact le_min hperiod (hraw.trans (Nat.add_le_add_right hfloor _))
+  have hfloorAdd :
+      Nat.floor (reciprocalQuadraticCoefficient H N K X + 1 / 2) + 1 ≤
+        Nat.floor ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 1 / 2) + 1 := by
+    omega
+  exact le_min hperiod (hraw.trans hfloorAdd)
 
 
 /-- Once the square-root range is at least 3/2, the rounding endpoint
