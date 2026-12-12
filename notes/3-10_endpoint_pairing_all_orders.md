@@ -744,3 +744,79 @@ verbatim.
 
 Downstream, `Lattice` and `Summability` were updated for the renamed coefficient argument;
 `offband_order_zero` now reads \(A\cdot v\), matching `Cf_zero_zero` literally.
+
+## 18. O-HA: the §4.1 route tested, and the worry turns out to be backwards
+
+§10.3 named §4.1 of `3-10_incomplete_chirp_expansion.md` as the route to dissolving O-HA. That
+route reduces the whole obligation to one crisp estimate, and that estimate now has strong
+numerical support — together with a structural finding that reverses what §10 feared.
+
+**18.1 The rescaling is exact.** With \(z=\rho^2\), \(\rho=(v+\sqrt{v^2+4})/2\),
+\(z'=2z/\sqrt{v^2+4}\), the substitution \(v=\sqrt\alpha\,y\), \(\epsilon=1/\alpha\) gives
+\(z(\sqrt\alpha y)=\alpha Z_\epsilon(y)\) and \(zz'=\alpha^{3/2}P_\epsilon(y)\), hence (4.11)
+and, since \(d/dv=\alpha^{-1/2}d/dy\) and \(dv=\sqrt\alpha\,dy\),
+
+\[
+\|g_{\alpha,r}^{(m)}\|_1=\alpha^{2-m/2}\|\widetilde g_{\epsilon,r}^{(m)}\|_1 .
+\tag{4.12}
+\]
+
+Both verified directly: (4.11) to \(10^{-28}\)–\(10^{-31}\) at \(\alpha=1,4,25,400\) and
+\(y=0.3,1,2.5\) (`oha_rescaling_identity.py`), and (4.12) follows from the two Jacobian factors.
+
+**18.2 (4.13) holds with a large margin.** The claim needed is
+\(\sup_{0<\epsilon\le1}\|\widetilde g_{\epsilon,r}^{(m)}\|_1\le C_mr^m\) for \(m\ge4\),
+\(r\ge2m\). Scanning \(\epsilon\) and \(r\) (`oha_rescaled_symbol_scan.py`):
+
+| \(m=4\) | \(r=8\) | \(r=12\) | \(r=16\) | \(r=24\) |
+|---|---|---|---|---|
+| \(\epsilon=1\) | 4.389 | 6.352 | 10.08 | 21.09 |
+| \(\epsilon=0.01\) | 252.2 | 242.0 | 238.1 | 234.6 |
+| \(\epsilon=10^{-8}\) | 265.1 | 251.9 | 246.4 | 241.3 |
+
+Three things, each checked:
+
+* **The sup over \(\epsilon\) is finite and sits at \(\epsilon\to0\).** The norm is monotone in
+  \(\epsilon\) — 4.39, 35.1, 110.8, 181.6, 228.7, 252.2, 261.2, 265.0, 265.1 at
+  \(\epsilon=1,0.5,0.2,0.08,0.03,0.01,0.003,10^{-4},10^{-9}\) — so there is no interior spike,
+  and it saturates.
+* **The limit is an explicit profile.** At \(\epsilon=0\),
+  \(\widetilde g_{0,r}(y)=2y^3\operatorname{sinc}(1/y^2)^r\), and the \(\epsilon=10^{-9}\)
+  norms agree with this closed form to \(5\times10^{-9}\)–\(10^{-8}\) relative at
+  \((m,r)=(4,8),(4,24),(6,12),(8,16)\) (`oha_eps_zero_limit.py`). So the extremal case is not
+  a limit one has to reason about abstractly; it is a one-line function.
+* **At the sup the norm does not grow in \(r\) at all.** \(m=4\): 265.1, 246.4, 238.8, 235.3 at
+  \(r=8,16,32,64\). \(m=6\): 54260, 33461, 22259, 15288 at \(r=12,24,48,96\). Bounded at
+  \(m=4\), decreasing at \(m=6\).
+
+The \(r\)-growth appears only near \(\epsilon=1\), and there the fitted exponent is
+\(p=1.499\) at \(m=4\) and \(1.522\) at \(m=6\) — i.e. \(r^{3/2}\), **the same power for both
+\(m\)**, against a requirement of \(r^m\). That coincidence is worth a second look: it suggests
+the sharp law is \(\|\widetilde g_{1,r}^{(m)}\|_1\asymp C_mr^{3/2}\) with the exponent
+independent of \(m\), which if true is a much cleaner statement than (4.13) asks for.
+
+**18.3 The worry was backwards.** Combining with (4.12): for \(m\ge4\) and \(\alpha\ge1\) the
+prefactor \(\alpha^{2-m/2}\le1\), neutral at \(m=4\) and strictly decaying for \(m>4\). And
+\(\epsilon\to0\) *is* \(\alpha\to\infty\), where §18.2 shows the rescaled norm is bounded and
+\(r\)-decreasing. So **the large-\(\alpha\) rows are the well-behaved ones**: both factors
+improve as \(\alpha\) grows. All of the \(r\)-growth lives at \(\epsilon\approx1\), i.e.
+\(\alpha\approx1\) — the bounded-\(\alpha\) regime the existing compact estimate already
+covers.
+
+This reverses the reading in §10.1. The sinc damping there was a saddle bound and genuinely
+could not control the row, which was the right correction to make; but the conclusion drawn
+from it — that the high-\(\alpha\) rows are the dangerous ones — is not what the symbol
+estimate says. Under the rescaling they are the safe ones.
+
+**18.4 Status of O-HA: still open, but now well-posed.** This is numerics, not proof. What has
+changed is the shape of the obligation:
+
+* *Before:* an unclear mechanism, with a saddle-only bound and no uniform estimate.
+* *Now:* one inequality to prove — a uniform bound on \(\|\widetilde g_{\epsilon,r}^{(m)}\|_1\)
+  for \(\epsilon\in(0,1]\), whose extremal case is the explicit function
+  \(2y^3\operatorname{sinc}(1/y^2)^r\), and which the numerics say holds with room to spare
+  (\(r^{3/2}\) where \(r^m\) is allowed).
+
+Proving it would remove the compact-\(\alpha\) hypothesis rather than trade it for a tail
+estimate, and would discharge O-HA. Until then the verdict of §11 stands unchanged:
+**CONDITIONAL**, with O-HA and the transition-band term-by-term match the two open items.

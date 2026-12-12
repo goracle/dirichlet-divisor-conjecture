@@ -64,6 +64,34 @@ lemma summable_pairTerm_of_two_le (x : ℂ) {m : ℕ} (hm : 2 ≤ m) :
   push_cast
   ring
 
+/-- `m ≥ 2`: the `D₋` half alone, for later use in closed-form work.
+
+Unlike `m = 1`, above the first order each half is summable on its own. -/
+lemma summable_sub_inv_pow_of_two_le (x : ℂ) {m : ℕ} (hm : 2 ≤ m) :
+    Summable (fun k : ℕ => ((x - ((k : ℂ) + 1))⁻¹) ^ m) := by
+  have hk : (2 : ℤ) ≤ (m : ℤ) := by exact_mod_cast hm
+  have hZ := EisensteinSeries.linear_right_summable x 1 hk
+  have hinjm : Function.Injective (fun k : ℕ => (-((k : ℤ) + 1))) := by
+    intro a b hab
+    simpa using hab
+  refine (hZ.comp_injective hinjm).congr fun k => ?_
+  simp only [Function.comp_apply, one_mul, zpow_natCast, ← inv_pow]
+  push_cast
+  ring
+
+/-- `m ≥ 2`: the `D₊` half alone. -/
+lemma summable_add_inv_pow_of_two_le (x : ℂ) {m : ℕ} (hm : 2 ≤ m) :
+    Summable (fun k : ℕ => ((x + ((k : ℂ) + 1))⁻¹) ^ m) := by
+  have hk : (2 : ℤ) ≤ (m : ℤ) := by exact_mod_cast hm
+  have hZ := EisensteinSeries.linear_right_summable x 1 hk
+  have hinjp : Function.Injective (fun k : ℕ => ((k : ℤ) + 1)) := by
+    intro a b hab
+    simpa using hab
+  refine (hZ.comp_injective hinjp).congr fun k => ?_
+  simp only [Function.comp_apply, one_mul, zpow_natCast, ← inv_pow]
+  push_cast
+  ring
+
 /-- **Every order is summable.**
 
 `m = 1` from the cotangent expansion, `m ≥ 2` from the Eisenstein bilateral sum.
