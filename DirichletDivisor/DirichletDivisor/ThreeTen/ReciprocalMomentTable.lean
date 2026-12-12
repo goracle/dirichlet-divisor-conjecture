@@ -427,6 +427,77 @@ theorem reciprocalResidualExponentialTaylorPolynomial_eval
   rw [mul_pow]
   ring
 
+
+/-- The Taylor polynomial for the weighted residual envelope. The linear
+    factor B+Kt is included so its degree is one more than the exponential
+    Taylor polynomial. -/
+noncomputable def reciprocalWeightedEnvelopeTaylorPolynomial
+    (J M : ℕ) (B K δ₁ δ₂ λ β : ℝ) : Polynomial ℂ :=
+  (Polynomial.C (B : ℂ) +
+    Polynomial.C (K : ℂ) * Polynomial.X) *
+      reciprocalResidualExponentialTaylorPolynomial J M δ₁ δ₂ λ β
+
+/-- The weighted Taylor polynomial has degree at most 1+M(J+3). -/
+theorem reciprocalWeightedEnvelopeTaylorPolynomial_natDegree_le
+    (J M : ℕ) (B K δ₁ δ₂ λ β : ℝ) :
+    (reciprocalWeightedEnvelopeTaylorPolynomial J M B K δ₁ δ₂ λ β).natDegree
+      ≤ 1 + M * (J + 3) := by
+  unfold reciprocalWeightedEnvelopeTaylorPolynomial
+  have hconst : (Polynomial.C (B : ℂ)).natDegree ≤ 1 := by simp
+  have hlinear :
+      (Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤ 1 := by
+    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega)
+  have hweight :
+      (Polynomial.C (B : ℂ) +
+        Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤ 1 := by
+    simpa using Polynomial.natDegree_add_le_of_le hconst hlinear
+  have hexp := reciprocalResidualExponentialTaylorPolynomial_natDegree_le
+    J M δ₁ δ₂ λ β
+  exact (Polynomial.natDegree_mul_le).trans (Nat.add_le_add hweight hexp)
+
+/-- Every polynomial of degree at most D is evaluated by the first D+1
+    monomial moments. This is the coefficient-extraction bridge to the
+    quadratic moment table. -/
+theorem polynomial_eval_eq_momentPolynomial_of_natDegree_le
+    (p : Polynomial ℂ) (D : ℕ) (hp : p.natDegree ≤ D) (z : ℂ) :
+    p.eval z = momentPolynomial D p.coeff z := by
+  unfold momentPolynomial
+  rw [Polynomial.eval_eq_sum]
+  have hsupport : p.support ⊆ Finset.range (D + 1) := by
+    intro r hr
+    apply Finset.mem_range.mpr
+    have hrle := Polynomial.le_natDegree_of_mem_supp p hr
+    omega
+  rw [Polynomial.sum_eq_of_subset
+    (f := fun n a : ℂ => a * z ^ n)
+    (by intro n; simp) hsupport]
+
+/-- The entire weighted Taylor block is exactly a linear combination of
+    the reusable quadratic moments, with D=1+M(J+3). -/
+theorem reciprocalWeightedEnvelopeTaylorBlock_eq_tableMomentBlock
+    (J M K : ℕ) (B Kreal δ₁ δ₂ λ β : ℝ) (q₁ q₂ : ℤ) :
+    (∑ k ∈ Finset.range K,
+      (reciprocalWeightedEnvelopeTaylorPolynomial J M B Kreal δ₁ δ₂ λ β).eval
+        ((k : ℂ) / (K : ℂ)) * quadraticBlockPhase K k q₁ q₂) =
+      tableMomentBlock K (1 + M * (J + 3)) q₁ q₂
+        (reciprocalWeightedEnvelopeTaylorPolynomial J M B Kreal δ₁ δ₂ λ β).coeff := by
+  let P := reciprocalWeightedEnvelopeTaylorPolynomial J M B Kreal δ₁ δ₂ λ β
+  have hdeg : P.natDegree ≤ 1 + M * (J + 3) := by
+    dsimp [P]
+    exact reciprocalWeightedEnvelopeTaylorPolynomial_natDegree_le
+      J M B Kreal δ₁ δ₂ λ β
+  calc
+    (∑ k ∈ Finset.range K,
+      P.eval ((k : ℂ) / (K : ℂ)) * quadraticBlockPhase K k q₁ q₂)
+      = directMomentBlock K (1 + M * (J + 3)) q₁ q₂ P.coeff := by
+          unfold directMomentBlock
+          apply Finset.sum_congr rfl
+          intro k hk
+          rw [polynomial_eval_eq_momentPolynomial_of_natDegree_le
+            P (1 + M * (J + 3)) hdeg]
+    _ = tableMomentBlock K (1 + M * (J + 3)) q₁ q₂ P.coeff :=
+      directMomentBlock_eq_tableMomentBlock K (1 + M * (J + 3)) q₁ q₂ P.coeff
+
 /-- The geometric residual truncation for the original reciprocal phase. -/
 def reciprocalPhaseResidualGeometricTruncation
     (J : ℕ) (h N B K t : ℝ) (q₁ q₂ : ℤ) : ℝ :=
