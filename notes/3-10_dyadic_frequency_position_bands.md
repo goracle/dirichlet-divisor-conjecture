@@ -149,13 +149,13 @@ amplitude), so the table carries a polylog factor per key, not a new exponent.
 
 ## 6. The two proved barriers do not apply
 
-* \`ideal_block_ge\` is stated for the balanced-region phase (\`hcurv\` is
+* `ideal_block_ge` is stated for the balanced-region phase (`hcurv` is
   \(\sqrt N X^{-d/2}K^{d+1}\le1\), the \(e(2\sqrt{Nr})\) curvature). The column phase here is
   \(hN/a\), whose degree-\((d+1)\) block coefficient is \(hNK^{d+1}/X^{d+2}\) — a different
   constraint. Running the same elimination for the column phase is what §3 does, and it gives
   \(\theta\ge\eta+1/4\), not \((d+3)/(4d+6)\). At \(d=2\) the balanced-region bound would have
   been \(5/14=0.357\); the column phase is genuinely more forgiving.
-* \`full_key_table_ge\` assumes \(K\cdot K^2\cdot K^3\) entries. The proposed table is
+* `full_key_table_ge` assumes \(K\cdot K^2\cdot K^3\) entries. The proposed table is
   \(K\cdot\min(K^2,\lfloor H\sqrt N/X+1/2\rfloor+1)\), which uses the actual rounded-key range
   and is strictly sub-full-key. Once \(H\sqrt N/X\ge3/2\), the endpoint allowance is absorbed
   into an absolute factor, giving \(O(HN^{1/4})\) cells under \(K\ll XN^{-1/4}\).
@@ -194,14 +194,14 @@ ends meet, which is also why \(x_0=\theta\) was the right choice in §3.
 
 The periodicity lemmas prove that reusing keys \((q_1\bmod K,q_2\bmod K^2)\) is valid.
 They do not count how many \(q_2\)-values actually occur. That count is now isolated in
-\`ReciprocalKeyCount.lean\).
+`ReciprocalKeyCount.lean\).
 
 For a finite set of harmonic/block-start pairs \((h,B)\) with \(h\le H\) and \(B\ge X>0\),
 define the rounded key
 \[
 q_2(h,B)=\left\lfloor \frac{hNK^2}{B^3}+\frac12\right\rfloor.
 \]
-The Lean file proves the half-unit rounding error and the exact raw-key bound
+The new Lean module states proof terms for the half-unit rounding error and exact raw-key bound
 \[
 \#\{q_2(h,B)\}\le
 \left\lfloor\frac{HNK^2}{X^3}+\frac12\right\rfloor+1.
@@ -222,15 +222,15 @@ to be checked. The remaining formal gap is to derive the block-length inequality
 large-range condition over the selected shells. The rounded-key count itself is no longer
 just a proposed statement.
 
-The third row above is already \`CorrWindow.lean\`, with \(L\) replaced by \(Ra/T\) per band.
+The third row above is already `CorrWindow.lean`, with \(L\) replaced by \(Ra/T\) per band.
 The dyadic refinement does not reduce the cost below the widest band (\(=L\)), so it buys no
 new exponent. It may, however, replace a bounded-tail estimate by an exact band decomposition
 on the accuracy side. That still requires the per-band Poisson/Gevrey identity, summation of
 the tails, and a treatment of the common central integer \(m=N\); it is not a free discharge
-of \`DualTail\` or \`SmoothSBox\`.
+of `DualTail` or `SmoothSBox`.
 
-The two exponent lemmas \`column_block_ge\` and \`dyadic_band_ge\` are already in
-\`Exponents.lean\`; the user has reported that module green.
+The two exponent lemmas `column_block_ge` and `dyadic_band_ge` are already in
+`Exponents.lean`; the user has reported that module green.
 
 ## 9. Verdict
 
@@ -241,7 +241,7 @@ Claude's assessment is right: the re-optimized quadratic-table route has exponen
 not \(37/120\), and it does not beat the repository's conditional \(3/10\) route. At both
 operating points the existing degree-six base evaluator has the lower exponent. The
 quadratic-table route is instead a rigor/exponent trade: it aims for a sub-\(9/28\) result
-without assuming the unproved degree-six \`FastBlocks\` primitive.
+without assuming the unproved degree-six `FastBlocks` primitive.
 
 That is a worthwhile target, but the \(11/36\) figure is not yet an algorithmic theorem.
 It still depends on the uniform residual-envelope approximation, the high-frequency
@@ -250,7 +250,7 @@ the complete error ledger.
 
 Recommended order from here:
 
-1. Build \`ReciprocalKeyCount.lean\` and fix any Lean elaboration issues.
+1. Build `ReciprocalKeyCount.lean` and fix any Lean elaboration issues.
 2. Derive \(NK^2\le X^2\sqrt N\) and \(K\ll XN^{-1/4}\) from the floor block length. At the
    re-optimized point \(H=N^{1/18}\), \(Y=N^{13/36}\), the smallest tabled shell is
    \(X_0=HN^{1/4}=N^{11/36}\). There \(H\sqrt N/X\ge N^{7/36}\), so the rounding endpoint
