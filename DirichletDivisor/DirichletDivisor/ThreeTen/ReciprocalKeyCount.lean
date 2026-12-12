@@ -179,7 +179,7 @@ theorem reciprocalQuadraticResidueSet_card_le
           ≤ (reciprocalQuadraticKeySet pairs N K).card := Finset.card_image_le
       _ ≤ Nat.floor (reciprocalQuadraticCoefficient H N K X + 1 / 2) + 1 :=
         reciprocalQuadraticKeySet_card_le pairs H N K X hX hRange
-  exact Nat.le_min.mpr ⟨hperiod, hraw⟩
+  exact le_min hperiod hraw
 
 /-- The block-length inequality K²N ≤ X²√N converts the exact coefficient
 range HNK²/X³ into the customary H√N/X range. -/
@@ -230,10 +230,8 @@ theorem reciprocalQuadraticResidueSet_card_le_sqrt_range
         add_le_add_right hcoeff _
   have hcard := reciprocalQuadraticResidueSet_card_le
     pairs H N K X hK hX hRange
-  apply Nat.le_min.mpr
-  constructor
-  · exact (Nat.le_min.mp hcard).1
-  · exact (Nat.le_min.mp hcard).2 |>.trans (Nat.add_le_add_right hfloor _)
+  rcases le_min_iff.mp hcard with ⟨hperiod, hraw⟩
+  exact le_min hperiod (hraw.trans (Nat.add_le_add_right hfloor _))
 
 end ThreeTen
 end DirichletDivisor
