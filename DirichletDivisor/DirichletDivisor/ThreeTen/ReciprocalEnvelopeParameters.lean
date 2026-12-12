@@ -56,7 +56,7 @@ theorem reciprocalLinearRoundedKey_error_le
       (reciprocalLinearRoundedKey h N K B : ℝ) = -(f : ℝ) := by
     simp [reciprocalLinearRoundedKey, f, c]
   rw [hkey]
-  convert hround using 1 <;> ring
+  convert hround using 1 <;> ring_nf
 
 /-- The fourth-root scale has fourth power exactly N. -/
 theorem reciprocalQuarterScale_fourth (N : ℕ) :
@@ -235,15 +235,8 @@ theorem reciprocalBalancedEnvelopeParameterBounds
   refine ⟨hlamNonneg, hlamLe, ?_, ?_, ?_⟩
   · rw [abs_of_nonneg hbetaNonneg]
     exact hbetaLe
-  · have hq₁error' :
-        |-( (h : ℝ) * (N : ℝ) * (reciprocalBlockLength N X : ℝ)) /
-            (B : ℝ) ^ 2 +
-          (Nat.floor
-            (reciprocalLinearMagnitudeCoefficient h N
-              (reciprocalBlockLength N X) B + 1 / 2) : ℝ)| ≤ 1 / 2 := by
-      convert hq₁error using 1 <;>
-        simp only [reciprocalLinearMagnitudeCoefficient] <;> ring
-    exact hq₁error'
+  · convert hq₁error using 1 <;>
+      simp only [reciprocalLinearMagnitudeCoefficient] <;> ring_nf
   · have hq₂error' :
         |(h : ℝ) * (N : ℝ) * (reciprocalBlockLength N X : ℝ) ^ 2 /
             (B : ℝ) ^ 3 -
