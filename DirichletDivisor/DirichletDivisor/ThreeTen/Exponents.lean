@@ -153,5 +153,32 @@ theorem low_side_margin : (1 / 6 : ℝ) + eQ (11 / 30) / 2 = 3 / 10 := by
   unfold eQ
   norm_num
 
+
+/-! ## Degree-two reciprocal table: multiscale exponent constraints
+
+These are the LP consequences recorded in
+`notes/3-10_dyadic_frequency_position_bands.md` §3 and §8.
+They describe the degree-two reciprocal-column evaluator, not the
+balanced-region degree-six block evaluator above.
+-/
+
+/-- Column-phase block constraint: curvature, query count, and direct treatment
+of columns below the table threshold force `eta + 1/4 ≤ theta`. -/
+theorem column_block_ge (eta x k theta : ℝ)
+    (hcurv : eta + 1 + 3 * k ≤ 4 * x)
+    (hblock : eta + x - k ≤ theta)
+    (hdirect : x ≤ theta) :
+    eta + 1 / 4 ≤ theta := by
+  linarith
+
+/-- Multiscale band balance: the degree-two table, widest position band, and
+unchanged low-side forest force the exponent `11/36`. -/
+theorem dyadic_band_ge (eta y theta : ℝ)
+    (htable : eta + 1 / 4 ≤ theta)
+    (hband : y - eta ≤ theta)
+    (hlow : 2 / 3 - y ≤ theta) :
+    11 / 36 ≤ theta := by
+  linarith
+
 end ThreeTen
 end DirichletDivisor
