@@ -428,6 +428,44 @@ theorem reciprocalResidualExponentialTaylorPolynomial_eval
   ring
 
 
+
+/-- The exponential Taylor polynomial has degree at most M(J+3). -/
+theorem reciprocalResidualExponentialTaylorPolynomial_natDegree_le
+    (J M : ℕ) (δ₁ δ₂ λ β : ℝ) :
+    (reciprocalResidualExponentialTaylorPolynomial J M δ₁ δ₂ λ β).natDegree
+      ≤ M * (J + 3) := by
+  classical
+  unfold reciprocalResidualExponentialTaylorPolynomial
+  have hbase :
+      (reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).natDegree
+        ≤ J + 3 :=
+    reciprocalResidualGeometricPolynomial_natDegree_le J δ₁ δ₂ λ β
+  have hmap :
+      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+        (algebraMap ℝ ℂ)).natDegree ≤ J + 3 :=
+    (Polynomial.natDegree_map_le).trans hbase
+  apply Polynomial.natDegree_sum_le_of_forall_le
+  intro m hm
+  have hmle : m ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
+  have hpow :
+      (((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+        (algebraMap ℝ ℂ)) ^ m).natDegree ≤ m * (J + 3) :=
+    Polynomial.natDegree_pow_le_of_le m hmap
+  calc
+    (Polynomial.C ((2 * Real.pi * Complex.I) ^ m / (m.factorial : ℂ)) *
+      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+        (algebraMap ℝ ℂ)) ^ m).natDegree
+      ≤ (Polynomial.C ((2 * Real.pi * Complex.I) ^ m /
+            (m.factorial : ℂ))).natDegree +
+          (((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+            (algebraMap ℝ ℂ)) ^ m).natDegree :=
+        Polynomial.natDegree_mul_le
+    _ ≤ 0 + m * (J + 3) := by
+      exact Nat.add_le_add (by simp) hpow
+    _ ≤ M * (J + 3) := by
+      exact Nat.add_le_add_right
+        (Nat.mul_le_mul_right (J + 3) hmle) 0
+
 /-- The Taylor polynomial for the weighted residual envelope. The linear
     factor B+Kt is included so its degree is one more than the exponential
     Taylor polynomial. -/
