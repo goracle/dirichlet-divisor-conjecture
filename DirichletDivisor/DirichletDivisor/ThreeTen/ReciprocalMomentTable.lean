@@ -251,14 +251,14 @@ theorem reciprocalSample_factorization_on_block (h N B K t : ℝ) (q₁ q₂ : �
 
 /-- The normalized residual phase
     δ₁ t + δ₂ t² - β t³/(1+lam t). -/
-def reciprocalResidualModel (δ₁ δ₂ lam β t : ℝ) : ℝ :=
+noncomputable def reciprocalResidualModel (δ₁ δ₂ lam β t : ℝ) : ℝ :=
   δ₁ * t + δ₂ * t ^ 2 - β * t ^ 3 / (1 + lam * t)
 
 /-- The degree-(J+3) geometric truncation of the normalized residual. -/
 def reciprocalResidualGeometricTruncation
     (J : ℕ) (δ₁ δ₂ lam β t : ℝ) : ℝ :=
   δ₁ * t + δ₂ * t ^ 2 -
-    β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j)
+    β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j)
 
 /-- The real geometric truncation is represented by an honest polynomial
     of degree at most J+3. -/
@@ -284,7 +284,7 @@ theorem reciprocalResidualGeometricPolynomial_eval
   have hsum :
       (∑ j ∈ Finset.range (J + 1),
         (-β * (-lam) ^ j) * t ^ (j + 3)) =
-      -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) := by
+      -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j) := by
     calc
       (∑ j ∈ Finset.range (J + 1),
           (-β * (-lam) ^ j) * t ^ (j + 3))
@@ -295,11 +295,11 @@ theorem reciprocalResidualGeometricPolynomial_eval
               rw [show j + 3 = 3 + j by omega, pow_add]
               ring
       _ = ∑ j ∈ Finset.range (J + 1),
-            (-β * t ^ 3) * ((-lam * t) ^ j) := by
+            (-β * t ^ 3) * ((-(lam * t)) ^ j) := by
               apply Finset.sum_congr rfl
               intro j hj
               rw [← mul_pow]
-      _ = -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) := by
+      _ = -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j) := by
               rw [Finset.mul_sum]
   rw [hsum]
   ring
@@ -309,15 +309,15 @@ theorem reciprocalResidualGeometricPolynomial_eval
 theorem reciprocalResidual_geometric_sum_identity
     (J : ℕ) (lam t : ℝ) :
     1 - (1 + lam * t) *
-        (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) =
-      (-lam * t) ^ (J + 1) := by
-  have hgeom := geom_sum_mul (-lam * t) (J + 1)
+        (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j) =
+      (-(lam * t)) ^ (J + 1) := by
+  have hgeom := geom_sum_mul (-(lam * t)) (J + 1)
   calc
     1 - (1 + lam * t) *
-        (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j)
-      = 1 + (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) *
-          ((-lam * t) - 1) := by ring
-    _ = (-lam * t) ^ (J + 1) := by linarith
+        (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j)
+      = 1 + (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j) *
+          ((-(lam * t)) - 1) := by ring
+    _ = (-(lam * t)) ^ (J + 1) := by linarith
 
 /-- Exact error formula for truncating the reciprocal denominator by its
     geometric series. -/
@@ -325,42 +325,53 @@ theorem reciprocalResidualModel_sub_geometricTruncation
     (J : ℕ) (δ₁ δ₂ lam β t : ℝ) (hden : 1 + lam * t ≠ 0) :
     reciprocalResidualModel δ₁ δ₂ lam β t -
         reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t =
-      -β * t ^ 3 * ((-lam * t) ^ (J + 1) / (1 + lam * t)) := by
+      -β * t ^ 3 * ((-(lam * t)) ^ (J + 1) / (1 + lam * t)) := by
+  have hgeom :
+      1 - (1 + lam * t) *
+          (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j) =
+        (-(lam * t)) ^ (J + 1) :=
+    reciprocalResidual_geometric_sum_identity J lam t
   have hfrac :
       1 / (1 + lam * t) -
-          (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) =
-        (-lam * t) ^ (J + 1) / (1 + lam * t) := by
-    field_simp [hden]
-    exact reciprocalResidual_geometric_sum_identity J lam t
+          (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j) =
+        (-(lam * t)) ^ (J + 1) / (1 + lam * t) := by
+    apply (div_eq_iff hden).mp
+    calc
+      1 - (1 + lam * t) *
+          (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j)
+          = (-(lam * t)) ^ (J + 1) := hgeom
+      _ = (1 + lam * t) *
+          ((-(lam * t)) ^ (J + 1) / (1 + lam * t)) := by
+            field_simp [hden]
   unfold reciprocalResidualModel reciprocalResidualGeometricTruncation
   calc
     (δ₁ * t + δ₂ * t ^ 2 - β * t ^ 3 / (1 + lam * t)) -
         (δ₁ * t + δ₂ * t ^ 2 -
           β * t ^ 3 *
-            (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j))
+            (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j))
       = -β * t ^ 3 *
           (1 / (1 + lam * t) -
-            (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j)) := by ring
+            (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j)) := by ring
     _ = -β * t ^ 3 *
-          ((-lam * t) ^ (J + 1) / (1 + lam * t)) := by rw [hfrac]
+          ((-(lam * t)) ^ (J + 1) / (1 + lam * t)) := by rw [hfrac]
 
 /-- On the real unit block, the geometric truncation error is at most
     |β| lam^(J+1). -/
 theorem abs_reciprocalResidualModel_sub_geometricTruncation_le
     (J : ℕ) (δ₁ δ₂ lam β t : ℝ)
-    (hλ : 0 ≤ lam) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
+    (hLam : 0 ≤ lam) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
     |reciprocalResidualModel δ₁ δ₂ lam β t -
         reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t| ≤
       |β| * lam ^ (J + 1) := by
   have hden : 0 < 1 + lam * t := by
-    nlinarith [mul_nonneg hλ ht₀]
+    nlinarith [mul_nonneg hLam ht₀]
   rw [reciprocalResidualModel_sub_geometricTruncation
     J δ₁ δ₂ lam β t hden.ne']
   rw [abs_mul, abs_neg, abs_mul, abs_of_nonneg (pow_nonneg ht₀ 3),
     abs_div, abs_pow, abs_neg, abs_mul,
-    abs_of_nonneg hλ, abs_of_nonneg ht₀, abs_of_pos hden]
+    abs_of_nonneg hLam, abs_of_nonneg ht₀, abs_of_pos hden]
   have hden₁ : 1 ≤ 1 + lam * t := by
-    nlinarith [mul_nonneg hλ ht₀]
+    nlinarith [mul_nonneg hLam ht₀]
   have htPow : t ^ (J + 4) ≤ 1 := pow_le_one₀ ht₀ ht₁
   have hcoef : 0 ≤ |β| * lam ^ (J + 1) := by positivity
   calc
@@ -405,9 +416,15 @@ theorem reciprocalResidualGeometricPolynomial_natDegree_le
   classical
   unfold reciprocalResidualGeometricPolynomial
   have hlin : (Polynomial.C δ₁ * Polynomial.X).natDegree ≤ J + 3 := by
-    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega)
+    calc
+      (Polynomial.C δ₁ * Polynomial.X).natDegree ≤ 1 := by
+        simpa using (Polynomial.natDegree_C_mul_X_pow_le δ₁ (1 : ℕ))
+      _ ≤ J + 3 := by omega
   have hquad : (Polynomial.C δ₂ * Polynomial.X ^ 2).natDegree ≤ J + 3 := by
-    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega)
+    calc
+      (Polynomial.C δ₂ * Polynomial.X ^ 2).natDegree ≤ 2 := by
+        simpa using (Polynomial.natDegree_C_mul_X_pow_le δ₂ (2 : ℕ))
+      _ ≤ J + 3 := by omega
   have hsum :
       (∑ j ∈ Finset.range (J + 1),
         Polynomial.C (-β * (-lam) ^ j) * Polynomial.X ^ (j + 3)).natDegree
@@ -510,8 +527,9 @@ theorem reciprocalResidualExponentialTaylorPolynomial_eval
       ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).map
         (algebraMap ℝ ℂ)).eval (t : ℂ) =
         (reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t : ℂ) := by
-    rw [Polynomial.eval_map, Polynomial.eval₂_at_apply,
-      reciprocalResidualGeometricPolynomial_eval]
+    rw [Polynomial.eval_map_apply]
+    exact congrArg (algebraMap ℝ ℂ)
+      (reciprocalResidualGeometricPolynomial_eval J δ₁ δ₂ lam β t)
   apply Finset.sum_congr rfl
   intro m hm
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, hEval]
@@ -579,6 +597,7 @@ theorem reciprocalWeightedEnvelopeTaylorPolynomial_eval
   rw [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C,
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
     reciprocalResidualExponentialTaylorPolynomial_eval]
+  push_cast
   ring
 
 
@@ -644,7 +663,7 @@ theorem reciprocalWeightedEnvelopeTaylorBlock_eq_tableMomentBlock
       directMomentBlock_eq_tableMomentBlock K (1 + M * (J + 3)) q₁ q₂ P.coeff
 
 /-- The geometric residual truncation for the original reciprocal phase. -/
-def reciprocalPhaseResidualGeometricTruncation
+noncomputable def reciprocalPhaseResidualGeometricTruncation
     (J : ℕ) (h N B K t : ℝ) (q₁ q₂ : ℤ) : ℝ :=
   reciprocalResidualGeometricTruncation J
     (-h * N * K / B ^ 2 - (q₁ : ℝ))
