@@ -247,6 +247,130 @@ theorem reciprocalSample_factorization_on_block (h N B K t : ℝ) (q₁ q₂ : �
   rw [hsplit', unitPhase_add, unitPhase_add]
   ring
 
+
+/-- The normalized residual phase
+    δ₁ t + δ₂ t² - β t³/(1+λt). -/
+def reciprocalResidualModel (δ₁ δ₂ λ β t : ℝ) : ℝ :=
+  δ₁ * t + δ₂ * t ^ 2 - β * t ^ 3 / (1 + λ * t)
+
+/-- The degree-(J+3) geometric truncation of the normalized residual. -/
+def reciprocalResidualGeometricTruncation
+    (J : ℕ) (δ₁ δ₂ λ β t : ℝ) : ℝ :=
+  δ₁ * t + δ₂ * t ^ 2 -
+    β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j)
+
+/-- Finite geometric-series identity in the normalization used by the
+    reciprocal residual. -/
+theorem reciprocalResidual_geometric_sum_identity
+    (J : ℕ) (λ t : ℝ) :
+    1 - (1 + λ * t) *
+        (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) =
+      (-λ * t) ^ (J + 1) := by
+  have hgeom := geom_sum_mul (-λ * t) (J + 1)
+  calc
+    1 - (1 + λ * t) *
+        (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j)
+      = 1 + (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) *
+          ((-λ * t) - 1) := by ring
+    _ = (-λ * t) ^ (J + 1) := by linarith
+
+/-- Exact error formula for truncating the reciprocal denominator by its
+    geometric series. -/
+theorem reciprocalResidualModel_sub_geometricTruncation
+    (J : ℕ) (δ₁ δ₂ λ β t : ℝ) (hden : 1 + λ * t ≠ 0) :
+    reciprocalResidualModel δ₁ δ₂ λ β t -
+        reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t =
+      -β * t ^ 3 * ((-λ * t) ^ (J + 1) / (1 + λ * t)) := by
+  have hfrac :
+      1 / (1 + λ * t) -
+          (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) =
+        (-λ * t) ^ (J + 1) / (1 + λ * t) := by
+    field_simp [hden]
+    exact reciprocalResidual_geometric_sum_identity J λ t
+  unfold reciprocalResidualModel reciprocalResidualGeometricTruncation
+  calc
+    (δ₁ * t + δ₂ * t ^ 2 - β * t ^ 3 / (1 + λ * t)) -
+        (δ₁ * t + δ₂ * t ^ 2 -
+          β * t ^ 3 *
+            (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j))
+      = -β * t ^ 3 *
+          (1 / (1 + λ * t) -
+            (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j)) := by ring
+    _ = -β * t ^ 3 *
+          ((-λ * t) ^ (J + 1) / (1 + λ * t)) := by rw [hfrac]
+
+/-- On the real unit block, the geometric truncation error is at most
+    |β| λ^(J+1). -/
+theorem abs_reciprocalResidualModel_sub_geometricTruncation_le
+    (J : ℕ) (δ₁ δ₂ λ β t : ℝ)
+    (hλ : 0 ≤ λ) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
+    |reciprocalResidualModel δ₁ δ₂ λ β t -
+        reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t| ≤
+      |β| * λ ^ (J + 1) := by
+  have hden : 0 < 1 + λ * t := by
+    nlinarith [mul_nonneg hλ ht₀]
+  rw [reciprocalResidualModel_sub_geometricTruncation
+    J δ₁ δ₂ λ β t hden.ne']
+  rw [abs_mul, abs_neg, abs_mul, abs_of_nonneg (pow_nonneg ht₀ 3),
+    abs_div, abs_pow, abs_neg, abs_mul,
+    abs_of_nonneg hλ, abs_of_nonneg ht₀, abs_of_pos hden]
+  have hden₁ : 1 ≤ 1 + λ * t := by
+    nlinarith [mul_nonneg hλ ht₀]
+  have htPow : t ^ (J + 4) ≤ 1 := pow_le_one₀ ht₀ ht₁
+  have hcoef : 0 ≤ |β| * λ ^ (J + 1) := by positivity
+  calc
+    |β| * t ^ 3 * (λ * t) ^ (J + 1) / (1 + λ * t)
+      ≤ |β| * t ^ 3 * (λ * t) ^ (J + 1) :=
+        div_le_self (by positivity) hden₁
+    _ = |β| * λ ^ (J + 1) * t ^ (J + 4) := by
+      rw [mul_pow]
+      calc
+        |β| * t ^ 3 * (λ ^ (J + 1) * t ^ (J + 1))
+          = |β| * λ ^ (J + 1) * (t ^ 3 * t ^ (J + 1)) := by ring
+        _ = |β| * λ ^ (J + 1) * t ^ (3 + (J + 1)) := by
+          rw [← pow_add]
+        _ = |β| * λ ^ (J + 1) * t ^ (J + 4) := by congr 2 <;> omega
+    _ ≤ |β| * λ ^ (J + 1) := by
+      calc
+        |β| * λ ^ (J + 1) * t ^ (J + 4)
+          ≤ |β| * λ ^ (J + 1) * 1 :=
+            mul_le_mul_of_nonneg_left htPow hcoef
+        _ = |β| * λ ^ (J + 1) := by ring
+
+/-- The original residual is exactly the normalized model with
+    λ = K/B and β = h N K³/B⁴. -/
+theorem reciprocalPhaseResidual_eq_reciprocalResidualModel
+    (h N B K t : ℝ) (q₁ q₂ : ℤ)
+    (hB : B ≠ 0) (hBK : B + K * t ≠ 0) :
+    reciprocalPhaseResidual h N B K t q₁ q₂ =
+      reciprocalResidualModel
+        (-h * N * K / B ^ 2 - (q₁ : ℝ))
+        (h * N * K ^ 2 / B ^ 3 - (q₂ : ℝ))
+        (K / B) (h * N * K ^ 3 / B ^ 4) t := by
+  unfold reciprocalPhaseResidual reciprocalResidualModel
+  field_simp [hB, hBK]
+  <;> ring
+
+/-- A pointwise approximation error ε on each sample accumulates to at most
+    K ε over a block of K samples. -/
+theorem norm_sum_approximation_error_le
+    (K : ℕ) (f g : ℕ → ℂ) (ε : ℝ)
+    (hpoint : ∀ k ∈ Finset.range K, ‖f k - g k‖ ≤ ε) :
+    ‖(∑ k ∈ Finset.range K, f k) -
+        (∑ k ∈ Finset.range K, g k)‖ ≤ (K : ℝ) * ε := by
+  have hsum :
+      (∑ k ∈ Finset.range K, f k) -
+          (∑ k ∈ Finset.range K, g k) =
+        ∑ k ∈ Finset.range K, (f k - g k) := by
+    rw [Finset.sum_sub_distrib]
+  rw [hsum]
+  calc
+    ‖∑ k ∈ Finset.range K, (f k - g k)‖
+      ≤ ∑ k ∈ Finset.range K, ‖f k - g k‖ := norm_sum_le _ _
+    _ ≤ ∑ _k ∈ Finset.range K, ε :=
+      Finset.sum_le_sum (fun k hk => hpoint k hk)
+    _ = (K : ℝ) * ε := by simp
+
 /-- The weighted reciprocal exponential sum over the integer block
     B, B+1, ..., B+K-1. -/
 noncomputable def reciprocalIntegerBlockSum (h N B : ℝ) (K : ℕ) : ℂ :=
