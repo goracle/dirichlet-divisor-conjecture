@@ -1,0 +1,58 @@
+==============================================================================================
+CHECK A  the m>=4 threshold: g^(3) -> 12 at +inf (not integrable), g^(4) = O(v^-5)
+==============================================================================================
+  v=20      g'''=+12.000095 (-> 12)   g''''=-1.8540e-05 (v^-5=3.13e-07)
+  v=60      g'''=+12.000001 (-> 12)   g''''=-8.1621e-08 (v^-5=1.29e-09)
+  v=200     g'''=+12.000000 (-> 12)   g''''=-1.9985e-10 (v^-5=3.13e-12)
+
+==============================================================================================
+CHECK B  int |g^(m)| dv / r^m  bounded in r ?
+==============================================================================================
+  m    alpha    r=8            r=16           r=32           ratio r32/r8
+  4    0.5      2.930847e-03   1.832831e-04   1.229318e-05   0.0042      
+  4    2        9.922532e-03   9.360979e-04   8.153397e-05   0.0082      
+  4    3.142    1.755323e-02   1.464603e-03   1.140522e-04   0.0065      
+  4    6        3.071016e-02   2.218362e-03   1.545182e-04   0.0050      
+  6    0.5      1.491556e-04   5.208451e-06   2.060260e-07   0.0014      
+  6    2        4.298303e-03   9.194991e-05   1.814447e-06   0.0004      
+  6    3.142    7.813330e-03   1.330024e-04   2.144453e-06   0.0003      
+  6    6        1.185171e-02   1.538197e-04   2.059269e-06   0.0002      
+  8    0.5      6.623620e-05   8.054341e-07   9.219096e-09   0.0001      
+  8    2        5.195094e-03   2.297350e-05   1.031691e-07   0.0000      
+  8    3.142    1.089245e-02   3.128551e-05   1.098299e-07   0.0000      
+  8    6        1.968752e-02   2.895581e-05   7.561554e-08   0.0000      
+  bounded (indeed decreasing) in r => int|g^(m)| <= C_{m,C} r^m holds with room to spare.
+
+==============================================================================================
+CHECK C  the Cauchy circle supremum M_eta : polynomial in r, or exponential in eta*r?
+==============================================================================================
+  W contains sinc(alpha(k))^r with alpha(k)=2 pi h sqrt(nk/N). On |k-k0|=eta k0 the
+  argument is complex, and |sin(x+iy)| ~ e^|y|/2, so the factor can GROW with r.
+  eta     r       max|sinc^r|    vs e^(c eta r) ratio to r=8   fit c           
+  0.1     8       9.99952e-01    e^(-0.000*eta*r) 1              -0.00006        
+  0.1     16      9.99904e-01    e^(-0.000*eta*r) 1              -0.00006        
+  0.1     32      9.99807e-01    e^(-0.000*eta*r) 0.9999         -0.00006        
+  0.1     64      9.99614e-01    e^(-0.000*eta*r) 0.9997         -0.00006        
+  0.5     8       9.99973e-01    e^(-0.000*eta*r) 1              -0.00001        
+  0.5     16      9.99946e-01    e^(-0.000*eta*r) 1              -0.00001        
+  0.5     32      9.99893e-01    e^(-0.000*eta*r) 0.9999         -0.00001        
+  0.5     64      9.99786e-01    e^(-0.000*eta*r) 0.9998         -0.00001        
+  log(max)/ (eta r) is ~constant => M_eta = e^{Theta(eta r)}, NOT polynomial in r.
+  With r ~ log N this is N^{Theta(eta)} - a POWER of N. GPT's 'polynomial in r' is wrong,
+  but the conclusion survives: the t-th Taylor term is <= M_eta (eps/eta)^t, so
+  J >= (A + Theta(eta)) log N / log(eta/eps) = O(log N) still.
+
+==============================================================================================
+CHECK D  shifted-lattice evaluator as theta -> 0 with theta =/= 0
+==============================================================================================
+  theta = (nN mod Y^2)/Y^2, so the nonzero values are multiples of Y^-2.
+  N=1e20  smallest nonzero theta: n=21, theta=2.272009e-01  (Y^-2=2.154e-15, so theta=105457303120892*Y^-2)
+       p=3   nearest resonant term theta^-p = 8.526e+01  -> 2 digits of cancellation
+       p=7   nearest resonant term theta^-p = 3.200e+04  -> 5 digits of cancellation
+       p=17  nearest resonant term theta^-p = 8.730e+10  -> 11 digits of cancellation
+       direct=-4.403358111121e+05   closed form (J=6)=-4.403358111121e+05   rel err=1.43e-41
+  N=1e40  smallest nonzero theta: n=211, theta=9.889558e-04  (Y^-2=4.642e-30, so theta=213064064645224249878415133*Y^-2)
+       p=3   nearest resonant term theta^-p = 1.034e+09  -> 10 digits of cancellation
+       p=7   nearest resonant term theta^-p = 1.081e+21  -> 22 digits of cancellation
+       p=17  nearest resonant term theta^-p = 1.208e+51  -> 52 digits of cancellation
+       direct=-4.826925303036e+10   closed form (J=6)=-4.826925303036e+10   rel err=3.75e-41
