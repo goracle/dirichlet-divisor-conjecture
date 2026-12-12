@@ -24,7 +24,6 @@ def reciprocalShellTaylorOrder (N : ℕ) : ℕ :=
 theorem reciprocalShellTaylorOrder_eq_log (N : ℕ) :
     reciprocalShellTaylorOrder N = 513 + 2 * Nat.log 2 N := by
   simp [reciprocalShellTaylorOrder]
-  omega
 
 /-- The chosen Taylor order has enough terms to dominate the fixed
 constant in the factorial comparison. -/
@@ -67,8 +66,13 @@ theorem reciprocalShellTaylorRatio_J7 (M : ℕ)
     exact_mod_cast hM
   have hden : 0 < (M : ℝ) + 2 := by positivity
   apply (div_le_iff₀ hden).2
-  have hpi := Real.pi_lt_four
-  nlinarith
+  have hpi : 18 * Real.pi ≤ 72 :=
+    (mul_le_mul_of_nonneg_left Real.pi_lt_four.le (by norm_num))
+  have hden' : (513 : ℝ) ≤ (M : ℝ) + 2 := by
+    exact_mod_cast (show 513 ≤ M + 2 by omega)
+  calc
+    18 * Real.pi ≤ 72 := hpi
+    _ ≤ ((M : ℝ) + 2) / 2 := by linarith
 
 /-- Fourth-root scale lower bound at the shell threshold. -/
 theorem reciprocalQuarterScale_ge_512 (N : ℕ)
@@ -140,27 +144,35 @@ theorem reciprocalShellFactorialTail_le_inv_sq
     linarith
   have hpi : Real.pi < 4 := Real.pi_lt_four
   have hCnonneg : 0 ≤ 18 * Real.pi := by positivity
-  have hCbound : 18 * Real.pi ≤ 72 := by nlinarith
+  have hCbound : 18 * Real.pi ≤ 72 := by
+    exact mul_le_mul_of_nonneg_left Real.pi_lt_four.le (by norm_num)
   have hnC : 2 * Real.exp 1 * (18 * Real.pi) ≤ (n : ℝ) := by
     calc
       2 * Real.exp 1 * (18 * Real.pi)
           ≤ 2 * 3 * (18 * Real.pi) :=
         mul_le_mul_of_nonneg_right (by linarith) hCnonneg
-      _ ≤ 2 * 3 * 72 := by nlinarith
-      _ ≤ (n : ℝ) := by norm_num at hnlarge ⊢; linarith
+      _ ≤ 2 * 3 * 72 := by
+        exact mul_le_mul_of_nonneg_left hCbound (by norm_num)
+      _ ≤ (n : ℝ) := by
+        have hnlarge' : (512 : ℝ) ≤ (n : ℝ) := hnlarge
+        norm_num
+        linarith
   have hCsmall :
       18 * Real.pi ≤ (n : ℝ) / (2 * Real.exp 1) :=
-    (le_div_iff₀ (by positivity)).2 (by nlinarith)
+    (le_div_iff₀ (by positivity)).2 hnC
   have hpow :
       (18 * Real.pi) ^ n ≤
         ((n : ℝ) / (2 * Real.exp 1)) ^ n :=
     pow_le_pow_left₀ hCnonneg hCsmall n
+  have hdivBase :
+      (n : ℝ) / (2 * Real.exp 1) =
+        (1 / 2 : ℝ) * ((n : ℝ) / Real.exp 1) := by
+    field_simp [(Real.exp_pos 1).ne']
+    <;> ring
   have hdivEq :
       ((n : ℝ) / (2 * Real.exp 1)) ^ n =
         (1 / 2 : ℝ) ^ n * ((n : ℝ) / Real.exp 1) ^ n := by
-    rw [div_pow, div_pow, mul_pow, one_pow]
-    field_simp [(Real.exp_pos 1).ne']
-    <;> ring
+    rw [hdivBase, mul_pow]
   have hfactorial :
       ((n : ℝ) / Real.exp 1) ^ n ≤
         (Nat.factorial n : ℝ) :=
@@ -191,14 +203,14 @@ theorem reciprocalShellFactorialTail_le_inv_sq
       (1 / 2 : ℝ) ^ n ≤ 1 / (N : ℝ) ^ 2 := by
     rw [div_pow, one_pow]
     apply (div_le_div_iff₀ (by positivity) (by positivity)).2
-    exact hNpowerR
+    simpa only [one_mul, mul_one] using hNpowerR
   calc
     2 * (18 * Real.pi) ^ n / (Nat.factorial n : ℝ)
         = 2 * ((18 * Real.pi) ^ n / (Nat.factorial n : ℝ)) := by ring
     _ ≤ 2 * (1 / 2 : ℝ) ^ n :=
-      mul_le_mul_of_nonneg_left hquot (by norm_num)
+      mul_le_mul_of_nonneg_left hquot (by norm_num : (0 : ℝ) ≤ 2)
     _ ≤ 2 / (N : ℝ) ^ 2 :=
-      mul_le_mul_of_nonneg_left hInvPower (by norm_num)
+      mul_le_mul_of_nonneg_left hInvPower (by norm_num : (0 : ℝ) ≤ 2)
 
 /-- On a balanced shell, the eighth-order geometric truncation and the
 logarithmic Taylor order both give an N^-2 pointwise weighted-envelope
@@ -255,7 +267,13 @@ theorem reciprocalBalancedShell_weightedTaylor_error_J7
             (Nat.factorial (reciprocalShellTaylorOrder N + 1) : ℝ) ≤
         (4 * Real.pi + 2) / (N : ℝ) ^ 2 := by
     rw [hgeomScale]
-    nlinarith
+    calc
+      4 * Real.pi * (1 / (N : ℝ) ^ 2) +
+          2 * (18 * Real.pi) ^ (reciprocalShellTaylorOrder N + 1) /
+            (Nat.factorial (reciprocalShellTaylorOrder N + 1) : ℝ)
+        ≤ 4 * Real.pi * (1 / (N : ℝ) ^ 2) + 2 / (N : ℝ) ^ 2 :=
+          add_le_add_left htail _
+      _ = (4 * Real.pi + 2) / (N : ℝ) ^ 2 := by ring
   have hbase :=
     reciprocalBalancedShell_weightedTaylor_error
       7 (reciprocalShellTaylorOrder N) N X h B t
@@ -273,7 +291,7 @@ theorem reciprocalBalancedShell_weightedTaylor_error_J7
           (4 * Real.pi * (1 / reciprocalQuarterScale N) ^ 8 +
             2 * (18 * Real.pi) ^ (reciprocalShellTaylorOrder N + 1) /
               (Nat.factorial (reciprocalShellTaylorOrder N + 1) : ℝ)) := by
-        simpa using hbase
+        convert hbase using 1 <;> norm_num [div_pow, one_pow, one_div]
     _ ≤ ((B : ℝ) + (reciprocalBlockLength N X : ℝ) * t) *
         ((4 * Real.pi + 2) / (N : ℝ) ^ 2) :=
       mul_le_mul_of_nonneg_left hinside hweight
