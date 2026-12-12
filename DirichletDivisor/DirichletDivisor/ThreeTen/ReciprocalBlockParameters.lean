@@ -237,6 +237,18 @@ theorem reciprocalCutoffScaleBudget_le (N : ℕ) (hN : 1 ≤ N) :
       congr 1
       <;> norm_num
 
+/-- The cutoff includes at least two harmonics for N ≥ 1. -/
+theorem reciprocalHarmonicCutoff_ge_two (N : ℕ) (hN : 1 ≤ N) :
+    2 ≤ reciprocalHarmonicCutoff N := by
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hpow : (1 : ℝ) ≤ (N : ℝ) ^ (1 / 18 : ℝ) :=
+    Real.one_le_rpow hN1 (by norm_num)
+  have hfloor :
+      1 ≤ Nat.floor ((N : ℝ) ^ (1 / 18 : ℝ)) :=
+    Nat.le_floor hpow
+  unfold reciprocalHarmonicCutoff
+  omega
+
 /-- A concrete asymptotic threshold for the endpoint absorption:
 N ≥ 2^36 implies N^(7/36) ≥ 3/2. -/
 theorem reciprocalLargeThreshold_of_two_pow36 (N : ℕ)
@@ -402,6 +414,80 @@ theorem reciprocalBlockQueryCost_le_elevenThirtySix
       mul_le_mul_of_nonneg_left
         (reciprocalCutoffScaleBudget_le N hN1) (by norm_num)
     _ = 6 * (N : ℝ) ^ (11 / 36 : ℝ) := by ring
+
+/-- At the actual lower endpoint X ≥ H_N N^(1/4), the
+query-side shell hypothesis X ≥ 2N^(1/4) follows automatically. -/
+theorem reciprocalBlockQueryCost_le_elevenThirtySix_of_balanced_shell
+    (N X : ℕ) (hN : 2 ^ 36 ≤ N)
+    (hXlower :
+      (reciprocalHarmonicCutoff N : ℝ) * reciprocalQuarterScale N ≤
+        (X : ℝ)) :
+    (reciprocalHarmonicCutoff N : ℝ) *
+        ((X : ℝ) / (reciprocalBlockLength N X : ℝ) + 1) ≤
+      6 * (N : ℝ) ^ (11 / 36 : ℝ) := by
+  have hN1 : 1 ≤ N := by omega
+  have hHtwo := reciprocalHarmonicCutoff_ge_two N hN1
+  have hHtwoR : (2 : ℝ) ≤ (reciprocalHarmonicCutoff N : ℝ) :=
+    by exact_mod_cast hHtwo
+  have hXlarge :
+      2 * reciprocalQuarterScale N ≤ (X : ℝ) := by
+    calc
+      2 * reciprocalQuarterScale N
+          ≤ (reciprocalHarmonicCutoff N : ℝ) *
+            reciprocalQuarterScale N :=
+        mul_le_mul_of_nonneg_right hHtwoR
+          (le_of_lt (reciprocalQuarterScale_pos N (by omega)))
+      _ ≤ (X : ℝ) := hXlower
+  exact reciprocalBlockQueryCost_le_elevenThirtySix N X hN hXlarge
+
+/-- A single balanced-shell package: starting at H_N N^(1/4) and
+ending by N^(13/36), both the key-table size and the complete block-query
+count are O(N^(11/36)). The only asymptotic threshold is N ≥ 2^36. -/
+theorem reciprocalBalancedShell_bounds
+    (pairs : Finset (ℕ × ℕ)) (N X : ℕ)
+    (hN : 2 ^ 36 ≤ N)
+    (hXlower :
+      (reciprocalHarmonicCutoff N : ℝ) * reciprocalQuarterScale N ≤
+        (X : ℝ))
+    (hXupper : (X : ℝ) ≤ (N : ℝ) ^ (13 / 36 : ℝ))
+    (hRange : ∀ p ∈ pairs,
+      p.1 ≤ reciprocalHarmonicCutoff N ∧ X ≤ p.2) :
+    ((reciprocalBlockLength N X : ℝ) *
+        (reciprocalQuadraticResidueSet pairs N
+          (reciprocalBlockLength N X)).card ≤
+        4 * (N : ℝ) ^ (11 / 36 : ℝ)) ∧
+      ((reciprocalHarmonicCutoff N : ℝ) *
+        ((X : ℝ) / (reciprocalBlockLength N X : ℝ) + 1) ≤
+        6 * (N : ℝ) ^ (11 / 36 : ℝ)) := by
+  have hNpos : 0 < N := by omega
+  have hN1 : 1 ≤ N := by omega
+  have hHpos : 0 < reciprocalHarmonicCutoff N :=
+    Nat.lt_of_lt_of_le (by norm_num) (reciprocalHarmonicCutoff_ge_two N hN1)
+  have hHRpos :
+      0 < (reciprocalHarmonicCutoff N : ℝ) *
+        reciprocalQuarterScale N :=
+    mul_pos (by exact_mod_cast hHpos)
+      (reciprocalQuarterScale_pos N hNpos)
+  have hXposR : (0 : ℝ) < X := lt_of_lt_of_le hHRpos hXlower
+  have hX : 0 < X := by exact_mod_cast hXposR
+  have hHge1 : (1 : ℝ) ≤ reciprocalHarmonicCutoff N := by
+    exact_mod_cast (show 1 ≤ reciprocalHarmonicCutoff N by omega)
+  have hXscale :
+      reciprocalQuarterScale N ≤ (X : ℝ) := by
+    calc
+      reciprocalQuarterScale N =
+          1 * reciprocalQuarterScale N := by ring
+      _ ≤ (reciprocalHarmonicCutoff N : ℝ) *
+            reciprocalQuarterScale N :=
+          mul_le_mul_of_nonneg_right hHge1
+            (le_of_lt (reciprocalQuarterScale_pos N hNpos))
+      _ ≤ (X : ℝ) := hXlower
+  have htable := reciprocalBlockTableCellCount_le_elevenThirtySix
+    pairs N X hN hX hXscale hXupper hRange
+  have hquery :=
+    reciprocalBlockQueryCost_le_elevenThirtySix_of_balanced_shell
+      N X hN hXlower
+  exact ⟨htable, hquery⟩
 
 end ThreeTen
 end DirichletDivisor
