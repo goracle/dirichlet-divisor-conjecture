@@ -72,9 +72,7 @@ theorem reciprocalShellTaylorRatio_J7 (M : ℕ)
     linarith
   have hden' : (513 : ℝ) ≤ (M : ℝ) + 2 := by
     exact_mod_cast (show 513 ≤ M + 2 by omega)
-  simp
-    18 * Real.pi ≤ 72 := hpi
-    _ ≤ ((M : ℝ) + 2) / 2 := by linarith
+  linarith
 
 /-- Fourth-root scale lower bound at the shell threshold. -/
 theorem reciprocalQuarterScale_ge_512 (N : ℕ)
