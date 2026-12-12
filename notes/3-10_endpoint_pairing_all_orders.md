@@ -820,3 +820,92 @@ changed is the shape of the obligation:
 Proving it would remove the compact-\(\alpha\) hypothesis rather than trade it for a tail
 estimate, and would discharge O-HA. Until then the verdict of §11 stands unchanged:
 **CONDITIONAL**, with O-HA and the transition-band term-by-term match the two open items.
+
+## 19. O-HA: the mechanism, and the sharp law
+
+§18 established that (4.13) holds numerically. The mechanism is now identified, which turns
+the obligation from an inequality to be estimated into one with a known shape and constant —
+and it corrects §18.2's guess at the sharp law.
+
+**19.1 The profile collapses onto a single scaling function.** At \(\epsilon=0\) the rescaled
+profile is \(\widetilde g_{0,r}(y)=2y^3\operatorname{sinc}(1/y^2)^r\). The sinc damping sets in
+where \(r t^2/6\sim1\) with \(t=1/y^2\), i.e. at
+
+\[
+y_*=(r/6)^{1/4}.
+\]
+
+Substituting \(y=y_*u\) and using \(\operatorname{sinc}(t)^r\approx e^{-rt^2/6}\) gives
+\(r/(6y^4)=u^{-4}\) exactly, so the \(r\)-dependence disappears from the shape:
+
+\[
+\widetilde g_{0,r}(y_*u)\;\approx\;2y_*^3F(u),\qquad
+\boxed{F(u)=u^3e^{-u^{-4}}}
+\]
+
+one \(r\)-independent function. Since \(d/dy=y_*^{-1}d/du\) and \(dy=y_*\,du\),
+
+\[
+\|\widetilde g_{0,r}^{(m)}\|_1\;=\;2\,y_*^{4-m}\int_0^\infty|F^{(m)}(u)|\,du
+\;=\;2\Big(\tfrac r6\Big)^{\frac{4-m}4}I_m,
+\qquad I_m=\int_0^\infty|F^{(m)}|.
+\tag{19.1}
+\]
+
+**19.2 Verified, including the constant.** Computing \(I_m\) independently and comparing
+(`oha_scaling_function.py`):
+
+| \(m\) | \(I_m\) | exponent of \(r\) | measured/predicted at \(r=\) |
+|---|---|---|---|
+| 4 | 115.919 | \(0\) | 1.1436, 1.0629, 1.0301, 1.0148, 1.0073 (8→128) |
+| 6 | 29718.7 | \(-1/2\) | 1.2910, 1.1259, 1.0592, 1.0288 (12→96) |
+| 8 | \(2.2100\times10^7\) | \(-1\) | 1.4574, 1.1919, 1.0889 (16→64) |
+
+The ratios halve on each doubling of \(r\), so the error is \(1+O(1/r)\) — the exact form the
+sinc-versus-Gaussian replacement predicts, since \(rt^4\sim36/r\) at the transition scale. The
+constant was predicted before it was computed: §18.2's \(m=4\) data extrapolated to about 230,
+and \(2I_4=231.84\).
+
+**19.3 Universality in \(\epsilon\), and a correction to §18.2.** Every \(\epsilon\) converges
+to the *same* limit, from below, while \(\epsilon=0\) descends to it from above
+(`oha_universality.py`, \(m=4\); the predicted limit is \(2I_4=231.84\)):
+
+| \(r\) | \(\epsilon=1\) | \(\epsilon=0.3\) | \(\epsilon=0.05\) | \(\epsilon=0\) |
+|---|---|---|---|---|
+| 16 | 10.08 | 100.4 | 208.3 | 246.4 |
+| 64 | 59.42 | 146.5 | 216.3 | 235.3 |
+| 256 | 109.7 | 182.1 | 223.0 | 232.7 |
+
+This is because the transition \(y_*=(r/6)^{1/4}\to\infty\), and \(Z_\epsilon(y)\to y^2\) for
+\(y\gg\sqrt\epsilon\) whatever \(\epsilon\) is — so the large-\(r\) shape is \(\epsilon\)-blind.
+Two consequences:
+
+* \(\epsilon=0\) is the supremum over \(\epsilon\) **at every \(r\)**, confirming §18.2's
+  monotonicity for the right reason.
+* **§18.2's \(r^{3/2}\) was an artefact and is withdrawn.** The growth measured at
+  \(\epsilon=1\) is the slow approach *from below* to the universal constant, not a growth law;
+  at \(r=256\) that curve is still only at 109.7 of 231.84. The coincidence of the fitted
+  exponent across \(m=4\) and \(m=6\) was a coincidence of the fitting window, not a law. The
+  true exponent is \((4-m)/4\), which does depend on \(m\).
+
+**19.4 What this makes of (4.13).** The required bound was \(C_mr^m\). The truth is
+\(r^{(4-m)/4}\) — bounded at \(m=4\), decaying above — so (4.13) holds with a margin of
+\(r^{(5m-4)/4}\), a factor \(r^4\) at \(m=4\). Combined with (4.12)'s prefactor
+\(\alpha^{2-m/2}\le1\), the symbol bound is uniform in \(\alpha\) with room to spare.
+
+**19.5 What remains to prove.** The numerics now point at a specific and finite-looking
+argument rather than an estimate to be searched for. Three steps:
+
+1. \(I_m<\infty\) for \(m\ge4\). Elementary: \(F\) is smooth on \((0,\infty)\), vanishes
+   superexponentially as \(u\to0\), and \(F(u)=u^3-u^{-1}+\tfrac12u^{-5}-\cdots\) at infinity,
+   so \(F^{(m)}=O(u^{-m-1})\) once \(m\ge4\) kills the cubic — which is exactly why \(m\ge4\)
+   is the threshold, the same reason as in §4 of the chirp note.
+2. The Gaussian replacement \(\operatorname{sinc}(t)^r=e^{-rt^2/6}(1+O(rt^4))\) is uniform on
+   the transition scale, where \(rt^4\asymp1/r\). This is where the \(1+O(1/r)\) of §19.2 comes
+   from, and the measured halving is evidence the uniformity is real.
+3. \(Z_\epsilon(y)\to y^2\) uniformly for \(y\gtrsim y_*\), uniformly in
+   \(\epsilon\in(0,1]\) — which is what §19.3 exhibits.
+
+None of this is proved here; it is a numerically confirmed mechanism with an identified
+constant. O-HA stays open and §11's verdict stays **CONDITIONAL**. But the obligation is now
+three concrete lemmas about one explicit function, rather than a search for a uniform estimate.
