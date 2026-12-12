@@ -149,16 +149,17 @@ amplitude), so the table carries a polylog factor per key, not a new exponent.
 
 ## 6. The two proved barriers do not apply
 
-* `ideal_block_ge` is stated for the balanced-region phase (`hcurv` is
+* \`ideal_block_ge\` is stated for the balanced-region phase (\`hcurv\` is
   \(\sqrt N X^{-d/2}K^{d+1}\le1\), the \(e(2\sqrt{Nr})\) curvature). The column phase here is
   \(hN/a\), whose degree-\((d+1)\) block coefficient is \(hNK^{d+1}/X^{d+2}\) — a different
   constraint. Running the same elimination for the column phase is what §3 does, and it gives
   \(\theta\ge\eta+1/4\), not \((d+3)/(4d+6)\). At \(d=2\) the balanced-region bound would have
   been \(5/14=0.357\); the column phase is genuinely more forgiving.
-  (Kcdotmin(K^2,lfloor Hsqrt N/X+1/2floor+1)), which uses the actual rounded-key range
-  \(K\cdot\min(K^2,H\sqrt N/X)\), which uses the small *range* of \(q_2\) and is strictly
-  and is strictly sub-full-key. Once (Hsqrt N/Xge3/2), the additive endpoint is absorbed,
-  not engaged.
+* \`full_key_table_ge\` assumes \(K\cdot K^2\cdot K^3\) entries. The proposed table is
+  \(K\cdot\min(K^2,\lfloor H\sqrt N/X+1/2\rfloor+1)\), which uses the actual rounded-key range
+  and is strictly sub-full-key. Once \(H\sqrt N/X\ge3/2\), the endpoint allowance is absorbed
+  into an absolute factor, giving \(O(HN^{1/4})\) cells under \(K\ll XN^{-1/4}\).
+  Thus the \(6/19\) barrier is not engaged by this table.
 
 Worth recording because both were natural places for this to die, and it doesn't.
 
@@ -191,72 +192,80 @@ ends meet, which is also why \(x_0=\theta\) was the right choice in §3.
 
 ### The sharpest remaining gap on the table side
 
-The periodicity lemmas prove reuse is *valid* with keys `(q₁ mod K, q₂ mod K²)`, which is the
-**full-key** count `K·K² = N^{3k}`. What keeps the table at `HN^{1/4}` is a different fact:
-only (O(H\sqrt N/X)) distinct rounded values of (q_2) occur: since (B\ge X),
-(q_2=\lfloor hNK^2/B^3+1/2\rfloor) lies between (0) and
-(lfloor HNK^2/X^3+1/2\rfloor). Thus the exact raw-key count is
-(lfloor HNK^2/X^3+1/2\rfloor+1), and reduction modulo (K^2) only decreases
-it. The square-root range hypothesis (NK^2\le X^2\sqrt N) gives the claimed
-(H\sqrt N/X) scale. The endpoint is absorbed only when that scale is at least (3/2).
-not. So this is the load-bearing combinatorial lemma of the whole table side, and it should be
-stated before more analytic work goes in:
+The periodicity lemmas prove that reusing keys \((q_1\bmod K,q_2\bmod K^2)\) is valid.
+They do not count how many \(q_2\)-values actually occur. That count is now isolated in
+\`ReciprocalKeyCount.lean\).
 
-```
--- occurring-key count, the reason the table is sub-full-key
-theorem reciprocalQuadraticResidueSet_card_le_sqrt_range
-    (pairs : Finset (ℕ × ℕ)) (H N K X : ℕ) : ...
-    (reciprocalQuadraticResidueSet pairs N K).card
-      ≤ min (K ^ 2) (⌊H * sqrt(N) / X + 1/2⌋₊ + 1)
+For a finite set of harmonic/block-start pairs \((h,B)\) with \(h\le H\) and \(B\ge X>0\),
+define the rounded key
+\[
+q_2(h,B)=\left\lfloor \frac{hNK^2}{B^3}+\frac12\right\rfloor.
+\]
+The Lean file proves the half-unit rounding error and the exact raw-key bound
+\[
+\#\{q_2(h,B)\}\le
+\left\lfloor\frac{HNK^2}{X^3}+\frac12\right\rfloor+1.
+\]
+Reduction modulo \(K^2\) only decreases the count. Under the block-length inequality
+\(NK^2\le X^2\sqrt N\), this becomes
+\[
+\#\{q_2\bmod K^2\}\le
+\min\left(K^2,\left\lfloor\frac{H\sqrt N}{X}+\frac12\right\rfloor+1\right).
+\]
+When \(H\sqrt N/X\ge3/2\), the endpoint term is absorbed and the count is
+\(O(H\sqrt N/X)\). Multiplying by the \(K\) possible \(q_1\bmod K\) values and using
+\(K\ll XN^{-1/4}\) gives \(O(HN^{1/4})\) table cells.
 
-The third row is already `CorrWindow.lean`, with (L) replaced by (Ra/T) per band.
-by \(Ra/T\) per band. The dyadic refinement in §3 does not reduce the cost below the widest
-band (\(=L\)), so §3 buys no exponent — but it does replace a *bounded* tail by an *exact*
-band decomposition, which would discharge `DualTail`/`SmoothSBox` truncation error instead of
-estimating it. That is a real contribution on the accuracy side, in the ledger rather than in
-the cost model.
+The new module also records the final table-cell inequality, but its local build still needs
+to be checked. The remaining formal gap is to derive the block-length inequality and
+\(K\ll XN^{-1/4}\) from the actual floor-defined block length and instantiate the uniform
+large-range condition over the selected shells. The rounded-key count itself is no longer
+just a proposed statement.
 
-Two genuinely new Lean items would be needed, and they are small and independent:
+The third row above is already \`CorrWindow.lean\`, with \(L\) replaced by \(Ra/T\) per band.
+The dyadic refinement does not reduce the cost below the widest band (\(=L\)), so it buys no
+new exponent. It may, however, replace a bounded-tail estimate by an exact band decomposition
+on the accuracy side. That still requires the per-band Poisson/Gevrey identity, summation of
+the tails, and a treatment of the common central integer \(m=N\); it is not a free discharge
+of \`DualTail\` or \`SmoothSBox\`.
 
-```
--- (i) the column-phase analogue of ideal_block_ge, which is the §3 LP
-theorem column_block_ge (eta x k theta : ℝ)
-    (hcurv : eta + 1 + 3 * k ≤ 4 * x)
-    (hblock : eta + x - k ≤ theta)
-    (hdirect : x ≤ theta) :
-    eta + 1 / 4 ≤ theta
-
--- (ii) the three-constraint optimum
-theorem dyadic_band_ge (eta y theta : ℝ)
-    (htable : eta + 1 / 4 ≤ theta) (hband : y - eta ≤ theta)
-    (hlow : 2 / 3 - y ≤ theta) :
-    11 / 36 ≤ theta
-```
-
-Both exponent lemmas are now in `Exponents.lean` and have been reported green.
-before any analytic work: they pin the target and make the claim falsifiable.
+The two exponent lemmas \`column_block_ge\` and \`dyadic_band_ge\` are already in
+\`Exponents.lean\`; the user has reported that module green.
 
 ## 9. Verdict
 
-Correct, coherent, aimed at the right object, and **not** an exponent improvement on the
-repo's own `3/10` — it is `11/36`, which is `1/180` worse. Its value is that it reaches
-`0.30556` without `FastBlocks`, on degree-2 blocks whose fast evaluation is known rather than
-assumed.
+Claude's assessment is right: the re-optimized quadratic-table route has exponent
+\[
+\theta=\frac{11}{36}\approx0.30556,
+\]
+not \(37/120\), and it does not beat the repository's conditional \(3/10\) route. At both
+operating points the existing degree-six base evaluator has the lower exponent. The
+quadratic-table route is instead a rigor/exponent trade: it aims for a sub-\(9/28\) result
+without assuming the unproved degree-six \`FastBlocks\` primitive.
+
+That is a worthwhile target, but the \(11/36\) figure is not yet an algorithmic theorem.
+It still depends on the uniform residual-envelope approximation, the high-frequency
+Poisson/Gevrey position-band evaluator, the expected \(N^{o(1)}\) factorization cost, and
+the complete error ledger.
 
 Recommended order from here:
-1. Build `ReciprocalKeyCount.lean`; fix any elaboration issues.
-2. Instantiate (NK^2\le X^2\sqrt N) and (K\le XN^{-1/4}) from the floor block length,
-   and prove the large-range condition uniformly on (X\le Y=N^{13/36}). This cashes the
-   occurring-key count into the (HN^{1/4}) table-build bound.
-3. Prove the uniform residual-envelope approximation at the re-optimized point. Here
-   (H=N^{1/18}), (X_0=HN^{1/4}=N^{11/36}), so the normalized cubic coefficient is
-   (O(1)), not (N^{-1/40}) as in the older (X\ge N^{1/3}) range. The geometric
-   truncation still gives (O(\lambda^{J+1})) because (K/B\ll N^{-1/4}), but the
-   uniform complex/real approximation bound must be checked at this endpoint.
-4. Formalize the per-band Poisson/Gevrey identity, sum the position-band lengths, and
-   treat the common central term (m=N) across high-frequency bands only once.
-`quadraticMoment K r q₁ q₂` is available, the table disappears and with it the key accounting
-and FFT-precision budget. That is the cheaper road, and it makes step 2 unnecessary — but it
-needs the moment family for all `r ≤ D`, not just `r = 0`, so it is a real (if
-literature-adjacent) obligation rather than a free win. Worth deciding between the two roads
-before building more of either.
+
+1. Build \`ReciprocalKeyCount.lean\` and fix any Lean elaboration issues.
+2. Derive \(NK^2\le X^2\sqrt N\) and \(K\ll XN^{-1/4}\) from the floor block length. At the
+   re-optimized point \(H=N^{1/18}\), \(Y=N^{13/36}\), the smallest tabled shell is
+   \(X_0=HN^{1/4}=N^{11/36}\). There \(H\sqrt N/X\ge N^{7/36}\), so the rounding endpoint
+   is uniformly negligible for sufficiently large \(N\).
+3. Prove the residual-envelope approximation at this new endpoint. The normalized cubic
+   coefficient is now \(O(1)\), not \(N^{-1/40}\) as in the older \(X\ge N^{1/3}\) range.
+   The geometric truncation error remains \(|\beta|(K/B)^{J+1}\), so fixed \(J\) still gives
+   arbitrary fixed power savings because \(K/B\ll N^{-1/4}\). The uniform envelope bound
+   must nevertheless be checked with \(|\beta|=O(1)\).
+4. Formalize the per-band Poisson/Gevrey identity, sum the position-band lengths, and combine
+   the central term \(m=N\) across all sufficiently high-frequency bands only once.
+5. Close the accuracy/cost ledger, including the divisor/factorization model and all endpoint
+   terms.
+
+A direct polylog evaluator for every weighted moment \(quadraticMoment\;K\;r\;q_1\;q_2\)
+would remove the table and its key-count/FFT-precision obligations. But that is a separate
+route: the full moment family for \(r\le D\), not just the unweighted \(r=0\) sum, needs a
+certified evaluator.
