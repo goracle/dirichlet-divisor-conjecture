@@ -1,5 +1,8 @@
 module
-import DirichletDivisor.DivisorSum
+
+public import DirichletDivisor.DivisorSum
+
+@[expose] public section
 
 open Finset
 
