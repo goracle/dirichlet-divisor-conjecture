@@ -115,10 +115,14 @@ theorem abs_reciprocalResidualGeometricTruncation_le
 theorem norm_two_pi_I_mul_real (x : ℝ) :
     ‖2 * Real.pi * Complex.I * (x : ℂ)‖ =
       2 * Real.pi * |x| := by
-  rw [norm_mul, norm_mul, Complex.norm_I, one_mul,
-    Complex.norm_real, Real.norm_eq_abs]
-  rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * Real.pi)]
-  ring
+  calc
+    ‖2 * Real.pi * Complex.I * (x : ℂ)‖ =
+        ‖(2 : ℂ)‖ * ‖(Real.pi : ℂ)‖ *
+          ‖Complex.I‖ * ‖(x : ℂ)‖ := by
+            simp only [norm_mul]
+    _ = 2 * Real.pi * |x| := by
+          simp [Complex.norm_real, Real.norm_eq_abs, Real.pi_pos.le]
+          <;> ring
 
 /-- Quantitative weighted-envelope approximation.
 
