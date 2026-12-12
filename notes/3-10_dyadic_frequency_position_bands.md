@@ -299,6 +299,16 @@ harmonics the block queries are at most
 most \(3N^{11/36}\) (`reciprocalShellStart_le_rpow`). These count
 queries only; the cost of the \(D+1\) moments per block is still open.
 
+The harmonics \(H_N<n\le M\) are split by
+`ThreeTen/ReciprocalFrequencyBands.lean` (drafted, awaiting build):
+`frequency_band_decomposition` (exact dyadic splitting of any sum over
+\((H,M]\) into \(\lceil\log_2M\rceil+1\) bands), `frequency_band_bounds`
+(\(H2^j<n\le H2^{j+1}\) in band \(j\)) and `geometric_band_width_le`
+(\(\sum_jY/(H2^j)\le2Y/H\), so no log factor from the number of bands).
+This is bookkeeping only. The per-band Poisson/Gevrey identity, the tail
+\(n>M\) (`DualTail.box_tail_le`) and the central mode \(m=N\) are not proved
+by it.
+
 Still open: columns \(a<X_0<H_NR_N+1\) (about \(N^{1/4+1/18}=N^{11/36}\) of
 them) are not covered by any shell and need their own direct treatment, which
 sits exactly at the \(11/36\) budget; the \(h>H_N\) tail is not handled
