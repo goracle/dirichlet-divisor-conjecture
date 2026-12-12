@@ -87,11 +87,14 @@ theorem quadraticBlockPhase_add_quadratic_period (K k : ℕ) (hK : 0 < K)
     quadraticBlockPhase K k q₁ (q₂ + (K : ℤ) ^ 2) =
       quadraticBlockPhase K k q₁ q₂ := by
   have hK0 : (K : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hK)
+  have hkcast : (((k : ℤ) ^ 2 : ℤ) : ℝ) = (k : ℝ) ^ 2 := by
+    norm_cast
   have harg :
       ((q₁ : ℝ) * ((k : ℝ) / (K : ℝ)) +
           ((q₂ + (K : ℤ) ^ 2 : ℤ) : ℝ) * (((k : ℝ) / (K : ℝ)) ^ 2)) =
         ((q₁ : ℝ) * ((k : ℝ) / (K : ℝ)) +
           (q₂ : ℝ) * (((k : ℝ) / (K : ℝ)) ^ 2)) + ((k : ℤ) ^ 2 : ℝ) := by
+    rw [hkcast]
     push_cast
     field_simp [hK0]
     <;> ring
@@ -101,7 +104,7 @@ theorem quadraticBlockPhase_add_quadratic_period (K k : ℕ) (hK : 0 < K)
 /-- The r-th normalized moment of the quadratic phase table. -/
 noncomputable def quadraticMoment (K r : ℕ) (q₁ q₂ : ℤ) : ℂ :=
   ∑ k ∈ Finset.range K,
-    ((((k : ℝ) / (K : ℝ) : ℂ) ^ r)) * quadraticBlockPhase K k q₁ q₂
+    (Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) * quadraticBlockPhase K k q₁ q₂
 
 /-- The table moment depends on q₁ only modulo K. -/
 theorem quadraticMoment_add_linear_period (K r : ℕ) (hK : 0 < K)
@@ -149,21 +152,23 @@ theorem directMomentBlock_eq_tableMomentBlock (K D : ℕ) (q₁ q₂ : ℤ)
   unfold directMomentBlock tableMomentBlock momentPolynomial quadraticMoment
   calc
     (∑ k ∈ Finset.range K,
-        (∑ r ∈ Finset.range (D + 1), c r * ((k : ℝ) / (K : ℝ) : ℂ) ^ r) *
+        (∑ r ∈ Finset.range (D + 1),
+          c r * Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) *
           quadraticBlockPhase K k q₁ q₂)
       = ∑ k ∈ Finset.range K, ∑ r ∈ Finset.range (D + 1),
-          (c r * ((k : ℝ) / (K : ℝ) : ℂ) ^ r) *
+          (c r * Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) *
             quadraticBlockPhase K k q₁ q₂ := by
           apply Finset.sum_congr rfl
           intro k hk
           rw [Finset.sum_mul]
     _ = ∑ r ∈ Finset.range (D + 1), ∑ k ∈ Finset.range K,
-          (c r * ((k : ℝ) / (K : ℝ) : ℂ) ^ r) *
+          (c r * Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) *
             quadraticBlockPhase K k q₁ q₂ := by
           exact Finset.sum_comm
     _ = ∑ r ∈ Finset.range (D + 1),
           c r * (∑ k ∈ Finset.range K,
-            ((((k : ℝ) / (K : ℝ) : ℂ) ^ r)) * quadraticBlockPhase K k q₁ q₂) := by
+            (Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) *
+              quadraticBlockPhase K k q₁ q₂) := by
           apply Finset.sum_congr rfl
           intro r hr
           rw [Finset.mul_sum]
@@ -222,7 +227,7 @@ theorem reciprocalSample_factorization_on_block (h N B K t : ℝ) (q₁ q₂ : �
     (hB : B ≠ 0) (hBK : B + K * t ≠ 0) :
     ((B + K * t : ℝ) : ℂ) * unitPhase (h * N / (B + K * t)) =
       unitPhase (h * N / B) *
-        reciprocalResidualEnvelope h N B K t q₁ q₂ *
+        reciprocalResidualEnvelope h N B K q₁ q₂ t *
           quadraticPointPhase t q₁ q₂ := by
   have hsplit := reciprocalPhase_rounded_split h N B K t q₁ q₂ hB hBK
   have hsplit' :
