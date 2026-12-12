@@ -335,14 +335,14 @@ theorem reciprocalResidualModel_sub_geometricTruncation
       1 / (1 + lam * t) -
           (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j) =
         (-(lam * t)) ^ (J + 1) / (1 + lam * t) := by
-    apply (div_eq_iff hden).mp
     calc
-      1 - (1 + lam * t) *
+      1 / (1 + lam * t) -
           (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j)
-          = (-(lam * t)) ^ (J + 1) := hgeom
-      _ = (1 + lam * t) *
-          ((-(lam * t)) ^ (J + 1) / (1 + lam * t)) := by
-            field_simp [hden]
+        = (1 - (1 + lam * t) *
+            (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j)) /
+              (1 + lam * t) := by
+                field_simp [hden]
+      _ = (-(lam * t)) ^ (J + 1) / (1 + lam * t) := by rw [hgeom]
   unfold reciprocalResidualModel reciprocalResidualGeometricTruncation
   calc
     (δ₁ * t + δ₂ * t ^ 2 - β * t ^ 3 / (1 + lam * t)) -
@@ -405,7 +405,7 @@ theorem reciprocalPhaseResidual_eq_reciprocalResidualModel
         (K / B) (h * N * K ^ 3 / B ^ 4) t := by
   unfold reciprocalPhaseResidual reciprocalResidualModel
   field_simp [hB, hBK]
-  <;> ring
+  <;> ring_nf
 
 
 
@@ -431,9 +431,10 @@ theorem reciprocalResidualGeometricPolynomial_natDegree_le
           ≤ J + 3 := by
     apply Polynomial.natDegree_sum_le_of_forall_le
     intro j hj
-    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by
-      have hj' := Finset.mem_range.mp hj
-      omega)
+    exact (Polynomial.natDegree_C_mul_X_pow_le
+      (-β * (-lam) ^ j) (j + 3)).trans (by
+        have hj' := Finset.mem_range.mp hj
+        omega)
   have hadd : (Polynomial.C δ₁ * Polynomial.X +
       Polynomial.C δ₂ * Polynomial.X ^ 2).natDegree ≤ J + 3 := by
     simpa using Polynomial.natDegree_add_le_of_le hlin hquad
@@ -610,7 +611,7 @@ theorem reciprocalWeightedEnvelopeTaylorPolynomial_natDegree_le
   have hconst : (Polynomial.C (B : ℂ)).natDegree ≤ 1 := by simp
   have hlinear :
       (Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤ 1 := by
-    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega)
+    exact (Polynomial.natDegree_C_mul_X_pow_le (K : ℂ) (1 : ℕ)).trans (by omega)
   have hweight :
       (Polynomial.C (B : ℂ) +
         Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤ 1 := by
