@@ -396,6 +396,48 @@ theorem norm_unitPhase_sub_taylor_le
   unfold unitPhase unitPhaseTaylor
   exact Complex.exp_bound' hx
 
+
+/-- If the phase increment is inside the unit ball, the unit phase is
+    Lipschitz with the exact exponential-series constant. -/
+theorem norm_unitPhase_sub_le
+    (x y : ℝ)
+    (hxy : ‖2 * Real.pi * Complex.I * ((x - y : ℝ) : ℂ)‖ ≤ 1) :
+    ‖unitPhase x - unitPhase y‖ ≤
+      2 * ‖2 * Real.pi * Complex.I * ((x - y : ℝ) : ℂ)‖ := by
+  have hdecomp :
+      unitPhase x - unitPhase y =
+        unitPhase y * (unitPhase (x - y) - 1) := by
+    rw [show x = y + (x - y) by ring, unitPhase_add]
+    ring
+  rw [hdecomp, norm_mul, unitPhase_norm, one_mul]
+  unfold unitPhase
+  exact Complex.norm_exp_sub_one_le hxy
+
+/-- Split the approximation error into the geometric-residual error and
+    the exponential Taylor error. -/
+theorem norm_unitPhase_sub_taylor_le_of_phase_error
+    (terms : ℕ) (x y : ℝ)
+    (hphase : ‖2 * Real.pi * Complex.I * ((x - y : ℝ) : ℂ)‖ ≤ 1)
+    (htaylor :
+      ‖2 * Real.pi * Complex.I * (y : ℂ)‖ / (terms.succ : ℝ) ≤ 1 / 2) :
+    ‖unitPhase x - unitPhaseTaylor terms y‖ ≤
+      2 * ‖2 * Real.pi * Complex.I * ((x - y : ℝ) : ℂ)‖ +
+        ‖2 * Real.pi * Complex.I * (y : ℂ)‖ ^ terms /
+          (terms.factorial : ℝ) * 2 := by
+  have htriangle :
+      ‖unitPhase x - unitPhaseTaylor terms y‖ ≤
+        ‖unitPhase x - unitPhase y‖ +
+          ‖unitPhase y - unitPhaseTaylor terms y‖ := by
+    calc
+      ‖unitPhase x - unitPhaseTaylor terms y‖ =
+          ‖(unitPhase x - unitPhase y) +
+            (unitPhase y - unitPhaseTaylor terms y)‖ := by congr 1 <;> abel
+      _ ≤ ‖unitPhase x - unitPhase y‖ +
+          ‖unitPhase y - unitPhaseTaylor terms y‖ := norm_add_le _ _
+  exact htriangle.trans (add_le_add
+    (norm_unitPhase_sub_le x y hphase)
+    (norm_unitPhase_sub_taylor_le terms y htaylor))
+
 /-- The complex polynomial obtained by Taylor-expanding the exponential
     of the real geometric residual polynomial. -/
 noncomputable def reciprocalResidualExponentialTaylorPolynomial
@@ -463,8 +505,23 @@ theorem reciprocalResidualExponentialTaylorPolynomial_natDegree_le
     _ ≤ 0 + m * (J + 3) := by
       exact Nat.add_le_add (by simp) hpow
     _ ≤ M * (J + 3) := by
-      exact Nat.add_le_add_right
-        (Nat.mul_le_mul_right (J + 3) hmle) 0
+      simpa using Nat.mul_le_mul_right (J + 3) hmle
+
+
+/-- Evaluation of the weighted complex polynomial is exactly the linear
+    amplitude times the finite exponential Taylor sum. -/
+theorem reciprocalWeightedEnvelopeTaylorPolynomial_eval
+    (J M : ℕ) (B K δ₁ δ₂ λ β t : ℝ) :
+    (reciprocalWeightedEnvelopeTaylorPolynomial J M B K δ₁ δ₂ λ β).eval
+        (t : ℂ) =
+      ((B + K * t : ℝ) : ℂ) *
+        unitPhaseTaylor (M + 1)
+          (reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t) := by
+  unfold reciprocalWeightedEnvelopeTaylorPolynomial
+  rw [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C,
+    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
+    reciprocalResidualExponentialTaylorPolynomial_eval]
+  ring
 
 /-- The Taylor polynomial for the weighted residual envelope. The linear
     factor B+Kt is included so its degree is one more than the exponential
