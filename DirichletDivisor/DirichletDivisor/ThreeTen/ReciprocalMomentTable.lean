@@ -298,7 +298,13 @@ theorem reciprocalResidualGeometricPolynomial_eval
             (-β * t ^ 3) * ((-(lam * t)) ^ j) := by
               apply Finset.sum_congr rfl
               intro j hj
-              rw [← mul_pow]
+              congr 1
+              calc
+                (-lam) ^ j * t ^ j = ((-lam) * t) ^ j := by
+                  rw [← mul_pow]
+                _ = (-(lam * t)) ^ j := by
+                  congr 1
+                  ring
       _ = -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-(lam * t)) ^ j) := by
               rw [Finset.mul_sum]
   rw [hsum]
@@ -367,11 +373,17 @@ theorem abs_reciprocalResidualModel_sub_geometricTruncation_le
     nlinarith [mul_nonneg hLam ht₀]
   rw [reciprocalResidualModel_sub_geometricTruncation
     J δ₁ δ₂ lam β t hden.ne']
-  rw [abs_mul, abs_neg, abs_mul, abs_of_nonneg (pow_nonneg ht₀ 3),
-    abs_div, abs_pow, abs_neg, abs_mul,
-    abs_of_nonneg hLam, abs_of_nonneg ht₀, abs_of_pos hden]
   have hden₁ : 1 ≤ 1 + lam * t := by
     nlinarith [mul_nonneg hLam ht₀]
+  have hprod : 0 ≤ lam * t := mul_nonneg hLam ht₀
+  have hA : | -β * t ^ 3 | = |β| * t ^ 3 := by
+    rw [abs_mul, abs_neg, abs_of_nonneg (pow_nonneg ht₀ 3)]
+  have hB :
+      | (-(lam * t)) ^ (J + 1) / (1 + lam * t) | =
+        (lam * t) ^ (J + 1) / (1 + lam * t) := by
+    rw [abs_div, abs_pow, abs_neg,
+      abs_of_nonneg hprod, abs_of_pos hden]
+  rw [abs_mul, hA, hB]
   have htPow : t ^ (J + 4) ≤ 1 := pow_le_one₀ ht₀ ht₁
   have hcoef : 0 ≤ |β| * lam ^ (J + 1) := by positivity
   calc
@@ -528,9 +540,11 @@ theorem reciprocalResidualExponentialTaylorPolynomial_eval
       ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).map
         (algebraMap ℝ ℂ)).eval (t : ℂ) =
         (reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t : ℂ) := by
-    rw [Polynomial.eval_map_apply]
-    exact congrArg (algebraMap ℝ ℂ)
-      (reciprocalResidualGeometricPolynomial_eval J δ₁ δ₂ lam β t)
+    change Polynomial.eval (algebraMap ℝ ℂ t)
+      (Polynomial.map (algebraMap ℝ ℂ)
+        (reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β)) = _
+    rw [Polynomial.eval_map_apply,
+      reciprocalResidualGeometricPolynomial_eval]
   apply Finset.sum_congr rfl
   intro m hm
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, hEval]
@@ -611,7 +625,7 @@ theorem reciprocalWeightedEnvelopeTaylorPolynomial_natDegree_le
   have hconst : (Polynomial.C (B : ℂ)).natDegree ≤ 1 := by simp
   have hlinear :
       (Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤ 1 := by
-    exact (Polynomial.natDegree_C_mul_X_pow_le (K : ℂ) (1 : ℕ)).trans (by omega)
+    exact Polynomial.natDegree_mul_le_of_le (by simp) (by simp)
   have hweight :
       (Polynomial.C (B : ℂ) +
         Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤ 1 := by
