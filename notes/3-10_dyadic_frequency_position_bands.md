@@ -205,39 +205,39 @@ When \(H\sqrt N/X\ge3/2\), the endpoint term is absorbed and the count is
 \(O(H\sqrt N/X)\). Multiplying by the \(K\) possible \(q_1\bmod K\) values and using
 \(K\ll XN^{-1/4}\) gives \(O(HN^{1/4})\) table cells.
 
-The user has now reported both `ReciprocalKeyCount.lean` and
-`ReciprocalBlockParameters.lean` green. The block-parameter module defines
-[
+The user has now reported both \`ReciprocalKeyCount.lean\` and
+\`ReciprocalBlockParameters.lean\` green. The block-parameter module defines
+\[
 R_N=\sqrt{\sqrt N},\qquad K_X=\lfloor X/R_N\rfloor,
 \qquad H_N=\lfloor N^{1/18}\rfloor+1.
-]
-It proves both sides of the floor estimate once (X\ge2R_N), in particular
-[
+\]
+It proves both sides of the floor estimate once \(X\ge2R_N\), in particular
+\[
 K_X\le X/R_N,\qquad NK_X^2\le X^2\sqrt N,
-]
+\]
 and includes the final partial block in the query budget:
-[
+\[
 H_N(X/K_X+1)\le3H_NR_N.
-]
-Combining the key count with (K_X\le X/R_N) gives at most (2H_NR_N) table
-cells. The cutoff satisfies (N^{1/18}\le H_N\le2N^{1/18}) for (N\ge1),
-so both table cells and complete block-query budget are (O(N^{11/36})).
+\]
+Combining the key count with \(K_X\le X/R_N\) gives at most \(2H_NR_N\) table
+cells. The cutoff satisfies \(N^{1/18}\le H_N\le2N^{1/18}\) for \(N\ge1\),
+so both table cells and complete block-query budget are \(O(N^{11/36})\).
 
-The module also packages the balanced-shell endpoint: if (X\ge H_N R_N),
-then (H_N\ge2) implies (X\ge2R_N), so the block-query estimate includes its
-final partial block. The combined theorem `reciprocalBalancedShell_bounds`
-returns table cells `\le4N^{11/36}` and complete block queries
-`\le6N^{11/36}` on the same shell, assuming (H_NR_N\le X\le N^{13/36})
+The module also packages the balanced-shell endpoint: if \(X\ge H_N R_N\),
+then \(H_N\ge2\) implies \(X\ge2R_N\), so the block-query estimate includes its
+final partial block. The combined theorem \`reciprocalBalancedShell_bounds\`
+returns table cells \(\le4N^{11/36}\) and complete block queries
+\(\le6N^{11/36}\) on the same shell, assuming \(H_NR_N\le X\le N^{13/36}\)
 and the finite-pair range. The user has confirmed this module builds green.
 
-A new imported module, `ReciprocalEnvelopeApproximation.lean`, is written
-but awaits its first local build report. It proves a uniform `J+2` bound for
+A new imported module, \`ReciprocalEnvelopeApproximation.lean\`, is written
+but awaits its first local build report. It proves a uniform \(J+2\) bound for
 the finite geometric residual when the rounded coefficient errors are at most
-(1/2), (0\le\lambda\le1), and (|\beta|\le1). It also gives an explicit
+\(1/2\), \(0\le\lambda\le1\), and \(|\beta|\le1\). It also gives an explicit
 weighted Taylor approximation error: a geometric term
-(4\pi |\beta|\lambda^{J+1}) plus the factorial Taylor tail at degree (M).
-The conditions (2\pi |\beta|\lambda^{J+1}\le1) and
-(2\pi(J+2)/(M+2)\le1/2) remain explicit hypotheses, rather than being
+\(4\pi|\beta|\lambda^{J+1}\) plus the factorial Taylor tail at degree \(M\).
+The conditions \(2\pi|\beta|\lambda^{J+1}\le1\) and
+\(2\pi(J+2)/(M+2)\le1/2\) remain explicit hypotheses, rather than being
 hidden in an asymptotic claim.
 
 The per-band position-window identity is already the same divisor-window structure formalized
