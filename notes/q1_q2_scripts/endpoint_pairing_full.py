@@ -52,7 +52,8 @@ def run(DPS,BAND=2,KD=6000):
             if m>=2: return zeta(m,x+1)+zeta(m,th)-zeta(m,th+M)+(mpf(-1)**m)*zeta(m,1-th)
             f=lambda t: pi*cot(pi*t)-1/t
             return f(x)
-        # x = M integer: remove k=M structurally.  S_m^reg = (1+(-1)^m) zeta(m) - M^-m - (2M)^-m
+        # x = M integer: drop ONLY the singular D_+ term.  S_m^reg = (1+(-1)^m) zeta(m) - M^-m,
+        # S_1^reg = -1/M.  The finite D_- piece (2M)^-m is KEPT; the band subtraction removes it.
         if m==1: return -1/mpf(M)          # lim_{x->M} [pi cot pi x - 1/x - 1/(x-M)]
         return (1+(mpf(-1)**m))*zeta(m) - mpf(M)**(-m)
     def S_tail(x,m,M,th,K):          # sum over k>K  (K>M), exact
@@ -103,7 +104,7 @@ for DPS in (220,):
     print()
 # integer regularisation check, including m=1
 mp.dps=60
-print("="*100); print("INTEGER RESONANCE  S_m^reg(M) = (1+(-1)^m) zeta(m) - M^-m - (2M)^-m,  m=1 finite")
+print("="*100); print("INTEGER RESONANCE  S_m^reg(M) = (1+(-1)^m) zeta(m) - M^-m   (m>=2),  S_1^reg = -1/M")
 print("="*100)
 for M in (7,40):
     print("  M=%d"%M)

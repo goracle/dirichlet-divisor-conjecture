@@ -386,19 +386,49 @@ is no truncation theorem for them in the source: `DualTail.lean`'s `box_tail_le`
 of the **\(n\)**-sum (the box-spline dual multiplier \(\mathrm{sinc}(2\pi nh/a)^r\)), not the
 \(k\)-sum, and no `M_prod` symbol occurs anywhere in the Lean.
 
-The mechanism is identified and is the same one: the amplitude carries
-\(\mathrm{sinc}(\alpha)^r\) with \(\alpha=2\pi h\sqrt{nk/N}\) and \(|\mathrm{sinc}\,\alpha|\le
-\min(1,1/\alpha)\), so the rows beyond \(\alpha>C\) are damped by \(C^{-r}=N^{-r\log C/\log N}\).
-With \(r\asymp\log N\):
+**10.1 The sinc bound is a saddle bound, not a row bound.** An earlier draft of this section
+claimed the mechanism outright: the amplitude carries \(\mathrm{sinc}(\alpha)^r\) with
+\(\alpha=2\pi h\sqrt{nk/N}\) and \(|\mathrm{sinc}\,\alpha|\le\min(1,1/\alpha)\), so rows with
+\(\alpha>C\) are damped by \(C^{-r}\). **That overstates it.** The amplitude is
+`ampR h r n t = t * sinc(2πnh/t)^r`, whose sinc argument
 
-| \(C\) | damping | verdict |
+\[
+w(t)=\frac{2\pi nh}{t}\quad\text{is \emph{decreasing} in }t,
+\qquad \alpha=w(x_0),\quad x_0=\sqrt{nN/k},
+\]
+
+so \(\alpha\) is the value **at the saddle** only. Large \(\alpha\) means small \(x_0\), i.e. the
+saddle sits far to the left of \([m,Y]\) — and then \(w(t)<\alpha\) on almost the whole range,
+with \(w(Y)=2\pi nh/Y\) small, so \(\mathrm{sinc}\to1\) and the damping is *absent* at the right
+end. The bound \(C^{-r}\) therefore controls the part of the row integral at and left of the
+saddle, not the row.
+
+For reference, the saddle-region figures, with \(r\asymp\log N\):
+
+| \(C\) | \(C^{-r}\) | reading |
 |---|---|---|
-| \(2\) | \(N^{-0.693}\) | insufficient |
-| \(2\pi\) | \(N^{-1.838}\) | sufficient if the row count is below \(N^{1.8}\) |
+| \(2\) | \(N^{-0.693}\) | insufficient even there |
+| \(2\pi\) | \(N^{-1.838}\) | the current cutoff, only just enough |
 | \(e^2\) | \(N^{-2}\) | comfortable |
 
-So \(C=2\) is **not** enough and the current \(\alpha\le2\pi\) cutoff is only just enough. This is
-recorded as a conditional obligation, not folded into the endpoint range: the endpoint algebra of
+**10.2 What O-HA actually is.** Two consequences, one reassuring and one not.
+
+*Reassuring:* the endpoint terms of the high-\(\alpha\) rows are already inside the
+\(1\le k<\infty\) sum of §§6–9. Those rows are non-stationary on \([m,Y]\) (saddle to the left),
+which is the `row_nosaddle_left` situation of §6.3, and their upper-endpoint coefficients are the
+same \(Q_j^+\). So **the endpoint algebra does not depend on O-HA at all.**
+
+*Not:* O-HA is the post-IBP **remainder integral** of those rows — exactly where the amplitude is
+undamped at \(t=Y\) and the only gain is non-stationary. That remainder has to be bounded and
+then summed over \(k\), and neither step is done.
+
+**10.3 Route.** §4.1 of `3-10_incomplete_chirp_expansion.md` ("remove the compact bound on
+alpha") is the right attack: rescale for \(\alpha\ge1\) and prove the global symbol estimate
+uniformly in \(\alpha\), which would dissolve O-HA rather than bound it — the compact-\(\alpha\)
+hypothesis would stop being needed instead of being traded for a tail estimate. Until that or an
+alternative row-sum bound is proved, O-HA is a genuine analytic gap.
+
+This stays a conditional obligation, not folded into the endpoint range: the endpoint algebra of
 §§6–9 is exact over \(1\le k<\infty\) and does not depend on it.
 
 ## 11. Verdict: CONDITIONAL — with both old interface items closed
@@ -431,3 +461,38 @@ Band exponent unchanged: \(13/96=0.135417\) at \(\delta=0\), \(0.136042\) at \(\
   regularization against direct summation at \(m=1,2,3,15\).
 - **Open:** O-HA (§10); the band evaluator's term-by-term match to (8.1)'s subtraction; the full
   \(3/10\) algorithm.
+
+## 13. Lean: `EndpointAlgebra/Coefficients.lean` (new folder, **not yet compiled**)
+
+First formalization milestone, in a new folder `DirichletDivisor/EndpointAlgebra/` so it does
+not disturb `ThreeTen`. It contains the *algebra* of §§2 and 7 and no analysis at all.
+
+The design point: everything used in deriving the closed form of \(Q_j\) is the Leibniz rule plus
+the single fact \(\partial_TD_+=\partial_TD_-=x'\). So the module works over an **arbitrary field
+with an arbitrary derivation** (`FieldDeriv`), and the sign-independence of the coefficients
+becomes a theorem by construction: `Cf` takes `A`, `x`, `c` and **does not mention `D`**.
+
+| declaration | content |
+|---|---|
+| `FieldDeriv` | minimal derivation interface; `map_zero`, `map_one`, `map_sum`, `map_inv`, `map_inv_pow` |
+| `Cf`, `Q` | the coefficient family and the Lemma-A sequence, by the §2 recurrences |
+| `Cf_eq_zero_of_le`, `Cf_eq_zero_of_gt`, `Cf_support` | the support \(j+1\le m\le 2j+1\) |
+| `sum_shift` | the reindexing step; both boundary terms vanish, which is why the range stays \(2j+2\) wide |
+| `Q_eq_sum` | **the expansion, at arbitrary order** — not \(j\le7\) |
+| `Q_add_eq_sum` | the paired form: one coefficient family, two evaluations |
+
+`Q_add_eq_sum` is the algebraic half of §7. The analytic half — equal positive signs from
+`row_integral_split` against `gcol_poisson`'s factor 2, and the common phase \(e(-c/Y)\) from
+`eF_Fphase_nat` — is not formalised, and neither is the bridge from `Q` to `Oscillatory.qA`
+(a change-of-variable statement, the natural next module).
+
+**Status: written, not compiled.** No Lean toolchain or Mathlib cache was available in the
+session that wrote it, so this is unverified Lean: expect elaboration errors, most likely in
+`sum_shift`'s `Finset` manipulation and in the `field_simp`/`ring` closers. The *mathematics* of
+every statement in it is independently verified — the recurrence and expansion symbolically to
+\(8\times10^{-58}\) at \(j=0,\dots,8\) (§5), the paired evaluator to 220 digits (§9) — so what is
+unchecked is the Lean, not the content.
+
+Deliberately out of scope, per §§10–11: O-HA, the transition-band term-by-term match, the lattice
+evaluator \(S_m\), and the full error budget. A green theorem that *assumed* O-HA would be useful
+infrastructure, not a proof of the endpoint budget.
