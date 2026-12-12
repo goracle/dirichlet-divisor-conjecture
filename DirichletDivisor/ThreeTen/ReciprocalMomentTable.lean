@@ -59,6 +59,14 @@ theorem unitPhase_add_int (x : ℝ) (n : ℤ) :
         ring,
     Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
+/-- A natural-square shift is an integer period of the unit phase. -/
+theorem unitPhase_add_nat_sq (x : ℝ) (n : ℕ) :
+    unitPhase (x + (n : ℝ) ^ 2) = unitPhase x := by
+  have hn : (n : ℝ) ^ 2 = ((n ^ 2 : ℤ) : ℝ) := by
+    norm_cast
+  rw [hn]
+  exact unitPhase_add_int x (n ^ 2 : ℤ)
+
 /-- The rounded quadratic phase sampled on a block of length K. -/
 noncomputable def quadraticBlockPhase (K k : ℕ) (q₁ q₂ : ℤ) : ℂ :=
   unitPhase
@@ -93,18 +101,18 @@ theorem quadraticBlockPhase_add_quadratic_period (K k : ℕ) (hK : 0 < K)
       ((q₁ : ℝ) * ((k : ℝ) / (K : ℝ)) +
           ((q₂ + (K : ℤ) ^ 2 : ℤ) : ℝ) * (((k : ℝ) / (K : ℝ)) ^ 2)) =
         ((q₁ : ℝ) * ((k : ℝ) / (K : ℝ)) +
-          (q₂ : ℝ) * (((k : ℝ) / (K : ℝ)) ^ 2)) + ((k : ℤ) ^ 2 : ℝ) := by
-    rw [hkcast]
+          (q₂ : ℝ) * (((k : ℝ) / (K : ℝ)) ^ 2)) + (k : ℝ) ^ 2 := by
     push_cast
     field_simp [hK0]
     <;> ring
   unfold quadraticBlockPhase
-  rw [harg, unitPhase_add_int]
+  rw [harg]
+  exact unitPhase_add_nat_sq _ k
 
 /-- The r-th normalized moment of the quadratic phase table. -/
 noncomputable def quadraticMoment (K r : ℕ) (q₁ q₂ : ℤ) : ℂ :=
   ∑ k ∈ Finset.range K,
-    (Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) * quadraticBlockPhase K k q₁ q₂
+    (((k : ℂ) / (K : ℂ)) ^ r) * quadraticBlockPhase K k q₁ q₂
 
 /-- The table moment depends on q₁ only modulo K. -/
 theorem quadraticMoment_add_linear_period (K r : ℕ) (hK : 0 < K)
@@ -125,14 +133,14 @@ theorem quadraticMoment_add_quadratic_period (K r : ℕ) (hK : 0 < K)
   rw [quadraticBlockPhase_add_quadratic_period K k hK q₁ q₂]
 
 /-- A polynomial amplitude represented by its coefficient sequence up to degree D. -/
-def momentPolynomial (D : ℕ) (c : ℕ → ℂ) (t : ℝ) : ℂ :=
-  ∑ r ∈ Finset.range (D + 1), c r * ((t : ℂ) ^ r)
+def momentPolynomial (D : ℕ) (c : ℕ → ℂ) (t : ℂ) : ℂ :=
+  ∑ r ∈ Finset.range (D + 1), c r * (t ^ r)
 
 /-- Direct evaluation of the polynomial-weighted quadratic block. -/
 noncomputable def directMomentBlock (K D : ℕ) (q₁ q₂ : ℤ)
     (c : ℕ → ℂ) : ℂ :=
   ∑ k ∈ Finset.range K,
-    momentPolynomial D c ((k : ℝ) / (K : ℝ)) * quadraticBlockPhase K k q₁ q₂
+    momentPolynomial D c ((k : ℂ) / (K : ℂ)) * quadraticBlockPhase K k q₁ q₂
 
 /-- Evaluation by querying the precomputed moment table. -/
 noncomputable def tableMomentBlock (K D : ℕ) (q₁ q₂ : ℤ)
@@ -153,21 +161,21 @@ theorem directMomentBlock_eq_tableMomentBlock (K D : ℕ) (q₁ q₂ : ℤ)
   calc
     (∑ k ∈ Finset.range K,
         (∑ r ∈ Finset.range (D + 1),
-          c r * Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) *
+          c r * ((k : ℂ) / (K : ℂ)) ^ r) *
           quadraticBlockPhase K k q₁ q₂)
       = ∑ k ∈ Finset.range K, ∑ r ∈ Finset.range (D + 1),
-          (c r * Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) *
+          (c r * ((k : ℂ) / (K : ℂ)) ^ r) *
             quadraticBlockPhase K k q₁ q₂ := by
           apply Finset.sum_congr rfl
           intro k hk
           rw [Finset.sum_mul]
     _ = ∑ r ∈ Finset.range (D + 1), ∑ k ∈ Finset.range K,
-          (c r * Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) *
+          (c r * ((k : ℂ) / (K : ℂ)) ^ r) *
             quadraticBlockPhase K k q₁ q₂ := by
           exact Finset.sum_comm
     _ = ∑ r ∈ Finset.range (D + 1),
           c r * (∑ k ∈ Finset.range K,
-            (Complex.ofReal ((k : ℝ) / (K : ℝ)) ^ r) *
+            (((k : ℂ) / (K : ℂ)) ^ r) *
               quadraticBlockPhase K k q₁ q₂) := by
           apply Finset.sum_congr rfl
           intro r hr
