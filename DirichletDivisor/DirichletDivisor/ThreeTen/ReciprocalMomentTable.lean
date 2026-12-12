@@ -249,3 +249,50 @@ theorem reciprocalSample_factorization_on_block (h N B K t : ℝ) (q₁ q₂ : �
 
 end ThreeTen
 end DirichletDivisor
+
+
+/-- The weighted reciprocal exponential sum over the integer block
+    B, B+1, ..., B+K-1. -/
+noncomputable def reciprocalIntegerBlockSum (h N B : ℝ) (K : ℕ) : ℂ :=
+  ∑ k ∈ Finset.range K,
+    ((B + (k : ℝ) : ℝ) : ℂ) *
+      unitPhase (h * N / (B + (k : ℝ)))
+
+/-- The same block written in constant-phase, residual-envelope, and
+    quadratic-table coordinates. -/
+noncomputable def reciprocalFactoredBlockSum (h N B : ℝ) (K : ℕ)
+    (q₁ q₂ : ℤ) : ℂ :=
+  ∑ k ∈ Finset.range K,
+    unitPhase (h * N / B) *
+      reciprocalResidualEnvelope h N B (K : ℝ) q₁ q₂
+        ((k : ℝ) / (K : ℝ)) *
+      quadraticBlockPhase K k q₁ q₂
+
+/-- Exact factorization of an entire integer block.
+
+This is the bridge from the original reciprocal sum to the reusable
+quadratic moment table: the only term not represented by the table phase
+is the residual envelope. No approximation is used in this identity.
+-/
+theorem reciprocalIntegerBlockSum_eq_factored
+    (h N B : ℝ) (K : ℕ) (q₁ q₂ : ℤ)
+    (hB : 0 < B) (hK : 0 < K) :
+    reciprocalIntegerBlockSum h N B K =
+      reciprocalFactoredBlockSum h N B K q₁ q₂ := by
+  unfold reciprocalIntegerBlockSum reciprocalFactoredBlockSum
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hK0 : (K : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt hK)
+  have ht : B + (K : ℝ) * ((k : ℝ) / (K : ℝ)) =
+      B + (k : ℝ) := by
+    field_simp [hK0]
+  have hden : 0 < B + (k : ℝ) := by
+    positivity
+  have hBK : B + (K : ℝ) * ((k : ℝ) / (K : ℝ)) ≠ 0 := by
+    rw [ht]
+    exact ne_of_gt hden
+  rw [← ht, quadraticBlockPhase_eq_point]
+  exact reciprocalSample_factorization_on_block
+    h N B (K : ℝ) ((k : ℝ) / (K : ℝ)) q₁ q₂
+    (ne_of_gt hB) hBK
