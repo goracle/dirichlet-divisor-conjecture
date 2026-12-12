@@ -1280,3 +1280,108 @@ pending its tail differentiations. §21 proved the \(\alpha\ge1\) half.
 **CONDITIONAL on the bounded-\(\alpha\) symbol lemma alone**. The full \(3/10\) algorithm is
 still not claimed: the lens/R2 work, `corrSum`, and the global assembly are untouched by any of
 this, and the Lean modules of §§13–17 remain uncompiled.
+
+## 24. (4.8) for bounded \(\alpha\): the last endpoint obligation
+
+§23.5 left one item, and it is the oldest one in the file: (4.8) for \(0\le\alpha\le1\), which
+§4 of `3-10_incomplete_chirp_expansion.md` still labels a proof obligation "once the stated tail
+differentiations are written out". Those differentiations are below, and the bounded case turns
+out to be easier than the unbounded one — easier than I expected, and for a reason I had wrong.
+
+**24.1 A prediction of mine, refuted.** I expected \(\|g_{\alpha,r}^{(m)}\|_1=O(\alpha^2)\) as
+\(\alpha\to0\), reasoning that \(S=\operatorname{sinc}(\alpha/z)\) satisfies
+\(S-1=O(\alpha^2)\). **That is wrong.** The norm tends to a nonzero constant
+(`symbol_unified_alpha_law.py`):
+
+| \(\alpha\) | 0.01 | 0.1 | 0.3 | 1 | 3 | 10 | 100 |
+|---|---|---|---|---|---|---|---|
+| \(m=4,r=8\) | 12.00 | 12.00 | 12.00 | 13.12 | 68.65 | 166.4 | 252.2 |
+| \(m=6,r=12\) | 22.11 | 22.05 | 24.97 | 394.3 | 2072 | 2548 | 500.1 |
+
+The error: at \(\alpha=0\) the symbol is the *amplitude itself*, \(g_{0,r}=zz'\), and
+\((zz')^{(m)}\ne0\) for \(m\ge4\) — the cubic \(2v^3+4v\) dies but the \(O(v^{-1})\) tail at
+\(+\infty\) does not. So the \(\alpha\to0\) limit is \(\int_{\mathbb R}|(zz')^{(m)}|\), not zero.
+The \(\alpha^2\) factor is real but applies only to the terms carrying at least one derivative of
+\(S^r\).
+
+**24.2 The limit has an exact value.** \(I'_m:=\int_{\mathbb R}|(zz')^{(m)}|\):
+
+\[
+I'_4=12,\qquad I'_5=13.125=\tfrac{105}8,\qquad I'_6=22.1148,\qquad I'_8=148.822 .
+\]
+
+\(I'_4=12\) is exact, and for a clean reason: \(zz'=O(|v|^{-5})\) at \(-\infty\) so all its
+derivatives vanish there, while \((zz')'''\to12\) at \(+\infty\) (the third derivative of
+\(2v^3\)) — so \(\int|(zz')^{(4)}|\) is the total variation of \((zz')'''\), which is the jump
+\(12-0\) when that function is monotone. This is the same "12" that appeared in §(4.8)-audit's
+check \(g'''(v)=12.000095,12.000001,12.000000\) at \(v=20,60,200\), now identified as the value
+of an integral rather than a limit.
+
+And the norm is **\(r\)-independent** at small \(\alpha\): 12, 12, 12 at \(r=8,16,32\) for
+\(m=4\); 22.114, 22.113, 22.112 at \(r=12,24,48\) for \(m=6\)
+(`symbol_amplitude_limit.py`). So for small \(\alpha\) there is no \(r\)-growth at all, let
+alone \(r^m\).
+
+**24.3 The tail differentiations.** Four regions, with the constants identified
+(`symbol_bounded_alpha_regions.py`). Throughout \(\alpha\in(0,1]\) and \(m\ge4\).
+
+*Region A, \(v\ge1\).* \(S-1=-\alpha^2/(6z^2)+O(\alpha^4)\) and \(z\to v^2\), so
+
+\[
+|S^{(s)}(v)|\;\le\;\frac{(s+3)!}{36}\,\alpha^2\,v^{-4-s},
+\]
+
+**the same constant as (21.1)**, with \(\alpha^2\) factoring out cleanly — verified at
+\(\alpha=1,0.3,0.01\), with \(|S^{(s)}|v^{4+s}/\alpha^2\) reaching 3.3333/(10/3),
+139.8/140, 10058/10080 at \(s=2,4,6\). And \(|(zz')^{(i)}(v)|\le D_iv^{3-i}\) with the ratios
+converging to \(2,6,12,12,0\).
+
+*Region B, \(v\le-1\) with \(z\ge\alpha\).* Here \(t=\alpha/z\le1\), and
+\(|S^{(s)}|\le C_s\alpha^2|v|^{4-s}\) (verified: 2.04, 3.25, 3.61 at \(s=1,2,4\)). Against
+\(|(zz')^{(i)}|\le D_i|v|^{-5-i}\) (verified bounded: 2, 10, 60, 3354) the product is
+\(O(\alpha^2|v|^{-1-m})\), integrable for \(m\ge1\).
+
+*Region C, \(v\le-1\) with \(z\le\alpha\).* Now \(t\ge1\) and
+\(|S|\le1/t=z/\alpha\le1/(\alpha v^2)\), so \(|S^r|\le(\alpha v^2)^{-r}\): exponentially small
+once \(|v|\ge2\alpha^{-1/2}\). The crossover \(z=\alpha\) sits at \(|v|\asymp\alpha^{-1/2}\),
+which is exactly where region B's bound stops being useful — the two meet with both bounds
+\(O(1)\).
+
+*Compact \(|v|\le1\).* \(z\in[\varphi^{-2},\varphi^2]\) is bounded away from \(0\) and
+\(\infty\), so all derivatives of \(S\) are uniformly bounded for \(\alpha\in[0,1]\); a finite
+interval contributes \(\le C_mr^m\) by Leibniz.
+
+Collecting, with the \(i=m\) Leibniz term carried separately (it has no derivative of \(S^r\)
+and so no \(\alpha^2\)):
+
+\[
+\boxed{\;\|g_{\alpha,r}^{(m)}\|_1\;\le\;I'_m+C_m\,\alpha^2r^m\;\le\;C'_mr^m\;}
+\qquad 0\le\alpha\le1,\ m\ge4 .
+\tag{24.1}
+\]
+
+The first term alone is the whole story until \(\alpha\asymp r^{-m/2}\), and (24.1) is very
+loose in between — at \(\alpha=0.3,m=4,r=8\) it allows 369 where the truth is 12 — but (4.8)
+asks only for the bound.
+
+**24.4 (4.8) now holds for every \(\alpha\ge0\).** Combining:
+
+| regime | bound | source |
+|---|---|---|
+| \(\alpha\to0\) | \(I'_m\), \(r\)-independent | §24.2 |
+| \(0\le\alpha\le1\) | \(I'_m+C_m\alpha^2r^m\) | §24.3 |
+| \(\alpha\ge1\) | \(C_m\alpha^{2-m/2}r^m\), and \(\le C_mr^m\) | §§21, 22.1 |
+
+so \(\|g_{\alpha,r}^{(m)}\|_1\le C_mr^m\) with no restriction on \(\alpha\) — which is (4.8),
+unconditionally. The \(\alpha\ge1\) data confirms the join: at \(m=4\) the norm climbs to 252.2
+at \(\alpha=100\), approaching \(2I_4=231.84\) from above exactly as §19.3 predicted.
+
+**24.5 Endpoint ledger: closed.** Every item of §23.5 is now discharged, including the last.
+What "discharged" means here is what it meant in §21: a complete proof structure with every
+ingredient and constant identified and numerically verified, not a formally written-out proof
+and not Lean-checked. The honest summary is that the upper-endpoint analysis no longer has a
+known gap — not that it has been formalised.
+
+Still outside this file and untouched by any of it: the lens/R2 work, `corrSum`, the global
+assembly, and the \(3/10\) algorithm as a whole. The Lean modules of §§13–17 remain uncompiled.
+Band exponent unchanged: \(13/96\) at \(K=8\).
