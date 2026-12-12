@@ -650,3 +650,49 @@ was vacuously true. The \(m=0\) term is harmless mathematically — its coeffici
 `hC0 : C 0 = 0` together with `∀ m ∈ range n, m ≠ 0 → Summable (pairTerm x m)`, and `hC0` is
 exactly what the application supplies. Worth recording as the kind of error that a green build
 would *not* have caught: it typechecks, it is provable, and it says nothing.
+
+## 16. Lean: `EndpointAlgebra/Summability.lean` — the evaluator becomes unconditional
+
+Every summability hypothesis of `tsum_offBand_order` is now discharged, so the §8 full-range
+evaluator holds at **every order** with nothing assumed but \(x\notin\mathbb Z\) and
+\(C_0=0\) (which `Cf_right_zero` supplies).
+
+The two cases come from genuinely different places, as they must:
+
+* \(m=1\) is only conditionally convergent and needs the pair — from Mathlib's cotangent
+  expansion (§15).
+* \(m\ge2\) is absolutely convergent — from `EisensteinSeries.linear_right_summable`, which
+  gives summability of the bilateral sum \(\sum_{d\in\mathbb Z}((z+d)^k)^{-1}\) for \(2\le k\)
+  with **no hypothesis on \(z\)** at all. Restricting it along the two injections
+  \(k\mapsto k+1\) and \(k\mapsto-(k+1)\) produces the two halves of `pairTerm`.
+
+| declaration | content |
+|---|---|
+| `summable_pairTerm_of_two_le` | \(m\ge2\), no hypothesis on \(x\) |
+| `summable_pairTerm` | **every** \(m\ne0\): cotangent at 1, Eisenstein above |
+| `tsum_offBand_order_of_notInt` | §8 at order \(j\), unconditional |
+| `offband_order_zero` | order zero assembled from all four modules |
+
+`offband_order_zero` is the composition the formalization was for: the coefficients come from
+the Module 1 recurrence (at \(j=0\), `Cf_zero_zero` leaves only \(m=1\), with value \(A/c\)),
+the band subtraction from the Module 3 evaluator, and the closed form from the Module 4
+cotangent identity. Three separately-derived pieces of §§2, 8 and 15 forced to agree in one
+statement.
+
+**16.1 Note on the \(m\ge2\) route.** This also records the better way to write §8 above the
+first order. The Eisenstein lemma is bilateral, and
+
+\[
+S_m(x)=\sum_{d\in\mathbb Z}(x+d)^{-m}-x^{-m}\qquad(m\ge2),
+\]
+
+which is both cleaner than the one-sided pair and the form Mathlib's higher-derivative
+cotangent lemma uses. The \(m=1\) case genuinely cannot be written this way — the bilateral
+sum is conditionally convergent there and must be summed symmetrically, which is precisely
+what the pairing does. That asymmetry between \(m=1\) and \(m\ge2\) is not an artefact of the
+formalization; it is the same fact that forces the plus sign at order zero.
+
+**16.2 Still owed.** The *closed form* for \(m\ge2\) (Hurwitz zeta) and the integer-resonance
+regularization of §8.1. Summability — all the evaluator needs in order to be unconditional —
+is settled at every order. O-HA (§10) and the transition-band term-by-term match are
+untouched and remain the analytic obligations.
