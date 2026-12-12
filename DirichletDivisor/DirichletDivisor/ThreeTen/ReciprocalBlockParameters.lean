@@ -104,9 +104,14 @@ theorem reciprocalBlockLength_square_bound (N X : ℕ)
       rw [div_pow, hrootSq]
       have hsqrtpos : 0 < Real.sqrt (N : ℝ) :=
         Real.sqrt_pos.2 (by exact_mod_cast hN)
-      field_simp [hsqrtpos.ne']
-      rw [← hNroot]
-      ring
+      have hcancel :
+          (N : ℝ) / Real.sqrt (N : ℝ) = Real.sqrt (N : ℝ) := by
+        apply (div_eq_iff hsqrtpos.ne').2
+        nlinarith [hNroot]
+      calc
+        (N : ℝ) * ((X : ℝ) ^ 2 / Real.sqrt (N : ℝ)) =
+            ((N : ℝ) / Real.sqrt (N : ℝ)) * (X : ℝ) ^ 2 := by ring
+        _ = Real.sqrt (N : ℝ) * (X : ℝ) ^ 2 := by rw [hcancel]
 
 /-- Once X is at least twice the fourth-root scale, the floor block
 length is at least half the continuous block length.  This is the lower
@@ -230,13 +235,15 @@ theorem reciprocalCutoffScaleBudget_le (N : ℕ) (hN : 1 ≤ N) :
   have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hH := reciprocalHarmonicCutoff_le_two N hN
   have hscale := reciprocalQuarterScale_eq_rpow N
+  have hRnonneg : 0 ≤ reciprocalQuarterScale N :=
+    (reciprocalQuarterScale_pos N (by omega)).le
   calc
     2 * ((reciprocalHarmonicCutoff N : ℝ) *
         reciprocalQuarterScale N)
         ≤ 2 * (2 * ((N : ℝ) ^ (1 / 18 : ℝ)) *
           reciprocalQuarterScale N) :=
       mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_right hH (by positivity))
+        (mul_le_mul_of_nonneg_right hH hRnonneg)
         (by norm_num)
     _ = 4 * ((N : ℝ) ^ (1 / 18 : ℝ) *
           (N : ℝ) ^ (1 / 4 : ℝ)) := by
