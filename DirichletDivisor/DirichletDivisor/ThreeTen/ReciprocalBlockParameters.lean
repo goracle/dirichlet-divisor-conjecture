@@ -1,0 +1,202 @@
+module
+
+public import DirichletDivisor.ThreeTen.ReciprocalKeyCount
+
+set_option linter.style.whitespace false
+
+@[expose] public section
+
+/-!
+# Floor-defined reciprocal blocks and uniform shell bounds
+
+The natural block scale is R = N^(1/4).  We represent it as
+sqrt(sqrt N), so the identities needed for the table estimate are exact
+square-root identities rather than opaque real-power rewrites.
+
+For a shell beginning at X, take K = floor(X/R).  This file derives
+K ≤ X/R, positivity once X ≥ R, and NK² ≤ X² sqrt N.  It also
+instantiates the 3/2 large-range condition uniformly for shells
+X ≤ N^(13/36), with H = floor(N^(1/18)) + 1.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- The real fourth-root scale N^(1/4), written as two square roots. -/
+noncomputable def reciprocalQuarterScale (N : ℕ) : ℝ :=
+  Real.sqrt (Real.sqrt (N : ℝ))
+
+/-- Integer block length K = floor(X / N^(1/4)). -/
+noncomputable def reciprocalBlockLength (N X : ℕ) : ℕ :=
+  Nat.floor ((X : ℝ) / reciprocalQuarterScale N)
+
+/-- Harmonic cutoff floor(N^(1/18)) + 1, so it is at least N^(1/18). -/
+noncomputable def reciprocalHarmonicCutoff (N : ℕ) : ℕ :=
+  Nat.floor ((N : ℝ) ^ (1 / 18 : ℝ)) + 1
+
+theorem reciprocalQuarterScale_pos (N : ℕ) (hN : 0 < N) :
+    0 < reciprocalQuarterScale N := by
+  unfold reciprocalQuarterScale
+  exact Real.sqrt_pos.2 (Real.sqrt_pos.2 (by exact_mod_cast hN))
+
+theorem reciprocalQuarterScale_sq (N : ℕ) :
+    reciprocalQuarterScale N ^ 2 = Real.sqrt (N : ℝ) := by
+  unfold reciprocalQuarterScale
+  exact Real.sq_sqrt (Real.sqrt_nonneg (N : ℝ))
+
+theorem reciprocalBlockLength_le (N X : ℕ) (hN : 0 < N) :
+    (reciprocalBlockLength N X : ℝ) ≤
+      (X : ℝ) / reciprocalQuarterScale N := by
+  unfold reciprocalBlockLength
+  apply Nat.floor_le
+  exact div_nonneg (Nat.cast_nonneg X)
+    (le_of_lt (reciprocalQuarterScale_pos N hN))
+
+/-- The chosen block contains at least one integer whenever the shell
+starts at or above the fourth-root scale. -/
+theorem reciprocalBlockLength_pos (N X : ℕ) (hN : 0 < N)
+    (hXscale : reciprocalQuarterScale N ≤ (X : ℝ)) :
+    0 < reciprocalBlockLength N X := by
+  have hroot := reciprocalQuarterScale_pos N hN
+  have hratio : 1 ≤ (X : ℝ) / reciprocalQuarterScale N :=
+    (le_div_iff₀ hroot).2 hXscale
+  have hfloor : 1 ≤ reciprocalBlockLength N X := by
+    unfold reciprocalBlockLength
+    exact Nat.le_floor hratio
+  omega
+
+/-- The floor block length satisfies the quadratic-coefficient scale
+inequality required by the occurring-key count. -/
+theorem reciprocalBlockLength_square_bound (N X : ℕ)
+    (hN : 0 < N) :
+    (N : ℝ) * (reciprocalBlockLength N X : ℝ) ^ 2 ≤
+      Real.sqrt (N : ℝ) * (X : ℝ) ^ 2 := by
+  have hrootpos := reciprocalQuarterScale_pos N hN
+  have hrootSq := reciprocalQuarterScale_sq N
+  have hNroot : Real.sqrt (N : ℝ) ^ 2 = (N : ℝ) :=
+    Real.sq_sqrt (Nat.cast_nonneg N)
+  have hKbound := reciprocalBlockLength_le N X hN
+  have hKnonneg : 0 ≤ (reciprocalBlockLength N X : ℝ) := by positivity
+  have hratio_nonneg : 0 ≤ (X : ℝ) / reciprocalQuarterScale N := by
+    positivity
+  have hsq :
+      (reciprocalBlockLength N X : ℝ) ^ 2 ≤
+        ((X : ℝ) / reciprocalQuarterScale N) ^ 2 := by
+    have hprod :
+        0 ≤
+          ((X : ℝ) / reciprocalQuarterScale N -
+            (reciprocalBlockLength N X : ℝ)) *
+          ((X : ℝ) / reciprocalQuarterScale N +
+            (reciprocalBlockLength N X : ℝ)) :=
+      mul_nonneg (sub_nonneg.mpr hKbound)
+        (add_nonneg hratio_nonneg hKnonneg)
+    nlinarith [hprod]
+  calc
+    (N : ℝ) * (reciprocalBlockLength N X : ℝ) ^ 2
+        ≤ (N : ℝ) * ((X : ℝ) / reciprocalQuarterScale N) ^ 2 :=
+      mul_le_mul_of_nonneg_left hsq (by positivity)
+    _ = Real.sqrt (N : ℝ) * (X : ℝ) ^ 2 := by
+      field_simp [hrootpos.ne']
+      rw [hrootSq, ← hNroot]
+      ring
+
+/-- The chosen integer cutoff is never smaller than N^(1/18). -/
+theorem reciprocalHarmonicCutoff_ge (N : ℕ) :
+    (N : ℝ) ^ (1 / 18 : ℝ) ≤ reciprocalHarmonicCutoff N := by
+  have hfloor := Nat.lt_floor_add_one ((N : ℝ) ^ (1 / 18 : ℝ))
+  unfold reciprocalHarmonicCutoff
+  push_cast
+  linarith
+
+/-- Uniform large-range condition for every selected shell
+X ≤ N^(13/36).  The only size threshold left explicit is
+N^(7/36) ≥ 3/2; the exponent arithmetic is exact. -/
+theorem reciprocalLargeRange_of_shell_upper (N X : ℕ)
+    (hN : 0 < N) (hX : 0 < X)
+    (hXupper : (X : ℝ) ≤ (N : ℝ) ^ (13 / 36 : ℝ))
+    (hthreshold : 3 / 2 ≤ (N : ℝ) ^ (7 / 36 : ℝ)) :
+    3 / 2 ≤
+      (reciprocalHarmonicCutoff N : ℝ) *
+        Real.sqrt (N : ℝ) / (X : ℝ) := by
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  have hXpos : (0 : ℝ) < X := by exact_mod_cast hX
+  have hH := reciprocalHarmonicCutoff_ge N
+  have hexp :
+      (N : ℝ) ^ (7 / 36 : ℝ) * (N : ℝ) ^ (13 / 36 : ℝ) =
+        (N : ℝ) ^ (1 / 18 : ℝ) * Real.sqrt (N : ℝ) := by
+    calc
+      (N : ℝ) ^ (7 / 36 : ℝ) * (N : ℝ) ^ (13 / 36 : ℝ)
+          = (N : ℝ) ^ ((7 / 36 : ℝ) + (13 / 36 : ℝ)) := by
+            rw [← Real.rpow_add hNpos]
+      _ = (N : ℝ) ^ ((1 / 18 : ℝ) + (1 / 2 : ℝ)) := by
+            congr 1 <;> norm_num
+      _ = (N : ℝ) ^ (1 / 18 : ℝ) * (N : ℝ) ^ (1 / 2 : ℝ) := by
+            rw [Real.rpow_add hNpos]
+      _ = (N : ℝ) ^ (1 / 18 : ℝ) * Real.sqrt (N : ℝ) := by
+            rw [Real.sqrt_eq_rpow]
+  have hscale :
+      (N : ℝ) ^ (7 / 36 : ℝ) * (X : ℝ) ≤
+        (reciprocalHarmonicCutoff N : ℝ) * Real.sqrt (N : ℝ) := by
+    calc
+      (N : ℝ) ^ (7 / 36 : ℝ) * (X : ℝ)
+          ≤ (N : ℝ) ^ (7 / 36 : ℝ) * (N : ℝ) ^ (13 / 36 : ℝ) :=
+            mul_le_mul_of_nonneg_left hXupper (by positivity)
+      _ = (N : ℝ) ^ (1 / 18 : ℝ) * Real.sqrt (N : ℝ) := hexp
+      _ ≤ (reciprocalHarmonicCutoff N : ℝ) * Real.sqrt (N : ℝ) :=
+            mul_le_mul_of_nonneg_right hH (by positivity)
+  have hratio :
+      (N : ℝ) ^ (7 / 36 : ℝ) ≤
+        (reciprocalHarmonicCutoff N : ℝ) *
+          Real.sqrt (N : ℝ) / (X : ℝ) :=
+    (le_div_iff₀ hXpos).2 hscale
+  exact hthreshold.trans hratio
+
+/-- Combining the floor block length with the occurring-key theorem gives
+the advertised O(H N^(1/4)) table size, with the endpoint constant explicit. -/
+theorem reciprocalBlockTableCellCount_le (pairs : Finset (ℕ × ℕ))
+    (N X : ℕ) (hN : 0 < N) (hX : 0 < X)
+    (hXscale : reciprocalQuarterScale N ≤ (X : ℝ))
+    (H : ℕ)
+    (hRange : ∀ p ∈ pairs, p.1 ≤ H ∧ X ≤ p.2)
+    (hLarge :
+      3 / 2 ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) :
+    (reciprocalBlockLength N X : ℝ) *
+        (reciprocalQuadraticResidueSet pairs N
+          (reciprocalBlockLength N X)).card ≤
+      2 * ((H : ℝ) * reciprocalQuarterScale N) := by
+  let K := reciprocalBlockLength N X
+  have hK : 0 < K := by
+    dsimp [K]
+    exact reciprocalBlockLength_pos N X hN hXscale
+  have hKbound :
+      (K : ℝ) ≤ (X : ℝ) / reciprocalQuarterScale N := by
+    dsimp [K]
+    exact reciprocalBlockLength_le N X hN
+  have hKsq :
+      (N : ℝ) * (K : ℝ) ^ 2 ≤
+        Real.sqrt (N : ℝ) * (X : ℝ) ^ 2 := by
+    dsimp [K]
+    exact reciprocalBlockLength_square_bound N X hN
+  have hcount := reciprocalQuadraticResidueSet_card_le_two_sqrt_range
+    pairs H N K X hK hX hKsq hRange hLarge
+  have hXpos : (0 : ℝ) < X := by exact_mod_cast hX
+  have hrootpos := reciprocalQuarterScale_pos N hN
+  have hrootSq := reciprocalQuarterScale_sq N
+  have hfactor :
+      0 ≤ 2 * ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) := by
+    positivity
+  calc
+    (K : ℝ) * (reciprocalQuadraticResidueSet pairs N K).card
+        ≤ (K : ℝ) *
+            (2 * ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ))) :=
+      mul_le_mul_of_nonneg_left hcount (by positivity)
+    _ ≤ ((X : ℝ) / reciprocalQuarterScale N) *
+          (2 * ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ))) :=
+      mul_le_mul_of_nonneg_right hKbound hfactor
+    _ = 2 * ((H : ℝ) * reciprocalQuarterScale N) := by
+      field_simp [hXpos.ne', hrootpos.ne']
+      rw [hrootSq]
+      ring
+
+end ThreeTen
+end DirichletDivisor
