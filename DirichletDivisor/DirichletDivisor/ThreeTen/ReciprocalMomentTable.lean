@@ -353,6 +353,80 @@ theorem reciprocalPhaseResidual_eq_reciprocalResidualModel
   <;> ring
 
 
+
+/-- The geometric residual polynomial has degree at most J+3. -/
+theorem reciprocalResidualGeometricPolynomial_natDegree_le
+    (J : ℕ) (δ₁ δ₂ λ β : ℝ) :
+    (reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).natDegree ≤ J + 3 := by
+  classical
+  unfold reciprocalResidualGeometricPolynomial
+  have hlin : (Polynomial.C δ₁ * Polynomial.X).natDegree ≤ J + 3 := by
+    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega)
+  have hquad : (Polynomial.C δ₂ * Polynomial.X ^ 2).natDegree ≤ J + 3 := by
+    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega)
+  have hsum :
+      (∑ j ∈ Finset.range (J + 1),
+        Polynomial.C (-β * (-λ) ^ j) * Polynomial.X ^ (j + 3)).natDegree
+          ≤ J + 3 := by
+    apply Polynomial.natDegree_sum_le_of_forall_le
+    intro j hj
+    exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by
+      have hj' := Finset.mem_range.mp hj
+      omega)
+  have hadd : (Polynomial.C δ₁ * Polynomial.X +
+      Polynomial.C δ₂ * Polynomial.X ^ 2).natDegree ≤ J + 3 := by
+    simpa using Polynomial.natDegree_add_le_of_le hlin hquad
+  simpa using Polynomial.natDegree_add_le_of_le hadd hsum
+
+/-- Taylor polynomial for the unit phase, with terms terms (degrees 0
+    through terms-1). -/
+noncomputable def unitPhaseTaylor (terms : ℕ) (x : ℝ) : ℂ :=
+  ∑ m ∈ Finset.range terms,
+    (2 * Real.pi * Complex.I * (x : ℂ)) ^ m / (m.factorial : ℂ)
+
+/-- Taylor's theorem for the unit phase, using Mathlib's factorial tail bound.
+    The hypothesis is the ratio condition needed for the uniform geometric
+    estimate of the exponential-series tail. -/
+theorem norm_unitPhase_sub_taylor_le
+    (terms : ℕ) (x : ℝ)
+    (hx : ‖2 * Real.pi * Complex.I * (x : ℂ)‖ / (terms.succ : ℝ) ≤ 1 / 2) :
+    ‖unitPhase x - unitPhaseTaylor terms x‖ ≤
+      ‖2 * Real.pi * Complex.I * (x : ℂ)‖ ^ terms /
+        (terms.factorial : ℝ) * 2 := by
+  unfold unitPhase unitPhaseTaylor
+  exact Complex.exp_bound' hx
+
+/-- The complex polynomial obtained by Taylor-expanding the exponential
+    of the real geometric residual polynomial. -/
+noncomputable def reciprocalResidualExponentialTaylorPolynomial
+    (J M : ℕ) (δ₁ δ₂ λ β : ℝ) : Polynomial ℂ :=
+  ∑ m ∈ Finset.range (M + 1),
+    Polynomial.C ((2 * Real.pi * Complex.I) ^ m / (m.factorial : ℂ)) *
+      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+        (algebraMap ℝ ℂ)) ^ m
+
+/-- Evaluating the complex Taylor polynomial gives exactly the truncated
+    exponential series at the real geometric residual. -/
+theorem reciprocalResidualExponentialTaylorPolynomial_eval
+    (J M : ℕ) (δ₁ δ₂ λ β t : ℝ) :
+    (reciprocalResidualExponentialTaylorPolynomial J M δ₁ δ₂ λ β).eval
+        (t : ℂ) =
+      unitPhaseTaylor (M + 1)
+        (reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t) := by
+  unfold reciprocalResidualExponentialTaylorPolynomial unitPhaseTaylor
+  rw [Polynomial.eval_finsetSum]
+  have hEval :
+      ((reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).map
+        (algebraMap ℝ ℂ)).eval (t : ℂ) =
+        (reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t : ℂ) := by
+    rw [Polynomial.eval_map, Polynomial.eval₂_at_apply,
+      reciprocalResidualGeometricPolynomial_eval]
+  apply Finset.sum_congr rfl
+  intro m hm
+  rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, hEval]
+  rw [mul_pow]
+  ring
+
 /-- The geometric residual truncation for the original reciprocal phase. -/
 def reciprocalPhaseResidualGeometricTruncation
     (J : ℕ) (h N B K t : ℝ) (q₁ q₂ : ℤ) : ℝ :=
@@ -381,10 +455,9 @@ theorem abs_reciprocalPhaseResidual_sub_geometricTruncation_le
 noncomputable def reciprocalResidualGeometricPolynomial
     (J : ℕ) (δ₁ δ₂ λ β : ℝ) : Polynomial ℝ :=
   Polynomial.C δ₁ * Polynomial.X +
-    Polynomial.C δ₂ * Polynomial.X ^ 2 -
-      Polynomial.C β * Polynomial.X ^ 3 *
-        (∑ j ∈ Finset.range (J + 1),
-          Polynomial.C ((-λ) ^ j) * Polynomial.X ^ j)
+    Polynomial.C δ₂ * Polynomial.X ^ 2 +
+      (∑ j ∈ Finset.range (J + 1),
+        Polynomial.C (-β * (-λ) ^ j) * Polynomial.X ^ (j + 3))
 
 /-- Evaluation of the geometric polynomial is the finite geometric
     truncation of the residual phase. -/
@@ -393,17 +466,31 @@ theorem reciprocalResidualGeometricPolynomial_eval
     (reciprocalResidualGeometricPolynomial J δ₁ δ₂ λ β).eval t =
       reciprocalResidualGeometricTruncation J δ₁ δ₂ λ β t := by
   unfold reciprocalResidualGeometricPolynomial reciprocalResidualGeometricTruncation
-  simp only [Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul,
-    Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_pow]
+  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+    Polynomial.eval_X, Polynomial.eval_pow]
   rw [Polynomial.eval_finsetSum]
   simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
     Polynomial.eval_pow]
   have hsum :
-      (∑ j ∈ Finset.range (J + 1), (-λ) ^ j * t ^ j) =
-        ∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j := by
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [← mul_pow]
+      (∑ j ∈ Finset.range (J + 1),
+        (-β * (-λ) ^ j) * t ^ (j + 3)) =
+      -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) := by
+    calc
+      (∑ j ∈ Finset.range (J + 1),
+          (-β * (-λ) ^ j) * t ^ (j + 3))
+        = ∑ j ∈ Finset.range (J + 1),
+            (-β * t ^ 3) * ((-λ) ^ j * t ^ j) := by
+              apply Finset.sum_congr rfl
+              intro j hj
+              rw [show j + 3 = 3 + j by omega, pow_add]
+              ring
+      _ = ∑ j ∈ Finset.range (J + 1),
+            (-β * t ^ 3) * ((-λ * t) ^ j) := by
+              apply Finset.sum_congr rfl
+              intro j hj
+              rw [← mul_pow]
+      _ = -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-λ * t) ^ j) := by
+              rw [Finset.mul_sum]
   rw [hsum]
   ring
 
