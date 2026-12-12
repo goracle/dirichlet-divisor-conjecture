@@ -909,3 +909,103 @@ argument rather than an estimate to be searched for. Three steps:
 None of this is proved here; it is a numerically confirmed mechanism with an identified
 constant. O-HA stays open and §11's verdict stays **CONDITIONAL**. But the obligation is now
 three concrete lemmas about one explicit function, rather than a search for a uniform estimate.
+
+## 20. O-HA: two of the three lemmas proved
+
+§19.5 reduced O-HA to three steps. Two of them are now proved outright, with an explicit
+constant for the first. Only the middle one is still an estimate.
+
+**20.1 Lemma 1 (\(I_m<\infty\) for \(m\ge4\)): PROVED, with an explicit bound.**
+
+Every derivative of \(F(u)=u^3e^{-u^{-4}}\) keeps the shape \(u^ae^{-u^{-4}}\), because
+\(u^ae^{-u^{-4}}\mapsto(a\,u^{a-1}+4u^{a-5})e^{-u^{-4}}\) — exponents drop by 1 or by 5. So
+
+\[
+F^{(m)}(u)=e^{-u^{-4}}\sum_{j=0}^{m}c_{m,j}\,u^{3-m-4j},
+\qquad
+\begin{cases}
+c_{m+1,j}\mathrel{+}=(3-m-4j)\,c_{m,j}\\
+c_{m+1,j+1}\mathrel{+}=4\,c_{m,j}
+\end{cases}
+\tag{20.1}
+\]
+
+with \(c_{0,0}=1\). Verified against `mp.diff` to \(5\times10^{-41}\) at \(m=4,6,8\).
+
+The pure-power coefficient is \(c_{m,0}=\prod_{i=0}^{m-1}(3-i)\), which contains the factor
+\(0\) once \(m\ge4\): \(3,6,6,0,0,0,\dots\). **That is the \(m\ge4\) threshold, as an identity
+rather than an observation** — it is the same cubic \(2y^3\) being annihilated that §4 of the
+chirp note found, now visible in one coefficient.
+
+With \(c_{m,0}=0\), every surviving exponent is \(3-m-4j\le-5\), and substituting \(t=u^{-4}\),
+
+\[
+\int_0^\infty u^{b}e^{-u^{-4}}\,du=\tfrac14\Gamma\!\Big(\tfrac{-b-1}4\Big)\quad(b<-1),
+\]
+
+verified to \(3\times10^{-16}\) and exactly at \(b=-9,-17\) — the range actually used, since
+\(b\le-5\) always. (At \(b=-2,-1.5\) the check shows a mismatch of \(1.25\times10^{-2}\), which
+is precisely \(\int_{80}^\infty u^{-2}du=1/80\): quadrature truncation, not a formula error.
+Those \(b\) never occur here.) Hence
+
+\[
+\boxed{\;I_m\;\le\;\tfrac14\sum_{j\ge1}|c_{m,j}|\;\Gamma\!\Big(\tfrac{m+4j-4}4\Big)\;<\;\infty\;}
+\tag{20.2}
+\]
+
+| \(m\) | \(I_m\) measured | bound (20.2) | ratio |
+|---|---|---|---|
+| 4 | 115.92 | 1170 | 10.1 |
+| 6 | 29719 | \(2.00\times10^6\) | 67.4 |
+| 8 | \(2.210\times10^7\) | \(9.64\times10^9\) | 436 |
+
+The bound is loose, and for a known reason: \(\int F^{(m)}=F^{(m-1)}(\infty)-F^{(m-1)}(0)=0\)
+for \(m\ge5\) (measured \(10^{-8}\)–\(10^{-11}\), quadrature-limited), so \(F^{(m)}\) changes
+sign and (20.2) discards all of that cancellation. Looseness is harmless here — the constant is
+\(N\)-independent, so it moves no exponent — but it is why the measured \(I_m\) grow by a
+factor of only \(\sim\)20–30 per step while the bound grows super-factorially.
+
+**20.2 Lemma 3 (\(Z_\epsilon\to y^2\) uniformly): PROVED.** From
+\(\sqrt{y^2+4\epsilon}\le y+2\epsilon/y\) for \(y>0\),
+
+\[
+y^2\;\le\;Z_\epsilon(y)\;\le\;y^2\Big(1+\frac{\epsilon}{y^2}\Big)^{2},
+\tag{20.3}
+\]
+
+with no violations on a 30-point \((\epsilon,y)\) grid. For \(y\ge y_*=(r/6)^{1/4}\) and
+\(\epsilon\le1\) the slack is
+
+\[
+\frac{\epsilon}{y^2}\;\le\;\frac1{y_*^2}=\Big(\frac6r\Big)^{1/2}\longrightarrow0,
+\]
+
+uniformly in \(\epsilon\) — an identity, and the numbers confirm it is attained exactly at
+\(\epsilon=1\) (0.866, 0.433, 0.217, 0.108 at \(r=8,32,128,512\)). Note the uniformity is
+claimed only for \(y\gtrsim y_*\); inside that, \(Z_\epsilon\) departs from \(y^2\) badly (a
+factor 110 at \(y=0.1,\epsilon=1\)), which is why the inner region needs the separate argument
+below rather than this bound.
+
+**20.3 Lemma 2 (the Gaussian replacement): reduced to two regions, not yet proved.**
+\(\log\operatorname{sinc}t=-t^2/6-t^4/180-\cdots\) for \(|t|<\pi\), so
+\(\operatorname{sinc}(t)^r=e^{-rt^2/6}\exp(-rt^4/180-\cdots)\). Two regions:
+
+* **Outer, \(y\ge y_*\).** Here \(t=1/Z_\epsilon(y)\le1/y_*^2=(6/r)^{1/2}\) by (20.3), so
+  \(rt^4\le36/r\). The correction to the exponent is \(O(1/r)\) uniformly in \(\epsilon\) —
+  which is exactly the \(1+O(1/r)\) measured in §19.2, and the halving of those ratios on each
+  doubling of \(r\) is evidence the uniformity is real.
+* **Inner, \(y\le y_*\).** The Gaussian model is *not* a good approximation here, and (20.3) is
+  useless. But nothing needs approximating: \(|\operatorname{sinc}t|\le\min(1,1/t)\) gives
+  \(|\operatorname{sinc}(1/Z)^r|\le Z^r\), and \(m\) derivatives cost at most \((1/y^3)^m\), so
+  the integrand is \(O(y^{2r+3-3m})\), which vanishes at the origin precisely when
+  \(r\ge2m\) — **that is what the hypothesis \(r\ge2m\) of (4.13) is for**, and it is the
+  second place where \(r\ge2m\) turns out to be the natural threshold rather than a convenience.
+
+What is missing is the bookkeeping that joins the two regions and bounds the \(m\)-fold
+derivative of the correction factor, not a new idea.
+
+**20.4 Status.** Lemma 1 proved with an explicit constant, Lemma 3 proved, Lemma 2 reduced to a
+two-region estimate whose hard region is handled by \(r\ge2m\). O-HA is **still open** and
+§11's verdict is **unchanged: CONDITIONAL**. But the remaining gap is now one uniform estimate
+on an explicit elementary function, and both of the structural facts the argument rests on —
+why \(m\ge4\), why \(r\ge2m\) — have turned out to be identities rather than hypotheses.
