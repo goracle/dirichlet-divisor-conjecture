@@ -462,15 +462,17 @@ Band exponent unchanged: \(13/96=0.135417\) at \(\delta=0\), \(0.136042\) at \(\
 - **Open:** O-HA (§10); the band evaluator's term-by-term match to (8.1)'s subtraction; the full
   \(3/10\) algorithm.
 
-## 13. Lean: `EndpointAlgebra/Coefficients.lean` (new folder, **not yet compiled**)
+## 13. Lean: `EndpointAlgebra/` (new folder)
 
 First formalization milestone, in a new folder `DirichletDivisor/EndpointAlgebra/` so it does
-not disturb `ThreeTen`. It contains the *algebra* of §§2 and 7 and no analysis at all.
+not disturb `ThreeTen`. Two files, containing the *algebra* of §§2 and 7 and no analysis.
 
 The design point: everything used in deriving the closed form of \(Q_j\) is the Leibniz rule plus
-the single fact \(\partial_TD_+=\partial_TD_-=x'\). So the module works over an **arbitrary field
+the single fact \(\partial_TD_+=\partial_TD_-=x'\). So the modules work over an **arbitrary field
 with an arbitrary derivation** (`FieldDeriv`), and the sign-independence of the coefficients
 becomes a theorem by construction: `Cf` takes `A`, `x`, `c` and **does not mention `D`**.
+
+**`Coefficients.lean`**
 
 | declaration | content |
 |---|---|
@@ -481,18 +483,69 @@ becomes a theorem by construction: `Cf` takes `A`, `x`, `c` and **does not menti
 | `Q_eq_sum` | **the expansion, at arbitrary order** — not \(j\le7\) |
 | `Q_add_eq_sum` | the paired form: one coefficient family, two evaluations |
 
-`Q_add_eq_sum` is the algebraic half of §7. The analytic half — equal positive signs from
-`row_integral_split` against `gcol_poisson`'s factor 2, and the common phase \(e(-c/Y)\) from
-`eF_Fphase_nat` — is not formalised, and neither is the bridge from `Q` to `Oscillatory.qA`
-(a change-of-variable statement, the natural next module).
+**`ChangeOfVar.lean`** — the algebraic content of \(B_j=Q_j^+\).
 
-**Status: written, not compiled.** No Lean toolchain or Mathlib cache was available in the
-session that wrote it, so this is unverified Lean: expect elaboration errors, most likely in
-`sum_shift`'s `Finset` manipulation and in the `field_simp`/`ring` closers. The *mathematics* of
-every statement in it is independently verified — the recurrence and expansion symbolically to
-\(8\times10^{-58}\) at \(j=0,\dots,8\) (§5), the paired evaluator to 220 digits (§9) — so what is
-unchecked is the Lean, not the content.
+A substitution \(T=X(v)\) does three things: it pulls functions back along \(X\) (a ring
+homomorphism), multiplies the amplitude by the Jacobian (\(G=X'\cdot A\circ X\)), and multiplies
+the phase derivative by the Jacobian (chain rule). `ChainRule` packages exactly that — a ring hom
+`pull`, an element `jac`, and `chain : e (pull a) = pull (d a) * jac` — with **nothing about
+\(X\) itself**.
 
-Deliberately out of scope, per §§10–11: O-HA, the transition-band term-by-term match, the lattice
-evaluator \(S_m\), and the full error budget. A green theorem that *assumed* O-HA would be useful
-infrastructure, not a proof of the endpoint budget.
+| declaration | content |
+|---|---|
+| `ChainRule`, `pull_ne_zero` | the change-of-variable interface |
+| `Q_pullback` | the endpoint sequence is invariant: `Q e (jac * pull A) (pull D * jac) c j = pull (Q d A D c j)` |
+| `Q_pullback_eq_sum` | and expands with the pulled-back coefficients |
+| `Q_pullback_add_eq_sum` | the paired form in the new variable |
+
+`Q_pullback`'s induction is one line: the Jacobian the chain rule introduces in the numerator is
+cancelled by the Jacobian in the phase derivative in the denominator. That cancellation is
+exactly *why* the factor \(X'\) in \(G=X'\cdot(A\circ X)\) is the right one, and it means no
+special formula for \(X\) is ever needed. Note \(d D=d x\) is **not** a hypothesis of
+`Q_pullback`; it is needed only to expand in powers of \(D^{-1}\).
+
+Validated symbolically before formalizing, at \(j=0,\dots,5\) and zero mismatch, for
+\((X,A,D)=(v^2+1,\,T^3,\,T-5)\) and \((e^v,\,1/(T+2),\,T^2-3)\) — two genuinely different
+substitutions and amplitudes, confirming the abstraction and not just the concrete case
+(`notes/q1_q2_scripts/endpoint_change_of_var.py`).
+
+**13.1 Status: written, not compiled.** No Mathlib cache was reachable in the session that wrote
+these (`cache.mathlib.org` is blocked), so the oleans could not be built. What *was* checked:
+
+* A core-Lean-only skeleton of both recursions compiles clean. This matters more than it sounds:
+  it confirms the equation compiler accepts `Cf`'s two-argument pattern
+  (`| 0, m | _+1, 0 | _+1, 1 | j+1, p+2`) **structurally**, so all six `rfl` equation lemmas hold.
+  Had it fallen back to well-founded recursion, every one of them — and everything downstream —
+  would have failed.
+* The tactic-mode `match m with | 0 | 1 | p+2` after `induction`, used in both support proofs,
+  elaborates, `omega` included.
+* Every Mathlib name used was checked against the Mathlib source. Three were wrong and are fixed:
+  `self_eq_add_left` does not exist (replaced by `linear_combination`), and `map_ne_zero_iff` is
+  not the general lemma assumed (replaced by a four-line proof from `map_one`, `map_mul`,
+  `mul_inv_cancel₀`). `Finset.sum_add_distrib` was in doubt but is confirmed — used in Mathlib
+  and at `HigherSpline.lean:130` in this repo, in the same `←` direction.
+  `Finset.sum_range_succ'` is confirmed at `BigOperators/Group/Finset/Basic.lean:571` with the
+  assumed statement and argument order.
+
+So the likely remaining failures are the `field_simp`/`ring` closers and the `simp` in
+`sum_shift`'s step 1, not the structure. The *mathematics* of every statement is independently
+verified — the recurrence and expansion symbolically to \(8\times10^{-58}\) at \(j=0,\dots,8\)
+(§5), the paired evaluator to 220 digits (§9), the change of variable above.
+
+**13.2 Not added to `DirichletDivisor.lean`.** The root module imports every file, so adding
+these before they are green would break `lake build` for the whole project. Build them alone
+first:
+
+```
+lake build DirichletDivisor.EndpointAlgebra.Coefficients
+lake build DirichletDivisor.EndpointAlgebra.ChangeOfVar
+```
+
+and add the two imports once they compile.
+
+**13.3 Out of scope**, per §§10–11: O-HA, the transition-band term-by-term match, the lattice
+evaluator \(S_m\), and the full error budget. Also still unformalised, and the natural next
+target: the bridge from `Q` to `Oscillatory.qA`, and the analytic half of §7 (equal positive signs
+from `row_integral_split` against `gcol_poisson`'s factor 2, and the common phase \(e(-c/Y)\)).
+A green theorem that *assumed* O-HA would be useful infrastructure, not a proof of the endpoint
+budget.
