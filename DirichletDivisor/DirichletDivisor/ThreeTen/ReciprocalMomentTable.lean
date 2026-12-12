@@ -247,10 +247,6 @@ theorem reciprocalSample_factorization_on_block (h N B K t : ℝ) (q₁ q₂ : �
   rw [hsplit', unitPhase_add, unitPhase_add]
   ring
 
-end ThreeTen
-end DirichletDivisor
-
-
 /-- The weighted reciprocal exponential sum over the integer block
     B, B+1, ..., B+K-1. -/
 noncomputable def reciprocalIntegerBlockSum (h N B : ℝ) (K : ℕ) : ℂ :=
@@ -292,7 +288,10 @@ theorem reciprocalIntegerBlockSum_eq_factored
   have hBK : B + (K : ℝ) * ((k : ℝ) / (K : ℝ)) ≠ 0 := by
     rw [ht]
     exact ne_of_gt hden
-  rw [← ht, quadraticBlockPhase_eq_point]
+  rw [← ht, quadraticBlockPhase_eq_point K k q₁ q₂]
   exact reciprocalSample_factorization_on_block
     h N B (K : ℝ) ((k : ℝ) / (K : ℝ)) q₁ q₂
     (ne_of_gt hB) hBK
+
+end ThreeTen
+end DirichletDivisor
