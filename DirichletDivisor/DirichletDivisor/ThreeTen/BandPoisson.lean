@@ -55,7 +55,8 @@ theorem two_mul_cos_cos_integral (w : ℝ → ℝ) (hw : Continuous w) (m M : �
   ring
 
 /-- **Poisson summation in `n` for a smooth band weight.** -/
-theorem poisson_band_identity (w : ℝ → ℝ) (hw : ContDiff ℝ 2 w) (m M : ℕ)
+theorem poisson_band_identity (w : ℝ → ℝ) (hw : ContDiffOn ℝ 2 w (Set.Ioi 0))
+    (hwc : Continuous w) (m M : ℕ)
     (hm : 1 ≤ m) (hmM : m ≤ M)
     (hlo : ∀ t : ℝ, t ≤ (m : ℝ) → w t = 0)
     (hhi : ∀ t : ℝ, (M : ℝ) ≤ t → w t = 0) (x : ℝ) :
@@ -68,14 +69,13 @@ theorem poisson_band_identity (w : ℝ → ℝ) (hw : ContDiff ℝ 2 w) (m M : �
       g = fun t => ((w t * Real.cos (2 * Real.pi * t * x) : ℝ) : ℂ) :=
     ⟨_, rfl⟩
   have hgc : ContDiffOn ℝ 2 g (Set.Ioi 0) := by
-    have h1 : ContDiff ℝ 2
-        (fun t : ℝ => w t * Real.cos (2 * Real.pi * t * x)) :=
-      hw.mul (by fun_prop)
-    have h2 : ContDiff ℝ 2 g := by
-      rw [hg]
-      have h3 := Complex.ofRealCLM.contDiff.comp h1
-      simpa [Function.comp_def] using h3
-    exact h2.contDiffOn
+    have h1 : ContDiffOn ℝ 2
+        (fun t : ℝ => w t * Real.cos (2 * Real.pi * t * x)) (Set.Ioi 0) :=
+      hw.mul (by fun_prop : ContDiff ℝ 2
+        (fun t : ℝ => Real.cos (2 * Real.pi * t * x))).contDiffOn
+    have h3 := Complex.ofRealCLM.contDiff.comp_contDiffOn h1
+    rw [hg]
+    simpa [Function.comp_def] using h3
   have hP := poisson_of_contDiffOn g hgc m M hm hmM
   have hgM : g (M : ℝ) = 0 := by
     rw [hg]
@@ -98,7 +98,7 @@ theorem poisson_band_identity (w : ℝ → ℝ) (hw : ContDiff ℝ 2 w) (m M : �
       intro t _
       simp only [cosW, hg]
       push_cast <;> ring
-    rw [hint, ← two_mul_cos_cos_integral w hw.continuous m M x k]
+    rw [hint, ← two_mul_cos_cos_integral w hwc m M x k]
     simp
   have hval :
       Complex.reCLM
