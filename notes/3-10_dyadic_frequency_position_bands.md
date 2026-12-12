@@ -149,17 +149,9 @@ amplitude), so the table carries a polylog factor per key, not a new exponent.
 
 ## 6. The two proved barriers do not apply
 
-* `ideal_block_ge` is stated for the balanced-region phase (`hcurv` is
-  \(\sqrt N X^{-d/2}K^{d+1}\le1\), the \(e(2\sqrt{Nr})\) curvature). The column phase here is
-  \(hN/a\), whose degree-\((d+1)\) block coefficient is \(hNK^{d+1}/X^{d+2}\) — a different
-  constraint. Running the same elimination for the column phase is what §3 does, and it gives
-  \(\theta\ge\eta+1/4\), not \((d+3)/(4d+6)\). At \(d=2\) the balanced-region bound would have
-  been \(5/14=0.357\); the column phase is genuinely more forgiving.
+* `ideal_block_ge` is stated for the balanced-region phase (\(\sqrt N X^{-d/2}K^{d+1}\le1\), the \(e(2\sqrt{Nr})\) curvature). The column phase here is \(hN/a\), whose degree-\((d+1)\) block coefficient is \(hNK^{d+1}/X^{d+2}\) — a different constraint. Running the same elimination for the column phase gives \(\theta\ge\eta+1/4\), not \((d+3)/(4d+6)\). At \(d=2\) the balanced-region bound would have been \(5/14=0.357\); the column phase is genuinely more forgiving.
 * `full_key_table_ge` assumes \(K\cdot K^2\cdot K^3\) entries. The proposed table is
-  \(K\cdot\min(K^2,\lfloor H\sqrt N/X+1/2\rfloor+1)\), which uses the actual rounded-key range
-  and is strictly sub-full-key. Once \(H\sqrt N/X\ge3/2\), the endpoint allowance is absorbed
-  into an absolute factor, giving \(O(HN^{1/4})\) cells under \(K\ll XN^{-1/4}\).
-  Thus the \(6/19\) barrier is not engaged by this table.
+  \(K\cdot\min(K^2,\lfloor H\sqrt N/X+1/2\rfloor+1)\), which uses the actual rounded-key range and is strictly sub-full-key. Once \(H\sqrt N/X\ge3/2\), the endpoint allowance is absorbed into an absolute factor, giving \(O(HN^{1/4})\) cells under \(K\ll XN^{-1/4}\). Thus the \(6/19\) barrier is not engaged by this table.
 
 Worth recording because both were natural places for this to die, and it doesn't.
 
@@ -192,16 +184,13 @@ ends meet, which is also why \(x_0=\theta\) was the right choice in §3.
 
 ### The sharpest remaining gap on the table side
 
-The periodicity lemmas prove that reusing keys \((q_1\bmod K,q_2\bmod K^2)\) is valid.
-They do not count how many \(q_2\)-values actually occur. That count is now isolated in
-`ReciprocalKeyCount.lean\).
+Periodicity proves that reusing keys \((q_1\bmod K,q_2\bmod K^2)\) is valid. It does not count how many quadratic keys actually occur. That count is isolated in `ReciprocalKeyCount.lean`.
 
-For a finite set of harmonic/block-start pairs \((h,B)\) with \(h\le H\) and \(B\ge X>0\),
-define the rounded key
+For a finite set of harmonic/block-start pairs \((h,B)\) with \(h\le H\) and \(B\ge X>0\), define
 \[
 q_2(h,B)=\left\lfloor \frac{hNK^2}{B^3}+\frac12\right\rfloor.
 \]
-The new Lean module states proof terms for the half-unit rounding error and exact raw-key bound
+The Lean module now states the half-unit rounding estimate and the exact raw-key count
 \[
 \#\{q_2(h,B)\}\le
 \left\lfloor\frac{HNK^2}{X^3}+\frac12\right\rfloor+1.
@@ -216,21 +205,21 @@ When \(H\sqrt N/X\ge3/2\), the endpoint term is absorbed and the count is
 \(O(H\sqrt N/X)\). Multiplying by the \(K\) possible \(q_1\bmod K\) values and using
 \(K\ll XN^{-1/4}\) gives \(O(HN^{1/4})\) table cells.
 
-The new module also records the final table-cell inequality, but its local build still needs
-to be checked. The remaining formal gap is to derive the block-length inequality and
+The module also states the final table-cell inequality, but its local build has not yet been
+reported green. The remaining formal gap is to derive the block-length inequality and
 \(K\ll XN^{-1/4}\) from the actual floor-defined block length and instantiate the uniform
-large-range condition over the selected shells. The rounded-key count itself is no longer
-just a proposed statement.
+large-range condition over the selected shells. The finite-set rounded-key count itself is now
+formalized as a separate lemma family.
 
-The third row above is already `CorrWindow.lean`, with \(L\) replaced by \(Ra/T\) per band.
-The dyadic refinement does not reduce the cost below the widest band (\(=L\)), so it buys no
-new exponent. It may, however, replace a bounded-tail estimate by an exact band decomposition
-on the accuracy side. That still requires the per-band Poisson/Gevrey identity, summation of
-the tails, and a treatment of the common central integer \(m=N\); it is not a free discharge
-of `DualTail` or `SmoothSBox`.
+The per-band position-window identity is already the same divisor-window structure formalized
+in `CorrWindow.lean`, with \(L\) replaced by \(Ra/T\). The dyadic refinement does not reduce
+the cost below the widest band (\(=L\)), so it buys no new exponent. It may replace a bounded-tail
+estimate by an exact band decomposition on the accuracy side, but that still requires the
+per-band Poisson/Gevrey identity, summation of tails, and treatment of the common central integer
+\(m=N\). It does not by itself discharge `DualTail` or `SmoothSBox`.
 
-The two exponent lemmas `column_block_ge` and `dyadic_band_ge` are already in
-`Exponents.lean`; the user has reported that module green.
+The exponent lemmas `column_block_ge` and `dyadic_band_ge` have been added to `Exponents.lean`;
+the user has reported that module green.
 
 ## 9. Verdict
 
