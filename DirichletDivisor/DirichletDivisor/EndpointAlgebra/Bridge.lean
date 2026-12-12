@@ -51,6 +51,18 @@ estimates, not endpoint algebra, and nothing here asserts them.
 The sign-independence of the coefficients survives the bridge intact:
 `endpoint_pair_sum` is the pointwise form of `Coefficients.Q_add_eq_sum`, and its
 right-hand side is exactly the summand of `Lattice.pairTerm`.
+
+## A note on `mem_smoothRing`
+
+Every membership proof below is routed through `mem_smoothRing` rather than through
+the definitional unfolding `f ∈ smoothRing ≡ ContDiff ℝ ⊤ f`. The two are the same
+proposition, but `exact ContDiff.add hf hg` with `hf : f ∈ smoothRing` asks the
+unifier to unfold `Membership.mem` while the expected type is still
+`ContDiff ?𝕜 ?n ?f` — all metavariables — and it will not do that. The result is an
+application type mismatch inside the `Subring` literal, which leaves `smoothRing`
+itself carrying metavariables and turns every later `rfl` lemma about it into a
+kernel error. Keeping the `ContDiff` form and the membership form explicitly
+separated costs two `have`s and makes the whole file elaborate.
 -/
 
 /-- `deriv` sends a smooth function to a smooth function. -/
@@ -79,17 +91,33 @@ def smoothRing : Subring (ℝ → ℂ) where
     exact contDiff_const
   add_mem' := by
     intro f g hf hg
-    exact ContDiff.add hf hg
+    have hfs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f := hf
+    have hgs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g := hg
+    show ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun t : ℝ => f t + g t)
+    exact hfs.add hgs
   mul_mem' := by
     intro f g hf hg
-    exact ContDiff.mul hf hg
+    have hfs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f := hf
+    have hgs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g := hg
+    show ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun t : ℝ => f t * g t)
+    exact hfs.mul hgs
   neg_mem' := by
     intro f hf
-    exact ContDiff.neg hf
+    have hfs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f := hf
+    show ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun t : ℝ => -(f t))
+    exact hfs.neg
+
+/-- Membership in `smoothRing`, in the form the `ContDiff` API consumes.
+
+This is the only bridge between the two spellings; see the module docstring for why
+it is stated rather than used definitionally. -/
+@[simp] lemma mem_smoothRing {f : ℝ → ℂ} :
+    f ∈ smoothRing ↔ ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f := Iff.rfl
 
 /-- Unpacking membership. -/
 lemma contDiff_coe (a : smoothRing) :
-    ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ((a : ℝ → ℂ)) := a.2
+    ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ((a : ℝ → ℂ)) :=
+  mem_smoothRing.mp a.2
 
 /-- Evaluation at a point, as a ring homomorphism out of the smooth ring.
 
@@ -108,14 +136,16 @@ The Leibniz rule for `deriv` is conditional on differentiability, which is exact
 why the ring has to be cut down to the smooth functions before `RingDeriv` can be
 instantiated. -/
 noncomputable def smoothDeriv : RingDeriv smoothRing where
-  toFun a := ⟨deriv (a : ℝ → ℂ), contDiff_deriv_of_contDiff a.2⟩
+  toFun a := ⟨deriv (a : ℝ → ℂ),
+    mem_smoothRing.mpr (contDiff_deriv_of_contDiff (contDiff_coe a))⟩
   map_add' := by
     intro a b
     apply Subtype.ext
     funext t
     show deriv ((a : ℝ → ℂ) + (b : ℝ → ℂ)) t
         = deriv (a : ℝ → ℂ) t + deriv (b : ℝ → ℂ) t
-    exact deriv_add (differentiable_of_contDiff a.2 t) (differentiable_of_contDiff b.2 t)
+    exact deriv_add (differentiable_of_contDiff (contDiff_coe a) t)
+      (differentiable_of_contDiff (contDiff_coe b) t)
   leibniz' := by
     intro a b
     apply Subtype.ext
@@ -123,7 +153,8 @@ noncomputable def smoothDeriv : RingDeriv smoothRing where
     show deriv ((a : ℝ → ℂ) * (b : ℝ → ℂ)) t
         = deriv (a : ℝ → ℂ) t * (b : ℝ → ℂ) t
           + (a : ℝ → ℂ) t * deriv (b : ℝ → ℂ) t
-    exact deriv_mul (differentiable_of_contDiff a.2 t) (differentiable_of_contDiff b.2 t)
+    exact deriv_mul (differentiable_of_contDiff (contDiff_coe a) t)
+      (differentiable_of_contDiff (contDiff_coe b) t)
 
 @[simp] lemma smoothDeriv_coe (a : smoothRing) :
     ((smoothDeriv a : smoothRing) : ℝ → ℂ) = deriv (a : ℝ → ℂ) := rfl
@@ -131,7 +162,8 @@ noncomputable def smoothDeriv : RingDeriv smoothRing where
 /-! ### Constants and reciprocals -/
 
 /-- A constant, as an element of the smooth ring. -/
-def constFn (c : ℂ) : smoothRing := ⟨fun _ => c, contDiff_const⟩
+def constFn (c : ℂ) : smoothRing :=
+  ⟨fun _ => c, mem_smoothRing.mpr contDiff_const⟩
 
 @[simp] lemma constFn_coe (c : ℂ) :
     ((constFn c : smoothRing) : ℝ → ℂ) = fun _ => c := rfl
@@ -153,7 +185,8 @@ lemma smoothDeriv_sub_constFn (x : smoothRing) (c : ℂ) :
 /-- The reciprocal of a nowhere-vanishing smooth function, as a ring element. -/
 noncomputable def invFn (dD : smoothRing) (hne : ∀ t, (dD : ℝ → ℂ) t ≠ 0) :
     smoothRing :=
-  ⟨fun t => ((dD : ℝ → ℂ) t)⁻¹, ContDiff.inv dD.2 hne⟩
+  ⟨fun t => ((dD : ℝ → ℂ) t)⁻¹,
+    mem_smoothRing.mpr (ContDiff.inv (contDiff_coe dD) hne)⟩
 
 @[simp] lemma invFn_coe (dD : smoothRing) (hne : ∀ t, (dD : ℝ → ℂ) t ≠ 0) :
     ((invFn dD hne : smoothRing) : ℝ → ℂ) = fun t => ((dD : ℝ → ℂ) t)⁻¹ := rfl
@@ -276,13 +309,13 @@ theorem osc_endpoint_expansion (F F1 : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b)
           * (2 * Real.pi * Complex.I * (F1 t : ℂ))
         = -deriv ((Q smoothDeriv A v u j : smoothRing) : ℝ → ℂ) t := by
     intro j t ht
-    have hQs : ((Q smoothDeriv A v u (j + 1) : smoothRing) : ℝ → ℂ) t
+    have hQstep : ((Q smoothDeriv A v u (j + 1) : smoothRing) : ℝ → ℂ) t
         = -(deriv ((Q smoothDeriv A v u j : smoothRing) : ℝ → ℂ) t)
             * (v : ℝ → ℂ) t * (u : ℝ → ℂ) t := by
       have hstep := congrArg (evalHom t) (Q_succ smoothDeriv A v u j)
       rw [map_mul, map_mul, map_neg] at hstep
       simpa only [evalHom_apply, smoothDeriv_coe] using hstep
-    rw [hQs]
+    rw [hQstep]
     linear_combination
       (-(deriv ((Q smoothDeriv A v u j : smoothRing) : ℝ → ℂ) t)) * hvu t ht
   have hbase := osc_ibp_iter_smooth F F1 a b hab hF hF1
@@ -298,12 +331,23 @@ theorem osc_endpoint_expansion (F F1 : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b)
       have hstep := congrArg (evalHom t) (Q_zero smoothDeriv A v u)
       rw [map_mul, map_mul] at hstep
       simpa only [evalHom_apply] using hstep
+    show (A : ℝ → ℂ) t * ThreeTen.eF F t
+        = ((Q smoothDeriv A v u 0 : smoothRing) : ℝ → ℂ) t
+            * (2 * Real.pi * Complex.I * (F1 t : ℂ)) * ThreeTen.eF F t
     rw [hQ0]
     linear_combination (-((A : ℝ → ℂ) t * ThreeTen.eF F t)) * hvu t ht
   rw [hA, hbase]
   congr 1
   refine Finset.sum_congr rfl ?_
   intro j _
+  show ((Q smoothDeriv A v u j : smoothRing) : ℝ → ℂ) b * ThreeTen.eF F b
+      - ((Q smoothDeriv A v u j : smoothRing) : ℝ → ℂ) a * ThreeTen.eF F a
+    = (∑ m ∈ range (2 * j + 2),
+          ((Cf smoothDeriv A x v j m : smoothRing) : ℝ → ℂ) b * ((u : ℝ → ℂ) b) ^ m)
+        * ThreeTen.eF F b
+      - (∑ m ∈ range (2 * j + 2),
+          ((Cf smoothDeriv A x v j m : smoothRing) : ℝ → ℂ) a * ((u : ℝ → ℂ) a) ^ m)
+        * ThreeTen.eF F a
   rw [Q_coe_apply A x v u hdu j b, Q_coe_apply A x v u hdu j a]
 
 end EndpointAlgebra
