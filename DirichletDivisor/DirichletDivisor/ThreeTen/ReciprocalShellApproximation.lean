@@ -188,7 +188,7 @@ theorem reciprocalBalancedShell_weightedTaylor_error
     | succ n ih =>
         rw [pow_succ, pow_succ]
         exact mul_le_mul ih hlamTight
-          (pow_nonneg hlamNonneg' n)
+          hlamNonneg'
           (pow_nonneg hInvRnonneg n)
   have hpow := hpow_all (J + 1)
   have hgeomFactor :
