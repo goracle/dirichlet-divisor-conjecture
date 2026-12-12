@@ -233,5 +233,68 @@ theorem reciprocalQuadraticResidueSet_card_le_sqrt_range
   rcases le_min_iff.mp hcard with ⟨hperiod, hraw⟩
   exact le_min hperiod (hraw.trans (Nat.add_le_add_right hfloor _))
 
+
+/-- Once the square-root range is at least 3/2, the rounding endpoint
+allowance is absorbed into a factor of two. -/
+theorem reciprocalQuadraticResidueSet_card_le_two_sqrt_range
+    (pairs : Finset (ℕ × ℕ)) (H N K X : ℕ)
+    (hK : 0 < K) (hX : 0 < X)
+    (hKsq :
+      (N : ℝ) * (K : ℝ) ^ 2 ≤
+        Real.sqrt (N : ℝ) * (X : ℝ) ^ 2)
+    (hRange : ∀ p ∈ pairs, p.1 ≤ H ∧ X ≤ p.2)
+    (hLarge : 3 / 2 ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) :
+    ((reciprocalQuadraticResidueSet pairs N K).card : ℝ) ≤
+      2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) := by
+  have hcard := reciprocalQuadraticResidueSet_card_le_sqrt_range
+    pairs H N K X hK hX hKsq hRange
+  have hraw :
+      (reciprocalQuadraticResidueSet pairs N K).card ≤
+        Nat.floor ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 1 / 2) + 1 :=
+    (le_min_iff.mp hcard).2
+  have hcardR :
+      ((reciprocalQuadraticResidueSet pairs N K).card : ℝ) ≤
+        (Nat.floor ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 1 / 2) : ℝ) + 1 := by
+    exact_mod_cast hraw
+  have hfloor := Nat.floor_le
+    (show 0 ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 1 / 2 by
+      positivity)
+  linarith
+
+/-- The table has K possible linear residues and one column for each occurring
+quadratic residue. Under the block-length bound K ≤ X/N^(1/4), its number
+of cells is O(H N^(1/4)); the displayed form retains the exact square-root
+identity for the final exponent simplification. -/
+theorem reciprocalQuadraticTableCellCount_le
+    (pairs : Finset (ℕ × ℕ)) (H N K X : ℕ)
+    (hK : 0 < K) (hX : 0 < X) (hN : 0 < N)
+    (hKsq :
+      (N : ℝ) * (K : ℝ) ^ 2 ≤
+        Real.sqrt (N : ℝ) * (X : ℝ) ^ 2)
+    (hRange : ∀ p ∈ pairs, p.1 ≤ H ∧ X ≤ p.2)
+    (hLarge : 3 / 2 ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ))
+    (hKbound : (K : ℝ) ≤ (X : ℝ) / (N : ℝ) ^ (1 / 4 : ℝ)) :
+    (K : ℝ) * (reciprocalQuadraticResidueSet pairs N K).card ≤
+      2 * (H : ℝ) * Real.sqrt (N : ℝ) / (N : ℝ) ^ (1 / 4 : ℝ) := by
+  have hcount := reciprocalQuadraticResidueSet_card_le_two_sqrt_range
+    pairs H N K X hK hX hKsq hRange hLarge
+  have hXpos : (0 : ℝ) < X := by exact_mod_cast hX
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  have hquarter : (0 : ℝ) < (N : ℝ) ^ (1 / 4 : ℝ) :=
+    Real.rpow_pos_of_pos hNpos _
+  have hfactor : 0 ≤ 2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) := by
+    positivity
+  calc
+    (K : ℝ) * (reciprocalQuadraticResidueSet pairs N K).card
+        ≤ (K : ℝ) *
+            (2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) :=
+          mul_le_mul_of_nonneg_left hcount (by positivity)
+    _ ≤ ((X : ℝ) / (N : ℝ) ^ (1 / 4 : ℝ)) *
+          (2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) :=
+          mul_le_mul_of_nonneg_right hKbound hfactor
+    _ = 2 * (H : ℝ) * Real.sqrt (N : ℝ) / (N : ℝ) ^ (1 / 4 : ℝ) := by
+          field_simp [hXpos.ne', hquarter.ne']
+          <;> ring
+
 end ThreeTen
 end DirichletDivisor
