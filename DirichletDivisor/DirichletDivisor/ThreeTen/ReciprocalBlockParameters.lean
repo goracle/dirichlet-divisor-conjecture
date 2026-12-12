@@ -58,11 +58,16 @@ theorem reciprocalBlockLength_pos (N X : ℕ) (hN : 0 < N)
     (hXscale : reciprocalQuarterScale N ≤ (X : ℝ)) :
     0 < reciprocalBlockLength N X := by
   have hroot := reciprocalQuarterScale_pos N hN
-  have hratio : 1 ≤ (X : ℝ) / reciprocalQuarterScale N :=
-    (le_div_iff₀ hroot).2 hXscale
+  have hXscale' : (1 : ℝ) * reciprocalQuarterScale N ≤ (X : ℝ) := by
+    simpa using hXscale
+  have hratio : (1 : ℝ) ≤ (X : ℝ) / reciprocalQuarterScale N :=
+    (le_div_iff₀ hroot).2 hXscale'
+  have hratioNat :
+      ((1 : ℕ) : ℝ) ≤ (X : ℝ) / reciprocalQuarterScale N := by
+    simpa using hratio
   have hfloor : 1 ≤ reciprocalBlockLength N X := by
     unfold reciprocalBlockLength
-    exact Nat.le_floor hratio
+    exact Nat.le_floor hratioNat
   omega
 
 /-- The floor block length satisfies the quadratic-coefficient scale
@@ -96,8 +101,11 @@ theorem reciprocalBlockLength_square_bound (N X : ℕ)
         ≤ (N : ℝ) * ((X : ℝ) / reciprocalQuarterScale N) ^ 2 :=
       mul_le_mul_of_nonneg_left hsq (by positivity)
     _ = Real.sqrt (N : ℝ) * (X : ℝ) ^ 2 := by
-      field_simp [hrootpos.ne']
-      rw [hrootSq, ← hNroot]
+      rw [div_pow, hrootSq]
+      have hsqrtpos : 0 < Real.sqrt (N : ℝ) :=
+        Real.sqrt_pos.2 (by exact_mod_cast hN)
+      field_simp [hsqrtpos.ne']
+      rw [← hNroot]
       ring
 
 /-- Once X is at least twice the fourth-root scale, the floor block
@@ -227,7 +235,9 @@ theorem reciprocalCutoffScaleBudget_le (N : ℕ) (hN : 1 ≤ N) :
         reciprocalQuarterScale N)
         ≤ 2 * (2 * ((N : ℝ) ^ (1 / 18 : ℝ)) *
           reciprocalQuarterScale N) :=
-      mul_le_mul_of_nonneg_left hH (by positivity)
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_right hH (by positivity))
+        (by norm_num)
     _ = 4 * ((N : ℝ) ^ (1 / 18 : ℝ) *
           (N : ℝ) ^ (1 / 4 : ℝ)) := by
       rw [hscale]
@@ -243,9 +253,12 @@ theorem reciprocalHarmonicCutoff_ge_two (N : ℕ) (hN : 1 ≤ N) :
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hpow : (1 : ℝ) ≤ (N : ℝ) ^ (1 / 18 : ℝ) :=
     Real.one_le_rpow hN1 (by norm_num)
+  have hpowNat :
+      ((1 : ℕ) : ℝ) ≤ (N : ℝ) ^ (1 / 18 : ℝ) := by
+    simpa using hpow
   have hfloor :
       1 ≤ Nat.floor ((N : ℝ) ^ (1 / 18 : ℝ)) :=
-    Nat.le_floor hpow
+    Nat.le_floor hpowNat
   unfold reciprocalHarmonicCutoff
   omega
 
