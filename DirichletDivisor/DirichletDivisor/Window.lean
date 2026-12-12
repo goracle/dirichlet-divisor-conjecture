@@ -1,4 +1,8 @@
-import DirichletDivisor.Bump
+module
+public import DirichletDivisor.Bump
+
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

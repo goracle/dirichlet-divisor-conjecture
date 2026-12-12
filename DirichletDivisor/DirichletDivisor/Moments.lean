@@ -1,4 +1,8 @@
-import DirichletDivisor.Window
+module 
+public import DirichletDivisor.Window
+
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

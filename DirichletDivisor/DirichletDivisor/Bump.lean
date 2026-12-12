@@ -1,5 +1,10 @@
-import DirichletDivisor.Smoothing
+module
 
+
+public import DirichletDivisor.Smoothing
+
+
+@[expose] public section
 set_option linter.style.whitespace false
 
 open MeasureTheory

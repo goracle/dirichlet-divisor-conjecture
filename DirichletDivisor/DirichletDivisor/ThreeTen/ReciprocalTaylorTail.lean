@@ -1,6 +1,13 @@
-import DirichletDivisor.Gevrey
-import DirichletDivisor.ThreeTen.ReciprocalShellApproximation
-import Mathlib.Data.Nat.Log
+module
+
+public import Mathlib
+public import DirichletDivisor.Gevrey
+public import DirichletDivisor.ThreeTen.ReciprocalShellApproximation
+public import Mathlib.Data.Nat.Log
+
+
+@[expose] public section
+
 
 set_option linter.style.whitespace false
 

@@ -1,4 +1,11 @@
-import DirichletDivisor.Width
+module
+
+public import Mathlib
+public import DirichletDivisor.Width
+
+@[expose] public section
+
+
 
 set_option linter.style.whitespace false
 

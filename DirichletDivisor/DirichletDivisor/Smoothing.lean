@@ -1,5 +1,8 @@
-import DirichletDivisor.Lipschitz
+module
 
+public import DirichletDivisor.Lipschitz
+
+@[expose] public section
 open Finset MeasureTheory
 
 namespace DirichletDivisor

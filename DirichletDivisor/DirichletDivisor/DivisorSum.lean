@@ -1,5 +1,8 @@
-import DirichletDivisor.Defs
+module
 
+public import DirichletDivisor.Defs
+
+@[expose] public section
 open Finset
 
 namespace DirichletDivisor
