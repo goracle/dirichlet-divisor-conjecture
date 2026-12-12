@@ -254,7 +254,7 @@ theorem reciprocalQuadraticResidueSet_card_le_two_sqrt_range
     (hRange : ∀ p ∈ pairs, p.1 ≤ H ∧ X ≤ p.2)
     (hLarge : 3 / 2 ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) :
     ((reciprocalQuadraticResidueSet pairs N K).card : ℝ) ≤
-      2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) := by
+      2 * ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) := by
   have hcard := reciprocalQuadraticResidueSet_card_le_sqrt_range
     pairs H N K X hK hX hKsq hRange
   have hraw :
