@@ -625,7 +625,11 @@ theorem reciprocalWeightedEnvelopeTaylorPolynomial_natDegree_le
   have hconst : (Polynomial.C (B : ℂ)).natDegree ≤ 1 := by simp
   have hlinear :
       (Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤ 1 := by
-    exact Polynomial.natDegree_mul_le_of_le (by simp) (by simp)
+    calc
+      (Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤
+          (Polynomial.C (K : ℂ)).natDegree + Polynomial.X.natDegree :=
+        Polynomial.natDegree_mul_le
+      _ ≤ 1 := by simp
   have hweight :
       (Polynomial.C (B : ℂ) +
         Polynomial.C (K : ℂ) * Polynomial.X).natDegree ≤ 1 := by
