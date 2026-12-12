@@ -1,0 +1,87 @@
+============================================================================================
+PART 1  exact integer parameters
+============================================================================================
+  N=1e20  Y=21544346        Y^30<=N^11:True  (Y+1)^30>N^11:True
+  N=1e30  Y=100000000000    Y^30<=N^11:True  (Y+1)^30>N^11:True
+  N=1e40  Y=464158883361277  Y^30<=N^11:True  (Y+1)^30>N^11:True
+  N=1e30: Y==10^11 exactly: True ;  k0=nN/Y^2 = n*100000000 integral for all n<=100: True
+  z(0)=1.0  z'(0)=1.0  P(0)=1.0  (so G(0)=x0^2 sinc(alpha)^r)
+
+============================================================================================
+PART 2  uniform coefficient lemma, actual amplitude
+============================================================================================
+  C_j := max over alpha in (0,2pi], r in {2,4,8,16,32,64} of |f_j(0)|/(x0^2 r^(2j))
+  j    C_j measured     argmax (alpha,r)    
+  0    1                (0.0010, 2)
+  1    2.31799          (1.9970, 2)
+  2    33.2259          (5.9470, 2)
+  3    733.907          (6.0941, 2)
+  4    16758.9          (6.2832, 2)
+  5    289718           (6.2832, 2)
+  6    2.01987e+06      (5.7369, 2)
+  7    7.47168e+07      (6.1991, 2)
+  8    1.95037e+09      (6.2832, 2)
+  all finite and r-independent after dividing by r^(2j)  =>  |f_j(0)| <= C_j x0^2 r^(2j).
+  f_0(0)/x0^2 = sinc(alpha)^r exactly: 0.1228972456 vs 0.1228972456
+============================================================================================
+PART 3  cross terms m+l>=8, m,l<=7 : which is worst
+============================================================================================
+  bound_(m,l) = x0^2 lam^-1/2 |a_m| C_l (r^2/(4 pi lam))^l U^-(2m+1) ;  ratio to (8,0)
+  N=1e20  U=52.58 lam>=4.64e+12 r=46.1   worst (m,l)=(7,1) ratio=9.761e-08  => (8,0) dominates
+  N=1e30  U=381.3 lam>=1e+19 r=69.1   worst (m,l)=(7,1) ratio=5.360e-12  => (8,0) dominates
+  N=1e40  U=2765 lam>=2.15e+25 r=92.1   worst (m,l)=(7,1) ratio=2.326e-16  => (8,0) dominates
+  the l>=1 cross terms carry (r^2/lam)^l with lam >= n N^{19/30}; even C_8 ~ 2e9 cannot
+  overcome it, so the pure Fresnel remainder (m,l)=(8,0) is the leading tail term.
+
+  K=8 incomplete-chirp integral remainder, from (4.10)+(5.1) with K -> 8:
+    N=1e20   r^16 N^(1-19*8/30) = (log N)^16 * N^-4.0667 = N^-4.0667 * polylog
+    N=1e30   r^16 N^(1-19*8/30) = (log N)^16 * N^-4.0667 = N^-4.0667 * polylog
+    N=1e40   r^16 N^(1-19*8/30) = (log N)^16 * N^-4.0667 = N^-4.0667 * polylog
+    = O(r^16 N^-61/15) = O(N^-4.0667+o(1))  -- far below 1/N
+
+============================================================================================
+PART 4  corrected lattice estimate, constant 2-sqrt(2)
+============================================================================================
+  |u_n(k)| >= c1 beta_n |d|,  c1 = sqrt2/(1+sqrt2) = 2-sqrt2 = 0.585786  (NOT 1)
+  beta     U        D0     exact sum |u|^-17    2(c1 b D0)^-17(1+D0/16) ratio   
+  3        40       23     1.9485827695e-27   2.3766857655e-27   0.8199  
+  10       40       7      8.5523533611e-28   1.0974957734e-27   0.7793  
+  3        300      171    1.6846936855e-41   1.7586851651e-41   0.9579  
+
+  ledger: theta >= (41/30 + delta + log_N(Ctot |a_8|))/16,  Ctot = zeta(2)/(8 c1) = 0.3510
+  N         theta       band exp    U          
+  1e20      0.081881    0.131881    43.41      
+  1e30      0.083268    0.133268    314.8      
+  1e40      0.083961    0.133961    2283       
+  1e60      0.084655    0.134655    1.2e+05    
+  1e120     0.085348    0.135348    1.745e+10  
+  asymptotic 0.086042    0.136042      (delta=1/100; constants drop out)
+  asymptotic 0.085417    0.135417      (delta=0: 41/480+1/20 = 13/96)
+
+  range split (covers every positive integer k, no uncharged annulus):
+    (i)   |k-k0|<=1          3 integers when k0 in Z, else 2   -> 3 n_max = N^{1/15+o(1)}
+    (ii)  |d|>1, |u|<=U      rest of the direct band           -> N^{theta+1/20+o(1)}
+    (iii) |u|>U, k0/2<=k<=2k0  tail bound above                -> O(N^-1-delta)
+    (iv)  1<=k<k0/2          w >> sqrt(Y k0), (6.9)            -> O(N^-11/6)
+    (v)   k>2k0              w >> sqrt(Y k), Y^-8.5=N^-3.12    -> negligible
+==============================================================================================
+PART 5  the ACTUAL summand: x0^2 lam^-1/2 sinc(alpha(k))^r a_m u_n(k)^-(2m+1)
+==============================================================================================
+  N      n    theta   k0                   m     D1    J              rel error     
+  1e20   1    0.487010 215443.487           3     4000  J=2,4,6,8,10   3.36e-12, 5.46e-23, 3.89e-33, 2.70e-37, 5.54e-41
+  1e20   7    0.409067 1508104.409          3     4000  J=2,4,6,8,10   6.20e-14, 2.23e-26, 1.32e-38, 2.11e-43, 2.11e-43
+  1e20   21   0.227201 4524313.227          3     4000  J=2,4,6,8,10   2.41e-15, 2.42e-28, 2.08e-41, 6.49e-42, 6.49e-42
+  1e30   1    0 exact 100000000            3     4000  J=2,4,6,8,10   4.45e-17, 3.43e-32, 2.30e-37, 2.30e-37, 2.30e-37
+  1e30   50   0 exact 5000000000           3     4000  J=2,4,6,8,10   1.95e-20, 1.08e-35, 1.08e-35, 1.08e-35, 1.08e-35
+  1e40   1    0.127967 4.641588834e+10      3     4000  J=2,4,6,8,10   5.40e-23, 2.17e-40, 2.17e-40, 2.17e-40, 2.17e-40
+
+  geometric decay in J with ratio ~ D1/k0 confirms the Cauchy bound: W is analytic on
+  |k-k0|<k0 (only k=0 is singular), so |W^(t)(k0)|/t! <= M_eta (eta k0)^-t and the t-th
+  Taylor term on |d|<=eps k0 is <= M_eta (eps/eta)^t.  J=O(log N) terms reach any N^-A.
+
+  shifted power sums by regime (p = 2m+1-t), all O(1) closed forms:
+    p>=2  bilateral Hurwitz  zeta(p,1-th)+(-1)^p th^-p+(-1)^p zeta(p,1+th), minus tails/resonant
+    p=1   digamma            psi(D1+1-th)-psi(2-th) - [psi(D1+1+th)-psi(1+th)]
+    p<=0  Bernoulli          [B_{q+1}(D1+1-th)-B_{q+1}(-D1-th)]/(q+1),  q=-p
+  so t>=2m is NOT summed bilaterally (the bilateral series diverges there) - it uses the
+  finite-window digamma/Bernoulli forms.  No O(k0) sum is left unevaluated.
