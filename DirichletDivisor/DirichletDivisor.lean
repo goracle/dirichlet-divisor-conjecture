@@ -23,6 +23,7 @@ import DirichletDivisor.Stirling
 import DirichletDivisor.Decay
 import DirichletDivisor.Gevrey
 import DirichletDivisor.FsDecay
+import DirichletDivisor.FsDecayNeg
 import DirichletDivisor.TailSum
 import DirichletDivisor.TailSeries
 import DirichletDivisor.DivisorTail
@@ -384,6 +385,7 @@ import DirichletDivisor.ThreeTen.BoxSplineFourier
 import DirichletDivisor.ThreeTen.DualTail
 import DirichletDivisor.ThreeTen.SmoothSBox
 import DirichletDivisor.ThreeTen.ColumnPoisson
+import DirichletDivisor.ThreeTen.BandPoisson
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
