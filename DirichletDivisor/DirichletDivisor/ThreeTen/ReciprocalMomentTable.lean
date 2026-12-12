@@ -260,6 +260,50 @@ def reciprocalResidualGeometricTruncation
   δ₁ * t + δ₂ * t ^ 2 -
     β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j)
 
+/-- The real geometric truncation is represented by an honest polynomial
+    of degree at most J+3. -/
+noncomputable def reciprocalResidualGeometricPolynomial
+    (J : ℕ) (δ₁ δ₂ lam β : ℝ) : Polynomial ℝ :=
+  Polynomial.C δ₁ * Polynomial.X +
+    Polynomial.C δ₂ * Polynomial.X ^ 2 +
+      (∑ j ∈ Finset.range (J + 1),
+        Polynomial.C (-β * (-lam) ^ j) * Polynomial.X ^ (j + 3))
+
+/-- Evaluation of the geometric polynomial is the finite geometric
+    truncation of the residual phase. -/
+theorem reciprocalResidualGeometricPolynomial_eval
+    (J : ℕ) (δ₁ δ₂ lam β t : ℝ) :
+    (reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).eval t =
+      reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t := by
+  unfold reciprocalResidualGeometricPolynomial reciprocalResidualGeometricTruncation
+  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+    Polynomial.eval_X, Polynomial.eval_pow]
+  rw [Polynomial.eval_finsetSum]
+  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
+    Polynomial.eval_pow]
+  have hsum :
+      (∑ j ∈ Finset.range (J + 1),
+        (-β * (-lam) ^ j) * t ^ (j + 3)) =
+      -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) := by
+    calc
+      (∑ j ∈ Finset.range (J + 1),
+          (-β * (-lam) ^ j) * t ^ (j + 3))
+        = ∑ j ∈ Finset.range (J + 1),
+            (-β * t ^ 3) * ((-lam) ^ j * t ^ j) := by
+              apply Finset.sum_congr rfl
+              intro j hj
+              rw [show j + 3 = 3 + j by omega, pow_add]
+              ring
+      _ = ∑ j ∈ Finset.range (J + 1),
+            (-β * t ^ 3) * ((-lam * t) ^ j) := by
+              apply Finset.sum_congr rfl
+              intro j hj
+              rw [← mul_pow]
+      _ = -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) := by
+              rw [Finset.mul_sum]
+  rw [hsum]
+  ring
+
 /-- Finite geometric-series identity in the normalization used by the
     reciprocal residual. -/
 theorem reciprocalResidual_geometric_sum_identity
@@ -621,50 +665,6 @@ theorem abs_reciprocalPhaseResidual_sub_geometricTruncation_le
     h N B K t q₁ q₂ hB.ne' hBK]
   exact abs_reciprocalResidualModel_sub_geometricTruncation_le
     J _ _ _ _ _ (div_nonneg (by positivity) hB.le) ht₀ ht₁
-
-/-- The real geometric truncation is represented by an honest polynomial
-    of degree at most J+3. -/
-noncomputable def reciprocalResidualGeometricPolynomial
-    (J : ℕ) (δ₁ δ₂ lam β : ℝ) : Polynomial ℝ :=
-  Polynomial.C δ₁ * Polynomial.X +
-    Polynomial.C δ₂ * Polynomial.X ^ 2 +
-      (∑ j ∈ Finset.range (J + 1),
-        Polynomial.C (-β * (-lam) ^ j) * Polynomial.X ^ (j + 3))
-
-/-- Evaluation of the geometric polynomial is the finite geometric
-    truncation of the residual phase. -/
-theorem reciprocalResidualGeometricPolynomial_eval
-    (J : ℕ) (δ₁ δ₂ lam β t : ℝ) :
-    (reciprocalResidualGeometricPolynomial J δ₁ δ₂ lam β).eval t =
-      reciprocalResidualGeometricTruncation J δ₁ δ₂ lam β t := by
-  unfold reciprocalResidualGeometricPolynomial reciprocalResidualGeometricTruncation
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-    Polynomial.eval_X, Polynomial.eval_pow]
-  rw [Polynomial.eval_finsetSum]
-  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-    Polynomial.eval_pow]
-  have hsum :
-      (∑ j ∈ Finset.range (J + 1),
-        (-β * (-lam) ^ j) * t ^ (j + 3)) =
-      -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) := by
-    calc
-      (∑ j ∈ Finset.range (J + 1),
-          (-β * (-lam) ^ j) * t ^ (j + 3))
-        = ∑ j ∈ Finset.range (J + 1),
-            (-β * t ^ 3) * ((-lam) ^ j * t ^ j) := by
-              apply Finset.sum_congr rfl
-              intro j hj
-              rw [show j + 3 = 3 + j by omega, pow_add]
-              ring
-      _ = ∑ j ∈ Finset.range (J + 1),
-            (-β * t ^ 3) * ((-lam * t) ^ j) := by
-              apply Finset.sum_congr rfl
-              intro j hj
-              rw [← mul_pow]
-      _ = -β * t ^ 3 * (∑ j ∈ Finset.range (J + 1), (-lam * t) ^ j) := by
-              rw [Finset.mul_sum]
-  rw [hsum]
-  ring
 
 /-- A pointwise approximation error ε on each sample accumulates to at most
     K ε over a block of K samples. -/
