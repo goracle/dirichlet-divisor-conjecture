@@ -274,7 +274,7 @@ theorem reciprocalQuadraticResidueSet_card_le_two_sqrt_range
           hcardR
     _ ≤ (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) + 3 / 2 := by
           linarith [hfloor]
-    _ ≤ 2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) := by
+    _ ≤ 2 * ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) := by
           linarith [hLarge]
 
 /-- The table has K possible linear residues and one column for each occurring
@@ -298,15 +298,16 @@ theorem reciprocalQuadraticTableCellCount_le
   have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
   have hquarter : (0 : ℝ) < (N : ℝ) ^ (1 / 4 : ℝ) :=
     Real.rpow_pos_of_pos hNpos _
-  have hfactor : 0 ≤ 2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ) := by
+  have hfactor :
+      0 ≤ 2 * ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) := by
     positivity
   calc
     (K : ℝ) * (reciprocalQuadraticResidueSet pairs N K).card
         ≤ (K : ℝ) *
-            (2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) :=
+            (2 * ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ))) :=
           mul_le_mul_of_nonneg_left hcount (by positivity)
     _ ≤ ((X : ℝ) / (N : ℝ) ^ (1 / 4 : ℝ)) *
-          (2 * (H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ)) :=
+          (2 * ((H : ℝ) * Real.sqrt (N : ℝ) / (X : ℝ))) :=
           mul_le_mul_of_nonneg_right hKbound hfactor
     _ = 2 * (H : ℝ) * Real.sqrt (N : ℝ) / (N : ℝ) ^ (1 / 4 : ℝ) := by
           field_simp [hXpos.ne', hquarter.ne']
