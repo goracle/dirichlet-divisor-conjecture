@@ -403,6 +403,7 @@ import DirichletDivisor.BandPartition
 import DirichletDivisor.BandPartitionSmooth
 import DirichletDivisor.BandDilate
 import DirichletDivisor.BandDilateWeight
+import DirichletDivisor.BandPartAvg
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
