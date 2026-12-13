@@ -387,6 +387,9 @@ import DirichletDivisor.ThreeTen.DualTail
 import DirichletDivisor.ThreeTen.SmoothSBox
 import DirichletDivisor.ThreeTen.ColumnPoisson
 import DirichletDivisor.ThreeTen.BandPoisson
+import DirichletDivisor.BandWeight
+import DirichletDivisor.DualSumBound
+import DirichletDivisor.DualBandTail
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
