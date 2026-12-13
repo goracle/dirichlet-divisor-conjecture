@@ -27,8 +27,8 @@ theorem sum_natAbs_sub_le (h : ℕ → ℝ) (hh : ∀ j, 0 ≤ h j) (r : ℤ) (n
     ∑ k ∈ Finset.range n, h ((((k : ℤ) + 1) - r).natAbs)
       ≤ 2 * ∑ j ∈ Finset.range (n + r.natAbs + 2), h j := by
   set φ : ℕ → ℕ := fun k => (((k : ℤ) + 1) - r).natAbs with hφ
-  set s1 := (Finset.range n).filter (fun k => r ≤ (k : ℤ) + 1) with hs1
-  set s2 := (Finset.range n).filter (fun k => ¬ r ≤ (k : ℤ) + 1) with hs2
+  set s1 := (Finset.range n).filter (fun k : ℕ => r ≤ (k : ℤ) + 1) with hs1
+  set s2 := (Finset.range n).filter (fun k : ℕ => ¬ r ≤ (k : ℤ) + 1) with hs2
   have hsplit : ∑ k ∈ Finset.range n, h (φ k) = ∑ k ∈ s1, h (φ k) + ∑ k ∈ s2, h (φ k) :=
     (Finset.sum_filter_add_sum_filter_not _ _ _).symm
   have hmap : ∀ k ∈ Finset.range n, φ k ∈ Finset.range (n + r.natAbs + 2) := by
