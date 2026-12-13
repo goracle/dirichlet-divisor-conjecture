@@ -406,6 +406,7 @@ import DirichletDivisor.BandDilateWeight
 import DirichletDivisor.BandPartAvg
 import DirichletDivisor.BandColumn
 import DirichletDivisor.BandWindow
+import DirichletDivisor.BandWindowSum
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
