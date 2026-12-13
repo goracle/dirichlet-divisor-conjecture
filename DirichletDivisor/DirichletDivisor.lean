@@ -408,6 +408,7 @@ import DirichletDivisor.BandColumn
 import DirichletDivisor.BandWindow
 import DirichletDivisor.BandWindowSum
 import DirichletDivisor.BandFarTotal
+import DirichletDivisor.BandCostRate
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
