@@ -391,6 +391,7 @@ import DirichletDivisor.BandWeight
 import DirichletDivisor.DualSumBound
 import DirichletDivisor.DualBandTail
 import DirichletDivisor.CubicBalance
+import DirichletDivisor.CubicMomentTable
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
