@@ -399,6 +399,8 @@ import DirichletDivisor.CubicBlockLedger
 import DirichletDivisor.CubicAggregateLedger
 import DirichletDivisor.CubicDyadic
 import DirichletDivisor.BandDualAdapter
+import DirichletDivisor.BandPartition
+import DirichletDivisor.BandPartitionSmooth
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
