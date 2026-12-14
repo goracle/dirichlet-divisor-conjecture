@@ -208,6 +208,41 @@ theorem fastErrBandAt_exp_le
     _ = fastGrowthConstant * N ^ (-A) *
         Real.exp (16 * Real.pi * ((r : ℝ) * h) * T / a) := by rw [hz]
 
+/-- If the local Taylor exponent is logarithmic, the per-column fast error
+is a pure power of N. -/
+theorem fastErrBandAt_log_le
+    (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T N a κ : ℝ)
+    (hT : 1 ≤ T) (hN : 0 < N) (ha : 0 < a)
+    (hscale : 16 * Real.pi * ((r : ℝ) * h) * T / a ≤ κ * Real.log N) :
+    fastErrBandAt h r d S A T N a
+      ≤ fastGrowthConstant * N ^ (κ - A) := by
+  have hexp := fastErrBandAt_exp_le h hh r d S A T N a hT hN ha
+  have hExpBase :
+      Real.exp (16 * Real.pi * ((r : ℝ) * h) * T / a) ≤ N ^ κ := by
+    calc
+      Real.exp (16 * Real.pi * ((r : ℝ) * h) * T / a)
+          ≤ Real.exp (κ * Real.log N) :=
+        Real.exp_le_exp.mpr hscale
+      _ = N ^ κ := by
+        rw [← Real.rpow_def_of_pos hN]
+        congr 1
+        ring
+  have hcoef : 0 ≤ fastGrowthConstant * N ^ (-A) :=
+    mul_nonneg fastGrowthConstant_nonneg (Real.rpow_nonneg hN.le _)
+  calc
+    fastErrBandAt h r d S A T N a
+        ≤ fastGrowthConstant * N ^ (-A) *
+            Real.exp (16 * Real.pi * ((r : ℝ) * h) * T / a) := hexp
+    _ ≤ fastGrowthConstant * N ^ (-A) * N ^ κ :=
+      mul_le_mul_of_nonneg_left hExpBase hcoef
+    _ = fastGrowthConstant * (N ^ (-A) * N ^ κ) := by ring
+    _ = fastGrowthConstant * N ^ (-A + κ) := by
+      rw [← Real.rpow_add hN]
+    _ = fastGrowthConstant * N ^ (κ - A) := by
+      congr 1
+      congr 1
+      ring
+
 theorem fastErrBand_nonneg (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T N : ℝ) (hT : 0 ≤ T)
     (hN : 0 < N) : 0 ≤ fastErrBand h r d S A T N := by
   unfold fastErrBand
