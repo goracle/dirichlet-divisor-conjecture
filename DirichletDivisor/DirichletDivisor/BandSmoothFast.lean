@@ -435,7 +435,7 @@ theorem smoothS_box_fast_approx_coarse
       ((1 / (2 * Real.pi ^ 2)) *
         ∑ a ∈ Ioc 0 Y,
           (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-            (1 / (Mc : ℝ)))
+            (1 / (Mc : ℝ))))
   exact hfast.trans hfinal
 
 end ThreeTen
