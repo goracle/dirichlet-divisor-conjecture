@@ -20,14 +20,15 @@ the box-spline formula for S.
 
 /-- Sum of the monomial fast-evaluation constants needed by a Taylor expansion. -/
 noncomputable def fastConstPSum (S T : ℝ) (d : ℕ) : ℝ :=
-  ∑ k ∈ Finset.range d, fastConstP S ((k : ℝ) - 2) T
+  ∑ k ∈ Finset.range d,
+    fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T
 
 theorem fastConstPSum_nonneg (S T : ℝ) (d : ℕ) (hT : 0 ≤ T) :
     0 ≤ fastConstPSum S T d := by
   unfold fastConstPSum
   apply Finset.sum_nonneg
   intro k hk
-  exact fastConstP_nonneg S ((k : ℝ) - 2) T hT
+  exact fastConstP_nonneg (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T hT
 
 /-- The aggregate Taylor-evaluation constant is monotone in the band endpoint. -/
 theorem fastConstPSum_mono (S T T' : ℝ) (d : ℕ)
@@ -36,7 +37,7 @@ theorem fastConstPSum_mono (S T T' : ℝ) (d : ℕ)
   unfold fastConstPSum
   apply Finset.sum_le_sum
   intro k hk
-  exact fastConstP_mono S ((k : ℝ) - 2) T T'
+  exact fastConstP_mono (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T T'
     (by have hk0 : 0 ≤ (k : ℝ) := Nat.cast_nonneg k; linarith)
     hT hTT'
 
@@ -45,9 +46,9 @@ theorem fastConstP_le_PSum (S T : ℝ) (d k : ℕ) (hT : 0 ≤ T) (hk : k < d) :
   unfold fastConstPSum
   exact Finset.single_le_sum
     (s := Finset.range d)
-    (f := fun i : ℕ => fastConstP S ((i : ℝ) - 2) T)
+    (f := fun i : ℕ => fastConstP (max 0 ((i : ℝ) - 1)) ((i : ℝ) - 2) T)
     (a := k)
-    (fun i hi => fastConstP_nonneg S ((i : ℝ) - 2) T hT)
+    (fun i hi => fastConstP_nonneg (max 0 ((i : ℝ) - 1)) ((i : ℝ) - 2) T hT)
     (Finset.mem_range.mpr hk)
 
 /-- A coarse but explicit bound for the Taylor-weighted fast-column error.
