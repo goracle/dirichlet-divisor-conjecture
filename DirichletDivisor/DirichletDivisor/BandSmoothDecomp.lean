@@ -66,8 +66,10 @@ theorem weighted_band_smooth_decomp
               partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth c h r N Y n := by
     intro j _
     have h2j : (1 : ℝ) ≤ 2 ^ j := one_le_pow₀ (by norm_num)
-    have hTj : H ≤ H * 2 ^ j :=
-      mul_le_mul_of_nonneg_left h2j hH.le
+    have hTj : H ≤ H * 2 ^ j := by
+      have hprod : 0 ≤ H * (2 ^ j - 1) :=
+        mul_nonneg hH.le (sub_nonneg.mpr h2j)
+      nlinarith
     calc
       ∑ n ∈ Icc 1 Hmax, partWeight (H * 2 ^ j) (n : ℝ) *
           hiFSmooth c h r N Y n
