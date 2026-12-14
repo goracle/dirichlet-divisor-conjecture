@@ -133,8 +133,10 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
             Polynomial.eval_X, Polynomial.eval_C]
           unfold rhoA
           have hD : 1 + rho ^ 2 ≠ 0 := by positivity
+          rw [show 2 * (m + 1) = 2 * m + 2 by omega]
+          rw [show 2 * m + 2 = (2 * m + 1) + 1 by omega, pow_succ]
           field_simp [hD]
-          <;> ring
+          <;> ring_nf
 
 
 end ThreeTen
