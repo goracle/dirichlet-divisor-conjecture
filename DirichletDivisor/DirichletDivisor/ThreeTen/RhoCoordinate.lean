@@ -36,7 +36,7 @@ theorem sqrt_eq_r_add_inv (v : ℝ) :
       linarith
 
 /-- A rational form of the square root identity. -/
-theorem sqrt_eq_one_add_rpow_div (v : ℝ) :
+theorem sqrt_eq_one_add_r_sq_div (v : ℝ) :
     Real.sqrt (v ^ 2 + 4) = (1 + r v ^ 2) / r v := by
   rw [sqrt_eq_r_add_inv]
   have hr : r v ≠ 0 := (r_pos v).ne'
@@ -48,7 +48,7 @@ theorem hasDerivAt_r_rational (v : ℝ) :
     HasDerivAt r (r v ^ 2 / (1 + r v ^ 2)) v := by
   have h := hasDerivAt_r v
   apply h.congr_deriv
-  rw [sqrt_eq_one_add_rpow_div]
+  rw [sqrt_eq_one_add_r_sq_div]
   have hr : r v ≠ 0 := (r_pos v).ne'
   have hden : 1 + r v ^ 2 ≠ 0 := by positivity
   field_simp [hr, hden]
@@ -67,7 +67,7 @@ theorem X_one (v : ℝ) : X 1 v = r v ^ 2 := by
 theorem Xprime_one (v : ℝ) :
     X' 1 v = 2 * r v ^ 3 / (1 + r v ^ 2) := by
   unfold X'
-  rw [sqrt_eq_one_add_rpow_div]
+  rw [sqrt_eq_one_add_r_sq_div]
   have hr : r v ≠ 0 := (r_pos v).ne'
   have hden : 1 + r v ^ 2 ≠ 0 := by positivity
   field_simp [hr, hden]
