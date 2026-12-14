@@ -78,7 +78,6 @@ theorem chain_sum_shift (j : ℕ) (Y : ℕ → ℝ) :
         (-((j + 2 * 0 : ℕ) : ℝ) * chainCoeff j 0) * Y 0 :=
     Finset.sum_range_succ' (fun k => (-((j + 2 * k : ℕ) : ℝ) * chainCoeff j k) * Y k)
       (j + 1)
-  simp only [Nat.mul_zero, Nat.add_zero] at hshift
   have hR : ∑ k ∈ Finset.range (j + 1 + 1), chainCoeff (j + 1) k * Y k =
       ∑ k ∈ Finset.range (j + 1), chainCoeff (j + 1) (k + 1) * Y (k + 1) +
         chainCoeff (j + 1) 0 * Y 0 :=
@@ -92,6 +91,7 @@ theorem chain_sum_shift (j : ℕ) (Y : ℕ → ℝ) :
     rw [chainCoeff_succ_succ]
     ring
   rw [hsplit, hext, hshift, hR, hR2, chainCoeff_succ_zero]
+  push_cast
   ring
 
 /-- The `(ρ⁻¹)^n` derivative, in a form without `n - 1`. -/
@@ -131,6 +131,7 @@ theorem hasDerivAt_chainX (F : ℝ → ℝ)
   have hprod := (hp.const_mul (α ^ k)).mul hcomp
   refine hprod.congr_deriv ?_
   unfold chainX
+  simp only [Function.comp_apply]
   push_cast
   ring
 
@@ -152,12 +153,18 @@ theorem iteratedDeriv_comp_inv_sq (F : ℝ → ℝ)
         filter_upwards [Ioi_mem_nhds hρ] with x hx
         exact ih x hx
       rw [hev.deriv_eq]
-      have hs := HasDerivAt.sum (u := Finset.range (j + 1)) (x := ρ)
-        (A := fun k x => chainCoeff j k * chainX F α j k x)
-        (A' := fun k => chainCoeff j k *
-          (-((j + 2 * k : ℕ) : ℝ) * chainX F α (j + 1) k ρ -
-            2 * chainX F α (j + 1) (k + 1) ρ))
-        (fun k _ => (hasDerivAt_chainX F hF α j k ρ hρ.ne').const_mul (chainCoeff j k))
+      have hs : HasDerivAt
+          (fun x => ∑ k ∈ Finset.range (j + 1), chainCoeff j k * chainX F α j k x)
+          (∑ k ∈ Finset.range (j + 1), chainCoeff j k *
+            (-((j + 2 * k : ℕ) : ℝ) * chainX F α (j + 1) k ρ -
+              2 * chainX F α (j + 1) (k + 1) ρ)) ρ := by
+        have h := HasDerivAt.sum (u := Finset.range (j + 1)) (x := ρ)
+          (A := fun k x => chainCoeff j k * chainX F α j k x)
+          (A' := fun k => chainCoeff j k *
+            (-((j + 2 * k : ℕ) : ℝ) * chainX F α (j + 1) k ρ -
+              2 * chainX F α (j + 1) (k + 1) ρ))
+          (fun k _ => (hasDerivAt_chainX F hF α j k ρ hρ.ne').const_mul (chainCoeff j k))
+        rwa [Finset.sum_fn] at h
       rw [hs.deriv]
       exact chain_sum_shift j (fun k => chainX F α (j + 1) k ρ)
 
