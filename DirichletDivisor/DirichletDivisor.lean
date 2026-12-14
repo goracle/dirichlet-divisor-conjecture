@@ -450,3 +450,5 @@ import DirichletDivisor.EndpointAlgebra.Lattice
 import DirichletDivisor.EndpointAlgebra.Cotangent
 import DirichletDivisor.EndpointAlgebra.Summability
 import DirichletDivisor.EndpointAlgebra.Bridge
+import DirichletDivisor.BandPartAvgP
+import DirichletDivisor.BandColumnP
