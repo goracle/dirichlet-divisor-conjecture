@@ -76,7 +76,10 @@ theorem fastErrBand_coarse_le
     have hpow2 : q ^ k ≤ q ^ d := pow_le_pow_right₀ hq1 hkle
     have hpow : x ^ k ≤ q ^ d := hpow1.trans hpow2
     have hfac : (1 : ℝ) ≤ (k.factorial : ℝ) := by
-      exact_mod_cast (Nat.factorial_pos k)
+      have hfacNat : 1 ≤ k.factorial := by
+        have hpos := Nat.factorial_pos k
+        omega
+      exact_mod_cast hfacNat
     have hfac0 : (0 : ℝ) < (k.factorial : ℝ) := by
       exact_mod_cast (Nat.factorial_pos k)
     have hcoef : x ^ k / (k.factorial : ℝ) ≤ q ^ d := by
