@@ -237,10 +237,13 @@ theorem fastErrBand_exp_le
           (fastGrowthConstant * (8 * T) ^ k * N ^ (-A)) :=
         mul_le_mul_of_nonneg_left hconst hcoef0
       _ = fastGrowthConstant * N ^ (-A) *
-          (z ^ k / (k.factorial : ℝ)) := by
-        dsimp [z]
-        rw [mul_pow]
-        ring_nf
+          (((2 * Real.pi * ((r : ℝ) * h)) ^ k * (8 * T) ^ k) /
+            (k.factorial : ℝ)) := by
+        ring
+      _ = fastGrowthConstant * N ^ (-A) *
+          (((2 * Real.pi * ((r : ℝ) * h) * (8 * T)) ^ k) /
+            (k.factorial : ℝ)) := by
+        rw [← mul_pow]
   unfold fastErrBand
   calc
     ∑ k ∈ Finset.range d,
