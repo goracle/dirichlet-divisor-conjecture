@@ -165,13 +165,6 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
           have hD : 1 + rho ^ 2 ≠ 0 := by positivity
           rw [show 2 * (m + 1) = 2 * m + 2 by omega]
           rw [show 2 * m + 2 = (2 * m + 1) + 1 by omega, pow_succ]
-          have hpow :
-              (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
-                (1 + rho ^ 2) ^ (2 * m) := by
-            calc
-              (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
-                  (1 + rho ^ 2) ^ ((2 * m - 1) + 1) := by rw [pow_succ]
-              _ = (1 + rho ^ 2) ^ (2 * m) := by congr 1; omega
           have hterm :
               rho * (rhoDerivNumerator m (j + 1)).eval rho *
                   (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
@@ -181,18 +174,28 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
                   (1 + rho ^ 2) ^ (2 * m - 1) * 4 =
               rho * (rhoDerivNumerator m (j + 1)).eval rho *
                 (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
-            calc
-              _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                    (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
-                    ((1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2)) * 4 := by ring
-              _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                    (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
-                    (1 + rho ^ 2) ^ (2 * m) * 4 := by rw [hpow]
-              _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                    (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
-                    rw [← pow_add]
-                    congr 1
-                    omega
+            by_cases hm : m = 0
+            · subst m
+              simp
+            · have hpow :
+                  (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
+                    (1 + rho ^ 2) ^ (2 * m) := by
+                calc
+                  (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
+                      (1 + rho ^ 2) ^ ((2 * m - 1) + 1) := by rw [pow_succ]
+                  _ = (1 + rho ^ 2) ^ (2 * m) := by congr 1; omega
+              calc
+                _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
+                      (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+                      ((1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2)) * 4 := by ring
+                _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
+                      (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+                      (1 + rho ^ 2) ^ (2 * m) * 4 := by rw [hpow]
+                _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
+                      (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
+                      rw [← pow_add]
+                      congr 1
+                      omega
           field_simp [hD]
           linear_combination -hterm
 
