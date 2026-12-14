@@ -974,8 +974,6 @@ theorem smoothSBoxFastPowerBudget_compact_le
         (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
           (1 / (Mc : ℝ)))) ≤ q :=
     hTailReduce.trans hdivMc
-  have hG0 : 0 ≤ G := by dsimp [G]; positivity
-  have hNneg : 0 ≤ N ^ (-B) := Real.rpow_nonneg hN.le _
   have hband :
       (J : ℝ) * (Y : ℝ) *
           ((Y : ℝ) * (2 * N ^ (-B) + G)) +
@@ -1024,5 +1022,43 @@ theorem smoothSBoxFastPowerBudget_compact_le
         dsimp [q, G]
         ring
 
+
+
+/-- Compact power-sized smoothed approximation with the Fourier truncation
+tail and high-frequency overhang absorbed into the same Y-squared budget. -/
+theorem smoothS_box_fast_approx_compact
+    {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
+    (N : ℝ) (hN : (r : ℝ) * h ≤ N)
+    (Y X : ℕ) (hX : N + (r : ℝ) * h ≤ (X : ℝ))
+    (S A B H Tmax X0 κ : ℝ) (J m Hmax Mc : ℕ)
+    (hH1 : 1 ≤ H) (hHT : H * 2 ^ J ≤ Tmax)
+    (hm1 : 1 ≤ m) (hmH : (m : ℝ) ≤ H)
+    (hmHm : m ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
+    (hJ : (Hmax : ℝ) ≤ H * 2 ^ J)
+    (hM : 4 * Tmax ≤ (Mc : ℝ))
+    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
+    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
+    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h)
+    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ))
+    (hpowScale : 8 * (r : ℝ) * X0 ≤ κ * Real.log N) :
+    |smoothS (boxSpline h r) N Y X -
+        (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)|
+      ≤ 1 / (2 * Real.pi ^ 2) *
+          ((Y : ℝ) ^ 2 *
+            ((3 * (J : ℝ) + 2) * N ^ (-B) +
+              (J : ℝ) * fastGrowthConstant * N ^ (κ - A))) := by
+  have hN0 : 0 < N := lt_of_lt_of_le zero_lt_one hN1
+  have hHmax1 : 1 ≤ Hmax := hm1.trans hmHm
+  have hPower :=
+    smoothS_box_fast_approx_power hh r d hr N hN Y X hX
+      S A B H Tmax X0 κ J m Hmax Mc
+      hH1 hHT hm1 hmH hmHm hHmaxMc hJ hM
+      hN1 hA hB hTl hS0 hSd hX0 hXr hscale hdX hpowScale
+  have hBudget :=
+    smoothSBoxFastPowerBudget_compact_le h hh N A B κ X0 r J Hmax Mc Y
+      hN0 hX0 hXr hHmax1 hHmaxMc hscale
+  exact hPower.trans hBudget
 end ThreeTen
 end DirichletDivisor
