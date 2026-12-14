@@ -29,6 +29,17 @@ theorem fastConstPSum_nonneg (S T : ℝ) (d : ℕ) (hT : 0 ≤ T) :
   intro k hk
   exact fastConstP_nonneg S ((k : ℝ) - 2) T hT
 
+/-- The aggregate Taylor-evaluation constant is monotone in the band endpoint. -/
+theorem fastConstPSum_mono (S T T' : ℝ) (d : ℕ)
+    (hT : 0 ≤ T) (hTT' : T ≤ T') :
+    fastConstPSum S T d ≤ fastConstPSum S T' d := by
+  unfold fastConstPSum
+  apply Finset.sum_le_sum
+  intro k hk
+  exact fastConstP_mono S ((k : ℝ) - 2) T T'
+    (by have hk0 : 0 ≤ (k : ℝ) := Nat.cast_nonneg k; linarith)
+    hT hTT'
+
 theorem fastConstP_le_PSum (S T : ℝ) (d k : ℕ) (hT : 0 ≤ T) (hk : k < d) :
     fastConstP S ((k : ℝ) - 2) T ≤ fastConstPSum S T d := by
   unfold fastConstPSum
