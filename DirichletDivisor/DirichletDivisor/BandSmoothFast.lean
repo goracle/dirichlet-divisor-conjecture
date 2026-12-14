@@ -199,6 +199,66 @@ theorem fastConstP_local_growth_le (T : ℝ) (k : ℕ) (hT : 1 ≤ T) :
       unfold fastGrowthConstant
       ring
 
+/-- The factorial-weighted Taylor error is exponentially bounded with a
+constant independent of the global cutoff S.  The local monomial cap is what
+makes the exponent proportional to h r T rather than S. -/
+theorem fastErrBand_exp_le
+    (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T N : ℝ)
+    (hT : 1 ≤ T) (hN : 0 < N) :
+    fastErrBand h r d S A T N
+      ≤ fastGrowthConstant * N ^ (-A) *
+          Real.exp (16 * Real.pi * ((r : ℝ) * h) * T) := by
+  classical
+  let z : ℝ := (2 * Real.pi * ((r : ℝ) * h)) * (8 * T)
+  have hrad : 0 ≤ 2 * Real.pi * ((r : ℝ) * h) := by positivity
+  have hT0 : 0 ≤ 8 * T := by positivity
+  have hz0 : 0 ≤ z := by dsimp [z]; positivity
+  have hz : z = 16 * Real.pi * ((r : ℝ) * h) * T := by
+    dsimp [z]
+    ring
+  have hNA : 0 ≤ N ^ (-A) := Real.rpow_nonneg hN.le _
+  have hK0 : 0 ≤ fastGrowthConstant := fastGrowthConstant_nonneg
+  have hterm : ∀ k ∈ Finset.range d,
+      (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ) *
+          (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
+        ≤ fastGrowthConstant * N ^ (-A) *
+            (z ^ k / (k.factorial : ℝ)) := by
+    intro k hk
+    have hfast := fastConstP_local_growth_le T k hT
+    have hconst :
+        fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A)
+          ≤ fastGrowthConstant * (8 * T) ^ k * N ^ (-A) :=
+      mul_le_mul_of_nonneg_right hfast hNA
+    have hcoef0 :
+        0 ≤ (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ) := by
+      positivity
+    calc
+      _ ≤ (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ) *
+          (fastGrowthConstant * (8 * T) ^ k * N ^ (-A)) :=
+        mul_le_mul_of_nonneg_left hconst hcoef0
+      _ = fastGrowthConstant * N ^ (-A) *
+          (z ^ k / (k.factorial : ℝ)) := by
+        dsimp [z]
+        rw [mul_pow]
+        ring
+  unfold fastErrBand
+  calc
+    ∑ k ∈ Finset.range d,
+        (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ) *
+          (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
+      ≤ ∑ k ∈ Finset.range d,
+          fastGrowthConstant * N ^ (-A) *
+            (z ^ k / (k.factorial : ℝ)) :=
+        Finset.sum_le_sum hterm
+    _ = fastGrowthConstant * N ^ (-A) *
+        ∑ k ∈ Finset.range d, z ^ k / (k.factorial : ℝ) := by
+      rw [← Finset.mul_sum]
+    _ ≤ fastGrowthConstant * N ^ (-A) * Real.exp z :=
+      mul_le_mul_of_nonneg_left (Real.sum_le_exp_of_nonneg hz0 d)
+        (mul_nonneg hK0 hNA)
+    _ = fastGrowthConstant * N ^ (-A) *
+        Real.exp (16 * Real.pi * ((r : ℝ) * h) * T) := by rw [hz]
+
 theorem fastConstP_le_PSum (S T : ℝ) (d k : ℕ) (hT : 0 ≤ T) (hk : k < d) :
     fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T ≤ fastConstPSum S T d := by
   unfold fastConstPSum
