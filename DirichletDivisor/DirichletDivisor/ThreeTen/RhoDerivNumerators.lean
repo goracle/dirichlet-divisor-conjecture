@@ -97,34 +97,25 @@ theorem deriv_eval_div_one_add_sq_pow
     fun_prop
   have hne : (1 + rho ^ 2) ^ (2 * m) ≠ 0 :=
     pow_ne_zero _ (by positivity)
-  rw [deriv_div hP hden hne]
-  simp [Polynomial.deriv]
+  have hA : 1 + rho ^ 2 ≠ 0 := by positivity
+  have h1 : HasDerivAt (fun x : ℝ => 1 + x ^ 2) (2 * rho) rho := by
+    simpa using ((hasDerivAt_pow 2 rho).const_add 1)
+  have hd : deriv (fun x : ℝ => (1 + x ^ 2) ^ (2 * m)) rho =
+      ((2 * m : ℕ) : ℝ) * (1 + rho ^ 2) ^ (2 * m - 1) * (2 * rho) :=
+    (h1.pow (2 * m)).deriv
+  push_cast at hd
+  rw [deriv_div hP hden hne, hd]
+  simp only [Polynomial.deriv]
   by_cases hm : m = 0
-  · subst m
-    simp [Polynomial.deriv]
-    have hA : 1 + rho ^ 2 ≠ 0 := by positivity
-    field_simp [hA]
-  · have hn : 0 < m * 2 := by omega
-    have hA : 1 + rho ^ 2 ≠ 0 := by positivity
-    have hleft :
-        (1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2 + 1) =
-          ((1 + rho ^ 2) ^ (m * 2)) ^ 2 * (1 + rho ^ 2) := by
-      rw [pow_succ, pow_two]
-      ring
-    have hright :
-        (1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2) ^ (m * 2 + 1) =
-          ((1 + rho ^ 2) ^ (m * 2)) ^ 2 := by
-      calc
-        _ = (1 + rho ^ 2) ^ ((m * 2 - 1) + (m * 2 + 1)) := by
-          rw [← pow_add]
-        _ = (1 + rho ^ 2) ^ (m * 2 + m * 2) := by congr 1 <;> omega
-        _ = (1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2) := by
-          rw [pow_add]
-        _ = ((1 + rho ^ 2) ^ (m * 2)) ^ 2 := by rw [pow_two]
-    simp only [show 2 * m = m * 2 by omega]
-    field_simp [hne]
-    rw [hleft, hright]
-    <;> ring
+  · subst hm
+    simp <;> field_simp
+  · obtain ⟨k, hk⟩ : ∃ k, 2 * m = k + 1 := ⟨2 * m - 1, by omega⟩
+    have hkR : (2 : ℝ) * m = k + 1 := by exact_mod_cast hk
+    have h4 : (4 : ℝ) * m = 2 * (k + 1) := by linarith
+    simp only [hk, Nat.add_sub_cancel, hkR, h4]
+    rw [div_eq_div_iff (pow_ne_zero _ (pow_ne_zero _ hA)) (pow_ne_zero _ hA)]
+    generalize (1 + rho ^ 2) = a
+    ring
 
 /-- The polynomial numerator recurrence represents the analytic
 derivative coefficients exactly. -/
