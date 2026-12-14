@@ -94,9 +94,9 @@ noncomputable def evalBand (h : ℝ) (r d : ℕ) (B A T N : ℝ) (a : ℕ) : ℝ
   then tayFast h r d T N A a else 0
 
 /-- Taylor-weighted fast error with the smallest admissible exponent cap
-for each monomial.  The legacy parameter S is retained in the API; the
-hypothesis d ≤ S in band_eval_error guarantees the local caps are admissible,
-while the actual constants only depend on the monomial index. -/
+for each monomial.  The legacy parameter S is retained only for API
+compatibility; the local cap max(0,k-1) makes the required exponent bound
+hold term-by-term. -/
 noncomputable def fastErrBand (h : ℝ) (r d : ℕ) (_S A T N : ℝ) : ℝ :=
   ∑ k ∈ Finset.range d,
     (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ)
