@@ -262,6 +262,44 @@ theorem fastErrBand_exp_le
     _ = fastGrowthConstant * N ^ (-A) *
         Real.exp (16 * Real.pi * ((r : ℝ) * h) * T) := by rw [hz]
 
+/-- Logarithmic control of the exponential envelope.  If the total smoothing
+scale satisfies `16 π r h T ≤ κ log N`, the factorial-weighted
+Taylor error is bounded by `fastGrowthConstant * N^(κ-A)`.
+In particular, the loss is controlled by the scale ratio, not by `S`
+or the Taylor degree `d`. -/
+theorem fastErrBand_log_le
+    (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T N κ : ℝ)
+    (hT : 1 ≤ T) (hN : 0 < N)
+    (hscale : 16 * Real.pi * ((r : ℝ) * h) * T ≤ κ * Real.log N) :
+    fastErrBand h r d S A T N
+      ≤ fastGrowthConstant * N ^ (κ - A) := by
+  have hexp := fastErrBand_exp_le h hh r d S A T N hT hN
+  have hExpBase :
+      Real.exp (16 * Real.pi * ((r : ℝ) * h) * T) ≤ N ^ κ := by
+    calc
+      Real.exp (16 * Real.pi * ((r : ℝ) * h) * T)
+          ≤ Real.exp (κ * Real.log N) :=
+        Real.exp_le_exp.mpr hscale
+      _ = N ^ κ := by
+        rw [← Real.rpow_def_of_pos hN]
+        congr 1
+        ring
+  have hcoef : 0 ≤ fastGrowthConstant * N ^ (-A) :=
+    mul_nonneg fastGrowthConstant_nonneg (Real.rpow_nonneg hN.le _)
+  calc
+    fastErrBand h r d S A T N
+        ≤ fastGrowthConstant * N ^ (-A) *
+            Real.exp (16 * Real.pi * ((r : ℝ) * h) * T) := hexp
+    _ ≤ fastGrowthConstant * N ^ (-A) * N ^ κ :=
+      mul_le_mul_of_nonneg_left hExpBase hcoef
+    _ = fastGrowthConstant * (N ^ (-A) * N ^ κ) := by ring
+    _ = fastGrowthConstant * N ^ (-A + κ) := by
+      rw [← Real.rpow_add hN]
+    _ = fastGrowthConstant * N ^ (κ - A) := by
+      congr 1
+      congr 1
+      ring
+
 theorem fastConstP_le_PSum (_S T : ℝ) (d k : ℕ) (hT : 0 ≤ T) (hk : k < d) :
     fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T ≤ fastConstPSum _S T d := by
   unfold fastConstPSum
