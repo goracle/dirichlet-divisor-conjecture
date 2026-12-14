@@ -756,7 +756,6 @@ theorem smoothSBoxFastPowerBudget_eq
   rfl
 
 
-set_option maxHeartbeats 2000000 in 
 /-- Power-sized approximation of the smoothed partial mean.  Its named
 right-hand-side budget is exactly the explicit Fourier-tail plus band-error
 expression in the budget specification theorem. -/
