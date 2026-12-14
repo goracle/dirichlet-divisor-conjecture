@@ -104,35 +104,26 @@ theorem deriv_eval_div_one_add_sq_pow
     simp [Polynomial.deriv]
     have hA : 1 + rho ^ 2 ≠ 0 := by positivity
     field_simp [hA]
-  · have hpow :
-        (1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2) =
-          (1 + rho ^ 2) ^ (m * 2) := by
-      rw [← pow_succ]
-      congr 1
-      omega
-    have hpower :
-        (1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2) =
-          (1 + rho ^ 2) ^ (m * 4) := by
-      rw [← pow_add]
-      congr 1
-      omega
-    have hterm :
-        rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
-            (1 + rho ^ 2) ^ (m * 2 - 1) * 4 +
-          rho ^ 3 * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
-            (1 + rho ^ 2) ^ (m * 2 - 1) * 4 =
-          rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
+  · have hn : 0 < 2 * m := by omega
+    have hA : 1 + rho ^ 2 ≠ 0 := by positivity
+    have hleft :
+        (1 + rho ^ 2) ^ (2 * m) * (1 + rho ^ 2) ^ (2 * m + 1) =
+          ((1 + rho ^ 2) ^ (2 * m)) ^ 2 * (1 + rho ^ 2) := by
+      rw [pow_succ, pow_two]
+      ring
+    have hright :
+        (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) ^ (2 * m + 1) =
+          ((1 + rho ^ 2) ^ (2 * m)) ^ 2 := by
       calc
-        _ = rho * P.eval rho * (m : ℝ) *
-              ((1 + rho ^ 2) ^ (m * 2) *
-                ((1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2))) * 4 := by ring
-        _ = rho * P.eval rho * (m : ℝ) *
-              ((1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2)) * 4 := by rw [hpow]
-        _ = rho * P.eval rho * (m : ℝ) *
-              (1 + rho ^ 2) ^ (m * 4) * 4 := by rw [hpower]
-    simp only [show 2 * m = m * 2 by omega]
+        _ = (1 + rho ^ 2) ^ ((2 * m - 1) + (2 * m + 1)) := by
+          rw [← pow_add]
+        _ = (1 + rho ^ 2) ^ (2 * m + 2 * m) := by congr 1 <;> omega
+        _ = (1 + rho ^ 2) ^ (2 * m) * (1 + rho ^ 2) ^ (2 * m) := by
+          rw [pow_add]
+        _ = ((1 + rho ^ 2) ^ (2 * m)) ^ 2 := by rw [pow_two]
     field_simp [hne]
-    linear_combination hterm
+    rw [hleft, hright]
+    <;> ring
 
 /-- The polynomial numerator recurrence represents the analytic
 derivative coefficients exactly. -/
@@ -173,42 +164,8 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
           rw [show 2 * (m + 1) = 2 * m + 2 by omega]
           rw [show 2 * m + 2 = (2 * m + 1) + 1 by omega, pow_succ]
           simp only [show 2 * m = m * 2 by omega]
-          have hterm :
-              rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                  (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
-                  (1 + rho ^ 2) ^ (m * 2 - 1) * 4 +
-                rho ^ 3 * (rhoDerivNumerator m (j + 1)).eval rho *
-                  (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
-                  (1 + rho ^ 2) ^ (m * 2 - 1) * 4 =
-              rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
-            by_cases hm : m = 0
-            · subst m
-              simp
-            · have hpow :
-                  (1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2) =
-                    (1 + rho ^ 2) ^ (m * 2) := by
-                rw [← pow_succ]
-                congr 1
-                omega
-              have hpower :
-                  (1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2) =
-                    (1 + rho ^ 2) ^ (m * 4) := by
-                rw [← pow_add]
-                congr 1
-                omega
-              calc
-                _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                      (m : ℝ) *
-                      ((1 + rho ^ 2) ^ (m * 2) *
-                        ((1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2))) * 4 := by ring
-                _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                      (m : ℝ) *
-                      ((1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2)) * 4 := by rw [hpow]
-                _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                      (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by rw [hpower]
           field_simp [hD]
-          linear_combination hterm
+          <;> ring_nf
 
 
 end ThreeTen
