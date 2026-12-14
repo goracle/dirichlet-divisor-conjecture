@@ -123,6 +123,27 @@ theorem fastErrBand_coarse_le
 
 /-- The smoothed column-frequency sum is bounded by the coefficient mass.
 The box-spline Fourier multiplier has absolute value at most one. -/
+/-- Use a convenient larger endpoint in the coarse Taylor envelope. -/
+theorem fastErrBand_coarse_le_of_upper
+    (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T T' N : ℝ)
+    (hT : 0 ≤ T) (hTT' : T ≤ T') (hN : 0 < N) :
+    fastErrBand h r d S A T N
+      ≤ (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
+          (fastConstPSum S T' d * N ^ (-A)) := by
+  have hcoarse := fastErrBand_coarse_le h hh r d S A T N hT hN
+  have hsum := fastConstPSum_mono S T T' d hT hTT'
+  have hNA : 0 ≤ N ^ (-A) := Real.rpow_nonneg hN.le _
+  have hpref : 0 ≤ (d : ℝ) * max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d := by
+    positivity
+  have hscaled :
+      (d : ℝ) * max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d *
+          (fastConstPSum S T d * N ^ (-A))
+        ≤ (d : ℝ) * max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d *
+          (fastConstPSum S T' d * N ^ (-A)) := by
+    apply mul_le_mul_of_nonneg_left _ hpref
+    exact mul_le_mul_of_nonneg_right hsum hNA
+  exact hcoarse.trans hscaled
+
 theorem hiFSmooth_abs_le (c : ℕ → ℝ) (C : ℝ)
     (Y : ℕ) (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) (hC : 0 ≤ C)
     (h : ℝ) (hh : 0 < h) (r : ℕ) (N : ℝ) (n : ℕ) :
