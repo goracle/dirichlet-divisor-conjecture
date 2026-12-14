@@ -34,7 +34,7 @@ theorem fastConstP_le_PSum (S T : ℝ) (d k : ℕ) (hT : 0 ≤ T) (hk : k < d) :
   unfold fastConstPSum
   exact Finset.single_le_sum
     (s := Finset.range d)
-    (f := fun i => fastConstP S ((i : ℝ) - 2) T)
+    (f := fun i : ℕ => fastConstP S ((i : ℝ) - 2) T)
     (a := k)
     (fun i hi => fastConstP_nonneg S ((i : ℝ) - 2) T hT)
     (Finset.mem_range.mpr hk)
@@ -138,7 +138,8 @@ theorem hiFSmooth_abs_le (c : ℕ → ℝ) (C : ℝ)
       |c a| *
           (|cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ)))| ^ r *
             |Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))|)
-        ≤ C * 1 := mul_le_mul (hc a ha) hmul (abs_nonneg _) hC
+        ≤ C * 1 :=
+          mul_le_mul (hc a ha) hmul (by positivity) hC
       _ = C := by ring
   calc
     ∑ a ∈ Icc 1 Y,
@@ -291,7 +292,7 @@ theorem oscTrunc_smooth_fast_error
         -(1 / (2 * Real.pi ^ 2)) * (F - (mid + evals)) := by
     dsimp [oscTruncSmoothFast, F, mid, evals]
     rw [oscTrunc_smooth_regroup]
-    ring
+    ring_nf
   have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
   rw [hosc, abs_mul, abs_neg, abs_of_nonneg hk]
   exact mul_le_mul_of_nonneg_left hcombined hk
@@ -390,38 +391,28 @@ theorem smoothS_box_fast_approx_coarse
       hHmaxMc hJ hM hN1 hA hB hTl hS0 hSd hX0 hXr hdX
   have hcoarse :=
     fastErrBand_coarse_le h hh r d S A Tmax N hTmax hN0
-  have hinner :
-      (Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)
-        ≤ (Y : ℝ) *
-          (2 * N ^ (-B) +
-            (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
-              (fastConstPSum S Tmax d * N ^ (-A))) := by
+  let bandInner : ℝ :=
+    (Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)
+  let bandInnerCoarse : ℝ :=
+    (Y : ℝ) *
+      (2 * N ^ (-B) +
+        (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
+          (fastConstPSum S Tmax d * N ^ (-A)))
+  have hinner : bandInner ≤ bandInnerCoarse := by
+    dsimp [bandInner, bandInnerCoarse]
     apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg Y)
     linarith [hcoarse]
   have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) :=
     mul_nonneg (Nat.cast_nonneg J) (Nat.cast_nonneg Y)
-  have hband :
-      (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N))
-        ≤
-      (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) *
-            (2 * N ^ (-B) +
-              (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
-                (fastConstPSum S Tmax d * N ^ (-A))) := by
+  let bandTotal : ℝ := (J : ℝ) * (Y : ℝ) * bandInner
+  let bandTotalCoarse : ℝ := (J : ℝ) * (Y : ℝ) * bandInnerCoarse
+  have hband : bandTotal ≤ bandTotalCoarse := by
+    dsimp [bandTotal, bandTotalCoarse]
     exact mul_le_mul_of_nonneg_left hinner hJY
-  have htotal :
-      (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
-        (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))
-      ≤
-      (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) *
-            (2 * N ^ (-B) +
-              (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
-                (fastConstPSum S Tmax d * N ^ (-A))) +
-        (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by
-    linarith [hband]
+  let overhangError : ℝ :=
+    (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))
+  have htotal : bandTotal + overhangError ≤ bandTotalCoarse + overhangError := by
+    exact add_le_add_right hband overhangError
   have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
   have hscaled := mul_le_mul_of_nonneg_left htotal hk
   unfold oscTruncSmoothFast at hfast ⊢
@@ -430,24 +421,14 @@ theorem smoothS_box_fast_approx_coarse
           ∑ a ∈ Ioc 0 Y,
             (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
               (1 / (Mc : ℝ))) +
-        (1 / (2 * Real.pi ^ 2)) *
-          ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
-            (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)))
+        (1 / (2 * Real.pi ^ 2)) * (bandTotal + overhangError)
       ≤
       (1 / (2 * Real.pi ^ 2)) *
           ∑ a ∈ Ioc 0 Y,
             (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
               (1 / (Mc : ℝ))) +
-        (1 / (2 * Real.pi ^ 2)) *
-          ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) *
-                (2 * N ^ (-B) +
-                  (d : ℝ) *
-                    (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
-                    (fastConstPSum S Tmax d * N ^ (-A)))) +
-            (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
-    exact add_le_add (le_of_eq (by rfl)) hscaled
+        (1 / (2 * Real.pi ^ 2)) * (bandTotalCoarse + overhangError) := by
+    exact add_le_add_left hscaled _
   exact hfast.trans hfinal
 
 end ThreeTen
