@@ -172,9 +172,29 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
               (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
                   (1 + rho ^ 2) ^ ((2 * m - 1) + 1) := by rw [pow_succ]
               _ = (1 + rho ^ 2) ^ (2 * m) := by congr 1; omega
+          have hterm :
+              rho * (rhoDerivNumerator m (j + 1)).eval rho *
+                  (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+                  (1 + rho ^ 2) ^ (2 * m - 1) * 4 +
+                rho ^ 3 * (rhoDerivNumerator m (j + 1)).eval rho *
+                  (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+                  (1 + rho ^ 2) ^ (2 * m - 1) * 4 =
+              rho * (rhoDerivNumerator m (j + 1)).eval rho *
+                (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
+            calc
+              _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
+                    (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+                    ((1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2)) * 4 := by ring
+              _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
+                    (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+                    (1 + rho ^ 2) ^ (2 * m) * 4 := by rw [hpow]
+              _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
+                    (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
+                    rw [← pow_add]
+                    congr 1
+                    omega
           field_simp [hD]
-          rw [hpow]
-          <;> ring
+          linear_combination -hterm
 
 
 end ThreeTen
