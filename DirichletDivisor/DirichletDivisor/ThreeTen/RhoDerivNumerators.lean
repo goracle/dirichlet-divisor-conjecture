@@ -102,17 +102,30 @@ theorem deriv_eval_div_one_add_sq_pow
   by_cases hm : m = 0
   · subst m
     simp [Polynomial.deriv]
-  · have hmpos : 0 < 2 * m := by omega
-    have hpow :
+  · have hpow :
         (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
           (1 + rho ^ 2) ^ (2 * m) := by
       calc
         (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
             (1 + rho ^ 2) ^ ((2 * m - 1) + 1) := by rw [pow_succ]
         _ = (1 + rho ^ 2) ^ (2 * m) := by congr 1; omega
+    have hterm :
+        rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+            (1 + rho ^ 2) ^ (2 * m - 1) * 4 +
+          rho ^ 3 * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+            (1 + rho ^ 2) ^ (2 * m - 1) * 4 =
+          rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
+      calc
+        _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+              ((1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2)) * 4 := by ring
+        _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
+              (1 + rho ^ 2) ^ (2 * m) * 4 := by rw [hpow]
+        _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
+              rw [← pow_add]
+              congr 1
+              omega
     field_simp [hne]
-    rw [hpow]
-    <;> ring
+    linear_combination -hterm
 
 /-- The polynomial numerator recurrence represents the analytic
 derivative coefficients exactly. -/
