@@ -45,7 +45,7 @@ theorem rhoDerivCoeff_pos_zero (m : ℕ) (rho : ℝ) :
   rfl
 
 /-- Coefficients above the diagonal vanish. -/
-theorem rhoDerivCoeff_eq_zero_of_lt {m j : ℕ} (h : m < j) :
+theorem rhoDerivCoeff_eq_zero_of_lt (m j : ℕ) (h : m < j) :
     rhoDerivCoeff m j = 0 := by
   induction m generalizing j with
   | zero =>
