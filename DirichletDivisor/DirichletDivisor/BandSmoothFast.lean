@@ -801,7 +801,7 @@ theorem smoothS_box_fast_approx_power
           fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
         ≤ 2 * N ^ (-B) +
           fastGrowthConstant * N ^ (κ - A) :=
-    add_le_add_left hfast (2 * N ^ (-B))
+    add_le_add_right hfast (2 * N ^ (-B))
   have hY :
       (Y : ℝ) *
           (2 * N ^ (-B) +
@@ -837,13 +837,14 @@ theorem smoothS_box_fast_approx_power
     div_nonneg zero_le_one (mul_nonneg (by norm_num) (sq_nonneg _))
   have hscaled := mul_le_mul_of_nonneg_left hbudget hk
   have hfinal :=
-    hOld.trans (add_le_add_left hscaled
+    hOld.trans (add_le_add_right hscaled
       (1 / (2 * Real.pi ^ 2) *
         ∑ a ∈ Ioc 0 Y,
           (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
             (1 / (Mc : ℝ)))))
   rw [smoothSBoxFastPowerBudget_eq]
-  exact hfinal
+  exact hfinal 
+
 
 end ThreeTen
 end DirichletDivisor
