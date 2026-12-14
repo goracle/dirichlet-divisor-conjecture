@@ -36,8 +36,12 @@ theorem weighted_band_smooth_eval_error
       ≤ (J : ℝ) * (Y : ℝ) *
           (C * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) := by
   have hN0 : 0 < N := by linarith
+  have hH0 : 0 ≤ H := by linarith
+  have hpowJ0 : 0 ≤ (2 : ℝ) ^ J := by positivity
+  have hTmax0 : 0 ≤ Tmax :=
+    (mul_nonneg hH0 hpowJ0).trans hHT
   have hE0 : 0 ≤ fastErrBand h r d S A Tmax N :=
-    fastErrBand_nonneg h hh r d S A Tmax N (by linarith) hN0
+    fastErrBand_nonneg h hh r d S A Tmax N hTmax0 hN0
   have hterm : ∀ j ∈ Finset.range J, ∀ a ∈ Icc 1 Y,
       |c a * (smBand h r (H * 2 ^ j) N m M a
         - evalBand h r d B A (H * 2 ^ j) N a)|
@@ -63,8 +67,7 @@ theorem weighted_band_smooth_eval_error
         _ ≤ (M : ℝ) := hM
     have hTlj : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ Tj :=
       hTl.trans hHTj
-    have ha1 : (1 : ℝ) ≤ (a : ℝ) := by
-      exact_mod_cast (Finset.mem_Icc.1 ha).1
+    have ha1 : (1 : ℕ) ≤ a := (Finset.mem_Icc.1 ha).1
     have hband :
         |smBand h r Tj N m M a - evalBand h r d B A Tj N a|
           ≤ 2 * N ^ (-B) + fastErrBand h r d S A Tj N := by
@@ -72,10 +75,15 @@ theorem weighted_band_smooth_eval_error
         hm1 hmj hMTj hN1 hA hB hTlj hS0 hSd hX0 hXr hdX
     have hmono := fastErrBand_mono h hh r d S A Tj Tmax N
       (by linarith) hTjTmax hN0
+    have hsum :
+        2 * N ^ (-B) + fastErrBand h r d S A Tj N
+          ≤ 2 * N ^ (-B) + fastErrBand h r d S A Tmax N := by
+      simpa [add_comm] using
+        (add_le_add_left hmono (2 * N ^ (-B)))
     have hband' :
         |smBand h r Tj N m M a - evalBand h r d B A Tj N a|
           ≤ 2 * N ^ (-B) + fastErrBand h r d S A Tmax N :=
-      hband.trans (add_le_add_left hmono _)
+      hband.trans hsum
     rw [abs_mul]
     calc |c a| * |smBand h r Tj N m M a - evalBand h r d B A Tj N a|
         ≤ C * |smBand h r Tj N m M a - evalBand h r d B A Tj N a| :=
