@@ -1,8 +1,26 @@
 # Roadmap: the `N^{3/10}` Hoying-sum theorem in Lean (`DirichletDivisor/ThreeTen/`)
 
-Status as of 2026-12-09.  This file is the map for finishing the formalization.  Each open item
+Status as of 2026-12-14.  This file is the map for finishing the formalization.  Each open item
 is a **work package (WP)** with a precise target statement, its inputs, and the files it lives in,
 so that it can be picked up independently (by Claude, GPT, or by hand).
+
+**Build (2026-12-14): green, no `sorry`/`admit` anywhere in `ThreeTen/` or the rest of the
+tree.** Since the 2026-12-09 pass recorded below, two things happened that this file did not
+yet record:
+
+* `ThreeTen/README.md` (2026-12-10) documents a second, evaluator-aware specification,
+  `Arch.lean`, meant to **replace** the `Conditional.lean`/`ThreeTenLedger` path described in
+  §0–§1 below. It decomposes `cMid` into low-forest + balanced-dual evaluator outputs (so
+  `hMid` is no longer a free field on that path) and ties every evaluator's `CostBound` to an
+  explicit `Finset` of calls (`CostPlan.lean`'s `CountedPlan`), via `BlockPlan`, `BalancedPlan`,
+  `CorrectionPlan`, `LowForestPlan`, `SSidePlan`. §0's table and §1's "already in place" list
+  below describe the *older* `Conditional.lean` path only; see `ThreeTen/README.md` for the
+  current architecture table and the six numbered obligations under "What is still assumed"
+  there (I1–I3, evaluator costs). The §4 counterexample (do not tile the lens by the `m ≤ P`
+  forest) still applies on both paths.
+* A new `Reciprocal*.lean` line (11 files, added 2026-12-12, all green, imported into the main
+  `DirichletDivisor.lean`) is a candidate concrete instance of the open `FastBlocks` primitive
+  that `BalancedPlan.lean`/`BlockPlan.lean` currently assume by name. See new §2a.
 
 Convention: "green" = builds; "written" = pushed, not yet built.  Classical, well-established
 inputs not in Mathlib may be assumed (repo convention), e.g. Lenstra–Pomerance factoring.
@@ -176,6 +194,52 @@ Each `≤ 1/N` by the parameter choices (`K ≥ 5`, `J ≥ 2`, `M`, `η`).
 
 ---
 
+## 2a. `FastBlocks` — the reciprocal quadratic block algorithm (new, 2026-12-12)
+
+`BalancedPlan.lean`/`BlockPlan.lean` prove the *call-count* half of the balanced evaluator's
+cost (`≤ 3N^{3/10}(log₂M+1)` at the default degree-6 exponents, general `N^{1/14}M^{4/7}`),
+but the *per-call* primitive `FastBlocks` — "one block of degree-`d` moments costs `N^{o(1)}`"
+— is still a named hypothesis, not a theorem. The 11 new files
+(`ReciprocalMomentTable`, `ReciprocalKeyCount`, `ReciprocalBlockParameters`,
+`ReciprocalEnvelopeParameters`, `ReciprocalEnvelopeApproximation`, `ReciprocalShellApproximation`,
+`ReciprocalTaylorTail`, `ReciprocalBlockErrorLedger`, `ReciprocalDyadicFamily`,
+`ReciprocalDyadicCost`, `ReciprocalFrequencyBands`) are a first concrete attempt to *prove* a
+`FastBlocks` instance rather than assume it, for a **degree-2** (reciprocal-quadratic) block
+algorithm. `ReciprocalEnvelopeApproximation` and `ReciprocalMomentTable` are also imported by
+the (separate, non-`ThreeTen`) `CubicEnvelope.lean`, so this is shared machinery with the
+cube-root track, not `ThreeTen`-only.
+
+What the phase is: for a block `a = B + Kt`, `hN/(B+Kt) = hN/B + c₁t + c₂t² + R(t)`; rounding
+`c₁, c₂` to integers gives a reusable quadratic-phase table per block, with an explicit
+geometric/Taylor remainder.
+
+**Closed by these files, on the balanced shells `H N^{1/4} ≤ X ≤ B` (`H = ⌊N^{1/18}⌋+1`,
+`R_N = N^{1/4}`):**
+* the per-sample and per-block table/Taylor approximation error, aggregated over harmonics
+  `1 ≤ h ≤ H` and an arbitrary admissible family of blocks with distinct columns, down to
+  `≤ 1/N` (`ReciprocalBlockErrorLedger`, with the explicit geometric/Taylor orders fixed in
+  `ReciprocalTaylorTail`: 8th-order geometric truncation + `O(log N)` Taylor order, each
+  contributing `N^{-2}`);
+* an explicit admissible dyadic family of blocks covering columns `[X₀, Y]` with `X₀ = ⌈H R_N⌉`
+  (`ReciprocalDyadicFamily`), and its block/query count, `≤ 6N^{11/36}(log₂ Y+1)` plus
+  `≤ 3N^{11/36}` uncovered columns below `X₀` (`ReciprocalDyadicCost`) — i.e. an **11/36**
+  exponent budget for this particular degree-2 scheme, not yet `3/10` or the `1/14, 4/7`
+  generic degree-6 numbers in `BalancedExponents`.
+
+**Still open (named explicitly in the files' own doc comments):**
+* the cost of *evaluating* the `D+1` moments of each block — `ReciprocalDyadicCost`'s own
+  header says this "is not counted here; it remains a separate obligation." Until it is, this
+  line does not yet give a `FastBlocks` instance, only its accuracy and query-count halves.
+* `ReciprocalFrequencyBands` is bookkeeping only (dyadic splitting of `n ∈ (H, M]`, band-width
+  sum `≤ 2Y/H`); "the analytic per-band Poisson/Gevrey identity is *not* proved" there.
+* None of the 11 files is wired into `BlockPlan.blockIndex`/`BalancedPlan.planCostReal` yet —
+  there is no `Arch.BalancedEvaluator` instance built from this reciprocal scheme. Doing so
+  (and reconciling the `11/36` exponent here against the `9/28`/`3/10` targets in
+  `BalancedExponents.lean`) is the natural next step before claiming this discharges
+  `FastBlocks` for the balanced evaluator.
+
+---
+
 ## 3. `hCorr` (WP-C, easy–medium)
 
 `CorrQuadrature.hCorr_of_quadrature` reduces it to: an evaluator `Ehat n m` with
@@ -232,6 +296,11 @@ scope — keep them as fields, but cross-reference each to the lemma that justif
    hypotheses — this produces `hS` conditional only on WP-B4's numeric bounds.
 5. WP-B4 (window majorant sizes) — the analytic heart.
 6. WP-C exact closed form (optional), §4 lens statement in notes, then Lean.
+7. On the `Arch.lean` evaluator path specifically: close the per-block moment-evaluation cost
+   in §2a to turn the reciprocal scheme into an actual `FastBlocks` instance, then wire it into
+   `BlockPlan.blockIndex`/`BalancedPlan.planCostReal`; separately, work the six numbered
+   obligations (I1–I3, evaluator costs) listed under "What is still assumed" in
+   `ThreeTen/README.md`.
 
 ## 7. Pitfalls (Lean, collected)
 
