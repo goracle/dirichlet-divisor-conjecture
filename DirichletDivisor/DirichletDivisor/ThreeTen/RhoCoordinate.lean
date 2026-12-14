@@ -32,8 +32,8 @@ theorem sqrt_eq_r_add_inv (v : ℝ) :
       unfold r
       ring
     _ = r v + (r v)⁻¹ := by
-      rw [← r_sub_inv]
-      ring
+      have hv := r_sub_inv v
+      linarith
 
 /-- A rational form of the square root identity. -/
 theorem sqrt_eq_one_add_rpow_div (v : ℝ) :
