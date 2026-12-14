@@ -88,7 +88,7 @@ theorem coefK_abs_le_div {h : ℝ} (hh : 0 < h) (r : ℕ) (a : ℝ) (ha : 1 ≤ 
         ring
     _ = (2 * Real.pi * ((r : ℝ) * h) / a) ^ k / (k.factorial : ℝ) := by
         rw [show (2 * Real.pi / a) * ((r : ℝ) * h) =
-          2 * Real.pi * ((r : ℝ) * h) / a by field_simp; ring]
+          2 * Real.pi * ((r : ℝ) * h) / a by field_simp;]
 
 theorem sigma_pow_small {h c X0 B N : ℝ} (r : ℕ) (hh : 0 < h) (hX0 : 0 < X0)
     (hch : X0 ≤ c * h) (hN : 0 < N) (hXr : N ^ B ≤ X0 ^ r) :
