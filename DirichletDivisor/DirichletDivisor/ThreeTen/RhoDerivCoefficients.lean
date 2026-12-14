@@ -136,8 +136,8 @@ theorem rhoDerivCoeff_two_one (rho : ℝ) :
 /-- The first off-diagonal coefficient has the predicted small-rho order. -/
 theorem rhoDerivCoeff_two_one_small (rho : ℝ) (hrho : 0 ≤ rho) :
     |rhoDerivCoeff 2 1 rho| ≤ 2 * rho ^ 3 := by
-  rw [rhoDerivCoeff_two_one, abs_of_nonneg]
-  · apply (div_le_iff₀ (by positivity : 0 < (1 + rho ^ 2) ^ 3)).2
+  rw [rhoDerivCoeff_two_one, abs_of_nonneg (by positivity)]
+  apply (div_le_iff₀ (by positivity : 0 < (1 + rho ^ 2) ^ 3)).2
     have hq : 1 ≤ 1 + rho ^ 2 := by nlinarith [sq_nonneg rho]
     have hq3 : 1 ≤ (1 + rho ^ 2) ^ 3 := one_le_pow₀ hq
     have hc : 0 ≤ 2 * rho ^ 3 := by positivity
@@ -145,18 +145,16 @@ theorem rhoDerivCoeff_two_one_small (rho : ℝ) (hrho : 0 ≤ rho) :
       2 * rho ^ 3 = (2 * rho ^ 3) * 1 := by ring
       _ ≤ (2 * rho ^ 3) * (1 + rho ^ 2) ^ 3 :=
         mul_le_mul_of_nonneg_left hq3 hc
-  · positivity
 
 /-- The first off-diagonal coefficient has the predicted positive-tail decay. -/
 theorem rhoDerivCoeff_two_one_large (rho : ℝ) (hrho : 1 ≤ rho) :
     |rhoDerivCoeff 2 1 rho| ≤ 2 / rho ^ 3 := by
-  rw [rhoDerivCoeff_two_one, abs_of_nonneg]
-  · apply (div_le_iff₀ (by positivity : 0 < (1 + rho ^ 2) ^ 3)).2
+  rw [rhoDerivCoeff_two_one, abs_of_nonneg (by positivity)]
+  apply (div_le_iff₀ (by positivity : 0 < (1 + rho ^ 2) ^ 3)).2
     have hrho_pos : 0 < rho := by linarith
     have hrho3 : 0 < rho ^ 3 := pow_pos hrho_pos 3
     field_simp [ne_of_gt hrho3]
     nlinarith [sq_nonneg rho, sq_nonneg (rho ^ 2), sq_nonneg (rho ^ 3)]
-  · positivity
 
 end ThreeTen
 end DirichletDivisor
