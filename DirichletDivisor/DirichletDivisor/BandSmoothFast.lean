@@ -122,8 +122,8 @@ theorem fastErrBand_coarse_le
           (fastConstPSum S T d * N ^ (-A)) := by simp [q, x]
 
 /-- The smoothed column-frequency sum is bounded by the coefficient mass.
-The box-spline Fourier multiplier has absolute value at most one. -/
-/-- Use a convenient larger endpoint in the coarse Taylor envelope. -/
+The box-spline Fourier multiplier has absolute value at most one. 
+ Use a convenient larger endpoint in the coarse Taylor envelope. -/
 theorem fastErrBand_coarse_le_of_upper
     (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T T' N : ℝ)
     (hT : 0 ≤ T) (hTT' : T ≤ T') (hN : 0 < N) :
