@@ -32,98 +32,95 @@ theorem weighted_band_smooth_eval_error
     (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) :
     |∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
         c a * (smBand h r (H * 2 ^ j) N m M a
-          - evalBand h r d B A (H * 2 ^ j) N a)|
+          - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)|
       ≤ (J : ℝ) * (Y : ℝ) *
-          (C * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) := by
+          (C * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) := by
   have hN0 : 0 < N := by linarith
   have hH0 : 0 ≤ H := by linarith
-  have hpowJ0 : 0 ≤ (2 : ℝ) ^ J := by positivity
-  have hTmax0 : 0 ≤ Tmax :=
-    (mul_nonneg hH0 hpowJ0).trans hHT
-  have hE0 : 0 ≤ fastErrBand h r d S A Tmax N :=
-    fastErrBand_nonneg h hh r d S A Tmax N hTmax0 hN0
+  have hlocal0 : 0 ≤ fastGrowthConstant * N ^ (-A) *
+      Real.exp (8 * (r : ℝ) * X0) := by positivity
+  have hErr0 : 0 ≤ 2 * N ^ (-B) +
+      fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) := by positivity
   have hterm : ∀ j ∈ Finset.range J, ∀ a ∈ Icc 1 Y,
       |c a * (smBand h r (H * 2 ^ j) N m M a
-        - evalBand h r d B A (H * 2 ^ j) N a)|
-        ≤ C * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N) := by
+        - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)|
+        ≤ C * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) := by
     intro j hj a ha
     let Tj : ℝ := H * 2 ^ j
     have hj' : j ≤ J := (Finset.mem_range.1 hj).le
     have hpowj : (1 : ℝ) ≤ 2 ^ j := one_le_pow₀ (by norm_num)
     have hpowJ : (2 : ℝ) ^ j ≤ 2 ^ J :=
       pow_le_pow_right₀ (by norm_num) hj'
-    have hHTj : H ≤ Tj := by
+    have hTj : H ≤ Tj := by
       dsimp [Tj]
       calc H = H * 1 := by ring
-        _ ≤ H * 2 ^ j := mul_le_mul_of_nonneg_left hpowj (by linarith)
-    have hTj1 : 1 ≤ Tj := hH1.trans hHTj
+        _ ≤ H * 2 ^ j := mul_le_mul_of_nonneg_left hpowj hH0
+    have hTj1 : 1 ≤ Tj := hH1.trans hTj
     have hTjTmax : Tj ≤ Tmax := by
       dsimp [Tj]
-      exact (mul_le_mul_of_nonneg_left hpowJ (by linarith)).trans hHT
-    have hmj : (m : ℝ) ≤ Tj := hmH.trans hHTj
+      exact (mul_le_mul_of_nonneg_left hpowJ hH0).trans hHT
+    have hmj : (m : ℝ) ≤ Tj := hmH.trans hTj
     have hMTj : 4 * Tj ≤ (M : ℝ) := by
       calc 4 * Tj ≤ 4 * Tmax :=
           mul_le_mul_of_nonneg_left hTjTmax (by norm_num)
         _ ≤ (M : ℝ) := hM
     have hTlj : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ Tj :=
-      hTl.trans hHTj
+      hTl.trans hTj
     have ha1 : (1 : ℕ) ≤ a := (Finset.mem_Icc.1 ha).1
     have hband :
-        |smBand h r Tj N m M a - evalBand h r d B A Tj N a|
-          ≤ 2 * N ^ (-B) + fastErrBand h r d S A Tj N := by
-      exact band_eval_error hh r d hr S A B Tj N X0 hTj1 m M a ha1
+        |smBand h r Tj N m M a - evalBandLocal h r d B A X0 Tj N a|
+          ≤ 2 * N ^ (-B) +
+              fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) :=
+      band_eval_error_local hh r d hr S A B Tj N X0 hTj1 m M a ha1
         hm1 hmj hMTj hN1 hA hB hTlj hS0 hSd hX0 hXr hdX
-    have hmono := fastErrBand_mono h hh r d S A Tj Tmax N
-      (by linarith) hTjTmax hN0
-    have hsum :
-        2 * N ^ (-B) + fastErrBand h r d S A Tj N
-          ≤ 2 * N ^ (-B) + fastErrBand h r d S A Tmax N := by
-      simpa [add_comm] using
-        (add_le_add_left hmono (2 * N ^ (-B)))
-    have hband' :
-        |smBand h r Tj N m M a - evalBand h r d B A Tj N a|
-          ≤ 2 * N ^ (-B) + fastErrBand h r d S A Tmax N :=
-      hband.trans hsum
     rw [abs_mul]
-    calc |c a| * |smBand h r Tj N m M a - evalBand h r d B A Tj N a|
-        ≤ C * |smBand h r Tj N m M a - evalBand h r d B A Tj N a| :=
+    calc |c a| * |smBand h r Tj N m M a - evalBandLocal h r d B A X0 Tj N a|
+        ≤ C * |smBand h r Tj N m M a - evalBandLocal h r d B A X0 Tj N a| :=
           mul_le_mul_of_nonneg_right (hc a ha) (abs_nonneg _)
-      _ ≤ C * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N) :=
-          mul_le_mul_of_nonneg_left hband' hC
+      _ ≤ C * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) :=
+          mul_le_mul_of_nonneg_left hband hC
   have hinner : ∀ j ∈ Finset.range J,
       |∑ a ∈ Icc 1 Y,
           c a * (smBand h r (H * 2 ^ j) N m M a
-            - evalBand h r d B A (H * 2 ^ j) N a)|
+            - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)|
         ≤ ∑ a ∈ Icc 1 Y,
-          C * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N) := by
+          C * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) := by
     intro j hj
     calc
       |∑ a ∈ Icc 1 Y,
           c a * (smBand h r (H * 2 ^ j) N m M a
-            - evalBand h r d B A (H * 2 ^ j) N a)|
+            - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)|
           ≤ ∑ a ∈ Icc 1 Y,
               |c a * (smBand h r (H * 2 ^ j) N m M a
-                - evalBand h r d B A (H * 2 ^ j) N a)| :=
+                - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)| :=
             Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ a ∈ Icc 1 Y,
-          C * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N) :=
-            Finset.sum_le_sum (fun a ha => hterm j hj a ha)
+          C * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) :=
+        Finset.sum_le_sum (fun a ha => hterm j hj a ha)
   calc
     |∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
         c a * (smBand h r (H * 2 ^ j) N m M a
-          - evalBand h r d B A (H * 2 ^ j) N a)|
+          - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)|
       ≤ ∑ j ∈ Finset.range J,
           |∑ a ∈ Icc 1 Y,
             c a * (smBand h r (H * 2 ^ j) N m M a
-              - evalBand h r d B A (H * 2 ^ j) N a)| :=
+              - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)| :=
           Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
-          C * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N) :=
+          C * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) :=
         Finset.sum_le_sum hinner
     _ = (J : ℝ) * ((Y : ℝ) *
-          (C * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N))) := by simp
+          (C * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)))) := by simp
     _ = (J : ℝ) * (Y : ℝ) *
-          (C * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) := by ring
+          (C * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) := by ring
 
 end ThreeTen
 end DirichletDivisor

@@ -342,12 +342,12 @@ theorem smooth_overhang_le
 replaced by their per-column fast evaluators. -/
 noncomputable def oscTruncSmoothFast
     (h : ℝ) (r : ℕ) (N : ℝ) (Y Hmax J : ℕ)
-    (H A B : ℝ) (d : ℕ) : ℝ :=
+    (H A B X0 : ℝ) (d : ℕ) : ℝ :=
   -(1 / (2 * Real.pi ^ 2)) *
     ((∑ n ∈ Icc 1 Hmax,
         middleWeight H n * hiFSmooth (cfun Y) h r N Y n) +
       ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
-        cfun Y a * evalBand h r d B A (H * 2 ^ j) N a)
+        cfun Y a * evalBandLocal h r d B A X0 (H * 2 ^ j) N a)
 
 /-- **Fast evaluation of the actual truncated smoothed oscillatory sum.**
 The error is the sum of (i) the Taylor-plus-fast-column error over all retained
@@ -365,10 +365,10 @@ theorem oscTrunc_smooth_fast_error
     (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
     (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
     (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ)) :
-    |oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B d|
+    |oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B X0 d|
       ≤ 1 / (2 * Real.pi ^ 2) *
         ((J : ℝ) * (Y : ℝ) *
-            ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+            ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
           ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
   have hH0 : 0 < H := by linarith
   have hHmax1 : 1 ≤ Hmax := hm1.trans hmHm
@@ -379,7 +379,7 @@ theorem oscTrunc_smooth_fast_error
   let bands : ℝ := ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
     cfun Y a * smBand h r (H * 2 ^ j) N m Mc a
   let evals : ℝ := ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
-    cfun Y a * evalBand h r d B A (H * 2 ^ j) N a
+    cfun Y a * evalBandLocal h r d B A X0 (H * 2 ^ j) N a
   let overhang : ℝ := ∑ j ∈ Finset.range J, ∑ n ∈ Ioc Hmax Mc,
     partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth (cfun Y) h r N Y n
   let rawTail : ℝ := ∑ n ∈ Ioc Hmax Mc,
@@ -435,13 +435,13 @@ theorem oscTrunc_smooth_fast_error
   have hsub : bands - evals =
       ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
         cfun Y a * (smBand h r (H * 2 ^ j) N m Mc a -
-          evalBand h r d B A (H * 2 ^ j) N a) := by
+          evalBandLocal h r d B A X0 (H * 2 ^ j) N a) := by
     dsimp [bands, evals]
     simp only [mul_sub, Finset.sum_sub_distrib]
   have hbandErr :
       |bands - evals| ≤
         (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) := by
+          ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) := by
     rw [hsub]
     exact hglobal
   have hover :=
@@ -450,7 +450,7 @@ theorem oscTrunc_smooth_fast_error
       (fun a ha => cfun_abs_le Y a)
   have hcombined : |F - (mid + evals)| ≤
       (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+          ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
         (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by
     have heq : F - (mid + evals) = (bands - evals) - overhang := by
       rw [hdecomp]
@@ -463,13 +463,13 @@ theorem oscTrunc_smooth_fast_error
       _ = |bands - evals| + |overhang| := by rw [abs_neg]
       _ ≤
         (J : ℝ) * (Y : ℝ) *
-            ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+            ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
           (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) :=
         add_le_add hbandErr hover
   have hcombinedTail :
       |(F + rawTail) - (mid + evals)| ≤
         (J : ℝ) * (Y : ℝ) *
-            ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+            ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
           ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by
     have heq : (F + rawTail) - (mid + evals) =
         (F - (mid + evals)) + rawTail := by ring
@@ -479,15 +479,15 @@ theorem oscTrunc_smooth_fast_error
         ≤ |F - (mid + evals)| + |rawTail| := abs_add_le _ _
       _ ≤
           ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+              ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
             (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) +
             (Y : ℝ) * (Y : ℝ) / (Hmax : ℝ) :=
           add_le_add hcombined hrawTail
       _ = (J : ℝ) * (Y : ℝ) *
-            ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+            ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
           ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by ring
   have hosc :
-      oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B d =
+      oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B X0 d =
         -(1 / (2 * Real.pi ^ 2)) * ((F + rawTail) - (mid + evals)) := by
     dsimp [oscTruncSmoothFast, mid, evals]
     rw [oscTrunc_smooth_regroup, hsplit]
@@ -516,7 +516,7 @@ theorem smoothS_box_fast_approx
     (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
     (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ)) :
     |smoothS (boxSpline h r) N Y X -
-        (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B d)|
+        (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)|
       ≤
         1 / (2 * Real.pi ^ 2) *
           ∑ a ∈ Ioc 0 Y,
@@ -524,7 +524,7 @@ theorem smoothS_box_fast_approx
               (1 / (Mc : ℝ))) +
         1 / (2 * Real.pi ^ 2) *
           ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+              ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
             ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
   have hHmax1 : 1 ≤ Hmax := hm1.trans hmHm
   have hMc1 : (1 : ℝ) ≤ (Mc : ℝ) := by
@@ -538,191 +538,15 @@ theorem smoothS_box_fast_approx
       hN1 hA hB hTl hS0 hSd hX0 hXr hdX
   have heq :
       smoothS (boxSpline h r) N Y X -
-          (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B d)
+          (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)
         =
         (smoothS (boxSpline h r) N Y X -
             (elemBox h r N Y + oscTrunc h r N Y Mc)) +
           (oscTrunc h r N Y Mc -
-            oscTruncSmoothFast h r N Y Hmax J H A B d) := by
+            oscTruncSmoothFast h r N Y Hmax J H A B X0 d) := by
     ring
   rw [heq]
   exact (abs_add_le _ _).trans (add_le_add htrunc hfast)
-
-/-- The same approximation with the Taylor-weighted column error replaced
-by its coarse closed-form envelope. -/
-theorem smoothS_box_fast_approx_coarse
-    {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
-    (N : ℝ) (hN : (r : ℝ) * h ≤ N)
-    (Y X : ℕ) (hX : N + (r : ℝ) * h ≤ (X : ℝ))
-    (S A B H Tmax X0 : ℝ) (J m Hmax Mc : ℕ)
-    (hH1 : 1 ≤ H) (hHT : H * 2 ^ J ≤ Tmax)
-    (hm1 : 1 ≤ m) (hmH : (m : ℝ) ≤ H)
-    (hmHm : m ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
-    (hJ : (Hmax : ℝ) ≤ H * 2 ^ J)
-    (hM : 4 * Tmax ≤ (Mc : ℝ))
-    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
-    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
-    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
-    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ)) :
-    |smoothS (boxSpline h r) N Y X -
-        (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B d)|
-      ≤
-        1 / (2 * Real.pi ^ 2) *
-          ∑ a ∈ Ioc 0 Y,
-            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-              (1 / (Mc : ℝ))) +
-        1 / (2 * Real.pi ^ 2) *
-          ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) *
-                (2 * N ^ (-B) +
-                  (d : ℝ) *
-                    (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
-                    (fastConstPSum S Tmax d * N ^ (-A)))) +
-            ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
-  have hH0 : 0 ≤ H := by linarith
-  have hTmax : 0 ≤ Tmax :=
-    (mul_nonneg hH0 (by positivity)).trans hHT
-  have hN0 : 0 < N := by linarith
-  have hfast :=
-    smoothS_box_fast_approx hh r d hr N hN Y X hX
-      S A B H Tmax X0 J m Hmax Mc hH1 hHT hm1 hmH hmHm
-      hHmaxMc hJ hM hN1 hA hB hTl hS0 hSd hX0 hXr hdX
-  have hcoarse :=
-    fastErrBand_coarse_le h hh r d S A Tmax N hTmax hN0
-  let bandInner : ℝ :=
-    (Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)
-  let bandInnerCoarse : ℝ :=
-    (Y : ℝ) *
-      (2 * N ^ (-B) +
-        (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
-          (fastConstPSum S Tmax d * N ^ (-A)))
-  have hinner : bandInner ≤ bandInnerCoarse := by
-    dsimp [bandInner, bandInnerCoarse]
-    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg Y)
-    linarith [hcoarse]
-  have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) :=
-    mul_nonneg (Nat.cast_nonneg J) (Nat.cast_nonneg Y)
-  let bandTotal : ℝ := (J : ℝ) * (Y : ℝ) * bandInner
-  let bandTotalCoarse : ℝ := (J : ℝ) * (Y : ℝ) * bandInnerCoarse
-  have hband : bandTotal ≤ bandTotalCoarse := by
-    dsimp [bandTotal, bandTotalCoarse]
-    exact mul_le_mul_of_nonneg_left hinner hJY
-  let overhangError : ℝ :=
-    ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))
-  have htotal : bandTotal + overhangError ≤ bandTotalCoarse + overhangError := by
-    exact add_le_add_left hband overhangError
-  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
-  have hscaled := mul_le_mul_of_nonneg_left htotal hk
-  unfold oscTruncSmoothFast at hfast ⊢
-  have hfinal :
-      (1 / (2 * Real.pi ^ 2)) *
-          ∑ a ∈ Ioc 0 Y,
-            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-              (1 / (Mc : ℝ))) +
-        (1 / (2 * Real.pi ^ 2)) * (bandTotal + overhangError)
-      ≤
-      (1 / (2 * Real.pi ^ 2)) *
-          ∑ a ∈ Ioc 0 Y,
-            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-              (1 / (Mc : ℝ))) +
-        (1 / (2 * Real.pi ^ 2)) * (bandTotalCoarse + overhangError) := by
-    exact add_le_add_right hscaled
-      ((1 / (2 * Real.pi ^ 2)) *
-        ∑ a ∈ Ioc 0 Y,
-          (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-            (1 / (Mc : ℝ))))
-  exact hfast.trans hfinal
-
-/-- The smoothed partial-mean approximation with the factorial series summed:
-the Taylor/fast-column contribution is now a single exponential in h r Tmax,
-with a universal constant independent of S and d. -/
-theorem smoothS_box_fast_approx_exp
-    {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
-    (N : ℝ) (hN : (r : ℝ) * h ≤ N)
-    (Y X : ℕ) (hX : N + (r : ℝ) * h ≤ (X : ℝ))
-    (S A B H Tmax X0 : ℝ) (J m Hmax Mc : ℕ)
-    (hH1 : 1 ≤ H) (hHT : H * 2 ^ J ≤ Tmax)
-    (hm1 : 1 ≤ m) (hmH : (m : ℝ) ≤ H)
-    (hmHm : m ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
-    (hJ : (Hmax : ℝ) ≤ H * 2 ^ J)
-    (hM : 4 * Tmax ≤ (Mc : ℝ))
-    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
-    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
-    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
-    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ)) :
-    |smoothS (boxSpline h r) N Y X -
-        (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B d)|
-      ≤
-        1 / (2 * Real.pi ^ 2) *
-          ∑ a ∈ Ioc 0 Y,
-            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-              (1 / (Mc : ℝ))) +
-        1 / (2 * Real.pi ^ 2) *
-          ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) *
-                (2 * N ^ (-B) +
-                  fastGrowthConstant * N ^ (-A) *
-                    Real.exp (16 * Real.pi * ((r : ℝ) * h) * Tmax))) +
-            ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
-  have hH0 : 0 ≤ H := by linarith
-  have hTmax1 : 1 ≤ Tmax := by
-    have h2J : (1 : ℝ) ≤ 2 ^ J := one_le_pow₀ (by norm_num)
-    have hfac : 0 ≤ H * (2 ^ J - 1) :=
-      mul_nonneg (by linarith) (by linarith)
-    nlinarith [hHT, h2J, hfac]
-  have hN0 : 0 < N := by linarith
-  have hfast :=
-    smoothS_box_fast_approx hh r d hr N hN Y X hX
-      S A B H Tmax X0 J m Hmax Mc hH1 hHT hm1 hmH hmHm
-      hHmaxMc hJ hM hN1 hA hB hTl hS0 hSd hX0 hXr hdX
-  have hexp :=
-    fastErrBand_exp_le h hh r d S A Tmax N hTmax1 hN0
-  let bandInner : ℝ :=
-    (Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)
-  let bandInnerExp : ℝ :=
-    (Y : ℝ) *
-      (2 * N ^ (-B) +
-        fastGrowthConstant * N ^ (-A) *
-          Real.exp (16 * Real.pi * ((r : ℝ) * h) * Tmax))
-  have hinner : bandInner ≤ bandInnerExp := by
-    dsimp [bandInner, bandInnerExp]
-    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg Y)
-    linarith [hexp]
-  have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) :=
-    mul_nonneg (Nat.cast_nonneg J) (Nat.cast_nonneg Y)
-  let bandTotal : ℝ := (J : ℝ) * (Y : ℝ) * bandInner
-  let bandTotalExp : ℝ := (J : ℝ) * (Y : ℝ) * bandInnerExp
-  have hband : bandTotal ≤ bandTotalExp := by
-    dsimp [bandTotal, bandTotalExp]
-    exact mul_le_mul_of_nonneg_left hinner hJY
-  let overhangError : ℝ :=
-    ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))
-  have htotal :
-      bandTotal + overhangError ≤ bandTotalExp + overhangError :=
-    add_le_add_left hband overhangError
-  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
-  have hscaled := mul_le_mul_of_nonneg_left htotal hk
-  unfold oscTruncSmoothFast at hfast ⊢
-  have hfinal :
-      (1 / (2 * Real.pi ^ 2)) *
-          ∑ a ∈ Ioc 0 Y,
-            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-              (1 / (Mc : ℝ))) +
-        (1 / (2 * Real.pi ^ 2)) * (bandTotal + overhangError)
-      ≤
-      (1 / (2 * Real.pi ^ 2)) *
-          ∑ a ∈ Ioc 0 Y,
-            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-              (1 / (Mc : ℝ))) +
-        (1 / (2 * Real.pi ^ 2)) * (bandTotalExp + overhangError) := by
-    exact add_le_add_right hscaled
-      ((1 / (2 * Real.pi ^ 2)) *
-        ∑ a ∈ Ioc 0 Y,
-          (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-            (1 / (Mc : ℝ))))
-  exact hfast.trans hfinal
 
 end ThreeTen
 end DirichletDivisor
