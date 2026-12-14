@@ -42,12 +42,12 @@ theorem fastConstPSum_mono (_S T T' : ℝ) (d : ℕ)
     hT hTT'
 
 /-- The fixed coefficient multiplying the monomial band constant. -/
-def fastColumnFactor : ℝ :=
+noncomputable def fastColumnFactor : ℝ :=
   3 * (1 + (1 + 768 / dilC ^ 4)) * (1 / 2)
     + (3 * (1 + 768 / (dilC / 2) ^ 4) + 2) * (1 / 2)
 
 /-- A uniform growth constant after choosing the local cap for each monomial. -/
-def fastGrowthConstant : ℝ :=
+noncomputable def fastGrowthConstant : ℝ :=
   (16 * (2 : ℝ) ^ 16) * (fastColumnFactor + 1) + 3
 
 theorem fastColumnFactor_nonneg : 0 ≤ fastColumnFactor := by
@@ -105,7 +105,7 @@ theorem wCap_local_growth_le (k : ℕ) :
   have hExp : |(k : ℝ) - 1| ≤ (k : ℝ) + 1 := by
     apply abs_le.mpr
     constructor <;> linarith
-  have hpow := Real.rpow_le_rpow_of_exponent_le (by norm_num) hExp
+  have hpow := Real.rpow_le_rpow_of_exponent_le (x := (2 : ℝ)) (by norm_num) hExp
   have hshift : (2 : ℝ) ^ ((k : ℝ) + 1) =
       2 * (2 : ℝ) ^ (k : ℝ) := by
     rw [Real.rpow_add (by norm_num), Real.rpow_one]
@@ -240,7 +240,7 @@ theorem fastErrBand_exp_le
           (z ^ k / (k.factorial : ℝ)) := by
         dsimp [z]
         rw [mul_pow]
-        ring
+        ring_nf
   unfold fastErrBand
   calc
     ∑ k ∈ Finset.range d,
