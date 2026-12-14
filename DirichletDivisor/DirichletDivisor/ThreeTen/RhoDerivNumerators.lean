@@ -85,6 +85,11 @@ theorem deriv_eval_div_one_add_sq_pow
       (P.derivative.eval rho * (1 + rho ^ 2) -
         (4 * (m : ℝ)) * rho * P.eval rho) /
         (1 + rho ^ 2) ^ (2 * m + 1) := by
+  change deriv ((fun x : ℝ => P.eval x) /
+      (fun x : ℝ => (1 + x ^ 2) ^ (2 * m))) rho =
+    (P.derivative.eval rho * (1 + rho ^ 2) -
+      (4 * (m : ℝ)) * rho * P.eval rho) /
+      (1 + rho ^ 2) ^ (2 * m + 1)
   have hP : DifferentiableAt ℝ (fun x : ℝ => P.eval x) rho := by
     exact (Polynomial.hasStrictDerivAt P rho).differentiableAt
   have hden : DifferentiableAt ℝ
