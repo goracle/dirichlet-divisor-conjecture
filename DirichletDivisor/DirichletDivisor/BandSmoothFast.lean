@@ -861,9 +861,9 @@ theorem smoothSBoxFourierTail_le
       (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
         (1 / (Mc : ℝ)))
       ≤ (Y : ℝ) ^ 2 * N ^ (-B) / (Mc : ℝ) := by
-  have hHmaxCast : (1 : ℝ) ≤ (Hmax : ℝ) := by exact_mod_cast hHmax
   have hMcNat : 1 ≤ Mc := hHmax.trans hHmaxMc
   have hMcCast : (1 : ℝ) ≤ (Mc : ℝ) := by exact_mod_cast hMcNat
+  have hMcPos : 0 < (Mc : ℝ) := lt_of_lt_of_le zero_lt_one hMcCast
   have hHmaxMcCast : (Hmax : ℝ) ≤ (Mc : ℝ) := by exact_mod_cast hHmaxMc
   have hscaleMc : X0 * (Y : ℝ) ≤ 2 * Real.pi * h * (Mc : ℝ) := by
     calc
@@ -879,7 +879,8 @@ theorem smoothSBoxFourierTail_le
       (1 / X0) ^ r = 1 / X0 ^ r := by simp
       _ ≤ 1 / (N ^ B) := one_div_le_one_div_of_le hNpow hXr
       _ = N ^ (-B) := by rw [← Real.rpow_neg hN.le B]
-  have hInvMc : 0 ≤ 1 / (Mc : ℝ) := by positivity
+  have hInvMc : 0 ≤ 1 / (Mc : ℝ) :=
+    div_nonneg zero_le_one hMcPos.le
   have hNneg : 0 ≤ N ^ (-B) := Real.rpow_nonneg hN.le _
   have hterm : ∀ a ∈ Ioc 0 Y,
       (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
