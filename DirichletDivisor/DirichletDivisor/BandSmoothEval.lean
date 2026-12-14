@@ -59,6 +59,38 @@ theorem coefK_abs_le {h : ℝ} (hh : 0 < h) (r : ℕ) (a : ℝ) (ha : 1 ≤ a) (
     _ = (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ) := by
         rw [mul_pow]; ring
 
+/-- The smoothing Taylor coefficient bound with the column decay retained.
+This is sharper than coefK_abs_le by the factor a^(-k). -/
+theorem coefK_abs_le_div {h : ℝ} (hh : 0 < h) (r : ℕ) (a : ℝ) (ha : 1 ≤ a) (k : ℕ) :
+    |((Complex.I ^ k).re / (k.factorial : ℝ)) * (2 * Real.pi / a) ^ k
+        * ∫ t, t ^ k ∂(boxSpline h r)|
+      ≤ (2 * Real.pi * ((r : ℝ) * h) / a) ^ k / (k.factorial : ℝ) := by
+  have hpi := Real.pi_pos
+  have ha0 : 0 < a := by linarith
+  have hre : |(Complex.I ^ k).re| ≤ 1 := by
+    calc |(Complex.I ^ k).re| ≤ ‖Complex.I ^ k‖ := Complex.abs_re_le_norm _
+      _ = 1 := by simp
+  have hmom := abs_moment_le (compactMeanZero_boxSpline hh r) k
+  have hfac : (0 : ℝ) < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
+  have hL : 0 ≤ (r : ℝ) * h := mul_nonneg (Nat.cast_nonneg r) hh.le
+  rw [abs_mul, abs_mul, abs_div, abs_of_pos hfac, abs_pow,
+    abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * Real.pi / a)]
+  have h1 : |(Complex.I ^ k).re| / (k.factorial : ℝ) ≤ 1 / (k.factorial : ℝ) :=
+    div_le_div_of_nonneg_right hre hfac.le
+  have hmom' : |∫ t, t ^ k ∂(boxSpline h r)| ≤ ((r : ℝ) * h) ^ k := hmom
+  calc
+    |(Complex.I ^ k).re| / (k.factorial : ℝ) * (2 * Real.pi / a) ^ k
+        * |∫ t, t ^ k ∂(boxSpline h r)|
+      ≤ 1 / (k.factorial : ℝ) * (2 * Real.pi / a) ^ k * ((r : ℝ) * h) ^ k := by
+        apply mul_le_mul (mul_le_mul h1 le_rfl (by positivity) (by positivity)) hmom'
+          (abs_nonneg _) (by positivity)
+    _ = ((2 * Real.pi / a) * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ) := by
+        rw [mul_pow]
+        ring
+    _ = (2 * Real.pi * ((r : ℝ) * h) / a) ^ k / (k.factorial : ℝ) := by
+        congr 2
+        ring
+
 theorem sigma_pow_small {h c X0 B N : ℝ} (r : ℕ) (hh : 0 < h) (hX0 : 0 < X0)
     (hch : X0 ≤ c * h) (hN : 0 < N) (hXr : N ^ B ≤ X0 ^ r) :
     |cosM (unifH h) c ^ r| ≤ N ^ (-B) := by
@@ -102,6 +134,82 @@ noncomputable def fastErrBand (h : ℝ) (r d : ℕ) (_S A T N : ℝ) : ℝ :=
   ∑ k ∈ Finset.range d,
     (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ)
       * (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
+
+/-- Evaluator with a local Taylor/drop cutoff.  The Taylor branch is used only
+when 16*pi*T*r*h/a <= 8*r*X0; otherwise the box-spline multiplier is
+already small on the whole frequency band. -/
+noncomputable def evalBandLocal (h : ℝ) (r d : ℕ) (B A X0 T N : ℝ) (a : ℕ) : ℝ :=
+  if 16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ) ≤ 8 * (r : ℝ) * X0
+  then tayFast h r d T N A a else 0
+
+/-- Taylor-weighted column error retaining the reciprocal-column decay. -/
+noncomputable def fastErrBandAt
+    (h : ℝ) (r d : ℕ) (_S A T N a : ℝ) : ℝ :=
+  ∑ k ∈ Finset.range d,
+    (2 * Real.pi * ((r : ℝ) * h) / a) ^ k / (k.factorial : ℝ) *
+      (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
+
+/-- The local Taylor error is controlled by an exponential in T*r*h/a. -/
+theorem fastErrBandAt_exp_le
+    (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T N a : ℝ)
+    (hT : 1 ≤ T) (hN : 0 < N) (ha : 0 < a) :
+    fastErrBandAt h r d S A T N a
+      ≤ fastGrowthConstant * N ^ (-A) *
+          Real.exp (16 * Real.pi * ((r : ℝ) * h) * T / a) := by
+  classical
+  let z : ℝ := (2 * Real.pi * ((r : ℝ) * h) / a) * (8 * T)
+  have hrad : 0 ≤ 2 * Real.pi * ((r : ℝ) * h) / a := by positivity
+  have hT0 : 0 ≤ 8 * T := by positivity
+  have hz0 : 0 ≤ z := by dsimp [z]; positivity
+  have hz : z = 16 * Real.pi * ((r : ℝ) * h) * T / a := by
+    dsimp [z]
+    field_simp
+    ring
+  have hNA : 0 ≤ N ^ (-A) := Real.rpow_nonneg hN.le _
+  have hK0 : 0 ≤ fastGrowthConstant := fastGrowthConstant_nonneg
+  have hterm : ∀ k ∈ Finset.range d,
+      (2 * Real.pi * ((r : ℝ) * h) / a) ^ k / (k.factorial : ℝ) *
+          (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
+        ≤ fastGrowthConstant * N ^ (-A) *
+            (z ^ k / (k.factorial : ℝ)) := by
+    intro k hk
+    have hfast := fastConstP_local_growth_le T k hT
+    have hconst :
+        fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A)
+          ≤ fastGrowthConstant * (8 * T) ^ k * N ^ (-A) :=
+      mul_le_mul_of_nonneg_right hfast hNA
+    have hcoef0 :
+        0 ≤ (2 * Real.pi * ((r : ℝ) * h) / a) ^ k / (k.factorial : ℝ) := by
+      positivity
+    calc
+      _ ≤ (2 * Real.pi * ((r : ℝ) * h) / a) ^ k / (k.factorial : ℝ) *
+          (fastGrowthConstant * (8 * T) ^ k * N ^ (-A)) :=
+        mul_le_mul_of_nonneg_left hconst hcoef0
+      _ = fastGrowthConstant * N ^ (-A) *
+          (((2 * Real.pi * ((r : ℝ) * h) / a) ^ k * (8 * T) ^ k) /
+            (k.factorial : ℝ)) := by
+        ring
+      _ = fastGrowthConstant * N ^ (-A) *
+          (((2 * Real.pi * ((r : ℝ) * h) / a * (8 * T)) ^ k) /
+            (k.factorial : ℝ)) := by
+        rw [← mul_pow]
+  unfold fastErrBandAt
+  calc
+    ∑ k ∈ Finset.range d,
+        (2 * Real.pi * ((r : ℝ) * h) / a) ^ k / (k.factorial : ℝ) *
+          (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
+      ≤ ∑ k ∈ Finset.range d,
+          fastGrowthConstant * N ^ (-A) *
+            (z ^ k / (k.factorial : ℝ)) :=
+        Finset.sum_le_sum hterm
+    _ = fastGrowthConstant * N ^ (-A) *
+        ∑ k ∈ Finset.range d, z ^ k / (k.factorial : ℝ) := by
+      rw [← Finset.mul_sum]
+    _ ≤ fastGrowthConstant * N ^ (-A) * Real.exp z :=
+      mul_le_mul_of_nonneg_left (Real.sum_le_exp_of_nonneg hz0 d)
+        (mul_nonneg hK0 hNA)
+    _ = fastGrowthConstant * N ^ (-A) *
+        Real.exp (16 * Real.pi * ((r : ℝ) * h) * T / a) := by rw [hz]
 
 theorem fastErrBand_nonneg (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T N : ℝ) (hT : 0 ≤ T)
     (hN : 0 < N) : 0 ≤ fastErrBand h r d S A T N := by
