@@ -725,7 +725,7 @@ lemma fastGrowth_exp_to_power
 
 /-- Explicit Fourier truncation and fast-evaluation error budget for the
 power-sized smoothed approximation. -/
-noncomputable def smoothSBoxFastPowerBudget
+@[irreducible] noncomputable def smoothSBoxFastPowerBudget
     (h N A B κ : ℝ) (r : ℕ) (J Hmax Mc Y : ℕ) : ℝ :=
   1 / (2 * Real.pi ^ 2) *
     ∑ a ∈ Ioc 0 Y,
@@ -752,6 +752,7 @@ theorem smoothSBoxFastPowerBudget_eq
               fastGrowthConstant * N ^ (κ - A))) +
           ((J : ℝ) + 1) *
             ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
+  unfold smoothSBoxFastPowerBudget
   rfl
 
 /-- Power-sized approximation of the smoothed partial mean.  Its named
@@ -837,7 +838,8 @@ theorem smoothS_box_fast_approx_power
         ∑ a ∈ Ioc 0 Y,
           (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
             (1 / (Mc : ℝ)))))
-  simpa [smoothSBoxFastPowerBudget] using hfinal
+  unfold smoothSBoxFastPowerBudget
+  exact hfinal
 
 
 end ThreeTen
