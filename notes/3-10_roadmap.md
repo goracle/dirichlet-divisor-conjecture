@@ -1,182 +1,203 @@
 # Roadmap: the \(N^{3/10+o(1)}\) Hoying-sum algorithm
 
-**Status: 2026-12-14.** The current main build is green (user-reported after
-8ddc8e2). This document is the project map, not a commit diary. Detailed
-derivations and audits remain in the linked notes.
+**Status: 2026-12-14.** The user reports a green Lake build after the
+BandSmoothFast reciprocal rewrite. This is the project map, not a commit
+diary. Detailed derivations remain in the linked notes.
 
-## Target and present claim
+## Target and honest claim
 
-The target is the first Riesz mean \(A_n=R(n+1)\), from which the divisor
-summatory function follows, with a deterministic \(N^{3/10+o(1)}\) evaluation.
-The exponent optimization is proved: the four original cost terms balance at
+Evaluate the first Riesz mean \(A_N=R(N+1)\), and hence the divisor summatory
+function, in deterministic \(N^{3/10+o(1)}\) time. The exponent optimization
+is proved and balances at
 \[
-  L=N^{3/10},\qquad Y=N^{11/30},\qquad Q=N/Y^2=N^{4/15}.
+ L=N^{3/10},\qquad Y=N^{11/30},\qquad Q=N/Y^2=N^{4/15}.
 \]
-The evaluator-aware architecture also proves the exponent theorem once its
-evaluator, accuracy, and cost hypotheses are instantiated.
+Arch.lean proves the exponent theorem once its evaluator, accuracy, and cost
+fields are instantiated.
 
-**What is not yet proved:** a concrete end-to-end evaluator satisfying all
-those hypotheses. In particular, the current conditional theorem is not itself
-a 3/10 algorithm: the lens-to-dual identities and several evaluator accuracy
-and cost bounds remain open.
+**There is not yet an end-to-end \(3/10\) evaluator.** The arithmetic
+decomposition and much of the analytic and evaluator infrastructure are
+formalized, but the concrete S-side cost, lens-to-dual transfer, and several
+primitive evaluator bounds are not assembled into ArchData.
 
-## What is genuinely in place
+## What is in place
 
 1. **Exact arithmetic reduction.** Hyperbola.lean proves
    \[
    R(N)=2(S-\mathrm{Corr})-\mathrm{Box}+\mathrm{Mid}.
    \]
-   The real Bernoulli identity, Fourier expansion of \(B_2\), compact mean-zero
-   defect identity, and box-spline moment/Fourier formulas are formalized.
+   The Bernoulli/Fourier identities, mean-zero smoothing defect, and
+   box-spline moment/Fourier formulas are formalized.
 
-2. **The smoothed frequency identity is now exact.** BandSmoothDecomp.lean
-   regroups the actual frequency-smoothed Fourier sum and decomposes it into
-   middle frequencies, dyadic smoothed bands, and an explicit overhang. The
-   multiplier \(\operatorname{sinc}(2\pi n h/a)^r\) stays in the identity.
-   This supersedes the old interface mismatch described in
-   [3-10_smoothing_gap.md](3-10_smoothing_gap.md).
+2. **Exact smoothing identity and a strong local accuracy theorem.**
+   BandSmoothDecomp.lean preserves the sinc multiplier and exactly splits the
+   weighted frequency sum into middle frequencies, dyadic smoothed bands, and
+   overhang. BandSmoothEval, BandSmoothAssembly, and BandSmoothFast prove the
+   local Taylor evaluator and the compact end-to-end error estimate. With
+   \(r=\lceil2\log N\rceil\), \(X_0=3\), \(B=2\), \(\kappa=50\),
+   \(A=52\), and \(d=\lceil434\log N+217\rceil\), the error at
+   \(Y=N^{11/30}\) is \(N^{-19/15+o(1)}\), under the stated scale hypotheses.
+   This is an **accuracy result**, not a \(3/10\) runtime result.
 
-3. **A compact error theorem for the smoothed S-approximation is proved.**
-   BandSmoothEval.lean, BandSmoothAssembly.lean, and BandSmoothFast.lean
-   give the local Taylor evaluator, aggregate its error, and prove
-   smoothS_box_fast_approx_compact. The concrete local choices are
-   \[
-   r=\lceil2\log N\rceil,\quad X_0=3,\quad B=2,\quad
-   \kappa=50,\quad A=52,\quad d=\lceil434\log N+217\rceil.
-   \]
-   Under the theorem's scale hypotheses, with \(J=O(\log N)\), its error at
-   \(Y=N^{11/30}\) is
-   \[
-      O\!\left(Y^2\log N\,N^{-2}\right)
-        =N^{-19/15+o(1)}.
-   \]
-   This is a strong **accuracy** result, not yet a runtime result: the displayed
-   evaluator has not been connected to a CountedPlan with a proved
-   \(N^{3/10+o(1)}\) call count.
+3. **The literal smoothed S evaluator fails the target count.** In
+   oscTruncSmoothFast, each of \(J=O(\log N)\) dyadic bands loops over the
+   retained \(Y\) columns and calls evalBandLocal separately. In the first
+   band, essentially all \(Y\) columns pass the Taylor branch at the intended
+   scale. The direct implementation therefore performs at least
+   \(Y=N^{11/30}\) local column evaluations, and in the displayed form
+   \(O(JY)\), before their internal Taylor costs. Since \(11/30>3/10\), this
+   route cannot be declared fast without a new batched/shared-column
+   evaluator. Keep its proved error estimate; do not assign it a CountedPlan
+   cost it does not have.
 
-4. **The classical B-process infrastructure is formalized.** Frequency-first
-   regrouping and column Poisson summation (OscRegroup.lean), finite-interval
-   Poisson, row splitting, non-stationary estimates, model stationary phase,
-   endpoint pairing, and the finite-interval chirp peeling/L1 API
-   (FiniteChirp*.lean) are present. The old row-based route is a viable
-   framework, but its quantitative global-symbol and endpoint packages below
-   are still open. It should not be treated as complete merely because its
-   identities and Lean interfaces build.
+4. **The B-process framework and exact finite-interval recurrence are
+   formalized.** Column Poisson, row splitting, the first-derivative
+   non-stationary bound, model stationary phase, and endpoint infrastructure
+   are present. FiniteChirp.lean proves the exact \(K\)-fold incomplete-chirp
+   expansion on every finite interval. FiniteChirpL1.lean proves the
+   whole-interval remainder bound from the \(L^1\) norm of the \(2K\)-th
+   amplitude derivative. FiniteChirpCoeff.lean gives the exact saddle
+   coefficients.
 
-5. **The lens and evaluator architecture are substantially more honest.**
-   Arch.lean derives the midpoint approximation from low-forest and balanced
-   evaluator outputs instead of accepting an unrelated free hMid. CostPlan.lean
-   makes output and cost sums use the same explicit finite call set.
-   LensRuns.lean derives the finite-sum lens decomposition down to an actual
-   root list plus a root-survival certificate.
+5. **Endpoint algebra is substantially further along than the older notes
+   imply.** EndpointAlgebra.Coefficients proves the order-by-order
+   coefficient recurrence and support; ChangeOfVar proves its invariance
+   under the Morse-coordinate substitution; Bridge connects the smooth
+   recurrence to osc_ibp_iter and gives the endpoint expansion; Lattice
+   proves exact full-lattice-minus-transition-band subtraction;
+   Cotangent handles order one; Summability handles every positive order.
+   The newer all-orders research note also closes the analytic upper-endpoint
+   ledger at the \(K=8\) operating point, including O-HA and the
+   transition-band term match. These analytic estimates are documented
+   research proofs, not yet a single Lean theorem instantiating the full row
+   sum and error ledger. The earlier
+   3-10_endpoint_l1_symbol_closure.md diagnosis that the B_j/F_m pairing
+   lacked a definition is superseded by the later all-orders note and the
+   EndpointAlgebra modules.
 
-6. **The correction and exponent bookkeeping are reduced.** CorrQuadrature
-   reduces correction accuracy to per-defect evaluation; the correction plan
-   counts the actual window. Exponents.lean, BalancedExponents.lean, and
-   Arch.lean prove the parameterized exponent comparisons, including the
-   Li \(9/28\) configuration and the research \(3/10\) configuration.
+6. **The lens/evaluator architecture and exponent bookkeeping are real
+   interfaces, not a completed algorithm.** Arch.lean derives the midpoint
+   approximation from the low and balanced evaluator outputs. CostPlan.lean
+   ties cost to an explicit CountedPlan call set. LensRuns.lean reduces the
+   finite lens split to an emitted-root list and survival certificate.
+   BlockPlan proves the degree-6 block query count. CorrectionPlan and
+   LowForestPlan expose the corresponding counted interfaces.
 
-## The remaining proof-critical obligations
+## Immediate analytic/formalization target: close the \(K=8\) chirp remainder
 
-### A. Finish the S-side as an actual fast evaluator
+The all-orders endpoint analysis chooses \(K=8\); therefore the global
+incomplete-chirp recurrence needs the \(m=16\) symbol derivative, not an
+arbitrary family of orders. The remaining key analytic theorem is
+\[
+ \int_{\mathbb R}
+   \left|\operatorname{iteratedDeriv}\,16\,
+     g_{\alpha,r}(v)\right|\,dv
+ \le C r^{16},
+ \qquad 0\le\alpha\le 2\pi,\quad 16\le r,
+\]
+followed by its instantiation in FiniteChirpL1 at \(K=8\). The research notes
+give the all-\(\alpha\) estimate, but it is not yet formalized in Lean.
 
-This is the immediate go/no-go question after the new compact smoothing theorem.
+The best formalization coordinate is
+\[
+ \rho=\frac{v+\sqrt{v^2+4}}2,\qquad
+ v=\rho-\rho^{-1},\qquad
+ \frac{d}{dv}=\frac{\rho^2}{1+\rho^2}\frac{d}{d\rho}.
+\]
+In this coordinate the symbol amplitude is
+\[
+ \widetilde g_{\alpha,r}(\rho)
+ =\frac{2\rho^5}{1+\rho^2}
+   \operatorname{sinc}(\alpha/\rho^2)^r,
+\]
+and the Jacobian is \((1+\rho^2)/\rho^2\). This removes square roots and
+makes both tails rational. The detailed derivative-coefficient recurrence
+and two-tail envelope are in
+[3-10_global_symbol_rho_coordinate.md](3-10_global_symbol_rho_coordinate.md).
+The selected finite-interval error is
+\[
+ O(r^{16}N^{1-19(8)/30})
+ =O(r^{16}N^{-61/15})
+ =N^{-61/15+o(1)},
+\]
+comfortably below the \(1/N\) allocation.
 
-- Instantiate the cutoff inequalities for \(h\), \(H_{\max}\), \(M_c\), \(J\),
-  and the local Taylor parameters. With \(h=L/r\), the condition
-  \(3Y\le 2\pi H_{\max}h\) requires \(H_{\max}\) on the order of
-  \(N^{1/15}\log N\); the other dyadic and truncation inequalities must be
-  made simultaneous.
-- Turn the middle-frequency and smoothed-band outputs into explicit primitive
-  calls. In particular, compress or otherwise accelerate the column sums:
-  a sum over \(J\) bands and \(Y\) columns is not by itself a 3/10 cost proof.
-  Define the same finite call sets for output and cost, prove their cardinality
-  bound, and connect the resulting output to cS and the hS error ledger.
-- If this route cannot supply the required call count, resume the row/B-process
-  route rather than silently assigning it a fast cost. Its main outstanding
-  analytic pieces are the global L1 symbol bound for the incomplete chirp,
-  the uniform t=1,Y endpoint corrections (including the Fresnel transition),
-  and the summed non-stationary remainders. See
-  [3-10_incomplete_chirp_expansion.md](3-10_incomplete_chirp_expansion.md),
-  [3-10_chirp_endpoint_accounting.md](3-10_chirp_endpoint_accounting.md),
-  and [3-10_finite_interval_bprocess.md](3-10_finite_interval_bprocess.md).
+After this theorem, finish the concrete row assembly: connect the saddle-free
+endpoint expansions and transition band to the exact Poisson rows, and sum
+the non-stationary and endpoint remainders with the same call sets used by
+SSidePlan. Do not confuse an abstract recurrence or an endpoint research
+audit with a completed S-side evaluator.
 
-### B. Finish the lens split and the balanced transfer
+## Other proof-critical obligations
 
-These are separate mathematical identities, not bookkeeping.
+### A. Lens split and balanced transfer
 
-- **I1 — exact lens split.** LensRuns.lean has reduced this to the
-  LensRoots.run_eq_nodeWeightSum survival certificate: prove that each
-  emitted root's actual weighted Sladkey run equals its exact node-weight sum.
-  This supplies the concrete low-forest/cut-subtree split.
-- **I2 — cut-to-dual accuracy.** Prove that the contribution of the first
-  \(m>P\) cut subtrees equals the declared balanced-dual target, with all
-  boundary and endpoint terms and a quantitative error. This is the main lens
-  analytic transfer.
-- **I3 — index identification.** DualIndexPartition.fullValue_eq proves the
-  abstract disjoint partition. Instantiate its unbalanced set as the actual
-  frequency/index set used by the S-side evaluator and its balanced set as the
-  transferred lens contribution, with matching boundary conventions.
+- **I1 — root survival.** Prove LensRoots.run_eq_nodeWeightSum for the
+  actual emitted roots. This supplies the concrete low-forest/cut-subtree
+  split.
+- **I2 — cut-to-dual accuracy.** Show the first \(m>P\) cut subtrees equal
+  the declared balanced-dual target, including boundary and endpoint terms
+  and a quantitative error.
+- **I3 — index identification.** Instantiate DualIndexPartition's
+  unbalanced set as the actual S-side frequency/index set and its balanced
+  set as the transferred lens contribution, with matching boundaries.
 
-The old shortcut that the \(m\le P\) forest tiles the entire lens is false;
-the counterexample in [3-10_lens_partition.md](3-10_lens_partition.md) rules
-it out. Do not revive lens_branch_small or use the pruned-forest count as a
-bound for the full lens.
+The claim that the \(m\le P\) forest tiles the whole lens is false; the
+counterexample in 3-10_lens_partition.md rules it out. Do not revive
+lens_branch_small or use the pruned-forest count as a bound for the full lens.
 
-### C. Discharge the evaluator costs and remaining accuracy fields
+### B. Evaluator primitives and accuracy
 
-- **Balanced side.** BlockPlan.lean proves the degree-6 block call count with
-  exponent \(N^{1/14}M^{4/7}\), which reaches \(3/10\) at the target dual
-  length. FastBlocks (polylog cost to evaluate the \(D+1\) moments of one
-  block) and the block-output accuracy are still open. The reciprocal
-  degree-2 candidate proves accuracy and an \(11/36\) query-count bound, but
-  does not count moment evaluation, prove its per-band analytic identity, or
-  meet the 3/10 target; it is not yet a FastBlocks instance.
-- **Low forest.** LowForestPlan.lean counts nodes visited by the same recursion
-  that computes the pruned forest. The matching exponent bound for the actual
-  root family, plus a justified polylog per-node cost, still needs to be
-  supplied.
-- **S-side.** SSidePlan.lean provides the counted-plan interface for bulk,
-  endpoint, and elementary terms. Concrete call sets, their cardinality
-  bounds, and the assembly identity remain to be proved.
+- **Balanced side.** The degree-6 block query count reaches \(3/10\) at the
+  target dual length. FastBlocks still needs a polylogarithmic evaluator for
+  all \(D+1\) moments of a block and a block-output accuracy theorem.
+  The reciprocal degree-2 candidate has an \(11/36\) query-count bound but
+  lacks counted moment evaluation and its per-band identity.
+- **Low forest.** The node recursion is counted, but the exponent bound for
+  the actual root family and a justified polylog cost per node remain open.
+- **S-side.** SSidePlan has bulk, endpoint, and elementary CountedPlan
+  interfaces. Its concrete call sets, cardinality bounds, and assembly
+  identity remain open. The direct smoothed per-column implementation above
+  is not a valid \(3/10\) instance.
 - **Correction.** The window call count is proved. The per-value defect
-  evaluator's accuracy must still be supplied (exact B-spline evaluation or a
-  certified numerical rule).
-- **Scales and ledger.** Tie \(L,Y,P\), and the dual length to the same \(N\);
-  then make every component error fit its \(1/N\) ledger allocation.
+  evaluator still needs certified accuracy, via exact B-spline evaluation or
+  a certified numerical rule.
+- **Scales and ledger.** Tie \(L,Y,P\), and dual length to the same \(N\);
+  instantiate every component error within its \(1/N\) allocation.
 
-Conditional.lean remains the earlier, weaker specification with independent
-midpoint and low-cost fields. Use Arch.lean plus the counted-plan constructions
-as the target architecture; do not call a free CostBound field an algorithmic
-cost. Classical factoring in \(N^{o(1)}\) is an allowed input, but it does not
-discharge the analytic evaluator obligations.
+Conditional.lean remains the weaker specification with independent
+midpoint and low-cost fields. Use Arch.lean and the CountedPlan
+constructions as the target. A free CostBound field is not an algorithmic
+cost proof. Classical factoring in \(N^{o(1)}\) is allowed, but does not
+discharge analytic evaluator obligations.
 
-## Recommended order of work
+## Recommended order
 
-1. **Cost-test the new smoothed S evaluator.** First produce the explicit
-   call set and its count, or establish that its column sums cannot meet
-   \(N^{3/10+o(1)}\). This determines whether it replaces the old B-process
-   route or only supplies its accuracy layer.
-2. Prove the LensRoots survival certificate and instantiate I1.
-3. Define the concrete balanced/unbalanced dual index sets; prove I2 and I3
-   with the correct endpoint conventions.
-4. Complete the balanced FastBlocks primitive and accuracy, the low-forest
-   count, the S-side counted plans, and correction accuracy.
-5. Instantiate the scales and error ledger; construct an actual ArchData
-   and apply the already-proved exponent theorem.
+1. Prove the fixed-order \(m=16\) global symbol bound in the \(\rho\)
+   coordinate, then instantiate the \(K=8\) finite-chirp remainder.
+2. Assemble the B-process row evaluator and sum its stationary-endpoint,
+   transition-band, non-stationary, and whole-interval remainder costs.
+3. Prove I1 root survival, then I2 cut-to-dual accuracy and I3 index
+   identification.
+4. Finish FastBlocks and its accuracy, low-forest cost, the concrete S-side
+   CountedPlans, and correction accuracy.
+5. Instantiate the common scales and error ledger; build actual ArchData and
+   invoke the proved exponent theorem.
 
 ## Progress estimate
 
 **Approximately 40% complete toward the actual \(N^{3/10+o(1)}\) algorithm.**
-This is a judgment about proof-critical mathematics and runtime, not lines of
-Lean or volume of scaffolding. The algebraic reduction, exponent optimization,
-smoothing identities, local evaluator error, and much of the architecture are
-solid. The remaining work is concentrated in the global S-side cost,
-lens-to-dual transfer, and per-call evaluator primitives—the obligations that
-turn a conditional specification into a real algorithm.
+The arithmetic reduction, exponent optimization, exact smoothing identity,
+local smoothed error theorem, finite-interval chirp recurrence, and much of
+the endpoint/evaluator architecture are solid. The percentage does not rise
+just because more research-note analysis is written: the \(m=16\) symbol
+estimate is not yet formalized and no concrete S-side CountedPlan achieves
+the target. Lens transfer and the balanced, low-forest, and correction
+primitives also remain open.
 
-For detailed derivations, retain the specialized notes rather than duplicating
-them here: 3-10_balanced_1d.md, 3-10_wp_b1_b2_audit.md,
+Detailed work remains in 3-10_balanced_1d.md, 3-10_wp_b1_b2_audit.md,
 3-10_wp_b3_audit.md, 3-10_wp_b4_audit.md,
+3-10_endpoint_pairing_all_orders.md,
+3-10_chirp_endpoint_accounting.md,
 3-10_and_4-15_correction_region_cost.md, and
 3-10_verification_and_convention.md.
