@@ -21,7 +21,7 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 /-- The coefficient of d/d rho in the transformed v-derivative. -/
-def rhoA (rho : ℝ) : ℝ := rho ^ 2 / (1 + rho ^ 2)
+noncomputable def rhoA (rho : ℝ) : ℝ := rho ^ 2 / (1 + rho ^ 2)
 
 /-- Coefficient multiplying the j-th derivative after m applications. -/
 noncomputable def rhoDerivCoeff : ℕ → ℕ → ℝ → ℝ
@@ -51,14 +51,20 @@ theorem rhoDerivCoeff_eq_zero_of_lt (m j : ℕ) (h : m < j) :
   | zero =>
       cases j with
       | zero => omega
-      | succ j => simp [rhoDerivCoeff]
+      | succ j =>
+          funext rho
+          rfl
   | succ m ih =>
       cases j with
       | zero => omega
       | succ j =>
           have h1 : m < j + 1 := by omega
           have h2 : m < j := by omega
-          simp [rhoDerivCoeff, ih (j + 1) h1, ih j h2]
+          funext rho
+          change rhoA rho * deriv (rhoDerivCoeff m (j + 1)) rho +
+            rhoA rho * rhoDerivCoeff m j rho = 0
+          rw [ih (j + 1) h1, ih j h2]
+          simp
 
 /-- The diagonal coefficient is exactly rhoA^m. -/
 theorem rhoDerivCoeff_diag (m : ℕ) (rho : ℝ) :
@@ -68,11 +74,13 @@ theorem rhoDerivCoeff_diag (m : ℕ) (rho : ℝ) :
       simp [rhoDerivCoeff]
   | succ m ih =>
       rw [rhoDerivCoeff_succ]
-      rw [rhoDerivCoeff_eq_zero_of_lt (m := m) (j := m + 1) (by omega)]
-      simp only [deriv_zero, zero_mul, zero_add]
+      have hz : rhoDerivCoeff m (m + 1) = 0 :=
+        rhoDerivCoeff_eq_zero_of_lt m (m + 1) (by omega)
+      rw [hz]
+      simp only [deriv_zero]
       rw [ih]
       rw [pow_succ]
-      ring
+      simp
 
 end ThreeTen
 end DirichletDivisor
