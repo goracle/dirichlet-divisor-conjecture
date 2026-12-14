@@ -426,6 +426,7 @@ import DirichletDivisor.BandTaylorPick
 import DirichletDivisor.BandFastLedger
 import DirichletDivisor.BandFastTotal
 import DirichletDivisor.BandFastAssembly
+import DirichletDivisor.BandOverhang
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
