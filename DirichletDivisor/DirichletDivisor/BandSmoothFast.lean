@@ -648,33 +648,24 @@ theorem oscTrunc_smooth_fast_error
   rw [hosc, abs_mul, abs_neg, abs_of_nonneg hk]
   exact mul_le_mul_of_nonneg_left hcombinedTail hk
 
-/-- Power-sized form of the finite smoothed Fourier approximation. -/
-theorem oscTrunc_smooth_fast_error_power
-    {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
-    (S A B H Tmax N X0 κ : ℝ) (J m Hmax Mc Y : ℕ)
-    (hH1 : 1 ≤ H) (hHT : H * 2 ^ J ≤ Tmax)
-    (hm1 : 1 ≤ m) (hmH : (m : ℝ) ≤ H)
-    (hmHm : m ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
-    (hJ : (Hmax : ℝ) ≤ H * 2 ^ J)
-    (hM : 4 * Tmax ≤ (Mc : ℝ))
-    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
-    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
-    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
-    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h)
-    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ))
+/-- The scalar error budget converts from an exponential loss to a power loss.
+Keeping this lemma independent of the oscillatory sum avoids repeating its large
+normal-form expression in a second theorem statement. -/
+lemma smoothFastError_power_rhs_le
+    (N A B κ X0 : ℝ) (r : ℕ) (J Hmax Y : ℕ)
+    (hN0 : 0 < N)
     (hpowScale : 8 * (r : ℝ) * X0 ≤ κ * Real.log N) :
-    |oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B X0 d|
-      ≤ 1 / (2 * Real.pi ^ 2) *
-        ((J : ℝ) * (Y : ℝ) *
-            ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A))) +
-          ((J : ℝ) + 1) *
-            ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
-  have hN0 : 0 < N := by linarith
-  have hOld :=
-    oscTrunc_smooth_fast_error hh r d hr S A B H Tmax N X0
-      J m Hmax Mc Y hH1 hHT hm1 hmH hmHm hHmaxMc hJ hM
-      hN1 hA hB hTl hS0 hSd hX0 hXr hscale hdX
+    (J : ℝ) * (Y : ℝ) *
+        ((Y : ℝ) * (2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
+      ((J : ℝ) + 1) *
+        ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))
+      ≤
+    (J : ℝ) * (Y : ℝ) *
+        ((Y : ℝ) * (2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (κ - A))) +
+      ((J : ℝ) + 1) *
+        ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) := by
   have hExp : Real.exp (8 * (r : ℝ) * X0) ≤ N ^ κ := by
     calc
       Real.exp (8 * (r : ℝ) * X0) ≤ Real.exp (κ * Real.log N) :=
@@ -693,7 +684,7 @@ theorem oscTrunc_smooth_fast_error_power
       _ = N ^ (κ - A) := by congr 1; ring
   have hfast :
       fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
-        ≤ fastGrowthConstant * N ^ (κ - A) :=
+        ≤ fastGrowthConstant * N ^ (κ - A) := by
     calc
       fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
           = fastGrowthConstant *
@@ -723,35 +714,7 @@ theorem oscTrunc_smooth_fast_error_power
           ((Y : ℝ) * (2 * N ^ (-B) +
             fastGrowthConstant * N ^ (κ - A))) :=
     mul_le_mul_of_nonneg_left hY hJY
-  have htotal :
-      (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) * (2 * N ^ (-B) +
-            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
-        ((J : ℝ) + 1) *
-          ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))
-      ≤
-      (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) * (2 * N ^ (-B) +
-            fastGrowthConstant * N ^ (κ - A))) +
-        ((J : ℝ) + 1) *
-          ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) :=
-    add_le_add hmain le_rfl
-  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
-  calc
-    |oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B X0 d|
-      ≤ 1 / (2 * Real.pi ^ 2) *
-          ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) * (2 * N ^ (-B) +
-                fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
-            ((J : ℝ) + 1) *
-              ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := hOld
-    _ ≤ 1 / (2 * Real.pi ^ 2) *
-          ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) * (2 * N ^ (-B) +
-                fastGrowthConstant * N ^ (κ - A))) +
-            ((J : ℝ) + 1) *
-              ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) :=
-      mul_le_mul_of_nonneg_left htotal hk
+  exact add_le_add hmain le_rfl
 
 /-- **Fast approximation of the smoothed partial mean S.**
 This composes the original box-spline Fourier truncation bound with the
@@ -847,10 +810,24 @@ theorem smoothS_box_fast_approx_power
     exact_mod_cast hn
   have htrunc :=
     smoothS_box_approx hh r N hN Y X hX (M := Mc) hMc1
-  have hfast :=
-    oscTrunc_smooth_fast_error_power hh r d hr S A B H Tmax N X0 κ
+  have hN0 : 0 < N := by linarith
+  have hOld :=
+    oscTrunc_smooth_fast_error hh r d hr S A B H Tmax N X0
       J m Hmax Mc Y hH1 hHT hm1 hmH hmHm hHmaxMc hJ hM
-      hN1 hA hB hTl hS0 hSd hX0 hXr hscale hdX hpowScale
+      hN1 hA hB hTl hS0 hSd hX0 hXr hscale hdX
+  have hRhs :=
+    smoothFastError_power_rhs_le N A B κ X0 r J Hmax Y hN0 hpowScale
+  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
+  have hfast :
+      |oscTrunc h r N Y Mc -
+          oscTruncSmoothFast h r N Y Hmax J H A B X0 d|
+        ≤ 1 / (2 * Real.pi ^ 2) *
+            ((J : ℝ) * (Y : ℝ) *
+                ((Y : ℝ) * (2 * N ^ (-B) +
+                  fastGrowthConstant * N ^ (κ - A))) +
+              ((J : ℝ) + 1) *
+                ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
+    exact hOld.trans (mul_le_mul_of_nonneg_left hRhs hk)
   have heq :
       smoothS (boxSpline h r) N Y X -
           (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)
