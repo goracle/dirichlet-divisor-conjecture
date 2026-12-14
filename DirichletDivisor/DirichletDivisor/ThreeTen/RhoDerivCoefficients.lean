@@ -115,7 +115,7 @@ theorem rhoA_le_rho_sq (rho : ℝ) : rhoA rho ≤ rho ^ 2 := by
 /-- The derivative of the coordinate speed, in rational form. -/
 theorem deriv_rhoA (rho : ℝ) :
     deriv rhoA rho = 2 * rho / (1 + rho ^ 2) ^ 2 := by
-  change deriv (fun x : ℝ => x ^ 2 / (1 + x ^ 2)) rho =
+  change deriv ((fun x : ℝ => x ^ 2) / (fun x : ℝ => 1 + x ^ 2)) rho =
     2 * rho / (1 + rho ^ 2) ^ 2
   have hnum : DifferentiableAt ℝ (fun x : ℝ => x ^ 2) rho := by
     fun_prop
