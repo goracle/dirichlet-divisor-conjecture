@@ -755,6 +755,8 @@ theorem smoothSBoxFastPowerBudget_eq
   unfold smoothSBoxFastPowerBudget
   rfl
 
+
+set_option maxHeartbeats 2000000 in 
 /-- Power-sized approximation of the smoothed partial mean.  Its named
 right-hand-side budget is exactly the explicit Fourier-tail plus band-error
 expression in the budget specification theorem. -/
@@ -782,7 +784,7 @@ theorem smoothS_box_fast_approx_power
     smoothS_box_fast_approx hh r d hr N hN Y X hX S A B H Tmax X0
       J m Hmax Mc hH1 hHT hm1 hmH hmHm hHmaxMc hJ hM
       hN1 hA hB hTl hS0 hSd hX0 hXr hscale hdX
-  have hN0 : 0 < N := by linarith
+  have hN0 : 0 < N := lt_of_lt_of_le zero_lt_one hN1
   have hscalar :=
     fastGrowth_exp_to_power N A κ (8 * (r : ℝ) * X0) hN0 hpowScale
   have hfast :
@@ -807,7 +809,8 @@ theorem smoothS_box_fast_approx_power
         ≤ (Y : ℝ) *
           (2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A)) :=
     mul_le_mul_of_nonneg_left hbase (Nat.cast_nonneg Y)
-  have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) := by positivity
+  have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) :=
+    mul_nonneg (Nat.cast_nonneg J) (Nat.cast_nonneg Y)
   have hmain :
       (J : ℝ) * (Y : ℝ) *
           ((Y : ℝ) * (2 * N ^ (-B) +
@@ -830,7 +833,8 @@ theorem smoothS_box_fast_approx_power
         ((J : ℝ) + 1) *
           ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) :=
     add_le_add hmain le_rfl
-  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
+  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) :=
+    div_nonneg zero_le_one (mul_nonneg (by norm_num) (sq_nonneg _))
   have hscaled := mul_le_mul_of_nonneg_left hbudget hk
   have hfinal :=
     hOld.trans (add_le_add_left hscaled
@@ -838,9 +842,8 @@ theorem smoothS_box_fast_approx_power
         ∑ a ∈ Ioc 0 Y,
           (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
             (1 / (Mc : ℝ)))))
-  unfold smoothSBoxFastPowerBudget
+  rw [smoothSBoxFastPowerBudget_eq]
   exact hfinal
-
 
 end ThreeTen
 end DirichletDivisor
