@@ -104,23 +104,24 @@ theorem deriv_eval_div_one_add_sq_pow
     simp [Polynomial.deriv]
     have hA : 1 + rho ^ 2 ≠ 0 := by positivity
     field_simp [hA]
-  · have hn : 0 < 2 * m := by omega
+  · have hn : 0 < m * 2 := by omega
     have hA : 1 + rho ^ 2 ≠ 0 := by positivity
     have hleft :
-        (1 + rho ^ 2) ^ (2 * m) * (1 + rho ^ 2) ^ (2 * m + 1) =
-          ((1 + rho ^ 2) ^ (2 * m)) ^ 2 * (1 + rho ^ 2) := by
+        (1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2 + 1) =
+          ((1 + rho ^ 2) ^ (m * 2)) ^ 2 * (1 + rho ^ 2) := by
       rw [pow_succ, pow_two]
       ring
     have hright :
-        (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) ^ (2 * m + 1) =
-          ((1 + rho ^ 2) ^ (2 * m)) ^ 2 := by
+        (1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2) ^ (m * 2 + 1) =
+          ((1 + rho ^ 2) ^ (m * 2)) ^ 2 := by
       calc
-        _ = (1 + rho ^ 2) ^ ((2 * m - 1) + (2 * m + 1)) := by
+        _ = (1 + rho ^ 2) ^ ((m * 2 - 1) + (m * 2 + 1)) := by
           rw [← pow_add]
-        _ = (1 + rho ^ 2) ^ (2 * m + 2 * m) := by congr 1 <;> omega
-        _ = (1 + rho ^ 2) ^ (2 * m) * (1 + rho ^ 2) ^ (2 * m) := by
+        _ = (1 + rho ^ 2) ^ (m * 2 + m * 2) := by congr 1 <;> omega
+        _ = (1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2) := by
           rw [pow_add]
-        _ = ((1 + rho ^ 2) ^ (2 * m)) ^ 2 := by rw [pow_two]
+        _ = ((1 + rho ^ 2) ^ (m * 2)) ^ 2 := by rw [pow_two]
+    simp only [show 2 * m = m * 2 by omega]
     field_simp [hne]
     rw [hleft, hright]
     <;> ring
