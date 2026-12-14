@@ -379,6 +379,9 @@ import DirichletDivisor.ThreeTen.ReciprocalDyadicCost
 import DirichletDivisor.ThreeTen.ReciprocalFrequencyBands
 import DirichletDivisor.ThreeTen.HadamardChain
 import DirichletDivisor.ThreeTen.HadamardL1
+import DirichletDivisor.ThreeTen.FiniteChirp
+import DirichletDivisor.ThreeTen.FiniteChirpL1
+import DirichletDivisor.ThreeTen.FiniteChirpCoeff
 import DirichletDivisor.ThreeTen.WindowNormalForm
 import DirichletDivisor.ThreeTen.CorrQuadrature
 import DirichletDivisor.ThreeTen.BoxSpline

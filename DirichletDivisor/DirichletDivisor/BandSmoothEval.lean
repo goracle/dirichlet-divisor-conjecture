@@ -474,8 +474,11 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
       fastErrBandAt_exp_le h hh r d S A T N (a : ℝ) hT hN0 ha0
     have hscale : 16 * Real.pi * ((r : ℝ) * h) * T / (a : ℝ)
         ≤ 8 * (r : ℝ) * X0 := by
-      nlinarith [hcond]
-    have hcoef0 : 0 ≤ fastGrowthConstant * N ^ (-A) := by positivity
+      have he : 16 * Real.pi * ((r : ℝ) * h) * T / (a : ℝ) = c1 := by
+        rw [hc1]; ring
+      rw [he]; exact hcond
+    have hcoef0 : 0 ≤ fastGrowthConstant * N ^ (-A) :=
+      mul_nonneg fastGrowthConstant_nonneg (Real.rpow_nonneg hN0.le _)
     have hfastBound :
         |tayBand h r d T N m M a - tayFast h r d T N A a|
           ≤ fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) := by
@@ -548,7 +551,9 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
       _ ≤ 2 * N ^ (-B) +
             fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) := by
           have hlocal0 : 0 ≤ fastGrowthConstant * N ^ (-A) *
-              Real.exp (8 * (r : ℝ) * X0) := by positivity
+              Real.exp (8 * (r : ℝ) * X0) :=
+            mul_nonneg (mul_nonneg fastGrowthConstant_nonneg (Real.rpow_nonneg hN0.le _))
+              (Real.exp_pos _).le
           linarith
 
 end ThreeTen

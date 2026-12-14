@@ -41,7 +41,6 @@ theorem fastConstPSum_mono (_S T T' : ℝ) (d : ℕ)
     (by have hk0 : 0 ≤ (k : ℝ) := Nat.cast_nonneg k; linarith)
     hT hTT'
 
-/-- The fixed coefficient multiplying the monomial band constant. -/
 /-- The factorial-weighted Taylor error is exponentially bounded with a
 constant independent of the global cutoff S.  The local monomial cap is what
 makes the exponent proportional to h r T rather than S. -/
@@ -124,7 +123,7 @@ theorem fastErrBand_log_le
           ≤ Real.exp (κ * Real.log N) :=
         Real.exp_le_exp.mpr hscale
       _ = N ^ κ := by
-        rw [← Real.rpow_def_of_pos hN]
+        rw [Real.rpow_def_of_pos hN]
         congr 1
         ring
   have hcoef : 0 ≤ fastGrowthConstant * N ^ (-A) :=

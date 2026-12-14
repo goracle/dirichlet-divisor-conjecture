@@ -144,6 +144,8 @@ Formalization order:
 3. Prove the summed whole-interval remainder at K=4.
 4. Evaluate and cost the genuine endpoint q_j corrections; combine the lower endpoint with the sinc-damping estimate and the upper one with the finite-interval Fresnel evaluator.
 
+**Lean progress (2026-12-14, written, not yet built):** formalization steps 1–2 and the composition half of 3 are in `ThreeTen/FiniteChirp.lean` (`finite_chirp_peel`, `finite_chirp_expansion` = (2.1), `norm_finite_remainder_le_L1`), `FiniteChirpL1.lean` (`integral_norm_chainF_le` = (4.9), `finite_chirp_remainder_G_le`: whole-interval remainder `≤ (4π|λ|)^{-K} · hadNorm K 0 · ∫‖G^{(2K)}‖` from integrability of all `G^{(k)}` alone) and `FiniteChirpCoeff.lean` (`chainF_coeff` = (2.2)). Still open in WP-B4: the global symbol lemma (4.8) that supplies `∫‖G^{(2K)}‖ ≲ x₀² r^{2K}` and the Fubini-free integrability hypotheses, then endpoint accounting (WP-B5).
+
 Companions: notes/3-10_wp_b4_audit.md records why the compact cutoff fails; notes/3-10_incomplete_chirp_expansion.md contains the global tail estimate and conditional exponent sum.
 
 ### WP-B5 — Endpoint correction evaluation and parameter closure (re-scoped)
