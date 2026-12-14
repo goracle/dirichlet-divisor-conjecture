@@ -117,5 +117,74 @@ theorem weighted_band_smooth_eval_error
           (C * (2 * N ^ (-B) +
             fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) := by ring
 
+
+/-- The global smoothed-band error in pure power form. -/
+theorem weighted_band_smooth_eval_error_power
+    {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
+    (S A B H Tmax N X0 κ : ℝ) (J : ℕ) (m M Y : ℕ)
+    (hH1 : 1 ≤ H) (hHT : H * 2 ^ J ≤ Tmax)
+    (hm1 : 1 ≤ m) (hmH : (m : ℝ) ≤ H) (hM : 4 * Tmax ≤ (M : ℝ))
+    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
+    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
+    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ))
+    (hscale : 8 * (r : ℝ) * X0 ≤ κ * Real.log N)
+    (c : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
+    (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) :
+    |∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
+        c a * (smBand h r (H * 2 ^ j) N m M a
+          - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)|
+      ≤ (J : ℝ) * (Y : ℝ) *
+          (C * (2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A))) := by
+  have hglobal :=
+    weighted_band_smooth_eval_error hh r d hr S A B H Tmax N X0 J m M Y
+      hH1 hHT hm1 hmH hM hN1 hA hB hTl hS0 hSd hX0 hXr hdX c C hC hc
+  have hN0 : 0 < N := by linarith
+  have hExp : Real.exp (8 * (r : ℝ) * X0) ≤ N ^ κ := by
+    calc
+      Real.exp (8 * (r : ℝ) * X0) ≤ Real.exp (κ * Real.log N) :=
+        Real.exp_le_exp.mpr hscale
+      _ = N ^ κ := by
+        rw [← Real.rpow_def_of_pos hN0]
+        congr 1
+        ring
+  have hpow :
+      N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) ≤ N ^ (κ - A) := by
+    calc
+      N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+          ≤ N ^ (-A) * N ^ κ :=
+        mul_le_mul_of_nonneg_left hExp (Real.rpow_nonneg hN0.le _)
+      _ = N ^ (-A + κ) := by rw [← Real.rpow_add hN0]
+      _ = N ^ (κ - A) := by congr 1; ring
+  have hfast :
+      fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+        ≤ fastGrowthConstant * N ^ (κ - A) :=
+    calc
+      fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+          = fastGrowthConstant *
+              (N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) := by ring
+      _ ≤ fastGrowthConstant * N ^ (κ - A) :=
+        mul_le_mul_of_nonneg_left hpow fastGrowthConstant_nonneg
+  have hinner :
+      C * (2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))
+        ≤ C * (2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (κ - A)) := by
+    apply mul_le_mul_of_nonneg_left _ hC
+    exact add_le_add_left hfast (2 * N ^ (-B))
+  have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) := by positivity
+  calc
+    |∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
+        c a * (smBand h r (H * 2 ^ j) N m M a
+          - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)|
+      ≤ (J : ℝ) * (Y : ℝ) *
+          (C * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) :=
+      hglobal
+    _ ≤ (J : ℝ) * (Y : ℝ) *
+          (C * (2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A))) :=
+      mul_le_mul_of_nonneg_left hinner hJY
+
 end ThreeTen
 end DirichletDivisor
