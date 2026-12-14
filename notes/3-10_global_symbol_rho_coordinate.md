@@ -150,7 +150,7 @@ Consequently
 \[
  |(PH)^{(j)}|\le
  \begin{cases}
- C_{j,C}(\rho^{3-j}+r^j\rho^{-1-j}),&j\le3,\\
+ C_{j,C}(\rho^{3-j}+r^{\max(1,j)}\rho^{-1-j}),&j\le3,\\
  C_{j,C}r^j\rho^{-1-j},&j\ge4.
  \end{cases}
 \]
