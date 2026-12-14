@@ -587,5 +587,52 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
               (Real.exp_pos _).le
           linarith
 
+
+/-- Power-sized form of the local-cutoff error.  The sole extra hypothesis
+turns the bounded local exponential into a fixed power of N. -/
+theorem band_eval_error_local_power {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
+    (S A B T N X0 κ : ℝ) (hT : 1 ≤ T) (m M a : ℕ) (ha : 1 ≤ a)
+    (hm1 : 1 ≤ m) (hm : (m : ℝ) ≤ T) (hMT : 4 * T ≤ (M : ℝ))
+    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ T)
+    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
+    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ))
+    (hscale : 8 * (r : ℝ) * X0 ≤ κ * Real.log N) :
+    |smBand h r T N m M a - evalBandLocal h r d B A X0 T N a|
+      ≤ 2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A) := by
+  have hN0 : 0 < N := by linarith
+  have hlocal := band_eval_error_local hh r d hr S A B T N X0 hT m M a ha
+    hm1 hm hMT hN1 hA hB hTl hS0 hSd hX0 hXr hdX
+  have hExp : Real.exp (8 * (r : ℝ) * X0) ≤ N ^ κ := by
+    calc
+      Real.exp (8 * (r : ℝ) * X0) ≤ Real.exp (κ * Real.log N) :=
+        Real.exp_le_exp.mpr hscale
+      _ = N ^ κ := by
+        rw [← Real.rpow_def_of_pos hN0]
+        congr 1
+        ring
+  have hpow :
+      N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) ≤ N ^ (κ - A) := by
+    calc
+      N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+          ≤ N ^ (-A) * N ^ κ :=
+        mul_le_mul_of_nonneg_left hExp (Real.rpow_nonneg hN0.le _)
+      _ = N ^ (-A + κ) := by
+        rw [← Real.rpow_add hN0]
+      _ = N ^ (κ - A) := by
+        congr 1
+        ring
+  have hfast :
+      fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+        ≤ fastGrowthConstant * N ^ (κ - A) :=
+    calc
+      fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+          = fastGrowthConstant *
+              (N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) := by ring
+      _ ≤ fastGrowthConstant * N ^ (κ - A) :=
+        mul_le_mul_of_nonneg_left hpow fastGrowthConstant_nonneg
+  exact hlocal.trans (add_le_add_left hfast (2 * N ^ (-B)))
+
 end ThreeTen
 end DirichletDivisor
