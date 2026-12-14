@@ -46,7 +46,7 @@ theorem rhoDerivNumerator_succ (m j : ℕ) :
 /-- Polynomial numerators vanish above the diagonal. -/
 theorem rhoDerivNumerator_eq_zero_of_lt (m j : ℕ) (h : m < j) :
     rhoDerivNumerator m j = 0 := by
-  induction m generalizing j rho with
+  induction m generalizing j with
   | zero =>
       cases j with
       | zero => omega
@@ -103,7 +103,7 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
     rhoDerivCoeff m j rho =
       (rhoDerivNumerator m j).eval rho /
         (1 + rho ^ 2) ^ (2 * m) := by
-  induction m generalizing j with
+  induction m generalizing j rho with
   | zero =>
       cases j with
       | zero =>
@@ -126,7 +126,7 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
           rw [hfun]
           rw [deriv_eval_div_one_add_sq_pow
             (rhoDerivNumerator m (j + 1)) m rho]
-          rw [ih j]
+          rw [ih j rho]
           rw [rhoDerivNumerator_succ]
           simp only [Polynomial.eval_mul, Polynomial.eval_pow,
             Polynomial.eval_add, Polynomial.eval_sub,
