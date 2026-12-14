@@ -17,6 +17,92 @@ The resulting theorem applies to the finite Fourier truncation appearing in
 the box-spline formula for S.
 -/
 
+/-- Sum of the monomial fast-evaluation constants needed by a Taylor expansion. -/
+noncomputable def fastConstPSum (S T : ℝ) (d : ℕ) : ℝ :=
+  ∑ k ∈ Finset.range d, fastConstP S ((k : ℝ) - 2) T
+
+theorem fastConstPSum_nonneg (S T : ℝ) (d : ℕ) (hT : 0 ≤ T) :
+    0 ≤ fastConstPSum S T d := by
+  unfold fastConstPSum
+  apply Finset.sum_nonneg
+  intro k hk
+  exact fastConstP_nonneg S ((k : ℝ) - 2) T hT
+
+theorem fastConstP_le_PSum (S T : ℝ) (d k : ℕ) (hT : 0 ≤ T) (hk : k < d) :
+    fastConstP S ((k : ℝ) - 2) T ≤ fastConstPSum S T d := by
+  unfold fastConstPSum
+  exact Finset.single_le_sum
+    (fun i hi => fastConstP_nonneg S ((i : ℝ) - 2) T hT)
+    (Finset.mem_range.mpr hk)
+
+/-- A coarse but explicit bound for the Taylor-weighted fast-column error.
+It separates the universal Taylor coefficient growth from the finite sum of
+monomial evaluator constants:
+`fastErrBand ≤ d · max(1,2πrh)^d · (Σ_{k<d} fastConstP(S,k-2,T)) · N^{-A}`. -/
+theorem fastErrBand_coarse_le
+    (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T N : ℝ)
+    (hT : 0 ≤ T) (hN : 0 < N) :
+    fastErrBand h r d S A T N
+      ≤ (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
+          (fastConstPSum S T d * N ^ (-A)) := by
+  classical
+  let x : ℝ := 2 * Real.pi * ((r : ℝ) * h)
+  let q : ℝ := max 1 x
+  have hx0 : 0 ≤ x := by
+    dsimp [x]
+    positivity
+  have hq1 : 1 ≤ q := by
+    dsimp [q]
+    exact le_max_left _ _
+  have hxq : x ≤ q := by
+    dsimp [q]
+    exact le_max_right _ _
+  have hq0 : 0 ≤ q := le_trans (by norm_num) hq1
+  have hNA : 0 ≤ N ^ (-A) := Real.rpow_nonneg hN.le _
+  have hKsum : 0 ≤ fastConstPSum S T d :=
+    fastConstPSum_nonneg S T d hT
+  have hterm : ∀ k ∈ Finset.range d,
+      x ^ k / (k.factorial : ℝ) *
+          (fastConstP S ((k : ℝ) - 2) T * N ^ (-A))
+        ≤ q ^ d * (fastConstPSum S T d * N ^ (-A)) := by
+    intro k hk
+    have hklt : k < d := Finset.mem_range.1 hk
+    have hkle : k ≤ d := Nat.le_of_lt hklt
+    have hpow1 : x ^ k ≤ q ^ k := pow_le_pow_left₀ hx0 hxq k
+    have hpow2 : q ^ k ≤ q ^ d := pow_le_pow_right₀ hq1 hkle
+    have hpow : x ^ k ≤ q ^ d := hpow1.trans hpow2
+    have hfac : (1 : ℝ) ≤ (k.factorial : ℝ) := by
+      exact_mod_cast (Nat.one_le_factorial k)
+    have hfac0 : (0 : ℝ) < (k.factorial : ℝ) := by
+      exact_mod_cast (Nat.factorial_pos k)
+    have hcoef : x ^ k / (k.factorial : ℝ) ≤ q ^ d := by
+      apply (div_le_iff₀ hfac0).2
+      calc
+        x ^ k = x ^ k * 1 := by ring
+        _ ≤ q ^ d * (k.factorial : ℝ) :=
+          mul_le_mul hpow hfac (by positivity) (pow_nonneg hq0 d)
+    have hK : fastConstP S ((k : ℝ) - 2) T ≤ fastConstPSum S T d :=
+      fastConstP_le_PSum S T d k hT hklt
+    have hK0 : 0 ≤ fastConstP S ((k : ℝ) - 2) T :=
+      fastConstP_nonneg S ((k : ℝ) - 2) T hT
+    have hK' : fastConstP S ((k : ℝ) - 2) T * N ^ (-A)
+        ≤ fastConstPSum S T d * N ^ (-A) :=
+      mul_le_mul_of_nonneg_right hK hNA
+    exact mul_le_mul hcoef hK'
+      (mul_nonneg hK0 hNA) (pow_nonneg hq0 d)
+  unfold fastErrBand
+  calc
+    ∑ k ∈ Finset.range d,
+        x ^ k / (k.factorial : ℝ) *
+          (fastConstP S ((k : ℝ) - 2) T * N ^ (-A))
+      ≤ ∑ _k ∈ Finset.range d,
+          q ^ d * (fastConstPSum S T d * N ^ (-A)) :=
+        Finset.sum_le_sum hterm
+    _ = (d : ℝ) * (q ^ d * (fastConstPSum S T d * N ^ (-A))) := by simp
+    _ = (d : ℝ) * q ^ d * (fastConstPSum S T d * N ^ (-A)) := by ring
+    _ = (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
+          (fastConstPSum S T d * N ^ (-A)) := by rw [← show q = max 1 x by rfl, ← show x = 2 * Real.pi * ((r : ℝ) * h) by rfl]
+
 /-- The smoothed column-frequency sum is bounded by the coefficient mass.
 The box-spline Fourier multiplier has absolute value at most one. -/
 theorem hiFSmooth_abs_le (c : ℕ → ℝ) (C : ℝ)
