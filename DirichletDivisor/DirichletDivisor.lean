@@ -409,6 +409,15 @@ import DirichletDivisor.BandWindow
 import DirichletDivisor.BandWindowSum
 import DirichletDivisor.BandFarTotal
 import DirichletDivisor.BandCostRate
+import DirichletDivisor.CubicQ3
+import DirichletDivisor.BandTailShift
+import DirichletDivisor.BandNearEval
+import DirichletDivisor.BandNearContinuity
+import DirichletDivisor.BandTruncChoice
+import DirichletDivisor.BandColumnLedger
+import DirichletDivisor.BandLarge
+import DirichletDivisor.CubicGeneralWeight
+import DirichletDivisor.WeightDecomp
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
