@@ -128,8 +128,9 @@ theorem deriv_eval_div_one_add_sq_pow
         _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
               (1 + rho ^ 2) ^ (m * 2) * 4 := by rw [hpow]
         _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by rw [hpower]
+    simp only [show 2 * m = m * 2 by omega]
     field_simp [hne]
-    linear_combination hterm
+    nlinarith [hterm]
 
 /-- The polynomial numerator recurrence represents the analytic
 derivative coefficients exactly. -/
@@ -169,6 +170,7 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
           have hD : 1 + rho ^ 2 ≠ 0 := by positivity
           rw [show 2 * (m + 1) = 2 * m + 2 by omega]
           rw [show 2 * m + 2 = (2 * m + 1) + 1 by omega, pow_succ]
+          simp only [show 2 * m = m * 2 by omega]
           have hterm :
               rho * (rhoDerivNumerator m (j + 1)).eval rho *
                   (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
@@ -203,7 +205,7 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
                 _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
                       (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by rw [hpower]
           field_simp [hD]
-          linear_combination hterm
+          nlinarith [hterm]
 
 
 end ThreeTen
