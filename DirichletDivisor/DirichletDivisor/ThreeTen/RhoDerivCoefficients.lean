@@ -80,6 +80,9 @@ theorem rhoDerivCoeff_diag (m : ℕ) (rho : ℝ) :
       simp only [deriv_zero]
       rw [ih]
       rw [pow_succ]
+      change rhoA rho * (0 : ℝ) + rhoA rho * rhoA rho ^ m =
+        rhoA rho ^ m * rhoA rho
+      rw [zero_mul, zero_add]
       exact mul_comm (rhoA rho) (rhoA rho ^ m)
 
 end ThreeTen
