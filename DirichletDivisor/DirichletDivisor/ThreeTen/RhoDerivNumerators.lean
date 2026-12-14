@@ -160,5 +160,87 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
           <;> ring_nf
 
 
+/-- Differentiating lowers the vanishing order at the origin by one. -/
+theorem X_pow_dvd_derivative_of_succ {p : Polynomial ℝ} {n : ℕ}
+    (h : Polynomial.X ^ (n + 1) ∣ p) :
+    Polynomial.X ^ n ∣ Polynomial.derivative p := by
+  obtain ⟨q, rfl⟩ := h
+  rw [Polynomial.derivative_mul, Polynomial.derivative_X_pow]
+  refine ⟨Polynomial.C ((n + 1 : ℕ) : ℝ) * q +
+    Polynomial.X * Polynomial.derivative q, ?_⟩
+  simp only [Nat.add_sub_cancel]
+  ring
+
+/-- The numerator in row m, column j vanishes to order m + j at the origin. -/
+theorem X_pow_dvd_rhoDerivNumerator (m j : ℕ) :
+    Polynomial.X ^ (m + j) ∣ rhoDerivNumerator m j := by
+  induction m generalizing j with
+  | zero =>
+      cases j with
+      | zero => simp [rhoDerivNumerator]
+      | succ j =>
+          have h0 : rhoDerivNumerator 0 (j + 1) = 0 := rfl
+          rw [h0]
+          exact dvd_zero _
+  | succ m ih =>
+      cases j with
+      | zero =>
+          have h0 : rhoDerivNumerator (m + 1) 0 = 0 := rfl
+          rw [h0]
+          exact dvd_zero _
+      | succ j =>
+          have h1 : Polynomial.X ^ (m + (j + 1)) ∣
+              rhoDerivNumerator m (j + 1) := ih (j + 1)
+          have h2 : Polynomial.X ^ (m + j) ∣ rhoDerivNumerator m j := ih j
+          have h1' : Polynomial.X ^ (m + j) ∣
+              rhoDerivNumerator m (j + 1) :=
+            (pow_dvd_pow Polynomial.X (by omega)).trans h1
+          have hder : Polynomial.X ^ (m + j) ∣
+              Polynomial.derivative (rhoDerivNumerator m (j + 1)) :=
+            X_pow_dvd_derivative_of_succ (by simpa [add_assoc] using h1)
+          have hinner : Polynomial.X ^ (m + j) ∣
+              ((1 + Polynomial.X ^ 2) *
+                  (rhoDerivNumerator m (j + 1)).derivative -
+                Polynomial.C (4 * (m : ℝ)) * Polynomial.X *
+                  rhoDerivNumerator m (j + 1) +
+                (1 + Polynomial.X ^ 2) * rhoDerivNumerator m j) := by
+            refine dvd_add (dvd_sub (dvd_mul_of_dvd_right hder _) ?_)
+              (dvd_mul_of_dvd_right h2 _)
+            have h3 : Polynomial.X ^ (m + j) ∣
+                Polynomial.X * rhoDerivNumerator m (j + 1) :=
+              dvd_mul_of_dvd_right h1' _
+            have h4 := dvd_mul_of_dvd_right h3 (Polynomial.C (4 * (m : ℝ)))
+            simpa [mul_assoc] using h4
+          rw [rhoDerivNumerator_succ]
+          have hpow : (Polynomial.X : Polynomial ℝ) ^ (m + 1 + (j + 1)) =
+              Polynomial.X ^ 2 * Polynomial.X ^ (m + j) := by
+            ring
+          rw [hpow]
+          exact mul_dvd_mul_left _ hinner
+
+/-- Quantitative small-rho bound (3): row m, column j is O(rho^(m+j)) on [0,1]. -/
+theorem rhoDerivCoeff_small (m j : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ rho ∈ Set.Icc (0 : ℝ) 1,
+      |rhoDerivCoeff m j rho| ≤ C * rho ^ (m + j) := by
+  obtain ⟨Q, hQ⟩ := X_pow_dvd_rhoDerivNumerator m j
+  obtain ⟨C, hC⟩ := (isCompact_Icc : IsCompact (Set.Icc (0 : ℝ) 1)).exists_bound_of_continuousOn
+    (Q.continuous.continuousOn)
+  refine ⟨max C 0, le_max_right _ _, fun rho hrho => ?_⟩
+  have hQb : |Q.eval rho| ≤ max C 0 := by
+    have := hC rho hrho
+    rw [Real.norm_eq_abs] at this
+    exact this.trans (le_max_left _ _)
+  have hden : 1 ≤ |(1 + rho ^ 2) ^ (2 * m)| := by
+    rw [abs_of_nonneg (by positivity)]
+    exact one_le_pow₀ (by nlinarith [sq_nonneg rho])
+  rw [rhoDerivCoeff_eq_eval_div, hQ, Polynomial.eval_mul, Polynomial.eval_pow,
+    Polynomial.eval_X, abs_div, abs_mul, abs_pow, abs_of_nonneg hrho.1]
+  have hpow : 0 ≤ rho ^ (m + j) := pow_nonneg hrho.1 _
+  calc rho ^ (m + j) * |Q.eval rho| / |(1 + rho ^ 2) ^ (2 * m)|
+      ≤ rho ^ (m + j) * |Q.eval rho| :=
+        div_le_self (mul_nonneg hpow (abs_nonneg _)) hden
+    _ ≤ rho ^ (m + j) * max C 0 := mul_le_mul_of_nonneg_left hQb hpow
+    _ = max C 0 * rho ^ (m + j) := mul_comm _ _
+
 end ThreeTen
 end DirichletDivisor
