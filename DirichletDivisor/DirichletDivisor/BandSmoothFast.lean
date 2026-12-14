@@ -120,7 +120,7 @@ theorem bandKP_local_growth_le (T : ℝ) (k : ℕ) (hT : 1 ≤ T) :
   have hbase : 0 ≤ (2 * T : ℝ) := by positivity
   have hbandExp : ((k : ℝ) - 2) + 1 + 1 = (k : ℝ) := by ring
   unfold bandKP
-  rw [hbandExp]
+  rw [hbandExp, show ((k : ℝ) - 2) + 1 = (k : ℝ) - 1 by ring]
   calc
     (2 * T) ^ (k : ℝ) *
         dilKP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 1)
