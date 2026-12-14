@@ -354,7 +354,7 @@ theorem oscTrunc_smooth_fast_error
   have hosc :
       oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B d =
         -(1 / (2 * Real.pi ^ 2)) * ((F + rawTail) - (mid + evals)) := by
-    dsimp [oscTruncSmoothFast]
+    dsimp [oscTruncSmoothFast, mid, evals]
     rw [oscTrunc_smooth_regroup, hsplit]
     ring
   have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
