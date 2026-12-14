@@ -224,7 +224,7 @@ theorem fastErrBandAt_log_le
           ≤ Real.exp (κ * Real.log N) :=
         Real.exp_le_exp.mpr hscale
       _ = N ^ κ := by
-        rw [← Real.rpow_def_of_pos hN]
+        rw [Real.rpow_def_of_pos hN]
         congr 1
         ring
   have hcoef : 0 ≤ fastGrowthConstant * N ^ (-A) :=
@@ -590,6 +590,7 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
 
 /-- Power-sized form of the local-cutoff error.  The sole extra hypothesis
 turns the bounded local exponential into a fixed power of N. -/
+set_option maxHeartbeats 1000000 in
 theorem band_eval_error_local_power {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
     (S A B T N X0 κ : ℝ) (hT : 1 ≤ T) (m M a : ℕ) (ha : 1 ≤ a)
     (hm1 : 1 ≤ m) (hm : (m : ℝ) ≤ T) (hMT : 4 * T ≤ (M : ℝ))
@@ -609,7 +610,7 @@ theorem band_eval_error_local_power {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 �
       Real.exp (8 * (r : ℝ) * X0) ≤ Real.exp (κ * Real.log N) :=
         Real.exp_le_exp.mpr hscale
       _ = N ^ κ := by
-        rw [← Real.rpow_def_of_pos hN0]
+        rw [Real.rpow_def_of_pos hN0]
         congr 1
         ring
   have hpow :
@@ -663,8 +664,7 @@ theorem smoothBandLocalParameters (N : ℝ) (hN : 1 ≤ N)
   have hrUpper :
       (smoothBandLocalOrder N : ℝ) ≤ 2 * Real.log N + 1 := by
     have hc := Nat.ceil_lt_add_one (show 0 ≤ 2 * Real.log N by positivity)
-    unfold smoothBandLocalOrder at hc
-    linarith
+    simpa [smoothBandLocalOrder] using hc.le
   have hdLower :
       434 * Real.log N + 217 ≤ (smoothBandLocalDegree N : ℝ) := by
     unfold smoothBandLocalDegree
