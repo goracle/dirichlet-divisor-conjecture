@@ -46,7 +46,7 @@ theorem rhoDerivNumerator_succ (m j : ℕ) :
 /-- Polynomial numerators vanish above the diagonal. -/
 theorem rhoDerivNumerator_eq_zero_of_lt (m j : ℕ) (h : m < j) :
     rhoDerivNumerator m j = 0 := by
-  induction m generalizing j with
+  induction m generalizing j rho with
   | zero =>
       cases j with
       | zero => omega
