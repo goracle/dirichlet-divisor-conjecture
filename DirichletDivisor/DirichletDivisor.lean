@@ -458,3 +458,4 @@ import DirichletDivisor.SmoothTaylorBand
 import DirichletDivisor.BandSmoothEval
 import DirichletDivisor.BandSmoothAssembly
 import DirichletDivisor.BandSmoothDecomp
+import DirichletDivisor.BandSmoothFast

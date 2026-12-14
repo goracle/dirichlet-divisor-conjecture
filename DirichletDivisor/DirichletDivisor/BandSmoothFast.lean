@@ -1,0 +1,208 @@
+import DirichletDivisor.BandSmoothDecomp
+import DirichletDivisor.BandOverhang
+
+set_option linter.style.whitespace false
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+open Finset
+
+/-! # Fast evaluation of the actual truncated smoothed oscillatory sum
+
+This file adds the missing quantitative estimate to the exact identity in
+BandSmoothDecomp: the high-frequency overhang is bounded using the inverse-square
+tail, and every retained smoothed band is replaced by the Taylor/fast evaluator.
+The resulting theorem applies to the finite Fourier truncation appearing in
+the box-spline formula for S.
+-/
+
+/-- The smoothed column-frequency sum is bounded by the coefficient mass.
+The box-spline Fourier multiplier has absolute value at most one. -/
+theorem hiFSmooth_abs_le (c : ℕ → ℝ) (C : ℝ)
+    (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) (hC : 0 ≤ C)
+    (h : ℝ) (r : ℕ) (N : ℝ) (Y n : ℕ) :
+    |hiFSmooth c h r N Y n| ≤ (Y : ℝ) * C := by
+  unfold hiFSmooth
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  have hterm : ∀ a ∈ Icc 1 Y,
+      |c a * (cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ))) ^ r *
+        Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ))))| ≤ C := by
+    intro a ha
+    have hsm : |cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ)))| ^ r ≤ 1 :=
+      pow_le_one₀ (abs_nonneg _)
+        (abs_cosM_le_one (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ))))
+    have hcos : |Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))| ≤ 1 :=
+      Real.abs_cos_le_one _
+    have hmul :
+        |cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ)))| ^ r *
+          |Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))| ≤ 1 := by
+      calc
+        _ ≤ 1 * 1 :=
+          mul_le_mul hsm hcos (pow_nonneg (abs_nonneg _) r) zero_le_one
+        _ = 1 := by norm_num
+    rw [abs_mul, abs_mul, abs_pow]
+    calc
+      |c a| *
+          (|cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ)))| ^ r *
+            |Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))|)
+        ≤ C * 1 := mul_le_mul (hc a ha) hmul (abs_nonneg _) hC
+      _ = C := by ring
+  calc
+    ∑ a ∈ Icc 1 Y,
+        |c a * (cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ))) ^ r *
+          Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ))))|
+      ≤ ∑ a ∈ Icc 1 Y, C := Finset.sum_le_sum (fun a ha => hterm a ha)
+    _ = (Y : ℝ) * C := by simp
+
+/-- The overhang of the smoothed dyadic partition beyond Hmax.
+It has the same inverse-square tail as the unsmoothed overhang because the
+box-spline multiplier is bounded by one. -/
+theorem smooth_overhang_le
+    (H : ℝ) (hH : 0 < H) (J : ℕ) (Hmax Mc : ℕ)
+    (hHmax : 1 ≤ Hmax) (hMc : Hmax ≤ Mc)
+    (h : ℝ) (r : ℕ) (N : ℝ) (Y : ℕ)
+    (c : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
+    (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) :
+    |∑ j ∈ Finset.range J, ∑ n ∈ Ioc Hmax Mc,
+        partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth c h r N Y n|
+      ≤ (J : ℝ) * ((Y : ℝ) * C / (Hmax : ℝ)) := by
+  have hYC : 0 ≤ (Y : ℝ) * C := mul_nonneg (Nat.cast_nonneg _) hC
+  have hterm : ∀ j ∈ Finset.range J,
+      |∑ n ∈ Ioc Hmax Mc,
+        partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth c h r N Y n|
+        ≤ (Y : ℝ) * C / (Hmax : ℝ) := by
+    intro j _
+    have hT : 0 < H * 2 ^ j := mul_pos hH (by positivity)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    calc
+      ∑ n ∈ Ioc Hmax Mc,
+          |partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth c h r N Y n|
+        ≤ ∑ n ∈ Ioc Hmax Mc,
+            (Y : ℝ) * C * (1 / ((n : ℝ) ^ 2)) := by
+          apply Finset.sum_le_sum
+          intro n hn
+          have hn0 : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+          rw [abs_mul, abs_of_nonneg (partWeight_nonneg' _ _ hT hn0)]
+          calc
+            partWeight (H * 2 ^ j) (n : ℝ) * |hiFSmooth c h r N Y n|
+              ≤ (1 / ((n : ℝ) ^ 2)) * ((Y : ℝ) * C) :=
+                mul_le_mul (partWeight_le_inv_sq _ _ hT hn0)
+                  (hiFSmooth_abs_le c C hc hC h r N Y n)
+                  (abs_nonneg _) (by positivity)
+            _ = (Y : ℝ) * C * (1 / ((n : ℝ) ^ 2)) := by ring
+      _ = (Y : ℝ) * C *
+          ∑ n ∈ Ioc Hmax Mc, 1 / ((n : ℝ) ^ 2) := by
+            rw [Finset.mul_sum]
+      _ ≤ (Y : ℝ) * C * (1 / (Hmax : ℝ)) :=
+          mul_le_mul_of_nonneg_left
+            (inv_sq_tail Hmax Mc hHmax hMc) hYC
+      _ = (Y : ℝ) * C / (Hmax : ℝ) := by ring
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    ∑ j ∈ Finset.range J,
+        |∑ n ∈ Ioc Hmax Mc,
+          partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth c h r N Y n|
+      ≤ ∑ j ∈ Finset.range J, (Y : ℝ) * C / (Hmax : ℝ) :=
+        Finset.sum_le_sum hterm
+    _ = (J : ℝ) * ((Y : ℝ) * C / (Hmax : ℝ)) := by simp
+
+/-- The finite truncated oscillatory sum with the dyadic smoothed bands
+replaced by their per-column fast evaluators. -/
+noncomputable def oscTruncSmoothFast
+    (h : ℝ) (r : ℕ) (N : ℝ) (Y Hmax J : ℕ)
+    (H A B : ℝ) (d : ℕ) : ℝ :=
+  -(1 / (2 * Real.pi ^ 2)) *
+    ((∑ n ∈ Icc 1 Hmax,
+        middleWeight H n * hiFSmooth (cfun Y) h r N Y n) +
+      ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
+        cfun Y a * evalBand h r d B A (H * 2 ^ j) N a)
+
+/-- **Fast evaluation of the actual truncated smoothed oscillatory sum.**
+The error is the sum of (i) the Taylor-plus-fast-column error over all retained
+bands and columns and (ii) the inverse-square overhang beyond Hmax. -/
+theorem oscTrunc_smooth_fast_error
+    {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
+    (S A B H Tmax N X0 : ℝ) (J m Hmax Mc Y : ℕ)
+    (hH1 : 1 ≤ H) (hHT : H * 2 ^ J ≤ Tmax)
+    (hm1 : 1 ≤ m) (hmH : (m : ℝ) ≤ H)
+    (hmHm : m ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
+    (hJ : (Hmax : ℝ) ≤ H * 2 ^ J)
+    (hM : 4 * Tmax ≤ (Mc : ℝ))
+    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
+    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
+    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ)) :
+    |oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B d|
+      ≤ 1 / (2 * Real.pi ^ 2) *
+        ((J : ℝ) * (Y : ℝ) *
+            ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+          (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
+  have hH0 : 0 < H := by linarith
+  have hHmax1 : 1 ≤ Hmax := hm1.trans hmHm
+  let F : ℝ := ∑ n ∈ Icc 1 Hmax,
+    (1 / (n : ℝ) ^ 2) * hiFSmooth (cfun Y) h r N Y n
+  let mid : ℝ := ∑ n ∈ Icc 1 Hmax,
+    middleWeight H n * hiFSmooth (cfun Y) h r N Y n
+  let bands : ℝ := ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
+    cfun Y a * smBand h r (H * 2 ^ j) N m Mc a
+  let evals : ℝ := ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
+    cfun Y a * evalBand h r d B A (H * 2 ^ j) N a
+  let over : ℝ := ∑ j ∈ Finset.range J, ∑ n ∈ Ioc Hmax Mc,
+    partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth (cfun Y) h r N Y n
+  have hdecomp : F = mid + bands - over := by
+    dsimp [F, mid, bands, over]
+    exact weighted_band_smooth_decomp H (by linarith) J m Hmax Mc
+      hmH hmHm hHmaxMc hJ h r N Y (cfun Y)
+  have hglobal :=
+    weighted_band_smooth_eval_error hh r d hr S A B H Tmax N X0 J m Mc Y
+      hH1 hHT hm1 hmH hM hN1 hA hB hTl hS0 hSd hX0 hXr hdX
+      (cfun Y) (Y : ℝ) (Nat.cast_nonneg Y)
+      (fun a _ => cfun_abs_le Y a)
+  have hsub : bands - evals =
+      ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
+        cfun Y a * (smBand h r (H * 2 ^ j) N m Mc a -
+          evalBand h r d B A (H * 2 ^ j) N a) := by
+    dsimp [bands, evals]
+    simp only [mul_sub, Finset.sum_sub_distrib]
+  have hbandErr :
+      |bands - evals| ≤
+        (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) := by
+    rw [hsub]
+    exact hglobal
+  have hover :=
+    smooth_overhang_le H hH0 J Hmax Mc hHmax1 hHmaxMc
+      h r N Y (cfun Y) (Y : ℝ) (Nat.cast_nonneg Y)
+      (fun a ha => cfun_abs_le Y a)
+  have hcombined : |F - (mid + evals)| ≤
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+        (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by
+    have heq : F - (mid + evals) = (bands - evals) - over := by
+      rw [hdecomp]
+      dsimp [bands, evals, over, mid, F]
+      ring
+    rw [heq]
+    calc
+      |(bands - evals) + (-over)| ≤ |bands - evals| + |-over| :=
+        abs_add_le _ _
+      _ = |bands - evals| + |over| := by rw [abs_neg]
+      _ ≤
+        (J : ℝ) * (Y : ℝ) *
+            ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+          (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) :=
+        add_le_add hbandErr hover
+  have hosc :
+      oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B d =
+        -(1 / (2 * Real.pi ^ 2)) * (F - (mid + evals)) := by
+    dsimp [oscTruncSmoothFast, F, mid, evals]
+    rw [oscTrunc_smooth_regroup]
+    ring
+  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
+  rw [hosc, abs_mul, abs_neg, abs_of_nonneg hk]
+  exact mul_le_mul_of_nonneg_left hcombined hk
+
+end ThreeTen
+end DirichletDivisor
