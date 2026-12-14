@@ -1,4 +1,5 @@
 import DirichletDivisor.SmoothTaylorBand
+import DirichletDivisor.BandSmoothGrowth
 
 set_option linter.style.whitespace false
 
