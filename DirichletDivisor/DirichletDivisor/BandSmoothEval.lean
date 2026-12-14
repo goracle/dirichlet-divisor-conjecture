@@ -94,10 +94,14 @@ noncomputable def evalBand (h : ℝ) (r d : ℕ) (B A T N : ℝ) (a : ℕ) : ℝ
   then tayFast h r d T N A a else 0
 
 /-- Fast-evaluation error constant of one band (uniform in the column). -/
+/-- Taylor-weighted fast error with the smallest admissible exponent cap
+for each monomial.  The legacy parameter S is retained in the API; the
+hypothesis d ≤ S in band_eval_error guarantees the local caps are admissible,
+while the actual constants only depend on the monomial index. -/
 noncomputable def fastErrBand (h : ℝ) (r d : ℕ) (S A T N : ℝ) : ℝ :=
   ∑ k ∈ Finset.range d,
     (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ)
-      * (fastConstP S ((k : ℝ) - 2) T * N ^ (-A))
+      * (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
 
 theorem fastErrBand_nonneg (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T N : ℝ) (hT : 0 ≤ T)
     (hN : 0 < N) : 0 ≤ fastErrBand h r d S A T N := by
@@ -106,7 +110,7 @@ theorem fastErrBand_nonneg (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T N : ℝ) (h
   intro k _
   have hpi := Real.pi_pos
   have hL : 0 ≤ (r : ℝ) * h := mul_nonneg (Nat.cast_nonneg r) hh.le
-  have := fastConstP_nonneg S ((k : ℝ) - 2) T hT
+  have := fastConstP_nonneg (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T hT
   have := Real.rpow_nonneg hN.le (-A)
   positivity
 
@@ -120,7 +124,8 @@ theorem fastErrBand_mono (h : ℝ) (hh : 0 < h) (r d : ℕ) (S A T T' N : ℝ) (
   have hL : 0 ≤ (r : ℝ) * h := mul_nonneg (Nat.cast_nonneg r) hh.le
   have hc : 0 ≤ (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ) := by positivity
   have hNA := Real.rpow_nonneg hN.le (-A)
-  have hm := fastConstP_mono S ((k : ℝ) - 2) T T' (by linarith [Nat.cast_nonneg (α := ℝ) k]) hT hTT
+  have hm := fastConstP_mono (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T T'
+    (by linarith [Nat.cast_nonneg (α := ℝ) k]) hT hTT
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hm hNA) hc
 
 theorem band_eval_error {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
@@ -190,9 +195,13 @@ theorem band_eval_error {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
       have hkc : (k : ℝ) + 1 ≤ d := by exact_mod_cast hk'
       rw [abs_mul]
       have hcoef := coefK_abs_le hh r (a : ℝ) ha1 k
-      have hcol := column_fast_errorP_pick S ((k : ℝ) - 2) T hS0 (by linarith)
-        (by linarith) hT m M hm1 hm hMT N A hN1 hA hTl a
-      have hfc := fastConstP_nonneg S ((k : ℝ) - 2) T hT0.le
+      let Sk : ℝ := max 0 ((k : ℝ) - 1)
+      have hSk0 : 0 ≤ Sk := by dsimp [Sk]; positivity
+      have hSkp : (k : ℝ) - 1 ≤ Sk := by dsimp [Sk]; exact le_max_right _ _
+      have hcol := column_fast_errorP_pick Sk ((k : ℝ) - 2) T hSk0
+        (by linarith [Nat.cast_nonneg (α := ℝ) k]) hSkp
+        hT m M hm1 hm hMT N A hN1 hA hTl a
+      have hfc := fastConstP_nonneg Sk ((k : ℝ) - 2) T hT0.le
       have hNA := Real.rpow_nonneg hN0.le (-A)
       have hc0 : 0 ≤ (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ) := by positivity
       refine mul_le_mul hcoef ?_ (abs_nonneg _) hc0
