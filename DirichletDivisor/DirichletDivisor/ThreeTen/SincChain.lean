@@ -106,7 +106,6 @@ theorem hasDerivAt_inv_pow' (n : ℕ) (ρ : ℝ) (hρ : ρ ≠ 0) :
       have h := hinv.pow (m + 1)
       refine h.congr_deriv ?_
       push_cast
-      simp only [Nat.add_sub_cancel]
       ring
 
 /-- The `j,k` term of the chain-rule expansion. -/
