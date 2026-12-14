@@ -278,9 +278,9 @@ theorem oscTrunc_smooth_fast_error
       ring
     rw [heq]
     calc
-      |(bands - evals) + (-over)| ≤ |bands - evals| + |-over| :=
+      |(bands - evals) + (-overhang)| ≤ |bands - evals| + |-overhang| :=
         abs_add_le _ _
-      _ = |bands - evals| + |over| := by rw [abs_neg]
+      _ = |bands - evals| + |overhang| := by rw [abs_neg]
       _ ≤
         (J : ℝ) * (Y : ℝ) *
             ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
@@ -420,8 +420,7 @@ theorem smoothS_box_fast_approx_coarse
             (2 * N ^ (-B) +
               (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
                 (fastConstPSum S Tmax d * N ^ (-A))) +
-        (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) :=
-  by
+        (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by
     linarith [hband]
   have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
   have hscaled := mul_le_mul_of_nonneg_left htotal hk
