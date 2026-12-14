@@ -723,9 +723,40 @@ lemma fastGrowth_exp_to_power
     _ = N ^ (-A + κ) := by rw [← Real.rpow_add hN]
     _ = N ^ (κ - A) := by congr 1; ring
 
-/-- Power-sized approximation of the smoothed partial mean.  The proof reuses
-the already established exponential-form approximation and changes only its
-scalar error budget. -/
+/-- Explicit Fourier truncation and fast-evaluation error budget for the
+power-sized smoothed approximation. -/
+noncomputable def smoothSBoxFastPowerBudget
+    (h N A B κ : ℝ) (r : ℕ) (J Hmax Mc Y : ℕ) : ℝ :=
+  1 / (2 * Real.pi ^ 2) *
+    ∑ a ∈ Ioc 0 Y,
+      (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+        (1 / (Mc : ℝ))) +
+  1 / (2 * Real.pi ^ 2) *
+    ((J : ℝ) * (Y : ℝ) *
+        ((Y : ℝ) * (2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (κ - A))) +
+      ((J : ℝ) + 1) *
+        ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)))
+
+/-- Unfold the named power budget into its Fourier-tail and band-error terms. -/
+theorem smoothSBoxFastPowerBudget_eq
+    (h N A B κ : ℝ) (r : ℕ) (J Hmax Mc Y : ℕ) :
+    smoothSBoxFastPowerBudget h N A B κ r J Hmax Mc Y =
+      1 / (2 * Real.pi ^ 2) *
+        ∑ a ∈ Ioc 0 Y,
+          (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+            (1 / (Mc : ℝ))) +
+      1 / (2 * Real.pi ^ 2) *
+        ((J : ℝ) * (Y : ℝ) *
+            ((Y : ℝ) * (2 * N ^ (-B) +
+              fastGrowthConstant * N ^ (κ - A))) +
+          ((J : ℝ) + 1) *
+            ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
+  rfl
+
+/-- Power-sized approximation of the smoothed partial mean.  Its named
+right-hand-side budget is exactly the explicit Fourier-tail plus band-error
+expression in the budget specification theorem. -/
 theorem smoothS_box_fast_approx_power
     {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
     (N : ℝ) (hN : (r : ℝ) * h ≤ N)
@@ -745,17 +776,7 @@ theorem smoothS_box_fast_approx_power
     (hpowScale : 8 * (r : ℝ) * X0 ≤ κ * Real.log N) :
     |smoothS (boxSpline h r) N Y X -
         (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)|
-      ≤
-        1 / (2 * Real.pi ^ 2) *
-          ∑ a ∈ Ioc 0 Y,
-            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-              (1 / (Mc : ℝ))) +
-        1 / (2 * Real.pi ^ 2) *
-          ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) * (2 * N ^ (-B) +
-                fastGrowthConstant * N ^ (κ - A))) +
-            ((J : ℝ) + 1) *
-              ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
+      ≤ smoothSBoxFastPowerBudget h N A B κ r J Hmax Mc Y := by
   have hOld :=
     smoothS_box_fast_approx hh r d hr N hN Y X hX S A B H Tmax X0
       J m Hmax Mc hH1 hHT hm1 hmH hmHm hHmaxMc hJ hM
@@ -810,12 +831,13 @@ theorem smoothS_box_fast_approx_power
     add_le_add hmain le_rfl
   have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
   have hscaled := mul_le_mul_of_nonneg_left hbudget hk
-  exact hOld.trans (add_le_add_left hscaled
-    (1 / (2 * Real.pi ^ 2) *
-      ∑ a ∈ Ioc 0 Y,
-        (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-          (1 / (Mc : ℝ)))))
-
+  have hfinal :=
+    hOld.trans (add_le_add_left hscaled
+      (1 / (2 * Real.pi ^ 2) *
+        ∑ a ∈ Ioc 0 Y,
+          (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+            (1 / (Mc : ℝ))))
+  simpa [smoothSBoxFastPowerBudget] using hfinal
 
 
 end ThreeTen
