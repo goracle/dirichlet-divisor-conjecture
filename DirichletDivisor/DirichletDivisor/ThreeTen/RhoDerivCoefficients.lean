@@ -21,10 +21,10 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 /-- The coefficient of d/d rho in the transformed v-derivative. -/
-def rhoA (rho : R) : R := rho ^ 2 / (1 + rho ^ 2)
+def rhoA (rho : ℝ) : ℝ := rho ^ 2 / (1 + rho ^ 2)
 
 /-- Coefficient multiplying the j-th derivative after m applications. -/
-noncomputable def rhoDerivCoeff : Nat -> Nat -> R -> R
+noncomputable def rhoDerivCoeff : ℕ → Nat → ℝ → ℝ
   | 0, 0, _ => 1
   | 0, _ + 1, _ => 0
   | _ + 1, 0, _ => 0
@@ -33,19 +33,19 @@ noncomputable def rhoDerivCoeff : Nat -> Nat -> R -> R
         rhoA rho * rhoDerivCoeff m j rho
 
 /-- The defining coefficient recurrence. -/
-theorem rhoDerivCoeff_succ (m j : Nat) (rho : R) :
+theorem rhoDerivCoeff_succ (m j : ℕ) (rho : ℝ) :
     rhoDerivCoeff (m + 1) (j + 1) rho =
       rhoA rho * deriv (rhoDerivCoeff m (j + 1)) rho +
         rhoA rho * rhoDerivCoeff m j rho := by
   rfl
 
 /-- Every positive row has zero coefficient at derivative order zero. -/
-theorem rhoDerivCoeff_pos_zero (m : Nat) (rho : R) :
+theorem rhoDerivCoeff_pos_zero (m : ℕ) (rho : ℝ) :
     rhoDerivCoeff (m + 1) 0 rho = 0 := by
   rfl
 
 /-- Coefficients above the diagonal vanish. -/
-theorem rhoDerivCoeff_eq_zero_of_lt {m j : Nat} (h : m < j) :
+theorem rhoDerivCoeff_eq_zero_of_lt {m j : ℕ} (h : m < j) :
     rhoDerivCoeff m j = 0 := by
   induction m generalizing j with
   | zero =>
@@ -61,7 +61,7 @@ theorem rhoDerivCoeff_eq_zero_of_lt {m j : Nat} (h : m < j) :
           simp [rhoDerivCoeff, ih (j + 1) h1, ih j h2]
 
 /-- The diagonal coefficient is exactly rhoA^m. -/
-theorem rhoDerivCoeff_diag (m : Nat) (rho : R) :
+theorem rhoDerivCoeff_diag (m : ℕ) (rho : ℝ) :
     rhoDerivCoeff m m rho = rhoA rho ^ m := by
   induction m with
   | zero =>
