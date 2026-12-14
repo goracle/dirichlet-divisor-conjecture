@@ -634,5 +634,73 @@ theorem band_eval_error_local_power {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 �
         mul_le_mul_of_nonneg_left hpow fastGrowthConstant_nonneg
   exact hlocal.trans (add_le_add_left hfast (2 * N ^ (-B)))
 
+
+/-- A concrete logarithmic cutoff for the local smoothing split.
+For N with log N ≥ 12, take
+r = ceil(2 log N), X0 = 3, B = 2, kappa = 50, A = 52, and
+d = ceil(434 log N + 217).  These choices simultaneously ensure
+N^B ≤ X0^r, 8 r X0 ≤ kappa log N, and the Taylor-degree condition. -/
+noncomputable def smoothBandLocalOrder (N : ℝ) : ℕ :=
+  ⌈2 * Real.log N⌉₊
+
+/-- A degree large enough for both the Taylor-drop and fast-column bounds
+at the concrete logarithmic parameter choice. -/
+noncomputable def smoothBandLocalDegree (N : ℝ) : ℕ :=
+  ⌈434 * Real.log N + 217⌉₊
+
+theorem smoothBandLocalParameters (N : ℝ) (hN : 1 ≤ N)
+    (hlog : 12 ≤ Real.log N) :
+    N ^ 2 ≤ (3 : ℝ) ^ smoothBandLocalOrder N ∧
+      8 * (smoothBandLocalOrder N : ℝ) * 3 ≤ 50 * Real.log N ∧
+      72 * (smoothBandLocalOrder N : ℝ) * 3 +
+          2 * Real.log N + 1 ≤ (smoothBandLocalDegree N : ℝ) := by
+  have hN0 : 0 < N := by linarith
+  have hlog0 : 0 ≤ Real.log N := by linarith
+  have hrLower :
+      2 * Real.log N ≤ (smoothBandLocalOrder N : ℝ) := by
+    unfold smoothBandLocalOrder
+    exact Nat.le_ceil _
+  have hrUpper :
+      (smoothBandLocalOrder N : ℝ) ≤ 2 * Real.log N + 1 := by
+    have hc := Nat.ceil_lt_add_one (show 0 ≤ 2 * Real.log N by positivity)
+    unfold smoothBandLocalOrder at hc
+    linarith
+  have hdLower :
+      434 * Real.log N + 217 ≤ (smoothBandLocalDegree N : ℝ) := by
+    unfold smoothBandLocalDegree
+    exact Nat.le_ceil _
+  have hlog3 : 1 ≤ Real.log 3 := by
+    exact (Real.le_log_iff_exp_le (by norm_num : 0 < (3 : ℝ))).2
+      Real.exp_one_lt_three.le
+  have hNpow : N ^ 2 = Real.exp (2 * Real.log N) := by
+    rw [← Real.rpow_natCast, Real.rpow_def_of_pos hN0]
+    congr 1
+    ring
+  have h3pow :
+      (3 : ℝ) ^ smoothBandLocalOrder N =
+        Real.exp ((smoothBandLocalOrder N : ℝ) * Real.log 3) := by
+    rw [← Real.rpow_natCast, Real.rpow_def_of_pos (by norm_num : 0 < (3 : ℝ))]
+    congr 1
+    ring
+  have hlogexp :
+      2 * Real.log N ≤ (smoothBandLocalOrder N : ℝ) * Real.log 3 := by
+    have h1 : 2 * Real.log N ≤
+        (2 * Real.log N) * Real.log 3 := by
+      nlinarith [mul_nonneg hlog0 (sub_nonneg.mpr hlog3)]
+    have h2 :
+        (2 * Real.log N) * Real.log 3 ≤
+          (smoothBandLocalOrder N : ℝ) * Real.log 3 :=
+      mul_le_mul_of_nonneg_right hrLower (by positivity)
+    linarith
+  refine ⟨?_, ?_, ?_⟩
+  · calc
+      N ^ 2 = Real.exp (2 * Real.log N) := hNpow
+      _ ≤ Real.exp ((smoothBandLocalOrder N : ℝ) * Real.log 3) :=
+        Real.exp_le_exp.mpr hlogexp
+      _ = (3 : ℝ) ^ smoothBandLocalOrder N := h3pow.symm
+  · nlinarith [hrUpper, hlog]
+  · nlinarith [hrUpper, hdLower]
+
+
 end ThreeTen
 end DirichletDivisor
