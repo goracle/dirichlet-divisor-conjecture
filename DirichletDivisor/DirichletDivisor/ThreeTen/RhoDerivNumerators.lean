@@ -76,5 +76,66 @@ theorem rhoDerivNumerator_diag (m : ℕ) :
       rw [Nat.mul_succ, pow_succ, pow_succ]
       ring
 
+
+/-- Differentiating a polynomial over the common rational denominator
+produces the numerator recurrence's derivative term. -/
+theorem deriv_eval_div_one_add_sq_pow
+    (P : Polynomial ℝ) (m : ℕ) (rho : ℝ) :
+    deriv (fun x : ℝ => P.eval x / (1 + x ^ 2) ^ (2 * m)) rho =
+      (P.derivative.eval rho * (1 + rho ^ 2) -
+        (4 * (m : ℝ)) * rho * P.eval rho) /
+        (1 + rho ^ 2) ^ (2 * m + 1) := by
+  have hP : DifferentiableAt ℝ (fun x : ℝ => P.eval x) rho := by
+    exact (Polynomial.hasStrictDerivAt P rho).differentiableAt
+  have hden : DifferentiableAt ℝ
+      (fun x : ℝ => (1 + x ^ 2) ^ (2 * m)) rho := by
+    fun_prop
+  have hne : (1 + rho ^ 2) ^ (2 * m) ≠ 0 :=
+    pow_ne_zero _ (by positivity)
+  rw [deriv_div hP hden hne]
+  simp [Polynomial.deriv, deriv_pow]
+  <;> field_simp
+  <;> ring
+
+/-- The polynomial numerator recurrence represents the analytic
+derivative coefficients exactly. -/
+theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
+    rhoDerivCoeff m j rho =
+      (rhoDerivNumerator m j).eval rho /
+        (1 + rho ^ 2) ^ (2 * m) := by
+  induction m generalizing j with
+  | zero =>
+      cases j with
+      | zero =>
+          simp [rhoDerivCoeff, rhoDerivNumerator]
+      | succ j =>
+          simp [rhoDerivCoeff, rhoDerivNumerator]
+  | succ m ih =>
+      cases j with
+      | zero =>
+          simp [rhoDerivCoeff, rhoDerivNumerator]
+      | succ j =>
+          rw [rhoDerivCoeff_succ]
+          have hfun :
+              rhoDerivCoeff m (j + 1) =
+                fun x : ℝ =>
+                  (rhoDerivNumerator m (j + 1)).eval x /
+                    (1 + x ^ 2) ^ (2 * m) := by
+            funext x
+            exact ih (j + 1) x
+          rw [hfun]
+          rw [deriv_eval_div_one_add_sq_pow
+            (rhoDerivNumerator m (j + 1)) m rho]
+          rw [ih j]
+          rw [rhoDerivNumerator_succ]
+          simp only [Polynomial.eval_mul, Polynomial.eval_pow,
+            Polynomial.eval_add, Polynomial.eval_sub,
+            Polynomial.eval_X, Polynomial.eval_C]
+          unfold rhoA
+          have hD : 1 + rho ^ 2 ≠ 0 := by positivity
+          field_simp [hD]
+          <;> ring
+
+
 end ThreeTen
 end DirichletDivisor
