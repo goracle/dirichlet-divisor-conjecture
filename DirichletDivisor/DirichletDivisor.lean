@@ -422,6 +422,7 @@ import DirichletDivisor.CubicTotalCalls
 import DirichletDivisor.BandCentral
 import DirichletDivisor.BandKernelTaylor
 import DirichletDivisor.BandFastColumn
+import DirichletDivisor.BandTaylorPick
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
