@@ -115,8 +115,13 @@ theorem rhoA_le_rho_sq (rho : ℝ) : rhoA rho ≤ rho ^ 2 := by
 /-- The derivative of the coordinate speed, in rational form. -/
 theorem deriv_rhoA (rho : ℝ) :
     deriv rhoA rho = 2 * rho / (1 + rho ^ 2) ^ 2 := by
-  simp [rhoA]
-  <;> field_simp
+  change deriv (fun x : ℝ => x ^ 2 / (1 + x ^ 2)) rho =
+    2 * rho / (1 + rho ^ 2) ^ 2
+  have hnum : DifferentiableAt ℝ (fun x : ℝ => x ^ 2) rho := by
+    fun_prop
+  have hden : DifferentiableAt ℝ (fun x : ℝ => 1 + x ^ 2) rho := by
+    fun_prop
+  rw [deriv_div hnum hden (by positivity : 1 + rho ^ 2 ≠ 0)]
   <;> ring
 
 /-- The order-two off-diagonal coefficient has an exact rational form. -/
@@ -124,14 +129,14 @@ theorem rhoDerivCoeff_two_one (rho : ℝ) :
     rhoDerivCoeff 2 1 rho =
       2 * rho ^ 3 / (1 + rho ^ 2) ^ 3 := by
   rw [rhoDerivCoeff_succ 1 0 rho]
-  rw [rhoDerivCoeff_one_one_fun]
-  have hz : rhoDerivCoeff 1 0 = 0 := by
-    funext x
+  rw [rhoDerivCoeff_one_one_fun, deriv_rhoA]
+  have hz : rhoDerivCoeff 1 0 rho = 0 := by
     rfl
-  rw [hz, deriv_rhoA]
+  rw [hz]
+  simp only [mul_zero, add_zero]
   unfold rhoA
   field_simp
-  <;> ring
+  <;> ring_nf
 
 /-- The first off-diagonal coefficient has the predicted small-rho order. -/
 theorem rhoDerivCoeff_two_one_small (rho : ℝ) (hrho : 0 ≤ rho) :
