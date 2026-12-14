@@ -123,14 +123,16 @@ theorem deriv_eval_div_one_add_sq_pow
             (1 + rho ^ 2) ^ (m * 2 - 1) * 4 =
           rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
       calc
-        _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
-              ((1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2)) * 4 := by ring
-        _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
-              (1 + rho ^ 2) ^ (m * 2) * 4 := by rw [hpow]
-        _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by rw [hpower]
+        _ = rho * P.eval rho * (m : ℝ) *
+              ((1 + rho ^ 2) ^ (m * 2) *
+                ((1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2))) * 4 := by ring
+        _ = rho * P.eval rho * (m : ℝ) *
+              ((1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2)) * 4 := by rw [hpow]
+        _ = rho * P.eval rho * (m : ℝ) *
+              (1 + rho ^ 2) ^ (m * 4) * 4 := by rw [hpower]
     simp only [show 2 * m = m * 2 by omega]
     field_simp [hne]
-    nlinarith [hterm]
+    linear_combination hterm
 
 /-- The polynomial numerator recurrence represents the analytic
 derivative coefficients exactly. -/
@@ -197,15 +199,16 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
                 omega
               calc
                 _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                      (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
-                      ((1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2)) * 4 := by ring
+                      (m : ℝ) *
+                      ((1 + rho ^ 2) ^ (m * 2) *
+                        ((1 + rho ^ 2) ^ (m * 2 - 1) * (1 + rho ^ 2))) * 4 := by ring
                 _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                      (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
-                      (1 + rho ^ 2) ^ (m * 2) * 4 := by rw [hpow]
+                      (m : ℝ) *
+                      ((1 + rho ^ 2) ^ (m * 2) * (1 + rho ^ 2) ^ (m * 2)) * 4 := by rw [hpow]
                 _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
                       (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by rw [hpower]
           field_simp [hD]
-          nlinarith [hterm]
+          linear_combination hterm
 
 
 end ThreeTen
