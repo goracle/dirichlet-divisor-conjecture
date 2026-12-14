@@ -24,7 +24,7 @@ noncomputable def fastConstPSum (_S T : ℝ) (d : ℕ) : ℝ :=
     fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T
 
 theorem fastConstPSum_nonneg (_S T : ℝ) (d : ℕ) (hT : 0 ≤ T) :
-    0 ≤ fastConstPSum S T d := by
+    0 ≤ fastConstPSum _S T d := by
   unfold fastConstPSum
   apply Finset.sum_nonneg
   intro k hk
@@ -33,7 +33,7 @@ theorem fastConstPSum_nonneg (_S T : ℝ) (d : ℕ) (hT : 0 ≤ T) :
 /-- The aggregate Taylor-evaluation constant is monotone in the band endpoint. -/
 theorem fastConstPSum_mono (_S T T' : ℝ) (d : ℕ)
     (hT : 0 ≤ T) (hTT' : T ≤ T') :
-    fastConstPSum S T d ≤ fastConstPSum S T' d := by
+    fastConstPSum _S T d ≤ fastConstPSum _S T' d := by
   unfold fastConstPSum
   apply Finset.sum_le_sum
   intro k hk
@@ -260,7 +260,7 @@ theorem fastErrBand_exp_le
         Real.exp (16 * Real.pi * ((r : ℝ) * h) * T) := by rw [hz]
 
 theorem fastConstP_le_PSum (_S T : ℝ) (d k : ℕ) (hT : 0 ≤ T) (hk : k < d) :
-    fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T ≤ fastConstPSum S T d := by
+    fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T ≤ fastConstPSum _S T d := by
   unfold fastConstPSum
   exact Finset.single_le_sum
     (s := Finset.range d)
