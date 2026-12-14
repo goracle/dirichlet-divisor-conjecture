@@ -43,7 +43,6 @@ theorem coefK_abs_le {h : ℝ} (hh : 0 < h) (r : ℕ) (a : ℝ) (ha : 1 ≤ a) (
       _ = 1 := by simp
   have hmom := abs_moment_le (compactMeanZero_boxSpline hh r) k
   have hfac : (0 : ℝ) < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
-  have hL : 0 ≤ (r : ℝ) * h := mul_nonneg (Nat.cast_nonneg r) hh.le
   have h2a : (2 * Real.pi / a) ^ k ≤ (2 * Real.pi) ^ k :=
     pow_le_pow_left₀ (by positivity) (div_le_self (by positivity) ha) k
   rw [abs_mul, abs_mul, abs_div, abs_of_pos hfac, abs_pow, abs_of_nonneg (by positivity :
@@ -158,8 +157,6 @@ theorem fastErrBandAt_exp_le
           Real.exp (16 * Real.pi * ((r : ℝ) * h) * T / a) := by
   classical
   let z : ℝ := (2 * Real.pi * ((r : ℝ) * h) / a) * (8 * T)
-  have hrad : 0 ≤ 2 * Real.pi * ((r : ℝ) * h) / a := by positivity
-  have hT0 : 0 ≤ 8 * T := by positivity
   have hz0 : 0 ≤ z := by dsimp [z]; positivity
   have hz : z = 16 * Real.pi * ((r : ℝ) * h) * T / a := by
     dsimp [z]
@@ -255,7 +252,6 @@ theorem band_eval_error {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
   have hlog := Real.log_nonneg hN1
   have hNB : 0 ≤ N ^ (-B) := Real.rpow_nonneg hN0.le _
   have hr0 : (0 : ℝ) < r := by exact_mod_cast hr
-  have hL : 0 ≤ (r : ℝ) * h := mul_nonneg hr0.le hh.le
   have hfe := fastErrBand_nonneg h hh r d S A T N hT0.le hN0
   have h2T : 2 / T ≤ 2 := by
     rw [div_le_iff₀ hT0]; linarith

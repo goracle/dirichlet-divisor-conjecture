@@ -36,8 +36,8 @@ theorem weighted_band_smooth_eval_error
       ≤ (J : ℝ) * (Y : ℝ) *
           (C * (2 * N ^ (-B) +
             fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) := by
-  have hN0 : 0 < N := by linarith
   have hH0 : 0 ≤ H := by linarith
+<<<<<<< HEAD
   have hlocal0 : 0 ≤ fastGrowthConstant * N ^ (-A) *
       Real.exp (8 * (r : ℝ) * X0) :=
     mul_nonneg (mul_nonneg fastGrowthConstant_nonneg (Real.rpow_nonneg hN0.le _))
@@ -45,6 +45,8 @@ theorem weighted_band_smooth_eval_error
   have hErr0 : 0 ≤ 2 * N ^ (-B) +
       fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) :=
     add_nonneg (mul_nonneg zero_le_two (Real.rpow_nonneg hN0.le _)) hlocal0
+=======
+>>>>>>> e50c8241a494135618d2d9682bfadc72d55ffd56
   have hterm : ∀ j ∈ Finset.range J, ∀ a ∈ Icc 1 Y,
       |c a * (smBand h r (H * 2 ^ j) N m M a
         - evalBandLocal h r d B A X0 (H * 2 ^ j) N a)|

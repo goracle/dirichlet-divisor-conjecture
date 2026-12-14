@@ -1,5 +1,4 @@
 import DirichletDivisor.BandFastColumnP
-import DirichletDivisor.BandFastTotalP
 
 set_option linter.style.whitespace false
 
