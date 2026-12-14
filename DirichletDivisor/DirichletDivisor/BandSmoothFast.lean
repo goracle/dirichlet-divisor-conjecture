@@ -11,12 +11,11 @@ open MeasureTheory
 
 /-! # Fast evaluation of the actual truncated smoothed oscillatory sum
 
-This file adds the missing quantitative estimate to the exact identity in
-BandSmoothDecomp: the high-frequency overhang is bounded using the inverse-square
-tail, and every retained smoothed band is replaced by the Taylor/fast evaluator.
-The local cutoff retains the reciprocal-column decay in the Taylor coefficients; columns
-outside that range are discarded using the sinc decay. The resulting theorem applies to the
-finite Fourier truncation appearing in the box-spline formula for S.
+This file adds the quantitative estimate to the exact identity in BandSmoothDecomp.
+The local cutoff retains reciprocal-column decay in the Taylor coefficients; columns
+outside that range are discarded using sinc decay. The high-frequency overhang and
+the raw Fourier tail also retain the box-spline decay, so the natural cutoff is on
+the order of Y/h rather than the much larger unsmoothed absolute-tail scale.
 -/
 
 /-- Sum of the monomial fast-evaluation constants needed by a Taylor expansion. -/
@@ -475,7 +474,8 @@ noncomputable def oscTruncSmoothFast
 
 /-- **Fast evaluation of the actual truncated smoothed oscillatory sum.**
 The error is the sum of (i) the Taylor-plus-fast-column error over all retained
-bands and columns and (ii) the inverse-square overhang beyond Hmax. -/
+bands and columns and (ii) the overhang and raw tail beyond Hmax.  Under
+X0*Y ≤ 2*pi*Hmax*h, both tails gain the factor N^(-B). -/
 theorem oscTrunc_smooth_fast_error
     {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
     (S A B H Tmax N X0 : ℝ) (J m Hmax Mc Y : ℕ)
