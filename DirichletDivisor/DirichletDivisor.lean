@@ -429,6 +429,8 @@ import DirichletDivisor.BandFastAssembly
 import DirichletDivisor.BandOverhang
 import DirichletDivisor.OscFastLink
 import DirichletDivisor.SincTaylor
+import DirichletDivisor.FsDecayPow
+import DirichletDivisor.BandDilateP
 import DirichletDivisor.ThreeTen.RowSplit
 import DirichletDivisor.ThreeTen.NonStationary
 import DirichletDivisor.ThreeTen.FmRowBound
