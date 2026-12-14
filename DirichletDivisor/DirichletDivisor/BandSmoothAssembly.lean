@@ -146,7 +146,7 @@ theorem weighted_band_smooth_eval_error_power
       Real.exp (8 * (r : ℝ) * X0) ≤ Real.exp (κ * Real.log N) :=
         Real.exp_le_exp.mpr hscale
       _ = N ^ κ := by
-        rw [← Real.rpow_def_of_pos hN0]
+        rw [Real.rpow_def_of_pos hN0]
         congr 1
         ring
   have hpow :
