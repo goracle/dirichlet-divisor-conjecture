@@ -795,5 +795,61 @@ theorem smoothS_box_fast_approx
   rw [heq]
   exact (abs_add_le _ _).trans (add_le_add htrunc hfast)
 
+
+/-- Power-sized approximation of the smoothed partial mean.  This is the
+parameter-facing theorem: the column loss is a fixed power and the
+high-frequency tails retain the box-spline decay. -/
+theorem smoothS_box_fast_approx_power
+    {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
+    (N : ℝ) (hN : (r : ℝ) * h ≤ N)
+    (Y X : ℕ) (hX : N + (r : ℝ) * h ≤ (X : ℝ))
+    (S A B H Tmax X0 κ : ℝ) (J m Hmax Mc : ℕ)
+    (hH1 : 1 ≤ H) (hHT : H * 2 ^ J ≤ Tmax)
+    (hm1 : 1 ≤ m) (hmH : (m : ℝ) ≤ H)
+    (hmHm : m ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
+    (hJ : (Hmax : ℝ) ≤ H * 2 ^ J)
+    (hM : 4 * Tmax ≤ (Mc : ℝ))
+    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
+    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
+    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h)
+    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ))
+    (hpowScale : 8 * (r : ℝ) * X0 ≤ κ * Real.log N) :
+    |smoothS (boxSpline h r) N Y X -
+        (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)|
+      ≤
+        1 / (2 * Real.pi ^ 2) *
+          ∑ a ∈ Ioc 0 Y,
+            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+              (1 / (Mc : ℝ))) +
+        1 / (2 * Real.pi ^ 2) *
+          ((J : ℝ) * (Y : ℝ) *
+              ((Y : ℝ) * (2 * N ^ (-B) +
+                fastGrowthConstant * N ^ (κ - A))) +
+            ((J : ℝ) + 1) *
+              ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
+  have hHmax1 : 1 ≤ Hmax := hm1.trans hmHm
+  have hMc1 : (1 : ℝ) ≤ (Mc : ℝ) := by
+    have hn : (1 : ℕ) ≤ Mc := hHmax1.trans hHmaxMc
+    exact_mod_cast hn
+  have htrunc :=
+    smoothS_box_approx hh r N hN Y X hX (M := Mc) hMc1
+  have hfast :=
+    oscTrunc_smooth_fast_error_power hh r d hr S A B H Tmax N X0 κ
+      J m Hmax Mc Y hH1 hHT hm1 hmH hmHm hHmaxMc hJ hM
+      hN1 hA hB hTl hS0 hSd hX0 hXr hscale hdX hpowScale
+  have heq :
+      smoothS (boxSpline h r) N Y X -
+          (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)
+        =
+        (smoothS (boxSpline h r) N Y X -
+            (elemBox h r N Y + oscTrunc h r N Y Mc)) +
+          (oscTrunc h r N Y Mc -
+            oscTruncSmoothFast h r N Y Hmax J H A B X0 d) := by
+    ring
+  rw [heq]
+  exact (abs_add_le _ _).trans (add_le_add htrunc hfast)
+
 end ThreeTen
 end DirichletDivisor
