@@ -206,8 +206,8 @@ theorem band_eval_error {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
       have hc0 : 0 ≤ (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ) := by positivity
       refine mul_le_mul hcoef ?_ (abs_nonneg _) hc0
       refine hcol.trans ?_
-      calc T⁻¹ * (fastConstP S ((k : ℝ) - 2) T * N ^ (-A))
-          ≤ 1 * (fastConstP S ((k : ℝ) - 2) T * N ^ (-A)) :=
+      calc T⁻¹ * (fastConstP Sk ((k : ℝ) - 2) T * N ^ (-A))
+          ≤ 1 * (fastConstP Sk ((k : ℝ) - 2) T * N ^ (-A)) :=
             mul_le_mul_of_nonneg_right hTinv (mul_nonneg hfc hNA)
         _ = _ := one_mul _
     have := abs_sub_le (smBand h r T N m M a) (tayBand h r d T N m M a)
