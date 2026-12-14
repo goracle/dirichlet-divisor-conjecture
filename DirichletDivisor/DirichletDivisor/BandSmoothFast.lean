@@ -7,6 +7,7 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 open Finset
+open MeasureTheory
 
 /-! # Fast evaluation of the actual truncated smoothed oscillatory sum
 
@@ -32,6 +33,9 @@ theorem fastConstP_le_PSum (S T : ℝ) (d k : ℕ) (hT : 0 ≤ T) (hk : k < d) :
     fastConstP S ((k : ℝ) - 2) T ≤ fastConstPSum S T d := by
   unfold fastConstPSum
   exact Finset.single_le_sum
+    (s := Finset.range d)
+    (f := fun i => fastConstP S ((i : ℝ) - 2) T)
+    (a := k)
     (fun i hi => fastConstP_nonneg S ((i : ℝ) - 2) T hT)
     (Finset.mem_range.mpr hk)
 
@@ -72,7 +76,7 @@ theorem fastErrBand_coarse_le
     have hpow2 : q ^ k ≤ q ^ d := pow_le_pow_right₀ hq1 hkle
     have hpow : x ^ k ≤ q ^ d := hpow1.trans hpow2
     have hfac : (1 : ℝ) ≤ (k.factorial : ℝ) := by
-      exact_mod_cast (Nat.one_le_factorial k)
+      exact_mod_cast (Nat.factorial_pos k)
     have hfac0 : (0 : ℝ) < (k.factorial : ℝ) := by
       exact_mod_cast (Nat.factorial_pos k)
     have hcoef : x ^ k / (k.factorial : ℝ) ≤ q ^ d := by
@@ -106,10 +110,11 @@ theorem fastErrBand_coarse_le
 /-- The smoothed column-frequency sum is bounded by the coefficient mass.
 The box-spline Fourier multiplier has absolute value at most one. -/
 theorem hiFSmooth_abs_le (c : ℕ → ℝ) (C : ℝ)
-    (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) (hC : 0 ≤ C)
-    (h : ℝ) (hh : 0 < h) (r : ℕ) (N : ℝ) (Y n : ℕ) :
+    (Y : ℕ) (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) (hC : 0 ≤ C)
+    (h : ℝ) (hh : 0 < h) (r : ℕ) (N : ℝ) (n : ℕ) :
     |hiFSmooth c h r N Y n| ≤ (Y : ℝ) * C := by
-  haveI : IsProbabilityMeasure (unifH h) := (compactMeanZero_unifH hh).prob
+  letI : MeasureTheory.IsProbabilityMeasure (unifH h) :=
+    (compactMeanZero_unifH hh).prob
   unfold hiFSmooth
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   have hterm : ∀ a ∈ Icc 1 Y,
@@ -126,7 +131,7 @@ theorem hiFSmooth_abs_le (c : ℕ → ℝ) (C : ℝ)
           |Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))| ≤ 1 := by
       calc
         _ ≤ 1 * 1 :=
-          mul_le_mul hsm hcos (pow_nonneg (abs_nonneg _) r) zero_le_one
+          mul_le_mul hsm hcos (abs_nonneg _) zero_le_one
         _ = 1 := by norm_num
     rw [abs_mul, abs_mul, abs_pow]
     calc
@@ -175,7 +180,7 @@ theorem smooth_overhang_le
             partWeight (H * 2 ^ j) (n : ℝ) * |hiFSmooth c h r N Y n|
               ≤ (1 / ((n : ℝ) ^ 2)) * ((Y : ℝ) * C) :=
                 mul_le_mul (partWeight_le_inv_sq _ _ hT hn0)
-                  (hiFSmooth_abs_le c C hc hC h hh r N Y n)
+                  (hiFSmooth_abs_le c C Y hc hC h hh r N n)
                   (abs_nonneg _) (by positivity)
             _ = (Y : ℝ) * C * (1 / ((n : ℝ) ^ 2)) := by ring
       _ = (Y : ℝ) * C *
@@ -236,10 +241,10 @@ theorem oscTrunc_smooth_fast_error
     cfun Y a * smBand h r (H * 2 ^ j) N m Mc a
   let evals : ℝ := ∑ j ∈ Finset.range J, ∑ a ∈ Icc 1 Y,
     cfun Y a * evalBand h r d B A (H * 2 ^ j) N a
-  let over : ℝ := ∑ j ∈ Finset.range J, ∑ n ∈ Ioc Hmax Mc,
+  let overhang : ℝ := ∑ j ∈ Finset.range J, ∑ n ∈ Ioc Hmax Mc,
     partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth (cfun Y) h r N Y n
-  have hdecomp : F = mid + bands - over := by
-    dsimp [F, mid, bands, over]
+  have hdecomp : F = mid + bands - overhang := by
+    dsimp [F, mid, bands, overhang]
     exact weighted_band_smooth_decomp H (by linarith) J m Hmax Mc
       hmH hmHm hHmaxMc hJ h r N Y (cfun Y)
   have hglobal :=
@@ -267,9 +272,9 @@ theorem oscTrunc_smooth_fast_error
       (J : ℝ) * (Y : ℝ) *
           ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
         (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by
-    have heq : F - (mid + evals) = (bands - evals) - over := by
+    have heq : F - (mid + evals) = (bands - evals) - overhang := by
       rw [hdecomp]
-      dsimp [bands, evals, over, mid, F]
+      dsimp [bands, evals, overhang, mid, F]
       ring
     rw [heq]
     calc
@@ -392,7 +397,7 @@ theorem smoothS_box_fast_approx_coarse
             (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
               (fastConstPSum S Tmax d * N ^ (-A))) := by
     apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg Y)
-    exact add_le_add_left hcoarse (2 * N ^ (-B))
+    linarith [hcoarse]
   have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) :=
     mul_nonneg (Nat.cast_nonneg J) (Nat.cast_nonneg Y)
   have hband :
@@ -403,8 +408,8 @@ theorem smoothS_box_fast_approx_coarse
           ((Y : ℝ) *
             (2 * N ^ (-B) +
               (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
-                (fastConstPSum S Tmax d * N ^ (-A))) :=
-    mul_le_mul_of_nonneg_left hinner hJY
+                (fastConstPSum S Tmax d * N ^ (-A))) := by
+    exact mul_le_mul_of_nonneg_left hinner hJY
   have htotal :
       (J : ℝ) * (Y : ℝ) *
           ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
@@ -416,11 +421,27 @@ theorem smoothS_box_fast_approx_coarse
               (d : ℝ) * (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
                 (fastConstPSum S Tmax d * N ^ (-A))) +
         (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) :=
-    add_le_add_right hband _
+  by
+    linarith [hband]
   have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
   have hscaled := mul_le_mul_of_nonneg_left htotal hk
   unfold oscTruncSmoothFast at hfast ⊢
-  exact hfast.trans (add_le_add_left hscaled _)
+  have hfinal :
+      (1 / (2 * Real.pi ^ 2)) *
+          ((J : ℝ) * (Y : ℝ) *
+              ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
+            (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)))
+        ≤
+      (1 / (2 * Real.pi ^ 2)) *
+          ((J : ℝ) * (Y : ℝ) *
+              ((Y : ℝ) *
+                (2 * N ^ (-B) +
+                  (d : ℝ) *
+                    (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
+                    (fastConstPSum S Tmax d * N ^ (-A)))) +
+            (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
+    nlinarith [hscaled]
+  exact hfast.trans hfinal
 
 end ThreeTen
 end DirichletDivisor
