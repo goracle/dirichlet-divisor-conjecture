@@ -173,11 +173,11 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
           simp only [show 2 * m = m * 2 by omega]
           have hterm :
               rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                  (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
-                  (1 + rho ^ 2) ^ (2 * m - 1) * 4 +
+                  (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
+                  (1 + rho ^ 2) ^ (m * 2 - 1) * 4 +
                 rho ^ 3 * (rhoDerivNumerator m (j + 1)).eval rho *
-                  (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
-                  (1 + rho ^ 2) ^ (2 * m - 1) * 4 =
+                  (m : ℝ) * (1 + rho ^ 2) ^ (m * 2) *
+                  (1 + rho ^ 2) ^ (m * 2 - 1) * 4 =
               rho * (rhoDerivNumerator m (j + 1)).eval rho *
                 (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
             by_cases hm : m = 0
