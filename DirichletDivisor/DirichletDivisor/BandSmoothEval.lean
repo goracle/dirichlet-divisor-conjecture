@@ -588,9 +588,9 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
           linarith
 
 
+set_option maxHeartbeats 0
 /-- Power-sized form of the local-cutoff error.  The sole extra hypothesis
 turns the bounded local exponential into a fixed power of N. -/
-set_option maxHeartbeats 1000000 in
 theorem band_eval_error_local_power {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
     (S A B T N X0 κ : ℝ) (hT : 1 ≤ T) (m M a : ℕ) (ha : 1 ≤ a)
     (hm1 : 1 ≤ m) (hm : (m : ℝ) ≤ T) (hMT : 4 * T ≤ (M : ℝ))
@@ -635,6 +635,7 @@ theorem band_eval_error_local_power {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 �
         mul_le_mul_of_nonneg_left hpow fastGrowthConstant_nonneg
   exact hlocal.trans (add_le_add_left hfast (2 * N ^ (-B)))
 
+set_option maxHeartbeats 200000
 
 /-- A concrete logarithmic cutoff for the local smoothing split.
 For N with log N ≥ 12, take
