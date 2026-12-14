@@ -408,7 +408,7 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
     rw [div_le_iff₀ hT0]; linarith
   by_cases hcond : 16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ)
       ≤ 8 * (r : ℝ) * X0
-  · have hev : evalBand h r d B A T N a = tayFast h r d T N A a := by
+  · have hev : evalBandLocal h r d B A X0 T N a = tayFast h r d T N A a := by
       unfold evalBand
       rw [if_pos hcond]
     rw [hev]
@@ -474,7 +474,6 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
       fastErrBandAt_exp_le h hh r d S A T N (a : ℝ) hT hN0 ha0
     have hscale : 16 * Real.pi * ((r : ℝ) * h) * T / (a : ℝ)
         ≤ 8 * (r : ℝ) * X0 := by
-      rw [← hc1]
       nlinarith [hcond]
     have hcoef0 : 0 ≤ fastGrowthConstant * N ^ (-A) := by positivity
     have hfastBound :
@@ -490,7 +489,7 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
     have := abs_sub_le (smBand h r T N m M a) (tayBand h r d T N m M a)
       (tayFast h r d T N A a)
     linarith
-  · have hev : evalBand h r d B A T N a = 0 := by
+  · have hev : evalBandLocal h r d B A X0 T N a = 0 := by
       unfold evalBand
       rw [if_neg hcond]
     rw [hev, sub_zero]
