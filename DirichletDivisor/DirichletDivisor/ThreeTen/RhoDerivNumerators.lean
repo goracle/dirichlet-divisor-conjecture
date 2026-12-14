@@ -102,13 +102,20 @@ theorem deriv_eval_div_one_add_sq_pow
   by_cases hm : m = 0
   · subst m
     simp [Polynomial.deriv]
+    have hA : 1 + rho ^ 2 ≠ 0 := by positivity
+    field_simp [hA]
   · have hpow :
         (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
           (1 + rho ^ 2) ^ (2 * m) := by
-      calc
-        (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
-            (1 + rho ^ 2) ^ ((2 * m - 1) + 1) := by rw [pow_succ]
-        _ = (1 + rho ^ 2) ^ (2 * m) := by congr 1; omega
+      rw [← pow_succ]
+      congr 1
+      omega
+    have hpower :
+        (1 + rho ^ 2) ^ (2 * m) * (1 + rho ^ 2) ^ (2 * m) =
+          (1 + rho ^ 2) ^ (m * 4) := by
+      rw [← pow_add]
+      congr 1
+      omega
     have hterm :
         rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
             (1 + rho ^ 2) ^ (2 * m - 1) * 4 +
@@ -120,12 +127,9 @@ theorem deriv_eval_div_one_add_sq_pow
               ((1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2)) * 4 := by ring
         _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
               (1 + rho ^ 2) ^ (2 * m) * 4 := by rw [hpow]
-        _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
-              rw [← pow_add]
-              congr 1
-              omega
+        _ = rho * P.eval rho * (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by rw [hpower]
     field_simp [hne]
-    linear_combination -hterm
+    linear_combination hterm
 
 /-- The polynomial numerator recurrence represents the analytic
 derivative coefficients exactly. -/
@@ -180,10 +184,15 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
             · have hpow :
                   (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
                     (1 + rho ^ 2) ^ (2 * m) := by
-                calc
-                  (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
-                      (1 + rho ^ 2) ^ ((2 * m - 1) + 1) := by rw [pow_succ]
-                  _ = (1 + rho ^ 2) ^ (2 * m) := by congr 1; omega
+                rw [← pow_succ]
+                congr 1
+                omega
+              have hpower :
+                  (1 + rho ^ 2) ^ (2 * m) * (1 + rho ^ 2) ^ (2 * m) =
+                    (1 + rho ^ 2) ^ (m * 4) := by
+                rw [← pow_add]
+                congr 1
+                omega
               calc
                 _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
                       (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
@@ -192,12 +201,9 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
                       (m : ℝ) * (1 + rho ^ 2) ^ (2 * m) *
                       (1 + rho ^ 2) ^ (2 * m) * 4 := by rw [hpow]
                 _ = rho * (rhoDerivNumerator m (j + 1)).eval rho *
-                      (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by
-                      rw [← pow_add]
-                      congr 1
-                      omega
+                      (m : ℝ) * (1 + rho ^ 2) ^ (m * 4) * 4 := by rw [hpower]
           field_simp [hD]
-          linear_combination -hterm
+          linear_combination hterm
 
 
 end ThreeTen
