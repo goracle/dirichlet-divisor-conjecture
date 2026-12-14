@@ -91,16 +91,28 @@ theorem deriv_eval_div_one_add_sq_pow
       (4 * (m : ℝ)) * rho * P.eval rho) /
       (1 + rho ^ 2) ^ (2 * m + 1)
   have hP : DifferentiableAt ℝ (fun x : ℝ => P.eval x) rho := by
-    exact (Polynomial.hasStrictDerivAt P rho).differentiableAt
+    fun_prop
   have hden : DifferentiableAt ℝ
       (fun x : ℝ => (1 + x ^ 2) ^ (2 * m)) rho := by
     fun_prop
   have hne : (1 + rho ^ 2) ^ (2 * m) ≠ 0 :=
     pow_ne_zero _ (by positivity)
   rw [deriv_div hP hden hne]
-  simp [Polynomial.deriv, deriv_pow]
-  <;> field_simp
-  <;> ring_nf
+  simp [Polynomial.deriv]
+  by_cases hm : m = 0
+  · subst m
+    simp [Polynomial.deriv]
+  · have hmpos : 0 < 2 * m := by omega
+    have hpow :
+        (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
+          (1 + rho ^ 2) ^ (2 * m) := by
+      calc
+        (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
+            (1 + rho ^ 2) ^ ((2 * m - 1) + 1) := by rw [pow_succ]
+        _ = (1 + rho ^ 2) ^ (2 * m) := by congr 1; omega
+    field_simp [hne]
+    rw [hpow]
+    <;> ring
 
 /-- The polynomial numerator recurrence represents the analytic
 derivative coefficients exactly. -/
@@ -135,13 +147,21 @@ theorem rhoDerivCoeff_eq_eval_div (m j : ℕ) (rho : ℝ) :
           rw [rhoDerivNumerator_succ]
           simp only [Polynomial.eval_mul, Polynomial.eval_pow,
             Polynomial.eval_add, Polynomial.eval_sub,
-            Polynomial.eval_X, Polynomial.eval_C]
+            Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_one]
           unfold rhoA
           have hD : 1 + rho ^ 2 ≠ 0 := by positivity
           rw [show 2 * (m + 1) = 2 * m + 2 by omega]
           rw [show 2 * m + 2 = (2 * m + 1) + 1 by omega, pow_succ]
+          have hpow :
+              (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
+                (1 + rho ^ 2) ^ (2 * m) := by
+            calc
+              (1 + rho ^ 2) ^ (2 * m - 1) * (1 + rho ^ 2) =
+                  (1 + rho ^ 2) ^ ((2 * m - 1) + 1) := by rw [pow_succ]
+              _ = (1 + rho ^ 2) ^ (2 * m) := by congr 1; omega
           field_simp [hD]
-          <;> ring_nf
+          rw [hpow]
+          <;> ring
 
 
 end ThreeTen
