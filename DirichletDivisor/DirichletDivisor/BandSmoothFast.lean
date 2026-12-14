@@ -651,6 +651,96 @@ theorem oscTrunc_smooth_fast_error
   rw [hosc, abs_mul, abs_neg, abs_of_nonneg hk]
   exact mul_le_mul_of_nonneg_left hcombinedTail hk
 
+/-- Power-sized form of the finite smoothed Fourier approximation. -/
+theorem oscTrunc_smooth_fast_error_power
+    {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
+    (S A B H Tmax N X0 κ : ℝ) (J m Hmax Mc Y : ℕ)
+    (hH1 : 1 ≤ H) (hHT : H * 2 ^ J ≤ Tmax)
+    (hm1 : 1 ≤ m) (hmH : (m : ℝ) ≤ H)
+    (hmHm : m ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
+    (hJ : (Hmax : ℝ) ≤ H * 2 ^ J)
+    (hM : 4 * Tmax ≤ (Mc : ℝ))
+    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
+    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
+    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h)
+    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ))
+    (hpowScale : 8 * (r : ℝ) * X0 ≤ κ * Real.log N) :
+    |oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B X0 d|
+      ≤ 1 / (2 * Real.pi ^ 2) *
+        ((J : ℝ) * (Y : ℝ) *
+            ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A))) +
+          ((J : ℝ) + 1) *
+            ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
+  have hN0 : 0 < N := by linarith
+  have hOld :=
+    oscTrunc_smooth_fast_error hh r d hr S A B H Tmax N X0
+      J m Hmax Mc Y hH1 hHT hm1 hmH hmHm hHmaxMc hJ hM
+      hN1 hA hB hTl hS0 hSd hX0 hXr hscale hdX
+  have hExp : Real.exp (8 * (r : ℝ) * X0) ≤ N ^ κ := by
+    calc
+      Real.exp (8 * (r : ℝ) * X0) ≤ Real.exp (κ * Real.log N) :=
+        Real.exp_le_exp.mpr hpowScale
+      _ = N ^ κ := by
+        rw [← Real.rpow_def_of_pos hN0]
+        congr 1
+        ring
+  have hpow :
+      N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) ≤ N ^ (κ - A) := by
+    calc
+      N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+          ≤ N ^ (-A) * N ^ κ :=
+        mul_le_mul_of_nonneg_left hExp (Real.rpow_nonneg hN0.le _)
+      _ = N ^ (-A + κ) := by rw [← Real.rpow_add hN0]
+      _ = N ^ (κ - A) := by congr 1; ring
+  have hfast :
+      fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+        ≤ fastGrowthConstant * N ^ (κ - A) :=
+    calc
+      fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+          = fastGrowthConstant *
+              (N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) := by ring
+      _ ≤ fastGrowthConstant * N ^ (κ - A) :=
+        mul_le_mul_of_nonneg_left hpow fastGrowthConstant_nonneg
+  have hinner :
+      (Y : ℝ) * (2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))
+        ≤ (Y : ℝ) *
+          (2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A)) := by
+    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg Y)
+    exact add_le_add_left hfast (2 * N ^ (-B))
+  have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) := by positivity
+  have htotal :
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
+        ((J : ℝ) + 1) *
+          ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))
+      ≤
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (κ - A))) +
+        ((J : ℝ) + 1) *
+          ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) :=
+    add_le_add (mul_le_mul_of_nonneg_left hinner hJY) le_rfl
+  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
+  calc
+    |oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B X0 d|
+      ≤ 1 / (2 * Real.pi ^ 2) *
+          ((J : ℝ) * (Y : ℝ) *
+              ((Y : ℝ) * (2 * N ^ (-B) +
+                fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
+            ((J : ℝ) + 1) *
+              ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := hOld
+    _ ≤ 1 / (2 * Real.pi ^ 2) *
+          ((J : ℝ) * (Y : ℝ) *
+              ((Y : ℝ) * (2 * N ^ (-B) +
+                fastGrowthConstant * N ^ (κ - A))) +
+            ((J : ℝ) + 1) *
+              ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) :=
+      mul_le_mul_of_nonneg_left htotal hk
+
 /-- **Fast approximation of the smoothed partial mean S.**
 This composes the original box-spline Fourier truncation bound with the
 smoothed-band evaluator.  The main term is the explicit elementary term plus
