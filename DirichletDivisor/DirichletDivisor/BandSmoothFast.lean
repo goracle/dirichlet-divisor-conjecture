@@ -439,7 +439,7 @@ theorem smoothS_box_fast_approx_coarse
                     (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
                     (fastConstPSum S Tmax d * N ^ (-A)))) +
             (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
-    nlinarith [hscaled]
+    exact hscaled
   exact hfast.trans hfinal
 
 end ThreeTen
