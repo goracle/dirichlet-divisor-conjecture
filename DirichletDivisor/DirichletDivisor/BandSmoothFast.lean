@@ -703,6 +703,120 @@ theorem smoothS_box_fast_approx
   exact (abs_add_le _ _).trans (add_le_add htrunc hfast)
 
 
+/-- Absorb the exponential factor into a real power.  This scalar lemma is kept
+independent of the large oscillatory-sum expressions below. -/
+lemma fastGrowth_exp_to_power
+    (N A κ z : ℝ) (hN : 0 < N)
+    (hz : z ≤ κ * Real.log N) :
+    N ^ (-A) * Real.exp z ≤ N ^ (κ - A) := by
+  have hExp : Real.exp z ≤ N ^ κ := by
+    calc
+      Real.exp z ≤ Real.exp (κ * Real.log N) :=
+        Real.exp_le_exp.mpr hz
+      _ = N ^ κ := by
+        rw [Real.rpow_def_of_pos hN]
+        congr 1
+        ring
+  calc
+    N ^ (-A) * Real.exp z ≤ N ^ (-A) * N ^ κ :=
+      mul_le_mul_of_nonneg_left hExp (Real.rpow_nonneg hN.le _)
+    _ = N ^ (-A + κ) := by rw [← Real.rpow_add hN]
+    _ = N ^ (κ - A) := by congr 1; ring
+
+/-- Power-sized approximation of the smoothed partial mean.  The proof reuses
+the already established exponential-form approximation and changes only its
+scalar error budget. -/
+theorem smoothS_box_fast_approx_power
+    {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
+    (N : ℝ) (hN : (r : ℝ) * h ≤ N)
+    (Y X : ℕ) (hX : N + (r : ℝ) * h ≤ (X : ℝ))
+    (S A B H Tmax X0 κ : ℝ) (J m Hmax Mc : ℕ)
+    (hH1 : 1 ≤ H) (hHT : H * 2 ^ J ≤ Tmax)
+    (hm1 : 1 ≤ m) (hmH : (m : ℝ) ≤ H)
+    (hmHm : m ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
+    (hJ : (Hmax : ℝ) ≤ H * 2 ^ J)
+    (hM : 4 * Tmax ≤ (Mc : ℝ))
+    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
+    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
+    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h)
+    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ))
+    (hpowScale : 8 * (r : ℝ) * X0 ≤ κ * Real.log N) :
+    |smoothS (boxSpline h r) N Y X -
+        (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)|
+      ≤
+        1 / (2 * Real.pi ^ 2) *
+          ∑ a ∈ Ioc 0 Y,
+            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+              (1 / (Mc : ℝ))) +
+        1 / (2 * Real.pi ^ 2) *
+          ((J : ℝ) * (Y : ℝ) *
+              ((Y : ℝ) * (2 * N ^ (-B) +
+                fastGrowthConstant * N ^ (κ - A))) +
+            ((J : ℝ) + 1) *
+              ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
+  have hOld :=
+    smoothS_box_fast_approx hh r d hr N hN Y X hX S A B H Tmax X0
+      J m Hmax Mc hH1 hHT hm1 hmH hmHm hHmaxMc hJ hM
+      hN1 hA hB hTl hS0 hSd hX0 hXr hscale hdX
+  have hN0 : 0 < N := by linarith
+  have hscalar :=
+    fastGrowth_exp_to_power N A κ (8 * (r : ℝ) * X0) hN0 hpowScale
+  have hfast :
+      fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+        ≤ fastGrowthConstant * N ^ (κ - A) := by
+    calc
+      fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+          = fastGrowthConstant *
+              (N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) := by ring
+      _ ≤ fastGrowthConstant * N ^ (κ - A) :=
+        mul_le_mul_of_nonneg_left hscalar fastGrowthConstant_nonneg
+  have hbase :
+      2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+        ≤ 2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (κ - A) :=
+    add_le_add_left hfast (2 * N ^ (-B))
+  have hY :
+      (Y : ℝ) *
+          (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))
+        ≤ (Y : ℝ) *
+          (2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A)) :=
+    mul_le_mul_of_nonneg_left hbase (Nat.cast_nonneg Y)
+  have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) := by positivity
+  have hmain :
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)))
+        ≤
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (κ - A))) :=
+    mul_le_mul_of_nonneg_left hY hJY
+  have hbudget :
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
+        ((J : ℝ) + 1) *
+          ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))
+      ≤
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (κ - A))) +
+        ((J : ℝ) + 1) *
+          ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) :=
+    add_le_add hmain le_rfl
+  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
+  have hscaled := mul_le_mul_of_nonneg_left hbudget hk
+  exact hOld.trans (add_le_add_left hscaled
+    (1 / (2 * Real.pi ^ 2) *
+      ∑ a ∈ Ioc 0 Y,
+        (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+          (1 / (Mc : ℝ))))
+
+
 
 end ThreeTen
 end DirichletDivisor
