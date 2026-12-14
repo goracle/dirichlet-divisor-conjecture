@@ -387,6 +387,7 @@ import DirichletDivisor.ThreeTen.RhoCoordinate
 import DirichletDivisor.ThreeTen.RhoDerivCoefficients
 import DirichletDivisor.ThreeTen.RhoDerivNumerators
 import DirichletDivisor.ThreeTen.SincDeriv
+import DirichletDivisor.ThreeTen.SincPow
 import DirichletDivisor.ThreeTen.RhoChain
 import DirichletDivisor.ThreeTen.RhoDerivLarge
 import DirichletDivisor.ThreeTen.CorrQuadrature
