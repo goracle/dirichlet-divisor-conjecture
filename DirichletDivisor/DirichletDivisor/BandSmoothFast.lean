@@ -21,8 +21,9 @@ the box-spline formula for S.
 The box-spline Fourier multiplier has absolute value at most one. -/
 theorem hiFSmooth_abs_le (c : ℕ → ℝ) (C : ℝ)
     (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) (hC : 0 ≤ C)
-    (h : ℝ) (r : ℕ) (N : ℝ) (Y n : ℕ) :
+    (h : ℝ) (hh : 0 < h) (r : ℕ) (N : ℝ) (Y n : ℕ) :
     |hiFSmooth c h r N Y n| ≤ (Y : ℝ) * C := by
+  haveI : IsProbabilityMeasure (unifH h) := (compactMeanZero_unifH hh).prob
   unfold hiFSmooth
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   have hterm : ∀ a ∈ Icc 1 Y,
@@ -61,7 +62,7 @@ box-spline multiplier is bounded by one. -/
 theorem smooth_overhang_le
     (H : ℝ) (hH : 0 < H) (J : ℕ) (Hmax Mc : ℕ)
     (hHmax : 1 ≤ Hmax) (hMc : Hmax ≤ Mc)
-    (h : ℝ) (r : ℕ) (N : ℝ) (Y : ℕ)
+    (h : ℝ) (hh : 0 < h) (r : ℕ) (N : ℝ) (Y : ℕ)
     (c : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
     (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) :
     |∑ j ∈ Finset.range J, ∑ n ∈ Ioc Hmax Mc,
@@ -88,7 +89,7 @@ theorem smooth_overhang_le
             partWeight (H * 2 ^ j) (n : ℝ) * |hiFSmooth c h r N Y n|
               ≤ (1 / ((n : ℝ) ^ 2)) * ((Y : ℝ) * C) :=
                 mul_le_mul (partWeight_le_inv_sq _ _ hT hn0)
-                  (hiFSmooth_abs_le c C hc hC h r N Y n)
+                  (hiFSmooth_abs_le c C hc hC h hh r N Y n)
                   (abs_nonneg _) (by positivity)
             _ = (Y : ℝ) * C * (1 / ((n : ℝ) ^ 2)) := by ring
       _ = (Y : ℝ) * C *
@@ -174,7 +175,7 @@ theorem oscTrunc_smooth_fast_error
     exact hglobal
   have hover :=
     smooth_overhang_le H hH0 J Hmax Mc hHmax1 hHmaxMc
-      h r N Y (cfun Y) (Y : ℝ) (Nat.cast_nonneg Y)
+      h hh r N Y (cfun Y) (Y : ℝ) (Nat.cast_nonneg Y)
       (fun a ha => cfun_abs_le Y a)
   have hcombined : |F - (mid + evals)| ≤
       (J : ℝ) * (Y : ℝ) *
