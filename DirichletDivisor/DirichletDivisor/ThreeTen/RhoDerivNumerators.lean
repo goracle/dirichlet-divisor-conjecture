@@ -100,7 +100,7 @@ theorem deriv_eval_div_one_add_sq_pow
   rw [deriv_div hP hden hne]
   simp [Polynomial.deriv, deriv_pow]
   <;> field_simp
-  <;> ring
+  <;> ring_nf
 
 /-- The polynomial numerator recurrence represents the analytic
 derivative coefficients exactly. -/
