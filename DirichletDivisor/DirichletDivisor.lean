@@ -453,3 +453,4 @@ import DirichletDivisor.EndpointAlgebra.Bridge
 import DirichletDivisor.BandPartAvgP
 import DirichletDivisor.BandColumnP
 import DirichletDivisor.BandFastColumnP
+import DirichletDivisor.BandFastTotalP
