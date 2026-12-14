@@ -122,6 +122,7 @@ theorem deriv_rhoA (rho : ℝ) :
   have hden : DifferentiableAt ℝ (fun x : ℝ => 1 + x ^ 2) rho := by
     fun_prop
   rw [deriv_div hnum hden (by positivity : 1 + rho ^ 2 ≠ 0)]
+  simp [deriv_pow]
   <;> ring
 
 /-- The order-two off-diagonal coefficient has an exact rational form. -/
