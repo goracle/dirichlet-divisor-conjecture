@@ -836,7 +836,7 @@ theorem smoothS_box_fast_approx_power
       (1 / (2 * Real.pi ^ 2) *
         ∑ a ∈ Ioc 0 Y,
           (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
-            (1 / (Mc : ℝ))))
+            (1 / (Mc : ℝ)))))
   simpa [smoothSBoxFastPowerBudget] using hfinal
 
 
