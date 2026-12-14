@@ -488,13 +488,16 @@ theorem oscTrunc_smooth_fast_error
     (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
     (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
     (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h)
     (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ)) :
     |oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B X0 d|
       ≤ 1 / (2 * Real.pi ^ 2) *
         ((J : ℝ) * (Y : ℝ) *
             ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
-          ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
+          ((J : ℝ) + 1) *
+            ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
   have hH0 : 0 < H := by linarith
+  have hN0 : 0 < N := by linarith
   have hHmax1 : 1 ≤ Hmax := hm1.trans hmHm
   let F : ℝ := ∑ n ∈ Icc 1 Hmax,
     (1 / (n : ℝ) ^ 2) * hiFSmooth (cfun Y) h r N Y n
@@ -525,32 +528,48 @@ theorem oscTrunc_smooth_fast_error
         = F + rawTail := by
     dsimp [F, rawTail]
     rw [← hunion, Finset.sum_union hdisj]
-  have hrawTail : |rawTail| ≤ (Y : ℝ) * (Y : ℝ) / (Hmax : ℝ) := by
+  have htailFactor : 0 ≤ (Y : ℝ) * (Y : ℝ) * N ^ (-B) := by positivity
+  have hrawTail :
+      |rawTail| ≤ (Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ) := by
     dsimp [rawTail]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     calc
       ∑ n ∈ Ioc Hmax Mc,
           |(1 / (n : ℝ) ^ 2) * hiFSmooth (cfun Y) h r N Y n|
         ≤ ∑ n ∈ Ioc Hmax Mc,
-            (Y : ℝ) * (Y : ℝ) * (1 / (n : ℝ) ^ 2) := by
+            ((Y : ℝ) * (Y : ℝ) * N ^ (-B)) *
+              (1 / ((n : ℝ) ^ 2)) := by
           apply Finset.sum_le_sum
           intro n hn
+          have hn0 : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+          have hnH : (Hmax : ℝ) ≤ (n : ℝ) := by
+            exact_mod_cast (Finset.mem_Ioc.1 hn).1.le
+          have hfreq : X0 * (Y : ℝ) ≤ 2 * Real.pi * (n : ℝ) * h := by
+            calc
+              X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h := hscale
+              _ ≤ 2 * Real.pi * (n : ℝ) * h :=
+                mul_le_mul_of_nonneg_right
+                  (mul_le_mul_of_nonneg_left hnH (by positivity)) hh.le
           have hcoef :=
-            hiFSmooth_abs_le (cfun Y) (Y : ℝ) Y
+            hiFSmooth_abs_le_decay (cfun Y) (Y : ℝ) Y
               (fun a _ => cfun_abs_le Y a) (Nat.cast_nonneg Y)
-              h hh r N n
+              h hh r N n B X0 hN0 hX0 hXr hfreq
           rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (1 / (n : ℝ) ^ 2))]
           calc
             (1 / (n : ℝ) ^ 2) * |hiFSmooth (cfun Y) h r N Y n|
-              ≤ (1 / (n : ℝ) ^ 2) * ((Y : ℝ) * (Y : ℝ)) :=
+              ≤ (1 / (n : ℝ) ^ 2) *
+                  ((Y : ℝ) * (Y : ℝ) * N ^ (-B)) :=
                 mul_le_mul_of_nonneg_left hcoef (by positivity)
-            _ = (Y : ℝ) * (Y : ℝ) * (1 / (n : ℝ) ^ 2) := by ring
-      _ = (Y : ℝ) * (Y : ℝ) *
-          ∑ n ∈ Ioc Hmax Mc, 1 / (n : ℝ) ^ 2 := by rw [Finset.mul_sum]
-      _ ≤ (Y : ℝ) * (Y : ℝ) * (1 / (Hmax : ℝ)) :=
+            _ = ((Y : ℝ) * (Y : ℝ) * N ^ (-B)) *
+                (1 / (n : ℝ) ^ 2) := by ring
+      _ = ((Y : ℝ) * (Y : ℝ) * N ^ (-B)) *
+          ∑ n ∈ Ioc Hmax Mc, 1 / ((n : ℝ) ^ 2) := by
+            rw [Finset.mul_sum]
+      _ ≤ ((Y : ℝ) * (Y : ℝ) * N ^ (-B)) *
+          (1 / (Hmax : ℝ)) :=
         mul_le_mul_of_nonneg_left
-          (inv_sq_tail Hmax Mc hHmax1 hHmaxMc) (by positivity)
-      _ = (Y : ℝ) * (Y : ℝ) / (Hmax : ℝ) := by ring
+          (inv_sq_tail Hmax Mc hHmax1 hHmaxMc) htailFactor
+      _ = (Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ) := by ring
   have hglobal :=
     weighted_band_smooth_eval_error hh r d hr S A B H Tmax N X0 J m Mc Y
       hH1 hHT hm1 hmH hM hN1 hA hB hTl hS0 hSd hX0 hXr hdX
@@ -565,17 +584,21 @@ theorem oscTrunc_smooth_fast_error
   have hbandErr :
       |bands - evals| ≤
         (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) := by
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) := by
     rw [hsub]
     exact hglobal
   have hover :=
-    smooth_overhang_le H hH0 J Hmax Mc hHmax1 hHmaxMc
-      h hh r N Y (cfun Y) (Y : ℝ) (Nat.cast_nonneg Y)
+    smooth_overhang_small_le H hH0 J Hmax Mc hHmax1 hHmaxMc
+      h hh r N Y B X0 hN0 hX0 hXr hscale
+      (cfun Y) (Y : ℝ) (Nat.cast_nonneg Y)
       (fun a ha => cfun_abs_le Y a)
   have hcombined : |F - (mid + evals)| ≤
       (J : ℝ) * (Y : ℝ) *
-          ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
-        (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
+        (J : ℝ) *
+          ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) := by
     have heq : F - (mid + evals) = (bands - evals) - overhang := by
       rw [hdecomp]
       dsimp [bands, evals, overhang, mid, F]
@@ -587,14 +610,18 @@ theorem oscTrunc_smooth_fast_error
       _ = |bands - evals| + |overhang| := by rw [abs_neg]
       _ ≤
         (J : ℝ) * (Y : ℝ) *
-            ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
-          (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) :=
+            ((Y : ℝ) * (2 * N ^ (-B) +
+              fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
+          (J : ℝ) *
+            ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) :=
         add_le_add hbandErr hover
   have hcombinedTail :
       |(F + rawTail) - (mid + evals)| ≤
         (J : ℝ) * (Y : ℝ) *
-            ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
-          ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by
+            ((Y : ℝ) * (2 * N ^ (-B) +
+              fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
+          ((J : ℝ) + 1) *
+            ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) := by
     have heq : (F + rawTail) - (mid + evals) =
         (F - (mid + evals)) + rawTail := by ring
     rw [heq]
@@ -603,13 +630,17 @@ theorem oscTrunc_smooth_fast_error
         ≤ |F - (mid + evals)| + |rawTail| := abs_add_le _ _
       _ ≤
           ((J : ℝ) * (Y : ℝ) *
-              ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
-            (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) +
-            (Y : ℝ) * (Y : ℝ) / (Hmax : ℝ) :=
+              ((Y : ℝ) * (2 * N ^ (-B) +
+                fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
+            (J : ℝ) *
+              ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) +
+            ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) :=
           add_le_add hcombined hrawTail
       _ = (J : ℝ) * (Y : ℝ) *
-            ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
-          ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)) := by ring
+            ((Y : ℝ) * (2 * N ^ (-B) +
+              fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
+          ((J : ℝ) + 1) *
+            ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) := by ring
   have hosc :
       oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B X0 d =
         -(1 / (2 * Real.pi ^ 2)) * ((F + rawTail) - (mid + evals)) := by
