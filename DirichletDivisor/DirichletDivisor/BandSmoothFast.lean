@@ -845,5 +845,184 @@ theorem smoothS_box_fast_approx_power
   exact hfinal 
 
 
+
+
+/-- The finite Fourier truncation tail inherits the same box-spline decay
+as the high-frequency tail.  The scale condition puts every column ratio
+below 1 / X0, and N^B ≤ X0^r converts its r-th power to N^(-B). -/
+theorem smoothSBoxFourierTail_le
+    (h : ℝ) (hh : 0 < h) (r : ℕ)
+    (N B X0 : ℝ) (Y Hmax Mc : ℕ)
+    (hN : 0 < N) (hX0 : 0 < X0)
+    (hXr : N ^ B ≤ X0 ^ r)
+    (hHmax : 1 ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
+    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h) :
+    ∑ a ∈ Ioc 0 Y,
+      (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+        (1 / (Mc : ℝ)))
+      ≤ (Y : ℝ) ^ 2 * N ^ (-B) / (Mc : ℝ) := by
+  have hHmaxCast : (1 : ℝ) ≤ (Hmax : ℝ) := by exact_mod_cast hHmax
+  have hMcNat : 1 ≤ Mc := hHmax.trans hHmaxMc
+  have hMcCast : (1 : ℝ) ≤ (Mc : ℝ) := by exact_mod_cast hMcNat
+  have hHmaxMcCast : (Hmax : ℝ) ≤ (Mc : ℝ) := by exact_mod_cast hHmaxMc
+  have hscaleMc : X0 * (Y : ℝ) ≤ 2 * Real.pi * h * (Mc : ℝ) := by
+    calc
+      X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h := hscale
+      _ ≤ 2 * Real.pi * (Mc : ℝ) * h :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hHmaxMcCast (by positivity)) hh.le
+      _ = 2 * Real.pi * h * (Mc : ℝ) := by ring
+  have hden : 0 < 2 * Real.pi * h * (Mc : ℝ) := by positivity
+  have hNpow : 0 < N ^ B := Real.rpow_pos_of_pos hN B
+  have hInvPow : (1 / X0) ^ r ≤ N ^ (-B) := by
+    calc
+      (1 / X0) ^ r = 1 / X0 ^ r := by simp
+      _ ≤ 1 / (N ^ B) := one_div_le_one_div_of_le hNpow hXr
+      _ = N ^ (-B) := by rw [← Real.rpow_neg hN.le B]
+  have hInvMc : 0 ≤ 1 / (Mc : ℝ) := by positivity
+  have hNneg : 0 ≤ N ^ (-B) := Real.rpow_nonneg hN.le _
+  have hterm : ∀ a ∈ Ioc 0 Y,
+      (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+        (1 / (Mc : ℝ)))
+        ≤ (Y : ℝ) * N ^ (-B) / (Mc : ℝ) := by
+    intro a ha
+    have haY : (a : ℝ) ≤ (Y : ℝ) := by
+      exact_mod_cast (Finset.mem_Ioc.1 ha).2
+    have hmul : (a : ℝ) * X0 ≤ 2 * Real.pi * h * (Mc : ℝ) := by
+      calc
+        (a : ℝ) * X0 ≤ (Y : ℝ) * X0 :=
+          mul_le_mul_of_nonneg_right haY hX0.le
+        _ = X0 * (Y : ℝ) := by ring
+        _ ≤ 2 * Real.pi * h * (Mc : ℝ) := hscaleMc
+    have hratio : (a : ℝ) / (2 * Real.pi * h * (Mc : ℝ)) ≤ 1 / X0 := by
+      apply (div_le_iff₀ hden).2
+      calc
+        (a : ℝ) ≤ (2 * Real.pi * h * (Mc : ℝ)) / X0 :=
+          (le_div_iff₀ hX0).2 hmul
+        _ = 1 / X0 * (2 * Real.pi * h * (Mc : ℝ)) := by ring
+    have hratioPow :
+        ((a : ℝ) / (2 * Real.pi * h * (Mc : ℝ))) ^ r
+          ≤ N ^ (-B) :=
+      (pow_le_pow_left₀ (by positivity) hratio r).trans hInvPow
+    have hfactor :=
+      mul_le_mul_of_nonneg_right hratioPow hInvMc
+    have ha0 : 0 ≤ (a : ℝ) := Nat.cast_nonneg a
+    have hright0 : 0 ≤ N ^ (-B) * (1 / (Mc : ℝ)) :=
+      mul_nonneg hNneg hInvMc
+    calc
+      (a : ℝ) *
+          (((a : ℝ) / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+            (1 / (Mc : ℝ)))
+        ≤ (a : ℝ) * (N ^ (-B) * (1 / (Mc : ℝ))) :=
+          mul_le_mul_of_nonneg_left hfactor ha0
+      _ ≤ (Y : ℝ) * (N ^ (-B) * (1 / (Mc : ℝ))) :=
+        mul_le_mul_of_nonneg_right haY hright0
+      _ = (Y : ℝ) * N ^ (-B) / (Mc : ℝ) := by ring
+  calc
+    ∑ a ∈ Ioc 0 Y,
+        (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+          (1 / (Mc : ℝ)))
+      ≤ ∑ a ∈ Ioc 0 Y, (Y : ℝ) * N ^ (-B) / (Mc : ℝ) :=
+        Finset.sum_le_sum (fun a ha => hterm a ha)
+    _ = (Y : ℝ) * ((Y : ℝ) * N ^ (-B) / (Mc : ℝ)) := by simp
+    _ = (Y : ℝ) ^ 2 * N ^ (-B) / (Mc : ℝ) := by ring
+
+/-- Once the geometric cutoff conditions hold, the explicit Fourier tail and
+the smoothed-band overhang are both absorbed into the same power budget. -/
+theorem smoothSBoxFastPowerBudget_compact_le
+    (h : ℝ) (hh : 0 < h) (N A B κ X0 : ℝ) (r : ℕ)
+    (J Hmax Mc Y : ℕ)
+    (hN : 0 < N) (hX0 : 0 < X0)
+    (hXr : N ^ B ≤ X0 ^ r)
+    (hHmax : 1 ≤ Hmax) (hHmaxMc : Hmax ≤ Mc)
+    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h) :
+    smoothSBoxFastPowerBudget h N A B κ r J Hmax Mc Y
+      ≤ 1 / (2 * Real.pi ^ 2) *
+        ((Y : ℝ) ^ 2 *
+          ((3 * (J : ℝ) + 2) * N ^ (-B) +
+            (J : ℝ) * fastGrowthConstant * N ^ (κ - A))) := by
+  let q : ℝ := (Y : ℝ) ^ 2 * N ^ (-B)
+  let G : ℝ := fastGrowthConstant * N ^ (κ - A)
+  have hq0 : 0 ≤ q := by dsimp [q]; positivity
+  have hHmaxCast : (1 : ℝ) ≤ (Hmax : ℝ) := by exact_mod_cast hHmax
+  have hMcNat : 1 ≤ Mc := hHmax.trans hHmaxMc
+  have hMcCast : (1 : ℝ) ≤ (Mc : ℝ) := by exact_mod_cast hMcNat
+  have hHmax0 : 0 < (Hmax : ℝ) := lt_of_lt_of_le zero_lt_one hHmaxCast
+  have hMc0 : 0 < (Mc : ℝ) := lt_of_lt_of_le zero_lt_one hMcCast
+  have hdivH : q / (Hmax : ℝ) ≤ q := by
+    apply (div_le_iff₀ hHmax0).2
+    calc
+      q = q * 1 := by ring
+      _ ≤ q * (Hmax : ℝ) :=
+        mul_le_mul_of_nonneg_left hHmaxCast hq0
+  have hdivMc : q / (Mc : ℝ) ≤ q := by
+    apply (div_le_iff₀ hMc0).2
+    calc
+      q = q * 1 := by ring
+      _ ≤ q * (Mc : ℝ) :=
+        mul_le_mul_of_nonneg_left hMcCast hq0
+  have hTail :=
+    smoothSBoxFourierTail_le h hh r N B X0 Y Hmax Mc
+      hN hX0 hXr hHmax hHmaxMc hscale
+  have hTailReduce :
+      (∑ a ∈ Ioc 0 Y,
+        (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+          (1 / (Mc : ℝ)))) ≤ q / (Mc : ℝ) := by
+    simpa [q] using hTail
+  have hTailSmall :
+      (∑ a ∈ Ioc 0 Y,
+        (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+          (1 / (Mc : ℝ)))) ≤ q :=
+    hTailReduce.trans hdivMc
+  have hG0 : 0 ≤ G := by dsimp [G]; positivity
+  have hNneg : 0 ≤ N ^ (-B) := Real.rpow_nonneg hN.le _
+  have hband :
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) + G)) +
+        ((J : ℝ) + 1) * (q / (Hmax : ℝ))
+      ≤ (Y : ℝ) ^ 2 *
+          ((3 * (J : ℝ) + 1) * N ^ (-B) + (J : ℝ) * G) := by
+    calc
+      (J : ℝ) * (Y : ℝ) *
+            ((Y : ℝ) * (2 * N ^ (-B) + G)) +
+          ((J : ℝ) + 1) * (q / (Hmax : ℝ))
+        ≤ (J : ℝ) * (Y : ℝ) *
+              ((Y : ℝ) * (2 * N ^ (-B) + G)) +
+            ((J : ℝ) + 1) * q :=
+          add_le_add le_rfl
+            (mul_le_mul_of_nonneg_left hdivH (by positivity))
+      _ = (Y : ℝ) ^ 2 *
+            ((3 * (J : ℝ) + 1) * N ^ (-B) + (J : ℝ) * G) := by
+          dsimp [q]
+          ring
+  have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) :=
+    div_nonneg zero_le_one (mul_nonneg (by norm_num) (sq_nonneg _))
+  calc
+    smoothSBoxFastPowerBudget h N A B κ r J Hmax Mc Y
+      = 1 / (2 * Real.pi ^ 2) *
+          (∑ a ∈ Ioc 0 Y,
+            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+              (1 / (Mc : ℝ)))) +
+        1 / (2 * Real.pi ^ 2) *
+          ((J : ℝ) * (Y : ℝ) *
+              ((Y : ℝ) * (2 * N ^ (-B) + G)) +
+            ((J : ℝ) + 1) * (q / (Hmax : ℝ))) := by
+          rw [smoothSBoxFastPowerBudget_eq]
+          congr 2 <;> dsimp [G, q]
+          <;> ring
+    _ ≤ 1 / (2 * Real.pi ^ 2) * q +
+          1 / (2 * Real.pi ^ 2) *
+            ((Y : ℝ) ^ 2 *
+              ((3 * (J : ℝ) + 1) * N ^ (-B) + (J : ℝ) * G)) :=
+      add_le_add
+        (mul_le_mul_of_nonneg_left hTailSmall hk)
+        (mul_le_mul_of_nonneg_left hband hk)
+    _ = 1 / (2 * Real.pi ^ 2) *
+          ((Y : ℝ) ^ 2 *
+            ((3 * (J : ℝ) + 2) * N ^ (-B) +
+              (J : ℝ) * fastGrowthConstant * N ^ (κ - A))) := by
+        dsimp [q, G]
+        ring
+
 end ThreeTen
 end DirichletDivisor
