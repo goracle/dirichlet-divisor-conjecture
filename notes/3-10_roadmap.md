@@ -122,6 +122,15 @@ The selected finite-interval error is
 \]
 comfortably below the \(1/N\) allocation.
 
+Formalization status of that theorem (2026-12-14): the coordinate identities
+(RhoCoordinate), the full coefficient layer (RhoDerivNumerators/RhoDerivLarge:
+small-rho, large-rho off-diagonal, diagonal), the exact chain rule (RhoChain),
+the uniform sinc-power bound (SincPow) and the new u>0 tail bound
+`abs_iteratedDeriv_sinc_pow_tail` (SincTail, unbuilt as of this note) are in
+place. Still missing for GlobalSymbol.lean: the Faa di Bruno/chain step
+H = (sinc^r) o (alpha rho^-2) giving (5)-(6), the P(rho) derivative bounds,
+the two-tail envelope, and the L1 integral.
+
 After this theorem, finish the concrete row assembly: connect the saddle-free
 endpoint expansions and transition band to the exact Poisson rows, and sum
 the non-stationary and endpoint remainders with the same call sets used by

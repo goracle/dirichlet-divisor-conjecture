@@ -390,6 +390,7 @@ import DirichletDivisor.ThreeTen.SincDeriv
 import DirichletDivisor.ThreeTen.SincPow
 import DirichletDivisor.ThreeTen.RhoChain
 import DirichletDivisor.ThreeTen.RhoDerivLarge
+import DirichletDivisor.ThreeTen.SincTail
 import DirichletDivisor.ThreeTen.CorrQuadrature
 import DirichletDivisor.ThreeTen.BoxSpline
 import DirichletDivisor.ThreeTen.BoxSplineFourier
