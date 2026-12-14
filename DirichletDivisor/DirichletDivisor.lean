@@ -385,6 +385,7 @@ import DirichletDivisor.ThreeTen.FiniteChirpCoeff
 import DirichletDivisor.ThreeTen.WindowNormalForm
 import DirichletDivisor.ThreeTen.RhoCoordinate
 import DirichletDivisor.ThreeTen.RhoDerivCoefficients
+import DirichletDivisor.ThreeTen.RhoDerivNumerators
 import DirichletDivisor.ThreeTen.CorrQuadrature
 import DirichletDivisor.ThreeTen.BoxSpline
 import DirichletDivisor.ThreeTen.BoxSplineFourier
