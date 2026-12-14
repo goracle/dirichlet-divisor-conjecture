@@ -82,7 +82,7 @@ theorem rhoDerivCoeff_diag (m : ℕ) (rho : ℝ) :
       rw [pow_succ]
       change rhoA rho * (0 : ℝ) + rhoA rho * rhoA rho ^ m =
         rhoA rho ^ m * rhoA rho
-      rw [zero_mul, zero_add]
+      rw [mul_zero, zero_add]
       exact mul_comm (rhoA rho) (rhoA rho ^ m)
 
 end ThreeTen
