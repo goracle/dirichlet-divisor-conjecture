@@ -24,7 +24,7 @@ namespace ThreeTen
 def rhoA (rho : ℝ) : ℝ := rho ^ 2 / (1 + rho ^ 2)
 
 /-- Coefficient multiplying the j-th derivative after m applications. -/
-noncomputable def rhoDerivCoeff : ℕ → Nat → ℝ → ℝ
+noncomputable def rhoDerivCoeff : ℕ → ℕ → ℝ → ℝ
   | 0, 0, _ => 1
   | 0, _ + 1, _ => 0
   | _ + 1, 0, _ => 0
