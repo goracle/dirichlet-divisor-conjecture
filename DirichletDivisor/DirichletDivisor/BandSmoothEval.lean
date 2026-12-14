@@ -409,7 +409,7 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
   by_cases hcond : 16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ)
       ≤ 8 * (r : ℝ) * X0
   · have hev : evalBandLocal h r d B A X0 T N a = tayFast h r d T N A a := by
-      unfold evalBand
+      unfold evalBandLocal
       rw [if_pos hcond]
     rw [hev]
     set c1 : ℝ := 16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ) with hc1
@@ -490,7 +490,7 @@ theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
       (tayFast h r d T N A a)
     linarith
   · have hev : evalBandLocal h r d B A X0 T N a = 0 := by
-      unfold evalBand
+      unfold evalBandLocal
       rw [if_neg hcond]
     rw [hev, sub_zero]
     push Not at hcond
