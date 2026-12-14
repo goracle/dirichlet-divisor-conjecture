@@ -286,9 +286,6 @@ theorem hiFSmooth_abs_le (c : ℕ → ℝ) (C : ℝ)
       ≤ ∑ a ∈ Icc 1 Y, C := Finset.sum_le_sum (fun a ha => hterm a ha)
     _ = (Y : ℝ) * C := by simp
 
-/-- The overhang of the smoothed dyadic partition beyond Hmax.
-It has the same inverse-square tail as the unsmoothed overhang because the
-box-spline multiplier is bounded by one. -/
 /-- A column-frequency sum is suppressed once the frequency lies beyond the
 box-spline scale.  The estimate keeps the sinc factor instead of replacing it
 by the trivial bound one. -/
@@ -334,7 +331,7 @@ theorem hiFSmooth_abs_le_decay
             |Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))|)
         ≤ C * (N ^ (-B) * 1) :=
           mul_le_mul (hc a ha)
-            (mul_le_mul (hσ a ha) hcos (abs_nonneg _) zero_le_one)
+            (mul_le_mul (hσ a ha) hcos (abs_nonneg _) hNB)
             (by positivity) hC
       _ = C * N ^ (-B) := by rw [mul_one]
   calc
@@ -683,7 +680,7 @@ theorem oscTrunc_smooth_fast_error_power
       Real.exp (8 * (r : ℝ) * X0) ≤ Real.exp (κ * Real.log N) :=
         Real.exp_le_exp.mpr hpowScale
       _ = N ^ κ := by
-        rw [← Real.rpow_def_of_pos hN0]
+        rw [Real.rpow_def_of_pos hN0]
         congr 1
         ring
   have hpow :
@@ -703,14 +700,29 @@ theorem oscTrunc_smooth_fast_error_power
               (N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)) := by ring
       _ ≤ fastGrowthConstant * N ^ (κ - A) :=
         mul_le_mul_of_nonneg_left hpow fastGrowthConstant_nonneg
-  have hinner :
-      (Y : ℝ) * (2 * N ^ (-B) +
-          fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))
+  have hbase :
+      2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)
+        ≤ 2 * N ^ (-B) +
+          fastGrowthConstant * N ^ (κ - A) :=
+    add_le_add_left hfast (2 * N ^ (-B))
+  have hY :
+      (Y : ℝ) *
+          (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))
         ≤ (Y : ℝ) *
-          (2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A)) := by
-    apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg Y)
-    exact add_le_add_left hfast (2 * N ^ (-B))
+          (2 * N ^ (-B) + fastGrowthConstant * N ^ (κ - A)) :=
+    mul_le_mul_of_nonneg_left hbase (Nat.cast_nonneg Y)
   have hJY : 0 ≤ (J : ℝ) * (Y : ℝ) := by positivity
+  have hmain :
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0)))
+        ≤
+      (J : ℝ) * (Y : ℝ) *
+          ((Y : ℝ) * (2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (κ - A))) :=
+    mul_le_mul_of_nonneg_left hY hJY
   have htotal :
       (J : ℝ) * (Y : ℝ) *
           ((Y : ℝ) * (2 * N ^ (-B) +
@@ -723,7 +735,7 @@ theorem oscTrunc_smooth_fast_error_power
             fastGrowthConstant * N ^ (κ - A))) +
         ((J : ℝ) + 1) *
           ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ)) :=
-    add_le_add (mul_le_mul_of_nonneg_left hinner hJY) le_rfl
+    add_le_add hmain le_rfl
   have hk : 0 ≤ 1 / (2 * Real.pi ^ 2) := by positivity
   calc
     |oscTrunc h r N Y Mc - oscTruncSmoothFast h r N Y Hmax J H A B X0 d|
