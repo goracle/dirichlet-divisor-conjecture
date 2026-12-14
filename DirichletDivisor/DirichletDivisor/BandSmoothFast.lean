@@ -427,11 +427,19 @@ theorem smoothS_box_fast_approx_coarse
   unfold oscTruncSmoothFast at hfast ⊢
   have hfinal :
       (1 / (2 * Real.pi ^ 2)) *
+          ∑ a ∈ Ioc 0 Y,
+            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+              (1 / (Mc : ℝ))) +
+        (1 / (2 * Real.pi ^ 2)) *
           ((J : ℝ) * (Y : ℝ) *
               ((Y : ℝ) * (2 * N ^ (-B) + fastErrBand h r d S A Tmax N)) +
             (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ)))
-        ≤
+      ≤
       (1 / (2 * Real.pi ^ 2)) *
+          ∑ a ∈ Ioc 0 Y,
+            (a : ℝ) * ((a / (2 * Real.pi * h * (Mc : ℝ))) ^ r *
+              (1 / (Mc : ℝ))) +
+        (1 / (2 * Real.pi ^ 2)) *
           ((J : ℝ) * (Y : ℝ) *
               ((Y : ℝ) *
                 (2 * N ^ (-B) +
@@ -439,7 +447,7 @@ theorem smoothS_box_fast_approx_coarse
                     (max 1 (2 * Real.pi * ((r : ℝ) * h)) ^ d) *
                     (fastConstPSum S Tmax d * N ^ (-A)))) +
             (J : ℝ) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
-    exact hscaled
+    exact add_le_add (le_of_eq (by rfl)) hscaled
   exact hfast.trans hfinal
 
 end ThreeTen
