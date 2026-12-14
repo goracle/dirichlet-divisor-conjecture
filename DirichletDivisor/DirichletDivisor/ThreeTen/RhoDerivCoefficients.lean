@@ -80,7 +80,7 @@ theorem rhoDerivCoeff_diag (m : ℕ) (rho : ℝ) :
       simp only [deriv_zero]
       rw [ih]
       rw [pow_succ]
-      simp
+      exact mul_comm _ _
 
 end ThreeTen
 end DirichletDivisor
