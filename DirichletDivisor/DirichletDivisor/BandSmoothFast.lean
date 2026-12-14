@@ -323,7 +323,7 @@ theorem fastErrBand_coarse_le
       fastConstP_le_PSum S T d k hT hklt
     have hK0 : 0 ≤ fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T :=
       fastConstP_nonneg (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T hT
-    have hK' : fastConstP S ((k : ℝ) - 2) T * N ^ (-A)
+    have hK' : fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A)
         ≤ fastConstPSum S T d * N ^ (-A) :=
       mul_le_mul_of_nonneg_right hK hNA
     exact mul_le_mul hcoef hK'
@@ -332,7 +332,7 @@ theorem fastErrBand_coarse_le
   calc
     ∑ k ∈ Finset.range d,
         x ^ k / (k.factorial : ℝ) *
-          (fastConstP S ((k : ℝ) - 2) T * N ^ (-A))
+          (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
       ≤ ∑ _k ∈ Finset.range d,
           q ^ d * (fastConstPSum S T d * N ^ (-A)) :=
         Finset.sum_le_sum hterm
