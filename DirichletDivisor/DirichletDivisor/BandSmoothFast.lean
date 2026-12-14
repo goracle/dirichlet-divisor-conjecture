@@ -14,8 +14,9 @@ open MeasureTheory
 This file adds the missing quantitative estimate to the exact identity in
 BandSmoothDecomp: the high-frequency overhang is bounded using the inverse-square
 tail, and every retained smoothed band is replaced by the Taylor/fast evaluator.
-The resulting theorem applies to the finite Fourier truncation appearing in
-the box-spline formula for S.
+The local cutoff retains the reciprocal-column decay in the Taylor coefficients; columns
+outside that range are discarded using the sinc decay. The resulting theorem applies to the
+finite Fourier truncation appearing in the box-spline formula for S.
 -/
 
 /-- Sum of the monomial fast-evaluation constants needed by a Taylor expansion. -/
