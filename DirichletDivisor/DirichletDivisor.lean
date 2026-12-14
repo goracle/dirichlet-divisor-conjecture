@@ -454,3 +454,4 @@ import DirichletDivisor.BandPartAvgP
 import DirichletDivisor.BandColumnP
 import DirichletDivisor.BandFastColumnP
 import DirichletDivisor.BandFastTotalP
+import DirichletDivisor.SmoothTaylorBand
