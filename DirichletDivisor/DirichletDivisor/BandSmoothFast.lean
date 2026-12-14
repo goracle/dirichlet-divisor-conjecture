@@ -669,6 +669,7 @@ theorem smoothS_box_fast_approx
     (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ H)
     (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
     (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h)
     (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ)) :
     |smoothS (boxSpline h r) N Y X -
         (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)|
@@ -680,7 +681,8 @@ theorem smoothS_box_fast_approx
         1 / (2 * Real.pi ^ 2) *
           ((J : ℝ) * (Y : ℝ) *
               ((Y : ℝ) * (2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0))) +
-            ((J : ℝ) + 1) * ((Y : ℝ) * (Y : ℝ) / (Hmax : ℝ))) := by
+            ((J : ℝ) + 1) *
+              ((Y : ℝ) * (Y : ℝ) * N ^ (-B) / (Hmax : ℝ))) := by
   have hHmax1 : 1 ≤ Hmax := hm1.trans hmHm
   have hMc1 : (1 : ℝ) ≤ (Mc : ℝ) := by
     have hn : (1 : ℕ) ≤ Mc := hHmax1.trans hHmaxMc
@@ -690,7 +692,7 @@ theorem smoothS_box_fast_approx
   have hfast :=
     oscTrunc_smooth_fast_error hh r d hr S A B H Tmax N X0
       J m Hmax Mc Y hH1 hHT hm1 hmH hmHm hHmaxMc hJ hM
-      hN1 hA hB hTl hS0 hSd hX0 hXr hdX
+      hN1 hA hB hTl hS0 hSd hX0 hXr hscale hdX
   have heq :
       smoothS (boxSpline h r) N Y X -
           (elemBox h r N Y + oscTruncSmoothFast h r N Y Hmax J H A B X0 d)
