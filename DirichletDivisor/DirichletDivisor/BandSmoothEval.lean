@@ -383,5 +383,174 @@ theorem band_eval_error {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
       _ ≤ 2 * N ^ (-B) := mul_le_mul_of_nonneg_right h2T hNB
       _ ≤ 2 * N ^ (-B) + fastErrBand h r d S A T N := by linarith
 
+
+theorem band_eval_error_local {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
+    (S A B T N X0 : ℝ) (hT : 1 ≤ T) (m M a : ℕ) (ha : 1 ≤ a)
+    (hm1 : 1 ≤ m) (hm : (m : ℝ) ≤ T) (hMT : 4 * T ≤ (M : ℝ))
+    (hN1 : 1 ≤ N) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hTl : 2 * (2 * A * Real.log N / dilC) ^ 2 ≤ T)
+    (hS0 : 0 ≤ S) (hSd : (d : ℝ) ≤ S)
+    (hX0 : 0 < X0) (hXr : N ^ B ≤ X0 ^ r)
+    (hdX : 72 * (r : ℝ) * X0 + B * Real.log N + 1 ≤ (d : ℝ)) :
+    |smBand h r T N m M a - evalBandLocal h r d B A X0 T N a|
+      ≤ 2 * N ^ (-B) + fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) := by
+  classical
+  have hT0 : 0 < T := by linarith
+  have hN0 : 0 < N := by linarith
+  have hpi := Real.pi_pos
+  have ha1 : (1 : ℝ) ≤ a := by exact_mod_cast ha
+  have ha0 : (0 : ℝ) < a := by linarith
+  have hlog := Real.log_nonneg hN1
+  have hNB : 0 ≤ N ^ (-B) := Real.rpow_nonneg hN0.le _
+  have hr0 : (0 : ℝ) < r := by exact_mod_cast hr
+  have hL : 0 ≤ (r : ℝ) * h := mul_nonneg hr0.le hh.le
+  have h2T : 2 / T ≤ 2 := by
+    rw [div_le_iff₀ hT0]; linarith
+  by_cases hcond : 16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ)
+      ≤ 8 * (r : ℝ) * X0
+  · have hev : evalBand h r d B A T N a = tayFast h r d T N A a := by
+      unfold evalBand
+      rw [if_pos hcond]
+    rw [hev]
+    set c1 : ℝ := 16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ) with hc1
+    have hc10 : 0 ≤ c1 := by rw [hc1]; positivity
+    have hBL : 0 ≤ B * Real.log N := mul_nonneg hB hlog
+    have hcondTaylor : 9 * c1 + B * Real.log N + 1 ≤ (d : ℝ) := by
+      rw [hc1]
+      nlinarith [hcond, hdX]
+    obtain ⟨hrad, hpick⟩ := taylor_pick c1 (B * Real.log N) hc10 hBL d hcondTaylor
+    have hrp : N ^ (-B) = Real.exp (-(B * Real.log N)) := by
+      rw [Real.rpow_def_of_pos hN0]; congr 1; ring
+    have hTay := band_smooth_taylor hh r d T N hT m M a ha0 hm hMT hrad
+    have hTay' : |smBand h r T N m M a - tayBand h r d T N m M a| ≤ 2 * N ^ (-B) := by
+      refine hTay.trans ?_
+      have h1 : (16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ)) ^ d / (d.factorial : ℝ) * 2
+          ≤ N ^ (-B) := by
+        rw [hrp]; exact hpick
+      calc 2 / T * ((16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ)) ^ d / (d.factorial : ℝ) * 2)
+          ≤ 2 / T * N ^ (-B) := mul_le_mul_of_nonneg_left h1 (by positivity)
+        _ ≤ 2 * N ^ (-B) := mul_le_mul_of_nonneg_right h2T hNB
+    have hdiff : tayBand h r d T N m M a - tayFast h r d T N A a
+        = ∑ k ∈ Finset.range d,
+          (((Complex.I ^ k).re / (k.factorial : ℝ)) * (2 * Real.pi / (a : ℝ)) ^ k
+              * ∫ t, t ^ k ∂(boxSpline h r))
+            * (colSumP ((k : ℝ) - 2) T N m M a
+                - colFastP ((k : ℝ) - 2) T N A (fastOrder N A) a) := by
+      unfold tayBand tayFast
+      rw [← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro k _
+      ring
+    have hTinv : T⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hT
+    have hfast : |tayBand h r d T N m M a - tayFast h r d T N A a|
+        ≤ fastErrBandAt h r d S A T N (a : ℝ) := by
+      rw [hdiff]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      unfold fastErrBandAt
+      apply Finset.sum_le_sum
+      intro k hk
+      have hk' : k < d := Finset.mem_range.1 hk
+      have hkc : (k : ℝ) + 1 ≤ d := by exact_mod_cast hk'
+      rw [abs_mul]
+      have hcoef := coefK_abs_le_div hh r (a : ℝ) ha1 k
+      let Sk : ℝ := max 0 ((k : ℝ) - 1)
+      have hSk0 : 0 ≤ Sk := by dsimp [Sk]; positivity
+      have hSkp : (k : ℝ) - 1 ≤ Sk := by dsimp [Sk]; exact le_max_right _ _
+      have hSkp' : (k : ℝ) - 2 + 1 ≤ Sk := by nlinarith [hSkp]
+      have hcol := column_fast_errorP_pick Sk ((k : ℝ) - 2) T hSk0
+        (by linarith [Nat.cast_nonneg (α := ℝ) k]) hSkp'
+        hT m M hm1 hm hMT N A hN1 hA hTl a
+      have hfc := fastConstP_nonneg Sk ((k : ℝ) - 2) T hT0.le
+      have hNA := Real.rpow_nonneg hN0.le (-A)
+      have hc0 : 0 ≤ (2 * Real.pi * ((r : ℝ) * h) / (a : ℝ)) ^ k /
+          (k.factorial : ℝ) := by positivity
+      refine mul_le_mul hcoef ?_ (abs_nonneg _) hc0
+      refine hcol.trans ?_
+      calc T⁻¹ * (fastConstP Sk ((k : ℝ) - 2) T * N ^ (-A))
+          ≤ 1 * (fastConstP Sk ((k : ℝ) - 2) T * N ^ (-A)) :=
+            mul_le_mul_of_nonneg_right hTinv (mul_nonneg hfc hNA)
+        _ = _ := one_mul _
+    have hfastExp :=
+      fastErrBandAt_exp_le h hh r d S A T N (a : ℝ) hT hN0 ha0
+    have hscale : 16 * Real.pi * ((r : ℝ) * h) * T / (a : ℝ)
+        ≤ 8 * (r : ℝ) * X0 := by
+      rw [← hc1]
+      nlinarith [hcond]
+    have hcoef0 : 0 ≤ fastGrowthConstant * N ^ (-A) := by positivity
+    have hfastBound :
+        |tayBand h r d T N m M a - tayFast h r d T N A a|
+          ≤ fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) := by
+      calc
+        |tayBand h r d T N m M a - tayFast h r d T N A a|
+            ≤ fastErrBandAt h r d S A T N (a : ℝ) := hfast
+        _ ≤ fastGrowthConstant * N ^ (-A) *
+              Real.exp (16 * Real.pi * ((r : ℝ) * h) * T / (a : ℝ)) := hfastExp
+        _ ≤ fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) :=
+          mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hscale) hcoef0
+    have := abs_sub_le (smBand h r T N m M a) (tayBand h r d T N m M a)
+      (tayFast h r d T N A a)
+    linarith
+  · have hev : evalBand h r d B A T N a = 0 := by
+      unfold evalBand
+      rw [if_neg hcond]
+    rw [hev, sub_zero]
+    push Not at hcond
+    -- the smoothing factor is tiny on the whole band
+    have hc1big : 8 * (r : ℝ) * X0 < 16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ) :=
+      hcond
+    have hx : X0 < 2 * Real.pi * T * h / (a : ℝ) := by
+      have e : 16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ)
+          = 8 * (r : ℝ) * (2 * Real.pi * T * h / (a : ℝ)) := by
+        field_simp; ring
+      rw [e] at hc1big
+      have := lt_of_mul_lt_mul_left (by linarith : 8 * (r : ℝ) * X0
+          < 8 * (r : ℝ) * (2 * Real.pi * T * h / (a : ℝ))) (by positivity)
+      exact this
+    have hpt : ∀ n ∈ Ioc m M,
+        |partWeight T (n : ℝ) *
+          (cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ))) ^ r
+            * Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ))))|
+          ≤ partWeight T (n : ℝ) * N ^ (-B) := by
+      intro n hn
+      have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+      have hw0 := partWeight_nonneg' T (n : ℝ) hT0 hn0
+      by_cases hnT : (n : ℝ) ≤ T
+      · rw [partWeight_zero_of_le T hT0 _ hnT]
+        simp
+      · push Not at hnT
+        have hch : X0 ≤ 2 * Real.pi * ((n : ℝ) / (a : ℝ)) * h := by
+          have : 2 * Real.pi * T * h / (a : ℝ) ≤ 2 * Real.pi * ((n : ℝ) / (a : ℝ)) * h := by
+            rw [show 2 * Real.pi * ((n : ℝ) / (a : ℝ)) * h = 2 * Real.pi * (n : ℝ) * h / (a : ℝ)
+              by ring]
+            apply div_le_div_of_nonneg_right _ ha0.le
+            have h2pi : 0 < 2 * Real.pi := mul_pos (by norm_num) hpi
+            have htn : 2 * Real.pi * T < 2 * Real.pi * (n : ℝ) :=
+                mul_lt_mul_of_pos_left hnT h2pi
+            have htnh : 2 * Real.pi * T * h < 2 * Real.pi * (n : ℝ) * h :=
+                mul_lt_mul_of_pos_right htn hh
+            linarith
+          linarith
+        have hs := sigma_pow_small (c := 2 * Real.pi * ((n : ℝ) / (a : ℝ))) r hh hX0 hch hN0 hXr
+        rw [abs_mul, abs_of_nonneg hw0, abs_mul]
+        have hcosle := Real.abs_cos_le_one (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))
+        calc partWeight T (n : ℝ) * (|cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ))) ^ r|
+              * |Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))|)
+            ≤ partWeight T (n : ℝ) * (N ^ (-B) * 1) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul hs hcosle (abs_nonneg _) hNB) hw0
+          _ = partWeight T (n : ℝ) * N ^ (-B) := by rw [mul_one]
+    have hsm : |smBand h r T N m M a| ≤ 2 / T * N ^ (-B) := by
+      unfold smBand
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      refine (Finset.sum_le_sum hpt).trans ?_
+      rw [← Finset.sum_mul]
+      exact mul_le_mul_of_nonneg_right (partWeight_sum_le T hT m M hm hMT) hNB
+    calc |smBand h r T N m M a| ≤ 2 / T * N ^ (-B) := hsm
+      _ ≤ 2 * N ^ (-B) := mul_le_mul_of_nonneg_right h2T hNB
+      _ ≤ 2 * N ^ (-B) +
+            fastGrowthConstant * N ^ (-A) * Real.exp (8 * (r : ℝ) * X0) := by
+          have hlocal0 : 0 ≤ fastGrowthConstant * N ^ (-A) *
+              Real.exp (8 * (r : ℝ) * X0) := by positivity
+          linarith
+
 end ThreeTen
 end DirichletDivisor
