@@ -93,12 +93,11 @@ noncomputable def evalBand (h : ℝ) (r d : ℕ) (B A T N : ℝ) (a : ℕ) : ℝ
   if 9 * (16 * Real.pi * T * ((r : ℝ) * h) / (a : ℝ)) + B * Real.log N + 1 ≤ (d : ℝ)
   then tayFast h r d T N A a else 0
 
-/-- Fast-evaluation error constant of one band (uniform in the column). -/
 /-- Taylor-weighted fast error with the smallest admissible exponent cap
 for each monomial.  The legacy parameter S is retained in the API; the
 hypothesis d ≤ S in band_eval_error guarantees the local caps are admissible,
 while the actual constants only depend on the monomial index. -/
-noncomputable def fastErrBand (h : ℝ) (r d : ℕ) (S A T N : ℝ) : ℝ :=
+noncomputable def fastErrBand (h : ℝ) (r d : ℕ) (_S A T N : ℝ) : ℝ :=
   ∑ k ∈ Finset.range d,
     (2 * Real.pi * ((r : ℝ) * h)) ^ k / (k.factorial : ℝ)
       * (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
@@ -198,8 +197,9 @@ theorem band_eval_error {h : ℝ} (hh : 0 < h) (r d : ℕ) (hr : 1 ≤ r)
       let Sk : ℝ := max 0 ((k : ℝ) - 1)
       have hSk0 : 0 ≤ Sk := by dsimp [Sk]; positivity
       have hSkp : (k : ℝ) - 1 ≤ Sk := by dsimp [Sk]; exact le_max_right _ _
+      have hSkp' : (k : ℝ) - 2 + 1 ≤ Sk := by nlinarith [hSkp]
       have hcol := column_fast_errorP_pick Sk ((k : ℝ) - 2) T hSk0
-        (by linarith [Nat.cast_nonneg (α := ℝ) k]) hSkp
+        (by linarith [Nat.cast_nonneg (α := ℝ) k]) hSkp'
         hT m M hm1 hm hMT N A hN1 hA hTl a
       have hfc := fastConstP_nonneg Sk ((k : ℝ) - 2) T hT0.le
       have hNA := Real.rpow_nonneg hN0.le (-A)
