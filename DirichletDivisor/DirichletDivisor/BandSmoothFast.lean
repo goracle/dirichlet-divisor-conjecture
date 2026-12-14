@@ -290,6 +290,62 @@ theorem hiFSmooth_abs_le (c : ℕ → ℝ) (C : ℝ)
 /-- The overhang of the smoothed dyadic partition beyond Hmax.
 It has the same inverse-square tail as the unsmoothed overhang because the
 box-spline multiplier is bounded by one. -/
+/-- A column-frequency sum is suppressed once the frequency lies beyond the
+box-spline scale.  The estimate keeps the sinc factor instead of replacing it
+by the trivial bound one. -/
+theorem hiFSmooth_abs_le_decay
+    (c : ℕ → ℝ) (C : ℝ) (Y : ℕ)
+    (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) (hC : 0 ≤ C)
+    (h : ℝ) (hh : 0 < h) (r : ℕ) (N : ℝ) (n : ℕ)
+    (B X0 : ℝ) (hN : 0 < N) (hX0 : 0 < X0)
+    (hXr : N ^ B ≤ X0 ^ r)
+    (hfreq : X0 * (Y : ℝ) ≤ 2 * Real.pi * (n : ℝ) * h) :
+    |hiFSmooth c h r N Y n| ≤ (Y : ℝ) * C * N ^ (-B) := by
+  have hNB : 0 ≤ N ^ (-B) := Real.rpow_nonneg hN.le _
+  have hσ : ∀ a ∈ Icc 1 Y,
+      |cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ))) ^ r| ≤ N ^ (-B) := by
+    intro a ha
+    have ha0 : 0 < (a : ℝ) := by
+      exact_mod_cast (Finset.mem_Icc.1 ha).1
+    have haY : (a : ℝ) ≤ (Y : ℝ) := by
+      exact_mod_cast (Finset.mem_Icc.1 ha).2
+    have hnum : X0 * (a : ℝ) ≤ 2 * Real.pi * (n : ℝ) * h :=
+      (mul_le_mul_of_nonneg_left haY hX0.le).trans hfreq
+    have hch : X0 ≤ 2 * Real.pi * ((n : ℝ) / (a : ℝ)) * h := by
+      rw [show 2 * Real.pi * ((n : ℝ) / (a : ℝ)) * h
+        = (2 * Real.pi * (n : ℝ) * h) / (a : ℝ) by ring]
+      exact (le_div_iff₀ ha0).2 (by nlinarith [hnum])
+    exact sigma_pow_small (c := 2 * Real.pi * ((n : ℝ) / (a : ℝ)))
+      r hh hX0 hch hN hXr
+  letI : MeasureTheory.IsProbabilityMeasure (unifH h) :=
+    (compactMeanZero_unifH hh).prob
+  unfold hiFSmooth
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  have hterm : ∀ a ∈ Icc 1 Y,
+      |c a * (cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ))) ^ r *
+        Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ))))|
+        ≤ C * N ^ (-B) := by
+    intro a ha
+    have hcos : |Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))| ≤ 1 :=
+      Real.abs_cos_le_one _
+    rw [abs_mul, abs_mul]
+    calc
+      |c a| *
+          (|cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ))) ^ r| *
+            |Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ)))|)
+        ≤ C * (N ^ (-B) * 1) :=
+          mul_le_mul (hc a ha)
+            (mul_le_mul (hσ a ha) hcos (abs_nonneg _) zero_le_one)
+            (by positivity) hC
+      _ = C * N ^ (-B) := by rw [mul_one]
+  calc
+    ∑ a ∈ Icc 1 Y,
+        |c a * (cosM (unifH h) (2 * Real.pi * ((n : ℝ) / (a : ℝ))) ^ r *
+          Real.cos (2 * Real.pi * (n : ℝ) * (N / (a : ℝ))))|
+      ≤ ∑ a ∈ Icc 1 Y, C * N ^ (-B) :=
+        Finset.sum_le_sum (fun a ha => hterm a ha)
+    _ = (Y : ℝ) * C * N ^ (-B) := by simp; ring
+
 theorem smooth_overhang_le
     (H : ℝ) (hH : 0 < H) (J : ℕ) (Hmax Mc : ℕ)
     (hHmax : 1 ≤ Hmax) (hMc : Hmax ≤ Mc)
@@ -338,6 +394,73 @@ theorem smooth_overhang_le
       ≤ ∑ j ∈ Finset.range J, (Y : ℝ) * C / (Hmax : ℝ) :=
         Finset.sum_le_sum hterm
     _ = (J : ℝ) * ((Y : ℝ) * C / (Hmax : ℝ)) := by simp
+
+/-- The smoothed overhang has an extra factor N^(-B) when
+X0*Y ≤ 2*pi*Hmax*h.  This decay lets the frequency cutoff sit at the
+natural Y/h scale rather than at the much larger absolute-tail scale. -/
+theorem smooth_overhang_small_le
+    (H : ℝ) (hH : 0 < H) (J : ℕ) (Hmax Mc : ℕ)
+    (hHmax : 1 ≤ Hmax) (hMc : Hmax ≤ Mc)
+    (h : ℝ) (hh : 0 < h) (r : ℕ) (N : ℝ) (Y : ℕ)
+    (B X0 : ℝ) (hN : 0 < N) (hX0 : 0 < X0)
+    (hXr : N ^ B ≤ X0 ^ r)
+    (hscale : X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h)
+    (c : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
+    (hc : ∀ a ∈ Icc 1 Y, |c a| ≤ C) :
+    |∑ j ∈ Finset.range J, ∑ n ∈ Ioc Hmax Mc,
+        partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth c h r N Y n|
+      ≤ (J : ℝ) * ((Y : ℝ) * C * N ^ (-B) / (Hmax : ℝ)) := by
+  have hYC : 0 ≤ (Y : ℝ) * C := mul_nonneg (Nat.cast_nonneg _) hC
+  have hNB : 0 ≤ N ^ (-B) := Real.rpow_nonneg hN.le _
+  have hfactor : 0 ≤ (Y : ℝ) * C * N ^ (-B) := mul_nonneg hYC hNB
+  have hterm : ∀ j ∈ Finset.range J,
+      |∑ n ∈ Ioc Hmax Mc,
+        partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth c h r N Y n|
+        ≤ (Y : ℝ) * C * N ^ (-B) / (Hmax : ℝ) := by
+    intro j _
+    have hT : 0 < H * 2 ^ j := mul_pos hH (by positivity)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    calc
+      ∑ n ∈ Ioc Hmax Mc,
+          |partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth c h r N Y n|
+        ≤ ∑ n ∈ Ioc Hmax Mc,
+            ((Y : ℝ) * C * N ^ (-B)) * (1 / ((n : ℝ) ^ 2)) := by
+          apply Finset.sum_le_sum
+          intro n hn
+          have hn0 : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+          have hnH : (Hmax : ℝ) ≤ (n : ℝ) := by
+            exact_mod_cast (Finset.mem_Ioc.1 hn).1.le
+          have hfreq : X0 * (Y : ℝ) ≤ 2 * Real.pi * (n : ℝ) * h := by
+            calc
+              X0 * (Y : ℝ) ≤ 2 * Real.pi * (Hmax : ℝ) * h := hscale
+              _ ≤ 2 * Real.pi * (n : ℝ) * h :=
+                mul_le_mul_of_nonneg_right
+                  (mul_le_mul_of_nonneg_left hnH (by positivity)) hh.le
+          have hcoef := hiFSmooth_abs_le_decay c C Y hc hC h hh r N n B X0
+            hN hX0 hXr hfreq
+          rw [abs_mul, abs_of_nonneg (partWeight_nonneg' _ _ hT hn0)]
+          calc
+            partWeight (H * 2 ^ j) (n : ℝ) * |hiFSmooth c h r N Y n|
+              ≤ (1 / ((n : ℝ) ^ 2)) * ((Y : ℝ) * C * N ^ (-B)) :=
+                mul_le_mul (partWeight_le_inv_sq _ _ hT hn0) hcoef
+                  (abs_nonneg _) (by positivity)
+            _ = ((Y : ℝ) * C * N ^ (-B)) * (1 / ((n : ℝ) ^ 2)) := by ring
+      _ = ((Y : ℝ) * C * N ^ (-B)) *
+          ∑ n ∈ Ioc Hmax Mc, 1 / ((n : ℝ) ^ 2) := by
+            rw [Finset.mul_sum]
+      _ ≤ ((Y : ℝ) * C * N ^ (-B)) * (1 / (Hmax : ℝ)) :=
+          mul_le_mul_of_nonneg_left
+            (inv_sq_tail Hmax Mc hHmax hMc) hfactor
+      _ = (Y : ℝ) * C * N ^ (-B) / (Hmax : ℝ) := by ring
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    ∑ j ∈ Finset.range J,
+        |∑ n ∈ Ioc Hmax Mc,
+          partWeight (H * 2 ^ j) (n : ℝ) * hiFSmooth c h r N Y n|
+      ≤ ∑ j ∈ Finset.range J,
+          (Y : ℝ) * C * N ^ (-B) / (Hmax : ℝ) :=
+        Finset.sum_le_sum hterm
+    _ = (J : ℝ) * ((Y : ℝ) * C * N ^ (-B) / (Hmax : ℝ)) := by simp
 
 /-- The finite truncated oscillatory sum with the dyadic smoothed bands
 replaced by their per-column fast evaluators. -/
