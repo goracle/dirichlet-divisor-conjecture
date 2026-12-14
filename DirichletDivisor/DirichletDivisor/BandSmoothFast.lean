@@ -42,7 +42,7 @@ theorem fastConstPSum_mono (S T T' : ℝ) (d : ℕ)
     hT hTT'
 
 theorem fastConstP_le_PSum (S T : ℝ) (d k : ℕ) (hT : 0 ≤ T) (hk : k < d) :
-    fastConstP S ((k : ℝ) - 2) T ≤ fastConstPSum S T d := by
+    fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T ≤ fastConstPSum S T d := by
   unfold fastConstPSum
   exact Finset.single_le_sum
     (s := Finset.range d)
@@ -79,7 +79,7 @@ theorem fastErrBand_coarse_le
     fastConstPSum_nonneg S T d hT
   have hterm : ∀ k ∈ Finset.range d,
       x ^ k / (k.factorial : ℝ) *
-          (fastConstP S ((k : ℝ) - 2) T * N ^ (-A))
+          (fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T * N ^ (-A))
         ≤ q ^ d * (fastConstPSum S T d * N ^ (-A)) := by
     intro k hk
     have hklt : k < d := Finset.mem_range.1 hk
@@ -100,10 +100,11 @@ theorem fastErrBand_coarse_le
         x ^ k = x ^ k * 1 := by ring
         _ ≤ q ^ d * (k.factorial : ℝ) :=
           mul_le_mul hpow hfac (by positivity) (pow_nonneg hq0 d)
-    have hK : fastConstP S ((k : ℝ) - 2) T ≤ fastConstPSum S T d :=
+    have hK : fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T
+        ≤ fastConstPSum S T d :=
       fastConstP_le_PSum S T d k hT hklt
-    have hK0 : 0 ≤ fastConstP S ((k : ℝ) - 2) T :=
-      fastConstP_nonneg S ((k : ℝ) - 2) T hT
+    have hK0 : 0 ≤ fastConstP (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T :=
+      fastConstP_nonneg (max 0 ((k : ℝ) - 1)) ((k : ℝ) - 2) T hT
     have hK' : fastConstP S ((k : ℝ) - 2) T * N ^ (-A)
         ≤ fastConstPSum S T d * N ^ (-A) :=
       mul_le_mul_of_nonneg_right hK hNA
