@@ -32,7 +32,8 @@ family therefore controls both phase signs.
 noncomputable def morsePullback (x0 : ℝ) : smoothRing →+* smoothRing where
   toFun f :=
     ⟨fun v => (f : ℝ → ℂ) (X x0 v),
-      mem_smoothRing.mpr ((contDiff_coe f).comp (contDiff_X x0))⟩
+      mem_smoothRing.mpr
+        ((contDiff_coe f).comp ((contDiff_X x0).of_le le_top))⟩
   map_one' := by
     apply Subtype.ext
     funext v
@@ -59,7 +60,10 @@ noncomputable def morsePullback (x0 : ℝ) : smoothRing →+* smoothRing where
 /-- The Morse Jacobian as an element of the smooth-function ring. -/
 noncomputable def morseJacobian (x0 : ℝ) : smoothRing :=
   ⟨fun v => (X' x0 v : ℂ),
-    mem_smoothRing.mpr (Complex.ofRealCLM.contDiff.comp (contDiff_X' x0))⟩
+    mem_smoothRing.mpr (by
+      have hX' : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (X' x0) :=
+        (contDiff_X' x0).of_le le_top
+      exact Complex.ofRealCLM.contDiff.comp hX')⟩
 
 @[simp] lemma morseJacobian_coe (x0 : ℝ) :
     ((morseJacobian x0 : smoothRing) : ℝ → ℂ) =
@@ -101,7 +105,11 @@ noncomputable def morseChainRule (x0 : ℝ) :
       (differentiable_of_contDiff (contDiff_coe a) (X x0 v)).hasDerivAt
     have hX : HasDerivAt (X x0) (X' x0 v) v :=
       hasDerivAt_X x0 v
-    exact (ha.comp v hX).deriv
+    have hcomp := ha.scomp v hX
+    have hfun : (fun y : ℝ => (a : ℝ → ℂ) (X x0 y)) =
+        (a : ℝ → ℂ) ∘ X x0 := rfl
+    rw [hfun, hcomp.deriv, Complex.real_smul]
+    ring
 
 /-- The actual Morse substitution preserves the complete order-j endpoint
 sequence. The transformed amplitude is X' * (A composed with X), and the
