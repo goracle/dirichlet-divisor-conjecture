@@ -373,6 +373,36 @@ noncomputable def highBandKernel (ξ : ℝ) : ℝ :=
   ∫ v in (2 / 3 : ℝ)..2, highThetaBand v * v ^ (-2 : ℝ) *
     Real.cos (2 * Real.pi * ξ * v)
 
+
+/-- Express the active real kernel as the real part of its complex Fourier integral.
+This is the form needed for the two-variable Fubini reduction. -/
+theorem highBandKernel_eq_complex_re (ξ : ℝ) :
+    highBandKernel ξ =
+      (∫ v in (2 / 3 : ℝ)..2,
+        ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+          Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)).re := by
+  unfold highBandKernel
+  have hpow : ContDiffOn ℝ 2 (fun v : ℝ => v ^ (-2 : ℝ)) (Set.Ioi 0) :=
+    ContDiffOn.rpow_const_of_ne contDiff_id.contDiffOn (fun v hv => hv.ne')
+  have hsub : Set.Icc (2 / 3 : ℝ) 2 ⊆ Set.Ioi 0 := by
+    intro v hv
+    exact lt_of_lt_of_le (by norm_num) hv.1
+  have hweight : ContinuousOn (fun v : ℝ =>
+      highThetaBand v * v ^ (-2 : ℝ)) (Set.Icc (2 / 3 : ℝ) 2) :=
+    highThetaBand_contDiff.contDiffOn.continuousOn.mul (hpow.mono hsub).continuousOn
+  have hcont : ContinuousOn (fun v : ℝ =>
+      ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I))
+      (Set.Icc (2 / 3 : ℝ) 2) :=
+    (Complex.continuous_ofReal.comp_continuousOn hweight).mul (by fun_prop)
+  have hint := hcont.intervalIntegrable_of_Icc (by norm_num)
+  have hcomm := Complex.reCLM.intervalIntegral_comp_comm hint
+  simp only [Complex.reCLM_apply] at hcomm
+  rw [← hcomm]
+  apply intervalIntegral.integral_congr
+  intro v _
+  rw [Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re]
+
 /-- Scaling for the active high-band weight:
 bandCos (Φ(·/T) ·⁻²) m M y = T⁻¹ κ(Ty). -/
 theorem bandCos_highBandWeight (T : ℝ) (hT : 0 < T) (m M : ℕ)
