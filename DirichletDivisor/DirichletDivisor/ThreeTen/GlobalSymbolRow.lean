@@ -103,6 +103,7 @@ theorem ampR_morse_identity (h x0 : ℝ) (R n : ℕ) (v : ℝ)
           (symP (r v) *
             (Real.sinc (stationaryRowAlpha h x0 n * (r v)⁻¹ ^ 2)) ^ R) := by
           rw [X_mul_X'_eq_symP]
+          exact mul_assoc _ _ _
     _ = x0 ^ 2 * symGV (stationaryRowAlpha h x0 n) R v := by
           change x0 ^ 2 *
               (symP (r v) *
@@ -110,7 +111,7 @@ theorem ampR_morse_identity (h x0 : ℝ) (R n : ℕ) (v : ℝ)
             x0 ^ 2 *
               (symP (r v) *
                 Real.sinc (stationaryRowAlpha h x0 n * (r v)⁻¹ ^ 2) ^ R)
-          rw [mul_assoc]
+          rfl
 
 /-- Complex-valued version of the transformed-amplitude identity. -/
 theorem windowG_ampR_eq_symGV (h x0 : ℝ) (R n : ℕ) (v : ℝ)
