@@ -330,6 +330,108 @@ theorem stationaryRow_morseLog_density_eq_coordinate_mul_tower
   push_cast
   ring
 
+/-- The actual Poisson-row amplitude, expressed as a function of the
+logarithmic Morse parameter but differentiated in the `v` coordinate.
+Multiplying the log-density by `1/v` removes the logarithmic Jacobian. -/
+noncomputable def stationaryRowMorseAmplitudeOnLog
+    (h x0 σ : ℝ) (R n : ℕ)
+    (hh : 0 < h) (hx0 : 0 < x0) (hσ : σ ≠ 0) (hn : 1 ≤ n) :
+    smoothRing :=
+  morseLogAmpRDensity h x0 σ R n hh hx0 hσ hn *
+    expCoordinateInv σ hσ
+
+/-- Evaluation of the v-density recovers the original stationary-row
+symbol tower at the corresponding Morse point. -/
+theorem stationaryRowMorseAmplitudeOnLog_apply
+    (h x0 σ : ℝ) (R n : ℕ) (t : ℝ)
+    (hh : 0 < h) (hx0 : 0 < x0) (hσ : σ ≠ 0) (hn : 1 ≤ n) :
+    ((stationaryRowMorseAmplitudeOnLog h x0 σ R n hh hx0 hσ hn :
+        smoothRing) : ℝ → ℂ) t =
+      stationaryRowTower h x0 R n 0 (σ * Real.exp t) := by
+  change
+    ((morseLogAmpRDensity h x0 σ R n hh hx0 hσ hn :
+        smoothRing) : ℝ → ℂ) t *
+      ((expCoordinateInv σ hσ : smoothRing) : ℝ → ℂ) t = _
+  rw [stationaryRow_morseLog_density_eq_coordinate_mul_tower
+    h x0 σ R n t hh hx0 hσ hn]
+  have hvne : ((σ * Real.exp t : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (mul_ne_zero hσ (Real.exp_ne_zero t))
+  simp only [expCoordinateInv, invFn_coe, expCoordinate]
+  field_simp [hvne]
+
+/-- The reciprocal of the stationary phase derivative in the Morse
+coordinate, specialized to the actual row. -/
+noncomputable def stationaryRowMorsePhasePlusVInv
+    (N : ℝ) (n k : ℕ) (σ : ℝ)
+    (hN : 0 < N) (hn : 1 ≤ n) (hk : 1 ≤ k) (hσ : σ ≠ 0) :
+    smoothRing :=
+  morseLogPhasePlusVInv
+    (stationaryRowMorseX0 N n k) σ
+    (stationaryRowMorseLambda N n k)
+    (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+    (stationaryRowMorseLambda_pos N n k hN hn hk)
+
+/-- The all-order physical Lemma-A sequence, once expressed in `v`
+derivatives, is exactly the sequence for the transformed row symbol.
+This is a single-phase identity; the paired sign-independent expansion
+remains available in the physical variable. -/
+theorem stationaryRow_morseLog_Qplus_eq_v_Q
+    (h N σ : ℝ) (R n k j : ℕ)
+    (hh : 0 < h) (hN : 0 < N) (hσ : σ ≠ 0)
+    (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    Q smoothDeriv
+        (morseLogAmpRDensity h (stationaryRowMorseX0 N n k) σ R n
+          hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn)
+        morseLogEndpointScale
+        (morseLogPhasePlusLogInv
+          (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+          (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+          (stationaryRowMorseLambda_pos N n k hN hn hk)) j
+      =
+    Q (expCoordinateDeriv σ hσ)
+        (stationaryRowMorseAmplitudeOnLog h
+          (stationaryRowMorseX0 N n k) σ R n hh
+          (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn)
+        morseLogEndpointScale
+        (stationaryRowMorsePhasePlusVInv N n k σ hN hn hk hσ) j := by
+  let A := stationaryRowMorseAmplitudeOnLog h
+    (stationaryRowMorseX0 N n k) σ R n hh
+    (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn
+  let u := stationaryRowMorsePhasePlusVInv N n k σ hN hn hk hσ
+  have hmul : expCoordinate σ * expCoordinateInv σ hσ = 1 := by
+    have h := invFn_mul (expCoordinate σ) (expCoordinate_ne_zero hσ)
+    simpa [mul_comm] using h
+  have hA : expCoordinate σ * A =
+      morseLogAmpRDensity h (stationaryRowMorseX0 N n k) σ R n
+        hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn := by
+    change expCoordinate σ *
+      (morseLogAmpRDensity h (stationaryRowMorseX0 N n k) σ R n
+        hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn *
+          expCoordinateInv σ hσ) = _
+    calc
+      _ = (expCoordinate σ * expCoordinateInv σ hσ) *
+          morseLogAmpRDensity h (stationaryRowMorseX0 N n k) σ R n
+            hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn := by ring
+      _ = _ := by rw [hmul]; simp
+  have hu : u * expCoordinateInv σ hσ =
+      morseLogPhasePlusLogInv
+        (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+        (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+        (stationaryRowMorseLambda_pos N n k hN hn hk) := by
+    change (morseLogPhasePlusLogInv
+        (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+        (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+        (stationaryRowMorseLambda_pos N n k hN hn hk) *
+          expCoordinate σ) * expCoordinateInv σ hσ = _
+    calc
+      _ = morseLogPhasePlusLogInv
+          (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+          (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+          (stationaryRowMorseLambda_pos N n k hN hn hk) *
+            (expCoordinate σ * expCoordinateInv σ hσ) := by ring
+      _ = _ := by rw [hmul]; simp
+  rw [← hA, ← hu]
+  exact expCoordinate_Q_pullback σ hσ A morseLogEndpointScale u j
 /-- With the saddle choice x₀=√(nN/k), λ=√(nNk), the two phase
 functions used in the half-line coefficient algebra are exactly the
 stationary and nonstationary Poisson-row phases. -/
