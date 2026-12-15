@@ -437,6 +437,84 @@ coordinates. It is only used away from v = 0. -/
 noncomputable def stationaryRowOrdinaryL (f : ℝ → ℂ) (v : ℝ) : ℂ :=
   deriv (f / fun x : ℝ => (x : ℂ)) v
 
+/-- Away from the resonant point, the first Hadamard quotient is
+the ordinary divided difference. -/
+theorem finite_chirp_qF_eq_divided_difference
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (v : ℝ) (hv : v ≠ 0) :
+    qF G v = (G 0 v - G 0 0) / (v : ℂ) := by
+  have h := hadamard_hadQ (G 0) (G 1) (hG 0) (hG.continuous 1) v
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  calc
+    qF G v = hadQ 0 (G 1) v := rfl
+    _ = ((v : ℂ) * hadQ 0 (G 1) v) / (v : ℂ) := by
+      field_simp [hv']
+    _ = (G 0 v - G 0 0) / (v : ℂ) := by rw [h]
+
+/-- The derivative of the first finite-chirp quotient is the ordinary
+divided-difference derivative plus the central saddle correction. -/
+theorem nextF_zero_eq_stationaryRowOrdinaryL_add
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (v : ℝ) (hv : v ≠ 0) :
+    nextF G 0 v =
+      stationaryRowOrdinaryL (G 0) v + G 0 0 / (v : ℂ) ^ 2 := by
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  have hcast : HasDerivAt (fun x : ℝ => (x : ℂ)) (1 : ℂ) v :=
+    (hasDerivAt_id v).ofReal_comp
+  have hnum :
+      HasDerivAt (G 0 - fun _ : ℝ => G 0 0) (G 1 v - 0) v :=
+    (hG 0 v).sub (hasDerivAt_const v (G 0 0))
+  have hquot :
+      HasDerivAt
+        ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
+        (((G 1 v - 0) * (v : ℂ) -
+            ((G 0 v - G 0 0) * 1)) / (v : ℂ) ^ 2) v :=
+    hnum.div hcast hv'
+  have hquot0 :
+      HasDerivAt (G 0 / fun x : ℝ => (x : ℂ))
+        ((G 1 v * (v : ℂ) - G 0 v * 1) / (v : ℂ) ^ 2) v :=
+    (hG 0 v).div hcast hv'
+  have hq := hasDerivAt_qF hG v
+  have hevent :
+      ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
+        =ᶠ[𝓝 v] qF G := by
+    filter_upwards [eventually_ne_nhds hv] with x hx
+    change (G 0 x - G 0 0) / (x : ℂ) = qF G x
+    exact (finite_chirp_qF_eq_divided_difference hG x hx).symm
+  have hq' :
+      HasDerivAt
+        ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
+        (nextF G 0 v) v :=
+    hq.congr_of_eventuallyEq hevent
+  have hmain :
+      nextF G 0 v =
+        (((G 1 v - 0) * (v : ℂ) -
+            ((G 0 v - G 0 0) * 1)) / (v : ℂ) ^ 2) :=
+    hq'.unique hquot
+  have hL :
+      stationaryRowOrdinaryL (G 0) v =
+        ((G 1 v * (v : ℂ) - G 0 v * 1) / (v : ℂ) ^ 2) := by
+    simpa [stationaryRowOrdinaryL] using hquot0.deriv
+  calc
+    nextF G 0 v
+        = ((G 1 v * (v : ℂ) - (G 0 v - G 0 0)) / (v : ℂ) ^ 2) := by
+          rw [hmain]
+          ring
+    _ = stationaryRowOrdinaryL (G 0) v + G 0 0 / (v : ℂ) ^ 2 := by
+      rw [hL]
+      field_simp [hv']
+      <;> ring
+
+/-- The peeled tower obeys the same ordinary-plus-central recurrence at
+every level, away from v = 0. -/
+theorem chainF_succ_eq_ordinaryL_add
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (j : ℕ)
+    (v : ℝ) (hv : v ≠ 0) :
+    chainF G (j + 1) 0 v =
+      stationaryRowOrdinaryL (chainF G j 0) v +
+        chainF G j 0 0 / (v : ℂ) ^ 2 := by
+  have h := nextF_zero_eq_stationaryRowOrdinaryL_add
+    (isTower_chainF hG j) v hv
+  simpa [chainF] using h
+
 /-! ### Identify the ordinary finite-chirp endpoint with the transported Q-sequence -/
 
 /-- Differentiation in the v = σ exp(t) coordinate, evaluated on a smooth
@@ -450,10 +528,10 @@ private theorem expCoordinateDeriv_apply_comp
   have hcoord : HasDerivAt (fun y : ℝ => σ * Real.exp y)
       (σ * Real.exp t) t :=
     (Real.hasDerivAt_exp t).const_mul σ
-  have hcomp := hf.comp t hcoord
+  have hcomp := hf.scomp t hcoord
   have hcomp' : HasDerivAt (fun y : ℝ => f (σ * Real.exp y))
       (f' * (σ * Real.exp t)) t := by
-    convert hcomp using 1 <;> ring
+    convert hcomp using 1 <;> simp [smul_eq_mul] <;> ring
   have hfun : (H : ℝ → ℂ) = fun y : ℝ => f (σ * Real.exp y) := by
     funext y
     exact hH y
@@ -570,7 +648,7 @@ theorem stationaryRowOrdinaryLogTower_apply
               ((D (Cj * U) : smoothRing) : ℝ → ℂ) t := by
         have hz := congrArg
           (fun z : smoothRing => (z : ℝ → ℂ) t) (D.map_add (H * U) (Cj * U))
-        simpa using hz
+        simp using hz
       have hordinaryH :
           ((D (H * U) : smoothRing) : ℝ → ℂ) t =
             stationaryRowOrdinaryL (chainF G j 0) v -
@@ -646,8 +724,10 @@ theorem morseLogEndpointScale_mul_phasePlusVInv
       morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam =
         -(constFn (stepFactor lam) * expCoordinateInv σ hσ) := by
   rw [morseLogPhasePlusVInv_eq_expCoordinateInv x0 σ lam hx0 hσ hlam]
+  unfold morseLogEndpointScale
   apply Subtype.ext
   funext t
+  simp only [constFn_coe]
   change (2 * Real.pi * Complex.I)⁻¹ *
       (-(2 * (lam : ℂ))⁻¹ *
         (((σ * Real.exp t : ℝ) : ℂ)⁻¹)) =
@@ -892,115 +972,6 @@ theorem stationaryRow_finite_chirp_expansion
 
 /-- Away from the resonant point v = 0, the first Hadamard quotient is the
 ordinary divided difference. At v = 0 we keep qF itself and do not split it. -/
-theorem finite_chirp_qF_eq_divided_difference
-    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (v : ℝ) (hv : v ≠ 0) :
-    qF G v = (G 0 v - G 0 0) / (v : ℂ) := by
-  have h := hadamard_hadQ (G 0) (G 1) (hG 0) (hG.continuous 1) v
-  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
-  calc
-    qF G v = hadQ 0 (G 1) v := rfl
-    _ = ((v : ℂ) * hadQ 0 (G 1) v) / (v : ℂ) := by
-      field_simp [hv']
-    _ = (G 0 v - G 0 0) / (v : ℂ) := by rw [h]
-
-/-- **All-order finite-chirp/Lemma-A endpoint split.** For every nonzero
-endpoint, the q_j boundary coefficient is the ordinary part plus the
-explicit double-factorial central correction. The two summands are individually
-singular at v = 0; the unsplit q_j expression remains the object at resonance. -/
-theorem stationaryRow_endpoint_qF_eq_main_add_central
-    (h x0 lam : ℝ) (R n j : ℕ) (v : ℝ) (hv : v ≠ 0) :
-    -(stepFactor lam ^ (j + 1)) *
-        qF (chainF (stationaryRowTower h x0 R n) j) v =
-      stationaryRowEndpointMainTerm h x0 lam R n j v +
-        stationaryRowEndpointCentralTerm h x0 lam R n j v := by
-  rw [finite_chirp_qF_eq_divided_difference
-    (isTower_chainF (isTower_stationaryRowTower h x0 R n) j) v hv]
-  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
-  unfold stationaryRowEndpointMainTerm stationaryRowEndpointCentralTerm
-    stationaryRowSaddleData
-  field_simp [hv']
-  <;> ring
-
-/-- The j = 0 finite-chirp endpoint coefficient splits away from resonance:
-the ordinary first Lemma-A coefficient plus the central correction
-s·G(0)/v. The two terms on the right are not defined separately at v = 0. -/
-theorem finite_chirp_first_endpoint_split
-    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (lam v : ℝ) (hv : v ≠ 0) :
-    -stepFactor lam * qF G v =
-      -(stepFactor lam * G 0 v) / (v : ℂ) +
-        (stepFactor lam * G 0 0) / (v : ℂ) := by
-  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
-  rw [finite_chirp_qF_eq_divided_difference hG v hv]
-  field_simp [hv']
-  <;> ring
-
-/-- Differentiate the first finite-chirp quotient away from the saddle.
-The extra term is the derivative of the subtracted central value G(0). -/
-theorem nextF_zero_eq_stationaryRowOrdinaryL_add
-    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (v : ℝ) (hv : v ≠ 0) :
-    nextF G 0 v =
-      stationaryRowOrdinaryL (G 0) v + G 0 0 / (v : ℂ) ^ 2 := by
-  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
-  have hcast : HasDerivAt (fun x : ℝ => (x : ℂ)) (1 : ℂ) v :=
-    (hasDerivAt_id v).ofReal_comp
-  have hnum :
-      HasDerivAt (G 0 - fun _ : ℝ => G 0 0) (G 1 v - 0) v :=
-    (hG 0 v).sub (hasDerivAt_const v (G 0 0))
-  have hquot :
-      HasDerivAt
-        ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
-        (((G 1 v - 0) * (v : ℂ) -
-            ((G 0 v - G 0 0) * 1)) / (v : ℂ) ^ 2) v :=
-    hnum.div hcast hv'
-  have hquot0 :
-      HasDerivAt (G 0 / fun x : ℝ => (x : ℂ))
-        ((G 1 v * (v : ℂ) - G 0 v * 1) / (v : ℂ) ^ 2) v :=
-    (hG 0 v).div hcast hv'
-  have hq := hasDerivAt_qF hG v
-  have hevent :
-      ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
-        =ᶠ[𝓝 v] qF G := by
-    filter_upwards [eventually_ne_nhds hv] with x hx
-    change (G 0 x - G 0 0) / (x : ℂ) = qF G x
-    exact (finite_chirp_qF_eq_divided_difference hG x hx).symm
-  have hq' :
-      HasDerivAt
-        ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
-        (nextF G 0 v) v :=
-    hq.congr_of_eventuallyEq hevent
-  have hmain :
-      nextF G 0 v =
-        (((G 1 v - 0) * (v : ℂ) -
-            ((G 0 v - G 0 0) * 1)) / (v : ℂ) ^ 2) :=
-    hq'.unique hquot
-  have hL :
-      stationaryRowOrdinaryL (G 0) v =
-        ((G 1 v * (v : ℂ) - G 0 v * 1) / (v : ℂ) ^ 2) := by
-    simpa [stationaryRowOrdinaryL] using hquot0.deriv
-  calc
-    nextF G 0 v
-        = ((G 1 v * (v : ℂ) - (G 0 v - G 0 0)) / (v : ℂ) ^ 2) := by
-          rw [hmain]
-          ring
-    _ = stationaryRowOrdinaryL (G 0) v + G 0 0 / (v : ℂ) ^ 2 := by
-      rw [hL]
-      field_simp [hv']
-      <;> ring
-
-/-- The peeled tower itself obeys the same ordinary-plus-central
-recurrence at every level. This is the precise recurrence behind the
-all-order central correction: each new peel applies the ordinary operator
-to the previous level and adds its saddle value divided by v². -/
-theorem chainF_succ_eq_ordinaryL_add
-    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (j : ℕ)
-    (v : ℝ) (hv : v ≠ 0) :
-    chainF G (j + 1) 0 v =
-      stationaryRowOrdinaryL (chainF G j 0) v +
-        chainF G j 0 0 / (v : ℂ) ^ 2 := by
-  have h := nextF_zero_eq_stationaryRowOrdinaryL_add
-    (isTower_chainF hG j) v hv
-  simpa [chainF] using h
-
 /-- The second finite-chirp endpoint coefficient, split away from
 v = 0. With s = (4πiλ)⁻¹, its central correction is
 s²·(f₁(0)/v - G(0)/v³), where f₁(0) is the first peeled saddle value. -/
