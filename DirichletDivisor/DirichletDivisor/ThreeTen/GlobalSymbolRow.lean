@@ -576,6 +576,41 @@ theorem stationaryRow_endpoint_boundary_sum_split
   finite_chirp_endpoint_boundary_sum_split
     (isTower_stationaryRowTower h x0 R n) lam a b K ha hb
 
+/-- The complete endpoint coefficient for a stationary row, with every
+central saddle value written as an even derivative of the original symbol.
+The ordinary derivative term is deliberately retained in Morse coordinates;
+its identification with the original Lemma-A derivative sequence is the
+next change-of-variable obligation. -/
+noncomputable def stationaryRowEndpointLedger
+    (h x0 lam : ℝ) (R n K : ℕ) (v : ℝ) : ℂ :=
+  -(stepFactor lam * stationaryRowTower h x0 R n 0 v) / (v : ℂ) +
+    (stepFactor lam * stationaryRowTower h x0 R n 0 0) / (v : ℂ) +
+    ∑ j ∈ Finset.range K,
+      (-(stepFactor lam ^ (j + 2) *
+          stationaryRowOrdinaryL
+            (chainF (stationaryRowTower h x0 R n) j 0) v) / (v : ℂ) +
+        (stepFactor lam ^ (j + 2) *
+          (stationaryRowTower h x0 R n (2 * (j + 1)) 0 /
+            (2 ^ (j + 1) * ((j + 1).factorial : ℂ)))) / (v : ℂ) -
+        (stepFactor lam ^ (j + 2) *
+          (stationaryRowTower h x0 R n (2 * j) 0 /
+            (2 ^ j * (j.factorial : ℂ)))) / (v : ℂ) ^ 3)
+
+/-- Two-endpoint aggregation with the full q_j ledger expressed directly
+through even derivatives of the stationary-row symbol at the saddle. This
+is the finite-K endpoint package used by the later paired-lattice evaluator. -/
+theorem stationaryRow_endpoint_boundary_ledger
+    (h x0 lam : ℝ) (R n K : ℕ) (a b : ℝ)
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    -(∑ j ∈ Finset.range (K + 1),
+        stepFactor lam ^ (j + 1) *
+          (qF (chainF (stationaryRowTower h x0 R n) j) b * chirp lam b -
+            qF (chainF (stationaryRowTower h x0 R n) j) a * chirp lam a)) =
+      stationaryRowEndpointLedger h x0 lam R n K b * chirp lam b -
+        stationaryRowEndpointLedger h x0 lam R n K a * chirp lam a := by
+  rw [stationaryRow_endpoint_boundary_sum_split h x0 lam R n K a b ha hb]
+  simp [stationaryRowEndpointLedger, chainF_coeff]
+
 /-! ### Third boundary coefficient: the q₂ split -/
 
 /-- The q₂ endpoint coefficient splits off the ordinary derivative of the
