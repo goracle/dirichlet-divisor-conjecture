@@ -406,8 +406,6 @@ theorem highBandKernel_eq_complex_re (ξ : ℝ) :
   intro v _
   simp only
   rw [Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re]
-  congr 2
-  ring
 
 /-- Scaling for the active high-band weight:
 bandCos (Φ(·/T) ·⁻²) m M y = T⁻¹ κ(Ty). -/
