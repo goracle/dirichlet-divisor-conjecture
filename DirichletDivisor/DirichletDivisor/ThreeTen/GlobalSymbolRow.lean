@@ -347,6 +347,43 @@ theorem stationaryRow_first_boundary_rewrite
       rw [stationaryRow_first_endpoint_split h x0 lam R n b hb,
         stationaryRow_first_endpoint_split h x0 lam R n a ha]
 
+/-- Rewrite the second boundary term at both true Morse endpoints.
+As for j = 0, each split is valid only off resonance; the combined q₁
+expression remains the object to use when either endpoint is v = 0. -/
+theorem stationaryRow_second_boundary_rewrite
+    (h x0 lam : ℝ) (R n : ℕ) (a b : ℝ)
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    -(stepFactor lam ^ 2) *
+        (qF (chainF (stationaryRowTower h x0 R n) 1) b * chirp lam b -
+          qF (chainF (stationaryRowTower h x0 R n) 1) a * chirp lam a)
+      =
+      ((-(stepFactor lam ^ 2 *
+            stationaryRowOrdinaryL (stationaryRowTower h x0 R n 0) b) /
+            (b : ℂ) +
+          (stepFactor lam ^ 2 *
+            (stationaryRowTower h x0 R n 2 0 / 2)) / (b : ℂ) -
+          (stepFactor lam ^ 2 *
+            stationaryRowTower h x0 R n 0 0) / (b : ℂ) ^ 3) * chirp lam b)
+        - ((-(stepFactor lam ^ 2 *
+            stationaryRowOrdinaryL (stationaryRowTower h x0 R n 0) a) /
+            (a : ℂ) +
+          (stepFactor lam ^ 2 *
+            (stationaryRowTower h x0 R n 2 0 / 2)) / (a : ℂ) -
+          (stepFactor lam ^ 2 *
+            stationaryRowTower h x0 R n 0 0) / (a : ℂ) ^ 3) * chirp lam a) := by
+  calc
+    -(stepFactor lam ^ 2) *
+        (qF (chainF (stationaryRowTower h x0 R n) 1) b * chirp lam b -
+          qF (chainF (stationaryRowTower h x0 R n) 1) a * chirp lam a)
+      = (-(stepFactor lam ^ 2) *
+            qF (chainF (stationaryRowTower h x0 R n) 1) b) * chirp lam b -
+          (-(stepFactor lam ^ 2) *
+            qF (chainF (stationaryRowTower h x0 R n) 1) a) * chirp lam a := by
+              ring
+    _ = _ := by
+      rw [stationaryRow_second_endpoint_split h x0 lam R n b hb,
+        stationaryRow_second_endpoint_split h x0 lam R n a ha]
+
 /-- Exact finite-interval change of variables for an actual Poisson row.
 The original t-integral becomes an incomplete Fresnel integral on the
 corresponding Morse-coordinate interval. -/
