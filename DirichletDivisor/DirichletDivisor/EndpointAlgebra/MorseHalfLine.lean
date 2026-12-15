@@ -612,6 +612,63 @@ noncomputable def morseLogPhaseMinusLogInv (x0 σ lam : ℝ)
   morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam *
     morseLogJacobianInv x0 σ hx0 hσ
 
+/-- The logarithmic reciprocal of the stationary phase is the inverse
+of its explicit quadratic derivative `-2 λ v²`. -/
+theorem morseLogPhasePlusLogInv_eq_quadratic (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) :
+    morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam =
+      constFn (-(2 * (lam : ℂ))⁻¹) *
+        expCoordinateInv σ hσ ^ 2 := by
+  have hchain :
+      smoothDeriv (morseLogPhasePlus x0 σ lam hx0) =
+        morseLogPhysicalDeriv x0 σ hx0 hσ
+          (morseLogPhasePlus x0 σ lam hx0) * morseLogJacobian x0 σ := by
+    change smoothDeriv (morseLogPhasePlus x0 σ lam hx0) =
+      (morseLogJacobianInv x0 σ hx0 hσ *
+        smoothDeriv (morseLogPhasePlus x0 σ lam hx0)) *
+          morseLogJacobian x0 σ
+    calc
+      _ = (1 : smoothRing) *
+          smoothDeriv (morseLogPhasePlus x0 σ lam hx0) := by simp
+      _ = (morseLogJacobianInv x0 σ hx0 hσ *
+            morseLogJacobian x0 σ) *
+              smoothDeriv (morseLogPhasePlus x0 σ lam hx0) := by
+          rw [morseLogJacobianInv_mul]
+      _ = _ := by ring
+  have hphaseInv :
+      morseLogPhasePlusInv x0 σ lam hx0 hσ hlam *
+        (morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam) = 1 := by
+    exact invFn_mul (morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam)
+      (morseLogRowX_sub_rowK_ne_zero x0 σ lam hx0 hσ hlam)
+  have hproduct :
+      morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam *
+        smoothDeriv (morseLogPhasePlus x0 σ lam hx0) = 1 := by
+    rw [morseLogPhasePlusLogInv, hchain, morseLogPhysicalDeriv_phasePlus]
+    calc
+      _ =
+          (morseLogPhasePlusInv x0 σ lam hx0 hσ hlam *
+            (morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam)) *
+          (morseLogJacobianInv x0 σ hx0 hσ * morseLogJacobian x0 σ) := by ring
+      _ = 1 := by rw [hphaseInv, morseLogJacobianInv_mul]; simp
+  rw [smoothDeriv_morseLogPhasePlus x0 σ lam hx0 hlam] at hproduct
+  apply Subtype.ext
+  funext t
+  have hvreal : σ * Real.exp t ≠ 0 :=
+    mul_ne_zero hσ (Real.exp_ne_zero t)
+  have hvcomplex : ((σ * Real.exp t : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr hvreal
+  have hlamcomplex : (2 * (lam : ℂ)) ≠ 0 :=
+    mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr hlam.ne')
+  have hpoint := congrArg (fun f : smoothRing => (f : ℝ → ℂ) t) hproduct
+  change ((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) : ℝ → ℂ) t *
+      (-2 * (lam : ℂ) * ((σ * Real.exp t : ℝ) : ℂ) ^ 2) = 1 at hpoint
+  change ((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) : ℝ → ℂ) t =
+      -(2 * (lam : ℂ))⁻¹ * (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ 2
+  simp only [morseLogPhasePlusLogInv, expCoordinateInv, invFn_coe,
+    morseLogPhasePlusInv, morseLogJacobianInv, expCoordinate,
+    morseLogJacobian, morseLogCoordinate, constFn_coe] at hpoint ⊢
+  field_simp [hvcomplex, hlamcomplex] at hpoint ⊢
+  <;> ring
 /-- Actual Poisson-row all-order pairing in logarithmic Morse coordinates.
 The amplitude is ampR multiplied by the exact logarithmic Jacobian; the phase
 reciprocals carry the inverse Jacobian. Q_pullback_add_eq_sum cancels these
