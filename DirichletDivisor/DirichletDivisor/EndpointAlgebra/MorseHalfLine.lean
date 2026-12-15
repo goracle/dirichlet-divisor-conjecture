@@ -117,6 +117,36 @@ noncomputable def morseLogPhysicalDeriv (x0 σ : ℝ)
     (hx0 : 0 < x0) (hσ : σ ≠ 0) : RingDeriv smoothRing :=
   smoothDerivScaled (morseLogJacobianInv x0 σ hx0 hσ)
 
+/-- The logarithmic parameter `t` is related to the Morse coordinate
+`v = σ exp(t)` by the ordinary change-of-variable chain rule.
+Here `expCoordinateDeriv` is exactly `d/dv = v⁻¹ d/dt`.
+-/
+noncomputable def expCoordinateChainRule (σ : ℝ) (hσ : σ ≠ 0) :
+    ChainRule smoothRing (expCoordinateDeriv σ hσ) smoothDeriv where
+  pull := RingHom.id smoothRing
+  jac := expCoordinate σ
+  chain := by
+    intro a
+    change smoothDeriv a =
+      (expCoordinateInv σ hσ * smoothDeriv a) * expCoordinate σ
+    calc
+      smoothDeriv a = (1 : smoothRing) * smoothDeriv a := by simp
+      _ = (expCoordinateInv σ hσ * expCoordinate σ) * smoothDeriv a := by
+        rw [invFn_mul]
+      _ = (expCoordinateInv σ hσ * smoothDeriv a) * expCoordinate σ := by ring
+
+/-- Re-expressing a Lemma-A sequence in `v`-derivatives as a sequence in
+the logarithmic parameter multiplies its amplitude by `v` and its phase
+reciprocal by `1/v`. -/
+theorem expCoordinate_Q_pullback (σ : ℝ) (hσ : σ ≠ 0)
+    (A : smoothRing) (c : smoothRing) (u : smoothRing) (j : ℕ) :
+    Q smoothDeriv (expCoordinate σ * A) c
+        (u * expCoordinateInv σ hσ) j =
+      Q (expCoordinateDeriv σ hσ) A c u j := by
+  exact Q_pullback (expCoordinateChainRule σ hσ) A c u
+    (expCoordinateInv σ hσ) (invFn_mul (expCoordinate σ)
+      (expCoordinate_ne_zero hσ)) rfl j
+
 /-- The chart coordinate has physical derivative one. -/
 lemma morseLogPhysicalDeriv_coordinate (x0 σ : ℝ)
     (hx0 : 0 < x0) (hσ : σ ≠ 0) :
@@ -173,6 +203,61 @@ noncomputable def morseLogPhasePlus (x0 σ lam : ℝ)
 
 /-- The nonstationary phase composed with the logarithmic Morse chart:
 F₋(T) = kT - c/T. -/
+/-- The stationary phase is exactly quadratic after the inverse Morse
+substitution, including on either logarithmic half-line:
+`F₊(X(x₀,v)) = -2λ - λv²`. -/
+theorem morseLogPhasePlus_eq_quadratic (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hlam : 0 < lam) :
+    morseLogPhasePlus x0 σ lam hx0 =
+      constFn ((-2 * lam : ℝ) : ℂ) -
+        constFn (lam : ℂ) * expCoordinate σ ^ 2 := by
+  apply Subtype.ext
+  funext t
+  have hc : 0 < lam * x0 := mul_pos hlam hx0
+  have hν : 0 < lam / x0 := div_pos hlam hx0
+  have hsqrtX : Real.sqrt ((lam * x0) / (lam / x0)) = x0 := by
+    have hratio : (lam * x0) / (lam / x0) = x0 ^ 2 := by
+      field_simp [hlam.ne', hx0.ne']
+      <;> ring
+    rw [hratio, Real.sqrt_sq hx0.le]
+  have hsqrtLam : Real.sqrt ((lam * x0) * (lam / x0)) = lam := by
+    have hprod : (lam * x0) * (lam / x0) = lam ^ 2 := by
+      field_simp [hx0.ne']
+      <;> ring
+    rw [hprod, Real.sqrt_sq hlam.le]
+  let v : ℝ := σ * Real.exp t
+  have hquad := Fphase_X (lam * x0) (lam / x0) hc hν v
+  rw [hsqrtX, hsqrtLam] at hquad
+  change
+    -((lam * x0 : ℝ) : ℂ) * ((X x0 v : ℝ) : ℂ)⁻¹ -
+      ((lam / x0 : ℝ) : ℂ) * ((X x0 v : ℝ) : ℂ) =
+    ((-2 * lam : ℝ) : ℂ) -
+      ((lam : ℝ) : ℂ) * ((v : ℝ) : ℂ) ^ 2
+  have hcomplex := congrArg Complex.ofReal hquad
+  simpa [Fphase, div_eq_mul_inv] using hcomplex
+
+/-- The ordinary derivative of the quadratic phase on the logarithmic
+half-line is `-2 λ v²`. -/
+theorem smoothDeriv_morseLogPhasePlus (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hlam : 0 < lam) :
+    smoothDeriv (morseLogPhasePlus x0 σ lam hx0) =
+      -2 * constFn (lam : ℂ) * expCoordinate σ ^ 2 := by
+  rw [morseLogPhasePlus_eq_quadratic x0 σ lam hx0 hlam]
+  have hsquare : smoothDeriv (expCoordinate σ ^ 2) =
+      2 * expCoordinate σ ^ 2 := by
+    calc
+      smoothDeriv (expCoordinate σ ^ 2) =
+          smoothDeriv (expCoordinate σ * expCoordinate σ) := by rw [pow_two]
+      _ = smoothDeriv (expCoordinate σ) * expCoordinate σ +
+            expCoordinate σ * smoothDeriv (expCoordinate σ) :
+          smoothDeriv.leibniz
+      _ = 2 * expCoordinate σ ^ 2 := by
+          rw [smoothDeriv_expCoordinate]
+          ring
+  rw [sub_eq_add_neg, smoothDeriv.map_add, smoothDeriv.map_neg,
+    smoothDeriv_constFn, smoothDeriv.leibniz, smoothDeriv_constFn, hsquare]
+  ring
+
 noncomputable def morseLogPhaseMinus (x0 σ lam : ℝ)
     (hx0 : 0 < x0) : smoothRing :=
   constFn ((lam / x0 : ℝ) : ℂ) * morseLogCoordinate x0 σ
