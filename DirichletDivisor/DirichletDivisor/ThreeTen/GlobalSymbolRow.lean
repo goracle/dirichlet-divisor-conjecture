@@ -6,6 +6,7 @@ public import DirichletDivisor.ThreeTen.FiniteChirpCoeff
 public import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
 public import DirichletDivisor.ThreeTen.RowSplit
 public import DirichletDivisor.ThreeTen.WindowNormalForm
+public import DirichletDivisor.EndpointAlgebra.Bridge
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 @[expose] public section
@@ -30,6 +31,7 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 open Complex MeasureTheory Filter Topology
+open DirichletDivisor.EndpointAlgebra
 
 /-- The sinc scale of a stationary row in Morse coordinates. -/
 noncomputable def stationaryRowAlpha (h x0 : ℝ) (n : ℕ) : ℝ :=
@@ -144,6 +146,50 @@ theorem isTower_stationaryRowTower (h x0 : ℝ) (R n : ℕ) :
       symGVComplexTower (stationaryRowAlpha h x0 n) R (j + 1) v) v
   exact (isTower_symGVComplex (stationaryRowAlpha h x0 n) R j v).const_mul
     (x0 ^ 2 : ℂ)
+
+/-- The saddle data of the peeled stationary-row tower. -/
+noncomputable def stationaryRowSaddleData
+    (h x0 : ℝ) (R n : ℕ) : ℕ → ℂ :=
+  fun j => chainF (stationaryRowTower h x0 R n) j 0 0
+
+/-- The saddle values are the even derivatives of the original stationary-row
+symbol, with the exact Gaussian normalization. -/
+theorem stationaryRowSaddleData_eq_even_derivative
+    (h x0 : ℝ) (R n j : ℕ) :
+    stationaryRowSaddleData h x0 R n j =
+      stationaryRowTower h x0 R n (2 * j) 0 /
+        (2 ^ j * (j.factorial : ℂ)) := by
+  exact chainF_coeff (stationaryRowTower h x0 R n) j
+
+/-- The double-factorial recurrence for the central correction of the actual
+stationary-row saddle coefficients, on either nonresonant half-line. -/
+theorem stationaryRowCentralCorrection_succ
+    (σ : ℝ) (hσ : σ ≠ 0) (h x0 : ℝ) (R n j : ℕ) :
+    expCoordinateDeriv σ hσ
+        (centralCorrection
+          (fun m => constFn (stationaryRowSaddleData h x0 R n m))
+          (expCoordinateInv σ hσ) j * expCoordinateInv σ hσ)
+      + constFn (stationaryRowSaddleData h x0 R n j) *
+          (expCoordinateInv σ hσ) ^ 2 =
+        centralCorrection
+          (fun m => constFn (stationaryRowSaddleData h x0 R n m))
+          (expCoordinateInv σ hσ) (j + 1) := by
+  exact expCoordinate_centralCorrection_succ σ hσ
+    (stationaryRowSaddleData h x0 R n) j
+
+/-- Evaluating the actual-row central correction at t gives the explicit
+double-factorial sum in powers of the physical reciprocal 1/(σ exp t). -/
+theorem stationaryRowCentralCorrection_apply
+    (σ : ℝ) (hσ : σ ≠ 0) (h x0 : ℝ) (R n j : ℕ) (t : ℝ) :
+    ((centralCorrection
+        (fun m => constFn (stationaryRowSaddleData h x0 R n m))
+        (expCoordinateInv σ hσ) j : smoothRing) : ℝ → ℂ) t =
+      ∑ i ∈ Finset.range j,
+        (-1 : ℂ) ^ i * (oddDoubleFactorial (i + 1) : ℂ) *
+          stationaryRowSaddleData h x0 R n (j - (i + 1)) *
+          (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ (2 * (i + 1)) := by
+  simp [centralCorrection, centralCorrectionTerm, stationaryRowSaddleData,
+    expCoordinateInv, invFn_coe, constFn_coe, expCoordinate]
 
 /-- The zeroth level of the row tower is exactly the transformed Poisson-row
 amplitude. -/
