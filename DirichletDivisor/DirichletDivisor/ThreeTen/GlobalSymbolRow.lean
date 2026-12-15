@@ -289,6 +289,46 @@ theorem finite_chirp_second_endpoint_split
   field_simp [hv']
   <;> ring
 
+/-! ### Arbitrary peeled level: one successor identity -/
+
+/-- Uniform endpoint splitting at every positive peeled level.  The q₁
+identity is the base case; applying it to the once-peeled tower and multiplying
+by s^j gives the formula at level j + 1.  The two singular central terms are
+only used off resonance. -/
+theorem finite_chirp_endpoint_split_succ
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (j : ℕ)
+    (lam v : ℝ) (hv : v ≠ 0) :
+    -(stepFactor lam ^ (j + 2)) *
+        qF (chainF G (j + 1)) v =
+      -(stepFactor lam ^ (j + 2) *
+          stationaryRowOrdinaryL (chainF G j 0) v) / (v : ℂ) +
+        (stepFactor lam ^ (j + 2) *
+          chainF G (j + 1) 0 0) / (v : ℂ) -
+        (stepFactor lam ^ (j + 2) *
+          chainF G j 0 0) / (v : ℂ) ^ 3 := by
+  have hsplit := finite_chirp_second_endpoint_split
+    (isTower_chainF hG j) lam v hv
+  have hsplit' :
+      -(stepFactor lam ^ 2) * qF (chainF G (j + 1)) v =
+        -(stepFactor lam ^ 2 *
+            stationaryRowOrdinaryL (chainF G j 0) v) / (v : ℂ) +
+          (stepFactor lam ^ 2 * chainF G (j + 1) 0 0) / (v : ℂ) -
+          (stepFactor lam ^ 2 * chainF G j 0 0) / (v : ℂ) ^ 3 := by
+    simpa [chainF] using hsplit
+  calc
+    -(stepFactor lam ^ (j + 2)) *
+        qF (chainF G (j + 1)) v =
+        stepFactor lam ^ j *
+          (-(stepFactor lam ^ 2) *
+            qF (chainF G (j + 1)) v) := by ring
+    _ = stepFactor lam ^ j *
+          (-(stepFactor lam ^ 2 *
+              stationaryRowOrdinaryL (chainF G j 0) v) / (v : ℂ) +
+            (stepFactor lam ^ 2 * chainF G (j + 1) 0 0) / (v : ℂ) -
+            (stepFactor lam ^ 2 * chainF G j 0 0) / (v : ℂ) ^ 3) := by
+          rw [hsplit']
+    _ = _ := by ring
+
 /-! ### Third boundary coefficient: the q₂ split -/
 
 /-- The q₂ endpoint coefficient splits off the ordinary derivative of the
@@ -302,26 +342,7 @@ theorem finite_chirp_third_endpoint_split
           stationaryRowOrdinaryL (chainF G 1 0) v) / (v : ℂ) +
         (stepFactor lam ^ 3 * chainF G 2 0 0) / (v : ℂ) -
         (stepFactor lam ^ 3 * chainF G 1 0 0) / (v : ℂ) ^ 3 := by
-  have hsplit := finite_chirp_second_endpoint_split
-    (isTower_chainF hG 1) lam v hv
-  have hsplit' :
-      -(stepFactor lam ^ 2) * qF (chainF G 2) v =
-        -(stepFactor lam ^ 2 *
-            stationaryRowOrdinaryL (chainF G 1 0) v) / (v : ℂ) +
-          (stepFactor lam ^ 2 * chainF G 2 0 0) / (v : ℂ) -
-          (stepFactor lam ^ 2 * chainF G 1 0 0) / (v : ℂ) ^ 3 := by
-    simpa [chainF] using hsplit
-  calc
-    -(stepFactor lam ^ 3) * qF (chainF G 2) v
-        = stepFactor lam *
-            (-(stepFactor lam ^ 2) * qF (chainF G 2) v) := by ring
-    _ = stepFactor lam *
-          (-(stepFactor lam ^ 2 *
-              stationaryRowOrdinaryL (chainF G 1 0) v) / (v : ℂ) +
-            (stepFactor lam ^ 2 * chainF G 2 0 0) / (v : ℂ) -
-            (stepFactor lam ^ 2 * chainF G 1 0 0) / (v : ℂ) ^ 3) := by
-          rw [hsplit']
-    _ = _ := by ring
+  simpa using finite_chirp_endpoint_split_succ hG 1 lam v hv
 
 /-- The first peeled saddle value is G''(0)/2. This names the coefficient
 appearing in the j = 1 central endpoint correction. -/
@@ -355,6 +376,26 @@ theorem stationaryRow_second_endpoint_split
     chainF_first_peeled_at_zero]
   
 
+
+/-- Uniform successor-level endpoint split for the actual
+stationary-row symbol. The saddle coefficients are kept as chainF values
+here so this theorem is uniform in the derivative order. -/
+theorem stationaryRow_endpoint_split_succ
+    (h x0 lam : ℝ) (R n j : ℕ) (v : ℝ) (hv : v ≠ 0) :
+    -(stepFactor lam ^ (j + 2)) *
+        qF (chainF (stationaryRowTower h x0 R n) (j + 1)) v =
+      -(stepFactor lam ^ (j + 2) *
+          (stationaryRowOrdinaryL
+            (chainF (stationaryRowTower h x0 R n) j 0) v)) /
+          (v : ℂ) +
+        (stepFactor lam ^ (j + 2) *
+          chainF (stationaryRowTower h x0 R n) (j + 1) 0 0) /
+          (v : ℂ) -
+        (stepFactor lam ^ (j + 2) *
+          chainF (stationaryRowTower h x0 R n) j 0 0) /
+          (v : ℂ) ^ 3 :=
+  finite_chirp_endpoint_split_succ
+    (isTower_stationaryRowTower h x0 R n) j lam v hv
 
 /-- The q₂ split for the actual stationary-row global symbol. Both saddle
 corrections are expressed directly through the second and fourth derivatives
@@ -496,6 +537,55 @@ theorem stationaryRow_third_boundary_rewrite
     _ = _ := by
       rw [stationaryRow_third_endpoint_split h x0 lam R n b hb,
         stationaryRow_third_endpoint_split h x0 lam R n a ha]
+
+/-- Uniform successor-level rewrite of the q_j boundary term at both
+true Morse endpoints. It remains an off-resonance formula: if either endpoint
+is zero, retain the original smooth q_j expression there. -/
+theorem stationaryRow_boundary_rewrite_succ
+    (h x0 lam : ℝ) (R n j : ℕ) (a b : ℝ)
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    -(stepFactor lam ^ (j + 2)) *
+        (qF (chainF (stationaryRowTower h x0 R n) (j + 1)) b *
+            chirp lam b -
+          qF (chainF (stationaryRowTower h x0 R n) (j + 1)) a *
+            chirp lam a)
+      =
+      ((-(stepFactor lam ^ (j + 2) *
+            (stationaryRowOrdinaryL
+              (chainF (stationaryRowTower h x0 R n) j 0) b)) /
+            (b : ℂ) +
+          (stepFactor lam ^ (j + 2) *
+            chainF (stationaryRowTower h x0 R n) (j + 1) 0 0) /
+            (b : ℂ) -
+          (stepFactor lam ^ (j + 2) *
+            chainF (stationaryRowTower h x0 R n) j 0 0) /
+            (b : ℂ) ^ 3) * chirp lam b)
+        - ((-(stepFactor lam ^ (j + 2) *
+            (stationaryRowOrdinaryL
+              (chainF (stationaryRowTower h x0 R n) j 0) a)) /
+            (a : ℂ) +
+          (stepFactor lam ^ (j + 2) *
+            chainF (stationaryRowTower h x0 R n) (j + 1) 0 0) /
+            (a : ℂ) -
+          (stepFactor lam ^ (j + 2) *
+            chainF (stationaryRowTower h x0 R n) j 0 0) /
+            (a : ℂ) ^ 3) * chirp lam a := by
+  calc
+    -(stepFactor lam ^ (j + 2)) *
+        (qF (chainF (stationaryRowTower h x0 R n) (j + 1)) b *
+            chirp lam b -
+          qF (chainF (stationaryRowTower h x0 R n) (j + 1)) a *
+            chirp lam a)
+      = (-(stepFactor lam ^ (j + 2)) *
+            qF (chainF (stationaryRowTower h x0 R n) (j + 1)) b) *
+            chirp lam b -
+          (-(stepFactor lam ^ (j + 2)) *
+            qF (chainF (stationaryRowTower h x0 R n) (j + 1)) a) *
+            chirp lam a := by
+              ring
+    _ = _ := by
+      rw [stationaryRow_endpoint_split_succ h x0 lam R n j b hb,
+        stationaryRow_endpoint_split_succ h x0 lam R n j a ha]
 
 /-- Exact finite-interval change of variables for an actual Poisson row.
 The original t-integral becomes an incomplete Fresnel integral on the
