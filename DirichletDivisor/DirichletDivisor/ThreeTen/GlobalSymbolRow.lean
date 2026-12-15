@@ -356,5 +356,113 @@ theorem exists_finite_chirp_stationaryRow_remainder
         (mul_le_mul_of_nonneg_left hscaleLe (hadNorm_nonneg 8 0))
         (by positivity)
 
+/-- One fixed constant controls the order-16 global-symbol envelope
+for every R, every nonnegative sinc parameter, and every Morse coordinate. -/
+noncomputable def stationaryRowOrder16Constant : ℝ :=
+  Classical.choose exists_symGV_order16_envelope
+
+theorem stationaryRowOrder16Constant_spec :
+    0 ≤ stationaryRowOrder16Constant ∧
+      ∀ (R : ℕ) (α v : ℝ), 16 ≤ R → 0 ≤ α →
+        |iteratedDeriv 16 (symGV α R) v| ≤
+          stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+            ((1 + |v|)⁻¹) ^ 12 := by
+  unfold stationaryRowOrder16Constant
+  exact Classical.choose_spec exists_symGV_order16_envelope
+
+/-- The L¹ norm of the top complex symbol derivative is bounded using the
+same fixed constant for all rows. -/
+theorem integral_norm_symGVComplexTower_16_le_fixed_constant
+    (R : ℕ) (α : ℝ) (hR : 16 ≤ R) (hα : 0 ≤ α) :
+    ∫ v : ℝ, ‖symGVComplexTower α R 16 v‖ ≤
+      stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+        ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by
+  have hconst := stationaryRowOrder16Constant_spec
+  have hnorm : Integrable (fun v : ℝ => ‖symGVComplexTower α R 16 v‖) :=
+    (integrable_iteratedDeriv_symGV_16 R α hR hα).norm
+  have hmajor : Integrable (fun v : ℝ =>
+      (stationaryRowOrder16Constant * (R : ℝ) ^ 16) *
+        ((1 + |v|)⁻¹) ^ 12) :=
+    (integrable_symGV_order16_envelope).const_mul
+      (stationaryRowOrder16Constant * (R : ℝ) ^ 16)
+  calc
+    ∫ v : ℝ, ‖symGVComplexTower α R 16 v‖
+        ≤ ∫ v : ℝ,
+            (stationaryRowOrder16Constant * (R : ℝ) ^ 16) *
+              ((1 + |v|)⁻¹) ^ 12 :=
+          integral_mono hnorm hmajor (fun v => by
+            have hv := hconst.2 R α v hR hα
+            change ‖symGVComplexTower α R 16 v‖ ≤ _
+            change ‖((iteratedDeriv 16
+              (fun x : ℝ => symGV α R x) v : ℝ) : ℂ)‖ ≤ _
+            rw [Complex.norm_real, Real.norm_eq_abs]
+            simpa [mul_assoc, mul_comm, mul_left_comm] using hv)
+    _ = stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+          ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by
+          rw [integral_const_mul]
+
+/-- Fixed-constant K=8 remainder for an actual stationary row. Unlike the
+existential envelope theorem above, this bound uses one and the same
+constant for every row, which is what permits summation over a call set. -/
+theorem finite_chirp_stationaryRow_remainder_le_fixed_constant
+    (h x0 lam : ℝ) (R n : ℕ)
+    (hR : 16 ≤ R) (hα : 0 ≤ stationaryRowAlpha h x0 n)
+    (hx0 : 0 < x0)
+    {a b : ℝ} (hab : a ≤ b) :
+    ‖stepFactor lam ^ 8 *
+        ∫ v in a..b,
+          chainF (stationaryRowTower h x0 R n) 8 0 v * chirp lam v‖
+      ≤ (1 / (4 * Real.pi * |lam|)) ^ 8 *
+        (hadNorm 8 0 *
+          (x0 ^ 2 *
+            (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+              ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12))) := by
+  have hx02 : 0 < x0 ^ 2 := sq_pos_of_pos hx0
+  have htop : Integrable (stationaryRowTower h x0 R n 16) := by
+    change Integrable (fun v : ℝ =>
+      (x0 ^ 2 : ℂ) *
+        symGVComplexTower (stationaryRowAlpha h x0 n) R 16 v)
+    exact (integrable_iteratedDeriv_symGV_16 R
+      (stationaryRowAlpha h x0 n) hR hα).const_mul
+      (x0 ^ 2 : ℂ)
+  have hscale :
+      (∫ v : ℝ, ‖stationaryRowTower h x0 R n 16 v‖) =
+        x0 ^ 2 *
+          (∫ v : ℝ,
+            ‖symGVComplexTower (stationaryRowAlpha h x0 n) R 16 v‖) := by
+    rw [show (fun v : ℝ => ‖stationaryRowTower h x0 R n 16 v‖) =
+        (fun v : ℝ => x0 ^ 2 *
+          ‖symGVComplexTower (stationaryRowAlpha h x0 n) R 16 v‖) by
+          funext v
+          simp [stationaryRowTower, Complex.norm_real, Real.norm_eq_abs],
+      integral_const_mul]
+  have hscaleLe :
+      (∫ v : ℝ, ‖stationaryRowTower h x0 R n 16 v‖) ≤
+        x0 ^ 2 *
+          (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+            ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12) := by
+    rw [hscale]
+    exact mul_le_mul_of_nonneg_left
+      (integral_norm_symGVComplexTower_16_le_fixed_constant R
+        (stationaryRowAlpha h x0 n) hR hα)
+      hx02.le
+  have hrem := finite_chirp_remainder_G_top_le lam
+    (isTower_stationaryRowTower h x0 R n) 8 htop hab
+  calc
+    ‖stepFactor lam ^ 8 *
+        ∫ v in a..b,
+          chainF (stationaryRowTower h x0 R n) 8 0 v * chirp lam v‖
+      ≤ (1 / (4 * Real.pi * |lam|)) ^ 8 *
+          (hadNorm 8 0 *
+            ∫ v : ℝ, ‖stationaryRowTower h x0 R n 16 v‖) := hrem
+    _ ≤ (1 / (4 * Real.pi * |lam|)) ^ 8 *
+          (hadNorm 8 0 *
+            (x0 ^ 2 *
+              (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+                ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12))) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left hscaleLe (hadNorm_nonneg 8 0))
+        (by positivity)
+
 end ThreeTen
 end DirichletDivisor
