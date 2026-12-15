@@ -14,8 +14,11 @@ kept source-compatible with the existing `DirichletDivisor` and
 | `CorrWindow` | Finite spatial correction window and its cardinality bound |
 | `FsDecayNeg`, `BandKernel` | Negative-exponent Gevrey/Fourier decay and the (v^{-2}) high-band kernel |
 | `BandPoisson`, `BandWeight` | Smooth per-band Poisson identity and compactly supported ([2/3,2]) scaled band weight |
-| `Exponents`, `CubicBalance` | Parameter/exponent balance for the (3/10) route |
-| `Costs`, `CostPlan`, `LowSide` | Counted-call cost ledger and low-side Sladkey charge |
+| `Exponents`, `CubicBalance`, `CubicParameters`, `CubicQ3` | Parameter/exponent balance, shell scales, and cubic-coefficient bounds |
+| `CubicMomentTable`, `CubicEnvelope`, `CubicTaylorTail` | Rounded cubic phase keys, residual envelope, and Taylor truncation groundwork |
+| `CubicBlockLedger`, `CubicAggregateLedger`, `CubicDyadic`, `CubicGeneralWeight`, `CubicTotalCalls` | Per-sample and aggregate error, dyadic block counts, weighted error, and query-count ledgers |
+| `BandPartition`, `BandCostRate` | Smooth middle-frequency cutoff and high-band exponent balance |
+| `Costs`, `CostPlan`, `LowSide` | Counted-call cost ledger and the low-side Sladkey charge |
 
 ## Shared dependencies left in place
 
@@ -30,11 +33,18 @@ The root `DirichletDivisor.lean` now imports the consolidated
 
 ## Intentionally not included
 
-The older `BandPartition`/`BandPartitionSmooth` chain uses a ([1,4])-supported
-partition, not the active ([2/3,2]) band weight. The older `BandSmooth*`
-evaluator, lens/dual-table machinery, and stationary-row endpoint tower remain
-available for historical comparison and independent reuse; they are not silently
-treated as parts of the direct frequency-localized algorithm.
+`BandPartition` is included for its smooth middle-frequency cutoff `thetaCut`, which is used by
+the existing cubic general-weight ledger. Its ([1,4]) `thetaBand` dyadic family is not the active
+high-band kernel; the active high-band weight is `BandWeight`, supported on ([2/3,2]). The
+companion `BandPartitionSmooth` and its ([1,4]) `partWeight` evaluator are not part of the active
+high-band construction.
+
+The `Cubic*` modules preserve the current middle-frequency block arithmetic and its rounded-key /
+sample-error prototype. They do **not** by themselves discharge the roadmap's external Hiary-style
+cubic evaluator primitive or its certified per-query complexity. Treat them as reusable groundwork,
+not a completed evaluator. The older `BandSmooth*` evaluator, lens/dual-table machinery, and
+stationary-row endpoint tower remain available for historical comparison and independent reuse;
+they are not silently treated as parts of the direct frequency-localized algorithm.
 
 ## Current queue
 
