@@ -332,7 +332,8 @@ theorem chainF_first_peeled_at_zero (G : ℕ → ℝ → ℂ) :
 /-- The second peeled saddle value is G⁽⁴⁾(0)/8. -/
 theorem chainF_second_peeled_at_zero (G : ℕ → ℝ → ℂ) :
     chainF G 2 0 0 = G 4 0 / 8 := by
-  simpa using (chainF_coeff G 2)
+  rw [chainF_coeff]
+  norm_num
 
 
 /-- The second endpoint split specialized to the actual stationary-row
@@ -482,7 +483,7 @@ theorem stationaryRow_third_boundary_rewrite
             (stationaryRowTower h x0 R n 4 0 / 8)) / (a : ℂ) -
           (stepFactor lam ^ 3 *
             (stationaryRowTower h x0 R n 2 0 / 2)) / (a : ℂ) ^ 3) *
-            chirp lam a := by
+            chirp lam a) := by
   calc
     -(stepFactor lam ^ 3) *
         (qF (chainF (stationaryRowTower h x0 R n) 2) b * chirp lam b -
