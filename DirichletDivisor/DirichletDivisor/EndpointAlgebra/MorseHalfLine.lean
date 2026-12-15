@@ -341,9 +341,9 @@ lemma morseLogPhysicalDeriv_rowX_sub_rowK (x0 σ lam : ℝ)
     (hx0 : 0 < x0) (hσ : σ ≠ 0) :
     morseLogPhysicalDeriv x0 σ hx0 hσ
         (morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam) =
-      morseLogPhysicalDeriv x0 σ hx0 hσ (morseLogRowX x0 σ lam) := by
+      morseLogPhysicalDeriv x0 σ hx0 hσ (morseLogRowX x0 σ lam) hx0 := by
   change morseLogPhysicalDeriv x0 σ hx0 hσ
-      (morseLogRowX x0 σ lam - constFn ((lam / x0 : ℝ) : ℂ)) = _
+      (morseLogRowX x0 σ lam hx0 - constFn ((lam / x0 : ℝ) : ℂ)) = _
   rw [sub_eq_add_neg,
     (morseLogPhysicalDeriv x0 σ hx0 hσ).map_add,
     (morseLogPhysicalDeriv x0 σ hx0 hσ).map_neg,
@@ -356,7 +356,7 @@ lemma morseLogPhysicalDeriv_rowX_add_rowK (x0 σ lam : ℝ)
     (hx0 : 0 < x0) (hσ : σ ≠ 0) :
     morseLogPhysicalDeriv x0 σ hx0 hσ
         (morseLogRowX x0 σ lam hx0 + morseLogRowK x0 lam) =
-      morseLogPhysicalDeriv x0 σ hx0 hσ (morseLogRowX x0 σ lam) := by
+      morseLogPhysicalDeriv x0 σ hx0 hσ (morseLogRowX x0 σ lam) hx0 := by
   change morseLogPhysicalDeriv x0 σ hx0 hσ
       (morseLogRowX x0 σ lam hx0 + constFn ((lam / x0 : ℝ) : ℂ)) = _
   rw [(morseLogPhysicalDeriv x0 σ hx0 hσ).map_add,
