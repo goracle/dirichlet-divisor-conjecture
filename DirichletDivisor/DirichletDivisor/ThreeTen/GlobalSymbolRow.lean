@@ -185,6 +185,68 @@ theorem stationaryRow_finite_chirp_expansion
     (stationaryRowTower h x0 R n)
     (isTower_stationaryRowTower h x0 R n) a b K
 
+/-! ### First endpoint: ordinary term plus the central correction -/
+
+/-- Away from the resonant point v = 0, the first Hadamard quotient is the
+ordinary divided difference. At v = 0 we keep qF itself and do not split it. -/
+theorem finite_chirp_qF_eq_divided_difference
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (v : ℝ) (hv : v ≠ 0) :
+    qF G v = (G 0 v - G 0 0) / (v : ℂ) := by
+  have h := hadamard_hadQ (G 0) (G 1) (hG 0) (hG.continuous 1) v
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  calc
+    qF G v = hadQ 0 (G 1) v := rfl
+    _ = ((v : ℂ) * hadQ 0 (G 1) v) / (v : ℂ) := by
+      field_simp [hv']
+    _ = (G 0 v - G 0 0) / (v : ℂ) := by rw [h]
+
+/-- The j = 0 finite-chirp endpoint coefficient splits away from resonance:
+the ordinary first Lemma-A coefficient plus the central correction
+s·G(0)/v. The two terms on the right are not defined separately at v = 0. -/
+theorem finite_chirp_first_endpoint_split
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (lam v : ℝ) (hv : v ≠ 0) :
+    -stepFactor lam * qF G v =
+      -(stepFactor lam * G 0 v) / (v : ℂ) +
+        (stepFactor lam * G 0 0) / (v : ℂ) := by
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  rw [finite_chirp_qF_eq_divided_difference hG v hv]
+  field_simp [hv']
+  <;> ring
+
+/-- The same first-endpoint split for the actual stationary-row symbol.
+At a resonant endpoint (v = 0), use qF without separating its two summands. -/
+theorem stationaryRow_first_endpoint_split
+    (h x0 lam : ℝ) (R n : ℕ) (v : ℝ) (hv : v ≠ 0) :
+    -stepFactor lam *
+        qF (stationaryRowTower h x0 R n) v =
+      -(stepFactor lam * stationaryRowTower h x0 R n 0 v) / (v : ℂ) +
+        (stepFactor lam * stationaryRowTower h x0 R n 0 0) / (v : ℂ) :=
+  finite_chirp_first_endpoint_split
+    (isTower_stationaryRowTower h x0 R n) lam v hv
+
+/-- Rewrite the first boundary term at both true Morse endpoints. The
+identity keeps the central corrections paired with the ordinary coefficients;
+it is deliberately restricted to nonzero endpoints and makes no claim that
+either summand can be evaluated at the transition v = 0. -/
+theorem stationaryRow_first_boundary_rewrite
+    (h x0 lam : ℝ) (R n : ℕ) (a b : ℝ)
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    -stepFactor lam ^ 1 *
+        (qF (stationaryRowTower h x0 R n) b * chirp lam b -
+          qF (stationaryRowTower h x0 R n) a * chirp lam a)
+      =
+      ((-(stepFactor lam *
+            stationaryRowTower h x0 R n 0 b) / (b : ℂ) +
+          (stepFactor lam *
+            stationaryRowTower h x0 R n 0 0) / (b : ℂ)) * chirp lam b)
+        - ((-(stepFactor lam *
+            stationaryRowTower h x0 R n 0 a) / (a : ℂ) +
+          (stepFactor lam *
+            stationaryRowTower h x0 R n 0 0) / (a : ℂ)) * chirp lam a) := by
+  rw [pow_one]
+  rw [stationaryRow_first_endpoint_split h x0 lam R n b hb,
+    stationaryRow_first_endpoint_split h x0 lam R n a ha]
+
 /-- Exact finite-interval change of variables for an actual Poisson row.
 The original t-integral becomes an incomplete Fresnel integral on the
 corresponding Morse-coordinate interval. -/
