@@ -230,10 +230,14 @@ theorem centralCorrection_succ
       centralCorrectionTerm g u (j + 1) (i + 1) =
         d (centralCorrectionTerm g u j i * u) := by
     rw [hderivTerm]
+    unfold centralCorrectionTerm
     have hidx : j + 1 - ((i + 1) + 1) = j - (i + 1) := by omega
-    rw [centralCorrectionTerm, centralCorrectionTerm, hidx,
-      show i + 2 = (i + 1) + 1 by omega,
-      oddDoubleFactorial_succ]
+    have hdouble :
+        oddDoubleFactorial ((i + 1) + 1) =
+          (2 * (i + 1) + 1) * oddDoubleFactorial (i + 1) := by
+      simpa [Nat.add_assoc] using oddDoubleFactorial_succ (i + 1)
+    have hexp : 2 * ((i + 1) + 1) = 2 * (i + 1) + 2 := by omega
+    rw [hidx, hdouble, hexp, pow_succ]
     push_cast
     ring
   have hsplit :
@@ -261,7 +265,7 @@ theorem centralCorrection_succ
           congr 1
           apply Finset.sum_congr rfl
           intro i hi
-          exact hshift i
+          exact (hshift i).symm
     _ = centralCorrection g u (j + 1) := hsplit.symm
 
 section Field
