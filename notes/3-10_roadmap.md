@@ -114,11 +114,9 @@ an end-to-end Lean evaluator theorem.
    derivative-explicit `stationaryRowEndpointLedger`, and abstract `centralCorrection_succ`
    recurrence are green. Validate the new exponential half-line specialization, then use
    `EndpointAlgebra.ChangeOfVar` to identify the ordinary Morse-coordinate terms with the
-   original (F_+) and (F_-) Lemma-A sequences.
-   Instantiate `EndpointAlgebra.ChangeOfVar` / `Bridge` so ordinary Morse-coordinate terms
-   are identified with the original (F_+) and (F_-) Lemma-A sequences. Compose that with the
-   full-range paired-lattice evaluator and exact band subtraction. Keep separated pole
-   terms off resonance; on the band use the combined smooth q/Fresnel package.
+   original (F_+) and (F_-) Lemma-A sequences. Compose that with the full-range paired-lattice
+   evaluator and exact band subtraction. Keep separated pole terms off resonance; on the band
+   use the combined smooth q/Fresnel package.
 
 3. **Finish the lower-endpoint package.** Recombine q₀,…,q₇ and the incomplete-Fresnel tail
    at t=1 to the original damped integral before applying the lower-tail sinc bound. This
