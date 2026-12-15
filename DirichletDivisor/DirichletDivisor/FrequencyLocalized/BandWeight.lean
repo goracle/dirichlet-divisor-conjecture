@@ -407,6 +407,22 @@ theorem highBandKernel_eq_complex_re (ξ : ℝ) :
   simp only
   rw [Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re]
 
+/-- The affine map from the eta coordinate back to the band coordinate.
+For fixed t in [0,1], u ↦ u/(3(1+t)) + 5/(3(1+t)) maps
+[2t-3, 1+6t] exactly onto [2/3,2]. -/
+theorem highBandKernel_affine_endpoints (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    let c : ℝ := 1 / (3 * (1 + t))
+    c * (2 * t - 3) + 5 * c = 2 / 3 ∧
+      c * (1 + 6 * t) + 5 * c = 2 := by
+  dsimp
+  have hden : 3 * (1 + t) ≠ 0 := by positivity
+  constructor <;> field_simp <;> ring
+
+/-- The transformed eta interval always contains its full support [-1,1]. -/
+theorem highBandKernel_affine_support (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    2 * t - 3 ≤ -1 ∧ 1 ≤ 1 + 6 * t := by
+  constructor <;> linarith
+
 /-- Scaling for the active high-band weight:
 bandCos (Φ(·/T) ·⁻²) m M y = T⁻¹ κ(Ty). -/
 theorem bandCos_highBandWeight (T : ℝ) (hT : 0 < T) (m M : ℕ)
