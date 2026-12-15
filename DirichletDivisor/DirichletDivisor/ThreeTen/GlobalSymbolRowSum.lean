@@ -156,5 +156,36 @@ theorem stationary_row_weight_identity_pos
   rw [← hnc, ← hkc]
   exact stationary_row_weight_identity N (n - 1) (k - 1) hN
 
+
+/-- Exact total mass of the reciprocal-fifth row kernel over the full
+zero-based lattice. This is the infinite Poisson row domain, not a finite
+truncation of the k-index. -/
+theorem tsum_rowKernel_eq (A N : ℝ) :
+    (∑' p : ℕ × ℕ, rowKernel A N p) =
+      (A / N ^ 3) * rowZetaFive ^ 2 := by
+  calc
+    (∑' p : ℕ × ℕ, rowKernel A N p)
+        = (A / N ^ 3) *
+            (∑' p : ℕ × ℕ, rowInvFive p.1 * rowInvFive p.2) := by
+              simp only [rowKernel]
+              rw [tsum_mul_left]
+    _ = (A / N ^ 3) * rowZetaFive ^ 2 := by
+          rw [tsum_rowInvFive_pair]
+
+/-- The full-lattice row-kernel sum fits the 1/N allocation under the
+same coefficient budget used for finite row sets. -/
+theorem tsum_rowKernel_le_one_div (A N : ℝ) (hN : 0 < N)
+    (hbudget : A * rowZetaFive ^ 2 ≤ N ^ 2) :
+    (∑' p : ℕ × ℕ, rowKernel A N p) ≤ N⁻¹ := by
+  calc
+    (∑' p : ℕ × ℕ, rowKernel A N p)
+        = (A / N ^ 3) * rowZetaFive ^ 2 := tsum_rowKernel_eq A N
+    _ = (A * rowZetaFive ^ 2) / N ^ 3 := by ring
+    _ ≤ N ^ 2 / N ^ 3 :=
+      div_le_div_of_nonneg_right hbudget (by positivity)
+    _ = N⁻¹ := by
+      field_simp [hN.ne']
+      <;> ring
+
 end ThreeTen
 end DirichletDivisor
