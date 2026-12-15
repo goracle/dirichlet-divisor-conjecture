@@ -267,7 +267,7 @@ lemma smoothDeriv_expCoordinate (σ : ℝ) :
     funext y
     simp
   rw [hfun]
-  simpa only [zero_mul, zero_add] using hmul.deriv
+  simpa only [Complex.ofReal_mul, zero_mul, zero_add] using hmul.deriv
 
 /-- With respect to D, the physical coordinate has derivative one. -/
 lemma expCoordinateDeriv_coordinate (σ : ℝ) (hσ : σ ≠ 0) :
