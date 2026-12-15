@@ -240,23 +240,6 @@ noncomputable def stationaryRowEndpointCentralTerm
       (stationaryRowCentralCorrectionValue h x0 R n j v -
         stationaryRowSaddleData h x0 R n j)) / (v : ℂ)
 
-/-- **All-order finite-chirp/Lemma-A endpoint split.** For every nonzero
-endpoint, the q_j boundary coefficient is the ordinary part plus the
-explicit double-factorial central correction. The two summands are individually
-singular at v = 0; the unsplit q_j expression remains the object at resonance. -/
-theorem stationaryRow_endpoint_qF_eq_main_add_central
-    (h x0 lam : ℝ) (R n j : ℕ) (v : ℝ) (hv : v ≠ 0) :
-    -(stepFactor lam ^ (j + 1)) *
-        qF (chainF (stationaryRowTower h x0 R n) j) v =
-      stationaryRowEndpointMainTerm h x0 lam R n j v +
-        stationaryRowEndpointCentralTerm h x0 lam R n j v := by
-  rw [finite_chirp_qF_eq_divided_difference
-    (isTower_chainF (isTower_stationaryRowTower h x0 R n) j) v hv]
-  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
-  unfold stationaryRowEndpointMainTerm stationaryRowEndpointCentralTerm
-    stationaryRowSaddleData
-  field_simp [hv']
-  <;> ring
 /-- The zeroth level of the row tower is exactly the transformed Poisson-row
 amplitude. -/
 theorem stationaryRowTower_zero_eq_windowG (h x0 : ℝ) (R n : ℕ) (v : ℝ)
@@ -467,6 +450,24 @@ theorem finite_chirp_qF_eq_divided_difference
     _ = ((v : ℂ) * hadQ 0 (G 1) v) / (v : ℂ) := by
       field_simp [hv']
     _ = (G 0 v - G 0 0) / (v : ℂ) := by rw [h]
+
+/-- **All-order finite-chirp/Lemma-A endpoint split.** For every nonzero
+endpoint, the q_j boundary coefficient is the ordinary part plus the
+explicit double-factorial central correction. The two summands are individually
+singular at v = 0; the unsplit q_j expression remains the object at resonance. -/
+theorem stationaryRow_endpoint_qF_eq_main_add_central
+    (h x0 lam : ℝ) (R n j : ℕ) (v : ℝ) (hv : v ≠ 0) :
+    -(stepFactor lam ^ (j + 1)) *
+        qF (chainF (stationaryRowTower h x0 R n) j) v =
+      stationaryRowEndpointMainTerm h x0 lam R n j v +
+        stationaryRowEndpointCentralTerm h x0 lam R n j v := by
+  rw [finite_chirp_qF_eq_divided_difference
+    (isTower_chainF (isTower_stationaryRowTower h x0 R n) j) v hv]
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  unfold stationaryRowEndpointMainTerm stationaryRowEndpointCentralTerm
+    stationaryRowSaddleData
+  field_simp [hv']
+  <;> ring
 
 /-- The j = 0 finite-chirp endpoint coefficient splits away from resonance:
 the ordinary first Lemma-A coefficient plus the central correction
