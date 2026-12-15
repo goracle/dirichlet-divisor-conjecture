@@ -215,7 +215,6 @@ theorem stationaryRow_integral_expansion
     _ = Complex.exp (2 * Real.pi * I * (-2 * lam : ℝ)) *
           stationaryRowChirpExpansion h x0 lam R n K a b := by
           rw [← hrow]
-  simpa [x0, lam, a, b] using this
 
 /-- Exact finite-interval change of variables for an actual Poisson row.
 The original t-integral becomes an incomplete Fresnel integral on the
