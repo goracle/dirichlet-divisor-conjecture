@@ -145,8 +145,9 @@ theorem stationaryRowTower_zero_eq_windowG (h x0 : ℝ) (R n : ℕ) (v : ℝ)
 Only the 16th derivative is required to be integrable; no compact cutoff or
 lower-derivative L¹ hypotheses are introduced. -/
 theorem exists_finite_chirp_stationaryRow_remainder
-    (h x0 lam : ℝ) (R n : ℕ) (α : ℝ)
-    (hR : 16 ≤ R) (hα : 0 ≤ α) (hx0 : 0 < x0)
+    (h x0 lam : ℝ) (R n : ℕ)
+    (hR : 16 ≤ R) (hα : 0 ≤ stationaryRowAlpha h x0 n)
+    (hx0 : 0 < x0)
     {a b : ℝ} (hab : a ≤ b) :
     ∃ C : ℝ, 0 ≤ C ∧
       ‖stepFactor lam ^ 8 *
@@ -157,7 +158,8 @@ theorem exists_finite_chirp_stationaryRow_remainder
             (x0 ^ 2 * (C * (R : ℝ) ^ 16 *
               ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12))) := by
   obtain ⟨C, hC, hL1⟩ :=
-    exists_integral_norm_iteratedDeriv_symGV_16_le R α hR hα
+    exists_integral_norm_iteratedDeriv_symGV_16_le R
+      (stationaryRowAlpha h x0 n) hR hα
   have hx02 : 0 < x0 ^ 2 := sq_pos_of_pos hx0
   have htop : Integrable (stationaryRowTower h x0 R n 16) := by
     change Integrable (fun v : ℝ =>
@@ -166,9 +168,11 @@ theorem exists_finite_chirp_stationaryRow_remainder
       (x0 ^ 2 : ℂ)
   have hscale :
       (∫ v : ℝ, ‖stationaryRowTower h x0 R n 16 v‖) =
-        x0 ^ 2 * (∫ v : ℝ, ‖symGVComplexTower α R 16 v‖) := by
+        x0 ^ 2 *
+          (∫ v : ℝ, ‖symGVComplexTower (stationaryRowAlpha h x0 n) R 16 v‖) := by
     rw [show (fun v : ℝ => ‖stationaryRowTower h x0 R n 16 v‖) =
-        (fun v : ℝ => x0 ^ 2 * ‖symGVComplexTower α R 16 v‖) by
+        (fun v : ℝ => x0 ^ 2 *
+          ‖symGVComplexTower (stationaryRowAlpha h x0 n) R 16 v‖) by
           funext v
           simp [stationaryRowTower, norm_mul, Complex.norm_real,
             abs_of_pos hx02],
