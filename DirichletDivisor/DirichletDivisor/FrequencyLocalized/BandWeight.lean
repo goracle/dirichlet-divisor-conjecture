@@ -159,30 +159,27 @@ theorem highThetaBand_eq_intervalIntegral (v : ℝ) :
 This form exposes the compact rectangular domain used in the kernel Fubini step. -/
 theorem highThetaBand_eq_paramIntegral (v : ℝ) (hv : 0 < v) :
     highThetaBand v =
-      ∫ t in (0 : ℝ)..1, (3 * v) * eta (3 * v * (1 + t) - 5) := by
-  rw [highThetaBand_eq_intervalIntegral]
+      (3 * v) * ∫ t in (0 : ℝ)..1, eta (3 * v * t + (3 * v - 5)) := by
+  have hband := highThetaBand_eq_intervalIntegral v
   have hcomp := intervalIntegral.integral_comp_mul_add (f := eta)
     (a := (0 : ℝ)) (b := 1) (c := 3 * v) (by positivity) (3 * v - 5)
   rw [show (3 * v) * 0 + (3 * v - 5) = 3 * v - 5 by ring,
     show (3 * v) * 1 + (3 * v - 5) = 6 * v - 5 by ring,
     smul_eq_mul] at hcomp
   have hcv : 3 * v ≠ 0 := by positivity
-  calc
-    ∫ u in (3 * v - 5)..(6 * v - 5), eta u
-        = (3 * v) * ∫ t in (0 : ℝ)..1, eta (3 * v * t + (3 * v - 5)) := by
-          calc
-            _ = (3 * v) * ((3 * v)⁻¹ *
-                ∫ u in (3 * v - 5)..(6 * v - 5), eta u) := by
-                  rw [mul_assoc, mul_inv_cancel₀ hcv, one_mul]
-            _ = (3 * v) * ∫ t in (0 : ℝ)..1, eta (3 * v * t + (3 * v - 5)) := by
-                  rw [← hcomp]
-    _ = ∫ t in (0 : ℝ)..1, (3 * v) * eta (3 * v * t + (3 * v - 5)) := by
-      rw [intervalIntegral.integral_const_mul]
-    _ = ∫ t in (0 : ℝ)..1, (3 * v) * eta (3 * v * (1 + t) - 5) := by
-      apply intervalIntegral.integral_congr
-      intro t _
-      congr 2
-      ring
+  have hscaled :
+      (3 * v) * (∫ t in (0 : ℝ)..1, eta (3 * v * t + (3 * v - 5))) =
+        ∫ u in (3 * v - 5)..(6 * v - 5), eta u := by
+    rw [hcomp]
+    calc
+      (3 * v) * ((3 * v)⁻¹ *
+          ∫ u in (3 * v - 5)..(6 * v - 5), eta u) =
+        ((3 * v) * (3 * v)⁻¹) *
+          ∫ u in (3 * v - 5)..(6 * v - 5), eta u := by ring
+      _ = ∫ u in (3 * v - 5)..(6 * v - 5), eta u := by
+        rw [mul_inv_cancel₀ hcv, one_mul]
+  exact hband.trans hscaled.symm
+
 theorem bandWeight_zero_of_le (T : ℝ) (hT : 0 < T) (t : ℝ) (ht : t ≤ 2 * T / 3) :
     bandWeight T t = 0 := by
   unfold bandWeight
