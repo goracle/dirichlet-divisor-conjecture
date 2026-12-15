@@ -135,7 +135,10 @@ theorem abs_iteratedDeriv_symP_le (i : ℕ) :
       (pow_le_pow_right₀ h1ρ (natDegree_symPNum_le i)) hB)
   have hsq : (1 + ρ) ^ 2 ≤ 2 * (1 + ρ ^ 2) := by nlinarith [sq_nonneg (ρ - 1)]
   have hden : (1 + ρ) ^ (2 * i + 2) ≤ 2 ^ (i + 1) * (1 + ρ ^ 2) ^ (i + 1) := by
-    calc (1 + ρ) ^ (2 * i + 2) = ((1 + ρ) ^ 2) ^ (i + 1) := by ring
+    calc (1 + ρ) ^ (2 * i + 2) = ((1 + ρ) ^ 2) ^ (i + 1) := by
+          rw [← pow_mul]
+          congr 1
+          ring
       _ ≤ (2 * (1 + ρ ^ 2)) ^ (i + 1) := pow_le_pow_left₀ (by positivity) hsq _
       _ = 2 ^ (i + 1) * (1 + ρ ^ 2) ^ (i + 1) := mul_pow _ _ _
   have hk : 1 ≤ (1 + ρ) ^ i * (ρ⁻¹) ^ i := by
