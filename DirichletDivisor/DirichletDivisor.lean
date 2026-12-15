@@ -393,6 +393,7 @@ import DirichletDivisor.ThreeTen.RhoDerivLarge
 import DirichletDivisor.ThreeTen.SincTail
 import DirichletDivisor.ThreeTen.SincChain
 import DirichletDivisor.ThreeTen.PDeriv
+import DirichletDivisor.ThreeTen.GlobalSymbolRho
 import DirichletDivisor.ThreeTen.CorrQuadrature
 import DirichletDivisor.ThreeTen.BoxSpline
 import DirichletDivisor.ThreeTen.BoxSplineFourier
