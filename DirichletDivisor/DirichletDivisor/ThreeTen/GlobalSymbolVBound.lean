@@ -18,6 +18,51 @@ the exact Morse-coordinate comparisons. The resulting majorant is
 namespace DirichletDivisor
 namespace ThreeTen
 
+
+/-- Every iterated derivative of the composed symbol is differentiable. -/
+theorem differentiableAt_iteratedDeriv_symGV (α : ℝ) (R j : ℕ) (v : ℝ) :
+    DifferentiableAt ℝ (iteratedDeriv j (symGV α R)) v := by
+  have hG : ∀ (k : ℕ) (ρ : ℝ), 0 < ρ →
+      DifferentiableAt ℝ (iteratedDeriv k (symG α R)) ρ :=
+    fun k ρ hρ => differentiableAt_iteratedDeriv_symG α R k ρ hρ
+  rw [iteratedDeriv_comp_r (symG α R) hG j]
+  have hr : HasDerivAt r (rhoA (r v)) v := hasDerivAt_r_rational v
+  have hterm : ∀ i ∈ Finset.range (j + 1),
+      DifferentiableAt ℝ
+        (fun x => rhoDerivCoeff j i (r x) *
+          iteratedDeriv i (symG α R) (r x)) v := by
+    intro i hi
+    have hc : HasDerivAt (fun x => rhoDerivCoeff j i (r x))
+        (deriv (rhoDerivCoeff j i) (r v) * rhoA (r v)) v :=
+      ((differentiable_rhoDerivCoeff j i (r v)).hasDerivAt).comp v hr
+    have hg : HasDerivAt
+        (fun x => iteratedDeriv i (symG α R) (r x))
+        (iteratedDeriv (i + 1) (symG α R) (r v) * rhoA (r v)) v := by
+      have h := ((hG i (r v) (r_pos v)).hasDerivAt).comp v hr
+      rw [iteratedDeriv_succ]
+      exact h
+    exact (hc.mul hg).differentiableAt
+  have hsum := DifferentiableAt.sum (u := Finset.range (j + 1)) (x := v)
+    (A := fun i x => rhoDerivCoeff j i (r x) *
+      iteratedDeriv i (symG α R) (r x)) hterm
+  rwa [Finset.sum_fn] at hsum
+
+/-- The complex derivative tower associated to the real composed symbol. -/
+noncomputable def symGVComplexTower (α : ℝ) (R : ℕ) :
+    ℕ → ℝ → ℂ :=
+  fun k v => (iteratedDeriv k (symGV α R) v : ℂ)
+
+/-- The complexified iterated derivatives form a derivative tower. -/
+theorem isTower_symGVComplex (α : ℝ) (R : ℕ) :
+    IsTower (symGVComplexTower α R) := by
+  intro k v
+  change HasDerivAt
+    (fun x => (iteratedDeriv k (symGV α R) x : ℂ))
+    (iteratedDeriv (k + 1) (symGV α R) v : ℂ) v
+  rw [iteratedDeriv_succ]
+  exact (differentiableAt_iteratedDeriv_symGV α R k v).hasDerivAt.ofReal_comp
+
+
 /-- One physical-variable envelope works on both sides of the Morse
 coordinate, uniformly in R >= 16 and alpha >= 0. -/
 theorem exists_symGV_order16_envelope :
@@ -41,14 +86,12 @@ theorem exists_symGV_order16_envelope :
         calc
           (r v) ^ 16 ≤ (2 / (1 + |v|)) ^ 16 :=
             pow_le_pow_left₀ (by positivity) hρbound 16
-          _ = 2 ^ 16 * E := by
-            dsimp [E]
+          _ = 2 ^ 16 * ((1 + |v|)⁻¹) ^ 16 := by
             rw [div_pow]
             field_simp [hden.ne']
             <;> ring
-          _ = 2 ^ 16 * ((1 + |v|)⁻¹) ^ 12 := by
+          _ ≤ 2 ^ 16 * E := by
             dsimp [E]
-            rw [← mul_assoc]
             exact mul_le_mul_of_nonneg_left
               (pow_le_pow_of_le_one (by positivity) hinv (by norm_num))
               (by positivity)
@@ -101,7 +144,7 @@ R^16 dependence. -/
 theorem integrable_iteratedDeriv_symGV_16 (R : ℕ) (α : ℝ)
     (hR : 16 ≤ R) (hα : 0 ≤ α) :
     Integrable (fun v : ℝ => (iteratedDeriv 16 (symGV α R) v : ℂ)) := by
-  obtain ⟨C, hC, hbound⟩ := exists_symGV_order16_envelope
+  obtain ⟨C, _hC, hbound⟩ := exists_symGV_order16_envelope
   have hbase : Integrable (fun v : ℝ => (1 + ‖v‖) ^ (-12 : ℝ)) :=
     integrable_one_add_norm (E := ℝ) (r := 12) (by norm_num)
   have hbase' : Integrable (fun v : ℝ => ((1 + |v|)⁻¹) ^ 12) := by
@@ -122,7 +165,7 @@ theorem integrable_iteratedDeriv_symGV_16 (R : ℕ) (α : ℝ)
   have hv := hbound R α v hR hα
   change ‖(iteratedDeriv 16 (symGV α R) v : ℂ)‖ ≤ _
   rw [Complex.norm_real, Real.norm_eq_abs]
-  simpa [mul_assoc] using hv
+  simpa [mul_assoc, mul_comm, mul_left_comm] using hv
 
 end ThreeTen
 end DirichletDivisor
