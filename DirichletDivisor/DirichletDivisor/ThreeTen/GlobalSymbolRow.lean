@@ -530,13 +530,15 @@ private theorem expCoordinateDeriv_apply_comp
     (Real.hasDerivAt_exp t).const_mul σ
   have hcomp := hf.scomp t hcoord
   have hcomp' : HasDerivAt (fun y : ℝ => f (σ * Real.exp y))
-      (f' * (σ * Real.exp t)) t := by
-    convert hcomp using 1 <;> ring
+      (((σ * Real.exp t : ℝ) : ℂ) * f') t := by
+    convert hcomp using 1
+    · rfl
+    · simpa only [Complex.real_smul]
   have hfun : (H : ℝ → ℂ) = fun y : ℝ => f (σ * Real.exp y) := by
     funext y
     exact hH y
   have hderiv : deriv (H : ℝ → ℂ) t =
-      f' * (σ * Real.exp t) := by
+      ((σ * Real.exp t : ℝ) : ℂ) * f' := by
     rw [hfun]
     exact hcomp'.deriv
   change ((expCoordinateInv σ hσ : smoothRing) : ℝ → ℂ) t *
@@ -646,9 +648,7 @@ theorem stationaryRowOrdinaryLogTower_apply
           ((D (H * U + Cj * U) : smoothRing) : ℝ → ℂ) t =
             ((D (H * U) : smoothRing) : ℝ → ℂ) t +
               ((D (Cj * U) : smoothRing) : ℝ → ℂ) t := by
-        have hz := congrArg
-          (fun z : smoothRing => (z : ℝ → ℂ) t) (D.map_add (H * U) (Cj * U))
-        simpa using hz
+        simp
       have hordinaryH :
           ((D (H * U) : smoothRing) : ℝ → ℂ) t =
             stationaryRowOrdinaryL (chainF G j 0) v -
@@ -725,19 +725,30 @@ theorem morseLogEndpointScale_mul_phasePlusVInv
         -(constFn (stepFactor lam) * expCoordinateInv σ hσ) := by
   rw [morseLogPhasePlusVInv_eq_expCoordinateInv x0 σ lam hx0 hσ hlam]
   unfold morseLogEndpointScale
-  apply Subtype.ext
-  funext t
-  change (2 * Real.pi * Complex.I)⁻¹ *
-      (-(2 * (lam : ℂ))⁻¹ *
-        (((σ * Real.exp t : ℝ) : ℂ)⁻¹)) =
-    -((4 * Real.pi * Complex.I * (lam : ℝ) : ℂ)⁻¹ *
-        (((σ * Real.exp t : ℝ) : ℂ)⁻¹))
-  have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-  have hlamC : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hlam.ne'
-  have hv : ((σ * Real.exp t : ℝ) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (mul_ne_zero hσ (Real.exp_ne_zero t))
-  field_simp [hπ, hlamC, Complex.I_ne_zero, hv]
-  <;> ring
+  have hconst :
+      constFn ((2 * Real.pi * Complex.I)⁻¹) *
+          constFn (-(2 * (lam : ℂ))⁻¹) =
+        -constFn (stepFactor lam) := by
+    apply Subtype.ext
+    funext t
+    change (2 * Real.pi * Complex.I)⁻¹ *
+        (-(2 * (lam : ℂ))⁻¹) = -stepFactor lam
+    unfold stepFactor
+    have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+    have hlamC : (lam : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr hlam.ne'
+    field_simp [hπ, hlamC, Complex.I_ne_zero]
+    <;> ring
+  calc
+    constFn ((2 * Real.pi * Complex.I)⁻¹) *
+        (constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ) =
+      (constFn ((2 * Real.pi * Complex.I)⁻¹) *
+        constFn (-(2 * (lam : ℂ))⁻¹)) * expCoordinateInv σ hσ := by
+          rw [mul_assoc]
+    _ = (-constFn (stepFactor lam)) * expCoordinateInv σ hσ := by
+          rw [hconst]
+    _ = -(constFn (stepFactor lam) * expCoordinateInv σ hσ) := by
+          rw [neg_mul]
 
 /-- The all-order Lemma-A sequence in the Morse v-coordinate is the
 scaled ordinary-L tower. Its recurrence is precisely Q_{j+1}=s v⁻¹ Q'_j,
