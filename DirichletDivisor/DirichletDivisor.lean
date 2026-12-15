@@ -401,6 +401,7 @@ import DirichletDivisor.ThreeTen.GlobalSymbolTerms
 import DirichletDivisor.ThreeTen.GlobalSymbolChainBound
 import DirichletDivisor.ThreeTen.GlobalSymbolVBound
 import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
+import DirichletDivisor.ThreeTen.GlobalSymbolRow
 import DirichletDivisor.ThreeTen.RhoAsymptotics
 import DirichletDivisor.ThreeTen.CorrQuadrature
 import DirichletDivisor.ThreeTen.BoxSpline

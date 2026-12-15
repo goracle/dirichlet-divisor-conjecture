@@ -1,231 +1,76 @@
-# Roadmap: the \(N^{3/10+o(1)}\) Hoying-sum algorithm
+# Roadmap: deterministic \(N^{3/10+o(1)}\) divisor-sum algorithm
 
-**Status: 2026-12-14.** The user reports a green Lake build after the
-BandSmoothFast reciprocal rewrite. This is the project map, not a commit
-diary. Detailed derivations remain in the linked notes.
+**Status: 2026-12-14.** This is the compressed project map. Detailed derivations and audits remain in the linked notes.
 
-## Target and honest claim
+## Target and balance
 
-Evaluate the first Riesz mean \(A_N=R(N+1)\), and hence the divisor summatory
-function, in deterministic \(N^{3/10+o(1)}\) time. The exponent optimization
-is proved and balances at
+Evaluate the first Riesz mean, hence the divisor summatory function, in deterministic
+\(N^{3/10+o(1)}\) time. The selected balance is
 \[
- L=N^{3/10},\qquad Y=N^{11/30},\qquad Q=N/Y^2=N^{4/15}.
+L=N^{3/10},\qquad Y=N^{11/30},\qquad Q=N^{4/15}.
 \]
-Arch.lean proves the exponent theorem once its evaluator, accuracy, and cost
-fields are instantiated.
+`Arch.lean` proves the final exponent implication once supplied with a concrete evaluator, accuracy, cost, and common-scale data.
 
-**There is not yet an end-to-end \(3/10\) evaluator.** The arithmetic
-decomposition and much of the analytic and evaluator infrastructure are
-formalized, but the concrete S-side cost, lens-to-dual transfer, and several
-primitive evaluator bounds are not assembled into ArchData.
+**There is not yet an end-to-end \(3/10\) algorithm.** The analytic reduction and selected K=8 symbol/remainder machinery are substantially formalized, but the concrete S-side evaluator, the lens transfer, and several cost/accuracy proofs are still missing.
 
-## What is in place
+## Build-validated core
 
-1. **Exact arithmetic reduction.** Hyperbola.lean proves
+1. **Arithmetic and smoothing.** `Hyperbola.lean` proves the exact Riesz-mean reduction. Bernoulli/Fourier identities, mean-zero smoothing, box-spline moments, and the local smoothed-frequency decomposition are formalized. `BandSmoothEval/Assembly/Fast` prove the local accuracy statement at \(Y=N^{11/30}\); the literal per-column implementation is not the target runtime.
+
+2. **Finite chirp and row calculus.** The B-process, quadratic normal form, finite-interval K-fold chirp expansion, quotient/Hadamard remainder bounds, and saddle coefficient formulas are formalized. The exact finite-interval identity retains the incomplete Fresnel factor and true endpoint corrections.
+
+3. **Global order-16 symbol.** The user-confirmed green build includes `GlobalSymbolUniform`, `GlobalSymbolTerms`, `GlobalSymbolChainBound`, and `GlobalSymbolVBound`. These prove
    \[
-   R(N)=2(S-\mathrm{Corr})-\mathrm{Box}+\mathrm{Mid}.
+   |(\operatorname{symGV}_{\alpha,R})^{(16)}(v)|
+   \le C R^{16}(1+|v|)^{-12}
    \]
-   The Bernoulli/Fourier identities, mean-zero smoothing defect, and
-   box-spline moment/Fourier formulas are formalized.
+   uniformly for \(R\ge16\), \(\alpha\ge0\), and give the top-derivative-only K=8 finite-chirp remainder.
 
-2. **Exact smoothing identity and a strong local accuracy theorem.**
-   BandSmoothDecomp.lean preserves the sinc multiplier and exactly splits the
-   weighted frequency sum into middle frequencies, dyadic smoothed bands, and
-   overhang. BandSmoothEval, BandSmoothAssembly, and BandSmoothFast prove the
-   local Taylor evaluator and the compact end-to-end error estimate. With
-   \(r=\lceil2\log N\rceil\), \(X_0=3\), \(B=2\), \(\kappa=50\),
-   \(A=52\), and \(d=\lceil434\log N+217\rceil\), the error at
-   \(Y=N^{11/30}\) is \(N^{-19/15+o(1)}\), under the stated scale hypotheses.
-   This is an **accuracy result**, not a \(3/10\) runtime result.
+4. **Summed K=8 majorant.** The user has now confirmed a green build including `GlobalSymbolRowSum.lean`. For positive row indices, the exact scale identity is
+   \[
+   n^{-2}x_0^2\lambda^{-8}=N^{-3}n^{-5}k^{-5},
+   \qquad x_0^2=nN/k,\quad \lambda^2=nNk.
+   \]
+   The shifted reciprocal-fifth product sums to \(Z_5^2\), so every finite row set has majorant at most \(A Z_5^2/N^3\). It fits the \(1/N\) allocation when \(A Z_5^2\le N^2\). The remaining work is to derive the actual row bound with the same constant and active call set; the abstract summability theorem alone does not do that.
 
-3. **The literal smoothed S evaluator fails the target count.** In
-   oscTruncSmoothFast, each of \(J=O(\log N)\) dyadic bands loops over the
-   retained \(Y\) columns and calls evalBandLocal separately. In the first
-   band, essentially all \(Y\) columns pass the Taylor branch at the intended
-   scale. The direct implementation therefore performs at least
-   \(Y=N^{11/30}\) local column evaluations, and in the displayed form
-   \(O(JY)\), before their internal Taylor costs. Since \(11/30>3/10\), this
-   route cannot be declared fast without a new batched/shared-column
-   evaluator. Keep its proved error estimate; do not assign it a CountedPlan
-   cost it does not have.
+## Current bridge in source; awaiting build validation
 
-4. **The B-process framework and exact finite-interval recurrence are
-   formalized.** Column Poisson, row splitting, the first-derivative
-   non-stationary bound, model stationary phase, and endpoint infrastructure
-   are present. FiniteChirp.lean proves the exact \(K\)-fold incomplete-chirp
-   expansion on every finite interval. FiniteChirpL1.lean proves the
-   whole-interval remainder bound from the \(L^1\) norm of the \(2K\)-th
-   amplitude derivative. FiniteChirpCoeff.lean gives the exact saddle
-   coefficients.
-
-5. **Endpoint algebra is substantially further along than the older notes
-   imply.** EndpointAlgebra.Coefficients proves the order-by-order
-   coefficient recurrence and support; ChangeOfVar proves its invariance
-   under the Morse-coordinate substitution; Bridge connects the smooth
-   recurrence to osc_ibp_iter and gives the endpoint expansion; Lattice
-   proves exact full-lattice-minus-transition-band subtraction;
-   Cotangent handles order one; Summability handles every positive order.
-   The newer all-orders research note also closes the analytic upper-endpoint
-   ledger at the \(K=8\) operating point, including O-HA and the
-   transition-band term match. These analytic estimates are documented
-   research proofs, not yet a single Lean theorem instantiating the full row
-   sum and error ledger. The earlier
-   3-10_endpoint_l1_symbol_closure.md diagnosis that the B_j/F_m pairing
-   lacked a definition is superseded by the later all-orders note and the
-   EndpointAlgebra modules.
-
-6. **The lens/evaluator architecture and exponent bookkeeping are real
-   interfaces, not a completed algorithm.** Arch.lean derives the midpoint
-   approximation from the low and balanced evaluator outputs. CostPlan.lean
-   ties cost to an explicit CountedPlan call set. LensRuns.lean reduces the
-   finite lens split to an emitted-root list and survival certificate.
-   BlockPlan proves the degree-6 block query count. CorrectionPlan and
-   LowForestPlan expose the corresponding counted interfaces.
-
-## Immediate analytic/formalization target: close the \(K=8\) chirp remainder
-
-The all-orders endpoint analysis chooses \(K=8\); therefore the global
-incomplete-chirp recurrence needs the \(m=16\) symbol derivative, not an
-arbitrary family of orders. The remaining key analytic theorem is
+`GlobalSymbolRow.lean` is now on `main`. It establishes the exact pointwise Morse-coordinate identity
 \[
- \int_{\mathbb R}
-   \left|\operatorname{iteratedDeriv}\,16\,
-     g_{\alpha,r}(v)\right|\,dv
- \le C r^{16},
- \qquad 0\le\alpha\le 2\pi,\quad 16\le r,
+\operatorname{ampR}(X(v))X'(v)
+=x_0^2\operatorname{symGV}_{\alpha,R}(v),
+\qquad \alpha=2\pi n h/x_0,
 \]
-followed by its instantiation in FiniteChirpL1 at \(K=8\). The research notes
-give the all-\(\alpha\) estimate, but it is not yet formalized in Lean.
-
-The best formalization coordinate is
+and the exact finite-interval substitution
 \[
- \rho=\frac{v+\sqrt{v^2+4}}2,\qquad
- v=\rho-\rho^{-1},\qquad
- \frac{d}{dv}=\frac{\rho^2}{1+\rho^2}\frac{d}{d\rho}.
+\int_m^Y \operatorname{ampR}(t)e(F_{c,\nu}(t))\,dt
+=e^{-4\pi i\sqrt{c\nu}}
+\int_{v_m}^{v_Y}G(v)e^{-2\pi i\sqrt{c\nu}v^2}\,dv,
 \]
-In this coordinate the symbol amplitude is
-\[
- \widetilde g_{\alpha,r}(\rho)
- =\frac{2\rho^5}{1+\rho^2}
-   \operatorname{sinc}(\alpha/\rho^2)^r,
-\]
-and the Jacobian is \((1+\rho^2)/\rho^2\). This removes square roots and
-makes both tails rational. The detailed derivative-coefficient recurrence
-and two-tail envelope are in
-[3-10_global_symbol_rho_coordinate.md](3-10_global_symbol_rho_coordinate.md).
-The selected finite-interval error is
-\[
- O(r^{16}N^{1-19(8)/30})
- =O(r^{16}N^{-61/15})
- =N^{-61/15+o(1)},
-\]
-comfortably below the \(1/N\) allocation.
+with \(G\) represented by the stationary-row derivative tower. It also packages the scaled tower into a finite-\(v\)-interval K=8 remainder bound using only the 16th derivative's integrability. Thus the exact original-row-to-incomplete-Fresnel bridge is now in source, not merely the formal symbol identity.
 
-Formalization status of that theorem (2026-12-14): the coordinate
-identities (RhoCoordinate/RhoAsymptotics), coefficient layer
-(RhoDerivNumerators/RhoDerivLarge), exact chain rule (RhoChain), sinc-power
-bounds (SincPow/SincTail/SincChain), prefactor bounds (PDeriv/PDerivSmall),
-and product-rule derivative estimate (GlobalSymbolRho) are present.
+**Still open at this point:** instantiate the generic finite-chirp expansion on the row to expose and organize all q\(_j\) boundary terms; expose a single row-independent L¹ constant and convert the K=8 remainder into `rowKernel`; sum it over the exact S-side call set. This new source has not yet been build-validated; the last user-confirmed green build predates it.
 
-The order-16 pointwise estimate has now been assembled in Lean source:
-- `GlobalSymbolUniform` chooses uniform constants for all 17 derivative
-  orders and the row-16 coefficient estimates.
-- `GlobalSymbolTerms` proves the small- and large-rho termwise bounds.
-- `GlobalSymbolChainBound` sums the exact 17-term rho-chain formula.
-- `GlobalSymbolVBound` transfers both tails to
-  \\(C R^{16}(1+|v|)^{-12}\\), proves integrability of the majorant and
-  the 16th derivative, and specializes the top-only finite-chirp remainder
-  interface at \\(K=8\\). The combined theorem
-  `exists_finite_chirp_remainder_symGV_8_bound` exposes the resulting
-  \\(O(R^{16}|\\lambda|^{-8})\\) remainder against the fixed integrable
-  envelope.
+## Remaining proof-critical work
 
-`FiniteChirpTopL1` is the supporting interface: it needs integrability of
-only \\(G^{(2K)}\\), not all lower derivatives. Thus the intended order-16
-symbol route now has a complete source-level path through the K=8 remainder.
-These latest modules have been pushed and root-imported, but have **not yet
-been verified by a fresh Lake build**. No CI run/status check is available
-for these pushes. Treat this as implementation pending user build validation,
-not as a confirmed green formalization.
-
-After this theorem, finish the concrete row assembly: connect the saddle-free
-endpoint expansions and transition band to the exact Poisson rows, and sum
-the non-stationary and endpoint remainders with the same call sets used by
-SSidePlan. Do not confuse an abstract recurrence or an endpoint research
-audit with a completed S-side evaluator.
-
-## Other proof-critical obligations
-
-### A. Lens split and balanced transfer
-
-- **I1 — root survival.** Prove LensRoots.run_eq_nodeWeightSum for the
-  actual emitted roots. This supplies the concrete low-forest/cut-subtree
-  split.
-- **I2 — cut-to-dual accuracy.** Show the first \(m>P\) cut subtrees equal
-  the declared balanced-dual target, including boundary and endpoint terms
-  and a quantitative error.
-- **I3 — index identification.** Instantiate DualIndexPartition's
-  unbalanced set as the actual S-side frequency/index set and its balanced
-  set as the transferred lens contribution, with matching boundaries.
-
-The claim that the \(m\le P\) forest tiles the whole lens is false; the
-counterexample in 3-10_lens_partition.md rules it out. Do not revive
-lens_branch_small or use the pruned-forest count as a bound for the full lens.
-
-### B. Evaluator primitives and accuracy
-
-- **Balanced side.** The degree-6 block query count reaches \(3/10\) at the
-  target dual length. FastBlocks still needs a polylogarithmic evaluator for
-  all \(D+1\) moments of a block and a block-output accuracy theorem.
-  The reciprocal degree-2 candidate has an \(11/36\) query-count bound but
-  lacks counted moment evaluation and its per-band identity.
-- **Low forest.** The node recursion is counted, but the exponent bound for
-  the actual root family and a justified polylog cost per node remain open.
-- **S-side.** SSidePlan has bulk, endpoint, and elementary CountedPlan
-  interfaces. Its concrete call sets, cardinality bounds, and assembly
-  identity remain open. The direct smoothed per-column implementation above
-  is not a valid \(3/10\) instance.
-- **Correction.** The window call count is proved. The per-value defect
-  evaluator still needs certified accuracy, via exact B-spline evaluation or
-  a certified numerical rule.
-- **Scales and ledger.** Tie \(L,Y,P\), and dual length to the same \(N\);
-  instantiate every component error within its \(1/N\) allocation.
-
-Conditional.lean remains the weaker specification with independent
-midpoint and low-cost fields. Use Arch.lean and the CountedPlan
-constructions as the target. A free CostBound field is not an algorithmic
-cost proof. Classical factoring in \(N^{o(1)}\) is allowed, but does not
-discharge analytic evaluator obligations.
+- **Original row to finite chirp:** prove the exact substitution on \([m,Y]\), identify its endpoint coordinates, and instantiate the finite-interval expansion on those endpoints. Preserve the incomplete Fresnel factor and all q-terms.
+- **Endpoint/transition accounting:** connect the q\(_j\) boundary corrections and the lower-endpoint Fresnel tail to the all-order lattice subtraction, with the selected K=8 conventions. No endpoint or artificial split-point term may be silently discarded.
+- **Actual K=8 row sum:** tie the new row remainder to `GlobalSymbolRowSum`, prove the coefficient condition for the chosen \(R\), and sum it over the exact finite stationary-row call set alongside the non-stationary and endpoint errors.
+- **Concrete S-side evaluator:** define finite bulk, endpoint, and elementary call sets; prove the plus/minus phase and shifted Poisson-index assembly; prove cardinality bounds and attach each counted plan to the work actually performed. The literal per-column loop costs \(Y=N^{11/30}\), too much.
+- **Lens transfer:** I1 prove exact low-forest/root survival and cut-subtree decomposition; I2 prove cut-to-balanced-dual accuracy including boundary terms; I3 identify the unbalanced dual set with the S-side frequency set. The claim that the \(m\le P\) forest alone tiles the whole lens is false; retain the counterexample in `3-10_lens_partition.md`.
+- **Evaluator primitives:** prove FastBlocks moment evaluation and block accuracy; the actual low-forest exponent/polylog node cost; and per-value correction accuracy (exact B-spline or certified quadrature). Query counts alone are insufficient.
+- **Common scale and error ledger:** tie \(L,Y,P\), dual length, and all cutoffs to one \(N\); allocate every error within \(1/N\); construct a concrete `ArchData` instance and invoke the final exponent theorem.
 
 ## Recommended order
 
-1. Prove the fixed-order \(m=16\) global symbol bound in the \(\rho\)
-   coordinate, then instantiate the \(K=8\) finite-chirp remainder.
-2. Assemble the B-process row evaluator and sum its stationary-endpoint,
-   transition-band, non-stationary, and whole-interval remainder costs.
-3. Prove I1 root survival, then I2 cut-to-dual accuracy and I3 index
-   identification.
-4. Finish FastBlocks and its accuracy, low-forest cost, the concrete S-side
-   CountedPlans, and correction accuracy.
-5. Instantiate the common scales and error ledger; build actual ArchData and
-   invoke the proved exponent theorem.
+1. Build-validate `GlobalSymbolRow.lean`; instantiate the generic finite-chirp expansion on the original row and expose its complete q-term boundary ledger.
+2. Extract a row-independent global-symbol L¹ constant; convert the weighted K=8 remainder to `rowKernel` on the actual call set.
+3. Complete concrete S-side call sets, assembly, and counted costs.
+4. Complete I1–I3 lens transfer and the balanced, low-forest, and correction evaluator accuracy/cost proofs.
+5. Tie all scales and error allocations together; construct and build `ArchData`.
 
 ## Progress estimate
 
-**Approximately 46% complete toward the actual \\(N^{3/10+o(1)}\\) algorithm.**
-The arithmetic reduction, exponent optimization, smoothing identity and local
-accuracy theorem, finite-interval chirp recurrence, endpoint algebra, and
-much of the evaluator architecture are solid. The global-symbol ingredients
-are now largely formalized, but the order-16 v-space envelope and its L¹
-instantiation are not yet a Lean theorem. The percentage remains below half
-because the concrete S-side CountedPlan, lens-to-dual transfer, and balanced,
-low-forest, and correction evaluator bounds still block an end-to-end
-ArchData instance.
+**Approximately 47% complete toward the actual \(N^{3/10+o(1)}\) algorithm.** The global order-16 symbol and its finite-row reciprocal-fifth majorant are now user-build-verified. The actual transformed-amplitude bridge has been committed but is awaiting build validation. More than half the work remains because row-to-chirp endpoint assembly, the concrete S-side plan, lens transfer, and the evaluator/cost obligations are not yet connected into one computation.
 
-Detailed work remains in 3-10_balanced_1d.md, 3-10_wp_b1_b2_audit.md,
-3-10_wp_b3_audit.md, 3-10_wp_b4_audit.md,
-3-10_endpoint_pairing_all_orders.md,
-3-10_chirp_endpoint_accounting.md,
-3-10_and_4-15_correction_region_cost.md, and
-3-10_verification_and_convention.md.
+Detailed derivations remain in `3-10_endpoint_pairing_all_orders.md`, `3-10_chirp_endpoint_accounting.md`, `3-10_incomplete_chirp_expansion.md`, `3-10_global_symbol_rho_coordinate.md`, `3-10_balanced_1d.md`, `3-10_wp_b1_b2_audit.md`, `3-10_wp_b3_audit.md`, `3-10_wp_b4_audit.md`, `3-10_and_4-15_correction_region_cost.md`, and `3-10_verification_and_convention.md`.
