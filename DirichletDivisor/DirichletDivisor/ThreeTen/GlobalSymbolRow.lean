@@ -388,6 +388,29 @@ theorem finite_chirp_endpoint_sum_split
       rw [hlast]
       ring
 
+/-- The same complete finite endpoint ledger with every central saddle
+value replaced by its even-derivative coefficient
+G^(2j)(0)/(2^j j!). -/
+theorem finite_chirp_endpoint_sum_split_derivatives
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G)
+    (lam v : ℝ) (K : ℕ) (hv : v ≠ 0) :
+    (∑ j ∈ Finset.range (K + 1),
+      -(stepFactor lam ^ (j + 1)) * qF (chainF G j) v) =
+      -(stepFactor lam * G 0 v) / (v : ℂ) +
+        (stepFactor lam * G 0 0) / (v : ℂ) +
+        ∑ j ∈ Finset.range K,
+          (-(stepFactor lam ^ (j + 2) *
+              stationaryRowOrdinaryL (chainF G j 0) v) / (v : ℂ) +
+            (stepFactor lam ^ (j + 2) *
+              (G (2 * (j + 1)) 0 /
+                (2 ^ (j + 1) * ((j + 1).factorial : ℂ)))) /
+              (v : ℂ) -
+            (stepFactor lam ^ (j + 2) *
+              (G (2 * j) 0 / (2 ^ j * (j.factorial : ℂ)))) /
+              (v : ℂ) ^ 3) := by
+  rw [finite_chirp_endpoint_sum_split hG lam v K hv]
+  simp_rw [chainF_coeff]
+
 /-! ### Third boundary coefficient: the q₂ split -/
 
 /-- The q₂ endpoint coefficient splits off the ordinary derivative of the
