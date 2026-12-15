@@ -190,6 +190,14 @@ theorem stationaryRowCentralCorrection_apply
           (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ (2 * (i + 1)) := by
   simp [centralCorrection, centralCorrectionTerm, stationaryRowSaddleData,
     expCoordinateInv, invFn_coe, constFn_coe, expCoordinate]
+  -- `simp` leaves the numeral `(2 : smoothRing)` coerced to a function and applied
+  -- at `t`; it is definitionally the complex numeral `2`.
+  first
+    | rfl
+    | (apply Finset.sum_congr rfl
+       intro x _
+       simp
+       done)
 
 /-- The zeroth level of the row tower is exactly the transformed Poisson-row
 amplitude. -/
