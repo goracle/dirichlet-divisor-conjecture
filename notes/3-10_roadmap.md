@@ -94,14 +94,14 @@ order-one cotangent closed form. A generic `centralCorrection_succ` lemma in
 `EndpointAlgebra/Coefficients.lean` proves the double-factorial correction recurrence
 for any derivation with a reciprocal coordinate and constant saddle data; it is
 user-build-validated through `02af045`. The next source layer uses
-`v=σe^t` on each sign component of the punctured real line, so (v) and (1/v)
-are globally smooth in the auxiliary variable and (D=(1/v)d/dt) satisfies
-(Dv=1), (D(1/v)=-(1/v)^2). `Bridge.lean` contains the generic scaled derivation and
+`v=σe^t` on each sign component of the punctured real line, so $v$ and $1/v$
+are globally smooth in the auxiliary variable and $D=(1/v)d/dt$ satisfies
+$Dv=1$ and $D(1/v)=-(1/v)^2$. `Bridge.lean` contains the generic scaled derivation and
 half-line coordinate; `GlobalSymbolRow.lean` specializes the recurrence to the actual
 stationary-row saddle coefficients and gives their explicit double-factorial evaluation.
 These additions are **source-added but await a whole-tree build**. Remaining formal endpoint
-work includes identifying the ordinary derivative tower with the original (F_+) and
-(F_-) Lemma-A sequences, higher-order closed-form lattice evaluations and resonance
+work includes identifying the ordinary derivative tower with the original $F_+$ and
+$F_-$ Lemma-A sequences, higher-order closed-form lattice evaluations and resonance
 branches, and connecting the central-correction/Fresnel transition package to the finite
 block evaluator. The transition match is numerically checked in the research note, not yet
 an end-to-end Lean evaluator theorem.
