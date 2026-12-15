@@ -381,6 +381,7 @@ import DirichletDivisor.ThreeTen.HadamardChain
 import DirichletDivisor.ThreeTen.HadamardL1
 import DirichletDivisor.ThreeTen.FiniteChirp
 import DirichletDivisor.ThreeTen.FiniteChirpL1
+import DirichletDivisor.ThreeTen.FiniteChirpTopL1
 import DirichletDivisor.ThreeTen.FiniteChirpCoeff
 import DirichletDivisor.ThreeTen.WindowNormalForm
 import DirichletDivisor.ThreeTen.RhoCoordinate
