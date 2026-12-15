@@ -1,11 +1,8 @@
 # Roadmap: the \(N^{3/10+o(1)}\) Hoying-sum algorithm
 
-**Status: 2026-12-14 (evening; repo HEAD 6408a7a).** The user reports a
-green Lake build for all files. The order-16 global-symbol theorem and its
-K=8 finite-chirp remainder instantiation are now Lean theorems in the repo
-(GlobalSymbolVBound). The Lean tree contains no `sorry` and no `axiom`.
-This is the project map, not a commit diary. Detailed derivations remain in
-the linked notes.
+**Status: 2026-12-14.** The user reports a green Lake build after the
+BandSmoothFast reciprocal rewrite. This is the project map, not a commit
+diary. Detailed derivations remain in the linked notes.
 
 ## Target and honest claim
 
@@ -86,56 +83,77 @@ primitive evaluator bounds are not assembled into ArchData.
    BlockPlan proves the degree-6 block query count. CorrectionPlan and
    LowForestPlan expose the corresponding counted interfaces.
 
-## Closed: the \(K=8\) global-symbol chirp remainder
+## Immediate analytic/formalization target: close the \(K=8\) chirp remainder
 
-The m=16 global symbol bound is formalized and builds green:
+The all-orders endpoint analysis chooses \(K=8\); therefore the global
+incomplete-chirp recurrence needs the \(m=16\) symbol derivative, not an
+arbitrary family of orders. The remaining key analytic theorem is
 \[
- \int_{\mathbb R}\left|\operatorname{iteratedDeriv}\,16\,
-   g_{\alpha,r}(v)\right|\,dv \le C r^{16},
- \qquad 0\le\alpha,\quad 16\le r,
+ \int_{\mathbb R}
+   \left|\operatorname{iteratedDeriv}\,16\,
+     g_{\alpha,r}(v)\right|\,dv
+ \le C r^{16},
+ \qquad 0\le\alpha\le 2\pi,\quad 16\le r,
 \]
-and it is instantiated in FiniteChirpTopL1 at K=8. The chain of modules:
+followed by its instantiation in FiniteChirpL1 at \(K=8\). The research notes
+give the all-\(\alpha\) estimate, but it is not yet formalized in Lean.
 
-- GlobalSymbolUniform: uniform constants for the order-16 rho-derivative
-  coefficients and for the derivatives of the composed symbol G.
-- GlobalSymbolTerms: the three term estimates (small-rho, large-rho
-  off-diagonal, large-rho diagonal), for arbitrary alpha.
-- GlobalSymbolChainBound: defines symGV(alpha,R)(v) = symG(alpha,R)(r(v)),
-  the symbol composed with the Morse coordinate, and assembles the 17 chain-rule
-  terms into O(R^16 rho^16) for rho <= 1 and O(R^16 rho^-12) for rho >= 1.
-- GlobalSymbolVBound: transfers both tails to the physical variable v with
-  the majorant (1+|v|)^-12, proves integrability of the 16th derivative
-  and `exists_integral_norm_iteratedDeriv_symGV_16_le`, and concludes
-  `finite_chirp_remainder_symGV_8` and its fully combined form
-  `exists_finite_chirp_remainder_symGV_8_bound`:
-  the whole-interval K=8 remainder is at most
-  (1/(4 pi |lam|))^8 * hadNorm(8,0) * C * R^16 * int (1+|v|)^-12.
+The best formalization coordinate is
+\[
+ \rho=\frac{v+\sqrt{v^2+4}}2,\qquad
+ v=\rho-\rho^{-1},\qquad
+ \frac{d}{dv}=\frac{\rho^2}{1+\rho^2}\frac{d}{d\rho}.
+\]
+In this coordinate the symbol amplitude is
+\[
+ \widetilde g_{\alpha,r}(\rho)
+ =\frac{2\rho^5}{1+\rho^2}
+   \operatorname{sinc}(\alpha/\rho^2)^r,
+\]
+and the Jacobian is \((1+\rho^2)/\rho^2\). This removes square roots and
+makes both tails rational. The detailed derivative-coefficient recurrence
+and two-tail envelope are in
+[3-10_global_symbol_rho_coordinate.md](3-10_global_symbol_rho_coordinate.md).
+The selected finite-interval error is
+\[
+ O(r^{16}N^{1-19(8)/30})
+ =O(r^{16}N^{-61/15})
+ =N^{-61/15+o(1)},
+\]
+comfortably below the \(1/N\) allocation.
 
-The exponent bookkeeping is unchanged: with R of order log N the selected
-finite-interval error is O(r^16 N^{1-19(8)/30}) = N^{-61/15+o(1)}, well
-below the 1/N allocation. Two caveats on scope:
+Formalization status of that theorem (2026-12-14): the coordinate
+identities (RhoCoordinate/RhoAsymptotics), coefficient layer
+(RhoDerivNumerators/RhoDerivLarge), exact chain rule (RhoChain), sinc-power
+bounds (SincPow/SincTail/SincChain), prefactor bounds (PDeriv/PDerivSmall),
+and product-rule derivative estimate (GlobalSymbolRho) are present.
 
-- The theorem is stated for the symbol amplitude alone. Nothing outside the
-  GlobalSymbol* files and RhoAsymptotics references symGV yet, so it is **not**
-  yet wired into RowAssembly/RowBand or any S-side ledger.
-- The earlier Lean-vs-research-note gap is closed for this item only. The
-  analytic endpoint-ledger estimates in 3-10_endpoint_pairing_all_orders.md
-  (O-HA, transition-band term match) are still research proofs, not a single
-  Lean theorem instantiating the full row sum and error ledger.
+The order-16 pointwise estimate has now been assembled in Lean source:
+- `GlobalSymbolUniform` chooses uniform constants for all 17 derivative
+  orders and the row-16 coefficient estimates.
+- `GlobalSymbolTerms` proves the small- and large-rho termwise bounds.
+- `GlobalSymbolChainBound` sums the exact 17-term rho-chain formula.
+- `GlobalSymbolVBound` transfers both tails to
+  \\(C R^{16}(1+|v|)^{-12}\\), proves integrability of the majorant and
+  the 16th derivative, and specializes the top-only finite-chirp remainder
+  interface at \\(K=8\\). The combined theorem
+  `exists_finite_chirp_remainder_symGV_8_bound` exposes the resulting
+  \\(O(R^{16}|\\lambda|^{-8})\\) remainder against the fixed integrable
+  envelope.
 
-## Immediate target: the B-process row assembly
+`FiniteChirpTopL1` is the supporting interface: it needs integrability of
+only \\(G^{(2K)}\\), not all lower derivatives. Thus the intended order-16
+symbol route now has a complete source-level path through the K=8 remainder.
+These latest modules have been pushed and root-imported, but have **not yet
+been verified by a fresh Lake build**. No CI run/status check is available
+for these pushes. Treat this as implementation pending user build validation,
+not as a confirmed green formalization.
 
-RowAssembly already proves the exact split J = window + outer pieces
-(`row_split`) and the inequality `row_assembly`, with the window entering
-only as a value Wmain and error epsW. Next:
-
-1. Connect the saddle-free endpoint expansions and transition band to the
-   exact Poisson rows, supplying the outer-piece remainders from the K=8
-   finite-chirp bound above (the `h^L_J`, `h^R_J` terms).
-2. Sum the non-stationary, endpoint, transition-band and whole-interval
-   remainders over the same call sets used by SSidePlan.
-3. Do not confuse an abstract recurrence or an endpoint research audit
-   with a completed S-side evaluator.
+After this theorem, finish the concrete row assembly: connect the saddle-free
+endpoint expansions and transition band to the exact Poisson rows, and sum
+the non-stationary and endpoint remainders with the same call sets used by
+SSidePlan. Do not confuse an abstract recurrence or an endpoint research
+audit with a completed S-side evaluator.
 
 ## Other proof-critical obligations
 
@@ -182,8 +200,8 @@ discharge analytic evaluator obligations.
 
 ## Recommended order
 
-1. ~~Prove the fixed-order \(m=16\) global symbol bound and instantiate
-   the \(K=8\) finite-chirp remainder.~~ **Done** (GlobalSymbolVBound).
+1. Prove the fixed-order \(m=16\) global symbol bound in the \(\rho\)
+   coordinate, then instantiate the \(K=8\) finite-chirp remainder.
 2. Assemble the B-process row evaluator and sum its stationary-endpoint,
    transition-band, non-stationary, and whole-interval remainder costs.
 3. Prove I1 root survival, then I2 cut-to-dual accuracy and I3 index
@@ -195,15 +213,15 @@ discharge analytic evaluator obligations.
 
 ## Progress estimate
 
-**Approximately 47% complete toward the actual \(N^{3/10+o(1)}\) algorithm**
-(up from 46%: only the global-symbol/K=8 item closed, and it was a small
-fraction of the remaining work). The arithmetic reduction, exponent
-optimization, smoothing identity and local accuracy theorem, finite-interval
-chirp recurrence with its K=8 global-symbol remainder, endpoint algebra, and
-much of the evaluator architecture are solid. The percentage remains below
-half because the B-process row assembly, concrete S-side CountedPlan,
-lens-to-dual transfer, and balanced, low-forest, and correction evaluator
-bounds still block an end-to-end ArchData instance.
+**Approximately 46% complete toward the actual \\(N^{3/10+o(1)}\\) algorithm.**
+The arithmetic reduction, exponent optimization, smoothing identity and local
+accuracy theorem, finite-interval chirp recurrence, endpoint algebra, and
+much of the evaluator architecture are solid. The global-symbol ingredients
+are now largely formalized, but the order-16 v-space envelope and its L¹
+instantiation are not yet a Lean theorem. The percentage remains below half
+because the concrete S-side CountedPlan, lens-to-dual transfer, and balanced,
+low-forest, and correction evaluator bounds still block an end-to-end
+ArchData instance.
 
 Detailed work remains in 3-10_balanced_1d.md, 3-10_wp_b1_b2_audit.md,
 3-10_wp_b3_audit.md, 3-10_wp_b4_audit.md,
