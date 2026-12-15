@@ -262,7 +262,7 @@ theorem centralCorrection_succ
             centralCorrectionTerm g u (j + 1) (i + 1)) +
               g j * u ^ 2 := by
           rw [hderiv]
-          congr 1
+          apply congrArg (fun z : F => z + g j * u ^ 2)
           apply Finset.sum_congr rfl
           intro i hi
           exact (hshift i).symm
