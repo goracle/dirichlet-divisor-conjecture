@@ -471,6 +471,56 @@ noncomputable def stationaryRowRemainderCoefficient (R : ℕ) : ℝ :=
     (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
       ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12)
 
+noncomputable def stationaryRowRemainderBudgetConstant : ℝ :=
+  (1 / (4 * Real.pi)) ^ 8 * hadNorm 8 0 *
+    (stationaryRowOrder16Constant *
+      (∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12) * rowZetaFive ^ 2)
+
+theorem stationaryRowRemainderCoefficient_nonneg (R : ℕ) :
+    0 ≤ stationaryRowRemainderCoefficient R := by
+  have hC : 0 ≤ stationaryRowOrder16Constant :=
+    stationaryRowOrder16Constant_spec.1
+  have hI : 0 ≤ ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by
+    apply integral_nonneg
+    exact Filter.Eventually.of_forall (fun v => by positivity)
+  unfold stationaryRowRemainderCoefficient
+  positivity
+
+theorem stationaryRowRemainderBudgetConstant_nonneg :
+    0 ≤ stationaryRowRemainderBudgetConstant := by
+  have hC : 0 ≤ stationaryRowOrder16Constant :=
+    stationaryRowOrder16Constant_spec.1
+  have hI : 0 ≤ ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by
+    apply integral_nonneg
+    exact Filter.Eventually.of_forall (fun v => by positivity)
+  have hZ : 0 ≤ rowZetaFive := rowZetaFive_nonneg
+  unfold stationaryRowRemainderBudgetConstant
+  positivity
+
+/-- The entire reciprocal-fifth mass of the K=8 coefficient is a fixed
+constant times R^16. The N-dependence is only the external N^-3. -/
+theorem stationaryRowRemainderCoefficient_budget_identity (R : ℕ) :
+    stationaryRowRemainderCoefficient R * rowZetaFive ^ 2 =
+      stationaryRowRemainderBudgetConstant * (R : ℝ) ^ 16 := by
+  unfold stationaryRowRemainderCoefficient stationaryRowRemainderBudgetConstant
+  ring
+
+/-- Sum the K=8 stationary-row remainder majorant over every positive
+analytic pair (n,k), represented by the full zero-based lattice. This
+matches the untruncated k-domain in gcol_poisson. -/
+theorem stationaryRowRemainder_full_lattice_budget
+    (R : ℕ) (N : ℝ) (hN : 0 < N)
+    (hscale : stationaryRowRemainderBudgetConstant * (R : ℝ) ^ 16 ≤ N ^ 2) :
+    (∑' p : ℕ × ℕ,
+      rowKernel (stationaryRowRemainderCoefficient R) N p) ≤ N⁻¹ := by
+  apply tsum_rowKernel_le_one_div
+  · exact hN
+  · calc
+      stationaryRowRemainderCoefficient R * rowZetaFive ^ 2
+          = stationaryRowRemainderBudgetConstant * (R : ℝ) ^ 16 :=
+            stationaryRowRemainderCoefficient_budget_identity R
+      _ ≤ N ^ 2 := hscale
+
 /-- After the n⁻² outer weight, the fixed-constant stationary-row remainder
 is bounded by the existing reciprocal-fifth row kernel. Here the positive
 analytic indices n,k correspond to zero-based call-set coordinates n-1,k-1. -/
