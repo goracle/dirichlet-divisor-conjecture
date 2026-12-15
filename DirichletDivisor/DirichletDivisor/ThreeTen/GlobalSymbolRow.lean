@@ -7,6 +7,7 @@ public import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
 public import DirichletDivisor.ThreeTen.RowSplit
 public import DirichletDivisor.ThreeTen.WindowNormalForm
 public import DirichletDivisor.EndpointAlgebra.Bridge
+public import DirichletDivisor.EndpointAlgebra.Morse
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 @[expose] public section
