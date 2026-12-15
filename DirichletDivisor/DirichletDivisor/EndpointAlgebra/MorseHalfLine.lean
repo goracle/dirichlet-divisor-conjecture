@@ -1,6 +1,8 @@
 module
 
 public import DirichletDivisor.EndpointAlgebra.Bridge
+public import DirichletDivisor.EndpointAlgebra.ChangeOfVar
+public import DirichletDivisor.ThreeTen.RowSplit
 public import DirichletDivisor.ThreeTen.WindowNormalForm
 
 set_option linter.style.whitespace false
@@ -417,6 +419,146 @@ theorem morseLog_Q_add_eq_sum (x0 σ lam : ℝ)
     (morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam)
     (morseLogPhysicalDeriv_phasePlusInv_hdu x0 σ lam hx0 hσ hlam)
     (morseLogPhysicalDeriv_phaseMinusInv_hdu x0 σ lam hx0 hσ hlam) j
+
+
+
+/-! ### The actual Poisson-row amplitude and its Jacobian transport -/
+
+/-- The Poisson-row amplitude T * sinc(2π n h/T)^R, pulled back to a
+fixed logarithmic Morse half-line. It is globally smooth in the logarithmic
+parameter because the chart stays in T > 0; no extension through T = 0
+is asserted or needed. -/
+noncomputable def morseLogAmpR (h x0 σ : ℝ) (R n : ℕ)
+    (hh : 0 < h) (hx0 : 0 < x0) (hn : 1 ≤ n) : smoothRing :=
+  ⟨fun t =>
+    ((ampR h R n (X x0 (σ * Real.exp t)) : ℝ) : ℂ),
+    mem_smoothRing.mpr (by
+      let T : ℝ → ℝ := fun t => X x0 (σ * Real.exp t)
+      have hT : ContDiff ℝ ⊤ T :=
+        (contDiff_X x0).comp (contDiff_const.mul Real.contDiff_exp)
+      have hTne : ∀ t : ℝ, T t ≠ 0 := by
+        intro t
+        exact (X_pos x0 (σ * Real.exp t) hx0).ne'
+      have harg : ContDiff ℝ ⊤
+          (fun t : ℝ => 2 * Real.pi * ((n : ℝ) / T t) * h) := by
+        have hquot : ContDiff ℝ ⊤ (fun t : ℝ => (n : ℝ) / T t) :=
+          contDiff_const.div hT hTne
+        exact (contDiff_const.mul hquot).mul contDiff_const
+      have hn0 : 0 < (n : ℝ) := by
+        have hn' : 0 < n := by omega
+        exact_mod_cast hn'
+      have hargpos : ∀ t : ℝ,
+          0 < 2 * Real.pi * ((n : ℝ) / T t) * h := by
+        intro t
+        have hTpos : 0 < T t := X_pos x0 (σ * Real.exp t) hx0
+        positivity
+      have hsinc : ContDiff ℝ ⊤
+          (fun t : ℝ =>
+            Real.sin (2 * Real.pi * ((n : ℝ) / T t) * h) /
+              (2 * Real.pi * ((n : ℝ) / T t) * h)) :=
+        (Real.contDiff_sin.comp harg).div harg
+          (fun t => (hargpos t).ne')
+      exact Complex.ofRealCLM.contDiff.comp (hT.mul (hsinc.pow R)))⟩
+
+@[simp] lemma morseLogAmpR_apply (h x0 σ : ℝ) (R n : ℕ)
+    (hh : 0 < h) (hx0 : 0 < x0) (hn : 1 ≤ n) (t : ℝ) :
+    ((morseLogAmpR h x0 σ R n hh hx0 hn : smoothRing) : ℝ → ℂ) t =
+      ((ampR h R n (X x0 (σ * Real.exp t)) : ℝ) : ℂ) := rfl
+
+/-- The constant 1/(2πi) in the original-variable Lemma-A recurrence. -/
+noncomputable def morseLogEndpointScale : smoothRing :=
+  constFn ((2 * Real.pi * Complex.I)⁻¹)
+
+lemma morseLogEndpointScale_normalized :
+    constFn (2 * Real.pi * Complex.I) * morseLogEndpointScale = 1 := by
+  apply Subtype.ext
+  funext t
+  change (2 * Real.pi * Complex.I) * (2 * Real.pi * Complex.I)⁻¹ = 1
+  apply mul_inv_cancel₀
+  apply mul_ne_zero
+  · apply mul_ne_zero
+    · norm_num
+    · exact Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
+  · norm_num
+
+/-- The concrete chain rule from the physical derivative D_T to the
+ordinary derivative in the logarithmic parameter. Its Jacobian is
+dT/dt = X'(x₀,σe^t) σe^t. -/
+noncomputable def morseLogChainRule (x0 σ : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) :
+    ChainRule smoothRing (morseLogPhysicalDeriv x0 σ hx0 hσ) smoothDeriv where
+  pull := RingHom.id smoothRing
+  jac := morseLogJacobian x0 σ
+  chain := by
+    intro a
+    change smoothDeriv a =
+      (morseLogJacobianInv x0 σ hx0 hσ * smoothDeriv a) *
+        morseLogJacobian x0 σ
+    calc
+      smoothDeriv a =
+          (morseLogJacobianInv x0 σ hx0 hσ *
+            morseLogJacobian x0 σ) * smoothDeriv a := by ring
+      _ = (1 : smoothRing) * smoothDeriv a := by
+        rw [morseLogJacobianInv_mul x0 σ hx0 hσ]
+      _ = _ := by simp
+
+/-- The amplitude density in the logarithmic parameter. This is exactly
+ampR(T) dT/dt, not just the amplitude composed with the chart. -/
+noncomputable def morseLogAmpRDensity (h x0 σ : ℝ) (R n : ℕ)
+    (hh : 0 < h) (hx0 : 0 < x0) (hσ : σ ≠ 0) (hn : 1 ≤ n) :
+    smoothRing :=
+  morseLogJacobian x0 σ * morseLogAmpR h x0 σ R n hh hx0 hn
+
+/-- The phase reciprocals in the logarithmic parameter are the physical
+reciprocals multiplied by dt/dT. -/
+noncomputable def morseLogPhasePlusLogInv (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) : smoothRing :=
+  morseLogPhasePlusInv x0 σ lam hx0 hσ hlam *
+    morseLogJacobianInv x0 σ hx0 hσ
+
+noncomputable def morseLogPhaseMinusLogInv (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) : smoothRing :=
+  morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam *
+    morseLogJacobianInv x0 σ hx0 hσ
+
+/-- Actual Poisson-row all-order pairing in logarithmic Morse coordinates.
+The amplitude is ampR multiplied by the exact logarithmic Jacobian; the phase
+reciprocals carry the inverse Jacobian. Q_pullback_add_eq_sum cancels these
+factors at every order and leaves one coefficient family from the original
+physical row variable. -/
+theorem morseLog_ampR_transported_Q_add_eq_sum
+    (h x0 σ lam : ℝ) (R n j : ℕ)
+    (hh : 0 < h) (hx0 : 0 < x0) (hσ : σ ≠ 0)
+    (hlam : 0 < lam) (hn : 1 ≤ n) :
+    Q smoothDeriv
+        (morseLogAmpRDensity h x0 σ R n hh hx0 hσ hn)
+        morseLogEndpointScale
+        (morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam) j
+      + Q smoothDeriv
+        (morseLogAmpRDensity h x0 σ R n hh hx0 hσ hn)
+        morseLogEndpointScale
+        (morseLogPhaseMinusLogInv x0 σ lam hx0 hσ hlam) j
+      =
+      ∑ m ∈ Finset.range (2 * j + 2),
+        Cf (morseLogPhysicalDeriv x0 σ hx0 hσ)
+          (morseLogAmpR h x0 σ R n hh hx0 hn)
+          (morseLogRowX x0 σ lam hx0)
+          morseLogEndpointScale j m *
+          ((morseLogPhasePlusInv x0 σ lam hx0 hσ hlam) ^ m +
+            (morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam) ^ m) := by
+  exact Q_pullback_add_eq_sum
+    (morseLogChainRule x0 σ hx0 hσ)
+    (morseLogAmpR h x0 σ R n hh hx0 hn)
+    (morseLogRowX x0 σ lam hx0)
+    morseLogEndpointScale
+    (morseLogPhasePlusInv x0 σ lam hx0 hσ hlam)
+    (morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam)
+    (morseLogJacobianInv x0 σ hx0 hσ)
+    (morseLogJacobianInv_mul x0 σ hx0 hσ)
+    rfl
+    (morseLogPhysicalDeriv_phasePlusInv_hdu x0 σ lam hx0 hσ hlam)
+    (morseLogPhysicalDeriv_phaseMinusInv_hdu x0 σ lam hx0 hσ hlam)
+    j
 
 end EndpointAlgebra
 end DirichletDivisor
