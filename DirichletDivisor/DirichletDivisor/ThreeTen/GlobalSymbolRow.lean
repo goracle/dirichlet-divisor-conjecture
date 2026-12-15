@@ -633,32 +633,6 @@ theorem stationaryRowLogOrder_scale_budget
         mul_le_mul hCN hR16 (by positivity) (by positivity)
     _ = (N : ℝ) ^ 2 := by ring
 
-/-- The full-Poisson K=8 remainder is O(1/N) with the explicit
-half-logarithmic smoothing order, once N exceeds the fixed threshold above. -/
-theorem tsum_stationaryRowRemainderMass_log_order_le_one_div
-    (h N : ℝ) (a b : ℕ × ℕ → ℝ)
-    (hh : 0 < h) (hab : ∀ p : ℕ × ℕ, a p ≤ b p)
-    (Nnat : ℕ) (hN : stationaryRowBudgetThreshold ≤ Nnat)
-    (hNcast : (Nnat : ℝ) = N) :
-    (∑' p : ℕ × ℕ,
-      stationaryRowRemainderMass h N (stationaryRowLogOrder Nnat) a b p) ≤ N⁻¹ := by
-  have hNpos : 0 < N := by
-    rw [← hNcast]
-    have : 0 < Nnat := by
-      have hlarge : 0 < 2 ^ 128 := by positivity
-      exact lt_of_lt_of_le hlarge (le_trans (le_max_left _ _) hN)
-    exact_mod_cast this
-  have hR : 16 ≤ stationaryRowLogOrder Nnat := by
-    exact (by norm_num : 16 ≤ 64).trans
-      (stationaryRowLogOrder_ge64 Nnat ((le_max_left _ _).trans hN))
-  have hscale :
-      stationaryRowRemainderBudgetConstant *
-        (stationaryRowLogOrder Nnat : ℝ) ^ 16 ≤ N ^ 2 := by
-    rw [← hNcast]
-    exact stationaryRowLogOrder_scale_budget Nnat hN
-  exact tsum_stationaryRowRemainderMass_le_one_div
-    h N (stationaryRowLogOrder Nnat) a b hh hNpos hR hscale hab
-
 /-- After the n⁻² outer weight, the fixed-constant stationary-row remainder
 is bounded by the existing reciprocal-fifth row kernel. Here the positive
 analytic indices n,k correspond to zero-based call-set coordinates n-1,k-1. -/
@@ -827,6 +801,33 @@ theorem tsum_stationaryRowRemainderMass_le_one_div
               h N R a b hh hN hR p (hab p)) hmajor
     _ ≤ N⁻¹ :=
       stationaryRowRemainder_full_lattice_budget R N hN hscale
+
+
+/-- The full-Poisson K=8 remainder is O(1/N) with the explicit
+half-logarithmic smoothing order, once N exceeds the fixed threshold above. -/
+theorem tsum_stationaryRowRemainderMass_log_order_le_one_div
+    (h N : ℝ) (a b : ℕ × ℕ → ℝ)
+    (hh : 0 < h) (hab : ∀ p : ℕ × ℕ, a p ≤ b p)
+    (Nnat : ℕ) (hN : stationaryRowBudgetThreshold ≤ Nnat)
+    (hNcast : (Nnat : ℝ) = N) :
+    (∑' p : ℕ × ℕ,
+      stationaryRowRemainderMass h N (stationaryRowLogOrder Nnat) a b p) ≤ N⁻¹ := by
+  have hNpos : 0 < N := by
+    rw [← hNcast]
+    have : 0 < Nnat := by
+      have hlarge : 0 < 2 ^ 128 := by positivity
+      exact lt_of_lt_of_le hlarge (le_trans (le_max_left _ _) hN)
+    exact_mod_cast this
+  have hR : 16 ≤ stationaryRowLogOrder Nnat := by
+    exact (by norm_num : 16 ≤ 64).trans
+      (stationaryRowLogOrder_ge64 Nnat ((le_max_left _ _).trans hN))
+  have hscale :
+      stationaryRowRemainderBudgetConstant *
+        (stationaryRowLogOrder Nnat : ℝ) ^ 16 ≤ N ^ 2 := by
+    rw [← hNcast]
+    exact stationaryRowLogOrder_scale_budget Nnat hN
+  exact tsum_stationaryRowRemainderMass_le_one_div
+    h N (stationaryRowLogOrder Nnat) a b hh hNpos hR hscale hab
 
 end ThreeTen
 end DirichletDivisor
