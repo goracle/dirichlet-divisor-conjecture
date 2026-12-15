@@ -480,6 +480,7 @@ theorem stationaryRowRemainderCoefficient_nonneg (R : ℕ) :
     0 ≤ stationaryRowRemainderCoefficient R := by
   have hC : 0 ≤ stationaryRowOrder16Constant :=
     stationaryRowOrder16Constant_spec.1
+  have hH : 0 ≤ hadNorm 8 0 := hadNorm_nonneg 8 0
   have hI : 0 ≤ ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by
     exact integral_nonneg (fun v => by positivity)
   unfold stationaryRowRemainderCoefficient
@@ -489,6 +490,7 @@ theorem stationaryRowRemainderBudgetConstant_nonneg :
     0 ≤ stationaryRowRemainderBudgetConstant := by
   have hC : 0 ≤ stationaryRowOrder16Constant :=
     stationaryRowOrder16Constant_spec.1
+  have hH : 0 ≤ hadNorm 8 0 := hadNorm_nonneg 8 0
   have hI : 0 ≤ ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by
     exact integral_nonneg (fun v => by positivity)
   have hZ : 0 ≤ rowZetaFive := rowZetaFive_nonneg
