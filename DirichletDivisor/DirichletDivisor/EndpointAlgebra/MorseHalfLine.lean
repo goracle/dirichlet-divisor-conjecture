@@ -238,5 +238,185 @@ theorem morseLogPhysicalDeriv_phaseMinus (x0 σ lam : ℝ)
   rw [sub_eq_add_neg, D.map_add, D.map_neg, hkT, hcu]
   ring
 
+
+
+/-! ### Nonresonant phase reciprocals and the paired Q-polynomial -/
+
+/-- The inverse Morse coordinate differs from its saddle value on either
+punctured half-line. This is the pointwise geometric reason that the
+stationary phase derivative has no zero on a fixed logarithmic chart. -/
+lemma X_ne_center_of_ne_zero (x0 v : ℝ) (hx0 : 0 < x0) (hv : v ≠ 0) :
+    X x0 v ≠ x0 := by
+  intro hX
+  have hcoord := vmap_X x0 v hx0
+  have hcenter : vmap x0 x0 = 0 := by
+    simp [vmap]
+  rw [hX, hcenter] at hcoord
+  exact hv hcoord.symm
+
+/-- The real argument of a logarithmic half-line chart never vanishes. -/
+lemma morseLogArgument_ne_zero (σ : ℝ) (hσ : σ ≠ 0) :
+    ∀ t : ℝ, σ * Real.exp t ≠ 0 := by
+  intro t
+  exact mul_ne_zero hσ (Real.exp_ne_zero t)
+
+/-- The stationary row profile minus the fixed frequency is nowhere zero
+on a fixed logarithmic half-line, provided the row parameters are positive. -/
+lemma morseLogRowX_sub_rowK_ne_zero (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) :
+    ∀ t : ℝ,
+      ((morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam :
+        smoothRing) : ℝ → ℂ) t ≠ 0 := by
+  intro t
+  let T : ℝ := X x0 (σ * Real.exp t)
+  have harg : σ * Real.exp t ≠ 0 :=
+    morseLogArgument_ne_zero σ hσ t
+  have hTpos : 0 < T := by
+    exact X_pos x0 (σ * Real.exp t) hx0
+  have hTne : T ≠ x0 := by
+    exact X_ne_center_of_ne_zero x0 (σ * Real.exp t) hx0 harg
+  have hsq : x0 ^ 2 ≠ T ^ 2 := by
+    intro h
+    have h' : x0 = T := by nlinarith [hx0, hTpos, h]
+    exact hTne h'.symm
+  have hnum : lam * x0 ^ 2 - lam * T ^ 2 ≠ 0 := by
+    rw [show lam * x0 ^ 2 - lam * T ^ 2 =
+      lam * (x0 ^ 2 - T ^ 2) by ring]
+    exact mul_ne_zero hlam.ne' (sub_ne_zero.mpr hsq)
+  have hval :
+      lam * x0 * T⁻¹ ^ 2 - lam / x0 =
+        (lam * x0 ^ 2 - lam * T ^ 2) / (x0 * T ^ 2) := by
+    field_simp [hx0.ne', hTpos.ne']
+    <;> ring
+  have hEval :
+      ((morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam :
+        smoothRing) : ℝ → ℂ) t =
+        ((lam * x0 * T⁻¹ ^ 2 - lam / x0 : ℝ) : ℂ) := by
+    simp [morseLogRowX, morseLogRowK, morseLogCoordinate,
+      invFn_coe, constFn_coe, T]
+  rw [hEval]
+  apply Complex.ofReal_ne_zero.mpr
+  rw [hval]
+  exact div_ne_zero hnum
+    (mul_ne_zero hx0.ne' (pow_ne_zero 2 hTpos.ne'))
+
+/-- The nonstationary phase derivative is nowhere zero on a fixed
+logarithmic half-line. -/
+lemma morseLogRowX_add_rowK_ne_zero (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) :
+    ∀ t : ℝ,
+      ((morseLogRowX x0 σ lam hx0 + morseLogRowK x0 lam :
+        smoothRing) : ℝ → ℂ) t ≠ 0 := by
+  intro t
+  let T : ℝ := X x0 (σ * Real.exp t)
+  have hTpos : 0 < T := X_pos x0 (σ * Real.exp t) hx0
+  have hEval :
+      ((morseLogRowX x0 σ lam hx0 + morseLogRowK x0 lam :
+        smoothRing) : ℝ → ℂ) t =
+        ((lam * x0 * T⁻¹ ^ 2 + lam / x0 : ℝ) : ℂ) := by
+    simp [morseLogRowX, morseLogRowK, morseLogCoordinate,
+      invFn_coe, constFn_coe, T]
+  have hpos : 0 < lam * x0 * T⁻¹ ^ 2 + lam / x0 := by
+    positivity
+  rw [hEval]
+  exact Complex.ofReal_ne_zero.mpr hpos.ne'
+
+/-- Smooth reciprocal of the stationary phase derivative x(T)-k,
+on one fixed nonresonant half-line. -/
+noncomputable def morseLogPhasePlusInv (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) : smoothRing :=
+  invFn (morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam)
+    (morseLogRowX_sub_rowK_ne_zero x0 σ lam hx0 hσ hlam)
+
+/-- Smooth reciprocal of the nonstationary phase derivative x(T)+k,
+on one fixed logarithmic half-line. -/
+noncomputable def morseLogPhaseMinusInv (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) : smoothRing :=
+  invFn (morseLogRowX x0 σ lam hx0 + morseLogRowK x0 lam)
+    (morseLogRowX_add_rowK_ne_zero x0 σ lam hx0 hσ hlam)
+
+/-- Subtracting the fixed frequency does not change the physical derivative
+of the common row profile. -/
+lemma morseLogPhysicalDeriv_rowX_sub_rowK (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) :
+    morseLogPhysicalDeriv x0 σ hx0 hσ
+        (morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam) =
+      morseLogPhysicalDeriv x0 σ hx0 hσ (morseLogRowX x0 σ lam) := by
+  change morseLogPhysicalDeriv x0 σ hx0 hσ
+      (morseLogRowX x0 σ lam - constFn ((lam / x0 : ℝ) : ℂ)) = _
+  rw [sub_eq_add_neg,
+    (morseLogPhysicalDeriv x0 σ hx0 hσ).map_add,
+    (morseLogPhysicalDeriv x0 σ hx0 hσ).map_neg,
+    morseLogPhysicalDeriv_constFn x0 σ hx0 hσ,
+    neg_zero, add_zero]
+
+/-- Adding the fixed frequency likewise leaves the physical derivative
+of the common row profile unchanged. -/
+lemma morseLogPhysicalDeriv_rowX_add_rowK (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) :
+    morseLogPhysicalDeriv x0 σ hx0 hσ
+        (morseLogRowX x0 σ lam hx0 + morseLogRowK x0 lam) =
+      morseLogPhysicalDeriv x0 σ hx0 hσ (morseLogRowX x0 σ lam) := by
+  change morseLogPhysicalDeriv x0 σ hx0 hσ
+      (morseLogRowX x0 σ lam hx0 + constFn ((lam / x0 : ℝ) : ℂ)) = _
+  rw [(morseLogPhysicalDeriv x0 σ hx0 hσ).map_add,
+    morseLogPhysicalDeriv_constFn x0 σ hx0 hσ, add_zero]
+
+/-- The two smooth reciprocals satisfy the same Lemma-A reciprocal law,
+because the derivatives of x(T)-k and x(T)+k are both x'(T). -/
+lemma morseLogPhysicalDeriv_phasePlusInv_hdu (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) :
+    morseLogPhysicalDeriv x0 σ hx0 hσ
+        (morseLogPhasePlusInv x0 σ lam hx0 hσ hlam) =
+      -(morseLogPhysicalDeriv x0 σ hx0 hσ
+          (morseLogRowX x0 σ lam hx0)) *
+        (morseLogPhasePlusInv x0 σ lam hx0 hσ hlam) ^ 2 := by
+  have hraw :=
+    (morseLogPhysicalDeriv x0 σ hx0 hσ).map_inv_of_mul_eq_one
+      (invFn_mul (morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam)
+        (morseLogRowX_sub_rowK_ne_zero x0 σ lam hx0 hσ hlam))
+  rw [morseLogPhysicalDeriv_rowX_sub_rowK x0 σ lam hx0 hσ] at hraw
+  exact hraw
+
+/-- The matching reciprocal law for the nonstationary phase. -/
+lemma morseLogPhysicalDeriv_phaseMinusInv_hdu (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) :
+    morseLogPhysicalDeriv x0 σ hx0 hσ
+        (morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam) =
+      -(morseLogPhysicalDeriv x0 σ hx0 hσ
+          (morseLogRowX x0 σ lam hx0)) *
+        (morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam) ^ 2 := by
+  have hraw :=
+    (morseLogPhysicalDeriv x0 σ hx0 hσ).map_inv_of_mul_eq_one
+      (invFn_mul (morseLogRowX x0 σ lam hx0 + morseLogRowK x0 lam)
+        (morseLogRowX_add_rowK_ne_zero x0 σ lam hx0 hσ hlam))
+  rw [morseLogPhysicalDeriv_rowX_add_rowK x0 σ lam hx0 hσ] at hraw
+  exact hraw
+
+/-- **The actual paired all-order Lemma-A coefficient identity on a physical
+Morse half-line.** For either sign of the Morse coordinate, the two original
+row phases use reciprocal derivatives with the same underlying derivative
+profile. Thus they share one Cf coefficient family at every finite order.
+The amplitude and the constant factor v are arbitrary smooth-ring data,
+so this is the full algebraic interface needed by the row-specific evaluator. -/
+theorem morseLog_Q_add_eq_sum (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam)
+    (A v : smoothRing) (j : ℕ) :
+    Q (morseLogPhysicalDeriv x0 σ hx0 hσ) A v
+        (morseLogPhasePlusInv x0 σ lam hx0 hσ hlam) j +
+      Q (morseLogPhysicalDeriv x0 σ hx0 hσ) A v
+        (morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam) j =
+      ∑ m ∈ Finset.range (2 * j + 2),
+        Cf (morseLogPhysicalDeriv x0 σ hx0 hσ)
+          A (morseLogRowX x0 σ lam hx0) v j m *
+          ((morseLogPhasePlusInv x0 σ lam hx0 hσ hlam) ^ m +
+            (morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam) ^ m) := by
+  exact Q_add_eq_sum (morseLogPhysicalDeriv x0 σ hx0 hσ)
+    A (morseLogRowX x0 σ lam hx0) v
+    (morseLogPhasePlusInv x0 σ lam hx0 hσ hlam)
+    (morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam)
+    (morseLogPhysicalDeriv_phasePlusInv_hdu x0 σ lam hx0 hσ hlam)
+    (morseLogPhysicalDeriv_phaseMinusInv_hdu x0 σ lam hx0 hσ hlam) j
+
 end EndpointAlgebra
 end DirichletDivisor
