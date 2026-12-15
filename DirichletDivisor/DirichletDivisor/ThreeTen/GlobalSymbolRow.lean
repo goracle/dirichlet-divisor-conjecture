@@ -478,6 +478,27 @@ theorem finite_chirp_endpoint_boundary_sum_split
             intro j hj
             ring
       _ = _ := by rw [Finset.sum_neg_distrib]
+  have hdistrib :
+      (∑ j ∈ Finset.range (K + 1),
+        stepFactor lam ^ (j + 1) *
+          (qF (chainF G j) b * chirp lam b -
+            qF (chainF G j) a * chirp lam a)) =
+        (∑ j ∈ Finset.range (K + 1),
+          stepFactor lam ^ (j + 1) *
+            (qF (chainF G j) b * chirp lam b)) -
+        (∑ j ∈ Finset.range (K + 1),
+          stepFactor lam ^ (j + 1) *
+            (qF (chainF G j) a * chirp lam a)) := by
+    calc
+      _ = ∑ j ∈ Finset.range (K + 1),
+            (stepFactor lam ^ (j + 1) *
+                (qF (chainF G j) b * chirp lam b) -
+              stepFactor lam ^ (j + 1) *
+                (qF (chainF G j) a * chirp lam a)) := by
+          apply Finset.sum_congr rfl
+          intro j hj
+          ring
+      _ = _ := by rw [Finset.sum_sub_distrib]
   have hsplit :
       -(∑ j ∈ Finset.range (K + 1),
         stepFactor lam ^ (j + 1) *
@@ -489,8 +510,7 @@ theorem finite_chirp_endpoint_boundary_sum_split
         (∑ j ∈ Finset.range (K + 1),
           -(stepFactor lam ^ (j + 1)) * qF (chainF G j) a) *
             chirp lam a := by
-    rw [Finset.sum_sub_distrib]
-    rw [hBmul, hAmul]
+    rw [hdistrib, neg_sub, ← hBmul, hAmul]
     ring
   rw [hsplit,
     finite_chirp_endpoint_sum_split hG lam b K hb,
