@@ -1,6 +1,6 @@
 # Roadmap: deterministic N^(3/10+o(1)) divisor-sum algorithm
 
-**Source review: 2026-12-15.** The latest user-confirmed whole-tree green build includes the actual pulled-back `ampR`, the `1/(2πi)` normalization, and the logarithmic Jacobian transport through `bc6a89b`. The subsequent source additions `38cdd77`, `827e278`, and `5b871c8` specialize the half-line construction to the actual Poisson row `(n,k)`: they define its saddle and λ scale, identify both phases with `Fphase` and `FmR`, and identify the transported amplitude density with the Morse coordinate times the stationary-row symbol tower. This row-specialization layer awaits the next whole-tree build. No new axioms or sorry placeholders were added. This is a dependency map, not a commit diary.
+**Source review: 2026-12-15.** The latest user-confirmed whole-tree green build now includes the actual `(n,k)` row specialization through `5b871c8`: the saddle and λ scales, both phase identifications with `Fphase` and `FmR`, the exact logarithmic density identity, and the row-specific all-order paired `Q_j` theorem. The latest source addition `fc9cfaa` then writes the finite-chirp endpoint term `-s^(j+1)q_j` as an ordinary endpoint part plus the explicit double-factorial central correction `R_j`; that new decomposition awaits whole-tree validation. No new axioms or sorry placeholders were added. This is a dependency map, not a commit diary.
 
 ## Target and balance
 
@@ -111,20 +111,23 @@ two transformed phases have the same derivative. The chart module and the common
 through `a85e988`; the nonvanishing profiles, smooth reciprocals, and arbitrary-amplitude
 paired `Q_j` identity are user-build-validated through `42e0218`.
 
-The actual `ampR` pullback, normalization, and logarithmic Jacobian transport are
-user-build-validated through `bc6a89b`. The source additions `38cdd77`, `827e278`, and
-`5b871c8` now specialize this to the true row parameters
-`x₀=√(nN/k)`, `λ=√(nNk)`: the factor identities `λx₀=nN`, `λ/x₀=k` identify the two
-phases with `Fphase` and `FmR`, while
-`stationaryRow_morseLog_density_eq_coordinate_mul_tower` identifies the transformed
-amplitude density with `v·x₀² symGV(α,R,v)`. The row-specific paired `Q_j` theorem is
-also stated. This source layer awaits validation. The remaining endpoint interface is
-to identify these transported `Q_j` terms directly with the finite-chirp `qF`/`chainF`
-ledger, and to recombine the two nonresonant half-lines with the incomplete-Fresnel
-package at resonance. Higher-order closed-form lattice evaluations and resonance
-branches, and the connection of the central-correction/Fresnel transition package to
-the finite block evaluator, also remain open. The transition match is numerically checked
-in the research note, not yet an end-to-end Lean evaluator theorem.
+The actual `ampR` pullback, normalization, logarithmic Jacobian transport, and row-specific
+`(n,k)` specialization are now user-build-validated through `5b871c8`. In particular,
+`x₀=√(nN/k)`, `λ=√(nNk)`, `λx₀=nN`, and `λ/x₀=k`; the two phases are exactly `Fphase`
+and `FmR`, the transported density is `v·x₀² symGV(α,R,v)`, and the paired all-order
+`Q_j` identity is specialized to the true row.
+
+The source addition `fc9cfaa` states the missing finite-chirp endpoint split
+`-s^(j+1)q_j = B_j + R_j` for every finite order. Its `R_j` is the existing
+double-factorial `centralCorrection` evaluated at the endpoint, and the theorem explicitly
+keeps the split off resonance. This is the exact algebraic decomposition from
+`3-10_chirp_endpoint_accounting.md` §3; it still needs the user's whole-tree build. The
+next proof obligation is to identify `B_j` with the transported physical Lemma-A `Q_j`
+by induction through the Morse/logarithmic chain rule. Only after that should the two
+nonresonant half-lines be recombined with the incomplete-Fresnel package at resonance.
+Higher-order closed-form lattice evaluations and resonance branches, and the connection
+of the central-correction/Fresnel transition package to the finite block evaluator,
+remain open.
 
 ## Immediate proof obligations
 
@@ -133,15 +136,14 @@ in the research note, not yet an end-to-end Lean evaluator theorem.
 2. **Complete the all-order endpoint package.** The two-endpoint q-ledger aggregation,
    derivative-explicit `stationaryRowEndpointLedger`, half-line central correction,
    concrete Morse transport, common-profile phase derivatives, arbitrary-amplitude
-   paired `Q_j` formula, and actual `ampR` logarithmic transport are green through
-   `bc6a89b`. The source additions `38cdd77`, `827e278`, and `5b871c8` specialize this
-   package to `(n,k)`, prove the exact saddle/frequency factorization, identify the two
-   Poisson-row phases, and identify the transported density with `v` times the actual
-   stationary-row symbol tower. This awaits whole-tree validation. Next identify the
-   transported `Q_j` terms directly with the existing finite-chirp `qF`/`chainF` ledger;
-   then recombine the two nonresonant half-lines with the incomplete-Fresnel package at
-   resonance. Finally compose with the full-range paired-lattice evaluator and exact band
-   subtraction.
+   paired `Q_j` formula, actual `ampR` logarithmic transport, and the exact `(n,k)` row
+   specialization are user-build-validated through `5b871c8`. The source addition
+   `fc9cfaa` now decomposes every nonresonant finite-chirp q-endpoint into an ordinary
+   term `B_j` plus its explicit central correction `R_j`; this awaits validation. After
+   that build, identify `B_j` with the transported physical `Q_j` by induction through
+   the Morse/logarithmic chain rule. Then recombine the two nonresonant half-lines with
+   the incomplete-Fresnel package at resonance, and compose with the full-range
+   paired-lattice evaluator and exact band subtraction.
 
 3. **Finish the lower-endpoint package.** Recombine q₀,…,q₇ and the incomplete-Fresnel tail
    at t=1 to the original damped integral before applying the lower-tail sinc bound. This
@@ -164,12 +166,15 @@ in the research note, not yet an end-to-end Lean evaluator theorem.
 
 ## Progress estimate
 
-**Approximately 54% complete toward the actual N^(3/10+o(1)) algorithm.** The validated base
+**Approximately 55% complete toward the actual N^(3/10+o(1)) algorithm.** The validated base
 covers arithmetic/smoothing, the finite K-step chirp expansion, the uniform order-16 symbol,
-exact row-to-Morse coordinates, and the full-lattice K=8 remainder with its concrete
-logarithmic smoothing order. The validated Lean endpoint work now includes arbitrary-level
-splitting, finite-K summation of all q_j terms, and aggregation at both true endpoints.
-This advances the endpoint formalization subtask but not the larger evaluator architecture:
-the Morse-to-Lemma-A instantiation, Fresnel endpoint evaluation, S-side construction, lens
-transfer, and evaluator cost/accuracy remain major dependencies. The generic double-factorial recurrence, actual stationary-row half-line central-correction specialization, phase reciprocals, paired `Q_j` addition, and `ampR` logarithmic transport are build-validated through `bc6a89b`. The actual `(n,k)` saddle/phase/density identification and row-specific paired `Q_j` specialization in `38cdd77`–`5b871c8` are source-added and await validation.
+exact row-to-Morse coordinates, the full-lattice K=8 remainder with its concrete
+logarithmic smoothing order, and the actual `(n,k)` saddle/phase/density identification.
+The validated Lean endpoint work includes arbitrary-level splitting, finite-K summation of
+all q_j terms, aggregation at both true endpoints, the concrete half-line transport, and
+the row-specific paired `Q_j` formula. The new all-order `B_j+R_j` decomposition in
+`fc9cfaa` is source-added and awaits validation; it does not yet identify `B_j` with the
+transported `Q_j`. Fresnel endpoint recombination, the S-side construction, lens transfer,
+and evaluator cost/accuracy remain major dependencies, so the end-to-end algorithm is
+still not proved.
 Detailed derivations and audits remain in `3-10_endpoint_pairing_all_orders.md`, `3-10_chirp_endpoint_accounting.md`, `3-10_incomplete_chirp_expansion.md`, `3-10_global_symbol_rho_coordinate.md`, `3-10_balanced_1d.md`, `3-10_wp_b1_b2_audit.md`, `3-10_wp_b3_audit.md`, `3-10_wp_b4_audit.md`, `3-10_and_4-15_correction_region_cost.md`, and `3-10_verification_and_convention.md`.
