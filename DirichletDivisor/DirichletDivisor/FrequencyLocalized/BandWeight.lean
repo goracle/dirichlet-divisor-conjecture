@@ -470,7 +470,7 @@ theorem highBandKernelTransformIntegrand_swap (ξ : ℝ) :
 /-- For each v in the active band, integrating the parameter t recovers
 the original complex kernel integrand. -/
 theorem highBandKernelTransformIntegrand_inner (ξ v : ℝ)
-    (hv0 : 2 / 3 ≤ v) (hv2 : v ≤ 2) :
+    (hv0 : 2 / 3 ≤ v) (_hv2 : v ≤ 2) :
     (∫ t in (0 : ℝ)..1, highBandKernelTransformIntegrand ξ v t) =
       ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
         Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I) := by
@@ -489,7 +489,7 @@ theorem highBandKernelTransformIntegrand_inner (ξ v : ℝ)
     apply intervalIntegral.integral_congr
     intro t _
     rw [harg]
-  have hpow : v ^ (-2 : ℝ) = (v ^ 2)⁻¹ := by
+  have hpow : v ^ (-2 : ℝ) = (v ^ (2 : ℕ))⁻¹ := by
     rw [Real.rpow_neg hvpos.le,
       show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   have hcoef : highThetaBand v * v ^ (-2 : ℝ) =
@@ -539,13 +539,45 @@ theorem highBandKernelTransformIntegrand_inner (ξ v : ℝ)
     _ = ((3 / v : ℝ) : ℂ) *
           (((∫ t in (0 : ℝ)..1, eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) * E) := by
             rw [hηcast]
-    _ = ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) * E := by
-            rw [← hcoef]
+    _ = ((3 / v * ∫ t in (0 : ℝ)..1,
+          eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) * E := by
             push_cast
             ring
+    _ = ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) * E := by
+            exact congrArg (fun z : ℂ => z * E)
+              (congrArg (fun x : ℝ => (x : ℂ)) hcoef).symm
     _ = ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
           Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I) := by
             rfl
+
+/-- The complex kernel integral is the iterated two-variable integral
+obtained by parameterizing the active cutoff and then applying Fubini. -/
+theorem highBandKernel_complex_eq_transform (ξ : ℝ) :
+    (∫ v in (2 / 3 : ℝ)..2,
+      ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)) =
+    ∫ t in (0 : ℝ)..1, ∫ v in (2 / 3 : ℝ)..2,
+      highBandKernelTransformIntegrand ξ v t := by
+  calc
+    (∫ v in (2 / 3 : ℝ)..2,
+        ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+          Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)) =
+        ∫ v in (2 / 3 : ℝ)..2,
+          ∫ t in (0 : ℝ)..1, highBandKernelTransformIntegrand ξ v t := by
+            apply intervalIntegral.integral_congr
+            intro v hv
+            rw [Set.uIcc_of_le (by norm_num : (2 / 3 : ℝ) ≤ 2)] at hv
+            exact (highBandKernelTransformIntegrand_inner ξ v hv.1 hv.2).symm
+    _ = ∫ t in (0 : ℝ)..1, ∫ v in (2 / 3 : ℝ)..2,
+          highBandKernelTransformIntegrand ξ v t :=
+        highBandKernelTransformIntegrand_swap ξ
+
+/-- The active real kernel is the real part of the swapped eta-parameter integral. -/
+theorem highBandKernel_eq_transform (ξ : ℝ) :
+    highBandKernel ξ =
+      (∫ t in (0 : ℝ)..1, ∫ v in (2 / 3 : ℝ)..2,
+        highBandKernelTransformIntegrand ξ v t).re := by
+  rw [highBandKernel_eq_complex_re, highBandKernel_complex_eq_transform]
 
 /-- The affine map from the eta coordinate back to the band coordinate.
 For fixed t in [0,1], u ↦ u/(3(1+t)) + 5/(3(1+t)) maps
