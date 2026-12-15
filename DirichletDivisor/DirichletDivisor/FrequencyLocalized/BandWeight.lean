@@ -981,6 +981,97 @@ theorem highBandKernel_eq_Fs_average (ξ : ℝ) :
     exact highBandKernel_fixedT_transform ξ t ht.1 ht.2
   rw [highBandKernel_eq_transform ξ, haverage]
 
+/-- Pointwise bound for the averaged Gevrey-transform integrand. The frequency
+rescaling costs exactly a factor 1/√6 in the square-root exponent. -/
+theorem highBandKernel_Fs_integrand_norm_le (ξ t : ℝ)
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    ‖((3 / 5 : ℝ) : ℂ) *
+        Complex.exp
+          (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I) *
+        Fs (-1) (1 / 5) (ξ / (3 * (1 + t)))‖ ≤
+      (3 / 5) * 2 ^ 20 *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt |ξ|)) := by
+  let ζ : ℝ := ξ / (3 * (1 + t))
+  have hden : 0 < 3 * (1 + t) := by positivity
+  have hden_le : 3 * (1 + t) ≤ 6 := by linarith
+  have hfreq : |ξ| / 6 ≤ |ζ| := by
+    dsimp [ζ]
+    rw [abs_div, abs_of_pos hden]
+    exact div_le_div_of_nonneg_left (abs_nonneg ξ) (by norm_num) hden_le
+  have hsqrt : Real.sqrt (|ξ| / 6) ≤ Real.sqrt |ζ| :=
+    (Real.sqrt_le_sqrt).2 hfreq
+  have hroot : Real.sqrt (|ξ| / 6) = Real.sqrt |ξ| / Real.sqrt 6 := by
+    exact Real.sqrt_div (abs_nonneg ξ) 6
+  have hscale : (2 / Real.sqrt 6) * Real.sqrt |ξ| =
+      2 * Real.sqrt (|ξ| / 6) := by
+    rw [hroot]
+    ring
+  have hexp :
+      Real.exp (-(2 * Real.sqrt |ζ|)) ≤
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt |ξ|)) := by
+    apply Real.exp_le_exp.mpr
+    rw [hscale]
+    nlinarith [hsqrt]
+  have hFs := Fs_norm_le_exp2 (-1) (1 / 5) ζ
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hFs' :
+      ‖Fs (-1) (1 / 5) ζ‖ ≤
+        2 ^ 20 * Real.exp (-((2 / Real.sqrt 6) * Real.sqrt |ξ|)) :=
+    hFs.trans (mul_le_mul_of_nonneg_left hexp (by positivity))
+  have hphase :
+      ‖Complex.exp
+          (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I)‖ = 1 := by
+    rw [Complex.norm_exp]
+    simp
+  have hconst : ‖((3 / 5 : ℝ) : ℂ)‖ = 3 / 5 := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by norm_num)]
+  calc
+    ‖((3 / 5 : ℝ) : ℂ) *
+        Complex.exp
+          (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I) *
+        Fs (-1) (1 / 5) ζ‖ =
+      (3 / 5) * ‖Fs (-1) (1 / 5) ζ‖ := by
+        rw [norm_mul, norm_mul, hconst, hphase]
+        ring
+    _ ≤ (3 / 5) *
+        (2 ^ 20 * Real.exp (-((2 / Real.sqrt 6) * Real.sqrt |ξ|))) :=
+      mul_le_mul_of_nonneg_left hFs' (by norm_num)
+    _ = (3 / 5) * 2 ^ 20 *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt |ξ|)) := by ring
+
+/-- Stretched-exponential decay of the active high-band Fourier kernel. -/
+theorem highBandKernel_abs_le_exp (ξ : ℝ) :
+    |highBandKernel ξ| ≤
+      (3 / 5) * 2 ^ 20 *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt |ξ|)) := by
+  let f : ℝ → ℂ := fun t =>
+    ((3 / 5 : ℝ) : ℂ) *
+      Complex.exp
+        (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I) *
+      Fs (-1) (1 / 5) (ξ / (3 * (1 + t)))
+  let C : ℝ := (3 / 5) * 2 ^ 20 *
+    Real.exp (-((2 / Real.sqrt 6) * Real.sqrt |ξ|))
+  have hpoint : ∀ t ∈ Set.uIoc (0 : ℝ) 1, ‖f t‖ ≤ C := by
+    intro t ht
+    rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht
+    have h := highBandKernel_Fs_integrand_norm_le ξ t ht.1 ht.2
+    simpa [f, C] using h
+  have hnorm :
+      ‖∫ t in (0 : ℝ)..1, f t‖ ≤ C * |(1 : ℝ) - 0| :=
+    intervalIntegral.norm_integral_le_of_norm_le_const_ae
+      (Filter.Eventually.of_forall fun t ht => hpoint t ht)
+  rw [highBandKernel_eq_Fs_average ξ]
+  calc
+    |(∫ t in (0 : ℝ)..1,
+        ((3 / 5 : ℝ) : ℂ) *
+          Complex.exp
+            (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I) *
+          Fs (-1) (1 / 5) (ξ / (3 * (1 + t)))).re| ≤
+        ‖∫ t in (0 : ℝ)..1, f t‖ := by
+          exact Complex.abs_re_le_norm _
+    _ ≤ C := by
+          simpa [f, C] using hnorm
+
 /-- Scaling for the active high-band weight:
 bandCos (Φ(·/T) ·⁻²) m M y = T⁻¹ κ(Ty). -/
 theorem bandCos_highBandWeight (T : ℝ) (hT : 0 < T) (m M : ℕ)
