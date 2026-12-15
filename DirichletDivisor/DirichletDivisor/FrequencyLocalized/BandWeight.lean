@@ -638,7 +638,11 @@ theorem highBandKernel_etaFourier_eq_Fs (ζ : ℝ) :
   intro u hu
   rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hu
   by_cases hlt : |u| < 1
-  · rw [hk_of_lt (-1) (1 / 5) 0 u hlt, iteratedDeriv_zero]
+  · change ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+        Complex.exp (((2 * Real.pi * ζ * u : ℝ) : ℂ) * Complex.I) =
+      ((3 / 5 : ℝ) : ℂ) *
+        (hk (-1) (1 / 5) 0 u * Ek (2 * Real.pi * ζ) u)
+    rw [hk_of_lt (-1) (1 / 5) 0 u hlt, iteratedDeriv_zero]
     unfold fc Ek
     have hweight := highBandKernel_affine_weight u hu.1
     have harg : 1 + (1 / 5 : ℝ) * u = 1 + u / 5 := by ring
@@ -651,7 +655,11 @@ theorem highBandKernel_etaFourier_eq_Fs (ζ : ℝ) :
     rw [hreal]
     push_cast
     ring
-  · have hη : eta u = 0 := eta_eq_zero u (not_lt.mp hlt)
+  · change ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+        Complex.exp (((2 * Real.pi * ζ * u : ℝ) : ℂ) * Complex.I) =
+      ((3 / 5 : ℝ) : ℂ) *
+        (hk (-1) (1 / 5) 0 u * Ek (2 * Real.pi * ζ) u)
+    have hη : eta u = 0 := eta_eq_zero u (not_lt.mp hlt)
     rw [hk_of_not_lt (-1) (1 / 5) 0 u hlt, hη]
     simp
 
