@@ -1,6 +1,6 @@
 # Roadmap: deterministic N^(3/10+o(1)) divisor-sum algorithm
 
-**Status: 2026-12-14.** This roadmap records proof dependencies, not a changelog. Detailed derivations and audits remain in the linked notes.
+**Status: 2026-12-14 (repo HEAD 1c1b225).** This roadmap records proof dependencies, not a changelog. Source check at this HEAD: no `sorry` or `axiom` anywhere in the Lean tree; `GlobalSymbolRow` and `GlobalSymbolRowSum` are both imported in `DirichletDivisor.lean`; every declaration named in the row-ledger section below exists in source. Detailed derivations and audits remain in the linked notes.
 
 ## Target and chosen balance
 

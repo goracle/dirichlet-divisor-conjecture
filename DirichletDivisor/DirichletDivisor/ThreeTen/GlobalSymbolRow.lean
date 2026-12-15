@@ -529,11 +529,11 @@ theorem stationaryRow_remainder_le_rowKernel
   have hcore := stationary_row_weight_identity_pos N n k hN hn hk
   have hscale :
       (nr ^ 2)⁻¹ *
-          (1 / (4 * Real.pi * |lam|)) ^ 8 *
-          (hadNorm 8 0 *
-            (x0 ^ 2 *
-              (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
-                ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12)))
+          ((1 / (4 * Real.pi * |lam|)) ^ 8 *
+            (hadNorm 8 0 *
+              (x0 ^ 2 *
+                (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+                  ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12))))
         = rowKernel (stationaryRowRemainderCoefficient R) N (n - 1, k - 1) := by
     calc
       _ = ((1 / (4 * Real.pi)) ^ 8 * hadNorm 8 0 *
