@@ -187,8 +187,10 @@ theorem highThetaBand_partition (t H : ℝ) (hH : 0 < H) (J : ℕ)
     unfold highThetaBand
     have hdenom : (t / (H * 2 ^ (j + 1))) / 2 =
         t / (H * 2 ^ (j + 2)) := by
+      rw [div_div]
+      congr 1
       rw [pow_succ]
-      field_simp
+      ring
     rw [hdenom]
   have hsum := Finset.sum_range_sub
     (fun j : ℕ => highThetaCut (t / (H * 2 ^ (j + 1)))) J
@@ -214,7 +216,10 @@ theorem highThetaBand_partition (t H : ℝ) (hH : 0 < H) (J : ℕ)
           highThetaCut (t / (H * 2 ^ (0 + 1))) := hsum
     _ = 1 - highThetaCut (t / (2 * H)) := by
       rw [hJone]
-      congr 1 <;> ring
+      have hbase : H * (2 : ℝ) ^ (0 + 1) = 2 * H := by
+        simp only [Nat.zero_add, pow_one]
+        ring
+      rw [hbase]
 
 end ThreeTen
 end DirichletDivisor
