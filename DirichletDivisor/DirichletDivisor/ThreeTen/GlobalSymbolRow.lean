@@ -588,7 +588,8 @@ theorem stationaryRowLogOrder_pow16_le (N : ℕ) (hN : 2 ^ 128 ≤ N) :
   have hr8 : r ^ 8 ≤ 2 ^ r := nat_pow_eight_le_two_pow r hr64
   have hr2 : 2 * r ≤ Nat.log 2 N := by
     dsimp [r, stationaryRowLogOrder]
-    exact Nat.mul_div_le_self (Nat.log 2 N) 2
+    simpa [Nat.mul_comm] using
+      (Nat.div_mul_le_self (Nat.log 2 N) 2)
   have hpow : 2 ^ (2 * r) ≤ N := by
     calc
       2 ^ (2 * r) ≤ 2 ^ (Nat.log 2 N) :=
