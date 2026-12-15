@@ -612,6 +612,32 @@ noncomputable def morseLogPhaseMinusLogInv (x0 σ lam : ℝ)
   morseLogPhaseMinusInv x0 σ lam hx0 hσ hlam *
     morseLogJacobianInv x0 σ hx0 hσ
 
+/-- Reciprocal of the stationary phase derivative in the Morse coordinate
+`v`, obtained from the logarithmic reciprocal by multiplying by `v`. -/
+noncomputable def morseLogPhasePlusVInv (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) : smoothRing :=
+  morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam * expCoordinate σ
+
+/-- The stationary-phase reciprocal in the `v` coordinate is exactly
+`-1/(2 λ v)`. -/
+theorem morseLogPhasePlusVInv_eq_expCoordinateInv (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) :
+    morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam =
+      constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ := by
+  rw [morseLogPhasePlusVInv,
+    morseLogPhasePlusLogInv_eq_quadratic x0 σ lam hx0 hσ hlam]
+  have hmul : expCoordinateInv σ hσ * expCoordinate σ = 1 :=
+    invFn_mul (expCoordinate σ) (expCoordinate_ne_zero hσ)
+  calc
+    constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ ^ 2 *
+        expCoordinate σ =
+      constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ := by
+        congr 1
+        calc
+          expCoordinateInv σ hσ ^ 2 * expCoordinate σ =
+              expCoordinateInv σ hσ *
+                (expCoordinateInv σ hσ * expCoordinate σ) := by ring
+          _ = expCoordinateInv σ hσ := by rw [hmul]; simp
 /-- The logarithmic reciprocal of the stationary phase is the inverse
 of its explicit quadratic derivative `-2 λ v²`. -/
 theorem morseLogPhasePlusLogInv_eq_quadratic (x0 σ lam : ℝ)
