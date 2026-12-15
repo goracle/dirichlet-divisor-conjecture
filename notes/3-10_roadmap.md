@@ -1,6 +1,8 @@
 # Roadmap: deterministic N^(3/10+o(1)) divisor-sum algorithm
 
-**Source review: 2026-12-15.** The latest user-confirmed whole-tree green build now includes the actual `(n,k)` row specialization through `5b871c8`: the saddle and λ scales, both phase identifications with `Fphase` and `FmR`, the exact logarithmic density identity, and the row-specific all-order paired `Q_j` theorem. The latest source addition `fc9cfaa` then writes the finite-chirp endpoint term `-s^(j+1)q_j` as an ordinary endpoint part plus the explicit double-factorial central correction `R_j`; that new decomposition awaits whole-tree validation. No new axioms or sorry placeholders were added. This is a dependency map, not a commit diary.
+**Source review: 2026-12-15.** The latest user-confirmed whole-tree green build now includes the actual `(n,k)` row specialization through `5b871c8`: the saddle and λ scales, both phase identifications with `Fphase` and `FmR`, the exact logarithmic density identity, and the row-specific all-order paired `Q_j` theorem. The latest source addition `fc9cfaa` then writes the finite-chirp endpoint term `-s^(j+1)q_j` as an ordinary endpoint part plus the explicit double-factorial central correction `R_j` (`stationaryRow_endpoint_qF_eq_main_add_central` in `GlobalSymbolRow.lean`); that new decomposition awaits whole-tree validation. No new axioms or sorry placeholders were added. This is a dependency map, not a commit diary.
+
+**2026-12-15 source/notes audit (read-only, no build).** A read-through of the 483 Lean files and the `notes/3-10_*` status lines found no `sorry` and no `axiom`; `Cited.lean` carries its Voronoï/Bessel inputs as hypotheses of a structure, not axioms. The `fc9cfaa` declaration is present in source as described. The build-validation claims below are carried over from the previous roadmap and were not re-checked: this review had no Lean toolchain and only a shallow, single-commit view of the history. The progress estimate was re-weighted (55% → about 45%); see "Progress estimate" for why. The re-weighting reflects open *mathematics* in the lens and correction transfers that the old figure did not charge, not lost work.
 
 ## Target and balance
 
@@ -10,7 +12,7 @@ L = N^(3/10), Y = N^(11/30), Q = N^(4/15), and smoothing order r of logarithmic 
 
 `Arch.lean` proves the final exponent implication once supplied with a concrete evaluator, accuracy and cost bounds, and common-scale/error data.
 
-**The end-to-end 3/10 algorithm is not proved.** The strongest validated work is the arithmetic/smoothing core plus the global stationary-symbol calculus and exact row-to-Morse transformation. The open work is now concentrated in endpoint assembly, tying the analytic row identities to the counted S-side evaluator, and completing the lens transfer and executable cost/accuracy proofs.
+**The end-to-end 3/10 algorithm is not proved.** The strongest validated work is the arithmetic/smoothing core plus the global stationary-symbol calculus and exact row-to-Morse transformation. The open work is now concentrated in endpoint assembly, tying the analytic row identities to the counted S-side evaluator, and completing the lens transfer and executable cost/accuracy proofs. Some of that open work (the lens and correction transfers, below) is not yet a known argument on paper, not merely unformalized.
 
 ## User-build-validated core (through f0bff8a)
 
@@ -129,6 +131,35 @@ Higher-order closed-form lattice evaluations and resonance branches, and the con
 of the central-correction/Fresnel transition package to the finite block evaluator,
 remain open.
 
+## Open mathematics versus open formalization
+
+The items below are not all the same kind of debt. This split is the main reason the
+progress figure is lower than the Lean-validated analytic core alone would suggest.
+
+**Analytically understood; remaining work is writing the certified bounds and formalizing.**
+Endpoint assembly (identify `B_j` with `Q_j`, recombine at resonance, lower endpoint), the
+certified `a=Y` endpoint error ledger (at most N^(1/15) terms, cheap), and the S-side call sets
+and assembly identity.
+
+**Not yet an argument on paper** (per the notes' own status lines):
+
+- **Partial-Riesz ↔ low-forest transfer.** `3-10_analytic_pipeline_checks.md` §5 and
+  `3-10_low_forest_real_recursion.md` call this structural, not numerical. The exact
+  partition is verified on the real recursion, but the correction-specific partition
+  identity is still open.
+- **Lens identity `hMid`.** `3-10_lens_partition.md` records that the naive pruned-forest
+  reading (R1) fails, and that the replacement R1′ (all cut nodes are leaves) has an exact
+  integer counterexample at N = 10^30. The R2 cut-cell identity is unproved.
+- **Lens product cap.** `3-10_lens_cap_attack.md` is superseded by
+  `3-10_lens_direct_poisson.md`: the cap is false, because the lens dual support reaches
+  hm = N/L² = N^(5/14). Any cost estimate that assumed the cap must be re-priced against that
+  support.
+- **High-side correction lemma.** `3-10_correction_band_attack.md` §6: evaluating all Farey
+  subtrees with smaller product m > P = N^(4/15) in N^(3/10+o(1)) is open. The notes list the
+  high side as "unknown", and the correction total as 3/10 only if it fits.
+- **Quartic dual table.** The 83/330 dual cost is conditional on R2.
+- **Global bit/precision ledger** (box-spline moments, thresholds, factorization): open.
+
 ## Immediate proof obligations
 
 1. ~~Instantiate the row-remainder scale.~~ **Done** (half-log order, threshold, full-lattice 1/N remainder).
@@ -149,15 +180,21 @@ remain open.
    at t=1 to the original damped integral before applying the lower-tail sinc bound. This
    identity and its certified evaluator/cost are not yet an end-to-end Lean result.
 
-4. **Connect the row expansion to the concrete S-side evaluator.** `SSidePlan.lean` has
-   abstract counted plans (bulk (n,b,j), endpoint (n,k), elementary n), but the actual
-   calls, cardinalities, and identity assembling their outputs into c_S are missing.
-   Do not confuse the untruncated k-domain of Poisson rows with the finite block-call set.
+4. **Connect the row expansion to the concrete S-side evaluator.** `SSidePlan.lean` (82 lines)
+   has abstract counted plans (bulk (n,b,j), endpoint (n,k), elementary n), but the actual
+   calls, cardinalities, and identity assembling their outputs into c_S are missing. Its own
+   header says the concrete call sets for the cone geometry, their cardinality bounds, and
+   `assembles` are the content of WP-B3…B6. Do not confuse the untruncated k-domain of
+   Poisson rows with the finite block-call set.
 
 5. **Complete lens transfer and evaluator primitives.** Prove I1–I3: low-forest/root survival
    and cut-subtree decomposition; cut-to-balanced-dual accuracy including boundary terms;
-   and exact identification of the unbalanced dual set with the S-side frequency set. Then
-   prove FastBlocks moment evaluation, low-forest exponent/polylog node cost, and per-value
+   and exact identification of the unbalanced dual set with the S-side frequency set. The
+   mathematical content here is the open list above (R2, the high-side lemma, the
+   correction-specific partition identity), so this item needs a paper argument before it
+   needs Lean. `LensRuns.lean` makes I1 concrete from actual Sladkey runs, and its remaining
+   input is the survival certificate `run_eq_nodeWeightSum` at every emitted root. Then prove
+   FastBlocks moment evaluation, low-forest exponent/polylog node cost, and per-value
    correction accuracy.
 
 6. **Close the common scale and final ledger.** Tie L,Y,Q, dual length, r, and every cutoff
@@ -166,15 +203,37 @@ remain open.
 
 ## Progress estimate
 
-**Approximately 55% complete toward the actual N^(3/10+o(1)) algorithm.** The validated base
-covers arithmetic/smoothing, the finite K-step chirp expansion, the uniform order-16 symbol,
-exact row-to-Morse coordinates, the full-lattice K=8 remainder with its concrete
-logarithmic smoothing order, and the actual `(n,k)` saddle/phase/density identification.
-The validated Lean endpoint work includes arbitrary-level splitting, finite-K summation of
-all q_j terms, aggregation at both true endpoints, the concrete half-line transport, and
-the row-specific paired `Q_j` formula. The new all-order `B_j+R_j` decomposition in
-`fc9cfaa` is source-added and awaits validation; it does not yet identify `B_j` with the
-transported `Q_j`. Fresnel endpoint recombination, the S-side construction, lens transfer,
-and evaluator cost/accuracy remain major dependencies, so the end-to-end algorithm is
-still not proved.
-Detailed derivations and audits remain in `3-10_endpoint_pairing_all_orders.md`, `3-10_chirp_endpoint_accounting.md`, `3-10_incomplete_chirp_expansion.md`, `3-10_global_symbol_rho_coordinate.md`, `3-10_balanced_1d.md`, `3-10_wp_b1_b2_audit.md`, `3-10_wp_b3_audit.md`, `3-10_wp_b4_audit.md`, `3-10_and_4-15_correction_region_cost.md`, and `3-10_verification_and_convention.md`.
+**Approximately 45% complete toward the actual N^(3/10+o(1)) algorithm** (plausible range
+40–50%; revised from the previous 55%). The weights are judgment calls about remaining
+difficulty, not a measured quantity such as line counts.
+
+| work package | weight | done | contribution |
+|---|---|---|---|
+| Arithmetic and smoothing core | 10 | 90% | 9.0 |
+| Stationary-phase analytic layer (finite chirp, order-16 symbol, row geometry, full-lattice K=8 remainder, log-order scale budget) | 15 | 90% | 13.5 |
+| Endpoint assembly (`B_j`↔`Q_j`, resonance/Fresnel recombination, lower endpoint, paired-lattice evaluator, band subtraction) | 15 | 50% | 7.5 |
+| Concrete S-side evaluator (call sets, cardinalities, `assembles`, FastBlocks moments, block costs) | 15 | 25% | 3.75 |
+| Lens / low-forest transfer (I1–I3, high-side lemma, correction partition identity) | 25 | 30% | 7.5 |
+| Correction evaluator accuracy and cost | 10 | 15% | 1.5 |
+| Common scale, error ledger, concrete `ArchData` | 10 | 30% | 3.0 |
+| **Total** | 100 | | **≈ 45.75** |
+
+Why the number moved: the validated base is unchanged and still strong. It covers
+arithmetic/smoothing, the finite K-step chirp expansion, the uniform order-16 symbol, exact
+row-to-Morse coordinates, the full-lattice K=8 remainder with its concrete logarithmic
+smoothing order, the actual `(n,k)` saddle/phase/density identification, and the endpoint
+q-ledger (arbitrary-level splitting, finite-K summation, aggregation at both true endpoints,
+half-line transport, and the row-specific paired `Q_j` formula). The previous 55% counted
+that core, but it did not charge the lens/correction transfer at the weight its open
+mathematics deserves. The Sladkey low-forest development is very large (217 modules under `Sladkey/`),
+which keeps the lens package from being scored lower, but its transfer to the partial-Riesz
+setting is the single largest uncertainty. If R2 and the high-side lemma turn out to be
+provable with the existing machinery, this figure should rise quickly. If either needs a new
+idea, it should fall.
+
+The new all-order `B_j+R_j` decomposition in `fc9cfaa` is source-added and awaits validation;
+it does not yet identify `B_j` with the transported `Q_j`. Fresnel endpoint recombination, the
+S-side construction, lens transfer, and evaluator cost/accuracy remain major dependencies, so
+the end-to-end algorithm is still not proved.
+
+Detailed derivations and audits remain in `3-10_endpoint_pairing_all_orders.md`, `3-10_chirp_endpoint_accounting.md`, `3-10_incomplete_chirp_expansion.md`, `3-10_global_symbol_rho_coordinate.md`, `3-10_balanced_1d.md`, `3-10_wp_b1_b2_audit.md`, `3-10_wp_b3_audit.md`, `3-10_wp_b4_audit.md`, `3-10_and_4-15_correction_region_cost.md`, `3-10_lens_partition.md`, `3-10_lens_direct_poisson.md`, `3-10_correction_band_attack.md`, `3-10_low_forest_real_recursion.md`, and `3-10_verification_and_convention.md`.
