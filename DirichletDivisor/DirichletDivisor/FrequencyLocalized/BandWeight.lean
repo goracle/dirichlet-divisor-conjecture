@@ -395,7 +395,10 @@ theorem highBandKernel_eq_complex_re (ξ : ℝ) :
         Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I))
       (Set.Icc (2 / 3 : ℝ) 2) :=
     (Complex.continuous_ofReal.comp_continuousOn hweight).mul (by fun_prop)
-  have hint := hcont.intervalIntegrable_of_Icc (by norm_num)
+  have hint : IntervalIntegrable (fun v : ℝ =>
+      ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)) volume
+      (2 / 3 : ℝ) 2 := hcont.intervalIntegrable_of_Icc (by norm_num)
   have hcomm := Complex.reCLM.intervalIntegral_comp_comm hint
   simp only [Complex.reCLM_apply] at hcomm
   rw [← hcomm]
