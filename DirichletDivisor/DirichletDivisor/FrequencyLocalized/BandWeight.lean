@@ -166,13 +166,19 @@ theorem highThetaBand_eq_paramIntegral (v : ℝ) (hv : 0 < v) :
   rw [show (3 * v) * 0 + (3 * v - 5) = 3 * v - 5 by ring,
     show (3 * v) * 1 + (3 * v - 5) = 6 * v - 5 by ring,
     smul_eq_mul] at hcomp
+  have hcv : 3 * v ≠ 0 := by positivity
   calc
     ∫ u in (3 * v - 5)..(6 * v - 5), eta u
-        = (3 * v) * ∫ t in (0 : ℝ)..1, eta (3 * v * t + (3 * v - 5)) := hcomp
+        = (3 * v) * ∫ t in (0 : ℝ)..1, eta (3 * v * t + (3 * v - 5)) := by
+          calc
+            _ = (3 * v) * ((3 * v)⁻¹ *
+                ∫ u in (3 * v - 5)..(6 * v - 5), eta u) := by
+                  rw [mul_assoc, mul_inv_cancel₀ hcv, one_mul]
+            _ = (3 * v) * ∫ t in (0 : ℝ)..1, eta (3 * v * t + (3 * v - 5)) := by
+                  rw [← hcomp]
     _ = ∫ t in (0 : ℝ)..1, (3 * v) * eta (3 * v * t + (3 * v - 5)) := by
       rw [intervalIntegral.integral_const_mul]
     _ = ∫ t in (0 : ℝ)..1, (3 * v) * eta (3 * v * (1 + t) - 5) := by
-      congr 1
       apply intervalIntegral.integral_congr
       intro t _
       congr 2
