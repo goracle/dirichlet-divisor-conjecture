@@ -211,6 +211,145 @@ lemma hdu_invFn_sub_constFn (x : smoothRing) (c : ℂ)
   rw [smoothDeriv_sub_constFn] at hkey
   exact hkey
 
+/-! ### A globally smooth reciprocal coordinate on each punctured half-line -/
+
+/-- Rescale the ordinary derivative by a fixed smooth function. This is again
+a derivation: multiplication by the scale commutes with the Leibniz rule. -/
+noncomputable def smoothDerivScaled (w : smoothRing) : RingDeriv smoothRing where
+  toFun a := w * smoothDeriv a
+  map_add' := by
+    intro a b
+    rw [smoothDeriv.map_add]
+    ring
+  leibniz' := by
+    intro a b
+    rw [smoothDeriv.leibniz]
+    ring
+
+/-- The logarithmic parameterization of one component of the punctured real
+line: t ↦ σ exp(t), where σ is any fixed nonzero real number. -/
+def expCoordinate (σ : ℝ) : smoothRing :=
+  ⟨fun t => ((σ * Real.exp t : ℝ) : ℂ), by
+    exact Complex.ofRealCLM.contDiff.comp
+      (contDiff_const.mul Real.contDiff_exp)⟩
+
+lemma expCoordinate_ne_zero {σ : ℝ} (hσ : σ ≠ 0) :
+    ∀ t : ℝ, (expCoordinate σ : ℝ → ℂ) t ≠ 0 := by
+  intro t
+  change (σ : ℂ) * (Real.exp t : ℂ) ≠ 0
+  exact mul_ne_zero (by exact_mod_cast hσ)
+    (by exact_mod_cast (Real.exp_ne_zero t))
+
+/-- The reciprocal of the logarithmic coordinate, globally smooth in t. -/
+noncomputable def expCoordinateInv (σ : ℝ) (hσ : σ ≠ 0) : smoothRing :=
+  invFn (expCoordinate σ) (expCoordinate_ne_zero hσ)
+
+/-- The derivation d/dv expressed in the logarithmic parameter:
+D = (σ exp t)⁻¹ d/dt. -/
+noncomputable def expCoordinateDeriv (σ : ℝ) (hσ : σ ≠ 0) :
+    RingDeriv smoothRing :=
+  smoothDerivScaled (expCoordinateInv σ hσ)
+
+/-- The ordinary derivative of the logarithmic coordinate is itself. -/
+lemma smoothDeriv_expCoordinate (σ : ℝ) :
+    smoothDeriv (expCoordinate σ) = expCoordinate σ := by
+  apply Subtype.ext
+  funext t
+  show deriv (fun y : ℝ => ((σ * Real.exp y : ℝ) : ℂ)) t =
+    ((σ * Real.exp t : ℝ) : ℂ)
+  have hExp : HasDerivAt (fun y : ℝ => (Real.exp y : ℂ))
+      (Real.exp t : ℂ) t :=
+    (Real.hasDerivAt_exp t).ofReal_comp
+  have hConst : HasDerivAt (fun _ : ℝ => (σ : ℂ)) 0 t :=
+    hasDerivAt_const t (σ : ℂ)
+  have hmul := hConst.mul hExp
+  simpa only [Complex.ofReal_mul, zero_mul, zero_add] using hmul.deriv
+
+/-- With respect to D, the physical coordinate has derivative one. -/
+lemma expCoordinateDeriv_coordinate (σ : ℝ) (hσ : σ ≠ 0) :
+    expCoordinateDeriv σ hσ (expCoordinate σ) = 1 := by
+  change expCoordinateInv σ hσ * smoothDeriv (expCoordinate σ) = 1
+  rw [smoothDeriv_expCoordinate]
+  exact invFn_mul (expCoordinate σ) (expCoordinate_ne_zero hσ)
+
+/-- With respect to D, the reciprocal coordinate has derivative -u². -/
+lemma expCoordinateDeriv_inv (σ : ℝ) (hσ : σ ≠ 0) :
+    expCoordinateDeriv σ hσ (expCoordinateInv σ hσ) =
+      -(expCoordinateInv σ hσ) ^ 2 := by
+  let x := expCoordinate σ
+  let u := expCoordinateInv σ hσ
+  have hxu : u * x = 1 := by
+    exact invFn_mul x (expCoordinate_ne_zero hσ)
+  have hraw : smoothDeriv u = -(smoothDeriv x) * u ^ 2 := by
+    exact smoothDeriv.map_inv_of_mul_eq_one hxu
+  change u * smoothDeriv u = -u ^ 2
+  rw [hraw, smoothDeriv_expCoordinate]
+  calc
+    u * (-(x) * u ^ 2) = -(u * x) * u ^ 2 := by ring
+    _ = -(1 : smoothRing) * u ^ 2 := by rw [hxu]
+    _ = -u ^ 2 := by ring
+
+/-- The rescaled derivation still kills constant functions. -/
+lemma expCoordinateDeriv_const (σ : ℝ) (hσ : σ ≠ 0) (c : ℂ) :
+    expCoordinateDeriv σ hσ (constFn c) = 0 := by
+  change expCoordinateInv σ hσ * smoothDeriv (constFn c) = 0
+  rw [smoothDeriv_constFn]
+  simp
+
+/-- The generic double-factorial correction recurrence, now instantiated for
+the physical coordinate v = σ exp(t) and its reciprocal. This is a global
+smooth-ring theorem on either component of the nonresonant set; no expression
+is extended across v = 0. -/
+theorem expCoordinate_centralCorrection_succ
+    (σ : ℝ) (hσ : σ ≠ 0) (g : ℕ → ℂ) (j : ℕ) :
+    expCoordinateDeriv σ hσ
+        (centralCorrection (fun m => constFn (g m))
+          (expCoordinateInv σ hσ) j * expCoordinateInv σ hσ)
+      + constFn (g j) * (expCoordinateInv σ hσ) ^ 2 =
+        centralCorrection (fun m => constFn (g m))
+          (expCoordinateInv σ hσ) (j + 1) := by
+  apply centralCorrection_succ
+  · exact expCoordinateDeriv_coordinate σ hσ
+  · exact expCoordinateDeriv_inv σ hσ
+  · intro m
+    exact expCoordinateDeriv_const σ hσ (g m)
+
+/-- The saddle data of an actual stationary row, viewed as constants in the
+logarithmic parameter. -/
+noncomputable def stationaryRowSaddleData
+    (h x0 : ℝ) (R n : ℕ) : ℕ → ℂ :=
+  fun j => ThreeTen.chainF (ThreeTen.stationaryRowTower h x0 R n) j 0 0
+
+/-- The double-factorial recurrence for the central correction of the actual
+stationary-row saddle coefficients. -/
+theorem stationaryRowCentralCorrection_succ
+    (σ : ℝ) (hσ : σ ≠ 0) (h x0 : ℝ) (R n j : ℕ) :
+    expCoordinateDeriv σ hσ
+        (centralCorrection
+          (fun m => constFn (stationaryRowSaddleData h x0 R n m))
+          (expCoordinateInv σ hσ) j * expCoordinateInv σ hσ)
+      + constFn (stationaryRowSaddleData h x0 R n j) *
+          (expCoordinateInv σ hσ) ^ 2 =
+        centralCorrection
+          (fun m => constFn (stationaryRowSaddleData h x0 R n m))
+          (expCoordinateInv σ hσ) (j + 1) := by
+  exact expCoordinate_centralCorrection_succ σ hσ
+    (stationaryRowSaddleData h x0 R n) j
+
+/-- Evaluating the actual-row central correction at t gives precisely the
+double-factorial sum in powers of the physical reciprocal 1/(σ exp t). -/
+theorem stationaryRowCentralCorrection_apply
+    (σ : ℝ) (hσ : σ ≠ 0) (h x0 : ℝ) (R n j : ℕ) (t : ℝ) :
+    ((centralCorrection
+        (fun m => constFn (stationaryRowSaddleData h x0 R n m))
+        (expCoordinateInv σ hσ) j : smoothRing) : ℝ → ℂ) t =
+      ∑ i ∈ Finset.range j,
+        (-1 : ℂ) ^ i * (oddDoubleFactorial (i + 1) : ℂ) *
+          stationaryRowSaddleData h x0 R n (j - (i + 1)) *
+          (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ (2 * (i + 1)) := by
+  simp [centralCorrection, centralCorrectionTerm, stationaryRowSaddleData,
+    expCoordinateInv, invFn_coe, constFn_coe, expCoordinate]
+
 /-! ### The closed form, pointwise -/
 
 /-- `Coefficients.Q_eq_sum`, evaluated at a point. -/
