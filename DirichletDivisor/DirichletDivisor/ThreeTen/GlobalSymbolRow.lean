@@ -529,9 +529,13 @@ private theorem expCoordinateDeriv_apply_comp
       (σ * Real.exp t) t :=
     (Real.hasDerivAt_exp t).const_mul σ
   have hcomp := hf.scomp t hcoord
+  have hcompFn :
+      (f ∘ fun y : ℝ => σ * Real.exp y) =
+        (fun y : ℝ => f (σ * Real.exp y)) := rfl
+  rw [hcompFn] at hcomp
   have hcomp' : HasDerivAt (fun y : ℝ => f (σ * Real.exp y))
       (((σ * Real.exp t : ℝ) : ℂ) * f') t := by
-    simpa only [Function.comp_apply, Complex.real_smul] using hcomp
+    simpa only [Complex.real_smul] using hcomp
   have hfun : (H : ℝ → ℂ) = fun y : ℝ => f (σ * Real.exp y) := by
     funext y
     exact hH y
