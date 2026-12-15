@@ -776,7 +776,7 @@ theorem stationaryRow_Q_v_eq_ordinaryLogTower
   induction j with
   | zero =>
       rw [Q_zero, hscaleA]
-      simp [D, S, U, stationaryRowOrdinaryLogTower]
+      simp [S, U, stationaryRowOrdinaryLogTower]
       ring
   | succ j ih =>
       let H : smoothRing := stationaryRowOrdinaryLogTower σ hσ A j
