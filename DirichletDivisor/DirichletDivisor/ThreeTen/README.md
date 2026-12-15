@@ -1,3 +1,5 @@
+> **Historical architecture note (2026-12-15):** This README records the earlier column-Poisson / stationary-row and evaluator-aware lens development. It is retained as mathematical infrastructure and historical context, not as the current algorithm roadmap. The active direct frequency-localized method is organized under `../FrequencyLocalized/` and specified in `notes/3-10_roadmap.md`. The lens-transfer and quartic-dual-table route are retired; do not extend them as part of the current (3/10) plan.
+
 # `ThreeTen/` — Lean formalization of the `N^{3/10+o(1)}` route
 
 Target: `A_n = R(n+1)` (Hoying sum / first Riesz mean; `D(N)` follows from it), via the
