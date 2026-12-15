@@ -61,7 +61,9 @@ theorem exists_comp_r_order16_small :
         ≤ ∑ j ∈ Finset.range 17,
             |rhoDerivCoeff 16 j (r v)| *
               |iteratedDeriv j (symG α R) (r v)| := by
-                simpa [symGV, symG] using hchain
+                change |iteratedDeriv 16
+                  (fun x => symG α R (r x)) v| ≤ _
+                exact hchain
     _ ≤ ∑ j ∈ Finset.range 17,
           16 * Cc * Cg * (R : ℝ) ^ 16 * (r v) ^ 16 := hsum
     _ = 17 * (16 * Cc * Cg * (R : ℝ) ^ 16 * (r v) ^ 16) := hsumConst
@@ -116,7 +118,9 @@ theorem exists_comp_r_order16_large :
   calc
     |iteratedDeriv 16 (symGV α R) v|
         ≤ ∑ j ∈ Finset.range 17, term j := by
-          simpa [term, symGV, symG] using hchain
+          change |iteratedDeriv 16
+            (fun x => symG α R (r x)) v| ≤ _
+          exact hchain
     _ = (∑ j ∈ Finset.range 16, term j) + term 16 := hsplit
     _ ≤ (∑ j ∈ Finset.range 16,
           16 * Cc * Cg * (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12) +
