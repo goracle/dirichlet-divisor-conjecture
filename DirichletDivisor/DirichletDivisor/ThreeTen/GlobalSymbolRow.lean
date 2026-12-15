@@ -287,7 +287,7 @@ theorem stationaryRow_morseLog_density_eq_coordinate_mul_tower
     ((X' x0 v * v : ℝ) : ℂ) *
         ((ampR h R n (X x0 v) : ℝ) : ℂ) =
       ((v : ℝ) : ℂ) * stationaryRowTower h x0 R n 0 v
-  rw [← hrow]
+  rw [hrow]
   push_cast
   ring
 
