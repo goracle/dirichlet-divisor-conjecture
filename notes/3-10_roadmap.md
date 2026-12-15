@@ -91,15 +91,20 @@ The Lean `EndpointAlgebra` layer already formalizes the generic coefficient recu
 support, sign-independent two-phase polynomial expansion, abstract change-of-variable
 invariance, smooth-function IBP bridge, full-range paired-lattice summability, and the
 order-one cotangent closed form. A generic `centralCorrection_succ` lemma in
-`EndpointAlgebra/Coefficients.lean` now proves the double-factorial correction recurrence
-for any derivation with a reciprocal coordinate and constant saddle data. It is
-user-build-validated through `02af045`; it is not yet instantiated at the actual Morse
-coordinate. Remaining
-formal endpoint work includes that local smooth-ring instantiation, the change-of-variable
-bridge for the actual Morse map and two row phases, higher-order closed-form lattice
-evaluations and resonance branches, and connecting the central-correction/Fresnel transition
-package to the finite block evaluator. The transition match is numerically checked in the
-research note, not yet an end-to-end Lean evaluator theorem.
+`EndpointAlgebra/Coefficients.lean` proves the double-factorial correction recurrence
+for any derivation with a reciprocal coordinate and constant saddle data; it is
+user-build-validated through `02af045`. The next source layer uses
+`v=σe^t` on each sign component of the punctured real line, so (v) and (1/v)
+are globally smooth in the auxiliary variable and (D=(1/v)d/dt) satisfies
+(Dv=1), (D(1/v)=-(1/v)^2). `Bridge.lean` contains the generic scaled derivation and
+half-line coordinate; `GlobalSymbolRow.lean` specializes the recurrence to the actual
+stationary-row saddle coefficients and gives their explicit double-factorial evaluation.
+These additions are **source-added but await a whole-tree build**. Remaining formal endpoint
+work includes identifying the ordinary derivative tower with the original (F_+) and
+(F_-) Lemma-A sequences, higher-order closed-form lattice evaluations and resonance
+branches, and connecting the central-correction/Fresnel transition package to the finite
+block evaluator. The transition match is numerically checked in the research note, not yet
+an end-to-end Lean evaluator theorem.
 
 ## Immediate proof obligations
 
@@ -107,9 +112,9 @@ research note, not yet an end-to-end Lean evaluator theorem.
 
 2. **Complete the all-order endpoint package.** The two-endpoint q-ledger aggregation,
    derivative-explicit `stationaryRowEndpointLedger`, and abstract `centralCorrection_succ`
-   recurrence are green. Instantiate the recurrence in a smooth function ring using a
-   logarithmic parameterization of each punctured half-line, so the physical Morse coordinate
-   and its reciprocal are globally smooth in the auxiliary variable.
+   recurrence are green. Validate the new exponential half-line specialization, then use
+   `EndpointAlgebra.ChangeOfVar` to identify the ordinary Morse-coordinate terms with the
+   original (F_+) and (F_-) Lemma-A sequences.
    Instantiate `EndpointAlgebra.ChangeOfVar` / `Bridge` so ordinary Morse-coordinate terms
    are identified with the original (F_+) and (F_-) Lemma-A sequences. Compose that with the
    full-range paired-lattice evaluator and exact band subtraction. Keep separated pole
@@ -143,5 +148,5 @@ logarithmic smoothing order. The validated Lean endpoint work now includes arbit
 splitting, finite-K summation of all q_j terms, and aggregation at both true endpoints.
 This advances the endpoint formalization subtask but not the larger evaluator architecture:
 the Morse-to-Lemma-A instantiation, Fresnel endpoint evaluation, S-side construction, lens
-transfer, and evaluator cost/accuracy remain major dependencies. The generic double-factorial recurrence is now build-validated; its actual half-line Morse instantiation remains open.
+transfer, and evaluator cost/accuracy remain major dependencies. The generic double-factorial recurrence is build-validated; the actual stationary-row half-line specialization is source-added and awaits validation.
 Detailed derivations and audits remain in `3-10_endpoint_pairing_all_orders.md`, `3-10_chirp_endpoint_accounting.md`, `3-10_incomplete_chirp_expansion.md`, `3-10_global_symbol_rho_coordinate.md`, `3-10_balanced_1d.md`, `3-10_wp_b1_b2_audit.md`, `3-10_wp_b3_audit.md`, `3-10_wp_b4_audit.md`, `3-10_and_4-15_correction_region_cost.md`, and `3-10_verification_and_convention.md`.
