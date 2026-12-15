@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.Nat.Log
+public import Mathlib.Analysis.Complex.RealDeriv
 public import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
 public import DirichletDivisor.ThreeTen.RowSplit
 public import DirichletDivisor.ThreeTen.WindowNormalForm
@@ -212,6 +213,56 @@ theorem finite_chirp_first_endpoint_split
   rw [finite_chirp_qF_eq_divided_difference hG v hv]
   field_simp [hv']
   <;> ring
+
+/-- The ordinary divided-difference derivative operator in Morse
+coordinates. It is only used away from v = 0. -/
+noncomputable def stationaryRowOrdinaryL (f : ℝ → ℂ) (v : ℝ) : ℂ :=
+  deriv (fun x : ℝ => f x / (x : ℂ)) v
+
+/-- Differentiate the first finite-chirp quotient away from the saddle.
+The extra term is the derivative of the subtracted central value G(0). -/
+theorem nextF_zero_eq_stationaryRowOrdinaryL_add
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (v : ℝ) (hv : v ≠ 0) :
+    nextF G 0 v =
+      stationaryRowOrdinaryL (G 0) v + G 0 0 / (v : ℂ) ^ 2 := by
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  have hcast : HasDerivAt (fun x : ℝ => (x : ℂ)) (1 : ℂ) v :=
+    (hasDerivAt_id v).ofReal_comp
+  have hnum : HasDerivAt
+      (fun x : ℝ => G 0 x - G 0 0) (G 1 v) v := by
+    simpa using (hG 0 v).sub (hasDerivAt_const v (G 0 0))
+  have hquot : HasDerivAt
+      (fun x : ℝ => (G 0 x - G 0 0) / (x : ℂ))
+      ((G 1 v * (v : ℂ) - (G 0 v - G 0 0)) / (v : ℂ) ^ 2) v := by
+    exact hnum.div hcast hv'
+  have hquot0 : HasDerivAt
+      (fun x : ℝ => G 0 x / (x : ℂ))
+      ((G 1 v * (v : ℂ) - G 0 v) / (v : ℂ) ^ 2) v := by
+    exact (hG 0 v).div hcast hv'
+  have hq := hasDerivAt_qF hG v
+  have hevent :
+      (fun x : ℝ => (G 0 x - G 0 0) / (x : ℂ)) =ᶠ[𝓝 v] qF G := by
+    filter_upwards [eventually_ne_nhds hv] with x hx
+    exact (finite_chirp_qF_eq_divided_difference hG x hx).symm
+  have hq' : HasDerivAt
+      (fun x : ℝ => (G 0 x - G 0 0) / (x : ℂ))
+      (nextF G 0 v) v :=
+    hq.congr_of_eventuallyEq hevent
+  have hmain :
+      nextF G 0 v =
+        (G 1 v * (v : ℂ) - (G 0 v - G 0 0)) / (v : ℂ) ^ 2 :=
+    hq'.unique hquot
+  have hL :
+      stationaryRowOrdinaryL (G 0) v =
+        (G 1 v * (v : ℂ) - G 0 v) / (v : ℂ) ^ 2 := by
+    simpa [stationaryRowOrdinaryL] using hquot0.deriv
+  calc
+    nextF G 0 v
+        = (G 1 v * (v : ℂ) - (G 0 v - G 0 0)) / (v : ℂ) ^ 2 := hmain
+    _ = stationaryRowOrdinaryL (G 0) v + G 0 0 / (v : ℂ) ^ 2 := by
+      rw [hL]
+      field_simp [hv']
+      <;> ring
 
 /-- The same first-endpoint split for the actual stationary-row symbol.
 At a resonant endpoint (v = 0), use qF without separating its two summands. -/
