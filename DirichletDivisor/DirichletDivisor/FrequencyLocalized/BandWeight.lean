@@ -52,16 +52,15 @@ theorem thetaCut_hasDerivAt (v : ℝ) :
       (eta_continuous.stronglyMeasurableAtFilter _ _)
       eta_continuous.continuousAt
   have hg : HasDerivAt (fun x : ℝ => 2 * x - 3) 2 v := by
-    fun_prop
+    simpa using ((hasDerivAt_id v).const_mul (2 : ℝ)).sub_const (3 : ℝ)
   have hcomp := hF.comp v hg
-  have hfun : (fun x : ℝ => F (2 * x - 3)) = thetaCut := by
-    funext x
-    rfl
-  rw [hfun] at hcomp
-  convert hcomp using 1 <;> ring
+  have hcomp' : HasDerivAt thetaCut ((-eta (2 * v - 3)) * 2) v := by
+    simpa [Function.comp_def, F, thetaCut] using hcomp
+  convert hcomp' using 1 <;> ring
 
 theorem thetaCut_contDiff : ContDiff ℝ 2 thetaCut := by
-  rw [show (2 : ℕ∞ω) = 1 + 1 by rfl, contDiff_succ_iff_deriv]
+  change ContDiff ℝ (1 + 1) thetaCut
+  rw [contDiff_succ_iff_deriv]
   refine ⟨?_, by simp, ?_⟩
   · intro x
     exact (thetaCut_hasDerivAt x).differentiableAt
@@ -104,7 +103,7 @@ theorem bandWeight_zero_of_ge (T : ℝ) (hT : 0 < T) (t : ℝ) (ht : 2 * T ≤ t
     exact this
   rw [eta_eq_zero _ h2, zero_mul]
 
-theorem bandWeight_contDiffOn (T : ℝ) (hT : 0 < T) :
+theorem bandWeight_contDiffOn (T : ℝ) (_hT : 0 < T) :
     ContDiffOn ℝ 2 (bandWeight T) (Set.Ioi 0) := by
   unfold bandWeight
   have h1 : ContDiff ℝ 2 (fun t : ℝ => eta ((t / T - 4 / 3) * (3 / 2))) :=
@@ -247,7 +246,7 @@ theorem highBandWeight_zero_of_ge (T : ℝ) (hT : 0 < T) (t : ℝ)
     linarith
   rw [highThetaBand_zero_of_ge _ hdiv, zero_mul]
 
-theorem highBandWeight_contDiffOn (T : ℝ) (hT : 0 < T) :
+theorem highBandWeight_contDiffOn (T : ℝ) (_hT : 0 < T) :
     ContDiffOn ℝ 2 (highBandWeight T) (Set.Ioi 0) := by
   unfold highBandWeight
   have h1 : ContDiff ℝ 2 (fun t : ℝ => highThetaBand (t / T)) :=
