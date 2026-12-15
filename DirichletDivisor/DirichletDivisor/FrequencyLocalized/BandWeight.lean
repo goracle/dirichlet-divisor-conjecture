@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.BandKernel
 public import DirichletDivisor.FrequencyLocalized.BandPoisson
+public import DirichletDivisor.FrequencyLocalized.BandPartition
 
 @[expose] public section
 
@@ -12,10 +13,10 @@ open MeasureTheory
 namespace DirichletDivisor
 namespace ThreeTen
 
-/-! # The scaled band weight `w_T(t) = η((t/T − 4/3)·3/2) · t⁻²`
+/-! # Scaled weights and Poisson identities for smooth frequency bands
 
-Supported on `[2T/3, 2T]`.  `bandCos w_T m M y = T⁻¹ κ(T y)` (scaling), hence the Poisson dual
-terms are `T⁻¹ κ(T(x ± k))`, which decay like `exp(-2√(2T|x ± k|/3))`. -/
+The original raw-η weight is retained as a one-band kernel prototype. The active high-frequency
+weight is built from highThetaBand, whose dyadic dilates telescope exactly. -/
 
 theorem eta_contDiff : ContDiff ℝ 2 eta := by
   have h0 : ContDiff ℝ 2 expNegInvGlue := by
@@ -32,6 +33,54 @@ theorem eta_contDiff : ContDiff ℝ 2 eta := by
 /-- The scaled weight. -/
 noncomputable def bandWeight (T t : ℝ) : ℝ :=
   eta ((t / T - 4 / 3) * (3 / 2)) * t ^ (-2 : ℝ)
+
+
+/-! ## Smoothness of the active integrated cutoff
+
+The cutoff is an integral with a moving lower endpoint. Its derivative is an affine rescaling
+of eta, so the existing C² regularity of eta supplies the C² regularity needed by
+poisson_band_identity.
+-/
+
+theorem thetaCut_hasDerivAt (v : ℝ) :
+    HasDerivAt thetaCut (-2 * eta (2 * v - 3)) v := by
+  let F : ℝ → ℝ := fun u => ∫ t in u..(1 : ℝ), eta t
+  have hF : HasDerivAt F (-eta (2 * v - 3)) (2 * v - 3) := by
+    dsimp [F]
+    exact intervalIntegral.integral_hasDerivAt_left
+      (eta_continuous.intervalIntegrable _ _)
+      (eta_continuous.stronglyMeasurableAtFilter _ _)
+      eta_continuous.continuousAt
+  have hg : HasDerivAt (fun x : ℝ => 2 * x - 3) 2 v := by
+    fun_prop
+  have hcomp := hF.comp v hg
+  have hfun : (fun x : ℝ => F (2 * x - 3)) = thetaCut := by
+    funext x
+    rfl
+  rw [hfun] at hcomp
+  convert hcomp using 1 <;> ring
+
+theorem thetaCut_contDiff : ContDiff ℝ 2 thetaCut := by
+  rw [show (2 : ℕ∞ω) = 1 + 1 by rfl, contDiff_succ_iff_deriv]
+  refine ⟨?_, by simp, ?_⟩
+  · intro x
+    exact (thetaCut_hasDerivAt x).differentiableAt
+  · have hderiv : deriv thetaCut = fun x => -2 * eta (2 * x - 3) := by
+      funext x
+      exact (thetaCut_hasDerivAt x).deriv
+    rw [hderiv]
+    have heta : ContDiff ℝ 1 eta :=
+      eta_contDiff.of_le (by norm_num : (1 : ℕ∞ω) ≤ 2)
+    exact contDiff_const.mul (heta.comp (by fun_prop))
+
+theorem highThetaCut_contDiff : ContDiff ℝ 2 highThetaCut := by
+  unfold highThetaCut
+  exact thetaCut_contDiff.comp (by fun_prop)
+
+theorem highThetaBand_contDiff : ContDiff ℝ 2 highThetaBand := by
+  unfold highThetaBand
+  exact (highThetaCut_contDiff.comp (by fun_prop)).sub
+    (highThetaCut_contDiff.comp (by fun_prop))
 
 theorem bandWeight_zero_of_le (T : ℝ) (hT : 0 < T) (t : ℝ) (ht : t ≤ 2 * T / 3) :
     bandWeight T t = 0 := by
@@ -168,6 +217,161 @@ theorem poisson_bandWeight (T : ℝ) (hT : 0 < T) (m M : ℕ) (hm1 : 1 ≤ m)
     rw [bandCos_bandWeight T hT m M hmT hMT, bandCos_bandWeight T hT m M hmT hMT]
   rw [hfun] at h
   exact h
+
+
+
+/-! ## Active telescoping high-band weight
+
+Unlike bandWeight, this weight uses the actual partition bump
+Φ(v) = highThetaBand(v). Its dyadic dilates are the terms in
+highThetaBand_partition.
+-/
+
+/-- The scaled active high-band weight Φ(t/T) t⁻². -/
+noncomputable def highBandWeight (T t : ℝ) : ℝ :=
+  highThetaBand (t / T) * t ^ (-2 : ℝ)
+
+theorem highBandWeight_zero_of_le (T : ℝ) (hT : 0 < T) (t : ℝ)
+    (ht : t ≤ 2 * T / 3) : highBandWeight T t = 0 := by
+  unfold highBandWeight
+  have hdiv : t / T ≤ 2 / 3 := by
+    rw [div_le_iff₀ hT]
+    linarith
+  rw [highThetaBand_zero_of_le _ hdiv, zero_mul]
+
+theorem highBandWeight_zero_of_ge (T : ℝ) (hT : 0 < T) (t : ℝ)
+    (ht : 2 * T ≤ t) : highBandWeight T t = 0 := by
+  unfold highBandWeight
+  have hdiv : 2 ≤ t / T := by
+    rw [le_div_iff₀ hT]
+    linarith
+  rw [highThetaBand_zero_of_ge _ hdiv, zero_mul]
+
+theorem highBandWeight_contDiffOn (T : ℝ) (hT : 0 < T) :
+    ContDiffOn ℝ 2 (highBandWeight T) (Set.Ioi 0) := by
+  unfold highBandWeight
+  have h1 : ContDiff ℝ 2 (fun t : ℝ => highThetaBand (t / T)) :=
+    highThetaBand_contDiff.comp (by fun_prop)
+  exact h1.contDiffOn.mul
+    (ContDiffOn.rpow_const_of_ne contDiff_id.contDiffOn (fun x hx => hx.ne'))
+
+theorem highBandWeight_continuous (T : ℝ) (hT : 0 < T) :
+    Continuous (highBandWeight T) := by
+  rw [continuous_iff_continuousAt]
+  intro t
+  by_cases ht : 0 < t
+  · exact (highBandWeight_contDiffOn T hT).continuousOn.continuousAt
+      (Ioi_mem_nhds ht)
+  · have hlt : t < 2 * T / 3 := by
+      have := not_lt.mp ht
+      linarith
+    have hev : highBandWeight T =ᶠ[nhds t] fun _ => (0 : ℝ) := by
+      filter_upwards [Iio_mem_nhds hlt] with u hu
+      exact highBandWeight_zero_of_le T hT u (le_of_lt hu)
+    exact continuousAt_const.congr hev.symm
+
+/-- The Fourier kernel of the active Gevrey partition bump. -/
+noncomputable def highBandKernel (ξ : ℝ) : ℝ :=
+  ∫ v in (2 / 3 : ℝ)..2, highThetaBand v * v ^ (-2 : ℝ) *
+    Real.cos (2 * Real.pi * ξ * v)
+
+/-- Scaling for the active high-band weight:
+bandCos (Φ(·/T) ·⁻²) m M y = T⁻¹ κ(Ty). -/
+theorem bandCos_highBandWeight (T : ℝ) (hT : 0 < T) (m M : ℕ)
+    (hm : (m : ℝ) ≤ 2 * T / 3) (hM : 2 * T ≤ (M : ℝ)) (y : ℝ) :
+    bandCos (highBandWeight T) m M y = T⁻¹ * highBandKernel (T * y) := by
+  unfold bandCos
+  set f : ℝ → ℝ := fun t =>
+    highBandWeight T t * Real.cos (2 * Real.pi * t * y) with hf
+  have hfc : Continuous f := (highBandWeight_continuous T hT).mul (by fun_prop)
+  have hint : ∀ a b : ℝ, IntervalIntegrable f volume a b := fun a b =>
+    hfc.intervalIntegrable a b
+  have hsplit : ∫ t in (m : ℝ)..M, f t
+      = (∫ t in (m : ℝ)..(2 * T / 3), f t) + (∫ t in (2 * T / 3)..(2 * T), f t)
+        + ∫ t in (2 * T)..(M : ℝ), f t := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hint _ _) (hint _ _),
+      intervalIntegral.integral_add_adjacent_intervals (hint _ _) (hint _ _)]
+  have hz1 : ∫ t in (m : ℝ)..(2 * T / 3), f t = 0 := by
+    have hzero : ∀ t ∈ Set.uIcc (m : ℝ) (2 * T / 3), f t = 0 := by
+      intro t ht
+      rw [Set.uIcc_of_le hm] at ht
+      simp only [hf]
+      rw [highBandWeight_zero_of_le T hT t ht.2, zero_mul]
+    rw [intervalIntegral.integral_congr hzero]
+    simp
+  have hz2 : ∫ t in (2 * T)..(M : ℝ), f t = 0 := by
+    have hzero : ∀ t ∈ Set.uIcc (2 * T) (M : ℝ), f t = 0 := by
+      intro t ht
+      rw [Set.uIcc_of_le hM] at ht
+      simp only [hf]
+      rw [highBandWeight_zero_of_ge T hT t ht.1, zero_mul]
+    rw [intervalIntegral.integral_congr hzero]
+    simp
+  have hcomp := intervalIntegral.integral_comp_mul_left (f := f) (a := (2 / 3 : ℝ))
+    (b := 2) (c := T) hT.ne'
+  rw [show T * (2 / 3 : ℝ) = 2 * T / 3 by ring,
+    show T * (2 : ℝ) = 2 * T by ring, smul_eq_mul] at hcomp
+  have hmid : ∫ t in (2 * T / 3)..(2 * T), f t =
+      T * ∫ v in (2 / 3 : ℝ)..2, f (T * v) := by
+    rw [hcomp]
+    field_simp
+  have hpt : ∀ v ∈ Set.uIcc (2 / 3 : ℝ) 2, f (T * v) =
+      (T ^ 2)⁻¹ * (highThetaBand v * v ^ (-2 : ℝ) *
+        Real.cos (2 * Real.pi * (T * y) * v)) := by
+    intro v hv
+    rw [Set.uIcc_of_le (by norm_num)] at hv
+    have hv0 : 0 ≤ v := by linarith [hv.1]
+    have hTv : T * v / T = v := by field_simp
+    have hpow : (T * v) ^ (-2 : ℝ) =
+        (T ^ 2)⁻¹ * v ^ (-2 : ℝ) := by
+      rw [Real.mul_rpow hT.le hv0, Real.rpow_neg hT.le,
+        show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    simp only [hf, highBandWeight]
+    rw [hTv, hpow]
+    have hphase : 2 * Real.pi * (T * v) * y =
+        2 * Real.pi * (T * y) * v := by ring
+    rw [hphase]
+    ring
+  have hk : highBandKernel (T * y) =
+      ∫ v in (2 / 3 : ℝ)..2, highThetaBand v * v ^ (-2 : ℝ) *
+        Real.cos (2 * Real.pi * (T * y) * v) := rfl
+  rw [hsplit, hz1, hz2, hmid, intervalIntegral.integral_congr hpt,
+    intervalIntegral.integral_const_mul, ← hk]
+  field_simp
+  ring
+
+/-- The scaled Poisson identity for the active telescoping band. -/
+theorem poisson_highBandWeight (T : ℝ) (hT : 0 < T) (m M : ℕ)
+    (hm1 : 1 ≤ m) (hmT : (m : ℝ) ≤ 2 * T / 3)
+    (hMT : 2 * T ≤ (M : ℝ)) (x : ℝ) :
+    HasSum
+      (fun k : ℕ => T⁻¹ * highBandKernel (T * (x + ((k : ℝ) + 1)))
+        + T⁻¹ * highBandKernel (T * (x - ((k : ℝ) + 1))))
+      (∑ n ∈ Finset.Ioc m M,
+        highBandWeight T (n : ℝ) * Real.cos (2 * Real.pi * (n : ℝ) * x)
+        - T⁻¹ * highBandKernel (T * x)) := by
+  have hmM : m ≤ M := by
+    have : (m : ℝ) ≤ M := by linarith
+    exact_mod_cast this
+  have h := poisson_band_identity (highBandWeight T)
+    (highBandWeight_contDiffOn T hT) (highBandWeight_continuous T hT)
+    m M hm1 hmM
+    (fun t ht => highBandWeight_zero_of_le T hT t (le_trans ht hmT))
+    (fun t ht => highBandWeight_zero_of_ge T hT t (le_trans hMT ht)) x
+  rw [bandCos_highBandWeight T hT m M hmT hMT x] at h
+  have hfun :
+      (fun k : ℕ =>
+        bandCos (highBandWeight T) m M (x + ((k : ℝ) + 1))
+          + bandCos (highBandWeight T) m M (x - ((k : ℝ) + 1))) =
+      fun k : ℕ =>
+        T⁻¹ * highBandKernel (T * (x + ((k : ℝ) + 1)))
+          + T⁻¹ * highBandKernel (T * (x - ((k : ℝ) + 1))) := by
+    funext k
+    rw [bandCos_highBandWeight T hT m M hmT hMT,
+      bandCos_highBandWeight T hT m M hmT hMT]
+  rw [hfun] at h
+  exact h
+
 
 end ThreeTen
 end DirichletDivisor

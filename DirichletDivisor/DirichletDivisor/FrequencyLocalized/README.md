@@ -13,7 +13,7 @@ kept source-compatible with the existing `DirichletDivisor` and
 | `OscRegroup` | Frequency-first regrouping of the truncated oscillatory sum |
 | `CorrWindow` | Finite spatial correction window and its cardinality bound |
 | `FsDecayNeg`, `BandKernel` | Negative-exponent Gevrey/Fourier decay and the (v^{-2}) high-band kernel |
-| `BandPoisson`, `BandWeight` | Generic smooth per-band Poisson identity and the raw-eta one-band kernel prototype; the active telescoping cutoff is defined in `BandPartition` |
+| `BandPoisson`, `BandWeight` | Generic per-band Poisson identity, raw-eta prototype, and active telescoping high-band weight / Poisson identity |
 | `Exponents`, `CubicBalance`, `CubicParameters`, `CubicQ3` | Parameter/exponent balance, shell scales, and cubic-coefficient bounds |
 | `CubicMomentTable`, `CubicEnvelope`, `CubicTaylorTail` | Rounded cubic phase keys, residual envelope, and Taylor truncation groundwork |
 | `CubicBlockLedger`, `CubicAggregateLedger`, `CubicDyadic`, `CubicGeneralWeight`, `CubicTotalCalls` | Per-sample and aggregate error, dyadic block counts, weighted error, and query-count ledgers |
