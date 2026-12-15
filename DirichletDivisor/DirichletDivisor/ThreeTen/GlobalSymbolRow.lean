@@ -201,6 +201,62 @@ theorem stationaryRowCentralCorrection_apply
        simp
        done)
 
+/-- The explicit value of the all-order saddle correction at a nonzero
+Morse endpoint. This is the pointwise form of `centralCorrection` with
+the actual stationary-row saddle data. -/
+noncomputable def stationaryRowCentralCorrectionValue
+    (h x0 : ℝ) (R n j : ℕ) (v : ℝ) : ℂ :=
+  ∑ i ∈ Finset.range j,
+    (-1 : ℂ) ^ i * (oddDoubleFactorial (i + 1) : ℂ) *
+      stationaryRowSaddleData h x0 R n (j - (i + 1)) *
+      ((v : ℂ)⁻¹) ^ (2 * (i + 1))
+
+/-- On either logarithmic half-line, the smooth-ring central correction is
+exactly the explicit finite sum in reciprocal powers of v. -/
+theorem stationaryRowCentralCorrectionValue_eq_log_apply
+    (σ : ℝ) (hσ : σ ≠ 0) (h x0 : ℝ) (R n j : ℕ) (t : ℝ) :
+    ((centralCorrection
+        (fun m => constFn (stationaryRowSaddleData h x0 R n m))
+        (expCoordinateInv σ hσ) j : smoothRing) : ℝ → ℂ) t =
+      stationaryRowCentralCorrectionValue h x0 R n j (σ * Real.exp t) := by
+  simpa [stationaryRowCentralCorrectionValue] using
+    stationaryRowCentralCorrection_apply σ hσ h x0 R n j t
+
+/-- The ordinary part of the order-j finite-chirp endpoint coefficient:
+subtract the explicit saddle correction from the peeled tower before
+dividing by the endpoint coordinate. It is kept separate from the central
+term only off resonance. -/
+noncomputable def stationaryRowEndpointMainTerm
+    (h x0 lam : ℝ) (R n j : ℕ) (v : ℝ) : ℂ :=
+  -(stepFactor lam ^ (j + 1) *
+      (chainF (stationaryRowTower h x0 R n) j 0 v -
+        stationaryRowCentralCorrectionValue h x0 R n j v)) / (v : ℂ)
+
+/-- The central endpoint correction R_j, in the exact convention
+`-s^(j+1) q_j = B_j + R_j`. -/
+noncomputable def stationaryRowEndpointCentralTerm
+    (h x0 lam : ℝ) (R n j : ℕ) (v : ℝ) : ℂ :=
+  -(stepFactor lam ^ (j + 1) *
+      (stationaryRowCentralCorrectionValue h x0 R n j v -
+        stationaryRowSaddleData h x0 R n j)) / (v : ℂ)
+
+/-- **All-order finite-chirp/Lemma-A endpoint split.** For every nonzero
+endpoint, the q_j boundary coefficient is the ordinary part plus the
+explicit double-factorial central correction. The two summands are individually
+singular at v = 0; the unsplit q_j expression remains the object at resonance. -/
+theorem stationaryRow_endpoint_qF_eq_main_add_central
+    (h x0 lam : ℝ) (R n j : ℕ) (v : ℝ) (hv : v ≠ 0) :
+    -(stepFactor lam ^ (j + 1)) *
+        qF (chainF (stationaryRowTower h x0 R n) j) v =
+      stationaryRowEndpointMainTerm h x0 lam R n j v +
+        stationaryRowEndpointCentralTerm h x0 lam R n j v := by
+  rw [finite_chirp_qF_eq_divided_difference
+    (isTower_chainF (isTower_stationaryRowTower h x0 R n) j) v hv]
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  unfold stationaryRowEndpointMainTerm stationaryRowEndpointCentralTerm
+    stationaryRowSaddleData
+  field_simp [hv']
+  <;> ring
 /-- The zeroth level of the row tower is exactly the transformed Poisson-row
 amplitude. -/
 theorem stationaryRowTower_zero_eq_windowG (h x0 : ℝ) (R n : ℕ) (v : ℝ)
