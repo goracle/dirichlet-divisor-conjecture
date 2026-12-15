@@ -413,6 +413,124 @@ theorem finite_chirp_endpoint_sum_split_derivatives
   rw [finite_chirp_endpoint_sum_split hG lam v K hv]
   simp_rw [chainF_coeff]
 
+/-- The complete finite-chirp endpoint ledger, with all q_j terms collected
+at the two true Morse endpoints. The two endpoint packages are kept intact:
+this identity is valid when both endpoints are off resonance, and asks for no
+termwise estimate or artificial cutoff in the q_j index. -/
+theorem finite_chirp_endpoint_boundary_sum_split
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G)
+    (lam a b : ℝ) (K : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
+    -(∑ j ∈ Finset.range (K + 1),
+        stepFactor lam ^ (j + 1) *
+          (qF (chainF G j) b * chirp lam b -
+            qF (chainF G j) a * chirp lam a)) =
+      (-(stepFactor lam * G 0 b) / (b : ℂ) +
+        (stepFactor lam * G 0 0) / (b : ℂ) +
+        ∑ j ∈ Finset.range K,
+          (-(stepFactor lam ^ (j + 2) *
+              stationaryRowOrdinaryL (chainF G j 0) b) / (b : ℂ) +
+            (stepFactor lam ^ (j + 2) *
+              chainF G (j + 1) 0 0) / (b : ℂ) -
+            (stepFactor lam ^ (j + 2) *
+              chainF G j 0 0) / (b : ℂ) ^ 3)) * chirp lam b -
+      (-(stepFactor lam * G 0 a) / (a : ℂ) +
+        (stepFactor lam * G 0 0) / (a : ℂ) +
+        ∑ j ∈ Finset.range K,
+          (-(stepFactor lam ^ (j + 2) *
+              stationaryRowOrdinaryL (chainF G j 0) a) / (a : ℂ) +
+            (stepFactor lam ^ (j + 2) *
+              chainF G (j + 1) 0 0) / (a : ℂ) -
+            (stepFactor lam ^ (j + 2) *
+              chainF G j 0 0) / (a : ℂ) ^ 3)) * chirp lam a := by
+  have hBmul :
+      (∑ j ∈ Finset.range (K + 1),
+          -(stepFactor lam ^ (j + 1)) * qF (chainF G j) b) *
+          chirp lam b =
+        -(∑ j ∈ Finset.range (K + 1),
+          stepFactor lam ^ (j + 1) *
+            (qF (chainF G j) b * chirp lam b)) := by
+    calc
+      _ = ∑ j ∈ Finset.range (K + 1),
+            (-(stepFactor lam ^ (j + 1)) * qF (chainF G j) b) *
+              chirp lam b := by rw [Finset.sum_mul]
+      _ = ∑ j ∈ Finset.range (K + 1),
+            -(stepFactor lam ^ (j + 1) *
+              (qF (chainF G j) b * chirp lam b)) := by
+            apply Finset.sum_congr rfl
+            intro j hj
+            ring
+      _ = _ := by rw [Finset.sum_neg_distrib]
+  have hAmul :
+      (∑ j ∈ Finset.range (K + 1),
+          -(stepFactor lam ^ (j + 1)) * qF (chainF G j) a) *
+          chirp lam a =
+        -(∑ j ∈ Finset.range (K + 1),
+          stepFactor lam ^ (j + 1) *
+            (qF (chainF G j) a * chirp lam a)) := by
+    calc
+      _ = ∑ j ∈ Finset.range (K + 1),
+            (-(stepFactor lam ^ (j + 1)) * qF (chainF G j) a) *
+              chirp lam a := by rw [Finset.sum_mul]
+      _ = ∑ j ∈ Finset.range (K + 1),
+            -(stepFactor lam ^ (j + 1) *
+              (qF (chainF G j) a * chirp lam a)) := by
+            apply Finset.sum_congr rfl
+            intro j hj
+            ring
+      _ = _ := by rw [Finset.sum_neg_distrib]
+  have hsplit :
+      -(∑ j ∈ Finset.range (K + 1),
+        stepFactor lam ^ (j + 1) *
+          (qF (chainF G j) b * chirp lam b -
+            qF (chainF G j) a * chirp lam a)) =
+        (∑ j ∈ Finset.range (K + 1),
+          -(stepFactor lam ^ (j + 1)) * qF (chainF G j) b) *
+            chirp lam b -
+        (∑ j ∈ Finset.range (K + 1),
+          -(stepFactor lam ^ (j + 1)) * qF (chainF G j) a) *
+            chirp lam a := by
+    rw [Finset.sum_sub_distrib]
+    rw [hBmul, hAmul]
+    ring
+  rw [hsplit,
+    finite_chirp_endpoint_sum_split hG lam b K hb,
+    finite_chirp_endpoint_sum_split hG lam a K ha]
+
+/-- The full two-endpoint q_j boundary package for an actual stationary row.
+The saddle values remain in chainF form here; the companion endpoint sum
+theorem replaces them by the explicit even derivatives G^(2j)(0)/(2^j j!). -/
+theorem stationaryRow_endpoint_boundary_sum_split
+    (h x0 lam : ℝ) (R n K : ℕ) (a b : ℝ)
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    -(∑ j ∈ Finset.range (K + 1),
+        stepFactor lam ^ (j + 1) *
+          (qF (chainF (stationaryRowTower h x0 R n) j) b * chirp lam b -
+            qF (chainF (stationaryRowTower h x0 R n) j) a * chirp lam a)) =
+      (-(stepFactor lam * stationaryRowTower h x0 R n 0 b) / (b : ℂ) +
+        (stepFactor lam * stationaryRowTower h x0 R n 0 0) / (b : ℂ) +
+        ∑ j ∈ Finset.range K,
+          (-(stepFactor lam ^ (j + 2) *
+              stationaryRowOrdinaryL
+                (chainF (stationaryRowTower h x0 R n) j 0) b) / (b : ℂ) +
+            (stepFactor lam ^ (j + 2) *
+              chainF (stationaryRowTower h x0 R n) (j + 1) 0 0) / (b : ℂ) -
+            (stepFactor lam ^ (j + 2) *
+              chainF (stationaryRowTower h x0 R n) j 0 0) / (b : ℂ) ^ 3)) *
+          chirp lam b -
+      (-(stepFactor lam * stationaryRowTower h x0 R n 0 a) / (a : ℂ) +
+        (stepFactor lam * stationaryRowTower h x0 R n 0 0) / (a : ℂ) +
+        ∑ j ∈ Finset.range K,
+          (-(stepFactor lam ^ (j + 2) *
+              stationaryRowOrdinaryL
+                (chainF (stationaryRowTower h x0 R n) j 0) a) / (a : ℂ) +
+            (stepFactor lam ^ (j + 2) *
+              chainF (stationaryRowTower h x0 R n) (j + 1) 0 0) / (a : ℂ) -
+            (stepFactor lam ^ (j + 2) *
+              chainF (stationaryRowTower h x0 R n) j 0 0) / (a : ℂ) ^ 3)) *
+          chirp lam a :=
+  finite_chirp_endpoint_boundary_sum_split
+    (isTower_stationaryRowTower h x0 R n) lam a b K ha hb
+
 /-! ### Third boundary coefficient: the q₂ split -/
 
 /-- The q₂ endpoint coefficient splits off the ordinary derivative of the
