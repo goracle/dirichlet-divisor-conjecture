@@ -129,11 +129,14 @@ noncomputable def expCoordinateChainRule (σ : ℝ) (hσ : σ ≠ 0) :
     intro a
     change smoothDeriv a =
       (expCoordinateInv σ hσ * smoothDeriv a) * expCoordinate σ
+    have hmul : expCoordinateInv σ hσ * expCoordinate σ = 1 :=
+      invFn_mul (expCoordinate σ) (expCoordinate_ne_zero hσ)
     calc
       smoothDeriv a = (1 : smoothRing) * smoothDeriv a := by simp
-      _ = (expCoordinateInv σ hσ * expCoordinate σ) * smoothDeriv a := by
-        rw [invFn_mul]
-      _ = (expCoordinateInv σ hσ * smoothDeriv a) * expCoordinate σ := by ring
+      _ = (expCoordinateInv σ hσ * expCoordinate σ) *
+            smoothDeriv a := by rw [hmul]
+      _ = (expCoordinateInv σ hσ * smoothDeriv a) *
+            expCoordinate σ := by ring
 
 /-- Re-expressing a Lemma-A sequence in `v`-derivatives as a sequence in
 the logarithmic parameter multiplies its amplitude by `v` and its phase
@@ -226,13 +229,9 @@ theorem morseLogPhasePlus_eq_quadratic (x0 σ lam : ℝ)
   let v : ℝ := σ * Real.exp t
   have hquad := Fphase_X (lam * x0) (lam / x0) hc hν v
   rw [hsqrtX, hsqrtLam] at hquad
-  change
-    -((lam * x0 : ℝ) : ℂ) * ((X x0 v : ℝ) : ℂ)⁻¹ -
-      ((lam / x0 : ℝ) : ℂ) * ((X x0 v : ℝ) : ℂ) =
-    ((-2 * lam : ℝ) : ℂ) -
-      ((lam : ℝ) : ℂ) * ((v : ℝ) : ℂ) ^ 2
   have hcomplex := congrArg Complex.ofReal hquad
-  simpa [Fphase, div_eq_mul_inv] using hcomplex
+  simpa [morseLogPhasePlus, morseLogCoordinate, constFn_coe,
+    invFn_coe, expCoordinate, Fphase, div_eq_mul_inv, v] using hcomplex
 
 /-- The ordinary derivative of the quadratic phase on the logarithmic
 half-line is `-2 λ v²`. -/
@@ -247,7 +246,7 @@ theorem smoothDeriv_morseLogPhasePlus (x0 σ lam : ℝ)
       smoothDeriv (expCoordinate σ ^ 2) =
           smoothDeriv (expCoordinate σ * expCoordinate σ) := by rw [pow_two]
       _ = smoothDeriv (expCoordinate σ) * expCoordinate σ +
-            expCoordinate σ * smoothDeriv (expCoordinate σ) :
+            expCoordinate σ * smoothDeriv (expCoordinate σ) :=
           smoothDeriv.leibniz
       _ = 2 * expCoordinate σ ^ 2 := by
           rw [smoothDeriv_expCoordinate]
@@ -618,26 +617,6 @@ noncomputable def morseLogPhasePlusVInv (x0 σ lam : ℝ)
     (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) : smoothRing :=
   morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam * expCoordinate σ
 
-/-- The stationary-phase reciprocal in the `v` coordinate is exactly
-`-1/(2 λ v)`. -/
-theorem morseLogPhasePlusVInv_eq_expCoordinateInv (x0 σ lam : ℝ)
-    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) :
-    morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam =
-      constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ := by
-  rw [morseLogPhasePlusVInv,
-    morseLogPhasePlusLogInv_eq_quadratic x0 σ lam hx0 hσ hlam]
-  have hmul : expCoordinateInv σ hσ * expCoordinate σ = 1 :=
-    invFn_mul (expCoordinate σ) (expCoordinate_ne_zero hσ)
-  calc
-    constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ ^ 2 *
-        expCoordinate σ =
-      constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ := by
-        congr 1
-        calc
-          expCoordinateInv σ hσ ^ 2 * expCoordinate σ =
-              expCoordinateInv σ hσ *
-                (expCoordinateInv σ hσ * expCoordinate σ) := by ring
-          _ = expCoordinateInv σ hσ := by rw [hmul]; simp
 /-- The logarithmic reciprocal of the stationary phase is the inverse
 of its explicit quadratic derivative `-2 λ v²`. -/
 theorem morseLogPhasePlusLogInv_eq_quadratic (x0 σ lam : ℝ)
@@ -690,9 +669,54 @@ theorem morseLogPhasePlusLogInv_eq_quadratic (x0 σ lam : ℝ)
       (-2 * (lam : ℂ) * ((σ * Real.exp t : ℝ) : ℂ) ^ 2) = 1 at hpoint
   change ((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) : ℝ → ℂ) t =
       -(2 * (lam : ℂ))⁻¹ * (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ 2
-  simp only [expCoordinateInv, invFn_coe, expCoordinate] at hpoint ⊢
-  field_simp [hvcomplex, hlamcomplex] at hpoint ⊢
-  <;> ring
+  have htarget :
+      (-(2 * (lam : ℂ))⁻¹ *
+        (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ 2) *
+        (-2 * (lam : ℂ) * ((σ * Real.exp t : ℝ) : ℂ) ^ 2) = 1 := by
+    field_simp [hvcomplex, hlamcomplex]
+    <;> ring
+  calc
+    ((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) :
+        ℝ → ℂ) t =
+      ((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) :
+        ℝ → ℂ) t * 1 := by simp
+    _ = ((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) :
+          ℝ → ℂ) t *
+        ((-(2 * (lam : ℂ))⁻¹ *
+          (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ 2) *
+          (-2 * (lam : ℂ) * ((σ * Real.exp t : ℝ) : ℂ) ^ 2)) := by
+          rw [htarget]
+    _ = (((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) :
+          ℝ → ℂ) t *
+        (-2 * (lam : ℂ) * ((σ * Real.exp t : ℝ) : ℂ) ^ 2)) *
+        (-(2 * (lam : ℂ))⁻¹ *
+          (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ 2) := by ring
+    _ = -(2 * (lam : ℂ))⁻¹ *
+          (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ 2 := by
+          rw [hpoint]
+          simp
+
+/-- The stationary-phase reciprocal in the `v` coordinate is exactly
+`-1/(2 λ v)`. -/
+theorem morseLogPhasePlusVInv_eq_expCoordinateInv (x0 σ lam : ℝ)
+    (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) :
+    morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam =
+      constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ := by
+  rw [morseLogPhasePlusVInv,
+    morseLogPhasePlusLogInv_eq_quadratic x0 σ lam hx0 hσ hlam]
+  have hmul : expCoordinateInv σ hσ * expCoordinate σ = 1 :=
+    invFn_mul (expCoordinate σ) (expCoordinate_ne_zero hσ)
+  calc
+    constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ ^ 2 *
+        expCoordinate σ =
+      constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ := by
+        congr 1
+        calc
+          expCoordinateInv σ hσ ^ 2 * expCoordinate σ =
+              expCoordinateInv σ hσ *
+                (expCoordinateInv σ hσ * expCoordinate σ) := by ring
+          _ = expCoordinateInv σ hσ := by rw [hmul]; simp
+
 /-- Actual Poisson-row all-order pairing in logarithmic Morse coordinates.
 The amplitude is ampR multiplied by the exact logarithmic Jacobian; the phase
 reciprocals carry the inverse Jacobian. Q_pullback_add_eq_sum cancels these
