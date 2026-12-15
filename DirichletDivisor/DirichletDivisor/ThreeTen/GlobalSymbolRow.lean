@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.Nat.Log
 public import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
 public import DirichletDivisor.ThreeTen.RowSplit
 public import DirichletDivisor.ThreeTen.WindowNormalForm
