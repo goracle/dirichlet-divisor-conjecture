@@ -273,6 +273,20 @@ theorem nextF_zero_eq_stationaryRowOrdinaryL_add
       field_simp [hv']
       <;> ring
 
+/-- The peeled tower itself obeys the same ordinary-plus-central
+recurrence at every level. This is the precise recurrence behind the
+all-order central correction: each new peel applies the ordinary operator
+to the previous level and adds its saddle value divided by v². -/
+theorem chainF_succ_eq_ordinaryL_add
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (j : ℕ)
+    (v : ℝ) (hv : v ≠ 0) :
+    chainF G (j + 1) 0 v =
+      stationaryRowOrdinaryL (chainF G j 0) v +
+        chainF G j 0 0 / (v : ℂ) ^ 2 := by
+  have h := nextF_zero_eq_stationaryRowOrdinaryL_add
+    (isTower_chainF hG j) v hv
+  simpa [chainF] using h
+
 /-- The second finite-chirp endpoint coefficient, split away from
 v = 0. With s = (4πiλ)⁻¹, its central correction is
 s²·(f₁(0)/v - G(0)/v³), where f₁(0) is the first peeled saddle value. -/
