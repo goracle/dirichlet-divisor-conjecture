@@ -464,5 +464,108 @@ theorem finite_chirp_stationaryRow_remainder_le_fixed_constant
         (mul_le_mul_of_nonneg_left hscaleLe (hadNorm_nonneg 8 0))
         (by positivity)
 
+/-- The universal K=8 coefficient after separating the chirp scale
+from the row geometry. Its dependence on the smoothing order is R^16. -/
+noncomputable def stationaryRowRemainderCoefficient (R : ℕ) : ℝ :=
+  (1 / (4 * Real.pi)) ^ 8 * hadNorm 8 0 *
+    (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+      ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12)
+
+/-- After the n⁻² outer weight, the fixed-constant stationary-row remainder
+is bounded by the existing reciprocal-fifth row kernel. Here the positive
+analytic indices n,k correspond to zero-based call-set coordinates n-1,k-1. -/
+theorem stationaryRow_remainder_le_rowKernel
+    (h N : ℝ) (R n k : ℕ)
+    (hh : 0 < h) (hN : 0 < N) (hR : 16 ≤ R)
+    (hn : 1 ≤ n) (hk : 1 ≤ k)
+    {a b : ℝ} (hab : a ≤ b) :
+    ((n : ℝ) ^ 2)⁻¹ *
+      ‖stepFactor (Real.sqrt ((n : ℝ) * N * (k : ℝ))) ^ 8 *
+        ∫ v in a..b,
+          chainF
+            (stationaryRowTower h
+              (Real.sqrt ((n : ℝ) * N / (k : ℝ))) R n) 8 0 v *
+            chirp (Real.sqrt ((n : ℝ) * N * (k : ℝ))) v‖
+      ≤ rowKernel (stationaryRowRemainderCoefficient R) N (n - 1, k - 1) := by
+  let nr : ℝ := (n : ℝ)
+  let kr : ℝ := (k : ℝ)
+  let x0 : ℝ := Real.sqrt (nr * N / kr)
+  let lam : ℝ := Real.sqrt (nr * N * kr)
+  have hn0 : 0 < nr := by
+    dsimp [nr]
+    exact_mod_cast (show 0 < n by omega)
+  have hk0 : 0 < kr := by
+    dsimp [kr]
+    exact_mod_cast (show 0 < k by omega)
+  have hx0 : 0 < x0 := Real.sqrt_pos.mpr (div_pos (mul_pos hn0 hN) hk0)
+  have hlam : 0 < lam := Real.sqrt_pos.mpr (mul_pos (mul_pos hn0 hN) hk0)
+  have hα : 0 ≤ stationaryRowAlpha h x0 n := by
+    unfold stationaryRowAlpha
+    positivity
+  have hrem := finite_chirp_stationaryRow_remainder_le_fixed_constant
+    h x0 lam R n hR hα hx0 hab
+  have hx0sq : x0 ^ 2 = nr * N / kr := by
+    dsimp [x0]
+    rw [Real.sq_sqrt (div_nonneg (mul_nonneg hn0.le hN.le) kr.le)]
+  have hlamsq : lam ^ 2 = nr * N * kr := by
+    dsimp [lam]
+    rw [Real.sq_sqrt (mul_nonneg (mul_nonneg hn0.le hN.le) kr.le)]
+  have hlam8 : lam ^ 8 = (nr * N * kr) ^ 4 := by
+    calc
+      lam ^ 8 = (lam ^ 2) ^ 4 := by ring
+      _ = (nr * N * kr) ^ 4 := by rw [hlamsq]
+  have hpi : 4 * Real.pi ≠ 0 := by positivity
+  have hchirp :
+      (1 / (4 * Real.pi * |lam|)) ^ 8 =
+        (1 / (4 * Real.pi)) ^ 8 * ((nr * N * kr) ^ 4)⁻¹ := by
+    rw [abs_of_pos hlam]
+    calc
+      (1 / (4 * Real.pi * lam)) ^ 8 =
+          (1 / (4 * Real.pi)) ^ 8 * (lam ^ 8)⁻¹ := by
+            field_simp [hpi, hlam.ne']
+            <;> ring
+      _ = (1 / (4 * Real.pi)) ^ 8 * ((nr * N * kr) ^ 4)⁻¹ := by
+            rw [hlam8]
+  have hcore := stationary_row_weight_identity_pos N n k hN hn hk
+  have hscale :
+      (nr ^ 2)⁻¹ *
+          (1 / (4 * Real.pi * |lam|)) ^ 8 *
+          (hadNorm 8 0 *
+            (x0 ^ 2 *
+              (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+                ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12)))
+        = rowKernel (stationaryRowRemainderCoefficient R) N (n - 1, k - 1) := by
+    calc
+      _ = ((1 / (4 * Real.pi)) ^ 8 * hadNorm 8 0 *
+            (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+              ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12)) *
+          ((nr ^ 2)⁻¹ * (nr * N / kr) *
+            ((nr * N * kr) ^ 4)⁻¹) := by
+              rw [hchirp, hx0sq]
+              ring
+      _ = ((1 / (4 * Real.pi)) ^ 8 * hadNorm 8 0 *
+            (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+              ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12)) *
+          ((N ^ 3)⁻¹ * rowInvFive (n - 1) * rowInvFive (k - 1)) := by
+              rw [hcore]
+      _ = rowKernel (stationaryRowRemainderCoefficient R) N (n - 1, k - 1) := by
+              simp [rowKernel, stationaryRowRemainderCoefficient, div_eq_mul_inv]
+              <;> ring
+  calc
+    ((n : ℝ) ^ 2)⁻¹ *
+        ‖stepFactor lam ^ 8 *
+          ∫ v in a..b,
+            chainF (stationaryRowTower h x0 R n) 8 0 v * chirp lam v‖
+      ≤ (nr ^ 2)⁻¹ *
+          ((1 / (4 * Real.pi * |lam|)) ^ 8 *
+            (hadNorm 8 0 *
+              (x0 ^ 2 *
+                (stationaryRowOrder16Constant * (R : ℝ) ^ 16 *
+                  ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12))) :=
+        mul_le_mul_of_nonneg_left hrem (by positivity)
+    _ = rowKernel (stationaryRowRemainderCoefficient R) N (n - 1, k - 1) := by
+        exact hscale
+  simpa [nr, kr, x0, lam] using this
+
 end ThreeTen
 end DirichletDivisor
