@@ -187,5 +187,14 @@ theorem tsum_rowKernel_le_one_div (A N : ℝ) (hN : 0 < N)
       field_simp [hN.ne']
       <;> ring
 
+
+/-- The row kernel is summable on the full lattice, since it is a scalar
+multiple of the reciprocal-fifth product. -/
+theorem summable_rowKernel (A N : ℝ) :
+    Summable (fun p : ℕ × ℕ => rowKernel A N p) := by
+  change Summable (fun p : ℕ × ℕ =>
+    (A / N ^ 3) * (rowInvFive p.1 * rowInvFive p.2))
+  exact summable_rowInvFive_pair.mul_left (A / N ^ 3)
+
 end ThreeTen
 end DirichletDivisor
