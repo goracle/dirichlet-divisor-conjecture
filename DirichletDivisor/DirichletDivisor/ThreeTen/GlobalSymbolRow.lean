@@ -320,14 +320,18 @@ theorem finite_chirp_endpoint_split_succ
         qF (chainF G (j + 1)) v =
         stepFactor lam ^ j *
           (-(stepFactor lam ^ 2) *
-            qF (chainF G (j + 1)) v) := by ring
+            qF (chainF G (j + 1)) v) := by
+      rw [pow_add]
+      ring
     _ = stepFactor lam ^ j *
           (-(stepFactor lam ^ 2 *
               stationaryRowOrdinaryL (chainF G j 0) v) / (v : ℂ) +
             (stepFactor lam ^ 2 * chainF G (j + 1) 0 0) / (v : ℂ) -
             (stepFactor lam ^ 2 * chainF G j 0 0) / (v : ℂ) ^ 3) := by
           rw [hsplit']
-    _ = _ := by ring
+    _ = _ := by
+      rw [pow_add]
+      ring
 
 /-! ### Third boundary coefficient: the q₂ split -/
 
