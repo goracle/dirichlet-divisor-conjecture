@@ -162,14 +162,14 @@ theorem highThetaBand_nonneg (v : ℝ) (hv : 0 ≤ v) : 0 ≤ highThetaBand v :=
 
 theorem highThetaBand_zero_of_le (v : ℝ) (hv : v ≤ 2 / 3) :
     highThetaBand v = 0 := by
-  unfold highThetaBand
+  change highThetaCut (v / 2) - highThetaCut v = 0
   rw [highThetaCut_eq_one v hv,
     highThetaCut_eq_one (v / 2) (by linarith)]
   ring
 
 theorem highThetaBand_zero_of_ge (v : ℝ) (hv : 2 ≤ v) :
     highThetaBand v = 0 := by
-  unfold highThetaBand
+  change highThetaCut (v / 2) - highThetaCut v = 0
   rw [highThetaCut_eq_zero (v / 2) (by linarith),
     highThetaCut_eq_zero v (by linarith)]
   ring
@@ -185,13 +185,16 @@ theorem highThetaBand_partition (t H : ℝ) (hH : 0 < H) (J : ℕ)
       highThetaCut (t / (H * 2 ^ (j + 2))) -
         highThetaCut (t / (H * 2 ^ (j + 1))) := by
     intro j
-    unfold highThetaBand
     have hdenom : (t / (H * 2 ^ (j + 1))) / 2 =
         t / (H * 2 ^ (j + 2)) := by
       rw [div_div]
       congr 1
       rw [pow_succ]
       ring
+    change highThetaCut ((t / (H * 2 ^ (j + 1))) / 2) -
+        highThetaCut (t / (H * 2 ^ (j + 1))) =
+      highThetaCut (t / (H * 2 ^ (j + 2))) -
+        highThetaCut (t / (H * 2 ^ (j + 1)))
     rw [hdenom]
   have hsum := Finset.sum_range_sub
     (fun j : ℕ => highThetaCut (t / (H * 2 ^ (j + 1)))) J
