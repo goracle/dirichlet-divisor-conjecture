@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.ThreeTen.GlobalSymbolChainBound
+public import DirichletDivisor.ThreeTen.FiniteChirpTopL1
 public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 set_option linter.style.whitespace false
@@ -139,21 +140,27 @@ theorem exists_symGV_order16_envelope :
         _ = max (Cs * 2 ^ 16) (Cl * 2 ^ 12) *
               (R : ℝ) ^ 16 * ((1 + |v|)⁻¹) ^ 12 := by rfl
 
+
+/-- The polynomially decaying physical-variable envelope is integrable. -/
+theorem integrable_symGV_order16_envelope :
+    Integrable (fun v : ℝ => ((1 + |v|)⁻¹) ^ 12) := by
+  have hbase : Integrable (fun v : ℝ => (1 + ‖v‖) ^ (-12 : ℝ)) :=
+    integrable_one_add_norm (E := ℝ) (r := 12) (by norm_num)
+  have heq : (fun v : ℝ => (1 + ‖v‖) ^ (-12 : ℝ)) =
+      fun v : ℝ => ((1 + |v|)⁻¹) ^ 12 := by
+    funext v
+    simp [Real.norm_eq_abs, Real.rpow_neg, Real.rpow_natCast]
+  rw [heq] at hbase
+  exact hbase
+
 /-- The order-16 real derivative is integrable, with the expected
 R^16 dependence. -/
 theorem integrable_iteratedDeriv_symGV_16 (R : ℕ) (α : ℝ)
     (hR : 16 ≤ R) (hα : 0 ≤ α) :
     Integrable (fun v : ℝ => (iteratedDeriv 16 (symGV α R) v : ℂ)) := by
   obtain ⟨C, _hC, hbound⟩ := exists_symGV_order16_envelope
-  have hbase : Integrable (fun v : ℝ => (1 + ‖v‖) ^ (-12 : ℝ)) :=
-    integrable_one_add_norm (E := ℝ) (r := 12) (by norm_num)
-  have hbase' : Integrable (fun v : ℝ => ((1 + |v|)⁻¹) ^ 12) := by
-    have heq : (fun v : ℝ => (1 + ‖v‖) ^ (-12 : ℝ)) =
-        fun v : ℝ => ((1 + |v|)⁻¹) ^ 12 := by
-      funext v
-      simp [Real.norm_eq_abs, Real.rpow_neg, Real.rpow_natCast]
-    rw [heq] at hbase
-    exact hbase
+  have hbase' : Integrable (fun v : ℝ => ((1 + |v|)⁻¹) ^ 12) :=
+    integrable_symGV_order16_envelope
   have htopc : Continuous (fun v : ℝ =>
       (iteratedDeriv 16 (symGV α R) v : ℂ)) :=
     (isTower_symGVComplex α R).continuous 16
@@ -166,6 +173,43 @@ theorem integrable_iteratedDeriv_symGV_16 (R : ℕ) (α : ℝ)
   change ‖(iteratedDeriv 16 (symGV α R) v : ℂ)‖ ≤ _
   rw [Complex.norm_real, Real.norm_eq_abs]
   simpa [mul_assoc, mul_comm, mul_left_comm] using hv
+
+
+/-- The L1 norm of the 16th derivative is bounded by the explicit
+integrable envelope, with the expected R^16 factor. -/
+theorem integral_norm_iteratedDeriv_symGV_16_le (R : ℕ) (α : ℝ)
+    (hR : 16 ≤ R) (hα : 0 ≤ α) :
+    ∫ v : ℝ, ‖symGVComplexTower α R 16 v‖ ≤
+      C * (R : ℝ) ^ 16 *
+        ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by
+  obtain ⟨C, _hC, hbound⟩ := exists_symGV_order16_envelope
+  have hnorm : Integrable (fun v : ℝ => ‖symGVComplexTower α R 16 v‖) :=
+    (integrable_iteratedDeriv_symGV_16 R α hR hα).norm
+  have hmajor : Integrable (fun v : ℝ =>
+      (C * (R : ℝ) ^ 16) * ((1 + |v|)⁻¹) ^ 12) :=
+    (integrable_symGV_order16_envelope).const_mul (C * (R : ℝ) ^ 16)
+  calc
+    ∫ v : ℝ, ‖symGVComplexTower α R 16 v‖
+        ≤ ∫ v : ℝ, (C * (R : ℝ) ^ 16) * ((1 + |v|)⁻¹) ^ 12 :=
+          integral_mono hnorm hmajor (fun v => ?_)
+    _ = C * (R : ℝ) ^ 16 *
+          ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by rw [integral_const_mul]
+  · have hv := hbound R α v hR hα
+    change ‖(iteratedDeriv 16 (symGV α R) v : ℂ)‖ ≤ _
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    simpa [mul_assoc, mul_comm, mul_left_comm] using hv
+
+/-- The K=8 finite-chirp remainder for the actual composed global symbol.
+Only the 16th derivative needs to be integrable. -/
+theorem finite_chirp_remainder_symGV_8 (lam : ℝ) (R : ℕ) (α : ℝ)
+    (hR : 16 ≤ R) (hα : 0 ≤ α) {a b : ℝ} (hab : a ≤ b) :
+    ‖stepFactor lam ^ 8 *
+      ∫ v in a..b, chainF (symGVComplexTower α R) 8 0 v * chirp lam v‖
+      ≤ (1 / (4 * Real.pi * |lam|)) ^ 8 *
+        (hadNorm 8 0 * ∫ v : ℝ, ‖symGVComplexTower α R 16 v‖) := by
+  apply finite_chirp_remainder_G_top_le lam (isTower_symGVComplex α R) 8
+  · simpa using integrable_iteratedDeriv_symGV_16 R α hR hα
+  · exact hab
 
 end ThreeTen
 end DirichletDivisor
