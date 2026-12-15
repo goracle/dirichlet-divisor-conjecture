@@ -47,7 +47,8 @@ theorem exists_uniform_rhoDerivCoeff_large_off_16 :
         (div_le_div_of_nonneg_right hCC' (by positivity)))
     (fun j => by
       by_cases hj : j < 16
-      · exact rhoDerivCoeff_large_off 16 j hj
+      · obtain ⟨C, hC, hbound⟩ := rhoDerivCoeff_large_off 16 j hj
+        exact ⟨C, hC, fun _ => hbound⟩
       · exact ⟨0, le_rfl, fun hj' => (hj hj').elim⟩)
     16
   exact ⟨C, hC, fun j hj hjlt ρ hρ => hQ j hj hjlt ρ hρ⟩
