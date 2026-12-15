@@ -137,7 +137,132 @@ lemma map_pow_of_hdu (d : RingDeriv F) {x u : F} (hdu : d u = -(d x) * u ^ 2)
     push_cast
     ring
 
+  /-- A derivation kills natural-number casts. -/
+lemma map_natCast (d : RingDeriv F) (n : ℕ) : d (n : F) = 0 := by
+  induction n with
+  | zero => exact d.map_zero
+  | succ n ih =>
+      rw [Nat.cast_succ, d.map_add, ih, d.map_one]
+      simp
+
+  /-- A derivation kills every power of an element it kills. -/
+  lemma map_pow_of_map_zero (d : RingDeriv F) {a : F}
+      (ha : d a = 0) (n : ℕ) : d (a ^ n) = 0 := by
+    induction n with
+    | zero => exact d.map_one
+    | succ n ih =>
+        rw [pow_succ, d.leibniz, ih, ha]
+        simp
+
 end RingDeriv
+
+/-- The odd double factorial (2n - 1)!!, with (-1)!! = 1. -/
+def oddDoubleFactorial : ℕ → ℕ
+  | 0 => 1
+  | n + 1 => (2 * n + 1) * oddDoubleFactorial n
+
+@[simp] lemma oddDoubleFactorial_zero : oddDoubleFactorial 0 = 1 := rfl
+
+@[simp] lemma oddDoubleFactorial_succ (n : ℕ) :
+    oddDoubleFactorial (n + 1) =
+      (2 * n + 1) * oddDoubleFactorial n := rfl
+
+/-- The coefficient of u^(2(i+1)) in the order-j saddle correction.
+Here u represents the reciprocal of the nonresonant endpoint coordinate. -/
+def centralCorrectionTerm (g : ℕ → F) (u : F) (j i : ℕ) : F :=
+  (-1 : F) ^ i * (oddDoubleFactorial (i + 1) : F) *
+    g (j - (i + 1)) * u ^ (2 * (i + 1))
+
+/-- The explicit finite central correction
+Σ_{i<j} (-1)^i (2i+1)!! g_(j-i-1) u^(2i+2). -/
+def centralCorrection (g : ℕ → F) (u : F) (j : ℕ) : F :=
+  ∑ i ∈ Finset.range j, centralCorrectionTerm g u j i
+
+/-- The central correction satisfies the same peel recurrence as the
+difference between the divided-difference tower and the ordinary operator
+tower. This is the all-order double-factorial identity, stated in a form
+that works in any commutative ring with a derivation. The hypotheses say
+that x is the coordinate (d x = 1), u is its reciprocal
+(d u = -u²), and the saddle values g j are constants. -/
+theorem centralCorrection_succ
+    (d : RingDeriv F) (x u : F) (g : ℕ → F)
+    (hdx : d x = 1)
+    (hdu : d u = -(d x) * u ^ 2)
+    (hg : ∀ j, d (g j) = 0) (j : ℕ) :
+    d (centralCorrection g u j * u) + g j * u ^ 2 =
+      centralCorrection g u (j + 1) := by
+  have hminus : d (-1 : F) = 0 := by
+    rw [d.map_neg, d.map_one]
+    simp
+  have hcoeff (i : ℕ) :
+      d ((-1 : F) ^ i * (oddDoubleFactorial (i + 1) : F) *
+        g (j - (i + 1))) = 0 := by
+    rw [d.leibniz, d.leibniz,
+      d.map_pow_of_map_zero hminus i,
+      d.map_natCast, hg]
+    simp
+  have hderivTerm (i : ℕ) :
+      d (centralCorrectionTerm g u j i * u) =
+        ((-1 : F) ^ i * (oddDoubleFactorial (i + 1) : F) *
+          g (j - (i + 1))) *
+          (-((2 * (i + 1) + 1 : ℕ) : F) *
+            u ^ (2 * (i + 1) + 2)) := by
+    have hpower :
+        centralCorrectionTerm g u j i * u =
+          ((-1 : F) ^ i * (oddDoubleFactorial (i + 1) : F) *
+            g (j - (i + 1))) *
+            u ^ (2 * (i + 1) + 1) := by
+      simp [centralCorrectionTerm, pow_succ, mul_assoc]
+    rw [hpower, d.leibniz, hcoeff i, zero_mul,
+      d.map_pow_of_hdu hdu (2 * (i + 1) + 1), hdx]
+    push_cast
+    ring
+  have hsumMul :
+      centralCorrection g u j * u =
+        ∑ i ∈ Finset.range j, centralCorrectionTerm g u j i * u := by
+    simp [centralCorrection, Finset.sum_mul]
+  have hderiv :
+      d (centralCorrection g u j * u) =
+        ∑ i ∈ Finset.range j,
+          d (centralCorrectionTerm g u j i * u) := by
+    rw [hsumMul, d.map_sum]
+  have hshift (i : ℕ) :
+      centralCorrectionTerm g u (j + 1) (i + 1) =
+        d (centralCorrectionTerm g u j i * u) := by
+    rw [hderivTerm]
+    have hidx : j + 1 - ((i + 1) + 1) = j - (i + 1) := by omega
+    rw [centralCorrectionTerm, centralCorrectionTerm, hidx,
+      show i + 2 = (i + 1) + 1 by omega,
+      oddDoubleFactorial_succ]
+    push_cast
+    ring
+  have hsplit :
+      centralCorrection g u (j + 1) =
+        (∑ i ∈ Finset.range j,
+          centralCorrectionTerm g u (j + 1) (i + 1)) +
+          g j * u ^ 2 := by
+    unfold centralCorrection
+    calc
+      (∑ i ∈ Finset.range (j + 1),
+          centralCorrectionTerm g u (j + 1) i) =
+        (∑ i ∈ Finset.range j,
+          centralCorrectionTerm g u (j + 1) (i + 1)) +
+            centralCorrectionTerm g u (j + 1) 0 :=
+        Finset.sum_range_succ' _ _
+      _ = _ := by
+        simp [centralCorrectionTerm, oddDoubleFactorial]
+        ring
+  calc
+    d (centralCorrection g u j * u) + g j * u ^ 2
+        = (∑ i ∈ Finset.range j,
+            centralCorrectionTerm g u (j + 1) (i + 1)) +
+              g j * u ^ 2 := by
+          rw [hderiv]
+          congr 1
+          apply Finset.sum_congr rfl
+          intro i hi
+          exact hshift i
+    _ = centralCorrection g u (j + 1) := hsplit.symm
 
 section Field
 
