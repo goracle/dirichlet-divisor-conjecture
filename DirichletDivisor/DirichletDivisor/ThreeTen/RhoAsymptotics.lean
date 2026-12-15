@@ -176,9 +176,13 @@ theorem inv_r_le_two_div_one_add_abs_of_one_le (v : ℝ) (hρ : 1 ≤ r v) :
     (r v)⁻¹ ≤ 2 / (1 + |v|) := by
   have h := one_add_abs_le_two_mul_r_of_one_le v hρ
   have hden : 0 < 1 + |v| := by positivity
-  rw [inv_eq_one_div]
-  apply (div_le_iff₀ hden).2
-  nlinarith
+  have hcross : (r v)⁻¹ * (1 + |v|) ≤ 2 := by
+    have hmul := mul_le_mul_of_nonneg_right h
+      (inv_nonneg.mpr (r_pos v).le)
+    have hcancel : (2 * r v) * (r v)⁻¹ = 2 := by
+      field_simp [(r_pos v).ne']
+    nlinarith
+  exact (le_div_iff₀ hden).2 hcross
 
 end ThreeTen
 end DirichletDivisor
