@@ -874,10 +874,11 @@ theorem highBandKernel_fixedT_transform (ξ t : ℝ)
     intro u hu
     have hb' : (1 : ℝ) ≤ b := hb
     rw [Set.uIcc_of_le hb'] at hu
-    have hu0 : 0 ≤ u := le_trans (by norm_num) hu.1
+    rcases hu with ⟨huRight, hub⟩
+    have hu0 : 0 ≤ u := le_trans (by norm_num) huRight
     have habs : 1 ≤ |u| := by
       rw [abs_of_nonneg hu0]
-      exact hu.1
+      exact huRight
     have hη : eta u = 0 := eta_eq_zero u habs
     simp [G, hη]
   have hleft : (∫ u in a..(-1 : ℝ), G u) = 0 := by
@@ -916,8 +917,7 @@ theorem highBandKernel_fixedT_transform (ξ t : ℝ)
                   Complex.exp (((2 * Real.pi * ζ * u : ℝ) : ℂ) * Complex.I)) := by
           apply intervalIntegral.integral_congr
           intro u _
-          congr 2
-          ring
+          rw [show 2 * Real.pi * (ζ * u) = 2 * Real.pi * ζ * u by ring]
         rw [hfrequency, highBandKernel_etaFourier_eq_Fs ζ]
   have hsplit1 :
       (∫ u in a..b, G u) =
