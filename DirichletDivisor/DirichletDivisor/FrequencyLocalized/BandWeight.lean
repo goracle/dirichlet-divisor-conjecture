@@ -998,7 +998,7 @@ theorem highBandKernel_Fs_integrand_norm_le (ξ t : ℝ)
     dsimp [ζ]
     have hdenAbs : |3 * (1 + t)| = 3 * (1 + t) := abs_of_pos hden
     rw [abs_div, hdenAbs]
-    exact div_le_div_of_nonneg_left (abs_nonneg ξ) (by norm_num) hden_le
+    exact div_le_div_of_nonneg_left (abs_nonneg ξ) hden hden_le
   have hsqrt : Real.sqrt (|ξ| / 6) ≤ Real.sqrt |ζ| :=
     Real.sqrt_le_sqrt hfreq
   have hroot : Real.sqrt (|ξ| / 6) = Real.sqrt |ξ| / Real.sqrt 6 := by
