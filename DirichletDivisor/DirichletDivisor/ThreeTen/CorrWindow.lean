@@ -1,1 +1,1 @@
-import DirichletDivisor.FrequencyLocalized.CorrWindow
+public import DirichletDivisor.FrequencyLocalized.CorrWindow

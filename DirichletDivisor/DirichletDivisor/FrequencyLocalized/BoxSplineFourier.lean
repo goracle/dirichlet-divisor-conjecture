@@ -1,5 +1,5 @@
 module
-public import DirichletDivisor.ThreeTen.FourierB2
+public import DirichletDivisor.FrequencyLocalized.FourierB2
 public import DirichletDivisor.ThreeTen.BoxSpline
 
 @[expose] public section

@@ -1,5 +1,5 @@
-import DirichletDivisor.BandKernel
-import DirichletDivisor.ThreeTen.BandPoisson
+import DirichletDivisor.FrequencyLocalized.BandKernel
+import DirichletDivisor.FrequencyLocalized.BandPoisson
 
 set_option linter.style.whitespace false
 

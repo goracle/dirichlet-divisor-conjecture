@@ -1,1 +1,1 @@
-import DirichletDivisor.FrequencyLocalized.FsDecayNeg
+public import DirichletDivisor.FrequencyLocalized.FsDecayNeg

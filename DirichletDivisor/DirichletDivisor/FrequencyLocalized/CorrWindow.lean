@@ -1,4 +1,4 @@
-import DirichletDivisor.ThreeTen.Hyperbola
+import DirichletDivisor.FrequencyLocalized.Hyperbola
 
 set_option linter.style.whitespace false
 

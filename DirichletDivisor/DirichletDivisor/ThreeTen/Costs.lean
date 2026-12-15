@@ -1,1 +1,1 @@
-import DirichletDivisor.FrequencyLocalized.Costs
+public import DirichletDivisor.FrequencyLocalized.Costs

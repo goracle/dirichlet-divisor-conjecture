@@ -1,5 +1,5 @@
 import DirichletDivisor.Sladkey.LowProductSpineLength
-import DirichletDivisor.ThreeTen.Costs
+import DirichletDivisor.FrequencyLocalized.Costs
 
 set_option linter.style.whitespace false
 

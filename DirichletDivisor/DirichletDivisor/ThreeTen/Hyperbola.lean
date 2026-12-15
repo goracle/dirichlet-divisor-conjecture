@@ -1,1 +1,1 @@
-import DirichletDivisor.FrequencyLocalized.Hyperbola
+public import DirichletDivisor.FrequencyLocalized.Hyperbola

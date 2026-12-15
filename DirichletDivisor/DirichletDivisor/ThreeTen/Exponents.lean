@@ -1,1 +1,1 @@
-import DirichletDivisor.FrequencyLocalized.Exponents
+public import DirichletDivisor.FrequencyLocalized.Exponents
