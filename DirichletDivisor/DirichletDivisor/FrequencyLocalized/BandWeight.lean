@@ -625,6 +625,36 @@ theorem highBandKernel_affine_weight (u : ℝ) (hu : -1 ≤ u) :
   field_simp
   ring
 
+/-- The fixed-support eta Fourier integral is exactly the negative-exponent
+Gevrey transform with its rational Jacobian weight. -/
+theorem highBandKernel_etaFourier_eq_Fs (ζ : ℝ) :
+    (∫ u in (-1 : ℝ)..1,
+      ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+        Complex.exp (((2 * Real.pi * ζ * u : ℝ) : ℂ) * Complex.I)) =
+      ((3 / 5 : ℝ) : ℂ) * Fs (-1) (1 / 5) ζ := by
+  rw [Fs_eq_hk0]
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro u hu
+  rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hu
+  by_cases hlt : |u| < 1
+  · rw [hk_of_lt (-1) (1 / 5) 0 u hlt, iteratedDeriv_zero]
+    unfold fc Ek
+    have hweight := highBandKernel_affine_weight u hu.1
+    have harg : 1 + (1 / 5 : ℝ) * u = 1 + u / 5 := by ring
+    rw [harg]
+    have hreal :
+        3 / (u + 5) * eta u =
+          (3 / 5) * (eta u * (1 + u / 5) ^ (-1 : ℝ)) := by
+      rw [hweight]
+      ring
+    rw [hreal]
+    push_cast
+    ring
+  · have hη : eta u = 0 := eta_eq_zero u (not_lt.mp hlt)
+    rw [hk_of_not_lt (-1) (1 / 5) 0 u hlt, hη]
+    simp
+
 /-- Pointwise complex-integrand transformation for the fixed-t affine substitution.
 The factor c is the Jacobian; after multiplying it into 3/v, the rational
 weight becomes 3/(u+5), and the oscillatory phase splits into its two factors. -/
