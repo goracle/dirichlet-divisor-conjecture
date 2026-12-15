@@ -157,6 +157,66 @@ theorem stationaryRowTower_zero_eq_windowG (h x0 : ℝ) (R n : ℕ) (v : ℝ)
 
 
 
+/-- The complete finite-chirp ledger for a stationary row in Morse
+coordinates. The boundary sum contains every q_j endpoint correction
+(j = 0, ..., K-1); neither endpoint is suppressed. -/
+noncomputable def stationaryRowChirpExpansion
+    (h x0 lam : ℝ) (R n K : ℕ) (a b : ℝ) : ℂ :=
+  finitePhi lam a b *
+      (∑ j ∈ Finset.range K,
+        stepFactor lam ^ j * chainF (stationaryRowTower h x0 R n) j 0 0)
+    - ∑ j ∈ Finset.range K, stepFactor lam ^ (j + 1) *
+        (qF (chainF (stationaryRowTower h x0 R n) j) b * chirp lam b -
+          qF (chainF (stationaryRowTower h x0 R n) j) a * chirp lam a)
+    + stepFactor lam ^ K *
+        ∫ v in a..b,
+          chainF (stationaryRowTower h x0 R n) K 0 v * chirp lam v
+
+/-- Exact K-term finite-chirp expansion for the actual stationary-row
+amplitude after the Morse substitution. This is the q-term ledger used for
+endpoint accounting. -/
+theorem stationaryRow_finite_chirp_expansion
+    (h x0 lam : ℝ) (R n K : ℕ) (a b : ℝ) (hlam : lam ≠ 0) :
+    ∫ v in a..b, stationaryRowTower h x0 R n 0 v * chirp lam v =
+      stationaryRowChirpExpansion h x0 lam R n K a b := by
+  unfold stationaryRowChirpExpansion
+  exact finite_chirp_expansion lam hlam
+    (stationaryRowTower h x0 R n)
+    (isTower_stationaryRowTower h x0 R n) a b K
+
+/-- The original Poisson-row integral, with the complete finite-chirp
+expansion inserted. The endpoints are the true transformed endpoints
+vmap(x₀,m) and vmap(x₀,Y). -/
+theorem stationaryRow_integral_expansion
+    (h c ν : ℝ) (R n K : ℕ) (m Y : ℝ)
+    (hh : 0 < h) (hc : 0 < c) (hν : 0 < ν)
+    (hn : 1 ≤ n) (hm : 0 < m) (hmY : m ≤ Y) :
+    ∫ t in m..Y, (ampR h R n t : ℂ) * eF (Fphase c ν) t =
+      Complex.exp (2 * Real.pi * I * (-2 * Real.sqrt (c * ν) : ℝ)) *
+        stationaryRowChirpExpansion h
+          (Real.sqrt (c / ν)) (Real.sqrt (c * ν)) R n K
+          (vmap (Real.sqrt (c / ν)) m) (vmap (Real.sqrt (c / ν)) Y) := by
+  let x0 : ℝ := Real.sqrt (c / ν)
+  let lam : ℝ := Real.sqrt (c * ν)
+  let a : ℝ := vmap x0 m
+  let b : ℝ := vmap x0 Y
+  have hx0 : 0 < x0 := Real.sqrt_pos.mpr (div_pos hc hν)
+  have hlam : lam ≠ 0 :=
+    (Real.sqrt_pos.mpr (mul_pos hc hν)).ne'
+  have hrow := stationaryRow_finite_chirp_expansion
+    h x0 lam R n K a b hlam
+  calc
+    ∫ t in m..Y, (ampR h R n t : ℂ) * eF (Fphase c ν) t =
+        Complex.exp (2 * Real.pi * I * (-2 * lam : ℝ)) *
+          ∫ v in a..b, stationaryRowTower h x0 R n 0 v * chirp lam v := by
+          simpa [x0, lam, a, b] using
+            (stationaryRow_integral_change_variables h c ν R n m Y
+              hh hc hν hn hm hmY)
+    _ = Complex.exp (2 * Real.pi * I * (-2 * lam : ℝ)) *
+          stationaryRowChirpExpansion h x0 lam R n K a b := by
+          rw [← hrow]
+  simpa [x0, lam, a, b] using this
+
 /-- Exact finite-interval change of variables for an actual Poisson row.
 The original t-integral becomes an incomplete Fresnel integral on the
 corresponding Morse-coordinate interval. -/
