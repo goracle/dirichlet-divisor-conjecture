@@ -217,14 +217,15 @@ discharge analytic evaluator obligations.
 
 ## Progress estimate
 
-**Approximately 40% complete toward the actual \(N^{3/10+o(1)}\) algorithm.**
-The arithmetic reduction, exponent optimization, exact smoothing identity,
-local smoothed error theorem, finite-interval chirp recurrence, and much of
-the endpoint/evaluator architecture are solid. The percentage does not rise
-just because more research-note analysis is written: the \(m=16\) symbol
-estimate is not yet formalized and no concrete S-side CountedPlan achieves
-the target. Lens transfer and the balanced, low-forest, and correction
-primitives also remain open.
+**Approximately 46% complete toward the actual \\(N^{3/10+o(1)}\\) algorithm.**
+The arithmetic reduction, exponent optimization, smoothing identity and local
+accuracy theorem, finite-interval chirp recurrence, endpoint algebra, and
+much of the evaluator architecture are solid. The global-symbol ingredients
+are now largely formalized, but the order-16 v-space envelope and its L¹
+instantiation are not yet a Lean theorem. The percentage remains below half
+because the concrete S-side CountedPlan, lens-to-dual transfer, and balanced,
+low-forest, and correction evaluator bounds still block an end-to-end
+ArchData instance.
 
 Detailed work remains in 3-10_balanced_1d.md, 3-10_wp_b1_b2_audit.md,
 3-10_wp_b3_audit.md, 3-10_wp_b4_audit.md,
