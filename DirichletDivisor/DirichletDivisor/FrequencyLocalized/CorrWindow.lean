@@ -1,0 +1,107 @@
+import DirichletDivisor.ThreeTen.Hyperbola
+
+set_option linter.style.whitespace false
+
+/-!
+# The local correction lives on `≤ 2L + 1` integers (`3-10_conditional_case.md` (2.2)–(2.3))
+
+`corrSum` (in `Hyperbola.lean`) is indexed by divisor pairs `(a, b)`.  Grouping pairs by
+their product `m = ab`:
+
+* `corrSum_eq_window` : `Corr = Σ_{m ∈ W} d_{Y,X}(m) · E(N - m)`, where
+  `W = {m : |N - m| < L}` and `d_{Y,X}(m) = #{(a, b) : a ≤ Y, b ≤ X, ab = m}`;
+* `card_window_le`    : `#W ≤ 2L + 1`.
+
+So the correction needs the divisor data of at most `2L + 1` integers — one factorization
+each (Lenstra–Pomerance), which is the `hcorr` cost model of `Conditional.lean`.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+open Finset MeasureTheory
+
+/-- The correction window `W = {m ≤ ⌊N + L⌋₊ : |N - m| < L}`. -/
+noncomputable def window (N L : ℝ) : Finset ℕ :=
+  (range (⌊N + L⌋₊ + 1)).filter (fun m => |N - (m : ℝ)| < L)
+
+/-- Restricted divisor-pair count `d_{Y,X}(m) = #{(a, b) ∈ [1,Y] × [1,X] : ab = m}`. -/
+def dYX (Y X m : ℕ) : ℕ :=
+  ((Icc 1 Y ×ˢ Icc 1 X).filter (fun p => p.1 * p.2 = m)).card
+
+theorem mem_window {N L : ℝ} {m : ℕ} (hm : m ∈ window N L) : |N - (m : ℝ)| < L := by
+  unfold window at hm
+  exact (mem_filter.mp hm).2
+
+/-- Every correction pair has its product in the window. -/
+theorem prod_mem_window (N L : ℝ) (Y X : ℕ) :
+    ∀ p ∈ (Icc 1 Y ×ˢ Icc 1 X).filter (fun p => |N - ((p.1 * p.2 : ℕ) : ℝ)| < L),
+      p.1 * p.2 ∈ window N L := by
+  intro p hp
+  have hlt : |N - ((p.1 * p.2 : ℕ) : ℝ)| < L := (mem_filter.mp hp).2
+  have hup : ((p.1 * p.2 : ℕ) : ℝ) < N + L := by
+    have := (abs_lt.mp hlt).1
+    linarith
+  have hle : p.1 * p.2 ≤ ⌊N + L⌋₊ := Nat.le_floor hup.le
+  unfold window
+  rw [mem_filter, mem_range]
+  exact ⟨Nat.lt_succ_of_le hle, hlt⟩
+
+/-- On the window, the fiber of the correction filter over `m` is the full divisor-pair
+fiber. -/
+theorem card_fiber (N L : ℝ) (Y X m : ℕ) (hm : m ∈ window N L) :
+    (((Icc 1 Y ×ˢ Icc 1 X).filter (fun p => |N - ((p.1 * p.2 : ℕ) : ℝ)| < L)).filter
+      (fun p => p.1 * p.2 = m)).card = dYX Y X m := by
+  have hmW := mem_window hm
+  unfold dYX
+  rw [Finset.filter_filter]
+  congr 1
+  apply Finset.filter_congr
+  intro p _
+  constructor
+  · intro hp
+    exact hp.2
+  · intro hp
+    refine ⟨?_, hp⟩
+    rw [hp]
+    exact hmW
+
+/-- **Grouping by product.**  `Corr = Σ_{m ∈ W} d_{Y,X}(m) E(N - m)`. -/
+theorem corrSum_eq_window (ψ : Measure ℝ) (L N : ℝ) (Y X : ℕ) :
+    corrSum ψ L N Y X = ∑ m ∈ window N L, (dYX Y X m : ℝ) * defect ψ (N - (m : ℝ)) := by
+  unfold corrSum
+  rw [← Finset.sum_fiberwise_of_maps_to' (prod_mem_window N L Y X)
+    (fun m : ℕ => defect ψ (N - (m : ℝ)))]
+  refine Finset.sum_congr rfl (fun m hm => ?_)
+  rw [Finset.sum_const, nsmul_eq_mul, card_fiber N L Y X m hm]
+
+/-- **Window size.**  `#W ≤ 2L + 1` (for `N ≥ 0`, `L ≥ 0`). -/
+theorem card_window_le (N L : ℝ) (hN : 0 ≤ N) (hL : 0 ≤ L) :
+    ((window N L).card : ℝ) ≤ 2 * L + 1 := by
+  have hsub : window N L ⊆ Icc ⌈N - L⌉₊ ⌊N + L⌋₊ := by
+    intro m hm
+    have hmW := mem_window hm
+    have hm' := hm
+    unfold window at hm'
+    rw [mem_filter, mem_range] at hm'
+    have hlow : N - L ≤ (m : ℝ) := by
+      have := (abs_lt.mp hmW).2
+      linarith
+    rw [mem_Icc]
+    exact ⟨Nat.ceil_le.mpr hlow, Nat.lt_succ_iff.mp hm'.1⟩
+  have hc := Finset.card_le_card hsub
+  rw [Nat.card_Icc] at hc
+  have ha : N - L ≤ (⌈N - L⌉₊ : ℝ) := Nat.le_ceil (N - L)
+  have hb : (⌊N + L⌋₊ : ℝ) ≤ N + L := Nat.floor_le (by linarith)
+  have hcast : ((⌊N + L⌋₊ + 1 - ⌈N - L⌉₊ : ℕ) : ℝ) ≤ 2 * L + 1 := by
+    by_cases hab : ⌈N - L⌉₊ ≤ ⌊N + L⌋₊ + 1
+    · rw [Nat.cast_sub hab]
+      push_cast
+      linarith
+    · rw [Nat.sub_eq_zero_of_le (show ⌊N + L⌋₊ + 1 ≤ ⌈N - L⌉₊ by omega), Nat.cast_zero]
+      linarith
+  calc ((window N L).card : ℝ) ≤ ((⌊N + L⌋₊ + 1 - ⌈N - L⌉₊ : ℕ) : ℝ) := by exact_mod_cast hc
+    _ ≤ 2 * L + 1 := hcast
+
+end ThreeTen
+end DirichletDivisor

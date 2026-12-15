@@ -23,8 +23,6 @@ import DirichletDivisor.Stirling
 import DirichletDivisor.Decay
 import DirichletDivisor.Gevrey
 import DirichletDivisor.FsDecay
-import DirichletDivisor.FsDecayNeg
-import DirichletDivisor.BandKernel
 import DirichletDivisor.TailSum
 import DirichletDivisor.TailSeries
 import DirichletDivisor.DivisorTail
@@ -335,26 +333,20 @@ import DirichletDivisor.HigherSplineTailBound
 import DirichletDivisor.HigherSplineResidual
 import DirichletDivisor.HigherSplineCoupled
 
-import DirichletDivisor.ThreeTen.Exponents
+import DirichletDivisor.FrequencyLocalized
+
 import DirichletDivisor.ThreeTen.BalancedExponents
 import DirichletDivisor.ThreeTen.Arch
 import DirichletDivisor.ThreeTen.LensRuns
 import DirichletDivisor.ThreeTen.BlockPlan
-import DirichletDivisor.ThreeTen.OscRegroup
-import DirichletDivisor.ThreeTen.CostPlan
 import DirichletDivisor.ThreeTen.BalancedPlan
 import DirichletDivisor.ThreeTen.CorrectionPlan
 import DirichletDivisor.ThreeTen.LowForestPlan
 import DirichletDivisor.ThreeTen.SSidePlan
 import DirichletDivisor.ThreeTen.Cone
 import DirichletDivisor.ThreeTen.SmoothDefect
-import DirichletDivisor.ThreeTen.Costs
-import DirichletDivisor.ThreeTen.LowSide
-import DirichletDivisor.ThreeTen.Hyperbola
 import DirichletDivisor.ThreeTen.Ledger
-import DirichletDivisor.ThreeTen.CorrWindow
 import DirichletDivisor.ThreeTen.BernoulliReal
-import DirichletDivisor.ThreeTen.FourierB2
 import DirichletDivisor.ThreeTen.EulerMaclaurin
 import DirichletDivisor.ThreeTen.Oscillatory
 import DirichletDivisor.ThreeTen.Quadrature
@@ -405,15 +397,11 @@ import DirichletDivisor.ThreeTen.GlobalSymbolRow
 import DirichletDivisor.ThreeTen.RhoAsymptotics
 import DirichletDivisor.ThreeTen.CorrQuadrature
 import DirichletDivisor.ThreeTen.BoxSpline
-import DirichletDivisor.ThreeTen.BoxSplineFourier
 import DirichletDivisor.ThreeTen.DualTail
 import DirichletDivisor.ThreeTen.SmoothSBox
 import DirichletDivisor.ThreeTen.ColumnPoisson
-import DirichletDivisor.ThreeTen.BandPoisson
-import DirichletDivisor.BandWeight
 import DirichletDivisor.DualSumBound
 import DirichletDivisor.DualBandTail
-import DirichletDivisor.CubicBalance
 import DirichletDivisor.CubicMomentTable
 import DirichletDivisor.CubicEnvelope
 import DirichletDivisor.CubicParameters
