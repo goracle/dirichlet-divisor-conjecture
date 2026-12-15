@@ -531,9 +531,7 @@ private theorem expCoordinateDeriv_apply_comp
   have hcomp := hf.scomp t hcoord
   have hcomp' : HasDerivAt (fun y : ℝ => f (σ * Real.exp y))
       (((σ * Real.exp t : ℝ) : ℂ) * f') t := by
-    convert hcomp using 1
-    · rfl
-    · simpa only [Complex.real_smul]
+    simpa only [Function.comp_apply, Complex.real_smul] using hcomp
   have hfun : (H : ℝ → ℂ) = fun y : ℝ => f (σ * Real.exp y) := by
     funext y
     exact hH y
@@ -745,7 +743,7 @@ theorem morseLogEndpointScale_mul_phasePlusVInv
         (constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ) =
       (constFn ((2 * Real.pi * Complex.I)⁻¹) *
         constFn (-(2 * (lam : ℂ))⁻¹)) * expCoordinateInv σ hσ := by
-          rw [mul_assoc]
+          rw [← mul_assoc]
     _ = (-constFn (stepFactor lam)) * expCoordinateInv σ hσ := by
           rw [hconst]
     _ = -(constFn (stepFactor lam) * expCoordinateInv σ hσ) := by
