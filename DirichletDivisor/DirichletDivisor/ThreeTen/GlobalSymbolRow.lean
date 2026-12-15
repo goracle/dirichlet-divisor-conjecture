@@ -521,6 +521,79 @@ theorem stationaryRowRemainder_full_lattice_budget
             stationaryRowRemainderCoefficient_budget_identity R
       _ ≤ N ^ 2 := hscale
 
+/-! ### Summing the actual row remainders on the full Poisson lattice -/
+
+/-- The weighted K=8 remainder for the row indexed by the zero-based pair
+p. Its analytic indices are n = p.1 + 1 and k = p.2 + 1, matching
+gcol_poisson's convention. The endpoint functions may be chosen separately
+for each row; only a p ≤ b p is needed. -/
+noncomputable def stationaryRowRemainderMass
+    (h N : ℝ) (R : ℕ) (a b : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
+  let n : ℕ := p.1 + 1
+  let k : ℕ := p.2 + 1
+  (((n : ℝ) ^ 2)⁻¹ *
+    ‖stepFactor (Real.sqrt ((n : ℝ) * N * (k : ℝ))) ^ 8 *
+      ∫ v in a p..b p,
+        chainF
+          (stationaryRowTower h
+            (Real.sqrt ((n : ℝ) * N / (k : ℝ))) R n) 8 0 v *
+          chirp (Real.sqrt ((n : ℝ) * N * (k : ℝ))) v‖)
+
+/-- Each actual weighted row remainder is dominated by its reciprocal-fifth
+kernel term, with no restriction to the stationary cone k ≥ Qn. -/
+theorem stationaryRowRemainderMass_le_rowKernel
+    (h N : ℝ) (R : ℕ) (a b : ℕ × ℕ → ℝ)
+    (hh : 0 < h) (hN : 0 < N) (hR : 16 ≤ R)
+    (p : ℕ × ℕ) (hab : a p ≤ b p) :
+    stationaryRowRemainderMass h N R a b p ≤
+      rowKernel (stationaryRowRemainderCoefficient R) N p := by
+  have hn : 1 ≤ p.1 + 1 := by omega
+  have hk : 1 ≤ p.2 + 1 := by omega
+  simpa [stationaryRowRemainderMass, Nat.add_sub_cancel] using
+    (stationaryRow_remainder_le_rowKernel h N R
+      (p.1 + 1) (p.2 + 1) hh hN hR hn hk (hab))
+
+/-- The actual K=8 row-remainder family is summable whenever its integration
+intervals are correctly oriented. -/
+theorem summable_stationaryRowRemainderMass
+    (h N : ℝ) (R : ℕ) (a b : ℕ × ℕ → ℝ)
+    (hh : 0 < h) (hN : 0 < N) (hR : 16 ≤ R)
+    (hab : ∀ p : ℕ × ℕ, a p ≤ b p) :
+    Summable (stationaryRowRemainderMass h N R a b) := by
+  apply Summable.of_nonneg_of_le
+  · intro p
+    simp only [stationaryRowRemainderMass]
+    positivity
+  · intro p
+    exact stationaryRowRemainderMass_le_rowKernel
+      h N R a b hh hN hR p (hab p)
+  · exact summable_rowKernel (stationaryRowRemainderCoefficient R) N
+
+/-- The sum of the actual weighted K=8 stationary-row remainders over all
+positive frequencies n and all positive Poisson indices k is at most 1/N,
+provided the explicit polylogarithmic coefficient budget holds. -/
+theorem tsum_stationaryRowRemainderMass_le_one_div
+    (h N : ℝ) (R : ℕ) (a b : ℕ × ℕ → ℝ)
+    (hh : 0 < h) (hN : 0 < N) (hR : 16 ≤ R)
+    (hscale : stationaryRowRemainderBudgetConstant * (R : ℝ) ^ 16 ≤ N ^ 2)
+    (hab : ∀ p : ℕ × ℕ, a p ≤ b p) :
+    (∑' p : ℕ × ℕ, stationaryRowRemainderMass h N R a b p) ≤ N⁻¹ := by
+  have hmajor : Summable
+      (fun p : ℕ × ℕ =>
+        rowKernel (stationaryRowRemainderCoefficient R) N p) :=
+    summable_rowKernel (stationaryRowRemainderCoefficient R) N
+  have hmass : Summable (stationaryRowRemainderMass h N R a b) :=
+    summable_stationaryRowRemainderMass h N R a b hh hN hR hab
+  calc
+    (∑' p : ℕ × ℕ, stationaryRowRemainderMass h N R a b p)
+        ≤ ∑' p : ℕ × ℕ,
+            rowKernel (stationaryRowRemainderCoefficient R) N p :=
+          hmass.tsum_le_tsum
+            (fun p => stationaryRowRemainderMass_le_rowKernel
+              h N R a b hh hN hR p (hab p)) hmajor
+    _ ≤ N⁻¹ :=
+      stationaryRowRemainder_full_lattice_budget R N hN hscale
+
 /-- After the n⁻² outer weight, the fixed-constant stationary-row remainder
 is bounded by the existing reciprocal-fifth row kernel. Here the positive
 analytic indices n,k correspond to zero-based call-set coordinates n-1,k-1. -/
