@@ -790,9 +790,8 @@ theorem highBandKernel_fixedT_transform (ξ t : ℝ)
       nlinarith [hmul]
     have hmaxv : max (c * u + 5 * c) (2 / 3 : ℝ) = c * u + 5 * c :=
       max_eq_left hvmin
-    have huLower : -1 ≤ u := (Set.mem_Icc.mp hu).1
     have hmaxu : max (u + 5) (2 : ℝ) = u + 5 :=
-      max_eq_left (by linarith)
+      max_eq_left (by linarith [hu3])
     have hkey := highBandKernel_affine_integrand t u ξ ht0 ht1 hu3
     have hraw :
         (c : ℂ) * highBandKernelTransformIntegrand ξ (c * u + 5 * c) t =
@@ -893,6 +892,7 @@ theorem highBandKernel_fixedT_transform (ξ t : ℝ)
           Complex.exp (((2 * Real.pi * (ζ * u) : ℝ) : ℂ) * Complex.I)) := by
     intro u hu
     rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hu
+    have huLower : -1 ≤ u := (Set.mem_Icc.mp hu).1
     have hmaxu : max (u + 5) (2 : ℝ) = u + 5 :=
       max_eq_left (by linarith)
     simp [G, hmaxu]
