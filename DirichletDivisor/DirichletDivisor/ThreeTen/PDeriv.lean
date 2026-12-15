@@ -55,8 +55,10 @@ theorem deriv_eval_div_one_add_sq_pow_gen (P : Polynomial ℝ) (n : ℕ) (ρ : �
   | succ k =>
       have hd := h1.pow (k + 1)
       have hq := hc.div hd (pow_ne_zero _ hpos.ne')
-      rw [hq.deriv]
-      simp only [Nat.add_sub_cancel]
+      rw [show (fun x : ℝ => P.eval x / (1 + x ^ 2) ^ (k + 1)) =
+          (fun x : ℝ => P.eval x) / (fun x : ℝ => 1 + x ^ 2) ^ (k + 1) from rfl,
+        hq.deriv]
+      simp only [Pi.pow_apply, Nat.add_sub_cancel]
       push_cast
       rw [div_eq_div_iff (by positivity) (by positivity)]
       generalize (1 + ρ ^ 2) = a
@@ -82,8 +84,7 @@ theorem iteratedDeriv_symP (i : ℕ) (ρ : ℝ) :
 theorem natDegree_symPNum_le (i : ℕ) : (symPNum i).natDegree ≤ i + 6 := by
   induction i with
   | zero =>
-      have := Polynomial.natDegree_C_mul_X_pow_le (2 : ℝ) 5
-      simpa [symPNum] using this.trans (by norm_num)
+      simp [symPNum]
   | succ i ih =>
       rw [symPNum_succ]
       have h1X2 := natDegree_one_add_X_sq_le
@@ -148,7 +149,9 @@ theorem abs_iteratedDeriv_symP_le (i : ℕ) :
   calc |(symPNum i).eval ρ| ≤ B * (1 + ρ) ^ (i + 6) := hN'
     _ ≤ B * ((1 + ρ) ^ (i + 6) * ((1 + ρ) ^ i * (ρ⁻¹) ^ i)) :=
         mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) hk) hB
-    _ = B * ((1 + ρ) ^ 4 * (ρ⁻¹) ^ i * (1 + ρ) ^ (2 * i + 2)) := by ring
+    _ = B * ((1 + ρ) ^ 4 * (ρ⁻¹) ^ i * (1 + ρ) ^ (2 * i + 2)) := by
+        generalize (1 + ρ) = t
+        ring
     _ ≤ B * ((1 + ρ) ^ 4 * (ρ⁻¹) ^ i * (2 ^ (i + 1) * (1 + ρ ^ 2) ^ (i + 1))) :=
         mul_le_mul_of_nonneg_left
           (mul_le_mul_of_nonneg_left hden (by positivity)) hB
