@@ -506,10 +506,10 @@ theorem stationaryRow_remainder_le_rowKernel
     h x0 lam R n hR hα hx0 hab
   have hx0sq : x0 ^ 2 = nr * N / kr := by
     dsimp [x0]
-    rw [Real.sq_sqrt (div_nonneg (mul_nonneg hn0.le hN.le) kr.le)]
+    rw [Real.sq_sqrt (div_nonneg (mul_nonneg hn0.le hN.le) hk0.le)]
   have hlamsq : lam ^ 2 = nr * N * kr := by
     dsimp [lam]
-    rw [Real.sq_sqrt (mul_nonneg (mul_nonneg hn0.le hN.le) kr.le)]
+    rw [Real.sq_sqrt (mul_nonneg (mul_nonneg hn0.le hN.le) hk0.le)]
   have hlam8 : lam ^ 8 = (nr * N * kr) ^ 4 := by
     calc
       lam ^ 8 = (lam ^ 2) ^ 4 := by ring
@@ -565,7 +565,6 @@ theorem stationaryRow_remainder_le_rowKernel
         mul_le_mul_of_nonneg_left hrem (by positivity)
     _ = rowKernel (stationaryRowRemainderCoefficient R) N (n - 1, k - 1) := by
         exact hscale
-  simpa [nr, kr, x0, lam] using this
 
 end ThreeTen
 end DirichletDivisor
