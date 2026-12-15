@@ -59,10 +59,11 @@ partition was validated against brute force. **No Lean was written and no build 
 
 4. **A clean simplification of what divisor data the correction actually needs**: only the
    primes `≤ Y` matter; the large cofactor never has to be split, and no primality test is
-   needed. §2.2. This gives the natural deterministic substitute (a segmented sieve), and
-   that substitute pins the architecture at **exactly `1/3`**, no better. §2.5. So the
-   randomized factorization is not a convenience — it is what makes sub-`1/3` possible
-   here.
+   needed. §2.2. A segmented sieve is a deterministic baseline with exponent `1/3`, but
+   the October 29, 2026 Lean formalization claims deterministic factoring in `N^{o(1)});
+   if sound, that also gives a deterministic `3/10) factor-and-enumerate route. The
+   formalization is machine-checked but its authors say they audited the statement, not its
+   AI-generated proof. See §§2.3 and 2.5.
 
 5. **The branch-partition overlay proposed as the "main new direction" does not work as
    stated, and I have the witness.** The unfiltered cover cone of the lower endpoint does
@@ -279,12 +280,13 @@ decide between: the obvious hybrid merely reproduces the existing cost.
 
 | evaluator | cost | status |
 |---|---|---|
-| product grouping + factoring (current) | `N^{3/10+o(1)}` | expected time |
+| product grouping + ECM | `N^{3/10+o(1)}` | randomized expected time |
+| product grouping + formalized deterministic factorer | `N^{3/10+o(1)}` | deterministic conditional on accepting the Oct. 29, 2026 Lean formalization |
 | direct row enumeration | `O(L log N + Y) = N^{11/30}` | deterministic, too slow |
 | row moments | `N^{11/30+o(1)}` | deterministic, too slow |
-| hybrid cutoff `T` | `N^{3/10+o(1)}` for all `T` | no gain over current |
+| hybrid cutoff `T` | `N^{3/10+o(1)}` | no exponent gain over factor-and-enumerate |
 | quotient grouping | `Θ(Y)`, one row per class | no compression in `a ≤ Y < √N` |
-| segmented sieve to `Y` (§2.5) | `O(Y/log Y + L log log N)` | deterministic, caps the architecture at `1/3` |
+| segmented sieve to `Y` (§2.5) | `O(Y/log Y + L log log N)` | deterministic sieve baseline; exponent `1/3` |
 
 ### 2.4 What a cheaper correction would actually buy
 
