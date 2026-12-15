@@ -1,6 +1,6 @@
 # Roadmap: deterministic N^(3/10+o(1)) divisor-sum algorithm
 
-**Status: 2026-12-14 (repo HEAD 6cf393e).** This is a dependency map, not a commit diary. The user-confirmed green build is the tree through `1c1b225`. The full-lattice row-summation layer described below is newer and still needs `lake build`; do not treat it as build-validated yet.
+**Source review: implementation through 6cf393e; roadmap refresh committed as 415677b (2026-12-14).** This is a dependency map, not a commit diary. The user-confirmed green build is the tree through `1c1b225`. The full-lattice row-summation layer described below is newer and still needs `lake build`; do not treat it as build-validated yet.
 
 ## Target and balance
 
