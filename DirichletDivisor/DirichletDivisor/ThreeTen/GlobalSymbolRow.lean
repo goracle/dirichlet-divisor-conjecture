@@ -372,8 +372,10 @@ theorem finite_chirp_endpoint_sum_split
         (finite_chirp_first_endpoint_split hG lam v hv)
   | succ K ih =>
       have hindex : K.succ + 1 = (K + 1) + 1 := by omega
-      rw [hindex, Finset.sum_range_succ, Finset.sum_range_succ]
+      rw [hindex]
+      conv_lhs => rw [Finset.sum_range_succ]
       rw [ih]
+      rw [Finset.sum_range_succ]
       have hlast :
           -(stepFactor lam ^ ((K + 1) + 1)) *
               qF (chainF G (K + 1)) v =
