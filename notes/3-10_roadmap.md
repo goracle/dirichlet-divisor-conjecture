@@ -6,6 +6,8 @@
 
 The active $N^{3/10+o(1)}$ architecture operates directly on the column-harmonic expansion and splits harmonics $h$ into **three regimes**—**low**, **middle**, and **high**—paired with a direct evaluation for small columns and the low-side Sladkey forest for large columns (`3-10_cubic_balance.md`).
 
+**High-band partition correction (2026-12-15).** The compact raw $\eta$ bump used by the first one-band kernel prototype does not telescope under dyadic dilation. The active cutoff is instead $\Phi(v)=\Theta(v/2)-\Theta(v)$ with $\Theta(v)=\texttt{thetaCut}(3v-1)$; its support is $[2/3,2]$. `FrequencyLocalized.BandPartition.highThetaBand_partition` now proves the finite telescoping identity. The active cutoff's weighted Fourier kernel and its decay still need to be connected to the generic Poisson identity.
+
 ---
 
 ## 1. Operating Parameters & Exponent Balance
@@ -37,7 +39,7 @@ $$
 where:
 1. $\psi_{\text{low}}$ is supported on $[1, 2(\log N)^C]$;
 2. $\psi_{\text{mid}}$ is supported on $[(\log N)^C, 2H]$;
-3. $\phi_j(h) = \Phi(h / T_j)$ with $T_j = H \cdot 2^j$ and $\Phi$ a Gevrey-2 bump supported on $[2/3, 2]$ (so $\delta = d/c = 1/2$, matching `FsDecay`).
+3. Let $\Theta(v)=\texttt{thetaCut}(3v-1)$, which is $1$ for $v\le 2/3$ and $0$ for $v\ge1$, and set $\Phi(v)=\Theta(v/2)-\Theta(v)$. Then $\Phi$ is supported on $[2/3,2]$ and, for $J$ with $h\le H2^J$, $\sum_{j=1}^{J}\Phi(h/(H2^j))=1-\Theta(h/(2H))$. The residual cutoff $\Theta(h/(2H))$ is divided into the low and middle pieces.
 
 ### A. Low Modes ($h \le 2(\log N)^C$): Frequency-Space Summation
 For each fixed $h$ in the low band, the phase $\frac{hN}{B+k}$ on a block of length $K_X = \lfloor X/R \rfloor$ has cubic term
@@ -76,7 +78,7 @@ a \sum_{h \ge 1} w_T(h) \cos\!\left(\frac{2\pi h N}{a}\right)
 = \sum_{b \in \mathbb{Z}} \frac{a}{T} \kappa\!\left(\frac{T(N - ab)}{a}\right),
 \qquad \kappa(\xi) = \int \Phi(v) v^{-2} \cos(2\pi \xi v)\,dv.
 $$
-Because $\Phi$ is Gevrey-2 on $[2/3, 2]$, $|\kappa(\xi)| \le C \exp(-2\sqrt{|\xi|})$ (`FsDecay` extended to $s = -2$).
+The cutoff $\Phi$ is an integrated-then-differenced Gevrey-2 step, so the same stretched-exponential decay is expected for this compactly supported kernel. The existing `FsDecayNeg` theorem proves the bound for the raw $\eta(v)$-bump kernel, not yet for this active $\Phi$-kernel; proving the quantitative derivative/Fourier bound for $\Phi(v)v^{-2}$ is part of the next formalization step.
 
 **Filling the spatial geometric-series gap:**
 1. **Central diagonal ($ab = N$, i.e., $\xi = 0$):** Pairs $(a,b)$ with $ab = N$ and $X_0 \le a \le Y$ have $N/a \in \mathbb{Z}$, so $\cos(2\pi h N/a) = 1$ for every $h$. Summing $\sum_{j \ge 1} w_{T_j}(h) = (1 - \psi_{\text{low}}(h) - \psi_{\text{mid}}(h)) h^{-2}$ *before* applying Poisson summation evaluates the entire $ab = N$ contribution across all high bands **once**, via a single Euler–Maclaurin tail of $\zeta(2)$ and divisor enumeration of $N$ (at most $d(N) = N^{o(1)}$ terms).
@@ -112,11 +114,12 @@ Because $\Phi$ is Gevrey-2 on $[2/3, 2]$, $|\kappa(\xi)| \le C \exp(-2\sqrt{|\xi
 * Quartic dual table key-counting at $M = N^{5/14}$.
 
 ### Active Formalization Queue (Ordered by Dependency)
-1. **Extend `FsDecay` to negative exponent $s = -2$ (`B2` in `3-10_band_identity_plan.md`):** Generalize `Fs_norm_le_exp` from $0 \le s \le 3/2$ to $-2 \le s \le 3/2$ with $\delta = 1/2$ so $\kappa(\xi)$ satisfies $|\kappa(\xi)| \le C \exp(-2\sqrt{|\xi|})$.
-2. **Smooth Gevrey Partition & High-Band Spatial Geometric Series:**
-   * Define $\psi_{\text{low}}, \psi_{\text{mid}}, \phi_j$ and prove $\psi_{\text{low}} + \psi_{\text{mid}} + \sum_{j \ge 1} \phi_j = 1$ on $[1, \infty)$.
-   * Apply `poisson_of_contDiffOn` to obtain the periodized identity for $T_j = H \cdot 2^j$.
-   * Formalize the spatial tail bound $\sum_{|N-ab| \ge L_T} \exp(-2\sqrt{T|N-ab|/a}) \ll N^{-c'}$ and isolate the $ab = N$ central diagonal once across all $j \ge 1$.
+1. **Connect the active telescoping cutoff to the scaled Poisson kernel:** `BandPartition.highThetaBand_partition` now proves the finite identity for $\Phi(v)=\Theta(v/2)-\Theta(v)$, $\Theta(v)=\texttt{thetaCut}(3v-1)$. Replace the raw-$\eta$ prototype in `BandWeight` by $w_T(t)=\Phi(t/T)t^{-2}$, prove its compact support/regularity, and derive the quantitative Fourier decay of $\kappa(\xi)=\int_{2/3}^{2}\Phi(v)v^{-2}\cos(2\pi\xi v)\,dv$.
+2. **High-band spatial geometric series and central mode:**
+   * Use the generic `poisson_band_identity` to derive the active periodized identity for each $T_j=H2^j$.
+   * Formalize the spatial tail bound $\sum_{|N-ab|\ge L_T}\exp(-c\sqrt{T|N-ab|/a})\ll N^{-c'}$ with the correct spacing and prefactors, not just convergence of the $k$-series.
+   * Isolate the $ab=N$ contribution once across all high bands, then reconcile it with the exact $B_2(0)$ / divisor-count contribution.
+
 3. **Cubic Block Factorization & Quartic Taylor Tail (Middle Modes):**
    * Upgrade `ReciprocalPhaseSplit` / `ReciprocalTaylorTail` from degree 2 to degree 3 (`reciprocalPhase_cubic_split`), exposing the quartic remainder $\mathcal{R}_4(t) = O(h N K_X^4 / B^5)$.
    * Prove the Chebyshev/Taylor envelope bound on $\mathcal{E}_2$ at $R = N^{7/30}$, $X_0 = N^{3/10}$, $H = N^{1/15}$, showing degree $D = O(\log N)$ gives error $\le N^{-2}$.

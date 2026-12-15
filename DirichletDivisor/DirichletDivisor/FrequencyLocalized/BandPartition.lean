@@ -128,5 +128,93 @@ theorem thetaBand_partition (t H : ℝ) (hH : 0 < H) (J : ℕ) (hJ : t ≤ H * 2
         rw [hJone]
         simp
 
+
+/-! ## Active high-frequency partition on the Gevrey support [2/3, 2]
+
+The raw compact bump used by the first kernel prototype is not itself a dyadic
+partition of unity. The active band cutoff is instead a difference of two
+rescaled smooth steps. Its support is exactly [2/3, 2], and its dyadic dilates
+telescope without a log-periodic normalization.
+-/
+
+/-- Smooth step with transition interval [2/3, 1]. -/
+noncomputable def highThetaCut (v : ℝ) : ℝ := thetaCut (3 * v - 1)
+
+theorem highThetaCut_eq_one (v : ℝ) (hv : v ≤ 2 / 3) : highThetaCut v = 1 := by
+  unfold highThetaCut
+  apply thetaCut_eq_one
+  linarith
+
+theorem highThetaCut_eq_zero (v : ℝ) (hv : 1 ≤ v) : highThetaCut v = 0 := by
+  unfold highThetaCut
+  apply thetaCut_eq_zero
+  linarith
+
+/-- Active dyadic Gevrey band: Θ(v/2) - Θ(v), supported on [2/3, 2]. -/
+noncomputable def highThetaBand (v : ℝ) : ℝ :=
+  highThetaCut (v / 2) - highThetaCut v
+
+theorem highThetaBand_nonneg (v : ℝ) (hv : 0 ≤ v) : 0 ≤ highThetaBand v := by
+  unfold highThetaBand highThetaCut
+  have harg : 3 * (v / 2) - 1 ≤ 3 * v - 1 := by linarith
+  exact sub_nonneg.mpr (thetaCut_antitone harg)
+
+theorem highThetaBand_zero_of_le (v : ℝ) (hv : v ≤ 2 / 3) :
+    highThetaBand v = 0 := by
+  unfold highThetaBand
+  rw [highThetaCut_eq_one v hv,
+    highThetaCut_eq_one (v / 2) (by linarith)]
+  ring
+
+theorem highThetaBand_zero_of_ge (v : ℝ) (hv : 2 ≤ v) :
+    highThetaBand v = 0 := by
+  unfold highThetaBand
+  rw [highThetaCut_eq_zero (v / 2) (by linarith),
+    highThetaCut_eq_zero v (by linarith)]
+  ring
+
+/-- Exact telescoping of the active high bands. For t ≤ H 2^J,
+the first omitted band is already in the unit plateau, so the first J
+bands sum to 1 - Θ(t/(2H)). -/
+theorem highThetaBand_partition (t H : ℝ) (hH : 0 < H) (J : ℕ)
+    (hJ : t ≤ H * 2 ^ J) :
+    ∑ j ∈ Finset.range J, highThetaBand (t / (H * 2 ^ (j + 1))) =
+      1 - highThetaCut (t / (2 * H)) := by
+  have hstep : ∀ j : ℕ, highThetaBand (t / (H * 2 ^ (j + 1))) =
+      highThetaCut (t / (H * 2 ^ (j + 2))) -
+        highThetaCut (t / (H * 2 ^ (j + 1))) := by
+    intro j
+    unfold highThetaBand
+    have hdenom : (t / (H * 2 ^ (j + 1))) / 2 =
+        t / (H * 2 ^ (j + 2)) := by
+      rw [pow_succ]
+      field_simp
+    rw [hdenom]
+  have hsum := Finset.sum_range_sub
+    (fun j : ℕ => highThetaCut (t / (H * 2 ^ (j + 1)))) J
+  have hJone : highThetaCut (t / (H * 2 ^ (J + 1))) = 1 := by
+    apply highThetaCut_eq_one
+    rw [div_le_iff₀ (by positivity : 0 < H * 2 ^ (J + 1))]
+    have hpow : (2 : ℝ) ^ (J + 1) = 2 ^ J * 2 := by
+      rw [pow_succ]
+    rw [hpow]
+    calc
+      t ≤ H * 2 ^ J := hJ
+      _ ≤ (2 / 3 : ℝ) * (H * (2 ^ J * 2)) := by
+        have hp : 0 < (2 : ℝ) ^ J := by positivity
+        have hh : 0 ≤ H * 2 ^ J := (mul_pos hH hp).le
+        nlinarith
+  calc
+    ∑ j ∈ Finset.range J, highThetaBand (t / (H * 2 ^ (j + 1)))
+        = ∑ j ∈ Finset.range J,
+            (highThetaCut (t / (H * 2 ^ (j + 2))) -
+              highThetaCut (t / (H * 2 ^ (j + 1)))) :=
+          Finset.sum_congr rfl (fun j _ => hstep j)
+    _ = highThetaCut (t / (H * 2 ^ (J + 1))) -
+          highThetaCut (t / (H * 2 ^ (0 + 1))) := hsum
+    _ = 1 - highThetaCut (t / (2 * H)) := by
+      rw [hJone]
+      congr 1 <;> ring
+
 end ThreeTen
 end DirichletDivisor
