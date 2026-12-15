@@ -216,6 +216,152 @@ theorem stationaryRowTower_zero_eq_windowG (h x0 : ℝ) (R n : ℕ) (v : ℝ)
 
 
 
+
+/-! ### Tie the half-line expansion to the actual Poisson row -/
+
+/-- The physical saddle and oscillation scale of the Poisson row (n,k). -/
+noncomputable def stationaryRowMorseX0 (N : ℝ) (n k : ℕ) : ℝ :=
+  Real.sqrt ((n : ℝ) * N / (k : ℝ))
+
+noncomputable def stationaryRowMorseLambda (N : ℝ) (n k : ℕ) : ℝ :=
+  Real.sqrt ((n : ℝ) * N * (k : ℝ))
+
+lemma stationaryRowMorseX0_pos (N : ℝ) (n k : ℕ)
+    (hN : 0 < N) (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    0 < stationaryRowMorseX0 N n k := by
+  apply Real.sqrt_pos.mpr
+  have hn0 : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hk0 : 0 < (k : ℝ) := by exact_mod_cast (show 0 < k by omega)
+  exact div_pos (mul_pos hn0 hN) hk0
+
+lemma stationaryRowMorseLambda_pos (N : ℝ) (n k : ℕ)
+    (hN : 0 < N) (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    0 < stationaryRowMorseLambda N n k := by
+  apply Real.sqrt_pos.mpr
+  have hn0 : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hk0 : 0 < (k : ℝ) := by exact_mod_cast (show 0 < k by omega)
+  positivity
+
+/-- The saddle parameters satisfy λ x₀ = nN and λ/x₀ = k. -/
+theorem stationaryRowMorse_factors (N : ℝ) (n k : ℕ)
+    (hN : 0 < N) (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    stationaryRowMorseLambda N n k * stationaryRowMorseX0 N n k =
+        (n : ℝ) * N ∧
+      stationaryRowMorseLambda N n k / stationaryRowMorseX0 N n k =
+        (k : ℝ) := by
+  have hc : 0 < (n : ℝ) * N := by
+    have hn0 : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+    exact mul_pos hn0 hN
+  have hν : 0 < (k : ℝ) := by
+    exact_mod_cast (show 0 < k by omega)
+  obtain ⟨hprod, hratio⟩ :=
+    saddle_x0_lam ((n : ℝ) * N) (k : ℝ) hc hν
+  constructor
+  · simpa [stationaryRowMorseLambda, stationaryRowMorseX0, mul_comm] using hprod
+  · simpa [stationaryRowMorseLambda, stationaryRowMorseX0] using hratio
+
+/-- The logarithmic density of the true Poisson-row amplitude is the Morse
+coordinate times the stationary-row symbol tower. This is the exact
+ampR(T) dT/dt = v * x₀² symGV(α,R,v) identity on either half-line. -/
+theorem stationaryRow_morseLog_density_eq_coordinate_mul_tower
+    (h x0 σ : ℝ) (R n : ℕ) (t : ℝ)
+    (hh : 0 < h) (hx0 : 0 < x0) (hσ : σ ≠ 0) (hn : 1 ≤ n) :
+    ((morseLogAmpRDensity h x0 σ R n hh hx0 hσ hn : smoothRing) : ℝ → ℂ) t =
+      ((σ * Real.exp t : ℝ) : ℂ) *
+        stationaryRowTower h x0 R n 0 (σ * Real.exp t) := by
+  let v : ℝ := σ * Real.exp t
+  have hrow :
+      stationaryRowTower h x0 R n 0 v =
+        ((ampR h R n (X x0 v) * X' x0 v : ℝ) : ℂ) := by
+    rw [stationaryRowTower_zero_eq_windowG h x0 R n v hh hx0 hn]
+    simp [windowG, Complex.ofReal_mul]
+  change
+    ((X' x0 v * v : ℝ) : ℂ) *
+        ((ampR h R n (X x0 v) : ℝ) : ℂ) =
+      ((v : ℝ) : ℂ) * stationaryRowTower h x0 R n 0 v
+  rw [← hrow]
+  push_cast
+  ring
+
+/-- With the saddle choice x₀=√(nN/k), λ=√(nNk), the two phase
+functions used in the half-line coefficient algebra are exactly the
+stationary and nonstationary Poisson-row phases. -/
+theorem stationaryRow_morseLog_phasePlus_eq_Fphase
+    (N : ℝ) (n k : ℕ) (σ t : ℝ)
+    (hN : 0 < N) (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    ((morseLogPhasePlus
+        (stationaryRowMorseX0 N n k) σ
+        (stationaryRowMorseLambda N n k)
+        (stationaryRowMorseX0_pos N n k hN hn hk) : smoothRing) :
+          ℝ → ℂ) t =
+      ((Fphase ((n : ℝ) * N) (k : ℝ)
+        (X (stationaryRowMorseX0 N n k) (σ * Real.exp t)) : ℝ) : ℂ) := by
+  obtain ⟨hcx, hνx⟩ := stationaryRowMorse_factors N n k hN hn hk
+  simp [morseLogPhasePlus, morseLogCoordinate, invFn_coe, constFn_coe,
+    Fphase, hcx, hνx, div_eq_mul_inv]
+
+theorem stationaryRow_morseLog_phaseMinus_eq_FmR
+    (N : ℝ) (n k : ℕ) (σ t : ℝ)
+    (hN : 0 < N) (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    ((morseLogPhaseMinus
+        (stationaryRowMorseX0 N n k) σ
+        (stationaryRowMorseLambda N n k)
+        (stationaryRowMorseX0_pos N n k hN hn hk) : smoothRing) :
+          ℝ → ℂ) t =
+      ((FmR ((n : ℝ) * N) (k : ℝ)
+        (X (stationaryRowMorseX0 N n k) (σ * Real.exp t)) : ℝ) : ℂ) := by
+  obtain ⟨hcx, hνx⟩ := stationaryRowMorse_factors N n k hN hn hk
+  simp [morseLogPhaseMinus, morseLogCoordinate, invFn_coe, constFn_coe,
+    FmR, hcx, hνx, div_eq_mul_inv]
+
+/-- The all-order paired endpoint identity now specialized to the actual
+row (n,k), with its true saddle and frequency. Together with the preceding
+density and phase identities, this is the row-specific Lemma-A expansion on
+each nonresonant Morse half-line. -/
+theorem stationaryRow_morseLog_Q_add_eq_sum
+    (h N σ : ℝ) (R n k j : ℕ)
+    (hh : 0 < h) (hN : 0 < N) (hσ : σ ≠ 0)
+    (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    Q smoothDeriv
+        (morseLogAmpRDensity h (stationaryRowMorseX0 N n k) σ R n
+          hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn)
+        morseLogEndpointScale
+        (morseLogPhasePlusLogInv
+          (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+          (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+          (stationaryRowMorseLambda_pos N n k hN hn hk)) j
+      + Q smoothDeriv
+        (morseLogAmpRDensity h (stationaryRowMorseX0 N n k) σ R n
+          hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn)
+        morseLogEndpointScale
+        (morseLogPhaseMinusLogInv
+          (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+          (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+          (stationaryRowMorseLambda_pos N n k hN hn hk)) j
+      =
+      ∑ m ∈ Finset.range (2 * j + 2),
+        Cf (morseLogPhysicalDeriv
+            (stationaryRowMorseX0 N n k) σ
+            (stationaryRowMorseX0_pos N n k hN hn hk) hσ)
+          (morseLogAmpR h (stationaryRowMorseX0 N n k) σ R n
+            hh (stationaryRowMorseX0_pos N n k hN hn hk) hn)
+          (morseLogRowX (stationaryRowMorseX0 N n k) σ
+            (stationaryRowMorseLambda N n k)
+            (stationaryRowMorseX0_pos N n k hN hn hk))
+          morseLogEndpointScale j m *
+          ((morseLogPhasePlusInv
+              (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+              (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+              (stationaryRowMorseLambda_pos N n k hN hn hk)) ^ m +
+            (morseLogPhaseMinusInv
+              (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+              (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+              (stationaryRowMorseLambda_pos N n k hN hn hk)) ^ m) := by
+  exact morseLog_ampR_transported_Q_add_eq_sum
+    h (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+    R n j hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+    (stationaryRowMorseLambda_pos N n k hN hn hk) hn
+
 /-- The complete finite-chirp ledger for a stationary row in Morse
 coordinates. The boundary sum contains every q_j endpoint correction
 (j = 0, ..., K-1); neither endpoint is suppressed. -/
