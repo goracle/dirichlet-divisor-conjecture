@@ -131,7 +131,14 @@ SincChain.lean (unbuilt) proves (5) without Faa di Bruno: with u=alpha rho^-2,
 (F o u)^(j) = sum_k c_{j,k} alpha^k rho^-(j+2k) F^(k)(u) (recurrence
 c_{j+1,k} = -(j+2k)c_{j,k} - 2c_{j,k-1}), and u^k|F^(k)(u)| <= (L+2)^k r^k for
 F=sinc^r, so |H^(j)| <= C_j r^j rho^-j for ALL rho>0, alpha>=0, j<=r.
-Still missing for GlobalSymbol.lean: the sharper large-rho estimate (6)
+Budget revision (2026-12-14): since (5) holds for all rho>0 and alpha>=0, the
+sharper estimate (6) is NOT needed for m=16. With the crude bound
+|P^(i)| <= C_i (1+rho)^4 rho^-i (PDeriv.lean, unbuilt) one gets, via
+(3)-(4), the pointwise envelope |g^(16)(v)| <= C r^16 (1+|v|)^-12, hence the L1
+bound by integrable_one_add_norm, with no change of variables and no alpha
+restriction. Remaining: product rule for P*H, the small/large-rho case split
+in v, differentiability hypotheses for the chain rule, and the L1 theorem.
+(Older plan, superseded:) the sharper large-rho estimate (6)
 (|H-1|, |H^(j)| <= C r^j alpha^2 rho^(-4-j)), the P(rho) derivative bounds,
 the two-tail envelope, and the L1 integral.
 
