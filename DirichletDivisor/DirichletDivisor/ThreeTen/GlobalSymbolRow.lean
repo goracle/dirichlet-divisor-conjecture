@@ -628,15 +628,16 @@ theorem stationaryRowOrdinaryLogTower_apply
         simpa [C, v] using
           (stationaryRowCentralCorrectionValue_eq_log_apply
             σ hσ h x0 R n (j + 1) t)
-      calc
-        ((stationaryRowOrdinaryLogTower σ hσ A (j + 1) :
-            smoothRing) : ℝ → ℂ) t =
-            ((D (H * U) : smoothRing) : ℝ → ℂ) t := rfl
-        _ = chainF G (j + 1) 0 v -
-              ((C (j + 1) : smoothRing) : ℝ → ℂ) t := hlevel
-        _ = chainF G (j + 1) 0 v -
+      have hfinal :
+          ((stationaryRowOrdinaryLogTower σ hσ A (j + 1) :
+              smoothRing) : ℝ → ℂ) t =
+            chainF G (j + 1) 0 v -
               stationaryRowCentralCorrectionValue h x0 R n (j + 1) v := by
-              rw [hlast]
+        change ((D (H * U) : smoothRing) : ℝ → ℂ) t =
+          chainF G (j + 1) 0 v -
+            stationaryRowCentralCorrectionValue h x0 R n (j + 1) v
+        rw [hlevel, hlast]
+      exact hfinal
 
 /-- In v-coordinates, the physical stationary-phase reciprocal contributes
 exactly -stepFactor(λ)/v to the initial Lemma-A coefficient. -/
