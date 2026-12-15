@@ -432,6 +432,323 @@ theorem stationaryRow_morseLog_Qplus_eq_v_Q
       _ = _ := by rw [hmul]; simp
   rw [← hA, ← hu]
   exact expCoordinate_Q_pullback σ hσ A morseLogEndpointScale u j
+/-! ### Identify the ordinary finite-chirp endpoint with the transported Q-sequence -/
+
+/-- Differentiation in the v = σ exp(t) coordinate, evaluated on a smooth
+logarithmic pullback, is the ordinary derivative in v. -/
+private theorem expCoordinateDeriv_apply_comp
+    (σ : ℝ) (hσ : σ ≠ 0) (f : ℝ → ℂ) (f' : ℂ) (t : ℝ)
+    (hf : HasDerivAt f f' (σ * Real.exp t))
+    (H : smoothRing)
+    (hH : ∀ y : ℝ, (H : ℝ → ℂ) y = f (σ * Real.exp y)) :
+    ((expCoordinateDeriv σ hσ H : smoothRing) : ℝ → ℂ) t = f' := by
+  have hcoord : HasDerivAt (fun y : ℝ => σ * Real.exp y)
+      (σ * Real.exp t) t :=
+    (Real.hasDerivAt_exp t).const_mul σ
+  have hcomp := hf.comp t hcoord
+  have hcomp' : HasDerivAt (fun y : ℝ => f (σ * Real.exp y))
+      (f' * (σ * Real.exp t)) t := by
+    convert hcomp using 1 <;> ring
+  have hfun : (H : ℝ → ℂ) = fun y : ℝ => f (σ * Real.exp y) := by
+    funext y
+    exact hH y
+  have hderiv : deriv (H : ℝ → ℂ) t =
+      f' * (σ * Real.exp t) := by
+    rw [hfun]
+    exact hcomp'.deriv
+  change ((expCoordinateInv σ hσ : smoothRing) : ℝ → ℂ) t *
+      deriv (H : ℝ → ℂ) t = f'
+  rw [hderiv]
+  simp only [expCoordinateInv, invFn_coe, expCoordinate]
+  have hvne : ((σ * Real.exp t : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (mul_ne_zero hσ (Real.exp_ne_zero t))
+  field_simp [hvne]
+
+/-- The ordinary-L tower, represented in the smooth logarithmic chart:
+L f = (f/v)' is D_v (f/v) with D_v = v⁻¹ d/dt. -/
+noncomputable def stationaryRowOrdinaryLogTower
+    (σ : ℝ) (hσ : σ ≠ 0) (A : smoothRing) : ℕ → smoothRing
+  | 0 => A
+  | j + 1 =>
+      expCoordinateDeriv σ hσ
+        (stationaryRowOrdinaryLogTower σ hσ A j * expCoordinateInv σ hσ)
+
+/-- At every order, the logarithmic ordinary-L tower is the peeled
+finite-chirp tower minus its explicit central correction. This is the
+all-order cancellation that turns the finite-chirp B_j into an ordinary
+Lemma-A endpoint coefficient. -/
+theorem stationaryRowOrdinaryLogTower_apply
+    (h x0 σ : ℝ) (R n : ℕ)
+    (hh : 0 < h) (hx0 : 0 < x0) (hσ : σ ≠ 0) (hn : 1 ≤ n)
+    (j : ℕ) :
+    ∀ t : ℝ,
+      ((stationaryRowOrdinaryLogTower σ hσ
+          (stationaryRowMorseAmplitudeOnLog h x0 σ R n hh hx0 hσ hn) j :
+          smoothRing) : ℝ → ℂ) t =
+        chainF (stationaryRowTower h x0 R n) j 0 (σ * Real.exp t) -
+          stationaryRowCentralCorrectionValue h x0 R n j
+            (σ * Real.exp t) := by
+  let A := stationaryRowMorseAmplitudeOnLog h x0 σ R n hh hx0 hσ hn
+  let G := stationaryRowTower h x0 R n
+  let U := expCoordinateInv σ hσ
+  let C : ℕ → smoothRing := fun m =>
+    centralCorrection
+      (fun ℓ => constFn (stationaryRowSaddleData h x0 R n ℓ)) U m
+  induction j with
+  | zero =>
+      intro t
+      simpa [stationaryRowOrdinaryLogTower, A, G,
+        stationaryRowCentralCorrectionValue, chainF] using
+        (stationaryRowMorseAmplitudeOnLog_apply
+          h x0 σ R n t hh hx0 hσ hn)
+  | succ j ih =>
+      intro t
+      let v : ℝ := σ * Real.exp t
+      let H : smoothRing := stationaryRowOrdinaryLogTower σ hσ A j
+      let Cj : smoothRing := C j
+      let D : RingDeriv smoothRing := expCoordinateDeriv σ hσ
+      have hIH (y : ℝ) :
+          ((H : smoothRing) : ℝ → ℂ) y =
+            chainF G j 0 (σ * Real.exp y) -
+              ((Cj : smoothRing) : ℝ → ℂ) y := by
+        have hy := ih y
+        rw [← stationaryRowCentralCorrectionValue_eq_log_apply
+          σ hσ h x0 R n j y] at hy
+        simpa [A, G, H, Cj, C, U] using hy
+      have hsumFun :
+          ((H * U + Cj * U : smoothRing) : ℝ → ℂ) =
+            fun y : ℝ =>
+              chainF G j 0 (σ * Real.exp y) /
+                ((σ * Real.exp y : ℝ) : ℂ) := by
+        funext y
+        have hy := hIH y
+        change ((H : ℝ → ℂ) y) * ((U : ℝ → ℂ) y) +
+            ((Cj : ℝ → ℂ) y) * ((U : ℝ → ℂ) y) =
+          chainF G j 0 (σ * Real.exp y) /
+            ((σ * Real.exp y : ℝ) : ℂ)
+        rw [hy]
+        simp [U, expCoordinateInv, invFn_coe, expCoordinate]
+        have hvne : ((σ * Real.exp y : ℝ) : ℂ) ≠ 0 :=
+          Complex.ofReal_ne_zero.mpr
+            (mul_ne_zero hσ (Real.exp_ne_zero y))
+        field_simp [hvne]
+        <;> ring
+      have hnum : HasDerivAt (fun y : ℝ => chainF G j 0 y)
+          (chainF G j 1 v) v :=
+        isTower_chainF (isTower_stationaryRowTower h x0 R n) j 0 v
+      have hden : HasDerivAt (fun y : ℝ => (y : ℂ)) (1 : ℂ) v :=
+        (hasDerivAt_id v).ofReal_comp
+      have hvcomplex : (v : ℂ) ≠ 0 := by
+        apply Complex.ofReal_ne_zero.mpr
+        dsimp [v]
+        exact mul_ne_zero hσ (Real.exp_ne_zero t)
+      let f : ℝ → ℂ := fun y => chainF G j 0 y / (y : ℂ)
+      have hquot : HasDerivAt f
+          (((chainF G j 1 v) * (v : ℂ) -
+            chainF G j 0 v * 1) / (v : ℂ) ^ 2) v := by
+        simpa [f] using hnum.div hden hvcomplex
+      have hquot' : HasDerivAt f
+          (stationaryRowOrdinaryL (chainF G j 0) v) v := by
+        change HasDerivAt f (deriv f v) v
+        rw [hquot.deriv]
+        exact hquot
+      have hordinary :
+          ((D (H * U + Cj * U) : smoothRing) : ℝ → ℂ) t =
+            stationaryRowOrdinaryL (chainF G j 0) v := by
+        exact expCoordinateDeriv_apply_comp σ hσ f
+          (stationaryRowOrdinaryL (chainF G j 0) v) t hquot'
+          (H * U + Cj * U) (fun y => congrFun hsumFun y)
+      have hDsum :
+          ((D (H * U + Cj * U) : smoothRing) : ℝ → ℂ) t =
+            ((D (H * U) : smoothRing) : ℝ → ℂ) t +
+              ((D (Cj * U) : smoothRing) : ℝ → ℂ) t := by
+        have hz := congrArg
+          (fun z : smoothRing => (z : ℝ → ℂ) t) (D.map_add (H * U) (Cj * U))
+        simpa using hz
+      have hordinaryH :
+          ((D (H * U) : smoothRing) : ℝ → ℂ) t =
+            stationaryRowOrdinaryL (chainF G j 0) v -
+              ((D (Cj * U) : smoothRing) : ℝ → ℂ) t := by
+        calc
+          _ = (((D (H * U) : smoothRing) : ℝ → ℂ) t +
+                ((D (Cj * U) : smoothRing) : ℝ → ℂ) t) -
+                ((D (Cj * U) : smoothRing) : ℝ → ℂ) t := by ring
+          _ = _ := by rw [← hDsum, hordinary]
+      have hCrec := stationaryRowCentralCorrection_succ σ hσ h x0 R n j
+      have hCrecEval := congrArg
+        (fun z : smoothRing => (z : ℝ → ℂ) t) hCrec
+      have hCderiv :
+          ((D (Cj * U) : smoothRing) : ℝ → ℂ) t =
+            ((C (j + 1) : smoothRing) : ℝ → ℂ) t -
+              (stationaryRowSaddleData h x0 R n j : ℂ) *
+                (((v : ℝ) : ℂ)⁻¹) ^ 2 := by
+        have hrec' :
+            ((D (Cj * U) : smoothRing) : ℝ → ℂ) t +
+                (stationaryRowSaddleData h x0 R n j : ℂ) *
+                  (((v : ℝ) : ℂ)⁻¹) ^ 2 =
+              ((C (j + 1) : smoothRing) : ℝ → ℂ) t := by
+          simpa [D, Cj, C, U, expCoordinateInv, invFn_coe,
+            expCoordinate, constFn_coe, v] using hCrecEval
+        calc
+          _ = _ := by rw [← hrec']; ring
+      have hlevel :
+          ((D (H * U) : smoothRing) : ℝ → ℂ) t =
+            chainF G (j + 1) 0 v -
+              ((C (j + 1) : smoothRing) : ℝ → ℂ) t := by
+        rw [hordinaryH, hCderiv]
+        have hchain := chainF_succ_eq_ordinaryL_add
+          (isTower_stationaryRowTower h x0 R n) j v (by
+            dsimp [v]
+            exact mul_ne_zero hσ (Real.exp_ne_zero t))
+        have hsad : stationaryRowSaddleData h x0 R n j =
+            chainF G j 0 0 := rfl
+        have hinv :
+            (stationaryRowSaddleData h x0 R n j : ℂ) *
+                ((v : ℝ) : ℂ)⁻¹ ^ 2 =
+              (chainF G j 0 0) / (((v : ℝ) : ℂ) ^ 2) := by
+          rw [hsad]
+          field_simp [hvcomplex]
+          <;> ring
+        calc
+          _ = stationaryRowOrdinaryL (chainF G j 0) v +
+                (chainF G j 0 0) / (((v : ℝ) : ℂ) ^ 2) -
+                ((C (j + 1) : smoothRing) : ℝ → ℂ) t := by
+              rw [hinv]
+              ring
+          _ = _ := by rw [← hchain]
+      calc
+        ((stationaryRowOrdinaryLogTower σ hσ A (j + 1) :
+            smoothRing) : ℝ → ℂ) t =
+            ((D (H * U) : smoothRing) : ℝ → ℂ) t := rfl
+        _ = chainF G (j + 1) 0 v -
+              ((C (j + 1) : smoothRing) : ℝ → ℂ) t := hlevel
+        _ = chainF G (j + 1) 0 v -
+              stationaryRowCentralCorrectionValue h x0 R n (j + 1) v := by
+              simpa [C] using congrArg
+                (fun z : ℂ => chainF G (j + 1) 0 v - z)
+                (stationaryRowCentralCorrectionValue_eq_log_apply
+                  σ hσ h x0 R n (j + 1) t)
+
+/-- In v-coordinates, the physical stationary-phase reciprocal contributes
+exactly -stepFactor(λ)/v to the initial Lemma-A coefficient. -/
+theorem morseLogEndpointScale_mul_phasePlusVInv
+    (x0 σ lam : ℝ) (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam) :
+    morseLogEndpointScale *
+      morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam =
+        -(constFn (stepFactor lam) * expCoordinateInv σ hσ) := by
+  rw [morseLogPhasePlusVInv_eq_expCoordinateInv x0 σ lam hx0 hσ hlam]
+  apply Subtype.ext
+  funext t
+  simp only [morseLogEndpointScale, constFn_coe, stepFactor,
+    expCoordinateInv, invFn_coe, expCoordinate]
+  have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  have hλ : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hlam.ne'
+  have hv : ((σ * Real.exp t : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (mul_ne_zero hσ (Real.exp_ne_zero t))
+  field_simp [hπ, hλ, Complex.I_ne_zero, hv]
+  <;> ring
+
+/-- The all-order Lemma-A sequence in the Morse v-coordinate is the
+scaled ordinary-L tower. Its recurrence is precisely Q_{j+1}=s v⁻¹ Q'_j,
+and the central correction has already been removed from the finite-chirp
+tower by stationaryRowOrdinaryLogTower_apply. -/
+theorem stationaryRow_Q_v_eq_ordinaryLogTower
+    (x0 σ lam : ℝ) (hx0 : 0 < x0) (hσ : σ ≠ 0) (hlam : 0 < lam)
+    (A : smoothRing) (j : ℕ) :
+    Q (expCoordinateDeriv σ hσ) A morseLogEndpointScale
+        (morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam) j =
+      -(constFn (stepFactor lam) ^ (j + 1) *
+        (stationaryRowOrdinaryLogTower σ hσ A j *
+          expCoordinateInv σ hσ)) := by
+  let D : RingDeriv smoothRing := expCoordinateDeriv σ hσ
+  let S : smoothRing := constFn (stepFactor lam)
+  let U : smoothRing := expCoordinateInv σ hσ
+  have hscale := morseLogEndpointScale_mul_phasePlusVInv
+    x0 σ lam hx0 hσ hlam
+  have hscaleA :
+      A * morseLogEndpointScale *
+          morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam =
+        A * (-(S * U)) := by
+    rw [← mul_assoc, hscale]
+  have hDpow (m : ℕ) : D (S ^ m) = 0 := by
+    have hpow : S ^ m = constFn (stepFactor lam ^ m) := by
+      apply Subtype.ext
+      funext t
+      simp [S, constFn_coe]
+    rw [hpow]
+    exact expCoordinateDeriv_const σ hσ _
+  induction j with
+  | zero =>
+      rw [Q_zero, hscaleA]
+      simp [D, S, U, stationaryRowOrdinaryLogTower]
+      ring
+  | succ j ih =>
+      let H : smoothRing := stationaryRowOrdinaryLogTower σ hσ A j
+      have hDmodel :
+          D (-(S ^ (j + 1) * (H * U))) =
+            -(S ^ (j + 1) *
+              stationaryRowOrdinaryLogTower σ hσ A (j + 1)) := by
+        calc
+          _ = -(D (S ^ (j + 1) * (H * U))) := D.map_neg _
+          _ = -(D (S ^ (j + 1)) * (H * U) +
+                S ^ (j + 1) * D (H * U)) := by rw [D.leibniz]
+          _ = -(S ^ (j + 1) * D (H * U)) := by rw [hDpow]; ring
+          _ = _ := by rfl
+      rw [Q_succ, ih, hDmodel]
+      rw [← mul_assoc, hscale]
+      have hp : S ^ (j + 2) = S ^ (j + 1) * S := by
+        rw [show j + 2 = (j + 1) + 1 by omega, pow_succ]
+      rw [hp]
+      ring
+
+/-- The ordinary finite-chirp endpoint B_j is exactly the transported
+single-phase Lemma-A coefficient on either nonresonant half-line. -/
+theorem stationaryRowEndpointMainTerm_eq_v_Q
+    (h x0 σ lam : ℝ) (R n j : ℕ) (t : ℝ)
+    (hh : 0 < h) (hx0 : 0 < x0) (hσ : σ ≠ 0)
+    (hlam : 0 < lam) (hn : 1 ≤ n) :
+    stationaryRowEndpointMainTerm h x0 lam R n j (σ * Real.exp t) =
+      ((Q (expCoordinateDeriv σ hσ)
+          (stationaryRowMorseAmplitudeOnLog h x0 σ R n hh hx0 hσ hn)
+          morseLogEndpointScale
+          (morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam) j :
+          smoothRing) : ℝ → ℂ) t := by
+  rw [stationaryRow_Q_v_eq_ordinaryLogTower
+    x0 σ lam hx0 hσ hlam
+    (stationaryRowMorseAmplitudeOnLog h x0 σ R n hh hx0 hσ hn) j]
+  rw [stationaryRowOrdinaryLogTower_apply
+    h x0 σ R n hh hx0 hσ hn j t]
+  simp [stationaryRowEndpointMainTerm, expCoordinateInv, invFn_coe,
+    expCoordinate, constFn_coe, div_eq_mul_inv]
+  <;> ring
+
+/-- Specialization of B_j = Q_j to the actual Poisson row. The first
+expression is the original physical-variable Lemma-A coefficient, and the
+second is the finite-chirp ordinary endpoint term. -/
+theorem stationaryRowEndpointMainTerm_eq_physical_Qplus
+    (h N σ : ℝ) (R n k j : ℕ) (t : ℝ)
+    (hh : 0 < h) (hN : 0 < N) (hσ : σ ≠ 0)
+    (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    ((Q smoothDeriv
+        (morseLogAmpRDensity h (stationaryRowMorseX0 N n k) σ R n
+          hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn)
+        morseLogEndpointScale
+        (morseLogPhasePlusLogInv
+          (stationaryRowMorseX0 N n k) σ (stationaryRowMorseLambda N n k)
+          (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+          (stationaryRowMorseLambda_pos N n k hN hn hk)) j :
+          smoothRing) : ℝ → ℂ) t =
+      stationaryRowEndpointMainTerm h
+        (stationaryRowMorseX0 N n k)
+        (stationaryRowMorseLambda N n k) R n j (σ * Real.exp t) := by
+  rw [stationaryRow_morseLog_Qplus_eq_v_Q
+    h N σ R n k j hh hN hσ hn hk]
+  exact (stationaryRowEndpointMainTerm_eq_v_Q
+    h (stationaryRowMorseX0 N n k) σ
+    (stationaryRowMorseLambda N n k) R n t
+    hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ
+    (stationaryRowMorseLambda_pos N n k hN hn hk) hn).symm
+
 /-- With the saddle choice x₀=√(nN/k), λ=√(nNk), the two phase
 functions used in the half-line coefficient algebra are exactly the
 stationary and nonstationary Poisson-row phases. -/
