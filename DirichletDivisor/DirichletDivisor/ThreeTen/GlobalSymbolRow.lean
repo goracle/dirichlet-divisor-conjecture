@@ -548,6 +548,7 @@ private theorem expCoordinateDeriv_apply_comp
   have hvne : ((σ * Real.exp t : ℝ) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (mul_ne_zero hσ (Real.exp_ne_zero t))
   field_simp [hvne]
+  <;> ring
 
 /-- The ordinary-L tower, represented in the smooth logarithmic chart:
 L f = (f/v)' is D_v (f/v) with D_v = v⁻¹ d/dt. -/
