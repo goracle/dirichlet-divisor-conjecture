@@ -201,8 +201,6 @@ noncomputable def morseLogPhasePlus (x0 σ lam : ℝ)
         (morseLogCoordinate_ne_zero x0 σ hx0))
     - constFn ((lam / x0 : ℝ) : ℂ) * morseLogCoordinate x0 σ
 
-/-- The nonstationary phase composed with the logarithmic Morse chart:
-F₋(T) = kT - c/T. -/
 /-- The stationary phase is exactly quadratic after the inverse Morse
 substitution, including on either logarithmic half-line:
 `F₊(X(x₀,v)) = -2λ - λv²`. -/
@@ -258,6 +256,8 @@ theorem smoothDeriv_morseLogPhasePlus (x0 σ lam : ℝ)
     smoothDeriv_constFn, smoothDeriv.leibniz, smoothDeriv_constFn, hsquare]
   ring
 
+/-- The nonstationary phase composed with the logarithmic Morse chart:
+F₋(T) = kT - c/T. -/
 noncomputable def morseLogPhaseMinus (x0 σ lam : ℝ)
     (hx0 : 0 < x0) : smoothRing :=
   constFn ((lam / x0 : ℝ) : ℂ) * morseLogCoordinate x0 σ
