@@ -450,7 +450,7 @@ private theorem expCoordinateDeriv_apply_comp
   have hcoord : HasDerivAt (fun y : ℝ => σ * Real.exp y)
       (σ * Real.exp t) t :=
     (Real.hasDerivAt_exp t).const_mul σ
-  have hcomp := hcoord.comp t hf
+  have hcomp := hf.comp t hcoord
   have hcomp' : HasDerivAt (fun y : ℝ => f (σ * Real.exp y))
       (f' * (σ * Real.exp t)) t := by
     convert hcomp using 1 <;> ring
@@ -595,8 +595,7 @@ theorem stationaryRowOrdinaryLogTower_apply
               ((C (j + 1) : smoothRing) : ℝ → ℂ) t := by
           simpa [D, Cj, C, U, expCoordinateInv, invFn_coe,
             expCoordinate, constFn_coe, v] using hCrecEval
-        calc
-          _ = _ := by rw [← hrec']; ring
+        linear_combination hrec'
       have hlevel :
           ((D (H * U) : smoothRing) : ℝ → ℂ) t =
             chainF G (j + 1) 0 v -
@@ -650,9 +649,9 @@ theorem morseLogEndpointScale_mul_phasePlusVInv
   apply Subtype.ext
   funext t
   change (2 * Real.pi * Complex.I)⁻¹ *
-      (-(2 * (lam : ℂ))⁻¹) *
-        (((σ * Real.exp t : ℝ) : ℂ)⁻¹) =
-    -((4 * Real.pi * Complex.I * (lam : ℂ))⁻¹ *
+      (-(2 * (lam : ℂ))⁻¹ *
+        (((σ * Real.exp t : ℝ) : ℂ)⁻¹)) =
+    -((4 * Real.pi * Complex.I * (lam : ℝ) : ℂ)⁻¹ *
         (((σ * Real.exp t : ℝ) : ℂ)⁻¹))
   have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   have hlamC : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hlam.ne'
@@ -748,10 +747,10 @@ theorem stationaryRowEndpointMainTerm_eq_v_Q
         stationaryRowCentralCorrectionValue h x0 R n j (σ * Real.exp t))) /
       ((σ * Real.exp t : ℝ) : ℂ) =
     -((stepFactor lam) ^ (j + 1) *
-      (((stationaryRowOrdinaryLogTower σ hσ
+      ((((stationaryRowOrdinaryLogTower σ hσ
         (stationaryRowMorseAmplitudeOnLog h x0 σ R n hh hx0 hσ hn) j :
         smoothRing) : ℝ → ℂ) t) *
-      (((expCoordinateInv σ hσ : smoothRing) : ℝ → ℂ) t))
+        (((expCoordinateInv σ hσ : smoothRing) : ℝ → ℂ) t)))
   rw [hOrd]
   simp [expCoordinateInv, invFn_coe, expCoordinate]
   <;> ring
