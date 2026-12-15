@@ -122,36 +122,29 @@ The selected finite-interval error is
 \]
 comfortably below the \(1/N\) allocation.
 
-Formalization status of that theorem (2026-12-14): the coordinate identities
-(RhoCoordinate/RhoAsymptotics), the coefficient layer (RhoDerivNumerators/
-RhoDerivLarge: small-rho, large-rho off-diagonal, diagonal), the exact chain
-rule (RhoChain), the uniform sinc-power bound (SincPow), the u>0 tail bound
-(SincTail), the closed-form sinc composition estimate (SincChain), the crude
-prefactor derivative estimate (PDeriv), and the product-rule estimate
-(GlobalSymbolRho) are all present. The user confirmed these files build green
-before the latest L1-interface and tail-comparison patches.
+Formalization status of that theorem (2026-12-14): the coordinate
+identities (RhoCoordinate/RhoAsymptotics), coefficient layer
+(RhoDerivNumerators/RhoDerivLarge), exact chain rule (RhoChain), sinc-power
+bounds (SincPow/SincTail/SincChain), prefactor bounds (PDeriv/PDerivSmall),
+and product-rule derivative estimate (GlobalSymbolRho) are present.
 
-The m=16 pointwise envelope now has a short, explicit assembly:
-- for rho <= 1, rhoDerivCoeff(16,j) = O(rho^(16+j)) and
-  G^(j) = O(R^j rho^(-j)), so every chain-rule term is O(R^16 rho^16);
-- for rho >= 1, off-diagonal coefficients are O(rho^(-(18-j))),
-  G^(j) = O(R^j rho^(4-j)), giving O(R^16 rho^-14), while the diagonal
-  term is O(R^16 rho^-12).
-The new tail comparisons in RhoAsymptotics convert these to
-O(R^16 (1+|v|)^-12). The sharp small-rho P-derivative lemma supplied by
-Claude is a valid optional strengthening, but is not needed for this
-m=16 envelope: the existing crude PDeriv bound already gives the needed
-rho^(-j) factor after the product rule.
+The order-16 pointwise estimate has now been assembled in Lean source:
+- `GlobalSymbolUniform` chooses uniform constants for all 17 derivative
+  orders and the row-16 coefficient estimates.
+- `GlobalSymbolTerms` proves the small- and large-rho termwise bounds.
+- `GlobalSymbolChainBound` sums the exact 17-term rho-chain formula.
+- `GlobalSymbolVBound` transfers both tails to
+  \\(C R^{16}(1+|v|)^{-12}\\), proves integrability of the majorant and
+  the 16th derivative, and specializes the top-only finite-chirp remainder
+  interface at \\(K=8\\).
 
-FiniteChirpTopL1 adds the missing top-derivative-only interface:
-integrability of G^(2K) alone propagates inward through the nested Hadamard
-quotients, and bounds the K-fold remainder by
-(4*pi*|lambda|)^(-K) * hadNorm(K,0) * integral ||G^(2K)||.
-This avoids the old unnecessarily strong assumption that every G^(j) is
-integrable. The latest FiniteChirpTopL1 and RhoAsymptotics tail-comparison
-commits have not yet been confirmed by a fresh local Lake build. The remaining
-formal work in this subproblem is to assemble the fixed-order v-space
-pointwise envelope, prove its L1 bound, and invoke FiniteChirpTopL1 at K=8.
+`FiniteChirpTopL1` is the supporting interface: it needs integrability of
+only \\(G^{(2K)}\\), not all lower derivatives. Thus the intended order-16
+symbol route now has a complete source-level path through the K=8 remainder.
+These latest modules have been pushed and root-imported, but have **not yet
+been verified by a fresh Lake build**. No CI run/status check is available
+for these pushes. Treat this as implementation pending user build validation,
+not as a confirmed green formalization.
 
 After this theorem, finish the concrete row assembly: connect the saddle-free
 endpoint expansions and transition band to the exact Poisson rows, and sum
