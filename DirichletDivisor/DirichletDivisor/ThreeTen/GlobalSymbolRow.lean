@@ -521,6 +521,143 @@ theorem stationaryRowRemainder_full_lattice_budget
             stationaryRowRemainderCoefficient_budget_identity R
       _ ≤ N ^ 2 := hscale
 
+/-! ### A concrete logarithmic smoothing order -/
+
+/-- For n ≥ 64, one step of the elementary induction
+n^8 ≤ 2^n. -/
+private theorem nat_pow_eight_step (n : ℕ) (hn : 64 ≤ n) :
+    (n + 1) ^ 8 ≤ 2 * n ^ 8 := by
+  have hnR : (16 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (show 16 ≤ n by omega)
+  have hlin : (n : ℝ) + 1 ≤ (17 / 16 : ℝ) * (n : ℝ) := by
+    nlinarith
+  have hpow :
+      ((n : ℝ) + 1) ^ 8 ≤ ((17 / 16 : ℝ) * (n : ℝ)) ^ 8 :=
+    pow_le_pow_left₀ (by positivity) hlin 8
+  have hratio : (17 / 16 : ℝ) ^ 8 ≤ 2 := by norm_num
+  have hreal : (((n + 1 : ℕ) : ℝ) ^ 8) ≤ 2 * (n : ℝ) ^ 8 := by
+    rw [Nat.cast_add, Nat.cast_one]
+    calc
+      ((n : ℝ) + 1) ^ 8 ≤ ((17 / 16 : ℝ) * (n : ℝ)) ^ 8 := hpow
+      _ = (17 / 16 : ℝ) ^ 8 * (n : ℝ) ^ 8 := by ring
+      _ ≤ 2 * (n : ℝ) ^ 8 :=
+        mul_le_mul_of_nonneg_right hratio (by positivity)
+  exact_mod_cast hreal
+
+/-- The eighth power of n is at most 2^n once n ≥ 64. -/
+private theorem nat_pow_eight_le_two_pow (n : ℕ) (hn : 64 ≤ n) :
+    n ^ 8 ≤ 2 ^ n := by
+  have haux : ∀ m : ℕ, (64 + m) ^ 8 ≤ 2 ^ (64 + m) := by
+    intro m
+    induction m with
+    | zero =>
+        norm_num
+    | succ m ih =>
+        have hs := nat_pow_eight_step (64 + m) (by omega)
+        calc
+          (64 + (m + 1)) ^ 8 = ((64 + m) + 1) ^ 8 := by congr 1 <;> omega
+          _ ≤ 2 * (64 + m) ^ 8 := hs
+          _ ≤ 2 * 2 ^ (64 + m) :=
+            Nat.mul_le_mul_left 2 ih
+          _ = 2 ^ (64 + (m + 1)) := by
+            rw [show 64 + (m + 1) = (64 + m) + 1 by omega, pow_succ]
+            ring
+  have heq : 64 + (n - 64) = n := by omega
+  simpa [heq] using haux (n - 64)
+
+/-- The chosen integer smoothing order: one half of log₂ N, rounded down.
+It is Θ(log N), and the fixed factor 1/2 leaves room in the row-remainder
+budget. -/
+noncomputable def stationaryRowLogOrder (N : ℕ) : ℕ :=
+  Nat.log 2 N / 2
+
+theorem stationaryRowLogOrder_ge64 (N : ℕ) (hN : 2 ^ 128 ≤ N) :
+    64 ≤ stationaryRowLogOrder N := by
+  have hlog : 128 ≤ Nat.log 2 N :=
+    Nat.le_log_of_pow_le (by norm_num) hN
+  unfold stationaryRowLogOrder
+  omega
+
+/-- For the half-log order, r^16 ≤ N. This follows from
+r^8 ≤ 2^r and 2^(2r) ≤ 2^(log₂ N) ≤ N. -/
+theorem stationaryRowLogOrder_pow16_le (N : ℕ) (hN : 2 ^ 128 ≤ N) :
+    (stationaryRowLogOrder N) ^ 16 ≤ N := by
+  let r : ℕ := stationaryRowLogOrder N
+  have hr64 : 64 ≤ r := by
+    dsimp [r]
+    exact stationaryRowLogOrder_ge64 N hN
+  have hr8 : r ^ 8 ≤ 2 ^ r := nat_pow_eight_le_two_pow r hr64
+  have hr2 : 2 * r ≤ Nat.log 2 N := by
+    dsimp [r, stationaryRowLogOrder]
+    exact Nat.mul_div_le_self (Nat.log 2 N) 2
+  have hpow : 2 ^ (2 * r) ≤ N := by
+    calc
+      2 ^ (2 * r) ≤ 2 ^ (Nat.log 2 N) :=
+        Nat.pow_le_pow_right (by norm_num) hr2
+      _ ≤ N := Nat.pow_log_le_self 2 (by omega)
+  calc
+    r ^ 16 = r ^ 8 * r ^ 8 := by ring
+    _ ≤ 2 ^ r * 2 ^ r := Nat.mul_le_mul hr8 hr8
+    _ = 2 ^ (2 * r) := by rw [← pow_add]; congr 1 <;> omega
+    _ ≤ N := hpow
+
+/-- A completely explicit threshold beyond which the fixed row coefficient
+is absorbed by the power of N. -/
+noncomputable def stationaryRowBudgetThreshold : ℕ :=
+  max (2 ^ 128) (Nat.floor stationaryRowRemainderBudgetConstant + 1)
+
+theorem stationaryRowLogOrder_scale_budget
+    (N : ℕ) (hN : stationaryRowBudgetThreshold ≤ N) :
+    stationaryRowRemainderBudgetConstant *
+        (stationaryRowLogOrder N : ℝ) ^ 16 ≤ (N : ℝ) ^ 2 := by
+  have hC : 0 ≤ stationaryRowRemainderBudgetConstant :=
+    stationaryRowRemainderBudgetConstant_nonneg
+  have hN128 : 2 ^ 128 ≤ N :=
+    (le_max_left _ _).trans hN
+  have hfloor : stationaryRowRemainderBudgetConstant <
+      (Nat.floor stationaryRowRemainderBudgetConstant : ℝ) + 1 :=
+    Nat.lt_floor_add_one _
+  have hfloorN : Nat.floor stationaryRowRemainderBudgetConstant + 1 ≤ N :=
+    (le_max_right _ _).trans hN
+  have hCN : stationaryRowRemainderBudgetConstant ≤ (N : ℝ) := by
+    have hcast : ((Nat.floor stationaryRowRemainderBudgetConstant + 1 : ℕ) : ℝ)
+        ≤ (N : ℝ) := by exact_mod_cast hfloorN
+    linarith
+  have hR16 : (stationaryRowLogOrder N : ℝ) ^ 16 ≤ (N : ℝ) := by
+    exact_mod_cast stationaryRowLogOrder_pow16_le N hN128
+  calc
+    stationaryRowRemainderBudgetConstant *
+        (stationaryRowLogOrder N : ℝ) ^ 16
+      ≤ (N : ℝ) * (N : ℝ) :=
+        mul_le_mul hCN hR16 (by positivity) (by positivity)
+    _ = (N : ℝ) ^ 2 := by ring
+
+/-- The full-Poisson K=8 remainder is O(1/N) with the explicit
+half-logarithmic smoothing order, once N exceeds the fixed threshold above. -/
+theorem tsum_stationaryRowRemainderMass_log_order_le_one_div
+    (h N : ℝ) (a b : ℕ × ℕ → ℝ)
+    (hh : 0 < h) (hab : ∀ p : ℕ × ℕ, a p ≤ b p)
+    (Nnat : ℕ) (hN : stationaryRowBudgetThreshold ≤ Nnat)
+    (hNcast : (Nnat : ℝ) = N) :
+    (∑' p : ℕ × ℕ,
+      stationaryRowRemainderMass h N (stationaryRowLogOrder Nnat) a b p) ≤ N⁻¹ := by
+  have hNpos : 0 < N := by
+    rw [← hNcast]
+    have : 0 < Nnat := by
+      have hlarge : 0 < 2 ^ 128 := by positivity
+      exact lt_of_lt_of_le hlarge (le_trans (le_max_left _ _) hN)
+    exact_mod_cast this
+  have hR : 16 ≤ stationaryRowLogOrder Nnat := by
+    apply le_trans (by norm_num)
+    exact stationaryRowLogOrder_ge64 Nnat
+      ((le_max_left _ _).trans hN)
+  have hscale :
+      stationaryRowRemainderBudgetConstant *
+        (stationaryRowLogOrder Nnat : ℝ) ^ 16 ≤ N ^ 2 := by
+    rw [← hNcast]
+    exact stationaryRowLogOrder_scale_budget Nnat hN
+  exact tsum_stationaryRowRemainderMass_le_one_div
+    h N (stationaryRowLogOrder Nnat) a b hh hNpos hR hscale hab
+
 /-- After the n⁻² outer weight, the fixed-constant stationary-row remainder
 is bounded by the existing reciprocal-fifth row kernel. Here the positive
 analytic indices n,k correspond to zero-based call-set coordinates n-1,k-1. -/
