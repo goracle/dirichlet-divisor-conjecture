@@ -88,20 +88,24 @@ theorem finite_rowInvFive_pair_le (S : Finset (ℕ × ℕ)) :
 nonnegative constant A (which may include the chirp, Hadamard, and L¹
 envelope constants, as well as R^16). -/
 noncomputable def rowKernel (A N : ℝ) (p : ℕ × ℕ) : ℝ :=
-  (A / N ^ 3) * rowInvFive p.1 * rowInvFive p.2
+  (A / N ^ 3) * (rowInvFive p.1 * rowInvFive p.2)
 
 theorem rowKernel_nonneg (A N : ℝ) (hA : 0 ≤ A) (hN : 0 < N)
     (p : ℕ × ℕ) : 0 ≤ rowKernel A N p := by
   unfold rowKernel
-  positivity
+  exact mul_nonneg
+    (div_nonneg hA (pow_nonneg hN.le 3))
+    (mul_nonneg (rowInvFive_nonneg p.1) (rowInvFive_nonneg p.2))
 
 /-- Sum of the row majorant over any finite active call set. -/
 theorem finite_rowKernel_sum_le (A N : ℝ) (hA : 0 ≤ A) (hN : 0 < N)
     (S : Finset (ℕ × ℕ)) :
     (∑ p ∈ S, rowKernel A N p) ≤ (A / N ^ 3) * rowZetaFive ^ 2 := by
-  unfold rowKernel
+  change (∑ p ∈ S, (A / N ^ 3) *
+      (rowInvFive p.1 * rowInvFive p.2)) ≤ _
   rw [← Finset.mul_sum]
-  exact mul_le_mul_of_nonneg_left (finite_rowInvFive_pair_le S) (by positivity)
+  exact mul_le_mul_of_nonneg_left (finite_rowInvFive_pair_le S)
+    (div_nonneg hA (pow_nonneg hN.le 3))
 
 /-- If A·ζ(5)² ≤ N², the complete finite row-remainder majorant fits
 inside the 1/N error allocation. -/
