@@ -347,6 +347,47 @@ theorem finite_chirp_endpoint_split_succ
       rw [pow_add]
       ring
 
+/-- Sum the complete finite q_j endpoint ledger at one nonresonant
+Morse endpoint. The first term is the unpeeled divided difference; every
+later term is split into its ordinary derivative contribution and the two
+successive saddle corrections. This is the finite-order bridge from the
+q_j ledger to the all-order endpoint coefficient package. -/
+theorem finite_chirp_endpoint_sum_split
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G)
+    (lam v : ℝ) (K : ℕ) (hv : v ≠ 0) :
+    (∑ j ∈ Finset.range (K + 1),
+      -(stepFactor lam ^ (j + 1)) * qF (chainF G j) v) =
+      -(stepFactor lam * G 0 v) / (v : ℂ) +
+        (stepFactor lam * G 0 0) / (v : ℂ) +
+        ∑ j ∈ Finset.range K,
+          (-(stepFactor lam ^ (j + 2) *
+              stationaryRowOrdinaryL (chainF G j 0) v) / (v : ℂ) +
+            (stepFactor lam ^ (j + 2) *
+              chainF G (j + 1) 0 0) / (v : ℂ) -
+            (stepFactor lam ^ (j + 2) *
+              chainF G j 0 0) / (v : ℂ) ^ 3) := by
+  induction K with
+  | zero =>
+      simpa [chainF, pow_one] using
+        (finite_chirp_first_endpoint_split hG lam v hv)
+  | succ K ih =>
+      have hindex : K.succ + 1 = (K + 1) + 1 := by omega
+      rw [hindex, Finset.sum_range_succ, Finset.sum_range_succ]
+      rw [ih]
+      have hlast :
+          -(stepFactor lam ^ ((K + 1) + 1)) *
+              qF (chainF G (K + 1)) v =
+            -(stepFactor lam ^ (K + 2) *
+                stationaryRowOrdinaryL (chainF G K 0) v) / (v : ℂ) +
+              (stepFactor lam ^ (K + 2) *
+                chainF G (K + 1) 0 0) / (v : ℂ) -
+              (stepFactor lam ^ (K + 2) *
+                chainF G K 0 0) / (v : ℂ) ^ 3 := by
+        simpa [Nat.add_assoc] using
+          (finite_chirp_endpoint_split_succ hG K lam v hv)
+      rw [hlast]
+      ring
+
 /-! ### Third boundary coefficient: the q₂ split -/
 
 /-- The q₂ endpoint coefficient splits off the ordinary derivative of the
