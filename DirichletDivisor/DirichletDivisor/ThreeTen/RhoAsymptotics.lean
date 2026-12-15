@@ -127,5 +127,58 @@ theorem inv_one_add_abs_le_r (v : ℝ) : (1 + |v|)⁻¹ ≤ r v := by
     rw [habs, hrv]
     exact inv_le_inv_of_pos_le hrw_pos hupper
 
+
+/-- If the Morse coordinate is on the small side, then it is bounded by
+the reciprocal physical scale: rho * (1 + |v|) ≤ 2. -/
+theorem r_mul_one_add_abs_le_two_of_le_one (v : ℝ) (hρ : r v ≤ 1) :
+    r v * (1 + |v|) ≤ 2 := by
+  have hρpos := r_pos v
+  have hq := r_quadratic v
+  have hv : v ≤ 0 := by
+    by_contra h
+    have hvpos : 0 < v := lt_of_not_ge h
+    have hprod : 0 < v * r v := mul_pos hvpos hρpos
+    nlinarith
+  rw [abs_of_nonpos hv]
+  nlinarith
+
+/-- Small-side comparison in the form used to transfer the pointwise
+rho-envelope to the v-variable. -/
+theorem r_le_two_div_one_add_abs_of_le_one (v : ℝ) (hρ : r v ≤ 1) :
+    r v ≤ 2 / (1 + |v|) := by
+  have hprod := r_mul_one_add_abs_le_two_of_le_one v hρ
+  have hden : 0 < 1 + |v| := by positivity
+  exact (le_div_iff₀ hden).2 hprod
+
+/-- If the Morse coordinate is on the large side, then
+1 + |v| ≤ 2 rho. -/
+theorem one_add_abs_le_two_mul_r_of_one_le (v : ℝ) (hρ : 1 ≤ r v) :
+    1 + |v| ≤ 2 * r v := by
+  have hρpos := r_pos v
+  have hq := r_quadratic v
+  have hv : 0 ≤ v := by
+    by_contra h
+    have hvneg : v < 0 := lt_of_not_ge h
+    have hprod : 0 < -v * r v := mul_pos (neg_pos.mpr hvneg) hρpos
+    nlinarith
+  have hdiv : v = (r v ^ 2 - 1) / r v := by
+    apply (eq_div_iff hρpos.ne').2
+    nlinarith
+  have hvle : v ≤ r v := by
+    rw [hdiv]
+    apply (div_le_iff₀ hρpos).2
+    nlinarith
+  rw [abs_of_nonneg hv]
+  linarith
+
+/-- Large-side comparison in reciprocal form. -/
+theorem inv_r_le_two_div_one_add_abs_of_one_le (v : ℝ) (hρ : 1 ≤ r v) :
+    (r v)⁻¹ ≤ 2 / (1 + |v|) := by
+  have h := one_add_abs_le_two_mul_r_of_one_le v hρ
+  have hden : 0 < 1 + |v| := by positivity
+  rw [inv_eq_one_div]
+  apply (div_le_iff₀ hden).2
+  nlinarith
+
 end ThreeTen
 end DirichletDivisor
