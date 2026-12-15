@@ -957,6 +957,30 @@ theorem highBandKernel_fixedT_transform (ξ t : ℝ)
           dsimp [E, A, ζ]
           ring
 
+/-- The active kernel is the exact t-average of the negative-exponent
+Gevrey Fourier transform. This is the point where the active dyadic cutoff
+is reduced to the existing Fs decay theorem. -/
+theorem highBandKernel_eq_Fs_average (ξ : ℝ) :
+    highBandKernel ξ =
+      (∫ t in (0 : ℝ)..1,
+        ((3 / 5 : ℝ) : ℂ) *
+          Complex.exp
+            (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I) *
+          Fs (-1) (1 / 5) (ξ / (3 * (1 + t)))).re := by
+  have haverage :
+      (∫ t in (0 : ℝ)..1, ∫ v in (2 / 3 : ℝ)..2,
+        highBandKernelTransformIntegrand ξ v t) =
+      ∫ t in (0 : ℝ)..1,
+        ((3 / 5 : ℝ) : ℂ) *
+          Complex.exp
+            (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I) *
+          Fs (-1) (1 / 5) (ξ / (3 * (1 + t))) := by
+    apply intervalIntegral.integral_congr
+    intro t ht
+    rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht
+    exact highBandKernel_fixedT_transform ξ t ht.1 ht.2
+  rw [highBandKernel_eq_transform ξ, haverage]
+
 /-- Scaling for the active high-band weight:
 bandCos (Φ(·/T) ·⁻²) m M y = T⁻¹ κ(Ty). -/
 theorem bandCos_highBandWeight (T : ℝ) (hT : 0 < T) (m M : ℕ)
