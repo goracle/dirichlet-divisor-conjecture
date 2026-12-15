@@ -164,12 +164,11 @@ theorem integrable_symGV_order16_envelope :
 R^16 dependence. -/
 theorem integrable_iteratedDeriv_symGV_16 (R : ℕ) (α : ℝ)
     (hR : 16 ≤ R) (hα : 0 ≤ α) :
-    Integrable (fun v : ℝ => (iteratedDeriv 16 (symGV α R) v : ℂ)) := by
+    Integrable (symGVComplexTower α R 16) := by
   obtain ⟨C, _hC, hbound⟩ := exists_symGV_order16_envelope
   have hbase' : Integrable (fun v : ℝ => ((1 + |v|)⁻¹) ^ 12) :=
     integrable_symGV_order16_envelope
-  have htopc : Continuous (fun v : ℝ =>
-      (iteratedDeriv 16 (symGV α R) v : ℂ)) :=
+  have htopc : Continuous (symGVComplexTower α R 16) :=
     (isTower_symGVComplex α R).continuous 16
   have hmajor : Integrable (fun v : ℝ =>
       (C * (R : ℝ) ^ 16 : ℝ) * ((1 + |v|)⁻¹) ^ 12) :=
@@ -177,7 +176,9 @@ theorem integrable_iteratedDeriv_symGV_16 (R : ℕ) (α : ℝ)
   refine Integrable.mono' hmajor htopc.aestronglyMeasurable
     (ae_of_all _ fun v => ?_)
   have hv := hbound R α v hR hα
-  change ‖((iteratedDeriv 16 (symGV α R) v : ℝ) : ℂ)‖ ≤ _
+  change ‖symGVComplexTower α R 16 v‖ ≤ _
+  change ‖((iteratedDeriv 16
+    (fun x : ℝ => symGV α R x) v : ℝ) : ℂ)‖ ≤ _
   rw [Complex.norm_real, Real.norm_eq_abs]
   simpa [mul_assoc, mul_comm, mul_left_comm] using hv
 
@@ -202,7 +203,9 @@ theorem exists_integral_norm_iteratedDeriv_symGV_16_le (R : ℕ) (α : ℝ)
         ≤ ∫ v : ℝ, (C * (R : ℝ) ^ 16) * ((1 + |v|)⁻¹) ^ 12 :=
           integral_mono hnorm hmajor (fun v => by
             have hv := hbound R α v hR hα
-            change ‖(iteratedDeriv 16 (symGV α R) v : ℂ)‖ ≤ _
+            change ‖symGVComplexTower α R 16 v‖ ≤ _
+            change ‖((iteratedDeriv 16
+              (fun x : ℝ => symGV α R x) v : ℝ) : ℂ)‖ ≤ _
             rw [Complex.norm_real, Real.norm_eq_abs]
             simpa [mul_assoc, mul_comm, mul_left_comm] using hv)
     _ = C * (R : ℝ) ^ 16 *
