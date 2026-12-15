@@ -41,9 +41,15 @@ L=N^{3/10},\qquad Y=N^{11/30},\qquad Q=N^{4/15}.
 =x_0^2\operatorname{symGV}_{\alpha,R}(v),
 \qquad \alpha=2\pi n h/x_0,
 \]
-and packages the scaled global-symbol tower into a finite-\(v\)-interval K=8 remainder bound using only the 16th derivative's integrability. This removes artificial cutoff derivatives from the symbol estimate.
+and the exact finite-interval substitution
+\[
+\int_m^Y \operatorname{ampR}(t)e(F_{c,\nu}(t))\,dt
+=e^{-4\pi i\sqrt{c\nu}}
+\int_{v_m}^{v_Y}G(v)e^{-2\pi i\sqrt{c\nu}v^2}\,dv,
+\]
+with \(G\) represented by the stationary-row derivative tower. It also packages the scaled tower into a finite-\(v\)-interval K=8 remainder bound using only the 16th derivative's integrability. Thus the exact original-row-to-incomplete-Fresnel bridge is now in source, not merely the formal symbol identity.
 
-**Not yet proved by this module:** the finite-interval change of variables from the original \(t\)-row integral to the \(v\)-interval; the complete finite-chirp endpoint package; and the conversion of its remainder into `rowKernel` on the actual S-side call set. Do not treat the new source as build-verified until the next Lake build succeeds.
+**Still open at this point:** instantiate the generic finite-chirp expansion on the row to expose and organize all q\(_j\) boundary terms; expose a single row-independent L¹ constant and convert the K=8 remainder into `rowKernel`; sum it over the exact S-side call set. This new source has not yet been build-validated; the last user-confirmed green build predates it.
 
 ## Remaining proof-critical work
 
@@ -57,8 +63,8 @@ and packages the scaled global-symbol tower into a finite-\(v\)-interval K=8 rem
 
 ## Recommended order
 
-1. Build-validate `GlobalSymbolRow.lean`; prove the exact finite-interval substitution and finite-chirp row identity.
-2. Evaluate and pair the true endpoint q-terms; connect the K=8 remainder to the row-kernel bound on the actual call set.
+1. Build-validate `GlobalSymbolRow.lean`; instantiate the generic finite-chirp expansion on the original row and expose its complete q-term boundary ledger.
+2. Extract a row-independent global-symbol L¹ constant; convert the weighted K=8 remainder to `rowKernel` on the actual call set.
 3. Complete concrete S-side call sets, assembly, and counted costs.
 4. Complete I1–I3 lens transfer and the balanced, low-forest, and correction evaluator accuracy/cost proofs.
 5. Tie all scales and error allocations together; construct and build `ArchData`.
