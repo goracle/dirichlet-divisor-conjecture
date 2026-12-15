@@ -1,1 +1,3 @@
-import DirichletDivisor.FrequencyLocalized.BandPoisson
+module
+
+public import DirichletDivisor.FrequencyLocalized.BandPoisson

@@ -1,1 +1,3 @@
-import DirichletDivisor.FrequencyLocalized.CubicEnvelope
+module
+
+public import DirichletDivisor.FrequencyLocalized.CubicEnvelope

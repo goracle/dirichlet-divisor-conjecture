@@ -1,1 +1,3 @@
-import DirichletDivisor.FrequencyLocalized.CubicTaylorTail
+module
+
+public import DirichletDivisor.FrequencyLocalized.CubicTaylorTail

@@ -1,1 +1,3 @@
-import DirichletDivisor.FrequencyLocalized.BandWeight
+module
+
+public import DirichletDivisor.FrequencyLocalized.BandWeight

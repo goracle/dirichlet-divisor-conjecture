@@ -1,1 +1,3 @@
-import DirichletDivisor.FrequencyLocalized.CostPlan
+module
+
+public import DirichletDivisor.FrequencyLocalized.CostPlan

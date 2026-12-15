@@ -1,1 +1,3 @@
-import DirichletDivisor.FrequencyLocalized.CubicMomentTable
+module
+
+public import DirichletDivisor.FrequencyLocalized.CubicMomentTable
