@@ -24,6 +24,12 @@ namespace ThreeTen
 
 open Complex MeasureTheory Filter Topology
 
+/-- Reindexing identity for one step of the peeled derivative chain. -/
+private theorem peel_index_shift (n k : ℕ) :
+    k + 2 * (n + 1) = 2 + k + 2 * n := by
+  rw [Nat.mul_succ]
+  ac_rfl
+
 /-- Every peeled level is integrable if only the derivative at the top of
 the finite chain is integrable. -/
 theorem integrable_chainF_top {G : ℕ → ℝ → ℂ} (hG : IsTower G) :
@@ -40,7 +46,8 @@ theorem integrable_chainF_top {G : ℕ → ℝ → ℂ} (hG : IsTower G) :
       rw [Nat.add_comm 1 k]
       apply integrable_hadQ k ((isTower_chainF hG n).continuous (2 + k))
       apply ih (2 + k)
-      convert hi using 1 <;> omega
+      rw [peel_index_shift n k] at hi
+      exact hi
 
 /-- L¹ contraction for the peeled chain, assuming integrability only of its
 top derivative G^(k+2n). -/
@@ -56,7 +63,8 @@ theorem integral_norm_chainF_top_le {G : ℕ → ℝ → ℂ} (hG : IsTower G) :
   | succ n ih =>
       intro k hi
       have hi' : Integrable (G (2 + k + 2 * n)) := by
-        convert hi using 1 <;> omega
+        rw [peel_index_shift n k] at hi
+        exact hi
       have hInner : Integrable (chainF G n (2 + k)) :=
         integrable_chainF_top hG n (2 + k) hi'
       change ∫ v : ℝ, ‖hadQ (1 + k) (chainF G n (2 + k)) v‖ ≤ _
