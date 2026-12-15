@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.BandCostRate
+import DirichletDivisor.FrequencyLocalized.BandCostRate

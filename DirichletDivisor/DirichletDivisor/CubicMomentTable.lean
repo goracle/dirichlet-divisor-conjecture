@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.CubicMomentTable
+import DirichletDivisor.FrequencyLocalized.CubicMomentTable

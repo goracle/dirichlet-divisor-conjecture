@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.BandPartition
+import DirichletDivisor.FrequencyLocalized.BandPartition

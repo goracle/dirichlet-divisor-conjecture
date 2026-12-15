@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.FourierB2
+import DirichletDivisor.FrequencyLocalized.FourierB2

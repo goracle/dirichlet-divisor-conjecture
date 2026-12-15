@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.CubicBlockLedger
+import DirichletDivisor.FrequencyLocalized.CubicBlockLedger

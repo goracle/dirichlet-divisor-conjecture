@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.LowSide
+import DirichletDivisor.FrequencyLocalized.LowSide

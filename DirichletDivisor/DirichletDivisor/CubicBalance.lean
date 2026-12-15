@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.CubicBalance
+import DirichletDivisor.FrequencyLocalized.CubicBalance

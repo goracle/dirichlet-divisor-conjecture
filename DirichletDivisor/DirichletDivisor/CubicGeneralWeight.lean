@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.CubicGeneralWeight
+import DirichletDivisor.FrequencyLocalized.CubicGeneralWeight

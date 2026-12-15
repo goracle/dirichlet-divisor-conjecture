@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.BoxSplineFourier
+import DirichletDivisor.FrequencyLocalized.BoxSplineFourier

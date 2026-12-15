@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.CubicParameters
+import DirichletDivisor.FrequencyLocalized.CubicParameters

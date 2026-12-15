@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.OscRegroup
+import DirichletDivisor.FrequencyLocalized.OscRegroup

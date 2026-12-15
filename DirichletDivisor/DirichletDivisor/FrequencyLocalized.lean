@@ -1,11 +1,3 @@
-/-!
-# Frequency-localized divisor-sum method
-
-The active direct-frequency architecture is collected under
-`DirichletDivisor.FrequencyLocalized`. It keeps the exact Riesz/Bernoulli reduction,
-frequency-first regrouping, low-side cost, and smooth high-band Poisson kernel together.
--/
-
 import DirichletDivisor.FrequencyLocalized.FsDecayNeg
 import DirichletDivisor.FrequencyLocalized.BandKernel
 import DirichletDivisor.FrequencyLocalized.BandPoisson
@@ -32,3 +24,11 @@ import DirichletDivisor.FrequencyLocalized.CubicAggregateLedger
 import DirichletDivisor.FrequencyLocalized.CubicDyadic
 import DirichletDivisor.FrequencyLocalized.CubicGeneralWeight
 import DirichletDivisor.FrequencyLocalized.CubicTotalCalls
+
+/-!
+# Frequency-localized divisor-sum method
+
+The active direct-frequency architecture is collected under
+`DirichletDivisor.FrequencyLocalized`. It keeps the exact Riesz/Bernoulli reduction,
+frequency-first regrouping, low-side cost, and smooth high-band Poisson kernel together.
+-/

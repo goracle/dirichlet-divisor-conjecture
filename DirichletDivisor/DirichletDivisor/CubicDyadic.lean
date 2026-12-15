@@ -1,1 +1,1 @@
-public import DirichletDivisor.FrequencyLocalized.CubicDyadic
+import DirichletDivisor.FrequencyLocalized.CubicDyadic
