@@ -510,7 +510,32 @@ theorem finite_chirp_endpoint_boundary_sum_split
         (∑ j ∈ Finset.range (K + 1),
           -(stepFactor lam ^ (j + 1)) * qF (chainF G j) a) *
             chirp lam a := by
-    rw [hdistrib, neg_sub, ← hBmul, hAmul]
+    rw [hdistrib, neg_sub]
+    have hA :
+        (∑ j ∈ Finset.range (K + 1),
+          stepFactor lam ^ (j + 1) *
+            (qF (chainF G j) a * chirp lam a)) =
+          -((∑ j ∈ Finset.range (K + 1),
+              -(stepFactor lam ^ (j + 1)) * qF (chainF G j) a) *
+              chirp lam a) := by
+      calc
+        _ = -(-∑ j ∈ Finset.range (K + 1),
+              stepFactor lam ^ (j + 1) *
+                (qF (chainF G j) a * chirp lam a)) := by ring
+        _ = _ := by rw [← hAmul]
+    have hB :
+        (∑ j ∈ Finset.range (K + 1),
+          stepFactor lam ^ (j + 1) *
+            (qF (chainF G j) b * chirp lam b)) =
+          -((∑ j ∈ Finset.range (K + 1),
+              -(stepFactor lam ^ (j + 1)) * qF (chainF G j) b) *
+              chirp lam b) := by
+      calc
+        _ = -(-∑ j ∈ Finset.range (K + 1),
+              stepFactor lam ^ (j + 1) *
+                (qF (chainF G j) b * chirp lam b)) := by ring
+        _ = _ := by rw [← hBmul]
+    rw [hA, hB]
     ring
   rw [hsplit,
     finite_chirp_endpoint_sum_split hG lam b K hb,
