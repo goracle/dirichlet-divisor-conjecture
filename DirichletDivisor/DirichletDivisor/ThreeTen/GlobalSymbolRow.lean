@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
 public import DirichletDivisor.ThreeTen.RowSplit
 public import DirichletDivisor.ThreeTen.WindowNormalForm
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 set_option linter.style.whitespace false
 
@@ -144,6 +145,88 @@ theorem stationaryRowTower_zero_eq_windowG (h x0 : ℝ) (R n : ℕ) (v : ℝ)
       (symGV (stationaryRowAlpha h x0 n) R v : ℂ) by
         simp [symGVComplexTower]]
   rw [← windowG_ampR_eq_symGV h x0 R n v hh hx0 hn]
+
+
+
+/-- Exact finite-interval change of variables for an actual Poisson row.
+The original t-integral becomes an incomplete Fresnel integral on the
+corresponding Morse-coordinate interval. -/
+theorem stationaryRow_integral_change_variables
+    (h c ν : ℝ) (R n : ℕ) (m Y : ℝ)
+    (hh : 0 < h) (hc : 0 < c) (hν : 0 < ν)
+    (hn : 1 ≤ n) (hm : 0 < m) (hmY : m ≤ Y) :
+    ∫ t in m..Y, (ampR h R n t : ℂ) * eF (Fphase c ν) t =
+      Complex.exp (2 * Real.pi * I * (-2 * Real.sqrt (c * ν) : ℝ)) *
+        ∫ v in
+          vmap (Real.sqrt (c / ν)) m..vmap (Real.sqrt (c / ν)) Y,
+          stationaryRowTower h (Real.sqrt (c / ν)) R n 0 v *
+            chirp (Real.sqrt (c * ν)) v := by
+  let x0 : ℝ := Real.sqrt (c / ν)
+  let lam : ℝ := Real.sqrt (c * ν)
+  let a : ℝ := vmap x0 m
+  let b : ℝ := vmap x0 Y
+  let phaseConst : ℂ := Complex.exp (2 * Real.pi * I * (-2 * lam : ℝ))
+  let g : ℝ → ℂ := fun t => (ampR h R n t : ℂ) * eF (Fphase c ν) t
+  have hx0 : 0 < x0 := Real.sqrt_pos.mpr (div_pos hc hν)
+  have hlam : 0 < lam := Real.sqrt_pos.mpr (mul_pos hc hν)
+  have hY : 0 < Y := lt_of_lt_of_le hm hmY
+  have hXa : X x0 a = m := by
+    exact X_vmap x0 m hx0 hm
+  have hXb : X x0 b = Y := by
+    exact X_vmap x0 Y hx0 hY
+  have hAmp : ContinuousOn (fun t : ℝ => (ampR h R n t : ℂ)) (Set.Ioi 0) :=
+    Complex.continuous_ofReal.comp_continuousOn (continuousOn_ampR hh R hn)
+  have hPhase : ContinuousOn (Fphase c ν) (Set.Ioi 0) :=
+    continuousOn_Fphase c ν
+  have hOsc : ContinuousOn (eF (Fphase c ν)) (Set.Ioi 0) :=
+    continuousOn_eF (Fphase c ν) (Set.Ioi 0) hPhase
+  have hgpos : ContinuousOn g (Set.Ioi 0) := by
+    change ContinuousOn
+      (fun t : ℝ => (ampR h R n t : ℂ) * eF (Fphase c ν) t) (Set.Ioi 0)
+    exact hAmp.mul hOsc
+  have himage_pos : X x0 '' Set.uIcc a b ⊆ Set.Ioi 0 := by
+    rintro t ⟨v, hv, rfl⟩
+    exact X_pos x0 v hx0
+  have hg : ContinuousOn g (X x0 '' Set.uIcc a b) :=
+    hgpos.mono himage_pos
+  have hderiv : ∀ v ∈ Set.uIcc a b,
+      HasDerivAt (X x0) (X' x0 v) v :=
+    fun v _ => hasDerivAt_X x0 v
+  have hderivCont : ContinuousOn (X' x0) (Set.uIcc a b) :=
+    (contDiff_X' x0).continuous.continuousOn
+  have hsub := intervalIntegral.integral_deriv_smul_comp'
+    (f := X x0) (f' := X' x0) (g := g) hderiv hderivCont hg
+  have hsub' :
+      ∫ v in a..b, (X' x0 v : ℝ) • (g ∘ X x0) v =
+        ∫ t in m..Y, g t := by
+    simpa [a, b, hXa, hXb] using hsub
+  have hpt : ∀ v : ℝ,
+      (X' x0 v : ℝ) • g (X x0 v) =
+        phaseConst *
+          (stationaryRowTower h x0 R n 0 v * chirp lam v) := by
+    intro v
+    rw [Complex.real_smul]
+    change (X' x0 v : ℂ) *
+      ((ampR h R n (X x0 v) : ℂ) * eF (Fphase c ν) (X x0 v)) = _
+    rw [eF_X c ν hc hν v]
+    rw [stationaryRowTower_zero_eq_windowG h x0 R n v hh hx0 hn]
+    simp only [windowG]
+    ring
+  have hfinal : ∫ t in m..Y, g t =
+      phaseConst * ∫ v in a..b,
+        stationaryRowTower h x0 R n 0 v * chirp lam v := by
+    calc
+      ∫ t in m..Y, g t =
+          ∫ v in a..b, (X' x0 v : ℝ) • (g ∘ X x0) v :=
+        hsub'.symm
+      _ = ∫ v in a..b,
+          phaseConst *
+            (stationaryRowTower h x0 R n 0 v * chirp lam v) := by
+          rw [intervalIntegral.integral_congr (fun v _ => hpt v)]
+      _ = phaseConst * ∫ v in a..b,
+          stationaryRowTower h x0 R n 0 v * chirp lam v := by
+          rw [intervalIntegral.integral_const_mul]
+  simpa [x0, lam, a, b, phaseConst, g] using hfinal
 
 /-- K=8 finite-interval remainder for the actual transformed row amplitude.
 Only the 16th derivative is required to be integrable; no compact cutoff or
