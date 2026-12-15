@@ -43,12 +43,7 @@ theorem etaTail_contDiff : ContDiff ℝ 2 etaTail := by
   rw [e] at key
   exact key
 
-theorem thetaCut_contDiff : ContDiff ℝ 2 thetaCut := by
-  have : thetaCut = fun v => etaTail (2 * v - 3) := by
-    funext v
-    rfl
-  rw [this]
-  exact etaTail_contDiff.comp (by fun_prop)
+-- `thetaCut_contDiff` now lives in `FrequencyLocalized/BandWeight.lean` (imported above).
 
 theorem thetaBand_contDiff : ContDiff ℝ 2 thetaBand := by
   have : thetaBand = fun v => thetaCut (v / 2) - thetaCut v := by

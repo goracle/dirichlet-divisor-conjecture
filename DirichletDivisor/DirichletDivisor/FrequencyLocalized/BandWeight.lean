@@ -54,9 +54,15 @@ theorem thetaCut_hasDerivAt (v : ℝ) :
   have hg : HasDerivAt (fun x : ℝ => 2 * x - 3) 2 v := by
     simpa using ((hasDerivAt_id v).const_mul (2 : ℝ)).sub_const (3 : ℝ)
   have hcomp := hF.comp v hg
+  have hfun : thetaCut = F ∘ (fun x : ℝ => 2 * x - 3) := by
+    funext x
+    rfl
   have hcomp' : HasDerivAt thetaCut ((-eta (2 * v - 3)) * 2) v := by
-    simpa [Function.comp_def, F, thetaCut] using hcomp
-  convert hcomp' using 1 <;> ring
+    rw [hfun]
+    exact hcomp
+  have hval : (-2 * eta (2 * v - 3)) = (-eta (2 * v - 3)) * 2 := by ring
+  rw [hval]
+  exact hcomp'
 
 theorem thetaCut_contDiff : ContDiff ℝ 2 thetaCut := by
   change ContDiff ℝ (1 + 1) thetaCut
@@ -69,7 +75,7 @@ theorem thetaCut_contDiff : ContDiff ℝ 2 thetaCut := by
       exact (thetaCut_hasDerivAt x).deriv
     rw [hderiv]
     have heta : ContDiff ℝ 1 eta :=
-      eta_contDiff.of_le (by norm_num : (1 : ℕ∞ω) ≤ 2)
+      eta_contDiff.of_le (by first | norm_num | exact_mod_cast Nat.one_le_two)
     exact contDiff_const.mul (heta.comp (by fun_prop))
 
 theorem highThetaCut_contDiff : ContDiff ℝ 2 highThetaCut := by
