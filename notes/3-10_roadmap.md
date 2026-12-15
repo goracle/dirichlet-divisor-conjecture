@@ -136,7 +136,10 @@ The order-16 pointwise estimate has now been assembled in Lean source:
 - `GlobalSymbolVBound` transfers both tails to
   \\(C R^{16}(1+|v|)^{-12}\\), proves integrability of the majorant and
   the 16th derivative, and specializes the top-only finite-chirp remainder
-  interface at \\(K=8\\).
+  interface at \\(K=8\\). The combined theorem
+  `exists_finite_chirp_remainder_symGV_8_bound` exposes the resulting
+  \\(O(R^{16}|\\lambda|^{-8})\\) remainder against the fixed integrable
+  envelope.
 
 `FiniteChirpTopL1` is the supporting interface: it needs integrability of
 only \\(G^{(2K)}\\), not all lower derivatives. Thus the intended order-16
