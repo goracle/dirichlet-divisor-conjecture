@@ -215,5 +215,33 @@ theorem finite_chirp_remainder_symGV_8 (lam : ℝ) (R : ℕ) (α : ℝ)
   · simpa using integrable_iteratedDeriv_symGV_16 R α hR hα
   · exact hab
 
+
+/-- Fully combined K=8 remainder estimate: the whole-interval error is
+bounded by the chirp factor times R^16 and the fixed integrable envelope. -/
+theorem exists_finite_chirp_remainder_symGV_8_bound
+    (lam : ℝ) (R : ℕ) (α : ℝ) (hR : 16 ≤ R) (hα : 0 ≤ α)
+    {a b : ℝ} (hab : a ≤ b) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ‖stepFactor lam ^ 8 *
+        ∫ v in a..b, chainF (symGVComplexTower α R) 8 0 v * chirp lam v‖
+        ≤ (1 / (4 * Real.pi * |lam|)) ^ 8 *
+          (hadNorm 8 0 * (C * (R : ℝ) ^ 16 *
+            ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12)) := by
+  obtain ⟨C, hC, hL1⟩ :=
+    exists_integral_norm_iteratedDeriv_symGV_16_le R α hR hα
+  refine ⟨C, hC, ?_⟩
+  calc
+    ‖stepFactor lam ^ 8 *
+        ∫ v in a..b, chainF (symGVComplexTower α R) 8 0 v * chirp lam v‖
+      ≤ (1 / (4 * Real.pi * |lam|)) ^ 8 *
+          (hadNorm 8 0 * ∫ v : ℝ, ‖symGVComplexTower α R 16 v‖) :=
+        finite_chirp_remainder_symGV_8 lam R α hR hα hab
+    _ ≤ (1 / (4 * Real.pi * |lam|)) ^ 8 *
+          (hadNorm 8 0 * (C * (R : ℝ) ^ 16 *
+            ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12)) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left hL1 (hadNorm_nonneg 8 0))
+        (by positivity)
+
 end ThreeTen
 end DirichletDivisor
