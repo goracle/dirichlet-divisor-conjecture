@@ -1,6 +1,6 @@
 # Roadmap: deterministic N^(3/10+o(1)) divisor-sum algorithm
 
-**Source review: 2026-12-15.** The last user-confirmed whole-tree green build is through commit `071e0be` (two-endpoint q-ledger aggregation, including the sign-corrected sum split). No `sorry` or `axiom` was present in that validated tree. The derivative-explicit endpoint-ledger wrapper added in `d2fc252` is newer and awaits the next build. This is a dependency map, not a commit diary.
+**Source review: 2026-12-15.** The last user-confirmed whole-tree green build is through commit `02af045` (the derivative-explicit endpoint ledger and generic double-factorial central-correction recurrence). No `sorry` or `axiom` was present in that validated tree. The next step is a smooth-ring instantiation on each nonresonant half-line. This is a dependency map, not a commit diary.
 
 ## Target and balance
 
@@ -53,7 +53,7 @@ This is the full Poisson row domain. It does not prove the remaining endpoint te
 
 **Smoothing order and scale budget (closed).** `stationaryRowLogOrder N` is ⌊log₂ N / 2⌋. For N ≥ 2^128 it satisfies r ≥ 64 and r^16 ≤ N (`stationaryRowLogOrder_ge64`, `stationaryRowLogOrder_pow16_le`), and `stationaryRowBudgetThreshold` with `stationaryRowLogOrder_scale_budget` discharges C_row r^16 ≤ N^2 past an explicit threshold. The combined result `tsum_stationaryRowRemainderMass_log_order_le_one_div` bounds the full-Poisson K=8 remainder by 1/N for all N past that threshold.
 
-## Endpoint ledger: arbitrary-order splits (build-validated through 071e0be)
+## Endpoint ledger: arbitrary-order splits (build-validated through 02af045)
 
 The last green tree is substantially beyond the first-two-term state:
 
@@ -73,10 +73,10 @@ The two-endpoint aggregation lemmas
 `finite_chirp_endpoint_boundary_sum_split` and
 `stationaryRow_endpoint_boundary_sum_split` are now **user-build-validated** through
 `071e0be`. They collect the complete q-ledger at both actual endpoints without
-termwise estimates. The latest source addition `stationaryRowEndpointLedger` packages
+termwise estimates. The source addition `stationaryRowEndpointLedger` packages
 that identity with every saddle value replaced by the explicit even-derivative
-coefficient; its wrapper theorem `stationaryRow_endpoint_boundary_ledger` is pending
-the next whole-tree build.
+coefficient; its wrapper theorem `stationaryRow_endpoint_boundary_ledger` is also
+user-build-validated through `02af045`.
 
 ## Endpoint research versus Lean status
 
@@ -90,10 +90,11 @@ are research-level verification; they must not be silently counted as Lean theor
 The Lean `EndpointAlgebra` layer already formalizes the generic coefficient recurrence and
 support, sign-independent two-phase polynomial expansion, abstract change-of-variable
 invariance, smooth-function IBP bridge, full-range paired-lattice summability, and the
-order-one cotangent closed form. A new generic `centralCorrection_succ` lemma in
-`EndpointAlgebra/Coefficients.lean` now states the double-factorial correction recurrence
-for any derivation with a reciprocal coordinate and constant saddle data. It is source-added
-but awaits a user build; it is not yet instantiated at the actual Morse coordinate. Remaining
+order-one cotangent closed form. A generic `centralCorrection_succ` lemma in
+`EndpointAlgebra/Coefficients.lean` now proves the double-factorial correction recurrence
+for any derivation with a reciprocal coordinate and constant saddle data. It is
+user-build-validated through `02af045`; it is not yet instantiated at the actual Morse
+coordinate. Remaining
 formal endpoint work includes that local smooth-ring instantiation, the change-of-variable
 bridge for the actual Morse map and two row phases, higher-order closed-form lattice
 evaluations and resonance branches, and connecting the central-correction/Fresnel transition
@@ -104,10 +105,11 @@ research note, not yet an end-to-end Lean evaluator theorem.
 
 1. ~~Instantiate the row-remainder scale.~~ **Done** (half-log order, threshold, full-lattice 1/N remainder).
 
-2. **Complete the all-order endpoint package.** The two-endpoint q-ledger aggregation
-   and derivative-explicit `stationaryRowEndpointLedger` wrapper are green. Validate the
-   generic `centralCorrection_succ` recurrence, then instantiate it in the local smooth
-   ring with the actual Morse coordinate and reciprocal on saddle-free endpoint intervals.
+2. **Complete the all-order endpoint package.** The two-endpoint q-ledger aggregation,
+   derivative-explicit `stationaryRowEndpointLedger`, and abstract `centralCorrection_succ`
+   recurrence are green. Instantiate the recurrence in a smooth function ring using a
+   logarithmic parameterization of each punctured half-line, so the physical Morse coordinate
+   and its reciprocal are globally smooth in the auxiliary variable.
    Instantiate `EndpointAlgebra.ChangeOfVar` / `Bridge` so ordinary Morse-coordinate terms
    are identified with the original (F_+) and (F_-) Lemma-A sequences. Compose that with the
    full-range paired-lattice evaluator and exact band subtraction. Keep separated pole
@@ -141,5 +143,5 @@ logarithmic smoothing order. The validated Lean endpoint work now includes arbit
 splitting, finite-K summation of all q_j terms, and aggregation at both true endpoints.
 This advances the endpoint formalization subtask but not the larger evaluator architecture:
 the Morse-to-Lemma-A instantiation, Fresnel endpoint evaluation, S-side construction, lens
-transfer, and evaluator cost/accuracy remain major dependencies. The generic double-factorial recurrence is now source-added but still awaiting build validation; its local Morse instantiation remains open.
+transfer, and evaluator cost/accuracy remain major dependencies. The generic double-factorial recurrence is now build-validated; its actual half-line Morse instantiation remains open.
 Detailed derivations and audits remain in `3-10_endpoint_pairing_all_orders.md`, `3-10_chirp_endpoint_accounting.md`, `3-10_incomplete_chirp_expansion.md`, `3-10_global_symbol_rho_coordinate.md`, `3-10_balanced_1d.md`, `3-10_wp_b1_b2_audit.md`, `3-10_wp_b3_audit.md`, `3-10_wp_b4_audit.md`, `3-10_and_4-15_correction_region_cost.md`, and `3-10_verification_and_convention.md`.
