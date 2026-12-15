@@ -177,27 +177,29 @@ theorem integrable_iteratedDeriv_symGV_16 (R : ℕ) (α : ℝ)
 
 /-- The L1 norm of the 16th derivative is bounded by the explicit
 integrable envelope, with the expected R^16 factor. -/
-theorem integral_norm_iteratedDeriv_symGV_16_le (R : ℕ) (α : ℝ)
+theorem exists_integral_norm_iteratedDeriv_symGV_16_le (R : ℕ) (α : ℝ)
     (hR : 16 ≤ R) (hα : 0 ≤ α) :
-    ∫ v : ℝ, ‖symGVComplexTower α R 16 v‖ ≤
-      C * (R : ℝ) ^ 16 *
-        ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by
-  obtain ⟨C, _hC, hbound⟩ := exists_symGV_order16_envelope
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∫ v : ℝ, ‖symGVComplexTower α R 16 v‖ ≤
+        C * (R : ℝ) ^ 16 *
+          ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by
+  obtain ⟨C, hC, hbound⟩ := exists_symGV_order16_envelope
   have hnorm : Integrable (fun v : ℝ => ‖symGVComplexTower α R 16 v‖) :=
     (integrable_iteratedDeriv_symGV_16 R α hR hα).norm
   have hmajor : Integrable (fun v : ℝ =>
       (C * (R : ℝ) ^ 16) * ((1 + |v|)⁻¹) ^ 12) :=
     (integrable_symGV_order16_envelope).const_mul (C * (R : ℝ) ^ 16)
+  refine ⟨C, hC, ?_⟩
   calc
     ∫ v : ℝ, ‖symGVComplexTower α R 16 v‖
         ≤ ∫ v : ℝ, (C * (R : ℝ) ^ 16) * ((1 + |v|)⁻¹) ^ 12 :=
-          integral_mono hnorm hmajor (fun v => ?_)
+          integral_mono hnorm hmajor (fun v => by
+            have hv := hbound R α v hR hα
+            change ‖(iteratedDeriv 16 (symGV α R) v : ℂ)‖ ≤ _
+            rw [Complex.norm_real, Real.norm_eq_abs]
+            simpa [mul_assoc, mul_comm, mul_left_comm] using hv)
     _ = C * (R : ℝ) ^ 16 *
           ∫ v : ℝ, ((1 + |v|)⁻¹) ^ 12 := by rw [integral_const_mul]
-  · have hv := hbound R α v hR hα
-    change ‖(iteratedDeriv 16 (symGV α R) v : ℂ)‖ ≤ _
-    rw [Complex.norm_real, Real.norm_eq_abs]
-    simpa [mul_assoc, mul_comm, mul_left_comm] using hv
 
 /-- The K=8 finite-chirp remainder for the actual composed global symbol.
 Only the 16th derivative needs to be integrable. -/
