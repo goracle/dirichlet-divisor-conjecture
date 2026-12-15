@@ -258,7 +258,15 @@ theorem stationaryRowMorse_factors (N : ℝ) (n k : ℕ)
     saddle_x0_lam ((n : ℝ) * N) (k : ℝ) hc hν
   constructor
   · simpa [stationaryRowMorseLambda, stationaryRowMorseX0, mul_comm] using hprod
-  · simpa [stationaryRowMorseLambda, stationaryRowMorseX0] using hratio
+  · have hx0ne : Real.sqrt ((n : ℝ) * N / (k : ℝ)) ≠ 0 :=
+      (Real.sqrt_pos.mpr (div_pos hc hν)).ne'
+    calc
+      Real.sqrt ((n : ℝ) * N * (k : ℝ)) /
+          Real.sqrt ((n : ℝ) * N / (k : ℝ)) =
+        ((k : ℝ) * Real.sqrt ((n : ℝ) * N / (k : ℝ))) /
+          Real.sqrt ((n : ℝ) * N / (k : ℝ)) := by
+            rw [← hratio]
+      _ = (k : ℝ) := by field_simp [hx0ne]
 
 /-- The logarithmic density of the true Poisson-row amplitude is the Morse
 coordinate times the stationary-row symbol tower. This is the exact
