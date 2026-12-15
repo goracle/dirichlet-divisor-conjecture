@@ -39,9 +39,13 @@ theorem sqrt_v_sq_add_four (v : ℝ) :
   have hv : v = r v - (r v)⁻¹ := by linarith
   have hsum : 0 < r v + (r v)⁻¹ :=
     add_pos hr (inv_pos.mpr hr)
+  have hv2 : v ^ 2 = (r v - (r v)⁻¹) ^ 2 := congrArg (fun z : ℝ => z ^ 2) hv
   have hsq : v ^ 2 + 4 = (r v + (r v)⁻¹) ^ 2 := by
-    rw [hv]
-    ring
+    calc
+      v ^ 2 + 4 = (r v - (r v)⁻¹) ^ 2 + 4 := by rw [hv2]
+      _ = (r v + (r v)⁻¹) ^ 2 := by
+        field_simp [hrne]
+        <;> ring
   rw [hsq, Real.sqrt_sq hsum.le]
 
 /-- The Jacobian product is the geometric prefactor times x₀². -/
@@ -100,17 +104,14 @@ theorem ampR_morse_identity (h x0 : ℝ) (R n : ℕ) (v : ℝ)
             (Real.sinc (stationaryRowAlpha h x0 n * (r v)⁻¹ ^ 2)) ^ R) := by
           rw [X_mul_X'_eq_symP]
     _ = x0 ^ 2 * symGV (stationaryRowAlpha h x0 n) R v := by
-          rfl
+          ring
 
 /-- Complex-valued version of the transformed-amplitude identity. -/
 theorem windowG_ampR_eq_symGV (h x0 : ℝ) (R n : ℕ) (v : ℝ)
     (hh : 0 < h) (hx0 : 0 < x0) (hn : 1 ≤ n) :
     windowG (fun t => (ampR h R n t : ℂ)) x0 v =
       (x0 ^ 2 : ℂ) * (symGV (stationaryRowAlpha h x0 n) R v : ℂ) := by
-  change ((ampR h R n (X x0 v) : ℝ) : ℂ) *
-      ((X' x0 v : ℝ) : ℂ) =
-    ((x0 ^ 2 : ℝ) : ℂ) * ((symGV (stationaryRowAlpha h x0 n) R v : ℝ) : ℂ)
-  simpa only [Complex.ofReal_mul] using
+  simpa [windowG, Complex.ofReal_mul, Complex.ofReal_pow] using
     congrArg Complex.ofReal (ampR_morse_identity h x0 R n v hh hx0 hn)
 
 /-- The scaled global-symbol derivative tower for one stationary row. -/
@@ -218,7 +219,7 @@ theorem stationaryRow_integral_change_variables
       _ = ∫ v in a..b,
           phaseConst *
             (stationaryRowTower h x0 R n 0 v * chirp lam v) := by
-          rw [intervalIntegral.integral_congr (fun v _ => hpt v)]
+          exact intervalIntegral.integral_congr (fun v _ => hpt v)
       _ = phaseConst * ∫ v in a..b,
           stationaryRowTower h x0 R n 0 v * chirp lam v := by
           rw [intervalIntegral.integral_const_mul]
@@ -259,8 +260,7 @@ theorem exists_finite_chirp_stationaryRow_remainder
         (fun v : ℝ => x0 ^ 2 *
           ‖symGVComplexTower (stationaryRowAlpha h x0 n) R 16 v‖) by
           funext v
-          simp [stationaryRowTower, norm_mul, Complex.norm_real,
-            Real.norm_eq_abs, abs_of_pos hx02],
+          simp [stationaryRowTower, Complex.norm_real, Real.norm_eq_abs],
       integral_const_mul]
   have hscaleLe :
       (∫ v : ℝ, ‖stationaryRowTower h x0 R n 16 v‖) ≤
@@ -269,8 +269,7 @@ theorem exists_finite_chirp_stationaryRow_remainder
     rw [hscale]
     exact mul_le_mul_of_nonneg_left hL1 hx02.le
   have hrem := finite_chirp_remainder_G_top_le lam
-    (stationaryRowTower h x0 R n) (isTower_stationaryRowTower h x0 R n)
-    8 htop hab
+    (isTower_stationaryRowTower h x0 R n) 8 htop hab
   refine ⟨C, hC, ?_⟩
   calc
     ‖stepFactor lam ^ 8 *
