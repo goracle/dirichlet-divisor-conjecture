@@ -80,20 +80,24 @@ a \sum_{h \ge 1} w_T(h) \cos\!\left(\frac{2\pi h N}{a}\right)
 $$
 The cutoff $\Phi$ is an integrated-then-differenced Gevrey-2 step, so the same stretched-exponential decay is expected for this compactly supported kernel. The existing `FsDecayNeg` theorem proves the bound for the raw $\eta(v)$-bump kernel, not yet for this active $\Phi$-kernel; proving the quantitative derivative/Fourier bound for $\Phi(v)v^{-2}$ is part of the next formalization step.
 
-**Filling the spatial geometric-series gap:**
-1. **Central diagonal ($ab = N$, i.e., $\xi = 0$):** Pairs $(a,b)$ with $ab = N$ and $X_0 \le a \le Y$ have $N/a \in \mathbb{Z}$, so $\cos(2\pi h N/a) = 1$ for every $h$. Summing $\sum_{j \ge 1} w_{T_j}(h) = (1 - \psi_{\text{low}}(h) - \psi_{\text{mid}}(h)) h^{-2}$ *before* applying Poisson summation evaluates the entire $ab = N$ contribution across all high bands **once**, via a single Euler–Maclaurin tail of $\zeta(2)$ and divisor enumeration of $N$ (at most $d(N) = N^{o(1)}$ terms).
-2. **Spatial window & geometric tail ($ab \ne N$):** Group off-diagonal terms by the integer $m = ab \ne N$. For a fixed column $a \le Y$, the points $N - ab$ are spaced by $a$, so $|\xi_{a,b}| = T |N - ab|/a$ increases linearly with $|b - N/a|$. Define the spatial cutoff
-   $$
-   L_T := \frac{Y (c' \ln N)^2}{4T}.
-   $$
-   * **Interior ($0 < |N - m| < L_T$):** There are at most $2 L_T$ integers $m \ne N$ in this window. Factoring each integer $m$ (via deterministic trial division / Pollard–Strassen or sieve on $[N - L_H, N + L_H]$ of length $2L_H = O(N^{3/10}(\log N)^2)$) yields all divisors $a \mid m$ with $X_0 \le a \le Y$ in $N^{o(1)}$ time per $m$.
-   * **Tail ($|N - m| \ge L_T$): Spatial geometric series.** For any fixed $a \le Y$, let $k \ge 1$ index the integer multiples $ab$ outside $(N - L_T, N + L_T)$ on either side, so $|N - ab| \ge L_T + (k-1)a$. Using $\sqrt{A + B} \ge \sqrt{A} + \frac{B}{2\sqrt{A + B}}$ (or bounding $\sqrt{TL_T/a + Tk} \ge \sqrt{TL_T/a} + c\sqrt{Tk}$), each step in $k$ decays faster than a geometric progression:
-     $$
-     \sum_{k \ge 1} \exp\!\left(-2\sqrt{\frac{T L_T}{a} + T(k-1)}\right)
-     \le \exp\!\left(-2\sqrt{\frac{T L_T}{a}}\right) \sum_{k \ge 1} e^{-2\sqrt{T(k-1)}}
-     \ll \left(1 + \frac{1}{T}\right) N^{-c' \sqrt{Y/a}} \le 2 N^{-c'}.
-     $$
-     Choosing $c' \ge 4$ makes the entire spatial tail across all $a \le Y$ and all bands $T_j \le N^2$ strictly $O(N^{-2}) \ll 1/N$. (For $T_j > N^2$, even $k=1$ has $|N - ab| \ge 1 \ge L_{T_j}$, so the interior window is empty and the geometric tail vanishes exponentially in $\sqrt{T_j/Y}$.)
+**Filling the spatial window and tail (with two corrections).**
+Let $U=9(\ln N)^2$ and $L_T=YU/T$. The active-kernel decay expected from the integral/Fourier representation below is
+$|\kappa(\xi)|\le C\exp(-c_0\sqrt{|\xi|})$ with $c_0=2/\sqrt 6$. The following tail calculation is conditional on that kernel bound.
+
+1. **Central diagonal ($ab=N$):** For $a\mid N$, the corresponding term in the *bilateral* Poisson sum is the translate whose integer shift cancels $N/a$. It is not in general the distinguished $k=0$ term $T^{-1}\kappa(TN/a)$ in the one-sided `HasSum` presentation. Extract $ab=N$ once, using the divisor list of $N$ and the exact dyadic partition identity
+$\sum_j\Phi(N/(aT_j))=1-\Theta(N/(2aH))$ (with the finite endpoint condition checked). This recovers the high-frequency diagonal weight; reconcile it with the $B_2(0)$ / divisor contribution before adding the off-diagonal Poisson terms.
+2. **Interior ($0<|N-m|\le YU/H$):** For each band $T\ge H$, a pair with $|N-ab|<aU/T$ has $m=ab$ in the common integer window $|N-m|\le YU/H$. There are $O(YU/H)=N^{3/10}(\log N)^2$ such integers. Factor each $m$ once, enumerate its divisors, and retain only $X_0\le a\le Y$ and the band condition $|N-ab|<aU/T$. This gives all retained $(a,b,T)$ in $N^{3/10+o(1)}$ deterministic time **provided the October 29, 2026 Lean-verified $N^{o(1)}$ factoring theorem is accepted**: [Isaac Rudich and Louis-Martin Rousseau, formalization](https://github.com/IsaacRudich/SubexponentialDeterministicFactoring) and [preprint](https://hexagonmath.org/2610.00600v1). The theorem proves one deterministic machine for `Nat.minFac`; iterating it after division gives full factorization, while $\tau(m)=N^{o(1)}$ bounds divisor enumeration. The repository says its roughly 36,000-line proof was AI-generated and the authors audited the statement, not the proof. Treat this as a machine-checked but not human-audited external dependency, not as an established consensus result. The prior deterministic $N^{1/5+o(1)}$ bounds of Harvey and Harvey–Hittmeir are superseded *if this formalization is sound*.
+3. **Tail ($|N-ab|\ge aU/T$):** For fixed $a,T$, the terms on either side have spacing one in $b$. Monotone integral comparison gives
+$$
+\sum_{b:\,|N-ab|\ge aU/T}e^{-c_0\sqrt{T|N-ab|/a}}
+\le 2e^{-c_0\sqrt U}\left(1+\frac{2}{T}\left(\frac{\sqrt U}{c_0}+\frac{1}{c_0^2}\right)\right).
+$$
+This replaces the earlier invalid attempt to split $\sqrt{A+B}$ into an additive lower bound. Crucially include the Poisson prefactor $a/T$: summing over $a\le Y$ and dyadic $T_j\ge H$ gives
+$$
+\text{tail}\ll \frac{Y^2}{H}e^{-c_0\sqrt U}\left(1+O\left(\frac{\sqrt U}{H}\right)\right)
+=N^{2/3-\sqrt6+o(1)}=o(N^{-1}).
+$$
+4. **Total high-mode interior cost:** The common window count is $O(YU/H)=N^{11/30-1/15+o(1)}=N^{3/10+o(1)}$. Each integer is factored once; its $N^{o(1)}$ divisors and the $O(\log N)$ active bands per divisor leave the same exponent.
 3. **Total high-mode cost:** Summing the interior windows across all dyadic scales $T_j = H \cdot 2^j$ gives a geometric series in $2^{-j}$:
    $$
    \sum_{j \ge 1} 2 L_{T_j} = \frac{Y (c' \ln N)^2}{2H} \sum_{j \ge 1} 2^{-j} = \frac{Y (c' \ln N)^2}{2H} = O\bigl(N^{11/30 - 1/15} (\log N)^2\bigr) = N^{3/10 + o(1)}.

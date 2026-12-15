@@ -227,33 +227,30 @@ support, each row is summed in `poly(d)` independent of its length, but every ro
 still be visited: `O(Y·poly(d)) = N^{11/30+o(1)}`. Faulhaber removes the `L log N`, not the
 `Y`.
 
-**Sparse large-`a` search — the only real content.** For `a > 2L` a row has length `< 1`,
-so it contributes at most the single term `E(N − a·round(N/a))`, present iff
-`N mod a ≤ L` or `a − (N mod a) ≤ L`. The number of such `a ∈ (2L, Y]` is
-`O(L·N^{o(1)})` — sparse. *Finding* them is the problem, and it is exactly "find the
-divisors in `(2L, Y]` of the `2L` integers nearest `N`". No method better than the
-following is known. So:
+**Sparse large-`a` search — now deterministically available, conditional on a recent formalization.**
+For `a > 2L` a row has length `< 1`, so it contributes at most the single term
+`E(N − a·round(N/a))`, present iff `N mod a ≤ L` or `a − (N mod a) ≤ L`. The possible
+pairs are exactly divisors in `(2L,Y]` of the `O(L)` integers nearest `N`.
 
-- **factoring** (Lenstra–Pomerance / ECM): `N^{o(1)}` expected per integer, total
-  `L·N^{o(1)} = N^{3/10+o(1)}`;
-- **deterministic factoring** (Lehman `N^{1/3}`, Harvey–Hittmeir class `N^{1/5+o(1)}`):
-  `L·N^{1/5} = N^{1/2}` — worse than the sieve below;
-- **divisors in residue classes** (Lenstra, Coppersmith, Howgrave-Graham) needs a modulus
-  `≥ m^{1/4}` of known residue, which we do not have; not applicable.
+A new formalization dated October 29, 2026 claims one deterministic Turing machine computes
+`Nat.minFac m` in `m^{o(1)}` time: [repository](https://github.com/IsaacRudich/SubexponentialDeterministicFactoring),
+[preprint](https://hexagonmath.org/2610.00600v1). Repeating the smallest-prime-factor machine after
+division yields the complete factorization in `m^{o(1)}` time; then enumerate the
+`m^{o(1)}` divisors and retain those in `(2L,Y]`. Thus the organized sparse-hit enumeration
+can be deterministic in `L·N^{o(1)}=N^{3/10+o(1)}`, if this formalization is accepted.
 
-*How hard is this, exactly? Weaker than I first claimed (corrected 2026-12-11).* I wrote
-that taking `m = pq` with `p ∈ (2L, Y]` makes the problem "at least as hard as splitting
-semiprimes with a factor in a prescribed range". That is right for the problem **as the
-algorithm is currently organised** — enumerating the sparse hits `(a, m)` does hand you the
-divisor `a`, hence the factor. It is *not* right as a statement about what the correction
-intrinsically requires. The correction needs only the weighted counts
-`Σ_m d_Y(m) E(N−m)`; for a semiprime `m = pq` with `q > Y`, knowing `d_Y(m) ∈ {1,2}` reveals
-only *whether* a factor `≤ Y` exists, not what it is. So the honest status is: a
-`d_Y`-evaluator yields a divisor-existence decider, which is not known to be equivalent to
-factoring, and the correction's requirement is weaker still (one weighted sum, not even
-individual counts). There is no known method for any of the three; there is no reduction
-from factoring to the weakest of them. A genuine reduction would have to show how a
-correction evaluator recovers a factor, and I do not have one.
+**Trust qualification.** This is a Lean-checked statement in Mathlib's binary-input TM2 model,
+not an established, human-reviewed complexity result. The project's README says the proof is
+AI-generated and the authors audited the theorem statement rather than the roughly 36,000-line
+proof. We have checked the theorem statement and model definitions, but have not independently
+audited that proof. In particular, do not silently treat this external development as part of
+the current repository's verified build. Harvey's and Harvey–Hittmeir's exponent-`1/5`
+algorithms remain the strongest prior published deterministic bounds, but they no longer
+exclude the new formalized claim.
+
+The correction itself still asks for only a weighted sum, not an individual factor or even
+individual divisor counts; no reduction from such a weighted-sum evaluator to factoring is
+known.
 
 **Quotient grouping — no compression, for a simpler reason than I first gave.** Grouping
 `a` by `q = ⌊N/a⌋` makes `N mod a = N − qa` linear in `a`, so each quotient class
@@ -327,27 +324,19 @@ correct reading of the LP is therefore: **the constraint `c ≤ θ` is self-refe
 the relaxation `λ ≤ θ/κ` is unavailable.** Route (i) is a real sub-problem (a concrete
 finite exponential sum); route (ii) is the problem restated.
 
-### 2.5 The deterministic substitute, and why it caps the architecture at `1/3`
+### 2.5 The segmented-sieve baseline (not a general deterministic barrier)
 
-By §2.2, sieving the window `[N−L, N+L]` by all primes `p ≤ Y` determines `d_Y(m)` for
-every `m` in the window, with no factoring, no primality test and no cofactor handling.
-Cost:
-```
+By §2.2, sieving the window §[N−L, N+L]§ by all primes §p ≤ Y§ determines §d_Y(m)§ for
+every §m§ in the window, with no factoring, no primality test and no cofactor handling.
+Its cost is
+§§§
 Σ_{p ≤ Y} ( ⌈2L/p⌉ + O(1) ) = O( L log log N + π(Y) ) = O( L log log N + Y/log Y ).
-```
-The `π(Y)` term is unavoidable in this approach: every prime up to `Y` must be touched at
-least once to decide whether it has a multiple in the window. So the deterministic
-correction exponent is `max(λ, y)`. Feeding that into the LP:
-```
-θ ≥ y   and   θ ≥ 2/3 − y   ⟹   θ ≥ 1/3,
-```
-attained (grid minimum `0.33347`, i.e. `1/3`) at `y = 1/3`, `λ ∈ [5/18, 1/3]`. Hence:
-
-> **Derandomising the correction by sieving pins this architecture at exactly the classical
-> `1/3` and no better.** The expected-time qualifier in the `3/10` theorem is not cosmetic;
-> randomized factorization is the specific ingredient that buys `3/10 < 1/3`.
-
----
+§§§
+Thus this **particular sieve-only route** has exponent §max(λ,y)§; combined with the
+low-side constraint §θ ≥ 2/3−y§, it bottoms out at §1/3§. This is not a lower bound on
+deterministic correction algorithms and is no longer the best known deterministic route if
+the October 29, 2026 Lean-verified §N^{o(1)}§ factoring claim is accepted. See §2.3 for
+the new factor-and-enumerate route and its trust qualification.
 
 ## 3. The `4/15` paired compact-bump correction
 
