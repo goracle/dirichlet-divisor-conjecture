@@ -487,11 +487,21 @@ theorem highBandKernel_affine_integrand (t u ξ : ℝ)
       c * (3 / v) * eta (3 * v * (1 + t) - 5) =
         3 / (u + 5) * eta u := by
     rw [harg, hjac]
+  let A : ℝ := 2 * Real.pi * (5 * ξ / (3 * (1 + t)))
+  let B : ℝ := 2 * Real.pi * (ξ / (3 * (1 + t)) * u)
+  have hphase' : 2 * Real.pi * ξ * v = A + B := by
+    dsimp [A, B]
+    rw [hv]
+    exact hphase
   have hphaseC :
       ((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I =
-        ((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I +
-        ((2 * Real.pi * (ξ / (3 * (1 + t)) * u) : ℝ) : ℂ) * Complex.I := by
+        (A : ℂ) * Complex.I + (B : ℂ) * Complex.I := by
     calc
+      ((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I =
+          ((A + B : ℝ) : ℂ) * Complex.I := by rw [hphase']
+      _ = (A : ℂ) * Complex.I + (B : ℂ) * Complex.I := by
+        rw [Complex.ofReal_add, add_mul]
+  calc
       ((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I =
           (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) +
             2 * Real.pi * (ξ / (3 * (1 + t)) * u) : ℝ) : ℂ) *
