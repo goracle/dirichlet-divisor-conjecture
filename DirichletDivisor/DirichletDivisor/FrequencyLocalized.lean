@@ -23,6 +23,7 @@ import DirichletDivisor.FrequencyLocalized.CubicBlockLedger
 import DirichletDivisor.FrequencyLocalized.CubicAggregateLedger
 import DirichletDivisor.FrequencyLocalized.CubicDyadic
 import DirichletDivisor.FrequencyLocalized.CubicGeneralWeight
+import DirichletDivisor.FrequencyLocalized.LowMode
 import DirichletDivisor.FrequencyLocalized.CubicTotalCalls
 
 /-!
