@@ -35,21 +35,32 @@ half-line where both phase reciprocals are smooth.
 noncomputable def morseLogCoordinate (x0 σ : ℝ) : smoothRing :=
   ⟨fun t => ((X x0 (σ * Real.exp t) : ℝ) : ℂ),
     mem_smoothRing.mpr (by
-      have hv : ContDiff ℝ ⊤ (fun t : ℝ => σ * Real.exp t) :=
+      have hv : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
+          (fun t : ℝ => σ * Real.exp t) :=
         contDiff_const.mul Real.contDiff_exp
-      have hT : ContDiff ℝ ⊤ (fun t : ℝ => X x0 (σ * Real.exp t)) :=
-        (contDiff_X x0).comp hv
+      have hX : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (X x0) :=
+        (contDiff_X x0).of_le le_top
+      have hT : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
+          (fun t : ℝ => X x0 (σ * Real.exp t)) :=
+        hX.comp hv
       exact Complex.ofRealCLM.contDiff.comp hT)⟩
 
 /-- The Jacobian of t ↦ X(x₀, σ exp t). -/
 noncomputable def morseLogJacobian (x0 σ : ℝ) : smoothRing :=
   ⟨fun t => ((X' x0 (σ * Real.exp t) * (σ * Real.exp t) : ℝ) : ℂ),
     mem_smoothRing.mpr (by
-      have hv : ContDiff ℝ ⊤ (fun t : ℝ => σ * Real.exp t) :=
+      have hv : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
+          (fun t : ℝ => σ * Real.exp t) :=
         contDiff_const.mul Real.contDiff_exp
-      have hJ : ContDiff ℝ ⊤ (fun t : ℝ => X' x0 (σ * Real.exp t)) :=
-        (contDiff_X' x0).comp hv
-      exact Complex.ofRealCLM.contDiff.comp (hJ.mul hv))⟩
+      have hX' : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (X' x0) :=
+        (contDiff_X' x0).of_le le_top
+      have hJ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
+          (fun t : ℝ => X' x0 (σ * Real.exp t)) :=
+        hX'.comp hv
+      have hprod : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
+          (fun t : ℝ => X' x0 (σ * Real.exp t) * (σ * Real.exp t)) :=
+        hJ.mul hv
+      exact Complex.ofRealCLM.contDiff.comp hprod)⟩
 
 lemma morseLogCoordinate_ne_zero (x0 σ : ℝ) (hx0 : 0 < x0) :
     ∀ t : ℝ, (morseLogCoordinate x0 σ : ℝ → ℂ) t ≠ 0 := by
@@ -139,46 +150,46 @@ lemma morseLogPhysicalDeriv_invCoordinate (x0 σ : ℝ)
   simpa [D, T, u] using hraw
 
 /-- The row profile x(T) = c/T² on the logarithmic Morse half-line. -/
-noncomputable def morseLogRowX (x0 σ λ : ℝ)
+noncomputable def morseLogRowX (x0 σ lam : ℝ)
     (hx0 : 0 < x0) : smoothRing :=
-  constFn ((λ * x0 : ℝ) : ℂ) *
+  constFn ((lam * x0 : ℝ) : ℂ) *
     (invFn (morseLogCoordinate x0 σ)
       (morseLogCoordinate_ne_zero x0 σ hx0)) ^ 2
 
-/-- The fixed Poisson frequency k = λ/x₀, as a constant smooth function. -/
-noncomputable def morseLogRowK (x0 λ : ℝ) : smoothRing :=
-  constFn ((λ / x0 : ℝ) : ℂ)
+/-- The fixed Poisson frequency k = lam/x₀, as a constant smooth function. -/
+noncomputable def morseLogRowK (x0 lam : ℝ) : smoothRing :=
+  constFn ((lam / x0 : ℝ) : ℂ)
 
 /-- The stationary phase composed with the logarithmic Morse chart:
 F₊(T) = -c/T - kT. -/
-noncomputable def morseLogPhasePlus (x0 σ λ : ℝ)
+noncomputable def morseLogPhasePlus (x0 σ lam : ℝ)
     (hx0 : 0 < x0) : smoothRing :=
-  -(constFn ((λ * x0 : ℝ) : ℂ) *
+  -(constFn ((lam * x0 : ℝ) : ℂ) *
       invFn (morseLogCoordinate x0 σ)
         (morseLogCoordinate_ne_zero x0 σ hx0))
-    - constFn ((λ / x0 : ℝ) : ℂ) * morseLogCoordinate x0 σ
+    - constFn ((lam / x0 : ℝ) : ℂ) * morseLogCoordinate x0 σ
 
 /-- The nonstationary phase composed with the logarithmic Morse chart:
 F₋(T) = kT - c/T. -/
-noncomputable def morseLogPhaseMinus (x0 σ λ : ℝ)
+noncomputable def morseLogPhaseMinus (x0 σ lam : ℝ)
     (hx0 : 0 < x0) : smoothRing :=
-  constFn ((λ / x0 : ℝ) : ℂ) * morseLogCoordinate x0 σ
-    - constFn ((λ * x0 : ℝ) : ℂ) *
+  constFn ((lam / x0 : ℝ) : ℂ) * morseLogCoordinate x0 σ
+    - constFn ((lam * x0 : ℝ) : ℂ) *
       invFn (morseLogCoordinate x0 σ)
         (morseLogCoordinate_ne_zero x0 σ hx0)
 
 /-- The stationary phase derivative in the original row variable is x(T)-k.
 This derivation is the one shared with the nonstationary phase. -/
-theorem morseLogPhysicalDeriv_phasePlus (x0 σ λ : ℝ)
+theorem morseLogPhysicalDeriv_phasePlus (x0 σ lam : ℝ)
     (hx0 : 0 < x0) (hσ : σ ≠ 0) :
     morseLogPhysicalDeriv x0 σ hx0 hσ
-        (morseLogPhasePlus x0 σ λ hx0) =
-      morseLogRowX x0 σ λ hx0 - morseLogRowK x0 λ := by
+        (morseLogPhasePlus x0 σ lam hx0) =
+      morseLogRowX x0 σ lam hx0 - morseLogRowK x0 lam := by
   let D := morseLogPhysicalDeriv x0 σ hx0 hσ
   let T := morseLogCoordinate x0 σ
   let u := invFn T (morseLogCoordinate_ne_zero x0 σ hx0)
-  let c := constFn ((λ * x0 : ℝ) : ℂ)
-  let k := constFn ((λ / x0 : ℝ) : ℂ)
+  let c := constFn ((lam * x0 : ℝ) : ℂ)
+  let k := constFn ((lam / x0 : ℝ) : ℂ)
   have hT : D T = 1 := by
     exact morseLogPhysicalDeriv_coordinate x0 σ hx0 hσ
   have hu : D u = -u ^ 2 := by
@@ -189,28 +200,26 @@ theorem morseLogPhysicalDeriv_phasePlus (x0 σ λ : ℝ)
     exact morseLogPhysicalDeriv_constFn x0 σ hx0 hσ _
   have hcu : D (c * u) = -(c * u ^ 2) := by
     rw [D.leibniz, hc, hu]
-    simp
     ring
   have hkT : D (k * T) = k := by
     rw [D.leibniz, hk, hT]
-    simp
+    ring
   change D (-(c * u) - k * T) = c * u ^ 2 - k
-  rw [sub_eq_add_neg, D.map_add, D.map_neg, hcu, hkT]
-  simp
+  rw [sub_eq_add_neg, D.map_add, D.map_neg, D.map_neg, hcu, hkT]
   ring
 
 /-- The nonstationary phase derivative in the original row variable is x(T)+k.
 The same derivative profile D(x) controls both reciprocal laws. -/
-theorem morseLogPhysicalDeriv_phaseMinus (x0 σ λ : ℝ)
+theorem morseLogPhysicalDeriv_phaseMinus (x0 σ lam : ℝ)
     (hx0 : 0 < x0) (hσ : σ ≠ 0) :
     morseLogPhysicalDeriv x0 σ hx0 hσ
-        (morseLogPhaseMinus x0 σ λ hx0) =
-      morseLogRowX x0 σ λ hx0 + morseLogRowK x0 λ := by
+        (morseLogPhaseMinus x0 σ lam hx0) =
+      morseLogRowX x0 σ lam hx0 + morseLogRowK x0 lam := by
   let D := morseLogPhysicalDeriv x0 σ hx0 hσ
   let T := morseLogCoordinate x0 σ
   let u := invFn T (morseLogCoordinate_ne_zero x0 σ hx0)
-  let c := constFn ((λ * x0 : ℝ) : ℂ)
-  let k := constFn ((λ / x0 : ℝ) : ℂ)
+  let c := constFn ((lam * x0 : ℝ) : ℂ)
+  let k := constFn ((lam / x0 : ℝ) : ℂ)
   have hT : D T = 1 := by
     exact morseLogPhysicalDeriv_coordinate x0 σ hx0 hσ
   have hu : D u = -u ^ 2 := by
@@ -221,14 +230,12 @@ theorem morseLogPhysicalDeriv_phaseMinus (x0 σ λ : ℝ)
     exact morseLogPhysicalDeriv_constFn x0 σ hx0 hσ _
   have hkT : D (k * T) = k := by
     rw [D.leibniz, hk, hT]
-    simp
+    ring
   have hcu : D (c * u) = -(c * u ^ 2) := by
     rw [D.leibniz, hc, hu]
-    simp
     ring
-  change D (k * T - c * u) = k + c * u ^ 2
+  change D (k * T - c * u) = c * u ^ 2 + k
   rw [sub_eq_add_neg, D.map_add, D.map_neg, hkT, hcu]
-  simp
   ring
 
 end EndpointAlgebra
