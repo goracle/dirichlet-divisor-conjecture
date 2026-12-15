@@ -439,7 +439,9 @@ theorem highBandKernelTransformIntegrand_continuous (ξ : ℝ) :
 theorem highBandKernelTransformIntegrand_integrable (ξ : ℝ) :
     IntegrableOn (Function.uncurry (highBandKernelTransformIntegrand ξ))
       (Set.uIoc (2 / 3 : ℝ) 2 ×ˢ Set.uIoc (0 : ℝ) 1) := by
-  have hcont := (highBandKernelTransformIntegrand_continuous ξ).continuousOn
+  have hcont : ContinuousOn (Function.uncurry (highBandKernelTransformIntegrand ξ))
+      (Set.Icc (2 / 3 : ℝ) 2 ×ˢ Set.Icc (0 : ℝ) 1) :=
+    (highBandKernelTransformIntegrand_continuous ξ).continuousOn
   have hrect : IsCompact
       (Set.Icc (2 / 3 : ℝ) 2 ×ˢ Set.Icc (0 : ℝ) 1) :=
     isCompact_Icc.prod isCompact_Icc
