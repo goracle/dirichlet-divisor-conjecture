@@ -491,9 +491,9 @@ theorem highBandKernel_affine_integrand (t u ξ : ℝ)
       ((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I =
         ((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I +
         ((2 * Real.pi * (ξ / (3 * (1 + t)) * u) : ℝ) : ℂ) * Complex.I := by
-    rw [← hphase]
-    push_cast
-    congr 1
+    apply congrArg (fun q : ℝ => (q : ℂ) * Complex.I)
+    rw [hv]
+    exact hphase
   calc
     (c : ℂ) *
         (((3 / v * eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) *
