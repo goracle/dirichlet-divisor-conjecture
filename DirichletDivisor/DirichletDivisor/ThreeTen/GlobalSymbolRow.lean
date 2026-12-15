@@ -163,8 +163,10 @@ theorem exists_finite_chirp_stationaryRow_remainder
   have hx02 : 0 < x0 ^ 2 := sq_pos_of_pos hx0
   have htop : Integrable (stationaryRowTower h x0 R n 16) := by
     change Integrable (fun v : ℝ =>
-      (x0 ^ 2 : ℂ) * symGVComplexTower α R 16 v)
-    exact (integrable_iteratedDeriv_symGV_16 R α hR hα).const_mul
+      (x0 ^ 2 : ℂ) *
+        symGVComplexTower (stationaryRowAlpha h x0 n) R 16 v)
+    exact (integrable_iteratedDeriv_symGV_16 R
+      (stationaryRowAlpha h x0 n) hR hα).const_mul
       (x0 ^ 2 : ℂ)
   have hscale :
       (∫ v : ℝ, ‖stationaryRowTower h x0 R n 16 v‖) =
