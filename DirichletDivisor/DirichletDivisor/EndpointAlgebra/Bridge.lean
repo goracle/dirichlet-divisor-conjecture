@@ -314,42 +314,6 @@ theorem expCoordinate_centralCorrection_succ
   · intro m
     exact expCoordinateDeriv_const σ hσ (g m)
 
-/-- The saddle data of an actual stationary row, viewed as constants in the
-logarithmic parameter. -/
-noncomputable def stationaryRowSaddleData
-    (h x0 : ℝ) (R n : ℕ) : ℕ → ℂ :=
-  fun j => ThreeTen.chainF (ThreeTen.stationaryRowTower h x0 R n) j 0 0
-
-/-- The double-factorial recurrence for the central correction of the actual
-stationary-row saddle coefficients. -/
-theorem stationaryRowCentralCorrection_succ
-    (σ : ℝ) (hσ : σ ≠ 0) (h x0 : ℝ) (R n j : ℕ) :
-    expCoordinateDeriv σ hσ
-        (centralCorrection
-          (fun m => constFn (stationaryRowSaddleData h x0 R n m))
-          (expCoordinateInv σ hσ) j * expCoordinateInv σ hσ)
-      + constFn (stationaryRowSaddleData h x0 R n j) *
-          (expCoordinateInv σ hσ) ^ 2 =
-        centralCorrection
-          (fun m => constFn (stationaryRowSaddleData h x0 R n m))
-          (expCoordinateInv σ hσ) (j + 1) := by
-  exact expCoordinate_centralCorrection_succ σ hσ
-    (stationaryRowSaddleData h x0 R n) j
-
-/-- Evaluating the actual-row central correction at t gives precisely the
-double-factorial sum in powers of the physical reciprocal 1/(σ exp t). -/
-theorem stationaryRowCentralCorrection_apply
-    (σ : ℝ) (hσ : σ ≠ 0) (h x0 : ℝ) (R n j : ℕ) (t : ℝ) :
-    ((centralCorrection
-        (fun m => constFn (stationaryRowSaddleData h x0 R n m))
-        (expCoordinateInv σ hσ) j : smoothRing) : ℝ → ℂ) t =
-      ∑ i ∈ Finset.range j,
-        (-1 : ℂ) ^ i * (oddDoubleFactorial (i + 1) : ℂ) *
-          stationaryRowSaddleData h x0 R n (j - (i + 1)) *
-          (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ (2 * (i + 1)) := by
-  simp [centralCorrection, centralCorrectionTerm, stationaryRowSaddleData,
-    expCoordinateInv, invFn_coe, constFn_coe, expCoordinate]
-
 /-! ### The closed form, pointwise -/
 
 /-- `Coefficients.Q_eq_sum`, evaluated at a point. -/
