@@ -401,6 +401,29 @@ theorem stationaryRow_endpoint_split_succ
   finite_chirp_endpoint_split_succ
     (isTower_stationaryRowTower h x0 R n) j lam v hv
 
+/-- All-order stationary-row split with the central corrections
+written as even derivatives at the saddle. This is the form used to compare
+the finite-chirp endpoint ledger with the all-order endpoint coefficients. -/
+theorem stationaryRow_endpoint_split_succ_derivatives
+    (h x0 lam : ℝ) (R n j : ℕ) (v : ℝ) (hv : v ≠ 0) :
+    -(stepFactor lam ^ (j + 2)) *
+        qF (chainF (stationaryRowTower h x0 R n) (j + 1)) v =
+      -(stepFactor lam ^ (j + 2) *
+          (stationaryRowOrdinaryL
+            (chainF (stationaryRowTower h x0 R n) j 0) v)) /
+          (v : ℂ) +
+        (stepFactor lam ^ (j + 2) *
+          (stationaryRowTower h x0 R n (2 * (j + 1)) 0 /
+            (2 ^ (j + 1) * ((j + 1).factorial : ℂ)))) /
+          (v : ℂ) -
+        (stepFactor lam ^ (j + 2) *
+          (stationaryRowTower h x0 R n (2 * j) 0 /
+            (2 ^ j * (j.factorial : ℂ)))) /
+          (v : ℂ) ^ 3 := by
+  rw [stationaryRow_endpoint_split_succ h x0 lam R n j v hv,
+    chainF_coeff (stationaryRowTower h x0 R n) (j + 1),
+    chainF_coeff (stationaryRowTower h x0 R n) j]
+
 /-- The q₂ split for the actual stationary-row global symbol. Both saddle
 corrections are expressed directly through the second and fourth derivatives
 of the original symbol at the saddle. -/
