@@ -531,7 +531,7 @@ private theorem expCoordinateDeriv_apply_comp
   have hcomp := hf.scomp t hcoord
   have hcomp' : HasDerivAt (fun y : ℝ => f (σ * Real.exp y))
       (f' * (σ * Real.exp t)) t := by
-    convert hcomp using 1 <;> simp [smul_eq_mul] <;> ring
+    convert hcomp using 1 <;> ring
   have hfun : (H : ℝ → ℂ) = fun y : ℝ => f (σ * Real.exp y) := by
     funext y
     exact hH y
@@ -648,7 +648,7 @@ theorem stationaryRowOrdinaryLogTower_apply
               ((D (Cj * U) : smoothRing) : ℝ → ℂ) t := by
         have hz := congrArg
           (fun z : smoothRing => (z : ℝ → ℂ) t) (D.map_add (H * U) (Cj * U))
-        simp using hz
+        simpa using hz
       have hordinaryH :
           ((D (H * U) : smoothRing) : ℝ → ℂ) t =
             stationaryRowOrdinaryL (chainF G j 0) v -
@@ -727,7 +727,6 @@ theorem morseLogEndpointScale_mul_phasePlusVInv
   unfold morseLogEndpointScale
   apply Subtype.ext
   funext t
-  simp only [constFn_coe]
   change (2 * Real.pi * Complex.I)⁻¹ *
       (-(2 * (lam : ℂ))⁻¹ *
         (((σ * Real.exp t : ℝ) : ℂ)⁻¹)) =
@@ -972,6 +971,34 @@ theorem stationaryRow_finite_chirp_expansion
 
 /-- Away from the resonant point v = 0, the first Hadamard quotient is the
 ordinary divided difference. At v = 0 we keep qF itself and do not split it. -/
+theorem finite_chirp_first_endpoint_split
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (lam v : ℝ) (hv : v ≠ 0) :
+    -stepFactor lam * qF G v =
+      -(stepFactor lam * G 0 v) / (v : ℂ) +
+        (stepFactor lam * G 0 0) / (v : ℂ) := by
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  rw [finite_chirp_qF_eq_divided_difference hG v hv]
+  field_simp [hv']
+  <;> ring
+
+/-- **All-order finite-chirp/Lemma-A endpoint split.** For every nonzero
+endpoint, the q_j boundary coefficient is the ordinary part plus the
+explicit double-factorial central correction. The two summands are individually
+singular at v = 0; the unsplit q_j expression remains the object at resonance. -/
+theorem stationaryRow_endpoint_qF_eq_main_add_central
+    (h x0 lam : ℝ) (R n j : ℕ) (v : ℝ) (hv : v ≠ 0) :
+    -(stepFactor lam ^ (j + 1)) *
+        qF (chainF (stationaryRowTower h x0 R n) j) v =
+      stationaryRowEndpointMainTerm h x0 lam R n j v +
+        stationaryRowEndpointCentralTerm h x0 lam R n j v := by
+  rw [finite_chirp_qF_eq_divided_difference
+    (isTower_chainF (isTower_stationaryRowTower h x0 R n) j) v hv]
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  unfold stationaryRowEndpointMainTerm stationaryRowEndpointCentralTerm
+    stationaryRowSaddleData
+  field_simp [hv']
+  <;> ring
+
 /-- The second finite-chirp endpoint coefficient, split away from
 v = 0. With s = (4πiλ)⁻¹, its central correction is
 s²·(f₁(0)/v - G(0)/v³), where f₁(0) is the first peeled saddle value. -/
