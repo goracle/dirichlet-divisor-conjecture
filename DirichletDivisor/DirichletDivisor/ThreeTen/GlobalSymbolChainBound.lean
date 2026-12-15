@@ -43,9 +43,11 @@ theorem exists_comp_r_order16_small :
         |iteratedDeriv j (symG α R) (r v)| ≤
           16 * Cc * Cg * (R : ℝ) ^ 16 * (r v) ^ 16 := by
     intro j hj
-    have hj16 : j ≤ 16 := by omega
+    have hjlt : j < 17 := Finset.mem_range.mp hj
+    have hj16 : j ≤ 16 := Nat.le_of_lt_succ hjlt
+    have hjR : j ≤ R := Nat.le_trans hj16 hR16
     have hc := hCoeff j hj16 (r v) hρrange
-    have hg := hSym j hj16 R α (r v) hR1 (by omega) hα hρpos
+    have hg := hSym j hj16 R α (r v) hR1 hjR hα hρpos
     exact rho_symbol_term_small Cc Cg hCc hCg R j α (r v)
       hR1 hj16 hρrange hρpos hc hg
   have hsum := Finset.sum_le_sum hterm
@@ -59,7 +61,7 @@ theorem exists_comp_r_order16_small :
         ≤ ∑ j ∈ Finset.range 17,
             |rhoDerivCoeff 16 j (r v)| *
               |iteratedDeriv j (symG α R) (r v)| := by
-                simpa [symGV] using hchain
+                simpa [symGV, symG] using hchain
     _ ≤ ∑ j ∈ Finset.range 17,
           16 * Cc * Cg * (R : ℝ) ^ 16 * (r v) ^ 16 := hsum
     _ = 17 * (16 * Cc * Cg * (R : ℝ) ^ 16 * (r v) ^ 16) := hsumConst
@@ -91,9 +93,10 @@ theorem exists_comp_r_order16_large :
       term j ≤ 16 * Cc * Cg * (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12 := by
     intro j hj
     have hjlt : j < 16 := Finset.mem_range.mp hj
-    have hj16 : j ≤ 16 := by omega
+    have hj16 : j ≤ 16 := Nat.le_of_lt hjlt
+    have hjR : j ≤ R := Nat.le_trans hj16 hR16
     have hc := hCoeff j hj16 hjlt (r v) hρlarge
-    have hg := hSym j hj16 R α (r v) hR1 (by omega) hα hρpos
+    have hg := hSym j hj16 R α (r v) hR1 hjR hα hρpos
     exact rho_symbol_term_large_off Cc Cg hCc hCg R j α (r v)
       hR1 hj16 hρlarge hc hg
   have hoffSum :
@@ -107,18 +110,20 @@ theorem exists_comp_r_order16_large :
         16 * (16 * Cc * Cg * (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12) := by
     simp
   have hcdiag := rhoDerivCoeff_diag_le_one 16 (r v)
-  have hgdiag := hSym 16 (by omega) R α (r v) hR1 (by omega) hα hρpos
+  have hgdiag := hSym 16 (by norm_num) R α (r v) hR1 hR16 hα hρpos
   have hdiag := rho_symbol_term_large_diag Cg hCg R α (r v) hρlarge
     hcdiag hgdiag
   calc
     |iteratedDeriv 16 (symGV α R) v|
         ≤ ∑ j ∈ Finset.range 17, term j := by
-          simpa [term, symGV] using hchain
+          simpa [term, symGV, symG] using hchain
     _ = (∑ j ∈ Finset.range 16, term j) + term 16 := hsplit
-    _ ≤ 16 * (16 * Cc * Cg * (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12) +
-          16 * Cg * (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12 := by
-          rw [hoffConst]
-          exact add_le_add hoffSum hdiag
+    _ ≤ (∑ j ∈ Finset.range 16,
+          16 * Cc * Cg * (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12) +
+          16 * Cg * (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12 :=
+          add_le_add hoffSum hdiag
+    _ = 16 * (16 * Cc * Cg * (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12) +
+          16 * Cg * (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12 := by rw [hoffConst]
     _ = (16 * (16 * Cc * Cg + Cg)) *
           (R : ℝ) ^ 16 * (r v)⁻¹ ^ 12 := by ring
 
