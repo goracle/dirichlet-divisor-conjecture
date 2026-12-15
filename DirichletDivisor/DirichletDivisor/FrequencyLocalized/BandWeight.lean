@@ -801,7 +801,7 @@ theorem highBandKernel_fixedT_transform (ξ t : ℝ)
                 Complex.I) *
             Complex.exp
               (((2 * Real.pi * (ζ * u) : ℝ) : ℂ) * Complex.I) := by
-      simpa only [highBandKernelTransformIntegrand, hmaxv, ζ] using hkey
+      simpa only [c, highBandKernelTransformIntegrand, hmaxv, ζ] using hkey
     calc
       (c : ℂ) * highBandKernelTransformIntegrand ξ (c * u + 5 * c) t =
           ((3 / (u + 5) * eta u : ℝ) : ℂ) *
@@ -917,7 +917,13 @@ theorem highBandKernel_fixedT_transform (ξ t : ℝ)
                   Complex.exp (((2 * Real.pi * ζ * u : ℝ) : ℂ) * Complex.I)) := by
           apply intervalIntegral.integral_congr
           intro u _
-          rw [show 2 * Real.pi * (ζ * u) = 2 * Real.pi * ζ * u by ring]
+          change ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+              Complex.exp (((2 * Real.pi * (ζ * u) : ℝ) : ℂ) * Complex.I) =
+            ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+              Complex.exp (((2 * Real.pi * ζ * u : ℝ) : ℂ) * Complex.I)
+          congr 2
+          congr 1
+          ring
         rw [hfrequency, highBandKernel_etaFourier_eq_Fs ζ]
   have hsplit1 :
       (∫ u in a..b, G u) =
