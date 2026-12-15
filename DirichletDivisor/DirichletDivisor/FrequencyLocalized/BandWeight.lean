@@ -1054,7 +1054,7 @@ theorem highBandKernel_abs_le_exp (ξ : ℝ) :
   have hpoint : ∀ t ∈ Set.uIoc (0 : ℝ) 1, ‖f t‖ ≤ C := by
     intro t ht
     rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht
-    have h := highBandKernel_Fs_integrand_norm_le ξ t ht.1 ht.2
+    have h := highBandKernel_Fs_integrand_norm_le ξ t (le_of_lt ht.1) ht.2
     simpa [f, C] using h
   have hnorm :
       ‖∫ t in (0 : ℝ)..1, f t‖ ≤ C * |(1 : ℝ) - 0| :=
