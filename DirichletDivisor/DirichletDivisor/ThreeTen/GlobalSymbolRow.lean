@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Analysis.Complex.RealDeriv
+public import DirichletDivisor.ThreeTen.FiniteChirpCoeff
 public import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
 public import DirichletDivisor.ThreeTen.RowSplit
 public import DirichletDivisor.ThreeTen.WindowNormalForm
@@ -28,7 +29,7 @@ Fresnel endpoint.
 namespace DirichletDivisor
 namespace ThreeTen
 
-open Complex MeasureTheory
+open Complex MeasureTheory Filter Topology
 
 /-- The sinc scale of a stationary row in Morse coordinates. -/
 noncomputable def stationaryRowAlpha (h x0 : ℝ) (n : ℕ) : ℝ :=
@@ -217,7 +218,7 @@ theorem finite_chirp_first_endpoint_split
 /-- The ordinary divided-difference derivative operator in Morse
 coordinates. It is only used away from v = 0. -/
 noncomputable def stationaryRowOrdinaryL (f : ℝ → ℂ) (v : ℝ) : ℂ :=
-  deriv (fun x : ℝ => f x / (x : ℂ)) v
+  deriv (f / fun x : ℝ => (x : ℂ)) v
 
 /-- Differentiate the first finite-chirp quotient away from the saddle.
 The extra term is the derivative of the subtracted central value G(0). -/
@@ -228,37 +229,45 @@ theorem nextF_zero_eq_stationaryRowOrdinaryL_add
   have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
   have hcast : HasDerivAt (fun x : ℝ => (x : ℂ)) (1 : ℂ) v :=
     (hasDerivAt_id v).ofReal_comp
-  have hnum : HasDerivAt
-      (fun x : ℝ => G 0 x - G 0 0) (G 1 v) v := by
-    simpa using (hG 0 v).sub (hasDerivAt_const v (G 0 0))
-  have hquot : HasDerivAt
-      (fun x : ℝ => (G 0 x - G 0 0) / (x : ℂ))
-      ((G 1 v * (v : ℂ) - (G 0 v - G 0 0)) / (v : ℂ) ^ 2) v := by
-    exact hnum.div hcast hv'
-  have hquot0 : HasDerivAt
-      (fun x : ℝ => G 0 x / (x : ℂ))
-      ((G 1 v * (v : ℂ) - G 0 v) / (v : ℂ) ^ 2) v := by
-    exact (hG 0 v).div hcast hv'
+  have hnum :
+      HasDerivAt (G 0 - fun _ : ℝ => G 0 0) (G 1 v - 0) v :=
+    (hG 0 v).sub (hasDerivAt_const v (G 0 0))
+  have hquot :
+      HasDerivAt
+        ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
+        (((G 1 v - 0) * (v : ℂ) -
+            ((G 0 v - G 0 0) * 1)) / (v : ℂ) ^ 2) v :=
+    hnum.div hcast hv'
+  have hquot0 :
+      HasDerivAt (G 0 / fun x : ℝ => (x : ℂ))
+        ((G 1 v * (v : ℂ) - G 0 v * 1) / (v : ℂ) ^ 2) v :=
+    (hG 0 v).div hcast hv'
   have hq := hasDerivAt_qF hG v
   have hevent :
-      (fun x : ℝ => (G 0 x - G 0 0) / (x : ℂ)) =ᶠ[𝓝 v] qF G := by
+      ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
+        =ᶠ[𝓝 v] qF G := by
     filter_upwards [eventually_ne_nhds hv] with x hx
-    exact (finite_chirp_qF_eq_divided_difference hG x hx).symm
-  have hq' : HasDerivAt
-      (fun x : ℝ => (G 0 x - G 0 0) / (x : ℂ))
-      (nextF G 0 v) v :=
+    change (G 0 x - G 0 0) / (x : ℂ) = qF G x
+    exact finite_chirp_qF_eq_divided_difference hG x hx
+  have hq' :
+      HasDerivAt
+        ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
+        (nextF G 0 v) v :=
     hq.congr_of_eventuallyEq hevent
   have hmain :
       nextF G 0 v =
-        (G 1 v * (v : ℂ) - (G 0 v - G 0 0)) / (v : ℂ) ^ 2 :=
+        (((G 1 v - 0) * (v : ℂ) -
+            ((G 0 v - G 0 0) * 1)) / (v : ℂ) ^ 2) :=
     hq'.unique hquot
   have hL :
       stationaryRowOrdinaryL (G 0) v =
-        (G 1 v * (v : ℂ) - G 0 v) / (v : ℂ) ^ 2 := by
+        ((G 1 v * (v : ℂ) - G 0 v * 1) / (v : ℂ) ^ 2) := by
     simpa [stationaryRowOrdinaryL] using hquot0.deriv
   calc
     nextF G 0 v
-        = (G 1 v * (v : ℂ) - (G 0 v - G 0 0)) / (v : ℂ) ^ 2 := hmain
+        = ((G 1 v * (v : ℂ) - (G 0 v - G 0 0)) / (v : ℂ) ^ 2) := by
+          rw [hmain]
+          ring
     _ = stationaryRowOrdinaryL (G 0) v + G 0 0 / (v : ℂ) ^ 2 := by
       rw [hL]
       field_simp [hv']
@@ -294,7 +303,7 @@ theorem stationaryRow_second_endpoint_split
     -(stepFactor lam ^ 2) *
         qF (chainF (stationaryRowTower h x0 R n) 1) v =
       -(stepFactor lam ^ 2 *
-          stationaryRowOrdinaryL (stationaryRowTower h x0 R n 0)) v /
+          (stationaryRowOrdinaryL (stationaryRowTower h x0 R n 0) v)) /
           (v : ℂ) +
         (stepFactor lam ^ 2 *
           (stationaryRowTower h x0 R n 2 0 / 2)) / (v : ℂ) -
@@ -358,14 +367,14 @@ theorem stationaryRow_second_boundary_rewrite
           qF (chainF (stationaryRowTower h x0 R n) 1) a * chirp lam a)
       =
       ((-(stepFactor lam ^ 2 *
-            stationaryRowOrdinaryL (stationaryRowTower h x0 R n 0) b) /
+            (stationaryRowOrdinaryL (stationaryRowTower h x0 R n 0) b)) /
             (b : ℂ) +
           (stepFactor lam ^ 2 *
             (stationaryRowTower h x0 R n 2 0 / 2)) / (b : ℂ) -
           (stepFactor lam ^ 2 *
             stationaryRowTower h x0 R n 0 0) / (b : ℂ) ^ 3) * chirp lam b)
         - ((-(stepFactor lam ^ 2 *
-            stationaryRowOrdinaryL (stationaryRowTower h x0 R n 0) a) /
+            (stationaryRowOrdinaryL (stationaryRowTower h x0 R n 0) a)) /
             (a : ℂ) +
           (stepFactor lam ^ 2 *
             (stationaryRowTower h x0 R n 2 0 / 2)) / (a : ℂ) -
@@ -820,9 +829,10 @@ theorem stationaryRowLogOrder_scale_budget
   have hfloorN : Nat.floor stationaryRowRemainderBudgetConstant + 1 ≤ N :=
     (le_max_right _ _).trans hN
   have hCN : stationaryRowRemainderBudgetConstant ≤ (N : ℝ) := by
-    have hcast : ((Nat.floor stationaryRowRemainderBudgetConstant + 1 : ℕ) : ℝ)
-        ≤ (N : ℝ) := by exact_mod_cast hfloorN
-    linarith
+    have hcast :
+        (Nat.floor stationaryRowRemainderBudgetConstant : ℝ) + 1 ≤ (N : ℝ) := by
+      exact_mod_cast hfloorN
+    exact (le_of_lt hfloor).trans hcast
   have hR16 : (stationaryRowLogOrder N : ℝ) ^ 16 ≤ (N : ℝ) := by
     exact_mod_cast stationaryRowLogOrder_pow16_le N hN128
   calc
