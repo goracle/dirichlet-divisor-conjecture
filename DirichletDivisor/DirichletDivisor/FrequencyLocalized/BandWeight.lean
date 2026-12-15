@@ -667,7 +667,7 @@ theorem highBandKernel_etaFourier_eq_Fs (ζ : ℝ) :
 The factor c is the Jacobian; after multiplying it into 3/v, the rational
 weight becomes 3/(u+5), and the oscillatory phase splits into its two factors. -/
 theorem highBandKernel_affine_integrand (t u ξ : ℝ)
-    (ht0 : 0 ≤ t) (_ht1 : t ≤ 1) (hu : -1 ≤ u) :
+    (ht0 : 0 ≤ t) (_ht1 : t ≤ 1) (hu : -3 ≤ u) :
     let c : ℝ := 1 / (3 * (1 + t))
     let v : ℝ := c * u + 5 * c
     (c : ℂ) *
@@ -735,6 +735,206 @@ theorem highBandKernel_affine_integrand (t u ξ : ℝ)
               Complex.I)) := by
             rw [hphaseC, Complex.exp_add]
     _ = _ := by ring
+
+/-- For fixed t, the affine change of variables u = 3(1+t)v - 5
+turns the active band integral into an eta-Fourier integral. The interval
+[2t-3, 1+6t] contains the full support [-1,1], so the two outer pieces vanish. -/
+theorem highBandKernel_fixedT_transform (ξ t : ℝ)
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    (∫ v in (2 / 3 : ℝ)..2, highBandKernelTransformIntegrand ξ v t) =
+      ((3 / 5 : ℝ) : ℂ) *
+        Complex.exp
+          (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I) *
+        Fs (-1) (1 / 5) (ξ / (3 * (1 + t))) := by
+  let c : ℝ := 1 / (3 * (1 + t))
+  let a : ℝ := 2 * t - 3
+  let b : ℝ := 1 + 6 * t
+  let A : ℝ := 2 * Real.pi * (5 * ξ / (3 * (1 + t)))
+  let ζ : ℝ := ξ / (3 * (1 + t))
+  let E : ℂ := Complex.exp ((A : ℂ) * Complex.I)
+  let G : ℝ → ℂ := fun u =>
+    E * (((3 / max (u + 5) (2 : ℝ) * eta u : ℝ) : ℂ) *
+      Complex.exp (((2 * Real.pi * (ζ * u) : ℝ) : ℂ) * Complex.I))
+  have hcpos : 0 < c := by
+    dsimp [c]
+    positivity
+  have hden : 3 * (1 + t) ≠ 0 := by positivity
+  have ha : a ≤ -1 := by
+    dsimp [a]
+    linarith
+  have hb : 1 ≤ b := by
+    dsimp [b]
+    linarith
+  have hab : a ≤ b := by linarith
+  have hca : c * a + 5 * c = 2 / 3 := by
+    dsimp [c, a]
+    field_simp [hden]
+    ring
+  have hcb : c * b + 5 * c = 2 := by
+    dsimp [c, b]
+    field_simp [hden]
+    ring
+  have hpoint : ∀ u ∈ Set.uIcc a b,
+      (c : ℂ) * highBandKernelTransformIntegrand ξ (c * u + 5 * c) t =
+        G u := by
+    intro u hu
+    rw [Set.uIcc_of_le hab] at hu
+    have hu3 : -3 ≤ u := by
+      dsimp [a] at hu
+      linarith
+    have hmul : c * a ≤ c * u :=
+      mul_le_mul_of_nonneg_left hu.1 hcpos.le
+    have hvmin : 2 / 3 ≤ c * u + 5 * c := by
+      rw [← hca]
+      exact add_le_add_right hmul _
+    have hmaxv : max (c * u + 5 * c) (2 / 3 : ℝ) = c * u + 5 * c :=
+      max_eq_left hvmin
+    have hmaxu : max (u + 5) (2 : ℝ) = u + 5 :=
+      max_eq_left (by linarith)
+    have hkey := highBandKernel_affine_integrand t u ξ ht0 ht1 hu3
+    have hraw :
+        (c : ℂ) * highBandKernelTransformIntegrand ξ (c * u + 5 * c) t =
+          ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+            Complex.exp
+              (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) *
+                Complex.I) *
+            Complex.exp
+              (((2 * Real.pi * (ζ * u) : ℝ) : ℂ) * Complex.I) := by
+      simpa [highBandKernelTransformIntegrand, c, hmaxv] using hkey
+    calc
+      (c : ℂ) * highBandKernelTransformIntegrand ξ (c * u + 5 * c) t =
+          ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+            Complex.exp
+              (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) *
+                Complex.I) *
+            Complex.exp
+              (((2 * Real.pi * (ζ * u) : ℝ) : ℂ) * Complex.I) := hraw
+      _ = G u := by
+        simp [G, E, A, ζ, hmaxu]
+        ring
+  have hcomp :
+      (c : ℝ) •
+          (∫ u in a..b, highBandKernelTransformIntegrand ξ (c * u + 5 * c) t) =
+        ∫ v in (2 / 3 : ℝ)..2, highBandKernelTransformIntegrand ξ v t := by
+    simpa only [hca, hcb] using
+      (intervalIntegral.smul_integral_comp_mul_add
+        (a := a) (b := b)
+        (f := fun v : ℝ => highBandKernelTransformIntegrand ξ v t)
+        c (5 * c))
+  have hcompC :
+      (c : ℂ) *
+          (∫ u in a..b, highBandKernelTransformIntegrand ξ (c * u + 5 * c) t) =
+        ∫ v in (2 / 3 : ℝ)..2, highBandKernelTransformIntegrand ξ v t := by
+    simpa only [Complex.real_smul] using hcomp
+  have hchange :
+      (∫ v in (2 / 3 : ℝ)..2, highBandKernelTransformIntegrand ξ v t) =
+        ∫ u in a..b, G u := by
+    calc
+      (∫ v in (2 / 3 : ℝ)..2, highBandKernelTransformIntegrand ξ v t) =
+          (c : ℂ) *
+            (∫ u in a..b, highBandKernelTransformIntegrand ξ (c * u + 5 * c) t) :=
+        hcompC.symm
+      _ = ∫ u in a..b,
+            (c : ℂ) * highBandKernelTransformIntegrand ξ (c * u + 5 * c) t := by
+        rw [← intervalIntegral.integral_const_mul]
+      _ = ∫ u in a..b, G u := by
+        apply intervalIntegral.integral_congr
+        intro u hu
+        exact hpoint u hu
+  have hmaxden : ∀ u : ℝ, max (u + 5) (2 : ℝ) ≠ 0 := by
+    intro u
+    exact ne_of_gt (lt_of_lt_of_le (by norm_num) (le_max_right (u + 5) (2 : ℝ)))
+  have hmaxcont : Continuous (fun u : ℝ => max (u + 5) (2 : ℝ)) :=
+    (continuous_id.add continuous_const).max continuous_const
+  have hcoeffcont : Continuous (fun u : ℝ => 3 / max (u + 5) (2 : ℝ)) :=
+    Continuous.div₀ continuous_const hmaxcont hmaxden
+  have hweightcont : Continuous (fun u : ℝ =>
+      ((3 / max (u + 5) (2 : ℝ) * eta u : ℝ) : ℂ)) :=
+    Complex.continuous_ofReal.comp (hcoeffcont.mul eta_continuous)
+  have hexpcont : Continuous (fun u : ℝ =>
+      Complex.exp (((2 * Real.pi * (ζ * u) : ℝ) : ℂ) * Complex.I)) := by
+    fun_prop
+  have hGcont : Continuous G := by
+    dsimp [G]
+    exact continuous_const.mul (hweightcont.mul hexpcont)
+  have hGint : ∀ x y : ℝ, IntervalIntegrable G volume x y :=
+    fun x y => hGcont.intervalIntegrable x y
+  have hleftPt : ∀ u ∈ Set.uIcc a (-1 : ℝ), G u = 0 := by
+    intro u hu
+    rw [Set.uIcc_of_le ha] at hu
+    have hu0 : u ≤ 0 := le_trans hu.2 (by norm_num)
+    have habs : 1 ≤ |u| := by
+      rw [abs_of_nonpos hu0]
+      linarith
+    have hη : eta u = 0 := eta_eq_zero u habs
+    simp [G, hη]
+  have hrightPt : ∀ u ∈ Set.uIcc (1 : ℝ) b, G u = 0 := by
+    intro u hu
+    have hb' : (1 : ℝ) ≤ b := hb
+    rw [Set.uIcc_of_le hb'] at hu
+    have hu0 : 0 ≤ u := le_trans (by norm_num) hu.1
+    have habs : 1 ≤ |u| := by
+      rw [abs_of_nonneg hu0]
+      exact hu.1
+    have hη : eta u = 0 := eta_eq_zero u habs
+    simp [G, hη]
+  have hleft : (∫ u in a..(-1 : ℝ), G u) = 0 := by
+    rw [intervalIntegral.integral_congr hleftPt]
+    simp
+  have hright : (∫ u in (1 : ℝ)..b, G u) = 0 := by
+    rw [intervalIntegral.integral_congr hrightPt]
+    simp
+  have hmidPt : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
+      G u =
+        E * (((3 / (u + 5) * eta u : ℝ) : ℂ) *
+          Complex.exp (((2 * Real.pi * (ζ * u) : ℝ) : ℂ) * Complex.I)) := by
+    intro u hu
+    rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hu
+    have hmaxu : max (u + 5) (2 : ℝ) = u + 5 :=
+      max_eq_left (by linarith)
+    simp [G, hmaxu]
+  have hmid :
+      (∫ u in (-1 : ℝ)..1, G u) =
+        E * (((3 / 5 : ℝ) : ℂ) * Fs (-1) (1 / 5) ζ) := by
+    calc
+      (∫ u in (-1 : ℝ)..1, G u) =
+          E * (∫ u in (-1 : ℝ)..1,
+            (((3 / (u + 5) * eta u : ℝ) : ℂ) *
+              Complex.exp (((2 * Real.pi * (ζ * u) : ℝ) : ℂ) * Complex.I))) := by
+        rw [intervalIntegral.integral_congr hmidPt,
+          intervalIntegral.integral_const_mul]
+      _ = E * (((3 / 5 : ℝ) : ℂ) * Fs (-1) (1 / 5) ζ) := by
+        rw [highBandKernel_etaFourier_eq_Fs ζ]
+  have hsplit1 :
+      (∫ u in a..b, G u) =
+        (∫ u in a..(-1 : ℝ), G u) + (∫ u in (-1 : ℝ)..b, G u) := by
+    exact intervalIntegral.integral_add_adjacent_intervals
+      (hGint a (-1)) (hGint (-1) b)
+  have hsplit2 :
+      (∫ u in (-1 : ℝ)..b, G u) =
+        (∫ u in (-1 : ℝ)..1, G u) + (∫ u in (1 : ℝ)..b, G u) := by
+    exact intervalIntegral.integral_add_adjacent_intervals
+      (hGint (-1) 1) (hGint 1 b)
+  have hwhole : (∫ u in a..b, G u) =
+      E * (((3 / 5 : ℝ) : ℂ) * Fs (-1) (1 / 5) ζ) := by
+    calc
+      (∫ u in a..b, G u) =
+          (∫ u in a..(-1 : ℝ), G u) + (∫ u in (-1 : ℝ)..b, G u) := hsplit1
+      _ = 0 + ((∫ u in (-1 : ℝ)..1, G u) + (∫ u in (1 : ℝ)..b, G u)) := by
+        rw [hleft, hsplit2]
+      _ = E * (((3 / 5 : ℝ) : ℂ) * Fs (-1) (1 / 5) ζ) := by
+        rw [hright, hmid]
+        simp
+  calc
+    (∫ v in (2 / 3 : ℝ)..2, highBandKernelTransformIntegrand ξ v t) =
+        ∫ u in a..b, G u := hchange
+    _ = E * (((3 / 5 : ℝ) : ℂ) * Fs (-1) (1 / 5) ζ) := hwhole
+    _ = ((3 / 5 : ℝ) : ℂ) *
+        Complex.exp
+          (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I) *
+        Fs (-1) (1 / 5) (ξ / (3 * (1 + t))) := by
+          dsimp [E, A, ζ]
+          ring
 
 /-- Scaling for the active high-band weight:
 bandCos (Φ(·/T) ·⁻²) m M y = T⁻¹ κ(Ty). -/
