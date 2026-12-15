@@ -123,24 +123,35 @@ The selected finite-interval error is
 comfortably below the \(1/N\) allocation.
 
 Formalization status of that theorem (2026-12-14): the coordinate identities
-(RhoCoordinate), the full coefficient layer (RhoDerivNumerators/RhoDerivLarge:
-small-rho, large-rho off-diagonal, diagonal), the exact chain rule (RhoChain),
-the uniform sinc-power bound (SincPow) and the new u>0 tail bound
-`abs_iteratedDeriv_sinc_pow_tail` (SincTail, built green) are in place.
-SincChain.lean (unbuilt) proves (5) without Faa di Bruno: with u=alpha rho^-2,
-(F o u)^(j) = sum_k c_{j,k} alpha^k rho^-(j+2k) F^(k)(u) (recurrence
-c_{j+1,k} = -(j+2k)c_{j,k} - 2c_{j,k-1}), and u^k|F^(k)(u)| <= (L+2)^k r^k for
-F=sinc^r, so |H^(j)| <= C_j r^j rho^-j for ALL rho>0, alpha>=0, j<=r.
-Budget revision (2026-12-14): since (5) holds for all rho>0 and alpha>=0, the
-sharper estimate (6) is NOT needed for m=16. With the crude bound
-|P^(i)| <= C_i (1+rho)^4 rho^-i (PDeriv.lean, unbuilt) one gets, via
-(3)-(4), the pointwise envelope |g^(16)(v)| <= C r^16 (1+|v|)^-12, hence the L1
-bound by integrable_one_add_norm, with no change of variables and no alpha
-restriction. Remaining: product rule for P*H, the small/large-rho case split
-in v, differentiability hypotheses for the chain rule, and the L1 theorem.
-(Older plan, superseded:) the sharper large-rho estimate (6)
-(|H-1|, |H^(j)| <= C r^j alpha^2 rho^(-4-j)), the P(rho) derivative bounds,
-the two-tail envelope, and the L1 integral.
+(RhoCoordinate/RhoAsymptotics), the coefficient layer (RhoDerivNumerators/
+RhoDerivLarge: small-rho, large-rho off-diagonal, diagonal), the exact chain
+rule (RhoChain), the uniform sinc-power bound (SincPow), the u>0 tail bound
+(SincTail), the closed-form sinc composition estimate (SincChain), the crude
+prefactor derivative estimate (PDeriv), and the product-rule estimate
+(GlobalSymbolRho) are all present. The user confirmed these files build green
+before the latest L1-interface and tail-comparison patches.
+
+The m=16 pointwise envelope now has a short, explicit assembly:
+- for rho <= 1, rhoDerivCoeff(16,j) = O(rho^(16+j)) and
+  G^(j) = O(R^j rho^(-j)), so every chain-rule term is O(R^16 rho^16);
+- for rho >= 1, off-diagonal coefficients are O(rho^(-(18-j))),
+  G^(j) = O(R^j rho^(4-j)), giving O(R^16 rho^-14), while the diagonal
+  term is O(R^16 rho^-12).
+The new tail comparisons in RhoAsymptotics convert these to
+O(R^16 (1+|v|)^-12). The sharp small-rho P-derivative lemma supplied by
+Claude is a valid optional strengthening, but is not needed for this
+m=16 envelope: the existing crude PDeriv bound already gives the needed
+rho^(-j) factor after the product rule.
+
+FiniteChirpTopL1 adds the missing top-derivative-only interface:
+integrability of G^(2K) alone propagates inward through the nested Hadamard
+quotients, and bounds the K-fold remainder by
+(4*pi*|lambda|)^(-K) * hadNorm(K,0) * integral ||G^(2K)||.
+This avoids the old unnecessarily strong assumption that every G^(j) is
+integrable. The latest FiniteChirpTopL1 and RhoAsymptotics tail-comparison
+commits have not yet been confirmed by a fresh local Lake build. The remaining
+formal work in this subproblem is to assemble the fixed-order v-space
+pointwise envelope, prove its L1 bound, and invoke FiniteChirpTopL1 at K=8.
 
 After this theorem, finish the concrete row assembly: connect the saddle-free
 endpoint expansions and transition band to the exact Poisson rows, and sum
