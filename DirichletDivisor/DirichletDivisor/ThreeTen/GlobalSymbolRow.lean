@@ -244,8 +244,17 @@ theorem stationaryRow_first_boundary_rewrite
           (stepFactor lam *
             stationaryRowTower h x0 R n 0 0) / (a : ℂ)) * chirp lam a) := by
   rw [pow_one]
-  rw [stationaryRow_first_endpoint_split h x0 lam R n b hb,
-    stationaryRow_first_endpoint_split h x0 lam R n a ha]
+  calc
+    -stepFactor lam *
+        (qF (stationaryRowTower h x0 R n) b * chirp lam b -
+          qF (stationaryRowTower h x0 R n) a * chirp lam a)
+      = (-stepFactor lam * qF (stationaryRowTower h x0 R n) b) *
+            chirp lam b -
+          (-stepFactor lam * qF (stationaryRowTower h x0 R n) a) *
+            chirp lam a := by ring
+    _ = _ := by
+      rw [stationaryRow_first_endpoint_split h x0 lam R n b hb,
+        stationaryRow_first_endpoint_split h x0 lam R n a ha]
 
 /-- Exact finite-interval change of variables for an actual Poisson row.
 The original t-integral becomes an incomplete Fresnel integral on the
