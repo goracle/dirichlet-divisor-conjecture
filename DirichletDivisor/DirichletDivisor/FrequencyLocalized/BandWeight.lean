@@ -432,8 +432,8 @@ theorem highBandKernelTransformIntegrand_continuous (ξ : ℝ) :
   have hexp : Continuous (fun p : ℝ × ℝ =>
       Complex.exp (((2 * Real.pi * ξ * p.1 : ℝ) : ℂ) * Complex.I)) := by
     fun_prop
-  exact (Complex.continuous_ofReal.comp hweight).mul
-    ((Complex.continuous_ofReal.comp heta).mul hexp)
+  exact ((Complex.continuous_ofReal.comp hweight).mul
+    (Complex.continuous_ofReal.comp heta)).mul hexp
 
 /-- The two-variable integrand is integrable on the rectangle needed for Fubini. -/
 theorem highBandKernelTransformIntegrand_integrable (ξ : ℝ) :
