@@ -117,7 +117,7 @@ $$
 * Quartic dual table key-counting at $M = N^{5/14}$.
 
 ### Active Formalization Queue (Ordered by Dependency)
-1. **Finish the active high-band kernel:** `BandPartition.highThetaBand_partition` proves the finite telescoping identity. `BandWeight.highBandWeight` has proved support, $C^2$ regularity, scaling, and per-band Poisson summation. The exact derivative `highThetaBand' = -3η(3v−5)+6η(6v−5)` is now proved; derive quantitative stretched-exponential Fourier decay for the weighted kernel $\kappa(\xi)=\int_{2/3}^{2}\Phi(v)v^{-2}\cos(2\pi\xi v)\,dv$.
+1. **Finish the active high-band kernel:** `BandPartition.highThetaBand_partition` proves the finite telescoping identity. `BandWeight.highBandWeight` has proved support, $C^2$ regularity, scaling, and per-band Poisson summation. The exact derivative `highThetaBand' = -3η(3v−5)+6η(6v−5)` and positive-parameter identity `Φ(v)=3v∫₀¹η(3v(1+t)−5)dt` are proved. Swapping the compact $(v,t)$ integrals and substituting $u=3(1+t)v-5$ gives the exact average of $F_{-1,1/5}(\xi/[3(1+t)])$ and predicts $|\kappa(\xi)|\le(3/5)2^{20}e^{-(2/\sqrt6)\sqrt{|\xi|}}$. The derivation, endpoint identities, support trimming, and Lean lemma decomposition are in [`3-10_high_band_kernel_transform.md`](3-10_high_band_kernel_transform.md); formalize this identity and then its norm bound.
 2. **High-band spatial geometric series and central mode:**
    * Use `poisson_highBandWeight` for the active periodized identity on each scale $T_j=H2^j$.
    * Formalize the spatial tail bound $\sum_{|N-ab|\ge L_T}\exp(-c\sqrt{T|N-ab|/a})\ll N^{-c'}$ with the correct spacing and prefactors, not just convergence of the $k$-series.
