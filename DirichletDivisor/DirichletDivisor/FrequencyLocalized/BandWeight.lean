@@ -488,15 +488,16 @@ theorem highBandKernelTransformIntegrand_inner (ξ v : ℝ)
     congr 1
     apply intervalIntegral.integral_congr
     intro t _
-    rw [harg]
+    change eta (3 * v * t + (3 * v - 5)) =
+      eta (3 * v * (1 + t) - 5)
+    exact congrArg eta (harg t)
   have hpow : v ^ (-2 : ℝ) = (v ^ (2 : ℕ))⁻¹ := by
     rw [Real.rpow_neg hvpos.le,
       show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   have hcoef : highThetaBand v * v ^ (-2 : ℝ) =
       (3 / v) * ∫ t in (0 : ℝ)..1, eta (3 * v * (1 + t) - 5) := by
     rw [hparam', hpow]
-    field_simp
-    ring
+    field_simp [hvne] <;> ring
   let E : ℂ := Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)
   have hηcont : Continuous (fun t : ℝ => eta (3 * v * (1 + t) - 5)) :=
     eta_continuous.comp (by fun_prop)
