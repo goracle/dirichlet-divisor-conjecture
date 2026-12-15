@@ -114,9 +114,9 @@ The cutoff $\Phi$ is an integrated-then-differenced Gevrey-2 step, so the same s
 * Quartic dual table key-counting at $M = N^{5/14}$.
 
 ### Active Formalization Queue (Ordered by Dependency)
-1. **Connect the active telescoping cutoff to the scaled Poisson kernel:** `BandPartition.highThetaBand_partition` now proves the finite identity for $\Phi(v)=\Theta(v/2)-\Theta(v)$, $\Theta(v)=\texttt{thetaCut}(3v-1)$. Replace the raw-$\eta$ prototype in `BandWeight` by $w_T(t)=\Phi(t/T)t^{-2}$, prove its compact support/regularity, and derive the quantitative Fourier decay of $\kappa(\xi)=\int_{2/3}^{2}\Phi(v)v^{-2}\cos(2\pi\xi v)\,dv$.
+1. **Finish the active high-band kernel:** `BandPartition.highThetaBand_partition` proves the finite telescoping identity. `BandWeight.highBandWeight` now uses $w_T(t)=\Phi(t/T)t^{-2}$; its support, $C^2$ regularity, scaling identity, and per-band Poisson identity (`poisson_highBandWeight`) are proved. Derive the quantitative stretched-exponential Fourier decay of $\kappa(\xi)=\int_{2/3}^{2}\Phi(v)v^{-2}\cos(2\pi\xi v)\,dv$.
 2. **High-band spatial geometric series and central mode:**
-   * Use the generic `poisson_band_identity` to derive the active periodized identity for each $T_j=H2^j$.
+   * Use `poisson_highBandWeight` for the active periodized identity on each scale $T_j=H2^j$.
    * Formalize the spatial tail bound $\sum_{|N-ab|\ge L_T}\exp(-c\sqrt{T|N-ab|/a})\ll N^{-c'}$ with the correct spacing and prefactors, not just convergence of the $k$-series.
    * Isolate the $ab=N$ contribution once across all high bands, then reconcile it with the exact $B_2(0)$ / divisor-count contribution.
 

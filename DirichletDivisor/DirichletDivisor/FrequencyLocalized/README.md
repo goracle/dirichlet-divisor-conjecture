@@ -52,7 +52,7 @@ they are not silently treated as parts of the direct frequency-localized algorit
 
 ## Current queue
 
-1. Wire the proved `highThetaBand` telescoping cutoff into the scaled Poisson weight and prove the active kernel's quantitative Gevrey/Fourier decay. The current raw-`eta` kernel is only a prototype.
+1. Finish the active `highBandKernel` by proving its quantitative stretched-exponential Fourier decay; the active scaled weight and per-band Poisson identity are already proved.
 2. Prove the high-band spatial tail with the correct prefactors and handle the (ab=N) central contribution once.
 3. Formalize cubic block factorization and the quartic Taylor remainder for middle frequencies.
 4. Formalize the low-frequency polynomial evaluator and certified cubic-sum primitive interface.
