@@ -497,6 +497,11 @@ theorem highBandKernel_affine_integrand (t u ξ : ℝ)
       ((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I =
         (A : ℂ) * Complex.I + (B : ℂ) * Complex.I := by
     calc
+      ((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I =
+          ((A + B : ℝ) : ℂ) * Complex.I := by rw [hphase']
+      _ = (A : ℂ) * Complex.I + (B : ℂ) * Complex.I := by
+        rw [Complex.ofReal_add, add_mul]
+  calc
     (c : ℂ) *
         (((3 / v * eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) *
           Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)) =
