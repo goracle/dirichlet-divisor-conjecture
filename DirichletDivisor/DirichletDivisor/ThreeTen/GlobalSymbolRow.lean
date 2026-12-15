@@ -50,10 +50,13 @@ theorem sqrt_v_sq_add_four (v : ℝ) :
 /-- The Jacobian product is the geometric prefactor times x₀². -/
 theorem X_mul_X'_eq_symP (x0 v : ℝ) :
     X x0 v * X' x0 v = x0 ^ 2 * symP (r v) := by
-  have hrne : r v ≠ 0 := (r_pos v).ne'
+  have hr : 0 < r v := r_pos v
+  have hrne : r v ≠ 0 := hr.ne'
+  have hden : r v + (r v)⁻¹ ≠ 0 :=
+    (add_pos hr (inv_pos.mpr hr)).ne'
   unfold X X' symP
   rw [sqrt_v_sq_add_four]
-  field_simp [hrne]
+  field_simp [hrne, hden]
   <;> ring
 
 /-- The original sinc argument equals α ρ⁻² in the Morse coordinate. -/
@@ -178,7 +181,7 @@ theorem exists_finite_chirp_stationaryRow_remainder
           ‖symGVComplexTower (stationaryRowAlpha h x0 n) R 16 v‖) by
           funext v
           simp [stationaryRowTower, norm_mul, Complex.norm_real,
-            abs_of_pos hx02],
+            Real.norm_eq_abs, abs_of_pos hx02],
       integral_const_mul]
   have hscaleLe :
       (∫ v : ℝ, ‖stationaryRowTower h x0 R n 16 v‖) ≤
