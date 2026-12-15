@@ -423,6 +423,36 @@ theorem highBandKernel_affine_support (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) 
     2 * t - 3 ≤ -1 ∧ 1 ≤ 1 + 6 * t := by
   constructor <;> linarith
 
+/-- Under the fixed-t affine substitution, the eta argument becomes u. -/
+theorem highBandKernel_affine_eta_argument (t u : ℝ) (ht : 1 + t ≠ 0) :
+    3 * ((u + 5) / (3 * (1 + t))) * (1 + t) - 5 = u := by
+  field_simp
+  ring
+
+/-- The oscillatory phase splits into its constant and u-dependent pieces. -/
+theorem highBandKernel_affine_phase (t u ξ : ℝ) (ht : 1 + t ≠ 0) :
+    2 * Real.pi * ξ * ((u + 5) / (3 * (1 + t))) =
+      2 * Real.pi * (5 * ξ / (3 * (1 + t))) +
+        2 * Real.pi * (ξ / (3 * (1 + t))) * u := by
+  field_simp
+  ring
+
+/-- Jacobian times the transformed v^{-1} factor. -/
+theorem highBandKernel_affine_jacobian (t u : ℝ)
+    (ht : 1 + t ≠ 0) (hu : u + 5 ≠ 0) :
+    (1 / (3 * (1 + t))) *
+      (3 / ((u + 5) / (3 * (1 + t)))) = 3 / (u + 5) := by
+  field_simp
+  ring
+
+/-- The transformed rational weight is exactly the s=-1 Mellin factor. -/
+theorem highBandKernel_affine_weight (u : ℝ) (hu : -1 ≤ u) :
+    3 / (u + 5) = (3 / 5) * (1 + u / 5) ^ (-1 : ℝ) := by
+  have hpos : 0 < 1 + u / 5 := by linarith
+  rw [Real.rpow_neg hpos.le, Real.rpow_one]
+  field_simp
+  ring
+
 /-- Scaling for the active high-band weight:
 bandCos (Φ(·/T) ·⁻²) m M y = T⁻¹ κ(Ty). -/
 theorem bandCos_highBandWeight (T : ℝ) (hT : 0 < T) (m M : ℕ)
