@@ -610,7 +610,7 @@ theorem stationaryRow_boundary_rewrite_succ
             (a : ℂ) -
           (stepFactor lam ^ (j + 2) *
             chainF (stationaryRowTower h x0 R n) j 0 0) /
-            (a : ℂ) ^ 3) * chirp lam a := by
+            (a : ℂ) ^ 3) * chirp lam a) := by
   calc
     -(stepFactor lam ^ (j + 2)) *
         (qF (chainF (stationaryRowTower h x0 R n) (j + 1)) b *
