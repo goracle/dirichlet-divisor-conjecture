@@ -996,10 +996,11 @@ theorem highBandKernel_Fs_integrand_norm_le (ξ t : ℝ)
   have hden_le : 3 * (1 + t) ≤ 6 := by linarith
   have hfreq : |ξ| / 6 ≤ |ζ| := by
     dsimp [ζ]
-    rw [abs_div, abs_of_pos hden]
+    have hdenAbs : |3 * (1 + t)| = 3 * (1 + t) := abs_of_pos hden
+    rw [abs_div, hdenAbs]
     exact div_le_div_of_nonneg_left (abs_nonneg ξ) (by norm_num) hden_le
   have hsqrt : Real.sqrt (|ξ| / 6) ≤ Real.sqrt |ζ| :=
-    (Real.sqrt_le_sqrt).2 hfreq
+    Real.sqrt_le_sqrt hfreq
   have hroot : Real.sqrt (|ξ| / 6) = Real.sqrt |ξ| / Real.sqrt 6 := by
     exact Real.sqrt_div (abs_nonneg ξ) 6
   have hscale : (2 / Real.sqrt 6) * Real.sqrt |ξ| =
@@ -1022,6 +1023,12 @@ theorem highBandKernel_Fs_integrand_norm_le (ξ t : ℝ)
       ‖Complex.exp
           (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I)‖ = 1 := by
     rw [Complex.norm_exp]
+    have hreal :
+        ((((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) *
+          Complex.I).re) = 0 := by
+      rw [Complex.re_ofReal_mul, Complex.I_re]
+      ring
+    rw [hreal]
     simp
   have hconst : ‖((3 / 5 : ℝ) : ℂ)‖ = 3 / 5 := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by norm_num)]
