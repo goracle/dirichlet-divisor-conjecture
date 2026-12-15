@@ -450,7 +450,7 @@ theorem highBandKernelTransformIntegrand_integrable (ξ : ℝ) :
     hcont.integrableOn_compact hrect
   apply hint.mono_set
   rintro ⟨v, t⟩ ⟨hv, ht⟩
-  exact ⟨uIoc_subset_uIcc hv, uIoc_subset_uIcc ht⟩
+  exact ⟨Set.uIoc_subset_uIcc hv, Set.uIoc_subset_uIcc ht⟩
 
 /-- Fubini may swap the compact v- and t-integrals in the active kernel. -/
 theorem highBandKernelTransformIntegrand_swap (ξ : ℝ) :
@@ -464,7 +464,7 @@ theorem highBandKernelTransformIntegrand_swap (ξ : ℝ) :
 /-- The affine map from the eta coordinate back to the band coordinate.
 For fixed t in [0,1], u ↦ u/(3(1+t)) + 5/(3(1+t)) maps
 [2t-3, 1+6t] exactly onto [2/3,2]. -/
-theorem highBandKernel_affine_endpoints (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+theorem highBandKernel_affine_endpoints (t : ℝ) (ht0 : 0 ≤ t) (_ht1 : t ≤ 1) :
     let c : ℝ := 1 / (3 * (1 + t))
     c * (2 * t - 3) + 5 * c = 2 / 3 ∧
       c * (1 + 6 * t) + 5 * c = 2 := by
@@ -510,7 +510,7 @@ theorem highBandKernel_affine_weight (u : ℝ) (hu : -1 ≤ u) :
 The factor c is the Jacobian; after multiplying it into 3/v, the rational
 weight becomes 3/(u+5), and the oscillatory phase splits into its two factors. -/
 theorem highBandKernel_affine_integrand (t u ξ : ℝ)
-    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hu : -1 ≤ u) :
+    (ht0 : 0 ≤ t) (_ht1 : t ≤ 1) (hu : -1 ≤ u) :
     let c : ℝ := 1 / (3 * (1 + t))
     let v : ℝ := c * u + 5 * c
     (c : ℂ) *
