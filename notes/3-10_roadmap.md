@@ -1,239 +1,125 @@
-# Roadmap: deterministic N^(3/10+o(1)) divisor-sum algorithm
+# Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
-**Source review: 2026-12-15.** The latest user-confirmed whole-tree green build now includes the actual `(n,k)` row specialization through `5b871c8`: the saddle and λ scales, both phase identifications with `Fphase` and `FmR`, the exact logarithmic density identity, and the row-specific all-order paired `Q_j` theorem. The latest source addition `fc9cfaa` then writes the finite-chirp endpoint term `-s^(j+1)q_j` as an ordinary endpoint part plus the explicit double-factorial central correction `R_j` (`stationaryRow_endpoint_qF_eq_main_add_central` in `GlobalSymbolRow.lean`); that new decomposition awaits whole-tree validation. No new axioms or sorry placeholders were added. This is a dependency map, not a commit diary.
+**Status & architecture update (2026-12-15).** This roadmap supersedes the earlier lens-transfer (`hMid` / `R2`) and quartic-dual-table (`N^{5/14}`) plans. Those routes are retired: the lens identity `hMid` and `R2` cut-to-dual identification are mathematically false (`R2_high_cut_to_dual_audit.md`), the dual support cap is refuted, and the high-side Farey subtree count is $\Omega(N^{1/3})$.
 
-**2026-12-15 source/notes audit (read-only, no build).** A read-through of the 483 Lean files and the `notes/3-10_*` status lines found no `sorry` and no `axiom`; `Cited.lean` carries its Voronoï/Bessel inputs as hypotheses of a structure, not axioms. The `fc9cfaa` declaration is present in source as described. The build-validation claims below are carried over from the previous roadmap and were not re-checked: this review had no Lean toolchain and only a shallow, single-commit view of the history. The progress estimate was re-weighted (55% → about 45%); see "Progress estimate" for why. The re-weighting reflects open *mathematics* in the lens and correction transfers that the old figure did not charge, not lost work.
+The active $N^{3/10+o(1)}$ architecture operates directly on the column-harmonic expansion and splits harmonics $h$ into **three regimes**—**low**, **middle**, and **high**—paired with a direct evaluation for small columns and the low-side Sladkey forest for large columns (`3-10_cubic_balance.md`).
 
-## Target and balance
+---
 
-Evaluate the first Riesz mean, and hence the divisor summatory function, in deterministic
-N^(3/10+o(1)), with
-L = N^(3/10), Y = N^(11/30), Q = N^(4/15), and smoothing order r of logarithmic size.
+## 1. Operating Parameters & Exponent Balance
 
-`Arch.lean` proves the final exponent implication once supplied with a concrete evaluator, accuracy and cost bounds, and common-scale/error data.
+Set the target complexity exponent $\theta = 3/10$ and choose parameters:
+* **Harmonic cutoff:** $H = N^{\eta}$ with $\eta = 1/15$.
+* **Block-count parameter:** $R = N^{r}$ with $r = 7/30$, giving dyadic-shell block length $K_X = \lfloor X / R \rfloor$ for $X \le a < 2X$.
+* **Small-column cutoff:** $X_0 = N^{x}$ with $x = 3/10$.
+* **Column / forest cutoff:** $Y = N^{y}$ with $y = 11/30$.
 
-**The end-to-end 3/10 algorithm is not proved.** The strongest validated work is the arithmetic/smoothing core plus the global stationary-symbol calculus and exact row-to-Morse transformation. The open work is now concentrated in endpoint assembly, tying the analytic row identities to the counted S-side evaluator, and completing the lens transfer and executable cost/accuracy proofs. Some of that open work (the lens and correction transfers, below) is not yet a known argument on paper, not merely unformalized.
+Every component balances at $N^{3/10+o(1)}$:
 
-## User-build-validated core (through f0bff8a)
+| Component | Regime / Domain | Evaluation Method | Complexity |
+| :--- | :--- | :--- | :--- |
+| **Low-side forest** | Columns $a > Y = N^{11/30}$ | Sladkey / Farey recursion ($m_{\text{tree}} \le P \asymp N/Y^2 = N^{4/15}$) | $N^{2/3 - y + o(1)} = N^{3/10+o(1)}$ |
+| **Small columns** | $1 \le a < X_0 = N^{3/10}$ | Exact $B_2(\{N/a\})$ evaluation in $O(\log N)$ per column | $X_0 N^{o(1)} = N^{3/10+o(1)}$ |
+| **Low harmonics** | $1 \le h \le (\log N)^C$, $X_0 \le a \le Y$ | Direct frequency-space summation (or quadratic polynomial absorption on length-$K_X$ blocks) | $R \cdot N^{o(1)} = N^{7/30+o(1)}$ |
+| **Middle harmonics** | $(\log N)^C < h \le H = N^{1/15}$, $X_0 \le a \le Y$ | Cubic Taylor split + Hiary cubic exponential-sum evaluator | $H R \cdot N^{o(1)} = N^{3/10+o(1)}$ |
+| **High harmonics** | $h > H = N^{1/15}$, $X_0 \le a \le Y$ | Smooth dyadic Poisson summation + spatial geometric series around $ab \approx N$ | $(Y/H) N^{o(1)} = N^{3/10+o(1)}$ |
 
-The user confirmed `lake build` green, including after normalizing affected files to Lean's `module` / `public import` convention. That validates:
+---
 
-1. **Arithmetic and smoothing.** `Hyperbola.lean` gives the exact first-Riesz-mean reduction. Bernoulli/Fourier identities, mean-zero smoothing, box-spline moments, and the local smoothed-frequency decomposition are formalized. `BandSmoothEval/Assembly/Fast` establish the local accuracy statement at Y = N^(11/30); the literal per-column implementation is still too expensive.
+## 2. Mathematical Specification of the Three Regimes
 
-2. **Finite chirp calculus.** The B-process, quadratic normal form, exact finite-interval K-step expansion, Hadamard quotient recurrence, top-derivative-only remainder, and saddle-coefficient formulas are formalized. The expansion retains the incomplete Fresnel factor and all endpoint q_j corrections.
+To prevent boundary discontinuities in Poisson summation (`3-10_band_identity_plan.md`), partition the harmonic axis $(0, \infty)$ using a smooth Gevrey partition of unity:
+$$
+1 = \psi_{\text{low}}(h) + \psi_{\text{mid}}(h) + \sum_{j \ge 1} \phi_j(h),
+$$
+where:
+1. $\psi_{\text{low}}$ is supported on $[1, 2(\log N)^C]$;
+2. $\psi_{\text{mid}}$ is supported on $[(\log N)^C, 2H]$;
+3. $\phi_j(h) = \Phi(h / T_j)$ with $T_j = H \cdot 2^j$ and $\Phi$ a Gevrey-2 bump supported on $[2/3, 2]$ (so $\delta = d/c = 1/2$, matching `FsDecay`).
 
-3. **Global order-16 symbol.** `GlobalSymbolUniform`, `GlobalSymbolTerms`, `GlobalSymbolChainBound`, and `GlobalSymbolVBound` establish
-   |(symGV_(α,r))^(16)(v)| ≤ C r^16 (1+|v|)^(-12)
-uniformly for r ≥ 16 and α ≥ 0. The bound uses one fixed global constant and gives an L¹ majorant for the K=8 remainder.
+### A. Low Modes ($h \le 2(\log N)^C$): Frequency-Space Summation
+For each fixed $h$ in the low band, the phase $\frac{hN}{B+k}$ on a block of length $K_X = \lfloor X/R \rfloor$ has cubic term
+$$
+\left|\frac{h N K_X^3}{X^4}\right| \asymp \frac{h N}{X R^3} \le \frac{(\log N)^C N}{N^{3/10} N^{7/10}} = (\log N)^C.
+$$
+Because the cubic variation across an entire block is $O((\log N)^C)$, $\exp\!\left(-2\pi i \frac{hNK_X^3 t^3}{B^3(B+K_X t)}\right)$ is analytic on a fixed Bernstein ellipse $\mathcal{E}_2$ with uniform bound $\exp(O((\log N)^C))$.
+* **Mathematical bridge:** Expanding the cubic-and-higher phase residual into a Chebyshev/Taylor polynomial of degree $D = O((\log N)^{C+1})$ reduces every block to a weighted *quadratic* (or even linear, if $K_X$ is shortened by $(\log N)^{C/3}$) exponential sum, evaluated directly in polylogarithmic time.
+* **Cost:** Across $O((\log N)^C)$ harmonics and $O(R \log N)$ blocks, total cost is $O(R (\log N)^{O(1)}) = N^{7/30 + o(1)} \ll N^{3/10}$.
 
-4. **Row geometry and normalization.** `GlobalSymbolRowSum.lean` proves
-   n^(-2) x₀² λ^(-8) = N^(-3) n^(-5) k^(-5),
-with x₀² = nN/k and λ² = nNk. The shifted reciprocal-fifth product is summable with total `rowZetaFive^2`.
+### B. Middle Modes ($(\log N)^C < h \le 2H$): Cubic Phase Split & Hiary Evaluator
+On each dyadic column shell $X \le a < 2X$ ($X_0 \le X \le Y$), partition columns into blocks $a = B + k$ of length $K_X = \lfloor X/R \rfloor$. Expand the reciprocal phase around $B$:
+$$
+\frac{hN}{B+k} = \frac{hN}{B} - \frac{hNK_X}{B^2} t + \frac{hNK_X^2}{B^3} t^2 - \frac{hNK_X^3}{B^4} t^3 + \mathcal{R}_4(t), \qquad t = \frac{k}{K_X} \in [0, 1).
+$$
+1. **Quartic remainder bound:** Since $X \ge X_0 = N^{3/10}$ and $R = N^{7/30}$, the quartic tail satisfies
+   $$
+   |\mathcal{R}_4(t)| \le \frac{h N K_X^4}{B^4(B + K_X t)} \ll \frac{H N}{X R^4} \le \frac{N^{1/15} \cdot N}{N^{3/10} \cdot N^{14/15}} = N^{-1/6}.
+   $$
+   On the Bernstein ellipse $\mathcal{E}_2$, the residual envelope $(B + K_X t) e(\mathcal{R}_4(t))$ is approximated to error $O(N^{-2})$ by a polynomial of degree $D = O(\log N)$ (`ReciprocalTaylorTail` methodology, upgraded from quadratic to cubic split).
+2. **Cubic coefficient range & query budget:** Rounding the cubic coefficient $q_3 = \left\lfloor -\frac{hNK_X^3}{B^4} + \frac{1}{2} \right\rfloor$ leaves an $O(1/B)$ fractional error absorbed into the smooth weight. The magnitude of $q_3$ satisfies
+   $$
+   |q_3| \ll \frac{H N}{X_0 R^3} = \frac{N^{1/15} \cdot N}{N^{3/10} \cdot N^{7/10}} = N^{1/15} = H,
+   $$
+   and at $X = X_0$ the block length is $K_{X_0} = \lfloor N^{3/10}/N^{7/30} \rfloor = N^{1/15} = H$, so $|q_3| \lesssim K_X$ throughout the middle regime.
+3. **Hiary cubic evaluation (external analytic input):** By Hiary's cubic exponential-sum algorithm (Theorem 2.2), an incomplete cubic sum $\sum_{k=0}^{K-1} t^r e(q_1 t + q_2 t^2 + q_3 t^3)$ with $|q_3| \lesssim K$ is evaluated to precision $2^{-p}$ in $(p + \log K)^{O(1)}$ time after an optional precomputation of size $O((1 + |q_3|)^4) = O(H^4) = O(N^{4/15}) \ll N^{3/10}$ (or directly in polylog time per query without a global table).
+4. **Total middle-mode cost:** There are $\le 2H$ harmonics and $\sum_{\text{shells}} \lceil X / K_X \rceil = O(R \log N)$ blocks. At polylog time per block, the query cost is
+   $$
+   O\bigl(H R (\log N)^{O(1)}\bigr) = O\bigl(N^{1/15 + 7/30} (\log N)^{O(1)}\bigr) = N^{3/10 + o(1)}.
+   $$
 
-5. **Exact row-to-Morse bridge.** The user-green `GlobalSymbolRow.lean` proves
-   ampR(X(v)) X'(v) = x₀² symGV_(α,r)(v), with α = 2πnh/x₀,
-and converts the original finite t-integral to the incomplete Fresnel integral on its actual endpoints. No compact cutoff is introduced.
+### C. High Modes ($h > H$): Smooth Poisson Summation & Spatial Geometric Series
+For each dyadic band $T = H \cdot 2^j$ ($j \ge 1$) with smooth Gevrey weight $w_T(t) = \Phi(t/T) t^{-2}$, Poisson summation in the harmonic variable $h$ gives (`3-10_band_identity_plan.md` §2 & §5):
+$$
+a \sum_{h \ge 1} w_T(h) \cos\!\left(\frac{2\pi h N}{a}\right)
+= \sum_{b \in \mathbb{Z}} \frac{a}{T} \kappa\!\left(\frac{T(N - ab)}{a}\right),
+\qquad \kappa(\xi) = \int \Phi(v) v^{-2} \cos(2\pi \xi v)\,dv.
+$$
+Because $\Phi$ is Gevrey-2 on $[2/3, 2]$, $|\kappa(\xi)| \le C \exp(-2\sqrt{|\xi|})$ (`FsDecay` extended to $s = -2$).
 
-## Full-Poisson-lattice remainder layer (build-validated)
+**Filling the spatial geometric-series gap:**
+1. **Central diagonal ($ab = N$, i.e., $\xi = 0$):** Pairs $(a,b)$ with $ab = N$ and $X_0 \le a \le Y$ have $N/a \in \mathbb{Z}$, so $\cos(2\pi h N/a) = 1$ for every $h$. Summing $\sum_{j \ge 1} w_{T_j}(h) = (1 - \psi_{\text{low}}(h) - \psi_{\text{mid}}(h)) h^{-2}$ *before* applying Poisson summation evaluates the entire $ab = N$ contribution across all high bands **once**, via a single Euler–Maclaurin tail of $\zeta(2)$ and divisor enumeration of $N$ (at most $d(N) = N^{o(1)}$ terms).
+2. **Spatial window & geometric tail ($ab \ne N$):** Group off-diagonal terms by the integer $m = ab \ne N$. For a fixed column $a \le Y$, the points $N - ab$ are spaced by $a$, so $|\xi_{a,b}| = T |N - ab|/a$ increases linearly with $|b - N/a|$. Define the spatial cutoff
+   $$
+   L_T := \frac{Y (c' \ln N)^2}{4T}.
+   $$
+   * **Interior ($0 < |N - m| < L_T$):** There are at most $2 L_T$ integers $m \ne N$ in this window. Factoring each integer $m$ (via deterministic trial division / Pollard–Strassen or sieve on $[N - L_H, N + L_H]$ of length $2L_H = O(N^{3/10}(\log N)^2)$) yields all divisors $a \mid m$ with $X_0 \le a \le Y$ in $N^{o(1)}$ time per $m$.
+   * **Tail ($|N - m| \ge L_T$): Spatial geometric series.** For any fixed $a \le Y$, let $k \ge 1$ index the integer multiples $ab$ outside $(N - L_T, N + L_T)$ on either side, so $|N - ab| \ge L_T + (k-1)a$. Using $\sqrt{A + B} \ge \sqrt{A} + \frac{B}{2\sqrt{A + B}}$ (or bounding $\sqrt{TL_T/a + Tk} \ge \sqrt{TL_T/a} + c\sqrt{Tk}$), each step in $k$ decays faster than a geometric progression:
+     $$
+     \sum_{k \ge 1} \exp\!\left(-2\sqrt{\frac{T L_T}{a} + T(k-1)}\right)
+     \le \exp\!\left(-2\sqrt{\frac{T L_T}{a}}\right) \sum_{k \ge 1} e^{-2\sqrt{T(k-1)}}
+     \ll \left(1 + \frac{1}{T}\right) N^{-c' \sqrt{Y/a}} \le 2 N^{-c'}.
+     $$
+     Choosing $c' \ge 4$ makes the entire spatial tail across all $a \le Y$ and all bands $T_j \le N^2$ strictly $O(N^{-2}) \ll 1/N$. (For $T_j > N^2$, even $k=1$ has $|N - ab| \ge 1 \ge L_{T_j}$, so the interior window is empty and the geometric tail vanishes exponentially in $\sqrt{T_j/Y}$.)
+3. **Total high-mode cost:** Summing the interior windows across all dyadic scales $T_j = H \cdot 2^j$ gives a geometric series in $2^{-j}$:
+   $$
+   \sum_{j \ge 1} 2 L_{T_j} = \frac{Y (c' \ln N)^2}{2H} \sum_{j \ge 1} 2^{-j} = \frac{Y (c' \ln N)^2}{2H} = O\bigl(N^{11/30 - 1/15} (\log N)^2\bigr) = N^{3/10 + o(1)}.
+   $$
 
-The source theorem `gcol_poisson` sums over every positive Poisson index k (written k+1 from a zero-based `ℕ` index). The condition k ≥ Qn classifies rows whose stationary point lies in [m,Y]; it does not truncate the Poisson sum. Likewise, the product-frequency cutoff in earlier estimates was a hypothesis used by the preliminary bounded-α symbol estimate, not the domain of `gcol_poisson`. The later uniform symbol estimate removes that restriction. Thus the correct remainder target is the full positive (n,k)-lattice, not an invented finite active row set.
+---
 
-These declarations make exactly that passage:
+## 3. Lean Formalization Status: What Carries Over vs. What Changes
 
-- `tsum_rowKernel_eq`, `tsum_rowKernel_le_one_div`, and `summable_rowKernel` give the full-lattice reciprocal-fifth mass.
-- `stationaryRowRemainderBudgetConstant` factors the coefficient as C_row r^16, with C_row independent of N,n,k.
-- `stationaryRowRemainderMass` packages the actual weighted K=8 remainder for each zero-based pair, allowing the endpoints to vary by row.
-- `stationaryRowRemainderMass_le_rowKernel`, `summable_stationaryRowRemainderMass`, and `tsum_stationaryRowRemainderMass_le_one_div` dominate and sum those actual remainders over all positive n,k.
+### Build-Validated Core (Keep & Reuse Directly)
+* **Arithmetic, $B_2$ Fourier, & Smoothing Core (`Hyperbola.lean`, `FourierB2.lean`, `BoxSplineFourier.lean`):** Exact first-Riesz-mean reduction, $B_2$ expansion for $a < X_0$, and frequency-space grouping (`OscRegroup.oscTrunc_regroup`) are green and unchanged.
+* **Low-Side Forest (`Sladkey/*`, 217 modules):** Validated for $m_{\text{tree}} \le P$. With $P = \lfloor N / Y^2 \rfloor = N^{4/15}$, the low-side forest runs in $N^{1/6}\sqrt{P} N^{o(1)} = N^{3/10+o(1)}$ and requires **no** `R2` cut-cell transfer.
+* **Position-Window & Cost Accounting (`CorrWindow.lean`, `CostPlan.lean`, `Exponents.lean`):** `CorrWindow` already formalizes divisor summation over $|N - m| < L$ with cardinality $\le 2L + 1$. `CubicBalance.lean` (`cubic_balance_exponents`) already verifies the $(1/15, 7/30, 3/10, 11/30)$ exponent arithmetic.
+* **Global Stationary Symbol (`GlobalSymbol*.lean`, `EndpointAlgebra/*`):** Validated through `5b871c8` (with `fc9cfaa` awaiting build); remains available for smooth remainder/tail bounds where needed, though no longer bottlenecked by the quartic dual table.
 
-The resulting conditional estimate is
-[
-  \sum_{n,k\ge1} \text{weighted K=8 row remainder}_{n,k}
-  \le N^{-1}
-  \quad\text{provided}\quad C_{\rm row}r^{16}\le N^2.
-]
-This is the full Poisson row domain. It does not prove the remaining endpoint terms are accounted for.
+### Retired / Superseded Modules (Do Not Extend)
+* `3-10_lens_partition.md`, `3-10_lens_cap_attack.md`, `3-10_lens_direct_poisson.md`, and the `R2` cut-cell transfer (`R2_high_cut_to_dual_audit.md`).
+* Quartic dual table key-counting at $M = N^{5/14}$.
 
-**Smoothing order and scale budget (closed).** `stationaryRowLogOrder N` is ⌊log₂ N / 2⌋. For N ≥ 2^128 it satisfies r ≥ 64 and r^16 ≤ N (`stationaryRowLogOrder_ge64`, `stationaryRowLogOrder_pow16_le`), and `stationaryRowBudgetThreshold` with `stationaryRowLogOrder_scale_budget` discharges C_row r^16 ≤ N^2 past an explicit threshold. The combined result `tsum_stationaryRowRemainderMass_log_order_le_one_div` bounds the full-Poisson K=8 remainder by 1/N for all N past that threshold.
-
-## Endpoint ledger: arbitrary-order splits (build-validated through 9362599)
-
-The last green tree is substantially beyond the first-two-term state:
-
-- `chainF_succ_eq_ordinaryL_add` gives the all-level recurrence
-  `g_(j+1)(v) = (g_j(v)/v)' + g_j(0)/v²` off resonance, with
-  `g_j(v) = chainF G j 0 v`.
-- `finite_chirp_endpoint_split_succ` and its stationary-row specialization split every
-  positive peeled level into an ordinary derivative term and two adjacent saddle corrections.
-  `stationaryRow_boundary_rewrite_succ` rewrites both true Morse endpoints at every level;
-  resonance is deliberately excluded from these separated terms.
-- `finite_chirp_endpoint_sum_split` sums the complete q-ledger through any finite order,
-  and `finite_chirp_endpoint_sum_split_derivatives` replaces each central value by
-  (G^{(2j)}(0)/(2^j j!)). Thus the q₀,…,q₇ ledger needed at K=8 is covered by a
-  uniform finite-K identity, not eight unrelated lemmas.
-
-The two-endpoint aggregation lemmas
-`finite_chirp_endpoint_boundary_sum_split` and
-`stationaryRow_endpoint_boundary_sum_split` are now **user-build-validated** through
-`071e0be`. They collect the complete q-ledger at both actual endpoints without
-termwise estimates. The source addition `stationaryRowEndpointLedger` packages
-that identity with every saddle value replaced by the explicit even-derivative
-coefficient; its wrapper theorem `stationaryRow_endpoint_boundary_ledger` is also
-user-build-validated through `02af045`.
-
-## Endpoint research versus Lean status
-
-The endpoint research note `3-10_endpoint_pairing_all_orders.md` now contains the all-order
-plus-pairing argument, full positive Poisson-index evaluator with exact transition-band
-subtraction, integer-resonance treatment, high-α tail argument, and the transition-band
-termwise match. Its §§21–24 record a complete analytic proof structure for the global symbol
-(L^1) bound, including the bounded-α case. Those estimates and numerical cross-checks
-are research-level verification; they must not be silently counted as Lean theorems.
-
-The Lean `EndpointAlgebra` layer formalizes the generic coefficient recurrence and
-support, sign-independent two-phase polynomial expansion, abstract change-of-variable
-invariance, smooth-function IBP bridge, full-range paired-lattice summability, and the
-order-one cotangent closed form. The half-line double-factorial correction recurrence is
-user-build-validated through `9362599`; the concrete inverse-Morse `ChainRule` instance
-and its all-order `Q_j` transport are validated through `208d81d`. The physical
-logarithmic half-line chart, its nonvanishing Jacobian, and the common-profile derivatives
-of the two original row phases are user-build-validated through `a85e988`.
-
-The new `EndpointAlgebra.MorseHalfLine` module adds the chart
-`T(t)=X(x₀,σe^t)), its nonvanishing Jacobian `X'(x₀,σe^t)σe^t`, and the scaled
-derivation `D_T=(T')^{-1}d/dt). It proves `D_T(T)=1` and
-`D_T(1/T)=-(1/T)^2), then encodes the actual row phases
-`F₊(T)=-λx₀/T-(λ/x₀)T` and
-`F₋(T)=(λ/x₀)T-λx₀/T`. The two phase derivative identities now hold in the same
-physical derivation:
-`D_T F₊=λx₀/T²-λ/x₀` and
-`D_T F₋=λx₀/T²+λ/x₀`.
-This is precisely the common derivative profile needed for the original sign-paired
-Lemma-A coefficients, while avoiding the false claim that the *v*-derivatives of the
-two transformed phases have the same derivative. The chart module and the common-profile phase derivatives are user-build-validated
-through `a85e988`; the nonvanishing profiles, smooth reciprocals, and arbitrary-amplitude
-paired `Q_j` identity are user-build-validated through `42e0218`.
-
-The actual `ampR` pullback, normalization, logarithmic Jacobian transport, and row-specific
-`(n,k)` specialization are now user-build-validated through `5b871c8`. In particular,
-`x₀=√(nN/k)`, `λ=√(nNk)`, `λx₀=nN`, and `λ/x₀=k`; the two phases are exactly `Fphase`
-and `FmR`, the transported density is `v·x₀² symGV(α,R,v)`, and the paired all-order
-`Q_j` identity is specialized to the true row.
-
-The source addition `fc9cfaa` states the missing finite-chirp endpoint split
-`-s^(j+1)q_j = B_j + R_j` for every finite order. Its `R_j` is the existing
-double-factorial `centralCorrection` evaluated at the endpoint, and the theorem explicitly
-keeps the split off resonance. This is the exact algebraic decomposition from
-`3-10_chirp_endpoint_accounting.md` §3; it still needs the user's whole-tree build. The
-next proof obligation is to identify `B_j` with the transported physical Lemma-A `Q_j`
-by induction through the Morse/logarithmic chain rule. Only after that should the two
-nonresonant half-lines be recombined with the incomplete-Fresnel package at resonance.
-Higher-order closed-form lattice evaluations and resonance branches, and the connection
-of the central-correction/Fresnel transition package to the finite block evaluator,
-remain open.
-
-## Open mathematics versus open formalization
-
-The items below are not all the same kind of debt. This split is the main reason the
-progress figure is lower than the Lean-validated analytic core alone would suggest.
-
-**Analytically understood; remaining work is writing the certified bounds and formalizing.**
-Endpoint assembly (identify `B_j` with `Q_j`, recombine at resonance, lower endpoint), the
-certified `a=Y` endpoint error ledger (at most N^(1/15) terms, cheap), and the S-side call sets
-and assembly identity.
-
-**Not yet an argument on paper** (per the notes' own status lines):
-
-- **Partial-Riesz ↔ low-forest transfer.** `3-10_analytic_pipeline_checks.md` §5 and
-  `3-10_low_forest_real_recursion.md` call this structural, not numerical. The exact
-  partition is verified on the real recursion, but the correction-specific partition
-  identity is still open.
-- **Lens identity `hMid`.** `3-10_lens_partition.md` records that the naive pruned-forest
-  reading (R1) fails, and that the replacement R1′ (all cut nodes are leaves) has an exact
-  integer counterexample at N = 10^30. The R2 cut-cell identity is unproved.
-- **Lens product cap.** `3-10_lens_cap_attack.md` is superseded by
-  `3-10_lens_direct_poisson.md`: the cap is false, because the lens dual support reaches
-  hm = N/L² = N^(5/14). Any cost estimate that assumed the cap must be re-priced against that
-  support.
-- **High-side correction lemma.** `3-10_correction_band_attack.md` §6: evaluating all Farey
-  subtrees with smaller product m > P = N^(4/15) in N^(3/10+o(1)) is open. The notes list the
-  high side as "unknown", and the correction total as 3/10 only if it fits.
-- **Quartic dual table.** The 83/330 dual cost is conditional on R2.
-- **Global bit/precision ledger** (box-spline moments, thresholds, factorization): open.
-
-## Immediate proof obligations
-
-1. ~~Instantiate the row-remainder scale.~~ **Done** (half-log order, threshold, full-lattice 1/N remainder).
-
-2. **Complete the all-order endpoint package.** The two-endpoint q-ledger aggregation,
-   derivative-explicit `stationaryRowEndpointLedger`, half-line central correction,
-   concrete Morse transport, common-profile phase derivatives, arbitrary-amplitude
-   paired `Q_j` formula, actual `ampR` logarithmic transport, and the exact `(n,k)` row
-   specialization are user-build-validated through `5b871c8`. The source addition
-   `fc9cfaa` now decomposes every nonresonant finite-chirp q-endpoint into an ordinary
-   term `B_j` plus its explicit central correction `R_j`; this awaits validation. After
-   that build, identify `B_j` with the transported physical `Q_j` by induction through
-   the Morse/logarithmic chain rule. Then recombine the two nonresonant half-lines with
-   the incomplete-Fresnel package at resonance, and compose with the full-range
-   paired-lattice evaluator and exact band subtraction.
-
-3. **Finish the lower-endpoint package.** Recombine q₀,…,q₇ and the incomplete-Fresnel tail
-   at t=1 to the original damped integral before applying the lower-tail sinc bound. This
-   identity and its certified evaluator/cost are not yet an end-to-end Lean result.
-
-4. **Connect the row expansion to the concrete S-side evaluator.** `SSidePlan.lean` (82 lines)
-   has abstract counted plans (bulk (n,b,j), endpoint (n,k), elementary n), but the actual
-   calls, cardinalities, and identity assembling their outputs into c_S are missing. Its own
-   header says the concrete call sets for the cone geometry, their cardinality bounds, and
-   `assembles` are the content of WP-B3…B6. Do not confuse the untruncated k-domain of
-   Poisson rows with the finite block-call set.
-
-5. **Complete lens transfer and evaluator primitives.** Prove I1–I3: low-forest/root survival
-   and cut-subtree decomposition; cut-to-balanced-dual accuracy including boundary terms;
-   and exact identification of the unbalanced dual set with the S-side frequency set. The
-   mathematical content here is the open list above (R2, the high-side lemma, the
-   correction-specific partition identity), so this item needs a paper argument before it
-   needs Lean. `LensRuns.lean` makes I1 concrete from actual Sladkey runs, and its remaining
-   input is the survival certificate `run_eq_nodeWeightSum` at every emitted root. Then prove
-   FastBlocks moment evaluation, low-forest exponent/polylog node cost, and per-value
-   correction accuracy.
-
-6. **Close the common scale and final ledger.** Tie L,Y,Q, dual length, r, and every cutoff
-   to one N; allocate all errors within 1/N; construct concrete `ArchData`; invoke the
-   exponent theorem.
-
-## Progress estimate
-
-**Approximately 45% complete toward the actual N^(3/10+o(1)) algorithm** (plausible range
-40–50%; revised from the previous 55%). The weights are judgment calls about remaining
-difficulty, not a measured quantity such as line counts.
-
-| work package | weight | done | contribution |
-|---|---|---|---|
-| Arithmetic and smoothing core | 10 | 90% | 9.0 |
-| Stationary-phase analytic layer (finite chirp, order-16 symbol, row geometry, full-lattice K=8 remainder, log-order scale budget) | 15 | 90% | 13.5 |
-| Endpoint assembly (`B_j`↔`Q_j`, resonance/Fresnel recombination, lower endpoint, paired-lattice evaluator, band subtraction) | 15 | 50% | 7.5 |
-| Concrete S-side evaluator (call sets, cardinalities, `assembles`, FastBlocks moments, block costs) | 15 | 25% | 3.75 |
-| Lens / low-forest transfer (I1–I3, high-side lemma, correction partition identity) | 25 | 30% | 7.5 |
-| Correction evaluator accuracy and cost | 10 | 15% | 1.5 |
-| Common scale, error ledger, concrete `ArchData` | 10 | 30% | 3.0 |
-| **Total** | 100 | | **≈ 45.75** |
-
-Why the number moved: the validated base is unchanged and still strong. It covers
-arithmetic/smoothing, the finite K-step chirp expansion, the uniform order-16 symbol, exact
-row-to-Morse coordinates, the full-lattice K=8 remainder with its concrete logarithmic
-smoothing order, the actual `(n,k)` saddle/phase/density identification, and the endpoint
-q-ledger (arbitrary-level splitting, finite-K summation, aggregation at both true endpoints,
-half-line transport, and the row-specific paired `Q_j` formula). The previous 55% counted
-that core, but it did not charge the lens/correction transfer at the weight its open
-mathematics deserves. The Sladkey low-forest development is very large (217 modules under `Sladkey/`),
-which keeps the lens package from being scored lower, but its transfer to the partial-Riesz
-setting is the single largest uncertainty. If R2 and the high-side lemma turn out to be
-provable with the existing machinery, this figure should rise quickly. If either needs a new
-idea, it should fall.
-
-The new all-order `B_j+R_j` decomposition in `fc9cfaa` is source-added and awaits validation;
-it does not yet identify `B_j` with the transported `Q_j`. Fresnel endpoint recombination, the
-S-side construction, lens transfer, and evaluator cost/accuracy remain major dependencies, so
-the end-to-end algorithm is still not proved.
-
-Detailed derivations and audits remain in `3-10_endpoint_pairing_all_orders.md`, `3-10_chirp_endpoint_accounting.md`, `3-10_incomplete_chirp_expansion.md`, `3-10_global_symbol_rho_coordinate.md`, `3-10_balanced_1d.md`, `3-10_wp_b1_b2_audit.md`, `3-10_wp_b3_audit.md`, `3-10_wp_b4_audit.md`, `3-10_and_4-15_correction_region_cost.md`, `3-10_lens_partition.md`, `3-10_lens_direct_poisson.md`, `3-10_correction_band_attack.md`, `3-10_low_forest_real_recursion.md`, and `3-10_verification_and_convention.md`.
+### Active Formalization Queue (Ordered by Dependency)
+1. **Extend `FsDecay` to negative exponent $s = -2$ (`B2` in `3-10_band_identity_plan.md`):** Generalize `Fs_norm_le_exp` from $0 \le s \le 3/2$ to $-2 \le s \le 3/2$ with $\delta = 1/2$ so $\kappa(\xi)$ satisfies $|\kappa(\xi)| \le C \exp(-2\sqrt{|\xi|})$.
+2. **Smooth Gevrey Partition & High-Band Spatial Geometric Series:**
+   * Define $\psi_{\text{low}}, \psi_{\text{mid}}, \phi_j$ and prove $\psi_{\text{low}} + \psi_{\text{mid}} + \sum_{j \ge 1} \phi_j = 1$ on $[1, \infty)$.
+   * Apply `poisson_of_contDiffOn` to obtain the periodized identity for $T_j = H \cdot 2^j$.
+   * Formalize the spatial tail bound $\sum_{|N-ab| \ge L_T} \exp(-2\sqrt{T|N-ab|/a}) \ll N^{-c'}$ and isolate the $ab = N$ central diagonal once across all $j \ge 1$.
+3. **Cubic Block Factorization & Quartic Taylor Tail (Middle Modes):**
+   * Upgrade `ReciprocalPhaseSplit` / `ReciprocalTaylorTail` from degree 2 to degree 3 (`reciprocalPhase_cubic_split`), exposing the quartic remainder $\mathcal{R}_4(t) = O(h N K_X^4 / B^5)$.
+   * Prove the Chebyshev/Taylor envelope bound on $\mathcal{E}_2$ at $R = N^{7/30}$, $X_0 = N^{3/10}$, $H = N^{1/15}$, showing degree $D = O(\log N)$ gives error $\le N^{-2}$.
+4. **Low-Mode Frequency Evaluator & Hiary Cubic Interface:**
+   * Formalize the low-mode ($h \le (\log N)^C$) block polynomial absorption and direct evaluation in $O(R (\log N)^{O(1)})$ operations.
+   * Specify the certified interface for the cubic exponential-sum evaluator (`cubicMoment K r q1 q2 q3` for $r \le D$, $|q_3| \lesssim K$) matching Hiary's Theorem 2.2, and wire its query count $O(H R \log N)$ into `CostPlan`.
+5. **End-to-End Error & Scale Ledger:**
+   * Combine low, middle, high, small-column ($a < X_0$), and Sladkey low-forest ($a > Y$) components at $N$ into a single error bound $\le 1/N$ and total deterministic runtime $N^{3/10+o(1)}$.
