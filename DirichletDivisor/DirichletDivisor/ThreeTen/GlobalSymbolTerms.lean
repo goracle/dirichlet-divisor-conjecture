@@ -20,10 +20,10 @@ namespace ThreeTen
 /-- Small-rho: a single term of the order-16 chain sum is O(R^16 rho^16). -/
 theorem rho_symbol_term_small
     (Cc Cg : ℝ) (hCc : 0 ≤ Cc) (hCg : 0 ≤ Cg)
-    (R j : ℕ) (ρ : ℝ) (hR : 1 ≤ R) (hj : j ≤ 16)
+    (R j : ℕ) (α ρ : ℝ) (hR : 1 ≤ R) (hj : j ≤ 16)
     (hρ : ρ ∈ Set.Icc (0 : ℝ) 1) (hρpos : 0 < ρ)
     (hc : |rhoDerivCoeff 16 j ρ| ≤ Cc * ρ ^ (16 + j))
-    (hg : |iteratedDeriv j (symG 0 R) ρ| ≤
+    (hg : |iteratedDeriv j (symG α R) ρ| ≤
       Cg * (R : ℝ) ^ j * ((1 + ρ) ^ 4 * (ρ⁻¹) ^ j)) :
     |rhoDerivCoeff 16 j ρ| * |iteratedDeriv j (symG 0 R) ρ| ≤
       16 * Cc * Cg * (R : ℝ) ^ 16 * ρ ^ 16 := by
@@ -88,8 +88,9 @@ theorem rho_symbol_term_large_off
       (ρ ^ (16 - j + 2))⁻¹ * ρ ^ 4 * (ρ⁻¹) ^ j = (ρ⁻¹) ^ 14 := by
     rw [inv_pow]
     calc
-      ρ ^ 4 * ((ρ⁻¹) ^ (16 - j + 2) * (ρ⁻¹) ^ j) =
-          ρ ^ 4 * (ρ⁻¹) ^ (16 - j + 2 + j) := by rw [← pow_add]
+      (ρ⁻¹) ^ (16 - j + 2) * ρ ^ 4 * (ρ⁻¹) ^ j =
+          ρ ^ 4 * ((ρ⁻¹) ^ (16 - j + 2) * (ρ⁻¹) ^ j) := by ring
+      _ = ρ ^ 4 * (ρ⁻¹) ^ (16 - j + 2 + j) := by rw [← pow_add]
       _ = ρ ^ 4 * (ρ⁻¹) ^ 18 := by congr 1; omega
       _ = (ρ⁻¹) ^ 14 := by
         field_simp [hρpos.ne']
@@ -110,9 +111,10 @@ theorem rho_symbol_term_large_off
             (mul_le_mul_of_nonneg_right hsum4
               (mul_nonneg (inv_nonneg.mpr (by positivity)) (pow_nonneg (by positivity) _)))
             (by positivity)
+    _ = Cc * Cg * (R : ℝ) ^ j *
+          (16 * ((ρ ^ (16 - j + 2))⁻¹ * ρ ^ 4 * (ρ⁻¹) ^ j)) := by ring
     _ = Cc * Cg * (R : ℝ) ^ j * (16 * (ρ⁻¹) ^ 14) := by
           rw [hcombine]
-          ring
     _ ≤ Cc * Cg * (R : ℝ) ^ j * (16 * (ρ⁻¹) ^ 12) :=
           mul_le_mul_of_nonneg_left
             (mul_le_mul_of_nonneg_left hinvpow (by norm_num))
