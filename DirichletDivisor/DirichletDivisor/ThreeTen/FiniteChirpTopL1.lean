@@ -81,7 +81,7 @@ theorem integral_norm_chainF_top_le {G : ℕ → ℝ → ℂ} (hG : IsTower G) :
               mul_le_mul_of_nonneg_left (ih (2 + k) hi') (by positivity)
         _ = hadNorm (n + 1) k *
               ∫ v : ℝ, ‖G (k + 2 * (n + 1)) v‖ := by
-              rw [show k + 2 * (n + 1) = 2 + k + 2 * n by omega]
+              rw [peel_index_shift n k]
               simp [hadNorm]
               ring
 
