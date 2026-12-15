@@ -1,13 +1,9 @@
-module
-
-public import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
-public import DirichletDivisor.ThreeTen.RowSplit
-public import DirichletDivisor.ThreeTen.WindowNormalForm
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
+import DirichletDivisor.ThreeTen.RowSplit
+import DirichletDivisor.ThreeTen.WindowNormalForm
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 set_option linter.style.whitespace false
-
-@[expose] public section
 
 /-!
 # The actual stationary-row amplitude is the global symbol
