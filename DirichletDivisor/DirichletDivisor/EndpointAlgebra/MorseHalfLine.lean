@@ -247,7 +247,7 @@ theorem smoothDeriv_morseLogPhasePlus (x0 σ lam : ℝ)
           smoothDeriv (expCoordinate σ * expCoordinate σ) := by rw [pow_two]
       _ = smoothDeriv (expCoordinate σ) * expCoordinate σ +
             expCoordinate σ * smoothDeriv (expCoordinate σ) :=
-          smoothDeriv.leibniz
+          smoothDeriv.leibniz _ _
       _ = 2 * expCoordinate σ ^ 2 := by
           rw [smoothDeriv_expCoordinate]
           ring
@@ -662,8 +662,9 @@ theorem morseLogPhasePlusLogInv_eq_quadratic (x0 σ lam : ℝ)
     mul_ne_zero hσ (Real.exp_ne_zero t)
   have hvcomplex : ((σ * Real.exp t : ℝ) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr hvreal
+  have hlamne : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hlam.ne'
   have hlamcomplex : (2 * (lam : ℂ)) ≠ 0 :=
-    mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr hlam.ne')
+    mul_ne_zero (by norm_num) hlamne
   have hpoint := congrArg (fun f : smoothRing => (f : ℝ → ℂ) t) hproduct
   change ((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) : ℝ → ℂ) t *
       (-2 * (lam : ℂ) * ((σ * Real.exp t : ℝ) : ℂ) ^ 2) = 1 at hpoint
@@ -673,7 +674,7 @@ theorem morseLogPhasePlusLogInv_eq_quadratic (x0 σ lam : ℝ)
       (-(2 * (lam : ℂ))⁻¹ *
         (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ 2) *
         (-2 * (lam : ℂ) * ((σ * Real.exp t : ℝ) : ℂ) ^ 2) = 1 := by
-    field_simp [hvcomplex, hlamcomplex]
+    field_simp [hvcomplex, hlamne, hlamcomplex]
     <;> ring
   calc
     ((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) :
@@ -709,13 +710,11 @@ theorem morseLogPhasePlusVInv_eq_expCoordinateInv (x0 σ lam : ℝ)
   calc
     constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ ^ 2 *
         expCoordinate σ =
-      constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ := by
-        congr 1
-        calc
-          expCoordinateInv σ hσ ^ 2 * expCoordinate σ =
-              expCoordinateInv σ hσ *
-                (expCoordinateInv σ hσ * expCoordinate σ) := by ring
-          _ = expCoordinateInv σ hσ := by rw [hmul]; simp
+      constFn (-(2 * (lam : ℂ))⁻¹) *
+        (expCoordinateInv σ hσ *
+          (expCoordinateInv σ hσ * expCoordinate σ)) := by ring
+    _ = constFn (-(2 * (lam : ℂ))⁻¹) * expCoordinateInv σ hσ := by
+        rw [hmul, mul_one]
 
 /-- Actual Poisson-row all-order pairing in logarithmic Morse coordinates.
 The amplitude is ampR multiplied by the exact logarithmic Jacobian; the phase

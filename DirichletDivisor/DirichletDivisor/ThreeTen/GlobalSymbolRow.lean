@@ -399,8 +399,8 @@ theorem stationaryRow_morseLog_Qplus_eq_v_Q
     (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn
   let u := stationaryRowMorsePhasePlusVInv N n k σ hN hn hk hσ
   have hmul : expCoordinate σ * expCoordinateInv σ hσ = 1 := by
-    have h := invFn_mul (expCoordinate σ) (expCoordinate_ne_zero hσ)
-    simpa [mul_comm] using h
+    rw [mul_comm]
+    exact invFn_mul (expCoordinate σ) (expCoordinate_ne_zero hσ)
   have hA : expCoordinate σ * A =
       morseLogAmpRDensity h (stationaryRowMorseX0 N n k) σ R n
         hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ hn := by
