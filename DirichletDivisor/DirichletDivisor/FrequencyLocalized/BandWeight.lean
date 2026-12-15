@@ -443,7 +443,6 @@ theorem highBandKernel_affine_jacobian (t u : ℝ)
     (1 / (3 * (1 + t))) *
       (3 / ((u + 5) / (3 * (1 + t)))) = 3 / (u + 5) := by
   field_simp
-  ring
 
 /-- The transformed rational weight is exactly the s=-1 Mellin factor. -/
 theorem highBandKernel_affine_weight (u : ℝ) (hu : -1 ≤ u) :
