@@ -452,6 +452,67 @@ theorem highBandKernel_affine_weight (u : ℝ) (hu : -1 ≤ u) :
   field_simp
   ring
 
+/-- Pointwise complex-integrand transformation for the fixed-t affine substitution.
+The factor c is the Jacobian; after multiplying it into 3/v, the rational
+weight becomes 3/(u+5), and the oscillatory phase splits into its two factors. -/
+theorem highBandKernel_affine_integrand (t u ξ : ℝ)
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hu : -1 ≤ u) :
+    let c : ℝ := 1 / (3 * (1 + t))
+    let v : ℝ := c * u + 5 * c
+    (c : ℂ) *
+        (((3 / v * eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) *
+          Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)) =
+      ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+        Complex.exp (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) *
+          Complex.I) *
+        Complex.exp (((2 * Real.pi * (ξ / (3 * (1 + t)) * u) : ℝ) : ℂ) *
+          Complex.I) := by
+  dsimp
+  let c : ℝ := 1 / (3 * (1 + t))
+  let v : ℝ := c * u + 5 * c
+  have hden : 1 + t ≠ 0 := by linarith
+  have hu5 : u + 5 ≠ 0 := by linarith
+  have hcv : c = 1 / (3 * (1 + t)) := rfl
+  have hv : v = (u + 5) / (3 * (1 + t)) := by
+    rw [show v = c * u + 5 * c by rfl, hcv]
+    ring
+  have harg : 3 * v * (1 + t) - 5 = u := by
+    rw [hv]
+    exact highBandKernel_affine_eta_argument t u hden
+  have hjac : c * (3 / v) = 3 / (u + 5) := by
+    rw [hcv, hv]
+    exact highBandKernel_affine_jacobian t u hden hu5
+  have hphase := highBandKernel_affine_phase t u ξ hden
+  have hcoef :
+      c * (3 / v) * eta (3 * v * (1 + t) - 5) =
+        3 / (u + 5) * eta u := by
+    rw [harg, hjac]
+  have hphaseC :
+      ((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I =
+        ((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) * Complex.I +
+        ((2 * Real.pi * (ξ / (3 * (1 + t)) * u) : ℝ) : ℂ) * Complex.I := by
+    rw [← hphase]
+    push_cast
+    congr 1
+  calc
+    (c : ℂ) *
+        (((3 / v * eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) *
+          Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)) =
+        ((c * (3 / v) * eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) *
+          Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I) := by
+            push_cast
+            ring
+    _ = ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+          Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I) := by
+            rw [hcoef]
+    _ = ((3 / (u + 5) * eta u : ℝ) : ℂ) *
+          (Complex.exp (((2 * Real.pi * (5 * ξ / (3 * (1 + t))) : ℝ) : ℂ) *
+            Complex.I) *
+            Complex.exp (((2 * Real.pi * (ξ / (3 * (1 + t)) * u) : ℝ) : ℂ) *
+              Complex.I)) := by
+            rw [hphaseC, Complex.exp_add]
+    _ = _ := by ring
+
 /-- Scaling for the active high-band weight:
 bandCos (Φ(·/T) ·⁻²) m M y = T⁻¹ κ(Ty). -/
 theorem bandCos_highBandWeight (T : ℝ) (hT : 0 < T) (m M : ℕ)
