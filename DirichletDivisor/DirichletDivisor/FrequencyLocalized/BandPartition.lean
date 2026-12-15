@@ -150,9 +150,10 @@ theorem highThetaCut_eq_zero (v : ℝ) (hv : 1 ≤ v) : highThetaCut v = 0 := by
   apply thetaCut_eq_zero
   linarith
 
-/-- Active dyadic Gevrey band: Θ(v/2) - Θ(v), supported on [2/3, 2]. -/
-noncomputable def highThetaBand (v : ℝ) : ℝ :=
-  highThetaCut (v / 2) - highThetaCut v
+/-- Active dyadic Gevrey band: Θ(v/2) - Θ(v), supported on [2/3, 2].
+The composition form makes the chain-rule structure explicit. -/
+noncomputable def highThetaBand : ℝ → ℝ :=
+  (highThetaCut ∘ (fun x : ℝ => x / 2)) - highThetaCut
 
 theorem highThetaBand_nonneg (v : ℝ) (hv : 0 ≤ v) : 0 ≤ highThetaBand v := by
   unfold highThetaBand highThetaCut
