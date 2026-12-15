@@ -432,6 +432,11 @@ theorem stationaryRow_morseLog_Qplus_eq_v_Q
       _ = _ := by rw [hmul]; simp
   rw [← hA, ← hu]
   exact expCoordinate_Q_pullback σ hσ A morseLogEndpointScale u j
+/-- The ordinary divided-difference derivative operator in Morse
+coordinates. It is only used away from v = 0. -/
+noncomputable def stationaryRowOrdinaryL (f : ℝ → ℂ) (v : ℝ) : ℂ :=
+  deriv (f / fun x : ℝ => (x : ℂ)) v
+
 /-! ### Identify the ordinary finite-chirp endpoint with the transported Q-sequence -/
 
 /-- Differentiation in the v = σ exp(t) coordinate, evaluated on a smooth
@@ -445,7 +450,7 @@ private theorem expCoordinateDeriv_apply_comp
   have hcoord : HasDerivAt (fun y : ℝ => σ * Real.exp y)
       (σ * Real.exp t) t :=
     (Real.hasDerivAt_exp t).const_mul σ
-  have hcomp := hf.comp t hcoord
+  have hcomp := hcoord.comp t hf
   have hcomp' : HasDerivAt (fun y : ℝ => f (σ * Real.exp y))
       (f' * (σ * Real.exp t)) t := by
     convert hcomp using 1 <;> ring
@@ -542,11 +547,12 @@ theorem stationaryRowOrdinaryLogTower_apply
         apply Complex.ofReal_ne_zero.mpr
         dsimp [v]
         exact mul_ne_zero hσ (Real.exp_ne_zero t)
-      let f : ℝ → ℂ := fun y => chainF G j 0 y / (y : ℂ)
+      let f : ℝ → ℂ :=
+        (fun y : ℝ => chainF G j 0 y) / (fun y : ℝ => (y : ℂ))
       have hquot : HasDerivAt f
           (((chainF G j 1 v) * (v : ℂ) -
             chainF G j 0 v * 1) / (v : ℂ) ^ 2) v := by
-        simpa [f] using hnum.div hden hvcomplex
+        exact hnum.div hden hvcomplex
       have hquot' : HasDerivAt f
           (stationaryRowOrdinaryL (chainF G j 0) v) v := by
         change HasDerivAt f (deriv f v) v
@@ -616,6 +622,12 @@ theorem stationaryRowOrdinaryLogTower_apply
               rw [hinv]
               ring
           _ = _ := by rw [← hchain]
+      have hlast :
+          ((C (j + 1) : smoothRing) : ℝ → ℂ) t =
+            stationaryRowCentralCorrectionValue h x0 R n (j + 1) v := by
+        simpa [C, v] using
+          (stationaryRowCentralCorrectionValue_eq_log_apply
+            σ hσ h x0 R n (j + 1) t)
       calc
         ((stationaryRowOrdinaryLogTower σ hσ A (j + 1) :
             smoothRing) : ℝ → ℂ) t =
@@ -624,10 +636,7 @@ theorem stationaryRowOrdinaryLogTower_apply
               ((C (j + 1) : smoothRing) : ℝ → ℂ) t := hlevel
         _ = chainF G (j + 1) 0 v -
               stationaryRowCentralCorrectionValue h x0 R n (j + 1) v := by
-              simpa [C] using congrArg
-                (fun z : ℂ => chainF G (j + 1) 0 v - z)
-                (stationaryRowCentralCorrectionValue_eq_log_apply
-                  σ hσ h x0 R n (j + 1) t)
+              rw [hlast]
 
 /-- In v-coordinates, the physical stationary-phase reciprocal contributes
 exactly -stepFactor(λ)/v to the initial Lemma-A coefficient. -/
@@ -639,13 +648,16 @@ theorem morseLogEndpointScale_mul_phasePlusVInv
   rw [morseLogPhasePlusVInv_eq_expCoordinateInv x0 σ lam hx0 hσ hlam]
   apply Subtype.ext
   funext t
-  simp only [morseLogEndpointScale, constFn_coe, stepFactor,
-    expCoordinateInv, invFn_coe, expCoordinate]
+  change (2 * Real.pi * Complex.I)⁻¹ *
+      (-(2 * (lam : ℂ))⁻¹) *
+        (((σ * Real.exp t : ℝ) : ℂ)⁻¹) =
+    -((4 * Real.pi * Complex.I * (lam : ℂ))⁻¹ *
+        (((σ * Real.exp t : ℝ) : ℂ)⁻¹))
   have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-  have hλ : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hlam.ne'
+  have hlamC : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hlam.ne'
   have hv : ((σ * Real.exp t : ℝ) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (mul_ne_zero hσ (Real.exp_ne_zero t))
-  field_simp [hπ, hλ, Complex.I_ne_zero, hv]
+  field_simp [hπ, hlamC, Complex.I_ne_zero, hv]
   <;> ring
 
 /-- The all-order Lemma-A sequence in the Morse v-coordinate is the
@@ -668,8 +680,12 @@ theorem stationaryRow_Q_v_eq_ordinaryLogTower
   have hscaleA :
       A * morseLogEndpointScale *
           morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam =
-        A * (-(S * U)) := by
-    rw [← mul_assoc, hscale]
+        A * -(S * U) := by
+    calc
+      _ = A * (morseLogEndpointScale *
+          morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam) := by ring
+      _ = A * -(S * U) := by
+        simpa [S, U] using congrArg (fun z : smoothRing => A * z) hscale
   have hDpow (m : ℕ) : D (S ^ m) = 0 := by
     have hpow : S ^ m = constFn (stepFactor lam ^ m) := by
       apply Subtype.ext
@@ -695,11 +711,19 @@ theorem stationaryRow_Q_v_eq_ordinaryLogTower
           _ = -(S ^ (j + 1) * D (H * U)) := by rw [hDpow]; ring
           _ = _ := by rfl
       rw [Q_succ, ih, hDmodel]
-      rw [← mul_assoc, hscale]
-      have hp : S ^ (j + 2) = S ^ (j + 1) * S := by
-        rw [show j + 2 = (j + 1) + 1 by omega, pow_succ]
-      rw [hp]
-      ring
+      calc
+        _ = (S ^ (j + 1) *
+            stationaryRowOrdinaryLogTower σ hσ A (j + 1)) *
+              (morseLogEndpointScale *
+                morseLogPhasePlusVInv x0 σ lam hx0 hσ hlam) := by ring
+        _ = (S ^ (j + 1) *
+            stationaryRowOrdinaryLogTower σ hσ A (j + 1)) *
+              (-(S * U)) := by rw [hscale]
+        _ = -(S ^ (j + 2) *
+            (stationaryRowOrdinaryLogTower σ hσ A (j + 1) * U)) := by
+              rw [show S ^ (j + 2) = S ^ (j + 1) * S by
+                rw [show j + 2 = (j + 1) + 1 by omega, pow_succ]]
+              ring
 
 /-- The ordinary finite-chirp endpoint B_j is exactly the transported
 single-phase Lemma-A coefficient on either nonresonant half-line. -/
@@ -716,10 +740,19 @@ theorem stationaryRowEndpointMainTerm_eq_v_Q
   rw [stationaryRow_Q_v_eq_ordinaryLogTower
     x0 σ lam hx0 hσ hlam
     (stationaryRowMorseAmplitudeOnLog h x0 σ R n hh hx0 hσ hn) j]
-  rw [stationaryRowOrdinaryLogTower_apply
-    h x0 σ R n hh hx0 hσ hn j t]
-  simp [stationaryRowEndpointMainTerm, expCoordinateInv, invFn_coe,
-    expCoordinate, constFn_coe, div_eq_mul_inv]
+  have hOrd := stationaryRowOrdinaryLogTower_apply
+    h x0 σ R n hh hx0 hσ hn j t
+  change -(stepFactor lam ^ (j + 1) *
+      (chainF (stationaryRowTower h x0 R n) j 0 (σ * Real.exp t) -
+        stationaryRowCentralCorrectionValue h x0 R n j (σ * Real.exp t))) /
+      ((σ * Real.exp t : ℝ) : ℂ) =
+    -((stepFactor lam) ^ (j + 1) *
+      (((stationaryRowOrdinaryLogTower σ hσ
+        (stationaryRowMorseAmplitudeOnLog h x0 σ R n hh hx0 hσ hn) j :
+        smoothRing) : ℝ → ℂ) t) *
+      (((expCoordinateInv σ hσ : smoothRing) : ℝ → ℂ) t))
+  rw [hOrd]
+  simp [expCoordinateInv, invFn_coe, expCoordinate]
   <;> ring
 
 /-- Specialization of B_j = Q_j to the actual Poisson row. The first
@@ -745,7 +778,7 @@ theorem stationaryRowEndpointMainTerm_eq_physical_Qplus
     h N σ R n k j hh hN hσ hn hk]
   exact (stationaryRowEndpointMainTerm_eq_v_Q
     h (stationaryRowMorseX0 N n k) σ
-    (stationaryRowMorseLambda N n k) R n t
+    (stationaryRowMorseLambda N n k) R n j t
     hh (stationaryRowMorseX0_pos N n k hN hn hk) hσ
     (stationaryRowMorseLambda_pos N n k hN hn hk) hn).symm
 
@@ -900,11 +933,6 @@ theorem finite_chirp_first_endpoint_split
   rw [finite_chirp_qF_eq_divided_difference hG v hv]
   field_simp [hv']
   <;> ring
-
-/-- The ordinary divided-difference derivative operator in Morse
-coordinates. It is only used away from v = 0. -/
-noncomputable def stationaryRowOrdinaryL (f : ℝ → ℂ) (v : ℝ) : ℂ :=
-  deriv (f / fun x : ℝ => (x : ℂ)) v
 
 /-- Differentiate the first finite-chirp quotient away from the saddle.
 The extra term is the derivative of the subtracted central value G(0). -/
