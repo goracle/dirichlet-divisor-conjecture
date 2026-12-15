@@ -137,5 +137,24 @@ theorem stationary_row_weight_identity (N : ℝ) (n k : ℕ) (hN : 0 < N) :
   field_simp [hN.ne', ne_of_gt hn, ne_of_gt hk]
   <;> ring
 
+/-- The same weight identity with genuinely positive row indices.
+The call set uses zero-based coordinates, so the pair (n-1,k-1) represents
+the analytic row (n,k) with n,k ≥ 1. -/
+theorem stationary_row_weight_identity_pos
+    (N : ℝ) (n k : ℕ) (hN : 0 < N)
+    (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    ((n : ℝ) ^ 2)⁻¹ *
+        ((n : ℝ) * N / (k : ℝ)) *
+        (((n : ℝ) * N * (k : ℝ)) ^ 4)⁻¹
+      = (N ^ 3)⁻¹ * rowInvFive (n - 1) * rowInvFive (k - 1) := by
+  have hnc : ((n - 1 : ℕ) : ℝ) + 1 = (n : ℝ) := by
+    norm_cast
+    omega
+  have hkc : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by
+    norm_cast
+    omega
+  rw [← hnc, ← hkc]
+  exact stationary_row_weight_identity N (n - 1) (k - 1) hN
+
 end ThreeTen
 end DirichletDivisor
