@@ -161,12 +161,11 @@ theorem one_add_abs_le_two_mul_r_of_one_le (v : ℝ) (hρ : 1 ≤ r v) :
     have hvneg : v < 0 := lt_of_not_ge h
     have hprod : 0 < -v * r v := mul_pos (neg_pos.mpr hvneg) hρpos
     nlinarith
-  have hdiv : v = (r v ^ 2 - 1) / r v := by
-    apply (eq_div_iff hρpos.ne').2
-    nlinarith
   have hvle : v ≤ r v := by
-    rw [hdiv]
-    apply (div_le_iff₀ hρpos).2
+    by_contra h
+    have hlt : r v < v := lt_of_not_ge h
+    have hprod : 0 < (v - r v) * r v :=
+      mul_pos (sub_pos.mpr hlt) hρpos
     nlinarith
   rw [abs_of_nonneg hv]
   linarith
