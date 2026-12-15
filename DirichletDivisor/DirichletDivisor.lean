@@ -399,6 +399,7 @@ import DirichletDivisor.ThreeTen.GlobalSymbolRho
 import DirichletDivisor.ThreeTen.GlobalSymbolUniform
 import DirichletDivisor.ThreeTen.GlobalSymbolTerms
 import DirichletDivisor.ThreeTen.GlobalSymbolChainBound
+import DirichletDivisor.ThreeTen.GlobalSymbolVBound
 import DirichletDivisor.ThreeTen.RhoAsymptotics
 import DirichletDivisor.ThreeTen.CorrQuadrature
 import DirichletDivisor.ThreeTen.BoxSpline
