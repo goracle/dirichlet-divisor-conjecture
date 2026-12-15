@@ -664,9 +664,7 @@ theorem morseLogPhasePlusLogInv_eq_quadratic (x0 σ lam : ℝ)
       (-2 * (lam : ℂ) * ((σ * Real.exp t : ℝ) : ℂ) ^ 2) = 1 at hpoint
   change ((morseLogPhasePlusLogInv x0 σ lam hx0 hσ hlam : smoothRing) : ℝ → ℂ) t =
       -(2 * (lam : ℂ))⁻¹ * (((σ * Real.exp t : ℝ) : ℂ)⁻¹) ^ 2
-  simp only [morseLogPhasePlusLogInv, expCoordinateInv, invFn_coe,
-    morseLogPhasePlusInv, morseLogJacobianInv, expCoordinate,
-    morseLogJacobian, morseLogCoordinate, constFn_coe] at hpoint ⊢
+  simp only [expCoordinateInv, invFn_coe, expCoordinate] at hpoint ⊢
   field_simp [hvcomplex, hlamcomplex] at hpoint ⊢
   <;> ring
 /-- Actual Poisson-row all-order pairing in logarithmic Morse coordinates.
