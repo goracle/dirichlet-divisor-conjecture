@@ -450,7 +450,13 @@ theorem highBandKernelTransformIntegrand_integrable (ξ : ℝ) :
     hcont.integrableOn_compact hrect
   apply hint.mono_set
   rintro ⟨v, t⟩ ⟨hv, ht⟩
-  exact ⟨Set.uIoc_subset_uIcc hv, Set.uIoc_subset_uIcc ht⟩
+  have hv' : v ∈ Set.Icc (2 / 3 : ℝ) 2 := by
+    simpa only [Set.uIcc_of_le (by norm_num : (2 / 3 : ℝ) ≤ 2)] using
+      Set.uIoc_subset_uIcc hv
+  have ht' : t ∈ Set.Icc (0 : ℝ) 1 := by
+    simpa only [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] using
+      Set.uIoc_subset_uIcc ht
+  exact ⟨hv', ht'⟩
 
 /-- Fubini may swap the compact v- and t-integrals in the active kernel. -/
 theorem highBandKernelTransformIntegrand_swap (ξ : ℝ) :
