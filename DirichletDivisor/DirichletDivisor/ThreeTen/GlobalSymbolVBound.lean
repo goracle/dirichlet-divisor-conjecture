@@ -19,6 +19,8 @@ the exact Morse-coordinate comparisons. The resulting majorant is
 namespace DirichletDivisor
 namespace ThreeTen
 
+open MeasureTheory
+
 
 /-- Every iterated derivative of the composed symbol is differentiable. -/
 theorem differentiableAt_iteratedDeriv_symGV (α : ℝ) (R j : ℕ) (v : ℝ) :
