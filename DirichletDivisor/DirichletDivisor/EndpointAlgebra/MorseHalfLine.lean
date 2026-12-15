@@ -458,7 +458,13 @@ noncomputable def morseLogAmpR (h x0 σ : ℝ) (R n : ℕ)
               (2 * Real.pi * ((n : ℝ) / T t) * h)) :=
         (Real.contDiff_sin.comp harg).div harg
           (fun t => (hargpos t).ne')
-      exact Complex.ofRealCLM.contDiff.comp (hT.mul (hsinc.pow R)))⟩
+      have hprod : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
+          (fun t : ℝ =>
+            T t *
+              (Real.sin (2 * Real.pi * ((n : ℝ) / T t) * h) /
+                (2 * Real.pi * ((n : ℝ) / T t) * h)) ^ R) :=
+        (hT.mul (hsinc.pow R)).of_le le_top
+      exact Complex.ofRealCLM.contDiff.comp hprod)⟩
 
 @[simp] lemma morseLogAmpR_apply (h x0 σ : ℝ) (R n : ℕ)
     (hh : 0 < h) (hx0 : 0 < x0) (hn : 1 ≤ n) (t : ℝ) :
@@ -495,12 +501,12 @@ noncomputable def morseLogChainRule (x0 σ : ℝ)
       (morseLogJacobianInv x0 σ hx0 hσ * smoothDeriv a) *
         morseLogJacobian x0 σ
     calc
-      smoothDeriv a =
-          (morseLogJacobianInv x0 σ hx0 hσ *
-            morseLogJacobian x0 σ) * smoothDeriv a := by ring
-      _ = (1 : smoothRing) * smoothDeriv a := by
+      smoothDeriv a = (1 : smoothRing) * smoothDeriv a := by simp
+      _ = (morseLogJacobianInv x0 σ hx0 hσ *
+            morseLogJacobian x0 σ) * smoothDeriv a := by
         rw [morseLogJacobianInv_mul x0 σ hx0 hσ]
-      _ = _ := by simp
+      _ = (morseLogJacobianInv x0 σ hx0 hσ * smoothDeriv a) *
+            morseLogJacobian x0 σ := by ring
 
 /-- The amplitude density in the logarithmic parameter. This is exactly
 ampR(T) dT/dt, not just the amplitude composed with the chart. -/
