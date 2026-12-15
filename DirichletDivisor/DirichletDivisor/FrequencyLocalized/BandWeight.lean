@@ -108,41 +108,49 @@ theorem highThetaCut_hasDerivAt (v : ℝ) :
   rw [hval]
   exact hcomp'
 
-/-- The derivative of the active partition bump is a signed sum of two rescaled copies of eta.
-This is the key identity for transferring the Gevrey derivative bounds to the active cutoff. -/
-theorem highThetaBand_hasDerivAt (v : ℝ) :
-    HasDerivAt highThetaBand
-      (-3 * eta (3 * v - 5) + 6 * eta (6 * v - 5)) v := by
-  have hhalf : HasDerivAt (fun x : ℝ => x / 2) (1 / 2) v := by
-    simpa [div_eq_mul_inv, mul_comm] using
-      (hasDerivAt_id v).const_mul (1 / 2 : ℝ)
-  have hleft0 := (highThetaCut_hasDerivAt (v / 2)).comp v hhalf
-  have hleft0' : HasDerivAt (fun x : ℝ => highThetaCut (x / 2))
-      (-6 * eta (6 * (v / 2) - 5) * (1 / 2)) v := by
-    simpa only [Function.comp_apply] using hleft0
-  have harg : 6 * (v / 2) - 5 = 3 * v - 5 := by ring
-  have hcoeff : -6 * eta (6 * (v / 2) - 5) * (1 / 2) =
-      -3 * eta (3 * v - 5) := by
-    rw [harg]
-    ring
-  rw [hcoeff] at hleft0'
-  have hleft : HasDerivAt (fun x : ℝ => highThetaCut (x / 2))
-      (-3 * eta (3 * v - 5)) v := hleft0'
-  have hright := highThetaCut_hasDerivAt v
-  have hsub := hleft.sub hright
-  have hval : -3 * eta (3 * v - 5) - (-6 * eta (6 * v - 5)) =
-      -3 * eta (3 * v - 5) + 6 * eta (6 * v - 5) := by ring
-  rw [← hval]
-  change HasDerivAt (fun x : ℝ => highThetaCut (x / 2) - highThetaCut x)
-    (-3 * eta (3 * v - 5) - (-6 * eta (6 * v - 5))) v
-  exact hsub
-
 /-- Pointwise derivative formula for the active Gevrey band. -/
 theorem deriv_highThetaBand (v : ℝ) :
     deriv highThetaBand v =
-      -3 * eta (3 * v - 5) + 6 * eta (6 * v - 5) :=
-  (highThetaBand_hasDerivAt v).deriv
+      -3 * eta (3 * v - 5) + 6 * eta (6 * v - 5) := by
+  have hhalf : HasDerivAt (fun x : ℝ => x / 2) (1 / 2) v := by
+    simpa [div_eq_mul_inv, mul_comm] using
+      (hasDerivAt_id v).const_mul (1 / 2 : ℝ)
+  have hleftCont : ContDiff ℝ 2 (fun x : ℝ => highThetaCut (x / 2)) := by
+    simpa only [Function.comp_apply] using
+      (highThetaCut_contDiff.comp (by fun_prop))
+  have hleftDiff : DifferentiableAt ℝ (fun x : ℝ => highThetaCut (x / 2)) v :=
+    hleftCont.differentiableAt
+  have hrightDiff : DifferentiableAt ℝ highThetaCut v :=
+    highThetaCut_contDiff.differentiableAt
+  have hfun : (fun x : ℝ => highThetaCut (x / 2)) =
+      highThetaCut ∘ (fun x : ℝ => x / 2) := by
+    funext x
+    rfl
+  have hcomp : deriv (fun x : ℝ => highThetaCut (x / 2)) v =
+      deriv highThetaCut (v / 2) * (1 / 2) := by
+    calc
+      deriv (fun x : ℝ => highThetaCut (x / 2)) v =
+          deriv (highThetaCut ∘ (fun x : ℝ => x / 2)) v := by rw [hfun]
+      _ = deriv highThetaCut (v / 2) *
+          deriv (fun x : ℝ => x / 2) v := by
+            exact deriv_comp (highThetaCut_contDiff.differentiableAt) hhalf.differentiableAt
+      _ = deriv highThetaCut (v / 2) * (1 / 2) := by rw [hhalf.deriv]
+  have hcutLeft := (highThetaCut_hasDerivAt (v / 2)).deriv
+  have hcutRight := (highThetaCut_hasDerivAt v).deriv
+  change deriv (fun x : ℝ => highThetaCut (x / 2) - highThetaCut x) v = _
+  rw [deriv_sub hleftDiff hrightDiff]
+  rw [hcomp, hcutLeft, hcutRight]
+  have harg : 6 * (v / 2) - 5 = 3 * v - 5 := by ring
+  rw [harg]
+  ring
 
+/-- The derivative of the active partition bump is a signed sum of two rescaled copies of eta.
+This identity exposes the form needed to transfer Gevrey derivative bounds to the active cutoff. -/
+theorem highThetaBand_hasDerivAt (v : ℝ) :
+    HasDerivAt highThetaBand
+      (-3 * eta (3 * v - 5) + 6 * eta (6 * v - 5)) v := by
+  exact (highThetaBand_contDiff.differentiableAt).hasDerivAt.congr_deriv
+    (deriv_highThetaBand v)
 theorem bandWeight_zero_of_le (T : ℝ) (hT : 0 < T) (t : ℝ) (ht : t ≤ 2 * T / 3) :
     bandWeight T t = 0 := by
   unfold bandWeight
