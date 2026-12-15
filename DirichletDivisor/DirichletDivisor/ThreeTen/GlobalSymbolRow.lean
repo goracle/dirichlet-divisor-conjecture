@@ -109,8 +109,8 @@ theorem windowG_ampR_eq_symGV (h x0 : ℝ) (R n : ℕ) (v : ℝ)
   change ((ampR h R n (X x0 v) : ℝ) : ℂ) *
       ((X' x0 v : ℝ) : ℂ) =
     ((x0 ^ 2 : ℝ) : ℂ) * ((symGV (stationaryRowAlpha h x0 n) R v : ℝ) : ℂ)
-  rw [← Complex.ofReal_mul, ← Complex.ofReal_mul]
-  exact congrArg Complex.ofReal (ampR_morse_identity h x0 R n v hh hx0 hn)
+  simpa only [Complex.ofReal_mul] using
+    congrArg Complex.ofReal (ampR_morse_identity h x0 R n v hh hx0 hn)
 
 /-- The scaled global-symbol derivative tower for one stationary row. -/
 noncomputable def stationaryRowTower (h x0 : ℝ) (R n : ℕ) :
@@ -138,7 +138,8 @@ theorem stationaryRowTower_zero_eq_windowG (h x0 : ℝ) (R n : ℕ) (v : ℝ)
   change (x0 ^ 2 : ℂ) *
       symGVComplexTower (stationaryRowAlpha h x0 n) R 0 v = _
   rw [show symGVComplexTower (stationaryRowAlpha h x0 n) R 0 v =
-      (symGV (stationaryRowAlpha h x0 n) R v : ℂ) by rfl]
+      (symGV (stationaryRowAlpha h x0 n) R v : ℂ) by
+        simp [symGVComplexTower]]
   rw [← windowG_ampR_eq_symGV h x0 R n v hh hx0 hn]
 
 /-- K=8 finite-interval remainder for the actual transformed row amplitude.
