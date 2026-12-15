@@ -248,7 +248,7 @@ theorem nextF_zero_eq_stationaryRowOrdinaryL_add
         =ᶠ[𝓝 v] qF G := by
     filter_upwards [eventually_ne_nhds hv] with x hx
     change (G 0 x - G 0 0) / (x : ℂ) = qF G x
-    exact finite_chirp_qF_eq_divided_difference hG x hx
+    exact (finite_chirp_qF_eq_divided_difference hG x hx).symm
   have hq' :
       HasDerivAt
         ((G 0 - fun _ : ℝ => G 0 0) / fun x : ℝ => (x : ℂ))
