@@ -394,6 +394,7 @@ import DirichletDivisor.ThreeTen.RhoDerivLarge
 import DirichletDivisor.ThreeTen.SincTail
 import DirichletDivisor.ThreeTen.SincChain
 import DirichletDivisor.ThreeTen.PDeriv
+import DirichletDivisor.ThreeTen.PDerivSmall
 import DirichletDivisor.ThreeTen.GlobalSymbolRho
 import DirichletDivisor.ThreeTen.RhoAsymptotics
 import DirichletDivisor.ThreeTen.CorrQuadrature
