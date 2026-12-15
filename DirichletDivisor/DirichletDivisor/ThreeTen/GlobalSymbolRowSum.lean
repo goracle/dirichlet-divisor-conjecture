@@ -168,7 +168,7 @@ theorem tsum_rowKernel_eq (A N : ℝ) :
         = (A / N ^ 3) *
             (∑' p : ℕ × ℕ, rowInvFive p.1 * rowInvFive p.2) := by
               simp only [rowKernel]
-              rw [tsum_mul_left]
+              rw [summable_rowInvFive_pair.tsum_mul_left]
     _ = (A / N ^ 3) * rowZetaFive ^ 2 := by
           rw [tsum_rowInvFive_pair]
 
