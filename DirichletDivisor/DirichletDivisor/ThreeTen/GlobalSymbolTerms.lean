@@ -81,17 +81,25 @@ theorem rho_symbol_term_large_off
       _ = 16 * ρ ^ 4 := by ring
   have hRpow : (R : ℝ) ^ j ≤ (R : ℝ) ^ 16 :=
     pow_le_pow_right₀ (by exact_mod_cast hR) hj
-  have hinv : ρ⁻¹ ≤ 1 := (div_le_one hρpos).2 hρ
+  have hinv : ρ⁻¹ ≤ 1 := by
+    rw [← one_div]
+    exact (div_le_one hρpos).2 hρ
   have hinvpow : (ρ⁻¹) ^ 14 ≤ (ρ⁻¹) ^ 12 :=
-    pow_le_pow_of_le_one (by positivity) hinv (by omega)
+    pow_le_pow_of_le_one (by positivity) hinv (by norm_num : 12 ≤ 14)
+  have hexp : 16 - j + 2 + j = 18 := by
+    calc
+      16 - j + 2 + j = (16 - j + j) + 2 := by ac_rfl
+      _ = 16 + 2 := by rw [Nat.sub_add_cancel hj]
+      _ = 18 := by norm_num
   have hcombine :
       (ρ ^ (16 - j + 2))⁻¹ * ρ ^ 4 * (ρ⁻¹) ^ j = (ρ⁻¹) ^ 14 := by
-    rw [inv_pow]
     calc
-      (ρ⁻¹) ^ (16 - j + 2) * ρ ^ 4 * (ρ⁻¹) ^ j =
-          ρ ^ 4 * ((ρ⁻¹) ^ (16 - j + 2) * (ρ⁻¹) ^ j) := by ring
+      (ρ ^ (16 - j + 2))⁻¹ * ρ ^ 4 * (ρ⁻¹) ^ j =
+          ρ ^ 4 * ((ρ⁻¹) ^ (16 - j + 2) * (ρ⁻¹) ^ j) := by
+            rw [← inv_pow]
+            ring
       _ = ρ ^ 4 * (ρ⁻¹) ^ (16 - j + 2 + j) := by rw [← pow_add]
-      _ = ρ ^ 4 * (ρ⁻¹) ^ 18 := by congr 1; omega
+      _ = ρ ^ 4 * (ρ⁻¹) ^ 18 := by rw [hexp]
       _ = (ρ⁻¹) ^ 14 := by
         field_simp [hρpos.ne']
         <;> ring
@@ -148,10 +156,12 @@ theorem rho_symbol_term_large_diag
   calc
     |rhoDerivCoeff 16 16 ρ| * |iteratedDeriv 16 (symG α R) ρ|
         ≤ 1 * (Cg * (R : ℝ) ^ 16 * ((1 + ρ) ^ 4 * (ρ⁻¹) ^ 16)) := hprod
-    _ ≤ Cg * (R : ℝ) ^ 16 * (16 * ρ ^ 4 * (ρ⁻¹) ^ 16) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_right hsum4 (pow_nonneg (by positivity) _))
-          (by positivity)
+    _ = Cg * (R : ℝ) ^ 16 * ((1 + ρ) ^ 4 * (ρ⁻¹) ^ 16) := by ring
+    _ ≤ Cg * (R : ℝ) ^ 16 * (16 * ρ ^ 4 * (ρ⁻¹) ^ 16) := by
+        apply mul_le_mul_of_nonneg_left
+        · exact mul_le_mul_of_nonneg_right hsum4 (by positivity)
+        · positivity
+    _ = 16 * (Cg * (R : ℝ) ^ 16 * (ρ ^ 4 * (ρ⁻¹) ^ 16)) := by ring
     _ = 16 * Cg * (R : ℝ) ^ 16 * (ρ⁻¹) ^ 12 := by
         rw [hcombine]
         ring
