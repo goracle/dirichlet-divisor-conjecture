@@ -28,6 +28,8 @@ theorem differentiableAt_iteratedDeriv_symGV (α : ℝ) (R j : ℕ) (v : ℝ) :
   have hG : ∀ (k : ℕ) (ρ : ℝ), 0 < ρ →
       DifferentiableAt ℝ (iteratedDeriv k (symG α R)) ρ :=
     fun k ρ hρ => differentiableAt_iteratedDeriv_symG α R k ρ hρ
+  change DifferentiableAt ℝ
+    (iteratedDeriv j (fun x => symG α R (r x))) v
   rw [iteratedDeriv_comp_r (symG α R) hG j]
   have hr : HasDerivAt r (rhoA (r v)) v := hasDerivAt_r_rational v
   have hterm : ∀ i ∈ Finset.range (j + 1),
@@ -53,15 +55,17 @@ theorem differentiableAt_iteratedDeriv_symGV (α : ℝ) (R j : ℕ) (v : ℝ) :
 /-- The complex derivative tower associated to the real composed symbol. -/
 noncomputable def symGVComplexTower (α : ℝ) (R : ℕ) :
     ℕ → ℝ → ℂ :=
-  fun k v => (iteratedDeriv k (symGV α R) v : ℂ)
+  let f : ℝ → ℝ := symGV α R
+  fun k v => ((iteratedDeriv k f v : ℝ) : ℂ)
 
 /-- The complexified iterated derivatives form a derivative tower. -/
 theorem isTower_symGVComplex (α : ℝ) (R : ℕ) :
     IsTower (symGVComplexTower α R) := by
   intro k v
+  let f : ℝ → ℝ := symGV α R
   change HasDerivAt
-    (fun x => (iteratedDeriv k (symGV α R) x : ℂ))
-    (iteratedDeriv (k + 1) (symGV α R) v : ℂ) v
+    (fun x : ℝ => ((iteratedDeriv k f x : ℝ) : ℂ))
+    ((iteratedDeriv (k + 1) f v : ℝ) : ℂ) v
   rw [iteratedDeriv_succ]
   exact (differentiableAt_iteratedDeriv_symGV α R k v).hasDerivAt.ofReal_comp
 
@@ -76,19 +80,20 @@ theorem exists_symGV_order16_envelope :
   obtain ⟨Cs, hCs, hsmall⟩ := exists_comp_r_order16_small
   obtain ⟨Cl, hCl, hlarge⟩ := exists_comp_r_order16_large
   refine ⟨max (Cs * 2 ^ 16) (Cl * 2 ^ 12), ?_, ?_⟩
-  · exact max_nonneg (mul_nonneg hCs (by positivity))
-      (mul_nonneg hCl (by positivity))
+  · exact le_trans (mul_nonneg hCs (by positivity)) (le_max_left _ _)
   · intro R α v hR hα
     set E : ℝ := ((1 + |v|)⁻¹) ^ 12
     have hden : 0 < 1 + |v| := by positivity
-    have hden1 : 1 ≤ 1 + |v| := by positivity
-    have hinv : (1 + |v|)⁻¹ ≤ 1 := (div_le_one hden).2 hden1
+    have hden1 : 1 ≤ 1 + |v| := by linarith [abs_nonneg v]
+    have hinv : (1 + |v|)⁻¹ ≤ 1 := by
+      rw [← one_div]
+      exact (div_le_one hden).2 hden1
     by_cases hρsmall : r v ≤ 1
     · have hρbound := r_le_two_div_one_add_abs_of_le_one v hρsmall
       have hρpow : (r v) ^ 16 ≤ 2 ^ 16 * E := by
         calc
           (r v) ^ 16 ≤ (2 / (1 + |v|)) ^ 16 :=
-            pow_le_pow_left₀ (by positivity) hρbound 16
+            pow_le_pow_left₀ (r_pos v).le hρbound 16
           _ = 2 ^ 16 * ((1 + |v|)⁻¹) ^ 16 := by
             rw [div_pow]
             field_simp [hden.ne']
@@ -119,7 +124,7 @@ theorem exists_symGV_order16_envelope :
       have hρpow : (r v)⁻¹ ^ 12 ≤ 2 ^ 12 * E := by
         calc
           (r v)⁻¹ ^ 12 ≤ (2 / (1 + |v|)) ^ 12 :=
-            pow_le_pow_left₀ (by positivity) hinvρ 12
+            pow_le_pow_left₀ (inv_nonneg.mpr (r_pos v).le) hinvρ 12
           _ = 2 ^ 12 * E := by
             dsimp [E]
             rw [div_pow]
@@ -151,7 +156,7 @@ theorem integrable_symGV_order16_envelope :
   have heq : (fun v : ℝ => (1 + ‖v‖) ^ (-12 : ℝ)) =
       fun v : ℝ => ((1 + |v|)⁻¹) ^ 12 := by
     funext v
-    simp [Real.norm_eq_abs, Real.rpow_neg, Real.rpow_natCast]
+    simp [Real.norm_eq_abs]
   rw [heq] at hbase
   exact hbase
 
@@ -172,7 +177,7 @@ theorem integrable_iteratedDeriv_symGV_16 (R : ℕ) (α : ℝ)
   refine Integrable.mono' hmajor htopc.aestronglyMeasurable
     (ae_of_all _ fun v => ?_)
   have hv := hbound R α v hR hα
-  change ‖(iteratedDeriv 16 (symGV α R) v : ℂ)‖ ≤ _
+  change ‖((iteratedDeriv 16 (symGV α R) v : ℝ) : ℂ)‖ ≤ _
   rw [Complex.norm_real, Real.norm_eq_abs]
   simpa [mul_assoc, mul_comm, mul_left_comm] using hv
 
