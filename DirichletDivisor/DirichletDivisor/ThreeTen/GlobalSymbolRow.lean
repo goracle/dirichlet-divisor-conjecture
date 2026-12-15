@@ -55,9 +55,10 @@ theorem X_mul_X'_eq_symP (x0 v : ℝ) :
   have hrne : r v ≠ 0 := hr.ne'
   have hden : r v + (r v)⁻¹ ≠ 0 :=
     (add_pos hr (inv_pos.mpr hr)).ne'
+  have hden' : 1 + (r v) ^ 2 ≠ 0 := by positivity
   unfold X X' symP
   rw [sqrt_v_sq_add_four]
-  field_simp [hrne, hden]
+  field_simp [hrne, hden, hden']
   <;> ring
 
 /-- The original sinc argument equals α ρ⁻² in the Morse coordinate. -/
@@ -168,7 +169,6 @@ theorem stationaryRow_integral_change_variables
   let phaseConst : ℂ := Complex.exp (2 * Real.pi * I * (-2 * lam : ℝ))
   let g : ℝ → ℂ := fun t => (ampR h R n t : ℂ) * eF (Fphase c ν) t
   have hx0 : 0 < x0 := Real.sqrt_pos.mpr (div_pos hc hν)
-  have hlam : 0 < lam := Real.sqrt_pos.mpr (mul_pos hc hν)
   have hY : 0 < Y := lt_of_lt_of_le hm hmY
   have hXa : X x0 a = m := by
     exact X_vmap x0 m hx0 hm
