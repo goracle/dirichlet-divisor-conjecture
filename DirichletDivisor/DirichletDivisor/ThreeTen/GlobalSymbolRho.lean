@@ -51,8 +51,11 @@ theorem contDiff_symP (n : ℕ) : ContDiff ℝ n symP := by
 
 theorem contDiffAt_symH (α : ℝ) (R n : ℕ) (x : ℝ) (hx : x ≠ 0) :
     ContDiffAt ℝ n (symH α R) x := by
+  have hinv : ContDiffAt ℝ n (fun y : ℝ => y⁻¹) x :=
+    ContDiffAt.inv (contDiffAt_id (𝕜 := ℝ) (x := x) (n := n)) hx
+  have hpow : ContDiffAt ℝ n (fun y : ℝ => (y⁻¹) ^ 2) x := hinv.pow 2
   have hu : ContDiffAt ℝ n (fun x : ℝ => α * (x⁻¹) ^ 2) x :=
-    ((contDiffAt_id.inv hx).pow 2).const_mul α
+    contDiffAt_const.mul hpow
   have hs : ContDiffAt ℝ n Real.sinc ((fun x : ℝ => α * (x⁻¹) ^ 2) x) :=
     (contDiff_sinc_nat n).contDiffAt
   exact (hs.comp x hu).pow R
