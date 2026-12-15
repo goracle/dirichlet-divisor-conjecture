@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.BandKernel
 public import DirichletDivisor.FrequencyLocalized.BandPoisson
 public import DirichletDivisor.FrequencyLocalized.BandPartition
+public import Mathlib.MeasureTheory.Integral.Prod
 
 @[expose] public section
 
@@ -406,6 +407,57 @@ theorem highBandKernel_eq_complex_re (ξ : ℝ) :
   intro v _
   simp only
   rw [Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re]
+
+/-- The fixed-frequency two-variable integrand used to expose the active cutoff
+as an average of eta-bump Fourier transforms. The max-extension keeps the
+rational factor continuous away from the integration rectangle as well. -/
+noncomputable def highBandKernelTransformIntegrand (ξ v t : ℝ) : ℂ :=
+  ((3 / max v (2 / 3) : ℝ) : ℂ) *
+    ((eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) *
+      Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)
+
+/-- The parameter integrand is continuous on the whole plane. -/
+theorem highBandKernelTransformIntegrand_continuous (ξ : ℝ) :
+    Continuous (Function.uncurry (highBandKernelTransformIntegrand ξ)) := by
+  unfold Function.uncurry highBandKernelTransformIntegrand
+  have hmax : Continuous (fun p : ℝ × ℝ => max p.1 (2 / 3 : ℝ)) :=
+    continuous_fst.max continuous_const
+  have hden : ∀ p : ℝ × ℝ, max p.1 (2 / 3 : ℝ) ≠ 0 := by
+    intro p
+    exact ne_of_gt (lt_of_lt_of_le (by norm_num) (le_max_right p.1 (2 / 3 : ℝ)))
+  have hweight : Continuous (fun p : ℝ × ℝ => 3 / max p.1 (2 / 3 : ℝ)) :=
+    Continuous.div₀ continuous_const hmax hden
+  have heta : Continuous (fun p : ℝ × ℝ => eta (3 * p.1 * (1 + p.2) - 5)) :=
+    eta_continuous.comp (by fun_prop)
+  have hexp : Continuous (fun p : ℝ × ℝ =>
+      Complex.exp (((2 * Real.pi * ξ * p.1 : ℝ) : ℂ) * Complex.I)) := by
+    fun_prop
+  exact (Complex.continuous_ofReal.comp hweight).mul
+    ((Complex.continuous_ofReal.comp heta).mul hexp)
+
+/-- The two-variable integrand is integrable on the rectangle needed for Fubini. -/
+theorem highBandKernelTransformIntegrand_integrable (ξ : ℝ) :
+    IntegrableOn (Function.uncurry (highBandKernelTransformIntegrand ξ))
+      (Set.uIoc (2 / 3 : ℝ) 2 ×ˢ Set.uIoc (0 : ℝ) 1) := by
+  have hcont := (highBandKernelTransformIntegrand_continuous ξ).continuousOn
+  have hrect : IsCompact
+      (Set.Icc (2 / 3 : ℝ) 2 ×ˢ Set.Icc (0 : ℝ) 1) :=
+    isCompact_Icc.prod isCompact_Icc
+  have hint : IntegrableOn (Function.uncurry (highBandKernelTransformIntegrand ξ))
+      (Set.Icc (2 / 3 : ℝ) 2 ×ˢ Set.Icc (0 : ℝ) 1) :=
+    hcont.integrableOn_compact hrect
+  apply hint.mono_set
+  rintro ⟨v, t⟩ ⟨hv, ht⟩
+  exact ⟨uIoc_subset_uIcc hv, uIoc_subset_uIcc ht⟩
+
+/-- Fubini may swap the compact v- and t-integrals in the active kernel. -/
+theorem highBandKernelTransformIntegrand_swap (ξ : ℝ) :
+    (∫ v in (2 / 3 : ℝ)..2, ∫ t in (0 : ℝ)..1,
+      highBandKernelTransformIntegrand ξ v t) =
+    ∫ t in (0 : ℝ)..1, ∫ v in (2 / 3 : ℝ)..2,
+      highBandKernelTransformIntegrand ξ v t := by
+  exact MeasureTheory.intervalIntegral_intervalIntegral_swap
+    (highBandKernelTransformIntegrand_integrable ξ)
 
 /-- The affine map from the eta coordinate back to the band coordinate.
 For fixed t in [0,1], u ↦ u/(3(1+t)) + 5/(3(1+t)) maps
