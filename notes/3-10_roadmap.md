@@ -1,6 +1,6 @@
 # Roadmap: deterministic N^(3/10+o(1)) divisor-sum algorithm
 
-**Source review through f0bff8a (2026-12-14).** This is a dependency map, not a commit diary. The user confirmed `lake build` green for the whole tree through this commit, including the full-lattice row-summation layer, the half-log smoothing-order instantiation, and the first two endpoint splits. No `sorry` or `axiom` remains in the Lean tree.
+**Source review: 2026-12-15.** The last user-confirmed whole-tree green build is through commit `cada0ed2` (endpoint-sum induction rewrite fix). The later endpoint-boundary aggregation commits `1782bd7` and `1952ac8` are **not yet build-validated**; the second corrects a failed sum-distribution rewrite in the first. No `sorry` or `axiom` was present in the last validated tree. This is a dependency map, not a commit diary.
 
 ## Target and balance
 
@@ -53,24 +53,86 @@ This is the full Poisson row domain. It does not prove the remaining endpoint te
 
 **Smoothing order and scale budget (closed).** `stationaryRowLogOrder N` is ⌊log₂ N / 2⌋. For N ≥ 2^128 it satisfies r ≥ 64 and r^16 ≤ N (`stationaryRowLogOrder_ge64`, `stationaryRowLogOrder_pow16_le`), and `stationaryRowBudgetThreshold` with `stationaryRowLogOrder_scale_budget` discharges C_row r^16 ≤ N^2 past an explicit threshold. The combined result `tsum_stationaryRowRemainderMass_log_order_le_one_div` bounds the full-Poisson K=8 remainder by 1/N for all N past that threshold.
 
-## Endpoint ledger: first two terms (build-validated)
+## Endpoint ledger: arbitrary-order splits (build-validated through cada0ed2)
 
-For the actual stationary-row symbol, the j=0 and j=1 finite-chirp endpoint coefficients are split away from resonance into ordinary divided-difference terms and a central saddle term, with the first peeled saddle value G''(0)/2 identified (`finite_chirp_first_endpoint_split`, `finite_chirp_second_endpoint_split`, `stationaryRow_first_endpoint_split`, `stationaryRow_second_endpoint_split`, `chainF_first_peeled_at_zero`, `nextF_zero_eq_stationaryRowOrdinaryL_add`). Both boundary terms are rewritten at the two true Morse endpoints (`stationaryRow_first_boundary_rewrite`, `stationaryRow_second_boundary_rewrite`). Terms j=2..7 are not yet done.
+The last green tree is substantially beyond the first-two-term state:
+
+- `chainF_succ_eq_ordinaryL_add` gives the all-level recurrence
+  `g_(j+1)(v) = (g_j(v)/v)' + g_j(0)/v²` off resonance, with
+  `g_j(v) = chainF G j 0 v`.
+- `finite_chirp_endpoint_split_succ` and its stationary-row specialization split every
+  positive peeled level into an ordinary derivative term and two adjacent saddle corrections.
+  `stationaryRow_boundary_rewrite_succ` rewrites both true Morse endpoints at every level;
+  resonance is deliberately excluded from these separated terms.
+- `finite_chirp_endpoint_sum_split` sums the complete q-ledger through any finite order,
+  and `finite_chirp_endpoint_sum_split_derivatives` replaces each central value by
+  (G^{(2j)}(0)/(2^j j!)). Thus the q₀,…,q₇ ledger needed at K=8 is covered by a
+  uniform finite-K identity, not eight unrelated lemmas.
+
+Two further aggregation lemmas were then added in commits `1782bd7` and `1952ac8`:
+`finite_chirp_endpoint_boundary_sum_split` and
+`stationaryRow_endpoint_boundary_sum_split`. They collect the full q-ledger at both
+endpoints. The first attempt failed at sum distribution; the rewrite was corrected in
+`1952ac8`, but these additions still await the user's next whole-tree build.
+
+## Endpoint research versus Lean status
+
+The endpoint research note `3-10_endpoint_pairing_all_orders.md` now contains the all-order
+plus-pairing argument, full positive Poisson-index evaluator with exact transition-band
+subtraction, integer-resonance treatment, high-α tail argument, and the transition-band
+termwise match. Its §§21–24 record a complete analytic proof structure for the global symbol
+(L^1) bound, including the bounded-α case. Those estimates and numerical cross-checks
+are research-level verification; they must not be silently counted as Lean theorems.
+
+The Lean `EndpointAlgebra` layer already formalizes the generic coefficient recurrence and
+support, sign-independent two-phase polynomial expansion, abstract change-of-variable
+invariance, smooth-function IBP bridge, full-range paired-lattice summability, and the
+order-one cotangent closed form. Remaining formal endpoint work includes instantiating the
+change-of-variable bridge for the actual Morse map and the two row phases, supplying the
+higher-order closed-form lattice evaluations and resonance branches, and connecting the
+central-correction/Fresnel transition package to the finite block evaluator. The transition
+match is numerically checked in the research note, not yet an end-to-end Lean evaluator theorem.
 
 ## Immediate proof obligations
 
-1. ~~Instantiate the row-remainder scale.~~ **Done** (half-log order, threshold, 1/N remainder).
+1. ~~Instantiate the row-remainder scale.~~ **Done** (half-log order, threshold, full-lattice 1/N remainder).
 
-2. **Finish endpoint pairing and the Fresnel transition.** The exact Lean ledger contains q₀,...,q₇ at both endpoints, and j=0,1 are now split and rewritten at both endpoints. Remaining: the same split for j=2..7, then formalize -s^(j+1) q_j(v) = B_j(v) + R_j(v), pair the ordinary B_j terms with the opposite-phase row by the all-order cotangent-derivative sums, and keep the central corrections R_j combined with the incomplete-Fresnel transition across v_Y = 0. At t=1, recombine the lower q_j/Fresnel package to the original damped integral before bounding it. The research note gives the all-order formula and the full-range regularized lattice sum; the term-by-term Lean bridge and certified transition evaluator remain open.
+2. **Validate and complete the all-order endpoint package.** First get the two-endpoint
+   aggregation lemmas green. Then derive the explicit double-factorial central correction
+   from the peeled-tower recurrence, and instantiate `EndpointAlgebra.ChangeOfVar` /
+   `Bridge` so the ordinary Morse-coordinate terms are identified with the original
+   (F_+) and (F_-) Lemma-A sequences. Compose that with the full-range paired-lattice
+   evaluator and the exact band subtraction. Keep all separated pole terms off resonance;
+   on the band use the combined smooth q/Fresnel package.
 
-3. **Connect the row expansion to the concrete S-side evaluator.** `SSidePlan.lean` has the abstract counted plans (bulk (n,b,j), endpoint (n,k), elementary n), but the actual calls, cardinalities, and identity assembling their outputs into c_S are missing. The untruncated k-domain of the Poisson row and the endpoint-only summations must not be conflated with the finite block-call set used by the evaluator.
+3. **Finish the lower-endpoint package.** Recombine q₀,…,q₇ and the incomplete-Fresnel tail
+   at t=1 to the original damped integral before applying the lower-tail sinc bound. This
+   identity and its certified evaluator/cost are not yet an end-to-end Lean result.
 
-4. **Complete lens transfer and evaluator primitives.** Prove I1–I3: low-forest/root survival and cut-subtree decomposition; cut-to-balanced-dual accuracy including boundary terms; and exact identification of the unbalanced dual set with the S-side frequency set. Then prove FastBlocks moment evaluation, low-forest exponent/polylog node cost, and per-value correction accuracy.
+4. **Connect the row expansion to the concrete S-side evaluator.** `SSidePlan.lean` has
+   abstract counted plans (bulk (n,b,j), endpoint (n,k), elementary n), but the actual
+   calls, cardinalities, and identity assembling their outputs into c_S are missing.
+   Do not confuse the untruncated k-domain of Poisson rows with the finite block-call set.
 
-5. **Close the common scale and final ledger.** Tie L,Y,Q, the dual length, r, and every cutoff to one N; allocate all errors within 1/N; construct a concrete `ArchData`; invoke the exponent theorem.
+5. **Complete lens transfer and evaluator primitives.** Prove I1–I3: low-forest/root survival
+   and cut-subtree decomposition; cut-to-balanced-dual accuracy including boundary terms;
+   and exact identification of the unbalanced dual set with the S-side frequency set. Then
+   prove FastBlocks moment evaluation, low-forest exponent/polylog node cost, and per-value
+   correction accuracy.
+
+6. **Close the common scale and final ledger.** Tie L,Y,Q, dual length, r, and every cutoff
+   to one N; allocate all errors within 1/N; construct concrete `ArchData`; invoke the
+   exponent theorem.
 
 ## Progress estimate
 
-**Approximately 52% complete toward the actual N^(3/10+o(1)) algorithm.** The build-validated base now covers the arithmetic/smoothing core, K-step chirp identity, uniform order-16 symbol, reciprocal-fifth row normalization, exact row-to-Morse bridge, the full-lattice row remainder with the concrete log smoothing order (1/N budget), and the j=0,1 endpoint splits. The analytic remainder side is essentially in place. About half the overall work remains: endpoint terms j=2..7 with all-order pairing and the Fresnel transition, concrete S-side assembly, lens transfer, and evaluator cost/accuracy, then the final ledger.
-
+**Approximately 53% complete toward the actual N^(3/10+o(1)) algorithm.** The validated base
+covers arithmetic/smoothing, the finite K-step chirp expansion, the uniform order-16 symbol,
+exact row-to-Morse coordinates, and the full-lattice K=8 remainder with its concrete
+logarithmic smoothing order. The validated Lean endpoint work now includes arbitrary-level
+splitting and finite-K summation of all q_j terms. This raises the endpoint formalization
+subtask, not the whole algorithm by an entire phase: the two-endpoint aggregation is still
+awaiting a green build, and the actual Morse-to-Lemma-A instantiation, Fresnel endpoint
+evaluation, S-side construction, lens transfer, and evaluator cost/accuracy remain major
+dependencies.
 Detailed derivations and audits remain in `3-10_endpoint_pairing_all_orders.md`, `3-10_chirp_endpoint_accounting.md`, `3-10_incomplete_chirp_expansion.md`, `3-10_global_symbol_rho_coordinate.md`, `3-10_balanced_1d.md`, `3-10_wp_b1_b2_audit.md`, `3-10_wp_b3_audit.md`, `3-10_wp_b4_audit.md`, `3-10_and_4-15_correction_region_cost.md`, and `3-10_verification_and_convention.md`.
