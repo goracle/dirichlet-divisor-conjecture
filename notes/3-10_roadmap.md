@@ -6,7 +6,7 @@
 
 The active $N^{3/10+o(1)}$ architecture operates directly on the column-harmonic expansion and splits harmonics $h$ into **three regimes**—**low**, **middle**, and **high**—paired with a direct evaluation for small columns and the low-side Sladkey forest for large columns (`3-10_cubic_balance.md`).
 
-**High-band partition correction (2026-12-15).** The compact raw $\eta$ bump used by the first one-band kernel prototype does not telescope under dyadic dilation. The active cutoff is instead $\Phi(v)=\Theta(v/2)-\Theta(v)$ with $\Theta(v)=\texttt{thetaCut}(3v-1)$; its support is $[2/3,2]$. `FrequencyLocalized.BandPartition.highThetaBand_partition` now proves the finite telescoping identity. The active scaled weight `highBandWeight` now has proved `C²` regularity, scaling, and a per-band Poisson identity via `poisson_highBandWeight`; the quantitative stretched-exponential decay of `highBandKernel` is the remaining analytic gap.
+**High-band partition correction (2026-12-15).** The compact raw $\eta$ bump used by the first one-band kernel prototype does not telescope under dyadic dilation. The active cutoff is instead $\Phi(v)=\Theta(v/2)-\Theta(v)$ with $\Theta(v)=\texttt{thetaCut}(3v-1)$; its support is $[2/3,2]$. `FrequencyLocalized.BandPartition.highThetaBand_partition` now proves the finite telescoping identity. The active scaled weight `highBandWeight` has proved `C²` regularity, scaling, and a per-band Poisson identity via `poisson_highBandWeight`. Its cutoff derivative is explicitly `-3η(3v−5)+6η(6v−5)`, reducing the remaining high-band analysis to a weighted Gevrey/Fourier estimate for `v⁻² highThetaBand(v)`.
 
 ---
 
@@ -114,7 +114,7 @@ The cutoff $\Phi$ is an integrated-then-differenced Gevrey-2 step, so the same s
 * Quartic dual table key-counting at $M = N^{5/14}$.
 
 ### Active Formalization Queue (Ordered by Dependency)
-1. **Finish the active high-band kernel:** `BandPartition.highThetaBand_partition` proves the finite telescoping identity. `BandWeight.highBandWeight` now uses $w_T(t)=\Phi(t/T)t^{-2}$; its support, $C^2$ regularity, scaling identity, and per-band Poisson identity (`poisson_highBandWeight`) are proved. Derive the quantitative stretched-exponential Fourier decay of $\kappa(\xi)=\int_{2/3}^{2}\Phi(v)v^{-2}\cos(2\pi\xi v)\,dv$.
+1. **Finish the active high-band kernel:** `BandPartition.highThetaBand_partition` proves the finite telescoping identity. `BandWeight.highBandWeight` has proved support, $C^2$ regularity, scaling, and per-band Poisson summation. The exact derivative `highThetaBand' = -3η(3v−5)+6η(6v−5)` is now proved; derive quantitative stretched-exponential Fourier decay for the weighted kernel $\kappa(\xi)=\int_{2/3}^{2}\Phi(v)v^{-2}\cos(2\pi\xi v)\,dv$.
 2. **High-band spatial geometric series and central mode:**
    * Use `poisson_highBandWeight` for the active periodized identity on each scale $T_j=H2^j$.
    * Formalize the spatial tail bound $\sum_{|N-ab|\ge L_T}\exp(-c\sqrt{T|N-ab|/a})\ll N^{-c'}$ with the correct spacing and prefactors, not just convergence of the $k$-series.

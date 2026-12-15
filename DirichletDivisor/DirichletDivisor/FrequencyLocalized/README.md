@@ -37,10 +37,11 @@ The root `DirichletDivisor.lean` now imports the consolidated
 cutoff used by the cubic general-weight ledger, and the active ([2/3,2]) `highThetaBand`.
 The latter is the exact difference `highThetaCut(v / 2) - highThetaCut(v)`; its finite dyadic
 telescoping identity is proved by `highThetaBand_partition`. The old `BandWeight.bandWeight`
-is still the raw-`eta` one-band kernel prototype: it has the correct support and Fourier-decay
-calculation, but it is not the active telescoping partition and must not be summed as though it
-were one. The next step is to connect `highThetaBand` to the scaled Poisson kernel and prove its
-quantitative Fourier decay. The companion `BandPartitionSmooth` and its ([1,4]) `partWeight`
+is still the raw-`eta` one-band kernel prototype. The active `highBandWeight` is
+`highThetaBand(t/T) · t⁻²`; its support, (C^2) regularity, scaling identity, and per-band Poisson
+identity are proved. The derivative of `highThetaBand` is explicitly
+`-3 * eta (3*v - 5) + 6 * eta (6*v - 5)`, exposing the two rescaled Gevrey bumps. The remaining
+analytic task is quantitative Fourier decay for the weighted kernel `highBandKernel`. The companion `BandPartitionSmooth` and its ([1,4]) `partWeight`
 evaluator remain outside the active high-band construction.
 
 The `Cubic*` modules preserve the current middle-frequency block arithmetic and its rounded-key /
@@ -52,7 +53,7 @@ they are not silently treated as parts of the direct frequency-localized algorit
 
 ## Current queue
 
-1. Finish the active `highBandKernel` by proving its quantitative stretched-exponential Fourier decay; the active scaled weight and per-band Poisson identity are already proved.
+1. Finish the active `highBandKernel` by proving quantitative stretched-exponential Fourier decay. The cutoff derivative is now explicit as `-3 * eta (3*v - 5) + 6 * eta (6*v - 5)`; carry the analytic weight `v⁻²` through the corresponding Gevrey estimate.
 2. Prove the high-band spatial tail with the correct prefactors and handle the (ab=N) central contribution once.
 3. Formalize cubic block factorization and the quartic Taylor remainder for middle frequencies.
 4. Formalize the low-frequency polynomial evaluator and certified cubic-sum primitive interface.

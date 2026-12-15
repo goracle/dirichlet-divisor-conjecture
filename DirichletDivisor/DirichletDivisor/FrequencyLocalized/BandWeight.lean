@@ -87,6 +87,52 @@ theorem highThetaBand_contDiff : ContDiff ℝ 2 highThetaBand := by
   exact (highThetaCut_contDiff.comp (by fun_prop)).sub
     (highThetaCut_contDiff.comp (by fun_prop))
 
+/-- Derivative of the rescaled smooth step Theta(v) = thetaCut(3v - 1). -/
+theorem highThetaCut_hasDerivAt (v : ℝ) :
+    HasDerivAt highThetaCut (-6 * eta (6 * v - 5)) v := by
+  have hg : HasDerivAt (fun x : ℝ => 3 * x - 1) 3 v := by
+    simpa using ((hasDerivAt_id v).const_mul (3 : ℝ)).sub_const (1 : ℝ)
+  have hcomp := (thetaCut_hasDerivAt (3 * v - 1)).comp v hg
+  have hfun : highThetaCut = thetaCut ∘ (fun x : ℝ => 3 * x - 1) := by
+    funext x
+    rfl
+  have hcomp' : HasDerivAt highThetaCut
+      ((-2 * eta (2 * (3 * v - 1) - 3)) * 3) v := by
+    rw [hfun]
+    exact hcomp
+  have hval : (-6 * eta (6 * v - 5)) =
+      (-2 * eta (2 * (3 * v - 1) - 3)) * 3 := by
+    congr 1
+    ring
+  rw [hval]
+  exact hcomp'
+
+/-- The derivative of the active partition bump is a signed sum of two rescaled copies of eta.
+This is the key identity for transferring the Gevrey derivative bounds to the active cutoff. -/
+theorem highThetaBand_hasDerivAt (v : ℝ) :
+    HasDerivAt highThetaBand
+      (-3 * eta (3 * v - 5) + 6 * eta (6 * v - 5)) v := by
+  have hhalf : HasDerivAt (fun x : ℝ => x / 2) (1 / 2) v := by
+    simpa [div_eq_mul_inv] using (hasDerivAt_id v).const_mul (1 / 2 : ℝ)
+  have hleft0 := (highThetaCut_hasDerivAt (v / 2)).comp v hhalf
+  have hleft : HasDerivAt (fun x : ℝ => highThetaCut (x / 2))
+      (-3 * eta (3 * v - 5)) v := by
+    convert hleft0 using 1 <;> congr 1 <;> ring
+  have hright := highThetaCut_hasDerivAt v
+  have hsub := hleft.sub hright
+  change HasDerivAt (fun x : ℝ => highThetaCut (x / 2) - highThetaCut x)
+    (-3 * eta (3 * v - 5) - (-6 * eta (6 * v - 5))) v
+  have hval : -3 * eta (3 * v - 5) - (-6 * eta (6 * v - 5)) =
+      -3 * eta (3 * v - 5) + 6 * eta (6 * v - 5) := by ring
+  rw [hval]
+  exact hsub
+
+/-- Pointwise derivative formula for the active Gevrey band. -/
+theorem deriv_highThetaBand (v : ℝ) :
+    deriv highThetaBand v =
+      -3 * eta (3 * v - 5) + 6 * eta (6 * v - 5) :=
+  (highThetaBand_hasDerivAt v).deriv
+
 theorem bandWeight_zero_of_le (T : ℝ) (hT : 0 < T) (t : ℝ) (ht : t ≤ 2 * T / 3) :
     bandWeight T t = 0 := by
   unfold bandWeight
