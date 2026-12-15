@@ -264,6 +264,46 @@ theorem nextF_zero_eq_stationaryRowOrdinaryL_add
       field_simp [hv']
       <;> ring
 
+/-- The second finite-chirp endpoint coefficient, split away from
+v = 0. With s = (4πiλ)⁻¹, its central correction is
+s²·(f₁(0)/v - G(0)/v³), where f₁(0) is the first peeled saddle value. -/
+theorem finite_chirp_second_endpoint_split
+    {G : ℕ → ℝ → ℂ} (hG : IsTower G) (lam v : ℝ) (hv : v ≠ 0) :
+    -(stepFactor lam ^ 2) * qF (chainF G 1) v =
+      -(stepFactor lam ^ 2 * stationaryRowOrdinaryL (G 0) v) / (v : ℂ) +
+        (stepFactor lam ^ 2 * chainF G 1 0 0) / (v : ℂ) -
+        (stepFactor lam ^ 2 * G 0 0) / (v : ℂ) ^ 3 := by
+  have hv' : (v : ℂ) ≠ 0 := by exact_mod_cast hv
+  rw [finite_chirp_qF_eq_divided_difference (isTower_chainF hG 1) v hv]
+  rw [show chainF G 1 0 v = nextF G 0 v by rfl]
+  rw [nextF_zero_eq_stationaryRowOrdinaryL_add hG v hv]
+  field_simp [hv']
+  <;> ring
+
+/-- The first peeled saddle value is G''(0)/2. This names the coefficient
+appearing in the j = 1 central endpoint correction. -/
+theorem chainF_first_peeled_at_zero (G : ℕ → ℝ → ℂ) :
+    chainF G 1 0 0 = G 2 0 / 2 := by
+  simpa using (chainF_coeff G 1)
+
+/-- The second endpoint split specialized to the actual stationary-row
+global symbol. The central coefficient is explicitly its second derivative
+at the saddle, divided by two. -/
+theorem stationaryRow_second_endpoint_split
+    (h x0 lam : ℝ) (R n : ℕ) (v : ℝ) (hv : v ≠ 0) :
+    -(stepFactor lam ^ 2) *
+        qF (chainF (stationaryRowTower h x0 R n) 1) v =
+      -(stepFactor lam ^ 2 *
+          stationaryRowOrdinaryL (stationaryRowTower h x0 R n 0)) v /
+          (v : ℂ) +
+        (stepFactor lam ^ 2 *
+          (stationaryRowTower h x0 R n 2 0 / 2)) / (v : ℂ) -
+        (stepFactor lam ^ 2 *
+          stationaryRowTower h x0 R n 0 0) / (v : ℂ) ^ 3 := by
+  rw [finite_chirp_second_endpoint_split
+    (isTower_stationaryRowTower h x0 R n) lam v hv,
+    chainF_first_peeled_at_zero]
+  
 /-- The same first-endpoint split for the actual stationary-row symbol.
 At a resonant endpoint (v = 0), use qF without separating its two summands. -/
 theorem stationaryRow_first_endpoint_split
