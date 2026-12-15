@@ -1,7 +1,9 @@
-import DirichletDivisor.ThreeTen.ColumnPoisson
-import DirichletDivisor.ThreeTen.UniversalPhase
-import DirichletDivisor.ThreeTen.Oscillatory
+module
+public import DirichletDivisor.ThreeTen.ColumnPoisson
+public import DirichletDivisor.ThreeTen.UniversalPhase
+public import DirichletDivisor.ThreeTen.Oscillatory
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 /-!

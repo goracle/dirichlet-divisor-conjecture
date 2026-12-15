@@ -1,6 +1,8 @@
-import DirichletDivisor.DivisorSum
-import DirichletDivisor.ThreeTen.SmoothDefect
+module
+public import DirichletDivisor.DivisorSum
+public import DirichletDivisor.ThreeTen.SmoothDefect
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 /-!

@@ -1,5 +1,7 @@
-import DirichletDivisor.ThreeTen.Hyperbola
+module
+public import DirichletDivisor.ThreeTen.Hyperbola
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 /-!

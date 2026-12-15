@@ -1,5 +1,7 @@
-import DirichletDivisor.ThreeTen.BoxSplineFourier
+module
+public import DirichletDivisor.ThreeTen.BoxSplineFourier
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 /-!

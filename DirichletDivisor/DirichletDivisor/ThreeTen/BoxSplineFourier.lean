@@ -1,6 +1,8 @@
-import DirichletDivisor.ThreeTen.FourierB2
-import DirichletDivisor.ThreeTen.BoxSpline
+module
+public import DirichletDivisor.ThreeTen.FourierB2
+public import DirichletDivisor.ThreeTen.BoxSpline
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 /-!

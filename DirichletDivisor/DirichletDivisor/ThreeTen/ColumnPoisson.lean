@@ -1,6 +1,9 @@
-import DirichletDivisor.ThreeTen.SmoothSBox
-import DirichletDivisor.ThreeTen.PoissonInterval
+module
 
+public import DirichletDivisor.ThreeTen.SmoothSBox
+public import DirichletDivisor.ThreeTen.PoissonInterval
+
+@[expose] public section
 set_option linter.style.whitespace false
 
 /-!

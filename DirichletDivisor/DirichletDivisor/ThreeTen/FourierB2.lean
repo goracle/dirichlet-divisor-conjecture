@@ -1,5 +1,7 @@
-import DirichletDivisor.ThreeTen.BernoulliReal
+module
+public import DirichletDivisor.ThreeTen.BernoulliReal
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 /-!

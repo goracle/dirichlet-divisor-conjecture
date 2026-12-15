@@ -1,7 +1,11 @@
-import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
-import DirichletDivisor.ThreeTen.RowSplit
-import DirichletDivisor.ThreeTen.WindowNormalForm
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+module
+
+public import DirichletDivisor.ThreeTen.GlobalSymbolRowSum
+public import DirichletDivisor.ThreeTen.RowSplit
+public import DirichletDivisor.ThreeTen.WindowNormalForm
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

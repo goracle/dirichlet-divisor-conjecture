@@ -1,5 +1,7 @@
-import DirichletDivisor.ThreeTen.DualTail
+module 
+public import DirichletDivisor.ThreeTen.DualTail
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 /-!

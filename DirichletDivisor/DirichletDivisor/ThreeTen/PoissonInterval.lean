@@ -1,6 +1,8 @@
-import DirichletDivisor.ThreeTen.Quadrature
-import DirichletDivisor.ThreeTen.FourierB2
+module
+public import DirichletDivisor.ThreeTen.Quadrature
+public import DirichletDivisor.ThreeTen.FourierB2
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 /-!
