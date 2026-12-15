@@ -467,6 +467,86 @@ theorem highBandKernelTransformIntegrand_swap (ξ : ℝ) :
   exact MeasureTheory.intervalIntegral_intervalIntegral_swap
     (highBandKernelTransformIntegrand_integrable ξ)
 
+/-- For each v in the active band, integrating the parameter t recovers
+the original complex kernel integrand. -/
+theorem highBandKernelTransformIntegrand_inner (ξ v : ℝ)
+    (hv0 : 2 / 3 ≤ v) (hv2 : v ≤ 2) :
+    (∫ t in (0 : ℝ)..1, highBandKernelTransformIntegrand ξ v t) =
+      ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+        Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I) := by
+  have hvpos : 0 < v := by linarith
+  have hvne : v ≠ 0 := hvpos.ne'
+  have hmax : max v (2 / 3 : ℝ) = v := max_eq_left hv0
+  have hparam := highThetaBand_eq_paramIntegral v hvpos
+  have harg : ∀ t : ℝ,
+      3 * v * t + (3 * v - 5) = 3 * v * (1 + t) - 5 := by
+    intro t
+    ring
+  have hparam' : highThetaBand v =
+      (3 * v) * ∫ t in (0 : ℝ)..1, eta (3 * v * (1 + t) - 5) := by
+    rw [hparam]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro t _
+    rw [harg]
+  have hpow : v ^ (-2 : ℝ) = (v ^ 2)⁻¹ := by
+    rw [Real.rpow_neg hvpos.le,
+      show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  have hcoef : highThetaBand v * v ^ (-2 : ℝ) =
+      (3 / v) * ∫ t in (0 : ℝ)..1, eta (3 * v * (1 + t) - 5) := by
+    rw [hparam', hpow]
+    field_simp
+    ring
+  let E : ℂ := Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)
+  have hηcont : Continuous (fun t : ℝ => eta (3 * v * (1 + t) - 5)) :=
+    eta_continuous.comp (by fun_prop)
+  have hηint : IntervalIntegrable (fun t : ℝ =>
+      eta (3 * v * (1 + t) - 5)) volume (0 : ℝ) 1 :=
+    hηcont.intervalIntegrable _ _
+  have hηcast :
+      (∫ t in (0 : ℝ)..1, (eta (3 * v * (1 + t) - 5) : ℂ)) =
+        ((∫ t in (0 : ℝ)..1, eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) := by
+    simpa only [Complex.ofRealCLM_apply] using
+      (Complex.ofRealCLM.intervalIntegral_comp_comm hηint)
+  have hprod :
+      (∫ t in (0 : ℝ)..1,
+        ((3 / v : ℝ) : ℂ) * (eta (3 * v * (1 + t) - 5) : ℂ) * E) =
+      ((3 / v : ℝ) : ℂ) *
+        ((∫ t in (0 : ℝ)..1, (eta (3 * v * (1 + t) - 5) : ℂ)) * E) := by
+    calc
+      (∫ t in (0 : ℝ)..1,
+          ((3 / v : ℝ) : ℂ) * (eta (3 * v * (1 + t) - 5) : ℂ) * E) =
+        ∫ t in (0 : ℝ)..1,
+          ((3 / v : ℝ) : ℂ) *
+            ((eta (3 * v * (1 + t) - 5) : ℂ) * E) := by
+              apply intervalIntegral.integral_congr
+              intro t _
+              ring
+      _ = ((3 / v : ℝ) : ℂ) *
+          ∫ t in (0 : ℝ)..1,
+            ((eta (3 * v * (1 + t) - 5) : ℂ) * E) := by
+              rw [intervalIntegral.integral_const_mul]
+      _ = ((3 / v : ℝ) : ℂ) *
+          ((∫ t in (0 : ℝ)..1, (eta (3 * v * (1 + t) - 5) : ℂ)) * E) := by
+              rw [intervalIntegral.integral_mul_const]
+  calc
+    (∫ t in (0 : ℝ)..1, highBandKernelTransformIntegrand ξ v t) =
+        ((3 / v : ℝ) : ℂ) *
+          ((∫ t in (0 : ℝ)..1, (eta (3 * v * (1 + t) - 5) : ℂ)) * E) := by
+            unfold highBandKernelTransformIntegrand
+            rw [hmax]
+            exact hprod
+    _ = ((3 / v : ℝ) : ℂ) *
+          (((∫ t in (0 : ℝ)..1, eta (3 * v * (1 + t) - 5) : ℝ) : ℂ) * E) := by
+            rw [hηcast]
+    _ = ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) * E := by
+            rw [← hcoef]
+            push_cast
+            ring
+    _ = ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+          Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I) := by
+            rfl
+
 /-- The affine map from the eta coordinate back to the band coordinate.
 For fixed t in [0,1], u ↦ u/(3(1+t)) + 5/(3(1+t)) maps
 [2t-3, 1+6t] exactly onto [2/3,2]. -/
