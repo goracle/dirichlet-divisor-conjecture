@@ -100,9 +100,10 @@ theorem highThetaCut_hasDerivAt (v : ℝ) :
       ((-2 * eta (2 * (3 * v - 1) - 3)) * 3) v := by
     rw [hfun]
     exact hcomp
+  have harg : 2 * (3 * v - 1) - 3 = 6 * v - 5 := by ring
   have hval : (-6 * eta (6 * v - 5)) =
       (-2 * eta (2 * (3 * v - 1) - 3)) * 3 := by
-    congr 1
+    rw [harg]
     ring
   rw [hval]
   exact hcomp'
@@ -113,18 +114,27 @@ theorem highThetaBand_hasDerivAt (v : ℝ) :
     HasDerivAt highThetaBand
       (-3 * eta (3 * v - 5) + 6 * eta (6 * v - 5)) v := by
   have hhalf : HasDerivAt (fun x : ℝ => x / 2) (1 / 2) v := by
-    simpa [div_eq_mul_inv] using (hasDerivAt_id v).const_mul (1 / 2 : ℝ)
+    simpa [div_eq_mul_inv, mul_comm] using
+      (hasDerivAt_id v).const_mul (1 / 2 : ℝ)
   have hleft0 := (highThetaCut_hasDerivAt (v / 2)).comp v hhalf
+  have hleft0' : HasDerivAt (fun x : ℝ => highThetaCut (x / 2))
+      (-6 * eta (6 * (v / 2) - 5) * (1 / 2)) v := by
+    simpa only [Function.comp_apply] using hleft0
+  have harg : 6 * (v / 2) - 5 = 3 * v - 5 := by ring
+  have hcoeff : -6 * eta (6 * (v / 2) - 5) * (1 / 2) =
+      -3 * eta (3 * v - 5) := by
+    rw [harg]
+    ring
+  rw [hcoeff] at hleft0'
   have hleft : HasDerivAt (fun x : ℝ => highThetaCut (x / 2))
-      (-3 * eta (3 * v - 5)) v := by
-    convert hleft0 using 1 <;> congr 1 <;> ring
+      (-3 * eta (3 * v - 5)) v := hleft0'
   have hright := highThetaCut_hasDerivAt v
   have hsub := hleft.sub hright
-  change HasDerivAt (fun x : ℝ => highThetaCut (x / 2) - highThetaCut x)
-    (-3 * eta (3 * v - 5) - (-6 * eta (6 * v - 5))) v
   have hval : -3 * eta (3 * v - 5) - (-6 * eta (6 * v - 5)) =
       -3 * eta (3 * v - 5) + 6 * eta (6 * v - 5) := by ring
-  rw [hval]
+  rw [← hval]
+  change HasDerivAt (fun x : ℝ => highThetaCut (x / 2) - highThetaCut x)
+    (-3 * eta (3 * v - 5) - (-6 * eta (6 * v - 5))) v
   exact hsub
 
 /-- Pointwise derivative formula for the active Gevrey band. -/
