@@ -1,6 +1,6 @@
 # Roadmap: deterministic N^(3/10+o(1)) divisor-sum algorithm
 
-**Source review: 2026-12-15.** The latest user-confirmed whole-tree green build includes the half-line smooth-coordinate specialization through `9362599`. The concrete Morse pullback in `EndpointAlgebra.Morse` was then added in `227f7c4` and wired into `GlobalSymbolRow` in `4a3611c`; that new module is awaiting the next whole-tree build. No new axioms or sorry placeholders were added. This is a dependency map, not a commit diary.
+**Source review: 2026-12-15.** The latest user-confirmed whole-tree green build includes the concrete Morse pullback and its stationary-row wiring through `208d81d`. The physical logarithmic half-line chart in `EndpointAlgebra.MorseHalfLine` was then added in `479dce4` and wired into `GlobalSymbolRow` in `b9529e2`; this chart layer is awaiting the next whole-tree build. No new axioms or sorry placeholders were added. This is a dependency map, not a commit diary.
 
 ## Target and balance
 
@@ -90,40 +90,46 @@ are research-level verification; they must not be silently counted as Lean theor
 The Lean `EndpointAlgebra` layer formalizes the generic coefficient recurrence and
 support, sign-independent two-phase polynomial expansion, abstract change-of-variable
 invariance, smooth-function IBP bridge, full-range paired-lattice summability, and the
-order-one cotangent closed form. The double-factorial `centralCorrection_succ` recurrence
-is now instantiated on each nonresonant half-line by $v=σe^t$: `Bridge.lean` proves
-$Dv=1$ and $D(1/v)=-(1/v)^2$, while `GlobalSymbolRow.lean` specializes the correction
-to the actual stationary-row saddle coefficients and gives its explicit finite
- double-factorial sum. These half-line and row-specific declarations are user-build-
-validated through `9362599`. The new `EndpointAlgebra.Morse` module instantiates
-`ChangeOfVar.ChainRule` for the actual inverse Morse map $X(v)$: `morsePullback`,
-`morseJacobian`, its smooth inverse for $x₀>0$, and `morseChainRule` transport the
-entire $Q_j$ sequence. Its `morse_Q_pullback_eq_sum` and
-`morse_Q_pullback_add_eq_sum` carry the same pulled-back coefficient family through
-the all-order polynomial expansion and two-phase pairing. This concrete Morse module
-is **source-added after the last green build and awaits validation**. It is not yet the
-row-specific $F_+$/$F_-$ instantiation: the reciprocal of the stationary phase
-derivative is singular at the saddle $v=0$, so the half-line logarithmic coordinate or
-an intervalwise smooth extension is still needed, with the resonant point kept in the
-combined smooth $q$/Fresnel package. Higher-order closed-form lattice evaluations and
-resonance branches, and connection of the central-correction/Fresnel transition package
-to the finite block evaluator, also remain open. The transition match is numerically
-checked in the research note, not yet an end-to-end Lean evaluator theorem.
+order-one cotangent closed form. The half-line double-factorial correction recurrence is
+user-build-validated through `9362599`; the concrete inverse-Morse `ChainRule` instance
+and its all-order `Q_j) transport are validated through `208d81d`.
+
+The new `EndpointAlgebra.MorseHalfLine` module adds the chart
+`T(t)=X(x₀,σe^t)), its nonvanishing Jacobian `X'(x₀,σe^t)σe^t`, and the scaled
+derivation `D_T=(T')^{-1}d/dt). It proves `D_T(T)=1` and
+`D_T(1/T)=-(1/T)^2), then encodes the actual row phases
+`F₊(T)=-λx₀/T-(λ/x₀)T` and
+`F₋(T)=(λ/x₀)T-λx₀/T`. The two phase derivative identities now hold in the same
+physical derivation:
+`D_T F₊=λx₀/T²-λ/x₀` and
+`D_T F₋=λx₀/T²+λ/x₀`.
+This is precisely the common derivative profile needed for the original sign-paired
+Lemma-A coefficients, while avoiding the false claim that the *v*-derivatives of the
+two transformed phases have the same derivative. The new chart module is **source-added
+after the last green build and awaits validation**.
+
+The remaining step at this interface is to prove that both phase-derivative profiles are
+nowhere zero on each fixed sign half-line, construct their smooth reciprocals, and apply
+`Q_add_eq_sum` with `D_T). The stationary reciprocal is singular at the saddle, so the
+two signs of v stay separate; at resonance retain the combined smooth q/Fresnel package.
+Higher-order closed-form lattice evaluations and resonance branches, and connection of
+the central-correction/Fresnel transition package to the finite block evaluator, also
+remain open. The transition match is numerically checked in the research note, not yet
+an end-to-end Lean evaluator theorem.
 
 ## Immediate proof obligations
 
 1. ~~Instantiate the row-remainder scale.~~ **Done** (half-log order, threshold, full-lattice 1/N remainder).
 
 2. **Complete the all-order endpoint package.** The two-endpoint q-ledger aggregation,
-   derivative-explicit `stationaryRowEndpointLedger`, generic central-correction recurrence,
-   and stationary-row half-line specialization are green through `9362599`. The new concrete
-   Morse `ChainRule` instance and all-order `Q_j` transport are source-added and await
-   validation. Next, instantiate the transported sequence for the actual `Fphase` and `FmR`
-   row derivatives, proving the common derivative-profile identity and the two reciprocal
-   derivative laws on their nonresonant domains. The stationary phase reciprocal cannot be
-   smooth across its saddle; use the half-line logarithmic coordinate or intervalwise
-   extension, and retain the combined smooth `q`/Fresnel expression at resonance. Then
-   compose with the full-range paired-lattice evaluator and exact band subtraction.
+   derivative-explicit `stationaryRowEndpointLedger`, half-line central correction, and
+   concrete Morse `ChainRule` transport are green through `208d81d`. The new physical
+   logarithmic chart and the two common-profile phase derivative identities are source-added
+   after that build and await validation. Next prove nonvanishing of both phase derivatives
+   on each sign half-line, build their smooth reciprocals, and apply `Q_add_eq_sum` with the
+   physical derivation `D_T`. Keep the stationary saddle off these separated reciprocal
+   formulas; retain the combined smooth `q`/Fresnel expression at resonance. Then compose
+   with the full-range paired-lattice evaluator and exact band subtraction.
 
 3. **Finish the lower-endpoint package.** Recombine q₀,…,q₇ and the incomplete-Fresnel tail
    at t=1 to the original damped integral before applying the lower-tail sinc bound. This
