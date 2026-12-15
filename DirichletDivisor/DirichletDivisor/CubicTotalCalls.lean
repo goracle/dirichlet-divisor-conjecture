@@ -1,3 +1,1 @@
-module
-
-public import DirichletDivisor.FrequencyLocalized.CubicTotalCalls
+import DirichletDivisor.FrequencyLocalized.CubicTotalCalls

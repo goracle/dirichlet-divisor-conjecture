@@ -1,5 +1,9 @@
-import DirichletDivisor.ThreeTen.ReciprocalMomentTable
-import DirichletDivisor.FrequencyLocalized.CubicBalance
+module
+
+public import DirichletDivisor.ThreeTen.ReciprocalMomentTable
+public import DirichletDivisor.FrequencyLocalized.CubicBalance
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

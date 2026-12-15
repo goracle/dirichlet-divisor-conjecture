@@ -1,4 +1,8 @@
-import DirichletDivisor.ThreeTen.ColumnPoisson
+module
+
+public import DirichletDivisor.ThreeTen.ColumnPoisson
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

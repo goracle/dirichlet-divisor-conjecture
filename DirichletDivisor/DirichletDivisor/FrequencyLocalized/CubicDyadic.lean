@@ -1,5 +1,9 @@
-import DirichletDivisor.ThreeTen.ReciprocalDyadicFamily
-import DirichletDivisor.FrequencyLocalized.CubicAggregateLedger
+module
+
+public import DirichletDivisor.ThreeTen.ReciprocalDyadicFamily
+public import DirichletDivisor.FrequencyLocalized.CubicAggregateLedger
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

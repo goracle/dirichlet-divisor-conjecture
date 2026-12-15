@@ -1,4 +1,8 @@
-import DirichletDivisor.Stirling
+module
+
+public import DirichletDivisor.Stirling
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

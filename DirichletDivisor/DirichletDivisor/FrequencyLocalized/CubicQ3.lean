@@ -1,4 +1,8 @@
-import DirichletDivisor.FrequencyLocalized.CubicParameters
+module
+
+public import DirichletDivisor.FrequencyLocalized.CubicParameters
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

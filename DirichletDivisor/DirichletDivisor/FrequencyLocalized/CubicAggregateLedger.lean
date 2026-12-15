@@ -1,4 +1,8 @@
-import DirichletDivisor.FrequencyLocalized.CubicBlockLedger
+module
+
+public import DirichletDivisor.FrequencyLocalized.CubicBlockLedger
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

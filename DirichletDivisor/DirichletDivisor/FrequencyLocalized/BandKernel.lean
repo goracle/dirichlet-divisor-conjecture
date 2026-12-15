@@ -1,4 +1,8 @@
-import DirichletDivisor.FrequencyLocalized.FsDecayNeg
+module
+
+public import DirichletDivisor.FrequencyLocalized.FsDecayNeg
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

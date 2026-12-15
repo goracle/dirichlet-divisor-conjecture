@@ -1,4 +1,8 @@
-import DirichletDivisor.Fourier
+module
+
+public import DirichletDivisor.Fourier
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

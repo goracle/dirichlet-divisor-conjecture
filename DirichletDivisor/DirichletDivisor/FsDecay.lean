@@ -1,5 +1,9 @@
-import DirichletDivisor.Gevrey
-import DirichletDivisor.Decay
+module
+
+public import DirichletDivisor.Gevrey
+public import DirichletDivisor.Decay
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

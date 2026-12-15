@@ -1,5 +1,9 @@
-import DirichletDivisor.FrequencyLocalized.CubicDyadic
-import DirichletDivisor.FrequencyLocalized.BandPartition
+module
+
+public import DirichletDivisor.FrequencyLocalized.CubicDyadic
+public import DirichletDivisor.FrequencyLocalized.BandPartition
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

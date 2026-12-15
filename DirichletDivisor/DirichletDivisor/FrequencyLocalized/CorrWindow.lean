@@ -1,4 +1,8 @@
-import DirichletDivisor.FrequencyLocalized.Hyperbola
+module
+
+public import DirichletDivisor.FrequencyLocalized.Hyperbola
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

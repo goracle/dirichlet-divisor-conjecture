@@ -1,5 +1,9 @@
-import DirichletDivisor.ThreeTen.ReciprocalBlockErrorLedger
-import DirichletDivisor.FrequencyLocalized.CubicTaylorTail
+module
+
+public import DirichletDivisor.ThreeTen.ReciprocalBlockErrorLedger
+public import DirichletDivisor.FrequencyLocalized.CubicTaylorTail
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

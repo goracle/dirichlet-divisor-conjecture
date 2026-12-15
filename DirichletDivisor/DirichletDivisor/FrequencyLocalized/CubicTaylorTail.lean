@@ -1,6 +1,10 @@
-import DirichletDivisor.ThreeTen.ReciprocalTaylorTail
-import DirichletDivisor.FrequencyLocalized.CubicEnvelope
-import DirichletDivisor.FrequencyLocalized.CubicParameters
+module
+
+public import DirichletDivisor.ThreeTen.ReciprocalTaylorTail
+public import DirichletDivisor.FrequencyLocalized.CubicEnvelope
+public import DirichletDivisor.FrequencyLocalized.CubicParameters
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

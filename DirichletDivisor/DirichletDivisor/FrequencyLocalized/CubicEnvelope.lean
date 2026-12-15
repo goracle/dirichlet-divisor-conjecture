@@ -1,6 +1,10 @@
-import DirichletDivisor.ThreeTen.ReciprocalMomentTable
-import DirichletDivisor.ThreeTen.ReciprocalEnvelopeApproximation
-import DirichletDivisor.FrequencyLocalized.CubicMomentTable
+module
+
+public import DirichletDivisor.ThreeTen.ReciprocalMomentTable
+public import DirichletDivisor.ThreeTen.ReciprocalEnvelopeApproximation
+public import DirichletDivisor.FrequencyLocalized.CubicMomentTable
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

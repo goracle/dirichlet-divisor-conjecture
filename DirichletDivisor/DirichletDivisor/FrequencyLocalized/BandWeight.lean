@@ -1,5 +1,9 @@
-import DirichletDivisor.FrequencyLocalized.BandKernel
-import DirichletDivisor.FrequencyLocalized.BandPoisson
+module
+
+public import DirichletDivisor.FrequencyLocalized.BandKernel
+public import DirichletDivisor.FrequencyLocalized.BandPoisson
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 
