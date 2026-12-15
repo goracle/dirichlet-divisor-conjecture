@@ -137,24 +137,31 @@ lemma map_pow_of_hdu (d : RingDeriv F) {x u : F} (hdu : d u = -(d x) * u ^ 2)
     push_cast
     ring
 
-  /-- A derivation kills natural-number casts. -/
+/-- A derivation kills natural-number casts. -/
 lemma map_natCast (d : RingDeriv F) (n : ℕ) : d (n : F) = 0 := by
   induction n with
-  | zero => exact d.map_zero
+  | zero =>
+      rw [Nat.cast_zero]
+      exact d.map_zero
   | succ n ih =>
-      rw [Nat.cast_succ, d.map_add, ih, d.map_one]
+      rw [Nat.cast_succ, d.map_add, ih, d.map_one, add_zero]
+
+/-- A derivation kills every power of an element it kills. -/
+lemma map_pow_of_map_zero (d : RingDeriv F) {a : F}
+    (ha : d a = 0) (n : ℕ) : d (a ^ n) = 0 := by
+  induction n with
+  | zero =>
+      rw [pow_zero]
+      exact d.map_one
+  | succ n ih =>
+      rw [pow_succ, d.leibniz, ih, ha]
       simp
 
-  /-- A derivation kills every power of an element it kills. -/
-  lemma map_pow_of_map_zero (d : RingDeriv F) {a : F}
-      (ha : d a = 0) (n : ℕ) : d (a ^ n) = 0 := by
-    induction n with
-    | zero => exact d.map_one
-    | succ n ih =>
-        rw [pow_succ, d.leibniz, ih, ha]
-        simp
-
 end RingDeriv
+
+section CentralCorrection
+
+variable {F : Type*} [CommRing F]
 
 /-- The odd double factorial (2n - 1)!!, with (-1)!! = 1. -/
 def oddDoubleFactorial : ℕ → ℕ
@@ -255,7 +262,6 @@ theorem centralCorrection_succ
         Finset.sum_range_succ' _ _
       _ = _ := by
         simp [centralCorrectionTerm, oddDoubleFactorial]
-        ring
   calc
     d (centralCorrection g u j * u) + g j * u ^ 2
         = (∑ i ∈ Finset.range j,
@@ -267,6 +273,8 @@ theorem centralCorrection_succ
           intro i hi
           exact (hshift i).symm
     _ = centralCorrection g u (j + 1) := hsplit.symm
+
+end CentralCorrection
 
 section Field
 
