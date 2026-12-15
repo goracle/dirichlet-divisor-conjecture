@@ -67,8 +67,13 @@ theorem exists_uniform_symG_derivatives_16 :
         |iteratedDeriv j (symG α R) ρ| ≤
           C * (R : ℝ) ^ j * ((1 + ρ) ^ 4 * (ρ⁻¹) ^ j))
     (fun j C C' hCC' hQ R α ρ hR hjR hα hρ =>
-      (hQ R α ρ hR hjR hα hρ).trans
-        (mul_le_mul_of_nonneg_right hCC' (by positivity)))
+      have hCR : C * (R : ℝ) ^ j ≤ C' * (R : ℝ) ^ j :=
+        mul_le_mul_of_nonneg_right hCC' (by positivity)
+      have hscale :
+          C * (R : ℝ) ^ j * ((1 + ρ) ^ 4 * (ρ⁻¹) ^ j) ≤
+            C' * (R : ℝ) ^ j * ((1 + ρ) ^ 4 * (ρ⁻¹) ^ j) :=
+        mul_le_mul_of_nonneg_right hCR (by positivity)
+      (hQ R α ρ hR hjR hα hρ).trans hscale)
     abs_iteratedDeriv_symG_le 16
   exact ⟨C, hC, fun j hj R α ρ hR hjR hα hρ =>
     hQ j hj R α ρ hR hjR hα hρ⟩
