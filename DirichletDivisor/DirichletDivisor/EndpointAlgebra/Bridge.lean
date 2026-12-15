@@ -229,16 +229,16 @@ noncomputable def smoothDerivScaled (w : smoothRing) : RingDeriv smoothRing wher
 /-- The logarithmic parameterization of one component of the punctured real
 line: t ↦ σ exp(t), where σ is any fixed nonzero real number. -/
 def expCoordinate (σ : ℝ) : smoothRing :=
-  ⟨fun t => ((σ * Real.exp t : ℝ) : ℂ), by
-    exact Complex.ofRealCLM.contDiff.comp
-      (contDiff_const.mul Real.contDiff_exp)⟩
+  ⟨fun t => ((σ * Real.exp t : ℝ) : ℂ), mem_smoothRing.mpr (by
+    simpa only [Function.comp_apply] using
+      (Complex.ofRealCLM.contDiff.comp
+        (contDiff_const.mul Real.contDiff_exp)))⟩
 
 lemma expCoordinate_ne_zero {σ : ℝ} (hσ : σ ≠ 0) :
     ∀ t : ℝ, (expCoordinate σ : ℝ → ℂ) t ≠ 0 := by
   intro t
-  change (σ : ℂ) * (Real.exp t : ℂ) ≠ 0
-  exact mul_ne_zero (by exact_mod_cast hσ)
-    (by exact_mod_cast (Real.exp_ne_zero t))
+  change ((σ * Real.exp t : ℝ) : ℂ) ≠ 0
+  exact_mod_cast (mul_ne_zero hσ (Real.exp_ne_zero t))
 
 /-- The reciprocal of the logarithmic coordinate, globally smooth in t. -/
 noncomputable def expCoordinateInv (σ : ℝ) (hσ : σ ≠ 0) : smoothRing :=
@@ -255,15 +255,19 @@ lemma smoothDeriv_expCoordinate (σ : ℝ) :
     smoothDeriv (expCoordinate σ) = expCoordinate σ := by
   apply Subtype.ext
   funext t
-  show deriv (fun y : ℝ => ((σ * Real.exp y : ℝ) : ℂ)) t =
-    ((σ * Real.exp t : ℝ) : ℂ)
   have hExp : HasDerivAt (fun y : ℝ => (Real.exp y : ℂ))
       (Real.exp t : ℂ) t :=
     (Real.hasDerivAt_exp t).ofReal_comp
   have hConst : HasDerivAt (fun _ : ℝ => (σ : ℂ)) 0 t :=
     hasDerivAt_const t (σ : ℂ)
   have hmul := hConst.mul hExp
-  simpa only [Complex.ofReal_mul, zero_mul, zero_add] using hmul.deriv
+  have hfun :
+      (fun y : ℝ => ((σ * Real.exp y : ℝ) : ℂ)) =
+        (fun _ : ℝ => (σ : ℂ)) * (fun y : ℝ => (Real.exp y : ℂ)) := by
+    funext y
+    simp
+  rw [hfun]
+  simpa only [zero_mul, zero_add] using hmul.deriv
 
 /-- With respect to D, the physical coordinate has derivative one. -/
 lemma expCoordinateDeriv_coordinate (σ : ℝ) (hσ : σ ≠ 0) :
@@ -310,7 +314,8 @@ theorem expCoordinate_centralCorrection_succ
           (expCoordinateInv σ hσ) (j + 1) := by
   apply centralCorrection_succ
   · exact expCoordinateDeriv_coordinate σ hσ
-  · exact expCoordinateDeriv_inv σ hσ
+  · rw [expCoordinateDeriv_coordinate σ hσ]
+    simpa using expCoordinateDeriv_inv σ hσ
   · intro m
     exact expCoordinateDeriv_const σ hσ (g m)
 
