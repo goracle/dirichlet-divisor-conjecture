@@ -139,6 +139,44 @@ theorem deriv_highThetaBand (v : ℝ) :
     deriv highThetaBand v =
       -3 * eta (3 * v - 5) + 6 * eta (6 * v - 5) :=
   (highThetaBand_hasDerivAt v).deriv
+
+/-- The active band is the integral of eta across the interval between its two
+moving cutoff endpoints. -/
+theorem highThetaBand_eq_intervalIntegral (v : ℝ) :
+    highThetaBand v = ∫ u in (3 * v - 5)..(6 * v - 5), eta u := by
+  change highThetaCut (v / 2) - highThetaCut v = _
+  unfold highThetaCut thetaCut
+  have hleft : 2 * (3 * (v / 2) - 1) - 3 = 3 * v - 5 := by ring
+  have hright : 2 * (3 * v - 1) - 3 = 6 * v - 5 := by ring
+  rw [hleft, hright]
+  have hsum := intervalIntegral.integral_add_adjacent_intervals
+    (eta_intervalIntegrable (3 * v - 5) (6 * v - 5))
+    (eta_intervalIntegrable (6 * v - 5) 1)
+  rw [← hsum]
+  ring
+
+/-- Parameterize the interval defining the active band by t in [0,1].
+This form exposes the compact rectangular domain used in the kernel Fubini step. -/
+theorem highThetaBand_eq_paramIntegral (v : ℝ) (hv : 0 < v) :
+    highThetaBand v =
+      ∫ t in (0 : ℝ)..1, (3 * v) * eta (3 * v * (1 + t) - 5) := by
+  rw [highThetaBand_eq_intervalIntegral]
+  have hcomp := intervalIntegral.integral_comp_mul_add (f := eta)
+    (a := (0 : ℝ)) (b := 1) (c := 3 * v) (by positivity) (3 * v - 5)
+  rw [show (3 * v) * 0 + (3 * v - 5) = 3 * v - 5 by ring,
+    show (3 * v) * 1 + (3 * v - 5) = 6 * v - 5 by ring,
+    smul_eq_mul] at hcomp
+  calc
+    ∫ u in (3 * v - 5)..(6 * v - 5), eta u
+        = (3 * v) * ∫ t in (0 : ℝ)..1, eta (3 * v * t + (3 * v - 5)) := hcomp
+    _ = ∫ t in (0 : ℝ)..1, (3 * v) * eta (3 * v * t + (3 * v - 5)) := by
+      rw [intervalIntegral.integral_const_mul]
+    _ = ∫ t in (0 : ℝ)..1, (3 * v) * eta (3 * v * (1 + t) - 5) := by
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro t _
+      congr 2
+      ring
 theorem bandWeight_zero_of_le (T : ℝ) (hT : 0 < T) (t : ℝ) (ht : t ≤ 2 * T / 3) :
     bandWeight T t = 0 := by
   unfold bandWeight
