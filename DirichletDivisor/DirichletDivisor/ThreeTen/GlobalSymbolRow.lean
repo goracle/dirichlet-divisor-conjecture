@@ -648,9 +648,8 @@ theorem tsum_stationaryRowRemainderMass_log_order_le_one_div
       exact lt_of_lt_of_le hlarge (le_trans (le_max_left _ _) hN)
     exact_mod_cast this
   have hR : 16 ≤ stationaryRowLogOrder Nnat := by
-    apply le_trans (by norm_num)
-    exact stationaryRowLogOrder_ge64 Nnat
-      ((le_max_left _ _).trans hN)
+    exact (by norm_num : 16 ≤ 64).trans
+      (stationaryRowLogOrder_ge64 Nnat ((le_max_left _ _).trans hN))
   have hscale :
       stationaryRowRemainderBudgetConstant *
         (stationaryRowLogOrder Nnat : ℝ) ^ 16 ≤ N ^ 2 := by
