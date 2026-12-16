@@ -319,19 +319,19 @@ theorem highBandLift_step_original (M : HighBandMinFacMachine)
           cases hc
           change some (Turing.TM2.stepAux
               (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper
-                (Sum.inl label'))
+                (Sum.inl label))
               (Sum.inl s) (highBandLiftStacks M W WΓ S)) =
             some (highBandLiftCfg M W WΓ WL WS resumeLabel
-              (Turing.TM2.stepAux (M.machine.tm.m label') s S))
+              (Turing.TM2.stepAux (M.machine.tm.m label) s S))
           change some (Turing.TM2.stepAux
               (highBandLiftStmt M W WΓ WL WS resumeLabel
-                (M.machine.tm.m label'))
+                (M.machine.tm.m label))
               (Sum.inl s) (highBandLiftStacks M W WΓ S)) =
             some (highBandLiftCfg M W WΓ WL WS resumeLabel
-              (Turing.TM2.stepAux (M.machine.tm.m label') s S))
+              (Turing.TM2.stepAux (M.machine.tm.m label) s S))
           exact congrArg some
             (highBandLiftStmt_stepAux M W WΓ WL WS resumeLabel
-              (M.machine.tm.m label') s S)
+              (M.machine.tm.m label) s S)
 
 /-- At the return boundary, the lifted original program has redirected
 control to the wrapper continuation while retaining the original terminal
