@@ -142,3 +142,6 @@ This removes the former kernel-decay bottleneck. `BandTail` proves the actual `p
    * **Still-open algorithmic input:** prove or cite a deterministic per-integer factorization routine with cost `m^{o(1)}`. The middle/low cubic and quadratic evaluator primitives also remain external.
 
 5. **End-to-end error and scale ledger.** Once the product-fiber cost is closed, combine high-mode interior and tail, middle-mode, low-mode, small-column (\(a<X_0\)), and Sladkey low-forest contributions into one error bound \(\le 1/N\) and total deterministic runtime \(N^{3/10+o(1)}\). The low/middle evaluator primitives and external deterministic factoring theorem remain separate assumptions, not completed internal implementations.
+
+
+**Low/middle evaluator contract note (2026-12-16).** `OracleContract.lean` names the quadratic and cubic accuracy hypotheses as `QuadMomentSpec` and `CubicMomentSpec`, and derives the existing `≤1/N` error ledgers from those inputs. The cubic specification is stated on the formalized `|q₃|≤2K` range. As detailed in `3-10_low_mid_evaluator_contract.md`, Hiary's stated cubic theorem directly covers `|q₃|≤K`; the factor-two sub-blocking/recentering recombination and the claimed precomputation budget remain explicit analytic obligations. The module does not implement either evaluator or prove their polylogarithmic runtime.
