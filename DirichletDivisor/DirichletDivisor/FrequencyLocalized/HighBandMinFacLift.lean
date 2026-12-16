@@ -321,7 +321,12 @@ theorem highBandLift_step_original (M : HighBandMinFacMachine)
               (Sum.inl s) (highBandLiftStacks M W WΓ S)) =
             some (highBandLiftCfg M W WΓ WL WS resumeLabel
               (Turing.TM2.stepAux (M.machine.tm.m label') s S))
-          rw [highBandLiftProgram_original]
+          change some (Turing.TM2.stepAux
+              (highBandLiftStmt M W WΓ WL WS resumeLabel
+                (M.machine.tm.m label'))
+              (Sum.inl s) (highBandLiftStacks M W WΓ S)) =
+            some (highBandLiftCfg M W WΓ WL WS resumeLabel
+              (Turing.TM2.stepAux (M.machine.tm.m label') s S))
           exact congrArg some
             (highBandLiftStmt_stepAux M W WΓ WL WS resumeLabel
               (M.machine.tm.m label') s S)
