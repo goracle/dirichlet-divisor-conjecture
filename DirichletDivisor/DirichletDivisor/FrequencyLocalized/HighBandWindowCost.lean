@@ -3157,6 +3157,24 @@ noncomputable def highBandRepeatedMinFacCostUpperBound
     (n : ℕ) (C_F ε : ℝ) : ℝ :=
   (highBandRepeatedMinFacCount n : ℝ) * (C_F * (n : ℝ) ^ ε)
 
+/-- Every recursive cofactor is no larger than the original input. Thus a
+pointwise per-call envelope C_F * r^ε gives the common envelope C_F * n^ε
+for each call made while factoring n. -/
+theorem highBand_minFac_call_cost_le_original_envelope
+    (minFacCost : ℕ → ℝ) (r n : ℕ) (ε C_F : ℝ)
+    (hε : 0 ≤ ε) (hCF : 0 ≤ C_F)
+    (hr : 0 < r) (hrn : r ≤ n)
+    (hcost : ∀ m : ℕ, 0 < m →
+      minFacCost m ≤ C_F * (m : ℝ) ^ ε) :
+    minFacCost r ≤ C_F * (n : ℝ) ^ ε := by
+  have hrnR : (r : ℝ) ≤ (n : ℝ) := by
+    exact_mod_cast hrn
+  have hpow :
+      (r : ℝ) ^ ε ≤ (n : ℝ) ^ ε :=
+    Real.rpow_le_rpow (Nat.cast_nonneg r) hrnR hε
+  exact (hcost r hr).trans (mul_le_mul_of_nonneg_left hpow hCF)
+
+
 /-- The repeated minimum-factor loop has subpower total call cost whenever
 one minimum-factor call has subpower cost. The second epsilon in the
 exponent comes from the n^epsilon bound for the number of extraction steps. -/
