@@ -113,6 +113,53 @@ def highBandLiftProgram (M : HighBandMinFacMachine)
       highBandLiftStmt M W WΓ WL WS continue (M.machine.tm.m label)
   | Sum.inr label => wrapper label
 
+/-- Bundle the lifted transition table as one finite TM2 machine. The
+input and output stacks are wrapper-owned stacks; the wrapper is responsible
+for copying the external binary input onto the embedded minFac input stack
+and for eventually writing its complete output to the designated wrapper
+output stack. -/
+def highBandLiftFinTM2 (M : HighBandMinFacMachine)
+    (W : Type) [DecidableEq W] [Fintype W]
+    (WΓ : W → Type)
+    (inputStack outputStack : W)
+    [Fintype (WΓ inputStack)]
+    (WL : Type) [Fintype WL]
+    (WS : Type) [Fintype WS]
+    (wrapperMain wrapperInitial continue : WL)
+    (wrapper : WL →
+      Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
+        (HighBandLiftLabel M WL) (HighBandLiftState M WS)) :
+    Turing.FinTM2 where
+  K := HighBandLiftStackIndex M W
+  kDecidableEq := inferInstance
+  kFin := inferInstance
+  k₀ := Sum.inr inputStack
+  k₁ := Sum.inr outputStack
+  Γ := highBandLiftAlphabet M W WΓ
+  Λ := HighBandLiftLabel M WL
+  main := Sum.inr wrapperMain
+  ΛFin := inferInstance
+  σ := HighBandLiftState M WS
+  initialState := Sum.inr wrapperInitial
+  σFin := inferInstance
+  Γk₀Fin := inferInstance
+  m := highBandLiftProgram M W WΓ WL WS continue wrapper
+
+/-- The disjoint-sum lift preserves the all-stacks finite-alphabet property
+of the single-call machine, provided the wrapper alphabets are finite. -/
+theorem highBandLift_finiteAlphabets (M : HighBandMinFacMachine)
+    (W : Type) (WΓ : W → Type)
+    (hWΓ : ∀ w, Finite (WΓ w)) :
+    ∀ k : HighBandLiftStackIndex M W,
+      Finite (highBandLiftAlphabet M W WΓ k) := by
+  intro k
+  cases k with
+  | inl k =>
+      letI : Finite (M.machine.tm.Γ k) := M.finiteAlphabets k
+      infer_instance
+  | inr w =>
+      exact hWΓ w
+
 /-- Embed a stack family into the lifted stack family, storing each original
 symbol as some symbol and leaving wrapper stacks empty. -/
 def highBandLiftStacks (M : HighBandMinFacMachine)
