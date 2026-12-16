@@ -1627,5 +1627,98 @@ theorem highBand_column_interior_mem_corrWindow
     Y b.toNat (a, b.toNat) hpair
 
 
+
+/-- The common high-band factorization call set: one natural integer per
+product-window location, independent of the number of divisor pairs or bands. -/
+noncomputable def highBandFactorizationCalls
+    (N Y : ℕ) (U H : ℝ) : Finset ℕ :=
+  window (N : ℝ) ((Y : ℝ) * U / H)
+
+/-- The exact high-band pair set used by the once-per-product factorization
+scheme, with a finite row range large enough to contain every interior b. -/
+noncomputable def highBandFactorizationPairSet
+    (N Y : ℕ) (U H : ℝ) : Finset (ℕ × ℕ) :=
+  windowPairSet (N : ℝ) ((Y : ℝ) * U / H) Y
+    (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)
+
+/-- Every high-band interior pair, from any band T≥H, is represented in the
+finite pair set whose products are grouped by CorrWindow. -/
+theorem highBand_column_interior_mem_factorizationPairSet
+    (N a Y : ℕ) (b : ℤ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hinterior :
+      |(N : ℝ) - (a : ℝ) * (b : ℝ)| < (a : ℝ) * U / T) :
+    (a, b.toNat) ∈ highBandFactorizationPairSet N Y U H := by
+  have hbpos := highBand_column_interior_translate_pos
+    N a Y b U H T haY hU hH hHT hwindow hinterior
+  have hbcast : (b.toNat : ℤ) = b :=
+    Int.toNat_of_nonneg (le_of_lt hbpos)
+  have hbNatPos : 0 < b.toNat := by
+    have h : (0 : ℤ) < (b.toNat : ℤ) := hbcast ▸ hbpos
+    exact_mod_cast h
+  have hprodMem : a * b.toNat ∈ highBandFactorizationCalls N Y U H :=
+    highBand_column_interior_mem_corrWindow N a Y b U H T
+      ha haY hU hH hHT hwindow hinterior
+  have hprodRange :
+      a * b.toNat <
+        ⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1 := by
+    have h := hprodMem
+    unfold highBandFactorizationCalls window at h
+    rcases Finset.mem_filter.mp h with ⟨hrange, _⟩
+    exact Finset.mem_range.mp hrange
+  have hbLeProd : b.toNat ≤ a * b.toNat :=
+    Nat.le_mul_of_pos_left _ (by omega : 0 < a)
+  have hbUpper :
+      b.toNat ≤ ⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1 := by
+    omega
+  have hbase :
+      (a, b.toNat) ∈
+        Finset.Icc 1 Y ×ˢ
+          Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) := by
+    rw [Finset.mem_product]
+    exact ⟨Finset.mem_Icc.mpr ⟨ha, haY⟩,
+      Finset.mem_Icc.mpr ⟨hbNatPos, hbUpper⟩⟩
+  have hnear := mem_window hprodMem
+  unfold highBandFactorizationPairSet windowPairSet
+  rw [Finset.mem_filter]
+  exact ⟨hbase, by simpa using hnear⟩
+
+/-- The distinct high-band interior products are a subset of the once-per-
+product factorization call set. -/
+theorem highBandFactorizationPairSet_products_subset_calls
+    (N Y : ℕ) (U H : ℝ) :
+    (windowProductSet (N : ℝ) ((Y : ℝ) * U / H) Y
+      (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)) ⊆
+      highBandFactorizationCalls N Y U H := by
+  unfold highBandFactorizationCalls
+  exact windowProductSet_subset _ _ _ _
+
+/-- The factorization call count is bounded by the number of integers in
+the common window, hence by 2YU/H+1. -/
+theorem highBandFactorizationCalls_card_le
+    (N Y : ℕ) (U H : ℝ) (hU : 0 ≤ U) (hH : 0 < H) :
+    ((highBandFactorizationCalls N Y U H).card : ℝ) ≤
+      2 * ((Y : ℝ) * U / H) + 1 := by
+  unfold highBandFactorizationCalls
+  exact factorization_window_card_le (N : ℝ) ((Y : ℝ) * U / H)
+    (Nat.cast_nonneg N) (div_nonneg (mul_nonneg (Nat.cast_nonneg Y) hU) hH.le)
+
+/-- The number of distinct products represented by the high-band interior
+pair set has the same O(YU/H) factorization-call bound. -/
+theorem highBandFactorizationProducts_card_le
+    (N Y : ℕ) (U H : ℝ) (hU : 0 ≤ U) (hH : 0 < H) :
+    ((windowProductSet (N : ℝ) ((Y : ℝ) * U / H) Y
+      (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).card : ℝ) ≤
+      2 * ((Y : ℝ) * U / H) + 1 := by
+  exact (Nat.cast_le.mpr
+    (windowProductSet_card_le (N : ℝ) ((Y : ℝ) * U / H) Y
+      (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1))).trans
+    (factorization_window_card_le (N : ℝ) ((Y : ℝ) * U / H)
+      (Nat.cast_nonneg N)
+      (div_nonneg (mul_nonneg (Nat.cast_nonneg Y) hU) hH.le))
+
+
 end ThreeTen
 end DirichletDivisor
