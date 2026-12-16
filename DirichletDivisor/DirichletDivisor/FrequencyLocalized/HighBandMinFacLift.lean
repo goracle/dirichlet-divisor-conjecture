@@ -633,6 +633,22 @@ def highBandMinFacLiftOneCallEncodeOutput (M : HighBandMinFacMachine)
     (Computability.encodeNat m)).map some
 
 
+/-- Extensionality for TM2 configurations, including their stack family. -/
+private theorem highBandTM2Cfg_ext {K : Type*} [DecidableEq K]
+    {Γ : K → Type*} {Λ σ : Type*}
+    {a b : Turing.TM2.Cfg Γ Λ σ}
+    (hl : a.l = b.l) (hv : a.var = b.var)
+    (hs : ∀ k, a.stk k = b.stk k) : a = b := by
+  cases a with
+  | mk al av astk =>
+    cases b with
+    | mk bl bv bstk =>
+      cases hl
+      cases hv
+      have hstk : astk = bstk := funext hs
+      cases hstk
+      rfl
+
 /-- The lifted one-call machine starts in exactly the image of the
 original minFac machine's canonical input configuration. -/
 theorem highBandMinFacLiftOneCall_init_eq (M : HighBandMinFacMachine)
@@ -642,7 +658,7 @@ theorem highBandMinFacLiftOneCall_init_eq (M : HighBandMinFacMachine)
       highBandLiftCfg M Unit highBandMinFacLiftAuxAlphabet Unit Unit ()
         (Turing.initList M.machine.tm
           (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat n))) := by
-  apply Turing.TM2.Cfg.ext
+  apply highBandTM2Cfg_ext
   · rfl
   · rfl
   · intro k
@@ -671,10 +687,17 @@ theorem highBandMinFacLiftOneCall_return_step (M : HighBandMinFacMachine)
         (highBandMinFacHaltConfig M n)) =
       some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
         (highBandMinFacLiftOneCallOutput M n)) := by
+  change Turing.TM2.step
+    (highBandLiftProgram M Unit highBandMinFacLiftAuxAlphabet Unit Unit ()
+      (highBandMinFacLiftOneCallWrapper M))
+    (highBandLiftCfg M Unit highBandMinFacLiftAuxAlphabet Unit Unit ()
+      (highBandMinFacHaltConfig M n)) =
+    some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
+      (highBandMinFacLiftOneCallOutput M n))
   rw [highBandLift_step_at_return M Unit highBandMinFacLiftAuxAlphabet
     Unit Unit () (highBandMinFacLiftOneCallWrapper M) n]
   apply congrArg some
-  apply Turing.TM2.Cfg.ext
+  apply highBandTM2Cfg_ext
   · rfl
   · rfl
   · intro k
@@ -733,10 +756,17 @@ def highBandMinFacLiftOneCall_outputs (M : HighBandMinFacMachine)
           Unit Unit () (highBandMinFacHaltConfig M n))
         (some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
           (highBandMinFacLiftOneCallOutput M n))) 1 := by
-    refine ⟨⟨1, ?_⟩, by omega⟩
-    simpa only [Function.iterate_succ_apply',
-      Function.iterate_zero_apply] using
-      highBandMinFacLiftOneCall_return_step M n
+    refine ⟨⟨1, ?_⟩, Nat.le_refl _⟩
+    change (fun c => c.bind (Turing.TM2.step
+      (highBandLiftProgram M Unit highBandMinFacLiftAuxAlphabet Unit Unit ()
+        (highBandMinFacLiftOneCallWrapper M))))^[1]
+      (some (highBandLiftCfg M Unit highBandMinFacLiftAuxAlphabet
+        Unit Unit () (highBandMinFacHaltConfig M n))) =
+      some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
+        (highBandMinFacLiftOneCallOutput M n))
+    rw [Function.iterate_succ_apply']
+    simp only [Function.iterate_zero_apply, Option.some_bind]
+    exact highBandMinFacLiftOneCall_return_step M n
   have hCombined := StateTransition.EvalsToInTime.trans
     (Turing.TM2.step (highBandLiftProgram M Unit
       highBandMinFacLiftAuxAlphabet Unit Unit ()
@@ -749,7 +779,7 @@ def highBandMinFacLiftOneCall_outputs (M : HighBandMinFacMachine)
     (some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
       (highBandMinFacLiftOneCallOutput M n)))
     hRun hReturn
-  simpa [Nat.add_comm] using hCombined
+  simpa [Nat.add_comm, highBandMinFacLiftOneCallProgram] using hCombined
 
 
 /-- Bundle the lifted finite machine with its exact wrapped binary encodings.
@@ -769,7 +799,7 @@ def highBandMinFacLiftOneCallComputableInTime (M : HighBandMinFacMachine) :
     intro n
     simpa [highBandMinFacLiftOneCallInput,
       highBandMinFacLiftOneCallEncodeOutput,
-      highBandMinFacLiftOneCallOutput] using
+      highBandMinFacLiftOneCallOutput, List.map_id] using
       highBandMinFacLiftOneCall_outputs M n
 
 /-- Every stack alphabet of the bundled one-call machine is finite. -/
