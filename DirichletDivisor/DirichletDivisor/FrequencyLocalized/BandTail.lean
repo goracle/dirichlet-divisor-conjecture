@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.BandWeight
+public import DirichletDivisor.FrequencyLocalized.CorrWindow
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Logic.Equiv.Nat
 
@@ -1577,6 +1578,54 @@ theorem highBand_column_interior_translate_pos
   have hcommon := highBand_column_interior_common_window_bound
     N a Y b U H T haY hU hH hHT hinterior
   linarith
+
+
+
+/-- Every high-band interior divisor translate with b>0 is an ordinary
+positive product in the existing finite CorrWindow. -/
+theorem highBand_column_interior_mem_corrWindow
+    (N a Y : ℕ) (b : ℤ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hinterior :
+      |(N : ℝ) - (a : ℝ) * (b : ℝ)| < (a : ℝ) * U / T) :
+    a * b.toNat ∈ window (N : ℝ) ((Y : ℝ) * U / H) := by
+  have hbpos := highBand_column_interior_translate_pos
+    N a Y b U H T haY hU hH hHT hwindow hinterior
+  have hbcast : (b.toNat : ℤ) = b :=
+    Int.toNat_of_nonneg (le_of_lt hbpos)
+  have hbNatPos : 0 < b.toNat := by
+    have h : (0 : ℤ) < (b.toNat : ℤ) := hbcast ▸ hbpos
+    exact_mod_cast h
+  have hcast : ((a * b.toNat : ℕ) : ℝ) =
+      (a : ℝ) * (b : ℝ) := by
+    rw [Nat.cast_mul]
+    exact congrArg (fun z : ℝ => (a : ℝ) * z)
+      (by exact_mod_cast hbcast)
+  have hcommon := highBand_column_interior_common_window_bound
+    N a Y b U H T haY hU hH hHT hinterior
+  have hnearNat :
+      |(N : ℝ) - ((a * b.toNat : ℕ) : ℝ)| <
+        (Y : ℝ) * U / H := by
+    simpa [hcast] using hcommon
+  have hbase :
+      (a, b.toNat) ∈
+        Finset.Icc 1 Y ×ˢ Finset.Icc 1 b.toNat := by
+    rw [Finset.mem_product]
+    constructor
+    · exact Finset.mem_Icc.mpr ⟨ha, haY⟩
+    · exact Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩
+  have hpair :
+      (a, b.toNat) ∈
+        (Finset.Icc 1 Y ×ˢ Finset.Icc 1 b.toNat).filter
+          (fun p =>
+            |(N : ℝ) - ((p.1 * p.2 : ℕ) : ℝ)| <
+              (Y : ℝ) * U / H) := by
+    rw [Finset.mem_filter]
+    exact ⟨hbase, by simpa using hnearNat⟩
+  exact prod_mem_window (N : ℝ) ((Y : ℝ) * U / H)
+    Y b.toNat (a, b.toNat) hpair
 
 
 end ThreeTen
