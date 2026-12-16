@@ -2129,6 +2129,16 @@ theorem highBand_factorization_pair_card_le_sum_divisor_counts_real
       ∑ m ∈ highBandFactorizationCalls N Y U H, ((m.divisors).card : ℝ) := by
   exact_mod_cast highBand_factorization_pair_card_le_sum_divisor_counts N Y U H
 
+/-- Operation-count model for the high-band product-window routine.
+Each distinct product in the common window is factored once. Its restricted
+divisor pairs are enumerated once, and each such pair is tested against the
+finite family of J active dyadic bands. -/
+noncomputable def highBandFactorizationWork
+    (N Y J : ℕ) (U H : ℝ) (factorCost : ℕ → ℝ) : ℝ :=
+  (∑ m ∈ highBandFactorizationCalls N Y U H, factorCost m) +
+    ((J : ℝ) + 1) *
+      ((highBandFactorizationPairSet N Y U H).card : ℝ)
+
 /-- The full operation count can be bounded directly by actual factorization
 costs plus the exact sum of divisor counts, without choosing a uniform
 maximum divisor bound. -/
@@ -2229,7 +2239,7 @@ theorem highBand_finite_band_count_le_logb (N : ℕ) :
     (highBandFiniteBandCount N : ℝ) ≤ (Nat.log 2 N : ℝ) + 1 := by
       exact_mod_cast highBand_finite_band_count_le_nat_log N
     _ ≤ Real.logb 2 (N : ℝ) + 1 :=
-      add_le_add_right (natLog_le_logb N 2) 1
+      add_le_add_right (Real.natLog_le_logb N 2) 1
 
 /-- For N≥2, J=clog₂ N obeys the explicit polylogarithmic envelope
 J+1 ≤ (3/log 2) log N. -/
@@ -2243,7 +2253,7 @@ theorem highBand_finite_band_count_add_one_le_log
   have hlogN : Real.log 2 ≤ Real.log (N : ℝ) :=
     Real.log_le_log (by norm_num) (by exact_mod_cast hN)
   have hratio : 1 ≤ Real.log (N : ℝ) / Real.log 2 :=
-    (le_div_iff₀ hlog2).2 hlogN
+    (le_div_iff₀ hlog2).2 (by simpa using hlogN)
   have hcount :
       (highBandFiniteBandCount N : ℝ) + 1 ≤
         Real.log (N : ℝ) / Real.log 2 + 2 := by
@@ -2256,18 +2266,8 @@ theorem highBand_finite_band_count_add_one_le_log
         ≤ Real.log (N : ℝ) / Real.log 2 + 2 := hcount
     _ ≤ Real.log (N : ℝ) / Real.log 2 +
         2 * Real.log (N : ℝ) / Real.log 2 := by
-          exact add_le_add_left htwice _
+          nlinarith [htwice]
     _ = (3 / Real.log 2) * Real.log (N : ℝ) := by ring
-
-/-- Operation-count model for the high-band product-window routine.
-Each distinct product in the common window is factored once. Its restricted
-divisor pairs are enumerated once, and each such pair is tested against the
-finite family of J active dyadic bands. -/
-noncomputable def highBandFactorizationWork
-    (N Y J : ℕ) (U H : ℝ) (factorCost : ℕ → ℝ) : ℝ :=
-  (∑ m ∈ highBandFactorizationCalls N Y U H, factorCost m) +
-    ((J : ℝ) + 1) *
-      ((highBandFactorizationPairSet N Y U H).card : ℝ)
 
 /-- Uniform per-product factoring and divisor-fiber bounds imply the exact
 finite work estimate. The factorization term is summed once over distinct
@@ -2323,8 +2323,7 @@ theorem highBand_factorization_work_le_balanced
         N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
       (dYX Y
         (⌊(N : ℝ) + (Y : ℝ) *
-          (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ) ≤ D)
-    (hDnonneg : 0 ≤ D) :
+          (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ) ≤ D) :
     highBandFactorizationWork N Y J (9 * (Real.log (N : ℝ)) ^ 2)
         H factorCost ≤
       (N : ℝ) ^ (3 / 10 : ℝ) *
@@ -2377,15 +2376,14 @@ theorem highBand_factorization_work_le_balanced_log_count_of_tau_bound
         (⌊(N : ℝ) + (Y : ℝ) *
           (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ) ≤ D := by
     intro m hm
-    calc
-      (dYX Y
-        (⌊(N : ℝ) + (Y : ℝ) *
-          (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ)
-          ≤ (m.divisors.card : ℝ) := by
-            exact_mod_cast dYX_le_divisor_card Y
-              (⌊(N : ℝ) + (Y : ℝ) *
-                (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m
-      _ ≤ D := hTau m hm
+    let X : ℕ := ⌊(N : ℝ) + (Y : ℝ) *
+      (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1
+    have hdiv : dYX Y X m ≤ (m.divisors).card :=
+      dYX_le_divisor_card Y X m
+    have hdivReal : (dYX Y X m : ℝ) ≤ ((m.divisors).card : ℝ) := by
+      exact_mod_cast hdiv
+    change (dYX Y X m : ℝ) ≤ D
+    exact hdivReal.trans (hTau m hm)
   have hJ := highBand_finite_band_count_add_one_le_log N hN
   have houter :
       0 ≤ (N : ℝ) ^ (3 / 10 : ℝ) *
