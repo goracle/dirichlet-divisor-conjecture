@@ -276,7 +276,7 @@ theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
         highBandLiftCfg]
   | halt =>
       simp [highBandLiftStmt.eq_7, Turing.TM2.stepAux.eq_7,
-        highBandLiftCfg, highBandLiftStacks]
+        highBandLiftCfg]
 
 @[simp] theorem highBandLiftStmt_halt (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
