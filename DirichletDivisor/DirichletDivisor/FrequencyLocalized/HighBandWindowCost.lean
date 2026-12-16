@@ -3091,6 +3091,56 @@ canonical factorization. -/
 noncomputable def highBandRepeatedMinFacCount (n : ℕ) : ℕ :=
   ∑ p ∈ n.primeFactors, n.factorization p
 
+/-- Explicit complete-factorization output obtained by repeated extraction of
+the smallest prime factor. Mathlib defines Nat.primeFactorsList by the
+recursion p :: primeFactorsList (n / p) with p = Nat.minFac n. -/
+def highBandRepeatedMinFacOutput (n : ℕ) : List ℕ :=
+  n.primeFactorsList
+
+/-- The factorization output follows the minimum-prime-factor recurrence. -/
+theorem highBandRepeatedMinFacOutput_add_two (n : ℕ) :
+    highBandRepeatedMinFacOutput (n + 2) =
+      Nat.minFac (n + 2) ::
+        highBandRepeatedMinFacOutput ((n + 2) / Nat.minFac (n + 2)) := by
+  simp [highBandRepeatedMinFacOutput, Nat.primeFactorsList_add_two]
+
+/-- Every entry in the repeated-extraction output is prime. -/
+theorem highBandRepeatedMinFacOutput_all_prime (n : ℕ) :
+    ∀ p ∈ highBandRepeatedMinFacOutput n, Nat.Prime p := by
+  intro p hp
+  exact Nat.prime_of_mem_primeFactorsList hp
+
+/-- The product of the repeated minimum-factor output is exactly its input. -/
+theorem highBandRepeatedMinFacOutput_prod
+    (n : ℕ) (hn : n ≠ 0) :
+    (highBandRepeatedMinFacOutput n).prod = n := by
+  exact Nat.prod_primeFactorsList hn
+
+/-- The output length is exactly the prime-extraction count used in the
+high-band operation ledger. -/
+theorem highBandRepeatedMinFacOutput_length
+    (n : ℕ) :
+    (highBandRepeatedMinFacOutput n).length =
+      highBandRepeatedMinFacCount n := by
+  rw [highBandRepeatedMinFacOutput, highBandRepeatedMinFacCount]
+  calc
+    n.primeFactorsList.length = ArithmeticFunction.cardFactors n := by
+      exact (ArithmeticFunction.cardFactors_apply (n := n)).symm
+    _ = n.factorization.sum (fun _ k => k) :=
+      ArithmeticFunction.cardFactors_eq_sum_factorization
+    _ = ∑ p ∈ n.primeFactors, n.factorization p := by
+      simp [Finsupp.sum, Finsupp.support_factorization]
+
+/-- The number of prime factors emitted, plus the one loop-termination
+unit, is bounded by the number of divisors. -/
+theorem highBandRepeatedMinFacOutput_length_add_one_le_divisor_card
+    (n : ℕ) (hn : n ≠ 0) :
+    (highBandRepeatedMinFacOutput n).length + 1 ≤
+      (n.divisors).card := by
+  rw [highBandRepeatedMinFacOutput_length]
+  exact highBand_repeated_minFac_count_succ_le_divisor_card n hn
+
+
 private theorem highBand_one_add_sum_le_prod_add_one
     {α : Type*} [DecidableEq α] (s : Finset α) (f : α → ℕ) :
     1 + ∑ a ∈ s, f a ≤ ∏ a ∈ s, (f a + 1) := by
