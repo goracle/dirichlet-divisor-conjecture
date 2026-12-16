@@ -51,9 +51,7 @@ theorem lowShellDelta3_abs_le (N X h L B : ℕ) (hN : 0 < N) (hhL : h ≤ L)
   have hXBr : (X : ℝ) ≤ (B : ℝ) := by exact_mod_cast hXB
   have hbound := low_cubic_phase_le N hN (L : ℝ) (h : ℝ) (cubicBlockLength N X : ℝ) (B : ℝ)
     (X : ℝ) (Nat.cast_nonneg h) hhLr (Nat.cast_nonneg _) hKle hXlow hXBr
-  have heq : cubicC3 h N X B = (h : ℝ) * (N : ℝ) * (cubicBlockLength N X : ℝ) ^ 3 / (B : ℝ) ^ 4 :=
-    rfl
-  rw [abs_neg, heq]
+  rw [abs_neg, abs_of_nonneg (cubicC3_nonneg h N X B)]
   exact hbound
 
 /-- The low-band Taylor polynomial: same shape as `cubicShellWeightedTaylorPolynomial`, but at
