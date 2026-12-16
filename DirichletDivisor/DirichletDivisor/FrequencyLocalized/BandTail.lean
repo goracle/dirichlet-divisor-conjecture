@@ -15,7 +15,7 @@ uses the already-proved exp_neg_div_pow_le_linear estimate. -/
 theorem highBand_sqrt_exp_summable (c : ℝ) (hc : 0 < c) :
     Summable (fun n : ℕ => Real.exp (-(c * Real.sqrt (n : ℝ)))) := by
   have hp : Summable (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) :=
-    Real.summable_nat_rpow_inv.mpr (by norm_num : (1 : ℝ) < 2)
+    Real.summable_nat_pow_inv.mpr (by norm_num : (1 : ℕ) < 2)
   refine Summable.of_norm_bounded_eventually_nat
     (hp.mul_left (24 / c ^ 4)) ?_
   filter_upwards [Filter.eventually_gt_atTop 0] with n hn
