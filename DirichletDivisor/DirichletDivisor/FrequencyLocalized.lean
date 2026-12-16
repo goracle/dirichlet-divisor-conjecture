@@ -36,6 +36,7 @@ import DirichletDivisor.FrequencyLocalized.CubicShellMomentBlock
 import DirichletDivisor.FrequencyLocalized.ExpTaylorMass
 import DirichletDivisor.FrequencyLocalized.CoeffMass
 import DirichletDivisor.FrequencyLocalized.OraclePrecision
+import DirichletDivisor.FrequencyLocalized.HighBandTailRate
 
 /-!
 # Frequency-localized divisor-sum method
