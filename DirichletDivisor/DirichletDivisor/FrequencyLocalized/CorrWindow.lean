@@ -154,6 +154,38 @@ theorem windowPairSet_card_eq_sum_dYX (N L : ℝ) (Y X : ℕ) :
   refine Finset.sum_congr rfl (fun m hm => ?_)
   exact card_fiber N L Y X m hm
 
+/-- A weighted divisor-pair sum can be grouped by its product without
+assuming that the weight depends only on the product. Each product fiber
+retains the full pair-dependent weight. -/
+theorem windowPairSet_sum_eq_sum_product_fibers
+    (N L : ℝ) (Y X : ℕ) (w : ℕ × ℕ → ℝ) :
+    (∑ p ∈ windowPairSet N L Y X, w p) =
+      ∑ m ∈ window N L,
+        ∑ p ∈ (Icc 1 Y ×ˢ Icc 1 X).filter
+          (fun p : ℕ × ℕ => p.1 * p.2 = m), w p := by
+  classical
+  have hfiber (m : ℕ) (hm : m ∈ window N L) :
+      (((Icc 1 Y ×ˢ Icc 1 X).filter
+          (fun p : ℕ × ℕ => |N - ((p.1 * p.2 : ℕ) : ℝ)| < L)).filter
+        (fun p : ℕ × ℕ => p.1 * p.2 = m)) =
+      (Icc 1 Y ×ˢ Icc 1 X).filter
+        (fun p : ℕ × ℕ => p.1 * p.2 = m) := by
+    ext p
+    simp only [mem_filter]
+    constructor
+    · rintro ⟨⟨hp, _⟩, hprod⟩
+      exact ⟨hp, hprod⟩
+    · rintro ⟨hp, hprod⟩
+      refine ⟨⟨hp, ?_⟩, hprod⟩
+      rw [hprod]
+      exact mem_window hm
+  unfold windowPairSet
+  rw [← Finset.sum_fiberwise_of_maps_to
+    (prod_mem_window N L Y X) w]
+  refine Finset.sum_congr rfl ?_
+  intro m hm
+  rw [hfiber m hm]
+
 /-- The distinct-product factorization request set has the standard
 2L+1 cardinality envelope. -/
 theorem windowProductSet_card_le_radius (N L : ℝ) (Y X : ℕ)
