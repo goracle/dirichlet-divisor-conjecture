@@ -2106,6 +2106,45 @@ theorem highBand_factorization_pair_card_le_divisor_bound
     _ = ((highBandFactorizationCalls N Y U H).card : ℝ) * D := by
       rw [Finset.sum_const, nsmul_eq_mul]
 
+/-- The total high-band pair enumeration is bounded by the sum of
+ordinary divisor counts over the once-per-product factorization window.
+This removes the artificial uniform D parameter from the exact combinatorial
+ledger; only the analytic estimate for tau(m) remains. -/
+theorem highBand_factorization_pair_card_le_sum_divisor_counts
+    (N Y : ℕ) (U H : ℝ) :
+    (highBandFactorizationPairSet N Y U H).card ≤
+      ∑ m ∈ highBandFactorizationCalls N Y U H, (m.divisors).card := by
+  rw [highBandFactorizationPairSet_card_eq_sum_dYX]
+  apply Finset.sum_le_sum
+  intro m hm
+  exact dYX_le_divisor_card Y
+    (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) m
+
+/-- Real-valued form of the exact sum-of-divisor-counts enumeration bound. -/
+theorem highBand_factorization_pair_card_le_sum_divisor_counts_real
+    (N Y : ℕ) (U H : ℝ) :
+    ((highBandFactorizationPairSet N Y U H).card : ℝ) ≤
+      ∑ m ∈ highBandFactorizationCalls N Y U H, ((m.divisors).card : ℝ) := by
+  exact_mod_cast highBand_factorization_pair_card_le_sum_divisor_counts N Y U H
+
+/-- The full operation count can be bounded directly by actual factorization
+costs plus the exact sum of divisor counts, without choosing a uniform
+maximum divisor bound. -/
+theorem highBand_factorization_work_le_sum_divisor_counts
+    (N Y J : ℕ) (U H : ℝ) (factorCost : ℕ → ℝ) :
+    highBandFactorizationWork N Y J U H factorCost ≤
+      (∑ m ∈ highBandFactorizationCalls N Y U H, factorCost m) +
+        ((J : ℝ) + 1) *
+          (∑ m ∈ highBandFactorizationCalls N Y U H,
+            ((m.divisors).card : ℝ)) := by
+  have hpair :=
+    highBand_factorization_pair_card_le_sum_divisor_counts_real N Y U H
+  have hJ : 0 ≤ (J : ℝ) + 1 := by positivity
+  unfold highBandFactorizationWork
+  exact add_le_add_left
+    (mul_le_mul_of_nonneg_left hpair hJ) _
+
+
 /-- At the balanced parameters, once-per-product factorization requests
 and divisor-pair enumeration are separate multiplicative charges. The
 factorization-call count contributes N^(3/10) polylog(N); the remaining
