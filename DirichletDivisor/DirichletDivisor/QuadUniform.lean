@@ -1,5 +1,7 @@
-import DirichletDivisor.QuadFull
+module
+public import DirichletDivisor.QuadFull
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

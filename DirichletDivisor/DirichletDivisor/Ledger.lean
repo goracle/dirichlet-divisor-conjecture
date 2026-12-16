@@ -1,4 +1,7 @@
-import DirichletDivisor.Bluestein
+module
+public import DirichletDivisor.Bluestein
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

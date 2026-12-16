@@ -1,5 +1,7 @@
-import DirichletDivisor.K2Sum
+module
+public import DirichletDivisor.K2Sum
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

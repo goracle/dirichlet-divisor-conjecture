@@ -1,5 +1,7 @@
-import DirichletDivisor.Composite
+module
+public import DirichletDivisor.Composite
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

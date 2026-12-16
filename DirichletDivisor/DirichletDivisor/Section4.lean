@@ -1,12 +1,15 @@
-import DirichletDivisor.ChebCoeff
-import DirichletDivisor.Endpoint
-import DirichletDivisor.Quad8
-import DirichletDivisor.QuadFull
-import DirichletDivisor.QuadUniform
-import DirichletDivisor.QuadGeneric
-import DirichletDivisor.QuadJH
-import DirichletDivisor.QuadVk
-import DirichletDivisor.QuadPerturb
+module
+public import DirichletDivisor.ChebCoeff
+public import DirichletDivisor.Endpoint
+public import DirichletDivisor.Quad8
+public import DirichletDivisor.QuadFull
+public import DirichletDivisor.QuadUniform
+public import DirichletDivisor.QuadGeneric
+public import DirichletDivisor.QuadJH
+public import DirichletDivisor.QuadVk
+public import DirichletDivisor.QuadPerturb
+@[expose] public section
+
 
 /-! # §4 aggregator
 

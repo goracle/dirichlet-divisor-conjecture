@@ -1,5 +1,7 @@
-import DirichletDivisor.TailSum
+module
+public import DirichletDivisor.TailSum
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 open intervalIntegral

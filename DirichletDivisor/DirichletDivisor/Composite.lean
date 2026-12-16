@@ -1,5 +1,7 @@
-import DirichletDivisor.GaussLegendre
+module
+public import DirichletDivisor.GaussLegendre
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

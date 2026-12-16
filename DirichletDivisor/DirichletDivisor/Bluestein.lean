@@ -1,4 +1,7 @@
-import DirichletDivisor.Schedule
+module
+public import DirichletDivisor.Schedule
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

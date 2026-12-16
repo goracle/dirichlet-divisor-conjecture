@@ -1,5 +1,7 @@
-import DirichletDivisor.FsDecay
+module
+public import DirichletDivisor.FsDecay
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

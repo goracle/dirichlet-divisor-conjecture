@@ -1,5 +1,8 @@
-import DirichletDivisor.Cited
-import DirichletDivisor.Lipschitz
+module
+public import DirichletDivisor.Cited
+public import DirichletDivisor.Lipschitz
+
+@[expose] public section
 
 namespace DirichletDivisor
 

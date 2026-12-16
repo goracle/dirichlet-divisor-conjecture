@@ -1,4 +1,8 @@
-import DirichletDivisor.Final
+module
+
+public import DirichletDivisor.Final
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

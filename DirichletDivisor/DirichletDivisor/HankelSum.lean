@@ -1,6 +1,8 @@
-import DirichletDivisor.Cited
-import DirichletDivisor.TailSeries
+module
+public import DirichletDivisor.Cited
+public import DirichletDivisor.TailSeries
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

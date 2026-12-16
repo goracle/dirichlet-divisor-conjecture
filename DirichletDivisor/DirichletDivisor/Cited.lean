@@ -1,5 +1,7 @@
-import DirichletDivisor.NearestInteger
+module
+public import DirichletDivisor.NearestInteger
 
+@[expose] public section
 open Finset
 
 namespace DirichletDivisor

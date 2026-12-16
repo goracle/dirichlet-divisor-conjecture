@@ -1,5 +1,7 @@
-import DirichletDivisor.Bernstein
+module
+public import DirichletDivisor.Bernstein
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

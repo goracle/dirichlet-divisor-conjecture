@@ -1,6 +1,8 @@
-import DirichletDivisor.PanelEllipse
-import DirichletDivisor.Endpoint
+module
+public import DirichletDivisor.PanelEllipse
+public import DirichletDivisor.Endpoint
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

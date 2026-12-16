@@ -1,7 +1,9 @@
-import DirichletDivisor.Section4
-import DirichletDivisor.Main
-import DirichletDivisor.Ledger
+module
+public import DirichletDivisor.Section4
+public import DirichletDivisor.Main
+public import DirichletDivisor.Ledger
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

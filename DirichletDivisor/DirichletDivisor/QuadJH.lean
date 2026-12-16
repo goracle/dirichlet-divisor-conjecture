@@ -1,6 +1,8 @@
-import DirichletDivisor.QuadGeneric
-import DirichletDivisor.VoronoiSplit
+module
+public import DirichletDivisor.QuadGeneric
+public import DirichletDivisor.VoronoiSplit
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

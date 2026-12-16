@@ -1,4 +1,7 @@
-import DirichletDivisor.Defs
+module
+public import DirichletDivisor.Defs
+
+@[expose] public section
 
 namespace DirichletDivisor
 

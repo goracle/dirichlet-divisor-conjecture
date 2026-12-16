@@ -1,5 +1,7 @@
-import DirichletDivisor.HankelSum
+module
+public import DirichletDivisor.HankelSum
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor
