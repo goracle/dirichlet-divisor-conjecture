@@ -208,7 +208,17 @@ theorem highBand_tsum_nat_split_at (n₀ : ℕ) (f : ℕ → ℝ)
     (∑' n : ℕ, f n) =
       (∑ n ∈ Finset.range n₀, f n) +
         ∑' n : ℕ, f (n₀ + n) := by
-  exact hf.sum_add_tsum_nat_add n₀ |>.symm
+  calc
+    (∑' n : ℕ, f n) =
+        (∑ n ∈ Finset.range n₀, f n) +
+          ∑' n : ℕ, f (n + n₀) :=
+      (hf.sum_add_tsum_nat_add n₀).symm
+    _ = (∑ n ∈ Finset.range n₀, f n) +
+          ∑' n : ℕ, f (n₀ + n) := by
+      congr 1
+      apply tsum_congr
+      intro n
+      rw [Nat.add_comm]
 
 
 /-- The shifted square-root exponential sequence is summable. -/
