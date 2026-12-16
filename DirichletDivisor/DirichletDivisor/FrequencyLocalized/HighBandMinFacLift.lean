@@ -38,8 +38,9 @@ abbrev HighBandLiftStackIndex (M : HighBandMinFacMachine) (W : Type) :=
 Option; wrapper stacks keep their prescribed alphabets. -/
 abbrev highBandLiftAlphabet (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) :
-    HighBandLiftStackIndex M W → Type :=
-  Sum.elim (fun k => Option (M.machine.tm.Γ k)) WΓ
+    HighBandLiftStackIndex M W → Type
+  | .inl k => Option (M.machine.tm.Γ k)
+  | .inr w => WΓ w
 
 /-- Label type of the combined control table. -/
 abbrev HighBandLiftLabel (M : HighBandMinFacMachine) (WL : Type) :=
@@ -63,8 +64,11 @@ def highBandLiftStmt (M : HighBandMinFacMachine)
   | .push k f q =>
       .push (Sum.inl k)
         (fun s => match s with
-          | Sum.inl v => some (f v)
-          | Sum.inr _ => none)
+          | Sum.inl v =>
+              (some (f v) :
+                highBandLiftAlphabet M W WΓ (Sum.inl k))
+          | Sum.inr _ =>
+              (none : highBandLiftAlphabet M W WΓ (Sum.inl k)))
         (highBandLiftStmt M W WΓ WL WS resumeLabel q)
   | .peek k f q =>
       .peek (Sum.inl k)
@@ -240,7 +244,10 @@ theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
             (some (f s) :: (S k).map some)) =
         highBandLiftCfg M W WΓ WL WS resumeLabel
           (Turing.TM2.stepAux q s (Function.update S k (f s :: S k)))
-      rw [← highBandLiftStacks_update]
+      have hstacks := highBandLiftStacks_update
+        (M := M) (W := W) (WΓ := WΓ) (S := S) (k := k)
+        (xs := f s :: S k)
+      rw [hstacks]
       exact ih s (Function.update S k (f s :: S k))
   | peek k f q ih =>
       simp only [highBandLiftStmt.eq_2, Turing.TM2.stepAux.eq_2]
@@ -263,7 +270,11 @@ theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
             (S k).tail.map some := by
         change ((S k).map some).tail = (S k).tail.map some
         simp
-      rw [hhead, htail, ← highBandLiftStacks_update]
+      rw [hhead, htail]
+      have hstacks := highBandLiftStacks_update
+        (M := M) (W := W) (WΓ := WΓ) (S := S) (k := k)
+        (xs := (S k).tail)
+      rw [hstacks]
       exact ih (f s (S k).head?) (Function.update S k (S k).tail)
   | load f q ih =>
       simp only [highBandLiftStmt.eq_4, Turing.TM2.stepAux.eq_4]
