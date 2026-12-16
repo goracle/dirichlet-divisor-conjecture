@@ -38,8 +38,10 @@ def highBandMinFacOutput (M : HighBandMinFacMachine) (m : ℕ) :
   List.map M.machine.outputAlphabet.invFun
     (Computability.encodeNat (Nat.minFac m))
 
-/-- The single-call TM2 execution, including its exact output contract. -/
-theorem highBand_minFac_machine_outputs (M : HighBandMinFacMachine) (m : ℕ) :
+/-- The single-call TM2 execution, including its exact output contract.
+`Turing.TM2OutputsInTime` is `Type`-valued (it unfolds to `EvalsToInTime`, the actual
+execution-trace witness), not `Prop`-valued, so this is data (a `def`), not a proof. -/
+def highBand_minFac_machine_outputs (M : HighBandMinFacMachine) (m : ℕ) :
     Turing.TM2OutputsInTime M.machine.tm
       (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat m))
       (some (highBandMinFacOutput M m))
