@@ -6,7 +6,7 @@
 
 The active $N^{3/10+o(1)}$ architecture operates directly on the column-harmonic expansion and splits harmonics $h$ into **three regimes**—**low**, **middle**, and **high**—paired with a direct evaluation for small columns and the low-side Sladkey forest for large columns (`3-10_cubic_balance.md`).
 
-**High-band partition correction (2026-12-15).** The compact raw $\eta$ bump used by the first one-band kernel prototype does not telescope under dyadic dilation. The active cutoff is instead $\Phi(v)=\Theta(v/2)-\Theta(v)$ with $\Theta(v)=\texttt{thetaCut}(3v-1)$; its support is $[2/3,2]$. `FrequencyLocalized.BandPartition.highThetaBand_partition` now proves the finite telescoping identity. The active scaled weight `highBandWeight` has proved `C²` regularity, scaling, and a per-band Poisson identity via `poisson_highBandWeight`. Its cutoff derivative is explicitly `-3η(3v−5)+6η(6v−5)`, reducing the remaining high-band analysis to a weighted Gevrey/Fourier estimate for `v⁻² highThetaBand(v)`.
+**High-band cutoff and kernel completion (2026-12-15).** The compact raw \(\eta\) bump used by the first one-band prototype does not telescope under dyadic dilation. The active cutoff is \(\Phi(v)=\Theta(v/2)-\Theta(v)\), with \(\Theta(v)=\texttt{thetaCut}(3v-1)\) and support \([2/3,2]\). \`BandPartition.highThetaBand_partition\` proves the finite telescoping identity; \`highBandWeight\` has proved support, \(C^2\) regularity, scaling, and per-band Poisson summation. The exact derivative is \`-3η(3v−5)+6η(6v−5)\`. In \`BandWeight\`, the active kernel now has an exact \`Fs (-1) (1/5)\` transform-average identity and the quantitative decay \(|\kappa(\xi)|\le(3/5)2^{20}e^{-(2/\sqrt6)\sqrt{|\xi|}}\). The remaining high-band work is spatial lattice-tail bookkeeping, prefactor aggregation, and the central mode.
 
 ---
 
@@ -41,15 +41,27 @@ where:
 2. $\psi_{\text{mid}}$ is supported on $[(\log N)^C, 2H]$;
 3. Let $\Theta(v)=\texttt{thetaCut}(3v-1)$, which is $1$ for $v\le 2/3$ and $0$ for $v\ge1$, and set $\Phi(v)=\Theta(v/2)-\Theta(v)$. Then $\Phi$ is supported on $[2/3,2]$ and, for $J$ with $h\le H2^J$, $\sum_{j=1}^{J}\Phi(h/(H2^j))=1-\Theta(h/(2H))$. The residual cutoff $\Theta(h/(2H))$ is divided into the low and middle pieces.
 
-### A. Low Modes ($h \le 2(\log N)^C$): Frequency-Space Summation
-For each fixed $h$ in the low band, the phase $\frac{hN}{B+k}$ on a block of length $K_X = \lfloor X/R \rfloor$ has cubic term
-$$
-\left|\frac{h N K_X^3}{X^4}\right| \asymp \frac{h N}{X R^3} \le \frac{(\log N)^C N}{N^{3/10} N^{7/10}} = (\log N)^C.
-$$
-Because the cubic variation across an entire block is $O((\log N)^C)$, $\exp\!\left(-2\pi i \frac{hNK_X^3 t^3}{B^3(B+K_X t)}\right)$ is analytic on a fixed Bernstein ellipse $\mathcal{E}_2$ with uniform bound $\exp(O((\log N)^C))$.
-* **Mathematical bridge:** Expanding the cubic-and-higher phase residual into a Chebyshev/Taylor polynomial of degree $D = O((\log N)^{C+1})$ reduces every block to a weighted *quadratic* (or even linear, if $K_X$ is shortened by $(\log N)^{C/3}$) exponential sum, evaluated directly in polylogarithmic time.
-* **Cost:** Across $O((\log N)^C)$ harmonics and $O(R \log N)$ blocks, total cost is $O(R (\log N)^{O(1)}) = N^{7/30 + o(1)} \ll N^{3/10}$.
+### A. Low Modes (\(h \le L\), with \(L=(\log N)^C\)): Table-free Taylor absorption
+The low-mode route is now formalized through the per-sample and per-block layer in \`LowMode.lean\`, \`LowModeEnvelope.lean\`, and \`LowModeBlockLedger.lean\`. For a shell block with \(K\le X/R\), \(X\ge N^{3/10}\), and \(X\le B\), the source proves
+\[
+\frac{hNK^3}{B^4}\le L,\qquad
+\frac{hNK^4}{B^5}\le L N^{-7/30}.
+\]
+The cubic phase is therefore absorbed directly into a Taylor polynomial of order
+\[
+D_{\rm low}=56L+2(\lfloor\log_2 N\rfloor+1)=O(L+\log N),
+\]
+with phase-factor error at most \(2/N^2\). Crucially, the cubic table key is fixed at \(q_3=0\): the raw cubic coefficient is part of the smooth residual, so there is **no cubic rounding table and no external Hiary-style evaluator in the low regime**.
 
+\`LowModeEnvelope\` extends the weighted Taylor-envelope estimate to the raw bound \(|\delta_3|\le L\). \`LowModeBlockLedger\` then proves the same pointwise transfer bound as the middle-band prototype,
+\[
+\|S_{h,B,k}-\widetilde S_{h,B,k}\|
+\le \frac{4\pi+2}{N^2}(B+k),
+\]
+and sums it over any block prefix. The call-count estimate \`low_mode_calls_le\` gives
+\(L\cdot\#\text{blocks}\le 3L(\log_2Y+1)N^{7/30}\), hence \(N^{7/30+o(1)}\) for polylogarithmic \(L\). This is below the target exponent.
+
+**Still open in the low regime:** an aggregate summed-over-calls error ledger analogous to \`CubicAggregateLedger\`, and explicit integration of that ledger into \`CubicTotalCalls\`.
 ### B. Middle Modes ($(\log N)^C < h \le 2H$): Cubic Phase Split & Hiary Evaluator
 On each dyadic column shell $X \le a < 2X$ ($X_0 \le X \le Y$), partition columns into blocks $a = B + k$ of length $K_X = \lfloor X/R \rfloor$. Expand the reciprocal phase around $B$:
 $$
@@ -78,7 +90,11 @@ a \sum_{h \ge 1} w_T(h) \cos\!\left(\frac{2\pi h N}{a}\right)
 = \sum_{b \in \mathbb{Z}} \frac{a}{T} \kappa\!\left(\frac{T(N - ab)}{a}\right),
 \qquad \kappa(\xi) = \int \Phi(v) v^{-2} \cos(2\pi \xi v)\,dv.
 $$
-The cutoff $\Phi$ is an integrated-then-differenced Gevrey-2 step, so the same stretched-exponential decay is expected for this compactly supported kernel. The existing `FsDecayNeg` theorem proves the bound for the raw $\eta(v)$-bump kernel, not yet for this active $\Phi$-kernel; proving the quantitative derivative/Fourier bound for $\Phi(v)v^{-2}$ is part of the next formalization step.
+The active kernel decay is now proved in \`BandWeight\`: the exact average transform through \(F_{-1,1/5}\) gives
+\[
+|\kappa(\xi)|\le \frac35 2^{20}\exp\!\left(-\frac{2}{\sqrt6}\sqrt{|\xi|}\right).
+\]
+This removes the former kernel-decay bottleneck; the remaining work is to transfer that pointwise bound through the integer lattice and sum the Poisson prefactors.
 
 **Filling the spatial window and tail (with two corrections).**
 Let $U=9(\ln N)^2$ and $L_T=YU/T$. The active-kernel decay expected from the integral/Fourier representation below is
@@ -91,10 +107,10 @@ $$
 \sum_{b:\,|N-ab|\ge aU/T}e^{-c_0\sqrt{T|N-ab|/a}}
 \le 2e^{-c_0\sqrt U}\left(1+\frac{2}{T}\left(\frac{\sqrt U}{c_0}+\frac{1}{c_0^2}\right)\right).
 $$
-This replaces the earlier invalid attempt to split $\sqrt{A+B}$ into an additive lower bound. Crucially include the Poisson prefactor $a/T$: summing over $a\le Y$ and dyadic $T_j\ge H$ gives
+This replaces the earlier invalid attempt to split \(\sqrt{A+B}\) into an additive lower bound. The current Lean model-series argument loses a factor \(\sqrt2\) in the initial exponent, hence the conservative \(\sqrt3\) power above; the sharper monotone integral comparison can be pursued later, but is not needed for \(o(N^{-1})\). Crucially include the Poisson prefactor $a/T$: summing over $a\le Y$ and dyadic $T_j\ge H$ gives
 $$
-\text{tail}\ll \frac{Y^2}{H}e^{-c_0\sqrt U}\left(1+O\left(\frac{\sqrt U}{H}\right)\right)
-=N^{2/3-\sqrt6+o(1)}=o(N^{-1}).
+\text{tail}\ll \frac{Y^2}{H}e^{-c_0\sqrt{U/2}}
+=N^{2/3-\sqrt3+o(1)}=o(N^{-1}),\qquad c_0=2/\sqrt6.
 $$
 4. **Total high-mode interior cost:** The common window count is $O(YU/H)=N^{11/30-1/15+o(1)}=N^{3/10+o(1)}$. Each integer is factored once; its $N^{o(1)}$ divisors and the $O(\log N)$ active bands per divisor leave the same exponent.
 3. **Total high-mode cost:** Summing the interior windows across all dyadic scales $T_j = H \cdot 2^j$ gives a geometric series in $2^{-j}$:
@@ -117,17 +133,19 @@ $$
 * Quartic dual table key-counting at $M = N^{5/14}$.
 
 ### Active Formalization Queue (Ordered by Dependency)
-1. **Finish the active high-band kernel:** `BandPartition.highThetaBand_partition` proves the finite telescoping identity. `BandWeight.highBandWeight` has proved support, $C^2$ regularity, scaling, and per-band Poisson summation. The exact derivative `highThetaBand' = -3η(3v−5)+6η(6v−5)` and positive-parameter identity `Φ(v)=3v∫₀¹η(3v(1+t)−5)dt` are proved. Swapping the compact $(v,t)$ integrals and substituting $u=3(1+t)v-5$ gives the exact average of $F_{-1,1/5}(\xi/[3(1+t)])$ and predicts $|\kappa(\xi)|\le(3/5)2^{20}e^{-(2/\sqrt6)\sqrt{|\xi|}}$. The derivation, endpoint identities, support trimming, and Lean lemma decomposition are in [`3-10_high_band_kernel_transform.md`](3-10_high_band_kernel_transform.md); formalize this identity and then its norm bound.
-2. **High-band spatial geometric series and central mode:**
-   * Use `poisson_highBandWeight` for the active periodized identity on each scale $T_j=H2^j$.
-   * Formalize the spatial tail bound $\sum_{|N-ab|\ge L_T}\exp(-c\sqrt{T|N-ab|/a})\ll N^{-c'}$ with the correct spacing and prefactors, not just convergence of the $k$-series.
-   * Isolate the $ab=N$ contribution once across all high bands, then reconcile it with the exact $B_2(0)$ / divisor-count contribution.
 
-3. **Cubic Block Factorization & Quartic Taylor Tail (Middle Modes):**
-   * Upgrade `ReciprocalPhaseSplit` / `ReciprocalTaylorTail` from degree 2 to degree 3 (`reciprocalPhase_cubic_split`), exposing the quartic remainder $\mathcal{R}_4(t) = O(h N K_X^4 / B^5)$.
-   * Prove the Chebyshev/Taylor envelope bound on $\mathcal{E}_2$ at $R = N^{7/30}$, $X_0 = N^{3/10}$, $H = N^{1/15}$, showing degree $D = O(\log N)$ gives error $\le N^{-2}$.
-4. **Low-Mode Frequency Evaluator & Hiary Cubic Interface:**
-   * Formalize the low-mode ($h \le (\log N)^C$) block polynomial absorption and direct evaluation in $O(R (\log N)^{O(1)})$ operations.
-   * Specify the certified interface for the cubic exponential-sum evaluator (`cubicMoment K r q1 q2 q3` for $r \le D$, $|q_3| \lesssim K$) matching Hiary's Theorem 2.2, and wire its query count $O(H R \log N)$ into `CostPlan`.
-5. **End-to-End Error & Scale Ledger:**
-   * Combine low, middle, high, small-column ($a < X_0$), and Sladkey low-forest ($a > Y$) components at $N$ into a single error bound $\le 1/N$ and total deterministic runtime $N^{3/10+o(1)}$.
+1. **High-band kernel: complete.** \`BandPartition.highThetaBand_partition\` proves the finite dyadic partition. \`BandWeight\` proves support, \(C^2\) regularity, scaling, per-band Poisson summation, the exact \(F_{-1,1/5}\) transform-average identity, and the bound \(|\kappa(\xi)|\le(3/5)2^{20}e^{-(2/\sqrt6)\sqrt{|\xi|}}\).
+
+2. **High-band spatial lattice tail and central mode: in progress.**
+   * Build-green through the one-sided model bound: \`highBand_model_tail_le\` proves summability and a uniform tail majorant by comparison with an \(n^{-2}\) series.
+   * The shifted, two-sided, and \(a/T\)-weighted model inequalities are also present in \`BandTail\`.
+   * A centered \(\mathbb Z\leftrightarrow\mathbb N\oplus\mathbb N\) reindexing, plus \`tsum_nat_tail_shift\`, has been added to connect the model to the actual translates. The latest patch unfolds \`Equiv.intEquivNatSumNat\` in the two ray simp lemmas; it is awaiting the next local \`lake build\`.
+   * Still to prove: the floor/fractional-part comparison for center \(N/a\), the exact bilateral lattice-tail inequality for \(|N-ab|\ge aU/T\), aggregation of the \(a/T\) prefactors over \(a\) and dyadic \(T\), and central-mode accounting exactly once. With the current model bound and \(U=9(\log N)^2\), the conservative exponent is \(N^{2/3-\sqrt3+o(1)}=o(N^{-1})\).
+
+3. **Middle-mode cubic block factorization and quartic Taylor tail.** Upgrade the reciprocal phase split to degree 3, expose the quartic remainder \(\mathcal R_4(t)=O(hNK_X^4/B^5)\), and prove the weighted Chebyshev/Taylor envelope on \(\mathcal E_2\) with error \(\le N^{-2}\). The rounded cubic key \(q_3\) and its range are already represented by the \`Cubic*\` groundwork, but the analytic remainder bridge and full aggregate ledger remain.
+
+4. **Low-mode aggregate ledger; middle-mode evaluator interface.**
+   * **Low mode per-sample/per-block layer: implemented in source.** \`LowMode\`, \`LowModeEnvelope\`, and \`LowModeBlockLedger\` prove coefficient bounds, the \(O(L+\log N)\) Taylor order, the \(q_3=0\) table-free sample/block transfer, and the \(R\,L\,\mathrm{polylog}(N)\) block-call bound. Claude's latest commit \`6a24978\` wires \`LowModeBlockLedger\` into the consolidated import. Remaining: aggregate its error over calls and exhibit the low-band charge separately in \`CubicTotalCalls\`.
+   * **Middle mode:** specify and verify the certified cubic exponential-sum interface matching Hiary's theorem, including coefficient range, polynomial weights, precision, and any precomputation/query costs. The low-mode proof does not require or discharge this external input.
+
+5. **End-to-end error and scale ledger.** Combine high-mode interior and tail, middle-mode, low-mode, small-column (\(a<X_0\)), and Sladkey low-forest contributions into one error bound \(\le 1/N\) and total deterministic runtime \(N^{3/10+o(1)}\).
