@@ -231,11 +231,12 @@ theorem highBand_column_poisson_identity_on_support
 
 /-- Large-N arithmetic-coordinate tail theorem: the actual omitted divisor
 translates, summed over every column a≤Y and every active dyadic band
-Tⱼ=H·2^(j+1), contribute at most 1/N. -/
-theorem highBand_arithmetic_actual_columns_tail_le_inv
-    (N Y J : ℕ) (H : ℝ)
-    (hN : 2 ^ 36 ≤ N) (hY1 : 1 ≤ Y) (hY : Y ^ 30 ≤ N ^ 11)
-    (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H) :
+Tⱼ=H·2^(j+1), contribute at most 1/N beyond an explicit threshold N₀. -/
+theorem highBand_arithmetic_actual_columns_tail_le_inv :
+    ∃ N₀ : ℝ, 1 ≤ N₀ ∧
+      ∀ N Y J : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) → 1 ≤ Y → Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
     (∑ j ∈ Finset.range J,
       ∑ a ∈ Finset.Icc 1 Y,
         ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
@@ -264,23 +265,21 @@ theorem highBand_arithmetic_actual_columns_tail_le_inv
                       (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))|
             else 0))) ≤ 1 / (N : ℝ) := by
   obtain ⟨N₀, hN₀, hrate⟩ := highBand_tail_envelope_le_inv
-  have hNr : N₀ ≤ (N : ℝ) := by
-    have hNcast : (2 ^ 36 : ℕ) ≤ N := hN
-    have hNcast' : (2 ^ 36 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hNcast
-    have hN₀bound : N₀ ≤ 2 ^ 36 := by
-      nlinarith [hN₀]
-    exact hN₀bound.trans hNcast'
-  have hNpos : 0 < (N : ℝ) := by positivity
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y J H hN hY1 hY hH
+  have hNreal : (1 : ℝ) ≤ (N : ℝ) := hN₀.trans hN
+  have hNnat : 1 ≤ N := by exact_mod_cast hNreal
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hNnat)
   have hYbound := cubic_nat_le_rpow_of_pow30 N Y hY
   have hYnonneg : 0 ≤ (Y : ℝ) := Nat.cast_nonneg Y
   have hHpos : 0 < H := lt_of_lt_of_le
     (Real.rpow_pos_of_pos hNpos _) hH
   have hH1 : 1 ≤ H :=
-    (Real.one_le_rpow (by exact_mod_cast (show 1 ≤ N by omega)) (by norm_num)).trans hH
+    (Real.one_le_rpow hNreal (by norm_num : 0 ≤ (1 / 15 : ℝ))).trans hH
   have hU : 0 ≤ 9 * (Real.log (N : ℝ)) ^ 2 := by positivity
   have htail := highBand_arithmetic_actual_columns_dyadic_tail_le
     N Y J (9 * (Real.log (N : ℝ)) ^ 2) H hY1 hU hH1
-  have hrate' := hrate (N : ℝ) (Y : ℝ) H hNr hYnonneg hYbound hH
+  have hrate' := hrate (N : ℝ) (Y : ℝ) H hN hYnonneg hYbound hH
   exact htail.trans hrate'
 
 
