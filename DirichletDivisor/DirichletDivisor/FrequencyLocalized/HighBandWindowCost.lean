@@ -1445,7 +1445,6 @@ theorem highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
                   ((highBandCenteredIntEquiv
                     (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
           else 0))
-  dsimp [highBandColumnBandArithmeticTail]
   calc
       ((a : ℝ) / T) *
           ((∑ n ∈ Finset.range
@@ -1625,51 +1624,7 @@ theorem highBand_all_columns_lattice_eq_product_fibers_add_arithmetic_tails
          (∑ j ∈ Finset.range J,
            ∑ a ∈ Finset.Icc 1 Y,
              highBandColumnBandArithmeticTail N a U H j) := by
-      have hinner :
-          ∀ j ∈ Finset.range J,
-            (∑ a ∈ Finset.Icc 1 Y,
-              (((∑ n ∈ Finset.range
-                  ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
-                    highBandColumnFraction N a⌉₊,
-                  ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
-                    highBandKernel
-                      ((H * (2 : ℝ) ^ (j + 1)) *
-                        (highBandColumnFraction N a + (n : ℝ)))) +
-               (∑ n ∈ Finset.range
-                  ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
-                    (1 - highBandColumnFraction N a)⌉₊,
-                  ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
-                    highBandKernel
-                      ((H * (2 : ℝ) ^ (j + 1)) *
-                        (1 - highBandColumnFraction N a + (n : ℝ)))))) +
-               highBandColumnBandArithmeticTail N a U H j)) =
-              (∑ a ∈ Finset.Icc 1 Y,
-                (∑ n ∈ Finset.range
-                    ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
-                      highBandColumnFraction N a⌉₊,
-                    ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
-                      highBandKernel
-                        ((H * (2 : ℝ) ^ (j + 1)) *
-                          (highBandColumnFraction N a + (n : ℝ)))) +
-                 (∑ n ∈ Finset.range
-                    ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
-                      (1 - highBandColumnFraction N a)⌉₊,
-                    ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
-                      highBandKernel
-                        ((H * (2 : ℝ) ^ (j + 1)) *
-                          (1 - highBandColumnFraction N a + (n : ℝ))))) +
-               (∑ a ∈ Finset.Icc 1 Y,
-                 highBandColumnBandArithmeticTail N a U H j) := by
-          intro j hj
-          rw [Finset.sum_add_distrib]
-      rw [Finset.sum_add_distrib]
-      apply congrArg (fun z : ℝ => z +
-        (∑ j ∈ Finset.range J,
-          ∑ a ∈ Finset.Icc 1 Y,
-            highBandColumnBandArithmeticTail N a U H j))
-      apply Finset.sum_congr rfl
-      intro j hj
-      exact hinner j hj
+      simp_rw [Finset.sum_add_distrib]
     _ =
         (∑ j ∈ Finset.range J,
           ∑ m ∈ highBandFactorizationCalls N Y U H,
@@ -1743,7 +1698,7 @@ theorem highBand_column_band_arithmetic_tail_abs_le
               (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
                 ((N : ℝ) - (a : ℝ) *
                   ((highBandCenteredIntEquiv
-                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℝ)))|
+                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))|
           else 0)) := by
   classical
   let T := H * (2 : ℝ) ^ (j + 1)
