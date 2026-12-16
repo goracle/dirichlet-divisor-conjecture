@@ -782,5 +782,43 @@ theorem highBandMinFacLiftOneCall_finiteAlphabets
   exact highBandLift_finiteAlphabets M Unit
     highBandMinFacLiftAuxAlphabet (fun _ => inferInstance)
 
+
+/-- Wrapping each input symbol in `some` does not change the binary input
+length seen by the lifted one-call machine. -/
+@[simp] theorem highBandMinFacLiftOneCallInput_length
+    (M : HighBandMinFacMachine) (n : ℕ) :
+    (highBandMinFacLiftOneCallInput M n).length =
+      (Computability.encodeNat n).length := by
+  simp [highBandMinFacLiftOneCallInput]
+
+/-- Wrapping each output symbol in `some` preserves its encoded length. -/
+@[simp] theorem highBandMinFacLiftOneCallEncodeOutput_length
+    (M : HighBandMinFacMachine) (m : ℕ) :
+    (highBandMinFacLiftOneCallEncodeOutput M m).length =
+      (Computability.encodeNat m).length := by
+  simp [highBandMinFacLiftOneCallEncodeOutput]
+
+/-- The extra return transition preserves the subexponential bit-time
+property of the original fixed minFac machine. -/
+theorem highBandMinFacLiftOneCall_time_subexponential
+    (M : HighBandMinFacMachine)
+    (hM : HighBandMinFacSubexponential M) :
+    HighBandSubexponentialBitTime
+      (highBandMinFacLiftOneCallComputableInTime M).time := by
+  change HighBandSubexponentialBitTime
+    (fun s => M.machine.time s + 1)
+  change HighBandSubexponentialBitTime M.machine.time at hM
+  intro k hk
+  obtain ⟨C, hC⟩ := hM k hk
+  refine ⟨C + 1, ?_⟩
+  intro n
+  have hp : 1 ≤ 2 ^ (n / k) := by positivity
+  calc
+    M.machine.time n + 1 ≤ C * 2 ^ (n / k) + 1 :=
+      Nat.add_le_add_right (hC n) 1
+    _ ≤ C * 2 ^ (n / k) + 2 ^ (n / k) :=
+      Nat.add_le_add_left hp _
+    _ = (C + 1) * 2 ^ (n / k) := by ring
+
 end ThreeTen
 end DirichletDivisor
