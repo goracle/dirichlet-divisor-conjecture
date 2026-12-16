@@ -1,0 +1,132 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.BandWeight
+public import Mathlib.Analysis.PSeries
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- A square-root exponential sequence is summable.  The comparison with n⁻²
+uses the already-proved exp_neg_div_pow_le_linear estimate. -/
+theorem highBand_sqrt_exp_summable (c : ℝ) (hc : 0 < c) :
+    Summable (fun n : ℕ => Real.exp (-(c * Real.sqrt (n : ℝ)))) := by
+  have hp : Summable (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) :=
+    Real.summable_nat_rpow_inv.mpr (by norm_num : (1 : ℝ) < 2)
+  refine Summable.of_norm_bounded_eventually_nat
+    (hp.mul_left (24 / c ^ 4)) ?_
+  filter_upwards [Filter.eventually_gt_atTop 0] with n hn
+  have hn0 : 0 < (n : ℝ) := by exact_mod_cast hn
+  let d : ℝ := (Real.sqrt (n : ℝ))⁻¹
+  have hd : 0 < d := by
+    dsimp [d]
+    positivity
+  have h := exp_neg_div_pow_le_linear c d hc hd 3
+  have hmul : Real.exp (-(c / d)) ≤ (24 / c ^ 4) * d ^ 4 := by
+    rw [div_le_iff₀ (pow_pos hd 3)] at h
+    calc
+      Real.exp (-(c / d)) ≤
+          ((((3 + 1).factorial : ℕ) : ℝ) / c ^ (3 + 1) * d) * d ^ 3 := h
+      _ = (24 / c ^ 4) * d ^ 4 := by norm_num; ring
+  have hfreq : c / d = c * Real.sqrt (n : ℝ) := by
+    simp [d, div_eq_mul_inv]
+  have hd4 : d ^ 4 = ((n : ℝ) ^ 2)⁻¹ := by
+    simp only [d, inv_pow]
+    have hsqrt4 : Real.sqrt (n : ℝ) ^ 4 = (n : ℝ) ^ 2 := by
+      calc
+        Real.sqrt (n : ℝ) ^ 4 = (Real.sqrt (n : ℝ) ^ 2) ^ 2 := by ring
+        _ = (n : ℝ) ^ 2 := by rw [Real.sq_sqrt hn0.le]
+    rw [hsqrt4]
+  have hbound : Real.exp (-(c * Real.sqrt (n : ℝ))) ≤
+      (24 / c ^ 4) * ((n : ℝ) ^ 2)⁻¹ := by
+    simpa only [← hfreq, ← hd4] using hmul
+  rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
+  exact hbound
+
+/-- The finite constant controlling a square-root exponential tail. -/
+noncomputable def highBandSqrtExpConstant (c : ℝ) : ℝ :=
+  ∑' n : ℕ, Real.exp (-((c / Real.sqrt 2) * Real.sqrt (n : ℝ)))
+
+theorem highBandSqrtExpConstant_summable (c : ℝ) (hc : 0 < c) :
+    Summable (fun n : ℕ =>
+      Real.exp (-((c / Real.sqrt 2) * Real.sqrt (n : ℝ)))) :=
+  highBand_sqrt_exp_summable (c / Real.sqrt 2) (div_pos hc (by positivity))
+
+/-- One-sided stretched-exponential tail model.  If the first omitted point is at
+least U in the scaled coordinate and successive points are separated by T,
+then the entire tail is bounded by a constant times exp (-c * sqrt (U / 2)).
+The factor 1 / sqrt 2 in the residual sequence is absorbed into the constant. -/
+theorem highBand_model_tail_le (c U T : ℝ) (hc : 0 < c) (hU : 0 ≤ U)
+    (hT : 1 ≤ T) :
+    (∑' n : ℕ, Real.exp (-(c * Real.sqrt (U + T * (n : ℝ))))) ≤
+      Real.exp (-(c * Real.sqrt (U / 2))) * highBandSqrtExpConstant c := by
+  let d : ℝ := c / Real.sqrt 2
+  have hconst : Summable (fun n : ℕ =>
+      Real.exp (-((c / Real.sqrt 2) * Real.sqrt (n : ℝ)))) :=
+    highBandSqrtExpConstant_summable c hc
+  have hpoint (n : ℕ) :
+      Real.exp (-(c * Real.sqrt (U + T * (n : ℝ)))) ≤
+        Real.exp (-(c * Real.sqrt (U / 2))) *
+          Real.exp (-(d * Real.sqrt (n : ℝ))) := by
+    have hA : (Real.sqrt (U / 2)) ^ 2 = U / 2 :=
+      Real.sq_sqrt (by positivity)
+    have hB : (Real.sqrt (T * (n : ℝ) / 2)) ^ 2 = T * (n : ℝ) / 2 :=
+      Real.sq_sqrt (by positivity)
+    have hsplit :
+        Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2) ≤
+          Real.sqrt (U + T * (n : ℝ)) := by
+      apply Real.sqrt_le_sqrt
+      nlinarith [sq_nonneg (Real.sqrt (U / 2) - Real.sqrt (T * (n : ℝ) / 2))]
+    have hTn : (n : ℝ) / 2 ≤ T * (n : ℝ) / 2 := by
+      nlinarith [Nat.cast_nonneg n, hT]
+    have hrootT : Real.sqrt ((n : ℝ) / 2) ≤
+        Real.sqrt (T * (n : ℝ) / 2) :=
+      Real.sqrt_le_sqrt hTn
+    have hrootDiv : Real.sqrt ((n : ℝ) / 2) =
+        Real.sqrt (n : ℝ) / Real.sqrt 2 :=
+      Real.sqrt_div (Nat.cast_nonneg n) 2
+    have hroot :
+        c * Real.sqrt (U / 2) + d * Real.sqrt (n : ℝ) ≤
+          c * Real.sqrt (U + T * (n : ℝ)) := by
+      calc
+        c * Real.sqrt (U / 2) + d * Real.sqrt (n : ℝ) =
+            c * (Real.sqrt (U / 2) + Real.sqrt ((n : ℝ) / 2)) := by
+              dsimp [d]
+              rw [hrootDiv]
+              ring
+        _ ≤ c * (Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2)) := by
+              exact mul_le_mul_of_nonneg_left
+                (add_le_add_left hrootT _) hc.le
+        _ ≤ c * Real.sqrt (U + T * (n : ℝ)) :=
+              mul_le_mul_of_nonneg_left hsplit hc.le
+    calc
+      Real.exp (-(c * Real.sqrt (U + T * (n : ℝ)))) ≤
+          Real.exp (-(c * Real.sqrt (U / 2) + d * Real.sqrt (n : ℝ))) := by
+            apply Real.exp_le_exp.mpr
+            linarith
+      _ = Real.exp (-(c * Real.sqrt (U / 2))) *
+          Real.exp (-(d * Real.sqrt (n : ℝ))) := by
+            rw [neg_add, Real.exp_add]
+  have hmajorant : Summable (fun n : ℕ =>
+      Real.exp (-(c * Real.sqrt (U / 2))) *
+        Real.exp (-(d * Real.sqrt (n : ℝ)))) :=
+    hconst.mul_left _
+  have hleft : Summable (fun n : ℕ =>
+      Real.exp (-(c * Real.sqrt (U + T * (n : ℝ))))) :=
+    Summable.of_nonneg_of_le (fun _ => by positivity) hpoint hmajorant
+  calc
+    (∑' n : ℕ, Real.exp (-(c * Real.sqrt (U + T * (n : ℝ)))))
+        ≤ ∑' n : ℕ,
+            Real.exp (-(c * Real.sqrt (U / 2))) *
+              Real.exp (-(d * Real.sqrt (n : ℝ))) :=
+          Summable.tsum_le_tsum hpoint hleft hmajorant
+    _ = Real.exp (-(c * Real.sqrt (U / 2))) *
+          highBandSqrtExpConstant c := by
+          rw [← tsum_mul_left]
+          rfl
+
+end ThreeTen
+end DirichletDivisor
