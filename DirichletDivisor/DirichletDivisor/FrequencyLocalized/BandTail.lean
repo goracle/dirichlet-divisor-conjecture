@@ -445,6 +445,30 @@ theorem highBand_kernel_two_sided_lattice_tail_le (U T alpha : ℝ)
   have hright := highBand_kernel_lattice_ray_tail_le U T (1 - alpha) hU hT
   linarith
 
+
+/-- The active-kernel bilateral tail with the exact a/T prefactor from
+the per-band Poisson identity. -/
+theorem highBand_kernel_weighted_two_sided_lattice_tail_le
+    (a U T alpha : ℝ) (ha : 0 ≤ a) (hU : 0 ≤ U) (hT : 1 ≤ T)
+    (hα0 : 0 ≤ alpha) (hα1 : alpha ≤ 1) :
+    (a / T) *
+      ((∑' n : ℕ,
+        if U ≤ T * (alpha + (n : ℝ)) then
+          |highBandKernel (T * (alpha + (n : ℝ)))|
+        else 0) +
+       (∑' n : ℕ,
+        if U ≤ T * (1 - alpha + (n : ℝ)) then
+          |highBandKernel (T * (1 - alpha + (n : ℝ)))|
+        else 0)) ≤
+      (a / T) *
+        (2 * ((3 / 5) * 2 ^ 20) *
+          Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+          highBandSqrtExpConstant (2 / Real.sqrt 6)) := by
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  have hpref : 0 ≤ a / T := div_nonneg ha hTpos.le
+  have htail := highBand_kernel_two_sided_lattice_tail_le U T alpha hU hT hα0 hα1
+  exact mul_le_mul_of_nonneg_left htail hpref
+
 /-- A shifted one-sided tail is controlled by the same model constant.
 The initial scaled distance may be any V ≥ U; this is the form needed after
 rounding the real center N/a to the first integer outside the spatial window. -/
