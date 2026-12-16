@@ -993,5 +993,170 @@ theorem highBand_kernel_floor_lattice_hasSum (T x : ℝ)
   simpa [F, gL, gR] using hfull
 
 
+
+/-- The nonzero integer translates in the Poisson formula are the two
+origin-centered rays. The full-lattice HasSum supplies the summability needed
+to remove the zero translate and reindex the remaining terms. -/
+theorem highBand_kernel_poisson_pair_hasSum (T x : ℝ) (hT : 1 ≤ T) :
+    HasSum
+      (fun k : ℕ =>
+        highBandKernel (T * (x + ((k : ℝ) + 1))) +
+        highBandKernel (T * (x - ((k : ℝ) + 1))))
+      ((∑' b : ℤ, highBandKernel (T * (x - (b : ℝ)))) -
+        highBandKernel (T * x)) := by
+  let F : ℤ → ℝ := fun b => highBandKernel (T * (x - (b : ℝ)))
+  let E0 := highBandCenteredIntEquiv (0 : ℤ)
+  let gL0 : ℕ → ℝ := fun n => F (-(n : ℤ))
+  let gR0 : ℕ → ℝ := fun n => F ((n : ℤ) + 1)
+  let gneg : ℕ → ℝ := fun n => F (-((n : ℤ) + 1))
+  let gpos : ℕ → ℝ := fun n => F ((n : ℤ) + 1)
+  let latticeSum : ℝ := ∑' b : ℤ, F b
+  have hfull : HasSum F latticeSum :=
+    highBand_kernel_floor_lattice_hasSum T x hT
+  have hF : Summable F := hfull.summable
+  have hleft0 : Summable gL0 := by
+    change Summable (F ∘ fun n : ℕ => -(n : ℤ))
+    apply hF.comp_injective
+    intro m n hmn
+    have hcast : (m : ℤ) = (n : ℤ) := neg_injective hmn
+    exact_mod_cast hcast
+  have hright0 : Summable gR0 := by
+    change Summable (F ∘ fun n : ℕ => (n : ℤ) + 1)
+    apply hF.comp_injective
+    intro m n hmn
+    have hcast : (m : ℤ) = (n : ℤ) := by omega
+    exact_mod_cast hcast
+  have hE0left (n : ℕ) : E0 (Sum.inl n) = -(n : ℤ) := by
+    simpa [E0] using highBandCenteredIntEquiv_inl (0 : ℤ) n
+  have hE0right (n : ℕ) : E0 (Sum.inr n) = (n : ℤ) + 1 := by
+    have h := highBandCenteredIntEquiv_inr (0 : ℤ) n
+    simpa [E0] using h
+  have hcomp : F ∘ E0 = Sum.elim gL0 gR0 := by
+    funext s
+    cases s with
+    | inl n =>
+        change F (E0 (Sum.inl n)) = gL0 n
+        rw [hE0left]
+        rfl
+    | inr n =>
+        change F (E0 (Sum.inr n)) = gR0 n
+        rw [hE0right]
+        rfl
+  have hfull0 : HasSum (Sum.elim gL0 gR0) latticeSum := by
+    have h := E0.hasSum_iff.mp hfull
+    rw [hcomp] at h
+    exact h
+  have hparts : latticeSum =
+      (∑' n : ℕ, gL0 n) + (∑' n : ℕ, gR0 n) :=
+    hfull0.unique (hleft0.hasSum.sum hright0.hasSum)
+  have hleftSplit := hleft0.tsum_eq_add_tsum_ite 0
+  have hleftTail :
+      (∑' n : ℕ, ite (n = 0) 0 (gL0 n)) =
+        ∑' n : ℕ, F (-((n : ℤ) + 1)) := by
+    calc
+      (∑' n : ℕ, ite (n = 0) 0 (gL0 n)) =
+          ∑' n : ℕ, if 1 ≤ n then gL0 n else 0 := by
+        congr 1
+        funext n
+        by_cases hn : n = 0
+        · simp [hn]
+        · have hpos : 1 ≤ n := by omega
+          simp [hn, hpos]
+      _ = ∑' n : ℕ, gL0 (1 + n) :=
+        tsum_nat_tail_shift 1 gL0
+      _ = ∑' n : ℕ, F (-((n : ℤ) + 1)) := by
+        congr 1
+        funext n
+        simp only [gL0]
+        congr 1
+        push_cast
+        ring
+  have hvalue :
+      latticeSum = F 0 +
+        ((∑' n : ℕ, F (-((n : ℤ) + 1))) +
+         (∑' n : ℕ, F ((n : ℤ) + 1))) := by
+    calc
+      latticeSum =
+          (∑' n : ℕ, gL0 n) + (∑' n : ℕ, gR0 n) := hparts
+      _ = (F 0 + ∑' n : ℕ, F (-((n : ℤ) + 1))) +
+            ∑' n : ℕ, F ((n : ℤ) + 1) := by
+        rw [hleftSplit, hleftTail]
+        simp [gL0, gR0]
+  have hneg : Summable gneg := by
+    change Summable (F ∘ fun n : ℕ => -((n : ℤ) + 1))
+    apply hF.comp_injective
+    intro m n hmn
+    have hcast : (m : ℤ) = (n : ℤ) := by omega
+    exact_mod_cast hcast
+  have hpos : Summable gpos := by
+    change Summable (F ∘ fun n : ℕ => (n : ℤ) + 1)
+    apply hF.comp_injective
+    intro m n hmn
+    have hcast : (m : ℤ) = (n : ℤ) := by omega
+    exact_mod_cast hcast
+  have hpairValue :
+      latticeSum - F 0 =
+        (∑' n : ℕ, gneg n) + (∑' n : ℕ, gpos n) := by
+    dsimp [gneg, gpos]
+    linarith [hvalue]
+  have hpair : HasSum (fun n : ℕ => gneg n + gpos n)
+      ((∑' n : ℕ, gneg n) + (∑' n : ℕ, gpos n)) :=
+    hneg.hasSum.add hpos.hasSum
+  have hpair' : HasSum (fun n : ℕ => gneg n + gpos n)
+      (latticeSum - F 0) := by
+    rw [hpairValue]
+    exact hpair
+  have hscaled := hpair'.mul_left T⁻¹
+  have hfun :
+      (fun n : ℕ => T⁻¹ * gneg n + T⁻¹ * gpos n) =
+        (fun n : ℕ =>
+          T⁻¹ * highBandKernel (T * (x + ((n : ℝ) + 1))) +
+          T⁻¹ * highBandKernel (T * (x - ((n : ℝ) + 1)))) := by
+    funext n
+    dsimp [gneg, gpos, F]
+    congr 1 <;> push_cast <;> ring
+  rw [hfun] at hscaled
+  simpa [F, latticeSum] using hscaled
+
+
+/-- The actual active-band Poisson identity rewritten as a bilateral
+integer-lattice sum. The lattice includes the zero-argument translate, so
+the diagonal term is retained exactly once. -/
+theorem poisson_highBandWeight_integer_lattice
+    (T : ℝ) (hT : 1 ≤ T) (m M : ℕ)
+    (hm1 : 1 ≤ m) (hmT : (m : ℝ) ≤ 2 * T / 3)
+    (hMT : 2 * T ≤ (M : ℝ)) (x : ℝ) :
+    (∑ n ∈ Finset.Ioc m M,
+      highBandWeight T (n : ℝ) * Real.cos (2 * Real.pi * (n : ℝ) * x)) =
+      T⁻¹ * (∑' b : ℤ, highBandKernel (T * (x - (b : ℝ)))) := by
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  have hP := poisson_highBandWeight T hTpos m M hm1 hmT hMT x
+  have hL := highBand_kernel_poisson_pair_hasSum T x hT
+  have hL' := hL.mul_left T⁻¹
+  have hfun :
+      (fun k : ℕ =>
+        T⁻¹ *
+            (highBandKernel (T * (x + ((k : ℝ) + 1))) +
+              highBandKernel (T * (x - ((k : ℝ) + 1))))) =
+        (fun k : ℕ =>
+          T⁻¹ * highBandKernel (T * (x + ((k : ℝ) + 1))) +
+          T⁻¹ * highBandKernel (T * (x - ((k : ℝ) + 1)))) := by
+    funext k
+    ring
+  rw [hfun] at hL'
+  have hEq := hP.unique hL'
+  calc
+    (∑ n ∈ Finset.Ioc m M,
+      highBandWeight T (n : ℝ) * Real.cos (2 * Real.pi * (n : ℝ) * x)) =
+        ((∑ n ∈ Finset.Ioc m M,
+          highBandWeight T (n : ℝ) * Real.cos (2 * Real.pi * (n : ℝ) * x)) -
+          T⁻¹ * highBandKernel (T * x)) +
+          T⁻¹ * highBandKernel (T * x) := by ring
+    _ = T⁻¹ * (∑' b : ℤ,
+          highBandKernel (T * (x - (b : ℝ)))) := by
+      rw [hEq]
+      ring
+
+
 end ThreeTen
 end DirichletDivisor
