@@ -6,6 +6,7 @@ public import DirichletDivisor.FrequencyLocalized.CubicDyadic
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 @[expose] public section
 
@@ -54,6 +55,100 @@ theorem highBand_common_window_radius_le
         (N : ℝ) ^ (1 / 15 : ℝ) := by rw [← hpower]; ring
     _ ≤ (9 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2) * H :=
       mul_le_mul_of_nonneg_left hH (by positivity)
+
+/-- The logarithm squared is eventually smaller than N^(1/2).
+This is a direct consequence of log x = o(x^(1/4)). -/
+theorem highBand_log_sq_lt_rpow_half_eventually :
+    ∀ᶠ x : ℝ in atTop, (Real.log x) ^ 2 < x ^ (1 / 2 : ℝ) := by
+  have hlog :=
+    Real.isLittleO_log_rpow_atTop (by norm_num : 0 < (1 / 4 : ℝ))
+  have htarget : ∀ᶠ x : ℝ in atTop, 0 < ‖x ^ (1 / 4 : ℝ)‖ := by
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    exact norm_pos_iff.mpr (Real.rpow_pos_of_pos hx _)
+  have hlt := hlog.eventuallyLT_norm_of_eventually_pos htarget
+  filter_upwards [hlt, eventually_gt_atTop (1 : ℝ)] with x hx hx1
+  have hlogpos : 0 < Real.log x := Real.log_pos hx1
+  have hpowpos : 0 < x ^ (1 / 4 : ℝ) :=
+    Real.rpow_pos_of_pos (by linarith) _
+  have hlinear : Real.log x < x ^ (1 / 4 : ℝ) := by
+    simpa [Real.norm_eq_abs, abs_of_pos hlogpos, abs_of_pos hpowpos] using hx
+  have hsquare :
+      (Real.log x) ^ 2 < (x ^ (1 / 4 : ℝ)) ^ 2 := by
+    nlinarith
+  have hpow :
+      (x ^ (1 / 4 : ℝ)) ^ 2 = x ^ (1 / 2 : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt (by linarith : 0 < x))]
+    norm_num
+  exact lt_of_lt_of_eq hsquare hpow
+
+/-- Under the balanced column and harmonic exponents, the common high-band
+product window has radius strictly smaller than N for all sufficiently
+large N. This discharges the radius hypothesis used to place every
+factorization input in (0,2N). -/
+theorem highBand_common_window_radius_lt_self :
+    ∃ N₀ : ℝ, 1 ≤ N₀ ∧
+      ∀ N Y : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) →
+        Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ) := by
+  obtain ⟨B, hB⟩ :=
+    Filter.eventually_atTop.1 highBand_log_sq_lt_rpow_half_eventually
+  let N₀ : ℝ := max B ((9 : ℝ) ^ 5)
+  refine ⟨N₀, ?_, ?_⟩
+  · dsimp [N₀]
+    positivity
+  · intro N Y H hN₀ hY hH
+    have hlarge : B ≤ (N : ℝ) :=
+      le_trans (le_max_left B ((9 : ℝ) ^ 5)) hN₀
+    have hlogSq := hB (N : ℝ) hlarge
+    have hNlower : (9 : ℝ) ^ 5 ≤ (N : ℝ) :=
+      le_trans (le_max_right B ((9 : ℝ) ^ 5)) hN₀
+    have hNpos : 0 < (N : ℝ) :=
+      lt_of_lt_of_le (by norm_num) hNlower
+    have hNge2 : 2 ≤ N := by
+      exact_mod_cast (show (2 : ℝ) ≤ (N : ℝ) by linarith)
+    have hroot0 :
+        ((9 : ℝ) ^ 5) ^ (1 / 5 : ℝ) ≤ (N : ℝ) ^ (1 / 5 : ℝ) :=
+      Real.rpow_le_rpow (by positivity) hNlower (by norm_num)
+    have hrootEq : ((9 : ℝ) ^ 5) ^ (1 / 5 : ℝ) = 9 := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : 0 ≤ (9 : ℝ))]
+      norm_num
+    have hroot : 9 ≤ (N : ℝ) ^ (1 / 5 : ℝ) := by
+      rw [← hrootEq]
+      exact hroot0
+    have hpower :
+        (N : ℝ) ^ (4 / 5 : ℝ) * (N : ℝ) ^ (1 / 5 : ℝ) =
+          (N : ℝ) := by
+      rw [← Real.rpow_add hNpos]
+      congr 1
+      norm_num
+    have hNbound :
+        9 * (N : ℝ) ^ (4 / 5 : ℝ) ≤ (N : ℝ) := by
+      calc
+        9 * (N : ℝ) ^ (4 / 5 : ℝ)
+            ≤ (N : ℝ) ^ (4 / 5 : ℝ) *
+                (N : ℝ) ^ (1 / 5 : ℝ) :=
+              mul_le_mul_of_nonneg_left hroot
+                (Real.rpow_nonneg (le_of_lt hNpos) _)
+        _ = (N : ℝ) := hpower
+    have hrad :=
+      highBand_common_window_radius_le N Y H hNge2 hY hH
+    have hsmall :
+        9 * (N : ℝ) ^ (3 / 10 : ℝ) *
+            (Real.log (N : ℝ)) ^ 2 <
+          9 * (N : ℝ) ^ (4 / 5 : ℝ) := by
+      calc
+        9 * (N : ℝ) ^ (3 / 10 : ℝ) *
+            (Real.log (N : ℝ)) ^ 2
+            < 9 * (N : ℝ) ^ (3 / 10 : ℝ) *
+                (N : ℝ) ^ (1 / 2 : ℝ) :=
+              mul_lt_mul_of_pos_left hlogSq (by positivity)
+        _ = 9 * (N : ℝ) ^ (4 / 5 : ℝ) := by
+              rw [← Real.rpow_add hNpos]
+              congr 2
+              norm_num
+    exact lt_of_le_of_lt hrad (lt_of_lt_of_le hsmall hNbound)
 
 /-- Explicit factorization-call count at the balanced scales:
 the call set is the single common integer window, even when a product is
