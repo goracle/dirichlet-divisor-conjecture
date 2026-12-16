@@ -108,13 +108,16 @@ The file proves:
 - its factor list is exactly highBandRepeatedMinFacOutput n, i.e.
   Nat.primeFactorsList n;
 - every emitted factor is prime and the product of the emitted factors is n;
-- the sum elapsed of the actual EvalsToInTime.steps values is at most
+ - the sum elapsed of the actual EvalsToInTime.steps values is at most
   C_F n^epsilon * calls;
 - using the existing divisor-cardinality bound on primeFactorsList.length,
   for any epsilon, delta > 0 there is C such that
   \[
   \mathrm{elapsed}\le C\,n^\epsilon n^\delta.
   \]
+  The corollary highBand_restart_trace_elapsed_rpow chooses
+  epsilon = delta = eta/2 and proves the clean statement elapsed ≤ C_eta n^eta
+  for every eta > 0.
 
 This is a useful machine-level milestone: it certifies every individual
 minimum-factor invocation and the total cost of the restarted protocol, with
