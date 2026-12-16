@@ -2340,6 +2340,66 @@ theorem highBand_factorization_work_le_balanced
             (F + ((J : ℝ) + 1) * D) := by ring
 
 
+/-- Balanced high-band work with the actual truncation J=clog₂ N. The
+only divisor-enumeration hypothesis is now the standard uniform tau bound
+on products in the factorization window. The extra band-filter factor is
+explicitly logarithmic. -/
+theorem highBand_factorization_work_le_balanced_log_count_of_tau_bound
+    (N Y : ℕ) (H F D : ℝ) (factorCost : ℕ → ℝ)
+    (hN : 2 ≤ N) (hY : Y ^ 30 ≤ N ^ 11)
+    (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H)
+    (hFnonneg : 0 ≤ F)
+    (hF : ∀ m ∈ highBandFactorizationCalls
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H, factorCost m ≤ F)
+    (hTau : ∀ m ∈ highBandFactorizationCalls
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+      (m.divisors.card : ℝ) ≤ D)
+    (hDnonneg : 0 ≤ D) :
+    highBandFactorizationWork N Y (highBandFiniteBandCount N)
+        (9 * (Real.log (N : ℝ)) ^ 2) H factorCost ≤
+      (N : ℝ) ^ (3 / 10 : ℝ) *
+        (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+        (F + (3 / Real.log 2 * Real.log (N : ℝ)) * D) := by
+  have hD : ∀ m ∈ highBandFactorizationCalls
+      N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+      (dYX Y
+        (⌊(N : ℝ) + (Y : ℝ) *
+          (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ) ≤ D := by
+    intro m hm
+    calc
+      (dYX Y
+        (⌊(N : ℝ) + (Y : ℝ) *
+          (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ)
+          ≤ (m.divisors.card : ℝ) := by
+            exact_mod_cast dYX_le_divisor_card Y
+              (⌊(N : ℝ) + (Y : ℝ) *
+                (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m
+      _ ≤ D := hTau m hm
+  have hJ := highBand_finite_band_count_add_one_le_log N hN
+  have houter :
+      0 ≤ (N : ℝ) ^ (3 / 10 : ℝ) *
+        (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by positivity
+  have hinner :
+      F + ((highBandFiniteBandCount N : ℝ) + 1) * D ≤
+        F + (3 / Real.log 2 * Real.log (N : ℝ)) * D := by
+    exact add_le_add_left (mul_le_mul_of_nonneg_right hJ hDnonneg) F
+  calc
+    highBandFactorizationWork N Y (highBandFiniteBandCount N)
+        (9 * (Real.log (N : ℝ)) ^ 2) H factorCost
+        ≤ (N : ℝ) ^ (3 / 10 : ℝ) *
+            (18 * (Real.log (N : ℝ) ^ 2 + 0) + 1) *
+            (F + ((highBandFiniteBandCount N : ℝ) + 1) * D) := by
+              simpa [pow_two, mul_assoc] using
+                (highBand_factorization_work_le_balanced
+                  N Y (highBandFiniteBandCount N) H F D factorCost
+                  hN hY hH hFnonneg hF hD hDnonneg)
+    _ ≤ (N : ℝ) ^ (3 / 10 : ℝ) *
+          (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+          (F + (3 / Real.log 2 * Real.log (N : ℝ)) * D) := by
+            apply mul_le_mul_of_nonneg_left hinner
+            positivity
+
+
 
 end ThreeTen
 end DirichletDivisor
