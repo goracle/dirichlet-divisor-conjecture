@@ -1474,8 +1474,6 @@ theorem highBand_column_floor_left_kernel_eq
           ((N : ℝ) - (a : ℝ) *
             ((highBandCenteredIntEquiv
               (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ))) := by
-  have hfloor := highBand_kernel_floor_centered_left
-    T ((N : ℝ) / (a : ℝ)) n
   calc
     highBandKernel (T * (highBandColumnFraction N a + (n : ℝ))) =
         highBandKernel
@@ -1508,7 +1506,7 @@ theorem highBand_column_floor_right_kernel_eq
             ((highBandCenteredIntEquiv
               (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ))) := by
           rw [highBand_column_floor_right_distance]
-          rw [highBandKernel_neg]
+          rw [mul_neg, highBandKernel_neg]
     _ = highBandKernel
           ((T / (a : ℝ)) *
             ((N : ℝ) - (a : ℝ) *
