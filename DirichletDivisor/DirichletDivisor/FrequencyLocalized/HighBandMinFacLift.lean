@@ -125,25 +125,37 @@ def highBandLiftFinTM2 (M : HighBandMinFacMachine)
     [Fintype (WΓ inputStack)]
     (WL : Type) [Fintype WL]
     (WS : Type) [Fintype WS]
-    (wrapperMain wrapperInitial resumeLabel : WL)
-    (wrapper : WL →
+    (wrapperMain resumeLabel : WL) (wrapperInitial : WS)
+    (wrapper :
+      WL →
       Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
         (HighBandLiftLabel M WL) (HighBandLiftState M WS)) :
-    Turing.FinTM2 where
-  K := HighBandLiftStackIndex M W
-  kDecidableEq := inferInstance
-  kFin := inferInstance
-  k₀ := Sum.inr inputStack
-  k₁ := Sum.inr outputStack
-  Γ := highBandLiftAlphabet M W WΓ
-  Λ := HighBandLiftLabel M WL
-  main := Sum.inr wrapperMain
-  ΛFin := inferInstance
-  σ := HighBandLiftState M WS
-  initialState := Sum.inr wrapperInitial
-  σFin := inferInstance
-  Γk₀Fin := inferInstance
-  m := highBandLiftProgram M W WΓ WL WS resumeLabel wrapper
+    Turing.FinTM2 := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  letI : Fintype M.machine.tm.K := M.machine.tm.kFin
+  letI : Fintype M.machine.tm.Λ := M.machine.tm.ΛFin
+  letI : Fintype M.machine.tm.σ := M.machine.tm.σFin
+  letI : Fintype (HighBandLiftStackIndex M W) := inferInstance
+  letI : Fintype (HighBandLiftLabel M WL) := inferInstance
+  letI : Fintype (HighBandLiftState M WS) := inferInstance
+  letI : Fintype (highBandLiftAlphabet M W WΓ (Sum.inr inputStack)) := by
+    change Fintype (WΓ inputStack)
+    infer_instance
+  exact
+    { K := HighBandLiftStackIndex M W
+      kDecidableEq := inferInstance
+      kFin := inferInstance
+      k₀ := Sum.inr inputStack
+      k₁ := Sum.inr outputStack
+      Γ := highBandLiftAlphabet M W WΓ
+      Λ := HighBandLiftLabel M WL
+      main := Sum.inr wrapperMain
+      ΛFin := inferInstance
+      σ := HighBandLiftState M WS
+      initialState := Sum.inr wrapperInitial
+      σFin := inferInstance
+      Γk₀Fin := inferInstance
+      m := highBandLiftProgram M W WΓ WL WS resumeLabel wrapper }
 
 /-- The disjoint-sum lift preserves the all-stacks finite-alphabet property
 of the single-call machine, provided the wrapper alphabets are finite. -/
@@ -185,6 +197,20 @@ def highBandLiftCfg (M : HighBandMinFacMachine)
   var := Sum.inl c.var
   stk := highBandLiftStacks M W WΓ c.stk
 
+/-- Lifting stacks commutes with updating an original stack, when
+the update is mapped pointwise into the Option-wrapped alphabet. -/
+theorem highBandLiftStacks_update (M : HighBandMinFacMachine)
+    (W : Type) (WΓ : W → Type)
+    (S : ∀ k : M.machine.tm.K, List (M.machine.tm.Γ k))
+    (k : M.machine.tm.K) (xs : List (M.machine.tm.Γ k)) :
+    Function.update (highBandLiftStacks M W WΓ S) (Sum.inl k)
+        (xs.map some) =
+      highBandLiftStacks M W WΓ (Function.update S k xs) := by
+  funext j
+  cases j with
+  | inl j => by_cases h : j = k <;> simp [highBandLiftStacks, Function.update, h]
+  | inr w => simp [highBandLiftStacks, Function.update]
+
 /-- One complete TM2 statement of the minFac program, when started in
 the embedded subroutine state and with the original stacks embedded, has
 exactly the lifted configuration obtained by applying the embedding to the
@@ -202,9 +228,32 @@ theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
         (highBandLiftStacks M W WΓ S) =
       highBandLiftCfg M W WΓ WL WS resumeLabel
         (Turing.TM2.stepAux q s S) := by
-  induction q <;>
-    simp [highBandLiftStmt, highBandLiftCfg, highBandLiftStacks,
-      Turing.TM2.stepAux, Function.update]
+  induction q generalizing s S with
+  | push k f q ih =>
+      rw [highBandLiftStmt.eq_1, Turing.TM2.stepAux.eq_1]
+      rw [← highBandLiftStacks_update]
+      exact ih s (Function.update S k (f s :: S k))
+  | peek k f q ih =>
+      rw [highBandLiftStmt.eq_2, Turing.TM2.stepAux.eq_2]
+      simpa using ih (f s (S k).head?) S
+  | pop k f q ih =>
+      rw [highBandLiftStmt.eq_3, Turing.TM2.stepAux.eq_3]
+      have htail : (List.map some (S k)).tail = List.map some (S k).tail := by
+        simp
+      rw [htail, ← highBandLiftStacks_update]
+      simpa using ih (f s (S k).head?) (Function.update S k (S k).tail)
+  | load f q ih =>
+      rw [highBandLiftStmt.eq_4, Turing.TM2.stepAux.eq_4]
+      exact ih (f s) S
+  | branch f qt qf iht ihf =>
+      rw [highBandLiftStmt.eq_5, Turing.TM2.stepAux.eq_5]
+      cases hf : f s <;> simp [hf, iht, ihf]
+  | goto f =>
+      rw [highBandLiftStmt.eq_6, Turing.TM2.stepAux.eq_6]
+      rfl
+  | halt =>
+      rw [highBandLiftStmt.eq_7, Turing.TM2.stepAux.eq_7]
+      rfl
 
 @[simp] theorem highBandLiftStmt_halt (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
