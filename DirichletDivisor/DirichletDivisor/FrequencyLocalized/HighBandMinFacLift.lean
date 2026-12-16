@@ -798,7 +798,7 @@ def highBandMinFacLiftOneCallComputableInTime (M : HighBandMinFacMachine) :
   outputsFun := by
     intro n
     simpa only [Equiv.refl_apply, List.map_id,
-      highBandMinFacLiftOneCallInput_length] using
+      highBandMinFacLiftOneCallInput, List.length_map] using
       highBandMinFacLiftOneCall_outputs M n
 
 /-- Every stack alphabet of the bundled one-call machine is finite. -/
