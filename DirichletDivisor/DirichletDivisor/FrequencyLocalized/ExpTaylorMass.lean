@@ -96,7 +96,7 @@ theorem Dominates.finset_sum {𝕜 : Type*} [NormedField 𝕜] {ι : Type*} (s :
     (h : ∀ i ∈ s, Dominates (P i) (R i)) :
     Dominates (∑ i ∈ s, P i) (∑ i ∈ s, R i) := by
   intro n
-  rw [Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum (fun i hi => h i hi n))
 
 theorem Dominates.map_ofReal {p R : Polynomial ℝ} (h : Dominates p R) :
@@ -173,7 +173,7 @@ theorem weightedTaylor_mass_le (p G : Polynomial ℝ) (hG : Dominates p G) (M : 
           Polynomial.C ((2 * Real.pi) ^ m / (m.factorial : ℝ)) * G ^ m).eval 1 =
       (‖(B : ℂ)‖ + ‖(K : ℂ)‖) *
         ∑ m ∈ Finset.range (M + 1), (2 * Real.pi) ^ m / (m.factorial : ℝ) * (G.eval 1) ^ m := by
-    simp [Polynomial.eval_finset_sum]
+    simp [Polynomial.eval_finsetSum]
   have hsum : ∑ m ∈ Finset.range (M + 1),
         (2 * Real.pi) ^ m / (m.factorial : ℝ) * (G.eval 1) ^ m ≤
       Real.exp (2 * Real.pi * g) := by
@@ -187,7 +187,7 @@ theorem weightedTaylor_mass_le (p G : Polynomial ℝ) (hG : Dominates p G) (M : 
                 div_le_div_of_nonneg_right
                   (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx0 hg m) (by positivity))
                   (by positivity)
-            _ = (2 * Real.pi * g) ^ m / (m.factorial : ℝ) := by rw [mul_pow]
+            _ = (2 * Real.pi * g) ^ m / (m.factorial : ℝ) := by rw [mul_pow (2 * Real.pi) g m]
       _ ≤ Real.exp (2 * Real.pi * g) :=
           Real.sum_le_exp_of_nonneg (by positivity) (M + 1)
   have hB : ‖(B : ℂ)‖ = |B| := by simp
@@ -235,7 +235,7 @@ theorem cubicResidualMajorant_eval_one_le (J : ℕ) (δ₁ δ₂ δ₃ lam β La
   have h3 : ‖δ₃‖ ≤ Lam := by rw [Real.norm_eq_abs]; exact hδ₃
   unfold cubicResidualMajorant
   simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-    Polynomial.eval_pow, one_pow, mul_one, Polynomial.eval_finset_sum]
+    Polynomial.eval_pow, one_pow, mul_one, Polynomial.eval_finsetSum]
   linarith
 
 /-- **Coefficient mass of the block Taylor polynomial.**  Under the shell hypotheses
