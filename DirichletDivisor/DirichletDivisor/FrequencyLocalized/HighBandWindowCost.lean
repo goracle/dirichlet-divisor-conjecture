@@ -2097,8 +2097,8 @@ theorem highBand_factorization_call_mem_interval
   change m ∈ window (N : ℝ) ((Y : ℝ) * U / H) at hm
   have hnear := mem_window hm
   have hbounds := abs_lt.mp hnear
-  have hNpos : 0 < (N : ℝ) := by
-    exact_mod_cast (show 0 < N by omega)
+  have hNpos : 0 < (N : ℝ) :=
+    lt_trans (lt_of_le_of_lt (abs_nonneg ((N : ℝ) - (m : ℝ))) hnear) hL
   have hmLower :
       (N : ℝ) - (Y : ℝ) * U / H < (m : ℝ) := by
     linarith
