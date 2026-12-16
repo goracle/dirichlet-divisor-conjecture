@@ -1379,5 +1379,145 @@ theorem highBand_column_cutoff_iff
   simpa [d] using hiff
 
 
+
+/-- On the left floor-centered ray, the signed distance from N/a to its
+integer translate is exactly α+n. -/
+theorem highBand_column_floor_left_distance
+    (N a n : ℕ) :
+    (N : ℝ) / (a : ℝ) -
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ) =
+      highBandColumnFraction N a + (n : ℝ) := by
+  rw [highBandCenteredIntEquiv_inl]
+  dsimp [highBandColumnFraction]
+  push_cast
+  linarith [highBand_floor_fraction_decomp ((N : ℝ) / (a : ℝ))]
+
+/-- On the right floor-centered ray, the signed distance is the negative
+of 1-α+n. -/
+theorem highBand_column_floor_right_distance
+    (N a n : ℕ) :
+    (N : ℝ) / (a : ℝ) -
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ) =
+      -(1 - highBandColumnFraction N a + (n : ℝ)) := by
+  rw [highBandCenteredIntEquiv_inr]
+  dsimp [highBandColumnFraction]
+  push_cast
+  linarith [highBand_floor_fraction_decomp ((N : ℝ) / (a : ℝ))]
+
+/-- Absolute distances on the two floor-centered rays are precisely the
+two nonnegative offsets used by the spatial-tail estimate. -/
+theorem highBand_column_floor_left_abs_distance
+    (N a n : ℕ) :
+    |(N : ℝ) / (a : ℝ) -
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| =
+      highBandColumnFraction N a + (n : ℝ) := by
+  rw [highBand_column_floor_left_distance]
+  exact abs_of_nonneg
+    (add_nonneg
+      (highBand_floor_fraction_bounds ((N : ℝ) / (a : ℝ))).1
+      (Nat.cast_nonneg n))
+
+theorem highBand_column_floor_right_abs_distance
+    (N a n : ℕ) :
+    |(N : ℝ) / (a : ℝ) -
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| =
+      1 - highBandColumnFraction N a + (n : ℝ) := by
+  rw [highBand_column_floor_right_distance, abs_neg]
+  exact abs_of_nonneg
+    (add_nonneg
+      (sub_nonneg.mpr
+        (le_of_lt (highBand_floor_fraction_bounds
+          ((N : ℝ) / (a : ℝ))).2))
+      (Nat.cast_nonneg n))
+
+/-- The left-ray cutoff condition is exactly the arithmetic displacement
+condition aU/T ≤ |N-a*b| for its corresponding integer translate. -/
+theorem highBand_column_floor_left_cutoff_iff
+    (N a n : ℕ) (U T : ℝ) (ha : 1 ≤ a) (hT : 0 < T) :
+    U ≤ T * (highBandColumnFraction N a + (n : ℝ)) ↔
+      (a : ℝ) * U / T ≤
+        |(N : ℝ) -
+          (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| := by
+  rw [← highBand_column_floor_left_abs_distance]
+  exact highBand_column_cutoff_iff N a
+    (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)) U T ha hT
+
+/-- The right-ray cutoff condition has the same arithmetic interpretation. -/
+theorem highBand_column_floor_right_cutoff_iff
+    (N a n : ℕ) (U T : ℝ) (ha : 1 ≤ a) (hT : 0 < T) :
+    U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) ↔
+      (a : ℝ) * U / T ≤
+        |(N : ℝ) -
+          (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| := by
+  rw [← highBand_column_floor_right_abs_distance]
+  exact highBand_column_cutoff_iff N a
+    (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)) U T ha hT
+
+/-- The active-kernel values on the two centered rays are the actual
+arithmetic kernel values κ((T/a)(N-a*b)). -/
+theorem highBand_column_floor_left_kernel_eq
+    (N a n : ℕ) (T : ℝ) (ha : 1 ≤ a) :
+    highBandKernel
+        (T * (highBandColumnFraction N a + (n : ℝ))) =
+      highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ))) := by
+  have hfloor := highBand_kernel_floor_centered_left
+    T ((N : ℝ) / (a : ℝ)) n
+  calc
+    highBandKernel (T * (highBandColumnFraction N a + (n : ℝ))) =
+        highBandKernel
+          (T * ((N : ℝ) / (a : ℝ) -
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ))) := by
+          rw [highBand_column_floor_left_distance]
+    _ = highBandKernel
+          ((T / (a : ℝ)) *
+            ((N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ))) := by
+          rw [highBand_kernel_column_argument_eq N a
+            (highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)) T ha]
+
+theorem highBand_column_floor_right_kernel_eq
+    (N a n : ℕ) (T : ℝ) (ha : 1 ≤ a) :
+    highBandKernel
+        (T * (1 - highBandColumnFraction N a + (n : ℝ))) =
+      highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ))) := by
+  calc
+    highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ))) =
+        highBandKernel
+          (T * ((N : ℝ) / (a : ℝ) -
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ))) := by
+          rw [highBand_column_floor_right_distance]
+          rw [highBandKernel_neg]
+    _ = highBandKernel
+          ((T / (a : ℝ)) *
+            ((N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ))) := by
+          rw [highBand_kernel_column_argument_eq N a
+            (highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)) T ha]
+
+
 end ThreeTen
 end DirichletDivisor
