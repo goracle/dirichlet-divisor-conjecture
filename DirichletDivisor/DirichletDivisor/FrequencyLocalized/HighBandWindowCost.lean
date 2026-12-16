@@ -832,7 +832,7 @@ theorem highBand_column_band_ray_pair_sum_eq_prefixes
   rw [Finset.sum_union hdisj]
   rw [Finset.sum_image hinjL, Finset.sum_image hinjR]
   dsimp [f, nL, nR]
-  apply add_congr
+  congr 1
   · apply Finset.sum_congr rfl
     intro n hn
     exact highBand_left_ray_pair_contribution_eq
