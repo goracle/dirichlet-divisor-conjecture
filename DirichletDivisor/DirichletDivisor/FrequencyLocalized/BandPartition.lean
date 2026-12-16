@@ -225,5 +225,33 @@ theorem highThetaBand_partition (t H : ℝ) (hH : 0 < H) (J : ℕ)
         ring
       rw [hbase]
 
+
+/-- Exact finite partition of unity for the high-frequency transition:
+the residual middle cutoff plus the active bands at Tⱼ=H·2^(j+1)
+equals one. -/
+theorem highBand_transition_plus_bands_eq_one
+    (t H : ℝ) (hH : 0 < H) (J : ℕ)
+    (hJ : t ≤ H * 2 ^ J) :
+    highThetaCut (t / (2 * H)) +
+      ∑ j ∈ Finset.range J,
+        highThetaBand (t / (H * 2 ^ (j + 1))) = 1 := by
+  rw [highThetaBand_partition t H hH J hJ]
+  ring
+
+/-- Above 2H the middle cutoff vanishes, so the finite active high bands
+alone form an exact partition of unity. -/
+theorem highBand_bands_eq_one_of_ge_twoH
+    (t H : ℝ) (hH : 0 < H) (J : ℕ)
+    (h2H : 2 * H ≤ t) (hJ : t ≤ H * 2 ^ J) :
+    ∑ j ∈ Finset.range J,
+      highThetaBand (t / (H * 2 ^ (j + 1))) = 1 := by
+  have hcut : highThetaCut (t / (2 * H)) = 0 := by
+    apply highThetaCut_eq_zero
+    exact (le_div_iff₀ (by positivity : 0 < 2 * H)).2 h2H
+  have hpart := highBand_transition_plus_bands_eq_one t H hH J hJ
+  rw [hcut] at hpart
+  simpa using hpart
+
+
 end ThreeTen
 end DirichletDivisor
