@@ -144,5 +144,71 @@ theorem highBand_model_tail_le (c U T : ℝ) (hc : 0 < c) (hU : 0 ≤ U)
           rw [tsum_mul_left]
           rfl
 
+
+/-- A shifted one-sided tail is controlled by the same model constant.
+The initial scaled distance may be any V ≥ U; this is the form needed after
+rounding the real center N/a to the first integer outside the spatial window. -/
+theorem highBand_model_tail_shift_le (c U V T : ℝ) (hc : 0 < c)
+    (hU : 0 ≤ U) (hUV : U ≤ V) (hT : 1 ≤ T) :
+    (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) ≤
+      Real.exp (-(c * Real.sqrt (U / 2))) * highBandSqrtExpConstant c := by
+  have hV : 0 ≤ V := le_trans hU hUV
+  have hmodel := highBand_model_tail_le c V T hc hV hT
+  have hroot : Real.sqrt (U / 2) ≤ Real.sqrt (V / 2) :=
+    Real.sqrt_le_sqrt (by linarith)
+  have hexp :
+      Real.exp (-(c * Real.sqrt (V / 2))) ≤
+        Real.exp (-(c * Real.sqrt (U / 2))) := by
+    apply Real.exp_le_exp.mpr
+    have hmul := mul_le_mul_of_nonpos_left hroot (by linarith : -c ≤ 0)
+    nlinarith
+  have hC : 0 ≤ highBandSqrtExpConstant c := by
+    unfold highBandSqrtExpConstant
+    exact tsum_nonneg (fun n => Real.exp_nonneg _)
+  calc
+    (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) ≤
+        Real.exp (-(c * Real.sqrt (V / 2))) * highBandSqrtExpConstant c :=
+      hmodel
+    _ ≤ Real.exp (-(c * Real.sqrt (U / 2))) * highBandSqrtExpConstant c :=
+      mul_le_mul_of_nonneg_right hexp hC
+
+/-- Two tails, one on each side of a real center, are bounded by two copies
+of the shifted model. Each side may begin at a different offset V ≥ U. -/
+theorem highBand_two_sided_model_tail_le (c U V₁ V₂ T : ℝ)
+    (hc : 0 < c) (hU : 0 ≤ U) (hV₁ : U ≤ V₁) (hV₂ : U ≤ V₂)
+    (hT : 1 ≤ T) :
+    (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V₁ + T * (n : ℝ))))) +
+      (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V₂ + T * (n : ℝ))))) ≤
+      2 * Real.exp (-(c * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant c := by
+  have h₁ := highBand_model_tail_shift_le c U V₁ T hc hU hV₁ hT
+  have h₂ := highBand_model_tail_shift_le c U V₂ T hc hU hV₂ hT
+  linarith
+
+/-- The two-sided tail estimate with the exact a/T prefactor occurring
+in the per-band Poisson formula. -/
+theorem highBand_weighted_two_sided_model_tail_le
+    (a c U V₁ V₂ T : ℝ) (ha : 0 ≤ a) (hc : 0 < c)
+    (hU : 0 ≤ U) (hV₁ : U ≤ V₁) (hV₂ : U ≤ V₂)
+    (hT : 1 ≤ T) :
+    (a / T) *
+      ((∑' n : ℕ, Real.exp (-(c * Real.sqrt (V₁ + T * (n : ℝ))))) +
+       (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V₂ + T * (n : ℝ)))))) ≤
+      (2 * (a / T)) * Real.exp (-(c * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant c := by
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  have hpref : 0 ≤ a / T := div_nonneg ha hTpos.le
+  have h := highBand_two_sided_model_tail_le c U V₁ V₂ T hc hU hV₁ hV₂ hT
+  calc
+    (a / T) *
+        ((∑' n : ℕ, Real.exp (-(c * Real.sqrt (V₁ + T * (n : ℝ))))) +
+         (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V₂ + T * (n : ℝ)))))) ≤
+        (a / T) *
+          (2 * Real.exp (-(c * Real.sqrt (U / 2))) *
+            highBandSqrtExpConstant c) :=
+      mul_le_mul_of_nonneg_left h hpref
+    _ = (2 * (a / T)) * Real.exp (-(c * Real.sqrt (U / 2))) *
+          highBandSqrtExpConstant c := by ring
+
 end ThreeTen
 end DirichletDivisor
