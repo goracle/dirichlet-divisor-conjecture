@@ -200,6 +200,25 @@ theorem tsum_nat_tail_shift (n₀ : ℕ) (f : ℕ → ℝ) :
           exact (hleft n).symm
         _ = ∑' n : ℕ, F n := hsum
 
+/-- Split a natural series into its finite initial segment and the shifted
+tail. This is the exact finite/interior versus omitted-tail decomposition
+used for each floor-centered lattice ray. -/
+theorem highBand_tsum_nat_split_at (n₀ : ℕ) (f : ℕ → ℝ) :
+    (∑' n : ℕ, f n) =
+      (∑ n ∈ Finset.range n₀, f n) +
+        ∑' n : ℕ, f (n₀ + n) := by
+  have hsplit := sum_add_tsum_compl (Finset.range n₀) f
+  have hcompl :
+      (∑' i : ↥(((Finset.range n₀ : Finset ℕ) : Set ℕ)ᶜ), f i) =
+        ∑' n : ℕ, if n₀ ≤ n then f n else 0 := by
+    rw [_root_.tsum_subtype]
+    congr 1
+    funext n
+    simp
+  rw [hcompl, tsum_nat_tail_shift] at hsplit
+  exact hsplit.symm
+
+
 /-- The shifted square-root exponential sequence is summable. -/
 theorem highBand_shifted_exp_summable (c V T : ℝ)
     (hc : 0 < c) (hV : 0 ≤ V) (hT : 1 ≤ T) :
@@ -244,6 +263,33 @@ theorem highBand_model_tail_shift_le (c U V T : ℝ) (hc : 0 < c)
       hmodel
     _ ≤ Real.exp (-(c * Real.sqrt (U / 2))) * highBandSqrtExpConstant c :=
       mul_le_mul_of_nonneg_right hexp hC
+
+
+/-- The real cutoff on a floor-centered ray is exactly the natural ceiling
+index at which the omitted tail begins. -/
+theorem highBand_lattice_ray_cutoff_iff
+    (U T alpha : ℝ) (hT : 0 < T) (n : ℕ) :
+    U ≤ T * (alpha + (n : ℝ)) ↔
+      ⌈U / T - alpha⌉₊ ≤ n := by
+  let n₀ : ℕ := ⌈U / T - alpha⌉₊
+  have hn₀ : U / T - alpha ≤ (n₀ : ℝ) := Nat.le_ceil _
+  constructor
+  · intro h
+    have hdiv : U / T ≤ alpha + (n : ℝ) := by
+      rw [div_le_iff₀ hT]
+      nlinarith [h]
+    have hreal : U / T - alpha ≤ (n : ℝ) := by linarith
+    exact Nat.ceil_le.mpr hreal
+  · intro h
+    have hnat : (n₀ : ℝ) ≤ (n : ℝ) := by exact_mod_cast h
+    have hreal : U / T ≤ alpha + (n : ℝ) := by
+      calc
+        U / T ≤ alpha + (n₀ : ℝ) := by linarith
+        _ ≤ alpha + (n : ℝ) := by nlinarith
+    calc
+      U = T * (U / T) := by field_simp [ne_of_gt hT]
+      _ ≤ T * (alpha + (n : ℝ)) :=
+        mul_le_mul_of_nonneg_left hreal hT.le
 
 
 /-- Exact one-sided lattice tail. The cutoff is the natural ceiling of
@@ -1684,6 +1730,85 @@ theorem highBand_column_interior_mem_factorizationPairSet
   unfold highBandFactorizationPairSet windowPairSet
   rw [Finset.mem_filter]
   exact ⟨hbase, by simpa using hnear⟩
+
+
+/-- Every term in the finite left-ray prefix lies in the common
+once-per-product factorization pair set. -/
+theorem highBand_column_floor_left_prefix_mem_factorizationPairSet
+    (N a Y n : ℕ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hn : n < ⌈U / T - highBandColumnFraction N a⌉₊) :
+    (a, (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)).toNat) ∈
+        highBandFactorizationPairSet N Y U H := by
+  have hTpos : 0 < T := lt_of_lt_of_le hH hHT
+  have hnotcut :
+      ¬ U ≤ T * (highBandColumnFraction N a + (n : ℝ)) := by
+    intro hcut
+    have hn0 := (highBand_lattice_ray_cutoff_iff U T
+      (highBandColumnFraction N a) hTpos n).mp hcut
+    omega
+  have hlocal :
+      |(N : ℝ) - (a : ℝ) *
+          ((highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| <
+        (a : ℝ) * U / T := by
+    have hnot :
+        ¬ (a : ℝ) * U / T ≤
+          |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| := by
+      intro hle
+      exact hnotcut
+        ((highBand_column_floor_left_cutoff_iff
+          N a n U T ha hTpos).2 hle)
+    exact lt_of_not_ge hnot
+  exact highBand_column_interior_mem_factorizationPairSet
+    N a Y
+    (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n))
+    U H T ha haY hU hH hHT hwindow hlocal
+
+/-- Every term in the finite right-ray prefix lies in the common
+once-per-product factorization pair set. -/
+theorem highBand_column_floor_right_prefix_mem_factorizationPairSet
+    (N a Y n : ℕ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hn : n < ⌈U / T - (1 - highBandColumnFraction N a)⌉₊) :
+    (a, (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)).toNat) ∈
+        highBandFactorizationPairSet N Y U H := by
+  have hTpos : 0 < T := lt_of_lt_of_le hH hHT
+  have hnotcut :
+      ¬ U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) := by
+    intro hcut
+    have hn0 := (highBand_lattice_ray_cutoff_iff U T
+      (1 - highBandColumnFraction N a) hTpos n).mp hcut
+    omega
+  have hlocal :
+      |(N : ℝ) - (a : ℝ) *
+          ((highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| <
+        (a : ℝ) * U / T := by
+    have hnot :
+        ¬ (a : ℝ) * U / T ≤
+          |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| := by
+      intro hle
+      exact hnotcut
+        ((highBand_column_floor_right_cutoff_iff
+          N a n U T ha hTpos).2 hle)
+    exact lt_of_not_ge hnot
+  exact highBand_column_interior_mem_factorizationPairSet
+    N a Y
+    (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n))
+    U H T ha haY hU hH hHT hwindow hlocal
 
 /-- The distinct high-band interior products are a subset of the once-per-
 product factorization call set. -/
