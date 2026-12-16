@@ -2202,6 +2202,17 @@ theorem highBand_finite_band_count_covers
     _ ≤ H * (2 : ℝ) ^ highBandFiniteBandCount N := by
       nlinarith [mul_nonneg (sub_nonneg.mpr hH) hbase]
 
+/-- At the balanced frequency scale, H≥N^(1/15)≥1, so
+J=clog₂ N covers every positive harmonic h≤N. -/
+theorem highBand_finite_band_count_covers_balanced
+    (N M : ℕ) (H : ℝ) (hN : 2 ≤ N) (hMN : M ≤ N)
+    (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H) :
+    (M : ℝ) ≤ H * (2 : ℝ) ^ highBandFiniteBandCount N := by
+  have hNreal : 1 ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+  have hH1 : 1 ≤ H :=
+    (Real.one_le_rpow hNreal (by norm_num : 0 ≤ (1 / 15 : ℝ))).trans hH
+  exact highBand_finite_band_count_covers N M H hMN hH1
+
 /-- The ceiling-log band count is at most one more than the floor-log
 count. -/
 theorem highBand_finite_band_count_le_nat_log (N : ℕ) :
@@ -2387,9 +2398,9 @@ theorem highBand_factorization_work_le_balanced_log_count_of_tau_bound
     highBandFactorizationWork N Y (highBandFiniteBandCount N)
         (9 * (Real.log (N : ℝ)) ^ 2) H factorCost
         ≤ (N : ℝ) ^ (3 / 10 : ℝ) *
-            (18 * (Real.log (N : ℝ) ^ 2 + 0) + 1) *
+            (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
             (F + ((highBandFiniteBandCount N : ℝ) + 1) * D) := by
-              simpa [pow_two, mul_assoc] using
+              exact
                 (highBand_factorization_work_le_balanced
                   N Y (highBandFiniteBandCount N) H F D factorCost
                   hN hY hH hFnonneg hF hD hDnonneg)
