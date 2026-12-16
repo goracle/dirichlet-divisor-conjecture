@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.BandWeight
+public import DirichletDivisor.FrequencyLocalized.CorrWindow
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Logic.Equiv.Nat
 
@@ -1377,6 +1378,254 @@ theorem highBand_column_cutoff_iff
       _ ↔ (a : ℝ) * U / T ≤ d := by rw [h3]
   rw [hdist]
   simpa [d] using hiff
+
+
+
+/-- On the left floor-centered ray, the signed distance from N/a to its
+integer translate is exactly α+n. -/
+theorem highBand_column_floor_left_distance
+    (N a n : ℕ) :
+    (N : ℝ) / (a : ℝ) -
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ) =
+      highBandColumnFraction N a + (n : ℝ) := by
+  rw [highBandCenteredIntEquiv_inl]
+  dsimp [highBandColumnFraction]
+  push_cast
+  linarith [highBand_floor_fraction_decomp ((N : ℝ) / (a : ℝ))]
+
+/-- On the right floor-centered ray, the signed distance is the negative
+of 1-α+n. -/
+theorem highBand_column_floor_right_distance
+    (N a n : ℕ) :
+    (N : ℝ) / (a : ℝ) -
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ) =
+      -(1 - highBandColumnFraction N a + (n : ℝ)) := by
+  rw [highBandCenteredIntEquiv_inr]
+  dsimp [highBandColumnFraction]
+  push_cast
+  linarith [highBand_floor_fraction_decomp ((N : ℝ) / (a : ℝ))]
+
+/-- Absolute distances on the two floor-centered rays are precisely the
+two nonnegative offsets used by the spatial-tail estimate. -/
+theorem highBand_column_floor_left_abs_distance
+    (N a n : ℕ) :
+    |(N : ℝ) / (a : ℝ) -
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| =
+      highBandColumnFraction N a + (n : ℝ) := by
+  rw [highBand_column_floor_left_distance]
+  exact abs_of_nonneg
+    (add_nonneg
+      (highBand_floor_fraction_bounds ((N : ℝ) / (a : ℝ))).1
+      (Nat.cast_nonneg n))
+
+theorem highBand_column_floor_right_abs_distance
+    (N a n : ℕ) :
+    |(N : ℝ) / (a : ℝ) -
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| =
+      1 - highBandColumnFraction N a + (n : ℝ) := by
+  rw [highBand_column_floor_right_distance, abs_neg]
+  exact abs_of_nonneg
+    (add_nonneg
+      (sub_nonneg.mpr
+        (le_of_lt (highBand_floor_fraction_bounds
+          ((N : ℝ) / (a : ℝ))).2))
+      (Nat.cast_nonneg n))
+
+/-- The left-ray cutoff condition is exactly the arithmetic displacement
+condition aU/T ≤ |N-a*b| for its corresponding integer translate. -/
+theorem highBand_column_floor_left_cutoff_iff
+    (N a n : ℕ) (U T : ℝ) (ha : 1 ≤ a) (hT : 0 < T) :
+    U ≤ T * (highBandColumnFraction N a + (n : ℝ)) ↔
+      (a : ℝ) * U / T ≤
+        |(N : ℝ) -
+          (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| := by
+  rw [← highBand_column_floor_left_abs_distance]
+  exact highBand_column_cutoff_iff N a
+    (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)) U T ha hT
+
+/-- The right-ray cutoff condition has the same arithmetic interpretation. -/
+theorem highBand_column_floor_right_cutoff_iff
+    (N a n : ℕ) (U T : ℝ) (ha : 1 ≤ a) (hT : 0 < T) :
+    U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) ↔
+      (a : ℝ) * U / T ≤
+        |(N : ℝ) -
+          (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| := by
+  rw [← highBand_column_floor_right_abs_distance]
+  exact highBand_column_cutoff_iff N a
+    (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)) U T ha hT
+
+/-- The active-kernel values on the two centered rays are the actual
+arithmetic kernel values κ((T/a)(N-a*b)). -/
+theorem highBand_column_floor_left_kernel_eq
+    (N a n : ℕ) (T : ℝ) (ha : 1 ≤ a) :
+    highBandKernel
+        (T * (highBandColumnFraction N a + (n : ℝ))) =
+      highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ))) := by
+  calc
+    highBandKernel (T * (highBandColumnFraction N a + (n : ℝ))) =
+        highBandKernel
+          (T * ((N : ℝ) / (a : ℝ) -
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ))) := by
+          rw [highBand_column_floor_left_distance]
+    _ = highBandKernel
+          ((T / (a : ℝ)) *
+            ((N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ))) := by
+          rw [highBand_kernel_column_argument_eq N a
+            (highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)) T ha]
+
+theorem highBand_column_floor_right_kernel_eq
+    (N a n : ℕ) (T : ℝ) (ha : 1 ≤ a) :
+    highBandKernel
+        (T * (1 - highBandColumnFraction N a + (n : ℝ))) =
+      highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ))) := by
+  calc
+    highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ))) =
+        highBandKernel
+          (T * ((N : ℝ) / (a : ℝ) -
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ))) := by
+          rw [highBand_column_floor_right_distance]
+          rw [mul_neg, highBandKernel_neg]
+    _ = highBandKernel
+          ((T / (a : ℝ)) *
+            ((N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ))) := by
+          rw [highBand_kernel_column_argument_eq N a
+            (highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)) T ha]
+
+
+
+/-- For every high band T≥H and column a≤Y, the local divisor-space
+cutoff aU/T is bounded by the common spatial radius YU/H. -/
+theorem highBand_column_common_radius_le
+    (a Y : ℕ) (U H T : ℝ)
+    (haY : a ≤ Y) (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T) :
+    (a : ℝ) * U / T ≤ (Y : ℝ) * U / H := by
+  have haR : (a : ℝ) ≤ (Y : ℝ) := by exact_mod_cast haY
+  have hAU : (a : ℝ) * U ≤ (Y : ℝ) * U :=
+    mul_le_mul_of_nonneg_right haR hU
+  have hYU : 0 ≤ (Y : ℝ) * U :=
+    mul_nonneg (Nat.cast_nonneg Y) hU
+  have hmul : (Y : ℝ) * U ≤ ((Y : ℝ) * U * T) / H := by
+    apply (le_div_iff₀ hH).2
+    exact mul_le_mul_of_nonneg_left hHT hYU
+  have hbound : (a : ℝ) * U ≤ ((Y : ℝ) * U * T) / H :=
+    hAU.trans hmul
+  have hratio : ((Y : ℝ) * U * T) / H =
+      ((Y : ℝ) * U / H) * T := by
+    field_simp [ne_of_gt hH]
+    ring
+  have hbound' : (a : ℝ) * U ≤ ((Y : ℝ) * U / H) * T := by
+    rw [← hratio]
+    exact hbound
+  exact (div_le_iff₀ (by linarith : 0 < T)).2 hbound'
+
+/-- Every retained interior translate for a column a≤Y lies in the
+common real window |N-ab|<YU/H, uniformly over all high bands T≥H. -/
+theorem highBand_column_interior_common_window_bound
+    (N a Y : ℕ) (b : ℤ) (U H T : ℝ)
+    (haY : a ≤ Y) (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hinterior :
+      |(N : ℝ) - (a : ℝ) * (b : ℝ)| < (a : ℝ) * U / T) :
+    |(N : ℝ) - (a : ℝ) * (b : ℝ)| < (Y : ℝ) * U / H := by
+  exact lt_of_lt_of_le hinterior
+    (highBand_column_common_radius_le a Y U H T haY hU hH hHT)
+
+/-- If the common window radius is smaller than N, an interior translate
+must have b>0. This is the positivity step needed before factoring m=a*b. -/
+theorem highBand_column_interior_translate_pos
+    (N a Y : ℕ) (b : ℤ) (U H T : ℝ)
+    (haY : a ≤ Y) (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hinterior :
+      |(N : ℝ) - (a : ℝ) * (b : ℝ)| < (a : ℝ) * U / T) :
+    0 < b := by
+  by_contra hb
+  have hb0 : (b : ℝ) ≤ 0 := by exact_mod_cast (le_of_not_gt hb)
+  have hprod : (a : ℝ) * (b : ℝ) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg a) hb0
+  have hdiff : 0 ≤ (N : ℝ) - (a : ℝ) * (b : ℝ) := by
+    have hN : 0 ≤ (N : ℝ) := Nat.cast_nonneg N
+    linarith
+  have hNabs :
+      (N : ℝ) ≤ |(N : ℝ) - (a : ℝ) * (b : ℝ)| := by
+    rw [abs_of_nonneg hdiff]
+    linarith
+  have hcommon := highBand_column_interior_common_window_bound
+    N a Y b U H T haY hU hH hHT hinterior
+  linarith
+
+
+
+/-- Every high-band interior divisor translate with b>0 is an ordinary
+positive product in the existing finite CorrWindow. -/
+theorem highBand_column_interior_mem_corrWindow
+    (N a Y : ℕ) (b : ℤ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hinterior :
+      |(N : ℝ) - (a : ℝ) * (b : ℝ)| < (a : ℝ) * U / T) :
+    a * b.toNat ∈ window (N : ℝ) ((Y : ℝ) * U / H) := by
+  have hbpos := highBand_column_interior_translate_pos
+    N a Y b U H T haY hU hH hHT hwindow hinterior
+  have hbcast : (b.toNat : ℤ) = b :=
+    Int.toNat_of_nonneg (le_of_lt hbpos)
+  have hbNatPos : 0 < b.toNat := by
+    have h : (0 : ℤ) < (b.toNat : ℤ) := hbcast ▸ hbpos
+    exact_mod_cast h
+  have hcast : ((a * b.toNat : ℕ) : ℝ) =
+      (a : ℝ) * (b : ℝ) := by
+    rw [Nat.cast_mul]
+    exact congrArg (fun z : ℝ => (a : ℝ) * z)
+      (by exact_mod_cast hbcast)
+  have hcommon := highBand_column_interior_common_window_bound
+    N a Y b U H T haY hU hH hHT hinterior
+  have hnearNat :
+      |(N : ℝ) - ((a * b.toNat : ℕ) : ℝ)| <
+        (Y : ℝ) * U / H := by
+    simpa [hcast] using hcommon
+  have hbase :
+      (a, b.toNat) ∈
+        Finset.Icc 1 Y ×ˢ Finset.Icc 1 b.toNat := by
+    rw [Finset.mem_product]
+    constructor
+    · exact Finset.mem_Icc.mpr ⟨ha, haY⟩
+    · exact Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩
+  have hpair :
+      (a, b.toNat) ∈
+        (Finset.Icc 1 Y ×ˢ Finset.Icc 1 b.toNat).filter
+          (fun p =>
+            |(N : ℝ) - ((p.1 * p.2 : ℕ) : ℝ)| <
+              (Y : ℝ) * U / H) := by
+    rw [Finset.mem_filter]
+    exact ⟨hbase, by simpa using hnearNat⟩
+  exact prod_mem_window (N : ℝ) ((Y : ℝ) * U / H)
+    Y b.toNat (a, b.toNat) hpair
 
 
 end ThreeTen
