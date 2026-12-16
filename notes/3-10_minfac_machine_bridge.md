@@ -81,7 +81,7 @@ This design still needs an explicit TM2 transition construction, invariants rela
 The five outstanding branch refs were compared with current main:
 - claude/fix-repeated-minfac-order: its declaration reordering and Nat.support_factorization rename are already present in the current HighBandWindowCost.lean, so the patch is incorporated.
 - claude/low-mid-contract-on-main and claude/low-mid-evaluator-contract: OracleContract.lean is byte-for-byte identical to main. Their import/note changes are superseded by the later main versions.
-- claude/three-ten-lean: an old start-of-route snapshot. Its legacy ThreeTen modules are now relocated/re-exported through FrequencyLocalized; current main versions differ and should not be replaced by the branch.
+- claude/three-ten-lean: an old start-of-route snapshot. The Costs, Exponents, and LowSide compatibility modules now re-export their FrequencyLocalized counterparts; Conditional, Cone, SmoothDefect, and the README have evolved on main. Do not replace the current main files with this older snapshot.
 - claude/wp2-tail-corners: the terminal-only wrapper and T3 arithmetic source files already exist on main in newer versions (WeightedTailTerminal.lean and WeightedTailTopLeftArith.lean); WeightedTailCorners.lean is also newer on main.
 
 No merge commit was necessary: each branch's useful changes are already present or superseded. The branch refs were left intact; no stale branch history was merged over main.
