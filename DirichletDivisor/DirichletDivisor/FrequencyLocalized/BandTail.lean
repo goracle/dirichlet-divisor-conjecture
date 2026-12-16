@@ -457,6 +457,47 @@ theorem highBand_kernel_lattice_ray_tail_le (U T alpha : ℝ)
     _ = C * Real.exp (-(c * Real.sqrt (U / 2))) *
         highBandSqrtExpConstant c := by ring
 
+
+
+/-- The active Fourier kernel is even. -/
+theorem highBandKernel_neg (ξ : ℝ) :
+    highBandKernel (-ξ) = highBandKernel ξ := by
+  unfold highBandKernel
+  apply intervalIntegral.integral_congr
+  intro v hv
+  rw [show 2 * Real.pi * (-ξ) * v =
+      -(2 * Real.pi * ξ * v) by ring, Real.cos_neg]
+
+/-- The left ray of the integer lattice, centered at z, has scaled
+distance alpha+n when x=z+alpha. -/
+theorem highBand_kernel_centered_left (T x alpha : ℝ) (z : ℤ) (n : ℕ)
+    (hx : x = (z : ℝ) + alpha) :
+    highBandKernel
+      (T * (x - ((highBandCenteredIntEquiv z (Sum.inl n) : ℤ) : ℝ))) =
+    highBandKernel (T * (alpha + (n : ℝ))) := by
+  have harg :
+      T * (x - ((highBandCenteredIntEquiv z (Sum.inl n) : ℤ) : ℝ)) =
+        T * (alpha + (n : ℝ)) := by
+    rw [highBandCenteredIntEquiv_inl, hx]
+    push_cast
+    ring
+  exact congrArg highBandKernel harg
+
+/-- The right ray of the integer lattice, centered at z, has scaled
+distance -(1-alpha+n); evenness converts it to the positive offset. -/
+theorem highBand_kernel_centered_right (T x alpha : ℝ) (z : ℤ) (n : ℕ)
+    (hx : x = (z : ℝ) + alpha) :
+    highBandKernel
+      (T * (x - ((highBandCenteredIntEquiv z (Sum.inr n) : ℤ) : ℝ))) =
+    highBandKernel (T * (1 - alpha + (n : ℝ))) := by
+  have harg :
+      T * (x - ((highBandCenteredIntEquiv z (Sum.inr n) : ℤ) : ℝ)) =
+        -(T * (1 - alpha + (n : ℝ))) := by
+    rw [highBandCenteredIntEquiv_inr, hx]
+    push_cast
+    ring
+  rw [harg, highBandKernel_neg]
+
 /-- Bilateral active-kernel tail: both rays from the real center are retained,
 with the central point excluded whenever U > 0. -/
 theorem highBand_kernel_two_sided_lattice_tail_le (U T alpha : ℝ)
@@ -530,6 +571,38 @@ theorem highBand_kernel_column_sum_tail_le
     (a : ℝ) U T (alpha a) (Nat.cast_nonneg a) hU hT
     (hα0 a ha) (hα1 a ha)
 
+
+
+
+/-- The column prefactors have total mass at most Y^2/T. -/
+theorem highBand_nat_Icc_sum_div_le (Y : ℕ) (T : ℝ)
+    (hY : 1 ≤ Y) (hT : 0 < T) :
+    (∑ a ∈ Finset.Icc 1 Y, (a : ℝ) / T) ≤ (Y : ℝ) ^ 2 / T := by
+  have hsum : (∑ a ∈ Finset.Icc 1 Y, (a : ℝ)) ≤ (Y : ℝ) ^ 2 := by
+    calc
+      (∑ a ∈ Finset.Icc 1 Y, (a : ℝ)) ≤
+          ∑ a ∈ Finset.Icc 1 Y, (Y : ℝ) := by
+        apply Finset.sum_le_sum
+        intro a ha
+        exact_mod_cast (Finset.mem_Icc.mp ha).2
+      _ = (Y : ℝ) ^ 2 := by
+        simp [Finset.sum_const, Finset.card_Icc, hY]
+  rw [← Finset.sum_div]
+  exact (div_le_div_iff_of_pos_right hT).2 hsum
+
+/-- Sum a uniform per-column tail bound over all columns 1 <= a <= Y,
+exposing the Y^2/T cost factor. -/
+theorem highBand_column_prefactor_sum_le
+    (Y : ℕ) (T C : ℝ) (hY : 1 ≤ Y) (hT : 0 < T) (hC : 0 ≤ C) :
+    (∑ a ∈ Finset.Icc 1 Y, ((a : ℝ) / T) * C) ≤
+      ((Y : ℝ) ^ 2 / T) * C := by
+  calc
+    (∑ a ∈ Finset.Icc 1 Y, ((a : ℝ) / T) * C) =
+        (∑ a ∈ Finset.Icc 1 Y, (a : ℝ) / T) * C := by
+          rw [Finset.sum_mul]
+    _ ≤ ((Y : ℝ) ^ 2 / T) * C :=
+      mul_le_mul_of_nonneg_right
+        (highBand_nat_Icc_sum_div_le Y T hY hT) hC
 
 /-- Finite geometric sum for the dyadic band reciprocals. -/
 theorem highBand_half_pow_sum_le_two (J : ℕ) :
