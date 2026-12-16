@@ -816,11 +816,13 @@ theorem highBand_column_band_ray_pair_sum_eq_prefixes
     rcases Finset.mem_image.mp hsR with ⟨r, _, h⟩
     cases h
   have hinjL :
-      Set.InjOn Sum.inl (↑(Finset.range nL) : Set ℕ) := by
+      Set.InjOn (Sum.inl : ℕ → ℕ ⊕ ℕ)
+        (↑(Finset.range nL) : Set ℕ) := by
     intro x hx y hy hxy
     exact Sum.inl.inj hxy
   have hinjR :
-      Set.InjOn Sum.inr (↑(Finset.range nR) : Set ℕ) := by
+      Set.InjOn (Sum.inr : ℕ → ℕ ⊕ ℕ)
+        (↑(Finset.range nR) : Set ℕ) := by
     intro x hx y hy hxy
     exact Sum.inr.inj hxy
   change
