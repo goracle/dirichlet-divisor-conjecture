@@ -3,6 +3,8 @@ module
 public import DirichletDivisor.FrequencyLocalized.BandTail
 public import DirichletDivisor.FrequencyLocalized.HighBandTailRate
 public import DirichletDivisor.FrequencyLocalized.CubicDyadic
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 @[expose] public section
 
@@ -2178,6 +2180,73 @@ theorem highBand_factorization_pair_card_le_balanced
             (highBand_factorization_calls_le_balanced N Y H hN hY hH)
             hDnonneg
 
+
+/-- Choose the number of high dyadic bands by the natural
+base-two ceiling logarithm. -/
+noncomputable def highBandFiniteBandCount (N : ℕ) : ℕ := Nat.clog 2 N
+
+/-- The first J dyadic scales with J=clog₂ N cover every harmonic
+frequency h≤N, provided H≥1. -/
+theorem highBand_finite_band_count_covers
+    (N M : ℕ) (H : ℝ) (hMN : M ≤ N) (hH : 1 ≤ H) :
+    (M : ℝ) ≤ H * (2 : ℝ) ^ highBandFiniteBandCount N := by
+  have hpowNat : N ≤ 2 ^ highBandFiniteBandCount N := by
+    exact Nat.le_pow_clog Nat.one_lt_two N
+  have hpow : (N : ℝ) ≤ (2 : ℝ) ^ highBandFiniteBandCount N := by
+    exact_mod_cast hpowNat
+  have hM : (M : ℝ) ≤ (N : ℝ) := by exact_mod_cast hMN
+  have hbase : 0 ≤ (2 : ℝ) ^ highBandFiniteBandCount N := by positivity
+  calc
+    (M : ℝ) ≤ (N : ℝ) := hM
+    _ ≤ (2 : ℝ) ^ highBandFiniteBandCount N := hpow
+    _ ≤ H * (2 : ℝ) ^ highBandFiniteBandCount N := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hH) hbase]
+
+/-- The ceiling-log band count is at most one more than the floor-log
+count. -/
+theorem highBand_finite_band_count_le_nat_log (N : ℕ) :
+    highBandFiniteBandCount N ≤ Nat.log 2 N + 1 := by
+  unfold highBandFiniteBandCount
+  apply Nat.clog_le_of_le_pow
+  have h := Nat.lt_pow_succ_log_self Nat.one_lt_two N
+  exact Nat.le_of_lt (by simpa [Nat.succ_eq_add_one] using h)
+
+/-- The number of high bands is logarithmic in the harmonic cutoff. -/
+theorem highBand_finite_band_count_le_logb (N : ℕ) :
+    (highBandFiniteBandCount N : ℝ) ≤ Real.logb 2 (N : ℝ) + 1 := by
+  calc
+    (highBandFiniteBandCount N : ℝ) ≤ (Nat.log 2 N : ℝ) + 1 := by
+      exact_mod_cast highBand_finite_band_count_le_nat_log N
+    _ ≤ Real.logb 2 (N : ℝ) + 1 :=
+      add_le_add_right (natLog_le_logb N 2) 1
+
+/-- For N≥2, J=clog₂ N obeys the explicit polylogarithmic envelope
+J+1 ≤ (3/log 2) log N. -/
+theorem highBand_finite_band_count_add_one_le_log
+    (N : ℕ) (hN : 2 ≤ N) :
+    (highBandFiniteBandCount N : ℝ) + 1 ≤
+      (3 / Real.log 2) * Real.log (N : ℝ) := by
+  have hc := highBand_finite_band_count_le_logb N
+  rw [← Real.log_div_log] at hc
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlogN : Real.log 2 ≤ Real.log (N : ℝ) :=
+    Real.log_le_log (by norm_num) (by exact_mod_cast hN)
+  have hratio : 1 ≤ Real.log (N : ℝ) / Real.log 2 :=
+    (le_div_iff₀ hlog2).2 hlogN
+  have hcount :
+      (highBandFiniteBandCount N : ℝ) + 1 ≤
+        Real.log (N : ℝ) / Real.log 2 + 2 := by
+    linarith
+  have htwice : 2 ≤ 2 * Real.log (N : ℝ) / Real.log 2 := by
+    rw [le_div_iff₀ hlog2]
+    nlinarith
+  calc
+    (highBandFiniteBandCount N : ℝ) + 1
+        ≤ Real.log (N : ℝ) / Real.log 2 + 2 := hcount
+    _ ≤ Real.log (N : ℝ) / Real.log 2 +
+        2 * Real.log (N : ℝ) / Real.log 2 := by
+          exact add_le_add_left htwice _
+    _ = (3 / Real.log 2) * Real.log (N : ℝ) := by ring
 
 /-- Operation-count model for the high-band product-window routine.
 Each distinct product in the common window is factored once. Its restricted
