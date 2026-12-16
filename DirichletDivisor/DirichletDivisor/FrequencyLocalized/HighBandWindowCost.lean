@@ -2104,7 +2104,7 @@ theorem highBand_factorization_pair_card_le_divisor_bound
           intro m hm
           exact hD m hm
     _ = ((highBandFactorizationCalls N Y U H).card : ℝ) * D := by
-      simp
+      rw [Finset.sum_const, nsmul_eq_mul]
 
 /-- At the balanced parameters, once-per-product factorization requests
 and divisor-pair enumeration are separate multiplicative charges. The
