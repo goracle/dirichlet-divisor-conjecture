@@ -666,9 +666,11 @@ theorem highBandMinFacLiftOneCall_init_eq (M : HighBandMinFacMachine)
     | inl k =>
         by_cases hk : k = M.machine.tm.k₀
         · subst k
-          simp [Turing.initList, highBandMinFacLiftOneCallFinTM2,
+          simp only [Turing.initList, highBandMinFacLiftOneCallFinTM2,
             highBandMinFacLiftOneCallInput, highBandLiftCfg,
             highBandLiftStacks]
+          rw [dif_pos rfl, dif_pos rfl]
+          rfl
         · simp [Turing.initList, highBandMinFacLiftOneCallFinTM2,
             highBandMinFacLiftOneCallInput, highBandLiftCfg,
             highBandLiftStacks, hk]
@@ -705,10 +707,12 @@ theorem highBandMinFacLiftOneCall_return_step (M : HighBandMinFacMachine)
     | inl k =>
         by_cases hk : k = M.machine.tm.k₁
         · subst k
-          simp [Turing.TM2.stepAux, highBandMinFacLiftOneCallWrapper,
+          simp only [Turing.TM2.stepAux, highBandMinFacLiftOneCallWrapper,
             highBandLiftStacks, highBandMinFacHaltConfig,
             highBandMinFacLiftOneCallOutput, highBandMinFacOutput,
             Turing.haltList, highBandMinFacLiftOneCallFinTM2]
+          rw [dif_pos rfl, dif_pos rfl]
+          rfl
         · simp [Turing.TM2.stepAux, highBandMinFacLiftOneCallWrapper,
             highBandLiftStacks, highBandMinFacHaltConfig,
             Turing.haltList, highBandMinFacLiftOneCallFinTM2, hk]
@@ -765,7 +769,7 @@ def highBandMinFacLiftOneCall_outputs (M : HighBandMinFacMachine)
       some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
         (highBandMinFacLiftOneCallOutput M n))
     rw [Function.iterate_succ_apply']
-    simp only [Function.iterate_zero_apply, Option.some_bind]
+    simp only [Function.iterate_zero_apply, Option.bind_some]
     exact highBandMinFacLiftOneCall_return_step M n
   have hCombined := StateTransition.EvalsToInTime.trans
     (Turing.TM2.step (highBandLiftProgram M Unit
@@ -797,9 +801,16 @@ def highBandMinFacLiftOneCallComputableInTime (M : HighBandMinFacMachine) :
   time := fun s => M.machine.time s + 1
   outputsFun := by
     intro n
+    change Turing.TM2OutputsInTime
+      (highBandMinFacLiftOneCallFinTM2 M)
+      (List.map id (highBandMinFacLiftOneCallInput M n))
+      (some (List.map id
+        (highBandMinFacLiftOneCallEncodeOutput M (Nat.minFac n))))
+      ((M.machine.time (Computability.encodeNat n).length) + 1)
+    rw [List.map_id, List.map_id]
     simpa [highBandMinFacLiftOneCallInput,
       highBandMinFacLiftOneCallEncodeOutput,
-      highBandMinFacLiftOneCallOutput, List.map_id] using
+      highBandMinFacLiftOneCallOutput] using
       highBandMinFacLiftOneCall_outputs M n
 
 /-- Every stack alphabet of the bundled one-call machine is finite. -/
