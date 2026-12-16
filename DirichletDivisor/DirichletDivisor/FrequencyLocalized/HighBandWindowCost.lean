@@ -379,11 +379,13 @@ theorem highBand_band_interior_pair_has_prefix_index
             (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) = (b : ℤ) := by
         have hh := e.apply_symm_apply (b : ℤ)
         simpa [e, hidx] using hh
-      have hzR :
-          ((highBandCenteredIntEquiv
-            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ) =
+      have hzInt :
+          (⌊(N : ℝ) / (a : ℝ)⌋ : ℤ) - (n : ℤ) = (b : ℤ) := by
+        simpa only [highBandCenteredIntEquiv_inl] using hz
+      have hzReal :
+          ((⌊(N : ℝ) / (a : ℝ)⌋ : ℤ) : ℝ) - (n : ℝ) =
             (b : ℝ) := by
-        exact_mod_cast hz
+        exact_mod_cast hzInt
       have hnotcut :
           ¬ U ≤ T * (highBandColumnFraction N a + (n : ℝ)) := by
         intro hc
@@ -391,7 +393,8 @@ theorem highBand_band_interior_pair_has_prefix_index
           (highBand_column_floor_left_cutoff_iff
             N a n U T ha hTpos).mp hc
         apply hnotlocal
-        simpa [hzR] using hc'
+        rw [← hzReal]
+        exact hc'
       have hn :
           n < ⌈U / T - highBandColumnFraction N a⌉₊ := by
         by_contra hn
@@ -414,11 +417,13 @@ theorem highBand_band_interior_pair_has_prefix_index
             (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) = (b : ℤ) := by
         have hh := e.apply_symm_apply (b : ℤ)
         simpa [e, hidx] using hh
-      have hzR :
-          ((highBandCenteredIntEquiv
-            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ) =
+      have hzInt :
+          (⌊(N : ℝ) / (a : ℝ)⌋ : ℤ) + 1 + (n : ℤ) = (b : ℤ) := by
+        simpa only [highBandCenteredIntEquiv_inr] using hz
+      have hzReal :
+          ((⌊(N : ℝ) / (a : ℝ)⌋ : ℤ) : ℝ) + 1 + (n : ℝ) =
             (b : ℝ) := by
-        exact_mod_cast hz
+        exact_mod_cast hzInt
       have hnotcut :
           ¬ U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) := by
         intro hc
@@ -426,7 +431,8 @@ theorem highBand_band_interior_pair_has_prefix_index
           (highBand_column_floor_right_cutoff_iff
             N a n U T ha hTpos).mp hc
         apply hnotlocal
-        simpa [hzR] using hc'
+        rw [← hzReal]
+        exact hc'
       have hn :
           n < ⌈U / T - (1 - highBandColumnFraction N a)⌉₊ := by
         by_contra hn
