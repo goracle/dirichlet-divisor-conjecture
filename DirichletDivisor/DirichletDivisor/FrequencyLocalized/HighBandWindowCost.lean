@@ -436,6 +436,276 @@ theorem highBand_band_interior_pair_has_prefix_index
       exact Or.inr ⟨n, hn, hb.symm⟩
 
 
+
+/-- The two finite floor-centered ray prefixes for one column and one band,
+recorded as a disjoint-sum index set. -/
+noncomputable def highBandColumnBandRayIndexSet
+    (N a : ℕ) (U T : ℝ) : Finset (ℕ ⊕ ℕ) :=
+  Finset.image Sum.inl
+      (Finset.range ⌈U / T - highBandColumnFraction N a⌉₊) ∪
+    Finset.image Sum.inr
+      (Finset.range ⌈U / T - (1 - highBandColumnFraction N a)⌉₊)
+
+/-- The dependent finite set of all retained ray indices, over the
+columns from 1 to Y. -/
+noncomputable def highBandBandInteriorRayIndexSet
+    (N Y : ℕ) (U T : ℝ) : Finset (Σ a : ℕ, ℕ ⊕ ℕ) :=
+  (Finset.Icc 1 Y).sigma
+    (fun a => highBandColumnBandRayIndexSet N a U T)
+
+/-- Convert a ray index to its ordinary positive divisor-pair coordinates.
+Positivity of the integer translate is proved below under the common-window
+hypothesis, so Int.toNat is lossless on the finite ray-index set. -/
+noncomputable def highBandBandRayIndexToPair
+    (N : ℕ) (i : Σ a : ℕ, ℕ ⊕ ℕ) : ℕ × ℕ :=
+  (i.1,
+    (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (i.1 : ℝ)⌋) i.2).toNat)
+
+/-- Every retained ray index represents a positive integer translate.
+The common window radius being smaller than N rules out zero and negative
+translates; this is what makes Int.toNat injective on the ray domain. -/
+theorem highBand_column_band_ray_translate_pos
+    (N a Y : ℕ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    {s : ℕ ⊕ ℕ}
+    (hs : s ∈ highBandColumnBandRayIndexSet N a U T) :
+    0 < highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) s := by
+  have hTpos : 0 < T := lt_of_lt_of_le hH hHT
+  rcases Finset.mem_union.mp hs with hsL | hsR
+  · rcases Finset.mem_image.mp hsL with ⟨n, hn, rfl⟩
+    have hnlt :
+        n < ⌈U / T - highBandColumnFraction N a⌉₊ :=
+      Finset.mem_range.mp hn
+    have hnotcut :
+        ¬ U ≤ T * (highBandColumnFraction N a + (n : ℝ)) := by
+      intro hc
+      have hn₀ := (highBand_lattice_ray_cutoff_iff U T
+        (highBandColumnFraction N a) hTpos n).mp hc
+      omega
+    have hlocal :
+        |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| <
+          (a : ℝ) * U / T := by
+      have hnot :
+          ¬ (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| := by
+        intro hle
+        exact hnotcut
+          ((highBand_column_floor_left_cutoff_iff
+            N a n U T ha hTpos).2 hle)
+      exact lt_of_not_ge hnot
+    exact highBand_column_interior_translate_pos
+      N a Y (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n))
+      U H T haY hU hH hHT hwindow hlocal
+  · rcases Finset.mem_image.mp hsR with ⟨n, hn, rfl⟩
+    have hnlt :
+        n < ⌈U / T - (1 - highBandColumnFraction N a)⌉₊ :=
+      Finset.mem_range.mp hn
+    have hnotcut :
+        ¬ U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) := by
+      intro hc
+      have hn₀ := (highBand_lattice_ray_cutoff_iff U T
+        (1 - highBandColumnFraction N a) hTpos n).mp hc
+      omega
+    have hlocal :
+        |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| <
+          (a : ℝ) * U / T := by
+      have hnot :
+          ¬ (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| := by
+        intro hle
+        exact hnotcut
+          ((highBand_column_floor_right_cutoff_iff
+            N a n U T ha hTpos).2 hle)
+      exact lt_of_not_ge hnot
+    exact highBand_column_interior_translate_pos
+      N a Y (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n))
+      U H T haY hU hH hHT hwindow hlocal
+
+/-- The ray-index-to-pair map is injective on the finite retained
+index set. The only possible obstruction would be a negative integer
+translate collapsing under Int.toNat; the preceding positivity lemma
+excludes it. -/
+theorem highBand_band_ray_index_to_pair_injOn
+    (N Y : ℕ) (U H T : ℝ)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    Set.InjOn (highBandBandRayIndexToPair N)
+      (highBandBandInteriorRayIndexSet N Y U T) := by
+  intro x hx y hy hxy
+  rcases x with ⟨a, s⟩
+  rcases y with ⟨b, t⟩
+  have hx' :
+      a ∈ Finset.Icc 1 Y ∧
+        s ∈ highBandColumnBandRayIndexSet N a U T := by
+    simpa [highBandBandInteriorRayIndexSet] using
+      (Finset.mem_sigma.mp hx)
+  have hy' :
+      b ∈ Finset.Icc 1 Y ∧
+        t ∈ highBandColumnBandRayIndexSet N b U T := by
+    simpa [highBandBandInteriorRayIndexSet] using
+      (Finset.mem_sigma.mp hy)
+  change
+    (a, (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) s).toNat) =
+    (b, (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (b : ℝ)⌋) t).toNat) at hxy
+  have hab : a = b := congrArg Prod.fst hxy
+  subst b
+  have hnat :
+      (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) s).toNat =
+      (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) t).toNat :=
+    congrArg Prod.snd hxy
+  have hspos := highBand_column_band_ray_translate_pos
+    N a Y U H T
+    (Finset.mem_Icc.mp hx'.1).1
+    (Finset.mem_Icc.mp hx'.1).2
+    hU hH hHT hwindow hx'.2
+  have htpos := highBand_column_band_ray_translate_pos
+    N a Y U H T
+    (Finset.mem_Icc.mp hy'.1).1
+    (Finset.mem_Icc.mp hy'.1).2
+    hU hH hHT hwindow hy'.2
+  have hcastS :
+      ((Int.toNat (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) s) : ℕ) : ℝ) =
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) s : ℤ) : ℝ) := by
+    exact_mod_cast Int.toNat_of_nonneg (le_of_lt hspos)
+  have hcastT :
+      ((Int.toNat (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) t) : ℕ) : ℝ) =
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) t : ℤ) : ℝ) := by
+    exact_mod_cast Int.toNat_of_nonneg (le_of_lt htpos)
+  have hnatReal :
+      ((Int.toNat (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) s) : ℕ) : ℝ) =
+      ((Int.toNat (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) t) : ℕ) : ℝ) := by
+    exact_mod_cast hnat
+  have hinter :
+      ((highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) s : ℤ) : ℝ) =
+      ((highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) t : ℤ) : ℝ) := by
+    calc
+      _ = ((Int.toNat (highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) s) : ℕ) : ℝ) := hcastS.symm
+      _ = ((Int.toNat (highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) t) : ℕ) : ℝ) := hnatReal
+      _ = _ := hcastT
+  have hint :
+      highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) s =
+      highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) t := by
+    exact_mod_cast hinter
+  have hst : s = t :=
+    (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋)).injective hint
+  cases hst
+  rfl
+
+/-- Exact finite-set correspondence: the two finite floor-centered ray
+prefixes, over all columns, enumerate the band-specific interior pair set
+bijectively. In particular, every retained positive pair occurs once. -/
+theorem highBand_band_interior_pairSet_eq_ray_image
+    (N Y : ℕ) (U H T : ℝ)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    highBandBandInteriorPairSet N Y U H T =
+      (highBandBandInteriorRayIndexSet N Y U T).image
+        (highBandBandRayIndexToPair N) := by
+  classical
+  ext p
+  rcases p with ⟨a, b⟩
+  constructor
+  · intro hp
+    have hTpos : 0 < T := lt_of_lt_of_le hH hHT
+    have hcommon := (Finset.mem_filter.mp
+      (show (a, b) ∈ highBandBandInteriorPairSet N Y U H T from hp)).1
+    change (a, b) ∈ windowPairSet (N : ℝ)
+      ((Y : ℝ) * U / H) Y
+      (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) at hcommon
+    unfold windowPairSet at hcommon
+    rcases Finset.mem_filter.mp hcommon with ⟨hbase, _⟩
+    rcases Finset.mem_product.mp hbase with ⟨haMem, _⟩
+    have hprefix :=
+      highBand_band_interior_pair_has_prefix_index
+        N a b Y U H T hTpos hp
+    rcases hprefix with hleft | hright
+    · rcases hleft with ⟨n, hn, hb⟩
+      apply Finset.mem_image.mpr
+      refine ⟨⟨a, Sum.inl n⟩, ?_, ?_⟩
+      · rw [Finset.mem_sigma]
+        exact ⟨haMem, Finset.mem_union.mpr
+          (Or.inl (Finset.mem_image.mpr
+            ⟨n, Finset.mem_range.mpr hn, rfl⟩))⟩
+      · simp [highBandBandRayIndexToPair, hb]
+    · rcases hright with ⟨n, hn, hb⟩
+      apply Finset.mem_image.mpr
+      refine ⟨⟨a, Sum.inr n⟩, ?_, ?_⟩
+      · rw [Finset.mem_sigma]
+        exact ⟨haMem, Finset.mem_union.mpr
+          (Or.inr (Finset.mem_image.mpr
+            ⟨n, Finset.mem_range.mpr hn, rfl⟩))⟩
+      · simp [highBandBandRayIndexToPair, hb]
+  · intro hp
+    rcases Finset.mem_image.mp hp with ⟨i, hi, hmap⟩
+    rcases i with ⟨a', s⟩
+    have hfst : a' = a := by
+      have h := congrArg Prod.fst hmap
+      exact h
+    subst a'
+    have hmap' :
+        (a, (highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) s).toNat) = (a, b) := by
+      simpa [highBandBandRayIndexToPair] using hmap
+    have hnat :
+        (highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) s).toNat = b :=
+      congrArg Prod.snd hmap'
+    have hi' :
+        a ∈ Finset.Icc 1 Y ∧
+          s ∈ highBandColumnBandRayIndexSet N a U T := by
+      simpa [highBandBandInteriorRayIndexSet] using
+        (Finset.mem_sigma.mp hi)
+    rcases hi' with ⟨haMem, hsMem⟩
+    rcases Finset.mem_union.mp hsMem with hsL | hsR
+    · rcases Finset.mem_image.mp hsL with ⟨n, hn, rfl⟩
+      have hpair :=
+        highBand_column_floor_left_prefix_mem_band_interior
+          N a Y n U H T
+          (Finset.mem_Icc.mp haMem).1
+          (Finset.mem_Icc.mp haMem).2
+          hU hH hHT hwindow (Finset.mem_range.mp hn)
+      simpa [hnat] using hpair
+    · rcases Finset.mem_image.mp hsR with ⟨n, hn, rfl⟩
+      have hpair :=
+        highBand_column_floor_right_prefix_mem_band_interior
+          N a Y n U H T
+          (Finset.mem_Icc.mp haMem).1
+          (Finset.mem_Icc.mp haMem).2
+          hU hH hHT hwindow (Finset.mem_range.mp hn)
+      simpa [hnat] using hpair
+
+
 /-- The middle-transition part of the harmonic weight at scale H. -/
 noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
   highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
