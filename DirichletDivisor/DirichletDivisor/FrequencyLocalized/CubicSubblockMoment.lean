@@ -61,7 +61,8 @@ theorem realCubicWeight_affine (m : ℕ) (α β u : ℝ) :
         (Nat.choose m i : ℂ) * (α : ℂ) ^ (m - i) *
           (β : ℂ) ^ i * (u : ℂ) ^ i := by
   push_cast
-  rw [add_pow]
+  rw [show (α : ℂ) + (β : ℂ) * (u : ℂ) =
+    (β : ℂ) * (u : ℂ) + (α : ℂ) by ring, add_pow]
   apply Finset.sum_congr rfl
   intro i hi
   rw [mul_pow]
