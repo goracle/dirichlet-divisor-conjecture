@@ -70,10 +70,19 @@ Nat.size m, then derives the pointwise C_epsilon * m^epsilon envelope and
 re-instantiates the existing high-band arithmetic work theorem directly
 from this concrete machine object.
 
+The follow-up addition exposes the exact terminal configuration prescribed by
+`TM2ComputableInTime.outputsFun`: the local control label is `none`, the finite
+internal state is reset to `tm.initialState`, the designated output stack holds
+exactly `encodeNat (Nat.minFac m)`, and every other stack is empty. This is the
+clean restart boundary for a wrapper. If the output stack also serves as the
+next input stack (the external SProg compiler uses that convention), the
+wrapper still has to save/copy the factor before clearing and reloading that
+stack. The new terminal-state lemmas are in `HighBandMachineContract.lean`.
+
 This is only a local contract matching the external theorem's machine type. It
 does not import or re-prove the external subexponential theorem, and it does not
-compose repeated calls. The new module is imported by FrequencyLocalized.lean;
-it still needs a user-confirmed build.
+compose repeated calls. The machine-contract source is awaiting user-confirmed
+build validation.
 
 ## TM2 composition audit (2026-12-16)
 
