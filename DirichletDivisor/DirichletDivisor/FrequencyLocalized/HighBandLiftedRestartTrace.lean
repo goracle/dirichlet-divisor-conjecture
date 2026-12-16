@@ -282,8 +282,9 @@ theorem elapsed_rpow
   obtain ⟨C, hC, hBudget⟩ := timeBudget_rpow M hM η hη
   refine ⟨C, hC, ?_⟩
   intro n t hn
-  exact (Nat.cast_le.mpr (elapsed_le_timeBudget t)).trans
-    (hBudget t hn)
+  have hElapsed : (t.elapsed : ℝ) ≤ (t.timeBudget : ℝ) := by
+    exact_mod_cast elapsed_le_timeBudget t
+  exact hElapsed.trans (hBudget t hn)
 
 end HighBandMinFacLiftRestartTrace
 
