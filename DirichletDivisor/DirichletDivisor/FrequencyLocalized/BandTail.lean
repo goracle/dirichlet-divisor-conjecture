@@ -1538,7 +1538,6 @@ theorem highBand_column_common_radius_le
   have hratio : ((Y : ℝ) * U * T) / H =
       ((Y : ℝ) * U / H) * T := by
     field_simp [ne_of_gt hH]
-    ring
   have hbound' : (a : ℝ) * U ≤ ((Y : ℝ) * U / H) * T := by
     rw [← hratio]
     exact hbound
