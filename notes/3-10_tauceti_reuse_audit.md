@@ -1,10 +1,16 @@
 # Tau Ceti reuse audit for the 3/10 Hiary evaluators
 
 **Audit date:** 2026-12-16  
-**Target toolchain:** `leanprover/lean4:v4.37.0-rc1`  
-**Tau Ceti ref audited:** `v4.37.0-rc1`
+**Chosen Tau Ceti revision:** `5eceea9073037a033fd61c84f586d182422eb7f2` (`main`, audited snapshot)  
+**Target toolchain under the Tau Ceti-main plan:** `leanprover/lean4:v4.37.0`  
+**Tau Ceti-compatible Mathlib revision:** `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`
 
-This audit deliberately distinguishes the pinned tag from Tau Ceti's moving `main`. The user's Lean project and the Tau Ceti tag both use Lean `v4.37.0-rc1`; their manifests pin Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
+The current project is still on `v4.37.0-rc1` with Mathlib commit
+`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. For the plan requested by
+the user, assume a deliberate upgrade to the exact Tau Ceti-main snapshot
+above, rather than treating the old release tag as the final dependency.
+Pin Tau Ceti to the audited commit SHA and align Mathlib to the manifest
+revision; do not track a moving `main` or silently update Mathlib.
 
 ## Reusable modules at the compatible tag
 
@@ -21,81 +27,63 @@ This audit deliberately distinguishes the pinned tag from Tau Ceti's moving `mai
 
 The most direct quadratic-evaluator wins are Gaussian Fourier/Poisson identities, quadratic non-stationary phase, exponential Taylor remainder, and Euler–Maclaurin. These should be imported and specialized rather than independently reproved. They do not themselves prove Hiary's particular finite-sum transformation, contour/saddle decomposition, admissible parameter ranges, or recursive complexity recurrence.
 
-## FFT support on Tau Ceti main (version-qualified correction)
+## Reusable foundations in the chosen Tau Ceti-main snapshot
 
-The user's observation is correct: Tau Ceti's current `main` contains a
-substantial radix-two FFT formalization at
-`TauCeti.Analysis.Fourier.ZMod.RadixTwo`, together with
-`TauCeti.Analysis.Fourier.ZMod.BitReversal` and
-`TauCeti.Data.Nat.Bit.Reverse`. The radix-two file proves both the
-Sande–Tukey and Cooley–Tukey factorizations of the Fourier matrix for
-lengths (2^t), by explicit butterfly and twiddle matrices and a
-bit-reversal permutation.
+The planned upgrade also makes the following analysis and numerical
+foundations available:
 
-The qualification is the dependency pin: the exact `v4.37.0-rc1` tree
-does not contain `Analysis/Fourier/ZMod/RadixTwo.lean` or its
-`ZMod/BitReversal` dependency. Tau Ceti `main` currently targets
-`leanprover/lean4:v4.37.0`, while this project targets
-`v4.37.0-rc1`. Therefore the FFT matrix factorization is reusable after
-a controlled toolchain/Mathlib upgrade, not by importing the moving
-`main` module into the present pinned workspace.
+| Import family | Verified content | Relevance and limitation |
+|---|---|---|
+| `TauCeti.Analysis.Fourier.ZMod.RadixTwo`, `...BitReversal`, `TauCeti.Data.Nat.Bit.Reverse` | Cooley–Tukey and Sande–Tukey Fourier-matrix factorizations for lengths (2^t), with butterfly/twiddle factors and bit reversal | Reuses the radix-two FFT algebra. The Hiary table layout, interval-valued twiddle approximations, accumulated error and bit complexity remain application work. |
+| `TauCeti.Analysis.Fourier.StationaryPhase.*` | General holomorphic stationary-phase leading term, a quadratic Gaussian integral model, and repeated integration-by-parts decay away from critical points | Potentially discharges substantial saddle/non-saddle integral estimates after matching Hiary's phase, cutoff, dimension and derivative hypotheses. It does not prove the discrete finite-sum transformation or Hiary's recursive parameter bounds. |
+| `TauCeti.Numerics.Interval.Expression` | Natural interval extensions for real expressions with domain conditions and range-inclusion theorems | Reusable semantic foundation for certified evaluator error propagation. Its expression/enclosure layer is noncomputable and does not by itself provide an executable numeric routine. |
+| `TauCeti.Numerics.Interval.OutwardRounding` | Sound outward-rounding theory for floating-point formats, including faithful directed roundings and width estimates | Reusable proof layer for rounding soundness and error bounds. The rounding maps are specified by order properties; deterministic digit-level implementations and transition/bit-cost proofs still need to be supplied. |
+| `TauCeti.Numerics.Interval.RoundedEnclosure` | Inclusion theorem showing rounded evaluation encloses the exact expression range | Directly useful for proving computed enclosures contain target values, but does not automatically instantiate all transcendental-function evaluators or bound executable costs. |
 
-This is not merely the finite DFT identity already available at the tag:
-it is the radix-two butterfly/twiddle factorization itself. It still does
-not provide the entire Hiary numerical evaluator: the project must connect
-the matrix factorization to its particular coefficient/table layout and
-supply certified numerical arithmetic, accumulated approximation error,
-and deterministic bit-operation bounds. In other words, the FFT
-factorization is no longer greenfield mathematics, but its evaluator-level
-implementation and complexity proof remain open.
+These additions are materially stronger than the pinned-tag audit:
+under the chosen upgrade, general stationary-phase analysis, abstract
+outward-rounded interval evaluation, and radix-two FFT factorization are
+available for reuse. The important distinction is between a *sound
+mathematical rounding model* and a *concrete deterministic finite
+program* suitable for the final TM2/runtime theorem.
 
-## FFT support on Tau Ceti main (version-qualified correction)
+## Version boundary: modules unavailable before the upgrade
 
-The user's observation is correct: Tau Ceti's current `main` contains a
-substantial radix-two FFT formalization at
-`TauCeti.Analysis.Fourier.ZMod.RadixTwo`, together with
-`TauCeti.Analysis.Fourier.ZMod.BitReversal` and
-`TauCeti.Data.Nat.Bit.Reverse`. The radix-two file proves both the
-Sande–Tukey and Cooley–Tukey factorizations of the Fourier matrix for
-lengths (2^t), by explicit butterfly and twiddle matrices and a
-bit-reversal permutation.
-
-The qualification is the dependency pin: the exact `v4.37.0-rc1` tree
-does not contain `Analysis/Fourier/ZMod/RadixTwo.lean` or its
-`ZMod/BitReversal` dependency. Tau Ceti `main` currently targets
-`leanprover/lean4:v4.37.0`, while this project targets
-`v4.37.0-rc1`. Therefore the FFT matrix factorization is reusable after
-a controlled toolchain/Mathlib upgrade, not by importing the moving
-`main` module into the present pinned workspace.
-
-This is not merely the finite DFT identity already available at the tag:
-it is the radix-two butterfly/twiddle factorization itself. It still does
-not provide the entire Hiary numerical evaluator: the project must connect
-the matrix factorization to its particular coefficient/table layout and
-supply certified numerical arithmetic, accumulated approximation error,
-and deterministic bit-operation bounds. In other words, the FFT
-factorization is no longer greenfield mathematics, but its evaluator-level
-implementation and complexity proof remain open.
-
-## What is absent from this pinned tag
-
-The following files were found on Tau Ceti `main`, but not in the `v4.37.0-rc1` tree audited here:
-
-- `TauCeti.Numerics.Interval.Expression`
-- `TauCeti.Numerics.Interval.OutwardRounding`
-- `TauCeti.Numerics.Interval.RoundedEnclosure`
-- `TauCeti.Analysis.Fourier.ZMod.RadixTwo`
-- `TauCeti.Data.Nat.Bit.Reverse`
-- the newer `TauCeti.Analysis.Fourier.StationaryPhase.*` modules
-
-Tau Ceti `main` currently targets Lean `v4.37.0` and its lakefile tracks Mathlib `master`. Do not import those main-only modules into this project without an intentional toolchain/dependency upgrade and a full build. The pinned tag does **not** provide the later general interval arithmetic package or a proved radix-two FFT factorization. A verified rational/fixed-point evaluator, outward rounding, FFT construction and bit-cost proof therefore remain real work.
+The interval, rounded-enclosure, radix-two FFT and stationary-phase
+modules listed above are absent from the old `v4.37.0-rc1` tag, but are
+included in the chosen main snapshot. The plan is to upgrade and reuse
+them, not recreate them locally. They remain unavailable until the
+dependency/toolchain upgrade is completed and the imported APIs compile
+in this project.
 
 ## Dependency integration
 
-No Tau Ceti dependency or imports are added by this audit. The natural candidate is the exact `v4.37.0-rc1` tag, which matches the current Lean toolchain and Mathlib manifest commit. Before adding it to `DirichletDivisor/lakefile.toml`, resolve and lock the transitive Mathlib requirement explicitly; Tau Ceti's tag lakefile requests Mathlib `master`, while its own manifest pins the exact matching commit. Preserve the project's current Mathlib lock and check the resulting workspace manifest rather than allowing a silent Mathlib update.
+Pin Tau Ceti at commit
+`5eceea9073037a033fd61c84f586d182422eb7f2`, set the toolchain to
+`leanprover/lean4:v4.37.0`, and reconcile the project's Mathlib revision
+to `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` from the audited Tau Ceti
+manifest. This is a real dependency upgrade, not a harmless import-only
+change: the full existing project must be rebuilt and any Mathlib API
+drift repaired.
 
-Suggested first imports to test in a small compile-only module are the Gaussian Fourier transform, Gaussian Poisson summation, quadratic non-stationary phase, imaginary-axis Taylor, and Euler–Maclaurin modules listed above. Then replace corresponding local proof obligations one by one and run the full project build.
+Suggested first compile-only imports, in order, are Gaussian Fourier and
+Poisson summation, the general Poisson theorem, quadratic nonstationary
+phase, stationary-phase quadratic integral/leading term, imaginary-axis
+Taylor, Euler–Maclaurin, interval expressions/outward rounding/rounded
+enclosures, and radix-two FFT. Replace matching local obligations one at
+a time. Do not assume a module is integrated merely because its source is
+available upstream.
 
 ## Effect on the line estimate
 
-The 41k–80k line estimate in `3-10_hiary_formalization_plan.md` is a **greenfield planning estimate**, not a measured lower bound. This audit identifies several substantial bodies of reusable mathematics, so the amount of new proof code should fall. It does not justify a numerical revised estimate yet: the savings depend on whether the imported theorem statements match the exact normalized sums, phase signs, interval endpoints, support conditions and precision parameters in the Hiary branches. The specialized Hiary transformations, uniform saddle remainders, cubic universal table/interpolation, executable numerical representation, FFT/rounding errors and TM2 bit-time analysis are still not supplied by the pinned tag.
+The 41k–80k line estimate in `3-10_hiary_formalization_plan.md` is a
+**greenfield planning estimate**, not a measured lower bound. Under the
+main-branch upgrade, it overstates the amount of foundational mathematics
+that must be rebuilt: stationary-phase estimates, interval
+enclosure/rounding theory, and radix-two FFT factorization can be reused.
+A revised line estimate is deferred until the imported APIs compile in
+this project and match the exact Hiary normalizations. The main remaining
+work is application-specific: finite-sum transformations, uniform
+saddle/remainder bounds in Hiary's parameter ranges, the cubic universal
+table/interpolation proof, concrete transcendental and twiddle evaluation,
+deterministic digit-level rounding/bit costs, and TM2 compilation.
