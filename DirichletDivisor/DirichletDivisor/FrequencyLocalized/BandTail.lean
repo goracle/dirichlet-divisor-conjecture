@@ -237,7 +237,9 @@ theorem highBand_lattice_ray_tail_le (c U T alpha : ℝ)
     constructor
     · intro hn
       have hreal : U / T - alpha ≤ (n : ℝ) := by
-        have hdiv := (div_le_iff₀ hTpos).2 hn
+        have hmul : U ≤ (alpha + (n : ℝ)) * T := by
+          nlinarith [hn]
+        have hdiv := (div_le_iff₀ hTpos).2 hmul
         linarith
       exact Nat.ceil_le.mpr hreal
     · intro hn
@@ -393,8 +395,9 @@ theorem highBand_kernel_lattice_ray_tail_le (U T alpha : ℝ)
   have hpoint (n : ℕ) :
       |highBandKernel (V + T * (n : ℝ))| ≤
         C * Real.exp (-(c * Real.sqrt (V + T * (n : ℝ)))) := by
+    have hV0 : 0 ≤ V := le_trans hU hV
     have harg : 0 ≤ V + T * (n : ℝ) :=
-      le_trans hU (le_add_of_nonneg_right (mul_nonneg hTpos.le (Nat.cast_nonneg n)))
+      le_trans hV0 (le_add_of_nonneg_right (mul_nonneg hTpos.le (Nat.cast_nonneg n)))
     have hk := highBandKernel_abs_le_exp (V + T * (n : ℝ))
     rw [abs_of_nonneg harg] at hk
     simpa [c, C] using hk
