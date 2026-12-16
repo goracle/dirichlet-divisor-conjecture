@@ -1241,7 +1241,6 @@ theorem highBand_kernel_dyadic_column_sum_tail_from_one_le
     _ = ((Y : ℝ) ^ 2 / H) * highBandKernelTailFactor U := by
       have hHpos : 0 < H := lt_of_lt_of_le (by norm_num) hH
       field_simp [ne_of_gt hHpos]
-      ring
 
 /-- Fractional part of the actual spatial center N/a for a positive
 integer column a. -/
@@ -1283,7 +1282,7 @@ theorem highBand_kernel_actual_columns_dyadic_tail_le
       (((Y : ℝ) ^ 2 / H) * highBandKernelTailFactor U) := by
   obtain ⟨hα0, hα1⟩ := highBand_column_fraction_bounds N Y
   exact highBand_kernel_dyadic_column_sum_tail_from_one_le
-    Y J U H highBandColumnFraction hY hU hH hα0 hα1
+    Y J U H (highBandColumnFraction N) hY hU hH hα0 hα1
 
 /-- Exact real-coordinate conversion between the Poisson lattice
 argument and the arithmetic displacement N-a*b. -/
@@ -1294,7 +1293,6 @@ theorem highBand_kernel_column_argument_eq
   have ha0 : (0 : ℝ) < (a : ℝ) := by
     exact_mod_cast (Nat.lt_of_lt_of_le (by decide : 0 < 1) ha)
   field_simp [ne_of_gt ha0]
-  ring
 
 /-- The high-band Poisson identity in the arithmetic column coordinates:
 the integer translate b corresponds exactly to the displacement N-a*b. -/
@@ -1356,14 +1354,11 @@ theorem highBand_column_cutoff_iff
         |(N : ℝ) - (a : ℝ) * (b : ℝ)| / (a : ℝ) := by
     rw [show (N : ℝ) / (a : ℝ) - (b : ℝ) =
       ((N : ℝ) - (a : ℝ) * (b : ℝ)) / (a : ℝ) by
-        field_simp [ne_of_gt ha0]
-        ring]
+        field_simp [ne_of_gt ha0]]
     rw [abs_div, abs_of_pos ha0]
+  let d : ℝ := |(N : ℝ) - (a : ℝ) * (b : ℝ)|
   have hiff :
-      U ≤ T *
-          (|((N : ℝ) - (a : ℝ) * (b : ℝ))| / (a : ℝ)) ↔
-        (a : ℝ) * U / T ≤ |(N : ℝ) - (a : ℝ) * (b : ℝ)| := by
-    let d : ℝ := |(N : ℝ) - (a : ℝ) * (b : ℝ)|
+      U ≤ T * (d / (a : ℝ)) ↔ (a : ℝ) * U / T ≤ d := by
     have h1 : U ≤ T * (d / (a : ℝ)) ↔ U / T ≤ d / (a : ℝ) := by
       constructor
       · intro h
@@ -1376,7 +1371,6 @@ theorem highBand_column_cutoff_iff
       exact le_div_iff₀ ha0
     have h3 : (U / T) * (a : ℝ) = (a : ℝ) * U / T := by
       field_simp [ne_of_gt hT]
-      ring
     calc
       U ≤ T * (d / (a : ℝ)) ↔ U / T ≤ d / (a : ℝ) := h1
       _ ↔ (U / T) * (a : ℝ) ≤ d := h2
