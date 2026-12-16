@@ -137,6 +137,27 @@ def highBandLiftCfg (M : HighBandMinFacMachine)
   var := Sum.inl c.var
   stk := highBandLiftStacks M W WΓ c.stk
 
+/-- One complete TM2 statement of the minFac program, when started in
+the embedded subroutine state and with the original stacks embedded, has
+exactly the lifted configuration obtained by applying the embedding to the
+original statement result. In particular, an original halt becomes the
+wrapper continuation rather than a halt of the combined machine. -/
+theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
+    (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
+    (continue : WL)
+    (q : Turing.TM2.Stmt M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ)
+    (s : M.machine.tm.σ)
+    (S : ∀ k : M.machine.tm.K, List (M.machine.tm.Γ k)) :
+    Turing.TM2.stepAux
+        (highBandLiftStmt M W WΓ WL WS continue q)
+        (Sum.inl s)
+        (highBandLiftStacks M W WΓ S) =
+      highBandLiftCfg M W WΓ WL WS continue
+        (Turing.TM2.stepAux q s S) := by
+  induction q <;>
+    simp [highBandLiftStmt, highBandLiftCfg, highBandLiftStacks,
+      Turing.TM2.stepAux, Function.update]
+
 @[simp] theorem highBandLiftStmt_halt (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
     (continue : WL) :
