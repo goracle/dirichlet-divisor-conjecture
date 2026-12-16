@@ -203,20 +203,12 @@ theorem tsum_nat_tail_shift (n₀ : ℕ) (f : ℕ → ℝ) :
 /-- Split a natural series into its finite initial segment and the shifted
 tail. This is the exact finite/interior versus omitted-tail decomposition
 used for each floor-centered lattice ray. -/
-theorem highBand_tsum_nat_split_at (n₀ : ℕ) (f : ℕ → ℝ) :
+theorem highBand_tsum_nat_split_at (n₀ : ℕ) (f : ℕ → ℝ)
+    (hf : Summable f) :
     (∑' n : ℕ, f n) =
       (∑ n ∈ Finset.range n₀, f n) +
         ∑' n : ℕ, f (n₀ + n) := by
-  have hsplit := sum_add_tsum_compl (Finset.range n₀) f
-  have hcompl :
-      (∑' i : ↥(((Finset.range n₀ : Finset ℕ) : Set ℕ)ᶜ), f i) =
-        ∑' n : ℕ, if n₀ ≤ n then f n else 0 := by
-    rw [_root_.tsum_subtype]
-    congr 1
-    funext n
-    simp
-  rw [hcompl, tsum_nat_tail_shift] at hsplit
-  exact hsplit.symm
+  exact hf.sum_add_tsum_nat_add n₀ |>.symm
 
 
 /-- The shifted square-root exponential sequence is summable. -/
@@ -1564,6 +1556,68 @@ theorem highBand_column_floor_right_kernel_eq
               (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)) T ha]
 
 
+/-- A left floor-ray summand is exactly its arithmetic displacement
+summand, including the cutoff indicator. The case split keeps the
+proposition-dependent Decidable instances stable. -/
+theorem highBand_column_floor_left_tail_term_eq
+    (N a n : ℕ) (U T : ℝ) (ha : 1 ≤ a) (hT : 0 < T) :
+    (if U ≤ T * (highBandColumnFraction N a + (n : ℝ)) then
+      |highBandKernel (T * (highBandColumnFraction N a + (n : ℝ)))| else 0) =
+    (if (a : ℝ) * U / T ≤
+        |(N : ℝ) - (a : ℝ) *
+          ((highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+      |highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))| else 0) := by
+  by_cases hcut : U ≤ T * (highBandColumnFraction N a + (n : ℝ))
+  · have hcut' :=
+      (highBand_column_floor_left_cutoff_iff N a n U T ha hT).mp hcut
+    simp only [if_pos hcut, if_pos hcut',
+      highBand_column_floor_left_kernel_eq N a n T ha]
+  · have hcut' :
+        ¬ ((a : ℝ) * U / T ≤
+          |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)|) := by
+      intro hh
+      exact hcut
+        ((highBand_column_floor_left_cutoff_iff N a n U T ha hT).mpr hh)
+    simp only [if_neg hcut, if_neg hcut']
+
+/-- The right floor-ray summand is exactly its arithmetic displacement
+summand, including the cutoff indicator. -/
+theorem highBand_column_floor_right_tail_term_eq
+    (N a n : ℕ) (U T : ℝ) (ha : 1 ≤ a) (hT : 0 < T) :
+    (if U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) then
+      |highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ)))| else 0) =
+    (if (a : ℝ) * U / T ≤
+        |(N : ℝ) - (a : ℝ) *
+          ((highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+      |highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))| else 0) := by
+  by_cases hcut : U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ))
+  · have hcut' :=
+      (highBand_column_floor_right_cutoff_iff N a n U T ha hT).mp hcut
+    simp only [if_pos hcut, if_pos hcut',
+      highBand_column_floor_right_kernel_eq N a n T ha]
+  · have hcut' :
+        ¬ ((a : ℝ) * U / T ≤
+          |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)|) := by
+      intro hh
+      exact hcut
+        ((highBand_column_floor_right_cutoff_iff N a n U T ha hT).mpr hh)
+    simp only [if_neg hcut, if_neg hcut']
+
+
 
 /-- For every high band T≥H and column a≤Y, the local divisor-space
 cutoff aU/T is bounded by the common spatial radius YU/H. -/
@@ -1982,8 +2036,7 @@ theorem highBand_column_arithmetic_lattice_tail_le
         else 0) := by
     apply tsum_congr
     intro n
-    rw [highBand_column_floor_left_cutoff_iff N a n U T ha hTpos,
-      highBand_column_floor_left_kernel_eq N a n T ha]
+    exact highBand_column_floor_left_tail_term_eq N a n U T ha hTpos
   have hright :
       (∑' n : ℕ,
         if U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) then
@@ -2002,8 +2055,7 @@ theorem highBand_column_arithmetic_lattice_tail_le
         else 0) := by
     apply tsum_congr
     intro n
-    rw [highBand_column_floor_right_cutoff_iff N a n U T ha hTpos,
-      highBand_column_floor_right_kernel_eq N a n T ha]
+    exact highBand_column_floor_right_tail_term_eq N a n U T ha hTpos
   have htail' :
       (∑' n : ℕ,
         if U ≤ T * (highBandColumnFraction N a + (n : ℝ)) then
@@ -2016,7 +2068,7 @@ theorem highBand_column_arithmetic_lattice_tail_le
       2 * ((3 / 5) * 2 ^ 20) *
         Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
         highBandSqrtExpConstant (2 / Real.sqrt 6) := by
-    simpa [highBandColumnFraction] using htail
+    simpa only [highBandColumnFraction] using htail
   rw [hleft, hright] at htail'
   exact htail'
 
@@ -2043,8 +2095,7 @@ theorem highBand_column_floor_left_tail_tsum_eq
       else 0) := by
   apply tsum_congr
   intro n
-  rw [highBand_column_floor_left_cutoff_iff N a n U T ha hT,
-    highBand_column_floor_left_kernel_eq N a n T ha]
+  exact highBand_column_floor_left_tail_term_eq N a n U T ha hT
 
 /-- Equality of the right floor-centered tail ray with its arithmetic
 integer-translate series. -/
@@ -2067,8 +2118,7 @@ theorem highBand_column_floor_right_tail_tsum_eq
       else 0) := by
   apply tsum_congr
   intro n
-  rw [highBand_column_floor_right_cutoff_iff N a n U T ha hT,
-    highBand_column_floor_right_kernel_eq N a n T ha]
+  exact highBand_column_floor_right_tail_term_eq N a n U T ha hT
 
 /-- Finite dyadic aggregation of the arithmetic-coordinate omitted tails
 for the actual divisor columns N/a. This is exactly the same tail envelope
