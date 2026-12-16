@@ -247,7 +247,7 @@ theorem highBand_bands_eq_one_of_ge_twoH
       highThetaBand (t / (H * 2 ^ (j + 1))) = 1 := by
   have hcut : highThetaCut (t / (2 * H)) = 0 := by
     apply highThetaCut_eq_zero
-    exact (le_div_iff₀ (by positivity : 0 < 2 * H)).2 h2H
+    exact (le_div_iff₀ (by positivity : 0 < 2 * H)).2 (by simpa using h2H)
   have hpart := highBand_transition_plus_bands_eq_one t H hH J hJ
   rw [hcut] at hpart
   simpa using hpart
