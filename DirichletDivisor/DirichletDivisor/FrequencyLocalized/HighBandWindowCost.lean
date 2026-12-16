@@ -1714,6 +1714,413 @@ theorem highBand_all_columns_harmonic_eq_product_fibers_add_arithmetic_tails
   exact highBand_all_columns_lattice_eq_product_fibers_add_arithmetic_tails
     N Y J U H hU hH hwindow
 
+/-- The absolute value of one signed arithmetic tail is bounded by the
+corresponding sum of absolute ray terms. The proof first uses absolute
+summability on the centered rays, then transfers both the signed and
+absolute series to the arithmetic divisor coordinates. -/
+theorem highBand_column_band_arithmetic_tail_abs_le
+    (N a Y : ℕ) (U H : ℝ) (j : ℕ)
+    (ha : 1 ≤ a) (haY : a ≤ Y) (hH : 1 ≤ H) :
+    |highBandColumnBandArithmeticTail N a U H j| ≤
+      ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+        ((∑' n : ℕ,
+          if (a : ℝ) * U / (H * (2 : ℝ) ^ (j + 1)) ≤
+              |(N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+            |highBandKernel
+              (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+                ((N : ℝ) - (a : ℝ) *
+                  ((highBandCenteredIntEquiv
+                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))|
+          else 0) +
+         (∑' n : ℕ,
+          if (a : ℝ) * U / (H * (2 : ℝ) ^ (j + 1)) ≤
+              |(N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+            |highBandKernel
+              (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+                ((N : ℝ) - (a : ℝ) *
+                  ((highBandCenteredIntEquiv
+                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℝ)))|
+          else 0)) := by
+  classical
+  let T := H * (2 : ℝ) ^ (j + 1)
+  let α := highBandColumnFraction N a
+  let left : ℕ → ℝ := fun n =>
+    if U ≤ T * (α + (n : ℝ)) then
+      highBandKernel (T * (α + (n : ℝ))) else 0
+  let right : ℕ → ℝ := fun n =>
+    if U ≤ T * (1 - α + (n : ℝ)) then
+      highBandKernel (T * (1 - α + (n : ℝ))) else 0
+  let leftArith : ℕ → ℝ := fun n =>
+    if (a : ℝ) * U / T ≤
+        |(N : ℝ) - (a : ℝ) *
+          ((highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+      highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))
+    else 0
+  let rightArith : ℕ → ℝ := fun n =>
+    if (a : ℝ) * U / T ≤
+        |(N : ℝ) - (a : ℝ) *
+          ((highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+      highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
+    else 0
+  have haIcc : a ∈ Finset.Icc 1 Y :=
+    Finset.mem_Icc.mpr ⟨ha, haY⟩
+  have hfrac := highBand_column_fraction_bounds N Y
+  have hα0 : 0 ≤ α := by
+    simpa [α] using hfrac.1 a haIcc
+  have hα1 : α ≤ 1 := by
+    simpa [α] using hfrac.2 a haIcc
+  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+    one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+  have hH0 : 0 ≤ H := le_trans (by norm_num) hH
+  have hTge : 1 ≤ T := by
+    dsimp [T]
+    calc
+      1 ≤ H := hH
+      _ = H * 1 := by ring
+      _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+        mul_le_mul_of_nonneg_left hpow hH0
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hTge
+  have hleftKernel :
+      Summable (fun n : ℕ =>
+        highBandKernel (T * (α + (n : ℝ)))) :=
+    highBand_kernel_nonneg_ray_summable T α hTge hα0
+  have hrightKernel :
+      Summable (fun n : ℕ =>
+        highBandKernel (T * (1 - α + (n : ℝ)))) :=
+    highBand_kernel_nonneg_ray_summable T (1 - α) hTge (by linarith)
+  have hleftNorm : Summable (fun n : ℕ => ‖left n‖) := by
+    apply Summable.of_norm_bounded hleftKernel.norm
+    intro n
+    by_cases hn : U ≤ T * (α + (n : ℝ))
+    · simp [left, hn]
+    · simp [left, hn]
+  have hrightNorm : Summable (fun n : ℕ => ‖right n‖) := by
+    apply Summable.of_norm_bounded hrightKernel.norm
+    intro n
+    by_cases hn : U ≤ T * (1 - α + (n : ℝ))
+    · simp [right, hn]
+    · simp [right, hn]
+  have hleftRayBound :
+      |∑' n : ℕ, left n| ≤
+        ∑' n : ℕ,
+          if U ≤ T * (α + (n : ℝ)) then
+            |highBandKernel (T * (α + (n : ℝ)))| else 0 := by
+    calc
+      |∑' n : ℕ, left n| = ‖∑' n : ℕ, left n‖ := by
+        rw [Real.norm_eq_abs]
+      _ ≤ ∑' n : ℕ, ‖left n‖ :=
+        norm_tsum_le_tsum_norm hleftNorm
+      _ = _ := by
+        apply tsum_congr
+        intro n
+        by_cases hn : U ≤ T * (α + (n : ℝ))
+        · simp [left, hn, Real.norm_eq_abs]
+        · simp [left, hn]
+  have hrightRayBound :
+      |∑' n : ℕ, right n| ≤
+        ∑' n : ℕ,
+          if U ≤ T * (1 - α + (n : ℝ)) then
+            |highBandKernel (T * (1 - α + (n : ℝ)))| else 0 := by
+    calc
+      |∑' n : ℕ, right n| = ‖∑' n : ℕ, right n‖ := by
+        rw [Real.norm_eq_abs]
+      _ ≤ ∑' n : ℕ, ‖right n‖ :=
+        norm_tsum_le_tsum_norm hrightNorm
+      _ = _ := by
+        apply tsum_congr
+        intro n
+        by_cases hn : U ≤ T * (1 - α + (n : ℝ))
+        · simp [right, hn, Real.norm_eq_abs]
+        · simp [right, hn]
+  have hleftSigned :
+      (∑' n : ℕ, left n) = ∑' n : ℕ, leftArith n := by
+    apply tsum_congr
+    intro n
+    by_cases hn : U ≤ T * (α + (n : ℝ))
+    · have harith :
+          (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| :=
+        (highBand_column_floor_left_cutoff_iff
+          N a n U T ha hTpos).mp (by simpa [α] using hn)
+      simp only [left, if_pos hn, leftArith, if_pos harith]
+      exact highBand_column_floor_left_kernel_eq N a n T ha
+    · have harith :
+          ¬ ((a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)|) := by
+        intro hh
+        apply hn
+        simpa [α] using
+          (highBand_column_floor_left_cutoff_iff
+            N a n U T ha hTpos).mpr hh
+      simp [left, leftArith, hn, harith]
+  have hrightSigned :
+      (∑' n : ℕ, right n) = ∑' n : ℕ, rightArith n := by
+    apply tsum_congr
+    intro n
+    by_cases hn : U ≤ T * (1 - α + (n : ℝ))
+    · have harith :
+          (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| :=
+        (highBand_column_floor_right_cutoff_iff
+          N a n U T ha hTpos).mp (by simpa [α] using hn)
+      simp only [right, if_pos hn, rightArith, if_pos harith]
+      exact highBand_column_floor_right_kernel_eq N a n T ha
+    · have harith :
+          ¬ ((a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)|) := by
+        intro hh
+        apply hn
+        simpa [α] using
+          (highBand_column_floor_right_cutoff_iff
+            N a n U T ha hTpos).mpr hh
+      simp [right, rightArith, hn, harith]
+  have hleftAbs :
+      (∑' n : ℕ,
+        if U ≤ T * (α + (n : ℝ)) then
+          |highBandKernel (T * (α + (n : ℝ)))| else 0) =
+      ∑' n : ℕ, |leftArith n| := by
+    calc
+      _ = ∑' n : ℕ,
+            if (a : ℝ) * U / T ≤
+                |(N : ℝ) - (a : ℝ) *
+                  ((highBandCenteredIntEquiv
+                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+              |highBandKernel
+                ((T / (a : ℝ)) *
+                  ((N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))|
+            else 0 := by
+        simpa [α] using
+          (highBand_column_floor_left_tail_tsum_eq N a U T ha hTpos)
+      _ = ∑' n : ℕ, |leftArith n| := by
+        apply tsum_congr
+        intro n
+        by_cases hn :
+            (a : ℝ) * U / T ≤
+              |(N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)|
+        · simp [leftArith, hn]
+        · simp [leftArith, hn]
+  have hrightAbs :
+      (∑' n : ℕ,
+        if U ≤ T * (1 - α + (n : ℝ)) then
+          |highBandKernel (T * (1 - α + (n : ℝ)))| else 0) =
+      ∑' n : ℕ, |rightArith n| := by
+    calc
+      _ = ∑' n : ℕ,
+            if (a : ℝ) * U / T ≤
+                |(N : ℝ) - (a : ℝ) *
+                  ((highBandCenteredIntEquiv
+                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+              |highBandKernel
+                ((T / (a : ℝ)) *
+                  ((N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))|
+            else 0 := by
+        simpa [α] using
+          (highBand_column_floor_right_tail_tsum_eq N a U T ha hTpos)
+      _ = ∑' n : ℕ, |rightArith n| := by
+        apply tsum_congr
+        intro n
+        by_cases hn :
+            (a : ℝ) * U / T ≤
+              |(N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)|
+        · simp [rightArith, hn]
+        · simp [rightArith, hn]
+  have hleftBound :
+      |∑' n : ℕ, leftArith n| ≤ ∑' n : ℕ, |leftArith n| := by
+    calc
+      |∑' n : ℕ, leftArith n| = |∑' n : ℕ, left n| := by
+        rw [← hleftSigned]
+      _ ≤ ∑' n : ℕ,
+            if U ≤ T * (α + (n : ℝ)) then
+              |highBandKernel (T * (α + (n : ℝ)))| else 0 :=
+        hleftRayBound
+      _ = ∑' n : ℕ, |leftArith n| := hleftAbs
+  have hrightBound :
+      |∑' n : ℕ, rightArith n| ≤ ∑' n : ℕ, |rightArith n| := by
+    calc
+      |∑' n : ℕ, rightArith n| = |∑' n : ℕ, right n| := by
+        rw [← hrightSigned]
+      _ ≤ ∑' n : ℕ,
+            if U ≤ T * (1 - α + (n : ℝ)) then
+              |highBandKernel (T * (1 - α + (n : ℝ)))| else 0 :=
+        hrightRayBound
+      _ = ∑' n : ℕ, |rightArith n| := hrightAbs
+  have hsumBound :
+      |(∑' n : ℕ, leftArith n) + (∑' n : ℕ, rightArith n)| ≤
+        (∑' n : ℕ, |leftArith n|) +
+          (∑' n : ℕ, |rightArith n|) := by
+    calc
+      _ ≤ |∑' n : ℕ, leftArith n| +
+            |∑' n : ℕ, rightArith n| := abs_add _ _
+      _ ≤ _ := add_le_add hleftBound hrightBound
+  have hpref : 0 ≤ (a : ℝ) / T :=
+    div_nonneg (Nat.cast_nonneg a) hTpos.le
+  have hsumBound' := hsumBound
+  dsimp [T] at hsumBound'
+  have hpref' := hpref
+  dsimp [T] at hpref'
+  dsimp [highBandColumnBandArithmeticTail]
+  rw [abs_mul, abs_of_nonneg hpref']
+  exact mul_le_mul_of_nonneg_left hsumBound' hpref'
+
+
+/-- The absolute value of the aggregate signed arithmetic tail is bounded
+by the absolute-tail majorant. Consequently the existing large-N
+envelope theorem gives an actual signed error of size at most 1/N. -/
+theorem highBand_all_columns_arithmetic_tail_abs_le_inv :
+    ∃ N₀ : ℝ, 1 ≤ N₀ ∧
+      ∀ N Y J : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) → 1 ≤ Y → Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+      |∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          highBandColumnBandArithmeticTail
+            N a (9 * (Real.log (N : ℝ)) ^ 2) H j| ≤
+        1 / (N : ℝ) := by
+  obtain ⟨N₀, hN₀, htail⟩ :=
+    highBand_arithmetic_actual_columns_tail_le_inv
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y J H hN hY1 hY hH
+  have hNreal : (1 : ℝ) ≤ (N : ℝ) := hN₀.trans hN
+  have hH1 : 1 ≤ H :=
+    (Real.one_le_rpow hNreal
+      (by norm_num : 0 ≤ (1 / 15 : ℝ))).trans hH
+  have haggregate :
+      |∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          highBandColumnBandArithmeticTail
+            N a (9 * (Real.log (N : ℝ)) ^ 2) H j| ≤
+      ∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+            ((∑' n : ℕ,
+              if (a : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) /
+                  (H * (2 : ℝ) ^ (j + 1)) ≤
+                  |(N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+                |highBandKernel
+                  (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+                    ((N : ℝ) - (a : ℝ) *
+                      ((highBandCenteredIntEquiv
+                        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))|
+              else 0) +
+             (∑' n : ℕ,
+              if (a : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) /
+                  (H * (2 : ℝ) ^ (j + 1)) ≤
+                  |(N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+                |highBandKernel
+                  (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+                    ((N : ℝ) - (a : ℝ) *
+                      ((highBandCenteredIntEquiv
+                        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))|
+              else 0)) := by
+    calc
+      _ ≤ ∑ j ∈ Finset.range J,
+            |∑ a ∈ Finset.Icc 1 Y,
+              highBandColumnBandArithmeticTail
+                N a (9 * (Real.log (N : ℝ)) ^ 2) H j| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ _ := by
+        apply Finset.sum_le_sum
+        intro j hj
+        calc
+          |∑ a ∈ Finset.Icc 1 Y,
+              highBandColumnBandArithmeticTail
+                N a (9 * (Real.log (N : ℝ)) ^ 2) H j| ≤
+            ∑ a ∈ Finset.Icc 1 Y,
+              |highBandColumnBandArithmeticTail
+                N a (9 * (Real.log (N : ℝ)) ^ 2) H j| :=
+            Finset.abs_sum_le_sum_abs _ _
+          _ ≤ _ := by
+            apply Finset.sum_le_sum
+            intro a ha
+            exact highBand_column_band_arithmetic_tail_abs_le
+              N a Y (9 * (Real.log (N : ℝ)) ^ 2) H j
+              (Finset.mem_Icc.mp ha).1
+              (Finset.mem_Icc.mp ha).2 hH1
+  exact haggregate.trans
+    (htail N Y J H hN hY1 hY hH)
+
+
+/-- The finite high-mode harmonic sum is its shared product-fiber
+interior plus a signed arithmetic tail whose absolute value is at most
+1/N, once N is sufficiently large. The common-window condition is kept
+explicit here, so the theorem does not hide its range hypothesis. -/
+theorem highBand_all_columns_harmonic_eq_product_fibers_error_le_inv :
+    ∃ N₀ : ℝ, 1 ≤ N₀ ∧
+      ∀ N Y J : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) → 1 ≤ Y → Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        3 / 2 ≤ H →
+        (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ) →
+      ∃ error : ℝ,
+        (∑ a ∈ Finset.Icc 1 Y,
+          ∑ j ∈ Finset.range J,
+            highBandColumnBandHarmonicSum N a H j) =
+          (∑ j ∈ Finset.range J,
+            ∑ m ∈ highBandFactorizationCalls
+                N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+              ∑ p ∈ (Finset.Icc 1 Y ×ˢ
+                  Finset.Icc 1
+                    (⌊(N : ℝ) +
+                      (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1)).filter
+                    (fun p : ℕ × ℕ => p.1 * p.2 = m),
+                (if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+                    (p.1 : ℝ) *
+                      (9 * (Real.log (N : ℝ)) ^ 2) /
+                      (H * (2 : ℝ) ^ (j + 1)) then
+                  highBandPairKernelContribution
+                    (N : ℝ) (H * (2 : ℝ) ^ (j + 1)) p else 0)) +
+          error ∧ |error| ≤ 1 / (N : ℝ) := by
+  obtain ⟨N₀, hN₀, htail⟩ :=
+    highBand_all_columns_arithmetic_tail_abs_le_inv
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y J H hN hY1 hY hH hHpoisson hwindow
+  have htailBound := htail N Y J H hN hY1 hY hH
+  have hdecomp :=
+    highBand_all_columns_harmonic_eq_product_fibers_add_arithmetic_tails
+      N Y J (9 * (Real.log (N : ℝ)) ^ 2) H
+      (by positivity) hHpoisson hwindow
+  refine ⟨
+      ∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          highBandColumnBandArithmeticTail
+            N a (9 * (Real.log (N : ℝ)) ^ 2) H j,
+      hdecomp, htailBound⟩
+
+
 
 end ThreeTen
 end DirichletDivisor
