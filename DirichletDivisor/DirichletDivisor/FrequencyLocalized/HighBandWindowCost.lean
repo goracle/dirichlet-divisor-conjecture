@@ -5,6 +5,7 @@ public import DirichletDivisor.FrequencyLocalized.HighBandTailRate
 public import DirichletDivisor.FrequencyLocalized.CubicDyadic
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
 @[expose] public section
 
@@ -2084,6 +2085,66 @@ theorem highBand_all_columns_harmonic_eq_product_fibers_error_le_inv :
       hdecomp, htailBound⟩
 
 
+/-- Every integer in the common high-band product window is positive
+and below 2N once the window radius is smaller than N. This turns
+per-input cost estimates in terms of m into uniform estimates over the
+once-per-product call set. -/
+theorem highBand_factorization_call_mem_interval
+    (N Y : ℕ) (U H : ℝ) {m : ℕ}
+    (hm : m ∈ highBandFactorizationCalls N Y U H)
+    (hL : (Y : ℝ) * U / H < (N : ℝ)) :
+    0 < m ∧ m < 2 * N := by
+  change m ∈ window (N : ℝ) ((Y : ℝ) * U / H) at hm
+  have hnear := mem_window hm
+  have hbounds := abs_lt.mp hnear
+  have hNpos : 0 < (N : ℝ) := by
+    exact_mod_cast (show 0 < N by omega)
+  have hmLower :
+      (N : ℝ) - (Y : ℝ) * U / H < (m : ℝ) := by
+    linarith
+  have hmUpper :
+      (m : ℝ) < (N : ℝ) + (Y : ℝ) * U / H := by
+    linarith
+  have hmPosReal : 0 < (m : ℝ) := by
+    linarith
+  have hmPos : 0 < m := by
+    exact_mod_cast hmPosReal
+  have hmLtReal : (m : ℝ) < 2 * (N : ℝ) := by
+    linarith
+  have hmLt : m < 2 * N := by
+    exact_mod_cast hmLtReal
+  exact ⟨hmPos, hmLt⟩
+
+/-- Mathlib's exact divisor-count product formula, specialized to an input
+of the common high-band factorization window. -/
+theorem highBand_factorization_call_tau_eq_prime_product
+    (N Y : ℕ) (U H : ℝ) {m : ℕ}
+    (hm : m ∈ highBandFactorizationCalls N Y U H)
+    (hL : (Y : ℝ) * U / H < (N : ℝ)) :
+    ((m.divisors).card : ℝ) =
+      ((m.primeFactors.prod (fun p => m.factorization p + 1) : ℕ) : ℝ) := by
+  have hmpos := (highBand_factorization_call_mem_interval N Y U H hm hL).1
+  exact_mod_cast (Nat.card_divisors (Nat.ne_of_gt hmpos))
+
+/-- A pointwise subpower cost bound in the input integer becomes a uniform
+bound on the common product window, since every requested m is below 2N. -/
+theorem highBand_factorization_call_rpow_envelope
+    (N Y : ℕ) (U H ε C : ℝ) (f : ℕ → ℝ)
+    (hε : 0 ≤ ε) (hC : 0 ≤ C)
+    (hL : (Y : ℝ) * U / H < (N : ℝ))
+    (hf : ∀ m : ℕ, 0 < m → f m ≤ C * (m : ℝ) ^ ε) :
+    ∀ m ∈ highBandFactorizationCalls N Y U H,
+      f m ≤ C * (2 * (N : ℝ)) ^ ε := by
+  intro m hm
+  obtain ⟨hmpos, hmLt⟩ :=
+    highBand_factorization_call_mem_interval N Y U H hm hL
+  have hmBound : (m : ℝ) ≤ 2 * (N : ℝ) := by
+    exact_mod_cast (Nat.le_of_lt hmLt)
+  have hpow :
+      (m : ℝ) ^ ε ≤ (2 * (N : ℝ)) ^ ε :=
+    Real.rpow_le_rpow (Nat.cast_nonneg m) hmBound hε
+  exact (hf m hmpos).trans (mul_le_mul_of_nonneg_left hpow hC)
+
 /-- Exact divisor-enumeration work ledger for the common high-band window.
 The factorization request set is charged once per product, and the total
 number of returned eligible divisor pairs is the sum of the restricted
@@ -2404,6 +2465,60 @@ theorem highBand_factorization_work_le_balanced_log_count_of_tau_bound
           (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
           (F + (3 / Real.log 2 * Real.log (N : ℝ)) * D) := by
             exact mul_le_mul_of_nonneg_left hinner houter
+
+
+/-- Balanced high-band work from per-input subpower envelopes. If both
+factorization and divisor enumeration cost at most C*m^epsilon on each
+input, then the common product window turns these into uniform
+C*(2N)^epsilon envelopes and the total cost is
+N^(3/10) times the displayed logarithmic factors. -/
+theorem highBand_factorization_work_le_balanced_log_count_of_rpow_envelopes
+    (N Y : ℕ) (H ε C_F C_tau : ℝ) (factorCost : ℕ → ℝ)
+    (hN : 2 ≤ N) (hY : Y ^ 30 ≤ N ^ 11)
+    (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H)
+    (hwindow :
+      (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ))
+    (hε : 0 ≤ ε) (hCF : 0 ≤ C_F) (hCtau : 0 ≤ C_tau)
+    (hFactorCost : ∀ m : ℕ, 0 < m →
+      factorCost m ≤ C_F * (m : ℝ) ^ ε)
+    (hTau : ∀ m : ℕ, 0 < m →
+      ((m.divisors).card : ℝ) ≤ C_tau * (m : ℝ) ^ ε) :
+    highBandFactorizationWork N Y (highBandFiniteBandCount N)
+        (9 * (Real.log (N : ℝ)) ^ 2) H factorCost ≤
+      (N : ℝ) ^ (3 / 10 : ℝ) *
+        (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+        (C_F * (2 * (N : ℝ)) ^ ε +
+          (3 / Real.log 2 * Real.log (N : ℝ)) *
+            (C_tau * (2 * (N : ℝ)) ^ ε)) := by
+  let F : ℝ := C_F * (2 * (N : ℝ)) ^ ε
+  let D : ℝ := C_tau * (2 * (N : ℝ)) ^ ε
+  have hFnonneg : 0 ≤ F := by
+    dsimp [F]
+    positivity
+  have hDnonneg : 0 ≤ D := by
+    dsimp [D]
+    positivity
+  have hF :
+      ∀ m ∈ highBandFactorizationCalls
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+        factorCost m ≤ F := by
+    simpa [F] using
+      (highBand_factorization_call_rpow_envelope
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H ε C_F
+        factorCost hε hCF hwindow hFactorCost)
+  have hTauUniform :
+      ∀ m ∈ highBandFactorizationCalls
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+        ((m.divisors).card : ℝ) ≤ D := by
+    simpa [D] using
+      (highBand_factorization_call_rpow_envelope
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H ε C_tau
+        (fun m => ((m.divisors).card : ℝ))
+        hε hCtau hwindow hTau)
+  have hwork :=
+    highBand_factorization_work_le_balanced_log_count_of_tau_bound
+      N Y H F D factorCost hN hY hH hFnonneg hF hTauUniform hDnonneg
+  simpa [F, D] using hwork
 
 
 
