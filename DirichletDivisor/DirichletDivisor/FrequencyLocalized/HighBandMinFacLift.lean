@@ -190,7 +190,7 @@ exactly the lifted configuration obtained by applying the embedding to the
 original statement result. In particular, an original halt becomes the
 wrapper continuation rather than a halt of the combined machine. -/
 theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
-    (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
+    (W : Type) [DecidableEq W] (WΓ : W → Type) (WL : Type) (WS : Type)
     (continue : WL)
     (q : Turing.TM2.Stmt M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ)
     (s : M.machine.tm.σ)
