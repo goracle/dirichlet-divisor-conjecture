@@ -896,13 +896,13 @@ theorem highBand_band_ray_prefixes_eq_product_fibers
           ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
           ((a : ℝ) / T) *
             highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ))))) =
-      ∑ m ∈ highBandFactorizationCalls N Y U H,
+      (∑ m ∈ highBandFactorizationCalls N Y U H,
         ∑ p ∈ (Finset.Icc 1 Y ×ˢ
             Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
               (fun p : ℕ × ℕ => p.1 * p.2 = m),
-          if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+          (if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
               (p.1 : ℝ) * U / T then
-            highBandPairKernelContribution (N : ℝ) T p else 0 := by
+            highBandPairKernelContribution (N : ℝ) T p else 0)) := by
   classical
   calc
     _ = ∑ p ∈ highBandBandInteriorPairSet N Y U H T,
