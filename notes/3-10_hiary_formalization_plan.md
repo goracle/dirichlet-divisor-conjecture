@@ -93,11 +93,11 @@ and the rounded cubic coefficient has a shellwise bound of the shape
 \]
 At the bottom shell X=X₀, this gives Q_X≪H=N^(1/15); at the top X=Y, it is O(1). Across dyadic shells, Q_X decreases geometrically.
 
-The paper's cubic range can be written as |q₃|≤K_X^μ_X, since its normalized cubic coefficient is c=q₃/K_X³ and its condition is c≤K_X^(μ_X−3). Choose a shell-specific μ_X∈[0,1] with
+For a parent block of length K_X split into its two halves, write K_h≈K_X/2 for the actual Hiary query length and q₃,h=q₃(K_h/K_X)^3 for the rescaled cubic key. The normalized cubic coefficient is c=q₃/K_X³=q₃,h/K_h³. The paper's cubic range is therefore |q₃,h|≤K_h^μ_X, since c≤K_h^(μ_X−3). The half-block coefficient remains within a constant factor of the shell bound HN/(XR³), and K_h≈X/R. Choose a shell-specific μ_X∈[0,1] with
 \[
 K_X^{\mu_X}\ge \max(1,Q_X).
 \]
-Then the leading precomputation factor satisfies
+Then the leading precomputation factor for each half-block satisfies
 \[
 K_X^{4\mu_X}\le O(\max(1,Q_X)^4).
 \]
@@ -105,7 +105,7 @@ Since Q_X decreases geometrically from H to O(1), the sum over dyadic shells is 
 \[
 H^4=N^{4/15}<N^{3/10}.
 \]
-The remaining factors are polylogarithmic provided the paper's precision parameter and degree bounds are instantiated with the repo's j,D=O(log N) and log(1/epsilon)=O(log N) budgets.
+The constant rescaling from the parent to a half-block changes only the multiplicative constant in Q_X, not its exponent. The remaining factors are polylogarithmic provided the paper's precision parameter and degree bounds are instantiated with the repo's j,D=O(log N) and log(1/epsilon)=O(log N) budgets.
 
 **Status of this argument:** this resolves the conceptual per-query-versus-per-shell issue in the paper's architecture. The Lean proof still needs an exact shellwise integer bound Q_X, a lawful choice of μ_X (including the Q_X≤1 case), the theorem's exact table parameter dependence, and the dyadic geometric sum with all constants. In particular, do not claim the precomputation ledger is closed until those details are formalized.
 
