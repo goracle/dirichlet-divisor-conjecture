@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16).** The user has confirmed a green full-repository build through source commit de4decf, which includes the ceil/floor cubic half-block coefficient lemmas. The next source layer was added in commits f08dc2d and aed0c88; these two commits have **not yet** been included in a user-confirmed green build.
+**Status (2026-12-16).** The user has confirmed a green full-repository build through source commit `99c681d`, including the ceil/floor cubic half-block coefficient lemmas (`de4decf`), the single-call subexponential bit-time bridge (`f08dc2d`), its arithmetic-ledger instantiation (`aed0c88`), and the real-power coercion fixes (`99c681d`).
 
 ## External machine statement
 
