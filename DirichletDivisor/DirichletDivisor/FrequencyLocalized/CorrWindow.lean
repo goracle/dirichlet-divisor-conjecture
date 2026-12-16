@@ -72,6 +72,11 @@ theorem mem_window {N L : ℝ} {m : ℕ} (hm : m ∈ window N L) : |N - (m : ℝ
   unfold window at hm
   exact (mem_filter.mp hm).2
 
+/-- Real-valued form of the restricted-to-full divisor fiber bound. -/
+theorem dYX_le_divisor_card_real (Y X m : ℕ) :
+    (dYX Y X m : ℝ) ≤ ((m.divisors).card : ℝ) := by
+  exact_mod_cast dYX_le_divisor_card Y X m
+
 /-- Every correction pair has its product in the window. -/
 theorem prod_mem_window (N L : ℝ) (Y X : ℕ) :
     ∀ p ∈ (Icc 1 Y ×ˢ Icc 1 X).filter (fun p => |N - ((p.1 * p.2 : ℕ) : ℝ)| < L),
