@@ -812,7 +812,8 @@ theorem highBandMinFacLiftOneCall_time_subexponential
   obtain ⟨C, hC⟩ := hM k hk
   refine ⟨C + 1, ?_⟩
   intro n
-  have hp : 1 ≤ 2 ^ (n / k) := by positivity
+  have hp0 : 0 < (2 : ℕ) ^ (n / k) := Nat.pow_pos (by omega)
+  have hp : 1 ≤ 2 ^ (n / k) := by omega
   calc
     M.machine.time n + 1 ≤ C * 2 ^ (n / k) + 1 :=
       Nat.add_le_add_right (hC n) 1
