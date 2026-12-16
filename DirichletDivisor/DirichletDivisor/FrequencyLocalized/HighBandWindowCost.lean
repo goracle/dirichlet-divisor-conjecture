@@ -2422,7 +2422,7 @@ theorem highBand_divisor_card_le_rpow_of_cutoff
           ≤ ∏ p ∈ n.primeFactors,
               ((if p ∈ S then K else 1) *
                 (p : ℝ) ^ (ε * (n.factorization p : ℝ))) := by
-                apply Finset.prod_le_prod
+                apply Finset.prod_le_prod₀
                 · intro p hp
                   positivity
                 · exact hlocal
