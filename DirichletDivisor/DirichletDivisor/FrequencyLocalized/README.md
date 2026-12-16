@@ -24,6 +24,7 @@ kept source-compatible with the existing `DirichletDivisor` and
 | `LowMidOracleLedger` | Low + middle band assembled: total prefix-moment queries `≤ 6N^{3/10}(log₂Y+1)·(D_low+D_mid+2)` and combined weighted oracle error `≤ 2/N`; evaluator `eval`, accuracy `ε`, and per-query polylog cost remain hypotheses |
 | `LowMidEvalCost` | With `L = ⌈(log N)^C⌉`, the low+middle evaluator query count is `≤ 300000·N^{3/10}(log N)^{C+2}`; times any per-query cost `c` gives the total evaluator cost (evaluator itself still a hypothesis) |
 | `LowEvaluatorContract` | `LowEvaluatorFamily`: the exact accuracy (`1/(N·Cc·S)`) and polylog-cost contract a low-band quadratic evaluator must meet; proves it closes the low-band oracle error `≤ 1/N` and costs `300000·K0·N^{3/10}(log N)^{C+2+j}`. The evaluator is not constructed |
+| `QuadMomentBridge` | Dictionary steps 1-2 of the evaluator-contract note, exact: key reduction mod `K`, `K²`; endpoint phase `=1`; `F(K,j;q₁/K,q₂/K²) = moment + 1`; `quadMomentSpec_of_paper` turns a paper-form evaluator (accuracy on `a,b∈[0,1)`) into `QuadMomentSpec` |
 | `Costs`, `CostPlan`, `LowSide` | Counted-call cost ledger and the low-side Sladkey charge |
 
 ## Shared dependencies left in place
