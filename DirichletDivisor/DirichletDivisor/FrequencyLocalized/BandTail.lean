@@ -157,12 +157,12 @@ def highBandCenteredIntEquiv (z : ℤ) : ℕ ⊕ ℕ ≃ ℤ where
 
 @[simp] theorem highBandCenteredIntEquiv_inl (z : ℤ) (n : ℕ) :
     highBandCenteredIntEquiv z (Sum.inl n) = z - (n : ℤ) := by
-  simp [highBandCenteredIntEquiv]
+  simp [highBandCenteredIntEquiv, Equiv.intEquivNatSumNat]
 
 @[simp] theorem highBandCenteredIntEquiv_inr (z : ℤ) (n : ℕ) :
     highBandCenteredIntEquiv z (Sum.inr n) = z + 1 + (n : ℤ) := by
-  simp [highBandCenteredIntEquiv]
-  omega
+  simp [highBandCenteredIntEquiv, Equiv.intEquivNatSumNat, Int.negSucc_eq]
+  ring
 
 /-- Reindex a natural-number series supported on the ray n ≥ n₀ by shifting
 its index to start at zero. -/
