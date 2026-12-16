@@ -285,5 +285,34 @@ theorem highBand_arithmetic_actual_columns_tail_le_inv :
   exact htail.trans hrate'
 
 
+
+/-- Exact finite multi-band Poisson identity for one divisor column,
+using the canonical support interval of each active band. -/
+theorem highBand_column_finite_dyadic_poisson_identity
+    (N a J : ℕ) (H : ℝ) (hH : 3 / 2 ≤ H) (ha : 1 ≤ a) :
+    (∑ j ∈ Finset.range J,
+      (a : ℝ) *
+        (∑ n ∈ Finset.Ioc
+          (highBandPoissonLowerIndex (H * 2 ^ (j + 1)))
+          (highBandPoissonUpperIndex (H * 2 ^ (j + 1))),
+          highBandWeight (H * 2 ^ (j + 1)) (n : ℝ) *
+            Real.cos (2 * Real.pi * (n : ℝ) *
+              ((N : ℝ) / (a : ℝ))))) =
+    ∑ j ∈ Finset.range J,
+      ((a : ℝ) / (H * 2 ^ (j + 1))) *
+        (∑' b : ℤ,
+          highBandKernel
+            (((H * 2 ^ (j + 1)) / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) * (b : ℝ)))) := by
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hpow : 1 ≤ (2 : ℝ) ^ (j + 1) := by positivity
+  have hT : 3 / 2 ≤ H * (2 : ℝ) ^ (j + 1) := by
+    have hH0 : 0 ≤ H := by linarith
+    nlinarith
+  exact highBand_column_poisson_identity_on_support
+    N a (H * (2 : ℝ) ^ (j + 1)) hT ha
+
+
 end ThreeTen
 end DirichletDivisor
