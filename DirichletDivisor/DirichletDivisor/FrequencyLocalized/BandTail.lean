@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.BandWeight
 public import Mathlib.Analysis.PSeries
+public import Mathlib.Logic.Equiv.Nat
 
 @[expose] public section
 
@@ -144,6 +145,76 @@ theorem highBand_model_tail_le (c U T : ℝ) (hc : 0 < c) (hU : 0 ≤ U)
           rw [tsum_mul_left]
           rfl
 
+
+
+/-- Reindex the integers by their position relative to a fixed integer:
+the left ray is z - n and the right ray is z + 1 + n. -/
+def highBandCenteredIntEquiv (z : ℤ) : ℕ ⊕ ℕ ≃ ℤ where
+  toFun s := z - Equiv.intEquivNatSumNat.symm s
+  invFun b := Equiv.intEquivNatSumNat (z - b)
+  left_inv s := by simp
+  right_inv b := by simp
+
+@[simp] theorem highBandCenteredIntEquiv_inl (z : ℤ) (n : ℕ) :
+    highBandCenteredIntEquiv z (Sum.inl n) = z - (n : ℤ) := by
+  simp [highBandCenteredIntEquiv]
+
+@[simp] theorem highBandCenteredIntEquiv_inr (z : ℤ) (n : ℕ) :
+    highBandCenteredIntEquiv z (Sum.inr n) = z + 1 + (n : ℤ) := by
+  simp [highBandCenteredIntEquiv]
+  omega
+
+/-- Reindex a natural-number series supported on the ray n ≥ n₀ by shifting
+its index to start at zero. -/
+theorem tsum_nat_tail_shift (n₀ : ℕ) (f : ℕ → ℝ) :
+    (∑' n : ℕ, if n₀ ≤ n then f n else 0) =
+      ∑' n : ℕ, f (n₀ + n) := by
+  let g : ℕ → ℕ := fun n => n₀ + n
+  let F : ℕ → ℝ := fun n => if n₀ ≤ n then f n else 0
+  have hinj : Function.Injective g := by
+    intro m n h
+    dsimp [g] at h
+    omega
+  have hsupport : Function.support F ⊆ Set.range g := by
+    intro n hn
+    change F n ≠ 0 at hn
+    have hcut : n₀ ≤ n := by
+      by_contra h
+      simp [F, h] at hn
+    refine ⟨n - n₀, ?_⟩
+    dsimp [g]
+    omega
+  have hsum := Function.Injective.tsum_eq hinj hsupport
+  have hleft : ∀ n : ℕ, F (g n) = f (n₀ + n) := by
+    intro n
+    simp [F, g]
+  calc
+    (∑' n : ℕ, if n₀ ≤ n then f n else 0) = ∑' n : ℕ, F n := rfl
+    _ = ∑' n : ℕ, f (n₀ + n) := by
+      symm
+      calc
+        (∑' n : ℕ, f (n₀ + n)) = ∑' n : ℕ, F (g n) := by
+          congr 1
+          funext n
+          exact (hleft n).symm
+        _ = ∑' n : ℕ, F n := hsum
+
+/-- The shifted square-root exponential sequence is summable. -/
+theorem highBand_shifted_exp_summable (c V T : ℝ)
+    (hc : 0 < c) (hV : 0 ≤ V) (hT : 1 ≤ T) :
+    Summable (fun n : ℕ =>
+      Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) := by
+  have hpoint (n : ℕ) :
+      Real.exp (-(c * Real.sqrt (V + T * (n : ℝ)))) ≤
+        Real.exp (-(c * Real.sqrt (n : ℝ))) := by
+    have harg : (n : ℝ) ≤ V + T * (n : ℝ) := by
+      have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+      nlinarith
+    have hsqrt := Real.sqrt_le_sqrt harg
+    apply Real.exp_le_exp.mpr
+    nlinarith
+  exact Summable.of_nonneg_of_le
+    (fun n => by positivity) hpoint (highBand_sqrt_exp_summable c hc)
 
 /-- A shifted one-sided tail is controlled by the same model constant.
 The initial scaled distance may be any V ≥ U; this is the form needed after
