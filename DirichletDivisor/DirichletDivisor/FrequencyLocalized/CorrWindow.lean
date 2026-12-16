@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.Hyperbola
+public import Mathlib.NumberTheory.Divisors
 
 @[expose] public section
 
@@ -32,6 +33,40 @@ noncomputable def window (N L : ℝ) : Finset ℕ :=
 /-- Restricted divisor-pair count `d_{Y,X}(m) = #{(a, b) ∈ [1,Y] × [1,X] : ab = m}`. -/
 def dYX (Y X m : ℕ) : ℕ :=
   ((Icc 1 Y ×ˢ Icc 1 X).filter (fun p => p.1 * p.2 = m)).card
+
+
+/-- Every restricted divisor pair is a member of the full divisor
+antidiagonal. Thus the restricted fiber count is at most the ordinary
+divisor-pair count, which is exactly tau(m). -/
+theorem dYX_le_divisorsAntidiagonal_card (Y X m : ℕ) :
+    dYX Y X m ≤ (m.divisorsAntidiagonal).card := by
+  unfold dYX
+  apply Finset.card_le_card
+  intro p hp
+  have hp' := Finset.mem_filter.mp hp
+  have hpair := Finset.mem_product.mp hp'.1
+  have ha : p.1 ≠ 0 := by
+    have h := (Finset.mem_Icc.mp hpair.1).1
+    omega
+  have hb : p.2 ≠ 0 := by
+    have h := (Finset.mem_Icc.mp hpair.2).1
+    omega
+  have hm : m ≠ 0 := by
+    intro hm
+    have hzero : p.1 * p.2 = 0 := by rw [hp'.2, hm]
+    exact (Nat.mul_ne_zero ha hb) hzero
+  exact Nat.mem_divisorsAntidiagonal.mpr ⟨hp'.2, hm⟩
+
+/-- The divisor antidiagonal is in bijection with the ordinary divisor
+set via its first coordinate, so the restricted fiber is bounded by tau(m). -/
+theorem dYX_le_divisor_card (Y X m : ℕ) :
+    dYX Y X m ≤ (m.divisors).card := by
+  calc
+    dYX Y X m ≤ (m.divisorsAntidiagonal).card :=
+      dYX_le_divisorsAntidiagonal_card Y X m
+    _ = (m.divisors).card := by
+      rw [← Nat.map_div_right_divisors]
+      simp
 
 theorem mem_window {N L : ℝ} {m : ℕ} (hm : m ∈ window N L) : |N - (m : ℝ)| < L := by
   unfold window at hm
