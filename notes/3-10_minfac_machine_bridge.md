@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16).** The user confirmed a green full-repository build through `bf4822f2d2c68e64db050b4cd8ccde316e0965f6`. This includes the finite-alphabet single-call `Nat.minFac` TM2 contract, the actual restarted-call trace with `O(n^η)` elapsed-time, the exact call-count bound `calls ≤ Nat.log 2 n < Nat.size n`, and the quadratic delimiter-separated factor-buffer theorem. New source commit `fc96c140328f2ac0d23fc439a1834c43b224f6dc` sharpens that buffer estimate to `≤3 * Nat.size n` using the product of the emitted prime factors; this strengthening awaits local build validation.
+**Status (2026-12-16).** The user confirmed a green full-repository build through `23fa2413f7aa2c9e99cc4febaf726d4713dd1386`, including the linear factor-buffer bound `encodedFactorStorageCells_le_three_mul_size`. The current source adds `HighBandMinFacLift.lean` (main commit `ee2a7fe`): a disjoint-sum stack/label/state lift, halt-to-continuation redirect, finite TM2 bundling, and statement-level execution correspondence. That structural lift is new and awaits the user's local build.
 
 ## External machine statement
 
@@ -146,6 +146,22 @@ the full build through `bf4822f`, including the trace existence, product and
 prime-factor correctness, elapsed-time envelope, call count, and quadratic
 output-buffer bound. The only new source addition after that green checkpoint
 is the linear output-buffer strengthening in `fc96c14`.
+
+
+## Implemented table-lift layer (2026-12-16)
+
+`DirichletDivisor.FrequencyLocalized.HighBandMinFacLift` now contains:
+- `HighBandLiftStackIndex`, `highBandLiftAlphabet`, `HighBandLiftLabel`, and `HighBandLiftState`: the finite disjoint-sum stack, alphabet, label, and internal-state types;
+- `highBandLiftStmt`: a recursive translation of every original TM2 statement. Original `halt` becomes a `goto` to a wrapper continuation label;
+- `highBandLiftProgram`: original labels run the translated minFac statement, while right-summand labels run a fixed wrapper program;
+- `highBandLiftFinTM2`: a bundled finite TM2 machine with wrapper-owned input/output stacks;
+- `highBandLift_finiteAlphabets`: preservation of finite alphabets when wrapper stack alphabets are finite;
+- `highBandLiftStacks` and `highBandLiftCfg`: the embedding of original stack/configuration data;
+- `highBandLiftStmt_stepAux`: the proposed exact one-statement correspondence between the old subroutine transition and the lifted transition.
+
+This is an important structural reduction: one fixed table can host a reusable copy of the minFac control table, and every halt transfers to the continuation. It is not yet a complete wrapper. The next proof step is to validate/fix `highBandLiftStmt_stepAux`, then lift an entire `EvalsToInTime` run to the continuation with the original step count plus the single halt-redirection step. After that, implement wrapper statements for binary input transfer, factor preservation, quotient update, output append, terminal test, and restart. Finally prove the global loop invariant and total time bound.
+
+**Build status:** the user-confirmed green base is `23fa241`; all source commits adding `HighBandMinFacLift.lean` and its umbrella import are after that checkpoint. Do not treat these new declarations as build-validated until the user runs the project build.
 
 ## TM2 composition audit (2026-12-16)
 
