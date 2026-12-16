@@ -1720,5 +1720,27 @@ theorem highBandFactorizationProducts_card_le
       (div_nonneg (mul_nonneg (Nat.cast_nonneg Y) hU) hH.le))
 
 
+/-- The high-band factorization pair set is grouped by product with exact
+fiber size dYX, so after one factorization of each window integer all
+eligible (a,b) pairs are recovered by divisor enumeration. -/
+theorem highBandFactorizationPairSet_card_eq_sum_dYX
+    (N Y : ℕ) (U H : ℝ) :
+    (highBandFactorizationPairSet N Y U H).card =
+      ∑ m ∈ highBandFactorizationCalls N Y U H,
+        dYX Y
+          (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) m := by
+  unfold highBandFactorizationPairSet highBandFactorizationCalls
+  exact windowPairSet_card_eq_sum_dYX (N : ℝ) ((Y : ℝ) * U / H) Y
+    (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)
+
+/-- The high-band factorization call set has the standard exact 2L+1
+window cardinality bound. -/
+theorem highBandFactorizationCalls_card_le_radius
+    (N Y : ℕ) (U H : ℝ) (hU : 0 ≤ U) (hH : 0 < H) :
+    ((highBandFactorizationCalls N Y U H).card : ℝ) ≤
+      2 * ((Y : ℝ) * U / H) + 1 :=
+  highBandFactorizationCalls_card_le N Y U H hU hH
+
+
 end ThreeTen
 end DirichletDivisor
