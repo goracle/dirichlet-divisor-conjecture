@@ -345,6 +345,107 @@ theorem highBand_all_column_band_prefix_pairs_mem_band_interiors
       ha'.1 ha'.2 hU hH hHT hwindow (Finset.mem_range.mp hn)
 
 
+/-- Conversely, every pair in a band-specific interior is represented
+by one of the two finite floor-centered ray prefixes. The centered integer
+equivalence supplies the exhaustive left/right alternative; the strict
+spatial cutoff forces the corresponding index below its ceiling. -/
+theorem highBand_band_interior_pair_has_prefix_index
+    (N a b Y : ℕ) (U H T : ℝ)
+    (hT : 0 < T)
+    (hp : (a, b) ∈ highBandBandInteriorPairSet N Y U H T) :
+    (∃ n < ⌈U / T - highBandColumnFraction N a⌉₊,
+      b = (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)).toNat) ∨
+    (∃ n < ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+      b = (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)).toNat) := by
+  rcases Finset.mem_filter.mp hp with ⟨hcommon, hlocal⟩
+  change (a, b) ∈ windowPairSet (N : ℝ)
+    ((Y : ℝ) * U / H) Y
+    (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) at hcommon
+  unfold windowPairSet at hcommon
+  rcases Finset.mem_filter.mp hcommon with ⟨hbase, _⟩
+  rcases Finset.mem_product.mp hbase with ⟨haMem, _⟩
+  have ha : 1 ≤ a := (Finset.mem_Icc.mp haMem).1
+  have hTpos : 0 < T := hT
+  have hnotlocal :
+      ¬ (a : ℝ) * U / T ≤
+        |(N : ℝ) - (a : ℝ) * (b : ℝ)| := not_le_of_gt hlocal
+  let e := highBandCenteredIntEquiv (⌊(N : ℝ) / (a : ℝ)⌋)
+  cases hidx : e.symm (b : ℤ) with
+  | inl n =>
+      have hz :
+          highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) = (b : ℤ) := by
+        have hh := e.apply_symm_apply (b : ℤ)
+        simpa [e, hidx] using hh
+      have hzR :
+          ((highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ) =
+            (b : ℝ) := by
+        exact_mod_cast hz
+      have hnotcut :
+          ¬ U ≤ T * (highBandColumnFraction N a + (n : ℝ)) := by
+        intro hc
+        have hc' :=
+          (highBand_column_floor_left_cutoff_iff
+            N a n U T ha hTpos).mp hc
+        apply hnotlocal
+        simpa [hzR] using hc'
+      have hn :
+          n < ⌈U / T - highBandColumnFraction N a⌉₊ := by
+        by_contra hn
+        have hn' : ⌈U / T - highBandColumnFraction N a⌉₊ ≤ n := by omega
+        exact hnotcut
+          ((highBand_lattice_ray_cutoff_iff U T
+            (highBandColumnFraction N a) hTpos n).mpr hn')
+      have hb :
+          (highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)).toNat = b := by
+        calc
+          (highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)).toNat =
+              Int.toNat (b : ℤ) := congrArg Int.toNat hz
+          _ = b := by simp
+      exact Or.inl ⟨n, hn, hb.symm⟩
+  | inr n =>
+      have hz :
+          highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) = (b : ℤ) := by
+        have hh := e.apply_symm_apply (b : ℤ)
+        simpa [e, hidx] using hh
+      have hzR :
+          ((highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ) =
+            (b : ℝ) := by
+        exact_mod_cast hz
+      have hnotcut :
+          ¬ U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) := by
+        intro hc
+        have hc' :=
+          (highBand_column_floor_right_cutoff_iff
+            N a n U T ha hTpos).mp hc
+        apply hnotlocal
+        simpa [hzR] using hc'
+      have hn :
+          n < ⌈U / T - (1 - highBandColumnFraction N a)⌉₊ := by
+        by_contra hn
+        have hn' :
+            ⌈U / T - (1 - highBandColumnFraction N a)⌉₊ ≤ n := by omega
+        exact hnotcut
+          ((highBand_lattice_ray_cutoff_iff U T
+            (1 - highBandColumnFraction N a) hTpos n).mpr hn')
+      have hb :
+          (highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)).toNat = b := by
+        calc
+          (highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)).toNat =
+              Int.toNat (b : ℤ) := congrArg Int.toNat hz
+          _ = b := by simp
+      exact Or.inr ⟨n, hn, hb.symm⟩
+
+
 /-- The middle-transition part of the harmonic weight at scale H. -/
 noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
   highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
