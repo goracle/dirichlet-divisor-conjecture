@@ -3129,33 +3129,35 @@ theorem highBand_repeated_minFac_count_le_divisor_card_real
     omega
   exact_mod_cast hnat
 
-/-- The arithmetic number of repeated Nat.minFac calls is itself subpower.
-This closes the iteration-count part of turning a minimum-prime-factor
-routine into complete factorization; it does not assert a Turing-machine
-composition theorem. -/
+/-- The arithmetic number of repeated Nat.minFac calls, with one
+additional unit for loop setup/termination, is itself subpower. This closes
+the iteration-count part of turning a minimum-prime-factor routine into
+complete factorization; it does not assert a Turing-machine composition
+theorem. -/
 theorem highBand_repeated_minFac_count_rpow_envelope
     (ε : ℝ) (hε : 0 < ε) :
     ∃ C_tau : ℝ, 0 ≤ C_tau ∧
       ∀ n : ℕ, n ≠ 0 →
-        (highBandRepeatedMinFacCount n : ℝ) ≤
+        ((highBandRepeatedMinFacCount n + 1 : ℕ) : ℝ) ≤
           C_tau * (n : ℝ) ^ ε := by
   obtain ⟨C_tau, hCtau, hTau⟩ :=
     highBand_divisor_card_rpow_envelope ε hε
   refine ⟨C_tau, hCtau, ?_⟩
   intro n hn
-  calc
-    (highBandRepeatedMinFacCount n : ℝ)
-        ≤ ((n.divisors).card : ℝ) :=
-          highBand_repeated_minFac_count_le_divisor_card_real n hn
-    _ ≤ C_tau * (n : ℝ) ^ ε := hTau n hn
+  have hcount :
+      ((highBandRepeatedMinFacCount n + 1 : ℕ) : ℝ) ≤
+        ((n.divisors).card : ℝ) := by
+    exact_mod_cast
+      (highBand_repeated_minFac_count_succ_le_divisor_card n hn)
+  exact hcount.trans (hTau n hn)
 
-/-- Upper-bound model for the repeated minimum-factor loop: at most
-highBandRepeatedMinFacCount n calls, each charged at the original-input
-envelope C_F * n^ε. If every remaining cofactor is at most n, a per-call
-bound C_F * r^ε is covered by this common envelope. -/
+/-- Upper-bound model for the repeated minimum-factor loop: charge one
+unit per extraction plus one unit for setup/termination, each at the
+original-input envelope C_F * n^ε. If every remaining cofactor is at most n,
+a per-call bound C_F * r^ε is covered by this common envelope. -/
 noncomputable def highBandRepeatedMinFacCostUpperBound
     (n : ℕ) (C_F ε : ℝ) : ℝ :=
-  (highBandRepeatedMinFacCount n : ℝ) * (C_F * (n : ℝ) ^ ε)
+  ((highBandRepeatedMinFacCount n + 1 : ℕ) : ℝ) * (C_F * (n : ℝ) ^ ε)
 
 /-- Every recursive cofactor is no larger than the original input. Thus a
 pointwise per-call envelope C_F * r^ε gives the common envelope C_F * n^ε
