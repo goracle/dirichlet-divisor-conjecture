@@ -69,34 +69,64 @@ paper's sum up to the items below.
   $$
   For $K\ge3$, both satisfy $2K_i^2\le K^2$. Source commit de4decf adds cubicHalfLengths_add, cubicHalfLengths_pos, cubicHalfLengths_sq_le, the generalized cubic_Q3_subblock_le_of_sq, and cubic_Q3_half_subblocks_le. The latter turns any parent estimate $hNK^3/B^4\le2K$ into the required $hNK_i^3/B^4\le K_i$ for both the ceil and floor halves. This handles the odd-$K$ endpoint that the older lemma with $K'\le K/2$ did not cover. **The user has since confirmed that de4decf is included in a green full-repository build.**
 
-  The still-missing part is the exact phase/moment recombination. For $k=j<K_1$, the phase coefficients in the unnormalized variable $j$ are
-  $$
-  a_1=q_1/K,\quad b_1=q_2/K^2,\quad c=q_3/K^3,
-  $$
-  and $(j/K)^m=(K_1/K)^m(j/K_1)^m$. For $k=K_1+j$, $0\le j<K_2$, set
-  $$
-  d=q_1K_1/K+q_2K_1^2/K^2+q_3K_1^3/K^3,
-  $$
-  $$
-  a_2=q_1/K+2q_2K_1/K^2+3q_3K_1^2/K^3,\quad
-  b_2=q_2/K^2+3q_3K_1/K^3,\quad c_2=q_3/K^3.
-  $$
-  Then the shifted phase is exactly $d+a_2j+b_2j^2+c_2j^3$, and
-  $$
-  ((K_1+j)/K)^m
-   =\sum_{i=0}^{m}\binom mi(K_1/K)^{m-i}(K_2/K)^i(j/K_2)^i.
-  $$
-  Thus the target exact identity is
-  $$
-  \mu_m(K;q_1,q_2,q_3)
-   =(K_1/K)^m\mu_m(K_1;a_1,b_1,c)
-    +e(d)\sum_{i=0}^{m}\binom mi(K_1/K)^{m-i}(K_2/K)^i
-       \mu_i(K_2;a_2,b_2,c).
-  $$
-  The coefficient mass of the first term is $(K_1/K)^m\le1$; the second mass is
-  $\sum_i\binom mi(K_1/K)^{m-i}(K_2/K)^i=1$. Therefore two subblock moment families each accurate to $\epsilon$ give total error at most $2\epsilon$ (request $\epsilon/2$ from each to retain the original $\epsilon$ budget). For Taylor degree $D$, cache the $D+1$ moments on each half once; the recombinations then use those same vectors for every $m\le D$. This is $O(D)$ oracle moment outputs per parent block and $O(D^2)$ direct scalar combinations, still polylogarithmic for $D=O(\log N)$.
+  The still-missing part is the exact phase/moment recombination. The moment interface is normalized:
+  \[
+  \mathcal M_m(K;a,b,c)=
+    \sum_{0\le k<K}(k/K)^m e(a(k/K)+b(k/K)^2+c(k/K)^3).
+  \]
+  Put \(\alpha=K_1/K\) and \(\beta=K_2/K\), so \(\alpha+\beta=1\).
+  For the left half, the normalized phase keys are
+  \[
+  (a_1,b_1,c_1)=(\alpha q_1,\alpha^2q_2,\alpha^3q_3).
+  \]
+  For the right half, define
+  \[
+  d=\alpha q_1+\alpha^2q_2+\alpha^3q_3,
+  \]
+  \[
+  a_2=\beta(q_1+2\alpha q_2+3\alpha^2q_3),\quad
+  b_2=\beta^2(q_2+3\alpha q_3),\quad
+  c_2=\beta^3q_3.
+  \]
+  These are the coefficients in the **normalized** variable \(u=j/K_i\). In particular, the
+  factors \(\beta,\beta^2,\beta^3\) on the right half are essential; the earlier
+  unnormalized-increment display omitted them and did not match the \(k/K\)-normalized
+  cubicPrefixMoment convention.
 
-  The Lean bridge still needs a real-coefficient moment interface, because the recentered $a_2,b_2,c$ need not be integer-key triples. The paper's $c\ge0$ restriction also still needs the exact conjugation adapter for the repository's $q_3\le0$ sign convention. Once those are in place, the above finite identity and coefficient-mass estimate turn the existing arithmetic result into the actual Hiary-compatible evaluator contract. Source commit de4decf only proves subblock coefficient admissibility; it does not yet prove this identity or the evaluator adapter.
+  The affine phase identity is exactly
+  \[
+  q_1(\alpha+\beta u)+q_2(\alpha+\beta u)^2
+    +q_3(\alpha+\beta u)^3
+  = d+a_2u+b_2u^2+c_2u^3.
+  \]
+  Also
+  \[
+  ((K_1+j)/K)^m
+   =\sum_{i=0}^{m}\binom mi\alpha^{m-i}\beta^i(j/K_2)^i.
+  \]
+  Thus the exact normalized-moment identity to formalize is
+  \[
+  \begin{aligned}
+  \mathcal M_m(K;q_1,q_2,q_3)
+   ={}&\alpha^m\mathcal M_m(K_1;a_1,b_1,c_1)\\
+    &+e(d)\sum_{i=0}^{m}\binom mi\alpha^{m-i}\beta^i
+       \mathcal M_i(K_2;a_2,b_2,c_2).
+  \end{aligned}
+  \]
+  The coefficient mass of the first term is \(\alpha^m\le1\); the second mass is
+  \(\sum_i\binom mi\alpha^{m-i}\beta^i=(\alpha+\beta)^m=1\).
+  Therefore two subblock moment families each accurate to \(\epsilon/2\) give parent
+  moment accuracy \(\epsilon\). For Taylor degree \(D\), cache the \(D+1\) moments
+  on each half once; all parent moments are then recombined from those two vectors using
+  \(O(D^2)\) scalar operations.
+
+  The normalized cubic keys satisfy \(c_1=\alpha^3q_3\) and
+  \(c_2=\beta^3q_3\). Thus the half-length estimate
+  \(2K_i^2\le K^2\), together with \(|q_3|\le2K\), implies
+  \(|c_i|\le K_i\), exactly the \(\mu=1\) cubic range. The real-coefficient
+  moment interface and the conjugation adapter for the repository's \(q_3\le0\)
+  convention are still needed. Source commit de4decf only proves the subblock coefficient
+  admissibility; it does not yet prove this identity or the evaluator adapter.
 * **R2: summation range inconsistency in the source.** The stated definitions use `k = 0..K`,
   but the displayed lattice in the same section uses `0 ≤ k < K`. Immaterial after step 3.2
   once the intended convention is fixed, but it must be fixed from the paper's proof *(check)*.
