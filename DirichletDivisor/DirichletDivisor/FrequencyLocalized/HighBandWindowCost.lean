@@ -3025,6 +3025,42 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_package_rpo
     (hwindow N Y H hN hY hH) hε hC hPackage
 
 
+/-- With the elementary divisor-function envelope in place, the only
+remaining subpower hypothesis in the once-per-product high-band work
+ledger is the per-integer factorization cost. The divisor enumeration
+cost is no longer an independent assumption. -/
+theorem highBand_factorization_work_eventually_balanced_log_count_of_factor_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∃ C_tau : ℝ, 0 ≤ C_tau ∧
+        ∀ N Y : ℕ, ∀ H C_F : ℝ, ∀ factorCost : ℕ → ℝ,
+          N₀ ≤ (N : ℝ) →
+          Y ^ 30 ≤ N ^ 11 →
+          (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+          0 ≤ C_F →
+          (∀ m : ℕ, 0 < m →
+            factorCost m ≤ C_F * (m : ℝ) ^ ε) →
+          highBandFactorizationWork N Y (highBandFiniteBandCount N)
+              (9 * (Real.log (N : ℝ)) ^ 2) H factorCost ≤
+            (N : ℝ) ^ (3 / 10 : ℝ) *
+              (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+              (C_F * (2 * (N : ℝ)) ^ ε +
+                (3 / Real.log 2 * Real.log (N : ℝ)) *
+                  (C_tau * (2 * (N : ℝ)) ^ ε)) := by
+  obtain ⟨C_tau, hCtau, hTau⟩ :=
+    highBand_divisor_card_rpow_envelope ε hε
+  obtain ⟨N₀, hN₀, hwindow⟩ :=
+    highBand_common_window_radius_lt_self
+  refine ⟨N₀, hN₀, C_tau, hCtau, ?_⟩
+  intro N Y H C_F factorCost hN hY hH hCF hFactorCost
+  have hN2 : 2 ≤ N := by
+    exact_mod_cast (show (2 : ℝ) ≤ (N : ℝ) from le_trans hN₀ hN)
+  exact highBand_factorization_work_le_balanced_log_count_of_rpow_envelopes
+    N Y H ε C_F C_tau factorCost hN2 hY hH
+    (hwindow N Y H hN hY hH) hε.le hCF hCtau hFactorCost hTau
+
+
+
 
 end ThreeTen
 end DirichletDivisor
