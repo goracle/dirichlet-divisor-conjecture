@@ -3115,21 +3115,6 @@ theorem highBandRepeatedMinFacOutput_sorted (n : ℕ) :
     List.SortedLE (highBandRepeatedMinFacOutput n) := by
   exact Nat.primeFactorsList_sorted n
 
-/-- The exact factorization-output length inherits the divisor-function
-subpower bound, including one unit for loop setup/termination. -/
-theorem highBandRepeatedMinFacOutput_length_rpow_envelope
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ C_tau : ℝ, 0 ≤ C_tau ∧
-      ∀ n : ℕ, n ≠ 0 →
-        (((highBandRepeatedMinFacOutput n).length + 1 : ℕ) : ℝ) ≤
-          C_tau * (n : ℝ) ^ ε := by
-  obtain ⟨C_tau, hCtau, hCount⟩ :=
-    highBand_repeated_minFac_count_rpow_envelope ε hε
-  refine ⟨C_tau, hCtau, ?_⟩
-  intro n hn
-  simpa only [highBandRepeatedMinFacOutput_length] using hCount n hn
-
-
 /-- The product of the repeated minimum-factor output is exactly its input. -/
 theorem highBandRepeatedMinFacOutput_prod
     (n : ℕ) (hn : n ≠ 0) :
@@ -3149,17 +3134,7 @@ theorem highBandRepeatedMinFacOutput_length
     _ = n.factorization.sum (fun _ k => k) :=
       ArithmeticFunction.cardFactors_eq_sum_factorization
     _ = ∑ p ∈ n.primeFactors, n.factorization p := by
-      simp [Finsupp.sum, Finsupp.support_factorization]
-
-/-- The number of prime factors emitted, plus the one loop-termination
-unit, is bounded by the number of divisors. -/
-theorem highBandRepeatedMinFacOutput_length_add_one_le_divisor_card
-    (n : ℕ) (hn : n ≠ 0) :
-    (highBandRepeatedMinFacOutput n).length + 1 ≤
-      (n.divisors).card := by
-  rw [highBandRepeatedMinFacOutput_length]
-  exact highBand_repeated_minFac_count_succ_le_divisor_card n hn
-
+      simp [Finsupp.sum, Nat.support_factorization]
 
 private theorem highBand_one_add_sum_le_prod_add_one
     {α : Type*} [DecidableEq α] (s : Finset α) (f : α → ℕ) :
@@ -3220,6 +3195,31 @@ theorem highBand_repeated_minFac_count_rpow_envelope
     exact_mod_cast
       (highBand_repeated_minFac_count_succ_le_divisor_card n hn)
   exact hcount.trans (hTau n hn)
+
+/-- The exact factorization-output length inherits the divisor-function
+subpower bound, including one unit for loop setup/termination. -/
+theorem highBandRepeatedMinFacOutput_length_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_tau : ℝ, 0 ≤ C_tau ∧
+      ∀ n : ℕ, n ≠ 0 →
+        (((highBandRepeatedMinFacOutput n).length + 1 : ℕ) : ℝ) ≤
+          C_tau * (n : ℝ) ^ ε := by
+  obtain ⟨C_tau, hCtau, hCount⟩ :=
+    highBand_repeated_minFac_count_rpow_envelope ε hε
+  refine ⟨C_tau, hCtau, ?_⟩
+  intro n hn
+  simpa only [highBandRepeatedMinFacOutput_length] using hCount n hn
+
+
+/-- The number of prime factors emitted, plus the one loop-termination
+unit, is bounded by the number of divisors. -/
+theorem highBandRepeatedMinFacOutput_length_add_one_le_divisor_card
+    (n : ℕ) (hn : n ≠ 0) :
+    (highBandRepeatedMinFacOutput n).length + 1 ≤
+      (n.divisors).card := by
+  rw [highBandRepeatedMinFacOutput_length]
+  exact highBand_repeated_minFac_count_succ_le_divisor_card n hn
+
 
 /-- Upper-bound model for the repeated minimum-factor loop: charge one
 unit per extraction plus one unit for setup/termination, each at the
