@@ -1803,5 +1803,98 @@ theorem highBand_central_product_mem_windowProductSet
   exact hab
 
 
+
+/-- Arithmetic-coordinate form of the two-sided spatial tail for the
+actual column x=N/a. The two rays are indexed by their exact integer
+translates, and both the cutoff and kernel arguments are expressed using
+the same displacement N-a*b as the interior factorization window. -/
+theorem highBand_column_arithmetic_lattice_tail_le
+    (N a : ℕ) (U T : ℝ) (ha : 1 ≤ a)
+    (hU : 0 ≤ U) (hT : 1 ≤ T) :
+    (∑' n : ℕ,
+      if (a : ℝ) * U / T ≤
+          |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+        |highBandKernel
+          ((T / (a : ℝ)) *
+            ((N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))|
+      else 0) +
+    (∑' n : ℕ,
+      if (a : ℝ) * U / T ≤
+          |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+        |highBandKernel
+          ((T / (a : ℝ)) *
+            ((N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))|
+      else 0) ≤
+      2 * ((3 / 5) * 2 ^ 20) *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  have htail := highBand_kernel_floor_lattice_tail_le
+    U T ((N : ℝ) / (a : ℝ)) hU hT
+  have hleft :
+      (∑' n : ℕ,
+        if U ≤ T * (highBandColumnFraction N a + (n : ℝ)) then
+          |highBandKernel (T * (highBandColumnFraction N a + (n : ℝ)))|
+        else 0) =
+      (∑' n : ℕ,
+        if (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+          |highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))|
+        else 0) := by
+    apply tsum_congr
+    intro n
+    rw [highBand_column_floor_left_cutoff_iff N a n U T ha hTpos,
+      highBand_column_floor_left_kernel_eq N a n T ha]
+  have hright :
+      (∑' n : ℕ,
+        if U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) then
+          |highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ)))|
+        else 0) =
+      (∑' n : ℕ,
+        if (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+          |highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))|
+        else 0) := by
+    apply tsum_congr
+    intro n
+    rw [highBand_column_floor_right_cutoff_iff N a n U T ha hTpos,
+      highBand_column_floor_right_kernel_eq N a n T ha]
+  have htail' :
+      (∑' n : ℕ,
+        if U ≤ T * (highBandColumnFraction N a + (n : ℝ)) then
+          |highBandKernel (T * (highBandColumnFraction N a + (n : ℝ)))|
+        else 0) +
+      (∑' n : ℕ,
+        if U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) then
+          |highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ)))|
+        else 0) ≤
+      2 * ((3 / 5) * 2 ^ 20) *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+    simpa [highBandColumnFraction] using htail
+  rw [hleft, hright] at htail'
+  exact htail'
+
+
 end ThreeTen
 end DirichletDivisor
