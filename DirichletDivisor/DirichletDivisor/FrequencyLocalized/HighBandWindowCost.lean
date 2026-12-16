@@ -29,10 +29,12 @@ theorem highBand_common_window_radius_le
     (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H) :
     (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H ≤
       9 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 := by
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have hNge1 : (1 : ℝ) ≤ (N : ℝ) := by
+    exact_mod_cast (show 1 ≤ N by omega)
+  have hNpos : (0 : ℝ) < (N : ℝ) := lt_of_lt_of_le zero_lt_one hNge1
   have hHpos : 0 < H := lt_of_lt_of_le (Real.rpow_pos_of_pos hNpos _) hH
   have hYbound := cubic_nat_le_rpow_of_pow30 N Y hY
-  have hlog : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast hN)
+  have hlog : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hNge1
   have hlogsq : 0 ≤ (Real.log (N : ℝ)) ^ 2 := sq_nonneg _
   have hpower :
       (N : ℝ) ^ (3 / 10 : ℝ) * (N : ℝ) ^ (1 / 15 : ℝ) =
@@ -60,9 +62,11 @@ theorem highBand_factorization_calls_le_balanced
     ((highBandFactorizationCalls N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) ≤
       (N : ℝ) ^ (3 / 10 : ℝ) *
         (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have hNge1 : (1 : ℝ) ≤ (N : ℝ) := by
+    exact_mod_cast (show 1 ≤ N by omega)
+  have hNpos : (0 : ℝ) < (N : ℝ) := lt_of_lt_of_le zero_lt_one hNge1
   have hHpos : 0 < H := lt_of_lt_of_le (Real.rpow_pos_of_pos hNpos _) hH
-  have hlog : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast hN)
+  have hlog : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hNge1
   have hU : 0 ≤ 9 * (Real.log (N : ℝ)) ^ 2 := by positivity
   have hrad := highBand_common_window_radius_le N Y H hN hY hH
   have hcount := highBandFactorizationCalls_card_le N Y
@@ -72,7 +76,7 @@ theorem highBand_factorization_calls_le_balanced
         18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 + 1 := by
     nlinarith [hcount, hrad]
   have hNpow : 1 ≤ (N : ℝ) ^ (3 / 10 : ℝ) :=
-    Real.one_le_rpow (by exact_mod_cast (by omega : 1 ≤ N)) (by norm_num)
+    Real.one_le_rpow hNge1 (by norm_num)
   calc
     ((highBandFactorizationCalls N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) ≤
         18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 + 1 := hrough
@@ -83,7 +87,7 @@ theorem highBand_factorization_calls_le_balanced
         18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 + 1
             ≤ 18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 +
                 (N : ℝ) ^ (3 / 10 : ℝ) :=
-              add_le_add_left hNpow _
+              nlinarith [hNpow]
         _ = (N : ℝ) ^ (3 / 10 : ℝ) *
               (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by ring
 
@@ -139,7 +143,7 @@ theorem highBand_integer_weights_eq_inv_sq_of_ge_twoH
     unfold highBandMiddleWeight
     have htheta : highThetaCut ((h : ℝ) / (2 * H)) = 0 := by
       apply highThetaCut_eq_zero
-      exact (le_div_iff₀ (by positivity : 0 < 2 * H)).2 h2H
+      exact (le_div_iff₀ (by positivity : 0 < 2 * H)).2 (by simpa using h2H)
     rw [htheta, zero_mul]
   have hpart := highBand_integer_weight_partition h H hH J hJ
   rw [hcut] at hpart
@@ -306,7 +310,8 @@ theorem highBand_column_finite_dyadic_poisson_identity
               ((N : ℝ) - (a : ℝ) * (b : ℝ)))) := by
   apply Finset.sum_congr rfl
   intro j hj
-  have hpow : 1 ≤ (2 : ℝ) ^ (j + 1) := by positivity
+  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+    one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
   have hT : 3 / 2 ≤ H * (2 : ℝ) ^ (j + 1) := by
     have hH0 : 0 ≤ H := by linarith
     nlinarith
@@ -343,7 +348,8 @@ theorem highBand_column_band_poisson_eq
     (hH : 3 / 2 ≤ H) (ha : 1 ≤ a) :
     highBandColumnBandHarmonicSum N a H j =
       highBandColumnBandLatticeSum N a H j := by
-  have hpow : 1 ≤ (2 : ℝ) ^ (j + 1) := by positivity
+  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+    one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
   have hH0 : 0 ≤ H := by linarith
   have hT : 3 / 2 ≤ H * (2 : ℝ) ^ (j + 1) := by
     calc
