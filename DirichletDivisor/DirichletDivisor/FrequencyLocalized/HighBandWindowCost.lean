@@ -2218,6 +2218,133 @@ theorem highBand_factorization_work_le_sum_divisor_counts
     (mul_le_mul_of_nonneg_left hpair hJ) _
 
 
+/-- Charge each product once for its factorization, full divisor
+enumeration, and all subsequent band-membership tests. This is the
+output-sensitive per-product cost that a deterministic factorization
+routine must actually provide. -/
+theorem highBand_factorization_work_le_sum_package_cost
+    (N Y J : ℕ) (U H : ℝ) (factorCost : ℕ → ℝ) :
+    highBandFactorizationWork N Y J U H factorCost ≤
+      ∑ m ∈ highBandFactorizationCalls N Y U H,
+        (factorCost m +
+          ((J : ℝ) + 1) * ((m.divisors).card : ℝ)) := by
+  have hpair :=
+    highBand_factorization_pair_card_le_sum_divisor_counts_real N Y U H
+  have hJ : 0 ≤ (J : ℝ) + 1 := by positivity
+  unfold highBandFactorizationWork
+  calc
+    (∑ m ∈ highBandFactorizationCalls N Y U H, factorCost m) +
+        ((J : ℝ) + 1) *
+          ((highBandFactorizationPairSet N Y U H).card : ℝ)
+        ≤ (∑ m ∈ highBandFactorizationCalls N Y U H, factorCost m) +
+            ((J : ℝ) + 1) *
+              (∑ m ∈ highBandFactorizationCalls N Y U H,
+                ((m.divisors).card : ℝ)) :=
+          add_le_add_left (mul_le_mul_of_nonneg_left hpair hJ) _
+    _ = ∑ m ∈ highBandFactorizationCalls N Y U H,
+          (factorCost m +
+            ((J : ℝ) + 1) * ((m.divisors).card : ℝ)) := by
+          rw [Finset.sum_add_distrib, Finset.mul_sum]
+
+/-- If one product's complete factorization-and-enumeration package costs
+at most G, the total high-band product-window work is at most G times the
+number of distinct products. This absorbs the divisor-count output size
+into the cost of the output-sensitive package instead of treating it as a
+separate analytic hypothesis. -/
+theorem highBand_factorization_work_le_package_bound
+    (N Y J : ℕ) (U H G : ℝ) (factorCost : ℕ → ℝ)
+    (hG : ∀ m ∈ highBandFactorizationCalls N Y U H,
+      factorCost m +
+        ((J : ℝ) + 1) * ((m.divisors).card : ℝ) ≤ G) :
+    highBandFactorizationWork N Y J U H factorCost ≤
+      ((highBandFactorizationCalls N Y U H).card : ℝ) * G := by
+  calc
+    highBandFactorizationWork N Y J U H factorCost
+        ≤ ∑ m ∈ highBandFactorizationCalls N Y U H,
+            (factorCost m +
+              ((J : ℝ) + 1) * ((m.divisors).card : ℝ)) :=
+          highBand_factorization_work_le_sum_package_cost
+            N Y J U H factorCost
+    _ ≤ ∑ _m ∈ highBandFactorizationCalls N Y U H, G := by
+          apply Finset.sum_le_sum
+          intro m hm
+          exact hG m hm
+    _ = ((highBandFactorizationCalls N Y U H).card : ℝ) * G := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+
+/-- Balanced-scale work bound for an output-sensitive product routine.
+All factorization, divisor output, and band filtering for one product are
+charged to one package cost G. The only per-input analytic/algorithmic
+hypothesis is a uniform bound on that complete package. -/
+theorem highBand_factorization_work_le_balanced_package_bound
+    (N Y J : ℕ) (H G : ℝ) (factorCost : ℕ → ℝ)
+    (hN : 2 ≤ N) (hY : Y ^ 30 ≤ N ^ 11)
+    (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H)
+    (hGnonneg : 0 ≤ G)
+    (hG : ∀ m ∈ highBandFactorizationCalls
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+      factorCost m +
+        ((J : ℝ) + 1) * ((m.divisors).card : ℝ) ≤ G) :
+    highBandFactorizationWork N Y J (9 * (Real.log (N : ℝ)) ^ 2)
+        H factorCost ≤
+      (N : ℝ) ^ (3 / 10 : ℝ) *
+        (18 * (Real.log (N : ℝ)) ^ 2 + 1) * G := by
+  calc
+    highBandFactorizationWork N Y J (9 * (Real.log (N : ℝ)) ^ 2)
+        H factorCost
+        ≤ ((highBandFactorizationCalls
+              N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) * G :=
+          highBand_factorization_work_le_package_bound
+            N Y J (9 * (Real.log (N : ℝ)) ^ 2) H G factorCost hG
+    _ ≤ (N : ℝ) ^ (3 / 10 : ℝ) *
+          (18 * (Real.log (N : ℝ)) ^ 2 + 1) * G := by
+          exact mul_le_mul_of_nonneg_right
+            (highBand_factorization_calls_le_balanced N Y H hN hY hH)
+            hGnonneg
+
+/-- Pointwise m^epsilon control of the complete per-product package gives
+the required balanced N^(3/10+epsilon) high-band work. This is the
+output-sensitive formulation: it does not require a separate tau(m)
+bound, because enumerating tau(m) divisors is included in package cost. -/
+theorem highBand_factorization_work_le_balanced_log_count_of_package_rpow_envelope
+    (N Y : ℕ) (H ε C : ℝ) (factorCost : ℕ → ℝ)
+    (hN : 2 ≤ N) (hY : Y ^ 30 ≤ N ^ 11)
+    (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H)
+    (hwindow :
+      (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H < (N : ℝ))
+    (hε : 0 ≤ ε) (hC : 0 ≤ C)
+    (hPackage : ∀ m : ℕ, 0 < m →
+      factorCost m +
+        ((highBandFiniteBandCount N : ℝ) + 1) *
+          ((m.divisors).card : ℝ) ≤ C * (m : ℝ) ^ ε) :
+    highBandFactorizationWork N Y (highBandFiniteBandCount N)
+        (9 * (Real.log (N : ℝ)) ^ 2) H factorCost ≤
+      (N : ℝ) ^ (3 / 10 : ℝ) *
+        (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+          (C * (2 * (N : ℝ)) ^ ε) := by
+  let G : ℝ := C * (2 * (N : ℝ)) ^ ε
+  have hGnonneg : 0 ≤ G := by
+    dsimp [G]
+    positivity
+  have hG :
+      ∀ m ∈ highBandFactorizationCalls
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+        factorCost m +
+          ((highBandFiniteBandCount N : ℝ) + 1) *
+            ((m.divisors).card : ℝ) ≤ G := by
+    simpa [G] using
+      (highBand_factorization_call_rpow_envelope
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H ε C
+        (fun m => factorCost m +
+          ((highBandFiniteBandCount N : ℝ) + 1) *
+            ((m.divisors).card : ℝ))
+        hε hC hwindow hPackage)
+  have hwork :=
+    highBand_factorization_work_le_balanced_package_bound
+      N Y (highBandFiniteBandCount N) H G factorCost
+      hN hY hH hGnonneg hG
+  simpa [G] using hwork
+
 /-- At the balanced parameters, once-per-product factorization requests
 and divisor-pair enumeration are separate multiplicative charges. The
 factorization-call count contributes N^(3/10) polylog(N); the remaining
