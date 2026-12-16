@@ -397,7 +397,7 @@ theorem highBand_kernel_lattice_ray_tail_le (U T alpha : ℝ)
         C * Real.exp (-(c * Real.sqrt (V + T * (n : ℝ)))) := by
     have hV0 : 0 ≤ V := le_trans hU hV
     have harg : 0 ≤ V + T * (n : ℝ) :=
-      le_trans hV0 (le_add_of_nonneg_right (mul_nonneg hTpos.le (Nat.cast_nonneg n)))
+      add_nonneg hV0 (mul_nonneg hTpos.le (Nat.cast_nonneg n))
     have hk := highBandKernel_abs_le_exp (V + T * (n : ℝ))
     rw [abs_of_nonneg harg] at hk
     simpa [c, C] using hk
