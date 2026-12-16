@@ -2344,7 +2344,7 @@ theorem highBand_divisor_card_le_rpow_of_cutoff
     rw [le_div_iff₀ (sub_pos.mpr htwoPow)]
     nlinarith
   have hSsubset : S ⊆ n.primeFactors := by
-    exact Finset.filter_subset _ _
+    exact Finset.filter_subset n.primeFactors
   have hSsubRange : S ⊆ Finset.range P := by
     intro p hp
     exact Finset.mem_range.mpr (Finset.mem_filter.mp hp).2
