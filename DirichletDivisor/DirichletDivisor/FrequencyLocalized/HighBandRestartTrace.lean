@@ -261,5 +261,30 @@ theorem highBand_restart_trace_elapsed_rpow_envelope
       mul_le_mul_of_nonneg_left hcalls (by positivity)
     _ = (C_F * C_tau) * (n : ℝ) ^ ε * (n : ℝ) ^ δ := by ring
 
+/-- A single-exponent form of the restarted-call bound: for every
+eta > 0, the sum of the actual TM2 steps in the restart protocol is
+O(n^eta). -/
+theorem highBand_restart_trace_elapsed_rpow
+    (M : HighBandMinFacMachine)
+    (hM : HighBandMinFacSubexponential M)
+    (η : ℝ) (hη : 0 < η) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ {n : ℕ} (t : HighBandMinFacRestartTrace M n), 0 < n →
+        (t.elapsed : ℝ) ≤ C * (n : ℝ) ^ η := by
+  obtain ⟨C, hC, hbound⟩ :=
+    highBand_restart_trace_elapsed_rpow_envelope M hM (η / 2) (η / 2)
+      (by positivity) (by positivity)
+  refine ⟨C, hC, ?_⟩
+  intro n t hn
+  have hpow :
+      (n : ℝ) ^ (η / 2) * (n : ℝ) ^ (η / 2) = (n : ℝ) ^ η := by
+    rw [← Real.rpow_add (by positivity : 0 < (n : ℝ))]
+    congr 1
+    ring
+  calc
+    (t.elapsed : ℝ) ≤ C * (n : ℝ) ^ (η / 2) * (n : ℝ) ^ (η / 2) :=
+      hbound t hn
+    _ = C * (n : ℝ) ^ η := by rw [hpow]
+
 end ThreeTen
 end DirichletDivisor
