@@ -343,11 +343,16 @@ theorem highBand_column_band_poisson_eq
     (hH : 3 / 2 ≤ H) (ha : 1 ≤ a) :
     highBandColumnBandHarmonicSum N a H j =
       highBandColumnBandLatticeSum N a H j := by
+  have hpow : 1 ≤ (2 : ℝ) ^ (j + 1) := by positivity
+  have hH0 : 0 ≤ H := by linarith
+  have hT : 3 / 2 ≤ H * (2 : ℝ) ^ (j + 1) := by
+    calc
+      3 / 2 ≤ H := hH
+      _ = H * 1 := by ring
+      _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+        mul_le_mul_of_nonneg_left hpow hH0
   exact highBand_column_poisson_identity_on_support
-    N a (H * 2 ^ (j + 1)) (by
-      have hpow : 1 ≤ (2 : ℝ) ^ (j + 1) := by positivity
-      have hH0 : 0 ≤ H := by linarith
-      nlinarith) ha
+    N a (H * 2 ^ (j + 1)) hT ha
 
 /-- Exact finite multi-column, multi-band Poisson identity. This is the
 assembled algebraic bridge from harmonic-side band sums to arithmetic
