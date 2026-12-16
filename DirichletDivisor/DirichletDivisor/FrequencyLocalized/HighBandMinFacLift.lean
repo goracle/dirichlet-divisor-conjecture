@@ -190,7 +190,8 @@ A subroutine halt becomes the wrapper continuation label; a nonterminal
 label remains on the embedded minFac side. -/
 def highBandLiftCfg (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
-    (resumeLabel : WL) (c : M.machine.tm.Cfg) :
+    (resumeLabel : WL)
+    (c : Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) :
     Turing.TM2.Cfg (highBandLiftAlphabet M W WΓ)
       (HighBandLiftLabel M WL) (HighBandLiftState M WS) where
   l := match c.l with
@@ -241,7 +242,7 @@ theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
       change Turing.TM2.stepAux
           (highBandLiftStmt M W WΓ WL WS resumeLabel q) (Sum.inl s)
           (Function.update (highBandLiftStacks M W WΓ S) (Sum.inl k)
-            (some (f s) :: (S k).map some)) =
+            (List.map some (f s :: S k))) =
         highBandLiftCfg M W WΓ WL WS resumeLabel
           (Turing.TM2.stepAux q s (Function.update S k (f s :: S k)))
       have hstacks := highBandLiftStacks_update
