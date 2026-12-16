@@ -48,9 +48,9 @@ theorem realCubicPointPhase_affine (a b c α β u : ℝ) :
   have harg :
       a * (α + β * u) + b * (α + β * u) ^ 2 + c * (α + β * u) ^ 3 =
         (a * α + b * α ^ 2 + c * α ^ 3) +
-          (β * (a + 2 * b * α + 3 * c * α ^ 2)) * u +
-          (β ^ 2 * (b + 3 * c * α)) * u ^ 2 +
-          (β ^ 3 * c) * u ^ 3 := by
+          ((β * (a + 2 * b * α + 3 * c * α ^ 2)) * u +
+            (β ^ 2 * (b + 3 * c * α)) * u ^ 2 +
+            (β ^ 3 * c) * u ^ 3) := by
     ring
   rw [harg, unitPhase_add]
 
