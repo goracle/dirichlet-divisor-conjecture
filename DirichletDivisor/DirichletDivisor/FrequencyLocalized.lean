@@ -33,6 +33,7 @@ import DirichletDivisor.FrequencyLocalized.LowModeTotalCalls
 import DirichletDivisor.FrequencyLocalized.MomentOracle
 import DirichletDivisor.FrequencyLocalized.LowModeMomentBlock
 import DirichletDivisor.FrequencyLocalized.CubicShellMomentBlock
+import DirichletDivisor.FrequencyLocalized.ExpTaylorMass
 
 /-!
 # Frequency-localized divisor-sum method

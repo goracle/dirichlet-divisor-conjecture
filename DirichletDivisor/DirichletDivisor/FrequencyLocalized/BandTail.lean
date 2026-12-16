@@ -1011,39 +1011,40 @@ theorem highBand_kernel_poisson_pair_hasSum (T x : ℝ) (hT : 1 ≤ T) :
   let gneg : ℕ → ℝ := fun n => F (-((n : ℤ) + 1))
   let gpos : ℕ → ℝ := fun n => F ((n : ℤ) + 1)
   let latticeSum : ℝ := ∑' b : ℤ, F b
-  have hfull : HasSum F latticeSum :=
-    highBand_kernel_floor_lattice_hasSum T x hT
-  have hF : Summable F := hfull.summable
+  have hF : Summable F :=
+    (highBand_kernel_floor_lattice_hasSum T x hT).summable
+  have hfull : HasSum F latticeSum := hF.hasSum
   have hleft0 : Summable gL0 := by
     change Summable (F ∘ fun n : ℕ => -(n : ℤ))
     apply hF.comp_injective
     intro m n hmn
-    have hcast : (m : ℤ) = (n : ℤ) := neg_injective hmn
+    have hmn' : -(m : ℤ) = -(n : ℤ) := hmn
+    have hcast : (m : ℤ) = (n : ℤ) := by omega
     exact_mod_cast hcast
   have hright0 : Summable gR0 := by
     change Summable (F ∘ fun n : ℕ => (n : ℤ) + 1)
     apply hF.comp_injective
     intro m n hmn
+    have hmn' : (m : ℤ) + 1 = (n : ℤ) + 1 := hmn
     have hcast : (m : ℤ) = (n : ℤ) := by omega
     exact_mod_cast hcast
   have hE0left (n : ℕ) : E0 (Sum.inl n) = -(n : ℤ) := by
-    simpa [E0] using highBandCenteredIntEquiv_inl (0 : ℤ) n
+    show highBandCenteredIntEquiv (0 : ℤ) (Sum.inl n) = -(n : ℤ)
+    rw [highBandCenteredIntEquiv_inl] <;> ring
   have hE0right (n : ℕ) : E0 (Sum.inr n) = (n : ℤ) + 1 := by
-    have h := highBandCenteredIntEquiv_inr (0 : ℤ) n
-    simpa [E0] using h
+    show highBandCenteredIntEquiv (0 : ℤ) (Sum.inr n) = (n : ℤ) + 1
+    rw [highBandCenteredIntEquiv_inr] <;> ring
   have hcomp : F ∘ E0 = Sum.elim gL0 gR0 := by
     funext s
     cases s with
     | inl n =>
         change F (E0 (Sum.inl n)) = gL0 n
         rw [hE0left]
-        rfl
     | inr n =>
         change F (E0 (Sum.inr n)) = gR0 n
         rw [hE0right]
-        rfl
   have hfull0 : HasSum (Sum.elim gL0 gR0) latticeSum := by
-    have h := E0.hasSum_iff.mp hfull
+    have h : HasSum (F ∘ E0) latticeSum := E0.hasSum_iff.mpr hfull
     rw [hcomp] at h
     exact h
   have hparts : latticeSum =
@@ -1082,16 +1083,21 @@ theorem highBand_kernel_poisson_pair_hasSum (T x : ℝ) (hT : 1 ≤ T) :
             ∑' n : ℕ, F ((n : ℤ) + 1) := by
         rw [hleftSplit, hleftTail]
         simp [gL0, gR0]
+      _ = F 0 +
+        ((∑' n : ℕ, F (-((n : ℤ) + 1))) +
+         (∑' n : ℕ, F ((n : ℤ) + 1))) := add_assoc _ _ _
   have hneg : Summable gneg := by
     change Summable (F ∘ fun n : ℕ => -((n : ℤ) + 1))
     apply hF.comp_injective
     intro m n hmn
+    have hmn' : -((m : ℤ) + 1) = -((n : ℤ) + 1) := hmn
     have hcast : (m : ℤ) = (n : ℤ) := by omega
     exact_mod_cast hcast
   have hpos : Summable gpos := by
     change Summable (F ∘ fun n : ℕ => (n : ℤ) + 1)
     apply hF.comp_injective
     intro m n hmn
+    have hmn' : (m : ℤ) + 1 = (n : ℤ) + 1 := hmn
     have hcast : (m : ℤ) = (n : ℤ) := by omega
     exact_mod_cast hcast
   have hpairValue :
@@ -1106,21 +1112,22 @@ theorem highBand_kernel_poisson_pair_hasSum (T x : ℝ) (hT : 1 ≤ T) :
       (latticeSum - F 0) := by
     rw [hpairValue]
     exact hpair
-  have hscaled := hpair'.mul_left T⁻¹
-  have hscaled' : HasSum
-      (fun n : ℕ => T⁻¹ * gneg n + T⁻¹ * gpos n)
-      (T⁻¹ * (latticeSum - F 0)) := by
-    simpa only [mul_add] using hscaled
   have hfun :
-      (fun n : ℕ => T⁻¹ * gneg n + T⁻¹ * gpos n) =
-        (fun n : ℕ =>
-          T⁻¹ * highBandKernel (T * (x + ((n : ℝ) + 1))) +
-          T⁻¹ * highBandKernel (T * (x - ((n : ℝ) + 1)))) := by
+      (fun n : ℕ => gneg n + gpos n) =
+        (fun k : ℕ =>
+          highBandKernel (T * (x + ((k : ℝ) + 1))) +
+          highBandKernel (T * (x - ((k : ℝ) + 1)))) := by
     funext n
-    dsimp [gneg, gpos, F]
-    congr 1 <;> push_cast <;> ring
-  rw [hfun] at hscaled'
-  simpa [F, latticeSum] using hscaled'
+    have e1 : x - (((-((n : ℤ) + 1) : ℤ)) : ℝ) = x + ((n : ℝ) + 1) := by
+      push_cast; ring
+    have e2 : x - ((((n : ℤ) + 1 : ℤ)) : ℝ) = x - ((n : ℝ) + 1) := by
+      push_cast; ring
+    simp only [gneg, gpos, F]
+    rw [e1, e2]
+  have hF0 : F 0 = highBandKernel (T * x) := by
+    simp [F]
+  rw [hfun, hF0] at hpair'
+  exact hpair'
 
 
 /-- The actual active-band Poisson identity rewritten as a bilateral
