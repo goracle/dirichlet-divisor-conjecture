@@ -93,9 +93,9 @@ theorem highBand_minFac_machine_factorization_work
                       (2 * (N : ℝ)) ^ ε +
                     (3 / Real.log 2 * Real.log (N : ℝ)) *
                       (C_tau * (2 * (N : ℝ)) ^ ε)) := by
-  simpa only [HighBandMinFacSubexponential] using
-    highBand_factorization_work_eventually_balanced_log_count_of_subexponential_minFac_bit_time
-      M.machine.time hM ε hε
+  change HighBandSubexponentialBitTime M.machine.time at hM
+  exact highBand_factorization_work_eventually_balanced_log_count_of_subexponential_minFac_bit_time
+    M.machine.time hM ε hε
 
 end ThreeTen
 end DirichletDivisor
