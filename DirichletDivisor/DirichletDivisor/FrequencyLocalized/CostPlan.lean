@@ -90,5 +90,56 @@ theorem cost_bound : CostBound a P.cost := by
 
 end CountedPlan
 
+
+/-- A counted plan with a general per-call exponent. This is the right
+interface when the primitive costs N^(b) times a polylogarithm rather than
+being polylogarithmic itself. The total exponent is the sum of the call-count
+exponent and the per-call exponent. -/
+structure ExponentCountedPlan (ι : Type*) (a b : ℝ) where
+  /-- The primitive calls made at scale N. -/
+  calls : ℝ → Finset ι
+  /-- What one call returns. -/
+  value : ℝ → ι → ℝ
+  /-- What one call costs. -/
+  callCost : ℝ → ι → ℝ
+  /-- Per-call cost envelope. -/
+  perCall : ℝ → ℝ
+  hcall : ∀ N : ℝ, 2 ≤ N → ∀ c ∈ calls N, callCost N c ≤ perCall N
+  hperNonneg : ∀ N : ℝ, 2 ≤ N → 0 ≤ perCall N
+  /-- The number of calls. -/
+  hcount : CostBound a (fun N => ((calls N).card : ℝ))
+  /-- The per-call cost, with no assumption that it is polylogarithmic. -/
+  hper : CostBound b perCall
+
+namespace ExponentCountedPlan
+
+variable {ι : Type*} {a b : ℝ} (P : ExponentCountedPlan ι a b)
+
+/-- The assembled output at N = n + 1: one term per call. -/
+noncomputable def output (n : ℕ) : ℝ :=
+  ∑ c ∈ P.calls ((n : ℝ) + 1), P.value ((n : ℝ) + 1) c
+
+/-- The plan's cost: the same call set as its output. -/
+noncomputable def cost (N : ℝ) : ℝ :=
+  ∑ c ∈ P.calls N, P.callCost N c
+
+theorem cost_le_card (N : ℝ) (hN : 2 ≤ N) :
+    P.cost N ≤ ((P.calls N).card : ℝ) * P.perCall N := by
+  unfold cost
+  calc
+    ∑ c ∈ P.calls N, P.callCost N c ≤ ∑ _c ∈ P.calls N, P.perCall N :=
+      Finset.sum_le_sum (P.hcall N hN)
+    _ = ((P.calls N).card : ℝ) * P.perCall N := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+
+/-- The total plan cost has exponent a+b, proved from its call count and
+per-call envelope rather than asserted as a structure field. -/
+theorem cost_bound : CostBound (a + b) P.cost := by
+  have hmul := costBound_mul P.hcount P.hper
+    (fun _ _ => Nat.cast_nonneg _) P.hperNonneg
+  exact costBound_of_le hmul (fun N hN => P.cost_le_card N hN)
+
+end ExponentCountedPlan
+
 end ThreeTen
 end DirichletDivisor
