@@ -195,10 +195,10 @@ theorem highBandPoissonLowerIndex_one_le (T : ℝ) (hT : 3 / 2 ≤ T) :
   omega
 
 /-- The lower endpoint is no larger than the support edge. -/
-theorem highBandPoissonLowerIndex_le (T : ℝ) :
+theorem highBandPoissonLowerIndex_le (T : ℝ) (hT : 0 ≤ T) :
     (highBandPoissonLowerIndex T : ℝ) ≤ 2 * T / 3 := by
   unfold highBandPoissonLowerIndex
-  exact Nat.floor_le (by positivity)
+  exact Nat.floor_le (div_nonneg (mul_nonneg (by norm_num) hT) (by norm_num))
 
 /-- The upper endpoint is no smaller than the support edge. -/
 theorem le_highBandPoissonUpperIndex (T : ℝ) :
@@ -224,7 +224,7 @@ theorem highBand_column_poisson_identity_on_support
   exact highBand_kernel_column_poisson_identity N a T hT1
     (highBandPoissonLowerIndex T) (highBandPoissonUpperIndex T)
     (highBandPoissonLowerIndex_one_le T hT)
-    (highBandPoissonLowerIndex_le T) (le_highBandPoissonUpperIndex T) ha
+    (highBandPoissonLowerIndex_le T (by linarith)) (le_highBandPoissonUpperIndex T) ha
 
 
 end ThreeTen
