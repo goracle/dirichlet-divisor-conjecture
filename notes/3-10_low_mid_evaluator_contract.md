@@ -62,21 +62,41 @@ paper's sum up to the items below.
 
 ## 4. Mismatches and risks
 
-* **R1 (real, needs work): `|q₃| ≤ 2K` versus `|q₃| ≤ K`.** `cubic_Q3_le` proves
-  `hNK³/B⁴ ≤ 2K`. Hiary's `μ ≤ 1` means `c ≤ K^{-2}`, i.e. `|q₃| ≤ K`. So the middle-band keys
-  are *outside* Theorem 2.2 as literally stated by a factor 2. The repo's fix is sub-blocking
-  (`cubic_Q3_subblock_le`), but the **recombination is not in Lean**. A computation:
-  split `k = k₀ + k'` into two pieces of length `K' = ⌈K/2⌉`. The cubic coefficient of the
-  piece in the variable `k'` is still `q₃/K³`, and `|q₃|/K³ ≤ 2K⁻² ≤ K'⁻²` iff
-  `K' ≤ K/√2`, true for `K ≥ 3`. The second piece gets real coefficients
-  `a' = q₁/K + 2q₂k₀/K² + 3q₃k₀²/K³`, `b' = q₂/K² + 3q₃k₀/K³` (reduced mod 1), allowed since
-  the papers take real `a, b`. Weights re-expand as
-  `(k/K)^m = ∑_i C(m,i) (k₀/K)^{m-i}(K'/K)^i (k'/K')^i`, a nonnegative combination of mass
-  `((k₀+K')/K)^m = 1` when `k₀ + K' = K`. So each moment error is multiplied by at most
-  the number of pieces (2). A clean, finite-algebra lemma worth formalizing; until then the
-  Lean contract (`OracleContract.lean`) states the cubic spec on the range the repo can
-  actually prove, `|q₃| ≤ 2K`, so the gap is visible instead of hidden.
-* **R2: summation range inconsistency in the source.** The stated definitions use `k = 0..K`,
+* **R1 (real, now reduced to a concrete recombination theorem):** The parent-block estimate is still $|q_3|\le 2K$, while Hiary at $\mu=1$ needs $|c|\le K_i^{-2}$ on a subblock of length $K_i$. Write
+  $$
+  K_1=\left\lceil K/2\right\rceil=(K+1)/2,\qquad
+  K_2=\left\lfloor K/2\right\rfloor=K/2,\qquad K_1+K_2=K.
+  $$
+  For $K\ge3$, both satisfy $2K_i^2\le K^2$. Source commit de4decf adds cubicHalfLengths_add, cubicHalfLengths_pos, cubicHalfLengths_sq_le, the generalized cubic_Q3_subblock_le_of_sq, and cubic_Q3_half_subblocks_le. The latter turns any parent estimate $hNK^3/B^4\le2K$ into the required $hNK_i^3/B^4\le K_i$ for both the ceil and floor halves. This handles the odd-$K$ endpoint that the older lemma with $K'\le K/2$ did not cover. **This new source commit has not yet been included in the user's green build.**
+
+  The still-missing part is the exact phase/moment recombination. For $k=j<K_1$, the phase coefficients in the unnormalized variable $j$ are
+  $$
+  a_1=q_1/K,\quad b_1=q_2/K^2,\quad c=q_3/K^3,
+  $$
+  and $(j/K)^m=(K_1/K)^m(j/K_1)^m$. For $k=K_1+j$, $0\le j<K_2$, set
+  $$
+  d=q_1K_1/K+q_2K_1^2/K^2+q_3K_1^3/K^3,
+  $$
+  $$
+  a_2=q_1/K+2q_2K_1/K^2+3q_3K_1^2/K^3,\quad
+  b_2=q_2/K^2+3q_3K_1/K^3,\quad c_2=q_3/K^3.
+  $$
+  Then the shifted phase is exactly $d+a_2j+b_2j^2+c_2j^3$, and
+  $$
+  ((K_1+j)/K)^m
+   =\sum_{i=0}^{m}\binom mi(K_1/K)^{m-i}(K_2/K)^i(j/K_2)^i.
+  $$
+  Thus the target exact identity is
+  $$
+  \mu_m(K;q_1,q_2,q_3)
+   =(K_1/K)^m\mu_m(K_1;a_1,b_1,c)
+    +e(d)\sum_{i=0}^{m}\binom mi(K_1/K)^{m-i}(K_2/K)^i
+       \mu_i(K_2;a_2,b_2,c).
+  $$
+  The coefficient mass of the first term is $(K_1/K)^m\le1$; the second mass is
+  $\sum_i\binom mi(K_1/K)^{m-i}(K_2/K)^i=1$. Therefore two subblock oracles each at error $\epsilon$ give total error at most $2\epsilon$ (request $\epsilon/2$ from each to retain the original $\epsilon$ budget).
+
+  The Lean bridge still needs a real-coefficient moment interface, because the recentered $a_2,b_2,c$ need not be integer-key triples. The paper's $c\ge0$ restriction also still needs the exact conjugation adapter for the repository's $q_3\le0$ sign convention. Once those are in place, the above finite identity and coefficient-mass estimate turn the existing arithmetic result into the actual Hiary-compatible evaluator contract. Source commit de4decf only proves subblock coefficient admissibility; it does not yet prove this identity or the evaluator adapter.* **R2: summation range inconsistency in the source.** The stated definitions use `k = 0..K`,
   but the displayed lattice in the same section uses `0 ≤ k < K`. Immaterial after step 3.2
   once the intended convention is fixed, but it must be fixed from the paper's proof *(check)*.
 * **R3 (budget-critical): precomputation size.** The theorem charges `K^{4μ}`. With the forced
@@ -87,9 +107,7 @@ paper's sum up to the items below.
   verify *(check)*: (a) the table depends only on `(K, μ)` and not on `a, b, c`; (b) `μ`
   can be `≈ 0` for tiny `|q₃|` without hidden `K`-dependence. Tables are per shell `K_X`, so
   only `O(log N)` of them. If (a) fails the cost is `O(#queries)` tables and the balance breaks.
-* **R4: prefix sums.** Not needed: all weighted ledgers use `s = K`. (If a ragged final
-  block ever appears: prefix `s < K` follows by applying the theorem with `K := s` and
-  multiplying by `(s/K)^m ≤ 1`, which does not increase the error.)
+* **R4: prefix sums.** The exact ceil/floor split above needs no ragged prefix: it produces two complete subblocks of lengths $K_1$ and $K_2$. The endpoint convention from R2 still needs checking and exact subtraction for each subblock. No partial-block evaluator is required for this split.
 * **R5: cost model.** The papers count real arithmetic with exp/log on `Aν²`-bit numbers.
   Turning that into a deterministic bit-operation count is routine (polylog) but not stated;
   and `A, κ` are undetermined, so only `N^{o(1)}` conclusions are available.
