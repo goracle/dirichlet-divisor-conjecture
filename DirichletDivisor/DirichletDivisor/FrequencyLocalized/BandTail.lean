@@ -465,6 +465,12 @@ theorem highBandKernel_neg (ξ : ℝ) :
   unfold highBandKernel
   apply intervalIntegral.integral_congr
   intro v hv
+  change highThetaBand v * v ^ (-2 : ℝ) *
+      Real.cos (2 * Real.pi * (-ξ) * v) =
+    highThetaBand v * v ^ (-2 : ℝ) *
+      Real.cos (2 * Real.pi * ξ * v)
+  apply congrArg (fun r : ℝ =>
+    highThetaBand v * v ^ (-2 : ℝ) * r)
   rw [show 2 * Real.pi * (-ξ) * v =
       -(2 * Real.pi * ξ * v) by ring, Real.cos_neg]
 
@@ -501,7 +507,7 @@ theorem highBand_kernel_centered_right (T x alpha : ℝ) (z : ℤ) (n : ℕ)
 /-- Bilateral active-kernel tail: both rays from the real center are retained,
 with the central point excluded whenever U > 0. -/
 theorem highBand_kernel_two_sided_lattice_tail_le (U T alpha : ℝ)
-    (hU : 0 ≤ U) (hT : 1 ≤ T) (hα0 : 0 ≤ alpha) (hα1 : alpha ≤ 1) :
+    (hU : 0 ≤ U) (hT : 1 ≤ T) (_hα0 : 0 ≤ alpha) (_hα1 : alpha ≤ 1) :
     (∑' n : ℕ,
       if U ≤ T * (alpha + (n : ℝ)) then
         |highBandKernel (T * (alpha + (n : ℝ)))|
@@ -578,15 +584,25 @@ theorem highBand_kernel_column_sum_tail_le
 theorem highBand_nat_Icc_sum_div_le (Y : ℕ) (T : ℝ)
     (hY : 1 ≤ Y) (hT : 0 < T) :
     (∑ a ∈ Finset.Icc 1 Y, (a : ℝ) / T) ≤ (Y : ℝ) ^ 2 / T := by
-  have hsum : (∑ a ∈ Finset.Icc 1 Y, (a : ℝ)) ≤ (Y : ℝ) ^ 2 := by
-    calc
-      (∑ a ∈ Finset.Icc 1 Y, (a : ℝ)) ≤
-          ∑ a ∈ Finset.Icc 1 Y, (Y : ℝ) := by
-        apply Finset.sum_le_sum
-        intro a ha
-        exact_mod_cast (Finset.mem_Icc.mp ha).2
-      _ = (Y : ℝ) ^ 2 := by
-        simp [Finset.sum_const, Finset.card_Icc, hY]
+  have hsum_nat : ∀ n : ℕ,
+      (∑ a ∈ Finset.Icc 1 n, (a : ℝ)) ≤ (n : ℝ) ^ 2 := by
+    intro n
+    induction n with
+    | zero =>
+        simp
+    | succ n ih =>
+        have hIcc : Finset.Icc 1 (n + 1) =
+            insert (n + 1) (Finset.Icc 1 n) := by
+          ext a
+          simp only [Finset.mem_Icc, Finset.mem_insert]
+          omega
+        have hnot : n + 1 ∉ Finset.Icc 1 n := by
+          simp only [Finset.mem_Icc]
+          omega
+        rw [hIcc, Finset.sum_insert hnot]
+        push_cast
+        nlinarith [ih]
+  have hsum := hsum_nat Y
   rw [← Finset.sum_div]
   exact (div_le_div_iff_of_pos_right hT).2 hsum
 
