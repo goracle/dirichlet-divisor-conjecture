@@ -794,8 +794,11 @@ theorem highBand_kernel_dyadic_column_sum_tail_le
         rw [pow_succ]
         nlinarith
   have hT (j : ℕ) : 1 ≤ H * (2 : ℝ) ^ j := by
-    have hp := hpow j
-    nlinarith
+    calc
+      1 ≤ (2 : ℝ) ^ j := hpow j
+      _ = 1 * (2 : ℝ) ^ j := by ring
+      _ ≤ H * (2 : ℝ) ^ j :=
+        mul_le_mul_of_nonneg_right hH (by positivity)
   have hband (j : ℕ) :
       bandTail j ≤
         ((Y : ℝ) ^ 2 / (H * 2 ^ j)) * highBandKernelTailFactor U := by
