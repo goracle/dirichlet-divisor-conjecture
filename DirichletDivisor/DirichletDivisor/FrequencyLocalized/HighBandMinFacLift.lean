@@ -624,5 +624,124 @@ def highBandMinFacLiftOneCallOutput (M : HighBandMinFacMachine) (n : ℕ) :
   (List.map M.machine.outputAlphabet.invFun
     (Computability.encodeNat (Nat.minFac n))).map some
 
+
+/-- The lifted one-call machine starts in exactly the image of the
+original minFac machine's canonical input configuration. -/
+theorem highBandMinFacLiftOneCall_init_eq (M : HighBandMinFacMachine)
+    (n : ℕ) :
+    Turing.initList (highBandMinFacLiftOneCallFinTM2 M)
+        (highBandMinFacLiftOneCallInput M n) =
+      highBandLiftCfg M Unit highBandMinFacLiftAuxAlphabet Unit Unit ()
+        (Turing.initList M.machine.tm
+          (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat n))) := by
+  apply Turing.TM2.Cfg.ext
+  · rfl
+  · rfl
+  · intro k
+    cases k with
+    | inl k =>
+        by_cases hk : k = M.machine.tm.k₀
+        · subst k
+          simp [Turing.initList, highBandMinFacLiftOneCallFinTM2,
+            highBandMinFacLiftOneCallInput, highBandLiftCfg,
+            highBandLiftStacks]
+        · simp [Turing.initList, highBandMinFacLiftOneCallFinTM2,
+            highBandMinFacLiftOneCallInput, highBandLiftCfg,
+            highBandLiftStacks, hk]
+    | inr w =>
+        simp [Turing.initList, highBandMinFacLiftOneCallFinTM2,
+          highBandMinFacLiftOneCallInput, highBandLiftCfg,
+          highBandLiftStacks]
+
+/-- The wrapper's return step turns the redirected minFac halt into the
+canonical halted configuration of the lifted finite machine. The factor
+output is left on the designated output stack. -/
+theorem highBandMinFacLiftOneCall_return_step (M : HighBandMinFacMachine)
+    (n : ℕ) :
+    Turing.TM2.step (highBandMinFacLiftOneCallProgram M)
+      (highBandLiftCfg M Unit highBandMinFacLiftAuxAlphabet Unit Unit ()
+        (highBandMinFacHaltConfig M n)) =
+      some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
+        (highBandMinFacLiftOneCallOutput M n)) := by
+  rw [highBandLift_step_at_return M Unit highBandMinFacLiftAuxAlphabet
+    Unit Unit () (highBandMinFacLiftOneCallWrapper M) n]
+  apply congrArg some
+  apply Turing.TM2.Cfg.ext
+  · rfl
+  · rfl
+  · intro k
+    cases k with
+    | inl k =>
+        by_cases hk : k = M.machine.tm.k₁
+        · subst k
+          simp [Turing.TM2.stepAux, highBandMinFacLiftOneCallWrapper,
+            highBandLiftStacks, highBandMinFacHaltConfig,
+            highBandMinFacLiftOneCallOutput, highBandMinFacOutput,
+            Turing.haltList, highBandMinFacLiftOneCallFinTM2]
+        · simp [Turing.TM2.stepAux, highBandMinFacLiftOneCallWrapper,
+            highBandLiftStacks, highBandMinFacHaltConfig,
+            Turing.haltList, highBandMinFacLiftOneCallFinTM2, hk]
+    | inr w =>
+        simp [Turing.TM2.stepAux, highBandMinFacLiftOneCallWrapper,
+          highBandLiftStacks, Turing.haltList,
+          highBandMinFacLiftOneCallFinTM2]
+
+/-- A single call to the actual finite lifted TM2 computes Nat.minFac.
+Its runtime is at most the original minFac runtime plus the one wrapper
+return step. -/
+def highBandMinFacLiftOneCall_outputs (M : HighBandMinFacMachine)
+    (n : ℕ) :
+    Turing.TM2OutputsInTime (highBandMinFacLiftOneCallFinTM2 M)
+      (highBandMinFacLiftOneCallInput M n)
+      (some (highBandMinFacLiftOneCallOutput M n))
+      (M.machine.time (Computability.encodeNat n).length + 1) := by
+  change StateTransition.EvalsToInTime
+    (Turing.TM2.step (highBandMinFacLiftOneCallProgram M))
+    (Turing.initList (highBandMinFacLiftOneCallFinTM2 M)
+      (highBandMinFacLiftOneCallInput M n))
+    (some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
+      (highBandMinFacLiftOneCallOutput M n)))
+    (M.machine.time (Computability.encodeNat n).length + 1)
+  have hRun :
+      StateTransition.EvalsToInTime
+        (Turing.TM2.step (highBandLiftProgram M Unit
+          highBandMinFacLiftAuxAlphabet Unit Unit ()
+          (highBandMinFacLiftOneCallWrapper M)))
+        (Turing.initList (highBandMinFacLiftOneCallFinTM2 M)
+          (highBandMinFacLiftOneCallInput M n))
+        (some (highBandLiftCfg M Unit highBandMinFacLiftAuxAlphabet
+          Unit Unit () (highBandMinFacHaltConfig M n)))
+        (M.machine.time (Computability.encodeNat n).length) := by
+    rw [highBandMinFacLiftOneCall_init_eq]
+    exact highBandLift_minFac_call_in_time M Unit
+      highBandMinFacLiftAuxAlphabet Unit Unit ()
+      (highBandMinFacLiftOneCallWrapper M) n
+  have hReturn :
+      StateTransition.EvalsToInTime
+        (Turing.TM2.step (highBandLiftProgram M Unit
+          highBandMinFacLiftAuxAlphabet Unit Unit ()
+          (highBandMinFacLiftOneCallWrapper M)))
+        (highBandLiftCfg M Unit highBandMinFacLiftAuxAlphabet
+          Unit Unit () (highBandMinFacHaltConfig M n))
+        (some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
+          (highBandMinFacLiftOneCallOutput M n))) 1 := by
+    refine ⟨⟨1, ?_⟩, by omega⟩
+    simpa only [Function.iterate_succ_apply',
+      Function.iterate_zero_apply] using
+      highBandMinFacLiftOneCall_return_step M n
+  have hCombined := StateTransition.EvalsToInTime.trans
+    (Turing.TM2.step (highBandLiftProgram M Unit
+      highBandMinFacLiftAuxAlphabet Unit Unit ()
+      (highBandMinFacLiftOneCallWrapper M)))
+    (M.machine.time (Computability.encodeNat n).length) 1
+    (Turing.initList (highBandMinFacLiftOneCallFinTM2 M)
+      (highBandMinFacLiftOneCallInput M n))
+    (highBandLiftCfg M Unit highBandMinFacLiftAuxAlphabet
+      Unit Unit () (highBandMinFacHaltConfig M n))
+    (some (Turing.haltList (highBandMinFacLiftOneCallFinTM2 M)
+      (highBandMinFacLiftOneCallOutput M n)))
+    hRun hReturn
+  simpa [Nat.add_comm] using hCombined
+
 end ThreeTen
 end DirichletDivisor
