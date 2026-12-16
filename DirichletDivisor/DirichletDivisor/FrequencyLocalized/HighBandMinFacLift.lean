@@ -51,12 +51,12 @@ abbrev HighBandLiftState (M : HighBandMinFacMachine) (WS : Type) :=
 
 /-- Lift one minFac statement into the combined machine.
 
-The halt leaf is replaced by a jump to Sum.inr continue. This lets the
+The halt leaf is replaced by a jump to Sum.inr resumeLabel. This lets the
 outer wrapper resume after an ordinary minFac return instead of terminating
 the combined machine. -/
 def highBandLiftStmt (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
-    (continue : WL) :
+    (resumeLabel : WL) :
     Turing.TM2.Stmt M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ →
       Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
         (HighBandLiftLabel M WL) (HighBandLiftState M WS)
@@ -65,36 +65,36 @@ def highBandLiftStmt (M : HighBandMinFacMachine)
         (fun s => match s with
           | Sum.inl v => some (f v)
           | Sum.inr _ => none)
-        (highBandLiftStmt M W WΓ WL WS continue q)
+        (highBandLiftStmt M W WΓ WL WS resumeLabel q)
   | .peek k f q =>
       .peek (Sum.inl k)
         (fun s head => match s with
           | Sum.inl v => Sum.inl (f v (Option.join head))
           | Sum.inr w => Sum.inr w)
-        (highBandLiftStmt M W WΓ WL WS continue q)
+        (highBandLiftStmt M W WΓ WL WS resumeLabel q)
   | .pop k f q =>
       .pop (Sum.inl k)
         (fun s head => match s with
           | Sum.inl v => Sum.inl (f v (Option.join head))
           | Sum.inr w => Sum.inr w)
-        (highBandLiftStmt M W WΓ WL WS continue q)
+        (highBandLiftStmt M W WΓ WL WS resumeLabel q)
   | .load f q =>
       .load (fun s => match s with
         | Sum.inl v => Sum.inl (f v)
         | Sum.inr w => Sum.inr w)
-        (highBandLiftStmt M W WΓ WL WS continue q)
+        (highBandLiftStmt M W WΓ WL WS resumeLabel q)
   | .branch f qt qf =>
       .branch (fun s => match s with
         | Sum.inl v => f v
         | Sum.inr _ => false)
-        (highBandLiftStmt M W WΓ WL WS continue qt)
-        (highBandLiftStmt M W WΓ WL WS continue qf)
+        (highBandLiftStmt M W WΓ WL WS resumeLabel qt)
+        (highBandLiftStmt M W WΓ WL WS resumeLabel qf)
   | .goto f =>
       .goto (fun s => match s with
         | Sum.inl v => Sum.inl (f v)
-        | Sum.inr _ => Sum.inr continue)
+        | Sum.inr _ => Sum.inr resumeLabel)
   | .halt =>
-      .goto (fun _ => Sum.inr continue)
+      .goto (fun _ => Sum.inr resumeLabel)
 
 /-- The combined transition table. Every original minFac label is mapped
 through highBandLiftStmt; wrapper labels are supplied by one fixed wrapper
@@ -102,7 +102,7 @@ program. In particular, the original subroutine is not re-created at each
 loop iteration. -/
 def highBandLiftProgram (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
-    (continue : WL)
+    (resumeLabel : WL)
     (wrapper : WL →
       Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
         (HighBandLiftLabel M WL) (HighBandLiftState M WS)) :
@@ -110,7 +110,7 @@ def highBandLiftProgram (M : HighBandMinFacMachine)
       Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
         (HighBandLiftLabel M WL) (HighBandLiftState M WS)
   | Sum.inl label =>
-      highBandLiftStmt M W WΓ WL WS continue (M.machine.tm.m label)
+      highBandLiftStmt M W WΓ WL WS resumeLabel (M.machine.tm.m label)
   | Sum.inr label => wrapper label
 
 /-- Bundle the lifted transition table as one finite TM2 machine. The
@@ -125,7 +125,7 @@ def highBandLiftFinTM2 (M : HighBandMinFacMachine)
     [Fintype (WΓ inputStack)]
     (WL : Type) [Fintype WL]
     (WS : Type) [Fintype WS]
-    (wrapperMain wrapperInitial continue : WL)
+    (wrapperMain wrapperInitial resumeLabel : WL)
     (wrapper : WL →
       Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
         (HighBandLiftLabel M WL) (HighBandLiftState M WS)) :
@@ -143,7 +143,7 @@ def highBandLiftFinTM2 (M : HighBandMinFacMachine)
   initialState := Sum.inr wrapperInitial
   σFin := inferInstance
   Γk₀Fin := inferInstance
-  m := highBandLiftProgram M W WΓ WL WS continue wrapper
+  m := highBandLiftProgram M W WΓ WL WS resumeLabel wrapper
 
 /-- The disjoint-sum lift preserves the all-stacks finite-alphabet property
 of the single-call machine, provided the wrapper alphabets are finite. -/
@@ -155,7 +155,8 @@ theorem highBandLift_finiteAlphabets (M : HighBandMinFacMachine)
   intro k
   cases k with
   | inl k =>
-      letI : Finite (M.machine.tm.Γ k) := M.finiteAlphabets k
+      letI : Fintype (M.machine.tm.Γ k) :=
+        @Fintype.ofFinite (M.machine.tm.Γ k) (M.finiteAlphabets k)
       infer_instance
   | inr w =>
       exact hWΓ w
@@ -175,11 +176,11 @@ A subroutine halt becomes the wrapper continuation label; a nonterminal
 label remains on the embedded minFac side. -/
 def highBandLiftCfg (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
-    (continue : WL) (c : M.machine.tm.Cfg) :
+    (resumeLabel : WL) (c : M.machine.tm.Cfg) :
     Turing.TM2.Cfg (highBandLiftAlphabet M W WΓ)
       (HighBandLiftLabel M WL) (HighBandLiftState M WS) where
   l := match c.l with
-    | none => some (Sum.inr continue)
+    | none => some (Sum.inr resumeLabel)
     | some label => some (Sum.inl label)
   var := Sum.inl c.var
   stk := highBandLiftStacks M W WΓ c.stk
@@ -191,15 +192,15 @@ original statement result. In particular, an original halt becomes the
 wrapper continuation rather than a halt of the combined machine. -/
 theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
     (W : Type) [DecidableEq W] (WΓ : W → Type) (WL : Type) (WS : Type)
-    (continue : WL)
+    (resumeLabel : WL)
     (q : Turing.TM2.Stmt M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ)
     (s : M.machine.tm.σ)
     (S : ∀ k : M.machine.tm.K, List (M.machine.tm.Γ k)) :
     Turing.TM2.stepAux
-        (highBandLiftStmt M W WΓ WL WS continue q)
+        (highBandLiftStmt M W WΓ WL WS resumeLabel q)
         (Sum.inl s)
         (highBandLiftStacks M W WΓ S) =
-      highBandLiftCfg M W WΓ WL WS continue
+      highBandLiftCfg M W WΓ WL WS resumeLabel
         (Turing.TM2.stepAux q s S) := by
   induction q <;>
     simp [highBandLiftStmt, highBandLiftCfg, highBandLiftStacks,
@@ -207,31 +208,31 @@ theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
 
 @[simp] theorem highBandLiftStmt_halt (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
-    (continue : WL) :
-    highBandLiftStmt M W WΓ WL WS continue
+    (resumeLabel : WL) :
+    highBandLiftStmt M W WΓ WL WS resumeLabel
       (Turing.TM2.Stmt.halt :
         Turing.TM2.Stmt M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) =
       Turing.TM2.Stmt.goto (fun _ : HighBandLiftState M WS =>
-        Sum.inr continue) := rfl
+        Sum.inr resumeLabel) := rfl
 
 @[simp] theorem highBandLiftProgram_original (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
-    (continue : WL)
+    (resumeLabel : WL)
     (wrapper : WL →
       Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
         (HighBandLiftLabel M WL) (HighBandLiftState M WS))
     (label : M.machine.tm.Λ) :
-    highBandLiftProgram M W WΓ WL WS continue wrapper (Sum.inl label) =
-      highBandLiftStmt M W WΓ WL WS continue (M.machine.tm.m label) := rfl
+    highBandLiftProgram M W WΓ WL WS resumeLabel wrapper (Sum.inl label) =
+      highBandLiftStmt M W WΓ WL WS resumeLabel (M.machine.tm.m label) := rfl
 
 @[simp] theorem highBandLiftProgram_wrapper (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
-    (continue : WL)
+    (resumeLabel : WL)
     (wrapper : WL →
       Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
         (HighBandLiftLabel M WL) (HighBandLiftState M WS))
     (label : WL) :
-    highBandLiftProgram M W WΓ WL WS continue wrapper (Sum.inr label) =
+    highBandLiftProgram M W WΓ WL WS resumeLabel wrapper (Sum.inr label) =
       wrapper label := rfl
 
 end ThreeTen
