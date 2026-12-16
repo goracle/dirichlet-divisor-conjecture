@@ -918,6 +918,52 @@ theorem highBand_band_ray_prefixes_eq_product_fibers
       highBand_band_interior_weighted_sum_eq_product_fibers N Y U H T
 
 
+/-- Aggregate the one-band factorization identity over all active dyadic
+bands. The same product-call set is used for every j; only the local band
+cutoff and Poisson kernel scale change with j. -/
+theorem highBand_all_bands_ray_prefixes_eq_product_fibers
+    (N Y J : ℕ) (U H : ℝ)
+    (hU : 0 ≤ U) (hH : 0 < H)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        ((∑ n ∈ Finset.range
+            ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+              highBandColumnFraction N a⌉₊,
+            ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+              highBandKernel
+                ((H * (2 : ℝ) ^ (j + 1)) *
+                  (highBandColumnFraction N a + (n : ℝ)))) +
+         (∑ n ∈ Finset.range
+            ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+              (1 - highBandColumnFraction N a)⌉₊,
+            ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+              highBandKernel
+                ((H * (2 : ℝ) ^ (j + 1)) *
+                  (1 - highBandColumnFraction N a + (n : ℝ))))) =
+      ∑ j ∈ Finset.range J,
+        ∑ m ∈ highBandFactorizationCalls N Y U H,
+          ∑ p ∈ (Finset.Icc 1 Y ×ˢ
+              Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
+                (fun p : ℕ × ℕ => p.1 * p.2 = m),
+            if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+                (p.1 : ℝ) * U / (H * (2 : ℝ) ^ (j + 1)) then
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p else 0 := by
+  classical
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+    one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+  have hHT : H ≤ H * (2 : ℝ) ^ (j + 1) := by
+    calc
+      H = H * 1 := by ring
+      _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+        mul_le_mul_of_nonneg_left hpow (le_of_lt hH)
+  exact highBand_band_ray_prefixes_eq_product_fibers
+    N Y U H (H * (2 : ℝ) ^ (j + 1)) hU hH hHT hwindow
+
+
 /-- The middle-transition part of the harmonic weight at scale H. -/
 noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
   highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
