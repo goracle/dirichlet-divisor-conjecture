@@ -469,6 +469,36 @@ theorem highBand_kernel_weighted_two_sided_lattice_tail_le
   have htail := highBand_kernel_two_sided_lattice_tail_le U T alpha hU hT hα0 hα1
   exact mul_le_mul_of_nonneg_left htail hpref
 
+
+/-- Sum the weighted active-kernel tail over all columns 1 ≤ a ≤ Y
+for a fixed band T. The fractional part of N/a is kept as an explicit
+function alpha a, so the estimate is uniform in the real centers. -/
+theorem highBand_kernel_column_sum_tail_le
+    (Y : ℕ) (U T : ℝ) (alpha : ℕ → ℝ)
+    (hU : 0 ≤ U) (hT : 1 ≤ T)
+    (hα0 : ∀ a ∈ Finset.Icc 1 Y, 0 ≤ alpha a)
+    (hα1 : ∀ a ∈ Finset.Icc 1 Y, alpha a ≤ 1) :
+    (∑ a ∈ Finset.Icc 1 Y,
+      ((a : ℝ) / T) *
+        ((∑' n : ℕ,
+          if U ≤ T * (alpha a + (n : ℝ)) then
+            |highBandKernel (T * (alpha a + (n : ℝ)))|
+          else 0) +
+         (∑' n : ℕ,
+          if U ≤ T * (1 - alpha a + (n : ℝ)) then
+            |highBandKernel (T * (1 - alpha a + (n : ℝ)))|
+          else 0))) ≤
+    (∑ a ∈ Finset.Icc 1 Y,
+      ((a : ℝ) / T) *
+        (2 * ((3 / 5) * 2 ^ 20) *
+          Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+          highBandSqrtExpConstant (2 / Real.sqrt 6))) := by
+  apply Finset.sum_le_sum
+  intro a ha
+  exact highBand_kernel_weighted_two_sided_lattice_tail_le
+    (a : ℝ) U T (alpha a) (Nat.cast_nonneg a) hU hT
+    (hα0 a ha) (hα1 a ha)
+
 /-- A shifted one-sided tail is controlled by the same model constant.
 The initial scaled distance may be any V ≥ U; this is the form needed after
 rounding the real center N/a to the first integer outside the spatial window. -/
