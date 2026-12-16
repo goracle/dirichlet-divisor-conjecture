@@ -167,9 +167,7 @@ theorem highBandLift_finiteAlphabets (M : HighBandMinFacMachine)
   intro k
   cases k with
   | inl k =>
-      letI : Fintype (M.machine.tm.Γ k) :=
-        @Fintype.ofFinite (M.machine.tm.Γ k) (M.finiteAlphabets k)
-      infer_instance
+      exact (Option.finite_iff).2 (M.finiteAlphabets k)
   | inr w =>
       exact hWΓ w
 
