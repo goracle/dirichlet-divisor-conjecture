@@ -3889,6 +3889,7 @@ theorem highBand_subexponential_bit_time_rpow_envelope
       ((2 ^ (Nat.size m / k) : ℕ) : ℝ)
           = (2 : ℝ) ^ ((Nat.size m / k : ℕ) : ℝ) := by
               rw [Nat.cast_pow, ← Real.rpow_natCast]
+              norm_num
       _ ≤ (2 : ℝ) ^ ((Nat.size m : ℝ) / (k : ℝ)) :=
         Real.rpow_le_rpow_of_exponent_le (by norm_num) hdiv
   have hcombine :
@@ -3899,7 +3900,7 @@ theorem highBand_subexponential_bit_time_rpow_envelope
     field_simp
   have hbase :
       (2 : ℝ) ^ (Nat.size m : ℝ) ≤ 2 * (m : ℝ) := by
-    rw [← Real.rpow_natCast]
+    rw [Real.rpow_natCast]
     exact_mod_cast highBand_two_pow_size_le_two_mul m hm
   have hbasePow :
       ((2 : ℝ) ^ (Nat.size m : ℝ)) ^ (1 / (k : ℝ)) ≤
