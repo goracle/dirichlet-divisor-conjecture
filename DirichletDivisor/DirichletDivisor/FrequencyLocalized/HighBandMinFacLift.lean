@@ -541,5 +541,86 @@ def highBandLift_minFac_call_in_time (M : HighBandMinFacMachine)
   exact highBandLift_iterate_minFac M W WΓ WL WS resumeLabel wrapper c₀
     hRun.steps c₁ hRun.evals_in_steps
 
+
+/-!
+## A concrete finite TM2 for one minimum-factor call
+
+The generic lift above can now be instantiated as an actual `FinTM2`.
+The designated input and output stacks are the embedded minFac stacks. The
+auxiliary stack is unused in this one-call specialization. The only wrapper
+continuation resets the control state to the combined machine's initial
+state and halts, leaving the subroutine's output stack untouched.
+-/
+
+/-- The auxiliary stack alphabet for the one-call lift. -/
+abbrev highBandMinFacLiftAuxAlphabet (_ : Unit) := Unit
+
+/-- The wrapper continuation used after the original minFac halt. -/
+def highBandMinFacLiftOneCallWrapper (M : HighBandMinFacMachine) :
+    Unit →
+      Turing.TM2.Stmt
+        (highBandLiftAlphabet M Unit highBandMinFacLiftAuxAlphabet)
+        (HighBandLiftLabel M Unit)
+        (HighBandLiftState M Unit) :=
+  fun _ =>
+    Turing.TM2.Stmt.load
+      (fun _ => Sum.inl M.machine.tm.initialState)
+      Turing.TM2.Stmt.halt
+
+/-- The single-call minFac table, with the original input and output stacks
+embedded into the left summand and the original halt redirected through one
+wrapper continuation. -/
+def highBandMinFacLiftOneCallProgram (M : HighBandMinFacMachine) :
+    HighBandLiftLabel M Unit →
+      Turing.TM2.Stmt
+        (highBandLiftAlphabet M Unit highBandMinFacLiftAuxAlphabet)
+        (HighBandLiftLabel M Unit)
+        (HighBandLiftState M Unit) :=
+  highBandLiftProgram M Unit highBandMinFacLiftAuxAlphabet Unit Unit ()
+    (highBandMinFacLiftOneCallWrapper M)
+
+/-- A genuine finite-stack TM2 object for one minFac call. Its input and
+output stacks are the embedded input and output stacks of the supplied
+machine, with each original symbol wrapped in `some`. The wrapper's one
+auxiliary stack is reserved for later repeated-call work. -/
+def highBandMinFacLiftOneCallFinTM2 (M : HighBandMinFacMachine) :
+    Turing.FinTM2 := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  letI : Fintype M.machine.tm.K := M.machine.tm.kFin
+  letI : Fintype M.machine.tm.Λ := M.machine.tm.ΛFin
+  letI : Fintype M.machine.tm.σ := M.machine.tm.σFin
+  letI : Fintype (Option (M.machine.tm.Γ M.machine.tm.k₀)) := inferInstance
+  letI : DecidableEq (HighBandLiftStackIndex M Unit) := inferInstance
+  letI : Fintype (HighBandLiftStackIndex M Unit) := inferInstance
+  letI : Fintype (HighBandLiftLabel M Unit) := inferInstance
+  letI : Fintype (HighBandLiftState M Unit) := inferInstance
+  exact
+    { K := HighBandLiftStackIndex M Unit
+      kDecidableEq := inferInstance
+      kFin := inferInstance
+      k₀ := Sum.inl M.machine.tm.k₀
+      k₁ := Sum.inl M.machine.tm.k₁
+      Γ := highBandLiftAlphabet M Unit highBandMinFacLiftAuxAlphabet
+      Λ := HighBandLiftLabel M Unit
+      main := Sum.inl M.machine.tm.main
+      ΛFin := inferInstance
+      σ := HighBandLiftState M Unit
+      initialState := Sum.inl M.machine.tm.initialState
+      σFin := inferInstance
+      Γk₀Fin := inferInstance
+      m := highBandMinFacLiftOneCallProgram M }
+
+/-- The binary input to the lifted one-call machine, with every original
+input symbol embedded into the option alphabet. -/
+def highBandMinFacLiftOneCallInput (M : HighBandMinFacMachine) (n : ℕ) :
+    List (Option (M.machine.tm.Γ M.machine.tm.k₀)) :=
+  (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat n)).map some
+
+/-- The binary minFac output expected on the lifted one-call output stack. -/
+def highBandMinFacLiftOneCallOutput (M : HighBandMinFacMachine) (n : ℕ) :
+    List (Option (M.machine.tm.Γ M.machine.tm.k₁)) :=
+  (List.map M.machine.outputAlphabet.invFun
+    (Computability.encodeNat (Nat.minFac n))).map some
+
 end ThreeTen
 end DirichletDivisor
