@@ -1107,6 +1107,10 @@ theorem highBand_kernel_poisson_pair_hasSum (T x : ℝ) (hT : 1 ≤ T) :
     rw [hpairValue]
     exact hpair
   have hscaled := hpair'.mul_left T⁻¹
+  have hscaled' : HasSum
+      (fun n : ℕ => T⁻¹ * gneg n + T⁻¹ * gpos n)
+      (T⁻¹ * (latticeSum - F 0)) := by
+    simpa only [mul_add] using hscaled
   have hfun :
       (fun n : ℕ => T⁻¹ * gneg n + T⁻¹ * gpos n) =
         (fun n : ℕ =>
@@ -1115,8 +1119,8 @@ theorem highBand_kernel_poisson_pair_hasSum (T x : ℝ) (hT : 1 ≤ T) :
     funext n
     dsimp [gneg, gpos, F]
     congr 1 <;> push_cast <;> ring
-  rw [hfun] at hscaled
-  simpa [F, latticeSum] using hscaled
+  rw [hfun] at hscaled'
+  simpa [F, latticeSum] using hscaled'
 
 
 /-- The actual active-band Poisson identity rewritten as a bilateral
