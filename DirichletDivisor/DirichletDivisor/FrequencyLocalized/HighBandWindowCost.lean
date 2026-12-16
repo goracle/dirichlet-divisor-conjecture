@@ -86,5 +86,64 @@ theorem highBand_factorization_calls_le_balanced
         _ = (N : ℝ) ^ (3 / 10 : ℝ) *
               (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by ring
 
+
+/-- The middle-transition part of the harmonic weight at scale H. -/
+noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
+  highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
+
+/-- Exact weighted partition: the middle-transition weight plus all active
+high-band weights equals t⁻². This is the pointwise identity needed before
+summing the Poisson formulas band by band. -/
+theorem highBand_weight_partition
+    (t H : ℝ) (hH : 0 < H) (J : ℕ)
+    (hJ : t ≤ H * 2 ^ J) :
+    highBandMiddleWeight H t +
+      ∑ j ∈ Finset.range J,
+        highBandWeight (H * 2 ^ (j + 1)) t = t ^ (-2 : ℝ) := by
+  unfold highBandMiddleWeight highBandWeight
+  have hpart := highBand_transition_plus_bands_eq_one t H hH J hJ
+  calc
+    highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ) +
+        ∑ j ∈ Finset.range J,
+          highThetaBand (t / (H * 2 ^ (j + 1))) * t ^ (-2 : ℝ)
+        =
+        (highThetaCut (t / (2 * H)) +
+          ∑ j ∈ Finset.range J,
+            highThetaBand (t / (H * 2 ^ (j + 1)))) * t ^ (-2 : ℝ) := by
+          rw [← Finset.sum_mul]
+          ring
+    _ = t ^ (-2 : ℝ) := by rw [hpart]; ring
+
+/-- For an integer harmonic h, the finite middle/high frequency partition
+is exact whenever the last dyadic scale reaches h. -/
+theorem highBand_integer_weight_partition
+    (h : ℕ) (H : ℝ) (hH : 0 < H) (J : ℕ)
+    (hJ : (h : ℝ) ≤ H * 2 ^ J) :
+    highBandMiddleWeight H (h : ℝ) +
+      ∑ j ∈ Finset.range J,
+        highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) =
+      (h : ℝ) ^ (-2 : ℝ) :=
+  highBand_weight_partition (h : ℝ) H hH J hJ
+
+/-- Above 2H, all of the inverse-square harmonic weight is carried by the
+finite active high bands. -/
+theorem highBand_integer_weights_eq_inv_sq_of_ge_twoH
+    (h : ℕ) (H : ℝ) (hH : 0 < H) (J : ℕ)
+    (h2H : 2 * H ≤ (h : ℝ))
+    (hJ : (h : ℝ) ≤ H * 2 ^ J) :
+    ∑ j ∈ Finset.range J,
+      highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) =
+      (h : ℝ) ^ (-2 : ℝ) := by
+  have hcut : highBandMiddleWeight H (h : ℝ) = 0 := by
+    unfold highBandMiddleWeight
+    have htheta : highThetaCut ((h : ℝ) / (2 * H)) = 0 := by
+      apply highThetaCut_eq_zero
+      exact (le_div_iff₀ (by positivity : 0 < 2 * H)).2 h2H
+    rw [htheta, zero_mul]
+  have hpart := highBand_integer_weight_partition h H hH J hJ
+  rw [hcut] at hpart
+  simpa using hpart
+
+
 end ThreeTen
 end DirichletDivisor
