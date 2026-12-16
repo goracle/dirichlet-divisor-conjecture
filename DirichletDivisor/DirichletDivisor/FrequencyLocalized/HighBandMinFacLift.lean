@@ -743,5 +743,34 @@ def highBandMinFacLiftOneCall_outputs (M : HighBandMinFacMachine)
     hRun hReturn
   simpa [Nat.add_comm] using hCombined
 
+
+/-- Bundle the lifted finite machine with its exact wrapped binary encodings.
+The encoding alphabet is `Option` of the original machine alphabet, and
+the encoding maps every bit to `some bit`; this makes the alphabet
+equivalences definitional identities and preserves input length. -/
+def highBandMinFacLiftOneCallComputableInTime (M : HighBandMinFacMachine) :
+    Turing.TM2ComputableInTime
+      (fun n => highBandMinFacLiftOneCallInput M n)
+      (fun n => highBandMinFacLiftOneCallOutput M n)
+      Nat.minFac where
+  tm := highBandMinFacLiftOneCallFinTM2 M
+  inputAlphabet := Equiv.refl _
+  outputAlphabet := Equiv.refl _
+  time := fun s => M.machine.time s + 1
+  outputsFun := by
+    intro n
+    simpa [highBandMinFacLiftOneCallInput] using
+      highBandMinFacLiftOneCall_outputs M n
+
+/-- Every stack alphabet of the bundled one-call machine is finite. -/
+theorem highBandMinFacLiftOneCall_finiteAlphabets
+    (M : HighBandMinFacMachine) :
+    ∀ k,
+      Finite ((highBandMinFacLiftOneCallFinTM2 M).Γ k) := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  letI : Fintype M.machine.tm.K := M.machine.tm.kFin
+  exact highBandLift_finiteAlphabets M Unit
+    highBandMinFacLiftAuxAlphabet (fun _ => inferInstance)
+
 end ThreeTen
 end DirichletDivisor
