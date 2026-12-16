@@ -3319,5 +3319,130 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_rpow
     (fun m => highBandRepeatedMinFacCostUpperBound m C_F ε)
     hN hY hH hCproduct hCost
 
+
+/-- Unit-cost arithmetic-operation proxy for expanding all exponent choices
+of the prime-factor list into divisors. There are tau(n) partial products at
+each of at most Omega(n)+1 levels. This is an operation-count model; it does
+not yet charge binary multiplication bit complexity. -/
+noncomputable def highBandDivisorGenerationCostUpperBound (n : ℕ) : ℝ :=
+  ((n.divisors).card : ℝ) *
+    ((highBandRepeatedMinFacCount n + 1 : ℕ) : ℝ)
+
+/-- The divisor-expansion tree has subpower arithmetic-operation count:
+tau(n) times the number of prime-factor levels is at most C_epsilon n^epsilon.
+Both factors use the already proved divisor envelope with exponent epsilon/2. -/
+theorem highBand_divisor_generation_cost_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_gen : ℝ, 0 ≤ C_gen ∧
+      ∀ n : ℕ, n ≠ 0 →
+        highBandDivisorGenerationCostUpperBound n ≤
+          C_gen * (n : ℝ) ^ ε := by
+  have hδ : 0 < ε / 2 := by positivity
+  obtain ⟨C_tau, hCtau, hTau⟩ :=
+    highBand_divisor_card_rpow_envelope (ε / 2) hδ
+  obtain ⟨C_iter, hCiter, hIter⟩ :=
+    highBand_repeated_minFac_count_rpow_envelope (ε / 2) hδ
+  refine ⟨C_tau * C_iter, mul_nonneg hCtau hCiter, ?_⟩
+  intro n hn
+  have hnpos : 0 < (n : ℝ) :=
+    Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+  have hdivisors :
+      ((n.divisors).card : ℝ) ≤
+        C_tau * (n : ℝ) ^ (ε / 2) := hTau n hn
+  have hlevels :
+      ((highBandRepeatedMinFacCount n + 1 : ℕ) : ℝ) ≤
+        C_iter * (n : ℝ) ^ (ε / 2) := hIter n hn
+  calc
+    highBandDivisorGenerationCostUpperBound n
+        ≤ (C_tau * (n : ℝ) ^ (ε / 2)) *
+            (C_iter * (n : ℝ) ^ (ε / 2)) := by
+          unfold highBandDivisorGenerationCostUpperBound
+          exact mul_le_mul hdivisors hlevels (by positivity) (by positivity)
+    _ = (C_tau * C_iter) *
+          ((n : ℝ) ^ (ε / 2) * (n : ℝ) ^ (ε / 2)) := by ring
+    _ = (C_tau * C_iter) * (n : ℝ) ^ ((ε / 2) + (ε / 2)) := by
+          rw [← Real.rpow_add hnpos]
+    _ = (C_tau * C_iter) * (n : ℝ) ^ ε := by
+          congr 1
+          congr 1
+          ring
+
+/-- The repeated minimum-factor extraction and the divisor-expansion tree
+together have subpower arithmetic-operation cost, conditional only on the
+per-call minimum-factor cost envelope. The exponent epsilon is arbitrary. -/
+theorem highBand_complete_factorization_arithmetic_cost_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_iter C_gen : ℝ, 0 ≤ C_iter ∧ 0 ≤ C_gen ∧
+      ∀ n : ℕ, n ≠ 0 → ∀ C_F : ℝ, 0 ≤ C_F →
+        highBandRepeatedMinFacCostUpperBound n C_F (ε / 2) +
+            highBandDivisorGenerationCostUpperBound n ≤
+          (C_iter * C_F + C_gen) * (n : ℝ) ^ ε := by
+  have hδ : 0 < ε / 2 := by positivity
+  obtain ⟨C_iter, hCiter, hMinFac⟩ :=
+    highBand_repeated_minFac_cost_upper_bound_rpow_envelope (ε / 2) hδ
+  obtain ⟨C_gen, hCgen, hDivisorGen⟩ :=
+    highBand_divisor_generation_cost_rpow_envelope ε hε
+  refine ⟨C_iter, C_gen, hCiter, hCgen, ?_⟩
+  intro n hn C_F hCF
+  have hnpos : 0 < (n : ℝ) :=
+    Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+  calc
+    highBandRepeatedMinFacCostUpperBound n C_F (ε / 2) +
+        highBandDivisorGenerationCostUpperBound n
+        ≤ (C_iter * C_F) * (n : ℝ) ^ ε +
+            C_gen * (n : ℝ) ^ ε :=
+      add_le_add (hMinFac n hn C_F hCF) (hDivisorGen n hn)
+    _ = (C_iter * C_F + C_gen) * (n : ℝ) ^ ε := by ring
+
+/-- Full arithmetic-operation proxy for the high-band product window:
+repeated minimum-factor extraction, exponent-tree divisor generation, and
+the existing per-divisor band filtering are all charged once per product.
+Only the minimum-factor call itself remains a conditional subpower input. -/
+theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_and_divisor_generation_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∃ C_iter C_gen C_tau : ℝ,
+        0 ≤ C_iter ∧ 0 ≤ C_gen ∧ 0 ≤ C_tau ∧
+          ∀ N Y : ℕ, ∀ H C_F : ℝ,
+            N₀ ≤ (N : ℝ) →
+            Y ^ 30 ≤ N ^ 11 →
+            (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+            0 ≤ C_F →
+            highBandFactorizationWork N Y (highBandFiniteBandCount N)
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (fun m =>
+                  highBandRepeatedMinFacCostUpperBound m C_F (ε / 2) +
+                    highBandDivisorGenerationCostUpperBound m) ≤
+              (N : ℝ) ^ (3 / 10 : ℝ) *
+                (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+                  ((C_iter * C_F + C_gen) * (2 * (N : ℝ)) ^ ε +
+                    (3 / Real.log 2 * Real.log (N : ℝ)) *
+                      (C_tau * (2 * (N : ℝ)) ^ ε)) := by
+  have hδ : 0 < ε / 2 := by positivity
+  obtain ⟨C_iter, C_gen, hCiter, hCgen, hArithmetic⟩ :=
+    highBand_complete_factorization_arithmetic_cost_rpow_envelope ε hε
+  obtain ⟨N₀, hN₀, C_tau, hCtau, hWork⟩ :=
+    highBand_factorization_work_eventually_balanced_log_count_of_factor_rpow_envelope
+      ε hε
+  refine ⟨N₀, hN₀, C_iter, C_gen, C_tau,
+    hCiter, hCgen, hCtau, ?_⟩
+  intro N Y H C_F hN hY hH hCF
+  let C_package : ℝ := C_iter * C_F + C_gen
+  have hCpackage : 0 ≤ C_package := by
+    dsimp [C_package]
+    positivity
+  have hPackage :
+      ∀ m : ℕ, 0 < m →
+        highBandRepeatedMinFacCostUpperBound m C_F (ε / 2) +
+            highBandDivisorGenerationCostUpperBound m ≤
+          C_package * (m : ℝ) ^ ε := by
+    intro m hm
+    simpa [C_package] using hArithmetic m (Nat.ne_of_gt hm) C_F hCF
+  exact hWork N Y H C_package
+    (fun m =>
+      highBandRepeatedMinFacCostUpperBound m C_F (ε / 2) +
+        highBandDivisorGenerationCostUpperBound m)
+    hN hY hH hCpackage hPackage
+
 end ThreeTen
 end DirichletDivisor
