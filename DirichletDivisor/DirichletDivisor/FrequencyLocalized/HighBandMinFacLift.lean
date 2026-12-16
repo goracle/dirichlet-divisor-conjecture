@@ -290,6 +290,92 @@ theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
       simp [highBandLiftStmt.eq_7, Turing.TM2.stepAux.eq_7,
         highBandLiftCfg]
 
+/-- One actual machine step of the embedded minFac program is exactly
+the lifted image of the corresponding original TM2 step. This upgrades the
+statement-level correspondence above to the machine's configuration-level
+transition relation. -/
+theorem highBandLift_step_original (M : HighBandMinFacMachine)
+    (W : Type) [DecidableEq W] (WΓ : W → Type) (WL : Type) (WS : Type)
+    (resumeLabel : WL)
+    (c : Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ)
+    (label : M.machine.tm.Λ)
+    (hc : c.l = some label) :
+    Turing.TM2.step
+        (highBandLiftProgram M W WΓ WL WS resumeLabel
+          (fun _ => Turing.TM2.Stmt.halt))
+        (highBandLiftCfg M W WΓ WL WS resumeLabel c) =
+      some (highBandLiftCfg M W WΓ WL WS resumeLabel
+        (Turing.TM2.stepAux (M.machine.tm.m label) c.var c.stk)) := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  letI : DecidableEq (HighBandLiftStackIndex M W) := inferInstance
+  cases c with
+  | mk l s S =>
+      cases l with
+      | none =>
+          simp at hc
+      | some label' =>
+          cases hc
+          change some (Turing.TM2.stepAux
+              (highBandLiftProgram M W WΓ WL WS resumeLabel
+                (fun _ => Turing.TM2.Stmt.halt) (Sum.inl label'))
+              (Sum.inl s) (highBandLiftStacks M W WΓ S)) =
+            some (highBandLiftCfg M W WΓ WL WS resumeLabel
+              (Turing.TM2.stepAux (M.machine.tm.m label') s S))
+          rw [highBandLiftProgram_original]
+          exact congrArg some
+            (highBandLiftStmt_stepAux M W WΓ WL WS resumeLabel
+              (M.machine.tm.m label') s S)
+
+/-- At the return boundary, the lifted original program has redirected
+control to the wrapper continuation while retaining the original terminal
+internal state. -/
+@[simp] theorem highBandLift_haltConfig_label (M : HighBandMinFacMachine)
+    (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
+    (resumeLabel : WL) (n : ℕ) :
+    (highBandLiftCfg M W WΓ WL WS resumeLabel
+      (highBandMinFacHaltConfig M n)).l = some (Sum.inr resumeLabel) :=
+  rfl
+
+@[simp] theorem highBandLift_haltConfig_state (M : HighBandMinFacMachine)
+    (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
+    (resumeLabel : WL) (n : ℕ) :
+    (highBandLiftCfg M W WΓ WL WS resumeLabel
+      (highBandMinFacHaltConfig M n)).var =
+        Sum.inl M.machine.tm.initialState :=
+  rfl
+
+/-- The result stack at the return boundary still contains the exact
+minimum-factor encoding, now stored in the Option-wrapped alphabet. -/
+theorem highBandLift_haltConfig_output_stack (M : HighBandMinFacMachine)
+    (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
+    (resumeLabel : WL) (n : ℕ) :
+    (highBandLiftCfg M W WΓ WL WS resumeLabel
+      (highBandMinFacHaltConfig M n)).stk (Sum.inl M.machine.tm.k₁) =
+        (highBandMinFacOutput M n).map some := by
+  change ((highBandMinFacHaltConfig M n).stk M.machine.tm.k₁).map some =
+    (highBandMinFacOutput M n).map some
+  rw [highBand_minFac_halt_output_stack]
+
+/-- Every non-output stack of the minFac subroutine is empty at the wrapper
+continuation boundary. -/
+theorem highBandLift_haltConfig_other_stack_empty (M : HighBandMinFacMachine)
+    (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
+    (resumeLabel : WL) (n : ℕ)
+    (k : M.machine.tm.K) (hk : k ≠ M.machine.tm.k₁) :
+    (highBandLiftCfg M W WΓ WL WS resumeLabel
+      (highBandMinFacHaltConfig M n)).stk (Sum.inl k) = [] := by
+  change ((highBandMinFacHaltConfig M n).stk k).map some = []
+  rw [highBand_minFac_halt_other_stack_empty M n k hk]
+  rfl
+
+/-- Wrapper-owned stacks are untouched by a minFac invocation. -/
+@[simp] theorem highBandLift_haltConfig_wrapper_stack_empty
+    (M : HighBandMinFacMachine) (W : Type) (WΓ : W → Type)
+    (WL : Type) (WS : Type) (resumeLabel : WL) (n : ℕ) (w : W) :
+    (highBandLiftCfg M W WΓ WL WS resumeLabel
+      (highBandMinFacHaltConfig M n)).stk (Sum.inr w) = [] :=
+  rfl
+
 @[simp] theorem highBandLiftStmt_halt (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
     (resumeLabel : WL) :
