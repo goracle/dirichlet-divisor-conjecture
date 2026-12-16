@@ -3115,20 +3115,6 @@ theorem highBandRepeatedMinFacOutput_sorted (n : ℕ) :
     List.SortedLE (highBandRepeatedMinFacOutput n) := by
   exact Nat.primeFactorsList_sorted n
 
-/-- The exact factorization-output length inherits the divisor-function
-subpower bound, including one unit for loop setup/termination. -/
-theorem highBandRepeatedMinFacOutput_length_rpow_envelope
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ C_tau : ℝ, 0 ≤ C_tau ∧
-      ∀ n : ℕ, n ≠ 0 →
-        (((highBandRepeatedMinFacOutput n).length + 1 : ℕ) : ℝ) ≤
-          C_tau * (n : ℝ) ^ ε := by
-  obtain ⟨C_tau, hCtau, hCount⟩ :=
-    highBand_repeated_minFac_count_rpow_envelope ε hε
-  refine ⟨C_tau, hCtau, ?_⟩
-  intro n hn
-  simpa only [highBandRepeatedMinFacOutput_length] using hCount n hn
-
 
 /-- The product of the repeated minimum-factor output is exactly its input. -/
 theorem highBandRepeatedMinFacOutput_prod
@@ -3149,16 +3135,7 @@ theorem highBandRepeatedMinFacOutput_length
     _ = n.factorization.sum (fun _ k => k) :=
       ArithmeticFunction.cardFactors_eq_sum_factorization
     _ = ∑ p ∈ n.primeFactors, n.factorization p := by
-      simp [Finsupp.sum, Finsupp.support_factorization]
-
-/-- The number of prime factors emitted, plus the one loop-termination
-unit, is bounded by the number of divisors. -/
-theorem highBandRepeatedMinFacOutput_length_add_one_le_divisor_card
-    (n : ℕ) (hn : n ≠ 0) :
-    (highBandRepeatedMinFacOutput n).length + 1 ≤
-      (n.divisors).card := by
-  rw [highBandRepeatedMinFacOutput_length]
-  exact highBand_repeated_minFac_count_succ_le_divisor_card n hn
+      simp [Finsupp.sum, Nat.support_factorization]
 
 
 private theorem highBand_one_add_sum_le_prod_add_one
@@ -3220,6 +3197,29 @@ theorem highBand_repeated_minFac_count_rpow_envelope
     exact_mod_cast
       (highBand_repeated_minFac_count_succ_le_divisor_card n hn)
   exact hcount.trans (hTau n hn)
+
+/-- The number of prime factors emitted, plus the one loop-termination
+unit, is bounded by the number of divisors. -/
+theorem highBandRepeatedMinFacOutput_length_add_one_le_divisor_card
+    (n : ℕ) (hn : n ≠ 0) :
+    (highBandRepeatedMinFacOutput n).length + 1 ≤
+      (n.divisors).card := by
+  rw [highBandRepeatedMinFacOutput_length]
+  exact highBand_repeated_minFac_count_succ_le_divisor_card n hn
+
+/-- The exact factorization-output length inherits the divisor-function
+subpower bound, including one unit for loop setup/termination. -/
+theorem highBandRepeatedMinFacOutput_length_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_tau : ℝ, 0 ≤ C_tau ∧
+      ∀ n : ℕ, n ≠ 0 →
+        (((highBandRepeatedMinFacOutput n).length + 1 : ℕ) : ℝ) ≤
+          C_tau * (n : ℝ) ^ ε := by
+  obtain ⟨C_tau, hCtau, hCount⟩ :=
+    highBand_repeated_minFac_count_rpow_envelope ε hε
+  refine ⟨C_tau, hCtau, ?_⟩
+  intro n hn
+  simpa only [highBandRepeatedMinFacOutput_length] using hCount n hn
 
 /-- Upper-bound model for the repeated minimum-factor loop: charge one
 unit per extraction plus one unit for setup/termination, each at the
@@ -3584,7 +3584,7 @@ theorem highBand_complete_factorization_bit_cost_rpow_envelope
         highBandDivisorGenerationBitCostUpperBound n
         ≤ (C_iter * C_F) * (n : ℝ) ^ ε +
             C_bit * (n : ℝ) ^ ε :=
-      add_le_add hMinFac' (hDivisorGen n hn)
+      add_le_add hMinFac' (hDivisorGen n (Nat.pos_of_ne_zero hn))
     _ = (C_iter * C_F + C_bit) * (n : ℝ) ^ ε := by ring
 
 /-- End-to-end high-band window cost with the divisor-list expansion charged
@@ -3686,11 +3686,6 @@ theorem highBand_minFac_and_quotient_call_cost_rpow_envelope
           add_le_add (hMinFac n hn) (hLog n hn1)
     _ = (C_F + C_log) * (n : ℝ) ^ ε := by ring
 
-/-- Complete high-band product-window operation count with both missing
-arithmetic steps charged: each repeated minFac call includes its quotient
-update, and divisor expansion includes schoolbook multiplication bit cost.
-The only remaining algorithmic hypothesis is the per-call minFac time
-envelope itself. -/
 /-- End-to-end high-band product-window cost with both missing
 arithmetic steps charged: each repeated minFac call includes its quotient
 update, and divisor expansion includes schoolbook multiplication bit cost.
@@ -3782,7 +3777,7 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_quot
           ≤ (C_iter * C_call) * (m : ℝ) ^ ε +
               C_bit * (m : ℝ) ^ ε :=
             add_le_add (hRepeatedCost m hm)
-              (hDivisorBits m (Nat.ne_of_gt hm))
+              (hDivisorBits m hm)
       _ = C_package * (m : ℝ) ^ ε := by
             dsimp [C_package]
             ring
