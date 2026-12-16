@@ -206,8 +206,13 @@ theorem highBandLiftStacks_update (M : HighBandMinFacMachine)
       highBandLiftStacks M W WΓ (Function.update S k xs) := by
   funext j
   cases j with
-  | inl j => by_cases h : j = k <;> simp [highBandLiftStacks, Function.update, h]
-  | inr w => simp [highBandLiftStacks, Function.update]
+  | inl j =>
+      by_cases h : j = k
+      · subst j
+        simp [highBandLiftStacks, Function.update]
+      · simp [highBandLiftStacks, Function.update, h]
+  | inr w =>
+      simp [highBandLiftStacks, Function.update]
 
 /-- One complete TM2 statement of the minFac program, when started in
 the embedded subroutine state and with the original stacks embedded, has
@@ -228,30 +233,50 @@ theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
         (Turing.TM2.stepAux q s S) := by
   induction q generalizing s S with
   | push k f q ih =>
-      rw [highBandLiftStmt.eq_1, Turing.TM2.stepAux.eq_1]
+      simp only [highBandLiftStmt.eq_1, Turing.TM2.stepAux.eq_1]
+      change Turing.TM2.stepAux
+          (highBandLiftStmt M W WΓ WL WS resumeLabel q) (Sum.inl s)
+          (Function.update (highBandLiftStacks M W WΓ S) (Sum.inl k)
+            (some (f s) :: (S k).map some)) =
+        highBandLiftCfg M W WΓ WL WS resumeLabel
+          (Turing.TM2.stepAux q s (Function.update S k (f s :: S k)))
       rw [← highBandLiftStacks_update]
       exact ih s (Function.update S k (f s :: S k))
   | peek k f q ih =>
-      rw [highBandLiftStmt.eq_2, Turing.TM2.stepAux.eq_2]
-      simpa using ih (f s (S k).head?) S
+      simp only [highBandLiftStmt.eq_2, Turing.TM2.stepAux.eq_2]
+      have hhead :
+          Option.join ((highBandLiftStacks M W WΓ S (Sum.inl k)).head?) =
+            (S k).head? := by
+        change Option.join (((S k).map some).head?) = (S k).head?
+        cases S k <;> rfl
+      rw [hhead]
+      exact ih (f s (S k).head?) S
   | pop k f q ih =>
-      rw [highBandLiftStmt.eq_3, Turing.TM2.stepAux.eq_3]
-      have htail : (List.map some (S k)).tail = List.map some (S k).tail := by
+      simp only [highBandLiftStmt.eq_3, Turing.TM2.stepAux.eq_3]
+      have hhead :
+          Option.join ((highBandLiftStacks M W WΓ S (Sum.inl k)).head?) =
+            (S k).head? := by
+        change Option.join (((S k).map some).head?) = (S k).head?
+        cases S k <;> rfl
+      have htail :
+          (highBandLiftStacks M W WΓ S (Sum.inl k)).tail =
+            (S k).tail.map some := by
+        change ((S k).map some).tail = (S k).tail.map some
         simp
-      rw [htail, ← highBandLiftStacks_update]
-      simpa using ih (f s (S k).head?) (Function.update S k (S k).tail)
+      rw [hhead, htail, ← highBandLiftStacks_update]
+      exact ih (f s (S k).head?) (Function.update S k (S k).tail)
   | load f q ih =>
-      rw [highBandLiftStmt.eq_4, Turing.TM2.stepAux.eq_4]
+      simp only [highBandLiftStmt.eq_4, Turing.TM2.stepAux.eq_4]
       exact ih (f s) S
   | branch f qt qf iht ihf =>
-      rw [highBandLiftStmt.eq_5, Turing.TM2.stepAux.eq_5]
+      simp only [highBandLiftStmt.eq_5, Turing.TM2.stepAux.eq_5]
       cases hf : f s <;> simp [hf, iht, ihf]
   | goto f =>
-      rw [highBandLiftStmt.eq_6, Turing.TM2.stepAux.eq_6]
-      rfl
+      simp [highBandLiftStmt.eq_6, Turing.TM2.stepAux.eq_6,
+        highBandLiftCfg, highBandLiftStacks]
   | halt =>
-      rw [highBandLiftStmt.eq_7, Turing.TM2.stepAux.eq_7]
-      rfl
+      simp [highBandLiftStmt.eq_7, Turing.TM2.stepAux.eq_7,
+        highBandLiftCfg, highBandLiftStacks]
 
 @[simp] theorem highBandLiftStmt_halt (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) (WL : Type) (WS : Type)
