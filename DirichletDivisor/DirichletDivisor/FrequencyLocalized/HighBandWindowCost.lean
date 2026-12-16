@@ -2337,7 +2337,7 @@ theorem highBand_factorization_work_le_balanced
               N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) *
             (F + ((J : ℝ) + 1) * D) :=
           highBand_factorization_work_le N Y J
-            (9 * (Real.log (N : ℝ)) ^ 2) H F D factorCost hF hD hDnonneg
+            (9 * (Real.log (N : ℝ)) ^ 2) H F D factorCost hF hD
     _ ≤ ((N : ℝ) ^ (3 / 10 : ℝ) *
           (18 * (Real.log (N : ℝ)) ^ 2 + 1)) *
             (F + ((J : ℝ) + 1) * D) :=
