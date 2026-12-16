@@ -218,9 +218,11 @@ theorem encodedFactorStorageCells_le_size_mul_size_add_one
           apply list_sum_le_length_mul_bound
           intro k hk
           obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hk
-          have hmem : p ∈ n.primeFactorsList := by
-            rw [← factors_eq_primeFactorsList t, highBandRepeatedMinFacOutput]
+          have hmem' : p ∈ highBandRepeatedMinFacOutput n := by
+            rw [← factors_eq_primeFactorsList t]
             exact hp
+          have hmem : p ∈ n.primeFactorsList := by
+            simpa [highBandRepeatedMinFacOutput] using hmem'
           have hp_le : p ≤ n := Nat.le_of_mem_primeFactorsList hmem
           have hbits : (Computability.encodeNat p).length ≤ Nat.size n := by
             rw [highBand_encodeNat_length_eq_size]
@@ -231,6 +233,23 @@ theorem encodedFactorStorageCells_le_size_mul_size_add_one
           rw [← calls_eq_factors_length t]
     _ ≤ Nat.size n * (Nat.size n + 1) :=
           Nat.mul_le_mul_right _ (Nat.le_of_lt (calls_lt_input_size t hn))
+
+
+/-- A looser but simpler quadratic form of the factor-buffer bound. Since
+every positive input has at least one binary digit, the output buffer takes
+at most twice the square of the input bit length. -/
+theorem encodedFactorStorageCells_le_two_mul_size_sq
+    {M : HighBandMinFacMachine} {n : ℕ}
+    (t : HighBandMinFacRestartTrace M n) (hn : 0 < n) :
+    t.encodedFactorStorageCells ≤ 2 * Nat.size n ^ 2 := by
+  have hsize : 1 ≤ Nat.size n := by
+    rw [highBand_nat_size_eq_log_two_add_one n hn]
+    omega
+  have hbuffer := encodedFactorStorageCells_le_size_mul_size_add_one t hn
+  have hquad :
+      Nat.size n * (Nat.size n + 1) ≤ 2 * Nat.size n ^ 2 := by
+    nlinarith
+  exact hbuffer.trans hquad
 
 /-- A restarted trace exists for every positive input. -/
 theorem exists_of_pos (M : HighBandMinFacMachine) :
