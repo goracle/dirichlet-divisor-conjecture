@@ -653,7 +653,8 @@ theorem highBand_band_interior_pairSet_eq_ray_image
     · rcases hleft with ⟨n, hn, hb⟩
       apply Finset.mem_image.mpr
       refine ⟨⟨a, Sum.inl n⟩, ?_, ?_⟩
-      · rw [Finset.mem_sigma]
+      · change a ∈ Finset.Icc 1 Y ∧
+            Sum.inl n ∈ highBandColumnBandRayIndexSet N a U T
         exact ⟨haMem, Finset.mem_union.mpr
           (Or.inl (Finset.mem_image.mpr
             ⟨n, Finset.mem_range.mpr hn, rfl⟩))⟩
@@ -661,7 +662,8 @@ theorem highBand_band_interior_pairSet_eq_ray_image
     · rcases hright with ⟨n, hn, hb⟩
       apply Finset.mem_image.mpr
       refine ⟨⟨a, Sum.inr n⟩, ?_, ?_⟩
-      · rw [Finset.mem_sigma]
+      · change a ∈ Finset.Icc 1 Y ∧
+            Sum.inr n ∈ highBandColumnBandRayIndexSet N a U T
         exact ⟨haMem, Finset.mem_union.mpr
           (Or.inr (Finset.mem_image.mpr
             ⟨n, Finset.mem_range.mpr hn, rfl⟩))⟩
@@ -695,7 +697,11 @@ theorem highBand_band_interior_pairSet_eq_ray_image
           (Finset.mem_Icc.mp haMem).1
           (Finset.mem_Icc.mp haMem).2
           hU hH hHT hwindow (Finset.mem_range.mp hn)
-      simpa [hnat] using hpair
+      have hcoordinate :
+          (highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)).toNat = b := hnat
+      rw [← hcoordinate]
+      exact hpair
     · rcases Finset.mem_image.mp hsR with ⟨n, hn, rfl⟩
       have hpair :=
         highBand_column_floor_right_prefix_mem_band_interior
@@ -703,7 +709,11 @@ theorem highBand_band_interior_pairSet_eq_ray_image
           (Finset.mem_Icc.mp haMem).1
           (Finset.mem_Icc.mp haMem).2
           hU hH hHT hwindow (Finset.mem_range.mp hn)
-      simpa [hnat] using hpair
+      have hcoordinate :
+          (highBandCenteredIntEquiv
+            (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)).toNat = b := hnat
+      rw [← hcoordinate]
+      exact hpair
 
 
 /-- The middle-transition part of the harmonic weight at scale H. -/
