@@ -434,5 +434,118 @@ theorem highBandLift_haltConfig_other_stack_empty (M : HighBandMinFacMachine)
     highBandLiftProgram M W WΓ WL WS resumeLabel wrapper (Sum.inr label) =
       wrapper label := rfl
 
+
+/-- **Whole-run lifting.**  A complete execution of the fixed minFac table,
+from any original configuration to a halted output configuration, is
+simulated by the lifted table with exactly the same number of TM2 steps.
+The original final `halt` step is the transition redirected to
+`resumeLabel`; it is not an extra step after the original run. -/
+theorem highBandLift_iterate_minFac (M : HighBandMinFacMachine)
+    (W : Type) [DecidableEq W] (WΓ : W → Type) (WL : Type) (WS : Type)
+    (resumeLabel : WL)
+    (wrapper : WL →
+      Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
+        (HighBandLiftLabel M WL) (HighBandLiftState M WS))
+    (c₀ : Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) :
+    ∀ n (c₁ : Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ),
+      (let oldNext : Option (Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) →
+          Option (Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) :=
+        fun c => c.bind (Turing.TM2.step M.machine.tm.m)
+       oldNext^[n] (some c₀) = some c₁) →
+      (let newNext :
+          Option (Turing.TM2.Cfg (highBandLiftAlphabet M W WΓ)
+            (HighBandLiftLabel M WL) (HighBandLiftState M WS)) →
+          Option (Turing.TM2.Cfg (highBandLiftAlphabet M W WΓ)
+            (HighBandLiftLabel M WL) (HighBandLiftState M WS)) :=
+        fun c => c.bind (Turing.TM2.step
+          (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper))
+       newNext^[n] (some (highBandLiftCfg M W WΓ WL WS resumeLabel c₀)) =
+        some (highBandLiftCfg M W WΓ WL WS resumeLabel c₁)) := by
+  let lift := highBandLiftCfg M W WΓ WL WS resumeLabel
+  let oldNext :
+      Option (Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) →
+        Option (Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) :=
+    fun c => c.bind (Turing.TM2.step M.machine.tm.m)
+  let newNext :
+      Option (Turing.TM2.Cfg (highBandLiftAlphabet M W WΓ)
+        (HighBandLiftLabel M WL) (HighBandLiftState M WS)) →
+        Option (Turing.TM2.Cfg (highBandLiftAlphabet M W WΓ)
+          (HighBandLiftLabel M WL) (HighBandLiftState M WS)) :=
+    fun c => c.bind (Turing.TM2.step
+      (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper))
+  intro n
+  induction n with
+  | zero =>
+      intro c₁ h
+      simp only [Function.iterate_zero_apply] at h ⊢
+      cases Option.some.inj h
+      rfl
+  | succ n ih =>
+      intro c₁ h
+      rw [Function.iterate_succ_apply'] at h ⊢
+      cases hmid : oldNext^[n] (some c₀) with
+      | none =>
+          simp [oldNext, hmid] at h
+      | some cmid =>
+          have hOldStep :
+              Turing.TM2.step M.machine.tm.m cmid = some c₁ := by
+            simpa [oldNext, hmid] using h
+          have hprefix :
+              newNext^[n] (some (lift c₀)) = some (lift cmid) :=
+            ih cmid hmid
+          have hLiftStep : Turing.TM2.step
+              (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper)
+              (lift cmid) = some (lift c₁) := by
+            cases cmid with
+            | mk l s S =>
+              cases l with
+              | none =>
+                  simp [Turing.TM2.step] at hOldStep
+              | some label =>
+                  have hOldCalc :
+                      Turing.TM2.step M.machine.tm.m
+                          ⟨some label, s, S⟩ =
+                        some (Turing.TM2.stepAux (M.machine.tm.m label) s S) := rfl
+                  have hEq :
+                      Turing.TM2.stepAux (M.machine.tm.m label) s S = c₁ :=
+                    Option.some.inj (hOldCalc.symm.trans hOldStep)
+                  rw [← hEq]
+                  exact highBandLift_step_original M W WΓ WL WS resumeLabel wrapper
+                    ⟨some label, s, S⟩ label rfl
+          calc
+            newNext (newNext^[n] (some (lift c₀))) =
+                newNext (some (lift cmid)) := by rw [hprefix]
+            _ = some (lift c₁) := by simpa [newNext] using hLiftStep
+
+/-- The actual one-call minFac execution witness lifts into the combined
+transition table.  Its original input and output stacks are embedded on the
+left summand; at the end the output is available at the wrapper continuation.
+The time bound is unchanged. -/
+theorem highBandLift_minFac_call_in_time (M : HighBandMinFacMachine)
+    (W : Type) [DecidableEq W] (WΓ : W → Type) (WL : Type) (WS : Type)
+    (resumeLabel : WL)
+    (wrapper : WL →
+      Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
+        (HighBandLiftLabel M WL) (HighBandLiftState M WS))
+    (n : ℕ) :
+    Turing.EvalsToInTime
+      (Turing.TM2.step (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper))
+      (highBandLiftCfg M W WΓ WL WS resumeLabel
+        (Turing.initList M.machine.tm
+          (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat n))))
+      (some (highBandLiftCfg M W WΓ WL WS resumeLabel
+        (highBandMinFacHaltConfig M n)))
+      (M.machine.time (Computability.encodeNat n).length) := by
+  let c₀ := Turing.initList M.machine.tm
+    (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat n))
+  let c₁ := highBandMinFacHaltConfig M n
+  have hRun := highBand_minFac_machine_outputs M n
+  change Turing.EvalsToInTime
+    (Turing.TM2.step M.machine.tm.m) c₀ (some c₁)
+    (M.machine.time (Computability.encodeNat n).length) at hRun
+  refine ⟨⟨hRun.steps, ?_⟩, hRun.steps_le_m⟩
+  exact highBandLift_iterate_minFac M W WΓ WL WS resumeLabel wrapper c₀
+    hRun.steps c₁ hRun.evals_in_steps
+
 end ThreeTen
 end DirichletDivisor
