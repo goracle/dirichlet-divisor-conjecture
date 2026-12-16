@@ -107,5 +107,68 @@ theorem card_window_le (N L : ℝ) (hN : 0 ≤ N) (hL : 0 ≤ L) :
   calc ((window N L).card : ℝ) ≤ ((⌊N + L⌋₊ + 1 - ⌈N - L⌉₊ : ℕ) : ℝ) := by exact_mod_cast hc
     _ ≤ 2 * L + 1 := hcast
 
+
+/-- The finite set of divisor pairs whose product lies in the correction
+window. -/
+noncomputable def windowPairSet (N L : ℝ) (Y X : ℕ) : Finset (ℕ × ℕ) :=
+  ((Icc 1 Y ×ˢ Icc 1 X).filter
+    (fun p : ℕ × ℕ => |N - ((p.1 * p.2 : ℕ) : ℝ)| < L))
+
+/-- The distinct integer products represented by the window pair set.
+This is the set of factorization inputs: each product occurs once, regardless
+of how many divisor pairs or dyadic bands lead to it. -/
+noncomputable def windowProductSet (N L : ℝ) (Y X : ℕ) : Finset ℕ :=
+  (windowPairSet N L Y X).image (fun p : ℕ × ℕ => p.1 * p.2)
+
+/-- The product map sends the finite pair set into the common correction
+window. -/
+theorem windowPairSet_product_mem (N L : ℝ) (Y X : ℕ) :
+    ∀ p ∈ windowPairSet N L Y X, p.1 * p.2 ∈ window N L := by
+  intro p hp
+  unfold windowPairSet at hp
+  exact prod_mem_window N L Y X p hp
+
+/-- Every distinct interior product is a member of the common window. -/
+theorem windowProductSet_subset (N L : ℝ) (Y X : ℕ) :
+    windowProductSet N L Y X ⊆ window N L := by
+  intro m hm
+  obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hm
+  exact windowPairSet_product_mem N L Y X p hp
+
+/-- Once-per-product count: the number of distinct products represented
+by all eligible divisor pairs is at most the number of integers in the
+common correction window. -/
+theorem windowProductSet_card_le (N L : ℝ) (Y X : ℕ) :
+    (windowProductSet N L Y X).card ≤ (window N L).card :=
+  Finset.card_le_card (windowProductSet_subset N L Y X)
+
+/-- The pair set is partitioned by its product, with the exact fiber size
+dYX; this is the finite combinatorial statement behind factoring each
+window integer once and then enumerating its restricted divisors. -/
+theorem windowPairSet_card_eq_sum_dYX (N L : ℝ) (Y X : ℕ) :
+    (windowPairSet N L Y X).card =
+      ∑ m ∈ window N L, dYX Y X m := by
+  unfold windowPairSet
+  rw [Finset.card_eq_sum_card_fiberwise (f := fun p : ℕ × ℕ => p.1 * p.2)
+    (t := window N L) (prod_mem_window N L Y X)]
+  refine Finset.sum_congr rfl (fun m hm => ?_)
+  exact card_fiber N L Y X m hm
+
+/-- The distinct-product factorization request set has the standard
+2L+1 cardinality envelope. -/
+theorem windowProductSet_card_le_radius (N L : ℝ) (Y X : ℕ)
+    (hN : 0 ≤ N) (hL : 0 ≤ L) :
+    ((windowProductSet N L Y X).card : ℝ) ≤ 2 * L + 1 := by
+  exact (Nat.cast_le.mpr (windowProductSet_card_le N L Y X)).trans
+    (card_window_le N L hN hL)
+
+/-- The once-per-integer factorization call set itself is exactly the common
+window; no divisor-pair or band multiplicity occurs in its cardinality. -/
+theorem factorization_window_card_le (N L : ℝ)
+    (hN : 0 ≤ N) (hL : 0 ≤ L) :
+    ((window N L).card : ℝ) ≤ 2 * L + 1 :=
+  card_window_le N L hN hL
+
+
 end ThreeTen
 end DirichletDivisor
