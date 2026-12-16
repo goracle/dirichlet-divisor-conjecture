@@ -1263,5 +1263,462 @@ theorem highBand_all_columns_finite_dyadic_poisson_identity
           rw [Finset.sum_comm]
 
 
+/-- The signed omitted-tail contribution of one column and one dyadic
+high band, including the Poisson prefactor a/T. The two rays are written in
+arithmetic coordinates so this is exactly the remainder in the
+finite-prefix decomposition theorem from BandTail. -/
+noncomputable def highBandColumnBandArithmeticTail
+    (N a : ℕ) (U H : ℝ) (j : ℕ) : ℝ :=
+  ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+    ((∑' n : ℕ,
+      if (a : ℝ) * U / (H * (2 : ℝ) ^ (j + 1)) ≤
+          |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+        highBandKernel
+          (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+            ((N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))
+      else 0) +
+     (∑' n : ℕ,
+      if (a : ℝ) * U / (H * (2 : ℝ) ^ (j + 1)) ≤
+          |(N : ℝ) - (a : ℝ) *
+            ((highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+        highBandKernel
+          (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+            ((N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
+      else 0))
+
+/-- For one column and one active band, the full bilateral Poisson lattice
+is exactly the sum of its two finite positive-divisor ray prefixes and the
+signed arithmetic tail. The strict interior cutoff puts boundary points
+in the tail. -/
+theorem highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
+    (N a Y : ℕ) (U H : ℝ) (j : ℕ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 3 / 2 ≤ H)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    highBandColumnBandLatticeSum N a H j =
+      ((∑ n ∈ Finset.range
+          ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+            highBandColumnFraction N a⌉₊,
+          ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+            highBandKernel
+              ((H * (2 : ℝ) ^ (j + 1)) *
+                (highBandColumnFraction N a + (n : ℝ)))) +
+       (∑ n ∈ Finset.range
+          ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+            (1 - highBandColumnFraction N a)⌉₊,
+          ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+            highBandKernel
+              ((H * (2 : ℝ) ^ (j + 1)) *
+                (1 - highBandColumnFraction N a + (n : ℝ))))) +
+      highBandColumnBandArithmeticTail N a U H j := by
+  classical
+  let T := H * (2 : ℝ) ^ (j + 1)
+  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+    one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+  have hHnonneg : 0 ≤ H := by linarith
+  have hTlower : 3 / 2 ≤ T := by
+    dsimp [T]
+    calc
+      3 / 2 ≤ H := hH
+      _ = H * 1 := by ring
+      _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+        mul_le_mul_of_nonneg_left hpow hHnonneg
+  have hTone : 1 ≤ T := by linarith
+  have hdecomp :=
+    highBand_column_arithmetic_lattice_finite_prefix_decomp
+      N a U T ha hU hTone
+  have hleft :
+      ((a : ℝ) / T) *
+        (∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))) =
+      ∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+        ((a : ℝ) / T) *
+          highBandKernel
+            (T * (highBandColumnFraction N a + (n : ℝ))) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro n hn
+    rw [← highBand_column_floor_left_kernel_eq N a n T ha]
+  have hright :
+      ((a : ℝ) / T) *
+        (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))) =
+      ∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+        ((a : ℝ) / T) *
+          highBandKernel
+            (T * (1 - highBandColumnFraction N a + (n : ℝ))) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro n hn
+    rw [← highBand_column_floor_right_kernel_eq N a n T ha]
+  unfold highBandColumnBandLatticeSum
+  change ((a : ℝ) / T) *
+      (∑' b : ℤ,
+        highBandKernel
+          ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)))) = _
+  rw [hdecomp]
+  change
+    ((a : ℝ) / T) *
+      ((∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))) +
+       (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))) +
+       (∑' n : ℕ,
+        if (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))
+        else 0) +
+       (∑' n : ℕ,
+        if (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
+        else 0)) =
+    ((∑ n ∈ Finset.range
+        ⌈U / T - highBandColumnFraction N a⌉₊,
+        ((a : ℝ) / T) *
+          highBandKernel
+            (T * (highBandColumnFraction N a + (n : ℝ)))) +
+     (∑ n ∈ Finset.range
+        ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+        ((a : ℝ) / T) *
+          highBandKernel
+            (T * (1 - highBandColumnFraction N a + (n : ℝ))))) +
+      ((a : ℝ) / T) *
+        ((∑' n : ℕ,
+          if (a : ℝ) * U / T ≤
+              |(N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+            highBandKernel
+              ((T / (a : ℝ)) *
+                ((N : ℝ) - (a : ℝ) *
+                  ((highBandCenteredIntEquiv
+                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))
+          else 0) +
+         (∑' n : ℕ,
+          if (a : ℝ) * U / T ≤
+              |(N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+            highBandKernel
+              ((T / (a : ℝ)) *
+                ((N : ℝ) - (a : ℝ) *
+                  ((highBandCenteredIntEquiv
+                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
+          else 0)) := by
+    dsimp [highBandColumnBandArithmeticTail]
+    calc
+      ((a : ℝ) / T) *
+          ((∑ n ∈ Finset.range
+              ⌈U / T - highBandColumnFraction N a⌉₊,
+              highBandKernel
+                ((T / (a : ℝ)) *
+                  ((N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))) +
+           (∑ n ∈ Finset.range
+              ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+              highBandKernel
+                ((T / (a : ℝ)) *
+                  ((N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))) +
+           (∑' n : ℕ,
+              if (a : ℝ) * U / T ≤
+                  |(N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+                highBandKernel
+                  ((T / (a : ℝ)) *
+                    ((N : ℝ) - (a : ℝ) *
+                      ((highBandCenteredIntEquiv
+                        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))
+              else 0) +
+           (∑' n : ℕ,
+              if (a : ℝ) * U / T ≤
+                  |(N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+                highBandKernel
+                  ((T / (a : ℝ)) *
+                    ((N : ℝ) - (a : ℝ) *
+                      ((highBandCenteredIntEquiv
+                        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
+              else 0)) =
+        ((∑ n ∈ Finset.range
+            ⌈U / T - highBandColumnFraction N a⌉₊,
+            ((a : ℝ) / T) *
+              highBandKernel
+                (T * (highBandColumnFraction N a + (n : ℝ)))) +
+         (∑ n ∈ Finset.range
+            ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+            ((a : ℝ) / T) *
+              highBandKernel
+                (T * (1 - highBandColumnFraction N a + (n : ℝ))))) +
+          ((a : ℝ) / T) *
+            ((∑' n : ℕ,
+                if (a : ℝ) * U / T ≤
+                    |(N : ℝ) - (a : ℝ) *
+                      ((highBandCenteredIntEquiv
+                        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+                  highBandKernel
+                    ((T / (a : ℝ)) *
+                      ((N : ℝ) - (a : ℝ) *
+                        ((highBandCenteredIntEquiv
+                          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))
+                else 0) +
+             (∑' n : ℕ,
+                if (a : ℝ) * U / T ≤
+                    |(N : ℝ) - (a : ℝ) *
+                      ((highBandCenteredIntEquiv
+                        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+                  highBandKernel
+                    ((T / (a : ℝ) ) *
+                      ((N : ℝ) - (a : ℝ) *
+                        ((highBandCenteredIntEquiv
+                          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
+                else 0)) := by
+        have hLsplit :
+            (∑ n ∈ Finset.range
+                ⌈U / T - highBandColumnFraction N a⌉₊,
+                highBandKernel
+                  ((T / (a : ℝ)) *
+                    ((N : ℝ) - (a : ℝ) *
+                      ((highBandCenteredIntEquiv
+                        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))) =
+              ∑ n ∈ Finset.range
+                ⌈U / T - highBandColumnFraction N a⌉₊,
+                highBandKernel
+                  (T * (highBandColumnFraction N a + (n : ℝ))) := by
+          apply Finset.sum_congr rfl
+          intro n hn
+          rw [← highBand_column_floor_left_kernel_eq N a n T ha]
+        have hRsplit :
+            (∑ n ∈ Finset.range
+                ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+                highBandKernel
+                  ((T / (a : ℝ)) *
+                    ((N : ℝ) - (a : ℝ) *
+                      ((highBandCenteredIntEquiv
+                        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))) =
+              ∑ n ∈ Finset.range
+                ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+                highBandKernel
+                  (T * (1 - highBandColumnFraction N a + (n : ℝ))) := by
+          apply Finset.sum_congr rfl
+          intro n hn
+          rw [← highBand_column_floor_right_kernel_eq N a n T ha]
+        rw [← Finset.mul_sum, hLsplit, ← Finset.mul_sum, hRsplit]
+        ring
+
+/-- Summed over all columns and active dyadic bands, the full bilateral
+lattice is exactly the shared once-per-product interior factorization sum
+plus the signed arithmetic tails. This is the finite interior/tail split
+inside the Poisson lattice, with the central product N retained in its
+ordinary divisor fiber. -/
+theorem highBand_all_columns_lattice_eq_product_fibers_add_arithmetic_tails
+    (N Y J : ℕ) (U H : ℝ)
+    (hU : 0 ≤ U) (hH : 3 / 2 ≤ H)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        highBandColumnBandLatticeSum N a H j) =
+      (∑ j ∈ Finset.range J,
+        ∑ m ∈ highBandFactorizationCalls N Y U H,
+          ∑ p ∈ (Finset.Icc 1 Y ×ˢ
+              Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
+                (fun p : ℕ × ℕ => p.1 * p.2 = m),
+            (if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+                (p.1 : ℝ) * U / (H * (2 : ℝ) ^ (j + 1)) then
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p else 0)) +
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          highBandColumnBandArithmeticTail N a U H j) := by
+  classical
+  have hHpos : 0 < H := by linarith
+  have hcolumn :
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          highBandColumnBandLatticeSum N a H j) =
+      ∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          (((∑ n ∈ Finset.range
+              ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+                highBandColumnFraction N a⌉₊,
+              ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+                highBandKernel
+                  ((H * (2 : ℝ) ^ (j + 1)) *
+                    (highBandColumnFraction N a + (n : ℝ)))) +
+            (∑ n ∈ Finset.range
+              ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+                (1 - highBandColumnFraction N a)⌉₊,
+              ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+                highBandKernel
+                  ((H * (2 : ℝ) ^ (j + 1)) *
+                    (1 - highBandColumnFraction N a + (n : ℝ))))) +
+            highBandColumnBandArithmeticTail N a U H j) := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    apply Finset.sum_congr rfl
+    intro a ha
+    exact highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
+      N a Y U H j
+      (Finset.mem_Icc.mp ha).1
+      (Finset.mem_Icc.mp ha).2
+      hU hH hwindow
+  calc
+    _ = _ := hcolumn
+    _ =
+        (∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 Y,
+            ((∑ n ∈ Finset.range
+                ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+                  highBandColumnFraction N a⌉₊,
+                ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+                  highBandKernel
+                    ((H * (2 : ℝ) ^ (j + 1)) *
+                      (highBandColumnFraction N a + (n : ℝ)))) +
+             (∑ n ∈ Finset.range
+                ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+                  (1 - highBandColumnFraction N a)⌉₊,
+                ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+                  highBandKernel
+                    ((H * (2 : ℝ) ^ (j + 1)) *
+                      (1 - highBandColumnFraction N a + (n : ℝ)))))) +
+         (∑ j ∈ Finset.range J,
+           ∑ a ∈ Finset.Icc 1 Y,
+             highBandColumnBandArithmeticTail N a U H j) := by
+      have hinner :
+          ∀ j ∈ Finset.range J,
+            (∑ a ∈ Finset.Icc 1 Y,
+              (((∑ n ∈ Finset.range
+                  ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+                    highBandColumnFraction N a⌉₊,
+                  ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+                    highBandKernel
+                      ((H * (2 : ℝ) ^ (j + 1)) *
+                        (highBandColumnFraction N a + (n : ℝ)))) +
+               (∑ n ∈ Finset.range
+                  ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+                    (1 - highBandColumnFraction N a)⌉₊,
+                  ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+                    highBandKernel
+                      ((H * (2 : ℝ) ^ (j + 1)) *
+                        (1 - highBandColumnFraction N a + (n : ℝ)))))) +
+               highBandColumnBandArithmeticTail N a U H j)) =
+              (∑ a ∈ Finset.Icc 1 Y,
+                (∑ n ∈ Finset.range
+                    ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+                      highBandColumnFraction N a⌉₊,
+                    ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+                      highBandKernel
+                        ((H * (2 : ℝ) ^ (j + 1)) *
+                          (highBandColumnFraction N a + (n : ℝ)))) +
+                 (∑ n ∈ Finset.range
+                    ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+                      (1 - highBandColumnFraction N a)⌉₊,
+                    ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+                      highBandKernel
+                        ((H * (2 : ℝ) ^ (j + 1)) *
+                          (1 - highBandColumnFraction N a + (n : ℝ))))) +
+               (∑ a ∈ Finset.Icc 1 Y,
+                 highBandColumnBandArithmeticTail N a U H j) := by
+          intro j hj
+          rw [Finset.sum_add_distrib]
+      rw [Finset.sum_add_distrib]
+      apply congrArg (fun z : ℝ => z +
+        (∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 Y,
+            highBandColumnBandArithmeticTail N a U H j))
+      apply Finset.sum_congr rfl
+      intro j hj
+      exact hinner j hj
+    _ =
+        (∑ j ∈ Finset.range J,
+          ∑ m ∈ highBandFactorizationCalls N Y U H,
+            ∑ p ∈ (Finset.Icc 1 Y ×ˢ
+                Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
+                  (fun p : ℕ × ℕ => p.1 * p.2 = m),
+              (if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+                  (p.1 : ℝ) * U / (H * (2 : ℝ) ^ (j + 1)) then
+                highBandPairKernelContribution (N : ℝ)
+                  (H * (2 : ℝ) ^ (j + 1)) p else 0)) +
+        (∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 Y,
+            highBandColumnBandArithmeticTail N a U H j) := by
+      rw [highBand_all_bands_ray_prefixes_eq_product_fibers
+        N Y J U H hU hHpos hwindow]
+
+/-- Directly on the harmonic side, the finite sum over all columns and
+active dyadic bands equals the once-per-product divisor-fiber interior
+plus the signed arithmetic tails. This combines the exact Poisson
+identity with the finite interior/tail decomposition. -/
+theorem highBand_all_columns_harmonic_eq_product_fibers_add_arithmetic_tails
+    (N Y J : ℕ) (U H : ℝ)
+    (hU : 0 ≤ U) (hH : 3 / 2 ≤ H)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    (∑ a ∈ Finset.Icc 1 Y,
+      ∑ j ∈ Finset.range J,
+        highBandColumnBandHarmonicSum N a H j) =
+      (∑ j ∈ Finset.range J,
+        ∑ m ∈ highBandFactorizationCalls N Y U H,
+          ∑ p ∈ (Finset.Icc 1 Y ×ˢ
+              Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
+                (fun p : ℕ × ℕ => p.1 * p.2 = m),
+            (if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+                (p.1 : ℝ) * U / (H * (2 : ℝ) ^ (j + 1)) then
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p else 0)) +
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          highBandColumnBandArithmeticTail N a U H j) := by
+  rw [highBand_all_columns_finite_dyadic_poisson_identity
+    N Y J H (by linarith)]
+  exact highBand_all_columns_lattice_eq_product_fibers_add_arithmetic_tails
+    N Y J U H hU hH hwindow
+
+
 end ThreeTen
 end DirichletDivisor
