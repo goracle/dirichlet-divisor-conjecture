@@ -503,14 +503,19 @@ theorem highBand_kernel_column_sum_tail_le
 /-- Finite geometric sum for the dyadic band reciprocals. -/
 theorem highBand_half_pow_sum_le_two (J : ℕ) :
     (∑ j ∈ Finset.range J, (1 / 2 : ℝ) ^ j) ≤ 2 := by
-  induction J with
-  | zero =>
-      simp
-  | succ J ih =>
-      rw [Finset.sum_range_succ]
-      have hpow : (1 / 2 : ℝ) ^ J ≤ 1 :=
-        pow_le_one₀ (by norm_num) (by norm_num)
-      linarith
+  have hformula : ∀ J : ℕ,
+      (∑ j ∈ Finset.range J, (1 / 2 : ℝ) ^ j) =
+        2 - 2 * (1 / 2 : ℝ) ^ J := by
+    intro J
+    induction J with
+    | zero =>
+        simp
+    | succ J ih =>
+        rw [Finset.sum_range_succ, ih, pow_succ]
+        ring
+  rw [hformula J]
+  have hpow : 0 ≤ (1 / 2 : ℝ) ^ J := by positivity
+  linarith
 
 /-- Sum of reciprocal dyadic scales H * 2^j. -/
 theorem highBand_dyadic_inverse_sum_le (H : ℝ) (hH : 0 < H) (J : ℕ) :
