@@ -86,7 +86,7 @@ product window has radius strictly smaller than N for all sufficiently
 large N. This discharges the radius hypothesis used to place every
 factorization input in (0,2N). -/
 theorem highBand_common_window_radius_lt_self :
-    ∃ N₀ : ℝ, 1 ≤ N₀ ∧
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
       ∀ N Y : ℕ, ∀ H : ℝ,
         N₀ ≤ (N : ℝ) →
         Y ^ 30 ≤ N ^ 11 →
@@ -97,7 +97,8 @@ theorem highBand_common_window_radius_lt_self :
   let N₀ : ℝ := max B ((9 : ℝ) ^ 5)
   refine ⟨N₀, ?_, ?_⟩
   · dsimp [N₀]
-    positivity
+    exact le_trans (by norm_num : (2 : ℝ) ≤ (9 : ℝ) ^ 5)
+      (le_max_right B ((9 : ℝ) ^ 5))
   · intro N Y H hN₀ hY hH
     have hlarge : B ≤ (N : ℝ) :=
       le_trans (le_max_left B ((9 : ℝ) ^ 5)) hN₀
@@ -2741,6 +2742,37 @@ theorem highBand_factorization_work_le_balanced_log_count_of_rpow_envelopes
     highBand_factorization_work_le_balanced_log_count_of_tau_bound
       N Y H F D factorCost hN hY hH hFnonneg hF hTauUniform hDnonneg
   simpa [F, D] using hwork
+
+
+/-- The output-sensitive high-band product routine has a complete
+balanced cost theorem with no additional window-radius or small-N
+hypothesis: the radius estimate above supplies the needed bound once N
+is sufficiently large. -/
+theorem highBand_factorization_work_eventually_balanced_log_count_of_package_rpow_envelope :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N Y : ℕ, ∀ H ε C : ℝ, ∀ factorCost : ℕ → ℝ,
+        N₀ ≤ (N : ℝ) →
+        Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        0 ≤ ε →
+        0 ≤ C →
+        (∀ m : ℕ, 0 < m →
+          factorCost m +
+            ((highBandFiniteBandCount N : ℝ) + 1) *
+              ((m.divisors).card : ℝ) ≤ C * (m : ℝ) ^ ε) →
+        highBandFactorizationWork N Y (highBandFiniteBandCount N)
+            (9 * (Real.log (N : ℝ)) ^ 2) H factorCost ≤
+          (N : ℝ) ^ (3 / 10 : ℝ) *
+            (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+              (C * (2 * (N : ℝ)) ^ ε) := by
+  obtain ⟨N₀, hN₀, hwindow⟩ := highBand_common_window_radius_lt_self
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y H ε C factorCost hN hY hH hε hC hPackage
+  have hN2 : 2 ≤ N := by
+    exact_mod_cast (show (2 : ℝ) ≤ (N : ℝ) from le_trans hN₀ hN)
+  exact highBand_factorization_work_le_balanced_log_count_of_package_rpow_envelope
+    N Y H ε C factorCost hN2 hY hH
+    (hwindow N Y H hN hY hH) hε hC hPackage
 
 
 
