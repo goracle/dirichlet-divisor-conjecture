@@ -129,8 +129,9 @@ machine and prove its combined transition trace and overhead bound.
 
 The module is imported by FrequencyLocalized.lean. Source commits
 3887516 and 239c681 add the trace and its positive-quotient decrease fix;
-the import is registered in a2be3a5. The new code awaits local build
-validation.
+the import is registered in a2be3a5. Commit 63623ea packages the product
+bound as the single-exponent theorem elapsed ≤ C_eta * n^eta. The new code
+awaits local build validation.
 
 ## TM2 composition audit (2026-12-16)
 
