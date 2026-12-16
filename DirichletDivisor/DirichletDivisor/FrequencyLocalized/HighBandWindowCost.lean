@@ -3386,12 +3386,17 @@ theorem highBand_complete_factorization_arithmetic_cost_rpow_envelope
   intro n hn C_F hCF
   have hnpos : 0 < (n : ℝ) :=
     Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+  have hMinFac' :
+      highBandRepeatedMinFacCostUpperBound n C_F (ε / 2) ≤
+        (C_iter * C_F) * (n : ℝ) ^ ε := by
+    simpa only [show (2 : ℝ) * (ε / 2) = ε by ring] using
+      hMinFac n hn C_F hCF
   calc
     highBandRepeatedMinFacCostUpperBound n C_F (ε / 2) +
         highBandDivisorGenerationCostUpperBound n
         ≤ (C_iter * C_F) * (n : ℝ) ^ ε +
             C_gen * (n : ℝ) ^ ε :=
-      add_le_add (hMinFac n hn C_F hCF) (hDivisorGen n hn)
+      add_le_add hMinFac' (hDivisorGen n hn)
     _ = (C_iter * C_F + C_gen) * (n : ℝ) ^ ε := by ring
 
 /-- Full arithmetic-operation proxy for the high-band product window:
@@ -3569,12 +3574,17 @@ theorem highBand_complete_factorization_bit_cost_rpow_envelope
     highBand_divisor_generation_bit_cost_rpow_envelope ε hε
   refine ⟨C_iter, C_bit, hCiter, hCbit, ?_⟩
   intro n hn C_F hCF
+  have hMinFac' :
+      highBandRepeatedMinFacCostUpperBound n C_F (ε / 2) ≤
+        (C_iter * C_F) * (n : ℝ) ^ ε := by
+    simpa only [show (2 : ℝ) * (ε / 2) = ε by ring] using
+      hMinFac n hn C_F hCF
   calc
     highBandRepeatedMinFacCostUpperBound n C_F (ε / 2) +
         highBandDivisorGenerationBitCostUpperBound n
         ≤ (C_iter * C_F) * (n : ℝ) ^ ε +
             C_bit * (n : ℝ) ^ ε :=
-      add_le_add (hMinFac n hn C_F hCF) (hDivisorGen n hn)
+      add_le_add hMinFac' (hDivisorGen n hn)
     _ = (C_iter * C_F + C_bit) * (n : ℝ) ^ ε := by ring
 
 /-- End-to-end high-band window cost with the divisor-list expansion charged
@@ -3757,8 +3767,9 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_quot
           ≤ highBandRepeatedMinFacCostUpperBound m C_call (ε / 2) :=
             highBand_repeated_minFac_and_quotient_cost_le_proxy
               (ε / 2) C_call m minFacCost (hCallCost m hm)
-      _ ≤ (C_iter * C_call) * (m : ℝ) ^ ε :=
-        hRepeated m (Nat.ne_of_gt hm) C_call hCcall
+      _ ≤ (C_iter * C_call) * (m : ℝ) ^ ε := by
+        simpa only [show (2 : ℝ) * (ε / 2) = ε by ring] using
+          hRepeated m (Nat.ne_of_gt hm) C_call hCcall
   have hPackageCost :
       ∀ m : ℕ, 0 < m →
         highBandRepeatedMinFacAndQuotientCostUpperBound m minFacCost +
