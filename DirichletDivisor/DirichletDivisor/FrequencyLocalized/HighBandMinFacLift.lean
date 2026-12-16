@@ -589,6 +589,8 @@ def highBandMinFacLiftOneCallFinTM2 (M : HighBandMinFacMachine) :
   letI : Fintype M.machine.tm.K := M.machine.tm.kFin
   letI : Fintype M.machine.tm.Λ := M.machine.tm.ΛFin
   letI : Fintype M.machine.tm.σ := M.machine.tm.σFin
+  letI : Fintype (M.machine.tm.Γ M.machine.tm.k₀) :=
+    M.machine.tm.Γk₀Fin
   letI : Fintype (Option (M.machine.tm.Γ M.machine.tm.k₀)) := inferInstance
   letI : DecidableEq (HighBandLiftStackIndex M Unit) := inferInstance
   letI : Fintype (HighBandLiftStackIndex M Unit) := inferInstance
