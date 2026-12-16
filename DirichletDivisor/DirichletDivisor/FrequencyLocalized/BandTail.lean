@@ -844,5 +844,69 @@ theorem highBand_kernel_dyadic_column_sum_tail_le
       ring
 
 
+
+/-- Fractional part relative to the integer floor. -/
+noncomputable def highBandFloorFraction (x : ℝ) : ℝ :=
+  x - (⌊x⌋ : ℝ)
+
+/-- Exact decomposition of a real number into its integer floor and
+fractional part. -/
+theorem highBand_floor_fraction_decomp (x : ℝ) :
+    x = (⌊x⌋ : ℝ) + highBandFloorFraction x := by
+  unfold highBandFloorFraction
+  ring
+
+/-- The floor fractional part lies in [0,1). -/
+theorem highBand_floor_fraction_bounds (x : ℝ) :
+    0 ≤ highBandFloorFraction x ∧ highBandFloorFraction x < 1 := by
+  constructor
+  · unfold highBandFloorFraction
+    exact sub_nonneg.mpr (Int.floor_le x)
+  · unfold highBandFloorFraction
+    have hx : x < (⌊x⌋ : ℝ) + 1 := by
+      exact (Int.floor_le_iff).mp
+        (le_rfl : (⌊x⌋ : ℤ) ≤ ⌊x⌋)
+    linarith
+
+/-- The floor-centered left ray is exactly the alpha+n ray for
+alpha = x - floor(x). -/
+theorem highBand_kernel_floor_centered_left (T x : ℝ) (n : ℕ) :
+    highBandKernel
+      (T * (x -
+        ((highBandCenteredIntEquiv (⌊x⌋) (Sum.inl n) : ℤ) : ℝ))) =
+    highBandKernel (T * (highBandFloorFraction x + (n : ℝ))) :=
+  highBand_kernel_centered_left T x (highBandFloorFraction x)
+    (⌊x⌋) n (highBand_floor_fraction_decomp x)
+
+/-- The floor-centered right ray is exactly the 1-alpha+n ray after
+using evenness of the active kernel. -/
+theorem highBand_kernel_floor_centered_right (T x : ℝ) (n : ℕ) :
+    highBandKernel
+      (T * (x -
+        ((highBandCenteredIntEquiv (⌊x⌋) (Sum.inr n) : ℤ) : ℝ))) =
+    highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ))) :=
+  highBand_kernel_centered_right T x (highBandFloorFraction x)
+    (⌊x⌋) n (highBand_floor_fraction_decomp x)
+
+/-- The two-sided active-kernel tail estimate specialized to the actual
+floor decomposition of an arbitrary real center x. -/
+theorem highBand_kernel_floor_lattice_tail_le (U T x : ℝ)
+    (hU : 0 ≤ U) (hT : 1 ≤ T) :
+    (∑' n : ℕ,
+      if U ≤ T * (highBandFloorFraction x + (n : ℝ)) then
+        |highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))|
+      else 0) +
+    (∑' n : ℕ,
+      if U ≤ T * (1 - highBandFloorFraction x + (n : ℝ)) then
+        |highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))|
+      else 0) ≤
+      2 * ((3 / 5) * 2 ^ 20) *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+  obtain ⟨hα0, hα1⟩ := highBand_floor_fraction_bounds x
+  exact highBand_kernel_two_sided_lattice_tail_le U T
+    (highBandFloorFraction x) hU hT hα0 (le_of_lt hα1)
+
+
 end ThreeTen
 end DirichletDivisor
