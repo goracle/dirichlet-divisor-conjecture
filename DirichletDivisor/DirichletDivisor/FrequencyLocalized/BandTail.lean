@@ -75,11 +75,15 @@ theorem highBand_model_tail_le (c U T : ℝ) (hc : 0 < c) (hU : 0 ≤ U)
       Real.sq_sqrt (by positivity)
     have hB : (Real.sqrt (T * (n : ℝ) / 2)) ^ 2 = T * (n : ℝ) / 2 :=
       Real.sq_sqrt (by positivity)
+    have hsplitSq :
+        (Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2)) ^ 2 ≤
+          (Real.sqrt (U + T * (n : ℝ))) ^ 2 := by
+      rw [Real.sq_sqrt (by positivity)]
+      nlinarith [sq_nonneg (Real.sqrt (U / 2) - Real.sqrt (T * (n : ℝ) / 2))]
     have hsplit :
         Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2) ≤
-          Real.sqrt (U + T * (n : ℝ)) := by
-      apply Real.sqrt_le_sqrt
-      nlinarith [sq_nonneg (Real.sqrt (U / 2) - Real.sqrt (T * (n : ℝ) / 2))]
+          Real.sqrt (U + T * (n : ℝ)) :=
+      (sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _)).2 hsplitSq
     have hTn : (n : ℝ) / 2 ≤ T * (n : ℝ) / 2 := by
       nlinarith [Nat.cast_nonneg n, hT]
     have hrootT : Real.sqrt ((n : ℝ) / 2) ≤
