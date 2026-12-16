@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16).** The user confirmed a green full-repository build through source commit `99c681d`, including the ceil/floor cubic half-block coefficient lemmas (`de4decf`), the single-call subexponential bit-time bridge (`f08dc2d`), its arithmetic-ledger instantiation (`aed0c88`), and the real-power coercion fixes (`99c681d`). After that checkpoint, `HighBandMachineContract.lean` was added to package the single-call machine itself as a finite-alphabet TM2 object; this new module is awaiting a local build.
+**Status (2026-12-16).** The user confirmed a green full-repository build through `71be68b168bfaf09d70aeaf35396be248e2740b3`. This includes the finite-alphabet single-call `Nat.minFac` TM2 contract and the restarted-call trace, including its exact prime-factor output and total elapsed-time `O(n^η)` bound. The follow-on call-count lemmas in source commit `8e6e4a831111ea46f1c5cb581b1c650cd54a15a7` bound the number of calls by `Nat.log 2 n` and hence by `Nat.size n`; that small addition is awaiting the next local build.
 
 ## External machine statement
 
@@ -81,8 +81,8 @@ stack. The new terminal-state lemmas are in `HighBandMachineContract.lean`.
 
 This is only a local contract matching the external theorem's machine type. It
 does not import or re-prove the external subexponential theorem, and it does not
-compose repeated calls. The machine-contract source is awaiting user-confirmed
-build validation.
+compose repeated calls. The user confirmed the machine-contract module builds
+as part of the green checkpoint at `71be68b`.
 
 ## Certified restarted-call trace (2026-12-16)
 
@@ -117,7 +117,11 @@ The file proves:
   \]
   The corollary highBand_restart_trace_elapsed_rpow chooses
   epsilon = delta = eta/2 and proves the clean statement elapsed ≤ C_eta n^eta
-  for every eta > 0.
+  for every eta > 0. In the follow-on source commit `8e6e4a`,
+  `calls_le_nat_log_two` uses the prime-factor product to prove
+  `calls ≤ Nat.log 2 n`, and `calls_lt_input_size` upgrades this to
+  `calls < Nat.size n`. This gives the restart schedule a loop budget linear
+  in the input bit length; these two lemmas await local build validation.
 
 This is a useful machine-level milestone: it certifies every individual
 minimum-factor invocation and the total cost of the restarted protocol, with
@@ -130,8 +134,9 @@ machine and prove its combined transition trace and overhead bound.
 The module is imported by FrequencyLocalized.lean. Source commits
 3887516 and 239c681 add the trace and its positive-quotient decrease fix;
 the import is registered in a2be3a5. Commit 63623ea packages the product
-bound as the single-exponent theorem elapsed ≤ C_eta * n^eta. The new code
-awaits local build validation.
+bound as the single-exponent theorem elapsed ≤ C_eta * n^eta. The user
+confirmed this module builds through source commit `71be68b`; only the later
+call-count lemmas in `8e6e4a` remain unvalidated.
 
 ## TM2 composition audit (2026-12-16)
 
@@ -170,10 +175,17 @@ worth pursuing before writing a direct TM2 wrapper from scratch.
 
 The external source language Cmd in FactoringAux/Copied/PlibCore.lean
 already has:
-- .call (M : Program) a, which runs a compiled Program on array a and charges
-  Program.run M (st.ar a) plus one source step;
-- sequential composition and a bounded .loop;
-- unbounded scalar registers and arrays, with a proved source semantics and cost.
+- `.call (M : Program) a`, which runs a compiled Program on array `a` and charges
+  the Program's own step count plus one source step;
+- sequential composition and a bounded `.loop` with explicit invariant and cost
+  semantics;
+- unbounded scalar registers and arrays, with proved source semantics and cost.
+
+The companion expression language in `FactoringAux/Ex.lean` includes `.div` and
+`.mod`; its `Ex.comp` compiler has semantic and cost theorems. Division is charged
+linearly in the left operand's unary value (`7 * eval e + 16` in the local
+source-cost model), so this is not by itself a bit-cost implementation on
+binary arrays.
 
 The external factoring driver drvC is itself a source Cmd; drvC_spec proves
 that it computes Nat.minFac and bounds its source cost. timeComp_wrapFn compiles
@@ -191,14 +203,18 @@ outer compiler and simulator each impose a fixed polynomial overhead, which is
 compatible in principle with a subexponential time envelope after choosing the
 input exponent sufficiently small.
 
-There are two concrete blockers before this becomes a local proof:
-1. The public external theorem returns the final TM2ComputableInTime object, not
-   the intermediate Program together with its TimeComp proof. The external
-   construction would need to be strengthened to expose that Program witness,
-   or the relevant source/compiler layer would need to be ported.
-2. The wrapper still needs a verified binary-division/output-append Cmd routine
-   and its cost proof. The existing arithmetic ledger supplies the intended
-   bit-cost target, but it is not itself such a source program.
+There are three concrete blockers before this becomes a local proof:
+1. The public external theorem returns the final `TM2ComputableInTime` object,
+   not the intermediate `Program` together with its `TimeComp` proof. The
+   external construction would need to expose that program witness, or the
+   relevant source/compiler layer would need to be ported.
+2. Although `Ex.div` exists, its source cost is proportional to the unary value
+   of its dividend. The wrapper needs a verified *binary* quotient-update
+   routine, with a cost bound polynomial in the encoded bit length.
+3. The wrapper needs verified bit-array copy/append routines, plus an invariant
+   connecting those arrays to the current natural-number cofactor and the
+   accumulated factor list. The arithmetic ledger gives intended costs, but is
+   not itself a source program.
 
 The direct TM2 terminal-state lemmas in HighBandMachineContract.lean are
 complementary: they make the one-call stack-reset boundary explicit, while the
