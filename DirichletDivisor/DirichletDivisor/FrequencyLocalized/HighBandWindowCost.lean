@@ -100,6 +100,46 @@ theorem highBand_factorization_calls_le_balanced
               (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by ring
 
 
+/-- Every finite-prefix translate from every active band and every
+column a≤Y belongs to the same common factorization pair set. The cutoff
+depends on the band, but the product window does not. -/
+theorem highBand_all_column_band_prefix_pairs_mem_common_set
+    (N Y J : ℕ) (U H : ℝ)
+    (hU : 0 ≤ U) (hH : 0 < H)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    ∀ j ∈ Finset.range J, ∀ a ∈ Finset.Icc 1 Y,
+      (∀ n ∈ Finset.range
+          ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+            highBandColumnFraction N a⌉₊,
+        (a, (highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)).toNat) ∈
+          highBandFactorizationPairSet N Y U H) ∧
+      (∀ n ∈ Finset.range
+          ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+            (1 - highBandColumnFraction N a)⌉₊,
+        (a, (highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)).toNat) ∈
+          highBandFactorizationPairSet N Y U H) := by
+  intro j hj a ha
+  have ha' := Finset.mem_Icc.mp ha
+  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+    one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+  have hHT : H ≤ H * (2 : ℝ) ^ (j + 1) := by
+    calc
+      H = H * 1 := by ring
+      _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+        mul_le_mul_of_nonneg_left hpow hH.le
+  constructor
+  · intro n hn
+    exact highBand_column_floor_left_prefix_mem_factorizationPairSet
+      N a Y n U H (H * (2 : ℝ) ^ (j + 1))
+      ha'.1 ha'.2 hU hH hHT hwindow (Finset.mem_range.mp hn)
+  · intro n hn
+    exact highBand_column_floor_right_prefix_mem_factorizationPairSet
+      N a Y n U H (H * (2 : ℝ) ^ (j + 1))
+      ha'.1 ha'.2 hU hH hHT hwindow (Finset.mem_range.mp hn)
+
+
 /-- The middle-transition part of the harmonic weight at scale H. -/
 noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
   highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
