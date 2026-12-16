@@ -314,5 +314,71 @@ theorem highBand_column_finite_dyadic_poisson_identity
     N a (H * (2 : ℝ) ^ (j + 1)) hT ha
 
 
+
+/-- The finite harmonic-side contribution of one column to one active
+band, using the canonical integer interval containing the band's support. -/
+noncomputable def highBandColumnBandHarmonicSum
+    (N a : ℕ) (H : ℝ) (j : ℕ) : ℝ :=
+  (a : ℝ) *
+    (∑ n ∈ Finset.Ioc
+      (highBandPoissonLowerIndex (H * 2 ^ (j + 1)))
+      (highBandPoissonUpperIndex (H * 2 ^ (j + 1))),
+      highBandWeight (H * 2 ^ (j + 1)) (n : ℝ) *
+        Real.cos (2 * Real.pi * (n : ℝ) * ((N : ℝ) / (a : ℝ))))
+
+/-- The bilateral arithmetic-lattice contribution of one column to one
+active band. -/
+noncomputable def highBandColumnBandLatticeSum
+    (N a : ℕ) (H : ℝ) (j : ℕ) : ℝ :=
+  ((a : ℝ) / (H * 2 ^ (j + 1))) *
+    (∑' b : ℤ,
+      highBandKernel
+        (((H * 2 ^ (j + 1)) / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) * (b : ℝ))))
+
+/-- One active band's harmonic contribution equals its arithmetic
+bilateral-lattice contribution. -/
+theorem highBand_column_band_poisson_eq
+    (N a : ℕ) (H : ℝ) (j : ℕ)
+    (hH : 3 / 2 ≤ H) (ha : 1 ≤ a) :
+    highBandColumnBandHarmonicSum N a H j =
+      highBandColumnBandLatticeSum N a H j := by
+  exact highBand_column_poisson_identity_on_support
+    N a (H * 2 ^ (j + 1)) (by
+      have hpow : 1 ≤ (2 : ℝ) ^ (j + 1) := by positivity
+      have hH0 : 0 ≤ H := by linarith
+      nlinarith) ha
+
+/-- Exact finite multi-column, multi-band Poisson identity. This is the
+assembled algebraic bridge from harmonic-side band sums to arithmetic
+lattice sums; truncation to the common interior window is handled by the
+separate tail and factorization theorems. -/
+theorem highBand_all_columns_finite_dyadic_poisson_identity
+    (N Y J : ℕ) (H : ℝ) (hH : 3 / 2 ≤ H) :
+    (∑ a ∈ Finset.Icc 1 Y,
+      ∑ j ∈ Finset.range J,
+        highBandColumnBandHarmonicSum N a H j) =
+    ∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        highBandColumnBandLatticeSum N a H j := by
+  calc
+    (∑ a ∈ Finset.Icc 1 Y,
+      ∑ j ∈ Finset.range J,
+        highBandColumnBandHarmonicSum N a H j) =
+      ∑ a ∈ Finset.Icc 1 Y,
+        ∑ j ∈ Finset.range J,
+          highBandColumnBandLatticeSum N a H j := by
+            apply Finset.sum_congr rfl
+            intro a ha
+            apply Finset.sum_congr rfl
+            intro j hj
+            exact highBand_column_band_poisson_eq N a H j hH
+              (Finset.mem_Icc.mp ha).1
+    _ = ∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 Y,
+            highBandColumnBandLatticeSum N a H j := by
+          rw [Finset.sum_comm]
+
+
 end ThreeTen
 end DirichletDivisor
