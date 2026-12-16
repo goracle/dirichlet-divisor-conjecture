@@ -86,8 +86,16 @@ theorem highBand_factorization_calls_le_balanced
       calc
         18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 + 1
             ≤ 18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 +
-                (N : ℝ) ^ (3 / 10 : ℝ) :=
-              nlinarith [hNpow]
+                (N : ℝ) ^ (3 / 10 : ℝ) := by
+              calc
+                _ = 1 +
+                    18 * (N : ℝ) ^ (3 / 10 : ℝ) *
+                      (Real.log (N : ℝ)) ^ 2 := by ring
+                _ ≤ (N : ℝ) ^ (3 / 10 : ℝ) +
+                    18 * (N : ℝ) ^ (3 / 10 : ℝ) *
+                      (Real.log (N : ℝ)) ^ 2 :=
+                  add_le_add_right hNpow _
+                _ = _ := by ring
         _ = (N : ℝ) ^ (3 / 10 : ℝ) *
               (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by ring
 
