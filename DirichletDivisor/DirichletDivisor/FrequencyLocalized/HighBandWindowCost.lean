@@ -3963,5 +3963,44 @@ theorem highBand_encoded_minFac_time_rpow_envelope
   exact ⟨C_time, hC, hbound⟩
 
 
+/-- The external single-call subexponential bit-time contract can be
+instantiated directly in the high-band arithmetic work ledger. The remaining
+machine-level task is still to compose repeated calls into one TM. -/
+theorem highBand_factorization_work_eventually_balanced_log_count_of_subexponential_minFac_bit_time
+    (time : ℕ → ℕ) (htime : HighBandSubexponentialBitTime time)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∃ C_iter C_log C_bit C_tau C_F : ℝ,
+        0 ≤ C_iter ∧ 0 ≤ C_log ∧ 0 ≤ C_bit ∧ 0 ≤ C_tau ∧ 0 ≤ C_F ∧
+          ∀ N Y : ℕ, ∀ H : ℝ,
+            N₀ ≤ (N : ℝ) →
+            Y ^ 30 ≤ N ^ 11 →
+            (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+            highBandFactorizationWork N Y (highBandFiniteBandCount N)
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (fun m =>
+                  highBandRepeatedMinFacAndQuotientCostUpperBound m
+                    (highBandEncodedMinFacTime time) +
+                    highBandDivisorGenerationBitCostUpperBound m) ≤
+              (N : ℝ) ^ (3 / 10 : ℝ) *
+                (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+                  ((C_iter * (C_F + C_log) + C_bit) *
+                      (2 * (N : ℝ)) ^ ε +
+                    (3 / Real.log 2 * Real.log (N : ℝ)) *
+                      (C_tau * (2 * (N : ℝ)) ^ ε)) := by
+  obtain ⟨C_F, hCF, hMinFac⟩ :=
+    highBand_encoded_minFac_time_rpow_envelope time htime (ε / 2)
+      (by positivity)
+  obtain ⟨N₀, hN₀, C_iter, C_log, C_bit, C_tau,
+      hCiter, hClog, hCbit, hCtau, hWork⟩ :=
+    highBand_factorization_work_eventually_balanced_log_count_of_minFac_quotient_and_divisor_bit_envelope
+      ε hε
+  refine ⟨N₀, hN₀, C_iter, C_log, C_bit, C_tau, C_F,
+    hCiter, hClog, hCbit, hCtau, hCF, ?_⟩
+  intro N Y H hN hY hH
+  exact hWork N Y H C_F (highBandEncodedMinFacTime time)
+    hN hY hH hCF hMinFac
+
+
 end ThreeTen
 end DirichletDivisor
