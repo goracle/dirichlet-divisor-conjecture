@@ -1760,5 +1760,48 @@ theorem highBand_central_integer_mem_factorizationCalls
   · simpa using hL
 
 
+
+/-- Every positive divisor pair (a,b) with ab=N and a≤Y belongs to the
+same high-band factorization pair set. Thus the central diagonal is in the
+N-fiber of dYX and is not a separate factorization pass. -/
+theorem highBand_central_divisor_pair_mem_factorizationPairSet
+    (N Y a b : ℕ) (U H : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y) (hb : 1 ≤ b)
+    (hab : a * b = N) (hL : 0 < (Y : ℝ) * U / H) :
+    (a, b) ∈ highBandFactorizationPairSet N Y U H := by
+  have hbLe : b ≤ N := by
+    rw [← hab]
+    exact Nat.le_mul_of_pos_left b (by omega : 0 < a)
+  have hNfloor :
+      N ≤ ⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ :=
+    Nat.le_floor (by linarith)
+  have hbUpper :
+      b ≤ ⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1 :=
+    le_trans hbLe (by omega)
+  have hbase :
+      (a, b) ∈
+        Finset.Icc 1 Y ×ˢ
+          Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) := by
+    rw [Finset.mem_product]
+    exact ⟨Finset.mem_Icc.mpr ⟨ha, haY⟩,
+      Finset.mem_Icc.mpr ⟨hb, hbUpper⟩⟩
+  unfold highBandFactorizationPairSet windowPairSet
+  rw [Finset.mem_filter]
+  exact ⟨hbase, by simp [hab, hL]⟩
+
+/-- The central product N is in the distinct-product image of the high-band
+factorization pair set whenever it has a positive divisor pair with a≤Y. -/
+theorem highBand_central_product_mem_windowProductSet
+    (N Y a b : ℕ) (U H : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y) (hb : 1 ≤ b)
+    (hab : a * b = N) (hL : 0 < (Y : ℝ) * U / H) :
+    N ∈ windowProductSet (N : ℝ) ((Y : ℝ) * U / H) Y
+      (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) := by
+  refine Finset.mem_image.mpr ⟨(a, b),
+    highBand_central_divisor_pair_mem_factorizationPairSet
+      N Y a b U H ha haY hb hab hL, ?_⟩
+  exact hab
+
+
 end ThreeTen
 end DirichletDivisor
