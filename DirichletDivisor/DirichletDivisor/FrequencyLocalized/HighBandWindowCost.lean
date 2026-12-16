@@ -145,5 +145,32 @@ theorem highBand_integer_weights_eq_inv_sq_of_ge_twoH
   simpa using hpart
 
 
+
+/-- Finite harmonic form of the exact middle/high partition. This permits
+the bandwise Poisson identities to be summed over any finite positive
+harmonic interval without a transition gap. -/
+theorem highBand_finite_harmonic_weight_partition
+    (m M J : ℕ) (H : ℝ) (hH : 0 < H)
+    (hM : (M : ℝ) ≤ H * 2 ^ J) :
+    (∑ h ∈ Finset.Icc m M, highBandMiddleWeight H (h : ℝ)) +
+      ∑ j ∈ Finset.range J,
+        ∑ h ∈ Finset.Icc m M,
+          highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) =
+      ∑ h ∈ Finset.Icc m M, (h : ℝ) ^ (-2 : ℝ) := by
+  have hswap :
+      (∑ j ∈ Finset.range J,
+        ∑ h ∈ Finset.Icc m M,
+          highBandWeight (H * 2 ^ (j + 1)) (h : ℝ)) =
+      ∑ h ∈ Finset.Icc m M,
+        ∑ j ∈ Finset.range J,
+          highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) := by
+    rw [Finset.sum_comm]
+  rw [hswap, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro h hh
+  exact highBand_integer_weight_partition h H hH J
+    (le_trans (Nat.cast_le.mpr (Finset.mem_Icc.mp hh).2) hM)
+
+
 end ThreeTen
 end DirichletDivisor
