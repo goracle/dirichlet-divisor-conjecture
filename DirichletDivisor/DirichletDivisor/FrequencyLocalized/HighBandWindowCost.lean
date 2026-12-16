@@ -2297,7 +2297,7 @@ private theorem highBand_divisor_factor_geometric_bound
       field_simp [ne_of_gt hrden]
       ring
     _ ≤ (r0 / (r0 - 1)) * r ^ e :=
-      mul_le_mul_of_nonneg_right hratio (pow_nonneg hr0.le e)
+      mul_le_mul_of_nonneg_right hratio (pow_nonneg hr1.le e)
     _ = ((2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)) *
         (p : ℝ) ^ (ε * (e : ℝ)) := by
       simpa [r0] using congrArg (fun z : ℝ => (r0 / (r0 - 1)) * z) hpow
@@ -2328,7 +2328,7 @@ separates the finitely many small primes, whose geometric-series constants
 are absorbed into K^P, from large primes where e+1 ≤ 2^e ≤ p^(εe). -/
 theorem highBand_divisor_card_le_rpow_of_cutoff
     (n P : ℕ) (ε : ℝ) (hn : n ≠ 0) (hε : 0 < ε)
-    (hPtwo : 2 ≤ P) (hPbound : 2 ≤ (P : ℝ) ^ ε) :
+    (hPbound : 2 ≤ (P : ℝ) ^ ε) :
     ∃ C : ℝ, 0 ≤ C ∧
       ((n.divisors).card : ℝ) ≤ C * (n : ℝ) ^ ε := by
   let K : ℝ := (2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)
