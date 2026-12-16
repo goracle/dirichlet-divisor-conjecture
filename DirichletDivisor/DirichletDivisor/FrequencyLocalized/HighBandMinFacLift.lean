@@ -448,19 +448,11 @@ theorem highBandLift_iterate_minFac (M : HighBandMinFacMachine)
         (HighBandLiftLabel M WL) (HighBandLiftState M WS))
     (c₀ : Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) :
     ∀ n (c₁ : Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ),
-      (let oldNext : Option (Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) →
-          Option (Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) :=
-        fun c => c.bind (Turing.TM2.step M.machine.tm.m)
-       oldNext^[n] (some c₀) = some c₁) →
-      (let newNext :
-          Option (Turing.TM2.Cfg (highBandLiftAlphabet M W WΓ)
-            (HighBandLiftLabel M WL) (HighBandLiftState M WS)) →
-          Option (Turing.TM2.Cfg (highBandLiftAlphabet M W WΓ)
-            (HighBandLiftLabel M WL) (HighBandLiftState M WS)) :=
-        fun c => c.bind (Turing.TM2.step
-          (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper))
-       newNext^[n] (some (highBandLiftCfg M W WΓ WL WS resumeLabel c₀)) =
-        some (highBandLiftCfg M W WΓ WL WS resumeLabel c₁)) := by
+      (fun c => c.bind (Turing.TM2.step M.machine.tm.m))^[n] (some c₀) = some c₁ →
+      (fun c => c.bind (Turing.TM2.step
+        (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper)))^[n]
+          (some (highBandLiftCfg M W WΓ WL WS resumeLabel c₀)) =
+        some (highBandLiftCfg M W WΓ WL WS resumeLabel c₁) := by
   let lift := highBandLiftCfg M W WΓ WL WS resumeLabel
   let oldNext :
       Option (Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ) →
@@ -482,6 +474,8 @@ theorem highBandLift_iterate_minFac (M : HighBandMinFacMachine)
       rfl
   | succ n ih =>
       intro c₁ h
+      change oldNext^[Nat.succ n] (some c₀) = some c₁ at h
+      change newNext^[Nat.succ n] (some (lift c₀)) = some (lift c₁)
       rw [Function.iterate_succ_apply'] at h ⊢
       cases hmid : oldNext^[n] (some c₀) with
       | none =>
@@ -490,8 +484,7 @@ theorem highBandLift_iterate_minFac (M : HighBandMinFacMachine)
           have hOldStep :
               Turing.TM2.step M.machine.tm.m cmid = some c₁ := by
             simpa [oldNext, hmid] using h
-          have hprefix :
-              newNext^[n] (some (lift c₀)) = some (lift cmid) :=
+          have hprefix : newNext^[n] (some (lift c₀)) = some (lift cmid) :=
             ih cmid hmid
           have hLiftStep : Turing.TM2.step
               (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper)
@@ -528,7 +521,7 @@ theorem highBandLift_minFac_call_in_time (M : HighBandMinFacMachine)
       Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
         (HighBandLiftLabel M WL) (HighBandLiftState M WS))
     (n : ℕ) :
-    Turing.EvalsToInTime
+    StateTransition.EvalsToInTime
       (Turing.TM2.step (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper))
       (highBandLiftCfg M W WΓ WL WS resumeLabel
         (Turing.initList M.machine.tm
@@ -540,7 +533,7 @@ theorem highBandLift_minFac_call_in_time (M : HighBandMinFacMachine)
     (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat n))
   let c₁ := highBandMinFacHaltConfig M n
   have hRun := highBand_minFac_machine_outputs M n
-  change Turing.EvalsToInTime
+  change StateTransition.EvalsToInTime
     (Turing.TM2.step M.machine.tm.m) c₀ (some c₁)
     (M.machine.time (Computability.encodeNat n).length) at hRun
   refine ⟨⟨hRun.steps, ?_⟩, hRun.steps_le_m⟩
