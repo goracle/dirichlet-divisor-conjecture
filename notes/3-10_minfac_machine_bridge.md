@@ -56,6 +56,36 @@ The definition highBandEncodedMinFacTime packages the left side as the per-call 
 
 Finally, highBand_factorization_work_eventually_balanced_log_count_of_subexponential_minFac_bit_time plugs that envelope directly into the existing high-band arithmetic ledger. Its result includes the repeated-extraction count, per-call quotient update, divisor-generation schoolbook bit-cost, and band-filter charges already present in the ledger. The source commits are f08dc2d (single-call bridge) and aed0c88 (direct ledger instantiation).
 
+## TM2 composition audit (2026-12-16)
+
+The repository pins Mathlib 4.37.0-rc1. In that Mathlib version, FinTM2 carries:
+- a finite stack-index type K;
+- a finite label/state type Λ;
+- a finite internal-state type σ;
+- a finite input-stack alphabet (the external FactoringMachine.FiniteAlphabets condition strengthens this to every stack alphabet).
+
+Thus the external theorem is not using an unbounded arithmetic register in one TM step. TM2 instructions are push, peek, pop, load, branch, goto, and halt; all control and internal state are finite.
+
+I inspected Mathlib.Computability.TuringMachine.Computable and Mathlib.Computability.TuringMachine.StackTuringMachine. The core definitions provide finite TM2 machines, execution relations, and a TM2-to-TM1 emulator (namespace TM2to1). I did not find a generic TM2ComputableInTime sequential-composition theorem in those core files. The emulator is a simulation of one TM2 program; it is not by itself a repeated-subroutine composition theorem with the required time bound. This is a scoped audit, not a claim that no such lemma exists anywhere in Mathlib.
+
+A plausible construction is a new finite TM2 program whose control states are the disjoint sum of the wrapper phases and the minFac machine's labels, and whose stacks include the minFac machine's stack family plus finite wrapper stacks for the current cofactor and accumulated output. The wrapper must:
+1. move the current cofactor's binary word onto the minFac input stack and restore the machine's initial state;
+2. run the fixed minFac program until it halts;
+3. read the binary factor output, update the cofactor by binary division, and append the factor;
+4. repeat until the cofactor is one, then emit the required output.
+
+This design still needs an explicit TM2 transition construction, invariants relating the combined configuration to the wrapper/minFac phases, and a time theorem charging reset, transfer, binary quotient update, and control overhead. The high-band operation ledger already models arithmetic output/quotient charges, but those are not yet translated into TM2 steps.
+
+## Claude branch audit (2026-12-16)
+
+The five outstanding branch refs were compared with current main:
+- claude/fix-repeated-minfac-order: its declaration reordering and Nat.support_factorization rename are already present in the current HighBandWindowCost.lean, so the patch is incorporated.
+- claude/low-mid-contract-on-main and claude/low-mid-evaluator-contract: OracleContract.lean is byte-for-byte identical to main. Their import/note changes are superseded by the later main versions.
+- claude/three-ten-lean: an old start-of-route snapshot. Its legacy ThreeTen modules are now relocated/re-exported through FrequencyLocalized; current main versions differ and should not be replaced by the branch.
+- claude/wp2-tail-corners: the terminal-only wrapper and T3 arithmetic source files already exist on main in newer versions (WeightedTailTerminal.lean and WeightedTailTopLeftArith.lean); WeightedTailCorners.lean is also newer on main.
+
+No merge commit was necessary: each branch's useful changes are already present or superseded. The branch refs were left intact; no stale branch history was merged over main.
+
 ## What this still does not prove
 
 The bridge bounds one invocation of the external minimum-factor machine on one cofactor. It does **not** construct a TM that repeatedly:
