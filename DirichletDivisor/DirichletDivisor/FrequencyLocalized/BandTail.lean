@@ -1359,11 +1359,9 @@ theorem highBand_column_cutoff_iff
         field_simp [ne_of_gt ha0]
         ring]
     rw [abs_div, abs_of_pos ha0]
+  let d : ℝ := |(N : ℝ) - (a : ℝ) * (b : ℝ)|
   have hiff :
-      U ≤ T *
-          (|((N : ℝ) - (a : ℝ) * (b : ℝ))| / (a : ℝ)) ↔
-        (a : ℝ) * U / T ≤ |(N : ℝ) - (a : ℝ) * (b : ℝ)| := by
-    let d : ℝ := |(N : ℝ) - (a : ℝ) * (b : ℝ)|
+      U ≤ T * (d / (a : ℝ)) ↔ (a : ℝ) * U / T ≤ d := by
     have h1 : U ≤ T * (d / (a : ℝ)) ↔ U / T ≤ d / (a : ℝ) := by
       constructor
       · intro h
