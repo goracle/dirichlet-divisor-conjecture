@@ -351,6 +351,28 @@ internal state. -/
         Sum.inl M.machine.tm.initialState :=
   rfl
 
+/-- The first transition after a minFac return is exactly the
+wrapper continuation's statement, started with the original machine's
+terminal state and all lifted stacks. In particular the wrapper gets direct
+access to the factor still on the embedded output stack. -/
+theorem highBandLift_step_at_return (M : HighBandMinFacMachine)
+    (W : Type) [DecidableEq W] (WΓ : W → Type) (WL : Type) (WS : Type)
+    (resumeLabel : WL)
+    (wrapper : WL →
+      Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
+        (HighBandLiftLabel M WL) (HighBandLiftState M WS))
+    (n : ℕ) :
+    Turing.TM2.step
+        (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper)
+        (highBandLiftCfg M W WΓ WL WS resumeLabel
+          (highBandMinFacHaltConfig M n)) =
+      some (Turing.TM2.stepAux (wrapper resumeLabel)
+        (Sum.inl M.machine.tm.initialState)
+        (highBandLiftStacks M W WΓ (highBandMinFacHaltConfig M n).stk)) := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  letI : DecidableEq (HighBandLiftStackIndex M W) := inferInstance
+  rfl
+
 /-- The result stack at the return boundary still contains the exact
 minimum-factor encoding, now stored in the Option-wrapped alphabet. -/
 theorem highBandLift_haltConfig_output_stack (M : HighBandMinFacMachine)
