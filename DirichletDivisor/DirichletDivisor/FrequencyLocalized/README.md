@@ -21,6 +21,7 @@ kept source-compatible with the existing `DirichletDivisor` and
 | `MomentOracle`, `LowModeMomentBlock`, `CubicShellMomentBlock` | Exact prefix-moment expansion of the low / middle Taylor blocks (`D+1 = 672L+24log₂N+6734`, resp. `24log₂N+7694` moments), the oracle-accuracy transfer `ε·∑‖c_m‖`, and the `1/h²`-weighted aggregate `2·#blocks·ε·Cc` with its `≤ 1/N` precision budget |
 | `BandPartition`, `BandCostRate` | Smooth middle-frequency cutoff and high-band exponent balance |
 | `ExpTaylorMass`, `CoeffMass`, `OraclePrecision` | Coefficient mass `∑‖c_m‖ ≤ (|B|+|K|)·exp(2π(Lam+2))` of the weighted Taylor polynomials (`Lam = 1/2` middle, `Lam = L` low), its instantiation as `hCc` on the dyadic block family (`B + K_X ≤ 2Y`), and the closed `≤ 1/N` oracle ledgers whose only remaining hypothesis is the evaluator accuracy `ε` |
+| `LowMidOracleLedger` | Low + middle band assembled: total prefix-moment queries `≤ 6N^{3/10}(log₂Y+1)·(D_low+D_mid+2)` and combined weighted oracle error `≤ 2/N`; evaluator `eval`, accuracy `ε`, and per-query polylog cost remain hypotheses |
 | `Costs`, `CostPlan`, `LowSide` | Counted-call cost ledger and the low-side Sladkey charge |
 
 ## Shared dependencies left in place
