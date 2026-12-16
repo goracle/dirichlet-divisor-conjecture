@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16).** The user confirmed a green full-repository build through `180514c58ee2b6833df6e0488cc7d6857310cbb3`. This includes the finite-alphabet single-call `Nat.minFac` TM2 contract, the restarted-call trace and its `O(n^η)` elapsed-time bound, and the exact call-count bound `calls ≤ Nat.log 2 n < Nat.size n`. The next output-buffer theorem, in source commit `eea809912f7248fcbac46f5423fc61dddaa3f684`, is new and awaits local build validation.
+**Status (2026-12-16).** The user confirmed a green full-repository build through `bf4822f2d2c68e64db050b4cd8ccde316e0965f6`. This includes the finite-alphabet single-call `Nat.minFac` TM2 contract, the actual restarted-call trace with `O(n^η)` elapsed-time, the exact call-count bound `calls ≤ Nat.log 2 n < Nat.size n`, and the quadratic delimiter-separated factor-buffer theorem. New source commit `fc96c140328f2ac0d23fc439a1834c43b224f6dc` sharpens that buffer estimate to `≤3 * Nat.size n` using the product of the emitted prime factors; this strengthening awaits local build validation.
 
 ## External machine statement
 
@@ -122,13 +122,16 @@ The file proves:
   `calls ≤ Nat.log 2 n`, and `calls_lt_input_size` upgrades this to
   `calls < Nat.size n`. The user confirmed these call-count lemmas in the
   green build through `180514c`.
-- The new `encodedFactorStorageCells` theorem charges the binary encoding of
-  every emitted factor plus one delimiter cell per factor. Since each factor
-  divides the original input, each encoding has at most `Nat.size n` bits;
-  with fewer than `Nat.size n` factors, the full output buffer is at most
-  `Nat.size n * (Nat.size n + 1) ≤ 2 * Nat.size n ^ 2` cells. This is an
-  explicit quadratic output-space bound for the future wrapper. Source commit
-  `eea8099` adds the statement and proof; it awaits local build validation.
+- The existing `encodedFactorStorageCells_le_size_mul_size_add_one` theorem charges
+  each binary factor encoding plus one delimiter and gives the quadratic bound
+  `Nat.size n * (Nat.size n + 1) ≤ 2 * Nat.size n ^ 2`. The user confirmed
+  this theorem in the green build through `bf4822f`.
+- New source commit `fc96c14` adds
+  `encodedFactorStorageCells_le_three_mul_size`. Its sharper linear bound uses
+  `2^(sum floor(log₂ p)) ≤ ∏p = n`, so the sum of factor bit-lengths is at
+  most `Nat.log 2 n + calls`; adding delimiters costs at most another
+  `Nat.log 2 n`. Thus the complete buffer is at most `3 * Nat.size n`.
+  This new theorem awaits local build validation.
 
 This is a useful machine-level milestone: it certifies every individual
 minimum-factor invocation and the total cost of the restarted protocol, with
@@ -138,14 +141,22 @@ program. The outstanding implementation task is still to compile the restart,
 save/transfer, quotient update, and loop control into one fixed finite TM2
 machine and prove its combined transition trace and overhead bound.
 
-The module is imported by FrequencyLocalized.lean. Source commits
-3887516 and 239c681 add the trace and its positive-quotient decrease fix;
-the import is registered in a2be3a5. Commit 63623ea packages the product
-bound as the single-exponent theorem elapsed ≤ C_eta * n^eta. The user
-confirmed this module builds through source commit `71be68b`; only the later
-call-count lemmas in `8e6e4a` remain unvalidated.
+The module is imported by FrequencyLocalized.lean. The user has now confirmed
+the full build through `bf4822f`, including the trace existence, product and
+prime-factor correctness, elapsed-time envelope, call count, and quadratic
+output-buffer bound. The only new source addition after that green checkpoint
+is the linear output-buffer strengthening in `fc96c14`.
 
 ## TM2 composition audit (2026-12-16)
+
+A search of Mathlib’s separate `Wanted/Computability/TuringMachine/Computable.lean`
+also surfaces a `proof_wanted TM2ComputableInPolyTime.comp`; its docstring
+describes exactly the sequential composition operation needed in principle:
+run one TM2 program, transfer its output to the next program’s input, then
+run the second. This is a wanted theorem, not an available result, and does
+not provide the repeated-loop wrapper. It reinforces that we need to supply
+our own machine-level composition proof rather than expect a ready-made
+core combinator.
 
 The repository pins Mathlib 4.37.0-rc1. In that Mathlib version, FinTM2 carries:
 - a finite stack-index type K;
@@ -270,4 +281,9 @@ The arithmetic costs of these wrapper operations are already modeled in the high
 
 ## Next checkpoint
 
-Run `git pull && lake build` to validate the new restart-trace module. If it builds, the remaining high-band task is to compile this certified restart protocol into one fixed TM2 machine, not to re-prove the single-call subexponential-to-`m^ε` bridge.
+Run `git pull && lake build` to validate
+`encodedFactorStorageCells_le_three_mul_size`, the new linear output-buffer
+theorem. If it builds, proceed directly to a one-machine TM2 wrapper: the
+restarted trace and its per-call time envelope are already green; do not
+re-prove the single-call subexponential-to-`m^ε` bridge or the arithmetic
+quotient-cost ledger.
