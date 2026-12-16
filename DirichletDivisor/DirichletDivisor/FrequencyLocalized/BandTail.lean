@@ -1169,5 +1169,221 @@ theorem poisson_highBandWeight_integer_lattice
       ring
 
 
+
+/-- Reindex the finite high-band tail from the actual scale sequence
+T_j = H·2^(j+1), so the first band is j=0 at scale 2H. This removes
+the extraneous j=0, T=H band from the generic geometric-series estimate. -/
+theorem highBand_kernel_dyadic_column_sum_tail_from_one_le
+    (Y J : ℕ) (U H : ℝ) (alpha : ℕ → ℝ)
+    (hY : 1 ≤ Y) (hU : 0 ≤ U) (hH : 1 ≤ H)
+    (hα0 : ∀ a ∈ Finset.Icc 1 Y, 0 ≤ alpha a)
+    (hα1 : ∀ a ∈ Finset.Icc 1 Y, alpha a ≤ 1) :
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+          ((∑' n : ℕ,
+            if U ≤ (H * (2 : ℝ) ^ (j + 1)) * (alpha a + (n : ℝ)) then
+              |highBandKernel ((H * (2 : ℝ) ^ (j + 1)) * (alpha a + (n : ℝ)))|
+            else 0) +
+           (∑' n : ℕ,
+            if U ≤ (H * (2 : ℝ) ^ (j + 1)) * (1 - alpha a + (n : ℝ)) then
+              |highBandKernel ((H * (2 : ℝ) ^ (j + 1)) * (1 - alpha a + (n : ℝ)))|
+            else 0))) ≤
+      (((Y : ℝ) ^ 2 / H) * highBandKernelTailFactor U) := by
+  have h := highBand_kernel_dyadic_column_sum_tail_le
+    Y J U (2 * H) alpha hY hU (by nlinarith) hα0 hα1
+  have hrewrite :
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+            ((∑' n : ℕ,
+              if U ≤ (H * (2 : ℝ) ^ (j + 1)) * (alpha a + (n : ℝ)) then
+                |highBandKernel ((H * (2 : ℝ) ^ (j + 1)) * (alpha a + (n : ℝ)))|
+              else 0) +
+             (∑' n : ℕ,
+              if U ≤ (H * (2 : ℝ) ^ (j + 1)) * (1 - alpha a + (n : ℝ)) then
+                |highBandKernel ((H * (2 : ℝ) ^ (j + 1)) * (1 - alpha a + (n : ℝ)))|
+              else 0))) =
+      (∑ j ∈ Finset.range J,
+        ∑ a ∈ Finset.Icc 1 Y,
+          ((a : ℝ) / ((2 * H) * (2 : ℝ) ^ j)) *
+            ((∑' n : ℕ,
+              if U ≤ ((2 * H) * (2 : ℝ) ^ j) * (alpha a + (n : ℝ)) then
+                |highBandKernel (((2 * H) * (2 : ℝ) ^ j) * (alpha a + (n : ℝ)))|
+              else 0) +
+             (∑' n : ℕ,
+              if U ≤ ((2 * H) * (2 : ℝ) ^ j) * (1 - alpha a + (n : ℝ)) then
+                |highBandKernel (((2 * H) * (2 : ℝ) ^ j) * (1 - alpha a + (n : ℝ)))|
+              else 0))) := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    apply Finset.sum_congr rfl
+    intro a ha
+    have hscale : H * (2 : ℝ) ^ (j + 1) =
+        (2 * H) * (2 : ℝ) ^ j := by
+      rw [pow_succ]
+      ring
+    rw [hscale]
+  rw [hrewrite]
+  calc
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        ((a : ℝ) / ((2 * H) * (2 : ℝ) ^ j)) *
+          ((∑' n : ℕ,
+            if U ≤ ((2 * H) * (2 : ℝ) ^ j) * (alpha a + (n : ℝ)) then
+              |highBandKernel (((2 * H) * (2 : ℝ) ^ j) * (alpha a + (n : ℝ)))|
+            else 0) +
+           (∑' n : ℕ,
+            if U ≤ ((2 * H) * (2 : ℝ) ^ j) * (1 - alpha a + (n : ℝ)) then
+              |highBandKernel (((2 * H) * (2 : ℝ) ^ j) * (1 - alpha a + (n : ℝ)))|
+            else 0))) ≤
+        (2 * ((Y : ℝ) ^ 2 / (2 * H))) * highBandKernelTailFactor U := h
+    _ = ((Y : ℝ) ^ 2 / H) * highBandKernelTailFactor U := by
+      have hHpos : 0 < H := lt_of_lt_of_le (by norm_num) hH
+      field_simp [ne_of_gt hHpos]
+      ring
+
+/-- Fractional part of the actual spatial center N/a for a positive
+integer column a. -/
+noncomputable def highBandColumnFraction (N a : ℕ) : ℝ :=
+  highBandFloorFraction ((N : ℝ) / (a : ℝ))
+
+/-- The actual column fractional parts satisfy the uniform hypotheses
+of the dyadic lattice-tail envelope. -/
+theorem highBand_column_fraction_bounds (N Y : ℕ) :
+    (∀ a ∈ Finset.Icc 1 Y, 0 ≤ highBandColumnFraction N a) ∧
+    (∀ a ∈ Finset.Icc 1 Y, highBandColumnFraction N a ≤ 1) := by
+  constructor
+  · intro a ha
+    exact (highBand_floor_fraction_bounds ((N : ℝ) / (a : ℝ))).1
+  · intro a ha
+    exact le_of_lt
+      (highBand_floor_fraction_bounds ((N : ℝ) / (a : ℝ))).2
+
+/-- The dyadic active-kernel tail envelope for the actual divisor columns
+x=N/a, with bands T_j=H·2^(j+1). -/
+theorem highBand_kernel_actual_columns_dyadic_tail_le
+    (N Y J : ℕ) (U H : ℝ)
+    (hY : 1 ≤ Y) (hU : 0 ≤ U) (hH : 1 ≤ H) :
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+          ((∑' n : ℕ,
+            if U ≤ (H * (2 : ℝ) ^ (j + 1)) *
+                (highBandColumnFraction N a + (n : ℝ)) then
+              |highBandKernel ((H * (2 : ℝ) ^ (j + 1)) *
+                (highBandColumnFraction N a + (n : ℝ)))|
+            else 0) +
+           (∑' n : ℕ,
+            if U ≤ (H * (2 : ℝ) ^ (j + 1)) *
+                (1 - highBandColumnFraction N a + (n : ℝ)) then
+              |highBandKernel ((H * (2 : ℝ) ^ (j + 1)) *
+                (1 - highBandColumnFraction N a + (n : ℝ)))|
+            else 0))) ≤
+      (((Y : ℝ) ^ 2 / H) * highBandKernelTailFactor U) := by
+  obtain ⟨hα0, hα1⟩ := highBand_column_fraction_bounds N Y
+  exact highBand_kernel_dyadic_column_sum_tail_from_one_le
+    Y J U H highBandColumnFraction hY hU hH hα0 hα1
+
+/-- Exact real-coordinate conversion between the Poisson lattice
+argument and the arithmetic displacement N-a*b. -/
+theorem highBand_kernel_column_argument_eq
+    (N a : ℕ) (b : ℤ) (T : ℝ) (ha : 1 ≤ a) :
+    T * ((N : ℝ) / (a : ℝ) - (b : ℝ)) =
+      (T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)) := by
+  have ha0 : (0 : ℝ) < (a : ℝ) := by
+    exact_mod_cast (Nat.lt_of_lt_of_le (by decide : 0 < 1) ha)
+  field_simp [ne_of_gt ha0]
+  ring
+
+/-- The high-band Poisson identity in the arithmetic column coordinates:
+the integer translate b corresponds exactly to the displacement N-a*b. -/
+theorem highBand_kernel_column_poisson_identity
+    (N a : ℕ) (T : ℝ) (hT : 1 ≤ T)
+    (m M : ℕ) (hm1 : 1 ≤ m) (hmT : (m : ℝ) ≤ 2 * T / 3)
+    (hMT : 2 * T ≤ (M : ℝ)) (ha : 1 ≤ a) :
+    (a : ℝ) *
+        (∑ n ∈ Finset.Ioc m M,
+          highBandWeight T (n : ℝ) *
+            Real.cos (2 * Real.pi * (n : ℝ) *
+              ((N : ℝ) / (a : ℝ)))) =
+      ((a : ℝ) / T) *
+        (∑' b : ℤ,
+          highBandKernel
+            ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)))) := by
+  have hP := poisson_highBandWeight_integer_lattice
+    T hT m M hm1 hmT hMT ((N : ℝ) / (a : ℝ))
+  have hcolumn := congrArg (fun z : ℝ => (a : ℝ) * z) hP
+  have hkernel :
+      (∑' b : ℤ,
+        highBandKernel (T * ((N : ℝ) / (a : ℝ) - (b : ℝ)))) =
+      (∑' b : ℤ,
+        highBandKernel
+          ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)))) := by
+    apply tsum_congr
+    intro b
+    rw [highBand_kernel_column_argument_eq N a b T ha]
+  rw [hkernel] at hcolumn
+  calc
+    (a : ℝ) *
+        (∑ n ∈ Finset.Ioc m M,
+          highBandWeight T (n : ℝ) *
+            Real.cos (2 * Real.pi * (n : ℝ) *
+              ((N : ℝ) / (a : ℝ)))) =
+        (a : ℝ) *
+          (T⁻¹ *
+            ∑' b : ℤ,
+              highBandKernel
+                ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)))) := hcolumn
+    _ = ((a : ℝ) / T) *
+          ∑' b : ℤ,
+            highBandKernel
+              ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ))) := by
+      ring
+
+/-- The cutoff U≤T|N/a-b| is exactly the arithmetic tail condition
+aU/T≤|N-a*b| for a positive column a and positive band scale T. -/
+theorem highBand_column_cutoff_iff
+    (N a : ℕ) (b : ℤ) (U T : ℝ)
+    (ha : 1 ≤ a) (hT : 0 < T) :
+    U ≤ T * |(N : ℝ) / (a : ℝ) - (b : ℝ)| ↔
+      (a : ℝ) * U / T ≤ |(N : ℝ) - (a : ℝ) * (b : ℝ)| := by
+  have ha0 : (0 : ℝ) < (a : ℝ) := by
+    exact_mod_cast (Nat.lt_of_lt_of_le (by decide : 0 < 1) ha
+  )
+  have hdist :
+      |(N : ℝ) / (a : ℝ) - (b : ℝ)| =
+        |(N : ℝ) - (a : ℝ) * (b : ℝ)| / (a : ℝ) := by
+    rw [show (N : ℝ) / (a : ℝ) - (b : ℝ) =
+      ((N : ℝ) - (a : ℝ) * (b : ℝ)) / (a : ℝ) by
+        field_simp [ne_of_gt ha0]
+        ring]
+    rw [abs_div, abs_of_pos ha0]
+  have hiff :
+      U ≤ T *
+          (|((N : ℝ) - (a : ℝ) * (b : ℝ))| / (a : ℝ)) ↔
+        (a : ℝ) * U / T ≤ |(N : ℝ) - (a : ℝ) * (b : ℝ)| := by
+    let d : ℝ := |(N : ℝ) - (a : ℝ) * (b : ℝ)|
+    have h1 : U ≤ T * (d / (a : ℝ)) ↔ U / T ≤ d / (a : ℝ) := by
+      constructor
+      · intro h
+        apply (div_le_iff₀ hT).2
+        simpa [mul_comm] using h
+      · intro h
+        have h' := (div_le_iff₀ hT).1 h
+        simpa [mul_comm] using h'
+    have h2 : U / T ≤ d / (a : ℝ) ↔ (U / T) * (a : ℝ) ≤ d := by
+      exact le_div_iff₀ ha0
+    have h3 : (U / T) * (a : ℝ) = (a : ℝ) * U / T := by
+      field_simp [ne_of_gt hT]
+      ring
+    calc
+      U ≤ T * (d / (a : ℝ)) ↔ U / T ≤ d / (a : ℝ) := h1
+      _ ↔ (U / T) * (a : ℝ) ≤ d := h2
+      _ ↔ (a : ℝ) * U / T ≤ d := by rw [h3]
+  rw [hdist]
+  simpa [d] using hiff
+
+
 end ThreeTen
 end DirichletDivisor
