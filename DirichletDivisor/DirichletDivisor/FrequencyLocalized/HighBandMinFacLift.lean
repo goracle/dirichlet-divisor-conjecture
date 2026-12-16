@@ -649,6 +649,26 @@ private theorem highBandTM2Cfg_ext {K : Type*} [DecidableEq K]
       cases hstk
       rfl
 
+/-- Mathlib's `initList` places its argument on the designated input stack.
+This holds for an arbitrary decidable-equality instance on the stack index:
+it is exactly the `k = tm.k₀` branch of the `dite` in the definition. -/
+private theorem highBandInitList_stk_k₀ (tm : Turing.FinTM2)
+    (s : List (tm.Γ tm.k₀)) :
+    (Turing.initList tm s).stk tm.k₀ = s := by
+  first
+  | simp [Turing.initList]
+  | (unfold Turing.initList; dsimp only; rw [dif_pos rfl] <;> rfl)
+  | exact dif_pos rfl
+
+/-- Mathlib's `haltList` places its argument on the designated output stack. -/
+private theorem highBandHaltList_stk_k₁ (tm : Turing.FinTM2)
+    (s : List (tm.Γ tm.k₁)) :
+    (Turing.haltList tm s).stk tm.k₁ = s := by
+  first
+  | simp [Turing.haltList]
+  | (unfold Turing.haltList; dsimp only; rw [dif_pos rfl] <;> rfl)
+  | exact dif_pos rfl
+
 /-- The lifted one-call machine starts in exactly the image of the
 original minFac machine's canonical input configuration. -/
 theorem highBandMinFacLiftOneCall_init_eq (M : HighBandMinFacMachine)
@@ -666,11 +686,18 @@ theorem highBandMinFacLiftOneCall_init_eq (M : HighBandMinFacMachine)
     | inl k =>
         by_cases hk : k = M.machine.tm.k₀
         · subst k
+          have h1 := highBandInitList_stk_k₀
+            (highBandMinFacLiftOneCallFinTM2 M)
+            (highBandMinFacLiftOneCallInput M n)
+          have h2 := highBandInitList_stk_k₀ M.machine.tm
+            (List.map M.machine.inputAlphabet.invFun
+              (Computability.encodeNat n))
+          refine h1.trans ?_
           change highBandMinFacLiftOneCallInput M n =
-            ((Turing.initList M.machine.tm
+            List.map some ((Turing.initList M.machine.tm
               (List.map M.machine.inputAlphabet.invFun
-                (Computability.encodeNat n))).stk M.machine.tm.k₀).map some
-          rfl
+                (Computability.encodeNat n))).stk M.machine.tm.k₀)
+          exact congrArg (List.map some) h2.symm
         · simp [Turing.initList, highBandMinFacLiftOneCallFinTM2,
             highBandMinFacLiftOneCallInput, highBandLiftCfg,
             highBandLiftStacks, hk]
@@ -707,9 +734,15 @@ theorem highBandMinFacLiftOneCall_return_step (M : HighBandMinFacMachine)
     | inl k =>
         by_cases hk : k = M.machine.tm.k₁
         · subst k
-          change highBandMinFacLiftOneCallOutput M n =
-            (highBandMinFacOutput M n).map some
-          rfl
+          have h1 := highBandHaltList_stk_k₁
+            (highBandMinFacLiftOneCallFinTM2 M)
+            (highBandMinFacLiftOneCallOutput M n)
+          refine Eq.trans ?_ h1.symm
+          change List.map some
+              ((highBandMinFacHaltConfig M n).stk M.machine.tm.k₁) =
+            highBandMinFacLiftOneCallOutput M n
+          exact congrArg (List.map some)
+            (highBand_minFac_halt_output_stack M n)
         · simp [Turing.TM2.stepAux, highBandMinFacLiftOneCallWrapper,
             highBandLiftStacks, highBandMinFacHaltConfig,
             Turing.haltList, highBandMinFacLiftOneCallFinTM2, hk]
@@ -805,9 +838,31 @@ def highBandMinFacLiftOneCallComputableInTime (M : HighBandMinFacMachine) :
         (highBandMinFacLiftOneCallEncodeOutput M (Nat.minFac n))))
       (M.machine.time
         (highBandMinFacLiftOneCallInput M n).length + 1)
-    simpa only [List.map_id, highBandMinFacLiftOneCallInput,
-      List.length_map] using
-      highBandMinFacLiftOneCall_outputs M n
+    have hin : List.map (fun x => x) (highBandMinFacLiftOneCallInput M n) =
+        highBandMinFacLiftOneCallInput M n := by simp
+    have hout : List.map (fun x => x)
+        (highBandMinFacLiftOneCallEncodeOutput M (Nat.minFac n)) =
+        highBandMinFacLiftOneCallOutput M n := by
+      simp [highBandMinFacLiftOneCallEncodeOutput,
+        highBandMinFacLiftOneCallOutput]
+    have hlen : (highBandMinFacLiftOneCallInput M n).length =
+        (Computability.encodeNat n).length := by
+      simp [highBandMinFacLiftOneCallInput]
+    have key : ∀ (l : List ((highBandMinFacLiftOneCallFinTM2 M).Γ
+          (highBandMinFacLiftOneCallFinTM2 M).k₀))
+        (o : List ((highBandMinFacLiftOneCallFinTM2 M).Γ
+          (highBandMinFacLiftOneCallFinTM2 M).k₁)) (t : ℕ),
+        l = highBandMinFacLiftOneCallInput M n →
+        o = highBandMinFacLiftOneCallOutput M n →
+        t = M.machine.time (Computability.encodeNat n).length + 1 →
+        Turing.TM2OutputsInTime (highBandMinFacLiftOneCallFinTM2 M)
+          l (some o) t := by
+      intro l o t hl ho ht
+      subst hl
+      subst ho
+      subst ht
+      exact highBandMinFacLiftOneCall_outputs M n
+    exact key _ _ _ hin hout (by rw [hlen])
 
 /-- Every stack alphabet of the bundled one-call machine is finite. -/
 theorem highBandMinFacLiftOneCall_finiteAlphabets
