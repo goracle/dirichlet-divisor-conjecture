@@ -1517,5 +1517,67 @@ theorem highBand_column_floor_right_kernel_eq
               (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)) T ha]
 
 
+
+/-- For every high band T≥H and column a≤Y, the local divisor-space
+cutoff aU/T is bounded by the common spatial radius YU/H. -/
+theorem highBand_column_common_radius_le
+    (a Y : ℕ) (U H T : ℝ)
+    (haY : a ≤ Y) (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T) :
+    (a : ℝ) * U / T ≤ (Y : ℝ) * U / H := by
+  have haR : (a : ℝ) ≤ (Y : ℝ) := by exact_mod_cast haY
+  have hAU : (a : ℝ) * U ≤ (Y : ℝ) * U :=
+    mul_le_mul_of_nonneg_right haR hU
+  have hYU : 0 ≤ (Y : ℝ) * U :=
+    mul_nonneg (Nat.cast_nonneg Y) hU
+  have hmul : (Y : ℝ) * U ≤ ((Y : ℝ) * U * T) / H := by
+    apply (le_div_iff₀ hH).2
+    exact mul_le_mul_of_nonneg_left hHT hYU
+  have hbound : (a : ℝ) * U ≤ ((Y : ℝ) * U * T) / H :=
+    hAU.trans hmul
+  have hratio : ((Y : ℝ) * U * T) / H =
+      ((Y : ℝ) * U / H) * T := by
+    field_simp [ne_of_gt hH]
+    ring
+  have hbound' : (a : ℝ) * U ≤ ((Y : ℝ) * U / H) * T := by
+    rw [← hratio]
+    exact hbound
+  exact (div_le_iff₀ (by linarith : 0 < T)).2 hbound'
+
+/-- Every retained interior translate for a column a≤Y lies in the
+common real window |N-ab|<YU/H, uniformly over all high bands T≥H. -/
+theorem highBand_column_interior_common_window_bound
+    (N a Y : ℕ) (b : ℤ) (U H T : ℝ)
+    (haY : a ≤ Y) (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hinterior :
+      |(N : ℝ) - (a : ℝ) * (b : ℝ)| < (a : ℝ) * U / T) :
+    |(N : ℝ) - (a : ℝ) * (b : ℝ)| < (Y : ℝ) * U / H := by
+  exact lt_of_lt_of_le hinterior
+    (highBand_column_common_radius_le a Y U H T haY hU hH hHT)
+
+/-- If the common window radius is smaller than N, an interior translate
+must have b>0. This is the positivity step needed before factoring m=a*b. -/
+theorem highBand_column_interior_translate_pos
+    (N a Y : ℕ) (b : ℤ) (U H T : ℝ)
+    (haY : a ≤ Y) (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hinterior :
+      |(N : ℝ) - (a : ℝ) * (b : ℝ)| < (a : ℝ) * U / T) :
+    0 < b := by
+  by_contra hb
+  have hb0 : (b : ℝ) ≤ 0 := by exact_mod_cast (le_of_not_gt hb)
+  have hprod : (a : ℝ) * (b : ℝ) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg a) hb0
+  have hdiff : 0 ≤ (N : ℝ) - (a : ℝ) * (b : ℝ) := by
+    have hN : 0 ≤ (N : ℝ) := Nat.cast_nonneg N
+    linarith
+  have hNabs :
+      (N : ℝ) ≤ |(N : ℝ) - (a : ℝ) * (b : ℝ)| := by
+    rw [abs_of_nonneg hdiff]
+    linarith
+  have hcommon := highBand_column_interior_common_window_bound
+    N a Y b U H T haY hU hH hHT hinterior
+  linarith
+
+
 end ThreeTen
 end DirichletDivisor
