@@ -653,24 +653,18 @@ theorem highBand_band_interior_pairSet_eq_ray_image
     · rcases hleft with ⟨n, hn, hb⟩
       apply Finset.mem_image.mpr
       refine ⟨⟨a, Sum.inl n⟩, ?_, ?_⟩
-      · simpa [highBandBandInteriorRayIndexSet] using
-          (Finset.mem_sigma.mpr
-            (show a ∈ Finset.Icc 1 Y ∧
-                Sum.inl n ∈ highBandColumnBandRayIndexSet N a U T from
-              ⟨haMem, Finset.mem_union.mpr
-                (Or.inl (Finset.mem_image.mpr
-                  ⟨n, Finset.mem_range.mpr hn, rfl⟩))⟩))
+      · simp only [highBandBandInteriorRayIndexSet, Finset.mem_sigma]
+        exact ⟨haMem, Finset.mem_union.mpr
+          (Or.inl (Finset.mem_image.mpr
+            ⟨n, Finset.mem_range.mpr hn, rfl⟩))⟩
       · simp [highBandBandRayIndexToPair, hb]
     · rcases hright with ⟨n, hn, hb⟩
       apply Finset.mem_image.mpr
       refine ⟨⟨a, Sum.inr n⟩, ?_, ?_⟩
-      · simpa [highBandBandInteriorRayIndexSet] using
-          (Finset.mem_sigma.mpr
-            (show a ∈ Finset.Icc 1 Y ∧
-                Sum.inr n ∈ highBandColumnBandRayIndexSet N a U T from
-              ⟨haMem, Finset.mem_union.mpr
-                (Or.inr (Finset.mem_image.mpr
-                  ⟨n, Finset.mem_range.mpr hn, rfl⟩))⟩))
+      · simp only [highBandBandInteriorRayIndexSet, Finset.mem_sigma]
+        exact ⟨haMem, Finset.mem_union.mpr
+          (Or.inr (Finset.mem_image.mpr
+            ⟨n, Finset.mem_range.mpr hn, rfl⟩))⟩
       · simp [highBandBandRayIndexToPair, hb]
   · intro hp
     rcases Finset.mem_image.mp hp with ⟨i, hi, hmap⟩
