@@ -314,6 +314,134 @@ theorem highBand_two_sided_lattice_tail_le (c U T alpha : ℝ)
   have hright := highBand_lattice_ray_tail_le c U T (1 - alpha) hc hU hT
   linarith
 
+
+/-- The actual active-kernel lattice tail on one ray. The Fourier decay
+constant is inserted here, so this is no longer merely a model-series bound. -/
+theorem highBand_kernel_lattice_ray_tail_le (U T alpha : ℝ)
+    (hU : 0 ≤ U) (hT : 1 ≤ T) :
+    (∑' n : ℕ,
+      if U ≤ T * (alpha + (n : ℝ)) then
+        |highBandKernel (T * (alpha + (n : ℝ)))|
+      else 0) ≤
+      ((3 / 5) * 2 ^ 20) *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+  let c : ℝ := 2 / Real.sqrt 6
+  let C : ℝ := (3 / 5) * 2 ^ 20
+  have hc : 0 < c := by positivity
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  let n₀ : ℕ := ⌈U / T - alpha⌉₊
+  have hn₀ : U / T - alpha ≤ (n₀ : ℝ) := Nat.le_ceil _
+  let f : ℕ → ℝ := fun n => |highBandKernel (T * (alpha + (n : ℝ)))|
+  have hcut (n : ℕ) :
+      (U ≤ T * (alpha + (n : ℝ))) ↔ n₀ ≤ n := by
+    constructor
+    · intro hn
+      have hreal : U / T - alpha ≤ (n : ℝ) := by
+        have hdiv := (div_le_iff₀ hTpos).2 (by nlinarith [hn])
+        linarith
+      exact Nat.ceil_le.mpr hreal
+    · intro hn
+      have hnat : (n₀ : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+      have hreal : U / T ≤ alpha + (n : ℝ) := by
+        calc
+          U / T ≤ alpha + (n₀ : ℝ) := by linarith
+          _ ≤ alpha + (n : ℝ) := add_le_add_left hnat _
+      calc
+        U = T * (U / T) := by field_simp [ne_of_gt hTpos]
+        _ ≤ T * (alpha + (n : ℝ)) :=
+          mul_le_mul_of_nonneg_left hreal hTpos.le
+  have hfilter :
+      (∑' n : ℕ,
+        if U ≤ T * (alpha + (n : ℝ)) then f n else 0) =
+      ∑' n : ℕ, if n₀ ≤ n then f n else 0 := by
+    congr 1
+    funext n
+    by_cases hn : U ≤ T * (alpha + (n : ℝ))
+    · have hn₀ : n₀ ≤ n := (hcut n).mp hn
+      simp [hn, hn₀]
+    · have hn₀ : ¬ n₀ ≤ n := by
+        intro h
+        exact hn ((hcut n).mpr h)
+      simp [hn, hn₀]
+  let V : ℝ := T * (alpha + (n₀ : ℝ))
+  have hV : U ≤ V := by
+    dsimp [V]
+    calc
+      U = T * (U / T) := by field_simp [ne_of_gt hTpos]
+      _ ≤ T * (alpha + (n₀ : ℝ)) :=
+        mul_le_mul_of_nonneg_left (by linarith) hTpos.le
+  have hseries :
+      (∑' n : ℕ, f (n₀ + n)) =
+        ∑' n : ℕ, |highBandKernel (V + T * (n : ℝ))| := by
+    congr 1
+    funext n
+    dsimp [f]
+    have harg : T * (alpha + ((n₀ + n : ℕ) : ℝ)) =
+        V + T * (n : ℝ) := by
+      dsimp [V]
+      push_cast
+      ring
+    rw [harg]
+  have hmodelSumm : Summable (fun n : ℕ =>
+      Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) :=
+    highBand_shifted_exp_summable c V T hc hV hT
+  have hC : 0 ≤ C := by positivity
+  have hmajorant : Summable (fun n : ℕ =>
+      C * Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) :=
+    hmodelSumm.mul_left C
+  have hpoint (n : ℕ) :
+      |highBandKernel (V + T * (n : ℝ))| ≤
+        C * Real.exp (-(c * Real.sqrt (V + T * (n : ℝ)))) := by
+    have harg : 0 ≤ V + T * (n : ℝ) :=
+      le_trans hU (le_add_of_nonneg_right (mul_nonneg hTpos.le (Nat.cast_nonneg n)))
+    have hk := highBandKernel_abs_le_exp (V + T * (n : ℝ))
+    rw [abs_of_nonneg harg] at hk
+    simpa [c, C] using hk
+  have hleft : Summable (fun n : ℕ => |highBandKernel (V + T * (n : ℝ))|) :=
+    Summable.of_nonneg_of_le (fun _ => abs_nonneg _ ) hpoint hmajorant
+  have hsum :
+      (∑' n : ℕ, |highBandKernel (V + T * (n : ℝ))|) ≤
+        C * (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) := by
+    calc
+      (∑' n : ℕ, |highBandKernel (V + T * (n : ℝ))|) ≤
+          ∑' n : ℕ, C * Real.exp (-(c * Real.sqrt (V + T * (n : ℝ)))) :=
+        Summable.tsum_le_tsum hpoint hleft hmajorant
+      _ = C * (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) := by
+        rw [tsum_mul_left]
+  have hmodel := highBand_model_tail_shift_le c U V T hc hU hV hT
+  calc
+    (∑' n : ℕ,
+      if U ≤ T * (alpha + (n : ℝ)) then f n else 0) =
+        ∑' n : ℕ, if n₀ ≤ n then f n else 0 := hfilter
+    _ = ∑' n : ℕ, f (n₀ + n) := tsum_nat_tail_shift n₀ f
+    _ = ∑' n : ℕ, |highBandKernel (V + T * (n : ℝ))| := hseries
+    _ ≤ C * (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) := hsum
+    _ ≤ C * (Real.exp (-(c * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant c) :=
+      mul_le_mul_of_nonneg_left hmodel hC
+    _ = C * Real.exp (-(c * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant c := by ring
+
+/-- Bilateral active-kernel tail: both rays from the real center are retained,
+with the central point excluded whenever U > 0. -/
+theorem highBand_kernel_two_sided_lattice_tail_le (U T alpha : ℝ)
+    (hU : 0 ≤ U) (hT : 1 ≤ T) (hα0 : 0 ≤ alpha) (hα1 : alpha ≤ 1) :
+    (∑' n : ℕ,
+      if U ≤ T * (alpha + (n : ℝ)) then
+        |highBandKernel (T * (alpha + (n : ℝ)))|
+      else 0) +
+    (∑' n : ℕ,
+      if U ≤ T * (1 - alpha + (n : ℝ)) then
+        |highBandKernel (T * (1 - alpha + (n : ℝ)))|
+      else 0) ≤
+      2 * ((3 / 5) * 2 ^ 20) *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+  have hleft := highBand_kernel_lattice_ray_tail_le U T alpha hU hT
+  have hright := highBand_kernel_lattice_ray_tail_le U T (1 - alpha) hU hT
+  linarith
+
 /-- A shifted one-sided tail is controlled by the same model constant.
 The initial scaled distance may be any V ≥ U; this is the form needed after
 rounding the real center N/a to the first integer outside the spatial window. -/
