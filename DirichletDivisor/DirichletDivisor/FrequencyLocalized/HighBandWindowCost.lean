@@ -3083,5 +3083,108 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_factor_rpow
 
 
 
+
+/-- For the one-at-a-time procedure that repeatedly extracts a smallest prime
+factor and divides by it, the number of extraction steps is the total
+multiplicity of prime factors. This is the sum of the exponents in the
+canonical factorization. -/
+noncomputable def highBandRepeatedMinFacCount (n : ℕ) : ℕ :=
+  ∑ p ∈ n.primeFactors, n.factorization p
+
+private theorem highBand_one_add_sum_le_prod_add_one
+    {α : Type*} [DecidableEq α] (s : Finset α) (f : α → ℕ) :
+    1 + ∑ a ∈ s, f a ≤ ∏ a ∈ s, (f a + 1) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+      simp
+  | @insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.prod_insert ha]
+      calc
+        1 + (f a + ∑ b ∈ s, f b)
+            ≤ (f a + 1) * (1 + ∑ b ∈ s, f b) := by
+              nlinarith [Nat.zero_le (f a * ∑ b ∈ s, f b)]
+        _ ≤ (f a + 1) * ∏ b ∈ s, (f b + 1) :=
+          Nat.mul_le_mul_left (f a + 1) ih
+
+/-- The number of repeated minimum-prime-factor extractions is at most the
+number of divisors minus one. The product formula for tau(n) turns this into
+the elementary inequality 1 + sum e_p <= product (e_p + 1). -/
+theorem highBand_repeated_minFac_count_succ_le_divisor_card
+    (n : ℕ) (hn : n ≠ 0) :
+    highBandRepeatedMinFacCount n + 1 ≤ (n.divisors).card := by
+  rw [highBandRepeatedMinFacCount, Nat.card_divisors hn]
+  have h :=
+    highBand_one_add_sum_le_prod_add_one n.primeFactors
+      (fun p => n.factorization p)
+  omega
+
+/-- Real-valued form of the repeated-extraction count bound. -/
+theorem highBand_repeated_minFac_count_le_divisor_card_real
+    (n : ℕ) (hn : n ≠ 0) :
+    (highBandRepeatedMinFacCount n : ℝ) ≤
+      ((n.divisors).card : ℝ) := by
+  have hnat : highBandRepeatedMinFacCount n ≤ (n.divisors).card := by
+    have h := highBand_repeated_minFac_count_succ_le_divisor_card n hn
+    omega
+  exact_mod_cast hnat
+
+/-- The arithmetic number of repeated Nat.minFac calls is itself subpower.
+This closes the iteration-count part of turning a minimum-prime-factor
+routine into complete factorization; it does not assert a Turing-machine
+composition theorem. -/
+theorem highBand_repeated_minFac_count_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_tau : ℝ, 0 ≤ C_tau ∧
+      ∀ n : ℕ, n ≠ 0 →
+        (highBandRepeatedMinFacCount n : ℝ) ≤
+          C_tau * (n : ℝ) ^ ε := by
+  obtain ⟨C_tau, hCtau, hTau⟩ :=
+    highBand_divisor_card_rpow_envelope ε hε
+  refine ⟨C_tau, hCtau, ?_⟩
+  intro n hn
+  calc
+    (highBandRepeatedMinFacCount n : ℝ)
+        ≤ ((n.divisors).card : ℝ) :=
+          highBand_repeated_minFac_count_le_divisor_card_real n hn
+    _ ≤ C_tau * (n : ℝ) ^ ε := hTau n hn
+
+/-- Upper-bound model for the repeated minimum-factor loop: at most
+highBandRepeatedMinFacCount n calls, each charged at the original-input
+envelope C_F * n^ε. If every remaining cofactor is at most n, a per-call
+bound C_F * r^ε is covered by this common envelope. -/
+noncomputable def highBandRepeatedMinFacCostUpperBound
+    (n : ℕ) (C_F ε : ℝ) : ℝ :=
+  (highBandRepeatedMinFacCount n : ℝ) * (C_F * (n : ℝ) ^ ε)
+
+/-- The repeated minimum-factor loop has subpower total call cost whenever
+one minimum-factor call has subpower cost. The second epsilon in the
+exponent comes from the n^epsilon bound for the number of extraction steps. -/
+theorem highBand_repeated_minFac_cost_upper_bound_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_tau : ℝ, 0 ≤ C_tau ∧
+      ∀ n : ℕ, n ≠ 0 → ∀ C_F : ℝ, 0 ≤ C_F →
+        highBandRepeatedMinFacCostUpperBound n C_F ε ≤
+          (C_tau * C_F) * (n : ℝ) ^ (2 * ε) := by
+  obtain ⟨C_tau, hCtau, hCount⟩ :=
+    highBand_repeated_minFac_count_rpow_envelope ε hε
+  refine ⟨C_tau, hCtau, ?_⟩
+  intro n hn C_F hCF
+  have hnpos : 0 < (n : ℝ) :=
+    Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+  calc
+    highBandRepeatedMinFacCostUpperBound n C_F ε
+        ≤ (C_tau * (n : ℝ) ^ ε) * (C_F * (n : ℝ) ^ ε) := by
+          unfold highBandRepeatedMinFacCostUpperBound
+          exact mul_le_mul_of_nonneg_right (hCount n hn) (by positivity)
+    _ = (C_tau * C_F) * (n : ℝ) ^ (2 * ε) := by
+          calc
+            _ = (C_tau * C_F) *
+                ((n : ℝ) ^ ε * (n : ℝ) ^ ε) := by ring
+            _ = (C_tau * C_F) * (n : ℝ) ^ (ε + ε) := by
+              rw [← Real.rpow_add hnpos]
+            _ = (C_tau * C_F) * (n : ℝ) ^ (2 * ε) := by
+              rw [show ε + ε = 2 * ε by ring]
+
 end ThreeTen
 end DirichletDivisor
