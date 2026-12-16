@@ -815,10 +815,12 @@ theorem highBand_column_band_ray_pair_sum_eq_prefixes
     rcases Finset.mem_image.mp hsL with ⟨l, _, rfl⟩
     rcases Finset.mem_image.mp hsR with ⟨r, _, h⟩
     cases h
-  have hinjL : Set.InjOn Sum.inl (Finset.range nL) := by
+  have hinjL :
+      Set.InjOn Sum.inl (↑(Finset.range nL) : Set ℕ) := by
     intro x hx y hy hxy
     exact Sum.inl.inj hxy
-  have hinjR : Set.InjOn Sum.inr (Finset.range nR) := by
+  have hinjR :
+      Set.InjOn Sum.inr (↑(Finset.range nR) : Set ℕ) := by
     intro x hx y hy hxy
     exact Sum.inr.inj hxy
   change
@@ -864,6 +866,7 @@ theorem highBand_band_interior_weighted_sum_eq_ray_prefixes
   rw [Finset.sum_image
     (highBand_band_ray_index_to_pair_injOn N Y U H T
       hU hH hHT hwindow)]
+  unfold highBandBandInteriorRayIndexSet
   rw [Finset.sum_sigma]
   apply Finset.sum_congr rfl
   intro a ha
