@@ -297,12 +297,14 @@ transition relation. -/
 theorem highBandLift_step_original (M : HighBandMinFacMachine)
     (W : Type) [DecidableEq W] (WΓ : W → Type) (WL : Type) (WS : Type)
     (resumeLabel : WL)
+    (wrapper : WL →
+      Turing.TM2.Stmt (highBandLiftAlphabet M W WΓ)
+        (HighBandLiftLabel M WL) (HighBandLiftState M WS))
     (c : Turing.TM2.Cfg M.machine.tm.Γ M.machine.tm.Λ M.machine.tm.σ)
     (label : M.machine.tm.Λ)
     (hc : c.l = some label) :
     Turing.TM2.step
-        (highBandLiftProgram M W WΓ WL WS resumeLabel
-          (fun _ => Turing.TM2.Stmt.halt))
+        (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper)
         (highBandLiftCfg M W WΓ WL WS resumeLabel c) =
       some (highBandLiftCfg M W WΓ WL WS resumeLabel
         (Turing.TM2.stepAux (M.machine.tm.m label) c.var c.stk)) := by
@@ -316,8 +318,8 @@ theorem highBandLift_step_original (M : HighBandMinFacMachine)
       | some label' =>
           cases hc
           change some (Turing.TM2.stepAux
-              (highBandLiftProgram M W WΓ WL WS resumeLabel
-                (fun _ => Turing.TM2.Stmt.halt) (Sum.inl label'))
+              (highBandLiftProgram M W WΓ WL WS resumeLabel wrapper
+                (Sum.inl label'))
               (Sum.inl s) (highBandLiftStacks M W WΓ S)) =
             some (highBandLiftCfg M W WΓ WL WS resumeLabel
               (Turing.TM2.stepAux (M.machine.tm.m label') s S))
