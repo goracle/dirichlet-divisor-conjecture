@@ -110,6 +110,34 @@ This removes the former kernel-decay bottleneck. `BandTail` proves the actual `p
 
 ---
 
+## Progress estimate (2026-12-16; effort-weighted)
+
+Assuming the Hiary low/middle evaluators will reuse the audited Tau Ceti-main
+snapshot (with the explicit Lean/Mathlib upgrade described in
+`3-10_tauceti_reuse_audit.md`), the best current estimate is **about
+40–45% of the complete self-contained deterministic (N^{3/10+o(1)})
+formalization**. This is an engineering/effort estimate, not a theorem
+coverage statistic; it should be revised after the Tau Ceti APIs compile
+inside this project.
+
+The apparent progress depends strongly on the denominator:
+
+| Milestone | Current estimate | What remains |
+|---|---:|---|
+| Analytic reduction, frequency split, low-side forest, high-band kernel and finite arithmetic identities | 85–90% | Final global error/runtime assembly and any remaining small-column interface. |
+| High-band once-per-product arithmetic, divisor generation and bit-cost ledger | 90–95% | A single fixed TM2 implementing the repeated minFac calls, not just the arithmetic trace. |
+| Low/mid Taylor blocks, coefficient bounds, phase/recombination and paper-form accuracy contracts | 100% of the *adapter/contract layer* | The Hiary quadratic/cubic evaluator programs and their accuracy/time proofs. |
+| Hiary evaluator, assuming Tau Ceti main | 10–20% | Import/upgrade; specialize stationary phase, interval enclosures and radix-two FFT; prove Hiary transformations, cubic table/interpolation, concrete numerical execution and bit costs. |
+| Concrete factoring TM2 | 20–30% | Finish the one-call lift (currently under local-build iteration), then compose the repeated-extraction loop, quotient update, factor buffer and time theorem. |
+| End-to-end theorem and axiom audit | 10–15% | Combine all scales/bands, error ledgers and machine runtimes; eliminate paper-form hypotheses and check the final axioms. |
+
+Thus the **mathematical reduction and cost accounting are much further
+along (roughly 80–90%) than the complete executable proof**. The principal
+remaining work is concentrated in two genuinely large pieces: the
+constructive Hiary evaluator and the one-table repeated-minimum-factor
+machine, followed by global assembly. Tau Ceti makes the evaluator project
+more tractable, but does not turn it into a small final patch.
+
 ## 3. Lean Formalization Status: What Carries Over vs. What Changes
 
 ### Build-Validated Core (Keep & Reuse Directly)
