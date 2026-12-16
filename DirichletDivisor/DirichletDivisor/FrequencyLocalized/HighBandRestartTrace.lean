@@ -196,7 +196,7 @@ private theorem list_sum_le_length_mul_bound
         intro x hx
         exact h x (by simp [hx])
       have hsum := ih htail
-      simp only [List.sum_cons, List.length_cons]
+      simp only [List.sum_cons, List.length_cons, Nat.add_mul, one_mul]
       omega
 
 /-- The full encoded factor list, including one delimiter cell per factor,
