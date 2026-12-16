@@ -2402,7 +2402,7 @@ theorem highBand_divisor_card_le_rpow_of_cutoff
       (∏ p ∈ n.primeFactors,
           (p : ℝ) ^ (ε * (n.factorization p : ℝ)))
           = ∏ p ∈ n.primeFactors,
-              ((p : ℝ) ^ (n.factorization p)) ^ ε := by
+              ((p : ℝ) ^ (n.factorization p : ℝ)) ^ ε := by
                 apply Finset.prod_congr rfl
                 intro p hp
                 rw [show ε * (n.factorization p : ℝ) =
