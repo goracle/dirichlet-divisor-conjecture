@@ -51,6 +51,7 @@ import DirichletDivisor.FrequencyLocalized.HighBandWindowCost
 import DirichletDivisor.FrequencyLocalized.HighBandMachineContract
 import DirichletDivisor.FrequencyLocalized.HighBandMinFacLift
 import DirichletDivisor.FrequencyLocalized.HighBandRestartTrace
+import DirichletDivisor.FrequencyLocalized.HighBandLiftedRestartTrace
 
 /-!
 # Frequency-localized divisor-sum method
