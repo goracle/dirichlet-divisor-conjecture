@@ -702,5 +702,301 @@ theorem highBand_weighted_two_sided_model_tail_le
     _ = (2 * (a / T)) * Real.exp (-(c * Real.sqrt (U / 2))) *
           highBandSqrtExpConstant c := by ring
 
+
+/-- The uniform stretched-exponential constant in the active-kernel
+lattice-tail estimate. -/
+noncomputable def highBandKernelTailFactor (U : ℝ) : ℝ :=
+  2 * ((3 / 5) * 2 ^ 20) *
+    Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+    highBandSqrtExpConstant (2 / Real.sqrt 6)
+
+/-- For one fixed band, sum the active-kernel tails over all columns and
+replace the sum of the Poisson prefactors by Y²/T. -/
+theorem highBand_kernel_column_sum_tail_prefactor_le
+    (Y : ℕ) (U T : ℝ) (alpha : ℕ → ℝ)
+    (hY : 1 ≤ Y) (hU : 0 ≤ U) (hT : 1 ≤ T)
+    (hα0 : ∀ a ∈ Finset.Icc 1 Y, 0 ≤ alpha a)
+    (hα1 : ∀ a ∈ Finset.Icc 1 Y, alpha a ≤ 1) :
+    (∑ a ∈ Finset.Icc 1 Y,
+      ((a : ℝ) / T) *
+        ((∑' n : ℕ,
+          if U ≤ T * (alpha a + (n : ℝ)) then
+            |highBandKernel (T * (alpha a + (n : ℝ)))|
+          else 0) +
+         (∑' n : ℕ,
+          if U ≤ T * (1 - alpha a + (n : ℝ)) then
+            |highBandKernel (T * (1 - alpha a + (n : ℝ)))|
+          else 0))) ≤
+      ((Y : ℝ) ^ 2 / T) * highBandKernelTailFactor U := by
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  have hseries := highBand_kernel_column_sum_tail_le
+    Y U T alpha hU hT hα0 hα1
+  have hconst : 0 ≤ highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+    unfold highBandSqrtExpConstant
+    exact tsum_nonneg (fun n => Real.exp_nonneg _)
+  have hfactor : 0 ≤ highBandKernelTailFactor U := by
+    unfold highBandKernelTailFactor
+    positivity
+  calc
+    (∑ a ∈ Finset.Icc 1 Y,
+      ((a : ℝ) / T) *
+        ((∑' n : ℕ,
+          if U ≤ T * (alpha a + (n : ℝ)) then
+            |highBandKernel (T * (alpha a + (n : ℝ)))|
+          else 0) +
+         (∑' n : ℕ,
+          if U ≤ T * (1 - alpha a + (n : ℝ)) then
+            |highBandKernel (T * (1 - alpha a + (n : ℝ)))|
+          else 0))) ≤
+        ∑ a ∈ Finset.Icc 1 Y,
+          ((a : ℝ) / T) * highBandKernelTailFactor U := by
+      simpa [highBandKernelTailFactor] using hseries
+    _ ≤ ((Y : ℝ) ^ 2 / T) * highBandKernelTailFactor U :=
+      highBand_column_prefactor_sum_le Y T (highBandKernelTailFactor U)
+        hY hTpos hfactor
+
+/-- Finite dyadic aggregation of the active-kernel spatial tails. This
+isolates the complete Y²/H prefactor; the remaining lattice step is to
+identify the actual Poisson translates with these two centered rays. -/
+theorem highBand_kernel_dyadic_column_sum_tail_le
+    (Y J : ℕ) (U H : ℝ) (alpha : ℕ → ℝ)
+    (hY : 1 ≤ Y) (hU : 0 ≤ U) (hH : 1 ≤ H)
+    (hα0 : ∀ a ∈ Finset.Icc 1 Y, 0 ≤ alpha a)
+    (hα1 : ∀ a ∈ Finset.Icc 1 Y, alpha a ≤ 1) :
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        ((a : ℝ) / (H * 2 ^ j)) *
+          ((∑' n : ℕ,
+            if U ≤ (H * 2 ^ j) * (alpha a + (n : ℝ)) then
+              |highBandKernel ((H * 2 ^ j) * (alpha a + (n : ℝ)))|
+            else 0) +
+           (∑' n : ℕ,
+            if U ≤ (H * 2 ^ j) * (1 - alpha a + (n : ℝ)) then
+              |highBandKernel ((H * 2 ^ j) * (1 - alpha a + (n : ℝ)))|
+            else 0))) ≤
+      (2 * ((Y : ℝ) ^ 2 / H)) * highBandKernelTailFactor U := by
+  let bandTail : ℕ → ℝ := fun j =>
+    ∑ a ∈ Finset.Icc 1 Y,
+      ((a : ℝ) / (H * 2 ^ j)) *
+        ((∑' n : ℕ,
+          if U ≤ (H * 2 ^ j) * (alpha a + (n : ℝ)) then
+            |highBandKernel ((H * 2 ^ j) * (alpha a + (n : ℝ)))|
+          else 0) +
+         (∑' n : ℕ,
+          if U ≤ (H * 2 ^ j) * (1 - alpha a + (n : ℝ)) then
+            |highBandKernel ((H * 2 ^ j) * (1 - alpha a + (n : ℝ)))|
+          else 0))
+  have hHpos : 0 < H := lt_of_lt_of_le (by norm_num) hH
+  have hpow (j : ℕ) : 1 ≤ (2 : ℝ) ^ j := by
+    induction j with
+    | zero => norm_num
+    | succ j ih =>
+        rw [pow_succ]
+        nlinarith
+  have hT (j : ℕ) : 1 ≤ H * (2 : ℝ) ^ j := by
+    calc
+      1 ≤ (2 : ℝ) ^ j := hpow j
+      _ = 1 * (2 : ℝ) ^ j := by ring
+      _ ≤ H * (2 : ℝ) ^ j :=
+        mul_le_mul_of_nonneg_right hH (by positivity)
+  have hband (j : ℕ) :
+      bandTail j ≤
+        ((Y : ℝ) ^ 2 / (H * 2 ^ j)) * highBandKernelTailFactor U := by
+    dsimp [bandTail]
+    exact highBand_kernel_column_sum_tail_prefactor_le
+      Y U (H * 2 ^ j) alpha hY hU (hT j) hα0 hα1
+  have hfactor : 0 ≤ highBandKernelTailFactor U := by
+    have hconst : 0 ≤ highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+      unfold highBandSqrtExpConstant
+      exact tsum_nonneg (fun n => Real.exp_nonneg _)
+    unfold highBandKernelTailFactor
+    positivity
+  have hterm (j : ℕ) :
+      ((Y : ℝ) ^ 2 / (H * 2 ^ j)) * highBandKernelTailFactor U =
+        ((Y : ℝ) ^ 2 * highBandKernelTailFactor U) *
+          (H * 2 ^ j)⁻¹ := by
+    have hTpos : 0 < H * (2 : ℝ) ^ j :=
+      lt_of_lt_of_le (by norm_num) (hT j)
+    field_simp [ne_of_gt hTpos]
+    ring
+  calc
+    (∑ j ∈ Finset.range J, bandTail j) ≤
+        ∑ j ∈ Finset.range J,
+          ((Y : ℝ) ^ 2 / (H * 2 ^ j)) * highBandKernelTailFactor U := by
+      apply Finset.sum_le_sum
+      intro j hj
+      exact hband j
+    _ = ∑ j ∈ Finset.range J,
+          ((Y : ℝ) ^ 2 * highBandKernelTailFactor U) *
+            (H * 2 ^ j)⁻¹ := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      exact hterm j
+    _ = ((Y : ℝ) ^ 2 * highBandKernelTailFactor U) *
+          (∑ j ∈ Finset.range J, (H * 2 ^ j)⁻¹) := by
+      rw [Finset.mul_sum]
+    _ ≤ ((Y : ℝ) ^ 2 * highBandKernelTailFactor U) * (2 / H) := by
+      exact mul_le_mul_of_nonneg_left
+        (highBand_dyadic_inverse_sum_le H hHpos J)
+        (mul_nonneg (sq_nonneg (Y : ℝ)) hfactor)
+    _ = (2 * ((Y : ℝ) ^ 2 / H)) * highBandKernelTailFactor U := by
+      field_simp [ne_of_gt hHpos]
+      ring
+
+
+
+/-- Fractional part relative to the integer floor. -/
+noncomputable def highBandFloorFraction (x : ℝ) : ℝ :=
+  x - (⌊x⌋ : ℝ)
+
+/-- Exact decomposition of a real number into its integer floor and
+fractional part. -/
+theorem highBand_floor_fraction_decomp (x : ℝ) :
+    x = (⌊x⌋ : ℝ) + highBandFloorFraction x := by
+  unfold highBandFloorFraction
+  ring
+
+/-- The floor fractional part lies in [0,1). -/
+theorem highBand_floor_fraction_bounds (x : ℝ) :
+    0 ≤ highBandFloorFraction x ∧ highBandFloorFraction x < 1 := by
+  constructor
+  · unfold highBandFloorFraction
+    exact sub_nonneg.mpr (Int.floor_le x)
+  · unfold highBandFloorFraction
+    have hx : x < (⌊x⌋ : ℝ) + 1 := by
+      exact (Int.floor_le_iff).mp
+        (le_rfl : (⌊x⌋ : ℤ) ≤ ⌊x⌋)
+    linarith
+
+/-- The floor-centered left ray is exactly the alpha+n ray for
+alpha = x - floor(x). -/
+theorem highBand_kernel_floor_centered_left (T x : ℝ) (n : ℕ) :
+    highBandKernel
+      (T * (x -
+        ((highBandCenteredIntEquiv (⌊x⌋) (Sum.inl n) : ℤ) : ℝ))) =
+    highBandKernel (T * (highBandFloorFraction x + (n : ℝ))) :=
+  highBand_kernel_centered_left T x (highBandFloorFraction x)
+    (⌊x⌋) n (highBand_floor_fraction_decomp x)
+
+/-- The floor-centered right ray is exactly the 1-alpha+n ray after
+using evenness of the active kernel. -/
+theorem highBand_kernel_floor_centered_right (T x : ℝ) (n : ℕ) :
+    highBandKernel
+      (T * (x -
+        ((highBandCenteredIntEquiv (⌊x⌋) (Sum.inr n) : ℤ) : ℝ))) =
+    highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ))) :=
+  highBand_kernel_centered_right T x (highBandFloorFraction x)
+    (⌊x⌋) n (highBand_floor_fraction_decomp x)
+
+/-- The two-sided active-kernel tail estimate specialized to the actual
+floor decomposition of an arbitrary real center x. -/
+theorem highBand_kernel_floor_lattice_tail_le (U T x : ℝ)
+    (hU : 0 ≤ U) (hT : 1 ≤ T) :
+    (∑' n : ℕ,
+      if U ≤ T * (highBandFloorFraction x + (n : ℝ)) then
+        |highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))|
+      else 0) +
+    (∑' n : ℕ,
+      if U ≤ T * (1 - highBandFloorFraction x + (n : ℝ)) then
+        |highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))|
+      else 0) ≤
+      2 * ((3 / 5) * 2 ^ 20) *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+  obtain ⟨hα0, hα1⟩ := highBand_floor_fraction_bounds x
+  exact highBand_kernel_two_sided_lattice_tail_le U T
+    (highBandFloorFraction x) hU hT hα0 (le_of_lt hα1)
+
+
+
+/-- Absolute convergence of an active-kernel ray whose unscaled offset
+is nonnegative. This supplies the unconditional summability needed for
+the later changes of integer-lattice indexing. -/
+theorem highBand_kernel_nonneg_ray_summable (T beta : ℝ)
+    (hT : 1 ≤ T) (hbeta : 0 ≤ beta) :
+    Summable (fun n : ℕ =>
+      highBandKernel (T * (beta + (n : ℝ)))) := by
+  let c : ℝ := 2 / Real.sqrt 6
+  let C : ℝ := (3 / 5) * 2 ^ 20
+  have hc : 0 < c := by positivity
+  have hV : 0 ≤ T * beta := mul_nonneg (le_trans (by norm_num) hT) hbeta
+  have hmodel : Summable (fun n : ℕ =>
+      Real.exp (-(c * Real.sqrt (T * beta + T * (n : ℝ))))) :=
+    highBand_shifted_exp_summable c (T * beta) T hc hV hT
+  have hmajorant : Summable (fun n : ℕ =>
+      C * Real.exp (-(c * Real.sqrt (T * beta + T * (n : ℝ))))) :=
+    hmodel.mul_left C
+  apply Summable.of_norm_bounded hmajorant
+  intro n
+  rw [Real.norm_eq_abs]
+  have harg : 0 ≤ T * (beta + (n : ℝ)) :=
+    mul_nonneg (le_trans (by norm_num) hT)
+      (add_nonneg hbeta (Nat.cast_nonneg n))
+  have hargEq :
+      T * (beta + (n : ℝ)) = T * beta + T * (n : ℝ) := by ring
+  have hk := highBandKernel_abs_le_exp (T * (beta + (n : ℝ)))
+  rw [abs_of_nonneg harg] at hk
+  simpa [c, C, hargEq] using hk
+
+/-- Both floor-centered rays are absolutely summable. -/
+theorem highBand_kernel_floor_centered_rays_summable (T x : ℝ)
+    (hT : 1 ≤ T) :
+    Summable (fun n : ℕ =>
+      highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))) ∧
+    Summable (fun n : ℕ =>
+      highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))) := by
+  obtain ⟨hα0, hα1⟩ := highBand_floor_fraction_bounds x
+  constructor
+  · exact highBand_kernel_nonneg_ray_summable T
+      (highBandFloorFraction x) hT hα0
+  · exact highBand_kernel_nonneg_ray_summable T
+      (1 - highBandFloorFraction x) hT (by linarith)
+
+
+
+/-- The full integer-lattice kernel series is the sum of the two
+floor-centered rays. Absolute summability of the rays makes this an
+unconditional reindexing over all integers. -/
+theorem highBand_kernel_floor_lattice_hasSum (T x : ℝ)
+    (hT : 1 ≤ T) :
+    HasSum
+      (fun b : ℤ => highBandKernel (T * (x - (b : ℝ))))
+      ((∑' n : ℕ,
+          highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))) +
+       (∑' n : ℕ,
+          highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))) := by
+  obtain ⟨hα0, hα1⟩ := highBand_floor_fraction_bounds x
+  have hleft := highBand_kernel_nonneg_ray_summable T
+    (highBandFloorFraction x) hT hα0
+  have hright := highBand_kernel_nonneg_ray_summable T
+    (1 - highBandFloorFraction x) hT (by linarith)
+  let E := highBandCenteredIntEquiv (⌊x⌋)
+  let F : ℤ → ℝ := fun b => highBandKernel (T * (x - (b : ℝ)))
+  let gL : ℕ → ℝ := fun n =>
+    highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))
+  let gR : ℕ → ℝ := fun n =>
+    highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))
+  have hpair : HasSum (Sum.elim gL gR) ((∑' n, gL n) + (∑' n, gR n)) :=
+    hleft.hasSum.sum hright.hasSum
+  have hcomp : F ∘ E = Sum.elim gL gR := by
+    funext s
+    cases s with
+    | inl n =>
+        dsimp [F, E, gL, Function.comp_def]
+        exact highBand_kernel_floor_centered_left T x
+          (highBandFloorFraction x) (⌊x⌋) n
+          (highBand_floor_fraction_decomp x)
+    | inr n =>
+        dsimp [F, E, gR, Function.comp_def]
+        exact highBand_kernel_floor_centered_right T x
+          (highBandFloorFraction x) (⌊x⌋) n
+          (highBand_floor_fraction_decomp x)
+  have hfull : HasSum F ((∑' n, gL n) + (∑' n, gR n)) := by
+    apply E.hasSum_iff.mpr
+    rw [hcomp]
+    exact hpair
+  simpa [F, gL, gR] using hfull
+
+
 end ThreeTen
 end DirichletDivisor
