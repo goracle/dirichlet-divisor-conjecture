@@ -3215,7 +3215,7 @@ This remains an arithmetic operation-count model, not a composed TM proof. -/
 theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_rpow_envelope
     (ε : ℝ) (hε : 0 < ε) :
     ∃ N₀ : ℝ, 2 ≤ N₀ ∧
-      ∃ C_minFac : ℝ, 0 ≤ C_minFac ∧
+      ∃ C_iter : ℝ, 0 ≤ C_iter ∧
         ∃ C_tau : ℝ, 0 ≤ C_tau ∧
           ∀ N Y : ℕ, ∀ H C_F : ℝ,
             N₀ ≤ (N : ℝ) →
@@ -3227,25 +3227,25 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_rpow
                 (fun m => highBandRepeatedMinFacCostUpperBound m C_F ε) ≤
               (N : ℝ) ^ (3 / 10 : ℝ) *
                 (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
-                  ((C_minFac * C_F) * (2 * (N : ℝ)) ^ (2 * ε) +
+                  ((C_iter * C_F) * (2 * (N : ℝ)) ^ (2 * ε) +
                     (3 / Real.log 2 * Real.log (N : ℝ)) *
                       (C_tau * (2 * (N : ℝ)) ^ (2 * ε))) := by
-  obtain ⟨C_minFac, hCminFac, hMinFacCost⟩ :=
+  obtain ⟨C_iter, hCminFac, hMinFacCost⟩ :=
     highBand_repeated_minFac_cost_upper_bound_rpow_envelope ε hε
   have hεtwo : 0 < 2 * ε := by positivity
   obtain ⟨N₀, hN₀, C_tau, hCtau, hWork⟩ :=
     highBand_factorization_work_eventually_balanced_log_count_of_factor_rpow_envelope
       (2 * ε) hεtwo
-  refine ⟨N₀, hN₀, C_minFac, hCminFac, C_tau, hCtau, ?_⟩
+  refine ⟨N₀, hN₀, C_iter, hCminFac, C_tau, hCtau, ?_⟩
   intro N Y H C_F hN hY hH hCF
   have hCost : ∀ m : ℕ, 0 < m →
       highBandRepeatedMinFacCostUpperBound m C_F ε ≤
-        (C_minFac * C_F) * (m : ℝ) ^ (2 * ε) := by
+        (C_iter * C_F) * (m : ℝ) ^ (2 * ε) := by
     intro m hm
     exact hMinFacCost m (Nat.ne_of_gt hm) C_F hCF
-  have hCproduct : 0 ≤ C_minFac * C_F :=
+  have hCproduct : 0 ≤ C_iter * C_F :=
     mul_nonneg hCminFac hCF
-  exact hWork N Y H (C_minFac * C_F)
+  exact hWork N Y H (C_iter * C_F)
     (fun m => highBandRepeatedMinFacCostUpperBound m C_F ε)
     hN hY hH hCproduct hCost
 
