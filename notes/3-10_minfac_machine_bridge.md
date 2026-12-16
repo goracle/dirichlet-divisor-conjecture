@@ -84,6 +84,51 @@ does not import or re-prove the external subexponential theorem, and it does not
 compose repeated calls. The machine-contract source is awaiting user-confirmed
 build validation.
 
+## Certified restarted-call trace (2026-12-16)
+
+HighBandRestartTrace.lean now makes repeated use of the fixed single-call
+TM2 machine an explicit Lean object.
+
+HighBandMinFacRestartTrace M n is indexed by the current positive cofactor.
+Its terminal constructor is at cofactor 1. Its step constructor at n > 1
+stores the actual witness
+
+\[
+\texttt{TM2OutputsInTime}\bigl(M.tm,\operatorname{encodeNat}(n),
+  \operatorname{encodeNat}(\minFac(n)), M.time(|\operatorname{encodeNat}(n)|)\bigr)
+\]
+
+(with the input/output alphabet equivalences inserted exactly as in
+M.machine.outputsFun), and its tail is indexed by n/minFac(n). Thus each
+recorded call really starts from initList and reaches the specified haltList;
+it is not merely a natural-number cost proxy.
+
+The file proves:
+- every positive input admits such a restarted trace;
+- its factor list is exactly highBandRepeatedMinFacOutput n, i.e.
+  Nat.primeFactorsList n;
+- every emitted factor is prime and the product of the emitted factors is n;
+- the sum elapsed of the actual EvalsToInTime.steps values is at most
+  C_F n^epsilon * calls;
+- using the existing divisor-cardinality bound on primeFactorsList.length,
+  for any epsilon, delta > 0 there is C such that
+  \[
+  \mathrm{elapsed}\le C\,n^\epsilon n^\delta.
+  \]
+
+This is a useful machine-level milestone: it certifies every individual
+minimum-factor invocation and the total cost of the restarted protocol, with
+the exact output and quotient chain fixed. But it remains a sequence of
+separately initialized TM2 executions. It is not a single compiled TM2
+program. The outstanding implementation task is still to compile the restart,
+save/transfer, quotient update, and loop control into one fixed finite TM2
+machine and prove its combined transition trace and overhead bound.
+
+The module is imported by FrequencyLocalized.lean. Source commits
+3887516 and 239c681 add the trace and its positive-quotient decrease fix;
+the import is registered in a2be3a5. The new code awaits local build
+validation.
+
 ## TM2 composition audit (2026-12-16)
 
 The repository pins Mathlib 4.37.0-rc1. In that Mathlib version, FinTM2 carries:
@@ -168,4 +213,4 @@ The arithmetic costs of these wrapper operations are already modeled in the high
 
 ## Next checkpoint
 
-Run git pull && lake build. If the source commits f08dc2d and aed0c88 build, the remaining high-band task is no longer the conversion from subexponential bit-time to m^ε: it is the actual repeated-call TM composition.
+Run `git pull && lake build` to validate the new restart-trace module. If it builds, the remaining high-band task is to compile this certified restart protocol into one fixed TM2 machine, not to re-prove the single-call subexponential-to-`m^ε` bridge.
