@@ -1,0 +1,265 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.HighBandMachineContract
+
+@[expose] public section
+
+/-!
+# Certified repeated-call traces for the high-band minimum-factor machine
+
+HighBandMinFacMachine is one fixed finite-alphabet TM2 machine computing
+Nat.minFac. The structure below records the actual TM2OutputsInTime execution
+witness at every successive cofactor
+
+  n, n / minFac n, (n / minFac n) / minFac (n / minFac n), ...
+
+until the cofactor reaches one.
+
+This is a restart protocol: every call starts from the machine's canonical
+initList configuration and ends at its canonical haltList configuration.
+The file proves that the recorded outputs are exactly primeFactorsList n,
+and bounds the sum of the actual TM2 step counts. It does NOT yet compile the
+restart protocol into one combined TM2 transition table.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- The actual timed TM2 execution of the fixed minimum-factor machine on n. -/
+abbrev HighBandMinFacRun (M : HighBandMinFacMachine) (n : ℕ) : Type :=
+  Turing.TM2OutputsInTime M.machine.tm
+    (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat n))
+    (some (List.map M.machine.outputAlphabet.invFun
+      (Computability.encodeNat (Nat.minFac n))))
+    (M.machine.time (Computability.encodeNat n).length)
+
+/-- A restarted sequence of calls. The terminal state is cofactor one; every
+step records one actual timed TM2 execution, then recurses on the exact
+quotient by the minimum factor. -/
+inductive HighBandMinFacRestartTrace (M : HighBandMinFacMachine) : ℕ → Type
+  | terminal : HighBandMinFacRestartTrace M 1
+  | step (n : ℕ) (hn : 1 < n)
+      (run : HighBandMinFacRun M n)
+      (tail : HighBandMinFacRestartTrace M (n / Nat.minFac n)) :
+      HighBandMinFacRestartTrace M n
+
+namespace HighBandMinFacRestartTrace
+
+/-- The ordered list of factors returned by a restarted trace. -/
+def factors {M : HighBandMinFacMachine} :
+    {n : ℕ} → HighBandMinFacRestartTrace M n → List ℕ
+  | _, .terminal => []
+  | _, .step n _ _ tail => Nat.minFac n :: factors tail
+
+/-- Number of actual minimum-factor invocations in the trace. -/
+def calls {M : HighBandMinFacMachine} :
+    {n : ℕ} → HighBandMinFacRestartTrace M n → ℕ
+  | _, .terminal => 0
+  | _, .step _ _ _ tail => tail.calls + 1
+
+/-- Sum of the actual TM2 step counts in the restarted execution trace. -/
+def elapsed {M : HighBandMinFacMachine} :
+    {n : ℕ} → HighBandMinFacRestartTrace M n → ℕ
+  | _, .terminal => 0
+  | _, .step _ _ run tail => run.steps + tail.elapsed
+
+@[simp] theorem factors_terminal (M : HighBandMinFacMachine) :
+    (HighBandMinFacRestartTrace.terminal : HighBandMinFacRestartTrace M 1).factors = [] :=
+  rfl
+
+@[simp] theorem calls_terminal (M : HighBandMinFacMachine) :
+    (HighBandMinFacRestartTrace.terminal : HighBandMinFacRestartTrace M 1).calls = 0 :=
+  rfl
+
+@[simp] theorem elapsed_terminal (M : HighBandMinFacMachine) :
+    (HighBandMinFacRestartTrace.terminal : HighBandMinFacRestartTrace M 1).elapsed = 0 :=
+  rfl
+
+/-- Every trace emits precisely Mathlib's canonical repeated-minimum-factor
+list. In particular, no factor is dropped or duplicated by the restart
+protocol. -/
+theorem factors_eq_primeFactorsList {M : HighBandMinFacMachine} :
+    ∀ {n : ℕ} (t : HighBandMinFacRestartTrace M n),
+      t.factors = highBandRepeatedMinFacOutput n := by
+  intro n t
+  induction t with
+  | terminal =>
+      simp [HighBandMinFacRestartTrace.factors, highBandRepeatedMinFacOutput]
+  | @step n hn run tail ih =>
+      have hrec :
+          highBandRepeatedMinFacOutput n =
+            Nat.minFac n ::
+              highBandRepeatedMinFacOutput (n / Nat.minFac n) := by
+        obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = k + 2 := ⟨n - 2, by omega⟩
+        exact highBandRepeatedMinFacOutput_add_two k
+      simp only [HighBandMinFacRestartTrace.factors, hrec, ih]
+
+/-- The number of calls is exactly the length of the canonical factor list. -/
+theorem calls_eq_factors_length {M : HighBandMinFacMachine} :
+    ∀ {n : ℕ} (t : HighBandMinFacRestartTrace M n),
+      t.calls = t.factors.length := by
+  intro n t
+  induction t with
+  | terminal => rfl
+  | @step n hn run tail ih =>
+      simp [HighBandMinFacRestartTrace.calls,
+        HighBandMinFacRestartTrace.factors, ih]
+
+/-- The restarted execution emits prime factors only. -/
+theorem factors_all_prime {M : HighBandMinFacMachine} :
+    ∀ {n : ℕ} (t : HighBandMinFacRestartTrace M n),
+      ∀ p ∈ t.factors, Nat.Prime p := by
+  intro n t
+  induction t with
+  | terminal => simp [HighBandMinFacRestartTrace.factors]
+  | @step n hn run tail ih =>
+      intro p hp
+      simp only [HighBandMinFacRestartTrace.factors, List.mem_cons] at hp
+      rcases hp with rfl | hp
+      · exact Nat.minFac_prime (by omega)
+      · exact ih p hp
+
+/-- The product of all factors emitted by the restarted executions is the
+original positive input. -/
+theorem factors_prod_eq {M : HighBandMinFacMachine} :
+    ∀ {n : ℕ} (t : HighBandMinFacRestartTrace M n),
+      t.factors.prod = n := by
+  intro n t
+  induction t with
+  | terminal => simp [HighBandMinFacRestartTrace.factors]
+  | @step n hn run tail ih =>
+      rw [HighBandMinFacRestartTrace.factors, List.prod_cons, ih]
+      exact Nat.mul_div_cancel' (Nat.minFac_dvd n)
+
+/-- A restarted trace exists for every positive input. -/
+theorem exists_of_pos (M : HighBandMinFacMachine) :
+    ∀ n : ℕ, 0 < n → Nonempty (HighBandMinFacRestartTrace M n) := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+      intro hn
+      by_cases hn1 : n = 1
+      · subst n
+        exact ⟨HighBandMinFacRestartTrace.terminal⟩
+      · have hn' : 1 < n := by omega
+        have hmin : 1 < Nat.minFac n :=
+          (Nat.minFac_prime hn1).one_lt
+        have hmul : Nat.minFac n * (n / Nat.minFac n) = n :=
+          Nat.mul_div_cancel' (Nat.minFac_dvd n)
+        have hquot_pos : 0 < n / Nat.minFac n := by
+          by_contra hq
+          have hq0 : n / Nat.minFac n = 0 := by omega
+          rw [hq0] at hmul
+          simp at hmul
+          omega
+        have hquot_lt : n / Nat.minFac n < n :=
+          Nat.div_lt_self hn hmin
+        obtain ⟨tail⟩ := ih (n / Nat.minFac n) hquot_lt hquot_pos
+        exact ⟨HighBandMinFacRestartTrace.step n hn'
+          (highBand_minFac_machine_outputs M n) tail⟩
+
+end HighBandMinFacRestartTrace
+
+/-- The actual step count of a restarted trace is bounded by its per-call
+subpower envelope times its number of calls. This estimate keeps the original
+input as the common scale, even though the machine is restarted on smaller
+cofactors. -/
+theorem highBand_restart_trace_elapsed_le_call_envelope
+    (M : HighBandMinFacMachine)
+    (hM : HighBandMinFacSubexponential M)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_F : ℝ, 0 ≤ C_F ∧
+      ∀ {n : ℕ} (t : HighBandMinFacRestartTrace M n), 0 < n →
+        (t.elapsed : ℝ) ≤ C_F * (n : ℝ) ^ ε * (t.calls : ℝ) := by
+  obtain ⟨C_F, hCF, hMinFac⟩ :=
+    highBand_minFac_machine_rpow_envelope M hM ε hε
+  refine ⟨C_F, hCF, ?_⟩
+  intro n t
+  induction t with
+  | terminal =>
+      intro hn
+      simp [HighBandMinFacRestartTrace.elapsed,
+        HighBandMinFacRestartTrace.calls]
+  | @step n hn run tail ih =>
+      intro _
+      have hmin : 1 < Nat.minFac n :=
+        (Nat.minFac_prime (by omega : n ≠ 1)).one_lt
+      have hquot_pos : 0 < n / Nat.minFac n := by
+        have hmul : Nat.minFac n * (n / Nat.minFac n) = n :=
+          Nat.mul_div_cancel' (Nat.minFac_dvd n)
+        by_contra hq
+        have hq0 : n / Nat.minFac n = 0 := by omega
+        rw [hq0] at hmul
+        simp at hmul
+        omega
+      have hquot_le : n / Nat.minFac n ≤ n :=
+        Nat.le_of_lt (Nat.div_lt_self (by omega) hmin)
+      have hrun : (run.steps : ℝ) ≤ C_F * (n : ℝ) ^ ε := by
+        calc
+          (run.steps : ℝ) ≤
+              (M.machine.time (Computability.encodeNat n).length : ℝ) := by
+                exact_mod_cast run.steps_le_m
+          _ ≤ C_F * (n : ℝ) ^ ε := hMinFac n (by omega)
+      have hpow :
+          (n / Nat.minFac n : ℝ) ^ ε ≤ (n : ℝ) ^ ε :=
+        Real.rpow_le_rpow (by positivity)
+          (by exact_mod_cast hquot_le) (by linarith)
+      have htail := ih hquot_pos
+      have htail' :
+          (tail.elapsed : ℝ) ≤ C_F * (n : ℝ) ^ ε * (tail.calls : ℝ) := by
+        calc
+          (tail.elapsed : ℝ) ≤
+              C_F * (n / Nat.minFac n : ℝ) ^ ε * (tail.calls : ℝ) := htail
+          _ ≤ C_F * (n : ℝ) ^ ε * (tail.calls : ℝ) := by
+              apply mul_le_mul_of_nonneg_right _ (by positivity)
+              exact mul_le_mul_of_nonneg_left hpow hCF
+      simp only [HighBandMinFacRestartTrace.elapsed,
+        HighBandMinFacRestartTrace.calls]
+      push_cast
+      calc
+        (run.steps : ℝ) + (tail.elapsed : ℝ) ≤
+            C_F * (n : ℝ) ^ ε +
+              C_F * (n : ℝ) ^ ε * (tail.calls : ℝ) :=
+          add_le_add hrun htail'
+        _ = C_F * (n : ℝ) ^ ε * ((tail.calls : ℝ) + 1) := by ring
+
+/-- Restarted-call total time. For every positive input, the sum of the
+actual TM2 step counts in the repeated-minimum-factor protocol is
+O(n^(ε+δ)) for arbitrary positive ε and δ. The proof uses the exact
+primeFactorsList output length as the number of calls.
+
+This is a bound for the explicit sequence of separate TM2 executions, not yet
+for a single compiled TM2 machine. -/
+theorem highBand_restart_trace_elapsed_rpow_envelope
+    (M : HighBandMinFacMachine)
+    (hM : HighBandMinFacSubexponential M)
+    (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ {n : ℕ} (t : HighBandMinFacRestartTrace M n), 0 < n →
+        (t.elapsed : ℝ) ≤ C * (n : ℝ) ^ ε * (n : ℝ) ^ δ := by
+  obtain ⟨C_F, hCF, hCall⟩ :=
+    highBand_restart_trace_elapsed_le_call_envelope M hM ε hε
+  obtain ⟨C_tau, hCtau, hCount⟩ :=
+    highBandRepeatedMinFacOutput_length_rpow_envelope δ hδ
+  refine ⟨C_F * C_tau, mul_nonneg hCF hCtau, ?_⟩
+  intro n t hn
+  have hcalls_eq :
+      t.calls = (highBandRepeatedMinFacOutput n).length := by
+    rw [HighBandMinFacRestartTrace.calls_eq_factors_length,
+      HighBandMinFacRestartTrace.factors_eq_primeFactorsList]
+  have hcalls :
+      (t.calls : ℝ) ≤ C_tau * (n : ℝ) ^ δ := by
+    calc
+      (t.calls : ℝ) ≤ ((t.calls + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.le_succ _
+      _ = (((highBandRepeatedMinFacOutput n).length + 1 : ℕ) : ℝ) := by
+        rw [hcalls_eq]
+      _ ≤ C_tau * (n : ℝ) ^ δ := hCount n (Nat.ne_of_gt hn)
+  calc
+    (t.elapsed : ℝ) ≤ C_F * (n : ℝ) ^ ε * (t.calls : ℝ) :=
+      hCall t hn
+    _ ≤ C_F * (n : ℝ) ^ ε * (C_tau * (n : ℝ) ^ δ) :=
+      mul_le_mul_of_nonneg_left hcalls (by positivity)
+    _ = (C_F * C_tau) * (n : ℝ) ^ ε * (n : ℝ) ^ δ := by ring
+
+end ThreeTen
+end DirichletDivisor
