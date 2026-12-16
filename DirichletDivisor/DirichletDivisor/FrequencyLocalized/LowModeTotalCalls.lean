@@ -68,8 +68,9 @@ theorem cubic_total_calls_low_separated_le (N Y L : ℕ) (hN : 2 ^ 36 ≤ N) (hY
     ∧ (L : ℝ) * ((cubicDyadicBlocks N Y).card : ℝ)
       ≤ 3 * (L : ℝ) * ((Nat.log 2 Y : ℝ) + 1) * (N : ℝ) ^ (3 / 10 : ℝ) := by
   have hmain := cubic_total_calls_le N Y hN hY A hA F hF
-  rw [← cubicCutoff_blocks_eq_low_add_rest N Y L hL] at hmain
-  exact ⟨hmain, low_mode_charge_isolated_le N Y L hN⟩
+  have hsplit := cubicCutoff_blocks_eq_low_add_rest N Y L hL
+  refine ⟨?_, low_mode_charge_isolated_le N Y L hN⟩
+  linarith [hmain, hsplit]
 
 end ThreeTen
 end DirichletDivisor
