@@ -57,7 +57,7 @@ they are not silently treated as parts of the direct frequency-localized algorit
 ## Current queue
 
 1. **High-band kernel: complete.** `BandWeight` proves the exact transform average through `Fs (-1) (1/5)` and the bound `|κ(ξ)| ≤ (3/5)·2^20·exp(-(2/√6)√|ξ|)`.
-2. **High-band tail: in progress.** `BandTail` has the one-sided model majorant, shifted and two-sided variants, and the explicit `a/T)-weighted model bound. Centered integer reindexing and the natural tail shift utility are added; the latest simp-lemma repair awaits the next local build. Still open are the real-center floor comparison, exact bilateral lattice tail, summation over columns and dyadic bands, and central mode exactly once.
+2. **High-band tail: in progress.** `BandTail` has the one-sided model majorant, shifted and two-sided variants, and the explicit `a/T`-weighted model bound. Centered integer reindexing and the natural tail shift utility are added; the latest simp-lemma repair awaits the next local build. Still open are the real-center floor comparison, exact bilateral lattice tail, summation over columns and dyadic bands, and central mode exactly once.
 3. **Middle modes:** complete the cubic block factorization and quartic Taylor remainder, then specify the certified Hiary-style cubic-sum interface for this regime.
-4. **Low modes:** `LowMode`, `LowModeEnvelope`, and `LowModeBlockLedger` now prove the table-free `q₃=0) per-sample / per-block transfer and the (R L,mathrm{polylog}(N)) call bound. Remaining: an aggregate low-mode error ledger and showing the cheaper low-mode charge separately in `CubicTotalCalls`.
-5. **End-to-end:** combine every regime's error and counted cost into the (N^{3/10+o(1)}) ledger.
+4. **Low modes:** `LowMode`, `LowModeEnvelope`, and `LowModeBlockLedger` now prove the table-free `q₃=0` per-sample / per-block transfer and the `R·L·polylog(N)` call bound. Remaining: an aggregate low-mode error ledger and showing the cheaper low-mode charge separately in `CubicTotalCalls`.
+5. **End-to-end:** combine every regime's error and counted cost into the `N^(3/10+o(1))` ledger.
