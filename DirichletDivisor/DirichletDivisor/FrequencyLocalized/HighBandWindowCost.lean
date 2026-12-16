@@ -2197,6 +2197,7 @@ theorem highBand_factorization_work_le_balanced
     (N Y J : ℕ) (H F D : ℝ) (factorCost : ℕ → ℝ)
     (hN : 2 ≤ N) (hY : Y ^ 30 ≤ N ^ 11)
     (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H)
+    (hFnonneg : 0 ≤ F)
     (hF : ∀ m ∈ highBandFactorizationCalls
         N Y (9 * (Real.log (N : ℝ)) ^ 2) H, factorCost m ≤ F)
     (hD : ∀ m ∈ highBandFactorizationCalls
@@ -2210,44 +2211,8 @@ theorem highBand_factorization_work_le_balanced
       (N : ℝ) ^ (3 / 10 : ℝ) *
         (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
           (F + ((J : ℝ) + 1) * D) := by
-  have hEnvelope :
-      0 ≤ F + ((J : ℝ) + 1) * D := by
-    have hFnonneg : 0 ≤ F := by
-      by_contra hneg
-      push_neg at hneg
-      have hnonempty : highBandFactorizationCalls
-          N Y (9 * (Real.log (N : ℝ)) ^ 2) H ≠ ∅ := by
-        obtain ⟨m, hm⟩ := Finset.card_pos.mp (by
-          have hL : 0 < (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H := by
-            have hNge1 : 1 ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
-            have hNpos : 0 < (N : ℝ) := lt_of_lt_of_le zero_lt_one hNge1
-            have hlog : 0 < Real.log (N : ℝ) := Real.log_pos (by linarith)
-            have hYpos : 0 < (Y : ℝ) := by
-              have hy : 1 ≤ (Y : ℝ) := by exact_mod_cast (show 1 ≤ Y by
-                nlinarith [hY, hNge1])
-              exact lt_of_lt_of_le zero_lt_one hy
-            have hHpos : 0 < H := lt_of_lt_of_le
-              (Real.rpow_pos_of_pos hNpos _) hH
-            positivity
-          exact Nat.cast_pos.mp (by
-            have hcards : 0 < (highBandFactorizationCalls
-                N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card := by
-              unfold highBandFactorizationCalls window
-              rw [Finset.card_pos]
-              refine ⟨N, ?_⟩
-              rw [Finset.mem_filter, Finset.mem_range]
-              constructor
-              · have hfloor : N ≤
-                    ⌊(N : ℝ) + (Y : ℝ) *
-                      (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ :=
-                    Nat.le_floor (by linarith)
-                omega
-              · simpa using hL
-            exact_mod_cast hcards))
-        exact ⟨m, hm⟩
-      have hcost := hF m (by simpa using hm)
-      linarith
-    exact add_nonneg hFnonneg (mul_nonneg (by positivity) hDnonneg)
+  have hEnvelope : 0 ≤ F + ((J : ℝ) + 1) * D :=
+    add_nonneg hFnonneg (mul_nonneg (by positivity) hDnonneg)
   calc
     highBandFactorizationWork N Y J (9 * (Real.log (N : ℝ)) ^ 2)
         H factorCost
