@@ -49,6 +49,34 @@ and deterministic bit-operation bounds. In other words, the FFT
 factorization is no longer greenfield mathematics, but its evaluator-level
 implementation and complexity proof remain open.
 
+## FFT support on Tau Ceti main (version-qualified correction)
+
+The user's observation is correct: Tau Ceti's current `main` contains a
+substantial radix-two FFT formalization at
+`TauCeti.Analysis.Fourier.ZMod.RadixTwo`, together with
+`TauCeti.Analysis.Fourier.ZMod.BitReversal` and
+`TauCeti.Data.Nat.Bit.Reverse`. The radix-two file proves both the
+Sande–Tukey and Cooley–Tukey factorizations of the Fourier matrix for
+lengths (2^t), by explicit butterfly and twiddle matrices and a
+bit-reversal permutation.
+
+The qualification is the dependency pin: the exact `v4.37.0-rc1` tree
+does not contain `Analysis/Fourier/ZMod/RadixTwo.lean` or its
+`ZMod/BitReversal` dependency. Tau Ceti `main` currently targets
+`leanprover/lean4:v4.37.0`, while this project targets
+`v4.37.0-rc1`. Therefore the FFT matrix factorization is reusable after
+a controlled toolchain/Mathlib upgrade, not by importing the moving
+`main` module into the present pinned workspace.
+
+This is not merely the finite DFT identity already available at the tag:
+it is the radix-two butterfly/twiddle factorization itself. It still does
+not provide the entire Hiary numerical evaluator: the project must connect
+the matrix factorization to its particular coefficient/table layout and
+supply certified numerical arithmetic, accumulated approximation error,
+and deterministic bit-operation bounds. In other words, the FFT
+factorization is no longer greenfield mathematics, but its evaluator-level
+implementation and complexity proof remain open.
+
 ## What is absent from this pinned tag
 
 The following files were found on Tau Ceti `main`, but not in the `v4.37.0-rc1` tree audited here:
