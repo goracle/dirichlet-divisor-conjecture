@@ -216,6 +216,104 @@ theorem highBand_shifted_exp_summable (c V T : ℝ)
   exact Summable.of_nonneg_of_le
     (fun n => by positivity) hpoint (highBand_sqrt_exp_summable c hc)
 
+
+/-- Exact one-sided lattice tail. The cutoff is the natural ceiling of
+U/T - alpha, so the retained progression begins at a scaled distance V ≥ U
+and has exact spacing T. -/
+theorem highBand_lattice_ray_tail_le (c U T alpha : ℝ)
+    (hc : 0 < c) (hU : 0 ≤ U) (hT : 1 ≤ T) :
+    (∑' n : ℕ,
+      if U ≤ T * (alpha + (n : ℝ)) then
+        Real.exp (-(c * Real.sqrt (T * (alpha + (n : ℝ)))))
+      else 0) ≤
+      Real.exp (-(c * Real.sqrt (U / 2))) * highBandSqrtExpConstant c := by
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  let n₀ : ℕ := ⌈U / T - alpha⌉₊
+  have hn₀ : U / T - alpha ≤ (n₀ : ℝ) := Nat.le_ceil _
+  let f : ℕ → ℝ := fun n =>
+    Real.exp (-(c * Real.sqrt (T * (alpha + (n : ℝ)))))
+  have hcut (n : ℕ) :
+      (U ≤ T * (alpha + (n : ℝ))) ↔ n₀ ≤ n := by
+    constructor
+    · intro hn
+      have hreal : U / T - alpha ≤ (n : ℝ) := by
+        have hdiv := (div_le_iff₀ hTpos).2 hn
+        linarith
+      exact Nat.ceil_le.mpr hreal
+    · intro hn
+      have hnat : (n₀ : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+      have hreal : U / T ≤ alpha + (n : ℝ) := by
+        calc
+          U / T ≤ alpha + (n₀ : ℝ) := by linarith
+          _ ≤ alpha + (n : ℝ) := add_le_add_left hnat _
+      calc
+        U = T * (U / T) := by field_simp [ne_of_gt hTpos]
+        _ ≤ T * (alpha + (n : ℝ)) :=
+          mul_le_mul_of_nonneg_left hreal hTpos.le
+  have hfilter :
+      (∑' n : ℕ,
+        if U ≤ T * (alpha + (n : ℝ)) then f n else 0) =
+      ∑' n : ℕ, if n₀ ≤ n then f n else 0 := by
+    congr 1
+    funext n
+    by_cases hn : U ≤ T * (alpha + (n : ℝ))
+    · have hn₀ : n₀ ≤ n := (hcut n).mp hn
+      simp [hn, hn₀]
+    · have hn₀ : ¬ n₀ ≤ n := by
+        intro h
+        exact hn ((hcut n).mpr h)
+      simp [hn, hn₀]
+  let V : ℝ := T * (alpha + (n₀ : ℝ))
+  have hV : U ≤ V := by
+    dsimp [V]
+    calc
+      U = T * (U / T) := by field_simp [ne_of_gt hTpos]
+      _ ≤ T * (alpha + (n₀ : ℝ)) :=
+        mul_le_mul_of_nonneg_left (by linarith) hTpos.le
+  have hseries :
+      (∑' n : ℕ, f (n₀ + n)) =
+        ∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ)))) := by
+    congr 1
+    funext n
+    simp only [f]
+    have harg : T * (alpha + ((n₀ + n : ℕ) : ℝ)) =
+        V + T * (n : ℝ) := by
+      dsimp [V]
+      push_cast
+      ring
+    rw [harg]
+  calc
+    (∑' n : ℕ,
+      if U ≤ T * (alpha + (n : ℝ)) then f n else 0) =
+        ∑' n : ℕ, if n₀ ≤ n then f n else 0 := hfilter
+    _ = ∑' n : ℕ, f (n₀ + n) := tsum_nat_tail_shift n₀ f
+    _ = ∑' n : ℕ,
+        Real.exp (-(c * Real.sqrt (V + T * (n : ℝ)))) := hseries
+    _ ≤ Real.exp (-(c * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant c :=
+      highBand_model_tail_shift_le c U V T hc hU hV hT
+
+/-- Bilateral lattice tail after centering at an integer. If the real center
+is z + alpha with alpha in [0,1], the two integer rays have offsets alpha
+and 1-alpha. The central point is included on the left ray when alpha = 0;
+for U > 0 it is excluded by the tail condition. -/
+theorem highBand_two_sided_lattice_tail_le (c U T alpha : ℝ)
+    (hc : 0 < c) (hU : 0 ≤ U) (hT : 1 ≤ T)
+    (_hα0 : 0 ≤ alpha) (_hα1 : alpha ≤ 1) :
+    (∑' n : ℕ,
+      if U ≤ T * (alpha + (n : ℝ)) then
+        Real.exp (-(c * Real.sqrt (T * (alpha + (n : ℝ)))))
+      else 0) +
+    (∑' n : ℕ,
+      if U ≤ T * (1 - alpha + (n : ℝ)) then
+        Real.exp (-(c * Real.sqrt (T * (1 - alpha + (n : ℝ)))))
+      else 0) ≤
+      2 * Real.exp (-(c * Real.sqrt (U / 2))) *
+        highBandSqrtExpConstant c := by
+  have hleft := highBand_lattice_ray_tail_le c U T alpha hc hU hT
+  have hright := highBand_lattice_ray_tail_le c U T (1 - alpha) hc hU hT
+  linarith
+
 /-- A shifted one-sided tail is controlled by the same model constant.
 The initial scaled distance may be any V ≥ U; this is the form needed after
 rounding the real center N/a to the first integer outside the spatial window. -/
