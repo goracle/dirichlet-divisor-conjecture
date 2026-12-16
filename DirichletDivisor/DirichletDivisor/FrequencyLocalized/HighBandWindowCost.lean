@@ -59,14 +59,14 @@ theorem highBand_common_window_radius_le
 /-- The logarithm squared is eventually smaller than N^(1/2).
 This is a direct consequence of log x = o(x^(1/4)). -/
 theorem highBand_log_sq_lt_rpow_half_eventually :
-    ∀ᶠ x : ℝ in atTop, (Real.log x) ^ 2 < x ^ (1 / 2 : ℝ) := by
+    ∀ᶠ x : ℝ in Filter.atTop, (Real.log x) ^ 2 < x ^ (1 / 2 : ℝ) := by
   have hlog :=
-    Asymptotics.isLittleO_log_rpow_atTop (by norm_num : 0 < (1 / 4 : ℝ))
-  have htarget : ∀ᶠ x : ℝ in atTop, 0 < ‖x ^ (1 / 4 : ℝ)‖ := by
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    isLittleO_log_rpow_atTop (by norm_num : 0 < (1 / 4 : ℝ))
+  have htarget : ∀ᶠ x : ℝ in Filter.atTop, 0 < ‖x ^ (1 / 4 : ℝ)‖ := by
+    filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with x hx
     exact norm_pos_iff.mpr (Real.rpow_pos_of_pos hx _)
   have hlt := hlog.eventuallyLT_norm_of_eventually_pos htarget
-  filter_upwards [hlt, eventually_gt_atTop (1 : ℝ)] with x hx hx1
+  filter_upwards [hlt, Filter.eventually_gt_atTop (1 : ℝ)] with x hx hx1
   have hlogpos : 0 < Real.log x := Real.log_pos hx1
   have hpowpos : 0 < x ^ (1 / 4 : ℝ) :=
     Real.rpow_pos_of_pos (by linarith) _
@@ -2336,7 +2336,7 @@ theorem highBand_factorization_work_le_sum_package_cost
             ((J : ℝ) + 1) *
               (∑ m ∈ highBandFactorizationCalls N Y U H,
                 ((m.divisors).card : ℝ)) :=
-          add_le_add_left (mul_le_mul_of_nonneg_left hpair hJ) _
+          add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hpair hJ)
     _ = ∑ m ∈ highBandFactorizationCalls N Y U H,
           (factorCost m +
             ((J : ℝ) + 1) * ((m.divisors).card : ℝ)) := by
@@ -2411,9 +2411,9 @@ theorem highBand_factorization_work_le_balanced_log_count_of_package_rpow_envelo
     (hε : 0 ≤ ε) (hC : 0 ≤ C)
     (hPackage : ∀ m : ℕ, 0 < m →
       factorCost m +
-        ((highBandFiniteBandCount N : ℝ) + 1) *
+        (((Nat.clog 2 N) : ℝ) + 1) *
           ((m.divisors).card : ℝ) ≤ C * (m : ℝ) ^ ε) :
-    highBandFactorizationWork N Y (highBandFiniteBandCount N)
+    highBandFactorizationWork N Y ((Nat.clog 2 N))
         (9 * (Real.log (N : ℝ)) ^ 2) H factorCost ≤
       (N : ℝ) ^ (3 / 10 : ℝ) *
         (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
@@ -2426,18 +2426,18 @@ theorem highBand_factorization_work_le_balanced_log_count_of_package_rpow_envelo
       ∀ m ∈ highBandFactorizationCalls
         N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
         factorCost m +
-          ((highBandFiniteBandCount N : ℝ) + 1) *
+          (((Nat.clog 2 N) : ℝ) + 1) *
             ((m.divisors).card : ℝ) ≤ G := by
     simpa [G] using
       (highBand_factorization_call_rpow_envelope
         N Y (9 * (Real.log (N : ℝ)) ^ 2) H ε C
         (fun m => factorCost m +
-          ((highBandFiniteBandCount N : ℝ) + 1) *
+          (((Nat.clog 2 N) : ℝ) + 1) *
             ((m.divisors).card : ℝ))
         hε hC hwindow hPackage)
   have hwork :=
     highBand_factorization_work_le_balanced_package_bound
-      N Y (highBandFiniteBandCount N) H G factorCost
+      N Y ((Nat.clog 2 N)) H G factorCost
       hN hY hH hGnonneg hG
   simpa [G] using hwork
 
