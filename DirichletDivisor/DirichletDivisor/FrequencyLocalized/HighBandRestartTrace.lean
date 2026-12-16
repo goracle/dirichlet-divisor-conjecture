@@ -131,6 +131,50 @@ theorem factors_prod_eq {M : HighBandMinFacMachine} :
       rw [HighBandMinFacRestartTrace.factors, List.prod_cons, ih]
       exact Nat.mul_div_cancel' (Nat.minFac_dvd n)
 
+
+/-- A list of integers all at least two has product at least two to the
+length of the list. -/
+private theorem two_pow_length_le_prod :
+    ∀ l : List ℕ, (∀ p ∈ l, 2 ≤ p) → 2 ^ l.length ≤ l.prod
+  | [], _ => by simp
+  | p :: ps, hl => by
+      have hp : 2 ≤ p := hl p (by simp)
+      have hps : ∀ q ∈ ps, 2 ≤ q := by
+        intro q hq
+        exact hl q (by simp [hq])
+      have hrec := two_pow_length_le_prod ps hps
+      calc
+        2 ^ (p :: ps).length = 2 ^ (ps.length + 1) := by simp
+        _ = 2 ^ ps.length * 2 := by rw [pow_succ]
+        _ ≤ ps.prod * p := Nat.mul_le_mul hrec hp
+        _ = (p :: ps).prod := by simp [Nat.mul_comm]
+
+/-- A restarted minimum-factor trace uses at most log₂(n) calls. Each
+emitted factor is prime (hence at least two), while their product is the
+original input. This gives a bit-length-sized deterministic loop budget. -/
+theorem calls_le_nat_log_two {M : HighBandMinFacMachine} :
+    ∀ {n : ℕ} (t : HighBandMinFacRestartTrace M n), 0 < n →
+      t.calls ≤ Nat.log 2 n := by
+  intro n t hn
+  rw [calls_eq_factors_length t]
+  have hpow : 2 ^ t.factors.length ≤ t.factors.prod := by
+    apply two_pow_length_le_prod
+    intro p hp
+    exact (factors_all_prime t p hp).two_le
+  rw [factors_prod_eq t] at hpow
+  exact Nat.le_log_of_pow_le (by decide : 1 < 2) hpow
+
+/-- The number of restarted calls is strictly smaller than the binary input
+size. In particular, a source-language loop bounded by Nat.size n suffices
+to execute every call and its final termination check. -/
+theorem calls_lt_input_size {M : HighBandMinFacMachine} :
+    ∀ {n : ℕ} (t : HighBandMinFacRestartTrace M n), 0 < n →
+      t.calls < Nat.size n := by
+  intro n t hn
+  have hcalls := calls_le_nat_log_two t hn
+  rw [highBand_nat_size_eq_log_two_add_one n hn]
+  omega
+
 /-- A restarted trace exists for every positive input. -/
 theorem exists_of_pos (M : HighBandMinFacMachine) :
     ∀ n : ℕ, 0 < n → Nonempty (HighBandMinFacRestartTrace M n) := by
