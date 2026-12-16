@@ -86,7 +86,9 @@ theorem highBand_model_tail_le (c U T : ℝ) (hc : 0 < c) (hU : 0 ≤ U)
     have hsplitSq' :
         (Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2)) ^ 2 ≤
           U + T * (n : ℝ) := by
-      simpa only [Real.sq_sqrt (by positivity)] using hsplitSq
+      calc
+        _ ≤ (Real.sqrt (U + T * (n : ℝ))) ^ 2 := hsplitSq
+        _ = U + T * (n : ℝ) := Real.sq_sqrt (by positivity)
     have hsplit :
         Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2) ≤
           Real.sqrt (U + T * (n : ℝ)) :=
@@ -113,7 +115,7 @@ theorem highBand_model_tail_le (c U T : ℝ) (hc : 0 < c) (hU : 0 ≤ U)
               ring
         _ ≤ c * (Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2)) := by
               exact mul_le_mul_of_nonneg_left
-                (add_le_add_left hrootT _) hc.le
+                (add_le_add_right hrootT _) hc.le
         _ ≤ c * Real.sqrt (U + T * (n : ℝ)) :=
               mul_le_mul_of_nonneg_left hsplit hc.le
     calc
