@@ -269,7 +269,9 @@ theorem highBand_arithmetic_actual_columns_tail_le_inv :
   intro N Y J H hN hY1 hY hH
   have hNreal : (1 : ℝ) ≤ (N : ℝ) := hN₀.trans hN
   have hNnat : 1 ≤ N := by exact_mod_cast hNreal
-  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt hNnat)
+  have hNpos : (0 : ℝ) < (N : ℝ) := by
+    have hNposNat : 0 < N := by omega
+    exact_mod_cast hNposNat
   have hYbound := cubic_nat_le_rpow_of_pow30 N Y hY
   have hYnonneg : 0 ≤ (Y : ℝ) := Nat.cast_nonneg Y
   have hHpos : 0 < H := lt_of_lt_of_le
