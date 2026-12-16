@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16).** The user confirmed a green full-repository build through `23fa2413f7aa2c9e99cc4febaf726d4713dd1386`, including the linear factor-buffer bound `encodedFactorStorageCells_le_three_mul_size`. The current source adds `HighBandMinFacLift.lean` (main commit `ee2a7fe`): a disjoint-sum stack/label/state lift, halt-to-continuation redirect, finite TM2 bundling, and statement-level execution correspondence. That structural lift is new and awaits the user's local build.
+**Status (2026-12-16).** The user has now confirmed a green full-repository build for the concrete one-call lift, including `highBandMinFacLiftOneCallFinTM2`, its exact wrapped binary input/output, its actual execution witness with one return transition, the `TM2ComputableInTime` bundle, and the one-call subexponential envelope. The user also reports a green build for the source immediately preceding the new lifted-restart-trace module. The newest addition, `HighBandLiftedRestartTrace.lean` (main commit `0e8e298`, imported by `FrequencyLocalized.lean` in `9f6cf9a`), rebuilds the repeated trace using actual runs of that one fixed lifted finite TM2 and proves its accumulated time budget remains (n^{o(1)}). This newest module is **awaiting local build validation**.
 
 ## External machine statement
 
@@ -205,6 +205,31 @@ The five outstanding branch refs were compared with current main:
 
 No merge commit was necessary: each branch's useful changes are already present or superseded. The branch refs were left intact; no stale branch history was merged over main.
 
+## Lifted finite-machine restart trace (2026-12-16)
+
+After the one-call lift passed the user's local build, `HighBandLiftedRestartTrace.lean`
+was added. Its step constructor records an actual `TM2OutputsInTime` witness
+for `highBandMinFacLiftOneCallFinTM2 M`, with the explicit lifted input stack,
+lifted output stack, and the original minFac time plus the single wrapper
+return transition. The same finite TM2 object is used at every trace node.
+
+The module transfers the canonical factor-list and call-count identities to
+this lifted trace, proves actual elapsed transitions are bounded by the sum
+of the lifted one-call time guarantees, and derives an (O(n^\eta)) bound
+for every `eta > 0` under the same single-call subexponential hypothesis.
+This closes the *restart-trace-on-the-lifted-machine* layer, subject to local
+build validation of the new module.
+
+It still records separate invocations. It does **not** prove that a single
+configuration of one running TM2 transitions through the whole sequence.
+The next genuine machine obligation is to implement the wrapper's state
+transfer: preserve the current cofactor, collect the output factor, compute
+the quotient in binary, reset the minFac input/output stacks, and jump back
+to the embedded minFac main label. The quotient and buffer arithmetic
+charges already exist in the high-band cost ledger; the missing link is
+their realization as finite TM2 statements with a global configuration
+invariant.
+
 ## Source-level composition lead (2026-12-16)
 
 A second route is visible in the external repository's lower-level compiler, and is
@@ -300,9 +325,11 @@ The arithmetic costs of these wrapper operations are already modeled in the high
 
 ## Next checkpoint
 
-Run `git pull && lake build` to validate
-`encodedFactorStorageCells_le_three_mul_size`, the new linear output-buffer
-theorem. If it builds, proceed directly to a one-machine TM2 wrapper: the
-restarted trace and its per-call time envelope are already green; do not
-re-prove the single-call subexponential-to-`m^ε` bridge or the arithmetic
-quotient-cost ledger.
+Run `git pull && lake build` to validate `HighBandLiftedRestartTrace.lean`
+and its import through `FrequencyLocalized.lean`. If it builds, proceed
+directly to the one-machine TM2 wrapper. The one-call finite-machine lift,
+the original restarted-call trace, and the single-call subexponential-to-
+`m^ε` bridge are already green; do not re-prove them. Focus on the fixed
+wrapper's binary quotient-output routine, factor-buffer append/reset, and
+configuration invariant, then charge its operations against the existing
+quotient-update and output-buffer ledger.
