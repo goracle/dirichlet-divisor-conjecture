@@ -523,10 +523,9 @@ theorem highBand_dyadic_inverse_sum_le (H : ℝ) (hH : 0 < H) (J : ℕ) :
   have hgeom := highBand_half_pow_sum_le_two J
   have hterm (j : ℕ) :
       (H * 2 ^ j)⁻¹ = H⁻¹ * (1 / 2 : ℝ) ^ j := by
-    have hpow : (2 : ℝ) ^ j ≠ 0 := by positivity
-    field_simp
-    rw [one_div_pow]
-    ring
+    have hpow : (2 : ℝ) ^ j ≠ 0 :=
+      pow_ne_zero j (by norm_num : (2 : ℝ) ≠ 0)
+    field_simp [ne_of_gt hH, hpow] <;> ring
   calc
     (∑ j ∈ Finset.range J, (H * 2 ^ j)⁻¹) =
         ∑ j ∈ Finset.range J, H⁻¹ * (1 / 2 : ℝ) ^ j := by
