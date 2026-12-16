@@ -2082,6 +2082,64 @@ theorem highBand_all_columns_harmonic_eq_product_fibers_error_le_inv :
       hdecomp, htailBound⟩
 
 
+/-- Exact divisor-enumeration work ledger for the common high-band window.
+The factorization request set is charged once per product, and the total
+number of returned eligible divisor pairs is the sum of the restricted
+divisor counts dYX over those same requests. If every fiber has at most
+D pairs, the complete pair-enumeration count is at most D times the number
+of distinct factorization requests. -/
+theorem highBand_factorization_pair_card_le_divisor_bound
+    (N Y : ℕ) (U H D : ℝ)
+    (hD : ∀ m ∈ highBandFactorizationCalls N Y U H,
+      (dYX Y (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) m : ℝ) ≤ D) :
+    ((highBandFactorizationPairSet N Y U H).card : ℝ) ≤
+      ((highBandFactorizationCalls N Y U H).card : ℝ) * D := by
+  rw [highBandFactorizationPairSet_card_eq_sum_dYX]
+  push_cast
+  calc
+    (∑ m ∈ highBandFactorizationCalls N Y U H,
+        (dYX Y (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) m : ℝ))
+        ≤ ∑ _m ∈ highBandFactorizationCalls N Y U H, D := by
+          apply Finset.sum_le_sum
+          intro m hm
+          exact hD m hm
+    _ = ((highBandFactorizationCalls N Y U H).card : ℝ) * D := by
+      simp
+
+/-- At the balanced parameters, once-per-product factorization requests
+and divisor-pair enumeration are separate multiplicative charges. The
+factorization-call count contributes N^(3/10) polylog(N); the remaining
+factor D is the maximal number of eligible divisors enumerated per product.
+Taking D=N^o(1), as supplied by the divisor-bound / factoring primitive,
+gives the intended N^(3/10+o(1)) total. -/
+theorem highBand_factorization_pair_card_le_balanced
+    (N Y : ℕ) (H D : ℝ)
+    (hN : 2 ≤ N) (hY : Y ^ 30 ≤ N ^ 11)
+    (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H)
+    (hDnonneg : 0 ≤ D)
+    (hD : ∀ m ∈ highBandFactorizationCalls
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
+      (dYX Y
+        (⌊(N : ℝ) + (Y : ℝ) *
+          (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ) ≤ D) :
+    ((highBandFactorizationPairSet
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) ≤
+      (N : ℝ) ^ (3 / 10 : ℝ) *
+        (18 * (Real.log (N : ℝ)) ^ 2 + 1) * D := by
+  calc
+    ((highBandFactorizationPairSet
+        N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ)
+        ≤ ((highBandFactorizationCalls
+              N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) * D :=
+          highBand_factorization_pair_card_le_divisor_bound
+            N Y (9 * (Real.log (N : ℝ)) ^ 2) H D hD
+    _ ≤ ((N : ℝ) ^ (3 / 10 : ℝ) *
+          (18 * (Real.log (N : ℝ)) ^ 2 + 1)) * D := by
+          exact mul_le_mul_of_nonneg_right
+            (highBand_factorization_calls_le_balanced N Y H hN hY hH)
+            hDnonneg
+
+
 
 end ThreeTen
 end DirichletDivisor
