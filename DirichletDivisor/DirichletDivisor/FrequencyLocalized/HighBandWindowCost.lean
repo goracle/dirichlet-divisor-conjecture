@@ -2305,7 +2305,7 @@ private theorem highBand_divisor_factor_geometric_bound
 /-- Once p^ε ≥ 2, the elementary estimate e+1 ≤ 2^e gives
 e+1 ≤ p^(εe), with no multiplicative constant. -/
 private theorem highBand_divisor_factor_large_bound
-    (p e P : ℕ) (hp : p.Prime) (ε : ℝ) (hε : 0 < ε)
+    (p e P : ℕ) (ε : ℝ) (hε : 0 < ε)
     (hP : 2 ≤ (P : ℝ) ^ ε) (hPp : P ≤ p) :
     (e : ℝ) + 1 ≤ (p : ℝ) ^ (ε * (e : ℝ)) := by
   have hPpReal : (P : ℝ) ≤ (p : ℝ) := by exact_mod_cast hPp
@@ -2322,6 +2322,127 @@ private theorem highBand_divisor_factor_large_bound
     _ ≤ ((p : ℝ) ^ ε) ^ e := hpow
     _ = (p : ℝ) ^ (ε * (e : ℝ)) :=
       (Real.rpow_mul_natCast (by positivity : (0 : ℝ) ≤ (p : ℝ)) ε e).symm
+
+/-- The divisor function has the standard subpower envelope. The cutoff P
+separates the finitely many small primes, whose geometric-series constants
+are absorbed into K^P, from large primes where e+1 ≤ 2^e ≤ p^(εe). -/
+theorem highBand_divisor_card_le_rpow_of_cutoff
+    (n P : ℕ) (ε : ℝ) (hn : n ≠ 0) (hε : 0 < ε)
+    (hPtwo : 2 ≤ P) (hPbound : 2 ≤ (P : ℝ) ^ ε) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ((n.divisors).card : ℝ) ≤ C * (n : ℝ) ^ ε := by
+  let K : ℝ := (2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)
+  let S : Finset ℕ := n.primeFactors.filter (fun p => p < P)
+  have htwoPow : 1 < (2 : ℝ) ^ ε :=
+    Real.one_lt_rpow (by norm_num) hε
+  have hKpos : 0 < K := by
+    dsimp [K]
+    exact div_pos (Real.rpow_pos_of_pos (by norm_num) ε)
+      (sub_pos.mpr htwoPow)
+  have hKge1 : 1 ≤ K := by
+    dsimp [K]
+    rw [le_div_iff₀ (sub_pos.mpr htwoPow)]
+    nlinarith
+  have hSsubset : S ⊆ n.primeFactors := by
+    exact Finset.filter_subset _ _
+  have hSsubRange : S ⊆ Finset.range P := by
+    intro p hp
+    exact Finset.mem_range.mpr (Finset.mem_filter.mp hp).2
+  have hScard : S.card ≤ P := by
+    calc
+      S.card ≤ (Finset.range P).card := Finset.card_le_card hSsubRange
+      _ = P := by simp
+  have hlocal :
+      ∀ p ∈ n.primeFactors,
+        ((n.factorization p + 1 : ℕ) : ℝ) ≤
+          (if p ∈ S then K else 1) *
+            (p : ℝ) ^ (ε * (n.factorization p : ℝ)) := by
+    intro p hp
+    have hpPrime : p.Prime := Nat.prime_of_mem_primeFactors hp
+    by_cases hps : p ∈ S
+    · have hplt : p < P := (Finset.mem_filter.mp hps).2
+      have hsmall :=
+        highBand_divisor_factor_geometric_bound
+          p (n.factorization p) hpPrime ε hε
+      simpa [hps, K, Nat.cast_add] using hsmall
+    · have hpnot : ¬ p < P := by
+        intro h
+        exact hps (Finset.mem_filter.mpr ⟨hp, h⟩)
+      have hpge : P ≤ p := Nat.le_of_not_gt hpnot
+      have hlarge :=
+        highBand_divisor_factor_large_bound
+          p (n.factorization p) P ε hε hPbound hpge
+      simpa [hps, Nat.cast_add] using hlarge
+  have hweight :
+      (∏ p ∈ n.primeFactors, (if p ∈ S then K else 1)) = K ^ S.card := by
+    calc
+      (∏ p ∈ n.primeFactors, (if p ∈ S then K else 1))
+          = ∏ p ∈ n.primeFactors ∩ S, K := by
+              rw [Finset.prod_ite_mem]
+      _ = ∏ p ∈ S, K := by
+            rw [Finset.inter_eq_right.mpr hSsubset]
+      _ = K ^ S.card := by simp
+  have hweightLe : K ^ S.card ≤ K ^ P :=
+    pow_le_pow_right' hKge1 hScard
+  have hprimeProduct :
+      (∏ p ∈ n.primeFactors, (p : ℝ) ^ (n.factorization p)) =
+        (n : ℝ) := by
+    exact_mod_cast (Nat.prod_primeFactors_pow_factorization hn).symm
+  have hpowerProduct :
+      (∏ p ∈ n.primeFactors,
+        (p : ℝ) ^ (ε * (n.factorization p : ℝ))) =
+          (n : ℝ) ^ ε := by
+    calc
+      (∏ p ∈ n.primeFactors,
+          (p : ℝ) ^ (ε * (n.factorization p : ℝ)))
+          = ∏ p ∈ n.primeFactors,
+              ((p : ℝ) ^ (n.factorization p)) ^ ε := by
+                apply Finset.prod_congr rfl
+                intro p hp
+                rw [show ε * (n.factorization p : ℝ) =
+                    (n.factorization p : ℝ) * ε by ring]
+                exact Real.rpow_mul (Nat.cast_nonneg p) _ _
+      _ = (∏ p ∈ n.primeFactors,
+            (p : ℝ) ^ (n.factorization p)) ^ ε := by
+              apply Real.finsetProd_rpow
+              intro p hp
+              positivity
+      _ = (n : ℝ) ^ ε := by rw [hprimeProduct]
+  have hdivisorFormula :
+      ((n.divisors).card : ℝ) =
+        ∏ p ∈ n.primeFactors, ((n.factorization p + 1 : ℕ) : ℝ) := by
+    exact_mod_cast (Nat.card_divisors hn)
+  have hproductBound :
+      (∏ p ∈ n.primeFactors, ((n.factorization p + 1 : ℕ) : ℝ)) ≤
+        (∏ p ∈ n.primeFactors, (if p ∈ S then K else 1)) *
+          (∏ p ∈ n.primeFactors,
+            (p : ℝ) ^ (ε * (n.factorization p : ℝ))) := by
+    calc
+      (∏ p ∈ n.primeFactors, ((n.factorization p + 1 : ℕ) : ℝ))
+          ≤ ∏ p ∈ n.primeFactors,
+              ((if p ∈ S then K else 1) *
+                (p : ℝ) ^ (ε * (n.factorization p : ℝ))) := by
+                apply Finset.prod_le_prod
+                · intro p hp
+                  positivity
+                · exact hlocal
+      _ = (∏ p ∈ n.primeFactors, (if p ∈ S then K else 1)) *
+            (∏ p ∈ n.primeFactors,
+              (p : ℝ) ^ (ε * (n.factorization p : ℝ))) := by
+                rw [Finset.prod_mul_distrib]
+  refine ⟨K ^ P, pow_nonneg hKpos.le _, ?_⟩
+  calc
+    ((n.divisors).card : ℝ)
+        = ∏ p ∈ n.primeFactors, ((n.factorization p + 1 : ℕ) : ℝ) :=
+          hdivisorFormula
+    _ ≤ (∏ p ∈ n.primeFactors, (if p ∈ S then K else 1)) *
+          (∏ p ∈ n.primeFactors,
+            (p : ℝ) ^ (ε * (n.factorization p : ℝ))) :=
+          hproductBound
+    _ = K ^ S.card * (n : ℝ) ^ ε := by
+          rw [hweight, hpowerProduct]
+    _ ≤ K ^ P * (n : ℝ) ^ ε :=
+          mul_le_mul_of_nonneg_right hweightLe (by positivity)
 
 /-- A pointwise subpower cost bound in the input integer becomes a uniform
 bound on the common product window, since every requested m is below 2N. -/
