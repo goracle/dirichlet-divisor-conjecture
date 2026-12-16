@@ -13,7 +13,7 @@ kept source-compatible with the existing `DirichletDivisor` and
 | `OscRegroup` | Frequency-first regrouping of the truncated oscillatory sum |
 | `CorrWindow` | Finite spatial correction window and its cardinality bound |
 | `FsDecayNeg`, `BandKernel` | Negative-exponent Gevrey/Fourier decay and the (v^{-2}) high-band kernel |
-| `BandPoisson`, `BandWeight` | Generic per-band Poisson identity, raw-eta prototype, and active telescoping high-band weight / Poisson identity |
+| `BandPoisson`, `BandWeight`, `BandTail` | Generic per-band Poisson identity, active telescoping high-band weight / Poisson identity, and one-sided stretched-exponential tail majorant |
 | `Exponents`, `CubicBalance`, `CubicParameters`, `CubicQ3` | Parameter/exponent balance, shell scales, and cubic-coefficient bounds |
 | `CubicMomentTable`, `CubicEnvelope`, `CubicTaylorTail` | Rounded cubic phase keys, residual envelope, and Taylor truncation groundwork |
 | `CubicBlockLedger`, `CubicAggregateLedger`, `CubicDyadic`, `CubicGeneralWeight`, `CubicTotalCalls` | Per-sample and aggregate error, dyadic block counts, weighted error, and query-count ledgers |
@@ -53,8 +53,8 @@ they are not silently treated as parts of the direct frequency-localized algorit
 
 ## Current queue
 
-1. Finish the active `highBandKernel` by proving quantitative stretched-exponential Fourier decay. The cutoff derivative is now explicit as `-3 * eta (3*v - 5) + 6 * eta (6*v - 5)`; carry the analytic weight `v⁻²` through the corresponding Gevrey estimate.
-2. Prove the high-band spatial tail with the correct prefactors and handle the (ab=N) central contribution once.
+1. The active `highBandKernel` now has an exact `Fs (-1) (1/5)` transform-average identity and the quantitative bound `|κ(ξ)| ≤ (3/5)·2^20·exp(-(2/√6)√|ξ|)` in `BandWeight`.
+2. `BandTail.highBand_model_tail_le` proves a uniform one-sided model-series bound using an `n⁻²` comparison. Next, connect the actual integer translates on each side of `N/a` to this model, sum the explicit `a/T` Poisson prefactors over bands and columns, and handle the (ab=N) central contribution exactly once.
 3. Formalize cubic block factorization and the quartic Taylor remainder for middle frequencies.
 4. Formalize the low-frequency polynomial evaluator and certified cubic-sum primitive interface.
 5. Combine all regime errors and counted costs into the end-to-end (N^{3/10+o(1)}) ledger.
