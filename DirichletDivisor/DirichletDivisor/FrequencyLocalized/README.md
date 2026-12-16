@@ -49,9 +49,12 @@ exponential decay of `highBandKernel`. `BandTail` reindexes the full Poisson lat
 floor-centered rays with exact arithmetic tail cutoffs. `HighBandWindowCost` proves the finite
 ray-to-pair bijection, the shared product-fiber regrouping across all finite active bands, and the
 exact harmonic-side interior-plus-signed-tail decomposition. The large-`N` absolute tail majorant
-is `≤1/N` after choosing `U=9(log N)^2`; the outstanding step is to transfer it to the absolute
-value of the aggregate signed remainder and connect the product-fiber sum to the deterministic
-output/cost ledger. The companion `BandPartitionSmooth` and its ([1,4]) `partWeight`
+is `≤1/N` after choosing `U=9(log N)^2`. The signed-tail transfer is now proved:
+`highBand_all_columns_arithmetic_tail_abs_le_inv` bounds the aggregate signed remainder by
+`1/N`, and `highBand_all_columns_harmonic_eq_product_fibers_error_le_inv` gives the finite
+high-mode harmonic sum as the shared product-fiber sum plus that error. The remaining cost step
+is to combine once-per-product factorization with divisor enumeration; its uniform divisor bound
+`D=N^{o(1)}` remains an explicit input. The companion `BandPartitionSmooth` and its ([1,4]) `partWeight`
 evaluator remain outside the active high-band construction.
 
 The `Cubic*` modules preserve the current middle-frequency block arithmetic and its rounded-key /
@@ -73,7 +76,8 @@ they are not silently treated as parts of the direct frequency-localized algorit
    * `BandPartition.highBand_transition_plus_bands_eq_one` and `HighBandWindowCost.highBand_weight_partition` / `highBand_finite_harmonic_weight_partition` prove the middle-transition plus active-band partition, including the inverse-square weight and finite-harmonic form.
    * `highBand_column_poisson_identity_on_support` chooses canonical support endpoints `floor(2T/3)` and `ceil(2T)`. `highBand_column_finite_dyadic_poisson_identity` and `highBand_all_columns_finite_dyadic_poisson_identity` package the exact arithmetic Poisson identities across all finite bands and columns.
    * **Build-validated finite assembly (2026-12-16):** `highBand_band_interior_pairSet_eq_ray_image` is the exact finite ray-to-pair bijection. `highBand_band_interior_weighted_sum_eq_ray_prefixes` and `highBand_band_ray_prefixes_eq_product_fibers` identify one band's weighted interior with its product fibers; `highBand_all_bands_ray_prefixes_eq_product_fibers` reuses the same call window across all finite bands. `highBand_all_columns_lattice_eq_product_fibers_add_arithmetic_tails` and `highBand_all_columns_harmonic_eq_product_fibers_add_arithmetic_tails` give the full finite harmonic sum as the shared once-per-product interior plus signed arithmetic tails. The central `m=N` fiber is included in the ordinary call window.
-   * `HighBandWindowCost.highBand_arithmetic_actual_columns_tail_le_inv` bounds the sum of absolute arithmetic-tail terms, including the exact `a/T` factors, by `1/N` for large `N`. Next, transfer this majorant to the absolute value of the signed aggregate tail, state the resulting high-mode approximation theorem, and attach the call-count / divisor-enumeration cost to the deterministic output. The external deterministic factoring dependency remains conditional and explicit.
+   * **Build-validated signed-tail transfer (2026-12-16):** `highBand_column_band_arithmetic_tail_abs_le` transfers the raywise absolute majorant to each signed column/band tail; `highBand_all_columns_arithmetic_tail_abs_le_inv` gives the aggregate signed bound `≤1/N`; and `highBand_all_columns_harmonic_eq_product_fibers_error_le_inv` gives the harmonic-side product-fiber approximation with error `≤1/N`.
+   * **Current cost step:** `highBand_factorization_pair_card_le_divisor_bound` and `highBand_factorization_pair_card_le_balanced` now express pair-enumeration work as the once-per-product call count times a uniform divisor-fiber bound `D`. These additions await local `lake build`. Establishing `D=N^{o(1)}` and charging the deterministic factoring primitive remain explicit external/analytic obligations.
 
 3. **Middle modes: Taylor block and oracle interface are formalized; the evaluator remains open.** `CubicShellMomentBlock` proves the exact prefix-moment expansion with `D+1=24 log2 N+7694` cubic moments. `CoeffMass` proves the dyadic-block coefficient-mass bound `Cc=2Y*exp(2*pi*(1/2+2))`, and `OraclePrecision.cubicShell_oracle_error_le_inv_closed` closes the weighted oracle error at `<=1/N` under one evaluator-accuracy hypothesis. The remaining analytic input is a certified Hiary-style cubic prefix-moment evaluator for `|q3|<=K`, with polynomial weights and polylogarithmic query cost.
 
