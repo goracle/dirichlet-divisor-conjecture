@@ -1298,10 +1298,8 @@ is exactly the sum of its two finite positive-divisor ray prefixes and the
 signed arithmetic tail. The strict interior cutoff puts boundary points
 in the tail. -/
 theorem highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
-    (N a Y : ℕ) (U H : ℝ) (j : ℕ)
-    (ha : 1 ≤ a) (haY : a ≤ Y)
-    (hU : 0 ≤ U) (hH : 3 / 2 ≤ H)
-    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    (N a : ℕ) (U H : ℝ) (j : ℕ)
+    (ha : 1 ≤ a) (hU : 0 ≤ U) (hH : 3 / 2 ≤ H) :
     highBandColumnBandLatticeSum N a H j =
       ((∑ n ∈ Finset.range
           ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
@@ -1323,14 +1321,14 @@ theorem highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
   have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
     one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
   have hHnonneg : 0 ≤ H := by linarith
-  have hTlower : 3 / 2 ≤ T := by
+  have hTone : 1 ≤ T := by
     dsimp [T]
     calc
-      3 / 2 ≤ H := hH
+      1 ≤ 3 / 2 := by norm_num
+      _ ≤ H := hH
       _ = H * 1 := by ring
       _ ≤ H * (2 : ℝ) ^ (j + 1) :=
         mul_le_mul_of_nonneg_left hpow hHnonneg
-  have hTone : 1 ≤ T := by linarith
   have hdecomp :=
     highBand_column_arithmetic_lattice_finite_prefix_decomp
       N a U T ha hU hTone
@@ -1446,9 +1444,9 @@ theorem highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
                 ((N : ℝ) - (a : ℝ) *
                   ((highBandCenteredIntEquiv
                     (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
-          else 0)) := by
-    dsimp [highBandColumnBandArithmeticTail]
-    calc
+          else 0))
+  dsimp [highBandColumnBandArithmeticTail]
+  calc
       ((a : ℝ) / T) *
           ((∑ n ∈ Finset.range
               ⌈U / T - highBandColumnFraction N a⌉₊,
@@ -1604,10 +1602,7 @@ theorem highBand_all_columns_lattice_eq_product_fibers_add_arithmetic_tails
     apply Finset.sum_congr rfl
     intro a ha
     exact highBand_column_band_lattice_eq_prefixes_add_arithmetic_tail
-      N a Y U H j
-      (Finset.mem_Icc.mp ha).1
-      (Finset.mem_Icc.mp ha).2
-      hU hH hwindow
+      N a U H j (Finset.mem_Icc.mp ha).1 hU hH
   calc
     _ = _ := hcolumn
     _ =
