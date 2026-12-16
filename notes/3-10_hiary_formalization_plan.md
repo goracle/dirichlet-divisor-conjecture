@@ -154,3 +154,12 @@ Potentially add another substantial port/integration cost for the existing rough
 6. The repeated-minFac wrapper is one fixed TM2 machine, not merely a trace of separate runs.
 7. The final 3/10 decomposition and total error/runtime theorem are assembled.
 8. #print axioms on the final theorem reports only propext, Classical.choice, and Quot.sound.
+
+
+## 7. Tau Ceti reuse audit (pinned to this project's toolchain)
+
+A source-level audit of Tau Ceti's `v4.37.0-rc1` tag found reusable foundations for Gaussian Fourier/Poisson transforms, polynomially weighted Gaussian lattice sums, quadratic non-stationary phase, imaginary-axis exponential Taylor remainders, arbitrary-order Euler–Maclaurin, and DFT identities over `ZMod`. These are candidates for direct imports and specialization; they do not replace Hiary's finite-sum transformations, contour/saddle analysis, or bit-time recurrence. The tag shares this project's Lean toolchain and exact Mathlib manifest commit.
+
+Important version boundary: the newer interval-arithmetic package, radix-two FFT factorization/bit-reversal files, and newer stationary-phase directory are on Tau Ceti `main`, which targets Lean `v4.37.0`, not this project's `v4.37.0-rc1`. They must not be treated as available dependencies without an explicit toolchain upgrade. In particular, the pinned tag does not remove the need to implement certified rational/fixed-point arithmetic, outward rounding, or a verified radix-two FFT.
+
+The earlier 41k–80k line figure remains a greenfield planning estimate. Reuse should reduce new proof work, but a revised line estimate is deferred until the imported theorem APIs have been compiled against the exact Hiary normalizations and hypotheses. See [`3-10_tauceti_reuse_audit.md`](3-10_tauceti_reuse_audit.md) for the exact module paths, role-by-role match, and dependency caveats.
