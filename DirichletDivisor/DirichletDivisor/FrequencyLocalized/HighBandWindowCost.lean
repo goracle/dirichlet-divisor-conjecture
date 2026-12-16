@@ -2411,9 +2411,13 @@ theorem highBand_divisor_card_le_rpow_of_cutoff
                   (n.factorization p : ℝ) ε
       _ = (∏ p ∈ n.primeFactors,
             (p : ℝ) ^ (n.factorization p)) ^ ε := by
-              apply Real.finsetProd_rpow
-              intro p hp
-              positivity
+              simpa only [Real.rpow_natCast] using
+                (Real.finsetProd_rpow n.primeFactors
+                  (fun p => (p : ℝ) ^ (n.factorization p : ℝ))
+                  (by
+                    intro p hp
+                    positivity)
+                  ε)
       _ = (n : ℝ) ^ ε := by rw [hprimeProduct]
   have hdivisorFormula :
       ((n.divisors).card : ℝ) =
