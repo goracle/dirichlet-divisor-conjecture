@@ -1,0 +1,156 @@
+# 3/10 roadmap: formalizing the Hiary low/middle evaluators
+
+**Status (2026-12-16).** The Lean development currently formalizes the low/middle Taylor blocks, coefficient-mass bounds, precision/error ledgers, paper-form accuracy interfaces, and the exact ceil/floor real-coefficient recombination adapter. It does **not** implement either numerical evaluator. This note records an audit of the actual algorithms in Hiary's papers and a plan for replacing the oracle hypotheses by verified executable evaluators.
+
+Primary references:
+
+- G. A. Hiary, *A nearly-optimal method to compute the truncated theta function, its derivatives, and integrals*, arXiv:0711.5002, especially Theorem 1.1 and Sections 2–4.
+- G. A. Hiary, *Fast methods to compute the Riemann zeta function*, arXiv:0711.5005, especially Theorems 2.1–2.2 and Section 4.4.
+
+The current contracts and dictionary from the repo's sums to the paper's sums are in 3-10_low_mid_evaluator_contract.md. This note concerns the implementation and its bit-time proof.
+
+## 1. What the present Lean contracts already do
+
+MomentOracle, LowModeMomentBlock, CubicShellMomentBlock, CubicHalfRecombine, OracleContract, and LowMidEvaluatorBridge already establish the formal side of the following reduction:
+
+- each low or middle Taylor block is an explicit linear combination of normalized polynomially weighted quadratic/cubic exponential moments;
+- the number of required moments is polylogarithmic in N;
+- the sum of absolute Taylor coefficients has an explicit bound;
+- an evaluator meeting the paper-form accuracy hypothesis transfers to the final block with the required weighted error;
+- the integer-key periodic reductions, endpoint subtraction, real-coefficient shift/recombination, and negative-cubic-key conjugation are handled in Lean;
+- the low band is the q₃ = 0 specialization of the same cubic evaluator contract. A separate quadratic implementation is not logically required if the cubic implementation handles that degenerate case.
+
+Consequently, the remaining gap is not another Taylor identity. It is a constructive evaluator, its certified numerical arithmetic, and a bit-operation/TM2 cost theorem.
+
+## 2. Quadratic evaluator: actual algorithmic ingredients
+
+The quadratic theorem is Theorem 1.1 of arXiv:0711.5002 (also Theorem 2.1 of arXiv:0711.5005). In the paper's notation it evaluates
+\[
+F(K,j;a,b)=K^{-j}\sum_{k=0}^{K} k^j e^{2\pi i(ak+bk^2)}
+\]
+to prescribed absolute accuracy using a number of arithmetic operations polynomial in
+\[
+\nu=(j+1)\log(K/\epsilon),
+\]
+with no global precomputation. The paper states that the operation operands have polynomially bounded bit length; the routine is intended to be polylogarithmic in K and inverse precision when j and log(1/epsilon) are polylogarithmic.
+
+A Lean implementation would need to formalize, in the exact branches and parameter ranges used by the proof:
+
+1. Periodic normalization, symmetry/conjugation, and the small/large quadratic-coefficient cases.
+2. The Poisson / van-der-Corput transformation which replaces a quadratic sum by a shorter transformed sum plus finitely many saddle and non-saddle integrals.
+3. The saddle-point extraction: contour deformation, the complete Gaussian contribution, and bounds for the truncated contour tails.
+4. The remainder integrals: contour shifts to regions of exponential decay, Taylor expansion of the smooth factor, closed-form or certified interval evaluation of the resulting integrals, and a total error estimate.
+5. The small-curvature / no-shortening branch, including the Euler–Maclaurin approximation.
+6. The weighted moment parameter j, including derivative/binomial recurrences and the precision propagation through the recursive calls.
+7. A termination measure and a recurrence for operation count, precision, and intermediate bit lengths.
+
+The most substantial imported analysis is not the final complexity recurrence; it is proving the transformation identities and uniform integral remainder bounds. The existing repo has Gevrey, Fourier, Taylor, and complex-analysis infrastructure, but these are not a ready-made formalization of Hiary's saddle transform.
+
+## 3. Cubic evaluator: what makes it substantially larger
+
+The cubic theorem is Theorem 2.2 of arXiv:0711.5005. It evaluates
+\[
+H(K,j;a,b,c)=K^{-j}\sum_{k=0}^{K}
+ k^j e^{2\pi i(ak+bk^2+ck^3)}
+\]
+under the paper's range restriction on c. Query cost is polynomial in the precision parameter, but the theorem also charges a precomputation of order
+\[
+\operatorname{poly}(\nu)\,K^{4\mu}
+\]
+and corresponding storage. The low quadratic theorem has no analogous precomputation.
+
+The cubic construction has two phases.
+
+**Phase I: shorten the cubic sum.** It uses a cubic van-der-Corput transformation, saddle-point analysis, and a Taylor expansion of the transformed phase. The transformed phase is not simply cubic: the saddle location introduces square-root expressions. One iterates until a stopping threshold, then uses an Euler–Maclaurin/integral representation. This stage needs uniform derivative and remainder bounds and a decreasing length/parameter invariant.
+
+**Phase II: evaluate the resulting integral of quadratic sums.** The quadratic evaluator is applied inside an integral, with a controlled sequence of transformations. Saddle extraction then creates a family of higher-degree polynomial exponential sums. The degree is bounded in terms of the logarithmic number of transformation levels. Dyadic subdivision reduces the remaining lengths to powers of two.
+
+**Universal precomputation.** Section 4.4 constructs a table for a whole admissible family of auxiliary polynomial sums. Its parameters are discretized on a multidimensional grid; Taylor/Cauchy bounds control interpolation between grid points, and FFT machinery builds the table. The table is not meant to be rebuilt for every individual input triple (a,b,c). It is shared across the admissible coefficient family for fixed scale/precision parameters. Thus the repo's per-dyadic-shell strategy is compatible with the paper's architecture, subject to proving the exact uniform parameter ranges and table reuse in Lean.
+
+The key formal components are therefore:
+
+1. A finite family of higher-degree phase types and a recursive transformation on their coefficient vectors.
+2. Exact algebra for phase recentering, scaling, and dyadic splitting.
+3. Uniform derivative bounds for the parameterized saddle integrals.
+4. The finite multidimensional interpolation grid, Taylor remainder bounds, and table lookup correctness.
+5. A verified FFT (or an equivalent exact/interval-arithmetic construction) with its error and operation count.
+6. A global precomputation/query cost recurrence, including storage and bit lengths.
+
+This is a separate algorithmic development, not a small extension of CubicHalfRecombine. That module closes the repo's block recombination problem; it does not implement the cubic evaluator's internal saddle/precomputation machinery.
+
+## 4. The shell-dependent precomputation budget for this application
+
+The potentially fatal-looking K^(4μ) term can be matched to the actual cubic coefficient range rather than pessimistically fixing μ=1 on every shell.
+
+For a dyadic column shell X≤a<2X, the current parameter balance gives
+\[
+R=N^{7/30},\quad H=N^{1/15},\quad X_0=N^{3/10},\quad
+Y=N^{11/30},\quad K_X\asymp X/R,
+\]
+and the rounded cubic coefficient has a shellwise bound of the shape
+\[
+|q_3|\le Q_X,\qquad Q_X\ll \frac{HN}{XR^3}.
+\]
+At the bottom shell X=X₀, this gives Q_X≪H=N^(1/15); at the top X=Y, it is O(1). Across dyadic shells, Q_X decreases geometrically.
+
+The paper's cubic range can be written as |q₃|≤K_X^μ_X, since its normalized cubic coefficient is c=q₃/K_X³ and its condition is c≤K_X^(μ_X−3). Choose a shell-specific μ_X∈[0,1] with
+\[
+K_X^{\mu_X}\ge \max(1,Q_X).
+\]
+Then the leading precomputation factor satisfies
+\[
+K_X^{4\mu_X}\le O(\max(1,Q_X)^4).
+\]
+Since Q_X decreases geometrically from H to O(1), the sum over dyadic shells is controlled by the bottom-shell scale
+\[
+H^4=N^{4/15}<N^{3/10}.
+\]
+The remaining factors are polylogarithmic provided the paper's precision parameter and degree bounds are instantiated with the repo's j,D=O(log N) and log(1/epsilon)=O(log N) budgets.
+
+**Status of this argument:** this resolves the conceptual per-query-versus-per-shell issue in the paper's architecture. The Lean proof still needs an exact shellwise integer bound Q_X, a lawful choice of μ_X (including the Q_X≤1 case), the theorem's exact table parameter dependence, and the dyadic geometric sum with all constants. In particular, do not claim the precomputation ledger is closed until those details are formalized.
+
+## 5. Certified bit arithmetic and the “three axioms” goal
+
+A paper-level arithmetic-operation bound is not yet a deterministic bit-machine theorem. We need a concrete numeric representation and a proof that every operation in the evaluator can be carried out with controlled error and bit cost.
+
+A practical formalization strategy is:
+
+- represent real and complex quantities by rational intervals or fixed-point dyadic intervals;
+- prove rounding lemmas for addition, multiplication, division on separated denominators, and absolute-value/norm bounds;
+- implement exp, log, square root, and the required trigonometric/Gaussian functions by explicit rational series/range reduction with certified truncation errors;
+- implement the FFT over a certified root-of-unity/interval representation, tracking the accumulated error and bit growth;
+- show that all operands have O(ν^C) bits and that each primitive operation has polynomial bit cost. Schoolbook integer arithmetic suffices for the asymptotic N^(o(1))/polylog claims; fast multiplication is not needed merely to retain the exponent;
+- compile the resulting finite arithmetic program into a fixed TM2 table and prove its transition count.
+
+The proof should separate mathematical correctness from executable cost. Classical complex analysis may be used to prove a rational interval enclosure is valid, but the returned approximation itself must be computed by the explicit finite rational program. A noncomputable existence choice cannot serve as the evaluator implementation.
+
+A completed local proof can aim to depend only on Lean's standard three axioms (propext, Classical.choice, Quot.sound), but that requires eliminating the paper-form evaluator hypotheses from LowMidEvaluatorBridge and supplying the evaluator programs and time theorems. The current HighBandMinFacMachine is also an abstract parameter: the separate subexponential Nat.minFac formalization must be imported/ported into this project (or made a pinned compatible dependency) to produce the machine object and its time theorem locally. A structure that assumes such a machine is not, by itself, a proof that the machine exists.
+
+The external minimum-factor project reports a Lean-checked one-call Nat.minFac theorem, not a full factorization machine. It can potentially be reused, but the present repo pins Mathlib 4.37.0-rc1 while that project advertises a Mathlib/Lean 4.35.0 toolchain. Integration therefore requires version reconciliation or a controlled port, followed by checking the imported proof's axiom list in the combined project.
+
+## 6. Scope estimate and recommended order
+
+These are planning estimates, not measured counts. They assume a specialized implementation for the exact rational coefficient families, moment degrees, precision budgets, and shell ranges used here, rather than a general-purpose formalization of every theorem in both papers.
+
+| Component | Rough additional Lean source |
+|---|---:|
+| Rational interval/fixed-point complex arithmetic, certified transcendental approximations, operation-cost lemmas | 8k–15k lines |
+| Specialized quadratic evaluator, transformation proofs, saddle/remainder integrals, Euler–Maclaurin branch, recursive cost | 8k–15k lines |
+| Cubic Phase I/II, higher-degree coefficient recursion, universal table/interpolation, FFT and precomputation proof | 20k–40k lines |
+| TM2 compilation, bit-time interface, evaluator integration and final low/middle ledgers | 5k–10k lines |
+| **Total new evaluator and integration code** | **41k–80k lines** |
+
+Potentially add another substantial port/integration cost for the existing roughly 36k-line Nat.minFac formalization if it cannot be consumed as a compatible Lake dependency. The repeated-call wrapper itself is additional to the evaluator estimate; HighBandMinFacLift is only the first structural piece.
+
+**Feasibility assessment:** yes, it is mathematically and technically doable in principle, and the exact rational/shell specialization makes it much more plausible than formalizing both papers in full generality. It is nevertheless a major second formalization project, not a short final patch. The quadratic evaluator is the sensible first milestone: it closes the low band and supplies a major subroutine for the cubic evaluator. The cubic universal precomputation/FFT should then be tackled as its own project. In parallel, the high-band TM2 wrapper and the local integration of the minFac proof can proceed independently.
+
+**Proof-completion checklist:**
+
+1. No PaperQuadAccuracy or PaperCubicAccuracy assumptions remain in the final theorem.
+2. Each evaluator is an explicit deterministic finite program over rational/interval data.
+3. The program's approximation error and bit-operation count are proved.
+4. The evaluator is compiled to a finite-alphabet TM2 machine with a proved time bound.
+5. The minFac machine existence/subexponential theorem is available inside this Lean project.
+6. The repeated-minFac wrapper is one fixed TM2 machine, not merely a trace of separate runs.
+7. The final 3/10 decomposition and total error/runtime theorem are assembled.
+8. #print axioms on the final theorem reports only propext, Classical.choice, and Quot.sound.
