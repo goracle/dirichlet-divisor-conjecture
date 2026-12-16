@@ -137,11 +137,13 @@ $$
 1. **High-band kernel: complete.** `BandPartition.highThetaBand_partition` proves the finite dyadic partition. `BandWeight` proves support, \(C^2\) regularity, scaling, per-band Poisson summation, the exact \(F_{-1,1/5}\) transform-average identity, and the bound \(|\kappa(\xi)|\le(3/5)2^{20}e^{-(2/\sqrt6)\sqrt{|\xi|}}\).
 
 2. **High-band spatial lattice tail and central mode: in progress.**
-   * Build-green through the one-sided model bound: `highBand_model_tail_le` proves summability and a uniform tail majorant by comparison with an \(n^{-2}\) series.
-   * The shifted, two-sided, and \(a/T\)-weighted model inequalities are also present in `BandTail`.
-   * A centered \(\mathbb Z\leftrightarrow\mathbb N\oplus\mathbb N\) reindexing, plus `tsum_nat_tail_shift`, has been added to connect the model to the actual translates. The latest patch unfolds `Equiv.intEquivNatSumNat` in the two ray simp lemmas; it is awaiting the next local `lake build`.
-   * Still to prove: the floor/fractional-part comparison for center \(N/a\), the exact bilateral lattice-tail inequality for \(|N-ab|\ge aU/T\), aggregation of the \(a/T\) prefactors over \(a\) and dyadic \(T\), and central-mode accounting exactly once. With the current model bound and \(U=9(\log N)^2\), the conservative exponent is \(N^{2/3-\sqrt3+o(1)}=o(N^{-1})\).
-
+   * Build-green through the one-sided model bound: \`highBand_model_tail_le\` proves summability and a uniform tail majorant by comparison with an \(n^{-2}\) series.
+   * \`highBand_model_tail_shift_le\` extends the estimate to a progression whose first scaled distance is any \(V\ge U\).
+   * **New lattice layer in source, pending local build after the latest repair:** \`highBand_lattice_ray_tail_le\` uses \(n_0=\lceil U/T-\alpha\rceil_+\) to reindex a real-centered one-sided lattice tail as a shifted natural progression. \`highBand_kernel_lattice_ray_tail_le\` inserts the active-kernel Fourier bound; \`highBand_kernel_two_sided_lattice_tail_le\` handles the two offsets \(\alpha\) and \(1-\alpha\); \`highBand_kernel_weighted_two_sided_lattice_tail_le\` includes the Poisson prefactor \(a/T\); and \`highBand_kernel_column_sum_tail_le\` sums this estimate over \(1\le a\le Y\).
+   * \`highBand_dyadic_inverse_sum_le\` supplies the finite geometric bound \(\sum_{j<J}(H2^j)^{-1}\le 2/H\). Thus the source-level aggregate has the expected \(Y^2/H\) scale times the stretched-exponential factor.
+   * The latest repair reorders the shifted-model lemma ahead of its uses, makes the ceiling/floor arithmetic explicit, and fixes the reciprocal-power algebra. It is committed as \`f4bb952\` and awaits the next local \`lake build\`.
+   * Still to prove: connect the abstract \(\alpha\in[0,1]\) to \(\{N/a\}\) using the centered integer equivalence, establish the exact bilateral reindexing of the actual Poisson translate sum (including kernel evenness), sum the column weights and dyadic bands with the explicit \(Y^2/H\) prefactor, and reconcile \(ab=N\) exactly once. With \(U=9(\log N)^2\), the current model bound gives the conservative \(N^{2/3-\sqrt3+o(1)}=o(N^{-1})\).
+   
 3. **Middle-mode cubic block factorization and quartic Taylor tail.** Upgrade the reciprocal phase split to degree 3, expose the quartic remainder \(\mathcal R_4(t)=O(hNK_X^4/B^5)\), and prove the weighted Chebyshev/Taylor envelope on \(\mathcal E_2\) with error \(\le N^{-2}\). The rounded cubic key \(q_3\) and its range are already represented by the `Cubic*` groundwork, but the analytic remainder bridge and full aggregate ledger remain.
 
 4. **Low-mode aggregate ledger; middle-mode evaluator interface.**
