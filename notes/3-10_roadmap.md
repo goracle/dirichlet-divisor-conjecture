@@ -6,7 +6,7 @@
 
 The active $N^{3/10+o(1)}$ architecture operates directly on the column-harmonic expansion and splits harmonics $h$ into **three regimes**—**low**, **middle**, and **high**—paired with a direct evaluation for small columns and the low-side Sladkey forest for large columns (`3-10_cubic_balance.md`).
 
-**High-band cutoff and kernel completion (2026-12-15).** The compact raw \(\eta\) bump used by the first one-band prototype does not telescope under dyadic dilation. The active cutoff is \(\Phi(v)=\Theta(v/2)-\Theta(v)\), with \(\Theta(v)=\texttt{thetaCut}(3v-1)\) and support \([2/3,2]\). `BandPartition.highThetaBand_partition` proves the finite telescoping identity; `highBandWeight` has proved support, \(C^2\) regularity, scaling, and per-band Poisson summation. The exact derivative is `-3η(3v−5)+6η(6v−5)`. In `BandWeight`, the active kernel now has an exact `Fs (-1) (1/5)` transform-average identity and the quantitative decay \(|\kappa(\xi)|\le(3/5)2^{20}e^{-(2/\sqrt6)\sqrt{|\xi|}}\). The remaining high-band work is spatial lattice-tail bookkeeping, prefactor aggregation, and the central mode.
+**High-band cutoff and kernel completion (2026-12-15).** The compact raw \(\eta\) bump used by the first one-band prototype does not telescope under dyadic dilation. The active cutoff is \(\Phi(v)=\Theta(v/2)-\Theta(v)\), with \(\Theta(v)=\texttt{thetaCut}(3v-1)\) and support \([2/3,2]\). `BandPartition.highThetaBand_partition` proves the finite telescoping identity; `highBandWeight` has proved support, \(C^2\) regularity, scaling, and per-band Poisson summation. The exact derivative is `-3η(3v−5)+6η(6v−5)`. In `BandWeight`, the active kernel now has an exact `Fs (-1) (1/5)` transform-average identity and the quantitative decay \(|\kappa(\xi)|\le(3/5)2^{20}e^{-(2/\sqrt6)\sqrt{|\xi|}}\). The high-band tail estimates and their finite dyadic prefactor aggregation are now present in `BandTail`; the remaining high-band work is the exact reindexing of the actual Poisson `HasSum` into the floor-centered integer lattice, identifying the fractional parts of `N/a`, and central-mode bookkeeping.
 
 ---
 
@@ -61,7 +61,7 @@ with phase-factor error at most \(2/N^2\). Crucially, the cubic table key is fix
 and sums it over any block prefix. The call-count estimate `low_mode_calls_le` gives
 \(L\cdot\#\text{blocks}\le 3L(\log_2Y+1)N^{7/30}\), hence \(N^{7/30+o(1)}\) for polylogarithmic \(L\). This is below the target exponent.
 
-**Still open in the low regime:** an aggregate summed-over-calls error ledger analogous to `CubicAggregateLedger`, and explicit integration of that ledger into `CubicTotalCalls`.
+**Aggregate low-mode ledger:** now implemented in `LowModeAggregateLedger` and `LowModeTotalCalls`; see the formalization queue below. The remaining low/middle interface issue is the certified middle-mode cubic evaluator, not the low-mode error/call ledger.
 ### B. Middle Modes ($(\log N)^C < h \le 2H$): Cubic Phase Split & Hiary Evaluator
 On each dyadic column shell $X \le a < 2X$ ($X_0 \le X \le Y$), partition columns into blocks $a = B + k$ of length $K_X = \lfloor X/R \rfloor$. Expand the reciprocal phase around $B$:
 $$
