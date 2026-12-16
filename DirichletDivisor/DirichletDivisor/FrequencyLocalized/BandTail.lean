@@ -507,8 +507,8 @@ function alpha a, so the estimate is uniform in the real centers. -/
 theorem highBand_kernel_column_sum_tail_le
     (Y : ℕ) (U T : ℝ) (alpha : ℕ → ℝ)
     (hU : 0 ≤ U) (hT : 1 ≤ T)
-    (_hα0 : ∀ a ∈ Finset.Icc 1 Y, 0 ≤ alpha a)
-    (_hα1 : ∀ a ∈ Finset.Icc 1 Y, alpha a ≤ 1) :
+    (hα0 : ∀ a ∈ Finset.Icc 1 Y, 0 ≤ alpha a)
+    (hα1 : ∀ a ∈ Finset.Icc 1 Y, alpha a ≤ 1) :
     (∑ a ∈ Finset.Icc 1 Y,
       ((a : ℝ) / T) *
         ((∑' n : ℕ,
