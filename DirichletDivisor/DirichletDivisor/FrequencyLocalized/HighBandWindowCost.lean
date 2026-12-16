@@ -94,7 +94,7 @@ theorem highBand_factorization_calls_le_balanced
                 _ ≤ (N : ℝ) ^ (3 / 10 : ℝ) +
                     18 * (N : ℝ) ^ (3 / 10 : ℝ) *
                       (Real.log (N : ℝ)) ^ 2 :=
-                  add_le_add_right hNpow _
+                  add_le_add_left hNpow _
                 _ = _ := by ring
         _ = (N : ℝ) ^ (3 / 10 : ℝ) *
               (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by ring
