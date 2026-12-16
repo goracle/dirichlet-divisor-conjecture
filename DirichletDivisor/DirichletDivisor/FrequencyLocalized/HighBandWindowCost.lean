@@ -3110,6 +3110,26 @@ theorem highBandRepeatedMinFacOutput_all_prime (n : ℕ) :
   intro p hp
   exact Nat.prime_of_mem_primeFactorsList hp
 
+/-- The repeated minimum-factor output is sorted in nondecreasing order. -/
+theorem highBandRepeatedMinFacOutput_sorted (n : ℕ) :
+    List.SortedLE (highBandRepeatedMinFacOutput n) := by
+  exact Nat.primeFactorsList_sorted n
+
+/-- The exact factorization-output length inherits the divisor-function
+subpower bound, including one unit for loop setup/termination. -/
+theorem highBandRepeatedMinFacOutput_length_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_tau : ℝ, 0 ≤ C_tau ∧
+      ∀ n : ℕ, n ≠ 0 →
+        (((highBandRepeatedMinFacOutput n).length + 1 : ℕ) : ℝ) ≤
+          C_tau * (n : ℝ) ^ ε := by
+  obtain ⟨C_tau, hCtau, hCount⟩ :=
+    highBand_repeated_minFac_count_rpow_envelope ε hε
+  refine ⟨C_tau, hCtau, ?_⟩
+  intro n hn
+  simpa only [highBandRepeatedMinFacOutput_length] using hCount n hn
+
+
 /-- The product of the repeated minimum-factor output is exactly its input. -/
 theorem highBandRepeatedMinFacOutput_prod
     (n : ℕ) (hn : n ≠ 0) :
