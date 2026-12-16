@@ -80,10 +80,17 @@ theorem highBand_model_tail_le (c U T : ℝ) (hc : 0 < c) (hU : 0 ≤ U)
           (Real.sqrt (U + T * (n : ℝ))) ^ 2 := by
       rw [Real.sq_sqrt (by positivity)]
       nlinarith [sq_nonneg (Real.sqrt (U / 2) - Real.sqrt (T * (n : ℝ) / 2))]
+    have hsum_nonneg :
+        0 ≤ Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2) :=
+      add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    have hsplitSq' :
+        (Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2)) ^ 2 ≤
+          U + T * (n : ℝ) := by
+      simpa only [Real.sq_sqrt (by positivity)] using hsplitSq
     have hsplit :
         Real.sqrt (U / 2) + Real.sqrt (T * (n : ℝ) / 2) ≤
           Real.sqrt (U + T * (n : ℝ)) :=
-      (sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _)).2 hsplitSq
+      (Real.le_sqrt hsum_nonneg (by positivity)).2 hsplitSq'
     have hTminus : 0 ≤ T - 1 := by linarith
     have hTn0 : 0 ≤ (T - 1) * (n : ℝ) :=
       mul_nonneg hTminus (Nat.cast_nonneg n)
@@ -132,7 +139,7 @@ theorem highBand_model_tail_le (c U T : ℝ) (hc : 0 < c) (hU : 0 ≤ U)
           Summable.tsum_le_tsum hpoint hleft hmajorant
     _ = Real.exp (-(c * Real.sqrt (U / 2))) *
           highBandSqrtExpConstant c := by
-          rw [← tsum_mul_left]
+          rw [tsum_mul_left]
           rfl
 
 end ThreeTen
