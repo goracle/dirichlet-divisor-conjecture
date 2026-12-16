@@ -1825,7 +1825,7 @@ theorem highBand_column_band_arithmetic_tail_abs_le
         simpa [α] using
           (highBand_column_floor_left_cutoff_iff
             N a n U T ha hTpos).mpr hh
-      simp [left, leftArith, hn, harith]
+      simp only [left, if_neg hn, leftArith, if_neg harith]
   have hrightSigned :
       (∑' n : ℕ, right n) = ∑' n : ℕ, rightArith n := by
     apply tsum_congr
@@ -1850,7 +1850,7 @@ theorem highBand_column_band_arithmetic_tail_abs_le
         simpa [α] using
           (highBand_column_floor_right_cutoff_iff
             N a n U T ha hTpos).mpr hh
-      simp [right, rightArith, hn, harith]
+      simp only [right, if_neg hn, rightArith, if_neg harith]
   have hleftAbs :
       (∑' n : ℕ,
         if U ≤ T * (α + (n : ℝ)) then
@@ -1878,8 +1878,8 @@ theorem highBand_column_band_arithmetic_tail_abs_le
               |(N : ℝ) - (a : ℝ) *
                 ((highBandCenteredIntEquiv
                   (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)|
-        · simp [leftArith, hn]
-        · simp [leftArith, hn]
+        · simp only [leftArith, if_pos hn]
+        · simp only [leftArith, if_neg hn, abs_zero]
   have hrightAbs :
       (∑' n : ℕ,
         if U ≤ T * (1 - α + (n : ℝ)) then
@@ -1907,8 +1907,8 @@ theorem highBand_column_band_arithmetic_tail_abs_le
               |(N : ℝ) - (a : ℝ) *
                 ((highBandCenteredIntEquiv
                   (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)|
-        · simp [rightArith, hn]
-        · simp [rightArith, hn]
+        · simp only [rightArith, if_pos hn]
+        · simp only [rightArith, if_neg hn, abs_zero]
   have hleftBound :
       |∑' n : ℕ, leftArith n| ≤ ∑' n : ℕ, |leftArith n| := by
     calc
@@ -1934,18 +1934,24 @@ theorem highBand_column_band_arithmetic_tail_abs_le
         (∑' n : ℕ, |leftArith n|) +
           (∑' n : ℕ, |rightArith n|) := by
     calc
-      _ ≤ |∑' n : ℕ, leftArith n| +
-            |∑' n : ℕ, rightArith n| := abs_add _ _
+      |(∑' n : ℕ, leftArith n) + (∑' n : ℕ, rightArith n)| =
+          ‖(∑' n : ℕ, leftArith n) + (∑' n : ℕ, rightArith n)‖ := by
+            rw [Real.norm_eq_abs]
+      _ ≤ ‖∑' n : ℕ, leftArith n‖ +
+            ‖∑' n : ℕ, rightArith n‖ := norm_add_le _ _
+      _ = |∑' n : ℕ, leftArith n| +
+            |∑' n : ℕ, rightArith n| := by
+              rw [Real.norm_eq_abs, Real.norm_eq_abs]
       _ ≤ _ := add_le_add hleftBound hrightBound
   have hpref : 0 ≤ (a : ℝ) / T :=
     div_nonneg (Nat.cast_nonneg a) hTpos.le
-  have hsumBound' := hsumBound
-  dsimp [T] at hsumBound'
-  have hpref' := hpref
-  dsimp [T] at hpref'
-  dsimp [highBandColumnBandArithmeticTail]
-  rw [abs_mul, abs_of_nonneg hpref']
-  exact mul_le_mul_of_nonneg_left hsumBound' hpref'
+  have hsumBoundArith := hsumBound
+  rw [← hleftAbs, ← hrightAbs,
+    highBand_column_floor_left_tail_tsum_eq N a U T ha hTpos,
+    highBand_column_floor_right_tail_tsum_eq N a U T ha hTpos] at hsumBoundArith
+  unfold highBandColumnBandArithmeticTail
+  rw [abs_mul, abs_of_nonneg hpref]
+  exact mul_le_mul_of_nonneg_left hsumBoundArith hpref
 
 
 /-- The absolute value of the aggregate signed arithmetic tail is bounded
