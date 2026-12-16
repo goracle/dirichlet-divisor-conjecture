@@ -982,16 +982,12 @@ theorem highBand_kernel_floor_lattice_hasSum (T x : ℝ)
     cases s with
     | inl n =>
         dsimp [F, E, gL, Function.comp_def]
-        exact highBand_kernel_floor_centered_left T x
-          (highBandFloorFraction x) (⌊x⌋) n
-          (highBand_floor_fraction_decomp x)
+        exact highBand_kernel_floor_centered_left T x n
     | inr n =>
         dsimp [F, E, gR, Function.comp_def]
-        exact highBand_kernel_floor_centered_right T x
-          (highBandFloorFraction x) (⌊x⌋) n
-          (highBand_floor_fraction_decomp x)
+        exact highBand_kernel_floor_centered_right T x n
   have hfull : HasSum F ((∑' n, gL n) + (∑' n, gR n)) := by
-    apply E.hasSum_iff.mpr
+    apply E.hasSum_iff.mp
     rw [hcomp]
     exact hpair
   simpa [F, gL, gR] using hfull
