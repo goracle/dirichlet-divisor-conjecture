@@ -908,5 +908,50 @@ theorem highBand_kernel_floor_lattice_tail_le (U T x : ℝ)
     (highBandFloorFraction x) hU hT hα0 (le_of_lt hα1)
 
 
+
+/-- Absolute convergence of an active-kernel ray whose unscaled offset
+is nonnegative. This supplies the unconditional summability needed for
+the later changes of integer-lattice indexing. -/
+theorem highBand_kernel_nonneg_ray_summable (T beta : ℝ)
+    (hT : 1 ≤ T) (hbeta : 0 ≤ beta) :
+    Summable (fun n : ℕ =>
+      highBandKernel (T * (beta + (n : ℝ)))) := by
+  let c : ℝ := 2 / Real.sqrt 6
+  let C : ℝ := (3 / 5) * 2 ^ 20
+  have hc : 0 < c := by positivity
+  have hV : 0 ≤ T * beta := mul_nonneg (le_trans (by norm_num) hT) hbeta
+  have hmodel : Summable (fun n : ℕ =>
+      Real.exp (-(c * Real.sqrt (T * beta + T * (n : ℝ))))) :=
+    highBand_shifted_exp_summable c (T * beta) T hc hV hT
+  have hmajorant : Summable (fun n : ℕ =>
+      C * Real.exp (-(c * Real.sqrt (T * beta + T * (n : ℝ))))) :=
+    hmodel.mul_left C
+  apply Summable.of_norm_bounded hmajorant
+  intro n
+  rw [Real.norm_eq_abs]
+  have harg : 0 ≤ T * (beta + (n : ℝ)) :=
+    mul_nonneg (le_trans (by norm_num) hT)
+      (add_nonneg hbeta (Nat.cast_nonneg n))
+  have hargEq :
+      T * (beta + (n : ℝ)) = T * beta + T * (n : ℝ) := by ring
+  have hk := highBandKernel_abs_le_exp (T * (beta + (n : ℝ)))
+  rw [abs_of_nonneg harg] at hk
+  simpa [c, C, hargEq] using hk
+
+/-- Both floor-centered rays are absolutely summable. -/
+theorem highBand_kernel_floor_centered_rays_summable (T x : ℝ)
+    (hT : 1 ≤ T) :
+    Summable (fun n : ℕ =>
+      highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))) ∧
+    Summable (fun n : ℕ =>
+      highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))) := by
+  obtain ⟨hα0, hα1⟩ := highBand_floor_fraction_bounds x
+  constructor
+  · exact highBand_kernel_nonneg_ray_summable T
+      (highBandFloorFraction x) hT hα0
+  · exact highBand_kernel_nonneg_ray_summable T
+      (1 - highBandFloorFraction x) hT (by linarith)
+
+
 end ThreeTen
 end DirichletDivisor
