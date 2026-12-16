@@ -94,9 +94,10 @@ paper's sum up to the items below.
        \mu_i(K_2;a_2,b_2,c).
   $$
   The coefficient mass of the first term is $(K_1/K)^m\le1$; the second mass is
-  $\sum_i\binom mi(K_1/K)^{m-i}(K_2/K)^i=1$. Therefore two subblock oracles each at error $\epsilon$ give total error at most $2\epsilon$ (request $\epsilon/2$ from each to retain the original $\epsilon$ budget).
+  $\sum_i\binom mi(K_1/K)^{m-i}(K_2/K)^i=1$. Therefore two subblock moment families each accurate to $\epsilon$ give total error at most $2\epsilon$ (request $\epsilon/2$ from each to retain the original $\epsilon$ budget). For Taylor degree $D$, cache the $D+1$ moments on each half once; the recombinations then use those same vectors for every $m\le D$. This is $O(D)$ oracle moment outputs per parent block and $O(D^2)$ direct scalar combinations, still polylogarithmic for $D=O(\log N)$.
 
-  The Lean bridge still needs a real-coefficient moment interface, because the recentered $a_2,b_2,c$ need not be integer-key triples. The paper's $c\ge0$ restriction also still needs the exact conjugation adapter for the repository's $q_3\le0$ sign convention. Once those are in place, the above finite identity and coefficient-mass estimate turn the existing arithmetic result into the actual Hiary-compatible evaluator contract. Source commit de4decf only proves subblock coefficient admissibility; it does not yet prove this identity or the evaluator adapter.* **R2: summation range inconsistency in the source.** The stated definitions use `k = 0..K`,
+  The Lean bridge still needs a real-coefficient moment interface, because the recentered $a_2,b_2,c$ need not be integer-key triples. The paper's $c\ge0$ restriction also still needs the exact conjugation adapter for the repository's $q_3\le0$ sign convention. Once those are in place, the above finite identity and coefficient-mass estimate turn the existing arithmetic result into the actual Hiary-compatible evaluator contract. Source commit de4decf only proves subblock coefficient admissibility; it does not yet prove this identity or the evaluator adapter.
+* **R2: summation range inconsistency in the source.** The stated definitions use `k = 0..K`,
   but the displayed lattice in the same section uses `0 ≤ k < K`. Immaterial after step 3.2
   once the intended convention is fixed, but it must be fixed from the paper's proof *(check)*.
 * **R3 (budget-critical): precomputation size.** The theorem charges `K^{4μ}`. With the forced
