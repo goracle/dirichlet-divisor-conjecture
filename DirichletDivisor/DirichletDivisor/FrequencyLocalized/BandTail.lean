@@ -2134,6 +2134,117 @@ theorem highBand_column_floor_right_tail_tsum_eq
   intro n
   exact highBand_column_floor_right_tail_term_eq N a n U T ha hT
 
+/-- Exact bilateral lattice decomposition into the finite interior
+prefixes on the two floor-centered rays and the two omitted tails. The
+interior cutoff is strict, so equality at the spatial boundary belongs to
+the tail. -/
+theorem highBand_kernel_floor_lattice_finite_prefix_decomp
+    (T x U : ℝ) (hT : 1 ≤ T) (hU : 0 ≤ U) :
+    (∑' b : ℤ, highBandKernel (T * (x - (b : ℝ)))) =
+      (∑ n ∈ Finset.range
+          ⌈U / T - highBandFloorFraction x⌉₊,
+          highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))) +
+      (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandFloorFraction x)⌉₊,
+          highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))) +
+      (∑' n : ℕ,
+        if U ≤ T * (highBandFloorFraction x + (n : ℝ)) then
+          highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))
+        else 0) +
+      (∑' n : ℕ,
+        if U ≤ T * (1 - highBandFloorFraction x + (n : ℝ)) then
+          highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))
+        else 0) := by
+  let alpha : ℝ := highBandFloorFraction x
+  let nL : ℕ := ⌈U / T - alpha⌉₊
+  let nR : ℕ := ⌈U / T - (1 - alpha)⌉₊
+  let fL : ℕ → ℝ := fun n => highBandKernel (T * (alpha + (n : ℝ)))
+  let fR : ℕ → ℝ := fun n => highBandKernel (T * (1 - alpha + (n : ℝ)))
+  change (∑' b : ℤ, highBandKernel (T * (x - (b : ℝ)))) =
+    (∑ n ∈ Finset.range nL, fL n) +
+      (∑ n ∈ Finset.range nR, fR n) +
+      (∑' n : ℕ, if U ≤ T * (alpha + (n : ℝ)) then fL n else 0) +
+      (∑' n : ℕ, if U ≤ T * (1 - alpha + (n : ℝ)) then fR n else 0)
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  have hα := highBand_floor_fraction_bounds x
+  have hLsum : Summable fL := by
+    dsimp [fL, alpha]
+    exact highBand_kernel_nonneg_ray_summable T
+      (highBandFloorFraction x) hT hα.1
+  have hRsum : Summable fR := by
+    dsimp [fR, alpha]
+    exact highBand_kernel_nonneg_ray_summable T
+      (1 - highBandFloorFraction x) hT (by linarith)
+  have hcutL (n : ℕ) :
+      U ≤ T * (alpha + (n : ℝ)) ↔ nL ≤ n := by
+    simpa [nL] using
+      (highBand_lattice_ray_cutoff_iff U T alpha hTpos n)
+  have hcutR (n : ℕ) :
+      U ≤ T * (1 - alpha + (n : ℝ)) ↔ nR ≤ n := by
+    simpa [nR] using
+      (highBand_lattice_ray_cutoff_iff U T (1 - alpha) hTpos n)
+  have hLtail :
+      (∑' n : ℕ, fL (nL + n)) =
+        ∑' n : ℕ, if U ≤ T * (alpha + (n : ℝ)) then fL n else 0 := by
+    rw [← tsum_nat_tail_shift nL fL]
+    apply tsum_congr
+    intro n
+    by_cases hn : nL ≤ n
+    · have hcut := (hcutL n).mpr hn
+      simp [hcut, hn]
+    · have hcut : ¬ U ≤ T * (alpha + (n : ℝ)) := by
+        intro hc
+        exact hn ((hcutL n).mp hc)
+      simp [hcut, hn]
+  have hRtail :
+      (∑' n : ℕ, fR (nR + n)) =
+        ∑' n : ℕ, if U ≤ T * (1 - alpha + (n : ℝ)) then fR n else 0 := by
+    rw [← tsum_nat_tail_shift nR fR]
+    apply tsum_congr
+    intro n
+    by_cases hn : nR ≤ n
+    · have hcut := (hcutR n).mpr hn
+      simp [hcut, hn]
+    · have hcut : ¬ U ≤ T * (1 - alpha + (n : ℝ)) := by
+        intro hc
+        exact hn ((hcutR n).mp hc)
+      simp [hcut, hn]
+  have hLsplit :
+      (∑' n : ℕ, fL n) =
+        (∑ n ∈ Finset.range nL, fL n) +
+          (∑' n : ℕ,
+            if U ≤ T * (alpha + (n : ℝ)) then fL n else 0) := by
+    calc
+      (∑' n : ℕ, fL n) =
+          (∑ n ∈ Finset.range nL, fL n) +
+            ∑' n : ℕ, fL (nL + n) :=
+        highBand_tsum_nat_split_at nL fL hLsum
+      _ = _ := by rw [hLtail]
+  have hRsplit :
+      (∑' n : ℕ, fR n) =
+        (∑ n ∈ Finset.range nR, fR n) +
+          (∑' n : ℕ,
+            if U ≤ T * (1 - alpha + (n : ℝ)) then fR n else 0) := by
+    calc
+      (∑' n : ℕ, fR n) =
+          (∑ n ∈ Finset.range nR, fR n) +
+            ∑' n : ℕ, fR (nR + n) :=
+        highBand_tsum_nat_split_at nR fR hRsum
+      _ = _ := by rw [hRtail]
+  have hfull :=
+    highBand_kernel_floor_lattice_hasSum T x hT
+  calc
+    (∑' b : ℤ, highBandKernel (T * (x - (b : ℝ)))) =
+        (∑' n : ℕ, fL n) + (∑' n : ℕ, fR n) := hfull.tsum_eq
+    _ = (∑ n ∈ Finset.range nL, fL n) +
+          (∑ n ∈ Finset.range nR, fR n) +
+          (∑' n : ℕ,
+            if U ≤ T * (alpha + (n : ℝ)) then fL n else 0) +
+          (∑' n : ℕ,
+            if U ≤ T * (1 - alpha + (n : ℝ)) then fR n else 0) := by
+      rw [hLsplit, hRsplit]
+      ring
+
 /-- Finite dyadic aggregation of the arithmetic-coordinate omitted tails
 for the actual divisor columns N/a. This is exactly the same tail envelope
 as the floor-ray estimate, now indexed by the integer products N-a*b. -/
