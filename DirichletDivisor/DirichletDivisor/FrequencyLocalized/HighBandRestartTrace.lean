@@ -136,7 +136,7 @@ theorem exists_of_pos (M : HighBandMinFacMachine) :
     ∀ n : ℕ, 0 < n → Nonempty (HighBandMinFacRestartTrace M n) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro hn
       by_cases hn1 : n = 1
       · subst n
@@ -148,7 +148,7 @@ theorem exists_of_pos (M : HighBandMinFacMachine) :
           Nat.mul_div_cancel' (Nat.minFac_dvd n)
         have hquot_pos : 0 < n / Nat.minFac n := by
           by_contra hq
-          have hq0 : n / Nat.minFac n = 0 := by omega
+          have hq0 : n / Nat.minFac n = 0 := Nat.eq_zero_of_not_pos hq
           rw [hq0] at hmul
           simp at hmul
           omega
@@ -188,7 +188,7 @@ theorem highBand_restart_trace_elapsed_le_call_envelope
         have hmul : Nat.minFac n * (n / Nat.minFac n) = n :=
           Nat.mul_div_cancel' (Nat.minFac_dvd n)
         by_contra hq
-        have hq0 : n / Nat.minFac n = 0 := by omega
+        have hq0 : n / Nat.minFac n = 0 := Nat.eq_zero_of_not_pos hq
         rw [hq0] at hmul
         simp at hmul
         omega
@@ -201,7 +201,7 @@ theorem highBand_restart_trace_elapsed_le_call_envelope
                 exact_mod_cast run.steps_le_m
           _ ≤ C_F * (n : ℝ) ^ ε := hMinFac n (by omega)
       have hpow :
-          (n / Nat.minFac n : ℝ) ^ ε ≤ (n : ℝ) ^ ε :=
+          (↑(n / Nat.minFac n) : ℝ) ^ ε ≤ (n : ℝ) ^ ε :=
         Real.rpow_le_rpow (by positivity)
           (by exact_mod_cast hquot_le) (by linarith)
       have htail := ih hquot_pos
@@ -209,7 +209,7 @@ theorem highBand_restart_trace_elapsed_le_call_envelope
           (tail.elapsed : ℝ) ≤ C_F * (n : ℝ) ^ ε * (tail.calls : ℝ) := by
         calc
           (tail.elapsed : ℝ) ≤
-              C_F * (n / Nat.minFac n : ℝ) ^ ε * (tail.calls : ℝ) := htail
+              C_F * (↑(n / Nat.minFac n) : ℝ) ^ ε * (tail.calls : ℝ) := htail
           _ ≤ C_F * (n : ℝ) ^ ε * (tail.calls : ℝ) := by
               apply mul_le_mul_of_nonneg_right _ (by positivity)
               exact mul_le_mul_of_nonneg_left hpow hCF
@@ -284,7 +284,11 @@ theorem highBand_restart_trace_elapsed_rpow
   calc
     (t.elapsed : ℝ) ≤ C * (n : ℝ) ^ (η / 2) * (n : ℝ) ^ (η / 2) :=
       hbound t hn
-    _ = C * (n : ℝ) ^ η := by rw [hpow]
+    _ = C * (n : ℝ) ^ η := by
+      calc
+        C * (n : ℝ) ^ (η / 2) * (n : ℝ) ^ (η / 2) =
+            C * ((n : ℝ) ^ (η / 2) * (n : ℝ) ^ (η / 2)) := by ring
+        _ = C * (n : ℝ) ^ η := by rw [hpow]
 
 end ThreeTen
 end DirichletDivisor
