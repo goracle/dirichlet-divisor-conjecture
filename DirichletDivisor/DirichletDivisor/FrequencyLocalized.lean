@@ -29,6 +29,7 @@ import DirichletDivisor.FrequencyLocalized.LowModeEnvelope
 import DirichletDivisor.FrequencyLocalized.LowModeBlockLedger
 import DirichletDivisor.FrequencyLocalized.LowModeAggregateLedger
 import DirichletDivisor.FrequencyLocalized.CubicTotalCalls
+import DirichletDivisor.FrequencyLocalized.LowModeTotalCalls
 
 /-!
 # Frequency-localized divisor-sum method
