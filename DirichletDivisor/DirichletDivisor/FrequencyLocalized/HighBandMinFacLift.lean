@@ -198,7 +198,7 @@ def highBandLiftCfg (M : HighBandMinFacMachine)
 /-- Lifting stacks commutes with updating an original stack, when
 the update is mapped pointwise into the Option-wrapped alphabet. -/
 theorem highBandLiftStacks_update (M : HighBandMinFacMachine)
-    (W : Type) (WΓ : W → Type)
+    (W : Type) [DecidableEq W] (WΓ : W → Type)
     (S : ∀ k : M.machine.tm.K, List (M.machine.tm.Γ k))
     (k : M.machine.tm.K) (xs : List (M.machine.tm.Γ k)) :
     Function.update (highBandLiftStacks M W WΓ S) (Sum.inl k)
