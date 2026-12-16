@@ -140,6 +140,85 @@ theorem highBand_all_column_band_prefix_pairs_mem_common_set
       ha'.1 ha'.2 hU hH hHT hwindow (Finset.mem_range.mp hn)
 
 
+/-- The actual Poisson contribution attached to a positive divisor pair
+(a,b) in one band of scale T. -/
+noncomputable def highBandPairKernelContribution
+    (N : ℝ) (T : ℝ) (p : ℕ × ℕ) : ℝ :=
+  ((p.1 : ℝ) / T) *
+    highBandKernel
+      ((T / (p.1 : ℝ)) *
+        (N - (p.1 : ℝ) * (p.2 : ℝ)))
+
+/-- The finite band-specific interior is a filter of the common once-per-
+product factorization pair set. Its outer product window is independent of T;
+only the local spatial cutoff changes from band to band. -/
+noncomputable def highBandBandInteriorPairSet
+    (N Y : ℕ) (U H T : ℝ) : Finset (ℕ × ℕ) :=
+  (highBandFactorizationPairSet N Y U H).filter
+    (fun p : ℕ × ℕ =>
+      |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+        (p.1 : ℝ) * U / T)
+
+/-- Weighted product-fiber decomposition for one high band. The weight
+contains both the Poisson prefactor a/T and the arithmetic kernel value;
+the band cutoff is retained inside each divisor fiber. -/
+theorem highBand_band_interior_weighted_sum_eq_product_fibers
+    (N Y : ℕ) (U H T : ℝ) :
+    (∑ p ∈ highBandFactorizationPairSet N Y U H,
+      if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+          (p.1 : ℝ) * U / T then
+        highBandPairKernelContribution (N : ℝ) T p else 0) =
+      ∑ m ∈ highBandFactorizationCalls N Y U H,
+        ∑ p ∈ (Finset.Icc 1 Y ×ˢ
+            Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
+              (fun p : ℕ × ℕ => p.1 * p.2 = m),
+          if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+              (p.1 : ℝ) * U / T then
+            highBandPairKernelContribution (N : ℝ) T p else 0 := by
+  unfold highBandFactorizationPairSet highBandFactorizationCalls
+  exact windowPairSet_sum_eq_sum_product_fibers
+    (N : ℝ) ((Y : ℝ) * U / H) Y
+    (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)
+    (fun p : ℕ × ℕ =>
+      if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+          (p.1 : ℝ) * U / T then
+        highBandPairKernelContribution (N : ℝ) T p else 0)
+
+/-- Every positive central divisor pair lies in every positive-width high
+band interior. Thus the central product N remains in its ordinary product
+fiber; it is not a separate factorization input. -/
+theorem highBand_central_divisor_pair_mem_band_interior
+    (N Y a b : ℕ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y) (hb : 1 ≤ b)
+    (hab : a * b = N)
+    (hU : 0 < U) (hH : 0 < H) (hT : 0 < T) :
+    (a, b) ∈ highBandBandInteriorPairSet N Y U H T := by
+  have hL : 0 < (Y : ℝ) * U / H := by
+    have hYpos : (0 : ℝ) < (Y : ℝ) := by exact_mod_cast (show 0 < Y by omega)
+    exact div_pos (mul_pos hYpos hU) hH
+  have hcommon :=
+    highBand_central_divisor_pair_mem_factorizationPairSet
+      N Y a b U H ha haY hb hab hL
+  have hprod : (N : ℝ) = (a : ℝ) * (b : ℝ) := by
+    exact_mod_cast hab
+  have ha0 : 0 < (a : ℝ) := by
+    exact_mod_cast (show 0 < a by omega)
+  have hrad : 0 < (a : ℝ) * U / T :=
+    div_pos (mul_pos ha0 hU) hT
+  unfold highBandBandInteriorPairSet
+  rw [Finset.mem_filter]
+  exact ⟨hcommon, by rw [hprod]; simpa using hrad⟩
+
+/-- On the central fiber ab=N, the high-band contribution is exactly
+(a/T)κ(0), with no extra primal diagonal term. -/
+theorem highBand_central_pair_kernel_contribution
+    (N a b : ℕ) (T : ℝ) (hab : a * b = N) :
+    highBandPairKernelContribution (N : ℝ) T (a, b) =
+      ((a : ℝ) / T) * highBandKernel 0 := by
+  have hprod : (N : ℝ) = (a : ℝ) * (b : ℝ) := by
+    exact_mod_cast hab
+  simp [highBandPairKernelContribution, hprod]
+
 /-- The middle-transition part of the harmonic weight at scale H. -/
 noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
   highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
