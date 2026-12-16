@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16).** The user has confirmed a green full-repository build through source commit `99c681d`, including the ceil/floor cubic half-block coefficient lemmas (`de4decf`), the single-call subexponential bit-time bridge (`f08dc2d`), its arithmetic-ledger instantiation (`aed0c88`), and the real-power coercion fixes (`99c681d`).
+**Status (2026-12-16).** The user confirmed a green full-repository build through source commit `99c681d`, including the ceil/floor cubic half-block coefficient lemmas (`de4decf`), the single-call subexponential bit-time bridge (`f08dc2d`), its arithmetic-ledger instantiation (`aed0c88`), and the real-power coercion fixes (`99c681d`). After that checkpoint, `HighBandMachineContract.lean` was added to package the single-call machine itself as a finite-alphabet TM2 object; this new module is awaiting a local build.
 
 ## External machine statement
 
@@ -55,6 +55,25 @@ The proof chooses k with 1/k≤ε, casts the natural time bound to ℝ, uses Nat
 The definition highBandEncodedMinFacTime packages the left side as the per-call cost function. The theorem highBand_encoded_minFac_time_rpow_envelope exposes its exact pointwise envelope.
 
 Finally, highBand_factorization_work_eventually_balanced_log_count_of_subexponential_minFac_bit_time plugs that envelope directly into the existing high-band arithmetic ledger. Its result includes the repeated-extraction count, per-call quotient update, divisor-generation schoolbook bit-cost, and band-filter charges already present in the ledger. The source commits are f08dc2d (single-call bridge) and aed0c88 (direct ledger instantiation).
+
+## Explicit local single-call machine interface (2026-12-16)
+
+HighBandMachineContract.lean now defines HighBandMinFacMachine as a structure
+containing a Turing.TM2ComputableInTime encodeNat encodeNat Nat.minFac object
+plus the external project's all-stack finite-alphabet condition
+∀ k, Finite (M.tm.Γ k). The correctness field is inherited from
+TM2ComputableInTime.outputsFun: for each natural input, the machine reaches
+the exact halted output configuration for the encoded value of Nat.minFac.
+
+The module proves that the machine's time on encodeNat m is its time at
+Nat.size m, then derives the pointwise C_epsilon * m^epsilon envelope and
+re-instantiates the existing high-band arithmetic work theorem directly
+from this concrete machine object.
+
+This is only a local contract matching the external theorem's machine type. It
+does not import or re-prove the external subexponential theorem, and it does not
+compose repeated calls. The new module is imported by FrequencyLocalized.lean;
+it still needs a user-confirmed build.
 
 ## TM2 composition audit (2026-12-16)
 
