@@ -714,6 +714,166 @@ theorem highBand_band_interior_pairSet_eq_ray_image
       exact hpair
 
 
+
+/-- The left ray's arithmetic pair contribution is exactly its
+floor-centered Poisson summand, including the factor a/T. -/
+theorem highBand_left_ray_pair_contribution_eq
+    (N a Y n : ℕ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hn : n < ⌈U / T - highBandColumnFraction N a⌉₊) :
+    highBandPairKernelContribution (N : ℝ) T
+      (highBandBandRayIndexToPair N ⟨a, Sum.inl n⟩) =
+      ((a : ℝ) / T) *
+        highBandKernel (T * (highBandColumnFraction N a + (n : ℝ))) := by
+  have hs : Sum.inl n ∈ highBandColumnBandRayIndexSet N a U T := by
+    unfold highBandColumnBandRayIndexSet
+    exact Finset.mem_union.mpr
+      (Or.inl (Finset.mem_image.mpr
+        ⟨n, Finset.mem_range.mpr hn, rfl⟩))
+  have hzpos := highBand_column_band_ray_translate_pos
+    N a Y U H T ha haY hU hH hHT hwindow hs
+  have hzcast :
+      ((Int.toNat (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)) : ℕ) : ℝ) =
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ) := by
+    exact_mod_cast Int.toNat_of_nonneg (le_of_lt hzpos)
+  change ((a : ℝ) / T) *
+      highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((Int.toNat (highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)) : ℕ) : ℝ))) = _
+  rw [hzcast]
+  rw [← highBand_column_floor_left_kernel_eq N a n T ha]
+
+/-- The right ray's arithmetic pair contribution is exactly its
+floor-centered Poisson summand, including the factor a/T. -/
+theorem highBand_right_ray_pair_contribution_eq
+    (N a Y n : ℕ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hn : n < ⌈U / T - (1 - highBandColumnFraction N a)⌉₊) :
+    highBandPairKernelContribution (N : ℝ) T
+      (highBandBandRayIndexToPair N ⟨a, Sum.inr n⟩) =
+      ((a : ℝ) / T) *
+        highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ))) := by
+  have hs : Sum.inr n ∈ highBandColumnBandRayIndexSet N a U T := by
+    unfold highBandColumnBandRayIndexSet
+    exact Finset.mem_union.mpr
+      (Or.inr (Finset.mem_image.mpr
+        ⟨n, Finset.mem_range.mpr hn, rfl⟩))
+  have hzpos := highBand_column_band_ray_translate_pos
+    N a Y U H T ha haY hU hH hHT hwindow hs
+  have hzcast :
+      ((Int.toNat (highBandCenteredIntEquiv
+        (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)) : ℕ) : ℝ) =
+        ((highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ) := by
+    exact_mod_cast Int.toNat_of_nonneg (le_of_lt hzpos)
+  change ((a : ℝ) / T) *
+      highBandKernel
+        ((T / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) *
+            ((Int.toNat (highBandCenteredIntEquiv
+              (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)) : ℕ) : ℝ))) = _
+  rw [hzcast]
+  rw [← highBand_column_floor_right_kernel_eq N a n T ha]
+
+/-- For one column, the finite union of left and right ray indices sums
+to the two corresponding finite prefix sums. -/
+theorem highBand_column_band_ray_pair_sum_eq_prefixes
+    (N a Y : ℕ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    (∑ s ∈ highBandColumnBandRayIndexSet N a U T,
+      highBandPairKernelContribution (N : ℝ) T
+        (highBandBandRayIndexToPair N ⟨a, s⟩)) =
+      (∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+        ((a : ℝ) / T) *
+          highBandKernel (T * (highBandColumnFraction N a + (n : ℝ)))) +
+      (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+        ((a : ℝ) / T) *
+          highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ)))) := by
+  classical
+  let nL := ⌈U / T - highBandColumnFraction N a⌉₊
+  let nR := ⌈U / T - (1 - highBandColumnFraction N a)⌉₊
+  let f : (ℕ ⊕ ℕ) → ℝ := fun s =>
+    highBandPairKernelContribution (N : ℝ) T
+      (highBandBandRayIndexToPair N ⟨a, s⟩)
+  have hdisj :
+      Disjoint (Finset.image Sum.inl (Finset.range nL))
+        (Finset.image Sum.inr (Finset.range nR)) := by
+    apply Finset.disjoint_left.mpr
+    intro s hsL hsR
+    rcases Finset.mem_image.mp hsL with ⟨l, _, rfl⟩
+    rcases Finset.mem_image.mp hsR with ⟨r, _, h⟩
+    cases h
+  have hinjL : Set.InjOn Sum.inl (Finset.range nL) := by
+    intro x hx y hy hxy
+    exact Sum.inl.inj hxy
+  have hinjR : Set.InjOn Sum.inr (Finset.range nR) := by
+    intro x hx y hy hxy
+    exact Sum.inr.inj hxy
+  change
+      (∑ s ∈
+        (Finset.image Sum.inl (Finset.range nL) ∪
+          Finset.image Sum.inr (Finset.range nR)), f s) = _
+  rw [Finset.sum_union hdisj]
+  rw [Finset.sum_image hinjL, Finset.sum_image hinjR]
+  dsimp [f, nL, nR]
+  apply add_congr
+  · apply Finset.sum_congr rfl
+    intro n hn
+    exact highBand_left_ray_pair_contribution_eq
+      N a Y n U H T ha haY hU hH hHT hwindow
+      (Finset.mem_range.mp hn)
+  · apply Finset.sum_congr rfl
+    intro n hn
+    exact highBand_right_ray_pair_contribution_eq
+      N a Y n U H T ha haY hU hH hHT hwindow
+      (Finset.mem_range.mp hn)
+
+/-- The actual finite Poisson prefixes, summed over columns, are exactly
+the weighted sum over the band-specific interior divisor pairs. Each pair
+occurs once, and its summand includes the Poisson prefactor a/T. -/
+theorem highBand_band_interior_weighted_sum_eq_ray_prefixes
+    (N Y : ℕ) (U H T : ℝ)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    (∑ p ∈ highBandBandInteriorPairSet N Y U H T,
+      highBandPairKernelContribution (N : ℝ) T p) =
+      ∑ a ∈ Finset.Icc 1 Y,
+        ((∑ n ∈ Finset.range
+            ⌈U / T - highBandColumnFraction N a⌉₊,
+            ((a : ℝ) / T) *
+              highBandKernel (T * (highBandColumnFraction N a + (n : ℝ)))) +
+         (∑ n ∈ Finset.range
+            ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+            ((a : ℝ) / T) *
+              highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ))))) := by
+  classical
+  rw [highBand_band_interior_pairSet_eq_ray_image
+    N Y U H T hU hH hHT hwindow]
+  rw [Finset.sum_image
+    (highBand_band_ray_index_to_pair_injOn N Y U H T
+      hU hH hHT hwindow)]
+  rw [Finset.sum_sigma]
+  apply Finset.sum_congr rfl
+  intro a ha
+  exact highBand_column_band_ray_pair_sum_eq_prefixes
+    N a Y U H T
+    (Finset.mem_Icc.mp ha).1
+    (Finset.mem_Icc.mp ha).2
+    hU hH hHT hwindow
+
+
 /-- The middle-transition part of the harmonic weight at scale H. -/
 noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
   highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
