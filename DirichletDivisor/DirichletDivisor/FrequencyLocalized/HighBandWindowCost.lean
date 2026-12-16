@@ -61,7 +61,7 @@ This is a direct consequence of log x = o(x^(1/4)). -/
 theorem highBand_log_sq_lt_rpow_half_eventually :
     ∀ᶠ x : ℝ in atTop, (Real.log x) ^ 2 < x ^ (1 / 2 : ℝ) := by
   have hlog :=
-    Real.isLittleO_log_rpow_atTop (by norm_num : 0 < (1 / 4 : ℝ))
+    Asymptotics.isLittleO_log_rpow_atTop (by norm_num : 0 < (1 / 4 : ℝ))
   have htarget : ∀ᶠ x : ℝ in atTop, 0 < ‖x ^ (1 / 4 : ℝ)‖ := by
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
     exact norm_pos_iff.mpr (Real.rpow_pos_of_pos hx _)
