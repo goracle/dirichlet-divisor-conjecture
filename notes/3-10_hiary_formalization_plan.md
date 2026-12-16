@@ -156,10 +156,44 @@ Potentially add another substantial port/integration cost for the existing rough
 8. #print axioms on the final theorem reports only propext, Classical.choice, and Quot.sound.
 
 
-## 7. Tau Ceti reuse audit (pinned to this project's toolchain)
+## 7. Tau Ceti-main reuse plan
 
-A source-level audit of Tau Ceti's `v4.37.0-rc1` tag found reusable foundations for Gaussian Fourier/Poisson transforms, polynomially weighted Gaussian lattice sums, quadratic non-stationary phase, imaginary-axis exponential Taylor remainders, arbitrary-order Euler–Maclaurin, and DFT identities over `ZMod`. These are candidates for direct imports and specialization; they do not replace Hiary's finite-sum transformations, contour/saddle analysis, or bit-time recurrence. The tag shares this project's Lean toolchain and exact Mathlib manifest commit.
+**Assumed dependency plan (audited 2026-12-16):** upgrade this project from
+Lean `v4.37.0-rc1` to `leanprover/lean4:v4.37.0`, pin
+`TauCetiProject/TauCeti` at commit
+`5eceea9073037a033fd61c84f586d182422eb7f2`, and align Mathlib to
+`b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. The current project has not
+yet been upgraded; this is the assumed route for implementing Hiary.
 
-Important version boundary: the newer interval-arithmetic package, radix-two FFT factorization/bit-reversal files, and newer stationary-phase directory are on Tau Ceti `main`, which targets Lean `v4.37.0`, not this project's `v4.37.0-rc1`. They must not be treated as available dependencies without an explicit toolchain upgrade. In particular, the pinned tag does not remove the need to implement certified rational/fixed-point arithmetic, outward rounding, or a verified radix-two FFT.
+In addition to the compatible-tag Gaussian/Poisson, nonstationary-phase,
+imaginary-Taylor and Euler–Maclaurin foundations, the selected main
+snapshot contains:
 
-The earlier 41k–80k line figure remains a greenfield planning estimate. Reuse should reduce new proof work, but a revised line estimate is deferred until the imported theorem APIs have been compiled against the exact Hiary normalizations and hypotheses. See [`3-10_tauceti_reuse_audit.md`](3-10_tauceti_reuse_audit.md) for the exact module paths, role-by-role match, and dependency caveats.
+- `TauCeti.Analysis.Fourier.StationaryPhase.*`: holomorphic stationary
+  phase, a quadratic Gaussian integral model, and nonstationary decay away
+  from critical points. These should be matched against Hiary's saddle and
+  remainder integrals rather than reproved wholesale.
+- `TauCeti.Numerics.Interval.Expression`,
+  `TauCeti.Numerics.Interval.OutwardRounding`, and
+  `TauCeti.Numerics.Interval.RoundedEnclosure`: semantic interval
+  evaluation, floating-point outward-rounding theory, and an inclusion
+  theorem for rounded enclosures.
+- `TauCeti.Analysis.Fourier.ZMod.RadixTwo` and its bit-reversal
+  dependencies: proved Cooley–Tukey/Sande–Tukey radix-two Fourier-matrix
+  factorizations with butterfly and twiddle matrices.
+
+These are significant reusable foundations and should reduce the
+greenfield formalization burden. They do **not** finish the Hiary evaluator:
+the project still needs Hiary's exact discrete finite-sum transformations,
+uniform estimates in its particular parameter ranges, cubic universal
+table/interpolation bounds, concrete transcendental and twiddle enclosures,
+accumulated numerical error, deterministic digit-level bit costs, and
+TM2 compilation. The interval enclosure/rounding theorems are soundness
+mathematics; they are not automatically a concrete program with a proved
+runtime.
+
+The old 41k–80k line estimate above is therefore a greenfield upper-scope
+planning estimate, not a forecast after reuse. Do not replace it with a
+new line estimate until the selected Tau Ceti APIs compile in this project
+and the Hiary normalizations/hypotheses have been matched. See
+`notes/3-10_tauceti_reuse_audit.md` for the module-by-module audit.
