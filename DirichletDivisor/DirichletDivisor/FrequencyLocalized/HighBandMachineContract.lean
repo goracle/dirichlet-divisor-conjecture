@@ -31,6 +31,53 @@ structure HighBandMinFacMachine where
       Computability.encodeNat Computability.encodeNat Nat.minFac
   finiteAlphabets : ∀ k, Finite (machine.tm.Γ k)
 
+/-- The exact output stack alphabet word required by the machine's
+`outputsFun` contract. -/
+def highBandMinFacOutput (M : HighBandMinFacMachine) (m : ℕ) :
+    List (M.machine.tm.Γ M.machine.tm.k₁) :=
+  List.map M.machine.outputAlphabet.invFun
+    (Computability.encodeNat (Nat.minFac m))
+
+/-- The single-call TM2 execution, including its exact output contract. -/
+theorem highBand_minFac_machine_outputs (M : HighBandMinFacMachine) (m : ℕ) :
+    Turing.TM2OutputsInTime M.machine.tm
+      (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat m))
+      (some (highBandMinFacOutput M m))
+      (M.machine.time (Computability.encodeNat m).length) :=
+  M.machine.outputsFun m
+
+/-- The terminal configuration specified by the machine contract. It has
+halted control and the initial finite internal state. -/
+def highBandMinFacHaltConfig (M : HighBandMinFacMachine) (m : ℕ) :
+    M.machine.tm.Cfg :=
+  Turing.haltList M.machine.tm (highBandMinFacOutput M m)
+
+@[simp] theorem highBand_minFac_halt_label (M : HighBandMinFacMachine) (m : ℕ) :
+    (highBandMinFacHaltConfig M m).l = none :=
+  rfl
+
+@[simp] theorem highBand_minFac_halt_internal_state
+    (M : HighBandMinFacMachine) (m : ℕ) :
+    (highBandMinFacHaltConfig M m).var = M.machine.tm.initialState :=
+  rfl
+
+/-- At halt, the one designated output stack contains exactly the encoded
+minimum factor. -/
+theorem highBand_minFac_halt_output_stack
+    (M : HighBandMinFacMachine) (m : ℕ) :
+    (highBandMinFacHaltConfig M m).stk M.machine.tm.k₁ =
+      highBandMinFacOutput M m := by
+  simp [highBandMinFacHaltConfig, Turing.haltList]
+
+/-- At halt, every non-output stack is empty. This is the key reset invariant
+for a future repeated-call wrapper: only the result stack needs to be saved
+before the next invocation is initialized. -/
+theorem highBand_minFac_halt_other_stack_empty
+    (M : HighBandMinFacMachine) (m : ℕ) (k : M.machine.tm.K)
+    (hk : k ≠ M.machine.tm.k₁) :
+    (highBandMinFacHaltConfig M m).stk k = [] := by
+  simp [highBandMinFacHaltConfig, Turing.haltList, hk]
+
 /-- The encoded input length used by the external machine is exactly the
 natural binary size used by the high-band arithmetic ledger. -/
 theorem highBand_minFac_machine_encode_length
