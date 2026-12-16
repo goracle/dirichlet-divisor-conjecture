@@ -196,6 +196,10 @@ theorem timeBudget_le_call_envelope
             (C_time + 1) * (n : ℝ) ^ ε := by
         push_cast
         nlinarith
+      have hrun' :
+          (M.machine.time (Computability.encodeNat n).length : ℝ) + 1 ≤
+            (C_time + 1) * (n : ℝ) ^ ε := by
+        exact_mod_cast hrun
       have hpow :
           (↑(n / Nat.minFac n) : ℝ) ^ ε ≤ (n : ℝ) ^ ε :=
         Real.rpow_le_rpow (by positivity)
@@ -216,11 +220,11 @@ theorem timeBudget_le_call_envelope
         HighBandMinFacLiftRestartTrace.calls]
       push_cast
       calc
-        ((M.machine.time (Computability.encodeNat n).length + 1 : ℕ) : ℝ) +
+        ((M.machine.time (Computability.encodeNat n).length : ℝ) + 1) +
             (tail.timeBudget : ℝ) ≤
               (C_time + 1) * (n : ℝ) ^ ε +
                 (C_time + 1) * (n : ℝ) ^ ε * (tail.calls : ℝ) :=
-          add_le_add hrun htail'
+          add_le_add hrun' htail'
         _ = (C_time + 1) * (n : ℝ) ^ ε *
               ((tail.calls : ℝ) + 1) := by ring
 
@@ -266,8 +270,8 @@ theorem timeBudget_rpow
     _ ≤ C_F * (n : ℝ) ^ (η / 2) *
         (C_tau * (n : ℝ) ^ (η / 2)) :=
       mul_le_mul_of_nonneg_left hcalls (by positivity)
-    _ = (C_F * C_tau) * (n : ℝ) ^ (η / 2) *
-        (n : ℝ) ^ (η / 2) := by ring
+    _ = (C_F * C_tau) *
+        ((n : ℝ) ^ (η / 2) * (n : ℝ) ^ (η / 2)) := by ring
     _ = (C_F * C_tau) * (n : ℝ) ^ η := by rw [hhalf]
 
 /-- The actual elapsed time of all lifted invocations satisfies the same
