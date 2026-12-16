@@ -7,6 +7,7 @@ public import Mathlib.Data.Nat.Log
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Algebra.Field.GeomSum
 
 @[expose] public section
 
@@ -2234,6 +2235,93 @@ theorem highBand_factorization_call_tau_eq_prime_product
       ((m.primeFactors.prod (fun p => m.factorization p + 1) : ℕ) : ℝ) := by
   have hmpos := (highBand_factorization_call_mem_interval N Y U H hm hL).1
   exact_mod_cast (Nat.card_divisors (Nat.ne_of_gt hmpos))
+
+/-- The elementary exponent bound used on large prime factors. -/
+private theorem highBand_nat_succ_le_two_pow (e : ℕ) : e + 1 ≤ 2 ^ e := by
+  induction e with
+  | zero => norm_num
+  | succ e ih =>
+      calc
+        e + 1 + 1 ≤ 2 * (e + 1) := by omega
+        _ ≤ 2 * 2 ^ e := Nat.mul_le_mul_left 2 ih
+        _ = 2 ^ (e + 1) := by
+          rw [pow_succ]
+          ring
+
+/-- For a fixed prime, the divisor factor e+1 is bounded by
+(2^ε/(2^ε-1)) p^(εe). This follows by summing the geometric progression
+1 + p^ε + ... + (p^ε)^e. -/
+private theorem highBand_divisor_factor_geometric_bound
+    (p e : ℕ) (hp : p.Prime) (ε : ℝ) (hε : 0 < ε) :
+    (e : ℝ) + 1 ≤
+      ((2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)) *
+        (p : ℝ) ^ (ε * (e : ℝ)) := by
+  let r : ℝ := (p : ℝ) ^ ε
+  let r0 : ℝ := (2 : ℝ) ^ ε
+  have hp2 : (2 : ℝ) ≤ (p : ℝ) := by
+    exact_mod_cast hp.two_le
+  have hr0 : 1 < r0 := Real.one_lt_rpow (by norm_num) hε
+  have hr : r0 ≤ r :=
+    Real.rpow_le_rpow (by norm_num) hp2 hε.le
+  have hr1 : 1 < r := lt_of_lt_of_le hr0 hr
+  have hrden : 0 < r - 1 := by linarith
+  have hr0den : 0 < r0 - 1 := by linarith
+  have hratio : r / (r - 1) ≤ r0 / (r0 - 1) := by
+    apply (div_le_div_iff₀ hrden hr0den).2
+    nlinarith
+  have hsum :
+      (e : ℝ) + 1 ≤ ∑ i ∈ Finset.range (e + 1), r ^ i := by
+    calc
+      (e : ℝ) + 1 =
+          ∑ _i ∈ Finset.range (e + 1), (1 : ℝ) := by simp
+      _ ≤ ∑ i ∈ Finset.range (e + 1), r ^ i := by
+        apply Finset.sum_le_sum
+        intro i hi
+        exact one_le_pow₀ hr1.le
+  have hgeom :
+      (∑ i ∈ Finset.range (e + 1), r ^ i) =
+        (r ^ (e + 1) - 1) / (r - 1) :=
+    geom_sum_eq (ne_of_gt hr1) (e + 1)
+  have hpow :
+      r ^ e = (p : ℝ) ^ (ε * (e : ℝ)) := by
+    dsimp [r]
+    exact (Real.rpow_mul_natCast (by positivity : (0 : ℝ) ≤ (p : ℝ)) ε e).symm
+  calc
+    (e : ℝ) + 1 ≤ ∑ i ∈ Finset.range (e + 1), r ^ i := hsum
+    _ = (r ^ (e + 1) - 1) / (r - 1) := hgeom
+    _ ≤ r ^ (e + 1) / (r - 1) := by
+      apply div_le_div_of_nonneg_right _ hrden.le
+      nlinarith [pow_pos hr1 e.succ]
+    _ = (r / (r - 1)) * r ^ e := by
+      rw [pow_succ]
+      field_simp [ne_of_gt hrden]
+      ring
+    _ ≤ (r0 / (r0 - 1)) * r ^ e :=
+      mul_le_mul_of_nonneg_right hratio (pow_nonneg hr0.le e)
+    _ = ((2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)) *
+        (p : ℝ) ^ (ε * (e : ℝ)) := by
+      simpa [r0] using congrArg (fun z : ℝ => (r0 / (r0 - 1)) * z) hpow
+
+/-- Once p^ε ≥ 2, the elementary estimate e+1 ≤ 2^e gives
+e+1 ≤ p^(εe), with no multiplicative constant. -/
+private theorem highBand_divisor_factor_large_bound
+    (p e P : ℕ) (hp : p.Prime) (ε : ℝ) (hε : 0 < ε)
+    (hP : 2 ≤ (P : ℝ) ^ ε) (hPp : P ≤ p) :
+    (e : ℝ) + 1 ≤ (p : ℝ) ^ (ε * (e : ℝ)) := by
+  have hPpReal : (P : ℝ) ≤ (p : ℝ) := by exact_mod_cast hPp
+  have hpBase :
+      2 ≤ (p : ℝ) ^ ε :=
+    le_trans hP (Real.rpow_le_rpow (by positivity) hPpReal hε.le)
+  have hnat : (e : ℝ) + 1 ≤ (2 : ℝ) ^ e := by
+    exact_mod_cast highBand_nat_succ_le_two_pow e
+  have hpow :
+      (2 : ℝ) ^ e ≤ ((p : ℝ) ^ ε) ^ e :=
+    pow_le_pow_left hpBase e
+  calc
+    (e : ℝ) + 1 ≤ (2 : ℝ) ^ e := hnat
+    _ ≤ ((p : ℝ) ^ ε) ^ e := hpow
+    _ = (p : ℝ) ^ (ε * (e : ℝ)) :=
+      (Real.rpow_mul_natCast (by positivity : (0 : ℝ) ≤ (p : ℝ)) ε e).symm
 
 /-- A pointwise subpower cost bound in the input integer becomes a uniform
 bound on the common product window, since every requested m is below 2N. -/
