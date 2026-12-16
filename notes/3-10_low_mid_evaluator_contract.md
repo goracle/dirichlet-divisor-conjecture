@@ -69,7 +69,9 @@ paper's sum up to the items below.
   $$
   For $K\ge3$, both satisfy $2K_i^2\le K^2$. Source commit de4decf adds cubicHalfLengths_add, cubicHalfLengths_pos, cubicHalfLengths_sq_le, the generalized cubic_Q3_subblock_le_of_sq, and cubic_Q3_half_subblocks_le. The latter turns any parent estimate $hNK^3/B^4\le2K$ into the required $hNK_i^3/B^4\le K_i$ for both the ceil and floor halves. This handles the odd-$K$ endpoint that the older lemma with $K'\le K/2$ did not cover. **The user has since confirmed that de4decf is included in a green full-repository build.**
 
-  The still-missing part is the exact phase/moment recombination. For $k=j<K_1$, the phase coefficients in the unnormalized variable $j$ are
+  **Update (source added in `FrequencyLocalized/CubicHalfRecombine.lean`, awaiting build).** The exact recentering/recombination identity (`cubicMoment_half_split`), the coefficient-mass bound and `2ε` error transfer (`halfWeight_norm_sum_eq_one`, `halfRecombine_error_le`), Hiary's range on the halves (`halfCubic_abs_le`), the real-coefficient moment interface (`realBlockMoment`), the periodic-reduction, conjugation (`q₃ ≤ 0`) and endpoint adapters, and the bridges `cubicMomentSpec_of_real` / `cubicMomentSpec_of_paper` (paper-form evaluator at accuracy `ε` gives `CubicMomentSpec` at `2ε`) are in source. Nothing in this file is a runtime claim; R3 (precomputation) is untouched.
+
+  Earlier text, now superseded by the update above: The still-missing part is the exact phase/moment recombination. For $k=j<K_1$, the phase coefficients in the unnormalized variable $j$ are
   $$
   a_1=q_1/K,\quad b_1=q_2/K^2,\quad c=q_3/K^3,
   $$

@@ -41,6 +41,7 @@ import DirichletDivisor.FrequencyLocalized.CoeffMass
 import DirichletDivisor.FrequencyLocalized.OraclePrecision
 import DirichletDivisor.FrequencyLocalized.OracleContract
 import DirichletDivisor.FrequencyLocalized.QuadMomentBridge
+import DirichletDivisor.FrequencyLocalized.CubicHalfRecombine
 import DirichletDivisor.FrequencyLocalized.HighBandTailRate
 import DirichletDivisor.FrequencyLocalized.LowBandParameter
 import DirichletDivisor.FrequencyLocalized.HighBandWindowCost
