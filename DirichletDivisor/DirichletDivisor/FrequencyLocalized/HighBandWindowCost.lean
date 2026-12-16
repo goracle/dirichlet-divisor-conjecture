@@ -2376,13 +2376,9 @@ theorem highBand_factorization_work_le_balanced_log_count_of_tau_bound
         (⌊(N : ℝ) + (Y : ℝ) *
           (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ) ≤ D := by
     intro m hm
-    let X : ℕ := ⌊(N : ℝ) + (Y : ℝ) *
-      (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1
-    have hdiv : dYX Y X m ≤ (m.divisors).card :=
-      dYX_le_divisor_card Y X m
-    have hdivReal : (dYX Y X m : ℝ) ≤ ((m.divisors).card : ℝ) := by
-      exact_mod_cast hdiv
-    change (dYX Y X m : ℝ) ≤ D
+    have hdivReal := dYX_le_divisor_card_real Y
+      (⌊(N : ℝ) + (Y : ℝ) *
+        (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m
     exact hdivReal.trans (hTau m hm)
   have hJ := highBand_finite_band_count_add_one_le_log N hN
   have houter :
