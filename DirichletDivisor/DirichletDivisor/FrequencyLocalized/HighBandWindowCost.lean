@@ -2153,7 +2153,7 @@ theorem highBand_factorization_work_le_sum_divisor_counts
     highBand_factorization_pair_card_le_sum_divisor_counts_real N Y U H
   have hJ : 0 ≤ (J : ℝ) + 1 := by positivity
   unfold highBandFactorizationWork
-  exact add_le_add_left
+  exact add_le_add_right
     (mul_le_mul_of_nonneg_left hpair hJ) _
 
 
@@ -2238,8 +2238,8 @@ theorem highBand_finite_band_count_le_logb (N : ℕ) :
   calc
     (highBandFiniteBandCount N : ℝ) ≤ (Nat.log 2 N : ℝ) + 1 := by
       exact_mod_cast highBand_finite_band_count_le_nat_log N
-    _ ≤ Real.logb 2 (N : ℝ) + 1 :=
-      add_le_add_right (Real.natLog_le_logb N 2) 1
+    _ ≤ Real.logb 2 (N : ℝ) + 1 := by
+      linarith [Real.natLog_le_logb N 2]
 
 /-- For N≥2, J=clog₂ N obeys the explicit polylogarithmic envelope
 J+1 ≤ (3/log 2) log N. -/
@@ -2322,7 +2322,8 @@ theorem highBand_factorization_work_le_balanced
         N Y (9 * (Real.log (N : ℝ)) ^ 2) H,
       (dYX Y
         (⌊(N : ℝ) + (Y : ℝ) *
-          (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ) ≤ D) :
+          (9 * (Real.log (N : ℝ)) ^ 2) / H⌋₊ + 1) m : ℝ) ≤ D)
+    (hDnonneg : 0 ≤ D) :
     highBandFactorizationWork N Y J (9 * (Real.log (N : ℝ)) ^ 2)
         H factorCost ≤
       (N : ℝ) ^ (3 / 10 : ℝ) *
@@ -2386,7 +2387,7 @@ theorem highBand_factorization_work_le_balanced_log_count_of_tau_bound
   have hinner :
       F + ((highBandFiniteBandCount N : ℝ) + 1) * D ≤
         F + (3 / Real.log 2 * Real.log (N : ℝ)) * D := by
-    exact add_le_add_left (mul_le_mul_of_nonneg_right hJ hDnonneg) F
+    exact add_le_add_right (mul_le_mul_of_nonneg_right hJ hDnonneg) F
   calc
     highBandFactorizationWork N Y (highBandFiniteBandCount N)
         (9 * (Real.log (N : ℝ)) ^ 2) H factorCost
