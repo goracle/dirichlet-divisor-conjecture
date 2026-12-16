@@ -2407,8 +2407,7 @@ theorem highBand_factorization_work_le_balanced_log_count_of_tau_bound
     _ ≤ (N : ℝ) ^ (3 / 10 : ℝ) *
           (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
           (F + (3 / Real.log 2 * Real.log (N : ℝ)) * D) := by
-            apply mul_le_mul_of_nonneg_left hinner
-            positivity
+            exact mul_le_mul_of_nonneg_left hinner houter
 
 
 
