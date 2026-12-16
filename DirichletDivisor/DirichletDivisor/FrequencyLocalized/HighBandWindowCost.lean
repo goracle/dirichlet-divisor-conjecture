@@ -3625,5 +3625,127 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_and_
         highBandDivisorGenerationBitCostUpperBound m)
     hN hY hH hCpackage hPackage
 
+
+/-- Cost of one loop iteration when the minimum-factor machine is followed
+by the quotient update n := n / minFac(n). The latter is charged the
+schoolbook O((log n+1)^2) bit-operation bound. -/
+noncomputable def highBandMinFacAndQuotientCallCost
+    (minFacCost : ℕ → ℝ) (n : ℕ) : ℝ :=
+  minFacCost n + (Real.log (n : ℝ) + 1) ^ 2
+
+/-- A subpower minimum-factor call bound remains subpower after including
+the binary quotient update. -/
+theorem highBand_minFac_and_quotient_call_cost_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) (C_F : ℝ) (hCF : 0 ≤ C_F)
+    (minFacCost : ℕ → ℝ)
+    (hMinFac : ∀ n : ℕ, 0 < n →
+      minFacCost n ≤ C_F * (n : ℝ) ^ ε) :
+    ∃ C_call : ℝ, 0 ≤ C_call ∧
+      ∀ n : ℕ, 0 < n →
+        highBandMinFacAndQuotientCallCost minFacCost n ≤
+          C_call * (n : ℝ) ^ ε := by
+  obtain ⟨C_log, hClog, hLog⟩ :=
+    highBand_log_add_one_sq_rpow_envelope ε hε
+  refine ⟨C_F + C_log, add_nonneg hCF hClog, ?_⟩
+  intro n hn
+  have hn1 : 1 ≤ n := Nat.succ_le_iff.mpr hn
+  calc
+    highBandMinFacAndQuotientCallCost minFacCost n
+        ≤ C_F * (n : ℝ) ^ ε + C_log * (n : ℝ) ^ ε :=
+          add_le_add (hMinFac n hn) (hLog n hn1)
+    _ = (C_F + C_log) * (n : ℝ) ^ ε := by ring
+
+/-- Complete high-band product-window operation count with both missing
+arithmetic steps charged: each repeated minFac call includes its quotient
+update, and divisor expansion includes schoolbook multiplication bit cost.
+The only remaining algorithmic hypothesis is the per-call minFac time
+envelope itself. -/
+theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_quotient_and_divisor_bit_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∃ C_iter C_log C_bit C_tau : ℝ,
+        0 ≤ C_iter ∧ 0 ≤ C_log ∧ 0 ≤ C_bit ∧ 0 ≤ C_tau ∧
+          ∀ N Y : ℕ, ∀ H C_F : ℝ, ∀ minFacCost : ℕ → ℝ,
+            N₀ ≤ (N : ℝ) →
+            Y ^ 30 ≤ N ^ 11 →
+            (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+            0 ≤ C_F →
+            (∀ m : ℕ, 0 < m →
+              minFacCost m ≤ C_F * (m : ℝ) ^ (ε / 2)) →
+            highBandFactorizationWork N Y (highBandFiniteBandCount N)
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (fun m =>
+                  highBandRepeatedMinFacCostUpperBound m
+                      (C_F + C_log) (ε / 2) +
+                    highBandDivisorGenerationBitCostUpperBound m) ≤
+              (N : ℝ) ^ (3 / 10 : ℝ) *
+                (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+                  ((C_iter * (C_F + C_log) + C_bit) *
+                      (2 * (N : ℝ)) ^ ε +
+                    (3 / Real.log 2 * Real.log (N : ℝ)) *
+                      (C_tau * (2 * (N : ℝ)) ^ ε)) := by
+  have hhalf : 0 < ε / 2 := by positivity
+  obtain ⟨C_iter, hCiter, hRepeated⟩ :=
+    highBand_repeated_minFac_cost_upper_bound_rpow_envelope
+      (ε / 2) hhalf
+  obtain ⟨C_log, hClog, hLog⟩ :=
+    highBand_log_add_one_sq_rpow_envelope (ε / 2) hhalf
+  obtain ⟨C_bit, hCbit, hDivisorBits⟩ :=
+    highBand_divisor_generation_bit_cost_rpow_envelope ε hε
+  obtain ⟨N₀, hN₀, C_tau, hCtau, hWork⟩ :=
+    highBand_factorization_work_eventually_balanced_log_count_of_factor_rpow_envelope
+      ε hε
+  refine ⟨N₀, hN₀, C_iter, C_log, C_bit, C_tau,
+    hCiter, hClog, hCbit, hCtau, ?_⟩
+  intro N Y H C_F minFacCost hN hY hH hCF hMinFac
+  let C_call : ℝ := C_F + C_log
+  let C_package : ℝ := C_iter * C_call + C_bit
+  have hCcall : 0 ≤ C_call := by
+    dsimp [C_call]
+    positivity
+  have hCpackage : 0 ≤ C_package := by
+    dsimp [C_package]
+    positivity
+  have hCallCost :
+      ∀ m : ℕ, 0 < m →
+        highBandMinFacAndQuotientCallCost minFacCost m ≤
+          C_call * (m : ℝ) ^ (ε / 2) := by
+    intro m hm
+    exact (highBand_minFac_and_quotient_call_cost_rpow_envelope
+      (ε / 2) hhalf C_F hCF minFacCost hMinFac).choose_spec.2 m hm
+  have hRepeatedCost :
+      ∀ m : ℕ, 0 < m →
+        highBandRepeatedMinFacCostUpperBound m C_call (ε / 2) ≤
+          (C_iter * C_call) * (m : ℝ) ^ ε := by
+    intro m hm
+    exact hRepeated m (Nat.ne_of_gt hm) C_call hCcall
+  have hPackageCost :
+      ∀ m : ℕ, 0 < m →
+        highBandRepeatedMinFacCostUpperBound m C_call (ε / 2) +
+            highBandDivisorGenerationBitCostUpperBound m ≤
+          C_package * (m : ℝ) ^ ε := by
+    intro m hm
+    calc
+      highBandRepeatedMinFacCostUpperBound m C_call (ε / 2) +
+          highBandDivisorGenerationBitCostUpperBound m
+          ≤ (C_iter * C_call) * (m : ℝ) ^ ε +
+              C_bit * (m : ℝ) ^ ε :=
+            add_le_add (hRepeatedCost m hm)
+              (hDivisorBits m (Nat.ne_of_gt hm))
+      _ = C_package * (m : ℝ) ^ ε := by
+            dsimp [C_package, C_call]
+            ring
+  have hPackageCost' :
+      ∀ m : ℕ, 0 < m →
+        highBandRepeatedMinFacCostUpperBound m (C_F + C_log) (ε / 2) +
+            highBandDivisorGenerationBitCostUpperBound m ≤
+          C_package * (m : ℝ) ^ ε := by
+    simpa [C_call] using hPackageCost
+  exact hWork N Y H C_package
+    (fun m =>
+      highBandRepeatedMinFacCostUpperBound m (C_F + C_log) (ε / 2) +
+        highBandDivisorGenerationBitCostUpperBound m)
+    hN hY hH hCpackage hPackageCost'
+
 end ThreeTen
 end DirichletDivisor
