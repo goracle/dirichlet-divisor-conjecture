@@ -217,6 +217,34 @@ theorem highBand_shifted_exp_summable (c V T : ℝ)
     (fun n => by positivity) hpoint (highBand_sqrt_exp_summable c hc)
 
 
+/-- A shifted one-sided tail is controlled by the same model constant.
+The initial scaled distance may be any V ≥ U; this is the form needed after
+rounding the real center N/a to the first integer outside the spatial window. -/
+theorem highBand_model_tail_shift_le (c U V T : ℝ) (hc : 0 < c)
+    (hU : 0 ≤ U) (hUV : U ≤ V) (hT : 1 ≤ T) :
+    (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) ≤
+      Real.exp (-(c * Real.sqrt (U / 2))) * highBandSqrtExpConstant c := by
+  have hV : 0 ≤ V := le_trans hU hUV
+  have hmodel := highBand_model_tail_le c V T hc hV hT
+  have hroot : Real.sqrt (U / 2) ≤ Real.sqrt (V / 2) :=
+    Real.sqrt_le_sqrt (by linarith)
+  have hexp :
+      Real.exp (-(c * Real.sqrt (V / 2))) ≤
+        Real.exp (-(c * Real.sqrt (U / 2))) := by
+    apply Real.exp_le_exp.mpr
+    have hmul := mul_le_mul_of_nonpos_left hroot (by linarith : -c ≤ 0)
+    nlinarith
+  have hC : 0 ≤ highBandSqrtExpConstant c := by
+    unfold highBandSqrtExpConstant
+    exact tsum_nonneg (fun n => Real.exp_nonneg _)
+  calc
+    (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) ≤
+        Real.exp (-(c * Real.sqrt (V / 2))) * highBandSqrtExpConstant c :=
+      hmodel
+    _ ≤ Real.exp (-(c * Real.sqrt (U / 2))) * highBandSqrtExpConstant c :=
+      mul_le_mul_of_nonneg_right hexp hC
+
+
 /-- Exact one-sided lattice tail. The cutoff is the natural ceiling of
 U/T - alpha, so the retained progression begins at a scaled distance V ≥ U
 and has exact spacing T. -/
@@ -237,9 +265,9 @@ theorem highBand_lattice_ray_tail_le (c U T alpha : ℝ)
     constructor
     · intro hn
       have hreal : U / T - alpha ≤ (n : ℝ) := by
-        have hmul : U ≤ (alpha + (n : ℝ)) * T := by
+        have hdiv : U / T ≤ alpha + (n : ℝ) := by
+          rw [div_le_iff₀ hTpos]
           nlinarith [hn]
-        have hdiv := (div_le_iff₀ hTpos).2 hmul
         linarith
       exact Nat.ceil_le.mpr hreal
     · intro hn
@@ -247,7 +275,7 @@ theorem highBand_lattice_ray_tail_le (c U T alpha : ℝ)
       have hreal : U / T ≤ alpha + (n : ℝ) := by
         calc
           U / T ≤ alpha + (n₀ : ℝ) := by linarith
-          _ ≤ alpha + (n : ℝ) := add_le_add_left hnat _
+          _ ≤ alpha + (n : ℝ) := by nlinarith
       calc
         U = T * (U / T) := by field_simp [ne_of_gt hTpos]
         _ ≤ T * (alpha + (n : ℝ)) :=
@@ -340,7 +368,9 @@ theorem highBand_kernel_lattice_ray_tail_le (U T alpha : ℝ)
     constructor
     · intro hn
       have hreal : U / T - alpha ≤ (n : ℝ) := by
-        have hdiv := (div_le_iff₀ hTpos).2 (by nlinarith [hn])
+        have hdiv : U / T ≤ alpha + (n : ℝ) := by
+          rw [div_le_iff₀ hTpos]
+          nlinarith [hn]
         linarith
       exact Nat.ceil_le.mpr hreal
     · intro hn
@@ -348,7 +378,7 @@ theorem highBand_kernel_lattice_ray_tail_le (U T alpha : ℝ)
       have hreal : U / T ≤ alpha + (n : ℝ) := by
         calc
           U / T ≤ alpha + (n₀ : ℝ) := by linarith
-          _ ≤ alpha + (n : ℝ) := add_le_add_left hnat _
+          _ ≤ alpha + (n : ℝ) := by nlinarith
       calc
         U = T * (U / T) := by field_simp [ne_of_gt hTpos]
         _ ≤ T * (alpha + (n : ℝ)) :=
@@ -385,9 +415,10 @@ theorem highBand_kernel_lattice_ray_tail_le (U T alpha : ℝ)
       push_cast
       ring
     rw [harg]
+  have hV0 : 0 ≤ V := le_trans hU hV
   have hmodelSumm : Summable (fun n : ℕ =>
       Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) :=
-    highBand_shifted_exp_summable c V T hc hV hT
+    highBand_shifted_exp_summable c V T hc hV0 hT
   have hC : 0 ≤ C := by positivity
   have hmajorant : Summable (fun n : ℕ =>
       C * Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) :=
@@ -523,9 +554,13 @@ theorem highBand_dyadic_inverse_sum_le (H : ℝ) (hH : 0 < H) (J : ℕ) :
   have hgeom := highBand_half_pow_sum_le_two J
   have hterm (j : ℕ) :
       (H * 2 ^ j)⁻¹ = H⁻¹ * (1 / 2 : ℝ) ^ j := by
-    have hpow : (2 : ℝ) ^ j ≠ 0 :=
-      pow_ne_zero j (by norm_num : (2 : ℝ) ≠ 0)
-    field_simp [ne_of_gt hH, hpow] <;> ring
+    calc
+      (H * 2 ^ j)⁻¹ = (2 ^ j)⁻¹ * H⁻¹ := by rw [mul_inv_rev]
+      _ = (2⁻¹ : ℝ) ^ j * H⁻¹ := by rw [← inv_pow]
+      _ = H⁻¹ * (1 / 2 : ℝ) ^ j := by
+        rw [mul_comm]
+        congr 1
+        norm_num [one_div]
   calc
     (∑ j ∈ Finset.range J, (H * 2 ^ j)⁻¹) =
         ∑ j ∈ Finset.range J, H⁻¹ * (1 / 2 : ℝ) ^ j := by
@@ -537,35 +572,8 @@ theorem highBand_dyadic_inverse_sum_le (H : ℝ) (hH : 0 < H) (J : ℕ) :
     _ ≤ H⁻¹ * 2 := by
       exact mul_le_mul_of_nonneg_left hgeom (inv_nonneg.mpr hH.le)
     _ = 2 / H := by
-      rw [one_div]
-      ring
+      simp [div_eq_mul_inv, mul_comm]
 
-/-- A shifted one-sided tail is controlled by the same model constant.
-The initial scaled distance may be any V ≥ U; this is the form needed after
-rounding the real center N/a to the first integer outside the spatial window. -/
-theorem highBand_model_tail_shift_le (c U V T : ℝ) (hc : 0 < c)
-    (hU : 0 ≤ U) (hUV : U ≤ V) (hT : 1 ≤ T) :
-    (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) ≤
-      Real.exp (-(c * Real.sqrt (U / 2))) * highBandSqrtExpConstant c := by
-  have hV : 0 ≤ V := le_trans hU hUV
-  have hmodel := highBand_model_tail_le c V T hc hV hT
-  have hroot : Real.sqrt (U / 2) ≤ Real.sqrt (V / 2) :=
-    Real.sqrt_le_sqrt (by linarith)
-  have hexp :
-      Real.exp (-(c * Real.sqrt (V / 2))) ≤
-        Real.exp (-(c * Real.sqrt (U / 2))) := by
-    apply Real.exp_le_exp.mpr
-    have hmul := mul_le_mul_of_nonpos_left hroot (by linarith : -c ≤ 0)
-    nlinarith
-  have hC : 0 ≤ highBandSqrtExpConstant c := by
-    unfold highBandSqrtExpConstant
-    exact tsum_nonneg (fun n => Real.exp_nonneg _)
-  calc
-    (∑' n : ℕ, Real.exp (-(c * Real.sqrt (V + T * (n : ℝ))))) ≤
-        Real.exp (-(c * Real.sqrt (V / 2))) * highBandSqrtExpConstant c :=
-      hmodel
-    _ ≤ Real.exp (-(c * Real.sqrt (U / 2))) * highBandSqrtExpConstant c :=
-      mul_le_mul_of_nonneg_right hexp hC
 
 /-- Two tails, one on each side of a real center, are bounded by two copies
 of the shifted model. Each side may begin at a different offset V ≥ U. -/
