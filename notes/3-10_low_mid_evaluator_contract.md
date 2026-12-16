@@ -67,7 +67,7 @@ paper's sum up to the items below.
   K_1=\left\lceil K/2\right\rceil=(K+1)/2,\qquad
   K_2=\left\lfloor K/2\right\rfloor=K/2,\qquad K_1+K_2=K.
   $$
-  For $K\ge3$, both satisfy $2K_i^2\le K^2$. Source commit de4decf adds cubicHalfLengths_add, cubicHalfLengths_pos, cubicHalfLengths_sq_le, the generalized cubic_Q3_subblock_le_of_sq, and cubic_Q3_half_subblocks_le. The latter turns any parent estimate $hNK^3/B^4\le2K$ into the required $hNK_i^3/B^4\le K_i$ for both the ceil and floor halves. This handles the odd-$K$ endpoint that the older lemma with $K'\le K/2$ did not cover. **This new source commit has not yet been included in the user's green build.**
+  For $K\ge3$, both satisfy $2K_i^2\le K^2$. Source commit de4decf adds cubicHalfLengths_add, cubicHalfLengths_pos, cubicHalfLengths_sq_le, the generalized cubic_Q3_subblock_le_of_sq, and cubic_Q3_half_subblocks_le. The latter turns any parent estimate $hNK^3/B^4\le2K$ into the required $hNK_i^3/B^4\le K_i$ for both the ceil and floor halves. This handles the odd-$K$ endpoint that the older lemma with $K'\le K/2$ did not cover. **The user has since confirmed that de4decf is included in a green full-repository build.**
 
   The still-missing part is the exact phase/moment recombination. For $k=j<K_1$, the phase coefficients in the unnormalized variable $j$ are
   $$
