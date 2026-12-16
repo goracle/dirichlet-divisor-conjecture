@@ -2353,8 +2353,10 @@ theorem highBand_column_arithmetic_lattice_finite_prefix_decomp
     by_cases hc : U ≤ T * (alpha + (n : ℝ))
     · have hc' :=
         (highBand_column_floor_left_cutoff_iff N a n U T ha hTpos).mp hc
-      simp only [if_pos hc, if_pos hc',
-        highBand_column_floor_left_kernel_eq N a n T ha]
+      rw [if_pos hc, if_pos hc']
+      change highBandKernel
+        (T * (highBandColumnFraction N a + (n : ℝ))) = _
+      exact highBand_column_floor_left_kernel_eq N a n T ha
     · have hc' :
           ¬ (a : ℝ) * U / T ≤
             |(N : ℝ) - (a : ℝ) *
@@ -2384,8 +2386,10 @@ theorem highBand_column_arithmetic_lattice_finite_prefix_decomp
     by_cases hc : U ≤ T * (1 - alpha + (n : ℝ))
     · have hc' :=
         (highBand_column_floor_right_cutoff_iff N a n U T ha hTpos).mp hc
-      simp only [if_pos hc, if_pos hc',
-        highBand_column_floor_right_kernel_eq N a n T ha]
+      rw [if_pos hc, if_pos hc']
+      change highBandKernel
+        (T * (1 - highBandColumnFraction N a + (n : ℝ))) = _
+      exact highBand_column_floor_right_kernel_eq N a n T ha
     · have hc' :
           ¬ (a : ℝ) * U / T ≤
             |(N : ℝ) - (a : ℝ) *
