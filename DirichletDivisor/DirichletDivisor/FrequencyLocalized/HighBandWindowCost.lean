@@ -2266,7 +2266,7 @@ theorem highBand_finite_band_count_add_one_le_log
         ≤ Real.log (N : ℝ) / Real.log 2 + 2 := hcount
     _ ≤ Real.log (N : ℝ) / Real.log 2 +
         2 * Real.log (N : ℝ) / Real.log 2 := by
-          nlinarith [htwice]
+          exact add_le_add_right htwice (Real.log (N : ℝ) / Real.log 2)
     _ = (3 / Real.log 2) * Real.log (N : ℝ) := by ring
 
 /-- Uniform per-product factoring and divisor-fiber bounds imply the exact
@@ -2277,8 +2277,7 @@ theorem highBand_factorization_work_le
     (N Y J : ℕ) (U H F D : ℝ) (factorCost : ℕ → ℝ)
     (hF : ∀ m ∈ highBandFactorizationCalls N Y U H, factorCost m ≤ F)
     (hD : ∀ m ∈ highBandFactorizationCalls N Y U H,
-      (dYX Y (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) m : ℝ) ≤ D)
-    (hDnonneg : 0 ≤ D) :
+      (dYX Y (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1) m : ℝ) ≤ D) :
     highBandFactorizationWork N Y J U H factorCost ≤
       ((highBandFactorizationCalls N Y U H).card : ℝ) *
         (F + ((J : ℝ) + 1) * D) := by
