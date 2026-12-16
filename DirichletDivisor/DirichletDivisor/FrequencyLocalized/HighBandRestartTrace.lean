@@ -153,7 +153,7 @@ theorem exists_of_pos (M : HighBandMinFacMachine) :
           simp at hmul
           omega
         have hquot_lt : n / Nat.minFac n < n :=
-          Nat.div_lt_self hn hmin
+          Nat.div_lt_self (by omega) hmin
         obtain ⟨tail⟩ := ih (n / Nat.minFac n) hquot_lt hquot_pos
         exact ⟨HighBandMinFacRestartTrace.step n hn'
           (highBand_minFac_machine_outputs M n) tail⟩
