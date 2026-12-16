@@ -2239,7 +2239,9 @@ theorem highBand_finite_band_count_le_logb (N : ℕ) :
     (highBandFiniteBandCount N : ℝ) ≤ (Nat.log 2 N : ℝ) + 1 := by
       exact_mod_cast highBand_finite_band_count_le_nat_log N
     _ ≤ Real.logb 2 (N : ℝ) + 1 := by
-      linarith [Real.natLog_le_logb N 2]
+      have hlog : (Nat.log 2 N : ℝ) ≤ Real.logb (2 : ℝ) (N : ℝ) := by
+        exact_mod_cast (Real.natLog_le_logb N 2)
+      linarith
 
 /-- For N≥2, J=clog₂ N obeys the explicit polylogarithmic envelope
 J+1 ≤ (3/log 2) log N. -/
