@@ -291,6 +291,20 @@ private theorem list_size_sum_eq_log_sum_add_length
       rw [highBand_nat_size_eq_log_two_add_one p hp, ih htail]
       omega
 
+/-- The sum of the lengths of the binary factor encodings, plus one
+delimiter per factor, equals the sum of their binary sizes plus the list
+length. -/
+private theorem list_encoded_factor_storage_eq_size_sum_add_length
+    (l : List ℕ) :
+    (l.map (fun p => (Computability.encodeNat p).length + 1)).sum =
+      (l.map Nat.size).sum + l.length := by
+  induction l with
+  | nil => simp
+  | cons p ps ih =>
+      simp only [List.map_cons, List.sum_cons, List.length_cons]
+      rw [highBand_encodeNat_length_eq_size, ih]
+      omega
+
 /-- Encoding every factor in binary and inserting one delimiter after each
 factor takes only linear space in the input bit length.
 
@@ -306,6 +320,7 @@ theorem encodedFactorStorageCells_le_three_mul_size
   have hpos : ∀ p ∈ t.factors, 0 < p := by
     intro p hp
     have hprime : Nat.Prime p := factors_all_prime t p hp
+    have hp2 : 2 ≤ p := hprime.two_le
     omega
   have hpow :
       2 ^ (t.factors.map (Nat.log 2)).sum ≤ t.factors.prod :=
@@ -323,13 +338,8 @@ theorem encodedFactorStorageCells_le_three_mul_size
   have hencoded :
       t.encodedFactorStorageCells =
         (t.factors.map Nat.size).sum + t.factors.length := by
-    unfold encodedFactorStorageCells
-    induction t.factors with
-    | nil => simp
-    | cons p ps ih =>
-        simp only [List.map_cons, List.sum_cons, List.length_cons]
-        rw [highBand_encodeNat_length_eq_size, ih]
-        omega
+    simpa [encodedFactorStorageCells] using
+      list_encoded_factor_storage_eq_size_sum_add_length t.factors
   have hsize :
       (t.factors.map Nat.size).sum =
         (t.factors.map (Nat.log 2)).sum + t.factors.length :=
