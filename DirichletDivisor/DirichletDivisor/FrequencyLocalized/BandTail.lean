@@ -2078,7 +2078,11 @@ theorem highBand_column_arithmetic_lattice_tail_le
       2 * ((3 / 5) * 2 ^ 20) *
         Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
         highBandSqrtExpConstant (2 / Real.sqrt 6) := by
-    simpa only [highBandColumnFraction] using htail
+    exact highBand_kernel_two_sided_lattice_tail_le U T
+      (highBandColumnFraction N a) hU hT
+      (highBand_floor_fraction_bounds ((N : ℝ) / (a : ℝ))).1
+      (le_of_lt
+        (highBand_floor_fraction_bounds ((N : ℝ) / (a : ℝ))).2)
   rw [hleft, hright] at htail'
   exact htail'
 
