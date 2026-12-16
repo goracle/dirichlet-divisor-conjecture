@@ -168,13 +168,13 @@ theorem highBand_band_interior_weighted_sum_eq_product_fibers
       if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
           (p.1 : ℝ) * U / T then
         highBandPairKernelContribution (N : ℝ) T p else 0) =
-      ∑ m ∈ highBandFactorizationCalls N Y U H,
+      (∑ m ∈ highBandFactorizationCalls N Y U H,
         ∑ p ∈ (Finset.Icc 1 Y ×ˢ
             Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
               (fun p : ℕ × ℕ => p.1 * p.2 = m),
-          if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+          (if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
               (p.1 : ℝ) * U / T then
-            highBandPairKernelContribution (N : ℝ) T p else 0 := by
+            highBandPairKernelContribution (N : ℝ) T p else 0)) := by
   unfold highBandFactorizationPairSet highBandFactorizationCalls
   exact windowPairSet_sum_eq_sum_product_fibers
     (N : ℝ) ((Y : ℝ) * U / H) Y
@@ -941,15 +941,15 @@ theorem highBand_all_bands_ray_prefixes_eq_product_fibers
               highBandKernel
                 ((H * (2 : ℝ) ^ (j + 1)) *
                   (1 - highBandColumnFraction N a + (n : ℝ))))) =
-      ∑ j ∈ Finset.range J,
+      (∑ j ∈ Finset.range J,
         ∑ m ∈ highBandFactorizationCalls N Y U H,
           ∑ p ∈ (Finset.Icc 1 Y ×ˢ
               Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
                 (fun p : ℕ × ℕ => p.1 * p.2 = m),
-            if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+            (if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
                 (p.1 : ℝ) * U / (H * (2 : ℝ) ^ (j + 1)) then
               highBandPairKernelContribution (N : ℝ)
-                (H * (2 : ℝ) ^ (j + 1)) p else 0 := by
+                (H * (2 : ℝ) ^ (j + 1)) p else 0)) := by
   classical
   apply Finset.sum_congr rfl
   intro j hj
