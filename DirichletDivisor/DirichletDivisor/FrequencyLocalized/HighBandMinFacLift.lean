@@ -36,7 +36,7 @@ abbrev HighBandLiftStackIndex (M : HighBandMinFacMachine) (W : Type) :=
 
 /-- Alphabet of a lifted stack. Original minFac alphabets are wrapped in
 Option; wrapper stacks keep their prescribed alphabets. -/
-def highBandLiftAlphabet (M : HighBandMinFacMachine)
+abbrev highBandLiftAlphabet (M : HighBandMinFacMachine)
     (W : Type) (WΓ : W → Type) :
     HighBandLiftStackIndex M W → Type :=
   Sum.elim (fun k => Option (M.machine.tm.Γ k)) WΓ
@@ -270,10 +270,10 @@ theorem highBandLiftStmt_stepAux (M : HighBandMinFacMachine)
       exact ih (f s) S
   | branch f qt qf iht ihf =>
       simp only [highBandLiftStmt.eq_5, Turing.TM2.stepAux.eq_5]
-      cases hf : f s <;> simp [hf, iht, ihf]
+      cases hf : f s <;> simp [iht, ihf]
   | goto f =>
       simp [highBandLiftStmt.eq_6, Turing.TM2.stepAux.eq_6,
-        highBandLiftCfg, highBandLiftStacks]
+        highBandLiftCfg]
   | halt =>
       simp [highBandLiftStmt.eq_7, Turing.TM2.stepAux.eq_7,
         highBandLiftCfg, highBandLiftStacks]
