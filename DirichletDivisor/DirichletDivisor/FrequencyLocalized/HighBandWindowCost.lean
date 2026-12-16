@@ -895,7 +895,7 @@ theorem highBand_band_ray_prefixes_eq_product_fibers
        (∑ n ∈ Finset.range
           ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
           ((a : ℝ) / T) *
-            highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ))))) =
+            highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ)))))) =
       (∑ m ∈ highBandFactorizationCalls N Y U H,
         ∑ p ∈ (Finset.Icc 1 Y ×ˢ
             Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
@@ -940,7 +940,7 @@ theorem highBand_all_bands_ray_prefixes_eq_product_fibers
             ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
               highBandKernel
                 ((H * (2 : ℝ) ^ (j + 1)) *
-                  (1 - highBandColumnFraction N a + (n : ℝ))))) =
+                  (1 - highBandColumnFraction N a + (n : ℝ)))))) =
       (∑ j ∈ Finset.range J,
         ∑ m ∈ highBandFactorizationCalls N Y U H,
           ∑ p ∈ (Finset.Icc 1 Y ×ˢ
