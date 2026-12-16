@@ -114,6 +114,48 @@ The five outstanding branch refs were compared with current main:
 
 No merge commit was necessary: each branch's useful changes are already present or superseded. The branch refs were left intact; no stale branch history was merged over main.
 
+## Source-level composition lead (2026-12-16)
+
+A second route is visible in the external repository's lower-level compiler, and is
+worth pursuing before writing a direct TM2 wrapper from scratch.
+
+The external source language Cmd in FactoringAux/Copied/PlibCore.lean
+already has:
+- .call (M : Program) a, which runs a compiled Program on array a and charges
+  Program.run M (st.ar a) plus one source step;
+- sequential composition and a bounded .loop;
+- unbounded scalar registers and arrays, with a proved source semantics and cost.
+
+The external factoring driver drvC is itself a source Cmd; drvC_spec proves
+that it computes Nat.minFac and bounds its source cost. timeComp_wrapFn compiles
+a source command once to Program, with a quadratic overhead in input length and
+source cost, and Sim.factoringInTime_of_timeComp then compiles/simulates that
+Program through SProg into FinTM2. The helper PlibFn.compCmd demonstrates
+how already-compiled Programs are called from a source command, and proves
+the resulting source semantics and cost.
+
+This suggests a repeated-call construction at the Cmd layer: retain the original
+cofactor in one array, pass a copy to the fixed minFac Program, save its output
+factor, update the cofactor with a binary-division routine, append the factor, and
+loop until the cofactor is one; only then compile the complete wrapper once. The
+outer compiler and simulator each impose a fixed polynomial overhead, which is
+compatible in principle with a subexponential time envelope after choosing the
+input exponent sufficiently small.
+
+There are two concrete blockers before this becomes a local proof:
+1. The public external theorem returns the final TM2ComputableInTime object, not
+   the intermediate Program together with its TimeComp proof. The external
+   construction would need to be strengthened to expose that Program witness,
+   or the relevant source/compiler layer would need to be ported.
+2. The wrapper still needs a verified binary-division/output-append Cmd routine
+   and its cost proof. The existing arithmetic ledger supplies the intended
+   bit-cost target, but it is not itself such a source program.
+
+The direct TM2 terminal-state lemmas in HighBandMachineContract.lean are
+complementary: they make the one-call stack-reset boundary explicit, while the
+Cmd route would avoid repeatedly interpreting a hand-built finite-state
+subroutine. Neither route currently proves complete factorization.
+
 ## What this still does not prove
 
 The bridge bounds one invocation of the external minimum-factor machine on one cofactor. It does **not** construct a TM that repeatedly:
