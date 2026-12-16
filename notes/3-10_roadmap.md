@@ -61,7 +61,9 @@ with phase-factor error at most \(2/N^2\). Crucially, the cubic table key is fix
 and sums it over any block prefix. The call-count estimate `low_mode_calls_le` gives
 \(L\cdot\#\text{blocks}\le 3L(\log_2Y+1)N^{7/30}\), hence \(N^{7/30+o(1)}\) for polylogarithmic \(L\). This is below the target exponent.
 
-**Still open in the low regime:** an aggregate summed-over-calls error ledger analogous to `CubicAggregateLedger`, and explicit integration of that ledger into `CubicTotalCalls`.
+**Low regime status (2026-12-15).** The aggregate summed-over-calls ledger (`LowModeAggregateLedger`) and its integration into the call count (`LowModeTotalCalls`) are in source. `LowModeMomentBlock` adds the exact moment expansion `lowShellTaylorBlock = e(hN/B)·∑_{m≤D} c_m μ_m(K,s;q₁,q₂,0)` with `D+1 = 672L+24\log_2N+6734`, the oracle transfer (extra error `ε·∑‖c_m‖`), and the weighted aggregate `2·#blocks·ε·Cc ≤ 1/N` under the precision budget `ε·Cc·6(\log_2Y+1)R ≤ 1/N`.
+
+**Still open in the low regime:** (i) the low band is table-free and cubic-primitive-free, but it is *not* evaluator-free: each block still needs the quadratic prefix moments `μ_m`, `m≤D`, in polylog time (the `q₃=0` case of the middle-band cubic contract, or a classical quadratic Gauss-sum evaluator), supplied here only as the hypothesis `eval`; (ii) a proof that `∑‖c_m‖ ≤ Cc` with `\log Cc = O(L+\log N)` (an `ℓ¹`/majorant bound on the weighted exponential-Taylor polynomial, expected `≲ (B+K)e^{2π(L+10)}`), which fixes the evaluator precision at `O(L+\log N)` bits.
 ### B. Middle Modes ($(\log N)^C < h \le 2H$): Cubic Phase Split & Hiary Evaluator
 On each dyadic column shell $X \le a < 2X$ ($X_0 \le X \le Y$), partition columns into blocks $a = B + k$ of length $K_X = \lfloor X/R \rfloor$. Expand the reciprocal phase around $B$:
 $$
@@ -147,6 +149,7 @@ $$
 4. **Low-mode aggregate ledger complete in source; middle-mode evaluator interface remains open.**
    * \`LowModeAggregateLedger\` sums the \(q_3=0\) per-sample error across harmonics and admissible samples, and proves the aggregate \(\le 1/N\) theorem \`lowBlockSamples_weighted_error_le_inv\`.
    * \`LowModeTotalCalls\` isolates the low-band share of the total block-query term at its cheaper \(L\)-rate, via \`cubic_total_calls_low_separated_le\`. Claude's correction to the split-sum proof is commit \`9975cf7\`; integration build status for the latest concurrent source changes has not been reported here.
-   * **Middle mode:** specify and verify the certified cubic exponential-sum interface matching Hiary's theorem, including coefficient range, polynomial weights, precision, and any precomputation/query costs. The low-mode proof does not require or discharge this external input.
+   * `LowModeMomentBlock` / `CubicShellMomentBlock` / `MomentOracle` (pending local `lake build`): exact moment expansions of both Taylor blocks, the oracle-accuracy transfer, and the `≤ 1/N` aggregate under an explicit precision budget.
+   * **Middle mode:** remaining is to instantiate `eval` by the certified cubic exponential-sum theorem (coefficient range `|q₃| ≲ K`, polynomial weights, precision, query cost) and to bound `∑‖c_m‖`. The low-mode proof does not require or discharge the cubic input, only its `q₃=0` specialization.
 
 5. **End-to-end error and scale ledger.** Combine high-mode interior and tail, middle-mode, low-mode, small-column (\(a<X_0\)), and Sladkey low-forest contributions into one error bound \(\le 1/N\) and total deterministic runtime \(N^{3/10+o(1)}\).
