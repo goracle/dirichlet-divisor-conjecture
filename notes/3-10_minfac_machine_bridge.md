@@ -175,6 +175,9 @@ A plausible construction is a new finite TM2 program whose control states are th
 4. repeat until the cofactor is one, then emit the required output.
 
 This design still needs an explicit TM2 transition construction, invariants relating the combined configuration to the wrapper/minFac phases, and a time theorem charging reset, transfer, binary quotient update, and control overhead. The high-band operation ledger already models arithmetic output/quotient charges, but those are not yet translated into TM2 steps.
+**Concrete control-table construction to try next.** Use the disjoint-sum stack index `Sum K WrapperStack`, label type `Sum Λ WrapperLabel`, and internal-state type `Sum σ WrapperState`. Inject each original stack alphabet unchanged on the `Sum.inl` side and use `Bool` on the finite wrapper stacks. Define a recursive statement lift on `TM2.Stmt`: preserve `push`/`peek`/`pop`/`load`/`branch`, map original `goto` targets through `Sum.inl`, and replace every original `halt` leaf by a `goto` to the wrapper continuation label. The wrapper continuation can then save the returned factor while the original machine’s halt contract guarantees all other original stacks are empty and its internal state is the initial state. After the cofactor update, the wrapper seeds the original input stack, loads `Sum.inl initialState`, and jumps to `Sum.inl main`. This is a fixed finite transition table: it does not instantiate a new machine at runtime. The remaining proof obligations are (i) the lifted-statement execution correspondence, including the one-step halt-to-continuation overhead; (ii) finite wrapper statements for output append, quotient computation, and the terminal test; and (iii) a global invariant and additive time bound over all calls.
+
+The design makes the TM2 call boundary more concrete, but it is only a construction plan until the lifted statement and wrapper program are actually defined and proved.
 
 ## Claude branch audit (2026-12-16)
 
