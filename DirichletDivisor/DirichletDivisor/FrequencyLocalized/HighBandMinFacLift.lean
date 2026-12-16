@@ -513,8 +513,9 @@ theorem highBandLift_iterate_minFac (M : HighBandMinFacMachine)
 /-- The actual one-call minFac execution witness lifts into the combined
 transition table.  Its original input and output stacks are embedded on the
 left summand; at the end the output is available at the wrapper continuation.
-The time bound is unchanged. -/
-theorem highBandLift_minFac_call_in_time (M : HighBandMinFacMachine)
+The time bound is unchanged. This is a `def` because `EvalsToInTime` is
+Type-valued execution-trace data, not a proposition. -/
+def highBandLift_minFac_call_in_time (M : HighBandMinFacMachine)
     (W : Type) [DecidableEq W] (WΓ : W → Type) (WL : Type) (WS : Type)
     (resumeLabel : WL)
     (wrapper : WL →
