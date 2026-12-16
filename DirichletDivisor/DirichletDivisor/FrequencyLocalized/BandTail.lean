@@ -953,5 +953,50 @@ theorem highBand_kernel_floor_centered_rays_summable (T x : ℝ)
       (1 - highBandFloorFraction x) hT (by linarith)
 
 
+
+/-- The full integer-lattice kernel series is the sum of the two
+floor-centered rays. Absolute summability of the rays makes this an
+unconditional reindexing over all integers. -/
+theorem highBand_kernel_floor_lattice_hasSum (T x : ℝ)
+    (hT : 1 ≤ T) :
+    HasSum
+      (fun b : ℤ => highBandKernel (T * (x - (b : ℝ))))
+      ((∑' n : ℕ,
+          highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))) +
+       (∑' n : ℕ,
+          highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))) := by
+  obtain ⟨hα0, hα1⟩ := highBand_floor_fraction_bounds x
+  have hleft := highBand_kernel_nonneg_ray_summable T
+    (highBandFloorFraction x) hT hα0
+  have hright := highBand_kernel_nonneg_ray_summable T
+    (1 - highBandFloorFraction x) hT (by linarith)
+  let E := highBandCenteredIntEquiv (⌊x⌋)
+  let F : ℤ → ℝ := fun b => highBandKernel (T * (x - (b : ℝ)))
+  let gL : ℕ → ℝ := fun n =>
+    highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))
+  let gR : ℕ → ℝ := fun n =>
+    highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))
+  have hpair : HasSum (Sum.elim gL gR) ((∑' n, gL n) + (∑' n, gR n)) :=
+    hleft.hasSum.sum hright.hasSum
+  have hcomp : F ∘ E = Sum.elim gL gR := by
+    funext s
+    cases s with
+    | inl n =>
+        dsimp [F, E, gL, Function.comp_def]
+        exact highBand_kernel_floor_centered_left T x
+          (highBandFloorFraction x) (⌊x⌋) n
+          (highBand_floor_fraction_decomp x)
+    | inr n =>
+        dsimp [F, E, gR, Function.comp_def]
+        exact highBand_kernel_floor_centered_right T x
+          (highBandFloorFraction x) (⌊x⌋) n
+          (highBand_floor_fraction_decomp x)
+  have hfull : HasSum F ((∑' n, gL n) + (∑' n, gR n)) := by
+    apply E.hasSum_iff.mpr
+    rw [hcomp]
+    exact hpair
+  simpa [F, gL, gR] using hfull
+
+
 end ThreeTen
 end DirichletDivisor
