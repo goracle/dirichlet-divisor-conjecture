@@ -3053,8 +3053,12 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_factor_rpow
               (C_F * (2 * (N : ℝ)) ^ ε +
                 (3 / Real.log 2 * Real.log (N : ℝ)) *
                   (C_tau * (2 * (N : ℝ)) ^ ε)) := by
-  obtain ⟨C_tau, hCtau, hTau⟩ :=
+  obtain ⟨C_tau, hCtau, hTauNe⟩ :=
     highBand_divisor_card_rpow_envelope ε hε
+  have hTau : ∀ m : ℕ, 0 < m →
+      ((m.divisors).card : ℝ) ≤ C_tau * (m : ℝ) ^ ε := by
+    intro m hm
+    exact hTauNe m (Nat.ne_of_gt hm)
   obtain ⟨N₀, hN₀, hwindow⟩ :=
     highBand_common_window_radius_lt_self
   refine ⟨N₀, hN₀, C_tau, hCtau, ?_⟩
