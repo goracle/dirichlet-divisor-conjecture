@@ -818,7 +818,7 @@ theorem highBand_kernel_dyadic_column_sum_tail_le
     have hTpos : 0 < H * (2 : ℝ) ^ j :=
       lt_of_lt_of_le (by norm_num) (hT j)
     field_simp [ne_of_gt hTpos]
-    ring
+
   calc
     (∑ j ∈ Finset.range J, bandTail j) ≤
         ∑ j ∈ Finset.range J,
@@ -841,7 +841,6 @@ theorem highBand_kernel_dyadic_column_sum_tail_le
         (mul_nonneg (sq_nonneg (Y : ℝ)) hfactor)
     _ = (2 * ((Y : ℝ) ^ 2 / H)) * highBandKernelTailFactor U := by
       field_simp [ne_of_gt hHpos]
-      ring
 
 
 
@@ -964,7 +963,7 @@ theorem highBand_kernel_floor_lattice_hasSum (T x : ℝ)
       ((∑' n : ℕ,
           highBandKernel (T * (highBandFloorFraction x + (n : ℝ)))) +
        (∑' n : ℕ,
-          highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ)))) := by
+          highBandKernel (T * (1 - highBandFloorFraction x + (n : ℝ))))) := by
   obtain ⟨hα0, hα1⟩ := highBand_floor_fraction_bounds x
   have hleft := highBand_kernel_nonneg_ray_summable T
     (highBandFloorFraction x) hT hα0
