@@ -1,6 +1,8 @@
-import DirichletDivisor.BandColumn
-import DirichletDivisor.ThreeTen.CorrWindow
+module
+public import DirichletDivisor.BandColumn
+public import DirichletDivisor.ThreeTen.CorrWindow
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

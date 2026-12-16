@@ -1,6 +1,8 @@
-import DirichletDivisor.BandWindow
-import DirichletDivisor.ThreeTen.ReciprocalFrequencyBands
+module
+public import DirichletDivisor.BandWindow
+public import DirichletDivisor.ThreeTen.ReciprocalFrequencyBands
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

@@ -1,6 +1,9 @@
-import DirichletDivisor.BandPartition
-import DirichletDivisor.BandWeight
+module
 
+public import DirichletDivisor.BandPartition
+public import DirichletDivisor.BandWeight
+
+@[expose] public section
 set_option linter.style.whitespace false
 
 open MeasureTheory

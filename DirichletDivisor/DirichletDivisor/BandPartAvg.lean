@@ -1,6 +1,9 @@
-import DirichletDivisor.BandPartitionSmooth
-import DirichletDivisor.BandDilateWeight
+module
 
+public import DirichletDivisor.BandPartitionSmooth
+public import DirichletDivisor.BandDilateWeight
+
+@[expose] public section
 set_option linter.style.whitespace false
 
 open MeasureTheory

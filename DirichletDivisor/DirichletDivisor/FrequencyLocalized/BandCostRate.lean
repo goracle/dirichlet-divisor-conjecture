@@ -1,5 +1,7 @@
-import DirichletDivisor.BandWindowSum
+module
+public import DirichletDivisor.BandWindowSum
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

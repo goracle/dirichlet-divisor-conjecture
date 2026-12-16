@@ -1,6 +1,8 @@
-import DirichletDivisor.FrequencyLocalized.CubicDyadic
-import DirichletDivisor.FrequencyLocalized.BandCostRate
+module 
+public import DirichletDivisor.FrequencyLocalized.CubicDyadic
+public import DirichletDivisor.FrequencyLocalized.BandCostRate
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

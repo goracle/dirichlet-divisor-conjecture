@@ -1,5 +1,7 @@
-import DirichletDivisor.BandPartAvg
+module
+public import DirichletDivisor.BandPartAvg
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor

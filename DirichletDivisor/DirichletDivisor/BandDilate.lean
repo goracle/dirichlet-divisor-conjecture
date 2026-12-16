@@ -1,5 +1,8 @@
-import DirichletDivisor.FsDecayNeg
-import DirichletDivisor.BandKernel
+module
+public import DirichletDivisor.FsDecayNeg
+public import DirichletDivisor.BandKernel
+
+@[expose] public section
 
 set_option linter.style.whitespace false
 

@@ -1,7 +1,10 @@
-import DirichletDivisor.BandDilate
-import DirichletDivisor.BandWeight
-import DirichletDivisor.DualBandTail
+module
+public import DirichletDivisor.BandDilate
+public import DirichletDivisor.BandWeight
+public import DirichletDivisor.DualBandTail
 
+
+@[expose] public section
 set_option linter.style.whitespace false
 
 open MeasureTheory

@@ -1,5 +1,7 @@
-import DirichletDivisor.DualSumBound
+module
+public import DirichletDivisor.DualSumBound
 
+@[expose] public section
 set_option linter.style.whitespace false
 
 namespace DirichletDivisor
