@@ -200,7 +200,7 @@ theorem highBand_central_divisor_pair_mem_band_interior
     highBand_central_divisor_pair_mem_factorizationPairSet
       N Y a b U H ha haY hb hab hL
   have hprod : (N : ℝ) = (a : ℝ) * (b : ℝ) := by
-    exact_mod_cast hab
+    exact_mod_cast hab.symm
   have ha0 : 0 < (a : ℝ) := by
     exact_mod_cast (show 0 < a by omega)
   have hrad : 0 < (a : ℝ) * U / T :=
@@ -216,7 +216,7 @@ theorem highBand_central_pair_kernel_contribution
     highBandPairKernelContribution (N : ℝ) T (a, b) =
       ((a : ℝ) / T) * highBandKernel 0 := by
   have hprod : (N : ℝ) = (a : ℝ) * (b : ℝ) := by
-    exact_mod_cast hab
+    exact_mod_cast hab.symm
   simp [highBandPairKernelContribution, hprod]
 
 /-- A retained left-ray prefix point is in the band-specific
