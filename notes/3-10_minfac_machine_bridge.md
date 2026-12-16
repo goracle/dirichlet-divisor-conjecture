@@ -1,10 +1,10 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16):** research specification only; no local Lean bridge theorem has been added yet. The high-band arithmetic cost ledger is build-validated through commit 33111e3. The new ceil/floor cubic half-block arithmetic code at de4decf is separate and still awaits a local build.
+**Status (2026-12-16).** The user has confirmed a green full-repository build through source commit de4decf, which includes the ceil/floor cubic half-block coefficient lemmas. The next source layer was added in commits f08dc2d and aed0c88; these two commits have **not yet** been included in a user-confirmed green build.
 
 ## External machine statement
 
-The external repository is IsaacRudich/SubexponentialDeterministicFactoring. Its statement file is Challenge.lean and the theorem is:
+The external repository is IsaacRudich/SubexponentialDeterministicFactoring. Its statement file is Challenge.lean and its theorem is:
 
 \[
 \exists M,\ \forall k\ge1,\ \exists C_k,\ \forall n,\quad
@@ -15,74 +15,57 @@ More precisely, Factoring.subexponentialRate returns one fixed FactoringMachine 
 
 The external README explicitly says that full factorization by repeated application is not formalized in that project. Its theorem is a single minimum-factor call, not a full-factorization machine. The project is machine-checked but AI-generated and not human-audited, so the local use remains conditional on accepting that external theorem.
 
-## Bit length of an encoded natural
+## Local Lean interface and bridge
 
-Mathlib defines:
-
-- Computability.encodePosNum recursively by emitting one bit for each PosNum constructor;
-- Computability.encodeNum as [] for zero and encodePosNum for a positive Num;
-- Computability.encodeNat n := encodeNum n.
-
-Mathlib's PosNum.natSize and Num.natSize count those same binary constructors, and Num.natSize_to_nat identifies the latter with Nat.size. The local bridge should prove the transparent helper:
+The local interface in HighBandWindowCost.lean is:
 
 \[
-(\mathrm{Computability.encodeNat}(m)).\mathrm{length}
- = \mathrm{Nat.size}(m).
-\]
-
-For positive m, Mathlib's Nat.Size and Nat.Log facts give:
-
-\[
-\mathrm{Nat.size}(m)=\mathrm{Nat.log}\ 2\ m+1.
-\]
-
-A short proof route is:
-1. Nat.pow_log_le_self 2 hm gives \(2^{\mathrm{Nat.log}\ 2\ m}\le m\), hence Nat.lt_size gives \(\mathrm{Nat.log}\ 2\ m<\mathrm{Nat.size}(m)\).
-2. Nat.lt_pow_succ_log_self (by decide) m gives \(m<2^{\mathrm{Nat.log}\ 2\ m+1}\), hence Nat.size_le gives \(\mathrm{Nat.size}(m)\le\mathrm{Nat.log}\ 2\ m+1\).
-3. Finish by omega.
-
-## The per-call \(m^\epsilon\) conversion
-
-Let \(\epsilon>0\). Choose an integer \(k\ge1\) with \(1/k\le\epsilon\). For \(m\ge1\), put \(n=\mathrm{Nat.size}(m)=\lfloor\log_2m\rfloor+1\). The external theorem gives:
-
-\[
-M.\mathrm{time}(n)
- \le C_k\,2^{\lfloor n/k\rfloor}
- \le C_k\,2^{n/k}
- \le C_k\,2^{(\log_2m+1)/k}
- = C_k\,2^{1/k}m^{1/k}
- \le 2C_k\,m^\epsilon.
-\]
-
-Thus the machine's single-call cost on the binary encoding of m has a pointwise \(C_\epsilon m^\epsilon\) envelope. The natural constant can be chosen as \(C_\epsilon=2C_k\), after casting to reals. The Lean theorem should first be stated abstractly for time : ℕ → ℕ and the property
-
-\[
+\mathrm{HighBandSubexponentialBitTime}(t)
+:\Longleftrightarrow
 \forall k\ge1,\ \exists C_k,\ \forall n,\quad
-time(n)\le C_k2^{n/k},
+t(n)\le C_k\,2^{\lfloor n/k\rfloor}.
 \]
 
-then specialized to time := M.time using FactorsWithin.
+It is deliberately stated abstractly. The external theorem supplies this property with t := M.time; the local project does not copy the roughly 36k-line external proof or add it as a Lake dependency.
 
-## Proposed Lean units
+The following source lemmas identify Mathlib's encoding length and natural bit size:
 
-1. Prove encodeNat_length_eq_size.
-2. Prove nat_size_eq_log2_add_one for positive naturals.
-3. Define or state a SubexponentialBitTime predicate matching the external FactorsWithin inequality.
-4. Prove subexponentialBitTime_rpow_envelope: for every \(\epsilon>0\), there is \(C_\epsilon\ge0\) such that
-   \[
-   (time(\mathrm{Nat.size}(m)):\mathbb R)\le C_\epsilon(m:\mathbb R)^\epsilon
-   \]
-   for all \(m>0\).
-5. Define the local single-call cost used by HighBandWindowCost from the encoded input length and instantiate the existing repeated-extraction work theorem with the resulting per-call envelope. Keep the external machine theorem as an explicit hypothesis/interface unless its project is deliberately added as a Lake dependency.
+- highBand_encodeNat_length_eq_size:
+  \[
+  |\mathrm{Computability.encodeNat}(m)|=\mathrm{Nat.size}(m).
+  \]
+- highBand_nat_size_eq_log_two_add_one, for m>0:
+  \[
+  \mathrm{Nat.size}(m)=\mathrm{Nat.log}\ 2\ m+1.
+  \]
+- highBand_two_pow_size_le_two_mul:
+  \[
+  2^{\mathrm{Nat.size}(m)}\le2m.
+  \]
 
-The final arithmetic ledger already has separate epsilon parameters for repeated-call count and per-call time, and it already charges quotient updates and divisor-output bit costs. Choose each exponent smaller than the requested final exponent before combining them.
+The core theorem highBand_subexponential_bit_time_rpow_envelope proves that, for every ε>0, there is C_time≥0 such that
 
-## What this does not prove
+\[
+(t(\mathrm{Nat.size}(m)):\mathbb R)\le C_{\epsilon}\,m^\epsilon
+\qquad(m>0).
+\]
 
-This bridge only bounds one invocation of the external machine on one cofactor. A separate Lean result is still needed to construct a TM that repeatedly:
+The proof chooses k with 1/k≤ε, casts the natural time bound to ℝ, uses Nat.cast_div_le to compare the integer quotient n/k with n/k in ℝ, and uses 2^Nat.size(m)≤2m. The one-bit slack is absorbed in the leading constant 2C_k.
+
+The definition highBandEncodedMinFacTime packages the left side as the per-call cost function. The theorem highBand_encoded_minFac_time_rpow_envelope exposes its exact pointwise envelope.
+
+Finally, highBand_factorization_work_eventually_balanced_log_count_of_subexponential_minFac_bit_time plugs that envelope directly into the existing high-band arithmetic ledger. Its result includes the repeated-extraction count, per-call quotient update, divisor-generation schoolbook bit-cost, and band-filter charges already present in the ledger. The source commits are f08dc2d (single-call bridge) and aed0c88 (direct ledger instantiation).
+
+## What this still does not prove
+
+The bridge bounds one invocation of the external minimum-factor machine on one cofactor. It does **not** construct a TM that repeatedly:
 - runs the fixed Nat.minFac machine on the current cofactor;
 - records the factor and updates the cofactor by exact division;
-- terminates and emits the complete prime-factor list (and any needed divisor outputs);
-- performs the band filters.
+- terminates and emits the complete prime-factor list and divisor outputs;
+- applies the band filters.
 
-The arithmetic cost of these steps is now present in the local ledger. What remains is a TM2-level implementation and a time-composition theorem that charges the wrapper, re-encoding, stack reset/head motion, and loop control. Do not call the full factoring machine formalized until this composition is proved.
+The arithmetic costs of these wrapper operations are already modeled in the high-band ledger. What remains is a TM2-level construction and a time-composition theorem charging re-encoding, stack reset/head motion, loop control, and the repeated invocations. Do not describe full factorization as formalized until that construction is proved.
+
+## Next checkpoint
+
+Run git pull && lake build. If the source commits f08dc2d and aed0c88 build, the remaining high-band task is no longer the conversion from subexponential bit-time to m^ε: it is the actual repeated-call TM composition.
