@@ -2464,9 +2464,15 @@ theorem highBand_divisor_card_rpow_envelope (ε : ℝ) (hε : 0 < ε) :
         exact_mod_cast (le_max_right 2 Q)
   have hPbound : 2 ≤ (P : ℝ) ^ ε := hB (P : ℝ) hBP
   let C : ℝ := ((2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)) ^ P
+  have htwoPow : 1 < (2 : ℝ) ^ ε :=
+    Real.one_lt_rpow (by norm_num) hε
+  have hbasePos :
+      0 < (2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1) :=
+    div_pos (Real.rpow_pos_of_pos (by norm_num) ε)
+      (sub_pos.mpr htwoPow)
   have hCnonneg : 0 ≤ C := by
     dsimp [C]
-    positivity
+    exact (pow_pos hbasePos P).le
   refine ⟨C, hCnonneg, ?_⟩
   intro n hn
   simpa [C] using
