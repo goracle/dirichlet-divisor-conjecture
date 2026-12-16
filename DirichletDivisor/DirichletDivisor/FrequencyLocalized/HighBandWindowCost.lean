@@ -4,6 +4,9 @@ public import DirichletDivisor.FrequencyLocalized.BandTail
 public import DirichletDivisor.FrequencyLocalized.HighBandTailRate
 public import DirichletDivisor.FrequencyLocalized.CubicDyadic
 public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.Nat.Cast.Order.Field
+public import Mathlib.Data.Nat.Size
+public import Mathlib.Computability.Encoding
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -3786,6 +3789,178 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_quot
       highBandRepeatedMinFacAndQuotientCostUpperBound m minFacCost +
         highBandDivisorGenerationBitCostUpperBound m)
     hN hY hH hCpackage hPackageCost
+
+
+/-! ### From subexponential bit-time to a real-power input-cost envelope -/
+
+/-- Abstract form of the external minimum-factor machine guarantee: one fixed
+machine has, for every k, a C_k * 2^(n/k) time bound as a function of input
+bit length n. -/
+def HighBandSubexponentialBitTime (time : ℕ → ℕ) : Prop :=
+  ∀ k : ℕ, 1 ≤ k → ∃ C : ℕ, ∀ n : ℕ,
+    time n ≤ C * 2 ^ (n / k)
+
+/-- The bit length of Mathlib's binary natural-number encoding is exactly
+Nat.size. -/
+private theorem highBand_encodePosNum_length_eq_natSize :
+    ∀ p : PosNum,
+      (Computability.encodePosNum p).length = PosNum.natSize p
+  | PosNum.one => rfl
+  | PosNum.bit0 p => by
+      simp [Computability.encodePosNum, PosNum.natSize,
+        highBand_encodePosNum_length_eq_natSize p]
+  | PosNum.bit1 p => by
+      simp [Computability.encodePosNum, PosNum.natSize,
+        highBand_encodePosNum_length_eq_natSize p]
+
+private theorem highBand_encodeNum_length_eq_natSize :
+    ∀ n : Num,
+      (Computability.encodeNum n).length = Num.natSize n
+  | Num.zero => rfl
+  | Num.pos p => by
+      simp [Computability.encodeNum, Num.natSize,
+        highBand_encodePosNum_length_eq_natSize p]
+
+theorem highBand_encodeNat_length_eq_size (m : ℕ) :
+    (Computability.encodeNat m).length = Nat.size m := by
+  change (Computability.encodeNum (m : Num)).length = Nat.size m
+  rw [highBand_encodeNum_length_eq_natSize, Num.natSize_to_nat]
+  rw [Num.to_of_nat]
+
+/-- For positive m, the binary size is log₂(m)+1. -/
+theorem highBand_nat_size_eq_log_two_add_one
+    (m : ℕ) (hm : 0 < m) :
+    Nat.size m = Nat.log 2 m + 1 := by
+  have hlog_le : 2 ^ Nat.log 2 m ≤ m :=
+    Nat.pow_log_le_self 2 (Nat.ne_of_gt hm)
+  have hlog_lt_size : Nat.log 2 m < Nat.size m :=
+    Nat.lt_size.mpr hlog_le
+  have hsize_le :
+      Nat.size m ≤ Nat.log 2 m + 1 :=
+    Nat.size_le.mpr (Nat.lt_pow_succ_log_self (by decide) m)
+  omega
+
+/-- The power of two at the binary size of m is at most 2m. -/
+theorem highBand_two_pow_size_le_two_mul
+    (m : ℕ) (hm : 0 < m) :
+    2 ^ Nat.size m ≤ 2 * m := by
+  rw [highBand_nat_size_eq_log_two_add_one m hm, pow_succ]
+  calc
+    2 ^ Nat.log 2 m * 2 ≤ m * 2 :=
+      Nat.mul_le_mul_right 2 (Nat.pow_log_le_self 2 (Nat.ne_of_gt hm))
+    _ = 2 * m := by ring
+
+/-- A single call to a machine with subexponential running time in its binary
+input length has a pointwise m^epsilon bound. -/
+theorem highBand_subexponential_bit_time_rpow_envelope
+    (time : ℕ → ℕ) (htime : HighBandSubexponentialBitTime time)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_time : ℝ, 0 ≤ C_time ∧
+      ∀ m : ℕ, 0 < m →
+        (time (Nat.size m) : ℝ) ≤ C_time * (m : ℝ) ^ ε := by
+  obtain ⟨k, hk⟩ := exists_nat_gt (1 / ε)
+  have hkpos : 0 < k := by
+    have hpos : (0 : ℝ) < (k : ℝ) :=
+      lt_trans (one_div_pos.mpr hε) hk
+    exact_mod_cast hpos
+  have hkreal : (1 : ℝ) ≤ (k : ℝ) := by
+    exact_mod_cast (show 1 ≤ k by omega)
+  have hkinv_le_one : 1 / (k : ℝ) ≤ 1 := by
+    apply (div_le_iff₀ (Nat.cast_pos.mpr hkpos)).2
+    nlinarith
+  have hkinv_le_ε : 1 / (k : ℝ) ≤ ε := by
+    apply (div_le_iff₀ (Nat.cast_pos.mpr hkpos)).2
+    have hmul : 1 ≤ (k : ℝ) * ε :=
+      (div_le_iff₀ hε).mp hk.le
+    nlinarith
+  obtain ⟨C, hC⟩ := htime k (by omega)
+  refine ⟨2 * (C : ℝ), by positivity, ?_⟩
+  intro m hm
+  have hmreal : (1 : ℝ) ≤ (m : ℝ) := by
+    exact_mod_cast (show 1 ≤ m by omega)
+  have hdiv :
+      ((Nat.size m / k : ℕ) : ℝ) ≤
+        (Nat.size m : ℝ) / (k : ℝ) :=
+    Nat.cast_div_le
+  have hbitPower :
+      ((2 ^ (Nat.size m / k) : ℕ) : ℝ) ≤
+        (2 : ℝ) ^ ((Nat.size m : ℝ) / (k : ℝ)) := by
+    calc
+      ((2 ^ (Nat.size m / k) : ℕ) : ℝ)
+          = (2 : ℝ) ^ ((Nat.size m / k : ℕ) : ℝ) := by
+              rw [Nat.cast_pow, ← Real.rpow_natCast]
+      _ ≤ (2 : ℝ) ^ ((Nat.size m : ℝ) / (k : ℝ)) :=
+        Real.rpow_le_rpow_of_exponent_le (by norm_num) hdiv
+  have hcombine :
+      (2 : ℝ) ^ ((Nat.size m : ℝ) / (k : ℝ)) =
+        ((2 : ℝ) ^ (Nat.size m : ℝ)) ^ (1 / (k : ℝ)) := by
+    rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+    congr 1
+    field_simp
+  have hbase :
+      (2 : ℝ) ^ (Nat.size m : ℝ) ≤ 2 * (m : ℝ) := by
+    rw [← Real.rpow_natCast]
+    exact_mod_cast highBand_two_pow_size_le_two_mul m hm
+  have hbasePow :
+      ((2 : ℝ) ^ (Nat.size m : ℝ)) ^ (1 / (k : ℝ)) ≤
+        (2 * (m : ℝ)) ^ (1 / (k : ℝ)) :=
+    Real.rpow_le_rpow (by positivity) hbase (by positivity)
+  have hsplit :
+      (2 * (m : ℝ)) ^ (1 / (k : ℝ)) =
+        (2 : ℝ) ^ (1 / (k : ℝ)) * (m : ℝ) ^ (1 / (k : ℝ)) :=
+    Real.mul_rpow (by norm_num) (Nat.cast_nonneg m)
+  have htwo :
+      (2 : ℝ) ^ (1 / (k : ℝ)) ≤ 2 := by
+    have h := Real.rpow_le_rpow_of_exponent_le
+      (by norm_num : (1 : ℝ) ≤ 2) hkinv_le_one
+    simpa only [Real.rpow_one] using h
+  have hmexp :
+      (m : ℝ) ^ (1 / (k : ℝ)) ≤ (m : ℝ) ^ ε :=
+    Real.rpow_le_rpow_of_exponent_le hmreal hkinv_le_ε
+  have hfinal :
+      (2 * (m : ℝ)) ^ (1 / (k : ℝ)) ≤
+        2 * (m : ℝ) ^ ε := by
+    rw [hsplit]
+    exact mul_le_mul htwo hmexp (by positivity) (by positivity)
+  have htimeNat :
+      time (Nat.size m) ≤ C * 2 ^ (Nat.size m / k) :=
+    hC (Nat.size m)
+  have htimeReal :
+      (time (Nat.size m) : ℝ) ≤
+        (C : ℝ) * ((2 ^ (Nat.size m / k) : ℕ) : ℝ) := by
+    exact_mod_cast htimeNat
+  calc
+    (time (Nat.size m) : ℝ)
+        ≤ (C : ℝ) * ((2 ^ (Nat.size m / k) : ℕ) : ℝ) :=
+          htimeReal
+    _ ≤ (C : ℝ) *
+          ((2 : ℝ) ^ ((Nat.size m : ℝ) / (k : ℝ))) :=
+      mul_le_mul_of_nonneg_left hbitPower (Nat.cast_nonneg C)
+    _ = (C : ℝ) *
+          (((2 : ℝ) ^ (Nat.size m : ℝ)) ^ (1 / (k : ℝ))) := by
+      rw [hcombine]
+    _ ≤ (C : ℝ) * ((2 * (m : ℝ)) ^ (1 / (k : ℝ))) :=
+      mul_le_mul_of_nonneg_left hbasePow (Nat.cast_nonneg C)
+    _ ≤ (C : ℝ) * (2 * (m : ℝ) ^ ε) :=
+      mul_le_mul_of_nonneg_left hfinal (Nat.cast_nonneg C)
+    _ = (2 * (C : ℝ)) * (m : ℝ) ^ ε := by ring
+
+/-- The encoded single-call cost used by the high-band arithmetic ledger. -/
+noncomputable def highBandEncodedMinFacTime
+    (time : ℕ → ℕ) (m : ℕ) : ℝ :=
+  (time (Nat.size m) : ℝ)
+
+/-- The external subexponential bit-time hypothesis supplies exactly the
+pointwise real-power cost input consumed by the high-band ledger. -/
+theorem highBand_encoded_minFac_time_rpow_envelope
+    (time : ℕ → ℕ) (htime : HighBandSubexponentialBitTime time)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_time : ℝ, 0 ≤ C_time ∧
+      ∀ m : ℕ, 0 < m →
+        highBandEncodedMinFacTime time m ≤ C_time * (m : ℝ) ^ ε := by
+  obtain ⟨C_time, hC, hbound⟩ :=
+    highBand_subexponential_bit_time_rpow_envelope time htime ε hε
+  exact ⟨C_time, hC, hbound⟩
 
 
 end ThreeTen
