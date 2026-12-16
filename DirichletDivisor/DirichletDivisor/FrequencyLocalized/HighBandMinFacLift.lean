@@ -625,6 +625,14 @@ def highBandMinFacLiftOneCallOutput (M : HighBandMinFacMachine) (n : ℕ) :
     (Computability.encodeNat (Nat.minFac n))).map some
 
 
+/-- The output encoding for an arbitrary natural-number result, before
+applying the computed function. -/
+def highBandMinFacLiftOneCallEncodeOutput (M : HighBandMinFacMachine)
+    (m : ℕ) : List (Option (M.machine.tm.Γ M.machine.tm.k₁)) :=
+  (List.map M.machine.outputAlphabet.invFun
+    (Computability.encodeNat m)).map some
+
+
 /-- The lifted one-call machine starts in exactly the image of the
 original minFac machine's canonical input configuration. -/
 theorem highBandMinFacLiftOneCall_init_eq (M : HighBandMinFacMachine)
@@ -751,7 +759,7 @@ equivalences definitional identities and preserves input length. -/
 def highBandMinFacLiftOneCallComputableInTime (M : HighBandMinFacMachine) :
     Turing.TM2ComputableInTime
       (fun n => highBandMinFacLiftOneCallInput M n)
-      (fun n => highBandMinFacLiftOneCallOutput M n)
+      (fun m => highBandMinFacLiftOneCallEncodeOutput M m)
       Nat.minFac where
   tm := highBandMinFacLiftOneCallFinTM2 M
   inputAlphabet := Equiv.refl _
@@ -759,7 +767,9 @@ def highBandMinFacLiftOneCallComputableInTime (M : HighBandMinFacMachine) :
   time := fun s => M.machine.time s + 1
   outputsFun := by
     intro n
-    simpa [highBandMinFacLiftOneCallInput] using
+    simpa [highBandMinFacLiftOneCallInput,
+      highBandMinFacLiftOneCallEncodeOutput,
+      highBandMinFacLiftOneCallOutput] using
       highBandMinFacLiftOneCall_outputs M n
 
 /-- Every stack alphabet of the bundled one-call machine is finite. -/
