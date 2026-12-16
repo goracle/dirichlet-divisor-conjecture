@@ -879,6 +879,45 @@ theorem highBand_band_interior_weighted_sum_eq_ray_prefixes
     hU hH hHT hwindow
 
 
+/-- Compose the exact ray-prefix evaluation with the common product-fiber
+decomposition. Thus one high band's finite Poisson contribution is evaluated
+by enumerating each product m in the shared window once, and then summing
+the band-local divisor weights in that product fiber. -/
+theorem highBand_band_ray_prefixes_eq_product_fibers
+    (N Y : ℕ) (U H T : ℝ)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    (∑ a ∈ Finset.Icc 1 Y,
+      ((∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+          ((a : ℝ) / T) *
+            highBandKernel (T * (highBandColumnFraction N a + (n : ℝ)))) +
+       (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+          ((a : ℝ) / T) *
+            highBandKernel (T * (1 - highBandColumnFraction N a + (n : ℝ))))) =
+      ∑ m ∈ highBandFactorizationCalls N Y U H,
+        ∑ p ∈ (Finset.Icc 1 Y ×ˢ
+            Finset.Icc 1 (⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ + 1)).filter
+              (fun p : ℕ × ℕ => p.1 * p.2 = m),
+          if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+              (p.1 : ℝ) * U / T then
+            highBandPairKernelContribution (N : ℝ) T p else 0 := by
+  classical
+  calc
+    _ = ∑ p ∈ highBandBandInteriorPairSet N Y U H T,
+          highBandPairKernelContribution (N : ℝ) T p := by
+      exact (highBand_band_interior_weighted_sum_eq_ray_prefixes
+        N Y U H T hU hH hHT hwindow).symm
+    _ = ∑ p ∈ highBandFactorizationPairSet N Y U H,
+          if |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+              (p.1 : ℝ) * U / T then
+            highBandPairKernelContribution (N : ℝ) T p else 0 := by
+      simp [highBandBandInteriorPairSet, Finset.sum_filter]
+    _ = _ :=
+      highBand_band_interior_weighted_sum_eq_product_fibers N Y U H T
+
+
 /-- The middle-transition part of the harmonic weight at scale H. -/
 noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
   highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
