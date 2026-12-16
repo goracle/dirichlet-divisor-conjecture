@@ -1,0 +1,389 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.BandTail
+public import DirichletDivisor.FrequencyLocalized.HighBandTailRate
+public import DirichletDivisor.FrequencyLocalized.CubicDyadic
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# High-band interior: once-per-product factorization count
+
+The spatial cutoff is common to all bands: for a column a≤Y and every
+T≥H, an interior translate satisfies |N-ab|<YU/H. Thus the factorization
+call set is the single window of radius YU/H, not one separate set per band.
+With Y≤N^(11/30), H≥N^(1/15), and U=9(log N)^2, its size is bounded by
+N^(3/10) times an explicit quadratic logarithmic factor.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- The common high-band window radius is at most
+9 N^(3/10) (log N)^2 at the balanced column and frequency scales. -/
+theorem highBand_common_window_radius_le
+    (N Y : ℕ) (H : ℝ)
+    (hN : 2 ≤ N) (hY : Y ^ 30 ≤ N ^ 11)
+    (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H) :
+    (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) / H ≤
+      9 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 := by
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have hHpos : 0 < H := lt_of_lt_of_le (Real.rpow_pos_of_pos hNpos _) hH
+  have hYbound := cubic_nat_le_rpow_of_pow30 N Y hY
+  have hlog : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast hN)
+  have hlogsq : 0 ≤ (Real.log (N : ℝ)) ^ 2 := sq_nonneg _
+  have hpower :
+      (N : ℝ) ^ (3 / 10 : ℝ) * (N : ℝ) ^ (1 / 15 : ℝ) =
+        (N : ℝ) ^ (11 / 30 : ℝ) := by
+    rw [← Real.rpow_add hNpos]
+    congr 1
+    norm_num
+  apply (div_le_iff₀ hHpos).2
+  calc
+    (Y : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) ≤
+        (N : ℝ) ^ (11 / 30 : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) :=
+      mul_le_mul_of_nonneg_right hYbound (by positivity)
+    _ = (9 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2) *
+        (N : ℝ) ^ (1 / 15 : ℝ) := by rw [← hpower]; ring
+    _ ≤ (9 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2) * H :=
+      mul_le_mul_of_nonneg_left hH (by positivity)
+
+/-- Explicit factorization-call count at the balanced scales:
+the call set is the single common integer window, even when a product is
+hit by several divisors and bands. -/
+theorem highBand_factorization_calls_le_balanced
+    (N Y : ℕ) (H : ℝ)
+    (hN : 2 ≤ N) (hY : Y ^ 30 ≤ N ^ 11)
+    (hH : (N : ℝ) ^ (1 / 15 : ℝ) ≤ H) :
+    ((highBandFactorizationCalls N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) ≤
+      (N : ℝ) ^ (3 / 10 : ℝ) *
+        (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have hHpos : 0 < H := lt_of_lt_of_le (Real.rpow_pos_of_pos hNpos _) hH
+  have hlog : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast hN)
+  have hU : 0 ≤ 9 * (Real.log (N : ℝ)) ^ 2 := by positivity
+  have hrad := highBand_common_window_radius_le N Y H hN hY hH
+  have hcount := highBandFactorizationCalls_card_le N Y
+    (9 * (Real.log (N : ℝ)) ^ 2) H hU hHpos
+  have hrough :
+      ((highBandFactorizationCalls N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) ≤
+        18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 + 1 := by
+    nlinarith [hcount, hrad]
+  have hNpow : 1 ≤ (N : ℝ) ^ (3 / 10 : ℝ) :=
+    Real.one_le_rpow (by exact_mod_cast (by omega : 1 ≤ N)) (by norm_num)
+  calc
+    ((highBandFactorizationCalls N Y (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) ≤
+        18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 + 1 := hrough
+    _ ≤ (N : ℝ) ^ (3 / 10 : ℝ) *
+        (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by
+      have hfactor : 0 ≤ 18 * (Real.log (N : ℝ)) ^ 2 + 1 := by positivity
+      calc
+        18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 + 1
+            ≤ 18 * (N : ℝ) ^ (3 / 10 : ℝ) * (Real.log (N : ℝ)) ^ 2 +
+                (N : ℝ) ^ (3 / 10 : ℝ) :=
+              add_le_add_left hNpow _
+        _ = (N : ℝ) ^ (3 / 10 : ℝ) *
+              (18 * (Real.log (N : ℝ)) ^ 2 + 1) := by ring
+
+
+/-- The middle-transition part of the harmonic weight at scale H. -/
+noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
+  highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
+
+/-- Exact weighted partition: the middle-transition weight plus all active
+high-band weights equals t⁻². This is the pointwise identity needed before
+summing the Poisson formulas band by band. -/
+theorem highBand_weight_partition
+    (t H : ℝ) (hH : 0 < H) (J : ℕ)
+    (hJ : t ≤ H * 2 ^ J) :
+    highBandMiddleWeight H t +
+      ∑ j ∈ Finset.range J,
+        highBandWeight (H * 2 ^ (j + 1)) t = t ^ (-2 : ℝ) := by
+  unfold highBandMiddleWeight highBandWeight
+  have hpart := highBand_transition_plus_bands_eq_one t H hH J hJ
+  calc
+    highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ) +
+        ∑ j ∈ Finset.range J,
+          highThetaBand (t / (H * 2 ^ (j + 1))) * t ^ (-2 : ℝ)
+        =
+        (highThetaCut (t / (2 * H)) +
+          ∑ j ∈ Finset.range J,
+            highThetaBand (t / (H * 2 ^ (j + 1)))) * t ^ (-2 : ℝ) := by
+          rw [← Finset.sum_mul]
+          ring
+    _ = t ^ (-2 : ℝ) := by rw [hpart]; ring
+
+/-- For an integer harmonic h, the finite middle/high frequency partition
+is exact whenever the last dyadic scale reaches h. -/
+theorem highBand_integer_weight_partition
+    (h : ℕ) (H : ℝ) (hH : 0 < H) (J : ℕ)
+    (hJ : (h : ℝ) ≤ H * 2 ^ J) :
+    highBandMiddleWeight H (h : ℝ) +
+      ∑ j ∈ Finset.range J,
+        highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) =
+      (h : ℝ) ^ (-2 : ℝ) :=
+  highBand_weight_partition (h : ℝ) H hH J hJ
+
+/-- Above 2H, all of the inverse-square harmonic weight is carried by the
+finite active high bands. -/
+theorem highBand_integer_weights_eq_inv_sq_of_ge_twoH
+    (h : ℕ) (H : ℝ) (hH : 0 < H) (J : ℕ)
+    (h2H : 2 * H ≤ (h : ℝ))
+    (hJ : (h : ℝ) ≤ H * 2 ^ J) :
+    ∑ j ∈ Finset.range J,
+      highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) =
+      (h : ℝ) ^ (-2 : ℝ) := by
+  have hcut : highBandMiddleWeight H (h : ℝ) = 0 := by
+    unfold highBandMiddleWeight
+    have htheta : highThetaCut ((h : ℝ) / (2 * H)) = 0 := by
+      apply highThetaCut_eq_zero
+      exact (le_div_iff₀ (by positivity : 0 < 2 * H)).2 h2H
+    rw [htheta, zero_mul]
+  have hpart := highBand_integer_weight_partition h H hH J hJ
+  rw [hcut] at hpart
+  simpa using hpart
+
+
+
+/-- Finite harmonic form of the exact middle/high partition. This permits
+the bandwise Poisson identities to be summed over any finite positive
+harmonic interval without a transition gap. -/
+theorem highBand_finite_harmonic_weight_partition
+    (m M J : ℕ) (H : ℝ) (hH : 0 < H)
+    (hM : (M : ℝ) ≤ H * 2 ^ J) :
+    (∑ h ∈ Finset.Icc m M, highBandMiddleWeight H (h : ℝ)) +
+      ∑ j ∈ Finset.range J,
+        ∑ h ∈ Finset.Icc m M,
+          highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) =
+      ∑ h ∈ Finset.Icc m M, (h : ℝ) ^ (-2 : ℝ) := by
+  have hswap :
+      (∑ j ∈ Finset.range J,
+        ∑ h ∈ Finset.Icc m M,
+          highBandWeight (H * 2 ^ (j + 1)) (h : ℝ)) =
+      ∑ h ∈ Finset.Icc m M,
+        ∑ j ∈ Finset.range J,
+          highBandWeight (H * 2 ^ (j + 1)) (h : ℝ) := by
+    rw [Finset.sum_comm]
+  rw [hswap, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro h hh
+  exact highBand_integer_weight_partition h H hH J
+    (le_trans (Nat.cast_le.mpr (Finset.mem_Icc.mp hh).2) hM)
+
+
+
+/-- First integer endpoint containing the active support interval's lower
+edge 2T/3. -/
+noncomputable def highBandPoissonLowerIndex (T : ℝ) : ℕ :=
+  ⌊2 * T / 3⌋₊
+
+/-- Last integer endpoint containing the active support interval's upper
+edge 2T. -/
+noncomputable def highBandPoissonUpperIndex (T : ℝ) : ℕ :=
+  ⌈2 * T⌉₊
+
+/-- The lower support endpoint is positive as soon as T≥3/2. -/
+theorem highBandPoissonLowerIndex_one_le (T : ℝ) (hT : 3 / 2 ≤ T) :
+    1 ≤ highBandPoissonLowerIndex T := by
+  have hratio : 1 ≤ 2 * T / 3 := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 3)]
+    linarith
+  have hpos : 0 < highBandPoissonLowerIndex T := by
+    unfold highBandPoissonLowerIndex
+    exact Nat.floor_pos.mpr hratio
+  omega
+
+/-- The lower endpoint is no larger than the support edge. -/
+theorem highBandPoissonLowerIndex_le (T : ℝ) (hT : 0 ≤ T) :
+    (highBandPoissonLowerIndex T : ℝ) ≤ 2 * T / 3 := by
+  unfold highBandPoissonLowerIndex
+  exact Nat.floor_le (div_nonneg (mul_nonneg (by norm_num) hT) (by norm_num))
+
+/-- The upper endpoint is no smaller than the support edge. -/
+theorem le_highBandPoissonUpperIndex (T : ℝ) :
+    2 * T ≤ (highBandPoissonUpperIndex T : ℝ) := by
+  unfold highBandPoissonUpperIndex
+  exact Nat.le_ceil _
+
+/-- The active-band arithmetic Poisson identity with canonical support
+endpoints, so no arbitrary interval cutoffs remain in the interface. -/
+theorem highBand_column_poisson_identity_on_support
+    (N a : ℕ) (T : ℝ) (hT : 3 / 2 ≤ T) (ha : 1 ≤ a) :
+    (a : ℝ) *
+        (∑ n ∈ Finset.Ioc (highBandPoissonLowerIndex T)
+          (highBandPoissonUpperIndex T),
+          highBandWeight T (n : ℝ) *
+            Real.cos (2 * Real.pi * (n : ℝ) *
+              ((N : ℝ) / (a : ℝ)))) =
+      ((a : ℝ) / T) *
+        (∑' b : ℤ,
+          highBandKernel
+            ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)))) := by
+  have hT1 : 1 ≤ T := by linarith
+  exact highBand_kernel_column_poisson_identity N a T hT1
+    (highBandPoissonLowerIndex T) (highBandPoissonUpperIndex T)
+    (highBandPoissonLowerIndex_one_le T hT)
+    (highBandPoissonLowerIndex_le T (by linarith)) (le_highBandPoissonUpperIndex T) ha
+
+
+
+/-- Large-N arithmetic-coordinate tail theorem: the actual omitted divisor
+translates, summed over every column a≤Y and every active dyadic band
+Tⱼ=H·2^(j+1), contribute at most 1/N beyond an explicit threshold N₀. -/
+theorem highBand_arithmetic_actual_columns_tail_le_inv :
+    ∃ N₀ : ℝ, 1 ≤ N₀ ∧
+      ∀ N Y J : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) → 1 ≤ Y → Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        ((a : ℝ) / (H * (2 : ℝ) ^ (j + 1))) *
+          ((∑' n : ℕ,
+            if (a : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) /
+                (H * (2 : ℝ) ^ (j + 1)) ≤
+                |(N : ℝ) - (a : ℝ) *
+                  ((highBandCenteredIntEquiv
+                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+              |highBandKernel
+                (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+                  ((N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))|
+            else 0) +
+           (∑' n : ℕ,
+            if (a : ℝ) * (9 * (Real.log (N : ℝ)) ^ 2) /
+                (H * (2 : ℝ) ^ (j + 1)) ≤
+                |(N : ℝ) - (a : ℝ) *
+                  ((highBandCenteredIntEquiv
+                    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+              |highBandKernel
+                (((H * (2 : ℝ) ^ (j + 1)) / (a : ℝ)) *
+                  ((N : ℝ) - (a : ℝ) *
+                    ((highBandCenteredIntEquiv
+                      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))|
+            else 0))) ≤ 1 / (N : ℝ) := by
+  obtain ⟨N₀, hN₀, hrate⟩ := highBand_tail_envelope_le_inv
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y J H hN hY1 hY hH
+  have hNreal : (1 : ℝ) ≤ (N : ℝ) := hN₀.trans hN
+  have hNnat : 1 ≤ N := by exact_mod_cast hNreal
+  have hNpos : (0 : ℝ) < (N : ℝ) := by
+    have hNposNat : 0 < N := by omega
+    exact_mod_cast hNposNat
+  have hYbound := cubic_nat_le_rpow_of_pow30 N Y hY
+  have hYnonneg : 0 ≤ (Y : ℝ) := Nat.cast_nonneg Y
+  have hHpos : 0 < H := lt_of_lt_of_le
+    (Real.rpow_pos_of_pos hNpos _) hH
+  have hH1 : 1 ≤ H :=
+    (Real.one_le_rpow hNreal (by norm_num : 0 ≤ (1 / 15 : ℝ))).trans hH
+  have hU : 0 ≤ 9 * (Real.log (N : ℝ)) ^ 2 := by positivity
+  have htail := highBand_arithmetic_actual_columns_dyadic_tail_le
+    N Y J (9 * (Real.log (N : ℝ)) ^ 2) H hY1 hU hH1
+  have hrate' := hrate (N : ℝ) (Y : ℝ) H hN hYnonneg hYbound hH
+  exact htail.trans hrate'
+
+
+
+/-- Exact finite multi-band Poisson identity for one divisor column,
+using the canonical support interval of each active band. -/
+theorem highBand_column_finite_dyadic_poisson_identity
+    (N a J : ℕ) (H : ℝ) (hH : 3 / 2 ≤ H) (ha : 1 ≤ a) :
+    (∑ j ∈ Finset.range J,
+      (a : ℝ) *
+        (∑ n ∈ Finset.Ioc
+          (highBandPoissonLowerIndex (H * 2 ^ (j + 1)))
+          (highBandPoissonUpperIndex (H * 2 ^ (j + 1))),
+          highBandWeight (H * 2 ^ (j + 1)) (n : ℝ) *
+            Real.cos (2 * Real.pi * (n : ℝ) *
+              ((N : ℝ) / (a : ℝ))))) =
+    ∑ j ∈ Finset.range J,
+      ((a : ℝ) / (H * 2 ^ (j + 1))) *
+        (∑' b : ℤ,
+          highBandKernel
+            (((H * 2 ^ (j + 1)) / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) * (b : ℝ)))) := by
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hpow : 1 ≤ (2 : ℝ) ^ (j + 1) := by positivity
+  have hT : 3 / 2 ≤ H * (2 : ℝ) ^ (j + 1) := by
+    have hH0 : 0 ≤ H := by linarith
+    nlinarith
+  exact highBand_column_poisson_identity_on_support
+    N a (H * (2 : ℝ) ^ (j + 1)) hT ha
+
+
+
+/-- The finite harmonic-side contribution of one column to one active
+band, using the canonical integer interval containing the band's support. -/
+noncomputable def highBandColumnBandHarmonicSum
+    (N a : ℕ) (H : ℝ) (j : ℕ) : ℝ :=
+  (a : ℝ) *
+    (∑ n ∈ Finset.Ioc
+      (highBandPoissonLowerIndex (H * 2 ^ (j + 1)))
+      (highBandPoissonUpperIndex (H * 2 ^ (j + 1))),
+      highBandWeight (H * 2 ^ (j + 1)) (n : ℝ) *
+        Real.cos (2 * Real.pi * (n : ℝ) * ((N : ℝ) / (a : ℝ))))
+
+/-- The bilateral arithmetic-lattice contribution of one column to one
+active band. -/
+noncomputable def highBandColumnBandLatticeSum
+    (N a : ℕ) (H : ℝ) (j : ℕ) : ℝ :=
+  ((a : ℝ) / (H * 2 ^ (j + 1))) *
+    (∑' b : ℤ,
+      highBandKernel
+        (((H * 2 ^ (j + 1)) / (a : ℝ)) *
+          ((N : ℝ) - (a : ℝ) * (b : ℝ))))
+
+/-- One active band's harmonic contribution equals its arithmetic
+bilateral-lattice contribution. -/
+theorem highBand_column_band_poisson_eq
+    (N a : ℕ) (H : ℝ) (j : ℕ)
+    (hH : 3 / 2 ≤ H) (ha : 1 ≤ a) :
+    highBandColumnBandHarmonicSum N a H j =
+      highBandColumnBandLatticeSum N a H j := by
+  have hpow : 1 ≤ (2 : ℝ) ^ (j + 1) := by positivity
+  have hH0 : 0 ≤ H := by linarith
+  have hT : 3 / 2 ≤ H * (2 : ℝ) ^ (j + 1) := by
+    calc
+      3 / 2 ≤ H := hH
+      _ = H * 1 := by ring
+      _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+        mul_le_mul_of_nonneg_left hpow hH0
+  exact highBand_column_poisson_identity_on_support
+    N a (H * 2 ^ (j + 1)) hT ha
+
+/-- Exact finite multi-column, multi-band Poisson identity. This is the
+assembled algebraic bridge from harmonic-side band sums to arithmetic
+lattice sums; truncation to the common interior window is handled by the
+separate tail and factorization theorems. -/
+theorem highBand_all_columns_finite_dyadic_poisson_identity
+    (N Y J : ℕ) (H : ℝ) (hH : 3 / 2 ≤ H) :
+    (∑ a ∈ Finset.Icc 1 Y,
+      ∑ j ∈ Finset.range J,
+        highBandColumnBandHarmonicSum N a H j) =
+    ∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        highBandColumnBandLatticeSum N a H j := by
+  calc
+    (∑ a ∈ Finset.Icc 1 Y,
+      ∑ j ∈ Finset.range J,
+        highBandColumnBandHarmonicSum N a H j) =
+      ∑ a ∈ Finset.Icc 1 Y,
+        ∑ j ∈ Finset.range J,
+          highBandColumnBandLatticeSum N a H j := by
+            apply Finset.sum_congr rfl
+            intro a ha
+            apply Finset.sum_congr rfl
+            intro j hj
+            exact highBand_column_band_poisson_eq N a H j hH
+              (Finset.mem_Icc.mp ha).1
+    _ = ∑ j ∈ Finset.range J,
+          ∑ a ∈ Finset.Icc 1 Y,
+            highBandColumnBandLatticeSum N a H j := by
+          rw [Finset.sum_comm]
+
+
+end ThreeTen
+end DirichletDivisor
