@@ -499,6 +499,43 @@ theorem highBand_kernel_column_sum_tail_le
     (a : ℝ) U T (alpha a) (Nat.cast_nonneg a) hU hT
     (hα0 a ha) (hα1 a ha)
 
+
+/-- Finite geometric sum for the dyadic band reciprocals. -/
+theorem highBand_half_pow_sum_le_two (J : ℕ) :
+    (∑ j ∈ Finset.range J, (1 / 2 : ℝ) ^ j) ≤ 2 := by
+  induction J with
+  | zero =>
+      simp
+  | succ J ih =>
+      rw [Finset.sum_range_succ]
+      have hpow : (1 / 2 : ℝ) ^ J ≤ 1 :=
+        pow_le_one₀ (by norm_num) (by norm_num)
+      linarith
+
+/-- Sum of reciprocal dyadic scales H * 2^j. -/
+theorem highBand_dyadic_inverse_sum_le (H : ℝ) (hH : 0 < H) (J : ℕ) :
+    (∑ j ∈ Finset.range J, (H * 2 ^ j)⁻¹) ≤ 2 / H := by
+  have hgeom := highBand_half_pow_sum_le_two J
+  have hterm (j : ℕ) :
+      (H * 2 ^ j)⁻¹ = H⁻¹ * (1 / 2 : ℝ) ^ j := by
+    have hpow : (2 : ℝ) ^ j ≠ 0 := by positivity
+    field_simp
+    rw [one_div_pow]
+    ring
+  calc
+    (∑ j ∈ Finset.range J, (H * 2 ^ j)⁻¹) =
+        ∑ j ∈ Finset.range J, H⁻¹ * (1 / 2 : ℝ) ^ j := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      exact hterm j
+    _ = H⁻¹ * (∑ j ∈ Finset.range J, (1 / 2 : ℝ) ^ j) := by
+      rw [Finset.mul_sum]
+    _ ≤ H⁻¹ * 2 := by
+      exact mul_le_mul_of_nonneg_left hgeom (inv_nonneg.mpr hH.le)
+    _ = 2 / H := by
+      rw [one_div]
+      ring
+
 /-- A shifted one-sided tail is controlled by the same model constant.
 The initial scaled distance may be any V ≥ U; this is the form needed after
 rounding the real center N/a to the first integer outside the spatial window. -/
