@@ -2329,8 +2329,8 @@ are absorbed into K^P, from large primes where e+1 ≤ 2^e ≤ p^(εe). -/
 theorem highBand_divisor_card_le_rpow_of_cutoff
     (n P : ℕ) (ε : ℝ) (hn : n ≠ 0) (hε : 0 < ε)
     (hPbound : 2 ≤ (P : ℝ) ^ ε) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ((n.divisors).card : ℝ) ≤ C * (n : ℝ) ^ ε := by
+    ((n.divisors).card : ℝ) ≤
+      ((2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)) ^ P * (n : ℝ) ^ ε := by
   let K : ℝ := (2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)
   let S : Finset ℕ := n.primeFactors.filter (fun p => p < P)
   have htwoPow : 1 < (2 : ℝ) ^ ε :=
@@ -2430,7 +2430,8 @@ theorem highBand_divisor_card_le_rpow_of_cutoff
             (∏ p ∈ n.primeFactors,
               (p : ℝ) ^ (ε * (n.factorization p : ℝ))) := by
                 rw [Finset.prod_mul_distrib]
-  refine ⟨K ^ P, pow_nonneg hKpos.le _, ?_⟩
+  change ((n.divisors).card : ℝ) ≤
+    K ^ P * (n : ℝ) ^ ε
   calc
     ((n.divisors).card : ℝ)
         = ∏ p ∈ n.primeFactors, ((n.factorization p + 1 : ℕ) : ℝ) :=
@@ -2443,6 +2444,33 @@ theorem highBand_divisor_card_le_rpow_of_cutoff
           rw [hweight, hpowerProduct]
     _ ≤ K ^ P * (n : ℝ) ^ ε :=
           mul_le_mul_of_nonneg_right hweightLe (by positivity)
+
+/-- The divisor function has a uniform C_ε n^ε bound for every positive
+epsilon. The constant is explicit in terms of a cutoff P with P^ε ≥ 2. -/
+theorem highBand_divisor_card_rpow_envelope (ε : ℝ) (hε : 0 < ε) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ n : ℕ, n ≠ 0 →
+        ((n.divisors).card : ℝ) ≤ C * (n : ℝ) ^ ε := by
+  have hlarge :
+      ∀ᶠ x : ℝ in Filter.atTop, 2 ≤ x ^ ε :=
+    (Real.tendsto_rpow_atTop hε).eventually_ge_atTop 2
+  obtain ⟨B, hB⟩ := Filter.eventually_atTop.1 hlarge
+  obtain ⟨Q, hQ⟩ := exists_nat_gt B
+  let P : ℕ := max 2 Q
+  have hBP : B ≤ (P : ℝ) := by
+    calc
+      B < (Q : ℝ) := hQ
+      _ ≤ (P : ℝ) := by
+        exact_mod_cast (le_max_right 2 Q)
+  have hPbound : 2 ≤ (P : ℝ) ^ ε := hB (P : ℝ) hBP
+  let C : ℝ := ((2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)) ^ P
+  have hCnonneg : 0 ≤ C := by
+    dsimp [C]
+    positivity
+  refine ⟨C, hCnonneg, ?_⟩
+  intro n hn
+  simpa [C] using
+    highBand_divisor_card_le_rpow_of_cutoff n P ε hn hε hPbound
 
 /-- A pointwise subpower cost bound in the input integer becomes a uniform
 bound on the common product window, since every requested m is below 2N. -/
