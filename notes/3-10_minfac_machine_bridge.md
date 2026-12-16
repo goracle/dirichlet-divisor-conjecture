@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16).** The user confirmed a green full-repository build through `71be68b168bfaf09d70aeaf35396be248e2740b3`. This includes the finite-alphabet single-call `Nat.minFac` TM2 contract and the restarted-call trace, including its exact prime-factor output and total elapsed-time `O(n^η)` bound. The follow-on call-count lemmas in source commit `8e6e4a831111ea46f1c5cb581b1c650cd54a15a7` bound the number of calls by `Nat.log 2 n` and hence by `Nat.size n`; that small addition is awaiting the next local build.
+**Status (2026-12-16).** The user confirmed a green full-repository build through `180514c58ee2b6833df6e0488cc7d6857310cbb3`. This includes the finite-alphabet single-call `Nat.minFac` TM2 contract, the restarted-call trace and its `O(n^η)` elapsed-time bound, and the exact call-count bound `calls ≤ Nat.log 2 n < Nat.size n`. The next output-buffer theorem, in source commit `eea809912f7248fcbac46f5423fc61dddaa3f684`, is new and awaits local build validation.
 
 ## External machine statement
 
@@ -120,8 +120,15 @@ The file proves:
   for every eta > 0. In the follow-on source commit `8e6e4a`,
   `calls_le_nat_log_two` uses the prime-factor product to prove
   `calls ≤ Nat.log 2 n`, and `calls_lt_input_size` upgrades this to
-  `calls < Nat.size n`. This gives the restart schedule a loop budget linear
-  in the input bit length; these two lemmas await local build validation.
+  `calls < Nat.size n`. The user confirmed these call-count lemmas in the
+  green build through `180514c`.
+- The new `encodedFactorStorageCells` theorem charges the binary encoding of
+  every emitted factor plus one delimiter cell per factor. Since each factor
+  divides the original input, each encoding has at most `Nat.size n` bits;
+  with fewer than `Nat.size n` factors, the full output buffer is at most
+  `Nat.size n * (Nat.size n + 1) ≤ 2 * Nat.size n ^ 2` cells. This is an
+  explicit quadratic output-space bound for the future wrapper. Source commit
+  `eea8099` adds the statement and proof; it awaits local build validation.
 
 This is a useful machine-level milestone: it certifies every individual
 minimum-factor invocation and the total cost of the restarted protocol, with
