@@ -101,31 +101,16 @@ paper's sum up to the items below.
   The Lean bridge still needs a real-coefficient moment interface, because the recentered $a_2,b_2,c$ need not be integer-key triples. The paper's $c\ge0$ restriction also still needs the exact conjugation adapter for the repository's $q_3\le0$ sign convention. Once those are in place, the above finite identity and coefficient-mass estimate turn the existing arithmetic result into the actual Hiary-compatible evaluator contract. Source commit de4decf only proves subblock coefficient admissibility; it does not yet prove this identity or the evaluator adapter.
 
   **Update (new): end-to-end composition.** `FrequencyLocalized/LowMidEvaluatorBridge.lean` composes `quadMomentSpec_of_paper` / `cubicMomentSpec_of_paper` directly with the `OracleContract` ledger theorems, so a hypothesis of exactly the shape Hiary's own theorems state (`PaperQuadAccuracy`, `PaperCubicAccuracy`) closes each band's `≤1/N` oracle ledger with no intermediate spec bookkeeping. This is new source, awaiting the user's next local build. R1 is therefore closed on the Lean side for both bands; only R3 (precomputation size, needs the unread proof) and R5 (real-arithmetic-to-bit-operation translation) remain as external/unformalized obligations for the middle band.
-* **R2: summation range inconsistency in the source.** The stated definitions use `k = 0..K`,
-  but the displayed lattice in the same section uses `0 ≤ k < K`. Immaterial after step 3.2
-  once the intended convention is fixed, but it must be fixed from the paper's proof *(check)*.
-* **R3 (budget-critical): precomputation size.** The theorem charges `K^{4μ}`. With the forced
-  value `μ = 1` this is `K⁴`, and `K = K_X` reaches `N^{2/15}` at `X = Y`, giving `N^{8/15} ≫ N^{3/10}`.
-  The roadmap's `N^{4/15}` assumes `μ` can be chosen from the *actual* `|q₃|` range, i.e.
-  `K^μ ≍ max|q₃|`, which is `≈ H = N^{1/15}` at `X = X₀` and decreases like `HN/(R³X)` as `X`
-  grows (about 1 at `X = Y`). The statement "any `μ ≤ 1`" allows that choice. What I could not
-  verify *(check)*: (a) the table depends only on `(K, μ)` and not on `a, b, c`; (b) `μ`
-  can be `≈ 0` for tiny `|q₃|` without hidden `K`-dependence. Tables are per shell `K_X`, so
-  only `O(log N)` of them. If (a) fails the cost is `O(#queries)` tables and the balance breaks.
+* **R2: summation endpoint. Resolved at the contract boundary.** The repo uses the half-open range `0 ≤ k < K`; the paper's displayed theorem convention includes the `k=K` endpoint. The exact endpoint term `e(q₁+q₂+q₃)` is subtracted in the `QuadMomentBridge` / `CubicHalfRecombine` paper-form adapters. This convention correction is part of the Lean dictionary and does not require a partial-prefix evaluator.
+* **R3 (budget-critical): precomputation size. Conceptual issue resolved by reading Section 4.4; Lean ledger still open.** The paper does not rebuild the table for each query triple `(a,b,c)`: Section 4.4 constructs a universal table over the admissible auxiliary coefficient family on a finite multidimensional grid, for fixed scale/precision parameters, and uses interpolation bounds for queries between grid points. Thus shell-dependent tables are compatible with the actual construction. For this repo, the cubic condition `c=q₃/K_X³ ≤ K_X^(μ_X−3)` is equivalent to `|q₃|≤K_X^μ_X`. With `Q_X ≪ HN/(XR³)` and `Q_X` decreasing geometrically from `H=N^(1/15)` to `O(1)`, choose `μ_X∈[0,1]` so `K_X^μ_X≥max(1,Q_X)`. Then `K_X^(4μ_X)≲max(1,Q_X)^4`, and the sum over dyadic shells is `N^(4/15+o(1))<N^(3/10)`. This removes the concern that one table per query is forced. What remains to prove in Lean: the precise table-parameter dependence from the paper, the exact shellwise integer `Q_X` and admissible `μ_X`, and the total precomputation/storage bit-cost with all logarithmic factors.
 * **R4: prefix sums.** The exact ceil/floor split above needs no ragged prefix: it produces two complete subblocks of lengths $K_1$ and $K_2$. The endpoint convention from R2 still needs checking and exact subtraction for each subblock. No partial-block evaluator is required for this split.
-* **R5: cost model.** The papers count real arithmetic with exp/log on `Aν²`-bit numbers.
-  Turning that into a deterministic bit-operation count is routine (polylog) but not stated;
-  and `A, κ` are undetermined, so only `N^{o(1)}` conclusions are available.
-* **R6: input representation.** `a, b` are exact rationals with denominators `K, K²` here;
-  the papers treat them as given reals. Perturbing `b` by `δ` changes the sum by up to `K³δ`,
-  so `O(log(1/ε) + log K)` bits of `a, b` suffice, within `ν²`. Plausible, but the papers'
-  handling of input precision should be confirmed *(check)*.
-
+* **R5: certified bit-cost model. Still open, but not a conceptual obstacle.** The papers count arithmetic operations on numbers with `O(ν²)` bits and state that the bit-complexity conversion is routine. For a self-contained Lean theorem, implement rational/fixed-point interval arithmetic, certified exp/log/square-root and complex/Gaussian evaluations, rounding-error propagation, and a finite FFT with explicit bit growth. Since `ν` is polylogarithmic in this application, schoolbook integer arithmetic still gives a polylogarithmic bit cost. The unknown absolute constants/exponents in the paper can be carried as existential fixed constants if the proof exposes uniform recurrences; they must not be silently treated as computed machine code.
+* **R6: input representation. Closed for this repo's inputs.** The coefficients `a,b,c` used here are exact rationals obtained from integer keys and powers of `K`; they need not be approximated as arbitrary reals at the evaluator interface. The implementation still needs finite representations of those rationals and certified rounding for internal transcendental computations. Input numerator/denominator bit lengths are `O(log K + log(1+|q₁|+|q₂|+|q₃|))`, within the paper's polylogarithmic precision regime for the roadmap key ranges.
 ## 5. Consequences for the roadmap
 
 * Low band: external input is the **quadratic** theorem only (no precomputation, no `μ`
   issue, `q₃ = 0`). Cleanest dependency in the whole architecture.
-* Mid band: external input is the cubic theorem **plus** R1 (formalizable) **plus** R3 (needs
+* Mid band: use the cubic theorem after the R1 real-coefficient adapter. The paper's universal precomputation is compatible with one table per shell; Lean still needs the exact table-cost proof, shellwise μ choice, and certified bit arithmetic.
   the paper's construction). R3 is the most consequential unchecked claim in this band.
 * In Lean, both are now single named `Prop` hypotheses (`QuadMomentSpec`, `CubicMomentSpec`)
   with trivially-satisfiable exact evaluators (non-vacuity). Time cost is recorded here, not in
