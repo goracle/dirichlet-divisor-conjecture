@@ -702,5 +702,144 @@ theorem highBand_weighted_two_sided_model_tail_le
     _ = (2 * (a / T)) * Real.exp (-(c * Real.sqrt (U / 2))) *
           highBandSqrtExpConstant c := by ring
 
+
+/-- The uniform stretched-exponential constant in the active-kernel
+lattice-tail estimate. -/
+noncomputable def highBandKernelTailFactor (U : ℝ) : ℝ :=
+  2 * ((3 / 5) * 2 ^ 20) *
+    Real.exp (-((2 / Real.sqrt 6) * Real.sqrt (U / 2))) *
+    highBandSqrtExpConstant (2 / Real.sqrt 6)
+
+/-- For one fixed band, sum the active-kernel tails over all columns and
+replace the sum of the Poisson prefactors by Y²/T. -/
+theorem highBand_kernel_column_sum_tail_prefactor_le
+    (Y : ℕ) (U T : ℝ) (alpha : ℕ → ℝ)
+    (hY : 1 ≤ Y) (hU : 0 ≤ U) (hT : 1 ≤ T)
+    (hα0 : ∀ a ∈ Finset.Icc 1 Y, 0 ≤ alpha a)
+    (hα1 : ∀ a ∈ Finset.Icc 1 Y, alpha a ≤ 1) :
+    (∑ a ∈ Finset.Icc 1 Y,
+      ((a : ℝ) / T) *
+        ((∑' n : ℕ,
+          if U ≤ T * (alpha a + (n : ℝ)) then
+            |highBandKernel (T * (alpha a + (n : ℝ)))|
+          else 0) +
+         (∑' n : ℕ,
+          if U ≤ T * (1 - alpha a + (n : ℝ)) then
+            |highBandKernel (T * (1 - alpha a + (n : ℝ)))|
+          else 0))) ≤
+      ((Y : ℝ) ^ 2 / T) * highBandKernelTailFactor U := by
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  have hseries := highBand_kernel_column_sum_tail_le
+    Y U T alpha hU hT hα0 hα1
+  have hconst : 0 ≤ highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+    unfold highBandSqrtExpConstant
+    exact tsum_nonneg (fun n => Real.exp_nonneg _)
+  have hfactor : 0 ≤ highBandKernelTailFactor U := by
+    unfold highBandKernelTailFactor
+    positivity
+  calc
+    (∑ a ∈ Finset.Icc 1 Y,
+      ((a : ℝ) / T) *
+        ((∑' n : ℕ,
+          if U ≤ T * (alpha a + (n : ℝ)) then
+            |highBandKernel (T * (alpha a + (n : ℝ)))|
+          else 0) +
+         (∑' n : ℕ,
+          if U ≤ T * (1 - alpha a + (n : ℝ)) then
+            |highBandKernel (T * (1 - alpha a + (n : ℝ)))|
+          else 0))) ≤
+        ∑ a ∈ Finset.Icc 1 Y,
+          ((a : ℝ) / T) * highBandKernelTailFactor U := by
+      simpa [highBandKernelTailFactor] using hseries
+    _ ≤ ((Y : ℝ) ^ 2 / T) * highBandKernelTailFactor U :=
+      highBand_column_prefactor_sum_le Y T (highBandKernelTailFactor U)
+        hY hTpos hfactor
+
+/-- Finite dyadic aggregation of the active-kernel spatial tails. This
+isolates the complete Y²/H prefactor; the remaining lattice step is to
+identify the actual Poisson translates with these two centered rays. -/
+theorem highBand_kernel_dyadic_column_sum_tail_le
+    (Y J : ℕ) (U H : ℝ) (alpha : ℕ → ℝ)
+    (hY : 1 ≤ Y) (hU : 0 ≤ U) (hH : 1 ≤ H)
+    (hα0 : ∀ a ∈ Finset.Icc 1 Y, 0 ≤ alpha a)
+    (hα1 : ∀ a ∈ Finset.Icc 1 Y, alpha a ≤ 1) :
+    (∑ j ∈ Finset.range J,
+      ∑ a ∈ Finset.Icc 1 Y,
+        ((a : ℝ) / (H * 2 ^ j)) *
+          ((∑' n : ℕ,
+            if U ≤ (H * 2 ^ j) * (alpha a + (n : ℝ)) then
+              |highBandKernel ((H * 2 ^ j) * (alpha a + (n : ℝ)))|
+            else 0) +
+           (∑' n : ℕ,
+            if U ≤ (H * 2 ^ j) * (1 - alpha a + (n : ℝ)) then
+              |highBandKernel ((H * 2 ^ j) * (1 - alpha a + (n : ℝ)))|
+            else 0))) ≤
+      (2 * ((Y : ℝ) ^ 2 / H)) * highBandKernelTailFactor U := by
+  let bandTail : ℕ → ℝ := fun j =>
+    ∑ a ∈ Finset.Icc 1 Y,
+      ((a : ℝ) / (H * 2 ^ j)) *
+        ((∑' n : ℕ,
+          if U ≤ (H * 2 ^ j) * (alpha a + (n : ℝ)) then
+            |highBandKernel ((H * 2 ^ j) * (alpha a + (n : ℝ)))|
+          else 0) +
+         (∑' n : ℕ,
+          if U ≤ (H * 2 ^ j) * (1 - alpha a + (n : ℝ)) then
+            |highBandKernel ((H * 2 ^ j) * (1 - alpha a + (n : ℝ)))|
+          else 0))
+  have hHpos : 0 < H := lt_of_lt_of_le (by norm_num) hH
+  have hpow (j : ℕ) : 1 ≤ (2 : ℝ) ^ j := by
+    induction j with
+    | zero => norm_num
+    | succ j ih =>
+        rw [pow_succ]
+        nlinarith
+  have hT (j : ℕ) : 1 ≤ H * (2 : ℝ) ^ j := by
+    have hp := hpow j
+    nlinarith
+  have hband (j : ℕ) :
+      bandTail j ≤
+        ((Y : ℝ) ^ 2 / (H * 2 ^ j)) * highBandKernelTailFactor U := by
+    dsimp [bandTail]
+    exact highBand_kernel_column_sum_tail_prefactor_le
+      Y U (H * 2 ^ j) alpha hY hU (hT j) hα0 hα1
+  have hfactor : 0 ≤ highBandKernelTailFactor U := by
+    have hconst : 0 ≤ highBandSqrtExpConstant (2 / Real.sqrt 6) := by
+      unfold highBandSqrtExpConstant
+      exact tsum_nonneg (fun n => Real.exp_nonneg _)
+    unfold highBandKernelTailFactor
+    positivity
+  have hterm (j : ℕ) :
+      ((Y : ℝ) ^ 2 / (H * 2 ^ j)) * highBandKernelTailFactor U =
+        ((Y : ℝ) ^ 2 * highBandKernelTailFactor U) *
+          (H * 2 ^ j)⁻¹ := by
+    have hTpos : 0 < H * (2 : ℝ) ^ j :=
+      lt_of_lt_of_le (by norm_num) (hT j)
+    field_simp [ne_of_gt hTpos]
+    ring
+  calc
+    (∑ j ∈ Finset.range J, bandTail j) ≤
+        ∑ j ∈ Finset.range J,
+          ((Y : ℝ) ^ 2 / (H * 2 ^ j)) * highBandKernelTailFactor U := by
+      apply Finset.sum_le_sum
+      intro j hj
+      exact hband j
+    _ = ∑ j ∈ Finset.range J,
+          ((Y : ℝ) ^ 2 * highBandKernelTailFactor U) *
+            (H * 2 ^ j)⁻¹ := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      exact hterm j
+    _ = ((Y : ℝ) ^ 2 * highBandKernelTailFactor U) *
+          (∑ j ∈ Finset.range J, (H * 2 ^ j)⁻¹) := by
+      rw [Finset.mul_sum]
+    _ ≤ ((Y : ℝ) ^ 2 * highBandKernelTailFactor U) * (2 / H) := by
+      exact mul_le_mul_of_nonneg_left
+        (highBand_dyadic_inverse_sum_le H hHpos J)
+        (mul_nonneg (sq_nonneg (Y : ℝ)) hfactor)
+    _ = (2 * ((Y : ℝ) ^ 2 / H)) * highBandKernelTailFactor U := by
+      field_simp [ne_of_gt hHpos]
+      ring
+
+
 end ThreeTen
 end DirichletDivisor
