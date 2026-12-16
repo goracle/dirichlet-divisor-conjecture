@@ -2291,13 +2291,13 @@ private theorem highBand_divisor_factor_geometric_bound
     _ = (r ^ (e + 1) - 1) / (r - 1) := hgeom
     _ ≤ r ^ (e + 1) / (r - 1) := by
       apply div_le_div_of_nonneg_right _ hrden.le
-      nlinarith [pow_pos hr1 e.succ]
+      nlinarith [pow_pos (lt_trans zero_lt_one hr1) e.succ]
     _ = (r / (r - 1)) * r ^ e := by
       rw [pow_succ]
       field_simp [ne_of_gt hrden]
-      ring
     _ ≤ (r0 / (r0 - 1)) * r ^ e :=
-      mul_le_mul_of_nonneg_right hratio (pow_nonneg hr1.le e)
+      mul_le_mul_of_nonneg_right hratio
+        (pow_nonneg (le_of_lt (lt_trans zero_lt_one hr1)) e)
     _ = ((2 : ℝ) ^ ε / ((2 : ℝ) ^ ε - 1)) *
         (p : ℝ) ^ (ε * (e : ℝ)) := by
       simpa [r0] using congrArg (fun z : ℝ => (r0 / (r0 - 1)) * z) hpow
@@ -2316,7 +2316,7 @@ private theorem highBand_divisor_factor_large_bound
     exact_mod_cast highBand_nat_succ_le_two_pow e
   have hpow :
       (2 : ℝ) ^ e ≤ ((p : ℝ) ^ ε) ^ e :=
-    pow_le_pow_left hpBase e
+    pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hpBase e
   calc
     (e : ℝ) + 1 ≤ (2 : ℝ) ^ e := hnat
     _ ≤ ((p : ℝ) ^ ε) ^ e := hpow
@@ -2344,7 +2344,8 @@ theorem highBand_divisor_card_le_rpow_of_cutoff
     rw [le_div_iff₀ (sub_pos.mpr htwoPow)]
     nlinarith
   have hSsubset : S ⊆ n.primeFactors := by
-    exact Finset.filter_subset n.primeFactors
+    intro p hp
+    exact (Finset.mem_filter.mp hp).1
   have hSsubRange : S ⊆ Finset.range P := by
     intro p hp
     exact Finset.mem_range.mpr (Finset.mem_filter.mp hp).2
@@ -2382,8 +2383,13 @@ theorem highBand_divisor_card_le_rpow_of_cutoff
       _ = ∏ p ∈ S, K := by
             rw [Finset.inter_eq_right.mpr hSsubset]
       _ = K ^ S.card := by simp
-  have hweightLe : K ^ S.card ≤ K ^ P :=
-    pow_le_pow_right' hKge1 hScard
+  have hweightLe : K ^ S.card ≤ K ^ P := by
+    have hrest : 1 ≤ K ^ (P - S.card) := one_le_pow₀ hKge1
+    calc
+      K ^ S.card = K ^ S.card * 1 := by ring
+      _ ≤ K ^ S.card * K ^ (P - S.card) :=
+        mul_le_mul_of_nonneg_left hrest (by positivity)
+      _ = K ^ P := by rw [← pow_add, Nat.add_sub_of_le hScard]
   have hprimeProduct :
       (∏ p ∈ n.primeFactors, (p : ℝ) ^ (n.factorization p)) =
         (n : ℝ) := by
@@ -2401,7 +2407,8 @@ theorem highBand_divisor_card_le_rpow_of_cutoff
                 intro p hp
                 rw [show ε * (n.factorization p : ℝ) =
                     (n.factorization p : ℝ) * ε by ring]
-                exact Real.rpow_mul (Nat.cast_nonneg p) _ _
+                exact Real.rpow_mul (Nat.cast_nonneg p)
+                  (n.factorization p : ℝ) ε
       _ = (∏ p ∈ n.primeFactors,
             (p : ℝ) ^ (n.factorization p)) ^ ε := by
               apply Real.finsetProd_rpow
@@ -2453,13 +2460,13 @@ theorem highBand_divisor_card_rpow_envelope (ε : ℝ) (hε : 0 < ε) :
         ((n.divisors).card : ℝ) ≤ C * (n : ℝ) ^ ε := by
   have hlarge :
       ∀ᶠ x : ℝ in Filter.atTop, 2 ≤ x ^ ε :=
-    (Real.tendsto_rpow_atTop hε).eventually_ge_atTop 2
+    (tendsto_rpow_atTop hε).eventually_ge_atTop 2
   obtain ⟨B, hB⟩ := Filter.eventually_atTop.1 hlarge
   obtain ⟨Q, hQ⟩ := exists_nat_gt B
   let P : ℕ := max 2 Q
   have hBP : B ≤ (P : ℝ) := by
     calc
-      B < (Q : ℝ) := hQ
+      B ≤ (Q : ℝ) := le_of_lt hQ
       _ ≤ (P : ℝ) := by
         exact_mod_cast (le_max_right 2 Q)
   have hPbound : 2 ≤ (P : ℝ) ^ ε := hB (P : ℝ) hBP
