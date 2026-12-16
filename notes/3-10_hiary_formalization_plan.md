@@ -118,7 +118,7 @@ A practical formalization strategy is:
 - represent real and complex quantities by rational intervals or fixed-point dyadic intervals;
 - prove rounding lemmas for addition, multiplication, division on separated denominators, and absolute-value/norm bounds;
 - implement exp, log, square root, and the required trigonometric/Gaussian functions by explicit rational series/range reduction with certified truncation errors;
-- implement the FFT over a certified root-of-unity/interval representation, tracking the accumulated error and bit growth;
+- reuse Tau Ceti `main`'s radix-two Fourier-matrix factorization (`TauCeti.Analysis.Fourier.ZMod.RadixTwo`, Cooley–Tukey/Sande–Tukey with bit reversal) as the algebraic FFT skeleton after a controlled move from Lean `v4.37.0-rc1` to `v4.37.0`; then specialize it to the Hiary table layout and implement the numerical butterflies/twiddles over certified root-of-unity or interval representations, tracking accumulated error and bit growth;
 - show that all operands have O(ν^C) bits and that each primitive operation has polynomial bit cost. Schoolbook integer arithmetic suffices for the asymptotic N^(o(1))/polylog claims; fast multiplication is not needed merely to retain the exponent;
 - compile the resulting finite arithmetic program into a fixed TM2 table and prove its transition count.
 
@@ -136,13 +136,13 @@ These are planning estimates, not measured counts. They assume a specialized imp
 |---|---:|
 | Rational interval/fixed-point complex arithmetic, certified transcendental approximations, operation-cost lemmas | 8k–15k lines |
 | Specialized quadratic evaluator, transformation proofs, saddle/remainder integrals, Euler–Maclaurin branch, recursive cost | 8k–15k lines |
-| Cubic Phase I/II, higher-degree coefficient recursion, universal table/interpolation, FFT and precomputation proof | 20k–40k lines |
+| Cubic Phase I/II, higher-degree coefficient recursion, universal table/interpolation, certified numerical FFT specialization and precomputation proof (reusing Tau Ceti's main-branch matrix factorization) | 20k–40k lines |
 | TM2 compilation, bit-time interface, evaluator integration and final low/middle ledgers | 5k–10k lines |
 | **Total new evaluator and integration code** | **41k–80k lines** |
 
 Potentially add another substantial port/integration cost for the existing roughly 36k-line Nat.minFac formalization if it cannot be consumed as a compatible Lake dependency. The repeated-call wrapper itself is additional to the evaluator estimate; HighBandMinFacLift is only the first structural piece.
 
-**Feasibility assessment:** yes, it is mathematically and technically doable in principle, and the exact rational/shell specialization makes it much more plausible than formalizing both papers in full generality. It is nevertheless a major second formalization project, not a short final patch. The quadratic evaluator is the sensible first milestone: it closes the low band and supplies a major subroutine for the cubic evaluator. The cubic universal precomputation/FFT should then be tackled as its own project. In parallel, the high-band TM2 wrapper and the local integration of the minFac proof can proceed independently.
+**Feasibility assessment:** yes, it is mathematically and technically doable in principle, and the exact rational/shell specialization makes it much more plausible than formalizing both papers in full generality. It is nevertheless a major second formalization project, not a short final patch. The quadratic evaluator is the sensible first milestone: it closes the low band and supplies a major subroutine for the cubic evaluator. The cubic universal precomputation should then be tackled as its own project; the radix-two Fourier-matrix factorization can be reused from Tau Ceti after the toolchain upgrade, but the certified numerical FFT and its cost/error proof remain evaluator work. In parallel, the high-band TM2 wrapper and the local integration of the minFac proof can proceed independently.
 
 **Proof-completion checklist:**
 
