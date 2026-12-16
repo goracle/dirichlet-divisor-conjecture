@@ -228,6 +228,36 @@ complementary: they make the one-call stack-reset boundary explicit, while the
 Cmd route would avoid repeatedly interpreting a hand-built finite-state
 subroutine. Neither route currently proves complete factorization.
 
+## Binary-quotient routine lead (2026-12-16)
+
+The external factoring repository also contains a verified *bit-serial remainder*
+routine in `FactoringAux/Trial/Prog.lean` and `FactoringAux/Trial/Div.lean`.
+This is part of its slower trial-division machine, not its subexponential
+`Nat.minFac` machine, so it cannot be used as the factor finder. It is still
+useful as a design/proof template for the missing cofactor update:
+
+- `divstep_spec` proves one bit step
+  `R := (2*R+b) % d` in at most `14*w+8` SProg steps.
+- `nrLoop` composes those updates over the input bits.
+- `modD_spec` proves the complete remainder routine costs at most
+  `14*w^2 + 20*w + 6`, while restoring the dividend bit stack.
+
+The crucial observation is that the division step already branches on the
+borrow bit after subtracting `d` from `2*R+b`. That branch determines the
+corresponding quotient bit: no borrow means quotient bit one, borrow means
+zero. A quotient-producing variant can preserve that bit on a dedicated stack
+instead of discarding the branch result, while retaining the same quadratic
+bit-time shape. The output bits are naturally accumulated least-significant
+bit first because each new quotient bit is pushed on top while the dividend is
+read most-significant bit first.
+
+This is not yet a proved quotient routine, nor is the external SProg library
+imported locally. The next concrete arithmetic subgoal is to formalize this
+quotient-output variant and prove both:
+`val(quotientBits) = N / d` when `d > 0`, and a quadratic bound in the common
+width `w`. The local arithmetic ledger already has the intended quotient
+bit-cost charge; this would connect that charge to a real stack program.
+
 ## What this still does not prove
 
 The bridge bounds one invocation of the external minimum-factor machine on one cofactor. It does **not** construct a TM that repeatedly:
