@@ -61,13 +61,9 @@ with phase-factor error at most \(2/N^2\). Crucially, the cubic table key is fix
 and sums it over any block prefix. The call-count estimate `low_mode_calls_le` gives
 \(L\cdot\#\text{blocks}\le 3L(\log_2Y+1)N^{7/30}\), hence \(N^{7/30+o(1)}\) for polylogarithmic \(L\). This is below the target exponent.
 
-<<<<<<< HEAD
 **Low regime status (2026-12-15).** The aggregate summed-over-calls ledger (`LowModeAggregateLedger`) and its integration into the call count (`LowModeTotalCalls`) are in source. `LowModeMomentBlock` adds the exact moment expansion `lowShellTaylorBlock = e(hN/B)·∑_{m≤D} c_m μ_m(K,s;q₁,q₂,0)` with `D+1 = 672L+24\log_2N+6734`, the oracle transfer (extra error `ε·∑‖c_m‖`), and the weighted aggregate `2·#blocks·ε·Cc ≤ 1/N` under the precision budget `ε·Cc·6(\log_2Y+1)R ≤ 1/N`.
 
 **Still open in the low regime:** (i) the low band is table-free and cubic-primitive-free, but it is *not* evaluator-free: each block still needs the quadratic prefix moments `μ_m`, `m≤D`, in polylog time (the `q₃=0` case of the middle-band cubic contract, or a classical quadratic Gauss-sum evaluator), supplied here only as the hypothesis `eval`; (ii) a proof that `∑‖c_m‖ ≤ Cc` with `\log Cc = O(L+\log N)` (an `ℓ¹`/majorant bound on the weighted exponential-Taylor polynomial, expected `≲ (B+K)e^{2π(L+10)}`), which fixes the evaluator precision at `O(L+\log N)` bits.
-=======
-**Aggregate low-mode ledger:** now implemented in `LowModeAggregateLedger` and `LowModeTotalCalls`; see the formalization queue below. The remaining low/middle interface issue is the certified middle-mode cubic evaluator, not the low-mode error/call ledger.
->>>>>>> 30d735772ca848d6d3fd0c3d2b5929df9cabc8ec
 ### B. Middle Modes ($(\log N)^C < h \le 2H$): Cubic Phase Split & Hiary Evaluator
 On each dyadic column shell $X \le a < 2X$ ($X_0 \le X \le Y$), partition columns into blocks $a = B + k$ of length $K_X = \lfloor X/R \rfloor$. Expand the reciprocal phase around $B$:
 $$
@@ -83,7 +79,7 @@ $$
    |q_3| \ll \frac{H N}{X_0 R^3} = \frac{N^{1/15} \cdot N}{N^{3/10} \cdot N^{7/10}} = N^{1/15} = H,
    $$
    and at $X = X_0$ the block length is $K_{X_0} = \lfloor N^{3/10}/N^{7/30} \rfloor = N^{1/15} = H$, so $|q_3| \lesssim K_X$ throughout the middle regime.
-3. **Hiary cubic evaluation (external analytic input):** By Hiary's cubic exponential-sum algorithm (Theorem 2.2), an incomplete cubic sum $\sum_{k=0}^{K-1} t^r e(q_1 t + q_2 t^2 + q_3 t^3)$ with $|q_3| \lesssim K$ is evaluated to precision $2^{-p}$ in $(p + \log K)^{O(1)}$ time after an optional precomputation of size $O((1 + |q_3|)^4) = O(H^4) = O(N^{4/15}) \ll N^{3/10}$ (or directly in polylog time per query without a global table).
+3. **Hiary cubic evaluation (external analytic input):** `CubicShellMomentBlock` now proves the exact prefix-moment expansion of each middle Taylor block, with `D+1 = 24 log₂ N + 7694` moment queries, and proves the oracle-accuracy transfer plus its `≤ 1/N` weighted precision ledger under explicit hypotheses `eval` and `Cc`. These are interface results, not an implementation of the evaluator. The intended external primitive is Hiary's cubic exponential-sum algorithm (Theorem 2.2): an incomplete cubic sum $\sum_{k=0}^{K-1} t^r e(q_1 t + q_2 t^2 + q_3 t^3)$ with $|q_3| \lesssim K$ is evaluated to precision $2^{-p}$ in $(p + \log K)^{O(1)}$ time after an optional precomputation of size $O((1 + |q_3|)^4) = O(H^4) = O(N^{4/15}) \ll N^{3/10}$ (or directly in polylog time per query without a global table).
 4. **Total middle-mode cost:** There are $\le 2H$ harmonics and $\sum_{\text{shells}} \lceil X / K_X \rceil = O(R \log N)$ blocks. At polylog time per block, the query cost is
    $$
    O\bigl(H R (\log N)^{O(1)}\bigr) = O\bigl(N^{1/15 + 7/30} (\log N)^{O(1)}\bigr) = N^{3/10 + o(1)}.
@@ -100,7 +96,7 @@ The active kernel decay is now proved in `BandWeight`: the exact average transfo
 \[
 |\kappa(\xi)|\le \frac35 2^{20}\exp\!\left(-\frac{2}{\sqrt6}\sqrt{|\xi|}\right).
 \]
-This removes the former kernel-decay bottleneck; the remaining work is to transfer that pointwise bound through the integer lattice and sum the Poisson prefactors.
+This removes the former kernel-decay bottleneck. `BandTail` has formalized the two-sided floor-centered lattice tail and finite column/dyadic prefactor bounds; the exact bridge from `poisson_highBandWeight` to the full integer-lattice sum is now in source but awaits the next local build.
 
 **Filling the spatial window and tail (with two corrections).**
 Let $U=9(\ln N)^2$ and $L_T=YU/T$. The active-kernel decay expected from the integral/Fourier representation below is
@@ -143,19 +139,21 @@ $$
 1. **High-band kernel: complete.** `BandPartition.highThetaBand_partition` proves the finite dyadic partition. `BandWeight` proves support, \(C^2\) regularity, scaling, per-band Poisson summation, the exact \(F_{-1,1/5}\) transform-average identity, and the bound \(|\kappa(\xi)|\le(3/5)2^{20}e^{-(2/\sqrt6)\sqrt{|\xi|}}\).
 
 2. **High-band spatial lattice tail and central mode: in progress.**
-   * The user has build-validated the shifted model and weighted active-kernel tail through fixed-band column aggregation, including `highBand_model_tail_le`, `highBand_model_tail_shift_le`, `highBand_lattice_ray_tail_le`, `highBand_kernel_lattice_ray_tail_le`, the two-sided and $a/T$-weighted estimates, and `highBand_kernel_column_sum_tail_le`.
-   * Commits `7ce7d4d` and `341def3` add and repair active-kernel evenness (`highBandKernel_neg`), the centered-left / centered-right argument identities (`highBand_kernel_centered_left`, `highBand_kernel_centered_right`), and the finite column-prefactor bound $\sum_{1\le a\le Y}a/T\le Y^2/T$. The user has confirmed this layer builds.
-   * `highBand_dyadic_inverse_sum_le` proves $\sum_{j<J}(H2^j)^{-1}\le 2/H$. Commits `a42d0f6` and `4634e84` add `highBandKernelTailFactor`, `highBand_kernel_column_sum_tail_prefactor_le`, and `highBand_kernel_dyadic_column_sum_tail_le`. This combines the active-kernel tail with the finite $Y^2/T$ column prefactor and dyadic reciprocal sum into the finite envelope $2Y^2/H\cdot K(U)$ for generic offsets $\alpha_a\in[0,1]$ and the conservative range $0\le j<J$. Pending local `lake build` validation.
-   * Commit `fbf1fa7` adds `highBandFloorFraction`, the exact decomposition $x=\lfloor x\rfloor+\alpha$, the bounds $0\le\alpha<1$, floor-specialized centered-ray identities, and `highBand_kernel_floor_lattice_tail_le`. Pending local build.
-   * Commit `e436541` adds `highBand_kernel_nonneg_ray_summable` and `highBand_kernel_floor_centered_rays_summable`, proving absolute convergence of both floor-centered rays. Pending local build.
-   * Commit `aa90951` adds `highBand_kernel_floor_lattice_hasSum`: by absolute convergence and `Equiv.hasSum_iff`, the full kernel series over $b\in\mathbb Z$ is the sum of the two floor-centered rays. Pending local build.
-   * Still to prove: connect this full integer-lattice `HasSum` to the actual `poisson_highBandWeight` `HasSum`, whose natural-index summand pairs the shifts $x\pm(k+1)$ and whose right-hand side separately subtracts the zero-shift term $T^{-1}\kappa(Tx)$. Then match exact band indices $j\ge1$ and reconcile the central $ab=N$ contribution exactly once. With $U=9(\log N)^2$, the current model tail gives the conservative $N^{2/3-\sqrt3+o(1)}=o(N^{-1})$ estimate.
-3. **Middle-mode cubic block factorization and quartic Taylor tail.** Upgrade the reciprocal phase split to degree 3, expose the quartic remainder \(\mathcal R_4(t)=O(hNK_X^4/B^5)\), and prove the weighted Chebyshev/Taylor envelope on \(\mathcal E_2\) with error \(\le N^{-2}\). The rounded cubic key \(q_3\) and its range are already represented by the `Cubic*` groundwork, but the analytic remainder bridge and full aggregate ledger remain.
+   * The user has build-validated the shifted model and weighted active-kernel tail through fixed-band column aggregation, including `highBand_model_tail_le`, `highBand_model_tail_shift_le`, `highBand_lattice_ray_tail_le`, `highBand_kernel_lattice_ray_tail_le`, the two-sided and `a/T)-weighted estimates, and `highBand_kernel_column_sum_tail_le`.
+   * Commits `7ce7d4d` and `341def3` add active-kernel evenness, centered-left / centered-right argument identities, and the finite column-prefactor bound `∑_{a≤Y} a/T ≤ Y²/T`; the user confirmed this layer builds.
+   * Commits `a42d0f6` and `4634e84` add `highBandKernelTailFactor`, `highBand_kernel_column_sum_tail_prefactor_le`, and `highBand_kernel_dyadic_column_sum_tail_le`. This combines the active-kernel tail, finite `Y²/T) column prefactor, and dyadic reciprocal sum into the envelope `2Y²/H · K(U)` for the conservative range `0 ≤ j < J`; these aggregate lemmas were added after the last reported local build.
+   * Commits `fbf1fa7`, `e436541`, `aa90951`, and `2034f2e` formalize the floor fractional part `α=x-⌊x⌋`, its `[0,1)` bounds, absolute summability of the two centered rays, the unconditional full-lattice `HasSum`, and the indexing/equivalence corrections. The user has confirmed this layer builds.
+   * Commits `283491f` and `4ab195f` add `highBand_kernel_poisson_pair_hasSum` and `poisson_highBandWeight_integer_lattice`. The first removes the zero shift from the paired Poisson series by summability and the second identifies the finite active-band harmonic sum with the full bilateral lattice sum. These are the latest high-band proofs and are pending local `lake build` validation.
+   * Still to prove: specialize the generic finite dyadic/column aggregate to `αₐ=N/a-⌊N/a⌋`; match the actual band indices `j≥1` (the current finite envelope starts at `j=0`); turn the two-ray tail into the exact omitted-lattice contribution; and combine it with the common interior-window enumeration and central diagonal exactly once. With `U=9(log N)²`, the current model tail gives the conservative `N^{2/3-√3+o(1)}=o(N^{-1})` estimate.
 
-4. **Low-mode aggregate ledger complete in source; middle-mode evaluator interface remains open.**
-   * \`LowModeAggregateLedger\` sums the \(q_3=0\) per-sample error across harmonics and admissible samples, and proves the aggregate \(\le 1/N\) theorem \`lowBlockSamples_weighted_error_le_inv\`.
-   * \`LowModeTotalCalls\` isolates the low-band share of the total block-query term at its cheaper \(L\)-rate, via \`cubic_total_calls_low_separated_le\`. Claude's correction to the split-sum proof is commit \`9975cf7\`; integration build status for the latest concurrent source changes has not been reported here.
-   * `LowModeMomentBlock` / `CubicShellMomentBlock` / `MomentOracle` (pending local `lake build`): exact moment expansions of both Taylor blocks, the oracle-accuracy transfer, and the `≤ 1/N` aggregate under an explicit precision budget.
-   * **Middle mode:** remaining is to instantiate `eval` by the certified cubic exponential-sum theorem (coefficient range `|q₃| ≲ K`, polynomial weights, precision, query cost) and to bound `∑‖c_m‖`. The low-mode proof does not require or discharge the cubic input, only its `q₃=0` specialization.
+3. **Middle-mode cubic block factorization and evaluator interface.**
+   * The per-block Taylor error and quartic-tail groundwork are in `CubicBlockLedger` / `CubicEnvelope`.
+   * Commit `d9c7d40` adds `MomentOracle` and `CubicShellMomentBlock`. The middle Taylor block now has an exact prefix-moment expansion with `D+1=24 log₂N+7694` cubic moments, plus oracle-accuracy transfer and a weighted `≤1/N` precision ledger under explicit hypotheses `eval` and `Cc`. These modules are pending local build validation.
+   * Still open: instantiate `eval` with a certified Hiary-style cubic evaluator (`|q₃|≲K`, polynomial weights, accuracy, and polylogarithmic per-query cost), and prove the coefficient-mass bound `∑‖cₘ‖≤Cc` at a size compatible with the precision budget.
+
+4. **Low-mode aggregate and moment-evaluator interface.**
+   * `LowModeAggregateLedger` sums the `q₃=0` per-sample error over harmonics and admissible samples, proving `lowBlockSamples_weighted_error_le_inv`; `LowModeTotalCalls` isolates the cheaper low-band call charge via `cubic_total_calls_low_separated_le`.
+   * Commit `d9c7d40` adds `LowModeMomentBlock`: the low Taylor block expands exactly into `D+1=672L+24 log₂N+6734` quadratic prefix moments (`q₃=0)); the oracle-accuracy transfer and weighted `≤1/N` aggregate are formalized under explicit hypotheses `eval` and `Cc`. This source is pending local build validation.
+   * The low band is table-free and cubic-primitive-free, but not evaluator-free: a polylog-time quadratic prefix-moment evaluator and a coefficient-mass bound `∑‖cₘ‖≤Cc` with `log Cc=O(L+log N)` remain open. The low band only needs the `q₃=0` specialization of the middle evaluator contract.
 
 5. **End-to-end error and scale ledger.** Combine high-mode interior and tail, middle-mode, low-mode, small-column (\(a<X_0\)), and Sladkey low-forest contributions into one error bound \(\le 1/N\) and total deterministic runtime \(N^{3/10+o(1)}\).
