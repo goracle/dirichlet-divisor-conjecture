@@ -64,20 +64,25 @@ theorem highBand_log_sq_lt_rpow_half_eventually :
     isLittleO_log_rpow_atTop (by norm_num : 0 < (1 / 4 : ℝ))
   have htarget : ∀ᶠ x : ℝ in Filter.atTop, 0 < ‖x ^ (1 / 4 : ℝ)‖ := by
     filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with x hx
-    exact norm_pos_iff.mpr (Real.rpow_pos_of_pos hx _)
+    exact norm_pos_iff.mpr
+      (ne_of_gt (Real.rpow_pos_of_pos hx (1 / 4 : ℝ)))
   have hlt := hlog.eventuallyLT_norm_of_eventually_pos htarget
   filter_upwards [hlt, Filter.eventually_gt_atTop (1 : ℝ)] with x hx hx1
   have hlogpos : 0 < Real.log x := Real.log_pos hx1
   have hpowpos : 0 < x ^ (1 / 4 : ℝ) :=
     Real.rpow_pos_of_pos (by linarith) _
   have hlinear : Real.log x < x ^ (1 / 4 : ℝ) := by
-    simpa [Real.norm_eq_abs, abs_of_pos hlogpos, abs_of_pos hpowpos] using hx
+    have hnorm := hx
+    rw [Real.norm_of_nonneg (le_of_lt hlogpos),
+      Real.norm_of_nonneg (le_of_lt hpowpos)] at hnorm
+    exact hnorm
   have hsquare :
       (Real.log x) ^ 2 < (x ^ (1 / 4 : ℝ)) ^ 2 := by
     nlinarith
   have hpow :
       (x ^ (1 / 4 : ℝ)) ^ 2 = x ^ (1 / 2 : ℝ) := by
-    rw [← Real.rpow_natCast, Real.rpow_mul (le_of_lt (by linarith : 0 < x))]
+    rw [← Real.rpow_mul_natCast (le_of_lt (by linarith : 0 < x))
+      (1 / 4 : ℝ) 2]
     norm_num
   exact lt_of_lt_of_eq hsquare hpow
 
@@ -113,7 +118,8 @@ theorem highBand_common_window_radius_lt_self :
         ((9 : ℝ) ^ 5) ^ (1 / 5 : ℝ) ≤ (N : ℝ) ^ (1 / 5 : ℝ) :=
       Real.rpow_le_rpow (by positivity) hNlower (by norm_num)
     have hrootEq : ((9 : ℝ) ^ 5) ^ (1 / 5 : ℝ) = 9 := by
-      rw [← Real.rpow_natCast, Real.rpow_mul (by norm_num : 0 ≤ (9 : ℝ))]
+      rw [← Real.rpow_natCast (9 : ℝ) 5,
+        ← Real.rpow_mul (by norm_num : 0 ≤ (9 : ℝ))]
       norm_num
     have hroot : 9 ≤ (N : ℝ) ^ (1 / 5 : ℝ) := by
       rw [← hrootEq]
@@ -126,15 +132,23 @@ theorem highBand_common_window_radius_lt_self :
       norm_num
     have hNbound :
         9 * (N : ℝ) ^ (4 / 5 : ℝ) ≤ (N : ℝ) := by
+      have hmult :=
+        mul_le_mul_of_nonneg_left hroot
+          (Real.rpow_nonneg (le_of_lt hNpos) (4 / 5 : ℝ))
       calc
         9 * (N : ℝ) ^ (4 / 5 : ℝ)
-            ≤ (N : ℝ) ^ (4 / 5 : ℝ) *
-                (N : ℝ) ^ (1 / 5 : ℝ) :=
-              mul_le_mul_of_nonneg_left hroot
-                (Real.rpow_nonneg (le_of_lt hNpos) _)
+            = (N : ℝ) ^ (4 / 5 : ℝ) * 9 := by ring
+        _ ≤ (N : ℝ) ^ (4 / 5 : ℝ) *
+              (N : ℝ) ^ (1 / 5 : ℝ) := hmult
         _ = (N : ℝ) := hpower
     have hrad :=
       highBand_common_window_radius_le N Y H hNge2 hY hH
+    have hpowAdd :
+        (N : ℝ) ^ (3 / 10 : ℝ) * (N : ℝ) ^ (1 / 2 : ℝ) =
+          (N : ℝ) ^ (4 / 5 : ℝ) := by
+      rw [← Real.rpow_add hNpos]
+      congr 1
+      norm_num
     have hsmall :
         9 * (N : ℝ) ^ (3 / 10 : ℝ) *
             (Real.log (N : ℝ)) ^ 2 <
@@ -145,10 +159,9 @@ theorem highBand_common_window_radius_lt_self :
             < 9 * (N : ℝ) ^ (3 / 10 : ℝ) *
                 (N : ℝ) ^ (1 / 2 : ℝ) :=
               mul_lt_mul_of_pos_left hlogSq (by positivity)
-        _ = 9 * (N : ℝ) ^ (4 / 5 : ℝ) := by
-              rw [← Real.rpow_add hNpos]
-              congr 2
-              norm_num
+        _ = 9 * ((N : ℝ) ^ (3 / 10 : ℝ) *
+              (N : ℝ) ^ (1 / 2 : ℝ)) := by ring
+        _ = 9 * (N : ℝ) ^ (4 / 5 : ℝ) := by rw [hpowAdd]
     exact lt_of_le_of_lt hrad (lt_of_lt_of_le hsmall hNbound)
 
 /-- Explicit factorization-call count at the balanced scales:
