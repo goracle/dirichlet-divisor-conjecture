@@ -3444,5 +3444,186 @@ theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_and_
         highBandDivisorGenerationCostUpperBound m)
     hN hY hH hCpackage hPackage
 
+
+/-- For every positive exponent, the square of log(n)+1 is bounded by a
+constant times n^epsilon, uniformly for all n≥1. This uses the global
+inequality log x ≤ x^δ/δ rather than an eventual asymptotic estimate. -/
+theorem highBand_log_add_one_sq_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_log : ℝ, 0 ≤ C_log ∧
+      ∀ n : ℕ, 1 ≤ n →
+        (Real.log (n : ℝ) + 1) ^ 2 ≤
+          C_log * (n : ℝ) ^ ε := by
+  let δ : ℝ := ε / 2
+  let A : ℝ := 1 / δ + 1
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  refine ⟨A ^ 2, sq_nonneg A, ?_⟩
+  intro n hn
+  have hnreal : 1 ≤ (n : ℝ) := by exact_mod_cast hn
+  have hnpos : 0 < (n : ℝ) := lt_of_lt_of_le zero_lt_one hnreal
+  have hlog :
+      Real.log (n : ℝ) ≤ (n : ℝ) ^ δ / δ :=
+    Real.log_le_rpow_div (Nat.cast_nonneg n) hδ
+  have hpowone : 1 ≤ (n : ℝ) ^ δ := by
+    calc
+      1 = (1 : ℝ) ^ δ := by simp
+      _ ≤ (n : ℝ) ^ δ :=
+        Real.rpow_le_rpow (by norm_num) hnreal hδ.le
+  have hsum :
+      Real.log (n : ℝ) + 1 ≤ A * (n : ℝ) ^ δ := by
+    dsimp [A]
+    calc
+      Real.log (n : ℝ) + 1
+          ≤ (n : ℝ) ^ δ / δ + (n : ℝ) ^ δ :=
+            add_le_add hlog hpowone
+      _ = (1 / δ + 1) * (n : ℝ) ^ δ := by ring
+  have hsum_nonneg : 0 ≤ Real.log (n : ℝ) + 1 := by
+    exact add_nonneg (Real.log_nonneg hnreal) zero_le_one
+  have hupper_nonneg : 0 ≤ A * (n : ℝ) ^ δ := by positivity
+  have hsquare :
+      (Real.log (n : ℝ) + 1) ^ 2 ≤
+        (A * (n : ℝ) ^ δ) ^ 2 := by
+    have hprod :
+        0 ≤
+          (A * (n : ℝ) ^ δ - (Real.log (n : ℝ) + 1)) *
+            (A * (n : ℝ) ^ δ + (Real.log (n : ℝ) + 1)) :=
+      mul_nonneg (sub_nonneg.mpr hsum)
+        (add_nonneg hupper_nonneg hsum_nonneg)
+    nlinarith
+  have hpow :
+      ((n : ℝ) ^ δ) ^ 2 = (n : ℝ) ^ ε := by
+    rw [← Real.rpow_mul_natCast (le_of_lt hnpos) δ 2]
+    change (n : ℝ) ^ (δ * 2) = (n : ℝ) ^ ε
+    congr 1
+    dsimp [δ]
+    ring
+  calc
+    (Real.log (n : ℝ) + 1) ^ 2
+        ≤ (A * (n : ℝ) ^ δ) ^ 2 := hsquare
+    _ = A ^ 2 * ((n : ℝ) ^ δ) ^ 2 := by ring
+    _ = A ^ 2 * (n : ℝ) ^ ε := by rw [hpow]
+
+/-- Bit-operation proxy for recursive divisor expansion using schoolbook
+binary multiplication: each of tau(n)(Omega(n)+1) partial-product updates
+is charged O((log n+1)^2) bit operations. -/
+noncomputable def highBandDivisorGenerationBitCostUpperBound
+    (n : ℕ) : ℝ :=
+  highBandDivisorGenerationCostUpperBound n *
+    (Real.log (n : ℝ) + 1) ^ 2
+
+/-- The schoolbook bit-cost proxy for producing the entire divisor list is
+still subpower. The proof combines the divisor-tree count with the global
+logarithmic envelope. -/
+theorem highBand_divisor_generation_bit_cost_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_bit : ℝ, 0 ≤ C_bit ∧
+      ∀ n : ℕ, 0 < n →
+        highBandDivisorGenerationBitCostUpperBound n ≤
+          C_bit * (n : ℝ) ^ ε := by
+  have hδ : 0 < ε / 2 := by positivity
+  obtain ⟨C_gen, hCgen, hGen⟩ :=
+    highBand_divisor_generation_cost_rpow_envelope (ε / 2) hδ
+  obtain ⟨C_log, hClog, hLog⟩ :=
+    highBand_log_add_one_sq_rpow_envelope (ε / 2) hδ
+  refine ⟨C_gen * C_log, mul_nonneg hCgen hClog, ?_⟩
+  intro n hn
+  have hn1 : 1 ≤ n := Nat.succ_le_iff.mpr hn
+  have hgen :
+      highBandDivisorGenerationCostUpperBound n ≤
+        C_gen * (n : ℝ) ^ (ε / 2) :=
+    hGen n (Nat.ne_of_gt hn)
+  have hlog :
+      (Real.log (n : ℝ) + 1) ^ 2 ≤
+        C_log * (n : ℝ) ^ (ε / 2) :=
+    hLog n hn1
+  calc
+    highBandDivisorGenerationBitCostUpperBound n
+        ≤ (C_gen * (n : ℝ) ^ (ε / 2)) *
+            (C_log * (n : ℝ) ^ (ε / 2)) := by
+          unfold highBandDivisorGenerationBitCostUpperBound
+          exact mul_le_mul hgen hlog (by positivity) (by positivity)
+    _ = (C_gen * C_log) *
+          ((n : ℝ) ^ (ε / 2) * (n : ℝ) ^ (ε / 2)) := by ring
+    _ = (C_gen * C_log) * (n : ℝ) ^ ((ε / 2) + (ε / 2)) := by
+          rw [← Real.rpow_add (Nat.cast_pos.mpr hn)]
+    _ = (C_gen * C_log) * (n : ℝ) ^ ε := by
+          congr 1
+          congr 1
+          ring
+
+/-- Stronger complete-factorization cost proxy: repeated minimum-factor
+calls plus the schoolbook bit cost of expanding all divisors. Under an
+arbitrary per-call m^epsilon envelope, this complete package has an
+arbitrarily small power envelope as well. -/
+theorem highBand_complete_factorization_bit_cost_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_iter C_bit : ℝ, 0 ≤ C_iter ∧ 0 ≤ C_bit ∧
+      ∀ n : ℕ, n ≠ 0 → ∀ C_F : ℝ, 0 ≤ C_F →
+        highBandRepeatedMinFacCostUpperBound n C_F (ε / 2) +
+            highBandDivisorGenerationBitCostUpperBound n ≤
+          (C_iter * C_F + C_bit) * (n : ℝ) ^ ε := by
+  have hδ : 0 < ε / 2 := by positivity
+  obtain ⟨C_iter, hCiter, hMinFac⟩ :=
+    highBand_repeated_minFac_cost_upper_bound_rpow_envelope (ε / 2) hδ
+  obtain ⟨C_bit, hCbit, hDivisorGen⟩ :=
+    highBand_divisor_generation_bit_cost_rpow_envelope ε hε
+  refine ⟨C_iter, C_bit, hCiter, hCbit, ?_⟩
+  intro n hn C_F hCF
+  calc
+    highBandRepeatedMinFacCostUpperBound n C_F (ε / 2) +
+        highBandDivisorGenerationBitCostUpperBound n
+        ≤ (C_iter * C_F) * (n : ℝ) ^ ε +
+            C_bit * (n : ℝ) ^ ε :=
+      add_le_add (hMinFac n hn C_F hCF) (hDivisorGen n hn)
+    _ = (C_iter * C_F + C_bit) * (n : ℝ) ^ ε := by ring
+
+/-- End-to-end high-band window cost with the divisor-list expansion charged
+in schoolbook bit operations. The only remaining arithmetic complexity input
+is the per-call cost envelope for the external minimum-factor routine. -/
+theorem highBand_factorization_work_eventually_balanced_log_count_of_minFac_and_divisor_generation_bit_rpow_envelope
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∃ C_iter C_bit C_tau : ℝ,
+        0 ≤ C_iter ∧ 0 ≤ C_bit ∧ 0 ≤ C_tau ∧
+          ∀ N Y : ℕ, ∀ H C_F : ℝ,
+            N₀ ≤ (N : ℝ) →
+            Y ^ 30 ≤ N ^ 11 →
+            (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+            0 ≤ C_F →
+            highBandFactorizationWork N Y (highBandFiniteBandCount N)
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (fun m =>
+                  highBandRepeatedMinFacCostUpperBound m C_F (ε / 2) +
+                    highBandDivisorGenerationBitCostUpperBound m) ≤
+              (N : ℝ) ^ (3 / 10 : ℝ) *
+                (18 * (Real.log (N : ℝ)) ^ 2 + 1) *
+                  ((C_iter * C_F + C_bit) * (2 * (N : ℝ)) ^ ε +
+                    (3 / Real.log 2 * Real.log (N : ℝ)) *
+                      (C_tau * (2 * (N : ℝ)) ^ ε)) := by
+  obtain ⟨C_iter, C_bit, hCiter, hCbit, hArithmetic⟩ :=
+    highBand_complete_factorization_bit_cost_rpow_envelope ε hε
+  obtain ⟨N₀, hN₀, C_tau, hCtau, hWork⟩ :=
+    highBand_factorization_work_eventually_balanced_log_count_of_factor_rpow_envelope
+      ε hε
+  refine ⟨N₀, hN₀, C_iter, C_bit, C_tau,
+    hCiter, hCbit, hCtau, ?_⟩
+  intro N Y H C_F hN hY hH hCF
+  let C_package : ℝ := C_iter * C_F + C_bit
+  have hCpackage : 0 ≤ C_package := by
+    dsimp [C_package]
+    positivity
+  have hPackage :
+      ∀ m : ℕ, 0 < m →
+        highBandRepeatedMinFacCostUpperBound m C_F (ε / 2) +
+            highBandDivisorGenerationBitCostUpperBound m ≤
+          C_package * (m : ℝ) ^ ε := by
+    intro m hm
+    simpa [C_package] using hArithmetic m (Nat.ne_of_gt hm) C_F hCF
+  exact hWork N Y H C_package
+    (fun m =>
+      highBandRepeatedMinFacCostUpperBound m C_F (ε / 2) +
+        highBandDivisorGenerationBitCostUpperBound m)
+    hN hY hH hCpackage hPackage
+
 end ThreeTen
 end DirichletDivisor
