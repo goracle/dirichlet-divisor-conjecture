@@ -2245,6 +2245,176 @@ theorem highBand_kernel_floor_lattice_finite_prefix_decomp
       rw [hLsplit, hRsplit]
       ring
 
+/-- The finite-prefix decomposition in actual divisor coordinates.
+Each retained lattice point is written as the positive integer pair (a,b),
+and every summand is evaluated at the arithmetic displacement N-a*b. -/
+theorem highBand_column_arithmetic_lattice_finite_prefix_decomp
+    (N a : ℕ) (U T : ℝ) (ha : 1 ≤ a)
+    (hU : 0 ≤ U) (hT : 1 ≤ T) :
+    (∑' b : ℤ,
+      highBandKernel
+        ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)))) =
+      (∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))) +
+      (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))) +
+      (∑' n : ℕ,
+        if (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))
+        else 0) +
+      (∑' n : ℕ,
+        if (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
+        else 0) := by
+  let x : ℝ := (N : ℝ) / (a : ℝ)
+  let alpha : ℝ := highBandColumnFraction N a
+  have hTpos : 0 < T := lt_of_lt_of_le (by norm_num) hT
+  have hgeneric :=
+    highBand_kernel_floor_lattice_finite_prefix_decomp T x U hT hU
+  have hfull :
+      (∑' b : ℤ,
+        highBandKernel
+          ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)))) =
+      ∑' b : ℤ, highBandKernel (T * (x - (b : ℝ))) := by
+    apply tsum_congr
+    intro b
+    rw [highBand_kernel_column_argument_eq N a b T ha]
+  have hLfin :
+      (∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+          highBandKernel
+            (T * (alpha + (n : ℝ)))) =
+      (∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))) := by
+    apply Finset.sum_congr rfl
+    intro n hn
+    exact highBand_column_floor_left_kernel_eq N a n T ha
+  have hRfin :
+      (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+          highBandKernel
+            (T * (1 - alpha + (n : ℝ)))) =
+      (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))) := by
+    apply Finset.sum_congr rfl
+    intro n hn
+    exact highBand_column_floor_right_kernel_eq N a n T ha
+  have hLtail :
+      (∑' n : ℕ,
+        if U ≤ T * (alpha + (n : ℝ)) then
+          highBandKernel (T * (alpha + (n : ℝ))) else 0) =
+      (∑' n : ℕ,
+        if (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| then
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)))
+        else 0) := by
+    apply tsum_congr
+    intro n
+    by_cases hc : U ≤ T * (alpha + (n : ℝ))
+    · have hc' :=
+        (highBand_column_floor_left_cutoff_iff N a n U T ha hTpos).mp hc
+      simp only [if_pos hc, if_pos hc',
+        highBand_column_floor_left_kernel_eq N a n T ha]
+    · have hc' :
+          ¬ (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n) : ℤ) : ℝ)| := by
+        intro hh
+        exact hc
+          ((highBand_column_floor_left_cutoff_iff N a n U T ha hTpos).mpr hh)
+      simp only [if_neg hc, if_neg hc']
+  have hRtail :
+      (∑' n : ℕ,
+        if U ≤ T * (1 - alpha + (n : ℝ)) then
+          highBandKernel (T * (1 - alpha + (n : ℝ))) else 0) =
+      (∑' n : ℕ,
+        if (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| then
+          highBandKernel
+            ((T / (a : ℝ)) *
+              ((N : ℝ) - (a : ℝ) *
+                ((highBandCenteredIntEquiv
+                  (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)))
+        else 0) := by
+    apply tsum_congr
+    intro n
+    by_cases hc : U ≤ T * (1 - alpha + (n : ℝ))
+    · have hc' :=
+        (highBand_column_floor_right_cutoff_iff N a n U T ha hTpos).mp hc
+      simp only [if_pos hc, if_pos hc',
+        highBand_column_floor_right_kernel_eq N a n T ha]
+    · have hc' :
+          ¬ (a : ℝ) * U / T ≤
+            |(N : ℝ) - (a : ℝ) *
+              ((highBandCenteredIntEquiv
+                (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n) : ℤ) : ℝ)| := by
+        intro hh
+        exact hc
+          ((highBand_column_floor_right_cutoff_iff N a n U T ha hTpos).mpr hh)
+      simp only [if_neg hc, if_neg hc']
+  calc
+    (∑' b : ℤ,
+        highBandKernel
+          ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)))) =
+        ∑' b : ℤ, highBandKernel (T * (x - (b : ℝ))) := hfull
+    _ = (∑ n ∈ Finset.range
+          ⌈U / T - highBandColumnFraction N a⌉₊,
+          highBandKernel (T * (alpha + (n : ℝ)))) +
+        (∑ n ∈ Finset.range
+          ⌈U / T - (1 - highBandColumnFraction N a)⌉₊,
+          highBandKernel (T * (1 - alpha + (n : ℝ)))) +
+        (∑' n : ℕ,
+          if U ≤ T * (alpha + (n : ℝ)) then
+            highBandKernel (T * (alpha + (n : ℝ))) else 0) +
+        (∑' n : ℕ,
+          if U ≤ T * (1 - alpha + (n : ℝ)) then
+            highBandKernel (T * (1 - alpha + (n : ℝ))) else 0) := by
+        simpa [x, alpha, highBandColumnFraction] using hgeneric
+    _ = _ := by rw [hLfin, hRfin, hLtail, hRtail]
+
 /-- Finite dyadic aggregation of the arithmetic-coordinate omitted tails
 for the actual divisor columns N/a. This is exactly the same tail envelope
 as the floor-ray estimate, now indexed by the integer products N-a*b. -/
