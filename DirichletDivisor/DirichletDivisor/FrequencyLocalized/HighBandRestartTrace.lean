@@ -175,6 +175,63 @@ theorem calls_lt_input_size {M : HighBandMinFacMachine} :
   rw [highBand_nat_size_eq_log_two_add_one n hn]
   omega
 
+
+/-- Binary storage needed for the emitted factors, reserving one delimiter
+cell after each encoded factor. This is the size of the concatenated output
+buffer when factor boundaries are explicitly marked. -/
+def encodedFactorStorageCells {M : HighBandMinFacMachine} {n : ℕ}
+    (t : HighBandMinFacRestartTrace M n) : ℕ :=
+  (t.factors.map (fun p => (Computability.encodeNat p).length + 1)).sum
+
+/-- A list of nonnegative entries individually bounded by B has total sum at
+most its length times B. -/
+private theorem list_sum_le_length_mul_bound
+    (l : List ℕ) (B : ℕ) (h : ∀ x ∈ l, x ≤ B) :
+    l.sum ≤ l.length * B := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+      have ha : a ≤ B := h a (by simp)
+      have htail : ∀ x ∈ l, x ≤ B := by
+        intro x hx
+        exact h x (by simp [hx])
+      have hsum := ih htail
+      simp only [List.sum_cons, List.length_cons]
+      omega
+
+/-- The full encoded factor list, including one delimiter cell per factor,
+uses at most L(L+1) cells, where L is the original input bit length.
+
+Each factor divides the original input and therefore has at most L bits.
+There are fewer than L factors by calls_lt_input_size. This quadratic
+buffer bound is one of the space estimates needed by a concrete restart
+wrapper. -/
+theorem encodedFactorStorageCells_le_size_mul_size_add_one
+    {M : HighBandMinFacMachine} {n : ℕ}
+    (t : HighBandMinFacRestartTrace M n) (hn : 0 < n) :
+    t.encodedFactorStorageCells ≤ Nat.size n * (Nat.size n + 1) := by
+  unfold encodedFactorStorageCells
+  calc
+    (t.factors.map (fun p => (Computability.encodeNat p).length + 1)).sum
+        ≤ (t.factors.map (fun p => (Computability.encodeNat p).length + 1)).length *
+            (Nat.size n + 1) := by
+          apply list_sum_le_length_mul_bound
+          intro k hk
+          obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hk
+          have hmem : p ∈ n.primeFactorsList := by
+            rw [← factors_eq_primeFactorsList t, highBandRepeatedMinFacOutput]
+            exact hp
+          have hp_le : p ≤ n := Nat.le_of_mem_primeFactorsList hmem
+          have hbits : (Computability.encodeNat p).length ≤ Nat.size n := by
+            rw [highBand_encodeNat_length_eq_size]
+            exact Nat.size_le_size hp_le
+          exact Nat.add_le_add_right hbits 1
+    _ = t.factors.length * (Nat.size n + 1) := by simp
+    _ = t.calls * (Nat.size n + 1) := by
+          rw [← calls_eq_factors_length t]
+    _ ≤ Nat.size n * (Nat.size n + 1) :=
+          Nat.mul_le_mul_right _ (Nat.le_of_lt (calls_lt_input_size t hn))
+
 /-- A restarted trace exists for every positive input. -/
 theorem exists_of_pos (M : HighBandMinFacMachine) :
     ∀ n : ℕ, 0 < n → Nonempty (HighBandMinFacRestartTrace M n) := by
