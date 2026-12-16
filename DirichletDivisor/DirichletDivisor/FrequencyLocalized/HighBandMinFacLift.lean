@@ -666,9 +666,11 @@ theorem highBandMinFacLiftOneCall_init_eq (M : HighBandMinFacMachine)
     | inl k =>
         by_cases hk : k = M.machine.tm.k₀
         · subst k
-          simp [Turing.initList, highBandMinFacLiftOneCallFinTM2,
-            highBandMinFacLiftOneCallInput, highBandLiftCfg,
-            highBandLiftStacks]
+          change highBandMinFacLiftOneCallInput M n =
+            ((Turing.initList M.machine.tm
+              (List.map M.machine.inputAlphabet.invFun
+                (Computability.encodeNat n))).stk M.machine.tm.k₀).map some
+          rfl
         · simp [Turing.initList, highBandMinFacLiftOneCallFinTM2,
             highBandMinFacLiftOneCallInput, highBandLiftCfg,
             highBandLiftStacks, hk]
@@ -705,10 +707,9 @@ theorem highBandMinFacLiftOneCall_return_step (M : HighBandMinFacMachine)
     | inl k =>
         by_cases hk : k = M.machine.tm.k₁
         · subst k
-          simp [Turing.TM2.stepAux, highBandMinFacLiftOneCallWrapper,
-            highBandLiftStacks, highBandMinFacHaltConfig,
-            highBandMinFacLiftOneCallOutput, highBandMinFacOutput,
-            Turing.haltList, highBandMinFacLiftOneCallFinTM2]
+          change highBandMinFacLiftOneCallOutput M n =
+            (highBandMinFacOutput M n).map some
+          rfl
         · simp [Turing.TM2.stepAux, highBandMinFacLiftOneCallWrapper,
             highBandLiftStacks, highBandMinFacHaltConfig,
             Turing.haltList, highBandMinFacLiftOneCallFinTM2, hk]
@@ -797,8 +798,15 @@ def highBandMinFacLiftOneCallComputableInTime (M : HighBandMinFacMachine) :
   time := fun s => M.machine.time s + 1
   outputsFun := by
     intro n
-    simpa only [Equiv.refl_apply, List.map_id,
-      highBandMinFacLiftOneCallInput, List.length_map] using
+    change Turing.TM2OutputsInTime
+      (highBandMinFacLiftOneCallFinTM2 M)
+      (List.map (fun x => x) (highBandMinFacLiftOneCallInput M n))
+      (some (List.map (fun x => x)
+        (highBandMinFacLiftOneCallEncodeOutput M (Nat.minFac n))))
+      (M.machine.time
+        (highBandMinFacLiftOneCallInput M n).length + 1)
+    simpa only [List.map_id, highBandMinFacLiftOneCallInput,
+      List.length_map] using
       highBandMinFacLiftOneCall_outputs M n
 
 /-- Every stack alphabet of the bundled one-call machine is finite. -/
