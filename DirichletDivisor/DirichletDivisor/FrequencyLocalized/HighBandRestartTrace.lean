@@ -251,6 +251,98 @@ theorem encodedFactorStorageCells_le_two_mul_size_sq
     nlinarith
   exact hbuffer.trans hquad
 
+
+/-- For positive entries, the product of the powers
+\(2^{\lfloor\log_2 p\rfloor}\) is bounded by the product of the entries. -/
+private theorem list_pow_two_sum_log_le_prod :
+    ∀ l : List ℕ, (∀ p ∈ l, 0 < p) →
+      2 ^ (l.map (Nat.log 2)).sum ≤ l.prod := by
+  intro l
+  induction l with
+  | nil =>
+      intro _
+      simp
+  | cons p ps ih =>
+      intro hpos
+      have hp0 : p ≠ 0 := by
+        have hp := hpos p (by simp)
+        omega
+      have htail : ∀ q ∈ ps, 0 < q := by
+        intro q hq
+        exact hpos q (by simp [hq])
+      have hp : 2 ^ Nat.log 2 p ≤ p := Nat.pow_log_le_self 2 hp0
+      have hps := ih htail
+      simpa only [List.map_cons, List.sum_cons, List.prod_cons, pow_add] using
+        (Nat.mul_le_mul hp hps)
+
+/-- The sum of binary lengths of positive list entries is the sum of their
+floor-logarithms plus the number of entries. -/
+private theorem list_size_sum_eq_log_sum_add_length
+    (l : List ℕ) (hpos : ∀ p ∈ l, 0 < p) :
+    (l.map Nat.size).sum = (l.map (Nat.log 2)).sum + l.length := by
+  induction l with
+  | nil => simp
+  | cons p ps ih =>
+      have hp : 0 < p := hpos p (by simp)
+      have htail : ∀ q ∈ ps, 0 < q := by
+        intro q hq
+        exact hpos q (by simp [hq])
+      simp only [List.map_cons, List.sum_cons, List.length_cons]
+      rw [highBand_nat_size_eq_log_two_add_one p hp, ih htail]
+      omega
+
+/-- Encoding every factor in binary and inserting one delimiter after each
+factor takes only linear space in the input bit length.
+
+The key point is multiplicativity of the product of the emitted primes:
+the sum of their floor-logarithms is at most the floor-logarithm of the
+original input. The extra one bit for each factor encoding and one delimiter
+per factor cost at most two more times the number of factors; that count is
+itself at most \(\log_2 n\). -/
+theorem encodedFactorStorageCells_le_three_mul_size
+    {M : HighBandMinFacMachine} {n : ℕ}
+    (t : HighBandMinFacRestartTrace M n) (hn : 0 < n) :
+    t.encodedFactorStorageCells ≤ 3 * Nat.size n := by
+  have hpos : ∀ p ∈ t.factors, 0 < p := by
+    intro p hp
+    have hprime : Nat.Prime p := factors_all_prime t p hp
+    omega
+  have hpow :
+      2 ^ (t.factors.map (Nat.log 2)).sum ≤ t.factors.prod :=
+    list_pow_two_sum_log_le_prod t.factors hpos
+  rw [factors_prod_eq t] at hpow
+  have hlogsum :
+      (t.factors.map (Nat.log 2)).sum ≤ Nat.log 2 n :=
+    Nat.le_log_of_pow_le (by decide : 1 < 2) hpow
+  have hlength : t.factors.length ≤ Nat.log 2 n := by
+    rw [← calls_eq_factors_length t]
+    exact calls_le_nat_log_two t hn
+  have hlogsize : Nat.log 2 n ≤ Nat.size n := by
+    rw [highBand_nat_size_eq_log_two_add_one n hn]
+    omega
+  have hencoded :
+      t.encodedFactorStorageCells =
+        (t.factors.map Nat.size).sum + t.factors.length := by
+    unfold encodedFactorStorageCells
+    induction t.factors with
+    | nil => simp
+    | cons p ps ih =>
+        simp only [List.map_cons, List.sum_cons, List.length_cons]
+        rw [highBand_encodeNat_length_eq_size, ih]
+        omega
+  have hsize :
+      (t.factors.map Nat.size).sum =
+        (t.factors.map (Nat.log 2)).sum + t.factors.length :=
+    list_size_sum_eq_log_sum_add_length t.factors hpos
+  calc
+    t.encodedFactorStorageCells
+        = (t.factors.map (Nat.log 2)).sum + 2 * t.factors.length := by
+          rw [hencoded, hsize]
+          omega
+    _ ≤ Nat.log 2 n + 2 * Nat.log 2 n := by omega
+    _ = 3 * Nat.log 2 n := by omega
+    _ ≤ 3 * Nat.size n := Nat.mul_le_mul_left 3 hlogsize
+
 /-- A restarted trace exists for every positive input. -/
 theorem exists_of_pos (M : HighBandMinFacMachine) :
     ∀ n : ℕ, 0 < n → Nonempty (HighBandMinFacRestartTrace M n) := by
