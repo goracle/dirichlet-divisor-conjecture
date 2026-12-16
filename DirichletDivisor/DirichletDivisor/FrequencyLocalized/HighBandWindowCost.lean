@@ -219,6 +219,132 @@ theorem highBand_central_pair_kernel_contribution
     exact_mod_cast hab
   simp [highBandPairKernelContribution, hprod]
 
+/-- A retained left-ray prefix point is in the band-specific
+arithmetic interior, not merely in the larger common factorization window. -/
+theorem highBand_column_floor_left_prefix_mem_band_interior
+    (N a Y n : ℕ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hn : n < ⌈U / T - highBandColumnFraction N a⌉₊) :
+    (a, (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)).toNat) ∈
+        highBandBandInteriorPairSet N Y U H T := by
+  let z : ℤ := highBandCenteredIntEquiv
+    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)
+  have hTpos : 0 < T := lt_of_lt_of_le hH hHT
+  have hnotcut : ¬ U ≤ T * (highBandColumnFraction N a + (n : ℝ)) := by
+    intro hc
+    have hn₀ := (highBand_lattice_ray_cutoff_iff U T
+      (highBandColumnFraction N a) hTpos n).mp hc
+    omega
+  have hlocalZ :
+      |(N : ℝ) - (a : ℝ) * (z : ℝ)| < (a : ℝ) * U / T := by
+    have hnot :
+        ¬ (a : ℝ) * U / T ≤ |(N : ℝ) - (a : ℝ) * (z : ℝ)| := by
+      intro hle
+      exact hnotcut
+        ((highBand_column_floor_left_cutoff_iff
+          N a n U T ha hTpos).2 hle)
+    exact lt_of_not_ge hnot
+  have hzpos := highBand_column_interior_translate_pos
+    N a Y z U H T haY hU hH hHT hwindow hlocalZ
+  have hzcast : (z.toNat : ℝ) = (z : ℝ) := by
+    exact_mod_cast (Int.toNat_of_nonneg (le_of_lt hzpos))
+  have hlocalNat :
+      |(N : ℝ) - (a : ℝ) * (z.toNat : ℝ)| < (a : ℝ) * U / T := by
+    rw [hzcast]
+    exact hlocalZ
+  have hcommon :=
+    highBand_column_floor_left_prefix_mem_factorizationPairSet
+      N a Y n U H T ha haY hU hH hHT hwindow hn
+  unfold highBandBandInteriorPairSet
+  rw [Finset.mem_filter]
+  exact ⟨hcommon, by simpa [z] using hlocalNat⟩
+
+/-- A retained right-ray prefix point is in the band-specific
+arithmetic interior. -/
+theorem highBand_column_floor_right_prefix_mem_band_interior
+    (N a Y n : ℕ) (U H T : ℝ)
+    (ha : 1 ≤ a) (haY : a ≤ Y)
+    (hU : 0 ≤ U) (hH : 0 < H) (hHT : H ≤ T)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ))
+    (hn : n < ⌈U / T - (1 - highBandColumnFraction N a)⌉₊) :
+    (a, (highBandCenteredIntEquiv
+      (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)).toNat) ∈
+        highBandBandInteriorPairSet N Y U H T := by
+  let z : ℤ := highBandCenteredIntEquiv
+    (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)
+  have hTpos : 0 < T := lt_of_lt_of_le hH hHT
+  have hnotcut : ¬ U ≤ T * (1 - highBandColumnFraction N a + (n : ℝ)) := by
+    intro hc
+    have hn₀ := (highBand_lattice_ray_cutoff_iff U T
+      (1 - highBandColumnFraction N a) hTpos n).mp hc
+    omega
+  have hlocalZ :
+      |(N : ℝ) - (a : ℝ) * (z : ℝ)| < (a : ℝ) * U / T := by
+    have hnot :
+        ¬ (a : ℝ) * U / T ≤ |(N : ℝ) - (a : ℝ) * (z : ℝ)| := by
+      intro hle
+      exact hnotcut
+        ((highBand_column_floor_right_cutoff_iff
+          N a n U T ha hTpos).2 hle)
+    exact lt_of_not_ge hnot
+  have hzpos := highBand_column_interior_translate_pos
+    N a Y z U H T haY hU hH hHT hwindow hlocalZ
+  have hzcast : (z.toNat : ℝ) = (z : ℝ) := by
+    exact_mod_cast (Int.toNat_of_nonneg (le_of_lt hzpos))
+  have hlocalNat :
+      |(N : ℝ) - (a : ℝ) * (z.toNat : ℝ)| < (a : ℝ) * U / T := by
+    rw [hzcast]
+    exact hlocalZ
+  have hcommon :=
+    highBand_column_floor_right_prefix_mem_factorizationPairSet
+      N a Y n U H T ha haY hU hH hHT hwindow hn
+  unfold highBandBandInteriorPairSet
+  rw [Finset.mem_filter]
+  exact ⟨hcommon, by simpa [z] using hlocalNat⟩
+
+/-- All retained left- and right-ray prefix points from every active band
+lie in their corresponding band-specific interior sets, which themselves
+are filters of one common factorization pair set. -/
+theorem highBand_all_column_band_prefix_pairs_mem_band_interiors
+    (N Y J : ℕ) (U H : ℝ)
+    (hU : 0 ≤ U) (hH : 0 < H)
+    (hwindow : (Y : ℝ) * U / H < (N : ℝ)) :
+    ∀ j ∈ Finset.range J, ∀ a ∈ Finset.Icc 1 Y,
+      (∀ n ∈ Finset.range
+          ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+            highBandColumnFraction N a⌉₊,
+        (a, (highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inl n)).toNat) ∈
+          highBandBandInteriorPairSet N Y U H (H * (2 : ℝ) ^ (j + 1))) ∧
+      (∀ n ∈ Finset.range
+          ⌈U / (H * (2 : ℝ) ^ (j + 1)) -
+            (1 - highBandColumnFraction N a)⌉₊,
+        (a, (highBandCenteredIntEquiv
+          (⌊(N : ℝ) / (a : ℝ)⌋) (Sum.inr n)).toNat) ∈
+          highBandBandInteriorPairSet N Y U H (H * (2 : ℝ) ^ (j + 1))) := by
+  intro j hj a ha
+  have ha' := Finset.mem_Icc.mp ha
+  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+    one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+  have hHT : H ≤ H * (2 : ℝ) ^ (j + 1) := by
+    calc
+      H = H * 1 := by ring
+      _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+        mul_le_mul_of_nonneg_left hpow hH.le
+  constructor
+  · intro n hn
+    exact highBand_column_floor_left_prefix_mem_band_interior
+      N a Y n U H (H * (2 : ℝ) ^ (j + 1))
+      ha'.1 ha'.2 hU hH hHT hwindow (Finset.mem_range.mp hn)
+  · intro n hn
+    exact highBand_column_floor_right_prefix_mem_band_interior
+      N a Y n U H (H * (2 : ℝ) ^ (j + 1))
+      ha'.1 ha'.2 hU hH hHT hwindow (Finset.mem_range.mp hn)
+
+
 /-- The middle-transition part of the harmonic weight at scale H. -/
 noncomputable def highBandMiddleWeight (H t : ℝ) : ℝ :=
   highThetaCut (t / (2 * H)) * t ^ (-2 : ℝ)
