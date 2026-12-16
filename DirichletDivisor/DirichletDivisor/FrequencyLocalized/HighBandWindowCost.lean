@@ -172,5 +172,60 @@ theorem highBand_finite_harmonic_weight_partition
     (le_trans (Nat.cast_le.mpr (Finset.mem_Icc.mp hh).2) hM)
 
 
+
+/-- First integer endpoint containing the active support interval's lower
+edge 2T/3. -/
+noncomputable def highBandPoissonLowerIndex (T : ℝ) : ℕ :=
+  ⌊2 * T / 3⌋₊
+
+/-- Last integer endpoint containing the active support interval's upper
+edge 2T. -/
+noncomputable def highBandPoissonUpperIndex (T : ℝ) : ℕ :=
+  ⌈2 * T⌉₊
+
+/-- The lower support endpoint is positive as soon as T≥3/2. -/
+theorem highBandPoissonLowerIndex_one_le (T : ℝ) (hT : 3 / 2 ≤ T) :
+    1 ≤ highBandPoissonLowerIndex T := by
+  have hratio : 1 ≤ 2 * T / 3 := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 3)]
+    linarith
+  have hpos : 0 < highBandPoissonLowerIndex T := by
+    unfold highBandPoissonLowerIndex
+    exact Nat.floor_pos.mpr hratio
+  omega
+
+/-- The lower endpoint is no larger than the support edge. -/
+theorem highBandPoissonLowerIndex_le (T : ℝ) :
+    (highBandPoissonLowerIndex T : ℝ) ≤ 2 * T / 3 := by
+  unfold highBandPoissonLowerIndex
+  exact Nat.floor_le (by positivity)
+
+/-- The upper endpoint is no smaller than the support edge. -/
+theorem le_highBandPoissonUpperIndex (T : ℝ) :
+    2 * T ≤ (highBandPoissonUpperIndex T : ℝ) := by
+  unfold highBandPoissonUpperIndex
+  exact Nat.le_ceil _
+
+/-- The active-band arithmetic Poisson identity with canonical support
+endpoints, so no arbitrary interval cutoffs remain in the interface. -/
+theorem highBand_column_poisson_identity_on_support
+    (N a : ℕ) (T : ℝ) (hT : 3 / 2 ≤ T) (ha : 1 ≤ a) :
+    (a : ℝ) *
+        (∑ n ∈ Finset.Ioc (highBandPoissonLowerIndex T)
+          (highBandPoissonUpperIndex T),
+          highBandWeight T (n : ℝ) *
+            Real.cos (2 * Real.pi * (n : ℝ) *
+              ((N : ℝ) / (a : ℝ)))) =
+      ((a : ℝ) / T) *
+        (∑' b : ℤ,
+          highBandKernel
+            ((T / (a : ℝ)) * ((N : ℝ) - (a : ℝ) * (b : ℝ)))) := by
+  have hT1 : 1 ≤ T := by linarith
+  exact highBand_kernel_column_poisson_identity N a T hT1
+    (highBandPoissonLowerIndex T) (highBandPoissonUpperIndex T)
+    (highBandPoissonLowerIndex_one_le T hT)
+    (highBandPoissonLowerIndex_le T) (le_highBandPoissonUpperIndex T) ha
+
+
 end ThreeTen
 end DirichletDivisor
