@@ -808,10 +808,7 @@ def highBandMinFacLiftOneCallComputableInTime (M : HighBandMinFacMachine) :
         (highBandMinFacLiftOneCallEncodeOutput M (Nat.minFac n))))
       ((M.machine.time (Computability.encodeNat n).length) + 1)
     rw [List.map_id, List.map_id]
-    simpa [highBandMinFacLiftOneCallInput,
-      highBandMinFacLiftOneCallEncodeOutput,
-      highBandMinFacLiftOneCallOutput] using
-      highBandMinFacLiftOneCall_outputs M n
+    exact highBandMinFacLiftOneCall_outputs M n
 
 /-- Every stack alphabet of the bundled one-call machine is finite. -/
 theorem highBandMinFacLiftOneCall_finiteAlphabets
