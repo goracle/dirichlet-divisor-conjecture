@@ -1742,5 +1742,23 @@ theorem highBandFactorizationCalls_card_le_radius
   highBandFactorizationCalls_card_le N Y U H hU hH
 
 
+
+/-- The central integer m=N belongs to the common high-band
+factorization window whenever the spatial radius is positive. Since the
+call set is a Finset, this central contribution is requested exactly once. -/
+theorem highBand_central_integer_mem_factorizationCalls
+    (N Y : ℕ) (U H : ℝ)
+    (hL : 0 < (Y : ℝ) * U / H) :
+    N ∈ highBandFactorizationCalls N Y U H := by
+  have hNfloor :
+      N ≤ ⌊(N : ℝ) + (Y : ℝ) * U / H⌋₊ :=
+    Nat.le_floor (by linarith)
+  unfold highBandFactorizationCalls window
+  rw [Finset.mem_filter, Finset.mem_range]
+  constructor
+  · exact Nat.lt_succ_of_le hNfloor
+  · simpa using hL
+
+
 end ThreeTen
 end DirichletDivisor
