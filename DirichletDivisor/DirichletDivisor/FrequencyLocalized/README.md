@@ -86,3 +86,7 @@ they are not silently treated as parts of the direct frequency-localized algorit
 4. **Low modes: aggregate error and call ledgers are in source; quadratic evaluator remains open.** `LowModeAggregateLedger` proves the aggregate Taylor error `<=1/N`, and `LowModeTotalCalls` separates the cheaper low-band call charge. `LowModeMomentBlock` expands the low Taylor block into `D+1=672L+24 log2 N+6734` quadratic prefix moments (`q3=0`). `CoeffMass` and `OraclePrecision.lowShell_oracle_error_le_inv_closed` provide the coefficient-mass and precision ledger; only a polylog-time quadratic prefix-moment evaluator remains.
 
 5. **End-to-end:** combine high-mode interior and tail, middle-mode, low-mode, small-column (`a<X0`), and Sladkey low-forest contributions into one error bound `<=1/N` and total deterministic runtime `N^(3/10+o(1))`.
+
+### Named low/middle evaluator contracts
+
+`OracleContract.lean` names the external accuracy inputs as `QuadMomentSpec` and `CubicMomentSpec`, proves the rounded cubic key is in the implementation's `|q₃| ≤ 2K` range, and derives the closed `≤ 1/N` low- and middle-band oracle ledgers from those specifications. The associated research note `notes/3-10_low_mid_evaluator_contract.md` compares these contracts with Hiary's stated theorem ranges and records the still-open factor-two sub-blocking and precomputation-cost checks. These are accuracy contracts, not an evaluator implementation or a polylogarithmic-time proof.
