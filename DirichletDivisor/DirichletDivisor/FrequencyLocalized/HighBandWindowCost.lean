@@ -77,7 +77,7 @@ theorem highBand_log_sq_lt_rpow_half_eventually :
     nlinarith
   have hpow :
       (x ^ (1 / 4 : ℝ)) ^ 2 = x ^ (1 / 2 : ℝ) := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt (by linarith : 0 < x))]
+    rw [← Real.rpow_natCast, Real.rpow_mul (le_of_lt (by linarith : 0 < x))]
     norm_num
   exact lt_of_lt_of_eq hsquare hpow
 
@@ -112,7 +112,7 @@ theorem highBand_common_window_radius_lt_self :
         ((9 : ℝ) ^ 5) ^ (1 / 5 : ℝ) ≤ (N : ℝ) ^ (1 / 5 : ℝ) :=
       Real.rpow_le_rpow (by positivity) hNlower (by norm_num)
     have hrootEq : ((9 : ℝ) ^ 5) ^ (1 / 5 : ℝ) = 9 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : 0 ≤ (9 : ℝ))]
+      rw [← Real.rpow_natCast, Real.rpow_mul (by norm_num : 0 ≤ (9 : ℝ))]
       norm_num
     have hroot : 9 ≤ (N : ℝ) ^ (1 / 5 : ℝ) := by
       rw [← hrootEq]
