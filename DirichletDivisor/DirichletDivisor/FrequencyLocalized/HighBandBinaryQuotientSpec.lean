@@ -64,6 +64,25 @@ theorem highBand_encodeNat_two_mul_add (b : Bool) (n : ℕ) :
   congr 1
   cases b <;> simp [Nat.bit] <;> ring
 
+/-- The canonical natural-number encoding of one is the singleton true bit. -/
+theorem highBand_encodeNat_one : encodeNat 1 = [true] := by
+  simpa using (highBand_encodeNat_two_mul_add true 0)
+
+/-- The singleton word [true] is exactly the canonical encoding of one. This
+is the arithmetic specification for the quotient controller's terminal test. -/
+theorem highBand_encodeNat_eq_true_singleton_iff (n : ℕ) :
+    encodeNat n = [true] ↔ n = 1 := by
+  constructor
+  · intro h
+    have hdecode := Computability.decode_encodeNat n
+    rw [h] at hdecode
+    have hvalue : 1 = n := by
+      simpa [Computability.decodeNat, Computability.decodeNum,
+        Computability.decodePosNum] using hdecode
+    omega
+  · rintro rfl
+    exact highBand_encodeNat_one
+
 /-- Interpret a list of bits in most-significant-bit-first order, starting
 from an already accumulated prefix value. -/
 def highBandBinaryValueFrom : ℕ → List Bool → ℕ
