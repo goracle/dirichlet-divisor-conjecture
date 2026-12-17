@@ -123,7 +123,9 @@ theorem quotientLiftStacks_update
           by_cases hj : j = i
           · subst j
             simp [quotientLiftStacks, quotientStack, Function.update]
+            rfl
           · simp [quotientLiftStacks, quotientStack, Function.update, hj]
+            rfl
 
 /-- Configuration embedding for the quotient subroutine. Nonterminal labels
 and quotient state remain in the quotient summand. A source halt becomes
@@ -160,14 +162,14 @@ def liftQuotientStmt (M : HighBandMinFacMachine)
         (fun s head =>
           quotientEmbedState M
             (f (quotientProjectState M s)
-              (cast (quotientLiftStackAlphabet M k) head)))
+              (cast (congrArg Option (quotientLiftStackAlphabet M k)) head)))
         (liftQuotientStmt M returnLabel q)
   | .pop k f q =>
       .pop (quotientStack M k)
         (fun s head =>
           quotientEmbedState M
             (f (quotientProjectState M s)
-              (cast (quotientLiftStackAlphabet M k) head)))
+              (cast (congrArg Option (quotientLiftStackAlphabet M k)) head)))
         (liftQuotientStmt M returnLabel q)
   | .load f q =>
       .load (fun s => quotientEmbedState M (f (quotientProjectState M s)))
