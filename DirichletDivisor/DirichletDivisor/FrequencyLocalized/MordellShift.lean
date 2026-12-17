@@ -150,5 +150,3 @@ theorem mordellK_diff2 (τ : ℝ) (hτ : 0 < τ) (hS : ∀ u : ℝ, MordellShift
   rw [e1, e2]
   have hu : (u + 2 * τ : ℝ) = u + 2 * τ := rfl
   rw [hc]
-  push_cast
-  ring_nf
