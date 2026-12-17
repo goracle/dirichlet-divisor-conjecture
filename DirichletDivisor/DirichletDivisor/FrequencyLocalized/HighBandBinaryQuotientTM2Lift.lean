@@ -112,26 +112,19 @@ theorem quotientLiftStacks_update
     Function.update (quotientLiftStacks M S) (quotientStack M i) xs =
       quotientLiftStacks M (Function.update S i xs) := by
   funext k
-  change (if k = quotientStack M i then xs else quotientLiftStacks M S k) =
-    quotientLiftStacks M (Function.update S i xs) k
   cases k with
   | inl k =>
-      simp [quotientStack, quotientLiftStacks]
+      simp [quotientLiftStacks, quotientStack, Function.update_apply]
   | inr w =>
       cases w with
       | inl w =>
-          simp [quotientStack, quotientLiftStacks]
+          simp [quotientLiftStacks, quotientStack, Function.update_apply]
       | inr j =>
           by_cases hj : j = i
           · subst j
-            simp [quotientStack, quotientLiftStacks, Function.update]
-          · have hne : (Sum.inr (Sum.inr j) :
-                HighBandMinFacQuotientStackIndex M) ≠ quotientStack M i := by
-              intro h
-              injection h with h'
-              injection h' with h'
-              exact hj h'
-            simp [quotientStack, quotientLiftStacks, Function.update, hj, hne]
+            simp [quotientLiftStacks, quotientStack, Function.update_apply]
+          · simp [quotientLiftStacks, quotientStack,
+              Function.update_apply, hj]
 
 /-- Configuration embedding for the quotient subroutine. Nonterminal labels
 and quotient state remain in the quotient summand. A source halt becomes
@@ -209,6 +202,14 @@ theorem liftQuotientStmt_stepAux
   induction q generalizing state S with
   | push k f q ih =>
       simp only [liftQuotientStmt.eq_1, Turing.TM2.stepAux.eq_1]
+      change Turing.TM2.stepAux
+          (liftQuotientStmt M returnLabel q)
+          (quotientEmbedState M state)
+          (Function.update (quotientLiftStacks M S) (quotientStack M k)
+            (f state :: S k)) =
+        quotientLiftCfg M returnLabel
+          (Turing.TM2.stepAux q state
+            (Function.update S k (f state :: S k)))
       have hstacks := quotientLiftStacks_update
         M S k (f state :: S k)
       rw [hstacks]
@@ -243,10 +244,8 @@ theorem liftQuotientStmt_stepAux
       simp only [liftQuotientStmt.eq_5, Turing.TM2.stepAux.eq_5,
         quotientProjectState, quotientEmbedState]
       cases hf : f state
-      · simp only [hf]
-        exact ihf state S
-      · simp only [hf]
-        exact iht state S
+      · exact ihf state S
+      · exact iht state S
   | goto f =>
       simp [liftQuotientStmt, Turing.TM2.stepAux,
         quotientLiftCfg, quotientEmbedState, quotientProjectState]
