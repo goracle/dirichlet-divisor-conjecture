@@ -235,6 +235,63 @@ theorem highBandBinaryPassSpec_step
     rw [hmod]
     exact highBandBinaryBitsW_eq_of_value hl.1 (by omega)
 
+
+
+/-- Under the legal-remainder and half-width divisor bounds, the final
+borrow bit is exactly the comparison that decides whether the shifted
+remainder is smaller than the divisor. -/
+theorem highBandBinaryPassSpec_borrow_eq
+    (w r d : ℕ) (b : Bool)
+    (hw : 1 ≤ w) (hrd : r < d) (hd : d ≤ 2 ^ (w - 1)) :
+    let t := highBandBinaryPassSpec b false
+      (highBandBinaryBitsW w r) (highBandBinaryBitsW w d)
+    t.2.2.2 = decide (2 * r + b.toNat < d) := by
+  intro t
+  have hpow : 2 ^ w = 2 * 2 ^ (w - 1) := by
+    rw [← pow_succ']
+    congr 1
+    omega
+  have hdlt : d < 2 ^ w := by
+    rw [hpow]
+    omega
+  have hxlt : 2 * r + b.toNat < 2 ^ w := by
+    rw [hpow]
+    have hb := Bool.toNat_le b
+    omega
+  have hstep := highBandBinaryPassSpec_step w r d b hw hrd hd
+  have hshift :
+      highBandBinaryValueLSB t.2.1 = 2 * r + b.toNat := by
+    rw [hstep.1, highBandBinaryValueLSB_bitsW,
+      Nat.mod_eq_of_lt hxlt]
+  have hsub := highBandBinaryPassSpec_subtract b false
+    (highBandBinaryBitsW w r) (highBandBinaryBitsW w d) (by simp)
+  rw [highBandBinaryValueLSB_bitsW,
+    Nat.mod_eq_of_lt hdlt] at hsub
+  simp only [Bool.toNat_false, add_zero] at hsub
+  change highBandBinaryValueLSB t.1 < 2 ^ w at hstep.2.1
+  have hdifflt : highBandBinaryValueLSB t.1 < 2 ^ w := by
+    have hlen := (highBandBinaryPassSpec_length b false
+      (highBandBinaryBitsW w r) (highBandBinaryBitsW w d)).1
+    simpa [highBandBinaryBitsW_length] using
+      (highBandBinaryValueLSB_lt t.1)
+  have hsub' :
+      highBandBinaryValueLSB t.1 + d =
+        2 * r + b.toNat + 2 ^ w * t.2.2.2.toNat := by
+    simpa [t, hshift] using hsub
+  cases hb : t.2.2.2 with
+  | false =>
+      have hge : d ≤ 2 * r + b.toNat := by
+        rw [hb] at hsub'
+        simp at hsub'
+        omega
+      simp [hb, not_lt_of_ge hge]
+  | true =>
+      have hlt : 2 * r + b.toNat < d := by
+        rw [hb] at hsub'
+        simp at hsub'
+        omega
+      simp [hb, hlt]
+
 /-- The final shifted-out bit is zero, so finishDiv merely empties PREV
 and preserves the borrow flag. -/
 theorem highBand_finishDiv_exec_of_zero_shifted_bit
