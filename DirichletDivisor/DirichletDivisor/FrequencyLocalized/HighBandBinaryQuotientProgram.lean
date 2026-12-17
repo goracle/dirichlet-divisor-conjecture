@@ -9,7 +9,7 @@ public import Mathlib.Logic.Function.Basic
 # Fixed source program for binary quotient production
 
 This is the finite-stack source program underlying the next TM2 wrapper layer.
-It adapts the verified bit-serial subtract/borrow design in
+It adapts the machine-checked (but not human-audited) bit-serial subtract/borrow design in
 Isaac Rudich and Louis-Martin Rousseau, *SubexponentialDeterministicFactoring*,
 `FactoringAux/Trial/Prog.lean` and `FactoringAux/Trial/Bits.lean`
 (upstream snapshot `main`, inspected 2026-12-16; Apache-2.0).
