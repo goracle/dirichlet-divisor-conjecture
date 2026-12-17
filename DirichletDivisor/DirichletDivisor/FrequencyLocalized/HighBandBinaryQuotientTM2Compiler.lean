@@ -137,8 +137,7 @@ def popDispatch {Λ : Type} (stack : Fin nStacks)
 /-- Compile one syntax subtree into statements indexed by its embedded
 syntax-tree labels. The embed map places this subtree in the complete
 program's label type; exit is its statically determined continuation. -/
-noncomputable def compileAt (whole : Prog) :
-    (p : Prog) →
+noncomputable def compileAt (whole : Prog) (p : Prog) :
     (embed : ProgNode p → ProgNode whole) →
     (exit : Option (ProgNode whole)) →
     StackIndicesBelow nStacks p →
