@@ -114,7 +114,7 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
   dsimp only [quotientPrepareNextInputLoopPushStacks]
   exact (Function.update_of_ne (quotientStreamOut_ne_scratch M) _ _).trans
     ((Function.update_of_ne (quotientStreamOut_ne_nextInput M) _ _).trans
-      (quotientStream_update_same S _ bits))
+      (quotientStream_update_same S (quotientStreamOutStack M) bits))
 
 /-- The new input symbol is placed on top of the existing next-input buffer. -/
 @[simp] theorem quotientPrepareNextInputLoopPushStacks_next
