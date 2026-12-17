@@ -199,6 +199,8 @@ theorem liftQuotientStmt_stepAux
       quotientLiftCfg M returnLabel (Turing.TM2.stepAux q state S) := by
   induction q generalizing state S with
   | push k f q ih =>
+      have hAlphabet := quotientLiftStackAlphabet M k
+      cases hAlphabet
       simp only [liftQuotientStmt.eq_1, Turing.TM2.stepAux.eq_1]
       change Turing.TM2.stepAux
           (liftQuotientStmt M returnLabel q)
