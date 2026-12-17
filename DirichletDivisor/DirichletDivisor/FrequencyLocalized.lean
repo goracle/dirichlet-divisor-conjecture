@@ -61,6 +61,7 @@ import DirichletDivisor.FrequencyLocalized.MordellEntireEps
 import DirichletDivisor.FrequencyLocalized.MordellWatson
 import DirichletDivisor.FrequencyLocalized.MordellWatsonSeries
 import DirichletDivisor.FrequencyLocalized.MordellWatsonGeo
+import DirichletDivisor.FrequencyLocalized.MordellSechSeries
 import DirichletDivisor.FrequencyLocalized.HighBandTailRate
 import DirichletDivisor.FrequencyLocalized.LowBandParameter
 import DirichletDivisor.FrequencyLocalized.HighBandWindowCost
