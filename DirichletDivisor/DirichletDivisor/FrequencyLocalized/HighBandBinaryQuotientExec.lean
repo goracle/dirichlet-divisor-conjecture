@@ -353,7 +353,7 @@ theorem highBandBinaryQuotient_select_exec
       simp [Prog.exec, Function.update_apply, sBOR, sR, sS, sX, sQ]
       constructor
       · change (S sS).reverse ++ S sR = differenceRev.reverse
-        rw [hS, hR]
+        simpa [hS, hR]
       constructor
       · change S sQ = q
         exact hQ
@@ -394,7 +394,7 @@ theorem highBandBinaryQuotient_select_exec
       simp [Prog.exec, Function.update_apply, sBOR, sR, sS, sX, sQ]
       constructor
       · change (S sX).reverse ++ S sR = shiftedRev.reverse
-        rw [hX, hR]
+        simpa [hX, hR]
       · change S sQ = q
         exact hQ
 
