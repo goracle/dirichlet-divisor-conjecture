@@ -84,6 +84,9 @@ theorem highBandBinaryQuotient_stream_cost_le
               (divstepWithQuotient b) S₁ sNR
               (highBandBinaryQuotient_divstep_uses_sNR b)
           _ = bits := hNR₁
+      have hNRstep :
+          (divstepWithQuotient b).exec S₁ sNR = bits := by
+        simpa [S₂] using hNR₂
 
       have hshift :
           (highBandBinaryPassSpec b false
@@ -91,10 +94,14 @@ theorem highBandBinaryQuotient_stream_cost_le
         exact (highBandBinaryPassSpec_step w r d b hw hr hdbound).2.2.1
 
       have hDigitCost :
-          (divstepWithQuotient b).cost S₁ ≤ 14 * w + 10 :=
-        divstepWithQuotient_cost_le
-          (highBandBinaryBitsW w r) (highBandBinaryBitsW w d)
-          b S₁ (by simp) hR₁ hD₁ hPREV₁ hBOR₁ hDT₁ hS₁ hX₁ hshift
+          (divstepWithQuotient b).cost S₁ ≤ 14 * w + 10 := by
+        have hDigitCost' :
+            (divstepWithQuotient b).cost S₁ ≤
+              14 * (highBandBinaryBitsW w r).length + 10 :=
+          divstepWithQuotient_cost_le
+            (highBandBinaryBitsW w r) (highBandBinaryBitsW w d)
+            b S₁ (by simp) hR₁ hD₁ hPREV₁ hBOR₁ hDT₁ hS₁ hX₁ hshift
+        simpa only [highBandBinaryBitsW_length] using hDigitCost'
 
       have hBodyCost :
           (seq (push sNT b) (divstepWithQuotient b)).cost S₀
@@ -153,9 +160,8 @@ theorem highBandBinaryQuotient_stream_cost_le
                   (seq (push sNT true) (divstepWithQuotient true))
                   (seq (push sNT false) (divstepWithQuotient false))).cost S₂ := by
           cases b <;>
-            simp [Prog.cost, Prog.loopCost, S₀, S₂, hNR]
+            simp [Prog.cost, Prog.loopCost, S₀, S₂, hNR, hNRstep]
         rw [hcost]
-        simp only [List.length_cons]
         calc
           1 + (seq (push sNT b) (divstepWithQuotient b)).cost S₀ +
               (Prog.loop sNR
