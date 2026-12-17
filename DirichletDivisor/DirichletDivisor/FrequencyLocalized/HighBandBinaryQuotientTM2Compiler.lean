@@ -52,25 +52,33 @@ def progNodeEntry : (p : Prog) → ProgNode p
 theorem progNode_finite : ∀ p : Prog, Finite (ProgNode p) := by
   intro p
   induction p with
-  | skip => infer_instance
-  | push k b => infer_instance
+  | skip =>
+      change Finite Unit
+      infer_instance
+  | push k b =>
+      change Finite Unit
+      infer_instance
   | read k pt pf pe hpt hpf hpe =>
+      change Finite (Unit ⊕ (ProgNode pt ⊕ (ProgNode pf ⊕ ProgNode pe)))
       letI : Finite (ProgNode pt) := hpt
       letI : Finite (ProgNode pf) := hpf
       letI : Finite (ProgNode pe) := hpe
       infer_instance
   | seq p q hp hq =>
+      change Finite (Unit ⊕ (ProgNode p ⊕ ProgNode q))
       letI : Finite (ProgNode p) := hp
       letI : Finite (ProgNode q) := hq
       infer_instance
   | loop k pt pf hpt hpf =>
+      change Finite (Unit ⊕ (ProgNode pt ⊕ ProgNode pf))
       letI : Finite (ProgNode pt) := hpt
       letI : Finite (ProgNode pf) := hpf
       infer_instance
 
 /-- Finiteness of the labels in explicit typeclass form. -/
-noncomputable def progNodeFintype (p : Prog) : Fintype (ProgNode p) :=
-  Fintype.ofFinite (progNode_finite p)
+noncomputable def progNodeFintype (p : Prog) : Fintype (ProgNode p) := by
+  letI : Finite (ProgNode p) := progNode_finite p
+  exact Fintype.ofFinite (ProgNode p)
 
 /-- The proposition-level form of the source program's finite stack
 footprint. -/
@@ -94,11 +102,11 @@ theorem stackIndicesBelow_iff (n : ℕ) (p : Prog) :
   | push k b =>
       simp [Prog.StacksBelow, StackIndicesBelow]
   | read k pt pf pe hpt hpf hpe =>
-      simp [Prog.StacksBelow, StackIndicesBelow, hpt, hpf, hpe]
+      simp [Prog.StacksBelow, StackIndicesBelow, hpt, hpf, hpe, and_assoc]
   | seq p q hp hq =>
-      simp [Prog.StacksBelow, StackIndicesBelow, hp, hq]
+      simp [Prog.StacksBelow, StackIndicesBelow, hp, hq, and_assoc]
   | loop k pt pf hpt hpf =>
-      simp [Prog.StacksBelow, StackIndicesBelow, hpt, hpf]
+      simp [Prog.StacksBelow, StackIndicesBelow, hpt, hpf, and_assoc]
 
 /-- The sixteen Boolean stack alphabet used by the quotient program. -/
 abbrev QuotientGamma := fun _ : Fin nStacks => Bool
@@ -113,6 +121,18 @@ def jumpStmt {Λ : Type} (target : Option Λ) : QuotientStmt Λ :=
   | some label => Turing.TM2.Stmt.goto (fun _ => label)
   | none =>
       Turing.TM2.Stmt.load (fun _ => none) Turing.TM2.Stmt.halt
+
+/-- Pop one Boolean stack and dispatch on the popped symbol. -/
+def popDispatch {Λ : Type} (stack : Fin nStacks)
+    (onTrue onFalse onEmpty : Option Λ) : QuotientStmt Λ :=
+  Turing.TM2.Stmt.pop stack (fun _ head => head)
+    (Turing.TM2.Stmt.branch
+      (fun s => s = some true)
+      (jumpStmt onTrue)
+      (Turing.TM2.Stmt.branch
+        (fun s => s.isSome)
+        (jumpStmt onFalse)
+        (jumpStmt onEmpty)))
 
 /-- Compile one syntax subtree into statements indexed by its embedded
 syntax-tree labels. The embed map places this subtree in the complete
@@ -135,17 +155,10 @@ noncomputable def compileAt (whole : Prog) :
       have hpe : StackIndicesBelow nStacks pe := h.2.2.2
       match node with
       | Sum.inl () =>
-          Turing.TM2.Stmt.pop ⟨k, hk⟩ (fun _ head => head)
-            (Turing.TM2.Stmt.branch
-              (fun s => s = some true)
-              (jumpStmt (some (embed
-                (Sum.inr (Sum.inl (progNodeEntry pt))))))
-              (Turing.TM2.Stmt.branch
-                (fun s => s.isSome)
-                (jumpStmt (some (embed
-                  (Sum.inr (Sum.inr (Sum.inl (progNodeEntry pf)))))))
-                (jumpStmt (some (embed
-                  (Sum.inr (Sum.inr (Sum.inr (progNodeEntry pe))))))))
+          popDispatch ⟨k, hk⟩
+            (some (embed (Sum.inr (Sum.inl (progNodeEntry pt)))))
+            (some (embed (Sum.inr (Sum.inr (Sum.inl (progNodeEntry pf))))))
+            (some (embed (Sum.inr (Sum.inr (Sum.inr (progNodeEntry pe))))))
       | Sum.inr (Sum.inl child) =>
           compileAt whole pt
             (fun x => embed (Sum.inr (Sum.inl x))) exit hpt child
@@ -176,14 +189,10 @@ noncomputable def compileAt (whole : Prog) :
       have hpf : StackIndicesBelow nStacks pf := h.2.2
       match node with
       | Sum.inl () =>
-          Turing.TM2.Stmt.pop ⟨k, hk⟩ (fun _ head => head)
-            (Turing.TM2.Stmt.branch
-              (fun s => s = some true)
-              (jumpStmt (some (embed (Sum.inr (Sum.inl (progNodeEntry pt))))))
-              (Turing.TM2.Stmt.branch
-                (fun s => s.isSome)
-                (jumpStmt (some (embed (Sum.inr (Sum.inr (progNodeEntry pf))))))
-                (jumpStmt exit)))
+          popDispatch ⟨k, hk⟩
+            (some (embed (Sum.inr (Sum.inl (progNodeEntry pt)))))
+            (some (embed (Sum.inr (Sum.inr (progNodeEntry pf)))))
+            exit
       | Sum.inr (Sum.inl child) =>
           compileAt whole pt
             (fun x => embed (Sum.inr (Sum.inl x)))
@@ -212,12 +221,12 @@ theorem binaryQuotientTM2Program_finiteLabels :
 
 /-- The internal TM2 memory is finite. -/
 theorem quotientLocalState_finite : Finite (Option Bool) :=
-  Finite.of_fintype
+  Finite.of_fintype (Option Bool)
 
 /-- The quotient stack index and symbol alphabets are finite. -/
 theorem quotientStacks_finite :
     Finite (Fin nStacks) ∧ Finite Bool :=
-  ⟨Finite.of_fintype, Finite.of_fintype⟩
+  ⟨Finite.of_fintype (Fin nStacks), Finite.of_fintype Bool⟩
 
 /-- At a source skip node, the compiler jumps to the statically supplied
 continuation, or resets state and halts when the continuation is absent. -/
