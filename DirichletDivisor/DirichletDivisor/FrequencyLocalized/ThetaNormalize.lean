@@ -74,10 +74,9 @@ theorem thetaSum_normalize (n : ℕ) (z τ : ℝ) :
   rw [thetaSum_eq_Z2_T1]
   unfold thetaNormalize
   by_cases h : thetaT1 τ < 0
-  · simp only [h, if_true]
+  · simp [h]
     rw [thetaSum_neg, Complex.conj_conj]
-  · simp only [h, if_false]
-    simp
+  · simp [h]
 
 theorem thetaNormalize_bounds (z τ : ℝ) :
     |(thetaNormalize z τ).1| ≤ 1 / 2 ∧ 0 ≤ (thetaNormalize z τ).2.1 ∧
@@ -93,12 +92,14 @@ theorem thetaNormalize_bounds (z τ : ℝ) :
   rw [abs_le] at hT hZ
   unfold thetaNormalize
   by_cases h : thetaT1 τ < 0
-  · simp only [h, if_true]
+  · rw [if_pos h]
+    dsimp only
     refine ⟨?_, ?_, ?_⟩
     · rw [abs_neg, abs_le]; exact hZ
     · linarith
     · linarith [hT.1]
-  · simp only [h, if_false]
+  · rw [if_neg h]
+    dsimp only
     push Not at h
     refine ⟨?_, h, hT.2⟩
     rw [abs_le]; exact hZ
