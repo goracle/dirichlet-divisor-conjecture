@@ -133,13 +133,18 @@ theorem mordellG_expand (σ u : ℝ) (k : ℕ) (y : ℝ) :
   unfold mordellG mordellRemInt
   have h := inv_cosh_expand ((Real.pi : ℂ) * mordellTheta * (y : ℂ))
     (cosh_mordell_ne_zero y) k
-  rw [div_eq_mul_one_div, h, mul_add, mul_assoc, Finset.mul_sum, Finset.mul_sum, mul_assoc]
-  congr 1
-  · congr 1
+  have e : mordellNum σ u y / Complex.cosh ((Real.pi : ℂ) * mordellTheta * (y : ℂ)) =
+      mordellNum σ u y * (1 / Complex.cosh ((Real.pi : ℂ) * mordellTheta * (y : ℂ))) := by
+    rw [mul_one_div]
+  have hsum : mordellNum σ u y * ∑ l ∈ Finset.range k, (-1 : ℂ) ^ l *
+        Complex.exp (-((2 * (l : ℂ) + 1) * ((Real.pi : ℂ) * mordellTheta * (y : ℂ)))) =
+      ∑ l ∈ Finset.range k, (-1 : ℂ) ^ l * mordellNum σ (u + (2 * l + 1) / 2) y := by
+    rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun l _ => ?_)
     rw [← mordellNum_shift σ u l y]
     ring
-  · ring
+  rw [e, h]
+  linear_combination 2 * hsum
 
 theorem re_pi_theta_real (y : ℝ) :
     ((Real.pi : ℂ) * mordellTheta * (y : ℂ)).re = Real.pi * mordellC * y := by
@@ -175,8 +180,7 @@ theorem integrable_mordellRemInt (σ u : ℝ) (hσ : 0 < σ) (k : ℕ) :
     unfold mordellRemInt mordellNum
     refine Continuous.div (by fun_prop) (by fun_prop) (fun y => cosh_mordell_ne_zero y)
   refine Integrable.mono' hn.norm hcont.aestronglyMeasurable ?_
-  rw [Filter.EventuallyLE, ae_restrict_iff' measurableSet_Ioi]
-  refine Filter.Eventually.of_forall (fun y hy => ?_)
+  refine (ae_restrict_iff' measurableSet_Ioi).2 (Filter.Eventually.of_forall (fun y hy => ?_))
   have hy0 : 0 ≤ y := le_of_lt hy
   refine (norm_mordellRemInt_le σ u k y hy0).trans ?_
   have : Real.exp (-(2 * (k : ℝ) * (Real.pi * mordellC * y))) ≤ 1 := by
@@ -204,12 +208,10 @@ theorem mordellHalf_expand (σ u : ℝ) (hσ : 0 < σ) (k : ℕ) :
     fun l _ => ((integrable_mordellNum σ _ hσ).integrableOn).const_mul _
   have hsum : IntegrableOn (fun y => 2 * ∑ l ∈ Finset.range k,
       (-1 : ℂ) ^ l * mordellNum σ (u + (2 * l + 1) / 2) y) (Ioi (0 : ℝ)) :=
-    (integrable_finset_sum _ hS).const_mul _
+    (integrable_finsetSum _ hS).const_mul _
   rw [integral_add hsum (integrable_mordellRemInt σ u hσ k), integral_const_mul,
-    integral_finset_sum _ hS]
-  congr 2
-  refine Finset.sum_congr rfl (fun l _ => ?_)
-  rw [integral_const_mul]
+    integral_finsetSum _ hS]
+  simp_rw [integral_const_mul]
 
 end ThreeTen
 end DirichletDivisor
