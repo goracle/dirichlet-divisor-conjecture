@@ -494,7 +494,7 @@ and divisor words.
 Commit `689ee96` adds the exact stack semantics for `move src dst`
 (for distinct stacks, it empties the source and prepends the reversed source
 word to the destination) and `clear k` (it empties one stack and leaves all
-others unchanged). These additions await the next local build confirmation.
+others unchanged). These additions await the next local build confirmation. Commit `7774595` subsequently made the clear-loop equality proof explicitly extensional, with the same theorem statement.
 
 Next: compose these primitives and the pass theorem into one complete
 `divstepWithQuotient` execution theorem. Under the width invariant
