@@ -15,7 +15,7 @@ composition of the finite statement table.
 
 namespace DirichletDivisor
 namespace ThreeTen
-namespace HighBandBinaryQuotientTM2ControllerGadgets
+namespace HighBandBinaryQuotientTM2ControllerLift
 
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientTM2Compiler
@@ -599,6 +599,6 @@ def quotientOddAfterSecondScratchPush (M : HighBandMinFacMachine)
       (quotientStack M ⟨sQ, by decide⟩))
 
 
-end HighBandBinaryQuotientTM2ControllerGadgets
+end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
 end DirichletDivisor
