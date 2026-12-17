@@ -44,7 +44,6 @@ theorem norm_mordellSeriesTerm (σ v : ℝ) (n : ℕ) :
       mordellTN σ v n := by
   rw [norm_mul, norm_div, norm_pow, Complex.norm_natCast, Complex.norm_real,
     Real.norm_of_nonneg (gaussMoment_nonneg σ n), mordellLin_norm]
-  rfl
 
 theorem mordellTN_succ_succ (σ v : ℝ) (hσ : 0 < σ) (n : ℕ) :
     mordellTN σ v (n + 2) = 2 * mordellW σ v / ((n : ℝ) + 2) * mordellTN σ v n := by
@@ -128,7 +127,7 @@ theorem mordellE_trunc (σ v : ℝ) (hσ : 0 < σ) (J : ℕ) (hJ : 2 * mordellW 
   have hs := hasSum_mordellE σ v hσ
   set f : ℕ → ℂ := fun n =>
     (mordellLin v) ^ n / ((n.factorial : ℕ) : ℂ) * (gaussMoment σ n : ℂ) with hf
-  have hsplit := sum_add_tsum_nat_add (2 * J) hs.summable
+  have hsplit := hs.summable.sum_add_tsum_nat_add (2 * J)
   have hE : mordellE σ v = ∑ n ∈ Finset.range (2 * J), f n + ∑' m, f (m + 2 * J) := by
     rw [hsplit]
     exact hs.tsum_eq.symm
