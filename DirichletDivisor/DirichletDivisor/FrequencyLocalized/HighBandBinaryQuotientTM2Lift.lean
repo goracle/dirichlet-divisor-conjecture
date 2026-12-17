@@ -213,9 +213,8 @@ theorem liftQuotientStmt_stepAux
       have hstacks := quotientLiftStacks_update
         M S k (f state :: S k)
       have hstep := congrArg
-        (fun stacks =>
-          Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
-            (quotientEmbedState M state) stacks) hstacks
+        (Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
+          (quotientEmbedState M state)) hstacks
       calc
         Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
             (quotientEmbedState M state)
@@ -249,9 +248,23 @@ theorem liftQuotientStmt_stepAux
         rfl
       rw [hhead, htail]
       have hstacks := quotientLiftStacks_update M S k (S k).tail
-      rw [hstacks]
-      exact ih (f state (S k).head?)
-        (Function.update S k (S k).tail)
+      have hstep := congrArg
+        (Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
+          (quotientEmbedState M (f state (S k).head?))) hstacks
+      calc
+        Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
+            (quotientEmbedState M (f state (S k).head?))
+            (Function.update (quotientLiftStacks M S)
+              (quotientStack M k) (S k).tail) =
+          Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
+            (quotientEmbedState M (f state (S k).head?))
+            (quotientLiftStacks M (Function.update S k (S k).tail)) :=
+              hstep
+        _ = quotientLiftCfg M returnLabel
+            (Turing.TM2.stepAux q (f state (S k).head?)
+              (Function.update S k (S k).tail)) :=
+                ih (f state (S k).head?)
+                  (Function.update S k (S k).tail)
   | load f q ih =>
       simp only [liftQuotientStmt.eq_4, Turing.TM2.stepAux.eq_4]
       exact ih (f state) S
