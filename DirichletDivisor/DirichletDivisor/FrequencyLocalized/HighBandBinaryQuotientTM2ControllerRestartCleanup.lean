@@ -267,13 +267,7 @@ theorem highBandMinFacQuotientRestartCleanup_reaches
 newly restored persistent cofactor. -/
 theorem highBandMinFacQuotientRestartCleanup_preserves_buffers
     (M : HighBandMinFacMachine)
-    (S : QuotientCleanupStacks M)
-    (nrBits wBits dBits rBits seenBits : List Bool)
-    (hNR : S (quotientStack M ⟨sNR, by decide⟩) = nrBits)
-    (hW : S (quotientStack M ⟨sW, by decide⟩) = wBits)
-    (hD : S (quotientStack M ⟨sD, by decide⟩) = dBits)
-    (hR : S (quotientStack M ⟨sR, by decide⟩) = rBits)
-    (hSeen : S (quotientStack M ⟨sSEEN, by decide⟩) = seenBits) :
+    (S : QuotientCleanupStacks M) :
     (Function.update
       (Function.update
         (Function.update
