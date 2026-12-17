@@ -364,10 +364,10 @@ The current fixed wrapper table has the following call path:
    is appended to the delimited factor accumulator, copied as a Boolean bit to
    `sQ`, and counted on `sCNT`.
 2. Dividend preparation consumes the persistent cofactor into MSB-first
-   `sNR` and creates `sW) width markers, including one leading zero bit.
+   `sNR` and creates `sW` width markers, including one leading zero bit.
 3. Divisor alignment consumes width and factor-length markers in parallel,
    stores the consumed width markers on `sNT`, pads high divisor positions
-   with zeroes on `sD), restores `sW), and transfers the factor bits into
+   with zeroes on `sD`,  restores `sW`, and transfers the factor bits into
    the LSB-first divisor representation.
 4. The compiled quotient program runs in the same finite table. Its halt
    return is directed to quotient-output dispatch.
