@@ -13,7 +13,7 @@ shortening identity for `thetaSum n z τ = ∑_{k<n} e(zk+τk²)`, `τ>0`, for A
 Source: Kuznetsov, Math. Comp. 2015 (arXiv 1306.4081), Thm 1. Transcription checked numerically to ~1e-30.
 
 ## Next steps
-1. Concrete `Hp(u,σ)=θ∫e^{-πσy²-2πuθy}/cosh(πθy)dy`; D1 from Mathlib `integral_cexp_quadratic`
+1. DONE (awaiting build): `MordellKernel.lean` defines h and proves D1 (`mordellK_diff1`). Remaining: D2.
    (needs |cosh(πθy)|≥1 for integrability). D2 needs a contour shift (residue at y=θ/2) or the Fourier transform
    of sech. Tau Ceti has no Mordell/sech/contour-shift machinery (audited), so this is a greenfield piece.
 2. Rigorous polylog evaluation of `h` to precision δ (Kuznetsov uses Gauss–Laguerre with no rigorous bound):
