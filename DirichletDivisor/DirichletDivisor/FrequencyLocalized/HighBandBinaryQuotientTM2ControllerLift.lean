@@ -574,7 +574,6 @@ def quotientClearNextInputBufferStmt (M : HighBandMinFacMachine) :
       (Turing.TM2.Stmt.goto
         (fun _ => Sum.inr quotientTerminalClearNextInputLabel))
       Turing.TM2.Stmt.halt)
-)
 
 /-- The persistent-controller phases, quotient transfer/cleanup phases, and
 all quotient syntax-tree labels share one wrapper-label type. -/
@@ -595,22 +594,42 @@ noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
       | 2 => quotientRestoreWidthStmt M
       | 3 => quotientTransferDivisorStmt M
       | 4 => quotientPrepareNextInputStmt M
-      | 5 => quotientRestoreCofactorStmt M
-      | 6 =>
-          quotientClearStackStmt M ⟨sNR, by decide⟩
-            quotientClearDividendLabel (Sum.inr (Sum.inl 7))
+      | 5 => quotientPrepareNextInputLoopStmt M
+      | 6 => quotientRestoreCofactorStmt M
       | 7 =>
-          quotientClearStackStmt M ⟨sW, by decide⟩
-            quotientClearWidthLabel (Sum.inr (Sum.inl 8))
+          quotientClearStackStmt M ⟨sNR, by decide⟩
+            quotientClearDividendLabel (Sum.inr (Sum.inl 8))
       | 8 =>
-          quotientClearStackStmt M ⟨sD, by decide⟩
-            quotientClearDivisorLabel (Sum.inr (Sum.inl 9))
+          quotientClearStackStmt M ⟨sW, by decide⟩
+            quotientClearWidthLabel (Sum.inr (Sum.inl 9))
       | 9 =>
-          quotientClearStackStmt M ⟨sR, by decide⟩
-            quotientClearRemainderLabel (Sum.inr (Sum.inl 10))
+          quotientClearStackStmt M ⟨sD, by decide⟩
+            quotientClearDivisorLabel (Sum.inr (Sum.inl 10))
       | 10 =>
+          quotientClearStackStmt M ⟨sR, by decide⟩
+            quotientClearRemainderLabel (Sum.inr (Sum.inl 11))
+      | 11 =>
           quotientClearStackStmt M ⟨sSEEN, by decide⟩
-            quotientClearSeenLabel (Sum.inr (.inl (true, true)))
+            quotientClearSeenLabel (Sum.inl (true, true))
+      | 12 =>
+          quotientClearStackStmt M ⟨sNR, by decide⟩
+            quotientTerminalClearDividendLabel (Sum.inr (Sum.inl 13))
+      | 13 =>
+          quotientClearStackStmt M ⟨sW, by decide⟩
+            quotientTerminalClearWidthLabel (Sum.inr (Sum.inl 14))
+      | 14 =>
+          quotientClearStackStmt M ⟨sD, by decide⟩
+            quotientTerminalClearDivisorLabel (Sum.inr (Sum.inl 15))
+      | 15 =>
+          quotientClearStackStmt M ⟨sR, by decide⟩
+            quotientTerminalClearRemainderLabel (Sum.inr (Sum.inl 16))
+      | 16 =>
+          quotientClearStackStmt M ⟨sSEEN, by decide⟩
+            quotientTerminalClearSeenLabel (Sum.inr (Sum.inl 17))
+      | 17 =>
+          quotientClearStackStmt M ⟨sQ, by decide⟩
+            quotientTerminalClearBufferLabel (Sum.inr (Sum.inl 18))
+      | 18 => quotientClearNextInputBufferStmt M
   | .inr (.inr node) =>
       liftQuotientStmt M quotientControllerDivisionReturnLabel
         (binaryQuotientTM2Program node)
@@ -621,10 +640,11 @@ expanded finite stack, label, and internal-state spaces.
 
 The minFac halt is intercepted by the factor-save phase. That phase stores
 the output chunk, builds a width-padded LSB-first divisor, and starts the
-quotient program. Quotient halt now transfers the canonical output to both
-the next-input buffer and persistent cofactor, then clears sNR, sW, sD, sR,
-and sSEEN before entering the existing next-input loader. The cofactor-one
-termination branch is still open. -/
+quotient program. Quotient halt inspects the canonical output's low bit and
+length: the one-symbol word [true] selects terminal cleanup, while all other
+positive quotients are copied to the next-input buffer and persistent
+cofactor before the normal five-stack cleanup and restart. The global
+factor-list execution invariant and runtime theorem remain open. -/
 noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
     QuotientLiftGlobalLabel M →
       Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
