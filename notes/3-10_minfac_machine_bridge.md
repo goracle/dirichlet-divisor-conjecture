@@ -436,24 +436,21 @@ dividend stack and restores the divisor stack; its final remainder is on
 `sR`. The setup contract supplies a common width, an MSB-first padded dividend,
 and an equally wide LSB-first divisor.
 
-The user confirmed the initial source version builds after its parser fixes.
-A subsequent correctness audit caught a missing high carry: after processing
-the (w) low bits, the pending top bit of (2R+b) must still be subtracted
-against the divisor's implicit zero-extension. Commit `583e028` adds
-`finishDiv` after the low-bit loop, updates the final borrow using this
-high bit, proves the one-bit full-subtractor identity
-`zbit_bbit_sub_spec`, and gives the local stack-effect theorem
-`finishDiv_exec`. This correction is awaiting the next local build.
+The user confirmed the carry-corrected source program through commit
+`d431afc`. The subsequent `HighBandBinaryQuotientPass.lean` module (commit
+`a42db6c`) formalizes the LSB-first fixed-width representation and recursive
+subtract pass. It proves the exact shifted-input identity, the
+difference-plus-borrow identity, and `highBandBinaryPassSpec_step`: under
+`r<d≤2^(w-1)`, the shifted-out bit is false, the borrow branch leaves
+`2r+b), and the no-borrow branch leaves `2r+b-d`. Consequently
+`finishDiv` only clears its temporary and preserves the borrow stack under
+the actual width invariant. This new pass-spec module is awaiting local build
+validation.
 
-Even after that correction builds, the source remains a definition plus local
-lemmas: **the full source program's arithmetic semantics, quadratic cost, and
-TM2 compilation are still open.** The arithmetic target is
-`HighBandBinaryQuotientSpec`: prove that, under a common positive width,
-an MSB-first dividend and equally wide LSB-first divisor (zero-padded to that
-width), the program realizes the restoring-division digit/stream function.
-This includes proving that the discarded high difference bit is zero whenever
-the incoming remainder is below the divisor. Then show the trimmed `sOUT`
-stack is the exact quotient encoding when the divisor divides the dividend.
+The next semantic layer is still open: prove that the concrete `Prog.exec`
+loop implements `highBandBinaryPassSpec`, then prove a whole digit and stream
+against `HighBandBinaryQuotientSpec`. The quadratic source-cost theorem and
+finite-TM2 compilation also remain open.
 The source adapts code from the Apache-2.0 upstream repository; its license is
 included at `licenses/Apache-2.0-SubexponentialDeterministicFactoring.txt`.
 
