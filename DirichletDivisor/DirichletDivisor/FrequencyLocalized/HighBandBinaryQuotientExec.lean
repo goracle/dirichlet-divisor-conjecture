@@ -1107,6 +1107,138 @@ theorem highBandBinaryQuotient_exec_stream
     w d hw hd hdbound bits r S q hr hNR hR hD
     hPREV hBOR hDT hS hX hQ
 
+
+
+/-- A controller loop can push each of its consumed bits onto a distinct
+destination stack. The source/controller is emptied and the destination
+receives the reversed input prefix. -/
+theorem highBandBinaryQuotient_loopExec_copyPush
+    (src dst : ℕ) (hsrcdst : src ≠ dst) :
+    ∀ (bits : List Bool) (S : Stacks),
+      S src = bits →
+      Prog.loopExec src
+        (fun bit => (Prog.push dst bit).exec) bits S =
+        Function.update (Function.update S src [])
+          dst (bits.reverse ++ S dst) := by
+  intro bits
+  induction bits with
+  | nil =>
+      intro S hS
+      funext i
+      by_cases hi : i = src
+      · subst i
+        simp [Prog.loopExec, Function.update_apply, hS, hsrcdst]
+      · by_cases hd : i = dst
+        · subst i
+          simp [Prog.loopExec, Function.update_apply, hi, hsrcdst]
+        · simp [Prog.loopExec, Function.update_apply, hi, hd]
+  | cons bit bits ih =>
+      intro S hS
+      have hsrc : (Function.update S src bits) src = bits := by
+        simp [Function.update_apply]
+      have hdst : (Function.update S src bits) dst = S dst := by
+        simp [Function.update_apply, Ne.symm hsrcdst]
+      have hbody :
+          (Prog.push dst bit).exec (Function.update S src bits) =
+            Function.update (Function.update S src bits)
+              dst (bit :: S dst) := by
+        simp [Prog.exec, Function.update_apply, Ne.symm hsrcdst]
+      rw [Prog.loopExec, hbody, ih _ hsrc]
+      funext i
+      by_cases hi : i = src
+      · subst i
+        simp [Function.update_apply, hsrcdst]
+      · by_cases hd : i = dst
+        · subst i
+          simp [Function.update_apply, hi, hsrcdst,
+            List.reverse_cons, List.append_assoc]
+        · simp [Function.update_apply, hi, hd, List.reverse_cons,
+            List.append_assoc]
+
+/-- The copy-loop restores the source stack and appends the same word to
+the destination, provided the scratch stack is distinct from both. -/
+theorem highBandBinaryQuotient_copyLoop_exec
+    (src dst scratch : ℕ)
+    (hsrcScratch : src ≠ scratch)
+    (hdstScratch : dst ≠ scratch)
+    (hsrcDst : src ≠ dst) :
+    ∀ (bits : List Bool) (S : Stacks),
+      S scratch = bits →
+      Prog.loopExec scratch
+        (fun bit =>
+          (Prog.seq (Prog.push src bit) (Prog.push dst bit)).exec)
+        bits S =
+        Function.update
+          (Function.update
+            (Function.update S scratch [])
+            src (bits.reverse ++ S src))
+          dst (bits.reverse ++ S dst) := by
+  intro bits
+  induction bits with
+  | nil =>
+      intro S hS
+      funext i
+      by_cases hs : i = scratch
+      · subst i
+        simp [Prog.loopExec, Function.update_apply, hS,
+          hsrcScratch, hdstScratch, hsrcDst]
+      · by_cases ha : i = src
+        · subst i
+          simp [Prog.loopExec, Function.update_apply, hs,
+            hsrcScratch, hdstScratch, hsrcDst]
+        · by_cases hb : i = dst
+          · subst i
+            simp [Prog.loopExec, Function.update_apply, hs, ha,
+              hsrcScratch, hdstScratch, hsrcDst]
+          · simp [Prog.loopExec, Function.update_apply, hs, ha, hb]
+  | cons bit bits ih =>
+      intro S hS
+      have hsrcScratch' : scratch ≠ src := Ne.symm hsrcScratch
+      have hdstScratch' : scratch ≠ dst := Ne.symm hdstScratch
+      have hsrcDst' : dst ≠ src := Ne.symm hsrcDst
+      have hbody :
+          (Prog.seq (Prog.push src bit) (Prog.push dst bit)).exec
+              (Function.update S scratch bits) =
+            Function.update
+              (Function.update (Function.update S scratch bits)
+                src (bit :: S src))
+              dst (bit :: S dst) := by
+        simp [Prog.exec, Function.update_apply,
+          hsrcScratch', hdstScratch', hsrcDst']
+      have htail : (Function.update S scratch bits) scratch = bits := by
+        simp [Function.update_apply]
+      rw [Prog.loopExec, hbody, ih _ htail]
+      funext i
+      by_cases hs : i = scratch
+      · subst i
+        simp [Function.update_apply, hsrcScratch, hdstScratch]
+      · by_cases ha : i = src
+        · subst i
+          simp [Function.update_apply, hs, hsrcScratch,
+            hsrcDst, List.reverse_cons, List.append_assoc]
+        · by_cases hb : i = dst
+          · subst i
+            simp [Function.update_apply, hs, ha, hdstScratch,
+              hsrcDst, List.reverse_cons, List.append_assoc]
+          · simp [Function.update_apply, hs, ha, hb,
+              List.reverse_cons, List.append_assoc]
+
+/-- The uniform-false controller loop creates a zero word whose width is
+the length of the controller stack. -/
+theorem highBandBinaryQuotient_zeroFill_exec
+    (src dst : ℕ) (hsrcdst : src ≠ dst) :
+    ∀ (bits : List Bool) (S : Stacks),
+      S src = bits →
+      (Prog.loop src (Prog.push dst false) (Prog.push dst false)).exec S =
+        Function.update (Function.update S src [])
+          dst (List.replicate bits.length false ++ S dst) := by
+  intro bits S hS
+  change Prog.loopExec src
+    (fun _ => (Prog.push dst false).exec) bits S = _
+  have h := highBandBinaryQuotient_loopExec_copyPush
+    src dst hsrcdst bits S hS
+  simpa [List.reverse_replicate] using h
+
 end HighBandBinaryQuotientExec
 end ThreeTen
 end DirichletDivisor
