@@ -1348,6 +1348,177 @@ theorem highBandBinaryQuotient_copy_exec
           hsrcDst, List.reverse_reverse]
       · simp [Function.update_apply, hs, ha, hb]
 
+
+
+/-- One quotient-bit stripping step realizes the accumulator transition
+used by highBandStripAux. The seen marker is represented by either [] or
+[true] on sSEEN. -/
+theorem highBandBinaryQuotient_stripDigit_exec
+    (S : Stacks) (seen b : Bool) (acc : List Bool)
+    (hSeen : S sSEEN = highBandBinaryFlagStack seen)
+    (hOut : S sOUT = acc) :
+    let T := (stripQuotientDigit b).exec S
+    T sSEEN = highBandBinaryFlagStack (seen || b)
+      ∧ T sOUT = highBandStripAux seen [b] acc := by
+  cases b <;> cases seen <;>
+    simp [stripQuotientDigit, Prog.exec, seqs, clear, Prog.loopExec,
+      Function.update_apply, hSeen, hOut, sSEEN, sOUT,
+      highBandBinaryFlagStack, highBandStripAux]
+
+/-- The strip loop consumes the MSB-first quotient stream and accumulates
+its canonical LSB-first encoding on sOUT. -/
+theorem highBandBinaryQuotient_stripLoop_exec :
+    ∀ (bits : List Bool) (seen : Bool) (acc : List Bool) (S : Stacks),
+      S sQMSB = bits →
+      S sSEEN = highBandBinaryFlagStack seen →
+      S sOUT = acc →
+      let T := Prog.loopExec sQMSB
+        (fun b => (stripQuotientDigit b).exec) bits S
+      T sQMSB = []
+        ∧ T sSEEN =
+            highBandBinaryFlagStack (seen || bits.any id)
+        ∧ T sOUT = highBandStripAux seen bits acc := by
+  intro bits
+  induction bits with
+  | nil =>
+      intro seen acc S hQMSB hSeen hOut
+      change
+        S sQMSB = []
+          ∧ S sSEEN = highBandBinaryFlagStack (seen || ([] : List Bool).any id)
+          ∧ S sOUT = highBandStripAux seen [] acc
+      simp only [List.any_nil, Bool.or_false, highBandStripAux]
+      exact ⟨hQMSB, hSeen, hOut⟩
+  | cons b bits ih =>
+      intro seen acc S hQMSB hSeen hOut
+      let S₀ : Stacks := Function.update S sQMSB bits
+      let S₁ : Stacks := (stripQuotientDigit b).exec S₀
+      let seen' : Bool := seen || b
+      let acc' : List Bool := highBandStripAux seen [b] acc
+      have hSeen₀ : S₀ sSEEN = highBandBinaryFlagStack seen := by
+        simp [S₀, Function.update_apply, sQMSB, sSEEN, hSeen]
+      have hOut₀ : S₀ sOUT = acc := by
+        simp [S₀, Function.update_apply, sQMSB, sOUT, hOut]
+      have hQMSB₁ : S₁ sQMSB = bits := by
+        calc
+          S₁ sQMSB = S₀ sQMSB :=
+            highBandBinaryQuotient_exec_preserves_of_uses_false
+              (stripQuotientDigit b) S₀ sQMSB (by decide)
+          _ = bits := by simp [S₀, Function.update_apply]
+      have hDigit :=
+        highBandBinaryQuotient_stripDigit_exec S₀ seen b acc
+          hSeen₀ hOut₀
+      dsimp only at hDigit
+      have hSeen₁ : S₁ sSEEN = highBandBinaryFlagStack seen' := by
+        simpa [S₁, seen'] using hDigit.1
+      have hOut₁ : S₁ sOUT = acc' := by
+        simpa [S₁, acc'] using hDigit.2
+      have htail := ih seen' acc' S₁ hQMSB₁ hSeen₁ hOut₁
+      change
+        (let T := Prog.loopExec sQMSB
+          (fun b => (stripQuotientDigit b).exec) bits S₁
+         T sQMSB = []
+          ∧ T sSEEN =
+              highBandBinaryFlagStack (seen || (b :: bits).any id)
+          ∧ T sOUT = highBandStripAux seen (b :: bits) acc)
+      rcases htail with ⟨hQtail, hSeentail, hOuttail⟩
+      refine ⟨hQtail, ?_, ?_⟩
+      · simpa [seen', Bool.or_assoc] using hSeentail
+      · simpa [highBandStripAux, acc', seen'] using hOuttail
+
+/-- The actual Prog.loop in stripQuotient has the same semantics as the
+recursive stripLoop execution theorem. -/
+theorem highBandBinaryQuotient_exec_stripLoop
+    (bits : List Bool) (seen : Bool) (acc : List Bool) (S : Stacks)
+    (hQMSB : S sQMSB = bits)
+    (hSeen : S sSEEN = highBandBinaryFlagStack seen)
+    (hOut : S sOUT = acc) :
+    let T := (Prog.loop sQMSB
+      (stripQuotientDigit true) (stripQuotientDigit false)).exec S
+    T sQMSB = []
+      ∧ T sSEEN =
+          highBandBinaryFlagStack (seen || bits.any id)
+      ∧ T sOUT = highBandStripAux seen bits acc := by
+  change
+    (let T := Prog.loopExec sQMSB
+      (fun b =>
+        if b then (stripQuotientDigit true).exec
+        else (stripQuotientDigit false).exec)
+      (S sQMSB) S
+     T sQMSB = []
+      ∧ T sSEEN =
+          highBandBinaryFlagStack (seen || bits.any id)
+      ∧ T sOUT = highBandStripAux seen bits acc)
+  rw [hQMSB]
+  have hbody :
+      (fun b =>
+        if b then (stripQuotientDigit true).exec
+        else (stripQuotientDigit false).exec) =
+      (fun b => (stripQuotientDigit b).exec) := by
+    funext b
+    cases b <;> rfl
+  rw [hbody]
+  exact highBandBinaryQuotient_stripLoop_exec
+    bits seen acc S hQMSB hSeen hOut
+
+/-- The complete stripQuotient phase reverses the accumulated quotient
+stack and discards exactly its leading zeroes. -/
+theorem highBandBinaryQuotient_strip_exec
+    (S : Stacks) (q : List Bool)
+    (hQ : S sQ = q)
+    (hQMSB : S sQMSB = [])
+    (hSeen : S sSEEN = [])
+    (hOut : S sOUT = []) :
+    let T := stripQuotient.exec S
+    T sQ = []
+      ∧ T sQMSB = []
+      ∧ T sSEEN = highBandBinaryFlagStack (q.reverse.any id)
+      ∧ T sOUT = highBandStripAux false q.reverse [] := by
+  let S₁ : Stacks := (move sQ sQMSB).exec S
+  have hmove :
+      S₁ = Function.update (Function.update S sQ [])
+        sQMSB ((S sQ).reverse ++ S sQMSB) := by
+    simpa [S₁] using
+      (highBandBinaryQuotient_move_exec sQ sQMSB (by decide) S)
+  have hS₁Q : S₁ sQ = [] := by
+    rw [hmove]
+    simp [Function.update_apply, sQ, sQMSB]
+  have hS₁QMSB : S₁ sQMSB = q.reverse := by
+    rw [hmove]
+    simp [Function.update_apply, hQ, hQMSB, sQ, sQMSB]
+  have hS₁Seen : S₁ sSEEN = [] := by
+    rw [hmove]
+    simp [Function.update_apply, sQ, sQMSB, hSeen]
+  have hS₁Out : S₁ sOUT = [] := by
+    rw [hmove]
+    simp [Function.update_apply, sQ, sQMSB, hOut]
+  have hloop :=
+    highBandBinaryQuotient_exec_stripLoop
+      q.reverse false [] S₁ hS₁QMSB (by simpa [highBandBinaryFlagStack])
+      hS₁Out
+  dsimp only at hloop
+  have hQpres :
+      (Prog.loop sQMSB (stripQuotientDigit true)
+        (stripQuotientDigit false)).exec S₁ sQ = [] := by
+    calc
+      (Prog.loop sQMSB (stripQuotientDigit true)
+        (stripQuotientDigit false)).exec S₁ sQ = S₁ sQ :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          (Prog.loop sQMSB (stripQuotientDigit true)
+            (stripQuotientDigit false)) S₁ sQ (by decide)
+      _ = [] := hS₁Q
+  change
+    (Prog.loop sQMSB (stripQuotientDigit true)
+      (stripQuotientDigit false)).exec S₁ sQ = []
+      ∧ (Prog.loop sQMSB (stripQuotientDigit true)
+        (stripQuotientDigit false)).exec S₁ sQMSB = []
+      ∧ (Prog.loop sQMSB (stripQuotientDigit true)
+        (stripQuotientDigit false)).exec S₁ sSEEN =
+          highBandBinaryFlagStack (q.reverse.any id)
+      ∧ (Prog.loop sQMSB (stripQuotientDigit true)
+        (stripQuotientDigit false)).exec S₁ sOUT =
+          highBandStripAux false q.reverse []
+  refine ⟨hQpres, hloop.1, hloop.2.1, hloop.2.2⟩
+
 end HighBandBinaryQuotientExec
 end ThreeTen
 end DirichletDivisor
