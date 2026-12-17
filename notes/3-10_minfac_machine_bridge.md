@@ -230,6 +230,44 @@ charges already exist in the high-band cost ledger; the missing link is
 their realization as finite TM2 statements with a global configuration
 invariant.
 
+## Fixed restart controller and factor accumulator (2026-12-16)
+
+After the user confirmed the one-call finite lift and the lifted restart trace
+were build-green, `HighBandMinFacRestartController.lean` was added. It
+defines one finite TM2 table on the disjoint-sum stack/label/state space,
+with two wrapper labels:
+
+- The factor-save label pops the minFac output stack and pushes each popped
+  symbol, wrapped once more, onto a dedicated accumulator stack. When the
+  output stack is empty it pushes a `none` delimiter and switches labels.
+  Each saved segment is the reverse of the minFac output word, exactly as
+  dictated by the stack-head convention; no output symbol is discarded.
+- The input-load label pops a precomputed next-cofactor buffer and pushes each
+  symbol onto the embedded minFac input stack. The buffer must therefore hold
+  the desired binary input word in reverse order. Once the buffer is empty,
+  the controller resets the original internal state and jumps to the original
+  minFac main label.
+
+The controller is written as a fixed program, not as a runtime-generated
+sequence of instructions. Its outer FinTM2 uses the embedded minFac input
+stack and the factor accumulator as its designated output stack. The
+construction allows the original minFac machine to have either distinct or
+coincident input/output stack indices: the returned output is drained before
+the next cofactor is loaded.
+
+The module contains one-step transition equations for a saved output symbol,
+the output delimiter/phase switch, one loaded input symbol, and the final
+jump back to the minFac main label. It is imported by
+`FrequencyLocalized.lean` and awaits local build validation.
+
+**Still open:** this controller assumes the next-cofactor buffer is already
+filled. There is not yet a binary quotient-output program that computes
+`n / Nat.minFac n) and writes its encoding in reverse order to that buffer.
+The quotient routine, the (1)-terminal test, a full configuration invariant
+linking the factor accumulator to `primeFactorsList`, and the single-run
+time theorem are therefore still required. The current transition lemmas
+establish the fixed control table and its local stack actions only.
+
 ## Source-level composition lead (2026-12-16)
 
 A second route is visible in the external repository's lower-level compiler, and is
@@ -325,11 +363,11 @@ The arithmetic costs of these wrapper operations are already modeled in the high
 
 ## Next checkpoint
 
-Run `git pull && lake build` to validate `HighBandLiftedRestartTrace.lean`
-and its import through `FrequencyLocalized.lean`. If it builds, proceed
-directly to the one-machine TM2 wrapper. The one-call finite-machine lift,
-the original restarted-call trace, and the single-call subexponential-to-
-`m^ε` bridge are already green; do not re-prove them. Focus on the fixed
-wrapper's binary quotient-output routine, factor-buffer append/reset, and
-configuration invariant, then charge its operations against the existing
-quotient-update and output-buffer ledger.
+Run `git pull && lake build` to validate `HighBandMinFacRestartController.lean`
+and its import through `FrequencyLocalized.lean`. If green, the next
+construction is the binary quotient-output routine: compute the exact
+quotient from the preserved input/cofactor state and write
+`encodeNat (n / Nat.minFac n)` in reverse order to the controller's
+next-input buffer. Then add the terminal test for cofactor one and prove the
+global factor-accumulator invariant. The one-call lift and lifted restart
+trace have already been locally build-validated; do not re-prove them.
