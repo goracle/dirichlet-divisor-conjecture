@@ -44,7 +44,7 @@ theorem copy_cost_le
   have hS₁scratch : S₁ scratch = (S src).reverse := by
     change (move src scratch).exec S scratch = (S src).reverse
     rw [hmove]
-    simp [Function.update_apply, hScratch, hsrcScratch]
+    simp [Function.update_apply, hScratch, Ne.symm hsrcScratch]
 
   have hpt : ∀ T : Stacks,
       (seq (push src true) (push dst true)).cost T ≤ 2 := by
@@ -140,15 +140,9 @@ theorem binaryLongDivision_cost_le
           sTMP [] := by
     simpa [S₁] using hcopyExec
 
-  have h1W : S₁ sW = marks := by
-    rw [hS₁eq]
-    simp [Function.update_apply, sW, sCNT, sTMP, hW]
   have h1CNT : S₁ sCNT = marks := by
     rw [hS₁eq]
     simp [Function.update_apply, sW, sCNT, sTMP, hW, hCNT]
-  have h1TMP : S₁ sTMP = [] := by
-    rw [hS₁eq]
-    simp [Function.update_apply, sW, sCNT, sTMP]
 
   have h1NR : S₁ sNR = bits := by
     calc
@@ -228,9 +222,6 @@ theorem binaryLongDivision_cost_le
   have h2R : S₂ sR = highBandBinaryBitsW w 0 := by
     rw [hS₂eq, highBandBinaryBitsW_zero]
     simp [Function.update_apply, sW, sCNT, sR, h1R, hmarks]
-  have h2CNT : S₂ sCNT = [] := by
-    rw [hS₂eq]
-    simp [Function.update_apply, sCNT, sR]
 
   have h2NR : S₂ sNR = bits := by
     calc
