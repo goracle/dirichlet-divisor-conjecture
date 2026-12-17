@@ -55,9 +55,14 @@ private theorem quotientStreamOut_ne_scratch
     quotientStreamOutStack M ≠
       quotientStreamScratchStack M := by
   intro h
-  change quotientStreamOutIndex = quotientStreamScratchIndex at h
+  have h₁ :
+      Sum.inr quotientStreamOutIndex =
+        Sum.inr quotientStreamScratchIndex := by
+    injection h
+  have hidx : quotientStreamOutIndex = quotientStreamScratchIndex := by
+    injection h₁
   exact (by decide :
-    quotientStreamOutIndex ≠ quotientStreamScratchIndex) h
+    quotientStreamOutIndex ≠ quotientStreamScratchIndex) hidx
 
 private theorem quotientStreamNext_ne_scratch
     (M : HighBandMinFacMachine) :
@@ -70,7 +75,7 @@ private theorem quotientStream_update_same
     {ι : Type} {A : ι → Type}
     (S : ∀ i, List (A i)) (i : ι) (xs : List (A i)) :
     Function.update S i xs i = xs := by
-  simp [Function.update]
+  rfl
 
 /-- Updating a dependent stack family away from the queried index leaves
 that stack unchanged. -/
@@ -79,7 +84,7 @@ private theorem quotientStream_update_ne
     (S : ∀ i, List (A i)) (i j : ι) (xs : List (A i))
     (h : i ≠ j) :
     Function.update S i xs j = S j := by
-  simp [Function.update, h]
+  exact Function.update_of_ne (Ne.symm h) xs S
 
 /-- Stack family after one nonempty output bit has been streamed. The popped
 bit is pushed onto both transfer stacks; all prior contents of those stacks
