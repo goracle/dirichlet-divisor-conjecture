@@ -206,6 +206,81 @@ noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
       liftQuotientStmt M (.inl (true, true))
         (binaryQuotientTM2Program node) := rfl
 
+/-- The single combined quotient/minFac controller packaged as an
+actual finite-alphabet TM2. Its public input is the original minFac input
+stack (Option-wrapped because it is embedded); its designated output is the
+persistent factor accumulator. This is a machine package, not yet a
+TM2ComputableInTime correctness theorem for the repeated-call protocol. -/
+noncomputable def highBandMinFacQuotientFinTM2
+    (M : HighBandMinFacMachine) : Turing.FinTM2 := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  letI : Fintype M.machine.tm.K := M.machine.tm.kFin
+  letI : Fintype M.machine.tm.Λ := M.machine.tm.ΛFin
+  letI : Fintype M.machine.tm.σ := M.machine.tm.σFin
+  letI : Fintype (M.machine.tm.Γ M.machine.tm.k₀) :=
+    M.machine.tm.Γk₀Fin
+  letI : Finite (M.machine.tm.Γ M.machine.tm.k₁) :=
+    M.finiteAlphabets M.machine.tm.k₁
+  letI : Fintype (M.machine.tm.Γ M.machine.tm.k₁) :=
+    Fintype.ofFinite (M.machine.tm.Γ M.machine.tm.k₁)
+  letI : Fintype (HighBandMinFacPersistentLocalState M) := inferInstance
+  letI : Fintype (QuotientLiftLocalState M) := inferInstance
+  letI : Fintype (HighBandMinFacQuotientStackIndex M) := inferInstance
+  letI : Fintype (QuotientLiftLabel) := by
+    letI : Fintype (ProgNode binaryQuotientProgram) :=
+      progNodeFintype binaryQuotientProgram
+    infer_instance
+  letI : Fintype (QuotientLiftGlobalLabel M) := inferInstance
+  letI : Fintype (QuotientLiftGlobalState M) := inferInstance
+  letI : Fintype
+      (QuotientLiftGlobalAlphabet M (Sum.inl M.machine.tm.k₀)) := by
+    change Fintype (Option (M.machine.tm.Γ M.machine.tm.k₀))
+    infer_instance
+  letI : Fintype
+      (QuotientLiftGlobalAlphabet M (factorAccumulator M)) := by
+    change Fintype (Option (Option (M.machine.tm.Γ M.machine.tm.k₁)))
+    infer_instance
+  exact
+    { K := HighBandMinFacQuotientStackIndex M
+      kDecidableEq := inferInstance
+      kFin := inferInstance
+      k₀ := Sum.inl M.machine.tm.k₀
+      k₁ := factorAccumulator M
+      Γ := QuotientLiftGlobalAlphabet M
+      Λ := QuotientLiftGlobalLabel M
+      main := Sum.inr (.inl (false, false))
+      ΛFin := inferInstance
+      σ := QuotientLiftGlobalState M
+      initialState := Sum.inr (.inl (.inr none))
+      σFin := inferInstance
+      Γk₀Fin := inferInstance
+      m := highBandMinFacQuotientProgram M }
+
+/-- Every stack alphabet of the combined machine is finite. This follows
+from the original minFac finite-alphabet contract and the finite wrapper
+alphabets in the expanded quotient layout. -/
+theorem highBandMinFacQuotientFinTM2_finiteAlphabets
+    (M : HighBandMinFacMachine) :
+    ∀ k, Finite ((highBandMinFacQuotientFinTM2 M).Γ k) := by
+  intro k
+  exact highBandMinFacQuotientLift_finite M k
+
+/-- The combined machine's public input is the embedded original minFac
+input stack, and its designated output is the persistent factor accumulator. -/
+@[simp] theorem highBandMinFacQuotientFinTM2_io
+    (M : HighBandMinFacMachine) :
+    (highBandMinFacQuotientFinTM2 M).k₀ = Sum.inl M.machine.tm.k₀ ∧
+    (highBandMinFacQuotientFinTM2 M).k₁ = factorAccumulator M := by
+  exact ⟨rfl, rfl⟩
+
+/-- The main label of the combined finite machine starts the persistent
+cofactor-copy phase; the quotient code is entered only from a later
+controller call site. -/
+@[simp] theorem highBandMinFacQuotientFinTM2_main
+    (M : HighBandMinFacMachine) :
+    (highBandMinFacQuotientFinTM2 M).main =
+      Sum.inr (.inl (false, false)) := rfl
+
 end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
 end DirichletDivisor
