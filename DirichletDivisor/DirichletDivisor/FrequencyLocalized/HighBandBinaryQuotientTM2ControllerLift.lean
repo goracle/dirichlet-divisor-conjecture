@@ -570,12 +570,12 @@ theorem quotientPrepareNextInputStmt_one_step
       { l := some (Sum.inr quotientTerminalClearDividendLabel)
         var := quotientEmbedState M none
         stk := S₄ }
-  simp only [quotientPrepareNextInputStmt,
+  simp only [quotientPrepareNextInputStmt, out,
     Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
     hhead, htail]
   simp [out, next, q, quotientEmbedState, S₁, S₂, S₃, S₄,
-    hS₁next, hS₁q, hS₂q, hS₃out, hSecondStack,
+    hhead, htail, hS₁next, hS₁q, hS₂q, hS₃out, hSecondStack,
     houtNext, houtQ, hnextQ, Function.update_apply]
 
 /-- Stream the remaining canonical quotient bits. The next-input buffer
