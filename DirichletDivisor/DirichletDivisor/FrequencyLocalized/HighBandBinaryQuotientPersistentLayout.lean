@@ -141,6 +141,42 @@ def liftQuotientStacks (M : HighBandMinFacMachine)
     liftQuotientStacks M S (persistentCopyScratch M) = [] :=
   rfl
 
+/-- Updating a reserved quotient stack commutes with embedding the
+source-program stack family into the enlarged lifted stack family. This is
+the state-update interface needed by a later instruction-by-instruction
+TM2 simulation. -/
+theorem liftQuotientStacks_update
+    (M : HighBandMinFacMachine) (S : Stacks)
+    (i : Fin nStacks) (xs : List Bool) :
+    Function.update (liftQuotientStacks M S) (quotientStack M i) xs =
+      liftQuotientStacks M (Function.update S i.val xs) := by
+  funext k
+  cases k with
+  | inl k =>
+      simp [liftQuotientStacks, quotientStack, Function.update_apply]
+  | inr w =>
+      cases w with
+      | inl w =>
+          simp [liftQuotientStacks, quotientStack, Function.update_apply]
+      | inr j =>
+          by_cases hj : j = i
+          · subst j
+            simp [liftQuotientStacks, quotientStack, Function.update_apply]
+          · have hval : j.val ≠ i.val := by
+              intro hv
+              exact hj (Fin.ext hv)
+            simp [liftQuotientStacks, quotientStack,
+              Function.update_apply, hj, hval]
+
+/-- The reserved quotient stacks are disjoint from every embedded stack of
+the external minFac machine. -/
+theorem quotientStack_ne_minFacStack
+    (M : HighBandMinFacMachine) (i : Fin nStacks)
+    (k : M.machine.tm.K) :
+    quotientStack M i ≠ Sum.inl k := by
+  intro h
+  cases h
+
 /-- Quotient stacks cannot alias any of the four persistent-controller
 buffers. -/
 theorem quotientStack_ne_nextInput
