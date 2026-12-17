@@ -6,9 +6,10 @@ This section supersedes older progress snapshots and "awaiting validation"
 statements below. The historical sections remain useful for design rationale;
 the live machine status is summarized here.
 
-**User-confirmed green baseline:** the combined finite TM2 table and the
-quotient-one terminal branch are now configuration-level verified. In
-particular:
+**User-confirmed green baseline:** the combined finite TM2 table, the
+quotient-one terminal branch, the arbitrary-length restart stream/restoration
+loops, and the five-stack nonterminal cleanup are now build-validated. The
+odd nonterminal dispatcher transition is also green. In particular:
 
 - The combined table includes the external single-call minFac machine, the
   four-phase persistent controller, the compiled quotient syntax tree, and
@@ -27,21 +28,18 @@ particular:
   quotient-one dispatch all the way to halt. Both are in the user-confirmed
   green baseline.
 
-**Latest source additions, awaiting local build validation:**
-`HighBandBinaryQuotientTM2ControllerRestartRun` proves arbitrary-length
-reachability for the quotient-output stream loop and the persistent-cofactor
-restoration loop. `HighBandBinaryQuotientTM2ControllerRestartCleanup`
-composes the five ordinary clears (`sNR,sW,sD,sR,sSEEN`) and reaches the
-persistent input-loader label `(true,true)`, preserving both the next-input
-buffer and the restored cofactor. Both modules are registered in the import
-aggregator. They still need a local `lake build`.
+**Latest source addition, awaiting local build validation:**
+`HighBandBinaryQuotientTM2ControllerNonterminalBranch` composes both
+initial nonterminal dispatcher cases with arbitrary-length output streaming,
+persistent-cofactor restoration, and the five-stack cleanup. It also proves
+the stack-order formulas: after streaming a suffix `bits`, the scratch stack
+is `bits.reverse ++ seedBits`; restoration reverses that word back onto the
+persistent cofactor. The module is registered in the import aggregator and
+awaits the next local `lake build`.
 
-**Current factoring-machine gaps:** the initial nonterminal dispatcher cases
-(even first bit and odd multi-bit output) have not yet been composed with the
-two arbitrary-length loops; after that, connect stream and restore snapshots
-to the five-stack cleanup theorem above. Then prove the full factor-round
-simulation linking the minFac call, quotient computation, accumulator
-update, and next cofactor. The global invariant
+**Current factoring-machine gaps:** after this composed restart path validates,
+prove the full factor-round simulation linking the minFac call, quotient
+computation, accumulator update, and next cofactor. The global invariant
 `n = (product of accumulated factors) * current cofactor`, the canonical
 `Nat.primeFactorsList` output theorem for the *single combined run*, and
 the full-machine `TM2OutputsInTime` / transition-overhead theorem remain
