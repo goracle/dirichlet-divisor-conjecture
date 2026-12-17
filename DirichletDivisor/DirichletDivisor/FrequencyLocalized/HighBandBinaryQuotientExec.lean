@@ -337,16 +337,16 @@ theorem highBandBinaryQuotient_select_exec
         simp [Prog.exec, hBOR']
       rw [hread]
       change
-        ((Prog.Prog.push sQ true).exec
+        ((Prog.push sQ true).exec
           ((clear sX).exec ((move sS sR).exec S))) sR =
             differenceRev.reverse
-          ∧ ((Prog.Prog.push sQ true).exec
+          ∧ ((Prog.push sQ true).exec
             ((clear sX).exec ((move sS sR).exec S))) sQ = true :: q
-          ∧ ((Prog.Prog.push sQ true).exec
+          ∧ ((Prog.push sQ true).exec
             ((clear sX).exec ((move sS sR).exec S))) sBOR = []
-          ∧ ((Prog.Prog.push sQ true).exec
+          ∧ ((Prog.push sQ true).exec
             ((clear sX).exec ((move sS sR).exec S))) sS = []
-          ∧ ((Prog.Prog.push sQ true).exec
+          ∧ ((Prog.push sQ true).exec
             ((clear sX).exec ((move sS sR).exec S))) sX = []
       rw [highBandBinaryQuotient_move_exec sS sR (by decide) S]
       rw [highBandBinaryQuotient_clear_exec sX]
@@ -365,20 +365,20 @@ theorem highBandBinaryQuotient_select_exec
         simp [Prog.exec, hBOR']
       rw [hread]
       change
-        ((Prog.Prog.push sQ false).exec
+        ((Prog.push sQ false).exec
           ((clear sS).exec
             ((move sX sR).exec (Function.update S sBOR [])))) sR =
               shiftedRev.reverse
-          ∧ ((Prog.Prog.push sQ false).exec
+          ∧ ((Prog.push sQ false).exec
             ((clear sS).exec
               ((move sX sR).exec (Function.update S sBOR [])))) sQ = false :: q
-          ∧ ((Prog.Prog.push sQ false).exec
+          ∧ ((Prog.push sQ false).exec
             ((clear sS).exec
               ((move sX sR).exec (Function.update S sBOR [])))) sBOR = []
-          ∧ ((Prog.Prog.push sQ false).exec
+          ∧ ((Prog.push sQ false).exec
             ((clear sS).exec
               ((move sX sR).exec (Function.update S sBOR [])))) sS = []
-          ∧ ((Prog.Prog.push sQ false).exec
+          ∧ ((Prog.push sQ false).exec
             ((clear sS).exec
               ((move sX sR).exec (Function.update S sBOR [])))) sX = []
       rw [highBandBinaryQuotient_move_exec sX sR (by decide)
