@@ -45,7 +45,7 @@ theorem stripQuotientDigit_seen
         simp [stripQuotientDigit, readBit, Prog.exec, hSeen', sSEEN]
       · have hSeen' : S 15 = [true] := by
           simpa [sSEEN] using hSeen
-        simp [stripQuotientDigit, readBit, Prog.exec, hSeen', sSEEN]
+        simp [stripQuotientDigit, readBit, Prog.exec, hSeen', sSEEN, sOUT]
   | true =>
       simp [stripQuotientDigit, seqs, Prog.exec,
         highBandBinaryQuotient_clear_exec, Function.update_apply,
