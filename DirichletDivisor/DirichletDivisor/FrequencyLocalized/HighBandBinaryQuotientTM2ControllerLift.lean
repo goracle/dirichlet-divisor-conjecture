@@ -472,15 +472,15 @@ def quotientPrepareNextInputStmt (M : HighBandMinFacMachine) :
                     (Turing.TM2.Stmt.goto
                       (fun _ => Sum.inr quotientPrepareNextInputLoopLabel))))
                 (Turing.TM2.Stmt.goto
-                  (fun _ => Sum.inr quotientTerminalClearDividendLabel)))))
+                  (fun _ => Sum.inr quotientTerminalClearDividendLabel))))))
         (Turing.TM2.Stmt.push (nextInputBuffer M)
           (fun _ => some (M.machine.inputAlphabet.invFun false))
           (Turing.TM2.Stmt.push
             (quotientStack M ⟨sQ, by decide⟩)
             (fun _ => false)
             (Turing.TM2.Stmt.goto
-              (fun _ => Sum.inr quotientPrepareNextInputLoopLabel))))
-      Turing.TM2.Stmt.halt)))
+              (fun _ => Sum.inr quotientPrepareNextInputLoopLabel)))))
+      Turing.TM2.Stmt.halt)
 
 /-- Stream the remaining canonical quotient bits. The next-input buffer
 becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
