@@ -44,6 +44,7 @@ theorem norm_mordellSeriesTerm (σ v : ℝ) (n : ℕ) :
       mordellTN σ v n := by
   rw [norm_mul, norm_div, norm_pow, Complex.norm_natCast, Complex.norm_real,
     Real.norm_of_nonneg (gaussMoment_nonneg σ n), mordellLin_norm]
+  rfl
 
 theorem mordellTN_succ_succ (σ v : ℝ) (hσ : 0 < σ) (n : ℕ) :
     mordellTN σ v (n + 2) = 2 * mordellW σ v / ((n : ℝ) + 2) * mordellTN σ v n := by
