@@ -769,6 +769,338 @@ theorem highBandBinaryQuotient_divstep_exec_of_bounds
   exact ⟨rfl, hDivExec, hQuotFinal, hPrevExec, hBorExec,
     hDtExec, hSExec, hXExec⟩
 
+
+
+/-- A loop preserves any stack distinct from its controller when every
+iteration preserves that stack. -/
+theorem highBandBinaryQuotient_loopExec_preserves
+    (k j : ℕ) (f : Bool → Stacks → Stacks)
+    (hkj : k ≠ j)
+    (hf : ∀ b S, f b S j = S j) :
+    ∀ (bits : List Bool) (S : Stacks),
+      Prog.loopExec k f bits S j = S j := by
+  intro bits
+  induction bits with
+  | nil =>
+      intro S
+      rfl
+  | cons b bits ih =>
+      intro S
+      change
+        Prog.loopExec k f bits
+          (f b (Function.update S k bits)) j = S j
+      calc
+        Prog.loopExec k f bits
+            (f b (Function.update S k bits)) j =
+          (f b (Function.update S k bits)) j := ih _
+        _ = (Function.update S k bits) j := hf _ _
+        _ = S j := by
+          simp [Function.update_apply, Ne.symm hkj]
+
+/-- Syntactic non-use implies semantic preservation of a stack. This is
+used to certify that the quotient digit does not overwrite either the
+dividend-loop controller or the persistent dividend copy. -/
+theorem highBandBinaryQuotient_exec_preserves_of_uses_false :
+    ∀ (p : Prog) (S : Stacks) (j : ℕ),
+      p.uses j = false → p.exec S j = S j := by
+  intro p
+  induction p with
+  | skip =>
+      intro S j h
+      rfl
+  | push k b =>
+      intro S j h
+      have hkj : k ≠ j := by
+        intro hEq
+        subst j
+        simp [Prog.uses] at h
+      simp [Prog.exec, Function.update_apply, Ne.symm hkj]
+  | read k pt pf pe ihpt ihpf ihpe =>
+      intro S j h
+      have hparts :
+          (k == j) = false
+            ∧ pt.uses j = false
+            ∧ pf.uses j = false
+            ∧ pe.uses j = false := by
+        simpa [Prog.uses, Bool.or_eq_false_iff, and_assoc] using h
+      have hkj : k ≠ j := by
+        intro hEq
+        subst k
+        simp at hparts
+      cases hpop : S k with
+      | nil =>
+          simp only [Prog.exec, hpop]
+          exact ihpe S j hparts.2.2.2
+      | cons b bits =>
+          simp only [Prog.exec, hpop]
+          cases b with
+          | false =>
+              calc
+                (Prog.exec pf (Function.update S k bits)) j =
+                    (Function.update S k bits) j :=
+                  ihpf (Function.update S k bits) j hparts.2.2.1
+                _ = S j := by
+                  simp [Function.update_apply, Ne.symm hkj]
+          | true =>
+              calc
+                (Prog.exec pt (Function.update S k bits)) j =
+                    (Function.update S k bits) j :=
+                  ihpt (Function.update S k bits) j hparts.2.1
+                _ = S j := by
+                  simp [Function.update_apply, Ne.symm hkj]
+  | seq p q ihp ihq =>
+      intro S j h
+      have hparts : p.uses j = false ∧ q.uses j = false := by
+        simpa [Prog.uses, Bool.or_eq_false_iff] using h
+      calc
+        (Prog.exec q (Prog.exec p S)) j =
+            (Prog.exec p S) j :=
+          ihq (Prog.exec p S) j hparts.2
+        _ = S j := ihp S j hparts.1
+  | loop k pt pf ihpt ihpf =>
+      intro S j h
+      have hparts :
+          (k == j) = false
+            ∧ pt.uses j = false
+            ∧ pf.uses j = false := by
+        simpa [Prog.uses, Bool.or_eq_false_iff, and_assoc] using h
+      have hkj : k ≠ j := by
+        intro hEq
+        subst k
+        simp at hparts
+      have hf :
+          ∀ b S', (if b then Prog.exec pt else Prog.exec pf) S' j = S' j := by
+        intro b S'
+        cases b with
+        | false => exact ihpf S' j hparts.2.2
+        | true => exact ihpt S' j hparts.2.1
+      change
+        Prog.loopExec k
+          (fun b => if b then Prog.exec pt else Prog.exec pf)
+          (S k) S j = S j
+      exact highBandBinaryQuotient_loopExec_preserves
+        k j _ hkj hf (S k) S
+
+/-- The source loop realizes the complete restoring-division stream.
+The incoming word is MSB-first; the quotient bits are accumulated on
+sQ in reverse order, while sNT preserves a reversed copy of the input.
+All subtraction work stacks are empty again after the loop. -/
+theorem highBandBinaryQuotient_exec_streamLoop
+    (w d : ℕ) (hw : 1 ≤ w) (hd : 0 < d)
+    (hdbound : d ≤ 2 ^ (w - 1)) :
+    ∀ (bits : List Bool) (r : ℕ) (S : Stacks) (q : List Bool),
+      r < d →
+      S sNR = bits →
+      S sR = highBandBinaryBitsW w r →
+      S sD = highBandBinaryBitsW w d →
+      S sPREV = [] →
+      S sBOR = [] →
+      S sDT = [] →
+      S sS = [] →
+      S sX = [] →
+      S sQ = q →
+      let T := Prog.loopExec sNR
+        (fun bit =>
+          (seq (push sNT bit) (divstepWithQuotient bit)).exec)
+        bits S
+      T sNR = []
+        ∧ T sR =
+            highBandBinaryBitsW w (highBandBinaryDivStream d r bits).2
+        ∧ T sD = highBandBinaryBitsW w d
+        ∧ T sQ =
+            (highBandBinaryDivStream d r bits).1.reverse ++ q
+        ∧ T sNT = bits.reverse ++ S sNT
+        ∧ T sPREV = []
+        ∧ T sBOR = []
+        ∧ T sDT = []
+        ∧ T sS = []
+        ∧ T sX = [] := by
+  intro bits
+  induction bits with
+  | nil =>
+      intro r S q hr hNR hR hD hPREV hBOR hDT hS hX hQ
+      change
+        S sNR = []
+          ∧ S sR = highBandBinaryBitsW w r
+          ∧ S sD = highBandBinaryBitsW w d
+          ∧ S sQ = ([] : List Bool).reverse ++ q
+          ∧ S sNT = ([] : List Bool).reverse ++ S sNT
+          ∧ S sPREV = []
+          ∧ S sBOR = []
+          ∧ S sDT = []
+          ∧ S sS = []
+          ∧ S sX = []
+      simp only [List.reverse_nil, List.nil_append]
+      exact ⟨hNR, hR, hD, hQ, rfl, hPREV, hBOR, hDT, hS, hX⟩
+  | cons b bits ih =>
+      intro r S q hr hNR hR hD hPREV hBOR hDT hS hX hQ
+      let S₀ : Stacks := Function.update S sNR bits
+      let S₁ : Stacks := (push sNT b).exec S₀
+      let S₂ : Stacks := (divstepWithQuotient b).exec S₁
+      let r' : ℕ := (2 * r + b.toNat) % d
+      let qb : Bool := decide (d ≤ 2 * r + b.toNat)
+      have hR₁ : S₁ sR = highBandBinaryBitsW w r := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply, sNR, sNT, sR, hR]
+      have hD₁ : S₁ sD = highBandBinaryBitsW w d := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply, sNR, sNT, sD, hD]
+      have hPREV₁ : S₁ sPREV = [] := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply,
+          sNR, sNT, sPREV, hPREV]
+      have hBOR₁ : S₁ sBOR = [] := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply,
+          sNR, sNT, sBOR, hBOR]
+      have hDT₁ : S₁ sDT = [] := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply,
+          sNR, sNT, sDT, hDT]
+      have hS₁ : S₁ sS = [] := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply,
+          sNR, sNT, sS, hS]
+      have hX₁ : S₁ sX = [] := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply,
+          sNR, sNT, sX, hX]
+      have hQ₁ : S₁ sQ = q := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply,
+          sNR, sNT, sQ, hQ]
+      have hNR₁ : S₁ sNR = bits := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply, sNR, sNT]
+      have hNT₁ : S₁ sNT = b :: S sNT := by
+        simp [S₁, Prog.exec, S₀, Function.update_apply, sNR, sNT]
+      have hNR₂ : S₂ sNR = bits := by
+        calc
+          S₂ sNR = S₁ sNR :=
+            highBandBinaryQuotient_exec_preserves_of_uses_false
+              (divstepWithQuotient b) S₁ sNR (by decide)
+          _ = bits := hNR₁
+      have hNT₂ : S₂ sNT = b :: S sNT := by
+        calc
+          S₂ sNT = S₁ sNT :=
+            highBandBinaryQuotient_exec_preserves_of_uses_false
+              (divstepWithQuotient b) S₁ sNT (by decide)
+          _ = b :: S sNT := hNT₁
+      have hstep :=
+        highBandBinaryQuotient_divstep_exec_of_bounds
+          w r d b S₁ q hw hr hdbound
+          hR₁ hD₁ hPREV₁ hBOR₁ hDT₁ hS₁ hX₁ hQ₁
+      dsimp only at hstep
+      rcases hstep with
+        ⟨hRstep, hDstep, hQstep, hPREVstep, hBORstep,
+          hDTstep, hSstep, hXstep⟩
+      have hr' : r' < d := by
+        dsimp [r']
+        exact Nat.mod_lt _ hd
+      have hR₂ : S₂ sR = highBandBinaryBitsW w r' := by
+        simpa [S₂, r'] using hRstep
+      have hD₂ : S₂ sD = highBandBinaryBitsW w d := by
+        simpa [S₂] using hDstep
+      have hQ₂ : S₂ sQ = qb :: q := by
+        simpa [S₂, qb] using hQstep
+      have hPREV₂ : S₂ sPREV = [] := by
+        simpa [S₂] using hPREVstep
+      have hBOR₂ : S₂ sBOR = [] := by
+        simpa [S₂] using hBORstep
+      have hDT₂ : S₂ sDT = [] := by
+        simpa [S₂] using hDTstep
+      have hS₂ : S₂ sS = [] := by
+        simpa [S₂] using hSstep
+      have hX₂ : S₂ sX = [] := by
+        simpa [S₂] using hXstep
+      have htail :=
+        ih r' S₂ (qb :: q) hr' hNR₂ hR₂ hD₂
+          hPREV₂ hBOR₂ hDT₂ hS₂ hX₂ hQ₂
+      change
+        (let T := Prog.loopExec sNR
+          (fun bit =>
+            (seq (push sNT bit) (divstepWithQuotient bit)).exec)
+          bits S₂
+         T sNR = []
+          ∧ T sR =
+              highBandBinaryBitsW w
+                (highBandBinaryDivStream d r (b :: bits)).2
+          ∧ T sD = highBandBinaryBitsW w d
+          ∧ T sQ =
+              (highBandBinaryDivStream d r (b :: bits)).1.reverse ++ q
+          ∧ T sNT = (b :: bits).reverse ++ S sNT
+          ∧ T sPREV = []
+          ∧ T sBOR = []
+          ∧ T sDT = []
+          ∧ T sS = []
+          ∧ T sX = [])
+      rcases htail with
+        ⟨hNRtail, hRtail, hDtail, hQtail, hNTtail,
+          hPREVtail, hBORtail, hDTtail, hStail, hXtail⟩
+      refine
+        ⟨hNRtail, ?_, hDtail, ?_, ?_, hPREVtail,
+          hBORtail, hDTtail, hStail, hXtail⟩
+      · simpa [highBandBinaryDivStream, highBandBinaryDivDigit, r'] using hRtail
+      · simpa [highBandBinaryDivStream, highBandBinaryDivDigit, qb,
+          List.reverse_cons, List.append_assoc] using hQtail
+      · simpa [List.reverse_cons, List.append_assoc, hNT₂] using hNTtail
+
+/-- The actual Prog.loop in binaryLongDivision executes the same
+MSB-first stream semantics as the loopExec theorem above. -/
+theorem highBandBinaryQuotient_exec_stream
+    (w d : ℕ) (hw : 1 ≤ w) (hd : 0 < d)
+    (hdbound : d ≤ 2 ^ (w - 1))
+    (bits : List Bool) (r : ℕ) (S : Stacks) (q : List Bool)
+    (hr : r < d)
+    (hNR : S sNR = bits)
+    (hR : S sR = highBandBinaryBitsW w r)
+    (hD : S sD = highBandBinaryBitsW w d)
+    (hPREV : S sPREV = [])
+    (hBOR : S sBOR = [])
+    (hDT : S sDT = [])
+    (hS : S sS = [])
+    (hX : S sX = [])
+    (hQ : S sQ = q) :
+    let T := (Prog.loop sNR
+      (seq (push sNT true) (divstepWithQuotient true))
+      (seq (push sNT false) (divstepWithQuotient false)).exec S
+    T sNR = []
+      ∧ T sR =
+          highBandBinaryBitsW w (highBandBinaryDivStream d r bits).2
+      ∧ T sD = highBandBinaryBitsW w d
+      ∧ T sQ = (highBandBinaryDivStream d r bits).1.reverse ++ q
+      ∧ T sNT = bits.reverse ++ S sNT
+      ∧ T sPREV = []
+      ∧ T sBOR = []
+      ∧ T sDT = []
+      ∧ T sS = []
+      ∧ T sX = [] := by
+  change
+    (let T := Prog.loopExec sNR
+      (fun bit =>
+        if bit then
+          (seq (push sNT true) (divstepWithQuotient true)).exec
+        else
+          (seq (push sNT false) (divstepWithQuotient false)).exec)
+      (S sNR) S
+     T sNR = []
+      ∧ T sR =
+          highBandBinaryBitsW w (highBandBinaryDivStream d r bits).2
+      ∧ T sD = highBandBinaryBitsW w d
+      ∧ T sQ = (highBandBinaryDivStream d r bits).1.reverse ++ q
+      ∧ T sNT = bits.reverse ++ S sNT
+      ∧ T sPREV = []
+      ∧ T sBOR = []
+      ∧ T sDT = []
+      ∧ T sS = []
+      ∧ T sX = [])
+  rw [hNR]
+  have hbody :
+      (fun bit =>
+        if bit then
+          (seq (push sNT true) (divstepWithQuotient true)).exec
+        else
+          (seq (push sNT false) (divstepWithQuotient false)).exec) =
+      (fun bit =>
+        (seq (push sNT bit) (divstepWithQuotient bit)).exec) := by
+    funext bit
+    cases bit <;> rfl
+  rw [hbody]
+  exact highBandBinaryQuotient_exec_streamLoop
+    w d hw hd hdbound bits r S q hr hNR hR hD
+    hPREV hBOR hDT hS hX hQ
+
 end HighBandBinaryQuotientExec
 end ThreeTen
 end DirichletDivisor
