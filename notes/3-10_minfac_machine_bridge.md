@@ -573,3 +573,28 @@ the cofactor-one branch, global factor-list invariant, and the single-run
 time theorem. The arithmetic ledger already charges quotient updates, but
 that charge is not a substitute for the TM2 transition proof.
 
+## Quotient dividend/width preparation statement (2026-12-17)
+The combined wrapper label now includes one extra finite setup state.
+`persistentControllerTargetLabel` intercepts controller gotos to the
+minFac main label from the initial restore and next-input-load phases and
+sends them to `quotientPrepareDividendLabel`.
+
+The new `quotientPrepareDividendStmt` consumes the persistent cofactor
+stack. For every stored `some x`, it maps `x) back through the input
+alphabet equivalence, pushes the resulting Bool onto quotient stack `sNR`,
+and pushes `true) onto `sW). The source cofactor is LSB-first, so the
+stack pushes produce the required MSB-first dividend word. When the cofactor
+stack is empty, the statement adds a leading zero bit and one corresponding
+width marker, then explicitly reloads `M.machine.tm.initialState` before
+jumping to the embedded minFac main label. The extra zero is intended to
+ensure a width `w = |encodeNat(cofactor)|+1), hence every factor is
+strictly below `2^(w-1)).
+
+The latest additions are awaiting local build validation. No one-step
+simulation theorem or whole-loop cost theorem has been added for this setup
+phase yet. It consumes the persistent cofactor, so the upcoming quotient
+return routine must recreate that stack from the quotient output, while also
+filling the reversed next-input buffer. The quotient routine is still not
+entered by the factor-save path; divisor `sD) preparation and quotient
+dispatch remain the next controller work.
+
