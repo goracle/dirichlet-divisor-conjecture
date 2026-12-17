@@ -10,7 +10,7 @@ set_option linter.style.whitespace false
 /-!
 # Taylor series of `e^{-πσz²}/cosh(πθz)` at the origin
 
-`mordellF σ z = e^{-πσ z²}/cosh(πθ z)` is holomorphic on `|z| ≤ 1/4` (the nearest zero of
+`sechGauss σ z = e^{-πσ z²}/cosh(πθ z)` is holomorphic on `|z| ≤ 1/4` (the nearest zero of
 `cosh(πθ z)` is at `|z| = 1/2`).  Its Cauchy power series has coefficients bounded by
 `2 e^{πσ/16} · 4^j`.  These are the ingredients for the remainder `R_K` of the half-line expansion.
 -/
@@ -23,7 +23,13 @@ open MeasureTheory Set Finset
 /-- `cosh` is bounded below by the cosine of its imaginary part. -/
 theorem abs_cos_im_le_norm_cosh (w : ℂ) : |Real.cos w.im| ≤ ‖Complex.cosh w‖ := by
   have h1 : |(Complex.cosh w).re| ≤ ‖Complex.cosh w‖ := Complex.abs_re_le_norm _
-  rw [Complex.cosh_re, abs_mul, abs_of_pos (Real.cosh_pos _)] at h1
+  have hc : (Complex.cosh w).re = Real.cosh w.re * Real.cos w.im := by
+    have hw : w = (w.re : ℂ) + (w.im : ℂ) * Complex.I := (Complex.re_add_im w).symm
+    conv_lhs => rw [hw]
+    rw [Complex.cosh_add, Complex.cosh_mul_I, Complex.sinh_mul_I, ← Complex.ofReal_cosh,
+      ← Complex.ofReal_sinh, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+    simp
+  rw [hc, abs_mul, abs_of_pos (Real.cosh_pos _)] at h1
   have h2 : 1 ≤ Real.cosh w.re := Real.one_le_cosh _
   have h3 : 0 ≤ |Real.cos w.im| := abs_nonneg _
   nlinarith
@@ -51,7 +57,7 @@ theorem half_le_norm_cosh_small (z : ℂ) (hz : ‖z‖ ≤ 1 / 4) :
   linarith
 
 /-- The function whose Taylor coefficients drive the remainder. -/
-noncomputable def mordellF (σ : ℝ) (z : ℂ) : ℂ :=
+noncomputable def sechGauss (σ : ℝ) (z : ℂ) : ℂ :=
   Complex.exp (-((Real.pi * σ : ℝ) : ℂ) * z ^ 2) /
     Complex.cosh ((Real.pi : ℂ) * mordellTheta * z)
 
@@ -60,9 +66,9 @@ noncomputable def mordellRad : NNReal := ⟨1 / 4, by norm_num⟩
 
 theorem mordellRad_coe : (mordellRad : ℝ) = 1 / 4 := rfl
 
-theorem norm_mordellF_le (σ : ℝ) (hσ : 0 ≤ σ) (z : ℂ) (hz : ‖z‖ ≤ 1 / 4) :
-    ‖mordellF σ z‖ ≤ 2 * Real.exp (Real.pi * σ / 16) := by
-  unfold mordellF
+theorem norm_sechGauss_le (σ : ℝ) (hσ : 0 ≤ σ) (z : ℂ) (hz : ‖z‖ ≤ 1 / 4) :
+    ‖sechGauss σ z‖ ≤ 2 * Real.exp (Real.pi * σ / 16) := by
+  unfold sechGauss
   rw [norm_div, Complex.norm_exp]
   have hc := half_le_norm_cosh_small z hz
   have hre : (-((Real.pi * σ : ℝ) : ℂ) * z ^ 2).re ≤ Real.pi * σ / 16 := by
@@ -85,8 +91,8 @@ theorem norm_mordellF_le (σ : ℝ) (hσ : 0 ≤ σ) (z : ℂ) (hz : ‖z‖ ≤
   have : 0 ≤ Real.exp (Real.pi * σ / 16) := (Real.exp_pos _).le
   nlinarith
 
-theorem differentiableOn_mordellF (σ : ℝ) :
-    DifferentiableOn ℂ (mordellF σ) (Metric.closedBall (0 : ℂ) (mordellRad : ℝ)) := by
+theorem differentiableOn_sechGauss (σ : ℝ) :
+    DifferentiableOn ℂ (sechGauss σ) (Metric.closedBall (0 : ℂ) (mordellRad : ℝ)) := by
   intro z hz
   have hz' : ‖z‖ ≤ 1 / 4 := by
     have := mem_closedBall_zero_iff.1 hz
@@ -97,19 +103,19 @@ theorem differentiableOn_mordellF (σ : ℝ) :
     rw [h, norm_zero] at this
     linarith
   refine DifferentiableAt.differentiableWithinAt ?_
-  unfold mordellF
+  unfold sechGauss
   exact (by fun_prop : DifferentiableAt ℂ (fun z : ℂ =>
     Complex.exp (-((Real.pi * σ : ℝ) : ℂ) * z ^ 2)) z).div
     (by fun_prop) hne
 
-/-- The `j`-th Taylor coefficient of `mordellF σ` at `0`. -/
+/-- The `j`-th Taylor coefficient of `sechGauss σ` at `0`. -/
 noncomputable def mordellCoef (σ : ℝ) (j : ℕ) : ℂ :=
-  (cauchyPowerSeries (mordellF σ) 0 (mordellRad : ℝ)).coeff j
+  (cauchyPowerSeries (sechGauss σ) 0 (mordellRad : ℝ)).coeff j
 
-theorem hasFPowerSeriesOnBall_mordellF (σ : ℝ) :
-    HasFPowerSeriesOnBall (mordellF σ) (cauchyPowerSeries (mordellF σ) 0 (mordellRad : ℝ))
+theorem hasFPowerSeriesOnBall_sechGauss (σ : ℝ) :
+    HasFPowerSeriesOnBall (sechGauss σ) (cauchyPowerSeries (sechGauss σ) 0 (mordellRad : ℝ))
       0 mordellRad :=
-  (differentiableOn_mordellF σ).hasFPowerSeriesOnBall (by
+  (differentiableOn_sechGauss σ).hasFPowerSeriesOnBall (by
     show (0 : NNReal) < mordellRad
     exact_mod_cast (by norm_num : (0 : ℝ) < 1 / 4))
 
@@ -119,15 +125,15 @@ theorem norm_mordellCoef_le (σ : ℝ) (hσ : 0 ≤ σ) (j : ℕ) :
   rw [← FormalMultilinearSeries.norm_apply_eq_norm_coef]
   refine (norm_cauchyPowerSeries_le _ _ _ _).trans ?_
   have hint : ∫ θ : ℝ in (0 : ℝ)..2 * Real.pi,
-      ‖mordellF σ (circleMap 0 (mordellRad : ℝ) θ)‖ ≤
+      ‖sechGauss σ (circleMap 0 (mordellRad : ℝ) θ)‖ ≤
         2 * Real.exp (Real.pi * σ / 16) * (2 * Real.pi) := by
     have h := intervalIntegral.norm_integral_le_of_norm_le_const
       (a := 0) (b := 2 * Real.pi) (f := fun θ : ℝ =>
-        ‖mordellF σ (circleMap 0 (mordellRad : ℝ) θ)‖)
+        ‖sechGauss σ (circleMap 0 (mordellRad : ℝ) θ)‖)
       (C := 2 * Real.exp (Real.pi * σ / 16)) (by
         intro θ _
         rw [norm_norm]
-        apply norm_mordellF_le σ hσ
+        apply norm_sechGauss_le σ hσ
         rw [circleMap_zero, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
           Complex.norm_real, Real.norm_eq_abs, mordellRad_coe]
         rw [abs_of_pos (by norm_num)])
@@ -148,21 +154,21 @@ theorem norm_mordellCoef_le (σ : ℝ) (hσ : 0 ≤ σ) (j : ℕ) :
         exact mul_le_mul_of_nonneg_left hint (by positivity)
     _ = _ := by rw [hpi]
 
-/-- The Taylor series of `mordellF σ` converges to it on the real segment `|y| < 1/4`. -/
-theorem hasSum_mordellF (σ : ℝ) (y : ℝ) (hy : |y| < 1 / 4) :
-    HasSum (fun j : ℕ => mordellCoef σ j * (y : ℂ) ^ j) (mordellF σ (y : ℂ)) := by
-  have h := (hasFPowerSeriesOnBall_mordellF σ).hasSum
+/-- The Taylor series of `sechGauss σ` converges to it on the real segment `|y| < 1/4`. -/
+theorem hasSum_sechGauss (σ : ℝ) (y : ℝ) (hy : |y| < 1 / 4) :
+    HasSum (fun j : ℕ => mordellCoef σ j * (y : ℂ) ^ j) (sechGauss σ (y : ℂ)) := by
+  have h := (hasFPowerSeriesOnBall_sechGauss σ).hasSum
     (y := (y : ℂ)) (by
       rw [Metric.emetric_ball_nnreal]
       rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
       simpa [mordellRad_coe] using hy)
-  have e : ∀ n : ℕ, (cauchyPowerSeries (mordellF σ) 0 (mordellRad : ℝ)) n (fun _ => (y : ℂ)) =
+  have e : ∀ n : ℕ, (cauchyPowerSeries (sechGauss σ) 0 (mordellRad : ℝ)) n (fun _ => (y : ℂ)) =
       mordellCoef σ n * (y : ℂ) ^ n := by
     intro n
     rw [FormalMultilinearSeries.apply_eq_pow_smul_coeff, smul_eq_mul, mul_comm]
     rfl
   have hfun : (fun n : ℕ => mordellCoef σ n * (y : ℂ) ^ n) =
-      fun n : ℕ => (cauchyPowerSeries (mordellF σ) 0 (mordellRad : ℝ)) n (fun _ => (y : ℂ)) :=
+      fun n : ℕ => (cauchyPowerSeries (sechGauss σ) 0 (mordellRad : ℝ)) n (fun _ => (y : ℂ)) :=
     funext fun n => (e n).symm
   rw [hfun]
   simpa using h

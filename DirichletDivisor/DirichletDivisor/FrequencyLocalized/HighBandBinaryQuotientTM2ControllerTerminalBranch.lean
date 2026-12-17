@@ -60,48 +60,21 @@ private theorem quotientOneDispatchStacks_quotient_ne
     intro hij
     exact hQ (quotientStack_injective M hij)
   unfold quotientOneTerminalDispatchStacks
-  change
-    Function.update
-      (Function.update
-        (Function.update
-          (Function.update S (quotientStack M iOut) [])
-          (nextInputBuffer M)
-          [some (M.machine.inputAlphabet.invFun true)])
-        (quotientStack M iQ) [true])
-      (quotientStack M iOut) []
-      (quotientStack M i) =
-    S (quotientStack M i)
-  calc
-    Function.update
-        (Function.update
-          (Function.update
-            (Function.update S (quotientStack M iOut) [])
-            (nextInputBuffer M)
-            [some (M.machine.inputAlphabet.invFun true)])
-          (quotientStack M iQ) [true])
-        (quotientStack M iOut) []
-        (quotientStack M i) =
-      Function.update
-        (Function.update
-          (Function.update S (quotientStack M iOut) [])
-          (nextInputBuffer M)
-          [some (M.machine.inputAlphabet.invFun true)])
-        (quotientStack M iQ) [true]
-        (quotientStack M i) :=
-      Function.update_of_ne (Ne.symm hout) [] _
-    _ =
-      Function.update
-        (Function.update S (quotientStack M iOut) [])
-        (nextInputBuffer M)
-        [some (M.machine.inputAlphabet.invFun true)]
-        (quotientStack M i) :=
-      Function.update_of_ne (Ne.symm hq) [true] _
-    _ =
-      Function.update S (quotientStack M iOut) []
-        (quotientStack M i) :=
-      Function.update_of_ne (quotientStack_ne_nextInput M i) _ _
-    _ = S (quotientStack M i) :=
-      Function.update_of_ne (Ne.symm hout) [] S
+  let A : QuotientTerminalCleanupStacks M := Function.update S (quotientStack M iOut) []
+  let B : QuotientTerminalCleanupStacks M :=
+    Function.update A (nextInputBuffer M) [some (M.machine.inputAlphabet.invFun true)]
+  let C : QuotientTerminalCleanupStacks M := Function.update B (quotientStack M iQ) [true]
+  let D : QuotientTerminalCleanupStacks M := Function.update C (quotientStack M iOut) []
+  have h1 : D (quotientStack M i) = C (quotientStack M i) :=
+    Function.update_of_ne (Ne.symm hout) [] C
+  have h2 : C (quotientStack M i) = B (quotientStack M i) :=
+    Function.update_of_ne (Ne.symm hq) [true] B
+  have h3 : B (quotientStack M i) = A (quotientStack M i) :=
+    Function.update_of_ne (quotientStack_ne_nextInput M i)
+      [some (M.machine.inputAlphabet.invFun true)] A
+  have h4 : A (quotientStack M i) = S (quotientStack M i) :=
+    Function.update_of_ne (Ne.symm hout) [] S
+  exact h1.trans (h2.trans (h3.trans h4))
 
 /-- After the first quotient-one dispatch step, the next-input buffer contains
 exactly the one temporary symbol written by the dispatcher. -/
@@ -117,44 +90,19 @@ theorem quotientOneTerminalDispatchStacks_nextInput
   have hq : quotientStack M iQ ≠ nextInputBuffer M :=
     quotientStack_ne_nextInput M iQ
   unfold quotientOneTerminalDispatchStacks
-  change
-    Function.update
-      (Function.update
-        (Function.update
-          (Function.update S (quotientStack M iOut) [])
-          (nextInputBuffer M)
-          [some (M.machine.inputAlphabet.invFun true)])
-        (quotientStack M iQ) [true])
-      (quotientStack M iOut) []
-      (nextInputBuffer M) =
-    [some (M.machine.inputAlphabet.invFun true)]
-  calc
-    Function.update
-        (Function.update
-          (Function.update
-            (Function.update S (quotientStack M iOut) [])
-            (nextInputBuffer M)
-            [some (M.machine.inputAlphabet.invFun true)])
-          (quotientStack M iQ) [true])
-        (quotientStack M iOut) []
-        (nextInputBuffer M) =
-      Function.update
-        (Function.update
-          (Function.update S (quotientStack M iOut) [])
-          (nextInputBuffer M)
-          [some (M.machine.inputAlphabet.invFun true)])
-        (quotientStack M iQ) [true]
-        (nextInputBuffer M) :=
-      Function.update_of_ne (Ne.symm hout) [] _
-    _ =
-      Function.update
-        (Function.update S (quotientStack M iOut) [])
-        (nextInputBuffer M)
-        [some (M.machine.inputAlphabet.invFun true)]
-        (nextInputBuffer M) :=
-      Function.update_of_ne (Ne.symm hq) [true] _
-    _ = [some (M.machine.inputAlphabet.invFun true)] :=
-      Function.update_self
+  let A : QuotientTerminalCleanupStacks M := Function.update S (quotientStack M iOut) []
+  let B : QuotientTerminalCleanupStacks M :=
+    Function.update A (nextInputBuffer M) [some (M.machine.inputAlphabet.invFun true)]
+  let C : QuotientTerminalCleanupStacks M := Function.update B (quotientStack M iQ) [true]
+  let D : QuotientTerminalCleanupStacks M := Function.update C (quotientStack M iOut) []
+  have h1 : D (nextInputBuffer M) = C (nextInputBuffer M) :=
+    Function.update_of_ne (Ne.symm hout) [] C
+  have h2 : C (nextInputBuffer M) = B (nextInputBuffer M) :=
+    Function.update_of_ne (Ne.symm hq) [true] B
+  have h3 : B (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun true)] :=
+    Function.update_self (nextInputBuffer M)
+      [some (M.machine.inputAlphabet.invFun true)] A
+  exact h1.trans (h2.trans h3)
 
 /-- After quotient-one dispatch, sQ contains the one temporary true bit. -/
 theorem quotientOneTerminalDispatchStacks_q
@@ -170,35 +118,16 @@ theorem quotientOneTerminalDispatchStacks_q
       (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩)
       (quotientStack_injective M hij)
   unfold quotientOneTerminalDispatchStacks
-  change
-    Function.update
-      (Function.update
-        (Function.update
-          (Function.update S (quotientStack M iOut) [])
-          (nextInputBuffer M)
-          [some (M.machine.inputAlphabet.invFun true)])
-        (quotientStack M iQ) [true])
-      (quotientStack M iOut) []
-      (quotientStack M iQ) = [true]
-  calc
-    Function.update
-        (Function.update
-          (Function.update
-            (Function.update S (quotientStack M iOut) [])
-            (nextInputBuffer M)
-            [some (M.machine.inputAlphabet.invFun true)])
-          (quotientStack M iQ) [true])
-        (quotientStack M iOut) []
-        (quotientStack M iQ) =
-      Function.update
-        (Function.update
-          (Function.update S (quotientStack M iOut) [])
-          (nextInputBuffer M)
-          [some (M.machine.inputAlphabet.invFun true)])
-        (quotientStack M iQ) [true]
-        (quotientStack M iQ) :=
-      Function.update_of_ne (Ne.symm hout) [] _
-    _ = [true] := Function.update_self
+  let A : QuotientTerminalCleanupStacks M := Function.update S (quotientStack M iOut) []
+  let B : QuotientTerminalCleanupStacks M :=
+    Function.update A (nextInputBuffer M) [some (M.machine.inputAlphabet.invFun true)]
+  let C : QuotientTerminalCleanupStacks M := Function.update B (quotientStack M iQ) [true]
+  let D : QuotientTerminalCleanupStacks M := Function.update C (quotientStack M iOut) []
+  have h1 : D (quotientStack M iQ) = C (quotientStack M iQ) :=
+    Function.update_of_ne (Ne.symm hout) [] C
+  have h2 : C (quotientStack M iQ) = [true] :=
+    Function.update_self (quotientStack M iQ) [true] B
+  exact h1.trans h2
 
 /-- From the actual singleton-quotient dispatcher configuration, execute its
 one-step branch into terminal cleanup and then clear all six quotient work
@@ -246,19 +175,19 @@ theorem highBandMinFacQuotientTerminalBranch_reaches
   let iSeen : Fin nStacks := ⟨sSEEN, by decide⟩
   have hNR' : quotientOneTerminalDispatchStacks M S
       (quotientStack M iNR) = nrBits :=
-    (quotientOneTerminalDispatchStacks_quotient_ne M S iNR (by decide) (by decide)).trans hNR
+    (quotientOneDispatchStacks_quotient_ne M S iNR (by decide) (by decide)).trans hNR
   have hW' : quotientOneTerminalDispatchStacks M S
       (quotientStack M iW) = wBits :=
-    (quotientOneTerminalDispatchStacks_quotient_ne M S iW (by decide) (by decide)).trans hW
+    (quotientOneDispatchStacks_quotient_ne M S iW (by decide) (by decide)).trans hW
   have hD' : quotientOneTerminalDispatchStacks M S
       (quotientStack M iD) = dBits :=
-    (quotientOneTerminalDispatchStacks_quotient_ne M S iD (by decide) (by decide)).trans hD
+    (quotientOneDispatchStacks_quotient_ne M S iD (by decide) (by decide)).trans hD
   have hR' : quotientOneTerminalDispatchStacks M S
       (quotientStack M iR) = rBits :=
-    (quotientOneTerminalDispatchStacks_quotient_ne M S iR (by decide) (by decide)).trans hR
+    (quotientOneDispatchStacks_quotient_ne M S iR (by decide) (by decide)).trans hR
   have hSeen' : quotientOneTerminalDispatchStacks M S
       (quotientStack M iSeen) = seenBits :=
-    (quotientOneTerminalDispatchStacks_quotient_ne M S iSeen (by decide) (by decide)).trans hSeen
+    (quotientOneDispatchStacks_quotient_ne M S iSeen (by decide) (by decide)).trans hSeen
   have hQ' := quotientOneTerminalDispatchStacks_q M S
   have hBuffer' := quotientOneTerminalDispatchStacks_nextInput M S
 
