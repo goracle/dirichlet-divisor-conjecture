@@ -10,8 +10,9 @@ public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Lift
 The existing persistent restart controller and the compiled quotient routine
 must share one finite statement table. This module embeds the controller's
 four wrapper stacks into the left part of the enlarged auxiliary region,
-embeds its labels and local states into disjoint summands, and combines its
-four wrapper statements with the quotient syntax-tree statements.
+embeds its labels and local states into disjoint summands, and combines the
+persistent controller, finite quotient setup/return phases, and quotient
+syntax-tree statements.
 
 The quotient labels are present in the same finite table. The factor-save
 phase buffers the minFac result, aligns it to the dividend width, and dispatches
@@ -422,7 +423,7 @@ def quotientTransferDivisorStmt (M : HighBandMinFacMachine) :
         (Turing.TM2.Stmt.goto
           (fun _ =>
             Sum.inr (quotientProgramNodeLabel
-              (progNodeEntry binaryQuotientProgram)))))
+              (progNodeEntry binaryQuotientProgram))))))
 
 /-- Pop the canonical LSB-first quotient. Pushing each symbol onto the
 next-input buffer reverses it to the MSB-first order expected by the existing
