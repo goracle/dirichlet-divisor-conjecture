@@ -55,6 +55,7 @@ import DirichletDivisor.FrequencyLocalized.HighBandLiftedRestartTrace
 import DirichletDivisor.FrequencyLocalized.HighBandMinFacRestartController
 import DirichletDivisor.FrequencyLocalized.HighBandMinFacPersistentRestart
 import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientSpec
+import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientProgram
 
 /-!
 # Frequency-localized divisor-sum method
