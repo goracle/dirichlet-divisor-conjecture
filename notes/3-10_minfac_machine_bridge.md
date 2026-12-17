@@ -273,6 +273,35 @@ accumulator to `primeFactorsList`, and the single-run time theorem are also
 still required. The current transition lemmas establish the fixed control
 table and its local stack actions only.
 
+## Restoring-division quotient-bit invariant (2026-12-17)
+
+New module `HighBandBinaryQuotientSpec.lean` defines the exact arithmetic
+specification for the next wrapper subroutine. Its single-digit state is
+[
+x=2r+b,qquad q_b=[d\le x],qquad r'=x\bmod d.
+]
+For (d>0) and (r<d), the digit theorem proves
+[
+2r+b=dq_b+r',qquad 0\le r'<d,
+]
+and the stream theorem proves that processing an MSB-first input word
+produces an equally long MSB-first quotient word and a final remainder (R)
+with
+[
+\operatorname{value}(N)=d\operatorname{value}(Q)+R,qquad 0\le R<d.
+]
+Thus the Boolean decision already computed by the subtract/borrow pass is
+exactly the quotient bit. If the final remainder is zero, the quotient word
+satisfies the exact product identity. This is the arithmetic invariant the
+TM2 routine must realize.
+
+The module is imported by `FrequencyLocalized.lean` and awaits local build
+validation. It is a pure specification/proof, not yet a TM2 program. Remaining
+steps are to adapt the subtract/borrow stack routine to emit each decision bit,
+trim leading zero quotient bits into Mathlib's canonical `encodeNat`
+orientation, preserve the current factor accumulator, and replace the saved
+cofactor with the produced quotient before restarting minFac.
+ 
 ## Persistent-cofactor setup (2026-12-17)
 
 New module `HighBandMinFacPersistentRestart.lean` adds a fixed controller
