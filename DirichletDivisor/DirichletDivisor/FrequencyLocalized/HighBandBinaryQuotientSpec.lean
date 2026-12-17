@@ -74,12 +74,10 @@ theorem highBand_encodeNat_eq_true_singleton_iff (n : ℕ) :
     encodeNat n = [true] ↔ n = 1 := by
   constructor
   · intro h
-    have hdecode := Computability.decode_encodeNat n
-    rw [h] at hdecode
-    have hvalue : 1 = n := by
-      simpa [Computability.decodeNat, Computability.decodeNum,
-        Computability.decodePosNum] using hdecode
-    omega
+    have hencode : encodeNat n = encodeNat 1 := by
+      rw [highBand_encodeNat_one]
+      exact h
+    exact Computability.encodingNatBool.encode_injective hencode
   · rintro rfl
     exact highBand_encodeNat_one
 
