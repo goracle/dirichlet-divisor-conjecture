@@ -128,7 +128,7 @@ The apparent progress depends strongly on the denominator:
 | High-band once-per-product arithmetic, divisor generation and bit-cost ledger | 90–95% | A single fixed TM2 implementing the repeated minFac calls, not just the arithmetic trace. |
 | Low/mid Taylor blocks, coefficient bounds, phase/recombination and paper-form accuracy contracts | 100% of the *adapter/contract layer* | The Hiary quadratic/cubic evaluator programs and their accuracy/time proofs. |
 | Hiary evaluator, assuming Tau Ceti main | 10–20% | Import/upgrade; specialize stationary phase, interval enclosures and radix-two FFT; prove Hiary transformations, cubic table/interpolation, concrete numerical execution and bit costs. |
-| Concrete factoring TM2 | 30–40% | The one-call finite lift and lifted restart trace are user-build-green. The persistent finite restart controller with factor accumulation, persistent-dividend copy, and buffered input reload is build-validated. The quotient routine now has exact source execution and a complete source-cost theorem; the next work is compiling it into disjoint finite TM2 stack slots, adding the cofactor-one terminal test, then proving the global invariant and single-run time theorem. |
+| Concrete factoring TM2 | 35–45% | The one-call finite lift, lifted restart trace, persistent controller, source quotient semantics/cost, disjoint TM2 quotient compiler, and combined one-table wrapper are user-build-green. The combined table now wires minFac factor-save → padded divisor setup → quotient execution → q=1 terminal cleanup or q>1 cofactor restoration/restart. Still missing are phase-by-phase execution theorems for these custom wrapper statements, the global accumulator invariant, a single-run `TM2OutputsInTime` proof and its transition overhead bound, and a canonical output encoding theorem. |
 | End-to-end theorem and axiom audit | 10–15% | Combine all scales/bands, error ledgers and machine runtimes; eliminate paper-form hypotheses and check the final axioms. |
 
 Thus the **mathematical reduction and cost accounting are much further
@@ -137,6 +137,12 @@ remaining work is concentrated in two genuinely large pieces: the
 constructive Hiary evaluator and the one-table repeated-minimum-factor
 machine, followed by global assembly. Tau Ceti makes the evaluator project
 more tractable, but does not turn it into a small final patch.
+
+**Status refresh (2026-12-17; user-confirmed green build through commit `52df7c4`).** The quotient source program is no longer merely a disjoint compiled subroutine: the current `HighBandBinaryQuotientTM2ControllerLift.lean` builds one finite table containing the minFac machine, persistent four-phase controller, quotient syntax tree, and finite wrapper setup/return/cleanup labels. The factor-save phase captures the returned minFac factor and its bit length; setup constructs the MSB-first dividend, width markers, and padded LSB-first divisor; the quotient root is entered through the compiled statement lift. Quotient return inspects canonical `sOUT`: `[true]` takes the terminal branch, while other positive quotients are copied to both the next-input buffer and persistent cofactor. The normal path clears retained quotient stacks and re-enters the persistent input loader; the terminal path clears the work area and unused next-input buffer, restores the wrapper's initial local state, and halts with the factor accumulator. The wrapper label region is `Fin 19`, with an explicit fallback case so Lean sees a total finite dispatch.
+>
+> This is a **compile/build milestone**, not yet an end-to-end correctness theorem. The custom controller statements have not yet been related by execution theorems to the arithmetic restart trace; in particular, no global invariant yet connects the delimited factor accumulator and current cofactor to `Nat.primeFactorsList`. The machine is packaged as a `FinTM2`, but there is no `TM2ComputableInTime` proof for the full loop and no proved transition overhead. Keep the external single-call minFac theorem conditional, as before.
+>
+> The next implementation target is to prove the custom quotient-wrapper phases correct at the TM2 configuration level, starting with the quotient-output dispatch and its two cases. Once those one-step/loop lemmas exist, assemble a single-run invariant and charge each wrapper phase separately from the source `Prog.cost` bound.
 
 ## 3. Lean Formalization Status: What Carries Over vs. What Changes
 
@@ -344,3 +350,49 @@ the cofactor-one terminal test, global factor invariant, and whole-run time
 bound remain open. In particular, the quotient source restores `sNR`, `sW`,
 and `sD`, and leaves its remainder on `sR`; those stacks must be cleared
 appropriately after output transfer before another setup pass.
+
+
+## Combined quotient/restart controller: green-build refresh (2026-12-17)
+
+The user confirmed `lake build` is green through commit `52df7c4`. This
+checkpoint supersedes the earlier pending/awaiting-build statements in the
+quotient setup and factor-save sections above.
+
+The current fixed wrapper table has the following call path:
+
+1. The original minFac halt is redirected to factor capture. Each output symbol
+   is appended to the delimited factor accumulator, copied as a Boolean bit to
+   `sQ`, and counted on `sCNT`.
+2. Dividend preparation consumes the persistent cofactor into MSB-first
+   `sNR` and creates `sW) width markers, including one leading zero bit.
+3. Divisor alignment consumes width and factor-length markers in parallel,
+   stores the consumed width markers on `sNT`, pads high divisor positions
+   with zeroes on `sD), restores `sW), and transfers the factor bits into
+   the LSB-first divisor representation.
+4. The compiled quotient program runs in the same finite table. Its halt
+   return is directed to quotient-output dispatch.
+5. The dispatcher distinguishes the canonical one-word quotient `[true]`
+   from every other positive canonical quotient. For a nonterminal quotient,
+   it prepares the next-input buffer and a second bit copy, restores the
+   persistent cofactor in LSB-first order, clears `sNR,sW,sD,sR,sSEEN),
+   and jumps to the persistent loader. For quotient one, terminal cleanup
+   drains `sNR,sW,sD,sR,sSEEN,sQ` and the next-input buffer, resets the
+   wrapper-local state, and halts with the factor accumulator designated as
+   output.
+
+The wrapper label type is now
+`Sum (Bool × Bool) (Sum (Fin 19) (ProgNode binaryQuotientProgram))`.
+The global table includes the original minFac labels, four persistent
+controller phases, nineteen finite setup/return/cleanup phases, and all
+quotient syntax labels. The finite setup dispatch is exhaustive.
+
+**What this build does establish:** all declarations elaborate together,
+all stack alphabets of the combined machine are finite, and the source
+quotient compiler's one-statement simulation is available from the earlier
+green checkpoint. **What it does not establish:** no semantic theorem yet
+shows that these newly written wrapper phases implement their intended
+multi-step stack transformations; no theorem composes the actual quotient
+TM2 execution with the minFac restart trace; no global factor-accumulator
+invariant, canonical factor-list output theorem, or full-machine
+`TM2ComputableInTime` bound has been proved. Those are the next proof
+milestones, not details to infer from the finite table alone.
