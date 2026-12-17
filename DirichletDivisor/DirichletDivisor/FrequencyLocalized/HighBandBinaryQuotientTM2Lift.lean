@@ -27,7 +27,18 @@ open HighBandBinaryQuotientPersistentLayout
 /-- Wrapper labels: the four persistent-controller phases, plus the
 syntax-tree labels of the quotient subroutine. -/
 abbrev QuotientLiftLabel :=
-  Sum (Bool × Bool) (ProgNode binaryQuotientProgram)
+  Sum (Bool × Bool) (Sum (Fin 1) (ProgNode binaryQuotientProgram))
+
+/-- The wrapper phase which streams the persistent cofactor into the
+MSB-first quotient dividend stack and creates its matching width markers. -/
+def quotientPrepareDividendLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 0)
+
+/-- Embed a source quotient syntax-tree label into the enlarged wrapper
+label type. -/
+def quotientProgramNodeLabel (node : ProgNode binaryQuotientProgram) :
+    QuotientLiftLabel :=
+  Sum.inr (Sum.inr node)
 
 /-- Wrapper-local state: either the persistent-controller scratch state or
 the quotient routine's one-bit dispatch state. -/
@@ -127,7 +138,7 @@ def quotientLiftCfg (M : HighBandMinFacMachine)
       (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) where
   l := match c.l with
     | none => some (Sum.inr returnLabel)
-    | some label => some (Sum.inr (Sum.inr label))
+    | some label => some (Sum.inr (quotientProgramNodeLabel label))
   var := match c.l with
     | none => quotientReturnState M
     | some _ => quotientEmbedState M c.var
@@ -169,7 +180,7 @@ def liftQuotientStmt (M : HighBandMinFacMachine)
         (liftQuotientStmt M returnLabel qf)
   | .goto f =>
       .goto (fun s =>
-        Sum.inr (Sum.inr (f (quotientProjectState M s))))
+        Sum.inr (quotientProgramNodeLabel (f (quotientProjectState M s))))
   | .halt =>
       .load (fun _ => quotientReturnState M)
         (.goto (fun _ => Sum.inr returnLabel))
