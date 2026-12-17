@@ -81,7 +81,7 @@ theorem highBandBinaryQuotient_exec_passLoop :
       S sPREV = [prev] →
       S sD = ds →
       S sBOR = highBandBinaryFlagStack borrow →
-      loopExec sR (fun b => (bodyDiv b).exec) rs S =
+      Prog.loopExec sR (fun b => (bodyDiv b).exec) rs S =
         Function.update
           (Function.update
             (Function.update
@@ -100,11 +100,10 @@ theorem highBandBinaryQuotient_exec_passLoop :
       have hds : ds = [] := List.eq_nil_of_length_eq_zero hlen
       subst ds
       funext i
-      simp only [Prog.loopExec, highBandBinaryPassSpec, List.reverse_nil,
-        List.nil_append, Function.update_apply]
-      split_ifs <;>
-        simp_all [sR, sPREV, sD, sDT, sS, sX, sBOR,
-          highBandBinaryFlagStack]
+      change S i = _
+      simp [Function.update_apply, highBandBinaryPassSpec,
+        List.reverse_nil, List.nil_append, sR, sPREV, sD, sDT,
+        sS, sX, sBOR, hR, hPREV, hD, hBOR, highBandBinaryFlagStack]
   | r :: rs, ds, prev, borrow, S, hlen, hR, hPREV, hD, hBOR => by
       obtain ⟨d, ds, rfl⟩ : ∃ d ds', ds = d :: ds' := by
         cases ds with
@@ -152,7 +151,8 @@ theorem highBandBinaryQuotient_exec_passLoop :
         simpa using hlen
       have hrec := highBandBinaryQuotient_exec_passLoop
         rs ds r (bbit prev d borrow) S' hlen' hR' hPREV'' hD'' hBOR''
-      rw [Prog.loopExec, ← hS', hrec]
+      change Prog.loopExec sR (fun b => (bodyDiv b).exec) (r :: rs) S = _
+      rw [Prog.loopExec.eq_def, ← hS', hrec]
       simp only [highBandBinaryPassSpec, List.headD_cons, List.tail_cons,
         List.reverse_cons, List.append_assoc, List.singleton_append,
         Function.update_apply]
@@ -171,7 +171,7 @@ theorem highBandBinaryQuotient_exec_pass
     (hPREV : S sPREV = [prev])
     (hD : S sD = ds)
     (hBOR : S sBOR = highBandBinaryFlagStack borrow) :
-    (loop sR (bodyDiv true) (bodyDiv false)).exec S =
+    (Prog.loop sR (bodyDiv true) (bodyDiv false)).exec S =
       Function.update
         (Function.update
           (Function.update
@@ -186,7 +186,10 @@ theorem highBandBinaryQuotient_exec_pass
           sX ((highBandBinaryPassSpec prev borrow rs ds).2.1.reverse ++ S sX))
         sBOR (highBandBinaryFlagStack
           (highBandBinaryPassSpec prev borrow rs ds).2.2.2) := by
-  rw [Prog.exec, highBandBinaryQuotient_bodyDiv_fun]
+  change Prog.loopExec sR
+    (fun b => if b then (bodyDiv true).exec else (bodyDiv false).exec)
+    (S sR) S = _
+  rw [hR, highBandBinaryQuotient_bodyDiv_fun]
   exact highBandBinaryQuotient_exec_passLoop
     rs ds prev borrow S hlen hR hPREV hD hBOR
 
