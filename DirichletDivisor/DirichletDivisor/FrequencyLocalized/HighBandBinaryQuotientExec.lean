@@ -446,6 +446,205 @@ theorem highBandBinaryQuotient_select_exec
       · change S sQ = q
         exact hQ
 
+
+/-- Exact execution of one complete restoring-division digit.
+
+The input remainder and divisor are equally wide LSB-first words. The
+temporary stacks are initially empty. The theorem composes the initial
+incoming-bit push, the subtract-pass loop, the zero-shifted-bit finish,
+divisor restoration, and the borrow-controlled quotient/remainder selector.
+-/
+theorem highBandBinaryQuotient_divstep_exec
+    (rs ds : List Bool) (b : Bool) (S : Stacks) (q : List Bool)
+    (hlen : ds.length = rs.length)
+    (hR : S sR = rs)
+    (hD : S sD = ds)
+    (hPREV : S sPREV = [])
+    (hBOR : S sBOR = [])
+    (hDT : S sDT = [])
+    (hS : S sS = [])
+    (hX : S sX = [])
+    (hQ : S sQ = q)
+    (hshift :
+      (highBandBinaryPassSpec b false rs ds).2.2.1 = false) :
+    let T := (divstepWithQuotient b).exec S
+    T sR =
+        (if (highBandBinaryPassSpec b false rs ds).2.2.2
+          then (highBandBinaryPassSpec b false rs ds).2.1
+          else (highBandBinaryPassSpec b false rs ds).1)
+      ∧ T sD = ds
+      ∧ T sQ = (!(highBandBinaryPassSpec b false rs ds).2.2.2) :: q
+      ∧ T sPREV = []
+      ∧ T sBOR = []
+      ∧ T sDT = []
+      ∧ T sS = []
+      ∧ T sX = [] := by
+  let pass := highBandBinaryPassSpec b false rs ds
+  let S₁ : Stacks := (Prog.push sPREV b).exec S
+  let S₂ : Stacks :=
+    (Prog.loop sR (bodyDiv true) (bodyDiv false)).exec S₁
+  let S₃ : Stacks := (finishDiv).exec S₂
+  let S₄ : Stacks := (move sDT sD).exec S₃
+  let S₅ : Stacks :=
+    (Prog.read sBOR
+      (seqs [move sX sR, clear sS, Prog.push sQ false])
+      (Prog.push sQ true)
+      (seqs [move sS sR, clear sX, Prog.push sQ true])).exec S₄
+  change
+    S₅ sR = (if pass.2.2.2 then pass.2.1 else pass.1)
+      ∧ S₅ sD = ds
+      ∧ S₅ sQ = (!pass.2.2.2) :: q
+      ∧ S₅ sPREV = []
+      ∧ S₅ sBOR = []
+      ∧ S₅ sDT = []
+      ∧ S₅ sS = []
+      ∧ S₅ sX = []
+
+  have h1R : S₁ sR = rs := by
+    simp [S₁, Prog.exec, sPREV, sR, hR]
+  have h1D : S₁ sD = ds := by
+    simp [S₁, Prog.exec, sPREV, sD, hD]
+  have h1PREV : S₁ sPREV = [b] := by
+    simp [S₁, Prog.exec, sPREV, hPREV]
+  have h1BOR : S₁ sBOR = [] := by
+    simp [S₁, Prog.exec, sPREV, sBOR, hBOR]
+  have h1DT : S₁ sDT = [] := by
+    simp [S₁, Prog.exec, sPREV, sDT, hDT]
+  have h1S : S₁ sS = [] := by
+    simp [S₁, Prog.exec, sPREV, sS, hS]
+  have h1X : S₁ sX = [] := by
+    simp [S₁, Prog.exec, sPREV, sX, hX]
+  have h1Q : S₁ sQ = q := by
+    simp [S₁, Prog.exec, sPREV, sQ, hQ]
+
+  have h2 :
+      S₂ =
+        Function.update
+          (Function.update
+            (Function.update
+              (Function.update
+                (Function.update
+                  (Function.update
+                    (Function.update S₁ sR [])
+                    sPREV [pass.2.2.1])
+                  sD [])
+                sDT ds.reverse)
+              sS pass.1.reverse)
+            sX pass.2.1.reverse)
+          sBOR (highBandBinaryFlagStack pass.2.2.2) := by
+    simpa [S₂, pass] using
+      (highBandBinaryQuotient_exec_pass
+        rs ds b false S₁ hlen h1R h1PREV h1D h1BOR)
+  have h2R : S₂ sR = [] := by
+    rw [h2]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR]
+  have h2D : S₂ sD = [] := by
+    rw [h2]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR]
+  have h2PREV : S₂ sPREV = [false] := by
+    rw [h2]
+    simpa [sR, sPREV, sD, sDT, sS, sX, sBOR] using
+      congrArg (fun bit : Bool => [bit]) hshift
+  have h2DT : S₂ sDT = ds.reverse := by
+    rw [h2]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1DT]
+  have h2S : S₂ sS = pass.1.reverse := by
+    rw [h2]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1S]
+  have h2X : S₂ sX = pass.2.1.reverse := by
+    rw [h2]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1X]
+  have h2BOR :
+      S₂ sBOR = highBandBinaryFlagStack pass.2.2.2 := by
+    rw [h2]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR]
+  
+  have h3 :
+      S₃ = Function.update S₂ sPREV [] := by
+    simpa [S₃] using
+      (highBandBinaryQuotient_finishDiv_exec_of_zero
+        S₂ pass.2.2.2 h2PREV h2BOR)
+  have h3R : S₃ sR = [] := by
+    rw [h3]
+    simp [sPREV, sR, h2R]
+  have h3D : S₃ sD = [] := by
+    rw [h3]
+    simp [sPREV, sD, h2D]
+  have h3PREV : S₃ sPREV = [] := by
+    rw [h3]
+    simp [sPREV]
+  have h3BOR :
+      S₃ sBOR = highBandBinaryFlagStack pass.2.2.2 := by
+    rw [h3]
+    simp [sPREV, sBOR, h2BOR]
+  have h3DT : S₃ sDT = ds.reverse := by
+    rw [h3]
+    simp [sPREV, sDT, h2DT]
+  have h3S : S₃ sS = pass.1.reverse := by
+    rw [h3]
+    simp [sPREV, sS, h2S]
+  have h3X : S₃ sX = pass.2.1.reverse := by
+    rw [h3]
+    simp [sPREV, sX, h2X]
+  have h3Q : S₃ sQ = q := by
+    rw [h3]
+    simp [sPREV, sQ, h1Q]
+
+  have h4 :
+      S₄ =
+        Function.update (Function.update S₃ sDT [])
+          sD ((S₃ sDT).reverse ++ S₃ sD) := by
+    simpa [S₄] using
+      (highBandBinaryQuotient_move_exec sDT sD (by decide) S₃)
+  have h4R : S₄ sR = [] := by
+    rw [h4]
+    simp [sDT, sD, sR, h3R]
+  have h4D : S₄ sD = ds := by
+    rw [h4]
+    simp [sDT, sD, h3DT, h3D]
+  have h4PREV : S₄ sPREV = [] := by
+    rw [h4]
+    simp [sDT, sD, sPREV, h3PREV]
+  have h4BOR :
+      S₄ sBOR = highBandBinaryFlagStack pass.2.2.2 := by
+    rw [h4]
+    simp [sDT, sD, sBOR, h3BOR]
+  have h4DT : S₄ sDT = [] := by
+    rw [h4]
+    simp [sDT, sD, h3DT]
+  have h4S : S₄ sS = pass.1.reverse := by
+    rw [h4]
+    simp [sDT, sD, sS, h3S]
+  have h4X : S₄ sX = pass.2.1.reverse := by
+    rw [h4]
+    simp [sDT, sD, sX, h3X]
+  have h4Q : S₄ sQ = q := by
+    rw [h4]
+    simp [sDT, sD, sQ, h3Q]
+
+  have h5 :
+      S₅ sR = (if pass.2.2.2 then pass.2.1 else pass.1)
+        ∧ S₅ sQ = (!pass.2.2.2) :: q
+        ∧ S₅ sBOR = []
+        ∧ S₅ sS = []
+        ∧ S₅ sX = []
+        ∧ S₅ sD = S₄ sD
+        ∧ S₅ sPREV = S₄ sPREV
+        ∧ S₅ sDT = S₄ sDT := by
+    simpa [S₅] using
+      (highBandBinaryQuotient_select_exec
+        S₄ pass.2.2.2 pass.1.reverse pass.2.1.reverse q
+        h4BOR h4R h4S h4X h4Q)
+
+  have hT_D : S₅ sD = ds := h5.2.2.2.2.2.1.trans h4D
+  have hT_PREV : S₅ sPREV = [] := by
+    rw [h5.2.2.2.2.2.2.1, h4PREV]
+  have hT_DT : S₅ sDT = [] := by
+    rw [h5.2.2.2.2.2.2.2, h4DT]
+  exact
+    ⟨h5.1, hT_D, h5.2.1, hT_PREV, h5.2.2.1,
+      hT_DT, h5.2.2.2.1, h5.2.2.2.2.1⟩
+
 end HighBandBinaryQuotientExec
 end ThreeTen
 end DirichletDivisor
