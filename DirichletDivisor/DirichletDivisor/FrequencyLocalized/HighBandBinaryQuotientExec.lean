@@ -248,7 +248,8 @@ theorem highBandBinaryQuotient_move_exec
               (Function.update S src bits) =
               Function.update (Function.update S src bits)
                 dst (bit :: S dst) := by
-          cases bit <;> simp [Prog.exec, Function.update_apply, hdst]
+          cases bit <;>
+            simp [Prog.exec, Function.update_apply, Ne.symm hsrcdst]
         rw [Prog.loopExec, hbody]
         rw [ih _ hsrc]
         funext i
@@ -297,8 +298,7 @@ theorem highBandBinaryQuotient_clear_exec (k : ℕ) (S : Stacks) :
         · subst i
           simp [Function.update_apply]
         · simp [Function.update_apply, hi]
-  change Prog.loopExec k (fun _ state => state) (S k) S = _
-  exact hloop (S k) S rfl
+  simpa [clear, Prog.exec] using hloop (S k) S rfl
 
 end HighBandBinaryQuotientExec
 end ThreeTen
