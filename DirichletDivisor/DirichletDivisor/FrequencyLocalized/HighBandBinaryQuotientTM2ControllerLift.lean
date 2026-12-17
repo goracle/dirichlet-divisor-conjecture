@@ -634,6 +634,7 @@ noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
           quotientClearStackStmt M ⟨sQ, by decide⟩
             quotientTerminalClearBufferLabel (Sum.inr (Sum.inl 18))
       | 18 => quotientClearNextInputBufferStmt M
+      | _ => Turing.TM2.Stmt.halt
   | .inr (.inr node) =>
       liftQuotientStmt M quotientControllerDivisionReturnLabel
         (binaryQuotientTM2Program node)
