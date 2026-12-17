@@ -301,10 +301,10 @@ theorem highBandBinaryQuotient_clear_exec (k : ℕ) (S : Stacks) :
   simpa [clear, Prog.exec] using hloop (S k) S rfl
 
 
-/-- The final borrow-controlled branch chooses the unmodified shifted
-word on borrow, or the subtracted difference word when there is no borrow.
-It moves the selected word to the remainder stack, clears the unused
-candidate, and pushes the quotient digit. -/
+/-- The final borrow-controlled branch chooses the shifted word on
+borrow, or the subtracted word when there is no borrow. It moves the
+selected word to the remainder stack, clears the unused candidate, and
+pushes the corresponding quotient bit. -/
 theorem highBandBinaryQuotient_select_exec
     (S : Stacks) (borrow : Bool)
     (differenceRev shiftedRev q : List Bool)
@@ -313,22 +313,50 @@ theorem highBandBinaryQuotient_select_exec
     (hS : S sS = differenceRev)
     (hX : S sX = shiftedRev)
     (hQ : S sQ = q) :
-    let T :=
-      (read sBOR
+    let T : Stacks :=
+      (Prog.read sBOR
         (seqs [move sX sR, clear sS, push sQ false])
         (push sQ true)
         (seqs [move sS sR, clear sX, push sQ true])).exec S
-    T sR = if borrow then shiftedRev.reverse else differenceRev.reverse
+    T sR = (if borrow then shiftedRev.reverse else differenceRev.reverse)
       ∧ T sQ = (!borrow) :: q
       ∧ T sBOR = []
       ∧ T sS = []
       ∧ T sX = [] := by
-  cases borrow <;>
-    simp [highBandBinaryFlagStack] at hBOR <;>
-    simp [Prog.exec, seqs, hBOR, hR, hS, hX, hQ,
-      highBandBinaryQuotient_move_exec,
-      highBandBinaryQuotient_clear_exec,
-      sBOR, sR, sS, sX, sQ]
+  dsimp only
+  cases borrow with
+  | false =>
+      have hBOR' : S sBOR = [] := by
+        simpa [highBandBinaryFlagStack] using hBOR
+      have hread :
+          (Prog.read sBOR
+            (seqs [move sX sR, clear sS, push sQ false])
+            (push sQ true)
+            (seqs [move sS sR, clear sX, push sQ true])).exec S =
+          (seqs [move sS sR, clear sX, push sQ true]).exec S := by
+        simp [Prog.exec, hBOR']
+      rw [hread]
+      rw [highBandBinaryQuotient_move_exec sS sR (by decide) S]
+      rw [highBandBinaryQuotient_clear_exec sX]
+      simp [Prog.exec, Function.update_apply, hR, hS, hX, hQ, hBOR',
+        sBOR, sR, sS, sX, sQ]
+  | true =>
+      have hBOR' : S sBOR = [true] := by
+        simpa [highBandBinaryFlagStack] using hBOR
+      have hread :
+          (Prog.read sBOR
+            (seqs [move sX sR, clear sS, push sQ false])
+            (push sQ true)
+            (seqs [move sS sR, clear sX, push sQ true])).exec S =
+          (seqs [move sX sR, clear sS, push sQ false]).exec
+            (Function.update S sBOR []) := by
+        simp [Prog.exec, hBOR']
+      rw [hread]
+      rw [highBandBinaryQuotient_move_exec sX sR (by decide)
+        (Function.update S sBOR [])]
+      rw [highBandBinaryQuotient_clear_exec sS]
+      simp [Prog.exec, Function.update_apply, hR, hS, hX, hQ, hBOR',
+        sBOR, sR, sS, sX, sQ]
 
 end HighBandBinaryQuotientExec
 end ThreeTen
