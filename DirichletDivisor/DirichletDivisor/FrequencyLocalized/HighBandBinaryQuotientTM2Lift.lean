@@ -213,8 +213,7 @@ theorem liftQuotientStmt_stepAux
       have hstacks := quotientLiftStacks_update
         M S k (f state :: S k)
       have hstep := congrArg
-        (fun stacks : ∀ j : HighBandMinFacQuotientStackIndex M,
-          List (QuotientLiftGlobalAlphabet M j) =>
+        (fun stacks =>
           Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
             (quotientEmbedState M state) stacks) hstacks
       calc
