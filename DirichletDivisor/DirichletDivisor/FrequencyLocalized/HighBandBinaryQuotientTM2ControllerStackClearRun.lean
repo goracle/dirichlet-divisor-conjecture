@@ -98,17 +98,13 @@ theorem quotientClearStackStmt_reaches
         simpa [S'] using quotientClearStackPopStacks_at M S i bits
       have hStep := quotientClearStackStmt_present_step
         M S i loopLabel nextLabel bit bits hStack
-      have hCast :
-          cast (congrArg List (quotientLiftStackAlphabet M i).symm) bits =
-            bits := by
-        cases quotientLiftStackAlphabet M i
-        rfl
       have hSnapshot :
           S' = Function.update S (quotientStack M i) bits := by
         change quotientClearStackPopStacks M S i bits =
           Function.update S (quotientStack M i) bits
         unfold quotientClearStackPopStacks
-        rw [hCast]
+        cases quotientLiftStackAlphabet M i
+        rfl
       have hStepState :
           Turing.TM2.stepAux
             (quotientClearStackStmt M i loopLabel nextLabel)
