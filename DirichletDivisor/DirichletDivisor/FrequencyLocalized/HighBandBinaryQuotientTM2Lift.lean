@@ -112,19 +112,26 @@ theorem quotientLiftStacks_update
     Function.update (quotientLiftStacks M S) (quotientStack M i) xs =
       quotientLiftStacks M (Function.update S i xs) := by
   funext k
+  change (if k = quotientStack M i then xs else quotientLiftStacks M S k) =
+    quotientLiftStacks M (Function.update S i xs) k
   cases k with
   | inl k =>
-      simp [quotientLiftStacks, quotientStack, Function.update_apply]
+      simp [quotientStack, quotientLiftStacks]
   | inr w =>
       cases w with
       | inl w =>
-          simp [quotientLiftStacks, quotientStack, Function.update_apply]
+          simp [quotientStack, quotientLiftStacks]
       | inr j =>
           by_cases hj : j = i
           · subst j
-            simp [quotientLiftStacks, quotientStack, Function.update_apply]
-          · simp [quotientLiftStacks, quotientStack,
-              Function.update_apply, hj]
+            simp [quotientStack, quotientLiftStacks, Function.update]
+          · have hne : (Sum.inr (Sum.inr j) :
+                HighBandMinFacQuotientStackIndex M) ≠ quotientStack M i := by
+              intro h
+              injection h with h'
+              injection h' with h'
+              exact hj h'.symm
+            simp [quotientStack, quotientLiftStacks, Function.update, hj, hne]
 
 /-- Configuration embedding for the quotient subroutine. Nonterminal labels
 and quotient state remain in the quotient summand. A source halt becomes
@@ -150,17 +157,26 @@ def liftQuotientStmt (M : HighBandMinFacMachine)
     QuotientStmt (ProgNode binaryQuotientProgram) →
       Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
         (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)
-  | .push k f q =>
-      .push (quotientStack M k)
+  | .push k f q => by
+      have hAlphabet :
+          QuotientLiftGlobalAlphabet M (quotientStack M k) = Bool := rfl
+      cases hAlphabet
+      exact .push (quotientStack M k)
         (fun s => f (quotientProjectState M s))
         (liftQuotientStmt M returnLabel q)
-  | .peek k f q =>
-      .peek (quotientStack M k)
+  | .peek k f q => by
+      have hAlphabet :
+          QuotientLiftGlobalAlphabet M (quotientStack M k) = Bool := rfl
+      cases hAlphabet
+      exact .peek (quotientStack M k)
         (fun s head =>
           quotientEmbedState M (f (quotientProjectState M s) head))
         (liftQuotientStmt M returnLabel q)
-  | .pop k f q =>
-      .pop (quotientStack M k)
+  | .pop k f q => by
+      have hAlphabet :
+          QuotientLiftGlobalAlphabet M (quotientStack M k) = Bool := rfl
+      cases hAlphabet
+      exact .pop (quotientStack M k)
         (fun s head =>
           quotientEmbedState M (f (quotientProjectState M s) head))
         (liftQuotientStmt M returnLabel q)
@@ -224,9 +240,13 @@ theorem liftQuotientStmt_stepAux
       simp only [liftQuotientStmt.eq_4, Turing.TM2.stepAux.eq_4]
       exact ih (f state) S
   | branch f qt qf iht ihf =>
-      simp only [liftQuotientStmt.eq_5, Turing.TM2.stepAux.eq_5]
-      simp only [quotientProjectState, quotientEmbedState]
-      cases hf : f state <;> simp [hf, iht, ihf, quotientLiftCfg]
+      simp only [liftQuotientStmt.eq_5, Turing.TM2.stepAux.eq_5,
+        quotientProjectState, quotientEmbedState]
+      cases hf : f state
+      · simp only [hf]
+        exact ihf state S
+      · simp only [hf]
+        exact iht state S
   | goto f =>
       simp [liftQuotientStmt, Turing.TM2.stepAux,
         quotientLiftCfg, quotientEmbedState, quotientProjectState]
