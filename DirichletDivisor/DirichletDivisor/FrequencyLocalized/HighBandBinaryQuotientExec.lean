@@ -671,6 +671,99 @@ theorem highBandBinaryQuotient_divstep_exec
     ⟨h5.1, hT_D, h5.2.1, hT_PREV, h5.2.2.1,
       hT_DT, h5.2.2.2.1, h5.2.2.2.2.1⟩
 
+
+/-- The source digit has the exact natural-number restoring-division
+semantics when both words have fixed width and the incoming remainder is
+smaller than the divisor. It returns the canonical width-w remainder bits,
+emits the comparison bit, restores the divisor, and clears every temporary
+stack. -/
+theorem highBandBinaryQuotient_divstep_exec_of_bounds
+    (w r d : ℕ) (b : Bool) (S : Stacks) (q : List Bool)
+    (hw : 1 ≤ w) (hrd : r < d) (hd : d ≤ 2 ^ (w - 1))
+    (hR : S sR = highBandBinaryBitsW w r)
+    (hD : S sD = highBandBinaryBitsW w d)
+    (hPREV : S sPREV = [])
+    (hBOR : S sBOR = [])
+    (hDT : S sDT = [])
+    (hS : S sS = [])
+    (hX : S sX = [])
+    (hQ : S sQ = q) :
+    let T := (divstepWithQuotient b).exec S
+    T sR = highBandBinaryBitsW w ((2 * r + b.toNat) % d)
+      ∧ T sD = highBandBinaryBitsW w d
+      ∧ T sQ = decide (d ≤ 2 * r + b.toNat) :: q
+      ∧ T sPREV = []
+      ∧ T sBOR = []
+      ∧ T sDT = []
+      ∧ T sS = []
+      ∧ T sX = [] := by
+  let pass := highBandBinaryPassSpec b false
+    (highBandBinaryBitsW w r) (highBandBinaryBitsW w d)
+  have hstep :
+      pass.2.1 = highBandBinaryBitsW w (2 * r + b.toNat)
+        ∧ pass.2.1.length = w
+        ∧ pass.2.2.1 = false
+        ∧ (pass.2.2.2 = true →
+          pass.2.1 =
+            highBandBinaryBitsW w ((2 * r + b.toNat) % d))
+        ∧ (pass.2.2.2 = false →
+          pass.1 =
+            highBandBinaryBitsW w ((2 * r + b.toNat) % d)) := by
+    simpa [pass] using
+      (highBandBinaryPassSpec_step w r d b hw hrd hd)
+  have hborrow :
+      pass.2.2.2 = decide (2 * r + b.toNat < d) := by
+    simpa [pass] using
+      (highBandBinaryPassSpec_borrow_eq w r d b hw hrd hd)
+  have hselected :
+      (if pass.2.2.2 then pass.2.1 else pass.1) =
+        highBandBinaryBitsW w ((2 * r + b.toNat) % d) := by
+    by_cases hlt : 2 * r + b.toNat < d
+    · have hb : pass.2.2.2 = true := by
+        rw [hborrow]
+        simp [hlt]
+      simp only [hb, if_true]
+      exact hstep.2.2.2.1 hb
+    · have hb : pass.2.2.2 = false := by
+        rw [hborrow]
+        simp [hlt]
+      simp only [hb, if_false]
+      exact hstep.2.2.2.2 hb
+  have hquotientBit :
+      !pass.2.2.2 = decide (d ≤ 2 * r + b.toNat) := by
+    rw [hborrow]
+    by_cases hlt : 2 * r + b.toNat < d
+    · have hnot : ¬ d ≤ 2 * r + b.toNat := by omega
+      simp [hlt, hnot]
+    · have hge : d ≤ 2 * r + b.toNat := by omega
+      simp [hlt, hge]
+  have hshift : pass.2.2.1 = false := hstep.2.2.1
+  have hexec :=
+    highBandBinaryQuotient_divstep_exec
+      (highBandBinaryBitsW w r) (highBandBinaryBitsW w d)
+      b S q (by simp) hR hD hPREV hBOR hDT hS hX hQ
+      (by simpa [pass] using hshift)
+  dsimp only at hexec
+  change
+    ((divstepWithQuotient b).exec S) sR =
+        highBandBinaryBitsW w ((2 * r + b.toNat) % d)
+      ∧ ((divstepWithQuotient b).exec S) sD = highBandBinaryBitsW w d
+      ∧ ((divstepWithQuotient b).exec S) sQ =
+          decide (d ≤ 2 * r + b.toNat) :: q
+      ∧ ((divstepWithQuotient b).exec S) sPREV = []
+      ∧ ((divstepWithQuotient b).exec S) sBOR = []
+      ∧ ((divstepWithQuotient b).exec S) sDT = []
+      ∧ ((divstepWithQuotient b).exec S) sS = []
+      ∧ ((divstepWithQuotient b).exec S) sX = []
+  rw [hexec.1, hselected]
+  constructor
+  · exact hexec.2.1
+  constructor
+  · rw [hexec.2.2.1, hquotientBit]
+  exact ⟨hexec.2.2.2.1, hexec.2.2.2.2.1,
+    hexec.2.2.2.2.2.1, hexec.2.2.2.2.2.2.1,
+    hexec.2.2.2.2.2.2.2⟩
+
 end HighBandBinaryQuotientExec
 end ThreeTen
 end DirichletDivisor
