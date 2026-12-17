@@ -205,6 +205,95 @@ theorem highBandBinaryQuotient_exec_pass
   exact highBandBinaryQuotient_exec_passLoop
     rs ds prev borrow S hlen hR hPREV hD hBOR
 
+
+
+/-- Moving a Boolean stack onto a distinct stack reverses its order. -/
+theorem highBandBinaryQuotient_move_exec
+    (src dst : ℕ) (hsrcdst : src ≠ dst) (S : Stacks) :
+    (move src dst).exec S =
+      Function.update (Function.update S src [])
+        dst ((S src).reverse ++ S dst) := by
+  have hloop :
+      ∀ (bits : List Bool) (S : Stacks),
+        S src = bits →
+        Prog.loopExec src
+          (fun bit => if bit then (Prog.push dst true).exec
+            else (Prog.push dst false).exec)
+          bits S =
+          Function.update (Function.update S src [])
+            dst (bits.reverse ++ S dst) := by
+    intro bits
+    induction bits with
+    | nil =>
+        intro S hS
+        funext i
+        by_cases hi : i = src
+        · subst i
+          simp [Prog.loopExec, Function.update_apply, hS, hsrcdst]
+        · by_cases hd : i = dst
+          · subst i
+            simp [Prog.loopExec, Function.update_apply, hi, hsrcdst]
+          · simp [Prog.loopExec, Function.update_apply, hi, hd]
+    | cons bit bits ih =>
+        intro S hS
+        have hdst : (Function.update S src bits) dst = S dst := by
+          simp [Function.update_apply, Ne.symm hsrcdst]
+        have hsrc :
+            (Function.update
+              (Function.update S src bits) dst (bit :: S dst)) src = bits := by
+          simp [Function.update_apply, hsrcdst]
+        have hbody :
+            (if bit then (Prog.push dst true).exec
+              else (Prog.push dst false).exec)
+              (Function.update S src bits) =
+              Function.update (Function.update S src bits)
+                dst (bit :: S dst) := by
+          cases bit <;> simp [Prog.exec, Function.update_apply, hdst]
+        rw [Prog.loopExec, hbody]
+        rw [ih _ hsrc]
+        funext i
+        by_cases hi : i = src
+        · subst i
+          simp [Function.update_apply, hsrcdst]
+        · by_cases hd : i = dst
+          · subst i
+            simp [Function.update_apply, hi, hsrcdst,
+              List.reverse_cons, List.append_assoc]
+          · simp [Function.update_apply, hi, hd, List.reverse_cons,
+              List.append_assoc]
+  change Prog.loopExec src
+      (fun bit => if bit then (Prog.push dst true).exec
+        else (Prog.push dst false).exec)
+      (S src) S = _
+  exact hloop (S src) S rfl
+
+/-- Clearing a stack consumes every symbol and leaves all other stacks
+unchanged. -/
+theorem highBandBinaryQuotient_clear_exec (k : ℕ) (S : Stacks) :
+    (clear k).exec S = Function.update S k [] := by
+  have hloop :
+      ∀ (bits : List Bool) (S : Stacks),
+        S k = bits →
+        Prog.loopExec k (fun _ state => state) bits S =
+          Function.update S k [] := by
+    intro bits
+    induction bits with
+    | nil =>
+        intro S hS
+        funext i
+        by_cases hi : i = k
+        · subst i
+          simp [Prog.loopExec, Function.update_apply, hS]
+        · simp [Prog.loopExec, Function.update_apply, hi]
+    | cons bit bits ih =>
+        intro S hS
+        have htail : (Function.update S k bits) k = bits := by
+          simp [Function.update_apply]
+        simpa [Prog.loopExec] using
+          ih (Function.update S k bits) htail
+  change Prog.loopExec k (fun _ state => state) (S k) S = _
+  exact hloop (S k) S rfl
+
 end HighBandBinaryQuotientExec
 end ThreeTen
 end DirichletDivisor
