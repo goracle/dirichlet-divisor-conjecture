@@ -67,7 +67,7 @@ theorem highBandMinFacQuotientTerminalBuffer_reaches
             quotientTerminalClearNextInputBufferPopStacks M S k = S k :=
               quotientTerminalClearNextInputBufferPopStacks_of_ne
                 M S k (Ne.symm hk)
-          simp [Function.update_apply, Ne.symm hk, hother]
+          exact hother.trans (Function.update_of_ne hk _ _).symm
       apply Relation.ReflTransGen.single
       change
         ({ l := none
@@ -99,7 +99,8 @@ theorem highBandMinFacQuotientTerminalBuffer_reaches
         · have hother : S' k = S k := by
             exact quotientTerminalClearNextInputBufferPopStacks_of_ne
               M S k (Ne.symm hk)
-          simp [Function.update_apply, Ne.symm hk, hother]
+          exact (Function.update_of_ne hk _ _).trans
+            (hother.trans (Function.update_of_ne hk _ _).symm)
       have hedge :
           ({ l := some (Sum.inr quotientTerminalClearNextInputLabel)
              var := quotientEmbedState M (some true)

@@ -146,7 +146,7 @@ theorem mordellE_trunc_eps (σ v : ℝ) (hσ : 0 < σ) (m : ℕ) :
     rw [mordellTN_zero σ v hσ]; exact le_max_left _ _)
   have hhalf := pow_div_factorial_halving (mordellW σ v) hw J0 hJ0le m
   have hexp : mordellW σ v ^ J0 / (J0.factorial : ℝ) ≤ Real.exp (mordellW σ v) :=
-    Real.pow_div_factorial_le_exp hw J0
+    Real.pow_div_factorial_le_exp _ hw J0
   have hbase : mordellW σ v ^ (J0 + m) / ((J0 + m).factorial : ℝ) ≤
       Real.exp (mordellW σ v) * (1 / 2 : ℝ) ^ m := by
     calc _ ≤ (1 / 2 : ℝ) ^ m * (mordellW σ v ^ J0 / (J0.factorial : ℝ)) := hhalf
