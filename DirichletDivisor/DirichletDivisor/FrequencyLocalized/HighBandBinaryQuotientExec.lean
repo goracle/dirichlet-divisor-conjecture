@@ -98,12 +98,18 @@ theorem highBandBinaryQuotient_exec_passLoop :
             (highBandBinaryPassSpec prev borrow rs ds).2.2.2)
   | [], ds, prev, borrow, S, hlen, hR, hPREV, hD, hBOR => by
       have hds : ds = [] := List.eq_nil_of_length_eq_zero hlen
-      subst ds
+      subst hds
+      have hR' : S 4 = [] := by simpa [sR] using hR
+      have hPREV' : S 6 = [prev] := by simpa [sPREV] using hPREV
+      have hD' : S 3 = [] := by simpa [sD] using hD
+      have hBOR' : S 7 = highBandBinaryFlagStack borrow := by
+        simpa [sBOR] using hBOR
       funext i
       change S i = _
       simp [Function.update_apply, highBandBinaryPassSpec,
         List.reverse_nil, List.nil_append, sR, sPREV, sD, sDT,
-        sS, sX, sBOR, hR, hPREV, hD, hBOR, highBandBinaryFlagStack]
+        sS, sX, sBOR, hR', hPREV', hD', hBOR', highBandBinaryFlagStack] <;>
+        (split_ifs <;> simp_all)
   | r :: rs, ds, prev, borrow, S, hlen, hR, hPREV, hD, hBOR => by
       obtain ⟨d, ds, rfl⟩ : ∃ d ds', ds = d :: ds' := by
         cases ds with
@@ -152,14 +158,20 @@ theorem highBandBinaryQuotient_exec_passLoop :
       have hrec := highBandBinaryQuotient_exec_passLoop
         rs ds r (bbit prev d borrow) S' hlen' hR' hPREV'' hD'' hBOR''
       change Prog.loopExec sR (fun b => (bodyDiv b).exec) (r :: rs) S = _
-      rw [Prog.loopExec.eq_def, ← hS', hrec]
+      change Prog.loopExec sR (fun b => (bodyDiv b).exec) rs
+        ((bodyDiv r).exec (Function.update S sR rs)) = _
+      rw [← hS', hrec]
       simp only [highBandBinaryPassSpec, List.headD_cons, List.tail_cons,
         List.reverse_cons, List.append_assoc, List.singleton_append,
         Function.update_apply]
+      have hX : S' = _ := highBandBinaryQuotient_bodyDiv_exec
+        r prev d borrow ds (Function.update S sR rs) hPREV' hD' hBOR'
+      clear hS' hstep
+      clear_value S'
       funext i
       simp only [Function.update_apply]
       split_ifs <;>
-        simp_all [sR, sPREV, sD, sDT, sS, sX, sBOR,
+        simp_all [Function.update_apply, sR, sPREV, sD, sDT, sS, sX, sBOR,
           highBandBinaryFlagStack]
 
 /-- The source loop over sR is exactly the pass specified by
