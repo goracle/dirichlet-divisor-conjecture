@@ -484,6 +484,37 @@ def quotientPrepareNextInputStmt (M : HighBandMinFacMachine) :
               (fun _ => Sum.inr quotientPrepareNextInputLoopLabel)))))
       Turing.TM2.Stmt.halt)
 
+/-- The quotient-one branch has a concrete one-step stack semantics. For
+canonical output [true], the dispatcher consumes that bit, temporarily writes
+it to both transfer buffers, observes the second pop as empty, and jumps to
+terminal cleanup. -/
+theorem quotientPrepareNextInputStmt_one_step
+    (M : HighBandMinFacMachine)
+    (S : ∀ k : HighBandMinFacQuotientStackIndex M,
+      List (QuotientLiftGlobalAlphabet M k))
+    (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = [true])
+    (hNext : S (nextInputBuffer M) = [])
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = []) :
+    Turing.TM2.stepAux
+      (quotientPrepareNextInputStmt M)
+      (quotientEmbedState M (some true)) S =
+      { l := some (Sum.inr quotientTerminalClearDividendLabel)
+        var := quotientEmbedState M none
+        stk :=
+          Function.update
+            (Function.update
+              (Function.update
+                (Function.update S
+                  (quotientStack M ⟨sOUT, by decide⟩) [])
+                (nextInputBuffer M)
+                [some (M.machine.inputAlphabet.invFun true)])
+              (quotientStack M ⟨sQ, by decide⟩) [true])
+            (quotientStack M ⟨sOUT, by decide⟩) [] } := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  simp [quotientPrepareNextInputStmt, Turing.TM2.stepAux,
+    quotientStack, nextInputBuffer, hOut, hNext, hQ,
+    Function.update_apply]
+
 /-- Stream the remaining canonical quotient bits. The next-input buffer
 becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
 the persistent LSB-first cofactor. -/
