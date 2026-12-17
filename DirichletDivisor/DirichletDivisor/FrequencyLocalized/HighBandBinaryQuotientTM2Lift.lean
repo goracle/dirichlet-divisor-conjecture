@@ -99,9 +99,9 @@ def quotientLiftStacks (M : HighBandMinFacMachine)
 
 /-- Every reserved quotient stack has exactly the Boolean alphabet expected
 by the quotient compiler. -/
-theorem quotientLiftStackAlphabet (M : HighBandMinFacMachine)
+def quotientLiftStackAlphabet (M : HighBandMinFacMachine)
     (i : Fin nStacks) :
-    QuotientLiftGlobalAlphabet M (quotientStack M i) = Bool := by
+    QuotientLiftGlobalAlphabet M (quotientStack M i) = Bool :=
   rfl
 
 /-- Updating any one quotient stack commutes with the disjoint-sum
@@ -114,17 +114,16 @@ theorem quotientLiftStacks_update
   funext k
   cases k with
   | inl k =>
-      simp [quotientLiftStacks, quotientStack, Function.update_apply]
+      simp [quotientLiftStacks, quotientStack, Function.update]
   | inr w =>
       cases w with
       | inl w =>
-          simp [quotientLiftStacks, quotientStack, Function.update_apply]
+          simp [quotientLiftStacks, quotientStack, Function.update]
       | inr j =>
           by_cases hj : j = i
           · subst j
-            simp [quotientLiftStacks, quotientStack, Function.update_apply]
-          · simp [quotientLiftStacks, quotientStack,
-              Function.update_apply, hj]
+            simp [quotientLiftStacks, quotientStack, Function.update]
+          · simp [quotientLiftStacks, quotientStack, Function.update, hj]
 
 /-- Configuration embedding for the quotient subroutine. Nonterminal labels
 and quotient state remain in the quotient summand. A source halt becomes
@@ -150,28 +149,25 @@ def liftQuotientStmt (M : HighBandMinFacMachine)
     QuotientStmt (ProgNode binaryQuotientProgram) →
       Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
         (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)
-  | .push k f q => by
-      have hAlphabet :
-          QuotientLiftGlobalAlphabet M (quotientStack M k) = Bool := rfl
-      cases hAlphabet
-      exact .push (quotientStack M k)
-        (fun s => f (quotientProjectState M s))
+  | .push k f q =>
+      .push (quotientStack M k)
+        (fun s =>
+          cast (quotientLiftStackAlphabet M k).symm
+            (f (quotientProjectState M s)))
         (liftQuotientStmt M returnLabel q)
-  | .peek k f q => by
-      have hAlphabet :
-          QuotientLiftGlobalAlphabet M (quotientStack M k) = Bool := rfl
-      cases hAlphabet
-      exact .peek (quotientStack M k)
+  | .peek k f q =>
+      .peek (quotientStack M k)
         (fun s head =>
-          quotientEmbedState M (f (quotientProjectState M s) head))
+          quotientEmbedState M
+            (f (quotientProjectState M s)
+              (cast (quotientLiftStackAlphabet M k) head)))
         (liftQuotientStmt M returnLabel q)
-  | .pop k f q => by
-      have hAlphabet :
-          QuotientLiftGlobalAlphabet M (quotientStack M k) = Bool := rfl
-      cases hAlphabet
-      exact .pop (quotientStack M k)
+  | .pop k f q =>
+      .pop (quotientStack M k)
         (fun s head =>
-          quotientEmbedState M (f (quotientProjectState M s) head))
+          quotientEmbedState M
+            (f (quotientProjectState M s)
+              (cast (quotientLiftStackAlphabet M k) head)))
         (liftQuotientStmt M returnLabel q)
   | .load f q =>
       .load (fun s => quotientEmbedState M (f (quotientProjectState M s)))
