@@ -296,7 +296,7 @@ noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
   | .inr (.inl setup) =>
       match setup with
       | 0 => quotientPrepareDividendStmt M
-  | .inr node =>
+  | .inr (.inr node) =>
       liftQuotientStmt M quotientControllerDivisionReturnLabel
         (binaryQuotientTM2Program node)
 
