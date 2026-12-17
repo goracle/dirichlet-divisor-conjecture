@@ -114,9 +114,7 @@ theorem quotientLiftStacks_update
           by_cases hj : j = i
           · subst j
             simp [quotientLiftStacks, quotientStack, Function.update]
-            rfl
           · simp [quotientLiftStacks, quotientStack, Function.update, hj]
-            rfl
 
 /-- Configuration embedding for the quotient subroutine. Nonterminal labels
 and quotient state remain in the quotient summand. A source halt becomes
