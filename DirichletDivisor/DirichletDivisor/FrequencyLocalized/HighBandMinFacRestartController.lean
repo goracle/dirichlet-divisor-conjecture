@@ -187,10 +187,10 @@ theorem highBandMinFacRestartController_saveFactor_step
         (HighBandMinFacRestartAuxAlphabet M) k))
     (x : Option (M.machine.tm.Γ M.machine.tm.k₁))
     (xs : List (Option (M.machine.tm.Γ M.machine.tm.k₁)))
+    (state : HighBandLiftState M (HighBandMinFacRestartLocalState M))
     (hS : S (Sum.inl M.machine.tm.k₁) = x :: xs) :
     Turing.TM2.step (highBandMinFacRestartControllerProgram M)
-      (highBandMinFacRestartControllerCfg M (Sum.inr false)
-        (Sum.inl M.machine.tm.initialState) S) =
+      (highBandMinFacRestartControllerCfg M (Sum.inr false) state S) =
       some (highBandMinFacRestartControllerCfg M (Sum.inr false)
         (Sum.inr (Sum.inl (some x)))
         (Function.update
@@ -208,10 +208,10 @@ theorem highBandMinFacRestartController_saveFactor_done
     (S : ∀ k : HighBandLiftStackIndex M Bool,
       List (highBandLiftAlphabet M Bool
         (HighBandMinFacRestartAuxAlphabet M) k))
+    (state : HighBandLiftState M (HighBandMinFacRestartLocalState M))
     (hS : S (Sum.inl M.machine.tm.k₁) = []) :
     Turing.TM2.step (highBandMinFacRestartControllerProgram M)
-      (highBandMinFacRestartControllerCfg M (Sum.inr false)
-        (Sum.inl M.machine.tm.initialState) S) =
+      (highBandMinFacRestartControllerCfg M (Sum.inr false) state S) =
       some (highBandMinFacRestartControllerCfg M (Sum.inr true)
         (Sum.inr (Sum.inl none))
         (Function.update
@@ -232,10 +232,10 @@ theorem highBandMinFacRestartController_loadInput_step
         (HighBandMinFacRestartAuxAlphabet M) k))
     (x : Option (M.machine.tm.Γ M.machine.tm.k₀))
     (xs : List (Option (M.machine.tm.Γ M.machine.tm.k₀)))
+    (state : HighBandLiftState M (HighBandMinFacRestartLocalState M))
     (hS : S (Sum.inr false) = x :: xs) :
     Turing.TM2.step (highBandMinFacRestartControllerProgram M)
-      (highBandMinFacRestartControllerCfg M (Sum.inr true)
-        (Sum.inr (Sum.inl none)) S) =
+      (highBandMinFacRestartControllerCfg M (Sum.inr true) state S) =
       some (highBandMinFacRestartControllerCfg M (Sum.inr true)
         (Sum.inr (Sum.inr (some x)))
         (Function.update
@@ -255,10 +255,10 @@ theorem highBandMinFacRestartController_loadInput_done
     (S : ∀ k : HighBandLiftStackIndex M Bool,
       List (highBandLiftAlphabet M Bool
         (HighBandMinFacRestartAuxAlphabet M) k))
+    (state : HighBandLiftState M (HighBandMinFacRestartLocalState M))
     (hS : S (Sum.inr false) = []) :
     Turing.TM2.step (highBandMinFacRestartControllerProgram M)
-      (highBandMinFacRestartControllerCfg M (Sum.inr true)
-        (Sum.inr (Sum.inl none)) S) =
+      (highBandMinFacRestartControllerCfg M (Sum.inr true) state S) =
       some (highBandMinFacRestartControllerCfg M (Sum.inl M.machine.tm.main)
         (Sum.inl M.machine.tm.initialState)
         (Function.update S (Sum.inr false) [])) := by
