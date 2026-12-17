@@ -163,7 +163,8 @@ theorem highBandBinaryQuotient_stream_cost_le
                   (seq (push sNT true) (divstepWithQuotient true))
                   (seq (push sNT false) (divstepWithQuotient false))).cost S₂ := by
           cases b <;>
-            simp [Prog.cost, Prog.loopCost, S₀, hNR, hNRstep, hbodyState]
+            simp [Prog.cost, Prog.loopCost, S₀, hNR, hNRstep, hbodyState] <;>
+            rw [← hNR₂]
         rw [hcost]
         calc
           1 + (seq (push sNT b) (divstepWithQuotient b)).cost S₀ +
