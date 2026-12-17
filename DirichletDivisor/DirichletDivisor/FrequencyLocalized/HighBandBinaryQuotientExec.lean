@@ -336,6 +336,18 @@ theorem highBandBinaryQuotient_select_exec
           (seqs [move sS sR, clear sX, push sQ true]).exec S := by
         simp [Prog.exec, hBOR']
       rw [hread]
+      change
+        ((Prog.push sQ true).exec
+          ((clear sX).exec ((move sS sR).exec S))) sR =
+            differenceRev.reverse
+          ∧ ((Prog.push sQ true).exec
+            ((clear sX).exec ((move sS sR).exec S))) sQ = true :: q
+          ∧ ((Prog.push sQ true).exec
+            ((clear sX).exec ((move sS sR).exec S))) sBOR = []
+          ∧ ((Prog.push sQ true).exec
+            ((clear sX).exec ((move sS sR).exec S))) sS = []
+          ∧ ((Prog.push sQ true).exec
+            ((clear sX).exec ((move sS sR).exec S))) sX = []
       rw [highBandBinaryQuotient_move_exec sS sR (by decide) S]
       rw [highBandBinaryQuotient_clear_exec sX]
       simp [Prog.exec, Function.update_apply, hR, hS, hX, hQ, hBOR',
@@ -352,6 +364,23 @@ theorem highBandBinaryQuotient_select_exec
             (Function.update S sBOR []) := by
         simp [Prog.exec, hBOR']
       rw [hread]
+      change
+        ((Prog.push sQ false).exec
+          ((clear sS).exec
+            ((move sX sR).exec (Function.update S sBOR [])))) sR =
+              shiftedRev.reverse
+          ∧ ((Prog.push sQ false).exec
+            ((clear sS).exec
+              ((move sX sR).exec (Function.update S sBOR [])))) sQ = false :: q
+          ∧ ((Prog.push sQ false).exec
+            ((clear sS).exec
+              ((move sX sR).exec (Function.update S sBOR [])))) sBOR = []
+          ∧ ((Prog.push sQ false).exec
+            ((clear sS).exec
+              ((move sX sR).exec (Function.update S sBOR [])))) sS = []
+          ∧ ((Prog.push sQ false).exec
+            ((clear sS).exec
+              ((move sX sR).exec (Function.update S sBOR [])))) sX = []
       rw [highBandBinaryQuotient_move_exec sX sR (by decide)
         (Function.update S sBOR [])]
       rw [highBandBinaryQuotient_clear_exec sS]
