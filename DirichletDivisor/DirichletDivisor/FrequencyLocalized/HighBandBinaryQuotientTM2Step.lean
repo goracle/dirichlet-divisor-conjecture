@@ -117,7 +117,10 @@ theorem compileAt_entry_step
           jumpStmt, Turing.TM2.stepAux]
   | push k b =>
       have hk : k < nStacks := h
-      rw [compileAt_push whole k b embed exit h]
+      change Turing.TM2.stepAux
+        (Turing.TM2.Stmt.push ⟨k, hk⟩ (fun _ => b) (jumpStmt exit))
+        state (quotientStackView S) =
+        compileAtEntryConfig whole (Prog.push k b) embed exit state S
       rw [quotientStackView_update S k hk (b :: S k)]
       cases exit <;>
         simp [progNodeEntry, compileAtEntryConfig,
