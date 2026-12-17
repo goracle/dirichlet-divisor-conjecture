@@ -534,8 +534,6 @@ def quotientClearNextInputBufferStmt (M : HighBandMinFacMachine) :
         (fun _ => Sum.inr (.inl (.inr none)))
         Turing.TM2.Stmt.halt))
 
-/-- The persistent-controller phases, quotient transfer/cleanup phases, and
-all quotient syntax-tree labels share one wrapper-label type. -/
 /-!
 ## Odd nonterminal dispatcher snapshots
 
@@ -610,13 +608,47 @@ the later TM2 transition proof does not need to normalize a giant nested
 dependent Function.update expression.
 -/
 
+theorem quotientOdd_out_ne_next (M : HighBandMinFacMachine) :
+    quotientStack M ⟨sOUT, by decide⟩ ≠ nextInputBuffer M := by
+  simp [quotientStack, nextInputBuffer]
+
+theorem quotientOdd_next_ne_scratch (M : HighBandMinFacMachine) :
+    nextInputBuffer M ≠ quotientStack M ⟨sQ, by decide⟩ := by
+  simp [quotientStack, nextInputBuffer]
+
+theorem quotientOdd_out_ne_scratch (M : HighBandMinFacMachine) :
+    quotientStack M ⟨sOUT, by decide⟩ ≠ quotientStack M ⟨sQ, by decide⟩ := by
+  intro h
+  have hidx := quotientStack_injective M h
+  exact (by decide : (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩) hidx
+
 theorem quotientOddAfterFirstPop_output
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
     (bit : Bool) (bits : List Bool) :
     quotientOddAfterFirstPop M S bit bits
       (quotientStack M ⟨sOUT, by decide⟩) = bit :: bits := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterFirstPop, Function.update_apply]
+  rfl
+
+theorem quotientOddAfterFirstPop_buffer
+    (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool)
+    (hNext : S (nextInputBuffer M) = []) :
+    quotientOddAfterFirstPop M S bit bits
+      (nextInputBuffer M) = [] := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  unfold quotientOddAfterFirstPop
+  exact (Function.update_of_ne (Ne.symm (quotientOdd_out_ne_next M)) _ _).trans hNext
+
+theorem quotientOddAfterFirstPop_scratch
+    (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool)
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = []) :
+    quotientOddAfterFirstPop M S bit bits
+      (quotientStack M ⟨sQ, by decide⟩) = [] := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  unfold quotientOddAfterFirstPop
+  exact (Function.update_of_ne (Ne.symm (quotientOdd_out_ne_scratch M)) _ _).trans hQ
 
 theorem quotientOddAfterFirstBufferPush_output
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -624,8 +656,31 @@ theorem quotientOddAfterFirstBufferPush_output
     quotientOddAfterFirstBufferPush M S bit bits
       (quotientStack M ⟨sOUT, by decide⟩) = bit :: bits := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterFirstBufferPush, quotientOddAfterFirstPop,
-    quotientStack, nextInputBuffer, Function.update_apply]
+  unfold quotientOddAfterFirstBufferPush
+  exact (Function.update_of_ne (quotientOdd_out_ne_next M) _ _).trans
+    (quotientOddAfterFirstPop_output M S bit bits)
+
+theorem quotientOddAfterFirstBufferPush_buffer
+    (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool)
+    (hNext : S (nextInputBuffer M) = []) :
+    quotientOddAfterFirstBufferPush M S bit bits
+      (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun true)] := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  calc quotientOddAfterFirstBufferPush M S bit bits (nextInputBuffer M)
+      = some (M.machine.inputAlphabet.invFun true) :: quotientOddAfterFirstPop M S bit bits (nextInputBuffer M) := rfl
+    _ = [some (M.machine.inputAlphabet.invFun true)] := by rw [quotientOddAfterFirstPop_buffer M S bit bits hNext]
+
+theorem quotientOddAfterFirstBufferPush_scratch
+    (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool)
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = []) :
+    quotientOddAfterFirstBufferPush M S bit bits
+      (quotientStack M ⟨sQ, by decide⟩) = [] := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  unfold quotientOddAfterFirstBufferPush
+  exact (Function.update_of_ne (Ne.symm (quotientOdd_next_ne_scratch M)) _ _).trans
+    (quotientOddAfterFirstPop_scratch M S bit bits hQ)
 
 theorem quotientOddAfterFirstScratchPush_output
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -633,21 +688,20 @@ theorem quotientOddAfterFirstScratchPush_output
     quotientOddAfterFirstScratchPush M S bit bits
       (quotientStack M ⟨sOUT, by decide⟩) = bit :: bits := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterFirstScratchPush, quotientOddAfterFirstBufferPush,
-    quotientOddAfterFirstPop, quotientStack, nextInputBuffer,
-    Function.update_apply]
+  unfold quotientOddAfterFirstScratchPush
+  exact (Function.update_of_ne (quotientOdd_out_ne_scratch M) _ _).trans
+    (quotientOddAfterFirstBufferPush_output M S bit bits)
 
 theorem quotientOddAfterFirstScratchPush_buffer
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
     (bit : Bool) (bits : List Bool)
     (hNext : S (nextInputBuffer M) = []) :
     quotientOddAfterFirstScratchPush M S bit bits
-      (nextInputBuffer M) =
-        [some (M.machine.inputAlphabet.invFun true)] := by
+      (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun true)] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterFirstScratchPush, quotientOddAfterFirstBufferPush,
-    quotientOddAfterFirstPop, quotientStack, nextInputBuffer,
-    Function.update_apply, hNext]
+  unfold quotientOddAfterFirstScratchPush
+  exact (Function.update_of_ne (quotientOdd_next_ne_scratch M) _ _).trans
+    (quotientOddAfterFirstBufferPush_buffer M S bit bits hNext)
 
 theorem quotientOddAfterFirstScratchPush_scratch
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -656,9 +710,9 @@ theorem quotientOddAfterFirstScratchPush_scratch
     quotientOddAfterFirstScratchPush M S bit bits
       (quotientStack M ⟨sQ, by decide⟩) = [true] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterFirstScratchPush, quotientOddAfterFirstBufferPush,
-    quotientOddAfterFirstPop, quotientStack, nextInputBuffer,
-    Function.update_apply, hQ]
+  calc quotientOddAfterFirstScratchPush M S bit bits (quotientStack M ⟨sQ, by decide⟩)
+      = true :: quotientOddAfterFirstBufferPush M S bit bits (quotientStack M ⟨sQ, by decide⟩) := rfl
+    _ = [true] := by rw [quotientOddAfterFirstBufferPush_scratch M S bit bits hQ]
 
 theorem quotientOddAfterSecondPop_output
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -666,21 +720,18 @@ theorem quotientOddAfterSecondPop_output
     quotientOddAfterSecondPop M S bit bits
       (quotientStack M ⟨sOUT, by decide⟩) = bits := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterSecondPop, quotientOddAfterFirstScratchPush,
-    quotientOddAfterFirstBufferPush, quotientOddAfterFirstPop,
-    quotientStack, nextInputBuffer, Function.update_apply]
+  rfl
 
 theorem quotientOddAfterSecondPop_buffer
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
     (bit : Bool) (bits : List Bool)
     (hNext : S (nextInputBuffer M) = []) :
     quotientOddAfterSecondPop M S bit bits
-      (nextInputBuffer M) =
-        [some (M.machine.inputAlphabet.invFun true)] := by
+      (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun true)] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterSecondPop, quotientOddAfterFirstScratchPush,
-    quotientOddAfterFirstBufferPush, quotientOddAfterFirstPop,
-    quotientStack, nextInputBuffer, Function.update_apply, hNext]
+  unfold quotientOddAfterSecondPop
+  exact (Function.update_of_ne (Ne.symm (quotientOdd_out_ne_next M)) _ _).trans
+    (quotientOddAfterFirstScratchPush_buffer M S bit bits hNext)
 
 theorem quotientOddAfterSecondPop_scratch
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -689,23 +740,31 @@ theorem quotientOddAfterSecondPop_scratch
     quotientOddAfterSecondPop M S bit bits
       (quotientStack M ⟨sQ, by decide⟩) = [true] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterSecondPop, quotientOddAfterFirstScratchPush,
-    quotientOddAfterFirstBufferPush, quotientOddAfterFirstPop,
-    quotientStack, nextInputBuffer, Function.update_apply, hQ]
+  unfold quotientOddAfterSecondPop
+  exact (Function.update_of_ne (Ne.symm (quotientOdd_out_ne_scratch M)) _ _).trans
+    (quotientOddAfterFirstScratchPush_scratch M S bit bits hQ)
+
+theorem quotientOddAfterSecondBufferPush_output
+    (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool) :
+    quotientOddAfterSecondBufferPush M S bit bits
+      (quotientStack M ⟨sOUT, by decide⟩) = bits := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  unfold quotientOddAfterSecondBufferPush
+  exact (Function.update_of_ne (quotientOdd_out_ne_next M) _ _).trans
+    (quotientOddAfterSecondPop_output M S bit bits)
 
 theorem quotientOddAfterSecondBufferPush_buffer
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
     (bit : Bool) (bits : List Bool)
     (hNext : S (nextInputBuffer M) = []) :
     quotientOddAfterSecondBufferPush M S bit bits
-      (nextInputBuffer M) =
-        [some (M.machine.inputAlphabet.invFun bit),
+      (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun bit),
           some (M.machine.inputAlphabet.invFun true)] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterSecondBufferPush, quotientOddAfterSecondPop,
-    quotientOddAfterFirstScratchPush, quotientOddAfterFirstBufferPush,
-    quotientOddAfterFirstPop, quotientStack, nextInputBuffer,
-    Function.update_apply, hNext]
+  calc quotientOddAfterSecondBufferPush M S bit bits (nextInputBuffer M)
+      = some (M.machine.inputAlphabet.invFun bit) :: quotientOddAfterSecondPop M S bit bits (nextInputBuffer M) := rfl
+    _ = [some (M.machine.inputAlphabet.invFun bit), some (M.machine.inputAlphabet.invFun true)] := by rw [quotientOddAfterSecondPop_buffer M S bit bits hNext]
 
 theorem quotientOddAfterSecondBufferPush_scratch
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -714,10 +773,9 @@ theorem quotientOddAfterSecondBufferPush_scratch
     quotientOddAfterSecondBufferPush M S bit bits
       (quotientStack M ⟨sQ, by decide⟩) = [true] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterSecondBufferPush, quotientOddAfterSecondPop,
-    quotientOddAfterFirstScratchPush, quotientOddAfterFirstBufferPush,
-    quotientOddAfterFirstPop, quotientStack, nextInputBuffer,
-    Function.update_apply, hQ]
+  unfold quotientOddAfterSecondBufferPush
+  exact (Function.update_of_ne (Ne.symm (quotientOdd_next_ne_scratch M)) _ _).trans
+    (quotientOddAfterSecondPop_scratch M S bit bits hQ)
 
 theorem quotientOddAfterSecondScratchPush_output
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -725,10 +783,9 @@ theorem quotientOddAfterSecondScratchPush_output
     quotientOddAfterSecondScratchPush M S bit bits
       (quotientStack M ⟨sOUT, by decide⟩) = bits := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterSecondScratchPush, quotientOddAfterSecondBufferPush,
-    quotientOddAfterSecondPop, quotientOddAfterFirstScratchPush,
-    quotientOddAfterFirstBufferPush, quotientOddAfterFirstPop,
-    quotientStack, nextInputBuffer, Function.update_apply]
+  unfold quotientOddAfterSecondScratchPush
+  exact (Function.update_of_ne (quotientOdd_out_ne_scratch M) _ _).trans
+    (quotientOddAfterSecondBufferPush_output M S bit bits)
 
 theorem quotientOddAfterSecondScratchPush_scratch
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -737,24 +794,21 @@ theorem quotientOddAfterSecondScratchPush_scratch
     quotientOddAfterSecondScratchPush M S bit bits
       (quotientStack M ⟨sQ, by decide⟩) = [bit, true] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterSecondScratchPush, quotientOddAfterSecondBufferPush,
-    quotientOddAfterSecondPop, quotientOddAfterFirstScratchPush,
-    quotientOddAfterFirstBufferPush, quotientOddAfterFirstPop,
-    quotientStack, nextInputBuffer, Function.update_apply, hQ]
+  calc quotientOddAfterSecondScratchPush M S bit bits (quotientStack M ⟨sQ, by decide⟩)
+      = bit :: quotientOddAfterSecondBufferPush M S bit bits (quotientStack M ⟨sQ, by decide⟩) := rfl
+    _ = [bit, true] := by rw [quotientOddAfterSecondBufferPush_scratch M S bit bits hQ]
 
 theorem quotientOddAfterSecondScratchPush_buffer
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
     (bit : Bool) (bits : List Bool)
     (hNext : S (nextInputBuffer M) = []) :
     quotientOddAfterSecondScratchPush M S bit bits
-      (nextInputBuffer M) =
-        [some (M.machine.inputAlphabet.invFun bit),
+      (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun bit),
           some (M.machine.inputAlphabet.invFun true)] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientOddAfterSecondScratchPush, quotientOddAfterSecondBufferPush,
-    quotientOddAfterSecondPop, quotientOddAfterFirstScratchPush,
-    quotientOddAfterFirstBufferPush, quotientOddAfterFirstPop,
-    quotientStack, nextInputBuffer, Function.update_apply, hNext]
+  unfold quotientOddAfterSecondScratchPush
+  exact (Function.update_of_ne (quotientOdd_next_ne_scratch M) _ _).trans
+    (quotientOddAfterSecondBufferPush_buffer M S bit bits hNext)
 
 
 end HighBandBinaryQuotientTM2ControllerLift
