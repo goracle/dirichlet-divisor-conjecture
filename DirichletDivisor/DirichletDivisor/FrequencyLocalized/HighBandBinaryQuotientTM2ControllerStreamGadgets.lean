@@ -185,6 +185,29 @@ theorem quotientPrepareNextInputLoopStmt_present_step
   let S₂ := Function.update S₁ next
     (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)
   let S₃ := Function.update S₂ scratch (bit :: S₂ scratch)
+  have houtNext : out ≠ next :=
+    quotientStreamOut_ne_nextInput M
+  have houtScratch : out ≠ scratch :=
+    quotientStreamOut_ne_scratch M
+  have hnextScratch : next ≠ scratch :=
+    quotientStreamNext_ne_scratch M
+  have hS₁out : S₁ out = bits := by
+    dsimp [S₁]
+    rw [Function.update_self]
+  have hS₁next : S₁ next = S next := by
+    dsimp [S₁]
+    exact Function.update_of_ne (Ne.symm houtNext) bits S
+  have hS₁scratch : S₁ scratch = S scratch := by
+    dsimp [S₁]
+    exact Function.update_of_ne (Ne.symm houtScratch) bits S
+  have hS₂out : S₂ out = bits := by
+    dsimp [S₂]
+    rw [Function.update_of_ne houtNext]
+    exact hS₁out
+  have hS₂scratch : S₂ scratch = S scratch := by
+    dsimp [S₂]
+    rw [Function.update_of_ne (Ne.symm hnextScratch)]
+    exact hS₁scratch
   have hhead : (S out).head? = some bit := by
     rw [hOut]
     rfl
@@ -203,8 +226,9 @@ theorem quotientPrepareNextInputLoopStmt_present_step
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
     hhead, htail]
   simp only [Turing.TM2.stepAux]
-  simp [next, scratch, quotientEmbedState, S₁, S₂, S₃,
-    Function.update_apply]
+  simp [out, next, scratch, quotientEmbedState, S₁, S₂, S₃,
+    hS₁out, hS₁next, hS₁scratch, hS₂out, hS₂scratch,
+    houtNext, houtScratch, hnextScratch, Function.update_apply]
 
 /-- An exhausted output stack exits the streaming loop and starts cofactor
 reconstruction. The pop of an empty stack is the identity update at sOUT. -/
@@ -235,7 +259,7 @@ theorem quotientPrepareNextInputLoopStmt_empty_step
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
     hhead, htail]
   simp only [Turing.TM2.stepAux]
-  simp [quotientEmbedState, Function.update_apply]
+  rfl
 
 end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
