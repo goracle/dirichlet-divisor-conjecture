@@ -30,7 +30,8 @@ structure KernelApprox where
   Kt : ℝ → ℝ → ℂ
   eps : ℝ
   eps_nonneg : 0 ≤ eps
-  acc : ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 4 → ∀ u : ℝ, ‖Kt τ u - mordellK τ u‖ ≤ eps
+  acc : ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 4 → ∀ u : ℝ, -1 / 2 ≤ u → u ≤ 2 →
+    ‖Kt τ u - mordellK τ u‖ ≤ eps
 
 /-- Conjugate when the flag is set. -/
 def thetaConjIf (b : Bool) (w : ℂ) : ℂ := if b then (starRingEnd ℂ) w else w
@@ -75,17 +76,17 @@ theorem thetaEvalAux_succ (E : KernelApprox) (f n : ℕ) (z τ : ℝ) (hn : n �
   rw [thetaEvalAux, if_neg hn, if_neg (not_le.2 hτ)]
 
 theorem thetaEvalAux_error (E : KernelApprox) :
-    ∀ (f n : ℕ) (z τ : ℝ), n < 2 ^ f → 0 ≤ τ → τ ≤ 1 / 4 →
+    ∀ (f n : ℕ) (z τ : ℝ), n < 2 ^ f → 0 ≤ τ → τ ≤ 1 / 4 → |z| ≤ 1 / 2 →
       ‖thetaEvalAux E f n z τ - thetaSum n z τ‖ ≤ E.eps * (f : ℝ) * Real.sqrt (n : ℝ) := by
   intro f
   induction f with
   | zero =>
-    intro n z τ hn _ _
+    intro n z τ hn _ _ _
     have h0 : n = 0 := by simpa using hn
     subst h0
     simp [thetaEvalAux, thetaSum_zero]
   | succ f ih =>
-    intro n z τ hn hτ0 hτ1
+    intro n z τ hn hτ0 hτ1 hz
     by_cases hn0 : n = 0
     · subst hn0
       simp [thetaEvalAux, thetaSum_zero]
@@ -109,7 +110,7 @@ theorem thetaEvalAux_error (E : KernelApprox) :
       rw [← hP] at h2 ⊢
       omega
     obtain ⟨hb1, hb2, hb3⟩ := thetaNormalize_bounds (z / (2 * τ)) (-1 / (4 * τ))
-    have hIH := ih (thetaDualLen n τ) (thetaNZ z τ).1 (thetaNZ z τ).2.1 hmlt hb2 hb3
+    have hIH := ih (thetaDualLen n τ) (thetaNZ z τ).1 (thetaNZ z τ).2.1 hmlt hb2 hb3 hb1
     have hS : ‖thetaConjIf (thetaNZ z τ).2.2
           (thetaEvalAux E f (thetaDualLen n τ) (thetaNZ z τ).1 (thetaNZ z τ).2.1) -
         thetaSum (thetaDualLen n τ) (z / (2 * τ)) (-1 / (4 * τ))‖ ≤
@@ -119,7 +120,8 @@ theorem thetaEvalAux_error (E : KernelApprox) :
       exact hIH
     have hstep := thetaSum_approx_step (mordellK τ) (E.Kt τ) τ hτpos
       (mordellK_diff1 τ hτpos) (mordellK_diff2_of_pos τ hτpos) E.eps
-      (fun u => E.acc τ hτpos hτ1 u) z (thetaDualLen n τ) n _ _ hS
+      (fun u h1 h2 => E.acc τ hτpos hτ1 u h1 h2) z hz hτ1 (thetaDualLen n τ) n hmle
+      (by have := Nat.lt_floor_add_one (2 * (n : ℝ) * τ); exact this) _ _ hS
     refine hstep.trans ?_
     have hsq : Real.sqrt ((thetaDualLen n τ : ℕ) : ℝ) ≤
         Real.sqrt (n : ℝ) * Real.sqrt (2 * τ) := by
@@ -151,7 +153,7 @@ theorem thetaEval_error (E : KernelApprox) (n : ℕ) (z τ : ℝ) :
       E.eps * ((Nat.log 2 n : ℝ) + 1) * Real.sqrt (n : ℝ) := by
   obtain ⟨hb1, hb2, hb3⟩ := thetaNormalize_bounds z τ
   have h := thetaEvalAux_error E (Nat.log 2 n + 1) n (thetaNormalize z τ).1
-    (thetaNormalize z τ).2.1 (Nat.lt_pow_succ_log_self (by norm_num) n) hb2 hb3
+    (thetaNormalize z τ).2.1 (Nat.lt_pow_succ_log_self (by norm_num) n) hb2 hb3 hb1
   unfold thetaEval
   rw [thetaSum_normalize' n z τ, norm_thetaConjIf_sub]
   push_cast at h

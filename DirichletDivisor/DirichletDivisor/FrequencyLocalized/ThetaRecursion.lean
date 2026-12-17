@@ -23,13 +23,16 @@ Iterating, the errors telescope (`telescope_error`): if each level satisfies
 namespace DirichletDivisor
 namespace ThreeTen
 
-theorem thetaBoundary_sub_le (K K' : ℝ → ℂ) (ε : ℝ) (hε : ∀ u, ‖K' u - K u‖ ≤ ε)
-    (z τ : ℝ) (m n : ℕ) :
+theorem thetaBoundary_sub_le (K K' : ℝ → ℂ) (ε : ℝ)
+    (hε : ∀ u, -1 / 2 ≤ u → u ≤ 2 → ‖K' u - K u‖ ≤ ε)
+    (z τ : ℝ) (m n : ℕ)
+    (hl : -1 / 2 ≤ z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2)
+    (hu : z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2 ≤ 2) :
     ‖thetaBoundary K' z τ m n - thetaBoundary K z τ m n‖ ≤ ε / 2 := by
   unfold thetaBoundary thetaBoundaryR
   have hI : ‖(Complex.I / 2 : ℂ)‖ = 1 / 2 := by simp
   rw [← mul_sub, norm_mul, norm_mul, unitPhase_norm, hI]
-  have := hε (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2)
+  have := hε (z + (2 * (n : ℝ) - 1) * τ - (m : ℝ) + 1 / 2) hl hu
   linarith
 
 theorem thetaPrefactor_norm (z τ : ℝ) :
@@ -40,14 +43,18 @@ theorem thetaPrefactor_norm (z τ : ℝ) :
 /-- One approximate shortening step. -/
 theorem thetaSum_approx_step (K K' : ℝ → ℂ) (τ : ℝ) (hτ : 0 < τ)
     (hD1 : MordellDiff1 K τ) (hD2 : MordellDiff2 K τ) (ε : ℝ)
-    (hε : ∀ u, ‖K' u - K u‖ ≤ ε) (z : ℝ) (m n : ℕ) (S' : ℂ) (δ : ℝ)
+    (hε : ∀ u, -1 / 2 ≤ u → u ≤ 2 → ‖K' u - K u‖ ≤ ε) (z : ℝ) (hz : |z| ≤ 1 / 2)
+    (hτ1 : τ ≤ 1 / 4) (m n : ℕ) (hm1 : (m : ℝ) ≤ 2 * (n : ℝ) * τ)
+    (hm2 : 2 * (n : ℝ) * τ < (m : ℝ) + 1) (S' : ℂ) (δ : ℝ)
     (hS : ‖S' - thetaSum m (z / (2 * τ)) (-1 / (4 * τ))‖ ≤ δ) :
     ‖(thetaPrefactor z τ * S' +
         (thetaBoundary K' z τ m n - thetaBoundary K' z τ 0 0)) - thetaSum n z τ‖ ≤
       δ / Real.sqrt (2 * τ) + ε := by
   have hred := thetaSum_reduction K τ hτ hD1 hD2 z m n
-  have h1 := thetaBoundary_sub_le K K' ε hε z τ m n
+  have hz' := abs_le.1 hz
+  have h1 := thetaBoundary_sub_le K K' ε hε z τ m n (by nlinarith) (by nlinarith)
   have h2 := thetaBoundary_sub_le K K' ε hε z τ 0 0
+    (by simp only [Nat.cast_zero]; nlinarith) (by simp only [Nat.cast_zero]; nlinarith)
   have key : ∀ (P S S' a b c d : ℂ),
       (P * S' + (a - b)) - (P * S + (c - d)) = P * (S' - S) + ((a - c) - (b - d)) := by
     intros
