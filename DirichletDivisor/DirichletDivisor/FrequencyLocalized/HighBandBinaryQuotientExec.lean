@@ -18,6 +18,7 @@ namespace ThreeTen
 namespace HighBandBinaryQuotientExec
 
 open HighBandBinaryQuotientProgram
+open HighBandBinaryQuotientProgram.Prog
 
 /-- The canonical one-bit borrow stack: true is [true], false is empty. -/
 def highBandBinaryFlagStack (b : Bool) : List Bool :=
@@ -869,7 +870,8 @@ theorem highBandBinaryQuotient_exec_preserves_of_uses_false :
         subst k
         simp at hparts
       have hf :
-          ∀ b S', (if b then Prog.exec pt else Prog.exec pf) S' j = S' j := by
+          ∀ (b : Bool) (S' : Stacks),
+            (if b then Prog.exec pt else Prog.exec pf) S' j = S' j := by
         intro b S'
         cases b with
         | false => exact ihpf S' j hparts.2.2
@@ -880,6 +882,14 @@ theorem highBandBinaryQuotient_exec_preserves_of_uses_false :
           (S k) S j = S j
       exact highBandBinaryQuotient_loopExec_preserves
         k j _ hkj hf (S k) S
+
+theorem highBandBinaryQuotient_divstep_uses_sNR (b : Bool) :
+    (divstepWithQuotient b).uses sNR = false := by
+  cases b <;> decide
+
+theorem highBandBinaryQuotient_divstep_uses_sNT (b : Bool) :
+    (divstepWithQuotient b).uses sNT = false := by
+  cases b <;> decide
 
 /-- The source loop realizes the complete restoring-division stream.
 The incoming word is MSB-first; the quotient bits are accumulated on
@@ -930,8 +940,8 @@ theorem highBandBinaryQuotient_exec_streamLoop
           ∧ S sDT = []
           ∧ S sS = []
           ∧ S sX = []
-      simp only [List.reverse_nil, List.nil_append]
-      exact ⟨hNR, hR, hD, hQ, rfl, hPREV, hBOR, hDT, hS, hX⟩
+      exact ⟨hNR, hR, hD, by simpa using hQ, by simp,
+        hPREV, hBOR, hDT, hS, hX⟩
   | cons b bits ih =>
       intro r S q hr hNR hR hD hPREV hBOR hDT hS hX hQ
       let S₀ : Stacks := Function.update S sNR bits
@@ -940,27 +950,21 @@ theorem highBandBinaryQuotient_exec_streamLoop
       let r' : ℕ := (2 * r + b.toNat) % d
       let qb : Bool := decide (d ≤ 2 * r + b.toNat)
       have hR₁ : S₁ sR = highBandBinaryBitsW w r := by
-        simp [S₁, Prog.exec, S₀, Function.update_apply, sNR, sNT, sR, hR]
+        simp +decide [S₁, Prog.exec, S₀, Function.update_apply, hR]
       have hD₁ : S₁ sD = highBandBinaryBitsW w d := by
-        simp [S₁, Prog.exec, S₀, Function.update_apply, sNR, sNT, sD, hD]
+        simp +decide [S₁, Prog.exec, S₀, Function.update_apply, hD]
       have hPREV₁ : S₁ sPREV = [] := by
-        simp [S₁, Prog.exec, S₀, Function.update_apply,
-          sNR, sNT, sPREV, hPREV]
+        simp +decide [S₁, Prog.exec, S₀, Function.update_apply, hPREV]
       have hBOR₁ : S₁ sBOR = [] := by
-        simp [S₁, Prog.exec, S₀, Function.update_apply,
-          sNR, sNT, sBOR, hBOR]
+        simp +decide [S₁, Prog.exec, S₀, Function.update_apply, hBOR]
       have hDT₁ : S₁ sDT = [] := by
-        simp [S₁, Prog.exec, S₀, Function.update_apply,
-          sNR, sNT, sDT, hDT]
+        simp +decide [S₁, Prog.exec, S₀, Function.update_apply, hDT]
       have hS₁ : S₁ sS = [] := by
-        simp [S₁, Prog.exec, S₀, Function.update_apply,
-          sNR, sNT, sS, hS]
+        simp +decide [S₁, Prog.exec, S₀, Function.update_apply, hS]
       have hX₁ : S₁ sX = [] := by
-        simp [S₁, Prog.exec, S₀, Function.update_apply,
-          sNR, sNT, sX, hX]
+        simp +decide [S₁, Prog.exec, S₀, Function.update_apply, hX]
       have hQ₁ : S₁ sQ = q := by
-        simp [S₁, Prog.exec, S₀, Function.update_apply,
-          sNR, sNT, sQ, hQ]
+        simp +decide [S₁, Prog.exec, S₀, Function.update_apply, hQ]
       have hNR₁ : S₁ sNR = bits := by
         simp [S₁, Prog.exec, S₀, Function.update_apply, sNR, sNT]
       have hNT₁ : S₁ sNT = b :: S sNT := by
@@ -969,13 +973,15 @@ theorem highBandBinaryQuotient_exec_streamLoop
         calc
           S₂ sNR = S₁ sNR :=
             highBandBinaryQuotient_exec_preserves_of_uses_false
-              (divstepWithQuotient b) S₁ sNR (by decide)
+              (divstepWithQuotient b) S₁ sNR
+              (highBandBinaryQuotient_divstep_uses_sNR b)
           _ = bits := hNR₁
       have hNT₂ : S₂ sNT = b :: S sNT := by
         calc
           S₂ sNT = S₁ sNT :=
             highBandBinaryQuotient_exec_preserves_of_uses_false
-              (divstepWithQuotient b) S₁ sNT (by decide)
+              (divstepWithQuotient b) S₁ sNT
+              (highBandBinaryQuotient_divstep_uses_sNT b)
           _ = b :: S sNT := hNT₁
       have hstep :=
         highBandBinaryQuotient_divstep_exec_of_bounds
