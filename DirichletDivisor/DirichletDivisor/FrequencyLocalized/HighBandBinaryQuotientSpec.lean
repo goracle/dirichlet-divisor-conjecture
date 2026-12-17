@@ -66,7 +66,8 @@ theorem highBand_encodeNat_two_mul_add (b : Bool) (n : ℕ) :
 
 /-- The canonical natural-number encoding of one is the singleton true bit. -/
 theorem highBand_encodeNat_one : encodeNat 1 = [true] := by
-  simpa using (highBand_encodeNat_two_mul_add true 0)
+  simpa [Computability.encodeNat, Computability.encodeNum] using
+    (highBand_encodeNat_two_mul_add true 0)
 
 /-- The singleton word [true] is exactly the canonical encoding of one. This
 is the arithmetic specification for the quotient controller's terminal test. -/
