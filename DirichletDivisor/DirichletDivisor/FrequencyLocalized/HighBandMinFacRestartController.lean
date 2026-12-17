@@ -69,7 +69,7 @@ def highBandMinFacRestartControllerWrapper (M : HighBandMinFacMachine) :
             (Turing.TM2.Stmt.goto (fun _ => Sum.inr false)))
           (Turing.TM2.Stmt.push (Sum.inr true)
             (fun _ => none)
-            (Turing.TM2.Stmt.goto (fun _ => Sum.inr true)))
+            (Turing.TM2.Stmt.goto (fun _ => Sum.inr true))))
   | true =>
       Turing.TM2.Stmt.pop (Sum.inr false)
         (fun _ head => Sum.inr (Sum.inr head))
@@ -150,6 +150,8 @@ theorem highBandMinFacRestartController_finiteAlphabets
       Finite ((highBandMinFacRestartControllerFinTM2 M).Γ k) := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   letI : Fintype M.machine.tm.K := M.machine.tm.kFin
+  letI : Fintype (M.machine.tm.Γ M.machine.tm.k₀) :=
+    M.machine.tm.Γk₀Fin
   exact highBandLift_finiteAlphabets M Bool
     (HighBandMinFacRestartAuxAlphabet M) (by
       intro b
@@ -166,7 +168,7 @@ lifted control label, local state, and stack family. -/
 def highBandMinFacRestartControllerCfg (M : HighBandMinFacMachine)
     (label : HighBandLiftLabel M Bool)
     (state : HighBandLiftState M (HighBandMinFacRestartLocalState M))
-    (stacks :
+    (stackData :
       ∀ k : HighBandLiftStackIndex M Bool,
         List (highBandLiftAlphabet M Bool
           (HighBandMinFacRestartAuxAlphabet M) k)) :
@@ -176,7 +178,7 @@ def highBandMinFacRestartControllerCfg (M : HighBandMinFacMachine)
       (HighBandLiftState M (HighBandMinFacRestartLocalState M)) where
   l := some label
   var := state
-  stk := stacks
+  stk := stackData
 
 /-- One controller transition saves the next output symbol on the factor
 accumulator and loops until the minFac output stack is empty. -/
