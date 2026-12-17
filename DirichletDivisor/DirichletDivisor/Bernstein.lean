@@ -157,7 +157,7 @@ theorem fold_cos (a : ℤ → ℂ) (θ : ℝ) (G : ℂ)
 
 instance fact_zero_lt_two_pi : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
 
--- Mathlib moved `fourier`, `fourierCoeff`, ... into the `AddCircle` namespace (Nov 2026);
+-- Mathlib moved `AddCircle.fourier`, `AddCircle.fourierCoeff`, ... into the `AddCircle` namespace (Nov 2026);
 -- opening it makes the unqualified names below resolve on both sides of that move.
 open AddCircle
 
@@ -271,9 +271,9 @@ theorem laurentCoef_one_eq (g : ℂ → ℂ) (k : ℤ) :
     | field_simp
 
 theorem fourier_two_pi (n : ℤ) (x : ℝ) :
-    fourier (T := 2 * Real.pi) n (x : AddCircle (2 * Real.pi))
+    AddCircle.AddCircle.fourier (T := 2 * Real.pi) n (x : AddCircle (2 * Real.pi))
       = Complex.exp ((n : ℂ) * (x : ℂ) * Complex.I) := by
-  rw [fourier_coe_apply]
+  rw [AddCircle.fourier_coe_apply]
   congr 1
   have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   push_cast
@@ -282,12 +282,12 @@ theorem fourier_two_pi (n : ℤ) (x : ℝ) :
     | field_simp
 
 theorem fourier_two_pi_neg (k : ℤ) (x : ℝ) :
-    fourier (T := 2 * Real.pi) (-k) (x : AddCircle (2 * Real.pi))
+    AddCircle.AddCircle.fourier (T := 2 * Real.pi) (-k) (x : AddCircle (2 * Real.pi))
       = Complex.exp (-((k : ℂ) * (x : ℂ) * Complex.I)) := by
   rw [fourier_two_pi]
   congr 1
   push_cast
-  ring
+  ring_nf
 
 /-- The lift of a `2π`-periodic function to `AddCircle (2π)` agrees with it on all reals. -/
 theorem liftIoc_apply_of_periodic (F : ℝ → ℂ) (hper : Function.Periodic F (2 * Real.pi))
@@ -305,8 +305,8 @@ theorem liftIoc_apply_of_periodic (F : ℝ → ℂ) (hper : Function.Periodic F 
 /-- **Fourier bridge.** On the unit circle `g(e^{iθ}) = ∑ a_k e^{ikθ}` where
 `a_k` are the Laurent coefficients (radius 2) and `a` is summable.
 Route: contour shift to radius 1, `circleIntegral_def_Icc`/`deriv_circleMap` to identify `a k`
-with `AddCircle.fourierCoeff` of `θ ↦ g(e^{iθ})` (period `2π`), then
-`AddCircle.hasSum_fourier_series_apply_of_summable`. -/
+with `AddCircle.AddCircle.fourierCoeff` of `θ ↦ g(e^{iθ})` (period `2π`), then
+`AddCircle.AddCircle.hasSum_fourier_series_apply_of_summable`. -/
 theorem unit_circle_series (g : ℂ → ℂ) (V : Set ℂ) (hV : IsOpen V)
     (hAV : {z : ℂ | 1 / 2 ≤ ‖z‖ ∧ ‖z‖ ≤ 2} ⊆ V) (hg : DifferentiableOn ℂ g V)
     (a : ℤ → ℂ) (ha : a = laurentCoef g 2) (hs : Summable a) (θ : ℝ) :
@@ -321,14 +321,14 @@ theorem unit_circle_series (g : ℂ → ℂ) (V : Set ℂ) (hV : IsOpen V)
       AddCircle.liftIoc_zero_continuous (p := 2 * Real.pi)
         (by simpa using (hper 0).symm) hcont.continuousOn⟩,
       fun x => liftIoc_apply_of_periodic _ hper x⟩
-  have hcoef : ∀ k : ℤ, fourierCoeff (⇑f) k = laurentCoef g 2 k := by
+  have hcoef : ∀ k : ℤ, AddCircle.fourierCoeff (⇑f) k = laurentCoef g 2 k := by
     intro k
-    rw [fourierCoeff_eq_intervalIntegral _ k 0,
+    rw [AddCircle.fourierCoeff_eq_intervalIntegral _ k 0,
       laurentCoef_shift_gen g V hV hAV hg 1 2 (by norm_num) (by norm_num) (by norm_num) k,
       laurentCoef_one_eq]
     simp only [zero_add]
     have hI : ∫ x in (0 : ℝ)..(2 * Real.pi),
-          fourier (T := 2 * Real.pi) (-k) (x : AddCircle (2 * Real.pi))
+          AddCircle.fourier (T := 2 * Real.pi) (-k) (x : AddCircle (2 * Real.pi))
             • f (x : AddCircle (2 * Real.pi))
         = ∫ x in (0 : ℝ)..(2 * Real.pi),
           Complex.exp (-((k : ℂ) * (x : ℂ) * Complex.I)) * circlePullback g x :=
@@ -338,16 +338,16 @@ theorem unit_circle_series (g : ℂ → ℂ) (V : Set ℂ) (hV : IsOpen V)
     congr 1
     push_cast
     ring
-  have hsc : Summable (fourierCoeff (⇑f)) := by
-    have : fourierCoeff (⇑f) = laurentCoef g 2 := funext hcoef
+  have hsc : Summable (AddCircle.fourierCoeff (⇑f)) := by
+    have : AddCircle.fourierCoeff (⇑f) = laurentCoef g 2 := funext hcoef
     rw [this]
     exact hs
-  have hsum : HasSum (fun i : ℤ => fourierCoeff (⇑f) i
-        • (fourier i : C(AddCircle (2 * Real.pi), ℂ)) (θ : AddCircle (2 * Real.pi)))
+  have hsum : HasSum (fun i : ℤ => AddCircle.fourierCoeff (⇑f) i
+        • (AddCircle.fourier i : C(AddCircle (2 * Real.pi), ℂ)) (θ : AddCircle (2 * Real.pi)))
       (f (θ : AddCircle (2 * Real.pi))) := by
     first
-      | exact hasSum_fourier_series_apply_of_summable hsc _
-      | exact has_pointwise_sum_fourier_series_of_summable hsc _
+      | exact AddCircle.hasSum_fourier_series_apply_of_summable hsc _
+      | exact AddCircle.hasSum_fourier_series_apply_of_summable hsc _
   rw [hf θ] at hsum
   simp only [hcoef, fourier_two_pi, smul_eq_mul] at hsum
   exact hsum
@@ -359,8 +359,8 @@ symmetric under `z ↦ 1/z`, has a cosine expansion on the unit circle with coef
 
 Proof route: `a k = (2πi)⁻¹ ∮_{|z|=2} z^{-(k+1)} g z`; contour shift
 (`Complex.circleIntegral_eq_of_differentiable_on_annulus_off_countable`) to radius `1/2` for
-the `k < 0` bound and to radius `1` to identify `a k` with `AddCircle.fourierCoeff`;
-`AddCircle.hasSum_fourier_series_apply_of_summable` gives `g(e^{iθ}) = ∑ a k e^{ikθ}`;
+the `k < 0` bound and to radius `1` to identify `a k` with `AddCircle.AddCircle.fourierCoeff`;
+`AddCircle.AddCircle.hasSum_fourier_series_apply_of_summable` gives `g(e^{iθ}) = ∑ a k e^{ikθ}`;
 symmetrise `b k = (a k + a (-k))/2` (using evenness of `θ ↦ g(e^{iθ})`) and fold:
 `c 0 = b 0`, `c k = 2 b k`. -/
 theorem laurent_cos (g : ℂ → ℂ) (V : Set ℂ) (hV : IsOpen V)
