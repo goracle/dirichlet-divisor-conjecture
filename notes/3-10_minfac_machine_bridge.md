@@ -662,3 +662,26 @@ The external single-call minFac theorem remains a conditional input. The
 external repository's complete repeated-factorization wrapper is still not
 formalized there; this repository's combined table is the intended local
 composition, but its correctness/time theorem is still open.
+
+
+## Quotient-one dispatch proof in progress (2026-12-17; awaits local build)
+
+Two declarations now make the terminal controller test precise:
+
+- `highBand_encodeNat_one` proves `encodeNat 1 = [true]`.
+- `highBand_encodeNat_eq_true_singleton_iff` proves the converse using
+  injectivity of Mathlib's bundled binary natural encoding.
+
+In `HighBandBinaryQuotientTM2ControllerLift.lean`,
+`quotientPrepareNextInputStmt_one_step` states the exact `TM2.stepAux`
+transition when `sOUT=[true]), with the next-input and `sQ) buffers
+initially empty. It shows the dispatcher consumes the singleton output,
+writes the temporary bit copies, observes the second pop as empty, and
+jumps to `quotientTerminalClearDividendLabel`. The theorem is source-added
+but has not yet been validated by the user's local `lake build).
+
+This is the first configuration-level semantic lemma for the custom wrapper
+rather than another table-construction declaration. Next prove the even
+(low-bit false) and odd nonterminal (low bit true, at least one further bit)
+dispatch transitions, then the per-stack cleanup and cofactor restoration
+loops. A complete round trace and global invariant remain separate tasks.
