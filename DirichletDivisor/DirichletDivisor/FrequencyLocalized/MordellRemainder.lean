@@ -196,8 +196,6 @@ theorem mordellRem_taylor (σ : ℝ) (hσ : 0 ≤ σ) (v : ℝ) (hv : 0 < v) (J 
           mul_le_mul_of_nonneg_right h hpos.le
       _ = remD σ J * 8 ^ J * (y ^ J * Real.exp (-(r.re * y))) := by rw [mul_pow]; ring
   · rw [integral_const_mul, integral_real_pow_mul_exp_neg r.re hβ J]
-    apply le_of_eq
-    ring
 
 end ThreeTen
 end DirichletDivisor
