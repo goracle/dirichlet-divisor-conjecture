@@ -171,8 +171,10 @@ theorem quotientStack_ne_persistentCopyScratch
 theorem quotientStack_injective (M : HighBandMinFacMachine) :
     Function.Injective (quotientStack M) := by
   intro i j h
-  have h' : Sum.inr (Sum.inr i) = Sum.inr (Sum.inr j) := h
-  exact congrArg (fun x => x) (by cases h'; rfl)
+  change Sum.inr (Sum.inr i) = Sum.inr (Sum.inr j) at h
+  injection h with h
+  injection h with h
+  exact h
 
 /-- The complete quotient source program fits inside the reserved Fin 16
 stack range. -/
