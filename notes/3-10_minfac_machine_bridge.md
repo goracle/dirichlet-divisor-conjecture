@@ -4,26 +4,26 @@
 
 This status supersedes the earlier table-only description below. The
 user has confirmed a green build through
-`HighBandBinaryQuotientTM2ControllerTerminalBranch`. In addition to the
+`HighBandBinaryQuotientTM2ControllerOddStep`. In addition to the
 finite table and quotient statement simulation, the green configuration-level
 results include arbitrary Boolean quotient-stack clearing, dependent
-next-input-buffer draining, the six-phase terminal cleanup chain, and the
-singleton `[true]) dispatch-to-halt branch. The terminal path preserves the
-designated factor accumulator and unrelated persistent stacks.
+next-input-buffer draining, the six-phase terminal cleanup chain, the
+singleton `[true]` dispatch-to-halt branch, arbitrary-length quotient-output
+streaming, scratch-to-persistent-cofactor restoration, and the five-stack
+nonterminal cleanup into the input-loader label. The terminal path preserves
+the designated factor accumulator; the normal cleanup preserves both
+persistent buffers.
 
-Two new modules are now source-added and registered, but await the next local
-build:
-`HighBandBinaryQuotientTM2ControllerRestartRun` iterates the arbitrary-length
-quotient output-streaming loop and the scratch-to-persistent-cofactor
-restoration loop;
-`HighBandBinaryQuotientTM2ControllerRestartCleanup` composes the ordinary
-five-stack cleanup into the persistent controller's input-loader label and
-proves that the next-input buffer and restored cofactor survive those clears.
+The new module
+`HighBandBinaryQuotientTM2ControllerNonterminalBranch` is now source-added
+and registered, but awaits the next local build. It composes both initial
+nonterminal dispatcher cases (even low bit and odd multi-bit output) with
+streaming, cofactor restoration, and five-stack cleanup. It also proves the
+stack-order invariant: after streaming a suffix `bits`, the scratch word is
+`bits.reverse ++ seedBits`, and restoration pushes its reversal onto the
+persistent cofactor.
 
-After these validate, the remaining controller sequence is to prove the
-initial nonterminal dispatcher cases (even low bit and odd multi-bit output)
-feed the loop snapshots, then compose dispatcher, stream, restoration, and
-cleanup into one nonterminal restart theorem. Next prove one full
+After this composition validates, prove one full
 factor-extraction/division/restart round; establish
 `original = accumulated-factor-product * current-cofactor`; then prove the
 single combined-run output encoding and `TM2OutputsInTime` bound, including
