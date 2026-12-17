@@ -82,6 +82,14 @@ theorem sinh_le_norm_cosh_side {x s T : ℝ} (hc : mordellC < T) (hx : |x| = T)
   rw [abs_mul, abs_of_pos hpc]
   exact mul_le_mul_of_nonneg_left hxs hpc.le
 
+theorem mordellY0_re : mordellY0.re = mordellC / 2 := by
+  unfold mordellY0
+  simp [mordellTheta_re]
+
+theorem mordellY0_im : mordellY0.im = mordellC / 2 := by
+  unfold mordellY0
+  simp [mordellTheta_im]
+
 theorem norm_mordellHt_le (σ u : ℝ) (hσ : 0 ≤ σ) {x s T : ℝ} (hc : mordellC < T)
     (hx : |x| = T) (hs0 : 0 ≤ s) (hs1 : s ≤ mordellC) :
     ‖mordellHt σ u ((x : ℂ) + (s : ℂ) * Complex.I)‖ ≤ mordellVB σ u T := by
@@ -159,14 +167,6 @@ theorem norm_vertical_le (σ u : ℝ) (hσ : 0 ≤ σ) {x T : ℝ} (hT : mordell
   linarith
 
 /-! ### Splitting off the pole, integrability -/
-
-theorem mordellY0_re : mordellY0.re = mordellC / 2 := by
-  unfold mordellY0
-  simp [mordellTheta_re]
-
-theorem mordellY0_im : mordellY0.im = mordellC / 2 := by
-  unfold mordellY0
-  simp [mordellTheta_im]
 
 theorem ofReal_ne_mordellY0 (x : ℝ) : (x : ℂ) ≠ mordellY0 := by
   intro h
