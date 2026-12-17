@@ -1208,7 +1208,8 @@ theorem highBandBinaryQuotient_copyLoop_exec
                 src (bit :: S src))
               dst (bit :: S dst) := by
         simp [Prog.exec, Function.update_apply,
-          hsrcScratch', hdstScratch', hsrcDst']
+          hsrcScratch', hdstScratch', hsrcDst',
+          hsrcScratch, hdstScratch, hsrcDst]
       have htail : (Function.update S scratch bits) scratch = bits := by
         simp [Function.update_apply]
       have htailAfterBody :
@@ -1413,9 +1414,15 @@ theorem highBandBinaryQuotient_stripLoop_exec :
       let seen' : Bool := seen || b
       let acc' : List Bool := highBandStripAux seen [b] acc
       have hSeen₀ : S₀ sSEEN = highBandBinaryFlagStack seen := by
-        simp [S₀, Function.update_apply, sQMSB, sSEEN, hSeen]
+        calc
+          S₀ sSEEN = S sSEEN := by
+            simp [S₀, Function.update_apply, sQMSB, sSEEN]
+          _ = highBandBinaryFlagStack seen := hSeen
       have hOut₀ : S₀ sOUT = acc := by
-        simp [S₀, Function.update_apply, sQMSB, sOUT, hOut]
+        calc
+          S₀ sOUT = S sOUT := by
+            simp [S₀, Function.update_apply, sQMSB, sOUT]
+          _ = acc := hOut
       have hQMSB₁ : S₁ sQMSB = bits := by
         calc
           S₁ sQMSB = S₀ sQMSB :=
@@ -1507,18 +1514,26 @@ theorem highBandBinaryQuotient_strip_exec
       S₁ = Function.update (Function.update S sQ [])
         sQMSB ((S sQ).reverse ++ S sQMSB) := by
     simpa [S₁] using hmove
+  have hQ' : S 12 = q := by
+    simpa [sQ] using hQ
+  have hQMSB' : S 13 = [] := by
+    simpa [sQMSB] using hQMSB
+  have hSeen' : S 15 = [] := by
+    simpa [sSEEN] using hSeen
+  have hOut' : S 14 = [] := by
+    simpa [sOUT] using hOut
   have hS₁Q : S₁ sQ = [] := by
     rw [hS₁eq]
     simp [Function.update_apply, sQ, sQMSB]
   have hS₁QMSB : S₁ sQMSB = q.reverse := by
     rw [hS₁eq]
-    simp [Function.update_apply, hQ, hQMSB, sQ, sQMSB]
+    simp [Function.update_apply, hQ', hQMSB', sQ, sQMSB]
   have hS₁Seen : S₁ sSEEN = [] := by
     rw [hS₁eq]
-    simp [Function.update_apply, sQ, sQMSB, hSeen]
+    simp [Function.update_apply, sQ, sQMSB, sSEEN, hSeen']
   have hS₁Out : S₁ sOUT = [] := by
     rw [hS₁eq]
-    simp [Function.update_apply, sQ, sQMSB, hOut]
+    simp [Function.update_apply, sQ, sQMSB, sOUT, hOut']
   have hloop :=
     highBandBinaryQuotient_exec_stripLoop
       q.reverse false [] S₁ hS₁QMSB (by simpa [highBandBinaryFlagStack])
