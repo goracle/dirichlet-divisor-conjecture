@@ -1,5 +1,6 @@
 module
 
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerLift
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerTerminalCleanupGadgets
 
 @[expose] public section
