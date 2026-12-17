@@ -196,8 +196,13 @@ theorem finishDiv_exec
     (finishDiv.exec S) sPREV = xs ∧
     (finishDiv.exec S) sBOR =
       if bbit x false c then [true] else [] := by
-  cases c <;>
-    simp [finishDiv, readBit, Prog.exec, hPREV, hBOR, sPREV, sBOR]
+  have hPREV' : S 6 = x :: xs := by
+    simpa [sPREV] using hPREV
+  have hBOR' : S 7 = (if c then [true] else []) := by
+    simpa [sBOR] using hBOR
+  cases c <;> cases x <;>
+    simp [finishDiv, readBit, Prog.exec, hPREV', hBOR',
+      sPREV, sBOR, bbit]
 
 /-- One restoring-division digit, now retaining the final borrow decision
 as the quotient bit. The valid borrow stack is either `[true]` or empty:
