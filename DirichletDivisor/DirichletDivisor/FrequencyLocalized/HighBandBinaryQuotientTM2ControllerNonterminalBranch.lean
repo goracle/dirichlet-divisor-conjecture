@@ -90,6 +90,61 @@ theorem quotientPrepareNextInputLoopRunStacks_nextInput
       simpa [List.reverse_cons, List.map_append, List.append_assoc] using
         (ih (quotientPrepareNextInputLoopPushStacks M S bit bits))
 
+private theorem quotientNonterminal_restoreScratch_ne_next
+    (M : HighBandMinFacMachine) :
+    nextInputBuffer M ≠ quotientRestoreScratchStack M := by
+  simpa [quotientRestoreScratchStack, quotientStreamScratchStack,
+    quotientStreamScratchIndex] using
+    (Ne.symm (quotientStack_ne_nextInput M quotientStreamScratchIndex))
+
+private theorem quotientNonterminal_next_ne_cofactor
+    (M : HighBandMinFacMachine) :
+    nextInputBuffer M ≠ quotientRestoreCofactorStack M := by
+  simp [quotientRestoreCofactorStack, nextInputBuffer, persistentCofactor]
+
+/-- One restoration iteration leaves the next-input buffer unchanged. -/
+theorem quotientRestoreCofactorPushStacks_nextInput
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M)
+    (bit : Bool) (bits : List Bool) :
+    quotientRestoreCofactorPushStacks M S bit bits
+      (nextInputBuffer M) = S (nextInputBuffer M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  change
+    Function.update
+      (Function.update S (quotientRestoreScratchStack M) bits)
+      (quotientRestoreCofactorStack M)
+      (some (M.machine.inputAlphabet.invFun bit) ::
+        Function.update S (quotientRestoreScratchStack M) bits
+          (quotientRestoreCofactorStack M))
+      (nextInputBuffer M) =
+    S (nextInputBuffer M)
+  rw [Function.update_of_ne
+    (quotientNonterminal_next_ne_cofactor M)]
+  exact Function.update_of_ne
+    (quotientNonterminal_restoreScratch_ne_next M) bits S
+
+/-- Exhausting the restoration loop leaves the next-input buffer exactly as
+it was at loop entry. -/
+theorem quotientRestoreCofactorRunStacks_nextInput
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M)
+    (bits : List Bool) :
+    quotientRestoreCofactorRunStacks M S bits
+      (nextInputBuffer M) = S (nextInputBuffer M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientRestoreScratchStack M) []
+        (nextInputBuffer M) = S (nextInputBuffer M)
+      exact Function.update_of_ne
+        (quotientNonterminal_restoreScratch_ne_next M) [] S
+  | cons bit bits ih =>
+      simpa using
+        (ih (quotientRestoreCofactorPushStacks M S bit bits))
+
 /-- Restoring a scratch word pushes its reversal onto the persistent
 cofactor, translating each bit back through the input alphabet. -/
 theorem quotientRestoreCofactorRunStacks_cofactor
@@ -259,10 +314,15 @@ theorem quotientNonterminalRestartResultStacks_buffers
             simpa [quotientNonterminalRestartResultStacks,
               quotientFiveStackCleanupSnapshot, Srestore,
               Sstream, scratchBits] using hpreserve.1
+      _ = Sstream (nextInputBuffer M) := by
+            simpa [Srestore, Sstream, scratchBits] using
+              quotientRestoreCofactorRunStacks_nextInput
+                M Sstream scratchBits
       _ = bits.reverse.map
           (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
           S (nextInputBuffer M) := by
-            rw [quotientPrepareNextInputLoopRunStacks_nextInput]
+            simpa [Sstream] using
+              quotientPrepareNextInputLoopRunStacks_nextInput M S bits
   · calc
       quotientNonterminalRestartResultStacks M S bits seedScratch
           (persistentCofactor M) = Srestore (persistentCofactor M) := by
