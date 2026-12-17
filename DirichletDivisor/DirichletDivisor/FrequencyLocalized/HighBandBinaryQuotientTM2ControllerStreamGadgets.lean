@@ -29,38 +29,57 @@ abbrev QuotientControllerStreamStacks (M : HighBandMinFacMachine) :=
 streaming loop. Reusing these definitions avoids generating distinct proof
 terms for the same dependent stack index in update snapshots and theorem
 statements. -/
-def quotientStreamOutIndex : Fin nStacks :=
+abbrev quotientStreamOutIndex : Fin nStacks :=
   ⟨sOUT, by decide⟩
 
-def quotientStreamScratchIndex : Fin nStacks :=
+abbrev quotientStreamScratchIndex : Fin nStacks :=
   ⟨sQ, by decide⟩
 
-def quotientStreamOutStack (M : HighBandMinFacMachine) :
+/-- These are written as the sum constructors rather than through
+quotientStack, so the Boolean alphabet reduces directly in dependent goals. -/
+abbrev quotientStreamOutStack (M : HighBandMinFacMachine) :
     HighBandMinFacQuotientStackIndex M :=
-  quotientStack M quotientStreamOutIndex
+  Sum.inr (Sum.inr quotientStreamOutIndex)
 
-def quotientStreamScratchStack (M : HighBandMinFacMachine) :
+abbrev quotientStreamScratchStack (M : HighBandMinFacMachine) :
     HighBandMinFacQuotientStackIndex M :=
-  quotientStack M quotientStreamScratchIndex
+  Sum.inr (Sum.inr quotientStreamScratchIndex)
 
 private theorem quotientStreamOut_ne_nextInput
     (M : HighBandMinFacMachine) :
     quotientStreamOutStack M ≠ nextInputBuffer M := by
-  simp [quotientStack, nextInputBuffer]
+  simp [quotientStreamOutStack, quotientStreamOutIndex, nextInputBuffer]
 
 private theorem quotientStreamOut_ne_scratch
     (M : HighBandMinFacMachine) :
     quotientStreamOutStack M ≠
       quotientStreamScratchStack M := by
   intro h
-  have hidx := quotientStack_injective M h
+  change quotientStreamOutIndex = quotientStreamScratchIndex at h
   exact (by decide :
-    (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩) hidx
+    quotientStreamOutIndex ≠ quotientStreamScratchIndex) h
 
 private theorem quotientStreamNext_ne_scratch
     (M : HighBandMinFacMachine) :
     nextInputBuffer M ≠ quotientStreamScratchStack M := by
-  simp [nextInputBuffer, quotientStack]
+  simp [nextInputBuffer, quotientStreamScratchStack, quotientStreamScratchIndex]
+
+/-- Updating a dependent stack family at its queried index returns
+the supplied stack. -/
+private theorem quotientStream_update_same
+    {ι : Type} {A : ι → Type}
+    (S : ∀ i, List (A i)) (i : ι) (xs : List (A i)) :
+    Function.update S i xs i = xs := by
+  simp [Function.update]
+
+/-- Updating a dependent stack family away from the queried index leaves
+that stack unchanged. -/
+private theorem quotientStream_update_ne
+    {ι : Type} {A : ι → Type}
+    (S : ∀ i, List (A i)) (i j : ι) (xs : List (A i))
+    (h : i ≠ j) :
+    Function.update S i xs j = S j := by
+  simp [Function.update, h]
 
 /-- Stack family after one nonempty output bit has been streamed. The popped
 bit is pushed onto both transfer stacks; all prior contents of those stacks
@@ -89,19 +108,22 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
     (bit : Bool) (bits : List Bool) :
     quotientPrepareNextInputLoopPushStacks M S bit bits
       (quotientStreamOutStack M) = bits := by
-  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  have houtNext : quotientStreamOutStack M ≠ nextInputBuffer M :=
-    quotientStreamOut_ne_nextInput M
-  have houtScratch :
-      quotientStreamOutStack M ≠
-        quotientStreamScratchStack M :=
-    quotientStreamOut_ne_scratch M
-  have hnextScratch :
-      nextInputBuffer M ≠ quotientStreamScratchStack M :=
-    quotientStreamNext_ne_scratch M
-  simp [quotientPrepareNextInputLoopPushStacks, Function.update_apply,
-    houtNext, houtScratch, hnextScratch]
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let out := quotientStreamOutStack M
+  let next := nextInputBuffer M
+  let scratch := quotientStreamScratchStack M
+  let S₁ := Function.update S out bits
+  let S₂ := Function.update S₁ next
+    (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)
+  let S₃ := Function.update S₂ scratch (bit :: S₂ scratch)
+  change S₃ out = bits
+  dsimp [S₃]
+  rw [quotientStream_update_ne S₂ scratch out _ (Ne.symm (quotientStreamOut_ne_scratch M))]
+  dsimp [S₂]
+  rw [quotientStream_update_ne S₁ next out _ (Ne.symm (quotientStreamOut_ne_nextInput M))]
+  exact quotientStream_update_same S out bits
+
 
 /-- The new input symbol is placed on top of the existing next-input buffer. -/
 @[simp] theorem quotientPrepareNextInputLoopPushStacks_next
@@ -112,19 +134,25 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
       (nextInputBuffer M) =
         some (M.machine.inputAlphabet.invFun bit) ::
           S (nextInputBuffer M) := by
-  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  have houtNext : quotientStreamOutStack M ≠ nextInputBuffer M :=
-    quotientStreamOut_ne_nextInput M
-  have houtScratch :
-      quotientStreamOutStack M ≠
-        quotientStreamScratchStack M :=
-    quotientStreamOut_ne_scratch M
-  have hnextScratch :
-      nextInputBuffer M ≠ quotientStreamScratchStack M :=
-    quotientStreamNext_ne_scratch M
-  simp [quotientPrepareNextInputLoopPushStacks, Function.update_apply,
-    houtNext, houtScratch, hnextScratch]
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let out := quotientStreamOutStack M
+  let next := nextInputBuffer M
+  let scratch := quotientStreamScratchStack M
+  let S₁ := Function.update S out bits
+  let S₂ := Function.update S₁ next
+    (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)
+  let S₃ := Function.update S₂ scratch (bit :: S₂ scratch)
+  change S₃ next =
+    some (M.machine.inputAlphabet.invFun bit) :: S next
+  dsimp [S₃, S₂]
+  rw [quotientStream_update_ne S₁ out next bits
+    (quotientStreamOut_ne_nextInput M)]
+  rw [quotientStream_update_same S₁ next
+    (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)]
+  exact quotientStream_update_ne S out next bits
+    (quotientStreamOut_ne_nextInput M)
+
 
 /-- The new Boolean is placed on top of the quotient scratch stack. -/
 @[simp] theorem quotientPrepareNextInputLoopPushStacks_scratch
@@ -134,19 +162,26 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
     quotientPrepareNextInputLoopPushStacks M S bit bits
       (quotientStreamScratchStack M) =
         bit :: S (quotientStreamScratchStack M) := by
-  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  have houtNext : quotientStreamOutStack M ≠ nextInputBuffer M :=
-    quotientStreamOut_ne_nextInput M
-  have houtScratch :
-      quotientStreamOutStack M ≠
-        quotientStreamScratchStack M :=
-    quotientStreamOut_ne_scratch M
-  have hnextScratch :
-      nextInputBuffer M ≠ quotientStreamScratchStack M :=
-    quotientStreamNext_ne_scratch M
-  simp [quotientPrepareNextInputLoopPushStacks, Function.update_apply,
-    houtNext, houtScratch, hnextScratch]
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let out := quotientStreamOutStack M
+  let next := nextInputBuffer M
+  let scratch := quotientStreamScratchStack M
+  let S₁ := Function.update S out bits
+  let S₂ := Function.update S₁ next
+    (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)
+  let S₃ := Function.update S₂ scratch (bit :: S₂ scratch)
+  change S₃ scratch = bit :: S scratch
+  dsimp [S₃]
+  rw [quotientStream_update_same S₂ scratch
+    (bit :: S₂ scratch)]
+  dsimp [S₂]
+  rw [quotientStream_update_ne S₁ next scratch _
+    (quotientStreamNext_ne_scratch M)]
+  exact congrArg (fun xs => bit :: xs)
+    (quotientStream_update_ne S out scratch bits
+      (quotientStreamOut_ne_scratch M))
+
 
 /-- One nonempty streaming-loop step consumes the output head, prepends its
 input-alphabet representative to nextInputBuffer, copies the Boolean to sQ,
