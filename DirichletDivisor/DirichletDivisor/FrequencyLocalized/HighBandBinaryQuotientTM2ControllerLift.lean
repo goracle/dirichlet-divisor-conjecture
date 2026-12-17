@@ -499,7 +499,6 @@ def quotientClearStackStmt (M : HighBandMinFacMachine)
         (fun _ => Sum.inr loopLabel))
       (Turing.TM2.Stmt.goto
         (fun _ => nextLabel)))
-)
 
 /-- The persistent-controller phases, quotient transfer/cleanup phases, and
 all quotient syntax-tree labels share one wrapper-label type. -/
@@ -546,8 +545,10 @@ expanded finite stack, label, and internal-state spaces.
 
 The minFac halt is intercepted by the factor-save phase. That phase stores
 the output chunk, builds a width-padded LSB-first divisor, and starts the
-quotient program. Quotient halt still enters the next-input-load phase; its
-buffer population and the quotient work-stack cleanup are not yet implemented. -/
+quotient program. Quotient halt now transfers the canonical output to both
+the next-input buffer and persistent cofactor, then clears sNR, sW, sD, sR,
+and sSEEN before entering the existing next-input loader. The cofactor-one
+termination branch is still open. -/
 noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
     QuotientLiftGlobalLabel M →
       Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
