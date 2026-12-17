@@ -674,11 +674,11 @@ Two declarations now make the terminal controller test precise:
 
 In `HighBandBinaryQuotientTM2ControllerLift.lean`,
 `quotientPrepareNextInputStmt_one_step` states the exact `TM2.stepAux`
-transition when `sOUT=[true]), with the next-input and `sQ) buffers
+transition when `sOUT=[true]`,  with the next-input and `sQ` buffers
 initially empty. It shows the dispatcher consumes the singleton output,
 writes the temporary bit copies, observes the second pop as empty, and
 jumps to `quotientTerminalClearDividendLabel`. The theorem is source-added
-but has not yet been validated by the user's local `lake build).
+but has not yet been validated by the user's local `lake build`.
 
 This is the first configuration-level semantic lemma for the custom wrapper
 rather than another table-construction declaration. Next prove the even
