@@ -168,7 +168,7 @@ This removes the former kernel-decay bottleneck. `BandTail` proves the actual `p
 
 ---
 
-## Progress estimate (2026-12-16; effort-weighted)
+## Progress estimate (2026-12-17; effort-weighted refresh)
 
 Assuming the Hiary low/middle evaluators will reuse the audited Tau Ceti-main
 snapshot (with the explicit Lean/Mathlib upgrade described in
@@ -196,7 +196,7 @@ constructive Hiary evaluator and the one-table repeated-minimum-factor
 machine, followed by global assembly. Tau Ceti makes the evaluator project
 more tractable, but does not turn it into a small final patch.
 
-**Status refresh (2026-12-17; user-confirmed green build through commit `52df7c4`).** The quotient source program is no longer merely a disjoint compiled subroutine: the current `HighBandBinaryQuotientTM2ControllerLift.lean` builds one finite table containing the minFac machine, persistent four-phase controller, quotient syntax tree, and finite wrapper setup/return/cleanup labels. The factor-save phase captures the returned minFac factor and its bit length; setup constructs the MSB-first dividend, width markers, and padded LSB-first divisor; the quotient root is entered through the compiled statement lift. Quotient return inspects canonical `sOUT`: `[true]` takes the terminal branch, while other positive quotients are copied to both the next-input buffer and persistent cofactor. The normal path clears retained quotient stacks and re-enters the persistent input loader; the terminal path clears the work area and unused next-input buffer, restores the wrapper's initial local state, and halts with the factor accumulator. The wrapper label region is `Fin 19`, with an explicit fallback case so Lean sees a total finite dispatch.
+**Historical combined-table checkpoint (2026-12-17; superseded by the authoritative live checkpoint above; initial green build through commit `52df7c4`).** The quotient source program is no longer merely a disjoint compiled subroutine: the current `HighBandBinaryQuotientTM2ControllerLift.lean` builds one finite table containing the minFac machine, persistent four-phase controller, quotient syntax tree, and finite wrapper setup/return/cleanup labels. The factor-save phase captures the returned minFac factor and its bit length; setup constructs the MSB-first dividend, width markers, and padded LSB-first divisor; the quotient root is entered through the compiled statement lift. Quotient return inspects canonical `sOUT`: `[true]` takes the terminal branch, while other positive quotients are copied to both the next-input buffer and persistent cofactor. The normal path clears retained quotient stacks and re-enters the persistent input loader; the terminal path clears the work area and unused next-input buffer, restores the wrapper's initial local state, and halts with the factor accumulator. The wrapper label region is `Fin 19`, with an explicit fallback case so Lean sees a total finite dispatch.
 >
 > This is a **compile/build milestone**, not yet an end-to-end correctness theorem. The custom controller statements have not yet been related by execution theorems to the arithmetic restart trace; in particular, no global invariant yet connects the delimited factor accumulator and current cofactor to `Nat.primeFactorsList`. The machine is packaged as a `FinTM2`, but there is no `TM2ComputableInTime` proof for the full loop and no proved transition overhead. Keep the external single-call minFac theorem conditional, as before.
 >
@@ -214,7 +214,7 @@ more tractable, but does not turn it into a small final patch.
 * `3-10_lens_partition.md`, `3-10_lens_cap_attack.md`, `3-10_lens_direct_poisson.md`, and the `R2` cut-cell transfer (`R2_high_cut_to_dual_audit.md`).
 * Quartic dual table key-counting at $M = N^{5/14}$.
 
-### Active Formalization Queue (Ordered by Dependency)
+### Historical active-formalization queue (snapshot from 2026-12-16; live machine queue is summarized above)
 
 1. **High-band kernel: complete.** `BandPartition.highThetaBand_partition` proves the finite dyadic identity; the transition-plus-bands and weighted finite-harmonic partition theorems make the frequency split explicit. `BandWeight` proves support, C² regularity, scaling, per-band Poisson summation, the exact F_{-1,1/5} transform-average identity, and the stretched-exponential bound for kappa.
 
@@ -454,3 +454,32 @@ TM2 execution with the minFac restart trace; no global factor-accumulator
 invariant, canonical factor-list output theorem, or full-machine
 `TM2ComputableInTime` bound has been proved. Those are the next proof
 milestones, not details to infer from the finite table alone.
+
+
+## Quotient-one terminal branch composition (2026-12-17)
+
+The user confirmed a green build for the named-label controller dispatch and
+the complete terminal cleanup chain. The chain theorem
+`highBandMinFacQuotientTerminalCleanup_reaches` clears
+`sNR,sW,sD,sR,sSEEN,sQ`, drains `nextInputBuffer`, restores the wrapper's
+initial local state, and reaches halt.
+
+The next module, `HighBandBinaryQuotientTM2ControllerTerminalBranch.lean`,
+now composes that chain with the preceding quotient-one dispatcher step.
+Its theorem `highBandMinFacQuotientTerminalBranch_reaches` assumes the
+canonical output stack is `[true]`, the temporary `sQ` and next-input
+stacks are empty, and gives the exact first transition and its resulting
+snapshots. It proves that the dispatcher writes `[true]` to `sQ` and one
+symbol to the next-input buffer, leaves the other five cleanup stacks
+unchanged, and then invokes the full terminal cleanup chain to halt.
+
+This new theorem and its aggregator import are source-added in commits
+`b22a27d` and `4dd4116`; they are **awaiting user local build validation**.
+Once green, this closes the quotient-one branch from the output-dispatch
+configuration through halt. It does not yet prove the quotient program
+reaches that dispatch configuration, nor the nonterminal restart branch.
+The next work after validation is the nonterminal output-transfer loop,
+persistent-cofactor restoration, and ordinary five-stack cleanup/restart
+composition, followed by the global factor-product invariant and one-run
+time theorem.
+
