@@ -655,7 +655,7 @@ following work remains:
    required terminal value.
 4. Charge the combined TM2 transitions: minFac's external call bound, all
    bit-transfer/cleanup passes, quotient TM2 compilation overhead, and
-   accumulated factor-buffer growth. Keep source `Prog.cost) separate from
+   accumulated factor-buffer growth. Keep source `Prog.cost` separate from
    compiled TM2 transition time.
 
 The external single-call minFac theorem remains a conditional input. The
