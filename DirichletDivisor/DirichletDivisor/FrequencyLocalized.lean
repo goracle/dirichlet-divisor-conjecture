@@ -55,6 +55,7 @@ import DirichletDivisor.FrequencyLocalized.ThetaNormalize
 import DirichletDivisor.FrequencyLocalized.ThetaEval
 import DirichletDivisor.FrequencyLocalized.MordellSeries
 import DirichletDivisor.FrequencyLocalized.MordellMoments
+import DirichletDivisor.FrequencyLocalized.MordellEntire
 import DirichletDivisor.FrequencyLocalized.HighBandTailRate
 import DirichletDivisor.FrequencyLocalized.LowBandParameter
 import DirichletDivisor.FrequencyLocalized.HighBandWindowCost
