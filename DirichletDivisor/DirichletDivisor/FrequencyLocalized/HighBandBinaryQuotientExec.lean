@@ -142,7 +142,7 @@ theorem highBandBinaryQuotient_exec_passLoop :
           r prev d borrow ds (Function.update S sR rs) hPREV' hD' hBOR'
       have hR' : S' sR = rs := by
         rw [hstep]
-        simp [sR, sPREV, sD, sDT, sS, sX, sBOR]
+        simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1R, h1D, h1PREV, h1DT, h1S, h1X, h1BOR]
       have hPREV'' : S' sPREV = [r] := by
         rw [hstep]
         simp [sR, sPREV, sD, sDT, sS, sX, sBOR]
@@ -532,7 +532,7 @@ theorem highBandBinaryQuotient_divstep_exec
               sS pass.1.reverse)
             sX pass.2.1.reverse)
           sBOR (highBandBinaryFlagStack pass.2.2.2) := by
-    simpa [S₂, pass] using
+    simpa [S₂, pass, h1DT, h1S, h1X] using
       (highBandBinaryQuotient_exec_pass
         rs ds b false S₁ hlen h1R h1PREV h1D h1BOR)
   have h2R : S₂ sR = [] := by
@@ -540,20 +540,20 @@ theorem highBandBinaryQuotient_divstep_exec
     simp [sR, sPREV, sD, sDT, sS, sX, sBOR]
   have h2D : S₂ sD = [] := by
     rw [h2]
-    simp [sR, sPREV, sD, sDT, sS, sX, sBOR]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1D, h1PREV, h1DT, h1S, h1X, h1BOR]
   have h2PREV : S₂ sPREV = [false] := by
     rw [h2]
-    simpa [sR, sPREV, sD, sDT, sS, sX, sBOR] using
+    simpa [sR, sPREV, sD, sDT, sS, sX, sBOR, h1R, h1D, h1DT, h1S, h1X, h1BOR] using
       congrArg (fun bit : Bool => [bit]) hshift
   have h2DT : S₂ sDT = ds.reverse := by
     rw [h2]
-    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1DT]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1R, h1D, h1DT, h1S, h1X, h1BOR]
   have h2S : S₂ sS = pass.1.reverse := by
     rw [h2]
-    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1S]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1R, h1D, h1DT, h1S, h1X, h1BOR]
   have h2X : S₂ sX = pass.2.1.reverse := by
     rw [h2]
-    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1X]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, h1R, h1D, h1DT, h1S, h1X, h1BOR]
   have h2BOR :
       S₂ sBOR = highBandBinaryFlagStack pass.2.2.2 := by
     rw [h2]
@@ -601,29 +601,29 @@ theorem highBandBinaryQuotient_divstep_exec
       (highBandBinaryQuotient_move_exec sDT sD (by decide) S₃)
   have h4R : S₄ sR = [] := by
     rw [h4]
-    simp [sDT, sD, sR, h3R]
+    simp [sDT, sD, sR, h3R, h3DT, h3D]
   have h4D : S₄ sD = ds := by
     rw [h4]
     simp [sDT, sD, h3DT, h3D]
   have h4PREV : S₄ sPREV = [] := by
     rw [h4]
-    simp [sDT, sD, sPREV, h3PREV]
+    simp [sDT, sD, sPREV, h3PREV, h3DT, h3D]
   have h4BOR :
       S₄ sBOR = highBandBinaryFlagStack pass.2.2.2 := by
     rw [h4]
-    simp [sDT, sD, sBOR, h3BOR]
+    simp [sDT, sD, sBOR, h3BOR, h3DT, h3D]
   have h4DT : S₄ sDT = [] := by
     rw [h4]
-    simp [sDT, sD, h3DT]
+    simp [sDT, sD, h3DT, h3D]
   have h4S : S₄ sS = pass.1.reverse := by
     rw [h4]
-    simp [sDT, sD, sS, h3S]
+    simp [sDT, sD, sS, h3S, h3DT, h3D]
   have h4X : S₄ sX = pass.2.1.reverse := by
     rw [h4]
-    simp [sDT, sD, sX, h3X]
+    simp [sDT, sD, sX, h3X, h3DT, h3D]
   have h4Q : S₄ sQ = q := by
     rw [h4]
-    simp [sDT, sD, sQ, h3Q]
+    simp [sDT, sD, sQ, h3Q, h3DT, h3D]
 
   have h5 :
       S₅ sR = (if pass.2.2.2 then pass.2.1 else pass.1)
