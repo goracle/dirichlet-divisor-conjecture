@@ -84,7 +84,7 @@ theorem hasSum_mordellE (σ v : ℝ) (hσ : 0 < σ) :
     rw [norm_mul, norm_div, norm_pow, norm_mul, Complex.norm_real, Real.norm_of_nonneg hy0,
       Complex.norm_natCast]
     push_cast
-    ring
+    try ring
   have hsum_bound : ∀ y : ℝ, HasSum (fun n => bound n y)
       (‖Complex.exp (-((Real.pi * σ : ℝ) : ℂ) * (y : ℂ) ^ 2)‖ * Real.exp (‖mordellLin v‖ * y)) := by
     intro y
@@ -96,6 +96,7 @@ theorem hasSum_mordellE (σ v : ℝ) (hσ : 0 < σ) :
     (integrable_cexp_quadratic hb _ _).norm
   have hint2 : IntegrableOn (fun y : ℝ => ∑' n, bound n y) (Ioi (0 : ℝ)) := by
     refine hint.integrableOn.congr_fun (fun y _ => ?_) measurableSet_Ioi
+    dsimp only
     rw [(hsum_bound y).tsum_eq, add_zero, Complex.exp_add, norm_mul]
     congr 1
     rw [Complex.norm_exp]
@@ -116,7 +117,7 @@ theorem hasSum_mordellE (σ v : ℝ) (hσ : 0 < σ) :
     push_cast
     ring
   simp_rw [hpt]
-  rw [integral_const_mul, integral_ofReal]
+  rw [integral_const_mul, integral_complex_ofReal]
   rfl
 
 end ThreeTen
