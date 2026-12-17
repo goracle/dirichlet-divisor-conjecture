@@ -29,22 +29,32 @@ open HighBandBinaryQuotientPersistentLayout
 private theorem quotientNonterminal_streamOut_ne_next
     (M : HighBandMinFacMachine) :
     quotientStreamOutStack M ≠ nextInputBuffer M := by
-  simpa [quotientStreamOutStack, quotientStreamOutIndex] using
-    quotientOdd_out_ne_next M
+  exact quotientOdd_out_ne_next M
 
 private theorem quotientNonterminal_streamOut_ne_scratch
     (M : HighBandMinFacMachine) :
     quotientStreamOutStack M ≠ quotientStreamScratchStack M := by
-  simpa [quotientStreamOutStack, quotientStreamOutIndex,
-    quotientStreamScratchStack, quotientStreamScratchIndex] using
-    quotientOdd_out_ne_scratch M
+  exact quotientOdd_out_ne_scratch M
 
 private theorem quotientNonterminal_scratch_ne_cofactor
     (M : HighBandMinFacMachine) :
     quotientRestoreScratchStack M ≠ quotientRestoreCofactorStack M := by
-  simpa [quotientRestoreScratchStack, quotientRestoreCofactorStack,
-    quotientStreamScratchStack, quotientStreamScratchIndex] using
-    quotientStack_ne_persistentCofactor M quotientStreamScratchIndex
+  exact quotientStack_ne_persistentCofactor M quotientStreamScratchIndex
+
+/-- The input-alphabet encoding of a Boolean word, typed as a next-input
+buffer word. -/
+noncomputable def quotientNextWord (M : HighBandMinFacMachine)
+    (bits : List Bool) : List (QuotientLiftGlobalAlphabet M (nextInputBuffer M)) :=
+  bits.map (fun bit =>
+    (some (M.machine.inputAlphabet.invFun bit) :
+      QuotientLiftGlobalAlphabet M (nextInputBuffer M)))
+
+/-- The same encoding, typed as a persistent-cofactor word. -/
+noncomputable def quotientCofactorWord (M : HighBandMinFacMachine)
+    (bits : List Bool) : List (QuotientLiftGlobalAlphabet M (persistentCofactor M)) :=
+  bits.map (fun bit =>
+    (some (M.machine.inputAlphabet.invFun bit) :
+      QuotientLiftGlobalAlphabet M (persistentCofactor M)))
 
 /-- After streaming `bits`, the scratch stack consists of the reversed
 suffix followed by whatever seed word was already there. -/
@@ -64,8 +74,11 @@ theorem quotientPrepareNextInputLoopRunStacks_scratch
       exact Function.update_of_ne
         (Ne.symm (quotientNonterminal_streamOut_ne_scratch M)) [] S
   | cons bit bits ih =>
-      simpa [List.reverse_cons, List.append_assoc] using
-        (ih (quotientPrepareNextInputLoopPushStacks M S bit bits))
+      have h1 : quotientPrepareNextInputLoopRunStacks M S (bit :: bits) =
+          quotientPrepareNextInputLoopRunStacks M
+            (quotientPrepareNextInputLoopPushStacks M S bit bits) bits := rfl
+      rw [h1, ih, quotientPrepareNextInputLoopPushStacks_scratch]
+      simp [List.reverse_cons, List.append_assoc]
 
 /-- The persistent input buffer receives the same streamed suffix, encoded
 through the input alphabet, in reverse stack order. -/
@@ -75,20 +88,22 @@ theorem quotientPrepareNextInputLoopRunStacks_nextInput
     (bits : List Bool) :
     quotientPrepareNextInputLoopRunStacks M S bits
       (nextInputBuffer M) =
-        bits.reverse.map
-          (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
-          S (nextInputBuffer M) := by
+        quotientNextWord M bits.reverse ++ S (nextInputBuffer M) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction bits generalizing S with
   | nil =>
       change Function.update S (quotientStreamOutStack M) []
-        (nextInputBuffer M) = S (nextInputBuffer M)
+        (nextInputBuffer M) = quotientNextWord M [].reverse ++ S (nextInputBuffer M)
+      simp only [List.reverse_nil, quotientNextWord, List.map_nil, List.nil_append]
       exact Function.update_of_ne
         (Ne.symm (quotientNonterminal_streamOut_ne_next M)) [] S
   | cons bit bits ih =>
-      simpa [List.reverse_cons, List.map_append, List.append_assoc] using
-        (ih (quotientPrepareNextInputLoopPushStacks M S bit bits))
+      have h1 : quotientPrepareNextInputLoopRunStacks M S (bit :: bits) =
+          quotientPrepareNextInputLoopRunStacks M
+            (quotientPrepareNextInputLoopPushStacks M S bit bits) bits := rfl
+      rw [h1, ih, quotientPrepareNextInputLoopPushStacks_next]
+      simp [quotientNextWord, List.reverse_cons, List.map_append, List.append_assoc]
 
 private theorem quotientNonterminal_restoreScratch_ne_next
     (M : HighBandMinFacMachine) :
@@ -142,8 +157,10 @@ theorem quotientRestoreCofactorRunStacks_nextInput
       exact Function.update_of_ne
         (quotientNonterminal_restoreScratch_ne_next M) [] S
   | cons bit bits ih =>
-      simpa using
-        (ih (quotientRestoreCofactorPushStacks M S bit bits))
+      have h1 : quotientRestoreCofactorRunStacks M S (bit :: bits) =
+          quotientRestoreCofactorRunStacks M
+            (quotientRestoreCofactorPushStacks M S bit bits) bits := rfl
+      rw [h1, ih, quotientRestoreCofactorPushStacks_nextInput]
 
 /-- Restoring a scratch word pushes its reversal onto the persistent
 cofactor, translating each bit back through the input alphabet. -/
@@ -153,21 +170,23 @@ theorem quotientRestoreCofactorRunStacks_cofactor
     (bits : List Bool) :
     quotientRestoreCofactorRunStacks M S bits
       (quotientRestoreCofactorStack M) =
-        bits.reverse.map
-          (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
-          S (quotientRestoreCofactorStack M) := by
+        quotientCofactorWord M bits.reverse ++ S (quotientRestoreCofactorStack M) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction bits generalizing S with
   | nil =>
       change Function.update S (quotientRestoreScratchStack M) []
         (quotientRestoreCofactorStack M) =
-          S (quotientRestoreCofactorStack M)
+          quotientCofactorWord M [].reverse ++ S (quotientRestoreCofactorStack M)
+      simp only [List.reverse_nil, quotientCofactorWord, List.map_nil, List.nil_append]
       exact Function.update_of_ne
         (Ne.symm (quotientNonterminal_scratch_ne_cofactor M)) [] S
   | cons bit bits ih =>
-      simpa [List.reverse_cons, List.map_append, List.append_assoc] using
-        (ih (quotientRestoreCofactorPushStacks M S bit bits))
+      have h1 : quotientRestoreCofactorRunStacks M S (bit :: bits) =
+          quotientRestoreCofactorRunStacks M
+            (quotientRestoreCofactorPushStacks M S bit bits) bits := rfl
+      rw [h1, ih, quotientRestoreCofactorPushStacks_cofactor]
+      simp [quotientCofactorWord, List.reverse_cons, List.map_append, List.append_assoc]
 
 /-- Clear the five retained quotient work stacks after the quotient has been
 streamed and the persistent cofactor restored. -/
@@ -292,13 +311,10 @@ theorem quotientNonterminalRestartResultStacks_buffers
     (bits seedScratch : List Bool) :
     quotientNonterminalRestartResultStacks M S bits seedScratch
         (nextInputBuffer M) =
-      bits.reverse.map
-        (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
-        S (nextInputBuffer M) ∧
+      quotientNextWord M bits.reverse ++ S (nextInputBuffer M) ∧
     quotientNonterminalRestartResultStacks M S bits seedScratch
         (persistentCofactor M) =
-      (bits.reverse ++ seedScratch).reverse.map
-        (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
+      quotientCofactorWord M (bits.reverse ++ seedScratch).reverse ++
         S (persistentCofactor M) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
@@ -318,9 +334,7 @@ theorem quotientNonterminalRestartResultStacks_buffers
             simpa [Srestore, Sstream, scratchBits] using
               quotientRestoreCofactorRunStacks_nextInput
                 M Sstream scratchBits
-      _ = bits.reverse.map
-          (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
-          S (nextInputBuffer M) := by
+      _ = quotientNextWord M bits.reverse ++ S (nextInputBuffer M) := by
             simpa [Sstream] using
               quotientPrepareNextInputLoopRunStacks_nextInput M S bits
   · calc
@@ -329,8 +343,7 @@ theorem quotientNonterminalRestartResultStacks_buffers
             simpa [quotientNonterminalRestartResultStacks,
               quotientFiveStackCleanupSnapshot, Srestore,
               Sstream, scratchBits] using hpreserve.2
-      _ = (bits.reverse ++ seedScratch).reverse.map
-          (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
+      _ = quotientCofactorWord M (bits.reverse ++ seedScratch).reverse ++
           S (persistentCofactor M) := by
             simpa [Srestore, Sstream, scratchBits] using
               quotientRestoreCofactorRunStacks_cofactor
@@ -371,11 +384,9 @@ theorem quotientEvenNonterminalDispatchStacks_out
         [some (M.machine.inputAlphabet.invFun false)])
       (quotientStreamScratchStack M) [false]
       (quotientStreamOutStack M) = bits
-  rw [Function.update_of_ne
-    (Ne.symm (quotientNonterminal_streamOut_ne_scratch M))]
-  rw [Function.update_of_ne
-    (Ne.symm (quotientNonterminal_streamOut_ne_next M))]
-  exact Function.update_self _ _ _
+  exact (Function.update_of_ne (quotientNonterminal_streamOut_ne_scratch M) _ _).trans
+    ((Function.update_of_ne (quotientNonterminal_streamOut_ne_next M) _ _).trans
+      (Function.update_self (quotientStreamOutStack M) bits S))
 
 /-- The even dispatcher seeds the scratch word with its low bit. -/
 theorem quotientEvenNonterminalDispatchStacks_scratch
@@ -385,7 +396,9 @@ theorem quotientEvenNonterminalDispatchStacks_scratch
     quotientEvenNonterminalDispatchStacks M S bits
       (quotientStreamScratchStack M) = [false] := by
   classical
-  simp [quotientEvenNonterminalDispatchStacks]
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  unfold quotientEvenNonterminalDispatchStacks
+  exact Function.update_self (quotientStreamScratchStack M) [false] _
 
 /-- Compose the even nonterminal dispatcher step with the full streaming,
 cofactor-restoration, and five-stack cleanup suffix. -/
@@ -410,14 +423,10 @@ theorem highBandMinFacQuotientEvenRestartBranch_reaches
   let Sdispatch := quotientEvenNonterminalDispatchStacks M S bits
   have hOut' :
       Sdispatch (quotientStreamOutStack M) = bits := by
-    simpa [Sdispatch, quotientEvenNonterminalDispatchStacks,
-      quotientStreamOutStack, quotientStreamOutIndex] using
-      quotientEvenNonterminalDispatchStacks_out M S bits
+    exact quotientEvenNonterminalDispatchStacks_out M S bits
   have hScratch' :
       Sdispatch (quotientStreamScratchStack M) = [false] := by
-    simpa [Sdispatch, quotientEvenNonterminalDispatchStacks,
-      quotientStreamScratchStack, quotientStreamScratchIndex] using
-      quotientEvenNonterminalDispatchStacks_scratch M S bits
+    exact quotientEvenNonterminalDispatchStacks_scratch M S bits
 
   have hstep := quotientPrepareNextInputStmt_even_step
     M S bits hOut hNext hQ
@@ -483,13 +492,10 @@ theorem highBandMinFacQuotientOddRestartBranch_reaches
   let Sdispatch := quotientOddAfterSecondScratchPush M S bit bits
   have hOut' :
       Sdispatch (quotientStreamOutStack M) = bits := by
-    simpa [Sdispatch, quotientStreamOutStack, quotientStreamOutIndex] using
-      quotientOddAfterSecondScratchPush_output M S bit bits
+    exact quotientOddAfterSecondScratchPush_output M S bit bits
   have hScratch' :
       Sdispatch (quotientStreamScratchStack M) = [bit, true] := by
-    simpa [Sdispatch, quotientStreamScratchStack,
-      quotientStreamScratchIndex] using
-      quotientOddAfterSecondScratchPush_scratch M S bit bits hQ
+    exact quotientOddAfterSecondScratchPush_scratch M S bit bits hQ
 
   have hstep := quotientPrepareNextInputStmt_odd_step
     M S bit bits hOut hNext hQ
