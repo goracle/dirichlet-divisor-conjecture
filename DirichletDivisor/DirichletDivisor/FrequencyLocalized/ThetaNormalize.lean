@@ -37,7 +37,7 @@ theorem thetaSum_add_half_int (n : ℕ) (z τ : ℝ) (a : ℤ) :
   rw [h, unitPhase_add_int]
 
 /-- The nearest multiple of `1/2` to `τ`, as an integer `a` with `τ ≈ a/2`. -/
-def thetaA (τ : ℝ) : ℤ := round (2 * τ)
+noncomputable def thetaA (τ : ℝ) : ℤ := round (2 * τ)
 
 /-- The reduced quadratic coefficient `τ - a/2 ∈ [-1/4, 1/4]`. -/
 noncomputable def thetaT1 (τ : ℝ) : ℝ := τ - (thetaA τ : ℝ) / 2
