@@ -1,0 +1,210 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Lift
+
+@[expose] public section
+
+/-!
+# Lift the persistent minFac controller into the quotient stack layout
+
+The existing persistent restart controller and the compiled quotient routine
+must share one finite statement table. This module embeds the controller's
+four wrapper stacks into the left part of the enlarged auxiliary region,
+embeds its labels and local states into disjoint summands, and combines its
+four wrapper statements with the quotient syntax-tree statements.
+
+The quotient labels are present in the same finite table, with their halt
+redirected to the controller's next-input phase. The controller does not yet
+call that code: the copy/divisor preparation and call-site transition are
+the next construction.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+namespace HighBandBinaryQuotientTM2ControllerLift
+
+open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientTM2Compiler
+open HighBandBinaryQuotientTM2Lift
+
+/-- Stack indices used by the already-built four-phase persistent
+controller, before reserving the disjoint quotient stacks. -/
+abbrev PersistentControllerStackIndex (M : HighBandMinFacMachine) :=
+  HighBandLiftStackIndex M (Bool × Bool)
+
+/-- Stack alphabets of the existing persistent controller. -/
+abbrev PersistentControllerAlphabet (M : HighBandMinFacMachine) :=
+  highBandLiftAlphabet M (Bool × Bool)
+    (HighBandMinFacPersistentAuxAlphabet M)
+
+/-- Labels of the existing persistent controller. -/
+abbrev PersistentControllerLabel (M : HighBandMinFacMachine) :=
+  HighBandLiftLabel M (Bool × Bool)
+
+/-- Internal states of the existing persistent controller. -/
+abbrev PersistentControllerState (M : HighBandMinFacMachine) :=
+  HighBandLiftState M (HighBandMinFacPersistentLocalState M)
+
+/-- Embed a controller stack index into the expanded layout. Its original
+minFac stacks remain on the left and its four buffers occupy the first
+auxiliary summand. -/
+def persistentControllerStack (M : HighBandMinFacMachine) :
+    PersistentControllerStackIndex M →
+      HighBandMinFacQuotientStackIndex M
+  | .inl k => .inl k
+  | .inr phase => .inr (.inl phase)
+
+/-- The controller stack alphabet is definitionally the alphabet of its
+image in the expanded layout. -/
+theorem persistentControllerStackAlphabet
+    (M : HighBandMinFacMachine)
+    (k : PersistentControllerStackIndex M) :
+    PersistentControllerAlphabet M k =
+      QuotientLiftGlobalAlphabet M (persistentControllerStack M k) := by
+  cases k with
+  | inl k =>
+      rfl
+  | inr phase =>
+      cases phase with
+      | mk a b =>
+          cases a <;> cases b <;> rfl
+
+/-- Embed a controller internal state into the controller summand of the
+enlarged machine's internal state. -/
+def persistentControllerEmbedState (M : HighBandMinFacMachine)
+    (s : PersistentControllerState M) : QuotientLiftGlobalState M :=
+  match s with
+  | .inl v => .inl v
+  | .inr localState => .inr (.inl localState)
+
+/-- Project an enlarged state back to the controller state space. On the
+quotient-only summand, use a fixed harmless controller-local state; this
+branch is irrelevant on states produced by the embedding above. -/
+def persistentControllerProjectState (M : HighBandMinFacMachine)
+    (s : QuotientLiftGlobalState M) : PersistentControllerState M :=
+  match s with
+  | .inl v => .inl v
+  | .inr (.inl localState) => .inr localState
+  | .inr (.inr _) =>
+      .inr (Sum.inl
+        (none : Option (Option (M.machine.tm.Γ M.machine.tm.k₁))))
+
+@[simp] theorem persistentControllerProjectState_embed
+    (M : HighBandMinFacMachine) (s : PersistentControllerState M) :
+    persistentControllerProjectState M
+      (persistentControllerEmbedState M s) = s := by
+  cases s <;> rfl
+
+/-- Embed a persistent-controller label into the controller-label
+summand of the expanded table. Embedded minFac labels remain unchanged. -/
+def persistentControllerEmbedLabel (M : HighBandMinFacMachine)
+    (l : PersistentControllerLabel M) : QuotientLiftGlobalLabel M :=
+  match l with
+  | .inl label => .inl label
+  | .inr phase => .inr (.inl phase)
+
+/-- Lift a statement from the persistent controller into the enlarged
+machine. The controller's stack, state, and label operations are transported
+through the three embeddings above. -/
+def liftPersistentControllerStmt (M : HighBandMinFacMachine) :
+    Turing.TM2.Stmt (PersistentControllerAlphabet M)
+      (PersistentControllerLabel M) (PersistentControllerState M) →
+    Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)
+  | .push k f q =>
+      .push (persistentControllerStack M k)
+        (fun s =>
+          cast (persistentControllerStackAlphabet M k)
+            (f (persistentControllerProjectState M s)))
+        (liftPersistentControllerStmt M q)
+  | .peek k f q =>
+      .peek (persistentControllerStack M k)
+        (fun s head =>
+          persistentControllerEmbedState M
+            (f (persistentControllerProjectState M s)
+              (cast
+                (congrArg Option (persistentControllerStackAlphabet M k)).symm
+                head)))
+        (liftPersistentControllerStmt M q)
+  | .pop k f q =>
+      .pop (persistentControllerStack M k)
+        (fun s head =>
+          persistentControllerEmbedState M
+            (f (persistentControllerProjectState M s)
+              (cast
+                (congrArg Option (persistentControllerStackAlphabet M k)).symm
+                head)))
+        (liftPersistentControllerStmt M q)
+  | .load f q =>
+      .load
+        (fun s =>
+          persistentControllerEmbedState M
+            (f (persistentControllerProjectState M s)))
+        (liftPersistentControllerStmt M q)
+  | .branch f qt qf =>
+      .branch (fun s => f (persistentControllerProjectState M s))
+        (liftPersistentControllerStmt M qt)
+        (liftPersistentControllerStmt M qf)
+  | .goto f =>
+      .goto (fun s =>
+        persistentControllerEmbedLabel M
+          (f (persistentControllerProjectState M s)))
+  | .halt =>
+      .halt
+
+/-- The four persistent-controller phases and all quotient syntax-tree
+labels now share one wrapper-label type. -/
+def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
+    QuotientLiftLabel →
+      Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)
+  | .inl phase =>
+      liftPersistentControllerStmt M
+        (highBandMinFacPersistentWrapper M phase)
+  | .inr node =>
+      liftQuotientStmt M (.inl (true, true))
+        (binaryQuotientTM2Program node)
+
+/-- One combined statement table: the original minFac table, the lifted
+persistent restart controller, and the quotient routine all use the same
+expanded finite stack, label, and internal-state spaces.
+
+The quotient return port is the persistent controller's next-input phase.
+The phase currently enters that routine only after a later preparation
+patch wires the quotient call site. -/
+def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
+    QuotientLiftGlobalLabel M →
+      Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+  highBandLiftProgram M
+    HighBandMinFacQuotientAuxIndex
+    (HighBandMinFacQuotientAuxAlphabet M)
+    QuotientLiftLabel (QuotientLiftLocalState M)
+    (.inl (true, true))
+    (highBandMinFacQuotientWrapper M)
+
+@[simp] theorem highBandMinFacQuotientProgram_minFac
+    (M : HighBandMinFacMachine) (label : M.machine.tm.Λ) :
+    highBandMinFacQuotientProgram M (.inl label) =
+      highBandLiftStmt M
+        HighBandMinFacQuotientAuxIndex
+        (HighBandMinFacQuotientAuxAlphabet M)
+        QuotientLiftLabel (QuotientLiftLocalState M)
+        (.inl (true, true)) (M.machine.tm.m label) := rfl
+
+@[simp] theorem highBandMinFacQuotientProgram_controller
+    (M : HighBandMinFacMachine) (phase : Bool × Bool) :
+    highBandMinFacQuotientProgram M (.inr (.inl phase)) =
+      liftPersistentControllerStmt M
+        (highBandMinFacPersistentWrapper M phase) := rfl
+
+@[simp] theorem highBandMinFacQuotientProgram_quotient
+    (M : HighBandMinFacMachine)
+    (node : ProgNode binaryQuotientProgram) :
+    highBandMinFacQuotientProgram M (.inr (.inr node)) =
+      liftQuotientStmt M (.inl (true, true))
+        (binaryQuotientTM2Program node) := rfl
+
+end HighBandBinaryQuotientTM2ControllerLift
+end ThreeTen
+end DirichletDivisor
