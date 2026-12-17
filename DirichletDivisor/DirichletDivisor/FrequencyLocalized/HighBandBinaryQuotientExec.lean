@@ -320,18 +320,22 @@ theorem highBandBinaryQuotient_finishDiv_exec_of_zero
         highBandBinaryFlagStack, hPREV', hBOR', bbit,
         sPREV, sBOR]
   | true =>
-      have hBOR' : S 7 = [true] := by
-        simpa [sBOR, highBandBinaryFlagStack] using hBOR
-      have hrestore : Function.update S sBOR [true] = S := by
-        funext i
-        by_cases hi : i = sBOR
+      have hBOR' : S sBOR = [true] := by
+        simpa [highBandBinaryFlagStack] using hBOR
+      /- The read consumes the borrow marker and the selected branch pushes
+         it back. Prove the resulting stack equality pointwise, since the
+         two updates are not in the same syntactic order. -/
+      funext i
+      by_cases hi : i = sPREV
+      · subst i
+        simp [finishDiv, readBit, Prog.exec, Function.update_apply,
+          hPREV, hBOR', bbit, sPREV, sBOR]
+      · by_cases hb : i = sBOR
         · subst i
-          simp [Function.update_apply, hBOR']
-        · simp [Function.update_apply, hi]
-      change Function.update
-          (Function.update S sBOR [true]) sPREV [] =
-        Function.update S sPREV []
-      rw [hrestore]
+          simp [finishDiv, readBit, Prog.exec, Function.update_apply,
+            hPREV, hBOR', bbit, sPREV, sBOR, hi]
+        · simp [finishDiv, readBit, Prog.exec, Function.update_apply,
+            hPREV, hBOR', bbit, sPREV, sBOR, hi, hb]
 
 /-- The final borrow-controlled branch chooses the shifted word on
 borrow, or the subtracted word when there is no borrow. It moves the
