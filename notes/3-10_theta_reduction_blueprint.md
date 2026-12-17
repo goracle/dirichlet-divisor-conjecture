@@ -37,3 +37,9 @@ Fourier/StationaryPhase (multi-dim, ∃C); Asymptotics/Sum/EulerMaclaurin; Exp/I
 ## Progress (Mordell contour)
 - `MordellContour.lean` (pole subtraction via `dslope`, `Ht` differentiable on the rectangle) and `MordellContourLimit.lean` (vertical-side decay `mordellVB`, rectangle limit, `κ = θ⁻¹` from `mordellInt_add_one` at σ=1,u=-1/2, `mordellShift_of_pos`, unconditional `mordellK_diff2_of_pos`) written; awaiting build.
 - Remaining for mid modes: rigorous evaluator for `h` (trapezoid + sech poles), recursion skeleton, Hiary phases.
+
+## Status 2026-12-17 (later)
+- Mordell D1/D2 now proved unconditionally (`mordellK_diff1`, `mordellK_diff2_of_pos`); build green.
+- `ThetaRecursion.lean`: `thetaSum_approx_step` (kernel error eps, inner error delta -> outer error delta/sqrt(2 tau) + eps) and `telescope_error` (e_0 <= C (J eps + e_J)).
+- Evaluator for h: Kuznetsov Prop. 3 (rigorous, O(ln^2(1/eps)) ops): reduce |u|<=1/2 by D1, expand 1/cosh via his eq. (29) into erfc terms H_K(+-z,tau) plus a finite sum with Euler-number coefficients, explicit tail bound. The Gauss-Laguerre variant (Sec. 3) has no rigorous bound. Alternative we control: trapezoid with analytic-strip error (poles of sech at (k+1/2) theta, so strip half-width c/2 ~ 0.35), error 2M/(e^{2 pi d/delta}-1); needs Poisson + contour-shifted Fourier decay (reuse the rectangle machinery).
+- Open: pick the h-evaluator, then renormalization (|z|<=1/2 via thetaSum_add_int_left, |tau|<=1/4 via parity split + conjugation), then Hiary Phase I.
