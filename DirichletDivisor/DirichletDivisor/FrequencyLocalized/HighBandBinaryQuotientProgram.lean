@@ -128,7 +128,7 @@ def copy (a b scratch : ℕ) : Prog :=
   seq (move a scratch)
     (loop scratch
       (seq (push a true) (push b true))
-      (seq (push a false) (push b false))
+      (seq (push a false) (push b false)))
 
 /-! ### Stack allocation for the quotient routine -/
 
@@ -170,7 +170,7 @@ def bodyDiv (r : Bool) : Prog :=
             seqs
               [ push sS (zbit x d c)
               , push sX x
-              , if bbit x d c then push sBOR true else skip ]))))
+              , if bbit x d c then push sBOR true else skip ])))))
 
 /-- One restoring-division digit, now retaining the final borrow decision
 as the quotient bit. The valid borrow stack is either `[true]` or empty:
