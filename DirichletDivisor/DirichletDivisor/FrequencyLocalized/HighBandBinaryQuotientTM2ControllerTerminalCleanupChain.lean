@@ -47,6 +47,60 @@ private theorem quotientTerminal_update_nextInput_ne
   Function.update_of_ne
     (Ne.symm (quotientStack_ne_nextInput M i)) bits S
 
+/-- Dispatch of the terminal `Dividend` clearing label. -/
+private theorem highBandMinFacQuotientProgram_terminalClearDividend
+    (M : HighBandMinFacMachine) :
+    highBandMinFacQuotientProgram M
+      (Sum.inr quotientTerminalClearDividendLabel) =
+        quotientClearStackStmt M ⟨sNR, by decide⟩
+          quotientTerminalClearDividendLabel
+          (Sum.inr quotientTerminalClearWidthLabel) := rfl
+
+/-- Dispatch of the terminal `Width` clearing label. -/
+private theorem highBandMinFacQuotientProgram_terminalClearWidth
+    (M : HighBandMinFacMachine) :
+    highBandMinFacQuotientProgram M
+      (Sum.inr quotientTerminalClearWidthLabel) =
+        quotientClearStackStmt M ⟨sW, by decide⟩
+          quotientTerminalClearWidthLabel
+          (Sum.inr quotientTerminalClearDivisorLabel) := rfl
+
+/-- Dispatch of the terminal `Divisor` clearing label. -/
+private theorem highBandMinFacQuotientProgram_terminalClearDivisor
+    (M : HighBandMinFacMachine) :
+    highBandMinFacQuotientProgram M
+      (Sum.inr quotientTerminalClearDivisorLabel) =
+        quotientClearStackStmt M ⟨sD, by decide⟩
+          quotientTerminalClearDivisorLabel
+          (Sum.inr quotientTerminalClearRemainderLabel) := rfl
+
+/-- Dispatch of the terminal `Remainder` clearing label. -/
+private theorem highBandMinFacQuotientProgram_terminalClearRemainder
+    (M : HighBandMinFacMachine) :
+    highBandMinFacQuotientProgram M
+      (Sum.inr quotientTerminalClearRemainderLabel) =
+        quotientClearStackStmt M ⟨sR, by decide⟩
+          quotientTerminalClearRemainderLabel
+          (Sum.inr quotientTerminalClearSeenLabel) := rfl
+
+/-- Dispatch of the terminal `Seen` clearing label. -/
+private theorem highBandMinFacQuotientProgram_terminalClearSeen
+    (M : HighBandMinFacMachine) :
+    highBandMinFacQuotientProgram M
+      (Sum.inr quotientTerminalClearSeenLabel) =
+        quotientClearStackStmt M ⟨sSEEN, by decide⟩
+          quotientTerminalClearSeenLabel
+          (Sum.inr quotientTerminalClearBufferLabel) := rfl
+
+/-- Dispatch of the terminal `Buffer` clearing label. -/
+private theorem highBandMinFacQuotientProgram_terminalClearBuffer
+    (M : HighBandMinFacMachine) :
+    highBandMinFacQuotientProgram M
+      (Sum.inr quotientTerminalClearBufferLabel) =
+        quotientClearStackStmt M ⟨sQ, by decide⟩
+          quotientTerminalClearBufferLabel
+          (Sum.inr quotientTerminalClearNextInputLabel) := rfl
+
 /-- The quotient-one terminal path clears sNR, sW, sD, sR, sSEEN, and sQ,
 then drains the persistent next-input buffer. The factor accumulator and all
 embedded minFac stacks are preserved throughout. -/
@@ -222,7 +276,7 @@ theorem highBandMinFacQuotientTerminalCleanup_reaches
       (highBandMinFacQuotientProgram M) iNR
       quotientTerminalClearDividendLabel
       (Sum.inr quotientTerminalClearWidthLabel)
-      S state nrBits hNR (by rfl)
+      S state nrBits hNR (highBandMinFacQuotientProgram_terminalClearDividend M)
 
   have hWRun :
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
@@ -236,7 +290,7 @@ theorem highBandMinFacQuotientTerminalCleanup_reaches
       (highBandMinFacQuotientProgram M) iW
       quotientTerminalClearWidthLabel
       (Sum.inr quotientTerminalClearDivisorLabel)
-      S₁ none wBits hW₁ (by rfl)
+      S₁ none wBits hW₁ (highBandMinFacQuotientProgram_terminalClearWidth M)
 
   have hDRun :
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
@@ -250,7 +304,7 @@ theorem highBandMinFacQuotientTerminalCleanup_reaches
       (highBandMinFacQuotientProgram M) iD
       quotientTerminalClearDivisorLabel
       (Sum.inr quotientTerminalClearRemainderLabel)
-      S₂ none dBits hD₂ (by rfl)
+      S₂ none dBits hD₂ (highBandMinFacQuotientProgram_terminalClearDivisor M)
 
   have hRRun :
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
@@ -264,7 +318,7 @@ theorem highBandMinFacQuotientTerminalCleanup_reaches
       (highBandMinFacQuotientProgram M) iR
       quotientTerminalClearRemainderLabel
       (Sum.inr quotientTerminalClearSeenLabel)
-      S₃ none rBits hR₃ (by rfl)
+      S₃ none rBits hR₃ (highBandMinFacQuotientProgram_terminalClearRemainder M)
 
   have hSeenRun :
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
@@ -278,7 +332,7 @@ theorem highBandMinFacQuotientTerminalCleanup_reaches
       (highBandMinFacQuotientProgram M) iSeen
       quotientTerminalClearSeenLabel
       (Sum.inr quotientTerminalClearBufferLabel)
-      S₄ none seenBits hSeen₄ (by rfl)
+      S₄ none seenBits hSeen₄ (highBandMinFacQuotientProgram_terminalClearSeen M)
 
   have hQRun :
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
@@ -292,7 +346,7 @@ theorem highBandMinFacQuotientTerminalCleanup_reaches
       (highBandMinFacQuotientProgram M) iQ
       quotientTerminalClearBufferLabel
       (Sum.inr quotientTerminalClearNextInputLabel)
-      S₅ none qBits hQ₅ (by rfl)
+      S₅ none qBits hQ₅ (highBandMinFacQuotientProgram_terminalClearBuffer M)
 
   have hBufferRun :=
     highBandMinFacQuotientTerminalBuffer_reaches
