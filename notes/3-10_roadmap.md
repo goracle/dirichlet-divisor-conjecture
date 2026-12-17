@@ -367,14 +367,14 @@ The current fixed wrapper table has the following call path:
    `sNR` and creates `sW` width markers, including one leading zero bit.
 3. Divisor alignment consumes width and factor-length markers in parallel,
    stores the consumed width markers on `sNT`, pads high divisor positions
-   with zeroes on `sD`,  restores `sW`, and transfers the factor bits into
+   with zeroes on `sD`, restores `sW`, and transfers the factor bits into
    the LSB-first divisor representation.
 4. The compiled quotient program runs in the same finite table. Its halt
    return is directed to quotient-output dispatch.
 5. The dispatcher distinguishes the canonical one-word quotient `[true]`
    from every other positive canonical quotient. For a nonterminal quotient,
    it prepares the next-input buffer and a second bit copy, restores the
-   persistent cofactor in LSB-first order, clears `sNR,sW,sD,sR,sSEEN),
+   persistent cofactor in LSB-first order, clears `sNR,sW,sD,sR,sSEEN`, 
    and jumps to the persistent loader. For quotient one, terminal cleanup
    drains `sNR,sW,sD,sR,sSEEN,sQ` and the next-input buffer, resets the
    wrapper-local state, and halts with the factor accumulator designated as
