@@ -55,12 +55,9 @@ private theorem quotientStreamOut_ne_scratch
     quotientStreamOutStack M ≠
       quotientStreamScratchStack M := by
   intro h
-  have h₁ :
-      Sum.inr quotientStreamOutIndex =
-        Sum.inr quotientStreamScratchIndex := by
-    injection h
-  have hidx : quotientStreamOutIndex = quotientStreamScratchIndex := by
-    injection h₁
+  change quotientStack M quotientStreamOutIndex =
+    quotientStack M quotientStreamScratchIndex at h
+  have hidx := quotientStack_injective M h
   exact (by decide :
     quotientStreamOutIndex ≠ quotientStreamScratchIndex) hidx
 
