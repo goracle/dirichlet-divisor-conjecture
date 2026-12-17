@@ -513,6 +513,14 @@ theorem quotientPrepareNextInputStmt_one_step
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   let out : HighBandMinFacQuotientStackIndex M :=
     quotientStack M ⟨sOUT, by decide⟩
+  let next : HighBandMinFacQuotientStackIndex M := nextInputBuffer M
+  let q : HighBandMinFacQuotientStackIndex M :=
+    quotientStack M ⟨sQ, by decide⟩
+  let S₁ := Function.update S out []
+  let S₂ := Function.update S₁ next
+    [some (M.machine.inputAlphabet.invFun true)]
+  let S₃ := Function.update S₂ q [true]
+  let S₄ := Function.update S₃ out []
   have hOut' : S out = [true] := hOut
   have hhead : (S out).head? = some true := by
     rw [hOut']
@@ -520,10 +528,33 @@ theorem quotientPrepareNextInputStmt_one_step
   have htail : (S out).tail = [] := by
     rw [hOut']
     rfl
-  simp only [quotientPrepareNextInputStmt, Turing.TM2.stepAux.eq_3]
-  rw [hhead, htail]
-  simp [quotientEmbedState, quotientStack, nextInputBuffer,
-    hNext, hQ, Function.update_apply]
+  have houtNext : out ≠ next := by
+    decide
+  have houtQ : out ≠ q := by
+    decide
+  have hS₁out : S₁ out = [] := by
+    simp [S₁]
+  have hS₂out : S₂ out = [] := by
+    dsimp [S₂]
+    rw [Function.update_of_ne houtNext]
+    exact hS₁out
+  have hS₃out : S₃ out = [] := by
+    dsimp [S₃]
+    rw [Function.update_of_ne houtQ]
+    exact hS₂out
+  change
+    Turing.TM2.stepAux
+      (quotientPrepareNextInputStmt M)
+      (quotientEmbedState M (some true)) S =
+      { l := some (Sum.inr quotientTerminalClearDividendLabel)
+        var := quotientEmbedState M none
+        stk := S₄ }
+  simp only [quotientPrepareNextInputStmt,
+    Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
+    Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
+    hhead, htail]
+  simp [quotientEmbedState, S₁, S₂, S₃, S₄,
+    hS₃out, houtNext, houtQ, Function.update_apply]
 
 /-- Stream the remaining canonical quotient bits. The next-input buffer
 becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
