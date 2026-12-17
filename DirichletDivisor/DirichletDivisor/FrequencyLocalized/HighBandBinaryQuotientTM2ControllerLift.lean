@@ -369,7 +369,7 @@ def quotientAlignDivisorStmt (M : HighBandMinFacMachine) :
             | _ => false)
           Turing.TM2.Stmt.halt
           (Turing.TM2.Stmt.goto
-            (fun _ => Sum.inr quotientRestoreWidthLabel)))))
+            (fun _ => Sum.inr quotientRestoreWidthLabel))))))
 
 /-- Put back the width markers stashed during alignment. This leaves sNT
 empty, as required by the quotient routine's initial-stack contract. -/
