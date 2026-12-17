@@ -64,7 +64,7 @@ theorem quotientClearStackPopStacks_of_ne
   have hstack : quotientStack M i ≠ quotientStack M j := by
     intro hij
     exact h (quotientStack_injective M hij)
-  exact Function.update_of_ne (Ne.symm hstack) bits S
+  exact Function.update_of_ne (Ne.symm hstack) _ S
 
 /-- One nonempty iteration of quotientClearStackStmt: consume the head,
 retain the suffix, and jump back to the same cleanup label. The target stack
