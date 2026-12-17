@@ -204,7 +204,7 @@ noncomputable def compileAt (whole : Prog) :
                 (fun x => embed (Sum.inr (Sum.inr x)))
                 (some (embed (Sum.inl ()))) hpf child
 termination_by p => sizeOf p
-decreasing_by all_goals omega
+decreasing_by all_goals simp_wf <;> omega
 
 /-- The concrete finite-control TM2 statement table for the complete
 binary quotient source program. Its labels are the finite syntax-tree
