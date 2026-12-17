@@ -56,10 +56,10 @@ theorem quotientClearStackPopStacks_of_ne
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   unfold quotientClearStackPopStacks
-  exact Function.update_of_ne
-    (show quotientStack M i ≠ quotientStack M j from
-      fun hstack => h (quotientStack_injective M hstack))
-    bits S
+  have hstack : quotientStack M i ≠ quotientStack M j := by
+    intro hij
+    exact h (quotientStack_injective M hij)
+  exact Function.update_of_ne (Ne.symm hstack) bits S
 
 /-- One nonempty iteration of quotientClearStackStmt: consume the head,
 retain the suffix, and jump back to the same cleanup label. The target stack
