@@ -217,6 +217,42 @@ noncomputable def binaryQuotientTM2Program :
     ((stackIndicesBelow_iff nStacks binaryQuotientProgram).1
       binaryQuotientProgram_stacks)
 
+/-! ### Finite-machine package -/
+
+/-- The compiled quotient control table as a genuine finite-alphabet TM2.
+The public input is the MSB-first dividend stack and the public output is
+the canonical LSB-first quotient stack. Width markers and divisor bits are
+prepared on their reserved auxiliary stacks by the surrounding wrapper. -/
+noncomputable def binaryQuotientFinTM2 : Turing.FinTM2 := by
+  letI : DecidableEq (Fin nStacks) := inferInstance
+  letI : Fintype (Fin nStacks) := inferInstance
+  letI : Fintype (ProgNode binaryQuotientProgram) :=
+    progNodeFintype binaryQuotientProgram
+  letI : Fintype (Option Bool) := inferInstance
+  letI : Fintype Bool := inferInstance
+  exact
+    { K := Fin nStacks
+      kDecidableEq := inferInstance
+      kFin := inferInstance
+      k₀ := ⟨sNR, by decide⟩
+      k₁ := ⟨sOUT, by decide⟩
+      Γ := QuotientGamma
+      Λ := ProgNode binaryQuotientProgram
+      main := progNodeEntry binaryQuotientProgram
+      ΛFin := inferInstance
+      σ := Option Bool
+      initialState := none
+      σFin := inferInstance
+      Γk₀Fin := inferInstance
+      m := binaryQuotientTM2Program }
+
+/-- Every stack alphabet in the compiled quotient machine is finite. -/
+theorem binaryQuotientFinTM2_finiteAlphabets :
+    ∀ k, Finite ((binaryQuotientFinTM2).Γ k) := by
+  intro k
+  change Finite Bool
+  exact Finite.of_fintype Bool
+
 /-- The compiled quotient control table has a finite label type. -/
 theorem binaryQuotientTM2Program_finiteLabels :
     Finite (ProgNode binaryQuotientProgram) :=
