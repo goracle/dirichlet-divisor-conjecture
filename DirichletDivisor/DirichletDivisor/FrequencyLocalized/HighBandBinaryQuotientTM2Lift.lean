@@ -1,0 +1,222 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Step
+public import DirichletDivisor.FrequencyLocalized.HighBandMinFacPersistentRestart
+
+@[expose] public section
+
+/-!
+# Lift the quotient TM2 into the persistent minFac stack layout
+
+The persistent controller already owns four auxiliary stacks and embeds the
+fixed minFac machine. This file lifts each quotient instruction into the
+disjoint sixteen-stack region reserved by HighBandBinaryQuotientPersistentLayout.
+It also turns the quotient machine's halt into a goto to a wrapper return
+label, so the quotient code can be called as a subroutine of one larger TM2.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+namespace HighBandBinaryQuotientTM2Lift
+
+open HighBandBinaryQuotientProgram
+open HighBandBinaryQuotientTM2Compiler
+open HighBandBinaryQuotientTM2Step
+open HighBandBinaryQuotientPersistentLayout
+
+/-- Wrapper labels: the four persistent-controller phases, plus the
+syntax-tree labels of the quotient subroutine. -/
+abbrev QuotientLiftLabel :=
+  Sum (Bool × Bool) (ProgNode binaryQuotientProgram)
+
+/-- Wrapper-local state: either the persistent-controller scratch state or
+the quotient routine's one-bit dispatch state. -/
+abbrev QuotientLiftLocalState (M : HighBandMinFacMachine) :=
+  Sum (HighBandMinFacPersistentLocalState M) (Option Bool)
+
+/-- Complete label type after embedding the external minFac table. -/
+abbrev QuotientLiftGlobalLabel (M : HighBandMinFacMachine) :=
+  HighBandLiftLabel M QuotientLiftLabel
+
+/-- Complete finite internal-state type after embedding minFac. -/
+abbrev QuotientLiftGlobalState (M : HighBandMinFacMachine) :=
+  HighBandLiftState M (QuotientLiftLocalState M)
+
+/-- Complete stack alphabet for the embedded minFac, persistent buffers,
+and the sixteen Boolean quotient stacks. -/
+abbrev QuotientLiftGlobalAlphabet (M : HighBandMinFacMachine) :=
+  highBandLiftAlphabet M HighBandMinFacQuotientAuxIndex
+    (HighBandMinFacQuotientAuxAlphabet M)
+
+/-- Embed a quotient-local state into the quotient side of the combined
+wrapper-local state. -/
+def quotientEmbedState (M : HighBandMinFacMachine) (s : Option Bool) :
+    QuotientLiftGlobalState M :=
+  Sum.inr (Sum.inr s)
+
+/-- Project a combined state to the quotient-local component. The fallback
+value is used only on states outside the quotient subroutine. -/
+def quotientProjectState (M : HighBandMinFacMachine)
+    (s : QuotientLiftGlobalState M) : Option Bool :=
+  match s with
+  | Sum.inl _ => none
+  | Sum.inr (.inl _) => none
+  | Sum.inr (.inr q) => q
+
+/-- Return state after a quotient subroutine has halted. The persistent
+controller's next phase overwrites this scratch state before reading it. -/
+def quotientReturnState (M : HighBandMinFacMachine) :
+    QuotientLiftGlobalState M :=
+  Sum.inr
+    (Sum.inl
+      (Sum.inl
+        (none : Option (Option (M.machine.tm.Γ M.machine.tm.k₁))))
+
+/-- Place a finite-family quotient stack configuration in the disjoint
+quotient region of the enlarged minFac/persistent stack layout. -/
+def quotientLiftStacks (M : HighBandMinFacMachine)
+    (S : Fin nStacks → List Bool) :
+    ∀ k : HighBandMinFacQuotientStackIndex M,
+      List (QuotientLiftGlobalAlphabet M k)
+  | .inl _ => []
+  | .inr (.inl _) => []
+  | .inr (.inr i) => S i
+
+@[simp] theorem quotientLiftStacks_at_quotient
+    (M : HighBandMinFacMachine) (S : Fin nStacks → List Bool)
+    (i : Fin nStacks) :
+    quotientLiftStacks M S (quotientStack M i) = S i :=
+  rfl
+
+/-- Updating any one quotient stack commutes with the disjoint-sum
+embedding into the persistent wrapper's stack family. -/
+theorem quotientLiftStacks_update
+    (M : HighBandMinFacMachine) (S : Fin nStacks → List Bool)
+    (i : Fin nStacks) (xs : List Bool) :
+    Function.update (quotientLiftStacks M S) (quotientStack M i) xs =
+      quotientLiftStacks M (Function.update S i xs) := by
+  funext k
+  cases k with
+  | inl k =>
+      simp [quotientLiftStacks, quotientStack, Function.update_apply]
+  | inr w =>
+      cases w with
+      | inl w =>
+          simp [quotientLiftStacks, quotientStack, Function.update_apply]
+      | inr j =>
+          by_cases hj : j = i
+          · subst j
+            simp [quotientLiftStacks, quotientStack, Function.update_apply]
+          · simp [quotientLiftStacks, quotientStack,
+              Function.update_apply, hj]
+
+/-- Configuration embedding for the quotient subroutine. Nonterminal labels
+and quotient state remain in the quotient summand. A source halt becomes
+the designated wrapper return label and restores a persistent-local state. -/
+def quotientLiftCfg (M : HighBandMinFacMachine)
+    (returnLabel : QuotientLiftLabel)
+    (c : Turing.TM2.Cfg QuotientGamma
+      (ProgNode binaryQuotientProgram) (Option Bool)) :
+    Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) where
+  l := match c.l with
+    | none => some (Sum.inr returnLabel)
+    | some label => some (Sum.inr (Sum.inr label))
+  var := match c.l with
+    | none => quotientReturnState M
+    | some _ => quotientEmbedState M c.var
+  stk := quotientLiftStacks M c.stk
+
+/-- Lift a quotient statement to the combined finite stack/state/label
+space. Its halt leaf is changed into a return to the supplied wrapper label. -/
+def liftQuotientStmt (M : HighBandMinFacMachine)
+    (returnLabel : QuotientLiftLabel) :
+    QuotientStmt (ProgNode binaryQuotientProgram) →
+      Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)
+  | .push k f q =>
+      .push (quotientStack M k)
+        (fun s => f (quotientProjectState M s))
+        (liftQuotientStmt M returnLabel q)
+  | .peek k f q =>
+      .peek (quotientStack M k)
+        (fun s head =>
+          quotientEmbedState M (f (quotientProjectState M s) head))
+        (liftQuotientStmt M returnLabel q)
+  | .pop k f q =>
+      .pop (quotientStack M k)
+        (fun s head =>
+          quotientEmbedState M (f (quotientProjectState M s) head))
+        (liftQuotientStmt M returnLabel q)
+  | .load f q =>
+      .load (fun s => quotientEmbedState M (f (quotientProjectState M s)))
+        (liftQuotientStmt M returnLabel q)
+  | .branch f qt qf =>
+      .branch (fun s => f (quotientProjectState M s))
+        (liftQuotientStmt M returnLabel qt)
+        (liftQuotientStmt M returnLabel qf)
+  | .goto f =>
+      .goto (fun s =>
+        Sum.inr (Sum.inr (f (quotientProjectState M s))))
+  | .halt =>
+      .load (fun _ => quotientReturnState M)
+        (.goto (fun _ => Sum.inr returnLabel))
+
+/-- The lifted statement simulates exactly one source TM2 statement
+transition. Stack pushes, peeks, pops, loads, branches, and gotos preserve
+the quotient embedding; halt is redirected to the wrapper return port. -/
+theorem liftQuotientStmt_stepAux
+    (M : HighBandMinFacMachine)
+    (returnLabel : QuotientLiftLabel)
+    (q : QuotientStmt (ProgNode binaryQuotientProgram))
+    (state : Option Bool) (S : Fin nStacks → List Bool) :
+    Turing.TM2.stepAux
+      (liftQuotientStmt M returnLabel q)
+      (quotientEmbedState M state) (quotientLiftStacks M S) =
+      quotientLiftCfg M returnLabel (Turing.TM2.stepAux q state S) := by
+  induction q generalizing state S with
+  | push k f q ih =>
+      simp only [liftQuotientStmt.eq_1, Turing.TM2.stepAux.eq_1]
+      have hstacks := quotientLiftStacks_update
+        M S k (f state :: S k)
+      rw [hstacks]
+      exact ih (f state) (Function.update S k (f state :: S k))
+  | peek k f q ih =>
+      simp only [liftQuotientStmt.eq_2, Turing.TM2.stepAux.eq_2]
+      have hhead :
+          (quotientLiftStacks M S (quotientStack M k)).head? =
+            (S k).head? := by
+        simp
+      rw [hhead]
+      exact ih (f state (S k).head?) S
+  | pop k f q ih =>
+      simp only [liftQuotientStmt.eq_3, Turing.TM2.stepAux.eq_3]
+      have hhead :
+          (quotientLiftStacks M S (quotientStack M k)).head? =
+            (S k).head? := by
+        simp
+      have htail :
+          (quotientLiftStacks M S (quotientStack M k)).tail =
+            (S k).tail := by
+        simp
+      rw [hhead, htail]
+      have hstacks := quotientLiftStacks_update M S k (S k).tail
+      rw [hstacks]
+      exact ih (f state (S k).head?)
+        (Function.update S k (S k).tail)
+  | load f q ih =>
+      simp only [liftQuotientStmt.eq_4, Turing.TM2.stepAux.eq_4]
+      exact ih (f state) S
+  | branch f qt qf iht ihf =>
+      simp only [liftQuotientStmt.eq_5, Turing.TM2.stepAux.eq_5]
+      cases hf : f state <;> simp [hf, iht, ihf]
+  | goto f =>
+      simp [liftQuotientStmt, Turing.TM2.stepAux,
+        quotientLiftCfg, quotientEmbedState, quotientProjectState]
+  | halt =>
+      simp [liftQuotientStmt, Turing.TM2.stepAux,
+        quotientLiftCfg, quotientReturnState]
+
+end HighBandBinaryQuotientTM2Lift
+end ThreeTen
+end DirichletDivisor
