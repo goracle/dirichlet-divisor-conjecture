@@ -511,9 +511,19 @@ theorem quotientPrepareNextInputStmt_one_step
               (quotientStack M ⟨sQ, by decide⟩) [true])
             (quotientStack M ⟨sOUT, by decide⟩) [] } := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  simp [quotientPrepareNextInputStmt, Turing.TM2.stepAux,
-    quotientStack, nextInputBuffer, hOut, hNext, hQ,
-    Function.update_apply]
+  let out : HighBandMinFacQuotientStackIndex M :=
+    quotientStack M ⟨sOUT, by decide⟩
+  have hOut' : S out = [true] := hOut
+  have hhead : (S out).head? = some true := by
+    rw [hOut']
+    rfl
+  have htail : (S out).tail = [] := by
+    rw [hOut']
+    rfl
+  simp only [quotientPrepareNextInputStmt, Turing.TM2.stepAux.eq_3]
+  rw [hhead, htail]
+  simp [quotientEmbedState, quotientStack, nextInputBuffer,
+    hNext, hQ, Function.update_apply]
 
 /-- Stream the remaining canonical quotient bits. The next-input buffer
 becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
