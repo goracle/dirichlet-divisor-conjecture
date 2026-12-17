@@ -303,7 +303,7 @@ theorem highBandMinFacQuotientTerminalCleanup_reaches
       (hDRun.trans
         (hRRun.trans
           (hSeenRun.trans
-            (hQRun.trans hBufferRun))))
+            (hQRun.trans hBufferRun)))))
 
 end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
