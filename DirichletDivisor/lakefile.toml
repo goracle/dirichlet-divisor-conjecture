@@ -17,8 +17,13 @@ maxSynthPendingDepth = 3
 
 [[require]]
 name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.37.0-rc1"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "5eceea9073037a033fd61c84f586d182422eb7f2"
 
 [[lean_lib]]
 name = "DirichletDivisor"
