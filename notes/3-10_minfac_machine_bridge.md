@@ -273,6 +273,30 @@ accumulator to `primeFactorsList`, and the single-run time theorem are also
 still required. The current transition lemmas establish the fixed control
 table and its local stack actions only.
 
+## Persistent-cofactor setup (2026-12-17)
+
+New module `HighBandMinFacPersistentRestart.lean` adds a fixed controller
+with four wrapper phases and four auxiliary stacks. Before the first minFac
+call, the copy phase drains the external input stack onto scratch. The restore
+phase drains scratch while pushing each symbol both back to the embedded
+minFac input stack and onto a dedicated persistent-cofactor stack. The two
+passes therefore restore the exact input word while creating an independent
+copy of the original dividend.
+
+The remaining two phases carry forward the already established factor-save
+and buffered-next-input-load actions. In particular, the original input/output
+stack coincidence (k_0=k_1) no longer destroys the dividend needed by
+quotient computation: the persistent copy is on a wrapper-owned stack that
+the minFac subroutine does not touch.
+
+The source includes one-step configuration equations for each of the four
+phases and a list-level reverse/reverse identity. The module is imported by
+`FrequencyLocalized.lean` and awaits local build validation. It does not yet
+implement the quotient-output routine; that routine must read the persistent
+dividend and the current factor, write the quotient encoding in reverse order
+to the next-input buffer, and preserve the factor accumulator. The terminal
+test and global invariant are also still open.
+
 ## Source-level composition lead (2026-12-16)
 
 A second route is visible in the external repository's lower-level compiler, and is
@@ -368,11 +392,12 @@ The arithmetic costs of these wrapper operations are already modeled in the high
 
 ## Next checkpoint
 
-Run `git pull && lake build` to validate `HighBandMinFacRestartController.lean`
-and its import through `FrequencyLocalized.lean`. If green, the next
-construction is the binary quotient-output routine: compute the exact
-quotient from the preserved input/cofactor state and write
-`encodeNat (n / Nat.minFac n)` in reverse order to the controller's
-next-input buffer. Then add the terminal test for cofactor one and prove the
-global factor-accumulator invariant. The one-call lift and lifted restart
-trace have already been locally build-validated; do not re-prove them.
+Run `git pull && lake build` to validate `HighBandMinFacPersistentRestart.lean`
+and its import through `FrequencyLocalized.lean`. If green, formalize the
+quotient-producing long-division pass on the persistent dividend and current
+factor, including the quotient bit emitted at each remainder update. The
+quotient word must be trimmed to Mathlib's canonical `encodeNat` form and
+placed in reverse order on the next-input buffer. Then add the cofactor-one
+terminal branch and prove the global factor-accumulator invariant. The
+one-call lift, lifted restart trace, and two-loop controller have already
+been locally build-validated; do not re-prove them.
