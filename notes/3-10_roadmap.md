@@ -32,7 +32,7 @@ particular:
 reachability for the quotient-output stream loop and the persistent-cofactor
 restoration loop. `HighBandBinaryQuotientTM2ControllerRestartCleanup`
 composes the five ordinary clears (`sNR,sW,sD,sR,sSEEN`) and reaches the
-persistent input-loader label `(true,true)), preserving both the next-input
+persistent input-loader label `(true,true)`, preserving both the next-input
 buffer and the restored cofactor. Both modules are registered in the import
 aggregator. They still need a local `lake build`.
 
@@ -476,13 +476,11 @@ snapshots. It proves that the dispatcher writes `[true]` to `sQ` and one
 symbol to the next-input buffer, leaves the other five cleanup stacks
 unchanged, and then invokes the full terminal cleanup chain to halt.
 
-This new theorem and its aggregator import are source-added in commits
-`b22a27d` and `4dd4116`; they are **awaiting user local build validation**.
-Once green, this closes the quotient-one branch from the output-dispatch
-configuration through halt. It does not yet prove the quotient program
-reaches that dispatch configuration, nor the nonterminal restart branch.
-The next work after validation is the nonterminal output-transfer loop,
-persistent-cofactor restoration, and ordinary five-stack cleanup/restart
-composition, followed by the global factor-product invariant and one-run
-time theorem.
+The user has since confirmed this module and its aggregator import
+green. Thus the quotient-one branch is now configuration-level closed from
+the output-dispatch configuration through halt. This still does not prove
+that the quotient program reaches that dispatch configuration, nor the
+nonterminal restart branch. The current nonterminal loop and cleanup
+additions are recorded in the authoritative live checkpoint at the top of
+this roadmap and await their next local build.
 
