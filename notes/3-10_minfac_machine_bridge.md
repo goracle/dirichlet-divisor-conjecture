@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16).** The user has now confirmed a green full-repository build for the concrete one-call lift, including `highBandMinFacLiftOneCallFinTM2`, its exact wrapped binary input/output, its actual execution witness with one return transition, the `TM2ComputableInTime` bundle, and the one-call subexponential envelope. The user also reports a green build for the source immediately preceding the new lifted-restart-trace module. The newest addition, `HighBandLiftedRestartTrace.lean` (main commit `0e8e298`, imported by `FrequencyLocalized.lean` in `9f6cf9a`), rebuilds the repeated trace using actual runs of that one fixed lifted finite TM2 and proves its accumulated time budget remains (n^{o(1)}). This newest module is **awaiting local build validation**.
+**Status (2026-12-16).** The user has confirmed green full-repository builds for the concrete one-call lift, `HighBandLiftedRestartTrace.lean`, the persistent four-phase restart controller, and `HighBandBinaryQuotientSpec.lean`. The lifted trace uses actual runs of one fixed finite TM2 and proves the accumulated repeated-call time budget is (n^{o(1)}); the persistent controller preserves the original input in a wrapper-owned stack even when the minFac input/output stack indices coincide. The initial `HighBandBinaryQuotientProgram.lean` source version also built after its parser fixes. Commit `583e028` subsequently adds the final high-carry subtraction pass and its local lemmas; that correction is awaiting local build validation. The concrete quotient routine is still not semantically proved or compiled into the persistent TM2.
 
 ## External machine statement
 
@@ -326,12 +326,12 @@ quotient computation: the persistent copy is on a wrapper-owned stack that
 the minFac subroutine does not touch.
 
 The source includes one-step configuration equations for each of the four
-phases and a list-level reverse/reverse identity. The module is imported by
-`FrequencyLocalized.lean` and awaits local build validation. It does not yet
-implement the quotient-output routine; that routine must read the persistent
-dividend and the current factor, write the quotient encoding in reverse order
-to the next-input buffer, and preserve the factor accumulator. The terminal
-test and global invariant are also still open.
+phases and a list-level reverse/reverse identity. The user has confirmed the
+module green in the full repository build. It does not yet implement the
+quotient-output routine; that routine must read the persistent dividend and
+the current factor, write the quotient encoding in reverse order to the
+next-input buffer, and preserve the factor accumulator. The terminal test and
+global invariant are also still open.
 
 ## Source-level composition lead (2026-12-16)
 
@@ -436,15 +436,26 @@ dividend stack and restores the divisor stack; its final remainder is on
 `sR`. The setup contract supplies a common width, an MSB-first padded dividend,
 and an equally wide LSB-first divisor.
 
-The module proves the program's finite stack bound and loop well-formedness by
-computation. **It does not yet prove the source program's arithmetic semantics,
-its quadratic cost, or compile it into TM2.** The existing
-`HighBandBinaryQuotientSpec` is the arithmetic target: the next proof must show
-that this concrete stack program realizes its digit/stream function and that
-the trimmed `sOUT` stack is the exact quotient encoding when the divisor
-divides the dividend. The source adapts code from the Apache-2.0 upstream
-repository; its license is included at
-`licenses/Apache-2.0-SubexponentialDeterministicFactoring.txt`.
+The user confirmed the initial source version builds after its parser fixes.
+A subsequent correctness audit caught a missing high carry: after processing
+the (w) low bits, the pending top bit of (2R+b) must still be subtracted
+against the divisor's implicit zero-extension. Commit `583e028` adds
+`finishDiv` after the low-bit loop, updates the final borrow using this
+high bit, proves the one-bit full-subtractor identity
+`zbit_bbit_sub_spec`, and gives the local stack-effect theorem
+`finishDiv_exec`. This correction is awaiting the next local build.
+
+Even after that correction builds, the source remains a definition plus local
+lemmas: **the full source program's arithmetic semantics, quadratic cost, and
+TM2 compilation are still open.** The arithmetic target is
+`HighBandBinaryQuotientSpec`: prove that, under a common positive width,
+an MSB-first dividend and equally wide LSB-first divisor (zero-padded to that
+width), the program realizes the restoring-division digit/stream function.
+This includes proving that the discarded high difference bit is zero whenever
+the incoming remainder is below the divisor. Then show the trimmed `sOUT`
+stack is the exact quotient encoding when the divisor divides the dividend.
+The source adapts code from the Apache-2.0 upstream repository; its license is
+included at `licenses/Apache-2.0-SubexponentialDeterministicFactoring.txt`.
 
 ## What this still does not prove
 
@@ -458,14 +469,14 @@ The arithmetic costs of these wrapper operations are already modeled in the high
 
 ## Next checkpoint
 
-Run `git pull && lake build` to validate the newly imported
-`HighBandBinaryQuotientProgram.lean`; the user has already confirmed the
-persistent restart controller and arithmetic quotient specification green.
-If this source module is green, prove its `SProg` execution invariant against
-`HighBandBinaryQuotientSpec`, including the final remainder and canonical
-quotient stack, and establish the quadratic source-cost bound. Then compile
-that source program to a finite TM2 and embed its table in the persistent
-minFac controller. After the quotient is loaded, add the cofactor-one terminal
-branch and prove the global factor-accumulator invariant. The one-call lift,
-lifted restart trace, and existing controller proofs are already build-green;
-do not re-prove them.
+First run `git pull && lake build` to validate commit `583e028`'s
+high-carry correction. Once green, prove the source stack primitives
+(`move`, `copy`, and the bit-subtraction loop) against explicit list
+invariants, then prove the digit and stream semantics against
+`HighBandBinaryQuotientSpec`, including the final remainder, zero high
+difference bit, and canonical quotient stack. Establish the quadratic source
+cost in the common width. Next compile the fixed source program to a finite
+TM2 and embed its table in the persistent minFac controller; after quotient
+transfer, add the cofactor-one terminal branch and prove the global
+factor-accumulator invariant. The one-call lift, lifted restart trace, and
+persistent controller proofs are already build-green; do not re-prove them.
