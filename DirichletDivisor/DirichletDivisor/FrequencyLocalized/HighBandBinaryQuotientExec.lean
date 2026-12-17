@@ -727,16 +727,19 @@ theorem highBandBinaryQuotient_divstep_exec_of_bounds
     · have hb : pass.2.2.2 = false := by
         rw [hborrow]
         simp [hlt]
-      simp only [hb, if_false]
+      simp only [hb]
       exact hstep.2.2.2.2 hb
   have hquotientBit :
       !pass.2.2.2 = decide (d ≤ 2 * r + b.toNat) := by
-    rw [hborrow]
-    by_cases hlt : 2 * r + b.toNat < d
-    · have hnot : ¬ d ≤ 2 * r + b.toNat := by omega
-      simp [hlt, hnot]
-    · have hge : d ≤ 2 * r + b.toNat := by omega
-      simp [hlt, hge]
+    calc
+      !pass.2.2.2 = !(decide (2 * r + b.toNat < d)) :=
+        congrArg Bool.not hborrow
+      _ = decide (d ≤ 2 * r + b.toNat) := by
+        by_cases hlt : 2 * r + b.toNat < d
+        · have hnot : ¬ d ≤ 2 * r + b.toNat := by omega
+          simp [hlt, hnot]
+        · have hge : d ≤ 2 * r + b.toNat := by omega
+          simp [hlt, hge]
   have hshift : pass.2.2.1 = false := hstep.2.2.1
   have hexec :=
     highBandBinaryQuotient_divstep_exec
@@ -755,14 +758,16 @@ theorem highBandBinaryQuotient_divstep_exec_of_bounds
       ∧ ((divstepWithQuotient b).exec S) sDT = []
       ∧ ((divstepWithQuotient b).exec S) sS = []
       ∧ ((divstepWithQuotient b).exec S) sX = []
-  rw [hexec.1, hselected]
-  constructor
-  · exact hexec.2.1
-  constructor
-  · rw [hexec.2.2.1, hquotientBit]
-  exact ⟨hexec.2.2.2.1, hexec.2.2.2.2.1,
-    hexec.2.2.2.2.2.1, hexec.2.2.2.2.2.2.1,
-    hexec.2.2.2.2.2.2.2⟩
+  rcases hexec with
+    ⟨hRemExec, hDivExec, hQuotExec, hPrevExec, hBorExec,
+      hDtExec, hSExec, hXExec⟩
+  rw [hRemExec, hselected]
+  have hQuotFinal :
+      ((divstepWithQuotient b).exec S) sQ =
+        decide (d ≤ 2 * r + b.toNat) :: q := by
+    rw [hQuotExec, hquotientBit]
+  exact ⟨rfl, hDivExec, hQuotFinal, hPrevExec, hBorExec,
+    hDtExec, hSExec, hXExec⟩
 
 end HighBandBinaryQuotientExec
 end ThreeTen
