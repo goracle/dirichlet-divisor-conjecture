@@ -65,7 +65,7 @@ theorem cost_le_costBound (p : Prog) :
           · simp only [hs]
             exact Nat.add_le_add_left
               (le_trans (ihpf h.2.1 (Function.update S k bs))
-                (le_trans (Nat.le_max_right _ _) (Nat.le_max_left _ _))) 1
+                (le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _))) 1
           · simp only [hs]
             exact Nat.add_le_add_left
               (le_trans (ihpt h.1 (Function.update S k bs))
@@ -78,7 +78,6 @@ theorem cost_le_costBound (p : Prog) :
   | loop k pt pf =>
       intro h S
       simp only [LoopFree] at h
-      exact False.elim h
 
 /-- Uniform iteration bound for a loop whose body cost is bounded in every
 state. The controller contributes one unit per iteration and one terminal
