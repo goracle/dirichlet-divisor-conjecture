@@ -1519,6 +1519,259 @@ theorem highBandBinaryQuotient_strip_exec
           highBandStripAux false q.reverse []
   refine ⟨hQpres, hloop.1, hloop.2.1, hloop.2.2⟩
 
+
+
+/-- The fixed-width representation of zero is the all-false word. -/
+theorem highBandBinaryBitsW_zero (w : ℕ) :
+    highBandBinaryBitsW w 0 = List.replicate w false := by
+  induction w with
+  | zero => rfl
+  | succ w ih =>
+      simp [highBandBinaryBitsW, ih]
+
+/-- Exact execution of the complete long-division phase. The controller
+stack sW supplies the width; binaryLongDivision copies it to sCNT,
+initializes a zero remainder of that width, executes the quotient stream,
+and restores the dividend from sNT to sNR. -/
+theorem highBandBinaryQuotient_binaryLongDivision_exec
+    (w d : ℕ) (marks bits : List Bool) (S : Stacks)
+    (hw : 1 ≤ w) (hd : 0 < d)
+    (hdbound : d ≤ 2 ^ (w - 1))
+    (hmarks : marks.length = w)
+    (hW : S sW = marks)
+    (hNR : S sNR = bits)
+    (hD : S sD = highBandBinaryBitsW w d)
+    (hR : S sR = [])
+    (hCNT : S sCNT = [])
+    (hTMP : S sTMP = [])
+    (hNT : S sNT = [])
+    (hPREV : S sPREV = [])
+    (hBOR : S sBOR = [])
+    (hDT : S sDT = [])
+    (hS : S sS = [])
+    (hX : S sX = [])
+    (hQ : S sQ = []) :
+    let T := binaryLongDivision.exec S
+    T sNR = bits
+      ∧ T sR =
+          highBandBinaryBitsW w (highBandBinaryDivStream d 0 bits).2
+      ∧ T sD = highBandBinaryBitsW w d
+      ∧ T sQ = (highBandBinaryDivStream d 0 bits).1.reverse
+      ∧ T sW = marks
+      ∧ T sCNT = []
+      ∧ T sTMP = []
+      ∧ T sNT = []
+      ∧ T sPREV = []
+      ∧ T sBOR = []
+      ∧ T sDT = []
+      ∧ T sS = []
+      ∧ T sX = [] := by
+  let S₁ : Stacks := (copy sW sCNT sTMP).exec S
+  have hcopy :=
+    highBandBinaryQuotient_copy_exec
+      sW sCNT sTMP S (by decide) (by decide) (by decide) hTMP
+  have h1W : S₁ sW = marks := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hW]
+  have h1NR : S₁ sNR = bits := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hNR]
+  have h1D : S₁ sD = highBandBinaryBitsW w d := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hD]
+  have h1R : S₁ sR = [] := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hR]
+  have h1CNT : S₁ sCNT = marks := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hW, hCNT]
+  have h1TMP : S₁ sTMP = [] := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP]
+  have h1NT : S₁ sNT = [] := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hNT]
+  have h1PREV : S₁ sPREV = [] := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hPREV]
+  have h1BOR : S₁ sBOR = [] := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hBOR]
+  have h1DT : S₁ sDT = [] := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hDT]
+  have h1S : S₁ sS = [] := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hS]
+  have h1X : S₁ sX = [] := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hX]
+  have h1Q : S₁ sQ = [] := by
+    rw [hcopy]
+    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hQ]
+
+  let S₂ : Stacks :=
+    (Prog.loop sCNT (Prog.push sR false) (Prog.push sR false)).exec S₁
+  have hfill :=
+    highBandBinaryQuotient_zeroFill_exec sCNT sR (by decide)
+      marks S₁ h1CNT
+  have h2R : S₂ sR = highBandBinaryBitsW w 0 := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1R, hmarks,
+      highBandBinaryBitsW_zero]
+  have h2CNT : S₂ sCNT = [] := by
+    rw [hfill]
+    simp [S₂, Function.update_apply]
+  have h2NR : S₂ sNR = bits := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1NR]
+  have h2D : S₂ sD = highBandBinaryBitsW w d := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1D]
+  have h2W : S₂ sW = marks := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1W]
+  have h2TMP : S₂ sTMP = [] := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1TMP]
+  have h2NT : S₂ sNT = [] := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1NT]
+  have h2PREV : S₂ sPREV = [] := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1PREV]
+  have h2BOR : S₂ sBOR = [] := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1BOR]
+  have h2DT : S₂ sDT = [] := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1DT]
+  have h2S : S₂ sS = [] := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1S]
+  have h2X : S₂ sX = [] := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1X]
+  have h2Q : S₂ sQ = [] := by
+    rw [hfill]
+    simp [S₂, Function.update_apply, h1Q]
+
+  let S₃ : Stacks :=
+    (Prog.loop sNR
+      (seq (push sNT true) (divstepWithQuotient true))
+      (seq (push sNT false) (divstepWithQuotient false))).exec S₂
+  have hstream :=
+    highBandBinaryQuotient_exec_stream
+      w d hw hd hdbound bits 0 S₂ []
+      (by omega) h2NR h2R h2D h2PREV h2BOR h2DT h2S h2X h2Q
+  dsimp only at hstream
+  have h3NR : S₃ sNR = [] := hstream.1
+  have h3R :
+      S₃ sR =
+        highBandBinaryBitsW w (highBandBinaryDivStream d 0 bits).2 :=
+    hstream.2.1
+  have h3D : S₃ sD = highBandBinaryBitsW w d := hstream.2.2.1
+  have h3Q :
+      S₃ sQ = (highBandBinaryDivStream d 0 bits).1.reverse := by
+    simpa using hstream.2.2.2.1
+  have h3NT : S₃ sNT = bits.reverse := by
+    simpa [h2NT] using hstream.2.2.2.2.1
+  have h3PREV : S₃ sPREV = [] := hstream.2.2.2.2.2.1
+  have h3BOR : S₃ sBOR = [] := hstream.2.2.2.2.2.2.1
+  have h3DT : S₃ sDT = [] := hstream.2.2.2.2.2.2.2.1
+  have h3S : S₃ sS = [] := hstream.2.2.2.2.2.2.2.2.1
+  have h3X : S₃ sX = [] := hstream.2.2.2.2.2.2.2.2.2
+  have h3W : S₃ sW = marks := by
+    calc
+      S₃ sW = S₂ sW :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          (Prog.loop sNR
+            (seq (push sNT true) (divstepWithQuotient true))
+            (seq (push sNT false) (divstepWithQuotient false)))
+          S₂ sW (by decide)
+      _ = marks := h2W
+  have h3CNT : S₃ sCNT = [] := by
+    calc
+      S₃ sCNT = S₂ sCNT :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          (Prog.loop sNR
+            (seq (push sNT true) (divstepWithQuotient true))
+            (seq (push sNT false) (divstepWithQuotient false)))
+          S₂ sCNT (by decide)
+      _ = [] := h2CNT
+  have h3TMP : S₃ sTMP = [] := by
+    calc
+      S₃ sTMP = S₂ sTMP :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          (Prog.loop sNR
+            (seq (push sNT true) (divstepWithQuotient true))
+            (seq (push sNT false) (divstepWithQuotient false)))
+          S₂ sTMP (by decide)
+      _ = [] := h2TMP
+
+  let S₄ : Stacks := (move sNT sNR).exec S₃
+  have hmove :=
+    highBandBinaryQuotient_move_exec sNT sNR (by decide) S₃
+  have h4NR : S₄ sNR = bits := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3NT, h3NR]
+  have h4NT : S₄ sNT = [] := by
+    rw [hmove]
+    simp [S₄, Function.update_apply]
+  have h4R : S₄ sR =
+      highBandBinaryBitsW w (highBandBinaryDivStream d 0 bits).2 := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3R]
+  have h4D : S₄ sD = highBandBinaryBitsW w d := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3D]
+  have h4Q :
+      S₄ sQ = (highBandBinaryDivStream d 0 bits).1.reverse := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3Q]
+  have h4W : S₄ sW = marks := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3W]
+  have h4CNT : S₄ sCNT = [] := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3CNT]
+  have h4TMP : S₄ sTMP = [] := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3TMP]
+  have h4PREV : S₄ sPREV = [] := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3PREV]
+  have h4BOR : S₄ sBOR = [] := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3BOR]
+  have h4DT : S₄ sDT = [] := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3DT]
+  have h4S : S₄ sS = [] := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3S]
+  have h4X : S₄ sX = [] := by
+    rw [hmove]
+    simp [S₄, Function.update_apply, h3X]
+
+  change
+    S₄ sNR = bits
+      ∧ S₄ sR =
+          highBandBinaryBitsW w (highBandBinaryDivStream d 0 bits).2
+      ∧ S₄ sD = highBandBinaryBitsW w d
+      ∧ S₄ sQ = (highBandBinaryDivStream d 0 bits).1.reverse
+      ∧ S₄ sW = marks
+      ∧ S₄ sCNT = []
+      ∧ S₄ sTMP = []
+      ∧ S₄ sNT = []
+      ∧ S₄ sPREV = []
+      ∧ S₄ sBOR = []
+      ∧ S₄ sDT = []
+      ∧ S₄ sS = []
+      ∧ S₄ sX = []
+  exact ⟨h4NR, h4R, h4D, h4Q, h4W, h4CNT, h4TMP, h4NT,
+    h4PREV, h4BOR, h4DT, h4S, h4X⟩
+
 end HighBandBinaryQuotientExec
 end ThreeTen
 end DirichletDivisor
