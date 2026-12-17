@@ -103,8 +103,7 @@ theorem mordellTN_tail_bound (σ v : ℝ) (hσ : 0 < σ) (J : ℕ)
         linarith
     | succ m ih =>
       refine ⟨?_, ?_⟩
-      · rw [show m + 1 + 2 * J = m + 1 + 2 * J from rfl]
-        exact ih.2
+      · exact ih.2
       · have hstep := mordellTN_tail_step σ v hσ J hJ m
         have hrw : m + 1 + 1 + 2 * J = m + 2 + 2 * J := by ring
         rw [hrw]
