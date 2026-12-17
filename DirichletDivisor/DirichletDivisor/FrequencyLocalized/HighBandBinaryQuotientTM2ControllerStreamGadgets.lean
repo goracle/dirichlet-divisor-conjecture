@@ -119,14 +119,17 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
   let next := nextInputBuffer M
   let scratch := quotientStreamScratchStack M
   let S₁ := Function.update S out bits
-  let S₂ := Function.update S₁ next
-    (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)
+  let pushed := some (M.machine.inputAlphabet.invFun bit) :: S₁ next
+  let S₂ := Function.update S₁ next pushed
   let S₃ := Function.update S₂ scratch (bit :: S₂ scratch)
   change S₃ out = bits
-  dsimp [S₃]
-  rw [quotientStream_update_ne S₂ scratch out _ (Ne.symm (quotientStreamOut_ne_scratch M))]
-  dsimp [S₂]
-  rw [quotientStream_update_ne S₁ next out _ (Ne.symm (quotientStreamOut_ne_nextInput M))]
+  change Function.update S₂ scratch (bit :: S₂ scratch) out = bits
+  rw [quotientStream_update_ne S₂ scratch out _
+    (Ne.symm (quotientStreamOut_ne_scratch M))]
+  change Function.update S₁ next pushed out = bits
+  rw [quotientStream_update_ne S₁ next out pushed
+    (Ne.symm (quotientStreamOut_ne_nextInput M))]
+  change Function.update S out bits out = bits
   exact quotientStream_update_same S out bits
 
 
@@ -149,17 +152,17 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
   let S₂ := Function.update S₁ next pushed
   let S₃ := Function.update S₂ scratch (bit :: S₂ scratch)
   change S₃ next = some (M.machine.inputAlphabet.invFun bit) :: S next
-  rw [quotientStream_update_ne S₂ scratch next _ 
+  rw [quotientStream_update_ne S₂ scratch next _
     (Ne.symm (quotientStreamNext_ne_scratch M))]
-  change S₂ next = some (M.machine.inputAlphabet.invFun bit) :: S next
-  dsimp [S₂, pushed]
-  rw [quotientStream_update_same S₁ next
-    (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)]
+  change Function.update S₁ next pushed =
+    some (M.machine.inputAlphabet.invFun bit) :: S next
+  rw [quotientStream_update_same S₁ next pushed]
   change some (M.machine.inputAlphabet.invFun bit) :: S₁ next =
     some (M.machine.inputAlphabet.invFun bit) :: S next
-  rw [quotientStream_update_ne S out next bits
-    (quotientStreamOut_ne_nextInput M)]
-
+  exact congrArg
+    (fun xs => some (M.machine.inputAlphabet.invFun bit) :: xs)
+    (quotientStream_update_ne S out next bits
+      (quotientStreamOut_ne_nextInput M))
 
 
 /-- The new Boolean is placed on top of the quotient scratch stack. -/
@@ -176,16 +179,18 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
   let next := nextInputBuffer M
   let scratch := quotientStreamScratchStack M
   let S₁ := Function.update S out bits
-  let S₂ := Function.update S₁ next
-    (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)
+  let pushed := some (M.machine.inputAlphabet.invFun bit) :: S₁ next
+  let S₂ := Function.update S₁ next pushed
   let S₃ := Function.update S₂ scratch (bit :: S₂ scratch)
   change S₃ scratch = bit :: S scratch
-  dsimp [S₃]
-  rw [quotientStream_update_same S₂ scratch
-    (bit :: S₂ scratch)]
-  dsimp [S₂]
-  rw [quotientStream_update_ne S₁ next scratch _
+  rw [quotientStream_update_same S₂ scratch (bit :: S₂ scratch)]
+  change bit :: S₂ scratch = bit :: S scratch
+  change bit :: Function.update S₁ next pushed scratch =
+    bit :: S scratch
+  rw [quotientStream_update_ne S₁ next scratch pushed
     (quotientStreamNext_ne_scratch M)]
+  change bit :: Function.update S out bits scratch =
+    bit :: S scratch
   exact congrArg (fun xs => bit :: xs)
     (quotientStream_update_ne S out scratch bits
       (quotientStreamOut_ne_scratch M))
@@ -224,14 +229,35 @@ theorem quotientPrepareNextInputLoopStmt_present_step
     quotientStreamOut_ne_scratch M
   have hnextScratch : next ≠ scratch :=
     quotientStreamNext_ne_scratch M
+  have hS₁out : S₁ out = bits :=
+    quotientStream_update_same S out bits
   have hS₁next : S₁ next = S next :=
     Function.update_of_ne (Ne.symm houtNext) bits S
   have hS₁scratch : S₁ scratch = S scratch :=
     Function.update_of_ne (Ne.symm houtScratch) bits S
+  have hS₂out : S₂ out = bits := by
+    dsimp [S₂]
+    exact quotientStream_update_ne S₁ next out _ (Ne.symm houtNext)
+  have hS₂next : S₂ next =
+      some (M.machine.inputAlphabet.invFun bit) :: S₁ next := by
+    dsimp [S₂]
+    exact quotientStream_update_same S₁ next _
   have hS₂scratch : S₂ scratch = S scratch := by
     dsimp [S₂]
     rw [Function.update_of_ne (Ne.symm hnextScratch)]
     exact hS₁scratch
+  have hS₃out : S₃ out = bits := by
+    dsimp [S₃]
+    exact quotientStream_update_ne S₂ scratch out _ (Ne.symm houtScratch)
+  have hS₃next : S₃ next =
+      some (M.machine.inputAlphabet.invFun bit) :: S₁ next := by
+    dsimp [S₃]
+    exact quotientStream_update_ne S₂ scratch next _ (Ne.symm hnextScratch)
+  have hS₃scratch : S₃ scratch =
+      bit :: S scratch := by
+    dsimp [S₃]
+    rw [quotientStream_update_same S₂ scratch _]
+    exact congrArg (fun xs => bit :: xs) hS₂scratch
   have hhead : (S out).head? = some bit := by
     rw [hOut]
     rfl
@@ -251,7 +277,8 @@ theorem quotientPrepareNextInputLoopStmt_present_step
     hhead, htail]
   simp only [Turing.TM2.stepAux]
   simp [out, next, scratch, quotientEmbedState, S₁, S₂, S₃,
-    hS₁next, hS₁scratch, hS₂scratch,
+    hS₁out, hS₁next, hS₁scratch, hS₂out, hS₂next,
+    hS₂scratch, hS₃out, hS₃next, hS₃scratch,
     houtNext, houtScratch, hnextScratch, Function.update_apply]
 
 /-- An exhausted output stack exits the streaming loop and starts cofactor
