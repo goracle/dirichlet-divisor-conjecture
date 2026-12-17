@@ -1134,8 +1134,6 @@ theorem highBandBinaryQuotient_loopExec_copyPush
         · simp [Prog.loopExec, Function.update_apply, hi, hd]
   | cons bit bits ih =>
       intro S hS
-      have hsrc : (Function.update S src bits) src = bits := by
-        simp [Function.update_apply]
       have hdst : (Function.update S src bits) dst = S dst := by
         simp [Function.update_apply, Ne.symm hsrcdst]
       have hbody :
@@ -1143,21 +1141,26 @@ theorem highBandBinaryQuotient_loopExec_copyPush
             Function.update (Function.update S src bits)
               dst (bit :: S dst) := by
         simp [Prog.exec, Function.update_apply, Ne.symm hsrcdst]
-      have hsrcAfterBody :
-          ((Prog.push dst bit).exec (Function.update S src bits)) src = bits := by
-        rw [hbody]
-        simp [Function.update_apply, Ne.symm hsrcdst]
-      rw [Prog.loopExec, hbody, ih _ hsrcAfterBody]
+      -- the tail hypothesis is stated for the state *after* the body
+      have hsrcAfter :
+          (Function.update (Function.update S src bits)
+            dst (bit :: S dst)) src = bits := by
+        simp [Function.update_apply, hsrcdst]
+      have hrev :
+          (bit :: bits).reverse ++ S dst =
+            bits.reverse ++ (bit :: S dst) := by
+        simp
+      rw [Prog.loopExec, hbody]
+      rw [ih _ hsrcAfter]
+      rw [hrev]
       funext i
       by_cases hi : i = src
       · subst i
         simp [Function.update_apply, hsrcdst]
       · by_cases hd : i = dst
         · subst i
-          simp [Function.update_apply, hi, hsrcdst,
-            List.reverse_cons, List.append_assoc]
-        · simp [Function.update_apply, hi, hd, List.reverse_cons,
-            List.append_assoc]
+          simp [Function.update_apply, hi, hsrcdst]
+        · simp [Function.update_apply, hi, hd]
 
 /-- The copy-loop restores the source stack and appends the same word to
 the destination, provided the scratch stack is distinct from both. -/
@@ -1210,28 +1213,38 @@ theorem highBandBinaryQuotient_copyLoop_exec
         simp [Prog.exec, Function.update_apply,
           hsrcScratch', hdstScratch', hsrcDst',
           hsrcScratch, hdstScratch, hsrcDst]
-      have htail : (Function.update S scratch bits) scratch = bits := by
-        simp [Function.update_apply]
-      have htailAfterBody :
-          ((Prog.seq (Prog.push src bit) (Prog.push dst bit)).exec
-            (Function.update S scratch bits)) scratch = bits := by
-        rw [hbody]
+      -- the tail hypothesis is stated for the state *after* the body
+      have htailAfter :
+          (Function.update
+            (Function.update (Function.update S scratch bits)
+              src (bit :: S src))
+            dst (bit :: S dst)) scratch = bits := by
         simp [Function.update_apply, hsrcScratch', hdstScratch']
-      rw [Prog.loopExec, hbody, ih _ htailAfterBody]
+      have hrevSrc :
+          (bit :: bits).reverse ++ S src =
+            bits.reverse ++ (bit :: S src) := by
+        simp
+      have hrevDst :
+          (bit :: bits).reverse ++ S dst =
+            bits.reverse ++ (bit :: S dst) := by
+        simp
+      rw [Prog.loopExec, hbody]
+      rw [ih _ htailAfter]
+      rw [hrevSrc, hrevDst]
       funext i
       by_cases hs : i = scratch
       · subst i
-        simp [Function.update_apply, hsrcScratch, hdstScratch]
+        simp [Function.update_apply, hsrcScratch, hdstScratch,
+          hsrcScratch', hdstScratch']
       · by_cases ha : i = src
         · subst i
-          simp [Function.update_apply, hs, hsrcScratch,
-            hsrcDst, List.reverse_cons, List.append_assoc]
+          simp [Function.update_apply, hs, hsrcScratch, hsrcScratch',
+            hsrcDst, hsrcDst']
         · by_cases hb : i = dst
           · subst i
             simp [Function.update_apply, hs, ha, hdstScratch,
-              hsrcDst, List.reverse_cons, List.append_assoc]
-          · simp [Function.update_apply, hs, ha, hb,
-              List.reverse_cons, List.append_assoc]
+              hdstScratch', hsrcDst, hsrcDst']
+          · simp [Function.update_apply, hs, ha, hb]
 
 /-- A controller loop can push a fixed Boolean onto a distinct
 destination once for every consumed controller symbol. -/
@@ -1257,28 +1270,34 @@ theorem highBandBinaryQuotient_loopExec_pushConst
         · simp [Prog.loopExec, Function.update_apply, hi, hd]
   | cons bit bits ih =>
       intro S hS
-      have hsrc : (Function.update S src bits) src = bits := by
-        simp [Function.update_apply]
+      have hdst : (Function.update S src bits) dst = S dst := by
+        simp [Function.update_apply, Ne.symm hsrcdst]
       have hbody :
           (Prog.push dst b).exec (Function.update S src bits) =
             Function.update (Function.update S src bits)
               dst (b :: S dst) := by
         simp [Prog.exec, Function.update_apply, Ne.symm hsrcdst]
-      have hsrcAfterBody :
-          (Prog.push dst b).exec (Function.update S src bits) src = bits := by
-        rw [hbody]
-        simp [Function.update_apply, Ne.symm hsrcdst]
-      rw [Prog.loopExec, hbody, ih _ hsrcAfterBody]
+      -- the tail hypothesis is stated for the state *after* the body
+      have hsrcAfter :
+          (Function.update (Function.update S src bits)
+            dst (b :: S dst)) src = bits := by
+        simp [Function.update_apply, hsrcdst]
+      have hrep :
+          List.replicate (bit :: bits).length b ++ S dst =
+            List.replicate bits.length b ++ (b :: S dst) := by
+        rw [List.length_cons, List.replicate_succ']
+        simp
+      rw [Prog.loopExec, hbody]
+      rw [ih _ hsrcAfter]
+      rw [hrep]
       funext i
       by_cases hi : i = src
       · subst i
         simp [Function.update_apply, hsrcdst]
       · by_cases hd : i = dst
         · subst i
-          simp [Function.update_apply, hi, hsrcdst,
-            List.replicate_succ, List.append_assoc]
-      · simp [Function.update_apply, hi, hd, List.replicate_succ,
-          List.append_assoc]
+          simp [Function.update_apply, hi, hsrcdst]
+        · simp [Function.update_apply, hi, hd]
 
 /-- The uniform-false controller loop creates a zero word whose width is
 the length of the controller stack. -/
@@ -1290,13 +1309,29 @@ theorem highBandBinaryQuotient_zeroFill_exec
         Function.update (Function.update S src [])
           dst (List.replicate bits.length false ++ S dst) := by
   intro bits S hS
-  change Prog.loopExec src
-    (fun _ => (Prog.push dst false).exec) (S src) S = _
-  rw [hS]
+  -- both branches of the controller loop are the same program, but the
+  -- branch function is `fun b => if b then _ else _`, not a constant
+  -- function, so this needs an explicit funext before using pushConst.
+  have hfun :
+      (fun b : Bool =>
+        if b then (Prog.push dst false).exec
+        else (Prog.push dst false).exec) =
+      (fun _ : Bool => (Prog.push dst false).exec) := by
+    funext b
+    cases b <;> rfl
+  have hloop :
+      (Prog.loop src (Prog.push dst false) (Prog.push dst false)).exec S =
+        Prog.loopExec src
+          (fun b : Bool =>
+            if b then (Prog.push dst false).exec
+            else (Prog.push dst false).exec)
+          (S src) S := by
+    first
+      | rfl
+      | simp [Prog.exec]
+  rw [hloop, hfun, hS]
   exact highBandBinaryQuotient_loopExec_pushConst
     src dst hsrcdst false bits S hS
-
-
 
 /-- The source copy primitive restores its input, appends the original
 word to the destination, and empties its scratch stack. -/
@@ -1353,7 +1388,7 @@ theorem highBandBinaryQuotient_copy_exec
   by_cases hs : i = scratch
   · subst i
     simp [Function.update_apply, hScratch, hsrcScratch,
-      hdstScratch, hsrcDst]
+      hdstScratch, Ne.symm hsrcScratch, Ne.symm hdstScratch, hsrcDst]
   · by_cases ha : i = src
     · subst i
       simp [Function.update_apply, hs, hsrcScratch, hsrcDst]
@@ -1623,43 +1658,43 @@ theorem highBandBinaryQuotient_binaryLongDivision_exec
     simpa [S₁] using hcopy
   have h1W : S₁ sW = marks := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hW]
+    simp [Function.update_apply, sW, sCNT, sTMP, (show S 0 = _ from hW)]
   have h1NR : S₁ sNR = bits := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hNR]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 2 = _ from hNR)]
   have h1D : S₁ sD = highBandBinaryBitsW w d := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hD]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 3 = _ from hD)]
   have h1R : S₁ sR = [] := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hR]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 4 = _ from hR)]
   have h1CNT : S₁ sCNT = marks := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sTMP, hW, hCNT]
+    simp [Function.update_apply, sW, sCNT, sTMP, (show S 0 = _ from hW), (show S 1 = _ from hCNT)]
   have h1TMP : S₁ sTMP = [] := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sTMP]
+    simp [Function.update_apply, sW, sCNT, sTMP]
   have h1NT : S₁ sNT = [] := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hNT]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 5 = _ from hNT)]
   have h1PREV : S₁ sPREV = [] := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hPREV]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 6 = _ from hPREV)]
   have h1BOR : S₁ sBOR = [] := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hBOR]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 7 = _ from hBOR)]
   have h1DT : S₁ sDT = [] := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hDT]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 10 = _ from hDT)]
   have h1S : S₁ sS = [] := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hS]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 8 = _ from hS)]
   have h1X : S₁ sX = [] := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hX]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 9 = _ from hX)]
   have h1Q : S₁ sQ = [] := by
     rw [hS₁eq]
-    simp [S₁, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, hQ]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S 12 = _ from hQ)]
 
   let S₂ : Stacks :=
     (Prog.loop sCNT (Prog.push sR false) (Prog.push sR false)).exec S₁
@@ -1672,44 +1707,44 @@ theorem highBandBinaryQuotient_binaryLongDivision_exec
     simpa [S₂] using hfill
   have h2R : S₂ sR = highBandBinaryBitsW w 0 := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1R, hmarks,
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 4 = _ from h1R), hmarks,
       highBandBinaryBitsW_zero]
   have h2CNT : S₂ sCNT = [] := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN]
   have h2NR : S₂ sNR = bits := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1NR]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 2 = _ from h1NR)]
   have h2D : S₂ sD = highBandBinaryBitsW w d := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1D]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 3 = _ from h1D)]
   have h2W : S₂ sW = marks := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1W]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 0 = _ from h1W)]
   have h2TMP : S₂ sTMP = [] := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1TMP]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 11 = _ from h1TMP)]
   have h2NT : S₂ sNT = [] := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1NT]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 5 = _ from h1NT)]
   have h2PREV : S₂ sPREV = [] := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1PREV]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 6 = _ from h1PREV)]
   have h2BOR : S₂ sBOR = [] := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1BOR]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 7 = _ from h1BOR)]
   have h2DT : S₂ sDT = [] := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1DT]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 10 = _ from h1DT)]
   have h2S : S₂ sS = [] := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1S]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 8 = _ from h1S)]
   have h2X : S₂ sX = [] := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1X]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 9 = _ from h1X)]
   have h2Q : S₂ sQ = [] := by
     rw [hS₂eq]
-    simp [S₂, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h1Q]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₁ 12 = _ from h1Q)]
 
   let S₃ : Stacks :=
     (Prog.loop sNR
@@ -1730,7 +1765,8 @@ theorem highBandBinaryQuotient_binaryLongDivision_exec
       S₃ sQ = (highBandBinaryDivStream d 0 bits).1.reverse := by
     simpa using hstream.2.2.2.1
   have h3NT : S₃ sNT = bits.reverse := by
-    simpa [h2NT] using hstream.2.2.2.2.1
+    have h' : S₃ sNT = bits.reverse ++ S₂ sNT := hstream.2.2.2.2.1
+    rw [h', h2NT, List.append_nil]
   have h3PREV : S₃ sPREV = [] := hstream.2.2.2.2.2.1
   have h3BOR : S₃ sBOR = [] := hstream.2.2.2.2.2.2.1
   have h3DT : S₃ sDT = [] := hstream.2.2.2.2.2.2.2.1
@@ -1769,49 +1805,49 @@ theorem highBandBinaryQuotient_binaryLongDivision_exec
     highBandBinaryQuotient_move_exec sNT sNR (by decide) S₃
   have hS₄eq :
       S₄ = Function.update (Function.update S₃ sNT [])
-        ((S₃ sNT).reverse ++ S₃ sNR) := by
+        sNR ((S₃ sNT).reverse ++ S₃ sNR) := by
     simpa [S₄] using hmove
   have h4NR : S₄ sNR = bits := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3NT, h3NR]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 5 = _ from h3NT), (show S₃ 2 = _ from h3NR)]
   have h4NT : S₄ sNT = [] := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN]
   have h4R : S₄ sR =
       highBandBinaryBitsW w (highBandBinaryDivStream d 0 bits).2 := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3R]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 4 = _ from h3R)]
   have h4D : S₄ sD = highBandBinaryBitsW w d := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3D]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 3 = _ from h3D)]
   have h4Q :
       S₄ sQ = (highBandBinaryDivStream d 0 bits).1.reverse := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3Q]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 12 = _ from h3Q)]
   have h4W : S₄ sW = marks := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3W]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 0 = _ from h3W)]
   have h4CNT : S₄ sCNT = [] := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3CNT]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 1 = _ from h3CNT)]
   have h4TMP : S₄ sTMP = [] := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3TMP]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 11 = _ from h3TMP)]
   have h4PREV : S₄ sPREV = [] := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3PREV]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 6 = _ from h3PREV)]
   have h4BOR : S₄ sBOR = [] := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3BOR]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 7 = _ from h3BOR)]
   have h4DT : S₄ sDT = [] := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3DT]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 10 = _ from h3DT)]
   have h4S : S₄ sS = [] := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3S]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 8 = _ from h3S)]
   have h4X : S₄ sX = [] := by
     rw [hS₄eq]
-    simp [S₄, Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, h3X]
+    simp [Function.update_apply, sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN, (show S₃ 9 = _ from h3X)]
 
   change
     S₄ sNR = bits
