@@ -1,5 +1,63 @@
 # Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
+## Authoritative live checkpoint (2026-12-17)
+
+This section supersedes older progress snapshots and "awaiting validation"
+statements below. The historical sections remain useful for design rationale;
+the live machine status is summarized here.
+
+**User-confirmed green baseline:** the combined finite TM2 table is built and
+the terminal cleanup suffix is now configuration-level verified. In
+particular:
+
+- The combined table includes the external single-call minFac machine, the
+  four-phase persistent controller, the compiled quotient syntax tree, and
+  the nineteen finite setup/return/cleanup labels.
+- The source quotient program has its exact restoring-division semantics,
+  canonical `encodeNat` output under divisibility, and source-cost bound
+  `n(14w+21)+7w+7`. The syntax-tree compiler and one-statement quotient
+  lift are in the green baseline.
+- The generic `quotientClearStackStmt_reaches` theorem consumes any Boolean
+  quotient stack and advances to its successor label. The terminal-buffer
+  drain theorem consumes the dependent-alphabet next-input buffer and halts.
+- `HighBandBinaryQuotientTM2ControllerTerminalCleanupChain` composes the
+  six terminal clears (`sNR,sW,sD,sR,sSEEN,sQ`) followed by the next-input
+  drain. It starts at the terminal dividend-clear label and reaches the real
+  halted configuration, preserving the factor accumulator and all unrelated
+  stacks. The controller uses named phase labels so the finite dispatch
+  equations are explicit and stable.
+
+**Latest source addition, not yet user-build-validated:** 
+`HighBandBinaryQuotientTM2ControllerTerminalBranch` composes the
+quotient-one dispatcher step for canonical output `[true]` with the
+six-clear terminal chain. It derives the temporary `sQ=[true]` and
+next-input-buffer singleton created by the dispatcher, then invokes the
+cleanup reachability theorem. It is registered in the module aggregator;
+the next action is a local `lake build`.
+
+**Current factoring-machine gaps:** the nonterminal quotient-output transfer
+and persistent-cofactor restoration still need their multi-step execution
+proofs; the ordinary five-stack cleanup/restart path needs a composed
+reachability theorem; then the full factor-round simulation must connect
+the minFac call, quotient computation, accumulator update, and next cofactor.
+The global invariant
+`n = (product of accumulated factors) * current cofactor`, the canonical
+`Nat.primeFactorsList` output theorem for the *single combined run*, and
+the full-machine `TM2OutputsInTime` / transition-overhead theorem remain
+open. Keep source `Prog.cost`, the separate restarted-call trace, and the
+combined finite-TM2 transition count distinct.
+
+**Other live blockers:** the one-call minFac theorem remains a conditional
+external input (machine-checked but AI-generated and not human-audited).
+The high-band arithmetic/divisor-generation/quotient-update ledger is
+formalized conditional on its per-call time envelope. Low/mid paper-form
+accuracy adapters and aggregate error ledgers are in Lean; an actual Hiary
+evaluator, the cubic universal-table/precomputation cost proof, and certified
+real/complex arithmetic-to-bit-operation translation are not yet completed.
+The final global error/runtime assembly across all five regimes and the
+axiom audit remain open.
+
+
 **Status & architecture update (2026-12-16).** This roadmap supersedes the earlier lens-transfer (`hMid` / `R2`) and quartic-dual-table (`N^{5/14}`) plans. Those routes are retired: the lens identity `hMid` and `R2` cut-to-dual identification are mathematically false (`R2_high_cut_to_dual_audit.md`), the dual support cap is refuted, and the high-side Farey subtree count is $\Omega(N^{1/3})$.
 
 **Lean module organization:** the active direct-frequency components are grouped under `DirichletDivisor/FrequencyLocalized/`; see its `README.md` for the exact module inventory and compatibility-import policy. The older `ThreeTen/` and root-level module paths now remain only for shared prerequisites and legacy analytic material.
@@ -128,7 +186,7 @@ The apparent progress depends strongly on the denominator:
 | High-band once-per-product arithmetic, divisor generation and bit-cost ledger | 90–95% | A single fixed TM2 implementing the repeated minFac calls, not just the arithmetic trace. |
 | Low/mid Taylor blocks, coefficient bounds, phase/recombination and paper-form accuracy contracts | 100% of the *adapter/contract layer* | The Hiary quadratic/cubic evaluator programs and their accuracy/time proofs. |
 | Hiary evaluator, assuming Tau Ceti main | 10–20% | Import/upgrade; specialize stationary phase, interval enclosures and radix-two FFT; prove Hiary transformations, cubic table/interpolation, concrete numerical execution and bit costs. |
-| Concrete factoring TM2 | 35–45% | The one-call finite lift, lifted restart trace, persistent controller, source quotient semantics/cost, disjoint TM2 quotient compiler, and combined one-table wrapper are user-build-green. The combined table now wires minFac factor-save → padded divisor setup → quotient execution → q=1 terminal cleanup or q>1 cofactor restoration/restart. Still missing are phase-by-phase execution theorems for these custom wrapper statements, the global accumulator invariant, a single-run `TM2OutputsInTime` proof and its transition overhead bound, and a canonical output encoding theorem. |
+| Concrete factoring TM2 | 40–45% | The one-call finite lift, lifted restart trace, persistent controller, quotient source semantics/cost, disjoint TM2 quotient compiler, and combined one-table wrapper are user-build-green. The generic Boolean-stack clear and dependent next-input drain are also green; `HighBandBinaryQuotientTM2ControllerTerminalCleanupChain` proves the six-stack quotient-one cleanup suffix reaches halt. The new `TerminalBranch` theorem now composes the `[true]` dispatcher with that suffix, but awaits local validation. Still missing are the nonterminal transfer/restore and normal restart reachability proofs, the global accumulator invariant, a single-run `TM2OutputsInTime` proof and transition-overhead bound, and canonical factor-list output for the combined run. |
 | End-to-end theorem and axiom audit | 10–15% | Combine all scales/bands, error ledgers and machine runtimes; eliminate paper-form hypotheses and check the final axioms. |
 
 Thus the **mathematical reduction and cost accounting are much further
