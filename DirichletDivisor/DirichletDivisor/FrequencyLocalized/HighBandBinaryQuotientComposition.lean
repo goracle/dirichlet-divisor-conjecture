@@ -21,6 +21,7 @@ namespace HighBandBinaryQuotientComposition
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
 open HighBandBinaryQuotientExec
+open Computability
 
 /-- Complete initial-stack contract for the fixed-width quotient source
 program. The divisor and dividend are represented by LSB-first and
