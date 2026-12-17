@@ -28,9 +28,9 @@ open DirichletDivisor.ThreeTen.HighBandBinaryQuotientExec
 /-- Cost decomposition for a three-stage source sequence. -/
 theorem cost_seqs_three (p q r : Prog) (S : Stacks) :
     (seqs [p, q, r]).cost S =
-      p.cost S + q.cost (p.exec S) +
-        r.cost (q.exec (p.exec S)) := by
-  simp [seqs, Prog.cost, Prog.exec]
+      p.cost S + (q.cost (p.exec S) +
+        r.cost (q.exec (p.exec S))) := by
+  simp [seqs, Prog.cost]
 
 def highBandBinaryQuotientBorrowBranch : Prog :=
   seqs [move sX sR, clear sS, push sQ false]
@@ -319,12 +319,13 @@ theorem divstepWithQuotient_cost_le
   have hcost :
       (divstepWithQuotient b).cost S =
         (push sPREV b).cost S +
-        (loop sR (bodyDiv true) (bodyDiv false)).cost S₁ +
-        finishDiv.cost S₂ +
-        (move sDT sD).cost S₃ +
-        highBandBinaryQuotientSelect.cost S₄ := by
+          ((loop sR (bodyDiv true) (bodyDiv false)).cost S₁ +
+            (finishDiv.cost S₂ +
+              ((move sDT sD).cost S₃ +
+                highBandBinaryQuotientSelect.cost S₄))) := by
     simp [divstepWithQuotient, seqs, Prog.cost, S₁, S₂, S₃, S₄,
-      highBandBinaryQuotientSelect]
+      highBandBinaryQuotientSelect, highBandBinaryQuotientBorrowBranch,
+      highBandBinaryQuotientNoBorrowBranch]
   rw [hcost]
   have hpush : (push sPREV b).cost S = 1 := rfl
   rw [hpush]
