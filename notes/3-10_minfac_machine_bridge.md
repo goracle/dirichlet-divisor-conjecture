@@ -2,25 +2,28 @@
 
 ## Live controller checkpoint (2026-12-17)
 
-This status supersedes the earlier table-only description below. The user has
-confirmed a green build for the combined controller through the named-label
-cleanup dispatch update. In addition to the finite table and quotient
-statement simulation, the green configuration-level results include:
-arbitrary Boolean quotient-stack clearing, dependent next-input-buffer
-draining, and the six-phase terminal cleanup chain from terminal dividend
-clear through halt. The cleanup chain preserves the designated factor
-accumulator and all unrelated stacks.
+This status supersedes the earlier table-only description below. The
+user has confirmed a green build through
+`HighBandBinaryQuotientTM2ControllerTerminalBranch`. In addition to the
+finite table and quotient statement simulation, the green configuration-level
+results include arbitrary Boolean quotient-stack clearing, dependent
+next-input-buffer draining, the six-phase terminal cleanup chain, and the
+singleton `[true]) dispatch-to-halt branch. The terminal path preserves the
+designated factor accumulator and unrelated persistent stacks.
 
-The next source module,
-`HighBandBinaryQuotientTM2ControllerTerminalBranch.lean`, composes the
-singleton quotient dispatcher step (`sOUT=[true]`) with that cleanup chain.
-It records the dispatcher-created temporary `sQ=[true]` and one-symbol
-next-input buffer before cleanup. This module and its aggregator registration
-are newly committed and still await the user's local `lake build`.
+Two new modules are now source-added and registered, but await the next local
+build:
+`HighBandBinaryQuotientTM2ControllerRestartRun` iterates the arbitrary-length
+quotient output-streaming loop and the scratch-to-persistent-cofactor
+restoration loop;
+`HighBandBinaryQuotientTM2ControllerRestartCleanup` composes the ordinary
+five-stack cleanup into the persistent controller's input-loader label and
+proves that the next-input buffer and restored cofactor survive those clears.
 
-After this terminal branch validates, the machine queue is: prove the
-nonterminal output-transfer and persistent-cofactor-restoration loops; compose
-the ordinary five-stack cleanup and next-input reload; prove one full
+After these validate, the remaining controller sequence is to prove the
+initial nonterminal dispatcher cases (even low bit and odd multi-bit output)
+feed the loop snapshots, then compose dispatcher, stream, restoration, and
+cleanup into one nonterminal restart theorem. Next prove one full
 factor-extraction/division/restart round; establish
 `original = accumulated-factor-product * current-cofactor`; then prove the
 single combined-run output encoding and `TM2OutputsInTime` bound, including
