@@ -13,11 +13,12 @@ four wrapper stacks into the left part of the enlarged auxiliary region,
 embeds its labels and local states into disjoint summands, and combines its
 four wrapper statements with the quotient syntax-tree statements.
 
-The quotient labels are present in the same finite table, with their halt
-redirected to the controller's next-input phase. The factor-save phase now
-buffers the minFac result, aligns it to the dividend width, and dispatches
-into the quotient root. The quotient-output transfer, work-stack cleanup,
-and next-input reload are still separate obligations.
+The quotient labels are present in the same finite table. The factor-save
+phase buffers the minFac result, aligns it to the dividend width, and dispatches
+into the quotient root. Quotient halt now reconstructs the next-input buffer
+and persistent cofactor, then clears the five retained quotient stacks before
+re-entering the persistent loader. The cofactor-one termination test and
+end-to-end execution invariant remain open.
 -/
 
 namespace DirichletDivisor
@@ -244,9 +245,9 @@ noncomputable def liftPersistentControllerStmt
 def quotientControllerMinFacReturnLabel : QuotientLiftLabel :=
   .inl (true, false)
 
-/-- A completed quotient invocation must enter the next-input-load phase. -/
+/-- A completed quotient invocation begins the output-transfer phase. -/
 def quotientControllerDivisionReturnLabel : QuotientLiftLabel :=
-  .inl (true, true)
+  Sum.inr (Sum.inl 4)
 
 /-- One dividend-preparation transition. The persistent cofactor is
 stored LSB-first. Each pop pushes that bit onto the quotient dividend stack,
@@ -421,10 +422,87 @@ def quotientTransferDivisorStmt (M : HighBandMinFacMachine) :
         (Turing.TM2.Stmt.goto
           (fun _ =>
             Sum.inr (quotientProgramNodeLabel
-              (progNodeEntry binaryQuotientProgram))))))
+              (progNodeEntry binaryQuotientProgram)))))
 
-/-- The persistent-controller phases, quotient setup phase, and all quotient
-syntax-tree labels share one wrapper-label type. -/
+/-- Pop the canonical LSB-first quotient. Pushing each symbol onto the
+next-input buffer reverses it to the MSB-first order expected by the existing
+persistent input loader; sQ receives a second reversed copy for rebuilding
+the persistent cofactor. -/
+def quotientPrepareNextInputStmt (M : HighBandMinFacMachine) :
+    Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+  Turing.TM2.Stmt.pop
+    (quotientStack M ⟨sOUT, by decide⟩)
+    (fun _ head => quotientEmbedState M head)
+    (Turing.TM2.Stmt.branch
+      (fun state =>
+        match state with
+        | Sum.inr (.inr (some _)) => true
+        | _ => false)
+      (Turing.TM2.Stmt.push (nextInputBuffer M)
+        (fun state =>
+          match state with
+          | Sum.inr (.inr (some bit)) =>
+              some (M.machine.inputAlphabet.invFun bit)
+          | _ => none)
+        (Turing.TM2.Stmt.push
+          (quotientStack M ⟨sQ, by decide⟩)
+          (fun state =>
+            match state with
+            | Sum.inr (.inr (some bit)) => bit
+            | _ => false)
+          (Turing.TM2.Stmt.goto
+            (fun _ => Sum.inr quotientPrepareNextInputLabel))))
+      (Turing.TM2.Stmt.goto
+        (fun _ => Sum.inr quotientRestoreCofactorLabel)))
+
+/-- sQ now contains the quotient in MSB-first order. Popping it and pushing
+onto persistentCofactor restores the LSB-first representation consumed by
+the dividend-preparation phase. -/
+def quotientRestoreCofactorStmt (M : HighBandMinFacMachine) :
+    Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+  Turing.TM2.Stmt.pop
+    (quotientStack M ⟨sQ, by decide⟩)
+    (fun _ head => quotientEmbedState M head)
+    (Turing.TM2.Stmt.branch
+      (fun state =>
+        match state with
+        | Sum.inr (.inr (some _)) => true
+        | _ => false)
+      (Turing.TM2.Stmt.push (persistentCofactor M)
+        (fun state =>
+          match state with
+          | Sum.inr (.inr (some bit)) =>
+              some (M.machine.inputAlphabet.invFun bit)
+          | _ => none)
+        (Turing.TM2.Stmt.goto
+          (fun _ => Sum.inr quotientRestoreCofactorLabel)))
+      (Turing.TM2.Stmt.goto
+        (fun _ => Sum.inr quotientClearDividendLabel)))
+
+/-- Repeatedly pop one quotient work stack. An absent head advances to the
+next cleanup phase; a present head loops after consuming that symbol. -/
+def quotientClearStackStmt (M : HighBandMinFacMachine)
+    (i : Fin nStacks) (loopLabel : QuotientLiftLabel)
+    (nextLabel : QuotientLiftGlobalLabel M) :
+    Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+  Turing.TM2.Stmt.pop (quotientStack M i)
+    (fun _ head => quotientEmbedState M head)
+    (Turing.TM2.Stmt.branch
+      (fun state =>
+        match state with
+        | Sum.inr (.inr (some _)) => true
+        | _ => false)
+      (Turing.TM2.Stmt.goto
+        (fun _ => Sum.inr loopLabel))
+      (Turing.TM2.Stmt.goto
+        (fun _ => nextLabel)))
+)
+
+/-- The persistent-controller phases, quotient transfer/cleanup phases, and
+all quotient syntax-tree labels share one wrapper-label type. -/
 noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
     QuotientLiftLabel →
       Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
@@ -441,6 +519,23 @@ noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
       | 1 => quotientAlignDivisorStmt M
       | 2 => quotientRestoreWidthStmt M
       | 3 => quotientTransferDivisorStmt M
+      | 4 => quotientPrepareNextInputStmt M
+      | 5 => quotientRestoreCofactorStmt M
+      | 6 =>
+          quotientClearStackStmt M ⟨sNR, by decide⟩
+            quotientClearDividendLabel (Sum.inr (Sum.inl 7))
+      | 7 =>
+          quotientClearStackStmt M ⟨sW, by decide⟩
+            quotientClearWidthLabel (Sum.inr (Sum.inl 8))
+      | 8 =>
+          quotientClearStackStmt M ⟨sD, by decide⟩
+            quotientClearDivisorLabel (Sum.inr (Sum.inl 9))
+      | 9 =>
+          quotientClearStackStmt M ⟨sR, by decide⟩
+            quotientClearRemainderLabel (Sum.inr (Sum.inl 10))
+      | 10 =>
+          quotientClearStackStmt M ⟨sSEEN, by decide⟩
+            quotientClearSeenLabel (Sum.inr (.inl (true, true)))
   | .inr (.inr node) =>
       liftQuotientStmt M quotientControllerDivisionReturnLabel
         (binaryQuotientTM2Program node)
