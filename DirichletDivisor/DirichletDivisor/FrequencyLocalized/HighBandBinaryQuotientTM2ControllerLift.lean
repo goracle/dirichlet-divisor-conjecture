@@ -104,6 +104,32 @@ def persistentControllerEmbedLabel (M : HighBandMinFacMachine)
   | .inl label => .inl label
   | .inr phase => .inr (.inl phase)
 
+/-- Controller phases which return to the minFac main label must first
+rebuild the quotient dividend and its width markers. -/
+def persistentControllerRouteMainThroughDividend : Bool × Bool → Bool
+  | (false, true) => true
+  | (true, true) => true
+  | _ => false
+
+/-- Target-label map for lifted controller statements. Only controller
+transitions targeting the minFac main label are intercepted; they enter the
+finite dividend-preparation phase first. -/
+noncomputable def persistentControllerTargetLabel
+    (M : HighBandMinFacMachine) (routeMainThroughDividend : Bool)
+    (l : PersistentControllerLabel M) : QuotientLiftGlobalLabel M := by
+  classical
+  cases routeMainThroughDividend with
+  | false =>
+      exact persistentControllerEmbedLabel M l
+  | true =>
+      cases l with
+      | inl label =>
+          by_cases h : label = M.machine.tm.main
+          · exact Sum.inr quotientPrepareDividendLabel
+          · exact Sum.inl label
+      | inr phase =>
+          exact Sum.inr (.inl phase)
+
 /-- Embed an entire persistent-controller stack family into the
 expanded quotient layout. The sixteen quotient stacks are initially empty. -/
 def persistentControllerLiftStacks (M : HighBandMinFacMachine)
@@ -165,7 +191,8 @@ def persistentControllerLiftCfg (M : HighBandMinFacMachine)
 /-- Lift a statement from the persistent controller into the enlarged
 machine. The controller's stack, state, and label operations are transported
 through the three embeddings above. -/
-def liftPersistentControllerStmt (M : HighBandMinFacMachine) :
+noncomputable def liftPersistentControllerStmt
+    (M : HighBandMinFacMachine) (routeMainThroughDividend : Bool) :
     Turing.TM2.Stmt (PersistentControllerAlphabet M)
       (PersistentControllerLabel M) (PersistentControllerState M) →
     Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
@@ -175,7 +202,7 @@ def liftPersistentControllerStmt (M : HighBandMinFacMachine) :
         (fun s =>
           cast (persistentControllerStackAlphabet M k)
             (f (persistentControllerProjectState M s)))
-        (liftPersistentControllerStmt M q)
+        (liftPersistentControllerStmt M routeMainThroughDividend q)
   | .peek k f q =>
       .peek (persistentControllerStack M k)
         (fun s head =>
@@ -184,7 +211,7 @@ def liftPersistentControllerStmt (M : HighBandMinFacMachine) :
               (cast
                 (congrArg Option (persistentControllerStackAlphabet M k)).symm
                 head)))
-        (liftPersistentControllerStmt M q)
+        (liftPersistentControllerStmt M routeMainThroughDividend q)
   | .pop k f q =>
       .pop (persistentControllerStack M k)
         (fun s head =>
@@ -193,20 +220,20 @@ def liftPersistentControllerStmt (M : HighBandMinFacMachine) :
               (cast
                 (congrArg Option (persistentControllerStackAlphabet M k)).symm
                 head)))
-        (liftPersistentControllerStmt M q)
+        (liftPersistentControllerStmt M routeMainThroughDividend q)
   | .load f q =>
       .load
         (fun s =>
           persistentControllerEmbedState M
             (f (persistentControllerProjectState M s)))
-        (liftPersistentControllerStmt M q)
+        (liftPersistentControllerStmt M routeMainThroughDividend q)
   | .branch f qt qf =>
       .branch (fun s => f (persistentControllerProjectState M s))
-        (liftPersistentControllerStmt M qt)
-        (liftPersistentControllerStmt M qf)
+        (liftPersistentControllerStmt M routeMainThroughDividend qt)
+        (liftPersistentControllerStmt M routeMainThroughDividend qf)
   | .goto f =>
       .goto (fun s =>
-        persistentControllerEmbedLabel M
+        persistentControllerTargetLabel M routeMainThroughDividend
           (f (persistentControllerProjectState M s)))
   | .halt =>
       .halt
@@ -219,6 +246,43 @@ def quotientControllerMinFacReturnLabel : QuotientLiftLabel :=
 def quotientControllerDivisionReturnLabel : QuotientLiftLabel :=
   .inl (true, true)
 
+/-- One dividend-preparation transition. The persistent cofactor is
+stored LSB-first. Each pop pushes that bit onto the quotient dividend stack,
+reversing the word to MSB-first, and pushes one width marker. On exhaustion,
+a leading zero and its marker are added, so the divisor will fit the
+restoring-division routine's strict half-width bound. -/
+def quotientPrepareDividendStmt (M : HighBandMinFacMachine) :
+    Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+  Turing.TM2.Stmt.pop (persistentCofactor M)
+    (fun _ head =>
+      quotientEmbedState M
+        (head.bind (fun symbol => symbol.map M.machine.inputAlphabet)))
+    (Turing.TM2.Stmt.branch
+      (fun state =>
+        match state with
+        | Sum.inr (.inr (some _)) => true
+        | _ => false)
+      (Turing.TM2.Stmt.push
+        (quotientStack M ⟨sNR, by decide⟩)
+        (fun state =>
+          match state with
+          | Sum.inr (.inr (some bit)) => bit
+          | _ => false)
+        (Turing.TM2.Stmt.push
+          (quotientStack M ⟨sW, by decide⟩)
+          (fun _ => true)
+          (Turing.TM2.Stmt.goto
+            (fun _ => Sum.inr quotientPrepareDividendLabel))))
+      (Turing.TM2.Stmt.push
+        (quotientStack M ⟨sNR, by decide⟩)
+        (fun _ => false)
+        (Turing.TM2.Stmt.push
+          (quotientStack M ⟨sW, by decide⟩)
+          (fun _ => true)
+          (Turing.TM2.Stmt.goto
+            (fun _ => Sum.inl M.machine.tm.main))))
+
 /-- The four persistent-controller phases and all quotient syntax-tree
 labels now share one wrapper-label type. -/
 noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
@@ -227,7 +291,11 @@ noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
         (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)
   | .inl phase =>
       liftPersistentControllerStmt M
+        (persistentControllerRouteMainThroughDividend phase)
         (highBandMinFacPersistentWrapper M phase)
+  | .inr (.inl setup) =>
+      match setup with
+      | 0 => quotientPrepareDividendStmt M
   | .inr node =>
       liftQuotientStmt M quotientControllerDivisionReturnLabel
         (binaryQuotientTM2Program node)
@@ -268,7 +336,7 @@ noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
 @[simp] theorem highBandMinFacQuotientProgram_quotient
     (M : HighBandMinFacMachine)
     (node : ProgNode binaryQuotientProgram) :
-    highBandMinFacQuotientProgram M (.inr (.inr node)) =
+    highBandMinFacQuotientProgram M (.inr (.inr (.inr node))) =
       liftQuotientStmt M quotientControllerDivisionReturnLabel
         (binaryQuotientTM2Program node) := rfl
 
