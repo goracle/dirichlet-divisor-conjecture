@@ -104,7 +104,7 @@ def highBandMinFacPersistentWrapper (M : HighBandMinFacMachine) :
             (Turing.TM2.Stmt.goto (fun _ => Sum.inr (true, false))))
           (Turing.TM2.Stmt.push (Sum.inr (false, true))
             (fun _ => none)
-            (Turing.TM2.Stmt.goto (fun _ => Sum.inr (true, true))))
+            (Turing.TM2.Stmt.goto (fun _ => Sum.inr (true, true)))))
   | (true, true) =>
       Turing.TM2.Stmt.pop (Sum.inr (false, false))
         (fun _ head => Sum.inr (Sum.inr head))
