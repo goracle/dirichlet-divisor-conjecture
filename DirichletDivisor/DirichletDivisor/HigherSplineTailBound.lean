@@ -27,10 +27,10 @@ theorem abs_bernoulliFun_le (k : ℕ) (hk : 2 ≤ k) (x : ℝ) (hx : x ∈ Set.I
     |bernoulliFun k x| ≤ 4 * (k ! : ℝ) / (2 * π) ^ k := by
   have hf := hasSum_one_div_pow_mul_fourier_mul_bernoulliFun hk hx
   have hbound : ∀ m : ℤ,
-      ‖1 / (m : ℂ) ^ k * fourier m (x : UnitAddCircle)‖ ≤ 1 / (m : ℝ) ^ 2 := by
+      ‖1 / (m : ℂ) ^ k * AddCircle.fourier m (x : UnitAddCircle)‖ ≤ 1 / (m : ℝ) ^ 2 := by
     intro m
     have hfm : ‖fourier m (x : UnitAddCircle)‖ = 1 := by
-      rw [fourier_apply]
+      rw [AddCircle.fourier_apply]
       exact Circle.norm_coe _
     rw [norm_mul, hfm, mul_one, norm_div, norm_one, norm_pow, Complex.norm_intCast]
     rcases eq_or_ne m 0 with h0 | h0
