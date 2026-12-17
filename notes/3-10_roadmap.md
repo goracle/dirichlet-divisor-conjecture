@@ -187,7 +187,7 @@ borrow flag, and reverse-order difference/shifted-input accumulators.
 
 Commit `689ee96` adds exact execution lemmas for the shared `move` and
 `clear` stack primitives in the same module. This latest addition is
-awaiting the user's local build; it is not yet counted as validated.
+awaiting the user's local build; it is not yet counted as validated. Commit `7774595` then made the clear-loop function-equality proof more explicit, without changing the theorem contract.
 
 The next factoring proof is the whole restoring-division digit:
 compose the pass theorem with the zero-shifted-bit `finishDiv` result,
