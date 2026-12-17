@@ -66,8 +66,10 @@ def quotientProjectState (M : HighBandMinFacMachine)
 /-- Return state after a quotient subroutine has halted. The persistent
 controller's next phase overwrites this scratch state before reading it. -/
 def quotientReturnState (M : HighBandMinFacMachine) :
-    QuotientLiftGlobalState M :=
-  exact Sum.inr (Sum.inl (Sum.inl (none : Option (Option (M.machine.tm.Γ M.machine.tm.k₁)))))
+    QuotientLiftGlobalState M := by
+  let localState : HighBandMinFacPersistentLocalState M :=
+    Sum.inl (none : Option (Option (M.machine.tm.Γ M.machine.tm.k₁)))
+  exact Sum.inr (Sum.inl localState)
 
 /-- Place a finite-family quotient stack configuration in the disjoint
 quotient region of the enlarged minFac/persistent stack layout. -/
