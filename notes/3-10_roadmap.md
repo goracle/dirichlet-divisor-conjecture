@@ -244,3 +244,39 @@ controller. After that come the cofactor-one terminal branch, global
 factor-accumulator invariant, and single-run time theorem. Reuse the already
 validated minFac single-call lift, restart trace, and persistent
 input/factor-buffer controller.
+
+## Combined quotient/controller table checkpoint (2026-12-17)
+The user has now confirmed a green full-repository build for the quotient
+statement-lift simulation in `HighBandBinaryQuotientTM2Lift.lean`
+(through commit `e1c0b84`). This proves the one-`stepAux` correspondence
+for each source TM2 statement constructor after embedding its sixteen Boolean
+stacks into the reserved quotient region.
+
+A new integration layer, `HighBandBinaryQuotientTM2ControllerLift.lean`,
+has since been added. It reuses the canonical enlarged stack alphabet,
+embeds the four-phase persistent controller's stack indices, labels, and
+finite local states into the quotient layout, and combines three regions in
+one fixed statement table: the original minFac table, the persistent
+controller, and the compiled quotient table. The minFac return label is
+explicitly the factor-save phase `(true,false)`; the quotient return label
+is the next-input-load phase `(true,true)`.
+
+The newest source commits add `highBandMinFacQuotientFinTM2`, its
+all-stack finite-alphabet theorem, the public input/output stack declaration
+(original minFac input and factor accumulator), and an embedding of complete
+persistent-controller configurations into the enlarged configuration space.
+These additions are **awaiting the next user local build**; do not report them
+as build-validated yet. The README module inventory has been updated.
+
+**Still not a complete repeated-factorization machine.** The combined table
+contains the quotient code, but the controller does not yet call it. The next
+implementation layer must: (i) convert the persistent dividend to the
+quotient program's MSB-first `sNR` stack while creating width markers `sW`;
+(ii) copy the latest saved minFac factor from the delimited factor accumulator
+to the LSB-first, width-padded `sD` stack while restoring the accumulator;
+(iii) launch the quotient routine and transfer its canonical quotient output
+to the next-input buffer in the reverse order expected by the existing loader;
+and (iv) restore the minFac state and restart. Then prove the cofactor-one
+exit, factor-accumulator invariant, and single-run transition/time bound.
+Keep source `Prog.cost` and TM2 transition time separate throughout.
+
