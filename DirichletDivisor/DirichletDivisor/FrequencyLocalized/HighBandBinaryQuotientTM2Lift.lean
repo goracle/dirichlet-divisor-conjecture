@@ -212,8 +212,24 @@ theorem liftQuotientStmt_stepAux
             (Function.update S k (f state :: S k)))
       have hstacks := quotientLiftStacks_update
         M S k (f state :: S k)
-      rw [hstacks]
-      exact ih (f state) (Function.update S k (f state :: S k))
+      have hstep := congrArg
+        (fun stacks : ∀ j : HighBandMinFacQuotientStackIndex M,
+          List (QuotientLiftGlobalAlphabet M j) =>
+          Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
+            (quotientEmbedState M state) stacks) hstacks
+      calc
+        Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
+            (quotientEmbedState M state)
+            (Function.update (quotientLiftStacks M S)
+              (quotientStack M k) (f state :: S k)) =
+          Turing.TM2.stepAux (liftQuotientStmt M returnLabel q)
+            (quotientEmbedState M state)
+            (quotientLiftStacks M (Function.update S k (f state :: S k))) :=
+              hstep
+        _ = quotientLiftCfg M returnLabel
+            (Turing.TM2.stepAux q state
+              (Function.update S k (f state :: S k))) :=
+                ih (f state) (Function.update S k (f state :: S k))
   | peek k f q ih =>
       simp only [liftQuotientStmt.eq_2, Turing.TM2.stepAux.eq_2]
       have hhead :
