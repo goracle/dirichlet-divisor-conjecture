@@ -109,10 +109,9 @@ theorem norm_cosh_real_ge_half (t : ℝ) :
   have h2 : |Real.sinh (Real.pi * mordellC * t)| ≤ m := by
     have := norm_cosh_ge_abs_sinh_re ((Real.pi : ℂ) * mordellTheta * (t : ℂ))
     rwa [hre] at this
-  have h3 : Real.sinh (Real.pi * mordellC * t) ^ 2 ≤ m ^ 2 := by
-    have := sq_le_sq.2 (show |Real.sinh (Real.pi * mordellC * t)| ≤ |m| by
-      rw [abs_of_nonneg (by linarith)]; exact h2)
-    simpa using this
+  have hm0 : 0 ≤ m := by linarith
+  have h3 : Real.sinh (Real.pi * mordellC * t) ^ 2 ≤ m ^ 2 :=
+    sq_le_sq.2 (by rw [abs_of_nonneg hm0]; exact h2)
   have h4 : Real.cosh (Real.pi * mordellC * t) ^ 2 ≤ (2 * m) ^ 2 := by
     rw [Real.cosh_sq]
     nlinarith
@@ -141,9 +140,11 @@ theorem norm_sech_real_le (t : ℝ) :
   have hpc : 1 ≤ Real.pi * mordellC := by
     have := mordellC_ge_half
     nlinarith [Real.pi_gt_three]
+  have hp2 : 1 ≤ (Real.pi * mordellC) ^ 2 := by nlinarith
   have ha2 : t ^ 2 ≤ a ^ 2 := by
     rw [ha, mul_pow]
-    nlinarith [sq_nonneg t]
+    calc t ^ 2 = 1 * t ^ 2 := by ring
+      _ ≤ (Real.pi * mordellC) ^ 2 * t ^ 2 := mul_le_mul_of_nonneg_right hp2 (sq_nonneg t)
   have hsq : |a| ^ 2 = a ^ 2 := sq_abs a
   have h8 : 1 + t ^ 2 ≤ 8 * m := by
     nlinarith [abs_nonneg a]
@@ -206,7 +207,7 @@ noncomputable def mordellSig : ℂ → ℂ := dslope mordellS 0
 
 theorem differentiable_dslope' {f : ℂ → ℂ} (hf : Differentiable ℂ f) (c : ℂ) :
     Differentiable ℂ (dslope f c) := fun x =>
-  ((differentiableOn_dslope (s := Set.univ) Filter.univ_mem).2 hf.differentiableOn x
+  ((Complex.differentiableOn_dslope (s := Set.univ) Filter.univ_mem).2 hf.differentiableOn x
     (Set.mem_univ x)).differentiableAt Filter.univ_mem
 
 theorem differentiable_mordellS : Differentiable ℂ mordellS := by
