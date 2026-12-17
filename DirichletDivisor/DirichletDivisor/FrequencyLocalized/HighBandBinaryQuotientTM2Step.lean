@@ -110,16 +110,19 @@ theorem compileAt_entry_step
       compileAtEntryConfig whole p embed exit state S := by
   cases p with
   | skip =>
+      rw [compileAt_skip whole embed exit h]
       cases exit <;>
-        simp [compileAt, progNodeEntry, compileAtEntryConfig,
+        simp [progNodeEntry, compileAtEntryConfig,
           quotientConfig, quotientJumpState, quotientStackView,
           jumpStmt, Turing.TM2.stepAux]
   | push k b =>
       have hk : k < nStacks := h
+      rw [compileAt_push whole k b embed exit h]
+      rw [quotientStackView_update S k hk (b :: S k)]
       cases exit <;>
-        simp [compileAt, progNodeEntry, compileAtEntryConfig,
+        simp [progNodeEntry, compileAtEntryConfig,
           quotientConfig, quotientJumpState, quotientStackView,
-          quotientStackView_update, jumpStmt, Turing.TM2.stepAux, hk]
+          jumpStmt, Turing.TM2.stepAux]
   | read k pt pf pe =>
       have hk : k < nStacks := h.1
       cases hs : S k with
@@ -134,7 +137,7 @@ theorem compileAt_entry_step
               popDispatch, jumpStmt, Turing.TM2.stepAux, hk, hs]
   | seq p q =>
       simp [compileAt, progNodeEntry, compileAtEntryConfig,
-        quotientConfig, quotientStackView, Turing.TM2.stepAux]
+        quotientConfig, quotientStackView, jumpStmt, Turing.TM2.stepAux]
   | loop k pt pf =>
       have hk : k < nStacks := h.1
       cases hs : S k with
