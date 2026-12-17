@@ -574,6 +574,7 @@ theorem quotientPrepareNextInputStmt_one_step
     Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
     hhead, htail]
+  simp only [Turing.TM2.stepAux]
   simp [out, next, q, quotientEmbedState, S₁, S₂, S₃, S₄,
     Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,

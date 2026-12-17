@@ -278,7 +278,10 @@ theorem mordellK_diff1 (τ : ℝ) (hτ : 0 < τ) : MordellDiff1 (mordellK τ) τ
         ((2 * τ : ℝ) : ℂ))) =
       Complex.exp ((starRingEnd ℂ) (Complex.I * Real.pi * (((u : ℂ) + 1 / 2) ^ 2) /
         ((2 * τ : ℝ) : ℂ))) := (Complex.exp_conj _).symm
-  simp only [map_mul, map_div₀, map_one, Complex.conj_ofReal, h2, hconjθ, hconjexp]
+  rw [map_mul, hconjexp]
+  generalize Complex.exp ((starRingEnd ℂ) (Complex.I * Real.pi * (((u : ℂ) + 1 / 2) ^ 2) /
+    ((2 * τ : ℝ) : ℂ))) = W at hexp ⊢
+  simp only [map_mul, map_div₀, map_one, Complex.conj_ofReal, h2, hconjθ]
   linear_combination (2 / (Real.sqrt (2 * τ) : ℂ)) * hexp
 
 end ThreeTen
