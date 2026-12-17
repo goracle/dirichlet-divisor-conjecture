@@ -668,7 +668,7 @@ theorem quotientOddAfterFirstBufferPush_buffer
       (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun true)] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   show some (M.machine.inputAlphabet.invFun true) :: quotientOddAfterFirstPop M S bit bits (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun true)]
-  rw [quotientOddAfterFirstPop_buffer M S bit bits hNext]
+  rw [quotientOddAfterFirstPop_buffer M S bit bits hNext] <;> rfl
 
 theorem quotientOddAfterFirstBufferPush_scratch
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -710,7 +710,7 @@ theorem quotientOddAfterFirstScratchPush_scratch
       (quotientStack M ⟨sQ, by decide⟩) = [true] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   show true :: quotientOddAfterFirstBufferPush M S bit bits (quotientStack M ⟨sQ, by decide⟩) = [true]
-  rw [quotientOddAfterFirstBufferPush_scratch M S bit bits hQ]
+  rw [quotientOddAfterFirstBufferPush_scratch M S bit bits hQ] <;> rfl
 
 theorem quotientOddAfterSecondPop_output
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -761,7 +761,7 @@ theorem quotientOddAfterSecondBufferPush_buffer
           some (M.machine.inputAlphabet.invFun true)] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   show some (M.machine.inputAlphabet.invFun bit) :: quotientOddAfterSecondPop M S bit bits (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun bit), some (M.machine.inputAlphabet.invFun true)]
-  rw [quotientOddAfterSecondPop_buffer M S bit bits hNext]
+  rw [quotientOddAfterSecondPop_buffer M S bit bits hNext] <;> rfl
 
 theorem quotientOddAfterSecondBufferPush_scratch
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -792,7 +792,7 @@ theorem quotientOddAfterSecondScratchPush_scratch
       (quotientStack M ⟨sQ, by decide⟩) = [bit, true] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   show bit :: quotientOddAfterSecondBufferPush M S bit bits (quotientStack M ⟨sQ, by decide⟩) = [bit, true]
-  rw [quotientOddAfterSecondBufferPush_scratch M S bit bits hQ]
+  rw [quotientOddAfterSecondBufferPush_scratch M S bit bits hQ] <;> rfl
 
 theorem quotientOddAfterSecondScratchPush_buffer
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
