@@ -301,6 +301,24 @@ theorem highBandBinaryQuotient_clear_exec (k : ℕ) (S : Stacks) :
   simpa [clear, Prog.exec] using hloop (S k) S rfl
 
 
+
+
+/-- With a zero shifted-out bit, the final subtraction check removes its
+temporary carry and preserves every other stack. -/
+theorem highBandBinaryQuotient_finishDiv_exec_of_zero
+    (S : Stacks) (borrow : Bool)
+    (hPREV : S sPREV = [false])
+    (hBOR : S sBOR = highBandBinaryFlagStack borrow) :
+    (finishDiv).exec S = Function.update S sPREV [] := by
+  have hPREV' : S 6 = [false] := by simpa [sPREV] using hPREV
+  have hBOR' : S 7 = highBandBinaryFlagStack borrow := by
+    simpa [sBOR] using hBOR
+  funext i
+  cases borrow <;>
+    simp [finishDiv, readBit, Prog.exec, Function.update_apply,
+      highBandBinaryFlagStack, hPREV', hBOR', bbit,
+      sPREV, sBOR]
+
 /-- The final borrow-controlled branch chooses the shifted word on
 borrow, or the subtracted word when there is no borrow. It moves the
 selected word to the remainder stack, clears the unused candidate, and
@@ -322,7 +340,10 @@ theorem highBandBinaryQuotient_select_exec
       ∧ T sQ = (!borrow) :: q
       ∧ T sBOR = []
       ∧ T sS = []
-      ∧ T sX = [] := by
+      ∧ T sX = []
+      ∧ T sD = S sD
+      ∧ T sPREV = S sPREV
+      ∧ T sDT = S sDT := by
   dsimp only
   cases borrow with
   | false =>
@@ -350,7 +371,8 @@ theorem highBandBinaryQuotient_select_exec
             ((clear sX).exec ((move sS sR).exec S))) sX = []
       rw [highBandBinaryQuotient_move_exec sS sR (by decide) S]
       rw [highBandBinaryQuotient_clear_exec sX]
-      simp [Prog.exec, Function.update_apply, sBOR, sR, sS, sX, sQ]
+      simp [Prog.exec, Function.update_apply, sBOR, sR, sS, sX, sQ,
+        sD, sPREV, sDT]
       constructor
       · change (S sS).reverse ++ S sR = differenceRev.reverse
         simpa [hS, hR]
@@ -391,7 +413,8 @@ theorem highBandBinaryQuotient_select_exec
       rw [highBandBinaryQuotient_move_exec sX sR (by decide)
         (Function.update S sBOR [])]
       rw [highBandBinaryQuotient_clear_exec sS]
-      simp [Prog.exec, Function.update_apply, sBOR, sR, sS, sX, sQ]
+      simp [Prog.exec, Function.update_apply, sBOR, sR, sS, sX, sQ,
+        sD, sPREV, sDT]
       constructor
       · change (S sX).reverse ++ S sR = shiftedRev.reverse
         simpa [hX, hR]
