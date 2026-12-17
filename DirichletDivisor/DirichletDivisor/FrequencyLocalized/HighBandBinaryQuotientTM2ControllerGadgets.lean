@@ -563,14 +563,17 @@ def quotientOddAfterFirstBufferPush (M : HighBandMinFacMachine)
     QuotientControllerGadgetStacks M :=
   Function.update (quotientOddAfterFirstPop M S bit bits)
     (nextInputBuffer M)
-    [some (M.machine.inputAlphabet.invFun true)]
+    (some (M.machine.inputAlphabet.invFun true) ::
+      quotientOddAfterFirstPop M S bit bits (nextInputBuffer M))
 
 /-- Stack state after copying the first output bit to the scratch quotient stack. -/
 def quotientOddAfterFirstScratchPush (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M) (bit : Bool) (bits : List Bool) :
     QuotientControllerGadgetStacks M :=
   Function.update (quotientOddAfterFirstBufferPush M S bit bits)
-    (quotientStack M ⟨sQ, by decide⟩) [true]
+    (quotientStack M ⟨sQ, by decide⟩)
+    (true :: quotientOddAfterFirstBufferPush M S bit bits
+      (quotientStack M ⟨sQ, by decide⟩))
 
 /-- Stack state after consuming the second output bit. -/
 def quotientOddAfterSecondPop (M : HighBandMinFacMachine)
