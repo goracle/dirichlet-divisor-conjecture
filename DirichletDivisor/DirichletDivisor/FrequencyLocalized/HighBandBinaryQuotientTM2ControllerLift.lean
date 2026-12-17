@@ -743,38 +743,25 @@ theorem quotientPrepareNextInputStmt_odd_nonterminal_step
       (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩) hidx
   have hnextQ : next ≠ q := by
     simp [next, q, quotientStack, nextInputBuffer]
-  have hS₁out : S₁ out = bit :: bits := by
-    simp [S₁]
-  have hS₁next : S₁ next = [] := by
-    dsimp [S₁]
-    rw [Function.update_of_ne (Ne.symm houtNext)]
-    exact hNext
-  have hS₁q : S₁ q = [] := by
-    dsimp [S₁]
-    rw [Function.update_of_ne (Ne.symm houtQ)]
-    exact hQ
-  have hS₂out : S₂ out = bit :: bits := by
-    dsimp [S₂]
-    rw [Function.update_of_ne houtNext]
-    exact hS₁out
-  have hS₂q : S₂ q = [] := by
-    dsimp [S₂]
-    rw [Function.update_of_ne (Ne.symm hnextQ)]
-    exact hS₁q
+  have hS₁out : S₁ out = bit :: bits := rfl
+  have hS₁next : S₁ next = [] :=
+    (Function.update_of_ne (Ne.symm houtNext) (bit :: bits) S).trans hNext
+  have hS₁q : S₁ q = [] :=
+    (Function.update_of_ne (Ne.symm houtQ) (bit :: bits) S).trans hQ
+  have hS₂out : S₂ out = bit :: bits :=
+    (Function.update_of_ne houtNext
+      [some (M.machine.inputAlphabet.invFun true)] S₁).trans hS₁out
+  have hS₂q : S₂ q = [] :=
+    (Function.update_of_ne (Ne.symm hnextQ)
+      [some (M.machine.inputAlphabet.invFun true)] S₁).trans hS₁q
   have hS₂next :
-      S₂ next = [some (M.machine.inputAlphabet.invFun true)] := by
-    simp [S₂, Function.update_apply]
-  have hS₃out : S₃ out = bit :: bits := by
-    dsimp [S₃]
-    rw [Function.update_of_ne houtQ]
-    exact hS₂out
+      S₂ next = [some (M.machine.inputAlphabet.invFun true)] := rfl
+  have hS₃out : S₃ out = bit :: bits :=
+    (Function.update_of_ne houtQ [true] S₂).trans hS₂out
   have hS₃next :
-      S₃ next = [some (M.machine.inputAlphabet.invFun true)] := by
-    dsimp [S₃]
-    rw [Function.update_of_ne (Ne.symm hnextQ)]
-    exact hS₂next
-  have hS₃q : S₃ q = [true] := by
-    simp [S₃, Function.update_apply]
+      S₃ next = [some (M.machine.inputAlphabet.invFun true)] :=
+    (Function.update_of_ne hnextQ [true] S₂).trans hS₂next
+  have hS₃q : S₃ q = [true] := rfl
   have hhead₂ : (S₃ out).head? = some bit := by
     rw [hS₃out]
     rfl
@@ -782,18 +769,13 @@ theorem quotientPrepareNextInputStmt_odd_nonterminal_step
     rw [hS₃out]
     rfl
   have hS₄next :
-      S₄ next = [some (M.machine.inputAlphabet.invFun true)] := by
-    dsimp [S₄]
-    rw [Function.update_of_ne (Ne.symm houtNext)]
-    exact hS₃next
-  have hS₄q : S₄ q = [true] := by
-    dsimp [S₄]
-    rw [Function.update_of_ne (Ne.symm houtQ)]
-    exact hS₃q
-  have hS₅q : S₅ q = [true] := by
-    dsimp [S₅]
-    rw [Function.update_of_ne (Ne.symm hnextQ)]
-    exact hS₄q
+      S₄ next = [some (M.machine.inputAlphabet.invFun true)] :=
+    (Function.update_of_ne (Ne.symm houtNext) bits S₃).trans hS₃next
+  have hS₄q : S₄ q = [true] :=
+    (Function.update_of_ne (Ne.symm houtQ) bits S₃).trans hS₃q
+  have hS₅q : S₅ q = [true] :=
+    (Function.update_of_ne (Ne.symm hnextQ)
+      (some (M.machine.inputAlphabet.invFun bit) :: S₄ next) S₄).trans hS₄q
   change
     Turing.TM2.stepAux
       (quotientPrepareNextInputStmt M)
