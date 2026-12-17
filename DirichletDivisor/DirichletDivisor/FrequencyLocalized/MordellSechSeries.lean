@@ -29,6 +29,7 @@ theorem abs_cos_im_le_norm_cosh (w : ℂ) : |Real.cos w.im| ≤ ‖Complex.cosh 
     rw [Complex.cosh_add, Complex.cosh_mul_I, Complex.sinh_mul_I, ← Complex.ofReal_cosh,
       ← Complex.ofReal_sinh, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
     simp
+    exact Or.inl (by rw [← Complex.ofReal_cos, Complex.ofReal_re])
   rw [hc, abs_mul, abs_of_pos (Real.cosh_pos _)] at h1
   have h2 : 1 ≤ Real.cosh w.re := Real.one_le_cosh _
   have h3 : 0 ≤ |Real.cos w.im| := abs_nonneg _
@@ -159,9 +160,10 @@ theorem hasSum_sechGauss (σ : ℝ) (y : ℝ) (hy : |y| < 1 / 4) :
     HasSum (fun j : ℕ => mordellCoef σ j * (y : ℂ) ^ j) (sechGauss σ (y : ℂ)) := by
   have h := (hasFPowerSeriesOnBall_sechGauss σ).hasSum
     (y := (y : ℂ)) (by
-      rw [Metric.emetric_ball_nnreal]
-      rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs]
-      simpa [mordellRad_coe] using hy)
+      first | rw [Metric.mem_eball_zero_iff] | rw [mem_eball_zero_iff]
+      rw [eNorm_lt_coe, ← NNReal.coe_lt_coe, coe_nnnorm, Complex.norm_real, Real.norm_eq_abs,
+        mordellRad_coe]
+      exact hy)
   have e : ∀ n : ℕ, (cauchyPowerSeries (sechGauss σ) 0 (mordellRad : ℝ)) n (fun _ => (y : ℂ)) =
       mordellCoef σ n * (y : ℂ) ^ n := by
     intro n
