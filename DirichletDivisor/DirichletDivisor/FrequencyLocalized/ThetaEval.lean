@@ -104,6 +104,7 @@ theorem thetaEvalAux_error (E : KernelApprox) :
       Nat.floor_le (by positivity)
     have hmlt : thetaDualLen n τ < 2 ^ f := by
       have h2 : n < 2 ^ f * 2 := by rw [pow_succ] at hn; exact hn
+      have hm2' : 2 * thetaDualLen n τ ≤ n := hm2
       obtain ⟨P, hP⟩ : ∃ P, P = 2 ^ f := ⟨_, rfl⟩
       rw [← hP] at h2 ⊢
       omega
