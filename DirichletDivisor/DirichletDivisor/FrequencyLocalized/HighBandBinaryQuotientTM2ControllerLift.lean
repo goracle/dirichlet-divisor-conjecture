@@ -783,21 +783,26 @@ theorem quotientPrepareNextInputStmt_odd_nonterminal_step
       { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
         var := quotientEmbedState M (some bit)
         stk := S₆ }
-  simp only [quotientPrepareNextInputStmt, out,
-    Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
-    Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
-    hhead, htail]
-  simp only [Turing.TM2.stepAux]
   have hhead₁ : (Function.update S (quotientStack M ⟨sOUT, by decide⟩) (bit :: bits)
       (quotientStack M ⟨sOUT, by decide⟩)).head? = some bit := rfl
   have htail₁ : (Function.update S (quotientStack M ⟨sOUT, by decide⟩) (bit :: bits)
       (quotientStack M ⟨sOUT, by decide⟩)).tail = bits := rfl
-  simp [out, next, q, quotientEmbedState, S₁, S₂, S₃, S₄, S₅, S₆,
-    hhead₁, htail₁,
-    hS₁out, hS₁next, hS₁q, hS₂out, hS₂q, hS₂next,
-    hS₃out, hS₃next, hS₃q,
-    hhead₂, htail₂, hS₄next, hS₄q, hS₅q,
-    houtNext, houtQ, hnextQ, Function.update_apply]
+  -- Every step is a definitional computation; only implicit `List` type arguments differ
+  -- syntactically, which blocks `simp`.  Try definitional unfolding first.
+  try rfl
+  all_goals simp only [quotientPrepareNextInputStmt, out,
+    Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
+    Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
+    hhead, htail]
+  all_goals simp only [Turing.TM2.stepAux]
+  all_goals first
+    | rfl
+    | simp [out, next, q, quotientEmbedState, S₁, S₂, S₃, S₄, S₅, S₆,
+        hhead₁, htail₁,
+        hS₁out, hS₁next, hS₁q, hS₂out, hS₂q, hS₂next,
+        hS₃out, hS₃next, hS₃q,
+        hhead₂, htail₂, hS₄next, hS₄q, hS₅q,
+        houtNext, houtQ, hnextQ, Function.update_apply]
 
 /-- Stream the remaining canonical quotient bits. The next-input buffer
 becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
