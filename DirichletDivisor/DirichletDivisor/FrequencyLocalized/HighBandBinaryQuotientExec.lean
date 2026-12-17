@@ -730,16 +730,13 @@ theorem highBandBinaryQuotient_divstep_exec_of_bounds
       simp only [hb]
       exact hstep.2.2.2.2 hb
   have hquotientBit :
-      !pass.2.2.2 = decide (d ≤ 2 * r + b.toNat) := by
-    calc
-      !pass.2.2.2 = !(decide (2 * r + b.toNat < d)) :=
-        congrArg Bool.not hborrow
-      _ = decide (d ≤ 2 * r + b.toNat) := by
-        by_cases hlt : 2 * r + b.toNat < d
-        · have hnot : ¬ d ≤ 2 * r + b.toNat := by omega
-          simp [hlt, hnot]
-        · have hge : d ≤ 2 * r + b.toNat := by omega
-          simp [hlt, hge]
+      (!pass.2.2.2) = decide (d ≤ 2 * r + b.toNat) := by
+    rw [hborrow]
+    by_cases hlt : 2 * r + b.toNat < d
+    · have hnot : ¬ d ≤ 2 * r + b.toNat := by omega
+      simp [hlt, hnot]
+    · have hge : d ≤ 2 * r + b.toNat := by omega
+      simp [hlt, hge]
   have hshift : pass.2.2.1 = false := hstep.2.2.1
   have hexec :=
     highBandBinaryQuotient_divstep_exec
@@ -765,7 +762,10 @@ theorem highBandBinaryQuotient_divstep_exec_of_bounds
   have hQuotFinal :
       ((divstepWithQuotient b).exec S) sQ =
         decide (d ≤ 2 * r + b.toNat) :: q := by
-    rw [hQuotExec, hquotientBit]
+    rw [hQuotExec]
+    change (!pass.2.2.2) :: q =
+      decide (d ≤ 2 * r + b.toNat) :: q
+    rw [hquotientBit]
   exact ⟨rfl, hDivExec, hQuotFinal, hPrevExec, hBorExec,
     hDtExec, hSExec, hXExec⟩
 
