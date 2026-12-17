@@ -39,7 +39,6 @@ theorem mordellTheta_eq : mordellTheta =
     ring
   rw [h, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi_div_four,
     Real.sin_pi_div_four]
-  ring
 
 theorem mordellTheta_sq : mordellTheta ^ 2 = Complex.I := by
   unfold mordellTheta
@@ -247,23 +246,40 @@ theorem mordellK_diff1 (τ : ℝ) (hτ : 0 < τ) : MordellDiff1 (mordellK τ) τ
     push_cast
     rfl
   rw [hpow]
+  have h2 : (starRingEnd ℂ) (2 : ℂ) = 2 := by
+    first | exact map_ofNat _ 2 | simp
+  have h4 : (starRingEnd ℂ) (4 : ℂ) = 4 := by
+    first | exact map_ofNat _ 4 | simp
   have hconjθ : (starRingEnd ℂ) mordellTheta = Complex.exp (-((Real.pi : ℂ) / 4 * Complex.I)) := by
     unfold mordellTheta
     rw [← Complex.exp_conj]
     congr 1
-    simp [Complex.conj_ofReal, Complex.conj_I]
+    simp only [map_mul, map_div₀, Complex.conj_ofReal, Complex.conj_I, h4]
+    ring
   have hσne : (Real.sqrt (2 * τ) : ℂ) ≠ 0 := by
     exact_mod_cast (Real.sqrt_pos.mpr hσ).ne'
-  unfold unitPhase
-  simp only [map_mul, map_div₀, map_ofNat, map_one, Complex.exp_conj, Complex.conj_ofReal,
-    hconjθ, map_pow, map_add, map_neg, map_div₀, Complex.conj_I, Complex.conj_ofReal]
-  rw [← Complex.exp_add]
-  field_simp
-  rw [← Complex.exp_add]
-  congr 2
-  push_cast
-  field_simp
-  ring
+  have hτc : (τ : ℂ) ≠ 0 := by exact_mod_cast hτ.ne'
+  have hcE : (starRingEnd ℂ) (Complex.I * Real.pi * (((u : ℂ) + 1 / 2) ^ 2) / ((2 * τ : ℝ) : ℂ)) =
+      -(Complex.I * Real.pi * (((u : ℂ) + 1 / 2) ^ 2) / ((2 * τ : ℝ) : ℂ)) := by
+    simp only [map_div₀, map_mul, map_pow, map_add, Complex.conj_I, Complex.conj_ofReal, map_one,
+      h2]
+    ring
+  have hexp : Complex.exp (-((Real.pi : ℂ) / 4 * Complex.I)) *
+      Complex.exp ((starRingEnd ℂ) (Complex.I * Real.pi * (((u : ℂ) + 1 / 2) ^ 2) /
+        ((2 * τ : ℝ) : ℂ))) =
+      unitPhase (-1 / 8 - (u + 1 / 2) ^ 2 / (4 * τ)) := by
+    rw [hcE, ← Complex.exp_add]
+    unfold unitPhase
+    congr 1
+    push_cast
+    field_simp
+    ring
+  have hconjexp : (starRingEnd ℂ) (Complex.exp (Complex.I * Real.pi * (((u : ℂ) + 1 / 2) ^ 2) /
+        ((2 * τ : ℝ) : ℂ))) =
+      Complex.exp ((starRingEnd ℂ) (Complex.I * Real.pi * (((u : ℂ) + 1 / 2) ^ 2) /
+        ((2 * τ : ℝ) : ℂ))) := (Complex.exp_conj _).symm
+  simp only [map_mul, map_div₀, map_one, Complex.conj_ofReal, h2, hconjθ, hconjexp]
+  linear_combination (2 / (Real.sqrt (2 * τ) : ℂ)) * hexp
 
 end ThreeTen
 end DirichletDivisor
