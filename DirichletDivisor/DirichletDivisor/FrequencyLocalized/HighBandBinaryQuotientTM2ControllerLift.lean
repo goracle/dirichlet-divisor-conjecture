@@ -531,8 +531,10 @@ theorem quotientPrepareNextInputStmt_one_step
   have houtNext : out ≠ next := by
     simp [out, next, quotientStack, nextInputBuffer]
   have houtQ : out ≠ q := by
-    change (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩
-    decide
+    intro h
+    have hidx := quotientStack_injective M h
+    exact (by decide :
+      (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩) hidx
   have hnextQ : next ≠ q := by
     simp [next, q, quotientStack, nextInputBuffer]
   have hS₁out : S₁ out = [] := by
@@ -557,6 +559,10 @@ theorem quotientPrepareNextInputStmt_one_step
     dsimp [S₃]
     rw [Function.update_of_ne houtQ]
     exact hS₂out
+  have hSecondStack :
+      (Function.update S₂ q (true :: S₂ q)) out = [] := by
+    rw [hS₂q]
+    exact hS₃out
   change
     Turing.TM2.stepAux
       (quotientPrepareNextInputStmt M)
@@ -569,7 +575,7 @@ theorem quotientPrepareNextInputStmt_one_step
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
     hhead, htail]
   simp [quotientEmbedState, S₁, S₂, S₃, S₄,
-    hS₁next, hS₁q, hS₂q, hS₃out,
+    hS₁next, hS₁q, hS₂q, hS₃out, hSecondStack,
     houtNext, houtQ, hnextQ, Function.update_apply]
 
 /-- Stream the remaining canonical quotient bits. The next-input buffer
