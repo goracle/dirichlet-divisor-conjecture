@@ -116,11 +116,13 @@ theorem compileAt_entry_step
           quotientConfig, quotientJumpState, quotientStackView,
           jumpStmt, Turing.TM2.stepAux]
   | push k b =>
+      have hk : k < nStacks := h
+      have hview := quotientStackView_update S k hk (b :: S k)
       rw [compileAt_push whole k b embed exit h]
       cases exit <;>
         simp [progNodeEntry, compileAtEntryConfig,
           quotientConfig, quotientJumpState, quotientStackView,
-          jumpStmt, Turing.TM2.stepAux, Function.update]
+          jumpStmt, Turing.TM2.stepAux, hview]
   | read k pt pf pe =>
       have hk : k < nStacks := h.1
       cases hs : S k with
