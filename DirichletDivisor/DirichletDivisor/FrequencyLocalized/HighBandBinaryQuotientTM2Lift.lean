@@ -67,10 +67,7 @@ def quotientProjectState (M : HighBandMinFacMachine)
 controller's next phase overwrites this scratch state before reading it. -/
 def quotientReturnState (M : HighBandMinFacMachine) :
     QuotientLiftGlobalState M :=
-  Sum.inr
-    (Sum.inl
-      (Sum.inl
-        (none : Option (Option (M.machine.tm.Γ M.machine.tm.k₁))))
+  exact Sum.inr (Sum.inl (Sum.inl (none : Option (Option (M.machine.tm.Γ M.machine.tm.k₁)))))
 
 /-- Place a finite-family quotient stack configuration in the disjoint
 quotient region of the enlarged minFac/persistent stack layout. -/
