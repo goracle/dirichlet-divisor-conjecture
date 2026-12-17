@@ -113,8 +113,10 @@ noncomputable def highBandMinFacRestartControllerFinTM2
   letI : Fintype M.machine.tm.σ := M.machine.tm.σFin
   letI : Fintype (M.machine.tm.Γ M.machine.tm.k₀) :=
     M.machine.tm.Γk₀Fin
+  letI : Finite (M.machine.tm.Γ M.machine.tm.k₁) :=
+    M.finiteAlphabets M.machine.tm.k₁
   letI : Fintype (M.machine.tm.Γ M.machine.tm.k₁) :=
-    Fintype.ofFinite (M.finiteAlphabets M.machine.tm.k₁)
+    Fintype.ofFinite (M.machine.tm.Γ M.machine.tm.k₁)
   letI : Fintype (Option (M.machine.tm.Γ M.machine.tm.k₀)) := inferInstance
   letI : Fintype (Option (Option (M.machine.tm.Γ M.machine.tm.k₀))) :=
     inferInstance
