@@ -32,7 +32,8 @@ def quotientClearStackPopStacks
     (S : QuotientCleanupStacks M)
     (i : Fin nStacks) (bits : List Bool) :
     QuotientCleanupStacks M :=
-  Function.update S (quotientStack M i) bits
+  Function.update S (quotientStack M i)
+    (cast (congrArg List (quotientLiftStackAlphabet M i).symm) bits)
 
 /-- The stack-specific pop snapshot contains precisely the unconsumed suffix. -/
 @[simp] theorem quotientClearStackPopStacks_at
@@ -45,7 +46,7 @@ def quotientClearStackPopStacks
   have hAlphabet := quotientLiftStackAlphabet M i
   cases hAlphabet
   unfold quotientClearStackPopStacks
-  rfl
+  simp [Function.update]
 
 /-- A pop snapshot leaves each other quotient stack unchanged. -/
 theorem quotientClearStackPopStacks_of_ne
@@ -102,7 +103,7 @@ theorem quotientClearStackStmt_present_step
         var := quotientEmbedState M (some bit)
         stk := Function.update S k bits }
   simp only [quotientClearStackStmt, k,
-    Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
+    Turing.TM2.stepAux.eq_3,
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
     hhead, htail]
   simp only [Turing.TM2.stepAux]
@@ -142,7 +143,7 @@ theorem quotientClearStackStmt_empty_step
         var := quotientEmbedState M none
         stk := Function.update S k [] }
   simp only [quotientClearStackStmt, k,
-    Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
+    Turing.TM2.stepAux.eq_3,
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
     hhead, htail]
   simp only [Turing.TM2.stepAux]
