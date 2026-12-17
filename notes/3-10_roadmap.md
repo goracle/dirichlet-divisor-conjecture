@@ -6,8 +6,8 @@ This section supersedes older progress snapshots and "awaiting validation"
 statements below. The historical sections remain useful for design rationale;
 the live machine status is summarized here.
 
-**User-confirmed green baseline:** the combined finite TM2 table is built and
-the terminal cleanup suffix is now configuration-level verified. In
+**User-confirmed green baseline:** the combined finite TM2 table and the
+quotient-one terminal branch are now configuration-level verified. In
 particular:
 
 - The combined table includes the external single-call minFac machine, the
@@ -22,25 +22,26 @@ particular:
   drain theorem consumes the dependent-alphabet next-input buffer and halts.
 - `HighBandBinaryQuotientTM2ControllerTerminalCleanupChain` composes the
   six terminal clears (`sNR,sW,sD,sR,sSEEN,sQ`) followed by the next-input
-  drain. It starts at the terminal dividend-clear label and reaches the real
-  halted configuration, preserving the factor accumulator and all unrelated
-  stacks. The controller uses named phase labels so the finite dispatch
-  equations are explicit and stable.
+  drain. `HighBandBinaryQuotientTM2ControllerTerminalBranch` adds the
+  singleton `[true]) dispatcher transition and proves reachability from
+  quotient-one dispatch all the way to halt. Both are in the user-confirmed
+  green baseline.
 
-**Latest source addition, not yet user-build-validated:** 
-`HighBandBinaryQuotientTM2ControllerTerminalBranch` composes the
-quotient-one dispatcher step for canonical output `[true]` with the
-six-clear terminal chain. It derives the temporary `sQ=[true]` and
-next-input-buffer singleton created by the dispatcher, then invokes the
-cleanup reachability theorem. It is registered in the module aggregator;
-the next action is a local `lake build`.
+**Latest source additions, awaiting local build validation:**
+`HighBandBinaryQuotientTM2ControllerRestartRun` proves arbitrary-length
+reachability for the quotient-output stream loop and the persistent-cofactor
+restoration loop. `HighBandBinaryQuotientTM2ControllerRestartCleanup`
+composes the five ordinary clears (`sNR,sW,sD,sR,sSEEN`) and reaches the
+persistent input-loader label `(true,true)), preserving both the next-input
+buffer and the restored cofactor. Both modules are registered in the import
+aggregator. They still need a local `lake build`.
 
-**Current factoring-machine gaps:** the nonterminal quotient-output transfer
-and persistent-cofactor restoration still need their multi-step execution
-proofs; the ordinary five-stack cleanup/restart path needs a composed
-reachability theorem; then the full factor-round simulation must connect
-the minFac call, quotient computation, accumulator update, and next cofactor.
-The global invariant
+**Current factoring-machine gaps:** the initial nonterminal dispatcher cases
+(even first bit and odd multi-bit output) have not yet been composed with the
+two arbitrary-length loops; after that, connect stream and restore snapshots
+to the five-stack cleanup theorem above. Then prove the full factor-round
+simulation linking the minFac call, quotient computation, accumulator
+update, and next cofactor. The global invariant
 `n = (product of accumulated factors) * current cofactor`, the canonical
 `Nat.primeFactorsList` output theorem for the *single combined run*, and
 the full-machine `TM2OutputsInTime` / transition-overhead theorem remain
@@ -173,10 +174,12 @@ This removes the former kernel-decay bottleneck. `BandTail` proves the actual `p
 Assuming the Hiary low/middle evaluators will reuse the audited Tau Ceti-main
 snapshot (with the explicit Lean/Mathlib upgrade described in
 `3-10_tauceti_reuse_audit.md`), the best current estimate is **about
-40–45% of the complete self-contained deterministic (N^{3/10+o(1)})
-formalization**. This is an engineering/effort estimate, not a theorem
-coverage statistic; it should be revised after the Tau Ceti APIs compile
-inside this project.
+47% of the complete self-contained deterministic (N^{3/10+o(1)})
+formalization**, with a reasonable uncertainty range of **45–50%**. This is
+an effort-weighted engineering estimate, not a theorem-coverage statistic:
+the analytic ledgers are mature, but both the actual Hiary evaluator and the
+single-run repeated-factorization machine remain substantial unfinished
+projects.
 
 The apparent progress depends strongly on the denominator:
 
@@ -186,7 +189,7 @@ The apparent progress depends strongly on the denominator:
 | High-band once-per-product arithmetic, divisor generation and bit-cost ledger | 90–95% | A single fixed TM2 implementing the repeated minFac calls, not just the arithmetic trace. |
 | Low/mid Taylor blocks, coefficient bounds, phase/recombination and paper-form accuracy contracts | 100% of the *adapter/contract layer* | The Hiary quadratic/cubic evaluator programs and their accuracy/time proofs. |
 | Hiary evaluator, assuming Tau Ceti main | 10–20% | Import/upgrade; specialize stationary phase, interval enclosures and radix-two FFT; prove Hiary transformations, cubic table/interpolation, concrete numerical execution and bit costs. |
-| Concrete factoring TM2 | 40–45% | The one-call finite lift, lifted restart trace, persistent controller, quotient source semantics/cost, disjoint TM2 quotient compiler, and combined one-table wrapper are user-build-green. The generic Boolean-stack clear and dependent next-input drain are also green; `HighBandBinaryQuotientTM2ControllerTerminalCleanupChain` proves the six-stack quotient-one cleanup suffix reaches halt. The new `TerminalBranch` theorem now composes the `[true]` dispatcher with that suffix, but awaits local validation. Still missing are the nonterminal transfer/restore and normal restart reachability proofs, the global accumulator invariant, a single-run `TM2OutputsInTime` proof and transition-overhead bound, and canonical factor-list output for the combined run. |
+| Concrete factoring TM2 | 45–50% | The one-call finite lift, lifted restart trace, persistent controller, quotient source semantics/cost, disjoint TM2 quotient compiler, and combined one-table wrapper are green. The six-stack quotient-one cleanup chain and singleton-dispatch-to-halt branch are also user-build-green. Newly added stream-loop reachability, cofactor-restoration reachability, and five-stack normal cleanup composition await local validation. Still missing are the initial nonterminal dispatcher composition, the global accumulator invariant, a single-run `TM2OutputsInTime` proof and transition-overhead bound, and canonical factor-list output for the combined run. |
 | End-to-end theorem and axiom audit | 10–15% | Combine all scales/bands, error ledgers and machine runtimes; eliminate paper-form hypotheses and check the final axioms. |
 
 Thus the **mathematical reduction and cost accounting are much further
