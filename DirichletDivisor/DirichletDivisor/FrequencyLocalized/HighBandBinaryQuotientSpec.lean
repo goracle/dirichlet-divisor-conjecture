@@ -138,7 +138,7 @@ theorem highBandBinaryDivStream_spec (d : ℕ) (hd : 0 < d) :
                   rw [← hlinR]
           _ = d * (2 ^ bits.length * digit.1.toNat) +
                 (d * highBandBinaryValueFrom 0 tail.1 + tail.2) := by
-                  rw [htail.1.1]
+                  rw [htail.1]
           _ = d * highBandBinaryValueFrom 0 (digit.1 :: tail.1) +
                 tail.2 := by rw [hlinQ]
       · simp [htail.2.2]
