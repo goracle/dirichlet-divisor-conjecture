@@ -87,6 +87,14 @@ def quotientLiftStacks (M : HighBandMinFacMachine)
     quotientLiftStacks M S (quotientStack M i) = S i :=
   rfl
 
+
+/-- Every reserved quotient stack has exactly the Boolean alphabet expected
+by the quotient compiler. -/
+theorem quotientLiftStackAlphabet (M : HighBandMinFacMachine)
+    (i : Fin nStacks) :
+    QuotientLiftGlobalAlphabet M (quotientStack M i) = Bool := by
+  rfl
+
 /-- Updating any one quotient stack commutes with the disjoint-sum
 embedding into the persistent wrapper's stack family. -/
 theorem quotientLiftStacks_update
@@ -135,17 +143,23 @@ def liftQuotientStmt (M : HighBandMinFacMachine)
         (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)
   | .push k f q =>
       .push (quotientStack M k)
-        (fun s => f (quotientProjectState M s))
+        (fun s =>
+          cast (quotientLiftStackAlphabet M k).symm
+            (f (quotientProjectState M s)))
         (liftQuotientStmt M returnLabel q)
   | .peek k f q =>
       .peek (quotientStack M k)
         (fun s head =>
-          quotientEmbedState M (f (quotientProjectState M s) head))
+          quotientEmbedState M
+            (f (quotientProjectState M s)
+              (cast (congrArg Option (quotientLiftStackAlphabet M k)) head)))
         (liftQuotientStmt M returnLabel q)
   | .pop k f q =>
       .pop (quotientStack M k)
         (fun s head =>
-          quotientEmbedState M (f (quotientProjectState M s) head))
+          quotientEmbedState M
+            (f (quotientProjectState M s)
+              (cast (congrArg Option (quotientLiftStackAlphabet M k)) head)))
         (liftQuotientStmt M returnLabel q)
   | .load f q =>
       .load (fun s => quotientEmbedState M (f (quotientProjectState M s)))
@@ -185,7 +199,7 @@ theorem liftQuotientStmt_stepAux
       have hhead :
           (quotientLiftStacks M S (quotientStack M k)).head? =
             (S k).head? := by
-        simp
+        rfl
       rw [hhead]
       exact ih (f state (S k).head?) S
   | pop k f q ih =>
@@ -193,11 +207,11 @@ theorem liftQuotientStmt_stepAux
       have hhead :
           (quotientLiftStacks M S (quotientStack M k)).head? =
             (S k).head? := by
-        simp
+        rfl
       have htail :
           (quotientLiftStacks M S (quotientStack M k)).tail =
             (S k).tail := by
-        simp
+        rfl
       rw [hhead, htail]
       have hstacks := quotientLiftStacks_update M S k (S k).tail
       rw [hstacks]
@@ -208,7 +222,8 @@ theorem liftQuotientStmt_stepAux
       exact ih (f state) S
   | branch f qt qf iht ihf =>
       simp only [liftQuotientStmt.eq_5, Turing.TM2.stepAux.eq_5]
-      cases hf : f state <;> simp [hf, iht, ihf]
+      simp only [quotientProjectState, quotientEmbedState]
+      cases hf : f state <;> simp [hf, iht, ihf, quotientLiftCfg]
   | goto f =>
       simp [liftQuotientStmt, Turing.TM2.stepAux,
         quotientLiftCfg, quotientEmbedState, quotientProjectState]
