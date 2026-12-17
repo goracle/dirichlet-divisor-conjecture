@@ -322,7 +322,7 @@ and enters divisor alignment.
 
 The wrapper-label setup region has been enlarged to four finite phases:
 dividend preparation, divisor alignment, width-marker restoration, and divisor
-transfer. Alignment consumes `sW` and `sCNT) in parallel: matched positions
+transfer. Alignment consumes `sW` and `sCNT` in parallel: matched positions
 are stashed on `sNT`, while excess width becomes high-order zero padding on
 `sD`. The width markers are restored from `sNT`; then the saved factor bits
 are moved from MSB-first `sQ` to LSB-first `sD`. The final setup transition
