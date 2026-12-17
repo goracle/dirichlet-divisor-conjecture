@@ -310,3 +310,37 @@ the cofactor-one exit, cleanup, global factor invariant, and single-run time
 bound remain open. Do not describe the repeated-factorization loop as
 implemented.
 
+
+## Quotient factor-save, divisor alignment, and call-site wiring (2026-12-17)
+
+The combined TM2 table now overrides the persistent controller's factor-save
+phase. It streams each symbol from the minFac output stack both into the
+existing delimited factor accumulator and, through the output alphabet
+equivalence, into the quotient's Boolean scratch stack `sQ`. It also records
+the factor bit length on `sCNT`. On exhaustion it writes the factor delimiter
+and enters divisor alignment.
+
+The wrapper-label setup region has been enlarged to four finite phases:
+dividend preparation, divisor alignment, width-marker restoration, and divisor
+transfer. Alignment consumes `sW` and `sCNT) in parallel: matched positions
+are stashed on `sNT`, while excess width becomes high-order zero padding on
+`sD`. The width markers are restored from `sNT`; then the saved factor bits
+are moved from MSB-first `sQ` to LSB-first `sD`. The final setup transition
+loads the clean quotient-local state and enters the quotient syntax-tree root.
+
+This arrangement leaves `sCNT`, `sNT`, and `sQ` empty at quotient entry, as
+required by the source program's initial-stack contract. It assumes the
+mathematical invariant that the minFac output factor is no larger than the
+current cofactor; an overflow branch halts rather than running division with
+a truncated divisor.
+
+Commits `54858cc`, `b770dd7`, and `bc96d54` implement the finite labels,
+factor-save/divisor setup, and documentation. These changes are **awaiting
+the next user local build**. The quotient routine now has an actual call site,
+but this is still not a repeated-factorization machine: quotient output has
+not yet been copied into the next-input buffer or persistent cofactor, the
+old quotient work/result stacks have not been cleaned for another round, and
+the cofactor-one terminal test, global factor invariant, and whole-run time
+bound remain open. In particular, the quotient source restores `sNR`, `sW`,
+and `sD`, and leaves its remainder on `sR`; those stacks must be cleared
+appropriately after output transfer before another setup pass.
