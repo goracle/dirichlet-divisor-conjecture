@@ -137,69 +137,72 @@ def popDispatch {Λ : Type} (stack : Fin nStacks)
 /-- Compile one syntax subtree into statements indexed by its embedded
 syntax-tree labels. The embed map places this subtree in the complete
 program's label type; exit is its statically determined continuation. -/
-noncomputable def compileAt (whole : Prog) (p : Prog) :
+noncomputable def compileAt (whole : Prog) :
+    (p : Prog) →
     (embed : ProgNode p → ProgNode whole) →
     (exit : Option (ProgNode whole)) →
     StackIndicesBelow nStacks p →
     ProgNode p →
     QuotientStmt (ProgNode whole)
-  | .skip, embed, exit, _, _ =>
-      jumpStmt exit
-  | .push k b, embed, exit, hk, _ =>
-      Turing.TM2.Stmt.push ⟨k, hk⟩ (fun _ => b) (jumpStmt exit)
-  | .read k pt pf pe, embed, exit, h, node =>
-      have hk : k < nStacks := h.1
-      have hpt : StackIndicesBelow nStacks pt := h.2.1
-      have hpf : StackIndicesBelow nStacks pf := h.2.2.1
-      have hpe : StackIndicesBelow nStacks pe := h.2.2.2
-      match node with
-      | Sum.inl () =>
-          popDispatch ⟨k, hk⟩
-            (some (embed (Sum.inr (Sum.inl (progNodeEntry pt)))))
-            (some (embed (Sum.inr (Sum.inr (Sum.inl (progNodeEntry pf))))))
-            (some (embed (Sum.inr (Sum.inr (Sum.inr (progNodeEntry pe))))))
-      | Sum.inr (Sum.inl child) =>
-          compileAt whole pt
-            (fun x => embed (Sum.inr (Sum.inl x))) exit hpt child
-      | Sum.inr (Sum.inr (Sum.inl child)) =>
-          compileAt whole pf
-            (fun x => embed (Sum.inr (Sum.inr (Sum.inl x)))) exit hpf child
-      | Sum.inr (Sum.inr (Sum.inr child)) =>
-          compileAt whole pe
-            (fun x => embed (Sum.inr (Sum.inr (Sum.inr x)))) exit hpe child
-  | .seq p q, embed, exit, h, node =>
-      have hp : StackIndicesBelow nStacks p := h.1
-      have hq : StackIndicesBelow nStacks q := h.2
-      match node with
-      | Sum.inl () =>
-          jumpStmt (some (embed
-            (Sum.inr (Sum.inl (progNodeEntry p)))))
-      | Sum.inr (Sum.inl child) =>
-          compileAt whole p
-            (fun x => embed (Sum.inr (Sum.inl x)))
-            (some (embed (Sum.inr (Sum.inr (progNodeEntry q)))))
-            hp child
-      | Sum.inr (Sum.inr child) =>
-          compileAt whole q
-            (fun x => embed (Sum.inr (Sum.inr x))) exit hq child
-  | .loop k pt pf, embed, exit, h, node =>
-      have hk : k < nStacks := h.1
-      have hpt : StackIndicesBelow nStacks pt := h.2.1
-      have hpf : StackIndicesBelow nStacks pf := h.2.2
-      match node with
-      | Sum.inl () =>
-          popDispatch ⟨k, hk⟩
-            (some (embed (Sum.inr (Sum.inl (progNodeEntry pt)))))
-            (some (embed (Sum.inr (Sum.inr (progNodeEntry pf)))))
-            exit
-      | Sum.inr (Sum.inl child) =>
-          compileAt whole pt
-            (fun x => embed (Sum.inr (Sum.inl x)))
-            (some (embed (Sum.inl ()))) hpt child
-      | Sum.inr (Sum.inr child) =>
-          compileAt whole pf
-            (fun x => embed (Sum.inr (Sum.inr x)))
-            (some (embed (Sum.inl ()))) hpf child
+  | p, embed, exit, h, node =>
+      match p with
+      | .skip =>
+          jumpStmt exit
+      | .push k b =>
+          Turing.TM2.Stmt.push ⟨k, h⟩ (fun _ => b) (jumpStmt exit)
+      | .read k pt pf pe =>
+          have hk : k < nStacks := h.1
+          have hpt : StackIndicesBelow nStacks pt := h.2.1
+          have hpf : StackIndicesBelow nStacks pf := h.2.2.1
+          have hpe : StackIndicesBelow nStacks pe := h.2.2.2
+          match node with
+          | Sum.inl () =>
+              popDispatch ⟨k, hk⟩
+                (some (embed (Sum.inr (Sum.inl (progNodeEntry pt)))))
+                (some (embed (Sum.inr (Sum.inr (Sum.inl (progNodeEntry pf))))))
+                (some (embed (Sum.inr (Sum.inr (Sum.inr (progNodeEntry pe))))))
+          | Sum.inr (Sum.inl child) =>
+              compileAt whole pt
+                (fun x => embed (Sum.inr (Sum.inl x))) exit hpt child
+          | Sum.inr (Sum.inr (Sum.inl child)) =>
+              compileAt whole pf
+                (fun x => embed (Sum.inr (Sum.inr (Sum.inl x)))) exit hpf child
+          | Sum.inr (Sum.inr (Sum.inr child)) =>
+              compileAt whole pe
+                (fun x => embed (Sum.inr (Sum.inr (Sum.inr x)))) exit hpe child
+      | .seq p q =>
+          have hp : StackIndicesBelow nStacks p := h.1
+          have hq : StackIndicesBelow nStacks q := h.2
+          match node with
+          | Sum.inl () =>
+              jumpStmt (some (embed
+                (Sum.inr (Sum.inl (progNodeEntry p)))))
+          | Sum.inr (Sum.inl child) =>
+              compileAt whole p
+                (fun x => embed (Sum.inr (Sum.inl x)))
+                (some (embed (Sum.inr (Sum.inr (progNodeEntry q)))))
+                hp child
+          | Sum.inr (Sum.inr child) =>
+              compileAt whole q
+                (fun x => embed (Sum.inr (Sum.inr x))) exit hq child
+      | .loop k pt pf =>
+          have hk : k < nStacks := h.1
+          have hpt : StackIndicesBelow nStacks pt := h.2.1
+          have hpf : StackIndicesBelow nStacks pf := h.2.2
+          match node with
+          | Sum.inl () =>
+              popDispatch ⟨k, hk⟩
+                (some (embed (Sum.inr (Sum.inl (progNodeEntry pt)))))
+                (some (embed (Sum.inr (Sum.inr (progNodeEntry pf)))))
+                exit
+          | Sum.inr (Sum.inl child) =>
+              compileAt whole pt
+                (fun x => embed (Sum.inr (Sum.inl x)))
+                (some (embed (Sum.inl ()))) hpt child
+          | Sum.inr (Sum.inr child) =>
+              compileAt whole pf
+                (fun x => embed (Sum.inr (Sum.inr x)))
+                (some (embed (Sum.inl ()))) hpf child
 termination_by structural p
 
 /-- The concrete finite-control TM2 statement table for the complete
