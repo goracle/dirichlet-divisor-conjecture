@@ -51,7 +51,6 @@ theorem mordellTN_succ_succ (σ v : ℝ) (hσ : 0 < σ) (n : ℕ) :
   rw [gaussMoment_succ_succ σ hσ n]
   have hf : (n + 2).factorial = (n + 2) * ((n + 1) * n.factorial) := by
     rw [Nat.factorial_succ, Nat.factorial_succ]
-    ring
   have hv : v ^ 2 = |v| ^ 2 := (sq_abs v).symm
   rw [hf, hv]
   have hp : Real.pi ≠ 0 := Real.pi_ne_zero
