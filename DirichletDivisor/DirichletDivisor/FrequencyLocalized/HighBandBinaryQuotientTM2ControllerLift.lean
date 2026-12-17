@@ -280,8 +280,10 @@ def quotientPrepareDividendStmt (M : HighBandMinFacMachine) :
         (Turing.TM2.Stmt.push
           (quotientStack M ⟨sW, by decide⟩)
           (fun _ => true)
-          (Turing.TM2.Stmt.goto
-            (fun _ => Sum.inl M.machine.tm.main))))
+          (Turing.TM2.Stmt.load
+            (fun _ => Sum.inl M.machine.tm.initialState)
+            (Turing.TM2.Stmt.goto
+              (fun _ => Sum.inl M.machine.tm.main)))))
 
 /-- The four persistent-controller phases and all quotient syntax-tree
 labels now share one wrapper-label type. -/
@@ -331,6 +333,7 @@ noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
     (M : HighBandMinFacMachine) (phase : Bool × Bool) :
     highBandMinFacQuotientProgram M (.inr (.inl phase)) =
       liftPersistentControllerStmt M
+        (persistentControllerRouteMainThroughDividend phase)
         (highBandMinFacPersistentWrapper M phase) := rfl
 
 @[simp] theorem highBandMinFacQuotientProgram_quotient
