@@ -98,26 +98,17 @@ theorem quotientClearStackStmt_reaches
         simpa [S'] using quotientClearStackPopStacks_at M S i bits
       have hStep := quotientClearStackStmt_present_step
         M S i loopLabel nextLabel bit bits hStack
+      have hCast :
+          cast (congrArg List (quotientLiftStackAlphabet M i).symm) bits =
+            bits := by
+        cases quotientLiftStackAlphabet M i
+        rfl
       have hSnapshot :
           S' = Function.update S (quotientStack M i) bits := by
-        funext j
-        by_cases hj : j = quotientStack M i
-        · subst j
-          change S' (quotientStack M i) =
-            Function.update S (quotientStack M i) bits (quotientStack M i)
-          rw [hStack']
-          simp
-        · change
-            Function.update S (quotientStack M i)
-              (cast (congrArg List (quotientLiftStackAlphabet M i).symm) bits) j =
-            Function.update S (quotientStack M i) bits j
-          calc
-            Function.update S (quotientStack M i)
-                (cast (congrArg List (quotientLiftStackAlphabet M i).symm) bits) j =
-                S j :=
-              Function.update_of_ne hj _ S
-            _ = Function.update S (quotientStack M i) bits j :=
-              (Function.update_of_ne hj _ S).symm
+        change quotientClearStackPopStacks M S i bits =
+          Function.update S (quotientStack M i) bits
+        unfold quotientClearStackPopStacks
+        rw [hCast]
       have hStepState :
           Turing.TM2.stepAux
             (quotientClearStackStmt M i loopLabel nextLabel)
@@ -154,7 +145,7 @@ theorem quotientClearStackStmt_reaches
         funext k
         by_cases hk : k = quotientStack M i
         · subst k
-          simp
+          rw [Function.update_self, Function.update_self]
         · calc
             Function.update (Function.update S (quotientStack M i) bits)
                 (quotientStack M i) [] k =
