@@ -88,7 +88,8 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
   have hS₂out : S₂ out = bits := by
     dsimp [S₂]
     rw [Function.update_of_ne houtNext]
-    simp [S₁]
+    change Function.update S out bits out = bits
+    rw [Function.update_self]
   rw [hS₂out]
 
 /-- The new input symbol is placed on top of the existing next-input buffer. -/
@@ -122,7 +123,7 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
   change S₂ next =
     some (M.machine.inputAlphabet.invFun bit) :: S next
   dsimp [S₂]
-  rw [Function.update_same, hS₁next]
+  rw [Function.update_self, hS₁next]
 
 /-- The new Boolean is placed on top of the quotient scratch stack. -/
 @[simp] theorem quotientPrepareNextInputLoopPushStacks_scratch
@@ -147,7 +148,7 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
     quotientStreamNext_ne_scratch M
   change Function.update S₂ scratch (bit :: S₂ scratch) scratch =
     bit :: S scratch
-  rw [Function.update_same]
+  rw [Function.update_self]
   have hS₂scratch : S₂ scratch = S scratch := by
     dsimp [S₂]
     rw [Function.update_of_ne (Ne.symm hnextScratch)]
@@ -174,6 +175,7 @@ theorem quotientPrepareNextInputLoopStmt_present_step
         var := quotientEmbedState M (some bit)
         stk := quotientPrepareNextInputLoopPushStacks M S bit bits } := by
   classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   let out : HighBandMinFacQuotientStackIndex M :=
     quotientStack M ⟨sOUT, by decide⟩
   let next : HighBandMinFacQuotientStackIndex M := nextInputBuffer M
@@ -219,6 +221,7 @@ theorem quotientPrepareNextInputLoopStmt_empty_step
         stk := Function.update S
           (quotientStack M ⟨sOUT, by decide⟩) [] } := by
   classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   let out : HighBandMinFacQuotientStackIndex M :=
     quotientStack M ⟨sOUT, by decide⟩
   have hhead : (S out).head? = none := by
