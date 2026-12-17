@@ -661,6 +661,137 @@ theorem quotientPrepareNextInputStmt_even_step
   rw [hS₂q]
   all_goals rfl
 
+/-- An odd quotient greater than one has at least two output bits.
+After consuming the initial true LSB, the dispatcher consumes the next bit,
+copies both bits into the transfer stacks, and enters the streaming loop. -/
+theorem quotientPrepareNextInputStmt_odd_nonterminal_step
+    (M : HighBandMinFacMachine)
+    (S : ∀ k : HighBandMinFacQuotientStackIndex M,
+      List (QuotientLiftGlobalAlphabet M k))
+    (bit : Bool) (bits : List Bool)
+    (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = true :: bit :: bits)
+    (hNext : S (nextInputBuffer M) = [])
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = []) :
+    Turing.TM2.stepAux
+      (quotientPrepareNextInputStmt M)
+      (quotientEmbedState M (some true)) S =
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some bit)
+        stk :=
+          Function.update
+            (Function.update
+              (Function.update
+                (Function.update
+                  (Function.update
+                    (Function.update S
+                      (quotientStack M ⟨sOUT, by decide⟩) bits)
+                    (nextInputBuffer M)
+                    [some (M.machine.inputAlphabet.invFun bit),
+                      some (M.machine.inputAlphabet.invFun true)])
+                  (quotientStack M ⟨sQ, by decide⟩) [bit, true])
+                (quotientStack M ⟨sOUT, by decide⟩) bits)
+              (nextInputBuffer M)
+              [some (M.machine.inputAlphabet.invFun bit),
+                some (M.machine.inputAlphabet.invFun true)])
+            (quotientStack M ⟨sQ, by decide⟩) [bit, true] } := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let out : HighBandMinFacQuotientStackIndex M :=
+    quotientStack M ⟨sOUT, by decide⟩
+  let next : HighBandMinFacQuotientStackIndex M := nextInputBuffer M
+  let q : HighBandMinFacQuotientStackIndex M :=
+    quotientStack M ⟨sQ, by decide⟩
+  let S₁ := Function.update S out (bit :: bits)
+  let S₂ := Function.update S₁ next
+    [some (M.machine.inputAlphabet.invFun true)]
+  let S₃ := Function.update S₂ q [true]
+  let S₄ := Function.update S₃ out bits
+  let S₅ := Function.update S₄ next
+    (some (M.machine.inputAlphabet.invFun bit) :: S₄ next)
+  let S₆ := Function.update S₅ q (bit :: S₅ q)
+  have hOut' : S out = true :: bit :: bits := hOut
+  have hhead : (S out).head? = some true := by
+    rw [hOut']
+    rfl
+  have htail : (S out).tail = bit :: bits := by
+    rw [hOut']
+    rfl
+  have houtNext : out ≠ next := by
+    simp [out, next, quotientStack, nextInputBuffer]
+  have houtQ : out ≠ q := by
+    intro h
+    have hidx := quotientStack_injective M h
+    exact (by decide :
+      (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩) hidx
+  have hnextQ : next ≠ q := by
+    simp [next, q, quotientStack, nextInputBuffer]
+  have hS₁out : S₁ out = bit :: bits := by
+    simp [S₁]
+  have hS₁next : S₁ next = [] := by
+    dsimp [S₁]
+    rw [Function.update_of_ne (Ne.symm houtNext)]
+    exact hNext
+  have hS₁q : S₁ q = [] := by
+    dsimp [S₁]
+    rw [Function.update_of_ne (Ne.symm houtQ)]
+    exact hQ
+  have hS₂out : S₂ out = bit :: bits := by
+    dsimp [S₂]
+    rw [Function.update_of_ne houtNext]
+    exact hS₁out
+  have hS₂q : S₂ q = [] := by
+    dsimp [S₂]
+    rw [Function.update_of_ne (Ne.symm hnextQ)]
+    exact hS₁q
+  have hS₂next :
+      S₂ next = [some (M.machine.inputAlphabet.invFun true)] := by
+    simp [S₂, Function.update_apply]
+  have hS₃out : S₃ out = bit :: bits := by
+    dsimp [S₃]
+    rw [Function.update_of_ne houtQ]
+    exact hS₂out
+  have hS₃next :
+      S₃ next = [some (M.machine.inputAlphabet.invFun true)] := by
+    dsimp [S₃]
+    rw [Function.update_of_ne (Ne.symm hnextQ)]
+    exact hS₂next
+  have hS₃q : S₃ q = [true] := by
+    simp [S₃, Function.update_apply]
+  have hhead₂ : (S₃ out).head? = some bit := by
+    rw [hS₃out]
+    rfl
+  have htail₂ : (S₃ out).tail = bits := by
+    rw [hS₃out]
+    rfl
+  have hS₄next :
+      S₄ next = [some (M.machine.inputAlphabet.invFun true)] := by
+    dsimp [S₄]
+    rw [Function.update_of_ne (Ne.symm houtNext)]
+    exact hS₃next
+  have hS₄q : S₄ q = [true] := by
+    dsimp [S₄]
+    rw [Function.update_of_ne (Ne.symm houtQ)]
+    exact hS₃q
+  have hS₅q : S₅ q = [true] := by
+    dsimp [S₅]
+    rw [Function.update_of_ne (Ne.symm hnextQ)]
+    exact hS₄q
+  change
+    Turing.TM2.stepAux
+      (quotientPrepareNextInputStmt M)
+      (quotientEmbedState M (some true)) S =
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some bit)
+        stk := S₆ }
+  simp only [quotientPrepareNextInputStmt, out,
+    Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
+    Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
+    hhead, htail]
+  simp only [Turing.TM2.stepAux]
+  simp [out, next, q, quotientEmbedState, S₁, S₂, S₃, S₄, S₅, S₆,
+    hS₁next, hS₁q, hS₂q, hS₂next, hS₃out, hS₃next, hS₃q,
+    hhead₂, htail₂, hS₄next, hS₄q, hS₅q,
+    houtNext, houtQ, hnextQ, Function.update_apply]
+
 /-- Stream the remaining canonical quotient bits. The next-input buffer
 becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
 the persistent LSB-first cofactor. -/
