@@ -79,6 +79,7 @@ theorem highBandBinaryValueFrom_linear (bits : List Bool) (v : ℕ) :
   | nil => simp [highBandBinaryValueFrom]
   | cons b bits ih =>
       simp only [highBandBinaryValueFrom, List.length_cons, pow_succ]
+      simp only [Nat.mul_zero, Nat.zero_add]
       rw [ih (2 * v + b.toNat), ih b.toNat]
       ring
 
@@ -198,7 +199,8 @@ theorem highBandBinaryDivStream_spec (d : ℕ) (hd : 0 < d) :
               highBandBinaryValueFrom 0 tail.1 := by
         calc
           highBandBinaryValueFrom 0 (digit.1 :: tail.1) =
-              highBandBinaryValueFrom digit.1.toNat tail.1 := rfl
+              highBandBinaryValueFrom digit.1.toNat tail.1 := by
+            simp [highBandBinaryValueFrom]
           _ = 2 ^ tail.1.length * digit.1.toNat +
               highBandBinaryValueFrom 0 tail.1 :=
             highBandBinaryValueFrom_linear tail.1 digit.1.toNat
@@ -229,8 +231,11 @@ theorem highBandBinaryDivStream_spec (d : ℕ) (hd : 0 < d) :
                 (d * highBandBinaryValueFrom 0 tail.1 + tail.2) := by
                   rw [htail.1]
           _ = d * highBandBinaryValueFrom 0 (digit.1 :: tail.1) +
-                tail.2 := by rw [hlinQ]
-      · simp [htail.2.2]
+                tail.2 := by
+                  rw [hlinQ]
+                  ring
+      · simp only [List.length_cons]
+        rw [htail.2.2]
 
 /-- Starting from remainder zero, the stream's bit-value decomposition
 is the usual Euclidean division identity. -/
@@ -312,7 +317,7 @@ theorem highBandBinaryDivStream_encodeNat_of_dvd
       (highBandBinaryDivStream d 0 bits).1 0
   have hquot := highBandBinaryDivStream_quotient_eq_div d hd bits hdiv
   rw [hquot] at hstrip
-  simpa using hstrip
+  simpa [encodeNat, encodeNum] using hstrip
 
 end ThreeTen
 end DirichletDivisor
