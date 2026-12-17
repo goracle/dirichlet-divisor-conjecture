@@ -76,7 +76,7 @@ def compileAtEntryConfig (whole : Prog) (p : Prog)
             (some false) (Function.update S k (S k).tail)
       | [] =>
           quotientConfig whole
-            (some (embed (Sum.inr (Sum.inr (Sum.inr (progNodeEntry pe)))))
+            (some (embed (Sum.inr (Sum.inr (Sum.inr (progNodeEntry pe))))))
             none (Function.update S k (S k).tail)
   | .seq p q =>
       quotientConfig whole
