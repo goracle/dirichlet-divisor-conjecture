@@ -266,37 +266,37 @@ noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
       | 6 => quotientRestoreCofactorStmt M
       | 7 =>
           quotientClearStackStmt M ⟨sNR, by decide⟩
-            quotientClearDividendLabel (Sum.inr (Sum.inl 8))
+            quotientClearDividendLabel (Sum.inr quotientClearWidthLabel)
       | 8 =>
           quotientClearStackStmt M ⟨sW, by decide⟩
-            quotientClearWidthLabel (Sum.inr (Sum.inl 9))
+            quotientClearWidthLabel (Sum.inr quotientClearDivisorLabel)
       | 9 =>
           quotientClearStackStmt M ⟨sD, by decide⟩
-            quotientClearDivisorLabel (Sum.inr (Sum.inl 10))
+            quotientClearDivisorLabel (Sum.inr quotientClearRemainderLabel)
       | 10 =>
           quotientClearStackStmt M ⟨sR, by decide⟩
-            quotientClearRemainderLabel (Sum.inr (Sum.inl 11))
+            quotientClearRemainderLabel (Sum.inr quotientClearSeenLabel)
       | 11 =>
           quotientClearStackStmt M ⟨sSEEN, by decide⟩
             quotientClearSeenLabel (Sum.inr (.inl (true, true)))
       | 12 =>
           quotientClearStackStmt M ⟨sNR, by decide⟩
-            quotientTerminalClearDividendLabel (Sum.inr (Sum.inl 13))
+            quotientTerminalClearDividendLabel (Sum.inr quotientTerminalClearWidthLabel)
       | 13 =>
           quotientClearStackStmt M ⟨sW, by decide⟩
-            quotientTerminalClearWidthLabel (Sum.inr (Sum.inl 14))
+            quotientTerminalClearWidthLabel (Sum.inr quotientTerminalClearDivisorLabel)
       | 14 =>
           quotientClearStackStmt M ⟨sD, by decide⟩
-            quotientTerminalClearDivisorLabel (Sum.inr (Sum.inl 15))
+            quotientTerminalClearDivisorLabel (Sum.inr quotientTerminalClearRemainderLabel)
       | 15 =>
           quotientClearStackStmt M ⟨sR, by decide⟩
-            quotientTerminalClearRemainderLabel (Sum.inr (Sum.inl 16))
+            quotientTerminalClearRemainderLabel (Sum.inr quotientTerminalClearSeenLabel)
       | 16 =>
           quotientClearStackStmt M ⟨sSEEN, by decide⟩
-            quotientTerminalClearSeenLabel (Sum.inr (Sum.inl 17))
+            quotientTerminalClearSeenLabel (Sum.inr quotientTerminalClearBufferLabel)
       | 17 =>
           quotientClearStackStmt M ⟨sQ, by decide⟩
-            quotientTerminalClearBufferLabel (Sum.inr (Sum.inl 18))
+            quotientTerminalClearBufferLabel (Sum.inr quotientTerminalClearNextInputLabel)
       | 18 => quotientClearNextInputBufferStmt M
       | _ => Turing.TM2.Stmt.halt
   | .inr (.inr node) =>
