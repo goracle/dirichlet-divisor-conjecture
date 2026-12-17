@@ -142,7 +142,7 @@ more tractable, but does not turn it into a small final patch.
 >
 > This is a **compile/build milestone**, not yet an end-to-end correctness theorem. The custom controller statements have not yet been related by execution theorems to the arithmetic restart trace; in particular, no global invariant yet connects the delimited factor accumulator and current cofactor to `Nat.primeFactorsList`. The machine is packaged as a `FinTM2`, but there is no `TM2ComputableInTime` proof for the full loop and no proved transition overhead. Keep the external single-call minFac theorem conditional, as before.
 >
-> The next implementation target is to prove the custom quotient-wrapper phases correct at the TM2 configuration level, starting with the quotient-output dispatch and its two cases. Once those one-step/loop lemmas exist, assemble a single-run invariant and charge each wrapper phase separately from the source `Prog.cost` bound.
+> The next implementation target is to prove the custom quotient-wrapper phases correct at the TM2 configuration level. The first source increment adds the exact criterion `encodeNat n = [true] ↔ n = 1` and a `stepAux` equation for the quotient-one output-dispatch path; these newest declarations are **awaiting local build validation**. Next prove the other output-dispatch cases and transfer/cleanup loop equations, then assemble a single-run invariant and charge each wrapper phase separately from the source `Prog.cost` bound.
 
 ## 3. Lean Formalization Status: What Carries Over vs. What Changes
 
