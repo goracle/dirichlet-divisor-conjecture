@@ -180,7 +180,7 @@ theorem highBandBinaryDivStream_remainder_eq_mod
           (highBandBinaryDivStream d 0 bits).1 +
           (highBandBinaryDivStream d 0 bits).2) % d := by
             rw [Nat.add_mod, Nat.mul_mod]
-            simp
+            simp [Nat.mod_eq_of_lt h.2.1]
     _ = highBandBinaryValueFrom 0 bits % d := by
       rw [← h.1]
 
