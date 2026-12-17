@@ -125,7 +125,8 @@ noncomputable def persistentControllerTargetLabel
       cases l with
       | inl label =>
           by_cases h : label = M.machine.tm.main
-          · exact Sum.inr quotientPrepareDividendLabel
+          · subst label
+            exact Sum.inr quotientPrepareDividendLabel
           · exact Sum.inl label
       | inr phase =>
           exact Sum.inr (.inl phase)
@@ -285,8 +286,8 @@ def quotientPrepareDividendStmt (M : HighBandMinFacMachine) :
             (Turing.TM2.Stmt.goto
               (fun _ => Sum.inl M.machine.tm.main)))))
 
-/-- The four persistent-controller phases and all quotient syntax-tree
-labels now share one wrapper-label type. -/
+/-- The persistent-controller phases, quotient setup phase, and all quotient
+syntax-tree labels share one wrapper-label type. -/
 noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
     QuotientLiftLabel →
       Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
