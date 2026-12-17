@@ -213,14 +213,16 @@ The combined source-program theorem is now build-validated:
 \le n(14w+21)+7w+7.
 \]
 
-Commit `0c6e6c0` adds `HighBandBinaryQuotientPersistentLayout.lean`
-(and `516c73e` tightens its stack-index injectivity proof). It expands
-the persistent minFac wrapper's four auxiliary stacks with sixteen disjoint
-Boolean quotient stacks, proves finiteness of every alphabet in the enlarged
-lifted stack family, and embeds a source-level quotient stack family into
-the reserved slots. The aggregator import and README inventory are in
-`2a3d728` and `980be7a`. This new layout/interface module is awaiting
-local build validation.
+Commits `0c6e6c0`, `516c73e`, and `5a84bf0` add and refine
+`HighBandBinaryQuotientPersistentLayout.lean`. It expands the persistent
+minFac wrapper's four auxiliary stacks with sixteen disjoint Boolean
+quotient stacks, proves finiteness of every alphabet in the enlarged lifted
+stack family, embeds a source-level quotient stack family into the reserved
+slots, proves source-stack updates commute with that embedding, and proves
+disjointness from both the four controller buffers and every embedded
+minFac stack. The aggregator import and README inventory are in `2a3d728`
+and `06f760b`. This layout/interface module is awaiting local build
+validation.
 
 Important distinction: this is a collision-free finite stack allocation,
 not yet the source-program-to-TM2 compiler. The next substantive milestone
