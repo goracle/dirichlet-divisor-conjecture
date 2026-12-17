@@ -789,7 +789,8 @@ theorem quotientPrepareNextInputStmt_odd_nonterminal_step
     hhead, htail]
   simp only [Turing.TM2.stepAux]
   simp [out, next, q, quotientEmbedState, S₁, S₂, S₃, S₄, S₅, S₆,
-    hS₁next, hS₁q, hS₂q, hS₂next, hS₃out, hS₃next, hS₃q,
+    hS₁out, hS₁next, hS₁q, hS₂out, hS₂q, hS₂next,
+    hS₃out, hS₃next, hS₃q,
     hhead₂, htail₂, hS₄next, hS₄q, hS₅q,
     houtNext, houtQ, hnextQ, Function.update_apply]
 
