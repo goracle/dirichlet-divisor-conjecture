@@ -416,6 +416,36 @@ quotient-output variant and prove both:
 width `w`. The local arithmetic ledger already has the intended quotient
 bit-cost charge; this would connect that charge to a real stack program.
 
+## Quotient-emitting stack source program (2026-12-17)
+
+`HighBandBinaryQuotientProgram.lean` now defines the next executable
+source layer in a small structured stack language over 16 Boolean stacks. It
+adapts the upstream bit-serial subtract/borrow routine, but changes the final
+borrow branch so that every restoring-division digit also pushes its quotient
+bit:
+
+- borrow (`2R+b<d`) pushes zero;
+- no borrow (`2R+b≥d`) pushes one.
+
+The dividend is read MSB-first. Each emitted bit is pushed onto `sQ`, so the
+stack contains the reversed quotient stream (LSB-first). The second pass moves
+that stream to `sQMSB`, scans MSB-first, drops leading zeroes, and pushes the
+remaining bits onto `sOUT`. Thus the intended output orientation matches
+Mathlib's canonical `encodeNat`. The source program preserves its input
+dividend stack and restores the divisor stack; its final remainder is on
+`sR`. The setup contract supplies a common width, an MSB-first padded dividend,
+and an equally wide LSB-first divisor.
+
+The module proves the program's finite stack bound and loop well-formedness by
+computation. **It does not yet prove the source program's arithmetic semantics,
+its quadratic cost, or compile it into TM2.** The existing
+`HighBandBinaryQuotientSpec` is the arithmetic target: the next proof must show
+that this concrete stack program realizes its digit/stream function and that
+the trimmed `sOUT` stack is the exact quotient encoding when the divisor
+divides the dividend. The source adapts code from the Apache-2.0 upstream
+repository; its license is included at
+`licenses/Apache-2.0-SubexponentialDeterministicFactoring.txt`.
+
 ## What this still does not prove
 
 The bridge bounds one invocation of the external minimum-factor machine on one cofactor. It does **not** construct a TM that repeatedly:
@@ -428,12 +458,14 @@ The arithmetic costs of these wrapper operations are already modeled in the high
 
 ## Next checkpoint
 
-Run `git pull && lake build` to validate `HighBandMinFacPersistentRestart.lean`
-and its import through `FrequencyLocalized.lean`. If green, formalize the
-quotient-producing long-division pass on the persistent dividend and current
-factor, including the quotient bit emitted at each remainder update. The
-quotient word must be trimmed to Mathlib's canonical `encodeNat` form and
-placed in reverse order on the next-input buffer. Then add the cofactor-one
-terminal branch and prove the global factor-accumulator invariant. The
-one-call lift, lifted restart trace, and two-loop controller have already
-been locally build-validated; do not re-prove them.
+Run `git pull && lake build` to validate the newly imported
+`HighBandBinaryQuotientProgram.lean`; the user has already confirmed the
+persistent restart controller and arithmetic quotient specification green.
+If this source module is green, prove its `SProg` execution invariant against
+`HighBandBinaryQuotientSpec`, including the final remainder and canonical
+quotient stack, and establish the quadratic source-cost bound. Then compile
+that source program to a finite TM2 and embed its table in the persistent
+minFac controller. After the quotient is loaded, add the cofactor-one terminal
+branch and prove the global factor-accumulator invariant. The one-call lift,
+lifted restart trace, and existing controller proofs are already build-green;
+do not re-prove them.
