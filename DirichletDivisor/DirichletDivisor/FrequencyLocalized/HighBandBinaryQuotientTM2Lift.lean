@@ -227,7 +227,7 @@ theorem liftQuotientStmt_stepAux
         _ = quotientLiftCfg M returnLabel
             (Turing.TM2.stepAux q state
               (Function.update S k (f state :: S k))) :=
-                ih (f state) (Function.update S k (f state :: S k))
+                ih state (Function.update S k (f state :: S k))
   | peek k f q ih =>
       simp only [liftQuotientStmt.eq_2, Turing.TM2.stepAux.eq_2]
       have hhead :
