@@ -262,11 +262,16 @@ jump back to the minFac main label. It is imported by
 
 **Still open:** this controller assumes the next-cofactor buffer is already
 filled. There is not yet a binary quotient-output program that computes
-`n / Nat.minFac n) and writes its encoding in reverse order to that buffer.
-The quotient routine, the (1)-terminal test, a full configuration invariant
-linking the factor accumulator to `primeFactorsList`, and the single-run
-time theorem are therefore still required. The current transition lemmas
-establish the fixed control table and its local stack actions only.
+`n / Nat.minFac n` and writes its encoding in reverse order to that buffer.
+Because the external minFac machine may have (k_0=k_1), its input can be
+overwritten by its output; the original cofactor must therefore be copied to
+persistent wrapper storage before the first minFac call, and the quotient
+routine must read that preserved copy. Neither the initial cofactor-copy
+phase nor the binary quotient-output routine is constructed yet. The
+(1)-terminal test, a full configuration invariant linking the factor
+accumulator to `primeFactorsList`, and the single-run time theorem are also
+still required. The current transition lemmas establish the fixed control
+table and its local stack actions only.
 
 ## Source-level composition lead (2026-12-16)
 
