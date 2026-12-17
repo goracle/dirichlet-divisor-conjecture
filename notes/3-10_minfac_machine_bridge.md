@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status (2026-12-16).** The user has confirmed green full-repository builds for the concrete one-call lift, `HighBandLiftedRestartTrace.lean`, the persistent four-phase restart controller, and `HighBandBinaryQuotientSpec.lean`. The lifted trace uses actual runs of one fixed finite TM2 and proves the accumulated repeated-call time budget is (n^{o(1)}); the persistent controller preserves the original input in a wrapper-owned stack even when the minFac input/output stack indices coincide. The initial `HighBandBinaryQuotientProgram.lean` source version also built after its parser fixes. Commit `583e028` subsequently adds the final high-carry subtraction pass and its local lemmas; that correction is awaiting local build validation. The concrete quotient routine is still not semantically proved or compiled into the persistent TM2.
+**Status refresh (2026-12-16).** The user has confirmed green full-repository builds for the concrete one-call lift, `HighBandLiftedRestartTrace.lean`, the persistent four-phase restart controller, and the complete quotient-source semantics through `HighBandBinaryQuotientComposition.lean`. The latter checkpoint includes the fixed-width subtract/borrow pass, exact digit execution, MSB-first stream execution, whole `binaryLongDivision` execution, and the composed quotient-trim/reversal theorem identifying the final output with Mathlib's canonical `encodeNat) for exact divisibility. The user has also confirmed the generic quotient cost layer, the `14w+10` single-digit bound, and the stream bound `n(14w+12)+1`. The newly added `HighBandBinaryQuotientLongDivisionCost.lean` (commit `1c8a27d`) attempts to include width-copy setup, zero-fill, and dividend restoration, with bound `n(14w+14)+7w+5`; it is imported and documented but awaits the next local build. The quotient routine is therefore source-semantically proved, but it is not yet compiled into the persistent minFac TM2.
 
 ## External machine statement
 
@@ -506,3 +506,36 @@ compilation. The minFac restart controller remains a separate
 composition layer; do not call repeated factorization a single TM2 until
 that composition is proved.
 
+
+
+## Current quotient source and cost checkpoint (2026-12-16)
+
+The user confirmed the full build green through commit `ecb35e6`, which
+validates the stream source-cost theorem
+\[
+\operatorname{cost}(\text{stream loop})\le n(14w+12)+1.
+\]
+The validated semantic chain now includes the pass loop, complete quotient
+digit, MSB-first stream, full long-division phase (including dividend
+restoration), and composition with the quotient trimming/reversal pass.
+Under the divisibility hypothesis, the final stack is exactly Mathlib's
+canonical `encodeNat (n/d)`.
+
+The next source-cost module, `HighBandBinaryQuotientLongDivisionCost.lean`,
+was added in commit `1c8a27d`; the aggregator and module inventory were
+updated in commits `3f2f3fb` and `21d2150`. It aims to prove
+\[
+\operatorname{cost}(\text{binaryLongDivision})
+ \le n(14w+14)+7w+5.
+\]
+It is not yet locally build-validated. The bound accounts for copying the
+width markers through scratch, initializing the width-`w` zero remainder,
+processing all dividend bits, and restoring the dividend.
+
+After this validates, prove a source-cost bound for `stripQuotient` and
+combine it with the long-division theorem for the complete
+`binaryQuotientProgram`. Only then is the source-level quotient routine
+ready to be inserted into the persistent restart controller. The actual
+fixed-TM2 compilation, cofactor-one terminal test, global factor-accumulator
+invariant, and single-run time theorem remain open. Do not confuse the
+source-level `Prog.cost` ledger with TM2 transition time.
