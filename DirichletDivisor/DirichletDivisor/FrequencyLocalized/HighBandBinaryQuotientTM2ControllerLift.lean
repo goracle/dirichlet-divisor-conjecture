@@ -518,8 +518,8 @@ theorem quotientPrepareNextInputStmt_one_step
     quotientStack M ⟨sQ, by decide⟩
   let S₁ := Function.update S out []
   let S₂ := Function.update S₁ next
-    (some (M.machine.inputAlphabet.invFun true) :: S₁ next)
-  let S₃ := Function.update S₂ q (true :: S₂ q)
+    [some (M.machine.inputAlphabet.invFun true)]
+  let S₃ := Function.update S₂ q [true]
   let S₄ := Function.update S₃ out []
   have hOut' : S out = [true] := hOut
   have hhead : (S out).head? = some true := by
@@ -529,11 +529,12 @@ theorem quotientPrepareNextInputStmt_one_step
     rw [hOut']
     rfl
   have houtNext : out ≠ next := by
-    decide
+    simp [out, next, quotientStack, nextInputBuffer]
   have houtQ : out ≠ q := by
+    change (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩
     decide
   have hnextQ : next ≠ q := by
-    decide
+    simp [next, q, quotientStack, nextInputBuffer]
   have hS₁out : S₁ out = [] := by
     simp [S₁]
   have hS₁next : S₁ next = [] := by
