@@ -16,10 +16,12 @@ syntax-tree statements.
 
 The quotient labels are present in the same finite table. The factor-save
 phase buffers the minFac result, aligns it to the dividend width, and dispatches
-into the quotient root. Quotient halt now reconstructs the next-input buffer
-and persistent cofactor, then clears the five retained quotient stacks before
-re-entering the persistent loader. The cofactor-one termination test and
-end-to-end execution invariant remain open.
+into the quotient root. Quotient halt checks the canonical output for q = 1.
+That terminal path clears the quotient work area and next-input buffer and
+halts with the factor accumulator; the nonterminal path reconstructs the next
+input and persistent cofactor, clears retained quotient stacks, and restarts
+minFac. The global factor-list execution invariant and runtime theorem remain
+open.
 -/
 
 namespace DirichletDivisor
