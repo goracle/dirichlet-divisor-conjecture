@@ -1,0 +1,472 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerOddStep
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerRestartRun
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerRestartCleanup
+
+@[expose] public section
+
+/-!
+# Nonterminal quotient dispatch composed with persistent restart
+
+The even dispatcher seeds the transfer stacks with the low bit `false`;
+the odd dispatcher seeds them with `true` and the next quotient bit.
+The remaining output suffix is streamed, its scratch copy is restored to
+the persistent cofactor, and the five quotient work stacks are cleared.
+This module turns those pieces into complete configuration-level restart
+traces for both nonterminal cases.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+namespace HighBandBinaryQuotientTM2ControllerLift
+
+open HighBandBinaryQuotientProgram
+open HighBandBinaryQuotientTM2Compiler
+open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientPersistentLayout
+
+private theorem quotientNonterminal_streamOut_ne_next
+    (M : HighBandMinFacMachine) :
+    quotientStreamOutStack M ≠ nextInputBuffer M := by
+  simpa [quotientStreamOutStack, quotientStreamOutIndex] using
+    quotientOdd_out_ne_next M
+
+private theorem quotientNonterminal_streamOut_ne_scratch
+    (M : HighBandMinFacMachine) :
+    quotientStreamOutStack M ≠ quotientStreamScratchStack M := by
+  simpa [quotientStreamOutStack, quotientStreamOutIndex,
+    quotientStreamScratchStack, quotientStreamScratchIndex] using
+    quotientOdd_out_ne_scratch M
+
+private theorem quotientNonterminal_scratch_ne_cofactor
+    (M : HighBandMinFacMachine) :
+    quotientRestoreScratchStack M ≠ quotientRestoreCofactorStack M := by
+  simpa [quotientRestoreScratchStack, quotientRestoreCofactorStack,
+    quotientStreamScratchStack, quotientStreamScratchIndex] using
+    quotientStack_ne_persistentCofactor M quotientStreamScratchIndex
+
+/-- After streaming `bits`, the scratch stack consists of the reversed
+suffix followed by whatever seed word was already there. -/
+theorem quotientPrepareNextInputLoopRunStacks_scratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits : List Bool) :
+    quotientPrepareNextInputLoopRunStacks M S bits
+      (quotientStreamScratchStack M) =
+        bits.reverse ++ S (quotientStreamScratchStack M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientStreamOutStack M) []
+        (quotientStreamScratchStack M) = S (quotientStreamScratchStack M)
+      exact Function.update_of_ne
+        (Ne.symm (quotientNonterminal_streamOut_ne_scratch M)) [] S
+  | cons bit bits ih =>
+      simpa [List.reverse_cons, List.append_assoc] using
+        (ih (quotientPrepareNextInputLoopPushStacks M S bit bits))
+
+/-- The persistent input buffer receives the same streamed suffix, encoded
+through the input alphabet, in reverse stack order. -/
+theorem quotientPrepareNextInputLoopRunStacks_nextInput
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits : List Bool) :
+    quotientPrepareNextInputLoopRunStacks M S bits
+      (nextInputBuffer M) =
+        bits.reverse.map
+          (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
+          S (nextInputBuffer M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientStreamOutStack M) []
+        (nextInputBuffer M) = S (nextInputBuffer M)
+      exact Function.update_of_ne
+        (Ne.symm (quotientNonterminal_streamOut_ne_next M)) [] S
+  | cons bit bits ih =>
+      simpa [List.reverse_cons, List.map_append, List.append_assoc] using
+        (ih (quotientPrepareNextInputLoopPushStacks M S bit bits))
+
+/-- Restoring a scratch word pushes its reversal onto the persistent
+cofactor, translating each bit back through the input alphabet. -/
+theorem quotientRestoreCofactorRunStacks_cofactor
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M)
+    (bits : List Bool) :
+    quotientRestoreCofactorRunStacks M S bits
+      (quotientRestoreCofactorStack M) =
+        bits.reverse.map
+          (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
+          S (quotientRestoreCofactorStack M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientRestoreScratchStack M) []
+        (quotientRestoreCofactorStack M) =
+          S (quotientRestoreCofactorStack M)
+      exact Function.update_of_ne
+        (Ne.symm (quotientNonterminal_scratch_ne_cofactor M)) [] S
+  | cons bit bits ih =>
+      simpa [List.reverse_cons, List.map_append, List.append_assoc] using
+        (ih (quotientRestoreCofactorPushStacks M S bit bits))
+
+/-- Clear the five retained quotient work stacks after the quotient has been
+streamed and the persistent cofactor restored. -/
+noncomputable def quotientFiveStackCleanupSnapshot
+    (M : HighBandMinFacMachine)
+    (S : QuotientCleanupStacks M) : QuotientCleanupStacks M := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  classical
+  exact
+    Function.update
+      (Function.update
+        (Function.update
+          (Function.update
+            (Function.update S
+              (quotientStack M ⟨sNR, by decide⟩) [])
+            (quotientStack M ⟨sW, by decide⟩) [])
+          (quotientStack M ⟨sD, by decide⟩) [])
+        (quotientStack M ⟨sR, by decide⟩) [])
+      (quotientStack M ⟨sSEEN, by decide⟩) []
+
+/-- Final stack snapshot after the stream, cofactor restoration, and normal
+five-stack cleanup. The `seedScratch` word is the part already copied by the
+initial one- or two-bit dispatcher. -/
+noncomputable def quotientNonterminalRestartResultStacks
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits seedScratch : List Bool) : QuotientCleanupStacks M :=
+  quotientFiveStackCleanupSnapshot M
+    (quotientRestoreCofactorRunStacks M
+      (quotientPrepareNextInputLoopRunStacks M S bits)
+      (bits.reverse ++ seedScratch))
+
+/-- Run the stream, restoration, and cleanup suffix from any state already
+at the streaming label. The five ordinary work stacks may contain arbitrary
+finite words; each is drained by the cleanup suffix. -/
+theorem quotientNonterminalRestartLoops_reaches
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (state : Option Bool)
+    (bits seedScratch : List Bool)
+    (hOut : S (quotientStreamOutStack M) = bits)
+    (hScratch : S (quotientStreamScratchStack M) = seedScratch) :
+    Turing.TM2.Reaches
+      (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      { l := some (Sum.inr (.inl (true, true)))
+        var := quotientEmbedState M none
+        stk := quotientNonterminalRestartResultStacks M S bits seedScratch } := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let Sstream : QuotientControllerStreamStacks M :=
+    quotientPrepareNextInputLoopRunStacks M S bits
+  let scratchBits : List Bool := bits.reverse ++ seedScratch
+  let Srestore : QuotientRestoreCofactorStacks M :=
+    quotientRestoreCofactorRunStacks M Sstream scratchBits
+
+  have hstream :=
+    quotientPrepareNextInputLoop_reaches M S state bits hOut
+  have hScratchStream :
+      Sstream (quotientRestoreScratchStack M) = scratchBits := by
+    rw [quotientPrepareNextInputLoopRunStacks_scratch]
+    simpa [scratchBits, quotientRestoreScratchStack,
+      quotientStreamScratchStack] using hScratch
+
+  have hrestore :=
+    quotientRestoreCofactor_reaches M Sstream none scratchBits hScratchStream
+
+  have hcleanup :=
+    highBandMinFacQuotientRestartCleanup_reaches
+      M Srestore none
+      (Srestore (quotientStack M ⟨sNR, by decide⟩))
+      (Srestore (quotientStack M ⟨sW, by decide⟩))
+      (Srestore (quotientStack M ⟨sD, by decide⟩))
+      (Srestore (quotientStack M ⟨sR, by decide⟩))
+      (Srestore (quotientStack M ⟨sSEEN, by decide⟩))
+      rfl rfl rfl rfl rfl
+
+  have hcleanup' :
+      Turing.TM2.Reaches
+        (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientClearDividendLabel)
+          var := quotientEmbedState M none
+          stk := Srestore }
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientFiveStackCleanupSnapshot M Srestore } := by
+    simpa [quotientFiveStackCleanupSnapshot] using hcleanup
+
+  have hrestore' :
+      Turing.TM2.Reaches
+        (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientRestoreCofactorLabel)
+          var := quotientEmbedState M none
+          stk := Sstream }
+        { l := some (Sum.inr quotientClearDividendLabel)
+          var := quotientEmbedState M none
+          stk := Srestore } := by
+    simpa [Srestore, Sstream, scratchBits] using hrestore
+
+  have hstream' :
+      Turing.TM2.Reaches
+        (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+          var := quotientEmbedState M state
+          stk := S }
+        { l := some (Sum.inr quotientRestoreCofactorLabel)
+          var := quotientEmbedState M none
+          stk := Sstream } := by
+    simpa [Sstream] using hstream
+
+  exact hstream'.trans (hrestore'.trans hcleanup')
+
+/-- The normal cleanup suffix preserves both persistent buffers. This gives
+the exact next-input and cofactor contents at the restart label. -/
+theorem quotientNonterminalRestartResultStacks_buffers
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits seedScratch : List Bool) :
+    quotientNonterminalRestartResultStacks M S bits seedScratch
+        (nextInputBuffer M) =
+      bits.reverse.map
+        (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
+        S (nextInputBuffer M) ∧
+    quotientNonterminalRestartResultStacks M S bits seedScratch
+        (persistentCofactor M) =
+      (bits.reverse ++ seedScratch).reverse.map
+        (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
+        S (persistentCofactor M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let Sstream := quotientPrepareNextInputLoopRunStacks M S bits
+  let scratchBits := bits.reverse ++ seedScratch
+  let Srestore := quotientRestoreCofactorRunStacks M Sstream scratchBits
+  have hpreserve :=
+    highBandMinFacQuotientRestartCleanup_preserves_buffers M Srestore
+  constructor
+  · calc
+      quotientNonterminalRestartResultStacks M S bits seedScratch
+          (nextInputBuffer M) = Srestore (nextInputBuffer M) := by
+            simpa [quotientNonterminalRestartResultStacks,
+              quotientFiveStackCleanupSnapshot, Srestore,
+              Sstream, scratchBits] using hpreserve.1
+      _ = bits.reverse.map
+          (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
+          S (nextInputBuffer M) := by
+            rw [quotientPrepareNextInputLoopRunStacks_nextInput]
+  · calc
+      quotientNonterminalRestartResultStacks M S bits seedScratch
+          (persistentCofactor M) = Srestore (persistentCofactor M) := by
+            simpa [quotientNonterminalRestartResultStacks,
+              quotientFiveStackCleanupSnapshot, Srestore,
+              Sstream, scratchBits] using hpreserve.2
+      _ = (bits.reverse ++ seedScratch).reverse.map
+          (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
+          S (persistentCofactor M) := by
+            rw [quotientRestoreCofactorRunStacks_cofactor]
+
+/-- The even nonterminal dispatcher snapshot: the low false bit has already
+been copied to nextInputBuffer and the quotient scratch stack. -/
+noncomputable def quotientEvenNonterminalDispatchStacks
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bits : List Bool) : QuotientControllerStreamStacks M := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  classical
+  exact
+    Function.update
+      (Function.update
+        (Function.update S
+          (quotientStack M ⟨sOUT, by decide⟩) bits)
+        (nextInputBuffer M)
+        [some (M.machine.inputAlphabet.invFun false)])
+      (quotientStack M ⟨sQ, by decide⟩) [false]
+
+/-- The even dispatcher has left precisely the unconsumed suffix on sOUT. -/
+theorem quotientEvenNonterminalDispatchStacks_out
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bits : List Bool) :
+    quotientEvenNonterminalDispatchStacks M S bits
+      (quotientStreamOutStack M) = bits := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  change
+    Function.update
+      (Function.update
+        (Function.update S
+          (quotientStreamOutStack M) bits)
+        (nextInputBuffer M)
+        [some (M.machine.inputAlphabet.invFun false)])
+      (quotientStreamScratchStack M) [false]
+      (quotientStreamOutStack M) = bits
+  rw [Function.update_of_ne
+    (Ne.symm (quotientNonterminal_streamOut_ne_scratch M))]
+  rw [Function.update_of_ne
+    (Ne.symm (quotientNonterminal_streamOut_ne_next M))]
+  exact Function.update_self _ _ _
+
+/-- The even dispatcher seeds the scratch word with its low bit. -/
+theorem quotientEvenNonterminalDispatchStacks_scratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bits : List Bool) :
+    quotientEvenNonterminalDispatchStacks M S bits
+      (quotientStreamScratchStack M) = [false] := by
+  classical
+  simp [quotientEvenNonterminalDispatchStacks]
+
+/-- Compose the even nonterminal dispatcher step with the full streaming,
+cofactor-restoration, and five-stack cleanup suffix. -/
+theorem highBandMinFacQuotientEvenRestartBranch_reaches
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bits : List Bool)
+    (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = false :: bits)
+    (hNext : S (nextInputBuffer M) = [])
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = []) :
+    Turing.TM2.Reaches
+      (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientPrepareNextInputLabel)
+        var := quotientEmbedState M (some false)
+        stk := S }
+      { l := some (Sum.inr (.inl (true, true)))
+        var := quotientEmbedState M none
+        stk := quotientNonterminalRestartResultStacks M
+          (quotientEvenNonterminalDispatchStacks M S bits) bits [false] } := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let Sdispatch := quotientEvenNonterminalDispatchStacks M S bits
+  have hOut' :
+      Sdispatch (quotientStreamOutStack M) = bits := by
+    simpa [Sdispatch, quotientEvenNonterminalDispatchStacks,
+      quotientStreamOutStack, quotientStreamOutIndex] using
+      quotientEvenNonterminalDispatchStacks_out M S bits
+  have hScratch' :
+      Sdispatch (quotientStreamScratchStack M) = [false] := by
+    simpa [Sdispatch, quotientEvenNonterminalDispatchStacks,
+      quotientStreamScratchStack, quotientStreamScratchIndex] using
+      quotientEvenNonterminalDispatchStacks_scratch M S bits
+
+  have hstep := quotientPrepareNextInputStmt_even_step
+    M S bits hOut hNext hQ
+  have hStepState :
+      Turing.TM2.stepAux
+        (quotientPrepareNextInputStmt M)
+        (quotientEmbedState M (some false)) S =
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some false)
+        stk := Sdispatch } := by
+    simpa [Sdispatch, quotientEvenNonterminalDispatchStacks] using hstep
+
+  have hedge :
+      ({ l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+         var := quotientEmbedState M (some false)
+         stk := Sdispatch } :
+        Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+          (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientPrepareNextInputLabel)
+          var := quotientEmbedState M (some false)
+          stk := S } := by
+    change
+      ({ l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+         var := quotientEmbedState M (some false)
+         stk := Sdispatch } :
+        Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+          (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+      some (Turing.TM2.stepAux
+        (highBandMinFacQuotientProgram M
+          (Sum.inr quotientPrepareNextInputLabel))
+        (quotientEmbedState M (some false)) S)
+    rw [show highBandMinFacQuotientProgram M
+      (Sum.inr quotientPrepareNextInputLabel) =
+        quotientPrepareNextInputStmt M from rfl, hStepState]
+    rfl
+
+  exact Relation.ReflTransGen.head hedge
+    (quotientNonterminalRestartLoops_reaches
+      M Sdispatch (some false) bits [false] hOut' hScratch')
+
+/-- Compose the odd nonterminal dispatcher step with the full streaming,
+cofactor-restoration, and five-stack cleanup suffix. -/
+theorem highBandMinFacQuotientOddRestartBranch_reaches
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool)
+    (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = true :: bit :: bits)
+    (hNext : S (nextInputBuffer M) = [])
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = []) :
+    Turing.TM2.Reaches
+      (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientPrepareNextInputLabel)
+        var := quotientEmbedState M (some true)
+        stk := S }
+      { l := some (Sum.inr (.inl (true, true)))
+        var := quotientEmbedState M none
+        stk := quotientNonterminalRestartResultStacks M
+          (quotientOddAfterSecondScratchPush M S bit bits)
+          bits [bit, true] } := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let Sdispatch := quotientOddAfterSecondScratchPush M S bit bits
+  have hOut' :
+      Sdispatch (quotientStreamOutStack M) = bits := by
+    simpa [Sdispatch, quotientStreamOutStack, quotientStreamOutIndex] using
+      quotientOddAfterSecondScratchPush_output M S bit bits
+  have hScratch' :
+      Sdispatch (quotientStreamScratchStack M) = [bit, true] := by
+    simpa [Sdispatch, quotientStreamScratchStack,
+      quotientStreamScratchIndex] using
+      quotientOddAfterSecondScratchPush_scratch M S bit bits hQ
+
+  have hstep := quotientPrepareNextInputStmt_odd_step
+    M S bit bits hOut hNext hQ
+  have hStepState :
+      Turing.TM2.stepAux
+        (quotientPrepareNextInputStmt M)
+        (quotientEmbedState M (some true)) S =
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some bit)
+        stk := Sdispatch } := by
+    simpa [Sdispatch] using hstep
+
+  have hedge :
+      ({ l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+         var := quotientEmbedState M (some bit)
+         stk := Sdispatch } :
+        Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+          (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientPrepareNextInputLabel)
+          var := quotientEmbedState M (some true)
+          stk := S } := by
+    change
+      ({ l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+         var := quotientEmbedState M (some bit)
+         stk := Sdispatch } :
+        Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+          (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+      some (Turing.TM2.stepAux
+        (highBandMinFacQuotientProgram M
+          (Sum.inr quotientPrepareNextInputLabel))
+        (quotientEmbedState M (some true)) S)
+    rw [show highBandMinFacQuotientProgram M
+      (Sum.inr quotientPrepareNextInputLabel) =
+        quotientPrepareNextInputStmt M from rfl, hStepState]
+    rfl
+
+  exact Relation.ReflTransGen.head hedge
+    (quotientNonterminalRestartLoops_reaches
+      M Sdispatch (some bit) bits [bit, true] hOut' hScratch')
+
+end HighBandBinaryQuotientTM2ControllerLift
+end ThreeTen
+end DirichletDivisor
