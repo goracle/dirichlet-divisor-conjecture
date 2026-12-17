@@ -57,7 +57,10 @@ theorem highBandBinaryQuotient_bodyDiv_exec
     simpa [sBOR] using hBOR
   cases borrow <;> cases prev <;> cases d <;>
     simp [bodyDiv, readBit, seqs, Prog.exec, hPREV', hD', hBOR',
-      highBandBinaryFlagStack, sPREV, sD, sDT, sBOR, sS, sX, zbit, bbit]
+      highBandBinaryFlagStack, sPREV, sD, sDT, sBOR, sS, sX, zbit, bbit] <;>
+    (funext i
+     simp only [Function.update_apply]
+     split_ifs <;> simp_all)
 
 end HighBandBinaryQuotientExec
 end ThreeTen
