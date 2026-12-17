@@ -719,6 +719,17 @@ theorem quotientOddAfterSecondBufferPush_scratch
     quotientOddAfterFirstPop, quotientStack, nextInputBuffer,
     Function.update_apply, hQ]
 
+theorem quotientOddAfterSecondScratchPush_output
+    (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool) :
+    quotientOddAfterSecondScratchPush M S bit bits
+      (quotientStack M ⟨sOUT, by decide⟩) = bits := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  simp [quotientOddAfterSecondScratchPush, quotientOddAfterSecondBufferPush,
+    quotientOddAfterSecondPop, quotientOddAfterFirstScratchPush,
+    quotientOddAfterFirstBufferPush, quotientOddAfterFirstPop,
+    quotientStack, nextInputBuffer, Function.update_apply]
+
 theorem quotientOddAfterSecondScratchPush_scratch
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
     (bit : Bool) (bits : List Bool)
