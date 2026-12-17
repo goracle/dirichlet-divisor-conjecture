@@ -121,7 +121,7 @@ theorem highBandBinaryDivStream_spec (d : ℕ) (hd : 0 < d) :
             d * highBandBinaryValueFrom 0 (digit.1 :: tail.1) + tail.2
           ∧ tail.2 < d
           ∧ (digit.1 :: tail.1).length = (b :: bits).length
-      refine ⟨?_, htail.1.2, ?_⟩
+      refine ⟨?_, htail.2.1, ?_⟩
       · calc
           highBandBinaryValueFrom r (b :: bits) =
               highBandBinaryValueFrom (2 * r + b.toNat) bits := rfl
