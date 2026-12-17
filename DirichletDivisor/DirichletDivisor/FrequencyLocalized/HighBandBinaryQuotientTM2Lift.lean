@@ -24,8 +24,9 @@ open HighBandBinaryQuotientTM2Compiler
 open HighBandBinaryQuotientTM2Step
 open HighBandBinaryQuotientPersistentLayout
 
-/-- Wrapper labels: the four persistent-controller phases, plus the
-syntax-tree labels of the quotient subroutine. -/
+/-- Wrapper labels: the four persistent-controller phases, eleven finite
+quotient setup/return/cleanup phases, and syntax-tree labels of the quotient
+subroutine. -/
 abbrev QuotientLiftLabel :=
   Sum (Bool × Bool) (Sum (Fin 11) (ProgNode binaryQuotientProgram))
 
