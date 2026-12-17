@@ -204,7 +204,7 @@ noncomputable def compileAt (whole : Prog) :
                 (fun x => embed (Sum.inr (Sum.inr x)))
                 (some (embed (Sum.inl ()))) hpf child
 termination_by p => sizeOf p
-decreasing_by all_goals simp_wf
+decreasing_by all_goals omega
 
 /-- The concrete finite-control TM2 statement table for the complete
 binary quotient source program. Its labels are the finite syntax-tree
@@ -235,19 +235,23 @@ theorem quotientStacks_finite :
 continuation, or resets state and halts when the continuation is absent. -/
 theorem compileAt_skip
     (whole : Prog) (embed : ProgNode Prog.skip → ProgNode whole)
-    (exit : Option (ProgNode whole)) :
-    compileAt whole Prog.skip embed exit trivial (progNodeEntry Prog.skip) =
-      jumpStmt exit := by simp [compileAt]
+    (exit : Option (ProgNode whole))
+    (hskip : StackIndicesBelow nStacks Prog.skip) :
+    compileAt whole Prog.skip embed exit hskip (progNodeEntry Prog.skip) =
+      jumpStmt exit := by
+  simp [compileAt]
 
 /-- At a source push node, the generated statement pushes the same bit
 to the same finite stack and then jumps to its continuation. -/
 theorem compileAt_push
     (whole : Prog) (k : ℕ) (b : Bool)
     (embed : ProgNode (Prog.push k b) → ProgNode whole)
-    (exit : Option (ProgNode whole)) (hk : k < nStacks) :
+    (exit : Option (ProgNode whole))
+    (hk : StackIndicesBelow nStacks (Prog.push k b)) :
     compileAt whole (Prog.push k b) embed exit hk
       (progNodeEntry (Prog.push k b)) =
-        Turing.TM2.Stmt.push ⟨k, hk⟩ (fun _ => b) (jumpStmt exit) := by simp [compileAt]
+        Turing.TM2.Stmt.push ⟨k, hk⟩ (fun _ => b) (jumpStmt exit) := by
+  simp [compileAt]
 
 end HighBandBinaryQuotientTM2Compiler
 end ThreeTen
