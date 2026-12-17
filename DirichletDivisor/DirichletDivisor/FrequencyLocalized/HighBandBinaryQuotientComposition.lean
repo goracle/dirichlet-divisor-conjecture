@@ -72,10 +72,15 @@ theorem highBandBinaryQuotient_binaryQuotientProgram_exec
       h.differenceEmpty h.shiftedEmpty h.candidateEmpty
       h.quotientEmpty
   dsimp only at hlong
-  rcases hlong with
-    ⟨hNRLong, hRLong, hDLong, hQLong, hWLong, hCNTLong,
-      hTMPLong, hNTLong, hPREVLong, hBORLong, hDTLong,
-      hSLong, hXLong⟩
+  have hRLong :
+      S₁ sR =
+        highBandBinaryBitsW w (highBandBinaryDivStream d 0 bits).2 :=
+    hlong.2.1
+  have hDLong : S₁ sD = highBandBinaryBitsW w d :=
+    hlong.2.2.1
+  have hQLong :
+      S₁ sQ = (highBandBinaryDivStream d 0 bits).1.reverse :=
+    hlong.2.2.2.1
 
   have hQMSBLong : S₁ sQMSB = [] := by
     calc
