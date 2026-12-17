@@ -449,8 +449,13 @@ validation.
 
 The next semantic layer is still open: prove that the concrete `Prog.exec`
 loop implements `highBandBinaryPassSpec`, then prove a whole digit and stream
-against `HighBandBinaryQuotientSpec`. The quadratic source-cost theorem and
-finite-TM2 compilation also remain open.
+against `HighBandBinaryQuotientSpec`. The new `HighBandBinaryQuotientExec.lean` defines the borrow-flag stack
+and attempts to prove the exact six-stack update equation for one execution
+of `bodyDiv`; it is imported by `FrequencyLocalized.lean` and awaits local
+build validation. Once this base step is green, recurse over the remainder
+word to prove that the actual `loop` realizes `highBandBinaryPassSpec`.
+The quadratic source-cost theorem and finite-TM2 compilation also remain
+open.
 The source adapts code from the Apache-2.0 upstream repository; its license is
 included at `licenses/Apache-2.0-SubexponentialDeterministicFactoring.txt`.
 
