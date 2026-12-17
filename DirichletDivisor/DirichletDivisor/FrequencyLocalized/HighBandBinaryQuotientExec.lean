@@ -300,6 +300,36 @@ theorem highBandBinaryQuotient_clear_exec (k : ℕ) (S : Stacks) :
         · simp [Function.update_apply, hi]
   simpa [clear, Prog.exec] using hloop (S k) S rfl
 
+
+/-- The final borrow-controlled branch chooses the unmodified shifted
+word on borrow, or the subtracted difference word when there is no borrow.
+It moves the selected word to the remainder stack, clears the unused
+candidate, and pushes the quotient digit. -/
+theorem highBandBinaryQuotient_select_exec
+    (S : Stacks) (borrow : Bool)
+    (differenceRev shiftedRev q : List Bool)
+    (hBOR : S sBOR = highBandBinaryFlagStack borrow)
+    (hR : S sR = [])
+    (hS : S sS = differenceRev)
+    (hX : S sX = shiftedRev)
+    (hQ : S sQ = q) :
+    let T :=
+      (read sBOR
+        (seqs [move sX sR, clear sS, push sQ false])
+        (push sQ true)
+        (seqs [move sS sR, clear sX, push sQ true])).exec S
+    T sR = if borrow then shiftedRev.reverse else differenceRev.reverse
+      ∧ T sQ = (!borrow) :: q
+      ∧ T sBOR = []
+      ∧ T sS = []
+      ∧ T sX = [] := by
+  cases borrow <;>
+    simp [highBandBinaryFlagStack] at hBOR <;>
+    simp [Prog.exec, seqs, hBOR, hR, hS, hX, hQ,
+      highBandBinaryQuotient_move_exec,
+      highBandBinaryQuotient_clear_exec,
+      sBOR, sR, sS, sX, sQ]
+
 end HighBandBinaryQuotientExec
 end ThreeTen
 end DirichletDivisor
