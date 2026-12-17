@@ -157,6 +157,7 @@ theorem highBandBinaryQuotient_exec_passLoop :
         List.reverse_cons, List.append_assoc, List.singleton_append,
         Function.update_apply]
       funext i
+      simp only [Function.update_apply]
       split_ifs <;>
         simp_all [sR, sPREV, sD, sDT, sS, sX, sBOR,
           highBandBinaryFlagStack]
