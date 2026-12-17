@@ -49,9 +49,15 @@ theorem highBandBinaryQuotient_bodyDiv_exec
             sBOR (highBandBinaryFlagStack (bbit prev d borrow)))
           sS (zbit prev d borrow :: S sS))
         sX (prev :: S sX) := by
-  cases borrow <;>
-    simp [bodyDiv, readBit, Prog.exec, hPREV, hD, hBOR,
-      highBandBinaryFlagStack, sPREV, sD, sDT, sBOR, sS, sX]
+  have hPREV' : S 6 = [prev] := by
+    simpa [sPREV] using hPREV
+  have hD' : S 3 = d :: ds := by
+    simpa [sD] using hD
+  have hBOR' : S 7 = highBandBinaryFlagStack borrow := by
+    simpa [sBOR] using hBOR
+  cases borrow <;> cases prev <;> cases d <;>
+    simp [bodyDiv, readBit, Prog.exec, hPREV', hD', hBOR',
+      highBandBinaryFlagStack, sPREV, sD, sDT, sBOR, sS, sX, zbit, bbit]
 
 end HighBandBinaryQuotientExec
 end ThreeTen
