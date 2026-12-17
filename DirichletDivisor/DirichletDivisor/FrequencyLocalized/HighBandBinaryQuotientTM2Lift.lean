@@ -44,9 +44,18 @@ abbrev QuotientLiftGlobalState (M : HighBandMinFacMachine) :=
 
 /-- Complete stack alphabet for the embedded minFac, persistent buffers,
 and the sixteen Boolean quotient stacks. -/
-abbrev QuotientLiftGlobalAlphabet (M : HighBandMinFacMachine) :=
-  highBandLiftAlphabet M HighBandMinFacQuotientAuxIndex
-    (HighBandMinFacQuotientAuxAlphabet M)
+def QuotientLiftGlobalAlphabet (M : HighBandMinFacMachine) :
+    HighBandMinFacQuotientStackIndex M → Type
+  | .inl k => Option (M.machine.tm.Γ k)
+  | .inr (.inl (false, false)) =>
+      Option (M.machine.tm.Γ M.machine.tm.k₀)
+  | .inr (.inl (false, true)) =>
+      Option (Option (M.machine.tm.Γ M.machine.tm.k₁))
+  | .inr (.inl (true, false)) =>
+      Option (M.machine.tm.Γ M.machine.tm.k₀)
+  | .inr (.inl (true, true)) =>
+      Option (M.machine.tm.Γ M.machine.tm.k₀)
+  | .inr (.inr _) => Bool
 
 /-- Embed a quotient-local state into the quotient side of the combined
 wrapper-local state. -/
@@ -143,23 +152,17 @@ def liftQuotientStmt (M : HighBandMinFacMachine)
         (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)
   | .push k f q =>
       .push (quotientStack M k)
-        (fun s =>
-          cast (quotientLiftStackAlphabet M k).symm
-            (f (quotientProjectState M s)))
+        (fun s => f (quotientProjectState M s))
         (liftQuotientStmt M returnLabel q)
   | .peek k f q =>
       .peek (quotientStack M k)
         (fun s head =>
-          quotientEmbedState M
-            (f (quotientProjectState M s)
-              (cast (congrArg Option (quotientLiftStackAlphabet M k)) head)))
+          quotientEmbedState M (f (quotientProjectState M s) head))
         (liftQuotientStmt M returnLabel q)
   | .pop k f q =>
       .pop (quotientStack M k)
         (fun s head =>
-          quotientEmbedState M
-            (f (quotientProjectState M s)
-              (cast (congrArg Option (quotientLiftStackAlphabet M k)) head)))
+          quotientEmbedState M (f (quotientProjectState M s) head))
         (liftQuotientStmt M returnLabel q)
   | .load f q =>
       .load (fun s => quotientEmbedState M (f (quotientProjectState M s)))
