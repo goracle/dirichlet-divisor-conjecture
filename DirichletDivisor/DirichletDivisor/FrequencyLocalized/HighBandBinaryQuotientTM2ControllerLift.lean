@@ -369,7 +369,7 @@ def quotientAlignDivisorStmt (M : HighBandMinFacMachine) :
             | _ => false)
           Turing.TM2.Stmt.halt
           (Turing.TM2.Stmt.goto
-            (fun _ => Sum.inr quotientRestoreWidthLabel))))
+            (fun _ => Sum.inr quotientRestoreWidthLabel)))))
 
 /-- Put back the width markers stashed during alignment. This leaves sNT
 empty, as required by the quotient routine's initial-stack contract. -/
@@ -474,11 +474,24 @@ noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
         quotientControllerMinFacReturnLabel (M.machine.tm.m label) := rfl
 
 @[simp] theorem highBandMinFacQuotientProgram_controller
-    (M : HighBandMinFacMachine) (phase : Bool × Bool) :
+    (M : HighBandMinFacMachine) (phase : Bool × Bool)
+    (hphase : phase ≠ (true, false)) :
     highBandMinFacQuotientProgram M (.inr (.inl phase)) =
       liftPersistentControllerStmt M
         (persistentControllerRouteMainThroughDividend phase)
-        (highBandMinFacPersistentWrapper M phase) := rfl
+        (highBandMinFacPersistentWrapper M phase) := by
+  cases phase with
+  | mk a b =>
+    cases a <;> cases b
+    · rfl
+    · rfl
+    · exact (hphase rfl).elim
+    · rfl
+
+@[simp] theorem highBandMinFacQuotientProgram_controller_factorSave
+    (M : HighBandMinFacMachine) :
+    highBandMinFacQuotientProgram M
+      (.inr (.inl (true, false))) = quotientSaveFactorStmt M := rfl
 
 @[simp] theorem highBandMinFacQuotientProgram_quotient
     (M : HighBandMinFacMachine)
