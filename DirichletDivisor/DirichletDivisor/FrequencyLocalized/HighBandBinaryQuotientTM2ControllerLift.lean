@@ -788,8 +788,10 @@ theorem quotientPrepareNextInputStmt_odd_nonterminal_step
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
     hhead, htail]
   simp only [Turing.TM2.stepAux]
-  have hhead₁ : (Function.update S out (bit :: bits) out).head? = some bit := rfl
-  have htail₁ : (Function.update S out (bit :: bits) out).tail = bits := rfl
+  have hhead₁ : (Function.update S (quotientStack M ⟨sOUT, by decide⟩) (bit :: bits)
+      (quotientStack M ⟨sOUT, by decide⟩)).head? = some bit := rfl
+  have htail₁ : (Function.update S (quotientStack M ⟨sOUT, by decide⟩) (bit :: bits)
+      (quotientStack M ⟨sOUT, by decide⟩)).tail = bits := rfl
   simp [out, next, q, quotientEmbedState, S₁, S₂, S₃, S₄, S₅, S₆,
     hhead₁, htail₁,
     hS₁out, hS₁next, hS₁q, hS₂out, hS₂q, hS₂next,
