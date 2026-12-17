@@ -27,12 +27,24 @@ open HighBandBinaryQuotientPersistentLayout
 /-- Wrapper labels: the four persistent-controller phases, plus the
 syntax-tree labels of the quotient subroutine. -/
 abbrev QuotientLiftLabel :=
-  Sum (Bool × Bool) (Sum (Fin 1) (ProgNode binaryQuotientProgram))
+  Sum (Bool × Bool) (Sum (Fin 4) (ProgNode binaryQuotientProgram))
 
 /-- The wrapper phase which streams the persistent cofactor into the
 MSB-first quotient dividend stack and creates its matching width markers. -/
 def quotientPrepareDividendLabel : QuotientLiftLabel :=
   Sum.inr (Sum.inl 0)
+
+/-- Align the saved minimum factor to the dividend's fixed quotient width. -/
+def quotientAlignDivisorLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 1)
+
+/-- Restore width markers after divisor zero-padding has been counted. -/
+def quotientRestoreWidthLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 2)
+
+/-- Move the saved factor bits into the quotient's LSB-first divisor stack. -/
+def quotientTransferDivisorLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 3)
 
 /-- Embed a source quotient syntax-tree label into the enlarged wrapper
 label type. -/
