@@ -27,7 +27,7 @@ open HighBandBinaryQuotientPersistentLayout
 /-- Wrapper labels: the four persistent-controller phases, plus the
 syntax-tree labels of the quotient subroutine. -/
 abbrev QuotientLiftLabel :=
-  Sum (Bool × Bool) (Sum (Fin 4) (ProgNode binaryQuotientProgram))
+  Sum (Bool × Bool) (Sum (Fin 11) (ProgNode binaryQuotientProgram))
 
 /-- The wrapper phase which streams the persistent cofactor into the
 MSB-first quotient dividend stack and creates its matching width markers. -/
@@ -45,6 +45,30 @@ def quotientRestoreWidthLabel : QuotientLiftLabel :=
 /-- Move the saved factor bits into the quotient's LSB-first divisor stack. -/
 def quotientTransferDivisorLabel : QuotientLiftLabel :=
   Sum.inr (Sum.inl 3)
+
+/-- Read the canonical quotient output and build the next minFac input buffer. -/
+def quotientPrepareNextInputLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 4)
+
+/-- Rebuild the persistent cofactor in LSB-first order from the reversed buffer. -/
+def quotientRestoreCofactorLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 5)
+
+/-- Clear retained quotient workspace before the next minFac invocation. -/
+def quotientClearDividendLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 6)
+
+def quotientClearWidthLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 7)
+
+def quotientClearDivisorLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 8)
+
+def quotientClearRemainderLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 9)
+
+def quotientClearSeenLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 10)
 
 /-- Embed a source quotient syntax-tree label into the enlarged wrapper
 label type. -/
