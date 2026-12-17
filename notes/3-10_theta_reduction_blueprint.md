@@ -32,3 +32,8 @@ Decision needed from the user before step 2.
 ## Tau Ceti map
 ExponentialSum/{VanDerCorput,IteratedVanDerCorput,Interval,Quadratic}; Fourier/ZMod/{RadixTwo,BitReversal,Bluestein};
 Fourier/StationaryPhase (multi-dim, ∃C); Asymptotics/Sum/EulerMaclaurin; Exp/ImaginaryTaylor; Numerics/Interval/*.
+
+
+## Progress (Mordell contour)
+- `MordellContour.lean` (pole subtraction via `dslope`, `Ht` differentiable on the rectangle) and `MordellContourLimit.lean` (vertical-side decay `mordellVB`, rectangle limit, `κ = θ⁻¹` from `mordellInt_add_one` at σ=1,u=-1/2, `mordellShift_of_pos`, unconditional `mordellK_diff2_of_pos`) written; awaiting build.
+- Remaining for mid modes: rigorous evaluator for `h` (trapezoid + sech poles), recursion skeleton, Hiary phases.
