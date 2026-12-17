@@ -1143,7 +1143,11 @@ theorem highBandBinaryQuotient_loopExec_copyPush
             Function.update (Function.update S src bits)
               dst (bit :: S dst) := by
         simp [Prog.exec, Function.update_apply, Ne.symm hsrcdst]
-      rw [Prog.loopExec, hbody, ih _ hsrc]
+      have hsrcAfterBody :
+          ((Prog.push dst bit).exec (Function.update S src bits)) src = bits := by
+        rw [hbody]
+        simp [Function.update_apply, Ne.symm hsrcdst]
+      rw [Prog.loopExec, hbody, ih _ hsrcAfterBody]
       funext i
       by_cases hi : i = src
       · subst i
@@ -1181,7 +1185,7 @@ theorem highBandBinaryQuotient_copyLoop_exec
       by_cases hs : i = scratch
       · subst i
         simp [Prog.loopExec, Function.update_apply, hS,
-          hsrcScratch, hdstScratch, hsrcDst]
+          Ne.symm hsrcScratch, Ne.symm hdstScratch]
       · by_cases ha : i = src
         · subst i
           simp [Prog.loopExec, Function.update_apply, hs,
@@ -1207,7 +1211,12 @@ theorem highBandBinaryQuotient_copyLoop_exec
           hsrcScratch', hdstScratch', hsrcDst']
       have htail : (Function.update S scratch bits) scratch = bits := by
         simp [Function.update_apply]
-      rw [Prog.loopExec, hbody, ih _ htail]
+      have htailAfterBody :
+          ((Prog.seq (Prog.push src bit) (Prog.push dst bit)).exec
+            (Function.update S scratch bits)) scratch = bits := by
+        rw [hbody]
+        simp [Function.update_apply, hsrcScratch', hdstScratch']
+      rw [Prog.loopExec, hbody, ih _ htailAfterBody]
       funext i
       by_cases hs : i = scratch
       · subst i
@@ -1254,7 +1263,11 @@ theorem highBandBinaryQuotient_loopExec_pushConst
             Function.update (Function.update S src bits)
               dst (b :: S dst) := by
         simp [Prog.exec, Function.update_apply, Ne.symm hsrcdst]
-      rw [Prog.loopExec, hbody, ih _ hsrc]
+      have hsrcAfterBody :
+          (Prog.push dst b).exec (Function.update S src bits) src = bits := by
+        rw [hbody]
+        simp [Function.update_apply, Ne.symm hsrcdst]
+      rw [Prog.loopExec, hbody, ih _ hsrcAfterBody]
       funext i
       by_cases hi : i = src
       · subst i
@@ -1277,7 +1290,8 @@ theorem highBandBinaryQuotient_zeroFill_exec
           dst (List.replicate bits.length false ++ S dst) := by
   intro bits S hS
   change Prog.loopExec src
-    (fun _ => (Prog.push dst false).exec) bits S = _
+    (fun _ => (Prog.push dst false).exec) (S src) S = _
+  rw [hS]
   exact highBandBinaryQuotient_loopExec_pushConst
     src dst hsrcdst false bits S hS
 
@@ -1332,7 +1346,7 @@ theorem highBandBinaryQuotient_copy_exec
         else
           (Prog.seq (Prog.push src false) (Prog.push dst false)).exec)
       (S₁ scratch) S₁ = _
-  rw [hbranch, hcopyLoop]
+  rw [hS₁scratch, hbranch, hcopyLoop]
   rw [hmove]
   funext i
   by_cases hs : i = scratch
@@ -1360,9 +1374,13 @@ theorem highBandBinaryQuotient_stripDigit_exec
     let T := (stripQuotientDigit b).exec S
     T sSEEN = highBandBinaryFlagStack (seen || b)
       ∧ T sOUT = highBandStripAux seen [b] acc := by
+  have hSeen' : S 15 = highBandBinaryFlagStack seen := by
+    simpa [sSEEN] using hSeen
+  have hOut' : S 14 = acc := by
+    simpa [sOUT] using hOut
   cases b <;> cases seen <;>
     simp [stripQuotientDigit, Prog.exec, seqs, clear, Prog.loopExec,
-      Function.update_apply, hSeen, hOut, sSEEN, sOUT,
+      Function.update_apply, hSeen', hOut', sSEEN, sOUT,
       highBandBinaryFlagStack, highBandStripAux]
 
 /-- The strip loop consumes the MSB-first quotient stream and accumulates
@@ -1402,7 +1420,7 @@ theorem highBandBinaryQuotient_stripLoop_exec :
         calc
           S₁ sQMSB = S₀ sQMSB :=
             highBandBinaryQuotient_exec_preserves_of_uses_false
-              (stripQuotientDigit b) S₀ sQMSB (by decide)
+              (stripQuotientDigit b) S₀ sQMSB (by cases b <;> decide)
           _ = bits := by simp [S₀, Function.update_apply]
       have hDigit :=
         highBandBinaryQuotient_stripDigit_exec S₀ seen b acc
@@ -1421,9 +1439,15 @@ theorem highBandBinaryQuotient_stripLoop_exec :
               highBandBinaryFlagStack (seen || (b :: bits).any id)
           ∧ T sOUT = highBandStripAux seen (b :: bits) acc)
       rcases htail with ⟨hQtail, hSeentail, hOuttail⟩
+      have haux :
+          highBandStripAux seen (b :: bits) acc =
+            highBandStripAux (seen || b) bits
+              (highBandStripAux seen [b] acc) := by
+        cases b <;> cases seen <;> rfl
       refine ⟨hQtail, ?_, ?_⟩
       · simpa [seen', Bool.or_assoc] using hSeentail
-      · simpa [highBandStripAux, acc', seen'] using hOuttail
+      · rw [haux]
+        simpa [seen', acc'] using hOuttail
 
 /-- The actual Prog.loop in stripQuotient has the same semantics as the
 recursive stripLoop execution theorem. -/
@@ -1479,17 +1503,21 @@ theorem highBandBinaryQuotient_strip_exec
         sQMSB ((S sQ).reverse ++ S sQMSB) := by
     simpa [S₁] using
       (highBandBinaryQuotient_move_exec sQ sQMSB (by decide) S)
+  have hS₁eq :
+      S₁ = Function.update (Function.update S sQ [])
+        sQMSB ((S sQ).reverse ++ S sQMSB) := by
+    simpa [S₁] using hmove
   have hS₁Q : S₁ sQ = [] := by
-    rw [hmove]
+    rw [hS₁eq]
     simp [Function.update_apply, sQ, sQMSB]
   have hS₁QMSB : S₁ sQMSB = q.reverse := by
-    rw [hmove]
+    rw [hS₁eq]
     simp [Function.update_apply, hQ, hQMSB, sQ, sQMSB]
   have hS₁Seen : S₁ sSEEN = [] := by
-    rw [hmove]
+    rw [hS₁eq]
     simp [Function.update_apply, sQ, sQMSB, hSeen]
   have hS₁Out : S₁ sOUT = [] := by
-    rw [hmove]
+    rw [hS₁eq]
     simp [Function.update_apply, sQ, sQMSB, hOut]
   have hloop :=
     highBandBinaryQuotient_exec_stripLoop
@@ -1527,7 +1555,7 @@ theorem highBandBinaryBitsW_zero (w : ℕ) :
   induction w with
   | zero => rfl
   | succ w ih =>
-      simp [highBandBinaryBitsW, ih]
+      simp [highBandBinaryBitsW, ih, List.replicate_succ]
 
 /-- Exact execution of the complete long-division phase. The controller
 stack sW supplies the width; binaryLongDivision copies it to sCNT,
@@ -1570,44 +1598,52 @@ theorem highBandBinaryQuotient_binaryLongDivision_exec
   have hcopy :=
     highBandBinaryQuotient_copy_exec
       sW sCNT sTMP S (by decide) (by decide) (by decide) hTMP
+  have hS₁eq :
+      S₁ =
+        Function.update
+          (Function.update
+            (Function.update S sW (S sW))
+            sCNT (S sW ++ S sCNT))
+          sTMP [] := by
+    simpa [S₁] using hcopy
   have h1W : S₁ sW = marks := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hW]
   have h1NR : S₁ sNR = bits := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hNR]
   have h1D : S₁ sD = highBandBinaryBitsW w d := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hD]
   have h1R : S₁ sR = [] := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hR]
   have h1CNT : S₁ sCNT = marks := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hW, hCNT]
   have h1TMP : S₁ sTMP = [] := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP]
   have h1NT : S₁ sNT = [] := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hNT]
   have h1PREV : S₁ sPREV = [] := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hPREV]
   have h1BOR : S₁ sBOR = [] := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hBOR]
   have h1DT : S₁ sDT = [] := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hDT]
   have h1S : S₁ sS = [] := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hS]
   have h1X : S₁ sX = [] := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hX]
   have h1Q : S₁ sQ = [] := by
-    rw [hcopy]
+    rw [hS₁eq]
     simp [S₁, Function.update_apply, sW, sCNT, sTMP, hQ]
 
   let S₂ : Stacks :=
@@ -1615,45 +1651,49 @@ theorem highBandBinaryQuotient_binaryLongDivision_exec
   have hfill :=
     highBandBinaryQuotient_zeroFill_exec sCNT sR (by decide)
       marks S₁ h1CNT
+  have hS₂eq :
+      S₂ = Function.update (Function.update S₁ sCNT [])
+        sR (List.replicate marks.length false ++ S₁ sR) := by
+    simpa [S₂] using hfill
   have h2R : S₂ sR = highBandBinaryBitsW w 0 := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1R, hmarks,
       highBandBinaryBitsW_zero]
   have h2CNT : S₂ sCNT = [] := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply]
   have h2NR : S₂ sNR = bits := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1NR]
   have h2D : S₂ sD = highBandBinaryBitsW w d := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1D]
   have h2W : S₂ sW = marks := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1W]
   have h2TMP : S₂ sTMP = [] := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1TMP]
   have h2NT : S₂ sNT = [] := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1NT]
   have h2PREV : S₂ sPREV = [] := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1PREV]
   have h2BOR : S₂ sBOR = [] := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1BOR]
   have h2DT : S₂ sDT = [] := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1DT]
   have h2S : S₂ sS = [] := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1S]
   have h2X : S₂ sX = [] := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1X]
   have h2Q : S₂ sQ = [] := by
-    rw [hfill]
+    rw [hS₂eq]
     simp [S₂, Function.update_apply, h1Q]
 
   let S₃ : Stacks :=
@@ -1712,46 +1752,50 @@ theorem highBandBinaryQuotient_binaryLongDivision_exec
   let S₄ : Stacks := (move sNT sNR).exec S₃
   have hmove :=
     highBandBinaryQuotient_move_exec sNT sNR (by decide) S₃
+  have hS₄eq :
+      S₄ = Function.update (Function.update S₃ sNT [])
+        ((S₃ sNT).reverse ++ S₃ sNR) := by
+    simpa [S₄] using hmove
   have h4NR : S₄ sNR = bits := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3NT, h3NR]
   have h4NT : S₄ sNT = [] := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply]
   have h4R : S₄ sR =
       highBandBinaryBitsW w (highBandBinaryDivStream d 0 bits).2 := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3R]
   have h4D : S₄ sD = highBandBinaryBitsW w d := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3D]
   have h4Q :
       S₄ sQ = (highBandBinaryDivStream d 0 bits).1.reverse := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3Q]
   have h4W : S₄ sW = marks := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3W]
   have h4CNT : S₄ sCNT = [] := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3CNT]
   have h4TMP : S₄ sTMP = [] := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3TMP]
   have h4PREV : S₄ sPREV = [] := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3PREV]
   have h4BOR : S₄ sBOR = [] := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3BOR]
   have h4DT : S₄ sDT = [] := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3DT]
   have h4S : S₄ sS = [] := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3S]
   have h4X : S₄ sX = [] := by
-    rw [hmove]
+    rw [hS₄eq]
     simp [S₄, Function.update_apply, h3X]
 
   change
