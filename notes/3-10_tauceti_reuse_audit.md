@@ -87,3 +87,32 @@ work is application-specific: finite-sum transformations, uniform
 saddle/remainder bounds in Hiary's parameter ranges, the cubic universal
 table/interpolation proof, concrete transcendental and twiddle evaluation,
 deterministic digit-level rounding/bit costs, and TM2 compilation.
+
+
+## First downstream integration pass (2026-12-16)
+
+The user has locally switched the project toolchain to Lean `v4.37.0`
+and added the audited Tau Ceti package. Their build reached more than
+19,000 of approximately 19,500 project modules with Tau Ceti on
+`LEAN_PATH`, so Lake resolved the package and the selected toolchain well
+enough to begin compiling the downstream repository.
+
+The first compatibility failures were legacy unqualified Fourier names:
+the new Mathlib snapshot exposes both deprecated root aliases and the
+canonical `AddCircle.*` declarations. The affected local modules are
+`Bernstein.lean` and `HigherSplineTailBound.lean`. Commits
+`778d2c9`, `325439b`, `1a8e9f6`, and `37b4517` qualify those
+references to the canonical `AddCircle` API. These repairs await the
+user's next full build.
+
+The same local build also surfaced an elaboration issue in the new
+quotient-selector theorem; commit `6b81fc8` rewrites its execution proof
+with explicit stack-state reductions. That theorem also awaits local
+validation.
+
+**Important:** the local dependency experiment is not yet a green full
+build, and the new toolchain/Mathlib/Tau Ceti pins have not yet been
+committed to this repository's tracked `lakefile.toml`,
+`lean-toolchain`, and `lake-manifest.json`. Once the source repairs pass
+the full build, record the generated manifest and commit those three files
+together so the integration is reproducible.
