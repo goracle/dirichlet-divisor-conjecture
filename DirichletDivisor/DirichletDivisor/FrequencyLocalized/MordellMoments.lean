@@ -58,7 +58,7 @@ theorem gaussMoment_succ_succ (σ : ℝ) (hσ : 0 < σ) (n : ℕ) :
 theorem gaussMoment_zero (σ : ℝ) (hσ : 0 < σ) : gaussMoment σ 0 = 1 / (2 * Real.sqrt σ) := by
   rw [gaussMoment_eq σ hσ]
   have hb : 0 < Real.pi * σ := mul_pos Real.pi_pos hσ
-  have hG : Real.Gamma (((0 : ℕ) : ℝ) + 1) / 2) = Real.sqrt Real.pi := by
+  have hG : Real.Gamma ((((0 : ℕ) : ℝ) + 1) / 2) = Real.sqrt Real.pi := by
     simp [Real.Gamma_one_half_eq]
   rw [hG]
   have : (Real.pi * σ) ^ (-(((0 : ℕ) : ℝ) + 1) / 2) = (Real.sqrt Real.pi * Real.sqrt σ)⁻¹ := by

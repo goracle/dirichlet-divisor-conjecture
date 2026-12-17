@@ -43,3 +43,19 @@ Fourier/StationaryPhase (multi-dim, ∃C); Asymptotics/Sum/EulerMaclaurin; Exp/I
 - `ThetaRecursion.lean`: `thetaSum_approx_step` (kernel error eps, inner error delta -> outer error delta/sqrt(2 tau) + eps) and `telescope_error` (e_0 <= C (J eps + e_J)).
 - Evaluator for h: Kuznetsov Prop. 3 (rigorous, O(ln^2(1/eps)) ops): reduce |u|<=1/2 by D1, expand 1/cosh via his eq. (29) into erfc terms H_K(+-z,tau) plus a finite sum with Euler-number coefficients, explicit tail bound. The Gauss-Laguerre variant (Sec. 3) has no rigorous bound. Alternative we control: trapezoid with analytic-strip error (poles of sech at (k+1/2) theta, so strip half-width c/2 ~ 0.35), error 2M/(e^{2 pi d/delta}-1); needs Poisson + contour-shifted Fourier decay (reuse the rectangle machinery).
 - Open: pick the h-evaluator, then renormalization (|z|<=1/2 via thetaSum_add_int_left, |tau|<=1/4 via parity split + conjugation), then Hiary Phase I.
+
+## Mordell evaluator plan (revised; no erfc library needed since sigma = 2*tau <= 1/2)
+
+mordellInt = theta*(H(u)+H(-u)), H(u) = half-line integral (MordellSeries, done).
+H(u) = 2 sum_{l<K} (-1)^l E(sigma, u+l+1/2) + (-1)^K R_K  (done, `mordellHalf_expand`).
+* E(sigma,v) = int_{y>0} e^{-pi sigma y^2 - 2 pi v theta y}. For v^2 <~ sigma*L (L = ln 1/eps) use the
+  ENTIRE series E = sum_n (-2 pi theta v)^n/n! * M_n(sigma), M_n = gaussMoment (closed form +
+  recursion, MordellMoments). Extra working precision absorbs cancellation (cost still polylog).
+* For v^2 >~ sigma*L use Watson series: expand e^{-pi sigma y^2} in Taylor, int y^j e^{-2 pi v theta y}
+  = j!/(2 pi v theta)^{j+1} exactly; asymptotic, min term ~ e^{-v^2/(2 sigma)}.
+* R_K: expand e^{-pi sigma y^2}/cosh(pi theta y) in Taylor (Cauchy estimate, radius < 1/2 in y),
+  integrate against e^{-2 pi (u+K) theta y} exactly (Gamma = j!); Taylor tail and y>y0 tail are
+  O(e^{-c K}), so K ~ L.
+* Reduce |u| <= 1/2 first via MordellDiff1.
+Remaining lemmas: entire series (interchange sum/integral via hasSum_integral_of_dominated_convergence),
+Watson series with remainder, sech Taylor via Cauchy estimates, assembly into `KernelApprox`.
