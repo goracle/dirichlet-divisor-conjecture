@@ -612,7 +612,7 @@ noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
             quotientClearRemainderLabel (Sum.inr (Sum.inl 11))
       | 11 =>
           quotientClearStackStmt M ⟨sSEEN, by decide⟩
-            quotientClearSeenLabel (Sum.inl (true, true))
+            quotientClearSeenLabel (Sum.inr (.inl (true, true)))
       | 12 =>
           quotientClearStackStmt M ⟨sNR, by decide⟩
             quotientTerminalClearDividendLabel (Sum.inr (Sum.inl 13))
