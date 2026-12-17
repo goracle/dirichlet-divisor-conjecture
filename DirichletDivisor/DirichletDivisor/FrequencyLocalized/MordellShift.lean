@@ -130,6 +130,9 @@ theorem mordellK_diff2 (τ : ℝ) (hτ : 0 < τ) (hS : ∀ u : ℝ, MordellShift
   have h := mordellInt_diff2 (2 * τ) u (hS u)
   have hc := congrArg (starRingEnd ℂ) h
   rw [map_add, map_mul, map_mul, conj_cexp_I_pi, conj_cexp_I_pi] at hc
+  have h2 : (starRingEnd ℂ) (2 : ℂ) = 2 := by
+    first | exact map_ofNat _ 2 | simp
+  rw [h2] at hc
   unfold mordellK
   have e1 : unitPhase (-(u + τ)) =
       Complex.exp (-(Complex.I * Real.pi * ((2 * u + 2 * τ : ℝ) : ℂ))) := by

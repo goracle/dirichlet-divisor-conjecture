@@ -636,18 +636,12 @@ theorem quotientPrepareNextInputStmt_even_step
       (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩) hidx
   have hnextQ : next ≠ q := by
     simp [next, q, quotientStack, nextInputBuffer]
-  have hS₁next : S₁ next = [] := by
-    dsimp [S₁]
-    rw [Function.update_of_ne (Ne.symm houtNext)]
-    exact hNext
-  have hS₁q : S₁ q = [] := by
-    dsimp [S₁]
-    rw [Function.update_of_ne (Ne.symm houtQ)]
-    exact hQ
-  have hS₂q : S₂ q = [] := by
-    dsimp [S₂]
-    rw [Function.update_of_ne (Ne.symm hnextQ)]
-    exact hS₁q
+  have hS₁next : S₁ next = [] :=
+    (Function.update_of_ne (Ne.symm houtNext) bits S).trans hNext
+  have hS₁q : S₁ q = [] :=
+    (Function.update_of_ne (Ne.symm houtQ) bits S).trans hQ
+  have hS₂q : S₂ q = [] :=
+    (Function.update_of_ne (Ne.symm hnextQ) _ S₁).trans hS₁q
   change
     Turing.TM2.stepAux
       (quotientPrepareNextInputStmt M)
@@ -663,6 +657,9 @@ theorem quotientPrepareNextInputStmt_even_step
   simp [out, next, q, quotientEmbedState, S₁, S₂, S₃,
     hS₁next, hS₁q, hS₂q,
     houtNext, houtQ, hnextQ, Function.update_apply]
+  show Function.update S₂ q (false :: S₂ q) = S₃
+  rw [hS₂q]
+  all_goals rfl
 
 /-- Stream the remaining canonical quotient bits. The next-input buffer
 becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
