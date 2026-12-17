@@ -284,7 +284,7 @@ def quotientPrepareDividendStmt (M : HighBandMinFacMachine) :
           (Turing.TM2.Stmt.load
             (fun _ => Sum.inl M.machine.tm.initialState)
             (Turing.TM2.Stmt.goto
-              (fun _ => Sum.inl M.machine.tm.main)))))
+              (fun _ => Sum.inl M.machine.tm.main))))))
 
 /-- The persistent-controller phases, quotient setup phase, and all quotient
 syntax-tree labels share one wrapper-label type. -/
