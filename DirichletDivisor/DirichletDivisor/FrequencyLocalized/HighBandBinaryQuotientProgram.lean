@@ -172,6 +172,33 @@ def bodyDiv (r : Bool) : Prog :=
               , push sX x
               , if bbit x d c then push sBOR true else skip ])))))
 
+/-- The final carry bit of the shifted remainder is one bit above the
+ordinary remainder-width subtraction. Process it against the implicit
+zero-extension of the divisor before selecting x or x-d. This final
+borrow is essential when the incoming remainder has its top bit set. -/
+def finishDiv : Prog :=
+  readBit sPREV (fun x =>
+    readBit sBOR (fun c =>
+      if bbit x false c then push sBOR true else skip))
+
+/-- The one-bit full-subtractor identity, expressed without signed integers. -/
+theorem zbit_bbit_sub_spec (x d c : Bool) :
+    (zbit x d c).toNat + d.toNat + c.toNat =
+      x.toNat + 2 * (bbit x d c).toNat := by
+  cases x <;> cases d <;> cases c <;> rfl
+
+/-- Executing the high-bit finish consumes the pending carry and updates
+the borrow flag exactly as subtraction against a zero divisor bit. -/
+theorem finishDiv_exec
+    (S : Stacks) (x : Bool) (xs : List Bool) (c : Bool)
+    (hPREV : S sPREV = x :: xs)
+    (hBOR : S sBOR = if c then [true] else []) :
+    (finishDiv.exec S) sPREV = xs ∧
+    (finishDiv.exec S) sBOR =
+      if bbit x false c then [true] else [] := by
+  cases c <;>
+    simp [finishDiv, readBit, Prog.exec, hPREV, hBOR, sPREV, sBOR]
+
 /-- One restoring-division digit, now retaining the final borrow decision
 as the quotient bit. The valid borrow stack is either `[true]` or empty:
 borrow means q=0; no borrow means q=1. -/
@@ -179,7 +206,7 @@ def divstepWithQuotient (b : Bool) : Prog :=
   seqs
     [ push sPREV b
     , loop sR (bodyDiv true) (bodyDiv false)
-    , clear sPREV
+    , finishDiv
     , move sDT sD
     , read sBOR
         (seqs [move sX sR, clear sS, push sQ false])
