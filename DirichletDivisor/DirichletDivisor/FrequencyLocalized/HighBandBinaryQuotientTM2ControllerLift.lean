@@ -573,7 +573,9 @@ def quotientClearNextInputBufferStmt (M : HighBandMinFacMachine) :
         | _ => false)
       (Turing.TM2.Stmt.goto
         (fun _ => Sum.inr quotientTerminalClearNextInputLabel))
-      Turing.TM2.Stmt.halt)
+      (Turing.TM2.Stmt.load
+        (fun _ => Sum.inr (.inl (.inr none)))
+        Turing.TM2.Stmt.halt))
 
 /-- The persistent-controller phases, quotient transfer/cleanup phases, and
 all quotient syntax-tree labels share one wrapper-label type. -/
