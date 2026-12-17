@@ -145,18 +145,21 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
   let next := nextInputBuffer M
   let scratch := quotientStreamScratchStack M
   let S₁ := Function.update S out bits
-  let S₂ := Function.update S₁ next
-    (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)
+  let pushed := some (M.machine.inputAlphabet.invFun bit) :: S₁ next
+  let S₂ := Function.update S₁ next pushed
   let S₃ := Function.update S₂ scratch (bit :: S₂ scratch)
-  change S₃ next =
-    some (M.machine.inputAlphabet.invFun bit) :: S next
-  dsimp [S₃, S₂]
-  rw [quotientStream_update_ne S₁ out next bits
-    (quotientStreamOut_ne_nextInput M)]
+  change S₃ next = some (M.machine.inputAlphabet.invFun bit) :: S next
+  rw [quotientStream_update_ne S₂ scratch next _ 
+    (Ne.symm (quotientStreamNext_ne_scratch M))]
+  change S₂ next = some (M.machine.inputAlphabet.invFun bit) :: S next
+  dsimp [S₂, pushed]
   rw [quotientStream_update_same S₁ next
     (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)]
-  exact quotientStream_update_ne S out next bits
-    (quotientStreamOut_ne_nextInput M)
+  change some (M.machine.inputAlphabet.invFun bit) :: S₁ next =
+    some (M.machine.inputAlphabet.invFun bit) :: S next
+  rw [quotientStream_update_ne S out next bits
+    (quotientStreamOut_ne_nextInput M)]
+
 
 
 /-- The new Boolean is placed on top of the quotient scratch stack. -/
