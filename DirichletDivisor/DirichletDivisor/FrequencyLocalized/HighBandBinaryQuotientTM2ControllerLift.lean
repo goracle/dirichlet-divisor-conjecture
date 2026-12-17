@@ -586,6 +586,84 @@ theorem quotientPrepareNextInputStmt_one_step
   rw [hS₂q]
   all_goals rfl
 
+/-- A positive even quotient starts with a false LSB. The dispatcher
+consumes that bit, copies it to both MSB-first transfer stacks, and enters
+the streaming loop without inspecting a second output bit. -/
+theorem quotientPrepareNextInputStmt_even_step
+    (M : HighBandMinFacMachine)
+    (S : ∀ k : HighBandMinFacQuotientStackIndex M,
+      List (QuotientLiftGlobalAlphabet M k))
+    (bits : List Bool)
+    (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = false :: bits)
+    (hNext : S (nextInputBuffer M) = [])
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = []) :
+    Turing.TM2.stepAux
+      (quotientPrepareNextInputStmt M)
+      (quotientEmbedState M (some false)) S =
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some false)
+        stk :=
+          Function.update
+            (Function.update
+              (Function.update S
+                (quotientStack M ⟨sOUT, by decide⟩) bits)
+              (nextInputBuffer M)
+              [some (M.machine.inputAlphabet.invFun false)])
+            (quotientStack M ⟨sQ, by decide⟩) [false] } := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let out : HighBandMinFacQuotientStackIndex M :=
+    quotientStack M ⟨sOUT, by decide⟩
+  let next : HighBandMinFacQuotientStackIndex M := nextInputBuffer M
+  let q : HighBandMinFacQuotientStackIndex M :=
+    quotientStack M ⟨sQ, by decide⟩
+  let S₁ := Function.update S out bits
+  let S₂ := Function.update S₁ next
+    [some (M.machine.inputAlphabet.invFun false)]
+  let S₃ := Function.update S₂ q [false]
+  have hOut' : S out = false :: bits := hOut
+  have hhead : (S out).head? = some false := by
+    rw [hOut']
+    rfl
+  have htail : (S out).tail = bits := by
+    rw [hOut']
+    rfl
+  have houtNext : out ≠ next := by
+    simp [out, next, quotientStack, nextInputBuffer]
+  have houtQ : out ≠ q := by
+    intro h
+    have hidx := quotientStack_injective M h
+    exact (by decide :
+      (⟨sOUT, by decide⟩ : Fin nStacks) ≠ ⟨sQ, by decide⟩) hidx
+  have hnextQ : next ≠ q := by
+    simp [next, q, quotientStack, nextInputBuffer]
+  have hS₁next : S₁ next = [] := by
+    dsimp [S₁]
+    rw [Function.update_of_ne (Ne.symm houtNext)]
+    exact hNext
+  have hS₁q : S₁ q = [] := by
+    dsimp [S₁]
+    rw [Function.update_of_ne (Ne.symm houtQ)]
+    exact hQ
+  have hS₂q : S₂ q = [] := by
+    dsimp [S₂]
+    rw [Function.update_of_ne (Ne.symm hnextQ)]
+    exact hS₁q
+  change
+    Turing.TM2.stepAux
+      (quotientPrepareNextInputStmt M)
+      (quotientEmbedState M (some false)) S =
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some false)
+        stk := S₃ }
+  simp only [quotientPrepareNextInputStmt, out,
+    Turing.TM2.stepAux.eq_1, Turing.TM2.stepAux.eq_3,
+    Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
+    hhead, htail]
+  simp only [Turing.TM2.stepAux]
+  simp [out, next, q, quotientEmbedState, S₁, S₂, S₃,
+    hS₁next, hS₁q, hS₂q,
+    houtNext, houtQ, hnextQ, Function.update_apply]
+
 /-- Stream the remaining canonical quotient bits. The next-input buffer
 becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
 the persistent LSB-first cofactor. -/
