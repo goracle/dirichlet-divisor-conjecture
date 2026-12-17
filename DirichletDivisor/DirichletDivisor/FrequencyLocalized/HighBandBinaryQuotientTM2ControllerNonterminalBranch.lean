@@ -175,9 +175,11 @@ theorem quotientNonterminalRestartLoops_reaches
     quotientPrepareNextInputLoop_reaches M S state bits hOut
   have hScratchStream :
       Sstream (quotientRestoreScratchStack M) = scratchBits := by
-    rw [quotientPrepareNextInputLoopRunStacks_scratch]
-    simpa [scratchBits, quotientRestoreScratchStack,
-      quotientStreamScratchStack] using hScratch
+    change
+      quotientPrepareNextInputLoopRunStacks M S bits
+        (quotientStreamScratchStack M) =
+      bits.reverse ++ seedScratch
+    rw [quotientPrepareNextInputLoopRunStacks_scratch, hScratch]
 
   have hrestore :=
     quotientRestoreCofactor_reaches M Sstream none scratchBits hScratchStream
