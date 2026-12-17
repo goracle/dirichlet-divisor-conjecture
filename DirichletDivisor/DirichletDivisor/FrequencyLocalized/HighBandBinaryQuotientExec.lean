@@ -289,8 +289,14 @@ theorem highBandBinaryQuotient_clear_exec (k : ℕ) (S : Stacks) :
         intro S hS
         have htail : (Function.update S k bits) k = bits := by
           simp [Function.update_apply]
-        simpa [Prog.loopExec] using
-          ih (Function.update S k bits) htail
+        change Prog.loopExec k (fun _ state => state) bits
+          (Function.update S k bits) = Function.update S k []
+        rw [ih (Function.update S k bits) htail]
+        funext i
+        by_cases hi : i = k
+        · subst i
+          simp [Function.update_apply]
+        · simp [Function.update_apply, hi]
   change Prog.loopExec k (fun _ state => state) (S k) S = _
   exact hloop (S k) S rfl
 
