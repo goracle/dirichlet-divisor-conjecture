@@ -153,6 +153,14 @@ def liftPersistentControllerStmt (M : HighBandMinFacMachine) :
   | .halt =>
       .halt
 
+/-- A halted minFac invocation must enter the factor-save phase. -/
+def quotientControllerMinFacReturnLabel : QuotientLiftLabel :=
+  .inl (true, false)
+
+/-- A completed quotient invocation must enter the next-input-load phase. -/
+def quotientControllerDivisionReturnLabel : QuotientLiftLabel :=
+  .inl (true, true)
+
 /-- The four persistent-controller phases and all quotient syntax-tree
 labels now share one wrapper-label type. -/
 noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
@@ -163,7 +171,7 @@ noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
       liftPersistentControllerStmt M
         (highBandMinFacPersistentWrapper M phase)
   | .inr node =>
-      liftQuotientStmt M (.inl (true, true))
+      liftQuotientStmt M quotientControllerDivisionReturnLabel
         (binaryQuotientTM2Program node)
 
 /-- One combined statement table: the original minFac table, the lifted
@@ -181,7 +189,7 @@ noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
     HighBandMinFacQuotientAuxIndex
     (HighBandMinFacQuotientAuxAlphabet M)
     QuotientLiftLabel (QuotientLiftLocalState M)
-    (.inl (true, true))
+    quotientControllerMinFacReturnLabel
     (highBandMinFacQuotientWrapper M)
 
 @[simp] theorem highBandMinFacQuotientProgram_minFac
@@ -191,7 +199,7 @@ noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
         HighBandMinFacQuotientAuxIndex
         (HighBandMinFacQuotientAuxAlphabet M)
         QuotientLiftLabel (QuotientLiftLocalState M)
-        (.inl (true, true)) (M.machine.tm.m label) := rfl
+        quotientControllerMinFacReturnLabel (M.machine.tm.m label) := rfl
 
 @[simp] theorem highBandMinFacQuotientProgram_controller
     (M : HighBandMinFacMachine) (phase : Bool × Bool) :
@@ -203,7 +211,7 @@ noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
     (M : HighBandMinFacMachine)
     (node : ProgNode binaryQuotientProgram) :
     highBandMinFacQuotientProgram M (.inr (.inr node)) =
-      liftQuotientStmt M (.inl (true, true))
+      liftQuotientStmt M quotientControllerDivisionReturnLabel
         (binaryQuotientTM2Program node) := rfl
 
 /-- The single combined quotient/minFac controller packaged as an
