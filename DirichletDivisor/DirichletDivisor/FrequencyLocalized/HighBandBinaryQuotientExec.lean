@@ -350,8 +350,15 @@ theorem highBandBinaryQuotient_select_exec
             ((clear sX).exec ((move sS sR).exec S))) sX = []
       rw [highBandBinaryQuotient_move_exec sS sR (by decide) S]
       rw [highBandBinaryQuotient_clear_exec sX]
-      simp [Prog.exec, Function.update_apply, hR, hS, hX, hQ, hBOR',
-        sBOR, sR, sS, sX, sQ]
+      simp [Prog.exec, Function.update_apply, sBOR, sR, sS, sX, sQ]
+      constructor
+      · change (S sS).reverse ++ S sR = differenceRev.reverse
+        rw [hS, hR]
+      constructor
+      · change S sQ = q
+        exact hQ
+      · change S sBOR = []
+        exact hBOR'
   | true =>
       have hBOR' : S sBOR = [true] := by
         simpa [highBandBinaryFlagStack] using hBOR
@@ -384,8 +391,12 @@ theorem highBandBinaryQuotient_select_exec
       rw [highBandBinaryQuotient_move_exec sX sR (by decide)
         (Function.update S sBOR [])]
       rw [highBandBinaryQuotient_clear_exec sS]
-      simp [Prog.exec, Function.update_apply, hR, hS, hX, hQ, hBOR',
-        sBOR, sR, sS, sX, sQ]
+      simp [Prog.exec, Function.update_apply, sBOR, sR, sS, sX, sQ]
+      constructor
+      · change (S sX).reverse ++ S sR = shiftedRev.reverse
+        rw [hX, hR]
+      · change S sQ = q
+        exact hQ
 
 end HighBandBinaryQuotientExec
 end ThreeTen
