@@ -168,6 +168,38 @@ theorem binaryQuotientTM2Program_entry_step
       binaryQuotientProgram_stacks)
     state S
 
+/-! ### Configuration-level transition -/
+
+/-- The root transition of the quotient program, stated with the actual
+TM2 configuration type. This removes the `stepAux` layer from the interface
+used by later machine compositions. -/
+theorem binaryQuotientTM2Program_root_transition
+    (state : Option Bool) (S : Stacks) :
+    Turing.TM2.step binaryQuotientTM2Program
+      (quotientConfig binaryQuotientProgram
+        (some (progNodeEntry binaryQuotientProgram)) state S) =
+      some (compileAtEntryConfig binaryQuotientProgram
+        binaryQuotientProgram (fun x => x) none state S) := by
+  simp [Turing.TM2.step, quotientConfig,
+    binaryQuotientTM2Program_entry_step]
+
+/-- The same root transition through the `m` field of the packaged finite
+machine. This is the interface to use when the quotient routine is embedded
+as a subroutine in a larger finite TM2. -/
+theorem binaryQuotientFinTM2_root_transition
+    (state : Option Bool) (S : Stacks) :
+    Turing.TM2.step binaryQuotientFinTM2.m
+      (quotientConfig binaryQuotientProgram
+        (some (progNodeEntry binaryQuotientProgram)) state S) =
+      some (compileAtEntryConfig binaryQuotientProgram
+        binaryQuotientProgram (fun x => x) none state S) := by
+  change Turing.TM2.step binaryQuotientTM2Program
+    (quotientConfig binaryQuotientProgram
+      (some (progNodeEntry binaryQuotientProgram)) state S) =
+    some (compileAtEntryConfig binaryQuotientProgram
+      binaryQuotientProgram (fun x => x) none state S)
+  exact binaryQuotientTM2Program_root_transition state S
+
 end HighBandBinaryQuotientTM2Step
 end ThreeTen
 end DirichletDivisor
