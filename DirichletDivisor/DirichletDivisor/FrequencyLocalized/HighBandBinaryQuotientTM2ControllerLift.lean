@@ -580,6 +580,11 @@ theorem quotientPrepareNextInputStmt_one_step
     Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
     hhead, htail, hS₁next, hS₁q, hS₂q, hS₃out, hSecondStack,
     houtNext, houtQ, hnextQ, Function.update_apply]
+  refine ⟨rfl, ?_⟩
+  show Function.update (Function.update S₂ q (true :: S₂ q)) out [] =
+    Function.update S₃ out []
+  rw [hS₂q]
+  all_goals rfl
 
 /-- Stream the remaining canonical quotient bits. The next-input buffer
 becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
