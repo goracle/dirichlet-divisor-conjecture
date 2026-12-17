@@ -166,5 +166,48 @@ theorem highBandBinaryDivStream_exact_of_remainder_zero
   have h := highBandBinaryDivStream_zero_spec d hd bits
   simpa [hrem] using h.1
 
+
+/-- The streamed remainder agrees with the ordinary natural-number
+remainder. -/
+theorem highBandBinaryDivStream_remainder_eq_mod
+    (d : ℕ) (hd : 0 < d) (bits : List Bool) :
+    (highBandBinaryDivStream d 0 bits).2 =
+      highBandBinaryValueFrom 0 bits % d := by
+  have h := highBandBinaryDivStream_zero_spec d hd bits
+  calc
+    (highBandBinaryDivStream d 0 bits).2 =
+        (d * highBandBinaryValueFrom 0
+          (highBandBinaryDivStream d 0 bits).1 +
+          (highBandBinaryDivStream d 0 bits).2) % d := by
+            rw [Nat.add_mod, Nat.mul_mod]
+            simp
+    _ = highBandBinaryValueFrom 0 bits % d := by
+      rw [← h.1]
+
+/-- For a divisor of the input value, the streamed quotient bits encode
+the ordinary natural-number quotient. The zero-remainder hypothesis is
+derived from divisibility using the preceding remainder identity. -/
+theorem highBandBinaryDivStream_quotient_eq_div
+    (d : ℕ) (hd : 0 < d) (bits : List Bool)
+    (hdiv : d ∣ highBandBinaryValueFrom 0 bits) :
+    highBandBinaryValueFrom 0
+        (highBandBinaryDivStream d 0 bits).1 =
+      highBandBinaryValueFrom 0 bits / d := by
+  have hrem := highBandBinaryDivStream_remainder_eq_mod d hd bits
+  have hzero : (highBandBinaryDivStream d 0 bits).2 = 0 := by
+    rw [hrem]
+    exact Nat.mod_eq_zero_of_dvd hdiv
+  have hexact :=
+    highBandBinaryDivStream_exact_of_remainder_zero d hd bits hzero
+  calc
+    highBandBinaryValueFrom 0
+        (highBandBinaryDivStream d 0 bits).1 =
+      (d * highBandBinaryValueFrom 0
+        (highBandBinaryDivStream d 0 bits).1) / d := by
+          symm
+          exact Nat.mul_div_cancel_left _ hd
+    _ = highBandBinaryValueFrom 0 bits / d := by
+          rw [← hexact]
+
 end ThreeTen
 end DirichletDivisor
