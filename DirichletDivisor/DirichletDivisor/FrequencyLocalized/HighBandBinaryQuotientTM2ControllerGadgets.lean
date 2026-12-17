@@ -667,9 +667,8 @@ theorem quotientOddAfterFirstBufferPush_buffer
     quotientOddAfterFirstBufferPush M S bit bits
       (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun true)] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  calc quotientOddAfterFirstBufferPush M S bit bits (nextInputBuffer M)
-      = some (M.machine.inputAlphabet.invFun true) :: quotientOddAfterFirstPop M S bit bits (nextInputBuffer M) := rfl
-    _ = [some (M.machine.inputAlphabet.invFun true)] := by rw [quotientOddAfterFirstPop_buffer M S bit bits hNext]
+  show some (M.machine.inputAlphabet.invFun true) :: quotientOddAfterFirstPop M S bit bits (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun true)]
+  rw [quotientOddAfterFirstPop_buffer M S bit bits hNext]
 
 theorem quotientOddAfterFirstBufferPush_scratch
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -710,9 +709,8 @@ theorem quotientOddAfterFirstScratchPush_scratch
     quotientOddAfterFirstScratchPush M S bit bits
       (quotientStack M ⟨sQ, by decide⟩) = [true] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  calc quotientOddAfterFirstScratchPush M S bit bits (quotientStack M ⟨sQ, by decide⟩)
-      = true :: quotientOddAfterFirstBufferPush M S bit bits (quotientStack M ⟨sQ, by decide⟩) := rfl
-    _ = [true] := by rw [quotientOddAfterFirstBufferPush_scratch M S bit bits hQ]
+  show true :: quotientOddAfterFirstBufferPush M S bit bits (quotientStack M ⟨sQ, by decide⟩) = [true]
+  rw [quotientOddAfterFirstBufferPush_scratch M S bit bits hQ]
 
 theorem quotientOddAfterSecondPop_output
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -762,9 +760,8 @@ theorem quotientOddAfterSecondBufferPush_buffer
       (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun bit),
           some (M.machine.inputAlphabet.invFun true)] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  calc quotientOddAfterSecondBufferPush M S bit bits (nextInputBuffer M)
-      = some (M.machine.inputAlphabet.invFun bit) :: quotientOddAfterSecondPop M S bit bits (nextInputBuffer M) := rfl
-    _ = [some (M.machine.inputAlphabet.invFun bit), some (M.machine.inputAlphabet.invFun true)] := by rw [quotientOddAfterSecondPop_buffer M S bit bits hNext]
+  show some (M.machine.inputAlphabet.invFun bit) :: quotientOddAfterSecondPop M S bit bits (nextInputBuffer M) = [some (M.machine.inputAlphabet.invFun bit), some (M.machine.inputAlphabet.invFun true)]
+  rw [quotientOddAfterSecondPop_buffer M S bit bits hNext]
 
 theorem quotientOddAfterSecondBufferPush_scratch
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -794,9 +791,8 @@ theorem quotientOddAfterSecondScratchPush_scratch
     quotientOddAfterSecondScratchPush M S bit bits
       (quotientStack M ⟨sQ, by decide⟩) = [bit, true] := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  calc quotientOddAfterSecondScratchPush M S bit bits (quotientStack M ⟨sQ, by decide⟩)
-      = bit :: quotientOddAfterSecondBufferPush M S bit bits (quotientStack M ⟨sQ, by decide⟩) := rfl
-    _ = [bit, true] := by rw [quotientOddAfterSecondBufferPush_scratch M S bit bits hQ]
+  show bit :: quotientOddAfterSecondBufferPush M S bit bits (quotientStack M ⟨sQ, by decide⟩) = [bit, true]
+  rw [quotientOddAfterSecondBufferPush_scratch M S bit bits hQ]
 
 theorem quotientOddAfterSecondScratchPush_buffer
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
