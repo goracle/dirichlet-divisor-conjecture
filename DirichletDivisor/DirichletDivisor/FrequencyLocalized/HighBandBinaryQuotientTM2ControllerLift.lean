@@ -684,16 +684,35 @@ theorem quotientPrepareNextInputStmt_odd_nonterminal_step
                 (Function.update
                   (Function.update
                     (Function.update S
-                      (quotientStack M ⟨sOUT, by decide⟩) bits)
+                      (quotientStack M ⟨sOUT, by decide⟩) (bit :: bits))
                     (nextInputBuffer M)
-                    [some (M.machine.inputAlphabet.invFun bit),
-                      some (M.machine.inputAlphabet.invFun true)])
-                  (quotientStack M ⟨sQ, by decide⟩) [bit, true])
+                    [some (M.machine.inputAlphabet.invFun true)])
+                  (quotientStack M ⟨sQ, by decide⟩) [true])
                 (quotientStack M ⟨sOUT, by decide⟩) bits)
               (nextInputBuffer M)
-              [some (M.machine.inputAlphabet.invFun bit),
-                some (M.machine.inputAlphabet.invFun true)])
-            (quotientStack M ⟨sQ, by decide⟩) [bit, true] } := by
+              (some (M.machine.inputAlphabet.invFun bit) ::
+                Function.update
+                  (Function.update
+                    (Function.update
+                      (Function.update S
+                        (quotientStack M ⟨sOUT, by decide⟩) (bit :: bits))
+                      (nextInputBuffer M)
+                      [some (M.machine.inputAlphabet.invFun true)])
+                    (quotientStack M ⟨sQ, by decide⟩) [true])
+                  (quotientStack M ⟨sOUT, by decide⟩) bits
+                  (nextInputBuffer M)))
+            (quotientStack M ⟨sQ, by decide⟩)
+            (bit ::
+              Function.update
+                (Function.update
+                  (Function.update
+                    (Function.update S
+                      (quotientStack M ⟨sOUT, by decide⟩) (bit :: bits))
+                    (nextInputBuffer M)
+                    [some (M.machine.inputAlphabet.invFun true)])
+                  (quotientStack M ⟨sQ, by decide⟩) [true])
+                (quotientStack M ⟨sOUT, by decide⟩) bits
+                (quotientStack M ⟨sQ, by decide⟩)) } := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   let out : HighBandMinFacQuotientStackIndex M :=
     quotientStack M ⟨sOUT, by decide⟩
