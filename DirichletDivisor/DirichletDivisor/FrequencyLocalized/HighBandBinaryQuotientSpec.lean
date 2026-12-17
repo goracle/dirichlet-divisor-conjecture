@@ -298,5 +298,21 @@ theorem highBandBinaryDivStream_quotient_eq_div
     _ = highBandBinaryValueFrom 0 bits / d := by
           rw [← hexact]
 
+
+/-- The complete quotient output, after suppressing its padded high-order
+zeroes, is exactly Mathlib's canonical encodeNat word. -/
+theorem highBandBinaryDivStream_encodeNat_of_dvd
+    (d : ℕ) (hd : 0 < d) (bits : List Bool)
+    (hdiv : d ∣ highBandBinaryValueFrom 0 bits) :
+    highBandStripAux false
+        (highBandBinaryDivStream d 0 bits).1 [] =
+      encodeNat (highBandBinaryValueFrom 0 bits / d) := by
+  have hstrip :=
+    highBandStripAux_encodeNat
+      (highBandBinaryDivStream d 0 bits).1 0
+  have hquot := highBandBinaryDivStream_quotient_eq_div d hd bits hdiv
+  rw [hquot] at hstrip
+  simpa using hstrip
+
 end ThreeTen
 end DirichletDivisor
