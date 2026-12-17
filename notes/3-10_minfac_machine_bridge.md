@@ -539,3 +539,37 @@ ready to be inserted into the persistent restart controller. The actual
 fixed-TM2 compilation, cofactor-one terminal test, global factor-accumulator
 invariant, and single-run time theorem remain open. Do not confuse the
 source-level `Prog.cost` ledger with TM2 transition time.
+
+## Combined fixed-table integration (2026-12-17)
+The user confirmed a green local build through `e1c0b84`, which closes
+`liftQuotientStmt_stepAux`: each quotient source statement constructor is
+simulated by one lifted TM2 `stepAux` transition on the disjoint sixteen-stack
+region.
+
+The new `HighBandBinaryQuotientTM2ControllerLift.lean` embeds the
+persistent four-phase minFac controller into the same stack alphabet,
+label type, and finite internal-state type as the quotient routine. The
+combined statement table dispatches among the original minFac labels,
+controller phases, and quotient syntax-tree labels. The two continuation
+ports are deliberately distinct:
+- minFac halt returns to factor-save, `(true,false)`;
+- quotient halt returns to next-input-load, `(true,true)`.
+
+The latest commits also add a `FinTM2` package for this combined table,
+prove its stack alphabets finite from the existing machine/layout contracts,
+designate the embedded minFac input as its public input stack and the
+persistent factor accumulator as its output stack, and define the embedding
+of an existing persistent-controller configuration into the enlarged
+configuration space. These latest additions are **not yet user-build-validated**.
+
+The quotient table is present but remains uncalled. The concrete next step
+is a finite setup/transfer routine: reverse the persistent dividend into
+MSB-first `sNR` while writing `sW); extract the latest factor delimited on
+the factor accumulator into LSB-first width-padded `sD`, preserving the
+accumulator by temporarily using the otherwise-empty embedded minFac output
+stack; restore `sW); launch the quotient root; and transfer `sOUT` into
+the next-input buffer in reverse order for the existing loader. Then prove
+the cofactor-one branch, global factor-list invariant, and the single-run
+time theorem. The arithmetic ledger already charges quotient updates, but
+that charge is not a substitute for the TM2 transition proof.
+
