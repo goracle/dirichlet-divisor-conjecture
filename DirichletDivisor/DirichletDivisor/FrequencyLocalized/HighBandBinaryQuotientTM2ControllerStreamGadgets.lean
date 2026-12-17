@@ -115,7 +115,7 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
     quotientStreamNext_ne_scratch M
   change Function.update S₂ scratch (bit :: S₂ scratch) next =
     some (M.machine.inputAlphabet.invFun bit) :: S next
-  rw [Function.update_of_ne (Ne.symm hnextScratch)]
+  rw [Function.update_of_ne hnextScratch]
   have hS₁next : S₁ next = S next := by
     dsimp [S₁]
     exact Function.update_of_ne (Ne.symm houtNext) bits S
