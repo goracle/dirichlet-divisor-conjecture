@@ -87,6 +87,9 @@ theorem highBandBinaryQuotient_stream_cost_le
       have hNRstep :
           (divstepWithQuotient b).exec S₁ sNR = bits := by
         simpa [S₂] using hNR₂
+      have hbodyState :
+          (seq (push sNT b) (divstepWithQuotient b)).exec S₀ = S₂ := by
+        rfl
 
       have hshift :
           (highBandBinaryPassSpec b false
@@ -160,7 +163,7 @@ theorem highBandBinaryQuotient_stream_cost_le
                   (seq (push sNT true) (divstepWithQuotient true))
                   (seq (push sNT false) (divstepWithQuotient false))).cost S₂ := by
           cases b <;>
-            simp [Prog.cost, Prog.loopCost, S₀, S₂, hNR, hNRstep]
+            simp [Prog.cost, Prog.loopCost, S₀, hNR, hNRstep, hbodyState]
         rw [hcost]
         calc
           1 + (seq (push sNT b) (divstepWithQuotient b)).cost S₀ +
