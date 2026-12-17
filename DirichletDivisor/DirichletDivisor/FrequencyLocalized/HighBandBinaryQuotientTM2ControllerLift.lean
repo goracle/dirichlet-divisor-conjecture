@@ -104,6 +104,64 @@ def persistentControllerEmbedLabel (M : HighBandMinFacMachine)
   | .inl label => .inl label
   | .inr phase => .inr (.inl phase)
 
+/-- Embed an entire persistent-controller stack family into the
+expanded quotient layout. The sixteen quotient stacks are initially empty. -/
+def persistentControllerLiftStacks (M : HighBandMinFacMachine)
+    (S : ∀ k : PersistentControllerStackIndex M,
+      List (PersistentControllerAlphabet M k)) :
+    ∀ k : HighBandMinFacQuotientStackIndex M,
+      List (QuotientLiftGlobalAlphabet M k)
+  | .inl k => S (.inl k)
+  | .inr (.inl phase) =>
+      cast (congrArg List
+        (persistentControllerStackAlphabet M (.inr phase)))
+        (S (.inr phase))
+  | .inr (.inr _) => []
+
+@[simp] theorem persistentControllerLiftStacks_minFac
+    (M : HighBandMinFacMachine)
+    (S : ∀ k : PersistentControllerStackIndex M,
+      List (PersistentControllerAlphabet M k))
+    (k : M.machine.tm.K) :
+    persistentControllerLiftStacks M S (.inl k) = S (.inl k) :=
+  rfl
+
+@[simp] theorem persistentControllerLiftStacks_quotient
+    (M : HighBandMinFacMachine)
+    (S : ∀ k : PersistentControllerStackIndex M,
+      List (PersistentControllerAlphabet M k))
+    (i : Fin nStacks) :
+    persistentControllerLiftStacks M S (quotientStack M i) = [] :=
+  rfl
+
+/-- Configuration embedding for the complete persistent controller. Its
+four controller buffers and original minFac stacks are preserved; quotient
+work stacks are empty. -/
+def persistentControllerLiftCfg (M : HighBandMinFacMachine)
+    (c : Turing.TM2.Cfg (PersistentControllerAlphabet M)
+      (PersistentControllerLabel M) (PersistentControllerState M)) :
+    Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) where
+  l := c.l.map (persistentControllerEmbedLabel M)
+  var := persistentControllerEmbedState M c.var
+  stk := persistentControllerLiftStacks M c.stk
+
+@[simp] theorem persistentControllerLiftCfg_label
+    (M : HighBandMinFacMachine)
+    (c : Turing.TM2.Cfg (PersistentControllerAlphabet M)
+      (PersistentControllerLabel M) (PersistentControllerState M)) :
+    (persistentControllerLiftCfg M c).l =
+      c.l.map (persistentControllerEmbedLabel M) :=
+  rfl
+
+@[simp] theorem persistentControllerLiftCfg_state
+    (M : HighBandMinFacMachine)
+    (c : Turing.TM2.Cfg (PersistentControllerAlphabet M)
+      (PersistentControllerLabel M) (PersistentControllerState M)) :
+    (persistentControllerLiftCfg M c).var =
+      persistentControllerEmbedState M c.var :=
+  rfl
+
 /-- Lift a statement from the persistent controller into the enlarged
 machine. The controller's stack, state, and label operations are transported
 through the three embeddings above. -/
