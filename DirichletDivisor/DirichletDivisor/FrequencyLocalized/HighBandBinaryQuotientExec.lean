@@ -1281,6 +1281,73 @@ theorem highBandBinaryQuotient_zeroFill_exec
   exact highBandBinaryQuotient_loopExec_pushConst
     src dst hsrcdst false bits S hS
 
+
+
+/-- The source copy primitive restores its input, appends the original
+word to the destination, and empties its scratch stack. -/
+theorem highBandBinaryQuotient_copy_exec
+    (src dst scratch : ℕ) (S : Stacks)
+    (hsrcScratch : src ≠ scratch)
+    (hdstScratch : dst ≠ scratch)
+    (hsrcDst : src ≠ dst)
+    (hScratch : S scratch = []) :
+    (copy src dst scratch).exec S =
+      Function.update
+        (Function.update
+          (Function.update S src (S src))
+          dst (S src ++ S dst))
+        scratch [] := by
+  let S₁ := (move src scratch).exec S
+  have hmove :
+      S₁ = Function.update (Function.update S src [])
+        scratch ((S src).reverse ++ S scratch) := by
+    simpa [S₁] using
+      (highBandBinaryQuotient_move_exec src scratch hsrcScratch S)
+  have hS₁scratch : S₁ scratch = (S src).reverse := by
+    rw [hmove]
+    simp [Function.update_apply, hScratch, hsrcScratch]
+  have hcopyLoop :=
+    highBandBinaryQuotient_copyLoop_exec
+      src dst scratch hsrcScratch hdstScratch hsrcDst
+      (S src).reverse S₁ hS₁scratch
+  have hbranch :
+      (fun bit =>
+        if bit then
+          (Prog.seq (Prog.push src true) (Prog.push dst true)).exec
+        else
+          (Prog.seq (Prog.push src false) (Prog.push dst false)).exec) =
+      (fun bit =>
+        (Prog.seq (Prog.push src bit) (Prog.push dst bit)).exec) := by
+    funext bit
+    cases bit <;> rfl
+  change
+    (Prog.loop scratch
+      (Prog.seq (Prog.push src true) (Prog.push dst true))
+      (Prog.seq (Prog.push src false) (Prog.push dst false))).exec S₁ = _
+  change
+    Prog.loopExec scratch
+      (fun bit =>
+        if bit then
+          (Prog.seq (Prog.push src true) (Prog.push dst true)).exec
+        else
+          (Prog.seq (Prog.push src false) (Prog.push dst false)).exec)
+      (S₁ scratch) S₁ = _
+  rw [hbranch, hcopyLoop]
+  rw [hmove]
+  funext i
+  by_cases hs : i = scratch
+  · subst i
+    simp [Function.update_apply, hScratch, hsrcScratch,
+      hdstScratch, hsrcDst]
+  · by_cases ha : i = src
+    · subst i
+      simp [Function.update_apply, hs, hsrcScratch, hsrcDst]
+    · by_cases hb : i = dst
+      · subst i
+        simp [Function.update_apply, hs, ha, hdstScratch,
+          hsrcDst, List.reverse_reverse]
+      · simp [Function.update_apply, hs, ha, hb]
+
 end HighBandBinaryQuotientExec
 end ThreeTen
 end DirichletDivisor
