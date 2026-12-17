@@ -311,13 +311,27 @@ theorem highBandBinaryQuotient_finishDiv_exec_of_zero
     (hBOR : S sBOR = highBandBinaryFlagStack borrow) :
     (finishDiv).exec S = Function.update S sPREV [] := by
   have hPREV' : S 6 = [false] := by simpa [sPREV] using hPREV
-  have hBOR' : S 7 = highBandBinaryFlagStack borrow := by
-    simpa [sBOR] using hBOR
-  funext i
-  cases borrow <;>
-    simp [finishDiv, readBit, Prog.exec, Function.update_apply,
-      highBandBinaryFlagStack, hPREV', hBOR', bbit,
-      sPREV, sBOR]
+  cases borrow with
+  | false =>
+      have hBOR' : S 7 = [] := by
+        simpa [sBOR, highBandBinaryFlagStack] using hBOR
+      funext i
+      simp [finishDiv, readBit, Prog.exec, Function.update_apply,
+        highBandBinaryFlagStack, hPREV', hBOR', bbit,
+        sPREV, sBOR]
+  | true =>
+      have hBOR' : S 7 = [true] := by
+        simpa [sBOR, highBandBinaryFlagStack] using hBOR
+      have hrestore : Function.update S sBOR [true] = S := by
+        funext i
+        by_cases hi : i = sBOR
+        · subst i
+          simp [Function.update_apply, hBOR']
+        · simp [Function.update_apply, hi]
+      change Function.update
+          (Function.update S sBOR [true]) sPREV [] =
+        Function.update S sPREV []
+      rw [hrestore]
 
 /-- The final borrow-controlled branch chooses the shifted word on
 borrow, or the subtracted word when there is no borrow. It moves the
@@ -369,6 +383,12 @@ theorem highBandBinaryQuotient_select_exec
             ((clear sX).exec ((move sS sR).exec S))) sS = []
           ∧ ((Prog.push sQ true).exec
             ((clear sX).exec ((move sS sR).exec S))) sX = []
+          ∧ ((Prog.push sQ true).exec
+            ((clear sX).exec ((move sS sR).exec S))) sD = S sD
+          ∧ ((Prog.push sQ true).exec
+            ((clear sX).exec ((move sS sR).exec S))) sPREV = S sPREV
+          ∧ ((Prog.push sQ true).exec
+            ((clear sX).exec ((move sS sR).exec S))) sDT = S sDT
       rw [highBandBinaryQuotient_move_exec sS sR (by decide) S]
       rw [highBandBinaryQuotient_clear_exec sX]
       simp [Prog.exec, Function.update_apply, sBOR, sR, sS, sX, sQ,
@@ -410,6 +430,15 @@ theorem highBandBinaryQuotient_select_exec
           ∧ ((Prog.push sQ false).exec
             ((clear sS).exec
               ((move sX sR).exec (Function.update S sBOR [])))) sX = []
+          ∧ ((Prog.push sQ false).exec
+            ((clear sS).exec
+              ((move sX sR).exec (Function.update S sBOR [])))) sD = S sD
+          ∧ ((Prog.push sQ false).exec
+            ((clear sS).exec
+              ((move sX sR).exec (Function.update S sBOR [])))) sPREV = S sPREV
+          ∧ ((Prog.push sQ false).exec
+            ((clear sS).exec
+              ((move sX sR).exec (Function.update S sBOR [])))) sDT = S sDT
       rw [highBandBinaryQuotient_move_exec sX sR (by decide)
         (Function.update S sBOR [])]
       rw [highBandBinaryQuotient_clear_exec sS]
