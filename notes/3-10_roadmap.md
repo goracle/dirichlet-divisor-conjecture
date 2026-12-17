@@ -178,20 +178,24 @@ more tractable, but does not turn it into a small final patch.
 
 ## Binary-quotient execution update (2026-12-16)
 
-The user has now confirmed a green full-repository build of
-`HighBandBinaryQuotientExec.lean` through commit `3961812`. This closes
-the exact one-digit `bodyDiv` stack update and the recursive
-`Prog.loopExec` theorem: the actual source loop over the remainder bits
-implements `highBandBinaryPassSpec`, including the final shifted-out bit,
-borrow flag, and reverse-order difference/shifted-input accumulators.
+The user has confirmed a green full-repository build through commit
+`8e06b0e`. This validates the exact `bodyDiv` execution equation, the
+recursive `Prog.loopExec` theorem realizing `highBandBinaryPassSpec`,
+and the execution semantics of the shared `move` and `clear` stack
+primitives.
 
-Commit `689ee96` adds exact execution lemmas for the shared `move` and
-`clear` stack primitives in the same module. This latest addition is
-awaiting the user's local build; it is not yet counted as validated. Commit `7774595` then made the clear-loop function-equality proof more explicit, without changing the theorem contract.
+Commit `8b0c4f1` adds `highBandBinaryQuotient_select_exec`: the final
+borrow-controlled source branch moves the shifted-input word to the
+remainder on borrow, or the difference word when no borrow occurs; it
+clears the unused candidate and pushes the corresponding quotient bit.
+This selector theorem is awaiting the user's local build.
 
-The next factoring proof is the whole restoring-division digit:
-compose the pass theorem with the zero-shifted-bit `finishDiv` result,
-restore the divisor with `move`, select the new remainder by the final
-borrow, and emit the quotient bit. Then prove the stream and output-trimming
-semantics for the complete `binaryQuotientProgram`. The quadratic source
-cost proof and finite-TM2 compilation remain separate later obligations.
+The next factoring proof is the whole restoring-division digit. Compose
+the initial pending-bit push, pass-loop theorem, `finishDiv` (whose
+shifted-out-bit precondition must be shown), divisor restoration, and this
+selector theorem. Under (r<d\le 2^{w-1}), establish the exact remainder
+((2r+b)\bmod d) and quotient bit ([d\le 2r+b]). Then prove the
+stream and output-trimming semantics for the complete
+`binaryQuotientProgram`. The quadratic source-cost proof and finite-TM2
+compilation remain separate later obligations.
+
