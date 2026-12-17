@@ -64,6 +64,24 @@ theorem highBand_encodeNat_two_mul_add (b : Bool) (n : ℕ) :
   congr 1
   cases b <;> simp [Nat.bit] <;> ring
 
+/-- Interpret a list of bits in most-significant-bit-first order, starting
+from an already accumulated prefix value. -/
+def highBandBinaryValueFrom : ℕ → List Bool → ℕ
+  | v, [] => v
+  | v, b :: bits => highBandBinaryValueFrom (2 * v + b.toNat) bits
+
+/-- Linearity in the initial prefix: appending bits multiplies the
+initial value by 2^bits.length. -/
+theorem highBandBinaryValueFrom_linear (bits : List Bool) (v : ℕ) :
+    highBandBinaryValueFrom v bits =
+      2 ^ bits.length * v + highBandBinaryValueFrom 0 bits := by
+  induction bits generalizing v with
+  | nil => simp [highBandBinaryValueFrom]
+  | cons b bits ih =>
+      simp only [highBandBinaryValueFrom, List.length_cons, pow_succ]
+      rw [ih (2 * v + b.toNat), ih b.toNat]
+      ring
+
 /-- Consume an MSB-first stream, suppressing only its leading zeroes and
 pushing the remaining bits onto an LSB-first output stack. -/
 def highBandStripAux : Bool → List Bool → List Bool → List Bool
@@ -109,24 +127,6 @@ theorem highBandStripAux_encodeNat :
         rw [hpos]
         simpa [hv] using h
 
-
-/-- Interpret a list of bits in most-significant-bit-first order, starting
-from an already accumulated prefix value. -/
-def highBandBinaryValueFrom : ℕ → List Bool → ℕ
-  | v, [] => v
-  | v, b :: bits => highBandBinaryValueFrom (2 * v + b.toNat) bits
-
-/-- Linearity in the initial prefix: appending bits multiplies the
-initial value by 2^bits.length. -/
-theorem highBandBinaryValueFrom_linear (bits : List Bool) (v : ℕ) :
-    highBandBinaryValueFrom v bits =
-      2 ^ bits.length * v + highBandBinaryValueFrom 0 bits := by
-  induction bits generalizing v with
-  | nil => simp [highBandBinaryValueFrom]
-  | cons b bits ih =>
-      simp only [highBandBinaryValueFrom, List.length_cons, pow_succ]
-      rw [ih (2 * v + b.toNat), ih b.toNat]
-      ring
 
 /-- One restoring-division digit. The Boolean component is the quotient
 bit; the natural component is the new remainder. -/
