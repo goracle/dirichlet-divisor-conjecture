@@ -30,7 +30,7 @@ theorem cost_seqs_three (p q r : Prog) (S : Stacks) :
     (seqs [p, q, r]).cost S =
       p.cost S + q.cost (p.exec S) +
         r.cost (q.exec (p.exec S)) := by
-  rfl
+  simp [seqs, Prog.cost, Prog.exec]
 
 def highBandBinaryQuotientBorrowBranch : Prog :=
   seqs [move sX sR, clear sS, push sQ false]
@@ -46,13 +46,13 @@ def highBandBinaryQuotientSelect : Prog :=
 theorem highBandBinaryQuotient_move_preserves_sS (S : Stacks) :
     (move sX sR).exec S sS = S sS := by
   rw [highBandBinaryQuotient_move_exec sX sR (by decide) S]
-  simp [Function.update_apply, sX, sR, sS]
+  simp [sX, sR, sS]
 
 /-- Moving the difference word leaves the candidate-word stack unchanged. -/
 theorem highBandBinaryQuotient_move_preserves_sX (S : Stacks) :
     (move sS sR).exec S sX = S sX := by
   rw [highBandBinaryQuotient_move_exec sS sR (by decide) S]
-  simp [Function.update_apply, sS, sR, sX]
+  simp [sS, sR, sX]
 
 /-- The borrow branch moves one width-w candidate and clears the other. -/
 theorem highBandBinaryQuotient_borrowBranch_cost_le
@@ -145,9 +145,11 @@ theorem highBandBinaryQuotientSelect_cost_le
   | true =>
       let S' : Stacks := Function.update S sBOR []
       have hS' : (S' sS).length = w := by
-        simp [S', Function.update_apply, sBOR, sS, hS]
+        change (S sS).length = w
+        exact hS
       have hX' : (S' sX).length = w := by
-        simp [S', Function.update_apply, sBOR, sX, hX]
+        change (S sX).length = w
+        exact hX
       have hbranch :=
         highBandBinaryQuotient_borrowBranch_cost_le S' w hS' hX'
       have hcost :
@@ -183,19 +185,32 @@ theorem divstepWithQuotient_cost_le
   let S₄ : Stacks := (move sDT sD).exec S₃
 
   have h1R : S₁ sR = rs := by
-    simp [S₁, Prog.exec, sPREV, sR, hR]
+    calc
+      S₁ sR = S sR := by simp [S₁, Prog.exec, sPREV, sR]
+      _ = rs := hR
   have h1D : S₁ sD = ds := by
-    simp [S₁, Prog.exec, sPREV, sD, hD]
+    calc
+      S₁ sD = S sD := by simp [S₁, Prog.exec, sPREV, sD]
+      _ = ds := hD
   have h1PREV : S₁ sPREV = [b] := by
-    simp [S₁, Prog.exec, sPREV, hPREV]
+    change (Function.update S sPREV (b :: S sPREV)) sPREV = [b]
+    simp [Function.update_apply, hPREV]
   have h1BOR : S₁ sBOR = [] := by
-    simp [S₁, Prog.exec, sPREV, sBOR, hBOR]
+    calc
+      S₁ sBOR = S sBOR := by simp [S₁, Prog.exec, sPREV, sBOR]
+      _ = [] := hBOR
   have h1DT : S₁ sDT = [] := by
-    simp [S₁, Prog.exec, sPREV, sDT, hDT]
+    calc
+      S₁ sDT = S sDT := by simp [S₁, Prog.exec, sPREV, sDT]
+      _ = [] := hDT
   have h1S : S₁ sS = [] := by
-    simp [S₁, Prog.exec, sPREV, sS, hS]
+    calc
+      S₁ sS = S sS := by simp [S₁, Prog.exec, sPREV, sS]
+      _ = [] := hS
   have h1X : S₁ sX = [] := by
-    simp [S₁, Prog.exec, sPREV, sX, hX]
+    calc
+      S₁ sX = S sX := by simp [S₁, Prog.exec, sPREV, sX]
+      _ = [] := hX
 
   have hpassExec :=
     highBandBinaryQuotient_exec_pass
@@ -223,7 +238,7 @@ theorem divstepWithQuotient_cost_le
   have h2PREV : S₂ sPREV = [false] := by
     rw [hpass]
     simp [Function.update_apply, sR, sPREV, sD, sDT, sS, sX, sBOR,
-      hshift]
+      pass, hshift]
   have h2BOR : S₂ sBOR = highBandBinaryFlagStack pass.2.2.2 := by
     rw [hpass]
     simp [Function.update_apply, sR, sPREV, sD, sDT, sS, sX, sBOR]
@@ -308,7 +323,8 @@ theorem divstepWithQuotient_cost_le
         finishDiv.cost S₂ +
         (move sDT sD).cost S₃ +
         highBandBinaryQuotientSelect.cost S₄ := by
-    rfl
+    simp [divstepWithQuotient, seqs, Prog.cost, S₁, S₂, S₃, S₄,
+      highBandBinaryQuotientSelect]
   rw [hcost]
   have hpush : (push sPREV b).cost S = 1 := rfl
   rw [hpush]
