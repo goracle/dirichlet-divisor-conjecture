@@ -46,7 +46,8 @@ def quotientClearStackPopStacks
   have hAlphabet := quotientLiftStackAlphabet M i
   cases hAlphabet
   unfold quotientClearStackPopStacks
-  simp [Function.update]
+  rw [Function.update_self]
+  try rfl
 
 /-- A pop snapshot leaves each other quotient stack unchanged. -/
 theorem quotientClearStackPopStacks_of_ne
@@ -102,11 +103,12 @@ theorem quotientClearStackStmt_present_step
       { l := some (Sum.inr loopLabel)
         var := quotientEmbedState M (some bit)
         stk := Function.update S k bits }
-  simp only [quotientClearStackStmt, k,
-    Turing.TM2.stepAux.eq_3,
-    Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
-    hhead, htail]
-  simp only [Turing.TM2.stepAux]
+  unfold quotientClearStackStmt
+  show Turing.TM2.stepAux _ (quotientEmbedState M (S k).head?)
+    (Function.update S k (S k).tail) = _
+  first
+    | rw [hhead, htail]
+    | erw [hhead, htail]
   rfl
 
 /-- Exhaustion of a cleanup stack: the empty pop advances to nextLabel
@@ -142,11 +144,12 @@ theorem quotientClearStackStmt_empty_step
       { l := some nextLabel
         var := quotientEmbedState M none
         stk := Function.update S k [] }
-  simp only [quotientClearStackStmt, k,
-    Turing.TM2.stepAux.eq_3,
-    Turing.TM2.stepAux.eq_5, Turing.TM2.stepAux.eq_6,
-    hhead, htail]
-  simp only [Turing.TM2.stepAux]
+  unfold quotientClearStackStmt
+  show Turing.TM2.stepAux _ (quotientEmbedState M (S k).head?)
+    (Function.update S k (S k).tail) = _
+  first
+    | rw [hhead, htail]
+    | erw [hhead, htail]
   rfl
 
 end HighBandBinaryQuotientTM2ControllerLift
