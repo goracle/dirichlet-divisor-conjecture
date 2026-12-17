@@ -247,7 +247,7 @@ theorem mordellK_params_aux (τ u : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
   have hσL : 1 ≤ (2 * τ) * 2 ^ L := by linarith
   have hE : 2 * ((K : ℝ) * (2 / ((2 * τ) * 2 ^ N))) ≤ (1 / 4 : ℝ) * (1 / 2) ^ p := by
     have h2N : (2 : ℝ) ^ N = 2 ^ p * 2 ^ L * 16 * 2 ^ K := by
-      rw [hN, pow_add, pow_add, pow_add]; norm_num; ring
+      rw [hN, pow_add, pow_add, pow_add]; norm_num
     have hK2 : (K : ℝ) ≤ 2 ^ K := by
       have : K < 2 ^ K := Nat.lt_two_pow_self (n := K)
       exact_mod_cast this.le
@@ -260,7 +260,7 @@ theorem mordellK_params_aux (τ u : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
     rw [e, one_div_pow, div_le_iff₀ (by positivity)]
     have : (1 / 4 : ℝ) * (1 / 2 ^ p) * ((2 * τ) * 2 ^ L * 16 * 2 ^ K * 2 ^ p) =
         4 * ((2 * τ) * 2 ^ L) * 2 ^ K := by
-      field_simp
+      field_simp <;> norm_num
     rw [this]
     nlinarith [mul_le_mul_of_nonneg_right hσL hpos.le]
   linarith

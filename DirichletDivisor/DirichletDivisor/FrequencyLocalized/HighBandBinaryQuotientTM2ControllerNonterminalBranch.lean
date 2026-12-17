@@ -56,6 +56,60 @@ noncomputable def quotientCofactorWord (M : HighBandMinFacMachine)
     (some (M.machine.inputAlphabet.invFun bit) :
       QuotientLiftGlobalAlphabet M (persistentCofactor M)))
 
+theorem quotientNextWord_append (M : HighBandMinFacMachine) (a b : List Bool) :
+    quotientNextWord M (a ++ b) = quotientNextWord M a ++ quotientNextWord M b :=
+  List.map_append
+
+theorem quotientCofactorWord_append (M : HighBandMinFacMachine) (a b : List Bool) :
+    quotientCofactorWord M (a ++ b) =
+      quotientCofactorWord M a ++ quotientCofactorWord M b :=
+  List.map_append
+
+private theorem quotientNonterminal_cofactor_ne_next'
+    (M : HighBandMinFacMachine) :
+    persistentCofactor M ≠ nextInputBuffer M := by
+  simp [nextInputBuffer, persistentCofactor]
+
+/-- One streaming step leaves the persistent cofactor unchanged. -/
+theorem quotientPrepareNextInputLoopPushStacks_cofactor
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bit : Bool) (bits : List Bool) :
+    quotientPrepareNextInputLoopPushStacks M S bit bits
+      (persistentCofactor M) = S (persistentCofactor M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  have hs : persistentCofactor M ≠ quotientStreamScratchStack M :=
+    (quotientStack_ne_persistentCofactor M quotientStreamScratchIndex).symm
+  have ho : persistentCofactor M ≠ quotientStreamOutStack M :=
+    (quotientStack_ne_persistentCofactor M quotientStreamOutIndex).symm
+  dsimp only [quotientPrepareNextInputLoopPushStacks]
+  exact (Function.update_of_ne hs _ _).trans
+    ((Function.update_of_ne (quotientNonterminal_cofactor_ne_next' M) _ _).trans
+      (Function.update_of_ne ho _ _))
+
+/-- The whole streaming loop leaves the persistent cofactor unchanged. -/
+theorem quotientPrepareNextInputLoopRunStacks_cofactor
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits : List Bool) :
+    quotientPrepareNextInputLoopRunStacks M S bits (persistentCofactor M) =
+      S (persistentCofactor M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      have ho : persistentCofactor M ≠ quotientStreamOutStack M :=
+        (quotientStack_ne_persistentCofactor M quotientStreamOutIndex).symm
+      change Function.update S (quotientStreamOutStack M) []
+        (persistentCofactor M) = S (persistentCofactor M)
+      exact Function.update_of_ne ho [] S
+  | cons bit bits ih =>
+      have h1 : quotientPrepareNextInputLoopRunStacks M S (bit :: bits) =
+          quotientPrepareNextInputLoopRunStacks M
+            (quotientPrepareNextInputLoopPushStacks M S bit bits) bits := rfl
+      rw [h1, ih, quotientPrepareNextInputLoopPushStacks_cofactor]
+
 /-- After streaming `bits`, the scratch stack consists of the reversed
 suffix followed by whatever seed word was already there. -/
 theorem quotientPrepareNextInputLoopRunStacks_scratch
@@ -102,15 +156,14 @@ theorem quotientPrepareNextInputLoopRunStacks_nextInput
       have h1 : quotientPrepareNextInputLoopRunStacks M S (bit :: bits) =
           quotientPrepareNextInputLoopRunStacks M
             (quotientPrepareNextInputLoopPushStacks M S bit bits) bits := rfl
-      rw [h1, ih, quotientPrepareNextInputLoopPushStacks_next]
-      simp [quotientNextWord, List.reverse_cons, List.map_append, List.append_assoc]
+      rw [h1, ih, quotientPrepareNextInputLoopPushStacks_next, List.reverse_cons,
+        quotientNextWord_append, List.append_assoc]
+      try rfl
 
 private theorem quotientNonterminal_restoreScratch_ne_next
     (M : HighBandMinFacMachine) :
     nextInputBuffer M ≠ quotientRestoreScratchStack M := by
-  simpa [quotientRestoreScratchStack, quotientStreamScratchStack,
-    quotientStreamScratchIndex] using
-    (Ne.symm (quotientStack_ne_nextInput M quotientStreamScratchIndex))
+  exact Ne.symm (quotientStack_ne_nextInput M quotientStreamScratchIndex)
 
 private theorem quotientNonterminal_next_ne_cofactor
     (M : HighBandMinFacMachine) :
@@ -185,8 +238,9 @@ theorem quotientRestoreCofactorRunStacks_cofactor
       have h1 : quotientRestoreCofactorRunStacks M S (bit :: bits) =
           quotientRestoreCofactorRunStacks M
             (quotientRestoreCofactorPushStacks M S bit bits) bits := rfl
-      rw [h1, ih, quotientRestoreCofactorPushStacks_cofactor]
-      simp [quotientCofactorWord, List.reverse_cons, List.map_append, List.append_assoc]
+      rw [h1, ih, quotientRestoreCofactorPushStacks_cofactor, List.reverse_cons,
+        quotientCofactorWord_append, List.append_assoc]
+      try rfl
 
 /-- Clear the five retained quotient work stacks after the quotient has been
 streamed and the persistent cofactor restored. -/
@@ -345,9 +399,10 @@ theorem quotientNonterminalRestartResultStacks_buffers
               Sstream, scratchBits] using hpreserve.2
       _ = quotientCofactorWord M (bits.reverse ++ seedScratch).reverse ++
           S (persistentCofactor M) := by
-            simpa [Srestore, Sstream, scratchBits] using
-              quotientRestoreCofactorRunStacks_cofactor
-                M Sstream scratchBits
+            exact (quotientRestoreCofactorRunStacks_cofactor
+                M Sstream scratchBits).trans
+              (congrArg (fun l => quotientCofactorWord M scratchBits.reverse ++ l)
+                (quotientPrepareNextInputLoopRunStacks_cofactor M S bits))
 
 /-- The even nonterminal dispatcher snapshot: the low false bit has already
 been copied to nextInputBuffer and the quotient scratch stack. -/
@@ -398,7 +453,7 @@ theorem quotientEvenNonterminalDispatchStacks_scratch
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   unfold quotientEvenNonterminalDispatchStacks
-  exact Function.update_self (quotientStreamScratchStack M) [false] _
+  exact Function.update_self _ _ _
 
 /-- Compose the even nonterminal dispatcher step with the full streaming,
 cofactor-restoration, and five-stack cleanup suffix. -/
