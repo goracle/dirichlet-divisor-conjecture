@@ -62,6 +62,14 @@ theorem quotientClearStackStmt_reaches
         change Function.update S (quotientStack M i) [] =
           Function.update S (quotientStack M i) []
         rfl
+      have hStepState :
+          Turing.TM2.stepAux
+            (quotientClearStackStmt M i loopLabel nextLabel)
+            (quotientEmbedState M state) S =
+          { l := some nextLabel
+            var := quotientEmbedState M none
+            stk := quotientClearStackPopStacks M S i [] } := by
+        cases state <;> simpa [quotientClearStackStmt] using hStep
       have hedge :
           ({ l := some nextLabel
              var := quotientEmbedState M none
@@ -80,7 +88,7 @@ theorem quotientClearStackStmt_reaches
               (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
           some (Turing.TM2.stepAux
             (P (Sum.inr loopLabel)) (quotientEmbedState M state) S)
-        rw [hLoop, hStep, hSnapshot]
+        rw [hLoop, hStepState, hSnapshot]
         rfl
       exact Relation.ReflTransGen.single hedge
   | cons bit bits ih =>
@@ -91,10 +99,16 @@ theorem quotientClearStackStmt_reaches
       have hStep := quotientClearStackStmt_present_step
         M S i loopLabel nextLabel bit bits hStack
       have hSnapshot :
-          S' = Function.update S (quotientStack M i) (bit :: bits) := by
-        change Function.update S (quotientStack M i) (bit :: bits) =
-          Function.update S (quotientStack M i) (bit :: bits)
-        rfl
+          S' = Function.update S (quotientStack M i) bits := by
+        simp [S', quotientClearStackPopStacks]
+      have hStepState :
+          Turing.TM2.stepAux
+            (quotientClearStackStmt M i loopLabel nextLabel)
+            (quotientEmbedState M state) S =
+          { l := some (Sum.inr loopLabel)
+            var := quotientEmbedState M (some bit)
+            stk := quotientClearStackPopStacks M S i bits } := by
+        cases state <;> simpa [quotientClearStackStmt] using hStep
       have hedge :
           ({ l := some (Sum.inr loopLabel)
              var := quotientEmbedState M (some bit)
@@ -113,7 +127,8 @@ theorem quotientClearStackStmt_reaches
               (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
           some (Turing.TM2.stepAux
             (P (Sum.inr loopLabel)) (quotientEmbedState M state) S)
-        rw [hLoop, hStep]
+        rw [hLoop, hStepState]
+        rw [hSnapshot]
         rfl
       have hFinal :
           Function.update S' (quotientStack M i) [] =
