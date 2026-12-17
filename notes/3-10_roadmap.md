@@ -280,3 +280,33 @@ and (iv) restore the minFac state and restart. Then prove the cofactor-one
 exit, factor-accumulator invariant, and single-run transition/time bound.
 Keep source `Prog.cost` and TM2 transition time separate throughout.
 
+## Quotient dividend setup phase (2026-12-17)
+The combined table's wrapper-label type now has a dedicated finite setup
+label, `quotientPrepareDividendLabel`. Controller transitions from both the
+initial restore phase and the later input-load phase that target the minFac
+main label are intercepted and routed through this setup label.
+
+`quotientPrepareDividendStmt` is now in source. Each transition pops one
+symbol from the persistent-cofactor stack, maps the embedded input alphabet
+back to Bool, pushes that bit to the quotient dividend stack `sNR`, and
+pushes one marker to `sW`. Since the persistent cofactor is stored
+LSB-first, these pushes reverse it to the MSB-first orientation required by
+`HighBandBinaryQuotientInput`. On exhaustion it pushes one leading zero and
+one additional marker, making the quotient width one greater than the
+cofactor's encoded bit length; this is intended to establish the strict
+half-width divisor bound. It then reloads the minFac initial internal state
+and jumps to the minFac main label.
+
+These latest label-extension and setup-statement commits
+(`a8b276f`, `0e512f8`, `98ddeea`, `4747bd1`) are **awaiting the next
+user local build**. The setup stack is deliberately consumed: after division,
+the quotient-transfer phase must rebuild the persistent cofactor and the
+reverse-ordered next-input buffer before the existing loader restarts minFac.
+
+This is only the dividend/width preparation half of the call setup. The
+minFac factor is not yet copied into `sD`; the factor-save phase does not yet
+dispatch to the quotient root; quotient output is not yet transferred; and
+the cofactor-one exit, cleanup, global factor invariant, and single-run time
+bound remain open. Do not describe the repeated-factorization loop as
+implemented.
+
