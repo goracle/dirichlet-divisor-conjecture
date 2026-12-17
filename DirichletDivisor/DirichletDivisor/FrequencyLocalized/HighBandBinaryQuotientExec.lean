@@ -1223,6 +1223,49 @@ theorem highBandBinaryQuotient_copyLoop_exec
           · simp [Function.update_apply, hs, ha, hb,
               List.reverse_cons, List.append_assoc]
 
+/-- A controller loop can push a fixed Boolean onto a distinct
+destination once for every consumed controller symbol. -/
+theorem highBandBinaryQuotient_loopExec_pushConst
+    (src dst : ℕ) (hsrcdst : src ≠ dst) (b : Bool) :
+    ∀ (bits : List Bool) (S : Stacks),
+      S src = bits →
+      Prog.loopExec src
+        (fun _ => (Prog.push dst b).exec) bits S =
+        Function.update (Function.update S src [])
+          dst (List.replicate bits.length b ++ S dst) := by
+  intro bits
+  induction bits with
+  | nil =>
+      intro S hS
+      funext i
+      by_cases hi : i = src
+      · subst i
+        simp [Prog.loopExec, Function.update_apply, hS, hsrcdst]
+      · by_cases hd : i = dst
+        · subst i
+          simp [Prog.loopExec, Function.update_apply, hi, hsrcdst]
+        · simp [Prog.loopExec, Function.update_apply, hi, hd]
+  | cons bit bits ih =>
+      intro S hS
+      have hsrc : (Function.update S src bits) src = bits := by
+        simp [Function.update_apply]
+      have hbody :
+          (Prog.push dst b).exec (Function.update S src bits) =
+            Function.update (Function.update S src bits)
+              dst (b :: S dst) := by
+        simp [Prog.exec, Function.update_apply, Ne.symm hsrcdst]
+      rw [Prog.loopExec, hbody, ih _ hsrc]
+      funext i
+      by_cases hi : i = src
+      · subst i
+        simp [Function.update_apply, hsrcdst]
+      · by_cases hd : i = dst
+        · subst i
+          simp [Function.update_apply, hi, hsrcdst,
+            List.replicate_succ, List.append_assoc]
+      · simp [Function.update_apply, hi, hd, List.replicate_succ,
+          List.append_assoc]
+
 /-- The uniform-false controller loop creates a zero word whose width is
 the length of the controller stack. -/
 theorem highBandBinaryQuotient_zeroFill_exec
@@ -1235,9 +1278,8 @@ theorem highBandBinaryQuotient_zeroFill_exec
   intro bits S hS
   change Prog.loopExec src
     (fun _ => (Prog.push dst false).exec) bits S = _
-  have h := highBandBinaryQuotient_loopExec_copyPush
-    src dst hsrcdst bits S hS
-  simpa [List.reverse_replicate] using h
+  exact highBandBinaryQuotient_loopExec_pushConst
+    src dst hsrcdst false bits S hS
 
 end HighBandBinaryQuotientExec
 end ThreeTen
