@@ -44,18 +44,9 @@ abbrev QuotientLiftGlobalState (M : HighBandMinFacMachine) :=
 
 /-- Complete stack alphabet for the embedded minFac, persistent buffers,
 and the sixteen Boolean quotient stacks. -/
-def QuotientLiftGlobalAlphabet (M : HighBandMinFacMachine) :
-    HighBandMinFacQuotientStackIndex M → Type
-  | .inl k => Option (M.machine.tm.Γ k)
-  | .inr (.inl (false, false)) =>
-      Option (M.machine.tm.Γ M.machine.tm.k₀)
-  | .inr (.inl (false, true)) =>
-      Option (Option (M.machine.tm.Γ M.machine.tm.k₁))
-  | .inr (.inl (true, false)) =>
-      Option (M.machine.tm.Γ M.machine.tm.k₀)
-  | .inr (.inl (true, true)) =>
-      Option (M.machine.tm.Γ M.machine.tm.k₀)
-  | .inr (.inr _) => Bool
+abbrev QuotientLiftGlobalAlphabet (M : HighBandMinFacMachine) :=
+  highBandLiftAlphabet M HighBandMinFacQuotientAuxIndex
+    (HighBandMinFacQuotientAuxAlphabet M)
 
 /-- Embed a quotient-local state into the quotient side of the combined
 wrapper-local state. -/
