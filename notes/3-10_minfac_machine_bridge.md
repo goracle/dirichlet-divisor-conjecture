@@ -1,5 +1,38 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
+## Live controller checkpoint (2026-12-17)
+
+This status supersedes the earlier table-only description below. The user has
+confirmed a green build for the combined controller through the named-label
+cleanup dispatch update. In addition to the finite table and quotient
+statement simulation, the green configuration-level results include:
+arbitrary Boolean quotient-stack clearing, dependent next-input-buffer
+draining, and the six-phase terminal cleanup chain from terminal dividend
+clear through halt. The cleanup chain preserves the designated factor
+accumulator and all unrelated stacks.
+
+The next source module,
+`HighBandBinaryQuotientTM2ControllerTerminalBranch.lean`, composes the
+singleton quotient dispatcher step (`sOUT=[true]`) with that cleanup chain.
+It records the dispatcher-created temporary `sQ=[true]` and one-symbol
+next-input buffer before cleanup. This module and its aggregator registration
+are newly committed and still await the user's local `lake build`.
+
+After this terminal branch validates, the machine queue is: prove the
+nonterminal output-transfer and persistent-cofactor-restoration loops; compose
+the ordinary five-stack cleanup and next-input reload; prove one full
+factor-extraction/division/restart round; establish
+`original = accumulated-factor-product * current-cofactor`; then prove the
+single combined-run output encoding and `TM2OutputsInTime` bound, including
+all wrapper transitions. The source quotient `Prog.cost` theorem is not a
+substitute for the compiled TM2 transition bound.
+
+The external single-call `Nat.minFac` result remains a conditional input:
+it is machine-checked, AI-generated, and not human-audited. The local
+repeated-call arithmetic ledger does not by itself prove the combined TM2
+implements repeated factorization.
+
+
 **Status refresh (2026-12-17; user-confirmed green build through commit `52df7c4`).** The concrete one-call lift, `HighBandLiftedRestartTrace.lean`, persistent four-phase controller, complete source quotient semantics/cost chain, disjoint finite quotient stack layout, and syntax-tree-to-TM2 one-statement simulation are build-green. The combined `HighBandBinaryQuotientTM2ControllerLift.lean` is now also build-green: it packages one finite table containing the original minFac code, persistent controller, compiled quotient routine, and nineteen finite wrapper setup/return/cleanup labels. It wires the factor-save phase to divisor preparation and quotient dispatch; quotient return recognizes `[true]` as the terminal quotient-one case, otherwise restores the next cofactor and restarts. This is still a **table-construction milestone**: the custom wrapper statements do not yet have a proved configuration-level execution/correctness theorem, and the full machine has no `TM2ComputableInTime` proof or global factor-accumulator invariant.
 
 ## External machine statement
