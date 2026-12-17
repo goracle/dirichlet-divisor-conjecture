@@ -142,7 +142,8 @@ theorem binaryLongDivision_cost_le
 
   have h1CNT : S₁ sCNT = marks := by
     rw [hS₁eq]
-    simp [Function.update_apply, sW, sCNT, sTMP, hW, hCNT]
+    change S sW ++ S sCNT = marks
+    rw [hW, hCNT, List.append_nil]
 
   have h1NR : S₁ sNR = bits := by
     calc
@@ -221,7 +222,9 @@ theorem binaryLongDivision_cost_le
     simpa [S₂, fillProgram] using hfillExec
   have h2R : S₂ sR = highBandBinaryBitsW w 0 := by
     rw [hS₂eq, highBandBinaryBitsW_zero]
-    simp [Function.update_apply, sW, sCNT, sR, h1R, hmarks]
+    change List.replicate marks.length false ++ S₁ sR =
+      List.replicate w false
+    rw [h1R, hmarks, List.append_nil]
 
   have h2NR : S₂ sNR = bits := by
     calc
