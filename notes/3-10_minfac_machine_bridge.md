@@ -296,11 +296,18 @@ satisfies the exact product identity. This is the arithmetic invariant the
 TM2 routine must realize.
 
 The module is imported by `FrequencyLocalized.lean` and awaits local build
-validation. It is a pure specification/proof, not yet a TM2 program. Remaining
-steps are to adapt the subtract/borrow stack routine to emit each decision bit,
-trim leading zero quotient bits into Mathlib's canonical `encodeNat`
-orientation, preserve the current factor accumulator, and replace the saved
-cofactor with the produced quotient before restarting minFac.
+validation. It is a pure specification/proof, not yet a TM2 program. The
+follow-on lemmas identify the final remainder with the ordinary (n\bmod d);
+when (d\mid n), the quotient-bit value is exactly (n/d). The
+`highBandStripAux_encodeNat` theorem proves that discarding the high-order
+padding zeroes while reversing the MSB-first stream yields Mathlib's exact
+canonical `encodeNat` word. Consequently,
+`highBandBinaryDivStream_encodeNat_of_dvd` is the full arithmetic
+input/output contract for the intended routine. Still required is the
+compiled fixed-table implementation: adapt the subtract/borrow stack routine
+to emit each decision bit, run the proven trim/reversal pass, preserve the
+factor accumulator, and replace the persistent cofactor with the produced
+quotient before restarting minFac.
  
 ## Persistent-cofactor setup (2026-12-17)
 
