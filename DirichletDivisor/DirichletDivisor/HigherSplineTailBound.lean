@@ -29,7 +29,7 @@ theorem abs_bernoulliFun_le (k : ℕ) (hk : 2 ≤ k) (x : ℝ) (hx : x ∈ Set.I
   have hbound : ∀ m : ℤ,
       ‖1 / (m : ℂ) ^ k * AddCircle.fourier m (x : UnitAddCircle)‖ ≤ 1 / (m : ℝ) ^ 2 := by
     intro m
-    have hfm : ‖fourier m (x : UnitAddCircle)‖ = 1 := by
+    have hfm : ‖AddCircle.fourier m (x : UnitAddCircle)‖ = 1 := by
       rw [AddCircle.fourier_apply]
       exact Circle.norm_coe _
     rw [norm_mul, hfm, mul_one, norm_div, norm_one, norm_pow, Complex.norm_intCast]
