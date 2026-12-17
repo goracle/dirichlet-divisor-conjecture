@@ -83,8 +83,7 @@ theorem hasSum_mordellE (σ v : ℝ) (hσ : 0 < σ) :
     simp only [bound]
     rw [norm_mul, norm_div, norm_pow, norm_mul, Complex.norm_real, Real.norm_of_nonneg hy0,
       Complex.norm_natCast]
-    push_cast
-    try ring
+
   have hsum_bound : ∀ y : ℝ, HasSum (fun n => bound n y)
       (‖Complex.exp (-((Real.pi * σ : ℝ) : ℂ) * (y : ℂ) ^ 2)‖ * Real.exp (‖mordellLin v‖ * y)) := by
     intro y
