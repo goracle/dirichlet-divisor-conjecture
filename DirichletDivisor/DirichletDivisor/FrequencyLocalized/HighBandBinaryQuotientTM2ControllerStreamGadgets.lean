@@ -25,15 +25,33 @@ abbrev QuotientControllerStreamStacks (M : HighBandMinFacMachine) :=
   ∀ k : HighBandMinFacQuotientStackIndex M,
     List (QuotientLiftGlobalAlphabet M k)
 
+/-- Stable finite indices for the two quotient stacks used by the
+streaming loop. Reusing these definitions avoids generating distinct proof
+terms for the same dependent stack index in update snapshots and theorem
+statements. -/
+def quotientStreamOutIndex : Fin nStacks :=
+  ⟨sOUT, by decide⟩
+
+def quotientStreamScratchIndex : Fin nStacks :=
+  ⟨sQ, by decide⟩
+
+def quotientStreamOutStack (M : HighBandMinFacMachine) :
+    HighBandMinFacQuotientStackIndex M :=
+  quotientStack M quotientStreamOutIndex
+
+def quotientStreamScratchStack (M : HighBandMinFacMachine) :
+    HighBandMinFacQuotientStackIndex M :=
+  quotientStack M quotientStreamScratchIndex
+
 private theorem quotientStreamOut_ne_nextInput
     (M : HighBandMinFacMachine) :
-    quotientStack M ⟨sOUT, by decide⟩ ≠ nextInputBuffer M := by
+    quotientStreamOutStack M ≠ nextInputBuffer M := by
   simp [quotientStack, nextInputBuffer]
 
 private theorem quotientStreamOut_ne_scratch
     (M : HighBandMinFacMachine) :
-    quotientStack M ⟨sOUT, by decide⟩ ≠
-      quotientStack M ⟨sQ, by decide⟩ := by
+    quotientStreamOutStack M ≠
+      quotientStreamScratchStack M := by
   intro h
   have hidx := quotientStack_injective M h
   exact (by decide :
@@ -41,7 +59,7 @@ private theorem quotientStreamOut_ne_scratch
 
 private theorem quotientStreamNext_ne_scratch
     (M : HighBandMinFacMachine) :
-    nextInputBuffer M ≠ quotientStack M ⟨sQ, by decide⟩ := by
+    nextInputBuffer M ≠ quotientStreamScratchStack M := by
   simp [nextInputBuffer, quotientStack]
 
 /-- Stack family after one nonempty output bit has been streamed. The popped
@@ -55,10 +73,10 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
   let out : HighBandMinFacQuotientStackIndex M :=
-    quotientStack M ⟨sOUT, by decide⟩
+    quotientStreamOutStack M
   let next : HighBandMinFacQuotientStackIndex M := nextInputBuffer M
   let scratch : HighBandMinFacQuotientStackIndex M :=
-    quotientStack M ⟨sQ, by decide⟩
+    quotientStreamScratchStack M
   let S₁ := Function.update S out bits
   let S₂ := Function.update S₁ next
     (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)
@@ -70,17 +88,17 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
     (S : QuotientControllerStreamStacks M)
     (bit : Bool) (bits : List Bool) :
     quotientPrepareNextInputLoopPushStacks M S bit bits
-      (quotientStack M ⟨sOUT, by decide⟩) = bits := by
+      (quotientStreamOutStack M) = bits := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  have houtNext : quotientStack M ⟨sOUT, by decide⟩ ≠ nextInputBuffer M :=
+  have houtNext : quotientStreamOutStack M ≠ nextInputBuffer M :=
     quotientStreamOut_ne_nextInput M
   have houtScratch :
-      quotientStack M ⟨sOUT, by decide⟩ ≠
-        quotientStack M ⟨sQ, by decide⟩ :=
+      quotientStreamOutStack M ≠
+        quotientStreamScratchStack M :=
     quotientStreamOut_ne_scratch M
   have hnextScratch :
-      nextInputBuffer M ≠ quotientStack M ⟨sQ, by decide⟩ :=
+      nextInputBuffer M ≠ quotientStreamScratchStack M :=
     quotientStreamNext_ne_scratch M
   simp [quotientPrepareNextInputLoopPushStacks, Function.update_apply,
     houtNext, houtScratch, hnextScratch]
@@ -96,14 +114,14 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
           S (nextInputBuffer M) := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  have houtNext : quotientStack M ⟨sOUT, by decide⟩ ≠ nextInputBuffer M :=
+  have houtNext : quotientStreamOutStack M ≠ nextInputBuffer M :=
     quotientStreamOut_ne_nextInput M
   have houtScratch :
-      quotientStack M ⟨sOUT, by decide⟩ ≠
-        quotientStack M ⟨sQ, by decide⟩ :=
+      quotientStreamOutStack M ≠
+        quotientStreamScratchStack M :=
     quotientStreamOut_ne_scratch M
   have hnextScratch :
-      nextInputBuffer M ≠ quotientStack M ⟨sQ, by decide⟩ :=
+      nextInputBuffer M ≠ quotientStreamScratchStack M :=
     quotientStreamNext_ne_scratch M
   simp [quotientPrepareNextInputLoopPushStacks, Function.update_apply,
     houtNext, houtScratch, hnextScratch]
@@ -114,18 +132,18 @@ noncomputable def quotientPrepareNextInputLoopPushStacks
     (S : QuotientControllerStreamStacks M)
     (bit : Bool) (bits : List Bool) :
     quotientPrepareNextInputLoopPushStacks M S bit bits
-      (quotientStack M ⟨sQ, by decide⟩) =
-        bit :: S (quotientStack M ⟨sQ, by decide⟩) := by
+      (quotientStreamScratchStack M) =
+        bit :: S (quotientStreamScratchStack M) := by
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  have houtNext : quotientStack M ⟨sOUT, by decide⟩ ≠ nextInputBuffer M :=
+  have houtNext : quotientStreamOutStack M ≠ nextInputBuffer M :=
     quotientStreamOut_ne_nextInput M
   have houtScratch :
-      quotientStack M ⟨sOUT, by decide⟩ ≠
-        quotientStack M ⟨sQ, by decide⟩ :=
+      quotientStreamOutStack M ≠
+        quotientStreamScratchStack M :=
     quotientStreamOut_ne_scratch M
   have hnextScratch :
-      nextInputBuffer M ≠ quotientStack M ⟨sQ, by decide⟩ :=
+      nextInputBuffer M ≠ quotientStreamScratchStack M :=
     quotientStreamNext_ne_scratch M
   simp [quotientPrepareNextInputLoopPushStacks, Function.update_apply,
     houtNext, houtScratch, hnextScratch]
@@ -139,7 +157,7 @@ theorem quotientPrepareNextInputLoopStmt_present_step
     (S : QuotientControllerStreamStacks M)
     (bit : Bool) (bits : List Bool)
     (hOut :
-      S (quotientStack M ⟨sOUT, by decide⟩) = bit :: bits) :
+      S (quotientStreamOutStack M) = bit :: bits) :
     Turing.TM2.stepAux
       (quotientPrepareNextInputLoopStmt M)
       (quotientEmbedState M (some bit)) S =
@@ -149,10 +167,10 @@ theorem quotientPrepareNextInputLoopStmt_present_step
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   let out : HighBandMinFacQuotientStackIndex M :=
-    quotientStack M ⟨sOUT, by decide⟩
+    quotientStreamOutStack M
   let next : HighBandMinFacQuotientStackIndex M := nextInputBuffer M
   let scratch : HighBandMinFacQuotientStackIndex M :=
-    quotientStack M ⟨sQ, by decide⟩
+    quotientStreamScratchStack M
   let S₁ := Function.update S out bits
   let S₂ := Function.update S₁ next
     (some (M.machine.inputAlphabet.invFun bit) :: S₁ next)
@@ -199,22 +217,22 @@ theorem quotientPrepareNextInputLoopStmt_empty_step
     (M : HighBandMinFacMachine)
     (S : QuotientControllerStreamStacks M)
     (hOut :
-      S (quotientStack M ⟨sOUT, by decide⟩) = []) :
+      S (quotientStreamOutStack M) = []) :
     Turing.TM2.stepAux
       (quotientPrepareNextInputLoopStmt M)
       (quotientEmbedState M none) S =
       { l := some (Sum.inr quotientRestoreCofactorLabel)
         var := quotientEmbedState M none
         stk := Function.update S
-          (quotientStack M ⟨sOUT, by decide⟩) [] } := by
+          (quotientStreamOutStack M) [] } := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   have hhead :
-      (S (quotientStack M ⟨sOUT, by decide⟩)).head? = none := by
+      (S (quotientStreamOutStack M)).head? = none := by
     rw [hOut]
     rfl
   have htail :
-      (S (quotientStack M ⟨sOUT, by decide⟩)).tail = [] := by
+      (S (quotientStreamOutStack M)).tail = [] := by
     rw [hOut]
     rfl
   simp only [quotientPrepareNextInputLoopStmt,
