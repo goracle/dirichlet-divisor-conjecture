@@ -100,7 +100,24 @@ theorem quotientClearStackStmt_reaches
         M S i loopLabel nextLabel bit bits hStack
       have hSnapshot :
           S' = Function.update S (quotientStack M i) bits := by
-        simp [S', quotientClearStackPopStacks]
+        funext j
+        by_cases hj : j = quotientStack M i
+        · subst j
+          change S' (quotientStack M i) =
+            Function.update S (quotientStack M i) bits (quotientStack M i)
+          rw [hStack']
+          simp
+        · change
+            Function.update S (quotientStack M i)
+              (cast (congrArg List (quotientLiftStackAlphabet M i).symm) bits) j =
+            Function.update S (quotientStack M i) bits j
+          calc
+            Function.update S (quotientStack M i)
+                (cast (congrArg List (quotientLiftStackAlphabet M i).symm) bits) j =
+                S j :=
+              Function.update_of_ne hj _ S
+            _ = Function.update S (quotientStack M i) bits j :=
+              (Function.update_of_ne hj _ S).symm
       have hStepState :
           Turing.TM2.stepAux
             (quotientClearStackStmt M i loopLabel nextLabel)
@@ -138,7 +155,15 @@ theorem quotientClearStackStmt_reaches
         by_cases hk : k = quotientStack M i
         · subst k
           simp
-        · simp [Function.update_apply, Ne.symm hk]
+        · calc
+            Function.update (Function.update S (quotientStack M i) bits)
+                (quotientStack M i) [] k =
+                Function.update S (quotientStack M i) bits k :=
+              Function.update_of_ne hk _ _
+            _ = S k :=
+              Function.update_of_ne hk _ _
+            _ = Function.update S (quotientStack M i) [] k :=
+              (Function.update_of_ne hk _ _).symm
       have hrest := ih S' (some bit) hStack'
       rw [hFinal] at hrest
       exact Relation.ReflTransGen.head hedge hrest
