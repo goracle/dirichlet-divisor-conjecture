@@ -221,15 +221,26 @@ stack family, embeds a source-level quotient stack family into the reserved
 slots, proves source-stack updates commute with that embedding, and proves
 disjointness from both the four controller buffers and every embedded
 minFac stack. The aggregator import and README inventory are in `2a3d728`
-and `06f760b`. This layout/interface module is awaiting local build
-validation.
+and `06f760b`. The user has confirmed a green build for this layout/interface module.
 
-Important distinction: this is a collision-free finite stack allocation,
-not yet the source-program-to-TM2 compiler. The next substantive milestone
-is to compile the finite Prog instruction tree into one fixed TM2 table and
-prove that its transitions simulate Prog execution while preserving the
-embedded minFac and persistent-controller stacks. Then connect the quotient
-output buffer to the restart controller, implement the cofactor-one terminal
-branch, and prove the global factor-accumulator invariant and single-run
-time bound. Reuse the already validated minFac single-call lift, restart
-trace, and persistent input/factor-buffer controller.
+Commit `b4d1dee` adds `HighBandBinaryQuotientTM2Compiler.lean`. It gives
+every syntax-tree occurrence a label in the recursively finite type
+`ProgNode p`, then compiles each source node into a TM2 statement. Source
+`push` becomes TM2 `push`; source `read` becomes `pop` plus a three-way
+`Option Bool` dispatch; source `seq` is wired by a direct continuation jump;
+and source `loop` becomes controller `pop` plus true/false body dispatch,
+with both body exits returning to the loop-head label. This avoids any
+unbounded runtime continuation stack. The fixed table for
+`binaryQuotientProgram` uses `Fin 16` Boolean stacks and finite local state
+`Option Bool`. The aggregator and README updates are `6c36510` and `7ee72a7`.
+This first compiler-table module awaits local build validation.
+
+Important distinction: the statement table is not yet the full compiler
+correctness theorem. The next proof is to relate one TM2 step at each syntax
+label to the corresponding source-program transition, then prove the
+multi-step simulation (including nested loops), quantify the extra control
+jumps, and connect the finite quotient stacks to the persistent minFac
+controller. After that come the cofactor-one terminal branch, global
+factor-accumulator invariant, and single-run time theorem. Reuse the already
+validated minFac single-call lift, restart trace, and persistent
+input/factor-buffer controller.
