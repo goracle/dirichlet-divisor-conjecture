@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-**Status refresh (2026-12-16).** The user has confirmed green full-repository builds for the concrete one-call lift, `HighBandLiftedRestartTrace.lean`, the persistent four-phase restart controller, and the complete quotient-source semantics through `HighBandBinaryQuotientComposition.lean`. The latter checkpoint includes the fixed-width subtract/borrow pass, exact digit execution, MSB-first stream execution, whole `binaryLongDivision` execution, and the composed quotient-trim/reversal theorem identifying the final output with Mathlib's canonical `encodeNat` for exact divisibility. The user has also confirmed the generic quotient cost layer, the `14w+10` single-digit bound, and the stream bound `n(14w+12)+1`. The newly added `HighBandBinaryQuotientLongDivisionCost.lean` (commit `1c8a27d`) attempts to include width-copy setup, zero-fill, and dividend restoration, with bound `n(14w+14)+7w+5`; it is imported and documented but awaits the next local build. The quotient routine is therefore source-semantically proved, but it is not yet compiled into the persistent minFac TM2.
+**Status refresh (2026-12-17; user-confirmed green build through commit `52df7c4`).** The concrete one-call lift, `HighBandLiftedRestartTrace.lean`, persistent four-phase controller, complete source quotient semantics/cost chain, disjoint finite quotient stack layout, and syntax-tree-to-TM2 one-statement simulation are build-green. The combined `HighBandBinaryQuotientTM2ControllerLift.lean` is now also build-green: it packages one finite table containing the original minFac code, persistent controller, compiled quotient routine, and nineteen finite wrapper setup/return/cleanup labels. It wires the factor-save phase to divisor preparation and quotient dispatch; quotient return recognizes `[true]` as the terminal quotient-one case, otherwise restores the next cofactor and restarts. This is still a **table-construction milestone**: the custom wrapper statements do not yet have a proved configuration-level execution/correctness theorem, and the full machine has no `TM2ComputableInTime` proof or global factor-accumulator invariant.
 
 ## External machine statement
 
@@ -598,3 +598,67 @@ filling the reversed next-input buffer. The quotient routine is still not
 entered by the factor-save path; divisor `sD) preparation and quotient
 dispatch remain the next controller work.
 
+
+
+## Combined quotient/restart table: current green checkpoint (2026-12-17)
+
+The user confirmed the full repository build green through commit
+`52df7c4`. The current table is in
+`HighBandBinaryQuotientTM2ControllerLift.lean`; the underlying wrapper label
+type is
+`Sum (Bool × Bool) (Sum (Fin 19) (ProgNode binaryQuotientProgram))`.
+
+The current finite control flow is:
+
+- **minFac return / factor capture.** The minFac output stack is popped
+  LSB-first. Each embedded output symbol is converted through
+  `M.machine.outputAlphabet`, appended to the delimited factor accumulator,
+  copied as a Boolean into `sQ`, and counted on `sCNT`.
+- **Dividend and divisor setup.** The persistent cofactor is streamed into
+  MSB-first `sNR), with one width marker per bit and an additional leading
+  zero/marker. The captured factor is aligned to that width: excess high
+  positions become zero padding on `sD), width markers are stashed/restored
+  through `sNT), and the factor is transferred to `sD) in LSB-first order.
+- **Quotient call.** The setup enters the `binaryQuotientProgram` syntax
+  root through the existing TM2 statement-lift simulation. Its halt return
+  targets quotient-output preparation.
+- **Output and terminal dispatch.** The canonical quotient output is
+  inspected at its low bit. The one-symbol word `[true]` enters terminal
+  cleanup; every other positive canonical quotient is copied into both the
+  persistent cofactor (reversed back to LSB-first) and the next-input buffer
+  (MSB-first for the existing loader). The ordinary path clears
+  `sNR,sW,sD,sR,sSEEN` before re-entering the persistent loader. The
+  terminal path additionally clears `sQ) and the next-input buffer, restores
+  the wrapper-local initial state, and halts with the factor accumulator as
+  the designated output.
+
+This design uses distinct persistent-cofactor and next-input stacks because
+the minFac machine's input/output stack indices are not assumed distinct.
+The output accumulator stores factor chunks separated by `none`; the
+exact external encoding of a completed factor list still needs to be stated
+and proved before claiming a `TM2ComputableInTime` function theorem.
+
+**Important separation of obligations.** The source quotient arithmetic
+correctness theorem and source `Prog.cost` bound are already proved.
+`HighBandBinaryQuotientTM2Lift.liftQuotientStmt_stepAux` relates one lifted
+quotient statement to one source statement step. The newly written wrapper
+setup/transfer/cleanup statements are only typechecked as part of the combined
+finite table; their multi-step stack semantics are not yet proved. Thus the
+following work remains:
+1. Prove one-step configuration equations for each custom wrapper helper,
+   including output dispatch's quotient-one and nonterminal branches.
+2. Prove a multi-step simulation of one complete factor-extraction/division
+   round, preserving the product invariant
+   `original input = product(accumulated factors) * current cofactor`.
+3. Prove the terminal cofactor-one state yields the intended encoded factor
+   list, with every non-output stack empty and the finite state at the
+   required terminal value.
+4. Charge the combined TM2 transitions: minFac's external call bound, all
+   bit-transfer/cleanup passes, quotient TM2 compilation overhead, and
+   accumulated factor-buffer growth. Keep source `Prog.cost) separate from
+   compiled TM2 transition time.
+
+The external single-call minFac theorem remains a conditional input. The
+external repository's complete repeated-factorization wrapper is still not
+formalized there; this repository's combined table is the intended local
+composition, but its correctness/time theorem is still open.
