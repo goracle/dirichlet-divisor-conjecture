@@ -174,3 +174,24 @@ more tractable, but does not turn it into a small final patch.
 
 
 **Low/middle evaluator contract and Hiary implementation status (2026-12-16).** `CubicHalfRecombine.lean` and `LowMidEvaluatorBridge.lean` close the Lean-side coefficient, phase, endpoint, conjugation, and error-ledger adapters. The evaluator implementation remains external. A new audit in `notes/3-10_hiary_formalization_plan.md` reads the actual Hiary quadratic/cubic algorithm structure: the quadratic evaluator requires saddle/contour/remainder analysis and a recursive bit-precision proof; the cubic evaluator additionally requires a two-phase transformation, higher-degree phase families, a universal multidimensional precomputation table, interpolation, and FFT. The paper’s table is shared over admissible parameter families for fixed scale/precision parameters, so the shell-dependent precomputation balance `sum_X K_X^(4 μ_X) = N^(4/15+o(1))` is plausible from the actual coefficient range; the exact Lean parameter-bound and table-cost proof is still open. Deterministic bit-operation implementation of real/complex arithmetic is also open. The new note estimates 41k–80k lines of specialized evaluator/integration Lean source, excluding any required port of the roughly 36k-line minFac proof and the still-open repeated-call wrapper.
+
+
+## Binary-quotient execution update (2026-12-16)
+
+The user has now confirmed a green full-repository build of
+`HighBandBinaryQuotientExec.lean` through commit `3961812`. This closes
+the exact one-digit `bodyDiv` stack update and the recursive
+`Prog.loopExec` theorem: the actual source loop over the remainder bits
+implements `highBandBinaryPassSpec`, including the final shifted-out bit,
+borrow flag, and reverse-order difference/shifted-input accumulators.
+
+Commit `689ee96` adds exact execution lemmas for the shared `move` and
+`clear` stack primitives in the same module. This latest addition is
+awaiting the user's local build; it is not yet counted as validated.
+
+The next factoring proof is the whole restoring-division digit:
+compose the pass theorem with the zero-shifted-bit `finishDiv` result,
+restore the divisor with `move`, select the new remainder by the final
+borrow, and emit the quotient bit. Then prove the stream and output-trimming
+semantics for the complete `binaryQuotientProgram`. The quadratic source
+cost proof and finite-TM2 compilation remain separate later obligations.
