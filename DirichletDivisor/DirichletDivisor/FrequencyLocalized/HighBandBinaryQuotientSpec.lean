@@ -2,6 +2,8 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandMinFacPersistentRestart
 public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Num.Lemmas
+public import Mathlib.Computability.Encoding
 
 @[expose] public section
 
@@ -20,6 +22,93 @@ It intentionally does not yet claim a compiled TM2 implementation.
 
 namespace DirichletDivisor
 namespace ThreeTen
+
+open Computability
+
+/-- Mathlib's binary encoding at a final one-bit. -/
+theorem highBand_encodeNum_bit1 (m : Num) :
+    encodeNum (Num.bit1 m) = true :: encodeNum m := by
+  cases m <;> rfl
+
+/-- Mathlib's binary encoding at a final zero-bit. -/
+theorem highBand_encodeNum_bit0 (m : Num) :
+    encodeNum (Num.bit0 m) =
+      if m = 0 then [] else false :: encodeNum m := by
+  cases m
+  · rfl
+  · simp only [Num.bit0, encodeNum, encodePosNum, reduceCtorEq, if_false]
+
+/-- The binary encoding of 2*n+b, including the special canonical zero
+case. -/
+theorem highBand_encodeNat_bit (b : Bool) (n : ℕ) :
+    encodeNat (Nat.bit b n) =
+      if b = false ∧ n = 0 then [] else b :: encodeNat n := by
+  unfold encodeNat
+  rw [← Num.ofNat'_eq, Num.ofNat'_bit, ← Num.ofNat'_eq n]
+  cases b
+  · simp only [cond_false, highBand_encodeNum_bit0, true_and]
+    by_cases hn : n = 0
+    · subst hn
+      simp
+    · have hne : Num.ofNat' n ≠ 0 := by
+        rw [Num.ofNat'_eq]
+        exact_mod_cast hn
+      simp [hne, hn]
+  · simp [highBand_encodeNum_bit1]
+
+/-- Mathlib's natural-number encoding after one binary digit. -/
+theorem highBand_encodeNat_two_mul_add (b : Bool) (n : ℕ) :
+    encodeNat (2 * n + b.toNat) =
+      if b = false ∧ n = 0 then [] else b :: encodeNat n := by
+  rw [← highBand_encodeNat_bit]
+  congr 1
+  cases b <;> simp [Nat.bit] <;> ring
+
+/-- Consume an MSB-first stream, suppressing only its leading zeroes and
+pushing the remaining bits onto an LSB-first output stack. -/
+def highBandStripAux : Bool → List Bool → List Bool → List Bool
+  | _, [], acc => acc
+  | _, true :: bits, acc =>
+      highBandStripAux true bits (true :: acc)
+  | seen, false :: bits, acc =>
+      highBandStripAux seen bits (if seen then false :: acc else acc)
+
+/-- The trimming/reversal stack routine computes precisely Mathlib's
+canonical encoding of the value obtained by appending the MSB-first bits. -/
+theorem highBandStripAux_encodeNat :
+    ∀ (bits : List Bool) (v : ℕ),
+      highBandStripAux (decide (0 < v)) bits (encodeNat v) =
+        encodeNat (highBandBinaryValueFrom v bits)
+  | [], v => by
+      rfl
+  | true :: bits, v => by
+      simp only [highBandStripAux, highBandBinaryValueFrom]
+      have h := highBandStripAux_encodeNat bits (2 * v + 1)
+      have hpos : decide (0 < 2 * v + 1) = true := by simp
+      rw [hpos,
+        show 2 * v + 1 = 2 * v + true.toNat from rfl,
+        highBand_encodeNat_two_mul_add] at h
+      simpa using h
+  | false :: bits, v => by
+      simp only [highBandStripAux, highBandBinaryValueFrom]
+      have h := highBandStripAux_encodeNat bits (2 * v + false.toNat)
+      rw [highBand_encodeNat_two_mul_add] at h
+      by_cases hv : v = 0
+      · subst hv
+        simp only [Nat.mul_zero, Nat.zero_add, Bool.toNat_false,
+          lt_self_iff_false, decide_false, Bool.false_eq_true, if_false,
+          and_self, if_true] at h ⊢
+        exact h
+      · have hpos : decide (0 < v) = true := by
+          simp
+          omega
+        have hpos' : decide (0 < 2 * v + false.toNat) = true := by
+          simp
+          omega
+        rw [hpos'] at h
+        rw [hpos]
+        simpa [hv] using h
+
 
 /-- Interpret a list of bits in most-significant-bit-first order, starting
 from an already accumulated prefix value. -/
