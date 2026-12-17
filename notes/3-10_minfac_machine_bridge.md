@@ -564,10 +564,10 @@ configuration space. These latest additions are **not yet user-build-validated**
 
 The quotient table is present but remains uncalled. The concrete next step
 is a finite setup/transfer routine: reverse the persistent dividend into
-MSB-first `sNR` while writing `sW); extract the latest factor delimited on
+MSB-first `sNR` while writing `sW`; extract the latest factor delimited on
 the factor accumulator into LSB-first width-padded `sD`, preserving the
 accumulator by temporarily using the otherwise-empty embedded minFac output
-stack; restore `sW); launch the quotient root; and transfer `sOUT` into
+stack; restore `sW`; launch the quotient root; and transfer `sOUT` into
 the next-input buffer in reverse order for the existing loader. Then prove
 the cofactor-one branch, global factor-list invariant, and the single-run
 time theorem. The arithmetic ledger already charges quotient updates, but
@@ -582,7 +582,7 @@ sends them to `quotientPrepareDividendLabel`.
 The new `quotientPrepareDividendStmt` consumes the persistent cofactor
 stack. For every stored `some x`, it maps `x) back through the input
 alphabet equivalence, pushes the resulting Bool onto quotient stack `sNR`,
-and pushes `true) onto `sW). The source cofactor is LSB-first, so the
+and pushes `true) onto `sW`. The source cofactor is LSB-first, so the
 stack pushes produce the required MSB-first dividend word. When the cofactor
 stack is empty, the statement adds a leading zero bit and one corresponding
 width marker, then explicitly reloads `M.machine.tm.initialState` before
@@ -595,7 +595,7 @@ simulation theorem or whole-loop cost theorem has been added for this setup
 phase yet. It consumes the persistent cofactor, so the upcoming quotient
 return routine must recreate that stack from the quotient output, while also
 filling the reversed next-input buffer. The quotient routine is still not
-entered by the factor-save path; divisor `sD) preparation and quotient
+entered by the factor-save path; divisor `sD` preparation and quotient
 dispatch remain the next controller work.
 
 
@@ -615,10 +615,10 @@ The current finite control flow is:
   `M.machine.outputAlphabet`, appended to the delimited factor accumulator,
   copied as a Boolean into `sQ`, and counted on `sCNT`.
 - **Dividend and divisor setup.** The persistent cofactor is streamed into
-  MSB-first `sNR), with one width marker per bit and an additional leading
+  MSB-first `sNR`,  with one width marker per bit and an additional leading
   zero/marker. The captured factor is aligned to that width: excess high
-  positions become zero padding on `sD), width markers are stashed/restored
-  through `sNT), and the factor is transferred to `sD) in LSB-first order.
+  positions become zero padding on `sD`,  width markers are stashed/restored
+  through `sNT`,  and the factor is transferred to `sD` in LSB-first order.
 - **Quotient call.** The setup enters the `binaryQuotientProgram` syntax
   root through the existing TM2 statement-lift simulation. Its halt return
   targets quotient-output preparation.
@@ -628,7 +628,7 @@ The current finite control flow is:
   persistent cofactor (reversed back to LSB-first) and the next-input buffer
   (MSB-first for the existing loader). The ordinary path clears
   `sNR,sW,sD,sR,sSEEN` before re-entering the persistent loader. The
-  terminal path additionally clears `sQ) and the next-input buffer, restores
+  terminal path additionally clears `sQ` and the next-input buffer, restores
   the wrapper-local initial state, and halts with the factor accumulator as
   the designated output.
 
