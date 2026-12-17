@@ -167,7 +167,7 @@ more tractable, but does not turn it into a small final patch.
    * **Build-validated product-window input interface (2026-12-16):** `highBand_factorization_call_mem_interval` proves `0<m<2N` for every common-window input once the radius is below N. `highBand_factorization_call_tau_eq_prime_product` records Mathlib's exact formula `τ(m)=∏_{p∈m.primeFactors}(m.factorization p+1)`. `highBand_factorization_call_rpow_envelope` transports a pointwise `C m^ε` bound to the uniform `C(2N)^ε` bound needed by the balanced ledger. The user has now build-validated commit `cdc7073`.
    * **Build-validated complete arithmetic/bit-cost model (2026-12-16).** The per-product ledger now includes repeated Nat.minFac calls, the exact primeFactorsList output contract, divisor-expansion tree operations and schoolbook partial-product bit costs, one binary quotient update per extraction, and all finite-band filters. These are integrated into one eventual balanced work theorem; the user confirmed the complete repository build is green through commit 33111e3. Do not list divisor-list bit generation or quotient updates as outstanding. The remaining distinction is between this verified arithmetic cost model and a concrete composed TM implementation.
    * **Single-call minimum-factor exponent bridge (build-validated through 99c681d).** Commits f08dc2d and aed0c88 add HighBandSubexponentialBitTime, identify Mathlib's binary encodeNat length with Nat.size, prove Nat.size(m)=Nat.log 2 m+1 and 2^Nat.size(m)≤2m, derive the pointwise C_ε m^ε machine-time envelope, and instantiate the existing high-band arithmetic work theorem with that encoded cost. Commit 99c681d fixes the real-power coercion details. The user confirmed the full repository build is green through 99c681d. This closes the analytic conversion from the external bit-length statement to the arithmetic-ledger input, conditional on the external theorem.
-   * **Current high-band machine gap (2026-12-16).** The one-call finite lift, lifted restart trace, and persistent four-phase restart controller are user-build-green. The arithmetic high-band ledger remains conditional on accepting the external AI-generated, not human-audited single-call `Nat.minFac` theorem; it does not itself produce one repeated-call TM2. The quotient source routine has now passed the following local-build checkpoints: `HighBandBinaryQuotientSpec` (digit/stream arithmetic and canonical `encodeNat` output), `HighBandBinaryQuotientPass` (fixed-width subtract/borrow invariant and zero shifted-out bit), `HighBandBinaryQuotientExec` (body, recursive pass loop, finish, selection, stream and whole-long-division execution), and `HighBandBinaryQuotientComposition` (the long-division and trimming phases compose to the canonical quotient output, with exact division correctness under `d ∣ n`). The source-cost chain is also build-green through `HighBandBinaryQuotientStreamCost`: structural loop bounds, move/clear and subtract-pass costs, one digit at most (14w+10), and the stream at most (n(14w+12)+1). New module `HighBandBinaryQuotientLongDivisionCost.lean` has been added but is **awaiting local build validation**; it aims to prove the complete setup + zero-fill + stream + dividend-restore bound (n(14w+14)+7w+5). After that, the next source-cost target is the output trim/reversal pass and the complete `binaryQuotientProgram` bound. The remaining machine work is to compile the finite-stack quotient program into the persistent finite TM2, put its quotient buffer into the fixed controller, add the cofactor-one terminal branch, and prove the global factor-accumulator invariant plus one-run time theorem.
+   * **Current high-band machine gap (2026-12-16).** The one-call finite lift, lifted restart trace, and persistent four-phase restart controller are user-build-green. The arithmetic high-band ledger remains conditional on accepting the external AI-generated, not human-audited single-call `Nat.minFac` theorem; it does not itself produce one repeated-call TM2. The quotient source routine has now passed the following local-build checkpoints: `HighBandBinaryQuotientSpec` (digit/stream arithmetic and canonical `encodeNat` output), `HighBandBinaryQuotientPass` (fixed-width subtract/borrow invariant and zero shifted-out bit), `HighBandBinaryQuotientExec` (body, recursive pass loop, finish, selection, stream and whole-long-division execution), and `HighBandBinaryQuotientComposition` (the long-division and trimming phases compose to the canonical quotient output, with exact division correctness under `d ∣ n`). The source-cost chain is also build-green through `HighBandBinaryQuotientStreamCost`: structural loop bounds, move/clear and subtract-pass costs, one digit at most (14w+10), and the stream at most (n(14w+12)+1). The user has now confirmed a green build for `HighBandBinaryQuotientLongDivisionCost.lean` (including the width-copy and zero-remainder stack-invariant fixes); the complete setup + zero-fill + stream + dividend-restore bound is `n(14w+14)+7w+5`. New module `HighBandBinaryQuotientStripCost.lean` adds the seen-marker invariant, a `7n+2` trim/reversal bound, and the composed `binaryQuotientProgram` source-cost target `n(14w+21)+7w+7`; this newest module is awaiting local build validation. The remaining machine work is to compile the finite-stack quotient program into the persistent finite TM2, put its quotient buffer into the fixed controller, add the cofactor-one terminal branch, and prove the global factor-accumulator invariant plus one-run time theorem.
 
 
 5. **End-to-end error and scale ledger.** The high-band once-per-product arithmetic model is build-validated through commit 33111e3, and the user has confirmed de4decf (ceil/floor cubic subblock coefficient bounds) in a green full build. The single-call subexponential bit-time to m^ε conversion and its instantiation in the high-band ledger are build-validated through 99c681d. The remaining global assembly is to combine high-mode interior/tail, the low/middle evaluator errors and runtimes, small-column ($a<X_0$), and the Sladkey low forest into one error bound $\le1/N$ and total deterministic runtime $N^{3/10+o(1)}$. The repeated-call TM composition and low/middle evaluator implementations remain open.
@@ -184,50 +184,47 @@ recursive `Prog.loopExec` theorem realizing `highBandBinaryPassSpec`,
 and the execution semantics of the shared `move` and `clear` stack
 primitives.
 
-Commit `8b0c4f1` adds `highBandBinaryQuotient_select_exec`: the final
-borrow-controlled source branch moves the shifted-input word to the
-remainder on borrow, or the difference word when no borrow occurs; it
-clears the unused candidate and pushes the corresponding quotient bit.
-This selector theorem is awaiting the user's local build.
-
-The next factoring proof is the whole restoring-division digit. Compose
-the initial pending-bit push, pass-loop theorem, `finishDiv` (whose
-shifted-out-bit precondition must be shown), divisor restoration, and this
-selector theorem. Under (r<d\le 2^{w-1}), establish the exact remainder
-((2r+b)\bmod d) and quotient bit ([d\le 2r+b]). Then prove the
-stream and output-trimming semantics for the complete
-`binaryQuotientProgram`. The quadratic source-cost proof and finite-TM2
-compilation remain separate later obligations.
+The selector, complete restoring-division digit, stream semantics,
+whole-long-division execution, and canonical output-trimming composition
+have since all been confirmed in green local builds. In particular,
+`HighBandBinaryQuotientComposition` proves the complete source program
+outputs the exact canonical `encodeNat` quotient under the divisibility
+hypothesis and leaves zero remainder. The remaining quotient-source work
+is the cost proof and its later compilation into the persistent finite TM2.
 
 
 
 ## Quotient-source and cost checkpoint (2026-12-16)
 
-The user confirmed a green full-repository build through commit
-`ecb35e6`. In particular, `HighBandBinaryQuotientStreamCost` now proves
-the dividend-stream source cost
-\[
-n(14w+12)+1
-\]
-by induction over the actual stack loop, using the fixed-width digit estimate
-and preserving the controller stack across each digit.
-
-The next module,
-`HighBandBinaryQuotientLongDivisionCost.lean` (commit `1c8a27d`), adds
-the setup and teardown charges around that stream: copying the width marker
-through scratch, filling the initial width-(w) zero remainder, and
-restoring the dividend with `move`. Its intended bound is
+The user has confirmed green local builds for the quotient specification,
+subtract/borrow pass, exact execution, canonical output composition, and
+the source-cost layers through complete binary long division. In particular,
+the long-division cost theorem is now validated:
 \[
 n(14w+14)+7w+5.
 \]
-The module is imported by `FrequencyLocalized.lean` (commit
-`3f2f3fb`) and listed in the folder README (commit `21d2150`), but
-the user has not yet run a build including this newest module. Treat this
-bound as a source claim awaiting validation, not a green checkpoint.
+This includes width-marker copying, zero-remainder initialization, the
+quotient-producing restoring-division stream, and dividend restoration.
 
-The current source-to-machine sequence is therefore: validate the complete
-long-division cost; bound the quotient trimming/reversal pass; combine both
-into a cost theorem for `binaryQuotientProgram`; then compile or lift that
-fixed finite-stack program into the persistent minFac TM2 controller. The
-single-call minFac theorem, its lifted restart trace, and the persistent
-input/factor-buffer controller should be reused, not re-proved.
+Commit `ea49a31` adds `HighBandBinaryQuotientStripCost.lean`. Its seen-marker
+invariant keeps the marker stack in the two reachable states `[]` and
+`[true]`; each trimming digit therefore costs at most four source units.
+The module targets the trim/reversal bound
+\[
+7n+2
+\]
+and the complete source-program bound
+\[
+n(14w+21)+7w+7.
+\]
+This newest strip-cost module is awaiting the user's local build. Its import
+is wired into `FrequencyLocalized.lean` and its scope is recorded in the
+folder README.
+
+Once the strip-cost module is build-green, the next source-side milestone is
+to audit the quotient routine's fixed-stack footprint and connect its
+complete source cost to the persistent restart controller. The single-call
+minFac theorem, its lifted restart trace, and the persistent
+input/factor-buffer controller should be reused, not re-proved. Still
+separate are the compiler/lift overhead, the cofactor-one terminal branch,
+the global factor-accumulator invariant, and the single-run TM2 time theorem.
