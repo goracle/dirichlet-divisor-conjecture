@@ -72,15 +72,16 @@ private theorem quotientStreamNext_ne_scratch
 /-- Updating a dependent stack family at its queried index returns
 the supplied stack. -/
 private theorem quotientStream_update_same
-    {ι : Type} {A : ι → Type}
+    {ι : Type} [DecidableEq ι] {A : ι → Type}
     (S : ∀ i, List (A i)) (i : ι) (xs : List (A i)) :
     Function.update S i xs i = xs := by
-  rfl
+  classical
+  simp [Function.update]
 
 /-- Updating a dependent stack family away from the queried index leaves
 that stack unchanged. -/
 private theorem quotientStream_update_ne
-    {ι : Type} {A : ι → Type}
+    {ι : Type} [DecidableEq ι] {A : ι → Type}
     (S : ∀ i, List (A i)) (i j : ι) (xs : List (A i))
     (h : i ≠ j) :
     Function.update S i xs j = S j := by
