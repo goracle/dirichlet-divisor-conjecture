@@ -42,8 +42,10 @@ def quotientClearStackPopStacks
     quotientClearStackPopStacks M S i bits (quotientStack M i) = bits := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  have hAlphabet := quotientLiftStackAlphabet M i
+  cases hAlphabet
   unfold quotientClearStackPopStacks
-  simp [Function.update]
+  rfl
 
 /-- A pop snapshot leaves each other quotient stack unchanged. -/
 theorem quotientClearStackPopStacks_of_ne
@@ -55,6 +57,8 @@ theorem quotientClearStackPopStacks_of_ne
       S (quotientStack M j) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  have hAlphabet := quotientLiftStackAlphabet M i
+  cases hAlphabet
   unfold quotientClearStackPopStacks
   have hstack : quotientStack M i ≠ quotientStack M j := by
     intro hij
@@ -79,6 +83,8 @@ theorem quotientClearStackStmt_present_step
       { l := some (Sum.inr loopLabel)
         var := quotientEmbedState M (some bit)
         stk := quotientClearStackPopStacks M S i bits } := by
+  have hAlphabet := quotientLiftStackAlphabet M i
+  cases hAlphabet
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   let k : HighBandMinFacQuotientStackIndex M := quotientStack M i
@@ -117,6 +123,8 @@ theorem quotientClearStackStmt_empty_step
       { l := some nextLabel
         var := quotientEmbedState M none
         stk := quotientClearStackPopStacks M S i [] } := by
+  have hAlphabet := quotientLiftStackAlphabet M i
+  cases hAlphabet
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   let k : HighBandMinFacQuotientStackIndex M := quotientStack M i
