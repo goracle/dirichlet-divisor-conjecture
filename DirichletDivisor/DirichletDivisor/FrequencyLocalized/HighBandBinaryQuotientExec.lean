@@ -1054,7 +1054,7 @@ theorem highBandBinaryQuotient_exec_stream
     (hQ : S sQ = q) :
     let T := (Prog.loop sNR
       (seq (push sNT true) (divstepWithQuotient true))
-      (seq (push sNT false) (divstepWithQuotient false)).exec S
+      (seq (push sNT false) (divstepWithQuotient false))).exec S
     T sNR = []
       ∧ T sR =
           highBandBinaryBitsW w (highBandBinaryDivStream d r bits).2
