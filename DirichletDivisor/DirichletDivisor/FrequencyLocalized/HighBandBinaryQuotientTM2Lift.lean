@@ -130,7 +130,7 @@ theorem quotientLiftStacks_update
               intro h
               injection h with h'
               injection h' with h'
-              exact hj h'.symm
+              exact hj h'
             simp [quotientStack, quotientLiftStacks, Function.update, hj, hne]
 
 /-- Configuration embedding for the quotient subroutine. Nonterminal labels
