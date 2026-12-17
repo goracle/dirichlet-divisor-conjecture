@@ -43,7 +43,7 @@ theorem highBandBinaryValueLSB_lt :
 
 @[simp] theorem highBandBinaryBitsW_length (w x : ℕ) :
     (highBandBinaryBitsW w x).length = w := by
-  induction w with
+  induction w generalizing x with
   | zero => rfl
   | succ w ih => simp [highBandBinaryBitsW, ih]
 
