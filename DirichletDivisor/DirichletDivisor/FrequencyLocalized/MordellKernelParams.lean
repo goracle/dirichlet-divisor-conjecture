@@ -45,7 +45,7 @@ theorem exp_four_N_two_le (N : ℕ) : Real.exp (4 * (N : ℝ) + 2) ≤ 2 ^ (6 * 
         mul_le_mul (pow_le_pow_left₀ (Real.exp_pos 4).le h4 N) h2 (Real.exp_pos 2).le
           (by positivity)
     _ = 2 ^ (6 * N + 3) := by
-        rw [pow_add, pow_mul]; norm_num; ring
+        rw [pow_add, pow_mul]; norm_num
 
 theorem EerrBd_le (σ v V : ℝ) (hσ0 : 0 < σ) (hσ1 : σ ≤ 1) (hv0 : 0 ≤ v) (hvV : v ≤ V)
     (N q : ℕ) (hq : 48 * (V + 1) ≤ 2 ^ q) :
@@ -80,11 +80,11 @@ theorem EerrBd_le (σ v V : ℝ) (hσ0 : 0 < σ) (hσ1 : σ ≤ 1) (hv0 : 0 ≤ 
           rw [e]
           exact div_le_div_of_nonneg_right (by norm_num) (by positivity)
   · rw [if_neg h]
+    have hV : 0 ≤ V := hv0.trans hvV
     have hw : mordellW σ v ≤ 4 * (N : ℝ) + 2 := by
       by_cases hv : 0 < v
-      · push Not at h
-        have := h hv
-        linarith
+      · have h' : ¬ (4 * (N : ℝ) + 2 ≤ mordellW σ v) := fun hh => h ⟨hv, hh⟩
+        linarith [not_le.mp h']
       · have : v = 0 := le_antisymm (not_lt.1 hv) hv0
         rw [this]
         unfold mordellW
@@ -101,7 +101,6 @@ theorem EerrBd_le (σ v V : ℝ) (hσ0 : 0 < σ) (hσ1 : σ ≤ 1) (hv0 : 0 ≤ 
         have hs1 : s ≤ 1 := by
           rw [hs]; rw [show (1 : ℝ) = Real.sqrt 1 by simp]
           exact Real.sqrt_le_sqrt hσ1
-        have hV : 0 ≤ V := hv0.trans hvV
         rw [← hs2, div_le_div_iff₀ (by positivity) (by positivity)]
         nlinarith
       · rw [abs_of_nonneg hv0]
@@ -204,52 +203,49 @@ theorem rate_re_ge (u K : ℝ) (h : 0 ≤ u + K) : Real.pi * (u + K) ≤ (mordel
   have := mordellC_ge_half
   nlinarith [Real.pi_pos, mul_nonneg Real.pi_pos.le h]
 
-/-- **Parameters for accuracy `2^{-p}`.**  All sizes are linear in `p + L`, where `2^{-L} ≤ 2τ`. -/
-theorem mordellK_params (τ u : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
-    (hu0 : -(1 / 2) ≤ u) (hu1 : u ≤ 1 / 2) (p L : ℕ) (hL : 1 ≤ 2 ^ L * (2 * τ)) :
-    ‖mordellKApprox τ u (11 * (p + 7)) (7 * (p + L + 4 + 11 * (p + 7)) + (6 + 11 * (p + 7)))
-        (p + L + 4 + 11 * (p + 7)) (p + 7) - mordellK τ u‖ ≤ (1 / 2 : ℝ) ^ p := by
-  set K : ℕ := 11 * (p + 7) with hK
-  set N : ℕ := p + L + 4 + K with hN
-  set q : ℕ := 6 + K with hq
-  set σ : ℝ := 2 * τ with hσ
-  have hσ0 : 0 < σ := by rw [hσ]; linarith
-  have hσ1 : σ ≤ 1 := by rw [hσ]; linarith
-  have hKr : (77 : ℝ) ≤ K := by
-    rw [hK]; push_cast; have : (0 : ℝ) ≤ p := Nat.cast_nonneg p; linarith
+theorem mordellK_params_aux (τ u : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hu0 : -(1 / 2) ≤ u) (hu1 : u ≤ 1 / 2) (p L K N q m : ℕ) (hL : 1 ≤ 2 ^ L * (2 * τ))
+    (hK : K = 11 * (p + 7)) (hN : N = p + L + 4 + K) (hq : q = 6 + K) (hm : m = 7 * N + q) :
+    ‖mordellKApprox τ u K m N (p + 7) - mordellK τ u‖ ≤ (1 / 2 : ℝ) ^ p := by
+  subst hm
+  have hσ0 : 0 < 2 * τ := by linarith
+  have hσ1 : 2 * τ ≤ 1 := by linarith
+  have hp0 : (0 : ℝ) ≤ p := Nat.cast_nonneg p
+  have hK' : (K : ℝ) = 11 * ((p : ℝ) + 7) := by rw [hK]; push_cast; ring
+  have hKr : (77 : ℝ) ≤ K := by linarith
   have hKq : 48 * ((K : ℝ) + 1) ≤ 2 ^ q := by
     have h1 : K + 1 ≤ 2 ^ K := Nat.lt_two_pow_self (n := K)
     have h2 : (K : ℝ) + 1 ≤ 2 ^ K := by exact_mod_cast h1
     rw [hq, pow_add]
-    nlinarith [pow_pos (two_pos : (0 : ℝ) < 2) K]
+    have h3 : (0 : ℝ) < 2 ^ K := by positivity
+    norm_num
+    linarith
   have hu1' : 0 < u + K := by linarith
   have hu2' : 0 < -u + K := by linarith
   have hmain := mordellK_approx_err τ u hτ K (7 * N + q) N (p + 7) hu1' hu2'
   refine hmain.trans ?_
   unfold mordellKErrBd
-  have hA := halfErrBd_le σ u hσ0 hσ1 K N q (p + 7) hu0 hu1 hKq
-  have hB := halfErrBd_le σ (-u) hσ0 hσ1 K N q (p + 7) (by linarith) (by linarith) hKq
-  -- remainder bounds
-  have hp7 : (7 : ℝ) ≤ (p : ℝ) + 7 := by have : (0 : ℝ) ≤ p := Nat.cast_nonneg p; linarith
+  have hA := halfErrBd_le (2 * τ) u hσ0 hσ1 K N q (p + 7) hu0 hu1 hKq
+  have hB := halfErrBd_le (2 * τ) (-u) hσ0 hσ1 K N q (p + 7) (by linarith) (by linarith) hKq
   have hβ : ∀ u' : ℝ, -(1 / 2) ≤ u' → 32 * (((p + 7 : ℕ) : ℝ)) ≤ (mordellRate (u' + K)).re := by
     intro u' hu'
-    have hge := rate_re_ge u' K (by linarith)
-    have hK' : (K : ℝ) = 11 * ((p : ℝ) + 7) := by rw [hK]; push_cast; ring
+    have hx : 0 ≤ u' + K := by linarith
+    have hge := rate_re_ge u' K hx
+    have h3 := mul_le_mul_of_nonneg_right Real.pi_gt_three.le hx
     push_cast
-    nlinarith [Real.pi_gt_three]
-  have hR : ∀ u' : ℝ, -(1 / 2) ≤ u' → RerrBd σ u' K (p + 7) ≤ (1 / 4 : ℝ) * (1 / 2) ^ p := by
+    linarith
+  have hR : ∀ u' : ℝ, -(1 / 2) ≤ u' → RerrBd (2 * τ) u' K (p + 7) ≤ (1 / 4 : ℝ) * (1 / 2) ^ p := by
     intro u' hu'
     have h32 := hβ u' hu'
     have h1 : (1 : ℝ) ≤ (mordellRate (u' + K)).re := by
       push_cast at h32; linarith
-    have := RerrBd_le σ u' hσ0.le hσ1 K (p + 7) h32 h1
+    have := RerrBd_le (2 * τ) u' hσ0.le hσ1 K (p + 7) h32 h1
     refine this.trans (le_of_eq ?_)
     rw [pow_add]; norm_num; ring
   have hRA := hR u hu0
   have hRB := hR (-u) (by linarith)
-  -- main-term bound
-  have hσL : 1 ≤ σ * 2 ^ L := by rw [hσ]; linarith
-  have hE : 2 * ((K : ℝ) * (2 / (σ * 2 ^ N))) ≤ (1 / 4 : ℝ) * (1 / 2) ^ p := by
+  have hσL : 1 ≤ (2 * τ) * 2 ^ L := by linarith
+  have hE : 2 * ((K : ℝ) * (2 / ((2 * τ) * 2 ^ N))) ≤ (1 / 4 : ℝ) * (1 / 2) ^ p := by
     have h2N : (2 : ℝ) ^ N = 2 ^ p * 2 ^ L * 16 * 2 ^ K := by
       rw [hN, pow_add, pow_add, pow_add]; norm_num; ring
     have hK2 : (K : ℝ) ≤ 2 ^ K := by
@@ -258,18 +254,23 @@ theorem mordellK_params (τ u : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
     have hpos : (0 : ℝ) < 2 ^ K := by positivity
     have hp2 : (0 : ℝ) < 2 ^ p := by positivity
     have hL2 : (0 : ℝ) < 2 ^ L := by positivity
-    have e : 2 * ((K : ℝ) * (2 / (σ * 2 ^ N))) = 4 * K / (σ * 2 ^ L * 16 * 2 ^ K * 2 ^ p) := by
+    have e : 2 * ((K : ℝ) * (2 / ((2 * τ) * 2 ^ N))) =
+        4 * K / ((2 * τ) * 2 ^ L * 16 * 2 ^ K * 2 ^ p) := by
       rw [h2N]; field_simp; ring
     rw [e, one_div_pow, div_le_iff₀ (by positivity)]
-    have : (1 / 4 : ℝ) * (1 / 2 ^ p) * (σ * 2 ^ L * 16 * 2 ^ K * 2 ^ p) =
-        4 * (σ * 2 ^ L) * 2 ^ K := by
+    have : (1 / 4 : ℝ) * (1 / 2 ^ p) * ((2 * τ) * 2 ^ L * 16 * 2 ^ K * 2 ^ p) =
+        4 * ((2 * τ) * 2 ^ L) * 2 ^ K := by
       field_simp
     rw [this]
     nlinarith [mul_le_mul_of_nonneg_right hσL hpos.le]
-  have hfin : (1 / 4 : ℝ) * (1 / 2) ^ p + (1 / 4 : ℝ) * (1 / 2) ^ p ≤ (1 / 2 : ℝ) ^ p := by
-    have : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ p := by positivity
-    linarith
   linarith
+
+/-- **Parameters for accuracy `2^{-p}`.**  All sizes are linear in `p + L`, where `2^{-L} ≤ 2τ`. -/
+theorem mordellK_params (τ u : ℝ) (hτ : 0 < τ) (hτ4 : τ ≤ 1 / 4)
+    (hu0 : -(1 / 2) ≤ u) (hu1 : u ≤ 1 / 2) (p L : ℕ) (hL : 1 ≤ 2 ^ L * (2 * τ)) :
+    ‖mordellKApprox τ u (11 * (p + 7)) (7 * (p + L + 4 + 11 * (p + 7)) + (6 + 11 * (p + 7)))
+        (p + L + 4 + 11 * (p + 7)) (p + 7) - mordellK τ u‖ ≤ (1 / 2 : ℝ) ^ p :=
+  mordellK_params_aux τ u hτ hτ4 hu0 hu1 p L _ _ _ _ hL rfl rfl rfl rfl
 
 end ThreeTen
 end DirichletDivisor
