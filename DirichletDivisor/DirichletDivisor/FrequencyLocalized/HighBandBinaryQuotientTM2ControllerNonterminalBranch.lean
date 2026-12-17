@@ -332,7 +332,9 @@ theorem quotientNonterminalRestartResultStacks_buffers
       _ = (bits.reverse ++ seedScratch).reverse.map
           (fun bit => some (M.machine.inputAlphabet.invFun bit)) ++
           S (persistentCofactor M) := by
-            rw [quotientRestoreCofactorRunStacks_cofactor]
+            simpa [Srestore, Sstream, scratchBits] using
+              quotientRestoreCofactorRunStacks_cofactor
+                M Sstream scratchBits
 
 /-- The even nonterminal dispatcher snapshot: the low false bit has already
 been copied to nextInputBuffer and the quotient scratch stack. -/
