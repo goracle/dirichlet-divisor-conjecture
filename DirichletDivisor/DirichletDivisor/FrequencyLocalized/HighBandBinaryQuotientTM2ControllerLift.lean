@@ -14,9 +14,10 @@ embeds its labels and local states into disjoint summands, and combines its
 four wrapper statements with the quotient syntax-tree statements.
 
 The quotient labels are present in the same finite table, with their halt
-redirected to the controller's next-input phase. The controller does not yet
-call that code: the copy/divisor preparation and call-site transition are
-the next construction.
+redirected to the controller's next-input phase. The factor-save phase now
+buffers the minFac result, aligns it to the dividend width, and dispatches
+into the quotient root. The quotient-output transfer, work-stack cleanup,
+and next-input reload are still separate obligations.
 -/
 
 namespace DirichletDivisor
@@ -448,9 +449,10 @@ noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
 persistent restart controller, and the quotient routine all use the same
 expanded finite stack, label, and internal-state spaces.
 
-The quotient return port is the persistent controller's next-input phase.
-The phase currently enters that routine only after a later preparation
-patch wires the quotient call site. -/
+The minFac halt is intercepted by the factor-save phase. That phase stores
+the output chunk, builds a width-padded LSB-first divisor, and starts the
+quotient program. Quotient halt still enters the next-input-load phase; its
+buffer population and the quotient work-stack cleanup are not yet implemented. -/
 noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
     QuotientLiftGlobalLabel M →
       Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
