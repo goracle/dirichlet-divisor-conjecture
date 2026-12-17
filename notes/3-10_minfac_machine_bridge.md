@@ -482,3 +482,25 @@ TM2 and embed its table in the persistent minFac controller; after quotient
 transfer, add the cofactor-one terminal branch and prove the global
 factor-accumulator invariant. The one-call lift, lifted restart trace, and
 persistent controller proofs are already build-green; do not re-prove them.
+
+## Execution-layer refresh (2026-12-16)
+
+The user has confirmed the local build is green through commit `3961812`.
+In `HighBandBinaryQuotientExec.lean`, the exact `bodyDiv` execution
+equation and its recursive loop theorem are now proved: the concrete
+`Prog.loop` realizes `highBandBinaryPassSpec` on equally wide remainder
+and divisor words.
+
+Commit `689ee96` adds the exact stack semantics for `move src dst`
+(for distinct stacks, it empties the source and prepends the reversed source
+word to the destination) and `clear k` (it empties one stack and leaves all
+others unchanged). These additions await the next local build confirmation.
+
+Next: compose these primitives and the pass theorem into one complete
+`divstepWithQuotient` execution theorem. Under the width invariant
+(0<d\le 2^{w-1}) and (r<d), it must leave the exact remainder
+((2r+b)\bmod d), restore the divisor, and push the quotient bit
+([d\le 2r+b]). Then prove the MSB-first stream, canonical `encodeNat`
+output, quadratic source cost, and finite-TM2 compilation. The minFac
+restart controller remains a separate composition layer; do not call
+repeated factorization a single TM2 until that composition is proved.
