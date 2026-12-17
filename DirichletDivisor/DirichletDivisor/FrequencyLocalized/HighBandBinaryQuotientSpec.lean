@@ -62,10 +62,10 @@ theorem highBandBinaryDivDigit_spec (d r : ℕ) (hd : 0 < d)
   · by_cases h : d ≤ x
     · have hmod : x % d = x - d := by
         rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
-      simp [h, hmod]
+      simp [h, hmod] <;> omega
     · have hlt : x < d := by omega
       rw [Nat.mod_eq_of_lt hlt]
-      simp [h]
+      simp [h] <;> omega
   · exact Nat.mod_lt _ hd
 
 /-- Process a most-significant-bit-first dividend. The output quotient word
