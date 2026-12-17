@@ -210,7 +210,6 @@ theorem quotientStack_injective (M : HighBandMinFacMachine) :
   change Sum.inr (Sum.inr i) = Sum.inr (Sum.inr j) at h
   injection h with h
   injection h with h
-  exact h
 
 /-- The complete quotient source program fits inside the reserved Fin 16
 stack range. -/
