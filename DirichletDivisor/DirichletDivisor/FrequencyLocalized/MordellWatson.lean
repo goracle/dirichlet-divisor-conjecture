@@ -43,8 +43,9 @@ theorem hasDerivAt_expNeg_poly (N : ℕ) (x : ℝ) :
         (-((-x) ^ N / (N.factorial : ℝ))) x := by
       have h1 : HasDerivAt (fun x : ℝ => (-x) ^ (N + 1))
           ((((N + 1 : ℕ) : ℝ)) * (-x) ^ N * (-1)) x := by
-        have := (hasDerivAt_neg x).pow (N + 1)
-        simpa using this
+        have := (hasDerivAt_pow (N + 1) (-x)).comp x (hasDerivAt_neg x)
+        refine HasDerivAt.congr_deriv this ?_
+        simp
       have h2 := h1.div_const ((N + 1).factorial : ℝ)
       convert h2 using 1
       rw [Nat.factorial_succ]
@@ -55,13 +56,16 @@ theorem hasDerivAt_expNeg_poly (N : ℕ) (x : ℝ) :
     convert this using 1
     · funext y
       rw [Finset.sum_range_succ _ (N + 1)]
+      rfl
     · rw [Finset.sum_range_succ _ N]
       ring
 
 theorem hasDerivAt_expNegRem_succ (N : ℕ) (x : ℝ) :
     HasDerivAt (expNegRem (N + 1)) (-(expNegRem N x)) x := by
   have h1 : HasDerivAt (fun x : ℝ => Real.exp (-x)) (-Real.exp (-x)) x := by
-    simpa using (Real.hasDerivAt_exp (-x)).comp x (hasDerivAt_neg x)
+    have := (Real.hasDerivAt_exp (-x)).comp x (hasDerivAt_neg x)
+    refine HasDerivAt.congr_deriv this ?_
+    ring
   have h2 := h1.sub (hasDerivAt_expNeg_poly N x)
   unfold expNegRem
   convert h2 using 1
@@ -98,7 +102,7 @@ theorem abs_expNegRem_le (N : ℕ) : ∀ x : ℝ, 0 ≤ x → |expNegRem N x| �
       intro t ht
       rw [norm_neg, Real.norm_eq_abs]
       exact ih t ht.1.le
-    have := intervalIntegral.norm_integral_le_of_norm_le hx
+    have := intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume) hx
       (Filter.Eventually.of_forall hbound) (g := fun t => t ^ N / (N.factorial : ℝ))
       (by
         refine Continuous.intervalIntegrable ?_ _ _
@@ -154,7 +158,9 @@ theorem integral_real_pow_mul_exp_neg (r : ℝ) (hr : 0 < r) (k : ℕ) :
 theorem integrableOn_real_pow_mul_exp_neg (r : ℝ) (hr : 0 < r) (k : ℕ) :
     IntegrableOn (fun y : ℝ => y ^ k * Real.exp (-(r * y))) (Ioi 0) := by
   have h := (integrableOn_pow_mul_exp_neg_mul_complex (r : ℂ) (by simpa using hr) k).norm
-  refine h.congr_fun (fun y hy => ?_) measurableSet_Ioi
+  refine IntegrableOn.congr_fun
+    (f := fun y : ℝ => ‖(y : ℂ) ^ k * Complex.exp (-((r : ℂ) * (y : ℂ)))‖) h
+    (fun y hy => ?_) measurableSet_Ioi
   have := norm_pow_mul_exp_neg (r : ℂ) k (le_of_lt hy)
   simpa using this
 
