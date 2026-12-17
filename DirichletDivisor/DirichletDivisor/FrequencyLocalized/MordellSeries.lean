@@ -146,10 +146,6 @@ theorem re_pi_theta_real (y : ℝ) :
   have := re_pi_theta_mul y 0
   simpa using this
 
-theorem mordellC_pos : 0 < mordellC := by
-  unfold mordellC
-  positivity
-
 theorem norm_mordellRemInt_le (σ u : ℝ) (k : ℕ) (y : ℝ) (hy : 0 ≤ y) :
     ‖mordellRemInt σ u k y‖ ≤ ‖mordellNum σ u y‖ *
       Real.exp (-(2 * (k : ℝ) * (Real.pi * mordellC * y))) := by
