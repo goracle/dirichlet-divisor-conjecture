@@ -24,6 +24,7 @@ namespace ThreeTen
 namespace HighBandBinaryQuotientTM2ControllerLift
 
 open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientTM2Compiler
 open HighBandBinaryQuotientTM2Lift
 
@@ -154,7 +155,7 @@ def liftPersistentControllerStmt (M : HighBandMinFacMachine) :
 
 /-- The four persistent-controller phases and all quotient syntax-tree
 labels now share one wrapper-label type. -/
-def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
+noncomputable def highBandMinFacQuotientWrapper (M : HighBandMinFacMachine) :
     QuotientLiftLabel →
       Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
         (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)
@@ -172,7 +173,7 @@ expanded finite stack, label, and internal-state spaces.
 The quotient return port is the persistent controller's next-input phase.
 The phase currently enters that routine only after a later preparation
 patch wires the quotient call site. -/
-def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
+noncomputable def highBandMinFacQuotientProgram (M : HighBandMinFacMachine) :
     QuotientLiftGlobalLabel M →
       Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
         (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
