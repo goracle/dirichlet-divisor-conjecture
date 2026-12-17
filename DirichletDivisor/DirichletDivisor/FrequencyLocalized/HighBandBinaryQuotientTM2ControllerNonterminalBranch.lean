@@ -103,7 +103,7 @@ private theorem quotientNonterminal_next_ne_cofactor
   simp [quotientRestoreCofactorStack, nextInputBuffer, persistentCofactor]
 
 /-- One restoration iteration leaves the next-input buffer unchanged. -/
-theorem quotientRestoreCofactorPushStacks_nextInput
+@[simp] theorem quotientRestoreCofactorPushStacks_nextInput
     (M : HighBandMinFacMachine)
     (S : QuotientRestoreCofactorStacks M)
     (bit : Bool) (bits : List Bool) :
