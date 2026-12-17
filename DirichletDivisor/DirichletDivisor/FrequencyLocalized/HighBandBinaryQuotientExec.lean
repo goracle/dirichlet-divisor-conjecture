@@ -558,7 +558,10 @@ theorem highBandBinaryQuotient_divstep_exec
       S₂ sBOR = highBandBinaryFlagStack pass.2.2.2 := by
     rw [h2]
     simp [sR, sPREV, sD, sDT, sS, sX, sBOR]
-  
+  have h2Q : S₂ sQ = q := by
+    rw [h2]
+    simp [sR, sPREV, sD, sDT, sS, sX, sBOR, sQ, h1Q]
+
   have h3 :
       S₃ = Function.update S₂ sPREV [] := by
     simpa [S₃] using
@@ -588,7 +591,7 @@ theorem highBandBinaryQuotient_divstep_exec
     simp [sPREV, sX, h2X]
   have h3Q : S₃ sQ = q := by
     rw [h3]
-    simp [sPREV, sQ, h1Q]
+    simp [sPREV, sQ, h2Q]
 
   have h4 :
       S₄ =
