@@ -28,7 +28,7 @@ open HighBandBinaryQuotientPersistentLayout
 quotient setup/return/cleanup phases, and syntax-tree labels of the quotient
 subroutine. -/
 abbrev QuotientLiftLabel :=
-  Sum (Bool × Bool) (Sum (Fin 11) (ProgNode binaryQuotientProgram))
+  Sum (Bool × Bool) (Sum (Fin 19) (ProgNode binaryQuotientProgram))
 
 /-- The wrapper phase which streams the persistent cofactor into the
 MSB-first quotient dividend stack and creates its matching width markers. -/
@@ -47,29 +47,55 @@ def quotientRestoreWidthLabel : QuotientLiftLabel :=
 def quotientTransferDivisorLabel : QuotientLiftLabel :=
   Sum.inr (Sum.inl 3)
 
-/-- Read the canonical quotient output and build the next minFac input buffer. -/
+/-- Inspect the first canonical quotient bit to detect q = 1. -/
 def quotientPrepareNextInputLabel : QuotientLiftLabel :=
   Sum.inr (Sum.inl 4)
 
+/-- Stream the remaining quotient bits into the next-input buffer. -/
+def quotientPrepareNextInputLoopLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 5)
+
 /-- Rebuild the persistent cofactor in LSB-first order from the reversed buffer. -/
 def quotientRestoreCofactorLabel : QuotientLiftLabel :=
-  Sum.inr (Sum.inl 5)
+  Sum.inr (Sum.inl 6)
 
 /-- Clear retained quotient workspace before the next minFac invocation. -/
 def quotientClearDividendLabel : QuotientLiftLabel :=
-  Sum.inr (Sum.inl 6)
-
-def quotientClearWidthLabel : QuotientLiftLabel :=
   Sum.inr (Sum.inl 7)
 
-def quotientClearDivisorLabel : QuotientLiftLabel :=
+def quotientClearWidthLabel : QuotientLiftLabel :=
   Sum.inr (Sum.inl 8)
 
-def quotientClearRemainderLabel : QuotientLiftLabel :=
+def quotientClearDivisorLabel : QuotientLiftLabel :=
   Sum.inr (Sum.inl 9)
 
-def quotientClearSeenLabel : QuotientLiftLabel :=
+def quotientClearRemainderLabel : QuotientLiftLabel :=
   Sum.inr (Sum.inl 10)
+
+def quotientClearSeenLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 11)
+
+/-- Terminal cleanup after the quotient has been identified as exactly one. -/
+def quotientTerminalClearDividendLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 12)
+
+def quotientTerminalClearWidthLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 13)
+
+def quotientTerminalClearDivisorLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 14)
+
+def quotientTerminalClearRemainderLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 15)
+
+def quotientTerminalClearSeenLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 16)
+
+def quotientTerminalClearBufferLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 17)
+
+def quotientTerminalClearNextInputLabel : QuotientLiftLabel :=
+  Sum.inr (Sum.inl 18)
 
 /-- Embed a source quotient syntax-tree label into the enlarged wrapper
 label type. -/
