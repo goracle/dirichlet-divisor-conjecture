@@ -40,8 +40,12 @@ theorem stripQuotientDigit_seen
   cases b with
   | false =>
       rcases hSeen with hSeen | hSeen
-      · simp [stripQuotientDigit, Prog.exec, hSeen, sSEEN]
-      · simp [stripQuotientDigit, Prog.exec, hSeen, sSEEN]
+      · have hSeen' : S 15 = [] := by
+          simpa [sSEEN] using hSeen
+        simp [stripQuotientDigit, readBit, Prog.exec, hSeen', sSEEN]
+      · have hSeen' : S 15 = [true] := by
+          simpa [sSEEN] using hSeen
+        simp [stripQuotientDigit, readBit, Prog.exec, hSeen', sSEEN]
   | true =>
       simp [stripQuotientDigit, seqs, Prog.exec,
         highBandBinaryQuotient_clear_exec, Function.update_apply,
@@ -57,15 +61,21 @@ theorem stripQuotientDigit_cost_le
   cases b with
   | false =>
       rcases hSeen with hSeen | hSeen
-      · simp [stripQuotientDigit, Prog.cost, hSeen, sSEEN]
-      · simp [stripQuotientDigit, Prog.cost, hSeen, sSEEN]
+      · have hSeen' : S 15 = [] := by
+          simpa [sSEEN] using hSeen
+        norm_num [stripQuotientDigit, readBit, Prog.cost, hSeen', sSEEN]
+      · have hSeen' : S 15 = [true] := by
+          simpa [sSEEN] using hSeen
+        norm_num [stripQuotientDigit, readBit, Prog.cost, hSeen', sSEEN]
   | true =>
       have hclear := clear_cost_le sSEEN S
       rcases hSeen with hSeen | hSeen
       · rw [hSeen] at hclear
+        simp only [List.length_nil] at hclear
         change (clear sSEEN).cost S + 2 ≤ 4
         omega
       · rw [hSeen] at hclear
+        simp only [List.length_singleton] at hclear
         change (clear sSEEN).cost S + 2 ≤ 4
         omega
 
@@ -110,8 +120,26 @@ theorem stripQuotient_loop_cost_le
             1 + (stripQuotientDigit b).cost S₀ +
               (loop sQMSB (stripQuotientDigit true)
                 (stripQuotientDigit false)).cost S₁ := by
-        cases b <;>
-          simp [Prog.cost, Prog.loopCost, hQMSB, S₀, S₁]
+        change
+          Prog.loopCost sQMSB
+            (fun bit =>
+              if bit then (stripQuotientDigit true).exec
+              else (stripQuotientDigit false).exec)
+            (fun bit =>
+              if bit then (stripQuotientDigit true).cost
+              else (stripQuotientDigit false).cost)
+            (S sQMSB) S =
+          1 + (stripQuotientDigit b).cost S₀ +
+            Prog.loopCost sQMSB
+              (fun bit =>
+                if bit then (stripQuotientDigit true).exec
+                else (stripQuotientDigit false).exec)
+              (fun bit =>
+                if bit then (stripQuotientDigit true).cost
+                else (stripQuotientDigit false).cost)
+              (S₁ sQMSB) S₁
+        rw [hQMSB, hQMSB₁]
+        cases b <;> rfl
       have htail :=
         ih S₁ hQMSB₁ hSeen₁
       rw [hcost]
@@ -137,7 +165,9 @@ theorem stripQuotient_cost_le
   have hS₁QMSB : S₁ sQMSB = q.reverse := by
     change (move sQ sQMSB).exec S sQMSB = q.reverse
     rw [hmoveExec]
-    simp [Function.update_apply, sQ, sQMSB, hQ, hQMSB]
+    change (S sQ).reverse ++ S sQMSB = q.reverse
+    rw [hQ, hQMSB]
+    simp
   have hS₁Seen : S₁ sSEEN = [] := by
     calc
       S₁ sSEEN = S sSEEN :=
