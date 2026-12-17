@@ -425,11 +425,67 @@ def quotientTransferDivisorStmt (M : HighBandMinFacMachine) :
             Sum.inr (quotientProgramNodeLabel
               (progNodeEntry binaryQuotientProgram))))))
 
-/-- Pop the canonical LSB-first quotient. Pushing each symbol onto the
-next-input buffer reverses it to the MSB-first order expected by the existing
-persistent input loader; sQ receives a second reversed copy for rebuilding
-the persistent cofactor. -/
+/-- Inspect the first LSB-first output bit. For canonical positive
+binary encodings, q = 1 exactly when this bit is true and sOUT is then empty.
+The impossible empty-output case halts without entering a false restart. -/
 def quotientPrepareNextInputStmt (M : HighBandMinFacMachine) :
+    Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+  Turing.TM2.Stmt.pop
+    (quotientStack M ⟨sOUT, by decide⟩)
+    (fun _ head => quotientEmbedState M head)
+    (Turing.TM2.Stmt.branch
+      (fun state =>
+        match state with
+        | Sum.inr (.inr (some _)) => true
+        | _ => false)
+      (Turing.TM2.Stmt.branch
+        (fun state =>
+          match state with
+          | Sum.inr (.inr (some true)) => true
+          | _ => false)
+        (Turing.TM2.Stmt.push (nextInputBuffer M)
+          (fun _ => some (M.machine.inputAlphabet.invFun true))
+          (Turing.TM2.Stmt.push
+            (quotientStack M ⟨sQ, by decide⟩)
+            (fun _ => true)
+            (Turing.TM2.Stmt.pop
+              (quotientStack M ⟨sOUT, by decide⟩)
+              (fun _ head => quotientEmbedState M head)
+              (Turing.TM2.Stmt.branch
+                (fun state =>
+                  match state with
+                  | Sum.inr (.inr (some _)) => true
+                  | _ => false)
+                (Turing.TM2.Stmt.push (nextInputBuffer M)
+                  (fun state =>
+                    match state with
+                    | Sum.inr (.inr (some bit)) =>
+                        some (M.machine.inputAlphabet.invFun bit)
+                    | _ => none)
+                  (Turing.TM2.Stmt.push
+                    (quotientStack M ⟨sQ, by decide⟩)
+                    (fun state =>
+                      match state with
+                      | Sum.inr (.inr (some bit)) => bit
+                      | _ => false)
+                    (Turing.TM2.Stmt.goto
+                      (fun _ => Sum.inr quotientPrepareNextInputLoopLabel))))
+                (Turing.TM2.Stmt.goto
+                  (fun _ => Sum.inr quotientTerminalClearDividendLabel)))))
+        (Turing.TM2.Stmt.push (nextInputBuffer M)
+          (fun _ => some (M.machine.inputAlphabet.invFun false))
+          (Turing.TM2.Stmt.push
+            (quotientStack M ⟨sQ, by decide⟩)
+            (fun _ => false)
+            (Turing.TM2.Stmt.goto
+              (fun _ => Sum.inr quotientPrepareNextInputLoopLabel))))
+      Turing.TM2.Stmt.halt)
+
+/-- Stream the remaining canonical quotient bits. The next-input buffer
+becomes MSB-first, while sQ is kept as a second MSB-first copy for rebuilding
+the persistent LSB-first cofactor. -/
+def quotientPrepareNextInputLoopStmt (M : HighBandMinFacMachine) :
     Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
       (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
   Turing.TM2.Stmt.pop
@@ -453,7 +509,7 @@ def quotientPrepareNextInputStmt (M : HighBandMinFacMachine) :
             | Sum.inr (.inr (some bit)) => bit
             | _ => false)
           (Turing.TM2.Stmt.goto
-            (fun _ => Sum.inr quotientPrepareNextInputLabel))))
+            (fun _ => Sum.inr quotientPrepareNextInputLoopLabel))))
       (Turing.TM2.Stmt.goto
         (fun _ => Sum.inr quotientRestoreCofactorLabel)))
 
@@ -500,6 +556,25 @@ def quotientClearStackStmt (M : HighBandMinFacMachine)
         (fun _ => Sum.inr loopLabel))
       (Turing.TM2.Stmt.goto
         (fun _ => nextLabel)))
+
+/-- Clear the persistent next-input buffer on the quotient-one terminal path.
+The pop callback records only presence, since the original input symbol is
+irrelevant; when the buffer is empty the machine halts with factorAccumulator
+as its sole nonempty designated output stack. -/
+def quotientClearNextInputBufferStmt (M : HighBandMinFacMachine) :
+    Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+  Turing.TM2.Stmt.pop (nextInputBuffer M)
+    (fun _ head => quotientEmbedState M (head.map (fun _ => true)))
+    (Turing.TM2.Stmt.branch
+      (fun state =>
+        match state with
+        | Sum.inr (.inr (some _)) => true
+        | _ => false)
+      (Turing.TM2.Stmt.goto
+        (fun _ => Sum.inr quotientTerminalClearNextInputLabel))
+      Turing.TM2.Stmt.halt)
+)
 
 /-- The persistent-controller phases, quotient transfer/cleanup phases, and
 all quotient syntax-tree labels share one wrapper-label type. -/
