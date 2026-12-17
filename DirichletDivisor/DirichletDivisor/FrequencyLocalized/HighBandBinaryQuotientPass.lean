@@ -268,12 +268,14 @@ theorem highBandBinaryPassSpec_borrow_eq
   rw [highBandBinaryValueLSB_bitsW,
     Nat.mod_eq_of_lt hdlt] at hsub
   simp only [Bool.toNat_false, add_zero] at hsub
-  change highBandBinaryValueLSB t.1 < 2 ^ w at hstep.2.1
+  have hlen : t.1.length = w := by
+    exact (highBandBinaryPassSpec_length b false
+      (highBandBinaryBitsW w r) (highBandBinaryBitsW w d)).1.trans
+        (highBandBinaryBitsW_length w r)
   have hdifflt : highBandBinaryValueLSB t.1 < 2 ^ w := by
-    have hlen := (highBandBinaryPassSpec_length b false
-      (highBandBinaryBitsW w r) (highBandBinaryBitsW w d)).1
-    simpa [highBandBinaryBitsW_length] using
-      (highBandBinaryValueLSB_lt t.1)
+    have hlt := highBandBinaryValueLSB_lt t.1
+    rw [hlen] at hlt
+    exact hlt
   have hsub' :
       highBandBinaryValueLSB t.1 + d =
         2 * r + b.toNat + 2 ^ w * t.2.2.2.toNat := by
