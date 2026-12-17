@@ -159,7 +159,7 @@ theorem clear_cost_le (a : ℕ) (S : Stacks) :
 /-- The single subtract/borrow body is loop-free. -/
 theorem bodyDiv_loopFree (r : Bool) :
     Prog.LoopFree (bodyDiv r) := by
-  simp [Prog.LoopFree, bodyDiv, readBit, seqs]
+  simp [Prog.LoopFree, bodyDiv, readBit, seqs, bbit]
 
 /-- Every subtract/borrow body costs at most eight source instructions,
 uniformly in the contents of all stacks. -/
@@ -167,18 +167,18 @@ theorem bodyDiv_cost_le (r : Bool) (S : Stacks) :
     (bodyDiv r).cost S ≤ 8 := by
   have h :=
     Prog.cost_le_costBound (bodyDiv r) (bodyDiv_loopFree r) S
-  norm_num [Prog.costBound, bodyDiv, readBit, seqs] at h
+  norm_num [Prog.costBound, bodyDiv, readBit, seqs, bbit] at h
   exact h
 
 /-- The high-bit finish check is loop-free. -/
 theorem finishDiv_loopFree : Prog.LoopFree finishDiv := by
-  simp [Prog.LoopFree, finishDiv, readBit]
+  simp [Prog.LoopFree, finishDiv, readBit, bbit]
 
 /-- The high-bit finish check has a uniform source cost of at most three. -/
 theorem finishDiv_cost_le (S : Stacks) : finishDiv.cost S ≤ 3 := by
   have h :=
     Prog.cost_le_costBound finishDiv finishDiv_loopFree S
-  norm_num [Prog.costBound, finishDiv, readBit] at h
+  norm_num [Prog.costBound, finishDiv, readBit, bbit] at h
   exact h
 
 /-- Processing a width-`w` remainder in one subtract/borrow pass costs at
