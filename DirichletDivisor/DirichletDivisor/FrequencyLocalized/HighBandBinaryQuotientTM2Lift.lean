@@ -24,7 +24,7 @@ open HighBandBinaryQuotientTM2Compiler
 open HighBandBinaryQuotientTM2Step
 open HighBandBinaryQuotientPersistentLayout
 
-/-- Wrapper labels: the four persistent-controller phases, eleven finite
+/-- Wrapper labels: the four persistent-controller phases, nineteen finite
 quotient setup/return/cleanup phases, and syntax-tree labels of the quotient
 subroutine. -/
 abbrev QuotientLiftLabel :=
