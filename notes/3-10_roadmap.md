@@ -36,26 +36,28 @@ proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
 length inequality needed to rule out the alignment overflow branch.
 
-**Divisor-alignment refactor (2026-12-17; split awaiting local build validation):**
+**Divisor-alignment refactor (2026-12-17; user-build-green):**
 The user confirmed the monolithic `HighBandBinaryQuotientTM2ControllerAlignRun`
 implementation green. To keep controller files maintainable, the same proof
 has been separated into `...AlignStacks` (typed stack snapshots and disjointness),
 `...AlignSteps` (one-step TM2 equations), and `...AlignTrace` (recursive
 marker-count invariants and configuration-level reachability). The original
 `...AlignRun` path remains a small compatibility import facade, so existing
-imports are unchanged. The split preserves the theorem-level claim: for
+imports are unchanged. The user has confirmed the split full build green. The split preserves the theorem-level claim: for
 `e ≤ w`, alignment consumes `w` width markers and `e` factor-length
 markers, places exactly `w-e` zeroes on `sD`, stashes exactly `w` width
 markers on `sNT`, and reaches width restoration. This is configuration-level
-`Reaches`, not a time bound; validate the split with the next local build.
+`Reaches`, not a time bound.
 
-**Next controller phase:** restore the stashed width markers from
-sNT to sW, then transfer the buffered MSB-first factor word from sQ onto sD
-in LSB-first order and enter the quotient syntax-tree root. The alignment
-invariant is already stated precisely in
-`HighBandBinaryQuotientTM2ControllerAlignRun`: for width `w` and factor
-length `e ≤ w`, it produces `w-e` high-order zero-padding bits and
-temporarily stores all `w` width markers. The factor-fit precondition is
+**Next controller phase:** transfer the buffered MSB-first factor word from
+sQ onto sD in LSB-first order and enter the quotient syntax-tree root. The
+width-restore statement is now proved separately:
+`HighBandBinaryQuotientTM2ControllerRestoreWidthSteps` proves each local
+pop/push transition, while `...RestoreWidthTrace` proves arbitrary-length
+reachability. Given `w` true markers on `sNT`, it empties `sNT`, restores
+exactly `w` markers to `sW`, and reaches the divisor-transfer label. This
+addition awaits local build validation. The alignment invariant in
+`...AlignTrace` supplies those markers, and the factor-fit precondition is
 provided by the build-validated `HighBandBinaryQuotientFactorFit`.
 
 **Remaining factoring-machine obligations:** after the three setup phases,
