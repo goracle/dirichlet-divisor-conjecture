@@ -163,10 +163,8 @@ theorem quotientAlignMatchedStacks_preserves
     (hCount : k ≠ quotientAlignCountStack M)
     (hStash : k ≠ quotientAlignStashStack M) :
     quotientAlignMatchedStacks M S widthTail countTail k = S k := by
-  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  simp [quotientAlignMatchedStacks, Function.update_of_ne hWidth,
-    Function.update_of_ne hCount, Function.update_of_ne hStash]
+  simp [quotientAlignMatchedStacks, Function.update, hWidth, hCount, hStash]
 
 theorem quotientAlignPadStacks_preserves
     (M : HighBandMinFacMachine)
@@ -178,11 +176,8 @@ theorem quotientAlignPadStacks_preserves
     (hDivisor : k ≠ quotientAlignDivisorStack M)
     (hStash : k ≠ quotientAlignStashStack M) :
     quotientAlignPadStacks M S widthTail k = S k := by
-  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  simp [quotientAlignPadStacks, Function.update_of_ne hWidth,
-    Function.update_of_ne hCount, Function.update_of_ne hDivisor,
-    Function.update_of_ne hStash]
+  simp [quotientAlignPadStacks, Function.update, hWidth, hCount, hDivisor, hStash]
 
 theorem quotientAlignFinishStacks_preserves
     (M : HighBandMinFacMachine)
@@ -254,10 +249,8 @@ theorem quotientRestoreWidthPushStacks_preserves
     (hStash : k ≠ quotientAlignStashStack M)
     (hWidth : k ≠ quotientAlignWidthStack M) :
     quotientRestoreWidthPushStacks M S stashTail k = S k := by
-  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  simp [quotientRestoreWidthPushStacks, Function.update_of_ne hStash,
-    Function.update_of_ne hWidth]
+  simp [quotientRestoreWidthPushStacks, Function.update, hStash, hWidth]
 
 theorem quotientRestoreWidthRunStacks_preserves
     (M : HighBandMinFacMachine)
@@ -288,10 +281,8 @@ theorem quotientTransferDivisorPushStacks_preserves
     (hQ : k ≠ quotientTransferQStack M)
     (hD : k ≠ quotientTransferDStack M) :
     quotientTransferDivisorPushStacks M S bit bits k = S k := by
-  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
-  simp [quotientTransferDivisorPushStacks, Function.update_of_ne hQ,
-    Function.update_of_ne hD]
+  simp [quotientTransferDivisorPushStacks, Function.update, hQ, hD]
 
 theorem quotientTransferDivisorDoneStacks_preserves
     (M : HighBandMinFacMachine)
