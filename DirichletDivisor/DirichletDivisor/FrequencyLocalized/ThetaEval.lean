@@ -61,19 +61,21 @@ noncomputable def thetaEvalAux (E : KernelApprox) : ℕ → ℕ → ℝ → ℝ 
   | f + 1, n, z, τ =>
     if n = 0 then 0
     else if τ ≤ 0 then thetaSum n z 0
+    else if 2 * (n : ℝ) * τ < 1 then thetaSum n z τ
     else
       thetaPrefactor z τ *
           thetaConjIf (thetaNZ z τ).2.2
             (thetaEvalAux E f (thetaDualLen n τ) (thetaNZ z τ).1 (thetaNZ z τ).2.1) +
         (thetaBoundary (E.Kt τ) z τ (thetaDualLen n τ) n - thetaBoundary (E.Kt τ) z τ 0 0)
 
-theorem thetaEvalAux_succ (E : KernelApprox) (f n : ℕ) (z τ : ℝ) (hn : n ≠ 0) (hτ : 0 < τ) :
+theorem thetaEvalAux_succ (E : KernelApprox) (f n : ℕ) (z τ : ℝ) (hn : n ≠ 0) (hτ : 0 < τ)
+    (hd : 1 ≤ 2 * (n : ℝ) * τ) :
     thetaEvalAux E (f + 1) n z τ =
       thetaPrefactor z τ *
           thetaConjIf (thetaNZ z τ).2.2
             (thetaEvalAux E f (thetaDualLen n τ) (thetaNZ z τ).1 (thetaNZ z τ).2.1) +
         (thetaBoundary (E.Kt τ) z τ (thetaDualLen n τ) n - thetaBoundary (E.Kt τ) z τ 0 0) := by
-  rw [thetaEvalAux, if_neg hn, if_neg (not_le.2 hτ)]
+  rw [thetaEvalAux, if_neg hn, if_neg (not_le.2 hτ), if_neg (not_lt.2 hd)]
 
 theorem thetaEvalAux_error (E : KernelApprox) :
     ∀ (f n : ℕ) (z τ : ℝ), n < 2 ^ f → 0 ≤ τ → τ ≤ 1 / 4 → |z| ≤ 1 / 2 →
@@ -99,7 +101,13 @@ theorem thetaEvalAux_error (E : KernelApprox) :
       have := E.eps_nonneg
       positivity
     have hτpos : 0 < τ := not_le.1 hτ
-    rw [thetaEvalAux_succ E f n z τ hn0 hτpos]
+    by_cases hsmall : 2 * (n : ℝ) * τ < 1
+    · have h1 : thetaEvalAux E (f + 1) n z τ = thetaSum n z τ := by
+        simp [thetaEvalAux, hn0, hτ, hsmall]
+      rw [h1, sub_self, norm_zero]
+      have := E.eps_nonneg
+      positivity
+    rw [thetaEvalAux_succ E f n z τ hn0 hτpos (not_lt.1 hsmall)]
     have hm2 := dual_length_le_half n τ hτ0 hτ1
     have hmle : ((thetaDualLen n τ : ℕ) : ℝ) ≤ 2 * (n : ℝ) * τ :=
       Nat.floor_le (by positivity)
