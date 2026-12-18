@@ -95,7 +95,8 @@ theorem quotientSaveFactor_reaches_from_global_state
             { l := some (Sum.inr quotientAlignDivisorLabel)
               var := quotientEmbedState M none
               stk := quotientSaveFactorRunStacks M S [] } := by
-        simpa [quotientSaveFactorStmt, Turing.TM2.stepAux] using hStep
+        simpa [quotientSaveFactorStmt, Turing.TM2.stepAux,
+          quotientSaveFactorRunStacks] using hStep
       have hedge :
           ({ l := some (Sum.inr quotientAlignDivisorLabel)
              var := quotientEmbedState M none
@@ -116,7 +117,10 @@ theorem quotientSaveFactor_reaches_from_global_state
             (highBandMinFacQuotientProgram M
               (Sum.inr quotientControllerMinFacReturnLabel))
             state S)
-        rw [highBandMinFacQuotientProgram_controller_factorSave, hStep']
+        have hprog : highBandMinFacQuotientProgram M
+            (Sum.inr quotientControllerMinFacReturnLabel) = quotientSaveFactorStmt M :=
+          highBandMinFacQuotientProgram_controller_factorSave M
+        rw [hprog, hStep']
         rfl
       exact Relation.ReflTransGen.single hedge
   | cons bit bits ih =>
@@ -154,7 +158,10 @@ theorem quotientSaveFactor_reaches_from_global_state
             (highBandMinFacQuotientProgram M
               (Sum.inr quotientControllerMinFacReturnLabel))
             state S)
-        rw [highBandMinFacQuotientProgram_controller_factorSave, hStep']
+        have hprog : highBandMinFacQuotientProgram M
+            (Sum.inr quotientControllerMinFacReturnLabel) = quotientSaveFactorStmt M :=
+          highBandMinFacQuotientProgram_controller_factorSave M
+        rw [hprog, hStep']
         rfl
       have hrest := ih S' (quotientEmbedState M (some bit)) hOutput'
       exact Relation.ReflTransGen.head hedge hrest

@@ -53,7 +53,12 @@ theorem polePoly_natDegree_le (K D : ℕ) (τ k₀ : ℂ) : (polePoly K D τ k�
 
 theorem polePoly_eval (K D : ℕ) (τ k₀ x : ℂ) :
     (polePoly K D τ k₀).eval x = ∑ m ∈ range (D + 1), polyCoeff K (D + 1) τ k₀ m * x ^ m := by
-  simp [polePoly, Polynomial.eval_finset_sum]
+  first
+    | simp [polePoly, Polynomial.eval_finset_sum]
+    | simp [polePoly, Polynomial.eval_finsetSum]
+    | (unfold polePoly
+       rw [← Polynomial.coe_evalRingHom, map_sum]
+       simp)
 
 theorem pole_pow_sum_eval_error (K s D e r : ℕ) (hK : 0 < K) (hs : s ≤ K) (τ k₀ : ℂ)
     (hτ : τ ≠ k₀) {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) (hk : ∀ k < s, ‖((k : ℂ) - k₀) / (τ - k₀)‖ ≤ ρ)
