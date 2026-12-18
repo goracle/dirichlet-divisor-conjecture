@@ -18,9 +18,10 @@ now build-validated.
 - The source quotient program has exact restoring-division semantics,
   canonical encodeNat output under divisibility, and source-cost bound
   `n(14w+21)+7w+7`. The syntax-tree compiler, finite table construction,
-  one-statement quotient lift, and recursive multi-step source simulation
-  are user-build-green. The lift of that whole trace into the combined
-  minFac/quotient wrapper is the next validation target.
+  one-statement quotient lift, recursive multi-step source simulation, and
+  isolated-run trace lift into the combined table are user-build-green.
+  The base-preserving lift over arbitrary minFac/controller stacks is the
+  current validation target.
 - The terminal branch clears its work stacks and halts while preserving the
   factor accumulator. The nonterminal branches stream the quotient, restore
   the persistent cofactor, and clean the work area before restarting.
@@ -120,15 +121,32 @@ This is configuration-level reflexive-transitive reachability, not a timed
 simulation, and it does not yet prove the arithmetic correctness of
 `Prog.exec` or the combined factor-round machine.
 
-**Combined-wrapper quotient trace (new source; awaits local build):**
+**Combined-wrapper quotient trace (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2LiftTrace` transports each source TM2 transition
 through the disjoint-stack/state/label embedding into the single combined
-minFac/quotient table. Its root theorem therefore reaches the wrapper's
-division-return port after the complete compiled quotient execution. The
-source halt is mapped to that return port, so the controller can continue
-with its post-division dispatch. This is still an untimed trace theorem:
-it does not yet compose the complete controller round or charge its
+minFac/quotient table. Its root theorem reaches the wrapper's division-return
+port after the complete compiled quotient execution. This isolated-run
+embedding fills all non-quotient stacks with empty words; it validates the
+table/statement correspondence but does not preserve a live factor
+accumulator or persistent cofactor.
+
+**Base-preserving quotient trace (new source; awaits local build):**
+`HighBandBinaryQuotientTM2LiftOver` installs the sixteen source stacks over
+an arbitrary combined-machine base stack family, retaining the minFac and
+four controller stacks. Its structural `stepAux` theorem proves that each
+quotient instruction changes only the reserved quotient region.
+`HighBandBinaryQuotientTM2LiftTraceOver` then lifts the complete compiled
+quotient `Reaches` trace while preserving the base stacks, and maps source
+halt to the same division-return port. This is the trace interface needed to
+compose a quotient call inside a live factorization round. It remains untimed
+and does not yet prove the factor-product/cofactor invariant or wrapper
 transition overhead.
+
+**Post-division state normalization (new source; awaits local build):**
+The dispatcher entry traces have been generalized to arbitrary incoming
+wrapper-local state. The first output-stack pop overwrites that state before
+the terminal/parity test, so the real quotient return state can flow directly
+into the existing terminal and nonterminal branch traces.
 
 **Other live blockers:** the one-call minFac theorem remains a conditional
 external input (machine-checked but AI-generated and not human-audited).
