@@ -353,12 +353,17 @@ theorem momentEval_error_le (e K s m D : ℕ) (q₁ q₂ : ℤ) (hK : 0 < K) (hs
   have hmq : 2 * m ≤ 2 ^ momentQ e K D := by
     have h1 : 2 * (D : ℝ) < 2 ^ (momentQ e K D) := by
       rw [hq, pow_add, pow_add]
-      have : (1 : ℝ) ≤ 2 ^ (e + 3) := one_le_pow₀ (by norm_num)
       have hD1 : (D : ℝ) + 1 ≤ K * ((D : ℝ) + 1) := by
         have : (1 : ℝ) ≤ K := by exact_mod_cast hK
         nlinarith [Nat.cast_nonneg (α := ℝ) D]
-      nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) L, pow_pos (by norm_num : (0 : ℝ) < 2) e,
-        pow_pos (by norm_num : (0 : ℝ) < 2) 3]
+      have hDL : (D : ℝ) < 2 ^ L := by linarith
+      have h1e : (1 : ℝ) ≤ 2 ^ e := one_le_pow₀ (by norm_num)
+      have h2 : (2 : ℝ) ≤ 2 ^ e * 2 ^ 3 := by
+        have h8 : (2 : ℝ) ^ 3 = 8 := by norm_num
+        rw [h8]; linarith
+      have hL0 : (0 : ℝ) < 2 ^ L := by positivity
+      have h3 := mul_le_mul_of_nonneg_right h2 hL0.le
+      linarith
     have : (2 * (m : ℝ)) ≤ 2 ^ momentQ e K D := by linarith
     exact_mod_cast this
   refine (momentEval_error _ _ K s m q₁ q₂ hK hs hmq).trans ?_
@@ -430,9 +435,18 @@ theorem momentEval_error_le (e K s m D : ℕ) (q₁ q₂ : ℤ) (hK : 0 < K) (hs
         (4 * 2 ^ q) ^ D = (1 / 2) ^ (e + 3) := by
       have hpq : momentP e K D = (q + 2) * D + e + 3 + 2 * L := rfl
       have e4 : (4 * 2 ^ q : ℝ) = 2 ^ (q + 2) := by rw [pow_add]; ring
-      rw [hpq, e4, ← pow_mul, pow_add, pow_add, pow_add, one_div_pow, one_div_pow,
-        one_div_pow]
-      field_simp
+      have key : ∀ n : ℕ, (1 / 2 : ℝ) ^ n * 2 ^ n = 1 := fun n => by
+        rw [← mul_pow]; norm_num
+      rw [hpq, e4, ← pow_mul]
+      have hsplit : (1 / 2 : ℝ) ^ ((q + 2) * D + e + 3 + 2 * L) =
+          (1 / 2) ^ ((q + 2) * D) * (1 / 2) ^ (2 * L) * (1 / 2) ^ (e + 3) := by
+        rw [← pow_add, ← pow_add]; congr 1; ring
+      rw [hsplit]
+      calc (1 / 2 : ℝ) ^ ((q + 2) * D) * (1 / 2) ^ (2 * L) * (1 / 2) ^ (e + 3) * 2 ^ (2 * L) *
+            2 ^ ((q + 2) * D)
+          = ((1 / 2 : ℝ) ^ ((q + 2) * D) * 2 ^ ((q + 2) * D)) *
+            ((1 / 2) ^ (2 * L) * 2 ^ (2 * L)) * (1 / 2) ^ (e + 3) := by ring
+        _ = (1 / 2) ^ (e + 3) := by rw [key, key]; ring
     have hxm : 0 < x ^ m := pow_pos hxpos m
     rw [div_le_iff₀ hxm]
     have hη0 : 0 ≤ (1 / 2 : ℝ) ^ momentP e K D := by positivity
