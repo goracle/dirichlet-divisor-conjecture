@@ -99,5 +99,16 @@ theorem thetaEvalTerms_polylog (A p Lmax n N : ℕ) (hp : p ≤ A * (Nat.log 2 N
         Nat.mul_le_mul (Nat.mul_le_mul_left _ (by omega)) h2
     _ = _ := by ring
 
+
+/-- **Kernel-term count with the scale bound folded in.**  Every kernel call of `thetaEvalAux`
+has `1 ≤ 2nτ` (`kernelLog_le_of_dual_pos`), so `Lmax = ⌊log₂ n⌋ + 1` suffices, and the term count
+is polylogarithmic in `N ≥ n` once `p ≤ A (log₂ N + 1)` with `1 ≤ A`. -/
+theorem thetaEvalTerms_polylog_auto (A p n N : ℕ) (hA : 1 ≤ A)
+    (hp : p ≤ A * (Nat.log 2 N + 1)) (hn : n ≤ N) :
+    thetaEvalTerms p (Nat.log 2 n + 1) n ≤ 4720 * (2 * A + 7) ^ 2 * (Nat.log 2 N + 1) ^ 3 := by
+  apply thetaEvalTerms_polylog A p _ n N hp _ hn
+  have hlog : Nat.log 2 n ≤ Nat.log 2 N := Nat.log_mono_right hn
+  nlinarith [Nat.zero_le (Nat.log 2 N)]
+
 end ThreeTen
 end DirichletDivisor
