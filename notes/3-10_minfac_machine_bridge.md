@@ -53,16 +53,25 @@ port. This first embedding sets non-quotient stacks to empty, so it validates
 the isolated quotient-table correspondence but does not preserve a live
 factor accumulator or persistent cofactor.
 
-The current proof target is the base-preserving version:
-`HighBandBinaryQuotientTM2LiftOver` (arbitrary-base stack installation and
-one-step statement simulation) and
-`HighBandBinaryQuotientTM2LiftTraceOver` (full multi-step simulation over
-that base). These new modules await local build validation. They retain all
-minFac/controller stacks while replacing only the sixteen quotient stacks.
-After this bridge is green, the large gap is the single combined-run
+The user has now build-validated the base-preserving modules
+`HighBandBinaryQuotientTM2LiftOver` and
+`HighBandBinaryQuotientTM2LiftTraceOver`. They retain all minFac/controller
+stacks while replacing only the sixteen quotient stacks, and lift the full
+source `Reaches` trace over an arbitrary live wrapper stack family.
+
+The new `HighBandBinaryQuotientTM2PostDivision` module (awaiting local build
+validation) composes that full trace with the terminal, even-restart, and
+odd-restart controller traces. Under explicit source output-shape hypotheses,
+it reaches halt for quotient one or the persistent restart label for a
+nonterminal quotient. It also requires the next-input buffer to start empty
+and the source quotient scratch stack to be empty at exit.
+
+After this composition is green, the large remaining machine gap is to
+derive those source-output hypotheses from the exact quotient arithmetic and
+the divisor/minFac setup, then establish the single combined-run
 factor-product/cofactor invariant, canonical `Nat.primeFactorsList` output,
 and the full `TM2OutputsInTime` bound with wrapper transition overhead.
-These are distinct from the source `Prog.cost` bound and the separate
+These remain distinct from the source `Prog.cost` bound and the separate
 restarted-call trace.
 
 The source stack invariant in
@@ -99,16 +108,16 @@ redirected there. The isolated-run embedding fills non-quotient stacks with
 empty words, so it is not sufficient by itself to preserve accumulated
 factors and the persistent cofactor across a real quotient call.
 
-The new `HighBandBinaryQuotientTM2LiftOver` and
-`HighBandBinaryQuotientTM2LiftTraceOver` modules (awaiting local build
-validation) generalize the statement and Reaches simulations over an
-arbitrary base stack family. The sixteen quotient stacks are replaced by the
-source execution state, while every other minFac/controller stack is retained.
+The `HighBandBinaryQuotientTM2LiftOver` and
+`HighBandBinaryQuotientTM2LiftTraceOver` modules are user-build-green. They
+generalize the statement and Reaches simulations over an arbitrary base
+stack family. The sixteen quotient stacks are replaced by the source
+execution state, while every other minFac/controller stack is retained.
 This is the correct interface for the live one-table factor-round invariant.
-The post-division terminal/even/odd dispatcher branch theorems have also been
-generalized to arbitrary incoming wrapper-local state: the first output pop
-overwrites that state before dispatch, matching the actual quotient return
-state. Those changes await local build validation as well.
+The post-division terminal/even/odd dispatcher branch theorems have also
+been generalized to arbitrary incoming wrapper-local state: the first output
+pop overwrites that state before dispatch, matching the actual quotient
+return state.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
