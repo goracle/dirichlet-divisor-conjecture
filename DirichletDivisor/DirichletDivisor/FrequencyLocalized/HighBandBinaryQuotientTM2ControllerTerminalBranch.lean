@@ -133,8 +133,9 @@ theorem quotientOneTerminalDispatchStacks_q
 one-step branch into terminal cleanup and then clear all six quotient work
 stacks plus the temporary next-input buffer. The final local state is the
 wrapper's designated initial state and the machine is halted. -/
-theorem highBandMinFacQuotientTerminalBranch_reaches
+theorem highBandMinFacQuotientTerminalBranch_reaches_of_state
     (M : HighBandMinFacMachine)
+    (state : QuotientLiftGlobalState M)
     (S : QuotientTerminalCleanupStacks M)
     (nrBits wBits dBits rBits seenBits : List Bool)
     (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = [true])
@@ -148,7 +149,7 @@ theorem highBandMinFacQuotientTerminalBranch_reaches
     Turing.TM2.Reaches
       (highBandMinFacQuotientProgram M)
       { l := some (Sum.inr quotientPrepareNextInputLabel)
-        var := quotientEmbedState M (some true)
+        var := state
         stk := S }
       { l := none
         var := Sum.inr (.inl (.inr none))
@@ -195,8 +196,16 @@ theorem highBandMinFacQuotientTerminalBranch_reaches
       highBandMinFacQuotientProgram M
         (Sum.inr quotientPrepareNextInputLabel) =
           quotientPrepareNextInputStmt M := rfl
-  have hOneStep := quotientPrepareNextInputStmt_one_step
+  have hOneStep0 := quotientPrepareNextInputStmt_one_step
     M S hOut hNext hQ
+  have hOneStep :
+      Turing.TM2.stepAux (quotientPrepareNextInputStmt M) state S =
+        { l := some (Sum.inr quotientTerminalClearDividendLabel)
+          var := quotientEmbedState M none
+          stk := quotientOneTerminalDispatchStacks M S } := by
+    rw [quotientPrepareNextInputStmt_stepAux_state_irrelevant
+      M state (quotientEmbedState M (some true)) S]
+    exact hOneStep0
   have hedge :
       ({ l := some (Sum.inr quotientTerminalClearDividendLabel)
          var := quotientEmbedState M none
@@ -216,7 +225,7 @@ theorem highBandMinFacQuotientTerminalBranch_reaches
       some (Turing.TM2.stepAux
         (highBandMinFacQuotientProgram M
           (Sum.inr quotientPrepareNextInputLabel))
-        (quotientEmbedState M (some true)) S)
+        state S)
     rw [hDispatch, hOneStep]
     rfl
 
@@ -228,6 +237,48 @@ theorem highBandMinFacQuotientTerminalBranch_reaches
       hNR' hW' hD' hR' hSeen' hQ' hBuffer'
 
   exact Relation.ReflTransGen.head hedge hCleanup
+
+/-- The standard quotient-local entry state is a special case of the
+state-independent post-division dispatcher theorem. -/
+theorem highBandMinFacQuotientTerminalBranch_reaches
+    (M : HighBandMinFacMachine)
+    (S : QuotientTerminalCleanupStacks M)
+    (nrBits wBits dBits rBits seenBits : List Bool)
+    (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = [true])
+    (hNext : S (nextInputBuffer M) = [])
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = [])
+    (hNR : S (quotientStack M ⟨sNR, by decide⟩) = nrBits)
+    (hW : S (quotientStack M ⟨sW, by decide⟩) = wBits)
+    (hD : S (quotientStack M ⟨sD, by decide⟩) = dBits)
+    (hR : S (quotientStack M ⟨sR, by decide⟩) = rBits)
+    (hSeen : S (quotientStack M ⟨sSEEN, by decide⟩) = seenBits) :
+    Turing.TM2.Reaches
+      (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientPrepareNextInputLabel)
+        var := quotientEmbedState M (some true)
+        stk := S }
+      { l := none
+        var := Sum.inr (.inl (.inr none))
+        stk :=
+          Function.update
+            (Function.update
+              (Function.update
+                (Function.update
+                  (Function.update
+                    (Function.update
+                      (Function.update
+                        (quotientOneTerminalDispatchStacks M S)
+                        (quotientStack M ⟨sNR, by decide⟩) [])
+                      (quotientStack M ⟨sW, by decide⟩) [])
+                    (quotientStack M ⟨sD, by decide⟩) [])
+                  (quotientStack M ⟨sR, by decide⟩) [])
+                (quotientStack M ⟨sSEEN, by decide⟩) [])
+              (quotientStack M ⟨sQ, by decide⟩) [])
+            (nextInputBuffer M) [] } := by
+  exact highBandMinFacQuotientTerminalBranch_reaches_of_state
+    M (quotientEmbedState M (some true)) S
+    nrBits wBits dBits rBits seenBits
+    hOut hNext hQ hNR hW hD hR hSeen
 
 end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
