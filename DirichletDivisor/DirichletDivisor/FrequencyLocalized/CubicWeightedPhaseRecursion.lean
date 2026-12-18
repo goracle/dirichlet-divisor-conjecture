@@ -44,12 +44,12 @@ theorem wExpIntegral_pow_eq_cexp (l : ℕ) (s w z : ℝ) :
     wExpIntegral (fun x : ℝ => ((x : ℂ)) ^ l) s w z =
       ∫ x in w..z, ((x : ℂ)) ^ l * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (s : ℂ) * (x : ℂ)) := by
   unfold wExpIntegral unitPhase
-  congr 1
-  funext x
-  congr 2
-  congr 1
-  push_cast
-  ring
+  refine intervalIntegral.integral_congr (fun x _ => ?_)
+  show ((x : ℂ)) ^ l * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((s * x : ℝ)) : ℂ)) =
+    ((x : ℂ)) ^ l * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (s : ℂ) * (x : ℂ))
+  have h : (((s * x : ℝ)) : ℂ) = (s : ℂ) * (x : ℂ) := by push_cast; ring
+  rw [h]
+  ring_nf
 
 theorem wExpIntegral_pow_succ {s : ℝ} (hs : s ≠ 0) (l : ℕ) (w z : ℝ) :
     wExpIntegral (fun x : ℝ => ((x : ℂ)) ^ (l + 1)) s w z =
@@ -70,7 +70,10 @@ theorem wExpIntegral_pow_succ {s : ℝ} (hs : s ≠ 0) (l : ℕ) (w z : ℝ) :
     rw [hcdef]
     push_cast
     ring
-  rw [wExpIntegral_pow_eq_cexp, wExpIntegral_pow_eq_cexp, hphase, hphase]
+  have hJ : ∀ n : ℕ, wExpIntegral (fun x : ℝ => ((x : ℂ)) ^ n) s w z =
+      ∫ x in w..z, ((x : ℂ)) ^ n * Complex.exp (c * (x : ℂ)) :=
+    fun n => wExpIntegral_pow_eq_cexp n s w z
+  rw [hJ, hJ, hphase, hphase]
   have hcont : ∀ n : ℕ, Continuous fun x : ℝ => ((x : ℂ)) ^ n * Complex.exp (c * (x : ℂ)) := by
     intro n
     first | fun_prop | continuity
@@ -89,10 +92,15 @@ theorem wExpIntegral_pow_succ {s : ℝ} (hs : s ≠ 0) (l : ℕ) (w z : ℝ) :
       simp_rw [hpt]
       exact ((continuous_const.mul (hcont l)).add (hcont (l + 1))).intervalIntegrable _ _)
   simp_rw [hpt] at hint
-  rw [intervalIntegral.integral_add
-    ((continuous_const.mul (hcont l)).intervalIntegrable _ _)
-    ((hcont (l + 1)).intervalIntegrable _ _),
-    intervalIntegral.integral_const_mul] at hint
+  have hi1 : IntervalIntegrable
+      (fun y : ℝ => ((l + 1 : ℕ) : ℂ) / c * (((y : ℂ)) ^ l * Complex.exp (c * (y : ℂ))))
+      MeasureTheory.volume w z :=
+    (continuous_const.mul (hcont l)).intervalIntegrable _ _
+  have hi2 : IntervalIntegrable
+      (fun y : ℝ => ((y : ℂ)) ^ (l + 1) * Complex.exp (c * (y : ℂ)))
+      MeasureTheory.volume w z :=
+    (hcont (l + 1)).intervalIntegrable _ _
+  rw [intervalIntegral.integral_add hi1 hi2, intervalIntegral.integral_const_mul] at hint
   have e1 : ((z : ℂ) ^ (l + 1) * Complex.exp (c * (z : ℂ)) - (w : ℂ) ^ (l + 1) *
       Complex.exp (c * (w : ℂ))) / c =
       (z : ℂ) ^ (l + 1) * Complex.exp (c * (z : ℂ)) / c -
