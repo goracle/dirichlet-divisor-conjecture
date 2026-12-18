@@ -116,11 +116,11 @@ theorem cubic_decouple_split (n j : ℕ) (a b c : ℝ) :
       (∫ x in (1 / 4 : ℝ)..(1 / 2 : ℝ), decoupleIntegrand n j a b c x) := by
   have hg := decoupleIntegrand_continuous n j a b c
   have h1 := intervalIntegral.integral_add_adjacent_intervals
-    (hg.intervalIntegrable (-(1 / 2) : ℝ) (-(1 / 4) : ℝ))
-    (hg.intervalIntegrable (-(1 / 4) : ℝ) (1 / 4 : ℝ))
+    (hg.intervalIntegrable (μ := MeasureTheory.volume) (-(1 / 2) : ℝ) (-(1 / 4) : ℝ))
+    (hg.intervalIntegrable (μ := MeasureTheory.volume) (-(1 / 4) : ℝ) (1 / 4 : ℝ))
   have h2 := intervalIntegral.integral_add_adjacent_intervals
-    (hg.intervalIntegrable (-(1 / 2) : ℝ) (1 / 4 : ℝ))
-    (hg.intervalIntegrable (1 / 4 : ℝ) (1 / 2 : ℝ))
+    (hg.intervalIntegrable (μ := MeasureTheory.volume) (-(1 / 2) : ℝ) (1 / 4 : ℝ))
+    (hg.intervalIntegrable (μ := MeasureTheory.volume) (1 / 4 : ℝ) (1 / 2 : ℝ))
   rw [← decoupleIntegrand_integral n j a b c, ← h2, ← h1]
 
 /-- The Euler–Maclaurin approximation of `K^{-j} Q`, stated with `cubicEMMain`. -/
