@@ -21,6 +21,7 @@ namespace HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
 open HighBandBinaryQuotientTM2Compiler
+open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2Step
 

@@ -61,6 +61,15 @@ theorem integral_unitPhase_mul_int (t : ℤ) :
         Complex.exp_add, hexp, mul_one]
     rw [h2, sub_self, zero_div]
 
+/-- Finite sums commute with interval integrals (robust to the `finset_sum`/`finsetSum` rename). -/
+theorem integral_sum_comm {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℂ) (a b : ℝ)
+    (h : ∀ i ∈ s, IntervalIntegrable (f i) MeasureTheory.volume a b) :
+    ∫ x in a..b, ∑ i ∈ s, f i x = ∑ i ∈ s, ∫ x in a..b, f i x := by
+  first
+    | exact intervalIntegral.integral_finsetSum h
+    | exact intervalIntegral.integral_finset_sum h
+    | exact integral_finset_sum s h
+
 /-- **Decoupling identity.** -/
 theorem cubic_decouple (n j : ℕ) (a b c : ℝ) :
     ∫ x in (-(1 / 2) : ℝ)..(1 / 2),
@@ -98,7 +107,7 @@ theorem cubic_decouple (n j : ℕ) (a b c : ℝ) :
       (((k : ℕ) : ℂ) ^ j * unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2 + c * (k : ℝ) ^ 3)) *
         unitPhase (x * (((k : ℤ) - (m : ℤ) : ℤ) : ℝ)) := fun m k =>
     continuous_const.mul (unitPhase_continuous.comp (continuous_id.mul continuous_const))
-  rw [intervalIntegral.integral_finset_sum (fun m _ =>
+  rw [integral_sum_comm _ _ _ _ (fun m _ =>
     (continuous_finset_sum _ fun k _ => hcont m k).intervalIntegrable _ _)]
   have hinner : ∀ m ∈ range n,
       ∫ x in (-(1 / 2) : ℝ)..(1 / 2), ∑ k ∈ range n,
@@ -108,7 +117,7 @@ theorem cubic_decouple (n j : ℕ) (a b c : ℝ) :
         (((k : ℕ) : ℂ) ^ j * unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2 + c * (k : ℝ) ^ 3)) *
           (if ((k : ℤ) - (m : ℤ)) = 0 then 1 else 0) := by
     intro m _
-    rw [intervalIntegral.integral_finset_sum (fun k _ => (hcont m k).intervalIntegrable _ _)]
+    rw [integral_sum_comm _ _ _ _ (fun k _ => (hcont m k).intervalIntegrable _ _)]
     refine sum_congr rfl fun k _ => ?_
     rw [intervalIntegral.integral_const_mul, integral_unitPhase_mul_int]
   rw [sum_congr rfl hinner, Finset.sum_comm]
