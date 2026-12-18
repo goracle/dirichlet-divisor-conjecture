@@ -878,6 +878,8 @@ The new generic lift is the main technical addition:
 - \`quotientMinFac_step_original_over\` and
   \`quotientMinFac_iterate_minFac_over\` lift each actual minFac execution
   step and the complete contract-provided finite run into the combined table.
+- \`quotientMinFacCall_evals_in_time_over\` preserves the exact original
+  \`M.machine.time\` budget while running over arbitrary live wrapper stacks.
 - \`quotientPrepareDividendRunStacks_preserves_minFac\` proves that the
   dividend-preparation loop does not alter the embedded minFac input.
   Companion lemmas preserve non-target quotient stacks.
