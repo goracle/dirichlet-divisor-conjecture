@@ -66,12 +66,19 @@ global quotient syntax tree, identifies each recorded global table entry
 with the corresponding local `compileAt` statement, and lifts the one-step
 source-operation theorem to the actual global table.
 
-The next module, `HighBandBinaryQuotientTM2CompileLoopTrace`, composes a
-loop's controller pop with assumed true/false body traces. It proves
-arbitrary finite controller-word consumption and exact agreement with
-`Prog.loopExec`, using the source WF invariant to show that each body
-preserves the unconsumed controller suffix. This module awaits local build
-validation; it is not yet the whole-program trace theorem.
+`HighBandBinaryQuotientTM2CompileLoopTrace` is now user-build-green.
+It composes a loop's controller pop with the recursive true/false body
+traces, consumes arbitrary finite controller words, and agrees exactly
+with `Prog.loopExec`. The source WF invariant proves each body preserves
+the unconsumed controller suffix.
+
+The new `HighBandBinaryQuotientTM2CompileTrace` module (awaiting local
+build validation) carries this recursion through every source constructor.
+For every valid compile context and well-formed subtree, it proves that the
+actual global quotient TM2 table reaches the configuration specified by
+`Prog.exec` at the static exit. The root corollary applies this to
+`binaryQuotientProgram). This is still an untimed control-flow simulation;
+it is not yet a bit-time or factor-round theorem.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
