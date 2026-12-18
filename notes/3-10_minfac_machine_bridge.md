@@ -73,15 +73,18 @@ next-input buffer, it derives the exact `encodeNat` output cases, proves
 the quotient scratch stack `sQ` empty, and composes all three controller
 branches.
 
-The newest source addition (awaiting local build validation) formalizes the
-prepared word arithmetic: cofactor LSB-first to leading-zero MSB-first
-dividend, factor LSB-first plus high-order zero padding to the fixed-width
-divisor, and the half-width divisor bound from the factor-fit inequality. It
-constructs an explicit sixteen-stack source state satisfying
-`HighBandBinaryQuotientInput` and proves a factor/cofactor-word corollary
-that invokes the combined TM2 post-division theorem from that state. This
-stack state is canonical but synthetic; the live wrapper snapshot still
-needs to be identified with it.
+The newest source additions (awaiting local build validation) prove
+the prepared word arithmetic and construct a synthetic sixteen-stack state
+satisfying `HighBandBinaryQuotientInput`. The new
+`HighBandBinaryQuotientTM2SetupSourceInput` goes further: it composes the
+actual factor-save, alignment, width-restoration, and divisor-transfer
+recursive stack snapshots and proves that their final source-stack view
+satisfies `HighBandBinaryQuotientInput`, assuming the prepared dividend,
+width markers, minFac output word, and initially empty work buffers at the
+minFac-return boundary. It also proves that the next-input buffer remains
+empty through these stack transformations. This is still a stack-snapshot
+theorem, not yet the composed TM2 reachability trace from factor-save entry
+to quotient root.
 
 The remaining global obligations are the single combined-run
 factor-product/cofactor invariant, canonical `Nat.primeFactorsList` output,
