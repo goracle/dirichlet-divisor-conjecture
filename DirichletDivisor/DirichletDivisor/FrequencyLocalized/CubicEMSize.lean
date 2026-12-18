@@ -102,7 +102,7 @@ theorem cubicIntegrand_em_remainder_lt (K j : ℕ) (hK : 4 ≤ K) (x c : ℝ) (h
         ((bernoulli (2 * M) - bernoulliFun (2 * M) (Int.fract y)) / (2 * M)! : ℝ) •
           iteratedDerivWithin (2 * M) (cubicIntegrand K j x c) (Icc (0 : ℝ) K) y‖ < ε :=
   lt_of_le_of_lt (cubicIntegrand_em_remainder_le K j (by omega) x c hM1)
-    (cubic_em_numeric K j hK x hx hc hε0 hε1 hM hΛ)
+    (cubic_em_numeric K j hK x c hx hc hε0 hε1 hM hΛ)
 
 end ThreeTen
 end DirichletDivisor
