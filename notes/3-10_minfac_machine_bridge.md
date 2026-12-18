@@ -46,16 +46,24 @@ The recursive source execution theorem is now user-build-green:
 simulation through every source constructor and specializes it to the full
 `binaryQuotientProgram`.
 
-The next proof target is transporting that whole trace through the disjoint
-stack/state/label embedding into the combined minFac/quotient table. The new
-`HighBandBinaryQuotientTM2LiftTrace` module (awaiting local build validation)
-proves the edge map and lifts reflexive-transitive reachability, ending at the
-wrapper's division-return port. Once that module is green, the subsequent
-large gap is the single combined-run factor-product/cofactor invariant,
-canonical `Nat.primeFactorsList` output, and the full
-`TM2OutputsInTime` bound with wrapper transition overhead. These are
-distinct from the source `Prog.cost` bound and the separate restarted-call
-trace.
+The user has now confirmed `HighBandBinaryQuotientTM2LiftTrace`
+green. It proves the quotient edge map and lifts reflexive-transitive
+reachability into the combined table, ending at the wrapper's division-return
+port. This first embedding sets non-quotient stacks to empty, so it validates
+the isolated quotient-table correspondence but does not preserve a live
+factor accumulator or persistent cofactor.
+
+The current proof target is the base-preserving version:
+`HighBandBinaryQuotientTM2LiftOver` (arbitrary-base stack installation and
+one-step statement simulation) and
+`HighBandBinaryQuotientTM2LiftTraceOver` (full multi-step simulation over
+that base). These new modules await local build validation. They retain all
+minFac/controller stacks while replacing only the sixteen quotient stacks.
+After this bridge is green, the large gap is the single combined-run
+factor-product/cofactor invariant, canonical `Nat.primeFactorsList` output,
+and the full `TM2OutputsInTime` bound with wrapper transition overhead.
+These are distinct from the source `Prog.cost` bound and the separate
+restarted-call trace.
 
 The source stack invariant in
 `HighBandBinaryQuotientTM2SourceInvariant` is now user-build-green. It proves
@@ -83,13 +91,24 @@ actual global quotient TM2 table reaches the configuration specified by
 `binaryQuotientProgram`. This is still an untimed control-flow simulation;
 it is not yet a bit-time or factor-round theorem.
 
-The new `HighBandBinaryQuotientTM2LiftTrace` module (awaiting local build
-validation) transports every edge of this source trace through the quotient
+The `HighBandBinaryQuotientTM2LiftTrace` module is user-build-green.
+It transports every edge of this source trace through the quotient
 stack/state/label embedding into the combined minFac/quotient table. Its root
 theorem ends at the wrapper's division-return label, with the source halt
-redirected there. This proves that the quotient subroutine is executable as a
-subroutine of the actual combined table, but it does not yet establish the
-whole factor-round invariant or its timed bound.
+redirected there. The isolated-run embedding fills non-quotient stacks with
+empty words, so it is not sufficient by itself to preserve accumulated
+factors and the persistent cofactor across a real quotient call.
+
+The new `HighBandBinaryQuotientTM2LiftOver` and
+`HighBandBinaryQuotientTM2LiftTraceOver` modules (awaiting local build
+validation) generalize the statement and Reaches simulations over an
+arbitrary base stack family. The sixteen quotient stacks are replaced by the
+source execution state, while every other minFac/controller stack is retained.
+This is the correct interface for the live one-table factor-round invariant.
+The post-division terminal/even/odd dispatcher branch theorems have also been
+generalized to arbitrary incoming wrapper-local state: the first output pop
+overwrites that state before dispatch, matching the actual quotient return
+state. Those changes await local build validation as well.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
