@@ -624,6 +624,7 @@ theorem quotientMinFacCall_reaches_setupStart
       ∧ HighBandBinaryQuotientSetupStart
           M (Computability.encodeNat n)
             (Computability.encodeNat (Nat.minFac n)) Sret
+      ∧ Sret (persistentCofactor M) = []
       ∧ (∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
           Sret (Sum.inl k) = []) := by
   classical
@@ -808,6 +809,11 @@ theorem quotientMinFacCall_reaches_setupStart
         outputEmpty := hScratch ⟨sOUT, by decide⟩ (by decide) (by decide)
         seenEmpty := hScratch ⟨sSEEN, by decide⟩ (by decide) (by decide) }
 
+  have hPersistentCofactorEmpty :
+      Sret (persistentCofactor M) = [] := by
+    change S₁ (persistentCofactor M) = []
+    exact quotientPrepareDividendRunStacks_cofactor M S₀ cofactorBits
+
   have hOtherMinFac :
       ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
         Sret (Sum.inl k) = [] := by
@@ -816,7 +822,7 @@ theorem quotientMinFacCall_reaches_setupStart
     rw [highBand_minFac_halt_other_stack_empty M n k hk]
     rfl
 
-  exact ⟨Sret, hWhole, hSetup, hOtherMinFac⟩
+  exact ⟨Sret, hWhole, hSetup, hPersistentCofactorEmpty, hOtherMinFac⟩
 
 /-- Arithmetic inputs for the factor-round theorem are supplied by the actual
 minFac function: minFac n divides n, is positive, and the quotient is positive
@@ -851,7 +857,7 @@ theorem quotientMinFacCall_reaches_factorRound
         final
       ∧ (final.l = none ∨
         final.l = some (Sum.inr (.inl (true, true)))) := by
-  obtain ⟨Sret, hCall, hStart, _hOtherMinFac⟩ :=
+  obtain ⟨Sret, hCall, hStart, _hCofactorEmpty, _hOtherMinFac⟩ :=
     quotientMinFacCall_reaches_setupStart M n hn base hbase
   have hdiv :
       highBandBinaryValueLSB (Computability.encodeNat (Nat.minFac n)) ∣
