@@ -32,6 +32,7 @@ import DirichletDivisor.FrequencyLocalized.QuadSumRounding
 import DirichletDivisor.FrequencyLocalized.QuadWeightedEval
 import DirichletDivisor.FrequencyLocalized.CubicWeightPoly
 import DirichletDivisor.FrequencyLocalized.CubicPoleSumEval
+import DirichletDivisor.FrequencyLocalized.CubicPolyCoeffBound
 import DirichletDivisor.FrequencyLocalized.LowEvaluatorTerms
 import DirichletDivisor.FrequencyLocalized.CubicMomentTable
 import DirichletDivisor.FrequencyLocalized.CubicEnvelope
