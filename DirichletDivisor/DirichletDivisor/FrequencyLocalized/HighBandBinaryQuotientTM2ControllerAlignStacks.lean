@@ -46,63 +46,63 @@ theorem quotientAlignMarkerWord_succ (M : HighBandMinFacMachine) (n : ℕ) :
   unfold quotientAlignMarkerWord
   rfl
 
-private theorem quotientAlign_width_ne_count (M : HighBandMinFacMachine) :
+theorem quotientAlign_width_ne_count (M : HighBandMinFacMachine) :
     quotientAlignWidthStack M ≠ quotientAlignCountStack M := by
   intro h
   have hidx := quotientStack_injective M h
   exact (by decide : quotientAlignWidthIndex ≠ quotientAlignCountIndex) hidx
 
-private theorem quotientAlign_width_ne_divisor (M : HighBandMinFacMachine) :
+theorem quotientAlign_width_ne_divisor (M : HighBandMinFacMachine) :
     quotientAlignWidthStack M ≠ quotientAlignDivisorStack M := by
   intro h
   have hidx := quotientStack_injective M h
   exact (by decide : quotientAlignWidthIndex ≠ quotientAlignDivisorIndex) hidx
 
-private theorem quotientAlign_width_ne_stash (M : HighBandMinFacMachine) :
+theorem quotientAlign_width_ne_stash (M : HighBandMinFacMachine) :
     quotientAlignWidthStack M ≠ quotientAlignStashStack M := by
   intro h
   have hidx := quotientStack_injective M h
   exact (by decide : quotientAlignWidthIndex ≠ quotientAlignStashIndex) hidx
 
-private theorem quotientAlign_count_ne_divisor (M : HighBandMinFacMachine) :
+theorem quotientAlign_count_ne_divisor (M : HighBandMinFacMachine) :
     quotientAlignCountStack M ≠ quotientAlignDivisorStack M := by
   intro h
   have hidx := quotientStack_injective M h
   exact (by decide : quotientAlignCountIndex ≠ quotientAlignDivisorIndex) hidx
 
-private theorem quotientAlign_count_ne_stash (M : HighBandMinFacMachine) :
+theorem quotientAlign_count_ne_stash (M : HighBandMinFacMachine) :
     quotientAlignCountStack M ≠ quotientAlignStashStack M := by
   intro h
   have hidx := quotientStack_injective M h
   exact (by decide : quotientAlignCountIndex ≠ quotientAlignStashIndex) hidx
 
-private theorem quotientAlign_divisor_ne_stash (M : HighBandMinFacMachine) :
+theorem quotientAlign_divisor_ne_stash (M : HighBandMinFacMachine) :
     quotientAlignDivisorStack M ≠ quotientAlignStashStack M := by
   intro h
   have hidx := quotientStack_injective M h
   exact (by decide : quotientAlignDivisorIndex ≠ quotientAlignStashIndex) hidx
 
-private theorem quotientAlign_divisor_ne_width (M : HighBandMinFacMachine) :
+theorem quotientAlign_divisor_ne_width (M : HighBandMinFacMachine) :
     quotientAlignDivisorStack M ≠ quotientAlignWidthStack M :=
   (quotientAlign_width_ne_divisor M).symm
 
-private theorem quotientAlign_count_ne_width (M : HighBandMinFacMachine) :
+theorem quotientAlign_count_ne_width (M : HighBandMinFacMachine) :
     quotientAlignCountStack M ≠ quotientAlignWidthStack M :=
   (quotientAlign_width_ne_count M).symm
 
-private theorem quotientAlign_divisor_ne_count (M : HighBandMinFacMachine) :
+theorem quotientAlign_divisor_ne_count (M : HighBandMinFacMachine) :
     quotientAlignDivisorStack M ≠ quotientAlignCountStack M :=
   (quotientAlign_count_ne_divisor M).symm
 
-private theorem quotientAlign_stash_ne_count (M : HighBandMinFacMachine) :
+theorem quotientAlign_stash_ne_count (M : HighBandMinFacMachine) :
     quotientAlignStashStack M ≠ quotientAlignCountStack M :=
   (quotientAlign_count_ne_stash M).symm
 
-private theorem quotientAlign_stash_ne_width (M : HighBandMinFacMachine) :
+theorem quotientAlign_stash_ne_width (M : HighBandMinFacMachine) :
     quotientAlignStashStack M ≠ quotientAlignWidthStack M :=
   (quotientAlign_width_ne_stash M).symm
 
-private theorem quotientAlign_stash_ne_divisor (M : HighBandMinFacMachine) :
+theorem quotientAlign_stash_ne_divisor (M : HighBandMinFacMachine) :
     quotientAlignStashStack M ≠ quotientAlignDivisorStack M :=
   (quotientAlign_divisor_ne_stash M).symm
 
@@ -286,7 +286,6 @@ theorem quotientAlignFinishStacks_stash
   exact (Function.update_of_ne (quotientAlign_stash_ne_count M) _ _).trans
     (Function.update_of_ne (quotientAlign_stash_ne_width M) _ _)
 
-/-- Branching on a true predicate. -/
 end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
 end DirichletDivisor
