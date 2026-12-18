@@ -180,7 +180,9 @@ theorem expCoeff_error (p k : ℕ) :
   have e : val p ⟨R, 0⟩ - ((k.factorial : ℂ))⁻¹ =
       (((R : ℝ) / 2 ^ p - (k.factorial : ℝ)⁻¹ : ℝ) : ℂ) := by
     rw [hc]
-    apply Complex.ext <;> simp [val]
+    apply Complex.ext <;>
+      simp only [val, Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im] <;>
+      simp
   rw [e, Complex.norm_real, Real.norm_eq_abs]
   have e2 : (R : ℝ) / 2 ^ p - (k.factorial : ℝ)⁻¹ =
       ((R : ℝ) - 2 ^ p / (k.factorial : ℝ)) / 2 ^ p := by
@@ -227,7 +229,10 @@ theorem expI_error_aux (p n : ℕ) (hn : 0 < n) (T : ℤ) (hT : |(T : ℝ)| ≤ 
         n * (1 / 2 ^ (p + 1) + 1 / 2 ^ p) := by
   have hD : (0 : ℝ) < 2 ^ p := by positivity
   have hval : val p ⟨0, T⟩ = Complex.I * (((T : ℝ) / 2 ^ p : ℝ) : ℂ) := by
-    apply Complex.ext <;> simp [val]
+    apply Complex.ext <;>
+      simp only [val, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+        Complex.ofReal_re, Complex.ofReal_im] <;>
+      simp
   have hxn : ‖Complex.I * (((T : ℝ) / 2 ^ p : ℝ) : ℂ)‖ ≤ 1 := by
     rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_div,
       abs_of_pos hD, div_le_one hD]
@@ -284,8 +289,8 @@ theorem expI_error (p : ℕ) (T : ℤ) (hT : |(T : ℝ)| ≤ 2 ^ p) :
       (3 / 2 * ((p + 4 : ℕ) : ℝ)) / 2 ^ p := by
     rw [pow_succ]
     first | (field_simp; ring) | field_simp
-  have e4 : 1 / (8 * 2 ^ p) = (1 / 8) / 2 ^ p := by
-    rw [div_div]
+  have e4 : (1 : ℝ) / (8 * 2 ^ p) = (1 / 8) / 2 ^ p := by
+    ring
   have e5 : 2 * ((p : ℝ) + 4) / 2 ^ p = (2 * ((p + 4 : ℕ) : ℝ)) / 2 ^ p := by
     push_cast
     ring
