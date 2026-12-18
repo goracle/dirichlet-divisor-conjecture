@@ -51,6 +51,40 @@ theorem wExpIntegral_pow_closed {s : ℝ} (hs : s ≠ 0) (l : ℕ) (w z : ℝ) :
     simp only [Gcoef]
     ring
 
+/-- Explicit expansion of `Gcoef`: `G_l(x) = ∑_{i ≤ l} (-1)^{l-i} (l!/i!) x^i / c^{l-i+1}`. -/
+theorem Gcoef_expand (c : ℂ) (hc : c ≠ 0) (l : ℕ) (x : ℂ) :
+    Gcoef c l x = ∑ i ∈ range (l + 1),
+      ((-1 : ℂ) ^ (l - i) * ((l.factorial : ℕ) : ℂ) / ((i.factorial : ℕ) : ℂ)) * x ^ i /
+        c ^ (l - i + 1) := by
+  induction l with
+  | zero => simp [Gcoef]
+  | succ l ih =>
+    rw [Gcoef, ih, Finset.mul_sum, sum_range_succ _ (l + 1)]
+    have hterm : ∀ i ∈ range (l + 1),
+        -((((l + 1 : ℕ) : ℂ) / c) * (((-1 : ℂ) ^ (l - i) * ((l.factorial : ℕ) : ℂ) /
+            ((i.factorial : ℕ) : ℂ)) * x ^ i / c ^ (l - i + 1))) =
+          ((-1 : ℂ) ^ (l + 1 - i) * (((l + 1).factorial : ℕ) : ℂ) / ((i.factorial : ℕ) : ℂ)) *
+            x ^ i / c ^ (l + 1 - i + 1) := by
+      intro i hi
+      have hi' : i < l + 1 := mem_range.mp hi
+      have e1 : l + 1 - i = (l - i) + 1 := by omega
+      have hf : ((i.factorial : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero i
+      rw [e1, Nat.factorial_succ]
+      push_cast
+      field_simp
+      ring
+    have htop : ((-1 : ℂ) ^ (l + 1 - (l + 1)) * (((l + 1).factorial : ℕ) : ℂ) /
+        (((l + 1).factorial : ℕ) : ℂ)) * x ^ (l + 1) / c ^ (l + 1 - (l + 1) + 1) =
+        x ^ (l + 1) / c := by
+      have hf : (((l + 1).factorial : ℕ) : ℂ) ≠ 0 := by
+        exact_mod_cast Nat.factorial_ne_zero _
+      rw [Nat.sub_self]
+      field_simp
+      simp
+    rw [htop, sub_eq_add_neg, add_comm, ← Finset.sum_neg_distrib]
+    congr 1
+    exact sum_congr rfl hterm
+
 /-- **Closed form of the far-part boundary integral against the quadratic sum.** -/
 theorem far_integral_closed (n l : ℕ) (a b t w z : ℝ) (hnz : ∀ m < n, t - (m : ℝ) ≠ 0) :
     ∫ x in w..z, quadSumF n a b x * (((x : ℂ)) ^ l * unitPhase (t * x)) =
