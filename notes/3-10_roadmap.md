@@ -22,8 +22,9 @@ now build-validated.
   isolated-run trace lift into the combined table are user-build-green.
   The base-preserving lift over arbitrary minFac/controller stacks and the
   complete post-division terminal/even/odd branch composition are now
-  user-build-green. The new arithmetic dispatcher corollary is source-added
-  and awaits the next local build.
+  user-build-green. The arithmetic dispatcher corollary has also been
+  confirmed green. Its newest prepared-word arithmetic and stack-construction
+  additions await the next local build.
 - The terminal branch clears its work stacks and halts while preserving the
   factor accumulator. The nonterminal branches stream the quotient, restore
   the persistent cofactor, and clean the work area before restarting.
@@ -78,28 +79,33 @@ factor-round theorem.
 **Remaining factoring-machine obligations:** the complete compiled quotient
 `Reaches` simulation and its base-preserving lift are now build-validated.
 `HighBandBinaryQuotientTM2PostDivision` composes that trace with all three
-controller branches and is user-build-green. The newly added
-`HighBandBinaryQuotientTM2PostDivisionArithmetic` derives the terminal /
-even / odd output cases from the exact `encodeNat(dividend/divisor)`
-arithmetic theorem and proves that quotient scratch `sQ` is empty; it
-requires the prepared source input contract, divisibility, a positive
-quotient, and an initially empty next-input buffer, and awaits local build
-validation.
+controller branches and is user-build-green. The core
+`HighBandBinaryQuotientTM2PostDivisionArithmetic` dispatcher corollary is
+also user-build-green: it derives the terminal / even / odd output cases
+from the exact `encodeNat(dividend/divisor)` arithmetic theorem and proves
+that quotient scratch `sQ` is empty, under the prepared source-input
+contract, divisibility, a positive quotient, and an empty next-input buffer.
 
-The next proof step is to derive `HighBandBinaryQuotientInput` directly from
-the already-proved dividend preparation, factor-save, alignment, width
-restoration, and divisor-transfer traces. In particular, identify the
-prepared MSB-first dividend value with the persistent cofactor, identify the
-padded LSB-first divisor with the captured `Nat.minFac`, prove the zeroed
-work-stack conditions, and carry the empty next-input-buffer fact into the
-base stack. Then compose minFac return, setup, arithmetic quotient dispatch,
-and the factor/cofactor update as one round. After that, prove the global
-invariant
-`n = (product of accumulated factors) * current cofactor`, canonical
-`Nat.primeFactorsList` output for the *single combined run*, and a full
-machine `TM2OutputsInTime` / transition-overhead theorem. Keep source
-`Prog.cost`, the separate restarted-call trace, and the combined finite-TM2
-transition count distinct.
+The latest source addition (awaiting local build validation) formalizes the
+word-level setup arithmetic. It proves that reversing the cofactor's
+LSB-first word and prepending zero preserves its value; appending high-order
+zeroes to the factor word produces exactly the fixed-width LSB-first divisor;
+and the factor-length bound implies the strict half-width divisor bound.
+It then constructs an explicit source stack family satisfying
+`HighBandBinaryQuotientInput` and gives a factor/cofactor-word corollary that
+feeds this synthetic prepared state into the actual combined TM2 dispatcher.
+This is not yet a theorem about the live controller snapshot.
+
+The next proof step is to identify the controller's composed setup snapshot
+with that explicit prepared source stack family. Start at minFac return with
+the factor output word and dividend-preparation state, then compose factor
+save, alignment, width restoration, and divisor transfer. Prove the final
+sixteen quotient stacks match the canonical prepared family and that the
+next-input buffer remains empty. Then the factor/cofactor arithmetic and
+post-division corollary can be applied to the actual wrapper trace, before
+proving the global factor-list invariant, canonical output, and one-run time
+bound. Keep source `Prog.cost`, the separate restarted-call trace, and the
+combined finite-TM2 transition count distinct.
 
 **Source stack invariant (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2SourceInvariant` proves that any source
