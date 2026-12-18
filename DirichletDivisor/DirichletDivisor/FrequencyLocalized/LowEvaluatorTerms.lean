@@ -110,5 +110,73 @@ theorem thetaEvalTerms_polylog_auto (A p n N : ℕ) (hA : 1 ≤ A)
   have hlog : Nat.log 2 n ≤ Nat.log 2 N := Nat.log_mono_right hn
   nlinarith [Nat.zero_le (Nat.log 2 N)]
 
+
+/-! ### A cost recursion mirroring `thetaEvalAux` -/
+
+/-- Terms per recursion level at kernel scale `L`. -/
+def thetaLevelTerms (p L : ℕ) : ℕ := 2 * kernelKtTerms p L + 4
+
+theorem thetaLevelTerms_mono (p : ℕ) {L L' : ℕ} (h : L ≤ L') :
+    thetaLevelTerms p L ≤ thetaLevelTerms p L' := by
+  unfold thetaLevelTerms kernelKtTerms kernelBaseTerms kernelM kernelN
+  have h1 : 7 * (p + L + 4 + kernelK p) + (6 + kernelK p) +
+      (p + L + 4 + kernelK p) ≤
+      7 * (p + L' + 4 + kernelK p) + (6 + kernelK p) + (p + L' + 4 + kernelK p) := by omega
+  have := Nat.mul_le_mul_left (kernelK p) h1
+  omega
+
+/-- Series-term cost of `thetaEvalAux`, following its branches: free for `n = 0`, `n` terms for
+a direct sum, and one level's kernel work plus the recursive cost otherwise. -/
+noncomputable def thetaEvalCostAux (p : ℕ) : ℕ → ℕ → ℝ → ℝ → ℕ
+  | 0, _, _, _ => 0
+  | f + 1, n, z, τ =>
+    if n = 0 then 0
+    else if τ ≤ 0 then n
+    else if 2 * (n : ℝ) * τ < 1 then n
+    else thetaLevelTerms p (Nat.log 2 n + 1) +
+      thetaEvalCostAux p f (thetaDualLen n τ) (thetaNZ z τ).1 (thetaNZ z τ).2.1
+
+/-- **Cost bound for the recursion**: `n` direct-sum terms at worst plus `f` levels. -/
+theorem thetaEvalCostAux_le (p : ℕ) :
+    ∀ (f n : ℕ) (z τ : ℝ), 0 ≤ τ → τ ≤ 1 / 4 →
+      thetaEvalCostAux p f n z τ ≤ n + f * thetaLevelTerms p (Nat.log 2 n + 1) := by
+  intro f
+  induction f with
+  | zero => intro n z τ _ _; simp [thetaEvalCostAux]
+  | succ f ih =>
+    intro n z τ h0 h1
+    unfold thetaEvalCostAux
+    by_cases hn : n = 0
+    · simp [hn]
+    by_cases ht : τ ≤ 0
+    · simp [hn, ht]
+    by_cases hs : 2 * (n : ℝ) * τ < 1
+    · simp [hn, ht, hs]
+    simp only [hn, ht, hs, if_false]
+    obtain ⟨_, hb2, hb3⟩ := thetaNormalize_bounds (z / (2 * τ)) (-1 / (4 * τ))
+    have hih := ih (thetaDualLen n τ) (thetaNZ z τ).1 (thetaNZ z τ).2.1 hb2 hb3
+    have hm : 2 * thetaDualLen n τ ≤ n := dual_length_le_half n τ h0 h1
+    have hlog : Nat.log 2 (thetaDualLen n τ) ≤ Nat.log 2 n :=
+      Nat.log_mono_right (by omega)
+    have hmono := thetaLevelTerms_mono p (Nat.succ_le_succ hlog)
+    have := Nat.mul_le_mul_left f hmono
+    nlinarith [hih, this]
+
+/-- The cost of `thetaEval`: the recursion on normalised arguments, with the full fuel. -/
+noncomputable def thetaEvalCost (p n : ℕ) (z τ : ℝ) : ℕ :=
+  thetaEvalCostAux p (Nat.log 2 n + 1) n (thetaNormalize z τ).1 (thetaNormalize z τ).2.1
+
+/-- **Total series terms of `thetaEval`**: at most `n` (a possible direct sum) plus the
+level ledger.  The direct sum can only occur at the leaf or when the normalised `τ` is below
+`1/(2n)`. -/
+theorem thetaEvalCost_le (p n : ℕ) (z τ : ℝ) :
+    thetaEvalCost p n z τ ≤ n + thetaEvalTerms p (Nat.log 2 n + 1) n := by
+  obtain ⟨_, hb2, hb3⟩ := thetaNormalize_bounds z τ
+  have := thetaEvalCostAux_le p (Nat.log 2 n + 1) n _ _ hb2 hb3
+  have e : thetaEvalTerms p (Nat.log 2 n + 1) n =
+      (Nat.log 2 n + 1) * thetaLevelTerms p (Nat.log 2 n + 1) := rfl
+  rw [e]
+  exact this
+
 end ThreeTen
 end DirichletDivisor
