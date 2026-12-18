@@ -3,7 +3,7 @@
 ## Live controller checkpoint (2026-12-17; refreshed after source-invariant validation)
 
 The user has confirmed a green build through
-`HighBandBinaryQuotientTM2ControllerFactorSaveRun`. The green
+`HighBandBinaryQuotientTM2PostDivision`. The green
 configuration-level controller chain now includes:
 
 - combined finite TM2 table and one-call minFac lift;
@@ -15,7 +15,9 @@ configuration-level controller chain now includes:
 - arbitrary-length dividend preparation, including leading-zero and width
   markers;
 - arbitrary-length factor-save, including accumulator delimiter, MSB-first
-  divisor copy on sQ, and factor-width markers on sCNT.
+  divisor copy on sQ, and factor-width markers on sCNT;
+- the base-preserving complete quotient trace and its terminal/even/odd
+  post-division controller compositions.
 
 The user has build-validated `HighBandBinaryQuotientFactorFit`, which proves
 the encoded factor fits within the cofactor's dividend width after the extra
@@ -59,16 +61,22 @@ The user has now build-validated the base-preserving modules
 stacks while replacing only the sixteen quotient stacks, and lift the full
 source `Reaches` trace over an arbitrary live wrapper stack family.
 
-The new `HighBandBinaryQuotientTM2PostDivision` module (awaiting local build
-validation) composes that full trace with the terminal, even-restart, and
-odd-restart controller traces. Under explicit source output-shape hypotheses,
-it reaches halt for quotient one or the persistent restart label for a
-nonterminal quotient. It also requires the next-input buffer to start empty
-and the source quotient scratch stack to be empty at exit.
+The user has now confirmed `HighBandBinaryQuotientTM2PostDivision`
+green. It composes the base-preserving complete quotient trace with the
+terminal, even-restart, and odd-restart controller traces, retaining the
+live wrapper base stacks and real quotient return state.
 
-After this composition is green, the large remaining machine gap is to
-derive those source-output hypotheses from the exact quotient arithmetic and
-the divisor/minFac setup, then establish the single combined-run
+The new `HighBandBinaryQuotientTM2PostDivisionArithmetic` source module
+(awaiting local build validation) removes the explicit source output-shape
+hypotheses: under `HighBandBinaryQuotientInput`, divisibility, positive
+quotient, and an empty next-input buffer, it derives the exact
+`encodeNat` output cases and proves the quotient scratch stack `sQ` is
+empty at exit. It composes these facts with all three existing controller
+branches. The next proof task is to derive the prepared source-input
+contract and empty next-input condition from the concrete wrapper setup
+traces, then connect the resulting quotient to the cofactor update.
+
+The remaining global obligations are the single combined-run
 factor-product/cofactor invariant, canonical `Nat.primeFactorsList` output,
 and the full `TM2OutputsInTime` bound with wrapper transition overhead.
 These remain distinct from the source `Prog.cost` bound and the separate
