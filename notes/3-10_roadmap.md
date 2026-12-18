@@ -49,16 +49,27 @@ markers, places exactly `w-e` zeroes on `sD`, stashes exactly `w` width
 markers on `sNT`, and reaches width restoration. This is configuration-level
 `Reaches`, not a time bound.
 
-**Next controller phase:** transfer the buffered MSB-first factor word from
-sQ onto sD in LSB-first order and enter the quotient syntax-tree root. The
-width-restore statement is now proved separately:
+**Width restoration (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2ControllerRestoreWidthSteps` proves each local
 pop/push transition, while `...RestoreWidthTrace` proves arbitrary-length
 reachability. Given `w` true markers on `sNT`, it empties `sNT`, restores
-exactly `w` markers to `sW`, and reaches the divisor-transfer label. This
-addition awaits local build validation. The alignment invariant in
-`...AlignTrace` supplies those markers, and the factor-fit precondition is
-provided by the build-validated `HighBandBinaryQuotientFactorFit`.
+exactly `w` markers to `sW`, and reaches the divisor-transfer label.
+
+**Latest source addition, awaiting local build validation:**
+`HighBandBinaryQuotientTM2ControllerTransferDivisorSteps` and
+`...TransferDivisorTrace` formalize the final setup loop in separate files.
+The step module proves the one-bit transition; the trace module proves that
+for an arbitrary MSB-first word `word` on `sQ`, the machine empties `sQ`,
+prepends `word.reverse` to `sD`, and reaches the quotient syntax-tree root.
+Its factor-specific corollary says that factor-save's `factorBits.reverse`
+buffer becomes `factorBits` on `sD`, ahead of the high-order zero padding
+created by alignment. The `...TransferDivisorRun` file is a compatibility
+import facade registered in the root aggregator. This is configuration-level
+reachability only; it does not yet bound transition time.
+
+The alignment invariant in `...AlignTrace` supplies the padding and stash
+markers, and the factor-fit precondition is provided by the build-validated
+`HighBandBinaryQuotientFactorFit`.
 
 **Remaining factoring-machine obligations:** after the three setup phases,
 prove a full factor-round simulation connecting the minFac call, compiled
