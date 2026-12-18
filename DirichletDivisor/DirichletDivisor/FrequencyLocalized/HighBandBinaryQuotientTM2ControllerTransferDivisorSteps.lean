@@ -56,7 +56,7 @@ theorem quotientTransferDivisorPushStacks_q
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   dsimp [quotientTransferDivisorPushStacks]
-  exact Function.update_of_ne (Ne.symm (quotientTransfer_q_ne_divisor M)) _ _
+  exact Function.update_of_ne (quotientTransfer_q_ne_divisor M) _ _
 
 /-- The popped factor bit is prepended to the divisor stack. -/
 theorem quotientTransferDivisorPushStacks_divisor
