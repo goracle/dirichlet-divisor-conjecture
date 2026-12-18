@@ -228,7 +228,10 @@ theorem quotientMinFac_iterate_minFac_over
       rw [hmid] at hh
       cases o with
       | none =>
-          exact absurd hh (by simp)
+          first
+            | cases hh
+            | exact Option.noConfusion hh
+            | exact absurd hh (by intro h; cases h)
       | some cmid =>
           have hOldStep :
               Turing.TM2.step M.machine.tm.m cmid = some c₁ := hh
