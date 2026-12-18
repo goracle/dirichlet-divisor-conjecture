@@ -826,3 +826,46 @@ rather than another table-construction declaration. Next prove the even
 (low-bit false) and odd nonterminal (low bit true, at least one further bit)
 dispatch transitions, then the per-stack cleanup and cofactor restoration
 loops. A complete round trace and global invariant remain separate tasks.
+
+## Full post-minFac-return factor-round trace (2026-12-18; pending build)
+
+Added `HighBandBinaryQuotientTM2FactorRound.lean`, imported by the
+`FrequencyLocalized.lean` aggregator.
+
+- `quotientControllerSourceStackView_lift` proves that restricting the
+  natural-index source view to the finite quotient stack indices and installing
+  it over the same wrapper base recovers the entire live wrapper stack family.
+- `quotientSetupAtDivision_reaches_quotientRoot` composes
+  `quotientSaveFactor_reaches`,
+  `quotientAlignDivisor_reaches`,
+  `quotientRestoreWidth_reaches`, and
+  `quotientTransferDivisor_factor_reaches` into one TM2 reachability trace.
+  The endpoint is the compiled quotient root, not merely a recursive stack
+  snapshot.
+- `quotientFactorRound_reaches_postdivision_of_dvd` then applies
+  `binaryQuotientTM2Program_reaches_postdivision_of_dvd` and carries the
+  entire trace from the minFac-return label to either halt (quotient one) or
+  the exact even/odd restart configurations.
+
+The start contract remains explicit:
+`HighBandBinaryQuotientSetupStart` supplies prepared dividend/width stacks,
+the buffered minFac output, empty quotient scratch stacks, and an empty
+next-input buffer. The arithmetic hypotheses supply factor divisibility and
+positive quotient. Thus this is a complete **conditional untimed round trace**,
+not yet the repeated-factorization theorem.
+
+Remaining factoring obligations:
+1. Derive the setup-start boundary from the actual embedded minFac terminal
+   configuration and the preceding persistent-cofactor preparation trace.
+2. Prove the product invariant
+   `original input = product(accumulated factors) * current cofactor`
+   across the restart loop, and derive the terminal encoded factor list.
+3. Prove/charge the combined TM2 transition count, including the minFac call,
+   all copying/cleanup passes, quotient compilation overhead, and accumulator
+   growth.
+
+Validation caveat: this module was committed after the user's green baseline,
+but has not yet been compiled. No `lean`/`lake` executable was available in
+the authoring environment, and GitHub Actions returned no runs for the branch.
+Run the local project `lake build` and resolve any failures before treating
+these theorems as green.
