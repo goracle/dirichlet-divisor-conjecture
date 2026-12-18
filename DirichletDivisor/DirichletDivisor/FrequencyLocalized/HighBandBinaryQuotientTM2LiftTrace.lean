@@ -21,6 +21,7 @@ namespace HighBandBinaryQuotientTM2LiftTrace
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
 open HighBandBinaryQuotientTM2Compiler
+open HighBandBinaryQuotientTM2Step
 open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientTM2CompileTrace
