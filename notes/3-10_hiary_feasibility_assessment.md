@@ -94,17 +94,27 @@ Caveats (this is a back-of-envelope derivation; none of it is checked in Lean):
 4. A smarter hybrid (Hiary-free for large X, something cleverer near X0) might do better than 11/36; I did not look.
 5. This changes the headline exponent. Whether 11/36 is a satisfactory target is a project decision.
 
-## 4. Recommendation
+## 4. Decision (project owner, 2026-12-17): keep the 3/10 target and push on with Hiary
 
-Resolve the |q3| concern as closed (nothing to do). Treat Hiary's cubic evaluator (Sections 4-5) as **high-risk, long-horizon**: do not
-spend further effort on it until (a) someone reads Section 5 against the PDF and (b) a decision is made about the headline exponent.
-In the meantime, the cheaper and lower-risk plan is: (1) finish the low-band cost model (needed under every plan); (2) finish the factoring
-machine; (3) sanity-check the elementary route's exponent bookkeeping on paper, then, if 11/36 is acceptable, generalize the low-mode
-Taylor-absorption modules to the finer subblock splitting. If 3/10 must be kept, keep the Hiary contract hypotheses
-(`CubicMomentSpec`, `PaperCubicAccuracy`) as an explicit named assumption in the final theorem and say so, rather than expect to discharge them soon.
+The earlier draft of this section recommended parking the cubic evaluator and treating 3/10 as negotiable. That was the wrong call for
+this project: the goal is 3/10 and the risk analysis above is for scheduling, not for abandoning it. Section 3 (the 11/36 elementary route) stays
+in this note only as insurance if a specific lemma turns out to be unprovable; it is **not** being pursued.
+
+Proposed order of attack on the faithful route (each item a separable module group, building on green `Cubic*` work):
+1. Lemma 5.3 first. It needs only Euler-Maclaurin pieces we already have, unit-subinterval Taylor, and a quadratic-sum oracle.
+   Check whether `lowMomentEval` / `thetaEval` can serve as the Theorem 2.1 [Hi] oracle for *weighted* sums with real a, b
+   (the low band needs exactly this; the extra work is the k^j weights and the shifts).
+2. S1/S3 assembly (Lemma 5.4's contour shift is the new content: Cauchy on a ray at -pi/6 plus a vertical segment, truncation, Taylor).
+3. Phase-2 quadratic shortening loop (4.10-4.16) and its stopping conditions; identify exactly which statements of [Hi] (lemmas 6.6-6.7,
+   section 5) are needed and whether our Mordell machinery covers them.
+4. S2 saddle-point / Airy-type integrals (Lemma 5.5) and Lemma 5.6 (incomplete Gamma, rotated contours). Use Tau Ceti stationary phase
+   where it fits; this is the hardest block and where I expect any unprovable "routine" steps to surface, so it should be
+   attacked early enough to learn that, possibly before 2-3.
+5. Section 4.4 table: grid, FFT, Cauchy/Taylor interpolation; reconcile the Lambda^5 vs Lambda^9 exponents; certified bit arithmetic (R5).
+First concrete task before any Lean: a line-by-line human read of Section 5 against the PDF (my copy of the text is partly garbled).
 
 ## 5. Effect on the progress estimate
 
-- Faithful (Hiary) route: overall about 42-44% (mid-band revised from ~15% to ~10%; weight of that block remains the largest).
+- Faithful (Hiary) route: overall about 48% after today's work (see the status report, section 0); the Hiary block is ~10% and has the largest weight.
 - Elementary route (target 11/36): roughly 50% of a smaller project, because the mid-band weight drops sharply and the
   contract-layer plus cubic-moment ledgers remain reusable, partly offset by re-deriving exponent-specific high-band/forest ledgers.

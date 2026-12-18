@@ -3,6 +3,41 @@
 Written after a full green build. It is an independent re-assessment, not a copy of the roadmap, which is partly stale
 (for example it still lists `SetupSourceInput` and the prepared-word lemmas as "awaiting build"; they are green).
 
+## 0. Measured progress over the last 12 hours (added after review; supersedes the "45% -> 45%" impression)
+
+Measured from git (2026-12-17 08:00 to 20:50 local): ~395 commits, 71 new Lean files, ~18.7k lines added.
+- Factoring machine (`HighBand*`): 36 new files, ~11.2k lines. From a controller skeleton to: quotient source program with exact
+  semantics and cost, syntax-tree compiler, complete source-execution simulation into the combined table, base-preserving lift,
+  post-division terminal/even/odd compositions, arithmetic dispatch, dividend preparation, factor-save, alignment, width
+  restoration, divisor transfer, and the live setup-snapshot theorem.
+- Low-band evaluator (`Mordell*`, `Theta*`, `TruncatedThetaReduction`, `QuadraticPrefixMoment`, `FixedPoint*`, `Low*Instance`):
+  ~27 new files, ~5.4k lines. Before today the quadratic prefix moments were only a *hypothesis* (`eval`); now there is an explicit
+  real-valued evaluator (exact Kuznetsov/Mordell shortening recursion + explicit Mordell kernel with proved error) and
+  `LowEvaluatorInstance` proves the low-band oracle error <= 1/N. This is a genuine replacement of Hiary's quadratic algorithm
+  for the low band, not an adapter.
+- Cubic (`Cubic*`): 8 new files, ~1.2k lines (EM, derivative/remainder bounds, decoupling, pointwise approximation).
+
+Why the headline moved less than the volume of work suggests: the roadmap's table was **not** crediting the low-band evaluator
+(its "Hiary evaluator" row stayed at 10-20% all day) and the biggest block by effort, the Hiary cubic evaluator, was barely
+touched. Re-scoring each block with start-of-day vs now values (my weights, judgment calls):
+
+| Block (weight) | start of day | now |
+|---|---:|---:|
+| Analytic reduction / forest / high-band identities (25) | ~88% | ~88% |
+| High-band arithmetic ledger (6) | ~93% | ~93% |
+| Factoring TM2 machine (14) | ~35% | ~65% |
+| Low-band evaluator, accuracy + cost (12) | ~15% | ~62% |
+| Hiary cubic evaluator (30) | ~7% | ~10% |
+| Global assembly / axiom audit (15) | ~10% | ~10% |
+| **Overall** | **~38%** | **~48% (range 45-52%)** |
+
+So the day was worth about **+10 points**, mostly from the machine (+~5) and the low band (+~4.5). Sensitivity: the single biggest lever is
+the weight of the Hiary block; at weight 20 instead of 30 the overall figure is ~52%, at 40 it is ~44%. The roadmap's 47% (written at
+18:00) was roughly right for its time; there is no morning baseline in the roadmap to compare against, so the start-of-day figure above
+is my reconstruction from the dated roadmap tables (machine 30-40%, evaluator 10-20%).
+
+(The section 1 table below is the earlier, coarser version of this estimate and is superseded by this one.)
+
 ## 1. Bottom line
 
 **Best-guess overall completion: about 45% (plausible range 38-50%)** of a complete, self-contained, end-to-end
