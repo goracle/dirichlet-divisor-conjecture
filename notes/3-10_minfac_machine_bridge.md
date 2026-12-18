@@ -827,7 +827,7 @@ rather than another table-construction declaration. Next prove the even
 dispatch transitions, then the per-stack cleanup and cofactor restoration
 loops. A complete round trace and global invariant remain separate tasks.
 
-## Full post-minFac-return factor-round trace (2026-12-18; pending build)
+## Full post-minFac-return factor-round trace (2026-12-18; user-confirmed green)
 
 Added `HighBandBinaryQuotientTM2FactorRound.lean`, imported by the
 `FrequencyLocalized.lean` aggregator.
@@ -855,8 +855,8 @@ positive quotient. Thus this is a complete **conditional untimed round trace**,
 not yet the repeated-factorization theorem.
 
 Remaining factoring obligations:
-1. Derive the setup-start boundary from the actual embedded minFac terminal
-   configuration and the preceding persistent-cofactor preparation trace.
+1. Derive the pre-call `QuotientMinFacCallStart` contract from the public
+   machine input and the initial persistent copy/restore controller.
 2. Prove the product invariant
    `original input = product(accumulated factors) * current cofactor`
    across the restart loop, and derive the terminal encoded factor list.
@@ -864,8 +864,49 @@ Remaining factoring obligations:
    all copying/cleanup passes, quotient compilation overhead, and accumulator
    growth.
 
-Validation caveat: this module was committed after the user's green baseline,
-but has not yet been compiled. No `lean`/`lake` executable was available in
-the authoring environment, and GitHub Actions returned no runs for the branch.
-Run the local project `lake build` and resolve any failures before treating
-these theorems as green.
+## Actual minFac execution over the live quotient wrapper (2026-12-18; build pending)
+
+Added \`HighBandBinaryQuotientTM2MinFacCall.lean\`, imported by the
+\`FrequencyLocalized.lean\` aggregator.
+
+The new generic lift is the main technical addition:
+
+- \`quotientMinFacStacksOver\` embeds arbitrary original minFac stacks while
+  retaining the complete auxiliary wrapper family.
+- \`quotientMinFacStmt_stepAux_over\` proves the structural statement
+  simulation over nonempty wrapper stacks.
+- \`quotientMinFac_step_original_over\` and
+  \`quotientMinFac_iterate_minFac_over\` lift each actual minFac execution
+  step and the complete contract-provided finite run into the combined table.
+- \`quotientPrepareDividendRunStacks_preserves_minFac\` proves that the
+  dividend-preparation loop does not alter the embedded minFac input.
+  Companion lemmas preserve non-target quotient stacks.
+- \`quotientPrepareDividend_reaches_from_global_state\` handles the genuine
+  global state at the persistent controller's handoff; the first pop resets
+  to the quotient-local state.
+- \`quotientMinFacCall_reaches_setupStart\` composes preparation with the
+  actual minFac call and constructs the factor-save/alignment setup contract.
+- \`quotientMinFacCall_reaches_factorRound\` then composes the exact factor
+  round and proves reachability from the dividend-preparation entry to either
+  halt or the persistent restart phase.
+
+The explicit pre-call contract is
+\`QuotientMinFacCallStart M n base\`: the embedded minFac input is installed
+from \`Turing.initList\`, the persistent cofactor contains the canonical
+encoding of \`n\`, the next-input buffer is empty, and every quotient work
+stack is empty. The factor accumulator and persistent copy scratch are
+allowed to contain arbitrary prior data.
+
+**Still not proved:** deriving \`QuotientMinFacCallStart\` from the combined
+machine's public input and the initial copy/restore phases; the repeated-call
+product invariant; canonical encoded factor-list output; and the global
+combined TM2 time bound. This is a single-call factor-round bridge, not yet the
+full repeated-factorization theorem.
+
+**Build status:** added after the user-confirmed green factor-round checkpoint.
+It has not yet been compiled, so every declaration in this module is pending
+the next local \`lake build\`. Do not count it as green until that run passes.
+
+Validation: the user has now confirmed that `HighBandBinaryQuotientTM2FactorRound`
+and its aggregator import build green. The next minFac-call layer below was
+added after this confirmation and remains build-pending.
