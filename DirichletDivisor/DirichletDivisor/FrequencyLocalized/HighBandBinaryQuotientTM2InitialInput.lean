@@ -533,6 +533,137 @@ theorem persistentControllerStep_lift
               rw [liftPersistentControllerStmt_stepAux]
               rfl
 
+/-- The lifted persistent-controller transition only observes the
+controller projection of the enlarged internal state. Thus its first step
+can be entered from a quotient-local restart state; the step itself
+normalizes the local state into the persistent-controller summand. -/
+theorem liftPersistentControllerStmt_stepAux_project
+    (M : HighBandMinFacMachine) (routeMainThroughDividend : Bool)
+    (q : Turing.TM2.Stmt (PersistentControllerAlphabet M)
+      (PersistentControllerLabel M) (PersistentControllerState M))
+    (state : QuotientLiftGlobalState M) (S : PersistentStacks M) :
+    Turing.TM2.stepAux
+        (liftPersistentControllerStmt M routeMainThroughDividend q)
+        state (persistentControllerLiftStacks M S) =
+      Turing.TM2.stepAux
+        (liftPersistentControllerStmt M routeMainThroughDividend q)
+        (persistentControllerEmbedState M
+          (persistentControllerProjectState M state))
+        (persistentControllerLiftStacks M S) := by
+  induction q generalizing state S with
+  | push k f q ih =>
+      simp only [liftPersistentControllerStmt.eq_1,
+        Turing.TM2.stepAux.eq_1]
+      have hupdate :=
+        persistentControllerLiftStacks_update M S k (f
+          (persistentControllerProjectState M state) :: S k)
+      simpa [persistentControllerProjectState_embed] using
+        ih state (Function.update S k
+          (f (persistentControllerProjectState M state) :: S k))
+  | peek k f q ih =>
+      simp only [liftPersistentControllerStmt.eq_2,
+        Turing.TM2.stepAux.eq_2]
+      have hstack := persistentControllerLiftStacks_apply M S k
+      rw [hstack]
+      have hhead :
+          cast (congrArg Option (persistentControllerStackAlphabet M k)).symm
+              ((cast (congrArg List
+                (persistentControllerStackAlphabet M k)) (S k)).head?) =
+            (S k).head? := by
+        cases k with
+        | inl k => rfl
+        | inr phase =>
+            cases phase with
+            | mk a b => cases a <;> cases b <;> rfl
+      rw [hhead]
+      exact ih state S
+  | pop k f q ih =>
+      simp only [liftPersistentControllerStmt.eq_3,
+        Turing.TM2.stepAux.eq_3]
+      rw [persistentControllerLiftStacks_apply M S k]
+      have hhead :
+          cast (congrArg Option (persistentControllerStackAlphabet M k)).symm
+              ((cast (congrArg List
+                (persistentControllerStackAlphabet M k)) (S k)).head?) =
+            (S k).head? := by
+        cases k with
+        | inl k => rfl
+        | inr phase =>
+            cases phase with
+            | mk a b => cases a <;> cases b <;> rfl
+      have htail :
+          (cast (congrArg List (persistentControllerStackAlphabet M k))
+              (S k)).tail =
+            cast (congrArg List (persistentControllerStackAlphabet M k))
+              (S k).tail := by
+        cases k with
+        | inl k => rfl
+        | inr phase =>
+            cases phase with
+            | mk a b => cases a <;> cases b <;> rfl
+      rw [hhead, htail, persistentControllerLiftStacks_update]
+      exact ih state (Function.update S k (S k).tail)
+  | load f q ih =>
+      simp only [liftPersistentControllerStmt.eq_4,
+        Turing.TM2.stepAux.eq_4]
+      exact ih
+        (persistentControllerEmbedState M
+          (f (persistentControllerProjectState M state))) S
+  | branch f qt qf iht ihf =>
+      simp only [liftPersistentControllerStmt.eq_5,
+        Turing.TM2.stepAux.eq_5]
+      cases hf : f (persistentControllerProjectState M state) <;>
+        simp [hf, iht, ihf, persistentControllerProjectState_embed]
+  | goto f =>
+      simp [liftPersistentControllerStmt, Turing.TM2.stepAux,
+        persistentControllerProjectState_embed]
+  | halt =>
+      simp [liftPersistentControllerStmt, Turing.TM2.stepAux]
+
+/-- A controller phase can be entered from an arbitrary global internal
+state, not just from a state already embedded in the persistent-controller
+summand. -/
+theorem persistentControllerStep_lift_from_global_state
+    (M : HighBandMinFacMachine)
+    (phase : Bool × Bool) (hphase : phase ≠ (true, false))
+    (state : QuotientLiftGlobalState M)
+    (S : PersistentStacks M) :
+    Turing.TM2.step (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr (.inl phase))
+          var := state
+          stk := persistentControllerLiftStacks M S } =
+      (Turing.TM2.step (highBandMinFacPersistentProgram M)
+        (highBandMinFacPersistentCfg M (Sum.inr phase)
+          (persistentControllerProjectState M state) S)).map
+        (persistentControllerLiftCfgRouted M
+          (persistentControllerRouteMainThroughDividend phase)) := by
+  let c : PersistentCfg M :=
+    { l := some (Sum.inr phase)
+      var := persistentControllerProjectState M state
+      stk := S }
+  have hbase := persistentControllerStep_lift M phase hphase c rfl
+  have hproj :=
+    liftPersistentControllerStmt_stepAux_project M
+      (persistentControllerRouteMainThroughDividend phase)
+      (highBandMinFacPersistentWrapper M phase) state S
+  have htable :
+      highBandMinFacQuotientProgram M (Sum.inr (.inl phase)) =
+        liftPersistentControllerStmt M
+          (persistentControllerRouteMainThroughDividend phase)
+          (highBandMinFacPersistentWrapper M phase) :=
+    highBandMinFacQuotientProgram_controller M phase hphase
+  change
+    some (Turing.TM2.stepAux
+      (highBandMinFacQuotientProgram M (Sum.inr (.inl phase)))
+      state (persistentControllerLiftStacks M S)) =
+    (Turing.TM2.step (highBandMinFacPersistentProgram M)
+      (highBandMinFacPersistentCfg M (Sum.inr phase)
+        (persistentControllerProjectState M state) S)).map
+      (persistentControllerLiftCfgRouted M
+        (persistentControllerRouteMainThroughDividend phase))
+  rw [htable, hproj]
+  exact hbase
+
 /-- Lift a trace whose every transition starts in one fixed controller phase. -/
 theorem persistentControllerPhase_reaches_lift
     (M : HighBandMinFacMachine) (phase : Bool × Bool)
