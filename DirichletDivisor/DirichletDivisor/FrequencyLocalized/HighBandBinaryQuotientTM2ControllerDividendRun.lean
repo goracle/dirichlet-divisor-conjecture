@@ -170,7 +170,7 @@ theorem quotientPrepareDividendPushStacks_width
     _ = true :: Function.update S (persistentCofactor M)
         (quotientCofactorWord M bits) width := by
             exact congrArg (List.cons true)
-              (Function.update_of_ne (Ne.symm hwco) _ _)
+              (Function.update_of_ne hwco _ _)
     _ = true :: S width := by
             exact congrArg (List.cons true)
               (Function.update_of_ne (Ne.symm hwco) _ _)
@@ -264,7 +264,7 @@ theorem quotientPrepareDividendDoneStacks_width
               (Function.update_of_ne (Ne.symm hnrw) _ _)
     _ = true :: S width := by
             exact congrArg (List.cons true)
-              (Function.update_of_ne (Ne.symm hwco) [] S)
+              (Function.update_of_ne hwco [] S)
 
 /-- One nonempty preparation iteration consumes the least-significant bit
 from persistentCofactor, pushes it to sNR and adds a width marker. -/
