@@ -35,6 +35,7 @@ import DirichletDivisor.FrequencyLocalized.CubicPoleSumEval
 import DirichletDivisor.FrequencyLocalized.CubicPolyCoeffBound
 import DirichletDivisor.FrequencyLocalized.CubicPolePowEval
 import DirichletDivisor.FrequencyLocalized.CubicPolyPowCoeff
+import DirichletDivisor.FrequencyLocalized.CubicFarPart
 import DirichletDivisor.FrequencyLocalized.LowEvaluatorTerms
 import DirichletDivisor.FrequencyLocalized.CubicMomentTable
 import DirichletDivisor.FrequencyLocalized.CubicEnvelope
