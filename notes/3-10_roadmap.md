@@ -1,6 +1,6 @@
 # Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
-## Authoritative live checkpoint (2026-12-17; refreshed after factor-save validation)
+## Authoritative live checkpoint (2026-12-17; refreshed after divisor-transfer validation)
 
 This section supersedes older progress snapshots and "awaiting validation"
 statements below. Historical sections remain useful for design rationale;
@@ -55,25 +55,26 @@ pop/push transition, while `...RestoreWidthTrace` proves arbitrary-length
 reachability. Given `w` true markers on `sNT`, it empties `sNT`, restores
 exactly `w` markers to `sW`, and reaches the divisor-transfer label.
 
-**Latest source addition, awaiting local build validation:**
-`HighBandBinaryQuotientTM2ControllerTransferDivisorSteps` and
-`...TransferDivisorTrace` formalize the final setup loop in separate files.
-The step module proves the one-bit transition; the trace module proves that
-for an arbitrary MSB-first word `word` on `sQ`, the machine empties `sQ`,
-prepends `word.reverse` to `sD`, and reaches the quotient syntax-tree root.
-Its factor-specific corollary says that factor-save's `factorBits.reverse`
-buffer becomes `factorBits` on `sD`, ahead of the high-order zero padding
-created by alignment. The `...TransferDivisorRun` file is a compatibility
-import facade registered in the root aggregator. This is configuration-level
-reachability only; it does not yet bound transition time.
+**Factor-buffer-to-divisor transfer (2026-12-17; user-build-green):**
+`HighBandBinaryQuotientTM2ControllerTransferDivisorSteps` proves the local
+pop/push transition, and `...TransferDivisorTrace` proves arbitrary-length
+reachability. For an MSB-first word `word` on `sQ`, the loop empties `sQ`,
+prepends `word.reverse` to `sD`, and enters the quotient syntax-tree root.
+The factor-specific corollary converts factor-save's `factorBits.reverse`
+buffer back to canonical LSB-first `factorBits`, ahead of the high-order
+zero padding established by alignment. The user has confirmed the full
+import chain green, including the follow-up trace/update fixes. The
+`...TransferDivisorRun` path remains a compatibility import facade.
 
-The alignment invariant in `...AlignTrace` supplies the padding and stash
-markers, and the factor-fit precondition is provided by the build-validated
-`HighBandBinaryQuotientFactorFit`.
+The three setup phases—alignment, width restoration, and divisor transfer—are
+now individually build-validated configuration-level reachability results.
+They still do not supply a transition-time bound or a single composed
+factor-round theorem.
 
-**Remaining factoring-machine obligations:** after the three setup phases,
-prove a full factor-round simulation connecting the minFac call, compiled
-quotient execution, accumulator update, and next cofactor. Then prove the
+**Remaining factoring-machine obligations:** first prove a multi-step
+simulation of the complete compiled quotient program (the current compiler
+and one-statement lift are not that theorem). Then connect the minFac call,
+quotient execution, accumulator update, and next cofactor in a full factor-round simulation. Then prove the
 global invariant
 `n = (product of accumulated factors) * current cofactor`, canonical
 `Nat.primeFactorsList` output for the *single combined run*, and a full
