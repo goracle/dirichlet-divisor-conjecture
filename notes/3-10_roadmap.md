@@ -31,6 +31,11 @@ now build-validated.
   `sQ`, records one `sCNT` marker per factor bit, and reaches alignment.
   The user has now confirmed this module green.
 
+**New arithmetic bridge, awaiting local build:** `HighBandBinaryQuotientFactorFit`
+records that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
+word fits in the cofactor's prepared dividend width. This is the exact
+length inequality needed to rule out the alignment overflow branch.
+
 **Next controller phase:** prove divisor alignment, restoration of the
 temporarily stashed width markers, and transfer of the padded divisor into
 the quotient program. The alignment loop must establish the exact stack
