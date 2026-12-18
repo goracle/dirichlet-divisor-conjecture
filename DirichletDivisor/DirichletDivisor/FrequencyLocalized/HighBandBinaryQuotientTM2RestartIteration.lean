@@ -1439,6 +1439,12 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
   let source := quotientControllerSourceStackView M S₄
   have hInput :=
     quotientSetupAtDivision_sourceInput M S cofactorBits factorBits hStart
+  have hSetup :=
+    quotientSetupAtDivision_reaches_quotientRoot
+      M S state cofactorBits factorBits hStart
+  have hNext :=
+    quotientSetupAtDivision_nextInput
+      M S factorBits w hStart.nextInputEmpty
   have hOtherSetup :
       ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
         S₄ (Sum.inl k) = [] := by
@@ -1464,7 +1470,8 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
         M S₄ w d marks dividend tail
         (by simpa [S₄, source] using hInput)
     refine Or.inr (Or.inl ⟨tail, ?_, ?_, ?_⟩)
-    · simpa [d, quotientEvenRestartEndpoint, w, S₄, source] using hencoding
+    · simpa [d, dividend, highBandBinaryValueFrom_preparedDividend,
+        quotientEvenRestartEndpoint, w, S₄, source] using hencoding
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hSetup.trans hrun
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hFull.1
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hFull.2
@@ -1474,7 +1481,8 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
         M S₄ w d marks dividend bit tail
         (by simpa [S₄, source] using hInput)
     refine Or.inr (Or.inr ⟨bit, tail, ?_, ?_, ?_⟩)
-    · simpa [d, quotientOddRestartEndpoint, w, S₄, source] using hencoding
+    · simpa [d, dividend, highBandBinaryValueFrom_preparedDividend,
+        quotientOddRestartEndpoint, w, S₄, source] using hencoding
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hSetup.trans hrun
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.1
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.2
