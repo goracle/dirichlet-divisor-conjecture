@@ -687,6 +687,131 @@ theorem quotientNonterminalRestartResultStacks_allQuotientEmpty
   exact quotientNonterminalRestartResultStacks_quotient_empty
     M S bits seedScratch hWork
 
+/-- The factor-round composition, strengthened with the quotient-workspace
+reset invariant at both nonterminal endpoints. In the terminal case the
+machine halts; in either restart case all sixteen quotient stacks are empty
+and the persistent cofactor/accumulator remain in their controller-owned
+stacks. -/
+theorem quotientFactorRound_reaches_postdivision_with_reset
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (state : QuotientLiftGlobalState M)
+    (cofactorBits factorBits : List Bool)
+    (hStart : HighBandBinaryQuotientSetupStart M cofactorBits factorBits S)
+    (hdiv :
+      highBandBinaryValueLSB factorBits ∣
+        highBandBinaryValueLSB cofactorBits)
+    (hquotientPos :
+      0 < highBandBinaryValueLSB cofactorBits /
+        highBandBinaryValueLSB factorBits) :
+    (∃ final : Turing.TM2.Cfg
+        (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M)
+        (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+          var := state
+          stk := S }
+        final
+      ∧ final.l = none)
+    ∨ (∃ tail : List Bool,
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+          var := state
+          stk := S }
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientEvenNonterminalDispatchStacks M
+              (quotientResultWrapperStacks M
+                (quotientSetupAtDivision M S factorBits
+                  (cofactorBits.length + 1))
+                (quotientControllerSourceStackView M
+                  (quotientSetupAtDivision M S factorBits
+                    (cofactorBits.length + 1))))
+            tail tail [false] })
+      ∧ (∀ i : Fin nStacks,
+          quotientNonterminalRestartResultStacks M
+            (quotientEvenNonterminalDispatchStacks M
+              (quotientResultWrapperStacks M
+                (quotientSetupAtDivision M S factorBits
+                  (cofactorBits.length + 1))
+                (quotientControllerSourceStackView M
+                  (quotientSetupAtDivision M S factorBits
+                    (cofactorBits.length + 1))))
+            tail tail [false] (quotientStack M i) = []))
+    ∨ (∃ bit : Bool, ∃ tail : List Bool,
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+          var := state
+          stk := S }
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientOddAfterSecondScratchPush M
+              (quotientResultWrapperStacks M
+                (quotientSetupAtDivision M S factorBits
+                  (cofactorBits.length + 1))
+                (quotientControllerSourceStackView M
+                  (quotientSetupAtDivision M S factorBits
+                    (cofactorBits.length + 1))))
+              bit tail)
+            tail [bit, true] })
+      ∧ (∀ i : Fin nStacks,
+          quotientNonterminalRestartResultStacks M
+            (quotientOddAfterSecondScratchPush M
+              (quotientResultWrapperStacks M
+                (quotientSetupAtDivision M S factorBits
+                  (cofactorBits.length + 1))
+                (quotientControllerSourceStackView M
+                  (quotientSetupAtDivision M S factorBits
+                    (cofactorBits.length + 1))))
+              bit tail)
+            tail [bit, true] (quotientStack M i) = [])) := by
+  classical
+  let w := cofactorBits.length + 1
+  let d := highBandBinaryValueLSB factorBits
+  let dividend := false :: cofactorBits.reverse
+  let marks := List.replicate w true
+  let S₄ := quotientSetupAtDivision M S factorBits w
+  let source := quotientControllerSourceStackView M S₄
+
+  have hSetup :=
+    quotientSetupAtDivision_reaches_quotientRoot
+      M S state cofactorBits factorBits hStart
+  have hInput :=
+    quotientSetupAtDivision_sourceInput
+      M S cofactorBits factorBits hStart
+  have hNext :=
+    quotientSetupAtDivision_nextInput
+      M S factorBits w hStart.nextInputEmpty
+  have hdiv' : d ∣ highBandBinaryValueFrom 0 dividend := by
+    simpa [d, dividend] using
+      highBandBinaryPreparedWords_dvd cofactorBits factorBits hdiv
+  have hquotientPos' :
+      0 < highBandBinaryValueFrom 0 dividend / d := by
+    simpa [d, dividend, highBandBinaryValueFrom_preparedDividend] using
+      hquotientPos
+
+  have hPost :=
+    binaryQuotientTM2Program_reaches_postdivision_of_dvd
+      M S₄ none w d marks dividend source hInput hdiv' hquotientPos' hNext
+  rcases hPost with hterminal | heven | hodd
+  · rcases hterminal with ⟨final, hrun, hhalt⟩
+    exact Or.inl ⟨final, hSetup.trans hrun, hhalt⟩
+  · rcases heven with ⟨tail, hrun⟩
+    have hEmpty :=
+      quotientEvenNonterminalRestartResultStacks_allQuotientEmpty
+        M S₄ w d marks dividend source tail hInput
+    exact Or.inr (Or.inl ⟨tail, hSetup.trans hrun, by
+      simpa [w, d, dividend, marks, S₄, source] using hEmpty⟩)
+  · rcases hodd with ⟨bit, tail, hrun⟩
+    have hEmpty :=
+      quotientOddNonterminalRestartResultStacks_allQuotientEmpty
+        M S₄ w d marks dividend source bit tail hInput
+    exact Or.inr (Or.inr ⟨bit, tail, hSetup.trans hrun, by
+      simpa [w, d, dividend, marks, S₄, source] using hEmpty⟩)
+
 end HighBandBinaryQuotientTM2RestartIteration
 end ThreeTen
 end DirichletDivisor
