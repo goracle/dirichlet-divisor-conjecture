@@ -41,18 +41,21 @@ onto sD, and reach the quotient syntax-tree root. For factor-save's
 `factorBits.reverse` buffer, this reconstructs canonical LSB-first
 `factorBits` ahead of the alignment zero padding.
 
-The next proof target is the complete compiled quotient execution. The
-current syntax-tree compiler, root/statement-step lemmas, and one-statement
-lift do not yet establish a multi-step simulation of
+The recursive source execution theorem is now user-build-green:
+`HighBandBinaryQuotientTM2CompileTrace` carries the actual quotient-table
+simulation through every source constructor and specializes it to the full
 `binaryQuotientProgram`.
 
-The subsequent large gap is the complete compiled quotient execution:
-the current compiler/table and one-statement lift do not establish a
-multi-step simulation of the entire quotient program. After that come the
-single combined-run factor-product/cofactor invariant, canonical
-`Nat.primeFactorsList` output, and the full `TM2OutputsInTime` bound with
-wrapper transition overhead. These are distinct from the already-proved
-source `Prog.cost` bound and separate restarted-call trace.
+The next proof target is transporting that whole trace through the disjoint
+stack/state/label embedding into the combined minFac/quotient table. The new
+`HighBandBinaryQuotientTM2LiftTrace` module (awaiting local build validation)
+proves the edge map and lifts reflexive-transitive reachability, ending at the
+wrapper's division-return port. Once that module is green, the subsequent
+large gap is the single combined-run factor-product/cofactor invariant,
+canonical `Nat.primeFactorsList` output, and the full
+`TM2OutputsInTime` bound with wrapper transition overhead. These are
+distinct from the source `Prog.cost` bound and the separate restarted-call
+trace.
 
 The source stack invariant in
 `HighBandBinaryQuotientTM2SourceInvariant` is now user-build-green. It proves
@@ -72,13 +75,21 @@ traces, consumes arbitrary finite controller words, and agrees exactly
 with `Prog.loopExec`. The source WF invariant proves each body preserves
 the unconsumed controller suffix.
 
-The new `HighBandBinaryQuotientTM2CompileTrace` module (awaiting local
-build validation) carries this recursion through every source constructor.
-For every valid compile context and well-formed subtree, it proves that the
+The `HighBandBinaryQuotientTM2CompileTrace` module is now
+user-build-green. It carries the recursive simulation through every source
+constructor: for every valid compile context and well-formed subtree, the
 actual global quotient TM2 table reaches the configuration specified by
-`Prog.exec` at the static exit. The root corollary applies this to
+`Prog.exec` at the static exit. Its root corollary applies this to
 `binaryQuotientProgram`. This is still an untimed control-flow simulation;
 it is not yet a bit-time or factor-round theorem.
+
+The new `HighBandBinaryQuotientTM2LiftTrace` module (awaiting local build
+validation) transports every edge of this source trace through the quotient
+stack/state/label embedding into the combined minFac/quotient table. Its root
+theorem ends at the wrapper's division-return label, with the source halt
+redirected there. This proves that the quotient subroutine is executable as a
+subroutine of the actual combined table, but it does not yet establish the
+whole factor-round invariant or its timed bound.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
