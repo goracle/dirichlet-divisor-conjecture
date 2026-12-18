@@ -309,5 +309,152 @@ theorem momentEval_error (p q K s m : ℕ) (q₁ q₂ : ℤ) (hK : 0 < K) (hs : 
     | exact div_le_div_of_nonneg_right hE (by positivity)
     | gcongr
 
+/-! ### Explicit parameters for accuracy `2^{-e}` -/
+
+/-- Size parameter `L` with `K (D+1) < 2^L`. -/
+def momentL (K D : ℕ) : ℕ := Nat.log 2 (K * (D + 1)) + 1
+
+/-- Finite-difference step exponent. -/
+def momentQ (e K D : ℕ) : ℕ := e + 3 + momentL K D
+
+/-- Kernel precision exponent. -/
+def momentP (e K D : ℕ) : ℕ := (momentQ e K D + 2) * D + e + 3 + 2 * momentL K D
+
+theorem momentL_spec (K D : ℕ) : K * (D + 1) < 2 ^ momentL K D :=
+  Nat.lt_pow_succ_log_self (by norm_num) _
+
+theorem log_succ_mul_sqrt_le (s : ℕ) : ((Nat.log 2 s : ℝ) + 1) * Real.sqrt (s : ℝ) ≤ (s : ℝ) ^ 2 := by
+  rcases Nat.eq_zero_or_pos s with h0 | hpos
+  · subst h0
+    simp
+  · have h1 : (Nat.log 2 s : ℝ) + 1 ≤ s := by
+      have : Nat.log 2 s < s := Nat.log_lt_self 2 hpos.ne'
+      exact_mod_cast this
+    have hs1 : (1 : ℝ) ≤ s := by exact_mod_cast hpos
+    have h2 : Real.sqrt (s : ℝ) ≤ s := by
+      rw [Real.sqrt_le_left (by positivity)]
+      nlinarith
+    calc ((Nat.log 2 s : ℝ) + 1) * Real.sqrt (s : ℝ) ≤ (s : ℝ) * s :=
+          mul_le_mul h1 h2 (Real.sqrt_nonneg _) (by positivity)
+      _ = (s : ℝ) ^ 2 := by ring
+
+/-- **Weighted moments to accuracy `2^{-e}`** with the explicit parameters above. -/
+theorem momentEval_error_le (e K s m D : ℕ) (q₁ q₂ : ℤ) (hK : 0 < K) (hs : s ≤ K)
+    (hm : m ≤ D) :
+    ‖momentEval (momentP e K D) (momentQ e K D) K s m q₁ q₂ -
+        cubicPrefixMoment K s m q₁ q₂ 0‖ ≤ (1 / 2 : ℝ) ^ e := by
+  have hL := momentL_spec K D
+  set L := momentL K D with hLdef
+  have hLr : (K : ℝ) * ((D : ℝ) + 1) < 2 ^ L := by exact_mod_cast hL
+  have hKr : (0 : ℝ) < K := by exact_mod_cast hK
+  have hsK : (s : ℝ) ≤ K := by exact_mod_cast hs
+  have hmD : (m : ℝ) ≤ D := by exact_mod_cast hm
+  have hq : momentQ e K D = e + 3 + L := rfl
+  have hmq : 2 * m ≤ 2 ^ momentQ e K D := by
+    have h1 : 2 * (D : ℝ) < 2 ^ (momentQ e K D) := by
+      rw [hq, pow_add, pow_add]
+      have : (1 : ℝ) ≤ 2 ^ (e + 3) := one_le_pow₀ (by norm_num)
+      have hD1 : (D : ℝ) + 1 ≤ K * ((D : ℝ) + 1) := by
+        have : (1 : ℝ) ≤ K := by exact_mod_cast hK
+        nlinarith [Nat.cast_nonneg (α := ℝ) D]
+      nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) L, pow_pos (by norm_num : (0 : ℝ) < 2) e,
+        pow_pos (by norm_num : (0 : ℝ) < 2) 3]
+    have : (2 * (m : ℝ)) ≤ 2 ^ momentQ e K D := by linarith
+    exact_mod_cast this
+  refine (momentEval_error _ _ K s m q₁ q₂ hK hs hmq).trans ?_
+  -- the step term
+  have hT2 : (s : ℝ) * (2 * (m : ℝ) * (1 / 2 : ℝ) ^ momentQ e K D) ≤ (1 / 2 : ℝ) ^ (e + 2) := by
+    have hpow : (1 / 2 : ℝ) ^ momentQ e K D = (1 / 2) ^ (e + 3) * (1 / 2) ^ L := by
+      rw [hq, pow_add]
+    have h2L : (2 : ℝ) ^ L * (1 / 2) ^ L = 1 := by
+      rw [← mul_pow]; norm_num
+    have hpos : (0 : ℝ) < (1 / 2) ^ momentQ e K D := by positivity
+    have hnum : (s : ℝ) * (2 * (m : ℝ)) ≤ 2 * 2 ^ L := by
+      have : (s : ℝ) * m ≤ K * ((D : ℝ) + 1) := by
+        have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
+        nlinarith [Nat.cast_nonneg (α := ℝ) s, Nat.cast_nonneg (α := ℝ) D]
+      nlinarith
+    calc (s : ℝ) * (2 * (m : ℝ) * (1 / 2 : ℝ) ^ momentQ e K D)
+        = ((s : ℝ) * (2 * (m : ℝ))) * (1 / 2 : ℝ) ^ momentQ e K D := by ring
+      _ ≤ (2 * 2 ^ L) * (1 / 2 : ℝ) ^ momentQ e K D := mul_le_mul_of_nonneg_right hnum hpos.le
+      _ = 2 * ((2 ^ L * (1 / 2) ^ L) * (1 / 2) ^ (e + 3)) := by rw [hpow]; ring
+      _ = (1 / 2 : ℝ) ^ (e + 2) := by
+          rw [h2L, one_mul, pow_succ (1 / 2 : ℝ) (e + 2)]
+          ring
+  -- the evaluator term
+  have hT1 : 2 ^ m * ((1 / 2 : ℝ) ^ momentP e K D * ((Nat.log 2 s : ℝ) + 1) * Real.sqrt (s : ℝ)) /
+      ‖((2 * Real.pi * momentH K (momentQ e K D) * K : ℝ) : ℂ) * Complex.I‖ ^ m ≤
+        (1 / 2 : ℝ) ^ (e + 3) := by
+    set q := momentQ e K D with hqdef
+    have h2q : (0 : ℝ) < 2 ^ q := by positivity
+    have hnorm : ‖((2 * Real.pi * momentH K q * K : ℝ) : ℂ) * Complex.I‖ =
+        Real.pi / (4 * 2 ^ q) := by
+      have hh : 0 < momentH K q := by unfold momentH; positivity
+      have hx : (0 : ℝ) ≤ 2 * Real.pi * momentH K q * K := by positivity
+      rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_of_nonneg hx]
+      unfold momentH
+      have hKne : (K : ℝ) ≠ 0 := hKr.ne'
+      field_simp
+      ring
+    have hlow : 1 / (2 * 2 ^ q) ≤ ‖((2 * Real.pi * momentH K q * K : ℝ) : ℂ) * Complex.I‖ := by
+      rw [hnorm, div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [Real.pi_gt_three]
+    have hxpos : 0 < ‖((2 * Real.pi * momentH K q * K : ℝ) : ℂ) * Complex.I‖ :=
+      lt_of_lt_of_le (by positivity) hlow
+    have hinv : 1 / ‖((2 * Real.pi * momentH K q * K : ℝ) : ℂ) * Complex.I‖ ≤ 2 * 2 ^ q := by
+      rw [div_le_iff₀ hxpos]
+      have := mul_le_mul_of_nonneg_left hlow (by positivity : (0 : ℝ) ≤ 2 * 2 ^ q)
+      calc (1 : ℝ) = (2 * 2 ^ q) * (1 / (2 * 2 ^ q)) := by field_simp
+        _ ≤ _ := this
+        _ = _ := by ring
+    have hη : ((Nat.log 2 s : ℝ) + 1) * Real.sqrt (s : ℝ) ≤ 2 ^ (2 * L) := by
+      refine (log_succ_mul_sqrt_le s).trans ?_
+      have h1 : (s : ℝ) ^ 2 ≤ (K : ℝ) ^ 2 := by
+        have : (0 : ℝ) ≤ s := Nat.cast_nonneg _
+        nlinarith
+      have h2 : (K : ℝ) ^ 2 ≤ (2 ^ L) ^ 2 := by
+        have : (K : ℝ) ≤ 2 ^ L := by
+          have : (1 : ℝ) ≤ (D : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) D]
+          nlinarith
+        nlinarith
+      calc (s : ℝ) ^ 2 ≤ (K : ℝ) ^ 2 := h1
+        _ ≤ (2 ^ L) ^ 2 := h2
+        _ = 2 ^ (2 * L) := by rw [← pow_mul]; ring_nf
+    set x := ‖((2 * Real.pi * momentH K q * K : ℝ) : ℂ) * Complex.I‖ with hxdef
+    have hpowx : 1 / x ^ m ≤ (2 * 2 ^ q) ^ m := by
+      rw [← one_div_pow]
+      exact pow_le_pow_left₀ (by positivity) hinv m
+    have h4m : (4 * 2 ^ q : ℝ) ^ m ≤ (4 * 2 ^ q) ^ D :=
+      pow_le_pow_right₀ (by nlinarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2) (n := q)]) hm
+    have hp : (1 / 2 : ℝ) ^ momentP e K D * 2 ^ (2 * L) *
+        (4 * 2 ^ q) ^ D = (1 / 2) ^ (e + 3) := by
+      have hpq : momentP e K D = (q + 2) * D + e + 3 + 2 * L := rfl
+      have e4 : (4 * 2 ^ q : ℝ) = 2 ^ (q + 2) := by rw [pow_add]; ring
+      rw [hpq, e4, ← pow_mul, pow_add, pow_add, pow_add, one_div_pow, one_div_pow,
+        one_div_pow]
+      field_simp
+    have hxm : 0 < x ^ m := pow_pos hxpos m
+    rw [div_le_iff₀ hxm]
+    have hη0 : 0 ≤ (1 / 2 : ℝ) ^ momentP e K D := by positivity
+    calc 2 ^ m * ((1 / 2 : ℝ) ^ momentP e K D * ((Nat.log 2 s : ℝ) + 1) * Real.sqrt (s : ℝ))
+        = (1 / 2 : ℝ) ^ momentP e K D * (((Nat.log 2 s : ℝ) + 1) * Real.sqrt (s : ℝ)) * 2 ^ m := by
+          ring
+      _ ≤ (1 / 2 : ℝ) ^ momentP e K D * 2 ^ (2 * L) * 2 ^ m :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hη hη0) (by positivity)
+      _ = (1 / 2 : ℝ) ^ momentP e K D * 2 ^ (2 * L) * (2 ^ m * x ^ m * (1 / x ^ m)) := by
+          field_simp
+      _ ≤ (1 / 2 : ℝ) ^ momentP e K D * 2 ^ (2 * L) * (2 ^ m * x ^ m * (2 * 2 ^ q) ^ m) := by
+          gcongr
+      _ = (1 / 2 : ℝ) ^ momentP e K D * 2 ^ (2 * L) * (4 * 2 ^ q) ^ m * x ^ m := by
+          rw [← mul_pow, ← mul_pow]; ring_nf
+      _ ≤ (1 / 2 : ℝ) ^ momentP e K D * 2 ^ (2 * L) * (4 * 2 ^ q) ^ D * x ^ m := by
+          gcongr
+      _ = (1 / 2) ^ (e + 3) * x ^ m := by rw [hp]
+  have h8 : (1 / 2 : ℝ) ^ (e + 3) + (1 / 2 : ℝ) ^ (e + 2) ≤ (1 / 2 : ℝ) ^ e := by
+    rw [pow_add, pow_add]
+    have : (0 : ℝ) < (1 / 2) ^ e := by positivity
+    nlinarith
+  linarith
+
 end ThreeTen
 end DirichletDivisor
