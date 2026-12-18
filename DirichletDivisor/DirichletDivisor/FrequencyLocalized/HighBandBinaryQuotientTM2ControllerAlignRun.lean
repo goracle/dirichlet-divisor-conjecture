@@ -327,17 +327,19 @@ theorem quotientAlignDivisorStmt_matched_step
         stk := quotientAlignMatchedStacks M S widthTail countTail } := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  have hWh : (S (quotientAlignWidthStack M)).head? = some true := by simp [hWidth]
-  have hWt : (S (quotientAlignWidthStack M)).tail = widthTail := by simp [hWidth]
+  have hWh : (S (quotientAlignWidthStack M)).head? = some true :=
+    (congrArg List.head? hWidth).trans rfl
+  have hWt : (S (quotientAlignWidthStack M)).tail = widthTail :=
+    (congrArg List.tail hWidth).trans rfl
   have e1 : (Function.update S (quotientAlignWidthStack M) widthTail)
       (quotientAlignCountStack M) = S (quotientAlignCountStack M) :=
     Function.update_of_ne (quotientAlign_count_ne_width M) _ _
   have hCh : ((Function.update S (quotientAlignWidthStack M) widthTail)
       (quotientAlignCountStack M)).head? = some true :=
-    (congrArg List.head? e1).trans (by simp [hCount])
+    (congrArg List.head? e1).trans ((congrArg List.head? hCount).trans rfl)
   have hCt : ((Function.update S (quotientAlignWidthStack M) widthTail)
       (quotientAlignCountStack M)).tail = countTail :=
-    (congrArg List.tail e1).trans (by simp [hCount])
+    (congrArg List.tail e1).trans ((congrArg List.tail hCount).trans rfl)
   unfold quotientAlignDivisorStmt
   refine (quotientStepAux_pop_eq _ _ _ _ _ _ _ (quotientEmbedState M (some true))
     hWh hWt rfl).trans ?_
@@ -364,8 +366,10 @@ theorem quotientAlignDivisorStmt_pad_step
         stk := quotientAlignPadStacks M S widthTail } := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  have hWh : (S (quotientAlignWidthStack M)).head? = some true := by simp [hWidth]
-  have hWt : (S (quotientAlignWidthStack M)).tail = widthTail := by simp [hWidth]
+  have hWh : (S (quotientAlignWidthStack M)).head? = some true :=
+    (congrArg List.head? hWidth).trans rfl
+  have hWt : (S (quotientAlignWidthStack M)).tail = widthTail :=
+    (congrArg List.tail hWidth).trans rfl
   have e1 : (Function.update S (quotientAlignWidthStack M) widthTail)
       (quotientAlignCountStack M) = S (quotientAlignCountStack M) :=
     Function.update_of_ne (quotientAlign_count_ne_width M) _ _
@@ -472,17 +476,17 @@ theorem quotientAlignStashWord_succ_append (M : HighBandMinFacMachine) (n : ℕ)
     (X : List (QuotientLiftGlobalAlphabet M (quotientAlignStashStack M))) :
     quotientAlignStashWord M (n + 1) ++ X =
       quotientAlignStashWord M n ++ (true :: X) := by
-  unfold quotientAlignStashWord
-  rw [List.replicate_succ', List.append_assoc]
-  try rfl
+  induction n with
+  | zero => rfl
+  | succ n ih => exact congrArg (List.cons true) ih
 
 theorem quotientAlignDivisorWord_succ_append (M : HighBandMinFacMachine) (n : ℕ)
     (X : List (QuotientLiftGlobalAlphabet M (quotientAlignDivisorStack M))) :
     quotientAlignDivisorWord M (n + 1) ++ X =
       quotientAlignDivisorWord M n ++ (false :: X) := by
-  unfold quotientAlignDivisorWord
-  rw [List.replicate_succ', List.append_assoc]
-  try rfl
+  induction n with
+  | zero => rfl
+  | succ n ih => exact congrArg (List.cons false) ih
 
 /-- Under the no-overflow precondition, alignment consumes all
 dividend-width markers. -/
@@ -563,6 +567,8 @@ theorem quotientAlignRunStacks_divisor
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction w generalizing S e with
   | zero =>
+      have he0 : e = 0 := by omega
+      subst he0
       exact (quotientAlignFinishStacks_divisor M S).trans
         (List.nil_append _).symm
   | succ w ih =>
