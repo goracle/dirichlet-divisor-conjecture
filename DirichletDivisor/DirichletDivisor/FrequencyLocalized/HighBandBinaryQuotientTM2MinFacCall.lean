@@ -222,17 +222,16 @@ theorem quotientMinFac_iterate_minFac_over
       change oldNext^[Nat.succ n] (some c₀) = some c₁ at h
       change newNext^[Nat.succ n] (some (lift c₀)) = some (lift c₁)
       rw [Function.iterate_succ_apply'] at h ⊢
-      cases hmid : oldNext^[n] (some c₀) with
+      have hh : Option.bind (oldNext^[n] (some c₀))
+          (Turing.TM2.step M.machine.tm.m) = some c₁ := h
+      obtain ⟨o, hmid⟩ : ∃ o, oldNext^[n] (some c₀) = o := ⟨_, rfl⟩
+      rw [hmid] at hh
+      cases o with
       | none =>
-          first
-            | exact absurd h (by simp)
-            | cases h
+          exact absurd hh (by simp)
       | some cmid =>
           have hOldStep :
-              Turing.TM2.step M.machine.tm.m cmid = some c₁ := by
-            first
-              | exact h
-              | simpa [oldNext, hmid] using h
+              Turing.TM2.step M.machine.tm.m cmid = some c₁ := hh
           have hprefix : newNext^[n] (some (lift c₀)) = some (lift cmid) :=
             ih cmid hmid
           have hLiftStep : Turing.TM2.step
@@ -566,8 +565,10 @@ theorem highBandBinaryValueLSB_encodeNat (n : ℕ) :
       · let b : Bool := decide (n % 2 = 1)
         let m : ℕ := n / 2
         have hrem : n % 2 = b.toNat := by
-          simp [b]
-          omega
+          by_cases hp : n % 2 = 1
+          · simp [b, hp]
+          · have h0 : n % 2 = 0 := by omega
+            simp [b, h0]
         have hn : n = 2 * m + b.toNat := by
           dsimp [m]
           have hmod := Nat.mod_add_div n 2
@@ -740,7 +741,11 @@ theorem quotientMinFacCall_reaches_setupStart
     rw [show S₀ (quotientStack M quotientDividendNRIndex) = [] by
       change base (Sum.inr quotientDividendNRIndex) = []
       exact hbase.quotientStacksEmpty quotientDividendNRIndex] at h
-    simpa [S₁, quotientDividendWord, cofactorBits] using h
+    first
+      | exact h.trans (congrArg (List.cons false) (List.append_nil _))
+      | (rw [List.append_nil] at h; exact h)
+      | simpa [S₁, quotientDividendWord, cofactorBits] using h
+      | (convert h using 3; simp)
 
   have hWidth :
       Sret (quotientStack M quotientDividendWidthIndex) =
@@ -751,7 +756,12 @@ theorem quotientMinFacCall_reaches_setupStart
     rw [show S₀ (quotientStack M quotientDividendWidthIndex) = [] by
       change base (Sum.inr quotientDividendWidthIndex) = []
       exact hbase.quotientStacksEmpty quotientDividendWidthIndex] at h
-    simpa [S₁, quotientWidthWord] using h
+    first
+      | exact h.trans (List.append_nil _)
+      | exact h
+      | (rw [List.append_nil] at h; exact h)
+      | simpa [S₁, quotientWidthWord] using h
+      | (convert h using 2; simp [quotientWidthWord])
 
   have hScratch :
       ∀ i : Fin nStacks,
@@ -841,7 +851,7 @@ theorem quotientMinFacCall_reaches_factorRound
         highBandBinaryValueLSB (Computability.encodeNat (Nat.minFac n)) := by
     rw [highBandBinaryValueLSB_encodeNat,
       highBandBinaryValueLSB_encodeNat]
-    exact Nat.div_pos (Nat.minFac_pos n) (Nat.minFac_le hn)
+    exact Nat.div_pos (Nat.minFac_le hn) (Nat.minFac_pos n)
   have hRound :=
     quotientFactorRound_reaches_postdivision_of_dvd
       M Sret (Sum.inl M.machine.tm.initialState)

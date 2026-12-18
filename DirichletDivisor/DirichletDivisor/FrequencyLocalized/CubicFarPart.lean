@@ -165,7 +165,13 @@ theorem far_integral_poleSums (n l : ℕ) (a b t w z : ℝ) (hnz : ∀ m < n, t 
           rw [hEz, hEw]
           rw [mul_pow, one_div_pow, one_div_pow]
           field_simp
-          ring
+          try ring
+  rw [sum_congr rfl hterm, sum_comm]
+  refine sum_congr rfl fun i _ => ?_
+  unfold poleSum
+  rw [← Finset.mul_sum]
+  congr 1
+  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
 
 /-- **Transfer of evaluator accuracy through the far-part identity.** -/
 theorem far_eval_error_of_pole_bounds (n l : ℕ) (t w z : ℝ) (Ez Ew : ℕ → ℂ) (εz εw : ℕ → ℝ)
