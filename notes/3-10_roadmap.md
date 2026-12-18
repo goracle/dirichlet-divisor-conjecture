@@ -1,5 +1,7 @@
 # Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
+> Newer independent status assessment (about 45%): `notes/3-10_status_report_2026-12-17.md`.
+
 ## Authoritative live checkpoint (2026-12-17; refreshed after source-invariant validation)
 
 This section supersedes older progress snapshots and "awaiting validation"
