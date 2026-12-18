@@ -116,7 +116,7 @@ theorem cubic_decouple (n j : ℕ) (a b c : ℝ) :
       | exact continuous_finsetSum _ fun k _ => hcont m k
       | exact Continuous.finsetSum fun k _ => hcont m k
       | exact Continuous.finset_sum _ fun k _ => hcont m k
-  rw [integral_sum_comm _ (fun m x => ∑ k ∈ range n,
+  rw [integral_sum_comm (range n) (fun (m : ℕ) (x : ℝ) => ∑ k ∈ range n,
       (((k : ℕ) : ℂ) ^ j * unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2 + c * (k : ℝ) ^ 3)) *
         unitPhase (x * (((k : ℤ) - (m : ℤ) : ℤ) : ℝ))) _ _
     (fun m _ => (hcs m).intervalIntegrable _ _)]
