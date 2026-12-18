@@ -1,58 +1,43 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-## Live controller checkpoint (2026-12-17)
-
-This status supersedes the earlier table-only description below. The
-user has confirmed a green build through
-`HighBandBinaryQuotientTM2ControllerOddStep`. In addition to the
-finite table and quotient statement simulation, the green configuration-level
-results include arbitrary Boolean quotient-stack clearing, dependent
-next-input-buffer draining, the six-phase terminal cleanup chain, the
-singleton `[true]` dispatch-to-halt branch, arbitrary-length quotient-output
-streaming, scratch-to-persistent-cofactor restoration, and the five-stack
-nonterminal cleanup into the input-loader label. The terminal path preserves
-the designated factor accumulator; the normal cleanup preserves both
-persistent buffers.
+## Live controller checkpoint (2026-12-17; refreshed after factor-save validation)
 
 The user has confirmed a green build through
-`HighBandBinaryQuotientTM2ControllerNonterminalBranch`. This composes both
-initial nonterminal dispatcher cases (even low bit and odd multi-bit output)
-with streaming, cofactor restoration, and five-stack cleanup. It also proves
-the stack-order invariant: after streaming a suffix `bits`, the scratch word
-is `bits.reverse ++ seedBits`, and restoration pushes its reversal onto the
-persistent cofactor.
+`HighBandBinaryQuotientTM2ControllerFactorSaveRun`. The green
+configuration-level controller chain now includes:
 
-The user has now build-validated
-`HighBandBinaryQuotientTM2ControllerDividendRun`. It proves the arbitrary-length
-phase that drains the persistent cofactor onto sNR in reversed (MSB-first)
-order, appends a leading zero, creates one width marker per cofactor bit plus
-one, and enters the original minFac main label.
+- combined finite TM2 table and one-call minFac lift;
+- source quotient semantics, canonical output under divisibility, source
+  cost bound, finite syntax-tree compiler, and one-statement lift;
+- quotient-one terminal dispatch, six-stack terminal cleanup, and halt;
+- arbitrary-length quotient-output streaming, persistent-cofactor restoration,
+  five-stack nonterminal cleanup, and even/odd nonterminal restart branches;
+- arbitrary-length dividend preparation, including leading-zero and width
+  markers;
+- arbitrary-length factor-save, including accumulator delimiter, MSB-first
+  divisor copy on sQ, and factor-width markers on sCNT.
 
-The new `HighBandBinaryQuotientTM2ControllerFactorSaveRun` is source-added
-and registered, but awaits local build validation. It proves an arbitrary-
-length configuration-level `Reaches` trace from the factor-save return label
-through the minFac output word: each bit is saved to the persistent accumulator,
-copied to sQ in reverse order, counted on sCNT, and the terminating delimiter
-moves control to divisor alignment. The exact stack formulas are exposed for
-the drained output, accumulated factor segment, divisor copy, and width
-markers.
+The next proof target is the alignment/width-restore/divisor-transfer
+sequence. Alignment must match factor-length markers against dividend-width
+markers, zero-pad the divisor to the dividend width, and retain the width
+markers temporarily on sNT. Then restore sW and transfer the buffered
+MSB-first factor word onto sD in the LSB-first orientation required by the
+source quotient program. Prove the factor-fit condition from
+`Nat.minFac n ≤ n` and the binary encoding lengths.
 
-After factor-save validates, prove divisor alignment, width restoration, and
-divisor transfer into the quotient program. Then prove one full factor-
-extraction/division/restart round; establish
-`original = accumulated-factor-product * current-cofactor`; and prove the
-single combined-run output encoding and `TM2OutputsInTime` bound, including
-all wrapper transitions. A configuration-level `Reaches` proof and the
-source quotient `Prog.cost` theorem are not substitutes for the compiled
-TM2 transition bound.
+The subsequent large gap is the complete compiled quotient execution:
+the current compiler/table and one-statement lift do not establish a
+multi-step simulation of the entire quotient program. After that come the
+single combined-run factor-product/cofactor invariant, canonical
+`Nat.primeFactorsList` output, and the full `TM2OutputsInTime` bound with
+wrapper transition overhead. These are distinct from the already-proved
+source `Prog.cost` bound and separate restarted-call trace.
 
-The external single-call `Nat.minFac` result remains a conditional input:
-it is machine-checked, AI-generated, and not human-audited. The local
-repeated-call arithmetic ledger does not by itself prove the combined TM2
-implements repeated factorization.
-
-
-**Status refresh (2026-12-17; user-confirmed green build through commit `52df7c4`).** The concrete one-call lift, `HighBandLiftedRestartTrace.lean`, persistent four-phase controller, complete source quotient semantics/cost chain, disjoint finite quotient stack layout, and syntax-tree-to-TM2 one-statement simulation are build-green. The combined `HighBandBinaryQuotientTM2ControllerLift.lean` is now also build-green: it packages one finite table containing the original minFac code, persistent controller, compiled quotient routine, and nineteen finite wrapper setup/return/cleanup labels. It wires the factor-save phase to divisor preparation and quotient dispatch; quotient return recognizes `[true]` as the terminal quotient-one case, otherwise restores the next cofactor and restarts. This is still a **table-construction milestone**: the custom wrapper statements do not yet have a proved configuration-level execution/correctness theorem, and the full machine has no `TM2ComputableInTime` proof or global factor-accumulator invariant.
+The external single-call `Nat.minFac` theorem remains a conditional input:
+machine-checked, AI-generated, and not human-audited. The end-to-end analytic
+blockers (actual Hiary evaluator, cubic precomputation cost, certified
+arithmetic-to-bit complexity, final regime assembly, and axiom audit) remain
+open.
 
 ## External machine statement
 
