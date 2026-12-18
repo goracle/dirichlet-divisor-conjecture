@@ -1319,6 +1319,67 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.1
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.2
 
+/-- Starting with the exact minFac call-start contract, execute one actual
+minFac invocation and one quotient round. The resulting nonterminal restart
+port has every quotient stack and every original minFac stack empty. -/
+theorem quotientMinFacCall_reaches_factorRound_with_full_reset
+    (M : HighBandMinFacMachine)
+    (n : ℕ) (hn : 0 < n)
+    (base : QuotientAuxStackFamily M)
+    (hbase : QuotientMinFacCallStart M n base) :
+    ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientPrepareDividendLabel)
+          var := Sum.inl M.machine.tm.initialState
+          stk := quotientMinFacInitialStacks M n base }
+        final
+      ∧ (final.l = none ∨
+        (final.l = some (Sum.inr (.inl (true, true)))
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = []))) := by
+  obtain ⟨Sret, hCall, hStart, hOther⟩ :=
+    quotientMinFacCall_reaches_setupStart M n hn base hbase
+  have hdiv :
+      highBandBinaryValueLSB (Computability.encodeNat (Nat.minFac n)) ∣
+        highBandBinaryValueLSB (Computability.encodeNat n) := by
+    rw [highBandBinaryValueLSB_encodeNat,
+      highBandBinaryValueLSB_encodeNat]
+    exact Nat.minFac_dvd n
+  have hquotientPos :
+      0 < highBandBinaryValueLSB (Computability.encodeNat n) /
+        highBandBinaryValueLSB (Computability.encodeNat (Nat.minFac n)) := by
+    rw [highBandBinaryValueLSB_encodeNat,
+      highBandBinaryValueLSB_encodeNat]
+    exact Nat.div_pos (Nat.minFac_le hn) (Nat.minFac_pos n)
+  have hRound :=
+    quotientFactorRound_reaches_postdivision_with_full_reset
+      M Sret (Sum.inl M.machine.tm.initialState)
+      (Computability.encodeNat n)
+      (Computability.encodeNat (Nat.minFac n))
+      hStart hdiv hquotientPos hOther
+  rcases hRound with hterminal | heven | hodd
+  · rcases hterminal with ⟨final, hrun, hhalt⟩
+    exact ⟨final, hCall.trans hrun, Or.inl hhalt⟩
+  · rcases heven with ⟨tail, hrun, hQempty, hMinFacEmpty⟩
+    let final := quotientEvenRestartEndpoint M Sret
+      (Computability.encodeNat n)
+      (Computability.encodeNat (Nat.minFac n)) tail
+    refine ⟨final, hCall.trans ?_, Or.inr ?_⟩
+    · simpa [final, quotientEvenRestartEndpoint] using hrun
+    · refine ⟨by simp [final, quotientEvenRestartEndpoint], ?_, ?_⟩
+      · simpa [final, quotientEvenRestartEndpoint] using hQempty
+      · simpa [final, quotientEvenRestartEndpoint] using hMinFacEmpty
+  · rcases hodd with ⟨bit, tail, hrun, hQempty, hMinFacEmpty⟩
+    let final := quotientOddRestartEndpoint M Sret
+      (Computability.encodeNat n)
+      (Computability.encodeNat (Nat.minFac n)) bit tail
+    refine ⟨final, hCall.trans ?_, Or.inr ?_⟩
+    · simpa [final, quotientOddRestartEndpoint] using hrun
+    · refine ⟨by simp [final, quotientOddRestartEndpoint], ?_, ?_⟩
+      · simpa [final, quotientOddRestartEndpoint] using hQempty
+      · simpa [final, quotientOddRestartEndpoint] using hMinFacEmpty
+
 end HighBandBinaryQuotientTM2RestartIteration
 end ThreeTen
 end DirichletDivisor
