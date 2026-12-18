@@ -349,53 +349,59 @@ noncomputable def quotientAlignRunStacks
           (List.replicate w true) (List.replicate e true)) w e
 termination_by w _ => w
 
-/-- Alignment consumes all dividend-width and factor-length markers. -/
+/-- Under the no-overflow precondition, alignment consumes all
+dividend-width markers. -/
 theorem quotientAlignRunStacks_width
     (M : HighBandMinFacMachine)
-    (S : QuotientControllerGadgetStacks M) (w e : ℕ) :
+    (S : QuotientControllerGadgetStacks M) (w e : ℕ) (he : e ≤ w) :
     quotientAlignRunStacks M S w e
       (quotientAlignWidthStack M) = [] := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction w generalizing e S with
   | zero =>
+      have he0 : e = 0 := by omega
+      subst e
       simp [quotientAlignRunStacks, quotientAlignFinishStacks,
         quotientAlignWidthStack]
   | succ w ih =>
       cases e with
       | zero =>
           rw [quotientAlignRunStacks]
-          apply ih
+          exact ih 0 _ (by omega)
       | succ e =>
           rw [quotientAlignRunStacks]
-          apply ih
+          exact ih (e + 1) _ (by omega)
 
-/-- Alignment consumes every factor-length marker. -/
+/-- Under the no-overflow precondition, alignment consumes all factor-length
+markers. -/
 theorem quotientAlignRunStacks_count
     (M : HighBandMinFacMachine)
-    (S : QuotientControllerGadgetStacks M) (w e : ℕ) :
+    (S : QuotientControllerGadgetStacks M) (w e : ℕ) (he : e ≤ w) :
     quotientAlignRunStacks M S w e
       (quotientAlignCountStack M) = [] := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction w generalizing e S with
   | zero =>
+      have he0 : e = 0 := by omega
+      subst e
       simp [quotientAlignRunStacks, quotientAlignFinishStacks,
         quotientAlignCountStack]
   | succ w ih =>
       cases e with
       | zero =>
           rw [quotientAlignRunStacks]
-          apply ih
+          exact ih 0 _ (by omega)
       | succ e =>
           rw [quotientAlignRunStacks]
-          apply ih
+          exact ih (e + 1) _ (by omega)
 
-/-- The completed alignment has exactly one stored width marker for every
-dividend position. -/
+/-- Under the no-overflow precondition, the completed alignment has exactly
+one stored width marker for every dividend position. -/
 theorem quotientAlignRunStacks_stash
     (M : HighBandMinFacMachine)
-    (S : QuotientControllerGadgetStacks M) (w e : ℕ) :
+    (S : QuotientControllerGadgetStacks M) (w e : ℕ) (he : e ≤ w) :
     quotientAlignRunStacks M S w e
       (quotientAlignStashStack M) =
         List.replicate w true ++ S (quotientAlignStashStack M) := by
@@ -403,6 +409,8 @@ theorem quotientAlignRunStacks_stash
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction w generalizing e S with
   | zero =>
+      have he0 : e = 0 := by omega
+      subst e
       simp [quotientAlignRunStacks, quotientAlignFinishStacks,
         quotientAlignStashStack, quotientAlignWidthStack,
         quotientAlignCountStack, quotientStack, Function.update_apply]
@@ -410,14 +418,15 @@ theorem quotientAlignRunStacks_stash
       cases e with
       | zero =>
           rw [quotientAlignRunStacks]
-          rw [ih (quotientAlignPadStacks M S (List.replicate w true)) 0]
+          rw [ih 0 (quotientAlignPadStacks M S (List.replicate w true)) (by omega)]
           rw [quotientAlignPadStacks_stash]
           simp [List.replicate_succ, List.append_assoc]
       | succ e =>
+          have he' : e ≤ w := by omega
           rw [quotientAlignRunStacks]
-          rw [ih
+          rw [ih e
             (quotientAlignMatchedStacks M S
-              (List.replicate w true) (List.replicate e true)) e]
+              (List.replicate w true) (List.replicate e true)) he']
           rw [quotientAlignMatchedStacks_stash]
           simp [List.replicate_succ, List.append_assoc]
 
