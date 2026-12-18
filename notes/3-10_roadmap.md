@@ -86,25 +86,31 @@ from the exact `encodeNat(dividend/divisor)` arithmetic theorem and proves
 that quotient scratch `sQ` is empty, under the prepared source-input
 contract, divisibility, a positive quotient, and an empty next-input buffer.
 
-The latest source addition (awaiting local build validation) formalizes the
-word-level setup arithmetic. It proves that reversing the cofactor's
-LSB-first word and prepending zero preserves its value; appending high-order
-zeroes to the factor word produces exactly the fixed-width LSB-first divisor;
-and the factor-length bound implies the strict half-width divisor bound.
-It then constructs an explicit source stack family satisfying
-`HighBandBinaryQuotientInput` and gives a factor/cofactor-word corollary that
-feeds this synthetic prepared state into the actual combined TM2 dispatcher.
-This is not yet a theorem about the live controller snapshot.
+The latest source additions (awaiting local build validation)
+formalize the word-level setup arithmetic. They prove that reversing the
+cofactor's LSB-first word and prepending zero preserves its value; appending
+high-order zeroes to the factor word produces exactly the fixed-width
+LSB-first divisor; and the factor-length bound implies the strict half-width
+divisor bound. An explicit synthetic source stack family satisfies
+`HighBandBinaryQuotientInput` and feeds the factor/cofactor arithmetic
+corollary into the actual combined TM2 dispatcher.
 
-The next proof step is to identify the controller's composed setup snapshot
-with that explicit prepared source stack family. Start at minFac return with
-the factor output word and dividend-preparation state, then compose factor
-save, alignment, width restoration, and divisor transfer. Prove the final
-sixteen quotient stacks match the canonical prepared family and that the
-next-input buffer remains empty. Then the factor/cofactor arithmetic and
-post-division corollary can be applied to the actual wrapper trace, before
-proving the global factor-list invariant, canonical output, and one-run time
-bound. Keep source `Prog.cost`, the separate restarted-call trace, and the
+The new `HighBandBinaryQuotientTM2SetupSourceInput` module goes one step
+closer to the live controller: it composes the actual recursive stack
+snapshots for factor-save, alignment, width restoration, and divisor transfer,
+and proves that the final sixteen-stack source view satisfies
+`HighBandBinaryQuotientInput`. Its hypotheses are the explicit
+minFac-return/prepared-dividend boundary conditions (prepared dividend and
+width markers, factor output word, initially empty quotient work buffers).
+It does not yet compose the corresponding TM2 `Reaches` traces, prove those
+boundary conditions from a minFac execution, or establish the factor/cofactor
+induction. This snapshot theorem and the prepared-word helpers await local
+build validation.
+
+The next proof step is to compose the four existing setup reachability traces
+with this snapshot theorem, then apply the arithmetic post-division theorem
+to the resulting *actual* quotient-root configuration. After that, prove the
+global factor-list invariant, canonical output, and one-run time bound. Keep source `Prog.cost`, the separate restarted-call trace, and the
 combined finite-TM2 transition count distinct.
 
 **Source stack invariant (2026-12-17; user-build-green):**
