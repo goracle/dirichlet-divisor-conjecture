@@ -44,7 +44,9 @@ theorem quotientLift_step_mem
   | some node =>
       have hd : d =
           Turing.TM2.stepAux (binaryQuotientTM2Program node) state S := by
-        simpa [Turing.TM2.step] using h
+        have h' := h
+        simp only [Turing.TM2.step, Option.mem_def, Option.some.injEq] at h'
+        exact h'.symm
       subst d
       simp [Turing.TM2.step, quotientLiftCfg, quotientProgramNodeLabel,
         highBandMinFacQuotientProgram_quotient, liftQuotientStmt_stepAux]

@@ -30,10 +30,14 @@ theorem abs_bernoulliFun_le {k : ℕ} (hk : 2 ≤ k) {x : ℝ} (hx : x ∈ Icc (
     hasSum_zeta_two.mul_left 2
   have hb := h.norm_le_of_bounded hg (fun n => by
     rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp
+    · simp [zero_pow (show k ≠ 0 by omega)]
     · have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
       have hf : ∀ m : ℤ, ‖fourier m (x : UnitAddCircle)‖ = 1 := fun m => by
-        simp [fourier_apply]
+        first
+          | simp [AddCircle.fourier_apply]
+          | (rw [AddCircle.fourier_coe_apply]
+             simp [Complex.norm_exp])
+          | simp
       have h1 : ‖(1 : ℂ) / (n : ℂ) ^ k‖ ≤ 1 / (n : ℝ) ^ 2 := by
         rw [norm_div, norm_one, norm_pow, Complex.norm_natCast]
         apply one_div_le_one_div_of_le (by positivity)
@@ -108,15 +112,17 @@ theorem cubicIntegrand_em_remainder_le (K j : ℕ) (hK : 0 < K) (x c : ℝ) {M :
       ‖iteratedDerivWithin (2 * M) (cubicIntegrand K j x c) (Icc (0 : ℝ) K) y‖ ≤
       (K : ℝ) * (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) +
         (2 * ((2 * M : ℕ) : ℝ) + j) / (K : ℝ)) ^ (2 * M) := by
-    have hle := intervalIntegral.integral_mono_on hKr.le
-      (f := fun y => ‖iteratedDerivWithin (2 * M) (cubicIntegrand K j x c) (Icc (0 : ℝ) K) y‖)
-      (g := fun _ => (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) +
-        (2 * ((2 * M : ℕ) : ℝ) + j) / (K : ℝ)) ^ (2 * M))
-      (by
-        apply ContinuousOn.intervalIntegrable
-        rw [Set.uIcc_of_le hKr.le]
-        exact hv.norm)
-      intervalIntegrable_const hpt
+    have hint1 : IntervalIntegrable
+        (fun y => ‖iteratedDerivWithin (2 * M) (cubicIntegrand K j x c) (Icc (0 : ℝ) K) y‖)
+        MeasureTheory.volume 0 K := by
+      apply ContinuousOn.intervalIntegrable
+      rw [Set.uIcc_of_le hKr.le]
+      exact hv.norm
+    have hle : ∫ y in (0 : ℝ)..(K : ℝ),
+        ‖iteratedDerivWithin (2 * M) (cubicIntegrand K j x c) (Icc (0 : ℝ) K) y‖ ≤
+        ∫ _y in (0 : ℝ)..(K : ℝ), (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) +
+          (2 * ((2 * M : ℕ) : ℝ) + j) / (K : ℝ)) ^ (2 * M) :=
+      intervalIntegral.integral_mono_on hKr.le hint1 intervalIntegrable_const hpt
     simpa using hle
   have hC : 8 * ((2 * M)! : ℝ) / (2 * Real.pi) ^ (2 * M) / ((2 * M)! : ℝ) =
       8 / (2 * Real.pi) ^ (2 * M) := by
