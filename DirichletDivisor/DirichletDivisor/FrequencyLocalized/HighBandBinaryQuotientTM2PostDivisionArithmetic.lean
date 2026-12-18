@@ -199,6 +199,149 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd
       binaryQuotientTM2Program_odd_restart_branch
         M base state S bit tail hNext hOut hQsource⟩)
 
+
+/-- LSB-first value distributes over concatenation, with the right word
+shifted by the length of the left word. -/
+theorem highBandBinaryValueLSB_append
+    (bits tail : List Bool) :
+    highBandBinaryValueLSB (bits ++ tail) =
+      highBandBinaryValueLSB bits +
+        2 ^ bits.length * highBandBinaryValueLSB tail := by
+  induction bits with
+  | nil =>
+      simp [highBandBinaryValueLSB]
+  | cons bit bits ih =>
+      simp only [List.cons_append, highBandBinaryValueLSB,
+        List.length_cons, pow_succ]
+      rw [ih]
+      ring
+
+/-- Appending high-order zeroes does not change an LSB-first value. -/
+theorem highBandBinaryValueLSB_append_false
+    (bits : List Bool) (padding : ℕ) :
+    highBandBinaryValueLSB (bits ++ List.replicate padding false) =
+      highBandBinaryValueLSB bits := by
+  rw [highBandBinaryValueLSB_append]
+  simp
+
+/-- The fixed-width LSB-first representation of a word is that word followed
+by any requested number of high-order zeroes. -/
+theorem highBandBinaryBitsW_append_false
+    (bits : List Bool) (padding : ℕ) :
+    highBandBinaryBitsW (bits.length + padding)
+        (highBandBinaryValueLSB bits) =
+      bits ++ List.replicate padding false := by
+  have hlen :
+      (bits ++ List.replicate padding false).length =
+        bits.length + padding := by
+    simp
+  have hval :
+      highBandBinaryValueLSB (bits ++ List.replicate padding false) =
+        highBandBinaryValueLSB bits :=
+    highBandBinaryValueLSB_append_false bits padding
+  rw [← hlen, ← hval]
+  exact highBandBinaryBitsW_value (bits ++ List.replicate padding false)
+
+/-- MSB-first evaluation of the reversed word agrees with the LSB-first
+value of the original word. -/
+theorem highBandBinaryValueFrom_reverse
+    (bits : List Bool) :
+    highBandBinaryValueFrom 0 bits.reverse =
+      highBandBinaryValueLSB bits := by
+  induction bits with
+  | nil =>
+      rfl
+  | cons bit bits ih =>
+      calc
+        highBandBinaryValueFrom 0 (bit :: bits).reverse =
+            highBandBinaryValueFrom
+              (highBandBinaryValueFrom 0 bits.reverse) [bit] := by
+                rw [List.reverse_cons, highBandBinaryValueFrom_append]
+        _ = 2 * highBandBinaryValueLSB bits + bit.toNat := by
+              rw [ih]
+              simp [highBandBinaryValueFrom]
+        _ = highBandBinaryValueLSB (bit :: bits) := by
+              simp [highBandBinaryValueLSB]
+              ring
+
+/-- The leading zero added by dividend preparation leaves the cofactor's
+integer value unchanged. -/
+theorem highBandBinaryValueFrom_preparedDividend
+    (cofactorBits : List Bool) :
+    highBandBinaryValueFrom 0 (false :: cofactorBits.reverse) =
+      highBandBinaryValueLSB cofactorBits := by
+  simp [highBandBinaryValueFrom, highBandBinaryValueFrom_reverse]
+
+/-- Arithmetic contract of the two bit words produced by controller setup.
+
+The cofactor is stored LSB-first. Dividend preparation reverses it to
+MSB-first and prepends a zero. Factor-save/alignment/transfer put the
+LSB-first factor word on the divisor stack, followed by the zero padding
+needed to reach the dividend width. If the factor word fits in the original
+cofactor width, the resulting divisor is within the strict half-width bound
+required by restoring division. -/
+theorem highBandBinaryPreparedWords_spec
+    (cofactorBits factorBits : List Bool)
+    (hfit : factorBits.length ≤ cofactorBits.length)
+    (hfactorPos : 0 < highBandBinaryValueLSB factorBits) :
+    1 ≤ cofactorBits.length + 1
+      ∧ 0 < highBandBinaryValueLSB factorBits
+      ∧ highBandBinaryValueLSB factorBits ≤
+          2 ^ ((cofactorBits.length + 1) - 1)
+      ∧ (false :: cofactorBits.reverse).length =
+          cofactorBits.length + 1
+      ∧ highBandBinaryValueFrom 0
+          (false :: cofactorBits.reverse) =
+            highBandBinaryValueLSB cofactorBits
+      ∧ factorBits ++
+          List.replicate
+            ((cofactorBits.length + 1) - factorBits.length) false =
+          highBandBinaryBitsW (cofactorBits.length + 1)
+            (highBandBinaryValueLSB factorBits) := by
+  have hpow : 2 ^ factorBits.length ≤ 2 ^ cofactorBits.length := by
+    induction hfit with
+    | refl => rfl
+    | step h ih =>
+        rw [pow_succ]
+        omega
+  have hbound :
+      highBandBinaryValueLSB factorBits ≤
+        2 ^ cofactorBits.length :=
+    le_of_lt_of_le
+      (highBandBinaryValueLSB_lt factorBits) hpow
+  have hpad :
+      factorBits.length +
+          ((cofactorBits.length + 1) - factorBits.length) =
+        cofactorBits.length + 1 := by
+    omega
+  refine ⟨by omega, hfactorPos, ?_, by simp, ?_, ?_⟩
+  · simpa using hbound
+  · exact highBandBinaryValueFrom_preparedDividend cofactorBits
+  · calc
+      factorBits ++
+          List.replicate
+            ((cofactorBits.length + 1) - factorBits.length) false =
+        highBandBinaryBitsW
+          (factorBits.length +
+            ((cofactorBits.length + 1) - factorBits.length))
+          (highBandBinaryValueLSB factorBits) :=
+        (highBandBinaryBitsW_append_false factorBits
+          ((cofactorBits.length + 1) - factorBits.length)).symm
+      _ = highBandBinaryBitsW (cofactorBits.length + 1)
+          (highBandBinaryValueLSB factorBits) := by rw [hpad]
+
+/-- Divisibility of the factor into the cofactor transfers unchanged to the
+MSB-first, leading-zero-padded dividend supplied to the source routine. -/
+theorem highBandBinaryPreparedWords_dvd
+    (cofactorBits factorBits : List Bool)
+    (hdiv :
+      highBandBinaryValueLSB factorBits ∣
+        highBandBinaryValueLSB cofactorBits) :
+    highBandBinaryValueLSB factorBits ∣
+      highBandBinaryValueFrom 0 (false :: cofactorBits.reverse) := by
+  rw [highBandBinaryValueFrom_preparedDividend]
+  exact hdiv
+
 end HighBandBinaryQuotientTM2PostDivisionArithmetic
 end ThreeTen
 end DirichletDivisor
