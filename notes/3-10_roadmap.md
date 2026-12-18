@@ -36,12 +36,18 @@ proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
 length inequality needed to rule out the alignment overflow branch.
 
-**Latest source addition, awaiting local build validation:**
-`HighBandBinaryQuotientTM2ControllerAlignRun` formalizes the full marker
-alignment loop. With `e ≤ w`, it proves that the loop consumes `w` dividend
-width markers and `e` factor-length markers, places exactly `w-e` zeroes on
-`sD`, stashes exactly `w` width markers on `sNT`, and reaches the width-restore
-label. The theorem is a configuration-level `Reaches` result, not a time bound.
+**Divisor-alignment refactor (2026-12-17; split awaiting local build validation):**
+The user confirmed the monolithic `HighBandBinaryQuotientTM2ControllerAlignRun`
+implementation green. To keep controller files maintainable, the same proof
+has been separated into `...AlignStacks` (typed stack snapshots and disjointness),
+`...AlignSteps` (one-step TM2 equations), and `...AlignTrace` (recursive
+marker-count invariants and configuration-level reachability). The original
+`...AlignRun` path remains a small compatibility import facade, so existing
+imports are unchanged. The split preserves the theorem-level claim: for
+`e ≤ w`, alignment consumes `w) width markers and `e) factor-length
+markers, places exactly `w-e` zeroes on `sD`, stashes exactly `w` width
+markers on `sNT`, and reaches width restoration. This is configuration-level
+`Reaches), not a time bound; validate the split with the next local build.
 
 **Next controller phase:** restore the stashed width markers from
 sNT to sW, then transfer the buffered MSB-first factor word from sQ onto sD
