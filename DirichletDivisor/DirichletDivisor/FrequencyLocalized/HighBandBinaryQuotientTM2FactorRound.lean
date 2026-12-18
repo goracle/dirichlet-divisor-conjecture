@@ -287,7 +287,7 @@ theorem quotientSetupAtDivision_reaches_quotientRoot
       Turing.TM2.Reaches
         (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientControllerMinFacReturnLabel)
-          var := quotientEmbedState M state
+          var := state
           stk := S }
         { l := some (Sum.inr
             (quotientProgramNodeLabel (progNodeEntry binaryQuotientProgram)))
@@ -317,7 +317,7 @@ theorem quotientSetupAtDivision_reaches_quotientRoot
       Turing.TM2.Reaches
         (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientControllerMinFacReturnLabel)
-          var := quotientEmbedState M state
+          var := state
           stk := S }
         (quotientLiftCfgOver M quotientControllerDivisionReturnLabel S₄
           (quotientConfig binaryQuotientProgram
@@ -354,14 +354,14 @@ theorem quotientFactorRound_reaches_postdivision_of_dvd
         (QuotientLiftGlobalState M),
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientControllerMinFacReturnLabel)
-          var := quotientEmbedState M state
+          var := state
           stk := S }
         final
       ∧ final.l = none)
     ∨ (∃ tail : List Bool,
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientControllerMinFacReturnLabel)
-          var := quotientEmbedState M state
+          var := state
           stk := S }
         { l := some (Sum.inr (.inl (true, true)))
           var := quotientEmbedState M none
@@ -377,7 +377,7 @@ theorem quotientFactorRound_reaches_postdivision_of_dvd
     ∨ (∃ bit : Bool, ∃ tail : List Bool,
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientControllerMinFacReturnLabel)
-          var := quotientEmbedState M state
+          var := state
           stk := S }
         { l := some (Sum.inr (.inl (true, true)))
           var := quotientEmbedState M none
