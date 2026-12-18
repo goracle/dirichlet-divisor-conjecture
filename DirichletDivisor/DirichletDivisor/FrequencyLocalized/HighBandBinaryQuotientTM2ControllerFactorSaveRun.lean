@@ -174,7 +174,7 @@ theorem quotientSaveFactorPushStacks_accumulator
   exact (Function.update_of_ne hAccCount _ _).trans
     ((Function.update_of_ne hAccQ _ _).trans
       ((Function.update_self _ _ _).trans
-        (Function.update_of_ne (Ne.symm hOutAcc) _ _)))
+        (congrArg (List.cons _) (Function.update_of_ne (Ne.symm hOutAcc) _ _))))
 
 /-- The Boolean copy on sQ is built in reverse order. -/
 theorem quotientSaveFactorPushStacks_q
@@ -192,8 +192,9 @@ theorem quotientSaveFactorPushStacks_q
   dsimp only [quotientSaveFactorPushStacks]
   exact (Function.update_of_ne hQCount _ _).trans
     ((Function.update_self _ _ _).trans
-      ((Function.update_of_ne (Ne.symm hAccQ) _ _).trans
-        (Function.update_of_ne (Ne.symm hOutQ) _ _)))
+      (congrArg (List.cons bit)
+        ((Function.update_of_ne (Ne.symm hAccQ) _ _).trans
+          (Function.update_of_ne (Ne.symm hOutQ) _ _))))
 
 /-- Every saved factor bit contributes one true marker to sCNT. -/
 theorem quotientSaveFactorPushStacks_count
@@ -210,9 +211,10 @@ theorem quotientSaveFactorPushStacks_count
   have hQCount := quotientFactorQ_ne_count M
   dsimp only [quotientSaveFactorPushStacks]
   exact (Function.update_self _ _ _).trans
-    ((Function.update_of_ne (Ne.symm hQCount) _ _).trans
-      ((Function.update_of_ne (Ne.symm hAccCount) _ _).trans
-        (Function.update_of_ne (Ne.symm hOutCount) _ _)))
+    (congrArg (List.cons true)
+      ((Function.update_of_ne (Ne.symm hQCount) _ _).trans
+        ((Function.update_of_ne (Ne.symm hAccCount) _ _).trans
+          (Function.update_of_ne (Ne.symm hOutCount) _ _))))
 
 /-- The delimiter step leaves the minFac output stack empty. -/
 theorem quotientSaveFactorDoneStacks_output
@@ -238,7 +240,7 @@ theorem quotientSaveFactorDoneStacks_accumulator
   have hOutAcc := quotientFactorOutput_ne_accumulator M
   dsimp only [quotientSaveFactorDoneStacks]
   exact (Function.update_self _ _ _).trans
-    (Function.update_of_ne (Ne.symm hOutAcc) _ _)
+    (congrArg (List.cons none) (Function.update_of_ne (Ne.symm hOutAcc) _ _))
 
 /-- The delimiter step preserves the current quotient divisor buffer. -/
 theorem quotientSaveFactorDoneStacks_q
@@ -347,6 +349,15 @@ private theorem highBandMinFacQuotientProgram_saveFactor
         quotientSaveFactorStmt M := by
   exact highBandMinFacQuotientProgram_controller_factorSave M
 
+/-- A Boolean word typed as an sQ-stack word. -/
+def quotientFactorQWord (M : HighBandMinFacMachine) (bits : List Bool) :
+    List (QuotientLiftGlobalAlphabet M (quotientStack M quotientFactorQIndex)) :=
+  bits
+
+theorem quotientFactorQWord_append (M : HighBandMinFacMachine) (a b : List Bool) :
+    quotientFactorQWord M (a ++ b) =
+      quotientFactorQWord M a ++ quotientFactorQWord M b := rfl
+
 /-- The recursive stack snapshot after consuming all minFac output bits. -/
 noncomputable def quotientSaveFactorRunStacks
     (M : HighBandMinFacMachine)
@@ -380,24 +391,23 @@ theorem quotientSaveFactorRunStacks_accumulator
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M) (bits : List Bool) :
     quotientSaveFactorRunStacks M S bits (factorAccumulator M) =
-      [none] ++ quotientFactorAccumulatorWord M bits.reverse ++
-        S (factorAccumulator M) := by
+      none :: (quotientFactorAccumulatorWord M bits.reverse ++
+        S (factorAccumulator M)) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction bits generalizing S with
   | nil =>
-      simpa [quotientFactorAccumulatorWord] using
-        quotientSaveFactorDoneStacks_accumulator M S
+      exact quotientSaveFactorDoneStacks_accumulator M S
   | cons bit bits ih =>
       change quotientSaveFactorRunStacks M
         (quotientSaveFactorPushStacks M S bit bits) bits
         (factorAccumulator M) =
-        [none] ++ quotientFactorAccumulatorWord M (bit :: bits).reverse ++
-          S (factorAccumulator M)
+        none :: (quotientFactorAccumulatorWord M (bit :: bits).reverse ++
+          S (factorAccumulator M))
       rw [ih (quotientSaveFactorPushStacks M S bit bits),
         quotientSaveFactorPushStacks_accumulator,
-        List.reverse_cons, quotientFactorAccumulatorWord_append]
-      simp [quotientFactorAccumulatorWord, List.append_assoc]
+        List.reverse_cons, quotientFactorAccumulatorWord_append, List.append_assoc]
+      try rfl
 
 /-- After factor-save, sQ holds the factor's MSB-first bit word. -/
 theorem quotientSaveFactorRunStacks_q
@@ -405,22 +415,22 @@ theorem quotientSaveFactorRunStacks_q
     (S : QuotientControllerGadgetStacks M) (bits : List Bool) :
     quotientSaveFactorRunStacks M S bits
       (quotientStack M quotientFactorQIndex) =
-        bits.reverse ++ S (quotientStack M quotientFactorQIndex) := by
+        quotientFactorQWord M bits.reverse ++ S (quotientStack M quotientFactorQIndex) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction bits generalizing S with
   | nil =>
-      simpa using
-        quotientSaveFactorDoneStacks_q M S
+      exact quotientSaveFactorDoneStacks_q M S
   | cons bit bits ih =>
       change quotientSaveFactorRunStacks M
         (quotientSaveFactorPushStacks M S bit bits) bits
         (quotientStack M quotientFactorQIndex) =
-        (bit :: bits).reverse ++
+        quotientFactorQWord M (bit :: bits).reverse ++
           S (quotientStack M quotientFactorQIndex)
       rw [ih (quotientSaveFactorPushStacks M S bit bits),
-        quotientSaveFactorPushStacks_q, List.reverse_cons]
-      simp [List.append_assoc]
+        quotientSaveFactorPushStacks_q, List.reverse_cons,
+        quotientFactorQWord_append, List.append_assoc]
+      try rfl
 
 /-- After factor-save, sCNT has exactly one marker per output bit. -/
 theorem quotientSaveFactorRunStacks_count
@@ -434,8 +444,7 @@ theorem quotientSaveFactorRunStacks_count
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction bits generalizing S with
   | nil =>
-      simpa [quotientFactorCountWord] using
-        quotientSaveFactorDoneStacks_count M S
+      exact quotientSaveFactorDoneStacks_count M S
   | cons bit bits ih =>
       change quotientSaveFactorRunStacks M
         (quotientSaveFactorPushStacks M S bit bits) bits
@@ -451,7 +460,7 @@ theorem quotientSaveFactorRunStacks_count
 by the factor-save loop. -/
 theorem quotientFactorOutputWord_encodeNat
     (M : HighBandMinFacMachine) (n : ℕ) :
-    quotientFactorOutputWord M (Computability.encodeNat n) =
+    quotientFactorOutputWord M (Computability.encodeNat (Nat.minFac n)) =
       List.map some (highBandMinFacOutput M n) := by
   simp [quotientFactorOutputWord, highBandMinFacOutput, List.map_map]
 
