@@ -14,17 +14,23 @@ nonterminal cleanup into the input-loader label. The terminal path preserves
 the designated factor accumulator; the normal cleanup preserves both
 persistent buffers.
 
-The new module
-`HighBandBinaryQuotientTM2ControllerNonterminalBranch` is now source-added
-and registered, but awaits the next local build. It composes both initial
-nonterminal dispatcher cases (even low bit and odd multi-bit output) with
-streaming, cofactor restoration, and five-stack cleanup. It also proves the
-stack-order invariant: after streaming a suffix `bits`, the scratch word is
-`bits.reverse ++ seedBits`, and restoration pushes its reversal onto the
+The user has confirmed a green build through
+`HighBandBinaryQuotientTM2ControllerNonterminalBranch`. This composes both
+initial nonterminal dispatcher cases (even low bit and odd multi-bit output)
+with streaming, cofactor restoration, and five-stack cleanup. It also proves
+the stack-order invariant: after streaming a suffix `bits`, the scratch word
+is `bits.reverse ++ seedBits`, and restoration pushes its reversal onto the
 persistent cofactor.
 
-After this composition validates, prove one full
-factor-extraction/division/restart round; establish
+The new module
+`HighBandBinaryQuotientTM2ControllerDividendRun` is source-added and
+registered, but awaits local build validation. It proves the arbitrary-length
+phase that drains the persistent cofactor onto sNR in reversed (MSB-first)
+order, appends a leading zero, creates one width marker per cofactor bit plus
+one, and enters the original minFac main label.
+
+After dividend preparation validates, prove one full factor-extraction/
+division/restart round; establish
 `original = accumulated-factor-product * current-cofactor`; then prove the
 single combined-run output encoding and `TM2OutputsInTime` bound, including
 all wrapper transitions. The source quotient `Prog.cost` theorem is not a
