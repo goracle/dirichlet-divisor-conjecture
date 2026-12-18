@@ -105,7 +105,7 @@ configuration-level `Reaches`.
 recursive true/false body traces return to the parent loop label, the actual
 compiled loop consumes any finite controller word and reaches its static
 exit with exactly the source `Prog.loopExec` stack result. The proof uses
-`Prog.WF) to derive that each body preserves the unconsumed controller
+`Prog.WF` to derive that each body preserves the unconsumed controller
 suffix. This is the loop-composition component, not yet the recursive
 whole-program theorem or a transition-time bound.
 
