@@ -1380,6 +1380,74 @@ theorem quotientMinFacCall_reaches_factorRound_with_full_reset
       · simpa [final, quotientOddRestartEndpoint] using hQempty
       · simpa [final, quotientOddRestartEndpoint] using hMinFacEmpty
 
+/-- Complete first factor round from the actual public finite-machine
+input, now with the full nonterminal reset theorem. The initial copy/restore
+controller is included; on a restart, both the sixteen quotient stacks and
+all original minFac stacks are empty. -/
+theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
+    (M : HighBandMinFacMachine) (n : ℕ) (hn : 0 < n) :
+    ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (Turing.initList (highBandMinFacQuotientFinTM2 M)
+          (highBandMinFacQuotientInput M n)) final
+      ∧ (final.l = none ∨
+        (final.l = some (Sum.inr (.inl (true, true)))
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = []))) := by
+  obtain ⟨Sfinal, hReach, hInput, hCofactor, hScratch, hNext,
+    hOtherMinFac⟩ := quotientInitialRestore_reaches M n
+  let base : QuotientAuxStackFamily M := quotientInitialAuxBase M Sfinal
+  have hbase : QuotientMinFacCallStart M n base := by
+    constructor
+    · change cast (congrArg List
+          (persistentControllerStackAlphabet M (.inr (false, false))))
+          (Sfinal (.inr (false, false))) = []
+      rw [hNext]
+      rfl
+    constructor
+    · change cast (congrArg List
+          (persistentControllerStackAlphabet M (.inr (true, false))))
+          (Sfinal (.inr (true, false))) =
+        quotientCofactorWord M (Computability.encodeNat n)
+      rw [hCofactor]
+      simp [highBandMinFacQuotientInput, quotientCofactorWord,
+        persistentControllerStackAlphabet]
+    · intro i
+      rfl
+
+  have hInitialStacks :
+      quotientMinFacInitialStacks M n base =
+        persistentControllerLiftStacks M Sfinal := by
+    funext k
+    cases k with
+    | inl k =>
+        by_cases hk : k = M.machine.tm.k₀
+        · subst k
+          simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+            quotientInitialAuxBase, persistentControllerLiftStacks,
+            highBandMinFacQuotientInput, hInput, Turing.initList]
+        · have hSfinal : Sfinal (.inl k) = [] := hOtherMinFac k hk
+          simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+            quotientInitialAuxBase, persistentControllerLiftStacks,
+            hSfinal, hk, Turing.initList]
+    | inr i =>
+        cases i with
+        | inl phase =>
+            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+              quotientInitialAuxBase, persistentControllerLiftStacks,
+              persistentControllerStackAlphabet]
+        | inr i =>
+            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+              quotientInitialAuxBase, persistentControllerLiftStacks]
+
+  obtain ⟨final, hRound, hEnd⟩ :=
+    quotientMinFacCall_reaches_factorRound_with_full_reset
+      M n hn base hbase
+  refine ⟨final, hReach.trans ?_, hEnd⟩
+  rw [← hInitialStacks]
+  exact hRound
+
 end HighBandBinaryQuotientTM2RestartIteration
 end ThreeTen
 end DirichletDivisor
