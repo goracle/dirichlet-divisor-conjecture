@@ -2163,6 +2163,101 @@ theorem quotientRestart_reaches_nextFactorRound
     exact hRound
   exact ⟨final, hLoad'.trans hRound', hEnd⟩
 
+/-- Even nonterminal endpoint specialized successor theorem. -/
+theorem quotientEvenRestart_reaches_nextFactorRound
+    (M : HighBandMinFacMachine)
+    (state : QuotientLiftGlobalState M)
+    (S : QuotientControllerGadgetStacks M)
+    (q : ℕ) (tail : List Bool)
+    (hQ : ∀ i : Fin nStacks, S (quotientStack M i) = [])
+    (hMinFac : ∀ k : M.machine.tm.K, S (Sum.inl k) = [])
+    (hEncoding : Computability.encodeNat q = false :: tail)
+    (hNext :
+      S (nextInputBuffer M) =
+        quotientNextWord M (tail.reverse ++ [false]))
+    (hCofactor :
+      S (persistentCofactor M) = quotientCofactorWord M (false :: tail))
+    (hq : 0 < q) :
+    ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr (.inl (true, true)))
+          var := state
+          stk := S }
+        final
+      ∧ (final.l = none ∧ Computability.encodeNat q = [true] ∨
+        (final.l = some (Sum.inr (.inl (true, true)))
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ ∃ tail : List Bool,
+              Computability.encodeNat (q / Nat.minFac q) = false :: tail
+              ∧ final.stk (nextInputBuffer M) =
+                  quotientNextWord M (tail.reverse ++ [false])
+              ∧ final.stk (persistentCofactor M) =
+                  quotientCofactorWord M (false :: tail)) ∨
+        (final.l = some (Sum.inr (.inl (true, true)))
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ ∃ bit : Bool, ∃ tail : List Bool,
+              Computability.encodeNat (q / Nat.minFac q) = true :: bit :: tail
+              ∧ final.stk (nextInputBuffer M) =
+                  quotientNextWord M (tail.reverse ++ [bit, true])
+              ∧ final.stk (persistentCofactor M) =
+                  quotientCofactorWord M (true :: bit :: tail))) := by
+  apply quotientRestart_reaches_nextFactorRound M S state
+    (tail.reverse ++ [false]) (false :: tail) q
+    hQ hMinFac hNext hCofactor hEncoding.symm
+  · simp [List.reverse_append]
+  · exact hq
+
+/-- Odd nonterminal endpoint specialized successor theorem. -/
+theorem quotientOddRestart_reaches_nextFactorRound
+    (M : HighBandMinFacMachine)
+    (state : QuotientLiftGlobalState M)
+    (S : QuotientControllerGadgetStacks M)
+    (q : ℕ) (bit : Bool) (tail : List Bool)
+    (hQ : ∀ i : Fin nStacks, S (quotientStack M i) = [])
+    (hMinFac : ∀ k : M.machine.tm.K, S (Sum.inl k) = [])
+    (hEncoding : Computability.encodeNat q = true :: bit :: tail)
+    (hNext :
+      S (nextInputBuffer M) =
+        quotientNextWord M (tail.reverse ++ [bit, true]))
+    (hCofactor :
+      S (persistentCofactor M) =
+        quotientCofactorWord M (true :: bit :: tail))
+    (hq : 0 < q) :
+    ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr (.inl (true, true)))
+          var := state
+          stk := S }
+        final
+      ∧ (final.l = none ∧ Computability.encodeNat q = [true] ∨
+        (final.l = some (Sum.inr (.inl (true, true)))
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ ∃ tail : List Bool,
+              Computability.encodeNat (q / Nat.minFac q) = false :: tail
+              ∧ final.stk (nextInputBuffer M) =
+                  quotientNextWord M (tail.reverse ++ [false])
+              ∧ final.stk (persistentCofactor M) =
+                  quotientCofactorWord M (false :: tail)) ∨
+        (final.l = some (Sum.inr (.inl (true, true)))
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ ∃ bit : Bool, ∃ tail : List Bool,
+              Computability.encodeNat (q / Nat.minFac q) = true :: bit :: tail
+              ∧ final.stk (nextInputBuffer M) =
+                  quotientNextWord M (tail.reverse ++ [bit, true])
+              ∧ final.stk (persistentCofactor M) =
+                  quotientCofactorWord M (true :: bit :: tail))) := by
+  apply quotientRestart_reaches_nextFactorRound M S state
+    (tail.reverse ++ [bit, true]) (true :: bit :: tail) q
+    hQ hMinFac hNext hCofactor hEncoding.symm
+  · simp [List.reverse_append]
+  · exact hq
+
 end HighBandBinaryQuotientTM2RestartIteration
 end ThreeTen
 end DirichletDivisor
