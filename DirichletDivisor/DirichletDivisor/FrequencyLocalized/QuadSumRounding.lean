@@ -28,7 +28,9 @@ then trivially `≤ 2` outside the ball). -/
 theorem norm_unitPhase_sub_le_two_pi (x y : ℝ) :
     ‖unitPhase x - unitPhase y‖ ≤ 4 * Real.pi * |x - y| := by
   have hz : ‖(2 * (Real.pi : ℂ) * Complex.I * ((x - y : ℝ) : ℂ))‖ = 2 * Real.pi * |x - y| := by
-    simp [abs_of_pos Real.pi_pos]
+    have h1 : ‖(2 * (Real.pi : ℂ) * Complex.I)‖ = 2 * Real.pi := by
+      simp [abs_of_pos Real.pi_pos]
+    rw [norm_mul, h1, Complex.norm_real, Real.norm_eq_abs]
   by_cases h : ‖(2 * (Real.pi : ℂ) * Complex.I * ((x - y : ℝ) : ℂ))‖ ≤ 1
   · have := norm_unitPhase_sub_le x y h
     rw [hz] at this
