@@ -151,6 +151,7 @@ import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2SetupSourceI
 import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2FactorRound
 import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2MinFacCall
 import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2InitialInput
+import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2RestartIteration
 
 /-!
 # Frequency-localized divisor-sum method
