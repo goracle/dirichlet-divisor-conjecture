@@ -371,6 +371,144 @@ theorem highBandBinaryPreparedWords_dvd
   rw [highBandBinaryValueFrom_preparedDividend]
   exact hdiv
 
+
+/-- The exact Boolean-stack snapshot expected at quotient entry when the
+persistent cofactor and selected factor have the supplied LSB-first words.
+Every work/output stack is empty; only the width, dividend, and divisor
+stacks are populated. -/
+def highBandBinaryPreparedStacks
+    (cofactorBits factorBits : List Bool) : Stacks :=
+  fun k =>
+    if k = sW then
+      List.replicate (cofactorBits.length + 1) true
+    else if k = sNR then
+      false :: cofactorBits.reverse
+    else if k = sD then
+      factorBits ++
+        List.replicate
+          ((cofactorBits.length + 1) - factorBits.length) false
+    else
+      []
+
+/-- The canonical prepared-stack snapshot satisfies the complete source
+quotient input contract whenever the factor word fits the cofactor width. -/
+theorem highBandBinaryPreparedStacks_input
+    (cofactorBits factorBits : List Bool)
+    (hfit : factorBits.length ≤ cofactorBits.length)
+    (hfactorPos : 0 < highBandBinaryValueLSB factorBits) :
+    HighBandBinaryQuotientInput
+      (cofactorBits.length + 1)
+      (highBandBinaryValueLSB factorBits)
+      (List.replicate (cofactorBits.length + 1) true)
+      (false :: cofactorBits.reverse)
+      (highBandBinaryPreparedStacks cofactorBits factorBits) := by
+  rcases highBandBinaryPreparedWords_spec
+      cofactorBits factorBits hfit hfactorPos with
+    ⟨hw, hd, hdbound, hbits, hvalue, hdivisor⟩
+  refine
+    { widthPos := hw
+      divisorPos := hd
+      divisorBound := hdbound
+      marksWidth := by simp
+      widthStack := by
+        simp [highBandBinaryPreparedStacks, sW]
+      dividendStack := by
+        simp [highBandBinaryPreparedStacks, sNR, sW]
+      divisorStack := by
+        simpa [highBandBinaryPreparedStacks, sD, sNR, sW] using hdivisor
+      remainderEmpty := by
+        simp [highBandBinaryPreparedStacks, sR, sD, sNR, sW]
+      countEmpty := by
+        simp [highBandBinaryPreparedStacks, sCNT, sD, sNR, sW]
+      temporaryEmpty := by
+        simp [highBandBinaryPreparedStacks, sTMP, sD, sNR, sW]
+      dividendCopyEmpty := by
+        simp [highBandBinaryPreparedStacks, sNT, sD, sNR, sW]
+      previousBitEmpty := by
+        simp [highBandBinaryPreparedStacks, sPREV, sD, sNR, sW]
+      borrowEmpty := by
+        simp [highBandBinaryPreparedStacks, sBOR, sD, sNR, sW]
+      differenceEmpty := by
+        simp [highBandBinaryPreparedStacks, sDT, sD, sNR, sW]
+      shiftedEmpty := by
+        simp [highBandBinaryPreparedStacks, sS, sD, sNR, sW]
+      candidateEmpty := by
+        simp [highBandBinaryPreparedStacks, sX, sD, sNR, sW]
+      quotientEmpty := by
+        simp [highBandBinaryPreparedStacks, sQ, sD, sNR, sW]
+      quotientMSBEmpty := by
+        simp [highBandBinaryPreparedStacks, sQMSB, sD, sNR, sW]
+      outputEmpty := by
+        simp [highBandBinaryPreparedStacks, sOUT, sD, sNR, sW]
+      seenEmpty := by
+        simp [highBandBinaryPreparedStacks, sSEEN, sD, sNR, sW] }
+
+/-- Source-level factor/cofactor words, with their actual fixed-width
+quotient-stack initialization, now feed directly into the combined TM2
+post-division theorem. This is the arithmetic/controller interface before
+the remaining theorem identifying the controller's composed setup snapshot
+with highBandBinaryPreparedStacks. -/
+theorem binaryQuotientTM2Program_reaches_postdivision_of_factor_dvd
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M) (state : Option Bool)
+    (cofactorBits factorBits : List Bool)
+    (hfit : factorBits.length ≤ cofactorBits.length)
+    (hfactorPos : 0 < highBandBinaryValueLSB factorBits)
+    (hdiv :
+      highBandBinaryValueLSB factorBits ∣
+        highBandBinaryValueLSB cofactorBits)
+    (hquotientPos :
+      0 < highBandBinaryValueLSB cofactorBits /
+        highBandBinaryValueLSB factorBits)
+    (hNext : base (nextInputBuffer M) = []) :
+    (∃ final : Turing.TM2.Cfg
+        (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M)
+        (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (quotientLiftCfgOver M quotientControllerDivisionReturnLabel base
+          (quotientConfig binaryQuotientProgram
+            (some (progNodeEntry binaryQuotientProgram)) state
+            (highBandBinaryPreparedStacks cofactorBits factorBits)))
+        final
+      ∧ final.l = none)
+    ∨ (∃ tail : List Bool,
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (quotientLiftCfgOver M quotientControllerDivisionReturnLabel base
+          (quotientConfig binaryQuotientProgram
+            (some (progNodeEntry binaryQuotientProgram)) state
+            (highBandBinaryPreparedStacks cofactorBits factorBits)))
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientEvenNonterminalDispatchStacks M
+              (quotientResultWrapperStacks M base
+                (highBandBinaryPreparedStacks cofactorBits factorBits)) tail)
+            tail [false] })
+    ∨ (∃ bit : Bool, ∃ tail : List Bool,
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (quotientLiftCfgOver M quotientControllerDivisionReturnLabel base
+          (quotientConfig binaryQuotientProgram
+            (some (progNodeEntry binaryQuotientProgram)) state
+            (highBandBinaryPreparedStacks cofactorBits factorBits)))
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientOddAfterSecondScratchPush M
+              (quotientResultWrapperStacks M base
+                (highBandBinaryPreparedStacks cofactorBits factorBits))
+              bit tail)
+            tail [bit, true] }) := by
+  apply binaryQuotientTM2Program_reaches_postdivision_of_dvd
+    M base state (cofactorBits.length + 1)
+    (highBandBinaryValueLSB factorBits)
+    (List.replicate (cofactorBits.length + 1) true)
+    (false :: cofactorBits.reverse)
+    (highBandBinaryPreparedStacks cofactorBits factorBits)
+    (highBandBinaryPreparedStacks_input cofactorBits factorBits hfit hfactorPos)
+    ?_ hquotientPos hNext
+  simpa [highBandBinaryValueFrom_preparedDividend] using hdiv
+
 end HighBandBinaryQuotientTM2PostDivisionArithmetic
 end ThreeTen
 end DirichletDivisor
