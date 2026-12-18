@@ -90,7 +90,7 @@ loop-body non-use condition from the source `WF` predicate. This is the
 controller-preservation fact needed to show that a compiled loop consumes
 exactly the word specified by `Prog.loopExec`.
 
-**Compiled-label context (new source; awaits local build):**
+**Compiled-label context (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2CompileContext` records, inductively, how each
 read/sequence/loop subtree is embedded into the complete quotient syntax-tree
 label type and which static continuation its exit uses. Its lookup theorem
@@ -98,8 +98,16 @@ identifies the actual global table entry with the subtree's `compileAt`
 statement; the accompanying step theorem lifts the existing local
 `compileAt_entry_step` to every recorded subtree occurrence. This removes
 the label-table identification gap before proving whole-program
-configuration-level `Reaches`. It is not itself the multi-step simulation
-or a time bound.
+configuration-level `Reaches`.
+
+**Loop trace composition (new source; awaits local build):**
+`HighBandBinaryQuotientTM2CompileLoopTrace` proves that, assuming the
+recursive true/false body traces return to the parent loop label, the actual
+compiled loop consumes any finite controller word and reaches its static
+exit with exactly the source `Prog.loopExec` stack result. The proof uses
+`Prog.WF) to derive that each body preserves the unconsumed controller
+suffix. This is the loop-composition component, not yet the recursive
+whole-program theorem or a transition-time bound.
 
 **Other live blockers:** the one-call minFac theorem remains a conditional
 external input (machine-checked but AI-generated and not human-audited).
