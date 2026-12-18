@@ -527,9 +527,9 @@ theorem highBandMinFacQuotientEvenRestartBranch_reaches_of_state
       M Sdispatch (some false) bits [false] hOut' hScratch')
 
 /-- Compose the odd nonterminal dispatcher step with the full streaming,
-cofactor-restoration, and five-stack cleanup suffix. -/
+cofactor-restoration, and five-stack cleanup suffix.
 
-/-- The standard false-bit entry state is a special case of the
+ The standard false-bit entry state is a special case of the
 state-independent even dispatcher theorem. -/
 theorem highBandMinFacQuotientEvenRestartBranch_reaches
     (M : HighBandMinFacMachine)
