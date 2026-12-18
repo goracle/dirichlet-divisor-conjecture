@@ -659,81 +659,80 @@ nonterminal restart branch. The current nonterminal loop and cleanup
 additions are recorded in the authoritative live checkpoint at the top of
 this roadmap and await their next local build.
 
-## Factor-round composition and global-state bridge (2026-12-18; current extension pending build)
+## Factor-round composition and global-state bridge (2026-12-18; user-confirmed green)
 
-The user confirmed a green build for the original factor-round composition
-and its aggregator import. After that checkpoint, I generalized the
-factor-save and factor-round entry states from `Option Bool` to the actual
-global minFac return state, and Claude landed follow-up elaboration fixes.
-Those post-green edits are not yet covered by a new build.
+The user has confirmed a green build through the factor-round composition,
+including the extension from quotient-local Option Bool to the actual global
+minFac return state.
 
-The new theorem `quotientSetupAtDivision_reaches_quotientRoot` composes the
-four configuration-level controller traces in the live combined table:
-factor-save, divisor alignment, width restoration, and divisor transfer. It
-ends at the actual compiled quotient syntax-tree root over the live wrapper
-stack family. The finite/natural stack-view bridge is explicit: the source
-view is restricted with `quotientStackView` before being installed in the
-finite `Fin nStacks` region.
+The theorem quotientSetupAtDivision_reaches_quotientRoot composes the four
+configuration-level controller traces in the live combined table: factor-save,
+divisor alignment, width restoration, and divisor transfer. It ends at the
+actual compiled quotient syntax-tree root over the live wrapper stack family.
 
-The theorem `quotientFactorRound_reaches_postdivision_of_dvd` continues from
-that root through the existing arithmetic quotient result and exact output
-dispatcher. Under the explicit `HighBandBinaryQuotientSetupStart` boundary,
-factor-divides-cofactor, and positive-quotient hypotheses, it gives the three
-actual outcomes: halt at quotient one, or the even/odd persistent-restart
-ports with their exact stack snapshots.
+The theorem quotientFactorRound_reaches_postdivision_of_dvd continues through
+the arithmetic quotient result and exact output dispatcher. Under the explicit
+HighBandBinaryQuotientSetupStart boundary, factor-divides-cofactor, and
+positive-quotient hypotheses, it gives the actual terminal, even-restart, and
+odd-restart outcomes with their exact stack snapshots.
 
-**Scope boundary:** this starts at the minFac-return boundary; it does not yet
-derive `HighBandBinaryQuotientSetupStart` from an actual minFac execution.
-It also does not yet prove the accumulated-factor/cofactor product invariant,
-canonical factor-list output, or the combined TM2 time bound.
+Validation: user-confirmed green.
 
-**Validation:** the original factor-round checkpoint was user-confirmed green;
-the current global-state extension in this same file is post-checkpoint and
-build-pending. The separate minFac-call module described below is also
-build-pending.
+## Actual minFac-call bridge into factor-round (2026-12-18; user-confirmed green)
 
-## Actual minFac-call bridge into factor-round (2026-12-18; build validation pending)
+HighBandBinaryQuotientTM2MinFacCall.lean is imported by FrequencyLocalized.lean.
 
-Added
-\`DirichletDivisor/FrequencyLocalized/HighBandBinaryQuotientTM2MinFacCall.lean\`
-and imported it from \`FrequencyLocalized.lean\`.
+The key results are:
 
-This moves the factoring proof one layer earlier, from the minFac-return
-boundary to the dividend-preparation entry:
+- quotientMinFacStacksOver and quotientMinFacCfgOver embed the original
+  minFac machine over an arbitrary live auxiliary stack family, preserving
+  persistent cofactor, factor accumulator, and quotient work stacks.
+- quotientMinFacStmt_stepAux_over and quotientMinFac_step_original_over
+  prove the instruction and single-transition simulation.
+- quotientMinFac_iterate_minFac_over lifts the complete contract-provided
+  finite execution into the combined table.
+- quotientMinFacCall_evals_in_time_over preserves exactly the external
+  minFac time budget; wrapper copying and division costs remain separate.
+- quotientMinFacCall_reaches_setupStart derives the minFac-return setup
+  contract from dividend preparation plus an actual minFac run.
+- quotientMinFacCall_reaches_factorRound composes that execution with the
+  quotient factor-round proof.
 
-- \`quotientMinFacStacksOver\` and \`quotientMinFacCfgOver\` embed the original
-  minFac machine over an arbitrary live auxiliary stack family, rather than
-  assuming all wrapper stacks are empty.
-- \`quotientMinFacStmt_stepAux_over\`,
-  \`quotientMinFac_step_original_over\`, and
-  \`quotientMinFac_iterate_minFac_over\` lift the original execution trace
-  through the actual combined table while preserving persistent cofactor,
-  factor accumulator, and quotient work stacks.
-- \`quotientMinFacCall_evals_in_time_over\` packages the same lifted run as an
-  \`EvalsToInTime\` witness with exactly the external minFac time budget; the
-  wrapper's bit-copy and division costs remain separate.
-- Dividend preparation is generalized to the actual embedded minFac global
-  state, with preservation lemmas for every minFac stack and every quotient
-  stack outside its dividend/width resources.
-- \`quotientMinFacCall_reaches_setupStart\` now derives the exact
-  \`HighBandBinaryQuotientSetupStart\` contract from a real single-call minFac
-  execution, given an explicit entry contract \`QuotientMinFacCallStart\`.
-- \`quotientMinFacCall_reaches_factorRound\` composes that execution with the
-  factor-round theorem. From the dividend-preparation entry it reaches either
-  halt or the persistent restart phase. The arithmetic side conditions are
-  discharged from \`Nat.minFac_dvd\`, positivity, and \`Nat.minFac_le\`.
+The user has confirmed the build green through this module.
 
-**Remaining boundary:** \`QuotientMinFacCallStart\` still assumes that the
-cofactor has already been copied to the persistent-cofactor stack, that the
-minFac input stack is initialized, that the next-input buffer is empty, and
-that all quotient stacks begin empty. The next step is to derive this contract
-from the public input and the existing initial persistent copy/restore
-controller. Repeated-round product invariance, canonical factor-list output,
-and the combined TM2 time bound remain open.
+## Public-input first round and next-input reload (2026-12-18; build pending)
 
-**Validation:** this module and its aggregator import were committed after the
-user-confirmed green build of \`HighBandBinaryQuotientTM2FactorRound\`. They have
-not yet been compiled in this environment; treat them as source-added and
-build-pending. No completion-percentage increase is recorded until this layer
-is green.
+HighBandBinaryQuotientTM2InitialInput.lean is imported by FrequencyLocalized.lean.
 
+The module now composes the actual initial controller and first factor round:
+
+- persistentCopyInput_reaches and persistentRestoreInput_reaches iterate the
+  existing controller step equations. The public input is copied to scratch,
+  then restored byte-for-byte to the embedded minFac input while a separate
+  persistent-cofactor copy is created.
+- quotientInitialRestore_reaches starts at the actual finite-machine
+  Turing.initList configuration and reaches dividend preparation. It certifies
+  that the copy scratch and next-input buffers are empty and every non-input
+  original minFac stack is empty.
+- highBandMinFacQuotient_reaches_firstFactorRound constructs the exact
+  QuotientMinFacCallStart base from that public-input execution, identifies
+  the complete live stack family, and invokes the minFac/quotient round.
+  Thus the first round no longer assumes an externally prepared cofactor.
+- persistentLoadInput_reaches and
+  persistentLoadInput_reaches_in_combined_table prove the complementary
+  restart-side load loop: the next-input buffer is drained, its word is
+  reversed onto the minFac input stack, and the routed main-label return
+  enters dividend preparation.
+
+The next repeated-round bridge is now narrower. We still need to prove that
+the complete nonterminal restart snapshot leaves every quotient work stack in
+the exact reset state required by the next QuotientMinFacCallStart; then compose
+that snapshot with the load-input trace and the next minFac/quotient round.
+The accumulated-factor/current-cofactor product invariant, canonical
+factor-list output, and combined TM2 time bound remain open.
+
+Validation: this module and its restart-load extension were added after the
+latest user-confirmed green build. They have not yet been compiled. Treat
+HighBandBinaryQuotientTM2InitialInput.lean as source-added but build-pending.
+Keep the previous completion estimate unchanged until the next local lake
+build passes.
