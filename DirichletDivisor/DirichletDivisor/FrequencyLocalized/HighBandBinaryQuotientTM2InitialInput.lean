@@ -956,9 +956,16 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound
     | inl k =>
         by_cases hk : k = M.machine.tm.k₀
         · subst k
+          have hInit0 :
+              (Turing.initList M.machine.tm
+                (List.map M.machine.inputAlphabet.invFun
+                  (Computability.encodeNat n))).stk M.machine.tm.k₀ =
+                List.map M.machine.inputAlphabet.invFun
+                  (Computability.encodeNat n) :=
+            quotientInitList_input M.machine.tm _
           simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
             quotientInitialAuxBase, persistentControllerLiftStacks,
-            hInput, highBandMinFacQuotientInput]
+            hInit0, hInput, highBandMinFacQuotientInput]
         · have hInit :
               (Turing.initList M.machine.tm
                 (List.map M.machine.inputAlphabet.invFun
