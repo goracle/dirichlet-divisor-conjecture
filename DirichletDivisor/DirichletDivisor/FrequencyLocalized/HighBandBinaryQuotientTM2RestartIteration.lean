@@ -1481,7 +1481,7 @@ theorem quotientMinFacCall_reaches_factorRound_with_full_reset
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = []))) := by
-  obtain ⟨Sret, hCall, hStart, hOther⟩ :=
+  obtain ⟨Sret, hCall, hStart, _hCofactorEmpty, hOther⟩ :=
     quotientMinFacCall_reaches_setupStart M n hn base hbase
   have hdiv :
       highBandBinaryValueLSB (Computability.encodeNat (Nat.minFac n)) ∣
