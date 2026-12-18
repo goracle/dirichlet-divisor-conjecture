@@ -1184,6 +1184,135 @@ theorem persistentLoadInput_reaches_from_global_state
           (Sum.inr (Sum.inr (some x)))) hNext'
       exact Relation.ReflTransGen.head hEdge hrest
 
+/-- The even restart endpoint contains the quotient suffix in load order
+on the next-input buffer and the complete quotient word on persistent
+cofactor. The pre-round persistent cofactor must have been consumed by
+dividend preparation. -/
+theorem quotientEvenRestartEndpoint_buffers
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (cofactorBits factorBits tail : List Bool)
+    (hCofactorEmpty :
+      quotientSetupAtDivision M S factorBits (cofactorBits.length + 1)
+        (persistentCofactor M) = []) :
+    (quotientEvenRestartEndpoint M S cofactorBits factorBits tail).stk
+        (nextInputBuffer M) =
+      quotientNextWord M (tail.reverse ++ [false])
+    ∧ (quotientEvenRestartEndpoint M S cofactorBits factorBits tail).stk
+        (persistentCofactor M) =
+      quotientCofactorWord M (false :: tail) := by
+  let width := cofactorBits.length + 1
+  let S₄ := quotientSetupAtDivision M S factorBits width
+  let source := quotientControllerSourceStackView M S₄
+  let base := quotientResultWrapperStacks M S₄ source
+  let dispatched := quotientEvenNonterminalDispatchStacks M base tail
+  have hNextDispatched :
+      dispatched (nextInputBuffer M) = quotientNextWord M [false] := by
+    simp [dispatched, quotientEvenNonterminalDispatchStacks,
+      quotientNextWord, base, quotientResultWrapperStacks,
+      quotientControllerSourceStackView, quotientLiftStacksOver]
+  have hCofactorDispatched :
+      dispatched (persistentCofactor M) = [] := by
+    have hBase :
+        base (persistentCofactor M) = [] := by
+      simpa [base, quotientResultWrapperStacks,
+        quotientControllerSourceStackView, quotientLiftStacksOver,
+        S₄, width] using hCofactorEmpty
+    simpa [dispatched, quotientEvenNonterminalDispatchStacks,
+      persistentCofactor, nextInputBuffer, quotientStreamOutStack,
+      quotientStreamScratchStack, quotientStack, hBase]
+  have hBuffers :=
+    quotientNonterminalRestartResultStacks_buffers M dispatched tail [false]
+  constructor
+  · change
+      quotientNonterminalRestartResultStacks M dispatched tail [false]
+        (nextInputBuffer M) =
+        quotientNextWord M (tail.reverse ++ [false])
+    calc
+      _ = quotientNextWord M tail.reverse ++ dispatched (nextInputBuffer M) :=
+        hBuffers.1
+      _ = quotientNextWord M tail.reverse ++ quotientNextWord M [false] := by
+        rw [hNextDispatched]
+      _ = quotientNextWord M (tail.reverse ++ [false]) :=
+        (quotientNextWord_append M tail.reverse [false]).symm
+  · change
+      quotientNonterminalRestartResultStacks M dispatched tail [false]
+        (persistentCofactor M) =
+        quotientCofactorWord M (false :: tail)
+    calc
+      _ = quotientCofactorWord M (tail.reverse ++ [false]).reverse ++
+            dispatched (persistentCofactor M) := hBuffers.2
+      _ = quotientCofactorWord M (false :: tail) := by
+        rw [hCofactorDispatched]
+        simp [List.reverse_append, List.reverse_reverse]
+
+/-- The odd restart endpoint contains the quotient suffix in load order
+and the complete odd quotient word on persistent cofactor. -/
+theorem quotientOddRestartEndpoint_buffers
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (cofactorBits factorBits : List Bool)
+    (bit : Bool) (tail : List Bool)
+    (hCofactorEmpty :
+      quotientSetupAtDivision M S factorBits (cofactorBits.length + 1)
+        (persistentCofactor M) = []) :
+    (quotientOddRestartEndpoint M S cofactorBits factorBits bit tail).stk
+        (nextInputBuffer M) =
+      quotientNextWord M (tail.reverse ++ [bit, true])
+    ∧ (quotientOddRestartEndpoint M S cofactorBits factorBits bit tail).stk
+        (persistentCofactor M) =
+      quotientCofactorWord M (true :: bit :: tail) := by
+  let width := cofactorBits.length + 1
+  let S₄ := quotientSetupAtDivision M S factorBits width
+  let source := quotientControllerSourceStackView M S₄
+  let base := quotientResultWrapperStacks M S₄ source
+  let dispatched := quotientOddAfterSecondScratchPush M base bit tail
+  have hNextDispatched :
+      dispatched (nextInputBuffer M) = quotientNextWord M [bit, true] := by
+    simp [dispatched, quotientOddAfterSecondScratchPush,
+      quotientOddAfterSecondBufferPush, quotientOddAfterSecondPop,
+      quotientOddAfterFirstScratchPush, quotientOddAfterFirstBufferPush,
+      quotientOddAfterFirstPop, quotientNextWord, base,
+      quotientResultWrapperStacks, quotientControllerSourceStackView,
+      quotientLiftStacksOver]
+  have hCofactorDispatched :
+      dispatched (persistentCofactor M) = [] := by
+    have hBase :
+        base (persistentCofactor M) = [] := by
+      simpa [base, quotientResultWrapperStacks,
+        quotientControllerSourceStackView, quotientLiftStacksOver,
+        S₄, width] using hCofactorEmpty
+    simp [dispatched, quotientOddAfterSecondScratchPush,
+      quotientOddAfterSecondBufferPush, quotientOddAfterSecondPop,
+      quotientOddAfterFirstScratchPush, quotientOddAfterFirstBufferPush,
+      quotientOddAfterFirstPop, persistentCofactor, nextInputBuffer,
+      quotientStreamOutStack, quotientStreamScratchStack, quotientStack,
+      hBase]
+  have hBuffers :=
+    quotientNonterminalRestartResultStacks_buffers M dispatched tail [bit, true]
+  constructor
+  · change
+      quotientNonterminalRestartResultStacks M dispatched tail [bit, true]
+        (nextInputBuffer M) =
+        quotientNextWord M (tail.reverse ++ [bit, true])
+    calc
+      _ = quotientNextWord M tail.reverse ++ dispatched (nextInputBuffer M) :=
+        hBuffers.1
+      _ = quotientNextWord M tail.reverse ++ quotientNextWord M [bit, true] := by
+        rw [hNextDispatched]
+      _ = quotientNextWord M (tail.reverse ++ [bit, true]) :=
+        (quotientNextWord_append M tail.reverse [bit, true]).symm
+  · change
+      quotientNonterminalRestartResultStacks M dispatched tail [bit, true]
+        (persistentCofactor M) =
+        quotientCofactorWord M (true :: bit :: tail)
+    calc
+      _ = quotientCofactorWord M (tail.reverse ++ [bit, true]).reverse ++
+            dispatched (persistentCofactor M) := hBuffers.2
+      _ = quotientCofactorWord M (true :: bit :: tail) := by
+        rw [hCofactorDispatched]
+        simp [List.reverse_append, List.reverse_reverse]
+
 /-- The even dispatcher changes only sOUT, the next-input buffer, and
 sQ; every other quotient stack retains its previous word. -/
 theorem quotientEvenNonterminalDispatchStacks_preserves_quotient
