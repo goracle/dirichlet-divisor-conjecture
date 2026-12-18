@@ -20,8 +20,10 @@ now build-validated.
   `n(14w+21)+7w+7`. The syntax-tree compiler, finite table construction,
   one-statement quotient lift, recursive multi-step source simulation, and
   isolated-run trace lift into the combined table are user-build-green.
-  The base-preserving lift over arbitrary minFac/controller stacks is the
-  current validation target.
+  The base-preserving lift over arbitrary minFac/controller stacks and the
+  complete post-division terminal/even/odd branch composition are now
+  user-build-green. The new arithmetic dispatcher corollary is source-added
+  and awaits the next local build.
 - The terminal branch clears its work stacks and halts while preserving the
   factor accumulator. The nonterminal branches stream the quotient, restore
   the persistent cofactor, and clean the work area before restarting.
@@ -73,11 +75,26 @@ now individually build-validated configuration-level reachability results.
 They still do not supply a transition-time bound or a single composed
 factor-round theorem.
 
-**Remaining factoring-machine obligations:** first prove a multi-step
-simulation of the complete compiled quotient program (the current compiler
-and one-statement lift are not that theorem). Then connect the minFac call,
-quotient execution, accumulator update, and next cofactor in a full factor-round simulation. Then prove the
-global invariant
+**Remaining factoring-machine obligations:** the complete compiled quotient
+`Reaches` simulation and its base-preserving lift are now build-validated.
+`HighBandBinaryQuotientTM2PostDivision` composes that trace with all three
+controller branches and is user-build-green. The newly added
+`HighBandBinaryQuotientTM2PostDivisionArithmetic` derives the terminal /
+even / odd output cases from the exact `encodeNat(dividend/divisor)`
+arithmetic theorem and proves that quotient scratch `sQ` is empty; it
+requires the prepared source input contract, divisibility, a positive
+quotient, and an initially empty next-input buffer, and awaits local build
+validation.
+
+The next proof step is to derive `HighBandBinaryQuotientInput` directly from
+the already-proved dividend preparation, factor-save, alignment, width
+restoration, and divisor-transfer traces. In particular, identify the
+prepared MSB-first dividend value with the persistent cofactor, identify the
+padded LSB-first divisor with the captured `Nat.minFac`, prove the zeroed
+work-stack conditions, and carry the empty next-input-buffer fact into the
+base stack. Then compose minFac return, setup, arithmetic quotient dispatch,
+and the factor/cofactor update as one round. After that, prove the global
+invariant
 `n = (product of accumulated factors) * current cofactor`, canonical
 `Nat.primeFactorsList` output for the *single combined run*, and a full
 machine `TM2OutputsInTime` / transition-overhead theorem. Keep source
@@ -141,6 +158,22 @@ the division-return port. This is the trace interface needed to compose a
 quotient call inside a live factorization round. It remains untimed and does
 not yet prove the factor-product/cofactor invariant or wrapper transition
 overhead.
+
+**Post-division controller composition (2026-12-17; user-build-green):**
+`HighBandBinaryQuotientTM2PostDivision` composes the base-preserving
+complete quotient trace with the actual terminal, even-restart, and
+odd-restart controller traces. The real wrapper return state is carried
+through the trace, and the non-quotient base stacks remain live.
+
+**Arithmetic post-division dispatch (new source; awaiting local build):**
+`HighBandBinaryQuotientTM2PostDivisionArithmetic` now derives the output
+shape from the exact source arithmetic theorem under the prepared-input
+contract and divisibility. A companion theorem exposes that the trimming
+phase empties `sQ`. Positivity of the quotient makes the three dispatcher
+cases exhaustive: `[true]`, `false :: bits`, or
+`true :: bit :: bits`. This closes the formerly assumed output-shape
+hypotheses once validated, but does not yet derive the prepared-input
+contract from the wrapper setup traces.
 
 **Post-division state normalization (new source; awaits local build):**
 The dispatcher entry traces have been generalized to arbitrary incoming
