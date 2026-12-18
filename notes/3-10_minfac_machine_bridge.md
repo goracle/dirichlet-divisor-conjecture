@@ -60,13 +60,18 @@ that source execution preserves every stack absent from the subtree's
 syntactic `uses` footprint and derives the loop-body non-use condition from
 `Prog.WF`.
 
-The next source addition, `HighBandBinaryQuotientTM2CompileContext`, records
-the structural embeddings and static exits of every subtree in the global
-quotient syntax tree. It proves that each recorded global table entry is
-exactly the corresponding local `compileAt` statement and lifts the
-one-step source-operation theorem to that actual table (awaiting local build
-validation). It does not yet compose those steps into a whole-program
-`Reaches` theorem.
+`HighBandBinaryQuotientTM2CompileContext` is now user-build-green. It
+records the structural embeddings and static exits of every subtree in the
+global quotient syntax tree, identifies each recorded global table entry
+with the corresponding local `compileAt` statement, and lifts the one-step
+source-operation theorem to the actual global table.
+
+The next module, `HighBandBinaryQuotientTM2CompileLoopTrace`, composes a
+loop's controller pop with assumed true/false body traces. It proves
+arbitrary finite controller-word consumption and exact agreement with
+`Prog.loopExec), using the source WF invariant to show that each body
+preserves the unconsumed controller suffix. This module awaits local build
+validation; it is not yet the whole-program trace theorem.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
