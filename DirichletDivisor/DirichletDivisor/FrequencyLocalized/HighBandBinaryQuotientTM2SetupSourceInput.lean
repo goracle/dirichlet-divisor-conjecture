@@ -772,14 +772,22 @@ theorem quotientSetupAtDivision_sourceInput
             (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientFactorCountIndex (by decide))).trans
             h.seenEmpty)))
 
-  have hS₄CNT : S₄ (quotientStack M quotientFactorCountIndex) = [] := by
-    simpa [S₄, S₃, quotientFactorCountIndex] using
-      quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-        (quotientStack M quotientFactorCountIndex)
-        (quotientSourceStack_ne M quotientFactorCountIndex quotientFactorQIndex
-          (by decide))
-        (quotientSourceStack_ne M quotientFactorCountIndex quotientAlignDivisorIndex
-          (by decide)) |>.trans hS₂Count
+  have hS₃CNT :
+      S₃ (quotientStack M quotientFactorCountIndex) = [] :=
+    (quotientRestoreWidthRunStacks_preserves M S₂ w
+      (quotientStack M quotientFactorCountIndex)
+      (quotientSourceStack_ne M quotientFactorCountIndex quotientAlignStashIndex
+        (by decide))
+      (quotientSourceStack_ne M quotientFactorCountIndex quotientAlignWidthIndex
+        (by decide))).trans hS₂Count
+  have hS₄CNT :
+      S₄ (quotientStack M quotientFactorCountIndex) = [] :=
+    (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
+      (quotientStack M quotientFactorCountIndex)
+      (quotientSourceStack_ne M quotientFactorCountIndex quotientFactorQIndex
+        (by decide))
+      (quotientSourceStack_ne M quotientFactorCountIndex quotientAlignDivisorIndex
+        (by decide))).trans hS₃CNT
   have hS₄NT : S₄ (quotientAlignStashStack M) = [] :=
     (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
       (quotientAlignStashStack M)
