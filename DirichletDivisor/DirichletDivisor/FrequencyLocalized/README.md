@@ -20,7 +20,8 @@ kept source-compatible with the existing `DirichletDivisor` and
 | `CubicDerivativeBound` | WP C3 part 2: Hiary's recursion `P_{m+1} = 2πi(x+3cX²)P_m + P_m'` as `cubicP`, `iteratedDeriv m f = P_m · e(phase)`, weighted coefficient norm `cubW`, and `‖f^{(m)}(y)‖ ≤ (2π(|x|+3|c|K²) + (2m+j)/K)^m` for `|y| ≤ K` (Lemma 5.2 (5.3)); built green |
 | `CubicEMRemainder` | WP C3 part 3: explicit `|B_k(x)| ≤ 4 k!/(2π)^k` from Mathlib's Fourier expansion, and the cubic-phase Euler–Maclaurin remainder bound `≤ 8/(2π)^{2M} · K · (2π(|x|+3|c|K²) + (4M+j)/K)^{2M}`; built green |
 | `CubicEMSize` | WP C3 part 4: choice of `M` — for `M ≥ 8 log(K/ε)`, `|x| ≤ 3/4`, `|c|K² ≤ 1/48`, `K ≥ 4`, `4M+j ≤ K/4`, the cubic Euler–Maclaurin remainder is `< ε` (Hiary Lemma 5.2, with explicit stand-in for `K > Λ`); built green |
-| `CubicDecouple` | WP C4: Hiary's decoupling identity (3.16), exact — `∫_{-1/2}^{1/2} F(n;a-x,b)·Q(n,j;x,c) dx = ∑_{k<n} k^j e(ak+bk²+ck³)` by orthogonality of characters (`integral_unitPhase_mul_int`); awaiting build |
+| `CubicDecouple` | WP C4: Hiary's decoupling identity (3.16), exact — `∫_{-1/2}^{1/2} F(n;a-x,b)·Q(n,j;x,c) dx = ∑_{k<n} k^j e(ak+bk²+ck³)` by orthogonality of characters (`integral_unitPhase_mul_int`); built green |
+| `CubicSumEM` | WP C4 inner step: for `|x| ≤ 3/4`, `|c|K² ≤ 1/48`, `K^{-j}∑_{k≤K} k^j e(xk+ck³)` = Euler–Maclaurin main part (integral + endpoint + Bernoulli boundary terms) up to error `< ε`; awaiting build |
 | `CubicMomentTable`, `CubicEnvelope`, `CubicTaylorTail` | Rounded cubic phase keys, residual envelope, and Taylor truncation groundwork |
 | `CubicBlockLedger`, `CubicAggregateLedger`, `CubicDyadic`, `CubicGeneralWeight`, `CubicTotalCalls` | Per-sample and aggregate error, dyadic block counts, weighted error, and query-count ledgers |
 | `LowMode`, `LowModeEnvelope`, `LowModeBlockLedger` | Table-free low-frequency Taylor absorption (`q₃=0`), weighted envelope, and per-sample / per-block error transfer |
