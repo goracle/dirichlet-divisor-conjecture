@@ -63,7 +63,7 @@ theorem quotientControllerSourceStackView_lift
 /-- The factor-save statement ignores its incoming global control state:
 its first pop replaces that state with the quotient-local bit state. This
 generalized trace theorem therefore starts directly from the actual minFac
-return state \`Sum.inl M.machine.tm.initialState\`, rather than assuming the
+return state `Sum.inl M.machine.tm.initialState`, rather than assuming the
 quotient subroutine has already initialized its local state. -/
 theorem quotientSaveFactor_reaches_from_global_state
     (M : HighBandMinFacMachine)
