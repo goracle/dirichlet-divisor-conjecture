@@ -554,12 +554,10 @@ theorem liftPersistentControllerStmt_stepAux_project
   | push k f q ih =>
       simp only [liftPersistentControllerStmt.eq_1,
         Turing.TM2.stepAux.eq_1]
-      have hupdate :=
-        persistentControllerLiftStacks_update M S k (f
-          (persistentControllerProjectState M state) :: S k)
-      simpa [persistentControllerProjectState_embed] using
-        ih state (Function.update S k
-          (f (persistentControllerProjectState M state) :: S k))
+      rw [persistentControllerLiftStacks_update M S k
+        (f (persistentControllerProjectState M state) :: S k)]
+      exact ih state (Function.update S k
+        (f (persistentControllerProjectState M state) :: S k))
   | peek k f q ih =>
       simp only [liftPersistentControllerStmt.eq_2,
         Turing.TM2.stepAux.eq_2]
@@ -576,7 +574,9 @@ theorem liftPersistentControllerStmt_stepAux_project
             cases phase with
             | mk a b => cases a <;> cases b <;> rfl
       rw [hhead]
-      exact ih state S
+      exact ih
+        (persistentControllerEmbedState M
+          (f (persistentControllerProjectState M state) (S k).head?)) S
   | pop k f q ih =>
       simp only [liftPersistentControllerStmt.eq_3,
         Turing.TM2.stepAux.eq_3]
@@ -601,8 +601,12 @@ theorem liftPersistentControllerStmt_stepAux_project
         | inr phase =>
             cases phase with
             | mk a b => cases a <;> cases b <;> rfl
-      rw [hhead, htail, persistentControllerLiftStacks_update]
-      exact ih state (Function.update S k (S k).tail)
+      rw [hhead, htail,
+        persistentControllerLiftStacks_update M S k (S k).tail]
+      exact ih
+        (persistentControllerEmbedState M
+          (f (persistentControllerProjectState M state) (S k).head?))
+        (Function.update S k (S k).tail)
   | load f q ih =>
       simp only [liftPersistentControllerStmt.eq_4,
         Turing.TM2.stepAux.eq_4]
