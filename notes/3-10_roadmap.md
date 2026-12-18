@@ -86,7 +86,7 @@ transition count distinct.
 `HighBandBinaryQuotientTM2SourceInvariant` proves that any source
 `Prog` which does not mention a stack index leaves that stack unchanged,
 including across nested reads, sequences, and loops. It also derives the
-loop-body non-use condition from the source `WF) predicate. This is the
+loop-body non-use condition from the source `WF` predicate. This is the
 controller-preservation fact needed to show that a compiled loop consumes
 exactly the word specified by `Prog.loopExec`.
 
