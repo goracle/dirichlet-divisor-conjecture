@@ -116,7 +116,9 @@ theorem quotientSetupAtDivision_reaches_quotientRoot
         List.replicate e true := by
     have hcount := quotientSaveFactorRunStacks_count M S factorBits
     rw [h.factorCountEmpty, List.append_nil] at hcount
-    simpa [S₁] using hcount
+    first
+      | exact hcount
+      | simpa [S₁, e, quotientFactorCountWord] using hcount
 
   have hAlignWidth :
       S₁ (quotientAlignWidthStack M) = List.replicate w true := by
