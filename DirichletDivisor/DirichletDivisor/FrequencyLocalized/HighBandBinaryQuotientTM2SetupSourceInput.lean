@@ -368,16 +368,19 @@ theorem quotientSetupAtDivision_sourceInput
       quotientSaveFactorRunStacks_count M S factorBits
   have hS₁Width :
       S₁ (quotientStack M quotientDividendWidthIndex) =
-        List.replicate w true :=
-    quotientSaveFactorRunStacks_preserves M S factorBits
-      (quotientStack M quotientDividendWidthIndex)
-      (by intro hEq; cases hEq)
-      (quotientStack_ne_factorAccumulator M quotientDividendWidthIndex)
-      (quotientSourceStack_ne M quotientDividendWidthIndex quotientFactorQIndex
-        (by decide))
-      (quotientSourceStack_ne M quotientDividendWidthIndex quotientFactorCountIndex
-        (by decide))
-      |>.trans h.width
+        List.replicate w true := by
+    calc
+      S₁ (quotientStack M quotientDividendWidthIndex) =
+          S (quotientStack M quotientDividendWidthIndex) :=
+        quotientSaveFactorRunStacks_preserves M S factorBits
+          (quotientStack M quotientDividendWidthIndex)
+          (by intro hEq; cases hEq)
+          (quotientStack_ne_factorAccumulator M quotientDividendWidthIndex)
+          (quotientSourceStack_ne M quotientDividendWidthIndex quotientFactorQIndex
+            (by decide))
+          (quotientSourceStack_ne M quotientDividendWidthIndex quotientFactorCountIndex
+            (by decide))
+      _ = List.replicate w true := by simpa [w] using h.width
   have hS₁NR :
       S₁ (quotientStack M quotientDividendNRIndex) =
         false :: cofactorBits.reverse :=
