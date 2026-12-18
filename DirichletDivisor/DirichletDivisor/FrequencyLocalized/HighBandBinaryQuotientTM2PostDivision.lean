@@ -111,7 +111,7 @@ theorem binaryQuotientTM2Program_terminal_branch
       hOut' hNext' hQ' hNR hW hD hR hSeen
   have hendpoint :=
     quotientTrace_endpoint_is_dispatcher M base S state'
-  rw [hendpoint] at hdispatch
+  rw [← hendpoint] at hdispatch
   refine ⟨_, hquotient.trans hdispatch, rfl⟩
 
 /-- An even, nonterminal quotient completes its compiled source execution
@@ -150,7 +150,7 @@ theorem binaryQuotientTM2Program_even_restart_branch
       M (quotientReturnState M) T bits hOut' hNext' hQ'
   have hendpoint :=
     quotientTrace_endpoint_is_dispatcher M base S state'
-  rw [hendpoint] at hdispatch
+  rw [← hendpoint] at hdispatch
   exact hquotient.trans hdispatch
 
 /-- An odd, nonterminal quotient completes its compiled source execution
@@ -189,7 +189,7 @@ theorem binaryQuotientTM2Program_odd_restart_branch
       M (quotientReturnState M) T bit bits hOut' hNext' hQ'
   have hendpoint :=
     quotientTrace_endpoint_is_dispatcher M base S state'
-  rw [hendpoint] at hdispatch
+  rw [← hendpoint] at hdispatch
   exact hquotient.trans hdispatch
 
 end HighBandBinaryQuotientTM2PostDivision
