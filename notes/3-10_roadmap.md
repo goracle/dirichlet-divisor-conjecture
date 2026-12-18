@@ -130,23 +130,35 @@ embedding fills all non-quotient stacks with empty words; it validates the
 table/statement correspondence but does not preserve a live factor
 accumulator or persistent cofactor.
 
-**Base-preserving quotient trace (new source; awaits local build):**
+**Base-preserving quotient trace (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2LiftOver` installs the sixteen source stacks over
 an arbitrary combined-machine base stack family, retaining the minFac and
 four controller stacks. Its structural `stepAux` theorem proves that each
 quotient instruction changes only the reserved quotient region.
-`HighBandBinaryQuotientTM2LiftTraceOver` then lifts the complete compiled
-quotient `Reaches` trace while preserving the base stacks, and maps source
-halt to the same division-return port. This is the trace interface needed to
-compose a quotient call inside a live factorization round. It remains untimed
-and does not yet prove the factor-product/cofactor invariant or wrapper
-transition overhead.
+`HighBandBinaryQuotientTM2LiftTraceOver` lifts the complete compiled quotient
+`Reaches` trace while preserving the base stacks, and maps source halt to
+the division-return port. This is the trace interface needed to compose a
+quotient call inside a live factorization round. It remains untimed and does
+not yet prove the factor-product/cofactor invariant or wrapper transition
+overhead.
 
 **Post-division state normalization (new source; awaits local build):**
 The dispatcher entry traces have been generalized to arbitrary incoming
 wrapper-local state. The first output-stack pop overwrites that state before
 the terminal/parity test, so the real quotient return state can flow directly
 into the existing terminal and nonterminal branch traces.
+
+**Full quotient-to-dispatch composition (new source; awaits local build):**
+`HighBandBinaryQuotientTM2PostDivision` composes the entire base-preserving
+compiled quotient trace with the existing terminal, even-restart, and
+odd-restart branch traces. Under explicit source-output shape hypotheses, it
+proves a single combined-table reachability theorem from quotient entry to
+halt or to the persistent restart label. The hypotheses also require the
+next-input buffer to be empty at quotient entry and the source quotient
+scratch stack to be empty at exit. This is a control-flow composition
+milestone, not yet the arithmetic proof that the source output is the
+canonical quotient, nor the induction establishing the factor-product/
+cofactor invariant across rounds.
 
 **Other live blockers:** the one-call minFac theorem remains a conditional
 external input (machine-checked but AI-generated and not human-audited).
