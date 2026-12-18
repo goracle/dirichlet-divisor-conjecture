@@ -368,10 +368,10 @@ theorem quotientAlignRunStacks_width
       cases e with
       | zero =>
           rw [quotientAlignRunStacks]
-          exact ih 0 _ (by omega)
+          exact ih _ 0 (by omega)
       | succ e =>
           rw [quotientAlignRunStacks]
-          exact ih (e + 1) _ (by omega)
+          exact ih _ (e + 1) (by omega)
 
 /-- Under the no-overflow precondition, alignment consumes all factor-length
 markers. -/
@@ -418,7 +418,7 @@ theorem quotientAlignRunStacks_stash
       cases e with
       | zero =>
           rw [quotientAlignRunStacks]
-          rw [ih 0 (quotientAlignPadStacks M S (List.replicate w true)) (by omega)]
+          rw [ih (quotientAlignPadStacks M S (List.replicate w true)) 0 (by omega)]
           rw [quotientAlignPadStacks_stash]
           simp [List.replicate_succ, List.append_assoc]
       | succ e =>
