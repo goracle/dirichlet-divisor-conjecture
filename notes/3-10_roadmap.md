@@ -100,14 +100,24 @@ statement; the accompanying step theorem lifts the existing local
 the label-table identification gap before proving whole-program
 configuration-level `Reaches`.
 
-**Loop trace composition (new source; awaits local build):**
+**Loop trace composition (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2CompileLoopTrace` proves that, assuming the
 recursive true/false body traces return to the parent loop label, the actual
 compiled loop consumes any finite controller word and reaches its static
 exit with exactly the source `Prog.loopExec` stack result. The proof uses
 `Prog.WF` to derive that each body preserves the unconsumed controller
-suffix. This is the loop-composition component, not yet the recursive
-whole-program theorem or a transition-time bound.
+suffix.
+
+**Complete source-execution simulation (new source; awaits local build):**
+`HighBandBinaryQuotientTM2CompileTrace` proves, by structural recursion,
+that every well-formed source subtree in a valid compile context is simulated
+by the *actual global quotient TM2 table*: it reaches the source
+`Prog.exec) stack result at the subtree's static exit. Read branches and
+sequences compose their child traces; loops use the preceding controller
+trace theorem. It also specializes to `binaryQuotientProgram` at the root.
+This is configuration-level reflexive-transitive reachability, not a timed
+simulation, and it does not yet prove the arithmetic correctness of
+`Prog.exec` or the combined factor-round machine.
 
 **Other live blockers:** the one-call minFac theorem remains a conditional
 external input (machine-checked but AI-generated and not human-audited).
