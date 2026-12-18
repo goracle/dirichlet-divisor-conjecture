@@ -28,18 +28,26 @@ odd nonterminal dispatcher transition is also green. In particular:
   quotient-one dispatch all the way to halt. Both are in the user-confirmed
   green baseline.
 
-**Latest source addition, awaiting local build validation:**
-`HighBandBinaryQuotientTM2ControllerNonterminalBranch` composes both
-initial nonterminal dispatcher cases with arbitrary-length output streaming,
+**User-build-green nonterminal restart composition:** 
+`HighBandBinaryQuotientTM2ControllerNonterminalBranch` composes both initial
+nonterminal dispatcher cases with arbitrary-length output streaming,
 persistent-cofactor restoration, and the five-stack cleanup. It also proves
 the stack-order formulas: after streaming a suffix `bits`, the scratch stack
 is `bits.reverse ++ seedBits`; restoration reverses that word back onto the
-persistent cofactor. The module is registered in the import aggregator and
+persistent cofactor.
+
+**Latest source addition, awaiting local build validation:**
+`HighBandBinaryQuotientTM2ControllerDividendRun` proves the arbitrary-length
+cofactor-to-dividend preparation phase. It records the resulting MSB-first
+dividend as `false :: bits.reverse`, creates exactly `bits.length + 1`
+width markers, empties the persistent cofactor stack, and reaches the original
+minFac main label. The module is registered in the import aggregator and
 awaits the next local `lake build`.
 
-**Current factoring-machine gaps:** after this composed restart path validates,
-prove the full factor-round simulation linking the minFac call, quotient
-computation, accumulator update, and next cofactor. The global invariant
+**Current factoring-machine gaps:** after dividend preparation validates,
+prove the full factor-round simulation linking the minFac call, factor-save
+phase, divisor alignment/transfer, compiled quotient execution, accumulator
+update, and next cofactor. The global invariant
 `n = (product of accumulated factors) * current cofactor`, the canonical
 `Nat.primeFactorsList` output theorem for the *single combined run*, and
 the full-machine `TM2OutputsInTime` / transition-overhead theorem remain
