@@ -29,6 +29,7 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 open Finset intervalIntegral
+open scoped Nat
 
 /-- Hiary's `f_{K,j,x,c}(y) = (y/K)^j e(c y³ + x y)`, as a function of a real variable. -/
 noncomputable def cubicIntegrand (K : ℕ) (j : ℕ) (x c : ℝ) (y : ℝ) : ℂ :=
