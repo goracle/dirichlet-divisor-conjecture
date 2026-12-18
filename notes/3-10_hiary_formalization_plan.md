@@ -197,3 +197,80 @@ planning estimate, not a forecast after reuse. Do not replace it with a
 new line estimate until the selected Tau Ceti APIs compile in this project
 and the Hiary normalizations/hypotheses have been matched. See
 `notes/3-10_tauceti_reuse_audit.md` for the module-by-module audit.
+
+
+## 8. Work packages for the cubic (middle-band) evaluator (2026-12-17, Claude; low/mid assignment)
+
+**Provenance caveat.** Section 8.1 below is a *paraphrase of a tool-generated summary* of
+arXiv 0711.5005 §§2, 4, 5 (Theorem 2.2, Phase I/II, §4.4, Lemmas 5.1-5.6). It has not been checked
+against the proofs line by line. Every work package must begin by reading the actual lemma
+statements and proofs; do not treat the structure below as verified.
+
+### 8.1 Shape of Hiary's cubic algorithm (as summarized)
+
+* **Phase I (§4.1).** Write the cubic sum as an integral over `x` of the quadratic sum
+  `F(K; a0 - x, b0)` against a cubic sum `Q(K, j; x, c0)` with tiny `c0`. The `x`-range is split in
+  three; the outer two pieces have no saddle point and reduce to quadratic sums. Then iterate
+  *even/odd splitting* of the cubic sum: length `N_m = K/2^m`, cubic coefficient `c_m = 8^m c_0`,
+  scale `alpha_{0,m} = 2^{-m}`, at most `log2 K` steps, stopping when `c_m N_m^2 ~ 1/Lambda`
+  (`Lambda = 50^4 nu^6`) or `N_m < Lambda`. Output: a double integral with parameters in the
+  box (4.9). Each Euler-Maclaurin step costs `O(eps/K^2)`.
+* **Phase II (§4.2-4.3).** Apply the *quadratic* algorithm inside the integral: normalize `b` into
+  `[0,1/4]` by periodicity; each application halves the sum length and at least doubles `alpha`;
+  at most `log2 K` rounds; stopping conditions (C1) alpha too small (main case), (C2) length too
+  small, (C3) b too small. Then dyadic splitting (bulk plus two tails of length ~`Lambda^2`),
+  extension of the `x`-range to infinity, a Gaussian integral and one saddle point per term.
+  Output: `O(nu)` sums `sum k^l e(beta_1 k + ... + beta_S k^S)` with degree
+  `S <= 3 + log N / log M`, `M = 2^n` dyadic.
+* **Analytic lemmas (§5).** 5.1 Euler-Maclaurin for `y^j e(c y^3 + x y)/K^j`; 5.2 derivative bounds
+  for that `f` (with `M = ceil(8 log(K/eps))` correction terms); 5.3 `x`-integrals of the Bernoulli
+  boundary terms against `F` reduce to quadratic sums; 5.4 double integral with cubic phase in `y`
+  and linear phase in `x` against `F`, via Cauchy contour deformation; 5.5 double integral with a
+  cubic phase in `y` and a Gaussian `e(-beta x^2)` in `x`, split by size of `beta`, reduced to
+  **Airy-type integrals**; 5.6 sums of quadratic-phase exponentials times a Lemma-5.4 integral.
+* **Table (§4.4).** The tabulated object is `W(M, l, S; beta_1, beta_2, beta_3, tau, rho, gamma)`
+  (higher coefficients `beta_4..beta_S` are parametrized by `tau, rho, gamma`), on a **six-variable
+  grid** with spacings `1/(16 pi M)`, `1/(16 pi M^2)`, `1/(16 pi M^3)` for `beta_1..beta_3` and
+  `1/(16 pi M^2)`, `1/(16 pi N M)`, `M/(16 pi N)` for `tau, rho, gamma`; at most
+  `(32 pi)^9 N^3 M` grid points, filled by FFT for each `(l, S, M)`; values between grid points by a
+  six-variable Taylor expansion whose derivatives come from Cauchy estimates and `O(Lambda^3)`
+  recursions. Using `N <= Lambda K^mu` the total is `O(Lambda^5 K^{4 mu})`.
+
+### 8.2 Work packages (dependency order)
+
+| WP | Content | Kind | Tau Ceti / repo reuse | Size |
+|---|---|---|---|---|
+| C0 | Contracts, half-block recombination, paper-form bridges | done | `CubicHalfRecombine`, `LowMidEvaluatorBridge` | - |
+| C1 | R3 ledger: shellwise `Q_X`, lawful `mu_X`, dyadic sum `<= J + 18 N^{4/15}` | arithmetic | `CubicTableBudget.lean` (awaiting build) | done |
+| C2 | Phase I discrete skeleton: even/odd split identity for `sum k^j e(a k + b k^2 + c k^3)`, coefficient maps (`c -> 8c`, length halving), iteration count `<= log2 K`, stopping-rule bookkeeping | exact algebra | none needed; `thetaSum_add_half_int` pattern | small |
+| C3 | Lemmas 5.1-5.2: Euler-Maclaurin for the cubic phase with derivative bounds | analytic | `TauCeti.Analysis.Asymptotics.Sum.EulerMaclaurin`, `ImaginaryTaylor` | medium |
+| C4 | Phase I decoupling identity (cubic sum as `x`-integral of quadratic sums) and the three-way `x`-split | analytic (Fourier) | Tau Ceti Gaussian Fourier / Poisson; `thetaEval` for `F` | medium |
+| C5 | Lemmas 5.3, 5.6: boundary-term integrals and `k`-sums reduce to weighted quadratic sums | reduction | `QuadraticPrefixMoment` (weighted moments), Mordell evaluator | medium |
+| C6 | Lemmas 5.4-5.5: contour-deformation double integrals; Airy-type integrals with certified error | analytic + numeric | `StationaryPhase.*`, `NonstationaryPhase`; **no Airy function in Tau Ceti** | heavy |
+| C7 | Phase II saddle extraction, higher-degree sums `S <= 3 + log N / log M` | analytic | `StationaryPhase.LeadingTerm`, `QuadraticIntegral` | heavy |
+| C8 | §4.4 six-variable table: FFT fill, Cauchy-derivative bounds, six-variable Taylor interpolation, cost `O(Lambda^5 K^{4 mu})` | numeric + cost | `ZMod.RadixTwo`, `BitReversal`; C1 | heavy |
+| C9 | Certified arithmetic and bit cost for all of the above | numeric | `FixedPointArith`, `FixedPointHorner`, `Numerics.Interval.*` | heavy |
+
+Recommended order: C2, then C3 (both are self-contained and low-risk), then read §4.1-4.3 and the
+proofs of 5.3-5.6 closely before committing to C4-C7; C6 (Airy) and C8 are the two places where a
+formalization-friendly *replacement* of Hiary's step (an exact identity, as Kuznetsov's Mordell
+kernel was for the quadratic case) should be sought before paying the greenfield cost.
+
+### 8.3 Remark: the bottom shells admit a plain table (back-of-envelope)
+
+For the bottom shells the cubic key triple `(q1 mod K, q2 mod K^2, q3)` ranges over only
+`K^3 Q_X` values (`Q_X <= 2 N^{11/30}/X`), and for fixed `(q2, q3, m)` the vector over `q1` is a
+length-`K` DFT. So a full moment table costs `K^3 Q_X (log K) D`, which is `<= N^{3/10}` only while
+`K^2 N^{2/15} <~ N^{3/10}`, i.e. `K <~ N^{1/12}`, `X <~ N^{19/60}`. This is the first `1/60` of the
+shell range `[N^{18/60}, N^{22/60}]`. It does **not** remove the need for Hiary on the remaining
+shells; it is recorded only as a sanity bound on what a table-only evaluator can reach.
+
+### 8.4 Status of R3 in Lean (2026-12-17)
+
+`FrequencyLocalized/CubicTableBudget.lean` (awaiting first build) proves: the shellwise bound
+`h N K^3/B^4 <= 2 N^{11/30}/X` (`cubic_Q3_shell_le`); existence of `mu in [0,1]` with
+`Q <= K^mu` and `K^{4 mu} = (max 1 Q)^4` (`cubic_shell_mu_exists`, `cubic_shell_mu_budget`); the
+dyadic sum `sum_{j<J} (max 1 (2 N^{11/30}/X_j))^4 <= J + 18 N^{4/15}` (`cubic_table_budget_sum_le`);
+and `P (J + 18 N^{4/15}) <= N^{3/10}` when `19 P <= N^{1/30}`, `J <= N^{4/15}`
+(`cubic_table_budget_balanced`). This closes the *shell bookkeeping* of R3 relative to a table-cost
+model `P K^{4 mu}`; the table-cost theorem itself (WP C8) is open.

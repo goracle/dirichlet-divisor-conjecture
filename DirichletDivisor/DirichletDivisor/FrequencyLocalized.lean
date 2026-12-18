@@ -17,6 +17,7 @@ import DirichletDivisor.FrequencyLocalized.BandPartition
 import DirichletDivisor.FrequencyLocalized.BandCostRate
 import DirichletDivisor.FrequencyLocalized.CubicParameters
 import DirichletDivisor.FrequencyLocalized.CubicQ3
+import DirichletDivisor.FrequencyLocalized.CubicTableBudget
 import DirichletDivisor.FrequencyLocalized.CubicMomentTable
 import DirichletDivisor.FrequencyLocalized.CubicEnvelope
 import DirichletDivisor.FrequencyLocalized.CubicTaylorTail
