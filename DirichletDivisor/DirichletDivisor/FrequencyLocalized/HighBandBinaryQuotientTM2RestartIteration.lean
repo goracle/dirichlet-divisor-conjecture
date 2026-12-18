@@ -1097,7 +1097,7 @@ theorem persistentLoadInput_reaches_from_global_state
           (HighBandBinaryQuotientTM2InitialInput.persistentLoadInputRunStacks
             M S bits) } := by
   classical
-    let phase : Bool × Bool := (true, true)
+  let phase : Bool × Bool := (true, true)
   let route : Bool := true
   let sourceState := persistentControllerProjectState M state
 
