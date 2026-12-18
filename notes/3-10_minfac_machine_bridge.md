@@ -31,9 +31,13 @@ consumes all `w` width markers and `e` factor-length markers, zero-pads
 exactly `w-e` positions on sD, stashes all `w` width markers on sNT, and
 reaches width restoration. This does not charge the loop's transition count.
 
-The next proof target is to restore those markers from sNT to sW, then transfer
-the buffered MSB-first factor word onto sD in the LSB-first orientation
-required by the source quotient program. The complete compiled quotient
+The next proof target is to transfer the buffered MSB-first factor word onto
+sD in the LSB-first orientation required by the source quotient program.
+The width-restoration phase has now been formalized in
+`HighBandBinaryQuotientTM2ControllerRestoreWidthSteps` and
+`...RestoreWidthTrace`: it empties sNT, rebuilds the exact width-marker word
+on sW, and reaches the divisor-transfer label. This new import chain awaits
+local build validation. The complete compiled quotient
 execution remains a separate multi-step simulation obligation.
 
 The subsequent large gap is the complete compiled quotient execution:
