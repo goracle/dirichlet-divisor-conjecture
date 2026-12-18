@@ -266,10 +266,9 @@ def quotientWidthWord (M : HighBandMinFacMachine) (n : ℕ) :
 
 theorem quotientWidthWord_succ (M : HighBandMinFacMachine) (n : ℕ) :
     quotientWidthWord M (n + 1) =
-      quotientWidthWord M n ++
-        [(true : QuotientLiftGlobalAlphabet M
-          (quotientStack M quotientDividendWidthIndex))] :=
-  List.replicate_succ' n true
+      quotientWidthWord M n ++ quotientWidthWord M 1 := by
+  unfold quotientWidthWord
+  exact List.replicate_succ'
 
 /-- The recursive stack snapshot after consuming every cofactor bit. -/
 noncomputable def quotientPrepareDividendRunStacks
