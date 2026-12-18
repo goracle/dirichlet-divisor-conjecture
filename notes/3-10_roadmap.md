@@ -1,79 +1,74 @@
 # Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
-## Authoritative live checkpoint (2026-12-17)
+## Authoritative live checkpoint (2026-12-17; refreshed after factor-save validation)
 
 This section supersedes older progress snapshots and "awaiting validation"
-statements below. The historical sections remain useful for design rationale;
+statements below. Historical sections remain useful for design rationale;
 the live machine status is summarized here.
 
 **User-confirmed green baseline:** the combined finite TM2 table, the
-quotient-one terminal branch, the arbitrary-length restart stream/restoration
-loops, and the five-stack nonterminal cleanup are now build-validated. The
-odd nonterminal dispatcher transition is also green. In particular:
+quotient-one terminal branch, arbitrary-length restart streaming and
+cofactor restoration, five-stack nonterminal cleanup, both even/odd
+nonterminal restart compositions, dividend preparation, and factor-save are
+now build-validated.
 
-- The combined table includes the external single-call minFac machine, the
-  four-phase persistent controller, the compiled quotient syntax tree, and
-  the nineteen finite setup/return/cleanup labels.
-- The source quotient program has its exact restoring-division semantics,
-  canonical `encodeNat` output under divisibility, and source-cost bound
-  `n(14w+21)+7w+7`. The syntax-tree compiler and one-statement quotient
-  lift are in the green baseline.
-- The generic `quotientClearStackStmt_reaches` theorem consumes any Boolean
-  quotient stack and advances to its successor label. The terminal-buffer
-  drain theorem consumes the dependent-alphabet next-input buffer and halts.
-- `HighBandBinaryQuotientTM2ControllerTerminalCleanupChain` composes the
-  six terminal clears (`sNR,sW,sD,sR,sSEEN,sQ`) followed by the next-input
-  drain. `HighBandBinaryQuotientTM2ControllerTerminalBranch` adds the
-  singleton `[true]) dispatcher transition and proves reachability from
-  quotient-one dispatch all the way to halt. Both are in the user-confirmed
-  green baseline.
+- The combined table contains the external single-call minFac machine, the
+  persistent controller, the compiled quotient syntax tree, and finite
+  setup/return/cleanup labels.
+- The source quotient program has exact restoring-division semantics,
+  canonical encodeNat output under divisibility, and source-cost bound
+  `n(14w+21)+7w+7`. The syntax-tree compiler, finite table construction,
+  and one-statement quotient lift are validated. **This is not yet a
+  multi-step simulation of the complete compiled quotient program.**
+- The terminal branch clears its work stacks and halts while preserving the
+  factor accumulator. The nonterminal branches stream the quotient, restore
+  the persistent cofactor, and clean the work area before restarting.
+- Dividend preparation consumes the persistent cofactor, builds the
+  MSB-first dividend `false :: bits.reverse`, creates `bits.length + 1`
+  width markers, empties the cofactor stack, and enters the minFac machine.
+- Factor-save drains the minFac output, appends a delimiter and the reversed
+  factor encoding to the accumulator, creates the MSB-first divisor copy on
+  `sQ`, records one `sCNT` marker per factor bit, and reaches alignment.
+  The user has now confirmed this module green.
 
-**User-build-green nonterminal restart composition:** 
-`HighBandBinaryQuotientTM2ControllerNonterminalBranch` composes both initial
-nonterminal dispatcher cases with arbitrary-length output streaming,
-persistent-cofactor restoration, and the five-stack cleanup. It also proves
-the stack-order formulas: after streaming a suffix `bits`, the scratch stack
-is `bits.reverse ++ seedBits`; restoration reverses that word back onto the
-persistent cofactor.
+**Next controller phase:** prove divisor alignment, restoration of the
+temporarily stashed width markers, and transfer of the padded divisor into
+the quotient program. The alignment loop must establish the exact stack
+contract: if the dividend width is (w) and factor encoding length is
+(ellle w), then it leaves (w-ell) zero-padding bits on `sD`,
+temporarily stores (w) markers on `sNT`, and consumes the `sW` and
+`sCNT` markers. Width restoration empties `sNT` and reconstructs `sW`;
+divisor transfer reverses the MSB-first `sQ` word onto `sD` and enters
+the quotient syntax-tree root. The key arithmetic side condition is
+`Nat.minFac n ≤ n), translated into the encoded factor fitting the
+cofactor-derived width.
 
-**User-build-validated dividend preparation:**
-`HighBandBinaryQuotientTM2ControllerDividendRun` is now in the green
-baseline. It proves the arbitrary-length cofactor-to-dividend preparation
-phase: the resulting MSB-first dividend is `false :: bits.reverse`, exactly
-`bits.length + 1` width markers are created, the persistent cofactor stack
-is emptied, and control reaches the original minFac main label.
-
-**Latest source addition, awaiting local build validation:**
-`HighBandBinaryQuotientTM2ControllerFactorSaveRun` is registered in the
-import aggregator. It proves arbitrary-length factor-output draining with
-four exact stack invariants: the embedded minFac output is emptied; the
-persistent accumulator gets a delimiter followed by the reversed encoded
-factor segment; sQ receives the MSB-first Boolean copy; and sCNT receives
-one width marker per factor bit. Its configuration-level `Reaches` theorem
-ends at the divisor-alignment label. This source addition awaits the next
-local `lake build`.
-
-**Current factoring-machine gaps:** after factor-save validates, prove
-divisor alignment, width restoration, and divisor transfer into the quotient
-program, then complete the compiled quotient execution and full factor-round
-simulation linking the minFac call, quotient update, accumulator update, and
-next cofactor. The global invariant
-`n = (product of accumulated factors) * current cofactor`, the canonical
-`Nat.primeFactorsList` output theorem for the *single combined run*, and
-the full-machine `TM2OutputsInTime` / transition-overhead theorem remain
-open. Keep source `Prog.cost`, the separate restarted-call trace, and the
-combined finite-TM2 transition count distinct.
+**Remaining factoring-machine obligations:** after the three setup phases,
+prove a full factor-round simulation connecting the minFac call, compiled
+quotient execution, accumulator update, and next cofactor. Then prove the
+global invariant
+`n = (product of accumulated factors) * current cofactor`, canonical
+`Nat.primeFactorsList` output for the *single combined run*, and a full
+machine `TM2OutputsInTime` / transition-overhead theorem. Keep source
+`Prog.cost`, the separate restarted-call trace, and the combined finite-TM2
+transition count distinct.
 
 **Other live blockers:** the one-call minFac theorem remains a conditional
 external input (machine-checked but AI-generated and not human-audited).
 The high-band arithmetic/divisor-generation/quotient-update ledger is
 formalized conditional on its per-call time envelope. Low/mid paper-form
-accuracy adapters and aggregate error ledgers are in Lean; an actual Hiary
-evaluator, the cubic universal-table/precomputation cost proof, and certified
-real/complex arithmetic-to-bit-operation translation are not yet completed.
-The final global error/runtime assembly across all five regimes and the
-axiom audit remain open.
+accuracy adapters and aggregate error ledgers are in Lean; the actual Hiary
+evaluator, cubic universal-table/precomputation cost proof, and certified
+real/complex arithmetic-to-bit-operation translation are not completed.
+Final global error/runtime assembly across all five regimes and the axiom
+audit remain open.
 
+**Effort-weighted progress estimate: about 47% (45–50% range).** The
+analytic reduction and arithmetic ledgers are substantially more mature
+than the complete executable proof. The dominant remaining engineering
+blocks are the concrete Hiary evaluator and the one-table repeated-factor
+machine, followed by global error/runtime assembly. This is an estimate of
+remaining proof effort, not a count of files or declarations.
 
 **Status & architecture update (2026-12-16).** This roadmap supersedes the earlier lens-transfer (`hMid` / `R2`) and quartic-dual-table (`N^{5/14}`) plans. Those routes are retired: the lens identity `hMid` and `R2` cut-to-dual identification are mathematically false (`R2_high_cut_to_dual_audit.md`), the dual support cap is refuted, and the high-side Farey subtree count is $\Omega(N^{1/3})$.
 
