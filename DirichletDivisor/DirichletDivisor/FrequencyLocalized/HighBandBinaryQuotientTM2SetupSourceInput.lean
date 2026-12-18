@@ -37,7 +37,7 @@ open HighBandBinaryQuotientPersistentLayout
 
 /-- Two distinct source-stack indices embed as distinct controller stacks. -/
 theorem quotientSourceStack_ne
-    (M : HighBandMinFacMachine) {i j : Fin nStacks} (h : i ≠ j) :
+    (M : HighBandMinFacMachine) (i j : Fin nStacks) (h : i ≠ j) :
     quotientStack M i ≠ quotientStack M j := by
   intro heq
   exact h (quotientStack_injective M heq)
@@ -521,6 +521,14 @@ theorem quotientSetupAtDivision_sourceInput
         (by decide))
       (quotientSourceStack_ne M quotientDividendWidthIndex quotientAlignDivisorIndex
         (by decide))).trans hS₃Width
+  have hS₃CNT :
+      S₃ (quotientStack M quotientFactorCountIndex) = [] :=
+    (quotientRestoreWidthRunStacks_preserves M S₂ w
+      (quotientStack M quotientFactorCountIndex)
+      (quotientSourceStack_ne M quotientFactorCountIndex quotientAlignStashIndex
+        (by decide))
+      (quotientSourceStack_ne M quotientFactorCountIndex quotientAlignWidthIndex
+        (by decide))).trans hS₂Count
   have hS₄CNT :
       S₄ (quotientStack M quotientFactorCountIndex) = [] :=
     (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
@@ -528,7 +536,7 @@ theorem quotientSetupAtDivision_sourceInput
       (quotientSourceStack_ne M quotientFactorCountIndex quotientFactorQIndex
         (by decide))
       (quotientSourceStack_ne M quotientFactorCountIndex quotientAlignDivisorIndex
-        (by decide))).trans hS₂Count
+        (by decide))).trans hS₃CNT
   have hS₄NT :
       S₄ (quotientStack M quotientAlignStashIndex) = [] :=
     (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
@@ -800,12 +808,14 @@ theorem quotientSetupAtDivision_sourceInput
             (by intro heq; cases heq)
             (by intro heq; cases heq)).trans h.nextInputEmpty)))
 
-  have hPos := highBandBinaryPreparedWords_spec
-    cofactorBits factorBits h.factorFits h.factorPositive
+  rcases highBandBinaryPreparedWords_spec
+      cofactorBits factorBits h.factorFits h.factorPositive with
+    ⟨hWidthPos, hDivisorPos, hDivisorBound, hDividendLength,
+      hDividendValue, hFixedDivisor⟩
   refine
-    { widthPos := hPos.1
-      divisorPos := hPos.2.1
-      divisorBound := hPos.2.2.1
+    { widthPos := hWidthPos
+      divisorPos := hDivisorPos
+      divisorBound := hDivisorBound
       marksWidth := by simp
       widthStack := ?_
       dividendStack := ?_
@@ -827,8 +837,15 @@ theorem quotientSetupAtDivision_sourceInput
       w, S₁, S₂, S₃, S₄] using hS₄W
   · simpa [quotientControllerSourceStackView_apply, quotientSetupAtDivision,
       w, S₁, S₂, S₃, S₄] using hS₄NR
-  · simpa [quotientControllerSourceStackView_apply, quotientSetupAtDivision,
-      quotientControllerSourceStackView, S₄, S₃, S₂, S₁, w, e] using hS₄D
+  · calc
+      quotientControllerSourceStackView M S₄ sD =
+          S₄ (quotientStack M quotientAlignDivisorIndex) := by
+            simpa [quotientAlignDivisorIndex, sD] using
+              (quotientControllerSourceStackView_apply
+                M S₄ quotientAlignDivisorIndex)
+      _ = factorBits ++ List.replicate (w - e) false := hS₄D
+      _ = highBandBinaryBitsW w (highBandBinaryValueLSB factorBits) :=
+        hFixedDivisor
   · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄R
   · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄CNT
   · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄TMP
