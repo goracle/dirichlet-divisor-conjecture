@@ -307,3 +307,17 @@ asymptotic, not exact, and still need Airy-type integral evaluation.  Conclusion
 not available; the cubic step cannot be made algebraic the way the quadratic/theta case was.
 Remaining choices: (a) literal Hiary (Thm 2.1 of [Hi] + Airy/saddle) or put effort into the
 low-band cost model (certified arithmetic, R5) which has no such obstruction.
+
+## 9.2 C4 remainder, x-split and integrated EM (2026-12-18; awaiting first build)
+
+New module `FrequencyLocalized/CubicXSplit.lean` (added to `FrequencyLocalized.lean`):
+`cubic_decouple_split` (exact `I1 + I2 + I3` split of the decoupled integrand over
+`[-1/2,-1/4]`, `[-1/4,1/4]`, `[1/4,1/2]`), `quadSumF_norm_le` (`‖F‖ <= n`),
+`cubic_integral_EM_error` (on `[u,v]` with `|u|,|v| <= 3/4`, the `F`-weighted integral of
+`K^{-j} Q - cubicEMMain` is `<= (K+1) eps |v-u|`; needs no integrability), and
+`cubic_integral_EM_split` (same as a comparison of two integrals; integrability of
+`F * cubicEMMain` is an explicit hypothesis `hEMint`).
+
+Not done, and the real content of C5: the integrals of the Bernoulli boundary terms against `F`
+(Hiary Lemma 5.3), which must also discharge `hEMint`. Applying the integrated EM step to
+`I1`, `I3` needs `eps' = eps/(K+1)`, which only changes `M >= 8 log(K/eps')` by `O(log K)`.
