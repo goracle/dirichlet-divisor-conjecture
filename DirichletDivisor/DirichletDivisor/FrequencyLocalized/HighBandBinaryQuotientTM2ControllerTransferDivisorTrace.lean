@@ -24,12 +24,36 @@ open HighBandBinaryQuotientPersistentLayout
 /-- Recursive stack snapshot after transferring every bit in the q-buffer. -/
 noncomputable def quotientTransferDivisorRunStacks
     (M : HighBandMinFacMachine) :
-    List Bool → QuotientControllerGadgetStacks M →
+    QuotientControllerGadgetStacks M → List Bool →
       QuotientControllerGadgetStacks M
-  | [], S => quotientTransferDivisorDoneStacks M S
-  | bit :: bits, S =>
+  | S, [] => quotientTransferDivisorDoneStacks M S
+  | S, bit :: bits =>
       quotientTransferDivisorRunStacks M
         (quotientTransferDivisorPushStacks M S bit bits) bits
+
+/-- The word transferred onto sD, typed on the divisor alphabet: the reversal of
+the drained bits. -/
+def quotientTransferWord (M : HighBandMinFacMachine) (bits : List Bool) :
+    List (QuotientLiftGlobalAlphabet M (quotientTransferDStack M)) :=
+  bits.reverse
+
+/-- A factor word typed on the divisor alphabet. -/
+def quotientTransferFactorWord (M : HighBandMinFacMachine) (bits : List Bool) :
+    List (QuotientLiftGlobalAlphabet M (quotientTransferDStack M)) :=
+  bits
+
+theorem quotientTransferWord_cons_append
+    (M : HighBandMinFacMachine) (bit : Bool) (bits : List Bool)
+    (X : List (QuotientLiftGlobalAlphabet M (quotientTransferDStack M))) :
+    quotientTransferWord M (bit :: bits) ++ X =
+      quotientTransferWord M bits ++
+        (List.cons (α := QuotientLiftGlobalAlphabet M (quotientTransferDStack M))
+          bit X) := by
+  have h : ∀ Y : List Bool,
+      (bit :: bits).reverse ++ Y = bits.reverse ++ bit :: Y := by
+    intro Y
+    simp
+  exact h X
 
 /-- Transfer always empties the factor scratch stack. -/
 theorem quotientTransferDivisorRunStacks_q
@@ -41,9 +65,6 @@ theorem quotientTransferDivisorRunStacks_q
   | nil =>
       exact quotientTransferDivisorDoneStacks_q M S
   | cons bit bits ih =>
-      change quotientTransferDivisorRunStacks M
-        (quotientTransferDivisorPushStacks M S bit bits) bits
-        (quotientTransferQStack M) = []
       exact ih (quotientTransferDivisorPushStacks M S bit bits)
 
 /-- The transferred word is reversed on sD, ahead of its previous contents. -/
@@ -52,18 +73,15 @@ theorem quotientTransferDivisorRunStacks_divisor
     (S : QuotientControllerGadgetStacks M) (bits : List Bool) :
     quotientTransferDivisorRunStacks M S bits
       (quotientTransferDStack M) =
-        bits.reverse ++ S (quotientTransferDStack M) := by
+        quotientTransferWord M bits ++ S (quotientTransferDStack M) := by
   induction bits generalizing S with
   | nil =>
       exact quotientTransferDivisorDoneStacks_divisor M S
   | cons bit bits ih =>
-      change quotientTransferDivisorRunStacks M
-        (quotientTransferDivisorPushStacks M S bit bits) bits
-        (quotientTransferDStack M) =
-          (bit :: bits).reverse ++ S (quotientTransferDStack M)
-      rw [ih, quotientTransferDivisorPushStacks_divisor,
-        List.reverse_cons, List.append_assoc]
-      rfl
+      have h1 := ih (quotientTransferDivisorPushStacks M S bit bits)
+      have h2 := quotientTransferDivisorPushStacks_divisor M S bit bits
+      exact (h1.trans (congrArg (fun L => quotientTransferWord M bits ++ L) h2)).trans
+        (quotientTransferWord_cons_append M bit bits _).symm
 
 private theorem highBandMinFacQuotientProgram_transferDivisor
     (M : HighBandMinFacMachine) :
@@ -115,31 +133,10 @@ theorem quotientTransferDivisor_reaches
       exact Relation.ReflTransGen.single hEdge
   | cons bit bits ih =>
       have hHead : S (quotientTransferQStack M) = bit :: bits := hQ
-      let S' := quotientTransferDivisorPushStacks M S bit bits
       have hStep := quotientTransferDivisorStmt_present_step M S state bit bits hHead
-      have hEdge : ({ l := some (Sum.inr quotientTransferDivisorLabel)
-          var := quotientEmbedState M (some bit)
-          stk := S' } :
-          Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
-            (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
-          Turing.TM2.step (highBandMinFacQuotientProgram M)
-            { l := some (Sum.inr quotientTransferDivisorLabel)
-              var := quotientEmbedState M state
-              stk := S } := by
-        change ({ l := some (Sum.inr quotientTransferDivisorLabel)
-            var := quotientEmbedState M (some bit)
-            stk := S' } :
-            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
-              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
-          some (Turing.TM2.stepAux
-            (highBandMinFacQuotientProgram M
-              (Sum.inr quotientTransferDivisorLabel))
-            (quotientEmbedState M state) S)
-        rw [highBandMinFacQuotientProgram_transferDivisor, hStep]
-        rfl
-      have hTail : S' (quotientTransferQStack M) = bits := by
-        simpa [S'] using quotientTransferDivisorPushStacks_q M S bit bits
-      have hRest := ih S' (some bit) hTail
+      have hEdge := quotientTransferDivisor_edge M state S _ hStep
+      have hRest := ih (quotientTransferDivisorPushStacks M S bit bits) (some bit)
+        (quotientTransferDivisorPushStacks_q M S bit bits)
       exact Relation.ReflTransGen.head hEdge hRest
 
 /-- The factor-save buffer stores the reverse of the canonical LSB-first
@@ -149,9 +146,12 @@ theorem quotientTransferDivisorRunStacks_factor
     (S : QuotientControllerGadgetStacks M) (factorBits : List Bool) :
     quotientTransferDivisorRunStacks M S factorBits.reverse
       (quotientTransferDStack M) =
-        factorBits ++ S (quotientTransferDStack M) := by
-  rw [quotientTransferDivisorRunStacks_divisor,
-    List.reverse_reverse]
+        quotientTransferFactorWord M factorBits ++ S (quotientTransferDStack M) := by
+  have h : ∀ Y : List Bool, factorBits.reverse.reverse ++ Y = factorBits ++ Y := by
+    intro Y
+    simp
+  exact (quotientTransferDivisorRunStacks_divisor M S factorBits.reverse).trans
+    (h _)
 
 /-- With the alignment zero-padding already on sD, transferring a canonical
 factor word reconstructs its LSB-first encoding followed by those high zeroes. -/
@@ -164,7 +164,8 @@ theorem quotientTransferDivisorRunStacks_factor_padded
       quotientAlignDivisorWord M (w - e) ++ prior) :
     quotientTransferDivisorRunStacks M S factorBits.reverse
       (quotientTransferDStack M) =
-        factorBits ++ (quotientAlignDivisorWord M (w - e) ++ prior) := by
+        quotientTransferFactorWord M factorBits ++
+          (quotientAlignDivisorWord M (w - e) ++ prior) := by
   rw [quotientTransferDivisorRunStacks_factor, hDivisor]
 
 /-- Factor-specific form of the transfer reachability theorem. -/
