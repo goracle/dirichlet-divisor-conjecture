@@ -25,8 +25,6 @@ namespace HighBandBinaryQuotientTM2MinFacCall
 open Computability
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
-open HighBandBinaryQuotientSpec
-open HighBandBinaryQuotientPass
 open HighBandBinaryQuotientExec
 open HighBandBinaryQuotientTM2FactorRound
 open HighBandBinaryQuotientTM2SetupSourceInput
@@ -226,11 +224,15 @@ theorem quotientMinFac_iterate_minFac_over
       rw [Function.iterate_succ_apply'] at h ⊢
       cases hmid : oldNext^[n] (some c₀) with
       | none =>
-          simp [oldNext, hmid] at h
+          first
+            | exact absurd h (by simp)
+            | cases h
       | some cmid =>
           have hOldStep :
               Turing.TM2.step M.machine.tm.m cmid = some c₁ := by
-            simpa [oldNext, hmid] using h
+            first
+              | exact h
+              | simpa [oldNext, hmid] using h
           have hprefix : newNext^[n] (some (lift c₀)) = some (lift cmid) :=
             ih cmid hmid
           have hLiftStep : Turing.TM2.step
@@ -298,7 +300,7 @@ private theorem quotientMinFac_reaches_of_iterate
             simpa [next, hmid] using hIter
           have hPrefix :
               Turing.TM2.Reaches (highBandMinFacQuotientProgram M) c₀ mid :=
-            ih hmid
+            ih c₀ mid hmid
           have hEdge :
               c₁ ∈ Turing.TM2.step (highBandMinFacQuotientProgram M) mid := by
             rw [hLast]
@@ -437,7 +439,8 @@ theorem quotientPrepareDividend_reaches_from_global_state
             { l := some (Sum.inl M.machine.tm.main)
               var := Sum.inl M.machine.tm.initialState
               stk := quotientPrepareDividendRunStacks M S [] } := by
-        simpa [quotientPrepareDividendStmt, Turing.TM2.stepAux] using hStep
+        simpa [quotientPrepareDividendStmt, Turing.TM2.stepAux,
+          quotientPrepareDividendRunStacks] using hStep
       have hedge :
           ({ l := some (Sum.inl M.machine.tm.main)
              var := Sum.inl M.machine.tm.initialState
@@ -529,7 +532,7 @@ value. -/
 theorem highBandBinaryValueLSB_encodeNat (n : ℕ) :
     highBandBinaryValueLSB (Computability.encodeNat n) = n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
       by_cases hn0 : n = 0
       · subst n
         simp [Computability.encodeNat, Computability.encodeNum,
@@ -604,8 +607,10 @@ theorem quotientMinFacCall_reaches_setupStart
 
   have hCofactor : S₀ (persistentCofactor M) =
       quotientCofactorWord M cofactorBits := by
-    simpa [S₀, quotientMinFacInitialStacks, quotientMinFacStacksOver,
-      cofactorBits] using hbase.persistentCofactor
+    first
+      | exact hbase.persistentCofactor
+      | simpa [S₀, quotientMinFacInitialStacks, quotientMinFacStacksOver,
+          cofactorBits, persistentCofactor] using hbase.persistentCofactor
 
   have hPrep :=
     quotientPrepareDividend_reaches_from_global_state
@@ -650,7 +655,11 @@ theorem quotientMinFacCall_reaches_setupStart
           var := Sum.inl M.machine.tm.initialState
           stk := Sret } := by
     rw [hMainCfg]
-    simpa [Sret, c₁, quotientMinFacCfgOver] using hMinFac
+    first
+      | exact hMinFac
+      | simpa [Sret, c₁, c₀, cofactorBits, quotientMinFacCfgOver] using hMinFac
+      | simpa [Sret, c₁, c₀, cofactorBits, quotientMinFacCfgOver,
+          highBandMinFacHaltConfig] using hMinFac
 
   have hWhole := hPrep.trans hPreparedToReturn
 
@@ -669,17 +678,20 @@ theorem quotientMinFacCall_reaches_setupStart
   have hNext :
       Sret (nextInputBuffer M) = [] := by
     change S₁ (nextInputBuffer M) = []
-    calc
-      S₁ (nextInputBuffer M) = S₀ (nextInputBuffer M) := by
-        apply quotientPrepareDividendRunStacks_preserves M S₀ cofactorBits
-        · intro h
-          cases h
-        · intro h
-          cases h
-        · intro h
-          cases h
-      _ = base (Sum.inl (false, false)) := rfl
-      _ = [] := hbase.nextInputEmpty
+    have h1 : S₁ (nextInputBuffer M) = S₀ (nextInputBuffer M) := by
+      apply quotientPrepareDividendRunStacks_preserves M S₀ cofactorBits
+      · intro h
+        cases h
+      · intro h
+        cases h
+      · intro h
+        cases h
+    have h2 : S₀ (nextInputBuffer M) = [] := by
+      first
+        | exact hbase.nextInputEmpty
+        | (show base (Sum.inl (false, false)) = []
+           exact hbase.nextInputEmpty)
+    exact h1.trans h2
 
   have hFactorOutput :
       Sret (quotientFactorOutputStack M) =
@@ -702,7 +714,7 @@ theorem quotientMinFacCall_reaches_setupStart
     rw [show S₀ (quotientStack M quotientDividendNRIndex) = [] by
       change base (Sum.inr quotientDividendNRIndex) = []
       exact hbase.quotientStacksEmpty quotientDividendNRIndex] at h
-    simpa [quotientDividendWord, cofactorBits] using h
+    simpa [S₁, quotientDividendWord, cofactorBits] using h
 
   have hWidth :
       Sret (quotientStack M quotientDividendWidthIndex) =
@@ -713,7 +725,7 @@ theorem quotientMinFacCall_reaches_setupStart
     rw [show S₀ (quotientStack M quotientDividendWidthIndex) = [] by
       change base (Sum.inr quotientDividendWidthIndex) = []
       exact hbase.quotientStacksEmpty quotientDividendWidthIndex] at h
-    simpa [quotientWidthWord] using h
+    simpa [S₁, quotientWidthWord] using h
 
   have hScratch :
       ∀ i : Fin nStacks,
@@ -767,7 +779,7 @@ theorem quotientMinFacCall_factorRound_arithmetic
       ∧ 0 < n / Nat.minFac n
       ∧ Nat.minFac n ≤ n := by
   exact ⟨Nat.minFac_dvd n, Nat.minFac_pos n,
-    Nat.div_pos (Nat.minFac_pos n) (Nat.minFac_le hn),
+    Nat.div_pos (Nat.minFac_le hn) (Nat.minFac_pos n),
     Nat.minFac_le hn⟩
 
 /-- One complete executable factor round from the dividend-preparation
