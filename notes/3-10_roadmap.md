@@ -659,11 +659,11 @@ nonterminal restart branch. The current nonterminal loop and cleanup
 additions are recorded in the authoritative live checkpoint at the top of
 this roadmap and await their next local build.
 
-## Factor-round composition added (2026-12-18; build validation pending)
+## Factor-round composition (2026-12-18; user-confirmed green)
 
-The user confirmed that the pre-existing factoring/controller tree was green. I then added
+The user has now confirmed a green build through
 `DirichletDivisor/FrequencyLocalized/HighBandBinaryQuotientTM2FactorRound.lean`
-and imported it from `FrequencyLocalized.lean`.
+and its `FrequencyLocalized.lean` aggregator import.
 
 The new theorem `quotientSetupAtDivision_reaches_quotientRoot` composes the
 four configuration-level controller traces in the live combined table:
@@ -685,11 +685,49 @@ derive `HighBandBinaryQuotientSetupStart` from an actual minFac execution.
 It also does not yet prove the accumulated-factor/cofactor product invariant,
 canonical factor-list output, or the combined TM2 time bound.
 
-**Validation:** the user-reported green build predates this new module. The
-module and aggregator import are committed, but this execution environment has
-neither `lean` nor `lake`, and the repository currently reports no GitHub
-Actions runs (the Lean workflow is nested under the subproject rather than at
-the repository's Actions-discovery root). Treat this checkpoint as
-source-added, not build-verified. The immediate next action is a local
-`lake build`; fix any elaboration errors before using this theorem downstream.
-Do not mark the previous green checkpoint as covering this new module.
+**Validation:** the user-confirmed green build now covers this factor-round
+module and aggregator import. The next module described below was added only
+after that confirmation and remains unvalidated.
+
+## Actual minFac-call bridge into factor-round (2026-12-18; build validation pending)
+
+Added
+\`DirichletDivisor/FrequencyLocalized/HighBandBinaryQuotientTM2MinFacCall.lean\`
+and imported it from \`FrequencyLocalized.lean\`.
+
+This moves the factoring proof one layer earlier, from the minFac-return
+boundary to the dividend-preparation entry:
+
+- \`quotientMinFacStacksOver\` and \`quotientMinFacCfgOver\` embed the original
+  minFac machine over an arbitrary live auxiliary stack family, rather than
+  assuming all wrapper stacks are empty.
+- \`quotientMinFacStmt_stepAux_over\`,
+  \`quotientMinFac_step_original_over\`, and
+  \`quotientMinFac_iterate_minFac_over\` lift the original execution trace
+  through the actual combined table while preserving persistent cofactor,
+  factor accumulator, and quotient work stacks.
+- Dividend preparation is generalized to the actual embedded minFac global
+  state, with preservation lemmas for every minFac stack and every quotient
+  stack outside its dividend/width resources.
+- \`quotientMinFacCall_reaches_setupStart\` now derives the exact
+  \`HighBandBinaryQuotientSetupStart\` contract from a real single-call minFac
+  execution, given an explicit entry contract \`QuotientMinFacCallStart\`.
+- \`quotientMinFacCall_reaches_factorRound\` composes that execution with the
+  factor-round theorem. From the dividend-preparation entry it reaches either
+  halt or the persistent restart phase. The arithmetic side conditions are
+  discharged from \`Nat.minFac_dvd\`, positivity, and \`Nat.minFac_le\`.
+
+**Remaining boundary:** \`QuotientMinFacCallStart\` still assumes that the
+cofactor has already been copied to the persistent-cofactor stack, that the
+minFac input stack is initialized, that the next-input buffer is empty, and
+that all quotient stacks begin empty. The next step is to derive this contract
+from the public input and the existing initial persistent copy/restore
+controller. Repeated-round product invariance, canonical factor-list output,
+and the combined TM2 time bound remain open.
+
+**Validation:** this module and its aggregator import were committed after the
+user-confirmed green build of \`HighBandBinaryQuotientTM2FactorRound\`. They have
+not yet been compiled in this environment; treat them as source-added and
+build-pending. No completion-percentage increase is recorded until this layer
+is green.
+
