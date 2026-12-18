@@ -40,7 +40,7 @@ theorem binaryQuotientTM2Program_reaches_exec
           (some (embed (progNodeEntry p))) state S)
         (quotientConfig binaryQuotientProgram exit state'
           (Prog.exec p S)) := by
-  induction p generalizing state S with
+  induction p generalizing exit state S with
   | skip =>
       have hStep0 :=
         binaryQuotientTM2Program_context_step ctx state S
