@@ -60,6 +60,105 @@ theorem quotientControllerSourceStackView_lift
               quotientControllerSourceStackView_apply M S i
           simpa [quotientLiftStacksOver, quotientStack] using hsource
 
+/-- The factor-save statement ignores its incoming global control state:
+its first pop replaces that state with the quotient-local bit state. This
+generalized trace theorem therefore starts directly from the actual minFac
+return state \`Sum.inl M.machine.tm.initialState\`, rather than assuming the
+quotient subroutine has already initialized its local state. -/
+theorem quotientSaveFactor_reaches_from_global_state
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (state : QuotientLiftGlobalState M)
+    (bits : List Bool)
+    (hOutput :
+      S (quotientFactorOutputStack M) =
+        quotientFactorOutputWord M bits) :
+    Turing.TM2.Reaches
+      (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+        var := state
+        stk := S }
+      { l := some (Sum.inr quotientAlignDivisorLabel)
+        var := quotientEmbedState M none
+        stk := quotientSaveFactorRunStacks M S bits } := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S state with
+  | nil =>
+      have hOutput' :
+          S (quotientFactorOutputStack M) = [] := by
+        simpa [quotientFactorOutputWord] using hOutput
+      have hStep :=
+        quotientSaveFactorStmt_empty_step M S none hOutput'
+      have hStep' :
+          Turing.TM2.stepAux (quotientSaveFactorStmt M) state S =
+            { l := some (Sum.inr quotientAlignDivisorLabel)
+              var := quotientEmbedState M none
+              stk := quotientSaveFactorRunStacks M S [] } := by
+        simpa [quotientSaveFactorStmt, Turing.TM2.stepAux] using hStep
+      have hedge :
+          ({ l := some (Sum.inr quotientAlignDivisorLabel)
+             var := quotientEmbedState M none
+             stk := quotientSaveFactorRunStacks M S [] } :
+            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+          Turing.TM2.step (highBandMinFacQuotientProgram M)
+            { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+              var := state
+              stk := S } := by
+        change
+          ({ l := some (Sum.inr quotientAlignDivisorLabel)
+             var := quotientEmbedState M none
+             stk := quotientSaveFactorRunStacks M S [] } :
+            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+          some (Turing.TM2.stepAux
+            (highBandMinFacQuotientProgram M
+              (Sum.inr quotientControllerMinFacReturnLabel))
+            state S)
+        rw [highBandMinFacQuotientProgram_controller_factorSave, hStep']
+        rfl
+      exact Relation.ReflTransGen.single hedge
+  | cons bit bits ih =>
+      let S' := quotientSaveFactorPushStacks M S bit bits
+      have hOutput' :
+          S' (quotientFactorOutputStack M) =
+            quotientFactorOutputWord M bits := by
+        simpa [S'] using
+          quotientSaveFactorPushStacks_output M S bit bits
+      have hStep :=
+        quotientSaveFactorStmt_present_step M S none bit bits hOutput
+      have hStep' :
+          Turing.TM2.stepAux (quotientSaveFactorStmt M) state S =
+            { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+              var := quotientEmbedState M (some bit)
+              stk := S' } := by
+        simpa [quotientSaveFactorStmt, Turing.TM2.stepAux, S'] using hStep
+      have hedge :
+          ({ l := some (Sum.inr quotientControllerMinFacReturnLabel)
+             var := quotientEmbedState M (some bit)
+             stk := S' } :
+            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+          Turing.TM2.step (highBandMinFacQuotientProgram M)
+            { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+              var := state
+              stk := S } := by
+        change
+          ({ l := some (Sum.inr quotientControllerMinFacReturnLabel)
+             var := quotientEmbedState M (some bit)
+             stk := S' } :
+            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+          some (Turing.TM2.stepAux
+            (highBandMinFacQuotientProgram M
+              (Sum.inr quotientControllerMinFacReturnLabel))
+            state S)
+        rw [highBandMinFacQuotientProgram_controller_factorSave, hStep']
+        rfl
+      have hrest := ih S' (quotientEmbedState M (some bit)) hOutput'
+      exact Relation.ReflTransGen.head hedge hrest
+
 /-- Execute factor-save, divisor alignment, width restoration, and divisor
 transfer in the combined finite table.  The endpoint is the actual quotient
 syntax-tree root, with the source-stack view satisfying
@@ -67,13 +166,13 @@ syntax-tree root, with the source-stack view satisfying
 theorem quotientSetupAtDivision_reaches_quotientRoot
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M)
-    (state : Option Bool)
+    (state : QuotientLiftGlobalState M)
     (cofactorBits factorBits : List Bool)
     (h : HighBandBinaryQuotientSetupStart M cofactorBits factorBits S) :
     Turing.TM2.Reaches
       (highBandMinFacQuotientProgram M)
       { l := some (Sum.inr quotientControllerMinFacReturnLabel)
-        var := quotientEmbedState M state
+        var := state
         stk := S }
       (quotientLiftCfgOver M quotientControllerDivisionReturnLabel
         (quotientSetupAtDivision M S factorBits (cofactorBits.length + 1))
@@ -95,7 +194,7 @@ theorem quotientSetupAtDivision_reaches_quotientRoot
     omega
 
   have hSave :=
-    quotientSaveFactor_reaches M S state factorBits h.factorOutput
+    quotientSaveFactor_reaches_from_global_state M S state factorBits h.factorOutput
 
   have hS₁Width :
       S₁ (quotientStack M quotientDividendWidthIndex) =
@@ -240,7 +339,7 @@ are retained in the conclusion. -/
 theorem quotientFactorRound_reaches_postdivision_of_dvd
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M)
-    (state : Option Bool)
+    (state : QuotientLiftGlobalState M)
     (cofactorBits factorBits : List Bool)
     (hStart : HighBandBinaryQuotientSetupStart M cofactorBits factorBits S)
     (hdiv :
