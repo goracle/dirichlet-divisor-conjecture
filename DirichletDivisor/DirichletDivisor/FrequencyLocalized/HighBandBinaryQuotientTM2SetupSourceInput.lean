@@ -163,6 +163,7 @@ theorem quotientAlignMatchedStacks_preserves
     (hCount : k ≠ quotientAlignCountStack M)
     (hStash : k ≠ quotientAlignStashStack M) :
     quotientAlignMatchedStacks M S widthTail countTail k = S k := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
   simp [quotientAlignMatchedStacks, Function.update_of_ne hWidth,
     Function.update_of_ne hCount, Function.update_of_ne hStash]
@@ -177,6 +178,7 @@ theorem quotientAlignPadStacks_preserves
     (hDivisor : k ≠ quotientAlignDivisorStack M)
     (hStash : k ≠ quotientAlignStashStack M) :
     quotientAlignPadStacks M S widthTail k = S k := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
   simp [quotientAlignPadStacks, Function.update_of_ne hWidth,
     Function.update_of_ne hCount, Function.update_of_ne hDivisor,
@@ -252,6 +254,7 @@ theorem quotientRestoreWidthPushStacks_preserves
     (hStash : k ≠ quotientAlignStashStack M)
     (hWidth : k ≠ quotientAlignWidthStack M) :
     quotientRestoreWidthPushStacks M S stashTail k = S k := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
   simp [quotientRestoreWidthPushStacks, Function.update_of_ne hStash,
     Function.update_of_ne hWidth]
@@ -285,6 +288,7 @@ theorem quotientTransferDivisorPushStacks_preserves
     (hQ : k ≠ quotientTransferQStack M)
     (hD : k ≠ quotientTransferDStack M) :
     quotientTransferDivisorPushStacks M S bit bits k = S k := by
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   classical
   simp [quotientTransferDivisorPushStacks, Function.update_of_ne hQ,
     Function.update_of_ne hD]
@@ -401,18 +405,15 @@ theorem quotientSetupAtDivision_sourceInput
   have hS₁Width :
       S₁ (quotientStack M quotientDividendWidthIndex) =
         List.replicate w true := by
-    calc
-      S₁ (quotientStack M quotientDividendWidthIndex) =
-          S (quotientStack M quotientDividendWidthIndex) :=
-        quotientSaveFactorRunStacks_preserves M S factorBits
-          (quotientStack M quotientDividendWidthIndex)
-          (by intro hEq; cases hEq)
-          (quotientStack_ne_factorAccumulator M quotientDividendWidthIndex)
-          (quotientSourceStack_ne M quotientDividendWidthIndex quotientFactorQIndex
-            (by decide))
-          (quotientSourceStack_ne M quotientDividendWidthIndex quotientFactorCountIndex
-            (by decide))
-      _ = List.replicate w true := by simpa [w] using h.width
+    refine (quotientSaveFactorRunStacks_preserves M S factorBits
+      (quotientStack M quotientDividendWidthIndex)
+      (by intro hEq; cases hEq)
+      (quotientStack_ne_factorAccumulator M quotientDividendWidthIndex)
+      (quotientSourceStack_ne M quotientDividendWidthIndex quotientFactorQIndex
+        (by decide))
+      (quotientSourceStack_ne M quotientDividendWidthIndex quotientFactorCountIndex
+        (by decide))).trans ?_
+    simpa [w] using h.width
   have hS₁NR :
       S₁ (quotientStack M quotientDividendNRIndex) =
         false :: cofactorBits.reverse :=
@@ -682,27 +683,22 @@ theorem quotientSetupAtDivision_sourceInput
       quotientMSBEmpty := ?_
       outputEmpty := ?_
       seenEmpty := ?_ }
-  · simpa [quotientControllerSourceStackView_apply, quotientSetupAtDivision,
-      w, S₁, S₂, S₃, S₄] using hS₄W
-  · simpa [quotientControllerSourceStackView_apply, quotientSetupAtDivision,
-      w, S₁, S₂, S₃, S₄] using hS₄NR
-  · calc
-      quotientControllerSourceStackView M S₄ sD =
-          S₄ (quotientStack M quotientAlignDivisorIndex) := by
-            simpa [quotientAlignDivisorIndex, sD] using
-              (quotientControllerSourceStackView_apply
-                M S₄ quotientAlignDivisorIndex)
-      _ = factorBits ++ List.replicate (w - e) false := hS₄D
-      _ = highBandBinaryBitsW w (highBandBinaryValueLSB factorBits) :=
-        hFixedDivisor
+  · exact (quotientControllerSourceStackView_apply M S₄ quotientDividendWidthIndex).trans hS₄W
+  · exact (quotientControllerSourceStackView_apply M S₄ quotientDividendNRIndex).trans hS₄NR
+  · exact (quotientControllerSourceStackView_apply M S₄ quotientAlignDivisorIndex).trans
+      (hS₄D.trans hFixedDivisor)
   · first
     | exact (quotientControllerSourceStackView_apply M S₄ ⟨sR, by decide⟩).trans hS₄R
     | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄R
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄CNT
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ quotientFactorCountIndex).trans hS₄CNT
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄CNT
   · first
     | exact (quotientControllerSourceStackView_apply M S₄ ⟨sTMP, by decide⟩).trans hS₄TMP
     | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄TMP
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄NT
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ quotientAlignStashIndex).trans hS₄NT
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄NT
   · first
     | exact (quotientControllerSourceStackView_apply M S₄ ⟨sPREV, by decide⟩).trans hPrev
     | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hPrev
@@ -718,7 +714,9 @@ theorem quotientSetupAtDivision_sourceInput
   · first
     | exact (quotientControllerSourceStackView_apply M S₄ ⟨sX, by decide⟩).trans hX
     | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hX
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄Q
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ quotientFactorQIndex).trans hS₄Q
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄Q
   · first
     | exact (quotientControllerSourceStackView_apply M S₄ ⟨sQMSB, by decide⟩).trans hQMSB
     | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hQMSB
