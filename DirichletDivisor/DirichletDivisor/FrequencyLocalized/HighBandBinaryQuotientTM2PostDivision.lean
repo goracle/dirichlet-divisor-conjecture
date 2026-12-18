@@ -89,8 +89,8 @@ theorem binaryQuotientTM2Program_terminal_branch
     simpa [T, quotientResultWrapperStacks, quotientLiftStacksOver,
       quotientStackView, quotientStack, sQ] using hQ
   have hNext' : T (nextInputBuffer M) = [] := by
-    simp [T, quotientResultWrapperStacks, quotientLiftStacksOver,
-      nextInputBuffer, hNext]
+    simpa [T, quotientResultWrapperStacks, quotientLiftStacksOver,
+      nextInputBuffer] using hNext
   have hNR : T (quotientStack M ⟨sNR, by decide⟩) =
       T (quotientStack M ⟨sNR, by decide⟩) := rfl
   have hW : T (quotientStack M ⟨sW, by decide⟩) =
@@ -132,7 +132,8 @@ theorem binaryQuotientTM2Program_even_restart_branch
       { l := some (Sum.inr (.inl (true, true)))
         var := quotientEmbedState M none
         stk := quotientNonterminalRestartResultStacks M
-          (quotientResultWrapperStacks M base S) bits [false] } := by
+          (quotientEvenNonterminalDispatchStacks M
+            (quotientResultWrapperStacks M base S) bits) bits [false] } := by
   classical
   obtain ⟨state', hquotient⟩ :=
     binaryQuotientTM2Program_reaches_in_wrapper_over M base state S
@@ -144,8 +145,8 @@ theorem binaryQuotientTM2Program_even_restart_branch
     simpa [T, quotientResultWrapperStacks, quotientLiftStacksOver,
       quotientStackView, quotientStack, sQ] using hQ
   have hNext' : T (nextInputBuffer M) = [] := by
-    simp [T, quotientResultWrapperStacks, quotientLiftStacksOver,
-      nextInputBuffer, hNext]
+    simpa [T, quotientResultWrapperStacks, quotientLiftStacksOver,
+      nextInputBuffer] using hNext
   have hdispatch :=
     highBandMinFacQuotientEvenRestartBranch_reaches_of_state
       M (quotientReturnState M) T bits hOut' hNext' hQ'
@@ -171,7 +172,8 @@ theorem binaryQuotientTM2Program_odd_restart_branch
       { l := some (Sum.inr (.inl (true, true)))
         var := quotientEmbedState M none
         stk := quotientNonterminalRestartResultStacks M
-          (quotientResultWrapperStacks M base S) bits [bit, true] } := by
+          (quotientOddAfterSecondScratchPush M
+            (quotientResultWrapperStacks M base S) bit bits) bits [bit, true] } := by
   classical
   obtain ⟨state', hquotient⟩ :=
     binaryQuotientTM2Program_reaches_in_wrapper_over M base state S
@@ -183,8 +185,8 @@ theorem binaryQuotientTM2Program_odd_restart_branch
     simpa [T, quotientResultWrapperStacks, quotientLiftStacksOver,
       quotientStackView, quotientStack, sQ] using hQ
   have hNext' : T (nextInputBuffer M) = [] := by
-    simp [T, quotientResultWrapperStacks, quotientLiftStacksOver,
-      nextInputBuffer, hNext]
+    simpa [T, quotientResultWrapperStacks, quotientLiftStacksOver,
+      nextInputBuffer] using hNext
   have hdispatch :=
     highBandMinFacQuotientOddRestartBranch_reaches_of_state
       M (quotientReturnState M) T bit bits hOut' hNext' hQ'
