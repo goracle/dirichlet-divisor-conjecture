@@ -274,3 +274,24 @@ dyadic sum `sum_{j<J} (max 1 (2 N^{11/30}/X_j))^4 <= J + 18 N^{4/15}` (`cubic_ta
 and `P (J + 18 N^{4/15}) <= N^{3/10}` when `19 P <= N^{1/30}`, `J <= N^{4/15}`
 (`cubic_table_budget_balanced`). This closes the *shell bookkeeping* of R3 relative to a table-cost
 model `P K^{4 mu}`; the table-cost theorem itself (WP C8) is open.
+
+
+## 9. Status after C3/C4 (2026-12-17)
+
+Built green: C3 (`CubicEulerMaclaurin`, `CubicDerivativeBound`, `CubicEMRemainder`, `CubicEMSize`),
+C4 exact part (`CubicDecouple`: identity (3.16) by character orthogonality) and `CubicSumEM`
+(pointwise EM approximation of `K^{-j} sum k^j e(xk+ck^3)` to error < eps).
+
+What the remaining S3/S1 step (4.4) actually is in Hiary (tool-generated summary, unverified):
+the Bernoulli boundary terms are handled by Lemma 5.3 *algorithmically* (integrals
+`int_w^z x^l e(K_1 x) F dx` and `int_w^z x^l F dx`, reduced to quadratic exponential sums via an
+explicit antiderivative (5.12) for the far part and unit-subinterval Taylor expansion (5.11) for the
+near part, then Theorem 2.1 of [Hi], the quadratic algorithm). Lemma 5.4 (main double integral)
+uses contour shifts in y and Airy-type integrals (5.27) plus saddle points (4.3). So C4-remainder,
+C5, C6, C7 all lean on the quadratic-sum algorithm of [Hi] and on Airy/saddle machinery, none of
+which exists in Lean or Tau Ceti. Pure identities are exhausted; next steps are cost/accuracy
+theorems, not algebra.
+
+Open design decision (for Claire): either (a) follow Hiary literally (needs formalized quadratic
+algorithm Thm 2.1 of [Hi] + Airy/saddle), or (b) look for a Kuznetsov/Mordell-style exact
+replacement for the cubic step as was done for the quadratic/theta case in the low band.
