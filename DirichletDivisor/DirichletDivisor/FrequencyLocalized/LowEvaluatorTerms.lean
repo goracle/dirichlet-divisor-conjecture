@@ -172,7 +172,7 @@ level ledger.  The direct sum can only occur at the leaf or when the normalised 
 theorem thetaEvalCost_le (p n : ℕ) (z τ : ℝ) :
     thetaEvalCost p n z τ ≤ n + thetaEvalTerms p (Nat.log 2 n + 1) n := by
   obtain ⟨_, hb2, hb3⟩ := thetaNormalize_bounds z τ
-  have := thetaEvalCostAux_le p (Nat.log 2 n + 1) n _ _ hb2 hb3
+  have := thetaEvalCostAux_le p (Nat.log 2 n + 1) n (thetaNormalize z τ).1 (thetaNormalize z τ).2.1 hb2 hb3
   have e : thetaEvalTerms p (Nat.log 2 n + 1) n =
       (Nat.log 2 n + 1) * thetaLevelTerms p (Nat.log 2 n + 1) := rfl
   rw [e]

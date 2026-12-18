@@ -57,7 +57,10 @@ def quotientControllerSourceStackView
     (S : QuotientControllerGadgetStacks M) (i : Fin nStacks) :
     quotientControllerSourceStackView M S i.val =
       S (quotientStack M i) := by
-  simp [quotientControllerSourceStackView, i.isLt]
+  show S (quotientStack M ⟨i.val % nStacks, Nat.mod_lt i.val (by decide)⟩) =
+    S (quotientStack M i)
+  rw [show (⟨i.val % nStacks, Nat.mod_lt i.val (by decide)⟩ : Fin nStacks) = i from
+    Fin.ext (Nat.mod_eq_of_lt i.isLt)]
 
 /-- Boundary contract at the minFac-return port, after dividend preparation
 and before factor-save. The dividend and width markers are already present;
@@ -145,7 +148,6 @@ theorem quotientSaveFactorRunStacks_preserves
       calc
         _ = quotientSaveFactorPushStacks M S bit bits k :=
           ih (quotientSaveFactorPushStacks M S bit bits)
-            hOutput hAccumulator hQ hCount
         _ = S k :=
           quotientSaveFactorPushStacks_preserves
             M S bit bits k hOutput hAccumulator hQ hCount
@@ -162,8 +164,8 @@ theorem quotientAlignMatchedStacks_preserves
     (hStash : k ≠ quotientAlignStashStack M) :
     quotientAlignMatchedStacks M S widthTail countTail k = S k := by
   classical
-  simp [quotientAlignMatchedStacks, Function.update_apply,
-    hWidth, hCount, hStash]
+  simp [quotientAlignMatchedStacks, Function.update_of_ne hWidth,
+    Function.update_of_ne hCount, Function.update_of_ne hStash]
 
 theorem quotientAlignPadStacks_preserves
     (M : HighBandMinFacMachine)
@@ -176,8 +178,9 @@ theorem quotientAlignPadStacks_preserves
     (hStash : k ≠ quotientAlignStashStack M) :
     quotientAlignPadStacks M S widthTail k = S k := by
   classical
-  simp [quotientAlignPadStacks, Function.update_apply,
-    hWidth, hCount, hDivisor, hStash]
+  simp [quotientAlignPadStacks, Function.update_of_ne hWidth,
+    Function.update_of_ne hCount, Function.update_of_ne hDivisor,
+    Function.update_of_ne hStash]
 
 theorem quotientAlignFinishStacks_preserves
     (M : HighBandMinFacMachine)
@@ -210,7 +213,7 @@ theorem quotientAlignRunStacksAux_preserves
             (quotientAlignPadStacks M S (List.replicate w true)) k = S k
           calc
             _ = quotientAlignPadStacks M S (List.replicate w true) k :=
-              ih 0 _ hWidth hCount hDivisor hStash
+              ih 0 _
             _ = S k :=
               quotientAlignPadStacks_preserves
                 M S (List.replicate w true) k
@@ -222,7 +225,7 @@ theorem quotientAlignRunStacksAux_preserves
           calc
             _ = quotientAlignMatchedStacks M S
                 (List.replicate w true) (List.replicate e true) k :=
-              ih e _ hWidth hCount hDivisor hStash
+              ih e _
             _ = S k :=
               quotientAlignMatchedStacks_preserves
                 M S (List.replicate w true) (List.replicate e true) k
@@ -250,8 +253,8 @@ theorem quotientRestoreWidthPushStacks_preserves
     (hWidth : k ≠ quotientAlignWidthStack M) :
     quotientRestoreWidthPushStacks M S stashTail k = S k := by
   classical
-  simp [quotientRestoreWidthPushStacks, Function.update_apply,
-    hStash, hWidth]
+  simp [quotientRestoreWidthPushStacks, Function.update_of_ne hStash,
+    Function.update_of_ne hWidth]
 
 theorem quotientRestoreWidthRunStacks_preserves
     (M : HighBandMinFacMachine)
@@ -268,7 +271,7 @@ theorem quotientRestoreWidthRunStacks_preserves
         (quotientRestoreWidthPushStacks M S (List.replicate w true)) k = S k
       calc
         _ = quotientRestoreWidthPushStacks M S (List.replicate w true) k :=
-          ih _ hStash hWidth
+          ih _
         _ = S k :=
           quotientRestoreWidthPushStacks_preserves
             M S (List.replicate w true) k hStash hWidth
@@ -283,8 +286,8 @@ theorem quotientTransferDivisorPushStacks_preserves
     (hD : k ≠ quotientTransferDStack M) :
     quotientTransferDivisorPushStacks M S bit bits k = S k := by
   classical
-  simp [quotientTransferDivisorPushStacks, Function.update_apply,
-    hQ, hD]
+  simp [quotientTransferDivisorPushStacks, Function.update_of_ne hQ,
+    Function.update_of_ne hD]
 
 theorem quotientTransferDivisorDoneStacks_preserves
     (M : HighBandMinFacMachine)
@@ -311,13 +314,13 @@ theorem quotientTransferDivisorRunStacks_preserves
         (quotientTransferDivisorPushStacks M S bit bits) bits k = S k
       calc
         _ = quotientTransferDivisorPushStacks M S bit bits k :=
-          ih (quotientTransferDivisorPushStacks M S bit bits) hQ hD
+          ih (quotientTransferDivisorPushStacks M S bit bits)
         _ = S k :=
           quotientTransferDivisorPushStacks_preserves M S bit bits k hQ hD
 
 /-- The actual source-stack view of the four composed controller snapshots:
 factor-save, alignment, width restoration, and divisor transfer. -/
-def quotientSetupAtDivision
+noncomputable def quotientSetupAtDivision
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M)
     (factorBits : List Bool) (width : ℕ) :
@@ -328,6 +331,34 @@ def quotientSetupAtDivision
         (quotientSaveFactorRunStacks M S factorBits)
         width factorBits.length))
     factorBits.reverse
+
+/-- Any stack outside the working areas of the four setup phases is untouched. -/
+theorem quotientSetupAtDivision_scratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (factorBits : List Bool) (w : ℕ) (i : Fin nStacks)
+    (hQ : i ≠ quotientFactorQIndex) (hC : i ≠ quotientFactorCountIndex)
+    (hW : i ≠ quotientAlignWidthIndex) (hAC : i ≠ quotientAlignCountIndex)
+    (hD : i ≠ quotientAlignDivisorIndex) (hSt : i ≠ quotientAlignStashIndex)
+    (hOut : quotientStack M i ≠ quotientFactorOutputStack M)
+    (hAcc : quotientStack M i ≠ factorAccumulator M) :
+    quotientSetupAtDivision M S factorBits w (quotientStack M i) =
+      S (quotientStack M i) := by
+  unfold quotientSetupAtDivision
+  rw [quotientTransferDivisorRunStacks_preserves M _ _ _
+        (quotientSourceStack_ne M i quotientFactorQIndex hQ)
+        (quotientSourceStack_ne M i quotientAlignDivisorIndex hD),
+      quotientRestoreWidthRunStacks_preserves M _ _ _
+        (quotientSourceStack_ne M i quotientAlignStashIndex hSt)
+        (quotientSourceStack_ne M i quotientAlignWidthIndex hW),
+      quotientAlignRunStacks_preserves M _ _ _ _
+        (quotientSourceStack_ne M i quotientAlignWidthIndex hW)
+        (quotientSourceStack_ne M i quotientAlignCountIndex hAC)
+        (quotientSourceStack_ne M i quotientAlignDivisorIndex hD)
+        (quotientSourceStack_ne M i quotientAlignStashIndex hSt),
+      quotientSaveFactorRunStacks_preserves M S factorBits _ hOut hAcc
+        (quotientSourceStack_ne M i quotientFactorQIndex hQ)
+        (quotientSourceStack_ne M i quotientFactorCountIndex hC)]
 
 /-- A minFac-return snapshot with the dividend already prepared is
 transformed by the real setup stack snapshots into a valid source input for
@@ -355,17 +386,18 @@ theorem quotientSetupAtDivision_sourceInput
   let S₃ := quotientRestoreWidthRunStacks M w S₂
   let S₄ := quotientTransferDivisorRunStacks M S₃ factorBits.reverse
 
-  have he : e ≤ w := by dsimp [e, w]; omega
+  have he : e ≤ w := by have := h.factorFits; dsimp [e, w]; omega
   have hS₁Q :
       S₁ (quotientStack M quotientFactorQIndex) = factorBits.reverse := by
-    simpa [S₁, quotientFactorQWord] using
-      (quotientSaveFactorRunStacks_q M S factorBits).trans
-        (by simp [h.factorBufferEmpty])
+    have h1 := quotientSaveFactorRunStacks_q M S factorBits
+    rw [h.factorBufferEmpty, List.append_nil] at h1
+    exact h1
   have hS₁Count :
       S₁ (quotientStack M quotientFactorCountIndex) =
         List.replicate e true := by
-    simpa [S₁, e, quotientFactorCountWord] using
-      quotientSaveFactorRunStacks_count M S factorBits
+    have h1 := quotientSaveFactorRunStacks_count M S factorBits
+    rw [h.factorCountEmpty, List.append_nil] at h1
+    exact h1
   have hS₁Width :
       S₁ (quotientStack M quotientDividendWidthIndex) =
         List.replicate w true := by
@@ -426,15 +458,15 @@ theorem quotientSetupAtDivision_sourceInput
       quotientAlignRunStacks_count M S₁ w e he
   have hS₂Stash :
       S₂ (quotientAlignStashStack M) = List.replicate w true := by
-    simpa [S₂, S₁, w, quotientAlignStashStack, quotientAlignStashWord] using
-      quotientAlignRunStacks_stash M S₁ w e he
+    have h1 := quotientAlignRunStacks_stash M S₁ w e he
+    rw [hS₁NT, List.append_nil] at h1
+    exact h1
   have hS₂D :
       S₂ (quotientAlignDivisorStack M) =
         List.replicate (w - e) false := by
-    simpa [S₂, S₁, e, w, quotientAlignDivisorStack,
-      quotientAlignDivisorWord] using
-      (quotientAlignRunStacks_divisor M S₁ w e he).trans
-        (by simp [hS₁D])
+    have h1 := quotientAlignRunStacks_divisor M S₁ w e he
+    rw [hS₁D, List.append_nil] at h1
+    exact h1
 
   have hS₂Q :
       S₂ (quotientStack M quotientFactorQIndex) = factorBits.reverse :=
@@ -468,9 +500,9 @@ theorem quotientSetupAtDivision_sourceInput
       quotientRestoreWidthRunStacks_stash_empty M S₂ w hS₂Stash
   have hS₃Width :
       S₃ (quotientAlignWidthStack M) = List.replicate w true := by
-    simpa [S₃, S₂, w, quotientAlignWidthStack, quotientRestoreWidthWord] using
-      (quotientRestoreWidthRunStacks_width M S₂ w).trans
-        (by simp [hS₂Width])
+    have h1 := quotientRestoreWidthRunStacks_width M S₂ w
+    rw [hS₂Width, List.append_nil] at h1
+    exact h1
 
   have hS₃Q :
       S₃ (quotientStack M quotientFactorQIndex) = factorBits.reverse :=
@@ -503,9 +535,11 @@ theorem quotientSetupAtDivision_sourceInput
   have hS₄D :
       S₄ (quotientAlignDivisorStack M) =
         factorBits ++ List.replicate (w - e) false := by
-    simpa [S₄, S₃, w, e, quotientTransferFactorWord] using
-      quotientTransferDivisorRunStacks_factor_padded
-        M S₃ factorBits w e [] hS₃D
+    have h1 := quotientTransferDivisorRunStacks_factor_padded
+      M S₃ factorBits w e []
+      (by rw [List.append_nil]; exact hS₃D)
+    rw [List.append_nil] at h1
+    exact h1
   have hS₄NR :
       S₄ (quotientStack M quotientDividendNRIndex) =
         false :: cofactorBits.reverse :=
@@ -550,227 +584,55 @@ theorem quotientSetupAtDivision_sourceInput
         (by decide))).trans hS₃Stash
 
   have hS₄R : S₄ (quotientStack M ⟨sR, by decide⟩) = [] :=
-    (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sR, by decide⟩)
-      (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-    ((quotientRestoreWidthRunStacks_preserves M S₂ w
-      (quotientStack M ⟨sR, by decide⟩)
-      (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientAlignStashIndex (by decide))
-      (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-      ((quotientAlignRunStacks_preserves M S₁ w e
-        (quotientStack M ⟨sR, by decide⟩)
-        (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientAlignWidthIndex (by decide))
-        (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientAlignCountIndex (by decide))
-        (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientAlignDivisorIndex (by decide))
-        (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientAlignStashIndex (by decide))).trans
-        ((quotientSaveFactorRunStacks_preserves M S factorBits
-          (quotientStack M ⟨sR, by decide⟩)
-          (by intro heq; cases heq)
-          (quotientStack_ne_factorAccumulator M ⟨sR, by decide⟩)
-          (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientFactorQIndex (by decide))
-          (quotientSourceStack_ne M ⟨sR, by decide⟩ quotientFactorCountIndex (by decide))).trans
-          h.remainderEmpty))
-  have hS₄TMP : S₄ (quotientStack M ⟨sTMP, by decide⟩) = [] := by
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sTMP, by decide⟩)
-      (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w
-        (quotientStack M ⟨sTMP, by decide⟩)
-        (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientAlignStashIndex (by decide))
-        (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e
-          (quotientStack M ⟨sTMP, by decide⟩)
-          (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientAlignWidthIndex (by decide))
-          (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientAlignCountIndex (by decide))
-          (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientAlignDivisorIndex (by decide))
-          (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientAlignStashIndex (by decide))).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (quotientStack M ⟨sTMP, by decide⟩)
-            (by intro heq; cases heq)
-            (quotientStack_ne_factorAccumulator M ⟨sTMP, by decide⟩)
-            (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientFactorQIndex (by decide))
-            (quotientSourceStack_ne M ⟨sTMP, by decide⟩ quotientFactorCountIndex (by decide))).trans
-            h.temporaryEmpty)))
-
-  -- The remaining scratch stacks are handled uniformly below.
-  have hPrev : S₄ (quotientStack M ⟨sPREV, by decide⟩) = [] := by
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sPREV, by decide⟩)
-      (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w
-        (quotientStack M ⟨sPREV, by decide⟩)
-        (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientAlignStashIndex (by decide))
-        (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e
-          (quotientStack M ⟨sPREV, by decide⟩)
-          (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientAlignWidthIndex (by decide))
-          (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientAlignCountIndex (by decide))
-          (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientAlignDivisorIndex (by decide))
-          (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientAlignStashIndex (by decide))).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (quotientStack M ⟨sPREV, by decide⟩)
-            (by intro heq; cases heq)
-            (quotientStack_ne_factorAccumulator M ⟨sPREV, by decide⟩)
-            (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientFactorQIndex (by decide))
-            (quotientSourceStack_ne M ⟨sPREV, by decide⟩ quotientFactorCountIndex (by decide))).trans
-            h.previousBitEmpty)))
-  have hBOR : S₄ (quotientStack M ⟨sBOR, by decide⟩) = [] := by
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sBOR, by decide⟩)
-      (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w
-        (quotientStack M ⟨sBOR, by decide⟩)
-        (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientAlignStashIndex (by decide))
-        (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e
-          (quotientStack M ⟨sBOR, by decide⟩)
-          (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientAlignWidthIndex (by decide))
-          (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientAlignCountIndex (by decide))
-          (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientAlignDivisorIndex (by decide))
-          (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientAlignStashIndex (by decide))).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (quotientStack M ⟨sBOR, by decide⟩)
-            (by intro heq; cases heq)
-            (quotientStack_ne_factorAccumulator M ⟨sBOR, by decide⟩)
-            (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientFactorQIndex (by decide))
-            (quotientSourceStack_ne M ⟨sBOR, by decide⟩ quotientFactorCountIndex (by decide))).trans
-            h.borrowEmpty)))
-  have hDT : S₄ (quotientStack M ⟨sDT, by decide⟩) = [] := by
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sDT, by decide⟩)
-      (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w
-        (quotientStack M ⟨sDT, by decide⟩)
-        (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientAlignStashIndex (by decide))
-        (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e
-          (quotientStack M ⟨sDT, by decide⟩)
-          (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientAlignWidthIndex (by decide))
-          (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientAlignCountIndex (by decide))
-          (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientAlignDivisorIndex (by decide))
-          (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientAlignStashIndex (by decide))).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (quotientStack M ⟨sDT, by decide⟩)
-            (by intro heq; cases heq)
-            (quotientStack_ne_factorAccumulator M ⟨sDT, by decide⟩)
-            (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientFactorQIndex (by decide))
-            (quotientSourceStack_ne M ⟨sDT, by decide⟩ quotientFactorCountIndex (by decide))).trans
-            h.differenceEmpty)))
-  have hS : S₄ (quotientStack M ⟨sS, by decide⟩) = [] := by
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sS, by decide⟩)
-      (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w
-        (quotientStack M ⟨sS, by decide⟩)
-        (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientAlignStashIndex (by decide))
-        (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e
-          (quotientStack M ⟨sS, by decide⟩)
-          (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientAlignWidthIndex (by decide))
-          (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientAlignCountIndex (by decide))
-          (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientAlignDivisorIndex (by decide))
-          (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientAlignStashIndex (by decide))).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (quotientStack M ⟨sS, by decide⟩)
-            (by intro heq; cases heq)
-            (quotientStack_ne_factorAccumulator M ⟨sS, by decide⟩)
-            (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientFactorQIndex (by decide))
-            (quotientSourceStack_ne M ⟨sS, by decide⟩ quotientFactorCountIndex (by decide))).trans
-            h.shiftedEmpty)))
-  have hX : S₄ (quotientStack M ⟨sX, by decide⟩) = [] := by
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sX, by decide⟩)
-      (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w
-        (quotientStack M ⟨sX, by decide⟩)
-        (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientAlignStashIndex (by decide))
-        (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e
-          (quotientStack M ⟨sX, by decide⟩)
-          (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientAlignWidthIndex (by decide))
-          (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientAlignCountIndex (by decide))
-          (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientAlignDivisorIndex (by decide))
-          (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientAlignStashIndex (by decide))).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (quotientStack M ⟨sX, by decide⟩)
-            (by intro heq; cases heq)
-            (quotientStack_ne_factorAccumulator M ⟨sX, by decide⟩)
-            (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientFactorQIndex (by decide))
-            (quotientSourceStack_ne M ⟨sX, by decide⟩ quotientFactorCountIndex (by decide))).trans
-            h.candidateEmpty)))
-  have hQMSB : S₄ (quotientStack M ⟨sQMSB, by decide⟩) = [] := by
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sQMSB, by decide⟩)
-      (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w
-        (quotientStack M ⟨sQMSB, by decide⟩)
-        (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientAlignStashIndex (by decide))
-        (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e
-          (quotientStack M ⟨sQMSB, by decide⟩)
-          (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientAlignWidthIndex (by decide))
-          (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientAlignCountIndex (by decide))
-          (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientAlignDivisorIndex (by decide))
-          (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientAlignStashIndex (by decide))).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (quotientStack M ⟨sQMSB, by decide⟩)
-            (by intro heq; cases heq)
-            (quotientStack_ne_factorAccumulator M ⟨sQMSB, by decide⟩)
-            (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientFactorQIndex (by decide))
-            (quotientSourceStack_ne M ⟨sQMSB, by decide⟩ quotientFactorCountIndex (by decide))).trans
-            h.quotientMSBEmpty)))
-  have hOUT : S₄ (quotientStack M ⟨sOUT, by decide⟩) = [] := by
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sOUT, by decide⟩)
-      (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w
-        (quotientStack M ⟨sOUT, by decide⟩)
-        (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientAlignStashIndex (by decide))
-        (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e
-          (quotientStack M ⟨sOUT, by decide⟩)
-          (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientAlignWidthIndex (by decide))
-          (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientAlignCountIndex (by decide))
-          (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientAlignDivisorIndex (by decide))
-          (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientAlignStashIndex (by decide))).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (quotientStack M ⟨sOUT, by decide⟩)
-            (by intro heq; cases heq)
-            (quotientStack_ne_factorAccumulator M ⟨sOUT, by decide⟩)
-            (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientFactorQIndex (by decide))
-            (quotientSourceStack_ne M ⟨sOUT, by decide⟩ quotientFactorCountIndex (by decide))).trans
-            h.outputEmpty)))
-  have hSEEN : S₄ (quotientStack M ⟨sSEEN, by decide⟩) = [] := by
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (quotientStack M ⟨sSEEN, by decide⟩)
-      (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientFactorQIndex (by decide))
-      (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientAlignDivisorIndex (by decide))).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w
-        (quotientStack M ⟨sSEEN, by decide⟩)
-        (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientAlignStashIndex (by decide))
-        (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientAlignWidthIndex (by decide))).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e
-          (quotientStack M ⟨sSEEN, by decide⟩)
-          (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientAlignWidthIndex (by decide))
-          (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientAlignCountIndex (by decide))
-          (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientAlignDivisorIndex (by decide))
-          (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientAlignStashIndex (by decide))).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (quotientStack M ⟨sSEEN, by decide⟩)
-            (by intro heq; cases heq)
-            (quotientStack_ne_factorAccumulator M ⟨sSEEN, by decide⟩)
-            (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientFactorQIndex (by decide))
-            (quotientSourceStack_ne M ⟨sSEEN, by decide⟩ quotientFactorCountIndex (by decide))).trans
-            h.seenEmpty)))
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sR, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sR, by decide⟩)).trans h.remainderEmpty
+  have hS₄TMP : S₄ (quotientStack M ⟨sTMP, by decide⟩) = [] :=
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sTMP, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sTMP, by decide⟩)).trans h.temporaryEmpty
+  have hPrev : S₄ (quotientStack M ⟨sPREV, by decide⟩) = [] :=
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sPREV, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sPREV, by decide⟩)).trans h.previousBitEmpty
+  have hBOR : S₄ (quotientStack M ⟨sBOR, by decide⟩) = [] :=
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sBOR, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sBOR, by decide⟩)).trans h.borrowEmpty
+  have hDT : S₄ (quotientStack M ⟨sDT, by decide⟩) = [] :=
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sDT, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sDT, by decide⟩)).trans h.differenceEmpty
+  have hS : S₄ (quotientStack M ⟨sS, by decide⟩) = [] :=
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sS, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sS, by decide⟩)).trans h.shiftedEmpty
+  have hX : S₄ (quotientStack M ⟨sX, by decide⟩) = [] :=
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sX, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sX, by decide⟩)).trans h.candidateEmpty
+  have hQMSB : S₄ (quotientStack M ⟨sQMSB, by decide⟩) = [] :=
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sQMSB, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sQMSB, by decide⟩)).trans h.quotientMSBEmpty
+  have hOUT : S₄ (quotientStack M ⟨sOUT, by decide⟩) = [] :=
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sOUT, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sOUT, by decide⟩)).trans h.outputEmpty
+  have hSEEN : S₄ (quotientStack M ⟨sSEEN, by decide⟩) = [] :=
+    (quotientSetupAtDivision_scratch M S factorBits w ⟨sSEEN, by decide⟩
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      (by intro heq; cases heq)
+      (quotientStack_ne_factorAccumulator M ⟨sSEEN, by decide⟩)).trans h.seenEmpty
 
   have hS₃CNT :
       S₃ (quotientStack M quotientFactorCountIndex) = [] :=
@@ -833,19 +695,39 @@ theorem quotientSetupAtDivision_sourceInput
       _ = factorBits ++ List.replicate (w - e) false := hS₄D
       _ = highBandBinaryBitsW w (highBandBinaryValueLSB factorBits) :=
         hFixedDivisor
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄R
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sR, by decide⟩).trans hS₄R
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄R
   · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄CNT
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄TMP
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sTMP, by decide⟩).trans hS₄TMP
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄TMP
   · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄NT
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hPrev
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hBOR
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hDT
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hX
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sPREV, by decide⟩).trans hPrev
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hPrev
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sBOR, by decide⟩).trans hBOR
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hBOR
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sDT, by decide⟩).trans hDT
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hDT
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sS, by decide⟩).trans hS
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sX, by decide⟩).trans hX
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hX
   · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hS₄Q
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hQMSB
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hOUT
-  · simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hSEEN
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sQMSB, by decide⟩).trans hQMSB
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hQMSB
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sOUT, by decide⟩).trans hOUT
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hOUT
+  · first
+    | exact (quotientControllerSourceStackView_apply M S₄ ⟨sSEEN, by decide⟩).trans hSEEN
+    | simpa [quotientControllerSourceStackView_apply, S₄, S₃, S₂, S₁] using hSEEN
 
 /-- The next-input buffer is still empty at quotient entry when it was empty
 at the minFac-return boundary. -/
