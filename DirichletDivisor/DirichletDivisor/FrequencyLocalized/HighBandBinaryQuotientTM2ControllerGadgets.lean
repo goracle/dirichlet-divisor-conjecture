@@ -262,6 +262,18 @@ def quotientPrepareNextInputStmt (M : HighBandMinFacMachine) :
               (fun _ => Sum.inr quotientPrepareNextInputLoopLabel)))))
       Turing.TM2.Stmt.halt)
 
+/-- The post-division dispatcher overwrites its incoming local state
+with the popped output bit before inspecting it. Consequently its complete
+TM2 statement transition is independent of the state at the return port. -/
+theorem quotientPrepareNextInputStmt_stepAux_state_irrelevant
+    (M : HighBandMinFacMachine)
+    (state₁ state₂ : QuotientLiftGlobalState M)
+    (S : ∀ k : HighBandMinFacQuotientStackIndex M,
+      List (QuotientLiftGlobalAlphabet M k)) :
+    Turing.TM2.stepAux (quotientPrepareNextInputStmt M) state₁ S =
+      Turing.TM2.stepAux (quotientPrepareNextInputStmt M) state₂ S := by
+  rfl
+
 /-- The quotient-one branch has a concrete one-step stack semantics. For
 canonical output [true], the dispatcher consumes that bit, temporarily writes
 it to both transfer buffers, observes the second pop as empty, and jumps to
