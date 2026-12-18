@@ -69,7 +69,7 @@ source-operation theorem to the actual global table.
 The next module, `HighBandBinaryQuotientTM2CompileLoopTrace`, composes a
 loop's controller pop with assumed true/false body traces. It proves
 arbitrary finite controller-word consumption and exact agreement with
-`Prog.loopExec), using the source WF invariant to show that each body
+`Prog.loopExec`, using the source WF invariant to show that each body
 preserves the unconsumed controller suffix. This module awaits local build
 validation; it is not yet the whole-program trace theorem.
 
