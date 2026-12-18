@@ -901,6 +901,153 @@ theorem quotientResultWrapperStacks_restart_work_empty
     simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
       quotientStackView, quotientStack, quotientQMSBIndex] using hQMSB
 
+/-- Recover the persistent-controller portion of a combined stack
+family. The quotient work stacks are disjoint and are handled separately. -/
+def persistentStacksOfQuotient
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M) :
+    HighBandBinaryQuotientTM2InitialInput.PersistentStacks M :=
+  fun k =>
+    cast (congrArg List (persistentControllerStackAlphabet M k)).symm
+      (S (persistentControllerStack M k))
+
+/-- If the reserved quotient stacks are empty, installing the recovered
+persistent-controller family reproduces the complete combined stack family. -/
+theorem persistentControllerLiftStacks_ofQuotient
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (hQ : ∀ i : Fin nStacks, S (quotientStack M i) = []) :
+    persistentControllerLiftStacks M
+        (persistentStacksOfQuotient M S) = S := by
+  funext k
+  cases k with
+  | inl k =>
+      rfl
+  | inr j =>
+      cases j with
+      | inl phase =>
+          cases phase with
+          | mk a b =>
+              cases a <;> cases b <;> rfl
+      | inr i =>
+          simp [persistentControllerLiftStacks, hQ i]
+
+/-- Run the persistent next-input load phase from an arbitrary combined
+internal state. The initial transition projects that state into the
+persistent-controller summand; subsequent iterations use the ordinary
+lifted controller trace. -/
+theorem persistentLoadInput_reaches_from_global_state
+    (M : HighBandMinFacMachine)
+    (S : HighBandBinaryQuotientTM2InitialInput.PersistentStacks M)
+    (bits : List
+      (HighBandBinaryQuotientTM2InitialInput.PersistentControllerAlphabet M
+        (HighBandBinaryQuotientTM2InitialInput.persistentInputStack M)))
+    (state : QuotientLiftGlobalState M)
+    (hNext :
+      S (HighBandBinaryQuotientTM2InitialInput.persistentNextInputStack M) =
+        bits) :
+    Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr (.inl (true, true)))
+        var := state
+        stk := persistentControllerLiftStacks M S }
+      { l := some (Sum.inr quotientPrepareDividendLabel)
+        var := Sum.inl M.machine.tm.initialState
+        stk := persistentControllerLiftStacks M
+          (HighBandBinaryQuotientTM2InitialInput.persistentLoadInputRunStacks
+            M S bits) } := by
+  classical
+  open HighBandBinaryQuotientTM2InitialInput
+  let phase : Bool × Bool := (true, true)
+  let route : Bool := true
+  let sourceState := persistentControllerProjectState M state
+  let sourceCfg (label : PersistentControllerLabel M)
+      (s : PersistentControllerState M)
+      (T : PersistentStacks M) : PersistentCfg M :=
+    { l := some label, var := s, stk := T }
+
+  induction bits generalizing S state with
+  | nil =>
+      have hDone :=
+        highBandMinFacPersistent_loadInput_done M S sourceState hNext
+      have hLift :=
+        persistentControllerStep_lift_from_global_state
+          M phase (by decide) state S
+      have hEdge :
+          ({ l := some (Sum.inr quotientPrepareDividendLabel)
+             var := Sum.inl M.machine.tm.initialState
+             stk := persistentControllerLiftStacks M
+               (persistentLoadInputRunStacks M S []) } :
+            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+          Turing.TM2.step (highBandMinFacQuotientProgram M)
+            { l := some (Sum.inr (.inl phase))
+              var := state
+              stk := persistentControllerLiftStacks M S } := by
+        rw [hLift]
+        change
+          ({ l := some (Sum.inr quotientPrepareDividendLabel)
+             var := Sum.inl M.machine.tm.initialState
+             stk := persistentControllerLiftStacks M
+               (persistentLoadInputDoneStacks M S) } :
+            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+          (Turing.TM2.step (highBandMinFacPersistentProgram M)
+            (highBandMinFacPersistentCfg M (Sum.inr phase) sourceState S)).map
+              (persistentControllerLiftCfgRouted M route)
+        rw [hDone]
+        simp [Function.map, persistentControllerLiftCfgRouted,
+          persistentControllerTargetLabel, persistentControllerEmbedState,
+          persistentLoadInputRunStacks, persistentLoadInputDoneStacks,
+          route, phase]
+      exact Relation.ReflTransGen.single hEdge
+  | cons x xs ih =>
+      let S' := persistentLoadInputPushStacks M S x xs
+      have hStep :=
+        highBandMinFacPersistent_loadInput_step M S x xs sourceState hNext
+      have hNext' :
+          S' (persistentNextInputStack M) = xs := by
+        change Function.update
+          (Function.update S (persistentNextInputStack M) xs)
+          (persistentInputStack M)
+          (x :: Function.update S (persistentNextInputStack M) xs
+            (persistentInputStack M))
+          (persistentNextInputStack M) = xs
+        rw [Function.update_of_ne (persistentNextInput_ne_input M)]
+        exact Function.update_self _ _ _
+      have hLift :=
+        persistentControllerStep_lift_from_global_state
+          M phase (by decide) state S
+      have hEdge :
+          ({ l := some (Sum.inr (.inl phase))
+             var := persistentControllerEmbedState M
+               (Sum.inr (Sum.inr (some x)))
+             stk := persistentControllerLiftStacks M S' } :
+            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+          Turing.TM2.step (highBandMinFacQuotientProgram M)
+            { l := some (Sum.inr (.inl phase))
+              var := state
+              stk := persistentControllerLiftStacks M S } := by
+        rw [hLift]
+        change
+          ({ l := some (Sum.inr (.inl phase))
+             var := persistentControllerEmbedState M
+               (Sum.inr (Sum.inr (some x)))
+             stk := persistentControllerLiftStacks M S' } :
+            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
+          (Turing.TM2.step (highBandMinFacPersistentProgram M)
+            (highBandMinFacPersistentCfg M (Sum.inr phase) sourceState S)).map
+              (persistentControllerLiftCfgRouted M route)
+        rw [hStep]
+        simp [Function.map, persistentControllerLiftCfgRouted,
+          persistentControllerTargetLabel, persistentControllerEmbedState,
+          persistentLoadInputPushStacks, S', route, phase]
+      have hrest :=
+        ih S' (persistentControllerEmbedState M
+          (Sum.inr (Sum.inr (some x)))) hNext'
+      exact Relation.ReflTransGen.head hEdge hrest
+
 /-- The even dispatcher changes only sOUT, the next-input buffer, and
 sQ; every other quotient stack retains its previous word. -/
 theorem quotientEvenNonterminalDispatchStacks_preserves_quotient
