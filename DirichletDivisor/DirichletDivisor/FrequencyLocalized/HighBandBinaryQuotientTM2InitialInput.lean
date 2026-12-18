@@ -884,30 +884,59 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound
               quotientInitialPersistentStacks M n (.inl k) = [] := by
             simp [quotientInitialPersistentStacks, persistentInputStack,
               Function.update_of_ne, hk]
+          have hInputNe :
+              (.inl k : PersistentControllerStackIndex M) ≠
+                persistentInputStack M := by
+            intro h
+            change Sum.inl k = Sum.inl M.machine.tm.k₀ at h
+            injection h with h'
+            exact hk h'
+          have hScratchNe :
+              (.inl k : PersistentControllerStackIndex M) ≠
+                persistentCopyScratchStack M := by
+            intro h
+            cases h
+          have hCofactorNe :
+              (.inl k : PersistentControllerStackIndex M) ≠
+                persistentCofactorStack M := by
+            intro h
+            cases h
           have hCopy :
               persistentCopyInputRunStacks M
                   (quotientInitialPersistentStacks M n)
                   (highBandMinFacQuotientInput M n) (.inl k) = [] := by
-            rw [persistentCopyInputRunStacks_preserves]
-            exact hS₀
-            · intro h
-              exact hk (by injection h)
-            · intro h
-              cases h
+            calc
+              persistentCopyInputRunStacks M
+                  (quotientInitialPersistentStacks M n)
+                  (highBandMinFacQuotientInput M n) (.inl k) =
+                quotientInitialPersistentStacks M n (.inl k) :=
+                  persistentCopyInputRunStacks_preserves M
+                    (quotientInitialPersistentStacks M n)
+                    (highBandMinFacQuotientInput M n) (.inl k)
+                    hInputNe hScratchNe
+              _ = [] := hS₀
           have hRestore :
               persistentRestoreInputRunStacks M
                   (persistentCopyInputRunStacks M
                     (quotientInitialPersistentStacks M n)
                     (highBandMinFacQuotientInput M n))
                   (highBandMinFacQuotientInput M n).reverse (.inl k) = [] := by
-            rw [persistentRestoreInputRunStacks_preserves]
-            exact hCopy
-            · intro h
-              exact hk (by injection h)
-            · intro h
-              cases h
-            · intro h
-              cases h
+            calc
+              persistentRestoreInputRunStacks M
+                  (persistentCopyInputRunStacks M
+                    (quotientInitialPersistentStacks M n)
+                    (highBandMinFacQuotientInput M n))
+                  (highBandMinFacQuotientInput M n).reverse (.inl k) =
+                persistentCopyInputRunStacks M
+                    (quotientInitialPersistentStacks M n)
+                    (highBandMinFacQuotientInput M n) (.inl k) :=
+                  persistentRestoreInputRunStacks_preserves M
+                    (persistentCopyInputRunStacks M
+                      (quotientInitialPersistentStacks M n)
+                      (highBandMinFacQuotientInput M n))
+                    (highBandMinFacQuotientInput M n).reverse (.inl k)
+                    hInputNe hScratchNe hCofactorNe
+              _ = [] := hCopy
           rw [quotientMinFacInitialStacks, quotientMinFacStacksOver]
           simp [persistentControllerLiftStacks, hInit, hRestore,
             quotientInitialAuxBase]
