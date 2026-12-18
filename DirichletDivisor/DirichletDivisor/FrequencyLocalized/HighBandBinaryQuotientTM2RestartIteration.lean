@@ -1753,9 +1753,9 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
   · rcases heven with ⟨tail, hencoding, hrun⟩
     have hFull :=
       quotientEvenNonterminalRestartResultStacks_allMachineWorkEmpty
-        M S₄ w d marks dividend tail
-        (by simpa [S₄, source] using hInput)
-    refine Or.inr (Or.inl ⟨tail, ?_, ?_, ?_⟩)
+        M S factorBits w d marks dividend tail
+        (by simpa [S₄, source] using hInput) hOther
+    refine Or.inr (Or.inl ⟨tail, ?_, ?_, ?_, ?_, ?_⟩)
     · simpa [d, dividend, highBandBinaryValueFrom_preparedDividend,
         quotientEvenRestartEndpoint, w, S₄, source] using hencoding
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hSetup.trans hrun
@@ -1768,9 +1768,9 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
   · rcases hodd with ⟨bit, tail, hencoding, hrun⟩
     have hFull :=
       quotientOddNonterminalRestartResultStacks_allMachineWorkEmpty
-        M S₄ w d marks dividend bit tail
-        (by simpa [S₄, source] using hInput)
-    refine Or.inr (Or.inr ⟨bit, tail, ?_, ?_, ?_⟩)
+        M S factorBits w d marks dividend bit tail
+        (by simpa [S₄, source] using hInput) hOther
+    refine Or.inr (Or.inr ⟨bit, tail, ?_, ?_, ?_, ?_, ?_⟩)
     · simpa [d, dividend, highBandBinaryValueFrom_preparedDividend,
         quotientOddRestartEndpoint, w, S₄, source] using hencoding
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hSetup.trans hrun
