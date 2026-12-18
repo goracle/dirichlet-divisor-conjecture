@@ -709,6 +709,9 @@ boundary to the dividend-preparation entry:
   \`quotientMinFac_iterate_minFac_over\` lift the original execution trace
   through the actual combined table while preserving persistent cofactor,
   factor accumulator, and quotient work stacks.
+- \`quotientMinFacCall_evals_in_time_over\` packages the same lifted run as an
+  \`EvalsToInTime\` witness with exactly the external minFac time budget; the
+  wrapper's bit-copy and division costs remain separate.
 - Dividend preparation is generalized to the actual embedded minFac global
   state, with preservation lemmas for every minFac stack and every quotient
   stack outside its dividend/width resources.
