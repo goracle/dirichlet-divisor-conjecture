@@ -21,12 +21,15 @@ The user has build-validated `HighBandBinaryQuotientFactorFit`, which proves
 the encoded factor fits within the cofactor's dividend width after the extra
 leading-zero cell is added.
 
-The new `HighBandBinaryQuotientTM2ControllerAlignRun` module formalizes the
-alignment loop and awaits local validation. Under the factor-fit condition
-`e ≤ w`, it consumes all `w` width markers and `e` factor-length markers,
-zero-pads exactly `w-e` positions on sD, stashes all `w` width markers on sNT,
-and proves configuration-level reachability to width restoration. This does
-not charge the loop's transition count yet.
+The user confirmed the original `HighBandBinaryQuotientTM2ControllerAlignRun`
+proof green. It has since been split into `...AlignStacks` (stack snapshots
+and disjointness), `...AlignSteps` (one-step transition equations), and
+`...AlignTrace` (recursive invariants and reachability), with the original
+module path retained as an import facade. The refactored import chain awaits
+the next local build. Its theorem states that, under `e ≤ w`, alignment
+consumes all `w` width markers and `e` factor-length markers, zero-pads
+exactly `w-e` positions on sD, stashes all `w` width markers on sNT, and
+reaches width restoration. This does not charge the loop's transition count.
 
 The next proof target is to restore those markers from sNT to sW, then transfer
 the buffered MSB-first factor word onto sD in the LSB-first orientation
