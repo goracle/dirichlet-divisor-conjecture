@@ -32,12 +32,8 @@ theorem abs_bernoulliFun_le {k : ℕ} (hk : 2 ≤ k) {x : ℝ} (hx : x ∈ Icc (
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp [zero_pow (show k ≠ 0 by omega)]
     · have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-      have hf : ∀ m : ℤ, ‖fourier m (x : UnitAddCircle)‖ = 1 := fun m => by
-        first
-          | simp [AddCircle.fourier_apply]
-          | (rw [AddCircle.fourier_coe_apply]
-             simp [Complex.norm_exp])
-          | simp
+      have hf : ∀ m : ℤ, ‖fourier m (x : UnitAddCircle)‖ ≤ 1 := fun m =>
+        (ContinuousMap.norm_coe_le_norm _ _).trans (AddCircle.fourier_norm m).le
       have h1 : ‖(1 : ℂ) / (n : ℂ) ^ k‖ ≤ 1 / (n : ℝ) ^ 2 := by
         rw [norm_div, norm_one, norm_pow, Complex.norm_natCast]
         apply one_div_le_one_div_of_le (by positivity)
@@ -45,8 +41,8 @@ theorem abs_bernoulliFun_le {k : ℕ} (hk : 2 ≤ k) {x : ℝ} (hx : x ∈ Icc (
       have h2 : ‖fourier (n : ℤ) (x : UnitAddCircle) +
           (-1 : ℂ) ^ k * fourier (-(n : ℤ)) (x : UnitAddCircle)‖ ≤ 2 := by
         refine (norm_add_le _ _).trans ?_
-        rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, hf, hf]
-        norm_num
+        rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
+        linarith [hf (n : ℤ), hf (-(n : ℤ))]
       calc _ = ‖(1 : ℂ) / (n : ℂ) ^ k‖ * ‖fourier (n : ℤ) (x : UnitAddCircle) +
               (-1 : ℂ) ^ k * fourier (-(n : ℤ)) (x : UnitAddCircle)‖ := norm_mul _ _
         _ ≤ (1 / (n : ℝ) ^ 2) * 2 := mul_le_mul h1 h2 (norm_nonneg _) (by positivity)
