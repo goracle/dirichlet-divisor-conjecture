@@ -243,7 +243,7 @@ theorem quotientAlignPadStacks_stash
   exact congrArg (List.cons true)
     ((Function.update_of_ne (quotientAlign_stash_ne_divisor M) _ _).trans
       ((Function.update_of_ne (quotientAlign_stash_ne_count M) _ _).trans
-        (Function.update_of_ne (quotientAlignStash_ne_width M) _ _)))
+        (Function.update_of_ne (quotientAlign_stash_ne_width M) _ _)))
 
 theorem quotientAlignFinishStacks_width
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M) :
