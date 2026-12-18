@@ -36,8 +36,13 @@ sD in the LSB-first orientation required by the source quotient program.
 The width-restoration phase has now been formalized in
 `HighBandBinaryQuotientTM2ControllerRestoreWidthSteps` and
 `...RestoreWidthTrace`: it empties sNT, rebuilds the exact width-marker word
-on sW, and reaches the divisor-transfer label. This new import chain awaits
-local build validation. The complete compiled quotient
+on sW, and reaches the divisor-transfer label. The user has confirmed this import chain green. The new divisor-transfer
+phase is now formalized in `HighBandBinaryQuotientTM2ControllerTransferDivisorSteps`
+and `...TransferDivisorTrace`; it empties sQ, reverses the word while
+pushing it onto sD, and reaches the quotient syntax-tree root. For the
+factor-save buffer `factorBits.reverse`, this restores `factorBits` ahead of
+the aligned zero padding. This divisor-transfer addition awaits local build
+validation. The complete compiled quotient
 execution remains a separate multi-step simulation obligation.
 
 The subsequent large gap is the complete compiled quotient execution:
