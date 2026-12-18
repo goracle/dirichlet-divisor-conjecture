@@ -101,7 +101,7 @@ theorem quotientTransferDivisorDoneStacks_divisor
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   dsimp [quotientTransferDivisorDoneStacks]
-  exact Function.update_of_ne quotientTransfer_q_ne_divisor M _ _
+  exact Function.update_of_ne (quotientTransfer_q_ne_divisor M) _ _
 
 private theorem transferDivisorStepAux_branch_true {K : Type*} [DecidableEq K]
     {Γ : K → Type*} {Λ σ : Type*}
