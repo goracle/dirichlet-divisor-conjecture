@@ -112,14 +112,14 @@ theorem cubicEMMain_continuous (K j M : ℕ) (hK : 0 < K) (c : ℝ) :
       | exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
           (f := fun x y => cubicIntegrand K j x c y) (a₀ := 0) hH continuous_const
   have hends0 : Continuous fun x : ℝ => (2 : ℝ)⁻¹ • cubicIntegrand K j x c 0 :=
-    (hpt 0).const_smul _
+    continuous_const.smul (hpt 0)
   have hendsK : Continuous fun x : ℝ => (2 : ℝ)⁻¹ • cubicIntegrand K j x c (K : ℝ) :=
-    (hpt K).const_smul _
+    continuous_const.smul (hpt K)
   have hsum : Continuous fun x : ℝ => ∑ s ∈ Ico 1 M, (bernoulli (2 * s) / (2 * s)! : ℝ) •
       (iteratedDerivWithin (2 * s - 1) (cubicIntegrand K j x c) (Icc (0 : ℝ) K) (K : ℝ) -
         iteratedDerivWithin (2 * s - 1) (cubicIntegrand K j x c) (Icc (0 : ℝ) K) 0) := by
     refine continuous_finite_sum_aux _ _ fun s _ => ?_
-    refine Continuous.const_smul ?_ _
+    refine continuous_const.smul ?_
     exact (cubicIntegrand_iteratedDerivWithin_endpoint_continuous K j hK c _
         ⟨(Nat.cast_nonneg K), le_rfl⟩).sub
       (cubicIntegrand_iteratedDerivWithin_endpoint_continuous K j hK c _
