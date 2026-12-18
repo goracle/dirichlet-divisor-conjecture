@@ -54,12 +54,8 @@ theorem exec_stack_eq_of_not_uses
       change (Function.update S i (bit :: S i)) k = S k
       exact Function.update_of_ne hki _ _
   | read i pt pf pe ihT ihF ihE =>
-      have h' : (i == k) = false ∧
-          Prog.uses k pt = false ∧
-          Prog.uses k pf = false ∧
-          Prog.uses k pe = false := by
-        simpa [Prog.uses, Bool.or_eq_false] using h
-      rcases h' with ⟨hi, hpt, hpf, hpe⟩
+      simp only [Prog.uses, Bool.or_eq_false_iff] at h
+      obtain ⟨⟨⟨hi, hpt⟩, hpf⟩, hpe⟩ := h
       have hki : k ≠ i := by
         intro heq
         subst i
@@ -87,22 +83,19 @@ theorem exec_stack_eq_of_not_uses
                 _ = (Function.update S i bits) k := ihT _ hpt
                 _ = S k := Function.update_of_ne hki _ _
   | seq p q ihP ihQ =>
-      have h' : Prog.uses k p = false ∧ Prog.uses k q = false := by
-        simpa [Prog.uses, Bool.or_eq_false] using h
-      rcases h' with ⟨hp, hq⟩
+      simp only [Prog.uses, Bool.or_eq_false_iff] at h
+      obtain ⟨hp, hq⟩ := h
       change (Prog.exec q (Prog.exec p S)) k = S k
       rw [ihQ (Prog.exec p S) hq]
       exact ihP S hp
   | loop i pt pf ihT ihF =>
-      have h' : (i == k) = false ∧
-          Prog.uses k pt = false ∧ Prog.uses k pf = false := by
-        simpa [Prog.uses, Bool.or_eq_false] using h
-      rcases h' with ⟨hi, hpt, hpf⟩
+      simp only [Prog.uses, Bool.or_eq_false_iff] at h
+      obtain ⟨⟨hi, hpt⟩, hpf⟩ := h
       have hki : k ≠ i := by
         intro heq
         subst i
         simp at hi
-      have hf : ∀ bit T,
+      have hf : ∀ (bit : Bool) (T : Stacks),
           (if bit then Prog.exec pt else Prog.exec pf) T k = T k := by
         intro bit T
         cases bit
@@ -121,7 +114,8 @@ theorem loop_wf_bodies_do_not_use
     Prog.uses k pt = false ∧ Prog.uses k pf = false := by
   have h' := h
   simp [Prog.WF] at h'
-  exact ⟨h'.1, h'.2.1⟩
+  obtain ⟨⟨⟨a, b⟩, _⟩, _⟩ := h'
+  exact ⟨a, b⟩
 
 end HighBandBinaryQuotientTM2SourceInvariant
 end ThreeTen
