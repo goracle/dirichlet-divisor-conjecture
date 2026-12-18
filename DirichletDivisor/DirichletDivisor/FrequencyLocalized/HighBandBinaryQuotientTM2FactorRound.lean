@@ -272,7 +272,7 @@ theorem quotientFactorRound_reaches_postdivision_of_dvd
                 (quotientControllerSourceStackView M
                   (quotientSetupAtDivision M S factorBits
                     (cofactorBits.length + 1))))
-            tail tail [false] })
+            tail) tail [false] })
     ∨ (∃ bit : Bool, ∃ tail : List Bool,
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientControllerMinFacReturnLabel)
