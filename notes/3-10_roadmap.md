@@ -36,18 +36,28 @@ the stack-order formulas: after streaming a suffix `bits`, the scratch stack
 is `bits.reverse ++ seedBits`; restoration reverses that word back onto the
 persistent cofactor.
 
-**Latest source addition, awaiting local build validation:**
-`HighBandBinaryQuotientTM2ControllerDividendRun` proves the arbitrary-length
-cofactor-to-dividend preparation phase. It records the resulting MSB-first
-dividend as `false :: bits.reverse`, creates exactly `bits.length + 1`
-width markers, empties the persistent cofactor stack, and reaches the original
-minFac main label. The module is registered in the import aggregator and
-awaits the next local `lake build`.
+**User-build-validated dividend preparation:**
+`HighBandBinaryQuotientTM2ControllerDividendRun` is now in the green
+baseline. It proves the arbitrary-length cofactor-to-dividend preparation
+phase: the resulting MSB-first dividend is `false :: bits.reverse`, exactly
+`bits.length + 1` width markers are created, the persistent cofactor stack
+is emptied, and control reaches the original minFac main label.
 
-**Current factoring-machine gaps:** after dividend preparation validates,
-prove the full factor-round simulation linking the minFac call, factor-save
-phase, divisor alignment/transfer, compiled quotient execution, accumulator
-update, and next cofactor. The global invariant
+**Latest source addition, awaiting local build validation:**
+`HighBandBinaryQuotientTM2ControllerFactorSaveRun` is registered in the
+import aggregator. It proves arbitrary-length factor-output draining with
+four exact stack invariants: the embedded minFac output is emptied; the
+persistent accumulator gets a delimiter followed by the reversed encoded
+factor segment; sQ receives the MSB-first Boolean copy; and sCNT receives
+one width marker per factor bit. Its configuration-level `Reaches` theorem
+ends at the divisor-alignment label. This source addition awaits the next
+local `lake build`.
+
+**Current factoring-machine gaps:** after factor-save validates, prove
+divisor alignment, width restoration, and divisor transfer into the quotient
+program, then complete the compiled quotient execution and full factor-round
+simulation linking the minFac call, quotient update, accumulator update, and
+next cofactor. The global invariant
 `n = (product of accumulated factors) * current cofactor`, the canonical
 `Nat.primeFactorsList` output theorem for the *single combined run*, and
 the full-machine `TM2OutputsInTime` / transition-overhead theorem remain
