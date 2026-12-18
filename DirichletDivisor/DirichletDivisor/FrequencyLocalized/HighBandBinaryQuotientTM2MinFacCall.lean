@@ -332,6 +332,32 @@ theorem quotientMinFacCall_reaches_over
     (quotientMinFacCfgOver M base c₀)
     (quotientMinFacCfgOver M base c₁) hIter
 
+/-- The live-wrapper lift preserves the actual single-call minFac time
+bound, with exactly the same number of TM2 transitions as the supplied
+external minFac machine. The auxiliary cofactor and accumulator stacks are
+arbitrary and are retained throughout the run. -/
+def quotientMinFacCall_evals_in_time_over
+    (M : HighBandMinFacMachine)
+    (base : QuotientAuxStackFamily M)
+    (n : ℕ) :
+    StateTransition.EvalsToInTime
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      (quotientMinFacCfgOver M base
+        (Turing.initList M.machine.tm
+          (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat n))))
+      (some (quotientMinFacCfgOver M base (highBandMinFacHaltConfig M n)))
+      (M.machine.time (Computability.encodeNat n).length) := by
+  let c₀ := Turing.initList M.machine.tm
+    (List.map M.machine.inputAlphabet.invFun (Computability.encodeNat n))
+  let c₁ := highBandMinFacHaltConfig M n
+  have hRun := highBand_minFac_machine_outputs M n
+  change StateTransition.EvalsToInTime
+    (Turing.TM2.step M.machine.tm.m) c₀ (some c₁)
+    (M.machine.time (Computability.encodeNat n).length) at hRun
+  refine ⟨⟨hRun.steps, ?_⟩, hRun.steps_le_m⟩
+  exact quotientMinFac_iterate_minFac_over M base c₀
+    hRun.steps c₁ hRun.evals_in_steps
+
 /-- Dividend preparation changes only the persistent cofactor, the quotient
 dividend stack, and its width-marker stack. -/
 theorem quotientPrepareDividendPushStacks_preserves
