@@ -18,8 +18,9 @@ now build-validated.
 - The source quotient program has exact restoring-division semantics,
   canonical encodeNat output under divisibility, and source-cost bound
   `n(14w+21)+7w+7`. The syntax-tree compiler, finite table construction,
-  and one-statement quotient lift are validated. **This is not yet a
-  multi-step simulation of the complete compiled quotient program.**
+  one-statement quotient lift, and recursive multi-step source simulation
+  are user-build-green. The lift of that whole trace into the combined
+  minFac/quotient wrapper is the next validation target.
 - The terminal branch clears its work stacks and halts while preserving the
   factor accumulator. The nonterminal branches stream the quotient, restore
   the persistent cofactor, and clean the work area before restarting.
@@ -108,7 +109,7 @@ exit with exactly the source `Prog.loopExec` stack result. The proof uses
 `Prog.WF` to derive that each body preserves the unconsumed controller
 suffix.
 
-**Complete source-execution simulation (new source; awaits local build):**
+**Complete source-execution simulation (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2CompileTrace` proves, by structural recursion,
 that every well-formed source subtree in a valid compile context is simulated
 by the *actual global quotient TM2 table*: it reaches the source
@@ -118,6 +119,16 @@ trace theorem. It also specializes to `binaryQuotientProgram` at the root.
 This is configuration-level reflexive-transitive reachability, not a timed
 simulation, and it does not yet prove the arithmetic correctness of
 `Prog.exec` or the combined factor-round machine.
+
+**Combined-wrapper quotient trace (new source; awaits local build):**
+`HighBandBinaryQuotientTM2LiftTrace` transports each source TM2 transition
+through the disjoint-stack/state/label embedding into the single combined
+minFac/quotient table. Its root theorem therefore reaches the wrapper's
+division-return port after the complete compiled quotient execution. The
+source halt is mapped to that return port, so the controller can continue
+with its post-division dispatch. This is still an untimed trace theorem:
+it does not yet compose the complete controller round or charge its
+transition overhead.
 
 **Other live blockers:** the one-call minFac theorem remains a conditional
 external input (machine-checked but AI-generated and not human-audited).
