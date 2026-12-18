@@ -1965,6 +1965,7 @@ the exact next minFac input while preserving the factor accumulator. -/
 theorem quotientRestart_reaches_nextFactorRound
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M)
+    (state : QuotientLiftGlobalState M)
     (loadBits cofactorBits : List Bool)
     (q : ℕ)
     (hQ : ∀ i : Fin nStacks, S (quotientStack M i) = [])
@@ -1980,7 +1981,7 @@ theorem quotientRestart_reaches_nextFactorRound
         (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr (.inl (true, true)))
-          var := quotientEmbedState M none
+          var := state
           stk := S }
         final
       ∧ (final.l = none ∧ Computability.encodeNat q = [true] ∨
@@ -2022,12 +2023,12 @@ theorem quotientRestart_reaches_nextFactorRound
 
   have hLoad :=
     persistentLoadInput_reaches_from_global_state
-      M S₀ loadWord (quotientEmbedState M none) hNext
+      M S₀ loadWord state hNext
 
   have hLoad' :
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr (.inl (true, true)))
-          var := quotientEmbedState M none
+          var := state
           stk := S }
         { l := some (Sum.inr quotientPrepareDividendLabel)
           var := Sum.inl M.machine.tm.initialState
