@@ -770,6 +770,54 @@ theorem quotientMinFacCall_factorRound_arithmetic
     Nat.div_pos (Nat.minFac_pos n) (Nat.minFac_le hn),
     Nat.minFac_le hn⟩
 
+/-- One complete executable factor round from the dividend-preparation
+entry. The theorem runs the supplied minFac TM2 call over the prepared
+wrapper, constructs the exact minFac-return setup contract, and then composes
+the quotient/division/controller trace. The final control location is either
+halt (the remaining cofactor is one) or the persistent restart phase (the
+remaining cofactor is greater than one). -/
+theorem quotientMinFacCall_reaches_factorRound
+    (M : HighBandMinFacMachine)
+    (n : ℕ) (hn : 0 < n)
+    (base : QuotientAuxStackFamily M)
+    (hbase : QuotientMinFacCallStart M n base) :
+    ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientPrepareDividendLabel)
+          var := Sum.inl M.machine.tm.initialState
+          stk := quotientMinFacInitialStacks M n base }
+        final
+      ∧ (final.l = none ∨
+        final.l = some (Sum.inr (.inl (true, true)))) := by
+  obtain ⟨Sret, hCall, hStart⟩ :=
+    quotientMinFacCall_reaches_setupStart M n hn base hbase
+  have hdiv :
+      highBandBinaryValueLSB (Computability.encodeNat (Nat.minFac n)) ∣
+        highBandBinaryValueLSB (Computability.encodeNat n) := by
+    rw [highBandBinaryValueLSB_encodeNat,
+      highBandBinaryValueLSB_encodeNat]
+    exact Nat.minFac_dvd n
+  have hquotientPos :
+      0 < highBandBinaryValueLSB (Computability.encodeNat n) /
+        highBandBinaryValueLSB (Computability.encodeNat (Nat.minFac n)) := by
+    rw [highBandBinaryValueLSB_encodeNat,
+      highBandBinaryValueLSB_encodeNat]
+    exact Nat.div_pos (Nat.minFac_pos n) (Nat.minFac_le hn)
+  have hRound :=
+    quotientFactorRound_reaches_postdivision_of_dvd
+      M Sret (Sum.inl M.machine.tm.initialState)
+      (Computability.encodeNat n)
+      (Computability.encodeNat (Nat.minFac n))
+      hStart hdiv hquotientPos
+  rcases hRound with hterminal | heven | hodd
+  · rcases hterminal with ⟨final, hrun, hhalt⟩
+    exact ⟨final, hCall.trans hrun, Or.inl hhalt⟩
+  · rcases heven with ⟨tail, hrun⟩
+    exact ⟨_, hCall.trans hrun, Or.inr rfl⟩
+  · rcases hodd with ⟨bit, tail, hrun⟩
+    exact ⟨_, hCall.trans hrun, Or.inr rfl⟩
+
 end HighBandBinaryQuotientTM2MinFacCall
 end ThreeTen
 end DirichletDivisor
