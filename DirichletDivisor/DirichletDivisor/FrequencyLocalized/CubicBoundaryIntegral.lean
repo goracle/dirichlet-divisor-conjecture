@@ -49,7 +49,7 @@ theorem expIntegral_of_ne {s : ℝ} (hs : s ≠ 0) (w z : ℝ) :
     ring
   unfold expIntegral
   simp_rw [hfun]
-  rw [integral_exp_mul_complex hc, hfun, hfun]
+  rw [integral_exp_mul_complex hc]
 
 theorem expIntegral_norm_le (s w z : ℝ) : ‖expIntegral s w z‖ ≤ |z - w| := by
   unfold expIntegral
