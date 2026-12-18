@@ -177,15 +177,15 @@ complete quotient trace with the actual terminal, even-restart, and
 odd-restart controller traces. The real wrapper return state is carried
 through the trace, and the non-quotient base stacks remain live.
 
-**Arithmetic post-division dispatch (new source; awaiting local build):**
-`HighBandBinaryQuotientTM2PostDivisionArithmetic` now derives the output
+**Arithmetic post-division dispatch (2026-12-17; user-build-green):**
+`HighBandBinaryQuotientTM2PostDivisionArithmetic` derives the output
 shape from the exact source arithmetic theorem under the prepared-input
-contract and divisibility. A companion theorem exposes that the trimming
-phase empties `sQ`. Positivity of the quotient makes the three dispatcher
-cases exhaustive: `[true]`, `false :: bits`, or
-`true :: bit :: bits`. This closes the formerly assumed output-shape
-hypotheses once validated, but does not yet derive the prepared-input
-contract from the wrapper setup traces.
+contract and divisibility. A companion theorem proves that trimming empties
+`sQ`. Positivity of the quotient makes the three dispatcher cases
+exhaustive: `[true]`, `false :: bits`, or
+`true :: bit :: bits`. The user confirmed this arithmetic-to-controller
+composition green. The newer prepared-word and live setup-snapshot modules
+are separate additions and still await local validation.
 
 **Post-division state normalization (2026-12-17; user-build-green):**
 The dispatcher entry traces have been generalized to arbitrary incoming
