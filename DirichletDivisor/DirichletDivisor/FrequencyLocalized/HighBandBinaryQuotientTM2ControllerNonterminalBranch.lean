@@ -457,8 +457,9 @@ theorem quotientEvenNonterminalDispatchStacks_scratch
 
 /-- Compose the even nonterminal dispatcher step with the full streaming,
 cofactor-restoration, and five-stack cleanup suffix. -/
-theorem highBandMinFacQuotientEvenRestartBranch_reaches
+theorem highBandMinFacQuotientEvenRestartBranch_reaches_of_state
     (M : HighBandMinFacMachine)
+    (state : QuotientLiftGlobalState M)
     (S : QuotientControllerGadgetStacks M)
     (bits : List Bool)
     (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = false :: bits)
@@ -467,7 +468,7 @@ theorem highBandMinFacQuotientEvenRestartBranch_reaches
     Turing.TM2.Reaches
       (highBandMinFacQuotientProgram M)
       { l := some (Sum.inr quotientPrepareNextInputLabel)
-        var := quotientEmbedState M (some false)
+        var := state
         stk := S }
       { l := some (Sum.inr (.inl (true, true)))
         var := quotientEmbedState M none
@@ -488,10 +489,12 @@ theorem highBandMinFacQuotientEvenRestartBranch_reaches
   have hStepState :
       Turing.TM2.stepAux
         (quotientPrepareNextInputStmt M)
-        (quotientEmbedState M (some false)) S =
+        state S =
       { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
         var := quotientEmbedState M (some false)
         stk := Sdispatch } := by
+    rw [quotientPrepareNextInputStmt_stepAux_state_irrelevant
+      M state (quotientEmbedState M (some false)) S]
     simpa [Sdispatch, quotientEvenNonterminalDispatchStacks] using hstep
 
   have hedge :
@@ -513,7 +516,7 @@ theorem highBandMinFacQuotientEvenRestartBranch_reaches
       some (Turing.TM2.stepAux
         (highBandMinFacQuotientProgram M
           (Sum.inr quotientPrepareNextInputLabel))
-        (quotientEmbedState M (some false)) S)
+        state S)
     rw [show highBandMinFacQuotientProgram M
       (Sum.inr quotientPrepareNextInputLabel) =
         quotientPrepareNextInputStmt M from rfl, hStepState]
@@ -525,8 +528,30 @@ theorem highBandMinFacQuotientEvenRestartBranch_reaches
 
 /-- Compose the odd nonterminal dispatcher step with the full streaming,
 cofactor-restoration, and five-stack cleanup suffix. -/
-theorem highBandMinFacQuotientOddRestartBranch_reaches
+
+/-- The standard false-bit entry state is a special case of the
+state-independent even dispatcher theorem. -/
+theorem highBandMinFacQuotientEvenRestartBranch_reaches
     (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bits : List Bool)
+    (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = false :: bits)
+    (hNext : S (nextInputBuffer M) = [])
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = []) :
+    Turing.TM2.Reaches
+      (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientPrepareNextInputLabel)
+        var := quotientEmbedState M (some false)
+        stk := S }
+      { l := some (Sum.inr (.inl (true, true)))
+        var := quotientEmbedState M none
+        stk := quotientNonterminalRestartResultStacks M
+          (quotientEvenNonterminalDispatchStacks M S bits) bits [false] } := by
+  exact highBandMinFacQuotientEvenRestartBranch_reaches_of_state
+    M (quotientEmbedState M (some false)) S bits hOut hNext hQ
+theorem highBandMinFacQuotientOddRestartBranch_reaches_of_state
+    (M : HighBandMinFacMachine)
+    (state : QuotientLiftGlobalState M)
     (S : QuotientControllerGadgetStacks M)
     (bit : Bool) (bits : List Bool)
     (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = true :: bit :: bits)
@@ -535,7 +560,7 @@ theorem highBandMinFacQuotientOddRestartBranch_reaches
     Turing.TM2.Reaches
       (highBandMinFacQuotientProgram M)
       { l := some (Sum.inr quotientPrepareNextInputLabel)
-        var := quotientEmbedState M (some true)
+        var := state
         stk := S }
       { l := some (Sum.inr (.inl (true, true)))
         var := quotientEmbedState M none
@@ -557,10 +582,12 @@ theorem highBandMinFacQuotientOddRestartBranch_reaches
   have hStepState :
       Turing.TM2.stepAux
         (quotientPrepareNextInputStmt M)
-        (quotientEmbedState M (some true)) S =
+        state S =
       { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
         var := quotientEmbedState M (some bit)
         stk := Sdispatch } := by
+    rw [quotientPrepareNextInputStmt_stepAux_state_irrelevant
+      M state (quotientEmbedState M (some true)) S]
     simpa [Sdispatch] using hstep
 
   have hedge :
@@ -582,7 +609,7 @@ theorem highBandMinFacQuotientOddRestartBranch_reaches
       some (Turing.TM2.stepAux
         (highBandMinFacQuotientProgram M
           (Sum.inr quotientPrepareNextInputLabel))
-        (quotientEmbedState M (some true)) S)
+        state S)
     rw [show highBandMinFacQuotientProgram M
       (Sum.inr quotientPrepareNextInputLabel) =
         quotientPrepareNextInputStmt M from rfl, hStepState]
@@ -591,6 +618,28 @@ theorem highBandMinFacQuotientOddRestartBranch_reaches
   exact Relation.ReflTransGen.head hedge
     (quotientNonterminalRestartLoops_reaches
       M Sdispatch (some bit) bits [bit, true] hOut' hScratch')
+
+/-- The standard true-bit entry state is a special case of the
+state-independent odd dispatcher theorem. -/
+theorem highBandMinFacQuotientOddRestartBranch_reaches
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool)
+    (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = true :: bit :: bits)
+    (hNext : S (nextInputBuffer M) = [])
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = []) :
+    Turing.TM2.Reaches
+      (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientPrepareNextInputLabel)
+        var := quotientEmbedState M (some true)
+        stk := S }
+      { l := some (Sum.inr (.inl (true, true)))
+        var := quotientEmbedState M none
+        stk := quotientNonterminalRestartResultStacks M
+          (quotientOddAfterSecondScratchPush M S bit bits)
+          bits [bit, true] } := by
+  exact highBandMinFacQuotientOddRestartBranch_reaches_of_state
+    M (quotientEmbedState M (some true)) S bit bits hOut hNext hQ
 
 end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
