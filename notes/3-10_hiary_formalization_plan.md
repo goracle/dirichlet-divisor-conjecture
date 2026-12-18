@@ -295,3 +295,15 @@ theorems, not algebra.
 Open design decision (for Claire): either (a) follow Hiary literally (needs formalized quadratic
 algorithm Thm 2.1 of [Hi] + Airy/saddle), or (b) look for a Kuznetsov/Mordell-style exact
 replacement for the cubic step as was done for the quadratic/theta case in the low band.
+
+### 9.1 Option (b) check: exact Mordell-type replacement for the cubic step
+
+Search result (2026-12-17): no exact transformation analogous to Kuznetsov/Mordell exists for
+`sum e(alpha n + beta n^2 + mu n^3)`.  Hiary's later paper "Asymptotics and formulas for cubic
+exponential sums" (arXiv 1707.03448, Proc. Steklov 299, 2017) gives transformation formulas of
+the form H_N = sum_l D_l(a,b,q) int_0^N e(eps t + eta t^2 + mu t^3 - l t/(2q)) dt + O(sqrt(q) log 2q),
+i.e. with an `O(sqrt q log q)` error term and Gauss-sum arithmetic factors D_l, so they are
+asymptotic, not exact, and still need Airy-type integral evaluation.  Conclusion: option (b) is
+not available; the cubic step cannot be made algebraic the way the quadratic/theta case was.
+Remaining choices: (a) literal Hiary (Thm 2.1 of [Hi] + Airy/saddle) or put effort into the
+low-band cost model (certified arithmetic, R5) which has no such obstruction.
