@@ -587,7 +587,8 @@ dispatched and the stream/restore/cleanup suffix has completed. -/
 theorem quotientEvenNonterminalRestartResultStacks_allQuotientEmpty
     (M : HighBandMinFacMachine)
     (base : WrapperStacks M)
-    (w d : ℕ) (marks dividend : List Bool) (source tail : List Bool)
+    (w d : ℕ) (marks dividend : List Bool) (source : Stacks)
+    (tail : List Bool)
     (hInput : HighBandBinaryQuotientInput w d marks dividend source) :
     ∀ i : Fin nStacks,
       quotientNonterminalRestartResultStacks M
