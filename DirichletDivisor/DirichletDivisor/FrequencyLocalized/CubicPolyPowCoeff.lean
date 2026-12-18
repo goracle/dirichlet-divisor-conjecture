@@ -25,26 +25,25 @@ theorem poly_l1_mul (p q : Polynomial ℂ) (N : ℕ) :
       (∑ i ∈ range N, ‖p.coeff i‖) * (∑ j ∈ range N, ‖q.coeff j‖) := by
   classical
   have hdisj : ((range N : Finset ℕ) : Set ℕ).PairwiseDisjoint
-      (fun n : ℕ => Finset.antidiagonal n) := by
+      (fun n : ℕ => Finset.HasAntidiagonal.antidiagonal n) := by
     intro m _ n _ hmn
     rw [Function.onFun, Finset.disjoint_left]
     intro x hx hx'
     apply hmn
-    rw [Finset.mem_antidiagonal] at hx hx'
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hx hx'
     omega
-  have hsub : (range N).biUnion (fun n => Finset.antidiagonal n) ⊆ range N ×ˢ range N := by
+  have hsub : (range N).biUnion (fun n => Finset.HasAntidiagonal.antidiagonal n) ⊆ range N ×ˢ range N := by
     intro x hx
-    simp only [Finset.mem_biUnion, Finset.mem_range, Finset.mem_antidiagonal,
+    simp only [Finset.mem_biUnion, Finset.mem_range, Finset.HasAntidiagonal.mem_antidiagonal,
       Finset.mem_product] at hx ⊢
     obtain ⟨n, hn, h⟩ := hx
     omega
   calc ∑ n ∈ range N, ‖(p * q).coeff n‖
-      ≤ ∑ n ∈ range N, ∑ x ∈ Finset.antidiagonal n, ‖p.coeff x.1‖ * ‖q.coeff x.2‖ := by
+      ≤ ∑ n ∈ range N, ∑ x ∈ Finset.HasAntidiagonal.antidiagonal n, ‖p.coeff x.1‖ * ‖q.coeff x.2‖ := by
         refine sum_le_sum fun n _ => ?_
         rw [Polynomial.coeff_mul]
-        refine (norm_sum_le _ _).trans (le_of_eq ?_)
-        simp [norm_mul]
-    _ = ∑ x ∈ (range N).biUnion (fun n => Finset.antidiagonal n),
+        exact (norm_sum_le _ _).trans (le_of_eq (sum_congr rfl fun x _ => norm_mul _ _))
+    _ = ∑ x ∈ (range N).biUnion (fun n => Finset.HasAntidiagonal.antidiagonal n),
           ‖p.coeff x.1‖ * ‖q.coeff x.2‖ := (sum_biUnion hdisj).symm
     _ ≤ ∑ x ∈ range N ×ˢ range N, ‖p.coeff x.1‖ * ‖q.coeff x.2‖ :=
         sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
@@ -55,14 +54,15 @@ theorem poly_l1_pow (p : Polynomial ℂ) (N r : ℕ) :
     ∑ n ∈ range N, ‖(p ^ r).coeff n‖ ≤ (∑ i ∈ range N, ‖p.coeff i‖) ^ r := by
   induction r with
   | zero =>
-    simp only [pow_zero, Polynomial.coeff_one]
-    have : ∑ n ∈ range N, ‖(if (0 : ℕ) = n then (1 : ℂ) else 0)‖ ≤ 1 := by
-      have h : ∀ n : ℕ, ‖(if (0 : ℕ) = n then (1 : ℂ) else 0)‖ =
-          if (0 : ℕ) = n then 1 else 0 := fun n => by split_ifs <;> simp
-      simp_rw [h]
-      rw [Finset.sum_ite_eq]
-      split_ifs <;> norm_num
-    exact this
+    rw [pow_zero, pow_zero]
+    calc ∑ n ∈ range N, ‖(1 : Polynomial ℂ).coeff n‖
+        ≤ ∑ n ∈ range N, (if n = 0 then (1 : ℝ) else 0) := by
+          refine sum_le_sum fun n _ => ?_
+          rw [Polynomial.coeff_one]
+          split_ifs <;> simp_all
+      _ ≤ 1 := by
+          rw [Finset.sum_ite_eq']
+          split_ifs <;> norm_num
   | succ r ih =>
     rw [pow_succ]
     refine (poly_l1_mul _ _ N).trans ?_
@@ -72,7 +72,17 @@ theorem poly_l1_pow (p : Polynomial ℂ) (N r : ℕ) :
 theorem polePoly_coeff_lt (K D : ℕ) (τ k₀ : ℂ) {i : ℕ} (hi : i < D + 1) :
     (polePoly K D τ k₀).coeff i = polyCoeff K (D + 1) τ k₀ i := by
   unfold polePoly
-  rw [Polynomial.finset_sum_coeff]
+  have hsum : (∑ m ∈ range (D + 1), Polynomial.C (polyCoeff K (D + 1) τ k₀ m) *
+      Polynomial.X ^ m).coeff i = ∑ m ∈ range (D + 1),
+        (Polynomial.C (polyCoeff K (D + 1) τ k₀ m) * Polynomial.X ^ m).coeff i := by
+    first
+      | exact Polynomial.finset_sum_coeff _ _ _
+      | exact Polynomial.finsetSum_coeff _ _ _
+      | (have h := map_sum (Polynomial.lcoeff ℂ i)
+            (fun m => Polynomial.C (polyCoeff K (D + 1) τ k₀ m) * Polynomial.X ^ m)
+            (range (D + 1))
+         simpa only [Polynomial.lcoeff_apply] using h)
+  rw [hsum]
   simp [Polynomial.coeff_C_mul_X_pow, hi]
 
 theorem polePoly_coeff_ge (K D : ℕ) (τ k₀ : ℂ) {i : ℕ} (hi : D < i) :
