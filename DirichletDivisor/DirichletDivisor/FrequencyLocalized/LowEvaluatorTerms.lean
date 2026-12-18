@@ -72,6 +72,18 @@ theorem thetaEvalTerms_le (p Lmax n : ℕ) :
       ≤ (Nat.log 2 n + 1) * (4720 * (p + Lmax + 7) ^ 2) := Nat.mul_le_mul_left _ this
     _ = _ := by ring
 
+
+/-- **Scale bound.**  If `1 ≤ 2 n τ` (i.e. the dual length `⌊2nτ⌋` is positive) then
+`kernelLog τ ≤ ⌊log₂ n⌋ + 1`. -/
+theorem kernelLog_le_of_dual_pos (n : ℕ) (τ : ℝ) (hτ : 0 < τ) (h : 1 ≤ 2 * (n : ℝ) * τ) :
+    kernelLog τ ≤ Nat.log 2 n + 1 := by
+  unfold kernelLog
+  have h1 : 1 / (2 * τ) ≤ (n : ℝ) := by
+    rw [div_le_iff₀ (by positivity)]; linarith
+  have h2 : ⌈1 / (2 * τ)⌉₊ ≤ n := Nat.ceil_le.2 h1
+  have := Nat.log_mono_right (b := 2) h2
+  omega
+
 /-- **Polylogarithmic term count.**  If the accuracy exponent `p` and the kernel scale bound
 `Lmax` are both `≤ A (log₂ N + 1)` and `n ≤ N`, the evaluator forms at most
 `4720 (2A+7)² (log₂ N + 1)³` series terms. -/
