@@ -488,7 +488,16 @@ theorem persistentControllerStep_lift
               simp at hc
           | inr phase' =>
               cases hc
-              simp only [Turing.TM2.step]
+              change
+                some (Turing.TM2.stepAux
+                  (highBandMinFacQuotientProgram M
+                    (Sum.inr (Sum.inl phase)))
+                  (persistentControllerEmbedState M s)
+                  (persistentControllerLiftStacks M S)) =
+                (some (Turing.TM2.stepAux
+                  (highBandMinFacPersistentWrapper M phase) s S)).map
+                  (persistentControllerLiftCfgRouted M
+                    (persistentControllerRouteMainThroughDividend phase))
               rw [highBandMinFacQuotientProgram_controller M phase hphase]
               rw [liftPersistentControllerStmt_stepAux]
               rfl
@@ -504,32 +513,23 @@ theorem persistentControllerPhase_reaches_lift
         (persistentControllerRouteMainThroughDividend phase) c₀)
       (persistentControllerLiftCfgRouted M
         (persistentControllerRouteMainThroughDividend phase) c₁) := by
-  induction h with
-  | refl =>
-      exact Relation.ReflTransGen.refl
-  | tail hpath hstep ih =>
-      rcases hstep with ⟨hlabel, hmem⟩
-      have hsourceStep :
-          Turing.TM2.step (highBandMinFacPersistentProgram M) _ = some _ := by
-        cases hh : Turing.TM2.step (highBandMinFacPersistentProgram M) _ with
-        | none =>
-            simp [PersistentPhaseStep, hh] at hmem
-        | some next =>
-            have hEq : next = _ := by
-              simpa [PersistentPhaseStep, hh] using hmem
-            subst next
-            exact hh
-      have hSim := persistentControllerStep_lift M phase hphase _ hlabel
-      rw [hsourceStep] at hSim
-      have hEdge :
-          persistentControllerLiftCfgRouted M
-              (persistentControllerRouteMainThroughDividend phase) _ ∈
-            Turing.TM2.step (highBandMinFacQuotientProgram M)
-              (persistentControllerLiftCfgRouted M
-                (persistentControllerRouteMainThroughDividend phase) _) := by
-        rw [hSim]
-        simp
-      exact ih.trans (Relation.ReflTransGen.single hEdge)
+  change Relation.ReflTransGen
+    (fun a b => b ∈ Turing.TM2.step (highBandMinFacQuotientProgram M) a)
+    (persistentControllerLiftCfgRouted M
+      (persistentControllerRouteMainThroughDividend phase) c₀)
+    (persistentControllerLiftCfgRouted M
+      (persistentControllerRouteMainThroughDividend phase) c₁)
+  apply Relation.ReflTransGen.lift
+    (persistentControllerLiftCfgRouted M
+      (persistentControllerRouteMainThroughDividend phase))
+  intro a b hab
+  rcases hab with ⟨hlabel, hmem⟩
+  have hsource :
+      Turing.TM2.step (highBandMinFacPersistentProgram M) a = some b := by
+    simpa using hmem
+  have hSim := persistentControllerStep_lift M phase hphase a hlabel
+  rw [hsource] at hSim
+  simpa using hSim
 
 /-- The copy loop starts with the public input and reaches the restore phase. -/
 theorem persistentCopyInput_reaches
