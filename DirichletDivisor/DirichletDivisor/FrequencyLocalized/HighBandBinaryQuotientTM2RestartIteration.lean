@@ -32,6 +32,7 @@ open HighBandBinaryQuotientTM2PostDivisionArithmetic
 open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2LiftOver
+open HighBandBinaryQuotientTM2InitialInput
 
 abbrev quotientWidthIndex : Fin nStacks := ⟨sW, by decide⟩
 abbrev quotientCountIndex : Fin nStacks := ⟨sCNT, by decide⟩
@@ -956,14 +957,9 @@ theorem persistentLoadInput_reaches_from_global_state
           (HighBandBinaryQuotientTM2InitialInput.persistentLoadInputRunStacks
             M S bits) } := by
   classical
-  open HighBandBinaryQuotientTM2InitialInput
-  let phase : Bool × Bool := (true, true)
+    let phase : Bool × Bool := (true, true)
   let route : Bool := true
   let sourceState := persistentControllerProjectState M state
-  let sourceCfg (label : PersistentControllerLabel M)
-      (s : PersistentControllerState M)
-      (T : PersistentStacks M) : PersistentCfg M :=
-    { l := some label, var := s, stk := T }
 
   induction bits generalizing S state with
   | nil =>
