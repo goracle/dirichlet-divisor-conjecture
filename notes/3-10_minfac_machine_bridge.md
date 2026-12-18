@@ -66,15 +66,22 @@ green. It composes the base-preserving complete quotient trace with the
 terminal, even-restart, and odd-restart controller traces, retaining the
 live wrapper base stacks and real quotient return state.
 
-The new `HighBandBinaryQuotientTM2PostDivisionArithmetic` source module
-(awaiting local build validation) removes the explicit source output-shape
-hypotheses: under `HighBandBinaryQuotientInput`, divisibility, positive
-quotient, and an empty next-input buffer, it derives the exact
-`encodeNat` output cases and proves the quotient scratch stack `sQ` is
-empty at exit. It composes these facts with all three existing controller
-branches. The next proof task is to derive the prepared source-input
-contract and empty next-input condition from the concrete wrapper setup
-traces, then connect the resulting quotient to the cofactor update.
+The core `HighBandBinaryQuotientTM2PostDivisionArithmetic`
+dispatcher theorem is user-build-green. Under
+`HighBandBinaryQuotientInput`, divisibility, positive quotient, and an empty
+next-input buffer, it derives the exact `encodeNat` output cases, proves
+the quotient scratch stack `sQ` empty, and composes all three controller
+branches.
+
+The newest source addition (awaiting local build validation) formalizes the
+prepared word arithmetic: cofactor LSB-first to leading-zero MSB-first
+dividend, factor LSB-first plus high-order zero padding to the fixed-width
+divisor, and the half-width divisor bound from the factor-fit inequality. It
+constructs an explicit sixteen-stack source state satisfying
+`HighBandBinaryQuotientInput` and proves a factor/cofactor-word corollary
+that invokes the combined TM2 post-division theorem from that state. This
+stack state is canonical but synthetic; the live wrapper snapshot still
+needs to be identified with it.
 
 The remaining global obligations are the single combined-run
 factor-product/cofactor invariant, canonical `Nat.primeFactorsList` output,
