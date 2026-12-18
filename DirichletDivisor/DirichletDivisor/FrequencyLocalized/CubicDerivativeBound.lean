@@ -255,11 +255,15 @@ theorem cubicIntegrand_iteratedDeriv_norm_le (K j : ℕ) (hK : 0 < K) (x c : ℝ
   refine h1.trans ((cubicP_cubW_le K j hK x c m).trans ?_)
   calc ∏ i ∈ range m, (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) + (2 * i + j) / (K : ℝ))
       ≤ ∏ i ∈ range m, (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) + (2 * m + j) / (K : ℝ)) := by
-        refine prod_le_prod (fun i _ => by positivity) (fun i hi => ?_)
-        have : (i : ℝ) ≤ m := by exact_mod_cast (mem_range.1 hi).le
-        have : (2 * (i : ℝ) + j) / K ≤ (2 * m + j) / K :=
-          div_le_div_of_nonneg_right (by linarith) hκ.le
-        linarith
+        gcongr with i hi
+        have hi' : i ≤ m := (mem_range.1 hi).le
+        first
+          | exact hi'
+          | exact_mod_cast hi'
+          | (have h1 : (i : ℝ) ≤ m := by exact_mod_cast hi'
+             have h2 : (2 * (i : ℝ) + j) / K ≤ (2 * m + j) / K :=
+               div_le_div_of_nonneg_right (by linarith) hκ.le
+             linarith)
     _ = _ := by rw [prod_const, card_range]
 
 end ThreeTen

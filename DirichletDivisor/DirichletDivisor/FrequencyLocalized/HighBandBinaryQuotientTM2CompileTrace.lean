@@ -40,7 +40,7 @@ theorem binaryQuotientTM2Program_reaches_exec
           (some (embed (progNodeEntry p))) state S)
         (quotientConfig binaryQuotientProgram exit state'
           (Prog.exec p S)) := by
-  induction p generalizing h embed exit ctx hWF state S with
+  induction p generalizing state S with
   | skip =>
       have hStep0 :=
         binaryQuotientTM2Program_context_step ctx state S
@@ -50,7 +50,7 @@ theorem binaryQuotientTM2Program_reaches_exec
               (some (embed (progNodeEntry Prog.skip))) state S) =
             some (quotientConfig binaryQuotientProgram exit
               (quotientJumpState exit state) (Prog.exec Prog.skip S)) := by
-        simpa [compileAtEntryConfig, quotientJumpState] using hStep0
+        simpa [compileAtEntryConfig, quotientJumpState, Prog.exec] using hStep0
       exact ⟨quotientJumpState exit state, quotient_reaches_of_step hStep⟩
   | push k bit =>
       have hStep0 :=
@@ -91,7 +91,7 @@ theorem binaryQuotientTM2Program_reaches_exec
           obtain ⟨state', hTail⟩ :=
             ihEmpty (h := h.2.2.2)
               (embed := fun x => embed (Sum.inr (Sum.inr (Sum.inr x))))
-              (exit := exit) (ctx := readEmpty ctx)
+              (exit := exit) (ctx := QuotientCompileContext.readEmpty ctx)
               hWFpe none S
           refine ⟨state', ?_⟩
           simpa [Prog.exec, hs] using hHead.trans hTail
@@ -116,7 +116,7 @@ theorem binaryQuotientTM2Program_reaches_exec
                 ihFalse (h := h.2.2.1)
                   (embed := fun x =>
                     embed (Sum.inr (Sum.inr (Sum.inl x))))
-                  (exit := exit) (ctx := readFalse ctx)
+                  (exit := exit) (ctx := QuotientCompileContext.readFalse ctx)
                   hWFpf (some false) T
               refine ⟨state', ?_⟩
               simpa [Prog.exec, hs, T] using hHead.trans hTail
@@ -138,7 +138,7 @@ theorem binaryQuotientTM2Program_reaches_exec
               obtain ⟨state', hTail⟩ :=
                 ihTrue (h := h.2.1)
                   (embed := fun x => embed (Sum.inr (Sum.inl x)))
-                  (exit := exit) (ctx := readTrue ctx)
+                  (exit := exit) (ctx := QuotientCompileContext.readTrue ctx)
                   hWFpt (some true) T
               refine ⟨state', ?_⟩
               simpa [Prog.exec, hs, T] using hHead.trans hTail
@@ -164,11 +164,11 @@ theorem binaryQuotientTM2Program_reaches_exec
           (embed := fun x => embed (Sum.inr (Sum.inl x)))
           (exit := some (embed
             (Sum.inr (Sum.inr (progNodeEntry q)))))
-          (ctx := seqLeft ctx) hWFp state S
+          (ctx := QuotientCompileContext.seqLeft ctx) hWFp state S
       obtain ⟨state₂, hRight⟩ :=
         ihRight (h := h.2)
           (embed := fun x => embed (Sum.inr (Sum.inr x)))
-          (exit := exit) (ctx := seqRight ctx)
+          (exit := exit) (ctx := QuotientCompileContext.seqRight ctx)
           hWFq state₁ (Prog.exec p S)
       refine ⟨state₂, ?_⟩
       simpa [Prog.exec] using hHead.trans (hLeft.trans hRight)
@@ -191,7 +191,7 @@ theorem binaryQuotientTM2Program_reaches_exec
         exact ihTrue (h := h.2.1)
           (embed := fun x => embed (Sum.inr (Sum.inl x)))
           (exit := some (embed (Sum.inl ())))
-          (ctx := loopTrue ctx) hWFpt (some true) T
+          (ctx := QuotientCompileContext.loopTrue ctx) hWFpt (some true) T
       have hFalse :
           ∀ T : Stacks, ∃ state',
             Turing.TM2.Reaches binaryQuotientTM2Program
@@ -206,9 +206,16 @@ theorem binaryQuotientTM2Program_reaches_exec
         exact ihFalse (h := h.2.2)
           (embed := fun x => embed (Sum.inr (Sum.inr x)))
           (exit := some (embed (Sum.inl ())))
-          (ctx := loopFalse ctx) hWFpf (some false) T
-      simpa [Prog.exec] using
+          (ctx := QuotientCompileContext.loopFalse ctx) hWFpf (some false) T
+      obtain ⟨stL, hr⟩ :=
         compileLoop_reaches_of_body_traces ctx hWF hTrue hFalse state S
+      have hfun : (fun (bit : Bool) (T : Stacks) =>
+            if bit = true then Prog.exec pt T else Prog.exec pf T) =
+          (fun b : Bool => if b = true then Prog.exec pt else Prog.exec pf) := by
+        funext b T
+        cases b <;> rfl
+      rw [hfun] at hr
+      exact ⟨stL, by simpa [Prog.exec] using hr⟩
 
 /-- The complete binary quotient source program is simulated by the actual
 finite-label TM2 table, from its root to the source execution result. -/
