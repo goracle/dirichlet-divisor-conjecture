@@ -96,13 +96,13 @@ theorem exec_stack_eq_of_not_uses
         subst i
         simp at hi
       have hf : ∀ (bit : Bool) (T : Stacks),
-          (if bit then Prog.exec pt else Prog.exec pf) T k = T k := by
+          ((if bit then Prog.exec pt else Prog.exec pf) T) k = T k := by
         intro bit T
         cases bit
         · exact ihF T hpf
         · exact ihT T hpt
       change Prog.loopExec i
-        (fun bit T => if bit then Prog.exec pt else Prog.exec pf)
+        (fun bit T => (if bit then Prog.exec pt else Prog.exec pf) T)
         (S i) S k = S k
       exact loopExec_stack_eq_of_untouched hki _ hf (S i) S
 
