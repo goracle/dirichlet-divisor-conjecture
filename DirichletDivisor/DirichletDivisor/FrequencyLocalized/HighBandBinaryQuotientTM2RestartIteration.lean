@@ -286,6 +286,135 @@ theorem quotientRestoreCofactorRunStacks_preserves_quotient
       exact (Function.update_of_ne hCofactorStack _ _).trans
         (Function.update_of_ne hScratchStack _ _)
 
+private theorem quotientStreamOut_ne_minFac
+    (M : HighBandMinFacMachine) (k : M.machine.tm.K) :
+    quotientStreamOutStack M ≠ Sum.inl k := by
+  intro h
+  cases h
+
+private theorem quotientStreamScratch_ne_minFac
+    (M : HighBandMinFacMachine) (k : M.machine.tm.K) :
+    quotientStreamScratchStack M ≠ Sum.inl k := by
+  intro h
+  cases h
+
+private theorem quotientNextInput_ne_minFac
+    (M : HighBandMinFacMachine) (k : M.machine.tm.K) :
+    nextInputBuffer M ≠ Sum.inl k := by
+  intro h
+  cases h
+
+private theorem quotientRestoreScratch_ne_minFac
+    (M : HighBandMinFacMachine) (k : M.machine.tm.K) :
+    quotientRestoreScratchStack M ≠ Sum.inl k := by
+  intro h
+  cases h
+
+private theorem quotientRestoreCofactor_ne_minFac
+    (M : HighBandMinFacMachine) (k : M.machine.tm.K) :
+    quotientRestoreCofactorStack M ≠ Sum.inl k := by
+  intro h
+  cases h
+
+/-- The stream loop does not touch any of the original minFac stacks. -/
+theorem quotientPrepareNextInputLoopRunStacks_preserves_minFac
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M) (bits : List Bool)
+    (k : M.machine.tm.K) :
+    quotientPrepareNextInputLoopRunStacks M S bits (Sum.inl k) =
+      S (Sum.inl k) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientStreamOutStack M) []
+        (Sum.inl k) = S (Sum.inl k)
+      exact Function.update_of_ne
+        (Ne.symm (quotientStreamOut_ne_minFac M k)) [] S
+  | cons bit bits ih =>
+      change quotientPrepareNextInputLoopRunStacks M
+        (quotientPrepareNextInputLoopPushStacks M S bit bits) bits
+        (Sum.inl k) = S (Sum.inl k)
+      rw [ih]
+      dsimp [quotientPrepareNextInputLoopPushStacks]
+      exact (Function.update_of_ne
+          (Ne.symm (quotientStreamScratch_ne_minFac M k)) _ _).trans
+        ((Function.update_of_ne
+          (Ne.symm (quotientNextInput_ne_minFac M k)) _ _).trans
+          (Function.update_of_ne
+            (Ne.symm (quotientStreamOut_ne_minFac M k)) _ _))
+
+/-- The cofactor-restoration loop does not touch any original minFac stack. -/
+theorem quotientRestoreCofactorRunStacks_preserves_minFac
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M) (bits : List Bool)
+    (k : M.machine.tm.K) :
+    quotientRestoreCofactorRunStacks M S bits (Sum.inl k) =
+      S (Sum.inl k) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientRestoreScratchStack M) []
+        (Sum.inl k) = S (Sum.inl k)
+      exact Function.update_of_ne
+        (Ne.symm (quotientRestoreScratch_ne_minFac M k)) [] S
+  | cons bit bits ih =>
+      change quotientRestoreCofactorRunStacks M
+        (quotientRestoreCofactorPushStacks M S bit bits) bits
+        (Sum.inl k) = S (Sum.inl k)
+      rw [ih]
+      dsimp [quotientRestoreCofactorPushStacks]
+      exact (Function.update_of_ne
+          (Ne.symm (quotientRestoreCofactor_ne_minFac M k)) _ _).trans
+        (Function.update_of_ne
+          (Ne.symm (quotientRestoreScratch_ne_minFac M k)) _ _)
+
+/-- The quotient cleanup suffix leaves all embedded minFac stacks alone. -/
+theorem quotientFiveStackCleanupSnapshot_preserves_minFac
+    (M : HighBandMinFacMachine)
+    (S : QuotientCleanupStacks M) (k : M.machine.tm.K) :
+    quotientFiveStackCleanupSnapshot M S (Sum.inl k) = S (Sum.inl k) := by
+  classical
+  exact (Function.update_of_ne
+      (Ne.symm (quotientStack_ne_minFacStack M quotientSeenIndex k)) _ _).trans
+    ((Function.update_of_ne
+      (Ne.symm (quotientStack_ne_minFacStack M quotientRemainderIndex k)) _ _).trans
+      ((Function.update_of_ne
+        (Ne.symm (quotientStack_ne_minFacStack M quotientDivisorIndex k)) _ _).trans
+        ((Function.update_of_ne
+          (Ne.symm (quotientStack_ne_minFacStack M quotientWidthIndex k)) _ _).trans
+          (Function.update_of_ne
+            (Ne.symm (quotientStack_ne_minFacStack M quotientDividendIndex k))
+            _ _))))
+
+/-- The full nonterminal restart suffix preserves every original minFac
+stack. Only the reserved quotient workspace and two persistent cofactor/
+next-input buffers are changed by this suffix. -/
+theorem quotientNonterminalRestartResultStacks_preserves_minFac
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits seedScratch : List Bool) (k : M.machine.tm.K) :
+    quotientNonterminalRestartResultStacks M S bits seedScratch
+      (Sum.inl k) = S (Sum.inl k) := by
+  classical
+  let Sstream := quotientPrepareNextInputLoopRunStacks M S bits
+  let scratchBits := bits.reverse ++ seedScratch
+  let Srestore := quotientRestoreCofactorRunStacks M Sstream scratchBits
+  have hStream :
+      Sstream (Sum.inl k) = S (Sum.inl k) := by
+    exact quotientPrepareNextInputLoopRunStacks_preserves_minFac M S bits k
+  have hRestore :
+      Srestore (Sum.inl k) = Sstream (Sum.inl k) := by
+    exact quotientRestoreCofactorRunStacks_preserves_minFac
+      M Sstream scratchBits k
+  have hCleanup :
+      quotientFiveStackCleanupSnapshot M Srestore (Sum.inl k) =
+        Srestore (Sum.inl k) :=
+    quotientFiveStackCleanupSnapshot_preserves_minFac M Srestore k
+  simpa [quotientNonterminalRestartResultStacks, Srestore,
+    Sstream, scratchBits] using hCleanup.trans (hRestore.trans hStream)
+
 /-- The five-stack cleanup preserves every other quotient stack. -/
 theorem quotientFiveStackCleanupSnapshot_preserves_quotient
     (M : HighBandMinFacMachine)
