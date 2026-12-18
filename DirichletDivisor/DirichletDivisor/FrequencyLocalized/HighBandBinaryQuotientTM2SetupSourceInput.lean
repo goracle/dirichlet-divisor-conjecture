@@ -784,30 +784,6 @@ theorem quotientSetupAtDivision_sourceInput
       (quotientSourceStack_ne M quotientAlignStashIndex quotientAlignDivisorIndex (by decide))).trans
       hS₃Stash
 
-  have hNext :
-      S₄ (nextInputBuffer M) = [] := by
-    -- All four setup snapshots update only their dedicated quotient stacks
-    -- and the factor-save accumulator; the next-input stack is disjoint.
-    exact (quotientTransferDivisorRunStacks_preserves M S₃ factorBits.reverse
-      (nextInputBuffer M)
-      (by intro heq; cases heq)
-      (by intro heq; cases heq)
-      ).trans
-      ((quotientRestoreWidthRunStacks_preserves M S₂ w (nextInputBuffer M)
-        (by intro heq; cases heq)
-        (by intro heq; cases heq)).trans
-        ((quotientAlignRunStacks_preserves M S₁ w e (nextInputBuffer M)
-          (by intro heq; cases heq)
-          (by intro heq; cases heq)
-          (by intro heq; cases heq)
-          (by intro heq; cases heq)).trans
-          ((quotientSaveFactorRunStacks_preserves M S factorBits
-            (nextInputBuffer M)
-            (by intro heq; cases heq)
-            (by intro heq; cases heq)
-            (by intro heq; cases heq)
-            (by intro heq; cases heq)).trans h.nextInputEmpty)))
-
   rcases highBandBinaryPreparedWords_spec
       cofactorBits factorBits h.factorFits h.factorPositive with
     ⟨hWidthPos, hDivisorPos, hDivisorBound, hDividendLength,
