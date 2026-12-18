@@ -82,6 +82,16 @@ machine `TM2OutputsInTime` / transition-overhead theorem. Keep source
 `Prog.cost`, the separate restarted-call trace, and the combined finite-TM2
 transition count distinct.
 
+**Next compiler-simulation foundation (new source; awaits local build):**
+`HighBandBinaryQuotientTM2SourceInvariant` proves that any source
+`Prog` which does not mention a stack index leaves that stack unchanged,
+including across nested reads, sequences, and loops. Its loop lemma is the
+invariant needed to show that a compiled loop consumes precisely the
+controller word specified by `Prog.loopExec`. The next module will use this
+to prove configuration-level multi-step reachability for the whole compiled
+`binaryQuotientProgram`; the single-statement compiler and lift lemmas alone
+do not provide that result.
+
 **Other live blockers:** the one-call minFac theorem remains a conditional
 external input (machine-checked but AI-generated and not human-audited).
 The high-band arithmetic/divisor-generation/quotient-update ledger is
