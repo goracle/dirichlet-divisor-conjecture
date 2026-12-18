@@ -505,7 +505,7 @@ theorem highBandMinFacQuotientEvenRestartBranch_reaches_of_state
           (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
       Turing.TM2.step (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientPrepareNextInputLabel)
-          var := quotientEmbedState M (some false)
+          var := state
           stk := S } := by
     change
       ({ l := some (Sum.inr quotientPrepareNextInputLoopLabel)
@@ -526,10 +526,7 @@ theorem highBandMinFacQuotientEvenRestartBranch_reaches_of_state
     (quotientNonterminalRestartLoops_reaches
       M Sdispatch (some false) bits [false] hOut' hScratch')
 
-/-- Compose the odd nonterminal dispatcher step with the full streaming,
-cofactor-restoration, and five-stack cleanup suffix.
-
- The standard false-bit entry state is a special case of the
+/-- The standard false-bit entry state is a special case of the
 state-independent even dispatcher theorem. -/
 theorem highBandMinFacQuotientEvenRestartBranch_reaches
     (M : HighBandMinFacMachine)
@@ -598,7 +595,7 @@ theorem highBandMinFacQuotientOddRestartBranch_reaches_of_state
           (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
       Turing.TM2.step (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientPrepareNextInputLabel)
-          var := quotientEmbedState M (some true)
+          var := state
           stk := S } := by
     change
       ({ l := some (Sum.inr quotientPrepareNextInputLoopLabel)
