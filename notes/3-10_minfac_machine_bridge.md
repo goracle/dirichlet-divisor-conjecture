@@ -17,6 +17,12 @@ configuration-level controller chain now includes:
 - arbitrary-length factor-save, including accumulator delimiter, MSB-first
   divisor copy on sQ, and factor-width markers on sCNT.
 
+The new `HighBandBinaryQuotientFactorFit` module records the arithmetic
+precondition for alignment: assuming `Nat.minFac n ≤ n`, the canonical
+factor encoding length is at most the cofactor encoding length plus the
+leading-zero cell added by dividend preparation. This module awaits local
+build validation.
+
 The next proof target is the alignment/width-restore/divisor-transfer
 sequence. Alignment must match factor-length markers against dividend-width
 markers, zero-pad the divisor to the dividend width, and retain the width
