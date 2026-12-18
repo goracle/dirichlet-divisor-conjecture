@@ -827,7 +827,7 @@ rather than another table-construction declaration. Next prove the even
 dispatch transitions, then the per-stack cleanup and cofactor restoration
 loops. A complete round trace and global invariant remain separate tasks.
 
-## Full post-minFac-return factor-round trace (2026-12-18; user-confirmed green)
+## Factor-round trace and global-state extension (2026-12-18; current extension pending build)
 
 Added `HighBandBinaryQuotientTM2FactorRound.lean`, imported by the
 `FrequencyLocalized.lean` aggregator.
@@ -907,6 +907,9 @@ full repeated-factorization theorem.
 It has not yet been compiled, so every declaration in this module is pending
 the next local \`lake build\`. Do not count it as green until that run passes.
 
-Validation: the user has now confirmed that `HighBandBinaryQuotientTM2FactorRound`
-and its aggregator import build green. The next minFac-call layer below was
-added after this confirmation and remains build-pending.
+Validation: the user confirmed the original factor-round composition and
+aggregator import green. The later generalization from quotient-local
+`Option Bool` to the actual embedded minFac global state, together with
+Claude's follow-up edits, was committed after that checkpoint and has not yet
+been covered by a new build. The separate `MinFacCall` module below is also
+post-checkpoint and build-pending.
