@@ -214,7 +214,7 @@ theorem highBandMinFacQuotientTerminalBranch_reaches_of_state
           (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
       Turing.TM2.step (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientPrepareNextInputLabel)
-          var := quotientEmbedState M (some true)
+          var := state
           stk := S } := by
     change
       ({ l := some (Sum.inr quotientTerminalClearDividendLabel)
