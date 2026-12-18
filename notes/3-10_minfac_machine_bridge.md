@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-## Live controller checkpoint (2026-12-17; refreshed after divisor-transfer validation)
+## Live controller checkpoint (2026-12-17; refreshed after source-invariant validation)
 
 The user has confirmed a green build through
 `HighBandBinaryQuotientTM2ControllerFactorSaveRun`. The green
@@ -54,11 +54,19 @@ single combined-run factor-product/cofactor invariant, canonical
 wrapper transition overhead. These are distinct from the already-proved
 source `Prog.cost` bound and separate restarted-call trace.
 
-The first compiler-trace sublemma has now been added in
-`HighBandBinaryQuotientTM2SourceInvariant` (awaiting local build
-validation): if a source subtree does not use a stack, its execution
-preserves that stack. This supplies the loop-controller invariant needed by
-the forthcoming multi-step `binaryQuotientProgram` simulation.
+The source stack invariant in
+`HighBandBinaryQuotientTM2SourceInvariant` is now user-build-green. It proves
+that source execution preserves every stack absent from the subtree's
+syntactic `uses) footprint and derives the loop-body non-use condition from
+`Prog.WF`.
+
+The next source addition, `HighBandBinaryQuotientTM2CompileContext`, records
+the structural embeddings and static exits of every subtree in the global
+quotient syntax tree. It proves that each recorded global table entry is
+exactly the corresponding local `compileAt) statement and lifts the
+one-step source-operation theorem to that actual table (awaiting local build
+validation). It does not yet compose those steps into a whole-program
+`Reaches) theorem.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
