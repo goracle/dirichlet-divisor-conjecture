@@ -77,7 +77,7 @@ build validation) carries this recursion through every source constructor.
 For every valid compile context and well-formed subtree, it proves that the
 actual global quotient TM2 table reaches the configuration specified by
 `Prog.exec` at the static exit. The root corollary applies this to
-`binaryQuotientProgram). This is still an untimed control-flow simulation;
+`binaryQuotientProgram`. This is still an untimed control-flow simulation;
 it is not yet a bit-time or factor-round theorem.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
