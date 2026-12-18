@@ -19,6 +19,7 @@ open HighBandBinaryQuotientPersistentLayout
 Recursive stack snapshots, marker-count invariants, zero-padding result, and the configuration-level reachability theorem.
 -/
 
+/-- The recursive stack snapshot, structural in the width count. -/
 noncomputable def quotientAlignRunStacksAux
     (M : HighBandMinFacMachine) :
     ℕ → ℕ → QuotientControllerGadgetStacks M → QuotientControllerGadgetStacks M
