@@ -62,7 +62,9 @@ private theorem restoreWidthStepAux_branch_true {K : Type*} [DecidableEq K]
     Turing.TM2.stepAux (Turing.TM2.Stmt.branch p q₁ q₂) v S =
       Turing.TM2.stepAux q₁ v S := by
   show cond (p v) _ _ = _
-  rw [hp]
+  first
+    | (rw [hp]; rfl)
+    | rw [hp]
 
 private theorem restoreWidthStepAux_branch_false {K : Type*} [DecidableEq K]
     {Γ : K → Type*} {Λ σ : Type*}
@@ -71,7 +73,9 @@ private theorem restoreWidthStepAux_branch_false {K : Type*} [DecidableEq K]
     Turing.TM2.stepAux (Turing.TM2.Stmt.branch p q₁ q₂) v S =
       Turing.TM2.stepAux q₂ v S := by
   show cond (p v) _ _ = _
-  rw [hp]
+  first
+    | (rw [hp]; rfl)
+    | rw [hp]
 
 /-- Pop a true stash marker, restore it on sW, and stay in the loop. -/
 theorem quotientRestoreWidthStmt_present_step
@@ -118,7 +122,14 @@ theorem quotientRestoreWidthStmt_empty_step
     hh ht rfl).trans ?_
   refine (restoreWidthStepAux_branch_false _ _ _ _ _ ?_).trans ?_
   · rfl
-  rfl
+  have hS : Function.update S (quotientAlignStashStack M) [] = S :=
+    (congrArg (Function.update S (quotientAlignStashStack M)) hStash.symm).trans
+      (Function.update_eq_self _ _)
+  exact congrArg
+    (fun T => (⟨some (Sum.inr quotientTransferDivisorLabel),
+      quotientEmbedState M none, T⟩ :
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M) (QuotientLiftGlobalLabel M)
+        (QuotientLiftGlobalState M))) hS
 
 end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
