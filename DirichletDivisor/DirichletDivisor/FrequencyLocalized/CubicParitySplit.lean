@@ -107,8 +107,6 @@ theorem cubicSumW_odd_part (n j : ℕ) (a b c : ℝ) :
     ring
   rw [Finset.sum_congr rfl (fun k _ => term k), Finset.sum_comm]
   simp only [Finset.mul_sum]
-  refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun k _ => ?_))
-  ring
 
 /-- **Exact even/odd split of a weighted cubic sum.** -/
 theorem cubicSumW_even_odd (K j : ℕ) (a b c : ℝ) :
