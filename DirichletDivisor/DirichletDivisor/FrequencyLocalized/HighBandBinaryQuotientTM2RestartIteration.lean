@@ -515,120 +515,125 @@ sixteen quotient stacks and all original minFac stacks empty. -/
 theorem quotientEvenNonterminalRestartResultStacks_allMachineWorkEmpty
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M)
-    (factorBits : List Bool) (width : ℕ)
-    (source : Stacks) (base : WrapperStacks M) (tail : List Bool)
+    (factorBits : List Bool) (width d : ℕ)
+    (marks dividend : List Bool) (tail : List Bool)
+    (hInput : HighBandBinaryQuotientInput width d marks dividend
+      (quotientControllerSourceStackView M
+        (quotientSetupAtDivision M S factorBits width)))
     (hOther : ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
-      S (Sum.inl k) = [])
-    (hQuotientWork :
-      ∀ i : Fin nStacks,
-        (i ≠ quotientDividendIndex) →
-        (i ≠ quotientWidthIndex) →
-        (i ≠ quotientDivisorIndex) →
-        (i ≠ quotientRemainderIndex) →
-        (i ≠ quotientSeenIndex) →
-        (i ≠ quotientStreamScratchIndex) →
-        (i ≠ quotientStreamOutIndex) →
-        quotientResultWrapperStacks M base source
-          (quotientStack M i) = []) :
+      S (Sum.inl k) = []) :
     (∀ i : Fin nStacks,
       quotientNonterminalRestartResultStacks M
         (quotientEvenNonterminalDispatchStacks M
-          (quotientResultWrapperStacks M base source) tail)
+          (quotientResultWrapperStacks M
+            (quotientSetupAtDivision M S factorBits width)
+            (quotientControllerSourceStackView M
+              (quotientSetupAtDivision M S factorBits width)))
+          tail)
         tail [false] (quotientStack M i) = [])
     ∧ (∀ k : M.machine.tm.K,
       quotientNonterminalRestartResultStacks M
         (quotientEvenNonterminalDispatchStacks M
-          (quotientResultWrapperStacks M base source) tail)
+          (quotientResultWrapperStacks M
+            (quotientSetupAtDivision M S factorBits width)
+            (quotientControllerSourceStackView M
+              (quotientSetupAtDivision M S factorBits width)))
+          tail)
         tail [false] (Sum.inl k) = []) := by
+  let S₄ := quotientSetupAtDivision M S factorBits width
+  let source := quotientControllerSourceStackView M S₄
+  have hQempty :=
+    quotientEvenNonterminalRestartResultStacks_allQuotientEmpty
+      M S₄ width d marks dividend source tail (by
+        simpa [S₄, source] using hInput)
+  have hMinFacEmpty :
+      ∀ k : M.machine.tm.K, S₄ (Sum.inl k) = [] := by
+    exact quotientSetupAtDivision_minFacStacks_empty
+      M S factorBits width hOther
   constructor
-  · apply quotientNonterminalRestartResultStacks_quotient_empty
-    intro i hNR hW hD hR hSeen hScratch hOut
-    rw [quotientEvenNonterminalDispatchStacks_preserves_quotient
-      M (quotientResultWrapperStacks M base source) tail i hOut hScratch]
-    exact hQuotientWork i hNR hW hD hR hSeen hScratch hOut
+  · simpa [S₄, source] using hQempty
   · intro k
-    have hSetupEmpty :
-        quotientSetupAtDivision M S factorBits width (Sum.inl k) = [] :=
-      quotientSetupAtDivision_minFacStacks_empty M S factorBits width hOther k
     have hBase :
-        quotientResultWrapperStacks M base source (Sum.inl k) =
-          quotientSetupAtDivision M S factorBits width (Sum.inl k) := by
+        quotientResultWrapperStacks M S₄ source (Sum.inl k) =
+          S₄ (Sum.inl k) := by
       simp [quotientResultWrapperStacks, quotientLiftStacksOver]
     calc
       quotientNonterminalRestartResultStacks M
           (quotientEvenNonterminalDispatchStacks M
-            (quotientResultWrapperStacks M base source) tail)
+            (quotientResultWrapperStacks M S₄ source) tail)
           tail [false] (Sum.inl k) =
         quotientEvenNonterminalDispatchStacks M
-          (quotientResultWrapperStacks M base source) tail (Sum.inl k) :=
+          (quotientResultWrapperStacks M S₄ source) tail (Sum.inl k) :=
         quotientNonterminalRestartResultStacks_preserves_minFac
           M (quotientEvenNonterminalDispatchStacks M
-            (quotientResultWrapperStacks M base source) tail)
+            (quotientResultWrapperStacks M S₄ source) tail)
           tail [false] k
-      _ = quotientResultWrapperStacks M base source (Sum.inl k) :=
+      _ = quotientResultWrapperStacks M S₄ source (Sum.inl k) :=
         quotientEvenNonterminalDispatchStacks_preserves_minFac
-          M (quotientResultWrapperStacks M base source) tail k
-      _ = [] := by rw [hBase, hSetupEmpty]
+          M (quotientResultWrapperStacks M S₄ source) tail k
+      _ = [] := by rw [hBase]; exact hMinFacEmpty k
 
 /-- The odd restart snapshot has the same all-work-stacks reset property. -/
 theorem quotientOddNonterminalRestartResultStacks_allMachineWorkEmpty
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M)
-    (factorBits : List Bool) (width : ℕ)
-    (source : Stacks) (base : WrapperStacks M)
-    (bit : Bool) (tail : List Bool)
+    (factorBits : List Bool) (width d : ℕ)
+    (marks dividend : List Bool) (bit : Bool) (tail : List Bool)
+    (hInput : HighBandBinaryQuotientInput width d marks dividend
+      (quotientControllerSourceStackView M
+        (quotientSetupAtDivision M S factorBits width)))
     (hOther : ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
-      S (Sum.inl k) = [])
-    (hQuotientWork :
-      ∀ i : Fin nStacks,
-        (i ≠ quotientDividendIndex) →
-        (i ≠ quotientWidthIndex) →
-        (i ≠ quotientDivisorIndex) →
-        (i ≠ quotientRemainderIndex) →
-        (i ≠ quotientSeenIndex) →
-        (i ≠ quotientStreamScratchIndex) →
-        (i ≠ quotientStreamOutIndex) →
-        quotientResultWrapperStacks M base source
-          (quotientStack M i) = []) :
+      S (Sum.inl k) = []) :
     (∀ i : Fin nStacks,
       quotientNonterminalRestartResultStacks M
         (quotientOddAfterSecondScratchPush M
-          (quotientResultWrapperStacks M base source) bit tail)
+          (quotientResultWrapperStacks M
+            (quotientSetupAtDivision M S factorBits width)
+            (quotientControllerSourceStackView M
+              (quotientSetupAtDivision M S factorBits width)))
+          bit tail)
         tail [bit, true] (quotientStack M i) = [])
     ∧ (∀ k : M.machine.tm.K,
       quotientNonterminalRestartResultStacks M
         (quotientOddAfterSecondScratchPush M
-          (quotientResultWrapperStacks M base source) bit tail)
+          (quotientResultWrapperStacks M
+            (quotientSetupAtDivision M S factorBits width)
+            (quotientControllerSourceStackView M
+              (quotientSetupAtDivision M S factorBits width)))
+          bit tail)
         tail [bit, true] (Sum.inl k) = []) := by
+  let S₄ := quotientSetupAtDivision M S factorBits width
+  let source := quotientControllerSourceStackView M S₄
+  have hQempty :=
+    quotientOddNonterminalRestartResultStacks_allQuotientEmpty
+      M S₄ width d marks dividend source bit tail (by
+        simpa [S₄, source] using hInput)
+  have hMinFacEmpty :
+      ∀ k : M.machine.tm.K, S₄ (Sum.inl k) = [] := by
+    exact quotientSetupAtDivision_minFacStacks_empty
+      M S factorBits width hOther
   constructor
-  · apply quotientNonterminalRestartResultStacks_quotient_empty
-    intro i hNR hW hD hR hSeen hScratch hOut
-    rw [quotientOddAfterSecondScratchPush_preserves_quotient
-      M (quotientResultWrapperStacks M base source) bit tail i hOut hScratch]
-    exact hQuotientWork i hNR hW hD hR hSeen hScratch hOut
+  · simpa [S₄, source] using hQempty
   · intro k
-    have hSetupEmpty :
-        quotientSetupAtDivision M S factorBits width (Sum.inl k) = [] :=
-      quotientSetupAtDivision_minFacStacks_empty M S factorBits width hOther k
     have hBase :
-        quotientResultWrapperStacks M base source (Sum.inl k) =
-          quotientSetupAtDivision M S factorBits width (Sum.inl k) := by
+        quotientResultWrapperStacks M S₄ source (Sum.inl k) =
+          S₄ (Sum.inl k) := by
       simp [quotientResultWrapperStacks, quotientLiftStacksOver]
     calc
       quotientNonterminalRestartResultStacks M
           (quotientOddAfterSecondScratchPush M
-            (quotientResultWrapperStacks M base source) bit tail)
+            (quotientResultWrapperStacks M S₄ source) bit tail)
           tail [bit, true] (Sum.inl k) =
         quotientOddAfterSecondScratchPush M
-          (quotientResultWrapperStacks M base source) bit tail (Sum.inl k) :=
+          (quotientResultWrapperStacks M S₄ source) bit tail (Sum.inl k) :=
         quotientNonterminalRestartResultStacks_preserves_minFac
           M (quotientOddAfterSecondScratchPush M
-            (quotientResultWrapperStacks M base source) bit tail)
+            (quotientResultWrapperStacks M S₄ source) bit tail)
           tail [bit, true] k
-      _ = quotientResultWrapperStacks M base source (Sum.inl k) :=
+      _ = quotientResultWrapperStacks M S₄ source (Sum.inl k) :=
         quotientOddAfterSecondScratchPush_preserves_minFac
-          M (quotientResultWrapperStacks M base source) bit tail k
-      _ = [] := by rw [hBase, hSetupEmpty]
+          M (quotientResultWrapperStacks M S₄ source) bit tail k
+      _ = [] := by rw [hBase]; exact hMinFacEmpty k
 
 /-- The full nonterminal restart suffix preserves every original minFac
 stack. Only the reserved quotient workspace and two persistent cofactor/
