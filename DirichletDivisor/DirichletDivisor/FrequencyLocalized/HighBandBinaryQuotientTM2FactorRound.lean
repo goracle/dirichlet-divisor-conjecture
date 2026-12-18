@@ -14,7 +14,7 @@ arithmetic quotient theorem can be applied without replacing the controller
 state by a synthetic input.
 
 The theorem starts at the minFac-return boundary described by
-\`HighBandBinaryQuotientSetupStart\`.  Deriving that boundary from an actual
+`HighBandBinaryQuotientSetupStart`.  Deriving that boundary from an actual
 minFac run, proving the global factor/cofactor invariant, and charging the
 combined transitions are deliberately separate obligations.
 -/
@@ -27,6 +27,7 @@ open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
 open HighBandBinaryQuotientTM2SetupSourceInput
 open HighBandBinaryQuotientTM2PostDivisionArithmetic
+open HighBandBinaryQuotientTM2Step
 open HighBandBinaryQuotientTM2PostDivision
 open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
@@ -34,12 +35,14 @@ open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2Compiler
 
 /-- Installing the source-stack view over the same live wrapper stack family
-is the identity.  This is the bridge that lets the quotient trace run over the
-real factor accumulator and controller buffers. -/
+is the identity after restricting its natural-number indices to the finite
+quotient stack range.  This is the bridge that lets the quotient trace run
+over the real factor accumulator and controller buffers. -/
 theorem quotientControllerSourceStackView_lift
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M) :
-    quotientLiftStacksOver M S (quotientControllerSourceStackView M S) = S := by
+    quotientLiftStacksOver M S
+      (quotientStackView (quotientControllerSourceStackView M S)) = S := by
   funext k
   cases k with
   | inl k =>
@@ -49,13 +52,17 @@ theorem quotientControllerSourceStackView_lift
       | inl phase =>
           rfl
       | inr i =>
-          simpa [quotientLiftStacksOver] using
-            quotientControllerSourceStackView_apply M S i
+          have hsource :
+              quotientStackView (quotientControllerSourceStackView M S) i =
+                S (quotientStack M i) := by
+            simpa [quotientStackView] using
+              quotientControllerSourceStackView_apply M S i
+          simpa [quotientLiftStacksOver, quotientStack] using hsource
 
 /-- Execute factor-save, divisor alignment, width restoration, and divisor
 transfer in the combined finite table.  The endpoint is the actual quotient
 syntax-tree root, with the source-stack view satisfying
-\`HighBandBinaryQuotientInput\` by the companion snapshot theorem. -/
+`HighBandBinaryQuotientInput` by the companion snapshot theorem. -/
 theorem quotientSetupAtDivision_reaches_quotientRoot
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M)
@@ -187,7 +194,8 @@ theorem quotientSetupAtDivision_reaches_quotientRoot
     hSave.trans (hAlign.trans (hRestore.trans hTransfer))
 
   have hView :
-      quotientLiftStacksOver M S₄ (quotientControllerSourceStackView M S₄) = S₄ :=
+      quotientLiftStacksOver M S₄
+        (quotientStackView (quotientControllerSourceStackView M S₄)) = S₄ :=
     quotientControllerSourceStackView_lift M S₄
 
   have hRoot :
