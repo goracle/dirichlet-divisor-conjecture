@@ -504,6 +504,92 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_factor_dvd
     ?_ (by rw [highBandBinaryValueFrom_preparedDividend]; exact hquotientPos) hNext
   simpa [highBandBinaryValueFrom_preparedDividend] using hdiv
 
+/-- The exact post-division dispatcher trace together with the canonical
+binary word selected by its terminal/even/odd branch. This keeps the
+quotient-encoding witness available for the next minFac-call induction. -/
+theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd_with_encoding
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M) (state : Option Bool)
+    (w d : ℕ) (marks bits : List Bool) (S : Stacks)
+    (hInput : HighBandBinaryQuotientInput w d marks bits S)
+    (hdiv : d ∣ highBandBinaryValueFrom 0 bits)
+    (hquotientPos : 0 < highBandBinaryValueFrom 0 bits / d)
+    (hNext : base (nextInputBuffer M) = []) :
+    (∃ final : Turing.TM2.Cfg
+        (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M)
+        (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (quotientLiftCfgOver M quotientControllerDivisionReturnLabel base
+          (quotientConfig binaryQuotientProgram
+            (some (progNodeEntry binaryQuotientProgram)) state S))
+        final
+      ∧ final.l = none
+      ∧ encodeNat (highBandBinaryValueFrom 0 bits / d) = [true])
+    ∨ (∃ tail : List Bool,
+      encodeNat (highBandBinaryValueFrom 0 bits / d) = false :: tail
+      ∧ Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (quotientLiftCfgOver M quotientControllerDivisionReturnLabel base
+          (quotientConfig binaryQuotientProgram
+            (some (progNodeEntry binaryQuotientProgram)) state S))
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientEvenNonterminalDispatchStacks M
+              (quotientResultWrapperStacks M base S) tail) tail [false] })
+    ∨ (∃ bit : Bool, ∃ tail : List Bool,
+      encodeNat (highBandBinaryValueFrom 0 bits / d) = true :: bit :: tail
+      ∧ Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (quotientLiftCfgOver M quotientControllerDivisionReturnLabel base
+          (quotientConfig binaryQuotientProgram
+            (some (progNodeEntry binaryQuotientProgram)) state S))
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientOddAfterSecondScratchPush M
+              (quotientResultWrapperStacks M base S) bit tail)
+            tail [bit, true] }) := by
+  have hsource :=
+    highBandBinaryQuotient_binaryQuotientProgram_exec_of_dvd
+      w d marks bits S hInput hdiv
+  have hQsource :=
+    highBandBinaryQuotient_binaryQuotientProgram_exec_sQ_empty
+      w d marks bits S hInput
+  have hcases :=
+    highBand_encodeNat_positive_dispatch_cases
+      (highBandBinaryValueFrom 0 bits / d) hquotientPos
+  rcases hcases with hterminal | heven | hodd
+  · have hOut :
+        (Prog.exec binaryQuotientProgram S) sOUT = [true] := by
+      calc
+        (Prog.exec binaryQuotientProgram S) sOUT =
+            encodeNat (highBandBinaryValueFrom 0 bits / d) := hsource.1
+        _ = [true] := hterminal
+    have hrun :=
+      binaryQuotientTM2Program_terminal_branch
+        M base state S hNext hOut hQsource
+    exact Or.inl ⟨_, hrun, by simp [hterminal]⟩
+  · rcases heven with ⟨tail, hencoding⟩
+    have hOut :
+        (Prog.exec binaryQuotientProgram S) sOUT = false :: tail := by
+      calc
+        (Prog.exec binaryQuotientProgram S) sOUT =
+            encodeNat (highBandBinaryValueFrom 0 bits / d) := hsource.1
+        _ = false :: tail := hencoding
+    exact Or.inr (Or.inl ⟨tail, hencoding,
+      binaryQuotientTM2Program_even_restart_branch
+        M base state S tail hNext hOut hQsource⟩)
+  · rcases hodd with ⟨bit, tail, hencoding⟩
+    have hOut :
+        (Prog.exec binaryQuotientProgram S) sOUT = true :: bit :: tail := by
+      calc
+        (Prog.exec binaryQuotientProgram S) sOUT =
+            encodeNat (highBandBinaryValueFrom 0 bits / d) := hsource.1
+        _ = true :: bit :: tail := hencoding
+    exact Or.inr (Or.inr ⟨bit, tail, hencoding,
+      binaryQuotientTM2Program_odd_restart_branch
+        M base state S bit tail hNext hOut hQsource⟩)
+
 end HighBandBinaryQuotientTM2PostDivisionArithmetic
 end ThreeTen
 end DirichletDivisor
