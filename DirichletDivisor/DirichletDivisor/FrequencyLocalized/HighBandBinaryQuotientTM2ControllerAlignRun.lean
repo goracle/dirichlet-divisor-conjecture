@@ -476,19 +476,19 @@ theorem quotientAlignStashWord_succ_append (M : HighBandMinFacMachine) (n : ℕ)
     (X : List (QuotientLiftGlobalAlphabet M (quotientAlignStashStack M))) :
     quotientAlignStashWord M (n + 1) ++ X =
       quotientAlignStashWord M n ++
-        ((true : QuotientLiftGlobalAlphabet M (quotientAlignStashStack M)) :: X) := by
+        (List.cons (α := QuotientLiftGlobalAlphabet M (quotientAlignStashStack M)) true X) := by
   induction n with
   | zero => rfl
-  | succ n ih => exact congrArg (List.cons true) ih
+  | succ n ih => exact congrArg (List.cons (α := QuotientLiftGlobalAlphabet M (quotientAlignStashStack M)) true) ih
 
 theorem quotientAlignDivisorWord_succ_append (M : HighBandMinFacMachine) (n : ℕ)
     (X : List (QuotientLiftGlobalAlphabet M (quotientAlignDivisorStack M))) :
     quotientAlignDivisorWord M (n + 1) ++ X =
       quotientAlignDivisorWord M n ++
-        ((false : QuotientLiftGlobalAlphabet M (quotientAlignDivisorStack M)) :: X) := by
+        (List.cons (α := QuotientLiftGlobalAlphabet M (quotientAlignDivisorStack M)) false X) := by
   induction n with
   | zero => rfl
-  | succ n ih => exact congrArg (List.cons false) ih
+  | succ n ih => exact congrArg (List.cons (α := QuotientLiftGlobalAlphabet M (quotientAlignDivisorStack M)) false) ih
 
 /-- Under the no-overflow precondition, alignment consumes all
 dividend-width markers. -/
