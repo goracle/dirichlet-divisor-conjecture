@@ -47,6 +47,37 @@ def persistentCopyScratchStack (M : HighBandMinFacMachine) :
     PersistentControllerStackIndex M :=
   Sum.inr (true, true)
 
+def persistentNextInputStack (M : HighBandMinFacMachine) :
+    PersistentControllerStackIndex M :=
+  Sum.inr (false, false)
+
+/-- One iteration of the persistent next-input load loop. -/
+def persistentLoadInputPushStacks
+    (M : HighBandMinFacMachine) (S : PersistentStacks M)
+    (x : PersistentControllerAlphabet M (persistentInputStack M))
+    (xs : List (PersistentControllerAlphabet M (persistentInputStack M))) :
+    PersistentStacks M :=
+  let S₁ := Function.update S (persistentNextInputStack M) xs
+  Function.update S₁ (persistentInputStack M)
+    (x :: S₁ (persistentInputStack M))
+
+/-- The terminating next-input load snapshot. -/
+def persistentLoadInputDoneStacks
+    (M : HighBandMinFacMachine) (S : PersistentStacks M) :
+    PersistentStacks M :=
+  Function.update S (persistentNextInputStack M) []
+
+/-- Complete stack snapshot after loading every symbol from the next-input
+buffer into the embedded minFac input stack. -/
+noncomputable def persistentLoadInputRunStacks
+    (M : HighBandMinFacMachine) (S : PersistentStacks M) :
+    List (PersistentControllerAlphabet M (persistentInputStack M)) →
+      PersistentStacks M
+  | [] => persistentLoadInputDoneStacks M S
+  | x :: xs =>
+      persistentLoadInputRunStacks M
+        (persistentLoadInputPushStacks M S x xs) xs
+
 /-- One iteration of the persistent input-copy loop. -/
 def persistentCopyInputPushStacks
     (M : HighBandMinFacMachine) (S : PersistentStacks M)
@@ -618,6 +649,139 @@ theorem persistentRestoreInput_reaches
           persistentRestoreInputPushStacks_scratch M S x xs
       have hrest := ih S' (Sum.inr (Sum.inr (some x))) hScratch'
       exact Relation.ReflTransGen.head ⟨rfl, hEdge⟩ hrest
+
+private theorem persistentNextInput_ne_input (M : HighBandMinFacMachine) :
+    persistentNextInputStack M ≠ persistentInputStack M := by
+  intro h
+  cases h
+
+/-- Loading drains the next-input buffer. -/
+theorem persistentLoadInputRunStacks_next
+    (M : HighBandMinFacMachine) (S : PersistentStacks M) (bits) :
+    persistentLoadInputRunStacks M S bits
+      (persistentNextInputStack M) = [] := by
+  induction bits generalizing S with
+  | nil =>
+      simp [persistentLoadInputRunStacks, persistentLoadInputDoneStacks]
+  | cons x xs ih =>
+      change persistentLoadInputRunStacks M
+          (persistentLoadInputPushStacks M S x xs) xs
+          (persistentNextInputStack M) = []
+      exact ih (persistentLoadInputPushStacks M S x xs)
+
+/-- Loading reverses the next-input word onto the minFac input stack. -/
+theorem persistentLoadInputRunStacks_input
+    (M : HighBandMinFacMachine) (S : PersistentStacks M) (bits) :
+    persistentLoadInputRunStacks M S bits (persistentInputStack M) =
+      bits.reverse ++ S (persistentInputStack M) := by
+  induction bits generalizing S with
+  | nil =>
+      simp [persistentLoadInputRunStacks, persistentLoadInputDoneStacks,
+        persistentNextInput_ne_input]
+  | cons x xs ih =>
+      change persistentLoadInputRunStacks M
+          (persistentLoadInputPushStacks M S x xs) xs
+          (persistentInputStack M) =
+        (x :: xs).reverse ++ S (persistentInputStack M)
+      rw [ih]
+      simp [persistentLoadInputPushStacks, persistentNextInput_ne_input,
+        List.reverse_cons, List.append_assoc]
+
+/-- The next-input load leaves all stacks other than its two resources
+unchanged. -/
+theorem persistentLoadInputRunStacks_preserves
+    (M : HighBandMinFacMachine) (S : PersistentStacks M) (bits)
+    (k : PersistentControllerStackIndex M)
+    (hInput : k ≠ persistentInputStack M)
+    (hNext : k ≠ persistentNextInputStack M) :
+    persistentLoadInputRunStacks M S bits k = S k := by
+  induction bits generalizing S with
+  | nil =>
+      simp [persistentLoadInputRunStacks, persistentLoadInputDoneStacks,
+        Function.update_of_ne, hNext]
+  | cons x xs ih =>
+      change persistentLoadInputRunStacks M
+          (persistentLoadInputPushStacks M S x xs) xs k = S k
+      rw [ih]
+      simp [persistentLoadInputPushStacks, Function.update_of_ne,
+        hInput, hNext]
+
+/-- The existing persistent controller executes the next-input load loop to
+exhaustion. Its input stack receives the reverse of the buffer word, and the
+next-input buffer is emptied before control returns to the minFac main label. -/
+theorem persistentLoadInput_reaches
+    (M : HighBandMinFacMachine) (S : PersistentStacks M)
+    (bits : List (PersistentControllerAlphabet M (persistentInputStack M)))
+    (state : PersistentControllerState M)
+    (hNext : S (persistentNextInputStack M) = bits) :
+    Relation.ReflTransGen (PersistentPhaseStep M (true, true))
+      (highBandMinFacPersistentCfg M (Sum.inr (true, true)) state S)
+      (highBandMinFacPersistentCfg M (Sum.inl M.machine.tm.main)
+        (Sum.inl M.machine.tm.initialState)
+        (persistentLoadInputRunStacks M S bits)) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S state with
+  | nil =>
+      have hStep :=
+        highBandMinFacPersistent_loadInput_done M S state hNext
+      have hEdge :
+          highBandMinFacPersistentCfg M (Sum.inl M.machine.tm.main)
+              (Sum.inl M.machine.tm.initialState)
+              (persistentLoadInputRunStacks M S []) ∈
+            Turing.TM2.step (highBandMinFacPersistentProgram M)
+              (highBandMinFacPersistentCfg M (Sum.inr (true, true)) state S) := by
+        rw [hStep]
+        rfl
+      exact Relation.ReflTransGen.single ⟨rfl, hEdge⟩
+  | cons x xs ih =>
+      let S' := persistentLoadInputPushStacks M S x xs
+      have hStep :=
+        highBandMinFacPersistent_loadInput_step M S x xs state hNext
+      have hEdge :
+          highBandMinFacPersistentCfg M (Sum.inr (true, true))
+              (Sum.inr (Sum.inr (some x))) S' ∈
+            Turing.TM2.step (highBandMinFacPersistentProgram M)
+              (highBandMinFacPersistentCfg M (Sum.inr (true, true)) state S) := by
+        rw [hStep]
+        rfl
+      have hNext' : S' (persistentNextInputStack M) = xs := by
+        change Function.update
+          (Function.update S (persistentNextInputStack M) xs)
+          (persistentInputStack M)
+          (x :: Function.update S (persistentNextInputStack M) xs
+            (persistentInputStack M))
+          (persistentNextInputStack M) = xs
+        rw [Function.update_of_ne (persistentNextInput_ne_input M)]
+        exact Function.update_self _ _ _
+      have hrest := ih S' (Sum.inr (Sum.inr (some x))) hNext'
+      exact Relation.ReflTransGen.head ⟨rfl, hEdge⟩ hrest
+
+/-- Lift a complete next-input load trace into the combined
+minFac/quotient table. Returning to the old minFac main label is routed
+directly into quotient dividend preparation. -/
+theorem persistentLoadInput_reaches_in_combined_table
+    (M : HighBandMinFacMachine) (S : PersistentStacks M)
+    (bits : List (PersistentControllerAlphabet M (persistentInputStack M)))
+    (state : PersistentControllerState M)
+    (hNext : S (persistentNextInputStack M) = bits) :
+    Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+      (persistentControllerLiftCfgRouted M true
+        (highBandMinFacPersistentCfg M (Sum.inr (true, true)) state S))
+      { l := some (Sum.inr quotientPrepareDividendLabel)
+        var := Sum.inl M.machine.tm.initialState
+        stk := persistentControllerLiftStacks M
+          (persistentLoadInputRunStacks M S bits) } := by
+  have h :=
+    persistentLoadInput_reaches M S bits state hNext
+  have hlift :=
+    persistentControllerPhase_reaches_lift M (true, true) (by decide)
+      (highBandMinFacPersistentCfg M (Sum.inr (true, true)) state S)
+      (highBandMinFacPersistentCfg M (Sum.inl M.machine.tm.main)
+        (Sum.inl M.machine.tm.initialState)
+        (persistentLoadInputRunStacks M S bits)) h
+  simpa [persistentControllerLiftCfgRouted,
+    persistentControllerTargetLabel, persistentControllerEmbedState] using hlift
 
 /-- Map the live persistent-controller buffers into the enlarged
 quotient/controller auxiliary stack family. -/
