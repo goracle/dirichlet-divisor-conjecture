@@ -1396,9 +1396,15 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
           var := state
           stk := S }
         final
-      ∧ final.l = none)
+      ∧ final.l = none
+      ∧ Computability.encodeNat
+          (highBandBinaryValueLSB cofactorBits /
+            highBandBinaryValueLSB factorBits) = [true])
     ∨ (∃ tail : List Bool,
-      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+      Computability.encodeNat
+          (highBandBinaryValueLSB cofactorBits /
+            highBandBinaryValueLSB factorBits) = false :: tail
+      ∧ Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientControllerMinFacReturnLabel)
           var := state
           stk := S }
@@ -1410,7 +1416,10 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
           (quotientEvenRestartEndpoint M S cofactorBits factorBits tail).stk
             (Sum.inl k) = []))
     ∨ (∃ bit : Bool, ∃ tail : List Bool,
-      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+      Computability.encodeNat
+          (highBandBinaryValueLSB cofactorBits /
+            highBandBinaryValueLSB factorBits) = true :: bit :: tail
+      ∧ Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientControllerMinFacReturnLabel)
           var := state
           stk := S }
@@ -1437,28 +1446,36 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
     exact quotientSetupAtDivision_minFacStacks_empty M S factorBits w hOther k
 
   have hRound :=
-    quotientFactorRound_reaches_postdivision_with_reset
-      M S state cofactorBits factorBits hStart hdiv hquotientPos
+    binaryQuotientTM2Program_reaches_postdivision_of_dvd_with_encoding
+      M S₄ none w d marks dividend source hInput
+      (by simpa [d, dividend] using
+        highBandBinaryPreparedWords_dvd cofactorBits factorBits hdiv)
+      (by
+        simpa [d, dividend, highBandBinaryValueFrom_preparedDividend] using
+          hquotientPos)
+      hNext
   rcases hRound with hterminal | heven | hodd
-  · exact Or.inl hterminal
-  · rcases heven with ⟨tail, hrun, hQuotientEmpty⟩
+  · rcases hterminal with ⟨final, hrun, hhalt, hencoding⟩
+    exact Or.inl ⟨final, hSetup.trans hrun, hhalt, by
+      simpa [d] using hencoding⟩
+  · rcases heven with ⟨tail, hencoding, hrun⟩
     have hFull :=
       quotientEvenNonterminalRestartResultStacks_allMachineWorkEmpty
-        M S factorBits w d marks dividend tail
-        (by simpa [w, d, marks, dividend, S₄, source] using hInput)
-        hOther
+        M S₄ w d marks dividend tail
+        (by simpa [S₄, source] using hInput)
     refine Or.inr (Or.inl ⟨tail, ?_, ?_, ?_⟩)
-    · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hrun
+    · simpa [d, quotientEvenRestartEndpoint, w, S₄, source] using hencoding
+    · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hSetup.trans hrun
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hFull.1
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hFull.2
-  · rcases hodd with ⟨bit, tail, hrun, hQuotientEmpty⟩
+  · rcases hodd with ⟨bit, tail, hencoding, hrun⟩
     have hFull :=
       quotientOddNonterminalRestartResultStacks_allMachineWorkEmpty
-        M S factorBits w d marks dividend bit tail
-        (by simpa [w, d, marks, dividend, S₄, source] using hInput)
-        hOther
+        M S₄ w d marks dividend bit tail
+        (by simpa [S₄, source] using hInput)
     refine Or.inr (Or.inr ⟨bit, tail, ?_, ?_, ?_⟩)
-    · simpa [quotientOddRestartEndpoint, w, S₄, source] using hrun
+    · simpa [d, quotientOddRestartEndpoint, w, S₄, source] using hencoding
+    · simpa [quotientOddRestartEndpoint, w, S₄, source] using hSetup.trans hrun
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.1
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.2
 
@@ -1477,10 +1494,18 @@ theorem quotientMinFacCall_reaches_factorRound_with_full_reset
           var := Sum.inl M.machine.tm.initialState
           stk := quotientMinFacInitialStacks M n base }
         final
-      ∧ (final.l = none ∨
+      ∧ (final.l = none ∧
+          Computability.encodeNat n = [true] ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
-          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = []))) := by
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ ∃ tail : List Bool,
+              Computability.encodeNat (n / Nat.minFac n) = false :: tail) ∨
+        (final.l = some (Sum.inr (.inl (true, true)))
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ ∃ bit : Bool, ∃ tail : List Bool,
+              Computability.encodeNat (n / Nat.minFac n) = true :: bit :: tail)) := by
   obtain ⟨Sret, hCall, hStart, _hCofactorEmpty, hOther⟩ :=
     quotientMinFacCall_reaches_setupStart M n hn base hbase
   have hdiv :
@@ -1502,26 +1527,31 @@ theorem quotientMinFacCall_reaches_factorRound_with_full_reset
       (Computability.encodeNat (Nat.minFac n))
       hStart hdiv hquotientPos hOther
   rcases hRound with hterminal | heven | hodd
-  · rcases hterminal with ⟨final, hrun, hhalt⟩
-    exact ⟨final, hCall.trans hrun, Or.inl hhalt⟩
-  · rcases heven with ⟨tail, hrun, hQempty, hMinFacEmpty⟩
+  · rcases hterminal with ⟨final, hrun, hhalt, hencoding⟩
+    exact ⟨final, hCall.trans hrun, Or.inl ⟨hhalt, by
+      simpa [highBandBinaryValueLSB_encodeNat] using hencoding⟩⟩
+  · rcases heven with ⟨tail, hencoding, hrun, hQempty, hMinFacEmpty⟩
     let final := quotientEvenRestartEndpoint M Sret
       (Computability.encodeNat n)
       (Computability.encodeNat (Nat.minFac n)) tail
-    refine ⟨final, hCall.trans ?_, Or.inr ?_⟩
+    refine ⟨final, hCall.trans ?_, Or.inr (Or.inl ?_)⟩
     · simpa [final, quotientEvenRestartEndpoint] using hrun
-    · refine ⟨by simp [final, quotientEvenRestartEndpoint], ?_, ?_⟩
+    · refine ⟨by simp [final, quotientEvenRestartEndpoint], ?_, ?_, ?_⟩
       · simpa [final, quotientEvenRestartEndpoint] using hQempty
       · simpa [final, quotientEvenRestartEndpoint] using hMinFacEmpty
-  · rcases hodd with ⟨bit, tail, hrun, hQempty, hMinFacEmpty⟩
+      · exact ⟨tail, by
+          simpa [highBandBinaryValueLSB_encodeNat] using hencoding⟩
+  · rcases hodd with ⟨bit, tail, hencoding, hrun, hQempty, hMinFacEmpty⟩
     let final := quotientOddRestartEndpoint M Sret
       (Computability.encodeNat n)
       (Computability.encodeNat (Nat.minFac n)) bit tail
-    refine ⟨final, hCall.trans ?_, Or.inr ?_⟩
+    refine ⟨final, hCall.trans ?_, Or.inr (Or.inr ?_)⟩
     · simpa [final, quotientOddRestartEndpoint] using hrun
-    · refine ⟨by simp [final, quotientOddRestartEndpoint], ?_, ?_⟩
+    · refine ⟨by simp [final, quotientOddRestartEndpoint], ?_, ?_, ?_⟩
       · simpa [final, quotientOddRestartEndpoint] using hQempty
       · simpa [final, quotientOddRestartEndpoint] using hMinFacEmpty
+      · exact ⟨bit, tail, by
+          simpa [highBandBinaryValueLSB_encodeNat] using hencoding⟩
 
 /-- Complete first factor round from the actual public finite-machine
 input, now with the full nonterminal reset theorem. The initial copy/restore
