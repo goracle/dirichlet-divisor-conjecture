@@ -57,16 +57,16 @@ source `Prog.cost` bound and separate restarted-call trace.
 The source stack invariant in
 `HighBandBinaryQuotientTM2SourceInvariant` is now user-build-green. It proves
 that source execution preserves every stack absent from the subtree's
-syntactic `uses) footprint and derives the loop-body non-use condition from
+syntactic `uses` footprint and derives the loop-body non-use condition from
 `Prog.WF`.
 
 The next source addition, `HighBandBinaryQuotientTM2CompileContext`, records
 the structural embeddings and static exits of every subtree in the global
 quotient syntax tree. It proves that each recorded global table entry is
-exactly the corresponding local `compileAt) statement and lifts the
+exactly the corresponding local `compileAt` statement and lifts the
 one-step source-operation theorem to that actual table (awaiting local build
 validation). It does not yet compose those steps into a whole-program
-`Reaches) theorem.
+`Reaches` theorem.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
