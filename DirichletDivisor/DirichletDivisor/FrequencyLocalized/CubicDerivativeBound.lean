@@ -61,7 +61,7 @@ theorem iteratedDeriv_cubicIntegrand (K j : ℕ) (x c : ℝ) (m : ℕ) :
       hq.ofReal_comp.const_mul _
     have hph := hin.cexp
     have hprod := hP.mul hph
-    convert hprod using 1
+    refine hprod.congr_deriv ?_
     simp only [cubicP, unitPhase, eval_add, eval_mul, eval_C, eval_pow, eval_X]
     push_cast
     ring
@@ -136,8 +136,8 @@ theorem cubW_derivative_le {κ : ℝ} (hκ : 0 < κ) {d : ℕ} {P : ℂ[X]} (hd 
     intro l _
     rw [coeff_derivative, norm_mul]
     have hn : ‖((l : ℂ) + 1)‖ = (l : ℝ) + 1 := by
-      rw [show ((l : ℂ) + 1) = ((l + 1 : ℕ) : ℂ) by push_cast; ring]
-      simp
+      have e : ((l : ℂ) + 1) = (((l : ℝ) + 1 : ℝ) : ℂ) := by push_cast; ring
+      rw [e, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     rw [hn]
     by_cases h : P.coeff (l + 1) = 0
     · simp [hg, h]
@@ -151,6 +151,7 @@ theorem cubW_derivative_le {κ : ℝ} (hκ : 0 < κ) {d : ℕ} {P : ℂ[X]} (hd 
         _ = ((d : ℝ) / κ) * g (l + 1) := by
             simp only [hg]
             field_simp
+            ring
   calc cubW κ d (derivative P)
       ≤ ∑ l ∈ range (d + 1), ((d : ℝ) / κ) * g (l + 1) := sum_le_sum hterm
     _ = ((d : ℝ) / κ) * ∑ l ∈ range (d + 1), g (l + 1) := by rw [mul_sum]
@@ -234,13 +235,12 @@ theorem cubicP_cubW_le (K j : ℕ) (hK : 0 < K) (x c : ℝ) (m : ℕ) :
       _ ≤ _ := by
         have h := mul_le_mul_of_nonneg_left ih
           (show 0 ≤ 2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) + (d : ℝ) / K by positivity)
-        have hcast : ((2 * m + j : ℕ) : ℝ) = 2 * m + j := by push_cast; ring
+        have hd' : (d : ℝ) = 2 * m + j := by rw [hd]; push_cast; ring
         calc _ = (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) + (d : ℝ) / K) *
               cubW (K : ℝ) d (cubicP K j x c m) := by ring
           _ ≤ _ := by
-            rw [mul_comm _ (∏ i ∈ range m, _)]
-            rw [hd, hcast] at h ⊢
-            linarith
+            rw [hd'] at h ⊢
+            exact h.trans (le_of_eq (mul_comm _ _))
 
 /-- **Hiary Lemma 5.2 (derivative bound)** in general form. -/
 theorem cubicIntegrand_iteratedDeriv_norm_le (K j : ℕ) (hK : 0 < K) (x c : ℝ) (m : ℕ)
@@ -255,7 +255,7 @@ theorem cubicIntegrand_iteratedDeriv_norm_le (K j : ℕ) (hK : 0 < K) (x c : ℝ
   refine h1.trans ((cubicP_cubW_le K j hK x c m).trans ?_)
   calc ∏ i ∈ range m, (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) + (2 * i + j) / (K : ℝ))
       ≤ ∏ i ∈ range m, (2 * Real.pi * (|x| + 3 * |c| * (K : ℝ) ^ 2) + (2 * m + j) / (K : ℝ)) := by
-        refine prod_le_prod (fun i _ => by positivity) fun i hi => ?_
+        refine prod_le_prod (fun i _ => by positivity) (fun i hi => ?_)
         have : (i : ℝ) ≤ m := by exact_mod_cast (mem_range.1 hi).le
         have : (2 * (i : ℝ) + j) / K ≤ (2 * m + j) / K :=
           div_le_div_of_nonneg_right (by linarith) hκ.le
