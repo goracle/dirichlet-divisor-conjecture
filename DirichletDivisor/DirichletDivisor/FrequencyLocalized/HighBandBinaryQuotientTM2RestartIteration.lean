@@ -1654,6 +1654,7 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
     (hquotientPos :
       0 < highBandBinaryValueLSB cofactorBits /
         highBandBinaryValueLSB factorBits)
+    (hCofactorEmpty : S (persistentCofactor M) = [])
     (hOther : ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
       S (Sum.inl k) = []) :
     (∃ final : Turing.TM2.Cfg
@@ -1683,7 +1684,13 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
             (quotientStack M i) = [])
       ∧ (∀ k : M.machine.tm.K,
           (quotientEvenRestartEndpoint M S cofactorBits factorBits tail).stk
-            (Sum.inl k) = []))
+            (Sum.inl k) = [])
+      ∧ (quotientEvenRestartEndpoint M S cofactorBits factorBits tail).stk
+          (nextInputBuffer M) =
+            quotientNextWord M (tail.reverse ++ [false])
+      ∧ (quotientEvenRestartEndpoint M S cofactorBits factorBits tail).stk
+          (persistentCofactor M) =
+            quotientCofactorWord M (false :: tail))
     ∨ (∃ bit : Bool, ∃ tail : List Bool,
       Computability.encodeNat
           (highBandBinaryValueLSB cofactorBits /
@@ -1698,7 +1705,13 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
             (quotientStack M i) = [])
       ∧ (∀ k : M.machine.tm.K,
           (quotientOddRestartEndpoint M S cofactorBits factorBits bit tail).stk
-            (Sum.inl k) = [])) := by
+            (Sum.inl k) = [])
+      ∧ (quotientOddRestartEndpoint M S cofactorBits factorBits bit tail).stk
+          (nextInputBuffer M) =
+            quotientNextWord M (tail.reverse ++ [bit, true])
+      ∧ (quotientOddRestartEndpoint M S cofactorBits factorBits bit tail).stk
+          (persistentCofactor M) =
+            quotientCofactorWord M (true :: bit :: tail)) := by
   classical
   let w := cofactorBits.length + 1
   let d := highBandBinaryValueLSB factorBits
@@ -1714,6 +1727,10 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
   have hNext :=
     quotientSetupAtDivision_nextInput
       M S factorBits w hStart.nextInputEmpty
+  have hCofactorSetup :
+      S₄ (persistentCofactor M) = [] := by
+    rw [quotientSetupAtDivision_preserves_persistentCofactor]
+    exact hCofactorEmpty
   have hOtherSetup :
       ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
         S₄ (Sum.inl k) = [] := by
@@ -1744,6 +1761,10 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hSetup.trans hrun
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hFull.1
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hFull.2
+    · exact quotientEvenRestartEndpoint_buffers M S cofactorBits factorBits tail
+        hCofactorSetup |>.1
+    · exact quotientEvenRestartEndpoint_buffers M S cofactorBits factorBits tail
+        hCofactorSetup |>.2
   · rcases hodd with ⟨bit, tail, hencoding, hrun⟩
     have hFull :=
       quotientOddNonterminalRestartResultStacks_allMachineWorkEmpty
@@ -1755,6 +1776,10 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hSetup.trans hrun
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.1
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.2
+    · exact quotientOddRestartEndpoint_buffers M S cofactorBits factorBits bit tail
+        hCofactorSetup |>.1
+    · exact quotientOddRestartEndpoint_buffers M S cofactorBits factorBits bit tail
+        hCofactorSetup |>.2
 
 /-- Starting with the exact minFac call-start contract, execute one actual
 minFac invocation and one quotient round. The resulting nonterminal restart
