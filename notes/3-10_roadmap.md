@@ -659,3 +659,37 @@ nonterminal restart branch. The current nonterminal loop and cleanup
 additions are recorded in the authoritative live checkpoint at the top of
 this roadmap and await their next local build.
 
+## Factor-round composition added (2026-12-18; build validation pending)
+
+The user confirmed that the pre-existing factoring/controller tree was green. I then added
+`DirichletDivisor/FrequencyLocalized/HighBandBinaryQuotientTM2FactorRound.lean`
+and imported it from `FrequencyLocalized.lean`.
+
+The new theorem `quotientSetupAtDivision_reaches_quotientRoot` composes the
+four configuration-level controller traces in the live combined table:
+factor-save, divisor alignment, width restoration, and divisor transfer. It
+ends at the actual compiled quotient syntax-tree root over the live wrapper
+stack family. The finite/natural stack-view bridge is explicit: the source
+view is restricted with `quotientStackView` before being installed in the
+finite `Fin nStacks` region.
+
+The theorem `quotientFactorRound_reaches_postdivision_of_dvd` continues from
+that root through the existing arithmetic quotient result and exact output
+dispatcher. Under the explicit `HighBandBinaryQuotientSetupStart` boundary,
+factor-divides-cofactor, and positive-quotient hypotheses, it gives the three
+actual outcomes: halt at quotient one, or the even/odd persistent-restart
+ports with their exact stack snapshots.
+
+**Scope boundary:** this starts at the minFac-return boundary; it does not yet
+derive `HighBandBinaryQuotientSetupStart` from an actual minFac execution.
+It also does not yet prove the accumulated-factor/cofactor product invariant,
+canonical factor-list output, or the combined TM2 time bound.
+
+**Validation:** the user-reported green build predates this new module. The
+module and aggregator import are committed, but this execution environment has
+neither `lean` nor `lake`, and the repository currently reports no GitHub
+Actions runs (the Lean workflow is nested under the subproject rather than at
+the repository's Actions-discovery root). Treat this checkpoint as
+source-added, not build-verified. The immediate next action is a local
+`lake build`; fix any elaboration errors before using this theorem downstream.
+Do not mark the previous green checkpoint as covering this new module.
