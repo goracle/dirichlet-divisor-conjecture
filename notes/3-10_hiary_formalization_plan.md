@@ -242,7 +242,7 @@ statements and proofs; do not treat the structure below as verified.
 |---|---|---|---|---|
 | C0 | Contracts, half-block recombination, paper-form bridges | done | `CubicHalfRecombine`, `LowMidEvaluatorBridge` | - |
 | C1 | R3 ledger: shellwise `Q_X`, lawful `mu_X`, dyadic sum `<= J + 18 N^{4/15}` | arithmetic | `CubicTableBudget.lean` (awaiting build) | done |
-| C2 | Phase I discrete skeleton: even/odd split identity for `sum k^j e(a k + b k^2 + c k^3)`, coefficient maps (`c -> 8c`, length halving), iteration count `<= log2 K`, stopping-rule bookkeeping | exact algebra | none needed; `thetaSum_add_half_int` pattern | small |
+| C2 (source: `CubicParitySplit.lean`, awaiting build) | Phase I discrete skeleton: even/odd split identity for `sum k^j e(a k + b k^2 + c k^3)`, coefficient maps (`c -> 8c`, length halving), iteration count `<= log2 K`, stopping-rule bookkeeping | exact algebra | none needed; `thetaSum_add_half_int` pattern | small |
 | C3 | Lemmas 5.1-5.2: Euler-Maclaurin for the cubic phase with derivative bounds | analytic | `TauCeti.Analysis.Asymptotics.Sum.EulerMaclaurin`, `ImaginaryTaylor` | medium |
 | C4 | Phase I decoupling identity (cubic sum as `x`-integral of quadratic sums) and the three-way `x`-split | analytic (Fourier) | Tau Ceti Gaussian Fourier / Poisson; `thetaEval` for `F` | medium |
 | C5 | Lemmas 5.3, 5.6: boundary-term integrals and `k`-sums reduce to weighted quadratic sums | reduction | `QuadraticPrefixMoment` (weighted moments), Mordell evaluator | medium |
