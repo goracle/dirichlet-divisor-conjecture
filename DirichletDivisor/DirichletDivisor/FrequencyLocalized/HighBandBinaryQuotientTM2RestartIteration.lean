@@ -1,0 +1,565 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2InitialInput
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2PostDivisionArithmetic
+
+@[expose] public section
+
+/-!
+# Reset invariant for a repeated quotient/minFac round
+
+A nonterminal quotient result is streamed into the next-input buffer and a
+scratch stack, restored into the persistent cofactor, and followed by the
+five-stack cleanup. This module proves that these phases reset all sixteen
+reserved quotient stacks, provided the quotient source began with its usual
+complete input contract.
+
+The result is the missing stack-state part of a round-to-round induction.
+The input/cofactor words and the persistent factor accumulator are intentionally
+left untouched by the quotient-workspace reset theorem.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+namespace HighBandBinaryQuotientTM2RestartIteration
+
+open HighBandBinaryQuotientProgram
+open HighBandBinaryQuotientProgram.Prog
+open HighBandBinaryQuotientExec
+open HighBandBinaryQuotientComposition
+open HighBandBinaryQuotientTM2PostDivision
+open HighBandBinaryQuotientTM2PostDivisionArithmetic
+open HighBandBinaryQuotientTM2ControllerLift
+open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientTM2LiftOver
+
+abbrev quotientWidthIndex : Fin nStacks := ⟨sW, by decide⟩
+abbrev quotientCountIndex : Fin nStacks := ⟨sCNT, by decide⟩
+abbrev quotientDividendIndex : Fin nStacks := ⟨sNR, by decide⟩
+abbrev quotientDivisorIndex : Fin nStacks := ⟨sD, by decide⟩
+abbrev quotientRemainderIndex : Fin nStacks := ⟨sR, by decide⟩
+abbrev quotientDividendCopyIndex : Fin nStacks := ⟨sNT, by decide⟩
+abbrev quotientPreviousIndex : Fin nStacks := ⟨sPREV, by decide⟩
+abbrev quotientBorrowIndex : Fin nStacks := ⟨sBOR, by decide⟩
+abbrev quotientShiftedIndex : Fin nStacks := ⟨sS, by decide⟩
+abbrev quotientCandidateIndex : Fin nStacks := ⟨sX, by decide⟩
+abbrev quotientDifferenceIndex : Fin nStacks := ⟨sDT, by decide⟩
+abbrev quotientTemporaryIndex : Fin nStacks := ⟨sTMP, by decide⟩
+abbrev quotientQIndex : Fin nStacks := ⟨sQ, by decide⟩
+abbrev quotientQMSBIndex : Fin nStacks := ⟨sQMSB, by decide⟩
+abbrev quotientOutputIndex : Fin nStacks := ⟨sOUT, by decide⟩
+abbrev quotientSeenIndex : Fin nStacks := ⟨sSEEN, by decide⟩
+
+/-- The source quotient's post-division work ledger. Every stack other than
+the divisor, width, dividend, remainder, and quotient stream is empty after
+long division; trimming then empties both quotient stacks and leaves only the
+canonical result on sOUT and the seen-flag scratch. -/
+theorem highBandBinaryQuotient_exec_restart_work_empty
+    (w d : ℕ) (marks bits : List Bool) (S : Stacks)
+    (hInput : HighBandBinaryQuotientInput w d marks bits S) :
+    (binaryQuotientProgram.exec S) sCNT = []
+      ∧ (binaryQuotientProgram.exec S) sTMP = []
+      ∧ (binaryQuotientProgram.exec S) sNT = []
+      ∧ (binaryQuotientProgram.exec S) sPREV = []
+      ∧ (binaryQuotientProgram.exec S) sBOR = []
+      ∧ (binaryQuotientProgram.exec S) sDT = []
+      ∧ (binaryQuotientProgram.exec S) sS = []
+      ∧ (binaryQuotientProgram.exec S) sX = []
+      ∧ (binaryQuotientProgram.exec S) sQ = []
+      ∧ (binaryQuotientProgram.exec S) sQMSB = [] := by
+  classical
+  let S₁ : Stacks := binaryLongDivision.exec S
+  have hlong :=
+    highBandBinaryQuotient_binaryLongDivision_exec
+      w d marks bits S
+      hInput.widthPos hInput.divisorPos hInput.divisorBound
+      hInput.marksWidth hInput.widthStack hInput.dividendStack
+      hInput.divisorStack hInput.remainderEmpty hInput.countEmpty
+      hInput.temporaryEmpty hInput.dividendCopyEmpty
+      hInput.previousBitEmpty hInput.borrowEmpty hInput.differenceEmpty
+      hInput.shiftedEmpty hInput.candidateEmpty hInput.quotientEmpty
+  dsimp only at hlong
+  rcases hlong with
+    ⟨_hNR, _hR, _hD, hQ, _hW, hCNT, hTMP, hNT, hPREV,
+      hBOR, hDT, hShift, hX⟩
+
+  have hQMSBLong : S₁ sQMSB = [] := by
+    calc
+      S₁ sQMSB = S sQMSB :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          binaryLongDivision S sQMSB (by decide)
+      _ = [] := hInput.quotientMSBEmpty
+  have hOUTLong : S₁ sOUT = [] := by
+    calc
+      S₁ sOUT = S sOUT :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          binaryLongDivision S sOUT (by decide)
+      _ = [] := hInput.outputEmpty
+  have hSEENLong : S₁ sSEEN = [] := by
+    calc
+      S₁ sSEEN = S sSEEN :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          binaryLongDivision S sSEEN (by decide)
+      _ = [] := hInput.seenEmpty
+
+  have hstrip :=
+    highBandBinaryQuotient_strip_exec S₁
+      (highBandBinaryDivStream d 0 bits).1.reverse
+      hQ hQMSBLong hSEENLong hOUTLong
+  dsimp only at hstrip
+
+  have hCNT' :
+      (stripQuotient.exec S₁) sCNT = [] := by
+    calc
+      (stripQuotient.exec S₁) sCNT = S₁ sCNT :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          stripQuotient S₁ sCNT (by decide)
+      _ = [] := hCNT
+  have hTMP' :
+      (stripQuotient.exec S₁) sTMP = [] := by
+    calc
+      (stripQuotient.exec S₁) sTMP = S₁ sTMP :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          stripQuotient S₁ sTMP (by decide)
+      _ = [] := hTMP
+  have hNT' :
+      (stripQuotient.exec S₁) sNT = [] := by
+    calc
+      (stripQuotient.exec S₁) sNT = S₁ sNT :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          stripQuotient S₁ sNT (by decide)
+      _ = [] := hNT
+  have hPREV' :
+      (stripQuotient.exec S₁) sPREV = [] := by
+    calc
+      (stripQuotient.exec S₁) sPREV = S₁ sPREV :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          stripQuotient S₁ sPREV (by decide)
+      _ = [] := hPREV
+  have hBOR' :
+      (stripQuotient.exec S₁) sBOR = [] := by
+    calc
+      (stripQuotient.exec S₁) sBOR = S₁ sBOR :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          stripQuotient S₁ sBOR (by decide)
+      _ = [] := hBOR
+  have hDT' :
+      (stripQuotient.exec S₁) sDT = [] := by
+    calc
+      (stripQuotient.exec S₁) sDT = S₁ sDT :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          stripQuotient S₁ sDT (by decide)
+      _ = [] := hDT
+  have hShift' :
+      (stripQuotient.exec S₁) sS = [] := by
+    calc
+      (stripQuotient.exec S₁) sS = S₁ sS :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          stripQuotient S₁ sS (by decide)
+      _ = [] := hShift
+  have hX' :
+      (stripQuotient.exec S₁) sX = [] := by
+    calc
+      (stripQuotient.exec S₁) sX = S₁ sX :=
+        highBandBinaryQuotient_exec_preserves_of_uses_false
+          stripQuotient S₁ sX (by decide)
+      _ = [] := hX
+
+  change
+    (stripQuotient.exec S₁) sCNT = []
+      ∧ (stripQuotient.exec S₁) sTMP = []
+      ∧ (stripQuotient.exec S₁) sNT = []
+      ∧ (stripQuotient.exec S₁) sPREV = []
+      ∧ (stripQuotient.exec S₁) sBOR = []
+      ∧ (stripQuotient.exec S₁) sDT = []
+      ∧ (stripQuotient.exec S₁) sS = []
+      ∧ (stripQuotient.exec S₁) sX = []
+      ∧ (stripQuotient.exec S₁) sQ = []
+      ∧ (stripQuotient.exec S₁) sQMSB = []
+  exact ⟨hCNT', hTMP', hNT', hPREV', hBOR', hDT', hShift', hX',
+    hstrip.1, hstrip.2.1⟩
+
+/-- Exhausting the output stream leaves sOUT empty. -/
+theorem quotientPrepareNextInputLoopRunStacks_out
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits : List Bool) :
+    quotientPrepareNextInputLoopRunStacks M S bits
+      (quotientStreamOutStack M) = [] := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientStreamOutStack M) []
+        (quotientStreamOutStack M) = []
+      exact Function.update_self _ _ _
+  | cons bit bits ih =>
+      change quotientPrepareNextInputLoopRunStacks M
+        (quotientPrepareNextInputLoopPushStacks M S bit bits) bits
+        (quotientStreamOutStack M) = []
+      exact ih (quotientPrepareNextInputLoopPushStacks M S bit bits)
+
+/-- Streaming leaves every reserved quotient stack other than sOUT, sQ, and
+the persistent buffers unchanged. -/
+theorem quotientPrepareNextInputLoopRunStacks_preserves_quotient
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits : List Bool) (i : Fin nStacks)
+    (hOut : i ≠ quotientStreamOutIndex)
+    (hScratch : i ≠ quotientStreamScratchIndex) :
+    quotientPrepareNextInputLoopRunStacks M S bits
+      (quotientStack M i) = S (quotientStack M i) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  have hOutStack :
+      quotientStack M i ≠ quotientStreamOutStack M := by
+    intro h
+    exact hOut (quotientStack_injective M (by simpa [quotientStreamOutStack] using h))
+  have hScratchStack :
+      quotientStack M i ≠ quotientStreamScratchStack M := by
+    intro h
+    exact hScratch (quotientStack_injective M (by simpa [quotientStreamScratchStack] using h))
+  have hNextStack := quotientStack_ne_nextInput M i
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientStreamOutStack M) []
+        (quotientStack M i) = S (quotientStack M i)
+      exact Function.update_of_ne hOutStack [] S
+  | cons bit bits ih =>
+      change quotientPrepareNextInputLoopRunStacks M
+        (quotientPrepareNextInputLoopPushStacks M S bit bits) bits
+        (quotientStack M i) = S (quotientStack M i)
+      rw [ih]
+      dsimp [quotientPrepareNextInputLoopPushStacks]
+      exact (Function.update_of_ne hScratchStack _ _).trans
+        ((Function.update_of_ne hNextStack _ _).trans
+          (Function.update_of_ne hOutStack _ _))
+
+/-- Exhausting the cofactor-restoration loop leaves its scratch stack empty. -/
+theorem quotientRestoreCofactorRunStacks_scratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M) (bits : List Bool) :
+    quotientRestoreCofactorRunStacks M S bits
+      (quotientRestoreScratchStack M) = [] := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientRestoreScratchStack M) []
+        (quotientRestoreScratchStack M) = []
+      exact Function.update_self _ _ _
+  | cons bit bits ih =>
+      change quotientRestoreCofactorRunStacks M
+        (quotientRestoreCofactorPushStacks M S bit bits) bits
+        (quotientRestoreScratchStack M) = []
+      exact ih (quotientRestoreCofactorPushStacks M S bit bits)
+
+/-- Cofactor restoration preserves every quotient stack except its own
+scratch stack; the persistent cofactor is disjoint from the quotient region. -/
+theorem quotientRestoreCofactorRunStacks_preserves_quotient
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M)
+    (bits : List Bool) (i : Fin nStacks)
+    (hScratch : i ≠ quotientStreamScratchIndex) :
+    quotientRestoreCofactorRunStacks M S bits
+      (quotientStack M i) = S (quotientStack M i) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  have hScratchStack :
+      quotientStack M i ≠ quotientRestoreScratchStack M := by
+    intro h
+    exact hScratch
+      (quotientStack_injective M (by
+        simpa [quotientRestoreScratchStack, quotientStreamScratchStack] using h))
+  have hCofactorStack := quotientStack_ne_persistentCofactor M i
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientRestoreScratchStack M) []
+        (quotientStack M i) = S (quotientStack M i)
+      exact Function.update_of_ne hScratchStack [] S
+  | cons bit bits ih =>
+      change quotientRestoreCofactorRunStacks M
+        (quotientRestoreCofactorPushStacks M S bit bits) bits
+        (quotientStack M i) = S (quotientStack M i)
+      rw [ih]
+      dsimp [quotientRestoreCofactorPushStacks]
+      exact (Function.update_of_ne hCofactorStack _ _).trans
+        (Function.update_of_ne hScratchStack _ _)
+
+/-- The five-stack cleanup preserves every other quotient stack. -/
+theorem quotientFiveStackCleanupSnapshot_preserves_quotient
+    (M : HighBandMinFacMachine)
+    (S : QuotientCleanupStacks M) (i : Fin nStacks)
+    (hNR : i ≠ quotientDividendIndex)
+    (hW : i ≠ quotientWidthIndex)
+    (hD : i ≠ quotientDivisorIndex)
+    (hR : i ≠ quotientRemainderIndex)
+    (hSeen : i ≠ quotientSeenIndex) :
+    quotientFiveStackCleanupSnapshot M S (quotientStack M i) =
+      S (quotientStack M i) := by
+  classical
+  have hNRStack : quotientStack M i ≠ quotientStack M quotientDividendIndex := by
+    intro h
+    exact hNR (quotientStack_injective M h)
+  have hWStack : quotientStack M i ≠ quotientStack M quotientWidthIndex := by
+    intro h
+    exact hW (quotientStack_injective M h)
+  have hDStack : quotientStack M i ≠ quotientStack M quotientDivisorIndex := by
+    intro h
+    exact hD (quotientStack_injective M h)
+  have hRStack : quotientStack M i ≠ quotientStack M quotientRemainderIndex := by
+    intro h
+    exact hR (quotientStack_injective M h)
+  have hSeenStack : quotientStack M i ≠ quotientStack M quotientSeenIndex := by
+    intro h
+    exact hSeen (quotientStack_injective M h)
+  unfold quotientFiveStackCleanupSnapshot
+  exact (Function.update_of_ne hSeenStack _ _).trans
+    ((Function.update_of_ne hRStack _ _).trans
+      ((Function.update_of_ne hDStack _ _).trans
+        ((Function.update_of_ne hWStack _ _).trans
+          (Function.update_of_ne hNRStack _ _))))
+
+/-- Every one of the five retained quotient work stacks is empty after the
+normal restart cleanup. -/
+theorem quotientFiveStackCleanupSnapshot_clears_quotient
+    (M : HighBandMinFacMachine) (S : QuotientCleanupStacks M)
+    (i : Fin nStacks)
+    (hi : i = quotientDividendIndex ∨ i = quotientWidthIndex ∨
+      i = quotientDivisorIndex ∨ i = quotientRemainderIndex ∨
+      i = quotientSeenIndex) :
+    quotientFiveStackCleanupSnapshot M S (quotientStack M i) = [] := by
+  rcases hi with h | h | h | h | h
+  · subst i
+    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
+      quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
+      quotientSeenIndex]
+  · subst i
+    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
+      quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
+      quotientSeenIndex]
+  · subst i
+    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
+      quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
+      quotientSeenIndex]
+  · subst i
+    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
+      quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
+      quotientSeenIndex]
+  · subst i
+    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
+      quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
+      quotientSeenIndex]
+
+/-- Once the source quotient has completed, the nonterminal stream/restore/
+cleanup suffix leaves every reserved quotient stack empty except those
+provided as its dispatcher seeds: sOUT and sQ. These two are consumed by the
+stream and restoration loops respectively. -/
+theorem quotientNonterminalRestartResultStacks_quotient_empty
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits seedScratch : List Bool)
+    (hWork : ∀ i : Fin nStacks,
+      i ≠ quotientDividendIndex →
+      i ≠ quotientWidthIndex →
+      i ≠ quotientDivisorIndex →
+      i ≠ quotientRemainderIndex →
+      i ≠ quotientSeenIndex →
+      i ≠ quotientStreamScratchIndex →
+      i ≠ quotientStreamOutIndex →
+      S (quotientStack M i) = []) :
+    ∀ i : Fin nStacks,
+      quotientNonterminalRestartResultStacks M S bits seedScratch
+        (quotientStack M i) = [] := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  let Sstream := quotientPrepareNextInputLoopRunStacks M S bits
+  let scratchBits := bits.reverse ++ seedScratch
+  let Srestore := quotientRestoreCofactorRunStacks M Sstream scratchBits
+  intro i
+  by_cases hNR : i = quotientDividendIndex
+  · subst i
+    simp [quotientNonterminalRestartResultStacks,
+      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
+      quotientDividendIndex]
+  by_cases hW : i = quotientWidthIndex
+  · subst i
+    simp [quotientNonterminalRestartResultStacks,
+      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
+      quotientWidthIndex]
+  by_cases hD : i = quotientDivisorIndex
+  · subst i
+    simp [quotientNonterminalRestartResultStacks,
+      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
+      quotientDivisorIndex]
+  by_cases hR : i = quotientRemainderIndex
+  · subst i
+    simp [quotientNonterminalRestartResultStacks,
+      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
+      quotientRemainderIndex]
+  by_cases hSeen : i = quotientSeenIndex
+  · subst i
+    simp [quotientNonterminalRestartResultStacks,
+      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
+      quotientSeenIndex]
+  by_cases hScratch : i = quotientStreamScratchIndex
+  · have hRestoreScratch :
+        Srestore (quotientRestoreScratchStack M) = [] := by
+      dsimp [Srestore, scratchBits]
+      exact quotientRestoreCofactorRunStacks_scratch M Sstream
+        (bits.reverse ++ seedScratch)
+    have hiScratch :
+        quotientStack M i = quotientRestoreScratchStack M := by
+      simpa [hScratch, quotientRestoreScratchStack,
+        quotientStreamScratchStack, quotientStreamScratchIndex]
+    have hRestoreEmpty : Srestore (quotientStack M i) = [] := by
+      rw [hiScratch]
+      exact hRestoreScratch
+    have hCleanup :
+        quotientFiveStackCleanupSnapshot M Srestore (quotientStack M i) =
+          Srestore (quotientStack M i) :=
+      quotientFiveStackCleanupSnapshot_preserves_quotient
+        M Srestore i hNR hW hD hR hSeen
+    simpa [quotientNonterminalRestartResultStacks, Srestore,
+      Sstream, scratchBits] using hCleanup.trans hRestoreEmpty
+  by_cases hOut : i = quotientStreamOutIndex
+  · have hStreamOut :
+        Sstream (quotientStreamOutStack M) = [] := by
+      dsimp [Sstream]
+      exact quotientPrepareNextInputLoopRunStacks_out M S bits
+    have hiOut :
+        quotientStack M i = quotientStreamOutStack M := by
+      simpa [hOut, quotientStreamOutStack, quotientStreamOutIndex]
+    have hRestoreOut :
+        Srestore (quotientStack M i) = Sstream (quotientStack M i) := by
+      apply quotientRestoreCofactorRunStacks_preserves_quotient
+      exact hScratch
+    have hCleanup :
+        quotientFiveStackCleanupSnapshot M Srestore (quotientStack M i) =
+          Srestore (quotientStack M i) :=
+      quotientFiveStackCleanupSnapshot_preserves_quotient
+        M Srestore i hNR hW hD hR hSeen
+    rw [quotientNonterminalRestartResultStacks, hCleanup,
+      hRestoreOut, hiOut]
+    exact hStreamOut
+  · have hWork' := hWork i hNR hW hD hR hSeen hScratch hOut
+    have hStream :
+        Sstream (quotientStack M i) = [] := by
+      dsimp [Sstream]
+      rw [quotientPrepareNextInputLoopRunStacks_preserves_quotient
+        M S bits i hOut hScratch]
+      exact hWork'
+    have hRestore :
+        Srestore (quotientStack M i) = Sstream (quotientStack M i) := by
+      apply quotientRestoreCofactorRunStacks_preserves_quotient
+      exact hScratch
+    have hCleanup :
+        quotientFiveStackCleanupSnapshot M Srestore (quotientStack M i) =
+          Srestore (quotientStack M i) :=
+      quotientFiveStackCleanupSnapshot_preserves_quotient
+        M Srestore i hNR hW hD hR hSeen
+    rw [quotientNonterminalRestartResultStacks, hCleanup,
+      hRestore, hStream]
+
+/-- Derive the restart work precondition from the fixed quotient source's
+post-execution ledger. The dispatcher may seed sOUT and sQ, but every other
+source work stack remains empty. -/
+theorem quotientResultWrapperStacks_restart_work_empty
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M)
+    (w d : ℕ) (marks bits : List Bool) (source : Stacks)
+    (hInput : HighBandBinaryQuotientInput w d marks bits source)
+    (i : Fin nStacks)
+    (hiNR : i ≠ quotientDividendIndex)
+    (hiW : i ≠ quotientWidthIndex)
+    (hiD : i ≠ quotientDivisorIndex)
+    (hiR : i ≠ quotientRemainderIndex)
+    (hiSeen : i ≠ quotientSeenIndex)
+    (hiScratch : i ≠ quotientStreamScratchIndex)
+    (hiOut : i ≠ quotientStreamOutIndex) :
+    quotientResultWrapperStacks M base source (quotientStack M i) = [] := by
+  have hExec :=
+    highBandBinaryQuotient_exec_restart_work_empty w d marks bits source hInput
+  rcases hExec with ⟨hCNT, hTMP, hNT, hPREV, hBOR, hDT, hShift, hX,
+    hQ, hQMSB⟩
+  have hIndex :
+      i = quotientCountIndex ∨ i = quotientTemporaryIndex ∨
+      i = quotientDividendCopyIndex ∨ i = quotientPreviousIndex ∨
+      i = quotientBorrowIndex ∨ i = quotientDifferenceIndex ∨
+      i = quotientShiftedIndex ∨ i = quotientCandidateIndex ∨
+      i = quotientQMSBIndex := by
+    fin_cases i <;> simp_all [quotientDividendIndex, quotientWidthIndex,
+      quotientDivisorIndex, quotientRemainderIndex, quotientSeenIndex,
+      quotientStreamScratchIndex, quotientStreamOutIndex,
+      quotientCountIndex, quotientTemporaryIndex, quotientDividendCopyIndex,
+      quotientPreviousIndex, quotientBorrowIndex, quotientDifferenceIndex,
+      quotientShiftedIndex, quotientCandidateIndex, quotientQMSBIndex,
+      sW, sCNT, sNR, sD, sR, sNT, sPREV, sBOR, sS, sX, sDT, sTMP,
+      sQ, sQMSB, sOUT, sSEEN]
+  rcases hIndex with h | h | h | h | h | h | h | h | h
+  · subst i
+    simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
+      quotientStackView, quotientStack, quotientCountIndex] using hCNT
+  · subst i
+    simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
+      quotientStackView, quotientStack, quotientTemporaryIndex] using hTMP
+  · subst i
+    simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
+      quotientStackView, quotientStack, quotientDividendCopyIndex] using hNT
+  · subst i
+    simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
+      quotientStackView, quotientStack, quotientPreviousIndex] using hPREV
+  · subst i
+    simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
+      quotientStackView, quotientStack, quotientBorrowIndex] using hBOR
+  · subst i
+    simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
+      quotientStackView, quotientStack, quotientDifferenceIndex] using hDT
+  · subst i
+    simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
+      quotientStackView, quotientStack, quotientShiftedIndex] using hShift
+  · subst i
+    simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
+      quotientStackView, quotientStack, quotientCandidateIndex] using hX
+  · subst i
+    simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
+      quotientStackView, quotientStack, quotientQMSBIndex] using hQMSB
+
+/-- A complete quotient restart snapshot has all sixteen quotient stacks
+empty. This is the stack-reset invariant needed to call the factoring machine
+again after loading the next cofactor. -/
+theorem quotientNonterminalRestartResultStacks_allQuotientEmpty
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M)
+    (source : Stacks) (bits seedScratch : List Bool)
+    (hInput : HighBandBinaryQuotientInput
+      (source sW).length (highBandBinaryValueLSB (source sD)) (source sW)
+      (source sNR) source)
+    (hNext : base (nextInputBuffer M) = []) :
+    ∀ i : Fin nStacks,
+      quotientNonterminalRestartResultStacks M
+        (quotientResultWrapperStacks M base source) bits seedScratch
+        (quotientStack M i) = [] := by
+  classical
+  let S := quotientResultWrapperStacks M base source
+  have hWork :
+      ∀ i : Fin nStacks,
+        i ≠ quotientDividendIndex →
+        i ≠ quotientWidthIndex →
+        i ≠ quotientDivisorIndex →
+        i ≠ quotientRemainderIndex →
+        i ≠ quotientSeenIndex →
+        i ≠ quotientStreamScratchIndex →
+        i ≠ quotientStreamOutIndex →
+        S (quotientStack M i) = [] := by
+    intro i hiNR hiW hiD hiR hiSeen hiScratch hiOut
+    exact quotientResultWrapperStacks_restart_work_empty M base
+      (source sW).length (highBandBinaryValueLSB (source sD))
+      (source sW) (source sNR) source hInput i
+      hiNR hiW hiD hiR hiSeen hiScratch hiOut
+  exact quotientNonterminalRestartResultStacks_quotient_empty
+    M S bits seedScratch hWork
+
+end HighBandBinaryQuotientTM2RestartIteration
+end ThreeTen
+end DirichletDivisor
