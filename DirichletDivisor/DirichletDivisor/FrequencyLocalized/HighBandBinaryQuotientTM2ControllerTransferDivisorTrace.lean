@@ -153,6 +153,37 @@ theorem quotientTransferDivisorRunStacks_factor
   rw [quotientTransferDivisorRunStacks_divisor,
     List.reverse_reverse]
 
+/-- With the alignment zero-padding already on sD, transferring a canonical
+factor word reconstructs its LSB-first encoding followed by those high zeroes. -/
+theorem quotientTransferDivisorRunStacks_factor_padded
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (factorBits : List Bool) (w e : ℕ)
+    (prior : List (QuotientLiftGlobalAlphabet M (quotientTransferDStack M)))
+    (hDivisor : S (quotientTransferDStack M) =
+      quotientAlignDivisorWord M (w - e) ++ prior) :
+    quotientTransferDivisorRunStacks M S factorBits.reverse
+      (quotientTransferDStack M) =
+        factorBits ++ (quotientAlignDivisorWord M (w - e) ++ prior) := by
+  rw [quotientTransferDivisorRunStacks_factor, hDivisor]
+
+/-- Factor-specific form of the transfer reachability theorem. -/
+theorem quotientTransferDivisor_factor_reaches
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (state : Option Bool) (factorBits : List Bool)
+    (hQ : S (quotientTransferQStack M) = factorBits.reverse) :
+    Turing.TM2.Reaches
+      (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientTransferDivisorLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      { l := some (Sum.inr
+          (quotientProgramNodeLabel (progNodeEntry binaryQuotientProgram)))
+        var := quotientEmbedState M none
+        stk := quotientTransferDivisorRunStacks M S factorBits.reverse } := by
+  exact quotientTransferDivisor_reaches M S state factorBits.reverse hQ
+
 end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
 end DirichletDivisor
