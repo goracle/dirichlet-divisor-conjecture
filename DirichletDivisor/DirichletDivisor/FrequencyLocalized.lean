@@ -39,6 +39,7 @@ import DirichletDivisor.FrequencyLocalized.CubicFarPart
 import DirichletDivisor.FrequencyLocalized.CubicFarEval
 import DirichletDivisor.FrequencyLocalized.CubicEMMainContinuous
 import DirichletDivisor.FrequencyLocalized.CubicZeroFreq
+import DirichletDivisor.FrequencyLocalized.CubicNearTaylor
 import DirichletDivisor.FrequencyLocalized.LowEvaluatorTerms
 import DirichletDivisor.FrequencyLocalized.CubicMomentTable
 import DirichletDivisor.FrequencyLocalized.CubicEnvelope
