@@ -1,6 +1,6 @@
 # Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
-## Authoritative live checkpoint (2026-12-17; refreshed after divisor-transfer validation)
+## Authoritative live checkpoint (2026-12-17; refreshed after source-invariant validation)
 
 This section supersedes older progress snapshots and "awaiting validation"
 statements below. Historical sections remain useful for design rationale;
@@ -82,15 +82,24 @@ machine `TM2OutputsInTime` / transition-overhead theorem. Keep source
 `Prog.cost`, the separate restarted-call trace, and the combined finite-TM2
 transition count distinct.
 
-**Next compiler-simulation foundation (new source; awaits local build):**
+**Source stack invariant (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2SourceInvariant` proves that any source
 `Prog` which does not mention a stack index leaves that stack unchanged,
-including across nested reads, sequences, and loops. Its loop lemma is the
-invariant needed to show that a compiled loop consumes precisely the
-controller word specified by `Prog.loopExec`. The next module will use this
-to prove configuration-level multi-step reachability for the whole compiled
-`binaryQuotientProgram`; the single-statement compiler and lift lemmas alone
-do not provide that result.
+including across nested reads, sequences, and loops. It also derives the
+loop-body non-use condition from the source `WF) predicate. This is the
+controller-preservation fact needed to show that a compiled loop consumes
+exactly the word specified by `Prog.loopExec`.
+
+**Compiled-label context (new source; awaits local build):**
+`HighBandBinaryQuotientTM2CompileContext` records, inductively, how each
+read/sequence/loop subtree is embedded into the complete quotient syntax-tree
+label type and which static continuation its exit uses. Its lookup theorem
+identifies the actual global table entry with the subtree's `compileAt`
+statement; the accompanying step theorem lifts the existing local
+`compileAt_entry_step` to every recorded subtree occurrence. This removes
+the label-table identification gap before proving whole-program
+configuration-level `Reaches`. It is not itself the multi-step simulation
+or a time bound.
 
 **Other live blockers:** the one-call minFac theorem remains a conditional
 external input (machine-checked but AI-generated and not human-audited).
