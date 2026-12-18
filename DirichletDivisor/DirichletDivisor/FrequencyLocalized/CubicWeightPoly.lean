@@ -67,11 +67,12 @@ theorem inv_pole_poly_approx (τ k₀ k : ℂ) (hτ : τ ≠ k₀) {ρ : ℝ} (h
     refine sum_congr rfl fun j _ => ?_
     rw [hu, div_pow]
     field_simp
+    ring
   have hmain : 1 / (τ - k) - ∑ j ∈ range J, (k - k₀) ^ j / (τ - k₀) ^ (j + 1) =
       (1 / (τ - k₀)) * (1 / (1 - u) - ∑ j ∈ range J, u ^ j) := by
-    rw [hsum, hτk, mul_sub]
-    congr 1
-    rw [one_div_mul_one_div]
+    rw [hsum, hτk]
+    simp only [one_div, mul_inv]
+    ring
   rw [hmain, norm_mul, norm_div, norm_one]
   have hnd : 0 < ‖τ - k₀‖ := norm_pos_iff.mpr hd
   have htail := geom_inv_tail u J hρ hk
