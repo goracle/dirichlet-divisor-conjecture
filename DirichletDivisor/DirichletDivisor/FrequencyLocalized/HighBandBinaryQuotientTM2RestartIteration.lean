@@ -317,6 +317,146 @@ private theorem quotientRestoreCofactor_ne_minFac
   intro h
   cases h
 
+/-- One factor-save iteration preserves every stack outside its four
+resources: minFac output, factor accumulator, divisor scratch, and count. -/
+theorem quotientSaveFactorPushStacks_preserves
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool)
+    (k : HighBandMinFacQuotientStackIndex M)
+    (hOut : k ≠ quotientFactorOutputStack M)
+    (hAcc : k ≠ factorAccumulator M)
+    (hQ : k ≠ quotientStack M quotientFactorQIndex)
+    (hCount : k ≠ quotientStack M quotientFactorCountIndex) :
+    quotientSaveFactorPushStacks M S bit bits k = S k := by
+  classical
+  unfold quotientSaveFactorPushStacks
+  simp [Function.update_of_ne, hOut, hAcc, hQ, hCount]
+
+/-- The factor-save delimiter preserves every stack other than output and
+accumulator. -/
+theorem quotientSaveFactorDoneStacks_preserves
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (k : HighBandMinFacQuotientStackIndex M)
+    (hOut : k ≠ quotientFactorOutputStack M)
+    (hAcc : k ≠ factorAccumulator M) :
+    quotientSaveFactorDoneStacks M S k = S k := by
+  classical
+  unfold quotientSaveFactorDoneStacks
+  exact (Function.update_of_ne hOut _ _).trans
+    (Function.update_of_ne hAcc _ _)
+
+/-- The complete factor-save loop preserves every stack outside its four
+resources. -/
+theorem quotientSaveFactorRunStacks_preserves
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bits : List Bool)
+    (k : HighBandMinFacQuotientStackIndex M)
+    (hOut : k ≠ quotientFactorOutputStack M)
+    (hAcc : k ≠ factorAccumulator M)
+    (hQ : k ≠ quotientStack M quotientFactorQIndex)
+    (hCount : k ≠ quotientStack M quotientFactorCountIndex) :
+    quotientSaveFactorRunStacks M S bits k = S k := by
+  classical
+  induction bits generalizing S with
+  | nil =>
+      exact quotientSaveFactorDoneStacks_preserves M S k hOut hAcc
+  | cons bit bits ih =>
+      change quotientSaveFactorRunStacks M
+          (quotientSaveFactorPushStacks M S bit bits) bits k = S k
+      rw [ih]
+      exact quotientSaveFactorPushStacks_preserves M S bit bits k
+        hOut hAcc hQ hCount
+
+/-- A divisor-transfer iteration preserves any stack outside sQ and sD. -/
+theorem quotientTransferDivisorPushStacks_preserves
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool)
+    (k : HighBandMinFacQuotientStackIndex M)
+    (hQ : k ≠ quotientTransferQStack M)
+    (hD : k ≠ quotientTransferDStack M) :
+    quotientTransferDivisorPushStacks M S bit bits k = S k := by
+  classical
+  unfold quotientTransferDivisorPushStacks
+  exact (Function.update_of_ne hQ _ _).trans
+    (Function.update_of_ne hD _ _)
+
+/-- Divisor-transfer exhaustion clears sQ and leaves every other stack
+unchanged. -/
+theorem quotientTransferDivisorDoneStacks_preserves
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (k : HighBandMinFacQuotientStackIndex M)
+    (hQ : k ≠ quotientTransferQStack M) :
+    quotientTransferDivisorDoneStacks M S k = S k := by
+  classical
+  unfold quotientTransferDivisorDoneStacks
+  exact Function.update_of_ne hQ _ _
+
+/-- The full divisor-transfer loop preserves every stack outside sQ and sD. -/
+theorem quotientTransferDivisorRunStacks_preserves
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bits : List Bool)
+    (k : HighBandMinFacQuotientStackIndex M)
+    (hQ : k ≠ quotientTransferQStack M)
+    (hD : k ≠ quotientTransferDStack M) :
+    quotientTransferDivisorRunStacks M S bits k = S k := by
+  induction bits generalizing S with
+  | nil =>
+      exact quotientTransferDivisorDoneStacks_preserves M S k hQ
+  | cons bit bits ih =>
+      change quotientTransferDivisorRunStacks M
+          (quotientTransferDivisorPushStacks M S bit bits) bits k = S k
+      rw [ih]
+      exact quotientTransferDivisorPushStacks_preserves M S bit bits k hQ hD
+
+/-- The four-stage division setup leaves the persistent cofactor buffer
+unchanged. -/
+theorem quotientSetupAtDivision_preserves_persistentCofactor
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (factorBits : List Bool) (width : ℕ) :
+    quotientSetupAtDivision M S factorBits width
+        (persistentCofactor M) =
+      S (persistentCofactor M) := by
+  classical
+  unfold quotientSetupAtDivision
+  have hSave :=
+    quotientSaveFactorRunStacks_preserves M S factorBits
+      (persistentCofactor M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hAlign :=
+    quotientAlignRunStacks_preserves M
+      (quotientSaveFactorRunStacks M S factorBits) width factorBits.length
+      (persistentCofactor M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hRestore :=
+    quotientRestoreWidthRunStacks_preserves M
+      (quotientAlignRunStacks M
+        (quotientSaveFactorRunStacks M S factorBits) width factorBits.length)
+      width (persistentCofactor M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hTransfer :=
+    quotientTransferDivisorRunStacks_preserves M
+      (quotientRestoreWidthRunStacks M width
+        (quotientAlignRunStacks M
+          (quotientSaveFactorRunStacks M S factorBits) width factorBits.length))
+      factorBits.reverse (persistentCofactor M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  exact hTransfer.trans (hRestore.trans (hAlign.trans hSave))
+
 /-- Factor-save consumes the minFac output stack but preserves every
 other original minFac stack. -/
 theorem quotientSaveFactorRunStacks_preserves_minFac
