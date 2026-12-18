@@ -1,6 +1,6 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-## Live controller checkpoint (2026-12-17; refreshed after factor-save validation)
+## Live controller checkpoint (2026-12-17; refreshed after divisor-transfer validation)
 
 The user has confirmed a green build through
 `HighBandBinaryQuotientTM2ControllerFactorSaveRun`. The green
@@ -31,19 +31,20 @@ factor-length markers, zero-pads exactly `w-e` positions on sD, stashes all
 `w` width markers on sNT, and reaches width restoration. This does not
 charge the loop's transition count.
 
-The next proof target is to transfer the buffered MSB-first factor word onto
-sD in the LSB-first orientation required by the source quotient program.
-The width-restoration phase has now been formalized in
+The setup path is now build-validated through the quotient root.
 `HighBandBinaryQuotientTM2ControllerRestoreWidthSteps` and
-`...RestoreWidthTrace`: it empties sNT, rebuilds the exact width-marker word
-on sW, and reaches the divisor-transfer label. The user has confirmed this import chain green. The new divisor-transfer
-phase is now formalized in `HighBandBinaryQuotientTM2ControllerTransferDivisorSteps`
-and `...TransferDivisorTrace`; it empties sQ, reverses the word while
-pushing it onto sD, and reaches the quotient syntax-tree root. For the
-factor-save buffer `factorBits.reverse`, this restores `factorBits` ahead of
-the aligned zero padding. This divisor-transfer addition awaits local build
-validation. The complete compiled quotient
-execution remains a separate multi-step simulation obligation.
+`...RestoreWidthTrace` empty sNT, rebuild the exact width-marker word on
+sW, and reach divisor transfer. The user has now also confirmed
+`HighBandBinaryQuotientTM2ControllerTransferDivisorSteps` and
+`...TransferDivisorTrace` green: they empty sQ, reverse its MSB-first word
+onto sD, and reach the quotient syntax-tree root. For factor-save's
+`factorBits.reverse` buffer, this reconstructs canonical LSB-first
+`factorBits` ahead of the alignment zero padding.
+
+The next proof target is the complete compiled quotient execution. The
+current syntax-tree compiler, root/statement-step lemmas, and one-statement
+lift do not yet establish a multi-step simulation of
+`binaryQuotientProgram`.
 
 The subsequent large gap is the complete compiled quotient execution:
 the current compiler/table and one-statement lift do not establish a
