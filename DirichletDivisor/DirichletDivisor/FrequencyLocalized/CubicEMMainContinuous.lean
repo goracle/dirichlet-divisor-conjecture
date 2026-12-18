@@ -19,6 +19,7 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 open Finset Set intervalIntegral
+open scoped Nat
 
 /-- Joint smoothness of the cubic integrand in `(x, y)`. -/
 theorem cubicIntegrand_joint_contDiff (K j : ℕ) (c : ℝ) (m : ℕ) :
