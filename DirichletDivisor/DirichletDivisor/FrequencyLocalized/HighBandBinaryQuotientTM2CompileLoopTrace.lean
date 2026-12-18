@@ -112,7 +112,7 @@ theorem compileLoop_reaches_of_body_traces
                 (some (embed (progNodeEntry (.loop k pt pf)))) v T) =
               some (quotientConfig binaryQuotientProgram exit none T) := by
           rw [hStep0]
-          simp [compileAtEntryConfig, hT, hUpdate, quotientConfig]
+          simp [compileAtEntryConfig, hT, hUpdate]
         exact ⟨none, quotient_reaches_of_step hStep⟩
     | cons bit bits ih =>
         intro T v hT
@@ -129,8 +129,7 @@ theorem compileLoop_reaches_of_body_traces
                     (some (embed (Sum.inr (Sum.inr (progNodeEntry pf)))))
                     (some false) T₁) := by
               rw [hStep0]
-              simp [compileAtEntryConfig, hT, T₁, quotientConfig,
-                quotientStackView_update]
+              simp [compileAtEntryConfig, hT, T₁]
             have hHead := quotient_reaches_of_step hStep
             obtain ⟨v₁, hBody⟩ := hFalse T₁
             have hController : (Prog.exec pf T₁) k = bits := by
@@ -159,8 +158,7 @@ theorem compileLoop_reaches_of_body_traces
                     (some (embed (Sum.inr (Sum.inl (progNodeEntry pt)))))
                     (some true) T₁) := by
               rw [hStep0]
-              simp [compileAtEntryConfig, hT, T₁, quotientConfig,
-                quotientStackView_update]
+              simp [compileAtEntryConfig, hT, T₁]
             have hHead := quotient_reaches_of_step hStep
             obtain ⟨v₁, hBody⟩ := hTrue T₁
             have hController : (Prog.exec pt T₁) k = bits := by
