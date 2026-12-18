@@ -1952,6 +1952,216 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
   rw [← hInitialStacks]
   exact hRound
 
+/-- Load the quotient from a clean nonterminal restart port and begin
+the next actual minFac/quotient factor round.
+
+The hypotheses identify the two restart encodings:
+* nextInputBuffer contains the controller's load-order word;
+* persistentCofactor contains the same quotient in canonical LSB-first order.
+
+The reset hypotheses ensure that every quotient work stack and every
+original minFac stack is empty at entry. The loader therefore reconstructs
+the exact next minFac input while preserving the factor accumulator. -/
+theorem quotientRestart_reaches_nextFactorRound
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (loadBits cofactorBits : List Bool)
+    (q : ℕ)
+    (hQ : ∀ i : Fin nStacks, S (quotientStack M i) = [])
+    (hMinFac : ∀ k : M.machine.tm.K, S (Sum.inl k) = [])
+    (hNextBuffer :
+      S (nextInputBuffer M) = quotientNextWord M loadBits)
+    (hCofactor :
+      S (persistentCofactor M) = quotientCofactorWord M cofactorBits)
+    (hEncoding : cofactorBits = Computability.encodeNat q)
+    (hLoadOrder : loadBits.reverse = cofactorBits)
+    (hq : 0 < q) :
+    ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := S }
+        final
+      ∧ (final.l = none ∧ Computability.encodeNat q = [true] ∨
+        (final.l = some (Sum.inr (.inl (true, true)))
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ ∃ tail : List Bool,
+              Computability.encodeNat (q / Nat.minFac q) = false :: tail
+              ∧ final.stk (nextInputBuffer M) =
+                  quotientNextWord M (tail.reverse ++ [false])
+              ∧ final.stk (persistentCofactor M) =
+                  quotientCofactorWord M (false :: tail)) ∨
+        (final.l = some (Sum.inr (.inl (true, true)))
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ ∃ bit : Bool, ∃ tail : List Bool,
+              Computability.encodeNat (q / Nat.minFac q) = true :: bit :: tail
+              ∧ final.stk (nextInputBuffer M) =
+                  quotientNextWord M (tail.reverse ++ [bit, true])
+              ∧ final.stk (persistentCofactor M) =
+                  quotientCofactorWord M (true :: bit :: tail))) := by
+  classical
+  let S₀ := persistentStacksOfQuotient M S
+  let loadWord :
+      List (PersistentControllerAlphabet M (persistentInputStack M)) :=
+    quotientNextWord M loadBits
+  let S₁ := persistentLoadInputRunStacks M S₀ loadWord
+  let base : QuotientAuxStackFamily M := quotientInitialAuxBase M S₁
+
+  have hLift :
+      persistentControllerLiftStacks M S₀ = S :=
+    persistentControllerLiftStacks_ofQuotient M S hQ
+
+  have hNext :
+      S₀ (persistentNextInputStack M) = loadWord := by
+    simpa [S₀, loadWord, persistentStacksOfQuotient,
+      persistentNextInputStack, persistentControllerStack,
+      nextInputBuffer, persistentControllerStackAlphabet] using hNextBuffer
+
+  have hLoad :=
+    persistentLoadInput_reaches_from_global_state
+      M S₀ loadWord (quotientEmbedState M none) hNext
+
+  have hLoad' :
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := S }
+        { l := some (Sum.inr quotientPrepareDividendLabel)
+          var := Sum.inl M.machine.tm.initialState
+          stk := persistentControllerLiftStacks M S₁ } := by
+    simpa [hLift, S₁] using hLoad
+
+  have hInput₀ :
+      S₀ (persistentInputStack M) = [] := by
+    simpa [S₀, persistentStacksOfQuotient,
+      persistentInputStack, persistentControllerStack,
+      persistentControllerStackAlphabet] using hMinFac M.machine.tm.k₀
+
+  have hInputLoaded :
+      S₁ (persistentInputStack M) =
+        highBandMinFacQuotientInput M q := by
+    rw [persistentLoadInputRunStacks_input]
+    simp [S₁, loadWord, hInput₀, hLoadOrder, hEncoding,
+      quotientNextWord, highBandMinFacQuotientInput]
+
+  have hNextLoaded :
+      S₁ (persistentNextInputStack M) = [] :=
+    persistentLoadInputRunStacks_next M S₀ loadWord
+
+  have hCofactor₀ :
+      S₀ (persistentCofactorStack M) =
+        quotientCofactorWord M cofactorBits := by
+    simpa [S₀, persistentStacksOfQuotient,
+      persistentCofactorStack, persistentControllerStack,
+      persistentCofactor, persistentControllerStackAlphabet] using hCofactor
+
+  have hCofactorLoaded :
+      S₁ (persistentCofactorStack M) =
+        quotientCofactorWord M cofactorBits := by
+    calc
+      S₁ (persistentCofactorStack M) =
+          S₀ (persistentCofactorStack M) :=
+        persistentLoadInputRunStacks_preserves M S₀ loadWord
+          (persistentCofactorStack M)
+          (by intro h; cases h)
+          (by intro h; cases h)
+      _ = quotientCofactorWord M cofactorBits := hCofactor₀
+
+  have hOtherLoaded :
+      ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₀ →
+        S₁ (.inl k) = [] := by
+    intro k hk
+    have h0 : S₀ (.inl k) = [] := by
+      simpa [S₀, persistentStacksOfQuotient,
+        persistentControllerStack, persistentControllerStackAlphabet] using
+        hMinFac k
+    have hInputNe :
+        (.inl k : PersistentControllerStackIndex M) ≠
+          persistentInputStack M := by
+      intro h
+      change Sum.inl k = Sum.inl M.machine.tm.k₀ at h
+      injection h with h'
+      exact hk h'
+    have hNextNe :
+        (.inl k : PersistentControllerStackIndex M) ≠
+          persistentNextInputStack M := by
+      intro h
+      cases h
+    calc
+      S₁ (.inl k) = S₀ (.inl k) :=
+        persistentLoadInputRunStacks_preserves M S₀ loadWord
+          (.inl k) hInputNe hNextNe
+      _ = [] := h0
+
+  have hbase : QuotientMinFacCallStart M q base := by
+    constructor
+    · change cast (congrArg List
+          (persistentControllerStackAlphabet M (.inr (false, false))))
+          (S₁ (.inr (false, false))) = []
+      simpa [persistentNextInputStack, quotientInitialAuxBase] using hNextLoaded
+    constructor
+    · change cast (congrArg List
+          (persistentControllerStackAlphabet M (.inr (true, false))))
+          (S₁ (.inr (true, false))) =
+        quotientCofactorWord M (Computability.encodeNat q)
+      rw [hCofactorLoaded, hEncoding]
+      rfl
+    · intro i
+      rfl
+
+  have hInitialStacks :
+      quotientMinFacInitialStacks M q base =
+        persistentControllerLiftStacks M S₁ := by
+    funext k
+    cases k with
+    | inl k =>
+        by_cases hk : k = M.machine.tm.k₀
+        · subst k
+          have hInit :
+              (Turing.initList M.machine.tm
+                (List.map M.machine.inputAlphabet.invFun
+                  (Computability.encodeNat q))).stk M.machine.tm.k₀ =
+                List.map M.machine.inputAlphabet.invFun
+                  (Computability.encodeNat q) :=
+            quotientInitList_input M.machine.tm _
+          simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+            persistentControllerLiftStacks, hInputLoaded, hInit,
+            highBandMinFacQuotientInput, persistentInputStack]
+        · have hInit :
+              (Turing.initList M.machine.tm
+                (List.map M.machine.inputAlphabet.invFun
+                  (Computability.encodeNat q))).stk k = [] :=
+            quotientInitList_other M.machine.tm _ k hk
+          have hLoaded : S₁ (.inl k) = [] := hOtherLoaded k hk
+          simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+            persistentControllerLiftStacks, hInit, hLoaded,
+            quotientInitialAuxBase]
+    | inr i =>
+        cases i with
+        | inl phase =>
+            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+              quotientInitialAuxBase, persistentControllerLiftStacks,
+              persistentControllerStackAlphabet]
+        | inr i =>
+            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+              quotientInitialAuxBase, persistentControllerLiftStacks]
+
+  obtain ⟨final, hRound, hEnd⟩ :=
+    quotientMinFacCall_reaches_factorRound_with_full_reset
+      M q hq base hbase
+  have hRound' :
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientPrepareDividendLabel)
+          var := Sum.inl M.machine.tm.initialState
+          stk := persistentControllerLiftStacks M S₁ }
+        final := by
+    rw [← hInitialStacks]
+    exact hRound
+  exact ⟨final, hLoad'.trans hRound', hEnd⟩
+
 end HighBandBinaryQuotientTM2RestartIteration
 end ThreeTen
 end DirichletDivisor
