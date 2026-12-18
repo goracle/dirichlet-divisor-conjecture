@@ -112,7 +112,7 @@ suffix.
 `HighBandBinaryQuotientTM2CompileTrace` proves, by structural recursion,
 that every well-formed source subtree in a valid compile context is simulated
 by the *actual global quotient TM2 table*: it reaches the source
-`Prog.exec) stack result at the subtree's static exit. Read branches and
+`Prog.exec` stack result at the subtree's static exit. Read branches and
 sequences compose their child traces; loops use the preceding controller
 trace theorem. It also specializes to `binaryQuotientProgram` at the root.
 This is configuration-level reflexive-transitive reachability, not a timed
