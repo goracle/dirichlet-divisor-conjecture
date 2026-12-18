@@ -28,6 +28,7 @@ open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
 open HighBandBinaryQuotientTM2Compiler
 open HighBandBinaryQuotientTM2Step
+open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2LiftTraceOver
