@@ -525,6 +525,132 @@ theorem quotientResultWrapperStacks_restart_work_empty
     simpa [quotientResultWrapperStacks, quotientLiftStacksOver,
       quotientStackView, quotientStack, quotientQMSBIndex] using hQMSB
 
+/-- The even dispatcher changes only sOUT, the next-input buffer, and
+sQ; every other quotient stack retains its previous word. -/
+theorem quotientEvenNonterminalDispatchStacks_preserves_quotient
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M) (bits : List Bool)
+    (i : Fin nStacks)
+    (hOut : i ≠ quotientOutputIndex)
+    (hScratch : i ≠ quotientQIndex) :
+    quotientEvenNonterminalDispatchStacks M S bits
+      (quotientStack M i) = S (quotientStack M i) := by
+  classical
+  have hOutStack :
+      quotientStack M i ≠ quotientStack M quotientOutputIndex := by
+    intro h
+    exact hOut (quotientStack_injective M h)
+  have hScratchStack :
+      quotientStack M i ≠ quotientStack M quotientQIndex := by
+    intro h
+    exact hScratch (quotientStack_injective M h)
+  have hNextStack := quotientStack_ne_nextInput M i
+  unfold quotientEvenNonterminalDispatchStacks
+  exact (Function.update_of_ne hScratchStack _ _).trans
+    ((Function.update_of_ne hNextStack _ _).trans
+      (Function.update_of_ne hOutStack _ _))
+
+/-- The odd dispatcher changes only sOUT, the next-input buffer, and sQ;
+all other quotient stacks retain their pre-dispatch contents. -/
+theorem quotientOddAfterSecondScratchPush_preserves_quotient
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool)
+    (i : Fin nStacks)
+    (hOut : i ≠ quotientOutputIndex)
+    (hScratch : i ≠ quotientQIndex) :
+    quotientOddAfterSecondScratchPush M S bit bits
+      (quotientStack M i) = S (quotientStack M i) := by
+  classical
+  have hOutStack :
+      quotientStack M i ≠ quotientStack M quotientOutputIndex := by
+    intro h
+    exact hOut (quotientStack_injective M h)
+  have hScratchStack :
+      quotientStack M i ≠ quotientStack M quotientQIndex := by
+    intro h
+    exact hScratch (quotientStack_injective M h)
+  have hNextStack := quotientStack_ne_nextInput M i
+  unfold quotientOddAfterSecondScratchPush
+    quotientOddAfterSecondBufferPush quotientOddAfterSecondPop
+    quotientOddAfterFirstScratchPush quotientOddAfterFirstBufferPush
+    quotientOddAfterFirstPop
+  exact (Function.update_of_ne hScratchStack _ _).trans
+    ((Function.update_of_ne hNextStack _ _).trans
+      ((Function.update_of_ne hOutStack _ _).trans
+        ((Function.update_of_ne hScratchStack _ _).trans
+          ((Function.update_of_ne hNextStack _ _).trans
+            (Function.update_of_ne hOutStack _ _)))))
+
+/-- All quotient work stacks are empty after an even quotient has been
+dispatched and the stream/restore/cleanup suffix has completed. -/
+theorem quotientEvenNonterminalRestartResultStacks_allQuotientEmpty
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M)
+    (w d : ℕ) (marks dividend : List Bool) (source tail : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks dividend source) :
+    ∀ i : Fin nStacks,
+      quotientNonterminalRestartResultStacks M
+        (quotientEvenNonterminalDispatchStacks M
+          (quotientResultWrapperStacks M base source) tail)
+        tail [false] (quotientStack M i) = [] := by
+  let S := quotientResultWrapperStacks M base source
+  have hWork :
+      ∀ i : Fin nStacks,
+        i ≠ quotientDividendIndex →
+        i ≠ quotientWidthIndex →
+        i ≠ quotientDivisorIndex →
+        i ≠ quotientRemainderIndex →
+        i ≠ quotientSeenIndex →
+        i ≠ quotientStreamScratchIndex →
+        i ≠ quotientStreamOutIndex →
+        (quotientEvenNonterminalDispatchStacks M S tail)
+          (quotientStack M i) = [] := by
+    intro i hNR hW hD hR hSeen hScratch hOut
+    rw [quotientEvenNonterminalDispatchStacks_preserves_quotient
+      M S tail i hOut hScratch]
+    exact quotientResultWrapperStacks_restart_work_empty
+      M base w d marks dividend source hInput i
+      hNR hW hD hR hSeen hScratch hOut
+  exact quotientNonterminalRestartResultStacks_quotient_empty
+    M (quotientEvenNonterminalDispatchStacks M S tail)
+    tail [false] hWork
+
+/-- All quotient work stacks are empty after an odd quotient has been
+dispatched and the stream/restore/cleanup suffix has completed. -/
+theorem quotientOddNonterminalRestartResultStacks_allQuotientEmpty
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M)
+    (w d : ℕ) (marks dividend : List Bool) (source : Stacks)
+    (bit : Bool) (tail : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks dividend source) :
+    ∀ i : Fin nStacks,
+      quotientNonterminalRestartResultStacks M
+        (quotientOddAfterSecondScratchPush M
+          (quotientResultWrapperStacks M base source) bit tail)
+        tail [bit, true] (quotientStack M i) = [] := by
+  let S := quotientResultWrapperStacks M base source
+  have hWork :
+      ∀ i : Fin nStacks,
+        i ≠ quotientDividendIndex →
+        i ≠ quotientWidthIndex →
+        i ≠ quotientDivisorIndex →
+        i ≠ quotientRemainderIndex →
+        i ≠ quotientSeenIndex →
+        i ≠ quotientStreamScratchIndex →
+        i ≠ quotientStreamOutIndex →
+        (quotientOddAfterSecondScratchPush M S bit tail)
+          (quotientStack M i) = [] := by
+    intro i hNR hW hD hR hSeen hScratch hOut
+    rw [quotientOddAfterSecondScratchPush_preserves_quotient
+      M S bit tail i hOut hScratch]
+    exact quotientResultWrapperStacks_restart_work_empty
+      M base w d marks dividend source hInput i
+      hNR hW hD hR hSeen hScratch hOut
+  exact quotientNonterminalRestartResultStacks_quotient_empty
+    M (quotientOddAfterSecondScratchPush M S bit tail)
+    tail [bit, true] hWork
+
 /-- A complete quotient restart snapshot has all sixteen quotient stacks
 empty. This is the stack-reset invariant needed to call the factoring machine
 again after loading the next cofactor. -/
