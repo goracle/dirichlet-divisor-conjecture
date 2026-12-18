@@ -659,11 +659,13 @@ nonterminal restart branch. The current nonterminal loop and cleanup
 additions are recorded in the authoritative live checkpoint at the top of
 this roadmap and await their next local build.
 
-## Factor-round composition (2026-12-18; user-confirmed green)
+## Factor-round composition and global-state bridge (2026-12-18; current extension pending build)
 
-The user has now confirmed a green build through
-`DirichletDivisor/FrequencyLocalized/HighBandBinaryQuotientTM2FactorRound.lean`
-and its `FrequencyLocalized.lean` aggregator import.
+The user confirmed a green build for the original factor-round composition
+and its aggregator import. After that checkpoint, I generalized the
+factor-save and factor-round entry states from `Option Bool` to the actual
+global minFac return state, and Claude landed follow-up elaboration fixes.
+Those post-green edits are not yet covered by a new build.
 
 The new theorem `quotientSetupAtDivision_reaches_quotientRoot` composes the
 four configuration-level controller traces in the live combined table:
@@ -685,9 +687,10 @@ derive `HighBandBinaryQuotientSetupStart` from an actual minFac execution.
 It also does not yet prove the accumulated-factor/cofactor product invariant,
 canonical factor-list output, or the combined TM2 time bound.
 
-**Validation:** the user-confirmed green build now covers this factor-round
-module and aggregator import. The next module described below was added only
-after that confirmation and remains unvalidated.
+**Validation:** the original factor-round checkpoint was user-confirmed green;
+the current global-state extension in this same file is post-checkpoint and
+build-pending. The separate minFac-call module described below is also
+build-pending.
 
 ## Actual minFac-call bridge into factor-round (2026-12-18; build validation pending)
 
