@@ -1885,12 +1885,20 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
           ∧ (∃ tail : List Bool,
-              Computability.encodeNat (n / Nat.minFac n) = false :: tail)) ∨
+              Computability.encodeNat (n / Nat.minFac n) = false :: tail
+              ∧ final.stk (nextInputBuffer M) =
+                  quotientNextWord M (tail.reverse ++ [false])
+              ∧ final.stk (persistentCofactor M) =
+                  quotientCofactorWord M (false :: tail))) ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
           ∧ (∃ bit : Bool, ∃ tail : List Bool,
-              Computability.encodeNat (n / Nat.minFac n) = true :: bit :: tail))) := by
+              Computability.encodeNat (n / Nat.minFac n) = true :: bit :: tail
+              ∧ final.stk (nextInputBuffer M) =
+                  quotientNextWord M (tail.reverse ++ [bit, true])
+              ∧ final.stk (persistentCofactor M) =
+                  quotientCofactorWord M (true :: bit :: tail))) := by
   obtain ⟨Sfinal, hReach, hInput, hCofactor, hScratch, hNext,
     hOtherMinFac⟩ := quotientInitialRestore_reaches M n
   let base : QuotientAuxStackFamily M := quotientInitialAuxBase M Sfinal
