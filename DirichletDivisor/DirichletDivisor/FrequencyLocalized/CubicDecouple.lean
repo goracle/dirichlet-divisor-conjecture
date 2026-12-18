@@ -107,8 +107,19 @@ theorem cubic_decouple (n j : ℕ) (a b c : ℝ) :
       (((k : ℕ) : ℂ) ^ j * unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2 + c * (k : ℝ) ^ 3)) *
         unitPhase (x * (((k : ℤ) - (m : ℤ) : ℤ) : ℝ)) := fun m k =>
     continuous_const.mul (unitPhase_continuous.comp (continuous_id.mul continuous_const))
-  rw [integral_sum_comm _ _ _ _ (fun m _ =>
-    (continuous_finset_sum _ fun k _ => hcont m k).intervalIntegrable _ _)]
+  have hcs : ∀ m : ℕ, Continuous fun x : ℝ => ∑ k ∈ range n,
+      (((k : ℕ) : ℂ) ^ j * unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2 + c * (k : ℝ) ^ 3)) *
+        unitPhase (x * (((k : ℤ) - (m : ℤ) : ℤ) : ℝ)) := fun m => by
+    first
+      | exact continuous_finset_sum _ fun k _ => hcont m k
+      | exact continuous_finsetSum _ fun k _ => hcont m k
+      | exact continuous_finsetSum _ fun k _ => hcont m k
+      | exact Continuous.finsetSum fun k _ => hcont m k
+      | exact Continuous.finset_sum _ fun k _ => hcont m k
+  rw [integral_sum_comm _ (fun m x => ∑ k ∈ range n,
+      (((k : ℕ) : ℂ) ^ j * unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2 + c * (k : ℝ) ^ 3)) *
+        unitPhase (x * (((k : ℤ) - (m : ℤ) : ℤ) : ℝ))) _ _
+    (fun m _ => (hcs m).intervalIntegrable _ _)]
   have hinner : ∀ m ∈ range n,
       ∫ x in (-(1 / 2) : ℝ)..(1 / 2), ∑ k ∈ range n,
         (((k : ℕ) : ℂ) ^ j * unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2 + c * (k : ℝ) ^ 3)) *
