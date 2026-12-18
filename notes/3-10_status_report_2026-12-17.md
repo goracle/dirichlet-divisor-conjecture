@@ -98,8 +98,8 @@ Contract layer is 100% (block expansions, coefficient/phase/endpoint adapters, a
 - Honest cautions:
   - Everything I know about Hiary's paper (arXiv 0711.5005) comes from tool-generated summaries of the PDF. I have not
     verified lemma statements line by line. A human read of Section 5 is needed before trusting the plan.
-  - Roadmap item R1: the uniform bound we can prove is |q3| <= 2 K_X, not Hiary's |q3| <= K at mu=1. This may require
-    adjusting parameters or a reduction step; it is a potential mathematical gap, not just engineering.
+  - Roadmap item R1 (|q3| <= 2K vs Hiary's |q3| <= K): **resolved**; the half-split already in the repo repairs it. An earlier
+    version of this report wrongly called it open. See `3-10_hiary_feasibility_assessment.md`.
   - Possible shortcut worth examining: the *quadratic* evaluator we built for the low band might serve as Hiary's Theorem 2.1 [Hi]
     ingredient for the boundary terms. Unchecked.
   - Tau Ceti has stationary-phase, interval arithmetic, radix-2 FFT algebra and Euler-Maclaurin, but no Airy function theory
@@ -113,7 +113,7 @@ that individual modules cannot see, so I would not treat it as free.
 
 ## 4. Biggest risks, ranked
 
-1. **Hiary cubic evaluator** - largest, least understood, and the plan rests on unverified summaries and the |q3| <= K gap.
+1. **Hiary cubic evaluator** - largest, least understood, and the plan rests on summaries of the paper (see the feasibility assessment).
 2. **External single-call minFac theorem** - AI-generated, not human-audited; the whole 3/10 claim is conditional on it.
 3. **Tiny-tau case in the low evaluator** - cost can degrade to n unless tau is separated from half-integers.
 4. **Interface mismatches at assembly time** - many "paper-form" hypotheses are still hypotheses.
@@ -124,8 +124,7 @@ that individual modules cannot see, so I would not treat it as free.
 1. Low-band bit-cost: certified range reduction for `expI`, then Watson/Taylor series evaluators, then discharge `hcost`.
    Also settle the tiny-tau question from the application's actual tau values.
 2. Factoring machine: compose setup traces + snapshot + post-division into one factor-round theorem; then the round invariant.
-3. Read Hiary Section 5 closely (human or carefully verified) and decide: reuse the quadratic evaluator, or formalize
-   saddle points/Airy. Resolve the R1 (|q3|) gap first, as it may change parameters.
+3. Decide the headline exponent (3/10 via Hiary vs ~11/36 via an elementary route); see `3-10_hiary_feasibility_assessment.md`.
 4. Start a skeleton for global assembly early (statement with sorries for the pieces) so interface mismatches show up sooner.
 
 ## 6. Housekeeping notes

@@ -2,6 +2,15 @@
 
 > Newer independent status assessment (about 45%): `notes/3-10_status_report_2026-12-17.md`.
 
+> **Hiary feasibility assessment (2026-12-17 night): see `notes/3-10_hiary_feasibility_assessment.md`.** Findings: (1) the
+> `|q3| <= K` concern (R1) is closed: Hiary's Theorem 2.2 needs `c in [0,K^(mu-3)]` with `mu <= 1`, the proved `|q3| <= 2K` is repaired by the
+> ceil/floor half split already in the repo (de4decf, `CubicHalfRecombine`), nothing further to do. (2) A faithful formalization of
+> Sections 4-5 (Lemmas 5.3-5.6, saddle-point sums, Airy-type integrals, six-variable FFT table, plus lemmas of the companion paper [Hi]) is
+> research-paper-sized and partly sketched in the source; treat as high-risk, long-horizon, mid-band progress about 10%, not 15%. (3) New,
+> unverified: an elementary fallback (finer subblock splitting of the low-band Taylor absorption, no Hiary) costs `H^(4/3)(N/X0)^(1/3)` in the mid band
+> (`N^(29/90)` at current parameters, too slow) but re-balances to the exponent `11/36 ~ 0.3056` with `H=N^(1/18)`, `X0=N^(11/36)`, `Y=N^(13/36)`.
+> Headline-exponent decision is open.
+
 ## Authoritative live checkpoint (2026-12-17; refreshed after source-invariant validation)
 
 This section supersedes older progress snapshots and "awaiting validation"
@@ -354,7 +363,7 @@ The apparent progress depends strongly on the denominator:
 | Analytic reduction, frequency split, low-side forest, high-band kernel and finite arithmetic identities | 85–90% | Final global error/runtime assembly and any remaining small-column interface. |
 | High-band once-per-product arithmetic, divisor generation and bit-cost ledger | 90–95% | A single fixed TM2 implementing the repeated minFac calls, not just the arithmetic trace. |
 | Low/mid Taylor blocks, coefficient bounds, phase/recombination and paper-form accuracy contracts | 100% of the *adapter/contract layer* | The Hiary quadratic/cubic evaluator programs and their accuracy/time proofs. |
-| Hiary evaluator, assuming Tau Ceti main | 10–20% | Import/upgrade; specialize stationary phase, interval enclosures and radix-two FFT; prove Hiary transformations, cubic table/interpolation, concrete numerical execution and bit costs. |
+| Hiary evaluator, assuming Tau Ceti main | ~10% (2026-12-17 reassessment; see feasibility note) | Import/upgrade; specialize stationary phase, interval enclosures and radix-two FFT; prove Hiary transformations, cubic table/interpolation, concrete numerical execution and bit costs. |
 | Concrete factoring TM2 | 45–50% | The one-call finite lift, lifted restart trace, persistent controller, quotient source semantics/cost, disjoint TM2 quotient compiler, and combined one-table wrapper are green. The six-stack quotient-one cleanup chain and singleton-dispatch-to-halt branch are also user-build-green. Newly added stream-loop reachability, cofactor-restoration reachability, and five-stack normal cleanup composition await local validation. Still missing are the initial nonterminal dispatcher composition, the global accumulator invariant, a single-run `TM2OutputsInTime` proof and transition-overhead bound, and canonical factor-list output for the combined run. |
 | End-to-end theorem and axiom audit | 10–15% | Combine all scales/bands, error ledgers and machine runtimes; eliminate paper-form hypotheses and check the final axioms. |
 
