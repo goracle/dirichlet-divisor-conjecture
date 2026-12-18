@@ -19,6 +19,7 @@ open HighBandBinaryQuotientPersistentLayout
 One-step TM2 equations for matched markers, zero padding, and alignment completion.
 -/
 
+/-- Branching on a true predicate. -/
 private theorem alignStepAux_branch_true {K : Type*} [DecidableEq K] {Γ : K → Type*}
     {Λ σ : Type*} (p : σ → Bool) (q₁ q₂ : Turing.TM2.Stmt Γ Λ σ) (v : σ)
     (S : ∀ k, List (Γ k)) (hp : p v = true) :
@@ -153,7 +154,6 @@ theorem quotientAlignDivisorStmt_done_step
   · rfl
   rfl
 
-/-- The recursive stack snapshot, structural in the width count. -/
 end HighBandBinaryQuotientTM2ControllerLift
 end ThreeTen
 end DirichletDivisor
