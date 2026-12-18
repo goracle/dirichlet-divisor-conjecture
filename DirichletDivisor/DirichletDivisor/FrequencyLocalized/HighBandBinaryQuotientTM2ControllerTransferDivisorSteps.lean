@@ -101,7 +101,7 @@ theorem quotientTransferDivisorDoneStacks_divisor
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   dsimp [quotientTransferDivisorDoneStacks]
-  exact Function.update_of_ne (quotientTransfer_q_ne_divisor M) _ _
+  exact Function.update_of_ne (Ne.symm (quotientTransfer_q_ne_divisor M)) _ _
 
 private theorem transferDivisorStepAux_branch_true {K : Type*} [DecidableEq K]
     {Γ : K → Type*} {Λ σ : Type*}
@@ -121,7 +121,9 @@ private theorem transferDivisorStepAux_branch_false {K : Type*} [DecidableEq K]
     Turing.TM2.stepAux (Turing.TM2.Stmt.branch p q₁ q₂) v S =
       Turing.TM2.stepAux q₂ v S := by
   show cond (p v) _ _ = _
-  rw [hp]
+  first
+    | (rw [hp]; rfl)
+    | rw [hp]
 
 /-- Consume one MSB-first factor bit and push it onto the LSB-first divisor. -/
 theorem quotientTransferDivisorStmt_present_step
