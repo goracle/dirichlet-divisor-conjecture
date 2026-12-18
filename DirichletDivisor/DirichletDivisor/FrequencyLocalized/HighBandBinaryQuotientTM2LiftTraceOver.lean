@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2LiftOver
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerLift
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2CompileTrace
 
 @[expose] public section
