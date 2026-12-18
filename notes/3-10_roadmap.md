@@ -40,7 +40,7 @@ temporarily stores (w) markers on `sNT`, and consumes the `sW` and
 `sCNT` markers. Width restoration empties `sNT` and reconstructs `sW`;
 divisor transfer reverses the MSB-first `sQ` word onto `sD` and enters
 the quotient syntax-tree root. The key arithmetic side condition is
-`Nat.minFac n ≤ n), translated into the encoded factor fitting the
+`Nat.minFac n ≤ n`, translated into the encoded factor fitting the
 cofactor-derived width.
 
 **Remaining factoring-machine obligations:** after the three setup phases,
