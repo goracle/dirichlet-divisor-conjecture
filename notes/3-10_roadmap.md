@@ -175,18 +175,19 @@ cases exhaustive: `[true]`, `false :: bits`, or
 hypotheses once validated, but does not yet derive the prepared-input
 contract from the wrapper setup traces.
 
-**Post-division state normalization (new source; awaits local build):**
+**Post-division state normalization (2026-12-17; user-build-green):**
 The dispatcher entry traces have been generalized to arbitrary incoming
 wrapper-local state. The first output-stack pop overwrites that state before
 the terminal/parity test, so the real quotient return state can flow directly
 into the existing terminal and nonterminal branch traces.
 
-**Full quotient-to-dispatch composition (new source; awaits local build):**
+**Full quotient-to-dispatch composition (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2PostDivision` composes the entire base-preserving
 compiled quotient trace with the existing terminal, even-restart, and
 odd-restart branch traces. Under explicit source-output shape hypotheses, it
 proves a single combined-table reachability theorem from quotient entry to
-halt or to the persistent restart label. The hypotheses also require the
+halt or to the persistent restart label; the user has confirmed the full
+module build green. The hypotheses also require the
 next-input buffer to be empty at quotient entry and the source quotient
 scratch stack to be empty at exit. This is a control-flow composition
 milestone, not yet the arithmetic proof that the source output is the
