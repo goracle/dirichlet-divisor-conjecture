@@ -28,6 +28,7 @@ import DirichletDivisor.FrequencyLocalized.CubicSumEM
 import DirichletDivisor.FrequencyLocalized.CubicXSplit
 import DirichletDivisor.FrequencyLocalized.CubicBoundaryIntegral
 import DirichletDivisor.FrequencyLocalized.CubicWeightedPhaseRecursion
+import DirichletDivisor.FrequencyLocalized.QuadSumRounding
 import DirichletDivisor.FrequencyLocalized.LowEvaluatorTerms
 import DirichletDivisor.FrequencyLocalized.CubicMomentTable
 import DirichletDivisor.FrequencyLocalized.CubicEnvelope
