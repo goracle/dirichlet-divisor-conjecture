@@ -216,13 +216,25 @@ theorem highBandBinaryValueLSB_append
       rw [ih]
       ring
 
+/-- A word consisting only of false bits has LSB-first value zero. -/
+theorem highBandBinaryValueLSB_replicate_false :
+    ∀ padding : ℕ,
+      highBandBinaryValueLSB (List.replicate padding false) = 0
+  | 0 => rfl
+  | padding + 1 => by
+      rw [List.replicate_succ']
+      rw [highBandBinaryValueLSB_append]
+      simp [highBandBinaryValueLSB_replicate_false padding]
+
 /-- Appending high-order zeroes does not change an LSB-first value. -/
 theorem highBandBinaryValueLSB_append_false
     (bits : List Bool) (padding : ℕ) :
     highBandBinaryValueLSB (bits ++ List.replicate padding false) =
       highBandBinaryValueLSB bits := by
-  rw [highBandBinaryValueLSB_append]
+  rw [highBandBinaryValueLSB_append,
+    highBandBinaryValueLSB_replicate_false]
   simp
+
 
 /-- The fixed-width LSB-first representation of a word is that word followed
 by any requested number of high-order zeroes. -/
@@ -241,6 +253,23 @@ theorem highBandBinaryBitsW_append_false
     highBandBinaryValueLSB_append_false bits padding
   rw [← hlen, ← hval]
   exact highBandBinaryBitsW_value (bits ++ List.replicate padding false)
+
+/-- Appending a suffix to an MSB-first word is equivalent to starting
+the suffix scan at the value of the prefix. -/
+theorem highBandBinaryValueFrom_append
+    (v : ℕ) (bits tail : List Bool) :
+    highBandBinaryValueFrom v (bits ++ tail) =
+      highBandBinaryValueFrom
+        (highBandBinaryValueFrom v bits) tail := by
+  induction bits generalizing v with
+  | nil =>
+      rfl
+  | cons bit bits ih =>
+      change highBandBinaryValueFrom (2 * v + bit.toNat)
+          (bits ++ tail) =
+        highBandBinaryValueFrom
+          (highBandBinaryValueFrom (2 * v + bit.toNat) bits) tail
+      exact ih _
 
 /-- MSB-first evaluation of the reversed word agrees with the LSB-first
 value of the original word. -/
