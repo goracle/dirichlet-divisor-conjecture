@@ -22,8 +22,8 @@ open HighBandBinaryQuotientTM2Compiler
 open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientPersistentLayout
 
-private abbrev quotientDividendNRIndex : Fin nStacks := ⟨sNR, by decide⟩
-private abbrev quotientDividendWidthIndex : Fin nStacks := ⟨sW, by decide⟩
+abbrev quotientDividendNRIndex : Fin nStacks := ⟨sNR, by decide⟩
+abbrev quotientDividendWidthIndex : Fin nStacks := ⟨sW, by decide⟩
 
 private theorem quotientDividend_nr_ne_width
     (M : HighBandMinFacMachine) :
@@ -73,30 +73,11 @@ theorem quotientPrepareDividendPushStacks_cofactor
       (persistentCofactor M) = quotientCofactorWord M bits := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  unfold quotientPrepareDividendPushStacks
-  let nr := quotientStack M quotientDividendNRIndex
-  let width := quotientStack M quotientDividendWidthIndex
   have hnr := quotientStack_ne_persistentCofactor M quotientDividendNRIndex
   have hw := quotientStack_ne_persistentCofactor M quotientDividendWidthIndex
-  calc
-    Function.update
-        (Function.update
-          (Function.update S (persistentCofactor M)
-            (quotientCofactorWord M bits))
-          nr (bit :: Function.update S (persistentCofactor M)
-            (quotientCofactorWord M bits) nr))
-        width (true :: _) (persistentCofactor M) =
-      Function.update
-        (Function.update S (persistentCofactor M)
-          (quotientCofactorWord M bits))
-        nr (bit :: Function.update S (persistentCofactor M)
-          (quotientCofactorWord M bits) nr) (persistentCofactor M) := by
-            exact Function.update_of_ne (Ne.symm hw) _ _
-    _ = Function.update S (persistentCofactor M)
-          (quotientCofactorWord M bits) (persistentCofactor M) := by
-            exact Function.update_of_ne (Ne.symm hnr) _ _
-    _ = quotientCofactorWord M bits := by
-            exact Function.update_self _ _ _
+  dsimp only [quotientPrepareDividendPushStacks]
+  exact (Function.update_of_ne (Ne.symm hw) _ _).trans
+    ((Function.update_of_ne (Ne.symm hnr) _ _).trans (Function.update_self _ _ _))
 
 /-- Each popped bit is prepended to the MSB-first dividend stack. -/
 theorem quotientPrepareDividendPushStacks_dividend
@@ -108,31 +89,12 @@ theorem quotientPrepareDividendPushStacks_dividend
         bit :: S (quotientStack M quotientDividendNRIndex) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  unfold quotientPrepareDividendPushStacks
-  let nr := quotientStack M quotientDividendNRIndex
-  let width := quotientStack M quotientDividendWidthIndex
   have hnrw := quotientDividend_nr_ne_width M
   have hnrco := quotientStack_ne_persistentCofactor M quotientDividendNRIndex
-  calc
-    Function.update
-        (Function.update
-          (Function.update S (persistentCofactor M)
-            (quotientCofactorWord M bits))
-          nr (bit :: Function.update S (persistentCofactor M)
-            (quotientCofactorWord M bits) nr))
-        width (true :: _) nr =
-      Function.update
-        (Function.update S (persistentCofactor M)
-          (quotientCofactorWord M bits))
-        nr (bit :: Function.update S (persistentCofactor M)
-          (quotientCofactorWord M bits) nr) nr := by
-            exact Function.update_of_ne hnrw _ _
-    _ = bit :: Function.update S (persistentCofactor M)
-          (quotientCofactorWord M bits) nr := by
-            exact Function.update_self _ _ _
-    _ = bit :: S nr := by
-            exact congrArg (List.cons bit)
-              (Function.update_of_ne hnrco (quotientCofactorWord M bits) S)
+  dsimp only [quotientPrepareDividendPushStacks]
+  exact (Function.update_of_ne hnrw _ _).trans
+    ((Function.update_self _ _ _).trans
+      (congrArg (List.cons bit) (Function.update_of_ne hnrco _ _)))
 
 /-- Every popped cofactor bit contributes one width marker. -/
 theorem quotientPrepareDividendPushStacks_width
@@ -144,36 +106,13 @@ theorem quotientPrepareDividendPushStacks_width
         true :: S (quotientStack M quotientDividendWidthIndex) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  unfold quotientPrepareDividendPushStacks
-  let nr := quotientStack M quotientDividendNRIndex
-  let width := quotientStack M quotientDividendWidthIndex
   have hnrw := quotientDividend_nr_ne_width M
   have hwco := quotientStack_ne_persistentCofactor M quotientDividendWidthIndex
-  calc
-    Function.update
-        (Function.update
-          (Function.update S (persistentCofactor M)
-            (quotientCofactorWord M bits))
-          nr (bit :: _))
-        width (true :: _) width =
-      true :: Function.update
-        (Function.update S (persistentCofactor M)
-          (quotientCofactorWord M bits))
-        nr (bit :: _) width := by
-            exact Function.update_self _ _ _
-    _ = true :: Function.update
-        (Function.update S (persistentCofactor M)
-          (quotientCofactorWord M bits))
-        nr width := by
-            exact congrArg (List.cons true)
-              (Function.update_of_ne (Ne.symm hnrw) _ _)
-    _ = true :: Function.update S (persistentCofactor M)
-        (quotientCofactorWord M bits) width := by
-            exact congrArg (List.cons true)
-              (Function.update_of_ne hwco _ _)
-    _ = true :: S width := by
-            exact congrArg (List.cons true)
-              (Function.update_of_ne (Ne.symm hwco) _ _)
+  dsimp only [quotientPrepareDividendPushStacks]
+  exact (Function.update_self _ _ _).trans
+    (congrArg (List.cons true)
+      ((Function.update_of_ne (Ne.symm hnrw) _ _).trans
+        (Function.update_of_ne hwco _ _)))
 
 /-- The terminal snapshot has an empty persistent cofactor. -/
 theorem quotientPrepareDividendDoneStacks_cofactor
@@ -182,26 +121,11 @@ theorem quotientPrepareDividendDoneStacks_cofactor
     quotientPrepareDividendDoneStacks M S (persistentCofactor M) = [] := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  unfold quotientPrepareDividendDoneStacks
-  let nr := quotientStack M quotientDividendNRIndex
-  let width := quotientStack M quotientDividendWidthIndex
   have hnr := quotientStack_ne_persistentCofactor M quotientDividendNRIndex
   have hw := quotientStack_ne_persistentCofactor M quotientDividendWidthIndex
-  calc
-    Function.update
-        (Function.update
-          (Function.update S (persistentCofactor M) [])
-          nr (false :: _))
-        width (true :: _) (persistentCofactor M) =
-      Function.update
-        (Function.update S (persistentCofactor M) [])
-        nr (false :: _) (persistentCofactor M) := by
-            exact Function.update_of_ne (Ne.symm hw) _ _
-    _ = Function.update S (persistentCofactor M) []
-          (persistentCofactor M) := by
-            exact Function.update_of_ne (Ne.symm hnr) _ _
-    _ = [] := by
-            exact Function.update_self _ _ _
+  dsimp only [quotientPrepareDividendDoneStacks]
+  exact (Function.update_of_ne (Ne.symm hw) _ _).trans
+    ((Function.update_of_ne (Ne.symm hnr) _ _).trans (Function.update_self _ _ _))
 
 /-- The final dividend begins with the padding zero and then contains the
 original cofactor bits in reverse order. -/
@@ -213,26 +137,12 @@ theorem quotientPrepareDividendDoneStacks_dividend
         false :: S (quotientStack M quotientDividendNRIndex) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  unfold quotientPrepareDividendDoneStacks
-  let nr := quotientStack M quotientDividendNRIndex
-  let width := quotientStack M quotientDividendWidthIndex
   have hnrw := quotientDividend_nr_ne_width M
   have hnrco := quotientStack_ne_persistentCofactor M quotientDividendNRIndex
-  calc
-    Function.update
-        (Function.update
-          (Function.update S (persistentCofactor M) [])
-          nr (false :: Function.update S (persistentCofactor M) [] nr))
-        width (true :: _) nr =
-      Function.update
-        (Function.update S (persistentCofactor M) [])
-        nr (false :: Function.update S (persistentCofactor M) [] nr) nr := by
-            exact Function.update_of_ne hnrw _ _
-    _ = false :: Function.update S (persistentCofactor M) [] nr := by
-            exact Function.update_self _ _ _
-    _ = false :: S nr := by
-            exact congrArg (List.cons false)
-              (Function.update_of_ne hnrco [] S)
+  dsimp only [quotientPrepareDividendDoneStacks]
+  exact (Function.update_of_ne hnrw _ _).trans
+    ((Function.update_self _ _ _).trans
+      (congrArg (List.cons false) (Function.update_of_ne hnrco _ _)))
 
 /-- The final width-marker stack receives one extra true marker. -/
 theorem quotientPrepareDividendDoneStacks_width
@@ -243,28 +153,26 @@ theorem quotientPrepareDividendDoneStacks_width
         true :: S (quotientStack M quotientDividendWidthIndex) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  unfold quotientPrepareDividendDoneStacks
-  let nr := quotientStack M quotientDividendNRIndex
-  let width := quotientStack M quotientDividendWidthIndex
   have hnrw := quotientDividend_nr_ne_width M
   have hwco := quotientStack_ne_persistentCofactor M quotientDividendWidthIndex
-  calc
-    Function.update
-        (Function.update
-          (Function.update S (persistentCofactor M) [])
-          nr (false :: _))
-        width (true :: _) width =
-      true :: Function.update
-        (Function.update S (persistentCofactor M) [])
-        nr (false :: _) width := by
-            exact Function.update_self _ _ _
-    _ = true :: Function.update S (persistentCofactor M) []
-          width := by
-            exact congrArg (List.cons true)
-              (Function.update_of_ne (Ne.symm hnrw) _ _)
-    _ = true :: S width := by
-            exact congrArg (List.cons true)
-              (Function.update_of_ne hwco [] S)
+  dsimp only [quotientPrepareDividendDoneStacks]
+  exact (Function.update_self _ _ _).trans
+    (congrArg (List.cons true)
+      ((Function.update_of_ne (Ne.symm hnrw) _ _).trans
+        (Function.update_of_ne hwco _ _)))
+
+/-- Evaluating a `pop` statement, with the popped head and tail named. -/
+theorem quotientStepAux_pop_eq {K : Type*} [DecidableEq K] {Γ : K → Type*}
+    {Λ σ : Type*} (k : K) (f : σ → Option (Γ k) → σ)
+    (q : Turing.TM2.Stmt Γ Λ σ) (v : σ) (S : ∀ k, List (Γ k))
+    (h : Option (Γ k)) (t : List (Γ k)) (w : σ)
+    (hh : (S k).head? = h) (ht : (S k).tail = t) (hw : f v h = w) :
+    Turing.TM2.stepAux (Turing.TM2.Stmt.pop k f q) v S =
+      Turing.TM2.stepAux q w (Function.update S k t) := by
+  subst hh
+  subst ht
+  subst hw
+  rfl
 
 /-- One nonempty preparation iteration consumes the least-significant bit
 from persistentCofactor, pushes it to sNR and adds a width marker. -/
@@ -293,9 +201,15 @@ theorem quotientPrepareDividendStmt_present_step
         quotientCofactorWord M bits := by
     rw [hCofactor]
     rfl
-  simp [quotientPrepareDividendStmt, quotientPrepareDividendPushStacks,
-    quotientCofactorWord, quotientEmbedState, Turing.TM2.stepAux,
-    hhead, htail, Equiv.apply_symm_apply]
+  unfold quotientPrepareDividendStmt
+  refine (quotientStepAux_pop_eq _ _ _ _ _ _ _ (quotientEmbedState M (some bit))
+    hhead htail ?_).trans ?_
+  · exact congrArg (quotientEmbedState M)
+      (congrArg some (M.machine.inputAlphabet.right_inv bit))
+  · first
+      | rfl
+      | simp [quotientPrepareDividendPushStacks, quotientCofactorWord,
+          quotientEmbedState, Turing.TM2.stepAux]
 
 /-- An empty cofactor appends the leading zero and starts the minFac
 machine at its original main label with its initial local state. -/
@@ -320,8 +234,13 @@ theorem quotientPrepareDividendStmt_empty_step
       (S (persistentCofactor M)).tail = [] := by
     rw [hCofactor]
     rfl
-  simp [quotientPrepareDividendStmt, quotientPrepareDividendDoneStacks,
-    quotientEmbedState, Turing.TM2.stepAux, hhead, htail]
+  unfold quotientPrepareDividendStmt
+  refine (quotientStepAux_pop_eq _ _ _ _ _ _ _ (quotientEmbedState M none)
+    hhead htail rfl).trans ?_
+  first
+    | rfl
+    | simp [quotientPrepareDividendDoneStacks, quotientEmbedState,
+        Turing.TM2.stepAux]
 
 /-- The combined table dispatches the dividend-preparation label to the
 cofactor-to-dividend loop statement. -/
@@ -330,6 +249,27 @@ private theorem highBandMinFacQuotientProgram_prepareDividend
     highBandMinFacQuotientProgram M
       (Sum.inr quotientPrepareDividendLabel) =
         quotientPrepareDividendStmt M := rfl
+
+/-- A Boolean word typed as a dividend-stack word. -/
+def quotientDividendWord (M : HighBandMinFacMachine) (bits : List Bool) :
+    List (QuotientLiftGlobalAlphabet M (quotientStack M quotientDividendNRIndex)) :=
+  bits
+
+theorem quotientDividendWord_append (M : HighBandMinFacMachine) (a b : List Bool) :
+    quotientDividendWord M (a ++ b) =
+      quotientDividendWord M a ++ quotientDividendWord M b := rfl
+
+/-- `n` true markers, typed as a width-stack word. -/
+def quotientWidthWord (M : HighBandMinFacMachine) (n : ℕ) :
+    List (QuotientLiftGlobalAlphabet M (quotientStack M quotientDividendWidthIndex)) :=
+  List.replicate n true
+
+theorem quotientWidthWord_succ (M : HighBandMinFacMachine) (n : ℕ) :
+    quotientWidthWord M (n + 1) =
+      quotientWidthWord M n ++
+        [(true : QuotientLiftGlobalAlphabet M
+          (quotientStack M quotientDividendWidthIndex))] :=
+  List.replicate_succ' n true
 
 /-- The recursive stack snapshot after consuming every cofactor bit. -/
 noncomputable def quotientPrepareDividendRunStacks
@@ -365,20 +305,22 @@ theorem quotientPrepareDividendRunStacks_dividend
     (S : QuotientControllerGadgetStacks M) (bits : List Bool) :
     quotientPrepareDividendRunStacks M S bits
       (quotientStack M quotientDividendNRIndex) =
-        false :: (bits.reverse ++ S (quotientStack M quotientDividendNRIndex)) := by
+        false :: (quotientDividendWord M bits.reverse ++
+          S (quotientStack M quotientDividendNRIndex)) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction bits generalizing S with
   | nil =>
-      simpa using quotientPrepareDividendDoneStacks_dividend M S
+      exact quotientPrepareDividendDoneStacks_dividend M S
   | cons bit bits ih =>
       change quotientPrepareDividendRunStacks M
         (quotientPrepareDividendPushStacks M S bit bits) bits
         (quotientStack M quotientDividendNRIndex) =
-          false :: ((bit :: bits).reverse ++
+          false :: (quotientDividendWord M (bit :: bits).reverse ++
             S (quotientStack M quotientDividendNRIndex))
-      rw [ih, quotientPrepareDividendPushStacks_dividend]
-      simp [List.reverse_cons, List.append_assoc]
+      rw [ih, quotientPrepareDividendPushStacks_dividend, List.reverse_cons,
+        quotientDividendWord_append, List.append_assoc]
+      try rfl
 
 /-- After preparation, sW contains exactly one true marker per original
 cofactor bit plus the extra leading-zero marker. -/
@@ -387,21 +329,22 @@ theorem quotientPrepareDividendRunStacks_width
     (S : QuotientControllerGadgetStacks M) (bits : List Bool) :
     quotientPrepareDividendRunStacks M S bits
       (quotientStack M quotientDividendWidthIndex) =
-        List.replicate (bits.length + 1) true ++
+        quotientWidthWord M (bits.length + 1) ++
           S (quotientStack M quotientDividendWidthIndex) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction bits generalizing S with
   | nil =>
-      simpa using quotientPrepareDividendDoneStacks_width M S
+      exact quotientPrepareDividendDoneStacks_width M S
   | cons bit bits ih =>
       change quotientPrepareDividendRunStacks M
         (quotientPrepareDividendPushStacks M S bit bits) bits
         (quotientStack M quotientDividendWidthIndex) =
-          List.replicate ((bit :: bits).length + 1) true ++
+          quotientWidthWord M ((bit :: bits).length + 1) ++
             S (quotientStack M quotientDividendWidthIndex)
-      rw [ih, quotientPrepareDividendPushStacks_width]
-      simp [List.replicate_succ, List.length_cons, List.append_assoc]
+      rw [ih, quotientPrepareDividendPushStacks_width, List.length_cons,
+        quotientWidthWord_succ M (bits.length + 1), List.append_assoc]
+      try rfl
 
 /-- Execute dividend preparation in the combined finite table. Starting
 with the persistent cofactor encoded by bits, the loop builds
