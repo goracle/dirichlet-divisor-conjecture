@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2FactorRound
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientFactorFit
 
 @[expose] public section
 
@@ -656,8 +657,9 @@ theorem quotientMinFacCall_reaches_setupStart
   have hFactorFits :
       factorBits.length ≤ cofactorBits.length := by
     dsimp [factorBits, cofactorBits]
-    exact highBand_minFac_factor_encoded_length_le_dividend_width
-      M n (Nat.minFac_le hn)
+    rw [highBand_minFac_machine_encode_length M (Nat.minFac n),
+      highBand_minFac_machine_encode_length M n]
+    exact Nat.size_le_size (Nat.minFac_le hn)
 
   have hFactorPositive :
       0 < highBandBinaryValueLSB factorBits := by
