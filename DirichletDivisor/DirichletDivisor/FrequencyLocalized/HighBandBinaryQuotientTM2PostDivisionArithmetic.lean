@@ -224,7 +224,7 @@ theorem highBandBinaryValueLSB_replicate_false :
   | padding + 1 => by
       rw [List.replicate_succ']
       rw [highBandBinaryValueLSB_append]
-      simp [highBandBinaryValueLSB_replicate_false padding]
+      simp [highBandBinaryValueLSB_replicate_false padding, highBandBinaryValueLSB]
 
 /-- Appending high-order zeroes does not change an LSB-first value. -/
 theorem highBandBinaryValueLSB_append_false
@@ -328,16 +328,11 @@ theorem highBandBinaryPreparedWords_spec
           highBandBinaryBitsW (cofactorBits.length + 1)
             (highBandBinaryValueLSB factorBits) := by
   have hpow : 2 ^ factorBits.length ≤ 2 ^ cofactorBits.length := by
-    induction hfit with
-    | refl => rfl
-    | step h ih =>
-        rw [pow_succ]
-        omega
+    exact Nat.pow_le_pow_right (by norm_num) hfit
   have hbound :
       highBandBinaryValueLSB factorBits ≤
         2 ^ cofactorBits.length :=
-    le_of_lt_of_le
-      (highBandBinaryValueLSB_lt factorBits) hpow
+    (highBandBinaryValueLSB_lt factorBits).le.trans hpow
   have hpad :
       factorBits.length +
           ((cofactorBits.length + 1) - factorBits.length) =
