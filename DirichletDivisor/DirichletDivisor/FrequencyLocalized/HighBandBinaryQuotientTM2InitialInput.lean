@@ -964,27 +964,6 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound
                 (List.map M.machine.inputAlphabet.invFun
                   (Computability.encodeNat n))).stk k = [] :=
             quotientInitList_other M.machine.tm _ k hk
-          have hS₀ :
-              quotientInitialPersistentStacks M n (.inl k) = [] := by
-            simp [quotientInitialPersistentStacks, persistentInputStack,
-              Function.update_of_ne, hk]
-          have hInputNe :
-              (.inl k : PersistentControllerStackIndex M) ≠
-                persistentInputStack M := by
-            intro h
-            change Sum.inl k = Sum.inl M.machine.tm.k₀ at h
-            injection h with h'
-            exact hk h'
-          have hScratchNe :
-              (.inl k : PersistentControllerStackIndex M) ≠
-                persistentCopyScratchStack M := by
-            intro h
-            cases h
-          have hCofactorNe :
-              (.inl k : PersistentControllerStackIndex M) ≠
-                persistentCofactorStack M := by
-            intro h
-            cases h
           have hSfinal : Sfinal (.inl k) = [] :=
             hOtherMinFac k hk
           rw [quotientMinFacInitialStacks, quotientMinFacStacksOver]
@@ -1003,7 +982,7 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound
     quotientMinFacCall_reaches_factorRound M n hn base hbase
   rcases hRound with ⟨final, hRun, hEnd⟩
   refine ⟨final, hReach.trans ?_, hEnd⟩
-  rw [hInitialStacks]
+  rw [← hInitialStacks]
   exact hRun
 
 end HighBandBinaryQuotientTM2InitialInput
