@@ -85,6 +85,22 @@ private theorem quotientAlign_divisor_ne_stash (M : HighBandMinFacMachine) :
   have hidx := quotientStack_injective M h
   exact (by decide : quotientAlignDivisorIndex ≠ quotientAlignStashIndex) hidx
 
+private theorem quotientAlign_divisor_ne_width (M : HighBandMinFacMachine) :
+    quotientAlignDivisorStack M ≠ quotientAlignWidthStack M :=
+  (quotientAlign_width_ne_divisor M).symm
+
+private theorem quotientAlign_stash_ne_count (M : HighBandMinFacMachine) :
+    quotientAlignStashStack M ≠ quotientAlignCountStack M :=
+  (quotientAlign_count_ne_stash M).symm
+
+private theorem quotientAlign_stash_ne_width (M : HighBandMinFacMachine) :
+    quotientAlignStashStack M ≠ quotientAlignWidthStack M :=
+  (quotientAlign_width_ne_stash M).symm
+
+private theorem quotientAlign_stash_ne_divisor (M : HighBandMinFacMachine) :
+    quotientAlignStashStack M ≠ quotientAlignDivisorStack M :=
+  (quotientAlign_divisor_ne_stash M).symm
+
 /-- Snapshot after consuming one width marker and one factor-length marker.
 No divisor padding is needed in a matched position. -/
 noncomputable def quotientAlignMatchedStacks
@@ -173,15 +189,8 @@ theorem quotientAlignMatchedStacks_stash
   dsimp [quotientAlignMatchedStacks]
   rw [Function.update_self]
   exact congrArg (List.cons true)
-    ((Function.update_of_ne (quotientAlignStash_ne_count M) _ _).trans
-      (Function.update_of_ne (quotientAlignStash_ne_width M) _ _))
-where
-  quotientAlignStash_ne_count (M : HighBandMinFacMachine) :
-      quotientAlignStashStack M ≠ quotientAlignCountStack M :=
-    (quotientAlign_count_ne_stash M).symm
-  quotientAlignStash_ne_width (M : HighBandMinFacMachine) :
-      quotientAlignStashStack M ≠ quotientAlignWidthStack M :=
-    (quotientAlign_width_ne_stash M).symm
+    ((Function.update_of_ne (quotientAlign_stash_ne_count M) _ _).trans
+      (Function.update_of_ne (quotientAlign_stash_ne_width M) _ _))
 
 theorem quotientAlignPadStacks_width
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M)
@@ -231,19 +240,9 @@ theorem quotientAlignPadStacks_stash
   dsimp [quotientAlignPadStacks]
   rw [Function.update_self]
   exact congrArg (List.cons true)
-    ((Function.update_of_ne (quotientAlignStash_ne_divisor M) _ _).trans
+    ((Function.update_of_ne (quotientAlign_stash_ne_divisor M) _ _).trans
       ((Function.update_of_ne (quotientAlignStash_ne_count M) _ _).trans
         (Function.update_of_ne (quotientAlignStash_ne_width M) _ _)))
-where
-  quotientAlignStash_ne_divisor (M : HighBandMinFacMachine) :
-      quotientAlignStashStack M ≠ quotientAlignDivisorStack M :=
-    (quotientAlign_divisor_ne_stash M).symm
-  quotientAlignStash_ne_count (M : HighBandMinFacMachine) :
-      quotientAlignStashStack M ≠ quotientAlignCountStack M :=
-    (quotientAlign_count_ne_stash M).symm
-  quotientAlignStash_ne_width (M : HighBandMinFacMachine) :
-      quotientAlignStashStack M ≠ quotientAlignWidthStack M :=
-    (quotientAlign_width_ne_stash M).symm
 
 theorem quotientAlignFinishStacks_width
     (M : HighBandMinFacMachine) (S : QuotientControllerGadgetStacks M) :
