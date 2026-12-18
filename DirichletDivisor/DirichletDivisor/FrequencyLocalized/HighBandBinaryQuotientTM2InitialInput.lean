@@ -880,8 +880,36 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound
                 (List.map M.machine.inputAlphabet.invFun
                   (Computability.encodeNat n))).stk k = [] :=
             quotientInitList_other M.machine.tm _ k hk
+          have hS₀ :
+              quotientInitialPersistentStacks M n (.inl k) = [] := by
+            simp [quotientInitialPersistentStacks, persistentInputStack,
+              Function.update_of_ne, hk]
+          have hCopy :
+              persistentCopyInputRunStacks M
+                  (quotientInitialPersistentStacks M n)
+                  (highBandMinFacQuotientInput M n) (.inl k) = [] := by
+            rw [persistentCopyInputRunStacks_preserves]
+            exact hS₀
+            · intro h
+              exact hk (by injection h)
+            · intro h
+              cases h
+          have hRestore :
+              persistentRestoreInputRunStacks M
+                  (persistentCopyInputRunStacks M
+                    (quotientInitialPersistentStacks M n)
+                    (highBandMinFacQuotientInput M n))
+                  (highBandMinFacQuotientInput M n).reverse (.inl k) = [] := by
+            rw [persistentRestoreInputRunStacks_preserves]
+            exact hCopy
+            · intro h
+              exact hk (by injection h)
+            · intro h
+              cases h
+            · intro h
+              cases h
           rw [quotientMinFacInitialStacks, quotientMinFacStacksOver]
-          simp [persistentControllerLiftStacks, hInit, hk,
+          simp [persistentControllerLiftStacks, hInit, hRestore,
             quotientInitialAuxBase]
     | inr i =>
         cases i with
