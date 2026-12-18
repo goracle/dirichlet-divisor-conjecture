@@ -33,6 +33,7 @@ open HighBandBinaryQuotientTM2PostDivision
 open HighBandBinaryQuotientTM2Compiler
 open HighBandBinaryQuotientTM2Step
 open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2LiftTraceOver
 open HighBandBinaryQuotientTM2ControllerLift
@@ -57,13 +58,13 @@ theorem highBand_encodeNat_positive_dispatch_cases (n : ℕ)
   | cons head tail =>
       cases head with
       | false =>
-          exact Or.inr (Or.inl ⟨tail, henc⟩)
+          exact Or.inr (Or.inl ⟨tail, rfl⟩)
       | true =>
           cases tail with
           | nil =>
-              exact Or.inl (by simpa using henc)
+              exact Or.inl rfl
           | cons bit bits =>
-              exact Or.inr (Or.inr ⟨bit, bits, henc⟩)
+              exact Or.inr (Or.inr ⟨bit, bits, rfl⟩)
 
 /-- Under the complete source input contract, the quotient program always
 empties its quotient scratch stack.  This is the stack postcondition needed
@@ -146,7 +147,7 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd
           var := quotientEmbedState M none
           stk := quotientNonterminalRestartResultStacks M
             (quotientEvenNonterminalDispatchStacks M
-              (quotientResultWrapperStacks M base S) tail) [false] })
+              (quotientResultWrapperStacks M base S) tail) tail [false] })
     ∨ (∃ bit : Bool, ∃ tail : List Bool,
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         (quotientLiftCfgOver M quotientControllerDivisionReturnLabel base
