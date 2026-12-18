@@ -50,13 +50,13 @@ theorem rdiv_error (x : ℤ) (p : ℕ) :
     |((rdiv x p : ℤ) : ℝ) - (x : ℝ) / 2 ^ p| ≤ 1 / 2 := by
   unfold rdiv
   have hd : (0 : ℤ) < 2 ^ (p + 1) := by positivity
-  have h1 := Int.ediv_add_emod (2 * x + 2 ^ p) (2 ^ (p + 1))
+  have h1 := Int.emod_def (2 * x + 2 ^ p) (2 ^ (p + 1))
   have h2 := Int.emod_nonneg (2 * x + 2 ^ p) hd.ne'
   have h3 := Int.emod_lt_of_pos (2 * x + 2 ^ p) hd
   generalize (2 * x + 2 ^ p) / 2 ^ (p + 1) = q at *
   generalize (2 * x + 2 ^ p) % 2 ^ (p + 1) = r at *
   have hD : (0 : ℝ) < 2 ^ p := by positivity
-  have e1 : 2 ^ (p + 1) * (q : ℝ) + (r : ℝ) = 2 * (x : ℝ) + 2 ^ p := by exact_mod_cast h1
+  have e1 : (r : ℝ) = 2 * (x : ℝ) + 2 ^ p - 2 ^ (p + 1) * (q : ℝ) := by exact_mod_cast h1
   have e2 : (r : ℝ) + 2 * 2 ^ p * (q : ℝ) = 2 * (x : ℝ) + 2 ^ p := by
     rw [pow_succ] at e1
     linarith

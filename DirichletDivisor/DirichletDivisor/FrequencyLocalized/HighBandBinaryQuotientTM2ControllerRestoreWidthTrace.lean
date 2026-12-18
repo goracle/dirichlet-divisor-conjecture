@@ -66,7 +66,7 @@ theorem quotientRestoreWidthRunStacks_stash_empty
       (quotientAlignStashStack M) = [] := by
   induction w generalizing S with
   | zero =>
-      simpa [quotientRestoreWidthRunStacks] using hStash
+      exact hStash
   | succ w ih =>
       change quotientRestoreWidthRunStacks M w
         (quotientRestoreWidthPushStacks M S (List.replicate w true))
@@ -136,42 +136,18 @@ theorem quotientRestoreWidth_reaches
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   induction w generalizing S state with
   | zero =>
-      have hEmpty : S (quotientAlignStashStack M) = [] := by
-        simpa using hStash
+      have hEmpty : S (quotientAlignStashStack M) = [] := hStash
       have hStep := quotientRestoreWidthStmt_empty_step M S state hEmpty
       have hEdge := quotientRestoreWidth_edge M state S _ hStep
       exact Relation.ReflTransGen.single hEdge
   | succ w ih =>
       have hHead : S (quotientAlignStashStack M) =
-          true :: List.replicate w true := by
-        simpa using hStash
-      let S' := quotientRestoreWidthPushStacks M S (List.replicate w true)
+          true :: List.replicate w true := hStash
       have hStep := quotientRestoreWidthStmt_present_step M S state
         (List.replicate w true) hHead
-      have hEdge : ({ l := some (Sum.inr quotientRestoreWidthLabel)
-          var := quotientEmbedState M (some true)
-          stk := S' } :
-          Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
-            (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
-          Turing.TM2.step (highBandMinFacQuotientProgram M)
-            { l := some (Sum.inr quotientRestoreWidthLabel)
-              var := quotientEmbedState M state
-              stk := S } := by
-        change ({ l := some (Sum.inr quotientRestoreWidthLabel)
-            var := quotientEmbedState M (some true)
-            stk := S' } :
-            Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
-              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M)) ∈
-          some (Turing.TM2.stepAux
-            (highBandMinFacQuotientProgram M
-              (Sum.inr quotientRestoreWidthLabel))
-            (quotientEmbedState M state) S)
-        rw [highBandMinFacQuotientProgram_restoreWidth, hStep]
-        rfl
-      have hTail : S' (quotientAlignStashStack M) =
-          List.replicate w true := by
-        simpa [S'] using quotientRestoreWidthPushStacks_stash M S _
-      have hRest := ih S' (some true) hTail
+      have hEdge := quotientRestoreWidth_edge M state S _ hStep
+      have hRest := ih (quotientRestoreWidthPushStacks M S (List.replicate w true))
+        (some true) (quotientRestoreWidthPushStacks_stash M S _)
       exact Relation.ReflTransGen.head hEdge hRest
 
 end HighBandBinaryQuotientTM2ControllerLift
