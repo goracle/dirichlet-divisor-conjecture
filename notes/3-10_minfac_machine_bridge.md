@@ -22,19 +22,29 @@ the stack-order invariant: after streaming a suffix `bits`, the scratch word
 is `bits.reverse ++ seedBits`, and restoration pushes its reversal onto the
 persistent cofactor.
 
-The new module
-`HighBandBinaryQuotientTM2ControllerDividendRun` is source-added and
-registered, but awaits local build validation. It proves the arbitrary-length
+The user has now build-validated
+`HighBandBinaryQuotientTM2ControllerDividendRun`. It proves the arbitrary-length
 phase that drains the persistent cofactor onto sNR in reversed (MSB-first)
 order, appends a leading zero, creates one width marker per cofactor bit plus
 one, and enters the original minFac main label.
 
-After dividend preparation validates, prove one full factor-extraction/
-division/restart round; establish
-`original = accumulated-factor-product * current-cofactor`; then prove the
+The new `HighBandBinaryQuotientTM2ControllerFactorSaveRun` is source-added
+and registered, but awaits local build validation. It proves an arbitrary-
+length configuration-level `Reaches` trace from the factor-save return label
+through the minFac output word: each bit is saved to the persistent accumulator,
+copied to sQ in reverse order, counted on sCNT, and the terminating delimiter
+moves control to divisor alignment. The exact stack formulas are exposed for
+the drained output, accumulated factor segment, divisor copy, and width
+markers.
+
+After factor-save validates, prove divisor alignment, width restoration, and
+divisor transfer into the quotient program. Then prove one full factor-
+extraction/division/restart round; establish
+`original = accumulated-factor-product * current-cofactor`; and prove the
 single combined-run output encoding and `TM2OutputsInTime` bound, including
-all wrapper transitions. The source quotient `Prog.cost` theorem is not a
-substitute for the compiled TM2 transition bound.
+all wrapper transitions. A configuration-level `Reaches` proof and the
+source quotient `Prog.cost` theorem are not substitutes for the compiled
+TM2 transition bound.
 
 The external single-call `Nat.minFac` result remains a conditional input:
 it is machine-checked, AI-generated, and not human-audited. The local
