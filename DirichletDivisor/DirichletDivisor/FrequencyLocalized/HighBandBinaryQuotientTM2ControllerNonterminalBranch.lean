@@ -546,6 +546,9 @@ theorem highBandMinFacQuotientEvenRestartBranch_reaches
           (quotientEvenNonterminalDispatchStacks M S bits) bits [false] } := by
   exact highBandMinFacQuotientEvenRestartBranch_reaches_of_state
     M (quotientEmbedState M (some false)) S bits hOut hNext hQ
+/-- Compose the odd nonterminal dispatcher step with streaming,
+cofactor restoration, and five-stack cleanup, from an arbitrary incoming
+wrapper-local state. -/
 theorem highBandMinFacQuotientOddRestartBranch_reaches_of_state
     (M : HighBandMinFacMachine)
     (state : QuotientLiftGlobalState M)
