@@ -17,19 +17,21 @@ configuration-level controller chain now includes:
 - arbitrary-length factor-save, including accumulator delimiter, MSB-first
   divisor copy on sQ, and factor-width markers on sCNT.
 
-The new `HighBandBinaryQuotientFactorFit` module records the arithmetic
-precondition for alignment: assuming `Nat.minFac n ≤ n`, the canonical
-factor encoding length is at most the cofactor encoding length plus the
-leading-zero cell added by dividend preparation. This module awaits local
-build validation.
+The user has build-validated `HighBandBinaryQuotientFactorFit`, which proves
+the encoded factor fits within the cofactor's dividend width after the extra
+leading-zero cell is added.
 
-The next proof target is the alignment/width-restore/divisor-transfer
-sequence. Alignment must match factor-length markers against dividend-width
-markers, zero-pad the divisor to the dividend width, and retain the width
-markers temporarily on sNT. Then restore sW and transfer the buffered
-MSB-first factor word onto sD in the LSB-first orientation required by the
-source quotient program. Prove the factor-fit condition from
-`Nat.minFac n ≤ n` and the binary encoding lengths.
+The new `HighBandBinaryQuotientTM2ControllerAlignRun` module formalizes the
+alignment loop and awaits local validation. Under the factor-fit condition
+`e ≤ w`, it consumes all `w` width markers and `e` factor-length markers,
+zero-pads exactly `w-e` positions on sD, stashes all `w` width markers on sNT,
+and proves configuration-level reachability to width restoration. This does
+not charge the loop's transition count yet.
+
+The next proof target is to restore those markers from sNT to sW, then transfer
+the buffered MSB-first factor word onto sD in the LSB-first orientation
+required by the source quotient program. The complete compiled quotient
+execution remains a separate multi-step simulation obligation.
 
 The subsequent large gap is the complete compiled quotient execution:
 the current compiler/table and one-statement lift do not establish a
