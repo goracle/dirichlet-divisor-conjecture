@@ -56,7 +56,7 @@ theorem quotientTransferDivisorPushStacks_q
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
   dsimp [quotientTransferDivisorPushStacks]
-  exact Function.update_of_ne (quotientTransfer_q_ne_divisor M) _ _
+  exact Function.update_of_ne (Ne.symm (quotientTransfer_q_ne_divisor M)) _ _
 
 /-- The popped factor bit is prepended to the divisor stack. -/
 theorem quotientTransferDivisorPushStacks_divisor
@@ -110,7 +110,9 @@ private theorem transferDivisorStepAux_branch_true {K : Type*} [DecidableEq K]
     Turing.TM2.stepAux (Turing.TM2.Stmt.branch p q₁ q₂) v S =
       Turing.TM2.stepAux q₁ v S := by
   show cond (p v) _ _ = _
-  rw [hp]
+  first
+    | (rw [hp]; rfl)
+    | rw [hp]
 
 private theorem transferDivisorStepAux_branch_false {K : Type*} [DecidableEq K]
     {Γ : K → Type*} {Λ σ : Type*}
