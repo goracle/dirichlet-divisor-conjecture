@@ -31,12 +31,19 @@ now build-validated.
   `sQ`, records one `sCNT` marker per factor bit, and reaches alignment.
   The user has now confirmed this module green.
 
-**New arithmetic bridge, awaiting local build:** `HighBandBinaryQuotientFactorFit`
-records that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
+**Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
+proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
 length inequality needed to rule out the alignment overflow branch.
 
-**Next controller phase:** prove divisor alignment, restoration of the
+**Latest source addition, awaiting local build validation:**
+`HighBandBinaryQuotientTM2ControllerAlignRun` formalizes the full marker
+alignment loop. With `e ≤ w`, it proves that the loop consumes `w` dividend
+width markers and `e` factor-length markers, places exactly `w-e` zeroes on
+`sD`, stashes exactly `w` width markers on `sNT`, and reaches the width-restore
+label. The theorem is a configuration-level `Reaches` result, not a time bound.
+
+**Next controller phase:** prove width restoration, then divisor transfer, and
 temporarily stashed width markers, and transfer of the padded divisor into
 the quotient program. The alignment loop must establish the exact stack
 contract: if the dividend width is (w) and factor encoding length is
@@ -44,9 +51,8 @@ contract: if the dividend width is (w) and factor encoding length is
 temporarily stores (w) markers on `sNT`, and consumes the `sW` and
 `sCNT` markers. Width restoration empties `sNT` and reconstructs `sW`;
 divisor transfer reverses the MSB-first `sQ` word onto `sD` and enters
-the quotient syntax-tree root. The key arithmetic side condition is
-`Nat.minFac n ≤ n`, translated into the encoded factor fitting the
-cofactor-derived width.
+the quotient syntax-tree root. The key arithmetic side condition is `Nat.minFac n ≤ n`, whose encoded-width
+consequence is already proved in `HighBandBinaryQuotientFactorFit`.
 
 **Remaining factoring-machine obligations:** after the three setup phases,
 prove a full factor-round simulation connecting the minFac call, compiled
