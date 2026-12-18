@@ -44,10 +44,10 @@ has been separated into `...AlignStacks` (typed stack snapshots and disjointness
 marker-count invariants and configuration-level reachability). The original
 `...AlignRun` path remains a small compatibility import facade, so existing
 imports are unchanged. The split preserves the theorem-level claim: for
-`e ≤ w`, alignment consumes `w) width markers and `e) factor-length
+`e ≤ w`, alignment consumes `w` width markers and `e` factor-length
 markers, places exactly `w-e` zeroes on `sD`, stashes exactly `w` width
 markers on `sNT`, and reaches width restoration. This is configuration-level
-`Reaches), not a time bound; validate the split with the next local build.
+`Reaches`, not a time bound; validate the split with the next local build.
 
 **Next controller phase:** restore the stashed width markers from
 sNT to sW, then transfer the buffered MSB-first factor word from sQ onto sD
