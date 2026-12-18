@@ -22,11 +22,6 @@ open Finset
 namespace DirichletDivisor
 namespace ThreeTen
 
-theorem norm_twoPiI_real (y : ℝ) :
-    ‖2 * (Real.pi : ℂ) * Complex.I * (y : ℂ)‖ = 2 * Real.pi * |y| := by
-  rw [norm_mul, norm_mul, norm_mul]
-  simp [abs_of_pos Real.pi_pos]
-
 theorem unitPhaseTaylor_continuous (D : ℕ) : Continuous fun y : ℝ => unitPhaseTaylor D y := by
   unfold unitPhaseTaylor
   refine continuous_finite_sum_aux _ _ fun m _ => ?_
@@ -69,6 +64,7 @@ theorem near_taylor_integral_error (n l D : ℕ) (a b t w z x₀ h R : ℝ) (hwz
         linarith
       have hTay := norm_unitPhase_sub_taylor_le D (t * (x - x₀)) (by
         rw [norm_twoPiI_real]
+        rw [Nat.cast_succ]
         exact (div_le_div_of_nonneg_right hy2 (by positivity)).trans hD)
       rw [norm_twoPiI_real] at hTay
       have hsplit : quadSumF n a b x * (((x : ℂ)) ^ l * unitPhase (t * x)) -
@@ -95,7 +91,8 @@ theorem near_taylor_integral_error (n l D : ℕ) (a b t w z x₀ h R : ℝ) (hwz
               unitPhaseTaylor D (t * (x - x₀))‖)
           ≤ (n : ℝ) * (R ^ l * (2 * (2 * Real.pi * |t| * h) ^ D / (D.factorial : ℝ))) := by
             apply mul_le_mul hFn _ (by positivity) (by positivity)
-            exact mul_le_mul hxR hT2 (norm_nonneg _) (by positivity)
+            exact mul_le_mul hxR hT2 (norm_nonneg _)
+              (le_trans (pow_nonneg (abs_nonneg x) l) hxR)
         _ = _ := by ring)
   exact hbound
 
@@ -120,13 +117,21 @@ theorem near_taylor_integral_expand (n l D : ℕ) (a b t w z x₀ : ℝ) :
           (quadSumF n a b x * (((x : ℂ)) ^ l * ((x : ℂ) - (x₀ : ℂ)) ^ r)) := by
     intro x
     unfold unitPhaseTaylor
-    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+    simp only [Finset.mul_sum]
     refine Finset.sum_congr rfl fun r _ => ?_
-    push_cast
-    rw [mul_sub, mul_pow]
+    have hpow : (2 * (Real.pi : ℂ) * Complex.I * ((t * (x - x₀) : ℝ) : ℂ)) ^ r =
+        (2 * (Real.pi : ℂ) * Complex.I * (t : ℂ)) ^ r * ((x : ℂ) - (x₀ : ℂ)) ^ r := by
+      rw [← mul_pow]
+      congr 1
+      push_cast
+      ring
+    rw [hpow]
     ring
   simp only [e]
-  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_finset_sum]
+  rw [intervalIntegral.integral_const_mul]
+  first
+    | rw [intervalIntegral.integral_finset_sum]
+    | rw [intervalIntegral.integral_finsetSum]
   · congr 1
     refine Finset.sum_congr rfl fun r _ => ?_
     rw [intervalIntegral.integral_const_mul]
