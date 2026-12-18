@@ -54,6 +54,12 @@ single combined-run factor-product/cofactor invariant, canonical
 wrapper transition overhead. These are distinct from the already-proved
 source `Prog.cost` bound and separate restarted-call trace.
 
+The first compiler-trace sublemma has now been added in
+`HighBandBinaryQuotientTM2SourceInvariant` (awaiting local build
+validation): if a source subtree does not use a stack, its execution
+preserves that stack. This supplies the loop-controller invariant needed by
+the forthcoming multi-step `binaryQuotientProgram` simulation.
+
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
 blockers (actual Hiary evaluator, cubic precomputation cost, certified
