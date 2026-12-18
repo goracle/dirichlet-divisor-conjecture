@@ -125,11 +125,11 @@ theorem cubicEMMain_continuous (K j M : ℕ) (hK : 0 < K) (c : ℝ) :
       (iteratedDerivWithin (2 * s - 1) (cubicIntegrand K j x c) (Icc (0 : ℝ) K) (K : ℝ) -
         iteratedDerivWithin (2 * s - 1) (cubicIntegrand K j x c) (Icc (0 : ℝ) K) 0) := by
     refine continuous_finite_sum_aux _ _ fun s _ => ?_
-    refine (continuous_const_smul ((bernoulli (2 * s) / (2 * s)! : ℝ))).comp ?_
-    exact (cubicIntegrand_iteratedDerivWithin_endpoint_continuous K j hK c _
+    exact (continuous_const_smul ((bernoulli (2 * s) / (2 * s)! : ℝ))).comp
+      ((cubicIntegrand_iteratedDerivWithin_endpoint_continuous K j hK c _
         ⟨(Nat.cast_nonneg K), le_rfl⟩).sub
       (cubicIntegrand_iteratedDerivWithin_endpoint_continuous K j hK c _
-        ⟨le_rfl, (Nat.cast_nonneg K)⟩)
+        ⟨le_rfl, (Nat.cast_nonneg K)⟩))
   unfold cubicEMMain
   exact ((hint.add hends0).add hendsK).add hsum
 
