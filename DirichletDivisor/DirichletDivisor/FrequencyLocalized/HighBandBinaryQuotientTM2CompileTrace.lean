@@ -94,7 +94,8 @@ theorem binaryQuotientTM2Program_reaches_exec
               (exit := exit) (ctx := QuotientCompileContext.readEmpty ctx)
               hWFpe none S
           refine ⟨state', ?_⟩
-          simpa [Prog.exec, hs] using hHead.trans hTail
+          simp [Prog.exec, hs]
+          exact hHead.trans hTail
       | cons bit bits =>
           cases bit with
           | false =>
@@ -119,7 +120,8 @@ theorem binaryQuotientTM2Program_reaches_exec
                   (exit := exit) (ctx := QuotientCompileContext.readFalse ctx)
                   hWFpf (some false) T
               refine ⟨state', ?_⟩
-              simpa [Prog.exec, hs, T] using hHead.trans hTail
+              simp [Prog.exec, hs, T]
+              exact hHead.trans hTail
           | true =>
               let T : Stacks := Function.update S k bits
               have hStep0 :=
@@ -141,7 +143,8 @@ theorem binaryQuotientTM2Program_reaches_exec
                   (exit := exit) (ctx := QuotientCompileContext.readTrue ctx)
                   hWFpt (some true) T
               refine ⟨state', ?_⟩
-              simpa [Prog.exec, hs, T] using hHead.trans hTail
+              simp [Prog.exec, hs, T]
+              exact hHead.trans hTail
   | seq p q ihLeft ihRight =>
       have hWF' := hWF
       simp only [Prog.WF, Bool.and_eq_true] at hWF'
@@ -171,7 +174,8 @@ theorem binaryQuotientTM2Program_reaches_exec
           (exit := exit) (ctx := QuotientCompileContext.seqRight ctx)
           hWFq state₁ (Prog.exec p S)
       refine ⟨state₂, ?_⟩
-      simpa [Prog.exec] using hHead.trans (hLeft.trans hRight)
+      simp [Prog.exec]
+      exact hHead.trans (hLeft.trans hRight)
   | loop k pt pf ihTrue ihFalse =>
       have hWF' := hWF
       simp only [Prog.WF, Bool.and_eq_true] at hWF'
