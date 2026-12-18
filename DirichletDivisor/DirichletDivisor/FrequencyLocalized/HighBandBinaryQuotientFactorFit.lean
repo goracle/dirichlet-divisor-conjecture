@@ -28,9 +28,8 @@ theorem highBand_minFac_factor_encoded_length_le_dividend_width
     (hfactor : Nat.minFac n ≤ n) :
     (Computability.encodeNat (Nat.minFac n)).length ≤
       (false :: Computability.encodeNat n).length := by
-  rw [highBand_minFac_machine_encode_length M (Nat.minFac n),
+  rw [List.length_cons, highBand_minFac_machine_encode_length M (Nat.minFac n),
     highBand_minFac_machine_encode_length M n]
-  simp only [List.length_cons]
   exact Nat.le_succ_of_le (Nat.size_le_size hfactor)
 
 /-- The factor-save counter has no more markers than the dividend
