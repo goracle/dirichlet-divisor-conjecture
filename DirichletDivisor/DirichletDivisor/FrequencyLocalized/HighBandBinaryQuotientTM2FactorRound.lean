@@ -80,7 +80,7 @@ theorem quotientSetupAtDivision_reaches_quotientRoot
         (quotientConfig binaryQuotientProgram
           (some (progNodeEntry binaryQuotientProgram)) none
           (quotientControllerSourceStackView M
-            (quotientSetupAtDivision M S factorBits (cofactorBits.length + 1)))) := by
+            (quotientSetupAtDivision M S factorBits (cofactorBits.length + 1))))) := by
   classical
   let w := cofactorBits.length + 1
   let e := factorBits.length
