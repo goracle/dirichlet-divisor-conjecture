@@ -171,8 +171,8 @@ theorem quotientSaveFactorPushStacks_accumulator
   have hAccQ := quotientFactorAccumulator_ne_q M
   have hAccCount := quotientFactorAccumulator_ne_count M
   dsimp only [quotientSaveFactorPushStacks]
-  exact (Function.update_of_ne (Ne.symm hAccCount) _ _).trans
-    ((Function.update_of_ne (Ne.symm hAccQ) _ _).trans
+  exact (Function.update_of_ne hAccCount _ _).trans
+    ((Function.update_of_ne hAccQ _ _).trans
       ((Function.update_self _ _ _).trans
         (Function.update_of_ne (Ne.symm hOutAcc) _ _)))
 
@@ -190,7 +190,7 @@ theorem quotientSaveFactorPushStacks_q
   have hAccQ := quotientFactorAccumulator_ne_q M
   have hQCount := quotientFactorQ_ne_count M
   dsimp only [quotientSaveFactorPushStacks]
-  exact (Function.update_of_ne (Ne.symm hQCount) _ _).trans
+  exact (Function.update_of_ne hQCount _ _).trans
     ((Function.update_self _ _ _).trans
       ((Function.update_of_ne (Ne.symm hAccQ) _ _).trans
         (Function.update_of_ne (Ne.symm hOutQ) _ _)))
