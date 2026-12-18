@@ -106,5 +106,75 @@ theorem integral_quadSumF_mul_phase (n : ℕ) (a b t w z : ℝ) :
   rw [intervalIntegral.integral_const_mul]
   rfl
 
+/-- Weighted phase integral `∫_w^z g(x) e(s x) dx`. -/
+noncomputable def wExpIntegral (g : ℝ → ℂ) (s w z : ℝ) : ℂ :=
+  ∫ x in w..z, g x * unitPhase (s * x)
+
+theorem wExpIntegral_norm_le (g : ℝ → ℂ) (s w z C : ℝ) (hg : ∀ x ∈ Set.uIoc w z, ‖g x‖ ≤ C) :
+    ‖wExpIntegral g s w z‖ ≤ C * |z - w| := by
+  unfold wExpIntegral
+  refine intervalIntegral.norm_integral_le_of_norm_le_const (fun x hx => ?_)
+  show ‖g x * unitPhase (s * x)‖ ≤ C
+  rw [norm_mul, unitPhase_norm, mul_one]
+  exact hg x hx
+
+/-- **Weighted version of the exact reduction.**  For continuous `g`,
+`∫_w^z F(n; a-x, b) g(x) e(t x) dx = ∑_{m<n} e(a m + b m²) · ∫_w^z g(x) e((t-m) x) dx`. -/
+theorem integral_quadSumF_mul_weight_phase (n : ℕ) (a b t w z : ℝ) (g : ℝ → ℂ)
+    (hg : Continuous g) :
+    ∫ x in w..z, quadSumF n a b x * (g x * unitPhase (t * x)) =
+      ∑ m ∈ range n, unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2) *
+        wExpIntegral g (t - (m : ℝ)) w z := by
+  have key : ∀ (x : ℝ) (m : ℕ),
+      unitPhase ((a - x) * (m : ℝ) + b * (m : ℝ) ^ 2) * (g x * unitPhase (t * x)) =
+        unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2) * (g x * unitPhase ((t - (m : ℝ)) * x)) := by
+    intro x m
+    have h : unitPhase ((a - x) * (m : ℝ) + b * (m : ℝ) ^ 2) * unitPhase (t * x) =
+        unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2) * unitPhase ((t - (m : ℝ)) * x) := by
+      rw [← unitPhase_add, ← unitPhase_add]
+      congr 1
+      ring
+    calc _ = (unitPhase ((a - x) * (m : ℝ) + b * (m : ℝ) ^ 2) * unitPhase (t * x)) * g x := by
+          ring
+      _ = _ := by rw [h]; ring
+  have hpt : ∀ x : ℝ, quadSumF n a b x * (g x * unitPhase (t * x)) =
+      ∑ m ∈ range n, unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2) *
+        (g x * unitPhase ((t - (m : ℝ)) * x)) := by
+    intro x
+    unfold quadSumF
+    rw [Finset.sum_mul]
+    exact sum_congr rfl fun m _ => key x m
+  have hcont : ∀ m : ℕ, Continuous fun x : ℝ =>
+      unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2) * (g x * unitPhase ((t - (m : ℝ)) * x)) :=
+    fun m => continuous_const.mul
+      (hg.mul (unitPhase_continuous.comp (continuous_const.mul continuous_id)))
+  simp_rw [hpt]
+  rw [integral_sum_comm _ _ _ _
+    (fun m _ => (hcont m).intervalIntegrable (μ := MeasureTheory.volume) _ _)]
+  refine sum_congr rfl fun m _ => ?_
+  rw [intervalIntegral.integral_const_mul]
+  rfl
+
+/-- Polynomial weights `x^l`. -/
+theorem integral_quadSumF_mul_pow_phase (n l : ℕ) (a b t w z : ℝ) :
+    ∫ x in w..z, quadSumF n a b x * (((x : ℂ)) ^ l * unitPhase (t * x)) =
+      ∑ m ∈ range n, unitPhase (a * (m : ℝ) + b * (m : ℝ) ^ 2) *
+        wExpIntegral (fun x : ℝ => ((x : ℂ)) ^ l) (t - (m : ℝ)) w z :=
+  integral_quadSumF_mul_weight_phase n a b t w z (fun x : ℝ => ((x : ℂ)) ^ l)
+    (by fun_prop)
+
+/-- `|x| ≤ R` on the interval gives `‖J_l‖ ≤ R^l |z - w|`. -/
+theorem wExpIntegral_pow_norm_le (l : ℕ) (s w z R : ℝ) (hw : |w| ≤ R) (hz : |z| ≤ R) :
+    ‖wExpIntegral (fun x : ℝ => ((x : ℂ)) ^ l) s w z‖ ≤ R ^ l * |z - w| := by
+  refine wExpIntegral_norm_le _ s w z (R ^ l) (fun x hx => ?_)
+  have hxR : |x| ≤ R := by
+    obtain ⟨hw1, hw2⟩ := abs_le.mp hw
+    obtain ⟨hz1, hz2⟩ := abs_le.mp hz
+    rw [Set.mem_uIoc] at hx
+    rw [abs_le]
+    rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> constructor <;> linarith
+  rw [norm_pow, Complex.norm_real, Real.norm_eq_abs]
+  exact pow_le_pow_left₀ (abs_nonneg _) hxR l
+
 end ThreeTen
 end DirichletDivisor
