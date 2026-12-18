@@ -43,16 +43,14 @@ width markers and `e` factor-length markers, places exactly `w-e` zeroes on
 `sD`, stashes exactly `w` width markers on `sNT`, and reaches the width-restore
 label. The theorem is a configuration-level `Reaches` result, not a time bound.
 
-**Next controller phase:** prove width restoration, then divisor transfer, and
-temporarily stashed width markers, and transfer of the padded divisor into
-the quotient program. The alignment loop must establish the exact stack
-contract: if the dividend width is (w) and factor encoding length is
-(ellle w), then it leaves (w-ell) zero-padding bits on `sD`,
-temporarily stores (w) markers on `sNT`, and consumes the `sW` and
-`sCNT` markers. Width restoration empties `sNT` and reconstructs `sW`;
-divisor transfer reverses the MSB-first `sQ` word onto `sD` and enters
-the quotient syntax-tree root. The key arithmetic side condition is `Nat.minFac n ≤ n`, whose encoded-width
-consequence is already proved in `HighBandBinaryQuotientFactorFit`.
+**Next controller phase:** restore the stashed width markers from
+sNT to sW, then transfer the buffered MSB-first factor word from sQ onto sD
+in LSB-first order and enter the quotient syntax-tree root. The alignment
+invariant is already stated precisely in
+`HighBandBinaryQuotientTM2ControllerAlignRun`: for width `w` and factor
+length `e ≤ w`, it produces `w-e` high-order zero-padding bits and
+temporarily stores all `w` width markers. The factor-fit precondition is
+provided by the build-validated `HighBandBinaryQuotientFactorFit`.
 
 **Remaining factoring-machine obligations:** after the three setup phases,
 prove a full factor-round simulation connecting the minFac call, compiled
