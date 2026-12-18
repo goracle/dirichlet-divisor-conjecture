@@ -501,7 +501,7 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_factor_dvd
     (false :: cofactorBits.reverse)
     (highBandBinaryPreparedStacks cofactorBits factorBits)
     (highBandBinaryPreparedStacks_input cofactorBits factorBits hfit hfactorPos)
-    ?_ hquotientPos hNext
+    ?_ (by rw [highBandBinaryValueFrom_preparedDividend]; exact hquotientPos) hNext
   simpa [highBandBinaryValueFrom_preparedDividend] using hdiv
 
 end HighBandBinaryQuotientTM2PostDivisionArithmetic
