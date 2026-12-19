@@ -1947,8 +1947,8 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
           (Sfinal (.inr (true, false))) =
         quotientCofactorWord M (Computability.encodeNat n)
       rw [hCofactor]
-      simp [highBandMinFacQuotientInput, quotientCofactorWord,
-        persistentControllerStackAlphabet]
+      simp [highBandMinFacQuotientInput, quotientCofactorWord]
+      rfl
     · intro i
       rfl
 
@@ -2088,8 +2088,10 @@ theorem quotientRestart_reaches_nextFactorRound
     rw [persistentLoadInputRunStacks_input]
     have hLO : loadBits.reverse = Computability.encodeNat q :=
       hLoadOrder.trans hEncoding
-    simp [loadWord, hInput₀, ← List.map_reverse, hLO,
-      quotientNextWord, highBandMinFacQuotientInput]
+    simp [loadWord, hInput₀, quotientNextWord, highBandMinFacQuotientInput]
+    first
+    | (rw [List.reverse_map, hLO]; rfl)
+    | (rw [← List.map_reverse, hLO]; rfl)
 
   have hNextLoaded :
       S₁ (persistentNextInputStack M) = [] :=
