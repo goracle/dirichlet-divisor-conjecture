@@ -68,8 +68,9 @@ theorem quotientSaveFactorRunStacks_accumulator_encoding
         (factorAccumulator M) =
       quotientFactorAccumulatorEncoding M (factor :: factors) := by
   rw [quotientSaveFactorRunStacks_accumulator, hAccumulator]
-  simp [quotientFactorAccumulatorChunk, quotientFactorAccumulatorEncoding,
-    List.cons_append]
+  first
+  | rfl
+  | simp [quotientFactorAccumulatorChunk, quotientFactorAccumulatorEncoding]
 
 /-- The setup phases after factor-save (alignment, width restoration, and
 divisor transfer) leave the persistent accumulator untouched. -/
@@ -97,7 +98,7 @@ theorem quotientSetupAtDivision_preserves_factorAccumulator
       (by intro h; cases h)
       (by intro h; cases h)
   have hTransfer :=
-    quotientTransferDivisorRunStacks_preserves M
+    HighBandBinaryQuotientTM2SetupSourceInput.quotientTransferDivisorRunStacks_preserves M
       (quotientRestoreWidthRunStacks M width
         (quotientAlignRunStacks M
           (quotientSaveFactorRunStacks M S factorBits) width factorBits.length))
