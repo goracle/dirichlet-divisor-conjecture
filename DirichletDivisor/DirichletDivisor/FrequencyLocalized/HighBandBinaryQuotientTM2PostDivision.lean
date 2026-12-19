@@ -208,15 +208,20 @@ theorem quotientEvenNonterminalDispatchStacks_preserves_factorAccumulator
       S (factorAccumulator M) := by
   classical
   unfold quotientEvenNonterminalDispatchStacks
-  exact (Function.update_of_ne
-      (by intro h; cases h :
-        quotientStack M ⟨sQ, by decide⟩ = factorAccumulator M) _ _).trans
-    ((Function.update_of_ne
-      (by intro h; cases h :
-        nextInputBuffer M = factorAccumulator M) _ _).trans
-      (Function.update_of_ne
-        (by intro h; cases h :
-          quotientStack M ⟨sOUT, by decide⟩ = factorAccumulator M) _ _))
+  have hQ :
+      quotientStack M ⟨sQ, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hNext : nextInputBuffer M ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hOut :
+      quotientStack M ⟨sOUT, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  exact (Function.update_of_ne (Ne.symm hQ) _ _).trans
+    ((Function.update_of_ne (Ne.symm hNext) _ _).trans
+      (Function.update_of_ne (Ne.symm hOut) _ _))
 
 /-- The odd dispatch's six seed writes are disjoint from the factor
 accumulator. -/
@@ -347,7 +352,8 @@ theorem binaryQuotientTM2Program_terminal_branch
           (quotientConfig binaryQuotientProgram
             (some (progNodeEntry binaryQuotientProgram)) state S))
         final
-      ∧ final.l = none := by
+      ∧ final.l = none
+      ∧ final.stk (factorAccumulator M) = base (factorAccumulator M) := by
   classical
   obtain ⟨state', hquotient⟩ :=
     binaryQuotientTM2Program_reaches_in_wrapper_over M base state S
@@ -383,7 +389,10 @@ theorem binaryQuotientTM2Program_terminal_branch
   have hendpoint :=
     quotientTrace_endpoint_is_dispatcher M base S state'
   rw [← hendpoint] at hdispatch
-  refine ⟨_, hquotient.trans hdispatch, rfl⟩
+  refine ⟨_, hquotient.trans hdispatch, rfl, ?_⟩
+  exact
+    (quotientTerminalCleanupSnapshot_preserves_factorAccumulator M T).trans
+      (by rfl)
 
 /-- An even, nonterminal quotient completes its compiled source execution
 and then executes the actual stream/cofactor-restoration/restart branch in
@@ -403,7 +412,11 @@ theorem binaryQuotientTM2Program_even_restart_branch
         var := quotientEmbedState M none
         stk := quotientNonterminalRestartResultStacks M
           (quotientEvenNonterminalDispatchStacks M
-            (quotientResultWrapperStacks M base S) bits) bits [false] } := by
+            (quotientResultWrapperStacks M base S) bits) bits [false] }
+      ∧ (quotientNonterminalRestartResultStacks M
+          (quotientEvenNonterminalDispatchStacks M
+            (quotientResultWrapperStacks M base S) bits) bits [false])
+          (factorAccumulator M) = base (factorAccumulator M) := by
   classical
   obtain ⟨state', hquotient⟩ :=
     binaryQuotientTM2Program_reaches_in_wrapper_over M base state S
@@ -423,7 +436,17 @@ theorem binaryQuotientTM2Program_even_restart_branch
   have hendpoint :=
     quotientTrace_endpoint_is_dispatcher M base S state'
   rw [← hendpoint] at hdispatch
-  exact hquotient.trans hdispatch
+  refine ⟨hquotient.trans hdispatch, ?_⟩
+  calc
+    _ = quotientEvenNonterminalDispatchStacks M
+        (quotientResultWrapperStacks M base S) bits (factorAccumulator M) :=
+      quotientNonterminalRestartResultStacks_preserves_factorAccumulator
+        M (quotientEvenNonterminalDispatchStacks M
+          (quotientResultWrapperStacks M base S) bits) bits [false]
+    _ = quotientResultWrapperStacks M base S (factorAccumulator M) :=
+      quotientEvenNonterminalDispatchStacks_preserves_factorAccumulator
+        M (quotientResultWrapperStacks M base S) bits
+    _ = base (factorAccumulator M) := rfl
 
 /-- An odd, nonterminal quotient completes its compiled source execution
 and then executes the actual stream/cofactor-restoration/restart branch in
@@ -443,7 +466,11 @@ theorem binaryQuotientTM2Program_odd_restart_branch
         var := quotientEmbedState M none
         stk := quotientNonterminalRestartResultStacks M
           (quotientOddAfterSecondScratchPush M
-            (quotientResultWrapperStacks M base S) bit bits) bits [bit, true] } := by
+            (quotientResultWrapperStacks M base S) bit bits) bits [bit, true] }
+      ∧ (quotientNonterminalRestartResultStacks M
+          (quotientOddAfterSecondScratchPush M
+            (quotientResultWrapperStacks M base S) bit bits) bits [bit, true])
+          (factorAccumulator M) = base (factorAccumulator M) := by
   classical
   obtain ⟨state', hquotient⟩ :=
     binaryQuotientTM2Program_reaches_in_wrapper_over M base state S
@@ -463,7 +490,17 @@ theorem binaryQuotientTM2Program_odd_restart_branch
   have hendpoint :=
     quotientTrace_endpoint_is_dispatcher M base S state'
   rw [← hendpoint] at hdispatch
-  exact hquotient.trans hdispatch
+  refine ⟨hquotient.trans hdispatch, ?_⟩
+  calc
+    _ = quotientOddAfterSecondScratchPush M
+        (quotientResultWrapperStacks M base S) bit bits (factorAccumulator M) :=
+      quotientNonterminalRestartResultStacks_preserves_factorAccumulator
+        M (quotientOddAfterSecondScratchPush M
+          (quotientResultWrapperStacks M base S) bit bits) bits [bit, true]
+    _ = quotientResultWrapperStacks M base S (factorAccumulator M) :=
+      quotientOddAfterSecondScratchPush_preserves_factorAccumulator
+        M (quotientResultWrapperStacks M base S) bit bits
+    _ = base (factorAccumulator M) := rfl
 
 end HighBandBinaryQuotientTM2PostDivision
 end ThreeTen
