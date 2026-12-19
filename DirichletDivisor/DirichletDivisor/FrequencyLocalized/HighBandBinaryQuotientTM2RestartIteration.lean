@@ -2076,7 +2076,13 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
   refine ⟨final, hReach.trans ?_, ?_⟩
   · rw [← hInitialStacks]
     exact hRound
-  · simpa [hBaseAccumulator, quotientFactorAccumulatorPush] using hEnd
+  · have hb : base (.inl (false, true)) =
+        ([] : List (QuotientLiftGlobalAlphabet M (factorAccumulator M))) :=
+      hBaseAccumulator
+    first
+    | (simp only [hb, quotientFactorAccumulatorPush, List.append_nil] at hEnd ⊢
+       exact hEnd)
+    | simpa [hb, quotientFactorAccumulatorPush] using hEnd
 
 /-- Load the quotient from a clean nonterminal restart port and begin
 the next actual minFac/quotient factor round.
