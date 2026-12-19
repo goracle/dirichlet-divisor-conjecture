@@ -347,7 +347,7 @@ theorem highBandMinFacQuotient_halts_with_accumulator
           _ = Nat.minFac n := by rw [hQuotient, Nat.mul_one]
       have hPrime : Nat.Prime n := by
         rw [hEq]
-        exact Nat.minFac_prime (by simpa [hnOne])
+        exact Nat.minFac_prime hnOne
       have hFactors :
           quotientMinFacFactorSequence n = [Nat.minFac n] := by
         simp [quotientMinFacFactorSequence, hnOne,
