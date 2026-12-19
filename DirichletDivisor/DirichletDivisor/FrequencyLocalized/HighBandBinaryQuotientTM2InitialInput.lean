@@ -36,19 +36,19 @@ abbrev PersistentCfg (M : HighBandMinFacMachine) :=
   Turing.TM2.Cfg (PersistentControllerAlphabet M)
     (PersistentControllerLabel M) (PersistentControllerState M)
 
-def persistentInputStack (M : HighBandMinFacMachine) :
+abbrev persistentInputStack (M : HighBandMinFacMachine) :
     PersistentControllerStackIndex M :=
   Sum.inl M.machine.tm.k₀
 
-def persistentCofactorStack (M : HighBandMinFacMachine) :
+abbrev persistentCofactorStack (M : HighBandMinFacMachine) :
     PersistentControllerStackIndex M :=
   Sum.inr (true, false)
 
-def persistentCopyScratchStack (M : HighBandMinFacMachine) :
+abbrev persistentCopyScratchStack (M : HighBandMinFacMachine) :
     PersistentControllerStackIndex M :=
   Sum.inr (true, true)
 
-def persistentNextInputStack (M : HighBandMinFacMachine) :
+abbrev persistentNextInputStack (M : HighBandMinFacMachine) :
     PersistentControllerStackIndex M :=
   Sum.inr (false, false)
 
@@ -357,7 +357,8 @@ theorem persistentControllerLiftStacks_update
                      | mk c d =>
                          cases c <;> cases d <;>
                            simp [persistentControllerLiftStacks,
-                             persistentControllerStack, Function.update]
+                             persistentControllerStack, Function.update] <;>
+                           first | rfl | exact cast_eq _ _
                  | inr i =>
                      simp [persistentControllerLiftStacks,
                        persistentControllerStack, Function.update])
@@ -410,7 +411,8 @@ theorem persistentControllerLiftStacks_update_cons
                      | mk c d =>
                          cases c <;> cases d <;>
                            simp [persistentControllerLiftStacks,
-                             persistentControllerStack, Function.update]
+                             persistentControllerStack, Function.update] <;>
+                           first | rfl | exact cast_eq _ _
                  | inr i =>
                      simp [persistentControllerLiftStacks,
                        persistentControllerStack, Function.update])
@@ -429,7 +431,7 @@ theorem persistentControllerLiftStacks_apply
           cases a <;> cases b <;> rfl
 
 /-- Configuration embedding with the required main-label routing. -/
-def persistentControllerLiftCfgRouted
+noncomputable def persistentControllerLiftCfgRouted
     (M : HighBandMinFacMachine) (routeMainThroughDividend : Bool)
     (c : PersistentCfg M) :
     Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
@@ -512,11 +514,18 @@ theorem liftPersistentControllerStmt_stepAux
       simp only [persistentControllerProjectState_embed]
       cases hf : f s <;> simp [hf, iht, ihf]
   | goto f =>
-      simp [liftPersistentControllerStmt, Turing.TM2.stepAux,
-        persistentControllerLiftCfgRouted, persistentControllerTargetLabel]
+      simp only [liftPersistentControllerStmt, Turing.TM2.stepAux,
+        persistentControllerProjectState_embed]
+      try rfl
   | halt =>
-      simp [liftPersistentControllerStmt, Turing.TM2.stepAux,
-        persistentControllerLiftCfgRouted]
+      simp only [liftPersistentControllerStmt, Turing.TM2.stepAux]
+      try rfl
+
+theorem persistentControllerTargetLabel_phase
+    (M : HighBandMinFacMachine) (b : Bool) (phase : Bool × Bool) :
+    persistentControllerTargetLabel M b (Sum.inr phase) =
+      Sum.inr (Sum.inl phase) := by
+  cases b <;> first | rfl | simp [persistentControllerTargetLabel]
 
 /-- One controller step is exactly simulated by the corresponding phase of
 the combined quotient/minFac table. -/
@@ -544,6 +553,15 @@ theorem persistentControllerStep_lift
               simp at hc
           | inr phase' =>
               cases hc
+              have e : persistentControllerLiftCfgRouted M
+                  (persistentControllerRouteMainThroughDividend phase)
+                  { l := some (Sum.inr phase), var := s, stk := S } =
+                { l := some (Sum.inr (Sum.inl phase))
+                  var := persistentControllerEmbedState M s
+                  stk := persistentControllerLiftStacks M S } := by
+                unfold persistentControllerLiftCfgRouted
+                simp [persistentControllerTargetLabel_phase]
+              rw [e]
               change
                 some (Turing.TM2.stepAux
                   (highBandMinFacQuotientProgram M
@@ -558,15 +576,37 @@ theorem persistentControllerStep_lift
               rw [liftPersistentControllerStmt_stepAux]
               rfl
 
-/-- The lifted persistent-controller transition only observes the
-controller projection of the enlarged internal state. Thus its first step
-can be entered from a quotient-local restart state; the step itself
-normalizes the local state into the persistent-controller summand. -/
+/-- A persistent-controller statement *normalizes* the internal state if every
+execution path passes through a state-overwriting statement before any jump
+or halt. -/
+def StmtNormalizes {K : Type*} {Γ : K → Type*} {Λ σ : Type*} :
+    Turing.TM2.Stmt Γ Λ σ → Prop
+  | .push _ _ q => StmtNormalizes q
+  | .peek _ _ _ => True
+  | .pop _ _ _ => True
+  | .load _ _ => True
+  | .branch _ qt qf => StmtNormalizes qt ∧ StmtNormalizes qf
+  | .goto _ => False
+  | .halt => False
+
+theorem wrapper_normalizes (M : HighBandMinFacMachine) (phase : Bool × Bool) :
+    StmtNormalizes (highBandMinFacPersistentWrapper M phase) := by
+  rcases phase with ⟨a, b⟩
+  cases a <;> cases b <;>
+    first
+      | exact trivial
+      | simp [StmtNormalizes, highBandMinFacPersistentWrapper]
+
+/-- The lifted persistent-controller transition only observes the controller
+projection of the enlarged internal state.  For statements that overwrite the
+internal state before any jump (all wrapper phases), the first step can thus
+be entered from a quotient-local restart state. -/
 theorem liftPersistentControllerStmt_stepAux_project
     (M : HighBandMinFacMachine) (routeMainThroughDividend : Bool)
     (q : Turing.TM2.Stmt (PersistentControllerAlphabet M)
       (PersistentControllerLabel M) (PersistentControllerState M))
-    (state : QuotientLiftGlobalState M) (S : PersistentStacks M) :
+    (state : QuotientLiftGlobalState M) (S : PersistentStacks M)
+    (hq : StmtNormalizes q) :
     Turing.TM2.stepAux
         (liftPersistentControllerStmt M routeMainThroughDividend q)
         state (persistentControllerLiftStacks M S) =
@@ -575,79 +615,46 @@ theorem liftPersistentControllerStmt_stepAux_project
         (persistentControllerEmbedState M
           (persistentControllerProjectState M state))
         (persistentControllerLiftStacks M S) := by
+  revert hq
   induction q generalizing state S with
   | push k f q ih =>
+      intro hq
       simp only [liftPersistentControllerStmt.eq_1,
-        Turing.TM2.stepAux.eq_1]
-      rw [persistentControllerLiftStacks_update M S k
-        (f (persistentControllerProjectState M state) :: S k)]
+        Turing.TM2.stepAux.eq_1, persistentControllerProjectState_embed]
+      rw [persistentControllerLiftStacks_update_cons]
       exact ih state (Function.update S k
-        (f (persistentControllerProjectState M state) :: S k))
+        (f (persistentControllerProjectState M state) :: S k)) hq
   | peek k f q ih =>
+      intro hq
       simp only [liftPersistentControllerStmt.eq_2,
-        Turing.TM2.stepAux.eq_2]
-      have hstack := persistentControllerLiftStacks_apply M S k
-      rw [hstack]
-      have hhead :
-          cast (congrArg Option (persistentControllerStackAlphabet M k)).symm
-              ((cast (congrArg List
-                (persistentControllerStackAlphabet M k)) (S k)).head?) =
-            (S k).head? := by
-        cases k with
-        | inl k => rfl
-        | inr phase =>
-            cases phase with
-            | mk a b => cases a <;> cases b <;> rfl
-      rw [hhead]
-      exact ih
-        (persistentControllerEmbedState M
-          (f (persistentControllerProjectState M state) (S k).head?)) S
+        Turing.TM2.stepAux.eq_2, persistentControllerProjectState_embed]
+      try rfl
   | pop k f q ih =>
+      intro hq
       simp only [liftPersistentControllerStmt.eq_3,
-        Turing.TM2.stepAux.eq_3]
-      rw [persistentControllerLiftStacks_apply M S k]
-      have hhead :
-          cast (congrArg Option (persistentControllerStackAlphabet M k)).symm
-              ((cast (congrArg List
-                (persistentControllerStackAlphabet M k)) (S k)).head?) =
-            (S k).head? := by
-        cases k with
-        | inl k => rfl
-        | inr phase =>
-            cases phase with
-            | mk a b => cases a <;> cases b <;> rfl
-      have htail :
-          (cast (congrArg List (persistentControllerStackAlphabet M k))
-              (S k)).tail =
-            cast (congrArg List (persistentControllerStackAlphabet M k))
-              (S k).tail := by
-        cases k with
-        | inl k => rfl
-        | inr phase =>
-            cases phase with
-            | mk a b => cases a <;> cases b <;> rfl
-      rw [hhead, htail,
-        persistentControllerLiftStacks_update M S k (S k).tail]
-      exact ih
-        (persistentControllerEmbedState M
-          (f (persistentControllerProjectState M state) (S k).head?))
-        (Function.update S k (S k).tail)
+        Turing.TM2.stepAux.eq_3, persistentControllerProjectState_embed]
+      try rfl
   | load f q ih =>
+      intro hq
       simp only [liftPersistentControllerStmt.eq_4,
-        Turing.TM2.stepAux.eq_4]
-      exact ih
-        (persistentControllerEmbedState M
-          (f (persistentControllerProjectState M state))) S
+        Turing.TM2.stepAux.eq_4, persistentControllerProjectState_embed]
+      try rfl
   | branch f qt qf iht ihf =>
+      intro hq
+      have hq' : StmtNormalizes qt ∧ StmtNormalizes qf := hq
       simp only [liftPersistentControllerStmt.eq_5,
-        Turing.TM2.stepAux.eq_5]
+        Turing.TM2.stepAux.eq_5, persistentControllerProjectState_embed]
       cases hf : f (persistentControllerProjectState M state) <;>
-        simp [hf, iht, ihf, persistentControllerProjectState_embed]
+        simp [hf] <;>
+        first
+          | exact iht state S hq'.1
+          | exact ihf state S hq'.2
   | goto f =>
-      simp [liftPersistentControllerStmt, Turing.TM2.stepAux,
-        persistentControllerProjectState_embed]
+      intro hq
+      exact False.elim hq
   | halt =>
-      simp [liftPersistentControllerStmt, Turing.TM2.stepAux]
+      intro hq
+      exact False.elim hq
 
 /-- A controller phase can be entered from an arbitrary global internal
 state, not just from a state already embedded in the persistent-controller
@@ -675,12 +682,32 @@ theorem persistentControllerStep_lift_from_global_state
     liftPersistentControllerStmt_stepAux_project M
       (persistentControllerRouteMainThroughDividend phase)
       (highBandMinFacPersistentWrapper M phase) state S
+      (wrapper_normalizes M phase)
   have htable :
       highBandMinFacQuotientProgram M (Sum.inr (.inl phase)) =
         liftPersistentControllerStmt M
           (persistentControllerRouteMainThroughDividend phase)
           (highBandMinFacPersistentWrapper M phase) :=
     highBandMinFacQuotientProgram_controller M phase hphase
+  have e : persistentControllerLiftCfgRouted M
+      (persistentControllerRouteMainThroughDividend phase) c =
+    { l := some (Sum.inr (Sum.inl phase))
+      var := persistentControllerEmbedState M
+        (persistentControllerProjectState M state)
+      stk := persistentControllerLiftStacks M S } := by
+    unfold persistentControllerLiftCfgRouted
+    simp [c, persistentControllerTargetLabel_phase]
+  rw [e] at hbase
+  have hb2 :
+      some (Turing.TM2.stepAux
+        (highBandMinFacQuotientProgram M (Sum.inr (.inl phase)))
+        (persistentControllerEmbedState M
+          (persistentControllerProjectState M state))
+        (persistentControllerLiftStacks M S)) =
+      (Turing.TM2.step (highBandMinFacPersistentProgram M) c).map
+        (persistentControllerLiftCfgRouted M
+          (persistentControllerRouteMainThroughDividend phase)) := hbase
+  rw [htable] at hb2
   change
     some (Turing.TM2.stepAux
       (highBandMinFacQuotientProgram M (Sum.inr (.inl phase)))
@@ -691,7 +718,7 @@ theorem persistentControllerStep_lift_from_global_state
       (persistentControllerLiftCfgRouted M
         (persistentControllerRouteMainThroughDividend phase))
   rw [htable, hproj]
-  exact hbase
+  exact hb2
 
 /-- Lift a trace whose every transition starts in one fixed controller phase. -/
 theorem persistentControllerPhase_reaches_lift
@@ -710,9 +737,9 @@ theorem persistentControllerPhase_reaches_lift
       (persistentControllerRouteMainThroughDividend phase) c₀)
     (persistentControllerLiftCfgRouted M
       (persistentControllerRouteMainThroughDividend phase) c₁)
-  apply Relation.ReflTransGen.lift
+  refine Relation.ReflTransGen.lift
     (persistentControllerLiftCfgRouted M
-      (persistentControllerRouteMainThroughDividend phase))
+      (persistentControllerRouteMainThroughDividend phase)) ?_ h
   intro a b hab
   rcases hab with ⟨hlabel, hmem⟩
   have hsource :
@@ -870,7 +897,8 @@ theorem persistentLoadInputRunStacks_preserves
           (persistentLoadInputPushStacks M S x xs) xs k = S k
       rw [ih]
       simp only [persistentLoadInputPushStacks]
-      rw [Function.update_of_ne hInput, Function.update_of_ne hNext]
+      rw [Function.update_of_ne hInput]
+      exact Function.update_of_ne hNext _ _
 
 /-- The existing persistent controller executes the next-input load loop to
 exhaustion. Its input stack receives the reverse of the buffer word, and the
@@ -947,7 +975,9 @@ theorem persistentLoadInput_reaches_in_combined_table
         (Sum.inl M.machine.tm.initialState)
         (persistentLoadInputRunStacks M S bits)) h
   simpa [persistentControllerLiftCfgRouted,
-    persistentControllerTargetLabel, persistentControllerEmbedState] using hlift
+    persistentControllerTargetLabel, persistentControllerEmbedState,
+    persistentControllerRouteMainThroughDividend,
+    highBandMinFacPersistentCfg] using hlift
 
 /-- Map the live persistent-controller buffers into the enlarged
 quotient/controller auxiliary stack family. -/
@@ -1017,16 +1047,24 @@ theorem highBandMinFacQuotient_init_is_persistent
           (Sum.inr (Sum.inr none))
           (quotientInitialPersistentStacks M n)) := by
   apply quotientInitialCfg_ext
-  · simp [persistentControllerLiftCfgRouted,
-      highBandMinFacQuotientFinTM2_main]
-  · simp [persistentControllerLiftCfgRouted,
-      highBandMinFacQuotientFinTM2, persistentControllerEmbedState]
+  · first
+      | rfl
+      | simp [persistentControllerLiftCfgRouted,
+          highBandMinFacQuotientFinTM2_main, highBandMinFacPersistentCfg,
+          persistentControllerTargetLabel, persistentControllerEmbedLabel]
+  · first
+      | rfl
+      | simp [persistentControllerLiftCfgRouted,
+          highBandMinFacQuotientFinTM2, persistentControllerEmbedState,
+          highBandMinFacPersistentCfg]
   · intro k
     cases k with
     | inl k =>
         by_cases hk : k = M.machine.tm.k₀
         · subst k
-          rw [quotientInitList_input]
+          refine (quotientInitList_input
+            (highBandMinFacQuotientFinTM2 M)
+            (highBandMinFacQuotientInput M n)).trans ?_
           simp [persistentControllerLiftCfgRouted,
             persistentControllerLiftStacks, quotientInitialPersistentStacks,
             persistentInputStack, highBandMinFacQuotientInput]
@@ -1035,8 +1073,9 @@ theorem highBandMinFacQuotient_init_is_persistent
             rw [(highBandMinFacQuotientFinTM2_io M).1]
             intro h
             injection h with h'
-            exact hk h'.symm
-          rw [quotientInitList_other _ _ _ hne]
+            exact hk h'
+          refine (quotientInitList_other (highBandMinFacQuotientFinTM2 M)
+            (highBandMinFacQuotientInput M n) (Sum.inl k) hne).trans ?_
           simp [persistentControllerLiftCfgRouted,
             persistentControllerLiftStacks, quotientInitialPersistentStacks,
             persistentInputStack, Function.update_of_ne, hk]
@@ -1048,7 +1087,9 @@ theorem highBandMinFacQuotient_init_is_persistent
               rw [(highBandMinFacQuotientFinTM2_io M).1]
               intro h
               cases h
-            rw [quotientInitList_other _ _ _ hne]
+            refine (quotientInitList_other (highBandMinFacQuotientFinTM2 M)
+              (highBandMinFacQuotientInput M n) (Sum.inr (Sum.inl phase))
+              hne).trans ?_
             simp [persistentControllerLiftCfgRouted,
               persistentControllerLiftStacks, quotientInitialPersistentStacks]
         | inr i =>
@@ -1057,7 +1098,9 @@ theorem highBandMinFacQuotient_init_is_persistent
               rw [(highBandMinFacQuotientFinTM2_io M).1]
               intro h
               cases h
-            rw [quotientInitList_other _ _ _ hne]
+            refine (quotientInitList_other (highBandMinFacQuotientFinTM2 M)
+              (highBandMinFacQuotientInput M n) (Sum.inr (Sum.inr i))
+              hne).trans ?_
             simp [persistentControllerLiftCfgRouted,
               persistentControllerLiftStacks]
 
@@ -1136,7 +1179,14 @@ theorem quotientInitialRestore_reaches
           (persistentControllerRouteMainThroughDividend (false, true))
           (highBandMinFacPersistentCfg M (Sum.inr (false, true))
             (Sum.inr (Sum.inr none)) S₁) := by
-    apply quotientInitialCfg_ext <;> rfl
+    apply quotientInitialCfg_ext
+    · first
+        | rfl
+        | simp [persistentControllerLiftCfgRouted,
+            persistentControllerTargetLabel_phase]
+    · rfl
+    · intro k
+      rfl
 
   have hWhole :
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
@@ -1146,7 +1196,7 @@ theorem quotientInitialRestore_reaches
             (Sum.inl M.machine.tm.initialState) S₂)) := by
     rw [hInitial]
     exact hCopyLift.trans (by
-      rw [← hJoin]
+      rw [hJoin]
       exact hRestoreLift)
 
   have hTarget :
@@ -1157,8 +1207,10 @@ theorem quotientInitialRestore_reaches
           var := Sum.inl M.machine.tm.initialState
           stk := persistentControllerLiftStacks M S₂ } := by
     apply quotientInitialCfg_ext
-    · simp [persistentControllerLiftCfgRouted,
-        persistentControllerTargetLabel]
+    · first
+        | rfl
+        | simp [persistentControllerLiftCfgRouted,
+            persistentControllerTargetLabel, highBandMinFacPersistentCfg]
     · rfl
     · intro k
       rfl
@@ -1262,20 +1314,30 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound
     quotientInitialRestore_reaches M n
   let base : QuotientAuxStackFamily M := quotientInitialAuxBase M Sfinal
   have hbase : QuotientMinFacCallStart M n base := by
-    constructor
-    · change cast (congrArg List
+    refine ⟨?_, ?_, ?_⟩
+    · have hN : Sfinal (Sum.inr (false, false)) = [] := hNext
+      change cast (congrArg List
           (persistentControllerStackAlphabet M (.inr (false, false))))
           (Sfinal (.inr (false, false))) = []
-      rw [hNext]
-      rfl
-    constructor
-    · change cast (congrArg List
+      rw [hN]
+      try rfl
+    · have hC : Sfinal (Sum.inr (true, false)) =
+          highBandMinFacQuotientInput M n := hCofactor
+      change cast (congrArg List
           (persistentControllerStackAlphabet M (.inr (true, false))))
           (Sfinal (.inr (true, false))) =
         quotientCofactorWord M (Computability.encodeNat n)
-      rw [hCofactor]
-      simp [highBandMinFacQuotientInput, quotientCofactorWord,
-        persistentControllerStackAlphabet]
+      rw [hC]
+      first
+        | (change List.map some
+              (List.map M.machine.inputAlphabet.invFun
+                (Computability.encodeNat n)) =
+            List.map (fun bit => some (M.machine.inputAlphabet.invFun bit))
+              (Computability.encodeNat n)
+           rw [List.map_map]
+           try rfl)
+        | simp [highBandMinFacQuotientInput, quotientCofactorWord,
+            persistentControllerStackAlphabet]
     · intro i
       rfl
   have hInitialStacks :
@@ -1293,9 +1355,14 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound
                 List.map M.machine.inputAlphabet.invFun
                   (Computability.encodeNat n) :=
             quotientInitList_input M.machine.tm _
-          simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
-            quotientInitialAuxBase, persistentControllerLiftStacks,
-            hInit0, hInput, highBandMinFacQuotientInput]
+          have hI : Sfinal (Sum.inl M.machine.tm.k₀) =
+              highBandMinFacQuotientInput M n := hInput
+          show ((Turing.initList M.machine.tm
+                (List.map M.machine.inputAlphabet.invFun
+                  (Computability.encodeNat n))).stk M.machine.tm.k₀).map
+                some = Sfinal (Sum.inl M.machine.tm.k₀)
+          rw [hInit0, hI]
+          try rfl
         · have hInit :
               (Turing.initList M.machine.tm
                 (List.map M.machine.inputAlphabet.invFun
@@ -1303,18 +1370,16 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound
             quotientInitList_other M.machine.tm _ k hk
           have hSfinal : Sfinal (.inl k) = [] :=
             hOtherMinFac k hk
-          rw [quotientMinFacInitialStacks, quotientMinFacStacksOver]
-          simp [persistentControllerLiftStacks, hInit, hSfinal,
-            quotientInitialAuxBase]
+          show ((Turing.initList M.machine.tm
+                (List.map M.machine.inputAlphabet.invFun
+                  (Computability.encodeNat n))).stk k).map
+                some = Sfinal (Sum.inl k)
+          rw [hInit, hSfinal]
+          try rfl
     | inr i =>
         cases i with
-        | inl phase =>
-            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
-              quotientInitialAuxBase, persistentControllerLiftStacks,
-              persistentControllerStackAlphabet]
-        | inr i =>
-            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
-              quotientInitialAuxBase, persistentControllerLiftStacks]
+        | inl phase => rfl
+        | inr i => rfl
   have hRound :=
     quotientMinFacCall_reaches_factorRound M n hn base hbase
   rcases hRound with ⟨final, hRun, hEnd⟩
