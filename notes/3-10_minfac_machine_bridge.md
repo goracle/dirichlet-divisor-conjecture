@@ -1,141 +1,66 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
-## Live controller checkpoint (2026-12-17; refreshed after source-invariant validation)
+## Live single-table checkpoint (2026-12-19; user-build-green)
 
 The user has confirmed a green build through
-`HighBandBinaryQuotientTM2PostDivision`. The green
-configuration-level controller chain now includes:
+`HighBandBinaryQuotientTM2Halting.lean`, imported from
+`FrequencyLocalized.lean`. The fixed combined TM2 now has a complete
+configuration-level execution/termination proof from its real public input.
 
-- combined finite TM2 table and one-call minFac lift;
-- source quotient semantics, canonical output under divisibility, source
-  cost bound, finite syntax-tree compiler, and one-statement lift;
-- quotient-one terminal dispatch, six-stack terminal cleanup, and halt;
-- arbitrary-length quotient-output streaming, persistent-cofactor restoration,
-  five-stack nonterminal cleanup, and even/odd nonterminal restart branches;
-- arbitrary-length dividend preparation, including leading-zero and width
-  markers;
-- arbitrary-length factor-save, including accumulator delimiter, MSB-first
-  divisor copy on sQ, and factor-width markers on sCNT;
-- the base-preserving complete quotient trace and its terminal/even/odd
-  post-division controller compositions.
+The green machine path includes:
 
-The user has build-validated `HighBandBinaryQuotientFactorFit`, which proves
-the encoded factor fits within the cofactor's dividend width after the extra
-leading-zero cell is added.
+- the external single-call `Nat.minFac` TM2 contract and its exact halted
+  configuration;
+- finite stack/label/state composition, the compiled quotient syntax tree,
+  source execution simulation, and the base-preserving quotient trace;
+- minFac input copy/restore, dividend preparation, actual minFac execution
+  over the live wrapper stacks, factor-save, divisor alignment, width
+  restoration, and divisor transfer;
+- exact arithmetic dispatch into quotient-one, even-restart, and odd-restart
+  branches;
+- full reset of all sixteen quotient stacks and every original minFac stack
+  at either nonterminal port;
+- exact next-input and persistent-cofactor words, followed by the
+  next-input reload trace to dividend preparation;
+- strong-induction termination from every clean restart port, and therefore
+  from the actual public finite-machine `initList` state for every positive
+  input.
 
-The user confirmed the original `HighBandBinaryQuotientTM2ControllerAlignRun`
-proof green. It has since been split into `...AlignStacks` (stack snapshots
-and disjointness), `...AlignSteps` (one-step transition equations), and
-`...AlignTrace` (recursive invariants and reachability), with the original
-module path retained as an import facade. The user has confirmed the refactored import chain green. Its theorem states
-that, under `e ≤ w`, alignment consumes all `w` width markers and `e`
-factor-length markers, zero-pads exactly `w-e` positions on sD, stashes all
-`w` width markers on sNT, and reaches width restoration. This does not
-charge the loop's transition count.
+The central theorem is
+`HighBandBinaryQuotientTM2Halting.highBandMinFacQuotient_halts`: for every
+`n > 0`, the single fixed combined program reaches a configuration with
+`final.l = none`. The nonterminal induction is on the pending cofactor
+`q`; each nonterminal factor round changes it to
+`q / Nat.minFac q < q`.
 
-The setup path is now build-validated through the quotient root.
-`HighBandBinaryQuotientTM2ControllerRestoreWidthSteps` and
-`...RestoreWidthTrace` empty sNT, rebuild the exact width-marker word on
-sW, and reach divisor transfer. The user has now also confirmed
-`HighBandBinaryQuotientTM2ControllerTransferDivisorSteps` and
-`...TransferDivisorTrace` green: they empty sQ, reverse its MSB-first word
-onto sD, and reach the quotient syntax-tree root. For factor-save's
-`factorBits.reverse` buffer, this reconstructs canonical LSB-first
-`factorBits` ahead of the alignment zero padding.
+The restart-state theorem does more than show that control returns to a
+restart label. It proves that all 16 quotient stacks and all original minFac
+stacks are empty, that the next-input buffer contains the next quotient in
+the controller's load order, and that the persistent cofactor contains the
+same quotient in canonical LSB-first `encodeNat` form. The true/true
+controller phase can therefore reconstruct the next actual minFac input.
 
-The recursive source execution theorem is now user-build-green:
-`HighBandBinaryQuotientTM2CompileTrace` carries the actual quotient-table
-simulation through every source constructor and specializes it to the full
-`binaryQuotientProgram`.
+## Remaining single-table correctness and complexity obligations
 
-The user has now confirmed `HighBandBinaryQuotientTM2LiftTrace`
-green. It proves the quotient edge map and lifts reflexive-transitive
-reachability into the combined table, ending at the wrapper's division-return
-port. This first embedding sets non-quotient stacks to empty, so it validates
-the isolated quotient-table correspondence but does not preserve a live
-factor accumulator or persistent cofactor.
+The one-table program is now proved to halt, but its designated output
+correctness is not yet established. The factor accumulator is concretely
+encoded as a delimiter followed by a factor's MSB-first binary word, with
+newer factors pushed in front of older ones. We still need to prove:
 
-The user has now build-validated the base-preserving modules
-`HighBandBinaryQuotientTM2LiftOver` and
-`HighBandBinaryQuotientTM2LiftTraceOver`. They retain all minFac/controller
-stacks while replacing only the sixteen quotient stacks, and lift the full
-source `Reaches` trace over an arbitrary live wrapper stack family.
+1. the terminal accumulator stack decodes to exactly the factors extracted
+   by the repeated `Nat.minFac` calls;
+2. the product of those decoded factors is the original input (the analogous
+   product theorem is already available for the separate restarted-call
+   trace, but it has not yet been transferred to the combined accumulator);
+3. the combined program admits one `TM2OutputsInTime` witness with a bound
+   charging all repeated minFac calls and every wrapper transition: input
+   copy/restore, factor-save, alignment, width restoration, quotient
+   execution, streaming, cofactor restoration, cleanup, and restart.
 
-The user has now confirmed `HighBandBinaryQuotientTM2PostDivision`
-green. It composes the base-preserving complete quotient trace with the
-terminal, even-restart, and odd-restart controller traces, retaining the
-live wrapper base stacks and real quotient return state.
-
-The core `HighBandBinaryQuotientTM2PostDivisionArithmetic`
-dispatcher theorem is user-build-green. Under
-`HighBandBinaryQuotientInput`, divisibility, positive quotient, and an empty
-next-input buffer, it derives the exact `encodeNat` output cases, proves
-the quotient scratch stack `sQ` empty, and composes all three controller
-branches.
-
-The newest source additions (awaiting local build validation) prove
-the prepared word arithmetic and construct a synthetic sixteen-stack state
-satisfying `HighBandBinaryQuotientInput`. The new
-`HighBandBinaryQuotientTM2SetupSourceInput` goes further: it composes the
-actual factor-save, alignment, width-restoration, and divisor-transfer
-recursive stack snapshots and proves that their final source-stack view
-satisfies `HighBandBinaryQuotientInput`, assuming the prepared dividend,
-width markers, minFac output word, and initially empty work buffers at the
-minFac-return boundary. It also proves that the next-input buffer remains
-empty through these stack transformations. This is still a stack-snapshot
-theorem, not yet the composed TM2 reachability trace from factor-save entry
-to quotient root.
-
-The remaining global obligations are the single combined-run
-factor-product/cofactor invariant, canonical `Nat.primeFactorsList` output,
-and the full `TM2OutputsInTime` bound with wrapper transition overhead.
-These remain distinct from the source `Prog.cost` bound and the separate
-restarted-call trace.
-
-The source stack invariant in
-`HighBandBinaryQuotientTM2SourceInvariant` is now user-build-green. It proves
-that source execution preserves every stack absent from the subtree's
-syntactic `uses` footprint and derives the loop-body non-use condition from
-`Prog.WF`.
-
-`HighBandBinaryQuotientTM2CompileContext` is now user-build-green. It
-records the structural embeddings and static exits of every subtree in the
-global quotient syntax tree, identifies each recorded global table entry
-with the corresponding local `compileAt` statement, and lifts the one-step
-source-operation theorem to the actual global table.
-
-`HighBandBinaryQuotientTM2CompileLoopTrace` is now user-build-green.
-It composes a loop's controller pop with the recursive true/false body
-traces, consumes arbitrary finite controller words, and agrees exactly
-with `Prog.loopExec`. The source WF invariant proves each body preserves
-the unconsumed controller suffix.
-
-The `HighBandBinaryQuotientTM2CompileTrace` module is now
-user-build-green. It carries the recursive simulation through every source
-constructor: for every valid compile context and well-formed subtree, the
-actual global quotient TM2 table reaches the configuration specified by
-`Prog.exec` at the static exit. Its root corollary applies this to
-`binaryQuotientProgram`. This is still an untimed control-flow simulation;
-it is not yet a bit-time or factor-round theorem.
-
-The `HighBandBinaryQuotientTM2LiftTrace` module is user-build-green.
-It transports every edge of this source trace through the quotient
-stack/state/label embedding into the combined minFac/quotient table. Its root
-theorem ends at the wrapper's division-return label, with the source halt
-redirected there. The isolated-run embedding fills non-quotient stacks with
-empty words, so it is not sufficient by itself to preserve accumulated
-factors and the persistent cofactor across a real quotient call.
-
-The `HighBandBinaryQuotientTM2LiftOver` and
-`HighBandBinaryQuotientTM2LiftTraceOver` modules are user-build-green. They
-generalize the statement and Reaches simulations over an arbitrary base
-stack family. The sixteen quotient stacks are replaced by the source
-execution state, while every other minFac/controller stack is retained.
-This is the correct interface for the live one-table factor-round invariant.
-The post-division terminal/even/odd dispatcher branch theorems have also
-been generalized to arbitrary incoming wrapper-local state: the first output
-pop overwrites that state before dispatch, matching the actual quotient
-return state.
+These are distinct obligations. The source `Prog.cost` bound for the
+restoring-division quotient, the existing restarted-call elapsed-time
+theorem, the new single-table termination theorem, and the eventual
+single-table transition bound must not be conflated.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
