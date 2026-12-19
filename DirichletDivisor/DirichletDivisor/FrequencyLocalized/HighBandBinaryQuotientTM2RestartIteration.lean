@@ -1845,7 +1845,8 @@ theorem quotientMinFacCall_reaches_factorRound_with_full_reset
                   quotientNextWord M (tail.reverse ++ [bit, true])
               ∧ final.stk (persistentCofactor M) =
                   quotientCofactorWord M (true :: bit :: tail))) := by
-  obtain ⟨Sret, hCall, hStart, hCofactorEmpty, hOther⟩ :=
+  obtain ⟨Sret, hCall, hStart, hCofactorEmpty, hOther,
+    hAccumulatorBase⟩ :=
     quotientMinFacCall_reaches_setupStart M n hn base hbase
   have hdiv :
       highBandBinaryValueLSB (Computability.encodeNat (Nat.minFac n)) ∣
