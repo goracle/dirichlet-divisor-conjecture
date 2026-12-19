@@ -1933,7 +1933,7 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
               ∧ final.stk (persistentCofactor M) =
                   quotientCofactorWord M (true :: bit :: tail)))) := by
   obtain ⟨Sfinal, hReach, hInput, hCofactor, hScratch, hNext,
-    hOtherMinFac⟩ := quotientInitialRestore_reaches M n
+    hOtherMinFac, hAccumulatorEmpty⟩ := quotientInitialRestore_reaches M n
   let base : QuotientAuxStackFamily M := quotientInitialAuxBase M Sfinal
   have hbase : QuotientMinFacCallStart M n base := by
     refine ⟨?_, ?_, ?_⟩
