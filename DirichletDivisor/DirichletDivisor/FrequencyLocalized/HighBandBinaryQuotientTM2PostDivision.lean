@@ -57,6 +57,276 @@ theorem quotientTrace_endpoint_is_dispatcher
         stk := quotientResultWrapperStacks M base S } := by
   rfl
 
+private theorem quotientStreamOut_ne_factorAccumulator
+    (M : HighBandMinFacMachine) :
+    quotientStreamOutStack M ≠ factorAccumulator M := by
+  intro h
+  cases h
+
+private theorem quotientStreamScratch_ne_factorAccumulator
+    (M : HighBandMinFacMachine) :
+    quotientStreamScratchStack M ≠ factorAccumulator M := by
+  intro h
+  cases h
+
+private theorem quotientNextInput_ne_factorAccumulator
+    (M : HighBandMinFacMachine) :
+    nextInputBuffer M ≠ factorAccumulator M := by
+  intro h
+  cases h
+
+private theorem quotientRestoreScratch_ne_factorAccumulator
+    (M : HighBandMinFacMachine) :
+    quotientRestoreScratchStack M ≠ factorAccumulator M := by
+  intro h
+  cases h
+
+private theorem quotientRestoreCofactor_ne_factorAccumulator
+    (M : HighBandMinFacMachine) :
+    quotientRestoreCofactorStack M ≠ factorAccumulator M := by
+  intro h
+  cases h
+
+/-- Streaming the quotient only changes sOUT, next-input, and stream
+scratch, so it preserves the persistent factor accumulator. -/
+theorem quotientPrepareNextInputLoopRunStacks_preserves_factorAccumulator
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M) (bits : List Bool) :
+    quotientPrepareNextInputLoopRunStacks M S bits
+      (factorAccumulator M) = S (factorAccumulator M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientStreamOutStack M) []
+        (factorAccumulator M) = S (factorAccumulator M)
+      exact Function.update_of_ne
+        (Ne.symm (quotientStreamOut_ne_factorAccumulator M)) [] S
+  | cons bit bits ih =>
+      change quotientPrepareNextInputLoopRunStacks M
+          (quotientPrepareNextInputLoopPushStacks M S bit bits) bits
+          (factorAccumulator M) = S (factorAccumulator M)
+      rw [ih]
+      dsimp [quotientPrepareNextInputLoopPushStacks]
+      exact (Function.update_of_ne
+          (Ne.symm (quotientStreamScratch_ne_factorAccumulator M)) _ _).trans
+        ((Function.update_of_ne
+          (Ne.symm (quotientNextInput_ne_factorAccumulator M)) _ _).trans
+          (Function.update_of_ne
+            (Ne.symm (quotientStreamOut_ne_factorAccumulator M)) _ _))
+
+/-- Cofactor restoration only changes its scratch and persistent-cofactor
+stacks, so it preserves the factor accumulator. -/
+theorem quotientRestoreCofactorRunStacks_preserves_factorAccumulator
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M) (bits : List Bool) :
+    quotientRestoreCofactorRunStacks M S bits
+      (factorAccumulator M) = S (factorAccumulator M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientRestoreScratchStack M) []
+        (factorAccumulator M) = S (factorAccumulator M)
+      exact Function.update_of_ne
+        (Ne.symm (quotientRestoreScratch_ne_factorAccumulator M)) [] S
+  | cons bit bits ih =>
+      change quotientRestoreCofactorRunStacks M
+          (quotientRestoreCofactorPushStacks M S bit bits) bits
+          (factorAccumulator M) = S (factorAccumulator M)
+      rw [ih]
+      dsimp [quotientRestoreCofactorPushStacks]
+      exact (Function.update_of_ne
+          (Ne.symm (quotientRestoreCofactor_ne_factorAccumulator M)) _ _).trans
+        (Function.update_of_ne
+          (Ne.symm (quotientRestoreScratch_ne_factorAccumulator M)) _ _)
+
+/-- The five-stack normal cleanup does not touch the persistent accumulator. -/
+theorem quotientFiveStackCleanupSnapshot_preserves_factorAccumulator
+    (M : HighBandMinFacMachine) (S : QuotientCleanupStacks M) :
+    quotientFiveStackCleanupSnapshot M S (factorAccumulator M) =
+      S (factorAccumulator M) := by
+  classical
+  unfold quotientFiveStackCleanupSnapshot
+  have hNR :
+      quotientStack M ⟨sNR, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hW :
+      quotientStack M ⟨sW, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hD :
+      quotientStack M ⟨sD, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hR :
+      quotientStack M ⟨sR, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hSeen :
+      quotientStack M ⟨sSEEN, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  exact (Function.update_of_ne (Ne.symm hSeen) _ _).trans
+    ((Function.update_of_ne (Ne.symm hR) _ _).trans
+      ((Function.update_of_ne (Ne.symm hD) _ _).trans
+        ((Function.update_of_ne (Ne.symm hW) _ _).trans
+          (Function.update_of_ne (Ne.symm hNR) _ _))))
+
+/-- The full nonterminal suffix preserves the factor accumulator. -/
+theorem quotientNonterminalRestartResultStacks_preserves_factorAccumulator
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits seedScratch : List Bool) :
+    quotientNonterminalRestartResultStacks M S bits seedScratch
+      (factorAccumulator M) = S (factorAccumulator M) := by
+  classical
+  let Sstream := quotientPrepareNextInputLoopRunStacks M S bits
+  let scratchBits := bits.reverse ++ seedScratch
+  let Srestore := quotientRestoreCofactorRunStacks M Sstream scratchBits
+  have hStream :
+      Sstream (factorAccumulator M) = S (factorAccumulator M) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_factorAccumulator M S bits
+  have hRestore :
+      Srestore (factorAccumulator M) = Sstream (factorAccumulator M) :=
+    quotientRestoreCofactorRunStacks_preserves_factorAccumulator
+      M Sstream scratchBits
+  have hCleanup :
+      quotientFiveStackCleanupSnapshot M Srestore (factorAccumulator M) =
+        Srestore (factorAccumulator M) :=
+    quotientFiveStackCleanupSnapshot_preserves_factorAccumulator M Srestore
+  simpa [quotientNonterminalRestartResultStacks, Srestore,
+    Sstream, scratchBits] using hCleanup.trans (hRestore.trans hStream)
+
+/-- The even dispatch's three seed writes are disjoint from the factor
+accumulator. -/
+theorem quotientEvenNonterminalDispatchStacks_preserves_factorAccumulator
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M) (bits : List Bool) :
+    quotientEvenNonterminalDispatchStacks M S bits (factorAccumulator M) =
+      S (factorAccumulator M) := by
+  classical
+  unfold quotientEvenNonterminalDispatchStacks
+  exact (Function.update_of_ne
+      (by intro h; cases h :
+        quotientStack M ⟨sQ, by decide⟩ = factorAccumulator M) _ _).trans
+    ((Function.update_of_ne
+      (by intro h; cases h :
+        nextInputBuffer M = factorAccumulator M) _ _).trans
+      (Function.update_of_ne
+        (by intro h; cases h :
+          quotientStack M ⟨sOUT, by decide⟩ = factorAccumulator M) _ _))
+
+/-- The odd dispatch's six seed writes are disjoint from the factor
+accumulator. -/
+theorem quotientOddAfterSecondScratchPush_preserves_factorAccumulator
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool) :
+    quotientOddAfterSecondScratchPush M S bit bits (factorAccumulator M) =
+      S (factorAccumulator M) := by
+  classical
+  unfold quotientOddAfterSecondScratchPush quotientOddAfterSecondBufferPush
+    quotientOddAfterSecondPop quotientOddAfterFirstScratchPush
+    quotientOddAfterFirstBufferPush quotientOddAfterFirstPop
+  have hQ :
+      quotientStack M ⟨sQ, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hNext : nextInputBuffer M ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hOut :
+      quotientStack M ⟨sOUT, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  exact (Function.update_of_ne (Ne.symm hQ) _ _).trans
+    ((Function.update_of_ne (Ne.symm hNext) _ _).trans
+      ((Function.update_of_ne (Ne.symm hOut) _ _).trans
+        ((Function.update_of_ne (Ne.symm hQ) _ _).trans
+          ((Function.update_of_ne (Ne.symm hNext) _ _).trans
+            (Function.update_of_ne (Ne.symm hOut) _ _))))
+
+/-- Terminal one-dispatch snapshot changes quotient and next-input stacks,
+but leaves the factor accumulator unchanged. -/
+theorem quotientOneTerminalDispatchStacks_preserves_factorAccumulator
+    (M : HighBandMinFacMachine)
+    (S : QuotientTerminalCleanupStacks M) :
+    quotientOneTerminalDispatchStacks M S (factorAccumulator M) =
+      S (factorAccumulator M) := by
+  classical
+  unfold quotientOneTerminalDispatchStacks
+  have hOut :
+      quotientStack M ⟨sOUT, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hQ :
+      quotientStack M ⟨sQ, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hNext : nextInputBuffer M ≠ factorAccumulator M := by
+    intro h
+    cases h
+  exact (Function.update_of_ne (Ne.symm hOut) _ _).trans
+    ((Function.update_of_ne (Ne.symm hQ) _ _).trans
+      ((Function.update_of_ne (Ne.symm hNext) _ _).trans
+        (Function.update_of_ne (Ne.symm hOut) _ _)))
+
+/-- The seven terminal-cleanup writes are disjoint from the factor
+accumulator. -/
+theorem quotientTerminalCleanupSnapshot_preserves_factorAccumulator
+    (M : HighBandMinFacMachine)
+    (S : QuotientTerminalCleanupStacks M) :
+    (Function.update
+      (Function.update
+        (Function.update
+          (Function.update
+            (Function.update
+              (Function.update
+                (Function.update (quotientOneTerminalDispatchStacks M S)
+                  (quotientStack M ⟨sNR, by decide⟩) [])
+                (quotientStack M ⟨sW, by decide⟩) [])
+              (quotientStack M ⟨sD, by decide⟩) [])
+            (quotientStack M ⟨sR, by decide⟩) [])
+          (quotientStack M ⟨sSEEN, by decide⟩) [])
+        (quotientStack M ⟨sQ, by decide⟩) [])
+      (nextInputBuffer M) []) (factorAccumulator M) =
+      S (factorAccumulator M) := by
+  classical
+  have hNR :
+      quotientStack M ⟨sNR, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hW :
+      quotientStack M ⟨sW, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hD :
+      quotientStack M ⟨sD, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hR :
+      quotientStack M ⟨sR, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hSeen :
+      quotientStack M ⟨sSEEN, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hQ :
+      quotientStack M ⟨sQ, by decide⟩ ≠ factorAccumulator M := by
+    intro h
+    cases h
+  have hNext : nextInputBuffer M ≠ factorAccumulator M := by
+    intro h
+    cases h
+  calc
+    _ = quotientOneTerminalDispatchStacks M S (factorAccumulator M) := by
+      simp [Function.update_of_ne, hNext, hQ, hSeen, hR, hD, hW, hNR]
+    _ = S (factorAccumulator M) :=
+      quotientOneTerminalDispatchStacks_preserves_factorAccumulator M S
+
 /-- If the completed source quotient is the singleton word [true], the
 combined machine executes the quotient program and then terminal cleanup,
 halting with the wrapper's designated initial state. All non-quotient base
