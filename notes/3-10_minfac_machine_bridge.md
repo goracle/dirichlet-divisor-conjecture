@@ -40,37 +40,43 @@ the controller's load order, and that the persistent cofactor contains the
 same quotient in canonical LSB-first `encodeNat` form. The true/true
 controller phase can therefore reconstruct the next actual minFac input.
 
-## Accumulator correctness and remaining complexity (source-added; build pending)
+## Accumulator correctness (user-confirmed green)
 
-`HighBandBinaryQuotientTM2AccumulatorCorrectness.lean` now defines a
-concrete parser for the actual nested-Option stack alphabet. It scans outer
-`none` delimiters, recovers each payload bit through
-`M.machine.outputAlphabet`, reverses the MSB-first chunk, and evaluates the
-resulting LSB-first binary word.
+`HighBandBinaryQuotientTM2AccumulatorCorrectness.lean` defines a concrete
+parser for the actual nested-Option stack alphabet. It scans outer `none`
+delimiters, recovers each payload bit through `M.machine.outputAlphabet`,
+reverses the MSB-first chunk, and evaluates the resulting LSB-first binary
+word.
 
-The module proves that parsing the concrete encoding
-`quotientFactorAccumulatorEncoding M factors` recovers exactly `factors`.
-It then proves the single-table halted accumulator decodes to
-`quotientMinFacFactorSequence n`: for (n=1), this is the singleton list
-`[1]` (the machine records its terminal minFac output); for (n>1), this is
-`(Nat.primeFactorsList n).reverse`, matching newest-factor-first stack order.
-Finally, the product theorem gives
-`(quotientMinFacFactorSequence n).prod = n`. The packaged end-to-end result
-is `highBandMinFacQuotient_halts_with_decoded_factors`.
+Parsing `quotientFactorAccumulatorEncoding M factors` recovers exactly
+`factors`. The halted accumulator decodes to
+`quotientMinFacFactorSequence n`: for (n=1), this is `[1]` (the machine
+records its terminal minFac output); for (n>1), this is
+`(Nat.primeFactorsList n).reverse`, matching newest-factor-first stack
+order. The product theorem gives
+`(quotientMinFacFactorSequence n).prod = n`. The packaged end-to-end
+result is `highBandMinFacQuotient_halts_with_decoded_factors`. The user has
+confirmed the full repository build green through the parser fixes in commit
+`3240131`.
 
-This module and its `FrequencyLocalized.lean` import were added after the
-latest user-confirmed green build. They have not yet been compiled; treat the
-accumulator decoding/product layer as source-added but build-pending. Keep the
-previous completion estimate unchanged until a fresh local `lake build`
-passes.
+## First compiled-time layer (source-added; build pending)
 
-**Remaining single-table complexity obligation:** prove one
-`TM2OutputsInTime` witness and a combined transition bound charging the
-repeated minFac calls and every wrapper transition: input copy/restore,
-factor-save, alignment, width restoration, quotient execution, streaming,
-cofactor restoration, cleanup, and restart. These are distinct from the
-source `Prog.cost` bound for restoring division, the existing separate
-restarted-call elapsed-time theorem, and the single-table termination proof.
+`HighBandBinaryQuotientTM2CompileTime.lean` strengthens the untimed
+source-to-TM2 simulation to an exact `StateTransition.EvalsTo`
+step-count witness. Its `compiledCost` counts actual compiler control
+transitions: each source `seq` contributes its own extra jump, and a source
+`skip` still consumes one TM2 transition. This avoids identifying source
+`Prog.cost` with compiled machine time. The module is imported by
+`FrequencyLocalized.lean`, but the new proof has not yet been validated by
+a local build.
+
+**Remaining single-table complexity obligation:** prove a numerical
+majorant for `compiledCost` in terms of the already-established source
+`Prog.cost`, then apply the quotient source bound
+`n(14w+21)+7w+7`. Lift the timed quotient trace over live wrapper stacks,
+charge the custom setup/cleanup/restart phases, and sum the repeated
+single-call minFac time budgets. Only then can we package the public
+factorization table as a single-run `TM2OutputsInTime` witness.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
