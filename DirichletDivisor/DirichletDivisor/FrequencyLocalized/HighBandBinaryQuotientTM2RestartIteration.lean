@@ -2089,9 +2089,15 @@ theorem quotientRestart_reaches_nextFactorRound
     have hLO : loadBits.reverse = Computability.encodeNat q :=
       hLoadOrder.trans hEncoding
     simp [loadWord, hInput₀, quotientNextWord, highBandMinFacQuotientInput]
-    first
-    | (rw [List.reverse_map, hLO]; rfl)
-    | (rw [← List.map_reverse, hLO]; rfl)
+    have hrev :
+        (List.map (fun bit : Bool => (some (M.machine.inputAlphabet.symm bit) :
+            Option (M.machine.tm.Γ M.machine.tm.k₀))) loadBits).reverse =
+          List.map (some ∘ M.machine.inputAlphabet.symm)
+            (Computability.encodeNat q) := by
+      first
+      | (rw [List.reverse_map, hLO]; rfl)
+      | (rw [← List.map_reverse, hLO]; rfl)
+    exact hrev
 
   have hNextLoaded :
       S₁ (persistentNextInputStack M) = [] :=
