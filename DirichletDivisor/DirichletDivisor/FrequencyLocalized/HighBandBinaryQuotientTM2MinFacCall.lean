@@ -626,7 +626,8 @@ theorem quotientMinFacCall_reaches_setupStart
             (Computability.encodeNat (Nat.minFac n)) Sret
       ∧ Sret (persistentCofactor M) = []
       ∧ (∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
-          Sret (Sum.inl k) = []) := by
+          Sret (Sum.inl k) = [])
+      ∧ Sret (factorAccumulator M) = base (.inl (false, true)) := by
   classical
   let cofactorBits := Computability.encodeNat n
   let factorBits := Computability.encodeNat (Nat.minFac n)
@@ -822,7 +823,26 @@ theorem quotientMinFacCall_reaches_setupStart
     rw [highBand_minFac_halt_other_stack_empty M n k hk]
     rfl
 
-  exact ⟨Sret, hWhole, hSetup, hPersistentCofactorEmpty, hOtherMinFac⟩
+  have hAccumulatorInitial :
+      S₀ (factorAccumulator M) = base (.inl (false, true)) := by
+    simp [S₀, quotientMinFacInitialStacks, quotientMinFacStacksOver,
+      factorAccumulator]
+  have hAccumulatorPrepared :
+      S₁ (factorAccumulator M) = S₀ (factorAccumulator M) := by
+    exact quotientPrepareDividendRunStacks_preserves M S₀ cofactorBits
+      (factorAccumulator M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hAccumulatorReturn :
+      Sret (factorAccumulator M) = S₁ (factorAccumulator M) := by
+    rfl
+  have hAccumulator :
+      Sret (factorAccumulator M) = base (.inl (false, true)) := by
+    rw [hAccumulatorReturn, hAccumulatorPrepared, hAccumulatorInitial]
+
+  exact ⟨Sret, hWhole, hSetup, hPersistentCofactorEmpty,
+    hOtherMinFac, hAccumulator⟩
 
 /-- Arithmetic inputs for the factor-round theorem are supplied by the actual
 minFac function: minFac n divides n, is positive, and the quotient is positive
@@ -857,7 +877,8 @@ theorem quotientMinFacCall_reaches_factorRound
         final
       ∧ (final.l = none ∨
         final.l = some (Sum.inr (.inl (true, true)))) := by
-  obtain ⟨Sret, hCall, hStart, _hCofactorEmpty, _hOtherMinFac⟩ :=
+  obtain ⟨Sret, hCall, hStart, _hCofactorEmpty, _hOtherMinFac,
+    _hAccumulator⟩ :=
     quotientMinFacCall_reaches_setupStart M n hn base hbase
   have hdiv :
       highBandBinaryValueLSB (Computability.encodeNat (Nat.minFac n)) ∣
