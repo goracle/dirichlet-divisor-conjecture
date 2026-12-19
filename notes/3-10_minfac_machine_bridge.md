@@ -40,27 +40,37 @@ the controller's load order, and that the persistent cofactor contains the
 same quotient in canonical LSB-first `encodeNat` form. The true/true
 controller phase can therefore reconstruct the next actual minFac input.
 
-## Remaining single-table correctness and complexity obligations
+## Accumulator correctness and remaining complexity (source-added; build pending)
 
-The one-table program is now proved to halt, but its designated output
-correctness is not yet established. The factor accumulator is concretely
-encoded as a delimiter followed by a factor's MSB-first binary word, with
-newer factors pushed in front of older ones. We still need to prove:
+`HighBandBinaryQuotientTM2AccumulatorCorrectness.lean` now defines a
+concrete parser for the actual nested-Option stack alphabet. It scans outer
+`none` delimiters, recovers each payload bit through
+`M.machine.outputAlphabet`, reverses the MSB-first chunk, and evaluates the
+resulting LSB-first binary word.
 
-1. the terminal accumulator stack decodes to exactly the factors extracted
-   by the repeated `Nat.minFac` calls;
-2. the product of those decoded factors is the original input (the analogous
-   product theorem is already available for the separate restarted-call
-   trace, but it has not yet been transferred to the combined accumulator);
-3. the combined program admits one `TM2OutputsInTime` witness with a bound
-   charging all repeated minFac calls and every wrapper transition: input
-   copy/restore, factor-save, alignment, width restoration, quotient
-   execution, streaming, cofactor restoration, cleanup, and restart.
+The module proves that parsing the concrete encoding
+`quotientFactorAccumulatorEncoding M factors` recovers exactly `factors`.
+It then proves the single-table halted accumulator decodes to
+`quotientMinFacFactorSequence n`: for (n=1), this is the singleton list
+`[1]` (the machine records its terminal minFac output); for (n>1), this is
+`(Nat.primeFactorsList n).reverse`, matching newest-factor-first stack order.
+Finally, the product theorem gives
+`(quotientMinFacFactorSequence n).prod = n`. The packaged end-to-end result
+is `highBandMinFacQuotient_halts_with_decoded_factors`.
 
-These are distinct obligations. The source `Prog.cost` bound for the
-restoring-division quotient, the existing restarted-call elapsed-time
-theorem, the new single-table termination theorem, and the eventual
-single-table transition bound must not be conflated.
+This module and its `FrequencyLocalized.lean` import were added after the
+latest user-confirmed green build. They have not yet been compiled; treat the
+accumulator decoding/product layer as source-added but build-pending. Keep the
+previous completion estimate unchanged until a fresh local `lake build`
+passes.
+
+**Remaining single-table complexity obligation:** prove one
+`TM2OutputsInTime` witness and a combined transition bound charging the
+repeated minFac calls and every wrapper transition: input copy/restore,
+factor-save, alignment, width restoration, quotient execution, streaming,
+cofactor restoration, cleanup, and restart. These are distinct from the
+source `Prog.cost` bound for restoring division, the existing separate
+restarted-call elapsed-time theorem, and the single-table termination proof.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
