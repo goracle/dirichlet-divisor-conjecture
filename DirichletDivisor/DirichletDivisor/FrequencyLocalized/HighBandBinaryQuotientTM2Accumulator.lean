@@ -19,7 +19,6 @@ namespace HighBandBinaryQuotientTM2Accumulator
 
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientTM2ControllerLift
-open HighBandBinaryQuotientTM2PersistentLayout
 open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2PostDivision
 open HighBandBinaryQuotientTM2RestartIteration
@@ -88,10 +87,10 @@ theorem quotientSetupAtDivision_preserves_factorAccumulator
       (by intro h; cases h)
       (by intro h; cases h)
   have hRestore :=
-    quotientRestoreWidthRunStacks_preserves M width
+    quotientRestoreWidthRunStacks_preserves M
       (quotientAlignRunStacks M
         (quotientSaveFactorRunStacks M S factorBits) width factorBits.length)
-      (factorAccumulator M)
+      width (factorAccumulator M)
       (by intro h; cases h)
       (by intro h; cases h)
   have hTransfer :=
