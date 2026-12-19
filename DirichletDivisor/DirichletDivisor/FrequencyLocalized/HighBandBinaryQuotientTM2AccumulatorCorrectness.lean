@@ -1,0 +1,436 @@
+module
+
+public import Mathlib.Data.Nat.Factors
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Accumulator
+
+@[expose] public section
+
+/-!
+# Correctness of the persistent factor accumulator
+
+The accumulator stores completed minFac outputs as delimiter-separated
+binary chunks. This file proves the arithmetic invariant represented by that
+concrete stack: after processing a pending cofactor q, the newly accumulated
+factors are exactly the reverse of Mathlib's recursive minFac factor list.
+Consequently their product is q.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+namespace HighBandBinaryQuotientTM2AccumulatorCorrectness
+
+open HighBandBinaryQuotientProgram
+open HighBandBinaryQuotientTM2InitialInput
+open HighBandBinaryQuotientTM2MinFacCall
+open HighBandBinaryQuotientTM2RestartIteration
+open HighBandBinaryQuotientTM2Accumulator
+
+/-- The factor sequence represented by a completed minFac recursion.
+For n = 1 the actual machine records the single terminal factor 1; for
+n > 1 it records the prime-factor list in reverse order because every new
+factor chunk is pushed onto the front of the accumulator. -/
+def quotientMinFacFactorSequence (n : ℕ) : List ℕ :=
+  if n = 1 then [1] else (Nat.primeFactorsList n).reverse
+
+/-- The product represented by the completed factor sequence is the input. -/
+theorem quotientMinFacFactorSequence_prod (n : ℕ) (hn : 0 < n) :
+    (quotientMinFacFactorSequence n).prod = n := by
+  by_cases h : n = 1
+  · simp [quotientMinFacFactorSequence, h]
+  · have hn0 : n ≠ 0 := Nat.ne_of_gt hn
+    simp [quotientMinFacFactorSequence, h,
+      Nat.prod_primeFactorsList hn0]
+
+/-- The accumulator encoding respects list concatenation. -/
+theorem quotientFactorAccumulatorEncoding_append
+    (M : HighBandMinFacMachine) (xs ys : List ℕ) :
+    quotientFactorAccumulatorEncoding M (xs ++ ys) =
+      quotientFactorAccumulatorEncoding M xs ++
+        quotientFactorAccumulatorEncoding M ys := by
+  induction xs with
+  | nil =>
+      rfl
+  | cons x xs ih =>
+      simp [quotientFactorAccumulatorEncoding, ih, List.append_assoc]
+
+/-- From every clean nonterminal restart port, the machine halts with the
+previous accumulator followed by the complete reverse minFac factorization
+of the pending cofactor. The stack order is newest factor first. -/
+theorem quotient_nonterminal_port_halts_with_accumulator
+    (M : HighBandMinFacMachine) :
+    ∀ (q : ℕ)
+      (cfg : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M))
+      (factors : List ℕ),
+      0 < q →
+      cfg.l = some (Sum.inr (.inl (true, true))) →
+      (∀ i : Fin nStacks, cfg.stk (quotientStack M i) = []) →
+      (∀ k : M.machine.tm.K, cfg.stk (Sum.inl k) = []) →
+      ((∃ tail : List Bool,
+          Computability.encodeNat q = false :: tail
+          ∧ cfg.stk (nextInputBuffer M) =
+              quotientNextWord M (tail.reverse ++ [false])
+          ∧ cfg.stk (persistentCofactor M) =
+              quotientCofactorWord M (false :: tail)) ∨
+        (∃ bit : Bool, ∃ tail : List Bool,
+          Computability.encodeNat q = true :: bit :: tail
+          ∧ cfg.stk (nextInputBuffer M) =
+              quotientNextWord M (tail.reverse ++ [bit, true])
+          ∧ cfg.stk (persistentCofactor M) =
+              quotientCofactorWord M (true :: bit :: tail))) →
+      cfg.stk (factorAccumulator M) =
+        quotientFactorAccumulatorEncoding M factors →
+      ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+          (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+        Turing.TM2.Reaches (highBandMinFacQuotientProgram M) cfg final
+        ∧ final.l = none
+        ∧ final.stk (factorAccumulator M) =
+          quotientFactorAccumulatorEncoding M
+            ((Nat.primeFactorsList q).reverse ++ factors) := by
+  intro q
+  induction q using Nat.strong_induction_on with
+  | _ q ih =>
+    intro cfg factors hq hl hQ hMinFac hcase hAccumulator
+    obtain ⟨label, state, stacks⟩ := cfg
+    dsimp only at hl hQ hMinFac
+    subst hl
+
+    have hqNeOne : q ≠ 1 := by
+      intro h
+      subst q
+      rcases hcase with ⟨tail, hEncode, _, _⟩ |
+          ⟨bit, tail, hEncode, _, _⟩ <;>
+        simp [highBand_encodeNat_one] at hEncode
+
+    have hlt : q / Nat.minFac q < q :=
+      Nat.div_lt_self hq (Nat.minFac_prime hqNeOne).one_lt
+    have hpos : 0 < q / Nat.minFac q :=
+      Nat.div_pos (Nat.minFac_le hq) (Nat.minFac_pos q)
+
+    have hPrimeFactorization :
+        Nat.primeFactorsList q =
+          Nat.minFac q :: Nat.primeFactorsList (q / Nat.minFac q) := by
+      cases q with
+      | zero =>
+          omega
+      | succ q =>
+          cases q with
+          | zero =>
+              omega
+          | succ q =>
+              simpa using Nat.primeFactorsList_add_two q
+
+    have hStep :
+        ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+            (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+          Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+            { l := some (Sum.inr (.inl (true, true)))
+              var := state
+              stk := stacks } final
+          ∧ (final.l = none
+              ∧ Computability.encodeNat (q / Nat.minFac q) = [true]
+              ∧ final.stk (factorAccumulator M) =
+                  none :: (quotientFactorAccumulatorWord M
+                    (Computability.encodeNat (Nat.minFac q)).reverse ++
+                    stacks (factorAccumulator M)) ∨
+            (final.l = some (Sum.inr (.inl (true, true)))
+              ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+              ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+              ∧ ∃ tail : List Bool,
+                  Computability.encodeNat (q / Nat.minFac q) = false :: tail
+                  ∧ final.stk (nextInputBuffer M) =
+                      quotientNextWord M (tail.reverse ++ [false])
+                  ∧ final.stk (persistentCofactor M) =
+                      quotientCofactorWord M (false :: tail)
+                  ∧ final.stk (factorAccumulator M) =
+                      none :: (quotientFactorAccumulatorWord M
+                        (Computability.encodeNat (Nat.minFac q)).reverse ++
+                        stacks (factorAccumulator M))) ∨
+            (final.l = some (Sum.inr (.inl (true, true)))
+              ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+              ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+              ∧ ∃ bit : Bool, ∃ tail : List Bool,
+                  Computability.encodeNat (q / Nat.minFac q) = true :: bit :: tail
+                  ∧ final.stk (nextInputBuffer M) =
+                      quotientNextWord M (tail.reverse ++ [bit, true])
+                  ∧ final.stk (persistentCofactor M) =
+                      quotientCofactorWord M (true :: bit :: tail)
+                  ∧ final.stk (factorAccumulator M) =
+                      none :: (quotientFactorAccumulatorWord M
+                        (Computability.encodeNat (Nat.minFac q)).reverse ++
+                        stacks (factorAccumulator M)))) := by
+      rcases hcase with ⟨tail, hEncode, hNext, hCofactor⟩ |
+          ⟨bit, tail, hEncode, hNext, hCofactor⟩
+      · exact quotientEvenRestart_reaches_nextFactorRound
+          M state stacks q tail hQ hMinFac hEncode hNext hCofactor hq
+      · exact quotientOddRestart_reaches_nextFactorRound
+          M state stacks q bit tail hQ hMinFac hEncode hNext hCofactor hq
+
+    rcases hStep with ⟨final, hReach, hResult⟩
+    rcases hResult with hterminal | heven | hodd
+    · rcases hterminal with ⟨hHalt, hQuotientOne, hAccumulatorRound⟩
+      have hQuotientValue :
+          q / Nat.minFac q = 1 := by
+        calc
+          q / Nat.minFac q =
+              highBandBinaryValueLSB (Computability.encodeNat
+                (q / Nat.minFac q)) := by
+                  rw [highBandBinaryValueLSB_encodeNat]
+          _ = highBandBinaryValueLSB [true] := by rw [hQuotientOne]
+          _ = 1 := rfl
+
+      have hMul :
+          Nat.minFac q * (q / Nat.minFac q) = q :=
+        Nat.mul_div_cancel' (Nat.minFac_dvd q)
+
+      have hqEq : q = Nat.minFac q := by
+        calc
+          q = Nat.minFac q * (q / Nat.minFac q) := hMul.symm
+          _ = Nat.minFac q := by rw [hQuotientValue, Nat.mul_one]
+
+      have hPrime : Nat.Prime q := by
+        rw [hqEq]
+        exact Nat.minFac_prime hqNeOne
+
+      have hFactors :
+          (Nat.primeFactorsList q).reverse ++ factors =
+            Nat.minFac q :: factors := by
+        rw [Nat.primeFactorsList_prime hPrime]
+        simp [hqEq]
+
+      have hAccumulatorFinal :
+          final.stk (factorAccumulator M) =
+            quotientFactorAccumulatorEncoding M
+              ((Nat.primeFactorsList q).reverse ++ factors) := by
+        rw [hAccumulatorRound, hAccumulator]
+        simp [quotientFactorAccumulatorEncoding,
+          quotientFactorAccumulatorChunk, hFactors]
+
+      exact ⟨final, hReach, hHalt, hAccumulatorFinal⟩
+
+    · rcases heven with
+        ⟨hl', hQ', hMinFac', tail, hEncode', hNext', hCofactor',
+          hAccumulatorRound⟩
+      have hAccumulatorNext :
+          final.stk (factorAccumulator M) =
+            quotientFactorAccumulatorEncoding M
+              (Nat.minFac q :: factors) := by
+        rw [hAccumulatorRound, hAccumulator]
+        rfl
+
+      have hIH :
+          ∃ halted : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+            Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+              final halted
+            ∧ halted.l = none
+            ∧ halted.stk (factorAccumulator M) =
+                quotientFactorAccumulatorEncoding M
+                  ((Nat.primeFactorsList (q / Nat.minFac q)).reverse ++
+                    (Nat.minFac q :: factors)) :=
+        ih (q / Nat.minFac q) hlt final (Nat.minFac q :: factors)
+          hpos hl' hQ' hMinFac'
+          (Or.inl ⟨tail, hEncode', hNext', hCofactor'⟩)
+          hAccumulatorNext
+      rcases hIH with ⟨halted, hIHReach, hIHHalt, hIHAccumulator⟩
+
+      have hFactorList :
+          (Nat.primeFactorsList q).reverse ++ factors =
+            (Nat.primeFactorsList (q / Nat.minFac q)).reverse ++
+              (Nat.minFac q :: factors) := by
+        rw [hPrimeFactorization, List.reverse_cons]
+        simp [List.append_assoc]
+
+      have hFinalAccumulator :
+          halted.stk (factorAccumulator M) =
+            quotientFactorAccumulatorEncoding M
+              ((Nat.primeFactorsList q).reverse ++ factors) := by
+        rw [hIHAccumulator, hFactorList]
+
+      exact ⟨halted, hReach.trans hIHReach, hIHHalt, hFinalAccumulator⟩
+
+    · rcases hodd with
+        ⟨hl', hQ', hMinFac', bit, tail, hEncode', hNext', hCofactor',
+          hAccumulatorRound⟩
+      have hAccumulatorNext :
+          final.stk (factorAccumulator M) =
+            quotientFactorAccumulatorEncoding M
+              (Nat.minFac q :: factors) := by
+        rw [hAccumulatorRound, hAccumulator]
+        rfl
+
+      have hIH :
+          ∃ halted : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+            Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+              final halted
+            ∧ halted.l = none
+            ∧ halted.stk (factorAccumulator M) =
+                quotientFactorAccumulatorEncoding M
+                  ((Nat.primeFactorsList (q / Nat.minFac q)).reverse ++
+                    (Nat.minFac q :: factors)) :=
+        ih (q / Nat.minFac q) hlt final (Nat.minFac q :: factors)
+          hpos hl' hQ' hMinFac'
+          (Or.inr ⟨bit, tail, hEncode', hNext', hCofactor'⟩)
+          hAccumulatorNext
+      rcases hIH with ⟨halted, hIHReach, hIHHalt, hIHAccumulator⟩
+
+      have hFactorList :
+          (Nat.primeFactorsList q).reverse ++ factors =
+            (Nat.primeFactorsList (q / Nat.minFac q)).reverse ++
+              (Nat.minFac q :: factors) := by
+        rw [hPrimeFactorization, List.reverse_cons]
+        simp [List.append_assoc]
+
+      have hFinalAccumulator :
+          halted.stk (factorAccumulator M) =
+            quotientFactorAccumulatorEncoding M
+              ((Nat.primeFactorsList q).reverse ++ factors) := by
+        rw [hIHAccumulator, hFactorList]
+
+      exact ⟨halted, hReach.trans hIHReach, hIHHalt, hFinalAccumulator⟩
+
+/-- The single combined machine halts on every positive public input with
+the accumulator equal to the reverse minFac factorization. The n = 1 case
+records the one terminal factor 1; for n > 1, the chunks are exactly the
+prime factors in reverse order. -/
+theorem highBandMinFacQuotient_halts_with_accumulator
+    (M : HighBandMinFacMachine) (n : ℕ) (hn : 0 < n) :
+    ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (Turing.initList (highBandMinFacQuotientFinTM2 M)
+          (highBandMinFacQuotientInput M n)) final
+      ∧ final.l = none
+      ∧ final.stk (factorAccumulator M) =
+          quotientFactorAccumulatorEncoding M
+            (quotientMinFacFactorSequence n) := by
+  obtain ⟨final, hReach, hResult⟩ :=
+    highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset M n hn
+  rcases hResult with hterminal | heven | hodd
+  · rcases hterminal with ⟨hHalt, hQuotientOne, hAccumulator⟩
+    by_cases hnOne : n = 1
+    · have hFactor : Nat.minFac n = 1 := by simp [hnOne]
+      refine ⟨final, hReach, hHalt, ?_⟩
+      simp [quotientMinFacFactorSequence, hnOne,
+        quotientFactorAccumulatorEncoding, quotientFactorAccumulatorChunk,
+        hAccumulator, hFactor]
+    · have hMul :
+          Nat.minFac n * (n / Nat.minFac n) = n :=
+        Nat.mul_div_cancel' (Nat.minFac_dvd n)
+      have hQuotient :
+          n / Nat.minFac n = 1 := by
+        calc
+          n / Nat.minFac n =
+              highBandBinaryValueLSB (Computability.encodeNat
+                (n / Nat.minFac n)) := by
+                  rw [highBandBinaryValueLSB_encodeNat]
+          _ = highBandBinaryValueLSB [true] := by rw [hQuotientOne]
+          _ = 1 := rfl
+      have hPrime : Nat.Prime n := by
+        have hEq : n = Nat.minFac n := by
+          calc
+            n = Nat.minFac n * (n / Nat.minFac n) := hMul.symm
+            _ = Nat.minFac n := by rw [hQuotient, Nat.mul_one]
+        rw [hEq]
+        exact Nat.minFac_prime (by simpa [hnOne])
+      have hFactors :
+          quotientMinFacFactorSequence n = [Nat.minFac n] := by
+        simp [quotientMinFacFactorSequence, hnOne,
+          Nat.primeFactorsList_prime hPrime, hEq]
+      rw [hFactors] at hAccumulator
+      refine ⟨final, hReach, hHalt, ?_⟩
+      simpa [quotientFactorAccumulatorEncoding,
+        quotientFactorAccumulatorChunk] using hAccumulator
+
+  · rcases hodd with
+      ⟨hl, hQ, hMinFac, tail, hEncoding, hNext, hCofactor,
+        hAccumulator⟩
+    have hPrefix :
+        final.stk (factorAccumulator M) =
+          quotientFactorAccumulatorEncoding M
+            [Nat.minFac n] := by
+      rw [hAccumulator]
+      rfl
+    have hIH :=
+      quotient_nonterminal_port_halts_with_accumulator M
+        (n / Nat.minFac n) final [Nat.minFac n]
+        (Nat.div_pos (Nat.minFac_le hn) (Nat.minFac_pos n))
+        hl hQ hMinFac
+        (Or.inr ⟨tail, hEncoding, hNext, hCofactor⟩)
+        hPrefix
+    rcases hIH with ⟨halted, hIHReach, hIHHalt, hIHAccumulator⟩
+    have hFactorList :
+        quotientMinFacFactorSequence n =
+          (Nat.primeFactorsList (n / Nat.minFac n)).reverse ++
+            [Nat.minFac n] := by
+      unfold quotientMinFacFactorSequence
+      have hnNeOne : n ≠ 1 := by
+        intro h
+        subst n
+        simp [highBand_encodeNat_one] at hEncoding
+      rw [if_neg hnNeOne]
+      have hP :
+          Nat.primeFactorsList n =
+            Nat.minFac n :: Nat.primeFactorsList (n / Nat.minFac n) := by
+        cases n with
+        | zero =>
+            omega
+        | succ k =>
+            cases k with
+            | zero =>
+                omega
+            | succ k =>
+                simpa using Nat.primeFactorsList_add_two k
+      rw [hP, List.reverse_cons]
+      simp [List.append_assoc]
+    rw [hFactorList] at hIHAccumulator
+    exact ⟨halted, hReach.trans hIHReach, hIHHalt, hIHAccumulator⟩
+
+  · rcases hodd with
+      ⟨hl, hQ, hMinFac, bit, tail, hEncoding, hNext, hCofactor,
+        hAccumulator⟩
+    have hPrefix :
+        final.stk (factorAccumulator M) =
+          quotientFactorAccumulatorEncoding M
+            [Nat.minFac n] := by
+      rw [hAccumulator]
+      rfl
+    have hIH :=
+      quotient_nonterminal_port_halts_with_accumulator M
+        (n / Nat.minFac n) final [Nat.minFac n]
+        (Nat.div_pos (Nat.minFac_le hn) (Nat.minFac_pos n))
+        hl hQ hMinFac
+        (Or.inl ⟨tail, hEncoding, hNext, hCofactor⟩)
+        hPrefix
+    rcases hIH with ⟨halted, hIHReach, hIHHalt, hIHAccumulator⟩
+    have hFactorList :
+        quotientMinFacFactorSequence n =
+          (Nat.primeFactorsList (n / Nat.minFac n)).reverse ++
+            [Nat.minFac n] := by
+      unfold quotientMinFacFactorSequence
+      have hnNeOne : n ≠ 1 := by
+        intro h
+        subst n
+        simp [highBand_encodeNat_one] at hEncoding
+      rw [if_neg hnNeOne]
+      have hP :
+          Nat.primeFactorsList n =
+            Nat.minFac n :: Nat.primeFactorsList (n / Nat.minFac n) := by
+        cases n with
+        | zero =>
+            omega
+        | succ k =>
+            cases k with
+            | zero =>
+                omega
+            | succ k =>
+                simpa using Nat.primeFactorsList_add_two k
+      rw [hP, List.reverse_cons]
+      simp [List.append_assoc]
+    rw [hFactorList] at hIHAccumulator
+    exact ⟨halted, hReach.trans hIHReach, hIHHalt, hIHAccumulator⟩
+
+end HighBandBinaryQuotientTM2AccumulatorCorrectness
+end ThreeTen
+end DirichletDivisor
