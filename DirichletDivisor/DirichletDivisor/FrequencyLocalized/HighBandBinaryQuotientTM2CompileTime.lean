@@ -59,7 +59,9 @@ theorem quotient_evalsTo_of_step
       (Turing.TM2.step binaryQuotientTM2Program) c (some d),
       hRun.steps = 1 := by
   refine ⟨⟨1, ?_⟩, rfl⟩
-  simpa [Function.iterate_one] using h
+  first
+  | exact h
+  | simpa [Function.iterate_one, flip, Option.bind] using h
 
 /-- Timed composition of the finite loop controller and its two compiled
 body traces.  Each loop-head test costs one transition, including the final
@@ -72,7 +74,7 @@ theorem compileLoop_evalsTo_of_body_traces
     (ctx : QuotientCompileContext (.loop k pt pf) h embed exit)
     (hWF : Prog.WF (.loop k pt pf) = true)
     (hTrue :
-      ∀ S : Stacks, ∃ state' (hRun : StateTransition.EvalsTo
+      ∀ S : Stacks, ∃ state', ∃ hRun : StateTransition.EvalsTo
         (Turing.TM2.step binaryQuotientTM2Program)
         (quotientConfig binaryQuotientProgram
           (some (embed (Sum.inr (Sum.inl (progNodeEntry pt)))))
@@ -82,7 +84,7 @@ theorem compileLoop_evalsTo_of_body_traces
           state' (Prog.exec pt S))),
         hRun.steps = compiledCost pt S)
     (hFalse :
-      ∀ S : Stacks, ∃ state' (hRun : StateTransition.EvalsTo
+      ∀ S : Stacks, ∃ state', ∃ hRun : StateTransition.EvalsTo
         (Turing.TM2.step binaryQuotientTM2Program)
         (quotientConfig binaryQuotientProgram
           (some (embed (Sum.inr (Sum.inr (progNodeEntry pf)))))
@@ -92,7 +94,7 @@ theorem compileLoop_evalsTo_of_body_traces
           state' (Prog.exec pf S))),
         hRun.steps = compiledCost pf S)
     (state : Option Bool) (S : Stacks) :
-    ∃ state' (hRun : StateTransition.EvalsTo
+    ∃ state', ∃ hRun : StateTransition.EvalsTo
       (Turing.TM2.step binaryQuotientTM2Program)
       (quotientConfig binaryQuotientProgram
         (some (embed (progNodeEntry (.loop k pt pf)))) state S)
@@ -241,12 +243,12 @@ theorem binaryQuotientTM2Program_evalsTo_exec
     (ctx : QuotientCompileContext p h embed exit)
     (hWF : Prog.WF p = true)
     (state : Option Bool) (S : Stacks) :
-    ∃ state' (hRun : StateTransition.EvalsTo
+    ∃ state', ∃ hRun : StateTransition.EvalsTo
       (Turing.TM2.step binaryQuotientTM2Program)
       (quotientConfig binaryQuotientProgram
         (some (embed (progNodeEntry p))) state S)
       (some (quotientConfig binaryQuotientProgram exit state'
-        (Prog.exec p S)))),
+        (Prog.exec p S))),
       hRun.steps = compiledCost p S := by
   induction p generalizing exit state S with
   | skip =>
@@ -392,7 +394,7 @@ theorem binaryQuotientTM2Program_evalsTo_exec
       rcases hWF' with ⟨⟨⟨hUnusedTrue, hUnusedFalse⟩,
         hWFpt⟩, hWFpf⟩
       have hTrue :
-          ∀ T : Stacks, ∃ state' (hRun : StateTransition.EvalsTo
+          ∀ T : Stacks, ∃ state', ∃ hRun : StateTransition.EvalsTo
             (Turing.TM2.step binaryQuotientTM2Program)
             (quotientConfig binaryQuotientProgram
               (some (embed
@@ -408,7 +410,7 @@ theorem binaryQuotientTM2Program_evalsTo_exec
           (exit := some (embed (Sum.inl ())))
           (ctx := QuotientCompileContext.loopTrue ctx) hWFpt (some true) T
       have hFalse :
-          ∀ T : Stacks, ∃ state' (hRun : StateTransition.EvalsTo
+          ∀ T : Stacks, ∃ state', ∃ hRun : StateTransition.EvalsTo
             (Turing.TM2.step binaryQuotientTM2Program)
             (quotientConfig binaryQuotientProgram
               (some (embed
@@ -431,12 +433,12 @@ theorem binaryQuotientTM2Program_evalsTo_exec
 transition-count witness from its source-program execution configuration. -/
 theorem binaryQuotientTM2Program_evalsTo
     (state : Option Bool) (S : Stacks) :
-    ∃ state' (hRun : StateTransition.EvalsTo
+    ∃ state', ∃ hRun : StateTransition.EvalsTo
       (Turing.TM2.step binaryQuotientTM2Program)
       (quotientConfig binaryQuotientProgram
         (some (progNodeEntry binaryQuotientProgram)) state S)
       (some (quotientConfig binaryQuotientProgram none state'
-        (Prog.exec binaryQuotientProgram S)))),
+        (Prog.exec binaryQuotientProgram S))),
       hRun.steps = compiledCost binaryQuotientProgram S := by
   exact binaryQuotientTM2Program_evalsTo_exec
     QuotientCompileContext.root binaryQuotientProgram_WF state S

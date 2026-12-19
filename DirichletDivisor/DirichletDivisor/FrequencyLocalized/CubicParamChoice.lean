@@ -79,7 +79,7 @@ theorem poleBound_eventually_small (s r : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (h
   -- Term 1: rounding, small for large `K`.
   set C : ℝ := (s : ℝ) * W ^ r * (4 * Real.pi) * ((s : ℝ) + (s : ℝ) ^ 2) with hC
   have hC0 : 0 ≤ C := by positivity
-  have hK : ∀ᶠ K in atTop,
+  have hK : ∀ᶠ K : ℕ in atTop,
       (1 : ℝ) ≤ K ∧ (s : ℝ) * W ^ r * (4 * Real.pi * (|a - (⌊a * (K : ℝ)⌋ : ℝ) / K| * (s : ℝ) +
         |b - (⌊b * (K : ℝ) ^ 2⌋ : ℝ) / (K : ℝ) ^ 2| * (s : ℝ) ^ 2)) ≤ η / 3 := by
     filter_upwards [eventually_ge_atTop (⌈3 * C / η⌉₊ + 1)] with K hKge
