@@ -1666,6 +1666,41 @@ theorem quotientFactorRound_reaches_postdivision_with_reset
     exact Or.inr (Or.inr ⟨bit, tail, hSetup.trans hrun, by
       simpa [w, d, dividend, marks, S₄, source] using hEmpty⟩)
 
+/-- The post-factor-save setup (alignment, width restoration, and divisor
+transfer) leaves the persistent factor accumulator unchanged. -/
+theorem quotientSetupAtDivision_factorAccumulator
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (factorBits : List Bool) (width : ℕ) :
+    quotientSetupAtDivision M S factorBits width (factorAccumulator M) =
+      quotientSaveFactorRunStacks M S factorBits (factorAccumulator M) := by
+  classical
+  unfold quotientSetupAtDivision
+  have hAlign :=
+    quotientAlignRunStacks_preserves M
+      (quotientSaveFactorRunStacks M S factorBits) width factorBits.length
+      (factorAccumulator M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hRestore :=
+    quotientRestoreWidthRunStacks_preserves M
+      (quotientAlignRunStacks M
+        (quotientSaveFactorRunStacks M S factorBits) width factorBits.length)
+      width (factorAccumulator M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hTransfer :=
+    quotientTransferDivisorRunStacks_preserves M
+      (quotientRestoreWidthRunStacks M width
+        (quotientAlignRunStacks M
+          (quotientSaveFactorRunStacks M S factorBits) width factorBits.length))
+      factorBits.reverse (factorAccumulator M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  exact hTransfer.trans (hRestore.trans hAlign)
+
 /-- A complete factor round from the actual minFac-return boundary, with a
 strong restart invariant: in either nonterminal case every quotient stack
 and every original minFac stack is empty at the returned controller port.
