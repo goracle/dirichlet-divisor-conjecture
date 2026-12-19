@@ -321,3 +321,27 @@ New module `FrequencyLocalized/CubicXSplit.lean` (added to `FrequencyLocalized.l
 Not done, and the real content of C5: the integrals of the Bernoulli boundary terms against `F`
 (Hiary Lemma 5.3), which must also discharge `hEMint`. Applying the integrated EM step to
 `I1`, `I3` needs `eps' = eps/(K+1)`, which only changes `M >= 8 log(K/eps')` by `O(log K)`.
+
+
+## 9.3 C5 status (2026-12-19)
+
+Built green: `CubicBoundaryIntegral` (exact weighted quadratic-sum form of `int F x^l e(tx)`),
+`CubicWeightPoly`/`CubicWeightedPhaseRecursion`/`CubicPolyPowCoeff`/`CubicPolePowEval` (pole-power
+sums evaluated by `lowMomentEval`), `CubicFarPart` (closed form (5.12) as pole sums), `CubicFarEval`
+(far evaluator with explicit budget `poleBound`), `CubicEMMainContinuous` (discharges `hEMint`),
+`CubicZeroFreq` (zero-frequency moment as `t = -1` far integral), `CubicNearTaylor` (Taylor error for
+the near part (5.11) and its expansion into centred moments).
+
+Awaiting first build: `CubicMomentExpand` (binomial expansion of centred moments into plain
+`x`-power moments) and `CubicZeroFreqEval` (zero-frequency moment evaluator with the same budget as
+the far evaluator).
+
+Still missing for Lemma 5.3: the combined near+far theorem (split `[w,z]` into subintervals,
+choose `D` from the Taylor error, sum the error budgets) and a pole-distance coefficient bound
+(`hk`, `hW` hypotheses in terms of the distance of `t` to `{0..s-1}`). Lemmas 5.4-5.6, the six-variable
+FFT table and the global assembly are not started.
+
+Separately (TM2 wrapper): `HighBandBinaryQuotientTM2RestartIteration` (round-to-round reset
+invariant, built green) and `HighBandBinaryQuotientTM2Halting` (the repeated minFac wrapper halts on
+every positive input, built green). Not yet proved: the final factor-accumulator contents and a step
+count.
