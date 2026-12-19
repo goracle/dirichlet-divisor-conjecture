@@ -1210,7 +1210,7 @@ theorem quotientOddRestartEndpoint_buffers
     have := quotientOddAfterSecondScratchPush_buffer M base bit tail hBaseNext
     rw [show dispatched = quotientOddAfterSecondScratchPush M base bit tail from rfl,
       this]
-    simp [quotientNextWord]
+    rfl
   have hCofactorDispatched :
       dispatched (persistentCofactor M) = [] := by
     have hQc : persistentCofactor M ≠ quotientStack M quotientQIndex :=
@@ -1757,6 +1757,7 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
       M S factorBits w hStart.nextInputEmpty
   have hCofactorSetup :
       S₄ (persistentCofactor M) = [] := by
+    show quotientSetupAtDivision M S factorBits w (persistentCofactor M) = []
     rw [quotientSetupAtDivision_preserves_persistentCofactor]
     exact hCofactorEmpty
   have hOtherSetup :
@@ -1777,7 +1778,7 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
   rcases hRound with hterminal | heven | hodd
   · rcases hterminal with ⟨final, hrun, hhalt, hencoding⟩
     exact Or.inl ⟨final, hSetup.trans hrun, hhalt, by
-      simpa [d] using hencoding⟩
+      simpa [d, dividend, highBandBinaryValueFrom_preparedDividend] using hencoding⟩
   · rcases heven with ⟨tail, hencoding, hrun⟩
     have hFull :=
       quotientEvenNonterminalRestartResultStacks_allMachineWorkEmpty
@@ -1786,13 +1787,13 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
     refine Or.inr (Or.inl ⟨tail, ?_, ?_, ?_, ?_, ?_⟩)
     · simpa [d, dividend, highBandBinaryValueFrom_preparedDividend,
         quotientEvenRestartEndpoint, w, S₄, source] using hencoding
-    · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hSetup.trans hrun
+    · first
+      | exact hSetup.trans hrun
+      | simpa [quotientEvenRestartEndpoint, w, S₄, source] using hSetup.trans hrun
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hFull.1
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hFull.2
     · exact quotientEvenRestartEndpoint_buffers M S cofactorBits factorBits tail
-        hCofactorSetup |>.1
-    · exact quotientEvenRestartEndpoint_buffers M S cofactorBits factorBits tail
-        hCofactorSetup |>.2
+        hCofactorSetup
   · rcases hodd with ⟨bit, tail, hencoding, hrun⟩
     have hFull :=
       quotientOddNonterminalRestartResultStacks_allMachineWorkEmpty
@@ -1801,13 +1802,13 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
     refine Or.inr (Or.inr ⟨bit, tail, ?_, ?_, ?_, ?_, ?_⟩)
     · simpa [d, dividend, highBandBinaryValueFrom_preparedDividend,
         quotientOddRestartEndpoint, w, S₄, source] using hencoding
-    · simpa [quotientOddRestartEndpoint, w, S₄, source] using hSetup.trans hrun
+    · first
+      | exact hSetup.trans hrun
+      | simpa [quotientOddRestartEndpoint, w, S₄, source] using hSetup.trans hrun
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.1
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.2
     · exact quotientOddRestartEndpoint_buffers M S cofactorBits factorBits bit tail
-        hCofactorSetup hNext |>.1
-    · exact quotientOddRestartEndpoint_buffers M S cofactorBits factorBits bit tail
-        hCofactorSetup hNext |>.2
+        hCofactorSetup hNext
 
 /-- Starting with the exact minFac call-start contract, execute one actual
 minFac invocation and one quotient round. The resulting nonterminal restart
@@ -1825,7 +1826,7 @@ theorem quotientMinFacCall_reaches_factorRound_with_full_reset
           stk := quotientMinFacInitialStacks M n base }
         final
       ∧ (final.l = none ∧
-          Computability.encodeNat n = [true] ∨
+          Computability.encodeNat (n / Nat.minFac n) = [true] ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -1874,7 +1875,9 @@ theorem quotientMinFacCall_reaches_factorRound_with_full_reset
       (Computability.encodeNat n)
       (Computability.encodeNat (Nat.minFac n)) tail
     refine ⟨final, hCall.trans ?_, Or.inr (Or.inl ?_)⟩
-    · simpa [final, quotientEvenRestartEndpoint] using hrun
+    · first
+      | exact hrun
+      | simpa [final, quotientEvenRestartEndpoint] using hrun
     · refine ⟨by simp [final, quotientEvenRestartEndpoint], ?_, ?_, ?_⟩
       · simpa [final, quotientEvenRestartEndpoint] using hQempty
       · simpa [final, quotientEvenRestartEndpoint] using hMinFacEmpty
@@ -1888,7 +1891,9 @@ theorem quotientMinFacCall_reaches_factorRound_with_full_reset
       (Computability.encodeNat n)
       (Computability.encodeNat (Nat.minFac n)) bit tail
     refine ⟨final, hCall.trans ?_, Or.inr (Or.inr ?_)⟩
-    · simpa [final, quotientOddRestartEndpoint] using hrun
+    · first
+      | exact hrun
+      | simpa [final, quotientOddRestartEndpoint] using hrun
     · refine ⟨by simp [final, quotientOddRestartEndpoint], ?_, ?_, ?_⟩
       · simpa [final, quotientOddRestartEndpoint] using hQempty
       · simpa [final, quotientOddRestartEndpoint] using hMinFacEmpty
@@ -1908,7 +1913,7 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         (Turing.initList (highBandMinFacQuotientFinTM2 M)
           (highBandMinFacQuotientInput M n)) final
-      ∧ (final.l = none ∧ Computability.encodeNat n = [true] ∨
+      ∧ (final.l = none ∧ Computability.encodeNat (n / Nat.minFac n) = [true] ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -1931,13 +1936,12 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
     hOtherMinFac⟩ := quotientInitialRestore_reaches M n
   let base : QuotientAuxStackFamily M := quotientInitialAuxBase M Sfinal
   have hbase : QuotientMinFacCallStart M n base := by
-    constructor
+    refine ⟨?_, ?_, ?_⟩
     · change cast (congrArg List
           (persistentControllerStackAlphabet M (.inr (false, false))))
           (Sfinal (.inr (false, false))) = []
       rw [hNext]
       rfl
-    constructor
     · change cast (congrArg List
           (persistentControllerStackAlphabet M (.inr (true, false))))
           (Sfinal (.inr (true, false))) =
@@ -1966,12 +1970,16 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
     | inr i =>
         cases i with
         | inl phase =>
-            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
-              quotientInitialAuxBase, persistentControllerLiftStacks,
-              persistentControllerStackAlphabet]
+            first
+            | rfl
+            | simp [base, quotientMinFacInitialStacks, quotientMinFacStacksOver,
+                quotientInitialAuxBase, persistentControllerLiftStacks,
+                persistentControllerStackAlphabet]
         | inr i =>
-            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
-              quotientInitialAuxBase, persistentControllerLiftStacks]
+            first
+            | rfl
+            | simp [base, quotientMinFacInitialStacks, quotientMinFacStacksOver,
+                quotientInitialAuxBase, persistentControllerLiftStacks]
 
   obtain ⟨final, hRound, hEnd⟩ :=
     quotientMinFacCall_reaches_factorRound_with_full_reset
@@ -2012,7 +2020,7 @@ theorem quotientRestart_reaches_nextFactorRound
           var := state
           stk := S }
         final
-      ∧ (final.l = none ∧ Computability.encodeNat q = [true] ∨
+      ∧ (final.l = none ∧ Computability.encodeNat (q / Nat.minFac q) = [true] ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -2078,7 +2086,9 @@ theorem quotientRestart_reaches_nextFactorRound
         highBandMinFacQuotientInput M q := by
     show persistentLoadInputRunStacks M S₀ loadWord (persistentInputStack M) = _
     rw [persistentLoadInputRunStacks_input]
-    simp [loadWord, hInput₀, hLoadOrder, hEncoding,
+    have hLO : loadBits.reverse = Computability.encodeNat q :=
+      hLoadOrder.trans hEncoding
+    simp [loadWord, hInput₀, ← List.map_reverse, hLO,
       quotientNextWord, highBandMinFacQuotientInput]
 
   have hNextLoaded :
@@ -2132,14 +2142,13 @@ theorem quotientRestart_reaches_nextFactorRound
       _ = [] := h0
 
   have hbase : QuotientMinFacCallStart M q base := by
-    constructor
+    refine ⟨?_, ?_, ?_⟩
     · change cast (congrArg List
           (persistentControllerStackAlphabet M (.inr (false, false))))
           (S₁ (.inr (false, false))) = []
       first
       | exact hNextLoaded
       | simpa [persistentNextInputStack, quotientInitialAuxBase] using hNextLoaded
-    constructor
     · change cast (congrArg List
           (persistentControllerStackAlphabet M (.inr (true, false))))
           (S₁ (.inr (true, false))) =
@@ -2164,27 +2173,35 @@ theorem quotientRestart_reaches_nextFactorRound
                 List.map M.machine.inputAlphabet.invFun
                   (Computability.encodeNat q) :=
             quotientInitList_input M.machine.tm _
-          simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
-            persistentControllerLiftStacks, hInputLoaded, hInit,
-            highBandMinFacQuotientInput, persistentInputStack]
+          first
+          | exact (congrArg (List.map some) hInit).trans hInputLoaded.symm
+          | simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+              persistentControllerLiftStacks, hInputLoaded, hInit,
+              highBandMinFacQuotientInput, persistentInputStack]
         · have hInit :
               (Turing.initList M.machine.tm
                 (List.map M.machine.inputAlphabet.invFun
                   (Computability.encodeNat q))).stk k = [] :=
             quotientInitList_other M.machine.tm _ k hk
           have hLoaded : S₁ (.inl k) = [] := hOtherLoaded k hk
-          simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
-            persistentControllerLiftStacks, hInit, hLoaded,
-            quotientInitialAuxBase]
+          first
+          | exact (congrArg (List.map some) hInit).trans hLoaded.symm
+          | simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
+              persistentControllerLiftStacks, hInit, hLoaded,
+              quotientInitialAuxBase]
     | inr i =>
         cases i with
         | inl phase =>
-            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
-              quotientInitialAuxBase, persistentControllerLiftStacks,
-              persistentControllerStackAlphabet]
+            first
+            | rfl
+            | simp [base, quotientMinFacInitialStacks, quotientMinFacStacksOver,
+                quotientInitialAuxBase, persistentControllerLiftStacks,
+                persistentControllerStackAlphabet]
         | inr i =>
-            simp [quotientMinFacInitialStacks, quotientMinFacStacksOver,
-              quotientInitialAuxBase, persistentControllerLiftStacks]
+            first
+            | rfl
+            | simp [base, quotientMinFacInitialStacks, quotientMinFacStacksOver,
+                quotientInitialAuxBase, persistentControllerLiftStacks]
 
   obtain ⟨final, hRound, hEnd⟩ :=
     quotientMinFacCall_reaches_factorRound_with_full_reset
@@ -2221,7 +2238,7 @@ theorem quotientEvenRestart_reaches_nextFactorRound
           var := state
           stk := S }
         final
-      ∧ (final.l = none ∧ Computability.encodeNat q = [true] ∨
+      ∧ (final.l = none ∧ Computability.encodeNat (q / Nat.minFac q) = [true] ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -2269,7 +2286,7 @@ theorem quotientOddRestart_reaches_nextFactorRound
           var := state
           stk := S }
         final
-      ∧ (final.l = none ∧ Computability.encodeNat q = [true] ∨
+      ∧ (final.l = none ∧ Computability.encodeNat (q / Nat.minFac q) = [true] ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
