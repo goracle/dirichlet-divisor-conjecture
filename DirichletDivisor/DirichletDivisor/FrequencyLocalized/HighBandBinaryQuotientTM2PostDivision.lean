@@ -333,7 +333,7 @@ theorem quotientTerminalCleanupSnapshot_preserves_factorAccumulator
     ((Function.update_of_ne (Ne.symm hD) _ _).trans
     ((Function.update_of_ne (Ne.symm hW) _ _).trans
     ((Function.update_of_ne (Ne.symm hNR) _ _).trans
-      quotientOneTerminalDispatchStacks_preserves_factorAccumulator M S)))))))
+      (quotientOneTerminalDispatchStacks_preserves_factorAccumulator M S))))))))
 
 /-- If the completed source quotient is the singleton word [true], the
 combined machine executes the quotient program and then terminal cleanup,
