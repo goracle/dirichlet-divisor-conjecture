@@ -1042,6 +1042,11 @@ private theorem quotientInitList_other
   | (unfold Turing.initList; dsimp only; rw [dif_neg hk] <;> rfl)
   | exact dif_neg hk
 
+private theorem cast_list_nil {A B : Type _} (h : A = B) :
+    cast (congrArg List h) ([] : List A) = ([] : List B) := by
+  subst h
+  rfl
+
 /-- The public initial configuration is the lifted persistent-controller
 initial configuration. -/
 theorem highBandMinFacQuotient_init_is_persistent
@@ -1087,7 +1092,7 @@ theorem highBandMinFacQuotient_init_is_persistent
           simp [persistentControllerLiftCfgRouted,
             persistentControllerLiftStacks, quotientInitialPersistentStacks,
             persistentInputStack, Function.update, hk,
-            highBandMinFacPersistentCfg]
+            highBandMinFacPersistentCfg] <;> rfl
     | inr i =>
         cases i with
         | inl phase =>
@@ -1102,7 +1107,7 @@ theorem highBandMinFacQuotient_init_is_persistent
             simp [persistentControllerLiftCfgRouted,
               persistentControllerLiftStacks, quotientInitialPersistentStacks,
               persistentInputStack, Function.update,
-              highBandMinFacPersistentCfg] <;> rfl
+              highBandMinFacPersistentCfg] <first | rfl | exact (cast_list_nil _).symm
         | inr i =>
             have hne : Sum.inr (Sum.inr i) ≠
                 (highBandMinFacQuotientFinTM2 M).k₀ := by
