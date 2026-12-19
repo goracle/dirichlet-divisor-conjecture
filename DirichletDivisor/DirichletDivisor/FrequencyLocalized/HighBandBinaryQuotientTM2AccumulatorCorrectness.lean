@@ -32,13 +32,27 @@ factor chunk is pushed onto the front of the accumulator. -/
 def quotientMinFacFactorSequence (n : ℕ) : List ℕ :=
   if n = 1 then [1] else (Nat.primeFactorsList n).reverse
 
+/-- Reversing a natural-number factor list does not change its product. -/
+theorem prod_reverse_nat (xs : List ℕ) : xs.reverse.prod = xs.prod := by
+  induction xs with
+  | nil =>
+      rfl
+  | cons x xs ih =>
+      calc
+        (x :: xs).reverse.prod = (xs.reverse ++ [x]).prod := by
+          rw [List.reverse_cons]
+        _ = xs.reverse.prod * x := by simp
+        _ = xs.prod * x := by rw [ih]
+        _ = x * xs.prod := Nat.mul_comm _ _
+        _ = (x :: xs).prod := by simp
+
 /-- The product represented by the completed factor sequence is the input. -/
 theorem quotientMinFacFactorSequence_prod (n : ℕ) (hn : 0 < n) :
     (quotientMinFacFactorSequence n).prod = n := by
   by_cases h : n = 1
   · simp [quotientMinFacFactorSequence, h]
   · have hn0 : n ≠ 0 := Nat.ne_of_gt hn
-    simp [quotientMinFacFactorSequence, h,
+    simp [quotientMinFacFactorSequence, h, prod_reverse_nat,
       Nat.prod_primeFactorsList hn0]
 
 /-- The accumulator encoding respects list concatenation. -/
@@ -327,11 +341,11 @@ theorem highBandMinFacQuotient_halts_with_accumulator
                   rw [highBandBinaryValueLSB_encodeNat]
           _ = highBandBinaryValueLSB [true] := by rw [hQuotientOne]
           _ = 1 := rfl
+      have hEq : n = Nat.minFac n := by
+        calc
+          n = Nat.minFac n * (n / Nat.minFac n) := hMul.symm
+          _ = Nat.minFac n := by rw [hQuotient, Nat.mul_one]
       have hPrime : Nat.Prime n := by
-        have hEq : n = Nat.minFac n := by
-          calc
-            n = Nat.minFac n * (n / Nat.minFac n) := hMul.symm
-            _ = Nat.minFac n := by rw [hQuotient, Nat.mul_one]
         rw [hEq]
         exact Nat.minFac_prime (by simpa [hnOne])
       have hFactors :
