@@ -251,7 +251,7 @@ theorem quotientOddAfterSecondScratchPush_preserves_factorAccumulator
       ((Function.update_of_ne (Ne.symm hOut) _ _).trans
         ((Function.update_of_ne (Ne.symm hQ) _ _).trans
           ((Function.update_of_ne (Ne.symm hNext) _ _).trans
-            (Function.update_of_ne (Ne.symm hOut) _ _))))
+            (Function.update_of_ne (Ne.symm hOut) _ _)))))
 
 /-- Terminal one-dispatch snapshot changes quotient and next-input stacks,
 but leaves the factor accumulator unchanged. -/
@@ -326,11 +326,14 @@ theorem quotientTerminalCleanupSnapshot_preserves_factorAccumulator
   have hNext : nextInputBuffer M ≠ factorAccumulator M := by
     intro h
     cases h
-  calc
-    _ = quotientOneTerminalDispatchStacks M S (factorAccumulator M) := by
-      simp [Function.update_of_ne, hNext, hQ, hSeen, hR, hD, hW, hNR]
-    _ = S (factorAccumulator M) :=
-      quotientOneTerminalDispatchStacks_preserves_factorAccumulator M S
+  exact (Function.update_of_ne (Ne.symm hNext) _ _).trans
+    ((Function.update_of_ne (Ne.symm hQ) _ _).trans
+    ((Function.update_of_ne (Ne.symm hSeen) _ _).trans
+    ((Function.update_of_ne (Ne.symm hR) _ _).trans
+    ((Function.update_of_ne (Ne.symm hD) _ _).trans
+    ((Function.update_of_ne (Ne.symm hW) _ _).trans
+    ((Function.update_of_ne (Ne.symm hNR) _ _).trans
+      quotientOneTerminalDispatchStacks_preserves_factorAccumulator M S)))))))
 
 /-- If the completed source quotient is the singleton word [true], the
 combined machine executes the quotient program and then terminal cleanup,
