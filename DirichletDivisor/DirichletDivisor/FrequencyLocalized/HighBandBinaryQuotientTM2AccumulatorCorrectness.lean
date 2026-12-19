@@ -117,8 +117,7 @@ theorem quotientFactorAccumulatorTakeChunk_suffix_length_le
             | rfl
             | simp [quotientFactorAccumulatorTakeChunk]
           rw [hs]
-          simp only [List.length_cons]
-          omega
+          exact Nat.le_succ_of_le ih
 
 /-- A delimiter-free word followed by an encoded factor-list suffix is
 split exactly at the delimiter. -/
@@ -144,7 +143,13 @@ theorem quotientFactorAccumulatorTakeChunk_word_append
         first
         | rfl
         | simp [quotientFactorAccumulatorTakeChunk]
-      rw [quotientFactorAccumulatorWord_cons, List.cons_append, hs, ih]
+      exact (hs (some (M.machine.outputAlphabet.symm bit))
+          (quotientFactorAccumulatorWord M bits ++
+            quotientFactorAccumulatorEncoding M factors)).trans
+        (congrArg (fun r : List (QuotientFactorAccumulatorSymbol M) ×
+            List (QuotientFactorAccumulatorSymbol M) =>
+          ((some (some (M.machine.outputAlphabet.symm bit)) :
+              QuotientFactorAccumulatorSymbol M) :: r.1, r.2)) ih)
 
 /-- The payload decoder is inverse to the alphabet-coded Boolean word. -/
 theorem quotientFactorAccumulatorDecodeWord_word
@@ -155,20 +160,18 @@ theorem quotientFactorAccumulatorDecodeWord_word
   | nil =>
       rfl
   | cons bit bits ih =>
-      rw [quotientFactorAccumulatorWord_cons]
       have hs : quotientFactorAccumulatorDecodeWord M
-          ((some (some (M.machine.outputAlphabet.symm bit)) :
-              QuotientFactorAccumulatorSymbol M) ::
-            quotientFactorAccumulatorWord M bits) =
+          (quotientFactorAccumulatorWord M (bit :: bits)) =
           (quotientFactorAccumulatorDecodeWord M
             (quotientFactorAccumulatorWord M bits)).map
             (fun bits' => M.machine.outputAlphabet
               (M.machine.outputAlphabet.symm bit) :: bits') := by
         first
         | rfl
-        | simp [quotientFactorAccumulatorDecodeWord]
-      rw [hs, ih]
-      simp
+        | simp [quotientFactorAccumulatorDecodeWord, quotientFactorAccumulatorWord]
+      exact hs.trans (by
+        rw [ih]
+        simp)
 
 /-- Parse the complete delimiter-separated accumulator into its factor
 values. Every payload word is interpreted MSB-first, hence reversed before
@@ -191,9 +194,12 @@ termination_by symbols => symbols.length
 decreasing_by
   have hSuffix :=
     quotientFactorAccumulatorTakeChunk_suffix_length_le M rest
-  simp_wf
-  try simp only [List.length_cons]
-  omega
+  first
+  | exact Nat.lt_succ_of_le hSuffix
+  | (simp_wf
+     exact Nat.lt_succ_of_le hSuffix)
+  | (simp_wf
+     omega)
 
 /-- The concrete accumulator parser recovers exactly the factor list used
 to construct the stack encoding. -/
@@ -203,22 +209,22 @@ theorem quotientFactorAccumulatorDecode_encoding
       (quotientFactorAccumulatorEncoding M factors) = some factors := by
   induction factors with
   | nil =>
-      simp [quotientFactorAccumulatorDecode]
-  | cons factor factors ih =>
-      have hchunk :
-          quotientFactorAccumulatorEncoding M (factor :: factors) =
-            (none : QuotientFactorAccumulatorSymbol M) ::
-              (quotientFactorAccumulatorWord M
-                (Computability.encodeNat factor).reverse ++
-                quotientFactorAccumulatorEncoding M factors) := rfl
-      rw [hchunk]
+      show quotientFactorAccumulatorDecode M [] = some []
       first
-      | (rw [quotientFactorAccumulatorDecode,
-          quotientFactorAccumulatorTakeChunk_word_append,
+      | exact quotientFactorAccumulatorDecode.eq_1 M
+      | (rw [quotientFactorAccumulatorDecode])
+      | simp [quotientFactorAccumulatorDecode]
+  | cons factor factors ih =>
+      have h2 := quotientFactorAccumulatorDecode.eq_2 M
+        (quotientFactorAccumulatorWord M
+          (Computability.encodeNat factor).reverse ++
+          quotientFactorAccumulatorEncoding M factors)
+      refine h2.trans ?_
+      first
+      | (rw [quotientFactorAccumulatorTakeChunk_word_append,
           quotientFactorAccumulatorDecodeWord_word, ih]
          simp [highBandBinaryValueLSB_encodeNat])
-      | simp [quotientFactorAccumulatorDecode,
-          quotientFactorAccumulatorTakeChunk_word_append,
+      | simp [quotientFactorAccumulatorTakeChunk_word_append,
           quotientFactorAccumulatorDecodeWord_word, ih,
           highBandBinaryValueLSB_encodeNat]
 
