@@ -125,5 +125,94 @@ theorem near_partition_eval_error (K s D e l T N : ℕ) (hK : 0 < K) (hs : s ≤
   simp only [h0, hN'] at hmain
   exact hmain
 
+/-! ### Canonical pole data at `t = -1` (removes `hk`, `hW` from the near evaluator) -/
+
+/-- For `1 ≤ s`, the poles `k < s` are within `(s-1)/2` of the centre `(s-1)/2`, the point `-1`
+is at distance `(s+1)/2` from it, and every pole is at distance `≥ 1` from `-1`. -/
+theorem neg_one_pole_data (s : ℕ) (hs : 1 ≤ s) :
+    0 ≤ ((s : ℝ) - 1) / ((s : ℝ) + 1) ∧ ((s : ℝ) - 1) / ((s : ℝ) + 1) < 1 ∧
+      (((-1 : ℝ)) : ℂ) ≠ ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) ∧
+      (∀ k < s, ‖((k : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)) /
+          (((-1 : ℝ) : ℂ) - ((((s : ℝ) - 1) / 2 : ℝ) : ℂ))‖ ≤ ((s : ℝ) - 1) / ((s : ℝ) + 1)) ∧
+      (∀ k < s, ‖1 / (((-1 : ℝ) : ℂ) - (k : ℂ))‖ ≤ 1) := by
+  have hs1 : (1 : ℝ) ≤ s := by exact_mod_cast hs
+  have hpos : (0 : ℝ) < (s : ℝ) + 1 := by linarith
+  have habs : |(-1 : ℝ) - ((s : ℝ) - 1) / 2| = ((s : ℝ) + 1) / 2 := by
+    rw [show (-1 : ℝ) - ((s : ℝ) - 1) / 2 = -(((s : ℝ) + 1) / 2) by ring, abs_neg,
+      abs_of_pos (by positivity)]
+  have key : (((s : ℝ) - 1) / 2) / |(-1 : ℝ) - ((s : ℝ) - 1) / 2| =
+      ((s : ℝ) - 1) / ((s : ℝ) + 1) := by
+    rw [habs]; field_simp
+  have hR0 : (0 : ℝ) ≤ ((s : ℝ) - 1) / 2 := by linarith
+  have hR : ∀ k : ℕ, k < s → |(k : ℝ) - ((s : ℝ) - 1) / 2| ≤ ((s : ℝ) - 1) / 2 := by
+    intro k hk
+    have hk' : (k : ℝ) + 1 ≤ s := by exact_mod_cast Nat.succ_le_of_lt hk
+    have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    rw [abs_le]; constructor <;> linarith
+  have hd : ((s : ℝ) - 1) / 2 < |(-1 : ℝ) - ((s : ℝ) - 1) / 2| := by
+    rw [habs]; linarith
+  obtain ⟨h0, h1, h2⟩ := pole_ratio_bound s (-1) (((s : ℝ) - 1) / 2) (((s : ℝ) - 1) / 2)
+    hR0 hR hd
+  rw [key] at h0 h1 h2
+  refine ⟨h0, h1, pole_tau_ne (-1) (((s : ℝ) - 1) / 2) (((s : ℝ) - 1) / 2) hR0 hd, h2, ?_⟩
+  have hδ : ∀ k : ℕ, k < s → (1 : ℝ) ≤ |(-1 : ℝ) - (k : ℝ)| := by
+    intro k _
+    have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    rw [show (-1 : ℝ) - (k : ℝ) = -((k : ℝ) + 1) by ring, abs_neg, abs_of_pos (by linarith)]
+    linarith
+  intro k hk
+  have := pole_inv_bound s (-1) 1 one_pos hδ k hk
+  simpa using this
+
+/-- **Canonical near partition.**  The near partition theorem with the pole hypotheses at
+`t = -1` discharged: centre `(s-1)/2`, contraction `(s-1)/(s+1)`, inverse bound `W = 1`. -/
+theorem near_partition_eval_error_canonical (K s D e l T N : ℕ) (hK : 0 < K) (hs : s ≤ K)
+    (hs1 : 1 ≤ s) (hN : 0 < N)
+    (a b t w z R : ℝ) (hwz : w ≤ z) (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R)
+    (hT : 2 * Real.pi * |t| * (((z - w) / N) / 2) / ((T : ℝ) + 1) ≤ 1 / 2)
+    (qz₁ qz₂ qw₁ qw₂ : ℕ → ℤ) :
+    ‖(∫ x in w..z, quadSumF (s + 1) a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
+        ∑ i ∈ range N, nearEval K s D e l T a b t (w + ((i : ℝ) + 1 / 2) * ((z - w) / N))
+          (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N))
+          ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) (qz₁ i) (qz₂ i) (qw₁ i) (qw₂ i)‖ ≤
+      ∑ i ∈ range N, nearBudget K s D e l T (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1 a b t
+          (w + ((i : ℝ) + 1 / 2) * ((z - w) / N))
+          (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N))
+          (((z - w) / N) / 2) R ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
+          (qz₁ i) (qz₂ i) (qw₁ i) (qw₂ i) := by
+  obtain ⟨h0, h1, hτ, hk, hW⟩ := neg_one_pole_data s hs1
+  exact near_partition_eval_error K s D e l T N hK hs hN a b t w z R hwz hR hT _ hτ h0 h1 hk 1
+    zero_le_one hW qz₁ qz₂ qw₁ qw₂
+
+/-! ### Far piece, with the pole hypotheses expressed through distances -/
+
+/-- The far-part evaluator value of `far_integral_eval_error`. -/
+noncomputable def farEval (K s D e l : ℕ) (t w z : ℝ) (k₀ : ℂ) (qz₁ qz₂ qw₁ qw₂ : ℤ) : ℂ :=
+  ∑ i ∈ range (l + 1), farCoeff l i *
+    ((z : ℂ) ^ i * unitPhase (t * z) * poleEval K s D e (l - i + 1) (t : ℂ) k₀ qz₁ qz₂ -
+      (w : ℂ) ^ i * unitPhase (t * w) * poleEval K s D e (l - i + 1) (t : ℂ) k₀ qw₁ qw₂)
+
+/-- The far-part error budget of `far_integral_eval_error`. -/
+noncomputable def farBudget (K s D e l : ℕ) (ρ W a b t w z : ℝ) (k₀ : ℂ)
+    (qz₁ qz₂ qw₁ qw₂ : ℤ) : ℝ :=
+  ∑ i ∈ range (l + 1), ‖farCoeff l i‖ *
+    (|z| ^ i * poleBound K s D e (l - i + 1) ρ W (t : ℂ) k₀ (a - z) b qz₁ qz₂ +
+      |w| ^ i * poleBound K s D e (l - i + 1) ρ W (t : ℂ) k₀ (a - w) b qw₁ qw₂)
+
+/-- **Far evaluator from distances.**  If every pole `k < s` is within `R` of the real centre `k₀`
+(with `R < |t - k₀|`) and at distance `≥ δ > 0` from `t`, then the far integral is evaluated with
+`ρ = R / |t - k₀|` and `W = 1 / δ`. -/
+theorem far_piece_eval_error_of_dist (K s D e l : ℕ) (hK : 0 < K) (hs : s ≤ K)
+    (a b t w z k₀ R δ : ℝ) (hR0 : 0 ≤ R) (hR : ∀ k : ℕ, k < s → |(k : ℝ) - k₀| ≤ R)
+    (hd : R < |t - k₀|) (hδ0 : 0 < δ) (hδ : ∀ k : ℕ, k < s → δ ≤ |t - (k : ℝ)|)
+    (qz₁ qz₂ qw₁ qw₂ : ℤ) :
+    ‖(∫ x in w..z, quadSumF s a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
+        farEval K s D e l t w z (k₀ : ℂ) qz₁ qz₂ qw₁ qw₂‖ ≤
+      farBudget K s D e l (R / |t - k₀|) (1 / δ) a b t w z (k₀ : ℂ) qz₁ qz₂ qw₁ qw₂ := by
+  obtain ⟨h0, h1, hk⟩ := pole_ratio_bound s t k₀ R hR0 hR hd
+  exact far_integral_eval_error K s D e l hK hs a b t w z (k₀ : ℂ)
+    (pole_ne_of_dist s t δ hδ0 hδ) (pole_tau_ne t k₀ R hR0 hd) h0 h1 hk (1 / δ)
+    (by positivity) (pole_inv_bound s t δ hδ0 hδ) qz₁ qz₂ qw₁ qw₂
+
 end ThreeTen
 end DirichletDivisor
