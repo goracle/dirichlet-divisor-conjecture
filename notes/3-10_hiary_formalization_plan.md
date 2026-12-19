@@ -336,7 +336,12 @@ Awaiting first build: `CubicMomentExpand` (binomial expansion of centred moments
 `x`-power moments) and `CubicZeroFreqEval` (zero-frequency moment evaluator with the same budget as
 the far evaluator).
 
-Still missing for Lemma 5.3: the combined near+far theorem (split `[w,z]` into subintervals,
+Added (awaiting build): `CubicIntervalAssembly` (partition of `[w,z]` into near pieces, far piece from
+distances; built green), `CubicParamChoice` (far budget eventually small, common `(K,D,e)` for a family,
+`near_partition_accuracy` with Taylor degree 1), `CubicLemma53` (accuracy-only Lemma 5.3 in the far and
+near regimes). Cost bounds and the `nu`, `Lambda` ranges of the paper are not formalized.
+
+Still missing for Lemma 5.3 (beyond the above): the combined near+far theorem (split `[w,z]` into subintervals,
 choose `D` from the Taylor error, sum the error budgets) and a pole-distance coefficient bound
 (`hk`, `hW` hypotheses in terms of the distance of `t` to `{0..s-1}`). Lemmas 5.4-5.6, the six-variable
 FFT table and the global assembly are not started.
