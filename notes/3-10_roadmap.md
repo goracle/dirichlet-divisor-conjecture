@@ -11,41 +11,44 @@
 > (`N^(29/90)` at current parameters, too slow) but re-balances to the exponent `11/36 ~ 0.3056` with `H=N^(1/18)`, `X0=N^(11/36)`, `Y=N^(13/36)`.
 > Decision: the target stays 3/10; the elementary route is insurance only.
 
-## Authoritative live checkpoint (2026-12-17; refreshed after source-invariant validation)
+## Authoritative live checkpoint (2026-12-19; repeated-machine termination green)
 
-This section supersedes older progress snapshots and "awaiting validation"
-statements below. Historical sections remain useful for design rationale;
-the live machine status is summarized here.
+This section supersedes older progress snapshots and stale "awaiting
+validation" statements below. Historical sections remain useful for design
+rationale; the live machine status is summarized here.
 
-**User-confirmed green baseline:** the combined finite TM2 table, the
-quotient-one terminal branch, arbitrary-length restart streaming and
-cofactor restoration, five-stack nonterminal cleanup, both even/odd
-nonterminal restart compositions, dividend preparation, and factor-save are
-now build-validated.
+**User-confirmed green baseline:** the combined finite TM2 table, initial
+public-input copy/restore, first factor round, actual minFac execution over
+live wrapper stacks, full factor/division/dispatch path, all-sixteen-stack
+quotient reset, embedded-minFac stack reset, even/odd restart reload, and
+strong-induction termination theorem are now build-validated. The theorem
+`highBandMinFacQuotient_halts` proves the single fixed combined TM2 table
+reaches a halted configuration for every positive input.
 
 - The combined table contains the external single-call minFac machine, the
   persistent controller, the compiled quotient syntax tree, and finite
   setup/return/cleanup labels.
 - The source quotient program has exact restoring-division semantics,
-  canonical encodeNat output under divisibility, and source-cost bound
+  canonical `encodeNat` output under divisibility, and source-cost bound
   `n(14w+21)+7w+7`. The syntax-tree compiler, finite table construction,
-  one-statement quotient lift, recursive multi-step source simulation, and
-  isolated-run trace lift into the combined table are user-build-green.
-  The base-preserving lift over arbitrary minFac/controller stacks and the
-  complete post-division terminal/even/odd branch composition are now
-  user-build-green. The arithmetic dispatcher corollary has also been
-  confirmed green. Its newest prepared-word arithmetic and stack-construction
-  additions await the next local build.
-- The terminal branch clears its work stacks and halts while preserving the
-  factor accumulator. The nonterminal branches stream the quotient, restore
-  the persistent cofactor, and clean the work area before restarting.
-- Dividend preparation consumes the persistent cofactor, builds the
-  MSB-first dividend `false :: bits.reverse`, creates `bits.length + 1`
-  width markers, empties the cofactor stack, and enters the minFac machine.
-- Factor-save drains the minFac output, appends a delimiter and the reversed
-  factor encoding to the accumulator, creates the MSB-first divisor copy on
-  `sQ`, records one `sCNT` marker per factor bit, and reaches alignment.
-  The user has now confirmed this module green.
+  source simulation, and base-preserving quotient trace are user-build-green.
+- The initial controller now derives the first `QuotientMinFacCallStart`
+  contract from the actual finite-machine `initList` configuration.
+- A nonterminal factor round exposes the canonical quotient encoding, resets
+  all 16 quotient work stacks and every original minFac stack, preserves the
+  persistent controller buffers, and loads the quotient back as the next
+  minFac input.
+- `HighBandBinaryQuotientTM2Halting` proves termination by strong induction
+  on the pending cofactor (q): after each nonterminal round the pending
+  value becomes (q/\operatorname{minFac}(q)<q).
+
+**Remaining single-table obligations:** the factor accumulator currently
+stores a delimiter followed by each factor's MSB-first encoded word, with
+newer factors pushed in front. We still need to prove that this concrete
+stack decodes to the extracted factors and that their product is the original
+input. We also need a single-run `TM2OutputsInTime` witness and a combined
+transition bound charging the repeated minFac calls, input copy/restore,
+division, cleanup, and restart overhead.
 
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
@@ -97,32 +100,26 @@ from the exact `encodeNat(dividend/divisor)` arithmetic theorem and proves
 that quotient scratch `sQ` is empty, under the prepared source-input
 contract, divisibility, a positive quotient, and an empty next-input buffer.
 
-The latest source additions (awaiting local build validation)
-formalize the word-level setup arithmetic. They prove that reversing the
-cofactor's LSB-first word and prepending zero preserves its value; appending
-high-order zeroes to the factor word produces exactly the fixed-width
-LSB-first divisor; and the factor-length bound implies the strict half-width
-divisor bound. An explicit synthetic source stack family satisfies
-`HighBandBinaryQuotientInput` and feeds the factor/cofactor arithmetic
-corollary into the actual combined TM2 dispatcher.
+The prepared-word arithmetic and
+`HighBandBinaryQuotientTM2SetupSourceInput` snapshot were subsequently
+composed with the real setup reachability traces, actual finite minFac
+execution, and arithmetic dispatcher. These modules are included in the
+user-confirmed green build. The public-input theorem starts from the real
+finite-machine `initList`, not a synthetic stack family.
 
-The new `HighBandBinaryQuotientTM2SetupSourceInput` module goes one step
-closer to the live controller: it composes the actual recursive stack
-snapshots for factor-save, alignment, width restoration, and divisor transfer,
-and proves that the final sixteen-stack source view satisfies
-`HighBandBinaryQuotientInput`. Its hypotheses are the explicit
-minFac-return/prepared-dividend boundary conditions (prepared dividend and
-width markers, factor output word, initially empty quotient work buffers).
-It does not yet compose the corresponding TM2 `Reaches` traces, prove those
-boundary conditions from a minFac execution, or establish the factor/cofactor
-induction. This snapshot theorem and the prepared-word helpers await local
-build validation.
+The repeated-round loop is now closed at the configuration/reachability
+level: the dispatcher exports the canonical quotient encoding, the
+next-input/cofactor buffers have exact contents and orientations, all 16
+quotient work stacks and every original minFac stack are reset, and the
+persistent controller reloads the quotient as the next minFac input.
+Strong induction then proves that the fixed combined table halts on every
+positive input.
 
-The next proof step is to compose the four existing setup reachability traces
-with this snapshot theorem, then apply the arithmetic post-division theorem
-to the resulting *actual* quotient-root configuration. After that, prove the
-global factor-list invariant, canonical output, and one-run time bound. Keep source `Prog.cost`, the separate restarted-call trace, and the
-combined finite-TM2 transition count distinct.
+The remaining factoring obligations are the accumulator/product invariant,
+canonical final output, a single-run `TM2OutputsInTime` result, and the
+combined finite-TM2 transition-overhead bound. Source `Prog.cost`, the
+separate restarted-call trace, and the combined transition count remain
+distinct.
 
 **Source stack invariant (2026-12-17; user-build-green):**
 `HighBandBinaryQuotientTM2SourceInvariant` proves that any source
@@ -227,11 +224,12 @@ real/complex arithmetic-to-bit-operation translation are not completed.
 Final global error/runtime assembly across all five regimes and the axiom
 audit remain open.
 
-**Effort-weighted progress estimate: about 47% (45–50% range).** The
+**Effort-weighted progress estimate: about 49% (47–51% range).** The
 analytic reduction and arithmetic ledgers are substantially more mature
-than the complete executable proof. The dominant remaining engineering
-blocks are the concrete Hiary evaluator and the one-table repeated-factor
-machine, followed by global error/runtime assembly. This is an estimate of
+than the complete executable proof. The one-table repeated-factor machine now has a halting proof; its
+accumulator/product and timed-run layers remain open. The dominant remaining
+engineering blocks are the concrete Hiary evaluator and global error/runtime
+assembly. This is an estimate of
 remaining proof effort, not a count of files or declarations.
 
 **Status & architecture update (2026-12-16).** This roadmap supersedes the earlier lens-transfer (`hMid` / `R2`) and quartic-dual-table (`N^{5/14}`) plans. Those routes are retired: the lens identity `hMid` and `R2` cut-to-dual identification are mathematically false (`R2_high_cut_to_dual_audit.md`), the dual support cap is refuted, and the high-side Farey subtree count is $\Omega(N^{1/3})$.
@@ -364,7 +362,7 @@ The apparent progress depends strongly on the denominator:
 | High-band once-per-product arithmetic, divisor generation and bit-cost ledger | 90–95% | A single fixed TM2 implementing the repeated minFac calls, not just the arithmetic trace. |
 | Low/mid Taylor blocks, coefficient bounds, phase/recombination and paper-form accuracy contracts | 100% of the *adapter/contract layer* | The Hiary quadratic/cubic evaluator programs and their accuracy/time proofs. |
 | Hiary evaluator, assuming Tau Ceti main | ~10% (2026-12-17 reassessment; see feasibility note) | Import/upgrade; specialize stationary phase, interval enclosures and radix-two FFT; prove Hiary transformations, cubic table/interpolation, concrete numerical execution and bit costs. |
-| Concrete factoring TM2 | 45–50% at 18:00; ~65% by the 2026-12-17 evening re-score (setup snapshot green) | The one-call finite lift, lifted restart trace, persistent controller, quotient source semantics/cost, disjoint TM2 quotient compiler, and combined one-table wrapper are green. The six-stack quotient-one cleanup chain and singleton-dispatch-to-halt branch are also user-build-green. Newly added stream-loop reachability, cofactor-restoration reachability, and five-stack normal cleanup composition await local validation. Still missing are the initial nonterminal dispatcher composition, the global accumulator invariant, a single-run `TM2OutputsInTime` proof and transition-overhead bound, and canonical factor-list output for the combined run. |
+| Concrete factoring TM2 | ~80% (2026-12-19; user-build-green repeated-machine termination) | The one-call lift, quotient semantics/compiler, base-preserving wrapper, public-input first round, full restart reset, next-call reload, and strong-induction halting proof are green. Remaining: accumulator decoding/product invariant, canonical final factor output, a single-run `TM2OutputsInTime` proof, and the combined transition-overhead bound. |
 | End-to-end theorem and axiom audit | 10–15% | Combine all scales/bands, error ledgers and machine runtimes; eliminate paper-form hypotheses and check the final axioms. |
 
 Thus the **mathematical reduction and cost accounting are much further
@@ -658,6 +656,36 @@ that the quotient program reaches that dispatch configuration, nor the
 nonterminal restart branch. The current nonterminal loop and cleanup
 additions are recorded in the authoritative live checkpoint at the top of
 this roadmap and await their next local build.
+
+## Single-table repeated execution and termination (2026-12-19; user-build-green)
+
+The user confirmed a green build through
+`HighBandBinaryQuotientTM2Halting.lean`, imported by
+`FrequencyLocalized.lean`.
+
+- `HighBandBinaryQuotientTM2InitialInput` executes the initial controller's
+  copy/restore from the real finite-machine `initList` configuration and
+  derives the first `QuotientMinFacCallStart`.
+- `HighBandBinaryQuotientTM2RestartIteration` proves both nonterminal
+  branches reset all 16 quotient stacks and all original minFac stacks. It
+  also exports the exact quotient encoding, next-input buffer word, and
+  canonical persistent-cofactor word.
+- The reload trace starts from the actual combined restart state, drains the
+  next-input buffer, restores the next minFac input, and returns to dividend
+  preparation.
+- `quotient_nonterminal_port_halts` proves termination from every clean
+  restart port by strong induction on the pending cofactor (q). A
+  nonterminal round replaces it by (q/\operatorname{minFac}(q)), strictly
+  below (q).
+- `highBandMinFacQuotient_halts` starts at the actual public initial
+  configuration and proves that the single fixed combined TM2 reaches
+  `final.l = none` for every positive input.
+
+This closes repeated execution and halting, but not output correctness or
+timed execution. The next target is to prove that the delimiter-separated
+`factorAccumulator` decodes to the emitted factors and that their product is
+the input. Afterward, prove the single-run `TM2OutputsInTime` witness and
+the additive bound for all wrapper phases.
 
 ## Factor-round composition and global-state bridge (2026-12-18; user-confirmed green)
 
