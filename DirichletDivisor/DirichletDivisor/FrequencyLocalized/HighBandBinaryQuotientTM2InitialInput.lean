@@ -737,17 +737,24 @@ theorem persistentControllerPhase_reaches_lift
       (persistentControllerRouteMainThroughDividend phase) c₀)
     (persistentControllerLiftCfgRouted M
       (persistentControllerRouteMainThroughDividend phase) c₁)
-  refine Relation.ReflTransGen.lift
-    (persistentControllerLiftCfgRouted M
-      (persistentControllerRouteMainThroughDividend phase)) ?_ h
-  intro a b hab
-  rcases hab with ⟨hlabel, hmem⟩
-  have hsource :
-      Turing.TM2.step (highBandMinFacPersistentProgram M) a = some b := by
-    simpa using hmem
-  have hSim := persistentControllerStep_lift M phase hphase a hlabel
-  rw [hsource] at hSim
-  simpa using hSim
+  have key : ∀ a b : PersistentCfg M, PersistentPhaseStep M phase a b →
+      b.l = b.l ∧ True →
+      (fun x y => y ∈ Turing.TM2.step (highBandMinFacQuotientProgram M) x)
+        (persistentControllerLiftCfgRouted M
+          (persistentControllerRouteMainThroughDividend phase) a)
+        (persistentControllerLiftCfgRouted M
+          (persistentControllerRouteMainThroughDividend phase) b) := by
+    intro a b hab _
+    rcases hab with ⟨hlabel, hmem⟩
+    have hsource :
+        Turing.TM2.step (highBandMinFacPersistentProgram M) a = some b := by
+      simpa using hmem
+    have hSim := persistentControllerStep_lift M phase hphase a hlabel
+    rw [hsource] at hSim
+    simpa using hSim
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hab ih => exact ih.tail (key _ _ hab ⟨rfl, trivial⟩)
 
 /-- The copy loop starts with the public input and reaches the restore phase. -/
 theorem persistentCopyInput_reaches
@@ -1067,7 +1074,8 @@ theorem highBandMinFacQuotient_init_is_persistent
             (highBandMinFacQuotientInput M n)).trans ?_
           simp [persistentControllerLiftCfgRouted,
             persistentControllerLiftStacks, quotientInitialPersistentStacks,
-            persistentInputStack, highBandMinFacQuotientInput]
+            persistentInputStack, highBandMinFacQuotientInput,
+            highBandMinFacPersistentCfg] <;> rfl
         · have hne : Sum.inl k ≠
               (highBandMinFacQuotientFinTM2 M).k₀ := by
             rw [(highBandMinFacQuotientFinTM2_io M).1]
@@ -1078,7 +1086,8 @@ theorem highBandMinFacQuotient_init_is_persistent
             (highBandMinFacQuotientInput M n) (Sum.inl k) hne).trans ?_
           simp [persistentControllerLiftCfgRouted,
             persistentControllerLiftStacks, quotientInitialPersistentStacks,
-            persistentInputStack, Function.update_of_ne, hk]
+            persistentInputStack, Function.update, hk,
+            highBandMinFacPersistentCfg]
     | inr i =>
         cases i with
         | inl phase =>
@@ -1091,7 +1100,9 @@ theorem highBandMinFacQuotient_init_is_persistent
               (highBandMinFacQuotientInput M n) (Sum.inr (Sum.inl phase))
               hne).trans ?_
             simp [persistentControllerLiftCfgRouted,
-              persistentControllerLiftStacks, quotientInitialPersistentStacks]
+              persistentControllerLiftStacks, quotientInitialPersistentStacks,
+              persistentInputStack, Function.update,
+              highBandMinFacPersistentCfg] <;> rfl
         | inr i =>
             have hne : Sum.inr (Sum.inr i) ≠
                 (highBandMinFacQuotientFinTM2 M).k₀ := by
@@ -1102,7 +1113,7 @@ theorem highBandMinFacQuotient_init_is_persistent
               (highBandMinFacQuotientInput M n) (Sum.inr (Sum.inr i))
               hne).trans ?_
             simp [persistentControllerLiftCfgRouted,
-              persistentControllerLiftStacks]
+              persistentControllerLiftStacks] <;> rfl
 
 /-- Execute the actual initial copy/restore controller from the public input.
 The input is restored exactly, a separate persistent cofactor is created,
@@ -1154,6 +1165,8 @@ theorem quotientInitialRestore_reaches
     persistentCopyInputRunStacks_input M S₀ bits
 
   have hS₁Scratch : S₁ (persistentCopyScratchStack M) = bits.reverse := by
+    show persistentCopyInputRunStacks M S₀ bits
+      (persistentCopyScratchStack M) = bits.reverse
     rw [persistentCopyInputRunStacks_scratch]
     simp [S₀, quotientInitialPersistentStacks, persistentCopyScratchStack,
       persistentInputStack, bits, Function.update_of_ne,
@@ -1217,12 +1230,16 @@ theorem quotientInitialRestore_reaches
 
   have hInput :
       S₂ (persistentInputStack M) = bits := by
+    show persistentRestoreInputRunStacks M S₁ bits.reverse
+      (persistentInputStack M) = bits
     rw [persistentRestoreInputRunStacks_input]
     have hS₁ : S₁ (persistentInputStack M) = [] := hS₁Input
     simp [hS₁, List.reverse_reverse]
 
   have hCofactor :
       S₂ (persistentCofactorStack M) = bits := by
+    show persistentRestoreInputRunStacks M S₁ bits.reverse
+      (persistentCofactorStack M) = bits
     rw [persistentRestoreInputRunStacks_cofactor]
     have hS₁ : S₁ (persistentCofactorStack M) = [] := by
       calc
