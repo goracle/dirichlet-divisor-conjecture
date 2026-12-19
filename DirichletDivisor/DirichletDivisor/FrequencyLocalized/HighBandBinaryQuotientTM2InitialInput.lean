@@ -1025,7 +1025,7 @@ private theorem quotientInitialCfg_ext
           cases hstk
           rfl
 
-private theorem quotientInitList_input
+theorem quotientInitList_input
     (tm : Turing.FinTM2) (xs : List (tm.Γ tm.k₀)) :
     (Turing.initList tm xs).stk tm.k₀ = xs := by
   first
@@ -1033,7 +1033,7 @@ private theorem quotientInitList_input
   | (unfold Turing.initList; dsimp only; rw [dif_pos rfl] <;> rfl)
   | exact dif_pos rfl
 
-private theorem quotientInitList_other
+theorem quotientInitList_other
     (tm : Turing.FinTM2) (xs : List (tm.Γ tm.k₀))
     (k : tm.K) (hk : k ≠ tm.k₀) :
     (Turing.initList tm xs).stk k = [] := by
