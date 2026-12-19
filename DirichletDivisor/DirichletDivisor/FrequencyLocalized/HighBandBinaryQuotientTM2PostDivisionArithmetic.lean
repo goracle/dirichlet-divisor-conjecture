@@ -568,7 +568,8 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd_with_encoding
     have hrun :=
       binaryQuotientTM2Program_terminal_branch
         M base state S hNext hOut hQsource
-    exact Or.inl ⟨_, hrun, by simp [hterminal]⟩
+    obtain ⟨final, hreach, hfinal⟩ := hrun
+    exact Or.inl ⟨final, hreach, hfinal, hterminal⟩
   · rcases heven with ⟨tail, hencoding⟩
     have hOut :
         (Prog.exec binaryQuotientProgram S) sOUT = false :: tail := by
