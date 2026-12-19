@@ -59,6 +59,98 @@ theorem quotientMinFacFactorSequence_prod (n : ℕ) (hn : 0 < n) :
         prod_reverse_nat _
       _ = n := Nat.prod_primeFactorsList hn0
 
+/-- One symbol in the accumulator alphabet. A delimiter is outer none;
+a payload bit is some (some γ). -/
+abbrev QuotientFactorAccumulatorSymbol (M : HighBandMinFacMachine) :=
+  QuotientLiftGlobalAlphabet M (factorAccumulator M)
+
+/-- Decode a delimiter-free factor word back to its Boolean payload bits.
+Malformed nested-option symbols are rejected. -/
+def quotientFactorAccumulatorDecodeWord (M : HighBandMinFacMachine) :
+    List (QuotientFactorAccumulatorSymbol M) → Option (List Bool)
+  | [] => some []
+  | some (some symbol) :: rest =>
+      (quotientFactorAccumulatorDecodeWord M rest).map
+        (fun bits => M.machine.outputAlphabet symbol :: bits)
+  | _ => none
+
+/-- Take the next delimiter-free payload word. The returned suffix starts
+with the next delimiter, or is empty at the end of the accumulator. -/
+def quotientFactorAccumulatorTakeChunk (M : HighBandMinFacMachine) :
+    List (QuotientFactorAccumulatorSymbol M) →
+      List (QuotientFactorAccumulatorSymbol M) ×
+        List (QuotientFactorAccumulatorSymbol M)
+  | [] => ([], [])
+  | none :: rest => ([], none :: rest)
+  | symbol :: rest =>
+      let (word, suffix) := quotientFactorAccumulatorTakeChunk M rest
+      (symbol :: word, suffix)
+
+/-- A delimiter-free word followed by an encoded factor-list suffix is
+split exactly at the delimiter. -/
+theorem quotientFactorAccumulatorTakeChunk_word_append
+    (M : HighBandMinFacMachine) (bits : List Bool) (factors : List ℕ) :
+    quotientFactorAccumulatorTakeChunk M
+      (quotientFactorAccumulatorWord M bits ++
+        quotientFactorAccumulatorEncoding M factors) =
+      (quotientFactorAccumulatorWord M bits,
+        quotientFactorAccumulatorEncoding M factors) := by
+  induction bits with
+  | nil =>
+      cases factors <;> rfl
+  | cons bit bits ih =>
+      simp [quotientFactorAccumulatorWord,
+        quotientFactorAccumulatorTakeChunk, ih]
+
+/-- The payload decoder is inverse to the alphabet-coded Boolean word. -/
+theorem quotientFactorAccumulatorDecodeWord_word
+    (M : HighBandMinFacMachine) (bits : List Bool) :
+    quotientFactorAccumulatorDecodeWord M
+      (quotientFactorAccumulatorWord M bits) = some bits := by
+  induction bits with
+  | nil =>
+      rfl
+  | cons bit bits ih =>
+      simp [quotientFactorAccumulatorDecodeWord,
+        quotientFactorAccumulatorWord, ih]
+
+/-- Parse the complete delimiter-separated accumulator into its factor
+values. Every payload word is interpreted MSB-first, hence reversed before
+applying the LSB-first binary-value interpreter. -/
+def quotientFactorAccumulatorDecode (M : HighBandMinFacMachine) :
+    List (QuotientFactorAccumulatorSymbol M) → Option (List ℕ)
+  | [] => some []
+  | none :: rest =>
+      let (word, suffix) := quotientFactorAccumulatorTakeChunk M rest
+      match quotientFactorAccumulatorDecodeWord M word with
+      | none => none
+      | some bits =>
+          match quotientFactorAccumulatorDecode M suffix with
+          | none => none
+          | some factors =>
+              some (highBandBinaryValueLSB bits.reverse :: factors)
+  | _ => none
+
+/-- The concrete accumulator parser recovers exactly the factor list used
+to construct the stack encoding. -/
+theorem quotientFactorAccumulatorDecode_encoding
+    (M : HighBandMinFacMachine) (factors : List ℕ) :
+    quotientFactorAccumulatorDecode M
+      (quotientFactorAccumulatorEncoding M factors) = some factors := by
+  induction factors with
+  | nil =>
+      rfl
+  | cons factor factors ih =>
+      change quotientFactorAccumulatorDecode M
+        (quotientFactorAccumulatorChunk M factor ++
+          quotientFactorAccumulatorEncoding M factors) =
+        some (factor :: factors)
+      simp only [quotientFactorAccumulatorChunk]
+      simp [quotientFactorAccumulatorDecode,
+        quotientFactorAccumulatorTakeChunk_word_append,
+        quotientFactorAccumulatorDecodeWord_word, ih,
+        highBandBinaryValueLSB_encodeNat]
+
 /-- The accumulator encoding respects list concatenation. -/
 theorem quotientFactorAccumulatorEncoding_append
     (M : HighBandMinFacMachine) (xs ys : List ℕ) :
@@ -474,6 +566,28 @@ theorem highBandMinFacQuotient_halts_with_accumulator_product
     highBandMinFacQuotient_halts_with_accumulator M n hn
   exact ⟨final, hReach, hHalt, hAccumulator,
     quotientMinFacFactorSequence_prod n hn⟩
+
+/-- End-to-end output correctness: the halted machine's actual
+delimiter-separated stack decodes to the expected factor list, and the
+decoded factors multiply to the original input. -/
+theorem highBandMinFacQuotient_halts_with_decoded_factors
+    (M : HighBandMinFacMachine) (n : ℕ) (hn : 0 < n) :
+    ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (Turing.initList (highBandMinFacQuotientFinTM2 M)
+          (highBandMinFacQuotientInput M n)) final
+      ∧ final.l = none
+      ∧ quotientFactorAccumulatorDecode M
+          (final.stk (factorAccumulator M)) =
+            some (quotientMinFacFactorSequence n)
+      ∧ (quotientMinFacFactorSequence n).prod = n := by
+  obtain ⟨final, hReach, hHalt, hAccumulator, hProduct⟩ :=
+    highBandMinFacQuotient_halts_with_accumulator_product M n hn
+  refine ⟨final, hReach, hHalt, ?_, hProduct⟩
+  rw [hAccumulator]
+  exact quotientFactorAccumulatorDecode_encoding M
+    (quotientMinFacFactorSequence n)
 
 end HighBandBinaryQuotientTM2AccumulatorCorrectness
 end ThreeTen
