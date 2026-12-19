@@ -86,6 +86,22 @@ def quotientFactorAccumulatorTakeChunk (M : HighBandMinFacMachine) :
       let (word, suffix) := quotientFactorAccumulatorTakeChunk M rest
       (symbol :: word, suffix)
 
+/-- The chunk splitter never returns a suffix longer than its input. -/
+theorem quotientFactorAccumulatorTakeChunk_suffix_length_le
+    (M : HighBandMinFacMachine)
+    (symbols : List (QuotientFactorAccumulatorSymbol M)) :
+    (quotientFactorAccumulatorTakeChunk M symbols).2.length ≤
+      symbols.length := by
+  induction symbols with
+  | nil =>
+      simp [quotientFactorAccumulatorTakeChunk]
+  | cons symbol symbols ih =>
+      cases symbol with
+      | none =>
+          simp [quotientFactorAccumulatorTakeChunk]
+      | some payload =>
+          simp [quotientFactorAccumulatorTakeChunk, ih]
+
 /-- A delimiter-free word followed by an encoded factor-list suffix is
 split exactly at the delimiter. -/
 theorem quotientFactorAccumulatorTakeChunk_word_append
@@ -130,6 +146,12 @@ def quotientFactorAccumulatorDecode (M : HighBandMinFacMachine) :
           | some factors =>
               some (highBandBinaryValueLSB bits.reverse :: factors)
   | _ => none
+termination_by symbols => symbols.length
+decreasing_by
+  simp_wf
+  have hSuffix :=
+    quotientFactorAccumulatorTakeChunk_suffix_length_le M rest
+  omega
 
 /-- The concrete accumulator parser recovers exactly the factor list used
 to construct the stack encoding. -/
