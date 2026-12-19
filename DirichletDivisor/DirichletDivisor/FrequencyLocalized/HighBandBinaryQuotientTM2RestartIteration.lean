@@ -1732,7 +1732,10 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
       ∧ final.l = none
       ∧ Computability.encodeNat
           (highBandBinaryValueLSB cofactorBits /
-            highBandBinaryValueLSB factorBits) = [true])
+            highBandBinaryValueLSB factorBits) = [true]
+      ∧ final.stk (factorAccumulator M) =
+          none :: (quotientFactorAccumulatorWord M factorBits.reverse ++
+            S (factorAccumulator M)))
     ∨ (∃ tail : List Bool,
       Computability.encodeNat
           (highBandBinaryValueLSB cofactorBits /
@@ -1753,7 +1756,11 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
             quotientNextWord M (tail.reverse ++ [false])
       ∧ (quotientEvenRestartEndpoint M S cofactorBits factorBits tail).stk
           (persistentCofactor M) =
-            quotientCofactorWord M (false :: tail))
+            quotientCofactorWord M (false :: tail)
+      ∧ (quotientEvenRestartEndpoint M S cofactorBits factorBits tail).stk
+          (factorAccumulator M) =
+            none :: (quotientFactorAccumulatorWord M factorBits.reverse ++
+              S (factorAccumulator M)))
     ∨ (∃ bit : Bool, ∃ tail : List Bool,
       Computability.encodeNat
           (highBandBinaryValueLSB cofactorBits /
@@ -1774,7 +1781,11 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
             quotientNextWord M (tail.reverse ++ [bit, true])
       ∧ (quotientOddRestartEndpoint M S cofactorBits factorBits bit tail).stk
           (persistentCofactor M) =
-            quotientCofactorWord M (true :: bit :: tail)) := by
+            quotientCofactorWord M (true :: bit :: tail)
+      ∧ (quotientOddRestartEndpoint M S cofactorBits factorBits bit tail).stk
+          (factorAccumulator M) =
+            none :: (quotientFactorAccumulatorWord M factorBits.reverse ++
+              S (factorAccumulator M))) := by
   classical
   let w := cofactorBits.length + 1
   let d := highBandBinaryValueLSB factorBits
@@ -1790,6 +1801,12 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
   have hNext :=
     quotientSetupAtDivision_nextInput
       M S factorBits w hStart.nextInputEmpty
+  have hAccumulatorSetup :
+      S₄ (factorAccumulator M) =
+        none :: (quotientFactorAccumulatorWord M factorBits.reverse ++
+          S (factorAccumulator M)) := by
+    rw [quotientSetupAtDivision_factorAccumulator]
+    exact quotientSaveFactorRunStacks_accumulator M S factorBits
   have hCofactorSetup :
       S₄ (persistentCofactor M) = [] := by
     show quotientSetupAtDivision M S factorBits w (persistentCofactor M) = []
@@ -1811,15 +1828,16 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
           hquotientPos)
       hNext
   rcases hRound with hterminal | heven | hodd
-  · rcases hterminal with ⟨final, hrun, hhalt, hencoding⟩
+  · rcases hterminal with ⟨final, hrun, hhalt, hencoding, hAccumulator⟩
     exact Or.inl ⟨final, hSetup.trans hrun, hhalt, by
-      simpa [d, dividend, highBandBinaryValueFrom_preparedDividend] using hencoding⟩
-  · rcases heven with ⟨tail, hencoding, hrun⟩
+      simpa [d, dividend, highBandBinaryValueFrom_preparedDividend] using hencoding,
+      hAccumulator.trans hAccumulatorSetup⟩
+  · rcases heven with ⟨tail, hencoding, hrun, hAccumulator⟩
     have hFull :=
       quotientEvenNonterminalRestartResultStacks_allMachineWorkEmpty
         M S factorBits w d marks dividend tail
         (by simpa [S₄, source] using hInput) hOther
-    refine Or.inr (Or.inl ⟨tail, ?_, ?_, ?_, ?_, ?_⟩)
+    refine Or.inr (Or.inl ⟨tail, ?_, ?_, ?_, ?_, ?_, ?_⟩)
     · simpa [d, dividend, highBandBinaryValueFrom_preparedDividend,
         quotientEvenRestartEndpoint, w, S₄, source] using hencoding
     · first
@@ -1829,12 +1847,13 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
     · simpa [quotientEvenRestartEndpoint, w, S₄, source] using hFull.2
     · exact quotientEvenRestartEndpoint_buffers M S cofactorBits factorBits tail
         hCofactorSetup
-  · rcases hodd with ⟨bit, tail, hencoding, hrun⟩
+    · exact hAccumulator.trans hAccumulatorSetup
+  · rcases hodd with ⟨bit, tail, hencoding, hrun, hAccumulator⟩
     have hFull :=
       quotientOddNonterminalRestartResultStacks_allMachineWorkEmpty
         M S factorBits w d marks dividend bit tail
         (by simpa [S₄, source] using hInput) hOther
-    refine Or.inr (Or.inr ⟨bit, tail, ?_, ?_, ?_, ?_, ?_⟩)
+    refine Or.inr (Or.inr ⟨bit, tail, ?_, ?_, ?_, ?_, ?_, ?_⟩)
     · simpa [d, dividend, highBandBinaryValueFrom_preparedDividend,
         quotientOddRestartEndpoint, w, S₄, source] using hencoding
     · first
@@ -1844,6 +1863,7 @@ theorem quotientFactorRound_reaches_postdivision_with_full_reset
     · simpa [quotientOddRestartEndpoint, w, S₄, source] using hFull.2
     · exact quotientOddRestartEndpoint_buffers M S cofactorBits factorBits bit tail
         hCofactorSetup hNext
+    · exact hAccumulator.trans hAccumulatorSetup
 
 /-- Starting with the exact minFac call-start contract, execute one actual
 minFac invocation and one quotient round. The resulting nonterminal restart
