@@ -42,13 +42,27 @@ reaches a halted configuration for every positive input.
   on the pending cofactor (q): after each nonterminal round the pending
   value becomes (q/\operatorname{minFac}(q)<q).
 
-**Remaining single-table obligations:** the factor accumulator currently
-stores a delimiter followed by each factor's MSB-first encoded word, with
-newer factors pushed in front. We still need to prove that this concrete
-stack decodes to the extracted factors and that their product is the original
-input. We also need a single-run `TM2OutputsInTime` witness and a combined
-transition bound charging the repeated minFac calls, input copy/restore,
-division, cleanup, and restart overhead.
+**Accumulator correctness (source-added after the green checkpoint; build pending):**
+`HighBandBinaryQuotientTM2AccumulatorCorrectness.lean` now formalizes the
+delimiter parser for the actual `Option (Option Γ)` accumulator alphabet.
+It proves that the halted stack decodes to
+`quotientMinFacFactorSequence n`: for (n=1), the machine stores the
+single terminal factor 1; for (n>1), it stores the reverse of Mathlib's
+`Nat.primeFactorsList n`, reflecting newest-factor-first stack order. The
+same module proves the decoded factors' product is exactly (n), and packages
+the parser, factor-list representation, and product theorem into
+`highBandMinFacQuotient_halts_with_decoded_factors`.
+
+This accumulator layer and its aggregator import were committed after the
+latest user-confirmed green build. It has not yet been compiled; treat it as
+source-added and build-pending until a fresh local `lake build` passes.
+No project percentage is increased on the basis of unvalidated source.
+
+**Remaining single-table complexity obligation:** prove a single-run
+`TM2OutputsInTime` witness and a combined transition bound charging the
+repeated minFac calls, input copy/restore, factor-save, alignment, width
+restoration, quotient execution, streaming, cofactor restoration, cleanup,
+and restart overhead.
 
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
