@@ -109,8 +109,9 @@ theorem quotient_nonterminal_port_halts (M : HighBandMinFacMachine) :
         hQ hM he hn hc hq
     · exact quotientOddRestart_reaches_nextFactorRound M v s q bit tail
         hQ hM he hn hc hq
-  rcases hres with ⟨hnone, -⟩ | ⟨hl', hQ', hM', tail', he', hn', hc'⟩ |
-      ⟨hl', hQ', hM', bit', tail', he', hn', hc'⟩
+  rcases hres with ⟨hnone, -, _hAccumulator⟩ |
+      ⟨hl', hQ', hM', tail', he', hn', hc', _hAccumulator⟩ |
+      ⟨hl', hQ', hM', bit', tail', he', hn', hc', _hAccumulator⟩
   · exact ⟨final, hreach, hnone⟩
   · obtain ⟨f, h1, h2⟩ := ih _ hlt final hpos hl' hQ' hM'
       (Or.inl ⟨tail', he', hn', hc'⟩)
@@ -132,8 +133,9 @@ theorem highBandMinFacQuotient_halts
     highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset M n hn
   have hpos : 0 < n / Nat.minFac n :=
     Nat.div_pos (Nat.minFac_le hn) (Nat.minFac_pos n)
-  rcases hres with ⟨hnone, -⟩ | ⟨hl, hQ, hM, tail, he, hn', hc⟩ |
-      ⟨hl, hQ, hM, bit, tail, he, hn', hc⟩
+  rcases hres with ⟨hnone, -, _hAccumulator⟩ |
+      ⟨hl, hQ, hM, tail, he, hn', hc, _hAccumulator⟩ |
+      ⟨hl, hQ, hM, bit, tail, he, hn', hc, _hAccumulator⟩
   · exact ⟨final, hreach, hnone⟩
   · obtain ⟨f, h1, h2⟩ := quotient_nonterminal_port_halts M _ final hpos hl hQ hM
       (Or.inl ⟨tail, he, hn', hc⟩)
