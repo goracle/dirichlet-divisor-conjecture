@@ -42,27 +42,36 @@ reaches a halted configuration for every positive input.
   on the pending cofactor (q): after each nonterminal round the pending
   value becomes (q/\operatorname{minFac}(q)<q).
 
-**Accumulator correctness (source-added after the green checkpoint; build pending):**
-`HighBandBinaryQuotientTM2AccumulatorCorrectness.lean` now formalizes the
+**Accumulator correctness (user-confirmed green):**
+`HighBandBinaryQuotientTM2AccumulatorCorrectness.lean` formalizes the
 delimiter parser for the actual `Option (Option Γ)` accumulator alphabet.
-It proves that the halted stack decodes to
-`quotientMinFacFactorSequence n`: for (n=1), the machine stores the
-single terminal factor 1; for (n>1), it stores the reverse of Mathlib's
-`Nat.primeFactorsList n`, reflecting newest-factor-first stack order. The
-same module proves the decoded factors' product is exactly (n), and packages
-the parser, factor-list representation, and product theorem into
-`highBandMinFacQuotient_halts_with_decoded_factors`.
+The halted stack decodes to `quotientMinFacFactorSequence n`: for (n=1),
+the machine stores the terminal factor 1; for (n>1), it stores the reverse
+of Mathlib's `Nat.primeFactorsList n`, reflecting newest-factor-first stack
+order. The module proves the decoded factors' product is exactly (n), and
+packages the parser, factor-list representation, and product theorem into
+`highBandMinFacQuotient_halts_with_decoded_factors`. The user has now
+confirmed the full repository build green through the accumulator parser
+fixes in commit `3240131`.
 
-This accumulator layer and its aggregator import were committed after the
-latest user-confirmed green build. It has not yet been compiled; treat it as
-source-added and build-pending until a fresh local `lake build` passes.
-No project percentage is increased on the basis of unvalidated source.
+**First compiled-time layer (source-added after that green build; build pending):**
+`HighBandBinaryQuotientTM2CompileTime.lean` strengthens the existing
+untimed source-to-TM2 simulation to an exact `StateTransition.EvalsTo`
+step-count witness. Its `compiledCost` counts the real compiler control
+transitions: each source `seq` contributes its own extra jump, and even a
+source `skip` consumes one TM2 transition. Thus it deliberately does not
+silently identify source `Prog.cost` with compiled TM2 time. The timed
+theorem is now imported by `FrequencyLocalized.lean`, but is not yet
+validated by a local build.
 
-**Remaining single-table complexity obligation:** prove a single-run
-`TM2OutputsInTime` witness and a combined transition bound charging the
-repeated minFac calls, input copy/restore, factor-save, alignment, width
-restoration, quotient execution, streaming, cofactor restoration, cleanup,
-and restart overhead.
+**Remaining single-table complexity obligation:** prove a numeric majorant
+for `compiledCost` in terms of the already proved source `Prog.cost` (and
+then apply the concrete quotient bound
+`n(14w+21)+7w+7)). Lift this timed quotient trace over the live wrapper
+stacks, then charge the custom setup/cleanup/restart phases and sum the
+repeated single-call minFac budgets. Only after those pieces are composed
+will we have the single-run `TM2OutputsInTime` witness for the public
+factorization machine.
 
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
