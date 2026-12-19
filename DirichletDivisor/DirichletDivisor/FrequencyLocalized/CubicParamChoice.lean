@@ -125,12 +125,10 @@ theorem poleBound_eventually_small (s r : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (h
   unfold poleBound
   linarith [hK'.2]
 
-/-- **Far budget is arbitrarily small for a suitable choice of parameters.**  For every `η > 0`
-there are an evaluator scale `K ≥ s`, truncation order `D` and precision `e` (with floor-rounded
-frequency indices) such that the far-part budget is at most `η`. -/
-theorem far_budget_small (s l : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) (hW0 : 0 ≤ W)
-    (a b t w z : ℝ) (k₀ : ℂ) (η : ℝ) (hη : 0 < η) :
-    ∃ K D e : ℕ, 0 < K ∧ s ≤ K ∧
+/-- **Far budget is eventually small** (nested in `D`, then `K`, then `e`). -/
+theorem far_budget_eventually_small (s l : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ < 1)
+    (hW0 : 0 ≤ W) (a b t w z : ℝ) (k₀ : ℂ) (η : ℝ) (hη : 0 < η) :
+    ∀ᶠ D in atTop, ∀ᶠ K in atTop, ∀ᶠ e in atTop,
       farBudget K s D e l ρ W a b t w z k₀ ⌊(a - z) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
         ⌊(a - w) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η := by
   classical
@@ -144,10 +142,9 @@ theorem far_budget_small (s l : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ < 
       ⌊(a - p.2) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η')
     (fun p _ => poleBound_eventually_small s (l - p.1 + 1) ρ W hρ0 hρ hW0 (t : ℂ) k₀ (a - p.2) b
       η' hη'pos)
-  obtain ⟨D, hD⟩ := hn.exists
-  obtain ⟨K, hK, hKs⟩ := (hD.and (eventually_ge_atTop (s + 1))).exists
-  obtain ⟨e, he⟩ := hK.exists
-  refine ⟨K, D, e, by omega, by omega, ?_⟩
+  filter_upwards [hn] with D hD
+  filter_upwards [hD] with K hK
+  filter_upwards [hK] with e he
   have hz : ∀ i ∈ range (l + 1), poleBound K s D e (l - i + 1) ρ W (t : ℂ) k₀ (a - z) b
       ⌊(a - z) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η' := fun i hi =>
     he (i, z) (Finset.mem_product.2 ⟨hi, by simp⟩)
@@ -172,6 +169,154 @@ theorem far_budget_small (s l : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ < 
     _ ≤ η := by
         rw [hη', div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
         nlinarith [hc0, hη]
+
+/-- **Far budget is arbitrarily small for a suitable choice of parameters.**  For every `η > 0`
+there are an evaluator scale `K ≥ s`, truncation order `D` and precision `e` (with floor-rounded
+frequency indices) such that the far-part budget is at most `η`. -/
+theorem far_budget_small (s l : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) (hW0 : 0 ≤ W)
+    (a b t w z : ℝ) (k₀ : ℂ) (η : ℝ) (hη : 0 < η) :
+    ∃ K D e : ℕ, 0 < K ∧ s ≤ K ∧
+      farBudget K s D e l ρ W a b t w z k₀ ⌊(a - z) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+        ⌊(a - w) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η := by
+  have hn := far_budget_eventually_small s l ρ W hρ0 hρ hW0 a b t w z k₀ η hη
+  obtain ⟨D, hD⟩ := hn.exists
+  obtain ⟨K, hK, hKs⟩ := (hD.and (eventually_ge_atTop (s + 1))).exists
+  obtain ⟨e, he⟩ := hK.exists
+  exact ⟨K, D, e, by omega, by omega, he⟩
+
+/-- **Common parameters for a finite family of far evaluations** (used for the pieces of a
+partition): one `(K, D, e)` makes all budgets small simultaneously. -/
+theorem far_budget_family_small {ι : Type*} (G : Finset ι) (L : ι → ℕ) (Wp Zp : ι → ℝ)
+    (s : ℕ) (ρ W : ℝ) (hρ0 : 0 ≤ ρ) (hρ : ρ < 1) (hW0 : 0 ≤ W)
+    (a b t : ℝ) (k₀ : ℂ) (η : ℝ) (hη : 0 < η) :
+    ∃ K D e : ℕ, 0 < K ∧ s ≤ K ∧ ∀ g ∈ G,
+      farBudget K s D e (L g) ρ W a b t (Wp g) (Zp g) k₀ ⌊(a - Zp g) * (K : ℝ)⌋
+        ⌊b * (K : ℝ) ^ 2⌋ ⌊(a - Wp g) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η := by
+  have hn := eventually_all_finset_nested G
+    (fun g D K e => farBudget K s D e (L g) ρ W a b t (Wp g) (Zp g) k₀ ⌊(a - Zp g) * (K : ℝ)⌋
+        ⌊b * (K : ℝ) ^ 2⌋ ⌊(a - Wp g) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤ η)
+    (fun g _ => far_budget_eventually_small s (L g) ρ W hρ0 hρ hW0 a b t (Wp g) (Zp g) k₀ η hη)
+  obtain ⟨D, hD⟩ := hn.exists
+  obtain ⟨K, hK, hKs⟩ := (hD.and (eventually_ge_atTop (s + 1))).exists
+  obtain ⟨e, he⟩ := hK.exists
+  exact ⟨K, D, e, by omega, by omega, he⟩
+
+/-- The zero-frequency budget is a far budget at `t = -1` with `a ↦ a + 2b`. -/
+theorem zfBound_eq_farBudget (K s D e l : ℕ) (ρ W a b w z : ℝ) (k₀ : ℂ) (qz₁ qz₂ qw₁ qw₂ : ℤ) :
+    zfBound K s D e l ρ W a b w z k₀ qz₁ qz₂ qw₁ qw₂ =
+      farBudget K s D e l ρ W (a + 2 * b) b (-1) w z k₀ qz₁ qz₂ qw₁ qw₂ := rfl
+
+/-- With Taylor degree `T = 1` the near budget is the Taylor term plus one zero-frequency budget. -/
+theorem nearBudget_T_one (K s D e l : ℕ) (ρ W a b t x₀ w z h R : ℝ) (k₀ : ℂ)
+    (qz₁ qz₂ qw₁ qw₂ : ℤ) :
+    nearBudget K s D e l 1 ρ W a b t x₀ w z h R k₀ qz₁ qz₂ qw₁ qw₂ =
+      ((s + 1 : ℕ) : ℝ) * R ^ l * (2 * (2 * Real.pi * |t| * h)) * |z - w| +
+        zfBound K s D e l ρ W a b w z k₀ qz₁ qz₂ qw₁ qw₂ := by
+  unfold nearBudget
+  simp [Finset.sum_range_one]
+
+/-- **Near partition accuracy.**  For every `η > 0` there are a number of pieces `N`, an evaluator
+scale `K ≥ s`, truncation order `D` and precision `e` such that the near evaluation of
+`∫_w^z F x^l e(t x)` on `N` equal pieces (Taylor degree `1`, i.e. a midpoint rule on each piece) is
+within `η`. -/
+theorem near_partition_accuracy (s l : ℕ) (hs1 : 1 ≤ s) (a b t w z R : ℝ) (hwz : w ≤ z)
+    (hR : ∀ x ∈ Set.Icc w z, |x| ≤ R) (η : ℝ) (hη : 0 < η) :
+    ∃ N K D e : ℕ, 0 < N ∧ 0 < K ∧ s ≤ K ∧
+      ‖(∫ x in w..z, quadSumF (s + 1) a b x * (((x : ℂ)) ^ l * unitPhase (t * x))) -
+        ∑ i ∈ range N, nearEval K s D e l 1 a b t (w + ((i : ℝ) + 1 / 2) * ((z - w) / N))
+          (w + (i : ℝ) * ((z - w) / N)) (w + ((i : ℝ) + 1) * ((z - w) / N))
+          ((((s : ℝ) - 1) / 2 : ℝ) : ℂ)
+          ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+          ⌊(a + 2 * b - (w + (i : ℝ) * ((z - w) / N))) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋‖ ≤ η := by
+  classical
+  have hR0 : 0 ≤ R := (abs_nonneg w).trans (hR w ⟨le_rfl, hwz⟩)
+  set A : ℝ := ((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * (z - w) ^ 2 with hA
+  have hA0 : 0 ≤ A := by
+    have : 0 ≤ z - w := sub_nonneg.2 hwz
+    positivity
+  obtain ⟨N, hNge⟩ : ∃ N : ℕ, ⌈Real.pi * |t| * (z - w)⌉₊ + ⌈2 * A / η⌉₊ + 1 ≤ N :=
+    ⟨_, le_rfl⟩
+  have hN : 0 < N := by omega
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  set d : ℝ := (z - w) / N with hd
+  have hd0 : 0 ≤ d := div_nonneg (sub_nonneg.2 hwz) hNpos.le
+  have hNd : (N : ℝ) * d = z - w := by rw [hd]; field_simp
+  have hN1 : Real.pi * |t| * (z - w) ≤ N := by
+    have h1 : (⌈Real.pi * |t| * (z - w)⌉₊ : ℝ) + (⌈2 * A / η⌉₊ : ℝ) + 1 ≤ N := by
+      exact_mod_cast hNge
+    have h2 := Nat.le_ceil (Real.pi * |t| * (z - w))
+    have h3 : (0 : ℝ) ≤ (⌈2 * A / η⌉₊ : ℝ) := Nat.cast_nonneg _
+    linarith
+  have hN2 : 2 * A / η ≤ N := by
+    have h1 : (⌈Real.pi * |t| * (z - w)⌉₊ : ℝ) + (⌈2 * A / η⌉₊ : ℝ) + 1 ≤ N := by
+      exact_mod_cast hNge
+    have h2 := Nat.le_ceil (2 * A / η)
+    have h3 : (0 : ℝ) ≤ (⌈Real.pi * |t| * (z - w)⌉₊ : ℝ) := Nat.cast_nonneg _
+    linarith
+  -- Taylor-degree hypothesis for `T = 1`.
+  have hT : 2 * Real.pi * |t| * (d / 2) / (((1 : ℕ) : ℝ) + 1) ≤ 1 / 2 := by
+    have : Real.pi * |t| * d ≤ 1 := by
+      have h5 : Real.pi * |t| * d * N ≤ N := by
+        calc Real.pi * |t| * d * N = Real.pi * |t| * (N * d) := by ring
+          _ = Real.pi * |t| * (z - w) := by rw [hNd]
+          _ ≤ N := hN1
+      nlinarith
+    norm_num
+    nlinarith
+  -- Zero-frequency parameters, common to all pieces.
+  obtain ⟨hρ0, hρ1, -, -, -⟩ := neg_one_pole_data s hs1
+  have hη2 : 0 < η / (2 * N) := by positivity
+  obtain ⟨K, D, e, hKpos, hsK, hfam⟩ := far_budget_family_small (range N) (fun _ => l)
+    (fun i => w + (i : ℝ) * d) (fun i => w + ((i : ℝ) + 1) * d) s
+    (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1 hρ0 hρ1 zero_le_one (a + 2 * b) b (-1)
+    ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) (η / (2 * N)) hη2
+  refine ⟨N, K, D, e, hN, hKpos, hsK, ?_⟩
+  have hmain := near_partition_eval_error_canonical K s D e l 1 N hKpos hsK hs1 hN a b t w z R hwz hR
+    (by simpa [hd] using hT)
+    (fun i => ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * d)) * (K : ℝ)⌋) (fun _ => ⌊b * (K : ℝ) ^ 2⌋)
+    (fun i => ⌊(a + 2 * b - (w + (i : ℝ) * d)) * (K : ℝ)⌋) (fun _ => ⌊b * (K : ℝ) ^ 2⌋)
+  refine hmain.trans ?_
+  have hterm : ∀ i ∈ range N,
+      nearBudget K s D e l 1 (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1 a b t
+          (w + ((i : ℝ) + 1 / 2) * d) (w + (i : ℝ) * d) (w + ((i : ℝ) + 1) * d) (d / 2) R
+          ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * d)) * (K : ℝ)⌋
+          ⌊b * (K : ℝ) ^ 2⌋ ⌊(a + 2 * b - (w + (i : ℝ) * d)) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋ ≤
+        ((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * d ^ 2 + η / (2 * N) := by
+    intro i hi
+    rw [nearBudget_T_one]
+    have hw : |(w + ((i : ℝ) + 1) * d) - (w + (i : ℝ) * d)| = d := by
+      rw [show (w + ((i : ℝ) + 1) * d) - (w + (i : ℝ) * d) = d by ring, abs_of_nonneg hd0]
+    rw [hw]
+    have hzf := hfam i hi
+    rw [← zfBound_eq_farBudget] at hzf
+    have e1 : ((s + 1 : ℕ) : ℝ) * R ^ l * (2 * (2 * Real.pi * |t| * (d / 2))) * d =
+        ((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * d ^ 2 := by ring
+    rw [e1]
+    linarith
+  calc ∑ i ∈ range N, nearBudget K s D e l 1 (((s : ℝ) - 1) / ((s : ℝ) + 1)) 1 a b t
+          (w + ((i : ℝ) + 1 / 2) * d) (w + (i : ℝ) * d) (w + ((i : ℝ) + 1) * d) (d / 2) R
+          ((((s : ℝ) - 1) / 2 : ℝ) : ℂ) ⌊(a + 2 * b - (w + ((i : ℝ) + 1) * d)) * (K : ℝ)⌋
+          ⌊b * (K : ℝ) ^ 2⌋ ⌊(a + 2 * b - (w + (i : ℝ) * d)) * (K : ℝ)⌋ ⌊b * (K : ℝ) ^ 2⌋
+      ≤ ∑ _i ∈ range N, (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * d ^ 2 +
+          η / (2 * N)) := Finset.sum_le_sum hterm
+    _ = N * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * d ^ 2) + η / 2 := by
+        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_add]
+        congr 1
+        field_simp
+    _ ≤ η := by
+        have hTay : (N : ℝ) * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * d ^ 2) =
+            A / N := by
+          rw [hA]
+          have : (N : ℝ) * d ^ 2 = (z - w) ^ 2 / N := by
+            rw [hd]; field_simp
+          calc (N : ℝ) * (((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * d ^ 2)
+              = ((s + 1 : ℕ) : ℝ) * R ^ l * (2 * Real.pi * |t|) * ((N : ℝ) * d ^ 2) := by ring
+            _ = _ := by rw [this]; ring
+        have hAN : A / N ≤ η / 2 := by
+          rw [div_le_iff₀ hNpos]
+          rw [div_le_iff₀ hη] at hN2
+          linarith
+        linarith
 
 end ThreeTen
 end DirichletDivisor
