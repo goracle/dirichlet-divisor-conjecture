@@ -105,13 +105,27 @@ theorem quotient_nonterminal_port_halts (M : HighBandMinFacMachine) :
                 ∧ final.stk (persistentCofactor M) =
                     quotientCofactorWord M (true :: bit :: tail))) := by
     rcases hcase with ⟨tail, he, hn, hc⟩ | ⟨bit, tail, he, hn, hc⟩
-    · exact quotientEvenRestart_reaches_nextFactorRound M v s q tail
+    · obtain ⟨f, hr, h⟩ := quotientEvenRestart_reaches_nextFactorRound M v s q tail
         hQ hM he hn hc hq
-    · exact quotientOddRestart_reaches_nextFactorRound M v s q bit tail
+      refine ⟨f, hr, ?_⟩
+      rcases h with h | h | h
+      · exact Or.inl ⟨h.1, h.2.1⟩
+      · obtain ⟨t, a, b, c, -⟩ := h.2.2.2
+        exact Or.inr (Or.inl ⟨h.1, h.2.1, h.2.2.1, t, a, b, c⟩)
+      · obtain ⟨bt, t, a, b, c, -⟩ := h.2.2.2
+        exact Or.inr (Or.inr ⟨h.1, h.2.1, h.2.2.1, bt, t, a, b, c⟩)
+    · obtain ⟨f, hr, h⟩ := quotientOddRestart_reaches_nextFactorRound M v s q bit tail
         hQ hM he hn hc hq
-  rcases hres with ⟨hnone, -, _hAccumulator⟩ |
-      ⟨hl', hQ', hM', tail', he', hn', hc', _hAccumulator⟩ |
-      ⟨hl', hQ', hM', bit', tail', he', hn', hc', _hAccumulator⟩
+      refine ⟨f, hr, ?_⟩
+      rcases h with h | h | h
+      · exact Or.inl ⟨h.1, h.2.1⟩
+      · obtain ⟨t, a, b, c, -⟩ := h.2.2.2
+        exact Or.inr (Or.inl ⟨h.1, h.2.1, h.2.2.1, t, a, b, c⟩)
+      · obtain ⟨bt, t, a, b, c, -⟩ := h.2.2.2
+        exact Or.inr (Or.inr ⟨h.1, h.2.1, h.2.2.1, bt, t, a, b, c⟩)
+  rcases hres with ⟨hnone, -⟩ |
+      ⟨hl', hQ', hM', tail', he', hn', hc'⟩ |
+      ⟨hl', hQ', hM', bit', tail', he', hn', hc'⟩
   · exact ⟨final, hreach, hnone⟩
   · obtain ⟨f, h1, h2⟩ := ih _ hlt final hpos hl' hQ' hM'
       (Or.inl ⟨tail', he', hn', hc'⟩)
