@@ -1140,8 +1140,8 @@ theorem quotientInitialRestore_reaches
           highBandMinFacQuotientInput M n
       ∧ Sfinal (persistentCopyScratchStack M) = []
       ∧ Sfinal (.inr (false, false)) = []
-      ∧ ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₀ →
-          Sfinal (.inl k) = []
+      ∧ (∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₀ →
+          Sfinal (.inl k) = [])
       ∧ Sfinal (.inr (false, true)) = [] := by
   classical
   let S₀ := quotientInitialPersistentStacks M n
@@ -1366,7 +1366,7 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound
           (highBandMinFacQuotientInput M n)) final
       ∧ (final.l = none ∨
         final.l = some (Sum.inr (.inl (true, true)))) := by
-  obtain ⟨Sfinal, hReach, hInput, hCofactor, hScratch, hNext, hOtherMinFac⟩ :=
+  obtain ⟨Sfinal, hReach, hInput, hCofactor, hScratch, hNext, hOtherMinFac, _hAccumulator⟩ :=
     quotientInitialRestore_reaches M n
   let base : QuotientAuxStackFamily M := quotientInitialAuxBase M Sfinal
   have hbase : QuotientMinFacCallStart M n base := by
