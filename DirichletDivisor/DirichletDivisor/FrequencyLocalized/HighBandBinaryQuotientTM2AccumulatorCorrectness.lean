@@ -24,6 +24,9 @@ open HighBandBinaryQuotientTM2InitialInput
 open HighBandBinaryQuotientTM2MinFacCall
 open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientTM2Accumulator
+open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientTM2ControllerLift
 
 /-- The factor sequence represented by a completed minFac recursion.
 For n = 1 the actual machine records the single terminal factor 1; for
@@ -223,7 +226,7 @@ theorem quotient_nonterminal_port_halts_with_accumulator
   induction q using Nat.strong_induction_on with
   | _ q ih =>
     intro cfg factors hq hl hQ hMinFac hcase hAccumulator
-    obtain ⟨label, state, stacks⟩ := cfg
+    obtain ⟨label, state, stks⟩ := cfg
     dsimp only at hl hQ hMinFac
     subst hl
 
@@ -258,13 +261,13 @@ theorem quotient_nonterminal_port_halts_with_accumulator
           Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
             { l := some (Sum.inr (.inl (true, true)))
               var := state
-              stk := stacks } final
+              stk := stks } final
           ∧ (final.l = none
               ∧ Computability.encodeNat (q / Nat.minFac q) = [true]
               ∧ final.stk (factorAccumulator M) =
                   none :: (quotientFactorAccumulatorWord M
                     (Computability.encodeNat (Nat.minFac q)).reverse ++
-                    stacks (factorAccumulator M)) ∨
+                    stks (factorAccumulator M)) ∨
             (final.l = some (Sum.inr (.inl (true, true)))
               ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
               ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -277,7 +280,7 @@ theorem quotient_nonterminal_port_halts_with_accumulator
                   ∧ final.stk (factorAccumulator M) =
                       none :: (quotientFactorAccumulatorWord M
                         (Computability.encodeNat (Nat.minFac q)).reverse ++
-                        stacks (factorAccumulator M))) ∨
+                        stks (factorAccumulator M))) ∨
             (final.l = some (Sum.inr (.inl (true, true)))
               ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
               ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -290,13 +293,13 @@ theorem quotient_nonterminal_port_halts_with_accumulator
                   ∧ final.stk (factorAccumulator M) =
                       none :: (quotientFactorAccumulatorWord M
                         (Computability.encodeNat (Nat.minFac q)).reverse ++
-                        stacks (factorAccumulator M)))) := by
+                        stks (factorAccumulator M)))) := by
       rcases hcase with ⟨tail, hEncode, hNext, hCofactor⟩ |
           ⟨bit, tail, hEncode, hNext, hCofactor⟩
       · exact quotientEvenRestart_reaches_nextFactorRound
-          M state stacks q tail hQ hMinFac hEncode hNext hCofactor hq
+          M state stks q tail hQ hMinFac hEncode hNext hCofactor hq
       · exact quotientOddRestart_reaches_nextFactorRound
-          M state stacks q bit tail hQ hMinFac hEncode hNext hCofactor hq
+          M state stks q bit tail hQ hMinFac hEncode hNext hCofactor hq
 
     rcases hStep with ⟨final, hReach, hResult⟩
     rcases hResult with hterminal | heven | hodd
