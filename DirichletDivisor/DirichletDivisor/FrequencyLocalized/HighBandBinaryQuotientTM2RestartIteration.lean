@@ -2112,7 +2112,12 @@ theorem quotientRestart_reaches_nextFactorRound
           var := state
           stk := S }
         final
-      ∧ (final.l = none ∧ Computability.encodeNat (q / Nat.minFac q) = [true] ∨
+      ∧ (final.l = none
+          ∧ Computability.encodeNat (q / Nat.minFac q) = [true]
+          ∧ final.stk (factorAccumulator M) =
+              none :: (quotientFactorAccumulatorWord M
+                (Computability.encodeNat (Nat.minFac q)).reverse ++
+                S (factorAccumulator M)) ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -2121,7 +2126,11 @@ theorem quotientRestart_reaches_nextFactorRound
               ∧ final.stk (nextInputBuffer M) =
                   quotientNextWord M (tail.reverse ++ [false])
               ∧ final.stk (persistentCofactor M) =
-                  quotientCofactorWord M (false :: tail)) ∨
+                  quotientCofactorWord M (false :: tail)
+              ∧ final.stk (factorAccumulator M) =
+                  none :: (quotientFactorAccumulatorWord M
+                    (Computability.encodeNat (Nat.minFac q)).reverse ++
+                    S (factorAccumulator M))) ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -2130,7 +2139,11 @@ theorem quotientRestart_reaches_nextFactorRound
               ∧ final.stk (nextInputBuffer M) =
                   quotientNextWord M (tail.reverse ++ [bit, true])
               ∧ final.stk (persistentCofactor M) =
-                  quotientCofactorWord M (true :: bit :: tail))) := by
+                  quotientCofactorWord M (true :: bit :: tail)
+              ∧ final.stk (factorAccumulator M) =
+                  none :: (quotientFactorAccumulatorWord M
+                    (Computability.encodeNat (Nat.minFac q)).reverse ++
+                    S (factorAccumulator M)))) := by
   classical
   let S₀ := persistentStacksOfQuotient M S
   let loadWord :
@@ -2203,6 +2216,39 @@ theorem quotientRestart_reaches_nextFactorRound
     | simpa [S₀, persistentStacksOfQuotient,
         persistentCofactorStack, persistentControllerStack,
         persistentCofactor, persistentControllerStackAlphabet] using hCofactor
+
+  have hAccumulator₀ :
+      S₀ (.inr (false, true)) = S (factorAccumulator M) := by
+    simp [S₀, persistentStacksOfQuotient, persistentControllerStack,
+      factorAccumulator]
+
+  have hAccumulatorInputNe :
+      (.inr (false, true) : PersistentControllerStackIndex M) ≠
+        persistentInputStack M := by
+    intro h
+    cases h
+
+  have hAccumulatorNextNe :
+      (.inr (false, true) : PersistentControllerStackIndex M) ≠
+        persistentNextInputStack M := by
+    intro h
+    cases h
+
+  have hAccumulatorLoaded :
+      S₁ (.inr (false, true)) = S (factorAccumulator M) := by
+    calc
+      S₁ (.inr (false, true)) =
+          S₀ (.inr (false, true)) :=
+        persistentLoadInputRunStacks_preserves M S₀ loadWord
+          (.inr (false, true)) hAccumulatorInputNe hAccumulatorNextNe
+      _ = S (factorAccumulator M) := hAccumulator₀
+
+  have hBaseAccumulator :
+      base (.inl (false, true)) = S (factorAccumulator M) := by
+    change cast (congrArg List
+      (persistentControllerStackAlphabet M (.inr (false, true))))
+      (S₁ (.inr (false, true))) = S (factorAccumulator M)
+    rw [hAccumulatorLoaded]
 
   have hCofactorLoaded :
       S₁ (persistentCofactorStack M) =
@@ -2314,7 +2360,8 @@ theorem quotientRestart_reaches_nextFactorRound
         final := by
     rw [← hInitialStacks]
     exact hRound
-  exact ⟨final, hLoad'.trans hRound', hEnd⟩
+  refine ⟨final, hLoad'.trans hRound', ?_⟩
+  simpa [hBaseAccumulator] using hEnd
 
 /-- Even nonterminal endpoint specialized successor theorem. -/
 theorem quotientEvenRestart_reaches_nextFactorRound
