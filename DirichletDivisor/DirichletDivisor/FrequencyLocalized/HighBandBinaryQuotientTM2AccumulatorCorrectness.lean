@@ -52,7 +52,7 @@ theorem quotientMinFacFactorSequence_prod (n : ℕ) (hn : 0 < n) :
   by_cases h : n = 1
   · simp [quotientMinFacFactorSequence, h]
   · have hn0 : n ≠ 0 := Nat.ne_of_gt hn
-    change (Nat.primeFactorsList n).reverse.prod = n
+    simp only [quotientMinFacFactorSequence, if_neg h]
     calc
       (Nat.primeFactorsList n).reverse.prod =
           (Nat.primeFactorsList n).prod :=
