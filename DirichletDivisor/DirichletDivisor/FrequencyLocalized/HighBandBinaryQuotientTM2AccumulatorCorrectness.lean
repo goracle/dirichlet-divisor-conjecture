@@ -52,8 +52,12 @@ theorem quotientMinFacFactorSequence_prod (n : ℕ) (hn : 0 < n) :
   by_cases h : n = 1
   · simp [quotientMinFacFactorSequence, h]
   · have hn0 : n ≠ 0 := Nat.ne_of_gt hn
-    simp [quotientMinFacFactorSequence, h, prod_reverse_nat,
-      Nat.prod_primeFactorsList hn0]
+    change (Nat.primeFactorsList n).reverse.prod = n
+    calc
+      (Nat.primeFactorsList n).reverse.prod =
+          (Nat.primeFactorsList n).prod :=
+        prod_reverse_nat _
+      _ = n := Nat.prod_primeFactorsList hn0
 
 /-- The accumulator encoding respects list concatenation. -/
 theorem quotientFactorAccumulatorEncoding_append
@@ -216,9 +220,15 @@ theorem quotient_nonterminal_port_halts_with_accumulator
           final.stk (factorAccumulator M) =
             quotientFactorAccumulatorEncoding M
               ((Nat.primeFactorsList q).reverse ++ factors) := by
-        rw [hAccumulatorRound, hAccumulator]
-        simp [quotientFactorAccumulatorEncoding,
-          quotientFactorAccumulatorChunk, hFactors]
+        calc
+          final.stk (factorAccumulator M) =
+              quotientFactorAccumulatorEncoding M
+                (Nat.minFac q :: factors) := by
+                  rw [hAccumulatorRound, hAccumulator]
+                  rfl
+          _ = quotientFactorAccumulatorEncoding M
+                ((Nat.primeFactorsList q).reverse ++ factors) := by
+                  rw [← hFactors]
 
       exact ⟨final, hReach, hHalt, hAccumulatorFinal⟩
 
@@ -444,6 +454,26 @@ theorem highBandMinFacQuotient_halts_with_accumulator
       simp [List.append_assoc]
     rw [hFactorList] at hIHAccumulator
     exact ⟨halted, hReach.trans hIHReach, hIHHalt, hIHAccumulator⟩
+
+/-- One public execution theorem packages the concrete accumulator
+representation and the arithmetic product invariant in the same halted
+configuration. -/
+theorem highBandMinFacQuotient_halts_with_accumulator_product
+    (M : HighBandMinFacMachine) (n : ℕ) (hn : 0 < n) :
+    ∃ final : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M),
+      Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
+        (Turing.initList (highBandMinFacQuotientFinTM2 M)
+          (highBandMinFacQuotientInput M n)) final
+      ∧ final.l = none
+      ∧ final.stk (factorAccumulator M) =
+          quotientFactorAccumulatorEncoding M
+            (quotientMinFacFactorSequence n)
+      ∧ (quotientMinFacFactorSequence n).prod = n := by
+  obtain ⟨final, hReach, hHalt, hAccumulator⟩ :=
+    highBandMinFacQuotient_halts_with_accumulator M n hn
+  exact ⟨final, hReach, hHalt, hAccumulator,
+    quotientMinFacFactorSequence_prod n hn⟩
 
 end HighBandBinaryQuotientTM2AccumulatorCorrectness
 end ThreeTen
