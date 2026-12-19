@@ -25,6 +25,7 @@ open Computability
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientTM2MinFacCall
 open HighBandBinaryQuotientTM2ControllerLift
+open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientPersistentLayout
 
 abbrev PersistentStacks (M : HighBandMinFacMachine) :=
@@ -146,6 +147,22 @@ private theorem persistentScratch_ne_cofactor (M : HighBandMinFacMachine) :
   intro h
   cases h
 
+private theorem persistentScratch_ne_input (M : HighBandMinFacMachine) :
+    persistentCopyScratchStack M ≠ persistentInputStack M :=
+  (persistentInput_ne_scratch M).symm
+
+private theorem persistentCofactor_ne_input (M : HighBandMinFacMachine) :
+    persistentCofactorStack M ≠ persistentInputStack M :=
+  (persistentInput_ne_cofactor M).symm
+
+private theorem persistentCofactor_ne_scratch (M : HighBandMinFacMachine) :
+    persistentCofactorStack M ≠ persistentCopyScratchStack M :=
+  (persistentScratch_ne_cofactor M).symm
+
+attribute [local simp] persistentInput_ne_scratch persistentInput_ne_cofactor
+  persistentScratch_ne_cofactor persistentScratch_ne_input persistentCofactor_ne_input
+  persistentCofactor_ne_scratch
+
 private theorem persistentCopyInputPushStacks_input
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (x xs) :
     persistentCopyInputPushStacks M S x xs (persistentInputStack M) = xs := by
@@ -155,14 +172,14 @@ private theorem persistentCopyInputPushStacks_scratch
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (x xs) :
     persistentCopyInputPushStacks M S x xs (persistentCopyScratchStack M) =
       x :: S (persistentCopyScratchStack M) := by
-  simp [persistentCopyInputPushStacks, persistentInput_ne_scratch]
+  simp [persistentCopyInputPushStacks, persistentInput_ne_scratch] <;> rfl
 
 private theorem persistentRestoreInputPushStacks_scratch
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (x xs) :
     persistentRestoreInputPushStacks M S x xs
         (persistentCopyScratchStack M) = xs := by
   simp [persistentRestoreInputPushStacks, persistentInput_ne_scratch,
-    persistentScratch_ne_cofactor]
+    persistentScratch_ne_cofactor] <;> rfl
 
 private theorem persistentRestoreInputPushStacks_input
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (x xs) :
@@ -170,7 +187,7 @@ private theorem persistentRestoreInputPushStacks_input
         (persistentInputStack M) =
       x :: S (persistentInputStack M) := by
   simp [persistentRestoreInputPushStacks, persistentInput_ne_scratch,
-    persistentInput_ne_cofactor]
+    persistentInput_ne_cofactor] <;> rfl
 
 private theorem persistentRestoreInputPushStacks_cofactor
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (x xs) :
@@ -178,7 +195,7 @@ private theorem persistentRestoreInputPushStacks_cofactor
         (persistentCofactorStack M) =
       x :: S (persistentCofactorStack M) := by
   simp [persistentRestoreInputPushStacks, persistentInput_ne_scratch,
-    persistentInput_ne_cofactor, persistentScratch_ne_cofactor]
+    persistentInput_ne_cofactor, persistentScratch_ne_cofactor] <;> rfl
 
 theorem persistentCopyInputRunStacks_input
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (bits) :
@@ -195,7 +212,7 @@ theorem persistentCopyInputRunStacks_input
 theorem persistentCopyInputRunStacks_scratch
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (bits) :
     persistentCopyInputRunStacks M S bits (persistentCopyScratchStack M) =
-      bits.reverse ++ S (persistentCopyScratchStack M) := by
+      (bits.reverse : (List (PersistentControllerAlphabet M (persistentCopyScratchStack M)))) ++ S (persistentCopyScratchStack M) := by
   induction bits generalizing S with
   | nil =>
       simp [persistentCopyInputRunStacks, persistentCopyInputDoneStacks,
@@ -204,7 +221,7 @@ theorem persistentCopyInputRunStacks_scratch
       change persistentCopyInputRunStacks M
           (persistentCopyInputPushStacks M S x xs) xs
           (persistentCopyScratchStack M) =
-        (x :: xs).reverse ++ S (persistentCopyScratchStack M)
+        ((x :: xs).reverse : (List (PersistentControllerAlphabet M (persistentCopyScratchStack M)))) ++ S (persistentCopyScratchStack M)
       rw [ih, persistentCopyInputPushStacks_scratch]
       simp [List.reverse_cons, List.append_assoc]
 
@@ -241,7 +258,7 @@ theorem persistentRestoreInputRunStacks_scratch
 theorem persistentRestoreInputRunStacks_input
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (bits) :
     persistentRestoreInputRunStacks M S bits (persistentInputStack M) =
-      bits.reverse ++ S (persistentInputStack M) := by
+      (bits.reverse : (List (PersistentControllerAlphabet M (persistentInputStack M)))) ++ S (persistentInputStack M) := by
   induction bits generalizing S with
   | nil =>
       simp [persistentRestoreInputRunStacks, persistentRestoreInputDoneStacks,
@@ -250,14 +267,14 @@ theorem persistentRestoreInputRunStacks_input
       change persistentRestoreInputRunStacks M
           (persistentRestoreInputPushStacks M S x xs) xs
           (persistentInputStack M) =
-        (x :: xs).reverse ++ S (persistentInputStack M)
+        ((x :: xs).reverse : (List (PersistentControllerAlphabet M (persistentInputStack M)))) ++ S (persistentInputStack M)
       rw [ih, persistentRestoreInputPushStacks_input]
       simp [List.reverse_cons, List.append_assoc]
 
 theorem persistentRestoreInputRunStacks_cofactor
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (bits) :
     persistentRestoreInputRunStacks M S bits (persistentCofactorStack M) =
-      bits.reverse ++ S (persistentCofactorStack M) := by
+      (bits.reverse : (List (PersistentControllerAlphabet M (persistentCofactorStack M)))) ++ S (persistentCofactorStack M) := by
   induction bits generalizing S with
   | nil =>
       simp [persistentRestoreInputRunStacks, persistentRestoreInputDoneStacks,
@@ -266,7 +283,7 @@ theorem persistentRestoreInputRunStacks_cofactor
       change persistentRestoreInputRunStacks M
           (persistentRestoreInputPushStacks M S x xs) xs
           (persistentCofactorStack M) =
-        (x :: xs).reverse ++ S (persistentCofactorStack M)
+        ((x :: xs).reverse : (List (PersistentControllerAlphabet M (persistentCofactorStack M)))) ++ S (persistentCofactorStack M)
       rw [ih, persistentRestoreInputPushStacks_cofactor]
       simp [List.reverse_cons, List.append_assoc]
 
@@ -309,8 +326,12 @@ theorem persistentControllerLiftStacks_update
       funext j
       cases j with
       | inl j =>
-          by_cases h : j = k <;>
+          by_cases h : j = k
+          · subst h
             simp [persistentControllerLiftStacks, persistentControllerStack,
+              Function.update]
+            all_goals first | rfl | skip
+          · simp [persistentControllerLiftStacks, persistentControllerStack,
               Function.update, h]
       | inr j =>
           cases j with
@@ -324,22 +345,22 @@ theorem persistentControllerLiftStacks_update
       cases phase with
       | mk a b =>
           cases a <;> cases b <;>
-            funext j
-            cases j with
-            | inl k =>
-                simp [persistentControllerLiftStacks, persistentControllerStack,
-                  Function.update]
-            | inr j =>
-                cases j with
-                | inl phase =>
-                    cases phase with
-                    | mk c d =>
-                        cases c <;> cases d <;>
-                          simp [persistentControllerLiftStacks,
-                            persistentControllerStack, Function.update]
-                | inr i =>
-                    simp [persistentControllerLiftStacks,
-                      persistentControllerStack, Function.update]
+            (funext j
+             cases j with
+             | inl k =>
+                 simp [persistentControllerLiftStacks, persistentControllerStack,
+                   Function.update]
+             | inr j =>
+                 cases j with
+                 | inl phase =>
+                     cases phase with
+                     | mk c d =>
+                         cases c <;> cases d <;>
+                           simp [persistentControllerLiftStacks,
+                             persistentControllerStack, Function.update]
+                 | inr i =>
+                     simp [persistentControllerLiftStacks,
+                       persistentControllerStack, Function.update])
 
 /-- Stack-update compatibility in the exact cons form generated by a
 TM2 push statement. -/
@@ -358,8 +379,12 @@ theorem persistentControllerLiftStacks_update_cons
       funext j
       cases j with
       | inl j =>
-          by_cases h : j = k <;>
+          by_cases h : j = k
+          · subst h
             simp [persistentControllerLiftStacks, persistentControllerStack,
+              Function.update]
+            all_goals first | rfl | skip
+          · simp [persistentControllerLiftStacks, persistentControllerStack,
               Function.update, h]
       | inr j =>
           cases j with
@@ -373,22 +398,22 @@ theorem persistentControllerLiftStacks_update_cons
       cases phase with
       | mk a b =>
           cases a <;> cases b <;>
-            funext j
-            cases j with
-            | inl k =>
-                simp [persistentControllerLiftStacks, persistentControllerStack,
-                  Function.update]
-            | inr j =>
-                cases j with
-                | inl phase =>
-                    cases phase with
-                    | mk c d =>
-                        cases c <;> cases d <;>
-                          simp [persistentControllerLiftStacks,
-                            persistentControllerStack, Function.update]
-                | inr i =>
-                    simp [persistentControllerLiftStacks,
-                      persistentControllerStack, Function.update]
+            (funext j
+             cases j with
+             | inl k =>
+                 simp [persistentControllerLiftStacks, persistentControllerStack,
+                   Function.update]
+             | inr j =>
+                 cases j with
+                 | inl phase =>
+                     cases phase with
+                     | mk c d =>
+                         cases c <;> cases d <;>
+                           simp [persistentControllerLiftStacks,
+                             persistentControllerStack, Function.update]
+                 | inr i =>
+                     simp [persistentControllerLiftStacks,
+                       persistentControllerStack, Function.update])
 
 theorem persistentControllerLiftStacks_apply
     (M : HighBandMinFacMachine) (S : PersistentStacks M)
@@ -790,6 +815,12 @@ private theorem persistentNextInput_ne_input (M : HighBandMinFacMachine) :
   intro h
   cases h
 
+private theorem persistentInput_ne_nextInput (M : HighBandMinFacMachine) :
+    persistentInputStack M ≠ persistentNextInputStack M :=
+  (persistentNextInput_ne_input M).symm
+
+attribute [local simp] persistentNextInput_ne_input persistentInput_ne_nextInput
+
 /-- Loading drains the next-input buffer. -/
 theorem persistentLoadInputRunStacks_next
     (M : HighBandMinFacMachine) (S : PersistentStacks M) (bits) :
@@ -820,7 +851,7 @@ theorem persistentLoadInputRunStacks_input
         (x :: xs).reverse ++ S (persistentInputStack M)
       rw [ih]
       simp [persistentLoadInputPushStacks, persistentNextInput_ne_input,
-        List.reverse_cons, List.append_assoc]
+        List.reverse_cons, List.append_assoc] <;> rfl
 
 /-- The next-input load leaves all stacks other than its two resources
 unchanged. -/
@@ -838,8 +869,8 @@ theorem persistentLoadInputRunStacks_preserves
       change persistentLoadInputRunStacks M
           (persistentLoadInputPushStacks M S x xs) xs k = S k
       rw [ih]
-      simp [persistentLoadInputPushStacks, Function.update_of_ne,
-        hInput, hNext]
+      simp only [persistentLoadInputPushStacks]
+      rw [Function.update_of_ne hInput, Function.update_of_ne hNext]
 
 /-- The existing persistent controller executes the next-input load loop to
 exhaustion. Its input stack receives the reverse of the buffer word, and the
@@ -1001,7 +1032,7 @@ theorem highBandMinFacQuotient_init_is_persistent
             persistentInputStack, highBandMinFacQuotientInput]
         · have hne : Sum.inl k ≠
               (highBandMinFacQuotientFinTM2 M).k₀ := by
-            rw [highBandMinFacQuotientFinTM2_io]
+            rw [(highBandMinFacQuotientFinTM2_io M).1]
             intro h
             injection h with h'
             exact hk h'.symm
@@ -1014,7 +1045,7 @@ theorem highBandMinFacQuotient_init_is_persistent
         | inl phase =>
             have hne : Sum.inr (Sum.inl phase) ≠
                 (highBandMinFacQuotientFinTM2 M).k₀ := by
-              rw [highBandMinFacQuotientFinTM2_io]
+              rw [(highBandMinFacQuotientFinTM2_io M).1]
               intro h
               cases h
             rw [quotientInitList_other _ _ _ hne]
@@ -1023,7 +1054,7 @@ theorem highBandMinFacQuotient_init_is_persistent
         | inr i =>
             have hne : Sum.inr (Sum.inr i) ≠
                 (highBandMinFacQuotientFinTM2 M).k₀ := by
-              rw [highBandMinFacQuotientFinTM2_io]
+              rw [(highBandMinFacQuotientFinTM2_io M).1]
               intro h
               cases h
             rw [quotientInitList_other _ _ _ hne]
