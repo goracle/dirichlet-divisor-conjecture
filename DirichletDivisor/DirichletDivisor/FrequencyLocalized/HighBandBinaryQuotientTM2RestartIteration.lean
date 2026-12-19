@@ -1988,7 +1988,11 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         (Turing.initList (highBandMinFacQuotientFinTM2 M)
           (highBandMinFacQuotientInput M n)) final
-      ∧ (final.l = none ∧ Computability.encodeNat (n / Nat.minFac n) = [true] ∨
+      ∧ (final.l = none
+          ∧ Computability.encodeNat (n / Nat.minFac n) = [true]
+          ∧ final.stk (factorAccumulator M) =
+              none :: quotientFactorAccumulatorWord M
+                (Computability.encodeNat (Nat.minFac n)).reverse ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -1997,7 +2001,10 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
               ∧ final.stk (nextInputBuffer M) =
                   quotientNextWord M (tail.reverse ++ [false])
               ∧ final.stk (persistentCofactor M) =
-                  quotientCofactorWord M (false :: tail))) ∨
+                  quotientCofactorWord M (false :: tail)
+              ∧ final.stk (factorAccumulator M) =
+                  none :: quotientFactorAccumulatorWord M
+                    (Computability.encodeNat (Nat.minFac n)).reverse)) ∨
         (final.l = some (Sum.inr (.inl (true, true)))
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
@@ -2006,10 +2013,19 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
               ∧ final.stk (nextInputBuffer M) =
                   quotientNextWord M (tail.reverse ++ [bit, true])
               ∧ final.stk (persistentCofactor M) =
-                  quotientCofactorWord M (true :: bit :: tail)))) := by
+                  quotientCofactorWord M (true :: bit :: tail)
+              ∧ final.stk (factorAccumulator M) =
+                  none :: quotientFactorAccumulatorWord M
+                    (Computability.encodeNat (Nat.minFac n)).reverse))) := by
   obtain ⟨Sfinal, hReach, hInput, hCofactor, hScratch, hNext,
     hOtherMinFac, hAccumulatorEmpty⟩ := quotientInitialRestore_reaches M n
   let base : QuotientAuxStackFamily M := quotientInitialAuxBase M Sfinal
+  have hBaseAccumulator : base (.inl (false, true)) = [] := by
+    change cast (congrArg List
+      (persistentControllerStackAlphabet M (.inr (false, true))))
+      (Sfinal (.inr (false, true))) = []
+    rw [hAccumulatorEmpty]
+    rfl
   have hbase : QuotientMinFacCallStart M n base := by
     refine ⟨?_, ?_, ?_⟩
     · change cast (congrArg List
@@ -2059,7 +2075,8 @@ theorem highBandMinFacQuotient_reaches_firstFactorRound_with_full_reset
   obtain ⟨final, hRound, hEnd⟩ :=
     quotientMinFacCall_reaches_factorRound_with_full_reset
       M n hn base hbase
-  refine ⟨final, hReach.trans ?_, hEnd⟩
+  refine ⟨final, hReach.trans ?_, ?_⟩
+  · simpa [hBaseAccumulator] using hEnd
   rw [← hInitialStacks]
   exact hRound
 
