@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2InitialInput
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2PostDivisionArithmetic
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2SetupSourceInput
 
 @[expose] public section
 
@@ -33,6 +34,10 @@ open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2InitialInput
+open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientTM2Step
+open HighBandBinaryQuotientTM2SetupSourceInput
+open HighBandBinaryQuotientTM2Compiler
 
 abbrev quotientWidthIndex : Fin nStacks := ⟨sW, by decide⟩
 abbrev quotientCountIndex : Fin nStacks := ⟨sCNT, by decide⟩
@@ -215,11 +220,11 @@ theorem quotientPrepareNextInputLoopRunStacks_preserves_quotient
   have hOutStack :
       quotientStack M i ≠ quotientStreamOutStack M := by
     intro h
-    exact hOut (quotientStack_injective M (by simpa [quotientStreamOutStack] using h))
+    exact hOut (quotientStack_injective M h)
   have hScratchStack :
       quotientStack M i ≠ quotientStreamScratchStack M := by
     intro h
-    exact hScratch (quotientStack_injective M (by simpa [quotientStreamScratchStack] using h))
+    exact hScratch (quotientStack_injective M h)
   have hNextStack := quotientStack_ne_nextInput M i
   induction bits generalizing S with
   | nil =>
@@ -269,9 +274,7 @@ theorem quotientRestoreCofactorRunStacks_preserves_quotient
   have hScratchStack :
       quotientStack M i ≠ quotientRestoreScratchStack M := by
     intro h
-    exact hScratch
-      (quotientStack_injective M (by
-        simpa [quotientRestoreScratchStack, quotientStreamScratchStack] using h))
+    exact hScratch (quotientStack_injective M h)
   have hCofactorStack := quotientStack_ne_persistentCofactor M i
   induction bits generalizing S with
   | nil =>
@@ -344,8 +347,8 @@ theorem quotientSaveFactorDoneStacks_preserves
     quotientSaveFactorDoneStacks M S k = S k := by
   classical
   unfold quotientSaveFactorDoneStacks
-  exact (Function.update_of_ne hOut _ _).trans
-    (Function.update_of_ne hAcc _ _)
+  exact (Function.update_of_ne hAcc _ _).trans
+    (Function.update_of_ne hOut _ _)
 
 /-- The complete factor-save loop preserves every stack outside its four
 resources. -/
@@ -381,8 +384,8 @@ theorem quotientTransferDivisorPushStacks_preserves
     quotientTransferDivisorPushStacks M S bit bits k = S k := by
   classical
   unfold quotientTransferDivisorPushStacks
-  exact (Function.update_of_ne hQ _ _).trans
-    (Function.update_of_ne hD _ _)
+  exact (Function.update_of_ne hD _ _).trans
+    (Function.update_of_ne hQ _ _)
 
 /-- Divisor-transfer exhaustion clears sQ and leaves every other stack
 unchanged. -/
@@ -846,27 +849,11 @@ theorem quotientFiveStackCleanupSnapshot_clears_quotient
       i = quotientDivisorIndex ∨ i = quotientRemainderIndex ∨
       i = quotientSeenIndex) :
     quotientFiveStackCleanupSnapshot M S (quotientStack M i) = [] := by
-  rcases hi with h | h | h | h | h
-  · subst i
-    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
+  rcases hi with h | h | h | h | h <;> subst h <;>
+    simp [quotientFiveStackCleanupSnapshot, Function.update_apply,
+      (quotientStack_injective M).eq_iff, quotientDividendIndex,
       quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
-      quotientSeenIndex]
-  · subst i
-    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
-      quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
-      quotientSeenIndex]
-  · subst i
-    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
-      quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
-      quotientSeenIndex]
-  · subst i
-    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
-      quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
-      quotientSeenIndex]
-  · subst i
-    simp [quotientFiveStackCleanupSnapshot, quotientDividendIndex,
-      quotientWidthIndex, quotientDivisorIndex, quotientRemainderIndex,
-      quotientSeenIndex]
+      quotientSeenIndex, sNR, sW, sD, sR, sSEEN]
 
 /-- Once the source quotient has completed, the nonterminal stream/restore/
 cleanup suffix leaves every reserved quotient stack empty except those
@@ -896,29 +883,44 @@ theorem quotientNonterminalRestartResultStacks_quotient_empty
   intro i
   by_cases hNR : i = quotientDividendIndex
   · subst i
-    simp [quotientNonterminalRestartResultStacks,
-      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
-      quotientDividendIndex]
+    first
+      | exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inl rfl)
+      | (unfold quotientNonterminalRestartResultStacks
+         exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inl rfl))
   by_cases hW : i = quotientWidthIndex
   · subst i
-    simp [quotientNonterminalRestartResultStacks,
-      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
-      quotientWidthIndex]
+    first
+      | exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inr (Or.inl rfl))
+      | (unfold quotientNonterminalRestartResultStacks
+         exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inr (Or.inl rfl)))
   by_cases hD : i = quotientDivisorIndex
   · subst i
-    simp [quotientNonterminalRestartResultStacks,
-      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
-      quotientDivisorIndex]
+    first
+      | exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inr (Or.inr (Or.inl rfl)))
+      | (unfold quotientNonterminalRestartResultStacks
+         exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inr (Or.inr (Or.inl rfl))))
   by_cases hR : i = quotientRemainderIndex
   · subst i
-    simp [quotientNonterminalRestartResultStacks,
-      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
-      quotientRemainderIndex]
+    first
+      | exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+      | (unfold quotientNonterminalRestartResultStacks
+         exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
   by_cases hSeen : i = quotientSeenIndex
   · subst i
-    simp [quotientNonterminalRestartResultStacks,
-      quotientFiveStackCleanupSnapshot, Srestore, Sstream, scratchBits,
-      quotientSeenIndex]
+    first
+      | exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
+      | (unfold quotientNonterminalRestartResultStacks
+         exact quotientFiveStackCleanupSnapshot_clears_quotient M _ _
+          (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
   by_cases hScratch : i = quotientStreamScratchIndex
   · have hRestoreScratch :
         Srestore (quotientRestoreScratchStack M) = [] := by
@@ -927,8 +929,8 @@ theorem quotientNonterminalRestartResultStacks_quotient_empty
         (bits.reverse ++ seedScratch)
     have hiScratch :
         quotientStack M i = quotientRestoreScratchStack M := by
-      simpa [hScratch, quotientRestoreScratchStack,
-        quotientStreamScratchStack, quotientStreamScratchIndex]
+      rw [hScratch]
+      rfl
     have hRestoreEmpty : Srestore (quotientStack M i) = [] := by
       rw [hiScratch]
       exact hRestoreScratch
@@ -946,7 +948,8 @@ theorem quotientNonterminalRestartResultStacks_quotient_empty
       exact quotientPrepareNextInputLoopRunStacks_out M S bits
     have hiOut :
         quotientStack M i = quotientStreamOutStack M := by
-      simpa [hOut, quotientStreamOutStack, quotientStreamOutIndex]
+      rw [hOut]
+      rfl
     have hRestoreOut :
         Srestore (quotientStack M i) = Sstream (quotientStack M i) := by
       apply quotientRestoreCofactorRunStacks_preserves_quotient
@@ -1071,7 +1074,7 @@ theorem persistentControllerLiftStacks_ofQuotient
           | mk a b =>
               cases a <;> cases b <;> rfl
       | inr i =>
-          simp [persistentControllerLiftStacks, hQ i]
+          exact (hQ i).symm
 
 /-- Run the persistent next-input load phase from an arbitrary combined
 internal state. The initial transition projects that state into the
@@ -1517,7 +1520,7 @@ theorem quotientFactorRound_reaches_postdivision_with_reset
                 (quotientControllerSourceStackView M
                   (quotientSetupAtDivision M S factorBits
                     (cofactorBits.length + 1))))
-            tail tail [false] })
+            tail) tail [false] })
       ∧ (∀ i : Fin nStacks,
           quotientNonterminalRestartResultStacks M
             (quotientEvenNonterminalDispatchStacks M
@@ -1527,7 +1530,7 @@ theorem quotientFactorRound_reaches_postdivision_with_reset
                 (quotientControllerSourceStackView M
                   (quotientSetupAtDivision M S factorBits
                     (cofactorBits.length + 1))))
-            tail tail [false] (quotientStack M i) = []))
+            tail) tail [false] (quotientStack M i) = []))
     ∨ (∃ bit : Bool, ∃ tail : List Bool,
       Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
         { l := some (Sum.inr quotientControllerMinFacReturnLabel)
@@ -1616,7 +1619,7 @@ def quotientEvenRestartEndpoint
         (quotientControllerSourceStackView M
           (quotientSetupAtDivision M S factorBits
             (cofactorBits.length + 1))))
-    tail tail [false]
+    tail) tail [false]
 
 /-- Exact odd restart configuration after one factor round. -/
 def quotientOddRestartEndpoint

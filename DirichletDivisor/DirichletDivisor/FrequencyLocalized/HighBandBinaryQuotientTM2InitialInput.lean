@@ -844,12 +844,12 @@ theorem persistentRestoreInput_reaches
       have hrest := ih S' (Sum.inr (Sum.inr (some x))) hScratch'
       exact Relation.ReflTransGen.head ⟨rfl, hEdge⟩ hrest
 
-private theorem persistentNextInput_ne_input (M : HighBandMinFacMachine) :
+theorem persistentNextInput_ne_input (M : HighBandMinFacMachine) :
     persistentNextInputStack M ≠ persistentInputStack M := by
   intro h
   cases h
 
-private theorem persistentInput_ne_nextInput (M : HighBandMinFacMachine) :
+theorem persistentInput_ne_nextInput (M : HighBandMinFacMachine) :
     persistentInputStack M ≠ persistentNextInputStack M :=
   (persistentNextInput_ne_input M).symm
 
