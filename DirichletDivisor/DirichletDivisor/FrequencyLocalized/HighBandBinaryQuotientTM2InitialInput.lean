@@ -1108,7 +1108,8 @@ theorem highBandMinFacQuotient_init_is_persistent
               persistentControllerLiftStacks, quotientInitialPersistentStacks,
               persistentInputStack, Function.update,
               highBandMinFacPersistentCfg] <;>
-              first | rfl | exact (cast_list_nil _).symm
+              first | rfl | exact (cast_list_nil
+                (persistentControllerStackAlphabet M (.inr phase))).symm
         | inr i =>
             have hne : Sum.inr (Sum.inr i) ≠
                 (highBandMinFacQuotientFinTM2 M).k₀ := by
