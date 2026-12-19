@@ -1141,7 +1141,8 @@ theorem quotientInitialRestore_reaches
       ∧ Sfinal (persistentCopyScratchStack M) = []
       ∧ Sfinal (.inr (false, false)) = []
       ∧ ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₀ →
-          Sfinal (.inl k) = [] := by
+          Sfinal (.inl k) = []
+      ∧ Sfinal (.inr (false, true)) = [] := by
   classical
   let S₀ := quotientInitialPersistentStacks M n
   let state₀ : PersistentControllerState M := Sum.inr (Sum.inr none)
@@ -1318,8 +1319,39 @@ theorem quotientInitialRestore_reaches
         Function.update_of_ne, hk]
     rw [hRestore, hCopy, hInitialEmpty]
 
+  have hInitialAccumulator :
+      S₀ (.inr (false, true)) = [] := by
+    simp [S₀, quotientInitialPersistentStacks, persistentInputStack]
+  have hInputNe :
+      (.inr (false, true) : PersistentControllerStackIndex M) ≠
+        persistentInputStack M := by
+    intro h
+    cases h
+  have hScratchNe :
+      (.inr (false, true) : PersistentControllerStackIndex M) ≠
+        persistentCopyScratchStack M := by
+    intro h
+    cases h
+  have hCofactorNe :
+      (.inr (false, true) : PersistentControllerStackIndex M) ≠
+        persistentCofactorStack M := by
+    intro h
+    cases h
+  have hAccumulatorCopy :
+      S₁ (.inr (false, true)) = S₀ (.inr (false, true)) :=
+    persistentCopyInputRunStacks_preserves M S₀ bits
+      (.inr (false, true)) hInputNe hScratchNe
+  have hAccumulatorRestore :
+      S₂ (.inr (false, true)) = S₁ (.inr (false, true)) :=
+    persistentRestoreInputRunStacks_preserves M S₁ bits.reverse
+      (.inr (false, true)) hInputNe hScratchNe hCofactorNe
+  have hAccumulator :
+      S₂ (.inr (false, true)) = [] := by
+    rw [hAccumulatorRestore, hAccumulatorCopy, hInitialAccumulator]
+
   rw [hTarget] at hWhole
-  exact ⟨S₂, hWhole, hInput, hCofactor, hScratch, hNext, hOtherMinFac⟩
+  exact ⟨S₂, hWhole, hInput, hCofactor, hScratch, hNext,
+    hOtherMinFac, hAccumulator⟩
 
 /-- Complete first factor round from the public finite-machine input. This
 includes the initial persistent copy/restore controller, dividend
