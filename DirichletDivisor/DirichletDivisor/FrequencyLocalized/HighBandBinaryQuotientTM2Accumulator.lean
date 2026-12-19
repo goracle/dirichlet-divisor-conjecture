@@ -23,6 +23,9 @@ open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2PostDivision
 open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientTM2InitialInput
+open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientTM2LiftOver
+open HighBandBinaryQuotientTM2SetupSourceInput
 
 /-- The factor-accumulator chunk written by one completed minFac call:
 a delimiter followed by the factor's MSB-first binary word. -/
@@ -306,7 +309,7 @@ theorem quotientOddAfterSecondScratchPush_preserves_factorAccumulator
       ((Function.update_of_ne (Ne.symm hOut) _ _).trans
         ((Function.update_of_ne (Ne.symm hQ) _ _).trans
           ((Function.update_of_ne (Ne.symm hNext) _ _).trans
-            (Function.update_of_ne (Ne.symm hOut) _ _))))
+            (Function.update_of_ne (Ne.symm hOut) _ _)))))
 
 end HighBandBinaryQuotientTM2Accumulator
 end ThreeTen
