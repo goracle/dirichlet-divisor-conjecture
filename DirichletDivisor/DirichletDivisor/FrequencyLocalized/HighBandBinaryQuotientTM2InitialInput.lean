@@ -1107,7 +1107,8 @@ theorem highBandMinFacQuotient_init_is_persistent
             simp [persistentControllerLiftCfgRouted,
               persistentControllerLiftStacks, quotientInitialPersistentStacks,
               persistentInputStack, Function.update,
-              highBandMinFacPersistentCfg] <first | rfl | exact (cast_list_nil _).symm
+              highBandMinFacPersistentCfg] <;>
+              first | rfl | exact (cast_list_nil _).symm
         | inr i =>
             have hne : Sum.inr (Sum.inr i) ≠
                 (highBandMinFacQuotientFinTM2 M).k₀ := by
