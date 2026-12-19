@@ -525,7 +525,8 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd_with_encoding
             (some (progNodeEntry binaryQuotientProgram)) state S))
         final
       ∧ final.l = none
-      ∧ encodeNat (highBandBinaryValueFrom 0 bits / d) = [true])
+      ∧ encodeNat (highBandBinaryValueFrom 0 bits / d) = [true]
+      ∧ final.stk (factorAccumulator M) = base (factorAccumulator M))
     ∨ (∃ tail : List Bool,
       encodeNat (highBandBinaryValueFrom 0 bits / d) = false :: tail
       ∧ Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
@@ -537,6 +538,10 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd_with_encoding
           stk := quotientNonterminalRestartResultStacks M
             (quotientEvenNonterminalDispatchStacks M
               (quotientResultWrapperStacks M base S) tail) tail [false] })
+      ∧ (quotientNonterminalRestartResultStacks M
+          (quotientEvenNonterminalDispatchStacks M
+            (quotientResultWrapperStacks M base S) tail) tail [false])
+          (factorAccumulator M) = base (factorAccumulator M)
     ∨ (∃ bit : Bool, ∃ tail : List Bool,
       encodeNat (highBandBinaryValueFrom 0 bits / d) = true :: bit :: tail
       ∧ Turing.TM2.Reaches (highBandMinFacQuotientProgram M)
@@ -548,7 +553,12 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd_with_encoding
           stk := quotientNonterminalRestartResultStacks M
             (quotientOddAfterSecondScratchPush M
               (quotientResultWrapperStacks M base S) bit tail)
-            tail [bit, true] }) := by
+            tail [bit, true] })
+      ∧ (quotientNonterminalRestartResultStacks M
+          (quotientOddAfterSecondScratchPush M
+            (quotientResultWrapperStacks M base S) bit tail)
+          tail [bit, true]) (factorAccumulator M) =
+            base (factorAccumulator M) := by
   have hsource :=
     highBandBinaryQuotient_binaryQuotientProgram_exec_of_dvd
       w d marks bits S hInput hdiv
@@ -568,8 +578,8 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd_with_encoding
     have hrun :=
       binaryQuotientTM2Program_terminal_branch
         M base state S hNext hOut hQsource
-    obtain ⟨final, hreach, hfinal⟩ := hrun
-    exact Or.inl ⟨final, hreach, hfinal, hterminal⟩
+    obtain ⟨final, hreach, hfinal, hterminalAcc⟩ := hrun
+    exact Or.inl ⟨final, hreach, hfinal, hterminal, hterminalAcc⟩
   · rcases heven with ⟨tail, hencoding⟩
     have hOut :
         (Prog.exec binaryQuotientProgram S) sOUT = false :: tail := by
@@ -577,9 +587,9 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd_with_encoding
         (Prog.exec binaryQuotientProgram S) sOUT =
             encodeNat (highBandBinaryValueFrom 0 bits / d) := hsource.1
         _ = false :: tail := hencoding
-    exact Or.inr (Or.inl ⟨tail, hencoding,
-      binaryQuotientTM2Program_even_restart_branch
-        M base state S tail hNext hOut hQsource⟩)
+    rcases binaryQuotientTM2Program_even_restart_branch
+        M base state S tail hNext hOut hQsource with ⟨hreach, hacc⟩
+    exact Or.inr (Or.inl ⟨tail, hencoding, hreach, hacc⟩)
   · rcases hodd with ⟨bit, tail, hencoding⟩
     have hOut :
         (Prog.exec binaryQuotientProgram S) sOUT = true :: bit :: tail := by
@@ -587,9 +597,9 @@ theorem binaryQuotientTM2Program_reaches_postdivision_of_dvd_with_encoding
         (Prog.exec binaryQuotientProgram S) sOUT =
             encodeNat (highBandBinaryValueFrom 0 bits / d) := hsource.1
         _ = true :: bit :: tail := hencoding
-    exact Or.inr (Or.inr ⟨bit, tail, hencoding,
-      binaryQuotientTM2Program_odd_restart_branch
-        M base state S bit tail hNext hOut hQsource⟩)
+    rcases binaryQuotientTM2Program_odd_restart_branch
+        M base state S bit tail hNext hOut hQsource with ⟨hreach, hacc⟩
+    exact Or.inr (Or.inr ⟨bit, tail, hencoding, hreach, hacc⟩)
 
 end HighBandBinaryQuotientTM2PostDivisionArithmetic
 end ThreeTen
