@@ -219,11 +219,12 @@ theorem quotientInitialToMinFacReturn_evalsInTime
           (quotientMinFacStacksOver M base
             (highBandMinFacHaltConfig M n).stk))
       ∧ (quotientMinFacStacksOver M base
-            (highBandMinFacHaltConfig M n).stk) (persistentCofactor M) = [] := by
+            (highBandMinFacHaltConfig M n).stk) (persistentCofactor M) = []
+      ∧ base (.inl (true, true)) = [] := by
   classical
   let bits := Computability.encodeNat n
   obtain ⟨Sfinal, hPrelude, hPreludeSteps, hInput, hCofactor,
-    _hScratch, hNextEmpty, _hAccumulator, hOtherMinFac⟩ :=
+    hScratch, hNextEmpty, _hAccumulator, hOtherMinFac⟩ :=
     quotientInitialPrelude_evalsTo M n
   let S₀ : QuotientControllerGadgetStacks M :=
     persistentControllerLiftStacks M Sfinal
@@ -265,6 +266,23 @@ theorem quotientInitialToMinFacReturn_evalsInTime
   let S₁ : QuotientControllerGadgetStacks M :=
     quotientPrepareDividendRunStacks M S₀ bits
   let base : QuotientAuxStackFamily M := fun i => S₁ (Sum.inr i)
+
+  have hScratch₀ : S₀ (persistentCopyScratch M) = [] := by
+    simpa [S₀, persistentControllerLiftStacks,
+      persistentCopyScratch] using hScratch
+  have hScratchPrepared :
+      S₁ (persistentCopyScratch M) = [] := by
+    calc
+      S₁ (persistentCopyScratch M) = S₀ (persistentCopyScratch M) :=
+        quotientPrepareDividendRunStacks_preserves M S₀ bits
+          (persistentCopyScratch M)
+          (by intro h; cases h)
+          (by intro h; cases h)
+          (by intro h; cases h)
+      _ = [] := hScratch₀
+  have hBaseCopyScratch : base (.inl (true, true)) = [] := by
+    change S₁ (Sum.inr (Sum.inl (true, true))) = []
+    exact hScratchPrepared
   let c₀ := Turing.initList M.machine.tm
     (List.map M.machine.inputAlphabet.invFun bits)
   let prepEnd : Turing.TM2.Cfg
@@ -502,7 +520,7 @@ theorem quotientInitialToMinFacReturn_evalsInTime
       (persistentCofactor M) = []
     exact quotientPrepareDividendRunStacks_cofactor M SLoaded bits
 
-  refine ⟨base, ?_, ?_, ?_⟩
+  refine ⟨base, ?_, ?_, ?_, hBaseCopyScratch⟩
   · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
   · intro hn
     simpa [Sret, factorBits, bits, c₁] using hSetup hn
@@ -552,9 +570,11 @@ theorem quotientInitialToDivisionReturn_evalsInTime
             (highBandMinFacHaltConfig M n).stk)
       ∧ quotientMinFacStacksOver M base
           (highBandMinFacHaltConfig M n).stk
-          (persistentCofactor M) = [] := by
+          (persistentCofactor M) = []
+      ∧ base (.inl (true, true)) = [] := by
   classical
-  obtain ⟨base, hInitialNonempty, hSetup, hSretCofactor₀⟩ :=
+  obtain ⟨base, hInitialNonempty, hSetup, hSretCofactor₀,
+    hBaseCopyScratch⟩ :=
     quotientInitialToMinFacReturn_evalsInTime M n
   have hInitialSetup := hSetup hn
   let cofactorBits := Computability.encodeNat n
@@ -649,7 +669,7 @@ theorem quotientInitialToDivisionReturn_evalsInTime
 
   have hSretCofactor : Sret (persistentCofactor M) = [] := hSretCofactor₀
 
-  refine ⟨base, finalState, ?_, ?_, ?_⟩
+  refine ⟨base, finalState, ?_, ?_, ?_, hBaseCopyScratch⟩
   · rw [hInitialBound, hFactorBound] at hAllBound
     exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
   · simpa [Sret, factorBits, cofactorBits, c₁] using hInitialSetup
