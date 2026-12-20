@@ -26,6 +26,9 @@ direct sum at all (dual length `⌊2nτ⌋ = 0` just makes the dual recursion fr
 `thetaTauRat_normalize`, `thetaTauRat_dual`, `ThetaTauRat.lower_bound`, `thetaTauRat_init`,
 `thetaTauRat_dual_zero_or_lower`. Imported in `FrequencyLocalized.lean`.
 
+## Update
+`ThetaEvalNoDirect.lean` (new, unbuilt): `thetaEvalAux'`/`thetaEval'` without the direct-sum branch, `thetaEval'_error` (same bound), `thetaScaleOK_of_tauRat` / `thetaEval'_scaleOK`: every kernel call has scale `⌊log₂ K²⌋+1`. Steps 2 and the scale half of 3 below are done there; the cost ledger redo and the closed-form `τ=0` evaluator remain.
+
 ## Next steps
 1. Build `ThetaTauRational` and fix diagnostics.
 2. Change `thetaEvalAux`: replace the `2nτ < 1` direct-sum branch by the kernel step (error proof

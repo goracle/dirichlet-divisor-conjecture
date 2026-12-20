@@ -94,6 +94,7 @@ import DirichletDivisor.FrequencyLocalized.ThetaRecursion
 import DirichletDivisor.FrequencyLocalized.ThetaNormalize
 import DirichletDivisor.FrequencyLocalized.ThetaEval
 import DirichletDivisor.FrequencyLocalized.ThetaTauRational
+import DirichletDivisor.FrequencyLocalized.ThetaEvalNoDirect
 import DirichletDivisor.FrequencyLocalized.MordellSeries
 import DirichletDivisor.FrequencyLocalized.MordellMoments
 import DirichletDivisor.FrequencyLocalized.MordellEntire
