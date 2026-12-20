@@ -217,7 +217,9 @@ theorem quotientInitialToMinFacReturn_evalsInTime
           (Computability.encodeNat n)
           (Computability.encodeNat (Nat.minFac n))
           (quotientMinFacStacksOver M base
-            (highBandMinFacHaltConfig M n).stk)) := by
+            (highBandMinFacHaltConfig M n).stk))
+      ∧ (quotientMinFacStacksOver M base
+            (highBandMinFacHaltConfig M n).stk) (persistentCofactor M) = [] := by
   classical
   let bits := Computability.encodeNat n
   obtain ⟨Sfinal, hPrelude, hPreludeSteps, hInput, hCofactor,
@@ -495,10 +497,16 @@ theorem quotientInitialToMinFacReturn_evalsInTime
         outputEmpty := hScratch ⟨sOUT, by decide⟩ (by decide) (by decide)
         seenEmpty := hScratch ⟨sSEEN, by decide⟩ (by decide) (by decide) }
 
-  refine ⟨base, ?_, ?_⟩
+  have hSretCofactor : Sret (persistentCofactor M) = [] := by
+    change quotientPrepareDividendRunStacks M SLoaded bits
+      (persistentCofactor M) = []
+    exact quotientPrepareDividendRunStacks_cofactor M SLoaded bits
+
+  refine ⟨base, ?_, ?_, ?_⟩
   · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
   · intro hn
     simpa [Sret, factorBits, bits, c₁] using hSetup hn
+  · exact hSretCofactor
 
 /-- Starting at the actual public finite-machine input, run the initial
 persistent-input prelude, dividend preparation, minFac call, factor capture,
@@ -546,7 +554,7 @@ theorem quotientInitialToDivisionReturn_evalsInTime
           (highBandMinFacHaltConfig M n).stk
           (persistentCofactor M) = [] := by
   classical
-  obtain ⟨base, hInitialNonempty, hSetup⟩ :=
+  obtain ⟨base, hInitialNonempty, hSetup, hSretCofactor₀⟩ :=
     quotientInitialToMinFacReturn_evalsInTime M n
   have hInitialSetup := hSetup hn
   let cofactorBits := Computability.encodeNat n
@@ -639,11 +647,7 @@ theorem quotientInitialToDivisionReturn_evalsInTime
               (14 * ((Computability.encodeNat n).length + 1) + 21) +
               7 * ((Computability.encodeNat n).length + 1) + 8)) := rfl
 
-  have hSretCofactor :
-      Sret (persistentCofactor M) = [] := by
-    change quotientPrepareDividendRunStacks M SLoaded cofactorBits
-      (persistentCofactor M) = []
-    exact quotientPrepareDividendRunStacks_cofactor M SLoaded cofactorBits
+  have hSretCofactor : Sret (persistentCofactor M) = [] := hSretCofactor₀
 
   refine ⟨base, finalState, ?_, ?_, ?_⟩
   · rw [hInitialBound, hFactorBound] at hAllBound

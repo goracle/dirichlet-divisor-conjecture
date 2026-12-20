@@ -47,7 +47,7 @@ theorem quad_split_le (α β a b : ℝ) (hβ : 0 < β) (hab : a ≤ b) (hα : α
     (quadPhase_differentiable α β).continuous.comp Complex.continuous_ofReal
   rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable 0 a)
     (hc.intervalIntegrable a b)]
-  exact (norm_add_le _ _).trans (add_le_add_left (quad_interval_le α β a b hβ hab hα) _)
+  exact (norm_add_le _ _).trans (add_le_add le_rfl (quad_interval_le α β a b hβ hab hα))
 
 /-- **Lemma 5.5 / 5.6, large `β` assembled.** -/
 theorem quad_large_beta_assembled (α β a b : ℝ) (hβ : 0 < β) (ha : 0 < a) (hab : a ≤ b)
@@ -59,7 +59,7 @@ theorem quad_large_beta_assembled (α β a b : ℝ) (hβ : 0 < β) (ha : 0 < a) 
       (1 / (Real.sqrt 2 * Real.pi * (2 * β * a - α)) +
         1 / (2 * Real.pi * (2 * β * a - α))) :=
   (quad_split_le α β a b hβ hab hα).trans
-    (add_le_add_right (quad_zero_le α β a hβ ha hα) _)
+    (add_le_add (quad_zero_le α β a hβ ha hα) le_rfl)
 
 /-- **Lemma 5.5 / 5.6, small `β` assembled.** -/
 theorem quad_small_beta_assembled (α β a b c : ℝ) (n : ℕ) (hn : 0 < n) (hα0 : α ≠ 0)
@@ -72,8 +72,8 @@ theorem quad_small_beta_assembled (α β a b c : ℝ) (n : ℕ) (hn : 0 < n) (h�
       (1 / (Real.sqrt 2 * Real.pi * (2 * β * a - α)) +
         1 / (2 * Real.pi * (2 * β * a - α))) :=
   (quad_split_le α β a b hβ hab hα).trans
-    (add_le_add_right
-      (quad_small_beta_explicit α β a c n hn hα0 hβ.le ha hz hc) _)
+    (add_le_add
+      (quad_small_beta_explicit α β a c n hn hα0 hβ.le ha hz hc) le_rfl)
 
 end ThreeTen
 end DirichletDivisor
