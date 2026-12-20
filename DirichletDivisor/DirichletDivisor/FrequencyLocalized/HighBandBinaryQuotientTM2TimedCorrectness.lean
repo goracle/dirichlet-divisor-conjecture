@@ -144,6 +144,11 @@ theorem quotientInitialFactorization_halts_evalsInTime_with_decoded_factors
                 (highBandMinFacQuotientInput M n))
               (some final) totalSteps)
             ∧ final.l = none
+            ∧ final.var = (highBandMinFacQuotientFinTM2 M).initialState
+            ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+            ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+            ∧ final.stk (nextInputBuffer M) = []
+            ∧ final.stk (persistentCofactor M) = []
             ∧ final.stk (persistentCopyScratch M) = []
             ∧ quotientFactorAccumulatorDecode M
                 (final.stk (factorAccumulator M)) =
@@ -156,7 +161,9 @@ theorem quotientInitialFactorization_halts_evalsInTime_with_decoded_factors
   refine ⟨C_total, hC_total, ?_⟩
   intro n hn
   obtain ⟨timedFinal, totalSteps, hTimedNonempty, hTimedHalt,
-      hFinalCopyScratch, hStepsBound⟩ :=
+      hTimedState, hFinalQuotientEmpty, hFinalMinFacEmpty,
+      hFinalNextEmpty, hFinalCofactorEmpty, hFinalCopyScratch,
+      hStepsBound⟩ :=
     hTimeBound n hn
   obtain ⟨correctFinal, hCorrectReach, hCorrectHalt,
       hDecoded, hProduct⟩ :=
@@ -167,7 +174,9 @@ theorem quotientInitialFactorization_halts_evalsInTime_with_decoded_factors
       timedFinal correctFinal hTimed.toEvalsTo hTimedHalt
       hCorrectReach hCorrectHalt
   refine ⟨timedFinal, totalSteps, ⟨hTimed⟩, hTimedHalt,
-    hFinalCopyScratch, ?_, hProduct, hStepsBound⟩
+    hTimedState, hFinalQuotientEmpty, hFinalMinFacEmpty,
+    hFinalNextEmpty, hFinalCofactorEmpty, hFinalCopyScratch,
+    ?_, hProduct, hStepsBound⟩
   rw [hEndpoint]
   exact hDecoded
 
