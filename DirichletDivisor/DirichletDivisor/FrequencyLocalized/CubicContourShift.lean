@@ -444,6 +444,7 @@ theorem ray_taylor_integral (j : ℕ) (c x T : ℝ) (n : ℕ) (hT : 0 ≤ T) (hn
         | fun_prop
         | exact continuous_finset_sum _ (fun m _ => by fun_prop)
         | exact Continuous.finset_sum _ (fun m _ => by fun_prop)
+        | exact continuous_finsetSum _ (fun m _ => by fun_prop)
     exact (Complex.continuous_ofReal.comp hS).mul (by fun_prop)
   rw [← intervalIntegral.integral_sub (hc1.intervalIntegrable _ _) (hc2.intervalIntegrable _ _)]
   set Kc : ℝ := (2 * Real.pi * |c| * T ^ 3) ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n))
@@ -549,7 +550,14 @@ theorem ray_taylor_main_eq (j : ℕ) (c x T : ℝ) (n : ℕ) :
         (((r : ℂ) ^ (3 * m)) * rayOsc j x r) := fun m => by
     have := rayOsc_continuous j x
     fun_prop
-  rw [intervalIntegral.integral_finset_sum (fun m _ => (hcont m).intervalIntegrable _ _)]
+  have hII : ∀ m ∈ Finset.range n, IntervalIntegrable (fun r : ℝ =>
+      (((2 * Real.pi * c) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+        (((r : ℂ) ^ (3 * m)) * rayOsc j x r)) MeasureTheory.volume 0 T :=
+    fun m _ => (hcont m).intervalIntegrable _ _
+  first
+    | rw [intervalIntegral.integral_finset_sum hII]
+    | rw [intervalIntegral.integral_finsetSum hII]
+    | rw [intervalIntegral.integral_fun_sum hII]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [intervalIntegral.integral_const_mul]
 
