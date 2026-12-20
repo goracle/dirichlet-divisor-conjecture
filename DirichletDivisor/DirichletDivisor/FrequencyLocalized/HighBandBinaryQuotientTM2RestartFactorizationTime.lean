@@ -83,7 +83,12 @@ theorem quotientRestartFactorRound_successor_evalsInTime
             ∧ final.stk (factorAccumulator M) =
                 quotientFactorAccumulatorPush M
                   (Computability.encodeNat (Nat.minFac q)).reverse
-                  (S (factorAccumulator M)))
+                  (S (factorAccumulator M))
+            ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+            ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+            ∧ final.stk (nextInputBuffer M) = []
+            ∧ final.stk (persistentCofactor M) = []
+            ∧ final.stk (persistentCopyScratch M) = [])
           ∨ (final.l = some (Sum.inr (.inl (true, true)))
             ∧ final.var = quotientEmbedState M none
             ∧ 1 < q / Nat.minFac q
@@ -113,8 +118,12 @@ theorem quotientRestartFactorRound_successor_evalsInTime
   have hCopyEmpty : final.stk (persistentCopyScratch M) = [] := by
     rw [hCopyBound, hInv.persistentCopyScratchEmpty]
   rcases hOutcome.1 with hterminal | heven | hodd
-  · exact ⟨final, extraSteps, hTime,
-      Or.inl ⟨hterminal.1, hterminal.2.1, hterminal.2.2⟩,
+  · rcases hterminal with
+      ⟨hLabel, hEncoding, hAccumulator, hQuotientEmpty, hMinFacEmpty,
+        hNextEmpty, hCofactorEmpty, hTerminalCopyEmpty⟩
+    exact ⟨final, extraSteps, hTime,
+      Or.inl ⟨hLabel, hEncoding, hAccumulator, hQuotientEmpty,
+        hMinFacEmpty, hNextEmpty, hCofactorEmpty, hTerminalCopyEmpty⟩,
       hExtraBound, hCopyEmpty⟩
   · obtain ⟨tail, hLab, hVar, hEnc, hQE, hMFE, hNB, hCof, hAcc⟩ := heven
     have hQuotientNeOne : q / Nat.minFac q ≠ 1 := by
