@@ -110,8 +110,8 @@ theorem expIpow4_error (q : ℕ) (hq : 7 ≤ q) (T : ℤ) (hT : |(T : ℝ)| ≤ 
       rw [hcdef]; ring
     rw [hrhs]
     nlinarith
-  rw [hcdef] at hsq2 hfin
-  exact le_trans hsq2 (by rw [← hcdef] at hfin ⊢; linarith)
+  rw [← hcdef] at hsq2
+  exact le_trans hsq2 hfin
 
 /-- Input `t = T / 2^p` with `|T| ≤ 4·2^p`; output at scale `p + 2`. -/
 def expIwide (p : ℕ) (T : ℤ) : GFx := expIpow4 (p + 2) T
@@ -123,7 +123,7 @@ theorem expIwide_error (p : ℕ) (hp : 5 ≤ p) (T : ℤ) (hT : |(T : ℝ)| ≤ 
     rw [pow_add]; linarith
   have h := expIpow4_error (p + 2) (by omega) T hT'
   have heq : 2 * (2 * ((T : ℝ) / 2 ^ (p + 2))) = (T : ℝ) / 2 ^ p := by
-    rw [pow_add]; field_simp; norm_num
+    rw [pow_add]; field_simp
   rw [heq] at h
   exact h
 

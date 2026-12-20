@@ -166,7 +166,7 @@ theorem highBandPairKernelGrid_bands_sum_error
       intro j hj
       exact hbandError j hj
     _ = (J : ℝ) * (C * (W * (12 * Real.pi * δ))) := by
-      rw [Finset.sum_const, nsmul_eq_mul]
+      rw [Finset.sum_const, nsmul_eq_mul, Finset.card_range]
     _ = (J : ℝ) * C * W * (12 * Real.pi * δ) := by ring
 
 
