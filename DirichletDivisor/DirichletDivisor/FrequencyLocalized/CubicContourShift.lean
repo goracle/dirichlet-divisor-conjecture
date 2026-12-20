@@ -775,5 +775,71 @@ theorem exp_moment_norm_le (a : ℂ) (b : ℝ) (hb : 0 < b) (hab : b ≤ a.re) (
     _ ≤ K * (2 / b) := mul_le_mul_of_nonneg_left hI2 hKnn
     _ = (2 / b) ^ (p + 1) * (p.factorial : ℝ) := by rw [hK]; ring
 
+/-! ### Size of the closing vertical integral -/
+
+/-- With `K = R √3/2` the closing segment from `R ω` to `K` is vertical, and its integral is at
+most `R^{j+1}` when `x ≥ 1/4` and `|c| R² ≤ 1/36`. -/
+theorem vertical_integral_norm_le (j : ℕ) (c x R : ℝ) (hR : 0 ≤ R) (hx : 1 / 4 ≤ x)
+    (hc : |c| * R ^ 2 ≤ 1 / 36) :
+    ‖∫ t in (0 : ℝ)..1,
+        cubicPhaseIntegrand j c x (((R : ℂ) * omega6) +
+          (t : ℂ) * (((R * (Real.sqrt 3 / 2) : ℝ) : ℂ) - ((R : ℂ) * omega6))) *
+          (((R * (Real.sqrt 3 / 2) : ℝ) : ℂ) - ((R : ℂ) * omega6))‖ ≤ R ^ (j + 1) := by
+  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  set K : ℝ := R * (Real.sqrt 3 / 2) with hKdef
+  have hK2 : K ^ 2 = 3 * R ^ 2 / 4 := by
+    rw [hKdef]; nlinarith [h3]
+  have hdiff : ((K : ℝ) : ℂ) - ((R : ℂ) * omega6) = (((R / 2 : ℝ)) : ℂ) * Complex.I := by
+    apply Complex.ext <;> simp [omega6, hKdef] <;> ring
+  have hdn : ‖((K : ℝ) : ℂ) - ((R : ℂ) * omega6)‖ = R / 2 := by
+    rw [hdiff, norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs,
+      abs_of_nonneg (by positivity)]
+  have hpt : ∀ t ∈ Set.uIoc (0 : ℝ) 1,
+      ‖cubicPhaseIntegrand j c x (((R : ℂ) * omega6) +
+          (t : ℂ) * (((K : ℝ) : ℂ) - ((R : ℂ) * omega6))) *
+          (((K : ℝ) : ℂ) - ((R : ℂ) * omega6))‖ ≤ R ^ j * (R / 2) := by
+    intro t ht
+    rw [Set.uIoc_of_le zero_le_one] at ht
+    obtain ⟨ht0, ht1⟩ := ht
+    have hpoint : ((R : ℂ) * omega6) + (t : ℂ) * (((K : ℝ) : ℂ) - ((R : ℂ) * omega6)) =
+        (⟨K, -((1 - t) * R / 2)⟩ : ℂ) := by
+      apply Complex.ext <;> simp [omega6, hKdef] <;> ring
+    rw [hpoint, norm_mul, hdn]
+    have hs : -((1 - t) * R / 2) ≤ 0 := by
+      have : 0 ≤ (1 - t) * R / 2 := by
+        have : 0 ≤ 1 - t := by linarith
+        positivity
+      linarith
+    have hs2 : (-((1 - t) * R / 2)) ^ 2 ≤ R ^ 2 / 4 := by
+      have h0 : 0 ≤ 1 - t := by linarith
+      have h1 : 1 - t ≤ 1 := by linarith
+      nlinarith [mul_nonneg h0 hR, sq_nonneg R, mul_nonneg (mul_nonneg h0 h0) (sq_nonneg R),
+        mul_nonneg (sub_nonneg.2 h1) h0]
+    have hcc : |c| * (3 * K ^ 2 + (-((1 - t) * R / 2)) ^ 2) ≤ 1 / 8 := by
+      have : 3 * K ^ 2 + (-((1 - t) * R / 2)) ^ 2 ≤ 5 * R ^ 2 / 2 := by
+        rw [hK2]; linarith
+      calc |c| * (3 * K ^ 2 + (-((1 - t) * R / 2)) ^ 2) ≤ |c| * (5 * R ^ 2 / 2) :=
+            mul_le_mul_of_nonneg_left this (abs_nonneg c)
+        _ = 5 / 2 * (|c| * R ^ 2) := by ring
+        _ ≤ 1 / 8 := by nlinarith [abs_nonneg c, sq_nonneg R]
+    have hv := vertical_cubic_norm_le j c x K _ hx hs hcc
+    have hn : ‖(⟨K, -((1 - t) * R / 2)⟩ : ℂ)‖ ≤ R := by
+      have hsq : ‖(⟨K, -((1 - t) * R / 2)⟩ : ℂ)‖ ^ 2 = K ^ 2 + (-((1 - t) * R / 2)) ^ 2 := by
+        rw [Complex.sq_norm, Complex.normSq_apply]
+        simp
+        ring
+      by_contra hcon
+      push Not at hcon
+      nlinarith [norm_nonneg (⟨K, -((1 - t) * R / 2)⟩ : ℂ)]
+    have hvR : ‖cubicPhaseIntegrand j c x (⟨K, -((1 - t) * R / 2)⟩ : ℂ)‖ ≤ R ^ j :=
+      hv.trans (pow_le_pow_left₀ (norm_nonneg _) hn j)
+    exact mul_le_mul_of_nonneg_right hvR (by positivity)
+  have hb := intervalIntegral.norm_integral_le_of_norm_le_const hpt
+  refine hb.trans ?_
+  rw [abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 - 0)]
+  have : R ^ (j + 1) = R ^ j * R := pow_succ R j
+  rw [this]
+  nlinarith [pow_nonneg hR j, mul_nonneg (pow_nonneg hR j) hR]
+
 end ThreeTen
 end DirichletDivisor
