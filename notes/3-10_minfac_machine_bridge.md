@@ -75,28 +75,30 @@ into the combined minFac/quotient table over an arbitrary live wrapper stack
 family. The transition count is unchanged, while the persistent cofactor,
 factor accumulator, and embedded minFac stacks are preserved.
 
-`HighBandBinaryQuotientTM2CompileTimeCost.lean` proves
-[
-  	exttt{compiledCost}(p,S)
-  le 	exttt{progNodeCount}(p),(	exttt{Prog.cost}(p,S)+1).
-]
+`HighBandBinaryQuotientTM2CompileTimeBound.lean` and
+`HighBandBinaryQuotientTM2CompileTimeCost.lean` establish the generic
+majorant
+`compiledCost(p,S) ≤ syntaxSize(p) * (Prog.cost(p,S) + 1)`.
 For the fixed quotient syntax tree, this gives
-[
- C_{m syntax}igl(n(14w+21)+7w+8igr),
- quad
- C_{m syntax}:=	exttt{progNodeCount(binaryQuotientProgram)}.
-]
-This is a bound on actual compiled TM2 transitions, not just on the source
-`Prog.cost`. A timed wrapper-level theorem packages the bound while
-running over the live combined-machine stack family. The two new modules and
-their aggregator imports were added after the latest user-confirmed green
-build and remain build-pending.
+`C_syntax * (n * (14*w + 21) + 7*w + 8)`, with
+`C_syntax = syntaxSize(binaryQuotientProgram)`. The Cost module packages
+the bound as an actual timed subroutine over the live combined-machine stack
+family. These additions are not yet user-build-validated.
 
-**Remaining single-table complexity obligation:** charge the custom
-factor-save/setup, input-copy/restore, alignment, width restoration,
-cofactor streaming/restoration, cleanup, and restart traces; combine these
-bounds with the repeated single-call minFac budgets; then package the whole
-public factorization execution as a single-run `TM2OutputsInTime` witness.
+## One-symbol controller-loop timings (source-added; build pending)
+
+`HighBandBinaryQuotientTM2ControllerTime.lean` provides a generic theorem
+that converts explicit one-step stack-loop semantics into an exact
+`EvalsTo` witness taking `bits.length + 1` transitions. It applies this
+to minFac factor capture, dividend preparation, and factor-to-divisor
+transfer. The module is imported by the main frequency-localized aggregator,
+but still awaits the user's local build.
+
+**Remaining single-table complexity obligation:** time the remaining
+alignment, width restoration, quotient-output streaming, cofactor restoration,
+cleanup, public-input copy/restore, and restart loops; combine these costs
+with the repeated single-call minFac budgets; then package the whole public
+factorization execution as a single-run `TM2OutputsInTime` witness.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
