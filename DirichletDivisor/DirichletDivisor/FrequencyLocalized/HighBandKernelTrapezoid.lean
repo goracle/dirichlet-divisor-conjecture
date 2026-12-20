@@ -108,7 +108,15 @@ theorem highBandKernelDiscreteMean_eq_tsum
                 AddCircle.fourier n (highBandKernelGridPoint M j)) := by
           congr 1
           funext n
-          rw [← Finset.mul_sum]
+          have hfactor :
+              (∑ j ∈ Finset.range M,
+                highBandKernelPeriodicFourierCoeff ξ n *
+                  AddCircle.fourier n (highBandKernelGridPoint M j)) =
+                highBandKernelPeriodicFourierCoeff ξ n *
+                  ∑ j ∈ Finset.range M,
+                    AddCircle.fourier n (highBandKernelGridPoint M j) := by
+            rw [← Finset.mul_sum]
+          rw [hfactor]
           ring
     _ = ∑' n : ℤ,
           highBandKernelPeriodicFourierCoeff ξ n *
