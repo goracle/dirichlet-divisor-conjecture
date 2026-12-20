@@ -98,6 +98,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
             final.l = some (Sum.inr (.inl (true, true))))
         ∧ (
           (final.l = none
+            ∧ final.var = (highBandMinFacQuotientFinTM2 M).initialState
             ∧ Computability.encodeNat (q / Nat.minFac q) = [true]
             ∧ final.stk (factorAccumulator M) =
                 quotientFactorAccumulatorPush M
@@ -661,7 +662,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
 
     refine ⟨terminalFinal, hBranch'.steps, ?_, Or.inl rfl, ?_, ?_⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
-    · exact Or.inl ⟨rfl, hterminal, hTerminalAccumulator,
+    · exact Or.inl ⟨rfl, rfl, hterminal, hTerminalAccumulator,
         hQuotientFinalEmpty, hMinFacFinalEmpty,
         hNextFinalEmpty, hCofactorFinalEmpty, hCopyFinalEmpty⟩
     · refine ⟨by simpa [cofactorBits, width] using hBranch'Bound, ?_⟩
