@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelTrapezoid
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelAliasTail
+public import DirichletDivisor.FrequencyLocalized.HighBandKernelGridApproximation
 
 @[expose] public section
 
@@ -343,6 +344,54 @@ theorem highBandKernelTrapezoidValue_error_le_exp
     (highBandKernelAliasPairSeries_le
       ((3 / 4 : ℝ) * (M : ℝ)) U ξ
       (by positivity) hU hperiod hfrequency hscale)
+
+
+
+/-- The periodic trapezoidal rule, applied uniformly to every actual
+high-band dyadic interior contribution, has an exponentially small total
+error.  The same once-per-product pair set controls every band. -/
+theorem highBandDyadicInteriorPairSet_trapezoid_error
+    (N Y : ℕ) (U H : ℝ) (J M : ℕ)
+    (hH : 0 < H) (hU : 0 ≤ U)
+    (hM : 256 ≤ M) (hwindow : 8 * U ≤ 3 * (M : ℝ)) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandKernelTrapezoidValue M))| ≤
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) *
+            (2 * highBandAliasFourierConstant *
+              Real.exp (-Real.sqrt (M : ℝ) / 4) *
+                (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) := by
+  have hMpos : 0 < M := by omega
+  let ε : ℝ :=
+    2 * highBandAliasFourierConstant *
+      Real.exp (-Real.sqrt (M : ℝ) / 4) *
+        (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))
+  have hε : 0 ≤ ε := by
+    dsimp [ε]
+    positivity
+  apply highBandDyadicInteriorPairSet_approx_error
+    N Y U H ε J (highBandKernelTrapezoidValue M) hH hε
+  intro j hj p hp
+  have hT : 0 < H * (2 : ℝ) ^ (j + 1) := by positivity
+  have hfreq := highBandBandInteriorPairSet_frequency_abs_le
+    N Y U H (H * (2 : ℝ) ^ (j + 1)) hT hU hp
+  have hpoint :=
+    highBandKernelTrapezoidValue_error_le_exp_sqrt
+      M hM U
+      ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
+        ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)))
+      hU hwindow hfreq
+  simpa [ε] using hpoint
 
 end HighBandKernelTrapezoidError
 end ThreeTen
