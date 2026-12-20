@@ -141,5 +141,42 @@ theorem lemma55_uniform (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 
   rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ K - 0), sub_zero] at this
   exact this
 
+/-- **Uniform bound on an arbitrary interval** (Lemma 5.6 tail, any `a, b`). -/
+theorem quad_uniform_interval_le (α β a b : ℝ) (hβ : 0 < β) :
+    ‖∫ x in a..b, quadPhase α β (x : ℂ)‖ ≤ 4 / Real.sqrt β := by
+  have hβc : (β : ℂ) ≠ 0 := by exact_mod_cast hβ.ne'
+  have hpt : ∀ x : ℝ, quadPhase α β (x : ℂ) =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((α ^ 2 / (4 * β) : ℝ)) : ℂ)) *
+        quadPhase 0 β ((x - α / (2 * β) : ℝ) : ℂ) := by
+    intro x
+    unfold quadPhase
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    field_simp
+    ring
+  have hC : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+      (((α ^ 2 / (4 * β) : ℝ)) : ℂ))‖ = 1 := by
+    have := lin_exp_norm (α ^ 2 / (4 * β)) 1
+    simpa using this
+  have hc : Continuous fun x : ℝ => quadPhase 0 β (x : ℂ) :=
+    (quadPhase_differentiable 0 β).continuous.comp Complex.continuous_ofReal
+  have hshift := intervalIntegral.integral_comp_sub_right (a := a) (b := b)
+    (fun x : ℝ => quadPhase 0 β (x : ℂ)) (α / (2 * β))
+  beta_reduce at hshift
+  simp_rw [hpt]
+  rw [intervalIntegral.integral_const_mul, norm_mul, hC, one_mul, hshift]
+  have hi1 : IntervalIntegrable (fun x : ℝ => quadPhase 0 β (x : ℂ)) MeasureTheory.volume
+      0 (b - α / (2 * β)) := hc.intervalIntegrable _ _
+  have hi2 : IntervalIntegrable (fun x : ℝ => quadPhase 0 β (x : ℂ)) MeasureTheory.volume
+      0 (a - α / (2 * β)) := hc.intervalIntegrable _ _
+  have hs := intervalIntegral.integral_interval_sub_left hi1 hi2
+  rw [← hs]
+  refine (norm_sub_le _ _).trans ?_
+  have h1 := fresnel_le β (b - α / (2 * β)) hβ
+  have h2 := fresnel_le β (a - α / (2 * β)) hβ
+  have h3 : 4 / Real.sqrt β = 2 / Real.sqrt β + 2 / Real.sqrt β := by ring
+  linarith
+
 end ThreeTen
 end DirichletDivisor
