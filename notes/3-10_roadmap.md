@@ -188,7 +188,7 @@ finite-machine `initList` configuration. It returns either the halted
 quotient-one endpoint, or a normalized restart endpoint for
 `q' = n / Nat.minFac n > 1`: every quotient work stack and every
 original minFac stack is empty, the next-input buffer contains the reverse
-encoding of (q'), and the persistent cofactor contains its canonical
+encoding of `q'`, and the persistent cofactor contains its canonical
 encoding. The first-round allowance is the explicit division bound plus
 the actual number of dispatcher/cleanup transitions.
 
