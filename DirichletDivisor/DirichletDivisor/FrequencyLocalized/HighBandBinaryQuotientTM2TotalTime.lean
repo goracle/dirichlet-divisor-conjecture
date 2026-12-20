@@ -144,6 +144,167 @@ theorem quotientRestartFactorRoundBudget_le
   simp only [quotientRoundPolynomialCoefficient]
   nlinarith
 
+
+/-- Re-index an EvalsTo witness along an equality of end configurations,
+keeping the step count. -/
+private theorem evalsTo_cast_end
+    {C : Type*} {step : C → Option C} {a b b' : C}
+    (h : StateTransition.EvalsTo step a (some b)) (hb : b = b') :
+    ∃ h' : StateTransition.EvalsTo step a (some b'), h'.steps = h.steps := by
+  subst hb
+  exact ⟨h, rfl⟩
+
+/-- Exact polynomial allowance for the controller suffix following a
+complete restart factor round. -/
+def quotientRestartDispatcherOverhead (q : ℕ) : ℕ :=
+  2 * (Computability.encodeNat q).length +
+    5 * quotientDivisionStackLengthBound
+      ((Computability.encodeNat q).length + 1) + 10
+
+/-- Strong induction with a uniform one-round budget. The total number of
+rounds is exactly the repeated-factorization count, so the aggregate
+execution uses at most that count times the uniform per-round allowance. -/
+theorem quotientRestartFactorization_halts_evalsInTime_le_round_count
+    (M : HighBandMinFacMachine) (N T : ℕ)
+    (hRoundBudget : ∀ q : ℕ, 1 < q → q ≤ N →
+      quotientRestartFactorRoundTimeBound M q
+          (Computability.encodeNat q).reverse +
+        quotientRestartDispatcherOverhead q ≤ T) :
+    ∀ q : ℕ, q ≤ N → 1 < q →
+      ∀ (S : QuotientControllerGadgetStacks M)
+        (state : QuotientLiftGlobalState M),
+        QuotientRestartStateInvariant M q S →
+      ∃ final : Turing.TM2.Cfg
+          (QuotientLiftGlobalAlphabet M)
+          (QuotientLiftGlobalLabel M)
+          (QuotientLiftGlobalState M),
+        ∃ totalSteps : ℕ,
+          Nonempty (StateTransition.EvalsToInTime
+            (Turing.TM2.step (highBandMinFacQuotientProgram M))
+            { l := some (Sum.inr (.inl (true, true)))
+              var := state
+              stk := S }
+            (some final) totalSteps)
+          ∧ final.l = none
+          ∧ totalSteps ≤ highBandRepeatedMinFacCount q * T := by
+  intro q
+  induction q using Nat.strong_induction_on with
+  | _ q ih =>
+      intro hqN hq S state hInv
+      obtain ⟨roundFinal, extraSteps, hRoundTime, hRoundResult⟩ :=
+        quotientRestartFactorRound_successor_evalsInTime
+          M q hq S state hInv
+      have hExtraBound := hRoundResult.2
+      have hRoundAllowance :
+          quotientRestartFactorRoundTimeBound M q
+              (Computability.encodeNat q).reverse + extraSteps ≤ T := by
+        exact (Nat.add_le_add_left hExtraBound _).trans
+          (hRoundBudget q hq hqN)
+      have hCountRec :=
+        highBandRepeatedMinFacCount_div_minFac q hq
+      rcases hRoundResult.1 with hTerminal | hRestart
+      · have hCountPositive :
+            1 ≤ highBandRepeatedMinFacCount q := by
+          rw [hCountRec]
+          omega
+        have hTotalBound :
+            quotientRestartFactorRoundTimeBound M q
+                (Computability.encodeNat q).reverse + extraSteps ≤
+              highBandRepeatedMinFacCount q * T := by
+          calc
+            quotientRestartFactorRoundTimeBound M q
+                (Computability.encodeNat q).reverse + extraSteps ≤ T :=
+              hRoundAllowance
+            _ = 1 * T := by simp
+            _ ≤ highBandRepeatedMinFacCount q * T :=
+              Nat.mul_le_mul_right T hCountPositive
+        exact ⟨roundFinal,
+          quotientRestartFactorRoundTimeBound M q
+            (Computability.encodeNat q).reverse + extraSteps,
+          hRoundTime, hTerminal.1, hTotalBound⟩
+      · rcases hRestart with
+          ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant,
+            _hAccumulator⟩
+        have hMinFacPrime : Nat.Prime (Nat.minFac q) :=
+          Nat.minFac_prime (by omega)
+        have hDecrease :
+            q / Nat.minFac q < q :=
+          Nat.div_lt_self (by omega) hMinFacPrime.one_lt
+        have hNextBound : q / Nat.minFac q ≤ N := by omega
+        obtain ⟨final, nextSteps, hNextTime, hFinalHalt, hNextCost⟩ :=
+          ih (q / Nat.minFac q) hDecrease hNextBound hNextGtOne
+            roundFinal.stk (quotientEmbedState M none) hNextInvariant
+        obtain ⟨hRoundTimed⟩ := hRoundTime
+        obtain ⟨hNextTimed⟩ := hNextTime
+        let startCfg : Turing.TM2.Cfg
+            (QuotientLiftGlobalAlphabet M)
+            (QuotientLiftGlobalLabel M)
+            (QuotientLiftGlobalState M) :=
+          { l := some (Sum.inr (.inl (true, true)))
+            var := state
+            stk := S }
+        let nextStart : Turing.TM2.Cfg
+            (QuotientLiftGlobalAlphabet M)
+            (QuotientLiftGlobalLabel M)
+            (QuotientLiftGlobalState M) :=
+          { l := some (Sum.inr (.inl (true, true)))
+            var := quotientEmbedState M none
+            stk := roundFinal.stk }
+        have hRoundEnd : roundFinal = nextStart := by
+          have key : ∀ (r : Turing.TM2.Cfg
+              (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M)
+              (QuotientLiftGlobalState M))
+              (a : Option (QuotientLiftGlobalLabel M))
+              (b : QuotientLiftGlobalState M),
+              r.l = a → r.var = b →
+                r = { l := a, var := b, stk := r.stk } := by
+            intro r a b h1 h2
+            rcases r with ⟨l, v, st⟩
+            change l = a at h1
+            change v = b at h2
+            subst h1
+            subst h2
+            rfl
+          exact key roundFinal _ _ hRestartLabel hRestartState
+        let hRoundRun : StateTransition.EvalsTo
+            (Turing.TM2.step (highBandMinFacQuotientProgram M))
+            startCfg (some roundFinal) :=
+          ⟨hRoundTimed.steps, hRoundTimed.evals_in_steps⟩
+        obtain ⟨hRoundRun', hRoundSteps⟩ :=
+          evalsTo_cast_end hRoundRun hRoundEnd
+        let hNextRun : StateTransition.EvalsTo
+            (Turing.TM2.step (highBandMinFacQuotientProgram M))
+            nextStart (some final) :=
+          ⟨hNextTimed.steps, hNextTimed.evals_in_steps⟩
+        let hAll := StateTransition.EvalsTo.trans
+          (Turing.TM2.step (highBandMinFacQuotientProgram M))
+          startCfg nextStart (some final) hRoundRun' hNextRun
+        let roundAllowance :=
+          quotientRestartFactorRoundTimeBound M q
+            (Computability.encodeNat q).reverse + extraSteps
+        have hAllBound :
+            hAll.steps ≤ roundAllowance + nextSteps := by
+          calc
+            hAll.steps = hNextRun.steps + hRoundRun'.steps := rfl
+            _ ≤ nextSteps + roundAllowance := by
+              rw [hRoundSteps]
+              exact Nat.add_le_add hNextTimed.steps_le_m hRoundTimed.steps_le_m
+            _ = roundAllowance + nextSteps := Nat.add_comm _ _
+        have hTotalBound :
+            hAll.steps ≤ highBandRepeatedMinFacCount q * T := by
+          calc
+            hAll.steps ≤ roundAllowance + nextSteps := hAllBound
+            _ ≤ T + highBandRepeatedMinFacCount
+                  (q / Nat.minFac q) * T :=
+              Nat.add_le_add hRoundAllowance hNextCost
+            _ = (highBandRepeatedMinFacCount
+                  (q / Nat.minFac q) + 1) * T := by ring
+            _ = highBandRepeatedMinFacCount q * T := by
+              rw [← hCountRec]
+        refine ⟨final, roundAllowance + nextSteps, ?_, hFinalHalt, hTotalBound⟩
+        exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+
 end HighBandBinaryQuotientTM2TotalTime
 end ThreeTen
 end DirichletDivisor
