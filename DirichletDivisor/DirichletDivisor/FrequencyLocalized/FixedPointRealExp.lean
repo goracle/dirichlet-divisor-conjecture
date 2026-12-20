@@ -352,17 +352,21 @@ theorem expRealWide_error_le
         div_le_div_of_nonneg_right hbudget (le_of_lt hD)
       _ = 1 / (2 : ℝ) ^ p := by
         field_simp
+  have hbudgetUnit :
+      (4 : ℝ) ^ k * (e + 1 / 2 ^ q) ≤ 1 := by
+    calc
+      (4 : ℝ) ^ k * (e + 1 / 2 ^ q) ≤ 1 / (2 : ℝ) ^ p := hbudget'
       _ ≤ 1 := by
         have hp : (1 : ℝ) ≤ (2 : ℝ) ^ p := by positivity
         exact one_div_le_one_div_of_le (by norm_num) hp
-  have hrec := realExpSquareError_le_four_pow q k e he hbudget'
+  have hrec := realExpSquareError_le_four_pow q k e he hbudgetUnit
   have h := expRealWide_error q k T hT hTneg
   have herror :
       realExpSquareError q e k ≤ 1 / 2 ^ p := by
     calc
       realExpSquareError q e k ≤
           (4 : ℝ) ^ k * (e + 1 / 2 ^ q) := hrec k le_rfl
-      _ ≤ 1 := hbudget'
+      _ ≤ 1 / 2 ^ p := hbudget'
   exact h.trans (by simpa [e] using herror)
 
 
