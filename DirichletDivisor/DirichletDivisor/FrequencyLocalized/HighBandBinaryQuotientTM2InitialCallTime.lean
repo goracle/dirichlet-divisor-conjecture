@@ -26,8 +26,6 @@ namespace HighBandBinaryQuotientTM2InitialCallTime
 
 open Computability
 open StateTransition
-open HighBandBinaryQuotientTM2ControllerGadgets
-open HighBandBinaryQuotientTM2ControllerDividendRun
 open HighBandBinaryQuotientTM2ControllerTime
 open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
@@ -78,7 +76,7 @@ private theorem quotientPrepareDividend_stepAux_state_irrel
   simp [quotientPrepareDividendStmt, Turing.TM2.stepAux]
 
 /-- A concrete transition is an EvalsTo witness with one step. -/
-private theorem evalsTo_of_step
+private def evalsTo_of_step
     {σ : Type*} (step : σ → Option σ) (a b : σ)
     (h : step a = some b) :
     StateTransition.EvalsTo step a (some b) := by
@@ -198,14 +196,14 @@ single-call minFac time plus 3L+3 controller transitions. -/
 theorem quotientInitialToMinFacReturn_evalsInTime
     (M : HighBandMinFacMachine) (n : ℕ) :
     ∃ base : QuotientAuxStackFamily M,
-      StateTransition.EvalsToInTime
+      Nonempty (StateTransition.EvalsToInTime
         (Turing.TM2.step (highBandMinFacQuotientProgram M))
         (Turing.initList (highBandMinFacQuotientFinTM2 M)
           (highBandMinFacQuotientInput M n))
         (some (quotientMinFacCfgOver M base
           (highBandMinFacHaltConfig M n)))
         (M.machine.time (Computability.encodeNat n).length +
-          3 * (Computability.encodeNat n).length + 3) := by
+          3 * (Computability.encodeNat n).length + 3)) := by
   classical
   let bits := Computability.encodeNat n
   obtain ⟨Sfinal, hPrelude, hPreludeSteps, hInput, hCofactor,
@@ -265,6 +263,8 @@ theorem quotientInitialToMinFacReturn_evalsInTime
       ∀ k : M.machine.tm.K,
         S₁ (.inl k) = (c₀.stk k).map some := by
     intro k
+    show quotientPrepareDividendRunStacks M S₀ bits (Sum.inl k) =
+      List.map some (c₀.stk k)
     rw [quotientPrepareDividendRunStacks_preserves_minFac M S₀ bits k]
     by_cases hk : k = M.machine.tm.k₀
     · subst k
@@ -294,7 +294,7 @@ theorem quotientInitialToMinFacReturn_evalsInTime
 
   have hMinFacTime :=
     quotientMinFacCall_evals_in_time_over M base n
-  have hMinFacEvals :
+  let hMinFacEvals :
       StateTransition.EvalsTo
         (Turing.TM2.step (highBandMinFacQuotientProgram M))
         (quotientMinFacCfgOver M base c₀)
@@ -327,7 +327,9 @@ theorem quotientInitialToMinFacReturn_evalsInTime
         hMinFacTime.steps + (bits.length + 1) +
           (2 * (highBandMinFacQuotientInput M n).length + 2) := by
     change hMinFacCast.steps + (hPrepCast.steps + hPrelude.steps) = _
-    rw [hMinFacCastSteps, hPrepCastSteps, hPrepSteps, hPreludeSteps]
+    have hEv : hMinFacEvals.steps = hMinFacTime.steps := rfl
+    rw [hMinFacCastSteps, hPrepCastSteps, hPrepSteps, hPreludeSteps, hEv]
+    first | omega | skip
 
   have hInputLength :
       (highBandMinFacQuotientInput M n).length = bits.length := by
@@ -337,12 +339,13 @@ theorem quotientInitialToMinFacReturn_evalsInTime
       hAll.steps ≤
         M.machine.time (Computability.encodeNat n).length +
           3 * (Computability.encodeNat n).length + 3 := by
-    rw [hAllSteps, hInputLength]
     have hTime := hMinFacTime.steps_le_m
+    have hb : bits.length = (Computability.encodeNat n).length := rfl
+    rw [hAllSteps]
     omega
 
   refine ⟨base, ?_⟩
-  exact ⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩
+  exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
 end HighBandBinaryQuotientTM2InitialCallTime
 end ThreeTen
