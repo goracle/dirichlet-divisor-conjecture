@@ -31,7 +31,7 @@ theorem highBandDyadicPairBudget_le_self :
         (highBandFiniteBandCount N : ℝ) *
           ((highBandFactorizationPairSet N Y
             (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) *
-          ((Y : ℝ) / H) ≤ C * (N : ℝ) ^ (3 / 4 : ℝ) := by
+          ((Y : ℝ) / H) ≤ (N : ℝ) := by
   obtain ⟨Nwin, hNwin, hwindow⟩ :=
     highBand_common_window_radius_lt_self
   obtain ⟨Cτ, hCτ, hTau⟩ :=
@@ -106,9 +106,25 @@ theorem highBandDyadicPairBudget_le_self :
         congr 1
         rw [← Real.rpow_natCast, ← Real.rpow_mul hNpos.le]
         norm_num
-  have hYbound :
-      (Y : ℝ) ≤ (N : ℝ) ^ (11 / 30 : ℝ) :=
-    cubic_nat_le_rpow_of_pow30 N Y hY
+  have hYcast : (Y : ℝ) ^ 30 ≤ (N : ℝ) ^ 11 := by
+    exact_mod_cast hY
+  have hYroot :
+      ((Y : ℝ) ^ 30) ^ (1 / 30 : ℝ) ≤
+        ((N : ℝ) ^ 11) ^ (1 / 30 : ℝ) :=
+    Real.rpow_le_rpow (by positivity) hYcast (by norm_num)
+  have hYrootLeft :
+      ((Y : ℝ) ^ 30) ^ (1 / 30 : ℝ) = (Y : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg Y)]
+    norm_num
+  have hYrootRight :
+      ((N : ℝ) ^ 11) ^ (1 / 30 : ℝ) =
+        (N : ℝ) ^ (11 / 30 : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg N)]
+    congr 1
+    ring
+  have hYbound : (Y : ℝ) ≤ (N : ℝ) ^ (11 / 30 : ℝ) := by
+    rw [← hYrootLeft, hYrootRight]
+    exact hYroot
   have hYoverH :
       (Y : ℝ) / H ≤ (N : ℝ) ^ (3 / 10 : ℝ) := by
     calc
