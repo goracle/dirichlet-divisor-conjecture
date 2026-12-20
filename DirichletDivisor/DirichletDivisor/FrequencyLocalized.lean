@@ -80,6 +80,7 @@ import DirichletDivisor.FrequencyLocalized.GaussianContourShift
 import DirichletDivisor.FrequencyLocalized.QuadSmallBeta
 import DirichletDivisor.FrequencyLocalized.LinearPhaseMoments
 import DirichletDivisor.FrequencyLocalized.QuadAssemble
+import DirichletDivisor.FrequencyLocalized.QuadFresnel
 import DirichletDivisor.FrequencyLocalized.LowMidEvaluatorBridge
 import DirichletDivisor.FrequencyLocalized.TruncatedThetaReduction
 import DirichletDivisor.FrequencyLocalized.MordellKernel
