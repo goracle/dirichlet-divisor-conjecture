@@ -11,7 +11,7 @@
 > (`N^(29/90)` at current parameters, too slow) but re-balances to the exponent `11/36 ~ 0.3056` with `H=N^(1/18)`, `X0=N^(11/36)`, `Y=N^(13/36)`.
 > Decision: the target stays 3/10; the elementary route is insurance only.
 
-## Authoritative live checkpoint (2026-12-20; repeated-machine termination green)
+## Authoritative live checkpoint (2026-12-20; timed public-input-to-halt build-green)
 
 This section supersedes older progress snapshots and stale "awaiting
 validation" statements below. Historical sections remain useful for design
@@ -20,10 +20,14 @@ rationale; the live machine status is summarized here.
 **User-confirmed green baseline:** the combined finite TM2 table, initial
 public-input copy/restore, first factor round, actual minFac execution over
 live wrapper stacks, full factor/division/dispatch path, all-sixteen-stack
-quotient reset, embedded-minFac stack reset, even/odd restart reload, and
-strong-induction termination theorem are now build-validated. The theorem
-`highBandMinFacQuotient_halts` proves the single fixed combined TM2 table
-reaches a halted configuration for every positive input.
+quotient reset, embedded-minFac stack reset, even/odd restart reload,
+strong-induction termination, accumulator decoder/product correctness, and
+the complete timed public-input-to-halt chain are build-validated. In
+particular, `quotientInitialFactorization_halts_evalsInTime` gives one
+`EvalsToInTime` witness from the genuine public `Turing.initList` input to a
+halted configuration for every positive input. The older
+`highBandMinFacQuotient_halts` remains the untimed single-table termination
+result.
 
 - The combined table contains the external single-call minFac machine, the
   persistent controller, the compiled quotient syntax tree, and finite
@@ -79,8 +83,9 @@ bound
 `C_syntax * (n * (14*w + 21) + 7*w + 8)`, where
 `C_syntax = syntaxSize(binaryQuotientProgram)`. The Cost module also
 packages this as a timed subroutine theorem over arbitrary live wrapper
-stacks. These modules were added after the user's last green build and
-remain build-pending.
+stacks. The user subsequently confirmed a full repository build green with both
+modules and their umbrella imports. The exact compiled quotient transition
+majorant is now part of the validated baseline.
 
 **Controller-loop transition counts (user-confirmed green):**
 `HighBandBinaryQuotientTM2ControllerTime.lean` applies the reusable
@@ -125,7 +130,7 @@ empties copy scratch and next-input buffers, preserves the initially empty
 factor accumulator, and leaves every non-input minFac stack empty. This
 module is included in the user's green baseline.
 
-**Timed first minFac-call composition (base theorem user-confirmed green; setup-contract extension pending validation, 2026-12-20):**
+**Timed first minFac-call composition (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2InitialCallTime.lean` generalizes the dividend
 preparation timing lemma to the actual global state emitted by the public
 prelude. This matters because the first dividend pop overwrites that state;
@@ -140,10 +145,10 @@ It reaches the real combined-table minFac-return configuration with total
 time at most `M.machine.time L + 3*L + 3`, where
 `L = (Computability.encodeNat n).length`. The module is imported by
 `FrequencyLocalized.lean`, and the user has now confirmed the full build green.
-A later source edit strengthens the theorem with the exact
+The strengthened theorem also exposes the exact
 `HighBandBinaryQuotientSetupStart` contract at that same minFac-return
-snapshot, conditional on positive input; that extension has not yet been
-validated by a local build.
+snapshot, conditional on positive input; the user has since confirmed that
+extension green as part of the full timed public-input-to-halt build.
 
 **Timed factor setup and compiled quotient (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2FactorRoundTime.lean` adds the global-state timing
@@ -159,7 +164,7 @@ accumulator and controller stacks. The combined setup-plus-division bound is
 `C_syntax=progNodeCount(binaryQuotientProgram)`. The user confirmed the full
 repository build green after this module was added and imported.
 
-**Public input through the first compiled quotient (source-added; awaiting local build, 2026-12-20):**
+**Public input through the first compiled quotient (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2InitialCallTime.lean` now exposes the setup
 contract from the actual public-input path and composes it with
 `quotientSetupAndDivision_evalsInTime`. The new theorem
@@ -173,13 +178,12 @@ allowance is
 `M.machine.time(L) + 3*L + 3 + (2*e + 2*w + 4)
   + C*(w*(14*w + 21) + 7*w + 8)`.
 The setup contract is derived from the actual first-call stack snapshot,
-not assumed as an independent precondition. This theorem currently stops
-before the quotient-one/even/odd dispatcher suffix; it is not yet a timed
-public-input-to-halt theorem and does not yet compose the first round with
-the clean-restart strong induction. The extension is source-added and has
-not been locally compiled.
+not assumed as an independent precondition. This intermediate theorem stops at the division-return port; the later
+timed branch theorem and strong induction now complete the public-input-to-
+halt chain. The user has confirmed the entire dependency chain and umbrella
+imports green.
 
-**Timed public-input first round and repeated factorization (source-added; awaiting local build, 2026-12-20):**
+**Timed public-input first round and repeated factorization (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2InitialFactorizationTime.lean` now appends
 the actual quotient-one/even/odd dispatcher suffix to the timed public
 first-division theorem. The first-round theorem
@@ -198,8 +202,8 @@ composes this first public round with
 `EvalsToInTime` witness from the public `initList` input to a halted
 configuration for every positive input. This is a finite-time theorem, not
 yet the desired uniform asymptotic theorem: the later-round allowance is
-still an existential sum of actual per-round costs, and the new module has
-not yet been locally compiled. The extension also does not replace the
+still an existential sum of actual per-round costs, and the user has since confirmed the complete module and dependency chain
+green. The extension also does not replace the
 separate accumulator/product correctness theorem.
 
 **Timed nonterminal stream and cofactor restoration (user-confirmed green, 2026-12-20):**
@@ -267,11 +271,10 @@ and the existing factor-round setup/compiler majorant. Its endpoint is the
 compiled quotient-program return configuration. The theorem now also exposes
 the exact `HighBandBinaryQuotientSetupStart` contract for that same return
 snapshot, allowing the post-division arithmetic proof to consume precisely
-the stacks that were timed. The user confirmed the base timed factor-round theorem green. A follow-up
-source edit exposes the exact setup contract for that return snapshot; this
-extension awaits local build validation.
+the stacks that were timed. The user has confirmed the base theorem and the follow-up exact setup
+contract green in the full timed factorization build.
 
-**Timed complete factor round plus post-division dispatch (base theorem user-confirmed green; endpoint-contract extension pending validation):**
+**Timed complete factor round plus post-division dispatch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime.lean` composes
 restart loading/preparation, the actual minFac runtime, factor capture and
 compiled restoring division, then the real quotient-one/even/odd branch.
@@ -279,10 +282,9 @@ A subsequent source extension strengthens its result with the complete
 restart-state contract: all quotient/minFac work stacks are empty, the
 reduced quotient is encoded on both persistent buffers, the restart state is
 normalized, and the factor accumulator records the extracted minFac. The
-base timed branch-composition theorem was user-build-confirmed green; the
-stronger endpoint-contract extension awaits local build validation.
+base timed branch-composition theorem was user-build-confirmed green; the stronger endpoint-contract extension is now user-build-confirmed green.
 
-**Well-founded repeated-round timing (source-added; awaiting build validation):**
+**Well-founded repeated-round timing (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2RestartFactorizationTime.lean` packages the clean
 restart snapshot as `QuotientRestartStateInvariant`, proves one timed round
 either halts or returns the same invariant for `q / Nat.minFac q`, and
@@ -291,15 +293,28 @@ rounds by strong induction. The current theorem proves finite-time
 termination for an arbitrary clean restart snapshot, with an existential
 sum of the per-round timing allowances. It does not yet prove an explicit
 uniform asymptotic bound for that sum or start from the public input
-configuration. The module and umbrella import are committed; local build
-validation is pending.
+configuration. The module and umbrella import are user-build-confirmed green.
 
-**Remaining factoring-runtime obligations:** validate the strengthened
-one-round endpoint contract, strong-induction module, and complete timed
-public-input-to-halt chain; derive a uniform asymptotic majorant for the
-accumulated per-round bounds (including controller cleanup lengths); then
-combine timed execution with the accumulator/product correctness theorem
-and package the public combined machine as one `TM2OutputsInTime` witness.
+**Remaining factoring-runtime obligations:** (1) replace the actual five-stack
+cleanup lengths in each dispatcher suffix by a uniform width-dependent
+majorant; (2) sum the per-round machine and wrapper costs under the
+subexponential single-call `Nat.minFac` hypothesis; (3) combine the timed
+execution with the already-green accumulator/product correctness result and
+package the public combined machine as one `TM2OutputsInTime` witness. The
+public-input-to-halt *termination trace* is already green; the missing piece
+is the explicit global time majorant, not another reachability bridge.
+
+**New source-level stack-growth estimate (added 2026-12-20; local build pending):**
+`HighBandBinaryQuotientProgStackBounds.lean` proves that for any well-formed
+source program, the length of every stack after execution is at most its
+initial length plus the source-program cost. Specializing to the fixed
+quotient program and its established cost estimate gives
+`initialStackLength + n*(14*w+21) + 7*w + 7` for each of the 16 quotient
+stacks. This is intended to control the five retained stack lengths charged
+by terminal and nonterminal cleanup. The generic lemma and its specialization
+are committed and imported by the umbrella module, but this new increment
+has not yet been validated by the user's local build; it does not yet prove
+the dispatcher suffix bound on its own.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
@@ -990,7 +1005,7 @@ The key results are:
 
 The user has confirmed the build green through this module.
 
-## Public-input first round and next-input reload (2026-12-18; build pending)
+## Historical public-input first-round checkpoint (2026-12-18; superseded by the 2026-12-20 timed result)
 
 HighBandBinaryQuotientTM2InitialInput.lean is imported by FrequencyLocalized.lean.
 
@@ -1021,8 +1036,8 @@ that snapshot with the load-input trace and the next minFac/quotient round.
 The accumulated-factor/current-cofactor product invariant, canonical
 factor-list output, and combined TM2 time bound remain open.
 
-Validation: this module and its restart-load extension were added after the
-latest user-confirmed green build. They have not yet been compiled. Treat
-HighBandBinaryQuotientTM2InitialInput.lean as source-added but build-pending.
+Historical validation note from 2026-12-18: this section predates the timed
+public-input-to-halt theorem. Its former build-pending status is superseded
+by the user-confirmed green baseline above.
 Keep the previous completion estimate unchanged until the next local lake
 build passes.
