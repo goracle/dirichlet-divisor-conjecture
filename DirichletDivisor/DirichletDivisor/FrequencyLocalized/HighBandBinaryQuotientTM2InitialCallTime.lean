@@ -36,6 +36,7 @@ open HighBandBinaryQuotientTM2InitialInputTime
 open HighBandBinaryQuotientTM2InitialPreludeTime
 open HighBandBinaryQuotientTM2MinFacCall
 open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
 open HighBandBinaryQuotientTM2FactorRoundTime
