@@ -24,8 +24,10 @@ open Computability
 open StateTransition
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2InitialInput
+open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientTM2RestartFactorRoundTime
 open HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime
 
@@ -94,7 +96,7 @@ theorem quotientRestartFactorRound_successor_evalsInTime
       simp [Computability.encodeNat, Computability.encodeNum]
     have hQuotientNeOne : q / Nat.minFac q ≠ 1 := by
       intro hOne
-      have hBad : Computability.encodeNat (1 : ℕ) = false :: _ := by
+      have hBad : Computability.encodeNat (1 : ℕ) = false :: tail := by
         simpa [hOne] using hEncoding
       rw [hOneEncoding] at hBad
       cases hBad
@@ -130,7 +132,7 @@ theorem quotientRestartFactorRound_successor_evalsInTime
       simp [Computability.encodeNat, Computability.encodeNum]
     have hQuotientNeOne : q / Nat.minFac q ≠ 1 := by
       intro hOne
-      have hBad : Computability.encodeNat (1 : ℕ) = true :: _ :: _ := by
+      have hBad : Computability.encodeNat (1 : ℕ) = true :: bit :: tail := by
         simpa [hOne] using hEncoding
       rw [hOneEncoding] at hBad
       cases hBad
