@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2CompileTime
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientStripCost
 
 @[expose] public section
 
@@ -132,6 +133,25 @@ theorem binaryQuotientTM2Program_evalsTo_le (state : Option Bool) (S : Stacks) :
       hRun.steps ≤ progSize binaryQuotientProgram * (Prog.cost binaryQuotientProgram S + 1) := by
   obtain ⟨state', hRun, hSteps⟩ := binaryQuotientTM2Program_evalsTo state S
   exact ⟨state', hRun, hSteps ▸ compiledCost_le binaryQuotientProgram S⟩
+
+/-- **Concrete timed quotient run.**  From a valid fixed-width quotient input (`n`-bit dividend,
+width `w`) the compiled TM2 program reaches the source-program output in at most
+`progSize * (n * (14 w + 21) + 7 w + 8)` transitions. -/
+theorem binaryQuotientTM2Program_evalsTo_concrete (w d : ℕ) (marks bits : List Bool)
+    (S : Stacks) (state : Option Bool)
+    (h : HighBandBinaryQuotientComposition.HighBandBinaryQuotientInput w d marks bits S) :
+    ∃ state', ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step binaryQuotientTM2Program)
+      (quotientConfig binaryQuotientProgram
+        (some (progNodeEntry binaryQuotientProgram)) state S)
+      (some (quotientConfig binaryQuotientProgram none state'
+        (Prog.exec binaryQuotientProgram S))),
+      hRun.steps ≤ progSize binaryQuotientProgram *
+        (bits.length * (14 * w + 21) + 7 * w + 8) := by
+  obtain ⟨state', hRun, hle⟩ := binaryQuotientTM2Program_evalsTo_le state S
+  have hc := HighBandBinaryQuotientProgram.HighBandBinaryQuotientCost.binaryQuotientProgram_cost_le w d marks bits S h
+  refine ⟨state', hRun, hle.trans (Nat.mul_le_mul_left _ ?_)⟩
+  omega
 
 end HighBandBinaryQuotientTM2CompileTime
 end ThreeTen
