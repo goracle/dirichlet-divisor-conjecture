@@ -74,9 +74,9 @@ transfers entrywise table error to the full sum.
 exp(-(2/sqrt 6)*sqrt(abs xi))`. The user has confirmed that these
 foundations are included in the green build.
 
-**Periodic trapezoidal evaluation (source-added after the latest green
-build; awaiting validation):** `HighBandKernelFourierCoefficients.lean`
-proves the exact periodized coefficient formula
+**Periodic trapezoidal evaluation (user-confirmed build-green,
+2026-12-20):** `HighBandKernelFourierCoefficients.lean` proves the exact
+periodized coefficient formula
 `c_n(xi)=(3/4)*K_complex(xi-3*n/4)`. The finite-sample identity in
 `HighBandKernelTrapezoid.lean` shows that averaging M equally spaced
 samples selects exactly the Fourier modes divisible by M.
@@ -89,8 +89,8 @@ quadrature error and propagates it through the actual dyadic interiors with
 the shared once-per-product pair-set multiplier
 `J*|P_common|*(Y/H)`.
 
-**Shared pair budget and total quadrature error (source-added after that
-green build; awaiting validation):** `HighBandKernelQuadraturePairBudget.lean`
+**Shared pair budget and total quadrature error (user-confirmed
+build-green, 2026-12-20):** `HighBandKernelQuadraturePairBudget.lean`
 uses the balanced common-window count, `Y/H <= N^(3/10)`, the divisor
 function `N^(1/20)` envelope, and logarithmic absorption to prove
 `J*|P_common|*(Y/H) <= N` for sufficiently large balanced inputs.
@@ -100,13 +100,52 @@ discretization error `<=1/N`. The final theorem takes the maximum of the
 pair-budget threshold and the trapezoid numerical threshold, so neither is
 silently assumed.
 
-**Next checkpoint:** build-validate the Fourier coefficient, summability,
-alias, trapezoidal, and pair-budget modules together. Then implement
-certified fixed-point values for the periodized Gevrey integrand at the
-`O((log N)^2)) sample points and charge their bit-time across all actual
-pair evaluations. The aggregate signed tail bound `<=1/N` is already
-build-green; the external single-call minFac theorem remains an explicit
-conditional factoring premise.
+**Certified fixed-point primitive building blocks (user-confirmed
+build-green through source HEAD `41301721`, 2026-12-20):**
+`FixedPointRealExp.lean` provides the real exponential on nonpositive
+dyadic arguments using rounded Horner evaluation and repeated squaring;
+`FixedPointBump.lean` reduces an interior dyadic bump value to one rounded
+integer division and this real-exponential evaluator, with an explicit
+error budget. `HighBandKernelFixedPointSamples.lean` combines this with
+the fixed-point arithmetic layer to certify normalized dyadic `eta`
+samples, fixed-point phase and real-exponential wrappers, and transfer
+entrywise errors through the normalized finite mean without an extra
+sample-count factor.
+
+The same module now records the exact primitive
+`P(x)=∫[-1,x] eta(u) du`, proves
+`highThetaBand(v)=P(6v-5)-P(3v-5)`, and transfers a uniform primitive
+error `eps` to the complete weighted cutoff
+`highThetaBand(v)*v^(-2)` with error at most `9*eps/2` on the active
+support. This is an exact analytic adapter, not yet a numerical primitive
+evaluator: the hypothesis `primitiveApprox` is still abstract.
+
+**Next high-mode implementation checkpoint:** construct a uniform,
+algorithmically evaluable approximation to `P(x)` from the certified
+dyadic `eta` samples, including the endpoint clamp outside `[-1,1]`.
+A promising route is the period-2 Fourier expansion of `eta`: its Fourier
+coefficients are half of `Fs(0,0,-n/2)`, and the existing Gevrey estimate
+`Fs_norm_le_exp` gives stretched-exponential coefficient decay. Truncate
+at `K=C(log N)^2`, approximate the coefficients by a dyadic-grid DFT
+(using the existing pointwise `eta` certificates), and integrate the
+finite Fourier series explicitly. The finite primitive is
+`P_K(x)=c_0(x+1)+Σ_{0<|n|<=K} c_n
+(e^{π i n x}-(-1)^n)/(π i n)`.
+The proof ledger must separately cover Fourier truncation, DFT aliasing,
+fixed-point sample/phase/reciprocal-`π` errors, endpoint rounding, and the
+final uniform primitive error. Then combine with the already-green kernel
+sample mean and pair-set multiplier: since that multiplier is at most N,
+the uniform kernel approximation error must be at most `N^(-2)` to leave
+at most `1/N` in the aggregate. Finally prove the polylogarithmic
+bit-operation cost for coefficient construction and per-node primitive
+evaluation. The analytic kernel trapezoid/alias theorem and pair budget are
+closed; do not spend time reopening them.
+
+The aggregate signed tail bound `<=1/N` and repeated-factorization
+machine-to-window theorem are already build-green. The only factoring
+hypothesis remains the external one-call `Nat.minFac` subexponential
+machine bound; it is explicitly conditional and AI-generated/not
+human-audited.
 
 ---
 
