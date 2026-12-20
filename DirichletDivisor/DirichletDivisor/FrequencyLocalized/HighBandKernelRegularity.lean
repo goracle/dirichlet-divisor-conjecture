@@ -163,6 +163,82 @@ theorem highBandKernel_lipschitz (ξ ζ : ℝ) :
           simpa only [Real.norm_eq_abs] using hnorm
     _ = 12 * Real.pi * |ξ - ζ| := by norm_num; ring
 
+
+/-- Uniform pointwise bound for the compactly supported kernel integrand. -/
+private theorem highBandKernel_integrand_abs_bound
+    (ξ v : ℝ)
+    (hv : v ∈ Set.uIoc (2 / 3 : ℝ) 2) :
+    ‖highThetaBand v * v ^ (-2 : ℝ) *
+        Real.cos (2 * Real.pi * ξ * v)‖ ≤ 9 / 4 := by
+  rw [Set.uIoc_of_le (by norm_num : (2 / 3 : ℝ) ≤ 2)] at hv
+  have hvpos : 0 < v := by
+    rcases hv with ⟨hvlo, _⟩
+    linarith
+  have hband0 : 0 ≤ highThetaBand v :=
+    highThetaBand_nonneg v (le_of_lt hvpos)
+  have hband1 : highThetaBand v ≤ 1 := highThetaBand_le_one v
+  have hpow0 : 0 ≤ v ^ (-2 : ℝ) :=
+    Real.rpow_nonneg hvpos.le _
+  have hpow1 : v ^ (-2 : ℝ) ≤ 9 / 4 := by
+    rcases hv with ⟨hvlo, _⟩
+    calc
+      v ^ (-2 : ℝ) ≤ (2 / 3 : ℝ) ^ (-2 : ℝ) :=
+        Real.rpow_le_rpow_of_nonpos (by norm_num) hvlo (by norm_num)
+      _ = 9 / 4 := by norm_num
+  have hw0 : 0 ≤ highThetaBand v * v ^ (-2 : ℝ) :=
+    mul_nonneg hband0 hpow0
+  have hw1 : highThetaBand v * v ^ (-2 : ℝ) ≤ 9 / 4 := by
+    calc
+      highThetaBand v * v ^ (-2 : ℝ)
+          ≤ 1 * v ^ (-2 : ℝ) :=
+            mul_le_mul_of_nonneg_right hband1 hpow0
+      _ ≤ 1 * (9 / 4) :=
+            mul_le_mul_of_nonneg_left hpow1 (by norm_num)
+      _ = 9 / 4 := by ring
+  have hcos : ‖Real.cos (2 * Real.pi * ξ * v)‖ ≤ 1 := by
+    simpa only [Real.norm_eq_abs] using
+      (Real.abs_cos_le_one (2 * Real.pi * ξ * v))
+  calc
+    ‖highThetaBand v * v ^ (-2 : ℝ) *
+        Real.cos (2 * Real.pi * ξ * v)‖
+        = |highThetaBand v * v ^ (-2 : ℝ)| *
+            ‖Real.cos (2 * Real.pi * ξ * v)‖ := by
+              rw [norm_mul, Real.norm_eq_abs]
+    _ = (highThetaBand v * v ^ (-2 : ℝ)) *
+          ‖Real.cos (2 * Real.pi * ξ * v)‖ := by
+            rw [abs_of_nonneg hw0]
+    _ ≤ (9 / 4) * 1 :=
+      mul_le_mul hw1 hcos (by positivity) (by norm_num)
+    _ = 9 / 4 := by ring
+
+/-- The active kernel is uniformly bounded in magnitude by 3. -/
+theorem highBandKernel_abs_le_three (ξ : ℝ) :
+    |highBandKernel ξ| ≤ 3 := by
+  have hbound :
+      ∀ v ∈ Set.uIoc (2 / 3 : ℝ) 2,
+        ‖highThetaBand v * v ^ (-2 : ℝ) *
+            Real.cos (2 * Real.pi * ξ * v)‖ ≤ 9 / 4 := by
+    intro v hv
+    exact highBandKernel_integrand_abs_bound ξ v hv
+  have hnorm :=
+    intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := (2 / 3 : ℝ)) (b := (2 : ℝ))
+      (C := 9 / 4) hbound
+  calc
+    |highBandKernel ξ|
+        ≤ (9 / 4) * |(2 : ℝ) - 2 / 3| := by
+          simpa only [highBandKernel, Real.norm_eq_abs] using hnorm
+    _ = 3 := by norm_num
+
+/-- Evenness of the high-band Fourier kernel. -/
+theorem highBandKernel_even (ξ : ℝ) :
+    highBandKernel (-ξ) = highBandKernel ξ := by
+  unfold highBandKernel
+  apply intervalIntegral.integral_congr
+  intro v _
+  rw [show 2 * Real.pi * (-ξ) * v =
+      -(2 * Real.pi * ξ * v) by ring, Real.cos_neg]
+
 /-- Grid/interpolation corollary: a kernel value evaluated at a nearby
 grid point has absolute error at most 12*pi times the grid spacing. -/
 theorem highBandKernel_grid_error
