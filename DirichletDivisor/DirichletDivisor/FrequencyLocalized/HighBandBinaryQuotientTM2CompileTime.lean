@@ -50,6 +50,12 @@ def compiledCost : Prog → Stacks → ℕ
           if bit then compiledCost pt T else compiledCost pf T)
         (S k) S
 
+/-- Composition of `EvalsTo` witnesses (explicit-argument form of `EvalsTo.trans`). -/
+def evalsComp {σ : Type*} {f : σ → Option σ} {a b : σ} {c : Option σ}
+    (h₁ : StateTransition.EvalsTo f a (some b)) (h₂ : StateTransition.EvalsTo f b c) :
+    StateTransition.EvalsTo f a c :=
+  StateTransition.EvalsTo.trans _ _ _ _ h₁ h₂
+
 /-- One actual TM2 transition is a one-step `EvalsTo` witness. -/
 theorem quotient_evalsTo_of_step
     {c d : Turing.TM2.Cfg QuotientGamma
@@ -119,7 +125,7 @@ theorem compileLoop_evalsTo_of_body_traces
   have hLoop :
       ∀ (bits : List Bool) (T : Stacks) (v : Option Bool),
         T k = bits →
-        ∃ v' (hRun : StateTransition.EvalsTo
+        ∃ v', ∃ hRun : StateTransition.EvalsTo
           (Turing.TM2.step binaryQuotientTM2Program)
           (quotientConfig binaryQuotientProgram
             (some (embed (progNodeEntry (.loop k pt pf)))) v T)
@@ -187,7 +193,7 @@ theorem compileLoop_evalsTo_of_body_traces
                     bits (Prog.exec pf T₁) := by
               rfl
             refine ⟨v₂, ?_, ?_⟩
-            · simpa [hEq] using hHead.trans (hBody.trans hTail)
+            · simpa [hEq] using evalsComp hHead (evalsComp hBody hTail)
             · change hTail.steps + hBody.steps + hHead.steps =
                 Prog.loopCost k
                   (fun b U => if b then Prog.exec pt U else Prog.exec pf U)
@@ -222,7 +228,7 @@ theorem compileLoop_evalsTo_of_body_traces
                     bits (Prog.exec pt T₁) := by
               rfl
             refine ⟨v₂, ?_, ?_⟩
-            · simpa [hEq] using hHead.trans (hBody.trans hTail)
+            · simpa [hEq] using evalsComp hHead (evalsComp hBody hTail)
             · change hTail.steps + hBody.steps + hHead.steps =
                 Prog.loopCost k
                   (fun b U => if b then Prog.exec pt U else Prog.exec pf U)
@@ -305,7 +311,7 @@ theorem binaryQuotientTM2Program_evalsTo_exec
               (exit := exit) (ctx := QuotientCompileContext.readEmpty ctx)
               hWFpe none S
           refine ⟨state', ?_, ?_⟩
-          · simpa [Prog.exec, hs] using hHead.trans hTail
+          · simpa [Prog.exec, hs] using evalsComp hHead hTail
           · change hTail.steps + hHead.steps = compiledCost (.read k pt pf pe) S
             simp [compiledCost, hs, hHeadSteps, hTailSteps]
       | cons bit bits =>
@@ -331,7 +337,7 @@ theorem binaryQuotientTM2Program_evalsTo_exec
                   (exit := exit) (ctx := QuotientCompileContext.readFalse ctx)
                   hWFpf (some false) T
               refine ⟨state', ?_, ?_⟩
-              · simpa [Prog.exec, hs, T] using hHead.trans hTail
+              · simpa [Prog.exec, hs, T] using evalsComp hHead hTail
               · change hTail.steps + hHead.steps = compiledCost (.read k pt pf pe) S
                 simp [compiledCost, hs, T, hHeadSteps, hTailSteps]
           | true =>
@@ -353,7 +359,7 @@ theorem binaryQuotientTM2Program_evalsTo_exec
                   (exit := exit) (ctx := QuotientCompileContext.readTrue ctx)
                   hWFpt (some true) T
               refine ⟨state', ?_, ?_⟩
-              · simpa [Prog.exec, hs, T] using hHead.trans hTail
+              · simpa [Prog.exec, hs, T] using evalsComp hHead hTail
               · change hTail.steps + hHead.steps = compiledCost (.read k pt pf pe) S
                 simp [compiledCost, hs, T, hHeadSteps, hTailSteps]
   | seq p q ihLeft ihRight =>
@@ -384,7 +390,7 @@ theorem binaryQuotientTM2Program_evalsTo_exec
           (exit := exit) (ctx := QuotientCompileContext.seqRight ctx)
           hWFq state₁ (Prog.exec p S)
       refine ⟨state₂, ?_, ?_⟩
-      · simpa [Prog.exec] using hHead.trans (hLeft.trans hRight)
+      · simpa [Prog.exec] using evalsComp hHead (evalsComp hLeft hRight)
       · change hRight.steps + hLeft.steps + hHead.steps =
           compiledCost (.seq p q) S
         simp [compiledCost, hHeadSteps, hLeftSteps, hRightSteps]
@@ -427,7 +433,12 @@ theorem binaryQuotientTM2Program_evalsTo_exec
           (ctx := QuotientCompileContext.loopFalse ctx) hWFpf (some false) T
       obtain ⟨state', hRun, hSteps⟩ :=
         compileLoop_evalsTo_of_body_traces ctx hWF hTrue hFalse state S
-      exact ⟨state', hRun, by simpa [compiledCost, Prog.exec] using hSteps⟩
+      have hex : Prog.exec (.loop k pt pf) S =
+          Prog.loopExec k (fun bit T => if bit then Prog.exec pt T else Prog.exec pf T)
+            (S k) S := by
+        first | rfl | simp [Prog.exec]
+      rw [hex]
+      exact ⟨state', hRun, by simpa [compiledCost] using hSteps⟩
 
 /-- The complete compiled binary quotient program has an exact TM2
 transition-count witness from its source-program execution configuration. -/
