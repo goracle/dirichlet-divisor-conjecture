@@ -6,6 +6,7 @@ public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Dispa
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2TerminalTime
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2CleanupLengthBound
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2PostDivisionScratch
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2TerminalFinalStacks
 
 @[expose] public section
 
@@ -50,6 +51,7 @@ open HighBandBinaryQuotientTM2TerminalTime
 open HighBandBinaryQuotientTM2CleanupLengthBound
 open HighBandBinaryQuotientTM2PostDivisionScratch
 open HighBandBinaryQuotientTM2NonterminalCleanupTime
+open HighBandBinaryQuotientTM2TerminalFinalStacks
 
 private theorem evalsTo_cast_end
     {C : Type*} {step : C → Option C} {a b b' : C}
@@ -539,9 +541,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
           quotientFactorAccumulatorPush M factorBits.reverse
             (S (factorAccumulator M)) := by
       calc
-        terminalFinal.stk (factorAccumulator M) = SPost (factorAccumulator M) := by
-          simpa [terminalFinal] using
-            quotientTerminalCleanupSnapshot_preserves_factorAccumulator M SPost
+        terminalFinal.stk (factorAccumulator M) = SPost (factorAccumulator M) :=
+          quotientTerminalFinalStacks_factorAccumulator M SPost
         _ = S₄ (factorAccumulator M) := hSPostAccumulator
         _ = quotientFactorAccumulatorPush M factorBits.reverse
               (S (factorAccumulator M)) := hAccumulatorSetup
@@ -556,24 +557,9 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       ⟨hCNT, hTMP, hNT, hPREV, hBOR, hDT, hS, hX, hQ, hQMSB⟩
 
     have hQuotientFinalEmpty :
-        ∀ i : Fin nStacks, terminalFinal.stk (quotientStack M i) = [] := by
-      intro i
-      fin_cases i <;>
-        (simp only [terminalFinal, quotientOneTerminalDispatchStacks]
-         repeat
-           first
-             | exact Function.update_self _ _ _
-             | (refine (Function.update_of_ne ?_ _ _).trans ?_
-                · first
-                    | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
-                        persistentCofactor, factorAccumulator]
-                    | (intro h; cases h))
-         all_goals
-           first
-             | assumption
-             | simp [quotientStack, sW, sCNT, sNR, sD, sR, sNT, sPREV,
-                 sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN,
-                 hCNT, hTMP, hNT, hPREV, hBOR, hDT, hS, hX, hQ, hQMSB])
+        ∀ i : Fin nStacks, terminalFinal.stk (quotientStack M i) = [] :=
+      quotientTerminalFinalStacks_quotient_empty M SPost
+        hCNT hNT hPREV hBOR hS hX hDT hTMP hQMSB
 
     have hMinFacPostEmpty :
         ∀ k : M.machine.tm.K, SPost (Sum.inl k) = [] := by
@@ -591,20 +577,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     have hMinFacFinalEmpty :
         ∀ k : M.machine.tm.K, terminalFinal.stk (Sum.inl k) = [] := by
       intro k
-      have hPreserves :
-          terminalFinal.stk (Sum.inl k) = SPost (Sum.inl k) := by
-        simp only [terminalFinal, quotientOneTerminalDispatchStacks]
-        repeat
-          first
-            | exact Function.update_self _ _ _
-            | (refine (Function.update_of_ne ?_ _ _).trans ?_
-               · first
-                  | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
-                      persistentCofactor, factorAccumulator]
-                  | (intro h; cases h))
-        all_goals rfl
-      rw [hPreserves]
-      exact hMinFacPostEmpty k
+      exact (quotientTerminalFinalStacks_inl M SPost k).trans (hMinFacPostEmpty k)
 
     have hCofactorPostEmpty :
         SPost (persistentCofactor M) = [] := by
@@ -612,46 +585,18 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       exact hCofactorSetup
 
     have hCofactorFinalEmpty :
-        terminalFinal.stk (persistentCofactor M) = [] := by
-      have hPres : terminalFinal.stk (persistentCofactor M) =
-          SPost (persistentCofactor M) := by
-        simp only [terminalFinal, quotientOneTerminalDispatchStacks]
-        repeat
-          first
-            | exact Function.update_self _ _ _
-            | (refine (Function.update_of_ne ?_ _ _).trans ?_
-               · first
-                  | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
-                      persistentCofactor, factorAccumulator]
-                  | (intro h; cases h))
-        all_goals rfl
-      rw [hPres]
-      exact hCofactorPostEmpty
+        terminalFinal.stk (persistentCofactor M) = [] :=
+      (quotientTerminalFinalStacks_persistentCofactor M SPost).trans
+        hCofactorPostEmpty
 
     have hNextFinalEmpty :
-        terminalFinal.stk (nextInputBuffer M) = [] := by
-      first
-        | simp [terminalFinal, hNextPost, nextInputBuffer]
-        | (simp only [terminalFinal]
-           exact Function.update_self _ _ _)
+        terminalFinal.stk (nextInputBuffer M) = [] :=
+      quotientTerminalFinalStacks_next M SPost
 
     have hCopyFinalEmpty :
-        terminalFinal.stk (persistentCopyScratch M) = [] := by
-      have hTerminalCopy :
-          terminalFinal.stk (persistentCopyScratch M) =
-            SPost (persistentCopyScratch M) := by
-        simp only [terminalFinal, quotientOneTerminalDispatchStacks]
-        repeat
-          first
-            | exact Function.update_self _ _ _
-            | (refine (Function.update_of_ne ?_ _ _).trans ?_
-               · first
-                  | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
-                      persistentCofactor, factorAccumulator]
-                  | (intro h; cases h))
-        all_goals rfl
-      rw [hTerminalCopy]
-      exact hSPostCopyScratch
+        terminalFinal.stk (persistentCopyScratch M) = [] :=
+      (quotientTerminalFinalStacks_persistentCopyScratch M SPost).trans
+        (hSPostCopy.trans hCopyScratch)
 
     have hBranch'Bound :
         hBranch'.steps ≤
@@ -666,20 +611,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         hQuotientFinalEmpty, hMinFacFinalEmpty,
         hNextFinalEmpty, hCofactorFinalEmpty, hCopyFinalEmpty⟩
     · refine ⟨by simpa [cofactorBits, width] using hBranch'Bound, ?_⟩
-      have hTerminalCopy :
-          terminalFinal.stk (persistentCopyScratch M) =
-            SPost (persistentCopyScratch M) := by
-        simp only [terminalFinal, quotientOneTerminalDispatchStacks]
-        repeat
-          first
-            | exact Function.update_self _ _ _
-            | (refine (Function.update_of_ne ?_ _ _).trans ?_
-               · first
-                  | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
-                      persistentCofactor, factorAccumulator]
-                  | (intro h; cases h))
-        all_goals rfl
-      exact hTerminalCopy.trans hSPostCopy
+      exact (quotientTerminalFinalStacks_persistentCopyScratch M SPost).trans
+        hSPostCopy
 
   · rcases heven with ⟨tail, hEncoding⟩
     have hOutEven :
