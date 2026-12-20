@@ -744,5 +744,76 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_primitive
       (fun j => highBandKernelFixedPointSample p (weights j) (phases j))
       εsample (by positivity) hsample)
 
+
+
+/-- Exact oscillatory phase at a real representative of a trapezoid node. -/
+noncomputable def highBandKernelGridNodePhase
+    (M j : ℕ) (ξ : ℝ) : ℂ :=
+  Complex.exp
+    (Complex.I *
+      ((2 * Real.pi * ξ *
+        highBandKernelGridNodeCoordinate M j : ℝ) : ℂ))
+
+/-- The exact high-band sample phase has unit modulus. -/
+theorem highBandKernelGridNodePhase_norm
+    (M j : ℕ) (ξ : ℝ) :
+    ‖highBandKernelGridNodePhase M j ξ‖ = 1 := by
+  unfold highBandKernelGridNodePhase
+  rw [Complex.norm_exp]
+  have hreal :
+      (Complex.I *
+        ((2 * Real.pi * ξ *
+          highBandKernelGridNodeCoordinate M j : ℝ) : ℂ)).re = 0 := by
+    simp [Complex.mul_re]
+  rw [hreal]
+  simp
+
+/-- End-to-end fixed-point trapezoid certificate with the actual circle
+grid nodes. The primitive approximation certifies the cutoff weight, and
+the phase approximants are compared directly with the exact oscillatory
+phase at the real representative. No extra sample-factorization premise is
+needed: it follows from the periodized-integrand definition. -/
+theorem highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes
+    (p M : ℕ) (hM : 0 < M) (U ξ : ℝ)
+    (hU : 0 ≤ U) (hξ : |ξ| ≤ U)
+    (hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
+    (hA : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
+    (primitiveApprox : ℝ → ℝ)
+    (weights phases : ℕ → GFx)
+    (εF εarith εz : ℝ)
+    (hεF : 0 ≤ εF) (hεarith : 0 ≤ εarith) (hεz : 0 ≤ εz)
+    (hprimitive : ∀ x : ℝ,
+      |primitiveApprox x - highBandEtaPrimitive x| ≤ εF)
+    (harith : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (weights j) -
+        (highBandKernelWeightFromPrimitive primitiveApprox
+          (highBandKernelGridNodeCoordinate M j) : ℂ)‖ ≤ εarith)
+    (hphase : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (phases j) -
+        highBandKernelGridNodePhase M j ξ‖ ≤ εz) :
+    |highBandKernel ξ -
+        highBandKernelFixedPointTrapezoidValue p M
+          (fun j => highBandKernelFixedPointSample p (weights j) (phases j))| ≤
+      highBandAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+        (4 / 3 : ℝ) *
+          (1 / 2 ^ p +
+            (εarith + (9 / 2 : ℝ) * εF) * (1 + εz) +
+            (9 / 4) * εz) := by
+  apply highBandKernelFixedPointTrapezoid_total_error_of_primitive
+    p M hM U ξ hU hξ hMU hA
+    highBandKernelGridNodeCoordinate primitiveApprox
+    weights phases highBandKernelGridNodePhase
+    εF εarith εz hεF hεarith hεz
+  · intro j hj
+    exact highBandKernelGridNodeCoordinate_mem M j hM (Finset.mem_range.mp hj)
+  · exact hprimitive
+  · exact harith
+  · intro j hj
+    exact highBandKernelGridNodePhase_norm M j ξ
+  · exact hphase
+  · intro j hj
+    exact highBandKernelPeriodicFunction_gridPoint_factor
+      M j hM (Finset.mem_range.mp hj) ξ
+
 end ThreeTen
 end DirichletDivisor
