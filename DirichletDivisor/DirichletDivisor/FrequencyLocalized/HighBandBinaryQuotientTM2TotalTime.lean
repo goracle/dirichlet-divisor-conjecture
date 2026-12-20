@@ -164,12 +164,16 @@ def quotientRestartDispatcherOverhead (q : ℕ) : ℕ :=
 /-- Strong induction with a uniform one-round budget. The total number of
 rounds is exactly the repeated-factorization count, so the aggregate
 execution uses at most that count times the uniform per-round allowance. -/
-theorem quotientRestartFactorization_halts_evalsInTime_le_round_count
-    (M : HighBandMinFacMachine) (N T : ℕ)
+/-- Strong induction with a real-valued uniform one-round budget.
+The total number of rounds is exactly the repeated-factorization count,
+so the aggregate execution uses at most that count times the uniform
+per-round allowance. -/
+theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
+    (M : HighBandMinFacMachine) (N : ℕ) (T : ℝ) (hT : 0 ≤ T)
     (hRoundBudget : ∀ q : ℕ, 1 < q → q ≤ N →
-      quotientRestartFactorRoundTimeBound M q
+      ((quotientRestartFactorRoundTimeBound M q
           (Computability.encodeNat q).reverse +
-        quotientRestartDispatcherOverhead q ≤ T) :
+        quotientRestartDispatcherOverhead q : ℕ) : ℝ) ≤ T) :
     ∀ q : ℕ, q ≤ N → 1 < q →
       ∀ (S : QuotientControllerGadgetStacks M)
         (state : QuotientLiftGlobalState M),
@@ -186,7 +190,8 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count
               stk := S }
             (some final) totalSteps)
           ∧ final.l = none
-          ∧ totalSteps ≤ highBandRepeatedMinFacCount q * T := by
+          ∧ (totalSteps : ℝ) ≤
+              (highBandRepeatedMinFacCount q : ℝ) * T := by
   intro q
   induction q using Nat.strong_induction_on with
   | _ q ih =>
@@ -196,10 +201,26 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count
           M q hq S state hInv
       have hExtraBound := hRoundResult.2
       have hRoundAllowance :
-          quotientRestartFactorRoundTimeBound M q
-              (Computability.encodeNat q).reverse + extraSteps ≤ T := by
-        exact (Nat.add_le_add_left hExtraBound _).trans
-          (hRoundBudget q hq hqN)
+          ((quotientRestartFactorRoundTimeBound M q
+              (Computability.encodeNat q).reverse + extraSteps : ℕ) : ℝ) ≤ T := by
+        have hExtraReal :
+            (extraSteps : ℝ) ≤ (quotientRestartDispatcherOverhead q : ℝ) := by
+          exact_mod_cast hExtraBound
+        calc
+          ((quotientRestartFactorRoundTimeBound M q
+              (Computability.encodeNat q).reverse + extraSteps : ℕ) : ℝ)
+              = (quotientRestartFactorRoundTimeBound M q
+                  (Computability.encodeNat q).reverse : ℝ) +
+                  (extraSteps : ℝ) := by norm_cast
+          _ ≤ (quotientRestartFactorRoundTimeBound M q
+                  (Computability.encodeNat q).reverse : ℝ) +
+                (quotientRestartDispatcherOverhead q : ℝ) :=
+              add_le_add_left hExtraReal _
+          _ = ((quotientRestartFactorRoundTimeBound M q
+                  (Computability.encodeNat q).reverse +
+                quotientRestartDispatcherOverhead q : ℕ) : ℝ) := by
+              norm_cast
+          _ ≤ T := hRoundBudget q hq hqN
       have hCountRec :=
         highBandRepeatedMinFacCount_div_minFac q hq
       rcases hRoundResult.1 with hTerminal | hRestart
@@ -207,17 +228,20 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count
             1 ≤ highBandRepeatedMinFacCount q := by
           rw [hCountRec]
           omega
+        have hCountPositiveReal :
+            (1 : ℝ) ≤ (highBandRepeatedMinFacCount q : ℝ) := by
+          exact_mod_cast hCountPositive
         have hTotalBound :
-            quotientRestartFactorRoundTimeBound M q
-                (Computability.encodeNat q).reverse + extraSteps ≤
-              highBandRepeatedMinFacCount q * T := by
+            ((quotientRestartFactorRoundTimeBound M q
+                (Computability.encodeNat q).reverse + extraSteps : ℕ) : ℝ) ≤
+              (highBandRepeatedMinFacCount q : ℝ) * T := by
           calc
-            quotientRestartFactorRoundTimeBound M q
-                (Computability.encodeNat q).reverse + extraSteps ≤ T :=
-              hRoundAllowance
-            _ = 1 * T := by simp
-            _ ≤ highBandRepeatedMinFacCount q * T :=
-              Nat.mul_le_mul_right T hCountPositive
+            ((quotientRestartFactorRoundTimeBound M q
+                (Computability.encodeNat q).reverse + extraSteps : ℕ) : ℝ)
+                ≤ T := hRoundAllowance
+            _ = 1 * T := by ring
+            _ ≤ (highBandRepeatedMinFacCount q : ℝ) * T :=
+              mul_le_mul_of_nonneg_right hCountPositiveReal hT
         exact ⟨roundFinal,
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
@@ -291,22 +315,28 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count
               rw [hRoundSteps]
               exact Nat.add_le_add hNextTimed.steps_le_m hRoundTimed.steps_le_m
             _ = roundAllowance + nextSteps := Nat.add_comm _ _
+        have hAllBoundReal :
+            (hAll.steps : ℝ) ≤ (roundAllowance : ℝ) + (nextSteps : ℝ) := by
+          exact_mod_cast hAllBound
         have hTotalBound :
-            hAll.steps ≤ highBandRepeatedMinFacCount q * T := by
+            (hAll.steps : ℝ) ≤
+              (highBandRepeatedMinFacCount q : ℝ) * T := by
           calc
-            hAll.steps ≤ roundAllowance + nextSteps := hAllBound
-            _ ≤ T + highBandRepeatedMinFacCount
-                  (q / Nat.minFac q) * T :=
-              Nat.add_le_add hRoundAllowance hNextCost
-            _ = (highBandRepeatedMinFacCount
-                  (q / Nat.minFac q) + 1) * T := by ring
-            _ = highBandRepeatedMinFacCount q * T := by
+            (hAll.steps : ℝ) ≤
+                (roundAllowance : ℝ) + (nextSteps : ℝ) :=
+              hAllBoundReal
+            _ ≤ T +
+                (highBandRepeatedMinFacCount
+                  (q / Nat.minFac q) : ℝ) * T :=
+              add_le_add hRoundAllowance hNextCost
+            _ = ((highBandRepeatedMinFacCount
+                  (q / Nat.minFac q) : ℝ) + 1) * T := by ring
+            _ = (highBandRepeatedMinFacCount q : ℝ) * T := by
               rw [← hCountRec]
+              norm_cast
         refine ⟨final, roundAllowance + nextSteps, ?_, hFinalHalt, hTotalBound⟩
         exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
-/-- A subexponential bit-time hypothesis for the minFac engine turns
-the complete one-round budget into a real-power envelope in the cofactor. -/
 theorem quotientRestartFactorRoundBudget_rpow_envelope
     (M : HighBandMinFacMachine)
     (hTime : HighBandSubexponentialBitTime M.machine.time)
@@ -371,6 +401,10 @@ theorem quotientRestartFactorRoundBudget_rpow_envelope
 
 /-- Since every reduced cofactor is at most the original input, one
 round-count times one original-input budget bounds the entire restart run. -/
+/-- Subexponential minFac time, together with the quadratic controller
+bound, gives a subpower bound for the complete clean-restart factorization.
+The `2*epsilon` exponent accounts for the product of the round count and
+the uniform per-round envelope. -/
 theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
     (M : HighBandMinFacMachine)
     (hTime : HighBandSubexponentialBitTime M.machine.time)
@@ -405,65 +439,51 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
   refine ⟨C_restart, hC_restart, ?_⟩
   intro q hq S state hInv
   have hqpos : q ≠ 0 := by omega
-  have hqreal : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (show 1 ≤ q by omega)
-  have hCount : (highBandRepeatedMinFacCount q : ℝ) ≤
-      C_count * (q : ℝ) ^ ε := by
-    have h := hCount q hqpos
-    have hCount' :
-        (highBandRepeatedMinFacCount q : ℝ) + 1 ≤
-          C_count * (q : ℝ) ^ ε := by
-      exact_mod_cast h
+  have hqreal : (1 : ℝ) ≤ (q : ℝ) := by
+    exact_mod_cast (show 1 ≤ q by omega)
+  have hCountPlus :
+      ((highBandRepeatedMinFacCount q + 1 : ℕ) : ℝ) ≤
+        C_count * (q : ℝ) ^ ε := by
+    exact hCount q hqpos
+  have hCount :
+      (highBandRepeatedMinFacCount q : ℝ) ≤
+        C_count * (q : ℝ) ^ ε := by
+    have hCountOne : (0 : ℝ) ≤ 1 := by norm_num
     linarith
   let Treal := C_round * (q : ℝ) ^ ε
-  obtain ⟨T, hT⟩ := exists_nat_gt Treal
   have hTnonneg : 0 ≤ Treal := by
     dsimp [Treal]
     positivity
   have hRoundBudget : ∀ r : ℕ, 1 < r → r ≤ q →
-      quotientRestartFactorRoundTimeBound M r
+      ((quotientRestartFactorRoundTimeBound M r
           (Computability.encodeNat r).reverse +
-        quotientRestartDispatcherOverhead r ≤ T := by
+        quotientRestartDispatcherOverhead r : ℕ) : ℝ) ≤ Treal := by
     intro r hr hle
-    have hrpos : 0 < r := by omega
     have hRoundReal := hRound r hr
     have hrreal : (r : ℝ) ≤ (q : ℝ) := by exact_mod_cast hle
     have hrPower :
         (r : ℝ) ^ ε ≤ (q : ℝ) ^ ε :=
       Real.rpow_le_rpow (by positivity) hrreal hε.le
-    have hRoundReal' :
-        ((quotientRestartFactorRoundTimeBound M r
-            (Computability.encodeNat r).reverse +
-          quotientRestartDispatcherOverhead r : ℕ) : ℝ) ≤ Treal := by
-      calc
-        ((quotientRestartFactorRoundTimeBound M r
-            (Computability.encodeNat r).reverse +
-          quotientRestartDispatcherOverhead r : ℕ) : ℝ)
-            ≤ C_round * (r : ℝ) ^ ε := hRoundReal
-        _ ≤ C_round * (q : ℝ) ^ ε := by
-          exact mul_le_mul_of_nonneg_left hrPower hC_round
-    have hRoundNat :
-        quotientRestartFactorRoundTimeBound M r
-            (Computability.encodeNat r).reverse +
-          quotientRestartDispatcherOverhead r ≤ T := by
-      exact_mod_cast (le_trans hRoundReal' hT.le)
-    exact hRoundNat
+    calc
+      ((quotientRestartFactorRoundTimeBound M r
+          (Computability.encodeNat r).reverse +
+        quotientRestartDispatcherOverhead r : ℕ) : ℝ)
+          ≤ C_round * (r : ℝ) ^ ε := hRoundReal
+      _ ≤ C_round * (q : ℝ) ^ ε := by
+        exact mul_le_mul_of_nonneg_left hrPower hC_round
+      _ = Treal := by rfl
   obtain ⟨final, totalSteps, hRun, hHalt, hStepsBound⟩ :=
-    quotientRestartFactorization_halts_evalsInTime_le_round_count
-      M q T hRoundBudget q (Nat.le_refl q) hq S state hInv
-  have hStepsReal :
-      (totalSteps : ℝ) ≤
-        (highBandRepeatedMinFacCount q : ℝ) * (T : ℝ) := by
-    exact_mod_cast hStepsBound
-  have hTreal : (T : ℝ) ≤ Treal := hT.le
+    quotientRestartFactorization_halts_evalsInTime_le_round_count_real
+      M q Treal hTnonneg hRoundBudget q (Nat.le_refl q) hq S state hInv
   have hTotal :
       (totalSteps : ℝ) ≤
         C_count * C_round * (q : ℝ) ^ (2 * ε) := by
     calc
       (totalSteps : ℝ) ≤
-          (highBandRepeatedMinFacCount q : ℝ) * (T : ℝ) :=
-        hStepsReal
+          (highBandRepeatedMinFacCount q : ℝ) * Treal :=
+        hStepsBound
       _ ≤ (C_count * (q : ℝ) ^ ε) * Treal := by
-        exact mul_le_mul hCount hTreal (by positivity) (by positivity)
+        exact mul_le_mul_of_nonneg_right hCount hTnonneg
       _ = C_count * C_round * (q : ℝ) ^ (2 * ε) := by
         dsimp [Treal]
         rw [← Real.rpow_add hqreal]
