@@ -526,6 +526,113 @@ theorem quotientOddDispatch_fiveCleanupStackLengths_le
       ⟨sSEEN, by decide⟩ (by decide) (by decide)]
     exact hBase.2.2.2.2
 
+/-- Generic version of the stream/restore estimate: any dispatcher
+snapshot whose five cleanup stacks already satisfy B(w) retains those bounds
+through quotient-output streaming and cofactor restoration. -/
+theorem quotientFiveCleanupStackLengths_stream_restore_of_bounds
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (w : ℕ) (quotientBits seedScratch : List Bool)
+    (hBase :
+      (S (quotientStack M ⟨sNR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+      ∧ (S (quotientStack M ⟨sW, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+      ∧ (S (quotientStack M ⟨sD, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+      ∧ (S (quotientStack M ⟨sR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+      ∧ (S (quotientStack M ⟨sSEEN, by decide⟩)).length ≤ quotientDivisionStackLengthBound w) :
+    let Sstream := quotientPrepareNextInputLoopRunStacks M S quotientBits
+    let Srestore := quotientRestoreCofactorRunStacks M Sstream
+      (quotientBits.reverse ++ seedScratch)
+    (Srestore (quotientStack M ⟨sNR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (Srestore (quotientStack M ⟨sW, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (Srestore (quotientStack M ⟨sD, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (Srestore (quotientStack M ⟨sR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (Srestore (quotientStack M ⟨sSEEN, by decide⟩)).length ≤ quotientDivisionStackLengthBound w := by
+  dsimp
+  let Sstream := quotientPrepareNextInputLoopRunStacks M S quotientBits
+  let Srestore := quotientRestoreCofactorRunStacks M Sstream
+    (quotientBits.reverse ++ seedScratch)
+  have hNRStream :
+      Sstream (quotientStack M ⟨sNR, by decide⟩) =
+        S (quotientStack M ⟨sNR, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M S quotientBits ⟨sNR, by decide⟩ (by decide) (by decide)
+  have hWStream :
+      Sstream (quotientStack M ⟨sW, by decide⟩) =
+        S (quotientStack M ⟨sW, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M S quotientBits ⟨sW, by decide⟩ (by decide) (by decide)
+  have hDStream :
+      Sstream (quotientStack M ⟨sD, by decide⟩) =
+        S (quotientStack M ⟨sD, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M S quotientBits ⟨sD, by decide⟩ (by decide) (by decide)
+  have hRStream :
+      Sstream (quotientStack M ⟨sR, by decide⟩) =
+        S (quotientStack M ⟨sR, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M S quotientBits ⟨sR, by decide⟩ (by decide) (by decide)
+  have hSeenStream :
+      Sstream (quotientStack M ⟨sSEEN, by decide⟩) =
+        S (quotientStack M ⟨sSEEN, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M S quotientBits ⟨sSEEN, by decide⟩ (by decide) (by decide)
+  have hNRRestore :
+      Srestore (quotientStack M ⟨sNR, by decide⟩) =
+        Sstream (quotientStack M ⟨sNR, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sNR, by decide⟩ (by decide)
+  have hWRestore :
+      Srestore (quotientStack M ⟨sW, by decide⟩) =
+        Sstream (quotientStack M ⟨sW, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sW, by decide⟩ (by decide)
+  have hDRestore :
+      Srestore (quotientStack M ⟨sD, by decide⟩) =
+        Sstream (quotientStack M ⟨sD, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sD, by decide⟩ (by decide)
+  have hRRestore :
+      Srestore (quotientStack M ⟨sR, by decide⟩) =
+        Sstream (quotientStack M ⟨sR, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sR, by decide⟩ (by decide)
+  have hSeenRestore :
+      Srestore (quotientStack M ⟨sSEEN, by decide⟩) =
+        Sstream (quotientStack M ⟨sSEEN, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sSEEN, by decide⟩ (by decide)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · calc
+      (Srestore (quotientStack M ⟨sNR, by decide⟩)).length =
+          (S (quotientStack M ⟨sNR, by decide⟩)).length := by
+            rw [hNRRestore, hNRStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.1
+  · calc
+      (Srestore (quotientStack M ⟨sW, by decide⟩)).length =
+          (S (quotientStack M ⟨sW, by decide⟩)).length := by
+            rw [hWRestore, hWStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.2.1
+  · calc
+      (Srestore (quotientStack M ⟨sD, by decide⟩)).length =
+          (S (quotientStack M ⟨sD, by decide⟩)).length := by
+            rw [hDRestore, hDStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.2.2.1
+  · calc
+      (Srestore (quotientStack M ⟨sR, by decide⟩)).length =
+          (S (quotientStack M ⟨sR, by decide⟩)).length := by
+            rw [hRRestore, hRStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.2.2.2.1
+  · calc
+      (Srestore (quotientStack M ⟨sSEEN, by decide⟩)).length =
+          (S (quotientStack M ⟨sSEEN, by decide⟩)).length := by
+            rw [hSeenRestore, hSeenStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.2.2.2.2
+
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
 end DirichletDivisor
