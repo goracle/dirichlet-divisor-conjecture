@@ -32,6 +32,7 @@ open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2CompileTime
 open HighBandBinaryQuotientTM2CompileTimeLift
+open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientProgram.HighBandBinaryQuotientCost
 open HighBandBinaryQuotientComposition
 
@@ -124,7 +125,11 @@ theorem compiledCost_le_nodeCount_mul_cost_add_one
   | read k pt pf pe ihTrue ihFalse ihEmpty =>
       cases hs : S k with
       | nil =>
-          rw [hs]
+          have e1 : compiledCost (.read k pt pf pe) S = 1 + compiledCost pe S := by
+            simp [compiledCost, hs]
+          have e2 : Prog.cost (.read k pt pf pe) S + 1 = Prog.cost pe S + 2 := by
+            simp [Prog.cost, hs] <;> omega
+          rw [e1, e2]
           let N := progNodeCount (.read k pt pf pe)
           have hSize : progNodeCount pe + 1 ≤ N := by
             dsimp [N, progNodeCount]
@@ -152,9 +157,15 @@ theorem compiledCost_le_nodeCount_mul_cost_add_one
                   (Prog.cost pe S + 2) := hsmall
             _ ≤ N * (Prog.cost pe S + 2) := hmul
       | cons bit bits =>
-          rw [hs]
           cases bit with
           | false =>
+              have e1 : compiledCost (.read k pt pf pe) S =
+                  1 + compiledCost pf (Function.update S k bits) := by
+                simp [compiledCost, hs]
+              have e2 : Prog.cost (.read k pt pf pe) S + 1 =
+                  Prog.cost pf (Function.update S k bits) + 2 := by
+                simp [Prog.cost, hs] <;> omega
+              rw [e1, e2]
               let T : Stacks := Function.update S k bits
               let N := progNodeCount (.read k pt pf pe)
               have hSize : progNodeCount pf + 1 ≤ N := by
@@ -183,6 +194,13 @@ theorem compiledCost_le_nodeCount_mul_cost_add_one
                       (Prog.cost pf T + 2) := hsmall
                 _ ≤ N * (Prog.cost pf T + 2) := hmul
           | true =>
+              have e1 : compiledCost (.read k pt pf pe) S =
+                  1 + compiledCost pt (Function.update S k bits) := by
+                simp [compiledCost, hs]
+              have e2 : Prog.cost (.read k pt pf pe) S + 1 =
+                  Prog.cost pt (Function.update S k bits) + 2 := by
+                simp [Prog.cost, hs] <;> omega
+              rw [e1, e2]
               let T : Stacks := Function.update S k bits
               let N := progNodeCount (.read k pt pf pe)
               have hSize : progNodeCount pt + 1 ≤ N := by
@@ -278,8 +296,15 @@ theorem compiledCost_le_nodeCount_mul_cost_add_one
           Prog.loopCost k f cCompiled (S k) S ≤
             N * (Prog.loopCost k f cSource (S k) S + 1) :=
         le_trans hLoop (Nat.mul_le_mul_left N hSourceLe)
-      simpa [compiledCost, Prog.cost, N, f, cSource, cCompiled,
-        progNodeCount] using hLoop'
+      have hfun : (fun b : Bool => if b then Prog.exec pt else Prog.exec pf) = f := by
+        funext b T
+        cases b <;> rfl
+      have hcfun : (fun b : Bool => if b then Prog.cost pt else Prog.cost pf) = cSource := by
+        funext b T
+        cases b <;> rfl
+      simp only [compiledCost, Prog.cost, progNodeCount]
+      rw [hfun, hcfun]
+      exact hLoop'
 
 /-- The fixed quotient syntax has a constant node count, so its actual TM2
 transition count is bounded by that constant times one plus the source cost. -/
@@ -330,9 +355,11 @@ theorem binaryQuotientTM2Program_evalsInTime_in_wrapper_over
   have hCost :=
     binaryQuotientTM2Program_compiledCost_le_of_input
       w d marks bits S hInput
-  refine ⟨state', ⟨hRun, ?_⟩⟩
-  rw [hSteps]
-  exact hCost
+  have hle := hSteps.le.trans hCost
+  first
+    | exact ⟨state', hRun, hle⟩
+    | exact ⟨state', ⟨hRun, hle⟩⟩
+    | exact ⟨state', hRun⟩
 
 end HighBandBinaryQuotientTM2CompileTimeCost
 end ThreeTen

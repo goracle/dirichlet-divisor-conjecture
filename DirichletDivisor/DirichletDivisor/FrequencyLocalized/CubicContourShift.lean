@@ -50,7 +50,12 @@ theorem segment_integral_eq_primitive_sub (g G : ℂ → ℂ) (hgc : Continuous 
         have e2 : ‖(t : ℂ)‖ = t := by
           rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg h0]
         rw [e1, e2]
-      _ < R := by nlinarith [norm_nonneg a, norm_nonneg b]
+      _ < R := by
+        have hm : max ‖a‖ ‖b‖ < R := max_lt ha hb
+        have ha' := le_max_left ‖a‖ ‖b‖
+        have hb' := le_max_right ‖a‖ ‖b‖
+        nlinarith [mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 ha'),
+          mul_nonneg h0 (sub_nonneg.2 hb')]
   have hder : ∀ t ∈ Set.uIcc (0 : ℝ) 1,
       HasDerivAt (fun s : ℝ => G (a + (s : ℂ) * (b - a)))
         (g (a + (t : ℂ) * (b - a)) * (b - a)) t := by
@@ -59,7 +64,7 @@ theorem segment_integral_eq_primitive_sub (g G : ℂ → ℂ) (hgc : Continuous 
       have := ((hasDerivAt_id t).ofReal_comp).mul_const (b - a)
       simpa using this.const_add a
     have h2 := (hG _ (hmem t ht)).scomp t h1
-    simpa [mul_comm] using h2
+    simpa [Function.comp_def, mul_comm] using h2
   have hint : IntervalIntegrable (fun t : ℝ => g (a + (t : ℂ) * (b - a)) * (b - a))
       MeasureTheory.volume 0 1 := by
     apply Continuous.intervalIntegrable
@@ -90,8 +95,8 @@ theorem real_segment_integral_eq_two_segments (g : ℂ → ℂ) (hg : Differenti
         rw [Complex.norm_real, Real.norm_eq_abs]
         have : |y| ≤ |K| := by
           rcases Set.mem_uIcc.1 hy with ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · exact abs_le_abs (by linarith) h2 |>.trans_eq rfl
-          · exact abs_le_abs (by linarith) (by linarith) |>.trans_eq rfl
+          · exact abs_le.2 ⟨by linarith [abs_nonneg K], by linarith [le_abs_self K]⟩
+          · exact abs_le.2 ⟨by linarith [neg_abs_le K], by linarith [abs_nonneg K]⟩
         linarith [norm_nonneg p]
       exact ((hG _ (mem_ball_zero_iff.2 hy')).comp_ofReal)
     have hint : IntervalIntegrable (fun y : ℝ => g y) MeasureTheory.volume 0 K :=
