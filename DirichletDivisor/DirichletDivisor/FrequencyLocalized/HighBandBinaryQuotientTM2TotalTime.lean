@@ -146,7 +146,8 @@ theorem quotientRestartFactorRoundBudget_le
     first
       | (simp [quotientNextWord]; done)
       | (simp [quotientNextWord]
-         rw [List.length_map, List.length_reverse])
+         refine Eq.trans (List.length_map ..) ?_
+         exact List.length_reverse)
   simp only [quotientRestartFactorRoundTimeBound, quotientDivisionStackLengthBound,
     quotientRoundPolynomialCoefficient, hLoadLength, List.length_cons,
     List.length_reverse]
