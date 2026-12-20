@@ -43,13 +43,12 @@ private theorem evalsTo_reaches
       exact Relation.ReflTransGen.refl
   | succ steps ih =>
       rw [Function.iterate_succ_apply] at hevals
-      have hstep1 : (flip Option.bind f) (some a) = f a := rfl
-      rw [hstep1] at hevals
+      change (flip bind f)^[steps] (f a) = some b at hevals
       cases hfa : f a with
       | none =>
           rw [hfa] at hevals
           rw [Function.iterate_fixed
-            (show (flip Option.bind f) none = none from rfl)] at hevals
+            (show (flip bind f) none = none from rfl)] at hevals
           cases hevals
       | some next =>
           rw [hfa] at hevals
@@ -70,18 +69,18 @@ private theorem reaches_unique_halt
   revert c
   induction hb' using Relation.ReflTransGen.head_induction_on with
   | refl =>
-      intro c hc hcn
+      intro c hcn hc
       rcases Relation.ReflTransGen.cases_head hc with h | ⟨n, hn, _⟩
       · exact h
       · simp [hbn] at hn
   | head hab hbc ih =>
-      intro c hc hcn
+      intro c hcn hc
       rcases Relation.ReflTransGen.cases_head hc with h | ⟨n, hn, hrest⟩
       · subst h
         simp [hcn] at hab
       · have hnn := Option.mem_unique hn hab
         subst hnn
-        exact ih c hrest hcn
+        exact ih hcn hrest
 
 private theorem quotientStep_none_of_label
     (M : HighBandMinFacMachine)

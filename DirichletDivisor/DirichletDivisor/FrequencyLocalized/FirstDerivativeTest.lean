@@ -151,7 +151,7 @@ theorem vdc_first_derivative (φ φ' φ'' : ℝ → ℝ) (a b lam : ℝ) (hab : 
     integral_eq_sub_of_hasDerivAt hH hHint
   have hTail : ‖∫ x in a..b, vdcE φ x * cc x‖ ≤ 1 / (2 * Real.pi * lam) := by
     have h1 := intervalIntegral.norm_integral_le_integral_norm
-      (f := fun x => vdcE φ x * cc x) (a := a) (b := b) hab
+      (μ := MeasureTheory.volume) (f := fun x => vdcE φ x * cc x) (a := a) (b := b) hab
     have h2 : ∫ x in a..b, ‖vdcE φ x * cc x‖ =
         ∫ x in a..b, φ'' x / (2 * Real.pi * φ' x ^ 2) := by
       refine intervalIntegral.integral_congr (fun x hx => ?_)
