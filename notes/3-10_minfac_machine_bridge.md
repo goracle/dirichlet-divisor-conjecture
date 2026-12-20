@@ -889,7 +889,27 @@ latest user-confirmed green build. They have not been compiled in the current
 environment, so the complete InitialInput module remains build-pending. Do
 not count it as green until a fresh local lake build passes.
 
-## Persistent input-transfer timings (source-added; build pending)
+## Persistent input-transfer timings (user-confirmed green)
+
+`HighBandBinaryQuotientTM2InitialInputTime.lean` proves exact combined-table
+`EvalsTo` counts for the initial public-input copy, scratch-to-input/cofactor
+restore, and repeated next-input reload. Each loop takes exactly
+`bits.length + 1` transitions: one transition per transferred symbol and
+one final empty-stack handoff. The user confirmed a green full build with
+these declarations and the umbrella import.
+
+## Exact public-input prelude (source-added; build pending)
+
+`HighBandBinaryQuotientTM2InitialPreludeTime.lean` composes the public
+copy and restore loops into a single exact `EvalsTo` witness beginning at
+the real finite-machine `Turing.initList` configuration. For public input
+word length L, the composed prelude costs exactly `2*L + 2` transitions.
+The endpoint has the original minFac input and persistent cofactor restored,
+with copy scratch and next-input buffers empty and the other minFac stacks
+untouched. The module is imported by the umbrella file but has not yet been
+user-build-validated.
+
+
 
 `HighBandBinaryQuotientTM2InitialInputTime.lean` adds exact combined-table
 `EvalsTo` witnesses for the initial input copy, scratch-to-input/cofactor
