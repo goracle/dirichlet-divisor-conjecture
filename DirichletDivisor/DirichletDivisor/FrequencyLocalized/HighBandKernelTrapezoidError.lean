@@ -187,7 +187,12 @@ private theorem highBandKernelNegativeAlias_norm_le
 /-- The normalized trapezoidal estimate is exactly the total noncentral
 Fourier alias magnitude. -/
 theorem highBandKernelTrapezoidValue_error_le_aliasSeries
-    (M : ℕ) (hM : 0 < M) (ξ : ℝ) :
+    (M : ℕ) (hM : 0 < M) (U : ℝ)
+    (hU : 0 ≤ U)
+    (hperiod : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
+    (ξ : ℝ) (hfrequency : |ξ| ≤ U)
+    (hscale :
+      8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ))) :
     |highBandKernel ξ - highBandKernelTrapezoidValue M ξ| ≤
       highBandKernelAliasPairSeries
         ((3 / 4 : ℝ) * (M : ℝ)) ξ := by
@@ -214,8 +219,49 @@ theorem highBandKernelTrapezoidValue_error_le_aliasSeries
     ring
   have hpos := highBandKernelPositiveAlias_norm_le M hM ξ
   have hneg := highBandKernelNegativeAlias_norm_le M hM ξ
-  have hposSummable := (highBandKernelIntegerAlias_positive_summable M hM ξ).norm
-  have hnegSummable := (highBandKernelIntegerAlias_negative_summable M hM ξ).norm
+  have hpairSummable :=
+    highBandKernelAliasPair_summable
+      ((3 / 4 : ℝ) * (M : ℝ)) U ξ
+      (by positivity) hU hperiod hfrequency hscale
+  have hminusSummable : Summable (fun n : ℕ =>
+      ‖highBandKernelComplexFourier
+        (ξ - ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖) :=
+    Summable.of_norm_bounded hpairSummable (fun n => by
+      have hminus := norm_nonneg
+        (highBandKernelComplexFourier
+          (ξ - ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ))))
+      have hplus := norm_nonneg
+        (highBandKernelComplexFourier
+          (ξ + ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ))))
+      calc
+        ‖‖highBandKernelComplexFourier
+            (ξ - ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖‖
+            = ‖highBandKernelComplexFourier
+                (ξ - ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖ := by simp
+        _ ≤ ‖highBandKernelComplexFourier
+              (ξ - ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖ +
+            ‖highBandKernelComplexFourier
+              (ξ + ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖ :=
+          le_add_of_nonneg_right hplus
+        _ = highBandKernelAliasPair ((3 / 4 : ℝ) * (M : ℝ)) ξ n := rfl)
+  have hplusSummable : Summable (fun n : ℕ =>
+      ‖highBandKernelComplexFourier
+        (ξ + ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖) :=
+    Summable.of_norm_bounded hpairSummable (fun n => by
+      have hminus := norm_nonneg
+        (highBandKernelComplexFourier
+          (ξ - ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ))))
+      calc
+        ‖‖highBandKernelComplexFourier
+            (ξ + ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖‖
+            = ‖highBandKernelComplexFourier
+                (ξ + ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖ := by simp
+        _ ≤ ‖highBandKernelComplexFourier
+              (ξ - ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖ +
+            ‖highBandKernelComplexFourier
+              (ξ + ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖ :=
+          le_add_of_nonneg_left hminus
+        _ = highBandKernelAliasPair ((3 / 4 : ℝ) * (M : ℝ)) ξ n := rfl)
   have haliasEq :
       (∑' n : ℕ,
           ‖highBandKernelComplexFourier
@@ -228,7 +274,7 @@ theorem highBandKernelTrapezoidValue_error_le_aliasSeries
         highBandKernelAliasPairSeries
           ((3 / 4 : ℝ) * (M : ℝ)) ξ := by
     unfold highBandKernelAliasPairSeries highBandKernelAliasPair
-    rw [← tsum_add]
+    rw [← tsum_add hminusSummable hplusSummable]
   have hnorm :
       ‖((4 / 3 : ℝ) : ℂ) * (pos + neg)‖ ≤
         highBandKernelAliasPairSeries
@@ -292,7 +338,8 @@ theorem highBandKernelTrapezoidValue_error_le_exp
       2 * highBandAliasFourierConstant *
         Real.exp (-highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) / 2) *
           (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
-  exact (highBandKernelTrapezoidValue_error_le_aliasSeries M hM ξ).trans
+  exact (highBandKernelTrapezoidValue_error_le_aliasSeries
+      M hM U hU hperiod ξ hfrequency hscale).trans
     (highBandKernelAliasPairSeries_le
       ((3 / 4 : ℝ) * (M : ℝ)) U ξ
       (by positivity) hU hperiod hfrequency hscale)
