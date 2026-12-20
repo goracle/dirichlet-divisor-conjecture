@@ -40,7 +40,7 @@ open HighBandBinaryQuotientTM2Lift
 /-- A finite TM2 configuration is determined by its label, state, and
 dependent stack family. -/
 private theorem tm2Cfg_ext
-    {K : Type*} {Γ : K → Type*} {Λ σ : Type*}
+    {K : Type*} [DecidableEq K] {Γ : K → Type*} {Λ σ : Type*}
     {a b : Turing.TM2.Cfg Γ Λ σ}
     (hl : a.l = b.l) (hv : a.var = b.var)
     (hs : ∀ k, a.stk k = b.stk k) :
@@ -54,6 +54,16 @@ private theorem tm2Cfg_ext
       have hstk : astk = bstk := funext hs
       cases hstk
       rfl
+
+/-- Re-index a timed execution witness along an equality of its start
+configurations, preserving the step count. -/
+private theorem evalsTo_cast_start
+    {C : Type*} {step : C → Option C} {a a' : C}
+    {b : Option C}
+    (h : StateTransition.EvalsTo step a b) (ha : a = a') :
+    ∃ h' : StateTransition.EvalsTo step a' b, h'.steps = h.steps := by
+  subst ha
+  exact ⟨h, rfl⟩
 
 /-- The dividend-preparation statement discards its incoming local state
 during its first pop: the pop handler constructs the next state solely from
