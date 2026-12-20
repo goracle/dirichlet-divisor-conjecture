@@ -20,3 +20,11 @@ Order of attack: (1) `mordellCoef` recursion (pure algebra on power series, inde
 (2) Gaussian-moment recurrence; (3) constants `π, √2` and range-reduced `expI`; (4) fixed-point
 reciprocal/division; (5) assemble `kernelApprox` as a `GFx` program with a step count, then charge bits.
 Items 1 and 2 are the next Lean targets.
+
+## Update (same day)
+* `gaussMoment`: already done in `MordellMoments` (`gaussMoment_succ_succ`, `_zero`, `_one`); no new work.
+* `mordellCoef`: `MordellCoefRecursion.lean` (new, unbuilt) proves
+  `∑_{i≤j} hcoef i · mordellCoef σ (j-i) = gcoef σ j` with `hcoef i = a^i/i!` (i even), `a = πθ`,
+  `gcoef σ j = (-πσ)^{j/2}/(j/2)!` (j even). Since `hcoef 0 = 1` this is the finite recurrence the
+  evaluator needs. Route: `mordellCoef = f^{(j)}(0)/j!`, Leibniz on `cosh(az)·f = e^{-πσz²}`, the
+  Gaussian ODE `g' = -2πσ z g`.
