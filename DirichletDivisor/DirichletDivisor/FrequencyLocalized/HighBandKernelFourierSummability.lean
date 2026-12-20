@@ -116,15 +116,20 @@ private theorem highBandKernelComplexFourier_sub_nat_summable
         mul_le_mul_of_nonneg_left hexpFreq hconst
       _ ≤ C * ((n : ℝ) ^ 2)⁻¹ :=
         mul_le_mul_of_nonneg_left hexp hconst
+  have hboundNorm : ∀ᶠ n : ℕ in Filter.atTop,
+      ‖‖highBandKernelComplexFourier (ξ - α * (n : ℝ))‖‖ ≤
+        C * ((n : ℝ) ^ 2)⁻¹ := by
+    filter_upwards [hbound] with n hn
+    simpa using hn
   exact Summable.of_norm_bounded_eventually_nat
-    (highBand_nat_pow_inv_summable.mul_left C) hbound
+    (highBand_nat_pow_inv_summable.mul_left C) hboundNorm
 
 /-- Negative-index shifted complex kernel values are absolutely summable. -/
 private theorem highBandKernelComplexFourier_add_succ_nat_summable
     (ξ : ℝ) :
     Summable (fun n : ℕ =>
-      highBandKernelComplexFourier
-        (ξ + (3 / 4 : ℝ) * ((n + 1 : ℕ) : ℝ))) := by
+      ‖highBandKernelComplexFourier
+        (ξ + (3 / 4 : ℝ) * ((n + 1 : ℕ) : ℝ))‖) := by
   let α : ℝ := 3 / 4
   let c : ℝ := highBandFourierCoefficientDecayConstant
   let C : ℝ := highBandAliasFourierConstant
@@ -135,7 +140,7 @@ private theorem highBandKernelComplexFourier_add_succ_nat_summable
       2 * |ξ| ≤ α * (n : ℝ) := by
     filter_upwards [Filter.eventually_ge_atTop N] with n hn
     have hnR : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    exact (le_div_iff₀ hα).mp (le_trans (le_of_lt hN) hnR)
+    exact (div_le_iff₀ hα).mp (le_trans (le_of_lt hN) hnR)
   have hexp := highBand_exp_neg_sqrt_nat_le_inv_sq_eventually c hc
   have hbound : ∀ᶠ n : ℕ in Filter.atTop,
       ‖highBandKernelComplexFourier
@@ -204,8 +209,14 @@ private theorem highBandKernelComplexFourier_add_succ_nat_summable
         mul_le_mul_of_nonneg_left hexpFreq hconst
       _ ≤ C * ((n : ℝ) ^ 2)⁻¹ :=
         mul_le_mul_of_nonneg_left hexp hconst
+  have hboundNorm : ∀ᶠ n : ℕ in Filter.atTop,
+      ‖‖highBandKernelComplexFourier
+        (ξ + α * ((n + 1 : ℕ) : ℝ))‖‖ ≤
+        C * ((n : ℝ) ^ 2)⁻¹ := by
+    filter_upwards [hbound] with n hn
+    simpa using hn
   exact Summable.of_norm_bounded_eventually_nat
-    (highBand_nat_pow_inv_summable.mul_left C) hbound
+    (highBand_nat_pow_inv_summable.mul_left C) hboundNorm
 
 /-- The full shifted coefficient sequence is absolutely summable over Z.
 This closes the only analytic hypothesis in the Fourier-series reconstruction
