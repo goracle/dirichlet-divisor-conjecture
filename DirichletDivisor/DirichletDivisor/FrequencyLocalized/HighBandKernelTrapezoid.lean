@@ -370,5 +370,218 @@ theorem highBandKernelIntegerAliasSplit
   simpa [g, mul_neg, mul_assoc] using
     (tsum_int_eq_zero_add_tsum_pnat hsum)
 
+
+
+/-- The noncentral positive-frequency samples of the shifted kernel. -/
+noncomputable def highBandKernelPositiveAliasNorm (M ξ : ℝ) (n : ℕ+) : ℝ :=
+  ‖highBandKernelComplexFourier (ξ - M * (n : ℝ))‖
+
+/-- The noncentral negative-frequency samples of the shifted kernel. -/
+noncomputable def highBandKernelNegativeAliasNorm (M ξ : ℝ) (n : ℕ+) : ℝ :=
+  ‖highBandKernelComplexFourier (ξ + M * (n : ℝ))‖
+
+/-- Reindex the positive/negative alias-pair series from positive integers
+to the existing natural-indexed tail ledger. -/
+theorem highBandKernelAliasPairSeries_pnat
+    (M ξ : ℝ) :
+    (∑' n : ℕ+,
+      highBandKernelPositiveAliasNorm M ξ n +
+        highBandKernelNegativeAliasNorm M ξ n) =
+      highBandKernelAliasPairSeries M ξ := by
+  unfold highBandKernelAliasPairSeries
+  rw [tsum_pnat_eq_tsum_succ]
+  apply tsum_congr
+  intro n
+  simp [highBandKernelPositiveAliasNorm, highBandKernelNegativeAliasNorm,
+    highBandKernelAliasPair, Nat.cast_add, Nat.cast_one]
+  ring_nf
+
+/-- Exact central-plus-alias decomposition with a direct norm bound. The
+noncentral error is at most 3/4 times the paired complex Fourier-alias series
+at spacing 3M/4. -/
+theorem highBandKernelDiscreteMean_alias_norm_le
+    (M : ℕ) (hM : 0 < M) (ξ : ℝ) :
+    ‖highBandKernelDiscreteMean M ξ -
+        highBandKernelPeriodicFourierCoeff ξ 0‖ ≤
+      (3 / 4 : ℝ) *
+        highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ := by
+  let g : ℤ → ℂ := fun k =>
+    highBandKernelPeriodicFourierCoeff ξ ((M : ℤ) * k)
+  have hMne : (M : ℤ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt hM)
+  have hmul : Function.Injective (fun k : ℤ => (M : ℤ) * k) := by
+    intro a b hab
+    exact mul_left_cancel₀ hMne hab
+  have hsumInt : Summable g := by
+    exact (highBandKernelPeriodicFourierCoeff_summable ξ).comp_injective hmul
+  have hpnat := (summable_int_iff_summable_nat_and_neg.mp hsumInt)
+  have hposNat : Summable (fun n : ℕ => g ((n : ℤ) + 1)) := by
+    simpa only [Int.cast_natCast, Nat.cast_add, Int.cast_one] using
+      (summable_nat_add_iff 1
+        (f := fun n : ℕ => g (n : ℤ))).mpr hpnat.1
+  have hnegNat : Summable (fun n : ℕ => g (-((n : ℤ) + 1))) := by
+    simpa only [Int.cast_natCast, Nat.cast_add, Int.cast_one, neg_add] using
+      (summable_nat_add_iff 1
+        (f := fun n : ℕ => g (-(n : ℤ)))).mpr hpnat.2
+  have hposPNat : Summable (fun n : ℕ+ => g (n : ℤ)) := by
+    apply summable_pnat_iff_summable_nat.mpr
+    simpa only [Int.cast_natCast] using hposNat
+  have hnegPNat : Summable (fun n : ℕ+ => g (-(n : ℤ))) := by
+    apply summable_pnat_iff_summable_nat.mpr
+    simpa only [Int.cast_natCast, Int.cast_neg] using hnegNat
+  have hposNorm := hposPNat.norm
+  have hnegNorm := hnegPNat.norm
+  let Meff : ℝ := (3 / 4 : ℝ) * (M : ℝ)
+  have hposTerm (n : ℕ+) :
+      ‖highBandKernelPeriodicFourierCoeff ξ
+          ((M : ℤ) * (n : ℤ))‖ =
+        (3 / 4 : ℝ) *
+          ‖highBandKernelComplexFourier
+            (ξ - Meff * (n : ℝ))‖ := by
+    rw [highBandKernelPeriodicFourierCoeff_eq]
+    have hfreq :
+        ξ - (3 / 4 : ℝ) * ((M : ℤ) * (n : ℤ)) =
+          ξ - Meff * (n : ℝ) := by
+      push_cast
+      dsimp [Meff]
+      ring
+    rw [hfreq, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 4)]
+  have hnegTerm (n : ℕ+) :
+      ‖highBandKernelPeriodicFourierCoeff ξ
+          (-((M : ℤ) * (n : ℤ)))‖ =
+        (3 / 4 : ℝ) *
+          ‖highBandKernelComplexFourier
+            (ξ + Meff * (n : ℝ))‖ := by
+    rw [highBandKernelPeriodicFourierCoeff_eq]
+    have hfreq :
+        ξ - (3 / 4 : ℝ) * (-((M : ℤ) * (n : ℤ))) =
+          ξ + Meff * (n : ℝ) := by
+      push_cast
+      dsimp [Meff]
+      ring
+    rw [hfreq, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 4)]
+  have hsplit := highBandKernelIntegerAliasSplit M hM ξ
+  have hdiff :
+      highBandKernelDiscreteMean M ξ -
+          highBandKernelPeriodicFourierCoeff ξ 0 =
+        (∑' n : ℕ+, g (n : ℤ)) +
+          ∑' n : ℕ+, g (-(n : ℤ)) := by
+    rw [highBandKernelDiscreteMean_eq_integer_alias_tsum,
+      highBandKernelIntegerAliasSplit]
+    dsimp [g]
+    ring
+  have hpair :
+      (∑' n : ℕ+, ‖g (n : ℤ)‖) +
+        (∑' n : ℕ+, ‖g (-(n : ℤ))‖) =
+      (3 / 4 : ℝ) *
+        highBandKernelAliasPairSeries Meff ξ := by
+    calc
+      (∑' n : ℕ+, ‖g (n : ℤ)‖) +
+          (∑' n : ℕ+, ‖g (-(n : ℤ))‖)
+        = ∑' n : ℕ+,
+            (‖g (n : ℤ)‖ + ‖g (-(n : ℤ))‖) := by
+              rw [← Summable.tsum_add hposNorm hnegNorm]
+      _ = ∑' n : ℕ+,
+            ((3 / 4 : ℝ) *
+              (highBandKernelPositiveAliasNorm Meff ξ n +
+                highBandKernelNegativeAliasNorm Meff ξ n)) := by
+              apply tsum_congr
+              intro n
+              rw [hposTerm, hnegTerm]
+              rfl
+      _ = (3 / 4 : ℝ) *
+            (∑' n : ℕ+,
+              (highBandKernelPositiveAliasNorm Meff ξ n +
+                highBandKernelNegativeAliasNorm Meff ξ n)) := by
+              rw [← tsum_mul_left]
+      _ = (3 / 4 : ℝ) * highBandKernelAliasPairSeries Meff ξ := by
+              rw [highBandKernelAliasPairSeries_pnat]
+  calc
+    ‖highBandKernelDiscreteMean M ξ -
+        highBandKernelPeriodicFourierCoeff ξ 0‖
+      = ‖(∑' n : ℕ+, g (n : ℤ)) +
+          ∑' n : ℕ+, g (-(n : ℤ))‖ := by rw [hdiff]
+    _ ≤ ‖∑' n : ℕ+, g (n : ℤ)‖ +
+          ‖∑' n : ℕ+, g (-(n : ℤ))‖ := norm_add_le _ _
+    _ ≤ (∑' n : ℕ+, ‖g (n : ℤ)‖) +
+          (∑' n : ℕ+, ‖g (-(n : ℤ))‖) :=
+        add_le_add (norm_tsum_le_tsum_norm hposNorm)
+          (norm_tsum_le_tsum_norm hnegNorm)
+    _ = (3 / 4 : ℝ) *
+          highBandKernelAliasPairSeries Meff ξ := hpair
+
+/-- The trapezoidal kernel approximation is the interval length times the
+real part of the equally spaced sample mean. -/
+noncomputable def highBandKernelTrapezoidValue
+    (M : ℕ) (ξ : ℝ) : ℝ :=
+  (4 / 3 : ℝ) * (highBandKernelDiscreteMean M ξ).re
+
+/-- The trapezoidal approximation to the real high-band kernel has an
+explicit stretched-exponential error. With effective alias spacing 3M/4,
+the error is at most the paired Fourier-alias series. -/
+theorem highBandKernelTrapezoidValue_error
+    (M : ℕ) (hM : 0 < M) (U ξ : ℝ)
+    (hU : 0 ≤ U) (hξ : |ξ| ≤ U)
+    (hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
+    (hA : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ))) :
+    |highBandKernel ξ - highBandKernelTrapezoidValue M ξ| ≤
+      highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ := by
+  have hcentral :
+      highBandKernel ξ =
+        (4 / 3 : ℝ) *
+          (highBandKernelPeriodicFourierCoeff ξ 0).re := by
+    have hcoeff :
+        highBandKernelPeriodicFourierCoeff ξ 0 =
+          ((3 / 4 : ℝ) : ℂ) *
+            highBandKernelComplexFourier ξ := by
+      simpa using highBandKernelPeriodicFourierCoeff_eq ξ 0
+    have hreal :
+        highBandKernel ξ =
+          (highBandKernelComplexFourier ξ).re := by
+      rw [highBandKernel_eq_complex_re]
+      rfl
+    rw [hcoeff, Complex.mul_re]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+    dsimp [highBandKernelTrapezoidValue]
+    rw [← hreal]
+    ring
+  have hdiff :
+      highBandKernel ξ - highBandKernelTrapezoidValue M ξ =
+        -(4 / 3 : ℝ) *
+          (highBandKernelDiscreteMean M ξ -
+            highBandKernelPeriodicFourierCoeff ξ 0).re := by
+    rw [highBandKernelTrapezoidValue]
+    have hRe :
+        (highBandKernelDiscreteMean M ξ).re =
+          (highBandKernelPeriodicFourierCoeff ξ 0).re +
+            (highBandKernelDiscreteMean M ξ -
+              highBandKernelPeriodicFourierCoeff ξ 0).re := by
+      rw [Complex.sub_re]
+      ring
+    rw [hRe, hcentral]
+    ring
+  have hkernelError :=
+    highBandKernelDiscreteMean_alias_norm_le M hM ξ
+  calc
+    |highBandKernel ξ - highBandKernelTrapezoidValue M ξ|
+      = (4 / 3 : ℝ) *
+          |(highBandKernelDiscreteMean M ξ -
+            highBandKernelPeriodicFourierCoeff ξ 0).re| := by
+              rw [hdiff, abs_neg, abs_mul,
+                abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4 / 3)]
+    _ ≤ (4 / 3 : ℝ) *
+          ‖highBandKernelDiscreteMean M ξ -
+            highBandKernelPeriodicFourierCoeff ξ 0‖ := by
+              apply mul_le_mul_of_nonneg_left _ (by norm_num)
+              exact Complex.abs_re_le_norm _
+    _ ≤ (4 / 3 : ℝ) *
+          ((3 / 4 : ℝ) *
+            highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ) :=
+      mul_le_mul_of_nonneg_left hkernelError (by norm_num)
+    _ = highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ := by
+      ring
+
 end ThreeTen
 end DirichletDivisor
