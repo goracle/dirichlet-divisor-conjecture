@@ -85,20 +85,30 @@ For the fixed quotient syntax tree, this gives
 the bound as an actual timed subroutine over the live combined-machine stack
 family. These additions are not yet user-build-validated.
 
-## One-symbol controller-loop timings (source-added; build pending)
+## Controller-loop transition counts (source-added; build pending)
 
-`HighBandBinaryQuotientTM2ControllerTime.lean` provides a generic theorem
-that converts explicit one-step stack-loop semantics into an exact
-`EvalsTo` witness taking `bits.length + 1` transitions. It applies this
-to minFac factor capture, dividend preparation, and factor-to-divisor
-transfer. The module is imported by the main frequency-localized aggregator,
-but still awaits the user's local build.
+`HighBandBinaryQuotientTM2ControllerTime.lean` applies the generic
+`bits.length + 1` timed-loop lemma to factor capture, dividend preparation,
+factor-to-divisor transfer, quotient-output streaming, cofactor restoration,
+and generic quotient-stack cleanup. The cleanup result is parameterized by
+the selected stack and statement table, so the same theorem covers all
+ordinary and terminal cleanup phases.
 
-**Remaining single-table complexity obligation:** time the remaining
-alignment, width restoration, quotient-output streaming, cofactor restoration,
-cleanup, public-input copy/restore, and restart loops; combine these costs
-with the repeated single-call minFac budgets; then package the whole public
-factorization execution as a single-run `TM2OutputsInTime` witness.
+The same module counts two additional setup loops:
+- divisor alignment takes exactly `w + 1` transitions for `w` width
+  markers, including the final empty-width test;
+- width restoration takes exactly `w + 1` transitions for its `w`
+  stashed markers, including the final handoff to divisor transfer.
+
+These declarations and the aggregator import were added after the latest
+user-confirmed green build and remain build-pending.
+
+**Remaining single-table complexity obligation:** count public-input
+copy/restore and initial/restart input loading, then compose the actual
+per-round minFac time, factor-save/setup, quotient execution, streaming,
+cofactor restoration, cleanup, and restart costs over the complete repeated
+factorization trace. The final step is a single public-input
+`TM2OutputsInTime` witness.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
