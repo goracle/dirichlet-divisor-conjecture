@@ -472,19 +472,22 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_canonical
     simpa using h
   have hlog0 : 0 ≤ Real.log (N : ℝ) := by linarith
   have hMlower := highBandKernelDyadicNodeCount_lower (N : ℝ)
-  have hM : 256 ≤ highBandKernelDyadicNodeCount (N : ℝ) := by
+  have hMreal :
+      (256 : ℝ) ≤ (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) := by
     calc
-      256 = 64 * 4 := by norm_num
+      (256 : ℝ) = 64 * 4 := by norm_num
       _ ≤ 64 * (Real.log (N : ℝ)) ^ 2 :=
         mul_le_mul_of_nonneg_left (by nlinarith) (by norm_num)
       _ ≤ (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) := hMlower
+  have hM : 256 ≤ highBandKernelDyadicNodeCount (N : ℝ) := by
+    exact_mod_cast hMreal
   have hwindow :
       8 * (9 * (Real.log (N : ℝ)) ^ 2) ≤
         3 * (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) := by
     calc
       8 * (9 * (Real.log (N : ℝ)) ^ 2)
           = 72 * (Real.log (N : ℝ)) ^ 2 := by ring
-      _ ≤ 768 * (Real.log (N : ℝ)) ^ 2 := by positivity
+      _ ≤ 768 * (Real.log (N : ℝ)) ^ 2 := by nlinarith [sq_nonneg (Real.log (N : ℝ))]
       _ ≤ 3 * (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) := by
         nlinarith [hMlower]
   exact highBandDyadicInteriorPairSet_trapezoid_error
@@ -616,7 +619,7 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
         mul_le_mul_of_nonneg_right hB (mul_nonneg hA0 hE0)
       _ ≤ (N : ℝ) * ((N : ℝ) * E) :=
         mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_right hA (le_of_lt (Real.exp_pos _)))
+          (mul_le_mul_of_nonneg_right hA hE0)
           (le_of_lt hNpos)
       _ ≤ (N : ℝ) * ((N : ℝ) * (N : ℝ) ^ (-4 : ℝ)) :=
         mul_le_mul_of_nonneg_left
