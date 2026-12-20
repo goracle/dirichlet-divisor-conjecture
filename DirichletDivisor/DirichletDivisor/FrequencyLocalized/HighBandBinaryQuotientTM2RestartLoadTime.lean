@@ -29,6 +29,25 @@ open HighBandBinaryQuotientTM2InitialInput
 open HighBandBinaryQuotientTM2InitialInputTime
 open HighBandBinaryQuotientTM2RestartIteration
 
+/-- A concrete transition is a one-step EvalsTo witness. -/
+private def evalsTo_of_step
+    {σ : Type*} (step : σ → Option σ) (a b : σ)
+    (h : step a = some b) :
+    StateTransition.EvalsTo step a (some b) := by
+  refine ⟨1, ?_⟩
+  first
+    | exact h
+    | simpa [Function.iterate_one, flip, Option.bind] using h
+
+/-- Re-index an `EvalsTo` witness along an equality of start configurations,
+keeping the step count. -/
+private theorem evalsTo_cast_start
+    {C : Type*} {step : C → Option C} {a a' : C} {b : Option C}
+    (h : StateTransition.EvalsTo step a b) (ha : a = a') :
+    ∃ h' : StateTransition.EvalsTo step a' b, h'.steps = h.steps := by
+  subst ha
+  exact ⟨h, rfl⟩
+
 /-- Generic exact timing for a finite list loop whose control state may
 change after each consumed symbol. -/
 private theorem listLoop_globalState_evalsTo
@@ -231,8 +250,13 @@ theorem quotientRestartLoadInput_evalsTo
     quotientRestartLoadInput_evalsTo_from_global_state
       M S₀ state loadWord hNext'
 
-  rw [hLift] at hRun
-  exact ⟨hRun, by simpa [loadWord] using hSteps⟩
+  obtain ⟨hRun', hCast⟩ := evalsTo_cast_start
+    (a' := { l := some (Sum.inr (.inl (true, true)))
+             var := state
+             stk := S }) hRun (by rw [hLift])
+  refine ⟨hRun', ?_⟩
+  rw [hCast]
+  exact hSteps
 
 end HighBandBinaryQuotientTM2RestartLoadTime
 end ThreeTen
