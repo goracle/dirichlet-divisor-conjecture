@@ -513,6 +513,28 @@ theorem ray_taylor_integral (j : ℕ) (c x T : ℝ) (n : ℕ) (hT : 0 ≤ T) (hn
             ≤ 4 ^ j * (j.factorial : ℝ) * Kc * 4 := mul_le_mul_of_nonneg_left hI4 hnn
           _ = 4 ^ (j + 1) * (j.factorial : ℝ) * Kc := by ring
 
+/-- A finite sum of continuous complex functions is continuous. -/
+theorem continuous_sum_aux (s : Finset ℕ) (f : ℕ → ℝ → ℂ) (hf : ∀ i, Continuous (f i)) :
+    Continuous fun x : ℝ => ∑ i ∈ s, f i x := by
+  induction s using Finset.induction_on with
+  | empty =>
+      simp only [Finset.sum_empty]
+      exact continuous_const
+  | insert i s hi ih =>
+      simp only [Finset.sum_insert hi]
+      exact (hf i).add ih
+
+/-- The interval integral of a finite sum of continuous functions is the sum of the integrals. -/
+theorem interval_integral_sum_aux (s : Finset ℕ) (f : ℕ → ℝ → ℂ) (hf : ∀ i, Continuous (f i))
+    (a b : ℝ) :
+    ∫ x in a..b, ∑ i ∈ s, f i x = ∑ i ∈ s, ∫ x in a..b, f i x := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert i s hi ih =>
+      simp only [Finset.sum_insert hi]
+      rw [intervalIntegral.integral_add ((hf i).intervalIntegrable _ _)
+        ((continuous_sum_aux s f hf).intervalIntegrable _ _), ih]
+
 /-! ### Moment decomposition of the Taylor main term -/
 
 /-- The oscillatory part `g(r) = (rω)^j e^{-2πi x rω}` of the ray integrand. -/
@@ -550,14 +572,7 @@ theorem ray_taylor_main_eq (j : ℕ) (c x T : ℝ) (n : ℕ) :
         (((r : ℂ) ^ (3 * m)) * rayOsc j x r) := fun m => by
     have := rayOsc_continuous j x
     fun_prop
-  have hII : ∀ m ∈ Finset.range n, IntervalIntegrable (fun r : ℝ =>
-      (((2 * Real.pi * c) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
-        (((r : ℂ) ^ (3 * m)) * rayOsc j x r)) MeasureTheory.volume 0 T :=
-    fun m _ => (hcont m).intervalIntegrable _ _
-  first
-    | rw [intervalIntegral.integral_finset_sum hII]
-    | rw [intervalIntegral.integral_finsetSum hII]
-    | rw [intervalIntegral.integral_fun_sum hII]
+  rw [interval_integral_sum_aux (Finset.range n) _ hcont]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [intervalIntegral.integral_const_mul]
 
