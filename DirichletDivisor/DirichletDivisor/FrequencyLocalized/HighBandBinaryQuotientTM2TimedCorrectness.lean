@@ -181,6 +181,27 @@ theorem quotientInitialFactorization_halts_evalsInTime_with_decoded_factors
   rw [hEndpoint]
   exact hDecoded
 
+/-- Away from the designated output stack, Mathlib's `haltList`
+configuration has an empty stack. Stated for an arbitrary `FinTM2` so that
+no definition of the concrete machine is unfolded (unfolding it is what
+breaks the `kDecidableEq` instance in the `dite`). -/
+private theorem haltList_stk_of_ne (tm : Turing.FinTM2)
+    (s : List (tm.Γ tm.k₁)) (k : tm.K) (hk : k ≠ tm.k₁) :
+    (Turing.haltList tm s).stk k = [] := by
+  first
+  | simp [Turing.haltList, hk]
+  | (unfold Turing.haltList; dsimp only; rw [dif_neg hk])
+  | exact dif_neg hk
+
+/-- Mathlib's `haltList` places its argument on the designated output stack. -/
+private theorem haltList_stk_k₁ (tm : Turing.FinTM2)
+    (s : List (tm.Γ tm.k₁)) :
+    (Turing.haltList tm s).stk tm.k₁ = s := by
+  first
+  | simp [Turing.haltList]
+  | (unfold Turing.haltList; dsimp only; rw [dif_pos rfl] <;> rfl)
+  | exact dif_pos rfl
+
 /-- The full non-output-stack invariant is exactly Mathlib's canonical
 halt-list configuration for the designated factor accumulator. -/
 private theorem quotientHaltedCfg_eq_haltList
@@ -210,35 +231,32 @@ private theorem quotientHaltedCfg_eq_haltList
             (Turing.haltList (highBandMinFacQuotientFinTM2 M)
               (stk0 (factorAccumulator M))).stk := by
         funext k
-        rcases k with k | aux
-        · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
-          rw [dif_neg (by intro h; cases h)]
-          exact hMinFac k
-        · rcases aux with wrapper | i
-          · rcases wrapper with ⟨a, b⟩
-            cases a <;> cases b
-            · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
-              rw [dif_neg (by intro h; cases h)]
-              exact hNext
-            · simp [Turing.haltList, highBandMinFacQuotientFinTM2,
-                factorAccumulator] <;> rfl
-            · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
-              rw [dif_neg (by intro h; cases h)]
-              exact hCofactor
-            · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
-              rw [dif_neg (by intro h; cases h)]
-              exact hCopy
-          · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
-            rw [dif_neg (by intro h; cases h)]
-            exact hQuotient i
+        by_cases hk : k = factorAccumulator M
+        · subst hk
+          exact (haltList_stk_k₁ (highBandMinFacQuotientFinTM2 M)
+            (stk0 (factorAccumulator M))).symm
+        · have hne : k ≠ (highBandMinFacQuotientFinTM2 M).k₁ :=
+            fun h => hk h
+          rw [haltList_stk_of_ne (highBandMinFacQuotientFinTM2 M)
+            (stk0 (factorAccumulator M)) k hne]
+          rcases k with k | aux
+          · exact hMinFac k
+          · rcases aux with wrapper | i
+            · rcases wrapper with ⟨a, b⟩
+              cases a <;> cases b
+              · exact hNext
+              · exact absurd rfl hk
+              · exact hCofactor
+              · exact hCopy
+            · exact hQuotient i
       have hl : (Turing.haltList (highBandMinFacQuotientFinTM2 M)
           (stk0 (factorAccumulator M))).l = none := rfl
       have hv : (Turing.haltList (highBandMinFacQuotientFinTM2 M)
           (stk0 (factorAccumulator M))).var =
           (highBandMinFacQuotientFinTM2 M).initialState := rfl
       generalize Turing.haltList (highBandMinFacQuotientFinTM2 M)
-          (stk0 (factorAccumulator M)) = H at hl hv hStacks ⊢
-      rcases H with ⟨l', v', s'⟩
+          (stk0 (factorAccumulator M)) = halted at hl hv hStacks ⊢
+      rcases halted with ⟨l', v', s'⟩
       dsimp only at hl hv hStacks
       subst hl
       subst hv
