@@ -286,52 +286,6 @@ theorem highBandDyadicPairBudget_le_self :
 
 
 
-/-- End-to-end analytic discretization theorem for the balanced high-band
-interior. The divisor-function envelope proves the shared pair budget
-automatically, so the canonical ceiling(256 log² N) trapezoidal quadrature
-has total error at most 1/N. The only remaining work is certified
-bit-complexity evaluation of the sample values. -/
-theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv :
-    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
-      ∀ N Y : ℕ, ∀ H : ℝ,
-        N₀ ≤ (N : ℝ) →
-        Y ^ 30 ≤ N ^ 11 →
-        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
-        |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
-            ∑ p ∈ highBandBandInteriorPairSet N Y
-                (9 * (Real.log (N : ℝ)) ^ 2) H
-                (H * (2 : ℝ) ^ (j + 1)),
-              highBandPairKernelContribution (N : ℝ)
-                (H * (2 : ℝ) ^ (j + 1)) p) -
-          (∑ j ∈ Finset.range (highBandFiniteBandCount N),
-            ∑ p ∈ highBandBandInteriorPairSet N Y
-                (9 * (Real.log (N : ℝ)) ^ 2) H
-                (H * (2 : ℝ) ^ (j + 1)),
-              highBandPairKernelApproxContribution (N : ℝ)
-                (H * (2 : ℝ) ^ (j + 1)) p
-                (highBandKernelTrapezoidValue
-                  (highBandKernelDyadicNodeCount (N : ℝ))))| ≤
-          1 / (N : ℝ) := by
-  obtain ⟨C, N₀, hC, hN₀, hBudget⟩ :=
-    highBandDyadicPairBudget_le_self
-  refine ⟨N₀, hN₀, ?_⟩
-  intro N Y H hN hY hH
-  have hNpos : 0 < (N : ℝ) := by
-    have hN2 : 2 ≤ (N : ℝ) := le_trans hN₀ hN
-    linarith
-  have hHpos : 0 < H :=
-    lt_of_lt_of_le (Real.rpow_pos_of_pos hNpos (1 / 15 : ℝ)) hH
-  have hpairBudget :
-      (highBandFiniteBandCount N : ℝ) *
-        ((highBandFactorizationPairSet N Y
-          (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) *
-          ((Y : ℝ) / H) ≤ (N : ℝ) := by
-    exact hBudget N Y H hN hY hH
-  exact highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
-    N Y H (highBandFiniteBandCount N) hN hHpos hpairBudget
-
-
-
 /-- The complete high-band dyadic interior quadrature error is at most
 1/N for all sufficiently large N, with no remaining pair-budget premise.
 The proof combines the once-per-product divisor count with the canonical
