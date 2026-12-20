@@ -430,7 +430,7 @@ theorem highBandBandInteriorPairSet_gridIndex_mem_range
       highBandKernelFloorGridIndexRange q U := by
   exact highBandKernelFloorGridIndex_mem_range q U _
     (highBandBandInteriorPairSet_frequency_abs_le
-      N Y U H hp hT hU hp)
+      N Y U H T hT hU hp)
 
 /-- Kernel evaluated at the canonical rational floor-grid point. -/
 noncomputable def highBandKernelFloorGridValue
@@ -503,21 +503,27 @@ theorem highBandKernelFloorGridTable_error
       highBandKernelFloorGridIndex, i]
   have hkernel := highBandKernelFloorGridValue_error q hq ξ
   have htab := hTable i hi
+  have htableLookup :
+      highBandKernelFloorGridTable q table ξ = table i := by
+    simp [highBandKernelFloorGridTable, i]
+  have htableError :
+      |highBandKernelFloorGridValue q ξ -
+        highBandKernelFloorGridTable q table ξ| ≤ ε := by
+    rw [hgrid, htableLookup]
+    simpa only [abs_sub_comm] using htab
   calc
     |highBandKernel ξ - highBandKernelFloorGridTable q table ξ|
       = |(highBandKernel ξ - highBandKernelFloorGridValue q ξ) +
           (highBandKernelFloorGridValue q ξ -
             highBandKernelFloorGridTable q table ξ)| := by
               congr 1
-              simp [highBandKernelFloorGridTable]
               ring
     _ ≤ |highBandKernel ξ - highBandKernelFloorGridValue q ξ| +
           |highBandKernelFloorGridValue q ξ -
             highBandKernelFloorGridTable q table ξ| :=
       abs_add _ _
-    _ ≤ 12 * Real.pi / (q : ℝ) + ε := by
-      rw [hgrid]
-      exact add_le_add hkernel (by simpa [highBandKernelFloorGridTable, i] using htab)
+    _ ≤ 12 * Real.pi / (q : ℝ) + ε :=
+      add_le_add hkernel htableError
 
 /-- The finite table provides a uniform grid function on all real
 frequencies; its values are selected by the canonical floor-grid index. -/
