@@ -196,8 +196,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         rw [hDividendValue, hDivisorValue]
 
   have hNextPost : SPost (nextInputBuffer M) = [] := by
-    simp [SPost, quotientResultWrapperStacks, quotientLiftStacksOver,
-      nextInputBuffer, S₄]
+    change Sret (nextInputBuffer M) = []
     exact hSetup.nextInputEmpty
 
   have hQPost :
