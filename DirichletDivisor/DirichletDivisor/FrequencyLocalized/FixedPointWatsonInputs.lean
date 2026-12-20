@@ -136,5 +136,159 @@ theorem norm_rate_inv_le (v : ℝ) (hv : 0 < v) : ‖(mordellRate v)⁻¹‖ ≤
   rw [div_le_div_iff₀ (by positivity [Real.pi_pos]) (by positivity)]
   nlinarith
 
+/-- `rate⁻¹ = c·(1 - i)` with `c = √2/(4πv)`. -/
+theorem rate_inv_eq (v : ℝ) (hv : 0 < v) :
+    (mordellRate v)⁻¹ =
+      ((Real.sqrt 2 / (4 * Real.pi * v) : ℝ) : ℂ) * (1 - Complex.I) := by
+  have hpi := Real.pi_pos
+  have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+  have hK : 2 * Real.pi * v * Real.sqrt 2 * (Real.sqrt 2 / (4 * Real.pi * v)) = 1 := by
+    calc 2 * Real.pi * v * Real.sqrt 2 * (Real.sqrt 2 / (4 * Real.pi * v))
+        = (2 * Real.pi * v) * (Real.sqrt 2 * Real.sqrt 2) / (4 * Real.pi * v) := by ring
+      _ = (2 * Real.pi * v * 2) / (4 * Real.pi * v) := by rw [h2]
+      _ = 1 := by
+        have : 2 * Real.pi * v * 2 = 4 * Real.pi * v := by ring
+        rw [this]
+        exact div_self (by positivity)
+  apply inv_eq_of_mul_eq_one_right
+  have hI : (1 + Complex.I) * (1 - Complex.I) = 2 := by
+    linear_combination (-1 : ℂ) * Complex.I_sq
+  have e : mordellRate v * (((Real.sqrt 2 / (4 * Real.pi * v) : ℝ) : ℂ) * (1 - Complex.I)) =
+      ((2 * Real.pi * v * Real.sqrt 2 * (Real.sqrt 2 / (4 * Real.pi * v)) : ℝ) : ℂ) *
+        (((1 + Complex.I) * (1 - Complex.I)) / 2) := by
+    unfold mordellRate
+    rw [mordellTheta_eq]
+    push_cast
+    ring
+  rw [e, hK, hI]
+  norm_num
+
+/-- Fixed-point `rate⁻¹`: `⟨r, -r⟩` with `r ≈ 2^p √2/(4πv)`. -/
+def ratInvRe (p P Q : ℕ) (vn : ℤ) (vd : ℕ) : ℤ :=
+  GFx.rdivG (2 ^ p * (sqrt2Fx Q : ℤ) * 2 ^ P * (vd : ℤ)) (4 * 2 ^ Q * piFx P * vn)
+
+def ratInvFx (p P Q : ℕ) (vn : ℤ) (vd : ℕ) : GFx :=
+  ⟨ratInvRe p P Q vn vd, -ratInvRe p P Q vn vd⟩
+
+theorem ratInvRe_error (p P Q : ℕ) (hP : 10 ≤ P) (vn : ℤ) (vd : ℕ) (hvn : 0 < vn)
+    (hvd : 0 < vd) (v : ℝ) (hv : v = (vn : ℝ) / vd) :
+    |(ratInvRe p P Q vn vd : ℝ) / 2 ^ p - Real.sqrt 2 / (4 * Real.pi * v)| ≤
+      1 / 2 ^ (p + 1) +
+        (4 * (1 / 2 ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v) := by
+  have hD2 : (0 : ℝ) < 2 ^ P := by positivity
+  have hDp : (0 : ℝ) < 2 ^ p := by positivity
+  have hDQ : (0 : ℝ) < 2 ^ Q := by positivity
+  have hvn' : (0 : ℝ) < vn := by exact_mod_cast hvn
+  have hvd' : (0 : ℝ) < vd := by exact_mod_cast hvd
+  have hvpos : 0 < v := by rw [hv]; positivity
+  have hge := piHat_ge_two P hP
+  have hPipos : (0 : ℝ) < (piFx P : ℝ) := by
+    have : (2 : ℝ) * 2 ^ P ≤ (piFx P : ℝ) := by rwa [le_div_iff₀ hD2] at hge
+    linarith
+  have hPiZ : 0 < piFx P := by exact_mod_cast hPipos
+  have hDz : (0 : ℤ) < 4 * 2 ^ Q * piFx P * vn := by positivity
+  have h1 := GFx.rdivG_error (2 ^ p * (sqrt2Fx Q : ℤ) * 2 ^ P * (vd : ℤ))
+    (4 * 2 ^ Q * piFx P * vn) hDz
+  push_cast at h1
+  set eπ : ℝ := 20 * ((P : ℝ) + 1) / 2 ^ P with heπ
+  have heπ0 : 0 ≤ eπ := by positivity
+  have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have hpi4 : Real.pi ≤ 4 := Real.pi_le_four
+  have hpierr : |(piFx P : ℝ) / 2 ^ P - Real.pi| ≤ eπ := piFx_error P
+  obtain ⟨πh, hπh⟩ : ∃ πh : ℝ, πh = (piFx P : ℝ) / 2 ^ P := ⟨_, rfl⟩
+  rw [← hπh] at hge hpierr
+  have hπh0 : 0 < πh := by linarith
+  have hπ0 : 0 < Real.pi := by linarith
+  obtain ⟨hsl, hsu⟩ := sqrt2Fx_bounds Q
+  obtain ⟨sh, hsh⟩ : ∃ sh : ℝ, sh = (sqrt2Fx Q : ℝ) / 2 ^ Q := ⟨_, rfl⟩
+  rw [← hsh] at hsl
+  have hsu' : Real.sqrt 2 < sh + 1 / 2 ^ Q := by
+    have : ((sqrt2Fx Q : ℝ) + 1) / 2 ^ Q = sh + 1 / 2 ^ Q := by rw [hsh]; ring
+    rw [this] at hsu; exact hsu
+  have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+  have hs0 := Real.sqrt_nonneg 2
+  have hs32 : Real.sqrt 2 ≤ 3 / 2 := by nlinarith
+  have hsherr : |sh - Real.sqrt 2| ≤ 1 / 2 ^ Q := by
+    rw [abs_le]; constructor <;> linarith
+  have hshpos : 0 ≤ sh := by rw [hsh]; positivity
+  have hhat : (2 ^ p * (sqrt2Fx Q : ℝ) * 2 ^ P * (vd : ℝ)) /
+      (4 * 2 ^ Q * (piFx P : ℝ) * (vn : ℝ)) / 2 ^ p = sh / (4 * πh * v) := by
+    rw [hsh, hπh, hv]
+    have := hPipos.ne'
+    field_simp
+  have hA : |(ratInvRe p P Q vn vd : ℝ) / 2 ^ p - sh / (4 * πh * v)| ≤ 1 / 2 ^ (p + 1) := by
+    rw [← hhat]
+    have e : (ratInvRe p P Q vn vd : ℝ) / 2 ^ p -
+        (2 ^ p * (sqrt2Fx Q : ℝ) * 2 ^ P * (vd : ℝ)) /
+          (4 * 2 ^ Q * (piFx P : ℝ) * (vn : ℝ)) / 2 ^ p =
+        ((ratInvRe p P Q vn vd : ℝ) - (2 ^ p * (sqrt2Fx Q : ℝ) * 2 ^ P * (vd : ℝ)) /
+          (4 * 2 ^ Q * (piFx P : ℝ) * (vn : ℝ))) / 2 ^ p := by ring
+    rw [e, abs_div, abs_of_pos hDp, div_le_iff₀ hDp]
+    have hh : 1 / (2 : ℝ) ^ (p + 1) * 2 ^ p = 1 / 2 := by
+      rw [pow_succ]; field_simp
+    unfold ratInvRe
+    linarith
+  -- second error: sh/(4 πh v) versus √2/(4 π v)
+  obtain ⟨Z, hZ⟩ : ∃ Z : ℝ, Z = sh * Real.pi - Real.sqrt 2 * πh := ⟨_, rfl⟩
+  have hZb : |Z| ≤ 4 * (1 / 2 ^ Q) + 3 / 2 * eπ := by
+    have e : Z = (sh - Real.sqrt 2) * Real.pi + Real.sqrt 2 * (Real.pi - πh) := by
+      rw [hZ]; ring
+    have hpe : |Real.pi - πh| ≤ eπ := by rw [abs_sub_comm]; exact hpierr
+    rw [e]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul, abs_of_pos hπ0, abs_of_nonneg hs0]
+    have t1 : |sh - Real.sqrt 2| * Real.pi ≤ (1 / 2 ^ Q) * 4 :=
+      mul_le_mul hsherr hpi4 hπ0.le (by positivity)
+    have t2 : Real.sqrt 2 * |Real.pi - πh| ≤ 3 / 2 * eπ :=
+      mul_le_mul hs32 hpe (abs_nonneg _) (by norm_num)
+    linarith
+  have hprod : 6 ≤ πh * Real.pi := by nlinarith
+  have hB : |sh / (4 * πh * v) - Real.sqrt 2 / (4 * Real.pi * v)| ≤
+      (4 * (1 / 2 ^ Q) + 3 / 2 * eπ) / (24 * v) := by
+    have key : sh / (4 * πh * v) - Real.sqrt 2 / (4 * Real.pi * v) =
+        Z / (4 * v * (πh * Real.pi)) := by
+      rw [hZ]; field_simp
+    rw [key, abs_div, abs_of_pos (by positivity : 0 < 4 * v * (πh * Real.pi)),
+      div_le_iff₀ (by positivity)]
+    have hW : 0 ≤ (4 * (1 / 2 ^ Q) + 3 / 2 * eπ) := by positivity
+    have : (4 * (1 / 2 ^ Q) + 3 / 2 * eπ) / (24 * v) * (24 * v) ≤
+        (4 * (1 / 2 ^ Q) + 3 / 2 * eπ) / (24 * v) * (4 * v * (πh * Real.pi)) :=
+      mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
+    have e : (4 * (1 / 2 ^ Q) + 3 / 2 * eπ) / (24 * v) * (24 * v) =
+        4 * (1 / 2 ^ Q) + 3 / 2 * eπ := by field_simp
+    linarith
+  calc |(ratInvRe p P Q vn vd : ℝ) / 2 ^ p - Real.sqrt 2 / (4 * Real.pi * v)|
+      ≤ |(ratInvRe p P Q vn vd : ℝ) / 2 ^ p - sh / (4 * πh * v)| +
+        |sh / (4 * πh * v) - Real.sqrt 2 / (4 * Real.pi * v)| := abs_sub_le _ _ _
+    _ ≤ _ := add_le_add hA hB
+
+theorem ratInvFx_error (p P Q : ℕ) (hP : 10 ≤ P) (vn : ℤ) (vd : ℕ) (hvn : 0 < vn)
+    (hvd : 0 < vd) (v : ℝ) (hv : v = (vn : ℝ) / vd) :
+    ‖GFx.val p (ratInvFx p P Q vn vd) - (mordellRate v)⁻¹‖ ≤
+      2 * (1 / 2 ^ (p + 1) +
+        (4 * (1 / 2 ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v)) := by
+  have hvn' : (0 : ℝ) < vn := by exact_mod_cast hvn
+  have hvd' : (0 : ℝ) < vd := by exact_mod_cast hvd
+  have hvpos : 0 < v := by rw [hv]; positivity
+  have h := ratInvRe_error p P Q hP vn vd hvn hvd v hv
+  set γ : ℝ := 1 / 2 ^ (p + 1) +
+    (4 * (1 / 2 ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v) with hγ
+  have hγ0 : 0 ≤ γ := by rw [hγ]; positivity
+  rw [rate_inv_eq v hvpos]
+  apply GFx.norm_le_of_parts _ _ (by linarith)
+  · have e : (GFx.val p (ratInvFx p P Q vn vd) -
+        ((Real.sqrt 2 / (4 * Real.pi * v) : ℝ) : ℂ) * (1 - Complex.I)).re =
+        (ratInvRe p P Q vn vd : ℝ) / 2 ^ p - Real.sqrt 2 / (4 * Real.pi * v) := by
+      simp [GFx.val, ratInvFx]
+    rw [e]
+    linarith [(abs_le.1 h).1, (abs_le.1 h).2, abs_le.1 h]
+  · have e : (GFx.val p (ratInvFx p P Q vn vd) -
+        ((Real.sqrt 2 / (4 * Real.pi * v) : ℝ) : ℂ) * (1 - Complex.I)).im =
+        -((ratInvRe p P Q vn vd : ℝ) / 2 ^ p - Real.sqrt 2 / (4 * Real.pi * v)) := by
+      simp [GFx.val, ratInvFx]
+      ring
+    rw [e, abs_neg]
+    linarith [(abs_le.1 h).1, (abs_le.1 h).2, abs_le.1 h]
+
 end ThreeTen
 end DirichletDivisor
