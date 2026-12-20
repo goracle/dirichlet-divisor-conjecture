@@ -541,7 +541,10 @@ theorem quotientInitialToDivisionReturn_evalsInTime
           (Computability.encodeNat n)
           (Computability.encodeNat (Nat.minFac n))
           (quotientMinFacStacksOver M base
-            (highBandMinFacHaltConfig M n).stk) := by
+            (highBandMinFacHaltConfig M n).stk)
+      ∧ quotientMinFacStacksOver M base
+          (highBandMinFacHaltConfig M n).stk
+          (persistentCofactor M) = [] := by
   classical
   obtain ⟨base, hInitialNonempty, hSetup⟩ :=
     quotientInitialToMinFacReturn_evalsInTime M n
@@ -636,10 +639,17 @@ theorem quotientInitialToDivisionReturn_evalsInTime
               (14 * ((Computability.encodeNat n).length + 1) + 21) +
               7 * ((Computability.encodeNat n).length + 1) + 8)) := rfl
 
-  refine ⟨base, finalState, ?_, ?_⟩
+  have hSretCofactor :
+      Sret (persistentCofactor M) = [] := by
+    change quotientPrepareDividendRunStacks M SLoaded cofactorBits
+      (persistentCofactor M) = []
+    exact quotientPrepareDividendRunStacks_cofactor M SLoaded cofactorBits
+
+  refine ⟨base, finalState, ?_, ?_, ?_⟩
   · rw [hInitialBound, hFactorBound] at hAllBound
     exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
   · simpa [Sret, factorBits, cofactorBits, c₁] using hInitialSetup
+  · simpa [Sret, c₁] using hSretCofactor
 
 end HighBandBinaryQuotientTM2InitialCallTime
 end ThreeTen
