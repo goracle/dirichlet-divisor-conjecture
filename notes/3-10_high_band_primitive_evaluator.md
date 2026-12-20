@@ -53,7 +53,7 @@ P_K(x) = c[0] * (x + 1)
        + Σ 0<|n|≤K, c[n] *
            (exp(π * I * n * x) - (-1)^n) / (π * I * n).
 ```
-Since `c[0]=1/2), the zero mode is exact. The uniform truncation error is
+Since `c[0]=1/2`, the zero mode is exact. The uniform truncation error is
 ```
 |P(x) - P_K(x)| ≤ 2 * Σ |n|>K ‖c[n]‖.
 ```
@@ -101,7 +101,7 @@ shift.
 
 ## 4. Normalization constant is a real implementation dependency
 
-The current dyadic `eta)-sample theorem assumes a certified
+The current dyadic `eta`-sample theorem assumes a certified
 `massInv ≈ bumpMass^(-1)`; it does not construct that value. Do not leave
 this as a free numerical oracle.
 
@@ -170,23 +170,28 @@ squaring condition, with `k=2*p`,
 ```
 is met by `q = 5*p + O(log p)`. Both are `O(log N)`-bit precisions.
 Choose the Fourier cutoff and DFT grid constants so their two stretched-
-exponential tails are also below a separately allocated `N^(-A)) budget.
+exponential tails are also below a separately allocated `N^(-A)` budget.
 Use the existing sample-product, normalized-mean, and kernel-pair transfer
 lemmas to add the rounding, phase, primitive, and alias errors without
 introducing an M factor into a normalized mean.
 
 ## 7. Bit-time accounting and proposed Lean file order
 
-With `K,M_eta=O(log^2 N)`, the coefficient table costs
-`O(log^4 N)` fixed-point operations by a direct DFT. Each primitive
-evaluation costs `O(K)=O(log^2 N)` terms; the high-band quadrature uses
-`O(log^2 N)` nodes, so a complete kernel approximation costs
-`O(log^4 N)` operations. Each fixed-point word has `O(log N)` bits;
-schoolbook multiplication therefore gives a polynomial in `log N) bit
-cost per operation. The complete evaluator remains a polylogarithmic
-factor, absorbable in the existing `N^(3/10+o(1))` high-band arithmetic
-ledger. The coefficient table is constructed once per input precision
-and reused across all product pairs and dyadic bands.
+With `K,M_eta=O(log^2 N)`, the coefficient table has
+`O(log^4 N)` sample/coefficient products by a direct DFT. If each
+character is evaluated independently by the current Horner exponential,
+allow another `O(log N)` operations per character, giving the safe
+`O(log^5 N)` fixed-point-operation bound. A recurrence for powers of a
+single reduced root can lower this, but is not needed for the exponent.
+Each primitive evaluation uses `O(K)` terms and `O(log N))-bit phase
+work per term; the high-band quadrature has `O(log^2 N)` nodes, again
+giving a safe `O(log^5 N)` operation bound. Each fixed-point word has
+`O(log N)` bits; schoolbook multiplication therefore makes the total
+bit cost at most another quadratic logarithmic factor, still polylogarithmic
+(e.g. `O(log^7 N)`). The complete evaluator is absorbable in the existing
+`N^(3/10+o(1))` high-band arithmetic ledger. The coefficient table is
+constructed once per input precision and reused across all product pairs
+and dyadic bands.
 
 Suggested implementation sequence:
 
