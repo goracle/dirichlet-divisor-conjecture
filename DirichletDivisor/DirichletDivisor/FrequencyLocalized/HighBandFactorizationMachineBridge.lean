@@ -234,7 +234,7 @@ theorem highBand_tm2_factorization_work_rpow_envelope
       (highBandFiniteBandCount N : ℝ) + 1 ≤
           (3 / Real.log 2) * Real.log (N : ℝ) := hJ0
       _ ≤ (3 / Real.log 2) * (Real.log (N : ℝ) + 1) := by
-        exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+        exact mul_le_mul_of_nonneg_left (by linarith) (le_of_lt hc)
   have hMachineBits : 0 ≤ C_machine + C_bit := by positivity
   have hMachineBands :
       C_machine + C_bit ≤ (C_machine + C_bit) * L := by
