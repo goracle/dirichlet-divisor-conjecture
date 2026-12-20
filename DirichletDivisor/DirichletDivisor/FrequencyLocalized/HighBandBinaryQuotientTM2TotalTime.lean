@@ -275,7 +275,7 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
           hRoundTime, hLabel, hState, hTotalBound,
-          by rw [hCopyBound, hInv.persistentCopyScratchEmpty],
+          hTerminalCopyEmpty,
           hQuotientEmpty, hMinFacEmpty, hNextEmpty, hCofactorEmpty⟩
       · rcases hRestart with
           ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant,
