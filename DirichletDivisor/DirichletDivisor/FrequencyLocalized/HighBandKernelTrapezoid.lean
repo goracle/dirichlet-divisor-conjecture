@@ -1,6 +1,8 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelFourierCoefficients
+public import Mathlib.Algebra.Field.GeomSum
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 @[expose] public section
 
@@ -13,37 +15,36 @@ open scoped Real
 This module performs the finite/infinite interchange in the periodic
 trapezoidal rule. Assuming summability of the Fourier coefficients, the
 average of M equally spaced samples is the coefficient series weighted by
-the finite average of the corresponding characters. A separate arithmetic
-lemma will identify those character averages with the divisibility filter.
+the finite average of the corresponding characters. The geometric-series
+identity evaluates that average as the divisibility filter.
 -/
 
 namespace DirichletDivisor
 namespace ThreeTen
 
 /-- The j-th equally spaced point on the circle of circumference 4/3. -/
-noncomputable def highBandKernelGridPoint (M : ℕ) (j : Fin M) :
+noncomputable def highBandKernelGridPoint (M j : ℕ) :
     AddCircle highBandKernelPeriod :=
-  (((j.val : ℝ) * highBandKernelPeriod / (M : ℝ)) :
+  (((j : ℝ) * highBandKernelPeriod / (M : ℝ)) :
     AddCircle highBandKernelPeriod)
 
 /-- The finite average of the n-th Fourier character over the M-point grid. -/
 noncomputable def highBandKernelCharacterAverage (M : ℕ) (n : ℤ) : ℂ :=
   (M : ℂ)⁻¹ *
-    ∑ j : Fin M,
+    ∑ j ∈ Finset.range M,
       AddCircle.fourier n (highBandKernelGridPoint M j)
 
 /-- The finite average of the periodized active integrand over the M-point grid. -/
 noncomputable def highBandKernelDiscreteMean (M : ℕ) (ξ : ℝ) : ℂ :=
   (M : ℂ)⁻¹ *
-    ∑ j : Fin M,
+    ∑ j ∈ Finset.range M,
       highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j)
 
 /-- **Finite-sample Fourier identity.** The mean of the M equally spaced
 samples is the Fourier-coefficient series weighted by the finite character
-average. The remaining root-of-unity lemma will show that the weight is one
-exactly on multiples of M and zero otherwise. -/
+average. -/
 theorem highBandKernelDiscreteMean_eq_tsum
-    (M : ℕ) (hM : 0 < M) (ξ : ℝ)
+    (M : ℕ) (ξ : ℝ)
     (hcoeff : Summable (highBandKernelPeriodicFourierCoeff ξ)) :
     highBandKernelDiscreteMean M ξ =
       ∑' n : ℤ,
@@ -52,59 +53,57 @@ theorem highBandKernelDiscreteMean_eq_tsum
   letI : Fact (0 < highBandKernelPeriod) :=
     ⟨by unfold highBandKernelPeriod; norm_num⟩
   have hsample :
-      ∀ j : Fin M,
+      ∀ j ∈ Finset.range M,
         HasSum
           (fun n : ℤ =>
             highBandKernelPeriodicFourierCoeff ξ n *
               AddCircle.fourier n (highBandKernelGridPoint M j))
           (highBandKernelPeriodicFunction ξ
             (highBandKernelGridPoint M j)) := by
-    intro j
+    intro j hj
     simpa only [smul_eq_mul] using
       highBandKernelPeriodicFunction_fourier_hasSum
         ξ (highBandKernelGridPoint M j) hcoeff
   have hsum :
       HasSum
         (fun n : ℤ =>
-          ∑ j : Fin M,
+          ∑ j ∈ Finset.range M,
             highBandKernelPeriodicFourierCoeff ξ n *
               AddCircle.fourier n (highBandKernelGridPoint M j))
-        (∑ j : Fin M,
-          highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j)) := by
-    simpa using
-      (hasSum_sum (s := Finset.univ)
-        (fun j _ => hsample j))
+        (∑ j ∈ Finset.range M,
+          highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j)) :=
+    hasSum_sum hsample
   have htsum := hsum.tsum_eq
   have hscaled :
       (M : ℂ)⁻¹ *
-          (∑ j : Fin M,
+          (∑ j ∈ Finset.range M,
             highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j)) =
         (M : ℂ)⁻¹ *
           ∑' n : ℤ,
-            ∑ j : Fin M,
+            ∑ j ∈ Finset.range M,
               highBandKernelPeriodicFourierCoeff ξ n *
                 AddCircle.fourier n (highBandKernelGridPoint M j) := by
     rw [htsum]
   rw [highBandKernelDiscreteMean, highBandKernelCharacterAverage]
   calc
     (M : ℂ)⁻¹ *
-        (∑ j : Fin M,
+        (∑ j ∈ Finset.range M,
           highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j))
       = (M : ℂ)⁻¹ *
           ∑' n : ℤ,
-            ∑ j : Fin M,
+            ∑ j ∈ Finset.range M,
               highBandKernelPeriodicFourierCoeff ξ n *
                 AddCircle.fourier n (highBandKernelGridPoint M j) := hscaled
     _ = ∑' n : ℤ,
           (M : ℂ)⁻¹ *
-            (∑ j : Fin M,
+            (∑ j ∈ Finset.range M,
               highBandKernelPeriodicFourierCoeff ξ n *
                 AddCircle.fourier n (highBandKernelGridPoint M j)) := by
           rw [← tsum_mul_left]
     _ = ∑' n : ℤ,
           highBandKernelPeriodicFourierCoeff ξ n *
             ((M : ℂ)⁻¹ *
-              ∑ j : Fin M,
+              ∑ j ∈ Finset.range M,
                 AddCircle.fourier n (highBandKernelGridPoint M j)) := by
           congr 1
           funext n
@@ -115,8 +114,6 @@ theorem highBandKernelDiscreteMean_eq_tsum
             highBandKernelCharacterAverage M n := by
           rfl
 
-
-
 /-- The basic M-th root of unity associated to Fourier mode n. -/
 noncomputable def highBandKernelGridRoot (M : ℕ) (n : ℤ) : ℂ :=
   Complex.exp
@@ -125,9 +122,9 @@ noncomputable def highBandKernelGridRoot (M : ℕ) (n : ℤ) : ℂ :=
 /-- At the j-th grid point, the n-th circle character is the j-th power of
 the basic M-th root of unity. -/
 theorem highBandKernelGridPoint_character
-    (M : ℕ) (hM : 0 < M) (n : ℤ) (j : Fin M) :
+    (M : ℕ) (hM : 0 < M) (n : ℤ) (j : ℕ) :
     AddCircle.fourier n (highBandKernelGridPoint M j) =
-      highBandKernelGridRoot M n ^ j.val := by
+      highBandKernelGridRoot M n ^ j := by
   rw [AddCircle.fourier_coe_apply]
   have hMne : (M : ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hM)
   have hDne : (highBandKernelPeriod : ℂ) ≠ 0 := by
@@ -135,10 +132,10 @@ theorem highBandKernelGridPoint_character
     norm_num
   have hphase :
       2 * Real.pi * Complex.I * (n : ℂ) *
-          (((j.val : ℝ) * highBandKernelPeriod / (M : ℝ) : ℝ) : ℂ) /
+          (((j : ℝ) * highBandKernelPeriod / (M : ℝ) : ℝ) : ℂ) /
           (highBandKernelPeriod : ℂ) =
         (2 * Real.pi * Complex.I * (n : ℂ) / (M : ℂ)) *
-          (j.val : ℂ) := by
+          (j : ℂ) := by
     push_cast
     field_simp [hMne, hDne]
     ring
@@ -167,11 +164,10 @@ theorem highBandKernelGridRoot_ne_one
   intro hz
   have hMne : (M : ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hM)
   have hpi : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
-    apply mul_ne_zero
-    · apply mul_ne_zero
-      · exact_mod_cast (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) Real.pi_ne_zero)
-      · exact Complex.I_ne_zero
-    · norm_num
+    exact mul_ne_zero
+      (mul_ne_zero (by norm_num : (2 : ℂ) ≠ 0)
+        (by exact_mod_cast Real.pi_ne_zero))
+      Complex.I_ne_zero
   obtain ⟨k, hk⟩ := (Complex.exp_eq_one_iff).mp (by
     simpa [highBandKernelGridRoot] using hz)
   have hmul := congrArg (fun z : ℂ => z * (M : ℂ)) hk
@@ -197,17 +193,10 @@ theorem highBandKernelCharacterAverage_eq
     highBandKernelCharacterAverage M n =
       if (M : ℤ) ∣ n then 1 else 0 := by
   let z : ℂ := highBandKernelGridRoot M n
-  have hchar : ∀ j : Fin M,
-      AddCircle.fourier n (highBandKernelGridPoint M j) = z ^ j.val := by
-    intro j
+  have hchar : ∀ j ∈ Finset.range M,
+      AddCircle.fourier n (highBandKernelGridPoint M j) = z ^ j := by
+    intro j hj
     exact highBandKernelGridPoint_character M hM n j
-  have hsumRange :
-      (∑ j ∈ Finset.range M, z ^ j) =
-        ∑ j : Fin M, z ^ j.val := by
-    simpa only [Fin.sum_univ_eq_sum_range] using
-      (show (∑ j : Fin M, z ^ j.val) =
-        ∑ j ∈ Finset.range M, z ^ j by
-          rfl)
   have hzM : z ^ M = 1 := highBandKernelGridRoot_pow M hM n
   rw [highBandKernelCharacterAverage]
   by_cases hd : (M : ℤ) ∣ n
@@ -225,24 +214,39 @@ theorem highBandKernelCharacterAverage_eq
         ring
       rw [hphase]
       exact (Complex.exp_eq_one_iff).2 ⟨k, by ring⟩
-    have hsum : (∑ j : Fin M, z ^ j.val) = (M : ℂ) := by
-      simp [hz]
-    simp [highBandKernelCharacterAverage, hchar, hsum, hM.ne']
-  · have hz1 : z ≠ 1 := by
-      exact highBandKernelGridRoot_ne_one M hM n hd
+    have hsum :
+        (∑ j ∈ Finset.range M,
+          AddCircle.fourier n (highBandKernelGridPoint M j)) = (M : ℂ) := by
+      calc
+        _ = ∑ j ∈ Finset.range M, z ^ j := by
+          apply Finset.sum_congr rfl
+          intro j hj
+          exact hchar j hj
+        _ = (M : ℂ) := by simp [hz]
+    simp [hsum, hd, inv_mul_cancel₀ (show (M : ℂ) ≠ 0 by
+      exact_mod_cast (Nat.ne_of_gt hM))]
+  · have hz1 : z ≠ 1 :=
+      highBandKernelGridRoot_ne_one M hM n hd
     have hgeom :
         (∑ j ∈ Finset.range M, z ^ j) * (z - 1) = z ^ M - 1 :=
       geom_sum_mul z M
-    have hsumRangeZero : (∑ j ∈ Finset.range M, z ^ j) = 0 := by
-      have hzero : (∑ j ∈ Finset.range M, z ^ j) * (z - 1) = 0 := by
+    have hsumRangeZero :
+        (∑ j ∈ Finset.range M, z ^ j) = 0 := by
+      have hzero :
+          (∑ j ∈ Finset.range M, z ^ j) * (z - 1) = 0 := by
         rw [hgeom, hzM]
         ring
       exact (mul_eq_zero.mp hzero).resolve_right (sub_ne_zero.mpr hz1)
-    have hsum : (∑ j : Fin M, z ^ j.val) = 0 := by
-      rw [← hsumRange]
-      exact hsumRangeZero
-    simp [highBandKernelCharacterAverage, hchar, hsum, hd]
-
+    have hsum :
+        (∑ j ∈ Finset.range M,
+          AddCircle.fourier n (highBandKernelGridPoint M j)) = 0 := by
+      calc
+        _ = ∑ j ∈ Finset.range M, z ^ j := by
+          apply Finset.sum_congr rfl
+          intro j hj
+          exact hchar j hj
+        _ = 0 := hsumRangeZero
+    simp [hsum, hd]
 
 end ThreeTen
 end DirichletDivisor
