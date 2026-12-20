@@ -417,19 +417,25 @@ together with evenness and the uniform bound `|highBandKernel xi| <= 3`.
 `HighBandKernelGridApproximation.lean` propagates this modulus through a
 finite divisor-pair sum: for a finite set S with Poisson prefactors bounded
 by W and a frequency grid of spacing error delta, the sum error is at most
-`|S|*W*12*pi*delta`. Its dyadic-family version gives
-`J*C*W*12*pi*delta` when every band has at most C pairs. These two new
-kernel modules and the clean `N^(3/10+eta)` factoring-work corollary are
-source-added after the user's last green build and await validation.
+`|S|*W*12*pi*delta`. The actual band-interior specialization proves the
+prefactor bound W=Y/H. Its dyadic-family theorem uses the same common
+once-per-product pair set for every band and gives the sharper global
+bound `J*|highBandFactorizationPairSet|*(Y/H)*12*pi*delta`. This avoids
+charging a separate factorization-pair set for each dyadic band.
 
-The remaining high-mode task is to instantiate the finite-sum bound on
-the actual band-interior pair sets, choose a precision/grid size that closes
-the global error budget, and prove the certified fixed-point/grid evaluation
-cost. The current grid is still abstract: these theorems quantify the error
-from a supplied grid but do not yet compute its values. The resulting
-numerical cost must then be coupled to the high-mode scale ledger. The
-external single-call minFac theorem remains a conditional premise, not a
-locally re-proved result.
+The three new high-mode modules/results—the clean
+`N^(3/10+eta)` factoring-work corollary, kernel regularity, and finite-grid
+sum propagation—are source-added after the user's last green build and
+await validation.
+
+The remaining high-mode task is now numerical rather than another abstract
+error transfer: choose a precision/grid size that closes the global error
+budget, construct certified fixed-point/grid values for the kernel, and
+prove their bit-cost. The current grid is still abstract: these theorems
+quantify the error from a supplied grid but do not yet compute its values.
+The resulting numerical cost must then be coupled to the high-mode scale
+ledger. The external single-call minFac theorem remains a conditional
+premise, not a locally re-proved result.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
