@@ -157,5 +157,69 @@ theorem vdc_second_core (φ φ' φ'' g g' : ℝ → ℝ) (a b p μ δ : ℝ)
     _ ≤ 2 * g b * C + 2 * δ * g b + 2 * g b * C := by linarith
     _ = 2 * δ * g b + 4 * g b * C := by ring
 
+/-- **Weighted second-derivative test.**  If `φ'' ≥ μ > 0` on `[a,b]` and `g ≥ 0` is `C¹`
+nondecreasing, then `‖∫_a^b g e(φ)‖ ≤ 4 g(b) / √μ`. -/
+theorem vdc_second_weighted (φ φ' φ'' g g' : ℝ → ℝ) (a b μ : ℝ)
+    (hab : a ≤ b) (hμ : 0 < μ)
+    (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
+    (hφ'' : Continuous φ'')
+    (hlow : ∀ x ∈ Set.Icc a b, μ ≤ φ'' x)
+    (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
+    (hg0 : ∀ x ∈ Set.Icc a b, 0 ≤ g x)
+    (hgm : ∀ x ∈ Set.Icc a b, 0 ≤ g' x) :
+    ‖∫ x in a..b, (g x : ℂ) * vdcE φ x‖ ≤ 4 * g b / Real.sqrt μ := by
+  have hgrow := phi'_growth φ' φ'' a b μ hφ' hlow
+  have hφ'c : Continuous φ' :=
+    continuous_iff_continuousAt.2 fun x => (hφ' x).continuousAt
+  have hsq : 0 < Real.sqrt μ := Real.sqrt_pos.mpr hμ
+  have hss : Real.sqrt μ * Real.sqrt μ = μ := Real.mul_self_sqrt hμ.le
+  have hgb0 : 0 ≤ g b := hg0 b ⟨hab, le_rfl⟩
+  -- a sign-change point
+  obtain ⟨p, hp, hright, hleft⟩ : ∃ p ∈ Set.Icc a b,
+      (∀ y ∈ Set.Icc p b, p < y → μ * (y - p) ≤ φ' y) ∧
+      (∀ y ∈ Set.Icc a p, y < p → φ' y ≤ -(μ * (p - y))) := by
+    by_cases h1 : 0 ≤ φ' a
+    · refine ⟨a, ⟨le_rfl, hab⟩, ?_, ?_⟩
+      · intro y hy _
+        have := hgrow a ⟨le_rfl, hab⟩ y ⟨hy.1, hy.2⟩ hy.1
+        linarith
+      · intro y hy hlt
+        linarith [hy.2]
+    · by_cases h2 : φ' b ≤ 0
+      · refine ⟨b, ⟨hab, le_rfl⟩, ?_, ?_⟩
+        · intro y hy hlt
+          linarith [hy.2]
+        · intro y hy _
+          have := hgrow y ⟨hy.1, hy.2.trans hab⟩ b ⟨hab, le_rfl⟩ hy.2
+          linarith
+      · push Not at h1 h2
+        have hmem : (0 : ℝ) ∈ Set.Icc (φ' a) (φ' b) := ⟨h1.le, h2.le⟩
+        obtain ⟨p, hp, hp0⟩ := intermediate_value_Icc hab hφ'c.continuousOn hmem
+        refine ⟨p, hp, ?_, ?_⟩
+        · intro y hy _
+          have := hgrow p hp y ⟨hp.1.trans hy.1, hy.2⟩ hy.1
+          linarith
+        · intro y hy _
+          have := hgrow y ⟨hy.1, hy.2.trans hp.2⟩ p hp hy.2
+          linarith
+  have hcore := vdc_second_core φ φ' φ'' g g' a b p μ (1 / Real.sqrt μ) hab hp hμ
+    (by positivity) hφ hφ' hφ'' hlow hright hleft hg hg' hg0 hgm
+  refine hcore.trans ?_
+  have hmd : μ * (1 / Real.sqrt μ) = Real.sqrt μ := by
+    field_simp
+    linarith
+  rw [hmd]
+  have h3 : 3 / (2 * Real.pi * Real.sqrt μ) ≤ 1 / (2 * Real.sqrt μ) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_right Real.pi_gt_three.le hsq.le]
+  have h4 : 4 * g b * (3 / (2 * Real.pi * Real.sqrt μ)) ≤
+      4 * g b * (1 / (2 * Real.sqrt μ)) :=
+    mul_le_mul_of_nonneg_left h3 (by positivity)
+  have h5 : 2 * (1 / Real.sqrt μ) * g b + 4 * g b * (1 / (2 * Real.sqrt μ)) =
+      4 * g b / Real.sqrt μ := by
+    field_simp
+    ring
+  linarith
+
 end ThreeTen
 end DirichletDivisor
