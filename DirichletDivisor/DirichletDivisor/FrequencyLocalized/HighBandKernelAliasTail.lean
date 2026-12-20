@@ -306,6 +306,50 @@ theorem highBand_alias_reciprocal_sq_summable :
 noncomputable def highBandKernelAliasPairSeries (M ξ : ℝ) : ℝ :=
   ∑' n : ℕ, highBandKernelAliasPair M ξ n
 
+
+
+/-- Absolute summability of the paired noncentral aliases. -/
+theorem highBandKernelAliasPair_summable
+    (M U ξ : ℝ)
+    (hM : 0 < M) (hU : 0 ≤ U) (hMU : 2 * U ≤ M)
+    (hξ : |ξ| ≤ U)
+    (hA : 8 ≤ highBandAliasScale M) :
+    Summable (fun n : ℕ => highBandKernelAliasPair M ξ n) := by
+  let C : ℝ := 2 * highBandAliasFourierConstant *
+    Real.exp (-highBandAliasScale M / 2)
+  have hC : 0 ≤ C := by
+    dsimp [C]
+    positivity
+  have hterm :
+      ∀ n : ℕ, highBandKernelAliasPair M ξ n ≤
+        C * ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) := by
+    intro n
+    have h := highBandKernelAliasPair_le_inv_sq
+      M U ξ n hM hU hMU hξ hA
+    simpa [C, mul_assoc] using h
+  exact Summable.of_norm_bounded
+    (highBand_alias_reciprocal_sq_summable.mul_left C)
+    (fun n => by
+      have hn : 0 ≤ highBandKernelAliasPair M ξ n := by
+        dsimp [highBandKernelAliasPair]
+        positivity
+      rw [Real.norm_eq_abs, abs_of_nonneg hn]
+      exact hterm n)
+
+ /-- Explicit uniform alias bound once the frequency period dominates the
+interior window. -/
+theorem highBandKernelAliasPairSeries_le_explicit
+    (M U ξ : ℝ)
+    (hM : 0 < M) (hU : 0 ≤ U) (hMU : 2 * U ≤ M)
+    (hξ : |ξ| ≤ U)
+    (hA : 8 ≤ highBandAliasScale M) :
+    highBandKernelAliasPairSeries M ξ ≤
+      2 * highBandAliasFourierConstant *
+        Real.exp (-highBandAliasScale M / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+  exact highBandKernelAliasPairSeries_le
+    M U ξ hM hU hMU hξ hA
+
 /-- The two-sided high-band Fourier-alias series is summable and has an
 explicit exponentially small majorant. This is the tail estimate to be
 inserted once the exact trapezoidal/Poisson identity is proved. -/
