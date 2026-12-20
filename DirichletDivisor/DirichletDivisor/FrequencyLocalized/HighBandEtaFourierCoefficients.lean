@@ -23,7 +23,7 @@ noncomputable def highBandEtaPeriodicIntegrand (u : ℝ) : ℂ :=
 
 theorem highBandEtaPeriodicIntegrand_left_endpoint :
     highBandEtaPeriodicIntegrand (-1) = 0 := by
-  simp [highBandEtaPeriodicIntegrand, eta_eq_zero, abs_of_nonpos (by norm_num)]
+  simp [highBandEtaPeriodicIntegrand, eta_eq_zero]
 
 theorem highBandEtaPeriodicIntegrand_right_endpoint :
     highBandEtaPeriodicIntegrand 1 = 0 := by
@@ -44,8 +44,7 @@ theorem highBandEtaPeriodicIntegrand_liftIoc_continuous :
   have hc : ContinuousOn highBandEtaPeriodicIntegrand
       (Set.Icc (-1 : ℝ) ((-1 : ℝ) + highBandEtaPeriod)) := by
     rw [hperiod]
-    exact (eta_continuous.comp continuous_subtype_val).continuousOn
-      |>.mono (by intro u hu; exact hu)
+    exact (Complex.continuous_ofReal.comp eta_continuous).continuousOn
   exact AddCircle.liftIoc_continuous
     (p := highBandEtaPeriod) (a := (-1 : ℝ))
     (f := highBandEtaPeriodicIntegrand) hf hc
