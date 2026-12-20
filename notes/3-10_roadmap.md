@@ -16,7 +16,7 @@
 > feasibility snapshot for the live Lemma 5.4-5.6 status. The source additions
 > include a uniform-in-`alpha` Fresnel bound for the quadratic integral and a
 > corresponding outer-`y` estimate, plus endpoint/far-stationary-region
-> bounds in `QuadFresnel.lean` and `QuadAssemble.lean`. The user has now
+> bounds in `QuadFresnel.lean` and `QuadAssemble.lean`.
 > The user confirmed a full repository build green for the working tree
 > as it stood at that report. Commits made afterward—including
 > `HighBandFactorizationMachineBridge.lean` and the latest
