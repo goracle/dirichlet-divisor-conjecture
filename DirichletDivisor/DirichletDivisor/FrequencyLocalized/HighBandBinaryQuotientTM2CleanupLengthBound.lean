@@ -396,12 +396,9 @@ theorem quotientEvenDispatch_preserves_cleanup_stack
   have hOut' := quotientCleanupIndex_ne_out (M := M) i hOut
   have hQ' := quotientCleanupIndex_ne_q (M := M) i hQ
   have hNext := quotientStack_ne_nextInput M i
-  unfold quotientEvenNonterminalDispatchStacks quotientStreamOutStack
-    quotientStreamScratchStack
-  rw [Function.update_of_ne hQ',
-    Function.update_of_ne hNext,
-    Function.update_of_ne hOut']
-  rfl
+  unfold quotientEvenNonterminalDispatchStacks
+  simp only [Function.update_of_ne hOut', Function.update_of_ne hQ',
+    Function.update_of_ne hNext]
 
 /-- The odd dispatcher also changes only sOUT, nextInputBuffer, and sQ,
 although it writes those stacks in two successive rounds. -/
@@ -424,13 +421,8 @@ theorem quotientOddDispatch_preserves_cleanup_stack
     quotientOddAfterFirstScratchPush
     quotientOddAfterFirstBufferPush
     quotientOddAfterFirstPop
-  rw [Function.update_of_ne hQ',
-    Function.update_of_ne hNext,
-    Function.update_of_ne hOut',
-    Function.update_of_ne hQ',
-    Function.update_of_ne hNext,
-    Function.update_of_ne hOut']
-  rfl
+  simp only [Function.update_of_ne hOut', Function.update_of_ne hQ',
+    Function.update_of_ne hNext]
 
 /-- Transfer the five bounds from the post-division wrapper to the even
 dispatcher snapshot. -/
