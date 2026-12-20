@@ -252,9 +252,9 @@ theorem highBandKernelAliasPairSeries_le
           (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
   let C : ℝ := 2 * highBandAliasFourierConstant *
     Real.exp (-highBandAliasScale M / 2)
-  have hC : 0 ≤ C := by
-    dsimp [C]
-    positivity
+  have hC : 0 ≤ C :=
+    mul_nonneg (mul_nonneg (by norm_num) highBandAliasFourierConstant_pos.le)
+      (Real.exp_pos _).le
   have hterm :
       ∀ n : ℕ, highBandKernelAliasPair M ξ n ≤
         C * ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) := by

@@ -115,7 +115,7 @@ theorem highBandKernelPeriodicFourierCoeff_eq
   simp only [smul_eq_mul]
   have hpoint :
       ∀ v ∈ Set.uIcc (2 / 3 : ℝ) 2,
-        AddCircle.fourier (-n) (v : AddCircle (2 - 2 / 3)) •
+        AddCircle.fourier (-n) (v : AddCircle (2 - 2 / 3 : ℝ)) •
             highBandKernelPeriodicIntegrand ξ v =
           highBandKernelPeriodicIntegrand
             (ξ - (3 / 4 : ℝ) * (n : ℝ)) v := by
@@ -157,7 +157,7 @@ theorem highBandKernelPeriodicFourierCoeff_eq
               rfl
   have hintegral :
       (∫ v in (2 / 3 : ℝ)..2,
-          AddCircle.fourier (-n) (v : AddCircle (2 - 2 / 3)) •
+          AddCircle.fourier (-n) (v : AddCircle (2 - 2 / 3 : ℝ)) •
             highBandKernelPeriodicIntegrand ξ v) =
         ∫ v in (2 / 3 : ℝ)..2,
           highBandKernelPeriodicIntegrand
@@ -230,12 +230,16 @@ theorem highBandKernelPeriodicFunction_fourier_hasSum
       (highBandKernelPeriodicFunction ξ x) := by
   letI : Fact (0 < highBandKernelPeriod) :=
     ⟨by unfold highBandKernelPeriod; norm_num⟩
+  have hfun : AddCircle.fourierCoeff (highBandKernelPeriodicFunction ξ) =
+      highBandKernelPeriodicFourierCoeff ξ :=
+    funext fun n => highBandKernelPeriodicFunction_fourierCoeff_eq ξ n
   have hsum :
       Summable (AddCircle.fourierCoeff
         (highBandKernelPeriodicFunction ξ)) := by
-    simpa only [highBandKernelPeriodicFunction_fourierCoeff_eq] using hcoeff
-  simpa only [highBandKernelPeriodicFunction_fourierCoeff_eq] using
-    (AddCircle.hasSum_fourier_series_apply_of_summable hsum x)
+    rw [hfun]; exact hcoeff
+  have h := AddCircle.hasSum_fourier_series_apply_of_summable hsum x
+  simp only [hfun] at h
+  exact h
 
 end ThreeTen
 end DirichletDivisor
