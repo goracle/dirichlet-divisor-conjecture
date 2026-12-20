@@ -175,7 +175,7 @@ theorem exec_stack_length_le_add_cost
             exact exec_stack_eq_of_not_uses pt k T hUsesT
       have hBody :
           ∀ b T,
-            (if b then Prog.exec pt T else Prog.exec pf T) i |>.length ≤
+            ((if b then Prog.exec pt T else Prog.exec pf T) i).length ≤
               (T i).length +
                 (if b then Prog.cost pt T else Prog.cost pf T) := by
         intro b T
