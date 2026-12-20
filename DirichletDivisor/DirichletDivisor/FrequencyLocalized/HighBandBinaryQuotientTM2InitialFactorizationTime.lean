@@ -376,9 +376,12 @@ theorem quotientInitialFactorRound_successor_evalsInTime
       have hBranchCopy :
           terminalFinal.stk (persistentCopyScratch M) =
             SPost (persistentCopyScratch M) := by
-        simp [terminalFinal, quotientOneTerminalDispatchStacks,
-          Function.update_of_ne, quotientStack_ne_persistentCopyScratch,
-          nextInputBuffer, persistentCopyScratch]
+        simp only [terminalFinal, quotientOneTerminalDispatchStacks]
+        repeat
+          first
+            | (refine (Function.update_of_ne ?_ _ _).trans ?_
+               · simp [persistentCopyScratch, quotientStack, nextInputBuffer])
+            | rfl
       rw [hBranchCopy]
       exact hSPostCopyScratch
     refine ⟨terminalFinal, hBranch'.steps, ?_,
