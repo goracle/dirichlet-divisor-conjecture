@@ -123,6 +123,46 @@ theorem quotientFiveCleanupStackLengths_le
     quotientPostDivisionStack_length_le M SPost source
       w d marks bits hInput hBits hPost ⟨sSEEN, by decide⟩ hSeen0⟩
 
+/-- The concrete post-division wrapper stack view is exactly the
+compiled source result on each reserved quotient stack. -/
+@[simp] theorem quotientResultWrapperStacks_at_quotient
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M) (source : Stacks)
+    (i : Fin nStacks) :
+    quotientResultWrapperStacks M base source (quotientStack M i) =
+      binaryQuotientProgram.exec source i.val := by
+  simp [quotientResultWrapperStacks, quotientStackView]
+
+/-- The five cleanup-stack estimates apply directly to the actual
+post-division wrapper snapshot, with no additional stack-view hypothesis. -/
+theorem quotientResultWrapperStacks_fiveCleanupStackLengths_le
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M)
+    (source : Stacks)
+    (w d : ℕ) (marks bits : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks bits source)
+    (hBits : bits.length = w) :
+    (quotientResultWrapperStacks M base source
+      (quotientStack M ⟨sNR, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (quotientResultWrapperStacks M base source
+      (quotientStack M ⟨sW, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (quotientResultWrapperStacks M base source
+      (quotientStack M ⟨sD, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (quotientResultWrapperStacks M base source
+      (quotientStack M ⟨sR, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (quotientResultWrapperStacks M base source
+      (quotientStack M ⟨sSEEN, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w := by
+  apply quotientFiveCleanupStackLengths_le
+    M (quotientResultWrapperStacks M base source) source
+    w d marks bits hInput hBits
+  intro i
+  exact quotientResultWrapperStacks_at_quotient M base source i
+
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
 end DirichletDivisor
