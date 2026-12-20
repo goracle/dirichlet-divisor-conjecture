@@ -117,7 +117,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       M S state q loadBits hQ hMinFac hNext hCofactor hLoadOrder hq
   have hSetup :
       HighBandBinaryQuotientSetupStart M cofactorBits factorBits Sret := by
-    simpa [Sret, base, SPrepared, SLoaded, S₁, S₀,
+    simpa [Sret, base, SPrepared, SLoaded, S₁, S₀, loadWord,
       cofactorBits, factorBits, c₁] using hSetupRaw
 
   obtain ⟨hFactorTime⟩ := hFactorNonempty
@@ -196,9 +196,13 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       _ = Computability.encodeNat (q / Nat.minFac q) := by
         rw [hDividendValue, hDivisorValue]
 
+  have hNextAtDivision : S₄ (nextInputBuffer M) = [] := by
+    exact quotientSetupAtDivision_nextInput
+      M Sret factorBits (cofactorBits.length + 1) hSetup.nextInputEmpty
+
   have hNextPost : SPost (nextInputBuffer M) = [] := by
-    change Sret (nextInputBuffer M) = []
-    exact hSetup.nextInputEmpty
+    change S₄ (nextInputBuffer M) = []
+    exact hNextAtDivision
 
   have hQPost :
       SPost (quotientStack M ⟨sQ, by decide⟩) = [] := by
