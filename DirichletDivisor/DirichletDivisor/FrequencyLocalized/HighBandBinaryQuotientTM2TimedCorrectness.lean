@@ -180,6 +180,103 @@ theorem quotientInitialFactorization_halts_evalsInTime_with_decoded_factors
   rw [hEndpoint]
   exact hDecoded
 
+/-- The full non-output-stack invariant is exactly Mathlib's canonical
+halt-list configuration for the designated factor accumulator. -/
+private theorem quotientHaltedCfg_eq_haltList
+    (M : HighBandMinFacMachine)
+    (final : Turing.TM2.Cfg
+      (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M)
+      (QuotientLiftGlobalState M))
+    (hLabel : final.l = none)
+    (hState : final.var = (highBandMinFacQuotientFinTM2 M).initialState)
+    (hQuotient : ∀ i : Fin nStacks,
+      final.stk (quotientStack M i) = [])
+    (hMinFac : ∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+    (hNext : final.stk (nextInputBuffer M) = [])
+    (hCofactor : final.stk (persistentCofactor M) = [])
+    (hCopy : final.stk (persistentCopyScratch M) = []) :
+    final = Turing.haltList (highBandMinFacQuotientFinTM2 M)
+      (final.stk (factorAccumulator M)) := by
+  cases final with
+  | mk label state stacks =>
+      change label = none at hLabel
+      change state = (highBandMinFacQuotientFinTM2 M).initialState at hState
+      subst label
+      subst state
+      have hStacks :
+          stacks =
+            (Turing.haltList (highBandMinFacQuotientFinTM2 M)
+              (stacks (factorAccumulator M))).stk := by
+        funext k
+        rcases k with k | aux
+        · simpa [Turing.haltList, highBandMinFacQuotientFinTM2] using
+            hMinFac k
+        · rcases aux with wrapper | i
+          · rcases wrapper with ⟨a, b⟩
+            cases a <;> cases b
+            · simpa [Turing.haltList, highBandMinFacQuotientFinTM2,
+                nextInputBuffer] using hNext
+            · simp [Turing.haltList, highBandMinFacQuotientFinTM2,
+                factorAccumulator]
+            · simpa [Turing.haltList, highBandMinFacQuotientFinTM2,
+                persistentCofactor] using hCofactor
+            · simpa [Turing.haltList, highBandMinFacQuotientFinTM2,
+                persistentCopyScratch] using hCopy
+          · simpa [Turing.haltList, highBandMinFacQuotientFinTM2,
+              quotientStack] using hQuotient i
+      cases hStacks
+      rfl
+
+/-- The quantitative public-input theorem is a genuine TM2OutputsInTime
+witness for the combined finite machine, with the raw factor-accumulator
+encoding as its output. The accompanying propositions certify that the
+encoded factors decode canonically and multiply to the input. -/
+theorem quotientInitialFactorization_TM2OutputsInTime
+    (M : HighBandMinFacMachine)
+    (hTime : HighBandSubexponentialBitTime M.machine.time)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_total : ℝ, 0 ≤ C_total ∧
+      ∀ n : ℕ, 0 < n →
+        ∃ final : Turing.TM2.Cfg
+            (QuotientLiftGlobalAlphabet M)
+            (QuotientLiftGlobalLabel M)
+            (QuotientLiftGlobalState M),
+          ∃ totalSteps : ℕ,
+            Nonempty (Turing.TM2OutputsInTime
+              (highBandMinFacQuotientFinTM2 M)
+              (highBandMinFacQuotientInput M n)
+              (some (final.stk (factorAccumulator M))) totalSteps)
+            ∧ quotientFactorAccumulatorDecode M
+                (final.stk (factorAccumulator M)) =
+                  some (quotientMinFacFactorSequence n)
+            ∧ (quotientMinFacFactorSequence n).prod = n
+            ∧ (totalSteps : ℝ) ≤ C_total * (n : ℝ) ^ (2 * ε) := by
+  obtain ⟨C_total, hC_total, hTimed⟩ :=
+    quotientInitialFactorization_halts_evalsInTime_with_decoded_factors
+      M hTime ε hε
+  refine ⟨C_total, hC_total, ?_⟩
+  intro n hn
+  obtain ⟨final, totalSteps, hRun, hLabel, hState,
+      hQuotient, hMinFac, hNext, hCofactor, hCopy,
+      hDecoded, hProduct, hBound⟩ := hTimed n hn
+  rcases hRun with ⟨hRun⟩
+  have hEndpoint := quotientHaltedCfg_eq_haltList M final
+    hLabel hState hQuotient hMinFac hNext hCofactor hCopy
+  have hOutput :
+      Turing.TM2OutputsInTime
+        (highBandMinFacQuotientFinTM2 M)
+        (highBandMinFacQuotientInput M n)
+        (some (final.stk (factorAccumulator M))) totalSteps := by
+    change StateTransition.EvalsToInTime
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      (Turing.initList (highBandMinFacQuotientFinTM2 M)
+        (highBandMinFacQuotientInput M n))
+      (some (Turing.haltList (highBandMinFacQuotientFinTM2 M)
+        (final.stk (factorAccumulator M)))) totalSteps
+    simpa [hEndpoint] using hRun
+  exact ⟨final, totalSteps, ⟨hOutput⟩, hDecoded, hProduct, hBound⟩
+
 end HighBandBinaryQuotientTM2TimedCorrectness
 end ThreeTen
 end DirichletDivisor
