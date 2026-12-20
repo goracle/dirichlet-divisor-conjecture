@@ -238,7 +238,7 @@ stronger endpoint-contract extension awaits local build validation.
 **Well-founded repeated-round timing (source-added; awaiting build validation):**
 `HighBandBinaryQuotientTM2RestartFactorizationTime.lean` packages the clean
 restart snapshot as `QuotientRestartStateInvariant`, proves one timed round
-either halts or returns the same invariant for `q / Nat.minFac q), and
+either halts or returns the same invariant for `q / Nat.minFac q`, and
 uses `Nat.minFac_prime` plus strict decrease of the quotient to compose the
 rounds by strong induction. The current theorem proves finite-time
 termination for an arbitrary clean restart snapshot, with an existential
