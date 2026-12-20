@@ -335,6 +335,138 @@ theorem highBandDyadicInteriorPairSet_fixedPointKernel_sum_error
     N Y U H (H * (2 : ℝ) ^ (j + 1)) hT hU hp
 
 
+
+/-- The unnormalized Gevrey bump takes values in [0,1]. -/
+theorem highBandFixedPoint_bump_nonneg_le_one (u : ℝ) :
+    0 ≤ bump u ∧ bump u ≤ 1 := by
+  constructor
+  · exact bump_nonneg u
+  · by_cases hu : u ^ 2 < 1
+    · rw [bump_eq_exp u hu]
+      apply Real.exp_le_one_iff.mpr
+      have hden : 0 < 1 - u ^ 2 := by linarith
+      positivity
+    · have harg : 1 - u ^ 2 ≤ 0 := by linarith
+      unfold bump expNegInvGlue
+      simp [harg]
+
+/-- The reciprocal of the normalizing mass is positive and at most four. -/
+theorem highBandFixedPoint_bumpMass_inv_bounds :
+    0 < bumpMass⁻¹ ∧ bumpMass⁻¹ ≤ 4 := by
+  constructor
+  · exact inv_pos.mpr bumpMass_pos
+  · apply (inv_le_iff₀ bumpMass_pos).2
+    have h := bumpMass_ge
+    nlinarith
+
+/-- Fixed-point approximation to the normalized Gevrey bump at a dyadic
+argument. The reciprocal of the fixed normalizing mass is supplied with a
+certificate. -/
+def highBandKernelFixedPointEtaDyadic
+    (p q : ℕ) (U : ℤ) (massInv : GFx) : GFx :=
+  GFx.mulR q (GFx.bumpDyadicFixed p q U) massInv
+
+/-- A certified normalized eta value from the dyadic bump evaluator. All
+N-dependent work is confined to the dyadic bump sample; massInv is a
+precision-dependent approximation to the fixed scalar 1/bumpMass. -/
+theorem highBandKernelFixedPointEtaDyadic_error
+    (p q : ℕ) (U : ℤ) (massInv : GFx)
+    (hqp : 2 * p ≤ q)
+    (hU : U * U < (2 : ℤ) ^ (2 * p))
+    (hbudget :
+      (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p)
+    (εm : ℝ) (hεm : 0 ≤ εm)
+    (hmassInv :
+      ‖GFx.val q massInv - (bumpMass⁻¹ : ℂ)‖ ≤ εm) :
+    ‖GFx.val q
+        (highBandKernelFixedPointEtaDyadic p q U massInv) -
+        (eta ((U : ℝ) / 2 ^ p) : ℂ)‖ ≤
+      1 / 2 ^ q +
+        (1 / 2 ^ p +
+          (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+            (4 + εm) + εm := by
+  let u : ℝ := (U : ℝ) / 2 ^ p
+  let w : ℝ := bump u
+  let m : ℝ := bumpMass⁻¹
+  let a : ℂ := GFx.val q (GFx.bumpDyadicFixed p q U)
+  let c : ℂ := GFx.val q massInv
+  have hw0 : 0 ≤ w := (highBandFixedPoint_bump_nonneg_le_one u).1
+  have hw1 : w ≤ 1 := (highBandFixedPoint_bump_nonneg_le_one u).2
+  have hm0 : 0 ≤ m := (highBandFixedPoint_bumpMass_inv_bounds).1.le
+  have hm1 : m ≤ 4 := (highBandFixedPoint_bumpMass_inv_bounds).2
+  have hBump :
+      ‖a - (w : ℂ)‖ ≤
+        1 / 2 ^ p +
+          (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q) := by
+    simpa [a, u, w] using
+      (GFx.bumpDyadicFixed_error_to_bump
+        p q U hqp hU hbudget)
+  have hMass : ‖c - (m : ℂ)‖ ≤ εm := by
+    simpa [c, m] using hmassInv
+  have hcNorm : ‖c‖ ≤ 4 + εm := by
+    calc
+      ‖c‖ = ‖(m : ℂ) + (c - (m : ℂ))‖ := by
+        congr 1
+        ring
+      _ ≤ ‖(m : ℂ)‖ + ‖c - (m : ℂ)‖ := norm_add_le _ _
+      _ ≤ 4 + εm := by
+        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hm0]
+        linarith
+  have hprod :
+      ‖a * c - (w * m : ℝ)‖ ≤
+        (1 / 2 ^ p +
+          (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+            (4 + εm) + εm := by
+    have hfactor :
+        a * c - (w : ℂ) * (m : ℂ) =
+          (a - (w : ℂ)) * c + (w : ℂ) * (c - (m : ℂ)) := by ring
+    calc
+      ‖a * c - (w * m : ℝ)‖
+        = ‖(a - (w : ℂ)) * c + (w : ℂ) * (c - (m : ℂ))‖ := by
+          rw [hfactor]
+          congr 1
+          push_cast
+      _ ≤ ‖(a - (w : ℂ)) * c‖ +
+            ‖(w : ℂ) * (c - (m : ℂ))‖ := norm_add_le _ _
+      _ = ‖a - (w : ℂ)‖ * ‖c‖ +
+            w * ‖c - (m : ℂ)‖ := by
+          rw [norm_mul, norm_mul, Complex.norm_real,
+            Real.norm_eq_abs, abs_of_nonneg hw0]
+      _ ≤ (1 / 2 ^ p +
+            (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+              (4 + εm) + w * εm := by
+          apply add_le_add
+          · exact mul_le_mul hBump hcNorm (norm_nonneg _) (by positivity)
+          · exact mul_le_mul_of_nonneg_left hMass hw0
+      _ ≤ (1 / 2 ^ p +
+            (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+              (4 + εm) + εm :=
+          add_le_add_left (mul_le_mul_of_nonneg_right hw1 hεm) _
+  have hround := GFx.mulR_error q (GFx.bumpDyadicFixed p q U) massInv
+  have heta : eta u = w * m := by
+    simp [eta, u, w, m, div_eq_mul_inv]
+  calc
+    ‖GFx.val q
+        (highBandKernelFixedPointEtaDyadic p q U massInv) -
+        (eta u : ℂ)‖
+      ≤ ‖GFx.val q
+            (GFx.mulR q (GFx.bumpDyadicFixed p q U) massInv) -
+            GFx.val q (GFx.bumpDyadicFixed p q U) *
+              GFx.val q massInv‖ +
+          ‖a * c - (eta u : ℂ)‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q +
+          ((1 / 2 ^ p +
+            (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+              (4 + εm) + εm) := by
+        apply add_le_add hround
+        simpa [a, c, heta] using hprod
+    _ = 1 / 2 ^ q +
+          (1 / 2 ^ p +
+            (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+              (4 + εm) + εm := by ring
+
 /-- Fixed-point oscillatory phase produced by the range-reduced wide
 complex exponential routine. -/
 def highBandKernelFixedPointPhase (p : ℕ) (T : ℤ) : GFx :=
