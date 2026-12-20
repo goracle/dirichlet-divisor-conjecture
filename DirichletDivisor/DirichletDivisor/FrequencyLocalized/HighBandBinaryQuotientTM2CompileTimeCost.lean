@@ -33,6 +33,7 @@ open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2CompileTime
 open HighBandBinaryQuotientTM2CompileTimeLift
 open HighBandBinaryQuotientProgram.HighBandBinaryQuotientCost
+open HighBandBinaryQuotientComposition
 
 /-- Number of syntax-tree nodes in a source program.  This is a compile-time
 constant for the fixed quotient program. -/
@@ -123,6 +124,7 @@ theorem compiledCost_le_nodeCount_mul_cost_add_one
   | read k pt pf pe ihTrue ihFalse ihEmpty =>
       cases hs : S k with
       | nil =>
+          rw [hs]
           let N := progNodeCount (.read k pt pf pe)
           have hSize : progNodeCount pe + 1 ≤ N := by
             dsimp [N, progNodeCount]
@@ -150,6 +152,7 @@ theorem compiledCost_le_nodeCount_mul_cost_add_one
                   (Prog.cost pe S + 2) := hsmall
             _ ≤ N * (Prog.cost pe S + 2) := hmul
       | cons bit bits =>
+          rw [hs]
           cases bit with
           | false =>
               let T : Stacks := Function.update S k bits
