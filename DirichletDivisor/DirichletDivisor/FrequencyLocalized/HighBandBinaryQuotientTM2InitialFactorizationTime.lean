@@ -204,7 +204,9 @@ theorem quotientInitialFactorRound_successor_evalsInTime
     exact hSourceQEmpty
 
   have hSretCofactor : Sret (persistentCofactor M) = [] := by
-    simpa [Sret, c₁] using hCofactorEmpty
+    have h := hCofactorEmpty
+    simp only [Sret, c₁] at h ⊢
+    first | exact h | exact h.1 | (simp at h; exact h.1) | simpa using h
 
   have hCofactorSetup : S₄ (persistentCofactor M) = [] := by
     calc
