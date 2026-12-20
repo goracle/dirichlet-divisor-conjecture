@@ -569,10 +569,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         change S₄ (Sum.inl M.machine.tm.k₁) = []
         simpa [quotientFactorOutputStack] using
           quotientSetupAtDivision_factorOutput_empty M Sret factorBits width
-      · change S₄ (Sum.inl k) = []
-        rw [quotientSetupAtDivision_preserves_minFacStack
-          M Sret factorBits width k hk]
-        exact hOther k hk
+      · exact (quotientSetupAtDivision_preserves_minFacStack
+          M Sret factorBits width k hk).trans (hOther k hk)
 
     have hMinFacFinalEmpty :
         ∀ k : M.machine.tm.K, terminalFinal.stk (Sum.inl k) = [] := by
