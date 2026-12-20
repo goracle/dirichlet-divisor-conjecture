@@ -145,7 +145,9 @@ theorem omega6_cube : omega6 ^ 3 = -Complex.I := by
   have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   apply Complex.ext
   · simp [pow_succ, omega6, Complex.mul_re, Complex.mul_im]
-    nlinarith [h3]
+    first
+      | linear_combination (Real.sqrt 3 / 8) * h3
+      | nlinarith [h3, Real.sqrt_nonneg 3]
   · simp [pow_succ, omega6, Complex.mul_re, Complex.mul_im]
     nlinarith [h3]
 
@@ -157,7 +159,7 @@ theorem ray_cubic_norm (j : ℕ) (c x r : ℝ) (hr : 0 ≤ r) :
   rw [norm_mul, norm_pow, norm_mul, Complex.norm_real, omega6_norm, mul_one,
     Real.norm_eq_abs, abs_of_nonneg hr, Complex.norm_exp]
   congr 2
-  rw [mul_pow, omega6_cube]
+  rw [mul_pow, omega6_cube, show ((r : ℂ) ^ 3) = ((r ^ 3 : ℝ) : ℂ) by push_cast; ring]
   simp [omega6, Complex.mul_re, Complex.mul_im]
   ring_nf
 
