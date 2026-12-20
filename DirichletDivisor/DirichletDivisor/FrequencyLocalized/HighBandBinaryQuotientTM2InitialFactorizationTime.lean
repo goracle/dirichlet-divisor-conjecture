@@ -589,12 +589,6 @@ theorem quotientInitialFactorization_halts_evalsInTime
       hRoundTime, hTerminal.1⟩
   · rcases hRestart with
       ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant⟩
-    have hDivLe : n / Nat.minFac n ≤ n := Nat.div_le_self n (Nat.minFac n)
-    have hnGtOne : 1 < n := by omega
-    have hMinFacPrime : Nat.Prime (Nat.minFac n) :=
-      Nat.minFac_prime (by omega)
-    have hDecrease : n / Nat.minFac n < n :=
-      Nat.div_lt_self hn hMinFacPrime.one_lt
     obtain ⟨final, nextSteps, hNextTime, hFinalHalt⟩ :=
       quotientRestartFactorization_halts_evalsInTime M
         (n / Nat.minFac n) hNextGtOne
