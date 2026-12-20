@@ -206,7 +206,11 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
           ∧ final.l = none
           ∧ (totalSteps : ℝ) ≤
               (highBandRepeatedMinFacCount q : ℝ) * T
-          ∧ final.stk (persistentCopyScratch M) = [] := by
+          ∧ final.stk (persistentCopyScratch M) = []
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ final.stk (nextInputBuffer M) = []
+          ∧ final.stk (persistentCofactor M) = [] := by
   intro q
   induction q using Nat.strong_induction_on with
   | _ q ih =>
@@ -245,7 +249,10 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
             (highBandRepeatedMinFacCount q : ℝ) := by
         exact_mod_cast hCountRec.symm
       rcases hRoundResult.1 with hTerminal | hRestart
-      · have hCountPositive :
+      · rcases hTerminal with
+          ⟨hLabel, hEncoding, _hAccumulator, hQuotientEmpty,
+            hMinFacEmpty, hNextEmpty, hCofactorEmpty, hTerminalCopyEmpty⟩
+        have hCountPositive :
             1 ≤ highBandRepeatedMinFacCount q := by
           rw [hCountRec]
           omega
@@ -266,8 +273,10 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
         exact ⟨roundFinal,
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
-          hRoundTime, hTerminal.1, hTotalBound, by
-            rw [hCopyBound, hInv.persistentCopyScratchEmpty]⟩
+          hRoundTime, hLabel, by
+            rw [hCopyBound, hInv.persistentCopyScratchEmpty],
+          hQuotientEmpty, hMinFacEmpty, hNextEmpty, hCofactorEmpty,
+          hTotalBound⟩
       · rcases hRestart with
           ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant,
             _hAccumulator⟩
@@ -277,8 +286,9 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
             q / Nat.minFac q < q :=
           Nat.div_lt_self (by omega) hMinFacPrime.one_lt
         have hNextBound : q / Nat.minFac q ≤ N := by omega
-        obtain ⟨final, nextSteps, hNextTime, hFinalHalt, hNextCost,
-            hFinalCopyScratch⟩ :=
+        obtain ⟨final, nextSteps, hNextTime, hFinalHalt, hFinalCopyScratch,
+            hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
+            hFinalCofactorEmpty, hNextCost⟩ :=
           ih (q / Nat.minFac q) hDecrease hNextBound hNextGtOne
             roundFinal.stk (quotientEmbedState M none) hNextInvariant
         obtain ⟨hRoundTimed⟩ := hRoundTime
@@ -357,7 +367,8 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
             _ = (highBandRepeatedMinFacCount q : ℝ) * T := by
               rw [← hCountRecReal]
         refine ⟨final, roundAllowance + nextSteps, ?_, hFinalHalt,
-          hTotalBound, hFinalCopyScratch⟩
+          hFinalCopyScratch, hFinalQuotientEmpty, hFinalMinFacEmpty,
+          hFinalNextEmpty, hFinalCofactorEmpty, hTotalBound⟩
         exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
 theorem quotientRestartFactorRoundBudget_rpow_envelope
@@ -448,6 +459,10 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
                 (some final) totalSteps)
               ∧ final.l = none
               ∧ final.stk (persistentCopyScratch M) = []
+              ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+              ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+              ∧ final.stk (nextInputBuffer M) = []
+              ∧ final.stk (persistentCofactor M) = []
               ∧ (totalSteps : ℝ) ≤
                   C_restart * (q : ℝ) ^ (2 * ε) := by
   obtain ⟨C_round, hC_round, hRound⟩ :=
@@ -496,7 +511,8 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
         exact mul_le_mul_of_nonneg_left hrPower hC_round
       _ = Treal := by rfl
   obtain ⟨final, totalSteps, hRun, hHalt, hFinalCopyScratch,
-      hStepsBound⟩ :=
+      hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
+      hFinalCofactorEmpty, hStepsBound⟩ :=
     quotientRestartFactorization_halts_evalsInTime_le_round_count_real
       M q Treal hTnonneg hRoundBudget q (Nat.le_refl q) hq S state hInv
   have hTotal :
@@ -516,7 +532,9 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
         rw [← Real.rpow_add (by linarith : (0 : ℝ) < (q : ℝ))]
       _ = C_count * C_round * (q : ℝ) ^ (2 * ε) := by
         rw [show ε + ε = 2 * ε by ring]
-  refine ⟨final, totalSteps, hRun, hHalt, hFinalCopyScratch, ?_⟩
+  refine ⟨final, totalSteps, hRun, hHalt, hFinalCopyScratch,
+    hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
+    hFinalCofactorEmpty, ?_⟩
   calc
     (totalSteps : ℝ) ≤ C_count * C_round * (q : ℝ) ^ (2 * ε) := hTotal
     _ = C_restart * (q : ℝ) ^ (2 * ε) := by
@@ -644,6 +662,10 @@ theorem quotientInitialFactorization_halts_evalsInTime_le_real
           (some final) totalSteps)
         ∧ final.l = none
         ∧ final.stk (persistentCopyScratch M) = []
+        ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+        ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+        ∧ final.stk (nextInputBuffer M) = []
+        ∧ final.stk (persistentCofactor M) = []
         ∧ (totalSteps : ℝ) ≤
             T0 + (highBandRepeatedMinFacCount (n / Nat.minFac n) : ℝ) * T := by
   classical
@@ -659,8 +681,12 @@ theorem quotientInitialFactorization_halts_evalsInTime_le_real
       0 ≤ (highBandRepeatedMinFacCount (n / Nat.minFac n) : ℝ) * T :=
     mul_nonneg (Nat.cast_nonneg _) hT
   rcases hRoundResult.1 with hTerminal | hRestart
-  · refine ⟨roundFinal, quotientInitialDivisionTimeBound M n + extraSteps,
-      hRoundTime, hTerminal.1, hFirstCopyScratch, ?_⟩
+  · rcases hTerminal with
+        ⟨hHalt, _hEncoding, hQuotientEmpty, hMinFacEmpty,
+          hNextEmpty, hCofactorEmpty, hTerminalCopyEmpty⟩
+    refine ⟨roundFinal, quotientInitialDivisionTimeBound M n + extraSteps,
+      hRoundTime, hHalt, hTerminalCopyEmpty, hQuotientEmpty,
+      hMinFacEmpty, hNextEmpty, hCofactorEmpty, ?_⟩
     linarith
   · rcases hRestart with
       ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant⟩
@@ -671,7 +697,8 @@ theorem quotientInitialFactorization_halts_evalsInTime_le_real
     have hDecrease : n / Nat.minFac n < n :=
       Nat.div_lt_self hn hMinFacPrime.one_lt
     obtain ⟨final, nextSteps, hNextTime, hFinalHalt, hFinalCopyScratch,
-        hNextCost⟩ :=
+        hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
+        hFinalCofactorEmpty, hNextCost⟩ :=
       quotientRestartFactorization_halts_evalsInTime_le_round_count_real
         M n T hT hRoundBudget (n / Nat.minFac n) hDecrease.le hNextGtOne
         roundFinal.stk (quotientEmbedState M none) hNextInvariant
@@ -730,7 +757,8 @@ theorem quotientInitialFactorization_halts_evalsInTime_le_real
           exact Nat.add_le_add hNextTimed.steps_le_m hRoundTimed.steps_le_m
         _ = roundAllowance + nextSteps := Nat.add_comm _ _
     refine ⟨final, roundAllowance + nextSteps, ?_, hFinalHalt,
-      hFinalCopyScratch, ?_⟩
+      hFinalCopyScratch, hFinalQuotientEmpty, hFinalMinFacEmpty,
+      hFinalNextEmpty, hFinalCofactorEmpty, ?_⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
     · calc
         ((roundAllowance + nextSteps : ℕ) : ℝ) =
@@ -758,6 +786,10 @@ theorem quotientInitialFactorization_halts_evalsInTime_rpow_envelope
               (some final) totalSteps)
             ∧ final.l = none
             ∧ final.stk (persistentCopyScratch M) = []
+            ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+            ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+            ∧ final.stk (nextInputBuffer M) = []
+            ∧ final.stk (persistentCofactor M) = []
             ∧ (totalSteps : ℝ) ≤ C_total * (n : ℝ) ^ (2 * ε) := by
   obtain ⟨C_init, hC_init, hInit⟩ :=
     quotientInitialRoundBudget_rpow_envelope M hTime ε hε
@@ -797,10 +829,13 @@ theorem quotientInitialFactorization_halts_evalsInTime_rpow_envelope
         mul_le_mul_of_nonneg_left hrPower hC_round
       _ = Treal := rfl
   obtain ⟨final, totalSteps, hRun, hHalt, hFinalCopyScratch,
-      hBound⟩ :=
+      hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
+      hFinalCofactorEmpty, hBound⟩ :=
     quotientInitialFactorization_halts_evalsInTime_le_real
       M n hn (C_init * (n : ℝ) ^ ε) Treal hTnonneg (hInit n hn) hRoundBudget
-  refine ⟨final, totalSteps, hRun, hHalt, hFinalCopyScratch, ?_⟩
+  refine ⟨final, totalSteps, hRun, hHalt, hFinalCopyScratch,
+    hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
+    hFinalCofactorEmpty, ?_⟩
   -- the cofactor count is at most the full repeated-factorization count
   have hCountMono :
       (highBandRepeatedMinFacCount (n / Nat.minFac n) : ℝ) ≤
