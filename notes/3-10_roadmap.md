@@ -102,7 +102,7 @@ The user has now confirmed the full repository build green with these
 declarations and their aggregator import. The exact transition counts in
 this section are therefore build-validated.
 
-**Persistent input-transfer timings (source-added; build pending):**
+**Persistent input-transfer timings (user-confirmed green):**
 `HighBandBinaryQuotientTM2InitialInputTime.lean` adds exact
 `StateTransition.EvalsTo` counts in the combined table for:
 - initial public-input copy to scratch: `bits.length + 1`;
@@ -112,16 +112,26 @@ this section are therefore build-validated.
   `bits.length + 1`.
 
 These are actual persistent-controller transitions lifted through the
-combined finite table, not abstract list-operation counts. The new module is
-imported by `FrequencyLocalized.lean`, but this latest addition has not yet
-been user-build-validated.
+combined finite table, not abstract list-operation counts. The user has confirmed the full repository build green with this module
+imported. These three transfer counts are now build-validated.
 
-**Remaining single-table complexity obligation:** compose the counted initial
-copy and restore passes, count any remaining phase-dispatch overhead, and
-compose the per-round timed minFac call, factor-save/setup, quotient run,
-output streaming, cofactor restoration, cleanup, and restart costs across
-the repeated cofactor sequence. Finally package the public combined machine
-as one `TM2OutputsInTime` witness.
+**Exact public-input prelude (source-added; build pending):**
+`HighBandBinaryQuotientTM2InitialPreludeTime.lean` composes the two
+initial-controller timing results into one exact `EvalsTo` witness from the
+actual finite-machine `Turing.initList` configuration. For public word
+length L, the complete copy-and-restore prelude costs exactly `2*L + 2`
+transitions. Its endpoint retains the input, creates the persistent cofactor,
+empties copy scratch and next-input buffers, preserves the initially empty
+factor accumulator, and leaves every non-input minFac stack empty. The
+module is imported by `FrequencyLocalized.lean`; this newly composed result
+is pending user build validation.
+
+**Remaining single-table complexity obligation:** connect the timed public
+prelude to timed dividend preparation and the actual minFac `EvalsToInTime`
+call; then compose factor-save/setup, quotient run, output streaming,
+cofactor restoration, cleanup, and restart costs across the repeated
+cofactor sequence. Finally package the public combined machine as one
+`TM2OutputsInTime` witness.
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
