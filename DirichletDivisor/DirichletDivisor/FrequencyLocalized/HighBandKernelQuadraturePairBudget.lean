@@ -182,6 +182,8 @@ theorem highBandDyadicPairBudget_le_self :
           apply mul_le_mul_of_nonneg_left
           apply mul_le_mul_of_nonneg_right hlogPair
           positivity
+  have hYoverH0 : 0 ≤ (Y : ℝ) / H :=
+    div_nonneg (Nat.cast_nonneg _) hHpos.le
   have hBudgetCore :
       (highBandFiniteBandCount N : ℝ) *
           ((highBandFactorizationPairSet N Y U H).card : ℝ) *
@@ -193,8 +195,13 @@ theorem highBandDyadicPairBudget_le_self :
         ≤ c * (L + 1) *
             ((N : ℝ) ^ (3 / 10 : ℝ) *
               (19 * (L + 1) ^ 2) * D) *
+            ((Y : ℝ) / H) :=
+          mul_le_mul_of_nonneg_right hJCard hYoverH0
+      _ ≤ c * (L + 1) *
+            ((N : ℝ) ^ (3 / 10 : ℝ) *
+              (19 * (L + 1) ^ 2) * D) *
             (N : ℝ) ^ (3 / 10 : ℝ) :=
-          mul_le_mul_of_nonneg_right hJCard hYoverH.le
+          mul_le_mul_of_nonneg_left hYoverH (by positivity)
       _ = 19 * c * D *
           ((N : ℝ) ^ (3 / 10 : ℝ) *
             (N : ℝ) ^ (3 / 10 : ℝ)) *
