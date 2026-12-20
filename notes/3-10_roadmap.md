@@ -125,7 +125,7 @@ empties copy scratch and next-input buffers, preserves the initially empty
 factor accumulator, and leaves every non-input minFac stack empty. This
 module is included in the user's green baseline.
 
-**Timed first minFac-call composition (user-confirmed green, 2026-12-20):**
+**Timed first minFac-call composition (base theorem user-confirmed green; setup-contract extension pending validation, 2026-12-20):**
 `HighBandBinaryQuotientTM2InitialCallTime.lean` generalizes the dividend
 preparation timing lemma to the actual global state emitted by the public
 prelude. This matters because the first dividend pop overwrites that state;
@@ -140,6 +140,10 @@ It reaches the real combined-table minFac-return configuration with total
 time at most `M.machine.time L + 3*L + 3`, where
 `L = (Computability.encodeNat n).length`. The module is imported by
 `FrequencyLocalized.lean`, and the user has now confirmed the full build green.
+A later source edit strengthens the theorem with the exact
+`HighBandBinaryQuotientSetupStart` contract at that same minFac-return
+snapshot, conditional on positive input; that extension has not yet been
+validated by a local build.
 
 **Timed factor setup and compiled quotient (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2FactorRoundTime.lean` adds the global-state timing
@@ -154,6 +158,28 @@ accumulator and controller stacks. The combined setup-plus-division bound is
 `e=|encodeNat(minFac n)|`, and
 `C_syntax=progNodeCount(binaryQuotientProgram)`. The user confirmed the full
 repository build green after this module was added and imported.
+
+**Public input through the first compiled quotient (source-added; awaiting local build, 2026-12-20):**
+`HighBandBinaryQuotientTM2InitialCallTime.lean` now exposes the setup
+contract from the actual public-input path and composes it with
+`quotientSetupAndDivision_evalsInTime`. The new theorem
+`quotientInitialToDivisionReturn_evalsInTime` starts at the genuine
+`Turing.initList` configuration, executes the public copy/restore prelude,
+dividend preparation, the supplied minFac call, factor capture and divisor
+setup, and the compiled binary quotient. It ends at the real combined-table
+division-return port. For (L=|encodeNat(n)|), (e=|encodeNat(minFac(n))|),
+(w=L+1), and (C=progNodeCount(binaryQuotientProgram)), its explicit
+allowance is
+[
+M.machine.time(L)+3L+3 + (2e+2w+4)
+  + Cigl(w(14w+21)+7w+8igr).
+]
+The setup contract is derived from the actual first-call stack snapshot,
+not assumed as an independent precondition. This theorem currently stops
+before the quotient-one/even/odd dispatcher suffix; it is not yet a timed
+public-input-to-halt theorem and does not yet compose the first round with
+the clean-restart strong induction. The extension is source-added and has
+not been locally compiled.
 
 **Timed nonterminal stream and cofactor restoration (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2NonterminalTime.lean` composes the two existing
@@ -248,10 +274,11 @@ configuration. The module and umbrella import are committed; local build
 validation is pending.
 
 **Remaining factoring-runtime obligations:** validate the strengthened
-one-round endpoint contract and strong-induction module; connect the public
-input/initial-restore theorem to the clean restart invariant; derive a
-uniform asymptotic majorant for the accumulated per-round bounds; then
-package the public combined machine as one `TM2OutputsInTime` witness.
+one-round endpoint contract, strong-induction module, and new public-input
+first-quotient timer; add the timed dispatcher suffix to that initial run and
+compose its nonterminal endpoint with the clean-restart strong induction;
+derive a uniform asymptotic majorant for the accumulated per-round bounds;
+then package the public combined machine as one `TM2OutputsInTime` witness.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
