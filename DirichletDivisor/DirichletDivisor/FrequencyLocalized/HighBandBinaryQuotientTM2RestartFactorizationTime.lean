@@ -168,7 +168,8 @@ theorem quotientRestartFactorRound_successor_evalsInTime
         (q / Nat.minFac q) final.stk :=
       ⟨hQE, hMFE, hNext', hCofactor'⟩
     exact ⟨final, extraSteps, hTime,
-      Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩⟩
+      Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩,
+      hExtraBound⟩
 
 /-- Strong induction on the remaining cofactor composes all timed rounds.
 The total allowance is the sum of the per-round factor/dispatch allowances
