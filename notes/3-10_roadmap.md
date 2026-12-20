@@ -187,23 +187,33 @@ The two branches differ in their scratch seed (`[false]` versus
 `[bit,true]`) but use the same timed suffix. The user has confirmed the
 full repository build green with this module and its umbrella import.
 
-**Timed restart-loader bridge (source-added; awaiting build validation):**
+**Timed restart-loader bridge (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2RestartLoadTime.lean` upgrades the existing
 persistent-loader timer to start from the actual quotient-local global state
-at the restart port. It then recovers the persistent-controller stack family
-from the live combined stack snapshot and uses the all-sixteen-stacks-empty
+at the restart port. It recovers the persistent-controller stack family from
+the live combined stack snapshot and uses the all-sixteen-stacks-empty
 hypothesis to prove that re-embedding those stacks reconstructs the exact
-combined snapshot. Thus the lifted loader now has a single exact
+combined snapshot. The result is one exact
 `|quotientNextWord(bits)|+1` `EvalsTo` witness, ending at the real
 dividend-preparation entry with the persistent input restored and the
-next-input buffer drained. The source and aggregator import are committed;
-the new theorem awaits the next local build.
+next-input buffer drained. The user has confirmed the full repository build
+green with this theorem and its aggregator import.
 
-**Remaining repeated-round timing obligation:** compose this timed loader
-with dividend preparation, the actual minFac-call timer, and the timed
-factor setup/compiled quotient. Then compose the even/odd/terminal dispatch
-suffixes and induct over the decreasing cofactor sequence to package the
-public combined machine as one `TM2OutputsInTime` witness.
+**Timed restart-to-dividend-preparation composition (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2RestartPrepareTime.lean` composes that live
+restart loader with the global-state dividend-preparation timer. It transports
+the persistent cofactor unchanged through the input reload, then ends at the
+actual minFac-main configuration with the dividend and width markers built.
+The exact bound is
+`|quotientNextWord(loadBits)| + |cofactorBits| + 2`. The source and
+aggregator import are committed; local build validation is pending.
+
+**Remaining repeated-round timing obligation:** compose the new timed
+restart/preparation trace with the real minFac-call timer and then the timed
+factor-save/alignment/restore/transfer plus compiled quotient theorem. Next,
+compose the even/odd/terminal dispatch suffixes and induct over the decreasing
+cofactor sequence to package the public combined machine as one
+`TM2OutputsInTime` witness.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
