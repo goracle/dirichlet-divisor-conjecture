@@ -295,7 +295,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
   have hPreparedAccumulator :
       SPrepared (factorAccumulator M) = S (factorAccumulator M) := by
     exact
-      (quotientPrepareDividendRunStacks_preserves M SLoaded cofactorBits
+      (HighBandBinaryQuotientTM2MinFacCall.quotientPrepareDividendRunStacks_preserves M SLoaded cofactorBits
         (factorAccumulator M)
         (by intro h; cases h)
         (by intro h; cases h)
