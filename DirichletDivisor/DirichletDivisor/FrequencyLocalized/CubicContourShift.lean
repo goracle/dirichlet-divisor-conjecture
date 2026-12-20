@@ -409,5 +409,105 @@ theorem ray_integrand_taylor (j : ℕ) (c x r : ℝ) (n : ℕ) (hn : 0 < n)
   rw [h, norm_mul, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (Real.exp_bound hz hn) (norm_nonneg _)
 
+/-- Modulus of the oscillatory part `g(r) = (rω)^j e^{-2πi x rω}` on the ray. -/
+theorem ray_osc_norm (j : ℕ) (x r : ℝ) (hr : 0 ≤ r) :
+    ‖((r : ℂ) * omega6) ^ j *
+        Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6))))‖ =
+      r ^ j * Real.exp (-(Real.pi * x * r)) := by
+  rw [norm_mul, norm_pow, norm_mul, Complex.norm_real, omega6_norm, mul_one,
+    Real.norm_eq_abs, abs_of_nonneg hr, Complex.norm_exp]
+  congr 2
+  simp [omega6, Complex.mul_re, Complex.mul_im]
+  ring
+
+/-- **Integrated Taylor step.**  On `[0, T]` with `2π|c|T³ ≤ 1` and `x ≥ 1/4`, replacing the real
+cubic factor by its degree-`n-1` Taylor polynomial changes the ray integral by at most
+`4^(j+1) j! · (2π|c|T³)ⁿ (n+1)/(n! n)`. -/
+theorem ray_taylor_integral (j : ℕ) (c x T : ℝ) (n : ℕ) (hT : 0 ≤ T) (hn : 0 < n)
+    (hx : 1 / 4 ≤ x) (hz : 2 * Real.pi * |c| * T ^ 3 ≤ 1) :
+    ‖(∫ r in (0 : ℝ)..T, cubicPhaseIntegrand j c x ((r : ℂ) * omega6)) -
+        ∫ r in (0 : ℝ)..T,
+          ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+            (((r : ℂ) * omega6) ^ j *
+              Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))))‖ ≤
+      4 ^ (j + 1) * (j.factorial : ℝ) *
+        ((2 * Real.pi * |c| * T ^ 3) ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n))) := by
+  have hc1 : Continuous fun r : ℝ => cubicPhaseIntegrand j c x ((r : ℂ) * omega6) :=
+    (cubicPhaseIntegrand_continuous j c x).comp (by fun_prop)
+  have hc2 : Continuous fun r : ℝ =>
+      ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+        (((r : ℂ) * omega6) ^ j *
+          Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6))))) := by
+    refine (Complex.continuous_ofReal.comp
+      (continuous_finset_sum _ fun m _ => ?_)).mul ?_
+    · fun_prop
+    · fun_prop
+  rw [← intervalIntegral.integral_sub (hc1.intervalIntegrable _ _) (hc2.intervalIntegrable _ _)]
+  set Kc : ℝ := (2 * Real.pi * |c| * T ^ 3) ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n))
+    with hKc
+  have hKnn : 0 ≤ Kc := by positivity
+  have hpt : ∀ r ∈ Set.Icc (0 : ℝ) T,
+      ‖cubicPhaseIntegrand j c x ((r : ℂ) * omega6) -
+        ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+          (((r : ℂ) * omega6) ^ j *
+            Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))))‖ ≤
+      4 ^ j * (j.factorial : ℝ) * Real.exp (-(r / 4)) * Kc := by
+    intro r hr
+    have hr0 : 0 ≤ r := hr.1
+    have hrT : r ≤ T := hr.2
+    have habs : |2 * Real.pi * c * r ^ 3| ≤ 2 * Real.pi * |c| * T ^ 3 := by
+      rw [abs_mul, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi),
+        abs_of_nonneg (pow_nonneg hr0 3)]
+      have h3 : r ^ 3 ≤ T ^ 3 := pow_le_pow_left₀ hr0 hrT 3
+      have : 0 ≤ 2 * Real.pi * |c| := by positivity
+      nlinarith [mul_le_mul_of_nonneg_left h3 this]
+    have hz1 : |2 * Real.pi * c * r ^ 3| ≤ 1 := habs.trans hz
+    refine (ray_integrand_taylor j c x r n hn hz1).trans ?_
+    rw [ray_osc_norm j x r hr0]
+    have hg : r ^ j * Real.exp (-(Real.pi * x * r)) ≤
+        4 ^ j * (j.factorial : ℝ) * Real.exp (-(r / 4)) := by
+      refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (pow_nonneg hr0 j))
+        (pow_mul_exp_neg_half_le j r hr0)
+      have hpi := Real.pi_gt_three
+      nlinarith [mul_nonneg hr0 (by linarith : (0 : ℝ) ≤ x - 1 / 4), Real.pi_pos]
+    have hK : |2 * Real.pi * c * r ^ 3| ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n)) ≤ Kc := by
+      refine mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) habs n) (by positivity)
+    exact mul_le_mul hg hK (by positivity) (by positivity)
+  have hderiv : ∀ r ∈ Set.uIcc (0 : ℝ) T,
+      HasDerivAt (fun r : ℝ => -4 * Real.exp (-(r / 4))) (Real.exp (-(r / 4))) r := by
+    intro r _
+    have h1 : HasDerivAt (fun r : ℝ => -(r / 4)) (-(1 / 4)) r :=
+      ((hasDerivAt_id r).div_const 4).neg
+    have h2 := (h1.exp).const_mul (-4)
+    convert h2 using 1
+    ring
+  have hint : IntervalIntegrable (fun r : ℝ => Real.exp (-(r / 4))) MeasureTheory.volume 0 T :=
+    (by fun_prop : Continuous fun r : ℝ => Real.exp (-(r / 4))).intervalIntegrable _ _
+  have hI : ∫ r in (0 : ℝ)..T, Real.exp (-(r / 4)) =
+      -4 * Real.exp (-(T / 4)) - -4 * Real.exp (-(0 / 4)) :=
+    integral_eq_sub_of_hasDerivAt hderiv hint
+  have hI4 : ∫ r in (0 : ℝ)..T, Real.exp (-(r / 4)) ≤ 4 := by
+    rw [hI]; simp; nlinarith [Real.exp_pos (-(T / 4))]
+  have hA : 0 ≤ 4 ^ j * (j.factorial : ℝ) := by positivity
+  calc _ ≤ ∫ r in (0 : ℝ)..T, ‖cubicPhaseIntegrand j c x ((r : ℂ) * omega6) -
+        ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+          (((r : ℂ) * omega6) ^ j *
+            Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))))‖ :=
+        intervalIntegral.norm_integral_le_integral_norm hT
+    _ ≤ ∫ r in (0 : ℝ)..T, 4 ^ j * (j.factorial : ℝ) * Real.exp (-(r / 4)) * Kc := by
+        refine intervalIntegral.integral_mono_on hT ?_ ?_ fun r hr => hpt r hr
+        · exact (hc1.sub hc2).norm.intervalIntegrable _ _
+        · exact (hint.const_mul (4 ^ j * (j.factorial : ℝ))).mul_const Kc
+    _ = 4 ^ j * (j.factorial : ℝ) * Kc * ∫ r in (0 : ℝ)..T, Real.exp (-(r / 4)) := by
+        have : ∀ r : ℝ, 4 ^ j * (j.factorial : ℝ) * Real.exp (-(r / 4)) * Kc =
+            (4 ^ j * (j.factorial : ℝ) * Kc) * Real.exp (-(r / 4)) := fun r => by ring
+        simp_rw [this]
+        rw [intervalIntegral.integral_const_mul]
+    _ ≤ 4 ^ (j + 1) * (j.factorial : ℝ) * Kc := by
+        have hnn : 0 ≤ 4 ^ j * (j.factorial : ℝ) * Kc := by positivity
+        calc 4 ^ j * (j.factorial : ℝ) * Kc * ∫ r in (0 : ℝ)..T, Real.exp (-(r / 4))
+            ≤ 4 ^ j * (j.factorial : ℝ) * Kc * 4 := mul_le_mul_of_nonneg_left hI4 hnn
+          _ = 4 ^ (j + 1) * (j.factorial : ℝ) * Kc := by ring
+
 end ThreeTen
 end DirichletDivisor
