@@ -35,6 +35,7 @@ theorem exp_neg_integral_le (b a e : ℝ) (hb : 0 < b) (hae : a ≤ e) :
   have h2 : -(1 / b) * Real.exp (-(b * e)) - -(1 / b) * Real.exp (-(b * a)) =
       (Real.exp (-(b * a)) - Real.exp (-(b * e))) / b := by
     field_simp
+    ring
   rw [h2]
   exact div_le_div_of_nonneg_right (by linarith) hb.le
 
@@ -99,7 +100,7 @@ theorem endKappa_norm_le (c β K w : ℝ) (hw : 0 ≤ w) (hβ : 0 < β) (hK : 0 
 theorem saddle_endpoint_pt_le (i : ℕ) (c β K w : ℝ) (hβ : 0 < β) (hK : 0 < K)
     (hcK : |c| * K ≤ β / 3) (hw0 : 0 ≤ w) (hwK : w ≤ K) :
     ‖saddleIntegrand i c β ((K : ℂ) - Complex.I * (w : ℂ))‖ ≤
-      (2 * K) ^ i * Real.exp (-(2 * Real.pi * β * K * w)) := by
+      (2 * K) ^ i * Real.exp (-(Real.pi * β * K * w)) := by
   rw [saddle_endpoint_factor, norm_mul, norm_mul, norm_mul, norm_pow, endPhase_norm, mul_one,
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Complex.norm_exp,
     endKappa_re]
@@ -107,7 +108,7 @@ theorem saddle_endpoint_pt_le (i : ℕ) (c β K w : ℝ) (hβ : 0 < β) (hK : 0 
   have hpow : ‖(K : ℂ) - Complex.I * (w : ℂ)‖ ^ i ≤ (2 * K) ^ i :=
     pow_le_pow_left₀ (norm_nonneg _) hn i
   have hexp : Real.exp (-(endRate c β K * w)) * Real.exp (-(2 * Real.pi * c * w ^ 3)) ≤
-      Real.exp (-(2 * Real.pi * β * K * w)) := by
+      Real.exp (-(Real.pi * β * K * w)) := by
     rw [← Real.exp_add]
     apply Real.exp_le_exp.mpr
     unfold endRate
@@ -127,7 +128,9 @@ theorem saddle_endpoint_pt_le (i : ℕ) (c β K w : ℝ) (hβ : 0 < β) (hK : 0 
     have h5 : 6 * Real.pi * c * K ^ 2 * w ≤ 2 * Real.pi * β * K * w := by
       have : c * K ≤ β / 3 := le_trans (mul_le_mul_of_nonneg_right (le_abs_self c) hK.le) hcK
       nlinarith [mul_le_mul_of_nonneg_right this (mul_nonneg Real.pi_pos.le (mul_nonneg hK.le hw0))]
-    nlinarith [Real.pi_pos, mul_pos hβ hK]
+    have hpos : 0 ≤ Real.pi * β * K * w :=
+      mul_nonneg (mul_nonneg (mul_nonneg Real.pi_pos.le hβ.le) hK.le) hw0
+    linarith [h1, h2, h4, h5, hpos]
   have hE := Real.exp_pos (-(endRate c β K * w))
   calc ‖(K : ℂ) - Complex.I * (w : ℂ)‖ ^ i *
         Real.exp (-(endRate c β K * w)) * Real.exp (-(2 * Real.pi * c * w ^ 3))
@@ -135,7 +138,7 @@ theorem saddle_endpoint_pt_le (i : ℕ) (c β K w : ℝ) (hβ : 0 < β) (hK : 0 
           Real.exp (-(2 * Real.pi * c * w ^ 3))) := by
         rw [mul_assoc]
         exact mul_le_mul_of_nonneg_right hpow (by positivity)
-    _ ≤ (2 * K) ^ i * Real.exp (-(2 * Real.pi * β * K * w)) :=
+    _ ≤ (2 * K) ^ i * Real.exp (-(Real.pi * β * K * w)) :=
         mul_le_mul_of_nonneg_left hexp (by positivity)
 
 end ThreeTen
