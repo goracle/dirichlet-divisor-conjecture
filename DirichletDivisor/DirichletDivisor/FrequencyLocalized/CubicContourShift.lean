@@ -665,5 +665,50 @@ theorem exp_moment_rec (a : ℂ) (ha : a ≠ 0) (p : ℕ) (T : ℝ) :
   simp
   ring
 
+/-- Base case: `∫₀ᵀ e^{-a r} dr = (1 - e^{-aT})/a`. -/
+theorem exp_moment_zero (a : ℂ) (ha : a ≠ 0) (T : ℝ) :
+    (∫ r in (0 : ℝ)..T, Complex.exp (-a * (r : ℂ))) =
+      (1 - Complex.exp (-a * (T : ℂ))) / a := by
+  have hv : ∀ x ∈ Set.uIcc (0 : ℝ) T,
+      HasDerivAt (fun r : ℝ => -Complex.exp (-a * (r : ℂ)) / a)
+        (Complex.exp (-a * (x : ℂ))) x := fun x _ =>
+    (hasDerivAt_neg_exp_div a ha (x : ℂ)).comp_ofReal
+  have hint : IntervalIntegrable (fun x : ℝ => Complex.exp (-a * (x : ℂ)))
+      MeasureTheory.volume 0 T :=
+    (by fun_prop : Continuous fun x : ℝ => Complex.exp (-a * (x : ℂ))).intervalIntegrable _ _
+  rw [integral_eq_sub_of_hasDerivAt hv hint]
+  simp
+  field_simp
+  ring
+
+/-- The frequency `a = 2π i x ω` of the oscillatory part along the ray. -/
+noncomputable def rayFreq (x : ℝ) : ℂ := 2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * omega6)
+
+theorem rayFreq_ne_zero (x : ℝ) (hx : x ≠ 0) : rayFreq x ≠ 0 := by
+  unfold rayFreq
+  have hω : omega6 ≠ 0 := by
+    intro h
+    have := omega6_norm
+    rw [h, norm_zero] at this
+    exact zero_ne_one this
+  have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_pos.ne'
+  have hx' : (x : ℂ) ≠ 0 := by exact_mod_cast hx
+  simp [hπ, hx', hω, Complex.I_ne_zero]
+
+/-- Moments of the oscillatory part are exponential moments:
+`∫ r^k g(r) = ω^j ∫ r^{j+k} e^{-a r}` with `a = 2π i x ω`. -/
+theorem rayOsc_moment_eq (j k : ℕ) (x T : ℝ) :
+    (∫ r in (0 : ℝ)..T, ((r : ℂ) ^ k) * rayOsc j x r) =
+      omega6 ^ j * ∫ r in (0 : ℝ)..T,
+        ((r : ℂ) ^ (j + k)) * Complex.exp (-rayFreq x * (r : ℂ)) := by
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun r _ => ?_
+  simp only [rayOsc, rayFreq]
+  rw [mul_pow, pow_add]
+  have : -(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6))) =
+      -(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * omega6)) * (r : ℂ) := by ring
+  rw [this]
+  ring
+
 end ThreeTen
 end DirichletDivisor
