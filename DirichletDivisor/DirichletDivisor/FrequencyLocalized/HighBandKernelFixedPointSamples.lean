@@ -644,5 +644,89 @@ theorem highBandKernelFixedPointRealExp_error
     _ ≤ 1 / 2 ^ p + εx :=
       add_le_add hw harg
 
+
+
+/-- End-to-end high-band fixed-point trapezoid certificate from an
+approximated primitive. At each equally spaced quadrature node, the caller
+supplies a real coordinate, a fixed-point phase, and the exact factorization
+of the periodized integrand. The weight certificate is obtained from the
+two primitive endpoint values. -/
+theorem highBandKernelFixedPointTrapezoid_total_error_of_primitive
+    (p M : ℕ) (hM : 0 < M) (U ξ : ℝ)
+    (hU : 0 ≤ U) (hξ : |ξ| ≤ U)
+    (hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
+    (hA : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
+    (v : ℕ → ℝ) (primitiveApprox : ℝ → ℝ)
+    (weights phases : ℕ → GFx) (z : ℕ → ℂ)
+    (εF εarith εz : ℝ)
+    (hεF : 0 ≤ εF) (hεarith : 0 ≤ εarith) (hεz : 0 ≤ εz)
+    (hv : ∀ j ∈ Finset.range M, 2 / 3 ≤ v j ∧ v j ≤ 2)
+    (hprimitive : ∀ x : ℝ,
+      |primitiveApprox x - highBandEtaPrimitive x| ≤ εF)
+    (harith : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (weights j) -
+        (highBandKernelWeightFromPrimitive primitiveApprox (v j) : ℂ)‖
+          ≤ εarith)
+    (hz : ∀ j ∈ Finset.range M, ‖z j‖ ≤ 1)
+    (hphase : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (phases j) - z j‖ ≤ εz)
+    (hfactor : ∀ j ∈ Finset.range M,
+      highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j) =
+        (highThetaBand (v j) * (v j) ^ (-2 : ℝ) : ℂ) * z j) :
+    |highBandKernel ξ -
+        highBandKernelFixedPointTrapezoidValue p M
+          (fun j => highBandKernelFixedPointSample p (weights j) (phases j))| ≤
+      highBandAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+        (4 / 3 : ℝ) *
+          (1 / 2 ^ p +
+            (εarith + (9 / 2 : ℝ) * εF) * (1 + εz) +
+            (9 / 4) * εz) := by
+  let εsample : ℝ :=
+    1 / 2 ^ p +
+      (εarith + (9 / 2 : ℝ) * εF) * (1 + εz) +
+      (9 / 4) * εz
+  have hsample : ∀ j ∈ Finset.range M,
+      ‖GFx.val p
+          (highBandKernelFixedPointSample p (weights j) (phases j)) -
+        highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j)‖
+          ≤ εsample := by
+    intro j hj
+    obtain ⟨hvlo, hvhi⟩ := hv j hj
+    have hweight :=
+      highBandKernelFixedPointWeight_error_of_primitive
+        p (v j) εF εarith primitiveApprox (weights j)
+        hvlo hvhi hεF hεarith hprimitive (harith j hj)
+    rw [hfactor j hj]
+    exact highBandKernelFixedPointSample_error
+      p (weights j) (phases j)
+      (highThetaBand (v j) * (v j) ^ (-2 : ℝ)) (z j)
+      (εarith + (9 / 2 : ℝ) * εF) εz
+      (mul_nonneg (highThetaBand_nonneg (v j) (by linarith))
+        (Real.rpow_nonneg (by linarith) _))
+      (by
+        have hpow0 : 0 ≤ (v j) ^ (-2 : ℝ) :=
+          Real.rpow_nonneg (by linarith) _
+        have hpow : (v j) ^ (-2 : ℝ) ≤ 9 / 4 := by
+          calc
+            (v j) ^ (-2 : ℝ) ≤ (2 / 3 : ℝ) ^ (-2 : ℝ) :=
+              Real.rpow_le_rpow_of_nonpos (by norm_num) hvlo (by norm_num)
+            _ = 9 / 4 := by norm_num
+        have hband : highThetaBand (v j) ≤ 1 :=
+          highThetaBand_le_one (v j)
+        calc
+          highThetaBand (v j) * (v j) ^ (-2 : ℝ)
+              ≤ 1 * (v j) ^ (-2 : ℝ) :=
+            mul_le_mul_of_nonneg_right hband hpow0
+          _ ≤ 1 * (9 / 4) :=
+            mul_le_mul_of_nonneg_left hpow (by norm_num)
+          _ = 9 / 4 := by ring)
+      (add_nonneg hεarith (mul_nonneg (by norm_num) hεF))
+      hεz (hz j hj) hweight (hphase j hj)
+  simpa [εsample] using
+    (highBandKernelFixedPointTrapezoid_total_error
+      p M hM U ξ hU hξ hMU hA
+      (fun j => highBandKernelFixedPointSample p (weights j) (phases j))
+      εsample (by positivity) hsample)
+
 end ThreeTen
 end DirichletDivisor
