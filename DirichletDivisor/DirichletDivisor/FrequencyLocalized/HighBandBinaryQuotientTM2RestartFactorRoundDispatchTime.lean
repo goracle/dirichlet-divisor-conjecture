@@ -78,6 +78,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     (hCofactor :
       S (persistentCofactor M) = quotientCofactorWord M (Computability.encodeNat q))
     (hLoadOrder : loadBits.reverse = Computability.encodeNat q)
+    (hCopyScratch : S (persistentCopyScratch M) = [])
     (hq : 0 < q) :
     ∃ final : Turing.TM2.Cfg
         (QuotientLiftGlobalAlphabet M)
@@ -135,7 +136,9 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         ∧ extraSteps ≤
           2 * (Computability.encodeNat q).length +
             5 * quotientDivisionStackLengthBound
-              ((Computability.encodeNat q).length + 1) + 10 := by
+              ((Computability.encodeNat q).length + 1) + 10
+        ∧ final.stk (persistentCopyScratch M) =
+            S (persistentCopyScratch M) := by
   classical
   let cofactorBits := Computability.encodeNat q
   let factorBits := Computability.encodeNat (Nat.minFac q)
@@ -160,6 +163,58 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     quotientControllerSourceStackView M S₄
   let SPost : QuotientControllerGadgetStacks M :=
     quotientResultWrapperStacks M S₄ source
+
+  have hCopyIndexInput :
+      (.inr (true, true) : PersistentControllerStackIndex M) ≠
+        persistentInputStack M := by
+    intro h
+    cases h
+  have hCopyIndexNext :
+      (.inr (true, true) : PersistentControllerStackIndex M) ≠
+        persistentNextInputStack M := by
+    intro h
+    cases h
+  have hS₀Copy :
+      S₀ (.inr (true, true)) = S (persistentCopyScratch M) := by
+    first
+      | rfl
+      | simp [S₀, persistentStacksOfQuotient,
+          persistentCopyScratch, persistentControllerStack]
+  have hS₁Copy :
+      S₁ (.inr (true, true)) = S (persistentCopyScratch M) :=
+    (persistentLoadInputRunStacks_preserves M S₀ loadWord
+      (.inr (true, true)) hCopyIndexInput hCopyIndexNext).trans hS₀Copy
+  have hSLoadedCopy :
+      SLoaded (persistentCopyScratch M) = S (persistentCopyScratch M) := by
+    change cast (congrArg List
+      (persistentControllerStackAlphabet M (.inr (true, true))))
+        (S₁ (.inr (true, true))) = S (persistentCopyScratch M)
+    rw [hS₁Copy]
+    rfl
+  have hSPreparedCopy :
+      SPrepared (persistentCopyScratch M) = S (persistentCopyScratch M) :=
+    (HighBandBinaryQuotientTM2MinFacCall.quotientPrepareDividendRunStacks_preserves
+      M SLoaded cofactorBits (persistentCopyScratch M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)).trans hSLoadedCopy
+  have hSretCopy :
+      Sret (persistentCopyScratch M) = S (persistentCopyScratch M) := by
+    change base (.inl (true, true)) = S (persistentCopyScratch M)
+    first
+      | exact hSPreparedCopy
+      | simpa [base, SPrepared] using hSPreparedCopy
+  have hS₄Copy :
+      S₄ (persistentCopyScratch M) = S (persistentCopyScratch M) := by
+    change quotientSetupAtDivision M Sret factorBits
+      (cofactorBits.length + 1) (persistentCopyScratch M) =
+        S (persistentCopyScratch M)
+    rw [quotientSetupAtDivision_preserves_persistentCopyScratch]
+    exact hSretCopy
+  have hSPostCopy :
+      SPost (persistentCopyScratch M) = S (persistentCopyScratch M) := by
+    change S₄ (persistentCopyScratch M) = S (persistentCopyScratch M)
+    exact hS₄Copy
 
   obtain ⟨finalState, hFactorNonempty, hSetupRaw⟩ :=
     quotientRestartFactorRound_evalsInTime
@@ -494,6 +549,13 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
     · exact Or.inl ⟨rfl, hterminal, hTerminalAccumulator⟩
     · simpa [cofactorBits, width] using hBranch'Bound
+    · have hTerminalCopy :
+          terminalFinal.stk (persistentCopyScratch M) =
+            SPost (persistentCopyScratch M) := by
+        simp [terminalFinal, quotientOneTerminalDispatchStacks,
+          Function.update_of_ne, quotientStack_ne_persistentCopyScratch,
+          nextInputBuffer, persistentCopyScratch]
+      exact hTerminalCopy.trans hSPostCopy
 
   · rcases heven with ⟨tail, hEncoding⟩
     have hOutEven :
@@ -647,6 +709,21 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         hEvenQuotientEmpty, hEvenMinFacEmpty, hEvenNext,
         hEvenCofactor, hEvenAccumulator⟩)
     · simpa [cofactorBits, width] using hBranch'Bound
+    · have hDispatchCopy :=
+        quotientEvenNonterminalDispatchStacks_preserves_copyScratch
+          M SPost tail
+      have hFinalCopy :
+          evenFinal.stk (persistentCopyScratch M) =
+            SPost (persistentCopyScratch M) := by
+        calc
+          evenFinal.stk (persistentCopyScratch M) =
+              quotientNonterminalRestartResultStacks M Sdispatch tail [false]
+                (persistentCopyScratch M) := rfl
+          _ = Sdispatch (persistentCopyScratch M) :=
+            quotientNonterminalRestartResultStacks_preserves_copyScratch
+              M Sdispatch tail [false]
+          _ = SPost (persistentCopyScratch M) := hDispatchCopy
+      exact hFinalCopy.trans hSPostCopy
 
   · rcases hodd with ⟨bit, tail, hEncoding⟩
     have hOutOdd :
@@ -800,6 +877,21 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         hOddQuotientEmpty, hOddMinFacEmpty, hOddNext,
         hOddCofactor, hOddAccumulator⟩)
     · simpa [cofactorBits, width] using hBranch'Bound
+    · have hDispatchCopy :=
+        quotientOddAfterSecondScratchPush_preserves_copyScratch
+          M SPost bit tail
+      have hFinalCopy :
+          oddFinal.stk (persistentCopyScratch M) =
+            SPost (persistentCopyScratch M) := by
+        calc
+          oddFinal.stk (persistentCopyScratch M) =
+              quotientNonterminalRestartResultStacks M Sdispatch tail [bit, true]
+                (persistentCopyScratch M) := rfl
+          _ = Sdispatch (persistentCopyScratch M) :=
+            quotientNonterminalRestartResultStacks_preserves_copyScratch
+              M Sdispatch tail [bit, true]
+          _ = SPost (persistentCopyScratch M) := hDispatchCopy
+      exact hFinalCopy.trans hSPostCopy
 
 end HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime
 end ThreeTen
