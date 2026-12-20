@@ -187,10 +187,15 @@ The two branches differ in their scratch seed (`[false]` versus
 `[bit,true]`) but use the same timed suffix. The source and umbrella import
 are committed, but the module awaits local build validation.
 
-**Remaining single-table timing obligation:** time the persistent input
-reload, then compose the per-round bounds across the repeated cofactor
-sequence and package the public combined machine as one `TM2OutputsInTime`
-witness.
+**Remaining single-table timing obligation:** the persistent restart loader
+already has an exact `|bits|+1` timer in
+`quotientRestartLoadInput_evalsTo` (in
+`HighBandBinaryQuotientTM2InitialInputTime.lean`). The open bridge is to
+transport that witness from `PersistentStacks` onto the live
+`QuotientControllerGadgetStacks` produced by the timed five-stack cleanup,
+then compose it with the next minFac call and factor round. The final step is
+induction over the decreasing cofactor sequence and packaging the public
+combined machine as one `TM2OutputsInTime` witness.
 
 **Timed quotient-one terminal branch (source-added; awaiting build validation):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
