@@ -33,8 +33,7 @@ private theorem update_pop_stack_length_le
   by_cases hik : i = k
   · subst i
     simp [Function.update, hPop]
-  · have hki : k ≠ i := Ne.symm hik
-    rw [Function.update_of_ne hki bits S]
+  · simp [Function.update_of_ne hik]
 
 /-- Length growth across a source controller loop is bounded by the sum of
 its body costs. The controller itself is never modified by a branch body. -/
@@ -99,8 +98,7 @@ theorem exec_stack_length_le_add_cost
       by_cases hik : i = k
       · subst i
         simp [Prog.exec, Prog.cost, Function.update]
-      · have hki : k ≠ i := Ne.symm hik
-        simp [Prog.exec, Prog.cost, Function.update_of_ne hki]
+      · simp [Prog.exec, Prog.cost, Function.update_of_ne hik] <;> omega
   | read k pt pf pe ihT ihF ihE =>
       intro S i hWF
       have hWF' := hWF
@@ -158,7 +156,9 @@ theorem exec_stack_length_le_add_cost
         (Prog.exec q (Prog.exec p S) i).length
             ≤ (T i).length + q.cost T := by
               simpa [T] using hQ
-        _ ≤ (S i).length + p.cost S + q.cost T := by
+        _ ≤ (S i).length + (p.cost S + q.cost (Prog.exec p S)) := by
+          have hT : (T i).length ≤ (S i).length + p.cost S := hP
+          have hc : q.cost T = q.cost (Prog.exec p S) := rfl
           omega
   | loop k pt pf ihT ihF =>
       intro S i hWF
@@ -166,30 +166,33 @@ theorem exec_stack_length_le_add_cost
       simp [Prog.WF] at hWF'
       rcases hWF' with ⟨⟨⟨hUsesT, hUsesF⟩, hTWF⟩, hFWF⟩
       have hPreserve :
-          ∀ b T, (if b then Prog.exec pt T else Prog.exec pf T) k = T k := by
+          ∀ (b : Bool) (T : Stacks),
+            (if b = true then Prog.exec pt else Prog.exec pf) T k = T k := by
         intro b T
         cases b with
         | false =>
-            exact exec_stack_eq_of_not_uses pf k T hUsesF
+            simpa using exec_stack_eq_of_not_uses pf k T hUsesF
         | true =>
-            exact exec_stack_eq_of_not_uses pt k T hUsesT
+            simpa using exec_stack_eq_of_not_uses pt k T hUsesT
       have hBody :
-          ∀ b T,
-            ((if b then Prog.exec pt T else Prog.exec pf T) i).length ≤
+          ∀ (b : Bool) (T : Stacks),
+            ((if b = true then Prog.exec pt else Prog.exec pf) T i).length ≤
               (T i).length +
-                (if b then Prog.cost pt T else Prog.cost pf T) := by
+                (if b = true then Prog.cost pt else Prog.cost pf) T := by
         intro b T
         cases b with
         | false =>
-            exact ihF T i hFWF
+            simpa using ihF T i hFWF
         | true =>
-            exact ihT T i hTWF
+            simpa using ihT T i hTWF
       have hLoop :=
         loopExec_stack_length_le k i
-          (fun b T => if b then Prog.exec pt T else Prog.exec pf T)
-          (fun b T => if b then Prog.cost pt T else Prog.cost pf T)
+          (fun b => if b = true then Prog.exec pt else Prog.exec pf)
+          (fun b => if b = true then Prog.cost pt else Prog.cost pf)
           hPreserve hBody (S k) S rfl
-      simpa [Prog.exec, Prog.cost] using hLoop
+      first
+        | exact hLoop
+        | simpa [Prog.exec, Prog.cost] using hLoop
 
 /-- For the fixed quotient syntax, every output/work stack is bounded by its
 initial length plus the explicit quadratic-in-width source-cost majorant. -/
