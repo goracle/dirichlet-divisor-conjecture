@@ -22,33 +22,249 @@ namespace ThreeTen
 namespace GFx
 
 /-- Integer numerator of the j-th left endpoint in the uniform partition
-of [-1,1] into 2^(p+1) intervals of width 2^-p. -/
-def bumpMassGridNumerator (p j : ℕ) : ℤ :=
-  -((2 : ℤ) ^ p) + (j : ℤ)
+of [-1,1] into 2^(r+1) intervals. The argument is rescaled to denominator
+2^pArg so the grid resolution and bump-evaluation precision are independent. -/
+def bumpMassGridNumerator (r pArg j : ℕ) : ℤ :=
+  (-((2 : ℤ) ^ r) + (j : ℤ)) * (2 : ℤ) ^ (pArg - r)
 
-/-- The j-th left endpoint, represented exactly as a dyadic rational. -/
-noncomputable def bumpMassGridPoint (p j : ℕ) : ℝ :=
-  (bumpMassGridNumerator p j : ℝ) / 2 ^ p
+/-- The j-th left endpoint, represented exactly with denominator 2^pArg. -/
+noncomputable def bumpMassGridPoint (r pArg j : ℕ) : ℝ :=
+  (bumpMassGridNumerator r pArg j : ℝ) / 2 ^ pArg
 
 /-- Fixed-point value of the unnormalized bump at the j-th grid point.
 The left endpoint -1 is exactly zero and is inserted without an exponential
 evaluation. -/
-def bumpMassGridSample (p q j : ℕ) : GFx :=
+def bumpMassGridSample (r pArg q j : ℕ) : GFx :=
   if j = 0 then gzero else
-    bumpDyadicFixed p q (bumpMassGridNumerator p j)
+    bumpDyadicFixed pArg q (bumpMassGridNumerator r pArg j)
 
 /-- Exact sum of the Gaussian fixed-point grid samples. -/
-def bumpMassGridSum (p q : ℕ) : GFx :=
-  ⟨(Finset.range (2 ^ (p + 1))).sum fun j => (bumpMassGridSample p q j).re,
-   (Finset.range (2 ^ (p + 1))).sum fun j => (bumpMassGridSample p q j).im⟩
+def bumpMassGridSum (r pArg q : ℕ) : GFx :=
+  ⟨(Finset.range (2 ^ (r + 1))).sum fun j => (bumpMassGridSample r pArg q j).re,
+   (Finset.range (2 ^ (r + 1))).sum fun j => (bumpMassGridSample r pArg q j).im⟩
 
-/-- Fixed-point encoding of the grid width 2^-p. -/
-def bumpMassGridWidth (p q : ℕ) : GFx :=
-  ⟨(2 : ℤ) ^ (q - p), 0⟩
+/-- Fixed-point encoding of the grid width 2^-r. -/
+def bumpMassGridWidth (r q : ℕ) : GFx :=
+  ⟨(2 : ℤ) ^ (q - r), 0⟩
 
 /-- Fixed-point left Riemann sum for the bump mass. -/
-def bumpMassFixed (p q : ℕ) : GFx :=
-  mulR q (bumpMassGridWidth p q) (bumpMassGridSum p q)
+def bumpMassFixed (r pArg q : ℕ) : GFx :=
+  mulR q (bumpMassGridWidth r q) (bumpMassGridSum r pArg q)
+
+/-- The width encoding is exact at precision q. -/
+theorem val_bumpMassGridWidth (r q : ℕ) (hrq : r ≤ q) :
+    val q (bumpMassGridWidth r q) = ((1 / (2 : ℝ) ^ r : ℝ) : ℂ) := by
+  apply Complex.ext <;> simp [val, bumpMassGridWidth]
+  · have hq : r + (q - r) = q := Nat.add_sub_of_le hrq
+    rw [← pow_add, hq]
+    field_simp
+  · simp
+
+/-- The value of the fixed-point grid sum is the sum of the represented
+complex sample values. -/
+theorem val_bumpMassGridSum (r pArg q : ℕ) :
+    val q (bumpMassGridSum r pArg q) =
+      ∑ j ∈ Finset.range (2 ^ (r + 1)),
+        val q (bumpMassGridSample r pArg q j) := by
+  apply Complex.ext
+  · simp [val, bumpMassGridSum, Finset.sum_div]
+  · simp [val, bumpMassGridSum, Finset.sum_div]
+
+/-- Error of one grid sample. The endpoint j=0 is exact; all other samples
+are covered by the dyadic bump evaluator at the independent argument
+precision pArg. -/
+theorem bumpMassGridSample_error
+    (r pArg q j : ℕ) (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hj : j < 2 ^ (r + 1)) :
+    ‖val q (bumpMassGridSample r pArg q j) -
+        (bump (bumpMassGridPoint r pArg j) : ℂ)‖ ≤
+      1 / 2 ^ pArg +
+        (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q) := by
+  by_cases hj0 : j = 0
+  · subst j
+    have hscale : (2 : ℝ) ^ r * (2 : ℝ) ^ (pArg - r) =
+        (2 : ℝ) ^ pArg := by
+      rw [← pow_add, Nat.add_sub_of_le hrArg]
+    have hpoint : bumpMassGridPoint r pArg 0 = -1 := by
+      simp [bumpMassGridPoint, bumpMassGridNumerator]
+      rw [show (2 : ℝ) ^ r * (2 : ℝ) ^ (pArg - r) =
+        (2 : ℝ) ^ pArg by exact hscale]
+      field_simp
+      ring
+    have hbump : bump (-1 : ℝ) = 0 := by
+      unfold bump
+      rw [show 1 - (-1 : ℝ) ^ 2 = 0 by norm_num]
+      exact expNegInvGlue.zero
+    rw [bumpMassGridSample, if_pos rfl, val_gzero, hpoint, hbump]
+    simp
+  · have hjpos : 0 < j := Nat.pos_of_ne_zero hj0
+    let U : ℤ := bumpMassGridNumerator r pArg j
+    let B : ℝ := (2 : ℝ) ^ (pArg - r)
+    have hB : 0 < B := by positivity
+    have hscale : (2 : ℝ) ^ r * B = (2 : ℝ) ^ pArg := by
+      dsimp [B]
+      rw [← pow_add, Nat.add_sub_of_le hrArg]
+    have hUeq : (U : ℝ) =
+        (-(2 : ℝ) ^ r + (j : ℝ)) * B := by
+      dsimp [U, B, bumpMassGridNumerator]
+      push_cast
+      ring
+    have hjR : (j : ℝ) < (2 : ℝ) ^ (r + 1) := by exact_mod_cast hj
+    have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
+      rw [pow_succ]
+      ring
+    have hjRpos : 0 < (j : ℝ) := by exact_mod_cast hjpos
+    have hUlo : -(2 : ℝ) ^ pArg < (U : ℝ) := by
+      rw [hUeq]
+      rw [← hscale]
+      nlinarith [mul_pos hB hjRpos]
+    have hUhi : (U : ℝ) < (2 : ℝ) ^ pArg := by
+      rw [hUeq, hpow] at *
+      rw [← hscale]
+      nlinarith [mul_pos hB (by positivity : (0 : ℝ) < (2 : ℝ) ^ r)]
+    have hUabs : |(U : ℝ)| < (2 : ℝ) ^ pArg :=
+      abs_lt.mpr ⟨hUlo, hUhi⟩
+    have hUreal : (U : ℝ) ^ 2 < (2 : ℝ) ^ (2 * pArg) := by
+      have hpowR : (0 : ℝ) < (2 : ℝ) ^ pArg := by positivity
+      have hsq : (U : ℝ) ^ 2 < ((2 : ℝ) ^ pArg) ^ 2 :=
+        sq_lt_sq₀ (abs_nonneg _) hpowR.le hUabs
+      rw [show ((2 : ℝ) ^ pArg) ^ 2 = (2 : ℝ) ^ (2 * pArg) by
+        rw [← pow_mul]
+        norm_num]
+      exact hsq
+    have hUint : U * U < (2 : ℤ) ^ (2 * pArg) := by exact_mod_cast hUreal
+    have hpoint :
+        bumpMassGridPoint r pArg j = (U : ℝ) / 2 ^ pArg := by
+      simp [bumpMassGridPoint, U, bumpMassGridNumerator]
+    have hsample := bumpDyadicFixed_error_to_bump
+      pArg q U hqp hUint hbudget
+    rw [bumpMassGridSample, if_neg hj0, hpoint]
+    simpa [U] using hsample
+
+/-- Fixed-point summation error before multiplying by the grid width. -/
+theorem bumpMassGridSum_error
+    (r pArg q : ℕ) (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg) :
+    ‖val q (bumpMassGridSum r pArg q) -
+        ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          (bump (bumpMassGridPoint r pArg j) : ℂ)‖ ≤
+      (2 : ℝ) ^ (r + 1) *
+        (1 / 2 ^ pArg +
+          (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+  rw [val_bumpMassGridSum]
+  have hsum :
+      (∑ j ∈ Finset.range (2 ^ (r + 1)),
+          val q (bumpMassGridSample r pArg q j)) -
+        ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          (bump (bumpMassGridPoint r pArg j) : ℂ) =
+        ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          (val q (bumpMassGridSample r pArg q j) -
+            (bump (bumpMassGridPoint r pArg j) : ℂ)) := by
+    rw [Finset.sum_sub_distrib]
+  rw [hsum]
+  calc
+    ‖∑ j ∈ Finset.range (2 ^ (r + 1)),
+        (val q (bumpMassGridSample r pArg q j) -
+          (bump (bumpMassGridPoint r pArg j) : ℂ))‖
+      ≤ ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          ‖val q (bumpMassGridSample r pArg q j) -
+            (bump (bumpMassGridPoint r pArg j) : ℂ)‖ := norm_sum_le _ _
+    _ ≤ ∑ _j ∈ Finset.range (2 ^ (r + 1)),
+          (1 / 2 ^ pArg +
+            (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+          apply Finset.sum_le_sum
+          intro j hj
+          exact bumpMassGridSample_error r pArg q j hr hrArg hqp hbudget
+            (Finset.mem_range.mp hj)
+    _ = (2 : ℝ) ^ (r + 1) *
+          (1 / 2 ^ pArg +
+            (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+          simp [Finset.sum_const, nsmul_eq_mul]
+
+/-- Arithmetic error of the fixed-point mass sum relative to the exact
+left Riemann sum. The analytic Riemann error is supplied separately. -/
+theorem bumpMassFixed_error_of_riemann
+    (r pArg q : ℕ) (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ q) (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (εR : ℝ) (hεR : 0 ≤ εR)
+    (hRiemann :
+      |(1 / (2 : ℝ) ^ r) *
+          ∑ j ∈ Finset.range (2 ^ (r + 1)),
+            bump (bumpMassGridPoint r pArg j) -
+        bumpMass| ≤ εR) :
+    ‖val q (bumpMassFixed r pArg q) - (bumpMass : ℂ)‖ ≤
+      εR + 1 / 2 ^ q +
+        2 * (1 / 2 ^ pArg +
+          (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+  let w : ℝ := 1 / 2 ^ r
+  let M : ℝ := (2 : ℝ) ^ (r + 1)
+  let S : ℂ := ∑ j ∈ Finset.range (2 ^ (r + 1)),
+    (bump (bumpMassGridPoint r pArg j) : ℂ)
+  have hw0 : 0 ≤ w := by dsimp [w]; positivity
+  have hM : M * w = 2 := by
+    dsimp [M, w]
+    rw [pow_succ]
+    field_simp
+    ring
+  have hwidth : val q (bumpMassGridWidth r q) = (w : ℂ) := by
+    simpa [w] using val_bumpMassGridWidth r q hrq
+  have hsum := bumpMassGridSum_error r pArg q hr hrArg hqp hbudget
+  have hprod :
+      ‖val q (bumpMassFixed r pArg q) - (w : ℂ) * S‖ ≤
+        1 / 2 ^ q +
+          2 * (1 / 2 ^ pArg +
+            (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+    have hmul := mulR_error q (bumpMassGridWidth r q) (bumpMassGridSum r pArg q)
+    calc
+      ‖val q (bumpMassFixed r pArg q) - (w : ℂ) * S‖
+        ≤ ‖val q (mulR q (bumpMassGridWidth r q) (bumpMassGridSum r pArg q)) -
+              val q (bumpMassGridWidth r q) *
+                val q (bumpMassGridSum r pArg q)‖ +
+            ‖val q (bumpMassGridWidth r q) *
+                val q (bumpMassGridSum r pArg q) - (w : ℂ) * S‖ :=
+          norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ 1 / 2 ^ q +
+            ‖(w : ℂ) *
+              (val q (bumpMassGridSum r pArg q) - S)‖ := by
+          apply add_le_add hmul
+          rw [hwidth, ← mul_sub]
+      _ = 1 / 2 ^ q + w *
+            ‖val q (bumpMassGridSum r pArg q) - S‖ := by
+          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+            abs_of_nonneg hw0]
+      _ ≤ 1 / 2 ^ q + w *
+            (M * (1 / 2 ^ pArg +
+              (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q))) := by
+          apply add_le_add_left
+          exact mul_le_mul_of_nonneg_left hsum hw0
+      _ = 1 / 2 ^ q +
+            2 * (1 / 2 ^ pArg +
+              (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+          rw [← hM]
+          ring
+  have hRiemannComplex :
+      ‖(w : ℂ) * S - (bumpMass : ℂ)‖ ≤ εR := by
+    rw [← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs]
+    simpa [w, S] using hRiemann
+  calc
+    ‖val q (bumpMassFixed r pArg q) - (bumpMass : ℂ)‖
+      ≤ ‖val q (bumpMassFixed r pArg q) - (w : ℂ) * S‖ +
+          ‖(w : ℂ) * S - (bumpMass : ℂ)‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ εR + 1 / 2 ^ q +
+        2 * (1 / 2 ^ pArg +
+          (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
+      rw [add_comm (εR)]
+      exact add_le_add hprod hRiemannComplex
 
 /-- The width encoding is exact at precision q. -/
 theorem val_bumpMassGridWidth (p q : ℕ) (hpq : p ≤ q) :
