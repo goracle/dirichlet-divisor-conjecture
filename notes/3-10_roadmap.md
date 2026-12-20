@@ -1,6 +1,6 @@
 # Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
-> Newer independent status assessment (about 48%, with a measured start-of-day vs now breakdown): `notes/3-10_status_report_2026-12-17.md`.
+> Historical independent status snapshot (2026-12-17; about 48%): `notes/3-10_status_report_2026-12-17.md`. The current 2026-12-20 effort-weighted estimate below supersedes that snapshot (about 50–55%).
 
 > **Hiary feasibility assessment (2026-12-17 night): see `notes/3-10_hiary_feasibility_assessment.md`.** Findings: (1) the
 > `|q3| <= K` concern (R1) is closed: Hiary's Theorem 2.2 needs `c in [0,K^(mu-3)]` with `mu <= 1`, the proved `|q3| <= 2K` is repaired by the
