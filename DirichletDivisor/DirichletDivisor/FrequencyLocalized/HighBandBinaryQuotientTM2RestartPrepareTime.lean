@@ -25,6 +25,7 @@ open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2InitialInput
+open HighBandBinaryQuotientTM2MinFacCall
 open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientTM2RestartLoadTime
 open HighBandBinaryQuotientTM2InitialCallTime
@@ -125,7 +126,7 @@ theorem quotientRestartPrepareDividend_evalsTo
   change hPrep.steps + hLoad.steps =
     (quotientNextWord M loadBits).length + cofactorBits.length + 2
   rw [hPrepSteps, hLoadSteps]
-  simp [loadWord, S₁, S₀, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+  omega
 
 end HighBandBinaryQuotientTM2RestartPrepareTime
 end ThreeTen
