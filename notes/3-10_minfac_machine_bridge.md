@@ -64,19 +64,29 @@ build confirmation.
 
 **High-band kernel regularity (source-added after that green build; awaiting
 validation):** `HighBandKernelRegularity.lean` proves
-`|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`.
+`|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`,
+evenness, and the uniform magnitude bound `|highBandKernel(xi)| <= 3`.
 Consequently a value evaluated at a nearby frequency-grid point has
-absolute error at most `12*pi*gridSpacing`. This gives a quantitative
-regularity input for a future certified kernel table, but does not itself
-implement the fixed-point table or its bit-time bound.
+absolute error at most `12*pi*gridSpacing`.
 
-**Next checkpoint:** build-validate the two new high-mode results. After
-that, the remaining factoring premise is still the explicit external
-single-call minFac theorem. The remaining high-band implementation gap is
-the certified numerical evaluation/bit-cost of the kernel, followed by
-global error and scale assembly with the other frequency regimes. This
-conditional factoring input is not itself the completed global divisor-sum
-proof.
+**Finite product-fiber grid-error propagation (source-added after that
+green build; awaiting validation):** `HighBandKernelGridApproximation.lean`
+defines a grid-sampled version of the actual Poisson-weighted divisor-pair
+contribution. It proves the pointwise error for one pair and the finite-sum
+bound `|S|*W*12*pi*delta` when every prefactor is bounded by W. Its
+multi-band version proves `J*C*W*12*pi*delta` for J bands, each containing
+at most C pairs. The grid itself is deliberately an abstract function: this
+isolates the analytic precision requirement without falsely claiming a
+certified fixed-point table or its cost has been implemented.
+
+**Next checkpoint:** build-validate the clean
+`N^(3/10+eta)` factoring-work corollary and the two new kernel modules.
+Then instantiate the abstract sum estimate on the actual band-interior
+pair sets, choose grid spacing to close the global high-mode error budget,
+and prove the cost of computing the certified grid values. The remaining
+factoring premise is the explicit external single-call minFac theorem.
+This conditional factoring input is not itself the completed global
+divisor-sum proof.
 
 ---
 
