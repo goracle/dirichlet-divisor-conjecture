@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandMachineContract
 public import DirichletDivisor.FrequencyLocalized.HighBandWindowCost
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2RestartFactorRoundTime
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2RestartFactorizationTime
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2CleanupLengthBound
 
@@ -375,7 +376,7 @@ theorem quotientRestartFactorRoundBudget_rpow_envelope
       (M.machine.time L : ℝ) ≤
         C_time * (q : ℝ) ^ ε := by
     simpa [L, highBand_encodeNat_length_eq_size] using
-      hTimeBound q hqpos
+      hTimeBound q (by omega)
   have hSizeL :
       ((L : ℝ) + 1) ^ 2 ≤
         C_size * (q : ℝ) ^ ε := by
@@ -452,7 +453,7 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
   have hCountPlus :
       ((highBandRepeatedMinFacCount q + 1 : ℕ) : ℝ) ≤
         C_count * (q : ℝ) ^ ε := by
-    exact hCount q hqpos
+    exact hCount q (by omega)
   have hCount :
       (highBandRepeatedMinFacCount q : ℝ) ≤
         C_count * (q : ℝ) ^ ε := by
