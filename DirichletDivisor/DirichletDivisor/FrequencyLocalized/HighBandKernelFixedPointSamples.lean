@@ -801,8 +801,8 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes
             (9 / 4) * εz) := by
   apply highBandKernelFixedPointTrapezoid_total_error_of_primitive
     p M hM U ξ hU hξ hMU hA
-    highBandKernelGridNodeCoordinate primitiveApprox
-    weights phases highBandKernelGridNodePhase
+    (fun j => highBandKernelGridNodeCoordinate M j) primitiveApprox
+    weights phases (fun j => highBandKernelGridNodePhase M j ξ)
     εF εarith εz hεF hεarith hεz
   · intro j hj
     exact highBandKernelGridNodeCoordinate_mem M j hM (Finset.mem_range.mp hj)
