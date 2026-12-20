@@ -155,7 +155,7 @@ accumulator and controller stacks. The combined setup-plus-division bound is
 `C_syntax=progNodeCount(binaryQuotientProgram)`. The user confirmed the full
 repository build green after this module was added and imported.
 
-**Timed nonterminal stream and cofactor restoration (source-added; awaiting build validation):**
+**Timed nonterminal stream and cofactor restoration (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2NonterminalTime.lean` composes the two existing
 `bits.length+1` loop timers into one exact `EvalsTo` witness at the actual
 combined-table labels. For a remaining quotient suffix `bits` and dispatcher
@@ -165,7 +165,7 @@ The theorem ends at the real five-stack restart-cleanup entry and retains the
 live wrapper stack snapshot. Its source and aggregator import are committed,
 but this new theorem awaits the next local build.
 
-**Timed complete nonterminal restart suffix (source-added; awaiting build validation):**
+**Timed complete nonterminal restart suffix (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2NonterminalCleanupTime.lean` composes all five
 restart-clearing loops using the generic exact stack-clear timer. Each loop
 costs the actual corresponding stack length plus one, including its empty
@@ -177,7 +177,7 @@ restoration, plus the five actual cleanup stack lengths and five final tests.
 The source and aggregator import are committed, but this theorem awaits the
 next local build.
 
-**Timed even/odd nonterminal dispatch (source-added; awaiting build validation):**
+**Timed even/odd nonterminal dispatch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2DispatchTime.lean` proves that both the even and
 odd quotient output-dispatch statements execute in exactly one TM2
 transition. It also composes each one-step prefix with the exact timed
@@ -187,17 +187,25 @@ The two branches differ in their scratch seed (`[false]` versus
 `[bit,true]`) but use the same timed suffix. The source and umbrella import
 are committed, but the module awaits local build validation.
 
-**Remaining single-table timing obligation:** the persistent restart loader
-already has an exact `|bits|+1` timer in
-`quotientRestartLoadInput_evalsTo` (in
-`HighBandBinaryQuotientTM2InitialInputTime.lean`). The open bridge is to
-transport that witness from `PersistentStacks` onto the live
-`QuotientControllerGadgetStacks` produced by the timed five-stack cleanup,
-then compose it with the next minFac call and factor round. The final step is
-induction over the decreasing cofactor sequence and packaging the public
-combined machine as one `TM2OutputsInTime` witness.
+**Timed restart-loader bridge (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2RestartLoadTime.lean` upgrades the existing
+persistent-loader timer to start from the actual quotient-local global state
+at the restart port. It then recovers the persistent-controller stack family
+from the live combined stack snapshot and uses the all-sixteen-stacks-empty
+hypothesis to prove that re-embedding those stacks reconstructs the exact
+combined snapshot. Thus the lifted loader now has a single exact
+`|quotientNextWord(bits)|+1` `EvalsTo` witness, ending at the real
+dividend-preparation entry with the persistent input restored and the
+next-input buffer drained. The source and aggregator import are committed;
+the new theorem awaits the next local build.
 
-**Timed quotient-one terminal branch (source-added; awaiting build validation):**
+**Remaining repeated-round timing obligation:** compose this timed loader
+with dividend preparation, the actual minFac-call timer, and the timed
+factor setup/compiled quotient. Then compose the even/odd/terminal dispatch
+suffixes and induct over the decreasing cofactor sequence to package the
+public combined machine as one `TM2OutputsInTime` witness.
+
+**Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
 alphabet stack-loop timer for the temporary next-input buffer, then composes
 the six quotient-stack clearing loops and the final buffer drain. It also
