@@ -290,5 +290,59 @@ theorem highBandKernelDiscreteMean_eq_multiples_filtered_tsum_unconditional
   highBandKernelDiscreteMean_eq_multiples_filtered_tsum
     M hM ξ (highBandKernelPeriodicFourierCoeff_summable ξ)
 
+
+/-- The set of integer frequencies divisible by M, viewed as a subtype. -/
+def highBandKernelMultiples (M : ℕ) : Type :=
+  {n : ℤ // (M : ℤ) ∣ n}
+
+/-- Nonzero M identifies the integers with the integer frequencies divisible
+by M. This is the exact quotient reindexing behind the trapezoidal aliases. -/
+noncomputable def highBandKernelMultiplesEquiv
+    (M : ℕ) (hM : 0 < M) :
+    ℤ ≃ highBandKernelMultiples M where
+  toFun k := ⟨(M : ℤ) * k, ⟨k, by ring⟩⟩
+  invFun n := Classical.choose n.property
+  left_inv k := by
+    have hMne : (M : ℤ) ≠ 0 := by
+      exact_mod_cast (Nat.ne_of_gt hM)
+    apply (mul_left_cancel₀ hMne)
+    exact (Classical.choose_spec
+      (show (M : ℤ) ∣ (M : ℤ) * k from ⟨k, by ring⟩)).symm
+  right_inv n := by
+    apply Subtype.ext
+    exact (Classical.choose_spec n.property).symm
+
+/-- Reindex a series supported on the M-divisible frequencies by its
+integer quotient. -/
+theorem highBandKernelFilteredTsum_eq_integer_alias_tsum
+    (M : ℕ) (hM : 0 < M) (f : ℤ → ℂ) :
+    (∑' n : ℤ, if (M : ℤ) ∣ n then f n else 0) =
+      ∑' k : ℤ, f ((M : ℤ) * k) := by
+  classical
+  let S := highBandKernelMultiples M
+  calc
+    (∑' n : ℤ, if (M : ℤ) ∣ n then f n else 0)
+      = ∑' n : S, f n.1 := by
+          rw [← tsum_subtype]
+          congr 1
+          funext n
+          simp [S, highBandKernelMultiples, Set.indicator]
+    _ = ∑' k : ℤ, f ((M : ℤ) * k) := by
+          simpa [S, highBandKernelMultiples, highBandKernelMultiplesEquiv]
+            using (highBandKernelMultiplesEquiv M hM).tsum_eq
+              (fun n : S => f n.1) |>.symm
+
+/-- Exact integer-alias formula for the discrete mean. Its central term is
+the zero Fourier coefficient; all remaining terms are the noncentral aliases
+at integer multiples of M. -/
+theorem highBandKernelDiscreteMean_eq_integer_alias_tsum
+    (M : ℕ) (hM : 0 < M) (ξ : ℝ) :
+    highBandKernelDiscreteMean M ξ =
+      ∑' k : ℤ,
+        highBandKernelPeriodicFourierCoeff ξ ((M : ℤ) * k) := by
+  rw [highBandKernelDiscreteMean_eq_multiples_filtered_tsum_unconditional M hM ξ]
+  exact highBandKernelFilteredTsum_eq_integer_alias_tsum
+    M hM (highBandKernelPeriodicFourierCoeff ξ)
+
 end ThreeTen
 end DirichletDivisor
