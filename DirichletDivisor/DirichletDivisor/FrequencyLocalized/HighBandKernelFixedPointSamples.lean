@@ -222,5 +222,105 @@ theorem highBandKernelFixedPointTrapezoid_total_error
           (4 / 3 : ℝ) * ε :=
         add_le_add hanalytic hfixed
 
+
+
+/-- Entrywise certificate for a complete rounded weight-phase sample table.
+The exact factorization of the periodized integrand is supplied explicitly;
+this separates the fixed-point arithmetic proof from the Gevrey weight
+evaluation proof. -/
+theorem highBandKernelFixedPointProductSamples_entrywise_error
+    (p M : ℕ) (ξ εw εz : ℝ)
+    (weights phases : ℕ → GFx)
+    (w : ℕ → ℝ) (z : ℕ → ℂ)
+    (hεw : 0 ≤ εw) (hεz : 0 ≤ εz)
+    (hw0 : ∀ j ∈ Finset.range M, 0 ≤ w j)
+    (hwBound : ∀ j ∈ Finset.range M, w j ≤ 9 / 4)
+    (hz : ∀ j ∈ Finset.range M, ‖z j‖ ≤ 1)
+    (hweight : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (weights j) - (w j : ℂ)‖ ≤ εw)
+    (hphase : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (phases j) - z j‖ ≤ εz)
+    (hfactor : ∀ j ∈ Finset.range M,
+      highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j) =
+        (w j : ℂ) * z j) :
+    ∀ j ∈ Finset.range M,
+      ‖GFx.val p
+          (highBandKernelFixedPointSample p (weights j) (phases j)) -
+        highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j)‖ ≤
+        1 / 2 ^ p + εw * (1 + εz) + (9 / 4) * εz := by
+  intro j hj
+  rw [hfactor j hj]
+  exact highBandKernelFixedPointSample_error
+    p (weights j) (phases j) (w j) (z j) εw εz
+    (hw0 j hj) (hwBound j hj) hεw hεz (hz j hj)
+    (hweight j hj) (hphase j hj)
+
+/-- End-to-end single-kernel error from certified weight and phase samples.
+The arithmetic contribution is one fixed-point rounding per node plus the
+certified real-weight and phase errors; the Fourier aliasing term is
+independent of the number of nodes. -/
+theorem highBandKernelFixedPointTrapezoid_total_error_of_factors
+    (p M : ℕ) (hM : 0 < M) (U ξ : ℝ)
+    (hU : 0 ≤ U) (hξ : |ξ| ≤ U)
+    (hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
+    (hA : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
+    (weights phases : ℕ → GFx) (w : ℕ → ℝ) (z : ℕ → ℂ)
+    (εw εz : ℝ) (hεw : 0 ≤ εw) (hεz : 0 ≤ εz)
+    (hw0 : ∀ j ∈ Finset.range M, 0 ≤ w j)
+    (hwBound : ∀ j ∈ Finset.range M, w j ≤ 9 / 4)
+    (hz : ∀ j ∈ Finset.range M, ‖z j‖ ≤ 1)
+    (hweight : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (weights j) - (w j : ℂ)‖ ≤ εw)
+    (hphase : ∀ j ∈ Finset.range M,
+      ‖GFx.val p (phases j) - z j‖ ≤ εz)
+    (hfactor : ∀ j ∈ Finset.range M,
+      highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j) =
+        (w j : ℂ) * z j) :
+    |highBandKernel ξ -
+        highBandKernelFixedPointTrapezoidValue p M
+          (fun j => highBandKernelFixedPointSample p
+            (weights j) (phases j))| ≤
+      highBandAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+        (4 / 3 : ℝ) *
+          (1 / 2 ^ p + εw * (1 + εz) + (9 / 4) * εz) := by
+  apply highBandKernelFixedPointTrapezoid_total_error
+    p M hM U ξ hU hξ hMU hA
+    (fun j => highBandKernelFixedPointSample p (weights j) (phases j))
+    (1 / 2 ^ p + εw * (1 + εz) + (9 / 4) * εz)
+    (by positivity)
+  exact highBandKernelFixedPointProductSamples_entrywise_error
+    p M ξ εw εz weights phases w z hεw hεz
+    hw0 hwBound hz hweight hphase hfactor
+
+/-- Transfer a uniform certified fixed-point approximation of the kernel
+through the actual dyadic interiors. The once-per-product common pair set is
+charged once, exactly as in the analytic grid-error theorem. -/
+theorem highBandDyadicInteriorPairSet_fixedPointKernel_sum_error
+    (N Y : ℕ) (U H ε : ℝ) (J : ℕ)
+    (approx : ℝ → ℝ)
+    (hH : 0 < H) (hε : 0 ≤ ε)
+    (happrox : ∀ ξ : ℝ, |ξ| ≤ U →
+      |highBandKernel ξ - approx ξ| ≤ ε) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p approx)| ≤
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) * ε := by
+  apply highBandDyadicInteriorPairSet_approx_error
+    N Y U H ε J approx hH hε
+  intro j hj p hp
+  apply happrox
+  exact highBandBandInteriorPairSet_frequency_abs_le
+    N Y U H (H * (2 : ℝ) ^ (j + 1))
+    (by positivity) (by linarith [hH]) hp
+
 end ThreeTen
 end DirichletDivisor
