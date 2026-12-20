@@ -75,5 +75,28 @@ theorem quad_small_beta_assembled (α β a b c : ℝ) (n : ℕ) (hn : 0 < n) (h�
     (add_le_add
       (quad_small_beta_explicit α β a c n hn hα0 hβ.le ha hz hc) le_rfl)
 
+/-- On the real line the quadratic phase has modulus one. -/
+theorem quad_real_norm (α β x : ℝ) : ‖quadPhase α β (x : ℂ)‖ = 1 := by
+  have h := quadPhase_norm α β x 0
+  have e : Real.exp (-(2 * Real.pi * α * 0) + 4 * Real.pi * β * x * 0) = 1 := by simp
+  rw [e] at h
+  exact h
+
+/-- Trivial bound `‖∫₀^b e(αx - βx²) dx‖ ≤ b`. -/
+theorem quad_trivial_le (α β b : ℝ) (hb : 0 ≤ b) :
+    ‖∫ x in (0 : ℝ)..b, quadPhase α β (x : ℂ)‖ ≤ b := by
+  have hpt : ∀ x ∈ Set.uIoc (0 : ℝ) b, ‖quadPhase α β (x : ℂ)‖ ≤ 1 :=
+    fun x _ => (quad_real_norm α β x).le
+  have := intervalIntegral.norm_integral_le_of_norm_le_const hpt
+  rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ b - 0), sub_zero] at this
+  linarith
+
+/-- **No stationary point** (`α < 0`): the whole integral is `O(1/|α|)`. -/
+theorem quad_neg_alpha_le (α β b : ℝ) (hβ : 0 < β) (hb : 0 ≤ b) (hα : α < 0) :
+    ‖∫ x in (0 : ℝ)..b, quadPhase α β (x : ℂ)‖ ≤
+      1 / (Real.sqrt 2 * Real.pi * (-α)) + 1 / (2 * Real.pi * (-α)) := by
+  have h := quad_split_le α β 0 b hβ hb (by simpa using hα)
+  simpa [intervalIntegral.integral_same] using h
+
 end ThreeTen
 end DirichletDivisor
