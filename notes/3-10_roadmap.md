@@ -8,10 +8,10 @@
 > once-per-product pair budget and analytic `1/N` dyadic-interior quadrature
 > bound; the real-exponential fixed-point evaluator on nonpositive dyadic
 > arguments; the dyadic Gevrey-bump evaluator and its explicit rounding /
-> repeated-squaring error; normalized dyadic `eta)-sample certificates;
+> repeated-squaring error; normalized dyadic `eta` sample certificates;
 > and the exact primitive representation
 > `highThetaBand v = P(6v-5)-P(3v-5)`, together with the
-> `9/2)-factor transfer from uniform primitive error to the full
+> `9/2`-factor transfer from uniform primitive error to the full
 > `highThetaBand(v) * v^(-2)` weight. The fixed-point sample layer also has
 > the finite-mean error transfer, phase wrapper, and real-exponential wrapper.
 >
@@ -22,7 +22,7 @@
 > endpoint handling). Then instantiate the per-node weight/phase certificates
 > for the periodized kernel, choose precision so that the numerical sample
 > error survives the global pair multiplier with total error at most
-> `1/N), and prove the bit-time bound for the `O(log^2 N)` nodes per
+> `1/N`, and prove the bit-time bound for the `O(log^2 N)` nodes per
 > kernel evaluation. The analytic trapezoid/alias error and shared pair
 > budget are already green; do not reopen them as outstanding tasks.
 >
