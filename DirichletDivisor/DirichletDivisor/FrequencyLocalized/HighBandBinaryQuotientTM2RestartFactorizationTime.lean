@@ -30,6 +30,7 @@ open HighBandBinaryQuotientTM2InitialInput
 open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientTM2RestartFactorRoundTime
 open HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime
+open HighBandBinaryQuotientTM2CleanupLengthBound
 
 /-- Re-index an `EvalsTo` witness along an equality of end configurations,
 keeping the step count. -/
