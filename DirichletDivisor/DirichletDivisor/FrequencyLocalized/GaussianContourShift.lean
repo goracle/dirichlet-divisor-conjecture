@@ -219,5 +219,78 @@ theorem quad_rotation (α β R : ℝ) (hβ : 0 < β) (hR : 0 < R)
   rw [hdec, add_sub_cancel_left]
   exact quad_vertical_le α β R hβ hR hα
 
+theorem uRot_norm : ‖uRot‖ = 1 := by
+  have h : ‖uRot‖ ^ 2 = 1 := by
+    rw [← norm_pow, uRot_sq, norm_neg, Complex.norm_I]
+  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).mp h
+
+/-- Modulus of the phase on the ray: `exp(-2πβ r² + π√2 α r)`. -/
+theorem quad_ray_norm (α β r : ℝ) :
+    ‖quadPhase α β ((r : ℂ) * uRot)‖ =
+      Real.exp (-(2 * Real.pi * β * r ^ 2) + Real.pi * Real.sqrt 2 * α * r) := by
+  have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+  have hz : ((r : ℂ) * uRot) = (⟨r * (Real.sqrt 2 / 2), -(r * (Real.sqrt 2 / 2))⟩ : ℂ) := by
+    apply Complex.ext <;> simp [uRot]
+  rw [hz, quadPhase_norm]
+  congr 1
+  linear_combination (-(Real.pi * β * r ^ 2)) * h2
+
+/-- **Size of the ray integral** (completing the square):
+`‖∫₀^R e(α r u - β (r u)²) dr‖ ≤ e^{2πβ m²} √(π/(2πβ))`, `m = π√2 α/(4πβ)`. -/
+theorem quad_ray_integral_le (α β R : ℝ) (hβ : 0 < β) (hR : 0 ≤ R) :
+    ‖∫ r in (0 : ℝ)..R, quadPhase α β ((r : ℂ) * uRot)‖ ≤
+      Real.exp (2 * Real.pi * β * (Real.pi * Real.sqrt 2 * α / (4 * Real.pi * β)) ^ 2) *
+        Real.sqrt (Real.pi / (2 * Real.pi * β)) := by
+  obtain ⟨m, hm⟩ : ∃ m : ℝ, m = Real.pi * Real.sqrt 2 * α / (4 * Real.pi * β) := ⟨_, rfl⟩
+  rw [← hm]
+  have hπ : 0 < Real.pi := Real.pi_pos
+  have hb : 0 < 2 * Real.pi * β := by positivity
+  have hL : Real.pi * Real.sqrt 2 * α = 4 * Real.pi * β * m := by
+    rw [hm]; field_simp
+  have hint : MeasureTheory.Integrable
+      (fun r : ℝ => Real.exp (-(2 * Real.pi * β) * (r - m) ^ 2)) :=
+    (integrable_exp_neg_mul_sq hb).comp_sub_right m
+  have hI : ∫ r : ℝ, Real.exp (-(2 * Real.pi * β) * (r - m) ^ 2) =
+      Real.sqrt (Real.pi / (2 * Real.pi * β)) :=
+    (integral_sub_right_eq_self (fun r : ℝ => Real.exp (-(2 * Real.pi * β) * r ^ 2)) m).trans
+      (integral_gaussian _)
+  refine (intervalIntegral.norm_integral_le_integral_norm hR).trans ?_
+  calc (∫ r in (0 : ℝ)..R, ‖quadPhase α β ((r : ℂ) * uRot)‖)
+      = ∫ r in (0 : ℝ)..R, Real.exp (2 * Real.pi * β * m ^ 2) *
+          Real.exp (-(2 * Real.pi * β) * (r - m) ^ 2) := by
+        refine intervalIntegral.integral_congr fun r _ => ?_
+        simp only [quad_ray_norm]
+        rw [← Real.exp_add]
+        congr 1
+        linear_combination r * hL
+    _ = Real.exp (2 * Real.pi * β * m ^ 2) *
+          ∫ r in (0 : ℝ)..R, Real.exp (-(2 * Real.pi * β) * (r - m) ^ 2) :=
+        intervalIntegral.integral_const_mul _ _
+    _ ≤ Real.exp (2 * Real.pi * β * m ^ 2) *
+          ∫ r : ℝ, Real.exp (-(2 * Real.pi * β) * (r - m) ^ 2) := by
+        refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+        rw [intervalIntegral.integral_of_le hR]
+        exact MeasureTheory.setIntegral_le_integral hint
+          (Filter.Eventually.of_forall fun r => (Real.exp_pos _).le)
+    _ = _ := by rw [hI]
+
+/-- **Lemma 5.5-type bound (large `β`).**  For `α < 2βK`, `K = R√2/2`:
+`‖∫₀^K e(αx - βx²) dx‖ ≤ e^{2πβ m²}√(π/(2πβ)) + 1/(2π(2βK-α))`, uniformly in `R`. -/
+theorem quad_integral_le (α β R : ℝ) (hβ : 0 < β) (hR : 0 < R)
+    (hα : α < 2 * β * (R * (Real.sqrt 2 / 2))) :
+    ‖∫ x in (0 : ℝ)..(R * (Real.sqrt 2 / 2)), quadPhase α β (x : ℂ)‖ ≤
+      Real.exp (2 * Real.pi * β * (Real.pi * Real.sqrt 2 * α / (4 * Real.pi * β)) ^ 2) *
+          Real.sqrt (Real.pi / (2 * Real.pi * β)) +
+        1 / (2 * Real.pi * (2 * β * (R * (Real.sqrt 2 / 2)) - α)) := by
+  have h1 := quad_rotation α β R hβ hR hα
+  have h2 := quad_ray_integral_le α β R hβ hR.le
+  set I := ∫ x in (0 : ℝ)..(R * (Real.sqrt 2 / 2)), quadPhase α β (x : ℂ)
+  set J := ∫ r in (0 : ℝ)..R, quadPhase α β ((r : ℂ) * uRot)
+  have hu : ‖uRot * J‖ = ‖J‖ := by rw [norm_mul, uRot_norm, one_mul]
+  have : ‖I‖ ≤ ‖I - uRot * J‖ + ‖uRot * J‖ := by
+    have := norm_add_le (I - uRot * J) (uRot * J)
+    simpa using this
+  linarith
+
 end ThreeTen
 end DirichletDivisor
