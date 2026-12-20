@@ -77,6 +77,63 @@ theorem bumpDyadicDenominator_pos
     0 < bumpDyadicDenominator p U := by
   exact sub_pos.mpr hU
 
+/-- The rounded exponent numerator lies in [-2^q,0]. The positive
+denominator is at most 2^q when q≥2p, and Euclidean division preserves
+this interval under nearest-integer rounding. -/
+theorem bumpDyadicExponentNumerator_bounds
+    (p q : ℕ) (U : ℤ)
+    (hqp : 2 * p ≤ q)
+    (hU : U * U < (2 : ℤ) ^ (2 * p)) :
+    |(bumpDyadicExponentNumerator p q U : ℝ)| ≤ 2 ^ q ∧
+      bumpDyadicExponentNumerator p q U ≤ 0 := by
+  let D : ℤ := bumpDyadicDenominator p U
+  let A : ℤ := (2 : ℤ) ^ q
+  have hDpos : 0 < D := by
+    dsimp [D, bumpDyadicDenominator]
+    exact sub_pos.mpr hU
+  have hApos : 0 < A := by
+    dsimp [A]
+    positivity
+  have hpowNat : 2 ^ (2 * p) ≤ 2 ^ q :=
+    Nat.pow_le_pow_right (by decide : 0 < 2) hqp
+  have hpow : (2 : ℤ) ^ (2 * p) ≤ (2 : ℤ) ^ q := by
+    exact_mod_cast hpowNat
+  have hDle : D ≤ A := by
+    dsimp [D, A, bumpDyadicDenominator]
+    omega
+  have hDen : 0 < 2 * D := by omega
+  have hNum : 2 * (-A) + D ≤ 0 := by omega
+  have hTnonpos : rdivG (-A) D ≤ 0 := by
+    unfold rdivG
+    exact Int.ediv_nonpos_of_nonpos_of_neg hNum hDen
+  have hDone : 1 ≤ D := by omega
+  have hA0 : 0 ≤ A := hApos.le
+  have hTlower : -A ≤ rdivG (-A) D := by
+    unfold rdivG
+    apply (Int.le_ediv_iff_mul_le hDen).2
+    have hprod := mul_nonneg hA0 (sub_nonneg.mpr hDone)
+    nlinarith
+  have hTupper : rdivG (-A) D ≤ A := by omega
+  have hTlower' : -(2 : ℝ) ^ q ≤
+      (rdivG (-A) D : ℤ) := by
+    have hcast : (A : ℝ) = (2 : ℝ) ^ q := by
+      dsimp [A]
+      norm_cast
+    have h := hTlower
+    exact_mod_cast (by rw [← hcast]; exact h)
+  have hTupper' : (rdivG (-A) D : ℤ) ≤ (2 : ℝ) ^ q := by
+    have hcast : (A : ℝ) = (2 : ℝ) ^ q := by
+      dsimp [A]
+      norm_cast
+    have h := hTupper
+    exact_mod_cast (by rw [← hcast]; exact h)
+  constructor
+  · rw [abs_le]
+    constructor
+    · exact hTlower'
+    · exact hTupper'
+  · simpa [bumpDyadicExponentNumerator, D, A] using hTnonpos
+
 /-- The fixed-point bump sample approximates the exact unnormalized Gevrey
 bump. The division error contributes 2^(2p-q-1); the range-reduced
 exponential contributes the requested 2^-p. The precision budget for
@@ -185,9 +242,8 @@ theorem bumpDyadicFixed_error
 at an interior dyadic argument. -/
 theorem bumpDyadicFixed_error_to_bump
     (p q : ℕ) (U : ℤ)
+    (hqp : 2 * p ≤ q)
     (hU : U * U < (2 : ℤ) ^ (2 * p))
-    (hT : |(bumpDyadicExponentNumerator p q U : ℝ)| ≤ 2 ^ q)
-    (hTneg : bumpDyadicExponentNumerator p q U ≤ 0)
     (hbudget :
       (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
         (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
@@ -197,6 +253,7 @@ theorem bumpDyadicFixed_error_to_bump
         (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q) := by
   have hUreal : (U : ℝ) ^ 2 < (2 : ℝ) ^ (2 * p) := by
     exact_mod_cast hU
+  have hTbounds := bumpDyadicExponentNumerator_bounds p q U hqp hU
   have hpow : (2 : ℝ) ^ (2 * p) = ((2 : ℝ) ^ p) ^ 2 := by
     rw [show 2 * p = p * 2 by omega, pow_mul]
   have harg : ((U : ℝ) / 2 ^ p) ^ 2 < 1 := by
@@ -222,7 +279,8 @@ theorem bumpDyadicFixed_error_to_bump
     ring
   rw [bump_eq_exp _ harg, hexponent]
   exact bumpDyadicFixed_error p q U
-    (bumpDyadicDenominator_pos p U hU) hT hTneg hbudget
+    (bumpDyadicDenominator_pos p U hU)
+    hTbounds.1 hTbounds.2 hbudget
 
 end GFx
 end ThreeTen
