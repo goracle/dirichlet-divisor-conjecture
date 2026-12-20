@@ -1,0 +1,161 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.FirstDerivativeTest
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Second-derivative (van der Corput) test, weighted
+
+If `φ'' ≥ μ > 0` on `[a,b]`, then `‖∫_a^b g e(φ)‖ ≤ 4 g(b)/√μ` for a nonnegative nondecreasing `C¹`
+weight `g`.  This is the stationary-phase size bound for the `y`-integrals of Hiary's Lemma 5.5
+when a saddle point lies in the range.  Proof: pick the point `p` where `φ'` changes sign (or an
+endpoint), cut out a window of radius `δ = 1/√μ` around `p`, bound the window trivially, and bound
+the two outer pieces by the first-derivative test (`φ'` has size `≥ μδ` there).
+-/
+
+open Complex MeasureTheory intervalIntegral
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+theorem phi'_growth (φ' φ'' : ℝ → ℝ) (a b μ : ℝ)
+    (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
+    (hμ : ∀ x ∈ Set.Icc a b, μ ≤ φ'' x) :
+    ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc a b, x ≤ y →
+      μ * (y - x) ≤ φ' y - φ' x := by
+  have hc : ContinuousOn φ' (Set.Icc a b) :=
+    (continuous_iff_continuousAt.2 fun x => (hφ' x).continuousAt).continuousOn
+  have hd : DifferentiableOn ℝ φ' (interior (Set.Icc a b)) :=
+    fun x _ => (hφ' x).differentiableAt.differentiableWithinAt
+  exact (convex_Icc a b).mul_sub_le_image_sub_of_le_deriv hc hd
+    (fun x hx => by
+      rw [(hφ' x).deriv]
+      exact hμ x (interior_subset hx))
+
+theorem weight_mono (g g' : ℝ → ℝ) (a b : ℝ)
+    (hg : ∀ x, HasDerivAt g (g' x) x)
+    (hgm : ∀ x ∈ Set.Icc a b, 0 ≤ g' x) :
+    ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc a b, x ≤ y → g x ≤ g y := by
+  have hc : ContinuousOn g (Set.Icc a b) :=
+    (continuous_iff_continuousAt.2 fun x => (hg x).continuousAt).continuousOn
+  have hd : DifferentiableOn ℝ g (interior (Set.Icc a b)) :=
+    fun x _ => (hg x).differentiableAt.differentiableWithinAt
+  have hmono : MonotoneOn g (Set.Icc a b) :=
+    monotoneOn_of_deriv_nonneg (convex_Icc a b) hc hd (fun x hx => by
+      rw [(hg x).deriv]
+      exact hgm x (interior_subset hx))
+  exact fun x hx y hy hxy => hmono hx hy hxy
+
+/-- Core: with a sign-change point `p` and linear growth of `φ'` on both sides. -/
+theorem vdc_second_core (φ φ' φ'' g g' : ℝ → ℝ) (a b p μ δ : ℝ)
+    (hab : a ≤ b) (hp : p ∈ Set.Icc a b) (hμ : 0 < μ) (hδ : 0 < δ)
+    (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
+    (hφ'' : Continuous φ'')
+    (hlow : ∀ x ∈ Set.Icc a b, μ ≤ φ'' x)
+    (hright : ∀ y ∈ Set.Icc p b, p < y → μ * (y - p) ≤ φ' y)
+    (hleft : ∀ y ∈ Set.Icc a p, y < p → φ' y ≤ -(μ * (p - y)))
+    (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
+    (hg0 : ∀ x ∈ Set.Icc a b, 0 ≤ g x)
+    (hgm : ∀ x ∈ Set.Icc a b, 0 ≤ g' x) :
+    ‖∫ x in a..b, (g x : ℂ) * vdcE φ x‖ ≤
+      2 * δ * g b + 4 * g b * (3 / (2 * Real.pi * (μ * δ))) := by
+  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
+  have hμδ : 0 < μ * δ := mul_pos hμ hδ
+  set C : ℝ := 3 / (2 * Real.pi * (μ * δ)) with hCdef
+  have hC : 0 ≤ C := by positivity
+  have hEc := vdcE_continuous φ φ' hφ
+  have hgc : Continuous g :=
+    continuous_iff_continuousAt.2 fun x => (hg x).continuousAt
+  have hcont : Continuous (fun x => (g x : ℂ) * vdcE φ x) :=
+    (Complex.continuous_ofReal.comp hgc).mul hEc
+  have hgmono := weight_mono g g' a b hg hgm
+  have hgb0 : 0 ≤ g b := hg0 b ⟨hab, le_rfl⟩
+  set r1 := max a (p - δ) with hr1
+  set r2 := min b (p + δ) with hr2
+  have har1 : a ≤ r1 := le_max_left _ _
+  have hr1p : r1 ≤ p := max_le hp.1 (by linarith)
+  have hpr2 : p ≤ r2 := le_min hp.2 (by linarith)
+  have hr2b : r2 ≤ b := min_le_left _ _
+  have hr1b : r1 ≤ b := hr1p.trans hp.2
+  have hr1ge : p - δ ≤ r1 := le_max_right _ _
+  have hr2le : r2 ≤ p + δ := min_le_right _ _
+  have hI : ∀ u v : ℝ, IntervalIntegrable (fun x => (g x : ℂ) * vdcE φ x)
+      MeasureTheory.volume u v := fun u v => hcont.intervalIntegrable u v
+  have hsplit : ∫ x in a..b, (g x : ℂ) * vdcE φ x =
+      (∫ x in a..r1, (g x : ℂ) * vdcE φ x) +
+      (∫ x in r1..r2, (g x : ℂ) * vdcE φ x) +
+      (∫ x in r2..b, (g x : ℂ) * vdcE φ x) := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hI a r1) (hI r1 r2),
+      intervalIntegral.integral_add_adjacent_intervals (hI a r2) (hI r2 b)]
+  -- left piece
+  have hL : ‖∫ x in a..r1, (g x : ℂ) * vdcE φ x‖ ≤ 2 * g b * C := by
+    rcases le_or_gt (p - δ) a with h | h
+    · have : r1 = a := max_eq_left h
+      rw [this, intervalIntegral.integral_same, norm_zero]
+      positivity
+    · have hr : r1 = p - δ := max_eq_right h.le
+      have hsub : ∀ x ∈ Set.Icc a r1, x ∈ Set.Icc a b :=
+        fun x hx => ⟨hx.1, hx.2.trans hr1b⟩
+      have := vdc_weighted_neg φ φ' φ'' g g' a r1 (μ * δ) har1 hμδ hφ hφ' hφ''
+        (fun y hy => by
+          have hy1 : y < p := by linarith [hy.2]
+          have h1 := hleft y ⟨hy.1, hy1.le⟩ hy1
+          have h2 : δ ≤ p - y := by linarith [hy.2]
+          nlinarith [mul_le_mul_of_nonneg_left h2 hμ.le])
+        (Or.inl (fun x hx => by linarith [hlow x (hsub x hx), hμ]))
+        hg hg' (fun x hx => hg0 x (hsub x hx)) (fun x hx => hgm x (hsub x hx))
+      refine this.trans ?_
+      have hgr : g r1 ≤ g b := hgmono r1 ⟨har1, hr1b⟩ b ⟨hab, le_rfl⟩ hr1b
+      exact mul_le_mul_of_nonneg_right (by linarith) hC
+  -- right piece
+  have hR : ‖∫ x in r2..b, (g x : ℂ) * vdcE φ x‖ ≤ 2 * g b * C := by
+    rcases le_or_gt b (p + δ) with h | h
+    · have : r2 = b := min_eq_left h
+      rw [this, intervalIntegral.integral_same, norm_zero]
+      positivity
+    · have hr : r2 = p + δ := min_eq_right h.le
+      have hsub : ∀ x ∈ Set.Icc r2 b, x ∈ Set.Icc a b :=
+        fun x hx => ⟨le_trans (har1.trans (hr1p.trans hpr2)) hx.1, hx.2⟩
+      have := vdc_weighted φ φ' φ'' g g' r2 b (μ * δ) hr2b hμδ hφ hφ' hφ''
+        (fun y hy => by
+          have hy1 : p < y := by linarith [hy.1]
+          have h1 := hright y ⟨hpr2.trans hy.1, hy.2⟩ hy1
+          have h2 : δ ≤ y - p := by linarith [hy.1]
+          nlinarith [mul_le_mul_of_nonneg_left h2 hμ.le])
+        (Or.inl (fun x hx => by linarith [hlow x (hsub x hx), hμ]))
+        hg hg' (fun x hx => hg0 x (hsub x hx)) (fun x hx => hgm x (hsub x hx))
+      exact this
+  -- middle piece
+  have hM : ‖∫ x in r1..r2, (g x : ℂ) * vdcE φ x‖ ≤ 2 * δ * g b := by
+    have h1 := intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := r1) (b := r2) (f := fun x => (g x : ℂ) * vdcE φ x) (C := g b)
+      (fun x hx => by
+        rw [Set.uIoc_of_le (hr1p.trans hpr2)] at hx
+        have hx' : x ∈ Set.Icc a b :=
+          ⟨har1.trans hx.1.le, hx.2.trans hr2b⟩
+        rw [norm_mul, Complex.norm_real, vdcE_norm, mul_one,
+          Real.norm_of_nonneg (hg0 x hx')]
+        exact hgmono x hx' b ⟨hab, le_rfl⟩ (hx'.2.trans le_rfl))
+    refine h1.trans ?_
+    rw [abs_of_nonneg (by linarith)]
+    nlinarith
+  rw [hsplit]
+  calc
+    ‖(∫ x in a..r1, (g x : ℂ) * vdcE φ x) +
+        (∫ x in r1..r2, (g x : ℂ) * vdcE φ x) +
+        (∫ x in r2..b, (g x : ℂ) * vdcE φ x)‖
+        ≤ ‖∫ x in a..r1, (g x : ℂ) * vdcE φ x‖ +
+          ‖∫ x in r1..r2, (g x : ℂ) * vdcE φ x‖ +
+          ‖∫ x in r2..b, (g x : ℂ) * vdcE φ x‖ := by
+      refine (norm_add_le _ _).trans ?_
+      have := norm_add_le (∫ x in a..r1, (g x : ℂ) * vdcE φ x)
+        (∫ x in r1..r2, (g x : ℂ) * vdcE φ x)
+      linarith
+    _ ≤ 2 * g b * C + 2 * δ * g b + 2 * g b * C := by linarith
+    _ = 2 * δ * g b + 4 * g b * C := by ring
+
+end ThreeTen
+end DirichletDivisor
