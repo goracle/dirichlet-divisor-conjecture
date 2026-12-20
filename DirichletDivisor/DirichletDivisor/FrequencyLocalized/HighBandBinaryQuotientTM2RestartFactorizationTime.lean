@@ -31,6 +31,15 @@ open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientTM2RestartFactorRoundTime
 open HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime
 
+/-- Re-index an `EvalsTo` witness along an equality of end configurations,
+keeping the step count. -/
+private theorem evalsTo_cast_end
+    {C : Type*} {step : C → Option C} {a b b' : C}
+    (h : StateTransition.EvalsTo step a (some b)) (hb : b = b') :
+    ∃ h' : StateTransition.EvalsTo step a (some b'), h'.steps = h.steps := by
+  subst hb
+  exact ⟨h, rfl⟩
+
 /-- Exact clean-restart contract for a remaining cofactor q. -/
 structure QuotientRestartStateInvariant
     (M : HighBandMinFacMachine) (q : ℕ)
@@ -87,81 +96,71 @@ theorem quotientRestartFactorRound_successor_evalsInTime
       M S state q (Computability.encodeNat q).reverse
       hInv.quotientEmpty hInv.minFacEmpty hInv.nextInput
       hInv.persistentCofactor (by simp [List.reverse_reverse]) hq0
+  have hOneEncoding : Computability.encodeNat (1 : ℕ) = [true] := by
+    first | rfl | decide | simp [Computability.encodeNat, Computability.encodeNum]
+  have hQuotientPositive : 0 < q / Nat.minFac q :=
+    Nat.div_pos (Nat.minFac_le hq0) (Nat.minFac_pos q)
   rcases hOutcome with hterminal | heven | hodd
   · exact ⟨final, extraSteps, hTime,
       Or.inl ⟨hterminal.1, hterminal.2.1, hterminal.2.2⟩⟩
-  · rcases heven with
-      ⟨hLabel, hState, hEncoding, hQ, hMinFac, hNext, hCofactor, hAccumulator⟩
-    have hOneEncoding : Computability.encodeNat (1 : ℕ) = [true] := by
-      simp [Computability.encodeNat, Computability.encodeNum]
+  · obtain ⟨tail, hLab, hVar, hEnc, hQE, hMFE, hNB, hCof, hAcc⟩ := heven
     have hQuotientNeOne : q / Nat.minFac q ≠ 1 := by
       intro hOne
-      have hBad : Computability.encodeNat (1 : ℕ) = false :: tail := by
-        simpa [hOne] using hEncoding
-      rw [hOneEncoding] at hBad
-      cases hBad
-    have hQuotientPositive :
-        0 < q / Nat.minFac q :=
-      Nat.div_pos (Nat.minFac_le hq0) (Nat.minFac_pos q)
+      rw [hOne, hOneEncoding] at hEnc
+      cases hEnc
     have hQuotientGtOne : 1 < q / Nat.minFac q := by
       omega
     have hLoadOrder :
         (Computability.encodeNat (q / Nat.minFac q)).reverse =
           tail.reverse ++ [false] := by
-      rw [hEncoding]
+      rw [hEnc]
       simp
     have hNext' :
         final.stk (nextInputBuffer M) =
           quotientNextWord M
             (Computability.encodeNat (q / Nat.minFac q)).reverse := by
       rw [hLoadOrder]
-      exact hNext
+      exact hNB
     have hCofactor' :
         final.stk (persistentCofactor M) =
           quotientCofactorWord M
             (Computability.encodeNat (q / Nat.minFac q)) := by
-      simpa [hEncoding] using hCofactor
+      rw [hEnc]
+      exact hCof
     have hInv' : QuotientRestartStateInvariant M
         (q / Nat.minFac q) final.stk :=
-      ⟨hQ, hMinFac, hNext', hCofactor'⟩
+      ⟨hQE, hMFE, hNext', hCofactor'⟩
     exact ⟨final, extraSteps, hTime,
-      Or.inr ⟨hLabel, hState, hQuotientGtOne, hInv', hAccumulator⟩⟩
-  · rcases hodd with
-      ⟨hLabel, hState, hEncoding, hQ, hMinFac, hNext, hCofactor, hAccumulator⟩
-    have hOneEncoding : Computability.encodeNat (1 : ℕ) = [true] := by
-      simp [Computability.encodeNat, Computability.encodeNum]
+      Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩⟩
+  · obtain ⟨bit, tail, hLab, hVar, hEnc, hQE, hMFE, hNB, hCof, hAcc⟩ := hodd
     have hQuotientNeOne : q / Nat.minFac q ≠ 1 := by
       intro hOne
-      have hBad : Computability.encodeNat (1 : ℕ) = true :: bit :: tail := by
-        simpa [hOne] using hEncoding
-      rw [hOneEncoding] at hBad
-      cases hBad
-    have hQuotientPositive :
-        0 < q / Nat.minFac q :=
-      Nat.div_pos (Nat.minFac_le hq0) (Nat.minFac_pos q)
+      rw [hOne, hOneEncoding] at hEnc
+      cases hEnc
     have hQuotientGtOne : 1 < q / Nat.minFac q := by
       omega
     have hLoadOrder :
         (Computability.encodeNat (q / Nat.minFac q)).reverse =
           tail.reverse ++ [bit, true] := by
-      rw [hEncoding]
+      rw [hEnc]
       simp
     have hNext' :
         final.stk (nextInputBuffer M) =
           quotientNextWord M
             (Computability.encodeNat (q / Nat.minFac q)).reverse := by
       rw [hLoadOrder]
-      exact hNext
+      exact hNB
     have hCofactor' :
         final.stk (persistentCofactor M) =
           quotientCofactorWord M
             (Computability.encodeNat (q / Nat.minFac q)) := by
-      simpa [hEncoding] using hCofactor
+      rw [hEnc]
+      exact hCof
     have hInv' : QuotientRestartStateInvariant M
         (q / Nat.minFac q) final.stk :=
-      ⟨hQ, hMinFac, hNext', hCofactor'⟩
+      ⟨hQE, hMFE, hNext', hCofactor'⟩
     exact ⟨final, extraSteps, hTime,
-      Or.inr ⟨hLabel, hState, hQuotientGtOne, hInv', hAccumulator⟩⟩
+      Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩⟩
 
 /-- Strong induction on the remaining cofactor composes all timed rounds.
 The total allowance is the sum of the per-round factor/dispatch allowances
@@ -225,21 +224,14 @@ theorem quotientRestartFactorization_halts_evalsInTime
             var := quotientEmbedState M none
             stk := roundFinal.stk }
         have hRoundEnd : roundFinal = nextStart := by
-          cases roundFinal with
-          | mk label var stacks =>
-              simp only at hRestartLabel hRestartState
-              cases hRestartLabel
-              cases hRestartState
-              rfl
+          have e : roundFinal =
+              { l := roundFinal.l, var := roundFinal.var, stk := roundFinal.stk } := rfl
+          rw [e, hRestartLabel, hRestartState] <;> rfl
         let hRoundRun : StateTransition.EvalsTo
             (Turing.TM2.step (highBandMinFacQuotientProgram M))
             startCfg (some roundFinal) :=
           ⟨hRoundTimed.steps, hRoundTimed.evals_in_steps⟩
-        have hRoundRun' : StateTransition.EvalsTo
-            (Turing.TM2.step (highBandMinFacQuotientProgram M))
-            startCfg (some nextStart) := by
-          rw [← hRoundEnd]
-          exact hRoundRun
+        obtain ⟨hRoundRun', hRoundSteps⟩ := evalsTo_cast_end hRoundRun hRoundEnd
         let hNextRun : StateTransition.EvalsTo
             (Turing.TM2.step (highBandMinFacQuotientProgram M))
             nextStart (some final) :=
@@ -254,8 +246,9 @@ theorem quotientRestartFactorization_halts_evalsInTime
             hAll.steps ≤ roundAllowance + nextSteps := by
           calc
             hAll.steps = hNextRun.steps + hRoundRun'.steps := rfl
-            _ ≤ nextSteps + roundAllowance :=
-              Nat.add_le_add hNextTimed.steps_le_m hRoundTimed.steps_le_m
+            _ ≤ nextSteps + roundAllowance := by
+              rw [hRoundSteps]
+              exact Nat.add_le_add hNextTimed.steps_le_m hRoundTimed.steps_le_m
             _ = roundAllowance + nextSteps := Nat.add_comm _ _
         refine ⟨final, roundAllowance + nextSteps, ?_, hFinalHalt⟩
         exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
