@@ -229,6 +229,11 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       (false :: cofactorBits.reverse)
       source hInput
 
+  let width := cofactorBits.length + 1
+  let d := highBandBinaryValueLSB factorBits
+  let marks := List.replicate width true
+  let dividend := false :: cofactorBits.reverse
+
   have hOut :
       SPost (quotientStack M ⟨sOUT, by decide⟩) =
         Computability.encodeNat (q / Nat.minFac q) := by
@@ -268,11 +273,6 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       SPost (quotientStack M ⟨sQ, by decide⟩) = [] := by
     change (Prog.exec binaryQuotientProgram source) sQ = []
     exact hSourceQEmpty
-
-  let width := cofactorBits.length + 1
-  let d := highBandBinaryValueLSB factorBits
-  let marks := List.replicate width true
-  let dividend := false :: cofactorBits.reverse
 
   have hSretCofactor :
       Sret (persistentCofactor M) = [] := by
@@ -508,6 +508,11 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     have hScratch' :
         Sdispatch (quotientStreamScratchStack M) = [false] :=
       quotientEvenNonterminalDispatchStacks_scratch M SPost tail
+    have hTailLength : tail.length ≤ width := by
+      have h := hOutputWidth
+      rw [hEncoding] at h
+      simp only [List.length_cons] at h
+      omega
     obtain ⟨hPrefix, hPrefixSteps⟩ :=
       quotientEvenDispatch_evalsTo M (quotientReturnState M)
         SPost tail hOutEven hNextPost hQPost
@@ -532,8 +537,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       exact ⟨hPrefixSteps, rfl⟩
     have hEvenBase :=
       quotientEvenDispatch_fiveCleanupStackLengths_le
-        M S₄ source width d marks dividend hInput
-        (by simp [dividend, width]) tail
+        M S₄ source width d marks dividend tail hInput
+        (by simp [dividend, width])
     have hEvenCleanup :=
       quotientFiveCleanupStackLengths_stream_restore_of_bounds
         M Sdispatch width tail [false] hEvenBase
@@ -662,6 +667,11 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     have hScratch' :
         Sdispatch (quotientStreamScratchStack M) = [bit, true] :=
       quotientOddAfterSecondScratchPush_scratch M SPost bit tail hQPost
+    have hTailLength : tail.length ≤ width := by
+      have h := hOutputWidth
+      rw [hEncoding] at h
+      simp only [List.length_cons] at h
+      omega
     obtain ⟨hPrefix, hPrefixSteps⟩ :=
       quotientOddDispatch_evalsTo M (quotientReturnState M)
         SPost bit tail hOutOdd hNextPost hQPost
