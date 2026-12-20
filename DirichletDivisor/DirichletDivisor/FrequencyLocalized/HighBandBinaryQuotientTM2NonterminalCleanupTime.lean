@@ -311,7 +311,7 @@ theorem quotientNonterminalRestartSuffix_evalsTo
   · have hAllSteps :
         hAll.steps = hPrefix.steps + hCleanup.steps := rfl
     rw [hAllSteps, hPrefixSteps, hCleanupSteps]
-    rfl
+    omega
 
 end HighBandBinaryQuotientTM2NonterminalCleanupTime
 end ThreeTen
