@@ -261,5 +261,52 @@ theorem vdc_weighted (φ φ' φ'' g g' : ℝ → ℝ) (a b lam : ℝ) (hab : a �
           (g b - g a) * (3 / (2 * Real.pi * lam)) := add_le_add hB hT
     _ ≤ 2 * g b * (3 / (2 * Real.pi * lam)) := by nlinarith [mul_nonneg hga hC]
 
+/-- **Cubic-phase weighted bound without a stationary point.**  For the phase
+`φ(y) = c y³ + d y² + e y` with `φ' ≥ λ > 0` and `φ'' ≥ 0` on `[a,b] ⊂ [0,∞)`, and the weight
+`(y/K₁)^j`, the oscillatory integral is at most `2 (b/K₁)^j · 3/(2πλ)`. -/
+theorem cubic_vdc_weighted (c d e : ℝ) (a b lam K1 : ℝ) (j : ℕ)
+    (hab : a ≤ b) (ha : 0 ≤ a) (hlam : 0 < lam) (hK1 : 0 < K1)
+    (hge : ∀ x ∈ Set.Icc a b, lam ≤ 3 * c * x ^ 2 + 2 * d * x + e)
+    (hmono : ∀ x ∈ Set.Icc a b, 0 ≤ 6 * c * x + 2 * d) :
+    ‖∫ x in a..b, (((x / K1) ^ j : ℝ) : ℂ) *
+        vdcE (fun y => c * y ^ 3 + d * y ^ 2 + e * y) x‖ ≤
+      2 * (b / K1) ^ j * (3 / (2 * Real.pi * lam)) := by
+  have hφ : ∀ x : ℝ, HasDerivAt (fun y : ℝ => c * y ^ 3 + d * y ^ 2 + e * y)
+      (3 * c * x ^ 2 + 2 * d * x + e) x := by
+    intro x
+    have h := (((hasDerivAt_pow 3 x).const_mul c).add
+      ((hasDerivAt_pow 2 x).const_mul d)).add ((hasDerivAt_id x).const_mul e)
+    refine h.congr_deriv ?_
+    first
+      | (norm_num <;> ring)
+      | ring
+  have hφ' : ∀ x : ℝ, HasDerivAt (fun y : ℝ => 3 * c * y ^ 2 + 2 * d * y + e)
+      (6 * c * x + 2 * d) x := by
+    intro x
+    have h := ((((hasDerivAt_pow 2 x).const_mul (3 * c)).add
+      ((hasDerivAt_id x).const_mul (2 * d))).add_const e)
+    refine h.congr_deriv ?_
+    first
+      | (norm_num <;> ring)
+      | ring
+  have hφ'' : Continuous (fun x : ℝ => 6 * c * x + 2 * d) := by fun_prop
+  have hg : ∀ x : ℝ, HasDerivAt (fun y : ℝ => (y / K1) ^ j)
+      ((j : ℝ) * (x / K1) ^ (j - 1) * (1 / K1)) x := by
+    intro x
+    have h := ((hasDerivAt_id x).div_const K1).pow j
+    simpa using h
+  have hg' : Continuous (fun x : ℝ => (j : ℝ) * (x / K1) ^ (j - 1) * (1 / K1)) := by
+    fun_prop
+  exact (vdc_weighted (fun y => c * y ^ 3 + d * y ^ 2 + e * y)
+    (fun y => 3 * c * y ^ 2 + 2 * d * y + e) (fun x => 6 * c * x + 2 * d)
+    (fun y => (y / K1) ^ j) (fun x => (j : ℝ) * (x / K1) ^ (j - 1) * (1 / K1))
+    a b lam hab hlam hφ hφ' hφ'' hge hmono hg hg'
+    (fun x hx => by
+      have : 0 ≤ x := ha.trans hx.1
+      positivity)
+    (fun x hx => by
+      have : 0 ≤ x := ha.trans hx.1
+      positivity))
+
 end ThreeTen
 end DirichletDivisor
