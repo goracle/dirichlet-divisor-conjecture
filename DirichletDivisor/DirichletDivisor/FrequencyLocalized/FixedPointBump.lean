@@ -64,8 +64,8 @@ theorem exp_abs_sub_exp_le_of_nonpos_aux
           mul_le_mul hexpBle hfactor hfactor0 zero_le_one
     _ = d := one_mul _
     _ = |a - b| := by
-      rw [abs_of_nonpos (by dsimp [d]; linarith)]
-      dsimp [d]
+      rw [abs_of_nonpos (by linarith)]
+      show b - a = -(a - b)
       ring
 
 /-- Exponential is 1-Lipschitz on the nonpositive real axis. -/
@@ -254,8 +254,6 @@ theorem bumpDyadicFixed_error
     _ = 1 / 2 ^ p +
         (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q) := by
           dsimp [A, B]
-
-          ring
 
 /-- The dyadic fixed-point evaluator approximates the actual Gevrey bump
 at an interior dyadic argument. -/

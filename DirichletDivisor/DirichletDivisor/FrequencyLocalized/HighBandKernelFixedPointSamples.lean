@@ -515,6 +515,11 @@ theorem highThetaBand_primitiveApprox_error
   rw [highThetaBand_eq_etaPrimitive]
   change |(primitiveApprox b - primitiveApprox a) -
       (highBandEtaPrimitive b - highBandEtaPrimitive a)| ≤ _
+  have e : (primitiveApprox b - primitiveApprox a) -
+      (highBandEtaPrimitive b - highBandEtaPrimitive a) =
+      (primitiveApprox b - highBandEtaPrimitive b) -
+        (primitiveApprox a - highBandEtaPrimitive a) := by ring
+  rw [e]
   calc
     |(primitiveApprox b - highBandEtaPrimitive b) -
         (primitiveApprox a - highBandEtaPrimitive a)| ≤
@@ -568,7 +573,7 @@ theorem highBandKernelWeightFromPrimitive_error
                 v ^ (-2 : ℝ) by ring]
             rw [abs_mul, abs_of_nonneg hpow0]
     _ ≤ (2 * ε) * (9 / 4) :=
-      mul_le_mul hcut hpow1 (abs_nonneg _) (by positivity)
+      mul_le_mul hcut hpow1 hpow0 (le_trans (abs_nonneg _) hcut)
     _ = (9 / 2 : ℝ) * ε := by ring
 
 /-- Fixed-point oscillatory phase produced by the range-reduced wide
