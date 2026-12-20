@@ -3,6 +3,7 @@ import DirichletDivisor.FrequencyLocalized.BandKernel
 import DirichletDivisor.FrequencyLocalized.BandPoisson
 import DirichletDivisor.FrequencyLocalized.BandWeight
 import DirichletDivisor.FrequencyLocalized.HighBandKernelRegularity
+import DirichletDivisor.FrequencyLocalized.HighBandKernelGridApproximation
 import DirichletDivisor.FrequencyLocalized.BandTail
 import DirichletDivisor.FrequencyLocalized.Hyperbola
 import DirichletDivisor.FrequencyLocalized.FourierB2
