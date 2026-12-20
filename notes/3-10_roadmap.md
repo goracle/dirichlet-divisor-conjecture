@@ -224,21 +224,33 @@ the stacks that were timed. The user confirmed the base timed factor-round theor
 source edit exposes the exact setup contract for that return snapshot; this
 extension awaits local build validation.
 
-**Timed complete factor round plus post-division dispatch (source-added; awaiting build validation):**
-`HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime.lean` uses the
-exposed setup contract to derive the canonical output
-`encodeNat (q / Nat.minFac q)` and the empty quotient-scratch condition.
-It identifies the real post-division dispatcher configuration and composes
-the previous timed factor-round witness with the terminal cleanup timer or
-the even/odd stream-restore-restart timers. It returns one combined
-`EvalsToInTime` witness whose bound is the factor-round majorant plus the
-exact number of post-division branch transitions. Terminal outputs halt;
-even/odd outputs reach the persistent restart port. The source and umbrella
-import are committed; local build validation is pending.
+**Timed complete factor round plus post-division dispatch (base theorem user-confirmed green; endpoint-contract extension pending validation):**
+`HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime.lean` composes
+restart loading/preparation, the actual minFac runtime, factor capture and
+compiled restoring division, then the real quotient-one/even/odd branch.
+A subsequent source extension strengthens its result with the complete
+restart-state contract: all quotient/minFac work stacks are empty, the
+reduced quotient is encoded on both persistent buffers, the restart state is
+normalized, and the factor accumulator records the extracted minFac. The
+base timed branch-composition theorem was user-build-confirmed green; the
+stronger endpoint-contract extension awaits local build validation.
 
-**Remaining repeated-round timing obligation:** feed the nonterminal timed
-restart endpoints back into the next factor round and use strict decrease of
-`q / Nat.minFac q) to build the strong-induction runtime theorem, then
+**Well-founded repeated-round timing (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2RestartFactorizationTime.lean` packages the clean
+restart snapshot as `QuotientRestartStateInvariant`, proves one timed round
+either halts or returns the same invariant for `q / Nat.minFac q), and
+uses `Nat.minFac_prime` plus strict decrease of the quotient to compose the
+rounds by strong induction. The current theorem proves finite-time
+termination for an arbitrary clean restart snapshot, with an existential
+sum of the per-round timing allowances. It does not yet prove an explicit
+uniform asymptotic bound for that sum or start from the public input
+configuration. The module and umbrella import are committed; local build
+validation is pending.
+
+**Remaining factoring-runtime obligations:** validate the strengthened
+one-round endpoint contract and strong-induction module; connect the public
+input/initial-restore theorem to the clean restart invariant; derive a
+uniform asymptotic majorant for the accumulated per-round bounds; then
 package the public combined machine as one `TM2OutputsInTime` witness.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
