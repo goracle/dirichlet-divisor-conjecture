@@ -170,5 +170,69 @@ theorem highBandPairKernelGrid_bands_sum_error
     _ = (J : ℝ) * C * W * (12 * Real.pi * δ) := by ring
 
 
+
+/-- Every pair in a band interior has first coordinate at most Y, because
+the band interior is filtered from the common finite pair set. -/
+theorem highBandBandInteriorPairSet_first_le
+    (N Y : ℕ) (U H T : ℝ) {p : ℕ × ℕ}
+    (hp : p ∈ highBandBandInteriorPairSet N Y U H T) :
+    p.1 ≤ Y := by
+  have hcommon : p ∈ highBandFactorizationPairSet N Y U H :=
+    (Finset.mem_filter.mp hp).1
+  unfold highBandFactorizationPairSet at hcommon
+  unfold windowPairSet at hcommon
+  have hbase := (Finset.mem_filter.mp hcommon).1
+  have hprod := Finset.mem_product.mp hbase
+  exact (Finset.mem_Icc.mp hprod.1).2
+
+/-- The Poisson prefactor on the actual band interior is uniformly at most
+Y/H whenever the band scale T is at least H. -/
+theorem highBandBandInteriorPairSet_prefactor_le
+    (N Y : ℕ) (U H T : ℝ) {p : ℕ × ℕ}
+    (hH : 0 < H) (hHT : H ≤ T)
+    (hp : p ∈ highBandBandInteriorPairSet N Y U H T) :
+    (p.1 : ℝ) / T ≤ (Y : ℝ) / H := by
+  have ha : (p.1 : ℝ) ≤ (Y : ℝ) := by
+    exact_mod_cast highBandBandInteriorPairSet_first_le N Y U H T hp
+  have hY : 0 ≤ (Y : ℝ) := by positivity
+  have hscale : 1 ≤ T / H :=
+    (le_div_iff₀ hH).2 (by nlinarith)
+  have hYscale : (Y : ℝ) ≤ (Y : ℝ) * (T / H) := by
+    calc
+      (Y : ℝ) = (Y : ℝ) * 1 := by ring
+      _ ≤ (Y : ℝ) * (T / H) :=
+        mul_le_mul_of_nonneg_left hscale hY
+  have hbound : (p.1 : ℝ) ≤ (Y : ℝ) * (T / H) :=
+    le_trans ha hYscale
+  apply (div_le_iff₀ (lt_of_lt_of_le hH hHT)).2
+  calc
+    (p.1 : ℝ) ≤ (Y : ℝ) * (T / H) := hbound
+    _ = ((Y : ℝ) / H) * T := by
+      rw [div_eq_mul_inv, div_eq_mul_inv]
+      ring
+
+/-- Direct grid-error bound for the actual band-specific interior.  The
+abstract prefactor W specializes to the natural scale Y/H. -/
+theorem highBandBandInteriorPairSet_grid_error
+    (N Y : ℕ) (U H T δ : ℝ) (grid : ℝ → ℝ)
+    (hH : 0 < H) (hHT : H ≤ T) (hδ : 0 ≤ δ)
+    (hgrid : ∀ ξ : ℝ, |ξ - grid ξ| ≤ δ) :
+    |(∑ p ∈ highBandBandInteriorPairSet N Y U H T,
+        highBandPairKernelContribution (N : ℝ) T p) -
+      (∑ p ∈ highBandBandInteriorPairSet N Y U H T,
+        highBandPairKernelGridContribution (N : ℝ) T p grid)| ≤
+      ((highBandBandInteriorPairSet N Y U H T).card : ℝ) *
+        ((Y : ℝ) / H) * (12 * Real.pi * δ) := by
+  have hT : 0 < T := lt_of_lt_of_le hH hHT
+  have hweight : ∀ p ∈ highBandBandInteriorPairSet N Y U H T,
+      (p.1 : ℝ) / T ≤ (Y : ℝ) / H := by
+    intro p hp
+    exact highBandBandInteriorPairSet_prefactor_le
+      N Y U H T hH hHT hp
+  exact highBandPairKernelGrid_sum_error
+    (N : ℝ) T δ ((Y : ℝ) / H)
+    (highBandBandInteriorPairSet N Y U H T) grid
+    hT hδ hgrid hweight
+
 end ThreeTen
 end DirichletDivisor
