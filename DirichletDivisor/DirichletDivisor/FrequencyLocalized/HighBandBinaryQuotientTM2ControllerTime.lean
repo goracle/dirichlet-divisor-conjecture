@@ -387,3 +387,304 @@ theorem quotientPrepareDividend_evalsTo
 end HighBandBinaryQuotientTM2ControllerTime
 end ThreeTen
 end DirichletDivisor
+
+
+/-- The quotient-output stream loop copies each remaining bit into the
+next-input buffer and scratch stack. It takes exactly one transition per
+output bit plus the final empty-stack transition. -/
+theorem quotientPrepareNextInputLoop_evalsTo
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (state : Option Bool) (bits : List Bool)
+    (hOut : S (quotientStreamOutStack M) = bits) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      (some
+        { l := some (Sum.inr quotientRestoreCofactorLabel)
+          var := quotientEmbedState M none
+          stk := quotientPrepareNextInputLoopRunStacks M S bits }),
+      hRun.steps = bits.length + 1 := by
+  let active : QuotientControllerStreamStacks M →
+      Option Bool → List Bool →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S state _ =>
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M state
+        stk := S }
+  let finish : QuotientControllerStreamStacks M →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S =>
+      { l := some (Sum.inr quotientRestoreCofactorLabel)
+        var := quotientEmbedState M none
+        stk := S }
+  let pushState := quotientPrepareNextInputLoopPushStacks M
+  let runState := quotientPrepareNextInputLoopRunStacks M
+  let Inv := fun S bits => S (quotientStreamOutStack M) = bits
+  have hDone : ∀ S state, Inv S [] →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state []) =
+        some (finish (runState S [])) := by
+    intro S state hInv
+    have hAux := quotientPrepareNextInputLoopStmt_empty_step M S hInv
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M
+            (Sum.inr quotientPrepareNextInputLoopLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr quotientRestoreCofactorLabel)
+            var := quotientEmbedState M none
+            stk := Function.update S (quotientStreamOutStack M) [] } := by
+      rw [show highBandMinFacQuotientProgram M
+        (Sum.inr quotientPrepareNextInputLoopLabel) =
+          quotientPrepareNextInputLoopStmt M by rfl]
+      cases state <;> simpa [quotientPrepareNextInputLoopStmt] using hAux
+    have hStep :
+        Turing.TM2.step (highBandMinFacQuotientProgram M)
+          (active S state []) = some (finish (runState S [])) := by
+      simpa [active, finish, runState, quotientPrepareNextInputLoopRunStacks,
+        Turing.TM2.step] using congrArg some hTable
+    exact hStep
+  have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state (bit :: bits)) =
+          some (active (pushState S bit bits) (some bit) bits)
+        ∧ Inv (pushState S bit bits) bits := by
+    intro S state bit bits hInv
+    have hAux := quotientPrepareNextInputLoopStmt_present_step M S bit bits hInv
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M
+            (Sum.inr quotientPrepareNextInputLoopLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+            var := quotientEmbedState M (some bit)
+            stk := quotientPrepareNextInputLoopPushStacks M S bit bits } := by
+      rw [show highBandMinFacQuotientProgram M
+        (Sum.inr quotientPrepareNextInputLoopLabel) =
+          quotientPrepareNextInputLoopStmt M by rfl]
+      cases state <;> simpa [quotientPrepareNextInputLoopStmt] using hAux
+    have hStep :
+        Turing.TM2.step (highBandMinFacQuotientProgram M)
+          (active S state (bit :: bits)) =
+            some (active (pushState S bit bits) (some bit) bits) := by
+      simpa [active, Turing.TM2.step] using congrArg some hTable
+    exact ⟨hStep, quotientPrepareNextInputLoopPushStacks_out M S bit bits⟩
+  have hRun : ∀ S bit bits,
+      runState S (bit :: bits) = runState (pushState S bit bits) bits := by
+    intro S bit bits
+    rfl
+  obtain ⟨hRun, hSteps⟩ :=
+    listLoop_evalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      active finish pushState runState Inv hDone hCons hRun
+      S state bits hOut
+  exact ⟨hRun, hSteps⟩
+
+/-- Restoring the persistent cofactor from its scratch copy has exactly one
+TM2 transition per bit and one final transition into ordinary cleanup. -/
+theorem quotientRestoreCofactor_evalsTo
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M)
+    (state : Option Bool) (bits : List Bool)
+    (hScratch : S (quotientRestoreScratchStack M) = bits) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientRestoreCofactorLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      (some
+        { l := some (Sum.inr quotientClearDividendLabel)
+          var := quotientEmbedState M none
+          stk := quotientRestoreCofactorRunStacks M S bits }),
+      hRun.steps = bits.length + 1 := by
+  let active : QuotientRestoreCofactorStacks M →
+      Option Bool → List Bool →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S state _ =>
+      { l := some (Sum.inr quotientRestoreCofactorLabel)
+        var := quotientEmbedState M state
+        stk := S }
+  let finish : QuotientRestoreCofactorStacks M →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S =>
+      { l := some (Sum.inr quotientClearDividendLabel)
+        var := quotientEmbedState M none
+        stk := S }
+  let pushState := quotientRestoreCofactorPushStacks M
+  let runState := quotientRestoreCofactorRunStacks M
+  let Inv := fun S bits => S (quotientRestoreScratchStack M) = bits
+  have hDone : ∀ S state, Inv S [] →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state []) =
+        some (finish (runState S [])) := by
+    intro S state hInv
+    have hAux := quotientRestoreCofactorStmt_empty_step M S hInv
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M
+            (Sum.inr quotientRestoreCofactorLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr quotientClearDividendLabel)
+            var := quotientEmbedState M none
+            stk := Function.update S (quotientRestoreScratchStack M) [] } := by
+      rw [show highBandMinFacQuotientProgram M
+        (Sum.inr quotientRestoreCofactorLabel) =
+          quotientRestoreCofactorStmt M by rfl]
+      cases state <;> simpa [quotientRestoreCofactorStmt] using hAux
+    have hStep :
+        Turing.TM2.step (highBandMinFacQuotientProgram M)
+          (active S state []) = some (finish (runState S [])) := by
+      simpa [active, finish, runState, quotientRestoreCofactorRunStacks,
+        Turing.TM2.step] using congrArg some hTable
+    exact hStep
+  have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state (bit :: bits)) =
+          some (active (pushState S bit bits) (some bit) bits)
+        ∧ Inv (pushState S bit bits) bits := by
+    intro S state bit bits hInv
+    have hAux := quotientRestoreCofactorStmt_present_step M S bit bits hInv
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M
+            (Sum.inr quotientRestoreCofactorLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr quotientRestoreCofactorLabel)
+            var := quotientEmbedState M (some bit)
+            stk := quotientRestoreCofactorPushStacks M S bit bits } := by
+      rw [show highBandMinFacQuotientProgram M
+        (Sum.inr quotientRestoreCofactorLabel) =
+          quotientRestoreCofactorStmt M by rfl]
+      cases state <;> simpa [quotientRestoreCofactorStmt] using hAux
+    have hStep :
+        Turing.TM2.step (highBandMinFacQuotientProgram M)
+          (active S state (bit :: bits)) =
+            some (active (pushState S bit bits) (some bit) bits) := by
+      simpa [active, Turing.TM2.step] using congrArg some hTable
+    exact ⟨hStep, quotientRestoreCofactorPushStacks_scratch M S bit bits⟩
+  have hRun : ∀ S bit bits,
+      runState S (bit :: bits) = runState (pushState S bit bits) bits := by
+    intro S bit bits
+    rfl
+  obtain ⟨hRun, hSteps⟩ :=
+    listLoop_evalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      active finish pushState runState Inv hDone hCons hRun
+      S state bits hScratch
+  exact ⟨hRun, hSteps⟩
+
+/-- Clear any selected quotient work stack in exactly its word length plus
+one transitions, for any combined finite-machine table that dispatches the
+loop label to the corresponding clearing statement. -/
+theorem quotientClearStack_evalsTo
+    (M : HighBandMinFacMachine)
+    (P : QuotientLiftGlobalLabel M →
+      Turing.TM2.Stmt (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M))
+    (i : Fin nStacks)
+    (loopLabel : QuotientLiftLabel)
+    (nextLabel : QuotientLiftGlobalLabel M)
+    (S : QuotientCleanupStacks M)
+    (state : Option Bool) (bits : List Bool)
+    (hStack : S (quotientStack M i) = bits)
+    (hLoop : P (Sum.inr loopLabel) =
+      quotientClearStackStmt M i loopLabel nextLabel) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step P)
+      { l := some (Sum.inr loopLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      (some
+        { l := some nextLabel
+          var := quotientEmbedState M none
+          stk := Function.update S (quotientStack M i) [] }),
+      hRun.steps = bits.length + 1 := by
+  let active : QuotientCleanupStacks M →
+      Option Bool → List Bool →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S state _ =>
+      { l := some (Sum.inr loopLabel)
+        var := quotientEmbedState M state
+        stk := S }
+  let finish : QuotientCleanupStacks M →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S =>
+      { l := some nextLabel
+        var := quotientEmbedState M none
+        stk := Function.update S (quotientStack M i) [] }
+  let pushState := fun S (_ : Bool) bits =>
+    quotientClearStackPopStacks M S i bits
+  let runState := fun S (_ : List Bool) =>
+    Function.update S (quotientStack M i) []
+  let Inv := fun S bits => S (quotientStack M i) = bits
+  have hDone : ∀ S state, Inv S [] →
+      Turing.TM2.step P (active S state []) =
+        some (finish (runState S [])) := by
+    intro S state hInv
+    have hAux := quotientClearStackStmt_empty_step M S i loopLabel nextLabel hInv
+    have hTable :
+        Turing.TM2.stepAux (P (Sum.inr loopLabel))
+          (quotientEmbedState M state) S =
+          { l := some nextLabel
+            var := quotientEmbedState M none
+            stk := quotientClearStackPopStacks M S i [] } := by
+      rw [hLoop]
+      cases state <;> simpa [quotientClearStackStmt] using hAux
+    have hStep :
+        Turing.TM2.step P (active S state []) =
+          some (finish (runState S [])) := by
+      simpa [active, finish, runState, Turing.TM2.step] using congrArg some hTable
+    exact hStep
+  have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
+      Turing.TM2.step P (active S state (bit :: bits)) =
+        some (active (pushState S bit bits) (some bit) bits)
+        ∧ Inv (pushState S bit bits) bits := by
+    intro S state bit bits hInv
+    have hAux :=
+      quotientClearStackStmt_present_step M S i loopLabel nextLabel bit bits hInv
+    have hTable :
+        Turing.TM2.stepAux (P (Sum.inr loopLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr loopLabel)
+            var := quotientEmbedState M (some bit)
+            stk := quotientClearStackPopStacks M S i bits } := by
+      rw [hLoop]
+      cases state <;> simpa [quotientClearStackStmt] using hAux
+    have hStep :
+        Turing.TM2.step P (active S state (bit :: bits)) =
+          some (active (pushState S bit bits) (some bit) bits) := by
+      cases state <;> simpa [active, Turing.TM2.step] using congrArg some hTable
+    have hInv' : Inv (pushState S bit bits) bits := by
+      exact quotientClearStackPopStacks_at M S i bits
+    exact ⟨hStep, hInv'⟩
+  have hRun : ∀ S bit bits,
+      runState S (bit :: bits) = runState (pushState S bit bits) bits := by
+    intro S bit bits
+    have hSnapshot :
+        quotientClearStackPopStacks M S i bits =
+          Function.update S (quotientStack M i) bits := by
+      classical
+      unfold quotientClearStackPopStacks
+      cases quotientLiftStackAlphabet M i
+      rfl
+    rw [hSnapshot]
+    funext j
+    by_cases hj : j = quotientStack M i
+    · subst j
+      simp [Function.update]
+    · simp [Function.update, hj]
+  obtain ⟨hRun, hSteps⟩ :=
+    listLoop_evalsTo
+      (Turing.TM2.step P) active finish pushState runState Inv
+      hDone hCons hRun S state bits hStack
+  exact ⟨hRun, hSteps⟩
+
