@@ -662,7 +662,7 @@ theorem quotientClearStack_evalsTo
       congr 1
       funext j
       by_cases hj : j = quotientStack M i
-      · subst hj; simp [Function.update]
+      · subst hj; simp [Function.update] <;> rfl
       · simp [Function.update, hj]
     exact hStep
   have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
