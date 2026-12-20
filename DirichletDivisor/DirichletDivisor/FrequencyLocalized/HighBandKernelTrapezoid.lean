@@ -71,7 +71,7 @@ theorem highBandKernelDiscreteMean_eq_tsum
               AddCircle.fourier n (highBandKernelGridPoint M j))
         (∑ j : Fin M,
           highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j)) := by
-    simpa only [Finset.sum_apply] using
+    simpa using
       (hasSum_sum (s := Finset.univ)
         (fun j _ => hsample j))
   have htsum := hsum.tsum_eq
@@ -108,8 +108,8 @@ theorem highBandKernelDiscreteMean_eq_tsum
                 AddCircle.fourier n (highBandKernelGridPoint M j)) := by
           congr 1
           funext n
-          rw [Finset.mul_sum]
-          simp only [mul_assoc]
+          rw [← Finset.mul_sum]
+          ring
     _ = ∑' n : ℤ,
           highBandKernelPeriodicFourierCoeff ξ n *
             highBandKernelCharacterAverage M n := by
