@@ -546,9 +546,10 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         hSuffix.steps ≤
           2 * cofactorBits.length +
             5 * quotientDivisionStackLengthBound width + 9 := by
-      rw [hSuffixSteps]
       dsimp at hEvenCleanup
-      simp only [List.length_append, List.length_reverse]
+      obtain ⟨hc1, hc2, hc3, hc4, hc5⟩ := hEvenCleanup
+      have hl : (tail.reverse ++ [false]).length = tail.length + 1 := by simp
+      rw [hSuffixSteps, hl]
       omega
     have hBranchBound :
         hBranch.steps ≤
@@ -690,7 +691,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     have hOddBase :=
       quotientOddDispatch_fiveCleanupStackLengths_le
         M S₄ source width d marks dividend hInput
-        (by simp [dividend, width]) hQPost bit tail
+        (by simp [dividend, width]) bit tail
     have hOddCleanup :=
       quotientFiveCleanupStackLengths_stream_restore_of_bounds
         M Sdispatch width tail [bit, true] hOddBase
@@ -698,9 +699,10 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         hSuffix.steps ≤
           2 * cofactorBits.length +
             5 * quotientDivisionStackLengthBound width + 9 := by
-      rw [hSuffixSteps]
       dsimp at hOddCleanup
-      simp only [List.length_append, List.length_reverse]
+      obtain ⟨hc1, hc2, hc3, hc4, hc5⟩ := hOddCleanup
+      have hl : (tail.reverse ++ [bit, true]).length = tail.length + 2 := by simp
+      rw [hSuffixSteps, hl]
       omega
     have hBranchBound :
         hBranch.steps ≤
