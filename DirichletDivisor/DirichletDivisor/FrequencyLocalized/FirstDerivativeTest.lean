@@ -46,7 +46,7 @@ theorem vdc_first_derivative (φ φ' φ'' : ℝ → ℝ) (a b lam : ℝ) (hab : 
     (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
     (hφ'' : Continuous φ'')
     (hge : ∀ x ∈ Set.Icc a b, lam ≤ φ' x)
-    (hmono : ∀ x ∈ Set.Icc a b, 0 ≤ φ'' x) :
+    (hmono : ((∀ x ∈ Set.Icc a b, 0 ≤ φ'' x) ∨ (∀ x ∈ Set.Icc a b, φ'' x ≤ 0))) :
     ‖∫ x in a..b, vdcE φ x‖ ≤ 3 / (2 * Real.pi * lam) := by
   have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
   have hφ'c : Continuous φ' :=
@@ -119,12 +119,12 @@ theorem vdc_first_derivative (φ φ' φ'' : ℝ → ℝ) (a b lam : ℝ) (hab : 
     exact mul_le_mul_of_nonneg_left (hge x hx) (by positivity)
   -- bound on the remainder
   have hnormcc : ∀ x ∈ Set.Icc a b,
-      ‖vdcE φ x * cc x‖ = φ'' x / (2 * Real.pi * φ' x ^ 2) := by
+      ‖vdcE φ x * cc x‖ = |φ'' x| / (2 * Real.pi * φ' x ^ 2) := by
     intro x hx
     show ‖vdcE φ x * ((φ'' x : ℂ) / (vdcKappa * (φ' x : ℂ) ^ 2))‖ = _
     rw [norm_mul, vdcE_norm, one_mul, norm_div, norm_mul, norm_pow,
       vdcKappa_norm, Complex.norm_real, Complex.norm_real,
-      Real.norm_of_nonneg (hmono x hx), Real.norm_of_nonneg (hpos x hx).le]
+      Real.norm_eq_abs, Real.norm_of_nonneg (hpos x hx).le]
   have hH : ∀ x ∈ Set.uIcc a b,
       HasDerivAt (fun y => -(1 / (2 * Real.pi)) * (φ' y)⁻¹)
         (φ'' x / (2 * Real.pi * φ' x ^ 2)) x := by
@@ -152,24 +152,43 @@ theorem vdc_first_derivative (φ φ' φ'' : ℝ → ℝ) (a b lam : ℝ) (hab : 
   have hTail : ‖∫ x in a..b, vdcE φ x * cc x‖ ≤ 1 / (2 * Real.pi * lam) := by
     have h1 := intervalIntegral.norm_integral_le_integral_norm
       (μ := MeasureTheory.volume) (f := fun x => vdcE φ x * cc x) (a := a) (b := b) hab
-    have h2 : ∫ x in a..b, ‖vdcE φ x * cc x‖ =
-        ∫ x in a..b, φ'' x / (2 * Real.pi * φ' x ^ 2) := by
-      refine intervalIntegral.integral_congr (fun x hx => ?_)
-      rw [Set.uIcc_of_le hab] at hx
-      exact hnormcc x hx
-    rw [h2, hHFTC] at h1
-    refine h1.trans ?_
+    have hapos : 0 < (φ' a)⁻¹ := inv_pos.mpr (hpos a ⟨le_rfl, hab⟩)
     have hbpos : 0 < (φ' b)⁻¹ := inv_pos.mpr (hpos b ⟨hab, le_rfl⟩)
     have hainv : (φ' a)⁻¹ ≤ lam⁻¹ := by
       rw [← one_div, ← one_div]
       exact one_div_le_one_div_of_le hlam (hge a ⟨le_rfl, hab⟩)
+    have hbinv : (φ' b)⁻¹ ≤ lam⁻¹ := by
+      rw [← one_div, ← one_div]
+      exact one_div_le_one_div_of_le hlam (hge b ⟨hab, le_rfl⟩)
     have h3 : 0 < 1 / (2 * Real.pi) := by positivity
-    have h4 : -(1 / (2 * Real.pi)) * (φ' b)⁻¹ -
-        (-(1 / (2 * Real.pi)) * (φ' a)⁻¹) ≤
-        (1 / (2 * Real.pi)) * lam⁻¹ := by
-      nlinarith [mul_pos h3 hbpos, mul_le_mul_of_nonneg_left hainv h3.le]
-    refine h4.trans (le_of_eq ?_)
-    field_simp
+    have hfin : (1 / (2 * Real.pi)) * lam⁻¹ = 1 / (2 * Real.pi * lam) := by
+      field_simp
+    rcases hmono with hm | hm
+    · have h2 : ∫ x in a..b, ‖vdcE φ x * cc x‖ =
+          ∫ x in a..b, φ'' x / (2 * Real.pi * φ' x ^ 2) := by
+        refine intervalIntegral.integral_congr (fun x hx => ?_)
+        rw [Set.uIcc_of_le hab] at hx
+        rw [hnormcc x hx, abs_of_nonneg (hm x hx)]
+      rw [h2, hHFTC] at h1
+      refine h1.trans ?_
+      have h4 : -(1 / (2 * Real.pi)) * (φ' b)⁻¹ -
+          (-(1 / (2 * Real.pi)) * (φ' a)⁻¹) ≤
+          (1 / (2 * Real.pi)) * lam⁻¹ := by
+        nlinarith [mul_pos h3 hbpos, mul_le_mul_of_nonneg_left hainv h3.le]
+      exact h4.trans (le_of_eq hfin)
+    · have h2 : ∫ x in a..b, ‖vdcE φ x * cc x‖ =
+          -(∫ x in a..b, φ'' x / (2 * Real.pi * φ' x ^ 2)) := by
+        rw [← intervalIntegral.integral_neg]
+        refine intervalIntegral.integral_congr (fun x hx => ?_)
+        rw [Set.uIcc_of_le hab] at hx
+        rw [hnormcc x hx, abs_of_nonpos (hm x hx), neg_div]
+      rw [h2, hHFTC] at h1
+      refine h1.trans ?_
+      have h4 : -(-(1 / (2 * Real.pi)) * (φ' b)⁻¹ -
+          (-(1 / (2 * Real.pi)) * (φ' a)⁻¹)) ≤
+          (1 / (2 * Real.pi)) * lam⁻¹ := by
+        nlinarith [mul_pos h3 hapos, mul_le_mul_of_nonneg_left hbinv h3.le]
+      exact h4.trans (le_of_eq hfin)
   calc
     ‖∫ x in a..b, vdcE φ x‖
         = ‖(G b - G a) + ∫ x in a..b, vdcE φ x * cc x‖ := by
@@ -199,7 +218,7 @@ theorem vdc_weighted (φ φ' φ'' g g' : ℝ → ℝ) (a b lam : ℝ) (hab : a �
     (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
     (hφ'' : Continuous φ'')
     (hge : ∀ x ∈ Set.Icc a b, lam ≤ φ' x)
-    (hmono : ∀ x ∈ Set.Icc a b, 0 ≤ φ'' x)
+    (hmono : ((∀ x ∈ Set.Icc a b, 0 ≤ φ'' x) ∨ (∀ x ∈ Set.Icc a b, φ'' x ≤ 0)))
     (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
     (hg0 : ∀ x ∈ Set.Icc a b, 0 ≤ g x)
     (hgm : ∀ x ∈ Set.Icc a b, 0 ≤ g' x) :
@@ -219,7 +238,8 @@ theorem vdc_weighted (φ φ' φ'' g g' : ℝ → ℝ) (a b lam : ℝ) (hab : a �
     intro x hx
     exact vdc_first_derivative φ φ' φ'' a x lam hx.1 hlam hφ hφ' hφ''
       (fun y hy => hge y ⟨hy.1, hy.2.trans hx.2⟩)
-      (fun y hy => hmono y ⟨hy.1, hy.2.trans hx.2⟩)
+      (hmono.imp (fun h y hy => h y ⟨hy.1, hy.2.trans hx.2⟩)
+        (fun h y hy => h y ⟨hy.1, hy.2.trans hx.2⟩))
   have hgc : Continuous g :=
     continuous_iff_continuousAt.2 fun x => (hg x).continuousAt
   have hIBP := intervalIntegral.integral_mul_deriv_eq_deriv_mul
@@ -301,7 +321,7 @@ theorem cubic_vdc_weighted (c d e : ℝ) (a b lam K1 : ℝ) (j : ℕ)
   exact (vdc_weighted (fun y => c * y ^ 3 + d * y ^ 2 + e * y)
     (fun y => 3 * c * y ^ 2 + 2 * d * y + e) (fun x => 6 * c * x + 2 * d)
     (fun y => (y / K1) ^ j) (fun x => (j : ℝ) * (x / K1) ^ (j - 1) * (1 / K1))
-    a b lam hab hlam hφ hφ' hφ'' hge hmono hg hg'
+    a b lam hab hlam hφ hφ' hφ'' hge (Or.inl hmono) hg hg'
     (fun x hx => by
       have : 0 ≤ x := ha.trans hx.1
       positivity)
@@ -324,7 +344,7 @@ theorem vdc_weighted_neg (φ φ' φ'' g g' : ℝ → ℝ) (a b lam : ℝ) (hab :
     (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
     (hφ'' : Continuous φ'')
     (hle : ∀ x ∈ Set.Icc a b, φ' x ≤ -lam)
-    (hmono : ∀ x ∈ Set.Icc a b, φ'' x ≤ 0)
+    (hmono : ((∀ x ∈ Set.Icc a b, 0 ≤ φ'' x) ∨ (∀ x ∈ Set.Icc a b, φ'' x ≤ 0)))
     (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
     (hg0 : ∀ x ∈ Set.Icc a b, 0 ≤ g x)
     (hgm : ∀ x ∈ Set.Icc a b, 0 ≤ g' x) :
@@ -333,7 +353,8 @@ theorem vdc_weighted_neg (φ φ' φ'' g g' : ℝ → ℝ) (a b lam : ℝ) (hab :
   have h := vdc_weighted (fun y => -φ y) (fun y => -φ' y) (fun y => -φ'' y)
     g g' a b lam hab hlam (fun x => (hφ x).neg) (fun x => (hφ' x).neg)
     hφ''.neg (fun x hx => by have := hle x hx; linarith)
-    (fun x hx => by have := hmono x hx; linarith) hg hg' hg0 hgm
+    (hmono.symm.imp (fun h x hx => by have := h x hx; linarith)
+      (fun h x hx => by have := h x hx; linarith)) hg hg' hg0 hgm
   have hconj : ∫ x in a..b, (g x : ℂ) * vdcE φ x =
       (starRingEnd ℂ) (∫ x in a..b, (g x : ℂ) * vdcE (fun y => -φ y) x) := by
     have hc : ∫ x in Set.Ioc a b,
