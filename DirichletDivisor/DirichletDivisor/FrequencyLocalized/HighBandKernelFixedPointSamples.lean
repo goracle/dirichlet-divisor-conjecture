@@ -62,14 +62,17 @@ theorem highBandKernelFixedPointSample_error
     have hfactor :
         a * b - (w : ℂ) * z =
           (a - (w : ℂ)) * b + (w : ℂ) * (b - z) := by ring
-    rw [hfactor, norm_add_le, norm_mul, norm_mul, hwNorm]
     calc
-      ‖a - (w : ℂ)‖ * ‖b‖ +
-          w * ‖b - z‖
-        ≤ εw * (1 + εz) + w * εz :=
-          add_le_add
-            (mul_le_mul hweight hb (norm_nonneg _) hεw)
-            (mul_le_mul_of_nonneg_left hphase hw0)
+      ‖a * b - (w : ℂ) * z‖
+        = ‖(a - (w : ℂ)) * b + (w : ℂ) * (b - z)‖ := by rw [hfactor]
+      _ ≤ ‖(a - (w : ℂ)) * b‖ +
+            ‖(w : ℂ) * (b - z)‖ := norm_add_le _ _
+      _ = ‖a - (w : ℂ)‖ * ‖b‖ +
+            w * ‖b - z‖ := by rw [norm_mul, norm_mul, hwNorm]
+      _ ≤ εw * (1 + εz) + w * εz := by
+        apply add_le_add
+        · exact mul_le_mul hweight hb (norm_nonneg _) (by positivity)
+        · exact mul_le_mul_of_nonneg_left hphase hw0
       _ ≤ εw * (1 + εz) + (9 / 4) * εz :=
         add_le_add_left
           (mul_le_mul_of_nonneg_right hwBound hεz) _
