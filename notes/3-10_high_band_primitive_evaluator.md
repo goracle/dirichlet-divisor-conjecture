@@ -68,10 +68,16 @@ Choose an even power of two `M_eta=2^r` with `M_eta ≥ 4*K`, and use
 ```
 t[j] = -1 + 2*j/M_eta = (2*j - M_eta) / 2^r.
 ```
-These are exactly dyadic inputs. For `j>0`, the integer numerator
-`U[j]=2*j-M_eta` satisfies `U[j]^2 < 2^(2*r)`, so
-`highBandKernelFixedPointEtaDyadic_error` applies with `p=r`.
-The endpoint `j=0` is handled by the exact value `eta(-1)=0`.
+These are exactly dyadic inputs. The bump evaluator's coordinate precision
+`p_arg` must still be about `log N`, not merely
+`r=O(log log N)`. Choose `p_arg ≥ r` and pass the rescaled integer
+`U_arg[j]=(2*j-M_eta)*2^(p_arg-r)`, so
+`t[j]=U_arg[j]/2^p_arg`. For `j>0`, it satisfies
+`U_arg[j]^2 < 2^(2*p_arg)`; the endpoint `j=0` is handled by the exact
+value `eta(-1)=0`. Apply
+`highBandKernelFixedPointEtaDyadic_error p_arg q U_arg[j] massInv`.
+Its output is at fixed-point scale `q`, distinct from the argument
+denominator precision `p_arg`.
 
 Define the discrete coefficient
 ```
@@ -109,7 +115,9 @@ Construct `bumpMass` itself from the unnormalized dyadic bump evaluator:
 ```
 mass_M = (2/M_eta) * Σ j in range(M_eta), bump(t[j]).
 ```
-This is the period-2 trapezoidal rule for `bump`. Since
+Evaluate each `bump(t[j])` at coordinate precision `p_arg` using the
+same rescaled numerator `U_arg[j]`, and at fixed-point output precision
+`q`. This is the period-2 trapezoidal rule for `bump`. Since
 `bump = bumpMass * eta`, its Fourier coefficients inherit the same
 stretched-exponential decay, with an extra factor bounded by
 `bumpMass ≤ 2`. The alias-tail theorem therefore gives a certified
@@ -142,11 +150,12 @@ with exact modular reduction:
   1 to `[-1/2,1/2]`; its angle is then in `[-π,π]`.
 
 Use `FixedPointPi.piFx_error` to approximate pi and then the existing
-`expIwide`/phase wrapper. For a non-dyadic kernel quadrature endpoint,
-round the clamped endpoint to the nearest dyadic point first. Since
-`0≤eta≤4`, the exact primitive is 4-Lipschitz, so endpoint rounding by
-`2^(-p-1)` costs at most `2^(1-p)` in the primitive. Evaluate the
-finite Fourier primitive at that same rounded point, with its phase
+`expIwide`/phase wrapper at output scale `q`. For a non-dyadic kernel
+quadrature endpoint, round the clamped endpoint to the nearest dyadic
+point with denominator `2^p_arg` first. Since `0≤eta≤4`, the exact
+primitive is 4-Lipschitz, so endpoint rounding by
+`2^(-p_arg-1)` costs at most `2^(1-p_arg)` in the primitive. Evaluate
+the finite Fourier primitive at that same rounded point, with its phase
 arithmetic error charged separately.
 
 The product error lemma currently hard-codes a real-weight bound of
@@ -162,13 +171,18 @@ by
 factor by `N`. Therefore target a uniform numerical kernel error
 `eps_kernel ≤ N^(-2)`; its total contribution is then at most `1/N`.
 
-A conservative precision choice is
-`p ≥ 2*log2(N) + O(log log N)`. The bump evaluator's existing repeated-
-squaring condition, with `k=2*p`,
+Use two precision parameters. Take the bump argument denominator
+precision `p_arg ≥ 2*log2(N) + O(log log N)`, and choose the
+fixed-point output scale `q = 5*p_arg + O(log p_arg)`. The bump
+evaluator's condition with `k=2*p_arg`,
 ```
-4^(2*p) * (2*(q+4)+1) ≤ 2^q / 2^p,
+4^(2*p_arg) * (2*(q+4)+1) ≤ 2^q / 2^p_arg,
 ```
-is met by `q = 5*p + O(log p)`. Both are `O(log N)`-bit precisions.
+is then satisfied. Both parameters are `O(log N)`. The eta samples and
+all DFT/primitive/phase values live at scale `q`; therefore instantiate
+the outer `highBandKernelFixedPointTrapezoid_total_error_of_primitive`
+with its fixed-point parameter equal to `q`. The grid denominator
+`M_eta=2^r` is independent and only needs `r=O(log log N)`.
 Choose the Fourier cutoff and DFT grid constants so their two stretched-
 exponential tails are also below a separately allocated `N^(-A)` budget.
 Use the existing sample-product, normalized-mean, and kernel-pair transfer
@@ -183,7 +197,7 @@ character is evaluated independently by the current Horner exponential,
 allow another `O(log N)` operations per character, giving the safe
 `O(log^5 N)` fixed-point-operation bound. A recurrence for powers of a
 single reduced root can lower this, but is not needed for the exponent.
-Each primitive evaluation uses `O(K)` terms and `O(log N))-bit phase
+Each primitive evaluation uses `O(K)` terms and `O(log N)`-bit phase
 work per term; the high-band quadrature has `O(log^2 N)` nodes, again
 giving a safe `O(log^5 N)` operation bound. Each fixed-point word has
 `O(log N)` bits; schoolbook multiplication therefore makes the total
