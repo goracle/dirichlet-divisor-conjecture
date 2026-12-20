@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelTrapezoid
+public import DirichletDivisor.FrequencyLocalized.HighBandKernelTrapezoidError
 public import DirichletDivisor.FrequencyLocalized.FixedPointArith
 
 @[expose] public section
@@ -298,7 +299,7 @@ charged once, exactly as in the analytic grid-error theorem. -/
 theorem highBandDyadicInteriorPairSet_fixedPointKernel_sum_error
     (N Y : ℕ) (U H ε : ℝ) (J : ℕ)
     (approx : ℝ → ℝ)
-    (hH : 0 < H) (hε : 0 ≤ ε)
+    (hH : 0 < H) (hU : 0 ≤ U) (hε : 0 ≤ ε)
     (happrox : ∀ ξ : ℝ, |ξ| ≤ U →
       |highBandKernel ξ - approx ξ| ≤ ε) :
     |(∑ j ∈ Finset.range J,
@@ -318,9 +319,16 @@ theorem highBandDyadicInteriorPairSet_fixedPointKernel_sum_error
     N Y U H ε J approx hH hε
   intro j hj p hp
   apply happrox
+  have hT : 0 < H * (2 : ℝ) ^ (j + 1) := by positivity
+  have hHT : H ≤ H * (2 : ℝ) ^ (j + 1) := by
+    have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+      one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+    calc
+      H = H * 1 := by ring
+      _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+        mul_le_mul_of_nonneg_left hpow hH.le
   exact highBandBandInteriorPairSet_frequency_abs_le
-    N Y U H (H * (2 : ℝ) ^ (j + 1))
-    (by positivity) (by linarith [hH]) hp
+    N Y U H (H * (2 : ℝ) ^ (j + 1)) hT hU hp
 
 end ThreeTen
 end DirichletDivisor
