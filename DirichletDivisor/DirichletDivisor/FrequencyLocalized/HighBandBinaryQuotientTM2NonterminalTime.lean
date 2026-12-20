@@ -100,7 +100,8 @@ theorem quotientNonterminalStreamRestore_steps
     (bits seedScratch : List Bool) :
     (bits.length + 1) + ((bits.reverse ++ seedScratch).length + 1) =
       2 * bits.length + seedScratch.length + 2 := by
-  simp [List.length_append]
+  simp [List.length_append, List.length_reverse]
+  omega
 
 end HighBandBinaryQuotientTM2NonterminalTime
 end ThreeTen
