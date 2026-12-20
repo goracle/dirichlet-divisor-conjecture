@@ -140,5 +140,38 @@ theorem lemma55_neg_alpha (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 
   rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ K - 0), sub_zero] at this
   exact this
 
+/-- **Stationary point beyond the interval** (`α > 2βb`): reflecting `x ↦ b - x` turns the
+phase into `e(αb - βb²) · e((2βb - α)u - βu²)` with a negative linear coefficient, so the
+integral is `O(1/(α - 2βb))`. -/
+theorem quad_far_alpha_le (α β b : ℝ) (hβ : 0 < β) (hb : 0 ≤ b) (hα : 2 * β * b < α) :
+    ‖∫ x in (0 : ℝ)..b, quadPhase α β (x : ℂ)‖ ≤
+      1 / (Real.sqrt 2 * Real.pi * (α - 2 * β * b)) + 1 / (2 * Real.pi * (α - 2 * β * b)) := by
+  have hneg : 2 * β * b - α < 0 := by linarith
+  have h := quad_neg_alpha_le (2 * β * b - α) β b hβ hb hneg
+  have e : -(2 * β * b - α) = α - 2 * β * b := by ring
+  rw [e] at h
+  have hrefl : (∫ x in (0 : ℝ)..b, quadPhase α β (x : ℂ)) =
+      ∫ u in (0 : ℝ)..b, quadPhase α β ((b - u : ℝ) : ℂ) := by
+    have := intervalIntegral.integral_comp_sub_left
+      (fun x : ℝ => quadPhase α β (x : ℂ)) (a := 0) (b := b) b
+    simp only [sub_zero, sub_self] at this
+    exact this.symm
+  have hpt : ∀ u : ℝ, quadPhase α β ((b - u : ℝ) : ℂ) =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((α * b - β * b ^ 2 : ℝ)) : ℂ)) *
+        quadPhase (2 * β * b - α) β (u : ℂ) := by
+    intro u
+    unfold quadPhase
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  have hC : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((α * b - β * b ^ 2 : ℝ)) : ℂ))‖ = 1 := by
+    have := lin_exp_norm (α * b - β * b ^ 2) 1
+    simpa using this
+  rw [hrefl]
+  simp_rw [hpt]
+  rw [intervalIntegral.integral_const_mul, norm_mul, hC, one_mul]
+  exact h
+
 end ThreeTen
 end DirichletDivisor
