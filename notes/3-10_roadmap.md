@@ -141,25 +141,34 @@ time at most `M.machine.time L + 3*L + 3`, where
 `L = (Computability.encodeNat n).length`. The module is imported by
 `FrequencyLocalized.lean`, and the user has now confirmed the full build green.
 
-**Timed factor setup and compiled quotient (source-added; awaiting build validation):**
+**Timed factor setup and compiled quotient (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2FactorRoundTime.lean` adds the global-state timing
 bridge for factor capture: just like dividend preparation, factor-save's first
-pop overwrites the external minFac state, so its timed theorem must start from
-the actual minFac-return state. It then composes the four setup loops:
-factor-save `e+1`, divisor alignment `w+1`, width restoration `w+1`,
-and divisor transfer `e+1`. Thus setup costs exactly `2*e+2*w+4`.
-The module next invokes the already-existing live-wrapper compiled quotient
-timer, preserving the real factor accumulator and controller stacks. Its
-combined setup-plus-division bound is
-`2*e+2*w+4 + C_syntax*(w*(14*w+21)+7*w+8)`, with
-`w=L+1`, `e=|encodeNat(minFac n)|`, and
-`C_syntax=progNodeCount(binaryQuotientProgram)`.
-It is imported by `FrequencyLocalized.lean`; this new layer has not yet been
-locally build-validated.
+pop overwrites the external minFac state, so its timed theorem starts from the
+actual minFac-return state. It composes the four setup loops: factor-save
+`e+1`, divisor alignment `w+1`, width restoration `w+1`, and divisor
+transfer `e+1`. Thus setup costs exactly `2*e+2*w+4`. The module then
+invokes the live-wrapper compiled quotient timer, preserving the real factor
+accumulator and controller stacks. The combined setup-plus-division bound is
+`2*e+2*w+4 + C_syntax*(w*(14*w+21)+7*w+8)`, with `w=L+1`,
+`e=|encodeNat(minFac n)|`, and
+`C_syntax=progNodeCount(binaryQuotientProgram)`. The user confirmed the full
+repository build green after this module was added and imported.
 
-**Remaining single-table timing obligation:** time the post-division output
-dispatch, output streaming, cofactor restoration, cleanup, and restart. Then
-compose these per-round bounds across the repeated cofactor sequence and
+**Timed nonterminal stream and cofactor restoration (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2NonterminalTime.lean` composes the two existing
+`bits.length+1` loop timers into one exact `EvalsTo` witness at the actual
+combined-table labels. For a remaining quotient suffix `bits` and dispatcher
+seed `seedScratch`, streaming costs `|bits|+1`, and restoring the scratch
+word `bits.reverse ++ seedScratch` costs `|bits|+|seedScratch|+1`.
+The theorem ends at the real five-stack restart-cleanup entry and retains the
+live wrapper stack snapshot. Its source and aggregator import are committed,
+but this new theorem awaits the next local build.
+
+**Remaining single-table timing obligation:** time the five-stack restart
+cleanup, the one- versus two-symbol output-dispatch prefixes, the quotient-one
+six-stack cleanup and next-input drain, and the persistent input reload.
+Then compose these per-round bounds across the repeated cofactor sequence and
 package the public combined machine as one `TM2OutputsInTime` witness.
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
