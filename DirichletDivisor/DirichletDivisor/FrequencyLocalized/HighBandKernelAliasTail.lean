@@ -317,9 +317,9 @@ theorem highBandKernelAliasPair_summable
     Summable (fun n : ℕ => highBandKernelAliasPair M ξ n) := by
   let C : ℝ := 2 * highBandAliasFourierConstant *
     Real.exp (-highBandAliasScale M / 2)
-  have hC : 0 ≤ C := by
-    dsimp [C]
-    positivity
+  have hC : 0 ≤ C :=
+    mul_nonneg (mul_nonneg (by norm_num) highBandAliasFourierConstant_pos.le)
+      (Real.exp_pos _).le
   have hterm :
       ∀ n : ℕ, highBandKernelAliasPair M ξ n ≤
         C * ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) := by
@@ -335,20 +335,6 @@ theorem highBandKernelAliasPair_summable
         positivity
       rw [Real.norm_eq_abs, abs_of_nonneg hn]
       exact hterm n)
-
- /-- Explicit uniform alias bound once the frequency period dominates the
-interior window. -/
-theorem highBandKernelAliasPairSeries_le_explicit
-    (M U ξ : ℝ)
-    (hM : 0 < M) (hU : 0 ≤ U) (hMU : 2 * U ≤ M)
-    (hξ : |ξ| ≤ U)
-    (hA : 8 ≤ highBandAliasScale M) :
-    highBandKernelAliasPairSeries M ξ ≤
-      2 * highBandAliasFourierConstant *
-        Real.exp (-highBandAliasScale M / 2) *
-          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
-  exact highBandKernelAliasPairSeries_le
-    M U ξ hM hU hMU hξ hA
 
 /-- The two-sided high-band Fourier-alias series is summable and has an
 explicit exponentially small majorant. This is the tail estimate to be
@@ -394,6 +380,20 @@ theorem highBandKernelAliasPairSeries_le
         Real.exp (-highBandAliasScale M / 2) *
           (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
       rfl
+
+/-- Explicit uniform alias bound once the frequency period dominates the
+interior window. -/
+theorem highBandKernelAliasPairSeries_le_explicit
+    (M U ξ : ℝ)
+    (hM : 0 < M) (hU : 0 ≤ U) (hMU : 2 * U ≤ M)
+    (hξ : |ξ| ≤ U)
+    (hA : 8 ≤ highBandAliasScale M) :
+    highBandKernelAliasPairSeries M ξ ≤
+      2 * highBandAliasFourierConstant *
+        Real.exp (-highBandAliasScale M / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+  exact highBandKernelAliasPairSeries_le
+    M U ξ hM hU hMU hξ hA
 
 end ThreeTen
 end DirichletDivisor
