@@ -429,5 +429,25 @@ theorem quad_tail_le (α β L R : ℝ) (hβ : 0 < β) (hR : 0 < R) (hg : α < 2 
   simp only [sub_zero, zero_add] at *
   linarith
 
+/-- **Tail bound on an arbitrary interval.**  If `α < 2βa` and `a ≤ b`, then
+`‖∫_a^b e(αx - βx²) dx‖ ≤ 1/(√2 π g) + 1/(2π g)` with `g = 2βa - α`. -/
+theorem quad_interval_le (α β a b : ℝ) (hβ : 0 < β) (hab : a ≤ b) (hg : α < 2 * β * a) :
+    ‖∫ x in a..b, quadPhase α β (x : ℂ)‖ ≤
+      1 / (Real.sqrt 2 * Real.pi * (2 * β * a - α)) + 1 / (2 * Real.pi * (2 * β * a - α)) := by
+  have hgap : 0 < 2 * β * a - α := by linarith
+  have hs : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  rcases hab.eq_or_lt with h | h
+  · subst h
+    simp only [intervalIntegral.integral_same, norm_zero]
+    positivity
+  · set R : ℝ := (b - a) * 2 / Real.sqrt 2 with hRdef
+    have hR : 0 < R := by
+      rw [hRdef]; apply div_pos _ hs; linarith
+    have hK : R * (Real.sqrt 2 / 2) = b - a := by
+      rw [hRdef]; field_simp
+    have := quad_tail_le α β a R hβ hR hg
+    rw [hK, show a + (b - a) = b by ring] at this
+    exact this
+
 end ThreeTen
 end DirichletDivisor
