@@ -323,7 +323,7 @@ theorem quotientRestartFactorRound_evalsInTime
       SPrepared (nextInputBuffer M) = [] := by
     calc
       SPrepared (nextInputBuffer M) = SLoaded (nextInputBuffer M) := by
-        exact quotientPrepareDividendRunStacks_preserves M SLoaded
+        exact HighBandBinaryQuotientTM2MinFacCall.quotientPrepareDividendRunStacks_preserves M SLoaded
           cofactorBits (nextInputBuffer M)
           (by intro h; cases h)
           (by intro h; cases h)
