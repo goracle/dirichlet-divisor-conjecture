@@ -35,8 +35,7 @@ noncomputable def endRate (c β K : ℝ) : ℝ := 2 * Real.pi * K * (2 * β - 3 
 
 theorem endPhase_norm (c β K : ℝ) : ‖endPhase c β K‖ = 1 := by
   unfold endPhase
-  rw [Complex.norm_exp]
-  simp
+  rw [Complex.norm_exp, Complex.I_mul_re, Complex.ofReal_im, neg_zero, Real.exp_zero]
 
 theorem saddle_endpoint_factor (i : ℕ) (c β K w : ℝ) :
     saddleIntegrand i c β ((K : ℂ) - Complex.I * (w : ℂ)) =

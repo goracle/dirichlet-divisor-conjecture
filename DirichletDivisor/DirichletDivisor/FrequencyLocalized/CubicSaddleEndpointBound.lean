@@ -60,8 +60,8 @@ theorem endKappa_re (c β K w : ℝ) : (endKappa c β K w).re = -(2 * Real.pi * 
     unfold endKappa
     push_cast
     ring
-  rw [h]
-  simp
+  rw [h, Complex.add_re, Complex.ofReal_re, Complex.I_mul_re, Complex.ofReal_im, neg_zero,
+    add_zero]
 
 theorem endKappa_norm_le (c β K w : ℝ) (hw : 0 ≤ w) (hβ : 0 < β) (hK : 0 < K)
     (hcK : |c| * K ≤ β / 3) :
