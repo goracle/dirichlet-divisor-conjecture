@@ -72,23 +72,27 @@ theorem quad_small_beta (α β w : ℝ) (n : ℕ) (hn : 0 < n) (hβ : 0 ≤ β) 
       ring
     have hfm : ∀ m, f m x = lin * (z ^ m / (m.factorial : ℂ)) := by
       intro m
-      simp only [hfdef, hzdef, hlin]
-      rw [mul_pow, ← pow_mul]
+      have hz' : z ^ m = c0 ^ m * (x : ℂ) ^ (2 * m) := by
+        rw [hzdef, mul_pow, ← pow_mul]
+      show c0 ^ m / (m.factorial : ℂ) * (((x : ℂ) ^ (2 * m)) * lin) =
+        lin * (z ^ m / (m.factorial : ℂ))
+      rw [hz']
       ring
     have hid : quadPhase α β (x : ℂ) - ∑ m ∈ Finset.range n, f m x =
         lin * (Complex.exp z - ∑ m ∈ Finset.range n, z ^ m / (m.factorial : ℂ)) := by
       rw [hq, mul_sub, Finset.mul_sum]
       congr 1
-      exact Finset.sum_congr rfl fun m _ => (hfm m).symm
+      exact Finset.sum_congr rfl fun m _ => hfm m
     have hlinn : ‖lin‖ = 1 := by
       rw [hlin, Complex.norm_exp]
       simp [Complex.mul_re, Complex.mul_im]
     have hzn : ‖z‖ = 2 * Real.pi * β * x ^ 2 := by
       rw [hzdef, norm_mul, hc0n, norm_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+    have hpb : 0 ≤ 2 * Real.pi * β := by positivity
+    have hx2 : x ^ 2 ≤ w ^ 2 := by nlinarith
     have hzle : ‖z‖ ≤ 1 := by
       rw [hzn]
-      nlinarith [mul_nonneg (mul_nonneg Real.pi_pos.le hβ) (sq_nonneg w), sq_nonneg x,
-        Real.pi_pos, mul_pos Real.pi_pos Real.pi_pos]
+      exact (mul_le_mul_of_nonneg_left hx2 hpb).trans hz
     have hbd := Complex.exp_bound hzle hn
     rw [hid, norm_mul, hlinn, one_mul]
     refine hbd.trans ?_
@@ -96,9 +100,7 @@ theorem quad_small_beta (α β w : ℝ) (n : ℕ) (hn : 0 < n) (hβ : 0 ≤ β) 
     refine mul_le_mul_of_nonneg_right ?_ hK
     rw [hzn]
     apply pow_le_pow_left₀ (by positivity)
-    have : x ^ 2 ≤ w ^ 2 := by nlinarith
-    have hpb : 0 ≤ 2 * Real.pi * β := by positivity
-    nlinarith
+    exact mul_le_mul_of_nonneg_left hx2 hpb
   have := intervalIntegral.norm_integral_le_of_norm_le_const hpt
   rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ w - 0), sub_zero] at this
   linarith
