@@ -253,15 +253,15 @@ theorem ray_tail_integral_le (j : ℕ) (c x T R : ℝ) (hT : 0 ≤ T) (hTR : T �
 /-! ### Ray reparametrisation and decomposition (Lemma 5.4, step 2) -/
 
 /-- The cubic phase integrand `y ↦ y^j e(c y^3 - x y)`. -/
-noncomputable def cubicIntegrand (j : ℕ) (c x : ℝ) (y : ℂ) : ℂ :=
+noncomputable def cubicPhaseIntegrand (j : ℕ) (c x : ℝ) (y : ℂ) : ℂ :=
   y ^ j * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * y ^ 3 - (x : ℂ) * y))
 
-theorem cubicIntegrand_differentiable (j : ℕ) (c x : ℝ) :
-    Differentiable ℂ (cubicIntegrand j c x) :=
+theorem cubicPhaseIntegrand_differentiable (j : ℕ) (c x : ℝ) :
+    Differentiable ℂ (cubicPhaseIntegrand j c x) :=
   cubic_integrand_differentiable j c x
 
-theorem cubicIntegrand_continuous (j : ℕ) (c x : ℝ) : Continuous (cubicIntegrand j c x) :=
-  (cubicIntegrand_differentiable j c x).continuous
+theorem cubicPhaseIntegrand_continuous (j : ℕ) (c x : ℝ) : Continuous (cubicPhaseIntegrand j c x) :=
+  (cubicPhaseIntegrand_differentiable j c x).continuous
 
 /-- Reparametrising the segment `0 → R ω` by `r = R t`. -/
 theorem ray_param (g : ℂ → ℂ) (R : ℝ) (hR : R ≠ 0) :
@@ -286,22 +286,22 @@ theorem ray_param (g : ℂ → ℂ) (R : ℝ) (hR : R ≠ 0) :
 /-- **Lemma 5.4, decomposition.**  The real integral equals the integral along the ray at angle
 `-π/6` out to `R ω`, plus the closing segment from `R ω` back to `K`. -/
 theorem cubic_ray_decomposition (j : ℕ) (c x K R : ℝ) (hR : R ≠ 0) :
-    (∫ y in (0 : ℝ)..K, cubicIntegrand j c x (y : ℂ)) =
-      omega6 * (∫ r in (0 : ℝ)..R, cubicIntegrand j c x ((r : ℂ) * omega6)) +
+    (∫ y in (0 : ℝ)..K, cubicPhaseIntegrand j c x (y : ℂ)) =
+      omega6 * (∫ r in (0 : ℝ)..R, cubicPhaseIntegrand j c x ((r : ℂ) * omega6)) +
         ∫ t in (0 : ℝ)..1,
-          cubicIntegrand j c x (((R : ℂ) * omega6) + (t : ℂ) * ((K : ℂ) - ((R : ℂ) * omega6))) *
+          cubicPhaseIntegrand j c x (((R : ℂ) * omega6) + (t : ℂ) * ((K : ℂ) - ((R : ℂ) * omega6))) *
             ((K : ℂ) - ((R : ℂ) * omega6)) := by
-  rw [real_segment_integral_eq_two_segments _ (cubicIntegrand_differentiable j c x) K
+  rw [real_segment_integral_eq_two_segments _ (cubicPhaseIntegrand_differentiable j c x) K
     ((R : ℂ) * omega6), ray_param _ R hR]
 
 /-- **Lemma 5.4, truncation.**  Cutting the ray at `T` costs at most `4^(j+1) j! e^{-T/4}`. -/
 theorem ray_truncate (j : ℕ) (c x T R : ℝ) (hT : 0 ≤ T) (hTR : T ≤ R)
     (hx : 1 / 4 ≤ x) (hc : |c| * R ^ 2 ≤ 1 / 36) :
-    ‖(∫ r in (0 : ℝ)..R, cubicIntegrand j c x ((r : ℂ) * omega6)) -
-        ∫ r in (0 : ℝ)..T, cubicIntegrand j c x ((r : ℂ) * omega6)‖ ≤
+    ‖(∫ r in (0 : ℝ)..R, cubicPhaseIntegrand j c x ((r : ℂ) * omega6)) -
+        ∫ r in (0 : ℝ)..T, cubicPhaseIntegrand j c x ((r : ℂ) * omega6)‖ ≤
       4 ^ (j + 1) * (j.factorial : ℝ) * Real.exp (-(T / 4)) := by
-  have hcont : Continuous fun r : ℝ => cubicIntegrand j c x ((r : ℂ) * omega6) :=
-    (cubicIntegrand_continuous j c x).comp (by fun_prop)
+  have hcont : Continuous fun r : ℝ => cubicPhaseIntegrand j c x ((r : ℂ) * omega6) :=
+    (cubicPhaseIntegrand_continuous j c x).comp (by fun_prop)
   rw [intervalIntegral.integral_interval_sub_left (hcont.intervalIntegrable _ _)
     (hcont.intervalIntegrable _ _)]
   exact ray_tail_integral_le j c x T R hT hTR hx hc
