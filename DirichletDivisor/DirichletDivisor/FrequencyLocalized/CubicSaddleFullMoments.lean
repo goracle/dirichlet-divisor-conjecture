@@ -90,6 +90,7 @@ theorem saddleGaussMoment_sub_full (b T : ‚Ñù) (hb : 0 < b) (hT : 0 < T) (k : ‚Ñ
           linarith
         rw [h']
         field_simp
+        ring
       rw [hdiff, abs_div, abs_of_pos hb2]
       simp only [saddleTailBound]
       apply div_le_div_of_nonneg_right _ hb2.le
