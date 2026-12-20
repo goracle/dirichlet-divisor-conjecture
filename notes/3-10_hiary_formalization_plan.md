@@ -419,6 +419,8 @@ Airy-type evaluators and the rotated Gaussian are the main new analysis (no Airy
 
 TM2 wrapper: the full timed public-input factorization (`InitialFactorizationTime`,
 `RestartFactorizationTime`) is now user-build-confirmed as `exists final, exists steps, Nonempty (EvalsToInTime ...) /\ final.l = none`.
-The newly added `ProgStackBounds` source lemma aims to bound the cleanup lengths used in each round.
-Claude's follow-up correction (`da388b2`) is present in the current source, but the corrected module
-is still not build-confirmed; the explicit uniform majorant for the summed round budgets remains open.
+The newly added `ProgStackBounds` source lemma and its follow-up correction (`da388b2`) are
+present but not yet build-confirmed. `HighBandBinaryQuotientTM2CleanupLengthBound.lean` now packages
+the five terminal/nonterminal cleanup stack estimates into a common quadratic width bound
+`B(w)=14w^2+29w+7`, conditional on the source-to-wrapper stack-view identity. This new bridge is
+also unvalidated; proving the entire branch-suffix majorant and summing round budgets remain open.
