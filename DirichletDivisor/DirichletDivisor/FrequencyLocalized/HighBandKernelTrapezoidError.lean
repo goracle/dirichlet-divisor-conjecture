@@ -423,5 +423,74 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error
       hU hwindow hfreq
   exact hpoint
 
+
+
+/-- Canonical sample count for the dyadic high-band sum. The larger
+constant than the single-kernel 1/N rule leaves room for the total number of
+once-per-product pair contributions. -/
+noncomputable def highBandKernelDyadicNodeCount (N : ℝ) : ℕ :=
+  Nat.ceil (256 * (Real.log N) ^ 2)
+
+/-- The canonical dyadic node count is at least its logarithmic budget. -/
+theorem highBandKernelDyadicNodeCount_lower (N : ℝ) :
+    256 * (Real.log N) ^ 2 ≤
+      (highBandKernelDyadicNodeCount N : ℝ) :=
+  Nat.le_ceil _
+
+/-- With the canonical ceil(256 log² N) nodes, the actual dyadic
+high-band interior is approximated with the explicit shared-pair-set error.
+The factorization pair set is charged once, not once per band. -/
+theorem highBandDyadicInteriorPairSet_trapezoid_error_canonical
+    (N Y : ℕ) (H : ℝ) (J : ℕ)
+    (hN : highBandKernelTrapezoidN0 ≤ (N : ℝ))
+    (hH : 0 < H) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandKernelTrapezoidValue (highBandKernelDyadicNodeCount N)))| ≤
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y
+          (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) *
+          ((Y : ℝ) / H) *
+            (2 * highBandAliasFourierConstant *
+              Real.exp
+                (-Real.sqrt (highBandKernelDyadicNodeCount N : ℝ) / 4) *
+              (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) := by
+  have hNexp : Real.exp 2 ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hN
+  have hlog : 2 ≤ Real.log (N : ℝ) := by
+    have h := Real.log_le_log (Real.exp_pos 2) hNexp
+    simpa using h
+  have hlog0 : 0 ≤ Real.log (N : ℝ) := by linarith
+  have hMlower := highBandKernelDyadicNodeCount_lower (N : ℝ)
+  have hM : 256 ≤ highBandKernelDyadicNodeCount (N : ℝ) := by
+    calc
+      256 = 64 * 4 := by norm_num
+      _ ≤ 64 * (Real.log (N : ℝ)) ^ 2 :=
+        mul_le_mul_of_nonneg_left (by nlinarith) (by norm_num)
+      _ ≤ (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) := hMlower
+  have hwindow :
+      8 * (9 * (Real.log (N : ℝ)) ^ 2) ≤
+        3 * (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) := by
+    calc
+      8 * (9 * (Real.log (N : ℝ)) ^ 2)
+          = 72 * (Real.log (N : ℝ)) ^ 2 := by ring
+      _ ≤ 768 * (Real.log (N : ℝ)) ^ 2 := by positivity
+      _ ≤ 3 * (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) := by
+        nlinarith [hMlower]
+  exact highBandDyadicInteriorPairSet_trapezoid_error
+    N Y (9 * (Real.log (N : ℝ)) ^ 2) H J
+    (highBandKernelDyadicNodeCount N)
+    hH (by positivity) hM hwindow
+
 end ThreeTen
 end DirichletDivisor
