@@ -306,30 +306,46 @@ also user-build-confirmed green. Neither theorem yet proves an explicit
 uniform asymptotic bound for the accumulated sum. The module and umbrella
 import are user-build-confirmed green.
 
-**Clean-restart total-time envelope (source-added 2026-12-20; not yet build-confirmed):**
-`HighBandBinaryQuotientTM2TotalTime.lean` now contains:
-- the exact recurrence
+**Full public-input subpower runtime (source-added 2026-12-20; latest commits not yet locally build-confirmed):**
+`HighBandBinaryQuotientTM2TotalTime.lean` now includes:
+- the exact repeated-minFac count recurrence
   `highBandRepeatedMinFacCount q = highBandRepeatedMinFacCount (q / Nat.minFac q) + 1`;
-- a real-power envelope for the square of binary input size;
-- an explicit one-round budget bounded by the minFac bit-time plus
+- a real-power envelope for the square of the binary input length;
+- the restart-round budget, including the quadratic dispatcher suffix, bounded by
+  the single-call minFac time plus
   `400*(progNodeCount binaryQuotientProgram+1)*(L+1)^2`;
-- a real-valued strong-induction theorem summing a uniform per-round allowance;
-- `quotientRestartFactorization_halts_evalsInTime_rpow_envelope`, which,
-  assuming `HighBandSubexponentialBitTime M.machine.time`, bounds the total
-  clean-restart repeated-factorization execution by `C*q^(2*epsilon)`.
-This is a conditional clean-restart time result only. It has not been locally
-compiled, and it does not yet bound the initial public-input round or package
-the entire public machine as `TM2OutputsInTime`.
+- the matching initial-public-round bound, including prelude, first minFac call,
+  compiled restoring division, and dispatcher suffix;
+- a real-valued induction composing the initial round with all subsequent
+  clean-restart rounds;
+- `quotientInitialFactorization_halts_evalsInTime_rpow_envelope`, which,
+  assuming `HighBandSubexponentialBitTime M.machine.time`, gives a timed
+  public-input-to-halt trace bounded by `C*n^(2*epsilon)`.
 
-**Remaining factoring-runtime obligations:** (1) validate the new source-level
-dispatcher suffix and clean-restart subpower proofs in the local build;
-(2) derive the matching uniform quantitative bound for the initial
-public-input round and compose it with the clean-restart estimate; (3) combine
-that full timed execution with the already-green accumulator/product
-correctness result and package the public combined machine as one
-`TM2OutputsInTime` witness. The public-input-to-halt termination trace is
-already green; the remaining work is quantitative packaging, not another
-reachability bridge.
+**Timed decoded-output correctness (source-added 2026-12-20; latest module not yet locally build-confirmed):**
+`HighBandBinaryQuotientTM2TimedCorrectness.lean` combines that timed
+public-input execution with the independent accumulator correctness theorem.
+A uniqueness-of-halted-endpoint lemma for the deterministic TM2 table
+identifies the exact final configuration, yielding in one theorem:
+the timed halt, the decoded factor sequence, product equal to the input,
+and the same `C*n^(2*epsilon)` bound. This is stronger than having the
+timed and arithmetic-correctness theorems separately.
+
+**Validation boundary:** the earlier clean-restart / dispatcher batch was
+user-confirmed build-green. The subsequent initial-round quantitative
+extension (commits `6a25045`, `14f25bb`), terminal timer bridge
+(`2ca4b6e`), and the new timed-correctness module are newer source additions
+and have not yet been validated by the user's local build. Do not yet treat
+the full public (n^{2epsilon}) statement or the combined correctness theorem
+as compiled.
+
+**Remaining factoring-runtime obligations:** (1) validate the latest source
+batch in the local build; (2) determine whether the actual halted stack state
+matches Mathlib's canonical `TM2OutputsInTime` halt-list shape, or formalize
+the appropriate output-view adapter; (3) if a canonical output witness is
+needed, complete that packaging without changing the underlying runtime
+bound. The public-input-to-halt trace and the decoded product theorem already
+exist separately; their latest timed composition is now source-added.
 
 **New source-level stack-growth estimate (added 2026-12-20; local build pending):**
 `HighBandBinaryQuotientProgStackBounds.lean` proves that for any well-formed
