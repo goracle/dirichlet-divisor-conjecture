@@ -73,9 +73,10 @@ noncomputable def highBandKernelPeriodicFunction (ξ : ℝ) :
       (highBandKernelPeriodicIntegrand ξ),
     AddCircle.liftIoc_continuous
       (by
-        rw [highBandKernelPeriod]
-        norm_num
-        exact highBandKernelPeriodicIntegrand_left_endpoint ξ)
+        rw [highBandKernelPeriod,
+          show (2 / 3 : ℝ) + 4 / 3 = 2 by norm_num]
+        rw [highBandKernelPeriodicIntegrand_left_endpoint,
+          highBandKernelPeriodicIntegrand_right_endpoint])
       (by
         simpa only [highBandKernelPeriod, show (2 / 3 : ℝ) + 4 / 3 = 2 by norm_num]
           using highBandKernelPeriodicIntegrand_continuousOn ξ)⟩
@@ -103,21 +104,49 @@ theorem highBandKernelPeriodicFourierCoeff_eq
   simp only [smul_eq_mul]
   have hpoint :
       ∀ v ∈ Set.uIcc (2 / 3 : ℝ) 2,
-        AddCircle.fourier (-n) (v : AddCircle (4 / 3)) •
+        AddCircle.fourier (-n) (v : AddCircle (2 - 2 / 3)) •
             highBandKernelPeriodicIntegrand ξ v =
           highBandKernelPeriodicIntegrand
             (ξ - (3 / 4 : ℝ) * (n : ℝ)) v := by
     intro v hv
     rw [Set.uIcc_of_le (by norm_num : (2 / 3 : ℝ) ≤ 2)] at hv
     rw [AddCircle.fourier_coe_apply, smul_eq_mul,
-      highBandKernelPeriodicIntegrand, highBandKernelPeriodicIntegrand]
-    rw [Complex.exp_add]
-    congr 2
-    push_cast
-    ring
+      highBandKernelPeriodicIntegrand]
+    have hphase :
+        (2 * Real.pi * Complex.I * (-(n : ℤ)) * v /
+            (2 - 2 / 3 : ℝ)) +
+          (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I) =
+          (((2 * Real.pi *
+            (ξ - (3 / 4 : ℝ) * (n : ℝ)) * v : ℝ) : ℂ) *
+              Complex.I) := by
+      push_cast
+      norm_num
+      ring
+    calc
+      Complex.exp
+          (2 * Real.pi * Complex.I * (-(n : ℤ)) * v /
+            (2 - 2 / 3 : ℝ)) *
+          (((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+            Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I))
+        = ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+            (Complex.exp
+              (2 * Real.pi * Complex.I * (-(n : ℤ)) * v /
+                (2 - 2 / 3 : ℝ)) *
+             Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) *
+               Complex.I)) := by ring
+      _ = ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
+            Complex.exp
+              ((2 * Real.pi * Complex.I * (-(n : ℤ)) * v /
+                  (2 - 2 / 3 : ℝ)) +
+                (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)) := by
+              rw [← Complex.exp_add]
+      _ = highBandKernelPeriodicIntegrand
+            (ξ - (3 / 4 : ℝ) * (n : ℝ)) v := by
+              rw [hphase]
+              rfl
   have hintegral :
       (∫ v in (2 / 3 : ℝ)..2,
-          AddCircle.fourier (-n) (v : AddCircle (4 / 3)) •
+          AddCircle.fourier (-n) (v : AddCircle (2 - 2 / 3)) •
             highBandKernelPeriodicIntegrand ξ v) =
         ∫ v in (2 / 3 : ℝ)..2,
           highBandKernelPeriodicIntegrand
