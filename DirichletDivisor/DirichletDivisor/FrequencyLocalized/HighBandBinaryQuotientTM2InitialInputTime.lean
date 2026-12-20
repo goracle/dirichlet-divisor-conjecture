@@ -232,7 +232,7 @@ theorem quotientInitialRestorePass_evalsTo
     intro S state hInv
     have hSource :=
       highBandMinFacPersistent_restoreInput_done M S
-        (persistentControllerEmbedState M state) hInv
+        state hInv
     have hLift := persistentControllerStep_lift M phase (by decide)
       (highBandMinFacPersistentCfg M (Sum.inr phase) state S) rfl
     rw [hSource] at hLift
@@ -336,7 +336,7 @@ theorem quotientRestartLoadInput_evalsTo
     intro S state hInv
     have hSource :=
       highBandMinFacPersistent_loadInput_done M S
-        (persistentControllerEmbedState M state) hInv
+        state hInv
     have hLift := persistentControllerStep_lift M phase (by decide)
       (highBandMinFacPersistentCfg M (Sum.inr phase) state S) rfl
     rw [hSource] at hLift
