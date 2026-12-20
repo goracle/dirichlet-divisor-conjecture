@@ -290,5 +290,39 @@ theorem ratInvFx_error (p P Q : ℕ) (hP : 10 ≤ P) (vn : ℤ) (vd : ℕ) (hvn 
     rw [e, abs_neg]
     linarith [(abs_le.1 h).1, (abs_le.1 h).2, abs_le.1 h]
 
+/-- **Fixed-point Watson evaluator from rational data.**  For `σ = sn/sd`, `v = vn/vd`, the integer
+program `watsonFx p N (rhoRe …) (ratInvFx …)` approximates `watsonApprox σ v N`, with every error
+term explicit.  The two side conditions are the regime hypotheses (`2Nρ ≤ 1/2` follows from
+`4N+2 ≤ w`; the second is an accuracy requirement on the chosen `p, P`). -/
+theorem watsonEval_error (p P Q N : ℕ) (hP : 10 ≤ P) (sn vn : ℤ) (sd vd : ℕ)
+    (hsn : 0 < sn) (hvn : 0 < vn) (hsd : 0 < sd) (hvd : 0 < vd) (σ v : ℝ)
+    (hσ : σ = (sn : ℝ) / sd) (hv : v = (vn : ℝ) / vd)
+    (hρ : 2 * (N : ℝ) * (σ / (2 * Real.pi * v ^ 2)) ≤ 1 / 2)
+    (hγ : 2 * (N : ℝ) *
+      (1 / 2 ^ (p + 1) + σ * (20 * ((P : ℝ) + 1) / 2 ^ P) / (12 * v ^ 2)) ≤ 1 / 4) :
+    ‖GFx.val p (GFx.watsonFx p N (rhoRe p P sn vn sd vd) (ratInvFx p P Q vn vd)) -
+        watsonApprox σ v N‖ ≤
+      1 / 2 ^ p +
+        (1 / (6 * v) + 2 * (1 / 2 ^ (p + 1) +
+            (4 * (1 / 2 ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v))) *
+          ((N : ℝ) * (4 * (2 * (N : ℝ) *
+            (1 / 2 ^ (p + 1) + σ * (20 * ((P : ℝ) + 1) / 2 ^ P) / (12 * v ^ 2)) +
+              1 / 2 ^ p))) +
+        2 * (1 / 2 ^ (p + 1) +
+            (4 * (1 / 2 ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v)) * (N : ℝ) := by
+  have hsn' : (0 : ℝ) < sn := by exact_mod_cast hsn
+  have hvn' : (0 : ℝ) < vn := by exact_mod_cast hvn
+  have hsd' : (0 : ℝ) < sd := by exact_mod_cast hsd
+  have hvd' : (0 : ℝ) < vd := by exact_mod_cast hvd
+  have hσ0 : 0 < σ := by rw [hσ]; positivity
+  have hv0 : 0 < v := by rw [hv]; positivity
+  exact watsonFx_error σ v hv0 hσ0 p N (rhoRe p P sn vn sd vd) (ratInvFx p P Q vn vd)
+    (1 / 2 ^ (p + 1) + σ * (20 * ((P : ℝ) + 1) / 2 ^ P) / (12 * v ^ 2))
+    (2 * (1 / 2 ^ (p + 1) +
+      (4 * (1 / 2 ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v)))
+    (1 / (6 * v)) hρ (rhoRe_error p P hP sn vn sd vd hsn hvn hsd hvd σ v hσ hv) hγ
+    (by positivity) (ratInvFx_error p P Q hP vn vd hvn hvd v hv) (by positivity)
+    (norm_rate_inv_le v hv0)
+
 end ThreeTen
 end DirichletDivisor
