@@ -11,13 +11,25 @@
 > (`N^(29/90)` at current parameters, too slow) but re-balances to the exponent `11/36 ~ 0.3056` with `H=N^(1/18)`, `X0=N^(11/36)`, `Y=N^(13/36)`.
 > Decision: the target stays 3/10; the elementary route is insurance only.
 
-> **Current analytic implementation checkpoint (2026-12-20):** use
+> **Current analytic implementation checkpoint (2026-12-20; user-confirmed full build-green):** use
 > `notes/3-10_hiary_formalization_plan.md` §9.5 rather than this older
-> feasibility snapshot for the live Lemma 5.4-5.6 status. Since the 2026-12-17
-> assessment, source additions now include a uniform-in-`alpha` Fresnel
-> bound for the quadratic integral and a corresponding outer-`y` estimate,
-> plus endpoint/far-stationary-region bounds. These additions are present in
-> `QuadFresnel.lean` and `QuadAssemble.lean`, but are not yet build-confirmed.
+> feasibility snapshot for the live Lemma 5.4-5.6 status. The source additions
+> include a uniform-in-`alpha` Fresnel bound for the quadratic integral and a
+> corresponding outer-`y` estimate, plus endpoint/far-stationary-region
+> bounds in `QuadFresnel.lean` and `QuadAssemble.lean`. The user has now
+> confirmed a full repository build green across the current analytic and
+> factoring modules.
+>
+> **Effort-weighted assessment (2026-12-20):** the repeated-factorization
+> TM2 itself is about 90-95% complete under the explicit external single-call
+> minFac hypothesis: public-input execution, halting, canonical decoded
+> output/product correctness, and subpower timed-output packaging are green.
+> The combined high-mode/factoring path is about 85-90%, with the new
+> whole-factorization-machine-to-window-ledger bridge source-added but still
+> awaiting local build validation. The complete 3/10 formalization is only
+> about 50-55% overall: the actual Hiary evaluator and final all-regime error
+> and runtime assembly remain major independent work packages. These are
+> effort estimates, not theorem-coverage percentages.
 
 ## Authoritative live checkpoint (2026-12-20; timed public-input-to-halt build-green)
 
@@ -382,7 +394,7 @@ are committed, but have not yet been covered by the user's green build.
 `HighBandFactorizationMachineBridge` module. If green, the repeated-
 factorization machine and the high-band once-per-product arithmetic ledger
 will be connected under the same explicit external minFac hypothesis. The
-remaining high-mode work is then global assembly with the analytic
+remaining high-mode work is then primarily assembly with the analytic
 interior/tail identity and the other frequency regimes; the external
 single-call minFac theorem remains conditional and is not being presented as
 a locally re-proved result.
