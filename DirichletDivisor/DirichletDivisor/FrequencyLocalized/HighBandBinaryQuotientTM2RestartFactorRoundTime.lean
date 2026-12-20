@@ -355,7 +355,13 @@ theorem quotientRestartFactorRound_evalsInTime
       quotientPrepareDividendRunStacks_dividend M SLoaded cofactorBits
     rw [show SLoaded (quotientStack M quotientDividendNRIndex) = [] by
       simp [SLoaded]] at h
-    simpa [SPrepared, quotientDividendWord] using h
+    change quotientPrepareDividendRunStacks M SLoaded cofactorBits
+        (quotientStack M quotientDividendNRIndex) = false :: cofactorBits.reverse
+    first
+      | exact h
+      | (rw [h]; simp [quotientDividendWord])
+      | (convert h using 2; simp [quotientDividendWord])
+      | simpa [quotientDividendWord] using h
 
   have hWidth :
       Sret (quotientStack M quotientDividendWidthIndex) =
@@ -366,7 +372,14 @@ theorem quotientRestartFactorRound_evalsInTime
       quotientPrepareDividendRunStacks_width M SLoaded cofactorBits
     rw [show SLoaded (quotientStack M quotientDividendWidthIndex) = [] by
       simp [SLoaded]] at h
-    simpa [SPrepared, quotientWidthWord] using h
+    change quotientPrepareDividendRunStacks M SLoaded cofactorBits
+        (quotientStack M quotientDividendWidthIndex) =
+      List.replicate (cofactorBits.length + 1) true
+    first
+      | exact h
+      | (rw [h]; simp [quotientWidthWord])
+      | (convert h using 2; simp [quotientWidthWord])
+      | simpa [quotientWidthWord] using h
 
   have hScratch :
       ∀ i : Fin nStacks,
