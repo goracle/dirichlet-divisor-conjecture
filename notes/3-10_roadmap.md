@@ -62,7 +62,7 @@ each source `seq` contributes its own extra jump, and even a source
 `skip` consumes one TM2 transition. The user has confirmed the build green
 for this exact count theorem.
 
-**Timed wrapper lift and numerical quotient bound (source-added; build pending):**
+**Timed wrapper lift and numerical quotient bound (user-confirmed green):**
 `HighBandBinaryQuotientTM2CompileTimeLift.lean` lifts the actual
 `EvalsTo` witness into the combined minFac/quotient table over an arbitrary
 live wrapper stack family. It preserves the exact transition count and
@@ -82,7 +82,7 @@ packages this as a timed subroutine theorem over arbitrary live wrapper
 stacks. These modules were added after the user's last green build and
 remain build-pending.
 
-**Controller-loop transition counts (source-added; build pending):**
+**Controller-loop transition counts (user-confirmed green):**
 `HighBandBinaryQuotientTM2ControllerTime.lean` applies the reusable
 `bits.length + 1` timing lemma to factor capture, dividend preparation,
 factor-to-divisor transfer, quotient-output streaming, cofactor restoration,
@@ -98,16 +98,30 @@ overlook:
 - width restoration: exactly `w + 1` transitions for the `w` stashed
   markers, including the final transition into divisor transfer.
 
-These timing declarations and the aggregator import were added after the
-latest user-confirmed green build. They remain build-pending; do not treat
-these counts as validated until the next local `lake build`.
+The user has now confirmed the full repository build green with these
+declarations and their aggregator import. The exact transition counts in
+this section are therefore build-validated.
 
-**Remaining single-table complexity obligation:** add counted traces for
-public-input copy/restore, initial/restart input loading, and any remaining
-phase dispatch overhead; then compose the per-round timed minFac call,
-factor-save/setup, quotient run, output streaming, cofactor restoration,
-cleanup, and restart costs across the repeated cofactor sequence. Finally
-package the public combined machine as one `TM2OutputsInTime` witness.
+**Persistent input-transfer timings (source-added; build pending):**
+`HighBandBinaryQuotientTM2InitialInputTime.lean` adds exact
+`StateTransition.EvalsTo` counts in the combined table for:
+- initial public-input copy to scratch: `bits.length + 1`;
+- scratch restoration to both the embedded minFac input and persistent
+  cofactor: `bits.length + 1`;
+- restart next-input buffer reload to the embedded minFac input:
+  `bits.length + 1`.
+
+These are actual persistent-controller transitions lifted through the
+combined finite table, not abstract list-operation counts. The new module is
+imported by `FrequencyLocalized.lean`, but this latest addition has not yet
+been user-build-validated.
+
+**Remaining single-table complexity obligation:** compose the counted initial
+copy and restore passes, count any remaining phase-dispatch overhead, and
+compose the per-round timed minFac call, factor-save/setup, quotient run,
+output streaming, cofactor restoration, cleanup, and restart costs across
+the repeated cofactor sequence. Finally package the public combined machine
+as one `TM2OutputsInTime` witness.
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
