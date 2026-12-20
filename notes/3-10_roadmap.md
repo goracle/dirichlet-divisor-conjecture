@@ -82,21 +82,32 @@ packages this as a timed subroutine theorem over arbitrary live wrapper
 stacks. These modules were added after the user's last green build and
 remain build-pending.
 
-**One-symbol controller-loop timings (source-added; build pending):**
-`HighBandBinaryQuotientTM2ControllerTime.lean` introduces a reusable
-induction theorem turning a stack-draining loop's one-step transition
-equations into an exact `EvalsTo` count of `bits.length + 1`. It applies
-this to factor capture, dividend preparation, and factor-to-divisor
-transfer. The module is imported by `FrequencyLocalized.lean`; it has not
-yet been user-build-validated.
+**Controller-loop transition counts (source-added; build pending):**
+`HighBandBinaryQuotientTM2ControllerTime.lean` applies the reusable
+`bits.length + 1` timing lemma to factor capture, dividend preparation,
+factor-to-divisor transfer, quotient-output streaming, cofactor restoration,
+and generic quotient-stack cleanup. The cleanup theorem is parameterized by
+the selected quotient stack and the finite statement table, so it covers
+each cleanup phase without reproving its list induction.
 
-**Remaining single-table complexity obligation:** time the remaining
-alignment, width restoration, quotient-output streaming, cofactor restoration,
-cleanup, public-input copy/restore, and restart loops; combine these costs
-with the repeated single-call minFac budgets; then package the complete public
-factorization execution as one `TM2OutputsInTime` witness. The quotient
-subroutine timing is now separated cleanly from the repeated wrapper timing.
- 
+The same module now counts the two setup loops whose costs are easy to
+overlook:
+- divisor alignment: exactly `w + 1` transitions for a width of `w`,
+  including the final empty-width test, whether each position matches a
+  factor marker or adds a zero;
+- width restoration: exactly `w + 1` transitions for the `w` stashed
+  markers, including the final transition into divisor transfer.
+
+These timing declarations and the aggregator import were added after the
+latest user-confirmed green build. They remain build-pending; do not treat
+these counts as validated until the next local `lake build`.
+
+**Remaining single-table complexity obligation:** add counted traces for
+public-input copy/restore, initial/restart input loading, and any remaining
+phase dispatch overhead; then compose the per-round timed minFac call,
+factor-save/setup, quotient run, output streaming, cofactor restoration,
+cleanup, and restart costs across the repeated cofactor sequence. Finally
+package the public combined machine as one `TM2OutputsInTime` witness.
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
