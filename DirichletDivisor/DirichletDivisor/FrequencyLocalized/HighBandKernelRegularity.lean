@@ -118,8 +118,11 @@ private theorem highBandKernel_integrand_difference_bound
     calc
       w * |Real.cos (2 * Real.pi * ξ * v) -
           Real.cos (2 * Real.pi * ζ * v)|
-          ≤ (9 / 4) * (4 * Real.pi * |ξ - ζ|) :=
-            mul_le_mul hw1 hcos (abs_nonneg _) (by positivity)
+          ≤ (9 / 4) * |Real.cos (2 * Real.pi * ξ * v) -
+              Real.cos (2 * Real.pi * ζ * v)| :=
+            mul_le_mul_of_nonneg_right hw1 (abs_nonneg _)
+      _ ≤ (9 / 4) * (4 * Real.pi * |ξ - ζ|) :=
+            mul_le_mul_of_nonneg_left hcos (by norm_num)
       _ = 9 * Real.pi * |ξ - ζ| := by ring
   change ‖w * Real.cos (2 * Real.pi * ξ * v) -
       w * Real.cos (2 * Real.pi * ζ * v)‖ ≤ _
