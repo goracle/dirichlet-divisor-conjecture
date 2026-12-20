@@ -7,6 +7,7 @@ public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Contr
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerNonterminalBranch
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerGadgets
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2NonterminalCleanupTime
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2TerminalTime
 
 @[expose] public section
 
@@ -35,6 +36,7 @@ open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientTM2NonterminalCleanupTime
+open HighBandBinaryQuotientTM2TerminalTime
 open HighBandBinaryQuotientPersistentLayout
 
 /-- Common upper bound for any quotient work stack after source division,
@@ -815,6 +817,60 @@ theorem binaryQuotientProgram_output_length_le
       highBandStripAux_length_le false
         (highBandBinaryDivStream d 0 bits).1 []
     _ = bits.length := by simp [hStreamLength]
+
+/-- The quotient-one branch clears five bounded work stacks, one
+two-symbol quotient scratch stack, and drains a one-symbol temporary buffer.
+Including its single dispatcher transition, its cost is at most 5*B(w)+10. -/
+theorem quotientTerminalBranch_steps_le
+    (M : HighBandMinFacMachine)
+    (S : QuotientTerminalCleanupStacks M)
+    (state : QuotientLiftGlobalState M)
+    (nrBits wBits dBits rBits seenBits : List Bool)
+    (hOut : S (quotientStack M ⟨sOUT, by decide⟩) = [true])
+    (hNext : S (nextInputBuffer M) = [])
+    (hQ : S (quotientStack M ⟨sQ, by decide⟩) = [])
+    (hNR : S (quotientStack M ⟨sNR, by decide⟩) = nrBits)
+    (hW : S (quotientStack M ⟨sW, by decide⟩) = wBits)
+    (hD : S (quotientStack M ⟨sD, by decide⟩) = dBits)
+    (hR : S (quotientStack M ⟨sR, by decide⟩) = rBits)
+    (hSeen : S (quotientStack M ⟨sSEEN, by decide⟩) = seenBits)
+    (w : ℕ)
+    (hNRlen : nrBits.length ≤ quotientDivisionStackLengthBound w)
+    (hWlen : wBits.length ≤ quotientDivisionStackLengthBound w)
+    (hDlen : dBits.length ≤ quotientDivisionStackLengthBound w)
+    (hRlen : rBits.length ≤ quotientDivisionStackLengthBound w)
+    (hSeenlen : seenBits.length ≤ quotientDivisionStackLengthBound w) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientPrepareNextInputLabel)
+        var := state
+        stk := S }
+      (some
+        { l := none
+          var := Sum.inr (.inl (.inr none))
+          stk :=
+            Function.update
+              (Function.update
+                (Function.update
+                  (Function.update
+                    (Function.update
+                      (Function.update
+                        (Function.update
+                          (quotientOneTerminalDispatchStacks M S)
+                          (quotientStack M ⟨sNR, by decide⟩) [])
+                        (quotientStack M ⟨sW, by decide⟩) [])
+                      (quotientStack M ⟨sD, by decide⟩) [])
+                    (quotientStack M ⟨sR, by decide⟩) [])
+                  (quotientStack M ⟨sSEEN, by decide⟩) [])
+                (quotientStack M ⟨sQ, by decide⟩) [])
+              (nextInputBuffer M) [] }),
+      hRun.steps ≤ 5 * quotientDivisionStackLengthBound w + 10 := by
+  obtain ⟨hRun, hSteps⟩ :=
+    quotientTerminalBranch_evalsTo M S state nrBits wBits dBits rBits seenBits
+      hOut hNext hQ hNR hW hD hR hSeen
+  refine ⟨hRun, ?_⟩
+  rw [hSteps]
+  omega
 
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
