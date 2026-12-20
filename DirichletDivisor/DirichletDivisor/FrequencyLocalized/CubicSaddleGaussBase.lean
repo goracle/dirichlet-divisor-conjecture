@@ -30,7 +30,6 @@ theorem saddle_tail_hasDerivAt (b T r : ℝ) (hb : 0 < b) (hT : 0 < T) :
   have h3 := (h2.exp).const_mul (-(1 / (2 * b * T)))
   refine h3.congr_deriv ?_
   field_simp
-  ring
 
 theorem saddle_tail_tendsto (b T : ℝ) (hb : 0 < b) :
     Tendsto (fun x : ℝ => -(1 / (2 * b * T)) * Real.exp (-(b * x ^ 2)))
