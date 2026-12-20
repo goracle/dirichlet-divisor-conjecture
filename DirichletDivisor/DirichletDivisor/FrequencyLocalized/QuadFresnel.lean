@@ -114,5 +114,32 @@ theorem quad_uniform_le (α β b : ℝ) (hβ : 0 < β) (hb : 0 ≤ b) :
   have h3 : 4 / Real.sqrt β = 2 / Real.sqrt β + 2 / Real.sqrt β := by ring
   linarith
 
+/-- **Lemma 5.5, outer `y`-integral, uniform in `α` and `θ`.**  The inner `x`-integral is
+`O(1/√β)` for every `y`, hence the double integral of `y^j e(c y³) ∫₀^w e((α-θy)x - βx²) dx`
+over `y ∈ [0,K]` is at most `K^{j+1} · 4/√β`. -/
+theorem lemma55_uniform (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K) (hw : 0 ≤ w) :
+    ‖∫ y in (0 : ℝ)..K,
+        (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))) *
+          ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤
+      K ^ j * (4 / Real.sqrt β) * K := by
+  have hB : ∀ y ∈ Set.uIoc (0 : ℝ) K,
+      ‖(((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))) *
+          ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤
+        K ^ j * (4 / Real.sqrt β) := by
+    intro y hy
+    rw [Set.uIoc_of_le hK] at hy
+    obtain ⟨hy0, hyK⟩ := hy
+    have hinner := quad_uniform_le (α - θ * y) β w hβ hw
+    have hexp : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))‖ = 1 := by
+      have := lin_exp_norm (c * y ^ 3) 1
+      push_cast at this
+      simpa using this
+    rw [norm_mul, norm_mul, hexp, mul_one, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg hy0.le]
+    exact mul_le_mul (pow_le_pow_left₀ hy0.le hyK j) hinner (norm_nonneg _) (pow_nonneg hK j)
+  have := intervalIntegral.norm_integral_le_of_norm_le_const hB
+  rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ K - 0), sub_zero] at this
+  exact this
+
 end ThreeTen
 end DirichletDivisor
