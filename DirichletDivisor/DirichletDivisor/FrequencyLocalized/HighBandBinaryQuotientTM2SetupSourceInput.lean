@@ -355,6 +355,48 @@ theorem quotientSetupAtDivision_scratch
         (quotientSourceStack_ne M i quotientFactorQIndex hQ)
         (quotientSourceStack_ne M i quotientFactorCountIndex hC)]
 
+/-- The four quotient-setup phases leave the persistent copy scratch
+buffer untouched. -/
+theorem quotientSetupAtDivision_preserves_persistentCopyScratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (factorBits : List Bool) (width : ℕ) :
+    quotientSetupAtDivision M S factorBits width
+        (persistentCopyScratch M) =
+      S (persistentCopyScratch M) := by
+  unfold quotientSetupAtDivision
+  have hFactorSave :=
+    quotientSaveFactorRunStacks_preserves M S factorBits
+      (persistentCopyScratch M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hAlign :=
+    quotientAlignRunStacks_preserves M
+      (quotientSaveFactorRunStacks M S factorBits) width factorBits.length
+      (persistentCopyScratch M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hWidth :=
+    quotientRestoreWidthRunStacks_preserves M
+      (quotientAlignRunStacks M
+        (quotientSaveFactorRunStacks M S factorBits) width factorBits.length)
+      width (persistentCopyScratch M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hTransfer :=
+    quotientTransferDivisorRunStacks_preserves M
+      (quotientRestoreWidthRunStacks M width
+        (quotientAlignRunStacks M
+          (quotientSaveFactorRunStacks M S factorBits) width factorBits.length))
+      factorBits.reverse (persistentCopyScratch M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  exact hTransfer.trans (hWidth.trans (hAlign.trans hFactorSave))
+
 /-- A minFac-return snapshot with the dividend already prepared is
 transformed by the real setup stack snapshots into a valid source input for
 the restoring-division program. The divisor stack is reconstructed from
