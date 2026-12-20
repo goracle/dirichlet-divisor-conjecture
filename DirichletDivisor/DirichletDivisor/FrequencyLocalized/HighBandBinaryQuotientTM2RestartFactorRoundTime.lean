@@ -359,9 +359,11 @@ theorem quotientRestartFactorRound_evalsInTime
         (quotientStack M quotientDividendNRIndex) = false :: cofactorBits.reverse
     first
       | exact h
-      | (rw [h]; simp [quotientDividendWord])
-      | (convert h using 2; simp [quotientDividendWord])
-      | simpa [quotientDividendWord] using h
+      | (refine h.trans ?_
+         first
+           | rfl
+           | (simp [quotientDividendWord]; done)
+           | (simp [quotientDividendWord]; rfl))
 
   have hWidth :
       Sret (quotientStack M quotientDividendWidthIndex) =
@@ -377,9 +379,11 @@ theorem quotientRestartFactorRound_evalsInTime
       List.replicate (cofactorBits.length + 1) true
     first
       | exact h
-      | (rw [h]; simp [quotientWidthWord])
-      | (convert h using 2; simp [quotientWidthWord])
-      | simpa [quotientWidthWord] using h
+      | (refine h.trans ?_
+         first
+           | rfl
+           | (simp [quotientWidthWord]; done)
+           | (simp [quotientWidthWord]; rfl))
 
   have hScratch :
       ∀ i : Fin nStacks,
