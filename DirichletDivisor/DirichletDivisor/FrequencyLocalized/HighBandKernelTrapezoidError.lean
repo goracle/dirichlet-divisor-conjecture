@@ -29,13 +29,8 @@ private def highBandPNatEquivNat : ℕ+ ≃ ℕ where
     omega
   right_inv n := by simp
 
-/-- The normalized real trapezoidal approximation to the active kernel.
-The periodized Fourier integrand has period 4/3, while its zero Fourier
-coefficient is (3/4) times the complex kernel, hence the factor 4/3. -/
-noncomputable def highBandKernelTrapezoidValue
-    (M : ℕ) (ξ : ℝ) : ℝ :=
-  (((4 / 3 : ℝ) : ℂ) *
-    highBandKernelDiscreteMean M ξ).re
+/-- Reuse `highBandKernelTrapezoidValue` from the finite-sample module;
+its normalization is the period 4/3 times the real sample mean. -/
 
 /-- The positive and negative noncentral coefficient sequences are summable
 because the full periodic Fourier coefficient sequence is summable and
