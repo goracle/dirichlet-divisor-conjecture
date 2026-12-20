@@ -177,10 +177,20 @@ restoration, plus the five actual cleanup stack lengths and five final tests.
 The source and aggregator import are committed, but this theorem awaits the
 next local build.
 
-**Remaining single-table timing obligation:** time the one- versus two-symbol
-nonterminal output-dispatch prefixes and the persistent input reload. Then
-compose these per-round bounds across the repeated cofactor sequence and
-package the public combined machine as one `TM2OutputsInTime` witness.
+**Timed even/odd nonterminal dispatch (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2DispatchTime.lean` proves that both the even and
+odd quotient output-dispatch statements execute in exactly one TM2
+transition. It also composes each one-step prefix with the exact timed
+nonterminal stream/restore/five-stack-cleanup suffix, returning prefix,
+suffix, and whole-run witnesses with the additive step-count identity.
+The two branches differ in their scratch seed (`[false]` versus
+`[bit,true]`) but use the same timed suffix. The source and umbrella import
+are committed, but the module awaits local build validation.
+
+**Remaining single-table timing obligation:** time the persistent input
+reload, then compose the per-round bounds across the repeated cofactor
+sequence and package the public combined machine as one `TM2OutputsInTime`
+witness.
 
 **Timed quotient-one terminal branch (source-added; awaiting build validation):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
