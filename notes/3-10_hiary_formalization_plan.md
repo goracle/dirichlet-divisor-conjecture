@@ -434,11 +434,12 @@ conditional `C*q^(2*epsilon)` real-power bound from a clean restart state.
 This new module has not been build-confirmed. The initial-public-round estimate and full public-input composition are now
 source-added in `HighBandBinaryQuotientTM2TotalTime.lean`:
 under `HighBandSubexponentialBitTime M.machine.time`, the whole timed trace is
-bounded by `C*n^(2*epsilon)`. A new module,
-`HighBandBinaryQuotientTM2TimedCorrectness.lean`, further identifies the
-timed endpoint with the independently proved decoded-factor/product
-endpoint, so the runtime and arithmetic correctness are combined. These
-latest additions are not yet locally build-confirmed. The remaining output
-packaging question is whether the actual final stack family equals
-Mathlib's canonical `TM2OutputsInTime` halt-list configuration or
-requires a small output-view adapter.
+bounded by `C*n^(2*epsilon)`. The latest
+`HighBandBinaryQuotientTM2TimedCorrectness.lean` also carries the exact
+halt-list stack invariant and exposes a genuine Mathlib
+`TM2OutputsInTime` witness; its output accumulator decodes to the canonical
+minFac factor sequence and has product n. The final-stack lemmas,
+quantitative endpoint strengthening, and this output packaging are all
+source-added but not yet locally build-confirmed. The next task after the
+build is to connect the minFac machine's subexponential bit-time premise to
+the explicit factoring-machine assumptions in the main analytic theorem.
