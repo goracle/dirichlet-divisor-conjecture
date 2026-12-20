@@ -323,8 +323,13 @@ by terminal and nonterminal cleanup. The generic lemma and its specialization
 are committed and imported by the umbrella module. Claude's follow-up source
 correction in commit `da388b2` adjusts the `Function.update` direction,
 sequential arithmetic, and Bool-typed loop hypotheses; the latest version
-still has not been validated by the user's local build. It does not yet prove
-the dispatcher suffix bound on its own.
+still has not been validated by the user's local build. The new
+`HighBandBinaryQuotientTM2CleanupLengthBound.lean` then packages the five
+actual terminal/nonterminal cleanup-stack estimates into
+`quotientFiveCleanupStackLengths_le`, each bounded by
+`B(w) = w + w(14w+21)+7w+7 = 14w^2+29w+7`, conditional on the post-division
+stack-view identity. This second layer is also source-added and unvalidated;
+neither theorem yet supplies the complete dispatcher-suffix bound.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
