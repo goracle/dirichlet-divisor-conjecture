@@ -420,10 +420,12 @@ Airy-type evaluators and the rotated Gaussian are the main new analysis (no Airy
 TM2 wrapper: the full timed public-input factorization (`InitialFactorizationTime`,
 `RestartFactorizationTime`) is now user-build-confirmed as `exists final, exists steps, Nonempty (EvalsToInTime ...) /\ final.l = none`.
 The newly added `ProgStackBounds` source lemma and its follow-up correction (`da388b2`) are
-present but not yet build-confirmed. `HighBandBinaryQuotientTM2CleanupLengthBound.lean` now packages
-the five terminal/nonterminal cleanup stack estimates into a common quadratic width bound
-`B(w)=14w^2+29w+7`. `quotientResultWrapperStacks_at_quotient` proves the concrete source-to-wrapper
-stack identity, and new stream/restoration preservation lemmas show the five lengths are unchanged
-until cleanup begins. `quotientFiveCleanupStackLengths_after_stream_restore_le` packages the result.
-These additions are not yet build-confirmed; proving the entire branch-suffix majorant and summing
-round budgets remain open.
+present but not yet build-confirmed. `HighBandBinaryQuotientTM2CleanupLengthBound.lean` packages
+the five terminal/nonterminal cleanup stack estimates into
+`B(w)=14w^2+29w+7`; the concrete source-to-wrapper stack identity and preservation through
+dispatcher writes, output streaming, and cofactor restoration are also proved at source level.
+The extension of `HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime.lean` now gives
+an explicit dispatcher-suffix overhead
+`2L+5B(L+1)+10 = 70L^2+287L+260`, where `L=(encodeNat q).length`.
+These additions are source-added but not yet build-confirmed. The global summation over
+successive minFac calls, compiled division, and wrapper costs remains open.
