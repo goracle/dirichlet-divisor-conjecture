@@ -3,7 +3,7 @@
 Status: design checkpoint with an initial source layer, not yet
 build-validated. `HighBandEtaFourierCoefficients.lean` now defines the
 period-2 eta periodization, proves
-`c[n]=(1/2) Fs(0,0,-n/2)), derives the explicit Gevrey coefficient decay,
+`c[n]=(1/2) Fs(0,0,-n/2)`, derives the explicit Gevrey coefficient decay,
 and proves absolute summability. It is not imported by the FrequencyLocalized
 umbrella and was added after the last user-confirmed green build. The source
 baseline through `41301721` remains the last explicitly confirmed build.
