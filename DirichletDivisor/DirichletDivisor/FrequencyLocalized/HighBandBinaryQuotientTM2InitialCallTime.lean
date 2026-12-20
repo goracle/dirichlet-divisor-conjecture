@@ -536,7 +536,12 @@ theorem quotientInitialToDivisionReturn_evalsInTime
             progNodeCount binaryQuotientProgram *
               ((false :: (Computability.encodeNat n).reverse).length *
                 (14 * ((Computability.encodeNat n).length + 1) + 21) +
-                7 * ((Computability.encodeNat n).length + 1) + 8)))) := by
+                7 * ((Computability.encodeNat n).length + 1) + 8))))
+      ∧ HighBandBinaryQuotientSetupStart M
+          (Computability.encodeNat n)
+          (Computability.encodeNat (Nat.minFac n))
+          (quotientMinFacStacksOver M base
+            (highBandMinFacHaltConfig M n).stk) := by
   classical
   obtain ⟨base, hInitialNonempty, hSetup⟩ :=
     quotientInitialToMinFacReturn_evalsInTime M n
@@ -631,9 +636,10 @@ theorem quotientInitialToDivisionReturn_evalsInTime
               (14 * ((Computability.encodeNat n).length + 1) + 21) +
               7 * ((Computability.encodeNat n).length + 1) + 8)) := rfl
 
-  refine ⟨base, finalState, ?_⟩
-  rw [hInitialBound, hFactorBound] at hAllBound
-  exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+  refine ⟨base, finalState, ?_, ?_⟩
+  · rw [hInitialBound, hFactorBound] at hAllBound
+    exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+  · simpa [Sret, factorBits, cofactorBits, c₁] using hInitialSetup
 
 end HighBandBinaryQuotientTM2InitialCallTime
 end ThreeTen
