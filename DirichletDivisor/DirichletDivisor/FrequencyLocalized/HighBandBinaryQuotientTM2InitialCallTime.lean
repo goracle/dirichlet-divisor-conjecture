@@ -504,17 +504,16 @@ complete timed quotient execution; the dispatcher suffix and later restart
 rounds are separate. -/
 theorem quotientInitialToDivisionReturn_evalsInTime
     (M : HighBandMinFacMachine) (n : ℕ) (hn : 0 < n) :
-    ∃ finalState : Option Bool,
-      Nonempty (StateTransition.EvalsToInTime
+    ∃ base : QuotientAuxStackFamily M,
+      ∃ finalState : Option Bool,
+        Nonempty (StateTransition.EvalsToInTime
         (Turing.TM2.step (highBandMinFacQuotientProgram M))
         (Turing.initList (highBandMinFacQuotientFinTM2 M)
           (highBandMinFacQuotientInput M n))
         (some (quotientLiftCfgOver M quotientControllerDivisionReturnLabel
           (quotientSetupAtDivision M
             (quotientMinFacStacksOver M
-              (Classical.choose
-                (Classical.choose
-                  (quotientInitialToMinFacReturn_evalsInTime M n)))
+              (base)
               (highBandMinFacHaltConfig M n).stk)
             (Computability.encodeNat (Nat.minFac n))
             ((Computability.encodeNat n).length + 1))
@@ -523,9 +522,7 @@ theorem quotientInitialToDivisionReturn_evalsInTime
               (quotientControllerSourceStackView M
                 (quotientSetupAtDivision M
                   (quotientMinFacStacksOver M
-                    (Classical.choose
-                      (Classical.choose
-                        (quotientInitialToMinFacReturn_evalsInTime M n)))
+                    (base)
                     (highBandMinFacHaltConfig M n).stk)
                   (Computability.encodeNat (Nat.minFac n))
                   ((Computability.encodeNat n).length + 1)))))))
@@ -588,7 +585,7 @@ theorem quotientInitialToDivisionReturn_evalsInTime
         (Prog.exec binaryQuotientProgram
           (quotientControllerSourceStackView M
             (quotientSetupAtDivision M Sret factorBits
-              (cofactorBits.length + 1))))
+              (cofactorBits.length + 1)))))
 
   let hFactorRun :
       StateTransition.EvalsTo
@@ -631,7 +628,7 @@ theorem quotientInitialToDivisionReturn_evalsInTime
               (14 * ((Computability.encodeNat n).length + 1) + 21) +
               7 * ((Computability.encodeNat n).length + 1) + 8)) := rfl
 
-  refine ⟨finalState, ?_⟩
+  refine ⟨base, finalState, ?_⟩
   rw [hInitialBound, hFactorBound] at hAllBound
   exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
