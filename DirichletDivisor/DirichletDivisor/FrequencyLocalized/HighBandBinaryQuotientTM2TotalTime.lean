@@ -69,7 +69,7 @@ theorem highBand_nat_size_add_one_sq_rpow_envelope
   have hnatLog :
       (Nat.log 2 q : ℝ) ≤ Real.log (q : ℝ) / Real.log 2 := by
     have h := Real.natLog_le_logb q 2
-    rw [Real.log_div_log] at h
+    rw [← Real.log_div_log] at h
     exact h
   have hsize :
       (Nat.size q : ℝ) + 1 ≤ A * (Real.log (q : ℝ) + 1) := by
