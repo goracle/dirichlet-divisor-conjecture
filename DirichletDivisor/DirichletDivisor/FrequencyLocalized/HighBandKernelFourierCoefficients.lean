@@ -175,5 +175,55 @@ theorem highBandKernelPeriodicFourierCoeff_norm_le
       (ξ - (3 / 4 : ℝ) * (n : ℝ)))
     (by norm_num)
 
+
+
+/-- The Fourier coefficient of the continuous circle-valued periodization
+is exactly the interval coefficient defined above. -/
+theorem highBandKernelPeriodicFunction_fourierCoeff_eq
+    (ξ : ℝ) (n : ℤ) :
+    AddCircle.fourierCoeff (highBandKernelPeriodicFunction ξ) n =
+      highBandKernelPeriodicFourierCoeff ξ n := by
+  letI : Fact (0 < highBandKernelPeriod) :=
+    ⟨by unfold highBandKernelPeriod; norm_num⟩
+  change AddCircle.fourierCoeff
+    (AddCircle.liftIoc highBandKernelPeriod (2 / 3)
+      (highBandKernelPeriodicIntegrand ξ)) n = _
+  rw [AddCircle.fourierCoeff_liftIoc_eq]
+  unfold highBandKernelPeriodicFourierCoeff
+  have hperiod :
+      (2 / 3 : ℝ) + highBandKernelPeriod = 2 := by
+    unfold highBandKernelPeriod
+    norm_num
+  simpa only [hperiod] using
+    (show AddCircle.fourierCoeffOn
+        (lt_add_of_pos_right (2 / 3 : ℝ)
+          (Fact.out : 0 < highBandKernelPeriod))
+        (highBandKernelPeriodicIntegrand ξ) n =
+      AddCircle.fourierCoeffOn
+        (show (2 / 3 : ℝ) < 2 by norm_num)
+        (highBandKernelPeriodicIntegrand ξ) n by
+          congr 1
+          exact Subsingleton.elim _ _)
+
+/-- Once the shifted-kernel coefficients are summable, the continuous
+periodization has its ordinary Fourier-series expansion at every point of
+the circle. This is the precise Fourier-series interface used by the
+finite trapezoidal sampling identity. -/
+theorem highBandKernelPeriodicFunction_fourier_hasSum
+    (ξ : ℝ) (x : AddCircle highBandKernelPeriod)
+    (hcoeff : Summable (highBandKernelPeriodicFourierCoeff ξ)) :
+    HasSum
+      (fun n : ℤ =>
+        highBandKernelPeriodicFourierCoeff ξ n • AddCircle.fourier n x)
+      (highBandKernelPeriodicFunction ξ x) := by
+  letI : Fact (0 < highBandKernelPeriod) :=
+    ⟨by unfold highBandKernelPeriod; norm_num⟩
+  have hsum :
+      Summable (AddCircle.fourierCoeff
+        (highBandKernelPeriodicFunction ξ)) := by
+    simpa only [highBandKernelPeriodicFunction_fourierCoeff_eq] using hcoeff
+  simpa only [highBandKernelPeriodicFunction_fourierCoeff_eq] using
+    (AddCircle.hasSum_fourier_series_apply_of_summable hsum x)
+
 end ThreeTen
 end DirichletDivisor
