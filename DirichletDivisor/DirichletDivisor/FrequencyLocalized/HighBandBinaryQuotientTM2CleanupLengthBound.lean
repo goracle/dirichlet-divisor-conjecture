@@ -4,6 +4,8 @@ public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientProgStac
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2PostDivision
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2SetupSourceInput
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerRestartRun
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerNonterminalBranch
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerGadgets
 
 @[expose] public section
 
@@ -363,6 +365,166 @@ theorem quotientFiveCleanupStackLengths_after_stream_restore_le
           (SPost (quotientStack M ⟨sSEEN, by decide⟩)).length := by
             rw [hSeenRestore, hSeenStream]
       _ ≤ quotientDivisionStackLengthBound w := hBase.2.2.2.2
+
+private theorem quotientCleanupIndex_ne_out
+    (i : Fin nStacks) (h : i ≠ ⟨sOUT, by decide⟩) :
+    quotientStack M i ≠ quotientStack M ⟨sOUT, by decide⟩ := by
+  intro heq
+  exact h (quotientStack_injective M heq)
+
+private theorem quotientCleanupIndex_ne_q
+    (i : Fin nStacks) (h : i ≠ ⟨sQ, by decide⟩) :
+    quotientStack M i ≠ quotientStack M ⟨sQ, by decide⟩ := by
+  intro heq
+  exact h (quotientStack_injective M heq)
+
+/-- The even dispatcher changes sOUT, nextInputBuffer, and sQ only.
+Every one of the five cleanup stacks is therefore unchanged. -/
+theorem quotientEvenDispatch_preserves_cleanup_stack
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bits : List Bool) (i : Fin nStacks)
+    (hOut : i ≠ ⟨sOUT, by decide⟩)
+    (hQ : i ≠ ⟨sQ, by decide⟩) :
+    quotientEvenNonterminalDispatchStacks M S bits
+      (quotientStack M i) = S (quotientStack M i) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  have hOut' := quotientCleanupIndex_ne_out M i hOut
+  have hQ' := quotientCleanupIndex_ne_q M i hQ
+  have hNext := quotientStack_ne_nextInput M i
+  unfold quotientEvenNonterminalDispatchStacks quotientStreamOutStack
+    quotientStreamScratchStack
+  rw [Function.update_of_ne hQ',
+    Function.update_of_ne hNext,
+    Function.update_of_ne hOut']
+  rfl
+
+/-- The odd dispatcher also changes only sOUT, nextInputBuffer, and sQ,
+although it writes those stacks in two successive rounds. -/
+theorem quotientOddDispatch_preserves_cleanup_stack
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (bit : Bool) (bits : List Bool) (i : Fin nStacks)
+    (hOut : i ≠ ⟨sOUT, by decide⟩)
+    (hQ : i ≠ ⟨sQ, by decide⟩) :
+    quotientOddAfterSecondScratchPush M S bit bits
+      (quotientStack M i) = S (quotientStack M i) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  have hOut' := quotientCleanupIndex_ne_out M i hOut
+  have hQ' := quotientCleanupIndex_ne_q M i hQ
+  have hNext := quotientStack_ne_nextInput M i
+  unfold quotientOddAfterSecondScratchPush
+    quotientOddAfterSecondBufferPush
+    quotientOddAfterSecondPop
+    quotientOddAfterFirstScratchPush
+    quotientOddAfterFirstBufferPush
+    quotientOddAfterFirstPop
+  rw [Function.update_of_ne hQ',
+    Function.update_of_ne hNext,
+    Function.update_of_ne hOut',
+    Function.update_of_ne hQ',
+    Function.update_of_ne hNext,
+    Function.update_of_ne hOut']
+  rfl
+
+/-- Transfer the five bounds from the post-division wrapper to the even
+dispatcher snapshot. -/
+theorem quotientEvenDispatch_fiveCleanupStackLengths_le
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M) (source : Stacks)
+    (w d : ℕ) (marks dividend bits : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks dividend source)
+    (hDividend : dividend.length = w) :
+    (quotientEvenNonterminalDispatchStacks M
+      (quotientResultWrapperStacks M base source) bits
+      (quotientStack M ⟨sNR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (quotientEvenNonterminalDispatchStacks M
+      (quotientResultWrapperStacks M base source) bits
+      (quotientStack M ⟨sW, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (quotientEvenNonterminalDispatchStacks M
+      (quotientResultWrapperStacks M base source) bits
+      (quotientStack M ⟨sD, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (quotientEvenNonterminalDispatchStacks M
+      (quotientResultWrapperStacks M base source) bits
+      (quotientStack M ⟨sR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (quotientEvenNonterminalDispatchStacks M
+      (quotientResultWrapperStacks M base source) bits
+      (quotientStack M ⟨sSEEN, by decide⟩)).length ≤ quotientDivisionStackLengthBound w := by
+  have hBase :=
+    quotientResultWrapperStacks_fiveCleanupStackLengths_le
+      M base source w d marks dividend hInput hDividend
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [quotientEvenDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bits
+      ⟨sNR, by decide⟩ (by decide) (by decide)]
+    exact hBase.1
+  · rw [quotientEvenDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bits
+      ⟨sW, by decide⟩ (by decide) (by decide)]
+    exact hBase.2.1
+  · rw [quotientEvenDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bits
+      ⟨sD, by decide⟩ (by decide) (by decide)]
+    exact hBase.2.2.1
+  · rw [quotientEvenDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bits
+      ⟨sR, by decide⟩ (by decide) (by decide)]
+    exact hBase.2.2.2.1
+  · rw [quotientEvenDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bits
+      ⟨sSEEN, by decide⟩ (by decide) (by decide)]
+    exact hBase.2.2.2.2
+
+/-- Transfer the five bounds from the post-division wrapper to the odd
+dispatcher snapshot. -/
+theorem quotientOddDispatch_fiveCleanupStackLengths_le
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M) (source : Stacks)
+    (w d : ℕ) (marks dividend : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks dividend source)
+    (hDividend : dividend.length = w)
+    (bit : Bool) (bits : List Bool) :
+    (quotientOddAfterSecondScratchPush M
+      (quotientResultWrapperStacks M base source) bit bits
+      (quotientStack M ⟨sNR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (quotientOddAfterSecondScratchPush M
+      (quotientResultWrapperStacks M base source) bit bits
+      (quotientStack M ⟨sW, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (quotientOddAfterSecondScratchPush M
+      (quotientResultWrapperStacks M base source) bit bits
+      (quotientStack M ⟨sD, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (quotientOddAfterSecondScratchPush M
+      (quotientResultWrapperStacks M base source) bit bits
+      (quotientStack M ⟨sR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+    ∧ (quotientOddAfterSecondScratchPush M
+      (quotientResultWrapperStacks M base source) bit bits
+      (quotientStack M ⟨sSEEN, by decide⟩)).length ≤ quotientDivisionStackLengthBound w := by
+  have hBase :=
+    quotientResultWrapperStacks_fiveCleanupStackLengths_le
+      M base source w d marks dividend hInput hDividend
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [quotientOddDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bit bits
+      ⟨sNR, by decide⟩ (by decide) (by decide)]
+    exact hBase.1
+  · rw [quotientOddDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bit bits
+      ⟨sW, by decide⟩ (by decide) (by decide)]
+    exact hBase.2.1
+  · rw [quotientOddDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bit bits
+      ⟨sD, by decide⟩ (by decide) (by decide)]
+    exact hBase.2.2.1
+  · rw [quotientOddDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bit bits
+      ⟨sR, by decide⟩ (by decide) (by decide)]
+    exact hBase.2.2.2.1
+  · rw [quotientOddDispatch_preserves_cleanup_stack M
+      (quotientResultWrapperStacks M base source) bit bits
+      ⟨sSEEN, by decide⟩ (by decide) (by decide)]
+    exact hBase.2.2.2.2
 
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
