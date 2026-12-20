@@ -125,12 +125,12 @@ empties copy scratch and next-input buffers, preserves the initially empty
 factor accumulator, and leaves every non-input minFac stack empty. This
 module is included in the user's green baseline.
 
-**Timed first minFac-call composition (source-added; awaiting build validation):**
+**Timed first minFac-call composition (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2InitialCallTime.lean` generalizes the dividend
 preparation timing lemma to the actual global state emitted by the public
 prelude. This matters because the first dividend pop overwrites that state;
 the quotient-local state assumption of the older timed lemma is not valid at
-the public entry boundary. The new theorem
+the public entry boundary. The theorem
 `quotientInitialToMinFacReturn_evalsInTime` composes:
 - the exact public prelude cost `2*L + 2`;
 - exact dividend preparation cost `L + 1`;
@@ -138,14 +138,28 @@ the public entry boundary. The new theorem
 
 It reaches the real combined-table minFac-return configuration with total
 time at most `M.machine.time L + 3*L + 3`, where
-`L = (Computability.encodeNat n).length`. The module is now imported by
-`FrequencyLocalized.lean`; this new composition has not yet been locally
-build-validated. GitHub Actions did not report a run for the source commits.
+`L = (Computability.encodeNat n).length`. The module is imported by
+`FrequencyLocalized.lean`, and the user has now confirmed the full build green.
 
-**Remaining single-table timing obligation:** time factor-save/alignment,
-width restoration and divisor transfer, the compiled quotient execution,
-post-division output streaming, cofactor restoration, cleanup, and restart.
-Then compose these per-round bounds across the repeated cofactor sequence and
+**Timed factor setup and compiled quotient (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2FactorRoundTime.lean` adds the global-state timing
+bridge for factor capture: just like dividend preparation, factor-save's first
+pop overwrites the external minFac state, so its timed theorem must start from
+the actual minFac-return state. It then composes the four setup loops:
+factor-save `e+1`, divisor alignment `w+1`, width restoration `w+1`,
+and divisor transfer `e+1`. Thus setup costs exactly `2*e+2*w+4`.
+The module next invokes the already-existing live-wrapper compiled quotient
+timer, preserving the real factor accumulator and controller stacks. Its
+combined setup-plus-division bound is
+`2*e+2*w+4 + C_syntax*(w*(14*w+21)+7*w+8)`, with
+`w=L+1`, `e=|encodeNat(minFac n)|`, and
+`C_syntax=progNodeCount(binaryQuotientProgram)`.
+It is imported by `FrequencyLocalized.lean`; this new layer has not yet been
+locally build-validated.
+
+**Remaining single-table timing obligation:** time the post-division output
+dispatch, output streaming, cofactor restoration, cleanup, and restart. Then
+compose these per-round bounds across the repeated cofactor sequence and
 package the public combined machine as one `TM2OutputsInTime` witness.
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
