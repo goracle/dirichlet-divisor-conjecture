@@ -377,7 +377,7 @@ theorem cubicPhase_ray_factor (j : ℕ) (c x r : ℝ) :
         Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))) *
         ((Real.exp (2 * Real.pi * c * r ^ 3) : ℝ) : ℂ) := by
   unfold cubicPhaseIntegrand
-  rw [Complex.ofReal_exp, mul_assoc, ← Complex.exp_add]
+  rw [Complex.ofReal_exp, mul_assoc (((r : ℂ) * omega6) ^ j), ← Complex.exp_add]
   congr 2
   rw [← ray_cubic_term c r]
   ring
