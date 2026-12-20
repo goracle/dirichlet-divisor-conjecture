@@ -114,18 +114,18 @@ theorem bumpMassGridSample_error
       push_cast
       ring
     have hjR : (j : ℝ) < (2 : ℝ) ^ (r + 1) := by exact_mod_cast hj
-    have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
-      rw [pow_succ]
-      ring
     have hjRpos : 0 < (j : ℝ) := by exact_mod_cast hjpos
+    have hcoeflo : -(2 : ℝ) ^ r < -(2 : ℝ) ^ r + (j : ℝ) := by
+      linarith
+    have hcoefhi : -(2 : ℝ) ^ r + (j : ℝ) < (2 : ℝ) ^ r := by
+      rw [pow_succ] at hjR
+      nlinarith
     have hUlo : -(2 : ℝ) ^ pArg < (U : ℝ) := by
       rw [hUeq]
-      rw [← hscale]
-      nlinarith [mul_pos hB hjRpos]
+      nlinarith [mul_lt_mul_of_pos_right hcoeflo hB, hscale]
     have hUhi : (U : ℝ) < (2 : ℝ) ^ pArg := by
-      rw [hUeq, hpow] at *
-      rw [← hscale]
-      nlinarith [mul_pos hB (by positivity : (0 : ℝ) < (2 : ℝ) ^ r)]
+      rw [hUeq]
+      nlinarith [mul_lt_mul_of_pos_right hcoefhi hB, hscale]
     have hUabs : |(U : ℝ)| < (2 : ℝ) ^ pArg :=
       abs_lt.mpr ⟨hUlo, hUhi⟩
     have hUreal : (U : ℝ) ^ 2 < (2 : ℝ) ^ (2 * pArg) := by
