@@ -94,8 +94,8 @@ build-green, 2026-12-20):** `HighBandKernelQuadraturePairBudget.lean`
 uses the balanced common-window count, `Y/H <= N^(3/10)`, the divisor
 function `N^(1/20)` envelope, and logarithmic absorption to prove
 `J*|P_common|*(Y/H) <= N` for sufficiently large balanced inputs.
-Combining this with the canonical node count
-`M=ceil(256*(log N)^2)` gives the complete dyadic interior
+Combining this with the source-defined node count
+`M=ceil(64*(log N)^2)` gives the complete dyadic interior
 discretization error `<=1/N`. The final theorem takes the maximum of the
 pair-budget threshold and the trapezoid numerical threshold, so neither is
 silently assumed.
