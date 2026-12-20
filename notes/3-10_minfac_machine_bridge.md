@@ -59,24 +59,44 @@ result is `highBandMinFacQuotient_halts_with_decoded_factors`. The user has
 confirmed the full repository build green through the parser fixes in commit
 `3240131`.
 
-## First compiled-time layer (source-added; build pending)
+## Exact compiled quotient time (user-confirmed green)
 
-`HighBandBinaryQuotientTM2CompileTime.lean` strengthens the untimed
-source-to-TM2 simulation to an exact `StateTransition.EvalsTo`
-step-count witness. Its `compiledCost` counts actual compiler control
-transitions: each source `seq` contributes its own extra jump, and a source
-`skip` still consumes one TM2 transition. This avoids identifying source
-`Prog.cost` with compiled machine time. The module is imported by
-`FrequencyLocalized.lean`, but the new proof has not yet been validated by
-a local build.
+`HighBandBinaryQuotientTM2CompileTime.lean` upgrades the untimed quotient
+compiler simulation to an exact `StateTransition.EvalsTo` witness. The
+new `compiledCost` counts every actual TM2 transition, including the
+compiler's extra finite-control jump for each source `seq` and the
+transition for a source `skip`. The user has confirmed this exact timed
+source-to-TM2 theorem green.
 
-**Remaining single-table complexity obligation:** prove a numerical
-majorant for `compiledCost` in terms of the already-established source
-`Prog.cost`, then apply the quotient source bound
-`n(14w+21)+7w+7`. Lift the timed quotient trace over live wrapper stacks,
-charge the custom setup/cleanup/restart phases, and sum the repeated
-single-call minFac time budgets. Only then can we package the public
-factorization table as a single-run `TM2OutputsInTime` witness.
+## Timed wrapper lift and numerical quotient bound (source-added; build pending)
+
+`HighBandBinaryQuotientTM2CompileTimeLift.lean` lifts the exact timed trace
+into the combined minFac/quotient table over an arbitrary live wrapper stack
+family. The transition count is unchanged, while the persistent cofactor,
+factor accumulator, and embedded minFac stacks are preserved.
+
+`HighBandBinaryQuotientTM2CompileTimeCost.lean` proves
+[
+  	exttt{compiledCost}(p,S)
+  le 	exttt{progNodeCount}(p),(	exttt{Prog.cost}(p,S)+1).
+]
+For the fixed quotient syntax tree, this gives
+[
+ C_{m syntax}igl(n(14w+21)+7w+8igr),
+ quad
+ C_{m syntax}:=	exttt{progNodeCount(binaryQuotientProgram)}.
+]
+This is a bound on actual compiled TM2 transitions, not just on the source
+`Prog.cost`. A timed wrapper-level theorem packages the bound while
+running over the live combined-machine stack family. The two new modules and
+their aggregator imports were added after the latest user-confirmed green
+build and remain build-pending.
+
+**Remaining single-table complexity obligation:** charge the custom
+factor-save/setup, input-copy/restore, alignment, width restoration,
+cofactor streaming/restoration, cleanup, and restart traces; combine these
+bounds with the repeated single-call minFac budgets; then package the whole
+public factorization execution as a single-run `TM2OutputsInTime` witness.
 
 The external single-call `Nat.minFac` theorem remains a conditional input:
 machine-checked, AI-generated, and not human-audited. The end-to-end analytic
