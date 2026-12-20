@@ -210,11 +210,14 @@ theorem squareN_error
       have hstep := mulR_self_error_of_norm_le_one
         q (squareN q n u) (w ^ (2 ^ n))
         (realExpSquareError q e n) hwpow henonneg ih
-      have hpow : 2 ^ (n + 1) = 2 ^ n * 2 := by
-        rw [pow_succ]
-        ring
-      rw [squareN, hpow, pow_mul]
-      simpa [realExpSquareError] using hstep
+      have hpow : 2 ^ (n + 1) = 2 ^ n * 2 := pow_succ 2 n
+      have hsq : squareN q (n + 1) u = mulR q (squareN q n u) (squareN q n u) := rfl
+      have hr : realExpSquareError q e (n + 1) =
+          1 / 2 ^ q + (2 + realExpSquareError q e n) * realExpSquareError q e n := by
+        simp only [realExpSquareError]
+        try ring
+      rw [hsq, hpow, pow_mul, hr]
+      exact hstep
 
 /-- A real negative exponential can be evaluated outside the unit interval
 by taking a small exponent and repeatedly squaring. The theorem keeps the
@@ -241,8 +244,9 @@ theorem expRealWide_error
   have h0 :
       ‖val q (expReal q T) - w‖ ≤
         2 * ((q : ℝ) + 4) / 2 ^ q := by
-    dsimp [w, expReal]
-    exact expReal_error q T hT
+    have h := expReal_error q T hT
+    rw [Complex.ofReal_exp] at h
+    exact h
   simpa [expRealWide, w] using
     (squareN_error q k (expReal q T) w
       (2 * ((q : ℝ) + 4) / 2 ^ q) hw (by positivity) h0)
