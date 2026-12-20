@@ -47,6 +47,7 @@ structure QuotientRestartStateInvariant
     (S : QuotientControllerGadgetStacks M) : Prop where
   quotientEmpty : ∀ i : Fin nStacks, S (quotientStack M i) = []
   minFacEmpty : ∀ k : M.machine.tm.K, S (Sum.inl k) = []
+  persistentCopyScratchEmpty : S (persistentCopyScratch M) = []
   nextInput :
     S (nextInputBuffer M) =
       quotientNextWord M (Computability.encodeNat q).reverse
@@ -100,12 +101,14 @@ theorem quotientRestartFactorRound_successor_evalsInTime
     quotientRestartFactorRoundAndDispatch_evalsInTime
       M S state q (Computability.encodeNat q).reverse
       hInv.quotientEmpty hInv.minFacEmpty hInv.nextInput
-      hInv.persistentCofactor (by simp [List.reverse_reverse]) hq0
+      hInv.persistentCofactor hInv.persistentCopyScratchEmpty
+      (by simp [List.reverse_reverse]) hq0
   have hOneEncoding : Computability.encodeNat (1 : ℕ) = [true] := by
     first | rfl | decide | simp [Computability.encodeNat, Computability.encodeNum]
   have hQuotientPositive : 0 < q / Nat.minFac q :=
     Nat.div_pos (Nat.minFac_le hq0) (Nat.minFac_pos q)
-  have hExtraBound := hOutcome.2
+  have hExtraBound := hOutcome.2.1
+  have hCopyBound := hOutcome.2.2
   rcases hOutcome.1 with hterminal | heven | hodd
   · exact ⟨final, extraSteps, hTime,
       Or.inl ⟨hterminal.1, hterminal.2.1, hterminal.2.2⟩,
@@ -134,9 +137,11 @@ theorem quotientRestartFactorRound_successor_evalsInTime
             (Computability.encodeNat (q / Nat.minFac q)) := by
       rw [hEnc]
       exact hCof
+    have hCopy' : final.stk (persistentCopyScratch M) = [] := by
+      rw [hCopyBound, hInv.persistentCopyScratchEmpty]
     have hInv' : QuotientRestartStateInvariant M
         (q / Nat.minFac q) final.stk :=
-      ⟨hQE, hMFE, hNext', hCofactor'⟩
+      ⟨hQE, hMFE, hCopy', hNext', hCofactor'⟩
     exact ⟨final, extraSteps, hTime,
       Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩,
       hExtraBound⟩
@@ -164,9 +169,11 @@ theorem quotientRestartFactorRound_successor_evalsInTime
             (Computability.encodeNat (q / Nat.minFac q)) := by
       rw [hEnc]
       exact hCof
+    have hCopy' : final.stk (persistentCopyScratch M) = [] := by
+      rw [hCopyBound, hInv.persistentCopyScratchEmpty]
     have hInv' : QuotientRestartStateInvariant M
         (q / Nat.minFac q) final.stk :=
-      ⟨hQE, hMFE, hNext', hCofactor'⟩
+      ⟨hQE, hMFE, hCopy', hNext', hCofactor'⟩
     exact ⟨final, extraSteps, hTime,
       Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩,
       hExtraBound⟩
