@@ -344,5 +344,31 @@ theorem highBandKernelDiscreteMean_eq_integer_alias_tsum
   exact highBandKernelFilteredTsum_eq_integer_alias_tsum
     M hM (highBandKernelPeriodicFourierCoeff ξ)
 
+
+
+/-- Split the full integer alias series into its central term and the
+positive/negative noncentral aliases. This is the form consumed by the
+paired square-root Fourier-tail estimate. -/
+theorem highBandKernelIntegerAliasSplit
+    (M : ℕ) (hM : 0 < M) (ξ : ℝ) :
+    (∑' k : ℤ,
+      highBandKernelPeriodicFourierCoeff ξ ((M : ℤ) * k)) =
+      highBandKernelPeriodicFourierCoeff ξ 0 +
+        (∑' n : ℕ+,
+          highBandKernelPeriodicFourierCoeff ξ ((M : ℤ) * (n : ℤ))) +
+        ∑' n : ℕ+,
+          highBandKernelPeriodicFourierCoeff ξ (-((M : ℤ) * (n : ℤ))) := by
+  let g : ℤ → ℂ := fun k =>
+    highBandKernelPeriodicFourierCoeff ξ ((M : ℤ) * k)
+  have hMne : (M : ℤ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt hM)
+  have hmul : Function.Injective (fun k : ℤ => (M : ℤ) * k) := by
+    intro a b hab
+    exact mul_left_cancel₀ hMne hab
+  have hsum : Summable g := by
+    exact (highBandKernelPeriodicFourierCoeff_summable ξ).comp_injective hmul
+  simpa [g, mul_neg, mul_assoc] using
+    (tsum_int_eq_zero_add_tsum_pnat hsum)
+
 end ThreeTen
 end DirichletDivisor
