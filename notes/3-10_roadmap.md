@@ -21,8 +21,8 @@
 > the repeated-factorization machine-to-window bridge and current low-band
 > additions were integrated. The two newer high-mode results added in this
 > continuation—`highBand_tm2_factorization_work_rpow_envelope`,
-> `HighBandKernelRegularity.lean`, and
-> `HighBandKernelGridApproximation.lean`—are source-added after that
+> `HighBandKernelRegularity.lean`, `HighBandKernelGridApproximation.lean`,
+> and `HighBandKernelComplexDecay.lean`—are source-added after that
 > confirmation and still need the next full build.
 >
 > **Effort-weighted assessment (2026-12-20):** the repeated-factorization
@@ -404,38 +404,43 @@ bookkeeping. Its proof is arithmetic: use `epsilon=eta/3`, bound the band
 count by `O(log N)`, and absorb the remaining `O((log N)^3)` factor using
 the already-proved logarithmic power envelope.
 
-**Remaining high-mode obligations:** the exact finite-band Poisson and
-product-fiber decomposition, including the central product and aggregate
-signed tail error `<=1/N`, is already build-validated. The next missing
-computational layer is a certified fixed-point/bit-cost implementation of
-the real kernel values `highBandKernel`; the present operation ledger counts
-kernel-term evaluations but does not yet charge their numerical evaluation.
-A new source-only regularity module
-`HighBandKernelRegularity.lean` proves
+**High-mode numerical layer (source-added after the user's last green
+build; awaiting validation):** `HighBandKernelRegularity.lean` proves
 `|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`,
-together with evenness and the uniform bound `|highBandKernel xi| <= 3`.
-`HighBandKernelGridApproximation.lean` propagates this modulus through a
-finite divisor-pair sum: for a finite set S with Poisson prefactors bounded
-by W and a frequency grid of spacing error delta, the sum error is at most
-`|S|*W*12*pi*delta`. The actual band-interior specialization proves the
-prefactor bound W=Y/H. Its dyadic-family theorem uses the same common
-once-per-product pair set for every band and gives the sharper global
-bound `J*|highBandFactorizationPairSet|*(Y/H)*12*pi*delta`. This avoids
-charging a separate factorization-pair set for each dyadic band.
+evenness, and `|highBandKernel xi| <= 3`.
+`HighBandKernelGridApproximation.lean` carries this error through actual
+band-interior divisor-pair sums and the full dyadic family, reusing the
+common once-per-product pair set. It defines a deterministic rational floor
+grid, proves that all interior frequencies lie in the finite index range
+`floor(-q*U)-1 .. floor(q*U)`, and propagates entrywise table error
+`epsilon_table` to the full interior with kernel error
+`12*pi/q + epsilon_table`.
+`HighBandKernelComplexDecay.lean` keeps the full complex Fourier integral
+and proves the same stretched-exponential norm bound as the real kernel:
+[
+  |K_\mathbb C(\xi)\| \le
+  (3/5)2^{20}\exp(-(2/\sqrt6)\sqrt{|\xi|}).
+]
+This complex decay is the key input for Fourier aliasing.
 
-The three new high-mode modules/results—the clean
-`N^(3/10+eta)` factoring-work corollary, kernel regularity, and finite-grid
-sum propagation—are source-added after the user's last green build and
-await validation.
+**Remaining high-mode numerical task:** a literal uniform frequency grid is
+not automatically the right implementation, since its global index range
+can be too large at the precision demanded by the full pair-sum error.
+The new complex Fourier decay points to a better route: periodize the
+compactly supported Gevrey integrand and use the periodic trapezoidal rule.
+Its alias terms are samples of the complex Fourier transform at frequencies
+separated by the grid size; the stretched-exponential bound should make the
+alias error exponentially small in the square root of the number of nodes.
+The next proof target is the exact Poisson/Fourier alias identity and its
+finite-sample formula, followed by an explicit alias-tail estimate and a
+certified fixed-point cost for the quadrature nodes. The current floor-grid
+and finite-table theorems isolate the precision interface but do not yet
+implement a bit-cost evaluator.
 
-The remaining high-mode task is now numerical rather than another abstract
-error transfer: choose a precision/grid size that closes the global error
-budget, construct certified fixed-point/grid values for the kernel, and
-prove their bit-cost. The current grid is still abstract: these theorems
-quantify the error from a supplied grid but do not yet compute its values.
-The resulting numerical cost must then be coupled to the high-mode scale
-ledger. The external single-call minFac theorem remains a conditional
-premise, not a locally re-proved result.
+The exact finite-band Poisson/product-fiber decomposition and aggregate
+signed-tail error `<=1/N` remain part of the already build-validated
+analytic baseline. The external single-call minFac theorem remains an
+explicit conditional premise, not a locally re-proved result.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
