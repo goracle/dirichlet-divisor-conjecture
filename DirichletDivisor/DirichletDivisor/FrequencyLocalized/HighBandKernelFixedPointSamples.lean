@@ -760,12 +760,13 @@ theorem highBandKernelGridNodeCoordinate_mem (M j : ℕ) :
       highBandKernelGridNodeCoordinate M j ≤ 2 := by
   have h := toIocMod_mem_Ioc highBandKernelPeriod_pos' (2 / 3 : ℝ)
     ((j : ℝ) * highBandKernelPeriod / (M : ℝ))
-  have hp : highBandKernelPeriod = 4 / 3 := rfl
+  have hp : (2 / 3 : ℝ) + highBandKernelPeriod = 2 := by
+    unfold highBandKernelPeriod
+    norm_num
   unfold highBandKernelGridNodeCoordinate
   constructor
   · exact h.1.le
   · have := h.2
-    rw [hp] at this
     linarith
 
 theorem highBandKernelGridNodeCoordinate_coe (M j : ℕ) :
@@ -806,8 +807,10 @@ theorem highBandKernelPeriodicFunction_gridPoint_factor'
         (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) : ℝ) : ℂ) *
         highBandKernelGridNodePhase M j ξ := by
   rw [← highBandKernelGridNodeCoordinate_coe]
-  have hmem := toIocMod_mem_Ioc highBandKernelPeriod_pos' (2 / 3 : ℝ)
-    ((j : ℝ) * highBandKernelPeriod / (M : ℝ))
+  have hmem : highBandKernelGridNodeCoordinate M j ∈
+      Set.Ioc (2 / 3 : ℝ) (2 / 3 + highBandKernelPeriod) :=
+    toIocMod_mem_Ioc highBandKernelPeriod_pos' (2 / 3 : ℝ)
+      ((j : ℝ) * highBandKernelPeriod / (M : ℝ))
   unfold highBandKernelPeriodicFunction
   show AddCircle.liftIoc highBandKernelPeriod (2 / 3 : ℝ)
     (highBandKernelPeriodicIntegrand ξ)
@@ -858,7 +861,7 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes
   · exact hprimitive
   · exact harith
   · intro j hj
-    exact highBandKernelGridNodePhase_norm M j ξ
+    exact (highBandKernelGridNodePhase_norm M j ξ).le
   · exact hphase
   · intro j hj
     exact highBandKernelPeriodicFunction_gridPoint_factor' M j ξ
