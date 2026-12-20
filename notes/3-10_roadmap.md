@@ -20,9 +20,10 @@
 > The user subsequently confirmed a full repository build green after
 > the repeated-factorization machine-to-window bridge and current low-band
 > additions were integrated. The two newer high-mode results added in this
-> continuation—`highBand_tm2_factorization_work_rpow_envelope` and
-> `HighBandKernelRegularity.lean`—are source-added after that confirmation
-> and still need the next full build.
+> continuation—`highBand_tm2_factorization_work_rpow_envelope`,
+> `HighBandKernelRegularity.lean`, and
+> `HighBandKernelGridApproximation.lean`—are source-added after that
+> confirmation and still need the next full build.
 >
 > **Effort-weighted assessment (2026-12-20):** the repeated-factorization
 > TM2 itself is about 90-95% complete under the explicit external single-call
@@ -410,11 +411,25 @@ computational layer is a certified fixed-point/bit-cost implementation of
 the real kernel values `highBandKernel`; the present operation ledger counts
 kernel-term evaluations but does not yet charge their numerical evaluation.
 A new source-only regularity module
-`HighBandKernelRegularity.lean` proves the proposed explicit Lipschitz/grid
-error bound, but it also awaits the next full build. After these validations,
-the remaining high-mode task is the certified kernel-evaluation cost and
-its coupling to the global error/scale ledger. The external single-call
-minFac theorem remains a conditional premise, not a locally re-proved result.
+`HighBandKernelRegularity.lean` proves
+`|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`,
+together with evenness and the uniform bound `|highBandKernel xi| <= 3`.
+`HighBandKernelGridApproximation.lean` propagates this modulus through a
+finite divisor-pair sum: for a finite set S with Poisson prefactors bounded
+by W and a frequency grid of spacing error delta, the sum error is at most
+`|S|*W*12*pi*delta`. Its dyadic-family version gives
+`J*C*W*12*pi*delta` when every band has at most C pairs. These two new
+kernel modules and the clean `N^(3/10+eta)` factoring-work corollary are
+source-added after the user's last green build and await validation.
+
+The remaining high-mode task is to instantiate the finite-sum bound on
+the actual band-interior pair sets, choose a precision/grid size that closes
+the global error budget, and prove the certified fixed-point/grid evaluation
+cost. The current grid is still abstract: these theorems quantify the error
+from a supplied grid but do not yet compute its values. The resulting
+numerical cost must then be coupled to the high-mode scale ledger. The
+external single-call minFac theorem remains a conditional premise, not a
+locally re-proved result.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
