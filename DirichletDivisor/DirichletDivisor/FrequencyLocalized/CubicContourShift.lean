@@ -760,15 +760,16 @@ theorem exp_moment_norm_le (a : ℂ) (b : ℝ) (hb : 0 < b) (hab : b ≤ a.re) (
     integral_eq_sub_of_hasDerivAt hderiv hint
   have hI2 : ∫ r in (0 : ℝ)..T, Real.exp (-(b / 2) * r) ≤ 2 / b := by
     rw [hI]
-    simp
-    have := Real.exp_pos (-(b / 2) * T)
+    have hE := Real.exp_pos (-(b / 2) * T)
     have h2b : 0 < 2 / b := by positivity
-    nlinarith [mul_pos h2b this]
+    have h0 : -(b / 2) * (0 : ℝ) = 0 := by ring
+    rw [h0, Real.exp_zero]
+    nlinarith [mul_pos h2b hE]
   calc ‖∫ r in (0 : ℝ)..T, ((r : ℂ) ^ p) * Complex.exp (-a * (r : ℂ))‖
       ≤ ∫ r in (0 : ℝ)..T, ‖((r : ℂ) ^ p) * Complex.exp (-a * (r : ℂ))‖ :=
         intervalIntegral.norm_integral_le_integral_norm hT
     _ ≤ ∫ r in (0 : ℝ)..T, K * Real.exp (-(b / 2) * r) :=
-        intervalIntegral.integral_mono_on hT hcont.norm.intervalIntegrable
+        intervalIntegral.integral_mono_on hT (hcont.norm.intervalIntegrable _ _)
           (hint.const_mul K) fun r hr => hpt r hr
     _ = K * ∫ r in (0 : ℝ)..T, Real.exp (-(b / 2) * r) := by
         rw [intervalIntegral.integral_const_mul]

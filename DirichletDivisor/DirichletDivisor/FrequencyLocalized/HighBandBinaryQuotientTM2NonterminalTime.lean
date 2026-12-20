@@ -91,16 +91,17 @@ theorem quotientNonterminalStreamRestore_evalsTo
 
   refine ⟨hAll, ?_⟩
   calc
-    hAll.steps = hStream.steps + hRestore.steps := rfl
+    hAll.steps = hRestore.steps + hStream.steps := rfl
     _ = (bits.length + 1) + (scratchBits.length + 1) := by
       rw [hStreamSteps, hRestoreSteps]
+      omega
 
 /-- The same exact count written without the explicit reversed-word length. -/
 theorem quotientNonterminalStreamRestore_steps
     (bits seedScratch : List Bool) :
     (bits.length + 1) + ((bits.reverse ++ seedScratch).length + 1) =
       2 * bits.length + seedScratch.length + 2 := by
-  simp [List.length_append, List.length_reverse]
+  simp only [List.length_append, List.length_reverse]
   omega
 
 end HighBandBinaryQuotientTM2NonterminalTime
