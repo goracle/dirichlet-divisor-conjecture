@@ -175,9 +175,9 @@ theorem quotientRestartCleanup_evalsTo
         var := quotientEmbedState M none
         stk := S₂ }
       (some
-        { l := some (Sum.inr quotientClearDivisorLabel)
+        { l := some (Sum.inr (.inl (true, true)))
           var := quotientEmbedState M none
-          stk := S₂ })
+          stk := S₅ })
       hWRun
       (StateTransition.EvalsTo.trans
         (Turing.TM2.step (highBandMinFacQuotientProgram M))
@@ -188,9 +188,9 @@ theorem quotientRestartCleanup_evalsTo
           var := quotientEmbedState M none
           stk := S₃ }
         (some
-          { l := some (Sum.inr quotientClearSeenLabel)
-            var := quotientEmbedState M none
-            stk := S₄ })
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := S₅ })
         hDRun
         (StateTransition.EvalsTo.trans
           (Turing.TM2.step (highBandMinFacQuotientProgram M))
@@ -209,15 +209,14 @@ theorem quotientRestartCleanup_evalsTo
   refine ⟨hAll, ?_⟩
   calc
     hAll.steps =
-        hNRRun.steps +
-          (hWRun.steps +
-            (hDRun.steps + (hRRun.steps + hSeenRun.steps))) := rfl
+        hSeenRun.steps + hRRun.steps + hDRun.steps + hWRun.steps + hNRRun.steps := rfl
     _ =
         (nrBits.length + 1) +
           ((wBits.length + 1) +
             ((dBits.length + 1) +
-              ((rBits.length + 1) + (seenBits.length + 1))) := by
+              ((rBits.length + 1) + (seenBits.length + 1)))) := by
       rw [hNRSteps, hWSteps, hDSteps, hRSteps, hSeenSteps]
+      omega
 
 /-- Time the complete normal nonterminal suffix from its streaming label
 through output transfer, cofactor restoration, all five cleanup loops, and
@@ -309,7 +308,7 @@ theorem quotientNonterminalRestartSuffix_evalsTo
   refine ⟨?_, ?_⟩
   · simpa [hFinalStacks] using hAll
   · have hAllSteps :
-        hAll.steps = hPrefix.steps + hCleanup.steps := rfl
+        hAll.steps = hCleanup.steps + hPrefix.steps := rfl
     rw [hAllSteps, hPrefixSteps, hCleanupSteps]
     omega
 
