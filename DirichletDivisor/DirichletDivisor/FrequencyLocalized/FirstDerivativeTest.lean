@@ -314,7 +314,8 @@ theorem vdcE_neg_conj (φ : ℝ → ℝ) (x : ℝ) :
   unfold vdcE
   rw [← Complex.exp_conj]
   congr 1
-  simp [map_mul, Complex.conj_ofReal, Complex.conj_I] <;> ring
+  have h2 : (starRingEnd ℂ) (2 : ℂ) = 2 := map_ofNat (starRingEnd ℂ) 2
+  simp [map_mul, h2, Complex.conj_ofReal, Complex.conj_I] <;> ring
 
 /-- **Mirror case of the weighted first-derivative test** (`φ' ≤ -λ`, `φ'' ≤ 0`), by
 conjugation. -/
@@ -335,8 +336,16 @@ theorem vdc_weighted_neg (φ φ' φ'' g g' : ℝ → ℝ) (a b lam : ℝ) (hab :
     (fun x hx => by have := hmono x hx; linarith) hg hg' hg0 hgm
   have hconj : ∫ x in a..b, (g x : ℂ) * vdcE φ x =
       (starRingEnd ℂ) (∫ x in a..b, (g x : ℂ) * vdcE (fun y => -φ y) x) := by
-    rw [← intervalIntegral.integral_conj]
-    refine intervalIntegral.integral_congr (fun x _ => ?_)
+    have hc : ∫ x in Set.Ioc a b,
+        (starRingEnd ℂ) ((g x : ℂ) * vdcE (fun y => -φ y) x) =
+        (starRingEnd ℂ) (∫ x in Set.Ioc a b,
+          (g x : ℂ) * vdcE (fun y => -φ y) x) := by
+      first
+        | exact integral_conj
+        | exact MeasureTheory.integral_conj
+    rw [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hab,
+      ← hc]
+    refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc (fun x _ => ?_)
     show (g x : ℂ) * vdcE φ x =
       (starRingEnd ℂ) ((g x : ℂ) * vdcE (fun y => -φ y) x)
     rw [vdcE_neg_conj φ x, map_mul, Complex.conj_ofReal]
