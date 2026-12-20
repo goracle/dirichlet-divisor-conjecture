@@ -27,6 +27,8 @@ namespace HighBandBinaryQuotientTM2FactorRoundTime
 open StateTransition
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
+open HighBandBinaryQuotientTM2Compiler
+open HighBandBinaryQuotientTM2Step
 open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientTM2ControllerTime
 open HighBandBinaryQuotientTM2SetupSourceInput
@@ -346,7 +348,7 @@ theorem quotientSetupAtDivision_evalsTo_quotientRoot
         (some (quotientLiftCfgOver M quotientControllerDivisionReturnLabel S₄
           (quotientConfig binaryQuotientProgram
             (some (progNodeEntry binaryQuotientProgram)) none
-            (quotientControllerSourceStackView M S₄))) := by
+            (quotientControllerSourceStackView M S₄)))) := by
     rw [← hRoot]
     exact hSetupRaw
 
