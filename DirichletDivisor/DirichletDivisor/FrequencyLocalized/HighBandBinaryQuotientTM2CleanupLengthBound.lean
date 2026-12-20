@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientProgStackBounds
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2PostDivision
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2SetupSourceInput
 
 @[expose] public section
 
@@ -21,6 +22,7 @@ namespace HighBandBinaryQuotientTM2CleanupLengthBound
 
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
+open HighBandBinaryQuotientComposition
 open HighBandBinaryQuotientProgStackBounds
 open HighBandBinaryQuotientTM2SetupSourceInput
 open HighBandBinaryQuotientTM2PostDivision
