@@ -178,3 +178,52 @@ theorem bumpDyadicFixed_error
     _ = 1 / 2 ^ p +
         (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q) := by
           dsimp [A, B]
+
+          ring
+
+/-- The dyadic fixed-point evaluator approximates the actual Gevrey bump
+at an interior dyadic argument. -/
+theorem bumpDyadicFixed_error_to_bump
+    (p q : ℕ) (U : ℤ)
+    (hU : U * U < (2 : ℤ) ^ (2 * p))
+    (hT : |(bumpDyadicExponentNumerator p q U : ℝ)| ≤ 2 ^ q)
+    (hTneg : bumpDyadicExponentNumerator p q U ≤ 0)
+    (hbudget :
+      (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
+    ‖val q (bumpDyadicFixed p q U) -
+        (bump ((U : ℝ) / 2 ^ p) : ℂ)‖ ≤
+      1 / 2 ^ p +
+        (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q) := by
+  have hUreal : (U : ℝ) ^ 2 < (2 : ℝ) ^ (2 * p) := by
+    exact_mod_cast hU
+  have hpow : (2 : ℝ) ^ (2 * p) = ((2 : ℝ) ^ p) ^ 2 := by
+    rw [show 2 * p = p * 2 by omega, pow_mul]
+  have harg : ((U : ℝ) / 2 ^ p) ^ 2 < 1 := by
+    rw [div_pow, hpow]
+    exact (div_lt_one (by positivity)).2 (by simpa [hpow] using hUreal)
+  have hdenom :
+      1 - ((U : ℝ) / 2 ^ p) ^ 2 =
+        ((bumpDyadicDenominator p U : ℤ) : ℝ) /
+          (2 : ℝ) ^ (2 * p) := by
+    rw [div_pow, hpow]
+    dsimp [bumpDyadicDenominator]
+    push_cast
+    field_simp
+    ring
+  have hD : (bumpDyadicDenominator p U : ℝ) ≠ 0 := by
+    exact_mod_cast (ne_of_gt (bumpDyadicDenominator_pos p U hU))
+  have hexponent :
+      -(1 / (1 - ((U : ℝ) / 2 ^ p) ^ 2)) =
+        -((2 : ℝ) ^ (2 * p) /
+          ((bumpDyadicDenominator p U : ℤ) : ℝ)) := by
+    rw [hdenom]
+    field_simp
+    ring
+  rw [bump_eq_exp _ harg, hexponent]
+  exact bumpDyadicFixed_error p q U
+    (bumpDyadicDenominator_pos p U hU) hT hTneg hbudget
+
+end GFx
+end ThreeTen
+end DirichletDivisor
