@@ -371,6 +371,7 @@ N-dependent work is confined to the dyadic bump sample; massInv is a
 precision-dependent approximation to the fixed scalar 1/bumpMass. -/
 theorem highBandKernelFixedPointEtaDyadic_error
     (p q : ℕ) (U : ℤ) (massInv : GFx)
+    (hqp : 2 * p ≤ q)
     (hU : U * U < (2 : ℤ) ^ (2 * p))
     (hbudget :
       (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
