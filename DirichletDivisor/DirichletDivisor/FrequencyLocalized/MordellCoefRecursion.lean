@@ -82,10 +82,10 @@ theorem coshScaled_iteratedDeriv_zero (i : ℕ) :
   rw [key]
   rcases Nat.even_or_odd' i with ⟨k, hk | hk⟩
   · subst hk
-    rw [iteratedDeriv_even_cosh]
+    rw [Complex.iteratedDeriv_even_cosh]
     simp
   · subst hk
-    rw [iteratedDeriv_odd_cosh]
+    rw [Complex.iteratedDeriv_odd_cosh]
     have hne : ¬ Even (2 * k + 1) := Nat.not_even_iff_odd.2 ⟨k, rfl⟩
     rw [if_neg hne]
     simp
@@ -179,7 +179,8 @@ theorem mordellGauss_succ_succ (σ : ℝ) (m : ℕ) :
     · intro b _ hb
       simp [iteratedDeriv_fun_id_zero, hb]
     · intro h
-      exact absurd (Finset.mem_range.2 (by omega)) h
+      have h1 : (1 : ℕ) ∈ Finset.range (m + 1 + 1) := Finset.mem_range.2 (by omega)
+      exact absurd h1 h
   rw [show m + 2 = (m + 1) + 1 from rfl, iteratedDeriv_succ', hd, key, hmul]
   ring
 

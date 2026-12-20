@@ -276,9 +276,11 @@ theorem highBand_tm2_factorization_work_rpow_envelope
             (C_log * (N : ℝ) ^ ε) :=
         mul_le_mul hLogSquare hLogSquare (by positivity) (by positivity)
       _ = C_log ^ 2 * (N : ℝ) ^ (2 * ε) := by
-        rw [← Real.rpow_add hNpos]
-        congr 1
-        congr 1
+        have h2 : (N : ℝ) ^ (2 * ε) = (N : ℝ) ^ ε * (N : ℝ) ^ ε := by
+          rw [← Real.rpow_add hNpos]
+          congr 1
+          ring
+        rw [h2]
         ring
   have hLogCube :
       L ^ 3 ≤ C_log ^ 2 * (N : ℝ) ^ (2 * ε) := by
@@ -350,7 +352,10 @@ theorem highBand_tm2_factorization_work_rpow_envelope
           congr 1
           dsimp [ε]
           ring
-        rw [hpow_eps, ← Real.rpow_add hNpos]
+        have hN32 : (N : ℝ) ^ (3 / 10 + η) =
+            (N : ℝ) ^ (3 / 10 : ℝ) * ((N : ℝ) ^ ε * (N : ℝ) ^ (2 * ε)) := by
+          rw [hpow_eps, Real.rpow_add hNpos]
+        rw [hN32]
         dsimp [C_work]
         ring
 
