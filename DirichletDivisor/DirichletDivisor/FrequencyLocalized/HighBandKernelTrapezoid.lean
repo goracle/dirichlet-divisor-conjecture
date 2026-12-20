@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelFourierCoefficients
+public import DirichletDivisor.FrequencyLocalized.HighBandKernelFourierSummability
 public import Mathlib.Algebra.Field.GeomSum
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
@@ -266,6 +267,20 @@ theorem highBandKernelDiscreteMean_eq_multiples_filtered_tsum
   intro n
   rw [highBandKernelCharacterAverage_eq M hM n]
   split_ifs <;> simp
+
+
+
+/-- Unconditional form of the finite-sample alias identity: the coefficient
+summability premise is discharged by the Gevrey-decay theorem. -/
+theorem highBandKernelDiscreteMean_eq_multiples_filtered_tsum_unconditional
+    (M : ℕ) (hM : 0 < M) (ξ : ℝ) :
+    highBandKernelDiscreteMean M ξ =
+      ∑' n : ℤ,
+        if (M : ℤ) ∣ n then
+          highBandKernelPeriodicFourierCoeff ξ n
+        else 0 :=
+  highBandKernelDiscreteMean_eq_multiples_filtered_tsum
+    M hM ξ (highBandKernelPeriodicFourierCoeff_summable ξ)
 
 end ThreeTen
 end DirichletDivisor
