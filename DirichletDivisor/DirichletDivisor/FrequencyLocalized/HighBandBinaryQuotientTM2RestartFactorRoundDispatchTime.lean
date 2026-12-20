@@ -96,6 +96,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
                   (S (factorAccumulator M)))
           ∨ (∃ tail : List Bool,
             final.l = some (Sum.inr (.inl (true, true)))
+            ∧ final.var = quotientEmbedState M none
             ∧ Computability.encodeNat (q / Nat.minFac q) = false :: tail
             ∧ (∀ i : Fin nStacks,
                 final.stk (quotientStack M i) = [])
@@ -111,6 +112,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
                   (S (factorAccumulator M)))
           ∨ (∃ bit : Bool, ∃ tail : List Bool,
             final.l = some (Sum.inr (.inl (true, true)))
+            ∧ final.var = quotientEmbedState M none
             ∧ Computability.encodeNat (q / Nat.minFac q) = true :: bit :: tail
             ∧ (∀ i : Fin nStacks,
                 final.stk (quotientStack M i) = [])
@@ -340,9 +342,6 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       SPost (factorAccumulator M) = S₄ (factorAccumulator M) := by
     simp [SPost, quotientResultWrapperStacks, quotientLiftStacksOver]
 
-  have hquotientValue :
-      highBandBinaryValueLSB factorBits = Nat.minFac q := hDivisorValue
-
   have hquotientPos : 0 < q / Nat.minFac q :=
     Nat.div_pos (Nat.minFac_le hq) (Nat.minFac_pos q)
 
@@ -526,7 +525,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
 
     refine ⟨evenFinal, hBranch'.steps, ?_, Or.inr rfl, ?_⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
-    · exact Or.inr (Or.inl ⟨tail, rfl, hEncoding,
+    · exact Or.inr (Or.inl ⟨tail, rfl, rfl, hEncoding,
         hEvenQuotientEmpty, hEvenMinFacEmpty, hEvenNext,
         hEvenCofactor, hEvenAccumulator⟩)
 
@@ -623,7 +622,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
 
     refine ⟨oddFinal, hBranch'.steps, ?_, Or.inr rfl, ?_⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
-    · exact Or.inr (Or.inr ⟨bit, tail, rfl, hEncoding,
+    · exact Or.inr (Or.inr ⟨bit, tail, rfl, rfl, hEncoding,
         hOddQuotientEmpty, hOddMinFacEmpty, hOddNext,
         hOddCofactor, hOddAccumulator⟩)
 
