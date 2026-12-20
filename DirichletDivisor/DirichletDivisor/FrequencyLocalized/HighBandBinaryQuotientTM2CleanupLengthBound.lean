@@ -137,7 +137,7 @@ compiled source result on each reserved quotient stack. -/
     (i : Fin nStacks) :
     quotientResultWrapperStacks M base source (quotientStack M i) =
       binaryQuotientProgram.exec source i.val := by
-  simp [quotientResultWrapperStacks, HighBandBinaryQuotientTM2Step.quotientStackView]
+  simp [quotientResultWrapperStacks, HighBandBinaryQuotientTM2Step.quotientStackView] <;> rfl
 
 /-- The five cleanup-stack estimates apply directly to the actual
 post-division wrapper snapshot, with no additional stack-view hypothesis. -/
@@ -393,8 +393,8 @@ theorem quotientEvenDispatch_preserves_cleanup_stack
       (quotientStack M i) = S (quotientStack M i) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  have hOut' := quotientCleanupIndex_ne_out i hOut
-  have hQ' := quotientCleanupIndex_ne_q i hQ
+  have hOut' := quotientCleanupIndex_ne_out (M := M) i hOut
+  have hQ' := quotientCleanupIndex_ne_q (M := M) i hQ
   have hNext := quotientStack_ne_nextInput M i
   unfold quotientEvenNonterminalDispatchStacks quotientStreamOutStack
     quotientStreamScratchStack
@@ -415,8 +415,8 @@ theorem quotientOddDispatch_preserves_cleanup_stack
       (quotientStack M i) = S (quotientStack M i) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  have hOut' := quotientCleanupIndex_ne_out i hOut
-  have hQ' := quotientCleanupIndex_ne_q i hQ
+  have hOut' := quotientCleanupIndex_ne_out (M := M) i hOut
+  have hQ' := quotientCleanupIndex_ne_q (M := M) i hQ
   have hNext := quotientStack_ne_nextInput M i
   unfold quotientOddAfterSecondScratchPush
     quotientOddAfterSecondBufferPush
