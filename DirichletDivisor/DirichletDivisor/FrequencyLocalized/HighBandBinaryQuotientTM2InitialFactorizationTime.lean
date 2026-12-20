@@ -101,7 +101,8 @@ theorem quotientInitialFactorRound_successor_evalsInTime
         ∧ extraSteps ≤
           2 * ((Computability.encodeNat n).length + 1) +
             5 * quotientDivisionStackLengthBound
-              ((Computability.encodeNat n).length + 1) + 10 := by
+              ((Computability.encodeNat n).length + 1) + 10
+        ∧ final.stk (persistentCopyScratch M) = [] := by
   classical
   obtain ⟨base, finalState, hDivisionNonempty, hSetup,
     hCofactorEmpty, hBaseCopyScratch⟩ :=
@@ -370,8 +371,18 @@ theorem quotientInitialFactorRound_successor_evalsInTime
         _ = quotientInitialDivisionTimeBound M n + hBranch'.steps :=
           Nat.add_comm _ _
 
+    have hTerminalCopy :
+        terminalFinal.stk (persistentCopyScratch M) = [] := by
+      have hBranchCopy :
+          terminalFinal.stk (persistentCopyScratch M) =
+            SPost (persistentCopyScratch M) := by
+        simp [terminalFinal, quotientOneTerminalDispatchStacks,
+          Function.update_of_ne, quotientStack_ne_persistentCopyScratch,
+          nextInputBuffer, persistentCopyScratch]
+      rw [hBranchCopy]
+      exact hSPostCopyScratch
     refine ⟨terminalFinal, hBranch'.steps, ?_,
-      Or.inl ⟨rfl, hterminal⟩, ?_⟩
+      Or.inl ⟨rfl, hterminal⟩, ?_, hTerminalCopy⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
     · show hBranch'.steps ≤
         2 * width + 5 * quotientDivisionStackLengthBound width + 10
@@ -528,12 +539,26 @@ theorem quotientInitialFactorRound_successor_evalsInTime
             (Computability.encodeNat (n / Nat.minFac n)) := by
       rw [hEncoding]
       exact hEvenCofactor
+    have hEvenCopy :
+        evenFinal.stk (persistentCopyScratch M) = [] := by
+      calc
+        evenFinal.stk (persistentCopyScratch M) =
+            quotientNonterminalRestartResultStacks M
+              (quotientEvenNonterminalDispatchStacks M SPost tail) tail [false]
+              (persistentCopyScratch M) := rfl
+        _ = quotientEvenNonterminalDispatchStacks M SPost tail
+              (persistentCopyScratch M) :=
+          quotientNonterminalRestartResultStacks_preserves_copyScratch
+            M (quotientEvenNonterminalDispatchStacks M SPost tail) tail [false]
+        _ = SPost (persistentCopyScratch M) :=
+          quotientEvenNonterminalDispatchStacks_preserves_copyScratch M SPost tail
+        _ = [] := hSPostCopyScratch
     have hInv : QuotientRestartStateInvariant M
         (n / Nat.minFac n) evenFinal.stk :=
-      ⟨hEvenQuotientEmpty, hEvenMinFacEmpty, hNext', hCofactor'⟩
+      ⟨hEvenQuotientEmpty, hEvenMinFacEmpty, hEvenCopy, hNext', hCofactor'⟩
 
     refine ⟨evenFinal, hBranch'.steps, ?_,
-      Or.inr ⟨rfl, rfl, hQuotientGtOne, hInv⟩, ?_⟩
+      Or.inr ⟨rfl, rfl, hQuotientGtOne, hInv⟩, ?_, hEvenCopy⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
     · show hBranch'.steps ≤
         2 * width + 5 * quotientDivisionStackLengthBound width + 10
@@ -693,12 +718,28 @@ theorem quotientInitialFactorRound_successor_evalsInTime
             (Computability.encodeNat (n / Nat.minFac n)) := by
       rw [hEncoding]
       exact hOddCofactor
+    have hOddCopy :
+        oddFinal.stk (persistentCopyScratch M) = [] := by
+      calc
+        oddFinal.stk (persistentCopyScratch M) =
+            quotientNonterminalRestartResultStacks M
+              (quotientOddAfterSecondScratchPush M SPost bit tail)
+              tail [bit, true] (persistentCopyScratch M) := rfl
+        _ = quotientOddAfterSecondScratchPush M SPost bit tail
+              (persistentCopyScratch M) :=
+          quotientNonterminalRestartResultStacks_preserves_copyScratch
+            M (quotientOddAfterSecondScratchPush M SPost bit tail)
+            tail [bit, true]
+        _ = SPost (persistentCopyScratch M) :=
+          quotientOddAfterSecondScratchPush_preserves_copyScratch
+            M SPost bit tail
+        _ = [] := hSPostCopyScratch
     have hInv : QuotientRestartStateInvariant M
         (n / Nat.minFac n) oddFinal.stk :=
-      ⟨hOddQuotientEmpty, hOddMinFacEmpty, hNext', hCofactor'⟩
+      ⟨hOddQuotientEmpty, hOddMinFacEmpty, hOddCopy, hNext', hCofactor'⟩
 
     refine ⟨oddFinal, hBranch'.steps, ?_,
-      Or.inr ⟨rfl, rfl, hQuotientGtOne, hInv⟩, ?_⟩
+      Or.inr ⟨rfl, rfl, hQuotientGtOne, hInv⟩, ?_, hOddCopy⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
     · show hBranch'.steps ≤
         2 * width + 5 * quotientDivisionStackLengthBound width + 10
