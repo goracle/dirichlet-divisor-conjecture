@@ -155,7 +155,7 @@ theorem highBandDyadicPairBudget_le_self :
       Real.rpow_le_rpow (Nat.cast_nonneg m) hmle (by norm_num)
     calc
       ((m.divisors).card : ℝ)
-          ≤ Cτ * (m : ℝ) ^ (1 / 20 : ℝ) := hTau m hmpos
+          ≤ Cτ * (m : ℝ) ^ (1 / 20 : ℝ) := hTau m (Nat.ne_of_gt hmpos)
       _ ≤ D := by
         dsimp [D]
         exact mul_le_mul_of_nonneg_left hpow hCτ
