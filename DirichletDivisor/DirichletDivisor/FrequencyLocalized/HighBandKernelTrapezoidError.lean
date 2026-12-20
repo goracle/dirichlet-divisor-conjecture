@@ -492,5 +492,164 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_canonical
     (highBandKernelDyadicNodeCount N)
     hH (by positivity) hM hwindow
 
+
+
+/-- Once the shared dyadic pair budget is at most N, the canonical
+ceil(256 log² N) trapezoidal rule makes the total interior discretization
+error at most 1/N. This isolates the remaining arithmetic counting input:
+J * |P_common| * Y/H <= N. -/
+theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
+    (N Y : ℕ) (H : ℝ) (J : ℕ)
+    (hN : highBandKernelTrapezoidN0 ≤ (N : ℝ))
+    (hH : 0 < H)
+    (hBudget :
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y
+          (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) *
+          ((Y : ℝ) / H) ≤ (N : ℝ)) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandKernelTrapezoidValue (highBandKernelDyadicNodeCount N)))| ≤
+      1 / (N : ℝ) := by
+  have hNexp : Real.exp 2 ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hN
+  have hNpos : 0 < (N : ℝ) := lt_trans (by norm_num) hNexp
+  have hlog : 2 ≤ Real.log (N : ℝ) := by
+    have h := Real.log_le_log (Real.exp_pos 2) hNexp
+    simpa using h
+  have hMlower := highBandKernelDyadicNodeCount_lower (N : ℝ)
+  have hroot : 4 * Real.log (N : ℝ) ≤
+      Real.sqrt (highBandKernelDyadicNodeCount N : ℝ) := by
+    have hsq :
+        16 * (Real.log (N : ℝ)) ^ 2 ≤
+          (highBandKernelDyadicNodeCount N : ℝ) := by
+      calc
+        16 * (Real.log (N : ℝ)) ^ 2 ≤
+            256 * (Real.log (N : ℝ)) ^ 2 := by positivity
+        _ ≤ (highBandKernelDyadicNodeCount N : ℝ) := hMlower
+    have hsqrt := Real.sqrt_le_sqrt hsq
+    have hsqroot :
+        Real.sqrt (16 * (Real.log (N : ℝ)) ^ 2) =
+          4 * Real.log (N : ℝ) := by
+      rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 16),
+        Real.sqrt_sq_eq_abs, abs_of_nonneg (by linarith : 0 ≤ Real.log (N : ℝ))]
+      norm_num
+    rw [hsqroot] at hsqrt
+    exact hsqrt
+  let B : ℝ :=
+    (J : ℝ) *
+      ((highBandFactorizationPairSet N Y
+        (9 * (Real.log (N : ℝ)) ^ 2) H).card : ℝ) *
+        ((Y : ℝ) / H)
+  let A : ℝ :=
+    2 * highBandAliasFourierConstant *
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))
+  let E : ℝ :=
+    Real.exp (-Real.sqrt (highBandKernelDyadicNodeCount N : ℝ) / 4)
+  have hB : B ≤ (N : ℝ) := by simpa [B] using hBudget
+  have hA0 : 0 ≤ A := by
+    dsimp [A]
+    positivity
+  have hE0 : 0 ≤ E := by
+    dsimp [E]
+    exact Real.exp_nonneg _
+  have hA : A ≤ (N : ℝ) := by
+    have hP :
+        highBandKernelTrapezoidPrecisionConstant ≤ (N : ℝ) :=
+      le_trans (le_max_right _ _) hN
+    have hP' :
+        1 + 2 * highBandAliasFourierConstant *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤ (N : ℝ) := by
+      simpa [highBandKernelTrapezoidPrecisionConstant] using hP
+    dsimp [A]
+    linarith
+  have hE :
+      E ≤ (N : ℝ) ^ (-4 : ℝ) := by
+    dsimp [E]
+    calc
+      Real.exp (-Real.sqrt (highBandKernelDyadicNodeCount N : ℝ) / 4)
+          ≤ Real.exp (-4 * Real.log (N : ℝ)) :=
+            Real.exp_le_exp.mpr (by nlinarith [hroot])
+      _ = (N : ℝ) ^ (-4 : ℝ) := by
+            rw [Real.rpow_def_of_pos hNpos]
+            congr 1
+            ring
+  have hquad :=
+    highBandDyadicInteriorPairSet_trapezoid_error_canonical
+      N Y H J hN hH
+  have hquad' :
+      |(∑ j ∈ Finset.range J,
+          ∑ p ∈ highBandBandInteriorPairSet N Y
+              (9 * (Real.log (N : ℝ)) ^ 2) H
+              (H * (2 : ℝ) ^ (j + 1)),
+            highBandPairKernelContribution (N : ℝ)
+              (H * (2 : ℝ) ^ (j + 1)) p) -
+        (∑ j ∈ Finset.range J,
+          ∑ p ∈ highBandBandInteriorPairSet N Y
+              (9 * (Real.log (N : ℝ)) ^ 2) H
+              (H * (2 : ℝ) ^ (j + 1)),
+            highBandPairKernelApproxContribution (N : ℝ)
+              (H * (2 : ℝ) ^ (j + 1)) p
+              (highBandKernelTrapezoidValue (highBandKernelDyadicNodeCount N))| ≤
+        B * (A * E) := by
+    calc
+      _ ≤ B *
+          (2 * highBandAliasFourierConstant *
+            Real.exp (-Real.sqrt (highBandKernelDyadicNodeCount N : ℝ) / 4) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) := hquad
+      _ = B * (A * E) := by
+        dsimp [A, E, B]
+        ring
+  have hmain : B * (A * E) ≤ (N : ℝ) ^ 2 * (N : ℝ) ^ (-4 : ℝ) := by
+    calc
+      B * (A * E) ≤ (N : ℝ) * (A * E) :=
+        mul_le_mul_of_nonneg_right hB (mul_nonneg hA0 hE0)
+      _ ≤ (N : ℝ) * ((N : ℝ) * E) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right hA (le_of_lt (Real.exp_pos _)))
+          (le_of_lt hNpos)
+      _ ≤ (N : ℝ) * ((N : ℝ) * (N : ℝ) ^ (-4 : ℝ)) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left hE (le_of_lt hNpos))
+          (le_of_lt hNpos)
+      _ = (N : ℝ) ^ 2 * (N : ℝ) ^ (-4 : ℝ) := by ring
+  calc
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y
+            (9 * (Real.log (N : ℝ)) ^ 2) H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandKernelTrapezoidValue (highBandKernelDyadicNodeCount N)))|
+      ≤ B * (A * E) := hquad'
+    _ ≤ (N : ℝ) ^ 2 * (N : ℝ) ^ (-4 : ℝ) := hmain
+    _ = (N : ℝ) ^ (-2 : ℝ) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_add hNpos]
+      norm_num
+    _ ≤ 1 / (N : ℝ) := by
+      have hN1 : 1 ≤ (N : ℝ) := by linarith
+      calc
+        (N : ℝ) ^ (-2 : ℝ) ≤ (N : ℝ) ^ (-1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)
+        _ = 1 / (N : ℝ) := by
+          rw [Real.rpow_neg_one]
+          ring
+
 end ThreeTen
 end DirichletDivisor
