@@ -421,8 +421,11 @@ theorem quotientOddDispatch_preserves_cleanup_stack
     quotientOddAfterFirstScratchPush
     quotientOddAfterFirstBufferPush
     quotientOddAfterFirstPop
+  refine (Function.update_of_ne hQ' _ _).trans ?_
+  refine (Function.update_of_ne hNext _ _).trans ?_
   refine (Function.update_of_ne hOut' _ _).trans ?_
-  simp only [Function.update_of_ne hQ', Function.update_of_ne hNext]
+  refine (Function.update_of_ne hQ' _ _).trans ?_
+  refine (Function.update_of_ne hNext _ _).trans ?_
   exact Function.update_of_ne hOut' _ _
 
 /-- Transfer the five bounds from the post-division wrapper to the even
