@@ -116,6 +116,7 @@ import DirichletDivisor.FrequencyLocalized.FixedPointEntire
 import DirichletDivisor.FrequencyLocalized.FixedPointEntireInputs
 import DirichletDivisor.FrequencyLocalized.CubicSaddleCenter
 import DirichletDivisor.FrequencyLocalized.CubicSaddleRay
+import DirichletDivisor.FrequencyLocalized.CubicSaddleBound
 import DirichletDivisor.FrequencyLocalized.MordellSeries
 import DirichletDivisor.FrequencyLocalized.MordellMoments
 import DirichletDivisor.FrequencyLocalized.MordellEntire
