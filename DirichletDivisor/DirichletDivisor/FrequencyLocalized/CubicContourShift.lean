@@ -351,5 +351,36 @@ theorem vertical_cubic_norm_le (j : ℕ) (c x K s : ℝ) (hx : 1 / 4 ≤ x) (hs 
         mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.2 hE) (by positivity)
     _ = ‖(⟨K, s⟩ : ℂ)‖ ^ j := mul_one _
 
+/-! ### Unit-piece splitting and the real cubic factor on the ray -/
+
+/-- A truncated ray integral over `[0, N]` is the sum of its unit pieces. -/
+theorem ray_integral_unit_split (f : ℝ → ℂ) (hf : Continuous f) (N : ℕ) :
+    (∫ r in (0 : ℝ)..(N : ℝ), f r) =
+      ∑ m ∈ Finset.range N, ∫ r in (m : ℝ)..((m : ℝ) + 1), f r := by
+  have h := intervalIntegral.sum_integral_adjacent_intervals (f := f)
+    (μ := MeasureTheory.volume) (a := fun k : ℕ => (k : ℝ)) (n := N)
+    (fun k _ => hf.intervalIntegrable _ _)
+  simpa [Nat.cast_succ] using h.symm
+
+/-- On the ray the cubic term is real: `2πi c (rω)³ = 2π c r³`. -/
+theorem ray_cubic_term (c r : ℝ) :
+    2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * ((r : ℂ) * omega6) ^ 3) =
+      ((2 * Real.pi * c * r ^ 3 : ℝ) : ℂ) := by
+  rw [mul_pow, omega6_cube]
+  push_cast
+  linear_combination (-(2 * (Real.pi : ℂ) * (c : ℂ) * (r : ℂ) ^ 3)) * Complex.I_sq
+
+/-- Factorisation on the ray: oscillatory/decaying part times the real factor `e^{2π c r³}`. -/
+theorem cubicPhase_ray_factor (j : ℕ) (c x r : ℝ) :
+    cubicPhaseIntegrand j c x ((r : ℂ) * omega6) =
+      ((r : ℂ) * omega6) ^ j *
+        Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))) *
+        ((Real.exp (2 * Real.pi * c * r ^ 3) : ℝ) : ℂ) := by
+  unfold cubicPhaseIntegrand
+  rw [Complex.ofReal_exp, mul_assoc, ← Complex.exp_add]
+  congr 2
+  rw [← ray_cubic_term c r]
+  ring
+
 end ThreeTen
 end DirichletDivisor
