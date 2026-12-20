@@ -38,6 +38,7 @@ open HighBandBinaryQuotientTM2MinFacCall
 open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientTM2RestartPrepareTime
 open HighBandBinaryQuotientTM2FactorRoundTime
+open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2CompileTimeCost
 open HighBandBinaryQuotientTM2SetupSourceInput
 
@@ -77,7 +78,7 @@ private theorem evalsTo_cast_end
   exact ⟨h, rfl⟩
 
 /-- Closed-form upper bound for one complete timed restart factor round. -/
-def quotientRestartFactorRoundTimeBound
+noncomputable def quotientRestartFactorRoundTimeBound
     (M : HighBandMinFacMachine) (q : ℕ) (loadBits : List Bool) : ℕ :=
   ((quotientNextWord M loadBits).length + (Computability.encodeNat q).length + 2) +
     M.machine.time (Computability.encodeNat q).length +
@@ -300,8 +301,10 @@ theorem quotientRestartFactorRound_evalsInTime
     change cast (congrArg List
       (persistentControllerStackAlphabet M (.inr (false, false))))
       (S₁ (.inr (false, false))) = []
-    rw [persistentLoadInputRunStacks_next]
-    rfl
+    have hn : S₁ (.inr (false, false)) = [] :=
+      persistentLoadInputRunStacks_next M S₀ loadWord
+    rw [hn]
+    first | rfl | simp
 
   have hNextPrepared :
       SPrepared (nextInputBuffer M) = [] := by
@@ -350,7 +353,7 @@ theorem quotientRestartFactorRound_evalsInTime
       quotientPrepareDividendRunStacks_dividend M SLoaded cofactorBits
     rw [show SLoaded (quotientStack M quotientDividendNRIndex) = [] by
       simp [SLoaded]] at h
-    simpa [quotientDividendWord] using h
+    simpa [SPrepared, quotientDividendWord] using h
 
   have hWidth :
       Sret (quotientStack M quotientDividendWidthIndex) =
@@ -361,7 +364,7 @@ theorem quotientRestartFactorRound_evalsInTime
       quotientPrepareDividendRunStacks_width M SLoaded cofactorBits
     rw [show SLoaded (quotientStack M quotientDividendWidthIndex) = [] by
       simp [SLoaded]] at h
-    simpa [quotientWidthWord] using h
+    simpa [SPrepared, quotientWidthWord] using h
 
   have hScratch :
       ∀ i : Fin nStacks,
