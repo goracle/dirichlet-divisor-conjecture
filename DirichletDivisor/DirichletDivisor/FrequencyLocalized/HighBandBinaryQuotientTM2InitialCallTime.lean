@@ -17,8 +17,9 @@ quotient-local state at the entry boundary.
 
 For an input word of length L, the two persistent input passes cost 2L+2,
 dividend preparation costs L+1, and the minFac subroutine retains its supplied
-time bound.  Thus the wrapper overhead before the minFac-return port is
-exactly 3L+3.
+time bound. Thus the wrapper overhead before the minFac-return port is
+exactly 3L+3. For positive n, the same endpoint also carries the complete
+factor/dividend setup contract required by the timed restoring-division call.
 -/
 
 namespace DirichletDivisor
@@ -391,7 +392,7 @@ theorem quotientInitialToMinFacReturn_evalsInTime
       highBand_minFac_machine_encode_length M n]
     exact Nat.size_le_size (Nat.minFac_le hn)
 
-  have hFactorPositive (hn : 0 < n) :
+  have hFactorPositive :
       0 < highBandBinaryValueLSB factorBits := by
     rw [highBandBinaryValueLSB_encodeNat]
     exact Nat.minFac_pos n
@@ -471,7 +472,7 @@ theorem quotientInitialToMinFacReturn_evalsInTime
       HighBandBinaryQuotientSetupStart M bits factorBits Sret := by
     refine
       { factorFits := hFactorFits hn
-        factorPositive := hFactorPositive hn
+        factorPositive := hFactorPositive
         nextInputEmpty := hNextSret
         factorOutput := hFactorOutput
         dividend := hDividend
