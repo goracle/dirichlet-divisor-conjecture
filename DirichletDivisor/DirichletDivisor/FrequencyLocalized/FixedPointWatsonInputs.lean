@@ -275,18 +275,18 @@ theorem ratInvFx_error (p P Q : ℕ) (hP : 10 ≤ P) (vn : ℤ) (vd : ℕ) (hvn 
     (4 * (1 / 2 ^ Q) + 3 / 2 * (20 * ((P : ℝ) + 1) / 2 ^ P)) / (24 * v) with hγ
   have hγ0 : 0 ≤ γ := by rw [hγ]; positivity
   rw [rate_inv_eq v hvpos]
+  generalize Real.sqrt 2 / (4 * Real.pi * v) = c at h ⊢
   apply GFx.norm_le_of_parts _ _ (by linarith)
   · have e : (GFx.val p (ratInvFx p P Q vn vd) -
-        ((Real.sqrt 2 / (4 * Real.pi * v) : ℝ) : ℂ) * (1 - Complex.I)).re =
-        (ratInvRe p P Q vn vd : ℝ) / 2 ^ p - Real.sqrt 2 / (4 * Real.pi * v) := by
-      simp [GFx.val, ratInvFx]
+        (c : ℂ) * (1 - Complex.I)).re =
+        (ratInvRe p P Q vn vd : ℝ) / 2 ^ p - c := by
+      simp [GFx.val, ratInvFx] <;> ring
     rw [e]
     linarith [(abs_le.1 h).1, (abs_le.1 h).2, abs_le.1 h]
   · have e : (GFx.val p (ratInvFx p P Q vn vd) -
-        ((Real.sqrt 2 / (4 * Real.pi * v) : ℝ) : ℂ) * (1 - Complex.I)).im =
-        -((ratInvRe p P Q vn vd : ℝ) / 2 ^ p - Real.sqrt 2 / (4 * Real.pi * v)) := by
-      simp [GFx.val, ratInvFx]
-      ring
+        (c : ℂ) * (1 - Complex.I)).im =
+        -((ratInvRe p P Q vn vd : ℝ) / 2 ^ p - c) := by
+      simp [GFx.val, ratInvFx] <;> ring
     rw [e, abs_neg]
     linarith [(abs_le.1 h).1, (abs_le.1 h).2, abs_le.1 h]
 
