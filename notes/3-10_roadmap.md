@@ -299,18 +299,23 @@ either halts or returns the same invariant for `q / Nat.minFac q`, and
 uses `Nat.minFac_prime` plus strict decrease of the quotient to compose the
 rounds by strong induction. The current theorem proves finite-time
 termination for an arbitrary clean restart snapshot, with an existential
-sum of the per-round timing allowances. It does not yet prove an explicit
-uniform asymptotic bound for that sum or start from the public input
-configuration. The module and umbrella import are user-build-confirmed green.
+sum of the per-round timing allowances. The separate
+`HighBandBinaryQuotientTM2InitialFactorizationTime.lean` theorem now composes
+the actual public-input initialization with that restart induction and is
+also user-build-confirmed green. Neither theorem yet proves an explicit
+uniform asymptotic bound for the accumulated sum. The module and umbrella
+import are user-build-confirmed green.
 
-**Remaining factoring-runtime obligations:** (1) replace the actual five-stack
-cleanup lengths in each dispatcher suffix by a uniform width-dependent
-majorant; (2) sum the per-round machine and wrapper costs under the
-subexponential single-call `Nat.minFac` hypothesis; (3) combine the timed
-execution with the already-green accumulator/product correctness result and
-package the public combined machine as one `TM2OutputsInTime` witness. The
-public-input-to-halt *termination trace* is already green; the missing piece
-is the explicit global time majorant, not another reachability bridge.
+**Remaining factoring-runtime obligations:** (1) validate the new
+source-level dispatcher suffix bound in the local build; (2) derive and prove
+a uniform majorant for the sum over all successive minFac calls, compiled
+division costs, and the per-round quadratic wrapper overhead, using the
+subexponential single-call `Nat.minFac` hypothesis and geometric cofactor
+decrease; (3) combine the uniform timed execution with the already-green
+accumulator/product correctness result and package the public combined
+machine as one `TM2OutputsInTime` witness. The public-input-to-halt
+*termination trace* is already green; the missing piece is the explicit
+global time majorant, not another reachability bridge.
 
 **New source-level stack-growth estimate (added 2026-12-20; local build pending):**
 `HighBandBinaryQuotientProgStackBounds.lean` proves that for any well-formed
