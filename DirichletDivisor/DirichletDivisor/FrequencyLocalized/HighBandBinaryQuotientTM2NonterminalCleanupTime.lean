@@ -286,7 +286,7 @@ theorem quotientNonterminalRestartSuffix_evalsTo
     quotientRestartCleanup_evalsTo M Srestore none
       nrBits wBits dBits rBits seenBits rfl rfl rfl rfl rfl
 
-  have hAll := StateTransition.EvalsTo.trans
+  let hAll := StateTransition.EvalsTo.trans
     (Turing.TM2.step (highBandMinFacQuotientProgram M))
     { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
       var := quotientEmbedState M state
@@ -305,12 +305,11 @@ theorem quotientNonterminalRestartSuffix_evalsTo
         quotientNonterminalRestartResultStacks M S bits seedScratch := by
     rfl
 
-  refine ⟨?_, ?_⟩
-  · simpa [hFinalStacks] using hAll
-  · have hAllSteps :
-        hAll.steps = hCleanup.steps + hPrefix.steps := rfl
-    rw [hAllSteps, hPrefixSteps, hCleanupSteps]
-    omega
+  have hAllSteps :
+      hAll.steps = hCleanup.steps + hPrefix.steps := rfl
+  refine ⟨hAll, ?_⟩
+  rw [hAllSteps, hPrefixSteps, hCleanupSteps]
+  omega
 
 end HighBandBinaryQuotientTM2NonterminalCleanupTime
 end ThreeTen
