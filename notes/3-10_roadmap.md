@@ -115,23 +115,38 @@ These are actual persistent-controller transitions lifted through the
 combined finite table, not abstract list-operation counts. The user has confirmed the full repository build green with this module
 imported. These three transfer counts are now build-validated.
 
-**Exact public-input prelude (source-added; build pending):**
+**Exact public-input prelude (user-confirmed green, 2026-12-19):**
 `HighBandBinaryQuotientTM2InitialPreludeTime.lean` composes the two
 initial-controller timing results into one exact `EvalsTo` witness from the
 actual finite-machine `Turing.initList` configuration. For public word
 length L, the complete copy-and-restore prelude costs exactly `2*L + 2`
 transitions. Its endpoint retains the input, creates the persistent cofactor,
 empties copy scratch and next-input buffers, preserves the initially empty
-factor accumulator, and leaves every non-input minFac stack empty. The
-module is imported by `FrequencyLocalized.lean`; this newly composed result
-is pending user build validation.
+factor accumulator, and leaves every non-input minFac stack empty. This
+module is included in the user's green baseline.
 
-**Remaining single-table complexity obligation:** connect the timed public
-prelude to timed dividend preparation and the actual minFac `EvalsToInTime`
-call; then compose factor-save/setup, quotient run, output streaming,
-cofactor restoration, cleanup, and restart costs across the repeated
-cofactor sequence. Finally package the public combined machine as one
-`TM2OutputsInTime` witness.
+**Timed first minFac-call composition (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2InitialCallTime.lean` generalizes the dividend
+preparation timing lemma to the actual global state emitted by the public
+prelude. This matters because the first dividend pop overwrites that state;
+the quotient-local state assumption of the older timed lemma is not valid at
+the public entry boundary. The new theorem
+`quotientInitialToMinFacReturn_evalsInTime` composes:
+- the exact public prelude cost `2*L + 2`;
+- exact dividend preparation cost `L + 1`;
+- the actual minFac machine's supplied single-call time bound.
+
+It reaches the real combined-table minFac-return configuration with total
+time at most `M.machine.time L + 3*L + 3`, where
+`L = (Computability.encodeNat n).length`. The module is now imported by
+`FrequencyLocalized.lean`; this new composition has not yet been locally
+build-validated. GitHub Actions did not report a run for the source commits.
+
+**Remaining single-table timing obligation:** time factor-save/alignment,
+width restoration and divisor transfer, the compiled quotient execution,
+post-division output streaming, cofactor restoration, cleanup, and restart.
+Then compose these per-round bounds across the repeated cofactor sequence and
+package the public combined machine as one `TM2OutputsInTime` witness.
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
