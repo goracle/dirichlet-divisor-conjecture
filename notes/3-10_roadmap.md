@@ -62,39 +62,41 @@ each source `seq` contributes its own extra jump, and even a source
 `skip` consumes one TM2 transition. The user has confirmed the build green
 for this exact count theorem.
 
-**Timed wrapper lift and numerical quotient bound (source-added after that
-green build; build pending):**
+**Timed wrapper lift and numerical quotient bound (source-added; build pending):**
 `HighBandBinaryQuotientTM2CompileTimeLift.lean` lifts the actual
 `EvalsTo` witness into the combined minFac/quotient table over an arbitrary
 live wrapper stack family. It preserves the exact transition count and
 leaves the persistent cofactor, factor accumulator, and embedded minFac
 stacks unchanged.
 
-`HighBandBinaryQuotientTM2CompileTimeCost.lean` proves the generic
-majorant
-[
-  	exttt{compiledCost}(p,S)
-  le 	exttt{progNodeCount}(p),(	exttt{Prog.cost}(p,S)+1).
-]
-The factor `progNodeCount(binaryQuotientProgram)` is a fixed syntax-tree
-constant, independent of the input. Combining this with the established
-source bound gives the actual compiled quotient TM2 transition estimate
-[
- C_{m syntax}igl(n(14w+21)+7w+8igr),
- qquad C_{m syntax}:=	exttt{progNodeCount(binaryQuotientProgram)}.
-]
-The resulting timed wrapper-level theorem is also present and exported by
-the aggregator. These two new modules and imports have not yet been compiled
-by the user; keep them build-pending.
+`HighBandBinaryQuotientTM2CompileTimeBound.lean` and
+`HighBandBinaryQuotientTM2CompileTimeCost.lean` formalize the relationship
+between source-program cost and actual compiled TM2 transitions. The
+generic majorant is
+`compiledCost(p,S) ≤ syntaxSize(p) * (Prog.cost(p,S) + 1)`.
+For the fixed quotient syntax tree this yields the concrete transition
+bound
+`C_syntax * (n * (14*w + 21) + 7*w + 8)`, where
+`C_syntax = syntaxSize(binaryQuotientProgram)`. The Cost module also
+packages this as a timed subroutine theorem over arbitrary live wrapper
+stacks. These modules were added after the user's last green build and
+remain build-pending.
 
-**Remaining single-table complexity obligation:** charge the custom
-factor-save/setup, input-copy/restore, alignment, width restoration,
-cofactor streaming/restoration, cleanup, and restart traces; combine these
-bounds with the repeated single-call minFac budgets; then package the
-complete public factorization execution as one `TM2OutputsInTime` witness.
-The exact timed quotient call is now a proved source layer, not yet the
-whole repeated factorization runtime.
+**One-symbol controller-loop timings (source-added; build pending):**
+`HighBandBinaryQuotientTM2ControllerTime.lean` introduces a reusable
+induction theorem turning a stack-draining loop's one-step transition
+equations into an exact `EvalsTo` count of `bits.length + 1`. It applies
+this to factor capture, dividend preparation, and factor-to-divisor
+transfer. The module is imported by `FrequencyLocalized.lean`; it has not
+yet been user-build-validated.
 
+**Remaining single-table complexity obligation:** time the remaining
+alignment, width restoration, quotient-output streaming, cofactor restoration,
+cleanup, public-input copy/restore, and restart loops; combine these costs
+with the repeated single-call minFac budgets; then package the complete public
+factorization execution as one `TM2OutputsInTime` witness. The quotient
+subroutine timing is now separated cleanly from the repeated wrapper timing.
+ 
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
