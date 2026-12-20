@@ -382,5 +382,32 @@ theorem cubicPhase_ray_factor (j : ℕ) (c x r : ℝ) :
   rw [← ray_cubic_term c r]
   ring
 
+/-- **Taylor step on the ray.**  Replacing the real cubic factor `e^{2π c r³}` by its degree-`n-1`
+Taylor polynomial costs at most `‖g(r)‖ · |2π c r³|ⁿ (n+1)/(n! n)`, where `g` is the
+oscillatory part of the integrand. -/
+theorem ray_integrand_taylor (j : ℕ) (c x r : ℝ) (n : ℕ) (hn : 0 < n)
+    (hz : |2 * Real.pi * c * r ^ 3| ≤ 1) :
+    ‖cubicPhaseIntegrand j c x ((r : ℂ) * omega6) -
+        ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+          (((r : ℂ) * omega6) ^ j *
+            Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))))‖ ≤
+      ‖((r : ℂ) * omega6) ^ j *
+          Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))))‖ *
+        (|2 * Real.pi * c * r ^ 3| ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n))) := by
+  rw [cubicPhase_ray_factor]
+  have h : ((r : ℂ) * omega6) ^ j *
+        Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))) *
+        ((Real.exp (2 * Real.pi * c * r ^ 3) : ℝ) : ℂ) -
+      ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+        (((r : ℂ) * omega6) ^ j *
+          Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6))))) =
+      (((r : ℂ) * omega6) ^ j *
+          Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6))))) *
+        ((Real.exp (2 * Real.pi * c * r ^ 3) -
+          ∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) := by
+    rw [Complex.ofReal_sub]; ring
+  rw [h, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_left (Real.exp_bound hz hn) (norm_nonneg _)
+
 end ThreeTen
 end DirichletDivisor
