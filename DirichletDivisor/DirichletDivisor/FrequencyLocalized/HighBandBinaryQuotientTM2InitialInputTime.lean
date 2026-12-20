@@ -137,7 +137,8 @@ theorem quotientInitialCopy_evalsTo
     have hLift := persistentControllerStep_lift M phase (by decide)
       (highBandMinFacPersistentCfg M (Sum.inr phase) state S) rfl
     rw [hSource] at hLift
-    simpa [active, finish, runState,
+    simpa [persistentCopyInputRunStacks, persistentCopyInputDoneStacks,
+      persistentCopyInputPushStacks, active, finish, runState,
       persistentControllerLiftCfgRouted, persistentControllerTargetLabel,
       persistentControllerEmbedState, persistentControllerLiftStacks,
       persistentControllerRouteMainThroughDividend, phase] using hLift
@@ -157,7 +158,8 @@ theorem quotientInitialCopy_evalsTo
           (active S state (x :: xs)) =
           some (active (pushState S x xs)
             (nextState S state x xs) xs) := by
-      simpa [active, pushState, nextState,
+      simpa [persistentCopyInputRunStacks, persistentCopyInputDoneStacks,
+      persistentCopyInputPushStacks, active, pushState, nextState,
         persistentControllerLiftCfgRouted, persistentControllerTargetLabel,
         persistentControllerEmbedState, persistentControllerLiftStacks,
         persistentControllerRouteMainThroughDividend, phase] using hLift
@@ -236,7 +238,8 @@ theorem quotientInitialRestorePass_evalsTo
     have hLift := persistentControllerStep_lift M phase (by decide)
       (highBandMinFacPersistentCfg M (Sum.inr phase) state S) rfl
     rw [hSource] at hLift
-    simpa [active, finish, runState,
+    simpa [persistentRestoreInputRunStacks, persistentRestoreInputDoneStacks,
+      persistentRestoreInputPushStacks, active, finish, runState,
       persistentControllerLiftCfgRouted, persistentControllerTargetLabel,
       persistentControllerEmbedState, persistentControllerLiftStacks,
       persistentControllerRouteMainThroughDividend, phase] using hLift
@@ -256,7 +259,8 @@ theorem quotientInitialRestorePass_evalsTo
           (active S state (x :: xs)) =
           some (active (pushState S x xs)
             (nextState S state x xs) xs) := by
-      simpa [active, pushState, nextState,
+      simpa [persistentRestoreInputRunStacks, persistentRestoreInputDoneStacks,
+      persistentRestoreInputPushStacks, active, pushState, nextState,
         persistentControllerLiftCfgRouted, persistentControllerTargetLabel,
         persistentControllerEmbedState, persistentControllerLiftStacks,
         persistentControllerRouteMainThroughDividend, phase] using hLift
@@ -340,7 +344,8 @@ theorem quotientRestartLoadInput_evalsTo
     have hLift := persistentControllerStep_lift M phase (by decide)
       (highBandMinFacPersistentCfg M (Sum.inr phase) state S) rfl
     rw [hSource] at hLift
-    simpa [active, finish, runState,
+    simpa [persistentLoadInputRunStacks, persistentLoadInputDoneStacks,
+      persistentLoadInputPushStacks, active, finish, runState,
       persistentControllerLiftCfgRouted, persistentControllerTargetLabel,
       persistentControllerEmbedState, persistentControllerLiftStacks,
       persistentControllerRouteMainThroughDividend, phase] using hLift
@@ -360,7 +365,8 @@ theorem quotientRestartLoadInput_evalsTo
           (active S state (x :: xs)) =
           some (active (pushState S x xs)
             (nextState S state x xs) xs) := by
-      simpa [active, pushState, nextState,
+      simpa [persistentLoadInputRunStacks, persistentLoadInputDoneStacks,
+      persistentLoadInputPushStacks, active, pushState, nextState,
         persistentControllerLiftCfgRouted, persistentControllerTargetLabel,
         persistentControllerEmbedState, persistentControllerLiftStacks,
         persistentControllerRouteMainThroughDividend, phase] using hLift
