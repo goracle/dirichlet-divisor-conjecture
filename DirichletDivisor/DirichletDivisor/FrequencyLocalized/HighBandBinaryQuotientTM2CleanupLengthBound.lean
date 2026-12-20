@@ -766,6 +766,39 @@ theorem quotientOddDispatch_suffix_steps_le
         M (quotientResultWrapperStacks M base source) bit bits)
     (some bit) w bits [bit, true] hOut hScratch hBits hSeed hCleanup
 
+/-- The trimming pass only removes leading zeroes from its input
+stream; it never increases the number of bits. -/
+private theorem highBandStripAux_length_le :
+    ∀ (seen : Bool) (bits acc : List Bool),
+      (highBandStripAux seen bits acc).length ≤ bits.length + acc.length := by
+  intro seen bits
+  induction bits generalizing seen acc with
+  | nil =>
+      intro seen acc
+      simp [highBandStripAux]
+  | cons bit bits ih =>
+      intro seen acc
+      cases bit with
+      | false =>
+          cases seen with
+          | false =>
+              change (highBandStripAux false bits acc).length ≤
+                bits.length + 1 + acc.length
+              have h := ih false acc
+              omega
+          | true =>
+              change (highBandStripAux true bits (false :: acc)).length ≤
+                bits.length + 1 + acc.length
+              have h := ih true (false :: acc)
+              simp only [List.length_cons] at h
+              omega
+      | true =>
+          change (highBandStripAux true bits (true :: acc)).length ≤
+            bits.length + 1 + acc.length
+          have h := ih true (true :: acc)
+          simp only [List.length_cons] at h
+          omega
+
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
 end DirichletDivisor
