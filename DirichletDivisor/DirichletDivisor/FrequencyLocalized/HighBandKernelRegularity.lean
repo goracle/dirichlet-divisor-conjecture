@@ -183,7 +183,7 @@ private theorem highBandKernel_integrand_abs_bound
     rcases hv with ⟨hvlo, _⟩
     calc
       v ^ (-2 : ℝ) ≤ (2 / 3 : ℝ) ^ (-2 : ℝ) :=
-        Real.rpow_le_rpow_of_nonpos (by norm_num) hvlo (by norm_num)
+        Real.rpow_le_rpow_of_nonpos (by norm_num) hvlo.le (by norm_num)
       _ = 9 / 4 := by norm_num
   have hw0 : 0 ≤ highThetaBand v * v ^ (-2 : ℝ) :=
     mul_nonneg hband0 hpow0
@@ -236,6 +236,8 @@ theorem highBandKernel_even (ξ : ℝ) :
   unfold highBandKernel
   apply intervalIntegral.integral_congr
   intro v _
+  show highThetaBand v * v ^ (-2 : ℝ) * Real.cos (2 * Real.pi * (-ξ) * v) =
+    highThetaBand v * v ^ (-2 : ℝ) * Real.cos (2 * Real.pi * ξ * v)
   rw [show 2 * Real.pi * (-ξ) * v =
       -(2 * Real.pi * ξ * v) by ring, Real.cos_neg]
 

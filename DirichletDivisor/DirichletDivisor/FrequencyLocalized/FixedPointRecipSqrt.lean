@@ -104,9 +104,9 @@ theorem recip_error (p : ℕ) (a : GFx) (hN : 0 < a.re * a.re + a.im * a.im) :
       rw [Complex.sub_re, e1]
       simp only [val, recip]
       ring
-    rw [e, abs_div, abs_of_pos hD]
-    calc _ ≤ (1 / 2) / 2 ^ p := by gcongr
-      _ = 1 / 2 ^ p / 2 := by ring
+    rw [e, abs_div, abs_of_pos hD, div_le_iff₀ hD]
+    have hh : 1 / (2 : ℝ) ^ p / 2 * 2 ^ p = 1 / 2 := by field_simp
+    linarith
   · have e : (val p (recip p a) - (val p a)⁻¹).im =
         (((rdivG (-(a.im * ((2 : ℤ) ^ p * 2 ^ p))) (a.re * a.re + a.im * a.im) : ℤ) : ℝ) -
           (-((a.im : ℝ) * (2 ^ p * 2 ^ p))) /
@@ -114,9 +114,9 @@ theorem recip_error (p : ℕ) (a : GFx) (hN : 0 < a.re * a.re + a.im * a.im) :
       rw [Complex.sub_im, e2]
       simp only [val, recip]
       ring
-    rw [e, abs_div, abs_of_pos hD]
-    calc _ ≤ (1 / 2) / 2 ^ p := by gcongr
-      _ = 1 / 2 ^ p / 2 := by ring
+    rw [e, abs_div, abs_of_pos hD, div_le_iff₀ hD]
+    have hh : 1 / (2 : ℝ) ^ p / 2 * 2 ^ p = 1 / 2 := by field_simp
+    linarith
 
 /-- Fixed-point division `a / b`. -/
 def divR (p : ℕ) (a b : GFx) : GFx := mulR p a (recip p b)
