@@ -252,6 +252,120 @@ theorem expRealWide_error
       (2 * ((q : ℝ) + 4) / 2 ^ q) hw (by positivity) h0)
 
 
+
+
+/-- A coarse closed form for the repeated-squaring error. If the total
+budget 4^k (e + 2^-q) is at most one, the error after n≤k squarings
+is at most 4^n (e + 2^-q). -/
+theorem realExpSquareError_le_four_pow
+    (q k : ℕ) (e : ℝ) (he : 0 ≤ e)
+    (hbudget : (4 : ℝ) ^ k * (e + 1 / 2 ^ q) ≤ 1) :
+    ∀ n ≤ k,
+      realExpSquareError q e n ≤
+        (4 : ℝ) ^ n * (e + 1 / 2 ^ q) := by
+  let A : ℝ := e + 1 / 2 ^ q
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  have hpowOne (n : ℕ) : (1 : ℝ) ≤ (4 : ℝ) ^ n :=
+    one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 4)
+  have hpowMono {n : ℕ} (hn : n ≤ k) :
+      (4 : ℝ) ^ n ≤ (4 : ℝ) ^ k := by
+    have h := Real.rpow_le_rpow_of_exponent_le
+      (by norm_num : (1 : ℝ) ≤ 4)
+      (show (n : ℝ) ≤ (k : ℝ) by exact_mod_cast hn)
+    simpa only [Real.rpow_natCast] using h
+  have hrec :
+      ∀ n ≤ k,
+        realExpSquareError q e n ≤ (4 : ℝ) ^ n * A := by
+    intro n
+    induction n with
+    | zero =>
+        intro _
+        dsimp [A]
+        simp [realExpSquareError]
+        linarith
+    | succ n ih =>
+        intro hnk
+        have hnk' : n ≤ k := le_trans (Nat.le_succ n) hnk
+        have hen := ih hnk'
+        have hsmall :
+            realExpSquareError q e n ≤ 1 := by
+          calc
+            realExpSquareError q e n ≤ (4 : ℝ) ^ n * A := hen
+            _ ≤ (4 : ℝ) ^ k * A :=
+              mul_le_mul_of_nonneg_right (hpowMono hnk') hA
+            _ ≤ 1 := by simpa [A] using hbudget
+        have hen0 := realExpSquareError_nonneg q e he n
+        have hc_le : (1 / 2 ^ q : ℝ) ≤ (4 : ℝ) ^ n * A := by
+          calc
+            (1 / 2 ^ q : ℝ) ≤ A := by dsimp [A]; linarith
+            _ = 1 * A := by ring
+            _ ≤ (4 : ℝ) ^ n * A :=
+              mul_le_mul_of_nonneg_right (hpowOne n) hA
+        calc
+          realExpSquareError q e (n + 1)
+              = 1 / 2 ^ q +
+                  (2 + realExpSquareError q e n) *
+                    realExpSquareError q e n := by
+                      simp [realExpSquareError]
+          _ ≤ 1 / 2 ^ q +
+                3 * realExpSquareError q e n := by
+                  have hn0 := realExpSquareError_nonneg q e he n
+                  nlinarith [hsmall]
+          _ ≤ (4 : ℝ) ^ n * A + 3 * ((4 : ℝ) ^ n * A) :=
+            add_le_add hc_le (mul_le_mul_of_nonneg_left hen (by norm_num))
+          _ = (4 : ℝ) ^ (n + 1) * A := by
+            rw [pow_succ]
+            ring
+  intro n hn
+  simpa [A] using hrec n hn
+
+/-- Precision corollary for the range-reduced real exponential. The
+working-precision condition is explicit: the initial Horner error plus one
+rounding unit, amplified by 4^k, must fit in the requested 2^-p budget. -/
+theorem expRealWide_error_le
+    (p q k : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ 2 ^ q)
+    (hTneg : (T : ℤ) ≤ 0)
+    (hbudget :
+      (4 : ℝ) ^ k * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
+    ‖val q (expRealWide q k T) -
+        Complex.exp (((T : ℝ) / 2 ^ q : ℝ) : ℂ) ^ (2 ^ k)‖ ≤
+      1 / 2 ^ p := by
+  let e : ℝ := 2 * ((q : ℝ) + 4) / 2 ^ q
+  have he : 0 ≤ e := by dsimp [e]; positivity
+  have hbudget' :
+      (4 : ℝ) ^ k * (e + 1 / 2 ^ q) ≤ 1 := by
+    have hsum :
+        e + 1 / 2 ^ q =
+          (2 * ((q : ℝ) + 4) + 1) / (2 : ℝ) ^ q := by
+      dsimp [e]
+      ring
+    rw [hsum]
+    have hD : (0 : ℝ) < (2 : ℝ) ^ q := by positivity
+    calc
+      (4 : ℝ) ^ k *
+          ((2 * ((q : ℝ) + 4) + 1) / (2 : ℝ) ^ q)
+        = ((4 : ℝ) ^ k * (2 * ((q : ℝ) + 4) + 1)) /
+            (2 : ℝ) ^ q := by ring
+      _ ≤ ((2 : ℝ) ^ q / (2 : ℝ) ^ p) / (2 : ℝ) ^ q :=
+        div_le_div_of_nonneg_right hbudget (le_of_lt hD)
+      _ = 1 / (2 : ℝ) ^ p := by
+        field_simp
+      _ ≤ 1 := by
+        have hp : (1 : ℝ) ≤ (2 : ℝ) ^ p := by positivity
+        exact one_div_le_one_div_of_le (by norm_num) hp
+  have hrec := realExpSquareError_le_four_pow q k e he hbudget'
+  have h := expRealWide_error q k T hT hTneg
+  have herror :
+      realExpSquareError q e k ≤ 1 / 2 ^ p := by
+    calc
+      realExpSquareError q e k ≤
+          (4 : ℝ) ^ k * (e + 1 / 2 ^ q) := hrec k le_rfl
+      _ ≤ 1 := hbudget'
+  exact h.trans (by simpa [e] using herror)
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
