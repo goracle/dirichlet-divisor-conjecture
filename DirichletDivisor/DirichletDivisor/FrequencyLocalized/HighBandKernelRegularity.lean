@@ -5,6 +5,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 @[expose] public section
 
+open MeasureTheory
+
 /-!
 # Effective regularity of the active high-band Fourier kernel
 
@@ -160,7 +162,7 @@ theorem highBandKernel_lipschitz (ξ ζ : ℝ) :
 /-- Grid/interpolation corollary: a kernel value evaluated at a nearby
 grid point has absolute error at most 12*pi times the grid spacing. -/
 theorem highBandKernel_grid_error
-    (ξ ζ δ : ℝ) (hδ : 0 ≤ δ) (hgrid : |ξ - ζ| ≤ δ) :
+    (ξ ζ δ : ℝ) (hgrid : |ξ - ζ| ≤ δ) :
     |highBandKernel ξ - highBandKernel ζ|
       ≤ 12 * Real.pi * δ := by
   exact (highBandKernel_lipschitz ξ ζ).trans
