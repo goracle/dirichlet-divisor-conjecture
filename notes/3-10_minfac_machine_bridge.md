@@ -53,80 +53,60 @@ direct whole-factorization-machine bridge, rather than rebuilding repeated-
 call cost from a per-call arithmetic proxy. The user has confirmed the
 full repository build green with this module imported.
 
-**Clean asymptotic factoring-work theorem (source-added after that green
-build; awaiting validation):** `highBand_tm2_factorization_work_rpow_envelope`
-absorbs the finite-band count and the outer logarithmic factors into an
-arbitrary additional power, giving a uniform `C_eta * N^(3/10+eta)`
-bound for the completed factorization runtime proxy plus divisor generation
-and band bookkeeping. This is a clean asymptotic corollary of the already
-green balanced-window theorem; it has not yet been covered by the user's
-build confirmation.
+**Green high-mode work theorem (user-confirmed build-green):**
+`highBand_tm2_factorization_work_rpow_envelope` packages the balanced-window
+estimate as a clean `C_eta * N^(3/10+eta)` bound for the repeated
+factorization runtime proxy plus divisor-generation bit cost and active-band
+bookkeeping. This is conditional on the external single-call minFac premise.
 
-**High-band kernel regularity (source-added after that green build; awaiting
-validation):** `HighBandKernelRegularity.lean` proves
-`|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`,
-evenness, and the uniform magnitude bound `|highBandKernel(xi)| <= 3`.
-Consequently a value evaluated at a nearby frequency-grid point has
-absolute error at most `12*pi*gridSpacing`.
-
-**Complex high-band Fourier decay (source-added after that green build;
-awaiting validation):** `HighBandKernelComplexDecay.lean` defines the full
-complex Fourier integral of the active high-band weight, proves its exact
-Gevrey-transform average representation, and establishes
+**Green high-band kernel regularity and complex transform decay:**
+`HighBandKernelRegularity.lean` proves
+`|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`, evenness,
+and the uniform magnitude bound `|highBandKernel(xi)| <= 3`.
+`HighBandKernelGridApproximation.lean` propagates that modulus through
+actual Poisson-weighted divisor-pair contributions. For the actual band
+interiors the prefactor is at most `Y/H`; the dyadic family reuses the
+same common once-per-product pair set. The rational floor-grid interface
+bounds all actual interior frequency indices in a finite interval and
+transfers entrywise table error to the full sum.
+`HighBandKernelComplexDecay.lean` proves the full complex Fourier bound
 `norm(K_complex(xi)) <= (3/5)*2^20 *
-exp(-(2/sqrt 6)*sqrt(abs xi))`. This is stronger than merely bounding the
-real part and is the key input for a Fourier-aliasing/trapezoidal quadrature
-argument. The module is imported by `FrequencyLocalized.lean`, but is
-post-green source and awaits the next full build.
+exp(-(2/sqrt 6)*sqrt(abs xi))`. The user has confirmed that these
+foundations are included in the green build.
 
-**Finite product-fiber grid-error propagation (source-added after that
-green build; awaiting validation):** `HighBandKernelGridApproximation.lean`
-defines a grid-sampled version of the actual Poisson-weighted divisor-pair
-contribution. It proves the pointwise error for one pair and the finite-sum
-bound `|S|*W*12*pi*delta` when every prefactor is bounded by W. The actual
-band-interior specialization proves `a/T <= Y/H). The dyadic-family
-specialization uses the same common once-per-product pair set at every band
-and bounds the complete error by
-`J*|highBandFactorizationPairSet|*(Y/H)*12*pi*delta`. This avoids
-multiplying the factorization-pair count by the number of bands. The grid
-itself is deliberately an abstract function: this isolates the analytic
-precision requirement without falsely claiming a certified fixed-point
-table or its cost has been implemented.
+**Periodic trapezoidal evaluation (source-added after the latest green
+build; awaiting validation):** `HighBandKernelFourierCoefficients.lean`
+proves the exact periodized coefficient formula
+`c_n(xi)=(3/4)*K_complex(xi-3*n/4)`. The finite-sample identity in
+`HighBandKernelTrapezoid.lean` shows that averaging M equally spaced
+samples selects exactly the Fourier modes divisible by M.
+`HighBandKernelFourierSummability.lean` proves absolute summability from
+the complex stretched-exponential decay, while
+`HighBandKernelAliasTail.lean` bounds the noncentral aliases by a
+square-root exponential times a reciprocal-square series.
+`HighBandKernelTrapezoidError.lean` combines these into a normalized real
+quadrature error and propagates it through the actual dyadic interiors with
+the shared once-per-product pair-set multiplier
+`J*|P_common|*(Y/H)`.
 
-**Periodic trapezoidal kernel evaluator (source-added after the latest green
-build; awaiting validation):** the periodized Fourier-coefficient formula
-and exact finite sampling identity are in
-`HighBandKernelFourierCoefficients.lean` and
-`HighBandKernelTrapezoid.lean`. The complex coefficient sequence is
-absolutely summable by `HighBandKernelFourierSummability.lean`, using the
-Gevrey stretched-exponential bound. `HighBandKernelTrapezoidError.lean`
-then proves a normalized real-kernel quadrature error
-`2*C0*exp(-sqrt(M)/4)*sum_{n>=0}(n+1)^(-2)` for M>=256 and 8U<=3M,
-and propagates it through the actual dyadic band-interior sum with the
-common once-per-product pair-set multiplier
-`J*|P_common|*(Y/H)`. This is the first explicit exponentially accurate
-numerical kernel approximation wired into the high-band cost geometry.
+**Shared pair budget and total quadrature error (source-added after that
+green build; awaiting validation):** `HighBandKernelQuadraturePairBudget.lean`
+uses the balanced common-window count, `Y/H <= N^(3/10)`, the divisor
+function `N^(1/20)` envelope, and logarithmic absorption to prove
+`J*|P_common|*(Y/H) <= N` for sufficiently large balanced inputs.
+Combining this with the canonical node count
+`M=ceil(256*(log N)^2)` gives the complete dyadic interior
+discretization error `<=1/N`. The final theorem takes the maximum of the
+pair-budget threshold and the trapezoid numerical threshold, so neither is
+silently assumed.
 
-**Next checkpoint:** validate the coefficient summability and trapezoidal
-error/application modules in the next full build. Then instantiate U as
-`9(log N)^2`, select M on the `O((log N)^2)` scale, and prove the certified
-fixed-point/series cost of the M sample evaluations. This remains high-mode
-work; the external single-call minFac theorem remains the explicit
+**Next checkpoint:** build-validate the Fourier coefficient, summability,
+alias, trapezoidal, and pair-budget modules together. Then implement
+certified fixed-point values for the periodized Gevrey integrand at the
+`O((log N)^2)) sample points and charge their bit-time across all actual
+pair evaluations. The aggregate signed tail bound `<=1/N` is already
+build-green; the external single-call minFac theorem remains an explicit
 conditional factoring premise.
-**Next checkpoint:** build-validate the clean
-`N^(3/10+eta)` factoring-work corollary and the three new kernel modules.
-The floor-grid/table interface also now proves that actual band-interior
-frequencies occupy an explicit finite integer index range, and that
-entrywise table error epsilon adds to the geometric mesh error
-`12*pi/q`. A uniform table may still be inefficient at the global
-precision demanded by the entire pair sum. The better next target is to
-formalize Poisson/Fourier aliasing for the compactly supported Gevrey
-integrand: the new complex stretched-exponential transform bound should
-make the periodic trapezoidal alias tail exponentially small in the square
-root of the number of nodes. Then implement and charge certified
-fixed-point evaluation at those nodes. The remaining factoring premise is
-the explicit external single-call minFac theorem. This conditional factoring
-input is not itself the completed global divisor-sum proof.
 
 ---
 
