@@ -274,7 +274,7 @@ theorem quotientInitialToMinFacReturn_evalsInTime
       S₁ (persistentCopyScratch M) = [] := by
     calc
       S₁ (persistentCopyScratch M) = S₀ (persistentCopyScratch M) :=
-        quotientPrepareDividendRunStacks_preserves M S₀ bits
+        HighBandBinaryQuotientTM2MinFacCall.quotientPrepareDividendRunStacks_preserves M S₀ bits
           (persistentCopyScratch M)
           (by intro h; cases h)
           (by intro h; cases h)
