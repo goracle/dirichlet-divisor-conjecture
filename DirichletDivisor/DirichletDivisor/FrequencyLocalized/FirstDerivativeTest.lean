@@ -80,7 +80,6 @@ theorem vdc_first_derivative (φ φ' φ'' : ℝ → ℝ) (a b lam : ℝ) (hab : 
     have hk := vdcKappa_ne
     simp only [D, cc]
     field_simp
-    ring
   have hccont : ContinuousOn cc (Set.Icc a b) := by
     apply ContinuousOn.div
     · exact (Complex.continuous_ofReal.comp hφ'').continuousOn

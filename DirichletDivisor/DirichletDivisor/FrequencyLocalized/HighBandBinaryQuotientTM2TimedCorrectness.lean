@@ -26,6 +26,7 @@ open HighBandBinaryQuotientTM2AccumulatorCorrectness
 open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientTM2InitialInput
 
 /-- Convert a finite EvalsTo witness into the reflexive-transitive
 reachability relation for the same deterministic transition function. -/
@@ -38,31 +39,62 @@ private theorem evalsTo_reaches
   | zero =>
       have hab : a = b := by
         simpa using hevals
-      subst b
-      exact ReflTransGen.refl
+      subst hab
+      exact Relation.ReflTransGen.refl
   | succ steps ih =>
       rw [Function.iterate_succ_apply] at hevals
+      have hstep1 : (flip Option.bind f) (some a) = f a := rfl
+      rw [hstep1] at hevals
       cases hfa : f a with
       | none =>
-          simp [hfa] at hevals
+          rw [hfa] at hevals
+          rw [Function.iterate_fixed
+            (show (flip Option.bind f) none = none from rfl)] at hevals
+          cases hevals
       | some next =>
-          have htail :
-              (flip bind f)^[steps] next = some b := by
-            simpa [hfa] using hevals
-          have hstep : next ∈ f a := by
-            simp [hfa]
-          exact ReflTransGen.head hstep (ih htail)
+          rw [hfa] at hevals
+          have hstep : next ∈ f a := Option.mem_def.mpr hfa
+          exact Relation.ReflTransGen.head hstep (ih hevals)
 
-/-- A state at which the transition function is already none cannot
-reach any distinct state. -/
-private theorem reaches_eq_of_halt_start
-    {σ : Type*} {f : σ → Option σ} {a b : σ}
-    (h : StateTransition.Reaches f a b)
-    (ha : f a = none) :
-    a = b := by
-  rcases ReflTransGen.cases_head h with hab | ⟨next, hstep, _hrest⟩
-  · exact hab
-  · simp [ha] at hstep
+/-- Two halting states reachable from the same start of a deterministic
+transition function coincide. -/
+private theorem reaches_unique_halt
+    {σ : Type*} {f : σ → Option σ} {a b c : σ}
+    (hb : StateTransition.Reaches f a b)
+    (hc : StateTransition.Reaches f a c)
+    (hbn : f b = none) (hcn : f c = none) :
+    b = c := by
+  have hb' : Relation.ReflTransGen (fun x y => y ∈ f x) a b := hb
+  have hc' : Relation.ReflTransGen (fun x y => y ∈ f x) a c := hc
+  clear hb hc
+  revert c
+  induction hb' using Relation.ReflTransGen.head_induction_on with
+  | refl =>
+      intro c hc hcn
+      rcases Relation.ReflTransGen.cases_head hc with h | ⟨n, hn, _⟩
+      · exact h
+      · simp [hbn] at hn
+  | head hab hbc ih =>
+      intro c hc hcn
+      rcases Relation.ReflTransGen.cases_head hc with h | ⟨n, hn, hrest⟩
+      · subst h
+        simp [hcn] at hab
+      · have hnn := Option.mem_unique hn hab
+        subst hnn
+        exact ih c hrest hcn
+
+private theorem quotientStep_none_of_label
+    (M : HighBandMinFacMachine)
+    (c : Turing.TM2.Cfg
+      (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M)
+      (QuotientLiftGlobalState M))
+    (h : c.l = none) :
+    Turing.TM2.step (highBandMinFacQuotientProgram M) c = none := by
+  rcases c with ⟨l, v, S⟩
+  change l = none at h
+  subst h
+  rfl
 
 /-- The timed halted execution and the independently proved decoded
 factorization theorem have the same final configuration. -/
@@ -87,22 +119,10 @@ private theorem timed_endpoint_eq_correct_endpoint
           (highBandMinFacQuotientInput M n))
         correctFinal)
     (hCorrectHalt : correctFinal.l = none) :
-    timedFinal = correctFinal := by
-  have hTimedReach := evalsTo_reaches hTimed
-  have hTimedStop :
-      Turing.TM2.step (highBandMinFacQuotientProgram M) timedFinal = none := by
-    cases timedFinal with
-    | mk label state stacks =>
-        simp [Turing.TM2.step, hTimedHalt]
-  have hCorrectStop :
-      Turing.TM2.step (highBandMinFacQuotientProgram M) correctFinal = none := by
-    cases correctFinal with
-    | mk label state stacks =>
-        simp [Turing.TM2.step, hCorrectHalt]
-  rcases StateTransition.reaches_total hTimedReach hCorrect with
-    hTimedCorrect | hCorrectTimed
-  · exact reaches_eq_of_halt_start hTimedCorrect hTimedStop
-  · exact (reaches_eq_of_halt_start hCorrectTimed hCorrectStop).symm
+    timedFinal = correctFinal :=
+  reaches_unique_halt (evalsTo_reaches hTimed) hCorrect
+    (quotientStep_none_of_label M timedFinal hTimedHalt)
+    (quotientStep_none_of_label M correctFinal hCorrectHalt)
 
 /-- Under the subexponential bit-time hypothesis for one minFac invocation,
 the fixed combined TM2 halts from its public input in C*n^(2*epsilon) steps;
