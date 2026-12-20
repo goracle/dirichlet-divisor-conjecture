@@ -22,9 +22,10 @@ namespace ThreeTen
 
 /-- The active bump is between zero and one. -/
 theorem highThetaBand_le_one (v : ℝ) : highThetaBand v ≤ 1 := by
-  unfold highThetaBand highThetaCut
-  have hleft := thetaCut_le_one (v / 2)
-  have hright := thetaCut_nonneg v
+  have hleft := thetaCut_le_one (3 * (v / 2) - 1)
+  have hright := thetaCut_nonneg (3 * v - 1)
+  change highThetaCut (v / 2) - highThetaCut v ≤ 1
+  unfold highThetaCut
   linarith
 
 /-- The compactly supported Fourier integrand is interval-integrable. -/
@@ -74,7 +75,7 @@ private theorem highBandKernel_integrand_difference_bound
   have hpow1 : v ^ (-2 : ℝ) ≤ 9 / 4 := by
     calc
       v ^ (-2 : ℝ) ≤ (2 / 3 : ℝ) ^ (-2 : ℝ) :=
-        Real.rpow_le_rpow_of_nonpos (by norm_num) hvlo (by norm_num)
+        Real.rpow_le_rpow_of_nonpos (by norm_num) hvlo.le (by norm_num)
       _ = 9 / 4 := by norm_num
   let w : ℝ := highThetaBand v * v ^ (-2 : ℝ)
   have hw0 : 0 ≤ w := by
