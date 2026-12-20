@@ -221,5 +221,52 @@ theorem vdc_second_weighted (φ φ' φ'' g g' : ℝ → ℝ) (a b μ : ℝ)
     ring
   linarith
 
+/-- **Cubic-phase weighted bound with curvature.**  For `φ(y) = c y³ + d y² + e y` with
+`φ'' = 6 c y + 2 d ≥ μ > 0` on `[a,b] ⊂ [0,∞)` and weight `(y/K₁)^j`,
+the oscillatory integral is at most `4 (b/K₁)^j / √μ` (whether or not `φ'` vanishes). -/
+theorem cubic_vdc_second (c d e : ℝ) (a b μ K1 : ℝ) (j : ℕ)
+    (hab : a ≤ b) (ha : 0 ≤ a) (hμ : 0 < μ) (hK1 : 0 < K1)
+    (hlow : ∀ x ∈ Set.Icc a b, μ ≤ 6 * c * x + 2 * d) :
+    ‖∫ x in a..b, (((x / K1) ^ j : ℝ) : ℂ) *
+        vdcE (fun y => c * y ^ 3 + d * y ^ 2 + e * y) x‖ ≤
+      4 * (b / K1) ^ j / Real.sqrt μ := by
+  have hφ : ∀ x : ℝ, HasDerivAt (fun y : ℝ => c * y ^ 3 + d * y ^ 2 + e * y)
+      (3 * c * x ^ 2 + 2 * d * x + e) x := by
+    intro x
+    have h := (((hasDerivAt_pow 3 x).const_mul c).add
+      ((hasDerivAt_pow 2 x).const_mul d)).add ((hasDerivAt_id x).const_mul e)
+    refine h.congr_deriv ?_
+    first
+      | (norm_num <;> ring)
+      | ring
+  have hφ' : ∀ x : ℝ, HasDerivAt (fun y : ℝ => 3 * c * y ^ 2 + 2 * d * y + e)
+      (6 * c * x + 2 * d) x := by
+    intro x
+    have h := ((((hasDerivAt_pow 2 x).const_mul (3 * c)).add
+      ((hasDerivAt_id x).const_mul (2 * d))).add_const e)
+    refine h.congr_deriv ?_
+    first
+      | (norm_num <;> ring)
+      | ring
+  have hφ'' : Continuous (fun x : ℝ => 6 * c * x + 2 * d) := by fun_prop
+  have hg : ∀ x : ℝ, HasDerivAt (fun y : ℝ => (y / K1) ^ j)
+      ((j : ℝ) * (x / K1) ^ (j - 1) * (1 / K1)) x := by
+    intro x
+    have h := (hasDerivAt_pow j (x / K1)).comp x
+      ((hasDerivAt_id x).div_const K1)
+    exact h.congr_deriv (by first | rfl | simp)
+  have hg' : Continuous (fun x : ℝ => (j : ℝ) * (x / K1) ^ (j - 1) * (1 / K1)) := by
+    fun_prop
+  exact vdc_second_weighted (fun y => c * y ^ 3 + d * y ^ 2 + e * y)
+    (fun y => 3 * c * y ^ 2 + 2 * d * y + e) (fun x => 6 * c * x + 2 * d)
+    (fun y => (y / K1) ^ j) (fun x => (j : ℝ) * (x / K1) ^ (j - 1) * (1 / K1))
+    a b μ hab hμ hφ hφ' hφ'' hlow hg hg'
+    (fun x hx => by
+      have : 0 ≤ x := ha.trans hx.1
+      positivity)
+    (fun x hx => by
+      have : 0 ≤ x := ha.trans hx.1
+      positivity)
+
 end ThreeTen
 end DirichletDivisor
