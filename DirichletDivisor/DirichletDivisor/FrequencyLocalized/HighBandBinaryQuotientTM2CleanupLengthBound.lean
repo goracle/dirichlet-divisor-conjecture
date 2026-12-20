@@ -1004,7 +1004,11 @@ theorem quotientEvenNonterminalDispatchStacks_preserves_copyScratch
   have h3 := Ne.symm (quotientStack_ne_persistentCopyScratch M ⟨sOUT, by decide⟩)
   first
     | (simp only [Function.update_of_ne h1, Function.update_of_ne h2,
-        Function.update_of_ne h3])
+        Function.update_of_ne h3]; done)
+    | (simp only [Function.update_of_ne h1, Function.update_of_ne h2]
+       exact Function.update_of_ne h3 _ _)
+    | (simp only [Function.update_of_ne h1, Function.update_of_ne h2]
+       exact dif_neg h3)
     | (erw [Function.update_of_ne h3, Function.update_of_ne h2,
         Function.update_of_ne h1])
     | (simp [Function.update_of_ne, h1, h2, h3])
