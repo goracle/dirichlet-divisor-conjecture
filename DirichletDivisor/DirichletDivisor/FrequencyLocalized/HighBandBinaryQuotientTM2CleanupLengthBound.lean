@@ -799,6 +799,28 @@ private theorem highBandStripAux_length_le :
           simp only [List.length_cons] at h
           omega
 
+/-- The canonical output encoding has no more bits than the
+MSB-first dividend supplied to the long-division stream. -/
+theorem binaryQuotientProgram_output_length_le
+    (w d : ℕ) (marks bits : List Bool) (S : Stacks)
+    (hInput : HighBandBinaryQuotientInput w d marks bits S) :
+    ((binaryQuotientProgram.exec S) sOUT).length ≤ bits.length := by
+  have hComp :=
+    highBandBinaryQuotient_binaryQuotientProgram_exec
+      w d marks bits S hInput
+  have hStreamLength :
+      (highBandBinaryDivStream d 0 bits).1.length = bits.length := by
+    simpa using
+      (highBandBinaryDivStream_zero_spec d hInput.divisorPos bits).2.2
+  calc
+    ((binaryQuotientProgram.exec S) sOUT).length =
+        (highBandStripAux false (highBandBinaryDivStream d 0 bits).1 []).length := by
+          rw [hComp.1]
+    _ ≤ (highBandBinaryDivStream d 0 bits).1.length + [].length :=
+      highBandStripAux_length_le false
+        (highBandBinaryDivStream d 0 bits).1 []
+    _ = bits.length := by simp [hStreamLength]
+
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
 end DirichletDivisor
