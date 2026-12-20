@@ -1,0 +1,22 @@
+# Low band: scoping the series-terms → bit-operations translation (2026-12-20)
+
+State: `thetaEval'` has accuracy (`thetaEval'_error`), polylog series-term ledger
+(`thetaEvalCost'_polylog`, scale `⌊log₂ K²⌋+1` via `thetaEval'_scaleOK`) and a `τ=0` closed form with
+denominator control (`ThetaZeroLeaf`). What is left is a certified machine-arithmetic model of the
+real primitives the evaluator uses. Reading `MordellKernelEval`/`MordellKernelInstance` gives the full list.
+
+| Primitive in `mordellKApprox` / recursion | Where | Status |
+|---|---|---|
+| `+`, `-`, rounded `×` on Gaussian fixed point, abs. error `≤ 2^-p` | `FixedPointArith` | done |
+| Horner sums, certified `exp(it)`, `|t|≤1` | `FixedPointHorner` | done |
+| `θ = e^{iπ/4} = (1+i)√2/2`, `π`, `√2` to `p` bits | `mordellTheta`, `mordellLin`, `mordellRate` | **missing** (Mathlib has `pi_gt_sqrtTwoAddSeries` iterates for arbitrary precision; `√2` by integer Newton/bisection) |
+| complex division by `mordellRate(v)^{j+1}` (Watson, `Rapprox`) | `watsonApprox`, `Rapprox` | **missing** (fixed-point reciprocal; `|mordellRate v|` is bounded below since `v ≥ 1/2` in the sums) |
+| `gaussMoment σ n = ∫₀^∞ y^n e^{-πσy²}` | `entireApprox` | **missing**: closed form needs `Γ((n+1)/2)/(2(πσ)^{(n+1)/2})`, i.e. `√σ`, `√π` and a rational for each `n`; recurrence `M_{n+2} = (n+1)/(2πσ) M_n` with `M_0, M_1` explicit gives it with one `√`, one `π` |
+| `mordellCoef σ j` = Taylor coefficients of `sechGauss σ` at 0 (`Rapprox`) | `MordellSechSeries` | **missing and the real gap**: defined only through `cauchyPowerSeries`; no recursion. Need `sech·gauss` series by series division of `exp(-πσ z²)` by `cosh(πθ z)`, with error propagation for `Jr` terms |
+| `unitPhase x`, `x` real with large `|x|` (`thetaPrefactor`, `thetaBoundary`) | recursion | rational `x`: reduce mod 1 exactly, then `exp(it)` with `|t|≤π`; range reduction **missing** (`expI` only for `|t|≤1`) |
+| integer arithmetic: `q`'s, `thetaNZ`, `⌊2nτ⌋`, normalisation | recursion | exact rational arithmetic; denominators controlled by `ThetaTauRat`/`ThetaZRat` |
+
+Order of attack: (1) `mordellCoef` recursion (pure algebra on power series, independent of bit model);
+(2) Gaussian-moment recurrence; (3) constants `π, √2` and range-reduced `expI`; (4) fixed-point
+reciprocal/division; (5) assemble `kernelApprox` as a `GFx` program with a step count, then charge bits.
+Items 1 and 2 are the next Lean targets.
