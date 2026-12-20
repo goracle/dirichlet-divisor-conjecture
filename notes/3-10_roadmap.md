@@ -18,23 +18,35 @@
 > corresponding outer-`y` estimate, plus endpoint/far-stationary-region
 > bounds in `QuadFresnel.lean` and `QuadAssemble.lean`.
 > The user subsequently confirmed a full repository build green after
-> the repeated-factorization machine-to-window bridge and current low-band
-> additions were integrated. The two newer high-mode results added in this
-> continuation—`highBand_tm2_factorization_work_rpow_envelope`,
+> the repeated-factorization machine-to-window bridge, low-band additions,
+> and the first high-mode numerical foundations were integrated. The
+> green high-mode set includes `highBand_tm2_factorization_work_rpow_envelope`,
 > `HighBandKernelRegularity.lean`, `HighBandKernelGridApproximation.lean`,
-> and `HighBandKernelComplexDecay.lean`—are source-added after that
-> confirmation and still need the next full build.
+> and `HighBandKernelComplexDecay.lean`.
+>
+> The post-confirmation source batch is now the Fourier/quadrature chain:
+> `HighBandKernelFourierCoefficients.lean`,
+> `HighBandKernelFourierSummability.lean`,
+> `HighBandKernelAliasTail.lean`,
+> `HighBandKernelTrapezoid.lean`,
+> `HighBandKernelTrapezoidError.lean`, and
+> `HighBandKernelQuadraturePairBudget.lean`. It adds the periodic
+> Fourier-coefficient identity, absolute summability, exact finite-sample
+> alias filter, the `ceil(256 log^2 N)` node rule, and the shared-pair
+> `1/N` dyadic interior error theorem. These are imported by the umbrella
+> but still await the next full local build.
 >
 > **Effort-weighted assessment (2026-12-20):** the repeated-factorization
-> TM2 itself is about 90-95% complete under the explicit external single-call
+> TM2 is about 90-95% complete under the explicit external single-call
 > minFac hypothesis: public-input execution, halting, canonical decoded
-> output/product correctness, and subpower timed-output packaging are green.
-> The combined high-mode/factoring path is about 85-90%, with the new
-> whole-factorization-machine-to-window-ledger bridge source-added but still
-> awaiting local build validation. The complete 3/10 formalization is only
-> about 50-55% overall: the actual Hiary evaluator and final all-regime error
-> and runtime assembly remain major independent work packages. These are
-> effort estimates, not theorem-coverage percentages.
+> output/product correctness, timed-output packaging, and its machine-to-
+> window bridge are build-green. The high-band analytic/arithmetic path is
+> about 90-95% complete, with certified fixed-point sample evaluation and
+> bit-cost accounting now the main high-mode implementation gap. The
+> complete 3/10 formalization remains about 50-55% overall: the actual
+> middle-band Hiary evaluator and final all-regime error/runtime assembly
+> remain major independent work packages. These are effort estimates, not
+> theorem-coverage percentages.
 
 ## Authoritative live checkpoint (2026-12-20; timed public-input-to-halt build-green)
 
@@ -393,68 +405,58 @@ same theorem carries a genuine timed-output witness, canonical decoded
 factors, and product correctness. The user has confirmed the full repository
 build green with this bridge imported into `FrequencyLocalized.lean`.
 
-**Clean asymptotic high-band work theorem (source-added after that green
-build; awaiting validation):** the new
+**Clean asymptotic high-band work theorem (user-confirmed build-green):**
 `highBand_tm2_factorization_work_rpow_envelope` absorbs the explicit
-finite-band count and the outer logarithmic factors into an arbitrary
+finite-band count and outer logarithmic factors into an arbitrary
 additional power. Under the same external minFac hypothesis, it states a
-uniform `C_eta * N^(3/10+eta)` bound for the actual repeated-factorization
-runtime proxy plus divisor-generation bit cost and all active-band pair
-bookkeeping. Its proof is arithmetic: use `epsilon=eta/3`, bound the band
-count by `O(log N)`, and absorb the remaining `O((log N)^3)` factor using
-the already-proved logarithmic power envelope.
+uniform `C_eta * N^(3/10+eta)` bound for the repeated-factorization
+runtime proxy plus divisor-generation bit cost and active-band bookkeeping.
 
-**High-mode numerical layer (source-added after the user's last green
-build; awaiting validation):** `HighBandKernelRegularity.lean` proves
+**High-mode kernel regularity and transform decay (user-confirmed build-green):**
+`HighBandKernelRegularity.lean` proves
 `|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`,
 evenness, and `|highBandKernel xi| <= 3`.
 `HighBandKernelGridApproximation.lean` carries this error through actual
 band-interior divisor-pair sums and the full dyadic family, reusing the
-common once-per-product pair set. It defines a deterministic rational floor
-grid, proves that all interior frequencies lie in the finite index range
-`floor(-q*U)-1 .. floor(q*U)`, and propagates entrywise table error
-`epsilon_table` to the full interior with kernel error
-`12*pi/q + epsilon_table`.
+common once-per-product pair set. It also supplies a deterministic rational
+floor-grid/index-range and entrywise table-error interface.
 `HighBandKernelComplexDecay.lean` keeps the full complex Fourier integral
-and proves the same stretched-exponential norm bound as the real kernel:
-[
-  |K_\mathbb C(\xi)\| \le
-  (3/5)2^{20}\exp(-(2/\sqrt6)\sqrt{|\xi|}).
-]
-This complex decay is the key input for Fourier aliasing.
+and proves
+`norm(K_complex(xi)) <= (3/5)*2^20*exp(-(2/sqrt 6)*sqrt(abs xi))`.
+This was the most recent high-mode numerical foundation covered by the
+user-confirmed green build.
 
-**Periodic trapezoidal kernel evaluator (source-added after the user's last green
+**Periodic trapezoidal kernel evaluator (source-added after that green
 build; awaiting validation):** `HighBandKernelFourierCoefficients.lean`
-defines the periodized Gevrey integrand and proves its exact Fourier
-coefficient formula
+proves the exact periodized coefficient formula
 `c_n(xi)=(3/4)*K_complex(xi-3*n/4)`. Its finite-sample theorem states
 that averaging M equally spaced samples selects precisely the Fourier
 coefficients at indices divisible by M. `HighBandKernelFourierSummability.lean`
-then proves absolute summability of the full shifted coefficient sequence
-from the complex stretched-exponential decay. `HighBandKernelTrapezoidError.lean`
-normalizes the sample mean by 4/3 (so the central coefficient is exactly
-the complex kernel), bounds the noncentral aliases, and takes real parts
-to obtain
-`|K(xi)-Q_M(xi)| <= 2*C0*exp(-sqrt(M)/4)*sum_{n>=0}(n+1)^(-2)`
-for `M>=256`, `|xi|<=U), and `8*U<=3*M`. Its final theorem propagates
-that uniform error through the actual dyadic high-band interiors using the
-shared common pair set, giving
-`J*|P_common|*(Y/H)*2*C0*exp(-sqrt(M)/4)*sum_{n>=0}(n+1)^(-2)`.
+proves absolute summability from the complex stretched-exponential decay.
+`HighBandKernelAliasTail.lean` bounds the noncentral aliases by a
+square-root exponential times a reciprocal-square series.
+`HighBandKernelTrapezoid.lean` and
+`HighBandKernelTrapezoidError.lean` combine the exact sampling identity
+and alias tail into a real-kernel quadrature error, then propagate it over
+the actual dyadic interiors with the shared once-per-product pair set.
 
-The remaining numerical task is now much narrower: choose an integer sample
-count M at the scale `max(256, 8U/3)`, instantiate U with the high-band
-cutoff (currently `9(log N)^2`), and formalize the certified fixed-point
-cost of evaluating the periodized Gevrey integrand at those M sample points.
-The alias analysis shows that M=O((log N)^2) is sufficient for inverse-
-polynomial accuracy at the kernel level. The complete high-mode implementation
-still needs the bit-time/precision ledger for those certified sample values
-and its final error-budget coupling. The additions in this paragraph are
-post-green source and await the next user build.
+**Shared pair budget and total quadrature error (source-added after that
+green build; awaiting validation):** `HighBandKernelQuadraturePairBudget.lean`
+uses the balanced common-window count, Y/H <= N^(3/10), the divisor
+function N^(1/20) envelope, and logarithmic absorption to prove
+`J*|P_common|*(Y/H) <= N` for all sufficiently large balanced inputs.
+Combining this with the canonical node count
+`M=ceil(256*(log N)^2)` gives a complete dyadic interior discretization
+error <= 1/N. The retained end-to-end theorem explicitly takes the maximum
+of the pair-budget threshold and the trapezoid numerical threshold.
 
-The exact finite-band Poisson/product-fiber decomposition and aggregate
-signed-tail error `<=1/N` remain part of the already build-validated
-analytic baseline. The external single-call minFac theorem remains an
-explicit conditional premise, not a locally re-proved result.
+**Remaining high-mode work:** build-validate the Fourier/quadrature/pair-
+budget modules, then construct certified fixed-point values for the
+periodized Gevrey integrand at the M=O((log N)^2) sample points and charge
+their bit-time across all actual pair evaluations. Finally combine this
+numerical cost and the <=1/N interior quadrature error with the already
+green <=1/N signed tail and the other frequency regimes. The external
+single-call minFac theorem remains an explicit conditional premise.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
@@ -770,7 +772,7 @@ final all-regime error/runtime assembly.
 | Milestone | Current estimate | What remains |
 |---|---:|---|
 | Analytic reduction, frequency split, small columns, low-side forest, high-band kernel/Poisson identities and arithmetic regrouping | 85–90% | Final global error/runtime assembly, evaluator interfaces, and any remaining small-column details. |
-| High-band Poisson/lattice decomposition, once-per-product factorization, divisor generation and band bookkeeping | 95–98% | Core machine-to-window bridge is build-green. Validate the new clean N^(3/10+eta) corollary; implement and charge certified fixed-point evaluation of highBandKernel; finish global scale/error assembly. |
+| High-band Poisson/lattice decomposition, once-per-product factorization, divisor generation and band bookkeeping | 95–98% | Machine-to-window bridge, clean N^(3/10+eta) work bound, kernel regularity and complex decay are build-green. Validate the new Fourier/trapezoid/pair-budget chain; then implement and charge certified fixed-point sample evaluation and finish global assembly. |
 | Repeated-factorization TM2, conditional on the external single-call minFac machine | 95% | Public-input execution, halting, factor/product correctness, canonical output and C*n^(2*epsilon) timed-output theorem are build-green. The remaining factoring dependency is the explicit external minFac premise, not a local wrapper gap. |
 | Low-band evaluator | Accuracy/contract layer complete; bit-cost implementation incomplete | Finish certified fixed-point operations and prove the bit-cost envelope; settle the small-tau cost branch in the application. |
 | Middle-band Hiary evaluator | ~10–15% | Quadratic saddle/contour evaluation, cubic saddle/Airy terms, shared interpolation/FFT table, certified numerical execution and bit costs. The q3 half-split issue is resolved. |
@@ -778,12 +780,14 @@ final all-regime error/runtime assembly.
 
 The repeated-factorization machine itself is essentially complete
 under its explicit external single-call minFac premise. Its public input,
-termination, decoded output, product correctness, and timed-output theorem
-are green; the direct machine-to-window bridge is green as well. The
-new clean asymptotic work corollary is source-added but not yet build-
-validated. The principal high-mode implementation gap is now numerical:
-certified evaluation of the Fourier kernel and a real bit-cost charge for
-those evaluations, followed by global regime assembly.
+termination, decoded output, product correctness, timed-output theorem,
+and direct machine-to-window bridge are green. The clean asymptotic work
+corollary and kernel regularity/complex decay are also covered by the user's
+green build. The new Fourier/trapezoid/pair-budget batch is source-added
+after that build and awaits validation. Once it is green, the principal
+high-mode implementation gap is certified fixed-point evaluation of the
+periodized kernel and a bit-cost charge for its O(log^2 N) samples per
+interior contribution, followed by global regime assembly.
 
 Thus the mathematical reduction and high-band arithmetic accounting are
 much further along than the entire executable proof. The dominant remaining
