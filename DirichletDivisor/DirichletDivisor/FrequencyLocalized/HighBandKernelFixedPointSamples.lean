@@ -467,6 +467,113 @@ theorem highBandKernelFixedPointEtaDyadic_error
             (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
               (4 + εm) + εm := by ring
 
+
+
+/-! ## The integrated cutoff is a difference of primitive values -/
+
+/-- Exact primitive of the normalized Gevrey bump. -/
+noncomputable def highBandEtaPrimitive (x : ℝ) : ℝ :=
+  ∫ u in (-1 : ℝ)..x, eta u
+
+/-- The difference of two primitive values is the eta integral over the
+interval between their endpoints. -/
+theorem highBandEtaPrimitive_sub (a b : ℝ) :
+    highBandEtaPrimitive b - highBandEtaPrimitive a =
+      ∫ u in a..b, eta u := by
+  have hsplit :=
+    intervalIntegral.integral_add_adjacent_intervals
+      (eta_intervalIntegrable (-1) a) (eta_intervalIntegrable a b)
+  dsimp [highBandEtaPrimitive]
+  calc
+    (∫ u in (-1 : ℝ)..b, eta u) -
+        (∫ u in (-1 : ℝ)..a, eta u)
+      = ((∫ u in (-1 : ℝ)..a, eta u) +
+          (∫ u in a..b, eta u)) -
+            (∫ u in (-1 : ℝ)..a, eta u) := by rw [← hsplit]
+    _ = ∫ u in a..b, eta u := by ring
+
+/-- The active high-band cutoff is exactly the primitive difference. -/
+theorem highThetaBand_eq_etaPrimitive (v : ℝ) :
+    highThetaBand v =
+      highBandEtaPrimitive (6 * v - 5) -
+        highBandEtaPrimitive (3 * v - 5) := by
+  rw [highThetaBand_eq_intervalIntegral]
+  symm
+  exact highBandEtaPrimitive_sub (3 * v - 5) (6 * v - 5)
+
+/-- A uniform primitive approximation with error epsilon transfers to the
+integrated active cutoff with error 2*epsilon. -/
+theorem highThetaBand_primitiveApprox_error
+    (primitiveApprox : ℝ → ℝ) (ε v : ℝ)
+    (hε : 0 ≤ ε)
+    (hprimitive : ∀ x : ℝ,
+      |primitiveApprox x - highBandEtaPrimitive x| ≤ ε) :
+    |(primitiveApprox (6 * v - 5) -
+        primitiveApprox (3 * v - 5)) - highThetaBand v| ≤
+      2 * ε := by
+  let a : ℝ := 3 * v - 5
+  let b : ℝ := 6 * v - 5
+  have hA := hprimitive a
+  have hB := hprimitive b
+  rw [highThetaBand_eq_etaPrimitive]
+  change |(primitiveApprox b - primitiveApprox a) -
+      (highBandEtaPrimitive b - highBandEtaPrimitive a)| ≤ _
+  calc
+    |(primitiveApprox b - highBandEtaPrimitive b) -
+        (primitiveApprox a - highBandEtaPrimitive a)| ≤
+      |primitiveApprox b - highBandEtaPrimitive b| +
+        |primitiveApprox a - highBandEtaPrimitive a| :=
+      abs_sub _ _
+    _ ≤ ε + ε := add_le_add hB hA
+    _ = 2 * ε := by ring
+
+/-- Approximation to the full real high-band Poisson weight from a
+primitive table. The factor 9/4 is the sharp elementary upper bound for
+v^(-2) on the support interval [2/3,2]. -/
+noncomputable def highBandKernelWeightFromPrimitive
+    (primitiveApprox : ℝ → ℝ) (v : ℝ) : ℝ :=
+  (primitiveApprox (6 * v - 5) -
+    primitiveApprox (3 * v - 5)) * v ^ (-2 : ℝ)
+
+/-- Endpoint primitive accuracy epsilon gives full high-band weight accuracy
+at most 9*epsilon/2 on the supported interval. -/
+theorem highBandKernelWeightFromPrimitive_error
+    (primitiveApprox : ℝ → ℝ) (ε v : ℝ)
+    (hε : 0 ≤ ε) (hvlo : 2 / 3 ≤ v) (hvhi : v ≤ 2)
+    (hprimitive : ∀ x : ℝ,
+      |primitiveApprox x - highBandEtaPrimitive x| ≤ ε) :
+    |highBandKernelWeightFromPrimitive primitiveApprox v -
+        highThetaBand v * v ^ (-2 : ℝ)| ≤
+      (9 / 2 : ℝ) * ε := by
+  have hvpos : 0 < v := by linarith
+  have hcut := highThetaBand_primitiveApprox_error
+    primitiveApprox ε v hε hprimitive
+  have hpow0 : 0 ≤ v ^ (-2 : ℝ) :=
+    Real.rpow_nonneg hvpos.le _
+  have hpow1 : v ^ (-2 : ℝ) ≤ 9 / 4 := by
+    calc
+      v ^ (-2 : ℝ) ≤ (2 / 3 : ℝ) ^ (-2 : ℝ) :=
+        Real.rpow_le_rpow_of_nonpos (by norm_num) hvlo (by norm_num)
+      _ = 9 / 4 := by norm_num
+  calc
+    |highBandKernelWeightFromPrimitive primitiveApprox v -
+        highThetaBand v * v ^ (-2 : ℝ)|
+      = |(primitiveApprox (6 * v - 5) -
+            primitiveApprox (3 * v - 5)) -
+          highThetaBand v| * v ^ (-2 : ℝ) := by
+            rw [highBandKernelWeightFromPrimitive]
+            rw [show
+              ((primitiveApprox (6 * v - 5) -
+                primitiveApprox (3 * v - 5)) * v ^ (-2 : ℝ)) -
+                highThetaBand v * v ^ (-2 : ℝ) =
+              ((primitiveApprox (6 * v - 5) -
+                primitiveApprox (3 * v - 5)) - highThetaBand v) *
+                v ^ (-2 : ℝ) by ring]
+            rw [abs_mul, abs_of_nonneg hpow0]
+    _ ≤ (2 * ε) * (9 / 4) :=
+      mul_le_mul hcut hpow1 (abs_nonneg _) (by positivity)
+    _ = (9 / 2 : ℝ) * ε := by ring
+
 /-- Fixed-point oscillatory phase produced by the range-reduced wide
 complex exponential routine. -/
 def highBandKernelFixedPointPhase (p : ℕ) (T : ℤ) : GFx :=
