@@ -59,11 +59,14 @@ or its bit-cost proof.
 
 `HighBandKernelGridApproximation` propagates that modulus through the
 actual Poisson-weighted divisor-pair contributions. A finite pair sum has
-error at most `|S|*W*12*pi*delta` when every Poisson prefactor is at most W;
-a J-band family with at most C pairs per band has error at most
-`J*C*W*12*pi*delta`. The grid is abstract, so certified fixed-point grid
-values and their bit-time remain open. Both kernel modules were added after
-the latest user-confirmed green build and await validation.
+error at most `|S|*W*12*pi*delta` when every Poisson prefactor is at most W.
+For the actual band interiors, it proves the natural prefactor bound
+`a/T <= Y/H`; over the active dyadic family it gives
+`J*|highBandFactorizationPairSet|*(Y/H)*12*pi*delta`, reusing the same
+common pair set across every band. The grid is abstract, so certified
+fixed-point grid values and their bit-time remain open. The clean asymptotic
+factoring-work corollary and both kernel modules were added after the latest
+user-confirmed green build and await validation.
 
 ## Shared dependencies left in place
 
