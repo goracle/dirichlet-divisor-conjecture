@@ -179,6 +179,29 @@ public-input-to-halt theorem and does not yet compose the first round with
 the clean-restart strong induction. The extension is source-added and has
 not been locally compiled.
 
+**Timed public-input first round and repeated factorization (source-added; awaiting local build, 2026-12-20):**
+`HighBandBinaryQuotientTM2InitialFactorizationTime.lean` now appends
+the actual quotient-one/even/odd dispatcher suffix to the timed public
+first-division theorem. The first-round theorem
+`quotientInitialFactorRound_successor_evalsInTime` starts at the genuine
+finite-machine `initList` configuration. It returns either the halted
+quotient-one endpoint, or a normalized restart endpoint for
+(q'=n/\operatorname{minFac}(n)>1): every quotient work stack and every
+original minFac stack is empty, the next-input buffer contains the reverse
+encoding of (q'), and the persistent cofactor contains its canonical
+encoding. The first-round allowance is the explicit division bound plus
+the actual number of dispatcher/cleanup transitions.
+
+The theorem `quotientInitialFactorization_halts_evalsInTime` then
+composes this first public round with
+`quotientRestartFactorization_halts_evalsInTime`. It provides one
+`EvalsToInTime` witness from the public `initList` input to a halted
+configuration for every positive input. This is a finite-time theorem, not
+yet the desired uniform asymptotic theorem: the later-round allowance is
+still an existential sum of actual per-round costs, and the new module has
+not yet been locally compiled. The extension also does not replace the
+separate accumulator/product correctness theorem.
+
 **Timed nonterminal stream and cofactor restoration (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2NonterminalTime.lean` composes the two existing
 `bits.length+1` loop timers into one exact `EvalsTo` witness at the actual
@@ -272,11 +295,11 @@ configuration. The module and umbrella import are committed; local build
 validation is pending.
 
 **Remaining factoring-runtime obligations:** validate the strengthened
-one-round endpoint contract, strong-induction module, and new public-input
-first-quotient timer; add the timed dispatcher suffix to that initial run and
-compose its nonterminal endpoint with the clean-restart strong induction;
-derive a uniform asymptotic majorant for the accumulated per-round bounds;
-then package the public combined machine as one `TM2OutputsInTime` witness.
+one-round endpoint contract, strong-induction module, and complete timed
+public-input-to-halt chain; derive a uniform asymptotic majorant for the
+accumulated per-round bounds (including controller cleanup lengths); then
+combine timed execution with the accumulator/product correctness theorem
+and package the public combined machine as one `TM2OutputsInTime` witness.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
