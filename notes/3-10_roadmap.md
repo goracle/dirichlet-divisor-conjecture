@@ -208,7 +208,7 @@ The exact bound is
 `|quotientNextWord(loadBits)| + |cofactorBits| + 2`. The user has confirmed
 the full repository build green with this theorem and its aggregator import.
 
-**Timed complete restart factor-round bridge (source-added; awaiting build validation):**
+**Timed complete restart factor-round bridge (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2RestartFactorRoundTime.lean` composes the live
 restart/preparation trace, the supplied minFac machine's actual time bound,
 and the existing timed factor-save/alignment/restore/divisor-transfer plus
@@ -217,14 +217,28 @@ directly over the prepared auxiliary-stack family, so the minFac timer and
 factor-round timer meet at the same concrete configuration. The bound is the
 sum of restart loading/preparation, `M.machine.time (encodeNat q).length`,
 and the existing factor-round setup/compiler majorant. Its endpoint is the
-compiled quotient-program return configuration; post-division dispatch and
-the full decreasing-cofactor induction remain open. The source and umbrella
+compiled quotient-program return configuration. The theorem now also exposes
+the exact `HighBandBinaryQuotientSetupStart` contract for that same return
+snapshot, allowing the post-division arithmetic proof to consume precisely
+the stacks that were timed. The user has confirmed the full repository build
+green for the factor-round theorem and its setup-contract extension.
+
+**Timed complete factor round plus post-division dispatch (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime.lean` uses the
+exposed setup contract to derive the canonical output
+`encodeNat (q / Nat.minFac q)` and the empty quotient-scratch condition.
+It identifies the real post-division dispatcher configuration and composes
+the previous timed factor-round witness with the terminal cleanup timer or
+the even/odd stream-restore-restart timers. It returns one combined
+`EvalsToInTime` witness whose bound is the factor-round majorant plus the
+exact number of post-division branch transitions. Terminal outputs halt;
+even/odd outputs reach the persistent restart port. The source and umbrella
 import are committed; local build validation is pending.
 
-**Remaining repeated-round timing obligation:** compose the timed even/odd
-and quotient-one terminal dispatch suffixes with this complete timed factor
-round, then induct over the decreasing cofactor sequence to package the
-public combined machine as one `TM2OutputsInTime` witness.
+**Remaining repeated-round timing obligation:** feed the nonterminal timed
+restart endpoints back into the next factor round and use strict decrease of
+`q / Nat.minFac q) to build the strong-induction runtime theorem, then
+package the public combined machine as one `TM2OutputsInTime` witness.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
