@@ -111,7 +111,7 @@ theorem highBandPairKernelGrid_bands_sum_error
     (N δ W C : ℝ) (J : ℕ)
     (T : ℕ → ℝ) (S : ℕ → Finset (ℕ × ℕ))
     (grid : ℕ → ℝ → ℝ)
-    (hδ : 0 ≤ δ) (hW : 0 ≤ W) (hC : 0 ≤ C)
+    (hδ : 0 ≤ δ) (hW : 0 ≤ W)
     (hT : ∀ j ∈ Finset.range J, 0 < T j)
     (hgrid : ∀ j ∈ Finset.range J, ∀ ξ : ℝ,
       |ξ - grid j ξ| ≤ δ)
@@ -293,13 +293,11 @@ theorem highBandDyadicInteriorPairSet_grid_error
     intro j hj
     exact_mod_cast hcard j hj
   have hW : 0 ≤ (Y : ℝ) / H := by positivity
-  have hC : 0 ≤ ((highBandFactorizationPairSet N Y U H).card : ℝ) := by
-    positivity
   have hbound :=
     highBandPairKernelGrid_bands_sum_error
       (N : ℝ) δ ((Y : ℝ) / H)
       ((highBandFactorizationPairSet N Y U H).card : ℝ)
-      J T S grid hδ hW hC hT hgrid' hweight hcardR
+      J T S grid hδ hW hT hgrid' hweight hcardR
   simpa [T, S] using hbound
 
 end ThreeTen
