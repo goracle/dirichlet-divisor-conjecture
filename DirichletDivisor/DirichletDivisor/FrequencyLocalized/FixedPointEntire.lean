@@ -230,7 +230,12 @@ theorem ratioFx_error (p : ℕ) (X d : ℤ) (hd : 0 < d) (x ε D : ℝ) (hD : (d
   have hp : (0 : ℝ) < 2 ^ p := by positivity
   have hv : val p (imagG (rdivG X d)) - Complex.I * ((x / (d : ℝ) : ℝ) : ℂ) =
       Complex.I * ((((rdivG X d : ℤ) : ℝ) / 2 ^ p - x / d : ℝ) : ℂ) := by
-    apply Complex.ext <;> simp [val, imagG]
+    show Complex.mk (((0 : ℤ) : ℝ) / 2 ^ p) (((rdivG X d : ℤ) : ℝ) / 2 ^ p) -
+      Complex.I * ((x / (d : ℝ) : ℝ) : ℂ) =
+      Complex.I * ((((rdivG X d : ℤ) : ℝ) / 2 ^ p - x / d : ℝ) : ℂ)
+    generalize ((rdivG X d : ℤ) : ℝ) / 2 ^ p = a
+    generalize x / (d : ℝ) = b
+    apply Complex.ext <;> simp
   rw [hv, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
   have key : (((rdivG X d : ℤ) : ℝ) / 2 ^ p - x / d) =
       (((rdivG X d : ℤ) : ℝ) - (X : ℝ) / d) / 2 ^ p + ((X : ℝ) / 2 ^ p - x) / d := by
@@ -283,7 +288,7 @@ theorem entireFx_error (p : ℕ) (σ v : ℝ) (hσ : 0 < σ) (m : ℕ)
   rw [GFx.entireFx, GFx.val_sumFx, entireApprox_even_odd, ← Finset.sum_sub_distrib]
   generalize hK : ⌈2 * mordellW σ v⌉₊ + m = K
   -- ratio errors
-  have hchE : ∀ k, ‖val p (imagG (rdivG wFx ((k : ℤ) + 1))) - entireRatioE (mordellW σ v) k‖ ≤
+  have hchE : ∀ k : ℕ, ‖val p (imagG (rdivG wFx ((k : ℤ) + 1))) - entireRatioE (mordellW σ v) k‖ ≤
       1 / 2 ^ (p + 1) + εw := by
     intro k
     have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
@@ -293,7 +298,7 @@ theorem entireFx_error (p : ℕ) (σ v : ℝ) (hσ : 0 < σ) (m : ℕ)
     refine h.trans ?_
     have : εw / ((k : ℝ) + 1) ≤ εw := div_le_self hε0 (by linarith)
     linarith
-  have hchO : ∀ k, ‖val p (imagG (rdivG (2 * wFx) (2 * (k : ℤ) + 3))) -
+  have hchO : ∀ k : ℕ, ‖val p (imagG (rdivG (2 * wFx) (2 * (k : ℤ) + 3))) -
       entireRatioO (mordellW σ v) k‖ ≤ 1 / 2 ^ (p + 1) + εw := by
     intro k
     have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k

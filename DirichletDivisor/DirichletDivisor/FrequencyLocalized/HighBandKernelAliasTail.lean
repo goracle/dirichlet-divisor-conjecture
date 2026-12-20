@@ -166,7 +166,9 @@ theorem highBand_exp_neg_sqrt_nat_le_inv_sq_eventually
       (by norm_num : (0 : ℝ) < (1 / 4 : ℝ))
   have hlog' :
       Real.log (n : ℝ) ≤ 4 * (n : ℝ) ^ (1 / 4 : ℝ) := by
-    simpa using hlog
+    have h := hlog
+    norm_num at h ⊢
+    linarith
   have hexp : -c * Real.sqrt (n : ℝ) ≤
       -2 * Real.log (n : ℝ) := by
     linarith
@@ -178,7 +180,6 @@ theorem highBand_exp_neg_sqrt_nat_le_inv_sq_eventually
       rw [show -2 * Real.log (n : ℝ) =
         -Real.log ((n : ℝ) ^ 2) by rw [Real.log_pow]; ring]
       rw [Real.exp_neg, Real.exp_log (by positivity)]
-      simp
 
 
 /-- Entrywise majorant for both signs of the noncentral alias. -/
