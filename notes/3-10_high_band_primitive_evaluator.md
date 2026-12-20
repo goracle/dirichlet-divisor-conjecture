@@ -1,9 +1,14 @@
 # High-band primitive evaluator: spectral construction plan
 
-Status: design checkpoint, not yet Lean-formalized. The source baseline
-through `41301721` is user-confirmed build-green; this note identifies the
-next high-band numerical layer without reopening the analytic trapezoid or
-factorization-machine proofs.
+Status: design checkpoint with an initial source layer, not yet
+build-validated. `HighBandEtaFourierCoefficients.lean` now defines the
+period-2 eta periodization, proves
+`c[n]=(1/2) Fs(0,0,-n/2)), derives the explicit Gevrey coefficient decay,
+and proves absolute summability. It is not imported by the FrequencyLocalized
+umbrella and was added after the last user-confirmed green build. The source
+baseline through `41301721` remains the last explicitly confirmed build.
+This note identifies the remaining high-band numerical layer without
+reopening the analytic trapezoid or factorization-machine proofs.
 
 ## 1. Target and exact reduction
 
@@ -127,6 +132,14 @@ summation, and multiplication rounding errors, but its hypothesis
 `hRiemann` is still the analytic left-Riemann-sum estimate. The module is
 not yet imported by the FrequencyLocalized umbrella, and neither it nor
 the later source additions have a newer user-confirmed full build.
+
+The new `HighBandEtaFourierCoefficients.lean` is the first formal
+piece of this route: it supplies the periodized continuous function, exact
+coefficient identity, explicit stretched-exponential coefficient bound,
+absolute summability, and a Fourier reconstruction theorem conditional on
+that summability. The remaining missing theorem is the discrete grid
+character average and its zero-frequency alias estimate, followed by
+connecting the periodized grid sum to `bumpMassGridFixed`.
 
 The missing `hRiemann` estimate should come from the same period-2
 Fourier series of `eta`, not from a generic Lipschitz bound. Since
