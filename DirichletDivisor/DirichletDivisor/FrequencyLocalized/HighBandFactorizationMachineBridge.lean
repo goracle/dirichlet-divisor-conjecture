@@ -160,7 +160,7 @@ theorem highBand_tm2_factorization_work_eventually_balanced_log_count
             ((highBandFiniteBandCount N : ℝ) + 1) *
               (C_tau * (m : ℝ) ^ ε) := by
                 exact add_le_add
-                  (add_le_add_left hBit (C_machine * (m : ℝ) ^ ε))
+                  (by linarith [hBit])
                   (mul_le_mul_of_nonneg_left hTau hBandNonneg)
       _ = C_package * (m : ℝ) ^ ε := by
             dsimp [C_package]
