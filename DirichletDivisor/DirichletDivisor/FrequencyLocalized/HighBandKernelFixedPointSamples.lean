@@ -345,7 +345,7 @@ theorem highBandFixedPoint_bump_nonneg_le_one (u : ℝ) :
     · rw [bump_eq_exp u hu]
       apply Real.exp_le_one_iff.mpr
       have hden : 0 < 1 - u ^ 2 := by linarith
-      positivity
+      exact neg_nonpos.mpr (one_div_pos.mpr hden).le
     · have harg : 1 - u ^ 2 ≤ 0 := by linarith
       unfold bump expNegInvGlue
       simp [harg]
@@ -355,9 +355,8 @@ theorem highBandFixedPoint_bumpMass_inv_bounds :
     0 < bumpMass⁻¹ ∧ bumpMass⁻¹ ≤ 4 := by
   constructor
   · exact inv_pos.mpr bumpMass_pos
-  · apply (inv_le_iff₀ bumpMass_pos).2
-    have h := bumpMass_ge
-    nlinarith
+  · calc bumpMass⁻¹ ≤ ((1 / 4 : ℝ))⁻¹ := inv_anti₀ (by norm_num) bumpMass_ge
+      _ = 4 := by norm_num
 
 /-- Fixed-point approximation to the normalized Gevrey bump at a dyadic
 argument. The reciprocal of the fixed normalizing mass is supplied with a
@@ -424,9 +423,7 @@ theorem highBandKernelFixedPointEtaDyadic_error
     calc
       ‖a * c - (w * m : ℝ)‖
         = ‖(a - (w : ℂ)) * c + (w : ℂ) * (c - (m : ℂ))‖ := by
-          rw [hfactor]
-          congr 1
-          push_cast
+          rw [← hfactor, Complex.ofReal_mul]
       _ ≤ ‖(a - (w : ℂ)) * c‖ +
             ‖(w : ℂ) * (c - (m : ℂ))‖ := norm_add_le _ _
       _ = ‖a - (w : ℂ)‖ * ‖c‖ +
@@ -442,7 +439,7 @@ theorem highBandKernelFixedPointEtaDyadic_error
       _ ≤ (1 / 2 ^ p +
             (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
               (4 + εm) + εm :=
-          add_le_add_left (mul_le_mul_of_nonneg_right hw1 hεm) _
+          by linarith [mul_le_mul_of_nonneg_right hw1 hεm]
   have hround := GFx.mulR_error q (GFx.bumpDyadicFixed p q U) massInv
   have heta : eta u = w * m := by
     simp [eta, u, w, m, div_eq_mul_inv]

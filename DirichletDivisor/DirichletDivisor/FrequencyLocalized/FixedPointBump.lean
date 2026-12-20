@@ -36,39 +36,45 @@ The precision q is retained through all 2p rounded squarings. -/
 def bumpDyadicFixed (p q : ℕ) (U : ℤ) : GFx :=
   expRealWide q (2 * p) (bumpDyadicExponentNumerator p q U)
 
+/-- Exponential is 1-Lipschitz on the nonpositive real axis (ordered case). -/
+theorem exp_abs_sub_exp_le_of_nonpos_aux
+    (a b : ℝ) (ha : a ≤ 0) (hb : b ≤ 0) (hab : a ≤ b) :
+    |Real.exp a - Real.exp b| ≤ |a - b| := by
+  let d : ℝ := b - a
+  have hd : 0 ≤ d := by dsimp [d]; linarith
+  have hexpA : Real.exp a = Real.exp b * Real.exp (-d) := by
+    have hdecomp : a = b + -d := by dsimp [d]; ring
+    rw [hdecomp, Real.exp_add]
+  have hfactor0 : 0 ≤ 1 - Real.exp (-d) := by
+    have h := Real.exp_le_one_iff.mpr (show -d ≤ 0 by linarith)
+    linarith
+  have hfactor : 1 - Real.exp (-d) ≤ d := by
+    have h := Real.add_one_le_exp (-d)
+    linarith
+  have hexpB : 0 ≤ Real.exp b := (Real.exp_pos b).le
+  have hexpBle : Real.exp b ≤ 1 := Real.exp_le_one_iff.mpr hb
+  have hdiff : Real.exp b - Real.exp a =
+      Real.exp b * (1 - Real.exp (-d)) := by
+    rw [hexpA]
+    ring
+  rw [abs_of_nonpos (sub_nonpos.mpr (Real.exp_le_exp.mpr hab)), neg_sub, hdiff]
+  calc
+    Real.exp b * (1 - Real.exp (-d))
+        ≤ 1 * d :=
+          mul_le_mul hexpBle hfactor hfactor0 zero_le_one
+    _ = d := one_mul _
+    _ = |a - b| := by
+      rw [abs_of_nonpos (by dsimp [d]; linarith)]
+      dsimp [d]
+      ring
+
 /-- Exponential is 1-Lipschitz on the nonpositive real axis. -/
 theorem exp_abs_sub_exp_le_of_nonpos
     (a b : ℝ) (ha : a ≤ 0) (hb : b ≤ 0) :
     |Real.exp a - Real.exp b| ≤ |a - b| := by
   rcases le_total a b with hab | hba
-  · let d : ℝ := b - a
-    have hd : 0 ≤ d := by dsimp [d]; linarith
-    have hexpA : Real.exp a = Real.exp b * Real.exp (-d) := by
-      have hdecomp : a = b + -d := by dsimp [d]; ring
-      rw [hdecomp, Real.exp_add]
-    have hfactor0 : 0 ≤ 1 - Real.exp (-d) := by
-      have h := Real.exp_le_one_iff.mpr (show -d ≤ 0 by linarith)
-      linarith
-    have hfactor : 1 - Real.exp (-d) ≤ d := by
-      have h := Real.add_one_le_exp (-d)
-      linarith
-    have hexpB : 0 ≤ Real.exp b := (Real.exp_pos b).le
-    have hexpBle : Real.exp b ≤ 1 := Real.exp_le_one_iff.mpr hb
-    have hdiff : Real.exp b - Real.exp a =
-        Real.exp b * (1 - Real.exp (-d)) := by
-      rw [hexpA]
-      ring
-    rw [abs_of_nonpos (sub_nonpos.mpr (Real.exp_le_exp.mpr hab)), hdiff]
-    calc
-      Real.exp b * (1 - Real.exp (-d))
-          ≤ 1 * d :=
-            mul_le_mul hexpBle hfactor hfactor0 zero_le_one
-      _ = d := one_mul _
-      _ = |a - b| := by
-        rw [abs_of_nonpos (by dsimp [d]; linarith)]
-        dsimp [d]
-        ring
-  · have h := exp_abs_sub_exp_le_of_nonpos b a hb ha
+  · exact exp_abs_sub_exp_le_of_nonpos_aux a b ha hb hab
+  · have h := exp_abs_sub_exp_le_of_nonpos_aux b a hb ha hba
     simpa only [abs_sub_comm] using h
 
 /-- Exact algebraic identity for the denominator. -/
@@ -175,33 +181,38 @@ theorem bumpDyadicFixed_error
           Complex.exp (x : ℂ) := by
       rw [← Complex.exp_nat_mul]
       congr 1
-      dsimp [x]
+      dsimp [x, A, B]
       push_cast
       ring
-    rw [hexp, Complex.ofReal_exp] at h
-    simpa [B] using h
+    rw [hexp] at h
+    rw [Complex.ofReal_exp]
+    exact h
   have hround := rdivG_error (-((2 : ℤ) ^ q)) D hDpos
   have hroundReal :
       |(T : ℝ) - (-(B / (D : ℝ)))| ≤ 1 / 2 := by
-    simpa [T, D, B] using (show
-      |((rdivG (-((2 : ℤ) ^ q)) D : ℤ) : ℝ) -
-          ((-((2 : ℤ) ^ q) : ℤ) : ℝ) / (D : ℝ)| ≤ 1 / 2 by
-        exact_mod_cast hround)
+    have e : ((-((2 : ℤ) ^ q) : ℤ) : ℝ) / (D : ℝ) = -(B / (D : ℝ)) := by
+      dsimp [B]
+      push_cast
+      ring
+    rw [← e]
+    exact hround
   have hformula :
       x - (-A / (D : ℝ)) =
         ((T : ℝ) - (-(B / (D : ℝ)))) * (A / B) := by
+    have hBne : B ≠ 0 := by dsimp [B]; positivity
+    have hDne : (D : ℝ) ≠ 0 := by exact_mod_cast hDpos.ne'
     dsimp [x]
-    field_simp [ne_of_gt (show B ≠ 0 by positivity),
-      ne_of_gt (show (D : ℝ) ≠ 0 by exact_mod_cast hDpos)]
-    ring
+    field_simp
+    try ring
   have hshift :
       |x - (-A / (D : ℝ))| ≤ A / (2 * B) := by
-    rw [hformula, abs_mul, abs_of_nonneg (by positivity),
-      abs_div, abs_of_pos (by positivity)]
+    have hApos : 0 < A := by dsimp [A]; positivity
+    have hBpos : 0 < B := by dsimp [B]; positivity
+    rw [hformula, abs_mul, abs_of_pos (div_pos hApos hBpos)]
     calc
-      |(T : ℝ) - (-(B / (D : ℝ)))| * A / B
-          ≤ (1 / 2) * A / B := by
-            exact mul_le_mul_of_nonneg_right hroundReal (by positivity)
+      |(T : ℝ) - (-(B / (D : ℝ)))| * (A / B)
+          ≤ (1 / 2) * (A / B) :=
+            mul_le_mul_of_nonneg_right hroundReal (div_pos hApos hBpos).le
       _ = A / (2 * B) := by ring
   have hx : x ≤ 0 := by
     dsimp [x]
@@ -211,7 +222,8 @@ theorem bumpDyadicFixed_error
     exact mul_nonpos_of_nonpos_of_nonneg hdiv (by positivity)
   have hy : -A / (D : ℝ) ≤ 0 := by
     apply div_nonpos_of_nonpos_of_nonneg
-    · positivity
+    · have hApos : 0 < A := by dsimp [A]; positivity
+      linarith
     · exact_mod_cast hDpos.le
   have hexpLip :=
     exp_abs_sub_exp_le_of_nonpos x (-A / (D : ℝ)) hx hy
@@ -224,6 +236,11 @@ theorem bumpDyadicFixed_error
     (val q (expRealWide q (2 * p) T))
     (Real.exp x : ℂ)
     (Real.exp (-A / (D : ℝ) : ℝ) : ℂ)
+  have hgoal : -((2 : ℝ) ^ (2 * p) / ((bumpDyadicDenominator p U : ℤ) : ℝ)) =
+      -A / (D : ℝ) := by
+    dsimp [A, D]
+    ring
+  rw [hgoal]
   calc
     ‖val q (bumpDyadicFixed p q U) -
         (Real.exp (-A / (D : ℝ)) : ℂ)‖
@@ -254,13 +271,14 @@ theorem bumpDyadicFixed_error_to_bump
       1 / 2 ^ p +
         (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q) := by
   have hUreal : (U : ℝ) ^ 2 < (2 : ℝ) ^ (2 * p) := by
+    rw [sq]
     exact_mod_cast hU
   have hTbounds := bumpDyadicExponentNumerator_bounds p q U hqp hU
   have hpow : (2 : ℝ) ^ (2 * p) = ((2 : ℝ) ^ p) ^ 2 := by
     rw [show 2 * p = p * 2 by omega, pow_mul]
   have harg : ((U : ℝ) / 2 ^ p) ^ 2 < 1 := by
-    rw [div_pow, hpow]
-    exact (div_lt_one (by positivity)).2 (by simpa [hpow] using hUreal)
+    rw [div_pow]
+    exact (div_lt_one (by positivity)).2 (by rw [← hpow]; exact hUreal)
   have hdenom :
       1 - ((U : ℝ) / 2 ^ p) ^ 2 =
         ((bumpDyadicDenominator p U : ℤ) : ℝ) /
@@ -269,7 +287,7 @@ theorem bumpDyadicFixed_error_to_bump
     dsimp [bumpDyadicDenominator]
     push_cast
     field_simp
-    ring
+    try ring
   have hD : (bumpDyadicDenominator p U : ℝ) ≠ 0 := by
     exact_mod_cast (ne_of_gt (bumpDyadicDenominator_pos p U hU))
   have hexponent :
@@ -278,7 +296,7 @@ theorem bumpDyadicFixed_error_to_bump
           ((bumpDyadicDenominator p U : ℤ) : ℝ)) := by
     rw [hdenom]
     field_simp
-    ring
+    try ring
   rw [bump_eq_exp _ harg, hexponent]
   exact bumpDyadicFixed_error p q U
     (bumpDyadicDenominator_pos p U hU)

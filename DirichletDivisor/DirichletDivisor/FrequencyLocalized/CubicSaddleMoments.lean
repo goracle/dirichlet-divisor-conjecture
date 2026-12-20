@@ -82,22 +82,26 @@ theorem saddleGaussMoment_rec (b T : ℝ) (k : ℕ) :
         2 * b * (r ^ (k + 2) * Real.exp (-(b * r ^ 2)))) r := by
     intro r
     have h1 := hasDerivAt_pow (k + 1) r
-    have h2 : HasDerivAt (fun r : ℝ => -(b * r ^ 2)) (-(b * (2 * r))) r := by
-      simpa using ((hasDerivAt_pow 2 r).const_mul b).neg
-    have h3 := h1.mul h2.exp
-    convert h3 using 1
-    simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
-    ring
+    have h2 : HasDerivAt (fun r : ℝ => -(b * r ^ 2)) (-(b * (2 * r))) r :=
+      (((hasDerivAt_pow 2 r).const_mul b).neg).congr_deriv (by norm_num)
+    exact (h1.mul h2.exp).congr_deriv (by
+      simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
+      ring)
   have hc1 : Continuous fun r : ℝ => r ^ k * Real.exp (-(b * r ^ 2)) := by fun_prop
   have hc2 : Continuous fun r : ℝ => r ^ (k + 2) * Real.exp (-(b * r ^ 2)) := by fun_prop
+  have hi1 : IntervalIntegrable
+      (fun r : ℝ => ((k : ℝ) + 1) * (r ^ k * Real.exp (-(b * r ^ 2))))
+      MeasureTheory.volume 0 T := (continuous_const.mul hc1).intervalIntegrable _ _
+  have hi2 : IntervalIntegrable
+      (fun r : ℝ => 2 * b * (r ^ (k + 2) * Real.exp (-(b * r ^ 2))))
+      MeasureTheory.volume 0 T := (continuous_const.mul hc2).intervalIntegrable _ _
   have hI := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := T)
-    (fun r _ => hd r)
-    (((continuous_const.mul hc1).sub (continuous_const.mul hc2)).intervalIntegrable _ _)
-  rw [intervalIntegral.integral_sub ((continuous_const.mul hc1).intervalIntegrable _ _)
-      ((continuous_const.mul hc2).intervalIntegrable _ _),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hI
+    (fun r _ => hd r) (hi1.sub hi2)
+  rw [intervalIntegral.integral_sub hi1 hi2, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul] at hI
+  have h0 : (0 : ℝ) ^ (k + 1) * Real.exp (-(b * (0 : ℝ) ^ 2)) = 0 := by simp
+  rw [h0] at hI
   unfold saddleGaussMoment
-  simp at hI
   linarith
 
 end ThreeTen
