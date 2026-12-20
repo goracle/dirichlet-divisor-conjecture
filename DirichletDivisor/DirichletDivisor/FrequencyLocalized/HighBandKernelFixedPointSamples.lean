@@ -178,7 +178,7 @@ theorem highBandKernelFixedPointTrapezoidValue_error
     p M hM ξ samples ε hε hsample
   unfold highBandKernelTrapezoidValue
     highBandKernelFixedPointTrapezoidValue
-  rw [← sub_mul]
+  rw [← mul_sub]
   rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4 / 3)]
   calc
     |(highBandKernelDiscreteMean M ξ).re -
