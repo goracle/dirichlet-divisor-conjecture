@@ -69,6 +69,16 @@ evenness, and the uniform magnitude bound `|highBandKernel(xi)| <= 3`.
 Consequently a value evaluated at a nearby frequency-grid point has
 absolute error at most `12*pi*gridSpacing`.
 
+**Complex high-band Fourier decay (source-added after that green build;
+awaiting validation):** `HighBandKernelComplexDecay.lean` defines the full
+complex Fourier integral of the active high-band weight, proves its exact
+Gevrey-transform average representation, and establishes
+`norm(K_complex(xi)) <= (3/5)*2^20 *
+exp(-(2/sqrt 6)*sqrt(abs xi))`. This is stronger than merely bounding the
+real part and is the key input for a Fourier-aliasing/trapezoidal quadrature
+argument. The module is imported by `FrequencyLocalized.lean`, but is
+post-green source and awaits the next full build.
+
 **Finite product-fiber grid-error propagation (source-added after that
 green build; awaiting validation):** `HighBandKernelGridApproximation.lean`
 defines a grid-sampled version of the actual Poisson-weighted divisor-pair
@@ -84,13 +94,19 @@ precision requirement without falsely claiming a certified fixed-point
 table or its cost has been implemented.
 
 **Next checkpoint:** build-validate the clean
-`N^(3/10+eta)` factoring-work corollary and the two kernel modules. The
-analytic grid-error transfer is now specialized to the actual band
-interiors; what remains is to choose grid spacing to close the global
-high-mode error budget and prove the cost of computing certified grid
-values. The remaining factoring premise is the explicit external single-
-call minFac theorem. This conditional factoring input is not itself the
-completed global divisor-sum proof.
+`N^(3/10+eta)` factoring-work corollary and the three new kernel modules.
+The floor-grid/table interface also now proves that actual band-interior
+frequencies occupy an explicit finite integer index range, and that
+entrywise table error epsilon adds to the geometric mesh error
+`12*pi/q`. A uniform table may still be inefficient at the global
+precision demanded by the entire pair sum. The better next target is to
+formalize Poisson/Fourier aliasing for the compactly supported Gevrey
+integrand: the new complex stretched-exponential transform bound should
+make the periodic trapezoidal alias tail exponentially small in the square
+root of the number of nodes. Then implement and charge certified
+fixed-point evaluation at those nodes. The remaining factoring premise is
+the explicit external single-call minFac theorem. This conditional factoring
+input is not itself the completed global divisor-sum proof.
 
 ---
 
