@@ -274,10 +274,9 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
         exact ⟨roundFinal,
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
-          hRoundTime, hLabel, hState,
+          hRoundTime, hLabel, hState, hTotalBound,
           by rw [hCopyBound, hInv.persistentCopyScratchEmpty],
-          hQuotientEmpty, hMinFacEmpty, hNextEmpty, hCofactorEmpty,
-          hTotalBound⟩
+          hQuotientEmpty, hMinFacEmpty, hNextEmpty, hCofactorEmpty⟩
       · rcases hRestart with
           ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant,
             _hAccumulator⟩
@@ -288,8 +287,8 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
           Nat.div_lt_self (by omega) hMinFacPrime.one_lt
         have hNextBound : q / Nat.minFac q ≤ N := by omega
         obtain ⟨final, nextSteps, hNextTime, hFinalHalt, hFinalState,
-            hFinalCopyScratch, hFinalQuotientEmpty, hFinalMinFacEmpty,
-            hFinalNextEmpty, hFinalCofactorEmpty, hNextCost⟩ :=
+            hNextCost, hFinalCopyScratch, hFinalQuotientEmpty,
+            hFinalMinFacEmpty, hFinalNextEmpty, hFinalCofactorEmpty⟩ :=
           ih (q / Nat.minFac q) hDecrease hNextBound hNextGtOne
             roundFinal.stk (quotientEmbedState M none) hNextInvariant
         obtain ⟨hRoundTimed⟩ := hRoundTime
@@ -368,8 +367,8 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
             _ = (highBandRepeatedMinFacCount q : ℝ) * T := by
               rw [← hCountRecReal]
         refine ⟨final, roundAllowance + nextSteps, ?_, hFinalHalt,
-          hFinalState, hFinalCopyScratch, hFinalQuotientEmpty,
-          hFinalMinFacEmpty, hFinalNextEmpty, hFinalCofactorEmpty, hTotalBound⟩
+          hFinalState, hTotalBound, hFinalCopyScratch, hFinalQuotientEmpty,
+          hFinalMinFacEmpty, hFinalNextEmpty, hFinalCofactorEmpty⟩
         exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
 theorem quotientRestartFactorRoundBudget_rpow_envelope
@@ -512,9 +511,9 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
       _ ≤ C_round * (q : ℝ) ^ ε := by
         exact mul_le_mul_of_nonneg_left hrPower hC_round
       _ = Treal := by rfl
-  obtain ⟨final, totalSteps, hRun, hHalt, hFinalState, hFinalCopyScratch,
-      hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
-      hFinalCofactorEmpty, hStepsBound⟩ :=
+  obtain ⟨final, totalSteps, hRun, hHalt, hFinalState, hStepsBound,
+      hFinalCopyScratch, hFinalQuotientEmpty, hFinalMinFacEmpty,
+      hFinalNextEmpty, hFinalCofactorEmpty⟩ :=
     quotientRestartFactorization_halts_evalsInTime_le_round_count_real
       M q Treal hTnonneg hRoundBudget q (Nat.le_refl q) hq S state hInv
   have hTotal :
@@ -700,8 +699,8 @@ theorem quotientInitialFactorization_halts_evalsInTime_le_real
     have hDecrease : n / Nat.minFac n < n :=
       Nat.div_lt_self hn hMinFacPrime.one_lt
     obtain ⟨final, nextSteps, hNextTime, hFinalHalt, hFinalState,
-        hFinalCopyScratch, hFinalQuotientEmpty, hFinalMinFacEmpty,
-        hFinalNextEmpty, hFinalCofactorEmpty, hNextCost⟩ :=
+        hNextCost, hFinalCopyScratch, hFinalQuotientEmpty,
+        hFinalMinFacEmpty, hFinalNextEmpty, hFinalCofactorEmpty⟩ :=
       quotientRestartFactorization_halts_evalsInTime_le_round_count_real
         M n T hT hRoundBudget (n / Nat.minFac n) hDecrease.le hNextGtOne
         roundFinal.stk (quotientEmbedState M none) hNextInvariant
