@@ -339,7 +339,7 @@ theorem binaryQuotientTM2Program_evalsInTime_in_wrapper_over
     (M : HighBandMinFacMachine) (base : WrapperStacks M)
     (state : Option Bool) (w d : ℕ) (marks bits : List Bool)
     (S : Stacks) (hInput : HighBandBinaryQuotientInput w d marks bits S) :
-    ∃ state',
+    ∃ state', Nonempty (
       StateTransition.EvalsToInTime
         (Turing.TM2.step (highBandMinFacQuotientProgram M))
         (quotientLiftCfgOver M quotientControllerDivisionReturnLabel base
@@ -349,7 +349,7 @@ theorem binaryQuotientTM2Program_evalsInTime_in_wrapper_over
           (quotientConfig binaryQuotientProgram none state'
             (Prog.exec binaryQuotientProgram S))))
         (progNodeCount binaryQuotientProgram *
-          (bits.length * (14 * w + 21) + 7 * w + 8)) := by
+          (bits.length * (14 * w + 21) + 7 * w + 8))) := by
   obtain ⟨state', hRun, hSteps⟩ :=
     binaryQuotientTM2Program_evalsTo_in_wrapper_over M base state S
   have hCost :=
@@ -357,9 +357,9 @@ theorem binaryQuotientTM2Program_evalsInTime_in_wrapper_over
       w d marks bits S hInput
   have hle := hSteps.le.trans hCost
   first
-    | exact ⟨state', hRun, hle⟩
+    | exact ⟨state', ⟨⟨hRun, hle⟩⟩⟩
     | exact ⟨state', ⟨hRun, hle⟩⟩
-    | exact ⟨state', hRun⟩
+    | exact ⟨state', ⟨hRun⟩⟩
 
 end HighBandBinaryQuotientTM2CompileTimeCost
 end ThreeTen
