@@ -268,5 +268,60 @@ theorem cubic_vdc_second (c d e : ℝ) (a b μ K1 : ℝ) (j : ℕ)
       have : 0 ≤ x := ha.trans hx.1
       positivity)
 
+/-- Negating the phase conjugates the integral, so its norm is unchanged. -/
+theorem vdc_norm_neg_phase (φ g : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b) :
+    ‖∫ x in a..b, (g x : ℂ) * vdcE φ x‖ =
+      ‖∫ x in a..b, (g x : ℂ) * vdcE (fun y => -φ y) x‖ := by
+  have hconj : ∫ x in a..b, (g x : ℂ) * vdcE φ x =
+      (starRingEnd ℂ) (∫ x in a..b, (g x : ℂ) * vdcE (fun y => -φ y) x) := by
+    have hc : ∫ x in Set.Ioc a b,
+        (starRingEnd ℂ) ((g x : ℂ) * vdcE (fun y => -φ y) x) =
+        (starRingEnd ℂ) (∫ x in Set.Ioc a b,
+          (g x : ℂ) * vdcE (fun y => -φ y) x) := by
+      first
+        | exact integral_conj
+        | exact MeasureTheory.integral_conj
+    rw [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hab,
+      ← hc]
+    refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioc (fun x _ => ?_)
+    show (g x : ℂ) * vdcE φ x =
+      (starRingEnd ℂ) ((g x : ℂ) * vdcE (fun y => -φ y) x)
+    rw [vdcE_neg_conj φ x, map_mul, Complex.conj_ofReal]
+  rw [hconj, RCLike.norm_conj]
+
+/-- **Mirror weighted second-derivative test** (`φ'' ≤ -μ < 0`). -/
+theorem vdc_second_weighted_neg (φ φ' φ'' g g' : ℝ → ℝ) (a b μ : ℝ)
+    (hab : a ≤ b) (hμ : 0 < μ)
+    (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
+    (hφ'' : Continuous φ'')
+    (hup : ∀ x ∈ Set.Icc a b, φ'' x ≤ -μ)
+    (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
+    (hg0 : ∀ x ∈ Set.Icc a b, 0 ≤ g x)
+    (hgm : ∀ x ∈ Set.Icc a b, 0 ≤ g' x) :
+    ‖∫ x in a..b, (g x : ℂ) * vdcE φ x‖ ≤ 4 * g b / Real.sqrt μ := by
+  rw [vdc_norm_neg_phase φ g a b hab]
+  exact vdc_second_weighted (fun y => -φ y) (fun y => -φ' y) (fun y => -φ'' y)
+    g g' a b μ hab hμ (fun x => (hφ x).neg) (fun x => (hφ' x).neg) hφ''.neg
+    (fun x hx => by have := hup x hx; linarith) hg hg' hg0 hgm
+
+/-- Cubic phase with `φ'' = 6 c y + 2 d ≤ -μ < 0` on `[a,b] ⊂ [0,∞)`. -/
+theorem cubic_vdc_second_neg (c d e : ℝ) (a b μ K1 : ℝ) (j : ℕ)
+    (hab : a ≤ b) (ha : 0 ≤ a) (hμ : 0 < μ) (hK1 : 0 < K1)
+    (hup : ∀ x ∈ Set.Icc a b, 6 * c * x + 2 * d ≤ -μ) :
+    ‖∫ x in a..b, (((x / K1) ^ j : ℝ) : ℂ) *
+        vdcE (fun y => c * y ^ 3 + d * y ^ 2 + e * y) x‖ ≤
+      4 * (b / K1) ^ j / Real.sqrt μ := by
+  rw [vdc_norm_neg_phase _ _ a b hab]
+  have h := cubic_vdc_second (-c) (-d) (-e) a b μ K1 j hab ha hμ hK1
+    (fun x hx => by have := hup x hx; linarith)
+  refine le_trans (le_of_eq ?_) h
+  congr 2
+  refine intervalIntegral.integral_congr (fun x _ => ?_)
+  show _ = _
+  congr 2
+  simp only [vdcE]
+  congr 3
+  ring
+
 end ThreeTen
 end DirichletDivisor
