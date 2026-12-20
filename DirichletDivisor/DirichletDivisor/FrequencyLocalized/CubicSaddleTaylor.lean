@@ -42,7 +42,8 @@ theorem saddle_ray_factor (i : ℕ) (c β r : ℝ) :
       ((-(2 * Real.pi * β * r ^ 2) : ℝ) : ℂ) +
         2 * (Real.pi : ℂ) * Complex.I * (c : ℂ) * uRot ^ 3 * (r : ℂ) ^ 3 := by
     push_cast
-    linear_combination (-2 * (Real.pi : ℂ) * Complex.I * (β : ℂ) * (r : ℂ) ^ 2) * uRot_sq
+    linear_combination (-2 * (Real.pi : ℂ) * Complex.I * (β : ℂ) * (r : ℂ) ^ 2) * uRot_sq +
+      (2 * (Real.pi : ℂ) * (β : ℂ) * (r : ℂ) ^ 2) * Complex.I_sq
   unfold saddleIntegrand
   rw [mul_assoc (((r : ℂ) * uRot) ^ i), Complex.ofReal_exp, ← Complex.exp_add, ← hAB]
 
@@ -52,7 +53,7 @@ theorem saddle_z_norm (c r : ℝ) (hr : 0 ≤ r) :
   simp only [norm_mul, norm_pow, uRot_norm, Complex.norm_real, Complex.norm_I,
     Real.norm_eq_abs, abs_of_nonneg hr, abs_of_pos Real.pi_pos]
   simp
-  ring
+  try ring
 
 theorem saddle_taylor_pt (i : ℕ) (c β r : ℝ) (n : ℕ) (hn : 0 < n) (hr : 0 ≤ r)
     (hz : 2 * Real.pi * |c| * r ^ 3 ≤ 1) :
@@ -92,7 +93,10 @@ theorem saddleTaylorPoly_continuous (i : ℕ) (c β : ℝ) (n : ℕ) :
   refine ((by fun_prop : Continuous fun r : ℝ => ((r : ℂ) * uRot) ^ i).mul
     (by fun_prop : Continuous fun r : ℝ =>
       ((Real.exp (-(2 * Real.pi * β * r ^ 2)) : ℝ) : ℂ))).mul ?_
-  exact continuous_finset_sum _ (fun m _ => by fun_prop)
+  first
+    | fun_prop
+    | exact continuous_finsetSum _ (fun m _ => by fun_prop)
+    | exact continuous_finset_sum _ (fun m _ => by fun_prop)
 
 /-- **Integrated Taylor step on `[0, T]`.** -/
 theorem saddle_taylor_integral (i : ℕ) (c β T : ℝ) (n : ℕ) (hn : 0 < n) (hT : 0 ≤ T)
@@ -137,9 +141,11 @@ theorem saddle_main_bound (i : ℕ) (c β R T : ℝ) (n : ℕ) (hn : 0 < n) (hβ
     nlinarith [mul_le_mul_of_nonneg_left this (abs_nonneg c)]
   have hV := saddle_vertical_le i c β R hβ hR hcK
   have hTay := saddle_taylor_integral i c β T n hn hT hz
-  have hadj := intervalIntegral.integral_add_adjacent_intervals
-    ((saddle_ray_continuous i c β).intervalIntegrable 0 T)
-    ((saddle_ray_continuous i c β).intervalIntegrable T R)
+  have hi1 : IntervalIntegrable (fun r : ℝ => saddleIntegrand i c β ((r : ℂ) * uRot))
+      MeasureTheory.volume 0 T := (saddle_ray_continuous i c β).intervalIntegrable 0 T
+  have hi2 : IntervalIntegrable (fun r : ℝ => saddleIntegrand i c β ((r : ℂ) * uRot))
+      MeasureTheory.volume T R := (saddle_ray_continuous i c β).intervalIntegrable T R
+  have hadj := intervalIntegral.integral_add_adjacent_intervals hi1 hi2
   have hTail : ‖uRot * ∫ r in T..R, saddleIntegrand i c β ((r : ℂ) * uRot)‖ ≤
       ∫ r in T..R, r ^ i * Real.exp (-(Real.pi * β * r ^ 2)) := by
     rw [norm_mul, uRot_norm, one_mul]
