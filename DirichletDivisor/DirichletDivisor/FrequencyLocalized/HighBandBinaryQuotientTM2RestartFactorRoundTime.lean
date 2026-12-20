@@ -442,7 +442,7 @@ theorem quotientRestartFactorRound_evalsInTime
         (Prog.exec binaryQuotientProgram
           (quotientControllerSourceStackView M
             (quotientSetupAtDivision M Sret factorBits
-              (cofactorBits.length + 1))))))
+              (cofactorBits.length + 1)))))))
     hPrepMinFac hFactorRun
 
   let prepCost := (quotientNextWord M loadBits).length +
