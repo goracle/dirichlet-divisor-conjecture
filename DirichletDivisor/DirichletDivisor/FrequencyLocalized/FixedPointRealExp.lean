@@ -26,7 +26,9 @@ def expReal (p : ℕ) (T : ℤ) : GFx :=
 /-- The real fixed-point input has the expected complex value. -/
 theorem val_realInput (p : ℕ) (T : ℤ) :
     val p ⟨T, 0⟩ = (((T : ℝ) / 2 ^ p : ℝ) : ℂ) := by
-  apply Complex.ext <;> simp [val]
+  apply Complex.ext
+  · simp only [val, Complex.ofReal_re]
+  · simp only [val, Complex.ofReal_im, Int.cast_zero, zero_div]
 
 /-- Accuracy of n Horner steps for exp(T/2^p). -/
 theorem expReal_error_aux (p n : ℕ) (hn : 0 < n) (T : ℤ)
@@ -81,6 +83,8 @@ theorem expReal_error (p : ℕ) (T : ℤ)
   have hD : (0 : ℝ) < 2 ^ p := by positivity
   have hn : 0 < p + 4 := by omega
   have h := expReal_error_aux p (p + 4) hn T hT
+  unfold expReal
+  rw [Complex.ofReal_exp]
   refine le_trans h ?_
   have h2n : (2 : ℝ) ^ (p + 4) ≤ ((p + 4).factorial : ℝ) := by
     exact_mod_cast two_pow_le_factorial (p + 4) (by omega)
