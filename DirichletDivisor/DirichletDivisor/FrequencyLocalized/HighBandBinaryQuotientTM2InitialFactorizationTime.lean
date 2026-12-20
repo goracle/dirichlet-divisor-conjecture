@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2InitialCallTime
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2RestartFactorizationTime
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2PostDivisionScratch
 
 @[expose] public section
 
@@ -47,6 +48,7 @@ open HighBandBinaryQuotientTM2TerminalTime
 open HighBandBinaryQuotientTM2InitialCallTime
 open HighBandBinaryQuotientTM2RestartFactorizationTime
 open HighBandBinaryQuotientTM2CleanupLengthBound
+open HighBandBinaryQuotientTM2PostDivisionScratch
 
 /-- Closed-form allowance for the timed public-input prelude, first minFac
 call, first factor setup, and first compiled quotient execution. -/
@@ -102,7 +104,7 @@ theorem quotientInitialFactorRound_successor_evalsInTime
               ((Computability.encodeNat n).length + 1) + 10 := by
   classical
   obtain ⟨base, finalState, hDivisionNonempty, hSetup,
-    hCofactorEmpty⟩ :=
+    hCofactorEmpty, hBaseCopyScratch⟩ :=
     quotientInitialToDivisionReturn_evalsInTime M n hn
 
   let cofactorBits := Computability.encodeNat n
@@ -116,6 +118,24 @@ theorem quotientInitialFactorRound_successor_evalsInTime
   let source : Stacks := quotientControllerSourceStackView M S₄
   let SPost : QuotientControllerGadgetStacks M :=
     quotientResultWrapperStacks M S₄ source
+
+  have hSretCopyScratch :
+      Sret (persistentCopyScratch M) = [] := by
+    change base (.inl (true, true)) = []
+    exact hBaseCopyScratch
+
+  have hS₄CopyScratch :
+      S₄ (persistentCopyScratch M) = [] := by
+    change quotientSetupAtDivision M Sret factorBits width
+      (persistentCopyScratch M) = []
+    rw [quotientSetupAtDivision_preserves_persistentCopyScratch]
+    exact hSretCopyScratch
+
+  have hSPostCopyScratch :
+      SPost (persistentCopyScratch M) = [] := by
+    change S₄ (persistentCopyScratch M) = []
+    exact hS₄CopyScratch
+
   let divisionFinal : Turing.TM2.Cfg
       (QuotientLiftGlobalAlphabet M)
       (QuotientLiftGlobalLabel M)
