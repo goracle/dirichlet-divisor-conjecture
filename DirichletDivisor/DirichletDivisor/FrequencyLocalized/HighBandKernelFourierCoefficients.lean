@@ -22,7 +22,10 @@ namespace DirichletDivisor
 namespace ThreeTen
 
 /-- Period of the active high-band support interval. -/
-def highBandKernelPeriod : ℝ := 4 / 3
+noncomputable def highBandKernelPeriod : ℝ := 4 / 3
+
+instance : Fact (0 < highBandKernelPeriod) :=
+  ⟨by unfold highBandKernelPeriod; norm_num⟩
 
 /-- Complex oscillatory integrand before periodization. -/
 noncomputable def highBandKernelPeriodicIntegrand (ξ v : ℝ) : ℂ :=
@@ -65,21 +68,28 @@ theorem highBandKernelPeriodicIntegrand_right_endpoint (ξ : ℝ) :
     highBandKernelPeriodicIntegrand ξ 2 = 0 := by
   simp [highBandKernelPeriodicIntegrand, highThetaBand_zero_of_ge]
 
+theorem highBandKernelPeriodicIntegrand_liftIoc_continuous (ξ : ℝ) :
+    Continuous (AddCircle.liftIoc highBandKernelPeriod (2 / 3 : ℝ)
+      (highBandKernelPeriodicIntegrand ξ)) := by
+  have h2 : (2 / 3 : ℝ) + highBandKernelPeriod = 2 := by
+    unfold highBandKernelPeriod; norm_num
+  have hf : highBandKernelPeriodicIntegrand ξ (2 / 3 : ℝ) =
+      highBandKernelPeriodicIntegrand ξ ((2 / 3 : ℝ) + highBandKernelPeriod) := by
+    rw [h2, highBandKernelPeriodicIntegrand_left_endpoint,
+      highBandKernelPeriodicIntegrand_right_endpoint]
+  have hc : ContinuousOn (highBandKernelPeriodicIntegrand ξ)
+      (Set.Icc (2 / 3 : ℝ) ((2 / 3 : ℝ) + highBandKernelPeriod)) := by
+    rw [h2]; exact highBandKernelPeriodicIntegrand_continuousOn ξ
+  exact AddCircle.liftIoc_continuous (p := highBandKernelPeriod) (a := (2 / 3 : ℝ))
+    (f := highBandKernelPeriodicIntegrand ξ) hf hc
+
 /-- Continuous periodization of the active high-band integrand on the circle
 of circumference 4/3. -/
 noncomputable def highBandKernelPeriodicFunction (ξ : ℝ) :
     C(AddCircle highBandKernelPeriod, ℂ) :=
-  ⟨AddCircle.liftIoc highBandKernelPeriod (2 / 3)
+  ⟨AddCircle.liftIoc highBandKernelPeriod (2 / 3 : ℝ)
       (highBandKernelPeriodicIntegrand ξ),
-    AddCircle.liftIoc_continuous
-      (by
-        rw [highBandKernelPeriod,
-          show (2 / 3 : ℝ) + 4 / 3 = 2 by norm_num]
-        rw [highBandKernelPeriodicIntegrand_left_endpoint,
-          highBandKernelPeriodicIntegrand_right_endpoint])
-      (by
-        simpa only [highBandKernelPeriod, show (2 / 3 : ℝ) + 4 / 3 = 2 by norm_num]
-          using highBandKernelPeriodicIntegrand_continuousOn ξ)⟩
+    highBandKernelPeriodicIntegrand_liftIoc_continuous ξ⟩
 
 /-- Fourier coefficient of the periodized active integrand. -/
 noncomputable def highBandKernelPeriodicFourierCoeff
@@ -98,6 +108,7 @@ theorem highBandKernelPeriodicFourierCoeff_eq
         highBandKernelComplexFourier
           (ξ - (3 / 4 : ℝ) * (n : ℝ)) := by
   unfold highBandKernelPeriodicFourierCoeff
+  haveI hfact : Fact (0 < (2 - 2 / 3 : ℝ)) := ⟨by norm_num⟩
   rw [AddCircle.fourierCoeffOn_eq_integral
     (f := highBandKernelPeriodicIntegrand ξ) (n := n)
     (hab := show (2 / 3 : ℝ) < 2 by norm_num)]
@@ -170,10 +181,11 @@ theorem highBandKernelPeriodicFourierCoeff_norm_le
   rw [highBandKernelPeriodicFourierCoeff_eq]
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 4)]
+  rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left
     (highBandKernelComplexFourier_norm_le_exp
       (ξ - (3 / 4 : ℝ) * (n : ℝ)))
-    (by norm_num)
+    (by norm_num : (0 : ℝ) ≤ 3 / 4)
 
 
 

@@ -40,7 +40,7 @@ theorem chain_error_gen (p : ℕ) (T : ℕ → ℂ) (Th : ℕ → GFx) (c : ℕ 
         (C + γ + 1) ^ m * (α + (m : ℝ) * (B * γ + 1 / 2 ^ p)) := by
   have hδ : (0 : ℝ) ≤ 1 / 2 ^ p := by positivity
   have hβ0 : 0 ≤ B * γ + 1 / 2 ^ p := by positivity
-  have hλ1 : (1 : ℝ) ≤ C + γ + 1 := by linarith
+  have hlam1 : (1 : ℝ) ≤ C + γ + 1 := by linarith
   intro m
   induction m with
   | zero =>
@@ -85,7 +85,7 @@ theorem chain_error_gen (p : ℕ) (T : ℕ → ℂ) (Th : ℕ → GFx) (c : ℕ 
     have h2 : (C + γ) * Em ≤ lam * Em :=
       mul_le_mul_of_nonneg_right (by rw [hlam]; linarith) hEm0
     have h3 : β ≤ lam ^ (m + 1) * β :=
-      le_mul_of_one_le_left hβ0 (one_le_pow₀ hλ1)
+      le_mul_of_one_le_left hβ0 (one_le_pow₀ hlam1)
     have h4 : lam * Em + lam ^ (m + 1) * β = lam ^ (m + 1) * (α + ((m + 1 : ℕ) : ℝ) * β) := by
       rw [hEmdef]; push_cast; ring
     linarith
@@ -120,7 +120,6 @@ theorem entireTerm_succ_succ (σ v : ℝ) (hσ : 0 < σ) (n : ℕ) :
   rw [hM, hfac, pow_add, hlin2]
   push_cast
   field_simp
-  ring
 
 theorem entireTerm_zero (σ v : ℝ) : entireTerm σ v 0 = (gaussMoment σ 0 : ℂ) := by
   simp [entireTerm]
@@ -138,7 +137,6 @@ theorem entireTerm_even_succ (σ v : ℝ) (hσ : 0 < σ) (k : ℕ) :
   have hk : ((k : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
   push_cast
   field_simp
-  ring
 
 /-- Odd subsequence as a chain with ratio `2 i w/(2k+3)`. -/
 theorem entireTerm_odd_succ (σ v : ℝ) (hσ : 0 < σ) (k : ℕ) :

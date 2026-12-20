@@ -93,7 +93,9 @@ theorem highBand_alias_exp_sqrt_le_inv_sq
   have hlog : Real.log x ≤ 2 * Real.sqrt x := by
     have h := Real.log_le_rpow_div (le_of_lt hxpos)
       (by norm_num : (0 : ℝ) < 1 / 2)
-    simpa [Real.sqrt_eq_rpow] using h
+    simp only [Real.sqrt_eq_rpow] at h ⊢
+    norm_num at h ⊢
+    linarith
   have hlog0 : 0 ≤ Real.log x := Real.log_nonneg hx
   have hcombined : 1 / 2 + Real.log x / 4 ≤ Real.sqrt x := by
     nlinarith
@@ -111,7 +113,6 @@ theorem highBand_alias_exp_sqrt_le_inv_sq
       rw [show 2 * Real.log x = Real.log x + Real.log x by ring,
         Real.exp_add, hlog]
       field_simp
-      ring
 
 /-- Entrywise majorant for both signs of the noncentral alias. -/
 theorem highBandKernelAliasPair_le_inv_sq
@@ -153,7 +154,7 @@ theorem highBandKernelAliasPair_le_inv_sq
       highBandAliasScale M * Real.sqrt m =
           highBandAliasDecayConstant *
             Real.sqrt (m * (M / 2)) := by
-              rw [hscale, ← hsqrtMul]
+              rw [hscale, hsqrtMul]
               ring
       _ ≤ highBandAliasDecayConstant * Real.sqrt |ξ - m * M| :=
         mul_le_mul_of_nonneg_left hsqrtLeft hA0
@@ -164,7 +165,7 @@ theorem highBandKernelAliasPair_le_inv_sq
       highBandAliasScale M * Real.sqrt m =
           highBandAliasDecayConstant *
             Real.sqrt (m * (M / 2)) := by
-              rw [hscale, ← hsqrtMul]
+              rw [hscale, hsqrtMul]
               ring
       _ ≤ highBandAliasDecayConstant * Real.sqrt |ξ + m * M| :=
         mul_le_mul_of_nonneg_left hsqrtRight hA0
@@ -172,12 +173,12 @@ theorem highBandKernelAliasPair_le_inv_sq
       Real.exp (-(highBandAliasDecayConstant *
         Real.sqrt |ξ - m * M|)) ≤
         Real.exp (-highBandAliasScale M * Real.sqrt m) :=
-    Real.exp_le_exp.mpr (neg_le_neg hscaledLeft)
+    Real.exp_le_exp.mpr (by rw [neg_mul]; exact neg_le_neg hscaledLeft)
   have hrightExp :
       Real.exp (-(highBandAliasDecayConstant *
         Real.sqrt |ξ + m * M|)) ≤
         Real.exp (-highBandAliasScale M * Real.sqrt m) :=
-    Real.exp_le_exp.mpr (neg_le_neg hscaledRight)
+    Real.exp_le_exp.mpr (by rw [neg_mul]; exact neg_le_neg hscaledRight)
   have hpow :
       Real.exp (-highBandAliasScale M * Real.sqrt m) ≤
         Real.exp (-highBandAliasScale M / 2) * (m ^ 2)⁻¹ :=
@@ -230,9 +231,8 @@ theorem highBandKernelAliasPair_le_inv_sq
 theorem highBand_alias_reciprocal_sq_summable :
     Summable (fun n : ℕ => ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
   have hbase : Summable (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) := by
-    exact Real.summable_nat_rpow_inv.mpr (by norm_num : (1 : ℝ) < 2)
-  have hshift := hbase.comp_injective (fun a b h => Nat.add_left_cancel h)
-  simpa using hshift
+    exact Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)
+  exact (summable_nat_add_iff 1).mpr hbase
 
 /-- Positive/negative noncentral Fourier aliases, paired symmetrically. -/
 noncomputable def highBandKernelAliasPairSeries (M ξ : ℝ) : ℝ :=
@@ -267,8 +267,8 @@ theorem highBandKernelAliasPairSeries_le
       Summable (fun n : ℕ => highBandKernelAliasPair M ξ n) :=
     Summable.of_norm_bounded hdom (fun n => by
       have hn : 0 ≤ highBandKernelAliasPair M ξ n := by
-        dsimp [highBandKernelAliasPair]
-        positivity
+        unfold highBandKernelAliasPair
+        exact add_nonneg (norm_nonneg _) (norm_nonneg _)
       rw [Real.norm_eq_abs, abs_of_nonneg hn]
       exact hterm n)
   have hle := hsum.tsum_le_tsum hterm hdom
