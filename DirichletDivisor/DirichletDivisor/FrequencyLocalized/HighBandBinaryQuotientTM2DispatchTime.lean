@@ -85,7 +85,6 @@ theorem quotientEvenDispatch_evalsTo
     rw [show highBandMinFacQuotientProgram M
       (Sum.inr quotientPrepareNextInputLabel) =
         quotientPrepareNextInputStmt M from rfl, hStepState]
-    rfl
   exact ⟨evalsTo_of_step
     (Turing.TM2.step (highBandMinFacQuotientProgram M))
     { l := some (Sum.inr quotientPrepareNextInputLabel)
@@ -146,7 +145,6 @@ theorem quotientOddDispatch_evalsTo
     rw [show highBandMinFacQuotientProgram M
       (Sum.inr quotientPrepareNextInputLabel) =
         quotientPrepareNextInputStmt M from rfl, hStepState]
-    rfl
   exact ⟨evalsTo_of_step
     (Turing.TM2.step (highBandMinFacQuotientProgram M))
     { l := some (Sum.inr quotientPrepareNextInputLabel)
