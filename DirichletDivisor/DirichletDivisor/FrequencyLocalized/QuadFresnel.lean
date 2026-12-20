@@ -99,8 +99,11 @@ theorem quad_uniform_le (α β b : ℝ) (hβ : 0 < β) (hb : 0 ≤ b) :
   beta_reduce at hshift
   simp_rw [hpt]
   rw [intervalIntegral.integral_const_mul, norm_mul, hC, one_mul, hshift]
-  have hsplit := intervalIntegral.integral_add_adjacent_intervals
-    (hc.intervalIntegrable (0 - α / (2 * β)) 0) (hc.intervalIntegrable 0 (b - α / (2 * β)))
+  have hi1 : IntervalIntegrable (fun x : ℝ => quadPhase 0 β (x : ℂ)) MeasureTheory.volume
+      (0 - α / (2 * β)) 0 := hc.intervalIntegrable _ _
+  have hi2 : IntervalIntegrable (fun x : ℝ => quadPhase 0 β (x : ℂ)) MeasureTheory.volume
+      0 (b - α / (2 * β)) := hc.intervalIntegrable _ _
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals hi1 hi2
   rw [← hsplit]
   refine (norm_add_le _ _).trans ?_
   have h1 : ‖∫ x in (0 - α / (2 * β))..0, quadPhase 0 β (x : ℂ)‖ ≤ 2 / Real.sqrt β := by
