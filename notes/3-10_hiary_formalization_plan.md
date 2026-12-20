@@ -389,16 +389,31 @@ Airy-type evaluators and the rotated Gaussian are the main new analysis (no Airy
 - **Assembly of the x-integral** (`QuadAssemble`): `quad_split_le`, `quad_large_beta_assembled`,
   `quad_small_beta_assembled`, plus `quad_real_norm`, `quad_trivial_le` (`<= b`), `quad_neg_alpha_le`
   (no stationary point, `alpha < 0`).
-- **Outer-`y` integral (new source, not yet build-validated):** Claude's commit `e8d3c38` adds
-  `QuadAssemble.lemma55_neg_alpha`, proving the no-stationary-point slice `alpha < 0`, `theta >= 0`
-  over `y in [0,K]`. It bounds the double integral by the uniform inner quadratic tail times
-  `K^{j+1}`. This closes one parameter regime only; it is not a full outer-contour shift.
-- **Not done:** the remaining outer-`y` regimes/contour shift, choice of the split point `a` against
-  Hiary's parameters, the Fresnel/incomplete-Gamma pieces of 5.6 for `x -> infinity`, the six-variable
-  FFT table, and the global assembly.
+- **Quadratic Fresnel / uniform-in-`alpha` bound (new source, not build-confirmed):**
+  `QuadFresnel.lean` now contains `fresnel_pos_le` and `fresnel_le`, bounding the centered
+  Fresnel integral on a positive or arbitrary real endpoint by `2/sqrt(beta)`. Completing the
+  square gives `quad_uniform_le`:
+  `|int_0^b e(alpha*x-beta*x^2) dx| <= 4/sqrt(beta)`, uniformly in `alpha` and `b >= 0`.
+  The new `lemma55_uniform` then bounds the outer-`y) integral, uniformly in `alpha) and
+  `theta), by `K^(j+1) * 4/sqrt(beta)`. This gives a clean absolute-value fallback for all
+  `alpha), but does not exploit cancellation in `y) and may be too crude for the final parameter
+  balance. The same file adds `quad_uniform_interval_le` for arbitrary finite intervals, with the
+  same `4/sqrt(beta)` bound.
+- **Additional endpoint regimes in `QuadAssemble` (new source, not build-confirmed):**
+  `quad_far_alpha_le` handles `alpha > 2*beta*b) by reflecting `x -> b-x) and reducing to the
+  already-proved negative-linear-phase regime. `quad_gauss_exponent` and
+  `quad_zero_le_simple` put the Gaussian head bound into the simpler exponent
+  `pi*alpha^2/(4*beta)`. Together with `lemma55_neg_alpha`, this provides source-level bounds
+  at both far ends and a uniform-in-`alpha) global fallback.
+- **Not done:** a parameter-sharp treatment of the central/stationary regime and the actual
+  outer-`y) contour shift or cancellation; selection of split point `a) against Hiary's exact
+  parameter ranges; the optimized `x -> infinity` Fresnel/incomplete-Gamma tail (the current
+  arbitrary-interval bound is only `O(beta^{-1/2}))); the six-variable FFT table and its certified
+  interpolation/error/cost proof; and the global assembly.
+
 
 TM2 wrapper: the full timed public-input factorization (`InitialFactorizationTime`,
 `RestartFactorizationTime`) is now user-build-confirmed as `exists final, exists steps, Nonempty (EvalsToInTime ...) /\ final.l = none`.
-The newly added `ProgStackBounds` source lemma aims to bound the cleanup lengths used in each round,
-but that increment is not yet build-validated and the explicit uniform majorant for the summed
-round budgets remains open.
+The newly added `ProgStackBounds` source lemma aims to bound the cleanup lengths used in each round.
+Claude's follow-up correction (`da388b2`) is present in the current source, but the corrected module
+is still not build-confirmed; the explicit uniform majorant for the summed round budgets remains open.
