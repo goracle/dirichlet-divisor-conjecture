@@ -52,11 +52,18 @@ packages the balanced-window estimate as a clean `C_eta N^(3/10+eta)`
 bound. It was added after the last green build and awaits validation.
 
 `HighBandKernelRegularity` adds the explicit global estimate
-`|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`, plus a
-grid-spacing error corollary. This is an analytic regularity input for a
-certified kernel table, not yet the numerical table or its bit-cost proof.
-The new module is imported by `FrequencyLocalized.lean`, but awaits the
-next full build.
+`|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`, evenness,
+and the uniform bound `|highBandKernel(xi)| <= 3`. This is an analytic
+regularity input for a certified kernel table, not yet the numerical table
+or its bit-cost proof.
+
+`HighBandKernelGridApproximation` propagates that modulus through the
+actual Poisson-weighted divisor-pair contributions. A finite pair sum has
+error at most `|S|*W*12*pi*delta` when every Poisson prefactor is at most W;
+a J-band family with at most C pairs per band has error at most
+`J*C*W*12*pi*delta`. The grid is abstract, so certified fixed-point grid
+values and their bit-time remain open. Both kernel modules were added after
+the latest user-confirmed green build and await validation.
 
 ## Shared dependencies left in place
 
