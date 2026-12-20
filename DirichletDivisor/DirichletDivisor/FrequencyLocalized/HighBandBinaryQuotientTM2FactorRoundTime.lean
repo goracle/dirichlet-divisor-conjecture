@@ -437,14 +437,18 @@ theorem quotientSetupAndDivision_evalsInTime
         (2 * factorBits.length + 2 * (cofactorBits.length + 1) + 4) +
           progNodeCount binaryQuotientProgram *
             (dividend.length * (14 * w + 21) + 7 * w + 8) := by
-    change hQuotientRun.steps + hSetup.steps ≤ _
     have hQuotientSteps :
         hQuotientRun.steps = hQuotientTime.steps := rfl
     calc
-      hQuotientTime.steps + hSetup.steps ≤
+      hAll.steps = hQuotientRun.steps + hSetup.steps := by rfl
+      _ = hQuotientTime.steps + hSetup.steps := by rw [hQuotientSteps]
+      _ = hQuotientTime.steps +
+          (2 * factorBits.length + 2 * (cofactorBits.length + 1) + 4) := by
+        rw [hSetupCost]
+      _ ≤
           progNodeCount binaryQuotientProgram *
-            (dividend.length * (14 * w + 21) + 7 * w + 8) +
-              (2 * factorBits.length + 2 * (cofactorBits.length + 1) + 4) :=
+              (dividend.length * (14 * w + 21) + 7 * w + 8) +
+            (2 * factorBits.length + 2 * (cofactorBits.length + 1) + 4) :=
         Nat.add_le_add_right hQuotientTime.steps_le_m _
       _ =
           (2 * factorBits.length + 2 * (cofactorBits.length + 1) + 4) +
