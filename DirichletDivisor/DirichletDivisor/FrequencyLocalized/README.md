@@ -79,6 +79,25 @@ aliasing and periodic trapezoidal quadrature. It is imported by the
 frequency-localized umbrella, but remains post-green source until the next
 full local build.
 
+## Periodic trapezoidal evaluation of the high-band kernel (source-added; awaiting build)
+
+`HighBandKernelTrapezoidError` combines the exact finite Fourier-sampling
+identity, absolute summability of the shifted periodic Fourier coefficients,
+and the complex stretched-exponential alias bound. It defines the normalized
+real trapezoidal value `highBandKernelTrapezoidValue M xi` and proves
+`|K(xi)-Q_M(xi)| <= 2*C0*exp(-sqrt(M)/4)*sum_{n>=0}(n+1)^(-2)`
+when `M >= 256`, the frequency window is `|xi| <= U`, and `8*U <= 3*M`.
+
+The same module propagates this bound through the actual dyadic band
+interiors. The total error is charged against the shared once-per-product
+pair set:
+`J*|P_common|*(Y/H)*2*C0*exp(-sqrt(M)/4)*sum_{n>=0}(n+1)^(-2)`.
+Thus the alias error is exponential in the square root of the number of
+trapezoidal samples, rather than requiring a globally fine pointwise
+frequency grid. The coefficient-summability, trapezoidal-error, and
+dyadic-application modules are source added after the last user-confirmed
+green build and remain pending the next full build.
+
 ## Shared dependencies left in place
 
 `Gevrey` and `FsDecay` remain general analytic infrastructure. Smoothing-defect,
