@@ -652,32 +652,14 @@ theorem quotientClearStack_evalsTo
         Turing.TM2.step P (active S state []) =
           some (finish (runState S [])) := by
       rw [hSnap] at hTable
-      first
-        | (change some (Turing.TM2.stepAux (P (Sum.inr loopLabel))
-              (quotientEmbedState M state) S) = some (finish (runState S []))
-           rw [hTable]
-           refine congrArg some ?_
-           simp only [finish, runState]
-           congr 1
-           funext j
-           by_cases hj : j = quotientStack M i
-           · subst hj; simp [runState, Function.update]
-           · simp [runState, Function.update, hj])
-        | (simp only [active, finish, runState, Turing.TM2.step]
-           rw [hTable]
-           congr 2
-           funext j
-           by_cases hj : j = quotientStack M i
-           · subst hj; simp [Function.update]
-           · simp [Function.update, hj])
-        | (simp [active, finish, runState, Turing.TM2.step]
-           rw [hTable]
-           congr 1
-           funext j
-           by_cases hj : j = quotientStack M i
-           · subst hj; simp [Function.update]
-           · simp [Function.update, hj])
-        | simpa [active, finish, runState, Turing.TM2.step] using congrArg some hTable
+      change some (Turing.TM2.stepAux
+          (P (Sum.inr loopLabel))
+          (quotientEmbedState M state) S) =
+        some
+          { l := some nextLabel
+            var := quotientEmbedState M none
+            stk := Function.update S (quotientStack M i) [] }
+      exact congrArg some hTable
     exact hStep
   have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
       Turing.TM2.step P (active S state (bit :: bits)) =
