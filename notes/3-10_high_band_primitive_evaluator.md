@@ -64,17 +64,19 @@ sufficiently large fixed C, makes the primitive truncation error
 
 ## 3. Recover the low Fourier coefficients from certified dyadic samples
 
-Choose an even power of two `M_eta=2^r` with `M_eta ≥ 4*K`, and use
+Choose an even power of two `M_eta=2^(r+1)` with
+`M_eta ≥ 4*K`, and use
 ```
-t[j] = -1 + 2*j/M_eta = (2*j - M_eta) / 2^r.
+t[j] = -1 + 2*j/M_eta = (j - 2^r) / 2^r,
+0 ≤ j < M_eta.
 ```
 These are exactly dyadic inputs. The bump evaluator's coordinate precision
 `p_arg` must still be about `log N`, not merely
 `r=O(log log N)`. Choose `p_arg ≥ r` and pass the rescaled integer
-`U_arg[j]=(2*j-M_eta)*2^(p_arg-r)`, so
-`t[j]=U_arg[j]/2^p_arg`. For `j>0`, it satisfies
+`U_arg[j]=(j-2^r)*2^(p_arg-r)`, so
+`t[j]=U_arg[j]/2^p_arg). For `j>0`, it satisfies
 `U_arg[j]^2 < 2^(2*p_arg)`; the endpoint `j=0` is handled by the exact
-value `eta(-1)=0`. Apply
+value `eta(-1)=0). Apply
 `highBandKernelFixedPointEtaDyadic_error p_arg q U_arg[j] massInv`.
 Its output is at fixed-point scale `q`, distinct from the argument
 denominator precision `p_arg`.
@@ -100,37 +102,56 @@ which is exponentially small in `sqrt(M_eta)`, up to a reciprocal-
 polynomial factor. This is again `N^(-A)` for
 `M_eta=C'(log N)^2`.
 
-A direct DFT costs `O(K*M_eta)=O(log^4 N)` fixed-point operations. That
-is already polylogarithmic and is preferable to introducing an FFT proof
-for this small table. The normalization by `M_eta=2^r` is an exact binary
-shift.
+A direct DFT costs `O(K*M_eta)=O(log^4 N)` sample/coefficient products.
+The phases are evaluated by the existing fixed-point exponential routine;
+charging `O(log N)` work per character gives the conservative
+`O(log^5 N)` operation count. The normalization by `M_eta=2^(r+1)`
+is an exact binary shift.
 
 ## 4. Normalization constant is a real implementation dependency
 
-The current dyadic `eta`-sample theorem assumes a certified
-`massInv ≈ bumpMass^(-1)`; it does not construct that value. Do not leave
-this as a free numerical oracle.
+The current dyadic `eta)-sample theorem assumes a certified
+`massInv ≈ bumpMass^(-1)`. The repository now has an unvalidated
+standalone module, `FixedPointBumpMass.lean`, that supplies the finite
+fixed-point sum and the reciprocal rounding theorem. It separates three
+parameters:
 
-Construct `bumpMass` itself from the unnormalized dyadic bump evaluator:
-```
-mass_M = (2/M_eta) * Σ j in range(M_eta), bump(t[j]).
-```
-Evaluate each `bump(t[j])` at coordinate precision `p_arg` using the
-same rescaled numerator `U_arg[j]`, and at fixed-point output precision
-`q`. This is the period-2 trapezoidal rule for `bump`. Since
-`bump = bumpMass * eta`, its Fourier coefficients inherit the same
-stretched-exponential decay, with an extra factor bounded by
-`bumpMass ≤ 2`. The alias-tail theorem therefore gives a certified
-`mass_M - bumpMass` bound. The fixed-point bump sample error transfers
-through the normalized mean without an M factor. Finally, use
-`bumpMass ≥ 1/4` and rounded integer division to construct a fixed-point
-reciprocal certificate. Once the mass approximation error is at most
-`1/8`, the approximation is at least `1/8`, so
-`|mass_M^(-1)-bumpMass^(-1)| ≤ 32*|mass_M-bumpMass|`
-before adding the final integer-division rounding error.
+- `r): grid exponent, with `M_eta=2^(r+1)` samples;
+- `p_arg): dyadic argument denominator precision, about `2 log2 N);
+- `q): fixed-point output scale, with `q=5*p_arg+O(log p_arg)`.
 
-This closes the dependency of `highBandKernelFixedPointEtaDyadic_error`
-on an actual finite algorithm rather than an assumed `massInv`.
+Thus the fixed-point mass sum costs only `O(M_eta)=O(log^2 N)`
+bump evaluations while retaining `O(log N))-bit coordinate accuracy.
+The module's `bumpMassFixed_error_of_riemann` theorem transfers sample,
+summation, and multiplication rounding errors, but its hypothesis
+`hRiemann` is still the analytic left-Riemann-sum estimate. The module is
+not yet imported by the FrequencyLocalized umbrella, and neither it nor
+the later source additions have a newer user-confirmed full build.
+
+The missing `hRiemann` estimate should come from the same period-2
+Fourier series of `eta`, not from a generic Lipschitz bound. Since
+`bump=bumpMass*eta), `∫[-1,1] eta=1`, and
+`M_eta=2^(r+1)) is even, the exact zero-frequency grid alias identity is
+```
+(1/M_eta) * Σ j eta(t[j]) = Σ ell : ℤ, c[ell*M_eta],
+(2/M_eta) * Σ j bump(t[j]) - bumpMass
+  = 2*bumpMass * Σ ell ≠ 0, c[ell*M_eta].
+```
+The `ell=0` term is exact because `c[0]=1/2`. Pairing positive and
+negative aliases and using `bumpMass≤2) gives the explicit bound
+```
+|mass_M - bumpMass| ≤ 2^18 *
+  Σ ell≥1 exp(-sqrt(2*ell*M_eta)).
+```
+This is `N^(-A)) for `M_eta=C'(log N)^2`, and completes the analytic
+input to `bumpMassFixed_error_of_riemann`. Once the resulting mass
+approximation error is at most `1/8`, the reciprocal theorem uses
+`bumpMass≥1/4) and rounded integer division to give error at most
+`32*eps_mass + 1/(2*2^q)`.
+
+This is the first dependency to close before using
+`highBandKernelFixedPointEtaDyadic_error` as an actual algorithm rather
+than an evaluator with a supplied `massInv) certificate.
 
 ## 5. Fixed-point phase and endpoint details
 
