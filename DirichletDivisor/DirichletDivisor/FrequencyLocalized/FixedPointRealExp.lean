@@ -282,7 +282,7 @@ theorem realExpSquareError_le_four_pow
         intro _
         dsimp [A]
         simp [realExpSquareError]
-        linarith
+        try linarith
     | succ n ih =>
         intro hnk
         have hnk' : n ≤ k := le_trans (Nat.le_succ n) hnk
@@ -335,7 +335,7 @@ theorem expRealWide_error_le
   let e : ℝ := 2 * ((q : ℝ) + 4) / 2 ^ q
   have he : 0 ≤ e := by dsimp [e]; positivity
   have hbudget' :
-      (4 : ℝ) ^ k * (e + 1 / 2 ^ q) ≤ 1 := by
+      (4 : ℝ) ^ k * (e + 1 / 2 ^ q) ≤ 1 / (2 : ℝ) ^ p := by
     have hsum :
         e + 1 / 2 ^ q =
           (2 * ((q : ℝ) + 4) + 1) / (2 : ℝ) ^ q := by
@@ -357,8 +357,8 @@ theorem expRealWide_error_le
     calc
       (4 : ℝ) ^ k * (e + 1 / 2 ^ q) ≤ 1 / (2 : ℝ) ^ p := hbudget'
       _ ≤ 1 := by
-        have hp : (1 : ℝ) ≤ (2 : ℝ) ^ p := by positivity
-        exact one_div_le_one_div_of_le (by norm_num) hp
+        have hp : (1 : ℝ) ≤ (2 : ℝ) ^ p := one_le_pow₀ (by norm_num)
+        exact (div_le_one (by positivity)).mpr hp
   have hrec := realExpSquareError_le_four_pow q k e he hbudgetUnit
   have h := expRealWide_error q k T hT hTneg
   have herror :
