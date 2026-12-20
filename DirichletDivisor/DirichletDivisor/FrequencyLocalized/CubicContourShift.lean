@@ -576,5 +576,50 @@ theorem ray_taylor_main_eq (j : ℕ) (c x T : ℝ) (n : ℕ) :
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [intervalIntegral.integral_const_mul]
 
+/-! ### Lemma 5.4 assembly: real integral = moment sum + vertical segment + explicit errors -/
+
+/-- **Lemma 5.4 (analytic reduction).**  For `x ≥ 1/4`, and a ray length `R ≥ T` with
+`|c| R² ≤ 1/36` and `2π|c|T³ ≤ 1`, the real cubic integral is, up to an explicit error, `ω` times
+a finite combination of the moments `∫₀ᵀ r^{3m} g(r) dr` plus the closing vertical segment.
+The error is the truncation tail plus the Taylor remainder. -/
+theorem cubic_lemma54_decomp (j : ℕ) (c x K R T : ℝ) (n : ℕ) (hR : R ≠ 0) (hT : 0 ≤ T)
+    (hTR : T ≤ R) (hn : 0 < n) (hx : 1 / 4 ≤ x) (hcR : |c| * R ^ 2 ≤ 1 / 36)
+    (hz : 2 * Real.pi * |c| * T ^ 3 ≤ 1) :
+    ‖(∫ y in (0 : ℝ)..K, cubicPhaseIntegrand j c x (y : ℂ)) -
+        omega6 * (∑ m ∈ Finset.range n,
+          (((2 * Real.pi * c) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+            ∫ r in (0 : ℝ)..T, ((r : ℂ) ^ (3 * m)) * rayOsc j x r) -
+        (∫ t in (0 : ℝ)..1,
+          cubicPhaseIntegrand j c x (((R : ℂ) * omega6) + (t : ℂ) * ((K : ℂ) - ((R : ℂ) * omega6))) *
+            ((K : ℂ) - ((R : ℂ) * omega6)))‖ ≤
+      4 ^ (j + 1) * (j.factorial : ℝ) * Real.exp (-(T / 4)) +
+        4 ^ (j + 1) * (j.factorial : ℝ) *
+          ((2 * Real.pi * |c| * T ^ 3) ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n))) := by
+  have hdec := cubic_ray_decomposition j c x K R hR
+  have h1 := ray_truncate j c x T R hT hTR hx hcR
+  have h2 := ray_taylor_integral j c x T n hT hn hx hz
+  have hmain := ray_taylor_main_eq j c x T n
+  rw [hdec]
+  set A := ∫ r in (0 : ℝ)..R, cubicPhaseIntegrand j c x ((r : ℂ) * omega6) with hA
+  set B := ∫ r in (0 : ℝ)..T, cubicPhaseIntegrand j c x ((r : ℂ) * omega6) with hB
+  set Mn := ∫ r in (0 : ℝ)..T,
+    ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+      rayOsc j x r with hMn
+  have h2' : ‖B - Mn‖ ≤ 4 ^ (j + 1) * (j.factorial : ℝ) *
+      ((2 * Real.pi * |c| * T ^ 3) ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n))) := h2
+  rw [← hmain]
+  have e : omega6 * A + (∫ t in (0 : ℝ)..1,
+          cubicPhaseIntegrand j c x (((R : ℂ) * omega6) +
+            (t : ℂ) * ((K : ℂ) - ((R : ℂ) * omega6))) * ((K : ℂ) - ((R : ℂ) * omega6))) -
+        omega6 * Mn - (∫ t in (0 : ℝ)..1,
+          cubicPhaseIntegrand j c x (((R : ℂ) * omega6) +
+            (t : ℂ) * ((K : ℂ) - ((R : ℂ) * omega6))) * ((K : ℂ) - ((R : ℂ) * omega6))) =
+      omega6 * (A - B) + omega6 * (B - Mn) := by ring
+  rw [e]
+  calc ‖omega6 * (A - B) + omega6 * (B - Mn)‖
+      ≤ ‖omega6 * (A - B)‖ + ‖omega6 * (B - Mn)‖ := norm_add_le _ _
+    _ = ‖A - B‖ + ‖B - Mn‖ := by rw [norm_mul, norm_mul, omega6_norm, one_mul, one_mul]
+    _ ≤ _ := add_le_add h1 h2'
+
 end ThreeTen
 end DirichletDivisor
