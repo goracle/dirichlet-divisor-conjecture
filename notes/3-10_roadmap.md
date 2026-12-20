@@ -17,11 +17,12 @@
 > include a uniform-in-`alpha` Fresnel bound for the quadratic integral and a
 > corresponding outer-`y` estimate, plus endpoint/far-stationary-region
 > bounds in `QuadFresnel.lean` and `QuadAssemble.lean`.
-> The user confirmed a full repository build green for the working tree
-> as it stood at that report. Commits made afterward—including
-> `HighBandFactorizationMachineBridge.lean` and the latest
-> `ThetaEvalNoDirect*` low-band additions—are post-validation and still need
-> the next full build; do not count them as green yet.
+> The user subsequently confirmed a full repository build green after
+> the repeated-factorization machine-to-window bridge and current low-band
+> additions were integrated. The two newer high-mode results added in this
+> continuation—`highBand_tm2_factorization_work_rpow_envelope` and
+> `HighBandKernelRegularity.lean`—are source-added after that confirmation
+> and still need the next full build.
 >
 > **Effort-weighted assessment (2026-12-20):** the repeated-factorization
 > TM2 itself is about 90-95% complete under the explicit external single-call
@@ -381,26 +382,39 @@ This matches the local `HighBandMinFacMachine` /
 does not import the external 36k-line proof; it remains an explicit
 conditional machine hypothesis.
 
-**Machine-to-window bridge (source-added 2026-12-20; awaiting local build):**
-`HighBandFactorizationMachineBridge.lean` now feeds the whole repeated-
+**Machine-to-window bridge (user-confirmed build-green 2026-12-20):**
+`HighBandFactorizationMachineBridge.lean` feeds the whole repeated-
 factorization TM2 time bound directly into the once-per-product high-band
 window ledger. Its per-product charge is the actual factorization-machine
-time envelope plus the proved schoolbook divisor-expansion bit-cost; the
-active-band divisor enumeration is covered by the divisor-function envelope.
-The same theorem carries the genuine timed output, canonical decoded factors,
-and product correctness. This is a more direct connection than the older
-ledger instantiation that separately proxies repeated minFac calls and
-quotient updates. The new module and its `FrequencyLocalized.lean` import
-are committed, but have not yet been covered by the user's green build.
+time envelope plus the proved schoolbook divisor-expansion bit-cost; active-
+band divisor enumeration is covered by the divisor-function envelope. The
+same theorem carries a genuine timed-output witness, canonical decoded
+factors, and product correctness. The user has confirmed the full repository
+build green with this bridge imported into `FrequencyLocalized.lean`.
 
-**Remaining factoring/high-mode obligations:** validate the new
-`HighBandFactorizationMachineBridge` module. If green, the repeated-
-factorization machine and the high-band once-per-product arithmetic ledger
-will be connected under the same explicit external minFac hypothesis. The
-remaining high-mode work is then primarily assembly with the analytic
-interior/tail identity and the other frequency regimes; the external
-single-call minFac theorem remains conditional and is not being presented as
-a locally re-proved result.
+**Clean asymptotic high-band work theorem (source-added after that green
+build; awaiting validation):** the new
+`highBand_tm2_factorization_work_rpow_envelope` absorbs the explicit
+finite-band count and the outer logarithmic factors into an arbitrary
+additional power. Under the same external minFac hypothesis, it states a
+uniform `C_eta * N^(3/10+eta)` bound for the actual repeated-factorization
+runtime proxy plus divisor-generation bit cost and all active-band pair
+bookkeeping. Its proof is arithmetic: use `epsilon=eta/3`, bound the band
+count by `O(log N)`, and absorb the remaining `O((log N)^3)` factor using
+the already-proved logarithmic power envelope.
+
+**Remaining high-mode obligations:** the exact finite-band Poisson and
+product-fiber decomposition, including the central product and aggregate
+signed tail error `<=1/N`, is already build-validated. The next missing
+computational layer is a certified fixed-point/bit-cost implementation of
+the real kernel values `highBandKernel`; the present operation ledger counts
+kernel-term evaluations but does not yet charge their numerical evaluation.
+A new source-only regularity module
+`HighBandKernelRegularity.lean` proves the proposed explicit Lipschitz/grid
+error bound, but it also awaits the next full build. After these validations,
+the remaining high-mode task is the certified kernel-evaluation cost and
+its coupling to the global error/scale ledger. The external single-call
+minFac theorem remains a conditional premise, not a locally re-proved result.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
@@ -716,20 +730,20 @@ final all-regime error/runtime assembly.
 | Milestone | Current estimate | What remains |
 |---|---:|---|
 | Analytic reduction, frequency split, small columns, low-side forest, high-band kernel/Poisson identities and arithmetic regrouping | 85–90% | Final global error/runtime assembly, evaluator interfaces, and any remaining small-column details. |
-| High-band once-per-product arithmetic, divisor generation, quotient-update and bit-cost ledger | 90–95% | The new bridge from the actual repeated-factorization TM2 runtime to this ledger still needs build validation; then connect it to global assembly. |
-| Repeated-factorization TM2, conditional on the external single-call minFac machine | 90–95% | Public-input execution, factor/product correctness, canonical output and C*n^(2*epsilon) timed-output theorem are build-green. The new machine-to-window bridge is source-added but not yet build-validated. |
+| High-band Poisson/lattice decomposition, once-per-product factorization, divisor generation and band bookkeeping | 95–98% | Core machine-to-window bridge is build-green. Validate the new clean N^(3/10+eta) corollary; implement and charge certified fixed-point evaluation of highBandKernel; finish global scale/error assembly. |
+| Repeated-factorization TM2, conditional on the external single-call minFac machine | 95% | Public-input execution, halting, factor/product correctness, canonical output and C*n^(2*epsilon) timed-output theorem are build-green. The remaining factoring dependency is the explicit external minFac premise, not a local wrapper gap. |
 | Low-band evaluator | Accuracy/contract layer complete; bit-cost implementation incomplete | Finish certified fixed-point operations and prove the bit-cost envelope; settle the small-tau cost branch in the application. |
 | Middle-band Hiary evaluator | ~10–15% | Quadratic saddle/contour evaluation, cubic saddle/Airy terms, shared interpolation/FFT table, certified numerical execution and bit costs. The q3 half-split issue is resolved. |
 | End-to-end theorem and axiom audit | 10–15% | Combine small columns, low/mid/high modes and the Sladkey forest into one error budget and runtime theorem; audit all remaining paper-form and external hypotheses. |
 
-The repeated-factorization machine itself has made a substantial transition:
-the old open items "accumulator/product invariant", "canonical factor
-output", "single-run timed output", and "wrapper transition count" are now
-closed in the user-confirmed green build. What remains in the factoring
-slice is chiefly the direct machine-to-window bridge validation and its
-integration into the global theorem. The external single-call minFac
-subexponential-time theorem is still an explicit conditional premise, not
-a locally re-proved result.
+The repeated-factorization machine itself is essentially complete
+under its explicit external single-call minFac premise. Its public input,
+termination, decoded output, product correctness, and timed-output theorem
+are green; the direct machine-to-window bridge is green as well. The
+new clean asymptotic work corollary is source-added but not yet build-
+validated. The principal high-mode implementation gap is now numerical:
+certified evaluation of the Fourier kernel and a real bit-cost charge for
+those evaluations, followed by global regime assembly.
 
 Thus the mathematical reduction and high-band arithmetic accounting are
 much further along than the entire executable proof. The dominant remaining
