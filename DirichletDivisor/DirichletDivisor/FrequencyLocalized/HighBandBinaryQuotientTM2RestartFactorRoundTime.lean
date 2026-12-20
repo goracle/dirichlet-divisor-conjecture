@@ -363,6 +363,8 @@ theorem quotientRestartFactorRound_evalsInTime
          first
            | rfl
            | (simp [quotientDividendWord]; done)
+           | (simp [quotientDividendWord]
+              exact congrArg (List.cons false) (List.append_nil _))
            | (simp [quotientDividendWord]; rfl))
 
   have hWidth :
