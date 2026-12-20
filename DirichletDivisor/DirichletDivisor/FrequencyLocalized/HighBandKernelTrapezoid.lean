@@ -85,7 +85,7 @@ theorem highBandKernelDiscreteMean_eq_tsum
               highBandKernelPeriodicFourierCoeff ξ n *
                 AddCircle.fourier n (highBandKernelGridPoint M j) := by
     rw [htsum]
-  rw [highBandKernelDiscreteMean, highBandKernelCharacterAverage]
+  unfold highBandKernelDiscreteMean
   calc
     (M : ℂ)⁻¹ *
         (∑ j ∈ Finset.range M,
@@ -134,7 +134,7 @@ theorem highBandKernelGridPoint_character
     (M : ℕ) (hM : 0 < M) (n : ℤ) (j : ℕ) :
     AddCircle.fourier n (highBandKernelGridPoint M j) =
       highBandKernelGridRoot M n ^ j := by
-  rw [AddCircle.fourier_coe_apply]
+  rw [highBandKernelGridPoint, AddCircle.fourier_coe_apply]
   have hMne : (M : ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hM)
   have hDne : (highBandKernelPeriod : ℂ) ≠ 0 := by
     unfold highBandKernelPeriod
@@ -143,12 +143,11 @@ theorem highBandKernelGridPoint_character
       2 * Real.pi * Complex.I * (n : ℂ) *
           (((j : ℝ) * highBandKernelPeriod / (M : ℝ) : ℝ) : ℂ) /
           (highBandKernelPeriod : ℂ) =
-        (2 * Real.pi * Complex.I * (n : ℂ) / (M : ℂ)) *
-          (j : ℂ) := by
+        (j : ℂ) * (2 * Real.pi * Complex.I * (n : ℂ) / (M : ℂ)) := by
     push_cast
     field_simp [hMne, hDne]
-    ring
-  rw [highBandKernelGridPoint, hphase, Complex.exp_mul_natCast]
+    try ring
+  rw [hphase, Complex.exp_natCast_mul]
   rfl
 
 /-- The basic root has M-th power one. -/
@@ -161,7 +160,6 @@ theorem highBandKernelGridRoot_pow
           (2 * Real.pi * Complex.I * (n : ℂ) / (M : ℂ)) =
         (n : ℂ) * (2 * Real.pi * Complex.I) := by
     field_simp [hMne]
-    ring
   rw [highBandKernelGridRoot, ← Complex.exp_natCast_mul, hphase]
   exact (Complex.exp_eq_one_iff).2 ⟨n, by ring⟩
 
@@ -208,19 +206,18 @@ theorem highBandKernelCharacterAverage_eq
     exact highBandKernelGridPoint_character M hM n j
   have hzM : z ^ M = 1 := highBandKernelGridRoot_pow M hM n
   rw [highBandKernelCharacterAverage]
+  have hMne : (M : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt hM)
   by_cases hd : (M : ℤ) ∣ n
-  · obtain ⟨k, hk⟩ := hd
+  · obtain ⟨k, hk⟩ := id hd
     have hz : z = 1 := by
-      dsimp [z, highBandKernelGridRoot]
+      show Complex.exp (2 * Real.pi * Complex.I * (n : ℂ) / (M : ℂ)) = 1
       rw [hk]
-      have hMne : (M : ℂ) ≠ 0 := by
-        exact_mod_cast (Nat.ne_of_gt hM)
+      push_cast
       have hphase :
-          2 * Real.pi * Complex.I * ((M : ℤ) : ℂ) * (k : ℂ) /
-              (M : ℂ) =
+          2 * Real.pi * Complex.I * ((M : ℂ) * (k : ℂ)) / (M : ℂ) =
             (k : ℂ) * (2 * Real.pi * Complex.I) := by
         field_simp [hMne]
-        ring
       rw [hphase]
       exact (Complex.exp_eq_one_iff).2 ⟨k, by ring⟩
     have hsum :
@@ -232,8 +229,7 @@ theorem highBandKernelCharacterAverage_eq
           intro j hj
           exact hchar j hj
         _ = (M : ℂ) := by simp [hz]
-    simp [hsum, hd, inv_mul_cancel₀ (show (M : ℂ) ≠ 0 by
-      exact_mod_cast (Nat.ne_of_gt hM))]
+    rw [hsum, if_pos hd, inv_mul_cancel₀ hMne]
   · have hz1 : z ≠ 1 :=
       highBandKernelGridRoot_ne_one M hM n hd
     have hgeom :
@@ -255,7 +251,7 @@ theorem highBandKernelCharacterAverage_eq
           intro j hj
           exact hchar j hj
         _ = 0 := hsumRangeZero
-    simp [hsum, hd]
+    rw [hsum, if_neg hd, mul_zero]
 
 
 
@@ -319,18 +315,19 @@ theorem highBandKernelFilteredTsum_eq_integer_alias_tsum
     (∑' n : ℤ, if (M : ℤ) ∣ n then f n else 0) =
       ∑' k : ℤ, f ((M : ℤ) * k) := by
   classical
-  let S := highBandKernelMultiples M
-  calc
-    (∑' n : ℤ, if (M : ℤ) ∣ n then f n else 0)
-      = ∑' n : S, f n.1 := by
-          rw [← tsum_subtype]
-          congr 1
-          funext n
-          simp [S, highBandKernelMultiples, Set.indicator]
-    _ = ∑' k : ℤ, f ((M : ℤ) * k) := by
-          simpa [S, highBandKernelMultiples, highBandKernelMultiplesEquiv]
-            using (highBandKernelMultiplesEquiv M hM).tsum_eq
-              (fun n : S => f n.1) |>.symm
+  have hMne : (M : ℤ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hM)
+  have hmul : Function.Injective (fun k : ℤ => (M : ℤ) * k) :=
+    fun a b h => mul_left_cancel₀ hMne h
+  have hsupp : Function.support (fun n : ℤ => if (M : ℤ) ∣ n then f n else 0) ⊆
+      Set.range (fun k : ℤ => (M : ℤ) * k) := by
+    intro n hn
+    by_cases hd : (M : ℤ) ∣ n
+    · obtain ⟨k, hk⟩ := hd
+      exact ⟨k, hk.symm⟩
+    · exact (hn (if_neg hd)).elim
+  exact (hmul.tsum_eq hsupp).symm.trans (tsum_congr fun k => by
+    show (if (M : ℤ) ∣ (M : ℤ) * k then f ((M : ℤ) * k) else 0) = f ((M : ℤ) * k)
+    exact if_pos ⟨k, rfl⟩)
 
 /-- Exact integer-alias formula for the discrete mean. Its central term is
 the zero Fourier coefficient; all remaining terms are the noncentral aliases
@@ -385,16 +382,31 @@ to the existing natural-indexed tail ledger. -/
 theorem highBandKernelAliasPairSeries_pnat
     (M ξ : ℝ) :
     (∑' n : ℕ+,
-      highBandKernelPositiveAliasNorm M ξ n +
-        highBandKernelNegativeAliasNorm M ξ n) =
+      (highBandKernelPositiveAliasNorm M ξ n +
+        highBandKernelNegativeAliasNorm M ξ n)) =
       highBandKernelAliasPairSeries M ξ := by
   unfold highBandKernelAliasPairSeries
-  rw [tsum_pnat_eq_tsum_succ]
-  apply tsum_congr
-  intro n
-  simp [highBandKernelPositiveAliasNorm, highBandKernelNegativeAliasNorm,
-    highBandKernelAliasPair, Nat.cast_add, Nat.cast_one]
-  ring_nf
+  have hcongr : ∀ n : ℕ,
+      (‖highBandKernelComplexFourier (ξ - M * ((n + 1 : ℕ) : ℝ))‖ +
+        ‖highBandKernelComplexFourier (ξ + M * ((n + 1 : ℕ) : ℝ))‖) =
+        highBandKernelAliasPair M ξ n := by
+    intro n
+    unfold highBandKernelAliasPair
+    rw [mul_comm M]
+  calc
+    (∑' n : ℕ+,
+      (highBandKernelPositiveAliasNorm M ξ n +
+        highBandKernelNegativeAliasNorm M ξ n))
+        = ∑' n : ℕ+, (fun m : ℕ =>
+            ‖highBandKernelComplexFourier (ξ - M * (m : ℝ))‖ +
+              ‖highBandKernelComplexFourier (ξ + M * (m : ℝ))‖) (n : ℕ) := rfl
+    _ = ∑' n : ℕ, (fun m : ℕ =>
+            ‖highBandKernelComplexFourier (ξ - M * (m : ℝ))‖ +
+              ‖highBandKernelComplexFourier (ξ + M * (m : ℝ))‖) (n + 1) :=
+        tsum_pnat_eq_tsum_succ (fun m : ℕ =>
+            ‖highBandKernelComplexFourier (ξ - M * (m : ℝ))‖ +
+              ‖highBandKernelComplexFourier (ξ + M * (m : ℝ))‖)
+    _ = ∑' n : ℕ, highBandKernelAliasPair M ξ n := tsum_congr hcongr
 
 /-- Exact central-plus-alias decomposition with a direct norm bound. The
 noncentral error is at most 3/4 times the paired complex Fourier-alias series
@@ -415,32 +427,22 @@ theorem highBandKernelDiscreteMean_alias_norm_le
   have hsumInt : Summable g := by
     exact (highBandKernelPeriodicFourierCoeff_summable ξ).comp_injective hmul
   have hpnat := (summable_int_iff_summable_nat_and_neg.mp hsumInt)
-  have hposNat : Summable (fun n : ℕ => g ((n : ℤ) + 1)) := by
-    simpa only [Int.cast_natCast, Nat.cast_add, Int.cast_one] using
-      (summable_nat_add_iff 1
-        (f := fun n : ℕ => g (n : ℤ))).mpr hpnat.1
-  have hnegNat : Summable (fun n : ℕ => g (-((n : ℤ) + 1))) := by
-    simpa only [Int.cast_natCast, Nat.cast_add, Int.cast_one, neg_add] using
-      (summable_nat_add_iff 1
-        (f := fun n : ℕ => g (-(n : ℤ)))).mpr hpnat.2
-  have hposPNat : Summable (fun n : ℕ+ => g (n : ℤ)) := by
-    apply summable_pnat_iff_summable_nat.mpr
-    simpa only [Int.cast_natCast] using hposNat
-  have hnegPNat : Summable (fun n : ℕ+ => g (-(n : ℤ))) := by
-    apply summable_pnat_iff_summable_nat.mpr
-    simpa only [Int.cast_natCast, Int.cast_neg] using hnegNat
+  have hposPNat : Summable (fun n : ℕ+ => g (n : ℤ)) :=
+    (summable_pnat_iff_summable_nat (f := fun n : ℕ => g (n : ℤ))).mpr hpnat.1
+  have hnegPNat : Summable (fun n : ℕ+ => g (-(n : ℤ))) :=
+    (summable_pnat_iff_summable_nat (f := fun n : ℕ => g (-(n : ℤ)))).mpr hpnat.2
   have hposNorm := hposPNat.norm
   have hnegNorm := hnegPNat.norm
   let Meff : ℝ := (3 / 4 : ℝ) * (M : ℝ)
   have hposTerm (n : ℕ+) :
-      ‖highBandKernelPeriodicFourierCoeff ξ
-          ((M : ℤ) * (n : ℤ))‖ =
+      ‖g (n : ℤ)‖ =
         (3 / 4 : ℝ) *
           ‖highBandKernelComplexFourier
             (ξ - Meff * (n : ℝ))‖ := by
+    show ‖highBandKernelPeriodicFourierCoeff ξ ((M : ℤ) * (n : ℤ))‖ = _
     rw [highBandKernelPeriodicFourierCoeff_eq]
     have hfreq :
-        ξ - (3 / 4 : ℝ) * ((M : ℤ) * (n : ℤ)) =
+        ξ - (3 / 4 : ℝ) * (((M : ℤ) * (n : ℤ) : ℤ) : ℝ) =
           ξ - Meff * (n : ℝ) := by
       push_cast
       dsimp [Meff]
@@ -448,14 +450,14 @@ theorem highBandKernelDiscreteMean_alias_norm_le
     rw [hfreq, norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 4)]
   have hnegTerm (n : ℕ+) :
-      ‖highBandKernelPeriodicFourierCoeff ξ
-          (-((M : ℤ) * (n : ℤ)))‖ =
+      ‖g (-(n : ℤ))‖ =
         (3 / 4 : ℝ) *
           ‖highBandKernelComplexFourier
             (ξ + Meff * (n : ℝ))‖ := by
+    show ‖highBandKernelPeriodicFourierCoeff ξ ((M : ℤ) * (-(n : ℤ)))‖ = _
     rw [highBandKernelPeriodicFourierCoeff_eq]
     have hfreq :
-        ξ - (3 / 4 : ℝ) * (-((M : ℤ) * (n : ℤ))) =
+        ξ - (3 / 4 : ℝ) * (((M : ℤ) * (-(n : ℤ)) : ℤ) : ℝ) =
           ξ + Meff * (n : ℝ) := by
       push_cast
       dsimp [Meff]
@@ -468,9 +470,9 @@ theorem highBandKernelDiscreteMean_alias_norm_le
           highBandKernelPeriodicFourierCoeff ξ 0 =
         (∑' n : ℕ+, g (n : ℤ)) +
           ∑' n : ℕ+, g (-(n : ℤ)) := by
-    rw [highBandKernelDiscreteMean_eq_integer_alias_tsum,
-      highBandKernelIntegerAliasSplit]
-    dsimp [g]
+    rw [highBandKernelDiscreteMean_eq_integer_alias_tsum M hM ξ, hsplit]
+    dsimp only [g]
+    simp only [mul_neg]
     ring
   have hpair :
       (∑' n : ℕ+, ‖g (n : ℤ)‖) +
@@ -490,14 +492,15 @@ theorem highBandKernelDiscreteMean_alias_norm_le
               apply tsum_congr
               intro n
               rw [hposTerm, hnegTerm]
-              rfl
+              unfold highBandKernelPositiveAliasNorm highBandKernelNegativeAliasNorm
+              ring
       _ = (3 / 4 : ℝ) *
             (∑' n : ℕ+,
               (highBandKernelPositiveAliasNorm Meff ξ n +
                 highBandKernelNegativeAliasNorm Meff ξ n)) := by
               rw [← tsum_mul_left]
       _ = (3 / 4 : ℝ) * highBandKernelAliasPairSeries Meff ξ := by
-              rw [highBandKernelAliasPairSeries_pnat]
+              rw [highBandKernelAliasPairSeries_pnat Meff ξ]
   calc
     ‖highBandKernelDiscreteMean M ξ -
         highBandKernelPeriodicFourierCoeff ξ 0‖
@@ -543,9 +546,8 @@ theorem highBandKernelTrapezoidValue_error
       rw [highBandKernel_eq_complex_re]
       rfl
     rw [hcoeff, Complex.mul_re]
-    simp only [Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
-    dsimp [highBandKernelTrapezoidValue]
-    rw [← hreal]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    rw [hreal]
     ring
   have hdiff :
       highBandKernel ξ - highBandKernelTrapezoidValue M ξ =
@@ -569,7 +571,7 @@ theorem highBandKernelTrapezoidValue_error
       = (4 / 3 : ℝ) *
           |(highBandKernelDiscreteMean M ξ -
             highBandKernelPeriodicFourierCoeff ξ 0).re| := by
-              rw [hdiff, abs_neg, abs_mul,
+              rw [hdiff, abs_mul, abs_neg,
                 abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4 / 3)]
     _ ≤ (4 / 3 : ℝ) *
           ‖highBandKernelDiscreteMean M ξ -
