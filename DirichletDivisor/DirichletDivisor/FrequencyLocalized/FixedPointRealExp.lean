@@ -134,6 +134,120 @@ theorem expReal_error (p : ℕ) (T : ℤ)
       rw [div_le_div_iff_of_pos_right hD]
       linarith
 
+
+
+/-- Repeated rounded squaring. The scale is held fixed throughout. -/
+def squareN (q : ℕ) (n : ℕ) (u : GFx) : GFx :=
+  Nat.rec u (fun _ v => mulR q v v) n
+
+/-- Error recurrence for n rounded squarings of a value whose target has
+norm at most one. -/
+noncomputable def realExpSquareError (q : ℕ) (e : ℝ) : ℕ → ℝ
+  | 0 => e
+  | n + 1 => 1 / 2 ^ q +
+      (2 + realExpSquareError q e n) * realExpSquareError q e n
+
+theorem realExpSquareError_nonneg (q : ℕ) (e : ℝ) (he : 0 ≤ e) :
+    ∀ n : ℕ, 0 ≤ realExpSquareError q e n
+  | 0 => by simp [realExpSquareError, he]
+  | n + 1 => by
+      simp only [realExpSquareError]
+      have hn := realExpSquareError_nonneg q e he n
+      positivity
+
+/-- One rounded square against any target in the closed unit disk.
+This is the norm-at-most-one version of the phase-specific lemma in
+FixedPointExpWide. -/
+theorem mulR_self_error_of_norm_le_one
+    (q : ℕ) (u : GFx) (w : ℂ) (e : ℝ)
+    (hw : ‖w‖ ≤ 1) (he0 : 0 ≤ e)
+    (he : ‖val q u - w‖ ≤ e) :
+    ‖val q (mulR q u u) - w ^ 2‖ ≤
+      1 / 2 ^ q + (2 + e) * e := by
+  have hround := mulR_error q u u
+  have hu : ‖val q u‖ ≤ 1 + e := by
+    calc
+      ‖val q u‖ = ‖w + (val q u - w)‖ := by congr 1; ring
+      _ ≤ ‖w‖ + ‖val q u - w‖ := norm_add_le _ _
+      _ ≤ 1 + e := by linarith
+  have hsum : ‖val q u + w‖ ≤ 2 + e := by
+    calc
+      ‖val q u + w‖ ≤ ‖val q u‖ + ‖w‖ := norm_add_le _ _
+      _ ≤ 2 + e := by linarith
+  have hprod :
+      ‖val q u * val q u - w ^ 2‖ ≤ (2 + e) * e := by
+    have hfac : val q u * val q u - w ^ 2 =
+        (val q u - w) * (val q u + w) := by ring
+    rw [hfac, norm_mul]
+    calc
+      ‖val q u - w‖ * ‖val q u + w‖ ≤ e * (2 + e) :=
+        mul_le_mul he hsum (norm_nonneg _) he0
+      _ = (2 + e) * e := by ring
+  calc
+    ‖val q (mulR q u u) - w ^ 2‖
+        ≤ ‖val q (mulR q u u) - val q u * val q u‖ +
+            ‖val q u * val q u - w ^ 2‖ :=
+          norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q + (2 + e) * e :=
+      add_le_add hround hprod
+
+/-- Repeated squaring propagates an initial absolute error by the explicit
+recurrence e ↦ 2^-q + (2+e)e. -/
+theorem squareN_error
+    (q n : ℕ) (u : GFx) (w : ℂ) (e : ℝ)
+    (hw : ‖w‖ ≤ 1) (he0 : 0 ≤ e)
+    (h0 : ‖val q u - w‖ ≤ e) :
+    ‖val q (squareN q n u) - w ^ (2 ^ n)‖ ≤
+      realExpSquareError q e n := by
+  induction n with
+  | zero =>
+      simpa [squareN, realExpSquareError] using h0
+  | succ n ih =>
+      have henonneg := realExpSquareError_nonneg q e he0 n
+      have hwpow : ‖w ^ (2 ^ n)‖ ≤ 1 := by
+        rw [norm_pow]
+        exact pow_le_one₀ (norm_nonneg _) hw
+      have hstep := mulR_self_error_of_norm_le_one
+        q (squareN q n u) (w ^ (2 ^ n))
+        (realExpSquareError q e n) hwpow henonneg ih
+      have hpow : 2 ^ (n + 1) = 2 ^ n * 2 := by
+        rw [pow_succ]
+        ring
+      rw [squareN, hpow, pow_mul]
+      simpa [realExpSquareError] using hstep
+
+/-- A real negative exponential can be evaluated outside the unit interval
+by taking a small exponent and repeatedly squaring. The theorem keeps the
+working precision q and the number of range-reduction bits k explicit. -/
+def expRealWide (q k : ℕ) (T : ℤ) : GFx :=
+  squareN q k (expReal q T)
+
+theorem expRealWide_error
+    (q k : ℕ) (T : ℤ)
+    (hT : |(T : ℝ)| ≤ 2 ^ q)
+    (hTneg : (T : ℤ) ≤ 0) :
+    ‖val q (expRealWide q k T) -
+        Complex.exp (((T : ℝ) / 2 ^ q : ℝ) : ℂ) ^ (2 ^ k)‖ ≤
+      realExpSquareError q
+        (2 * ((q : ℝ) + 4) / 2 ^ q) k := by
+  let w : ℂ := Complex.exp ((((T : ℝ) / 2 ^ q : ℝ) : ℂ))
+  have hw : ‖w‖ ≤ 1 := by
+    dsimp [w]
+    rw [Complex.norm_exp]
+    simp only [Complex.ofReal_re]
+    apply Real.exp_le_one_iff.mpr
+    exact div_nonpos_of_nonpos_of_nonneg (by exact_mod_cast hTneg)
+      (by positivity)
+  have h0 :
+      ‖val q (expReal q T) - w‖ ≤
+        2 * ((q : ℝ) + 4) / 2 ^ q := by
+    dsimp [w, expReal]
+    exact expReal_error q T hT
+  simpa [expRealWide, w] using
+    (squareN_error q k (expReal q T) w
+      (2 * ((q : ℝ) + 4) / 2 ^ q) hw (by positivity) h0)
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
