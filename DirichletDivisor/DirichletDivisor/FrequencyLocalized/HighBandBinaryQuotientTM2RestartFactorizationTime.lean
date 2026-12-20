@@ -224,10 +224,20 @@ theorem quotientRestartFactorization_halts_evalsInTime
             var := quotientEmbedState M none
             stk := roundFinal.stk }
         have hRoundEnd : roundFinal = nextStart := by
-          calc roundFinal
-              = { l := roundFinal.l, var := roundFinal.var, stk := roundFinal.stk } := rfl
-            _ = nextStart := by
-              rw [hRestartLabel, hRestartState]
+          have key : ∀ (r : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+              (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M))
+              (a : Option (QuotientLiftGlobalLabel M))
+              (b : QuotientLiftGlobalState M),
+              r.l = a → r.var = b →
+                r = { l := a, var := b, stk := r.stk } := by
+            intro r a b h1 h2
+            rcases r with ⟨l, v, st⟩
+            change l = a at h1
+            change v = b at h2
+            subst h1
+            subst h2
+            rfl
+          exact key roundFinal _ _ hRestartLabel hRestartState
         let hRoundRun : StateTransition.EvalsTo
             (Turing.TM2.step (highBandMinFacQuotientProgram M))
             startCfg (some roundFinal) :=
