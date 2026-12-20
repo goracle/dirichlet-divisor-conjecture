@@ -24,6 +24,13 @@ namespace DirichletDivisor
 namespace ThreeTen
 namespace HighBandFactorizationMachineBridge
 
+open HighBandBinaryQuotientTM2TimedCorrectness
+open HighBandBinaryQuotientTM2AccumulatorCorrectness
+open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientTM2ControllerLift
+open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientTM2InitialInput
+
 /-- The repeated-factorization TM2 has a subpower time envelope as a
 genuine output machine, with the canonical prime-factor list on its output
 stack and product exactly equal to the input.  We use epsilon/2 in the
