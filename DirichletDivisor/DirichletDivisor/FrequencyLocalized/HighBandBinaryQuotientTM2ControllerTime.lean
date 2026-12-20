@@ -676,6 +676,10 @@ theorem quotientClearStack_evalsTo
       unfold quotientClearStackPopStacks
       cases quotientLiftStackAlphabet M i
       rfl
+    change Function.update S (quotientStack M i) [] =
+      Function.update
+        (quotientClearStackPopStacks M S i bits)
+        (quotientStack M i) []
     rw [hSnapshot]
     funext j
     by_cases hj : j = quotientStack M i
