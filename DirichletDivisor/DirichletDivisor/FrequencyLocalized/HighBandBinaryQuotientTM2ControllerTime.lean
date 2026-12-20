@@ -656,6 +656,13 @@ theorem quotientClearStack_evalsTo
         | simpa [active, finish, runState, Turing.TM2.step] using congrArg some hTable
         | (simp [active, finish, runState, Turing.TM2.step]; convert hTable using 2)
         | (simp [active, finish, runState, Turing.TM2.step]; exact hTable)
+        | (simp [active, finish, runState, Turing.TM2.step]
+           rw [hTable]
+           congr 1
+           funext j
+           by_cases hj : j = quotientStack M i
+           · subst hj; simp [Function.update]
+           · simp [Function.update, hj])
     exact hStep
   have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
       Turing.TM2.step P (active S state (bit :: bits)) =
@@ -703,12 +710,14 @@ theorem quotientClearStack_evalsTo
     listLoop_evalsTo
       (Turing.TM2.step P) active finish pushState runState Inv
       hDone hCons hRun S state bits hStack
+  have hU : Function.update S (quotientStack M i) [] = runState S bits := by
+    funext j
+    by_cases hj : j = quotientStack M i
+    · subst hj; simp [runState, Function.update]
+    · simp [runState, Function.update, hj]
   first
     | exact ⟨hRun, hSteps⟩
-    | (refine ⟨?_, ?_⟩
-       · convert hRun using 2
-       · convert hSteps using 2)
-    | exact ⟨cast (by congr) hRun, by simp⟩
+    | (rw [hU]; exact ⟨hRun, hSteps⟩)
 
 /-- A genuine global-table step at the divisor-alignment label. -/
 private theorem quotientAlignDivisor_step
