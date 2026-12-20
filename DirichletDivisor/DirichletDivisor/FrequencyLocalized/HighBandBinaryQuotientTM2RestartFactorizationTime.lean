@@ -212,6 +212,10 @@ theorem quotientRestartFactorization_halts_evalsInTime
               stk := S }
             (some final) totalSteps)
           ∧ final.l = none
+          ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+          ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+          ∧ final.stk (nextInputBuffer M) = []
+          ∧ final.stk (persistentCofactor M) = []
           ∧ final.stk (persistentCopyScratch M) = [] := by
   intro q
   induction q using Nat.strong_induction_on with
@@ -221,10 +225,14 @@ theorem quotientRestartFactorization_halts_evalsInTime
         quotientRestartFactorRound_successor_evalsInTime
           M q hq S state hInv
       rcases hRoundResult.1 with hTerminal | hRestart
-      · exact ⟨roundFinal,
+      · rcases hTerminal with
+          ⟨_hLabel, _hEncoding, _hAccumulator, hQuotientEmpty,
+            hMinFacEmpty, hNextEmpty, hCofactorEmpty, hCopyEmpty⟩
+        exact ⟨roundFinal,
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
-          hRoundTime, hTerminal.1, hRoundResult.2.2⟩
+          hRoundTime, rfl, hQuotientEmpty, hMinFacEmpty,
+          hNextEmpty, hCofactorEmpty, hCopyEmpty⟩
       · rcases hRestart with
           ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant,
             _hAccumulator⟩
@@ -234,7 +242,8 @@ theorem quotientRestartFactorization_halts_evalsInTime
             q / Nat.minFac q < q :=
           Nat.div_lt_self (by omega) hMinFacPrime.one_lt
         obtain ⟨final, nextSteps, hNextTime, hFinalHalt,
-            hFinalCopyScratch⟩ :=
+            hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
+            hFinalCofactorEmpty, hFinalCopyScratch⟩ :=
           ih (q / Nat.minFac q) hDecrease hNextGtOne
             roundFinal.stk (quotientEmbedState M none) hNextInvariant
         obtain ⟨hRoundTimed⟩ := hRoundTime
@@ -292,7 +301,8 @@ theorem quotientRestartFactorization_halts_evalsInTime
               exact Nat.add_le_add hNextTimed.steps_le_m hRoundTimed.steps_le_m
             _ = roundAllowance + nextSteps := Nat.add_comm _ _
         refine ⟨final, roundAllowance + nextSteps, ?_,
-          hFinalHalt, hFinalCopyScratch⟩
+          hFinalHalt, hFinalQuotientEmpty, hFinalMinFacEmpty,
+          hFinalNextEmpty, hFinalCofactorEmpty, hFinalCopyScratch⟩
         exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
 end HighBandBinaryQuotientTM2RestartFactorizationTime
