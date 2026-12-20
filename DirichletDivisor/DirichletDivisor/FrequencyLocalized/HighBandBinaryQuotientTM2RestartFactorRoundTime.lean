@@ -400,7 +400,7 @@ theorem quotientRestartFactorRound_evalsInTime
         candidateEmpty := hScratch ⟨sX, by decide⟩ (by decide) (by decide)
         quotientMSBEmpty := hScratch ⟨sQMSB, by decide⟩ (by decide) (by decide)
         outputEmpty := hScratch ⟨sOUT, by decide⟩ (by decide) (by decide)
-        seenEmpty := hScratch ⟨sSEEN, by decide) (by decide) (by decide) }
+        seenEmpty := hScratch ⟨sSEEN, by decide⟩ (by decide) (by decide) }
 
   obtain ⟨finalState, hFactorNonempty⟩ :=
     quotientSetupAndDivision_evalsInTime
@@ -469,7 +469,7 @@ theorem quotientRestartFactorRound_evalsInTime
 
   have hAllBound :
       hAll.steps ≤ prepCost + minFacCost + factorCost := by
-    rw [hAllSteps, hMinFacEndSteps, hPrepCastSteps]
+    rw [hAllSteps, hMinFacEndSteps, hMinFacStartSteps, hPrepCastSteps]
     calc
       hFactorRun.steps + (hMinFacTime.steps + prepCost) ≤
           factorCost + (minFacCost + prepCost) :=
