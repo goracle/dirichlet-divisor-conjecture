@@ -211,21 +211,26 @@ private theorem quotientHaltedCfg_eq_haltList
               (stk0 (factorAccumulator M))).stk := by
         funext k
         rcases k with k | aux
-        · simpa [Turing.haltList, highBandMinFacQuotientFinTM2] using
-            hMinFac k
+        · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
+          rw [dif_neg (by intro h; cases h)]
+          exact hMinFac k
         · rcases aux with wrapper | i
           · rcases wrapper with ⟨a, b⟩
             cases a <;> cases b
-            · simpa [Turing.haltList, highBandMinFacQuotientFinTM2,
-                nextInputBuffer] using hNext
+            · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
+              rw [dif_neg (by intro h; cases h)]
+              exact hNext
             · simp [Turing.haltList, highBandMinFacQuotientFinTM2,
-                factorAccumulator]
-            · simpa [Turing.haltList, highBandMinFacQuotientFinTM2,
-                persistentCofactor] using hCofactor
-            · simpa [Turing.haltList, highBandMinFacQuotientFinTM2,
-                persistentCopyScratch] using hCopy
-          · simpa [Turing.haltList, highBandMinFacQuotientFinTM2,
-              quotientStack] using hQuotient i
+                factorAccumulator] <;> rfl
+            · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
+              rw [dif_neg (by intro h; cases h)]
+              exact hCofactor
+            · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
+              rw [dif_neg (by intro h; cases h)]
+              exact hCopy
+          · simp only [Turing.haltList, highBandMinFacQuotientFinTM2]
+            rw [dif_neg (by intro h; cases h)]
+            exact hQuotient i
       have hl : (Turing.haltList (highBandMinFacQuotientFinTM2 M)
           (stk0 (factorAccumulator M))).l = none := rfl
       have hv : (Turing.haltList (highBandMinFacQuotientFinTM2 M)
@@ -237,7 +242,8 @@ private theorem quotientHaltedCfg_eq_haltList
       dsimp only at hl hv hStacks
       subst hl
       subst hv
-      rw [hStacks]
+      subst hStacks
+      rfl
 
 /-- The quantitative public-input theorem is a genuine TM2OutputsInTime
 witness for the combined finite machine, with the raw factor-accumulator
