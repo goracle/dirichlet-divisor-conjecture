@@ -443,6 +443,7 @@ theorem binaryQuotientTM2Program_evalsTo_exec
           Prog.loopExec k (fun bit T => if bit then Prog.exec pt T else Prog.exec pf T)
             (S k) S := by
         first | rfl | (simp [Prog.exec]; done) | (simp [Prog.exec]; rfl)
+          | (simp [Prog.exec]; congr 1; funext b T; cases b <;> simp)
       rw [hex]
       exact ⟨state', hRun, by simpa [compiledCost] using hSteps⟩
 
