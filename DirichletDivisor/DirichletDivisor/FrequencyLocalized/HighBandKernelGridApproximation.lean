@@ -578,9 +578,9 @@ theorem highBandPairKernelContribution_approx_error
                 (N - (p.1 : ℝ) * (p.2 : ℝ))) -
             approx ((T / (p.1 : ℝ)) *
               (N - (p.1 : ℝ) * (p.2 : ℝ)))| := by
-                simp [highBandPairKernelContribution,
-                  highBandPairKernelApproxContribution, mul_sub,
-                  abs_mul, abs_of_nonneg hweight0]
+                unfold highBandPairKernelContribution
+                  highBandPairKernelApproxContribution
+                rw [← mul_sub, abs_mul, abs_of_nonneg hweight0]
     _ ≤ ((p.1 : ℝ) / T) * ε :=
       mul_le_mul_of_nonneg_left happrox hweight0
     _ ≤ W * ε :=
