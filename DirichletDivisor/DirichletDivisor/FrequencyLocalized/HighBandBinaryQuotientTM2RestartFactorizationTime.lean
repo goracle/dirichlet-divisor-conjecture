@@ -224,9 +224,10 @@ theorem quotientRestartFactorization_halts_evalsInTime
             var := quotientEmbedState M none
             stk := roundFinal.stk }
         have hRoundEnd : roundFinal = nextStart := by
-          have e : roundFinal =
-              { l := roundFinal.l, var := roundFinal.var, stk := roundFinal.stk } := rfl
-          rw [e, hRestartLabel, hRestartState] <;> rfl
+          calc roundFinal
+              = { l := roundFinal.l, var := roundFinal.var, stk := roundFinal.stk } := rfl
+            _ = nextStart := by
+              rw [hRestartLabel, hRestartState]
         let hRoundRun : StateTransition.EvalsTo
             (Turing.TM2.step (highBandMinFacQuotientProgram M))
             startCfg (some roundFinal) :=
