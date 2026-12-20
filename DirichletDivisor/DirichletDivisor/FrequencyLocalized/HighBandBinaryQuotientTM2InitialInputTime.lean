@@ -98,7 +98,7 @@ theorem quotientInitialCopy_evalsTo
         (persistentControllerRouteMainThroughDividend (false, false))
         (highBandMinFacPersistentCfg M (Sum.inr (false, true))
           (Sum.inr (Sum.inr none))
-          (persistentCopyInputRunStacks M S bits))),
+          (persistentCopyInputRunStacks M S bits)))),
       hRun.steps = bits.length + 1 := by
   let phase : Bool × Bool := (false, false)
   let active : PersistentStacks M → PersistentControllerState M →
@@ -196,7 +196,7 @@ theorem quotientInitialRestorePass_evalsTo
         (persistentControllerRouteMainThroughDividend (false, true))
         (highBandMinFacPersistentCfg M (Sum.inl M.machine.tm.main)
           (Sum.inl M.machine.tm.initialState)
-          (persistentRestoreInputRunStacks M S bits))),
+          (persistentRestoreInputRunStacks M S bits)))),
       hRun.steps = bits.length + 1 := by
   let phase : Bool × Bool := (false, true)
   let active : PersistentStacks M → PersistentControllerState M →
@@ -300,7 +300,7 @@ theorem quotientRestartLoadInput_evalsTo
         (persistentControllerRouteMainThroughDividend (true, true))
         (highBandMinFacPersistentCfg M (Sum.inl M.machine.tm.main)
           (Sum.inl M.machine.tm.initialState)
-          (persistentLoadInputRunStacks M S bits))),
+          (persistentLoadInputRunStacks M S bits)))),
       hRun.steps = bits.length + 1 := by
   let phase : Bool × Bool := (true, true)
   let active : PersistentStacks M → PersistentControllerState M →
