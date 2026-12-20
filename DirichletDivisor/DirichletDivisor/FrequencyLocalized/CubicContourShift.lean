@@ -306,5 +306,51 @@ theorem ray_truncate (j : ℕ) (c x T R : ℝ) (hT : 0 ≤ T) (hTR : T ≤ R)
     (hcont.intervalIntegrable _ _)]
   exact ray_tail_integral_le j c x T R hT hTR hx hc
 
+/-! ### The closing vertical segment `Re y = K`, `Im y = s ≤ 0` -/
+
+/-- Modulus of the cubic phase integrand at an arbitrary complex point. -/
+theorem cubicPhase_norm (j : ℕ) (c x : ℝ) (y : ℂ) :
+    ‖cubicPhaseIntegrand j c x y‖ =
+      ‖y‖ ^ j * Real.exp (-(2 * Real.pi) * (c * (y ^ 3).im - x * y.im)) := by
+  unfold cubicPhaseIntegrand
+  rw [norm_mul, norm_pow, Complex.norm_exp]
+  congr 2
+  simp [Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im]
+  ring
+
+theorem vertical_cube_im (K s : ℝ) :
+    (((⟨K, s⟩ : ℂ)) ^ 3).im = 3 * K ^ 2 * s - s ^ 3 := by
+  simp [pow_succ, Complex.mul_re, Complex.mul_im]
+  ring
+
+/-- On the closing vertical segment (below the real axis) the integrand is no larger than
+`‖y‖^j`, provided `x ≥ 1/4` and `|c| (3K² + s²) ≤ 1/8`. -/
+theorem vertical_cubic_norm_le (j : ℕ) (c x K s : ℝ) (hx : 1 / 4 ≤ x) (hs : s ≤ 0)
+    (hc : |c| * (3 * K ^ 2 + s ^ 2) ≤ 1 / 8) :
+    ‖cubicPhaseIntegrand j c x (⟨K, s⟩ : ℂ)‖ ≤ ‖(⟨K, s⟩ : ℂ)‖ ^ j := by
+  rw [cubicPhase_norm, vertical_cube_im]
+  have him : (⟨K, s⟩ : ℂ).im = s := rfl
+  rw [him]
+  have hA : |3 * K ^ 2 - s ^ 2| ≤ 3 * K ^ 2 + s ^ 2 :=
+    abs_le.2 ⟨by nlinarith [sq_nonneg K, sq_nonneg s], by nlinarith [sq_nonneg K, sq_nonneg s]⟩
+  have hcA : |c * (3 * K ^ 2 * s - s ^ 3)| ≤ -s / 8 := by
+    have e : 3 * K ^ 2 * s - s ^ 3 = s * (3 * K ^ 2 - s ^ 2) := by ring
+    rw [e, abs_mul, abs_mul, abs_of_nonpos hs, ← mul_assoc]
+    have h1 : |c| * |3 * K ^ 2 - s ^ 2| ≤ 1 / 8 :=
+      (mul_le_mul_of_nonneg_left hA (abs_nonneg c)).trans hc
+    have : 0 ≤ -s := by linarith
+    calc |c| * -s * |3 * K ^ 2 - s ^ 2| = -s * (|c| * |3 * K ^ 2 - s ^ 2|) := by ring
+      _ ≤ -s * (1 / 8) := mul_le_mul_of_nonneg_left h1 this
+      _ = -s / 8 := by ring
+  have hlow := neg_abs_le (c * (3 * K ^ 2 * s - s ^ 3))
+  have hxs : x * s ≤ s / 4 := by nlinarith
+  have hE : -(2 * Real.pi) * (c * (3 * K ^ 2 * s - s ^ 3) - x * s) ≤ 0 := by
+    have hpi := Real.pi_pos
+    nlinarith [mul_nonneg hpi.le (by linarith : 0 ≤ -s)]
+  calc ‖(⟨K, s⟩ : ℂ)‖ ^ j * Real.exp (-(2 * Real.pi) * (c * (3 * K ^ 2 * s - s ^ 3) - x * s))
+      ≤ ‖(⟨K, s⟩ : ℂ)‖ ^ j * 1 :=
+        mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.2 hE) (by positivity)
+    _ = ‖(⟨K, s⟩ : ℂ)‖ ^ j := mul_one _
+
 end ThreeTen
 end DirichletDivisor
