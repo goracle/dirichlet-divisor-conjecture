@@ -68,7 +68,7 @@ compiler's extra finite-control jump for each source `seq` and the
 transition for a source `skip`. The user has confirmed this exact timed
 source-to-TM2 theorem green.
 
-## Timed wrapper lift and numerical quotient bound (source-added; build pending)
+## Timed wrapper lift and numerical quotient bound (user-confirmed green)
 
 `HighBandBinaryQuotientTM2CompileTimeLift.lean` lifts the exact timed trace
 into the combined minFac/quotient table over an arbitrary live wrapper stack
@@ -83,9 +83,9 @@ For the fixed quotient syntax tree, this gives
 `C_syntax * (n * (14*w + 21) + 7*w + 8)`, with
 `C_syntax = syntaxSize(binaryQuotientProgram)`. The Cost module packages
 the bound as an actual timed subroutine over the live combined-machine stack
-family. These additions are not yet user-build-validated.
+family. The user has confirmed the full repository build green with these timed declarations and their aggregator imports.
 
-## Controller-loop transition counts (source-added; build pending)
+## Controller-loop transition counts (user-confirmed green)
 
 `HighBandBinaryQuotientTM2ControllerTime.lean` applies the generic
 `bits.length + 1` timed-loop lemma to factor capture, dividend preparation,
@@ -888,3 +888,14 @@ Build status: this module and the restart-load extension were added after the
 latest user-confirmed green build. They have not been compiled in the current
 environment, so the complete InitialInput module remains build-pending. Do
 not count it as green until a fresh local lake build passes.
+
+## Persistent input-transfer timings (source-added; build pending)
+
+`HighBandBinaryQuotientTM2InitialInputTime.lean` adds exact combined-table
+`EvalsTo` witnesses for the initial input copy, scratch-to-input/cofactor
+restore, and the repeated next-input reload phase. Each phase takes exactly
+`bits.length + 1` transitions: one transition per transferred symbol and
+one final empty-stack handoff. These use the real persistent-controller step
+lemmas lifted into the fixed quotient/minFac table. The module is imported by
+the umbrella file, but remains build-pending until the next user-confirmed
+full build.
