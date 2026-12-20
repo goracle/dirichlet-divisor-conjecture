@@ -653,9 +653,13 @@ theorem quotientClearStack_evalsTo
           some (finish (runState S [])) := by
       rw [hSnap] at hTable
       first
-        | simpa [active, finish, runState, Turing.TM2.step] using congrArg some hTable
-        | (simp [active, finish, runState, Turing.TM2.step]; convert hTable using 2)
-        | (simp [active, finish, runState, Turing.TM2.step]; exact hTable)
+        | (simp only [active, finish, runState, Turing.TM2.step]
+           rw [hTable]
+           congr 2
+           funext j
+           by_cases hj : j = quotientStack M i
+           · subst hj; simp [Function.update]
+           · simp [Function.update, hj])
         | (simp [active, finish, runState, Turing.TM2.step]
            rw [hTable]
            congr 1
@@ -663,6 +667,7 @@ theorem quotientClearStack_evalsTo
            by_cases hj : j = quotientStack M i
            · subst hj; simp [Function.update]
            · simp [Function.update, hj])
+        | simpa [active, finish, runState, Turing.TM2.step] using congrArg some hTable
     exact hStep
   have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
       Turing.TM2.step P (active S state (bit :: bits)) =
@@ -710,7 +715,8 @@ theorem quotientClearStack_evalsTo
     listLoop_evalsTo
       (Turing.TM2.step P) active finish pushState runState Inv
       hDone hCons hRun S state bits hStack
-  have hU : Function.update S (quotientStack M i) [] = runState S bits := by
+  have hU : (Function.update S (quotientStack M i) [] : QuotientCleanupStacks M) =
+      Function.update (runState S bits) (quotientStack M i) [] := by
     funext j
     by_cases hj : j = quotientStack M i
     · subst hj; simp [runState, Function.update]
