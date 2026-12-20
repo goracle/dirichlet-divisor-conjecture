@@ -19,19 +19,6 @@ trapezoidal error.
 namespace DirichletDivisor
 namespace ThreeTen
 
-/-- Reindex positive integers by natural numbers using n ↦ n+1. -/
-private def highBandPNatEquivNat : ℕ+ ≃ ℕ where
-  toFun n := n.val - 1
-  invFun n := ⟨n + 1, by omega⟩
-  left_inv n := by
-    apply Subtype.ext
-    dsimp
-    omega
-  right_inv n := by simp
-
-/-- Reuse `highBandKernelTrapezoidValue` from the finite-sample module;
-its normalization is the period 4/3 times the real sample mean. -/
-
 /-- The positive and negative noncentral coefficient sequences are summable
 because the full periodic Fourier coefficient sequence is summable and
 multiplication by a nonzero sample count is injective. -/
@@ -45,7 +32,6 @@ private theorem highBandKernelIntegerAlias_positive_summable
   have hinj : Function.Injective
       (fun n : ℕ+ => (M : ℤ) * (n : ℤ)) := by
     intro a b hab
-    apply Subtype.ext
     have h := mul_left_cancel₀ hMne hab
     exact_mod_cast h
   exact hcoeff.comp_injective hinj
@@ -61,7 +47,6 @@ private theorem highBandKernelIntegerAlias_negative_summable
       (fun n : ℕ+ => -((M : ℤ) * (n : ℤ))) := by
     intro a b hab
     have hneg := neg_inj.mp hab
-    apply Subtype.ext
     have h := mul_left_cancel₀ hMne hneg
     exact_mod_cast h
   exact hcoeff.comp_injective hinj
@@ -84,13 +69,12 @@ private theorem highBandKernelPositiveAlias_norm_le
           ‖highBandKernelComplexFourier
             (ξ - ((3 / 4 : ℝ) * (M : ℝ)) * (n : ℝ))‖ := by
     intro n
-    rw [highBandKernelPeriodicFourierCoeff_eq]
+    have e : ξ - (3 / 4 : ℝ) * (((M : ℤ) * (n : ℤ) : ℤ) : ℝ) =
+        ξ - ((3 / 4 : ℝ) * (M : ℝ)) * (n : ℝ) := by
+      push_cast; ring
+    rw [highBandKernelPeriodicFourierCoeff_eq, e]
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 4)]
-    congr 1
-    congr 1
-    push_cast
-    ring
   have hequiv :
       (∑' n : ℕ+,
         ‖highBandKernelComplexFourier
@@ -98,17 +82,21 @@ private theorem highBandKernelPositiveAlias_norm_le
       (∑' n : ℕ,
         ‖highBandKernelComplexFourier
           (ξ - ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖) := by
-    have h := (highBandPNatEquivNat.symm.tsum_eq
-      (fun n : ℕ+ =>
+    have h := tsum_pnat_eq_tsum_succ (f := fun m : ℕ =>
+      ‖highBandKernelComplexFourier
+        (ξ - ((3 / 4 : ℝ) * (M : ℝ)) * (m : ℝ))‖)
+    exact h.trans (tsum_congr fun n => by
+      show ‖highBandKernelComplexFourier
+          (ξ - ((3 / 4 : ℝ) * (M : ℝ)) * ((n + 1 : ℕ) : ℝ))‖ =
         ‖highBandKernelComplexFourier
-          (ξ - ((3 / 4 : ℝ) * (M : ℝ)) * (n : ℝ))‖)).symm
-    simpa [highBandPNatEquivNat] using h
+          (ξ - ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖
+      rw [mul_comm ((3 / 4 : ℝ) * (M : ℝ))])
   calc
     ‖∑' n : ℕ+,
         highBandKernelPeriodicFourierCoeff ξ ((M : ℤ) * (n : ℤ))‖
       ≤ ∑' n : ℕ+,
           ‖highBandKernelPeriodicFourierCoeff ξ ((M : ℤ) * (n : ℤ))‖ :=
-        norm_tsum_le_tsum_norm hcoeff
+        norm_tsum_le_tsum_norm hpnorm
     _ = (3 / 4 : ℝ) *
           ∑' n : ℕ+,
             ‖highBandKernelComplexFourier
@@ -140,14 +128,13 @@ private theorem highBandKernelNegativeAlias_norm_le
           ‖highBandKernelComplexFourier
             (ξ + ((3 / 4 : ℝ) * (M : ℝ)) * (n : ℝ))‖ := by
     intro n
-    rw [highBandKernelPeriodicFourierCoeff_eq]
-    rw [Int.cast_neg, Int.cast_mul, Int.cast_natCast]
+    have e : ξ - (3 / 4 : ℝ) * ((-((M : ℤ) * (n : ℤ)) : ℤ) : ℝ) =
+        ξ + ((3 / 4 : ℝ) * (M : ℝ)) * (n : ℝ) := by
+      push_cast; ring
+    rw [highBandKernelPeriodicFourierCoeff_eq, e]
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 4)]
-    congr 1
-    congr 1
-    push_cast
-    ring
+  have hpnorm := hcoeff.norm
   have hequiv :
       (∑' n : ℕ+,
         ‖highBandKernelComplexFourier
@@ -155,17 +142,21 @@ private theorem highBandKernelNegativeAlias_norm_le
       (∑' n : ℕ,
         ‖highBandKernelComplexFourier
           (ξ + ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖) := by
-    have h := (highBandPNatEquivNat.symm.tsum_eq
-      (fun n : ℕ+ =>
+    have h := tsum_pnat_eq_tsum_succ (f := fun m : ℕ =>
+      ‖highBandKernelComplexFourier
+        (ξ + ((3 / 4 : ℝ) * (M : ℝ)) * (m : ℝ))‖)
+    exact h.trans (tsum_congr fun n => by
+      show ‖highBandKernelComplexFourier
+          (ξ + ((3 / 4 : ℝ) * (M : ℝ)) * ((n + 1 : ℕ) : ℝ))‖ =
         ‖highBandKernelComplexFourier
-          (ξ + ((3 / 4 : ℝ) * (M : ℝ)) * (n : ℝ))‖)).symm
-    simpa [highBandPNatEquivNat] using h
+          (ξ + ((n + 1 : ℕ) : ℝ) * ((3 / 4 : ℝ) * (M : ℝ)))‖
+      rw [mul_comm ((3 / 4 : ℝ) * (M : ℝ))])
   calc
     ‖∑' n : ℕ+,
         highBandKernelPeriodicFourierCoeff ξ (-((M : ℤ) * (n : ℤ)))‖
       ≤ ∑' n : ℕ+,
           ‖highBandKernelPeriodicFourierCoeff ξ (-((M : ℤ) * (n : ℤ)))‖ :=
-        norm_tsum_le_tsum_norm hcoeff
+        norm_tsum_le_tsum_norm hpnorm
     _ = (3 / 4 : ℝ) *
           ∑' n : ℕ+,
             ‖highBandKernelComplexFourier
@@ -211,8 +202,10 @@ theorem highBandKernelTrapezoidValue_error_le_aliasSeries
       ((4 / 3 : ℝ) : ℂ) * highBandKernelDiscreteMean M ξ -
           highBandKernelComplexFourier ξ =
         ((4 / 3 : ℝ) : ℂ) * (pos + neg) := by
+    have h43 : ((4 / 3 : ℝ) : ℂ) * ((3 / 4 : ℝ) : ℂ) = 1 := by
+      push_cast; norm_num
     rw [hdiscrete, hzero]
-    ring
+    linear_combination (highBandKernelComplexFourier ξ) * h43
   have hpos := highBandKernelPositiveAlias_norm_le M hM ξ
   have hneg := highBandKernelNegativeAlias_norm_le M hM ξ
   have hpairSummable :=
@@ -270,7 +263,7 @@ theorem highBandKernelTrapezoidValue_error_le_aliasSeries
         highBandKernelAliasPairSeries
           ((3 / 4 : ℝ) * (M : ℝ)) ξ := by
     unfold highBandKernelAliasPairSeries highBandKernelAliasPair
-    rw [← tsum_add hminusSummable hplusSummable]
+    rw [← Summable.tsum_add hminusSummable hplusSummable]
   have hnorm :
       ‖((4 / 3 : ℝ) : ℂ) * (pos + neg)‖ ≤
         highBandKernelAliasPairSeries
@@ -281,7 +274,7 @@ theorem highBandKernelTrapezoidValue_error_le_aliasSeries
           rw [norm_mul, Complex.norm_real,
             Real.norm_eq_abs, abs_of_nonneg (by norm_num)]
       _ ≤ (4 / 3 : ℝ) * (‖pos‖ + ‖neg‖) :=
-        mul_le_mul_of_nonneg_left norm_add_le (by norm_num)
+        mul_le_mul_of_nonneg_left (norm_add_le pos neg) (by norm_num)
       _ ≤ (4 / 3 : ℝ) *
           ((3 / 4 : ℝ) *
             ((∑' n : ℕ,
@@ -293,7 +286,7 @@ theorem highBandKernelTrapezoidValue_error_le_aliasSeries
                   (ξ + ((n + 1 : ℕ) : ℝ) *
                     ((3 / 4 : ℝ) * (M : ℝ)))‖))) := by
           exact mul_le_mul_of_nonneg_left
-            (add_le_add hpos hneg) (by norm_num)
+            (le_trans (add_le_add hpos hneg) (le_of_eq (by ring))) (by norm_num)
       _ = highBandKernelAliasPairSeries
           ((3 / 4 : ℝ) * (M : ℝ)) ξ := by
           rw [haliasEq]
@@ -302,9 +295,11 @@ theorem highBandKernelTrapezoidValue_error_le_aliasSeries
       highBandKernel ξ - highBandKernelTrapezoidValue M ξ =
         ((highBandKernelComplexFourier ξ -
           ((4 / 3 : ℝ) : ℂ) * highBandKernelDiscreteMean M ξ).re) := by
-    rw [highBandKernel_eq_complex_re]
-    simp [highBandKernelTrapezoidValue]
-    ring
+    have hreal0 : highBandKernel ξ = (highBandKernelComplexFourier ξ).re := by
+      rw [highBandKernel_eq_complex_re]
+      rfl
+    rw [hreal0, highBandKernelTrapezoidValue, Complex.sub_re, Complex.re_ofReal_mul]
+    try ring
   calc
     |highBandKernel ξ - highBandKernelTrapezoidValue M ξ|
       = |(highBandKernelComplexFourier ξ -
@@ -318,7 +313,7 @@ theorem highBandKernelTrapezoidValue_error_le_aliasSeries
             rw [norm_sub_rev]
     _ ≤ highBandKernelAliasPairSeries
         ((3 / 4 : ℝ) * (M : ℝ)) ξ := by
-      rw [← hcomplex]
+      rw [hcomplex]
       exact hnorm
 
 /-- Explicit exponentially small trapezoidal error, conditional on the
@@ -341,6 +336,44 @@ theorem highBandKernelTrapezoidValue_error_le_exp
       (by positivity) hU hperiod hfrequency hscale)
 
 
+
+/-- The alias scale at spacing `3M/4` is exactly `√M / 2`. -/
+theorem highBandAliasScale_three_quarter (M : ℕ) :
+    highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) = Real.sqrt (M : ℝ) / 2 := by
+  unfold highBandAliasScale highBandAliasDecayConstant
+  have h6 : Real.sqrt 6 ≠ 0 := by positivity
+  have hs : Real.sqrt ((3 / 4 : ℝ) * (M : ℝ) / 2) =
+      Real.sqrt 6 * Real.sqrt (M : ℝ) / 4 := by
+    rw [show (3 / 4 : ℝ) * (M : ℝ) / 2 = (Real.sqrt 6 * Real.sqrt (M : ℝ) / 4) ^ 2 by
+      rw [div_pow, mul_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt (Nat.cast_nonneg M)]
+      ring]
+    exact Real.sqrt_sq (by positivity)
+  rw [hs]
+  field_simp
+  try ring
+
+/-- Square-root-exponential trapezoid error once `M ≥ 256` and the window fits. -/
+theorem highBandKernelTrapezoidValue_error_le_exp_sqrt
+    (M : ℕ) (hM : 256 ≤ M) (U ξ : ℝ)
+    (hU : 0 ≤ U) (hwindow : 8 * U ≤ 3 * (M : ℝ)) (hfreq : |ξ| ≤ U) :
+    |highBandKernel ξ - highBandKernelTrapezoidValue M ξ| ≤
+      2 * highBandAliasFourierConstant * Real.exp (-Real.sqrt (M : ℝ) / 4) *
+        (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+  have hMpos : 0 < M := by omega
+  have hscaleEq := highBandAliasScale_three_quarter M
+  have h256 : (256 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
+  have h16 : (16 : ℝ) ≤ Real.sqrt (M : ℝ) := by
+    have h1 : Real.sqrt (256 : ℝ) = 16 := by
+      rw [show (256 : ℝ) = 16 ^ 2 by norm_num]
+      exact Real.sqrt_sq (by norm_num)
+    calc (16 : ℝ) = Real.sqrt 256 := h1.symm
+      _ ≤ Real.sqrt (M : ℝ) := Real.sqrt_le_sqrt h256
+  have hA : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) := by
+    rw [hscaleEq]; linarith
+  have hperiod : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ) := by linarith
+  have h := highBandKernelTrapezoidValue_error_le_exp M hMpos U ξ hU hperiod hfreq hA
+  rw [hscaleEq, show -(Real.sqrt (M : ℝ) / 2) / 2 = -Real.sqrt (M : ℝ) / 4 by ring] at h
+  exact h
 
 /-- The periodic trapezoidal rule, applied uniformly to every actual
 high-band dyadic interior contribution, has an exponentially small total
@@ -371,9 +404,11 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error
     2 * highBandAliasFourierConstant *
       Real.exp (-Real.sqrt (M : ℝ) / 4) *
         (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))
-  have hε : 0 ≤ ε := by
-    dsimp [ε]
-    positivity
+  have hS : 0 ≤ ∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) :=
+    tsum_nonneg (fun n => by positivity)
+  have hε : 0 ≤ ε :=
+    mul_nonneg (mul_nonneg (mul_nonneg (by norm_num)
+      highBandAliasFourierConstant_pos.le) (Real.exp_pos _).le) hS
   apply highBandDyadicInteriorPairSet_approx_error
     N Y U H ε J (highBandKernelTrapezoidValue M) hH hε
   intro j hj p hp
@@ -386,8 +421,7 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error
       ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
         ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)))
       hU hwindow hfreq
-  simpa [ε] using hpoint
+  exact hpoint
 
-end HighBandKernelTrapezoidError
 end ThreeTen
 end DirichletDivisor
