@@ -37,6 +37,7 @@ open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientProgram
+open HighBandBinaryQuotientTM2CompileTimeCost
 
 /-- One smallest-prime-factor extraction removes precisely the head of the
 canonical prime-factor list. -/
@@ -52,11 +53,7 @@ theorem highBandRepeatedMinFacCount_div_minFac
     simpa [Nat.sub_add_cancel hq2] using
       highBandRepeatedMinFacOutput_add_two (q - 2)
   have hlen := congrArg List.length hrec
-  have hcount :
-      highBandRepeatedMinFacCount q =
-        1 + highBandRepeatedMinFacCount (q / Nat.minFac q) := by
-    simpa only [List.length_cons, highBandRepeatedMinFacOutput_length] using hlen
-  omega
+  simpa only [List.length_cons, highBandRepeatedMinFacOutput_length] using hlen
 
 /-- Every positive binary input has a subpower bound for the square of its
 bit length, with a constant depending only on epsilon. -/
@@ -89,7 +86,8 @@ theorem highBand_nat_size_add_one_sq_rpow_envelope
     dsimp [A]
     have hrecip : 0 < (Real.log 2)⁻¹ := inv_pos.mpr hlog2
     have hdenom : 0 < Real.log 2 := hlog2
-    nlinarith
+    push_cast
+    linarith [hnatLog, hlogNonneg, hrecip]
   have hleftNonneg : 0 ≤ (Nat.size q : ℝ) + 1 := by positivity
   have hrightNonneg : 0 ≤ A * (Real.log (q : ℝ) + 1) := by
     exact mul_nonneg hA (by positivity)
@@ -121,9 +119,7 @@ theorem quotientRestartFactorRoundBudget_le
         (2 * L + 5 * quotientDivisionStackLengthBound (L + 1) + 10)
       ≤ M.machine.time L +
         quotientRoundPolynomialCoefficient M * (L + 1) ^ 2 := by
-  dsimp
-  let L := (Computability.encodeNat q).length
-  let C := progNodeCount binaryQuotientProgram
+  dsimp only
   have hqpos : 0 < q := by omega
   have hFactorSize :
       Nat.size (Nat.minFac q) ≤ Nat.size q := by
@@ -134,20 +130,24 @@ theorem quotientRestartFactorRoundBudget_le
     exact lt_of_le_of_lt
       (Nat.le_of_dvd hqpos (Nat.minFac_dvd q)) hqPow
   have hFactorLength :
-      (Computability.encodeNat (Nat.minFac q)).length ≤ L := by
+      (Computability.encodeNat (Nat.minFac q)).length ≤
+        (Computability.encodeNat q).length := by
     rw [highBand_encodeNat_length_eq_size,
       highBand_encodeNat_length_eq_size]
-    simpa [L] using hFactorSize
+    exact hFactorSize
   have hLoadLength :
-      (quotientNextWord M (Computability.encodeNat q).reverse).length = L := by
-    simp [quotientNextWord, L]
-  have hL : 0 ≤ L := Nat.zero_le L
-  have hC : 0 ≤ C := Nat.zero_le C
+      (quotientNextWord M (Computability.encodeNat q).reverse).length =
+        (Computability.encodeNat q).length := by
+    simp [quotientNextWord]
   simp only [quotientRestartFactorRoundTimeBound, quotientDivisionStackLengthBound,
-    hFactorLength, hLoadLength, L, C, List.length_cons,
+    quotientRoundPolynomialCoefficient, hLoadLength, List.length_cons,
     List.length_reverse]
-  simp only [quotientRoundPolynomialCoefficient]
-  nlinarith
+  generalize (Computability.encodeNat q).length = L at hFactorLength ⊢
+  generalize (Computability.encodeNat (Nat.minFac q)).length = Lf at hFactorLength ⊢
+  generalize progNodeCount binaryQuotientProgram = C
+  generalize M.machine.time L = T
+  nlinarith [Nat.zero_le (C * L ^ 2), Nat.zero_le (C * L), Nat.zero_le C,
+    Nat.zero_le (L ^ 2), Nat.zero_le L, hFactorLength]
 
 
 /-- Re-index an EvalsTo witness along an equality of end configurations,
@@ -166,9 +166,6 @@ def quotientRestartDispatcherOverhead (q : ℕ) : ℕ :=
     5 * quotientDivisionStackLengthBound
       ((Computability.encodeNat q).length + 1) + 10
 
-/-- Strong induction with a uniform one-round budget. The total number of
-rounds is exactly the repeated-factorization count, so the aggregate
-execution uses at most that count times the uniform per-round allowance. -/
 /-- Strong induction with a real-valued uniform one-round budget.
 The total number of rounds is exactly the repeated-factorization count,
 so the aggregate execution uses at most that count times the uniform
@@ -220,7 +217,7 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
           _ ≤ (quotientRestartFactorRoundTimeBound M q
                   (Computability.encodeNat q).reverse : ℝ) +
                 (quotientRestartDispatcherOverhead q : ℝ) :=
-              add_le_add_left hExtraReal _
+              add_le_add le_rfl hExtraReal
           _ = ((quotientRestartFactorRoundTimeBound M q
                   (Computability.encodeNat q).reverse +
                 quotientRestartDispatcherOverhead q : ℕ) : ℝ) := by
@@ -232,7 +229,7 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
           (highBandRepeatedMinFacCount
             (q / Nat.minFac q) : ℝ) + 1 =
             (highBandRepeatedMinFacCount q : ℝ) := by
-        exact_mod_cast hCountRec
+        exact_mod_cast hCountRec.symm
       rcases hRoundResult.1 with hTerminal | hRestart
       · have hCountPositive :
             1 ≤ highBandRepeatedMinFacCount q := by
@@ -329,12 +326,12 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
             (hAll.steps : ℝ) ≤ (roundAllowance : ℝ) + (nextSteps : ℝ) := by
           exact_mod_cast hAllBound
         have hTotalBound :
-            (hAll.steps : ℝ) ≤
+            ((roundAllowance + nextSteps : ℕ) : ℝ) ≤
               (highBandRepeatedMinFacCount q : ℝ) * T := by
           calc
-            (hAll.steps : ℝ) ≤
+            ((roundAllowance + nextSteps : ℕ) : ℝ) =
                 (roundAllowance : ℝ) + (nextSteps : ℝ) :=
-              hAllBoundReal
+              Nat.cast_add _ _
             _ ≤ T +
                 (highBandRepeatedMinFacCount
                   (q / Nat.minFac q) : ℝ) * T :=
@@ -408,8 +405,6 @@ theorem quotientRestartFactorRoundBudget_rpow_envelope
       dsimp [C_round]
       ring
 
-/-- Since every reduced cofactor is at most the original input, one
-round-count times one original-input budget bounds the entire restart run. -/
 /-- Subexponential minFac time, together with the quadratic controller
 bound, gives a subpower bound for the complete clean-restart factorization.
 The `2*epsilon` exponent accounts for the product of the round count and
@@ -458,6 +453,7 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
       (highBandRepeatedMinFacCount q : ℝ) ≤
         C_count * (q : ℝ) ^ ε := by
     have hCountOne : (0 : ℝ) ≤ 1 := by norm_num
+    push_cast at hCountPlus
     linarith
   let Treal := C_round * (q : ℝ) ^ ε
   have hTnonneg : 0 ≤ Treal := by
@@ -498,12 +494,15 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
         dsimp [Treal]
         ring
       _ = C_count * C_round * (q : ℝ) ^ (ε + ε) := by
-        rw [← Real.rpow_add hqreal]
+        rw [← Real.rpow_add (by linarith : (0 : ℝ) < (q : ℝ))]
       _ = C_count * C_round * (q : ℝ) ^ (2 * ε) := by
         rw [show ε + ε = 2 * ε by ring]
-  simpa [C_restart, mul_comm] using
-    (show (totalSteps : ℝ) ≤
-      C_restart * (q : ℝ) ^ (2 * ε) from hTotal)
+  refine ⟨final, totalSteps, hRun, hHalt, ?_⟩
+  calc
+    (totalSteps : ℝ) ≤ C_count * C_round * (q : ℝ) ^ (2 * ε) := hTotal
+    _ = C_restart * (q : ℝ) ^ (2 * ε) := by
+      dsimp [C_restart]
+      ring
 
 end HighBandBinaryQuotientTM2TotalTime
 end ThreeTen
