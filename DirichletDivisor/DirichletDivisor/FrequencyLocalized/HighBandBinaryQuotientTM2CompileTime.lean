@@ -201,7 +201,7 @@ theorem compileLoop_evalsTo_of_body_traces
                     if b then compiledCost pt U else compiledCost pf U)
                   (false :: bits) T
               rw [hHeadSteps, hBodySteps, hTailSteps]
-              simp [Prog.loopCost, T₁]
+              simp [Prog.loopCost, T₁] <;> omega
         | true =>
             have hStep :
                 Turing.TM2.step binaryQuotientTM2Program
@@ -236,7 +236,7 @@ theorem compileLoop_evalsTo_of_body_traces
                     if b then compiledCost pt U else compiledCost pf U)
                   (true :: bits) T
               rw [hHeadSteps, hBodySteps, hTailSteps]
-              simp [Prog.loopCost, T₁]
+              simp [Prog.loopCost, T₁] <;> omega
   exact hLoop (S k) S state rfl
 
 /-- Exact timed simulation of a compiled source subtree in its genuine
@@ -310,10 +310,12 @@ theorem binaryQuotientTM2Program_evalsTo_exec
               (embed := fun x => embed (Sum.inr (Sum.inr (Sum.inr x))))
               (exit := exit) (ctx := QuotientCompileContext.readEmpty ctx)
               hWFpe none S
-          refine ⟨state', ?_, ?_⟩
-          · simpa [Prog.exec, hs] using evalsComp hHead hTail
-          · change hTail.steps + hHead.steps = compiledCost (.read k pt pf pe) S
-            simp [compiledCost, hs, hHeadSteps, hTailSteps]
+          have hex : Prog.exec (.read k pt pf pe) S = Prog.exec pe S := by
+            first | (simp [Prog.exec, hs]; done) | (simp [Prog.exec, hs]; rfl) | rfl
+          rw [hex]
+          refine ⟨state', evalsComp hHead hTail, ?_⟩
+          change hTail.steps + hHead.steps = compiledCost (.read k pt pf pe) S
+          simp [compiledCost, hs, hHeadSteps, hTailSteps] <;> omega
       | cons bit bits =>
           cases bit with
           | false =>
@@ -336,10 +338,12 @@ theorem binaryQuotientTM2Program_evalsTo_exec
                     embed (Sum.inr (Sum.inr (Sum.inl x))))
                   (exit := exit) (ctx := QuotientCompileContext.readFalse ctx)
                   hWFpf (some false) T
-              refine ⟨state', ?_, ?_⟩
-              · simpa [Prog.exec, hs, T] using evalsComp hHead hTail
-              · change hTail.steps + hHead.steps = compiledCost (.read k pt pf pe) S
-                simp [compiledCost, hs, T, hHeadSteps, hTailSteps]
+              have hex : Prog.exec (.read k pt pf pe) S = Prog.exec pf T := by
+                first | (simp [Prog.exec, hs, T]; done) | (simp [Prog.exec, hs, T]; rfl) | rfl
+              rw [hex]
+              refine ⟨state', evalsComp hHead hTail, ?_⟩
+              change hTail.steps + hHead.steps = compiledCost (.read k pt pf pe) S
+              simp [compiledCost, hs, T, hHeadSteps, hTailSteps] <;> omega
           | true =>
               let T : Stacks := Function.update S k bits
               have hStep0 := binaryQuotientTM2Program_context_step ctx state S
@@ -358,10 +362,12 @@ theorem binaryQuotientTM2Program_evalsTo_exec
                   (embed := fun x => embed (Sum.inr (Sum.inl x)))
                   (exit := exit) (ctx := QuotientCompileContext.readTrue ctx)
                   hWFpt (some true) T
-              refine ⟨state', ?_, ?_⟩
-              · simpa [Prog.exec, hs, T] using evalsComp hHead hTail
-              · change hTail.steps + hHead.steps = compiledCost (.read k pt pf pe) S
-                simp [compiledCost, hs, T, hHeadSteps, hTailSteps]
+              have hex : Prog.exec (.read k pt pf pe) S = Prog.exec pt T := by
+                first | (simp [Prog.exec, hs, T]; done) | (simp [Prog.exec, hs, T]; rfl) | rfl
+              rw [hex]
+              refine ⟨state', evalsComp hHead hTail, ?_⟩
+              change hTail.steps + hHead.steps = compiledCost (.read k pt pf pe) S
+              simp [compiledCost, hs, T, hHeadSteps, hTailSteps] <;> omega
   | seq p q ihLeft ihRight =>
       have hWF' := hWF
       simp only [Prog.WF, Bool.and_eq_true] at hWF'
@@ -393,7 +399,7 @@ theorem binaryQuotientTM2Program_evalsTo_exec
       · simpa [Prog.exec] using evalsComp hHead (evalsComp hLeft hRight)
       · change hRight.steps + hLeft.steps + hHead.steps =
           compiledCost (.seq p q) S
-        simp [compiledCost, hHeadSteps, hLeftSteps, hRightSteps]
+        simp [compiledCost, hHeadSteps, hLeftSteps, hRightSteps] <;> omega
   | loop k pt pf ihTrue ihFalse =>
       have hWF' := hWF
       simp only [Prog.WF, Bool.and_eq_true] at hWF'
@@ -436,7 +442,7 @@ theorem binaryQuotientTM2Program_evalsTo_exec
       have hex : Prog.exec (.loop k pt pf) S =
           Prog.loopExec k (fun bit T => if bit then Prog.exec pt T else Prog.exec pf T)
             (S k) S := by
-        first | rfl | simp [Prog.exec]
+        first | rfl | (simp [Prog.exec]; done) | (simp [Prog.exec]; rfl)
       rw [hex]
       exact ⟨state', hRun, by simpa [compiledCost] using hSteps⟩
 
