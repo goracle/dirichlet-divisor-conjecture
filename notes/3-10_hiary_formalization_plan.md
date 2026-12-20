@@ -369,3 +369,30 @@ Lemma 5.3 accuracy is done (`CubicLemma53`); cost bounds and the `nu`, `Lambda` 
 Suggested order: (1) exact Cauchy contour-shift lemma for `y -> y^j e(c y^3 - x y)` on the triangle
 `0, K1, ray`; (2) decay/truncation bound for the ray; (3) polynomial (Taylor) reduction to quadratic sums.
 Airy-type evaluators and the rotated Gaussian are the main new analysis (no Airy function in Tau Ceti).
+
+## 9.5 Status of Lemmas 5.4-5.6 building blocks (2026-12-20; Lean modules, owner builds)
+
+- **Lemma 5.4: done end-to-end** (`CubicContourShift`, `cubic_lemma54_final`): ray at `-pi/6`, truncation,
+  Taylor, exponential moments, vertical closing segment; the final bound has truncation + Taylor +
+  `R^{j+1}` + the finite moment sum `sum_{m<n} (2 pi |c|)^m/m! (2/(pi x))^{j+3m+1} (j+3m)!`.
+- **Lemma 5.5 (x-integral of `e(alpha x - beta x^2)` over `[0,w]`)**:
+  - large `beta`: `GaussianContourShift` (`quad_integral_le`, rotation by `-pi/4`, completing the square,
+    vertical segment at `K = R sqrt2/2`); `QuadAssemble.quad_zero_le` restates it with endpoint `a`.
+  - small `beta` (`2 pi beta w^2 <= 1`): `QuadSmallBeta.quad_small_beta` (Taylor in the Gaussian factor) with
+    main terms the linear-phase moments `linMom alpha p w = int_0^w x^p e(alpha x)`; `LinearPhaseMoments`
+    gives the exact recursion (`linMom_zero`, `linMom_succ`) and the bound
+    `|linMom alpha p w| <= 2 (p+1)! c max(w,c)^p`, `c = 1/(2 pi |alpha|)`; `quad_small_beta_explicit` is the
+    fully explicit bound. These replace "Airy-type pieces" by elementary closed forms (no Airy function needed
+    at this order).
+- **Lemma 5.6 (first-derivative tail)**: `GaussianContourShift.quad_tail_le`, `quad_interval_le`
+  (`alpha < 2 beta a` gives `|int_a^b| <= 1/(sqrt2 pi g) + 1/(2 pi g)`, `g = 2 beta a - alpha`).
+- **Assembly of the x-integral** (`QuadAssemble`): `quad_split_le`, `quad_large_beta_assembled`,
+  `quad_small_beta_assembled`, plus `quad_real_norm`, `quad_trivial_le` (`<= b`), `quad_neg_alpha_le`
+  (no stationary point, `alpha < 0`).
+- **Not done**: the outer `y`-integral of Lemma 5.5 (shift of the `y`-contour with `alpha -> alpha - theta y`),
+  choice of the split point `a` against Hiary's parameters, the Fresnel/incomplete-Gamma pieces of 5.6 for
+  `x -> infinity`, the six-variable FFT table, and the global assembly.
+
+TM2 wrapper: the full timed public-input factorization (`InitialFactorizationTime`,
+`RestartFactorizationTime`) exists as `exists final, exists steps, Nonempty (EvalsToInTime ...) /\ final.l = none`;
+an explicit uniform majorant for the summed round budgets remains.
