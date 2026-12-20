@@ -32,9 +32,8 @@ noncomputable def highBandPairKernelGridContribution
 kernel's 12*pi*delta grid error. -/
 theorem highBandPairKernelContribution_grid_error
     (N T δ W : ℝ) (p : ℕ × ℕ) (grid : ℝ → ℝ)
-    (hT : 0 < T) (hδ : 0 ≤ δ) (hW : 0 ≤ W)
+    (hT : 0 < T) (hδ : 0 ≤ δ)
     (hgrid : ∀ ξ : ℝ, |ξ - grid ξ| ≤ δ)
-    (hweight : 0 ≤ (p.1 : ℝ) / T)
     (hweight_le : (p.1 : ℝ) / T ≤ W) :
     |highBandPairKernelContribution N T p -
         highBandPairKernelGridContribution N T p grid| ≤
@@ -45,6 +44,8 @@ theorem highBandPairKernelContribution_grid_error
       |highBandKernel ξ - highBandKernel (grid ξ)| ≤
         12 * Real.pi * δ :=
     highBandKernel_grid_error ξ (grid ξ) δ (hgrid ξ)
+  have hweight : 0 ≤ (p.1 : ℝ) / T :=
+    div_nonneg (Nat.cast_nonneg _) hT.le
   have herror_nonneg : 0 ≤ 12 * Real.pi * δ := by positivity
   calc
     |highBandPairKernelContribution N T p -
@@ -67,9 +68,8 @@ a grid value within delta changes the entire sum by at most
 |S| * W * 12*pi*delta. -/
 theorem highBandPairKernelGrid_sum_error
     (N T δ W : ℝ) (S : Finset (ℕ × ℕ)) (grid : ℝ → ℝ)
-    (hT : 0 < T) (hδ : 0 ≤ δ) (hW : 0 ≤ W)
+    (hT : 0 < T) (hδ : 0 ≤ δ)
     (hgrid : ∀ ξ : ℝ, |ξ - grid ξ| ≤ δ)
-    (hweight : ∀ p ∈ S, 0 ≤ (p.1 : ℝ) / T)
     (hweight_le : ∀ p ∈ S, (p.1 : ℝ) / T ≤ W) :
     |(∑ p ∈ S, highBandPairKernelContribution N T p) -
         (∑ p ∈ S, highBandPairKernelGridContribution N T p grid)| ≤
@@ -96,7 +96,7 @@ theorem highBandPairKernelGrid_sum_error
       apply Finset.sum_le_sum
       intro p hp
       exact highBandPairKernelContribution_grid_error
-        N T δ W p grid hT hδ hW hgrid (hweight p hp) (hweight_le p hp)
+        N T δ W p grid hT hδ hgrid (hweight_le p hp)
     _ = (S.card : ℝ) * (W * (12 * Real.pi * δ)) := by
       rw [Finset.sum_const, nsmul_eq_mul]
     _ = (S.card : ℝ) * W * (12 * Real.pi * δ) := by ring
