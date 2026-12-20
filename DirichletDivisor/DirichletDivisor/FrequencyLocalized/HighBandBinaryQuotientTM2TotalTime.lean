@@ -223,6 +223,11 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
           _ ≤ T := hRoundBudget q hq hqN
       have hCountRec :=
         highBandRepeatedMinFacCount_div_minFac q hq
+      have hCountRecReal :
+          (highBandRepeatedMinFacCount
+            (q / Nat.minFac q) : ℝ) + 1 =
+            (highBandRepeatedMinFacCount q : ℝ) := by
+        exact_mod_cast hCountRec
       rcases hRoundResult.1 with hTerminal | hRestart
       · have hCountPositive :
             1 ≤ highBandRepeatedMinFacCount q := by
@@ -332,8 +337,7 @@ theorem quotientRestartFactorization_halts_evalsInTime_le_round_count_real
             _ = ((highBandRepeatedMinFacCount
                   (q / Nat.minFac q) : ℝ) + 1) * T := by ring
             _ = (highBandRepeatedMinFacCount q : ℝ) * T := by
-              rw [← hCountRec]
-              norm_cast
+              rw [← hCountRecReal]
         refine ⟨final, roundAllowance + nextSteps, ?_, hFinalHalt, hTotalBound⟩
         exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
@@ -484,10 +488,14 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
         hStepsBound
       _ ≤ (C_count * (q : ℝ) ^ ε) * Treal := by
         exact mul_le_mul_of_nonneg_right hCount hTnonneg
-      _ = C_count * C_round * (q : ℝ) ^ (2 * ε) := by
+      _ = C_count * C_round *
+            ((q : ℝ) ^ ε * (q : ℝ) ^ ε) := by
         dsimp [Treal]
-        rw [← Real.rpow_add hqreal]
         ring
+      _ = C_count * C_round * (q : ℝ) ^ (ε + ε) := by
+        rw [← Real.rpow_add hqreal]
+      _ = C_count * C_round * (q : ℝ) ^ (2 * ε) := by
+        rw [show ε + ε = 2 * ε by ring]
   simpa [C_restart, mul_comm] using
     (show (totalSteps : ℝ) ≤
       C_restart * (q : ℝ) ^ (2 * ε) from hTotal)
