@@ -1,5 +1,69 @@
 # 3/10 roadmap: minimum-factor bit-time bridge
 
+## Current live checkpoint (2026-12-20; user-confirmed build-green)
+
+The fixed combined TM2 is now complete at the public-input, correctness, and
+time-output levels. The user's latest full-repository build confirms the
+December 20 batch, including the new quantitative and terminal-stack lemmas.
+
+The central quantitative output theorem is
+`HighBandBinaryQuotientTM2TimedCorrectness.quotientInitialFactorization_TM2OutputsInTime`.
+Under the conditional single-call premise
+`HighBandSubexponentialBitTime M.machine.time`, it gives, for every
+positive input n, a genuine `Turing.TM2OutputsInTime` witness for the fixed
+combined machine, with a bound `C_epsilon * n^(2*epsilon)`. The output
+stack decodes to `quotientMinFacFactorSequence n`; its product is n. For
+n>1 this is the reverse of Mathlib's `Nat.primeFactorsList n`, matching
+the machine's newest-factor-first stack layout; the terminal input n=1
+emits the factor 1.
+
+The time proof includes the actual public `Turing.initList` prelude,
+initial minFac invocation, factor capture and divisor setup, compiled
+restoring-division quotient, terminal/even/odd dispatch, repeated restart
+loading, all work-stack cleanup, and the strong-induction restart sum. The
+uniform round allowance is a single-call minFac time plus a quadratic
+bitlength/controller term. The output endpoint is proved equal to Mathlib's
+canonical `Turing.haltList` configuration, not merely a configuration
+whose label is halted.
+
+The source-level quotient stack-growth theorem and the five-stack cleanup
+length theorem are also build-green. Their common cleanup envelope is
+`B(w)=14*w^2+29*w+7`; streaming and cofactor restoration preserve the five
+stacks charged by the cleanup suffix.
+
+**External-premise status:** the only algorithmic machine premise remains the
+single-call `Nat.minFac` subexponential-time theorem from
+IsaacRudich/SubexponentialDeterministicFactoring. Its `FactoringMachine`
+type has Mathlib's binary `encodeNat` TM2 interface and finite stack
+alphabets, and its `subexponentialRate` statement supplies exactly the
+local `HighBandMinFacMachine` plus
+`HighBandSubexponentialBitTime` contract. We do not import the external
+36k-line proof into this repository; that result remains an explicit
+conditional input and is AI-generated/not human-audited.
+
+**New machine-to-window bridge (source-added 2026-12-20; awaiting local
+build):** `HighBandFactorizationMachineBridge.lean` takes the actual
+repeated-factorization TM2 time envelope and feeds it into the once-per-
+product high-band window ledger. The per-product factorization charge is
+`C_machine * m^epsilon`, with the divisor-expansion schoolbook bit-cost
+charged separately and the active-band divisor enumeration handled by the
+divisor-function envelope. The theorem also carries the genuine timed
+factorization output, canonical decode, and product correctness. This is a
+direct whole-factorization-machine bridge, rather than rebuilding the
+repeated-call cost from a per-call arithmetic proxy. The new module is
+imported by `FrequencyLocalized.lean`, but has not yet been covered by the
+user's green build.
+
+**Next checkpoint:** validate the new machine-to-window bridge. Once green,
+the fixed repeated-factorization machine and the high-band once-per-product
+cost ledger are connected under the same explicit external minFac premise.
+What remains for the global 3/10 theorem is assembly with the smooth
+high-band interior/tail identities and the other frequency regimes; this
+file's conditional factoring input is not itself the completed global
+divisor-sum proof.
+
+---
+
 ## Live single-table checkpoint (2026-12-19; user-build-green)
 
 The user has confirmed a green build through
