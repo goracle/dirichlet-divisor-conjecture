@@ -29,6 +29,7 @@ open HighBandBinaryQuotientTM2Step
 open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2LiftTraceOver
+open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientTM2CompileTime
 
 /-- Iterating the combined transition function for the same number of steps
@@ -76,7 +77,7 @@ theorem quotientLift_iterate_over
       rw [hmid] at hh
       cases o with
       | none =>
-          exact Option.noConfusion hh
+          exact absurd hh (by simp)
       | some cmid =>
           have hOldStep :
               Turing.TM2.step binaryQuotientTM2Program cmid = some c₁ := hh
@@ -122,7 +123,7 @@ stacks, has an exact TM2 time witness equal to its source compiler cost. -/
 theorem binaryQuotientTM2Program_evalsTo_in_wrapper_over
     (M : HighBandMinFacMachine) (base : WrapperStacks M)
     (state : Option Bool) (S : Stacks) :
-    ∃ state' (hRun : StateTransition.EvalsTo
+    ∃ state', ∃ hRun : StateTransition.EvalsTo
       (Turing.TM2.step (highBandMinFacQuotientProgram M))
       (quotientLiftCfgOver M quotientControllerDivisionReturnLabel base
         (quotientConfig binaryQuotientProgram
