@@ -422,5 +422,8 @@ TM2 wrapper: the full timed public-input factorization (`InitialFactorizationTim
 The newly added `ProgStackBounds` source lemma and its follow-up correction (`da388b2`) are
 present but not yet build-confirmed. `HighBandBinaryQuotientTM2CleanupLengthBound.lean` now packages
 the five terminal/nonterminal cleanup stack estimates into a common quadratic width bound
-`B(w)=14w^2+29w+7`, conditional on the source-to-wrapper stack-view identity. This new bridge is
-also unvalidated; proving the entire branch-suffix majorant and summing round budgets remain open.
+`B(w)=14w^2+29w+7`. `quotientResultWrapperStacks_at_quotient` proves the concrete source-to-wrapper
+stack identity, and new stream/restoration preservation lemmas show the five lengths are unchanged
+until cleanup begins. `quotientFiveCleanupStackLengths_after_stream_restore_le` packages the result.
+These additions are not yet build-confirmed; proving the entire branch-suffix majorant and summing
+round budgets remain open.
