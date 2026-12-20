@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.BandWeight
 public import DirichletDivisor.FsDecay
+public import DirichletDivisor.FrequencyLocalized.HighBandKernelAliasTail
 public import Mathlib.Analysis.Fourier.AddCircle
 
 @[expose] public section
@@ -182,6 +183,80 @@ theorem highBandEtaPeriodicFunction_fourierCoeff_eq (n : ℤ) :
         highBandEtaPeriodicIntegrand n by
           congr 1
           exact Subsingleton.elim _ _)
+
+
+/-- The reciprocal-square majorant used for the integer coefficient tails. -/
+private theorem highBandEta_nat_pow_inv_summable :
+    Summable (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) := by
+  exact Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)
+
+/-- Nonnegative Fourier indices are absolutely summable by comparison with
+the reciprocal-square sequence. -/
+private theorem highBandEtaFourierCoeff_nat_summable :
+    Summable (fun n : ℕ => highBandEtaPeriodicFourierCoeff (n : ℤ)) := by
+  let C : ℝ := 2 ^ 15
+  have hC : 0 < C := by positivity
+  have hc : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hexp :=
+    highBand_exp_neg_sqrt_nat_le_inv_sq_eventually (Real.sqrt 2) hc
+  have hbound : ∀ᶠ n : ℕ in Filter.atTop,
+      ‖highBandEtaPeriodicFourierCoeff (n : ℤ)‖ ≤
+        C * ((n : ℝ) ^ 2)⁻¹ := by
+    filter_upwards [hexp] with n hn
+    have hsqrt :
+        Real.sqrt (2 * (n : ℝ)) =
+          Real.sqrt 2 * Real.sqrt (n : ℝ) := by
+      rw [Real.sqrt_mul (by norm_num : 0 ≤ (2 : ℝ))]
+    have hcoeff := highBandEtaPeriodicFourierCoeff_norm_le (n : ℤ)
+    have habs : |((n : ℤ) : ℝ)| = (n : ℝ) :=
+      abs_of_nonneg (by positivity)
+    rw [habs, hsqrt] at hcoeff
+    calc
+      ‖highBandEtaPeriodicFourierCoeff (n : ℤ)‖
+          ≤ C * Real.exp (-(Real.sqrt 2 * Real.sqrt (n : ℝ))) := by
+            simpa [C] using hcoeff
+      _ ≤ C * ((n : ℝ) ^ 2)⁻¹ :=
+        mul_le_mul_of_nonneg_left hn (le_of_lt hC)
+  exact Summable.of_norm_bounded_eventually_nat
+    ((highBandEta_nat_pow_inv_summable).mul_left C) hbound
+
+/-- Negative Fourier indices are absolutely summable by the same
+stretched-exponential estimate. -/
+private theorem highBandEtaFourierCoeff_neg_nat_summable :
+    Summable (fun n : ℕ => highBandEtaPeriodicFourierCoeff (-(n : ℤ))) := by
+  let C : ℝ := 2 ^ 15
+  have hC : 0 < C := by positivity
+  have hc : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hexp :=
+    highBand_exp_neg_sqrt_nat_le_inv_sq_eventually (Real.sqrt 2) hc
+  have hbound : ∀ᶠ n : ℕ in Filter.atTop,
+      ‖highBandEtaPeriodicFourierCoeff (-(n : ℤ))‖ ≤
+        C * ((n : ℝ) ^ 2)⁻¹ := by
+    filter_upwards [hexp] with n hn
+    have hsqrt :
+        Real.sqrt (2 * (n : ℝ)) =
+          Real.sqrt 2 * Real.sqrt (n : ℝ) := by
+      rw [Real.sqrt_mul (by norm_num : 0 ≤ (2 : ℝ))]
+    have hcoeff := highBandEtaPeriodicFourierCoeff_norm_le (-(n : ℤ))
+    have habs : |((-(n : ℤ) : ℤ) : ℝ)| = (n : ℝ) := by
+      rw [Int.cast_neg, abs_neg]
+      exact abs_of_nonneg (by positivity)
+    rw [habs, hsqrt] at hcoeff
+    calc
+      ‖highBandEtaPeriodicFourierCoeff (-(n : ℤ))‖
+          ≤ C * Real.exp (-(Real.sqrt 2 * Real.sqrt (n : ℝ))) := by
+            simpa [C] using hcoeff
+      _ ≤ C * ((n : ℝ) ^ 2)⁻¹ :=
+        mul_le_mul_of_nonneg_left hn (le_of_lt hC)
+  exact Summable.of_norm_bounded_eventually_nat
+    ((highBandEta_nat_pow_inv_summable).mul_left C) hbound
+
+/-- The period-2 eta Fourier coefficients are absolutely summable. -/
+theorem highBandEtaPeriodicFourierCoeff_summable :
+    Summable highBandEtaPeriodicFourierCoeff := by
+  rw [summable_int_iff_summable_nat_and_neg]
+  exact ⟨highBandEtaFourierCoeff_nat_summable,
+    highBandEtaFourierCoeff_neg_nat_summable⟩
 
 /-- The periodized eta function has its Fourier-series expansion at every
 circle point once the coefficient sequence is shown summable. -/
