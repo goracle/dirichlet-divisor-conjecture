@@ -87,7 +87,12 @@ theorem highBand_nat_size_add_one_sq_rpow_envelope
     have hrecip : 0 < (Real.log 2)⁻¹ := inv_pos.mpr hlog2
     have hdenom : 0 < Real.log 2 := hlog2
     push_cast
-    linarith [hnatLog, hlogNonneg, hrecip]
+    have e : (1 / Real.log 2 + 2) * (Real.log (q : ℝ) + 1) =
+        Real.log (q : ℝ) / Real.log 2 + 1 / Real.log 2 +
+          2 * Real.log (q : ℝ) + 2 := by ring
+    have h2 : 0 ≤ 1 / Real.log 2 := le_of_lt (one_div_pos.mpr hlog2)
+    rw [e]
+    linarith [hnatLog, hlogNonneg, h2]
   have hleftNonneg : 0 ≤ (Nat.size q : ℝ) + 1 := by positivity
   have hrightNonneg : 0 ≤ A * (Real.log (q : ℝ) + 1) := by
     exact mul_nonneg hA (by positivity)
@@ -138,7 +143,10 @@ theorem quotientRestartFactorRoundBudget_le
   have hLoadLength :
       (quotientNextWord M (Computability.encodeNat q).reverse).length =
         (Computability.encodeNat q).length := by
-    simp [quotientNextWord]
+    first
+      | (simp [quotientNextWord]; done)
+      | (simp [quotientNextWord]
+         rw [List.length_map, List.length_reverse])
   simp only [quotientRestartFactorRoundTimeBound, quotientDivisionStackLengthBound,
     quotientRoundPolynomialCoefficient, hLoadLength, List.length_cons,
     List.length_reverse]
