@@ -438,10 +438,13 @@ theorem ray_taylor_integral (j : ℕ) (c x T : ℝ) (n : ℕ) (hT : 0 ≤ T) (hn
       ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
         (((r : ℂ) * omega6) ^ j *
           Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6))))) := by
-    refine (Complex.continuous_ofReal.comp
-      (continuous_finset_sum _ fun m _ => ?_)).mul ?_
-    · fun_prop
-    · fun_prop
+    have hS : Continuous fun r : ℝ =>
+        (∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) := by
+      first
+        | fun_prop
+        | exact continuous_finset_sum _ (fun m _ => by fun_prop)
+        | exact Continuous.finset_sum _ (fun m _ => by fun_prop)
+    exact (Complex.continuous_ofReal.comp hS).mul (by fun_prop)
   rw [← intervalIntegral.integral_sub (hc1.intervalIntegrable _ _) (hc2.intervalIntegrable _ _)]
   set Kc : ℝ := (2 * Real.pi * |c| * T ^ 3) ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n))
     with hKc

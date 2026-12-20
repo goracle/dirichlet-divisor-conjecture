@@ -25,6 +25,14 @@ open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientPersistentLayout
 
+/-- Re-index an `EvalsTo` witness along an equality of start configurations,
+keeping the step count. -/
+private theorem evalsTo_cast_start {C : Type*} {step : C → Option C} {a a' : C}
+    {b : Option C} (h : StateTransition.EvalsTo step a b) (ha : a = a') :
+    ∃ h' : StateTransition.EvalsTo step a' b, h'.steps = h.steps := by
+  subst ha
+  exact ⟨h, rfl⟩
+
 /-- The real public input copy followed by restoration into both the minFac
 input and the persistent cofactor takes exactly twice the public word length
 plus two handoff transitions. -/
@@ -68,6 +76,8 @@ theorem quotientInitialPrelude_evalsTo
         persistentInputStack M ≠ persistentCopyScratchStack M := by
       intro h
       cases h
+    show persistentCopyInputRunStacks M S₀ bits (persistentCopyScratchStack M) =
+      bits.reverse
     rw [persistentCopyInputRunStacks_scratch]
     simp [S₀, quotientInitialPersistentStacks, persistentInputStack,
       persistentCopyScratchStack, Function.update_of_ne,
@@ -99,11 +109,11 @@ theorem quotientInitialPrelude_evalsTo
         (persistentControllerRouteMainThroughDividend (false, true))
         (highBandMinFacPersistentCfg M (Sum.inr (false, true))
           (Sum.inr (Sum.inr none)) S₁) := by
-    simp [persistentControllerRouteMainThroughDividend,
-      persistentControllerLiftCfgRouted, persistentControllerTargetLabel,
-      persistentControllerEmbedLabel]
-
-  rw [← hMiddle] at hRestore
+    unfold persistentControllerLiftCfgRouted
+    congr 1
+    first
+      | rfl
+      | (simp only [highBandMinFacPersistentCfg, Option.map_some]; rfl)
 
   have hInitial :
       Turing.initList (highBandMinFacQuotientFinTM2 M) bits =
@@ -114,7 +124,8 @@ theorem quotientInitialPrelude_evalsTo
     simpa [bits, persistentControllerRouteMainThroughDividend] using
       highBandMinFacQuotient_init_is_persistent M n
 
-  rw [← hInitial] at hCopy
+  obtain ⟨hCopy', hCopy'Steps⟩ := evalsTo_cast_start hCopy hInitial.symm
+  obtain ⟨hRestore', hRestore'Steps⟩ := evalsTo_cast_start hRestore hMiddle.symm
 
   let hRun := StateTransition.EvalsTo.trans
     (Turing.TM2.step (highBandMinFacQuotientProgram M))
@@ -126,24 +137,21 @@ theorem quotientInitialPrelude_evalsTo
     (some (persistentControllerLiftCfgRouted M true
       (highBandMinFacPersistentCfg M (Sum.inl M.machine.tm.main)
         (Sum.inl M.machine.tm.initialState) S₂)))
-    hCopy hRestore
+    hCopy' hRestore'
 
   have hSteps : hRun.steps = 2 * bits.length + 2 := by
-    first
-      | (change hRestore.steps + hCopy.steps = 2 * bits.length + 2
-         rw [hCopySteps, hRestoreSteps]
-         simp [List.length_reverse]
-         omega)
-      | (change hCopy.steps + hRestore.steps = 2 * bits.length + 2
-         rw [hCopySteps, hRestoreSteps]
-         simp [List.length_reverse]
-         omega)
+    change hRestore'.steps + hCopy'.steps = 2 * bits.length + 2
+    rw [hRestore'Steps, hCopy'Steps, hCopySteps, hRestoreSteps]
+    simp [List.length_reverse]
+    omega
 
   have hInputFinal : S₂ (persistentInputStack M) = bits := by
+    show persistentRestoreInputRunStacks M S₁ bits.reverse (persistentInputStack M) = bits
     rw [persistentRestoreInputRunStacks_input, hS₁Input]
     simp [List.reverse_reverse]
 
   have hCofactorFinal : S₂ (persistentCofactorStack M) = bits := by
+    show persistentRestoreInputRunStacks M S₁ bits.reverse (persistentCofactorStack M) = bits
     rw [persistentRestoreInputRunStacks_cofactor, hRestoreInput]
     simp [List.reverse_reverse]
 
