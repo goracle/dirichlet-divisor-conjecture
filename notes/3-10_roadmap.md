@@ -11,7 +11,7 @@
 > (`N^(29/90)` at current parameters, too slow) but re-balances to the exponent `11/36 ~ 0.3056` with `H=N^(1/18)`, `X0=N^(11/36)`, `Y=N^(13/36)`.
 > Decision: the target stays 3/10; the elementary route is insurance only.
 
-## Authoritative live checkpoint (2026-12-19; repeated-machine termination green)
+## Authoritative live checkpoint (2026-12-20; repeated-machine termination green)
 
 This section supersedes older progress snapshots and stale "awaiting
 validation" statements below. Historical sections remain useful for design
@@ -165,11 +165,23 @@ The theorem ends at the real five-stack restart-cleanup entry and retains the
 live wrapper stack snapshot. Its source and aggregator import are committed,
 but this new theorem awaits the next local build.
 
-**Remaining single-table timing obligation:** time the five-stack restart
-cleanup, the one- versus two-symbol output-dispatch prefixes, the quotient-one
-six-stack cleanup and next-input drain, and the persistent input reload.
-Then compose these per-round bounds across the repeated cofactor sequence and
-package the public combined machine as one `TM2OutputsInTime` witness.
+**Timed complete nonterminal restart suffix (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2NonterminalCleanupTime.lean` composes all five
+restart-clearing loops using the generic exact stack-clear timer. Each loop
+costs the actual corresponding stack length plus one, including its empty
+test. The module then composes those five loops with the streaming and
+cofactor-restoration timer, yielding one exact `EvalsTo` witness from the
+post-dispatch streaming label to the persistent restart port. Its cost is
+`|bits|+1` for output streaming, `|bits|+|seedScratch|+1` for cofactor
+restoration, plus the five actual cleanup stack lengths and five final tests.
+The source and aggregator import are committed, but this theorem awaits the
+next local build.
+
+**Remaining single-table timing obligation:** time the one- versus two-symbol
+output-dispatch prefixes, the quotient-one six-stack cleanup and next-input
+drain, and the persistent input reload. Then compose these per-round bounds
+across the repeated cofactor sequence and package the public combined machine
+as one `TM2OutputsInTime` witness.
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
