@@ -99,8 +99,7 @@ theorem highBandDyadicPairBudget_le_self :
     calc
       (L + 1) ^ 4 = ((L + 1) ^ 2) ^ 2 := by ring
       _ ≤ (Clog * (N : ℝ) ^ (1 / 20 : ℝ)) ^ 2 := by
-        exact mul_le_mul hLogSq hLogSq
-          (sq_nonneg (L + 1)) (by positivity)
+        gcongr
       _ = Clog ^ 2 * (N : ℝ) ^ (1 / 10 : ℝ) := by
         rw [mul_pow]
         congr 1
@@ -123,8 +122,9 @@ theorem highBandDyadicPairBudget_le_self :
     congr 1
     ring
   have hYbound : (Y : ℝ) ≤ (N : ℝ) ^ (11 / 30 : ℝ) := by
-    rw [← hYrootLeft, hYrootRight]
-    exact hYroot
+    have h := hYroot
+    rw [hYrootLeft, hYrootRight] at h
+    exact h
   have hYoverH :
       (Y : ℝ) / H ≤ (N : ℝ) ^ (3 / 10 : ℝ) := by
     calc
@@ -239,7 +239,9 @@ theorem highBandDyadicPairBudget_le_self :
           · calc
               (L + 1) ^ 3 = (L + 1) ^ 2 * (L + 1) := by ring
               _ ≤ (L + 1) ^ 2 * (L + 1) ^ 2 :=
-                mul_le_mul_of_nonneg_left hL1 (sq_nonneg _)
+                mul_le_mul_of_nonneg_left
+                  ((fun x : ℝ => fun hx : 1 ≤ x => by nlinarith) (L + 1) hL1)
+                  (sq_nonneg _)
               _ = (L + 1) ^ 4 := by ring
           · positivity
       _ ≤ 19 * c * D *
@@ -255,11 +257,12 @@ theorem highBandDyadicPairBudget_le_self :
                 (N : ℝ) ^ (1 / 20 : ℝ) :=
           Real.mul_rpow (by norm_num) hNpos.le
         rw [h2Npow]
-        rw [← Real.rpow_add hNpos]
-        rw [← Real.rpow_add hNpos]
-        rw [← Real.rpow_add hNpos]
-        congr 1
-        norm_num
+        have hexp : (N : ℝ) ^ (3 / 10 : ℝ) * (N : ℝ) ^ (3 / 10 : ℝ) *
+            ((N : ℝ) ^ (1 / 20 : ℝ) * (N : ℝ) ^ (1 / 10 : ℝ)) = (N : ℝ) ^ (3 / 4 : ℝ) := by
+          rw [← Real.rpow_add hNpos, ← Real.rpow_add hNpos, ← Real.rpow_add hNpos]
+          norm_num
+        rw [← hexp]
+        ring
   have hrootC : C ≤ (N : ℝ) ^ (1 / 4 : ℝ) := by
     have hrootAux :
         (C ^ 4) ^ (1 / 4 : ℝ) ≤ (N : ℝ) ^ (1 / 4 : ℝ) :=

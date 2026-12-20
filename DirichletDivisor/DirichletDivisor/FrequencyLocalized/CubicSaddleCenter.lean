@@ -90,9 +90,18 @@ theorem cubicSaddleInt_center (u : ℕ) (c b a lo hi y0 : ℝ) :
         refine intervalIntegral.integral_congr (fun t _ => ?_)
         exact saddle_pointwise u c b a y0 t
     _ = _ := by
-        rw [intervalIntegral.integral_const_mul,
-          intervalIntegral.integral_finset_sum (fun i _ =>
-            ((continuous_const.mul (hcont i)).intervalIntegrable _ _))]
+        have hint : ∀ i ∈ Finset.range (u + 1), IntervalIntegrable
+            (fun t : ℝ => ((u.choose i : ℂ) * (y0 : ℂ) ^ (u - i)) *
+              ((t : ℂ) ^ i * ePh ((3 * c * y0 ^ 2 + 2 * b * y0 + a) * t +
+                (b + 3 * c * y0) * t ^ 2 + c * t ^ 3))) MeasureTheory.volume
+            (lo - y0) (hi - y0) :=
+          fun i _ => (continuous_const.mul (hcont i)).intervalIntegrable _ _
+        rw [intervalIntegral.integral_const_mul]
+        have hfs := by
+          first
+            | exact intervalIntegral.integral_finsetSum hint
+            | exact intervalIntegral.integral_finset_sum hint
+        rw [hfs]
         congr 1
         refine Finset.sum_congr rfl (fun i _ => ?_)
         rw [intervalIntegral.integral_const_mul]
