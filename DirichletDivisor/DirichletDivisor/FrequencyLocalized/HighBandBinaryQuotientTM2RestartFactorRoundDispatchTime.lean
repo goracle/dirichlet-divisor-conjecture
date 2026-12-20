@@ -476,17 +476,15 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
 
     have hBranch'Bound :
         hBranch'.steps ≤
-          2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
+          2 * cofactorBits.length +
+            5 * quotientDivisionStackLengthBound width + 10 := by
       rw [hBranchCastSteps]
       omega
 
     refine ⟨terminalFinal, hBranch'.steps, ?_, Or.inl rfl, ?_, ?_⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
     · exact Or.inl ⟨rfl, hterminal, hTerminalAccumulator⟩
-    · have hWidth : width = (Computability.encodeNat q).length + 1 := by
-        simp [width, cofactorBits]
-      rw [hWidth] at hBranch'Bound
-      omega
+    · simpa [cofactorBits, width] using hBranch'Bound
 
   · rcases heven with ⟨tail, hEncoding⟩
     have hOutEven :
@@ -500,10 +498,11 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     have hScratch' :
         Sdispatch (quotientStreamScratchStack M) = [false] :=
       quotientEvenNonterminalDispatchStacks_scratch M SPost tail
-    have hTailLength : tail.length ≤ width := by
+    have hTailLength : tail.length ≤ cofactorBits.length := by
       have h := hOutputWidth
       rw [hEncoding] at h
       simp only [List.length_cons] at h
+      dsimp [width] at h
       omega
     obtain ⟨hPrefix, hPrefixSteps⟩ :=
       quotientEvenDispatch_evalsTo M (quotientReturnState M)
@@ -536,14 +535,16 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         M Sdispatch width tail [false] hEvenBase
     have hSuffixBound :
         hSuffix.steps ≤
-          2 * width + 5 * quotientDivisionStackLengthBound width + 9 := by
+          2 * cofactorBits.length +
+            5 * quotientDivisionStackLengthBound width + 9 := by
       rw [hSuffixSteps]
       dsimp at hEvenCleanup
       simp only [List.length_append, List.length_reverse]
       omega
     have hBranchBound :
         hBranch.steps ≤
-          2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
+          2 * cofactorBits.length +
+            5 * quotientDivisionStackLengthBound width + 10 := by
       rw [hBranchFacts.2]
       omega
 
@@ -560,7 +561,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       evalsTo_cast_end hBranch (by rfl)
     have hBranch'Bound :
         hBranch'.steps ≤
-          2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
+          2 * cofactorBits.length +
+            5 * quotientDivisionStackLengthBound width + 10 := by
       rw [hBranchCastSteps]
       exact hBranchBound
 
@@ -634,10 +636,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     · exact Or.inr (Or.inl ⟨tail, rfl, rfl, hEncoding,
         hEvenQuotientEmpty, hEvenMinFacEmpty, hEvenNext,
         hEvenCofactor, hEvenAccumulator⟩)
-    · have hWidth : width = (Computability.encodeNat q).length + 1 := by
-        simp [width, cofactorBits]
-      rw [hWidth] at hBranch'Bound
-      omega
+    · simpa [cofactorBits, width] using hBranch'Bound
 
   · rcases hodd with ⟨bit, tail, hEncoding⟩
     have hOutOdd :
@@ -651,10 +650,11 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     have hScratch' :
         Sdispatch (quotientStreamScratchStack M) = [bit, true] :=
       quotientOddAfterSecondScratchPush_scratch M SPost bit tail hQPost
-    have hTailLength : tail.length ≤ width := by
+    have hTailLength : tail.length ≤ cofactorBits.length := by
       have h := hOutputWidth
       rw [hEncoding] at h
       simp only [List.length_cons] at h
+      dsimp [width] at h
       omega
     obtain ⟨hPrefix, hPrefixSteps⟩ :=
       quotientOddDispatch_evalsTo M (quotientReturnState M)
@@ -687,14 +687,16 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         M Sdispatch width tail [bit, true] hOddBase
     have hSuffixBound :
         hSuffix.steps ≤
-          2 * width + 5 * quotientDivisionStackLengthBound width + 9 := by
+          2 * cofactorBits.length +
+            5 * quotientDivisionStackLengthBound width + 9 := by
       rw [hSuffixSteps]
       dsimp at hOddCleanup
       simp only [List.length_append, List.length_reverse]
       omega
     have hBranchBound :
         hBranch.steps ≤
-          2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
+          2 * cofactorBits.length +
+            5 * quotientDivisionStackLengthBound width + 10 := by
       rw [hBranchFacts.2]
       omega
 
@@ -711,7 +713,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       evalsTo_cast_end hBranch (by rfl)
     have hBranch'Bound :
         hBranch'.steps ≤
-          2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
+          2 * cofactorBits.length +
+            5 * quotientDivisionStackLengthBound width + 10 := by
       rw [hBranchCastSteps]
       exact hBranchBound
 
@@ -785,10 +788,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     · exact Or.inr (Or.inr ⟨bit, tail, rfl, rfl, hEncoding,
         hOddQuotientEmpty, hOddMinFacEmpty, hOddNext,
         hOddCofactor, hOddAccumulator⟩)
-    · have hWidth : width = (Computability.encodeNat q).length + 1 := by
-        simp [width, cofactorBits]
-      rw [hWidth] at hBranch'Bound
-      omega
+    · simpa [cofactorBits, width] using hBranch'Bound
 
 end HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime
 end ThreeTen
