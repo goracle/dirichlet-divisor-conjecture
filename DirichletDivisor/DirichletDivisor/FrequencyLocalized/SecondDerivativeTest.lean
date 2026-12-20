@@ -184,13 +184,13 @@ theorem vdc_second_weighted (φ φ' φ'' g g' : ℝ → ℝ) (a b μ : ℝ)
         have := hgrow a ⟨le_rfl, hab⟩ y ⟨hy.1, hy.2⟩ hy.1
         linarith
       · intro y hy hlt
-        linarith [hy.2]
+        exact absurd hy.1 (not_le.mpr hlt)
     · by_cases h2 : φ' b ≤ 0
       · refine ⟨b, ⟨hab, le_rfl⟩, ?_, ?_⟩
         · intro y hy hlt
           linarith [hy.2]
         · intro y hy _
-          have := hgrow y ⟨hy.1, hy.2.trans hab⟩ b ⟨hab, le_rfl⟩ hy.2
+          have := hgrow y ⟨hy.1, hy.2⟩ b ⟨hab, le_rfl⟩ hy.2
           linarith
       · push Not at h1 h2
         have hmem : (0 : ℝ) ∈ Set.Icc (φ' a) (φ' b) := ⟨h1.le, h2.le⟩
