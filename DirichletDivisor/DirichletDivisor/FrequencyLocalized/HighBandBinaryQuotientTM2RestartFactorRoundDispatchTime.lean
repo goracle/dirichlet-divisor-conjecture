@@ -558,10 +558,21 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         ∀ i : Fin nStacks, terminalFinal.stk (quotientStack M i) = [] := by
       intro i
       fin_cases i <;>
-        simp [terminalFinal, quotientOneTerminalDispatchStacks,
-          quotientStack, sW, sCNT, sNR, sD, sR, sNT, sPREV,
-          sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN,
-          hCNT, hTMP, hNT, hPREV, hBOR, hDT, hS, hX, hQ, hQMSB]
+        (simp only [terminalFinal, quotientOneTerminalDispatchStacks]
+         repeat
+           first
+             | exact Function.update_self _ _ _
+             | (refine (Function.update_of_ne ?_ _ _).trans ?_
+                · first
+                    | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
+                        persistentCofactor, factorAccumulator]
+                    | (intro h; cases h))
+         all_goals
+           first
+             | assumption
+             | simp [quotientStack, sW, sCNT, sNR, sD, sR, sNT, sPREV,
+                 sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN,
+                 hCNT, hTMP, hNT, hPREV, hBOR, hDT, hS, hX, hQ, hQMSB])
 
     have hMinFacPostEmpty :
         ∀ k : M.machine.tm.K, SPost (Sum.inl k) = [] := by
@@ -581,9 +592,16 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       intro k
       have hPreserves :
           terminalFinal.stk (Sum.inl k) = SPost (Sum.inl k) := by
-        simp [terminalFinal, quotientOneTerminalDispatchStacks,
-          Function.update_of_ne, quotientStack_ne_minFacStack,
-          nextInputBuffer]
+        simp only [terminalFinal, quotientOneTerminalDispatchStacks]
+        repeat
+          first
+            | exact Function.update_self _ _ _
+            | (refine (Function.update_of_ne ?_ _ _).trans ?_
+               · first
+                  | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
+                      persistentCofactor, factorAccumulator]
+                  | (intro h; cases h))
+        all_goals rfl
       rw [hPreserves]
       exact hMinFacPostEmpty k
 
@@ -594,26 +612,43 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
 
     have hCofactorFinalEmpty :
         terminalFinal.stk (persistentCofactor M) = [] := by
-      simp [terminalFinal, quotientOneTerminalDispatchStacks,
-        Function.update_of_ne, quotientStack_ne_persistentCofactor,
-        nextInputBuffer, persistentCofactor, hCofactorPostEmpty]
+      have hPres : terminalFinal.stk (persistentCofactor M) =
+          SPost (persistentCofactor M) := by
+        simp only [terminalFinal, quotientOneTerminalDispatchStacks]
+        repeat
+          first
+            | exact Function.update_self _ _ _
+            | (refine (Function.update_of_ne ?_ _ _).trans ?_
+               · first
+                  | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
+                      persistentCofactor, factorAccumulator]
+                  | (intro h; cases h))
+        all_goals rfl
+      rw [hPres]
+      exact hCofactorPostEmpty
 
     have hNextFinalEmpty :
         terminalFinal.stk (nextInputBuffer M) = [] := by
-      simp [terminalFinal, hNextPost, nextInputBuffer]
+      first
+        | simp [terminalFinal, hNextPost, nextInputBuffer]
+        | (simp only [terminalFinal]
+           exact Function.update_self _ _ _)
 
     have hCopyFinalEmpty :
         terminalFinal.stk (persistentCopyScratch M) = [] := by
       have hTerminalCopy :
           terminalFinal.stk (persistentCopyScratch M) =
             SPost (persistentCopyScratch M) := by
-        show Function.update _ _ _ (persistentCopyScratch M) = _
-        unfold quotientOneTerminalDispatchStacks
+        simp only [terminalFinal, quotientOneTerminalDispatchStacks]
         repeat
           first
+            | exact Function.update_self _ _ _
             | (refine (Function.update_of_ne ?_ _ _).trans ?_
-               · simp [persistentCopyScratch, quotientStack, nextInputBuffer])
-            | rfl
+               · first
+                  | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
+                      persistentCofactor, factorAccumulator]
+                  | (intro h; cases h))
+        all_goals rfl
       rw [hTerminalCopy]
       exact hSPostCopyScratch
 
@@ -636,9 +671,13 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         simp only [terminalFinal, quotientOneTerminalDispatchStacks]
         repeat
           first
+            | exact Function.update_self _ _ _
             | (refine (Function.update_of_ne ?_ _ _).trans ?_
-               · simp [persistentCopyScratch, quotientStack, nextInputBuffer])
-            | rfl
+               · first
+                  | simp [nextInputBuffer, quotientStack, persistentCopyScratch,
+                      persistentCofactor, factorAccumulator]
+                  | (intro h; cases h))
+        all_goals rfl
       exact hTerminalCopy.trans hSPostCopy
 
   · rcases heven with ⟨tail, hEncoding⟩
