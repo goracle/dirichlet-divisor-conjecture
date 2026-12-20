@@ -47,6 +47,7 @@ open HighBandBinaryQuotientTM2RestartFactorRoundTime
 open HighBandBinaryQuotientTM2DispatchTime
 open HighBandBinaryQuotientTM2TerminalTime
 open HighBandBinaryQuotientTM2CleanupLengthBound
+open HighBandBinaryQuotientTM2NonterminalCleanupTime
 
 private theorem evalsTo_cast_end
     {C : Type*} {step : C → Option C} {a b b' : C}
@@ -254,7 +255,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     calc
       (Computability.encodeNat (q / Nat.minFac q)).length =
           (SPost (quotientStack M ⟨sOUT, by decide⟩)).length := by
-            rw [hOut]
+            exact congrArg List.length hOut.symm
       _ = ((binaryQuotientProgram.exec source) sOUT).length := by
             exact congrArg List.length
               (quotientResultWrapperStacks_at_quotient
@@ -414,7 +415,12 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     have hBranchBound :
         hBranch.steps ≤
           5 * quotientDivisionStackLengthBound width + 10 := by
-      rw [hBranchSteps]
+      have hBranchSteps' :
+          hBranch.steps =
+            1 + (nrBits.length + 1 + (wBits.length + 1 + (dBits.length + 1 +
+              (rBits.length + 1 + (seenBits.length + 1 + (2 + 2)))))) :=
+        hBranchSteps
+      rw [hBranchSteps']
       omega
 
     let terminalFinal : Turing.TM2.Cfg
