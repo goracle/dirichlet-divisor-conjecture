@@ -144,19 +144,15 @@ theorem quotientSaveFactor_evalsTo
           { l := some (Sum.inr quotientAlignDivisorLabel)
             var := quotientEmbedState M none
             stk := quotientSaveFactorDoneStacks M S } := by
-      simpa using hAux
-    simpa [active, finish, runState, quotientSaveFactorRunStacks] using
-      (by
-        change Turing.TM2.step
-          (highBandMinFacQuotientProgram M)
-          { l := some (Sum.inr quotientControllerMinFacReturnLabel)
-            var := quotientEmbedState M state
-            stk := S } =
-          some
-            { l := some (Sum.inr quotientAlignDivisorLabel)
-              var := quotientEmbedState M none
-              stk := quotientSaveFactorDoneStacks M S }
-        simp [Turing.TM2.step, hTable])
+      first
+        | exact hAux
+        | simpa using hAux
+        | (simp only [highBandMinFacQuotientProgram]; exact hAux)
+    show Turing.TM2.step (highBandMinFacQuotientProgram M)
+        { l := some (Sum.inr quotientControllerMinFacReturnLabel),
+          var := quotientEmbedState M state, stk := S } =
+        some (finish (runState S []))
+    simp [Turing.TM2.step, hTable, finish, runState, quotientSaveFactorRunStacks]
   have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
       Turing.TM2.step (highBandMinFacQuotientProgram M)
         (active S state (bit :: bits)) =
@@ -172,7 +168,10 @@ theorem quotientSaveFactor_evalsTo
           { l := some (Sum.inr quotientControllerMinFacReturnLabel)
             var := quotientEmbedState M (some bit)
             stk := quotientSaveFactorPushStacks M S bit bits } := by
-      simpa using hAux
+      first
+        | exact hAux
+        | simpa using hAux
+        | (simp only [highBandMinFacQuotientProgram]; exact hAux)
     have hStep :
         Turing.TM2.step (highBandMinFacQuotientProgram M)
           (active S state (bit :: bits)) =
@@ -384,9 +383,6 @@ theorem quotientPrepareDividend_evalsTo
       S state bits hCofactor
   exact ⟨hRun, hSteps⟩
 
-end HighBandBinaryQuotientTM2ControllerTime
-end ThreeTen
-end DirichletDivisor
 
 
 /-- The quotient-output stream loop copies each remaining bit into the
@@ -691,4 +687,6 @@ theorem quotientClearStack_evalsTo
       (Turing.TM2.step P) active finish pushState runState Inv
       hDone hCons hRun S state bits hStack
   exact ⟨hRun, hSteps⟩
-
+end HighBandBinaryQuotientTM2ControllerTime
+end ThreeTen
+end DirichletDivisor
