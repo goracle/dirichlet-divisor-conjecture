@@ -256,14 +256,14 @@ theorem quotientInitialFactorRound_successor_evalsInTime
           (some terminalFinal) := by
       simpa [terminalFinal] using hBranch
 
-    have hDivisionRun :
+    obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
+    let hDivisionRun :
         StateTransition.EvalsTo
           (Turing.TM2.step (highBandMinFacQuotientProgram M))
           (Turing.initList (highBandMinFacQuotientFinTM2 M)
             (highBandMinFacQuotientInput M n))
-          (some divisionFinal) := by
-      obtain ⟨hTimed⟩ := hDivisionNonempty
-      exact ⟨hTimed.steps, hTimed.evals_in_steps⟩
+          (some divisionFinal) :=
+      ⟨hDivisionTimed.steps, hDivisionTimed.evals_in_steps⟩
 
     have hDispatcherEq :
         divisionFinal =
@@ -285,7 +285,6 @@ theorem quotientInitialFactorRound_successor_evalsInTime
         stk := SPost }
       (some terminalFinal) hDivisionDispatcher hBranch'
 
-    obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
     have hDivisionBound :
         hDivisionTimed.steps ≤ quotientInitialDivisionTimeBound M n := by
       simpa [quotientInitialDivisionTimeBound] using hDivisionTimed.steps_le_m
@@ -331,14 +330,14 @@ theorem quotientInitialFactorRound_successor_evalsInTime
           (some evenFinal) := by
       simpa [evenFinal] using hBranch
 
-    have hDivisionRun :
+    obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
+    let hDivisionRun :
         StateTransition.EvalsTo
           (Turing.TM2.step (highBandMinFacQuotientProgram M))
           (Turing.initList (highBandMinFacQuotientFinTM2 M)
             (highBandMinFacQuotientInput M n))
-          (some divisionFinal) := by
-      obtain ⟨hTimed⟩ := hDivisionNonempty
-      exact ⟨hTimed.steps, hTimed.evals_in_steps⟩
+          (some divisionFinal) :=
+      ⟨hDivisionTimed.steps, hDivisionTimed.evals_in_steps⟩
 
     have hDispatcherEq :
         divisionFinal =
@@ -360,7 +359,6 @@ theorem quotientInitialFactorRound_successor_evalsInTime
         stk := SPost }
       (some evenFinal) hDivisionDispatcher hBranch'
 
-    obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
     have hDivisionBound :
         hDivisionTimed.steps ≤ quotientInitialDivisionTimeBound M n := by
       simpa [quotientInitialDivisionTimeBound] using hDivisionTimed.steps_le_m
@@ -462,14 +460,14 @@ theorem quotientInitialFactorRound_successor_evalsInTime
           (some oddFinal) := by
       simpa [oddFinal] using hBranch
 
-    have hDivisionRun :
+    obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
+    let hDivisionRun :
         StateTransition.EvalsTo
           (Turing.TM2.step (highBandMinFacQuotientProgram M))
           (Turing.initList (highBandMinFacQuotientFinTM2 M)
             (highBandMinFacQuotientInput M n))
-          (some divisionFinal) := by
-      obtain ⟨hTimed⟩ := hDivisionNonempty
-      exact ⟨hTimed.steps, hTimed.evals_in_steps⟩
+          (some divisionFinal) :=
+      ⟨hDivisionTimed.steps, hDivisionTimed.evals_in_steps⟩
 
     have hDispatcherEq :
         divisionFinal =
@@ -491,7 +489,6 @@ theorem quotientInitialFactorRound_successor_evalsInTime
         stk := SPost }
       (some oddFinal) hDivisionDispatcher hBranch'
 
-    obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
     have hDivisionBound :
         hDivisionTimed.steps ≤ quotientInitialDivisionTimeBound M n := by
       simpa [quotientInitialDivisionTimeBound] using hDivisionTimed.steps_le_m
@@ -600,7 +597,7 @@ theorem quotientInitialFactorization_halts_evalsInTime
       Nat.div_lt_self hn hMinFacPrime.one_lt
     obtain ⟨final, nextSteps, hNextTime, hFinalHalt⟩ :=
       quotientRestartFactorization_halts_evalsInTime M
-        (n / Nat.minFac n) hDecrease hNextGtOne
+        (n / Nat.minFac n) hNextGtOne
         roundFinal.stk (quotientEmbedState M none) hNextInvariant
 
     obtain ⟨hRoundTimed⟩ := hRoundTime
