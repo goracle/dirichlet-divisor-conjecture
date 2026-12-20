@@ -145,7 +145,18 @@ theorem quotientRestartFactorRound_evalsInTime
                     (highBandMinFacHaltConfig M q).stk)
                   (Computability.encodeNat (Nat.minFac q))
                   ((Computability.encodeNat q).length + 1)))))))
-        (quotientRestartFactorRoundTimeBound M q loadBits)) := by
+        (quotientRestartFactorRoundTimeBound M q loadBits))
+      ∧ HighBandBinaryQuotientSetupStart M
+          (Computability.encodeNat q)
+          (Computability.encodeNat (Nat.minFac q))
+          (quotientMinFacStacksOver M
+            (fun i => quotientPrepareDividendRunStacks M
+              (persistentControllerLiftStacks M
+                (persistentLoadInputRunStacks M
+                  (persistentStacksOfQuotient M S)
+                  (quotientNextWord M loadBits)))
+              (Computability.encodeNat q) (Sum.inr i))
+            (highBandMinFacHaltConfig M q).stk) := by
   classical
   let cofactorBits := Computability.encodeNat q
   let factorBits := Computability.encodeNat (Nat.minFac q)
@@ -507,7 +518,7 @@ theorem quotientRestartFactorRound_evalsInTime
     simp [quotientRestartFactorRoundTimeBound, prepCost, minFacCost,
       factorCost, cofactorBits, factorBits]
 
-  refine ⟨finalState, ?_⟩
+  refine ⟨finalState, ?_, hSetup⟩
   rw [hFinalBound] at hAllBound
   exact ⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩
 
