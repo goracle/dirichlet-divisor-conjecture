@@ -427,5 +427,10 @@ dispatcher writes, output streaming, and cofactor restoration are also proved at
 The extension of `HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime.lean` now gives
 an explicit dispatcher-suffix overhead
 `2L+5B(L+1)+10 = 70L^2+287L+260`, where `L=(encodeNat q).length`.
-These additions are source-added but not yet build-confirmed. The global summation over
-successive minFac calls, compiled division, and wrapper costs remains open.
+These additions are source-added but not yet build-confirmed. The clean-restart sum is now source-added in `HighBandBinaryQuotientTM2TotalTime.lean`:
+under `HighBandSubexponentialBitTime M.machine.time`, the recurrence for
+`highBandRepeatedMinFacCount` and the per-round quadratic estimate yield a
+conditional `C*q^(2*epsilon)` real-power bound from a clean restart state.
+This new module has not been build-confirmed. The corresponding quantitative
+bound for the initial public-input round and the final `TM2OutputsInTime`
+packaging remain open.
