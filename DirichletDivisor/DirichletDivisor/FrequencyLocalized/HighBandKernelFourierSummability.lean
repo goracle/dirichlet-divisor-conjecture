@@ -42,7 +42,7 @@ private theorem highBand_nat_pow_inv_summable :
 private theorem highBandKernelComplexFourier_sub_nat_summable
     (ξ : ℝ) :
     Summable (fun n : ℕ =>
-      highBandKernelComplexFourier (ξ - (3 / 4 : ℝ) * (n : ℝ))) := by
+      ‖highBandKernelComplexFourier (ξ - (3 / 4 : ℝ) * (n : ℝ))‖) := by
   let α : ℝ := 3 / 4
   let c : ℝ := highBandFourierCoefficientDecayConstant
   let C : ℝ := highBandAliasFourierConstant
@@ -53,18 +53,16 @@ private theorem highBandKernelComplexFourier_sub_nat_summable
       2 * |ξ| ≤ α * (n : ℝ) := by
     filter_upwards [Filter.eventually_ge_atTop N] with n hn
     have hnR : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    exact (le_div_iff₀ hα).mp (le_trans (le_of_lt hN) hnR)
+    exact (div_le_iff₀ hα).mp (le_trans (le_of_lt hN) hnR)
   have hexp := highBand_exp_neg_sqrt_nat_le_inv_sq_eventually c hc
   have hbound : ∀ᶠ n : ℕ in Filter.atTop,
       ‖highBandKernelComplexFourier (ξ - α * (n : ℝ))‖ ≤
         C * ((n : ℝ) ^ 2)⁻¹ := by
-    filter_upwards [hfrequency, hexp] with n hfreq hexp
-    have hnpos : 0 < (n : ℝ) := by
-      by_contra hn0
-      have hnzero : n = 0 := by exact_mod_cast (le_antisymm (by positivity) (not_lt.mp hn0))
-      subst n
-      norm_num at hfreq
-      exact (not_lt_of_ge hfreq) (by positivity)
+    have hnposEvent : ∀ᶠ n : ℕ in Filter.atTop, 0 < (n : ℝ) := by
+      filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n hn
+      exact_mod_cast hn
+    filter_upwards [hfrequency, hexp, hnposEvent] with n hfreq hexp hnpos
+
     have hξlo : -|ξ| ≤ ξ := neg_abs_le ξ
     have hξhi : ξ ≤ |ξ| := le_abs_self ξ
     have hnonpos : ξ - α * (n : ℝ) ≤ 0 := by
@@ -91,10 +89,12 @@ private theorem highBandKernelComplexFourier_sub_nat_summable
             Real.sqrt |ξ - α * (n : ℝ)| := by
       dsimp [c, highBandFourierCoefficientDecayConstant]
       calc
-        highBandAliasDecayConstant *
-            Real.sqrt (α / 2) * Real.sqrt (n : ℝ)
-            ≤ highBandAliasDecayConstant *
-                Real.sqrt |ξ - α * (n : ℝ)| :=
+        highBandAliasDecayConstant * Real.sqrt (α / 2) *
+            Real.sqrt (n : ℝ) =
+          highBandAliasDecayConstant *
+            (Real.sqrt (α / 2) * Real.sqrt (n : ℝ)) := by ring
+        _ ≤ highBandAliasDecayConstant *
+              Real.sqrt |ξ - α * (n : ℝ)| :=
           mul_le_mul_of_nonneg_left hsqrtFreq
             (le_of_lt highBandAliasDecayConstant_pos)
     have hexpFreq :
@@ -141,13 +141,11 @@ private theorem highBandKernelComplexFourier_add_succ_nat_summable
       ‖highBandKernelComplexFourier
           (ξ + α * ((n + 1 : ℕ) : ℝ))‖ ≤
         C * ((n : ℝ) ^ 2)⁻¹ := by
-    filter_upwards [hfrequency, hexp] with n hfreq hexp
-    have hnpos : 0 < (n : ℝ) := by
-      by_contra hn0
-      have hnzero : n = 0 := by exact_mod_cast (le_antisymm (by positivity) (not_lt.mp hn0))
-      subst n
-      norm_num at hfreq
-      exact (not_lt_of_ge hfreq) (by positivity)
+    have hnposEvent : ∀ᶠ n : ℕ in Filter.atTop, 0 < (n : ℝ) := by
+      filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n hn
+      exact_mod_cast hn
+    filter_upwards [hfrequency, hexp, hnposEvent] with n hfreq hexp hnpos
+
     have hξlo : -|ξ| ≤ ξ := neg_abs_le ξ
     have hξhi : ξ ≤ |ξ| := le_abs_self ξ
     have hnonneg : 0 ≤ ξ + α * ((n + 1 : ℕ) : ℝ) := by
@@ -177,8 +175,15 @@ private theorem highBandKernelComplexFourier_add_succ_nat_summable
           highBandAliasDecayConstant *
             Real.sqrt |ξ + α * ((n + 1 : ℕ) : ℝ)| := by
       dsimp [c, highBandFourierCoefficientDecayConstant]
-      exact mul_le_mul_of_nonneg_left hsqrtFreq
-        (le_of_lt highBandAliasDecayConstant_pos)
+      calc
+        highBandAliasDecayConstant * Real.sqrt (α / 2) *
+            Real.sqrt (n : ℝ) =
+          highBandAliasDecayConstant *
+            (Real.sqrt (α / 2) * Real.sqrt (n : ℝ)) := by ring
+        _ ≤ highBandAliasDecayConstant *
+              Real.sqrt |ξ + α * ((n + 1 : ℕ) : ℝ)| :=
+          mul_le_mul_of_nonneg_left hsqrtFreq
+            (le_of_lt highBandAliasDecayConstant_pos)
     have hexpFreq :
         Real.exp (-(highBandAliasDecayConstant *
           Real.sqrt |ξ + α * ((n + 1 : ℕ) : ℝ)|)) ≤
