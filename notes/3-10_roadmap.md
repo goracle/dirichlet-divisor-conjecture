@@ -174,8 +174,8 @@ cofactor-restoration timer, yielding one exact `EvalsTo` witness from the
 post-dispatch streaming label to the persistent restart port. Its cost is
 `|bits|+1` for output streaming, `|bits|+|seedScratch|+1` for cofactor
 restoration, plus the five actual cleanup stack lengths and five final tests.
-The source and aggregator import are committed, but this theorem awaits the
-next local build.
+The user has confirmed the full repository build green with this theorem
+and its aggregator import.
 
 **Timed even/odd nonterminal dispatch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2DispatchTime.lean` proves that both the even and
