@@ -306,81 +306,86 @@ also user-build-confirmed green. Neither theorem yet proves an explicit
 uniform asymptotic bound for the accumulated sum. The module and umbrella
 import are user-build-confirmed green.
 
-**Full public-input subpower runtime (source-added 2026-12-20; latest commits not yet locally build-confirmed):**
-`HighBandBinaryQuotientTM2TotalTime.lean` now includes:
-- the exact repeated-minFac count recurrence
-  `highBandRepeatedMinFacCount q = highBandRepeatedMinFacCount (q / Nat.minFac q) + 1`;
+**Full public-input subpower runtime (user-confirmed build-green 2026-12-20):**
+`HighBandBinaryQuotientTM2TotalTime.lean` proves a uniform real-power
+bound for the complete repeated-factorization controller:
+`quotientInitialFactorization_halts_evalsInTime_rpow_envelope` gives one
+public-input-to-halt execution bounded by `C_epsilon * n^(2*epsilon)`
+from the actual finite-machine `Turing.initList` state. Its proof uses:
+- the exact recurrence for the number of repeated minimum-factor calls;
 - a real-power envelope for the square of the binary input length;
-- the restart-round budget, including the quadratic dispatcher suffix, bounded by
-  the single-call minFac time plus
-  `400*(progNodeCount binaryQuotientProgram+1)*(L+1)^2`;
-- the matching initial-public-round bound, including prelude, first minFac call,
-  compiled restoring division, and dispatcher suffix;
-- a real-valued induction composing the initial round with all subsequent
-  clean-restart rounds;
-- `quotientInitialFactorization_halts_evalsInTime_rpow_envelope`, which,
-  assuming `HighBandSubexponentialBitTime M.machine.time`, gives a timed
-  public-input-to-halt trace bounded by `C*n^(2*epsilon)`.
+- a restart-round allowance bounded by the single-call minFac time plus
+  `400*(progNodeCount(binaryQuotientProgram)+1)*(L+1)^2`;
+- the matching first-public-round allowance, including input prelude,
+  first minFac call, compiled restoring division, and dispatcher suffix;
+- a real-valued strong-induction composition of the initial round and all
+  subsequent clean-restart rounds.
 
-**Timed decoded-output correctness (source-added 2026-12-20; latest module not yet locally build-confirmed):**
-`HighBandBinaryQuotientTM2TimedCorrectness.lean` combines that timed
-public-input execution with the independent accumulator correctness theorem.
-A uniqueness-of-halted-endpoint lemma for the deterministic TM2 table
-identifies the exact final configuration, yielding in one theorem:
-the timed halt, the decoded factor sequence, product equal to the input,
-and the same `C*n^(2*epsilon)` bound. This is stronger than having the
-timed and arithmetic-correctness theorems separately.
+**Timed decoded-output correctness (user-confirmed build-green 2026-12-20):**
+`HighBandBinaryQuotientTM2TimedCorrectness.lean` combines the complete timed
+execution with the independent accumulator parser/product theorem. A
+uniqueness-of-halted-endpoint proof identifies the exact final configuration.
+The resulting theorem gives, together, the timed halt, decoded canonical
+factor sequence, product equal to the input, and the `C_epsilon*n^(2*epsilon)`
+runtime allowance.
 
-**Timed canonical output packaging (source-added 2026-12-20; not yet locally build-confirmed):**
+**Timed canonical output packaging (user-confirmed build-green 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalFinalStacks.lean` factors the terminal
-seven-write cleanup into short update-chain lemmas. The strengthened public
-and restart termination theorems now carry: halt label, the exact combined
-machine initial state, all sixteen quotient stacks empty, every embedded
-minFac stack empty, and the persistent next-input, cofactor, and copy-scratch
-stacks empty. The factor accumulator is left as the designated output.
-`HighBandBinaryQuotientTM2TimedCorrectness.lean` then proves this endpoint
-is exactly Mathlib's `Turing.haltList` for that accumulator and exposes
-`quotientInitialFactorization_TM2OutputsInTime`: under
-`HighBandSubexponentialBitTime M.machine.time`, the combined machine has a
-genuine timed-output witness with cost `C*n^(2*epsilon)`, and the output
-decodes to the canonical minFac factor sequence whose product is n.
+seven-write cleanup into update-chain lemmas. The public and restart
+termination theorems now carry the halt label, the exact combined-machine
+initial state, all sixteen quotient stacks empty, every embedded minFac
+stack empty, and the persistent next-input, cofactor, and copy-scratch
+stacks empty. The factor accumulator is the only nonempty output stack.
+`quotientInitialFactorization_TM2OutputsInTime` proves that the final
+configuration is exactly Mathlib's `Turing.haltList` for that accumulator.
+Thus this is a genuine timed-output witness, not merely a halted-state trace.
 
-**Validation boundary:** the clean-restart timing/dispatcher batch was
-user-confirmed build-green. The later quantitative endpoint strengthening,
-scratch-stack postconditions, terminal-final-stack lemmas, and canonical
-`TM2OutputsInTime` packaging are all newer source additions and have not
-yet been validated by the user's local build. No successful build is claimed
-for this batch.
+**Stack-growth and cleanup bounds (user-confirmed build-green 2026-12-20):**
+`HighBandBinaryQuotientProgStackBounds.lean` proves that each source-program
+stack grows by at most the initial stack length plus source cost. For the
+fixed quotient routine this is
+`initialStackLength + n*(14*w+21) + 7*w + 7`. The new
+`HighBandBinaryQuotientTM2CleanupLengthBound.lean` transfers this to the five
+retained work stacks at cleanup entry, with
+`B(w)=14*w^2+29*w+7`, and proves that streaming/cofactor restoration
+preserve those stacks. These bounds close the uniform quadratic
+dispatcher-suffix budget used by the complete time theorem.
 
-**Remaining factoring-runtime obligations:** validate the latest source
-batch with the local build and repair its first diagnostics. If green, the
-next substantive task is to connect the conditional minFac subexponential
-bit-time premise to the exact factoring-machine assumptions used in the
-main (N^{3/10+o(1)}) theorem; the machine-level output contract is now
-source-packaged rather than awaiting a structural adapter.
+**Validation boundary:** the user has now confirmed the full repository
+build green for the quantitative total-time theorem, timed decoded-output
+correctness, canonical `TM2OutputsInTime` packaging, source stack-growth
+bound, and cleanup-length/suffix bounds. This supersedes the earlier
+source-added/unbuilt labels in the December 20 checkpoint.
 
-**New source-level stack-growth estimate (added 2026-12-20; local build pending):**
-`HighBandBinaryQuotientProgStackBounds.lean` proves that for any well-formed
-source program, the length of every stack after execution is at most its
-initial length plus the source-program cost. Specializing to the fixed
-quotient program and its established cost estimate gives
-`initialStackLength + n*(14*w+21) + 7*w + 7` for each of the 16 quotient
-stacks. This is intended to control the five retained stack lengths charged
-by terminal and nonterminal cleanup. The generic lemma and its specialization
-are committed and imported by the umbrella module. Claude's follow-up source
-correction in commit `da388b2` adjusts the `Function.update` direction,
-sequential arithmetic, and Bool-typed loop hypotheses; the latest version
-still has not been validated by the user's local build. The new
-`HighBandBinaryQuotientTM2CleanupLengthBound.lean` then packages the five
-actual terminal/nonterminal cleanup-stack estimates into
-`quotientFiveCleanupStackLengths_le`, each bounded by
-`B(w) = w + w(14w+21)+7w+7 = 14w^2+29w+7`. The concrete wrapper
-identity is proved by `quotientResultWrapperStacks_at_quotient`. A further
-preservation layer proves that quotient streaming and persistent-cofactor
-restoration leave all five cleanup stacks unchanged, so the same bound holds
-at cleanup entry in `quotientFiveCleanupStackLengths_after_stream_restore_le`.
-These additions are source-added and unvalidated; the complete dispatcher-
-suffix bound and accumulated round budget remain open.
+**Conditional external premise:** the external SubexponentialDeterministicFactoring
+result supplies one fixed TM2 machine computing `Nat.minFac`, with binary
+`encodeNat` input/output, finite stack alphabets, and
+`time(L) <= C_k * 2^(floor(L/k))` for every `k >= 1`.
+This matches the local `HighBandMinFacMachine` /
+`HighBandSubexponentialBitTime` interface. The local repository deliberately
+does not import the external 36k-line proof; it remains an explicit
+conditional machine hypothesis.
+
+**Machine-to-window bridge (source-added 2026-12-20; awaiting local build):**
+`HighBandFactorizationMachineBridge.lean` now feeds the whole repeated-
+factorization TM2 time bound directly into the once-per-product high-band
+window ledger. Its per-product charge is the actual factorization-machine
+time envelope plus the proved schoolbook divisor-expansion bit-cost; the
+active-band divisor enumeration is covered by the divisor-function envelope.
+The same theorem carries the genuine timed output, canonical decoded factors,
+and product correctness. This is a more direct connection than the older
+ledger instantiation that separately proxies repeated minFac calls and
+quotient updates. The new module and its `FrequencyLocalized.lean` import
+are committed, but have not yet been covered by the user's green build.
+
+**Remaining factoring/high-mode obligations:** validate the new
+`HighBandFactorizationMachineBridge` module. If green, the repeated-
+factorization machine and the high-band once-per-product arithmetic ledger
+will be connected under the same explicit external minFac hypothesis. The
+remaining high-mode work is then global assembly with the analytic
+interior/tail identity and the other frequency regimes; the external
+single-call minFac theorem remains conditional and is not being presented as
+a locally re-proved result.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
