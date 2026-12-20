@@ -493,10 +493,8 @@ theorem quotientTerminalCleanup_evalsTo
   refine ⟨hAll, ?_⟩
   calc
     hAll.steps =
-        hNRRun.steps +
-          (hWRun.steps +
-            (hDRun.steps +
-              (hRRun.steps + (hSeenRun.steps + (hQRun.steps + hBufferRun.steps))))) := rfl
+        hBufferRun.steps + hQRun.steps + hSeenRun.steps + hRRun.steps +
+          hDRun.steps + hWRun.steps + hNRRun.steps := rfl
     _ =
         (nrBits.length + 1) +
           ((wBits.length + 1) +
@@ -505,6 +503,7 @@ theorem quotientTerminalCleanup_evalsTo
                 ((seenBits.length + 1) +
                   ((qBits.length + 1) + (bufferBits.length + 1)))))) := by
       rw [hNRSteps, hWSteps, hDSteps, hRSteps, hSeenSteps, hQSteps, hBufferSteps]
+      omega
 
 private theorem quotientOneTerminalDispatch_preserves_other
     (M : HighBandMinFacMachine)
