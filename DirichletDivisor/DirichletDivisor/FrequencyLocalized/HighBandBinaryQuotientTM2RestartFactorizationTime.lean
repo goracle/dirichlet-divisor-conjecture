@@ -198,7 +198,7 @@ theorem quotientRestartFactorization_halts_evalsInTime
       obtain ⟨roundFinal, extraSteps, hRoundTime, hRoundResult⟩ :=
         quotientRestartFactorRound_successor_evalsInTime
           M q hq S state hInv
-      rcases hRoundResult with hTerminal | hRestart
+      rcases hRoundResult.1 with hTerminal | hRestart
       · exact ⟨roundFinal,
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
