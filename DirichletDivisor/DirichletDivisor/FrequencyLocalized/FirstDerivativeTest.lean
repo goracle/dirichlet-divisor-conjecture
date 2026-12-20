@@ -309,5 +309,40 @@ theorem cubic_vdc_weighted (c d e : ℝ) (a b lam K1 : ℝ) (j : ℕ)
       have : 0 ≤ x := ha.trans hx.1
       positivity))
 
+theorem vdcE_neg_conj (φ : ℝ → ℝ) (x : ℝ) :
+    vdcE φ x = (starRingEnd ℂ) (vdcE (fun y => -φ y) x) := by
+  unfold vdcE
+  rw [← Complex.exp_conj]
+  congr 1
+  simp [map_mul, Complex.conj_ofReal, Complex.conj_I] <;> ring
+
+/-- **Mirror case of the weighted first-derivative test** (`φ' ≤ -λ`, `φ'' ≤ 0`), by
+conjugation. -/
+theorem vdc_weighted_neg (φ φ' φ'' g g' : ℝ → ℝ) (a b lam : ℝ) (hab : a ≤ b)
+    (hlam : 0 < lam)
+    (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
+    (hφ'' : Continuous φ'')
+    (hle : ∀ x ∈ Set.Icc a b, φ' x ≤ -lam)
+    (hmono : ∀ x ∈ Set.Icc a b, φ'' x ≤ 0)
+    (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
+    (hg0 : ∀ x ∈ Set.Icc a b, 0 ≤ g x)
+    (hgm : ∀ x ∈ Set.Icc a b, 0 ≤ g' x) :
+    ‖∫ x in a..b, (g x : ℂ) * vdcE φ x‖ ≤
+      2 * g b * (3 / (2 * Real.pi * lam)) := by
+  have h := vdc_weighted (fun y => -φ y) (fun y => -φ' y) (fun y => -φ'' y)
+    g g' a b lam hab hlam (fun x => (hφ x).neg) (fun x => (hφ' x).neg)
+    hφ''.neg (fun x hx => by have := hle x hx; linarith)
+    (fun x hx => by have := hmono x hx; linarith) hg hg' hg0 hgm
+  have hconj : ∫ x in a..b, (g x : ℂ) * vdcE φ x =
+      (starRingEnd ℂ) (∫ x in a..b, (g x : ℂ) * vdcE (fun y => -φ y) x) := by
+    rw [← intervalIntegral.integral_conj]
+    refine intervalIntegral.integral_congr (fun x _ => ?_)
+    show (g x : ℂ) * vdcE φ x =
+      (starRingEnd ℂ) ((g x : ℂ) * vdcE (fun y => -φ y) x)
+    rw [vdcE_neg_conj φ x, map_mul, Complex.conj_ofReal]
+    simp
+  rw [hconj, RCLike.norm_conj]
+  exact h
+
 end ThreeTen
 end DirichletDivisor
