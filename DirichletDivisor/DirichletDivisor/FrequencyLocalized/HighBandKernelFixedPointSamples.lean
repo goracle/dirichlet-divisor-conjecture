@@ -380,17 +380,19 @@ def highBandKernelFixedPointRealExp
 /-- Certified real exponential at an exact target once the rational
 range-reduced exponent has been related to that target. -/
 theorem highBandKernelFixedPointRealExp_error
-    (q k : ℕ) (T : ℤ) (x εx : ℝ)
+    (p q k : ℕ) (T : ℤ) (x εx : ℝ)
     (hT : |(T : ℝ)| ≤ 2 ^ q) (hTneg : (T : ℤ) ≤ 0)
+    (hbudget :
+      (4 : ℝ) ^ k * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p)
     (hεx : 0 ≤ εx)
     (harg :
-      ‖Complex.exp ((((T : ℝ) / 2 ^ q : ℝ) : ℂ) : ℂ) ^ (2 ^ k) -
+      ‖Complex.exp ((((T : ℝ) / 2 ^ q : ℝ) : ℂ)) ^ (2 ^ k) -
         (Real.exp (-x) : ℂ)‖ ≤ εx) :
     ‖GFx.val q (highBandKernelFixedPointRealExp q k T) -
         (Real.exp (-x) : ℂ)‖ ≤
-      realExpSquareError q
-        (2 * ((q : ℝ) + 4) / 2 ^ q) k + εx := by
-  have hw := GFx.expRealWide_error q k T hT hTneg
+      1 / 2 ^ p + εx := by
+  have hw := GFx.expRealWide_error_le p q k T hT hTneg hbudget
   calc
     ‖GFx.val q (highBandKernelFixedPointRealExp q k T) -
         (Real.exp (-x) : ℂ)‖
@@ -399,8 +401,7 @@ theorem highBandKernelFixedPointRealExp_error
           ‖Complex.exp ((((T : ℝ) / 2 ^ q : ℝ) : ℂ)) ^ (2 ^ k) -
             (Real.exp (-x) : ℂ)‖ :=
         norm_sub_le_norm_sub_add_norm_sub _ _ _
-    _ ≤ realExpSquareError q
-          (2 * ((q : ℝ) + 4) / 2 ^ q) k + εx :=
+    _ ≤ 1 / 2 ^ p + εx :=
       add_le_add hw harg
 
 end ThreeTen
