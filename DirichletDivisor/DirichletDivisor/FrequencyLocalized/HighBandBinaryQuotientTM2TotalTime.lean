@@ -4,6 +4,7 @@ public import DirichletDivisor.FrequencyLocalized.HighBandMachineContract
 public import DirichletDivisor.FrequencyLocalized.HighBandWindowCost
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2RestartFactorRoundTime
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2RestartFactorizationTime
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2InitialFactorizationTime
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2CleanupLengthBound
 
 @[expose] public section
@@ -38,6 +39,8 @@ open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientTM2CompileTimeCost
+open HighBandBinaryQuotientTM2InitialInput
+open HighBandBinaryQuotientTM2InitialFactorizationTime
 
 /-- One smallest-prime-factor extraction removes precisely the head of the
 canonical prime-factor list. -/
@@ -512,6 +515,316 @@ theorem quotientRestartFactorization_halts_evalsInTime_rpow_envelope
     _ = C_restart * (q : ℝ) ^ (2 * ε) := by
       dsimp [C_restart]
       ring
+
+
+/-- The first public round (prelude, first minFac call, first compiled division,
+and the dispatcher suffix) is bounded by the minFac bit-time plus the same
+fixed quadratic. -/
+theorem quotientInitialRoundBudget_le
+    (M : HighBandMinFacMachine) (n : ℕ) (hn : 0 < n) :
+    quotientInitialDivisionTimeBound M n +
+        (2 * ((Computability.encodeNat n).length + 1) +
+          5 * quotientDivisionStackLengthBound
+            ((Computability.encodeNat n).length + 1) + 10)
+      ≤ M.machine.time (Computability.encodeNat n).length +
+        quotientRoundPolynomialCoefficient M *
+          ((Computability.encodeNat n).length + 1) ^ 2 := by
+  have hFactorSize :
+      Nat.size (Nat.minFac n) ≤ Nat.size n := by
+    apply Nat.size_le.mpr
+    have hnPow : n < 2 ^ Nat.size n := by
+      rw [highBand_nat_size_eq_log_two_add_one n hn]
+      exact Nat.lt_pow_succ_log_self (by decide) n
+    exact lt_of_le_of_lt
+      (Nat.le_of_dvd hn (Nat.minFac_dvd n)) hnPow
+  have hFactorLength :
+      (Computability.encodeNat (Nat.minFac n)).length ≤
+        (Computability.encodeNat n).length := by
+    rw [highBand_encodeNat_length_eq_size,
+      highBand_encodeNat_length_eq_size]
+    exact hFactorSize
+  simp only [quotientInitialDivisionTimeBound, quotientDivisionStackLengthBound,
+    quotientRoundPolynomialCoefficient, List.length_cons, List.length_reverse]
+  generalize (Computability.encodeNat n).length = L at hFactorLength ⊢
+  generalize (Computability.encodeNat (Nat.minFac n)).length = Lf at hFactorLength ⊢
+  generalize progNodeCount binaryQuotientProgram = C
+  generalize M.machine.time L = T
+  nlinarith [Nat.zero_le (C * L ^ 2), Nat.zero_le (C * L), Nat.zero_le C,
+    Nat.zero_le (L ^ 2), Nat.zero_le L, hFactorLength]
+
+theorem quotientInitialRoundBudget_rpow_envelope
+    (M : HighBandMinFacMachine)
+    (hTime : HighBandSubexponentialBitTime M.machine.time)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_init : ℝ, 0 ≤ C_init ∧
+      ∀ n : ℕ, 0 < n →
+        ((quotientInitialDivisionTimeBound M n +
+          (2 * ((Computability.encodeNat n).length + 1) +
+            5 * quotientDivisionStackLengthBound
+              ((Computability.encodeNat n).length + 1) + 10) : ℕ) : ℝ) ≤
+            C_init * (n : ℝ) ^ ε := by
+  obtain ⟨C_time, hC_time, hTimeBound⟩ :=
+    highBand_subexponential_bit_time_rpow_envelope
+      M.machine.time hTime ε hε
+  obtain ⟨C_size, hC_size, hSizeBound⟩ :=
+    highBand_nat_size_add_one_sq_rpow_envelope ε hε
+  let C_init := C_time +
+    (quotientRoundPolynomialCoefficient M : ℝ) * C_size
+  have hC_init : 0 ≤ C_init := by
+    dsimp [C_init]
+    positivity
+  refine ⟨C_init, hC_init, ?_⟩
+  intro n hn
+  let L := (Computability.encodeNat n).length
+  have hL : L = Nat.size n := by
+    simp [L, highBand_encodeNat_length_eq_size]
+  have hTimeL :
+      (M.machine.time L : ℝ) ≤ C_time * (n : ℝ) ^ ε := by
+    simpa [L, highBand_encodeNat_length_eq_size] using
+      hTimeBound n (by omega)
+  have hSizeL :
+      ((L : ℝ) + 1) ^ 2 ≤ C_size * (n : ℝ) ^ ε := by
+    simpa [L, hL] using hSizeBound n (by omega)
+  have hRoundNat := quotientInitialRoundBudget_le M n hn
+  have hRoundReal :
+      ((quotientInitialDivisionTimeBound M n +
+          (2 * ((Computability.encodeNat n).length + 1) +
+            5 * quotientDivisionStackLengthBound
+              ((Computability.encodeNat n).length + 1) + 10) : ℕ) : ℝ) ≤
+        (M.machine.time L : ℝ) +
+          (quotientRoundPolynomialCoefficient M : ℝ) * ((L : ℝ) + 1) ^ 2 := by
+    exact_mod_cast hRoundNat
+  calc
+    ((quotientInitialDivisionTimeBound M n +
+          (2 * ((Computability.encodeNat n).length + 1) +
+            5 * quotientDivisionStackLengthBound
+              ((Computability.encodeNat n).length + 1) + 10) : ℕ) : ℝ)
+        ≤ (M.machine.time L : ℝ) +
+          (quotientRoundPolynomialCoefficient M : ℝ) * ((L : ℝ) + 1) ^ 2 :=
+      hRoundReal
+    _ ≤ C_time * (n : ℝ) ^ ε +
+          (quotientRoundPolynomialCoefficient M : ℝ) *
+            (C_size * (n : ℝ) ^ ε) := by
+      exact add_le_add hTimeL
+        (mul_le_mul_of_nonneg_left hSizeL (by positivity))
+    _ = C_init * (n : ℝ) ^ ε := by
+      dsimp [C_init]
+      ring
+
+/-- Generic real-valued composition of the public first round with the
+uniform restart induction. -/
+theorem quotientInitialFactorization_halts_evalsInTime_le_real
+    (M : HighBandMinFacMachine) (n : ℕ) (hn : 0 < n)
+    (T0 T : ℝ) (hT : 0 ≤ T)
+    (hInitBudget :
+      ((quotientInitialDivisionTimeBound M n +
+          (2 * ((Computability.encodeNat n).length + 1) +
+            5 * quotientDivisionStackLengthBound
+              ((Computability.encodeNat n).length + 1) + 10) : ℕ) : ℝ) ≤ T0)
+    (hRoundBudget : ∀ r : ℕ, 1 < r → r ≤ n →
+      ((quotientRestartFactorRoundTimeBound M r
+          (Computability.encodeNat r).reverse +
+        quotientRestartDispatcherOverhead r : ℕ) : ℝ) ≤ T) :
+    ∃ final : Turing.TM2.Cfg
+        (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M)
+        (QuotientLiftGlobalState M),
+      ∃ totalSteps : ℕ,
+        Nonempty (StateTransition.EvalsToInTime
+          (Turing.TM2.step (highBandMinFacQuotientProgram M))
+          (Turing.initList (highBandMinFacQuotientFinTM2 M)
+            (highBandMinFacQuotientInput M n))
+          (some final) totalSteps)
+        ∧ final.l = none
+        ∧ (totalSteps : ℝ) ≤
+            T0 + (highBandRepeatedMinFacCount (n / Nat.minFac n) : ℝ) * T := by
+  classical
+  obtain ⟨roundFinal, extraSteps, hRoundTime, hRoundResult⟩ :=
+    quotientInitialFactorRound_successor_evalsInTime M n hn
+  have hExtra := hRoundResult.2
+  have hAllowance :
+      ((quotientInitialDivisionTimeBound M n + extraSteps : ℕ) : ℝ) ≤ T0 := by
+    refine le_trans ?_ hInitBudget
+    exact_mod_cast Nat.add_le_add_left hExtra _
+  have hCountNonneg :
+      0 ≤ (highBandRepeatedMinFacCount (n / Nat.minFac n) : ℝ) * T :=
+    mul_nonneg (Nat.cast_nonneg _) hT
+  rcases hRoundResult.1 with hTerminal | hRestart
+  · refine ⟨roundFinal, quotientInitialDivisionTimeBound M n + extraSteps,
+      hRoundTime, hTerminal.1, ?_⟩
+    linarith
+  · rcases hRestart with
+      ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant⟩
+    have hMinFacPrime : Nat.Prime (Nat.minFac n) :=
+      Nat.minFac_prime (by omega)
+    have hDecrease : n / Nat.minFac n < n :=
+      Nat.div_lt_self hn hMinFacPrime.one_lt
+    obtain ⟨final, nextSteps, hNextTime, hFinalHalt, hNextCost⟩ :=
+      quotientRestartFactorization_halts_evalsInTime_le_round_count_real
+        M n T hT hRoundBudget (n / Nat.minFac n) hDecrease.le hNextGtOne
+        roundFinal.stk (quotientEmbedState M none) hNextInvariant
+    obtain ⟨hRoundTimed⟩ := hRoundTime
+    obtain ⟨hNextTimed⟩ := hNextTime
+    let startCfg : Turing.TM2.Cfg
+        (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M)
+        (QuotientLiftGlobalState M) :=
+      Turing.initList (highBandMinFacQuotientFinTM2 M)
+        (highBandMinFacQuotientInput M n)
+    let nextStart : Turing.TM2.Cfg
+        (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M)
+        (QuotientLiftGlobalState M) :=
+      { l := some (Sum.inr (.inl (true, true)))
+        var := quotientEmbedState M none
+        stk := roundFinal.stk }
+    have hRoundEnd : roundFinal = nextStart := by
+      have key : ∀ (r : Turing.TM2.Cfg
+          (QuotientLiftGlobalAlphabet M)
+          (QuotientLiftGlobalLabel M)
+          (QuotientLiftGlobalState M))
+          (a : Option (QuotientLiftGlobalLabel M))
+          (b : QuotientLiftGlobalState M),
+          r.l = a → r.var = b →
+            r = { l := a, var := b, stk := r.stk } := by
+        intro r a b h1 h2
+        rcases r with ⟨l, v, st⟩
+        change l = a at h1
+        change v = b at h2
+        subst h1
+        subst h2
+        rfl
+      exact key roundFinal _ _ hRestartLabel hRestartState
+    let hRoundRun : StateTransition.EvalsTo
+        (Turing.TM2.step (highBandMinFacQuotientProgram M))
+        startCfg (some roundFinal) :=
+      ⟨hRoundTimed.steps, hRoundTimed.evals_in_steps⟩
+    obtain ⟨hRoundRun', hRoundSteps⟩ :=
+      evalsTo_cast_end hRoundRun hRoundEnd
+    let hNextRun : StateTransition.EvalsTo
+        (Turing.TM2.step (highBandMinFacQuotientProgram M))
+        nextStart (some final) :=
+      ⟨hNextTimed.steps, hNextTimed.evals_in_steps⟩
+    let hAll := StateTransition.EvalsTo.trans
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      startCfg nextStart (some final) hRoundRun' hNextRun
+    let roundAllowance :=
+      quotientInitialDivisionTimeBound M n + extraSteps
+    have hAllBound : hAll.steps ≤ roundAllowance + nextSteps := by
+      calc
+        hAll.steps = hNextRun.steps + hRoundRun'.steps := rfl
+        _ ≤ nextSteps + roundAllowance := by
+          rw [hRoundSteps]
+          exact Nat.add_le_add hNextTimed.steps_le_m hRoundTimed.steps_le_m
+        _ = roundAllowance + nextSteps := Nat.add_comm _ _
+    refine ⟨final, roundAllowance + nextSteps, ?_, hFinalHalt, ?_⟩
+    · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    · calc
+        ((roundAllowance + nextSteps : ℕ) : ℝ) =
+            (roundAllowance : ℝ) + (nextSteps : ℝ) := Nat.cast_add _ _
+        _ ≤ T0 + (highBandRepeatedMinFacCount (n / Nat.minFac n) : ℝ) * T :=
+          add_le_add hAllowance hNextCost
+
+/-- Under subexponential minFac bit time, the full public-input factorization
+halts in at most `C * n^(2*epsilon)` steps. -/
+theorem quotientInitialFactorization_halts_evalsInTime_rpow_envelope
+    (M : HighBandMinFacMachine)
+    (hTime : HighBandSubexponentialBitTime M.machine.time)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ C_total : ℝ, 0 ≤ C_total ∧
+      ∀ n : ℕ, 0 < n →
+        ∃ final : Turing.TM2.Cfg
+            (QuotientLiftGlobalAlphabet M)
+            (QuotientLiftGlobalLabel M)
+            (QuotientLiftGlobalState M),
+          ∃ totalSteps : ℕ,
+            Nonempty (StateTransition.EvalsToInTime
+              (Turing.TM2.step (highBandMinFacQuotientProgram M))
+              (Turing.initList (highBandMinFacQuotientFinTM2 M)
+                (highBandMinFacQuotientInput M n))
+              (some final) totalSteps)
+            ∧ final.l = none
+            ∧ (totalSteps : ℝ) ≤ C_total * (n : ℝ) ^ (2 * ε) := by
+  obtain ⟨C_init, hC_init, hInit⟩ :=
+    quotientInitialRoundBudget_rpow_envelope M hTime ε hε
+  obtain ⟨C_round, hC_round, hRound⟩ :=
+    quotientRestartFactorRoundBudget_rpow_envelope M hTime ε hε
+  obtain ⟨C_count, hC_count, hCount⟩ :=
+    highBand_repeated_minFac_count_rpow_envelope ε hε
+  refine ⟨C_init + C_count * C_round, by positivity, ?_⟩
+  intro n hn
+  have hnreal : (1 : ℝ) ≤ (n : ℝ) := by
+    exact_mod_cast (show 1 ≤ n by omega)
+  have hnpos : (0 : ℝ) < (n : ℝ) := by linarith
+  have hpow : (n : ℝ) ^ ε ≤ (n : ℝ) ^ (2 * ε) :=
+    Real.rpow_le_rpow_of_exponent_le hnreal (by linarith)
+  have hpow2 : (n : ℝ) ^ ε * (n : ℝ) ^ ε = (n : ℝ) ^ (2 * ε) := by
+    rw [← Real.rpow_add hnpos]
+    rw [show ε + ε = 2 * ε by ring]
+  let Treal := C_round * (n : ℝ) ^ ε
+  have hTnonneg : 0 ≤ Treal := by
+    dsimp [Treal]
+    positivity
+  have hRoundBudget : ∀ r : ℕ, 1 < r → r ≤ n →
+      ((quotientRestartFactorRoundTimeBound M r
+          (Computability.encodeNat r).reverse +
+        quotientRestartDispatcherOverhead r : ℕ) : ℝ) ≤ Treal := by
+    intro r hr hle
+    have hRoundReal := hRound r hr
+    have hrreal : (r : ℝ) ≤ (n : ℝ) := by exact_mod_cast hle
+    have hrPower : (r : ℝ) ^ ε ≤ (n : ℝ) ^ ε :=
+      Real.rpow_le_rpow (by positivity) hrreal hε.le
+    calc
+      ((quotientRestartFactorRoundTimeBound M r
+          (Computability.encodeNat r).reverse +
+        quotientRestartDispatcherOverhead r : ℕ) : ℝ)
+          ≤ C_round * (r : ℝ) ^ ε := hRoundReal
+      _ ≤ C_round * (n : ℝ) ^ ε :=
+        mul_le_mul_of_nonneg_left hrPower hC_round
+      _ = Treal := rfl
+  obtain ⟨final, totalSteps, hRun, hHalt, hBound⟩ :=
+    quotientInitialFactorization_halts_evalsInTime_le_real
+      M n hn (C_init * (n : ℝ) ^ ε) Treal hTnonneg (hInit n hn) hRoundBudget
+  refine ⟨final, totalSteps, hRun, hHalt, ?_⟩
+  -- the cofactor count is at most the full repeated-factorization count
+  have hCountMono :
+      (highBandRepeatedMinFacCount (n / Nat.minFac n) : ℝ) ≤
+        C_count * (n : ℝ) ^ ε := by
+    by_cases hn1 : 1 < n
+    · have hrec := highBandRepeatedMinFacCount_div_minFac n hn1
+      have hplus := hCount n (by omega)
+      have hrecReal :
+          (highBandRepeatedMinFacCount n : ℝ) =
+            (highBandRepeatedMinFacCount (n / Nat.minFac n) : ℝ) + 1 := by
+        exact_mod_cast hrec
+      push_cast at hplus
+      linarith
+    · have hn1' : n = 1 := by omega
+      subst hn1'
+      have hz : highBandRepeatedMinFacCount (1 / Nat.minFac 1) = 0 := by
+        simp [highBandRepeatedMinFacCount, highBandRepeatedMinFacOutput]
+      rw [hz]
+      simp only [Nat.cast_zero]
+      positivity
+  calc
+    (totalSteps : ℝ)
+        ≤ C_init * (n : ℝ) ^ ε +
+          (highBandRepeatedMinFacCount (n / Nat.minFac n) : ℝ) * Treal :=
+      hBound
+    _ ≤ C_init * (n : ℝ) ^ ε + (C_count * (n : ℝ) ^ ε) * Treal := by
+      exact add_le_add le_rfl
+        (mul_le_mul_of_nonneg_right hCountMono hTnonneg)
+    _ = C_init * (n : ℝ) ^ ε +
+          C_count * C_round * ((n : ℝ) ^ ε * (n : ℝ) ^ ε) := by
+      dsimp [Treal]
+      ring
+    _ = C_init * (n : ℝ) ^ ε +
+          C_count * C_round * (n : ℝ) ^ (2 * ε) := by
+      rw [hpow2]
+    _ ≤ C_init * (n : ℝ) ^ (2 * ε) +
+          C_count * C_round * (n : ℝ) ^ (2 * ε) := by
+      exact add_le_add (mul_le_mul_of_nonneg_left hpow hC_init) le_rfl
+    _ = (C_init + C_count * C_round) * (n : ℝ) ^ (2 * ε) := by ring
 
 end HighBandBinaryQuotientTM2TotalTime
 end ThreeTen
