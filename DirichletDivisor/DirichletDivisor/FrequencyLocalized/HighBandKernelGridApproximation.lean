@@ -344,6 +344,95 @@ theorem highBandKernelFloorGrid_error
   rw [abs_le]
   constructor <;> linarith
 
+
+
+/-- The integer indices needed for frequencies in the interval [-U,U].
+The endpoints are intentionally padded by one cell on the left. -/
+def highBandKernelFloorGridIndexRange (q : ℕ) (U : ℝ) : Finset ℤ :=
+  Finset.Icc (Int.floor (-(q : ℝ) * U) - 1)
+    (Int.floor ((q : ℝ) * U))
+
+/-- A frequency bounded by U uses an index in the explicit finite grid range. -/
+theorem highBandKernelFloorGridIndex_mem_range
+    (q : ℕ) (hq : 0 < q) (U ξ : ℝ)
+    (hU : 0 ≤ U) (hξ : |ξ| ≤ U) :
+    highBandKernelFloorGridIndex q ξ ∈
+      highBandKernelFloorGridIndexRange q U := by
+  have hq0 : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
+  have hξ' := abs_le.mp hξ
+  have hargLo : -(q : ℝ) * U ≤ (q : ℝ) * ξ :=
+    mul_le_mul_of_nonneg_left hξ'.1 hq0
+  have hargHi : (q : ℝ) * ξ ≤ (q : ℝ) * U :=
+    mul_le_mul_of_nonneg_left hξ'.2 hq0
+  have hfloorHi :
+      Int.floor ((q : ℝ) * ξ) ≤ Int.floor ((q : ℝ) * U) :=
+    Int.floor_mono hargHi
+  have hfloorLoReal :
+      ((Int.floor (-(q : ℝ) * U) : ℤ) : ℝ) - 1 ≤
+        ((Int.floor ((q : ℝ) * ξ) : ℤ) : ℝ) := by
+    have hbase : ((Int.floor (-(q : ℝ) * U) : ℤ) : ℝ) ≤
+        -(q : ℝ) * U := Int.floor_le _
+    have hstep : (q : ℝ) * ξ - 1 <
+        ((Int.floor ((q : ℝ) * ξ) : ℤ) : ℝ) :=
+      Int.sub_one_lt_floor _
+    linarith
+  have hfloorLo :
+      Int.floor (-(q : ℝ) * U) - 1 ≤
+        Int.floor ((q : ℝ) * ξ) := by
+    exact_mod_cast hfloorLoReal
+  change Int.floor ((q : ℝ) * ξ) ∈
+    Finset.Icc (Int.floor (-(q : ℝ) * U) - 1)
+      (Int.floor ((q : ℝ) * U))
+  exact Finset.mem_Icc.mpr ⟨hfloorLo, hfloorHi⟩
+
+/-- Every actual band-interior frequency lies in [-U,U]. -/
+theorem highBandBandInteriorPairSet_frequency_abs_le
+    (N Y : ℕ) (U H T : ℝ) {p : ℕ × ℕ}
+    (hT : 0 < T) (hU : 0 ≤ U)
+    (hp : p ∈ highBandBandInteriorPairSet N Y U H T) :
+    |(T / (p.1 : ℝ)) *
+        ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ))| ≤ U := by
+  have hpCommon : p ∈ highBandFactorizationPairSet N Y U H :=
+    (Finset.mem_filter.mp hp).1
+  unfold highBandFactorizationPairSet at hpCommon
+  unfold windowPairSet at hpCommon
+  have hpBase := (Finset.mem_filter.mp hpCommon).1
+  have hpProd := Finset.mem_product.mp hpBase
+  have hapos : 0 < (p.1 : ℝ) := by
+    have hnat : 1 ≤ p.1 := (Finset.mem_Icc.mp hpProd.1).1
+    exact_mod_cast (lt_of_lt_of_le (by omega : 0 < 1) hnat)
+  have hInterior :
+      |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| <
+        (p.1 : ℝ) * U / T :=
+    (Finset.mem_filter.mp hp).2
+  have hscale : 0 < T / (p.1 : ℝ) :=
+    div_pos hT hapos
+  have hmul :
+      (T / (p.1 : ℝ)) *
+        |(N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)| ≤ U := by
+    have := mul_lt_mul_of_pos_left hInterior hscale
+    have hcancel :
+        (T / (p.1 : ℝ)) * ((p.1 : ℝ) * U / T) = U := by
+      field_simp
+    rw [hcancel] at this
+    exact this.le
+  rw [abs_mul, abs_of_pos hscale]
+  exact hmul
+
+/-- The actual product-fiber frequency on a band interior has an integer
+floor-grid index in the finite range determined by q and U. -/
+theorem highBandBandInteriorPairSet_gridIndex_mem_range
+    (N Y : ℕ) (U H T : ℝ) (q : ℕ) {p : ℕ × ℕ}
+    (hT : 0 < T) (hU : 0 ≤ U) (hq : 0 < q)
+    (hp : p ∈ highBandBandInteriorPairSet N Y U H T) :
+    highBandKernelFloorGridIndex q
+        ((T / (p.1 : ℝ)) *
+          ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ))) ∈
+      highBandKernelFloorGridIndexRange q U := by
+  exact highBandKernelFloorGridIndex_mem_range q hq U _
+    hU (highBandBandInteriorPairSet_frequency_abs_le
+      N Y U H hp hT hU hp)
+
 /-- Kernel evaluated at the canonical rational floor-grid point. -/
 noncomputable def highBandKernelFloorGridValue
     (q : ℕ) (ξ : ℝ) : ℝ :=
