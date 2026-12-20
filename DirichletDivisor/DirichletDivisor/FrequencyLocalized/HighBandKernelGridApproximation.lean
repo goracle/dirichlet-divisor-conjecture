@@ -234,5 +234,73 @@ theorem highBandBandInteriorPairSet_grid_error
     (highBandBandInteriorPairSet N Y U H T) grid
     hT hδ hgrid hweight
 
+
+
+/-- Aggregate grid error for the actual active dyadic interiors.  Every
+band uses its own Poisson scale and grid, but all the band-specific pair
+sets are subsets of the same common factorization pair set. -/
+theorem highBandDyadicInteriorPairSet_grid_error
+    (N Y : ℕ) (U H δ : ℝ) (J : ℕ) (grid : ℕ → ℝ → ℝ)
+    (hH : 0 < H) (hδ : 0 ≤ δ)
+    (hgrid : ∀ j ∈ Finset.range J, ∀ ξ : ℝ,
+      |ξ - grid j ξ| ≤ δ) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelGridContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p (grid j))| ≤
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) * (12 * Real.pi * δ) := by
+  let T : ℕ → ℝ := fun j => H * (2 : ℝ) ^ (j + 1)
+  let S : ℕ → Finset (ℕ × ℕ) :=
+    fun j => highBandBandInteriorPairSet N Y U H (T j)
+  have hT : ∀ j ∈ Finset.range J, 0 < T j := by
+    intro j hj
+    dsimp [T]
+    positivity
+  have hgrid' : ∀ j ∈ Finset.range J, ∀ ξ : ℝ,
+      |ξ - grid j ξ| ≤ δ := hgrid
+  have hweight : ∀ j ∈ Finset.range J, ∀ p ∈ S j,
+      (p.1 : ℝ) / T j ≤ (Y : ℝ) / H := by
+    intro j hj p hp
+    have hHT : H ≤ T j := by
+      dsimp [T]
+      have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+        one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+      calc
+        H = H * 1 := by ring
+        _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+          mul_le_mul_of_nonneg_left hpow hH.le
+    exact highBandBandInteriorPairSet_prefactor_le
+      N Y U H (T j) hH hHT hp
+  have hsubset : ∀ j ∈ Finset.range J,
+      S j ⊆ highBandFactorizationPairSet N Y U H := by
+    intro j hj p hp
+    exact (Finset.mem_filter.mp hp).1
+  have hcard : ∀ j ∈ Finset.range J,
+      (S j).card ≤ (highBandFactorizationPairSet N Y U H).card := by
+    intro j hj
+    exact Finset.card_le_card (hsubset j hj)
+  have hcardR : ∀ j ∈ Finset.range J,
+      ((S j).card : ℝ) ≤
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) := by
+    intro j hj
+    exact_mod_cast hcard j hj
+  have hW : 0 ≤ (Y : ℝ) / H := by positivity
+  have hC : 0 ≤ ((highBandFactorizationPairSet N Y U H).card : ℝ) := by
+    positivity
+  have hbound :=
+    highBandPairKernelGrid_bands_sum_error
+      (N : ℝ) δ ((Y : ℝ) / H)
+      ((highBandFactorizationPairSet N Y U H).card : ℝ)
+      J T S grid hδ hW hC hT hgrid' hweight hcardR
+  simpa [T, S] using hbound
+
 end ThreeTen
 end DirichletDivisor
