@@ -205,10 +205,11 @@ theorem quotientInitialFactorRound_successor_evalsInTime
          exact h)
       | simp [Sret, quotientMinFacStacksOver, c₁, h]
 
+  have hQuotientPositive : 0 < n / Nat.minFac n :=
+    Nat.div_pos (Nat.minFac_le hn) (Nat.minFac_pos n)
   have hcases :=
     highBand_encodeNat_positive_dispatch_cases
-      (n / Nat.minFac n)
-      (Nat.div_pos (Nat.minFac_le hn) (Nat.minFac_pos n))
+      (n / Nat.minFac n) hQuotientPositive
   rcases hcases with hterminal | heven | hodd
   · have hOutTerminal :
         SPost (quotientStack M ⟨sOUT, by decide⟩) = [true] := by
