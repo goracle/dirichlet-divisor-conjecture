@@ -159,5 +159,65 @@ theorem gaussian_rotation (β R : ℝ) (hβ : 0 < β) (hR : 0 < R) :
   rw [hdec, hray, add_sub_cancel_left]
   exact gaussian_vertical_le β R hβ hR
 
+/-- Modulus of the general quadratic phase at `a + i s`. -/
+theorem quadPhase_norm (α β a s : ℝ) :
+    ‖quadPhase α β (⟨a, s⟩ : ℂ)‖ =
+      Real.exp (-(2 * Real.pi * α * s) + 4 * Real.pi * β * a * s) := by
+  unfold quadPhase
+  rw [Complex.norm_exp]
+  congr 1
+  simp [Complex.mul_re, Complex.mul_im, pow_two]
+  ring
+
+/-- **Closing segment bound with a linear phase.**  If `α < 2βK` (`K = R√2/2`) the vertical
+closing segment has size at most `1/(2π(2βK - α))`. -/
+theorem quad_vertical_le (α β R : ℝ) (hβ : 0 < β) (hR : 0 < R)
+    (hα : α < 2 * β * (R * (Real.sqrt 2 / 2))) :
+    ‖∫ t in (0 : ℝ)..1,
+        quadPhase α β (((R : ℂ) * uRot) + (t : ℂ) *
+          (((R * (Real.sqrt 2 / 2) : ℝ) : ℂ) - ((R : ℂ) * uRot))) *
+          (((R * (Real.sqrt 2 / 2) : ℝ) : ℂ) - ((R : ℂ) * uRot))‖ ≤
+      1 / (2 * Real.pi * (2 * β * (R * (Real.sqrt 2 / 2)) - α)) := by
+  set K : ℝ := R * (Real.sqrt 2 / 2) with hK
+  have hKpos : 0 < K := by positivity
+  have hgap : 0 < 2 * β * K - α := by linarith
+  have hpt : ∀ t : ℝ, ((R : ℂ) * uRot) + (t : ℂ) * (((K : ℝ) : ℂ) - ((R : ℂ) * uRot)) =
+      (⟨K, K * (t - 1)⟩ : ℂ) := by
+    intro t
+    apply Complex.ext <;> simp [uRot, hK] <;> ring
+  have hdiff : ((K : ℝ) : ℂ) - ((R : ℂ) * uRot) = ((K : ℝ) : ℂ) * Complex.I := by
+    apply Complex.ext <;> simp [uRot, hK] <;> ring
+  have hnorm : ∀ t : ℝ,
+      ‖quadPhase α β (((R : ℂ) * uRot) + (t : ℂ) * (((K : ℝ) : ℂ) - ((R : ℂ) * uRot))) *
+        (((K : ℝ) : ℂ) - ((R : ℂ) * uRot))‖ =
+      K * Real.exp (-(2 * Real.pi * K * (2 * β * K - α)) * (1 - t)) := by
+    intro t
+    rw [hpt t, hdiff, norm_mul, quadPhase_norm, norm_mul, Complex.norm_real,
+      Complex.norm_I, mul_one, Real.norm_eq_abs, abs_of_pos hKpos, mul_comm]
+    congr 2
+    ring
+  set c : ℝ := 2 * Real.pi * K * (2 * β * K - α) with hc
+  have hcpos : 0 < c := by positivity
+  refine (intervalIntegral.norm_integral_le_integral_norm (by norm_num : (0 : ℝ) ≤ 1)).trans ?_
+  simp only [hnorm]
+  rw [intervalIntegral.integral_const_mul]
+  have h := integral_exp_one_sub_le c hcpos
+  calc K * ∫ t in (0 : ℝ)..1, Real.exp (-c * (1 - t)) ≤ K * (1 / c) :=
+        mul_le_mul_of_nonneg_left h hKpos.le
+    _ = 1 / (2 * Real.pi * (2 * β * K - α)) := by
+        rw [hc]; field_simp
+
+/-- **Rotated quadratic phase with linear term.**  For `α < 2βK`, `K = R√2/2`,
+`∫₀^K e(αx - βx²) dx` equals `e^{-iπ/4} ∫₀^R e(α r u - β (r u)²) dr` up to
+`1/(2π(2βK - α))`. -/
+theorem quad_rotation (α β R : ℝ) (hβ : 0 < β) (hR : 0 < R)
+    (hα : α < 2 * β * (R * (Real.sqrt 2 / 2))) :
+    ‖(∫ x in (0 : ℝ)..(R * (Real.sqrt 2 / 2)), quadPhase α β (x : ℂ)) -
+        uRot * ∫ r in (0 : ℝ)..R, quadPhase α β ((r : ℂ) * uRot)‖ ≤
+      1 / (2 * Real.pi * (2 * β * (R * (Real.sqrt 2 / 2)) - α)) := by
+  have hdec := quad_ray_decomposition α β (R * (Real.sqrt 2 / 2)) R hR.ne'
+  rw [hdec, add_sub_cancel_left]
+  exact quad_vertical_le α β R hβ hR hα
+
 end ThreeTen
 end DirichletDivisor
