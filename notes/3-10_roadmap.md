@@ -18,29 +18,34 @@
 > pair budget and analytic `1/N` dyadic-interior quadrature bound; the
 > fixed-point real exponential on nonpositive dyadic arguments; the dyadic
 > Gevrey-bump evaluator with explicit rounding/repeated-squaring error; and
-> normalized dyadic `eta)-sample certificates. The exact primitive
+> normalized dyadic `eta`-sample certificates. The exact primitive
 > representation `highThetaBand(v)=P(6v-5)-P(3v-5)` and its
-> `9/2)-factor weight transfer are also present.
+> `9/2`-factor weight transfer are also present.
 
 > **Live high-mode frontier:** the current tree additionally has
 > `highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes`, which
 > pins the abstract primitive/weight/phase composition to the actual
 > periodic trapezoid nodes. It still takes `primitiveApprox`, fixed-point
 > weight values, and phase values as inputs with uniform error certificates.
-> The new `FixedPointBumpMass.lean` now separates the grid exponent
-> `r=O(log log N)), argument precision `pArg=O(log N)), and output scale
+> The new `FixedPointBumpMass.lean` separates the grid exponent
+> `r=O(log log N)`, argument precision `pArg=O(log N)`, and output scale
 > `q=O(log N)`; hence its `2^(r+1))-sample mass sum can stay polylogarithmic.
-> But `bumpMassFixed_error_of_riemann` still assumes the analytic left
-> Riemann-sum error, and the file is not imported by the umbrella. Close that
-> gap using the period-2 Fourier series of `eta`: the exact zero-frequency
-> grid alias identity controls `(2/M_eta) Σ bump(t_j)-bumpMass` because
-> `bump=bumpMass*eta) and `∫ eta=1`. The same coefficient/tail work then
-> supports a certified DFT table for the nonzero modes and the uniform
-> primitive approximation. After that, instantiate modularly reduced
-> fixed-point phases and weights, target uniform kernel error `N^(-2)`
-> (the green pair multiplier is at most N), and prove the polylogarithmic
-> bit-time ledger. Do not reopen the analytic kernel alias or pair-budget
-> results.
+> The new `HighBandEtaFourierCoefficients.lean` adds the continuous
+> period-2 eta periodization, exact coefficient identity
+> `c[n]=(1/2)Fs(0,0,-n/2)`, stretched-exponential coefficient decay,
+> absolute summability, and Fourier reconstruction conditional on it.
+> Both new files are source additions after the last confirmed green build
+> and are not imported by the umbrella. The mass theorem
+> `bumpMassFixed_error_of_riemann` still assumes the analytic left
+> Riemann-sum error. Close it by formalizing the discrete grid character
+> filter and zero-frequency alias tail: `(2/M_eta) Σ bump(t_j)-bumpMass`
+> is controlled by the nonzero coefficients at multiples of `M_eta`,
+> since `bump=bumpMass*eta` and `∫ eta=1`. Then use the same coefficient
+> and DFT tail work for a certified low-mode table and uniform primitive.
+> Finally instantiate modular fixed-point phases and weights, target uniform
+> kernel error `N^(-2)` (the green pair multiplier is at most N), and prove
+> the polylogarithmic bit-time ledger. Do not reopen the analytic kernel
+> alias or pair-budget results.
 
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
