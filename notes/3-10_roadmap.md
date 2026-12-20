@@ -306,16 +306,30 @@ also user-build-confirmed green. Neither theorem yet proves an explicit
 uniform asymptotic bound for the accumulated sum. The module and umbrella
 import are user-build-confirmed green.
 
-**Remaining factoring-runtime obligations:** (1) validate the new
-source-level dispatcher suffix bound in the local build; (2) derive and prove
-a uniform majorant for the sum over all successive minFac calls, compiled
-division costs, and the per-round quadratic wrapper overhead, using the
-subexponential single-call `Nat.minFac` hypothesis and geometric cofactor
-decrease; (3) combine the uniform timed execution with the already-green
-accumulator/product correctness result and package the public combined
-machine as one `TM2OutputsInTime` witness. The public-input-to-halt
-*termination trace* is already green; the missing piece is the explicit
-global time majorant, not another reachability bridge.
+**Clean-restart total-time envelope (source-added 2026-12-20; not yet build-confirmed):**
+`HighBandBinaryQuotientTM2TotalTime.lean` now contains:
+- the exact recurrence
+  `highBandRepeatedMinFacCount q = highBandRepeatedMinFacCount (q / Nat.minFac q) + 1`;
+- a real-power envelope for the square of binary input size;
+- an explicit one-round budget bounded by the minFac bit-time plus
+  `400*(progNodeCount binaryQuotientProgram+1)*(L+1)^2`;
+- a real-valued strong-induction theorem summing a uniform per-round allowance;
+- `quotientRestartFactorization_halts_evalsInTime_rpow_envelope`, which,
+  assuming `HighBandSubexponentialBitTime M.machine.time`, bounds the total
+  clean-restart repeated-factorization execution by `C*q^(2*epsilon)`.
+This is a conditional clean-restart time result only. It has not been locally
+compiled, and it does not yet bound the initial public-input round or package
+the entire public machine as `TM2OutputsInTime`.
+
+**Remaining factoring-runtime obligations:** (1) validate the new source-level
+dispatcher suffix and clean-restart subpower proofs in the local build;
+(2) derive the matching uniform quantitative bound for the initial
+public-input round and compose it with the clean-restart estimate; (3) combine
+that full timed execution with the already-green accumulator/product
+correctness result and package the public combined machine as one
+`TM2OutputsInTime` witness. The public-input-to-halt termination trace is
+already green; the remaining work is quantitative packaging, not another
+reachability bridge.
 
 **New source-level stack-growth estimate (added 2026-12-20; local build pending):**
 `HighBandBinaryQuotientProgStackBounds.lean` proves that for any well-formed
