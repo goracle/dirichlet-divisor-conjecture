@@ -705,41 +705,42 @@ This removes the former kernel-decay bottleneck. `BandTail` proves the actual `p
 
 ---
 
-## Progress estimate (2026-12-17; effort-weighted refresh)
+## Progress estimate (2026-12-20; effort-weighted refresh)
 
-Assuming the Hiary low/middle evaluators will reuse the audited Tau Ceti-main
-snapshot (with the explicit Lean/Mathlib upgrade described in
-`3-10_tauceti_reuse_audit.md`), the best current estimate is **about
-47% of the complete self-contained deterministic (N^{3/10+o(1)})
-formalization**, with a reasonable uncertainty range of **45–50%**. This is
-an effort-weighted engineering estimate, not a theorem-coverage statistic:
-the analytic ledgers are mature, but both the actual Hiary evaluator and the
-single-run repeated-factorization machine remain substantial unfinished
-projects.
-
-The apparent progress depends strongly on the denominator:
+The best current estimate is **about 50–55% of the complete
+self-contained deterministic N^(3/10+o(1)) formalization**. This is an
+effort-weighted engineering estimate, not a theorem-coverage statistic.
+The uncertainty is dominated by the constructive Hiary evaluators and the
+final all-regime error/runtime assembly.
 
 | Milestone | Current estimate | What remains |
 |---|---:|---|
-| Analytic reduction, frequency split, low-side forest, high-band kernel and finite arithmetic identities | 85–90% | Final global error/runtime assembly and any remaining small-column interface. |
-| High-band once-per-product arithmetic, divisor generation and bit-cost ledger | 90–95% | A single fixed TM2 implementing the repeated minFac calls, not just the arithmetic trace. |
-| Low/mid Taylor blocks, coefficient bounds, phase/recombination and paper-form accuracy contracts | 100% of the *adapter/contract layer* | The Hiary quadratic/cubic evaluator programs and their accuracy/time proofs. |
-| Hiary evaluator, assuming Tau Ceti main | ~10% (2026-12-17 reassessment; see feasibility note) | Import/upgrade; specialize stationary phase, interval enclosures and radix-two FFT; prove Hiary transformations, cubic table/interpolation, concrete numerical execution and bit costs. |
-| Concrete factoring TM2 | ~80% (2026-12-19; user-build-green repeated-machine termination) | The one-call lift, quotient semantics/compiler, base-preserving wrapper, public-input first round, full restart reset, next-call reload, and strong-induction halting proof are green. Remaining: accumulator decoding/product invariant, canonical final factor output, a single-run `TM2OutputsInTime` proof, and the combined transition-overhead bound. |
-| End-to-end theorem and axiom audit | 10–15% | Combine all scales/bands, error ledgers and machine runtimes; eliminate paper-form hypotheses and check the final axioms. |
+| Analytic reduction, frequency split, small columns, low-side forest, high-band kernel/Poisson identities and arithmetic regrouping | 85–90% | Final global error/runtime assembly, evaluator interfaces, and any remaining small-column details. |
+| High-band once-per-product arithmetic, divisor generation, quotient-update and bit-cost ledger | 90–95% | The new bridge from the actual repeated-factorization TM2 runtime to this ledger still needs build validation; then connect it to global assembly. |
+| Repeated-factorization TM2, conditional on the external single-call minFac machine | 90–95% | Public-input execution, factor/product correctness, canonical output and C*n^(2*epsilon) timed-output theorem are build-green. The new machine-to-window bridge is source-added but not yet build-validated. |
+| Low-band evaluator | Accuracy/contract layer complete; bit-cost implementation incomplete | Finish certified fixed-point operations and prove the bit-cost envelope; settle the small-tau cost branch in the application. |
+| Middle-band Hiary evaluator | ~10–15% | Quadratic saddle/contour evaluation, cubic saddle/Airy terms, shared interpolation/FFT table, certified numerical execution and bit costs. The q3 half-split issue is resolved. |
+| End-to-end theorem and axiom audit | 10–15% | Combine small columns, low/mid/high modes and the Sladkey forest into one error budget and runtime theorem; audit all remaining paper-form and external hypotheses. |
 
-Thus the **mathematical reduction and cost accounting are much further
-along (roughly 80–90%) than the complete executable proof**. The principal
-remaining work is concentrated in two genuinely large pieces: the
-constructive Hiary evaluator and the one-table repeated-minimum-factor
-machine, followed by global assembly. Tau Ceti makes the evaluator project
-more tractable, but does not turn it into a small final patch.
+The repeated-factorization machine itself has made a substantial transition:
+the old open items "accumulator/product invariant", "canonical factor
+output", "single-run timed output", and "wrapper transition count" are now
+closed in the user-confirmed green build. What remains in the factoring
+slice is chiefly the direct machine-to-window bridge validation and its
+integration into the global theorem. The external single-call minFac
+subexponential-time theorem is still an explicit conditional premise, not
+a locally re-proved result.
 
-**Historical combined-table checkpoint (2026-12-17; superseded by the authoritative live checkpoint above; initial green build through commit `52df7c4`).** The quotient source program is no longer merely a disjoint compiled subroutine: the current `HighBandBinaryQuotientTM2ControllerLift.lean` builds one finite table containing the minFac machine, persistent four-phase controller, quotient syntax tree, and finite wrapper setup/return/cleanup labels. The factor-save phase captures the returned minFac factor and its bit length; setup constructs the MSB-first dividend, width markers, and padded LSB-first divisor; the quotient root is entered through the compiled statement lift. Quotient return inspects canonical `sOUT`: `[true]` takes the terminal branch, while other positive quotients are copied to both the next-input buffer and persistent cofactor. The normal path clears retained quotient stacks and re-enters the persistent input loader; the terminal path clears the work area and unused next-input buffer, restores the wrapper's initial local state, and halts with the factor accumulator. The wrapper label region is `Fin 19`, with an explicit fallback case so Lean sees a total finite dispatch.
->
-> This is a **compile/build milestone**, not yet an end-to-end correctness theorem. The custom controller statements have not yet been related by execution theorems to the arithmetic restart trace; in particular, no global invariant yet connects the delimited factor accumulator and current cofactor to `Nat.primeFactorsList`. The machine is packaged as a `FinTM2`, but there is no `TM2ComputableInTime` proof for the full loop and no proved transition overhead. Keep the external single-call minFac theorem conditional, as before.
->
-> The next implementation target is to prove the custom quotient-wrapper phases correct at the TM2 configuration level. The first source increment adds the exact criterion `encodeNat n = [true] ↔ n = 1` and a `stepAux` equation for the quotient-one output-dispatch path; these newest declarations are **awaiting local build validation**. Next prove the other output-dispatch cases and transfer/cleanup loop equations, then assemble a single-run invariant and charge each wrapper phase separately from the source `Prog.cost` bound.
+Thus the mathematical reduction and high-band arithmetic accounting are
+much further along than the entire executable proof. The dominant remaining
+risk is the actual Hiary evaluator; global regime assembly is the other
+large cross-cutting task. Tau Ceti may reduce implementation effort, but
+does not make the evaluator a small final patch.
+
+**Progress-denominator warning:** the repository contains many finished
+shared prerequisites and retired routes. Percentages above estimate the
+remaining proof/engineering effort for the stated N^(3/10+o(1)) target,
+not the fraction of source files, lines, or declarations completed.
 
 ## 3. Lean Formalization Status: What Carries Over vs. What Changes
 
