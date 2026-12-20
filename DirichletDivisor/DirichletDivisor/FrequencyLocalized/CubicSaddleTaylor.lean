@@ -172,7 +172,7 @@ theorem saddle_main_bound (i : ℕ) (c β R T : ℝ) (n : ℕ) (hn : 0 < n) (hβ
     ring
   rw [e]
   refine le_trans (norm_add_le _ _) ?_
-  refine le_trans (add_le_add_left (norm_add_le _ _) _) ?_
+  refine le_trans (add_le_add_right (norm_add_le _ _) _) ?_
   linarith [hTay, hTail, hV]
 
 end ThreeTen
