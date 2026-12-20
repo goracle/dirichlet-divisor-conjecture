@@ -304,7 +304,7 @@ theorem highBandDyadicInteriorPairSet_grid_error
 /-! ## A canonical rational frequency grid -/
 
 /-- Integer index of the lower rational grid point. -/
-def highBandKernelFloorGridIndex (q : ℕ) (ξ : ℝ) : ℤ :=
+noncomputable def highBandKernelFloorGridIndex (q : ℕ) (ξ : ℝ) : ℤ :=
   Int.floor ((q : ℝ) * ξ)
 
 /-- Rational grid point immediately below ξ, with mesh 1/q. -/
@@ -322,14 +322,16 @@ theorem highBandKernelFloorGrid_bracket
   have hceil := (Int.lt_floor_add_one ((q : ℝ) * ξ)).le
   constructor
   · apply (div_le_iff₀ hqR).2
-    simpa [highBandKernelFloorGrid, highBandKernelFloorGridIndex] using hfloor
+    have h' : (highBandKernelFloorGridIndex q ξ : ℝ) ≤ (q : ℝ) * ξ := by
+      simpa [highBandKernelFloorGridIndex] using hfloor
+    linarith [mul_comm ξ (q : ℝ)]
   · have hupper :
         (q : ℝ) * ξ ≤
           (highBandKernelFloorGridIndex q ξ : ℝ) + 1 := by
       simpa [highBandKernelFloorGridIndex] using hceil
     have hdiv :
         ξ ≤ ((highBandKernelFloorGridIndex q ξ : ℝ) + 1) / (q : ℝ) :=
-      (le_div_iff₀ hqR).2 hupper
+      (le_div_iff₀ hqR).2 (by linarith [mul_comm ξ (q : ℝ)])
     calc
       ξ ≤ ((highBandKernelFloorGridIndex q ξ : ℝ) + 1) / (q : ℝ) := hdiv
       _ = highBandKernelFloorGrid q ξ + 1 / (q : ℝ) := by
@@ -348,7 +350,7 @@ theorem highBandKernelFloorGrid_error
 
 /-- The integer indices needed for frequencies in the interval [-U,U].
 The endpoints are intentionally padded by one cell on the left. -/
-def highBandKernelFloorGridIndexRange (q : ℕ) (U : ℝ) : Finset ℤ :=
+noncomputable def highBandKernelFloorGridIndexRange (q : ℕ) (U : ℝ) : Finset ℤ :=
   Finset.Icc (Int.floor (-(q : ℝ) * U) - 1)
     (Int.floor ((q : ℝ) * U))
 
@@ -359,13 +361,14 @@ theorem highBandKernelFloorGridIndex_mem_range
       highBandKernelFloorGridIndexRange q U := by
   have hq0 : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
   have hξ' := abs_le.mp hξ
-  have hargLo : -(q : ℝ) * U ≤ (q : ℝ) * ξ :=
-    mul_le_mul_of_nonneg_left hξ'.1 hq0
+  have hargLo : -(q : ℝ) * U ≤ (q : ℝ) * ξ := by
+    have := mul_le_mul_of_nonneg_left hξ'.1 hq0
+    linarith
   have hargHi : (q : ℝ) * ξ ≤ (q : ℝ) * U :=
     mul_le_mul_of_nonneg_left hξ'.2 hq0
   have hfloorHi :
       Int.floor ((q : ℝ) * ξ) ≤ Int.floor ((q : ℝ) * U) :=
-    floor_mono hargHi
+    Int.floor_mono hargHi
   have hfloorLoReal :
       ((Int.floor (-(q : ℝ) * U) : ℤ) : ℝ) - 1 ≤
         ((Int.floor ((q : ℝ) * ξ) : ℤ) : ℝ) := by
@@ -444,8 +447,10 @@ theorem highBandKernelFloorGridValue_error
       12 * Real.pi / (q : ℝ) := by
   have hgrid := highBandKernelFloorGrid_error q hq ξ
   have h := highBandKernel_grid_error ξ (highBandKernelFloorGrid q ξ)
-    (1 / (q : ℝ)) (by positivity) hgrid
-  simpa [highBandKernelFloorGridValue] using h
+    (1 / (q : ℝ)) hgrid
+  have e : 12 * Real.pi * (1 / (q : ℝ)) = 12 * Real.pi / (q : ℝ) := by ring
+  rw [e] at h
+  exact h
 
 /-- Finite dyadic interior error for the canonical rational floor grid. -/
 theorem highBandDyadicInteriorPairSet_floorGrid_error
@@ -470,7 +475,7 @@ theorem highBandDyadicInteriorPairSet_floorGrid_error
     intro j hj ξ
     exact highBandKernelFloorGrid_error q hq ξ
   have h := highBandDyadicInteriorPairSet_grid_error
-    N Y U H (1 / (q : ℝ)) J (highBandKernelFloorGrid q)
+    N Y U H (1 / (q : ℝ)) J (fun _ => highBandKernelFloorGrid q)
     hH (by positivity) hgrid
   simpa only [show 12 * Real.pi * (1 / (q : ℝ)) =
       12 * Real.pi / (q : ℝ) by ring] using h
@@ -479,7 +484,7 @@ theorem highBandDyadicInteriorPairSet_floorGrid_error
 
 /-- A finite table is read at the floor-grid index.  Values outside the
 explicit range are irrelevant to every band-interior contribution. -/
-def highBandKernelFloorGridTable
+noncomputable def highBandKernelFloorGridTable
     (q : ℕ) (table : ℤ → ℝ) (ξ : ℝ) : ℝ :=
   table (highBandKernelFloorGridIndex q ξ)
 
@@ -521,7 +526,7 @@ theorem highBandKernelFloorGridTable_error
     _ ≤ |highBandKernel ξ - highBandKernelFloorGridValue q ξ| +
           |highBandKernelFloorGridValue q ξ -
             highBandKernelFloorGridTable q table ξ| :=
-      abs_add _ _
+      abs_add_le _ _
     _ ≤ 12 * Real.pi / (q : ℝ) + ε :=
       add_le_add hkernel htableError
 
