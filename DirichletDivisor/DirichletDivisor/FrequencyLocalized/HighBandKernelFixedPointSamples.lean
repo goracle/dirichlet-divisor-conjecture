@@ -5,6 +5,7 @@ public import DirichletDivisor.FrequencyLocalized.HighBandKernelTrapezoidError
 public import DirichletDivisor.FrequencyLocalized.FixedPointArith
 public import DirichletDivisor.FrequencyLocalized.FixedPointExpWide
 public import DirichletDivisor.FrequencyLocalized.FixedPointRealExp
+public import DirichletDivisor.FrequencyLocalized.FixedPointBump
 
 @[expose] public section
 
@@ -672,11 +673,11 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_primitive
       ‖GFx.val p (phases j) - z j‖ ≤ εz)
     (hfactor : ∀ j ∈ Finset.range M,
       highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j) =
-        (highThetaBand (v j) * (v j) ^ (-2 : ℝ) : ℂ) * z j) :
+        ((highThetaBand (v j) * (v j) ^ (-2 : ℝ) : ℝ) : ℂ) * z j) :
     |highBandKernel ξ -
         highBandKernelFixedPointTrapezoidValue p M
           (fun j => highBandKernelFixedPointSample p (weights j) (phases j))| ≤
-      highBandAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+      highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
         (4 / 3 : ℝ) *
           (1 / 2 ^ p +
             (εarith + (9 / 2 : ℝ) * εF) * (1 + εz) +
@@ -692,10 +693,24 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_primitive
           ≤ εsample := by
     intro j hj
     obtain ⟨hvlo, hvhi⟩ := hv j hj
-    have hweight :=
-      highBandKernelFixedPointWeight_error_of_primitive
-        p (v j) εF εarith primitiveApprox (weights j)
-        hvlo hvhi hεF hεarith hprimitive (harith j hj)
+    have hW := highBandKernelWeightFromPrimitive_error
+      primitiveApprox εF (v j) hεF hvlo hvhi hprimitive
+    have hweight :
+        ‖GFx.val p (weights j) -
+          ((highThetaBand (v j) * (v j) ^ (-2 : ℝ) : ℝ) : ℂ)‖ ≤
+          εarith + (9 / 2 : ℝ) * εF := by
+      have hW' : ‖((highBandKernelWeightFromPrimitive primitiveApprox (v j) : ℝ) : ℂ) -
+          ((highThetaBand (v j) * (v j) ^ (-2 : ℝ) : ℝ) : ℂ)‖ ≤ (9 / 2 : ℝ) * εF := by
+        rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+        exact hW
+      calc
+        _ = ‖(GFx.val p (weights j) -
+              ((highBandKernelWeightFromPrimitive primitiveApprox (v j) : ℝ) : ℂ)) +
+            (((highBandKernelWeightFromPrimitive primitiveApprox (v j) : ℝ) : ℂ) -
+              ((highThetaBand (v j) * (v j) ^ (-2 : ℝ) : ℝ) : ℂ))‖ := by
+          congr 1; ring
+        _ ≤ _ := norm_add_le _ _
+        _ ≤ _ := add_le_add (harith j hj) hW'
     rw [hfactor j hj]
     exact highBandKernelFixedPointSample_error
       p (weights j) (phases j)
