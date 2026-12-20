@@ -389,10 +389,16 @@ Airy-type evaluators and the rotated Gaussian are the main new analysis (no Airy
 - **Assembly of the x-integral** (`QuadAssemble`): `quad_split_le`, `quad_large_beta_assembled`,
   `quad_small_beta_assembled`, plus `quad_real_norm`, `quad_trivial_le` (`<= b`), `quad_neg_alpha_le`
   (no stationary point, `alpha < 0`).
-- **Not done**: the outer `y`-integral of Lemma 5.5 (shift of the `y`-contour with `alpha -> alpha - theta y`),
-  choice of the split point `a` against Hiary's parameters, the Fresnel/incomplete-Gamma pieces of 5.6 for
-  `x -> infinity`, the six-variable FFT table, and the global assembly.
+- **Outer-`y` integral (new source, not yet build-validated):** Claude's commit `e8d3c38` adds
+  `QuadAssemble.lemma55_neg_alpha`, proving the no-stationary-point slice `alpha < 0`, `theta >= 0`
+  over `y in [0,K]`. It bounds the double integral by the uniform inner quadratic tail times
+  `K^{j+1}`. This closes one parameter regime only; it is not a full outer-contour shift.
+- **Not done:** the remaining outer-`y` regimes/contour shift, choice of the split point `a` against
+  Hiary's parameters, the Fresnel/incomplete-Gamma pieces of 5.6 for `x -> infinity`, the six-variable
+  FFT table, and the global assembly.
 
 TM2 wrapper: the full timed public-input factorization (`InitialFactorizationTime`,
-`RestartFactorizationTime`) exists as `exists final, exists steps, Nonempty (EvalsToInTime ...) /\ final.l = none`;
-an explicit uniform majorant for the summed round budgets remains.
+`RestartFactorizationTime`) is now user-build-confirmed as `exists final, exists steps, Nonempty (EvalsToInTime ...) /\ final.l = none`.
+The newly added `ProgStackBounds` source lemma aims to bound the cleanup lengths used in each round,
+but that increment is not yet build-validated and the explicit uniform majorant for the summed
+round budgets remains open.
