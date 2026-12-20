@@ -93,6 +93,26 @@ itself is deliberately an abstract function: this isolates the analytic
 precision requirement without falsely claiming a certified fixed-point
 table or its cost has been implemented.
 
+**Periodic trapezoidal kernel evaluator (source-added after the latest green
+build; awaiting validation):** the periodized Fourier-coefficient formula
+and exact finite sampling identity are in
+`HighBandKernelFourierCoefficients.lean` and
+`HighBandKernelTrapezoid.lean`. The complex coefficient sequence is
+absolutely summable by `HighBandKernelFourierSummability.lean`, using the
+Gevrey stretched-exponential bound. `HighBandKernelTrapezoidError.lean`
+then proves a normalized real-kernel quadrature error
+`2*C0*exp(-sqrt(M)/4)*sum_{n>=0}(n+1)^(-2)` for M>=256 and 8U<=3M,
+and propagates it through the actual dyadic band-interior sum with the
+common once-per-product pair-set multiplier
+`J*|P_common|*(Y/H)`. This is the first explicit exponentially accurate
+numerical kernel approximation wired into the high-band cost geometry.
+
+**Next checkpoint:** validate the coefficient summability and trapezoidal
+error/application modules in the next full build. Then instantiate U as
+`9(log N)^2`, select M on the `O((log N)^2)` scale, and prove the certified
+fixed-point/series cost of the M sample evaluations. This remains high-mode
+work; the external single-call minFac theorem remains the explicit
+conditional factoring premise.
 **Next checkpoint:** build-validate the clean
 `N^(3/10+eta)` factoring-work corollary and the three new kernel modules.
 The floor-grid/table interface also now proves that actual band-interior
