@@ -102,7 +102,12 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
             ∧ final.stk (factorAccumulator M) =
                 quotientFactorAccumulatorPush M
                   (Computability.encodeNat (Nat.minFac q)).reverse
-                  (S (factorAccumulator M)))
+                  (S (factorAccumulator M))
+            ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+            ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+            ∧ final.stk (nextInputBuffer M) = []
+            ∧ final.stk (persistentCofactor M) = []
+            ∧ final.stk (persistentCopyScratch M) = [])
           ∨ (∃ tail : List Bool,
             final.l = some (Sum.inr (.inl (true, true)))
             ∧ final.var = quotientEmbedState M none
@@ -621,7 +626,9 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
 
     refine ⟨terminalFinal, hBranch'.steps, ?_, Or.inl rfl, ?_, ?_⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
-    · exact Or.inl ⟨rfl, hterminal, hTerminalAccumulator⟩
+    · exact Or.inl ⟨rfl, hterminal, hTerminalAccumulator,
+        hQuotientFinalEmpty, hMinFacFinalEmpty,
+        hNextFinalEmpty, hCofactorFinalEmpty, hCopyFinalEmpty⟩
     · refine ⟨by simpa [cofactorBits, width] using hBranch'Bound, ?_⟩
       have hTerminalCopy :
           terminalFinal.stk (persistentCopyScratch M) =
