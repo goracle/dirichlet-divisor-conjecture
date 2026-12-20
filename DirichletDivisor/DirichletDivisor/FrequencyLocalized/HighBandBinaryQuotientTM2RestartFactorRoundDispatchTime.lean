@@ -437,14 +437,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
               (quotientStack M ⟨sQ, by decide⟩) [])
             (nextInputBuffer M) [] }
 
-    have hBranch' :
-        StateTransition.EvalsTo
-          (Turing.TM2.step (highBandMinFacQuotientProgram M))
-          { l := some (Sum.inr quotientPrepareNextInputLabel)
-            var := quotientReturnState M
-            stk := SPost }
-          (some terminalFinal) := by
-      simpa [terminalFinal] using hBranch
+    obtain ⟨hBranch', hBranchCastSteps⟩ :=
+      evalsTo_cast_end hBranch (by rfl)
 
     let hAll := StateTransition.EvalsTo.trans
       (Turing.TM2.step (highBandMinFacQuotientProgram M))
@@ -483,9 +477,7 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     have hBranch'Bound :
         hBranch'.steps ≤
           2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
-      have hBranchStepEq : hBranch'.steps = hBranch.steps := by
-        rfl
-      rw [hBranchStepEq]
+      rw [hBranchCastSteps]
       omega
 
     refine ⟨terminalFinal, hBranch'.steps, ?_, Or.inl rfl, ?_, ?_⟩
@@ -564,20 +556,12 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         stk := quotientNonterminalRestartResultStacks M
           (quotientEvenNonterminalDispatchStacks M SPost tail) tail [false] }
 
-    have hBranch' :
-        StateTransition.EvalsTo
-          (Turing.TM2.step (highBandMinFacQuotientProgram M))
-          { l := some (Sum.inr quotientPrepareNextInputLabel)
-            var := quotientReturnState M
-            stk := SPost }
-          (some evenFinal) := by
-      simpa [evenFinal] using hBranch
+    obtain ⟨hBranch', hBranchCastSteps⟩ :=
+      evalsTo_cast_end hBranch (by rfl)
     have hBranch'Bound :
         hBranch'.steps ≤
           2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
-      have hBranchStepEq : hBranch'.steps = hBranch.steps := by
-        rfl
-      rw [hBranchStepEq]
+      rw [hBranchCastSteps]
       exact hBranchBound
 
     let hAll := StateTransition.EvalsTo.trans
@@ -723,20 +707,12 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         stk := quotientNonterminalRestartResultStacks M
           (quotientOddAfterSecondScratchPush M SPost bit tail) tail [bit, true] }
 
-    have hBranch' :
-        StateTransition.EvalsTo
-          (Turing.TM2.step (highBandMinFacQuotientProgram M))
-          { l := some (Sum.inr quotientPrepareNextInputLabel)
-            var := quotientReturnState M
-            stk := SPost }
-          (some oddFinal) := by
-      simpa [oddFinal] using hBranch
+    obtain ⟨hBranch', hBranchCastSteps⟩ :=
+      evalsTo_cast_end hBranch (by rfl)
     have hBranch'Bound :
         hBranch'.steps ≤
           2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
-      have hBranchStepEq : hBranch'.steps = hBranch.steps := by
-        rfl
-      rw [hBranchStepEq]
+      rw [hBranchCastSteps]
       exact hBranchBound
 
     let hAll := StateTransition.EvalsTo.trans
