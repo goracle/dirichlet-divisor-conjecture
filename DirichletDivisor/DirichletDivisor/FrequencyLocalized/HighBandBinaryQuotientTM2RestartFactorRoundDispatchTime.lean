@@ -60,9 +60,12 @@ executes the real quotient-one / even / odd post-division branch.
 
 The result contains one EvalsToInTime witness for the entire combined
 finite-table execution. Its time allowance is the factor-round majorant plus
-the exact number of additional branch transitions. In the terminal case the
-endpoint is halt; in the nonterminal cases the endpoint is the persistent
-restart port. -/
+the actual number of additional branch transitions. The theorem also bounds
+that dispatcher suffix uniformly by
+2*L + 5*B(L+1) + 10 = 70*L^2 + 287*L + 260, where
+L = (encodeNat q).length and B(w) = 14*w^2 + 29*w + 7. In the terminal
+case the endpoint is halt; in the nonterminal cases the endpoint is the
+persistent restart port. -/
 theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     (M : HighBandMinFacMachine)
     (S : QuotientControllerGadgetStacks M)
