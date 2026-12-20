@@ -1,0 +1,215 @@
+# High-band primitive evaluator: spectral construction plan
+
+Status: design checkpoint, not yet Lean-formalized. The source baseline
+through `41301721` is user-confirmed build-green; this note identifies the
+next high-band numerical layer without reopening the analytic trapezoid or
+factorization-machine proofs.
+
+## 1. Target and exact reduction
+
+The active cutoff is already represented exactly by the normalized bump
+primitive:
+```
+P(x) = ∫ u in (-1)..x, eta u
+highThetaBand(v) = P(6*v - 5) - P(3*v - 5)
+```
+For `v ∈ [2/3,2]`, the two endpoints lie in `[-3,1]` and `[-1,7]`.
+Clamp an endpoint to `[-1,1]` before numerical evaluation. Since `eta`
+vanishes outside `[-1,1]`, `P(x)=0` for `x≤-1` and `P(x)=1` for
+`x≥1`; the latter uses the normalization `∫[-1,1] eta = 1`.
+
+The existing `highThetaBand_primitiveApprox_error` and
+`highBandKernelWeightFromPrimitive_error` then give the full real kernel
+weight error `≤ 9*eps/2` from a uniform primitive error `eps`. The
+newer `highBandKernelFixedPointTrapezoid_total_error_of_primitive`
+composes this endpoint-weight certificate with fixed-point phase and
+sample multiplication. This is still an adapter: the hypothesis
+`primitiveApprox` must be replaced by a concrete finite evaluator.
+
+## 2. Period-2 Fourier representation of eta
+
+Periodize `eta` on the circle of length 2. Its Fourier coefficients, in
+the convention
+```
+eta(x) = Σ n : ℤ, c[n] * exp(π * I * n * x),
+c[n] = (1/2) * ∫[-1,1] eta(u) * exp(-π * I * n * u) du,
+```
+satisfy the exact identity
+```
+c[n] = (1/2) * Fs(0, 0, -(n : ℝ) / 2).
+```
+Here `fc(0,0)=eta`, and `Fs_eq_hk0` identifies the integral with the
+existing oscillatory transform. Therefore `Fs_norm_le_exp` yields
+```
+‖c[n]‖ ≤ 2^15 * exp(-sqrt(2 * |n|)).
+```
+The endpoint values are zero, so the periodization is continuous; the
+displayed bound also gives absolute summability and uniform convergence of
+the Fourier series.
+
+For `x ∈ [-1,1]`, integrate the finite Fourier series explicitly:
+```
+P_K(x) = c[0] * (x + 1)
+       + Σ 0<|n|≤K, c[n] *
+           (exp(π * I * n * x) - (-1)^n) / (π * I * n).
+```
+Since `c[0]=1/2), the zero mode is exact. The uniform truncation error is
+```
+|P(x) - P_K(x)| ≤ 2 * Σ |n|>K ‖c[n]‖.
+```
+An integral-test bound for the right side is
+`O((1+sqrt(K))*exp(-sqrt(2*K)))`. Thus `K=C*(log N)^2`, with a
+sufficiently large fixed C, makes the primitive truncation error
+`N^(-A)` for any selected constant A.
+
+## 3. Recover the low Fourier coefficients from certified dyadic samples
+
+Choose an even power of two `M_eta=2^r` with `M_eta ≥ 4*K`, and use
+```
+t[j] = -1 + 2*j/M_eta = (2*j - M_eta) / 2^r.
+```
+These are exactly dyadic inputs. For `j>0`, the integer numerator
+`U[j]=2*j-M_eta` satisfies `U[j]^2 < 2^(2*r)`, so
+`highBandKernelFixedPointEtaDyadic_error` applies with `p=r`.
+The endpoint `j=0` is handled by the exact value `eta(-1)=0`.
+
+Define the discrete coefficient
+```
+d_M[n] = (1/M_eta) * Σ j in range(M_eta),
+           eta(t[j]) * exp(-π * I * n * t[j]).
+```
+Because M_eta is even, the finite geometric sum gives the exact alias
+identity
+```
+d_M[n] = Σ ell : ℤ, c[n + ell*M_eta].
+```
+For `|n|≤K≤M_eta/4`, every noncentral alias obeys
+`|n+ell*M_eta| ≥ (3/4)*|ell|*M_eta`. The coefficient decay above
+therefore bounds the DFT alias error by
+```
+|d_M[n] - c[n]| ≤
+  2^16 * Σ ell≥1 exp(-sqrt(3*ell*M_eta/2)),
+```
+which is exponentially small in `sqrt(M_eta)`, up to a reciprocal-
+polynomial factor. This is again `N^(-A)` for
+`M_eta=C'(log N)^2`.
+
+A direct DFT costs `O(K*M_eta)=O(log^4 N)` fixed-point operations. That
+is already polylogarithmic and is preferable to introducing an FFT proof
+for this small table. The normalization by `M_eta=2^r` is an exact binary
+shift.
+
+## 4. Normalization constant is a real implementation dependency
+
+The current dyadic `eta)-sample theorem assumes a certified
+`massInv ≈ bumpMass^(-1)`; it does not construct that value. Do not leave
+this as a free numerical oracle.
+
+Construct `bumpMass` itself from the unnormalized dyadic bump evaluator:
+```
+mass_M = (2/M_eta) * Σ j in range(M_eta), bump(t[j]).
+```
+This is the period-2 trapezoidal rule for `bump`. Since
+`bump = bumpMass * eta`, its Fourier coefficients inherit the same
+stretched-exponential decay, with an extra factor bounded by
+`bumpMass ≤ 2`. The alias-tail theorem therefore gives a certified
+`mass_M - bumpMass` bound. The fixed-point bump sample error transfers
+through the normalized mean without an M factor. Finally, use
+`bumpMass ≥ 1/4` and rounded integer division to construct a fixed-point
+reciprocal certificate. Once the mass approximation error is at most
+`1/8`, the approximation is at least `1/8`, so
+`|mass_M^(-1)-bumpMass^(-1)| ≤ 32*|mass_M-bumpMass|`
+before adding the final integer-division rounding error.
+
+This closes the dependency of `highBandKernelFixedPointEtaDyadic_error`
+on an actual finite algorithm rather than an assumed `massInv`.
+
+## 5. Fixed-point phase and endpoint details
+
+There are three phases to certify: the DFT characters
+`exp(-π*I*n*t[j])`, the primitive endpoint characters
+`exp(π*I*n*x)`, and the outer kernel oscillation
+`exp(2π*I*xi*v)`.
+
+Keep the argument of `expIwide` in its supported interval. This is easy
+with exact modular reduction:
+
+- For a dyadic `x=U/2^p`, reduce `n*U` modulo `2^(p+1)` to a
+  signed residue in `[-2^p,2^p]`. This preserves
+  `exp(π*I*n*x)` and leaves its angle in `[-π,π]`.
+- For the DFT grid, apply the same reduction to `n*U[j]`.
+- For the outer kernel phase, reduce the rational number `xi*v` modulo
+  1 to `[-1/2,1/2]`; its angle is then in `[-π,π]`.
+
+Use `FixedPointPi.piFx_error` to approximate pi and then the existing
+`expIwide`/phase wrapper. For a non-dyadic kernel quadrature endpoint,
+round the clamped endpoint to the nearest dyadic point first. Since
+`0≤eta≤4`, the exact primitive is 4-Lipschitz, so endpoint rounding by
+`2^(-p-1)` costs at most `2^(1-p)` in the primitive. Evaluate the
+finite Fourier primitive at that same rounded point, with its phase
+arithmetic error charged separately.
+
+The product error lemma currently hard-codes a real-weight bound of
+`9/4`, appropriate to `highThetaBand(v)*v^(-2)`. For the eta DFT table,
+either prove the same product estimate with the bound `4`, or generalize
+that helper to an arbitrary nonnegative weight bound.
+
+## 6. Precision and global error budget
+
+The existing pair-set transfer theorem multiplies a uniform kernel error
+by
+`J * |P_common| * (Y/H)`, and the green pair-budget theorem bounds this
+factor by `N`. Therefore target a uniform numerical kernel error
+`eps_kernel ≤ N^(-2)`; its total contribution is then at most `1/N`.
+
+A conservative precision choice is
+`p ≥ 2*log2(N) + O(log log N)`. The bump evaluator's existing repeated-
+squaring condition, with `k=2*p`,
+```
+4^(2*p) * (2*(q+4)+1) ≤ 2^q / 2^p,
+```
+is met by `q = 5*p + O(log p)`. Both are `O(log N)`-bit precisions.
+Choose the Fourier cutoff and DFT grid constants so their two stretched-
+exponential tails are also below a separately allocated `N^(-A)) budget.
+Use the existing sample-product, normalized-mean, and kernel-pair transfer
+lemmas to add the rounding, phase, primitive, and alias errors without
+introducing an M factor into a normalized mean.
+
+## 7. Bit-time accounting and proposed Lean file order
+
+With `K,M_eta=O(log^2 N)`, the coefficient table costs
+`O(log^4 N)` fixed-point operations by a direct DFT. Each primitive
+evaluation costs `O(K)=O(log^2 N)` terms; the high-band quadrature uses
+`O(log^2 N)` nodes, so a complete kernel approximation costs
+`O(log^4 N)` operations. Each fixed-point word has `O(log N)` bits;
+schoolbook multiplication therefore gives a polynomial in `log N) bit
+cost per operation. The complete evaluator remains a polylogarithmic
+factor, absorbable in the existing `N^(3/10+o(1))` high-band arithmetic
+ledger. The coefficient table is constructed once per input precision
+and reused across all product pairs and dyadic bands.
+
+Suggested implementation sequence:
+
+1. `HighBandEtaFourierCoefficients.lean`: period-2 periodization,
+   coefficient identity `c[n]=(1/2)*Fs(0,0,-n/2)`, and stretched-
+   exponential coefficient bound.
+2. `HighBandEtaFourierTail.lean`: explicit absolute coefficient tails
+   and the exact dyadic-grid DFT alias identity/bound.
+3. `HighBandEtaMassFixedPoint.lean`: compute `bumpMass` and its
+   reciprocal certificate from the unnormalized dyadic bump samples.
+4. `HighBandEtaFixedPointDFT.lean`: construct the fixed-point low
+   coefficient table, including character and multiplication errors.
+5. `HighBandEtaPrimitive.lean`: define `P_K`, prove its uniform error,
+   and handle endpoint clamping/rounding.
+6. `HighBandKernelFixedPointEvaluator.lean`: instantiate actual weight
+   and phase tables at kernel nodes and invoke
+   `highBandKernelFixedPointTrapezoid_total_error_of_primitive` and
+   `highBandDyadicInteriorPairSet_fixedPointKernel_sum_error`.
+7. `FixedPointBitCost.lean` and a high-band cost wrapper: count the
+   DFT, primitive, phase, and product operations in bits and feed the
+   result into the existing once-per-product ledger.
+
+The high-risk proof obligations are now explicit: the period-2 Fourier
+coefficient/alias formalization, construction of `bumpMass^(-1)`, and
+fixed-point phase/bit-cost bookkeeping. No part of this note is being
+claimed as build-validated Lean code.
