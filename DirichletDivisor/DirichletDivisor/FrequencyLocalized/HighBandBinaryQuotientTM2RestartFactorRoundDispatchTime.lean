@@ -4,6 +4,7 @@ public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Resta
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2PostDivisionArithmetic
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2DispatchTime
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2TerminalTime
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2CleanupLengthBound
 
 @[expose] public section
 
@@ -45,6 +46,7 @@ open HighBandBinaryQuotientComposition
 open HighBandBinaryQuotientTM2RestartFactorRoundTime
 open HighBandBinaryQuotientTM2DispatchTime
 open HighBandBinaryQuotientTM2TerminalTime
+open HighBandBinaryQuotientTM2CleanupLengthBound
 
 private theorem evalsTo_cast_end
     {C : Type*} {step : C → Option C} {a b b' : C}
@@ -125,7 +127,11 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
             ∧ final.stk (factorAccumulator M) =
                 quotientFactorAccumulatorPush M
                   (Computability.encodeNat (Nat.minFac q)).reverse
-                  (S (factorAccumulator M)))) := by
+                  (S (factorAccumulator M))))
+        ∧ extraSteps ≤
+          2 * (Computability.encodeNat q).length +
+            5 * quotientDivisionStackLengthBound
+              ((Computability.encodeNat q).length + 1) + 10 := by
   classical
   let cofactorBits := Computability.encodeNat q
   let factorBits := Computability.encodeNat (Nat.minFac q)
@@ -234,6 +240,21 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
               highBandBinaryValueLSB factorBits) := hSourceExec.1
       _ = Computability.encodeNat (q / Nat.minFac q) := by
         rw [hDividendValue, hDivisorValue]
+
+  have hOutputWidth :
+      (Computability.encodeNat (q / Nat.minFac q)).length ≤ width := by
+    calc
+      (Computability.encodeNat (q / Nat.minFac q)).length =
+          (SPost (quotientStack M ⟨sOUT, by decide⟩)).length := by
+            rw [hOut]
+      _ = ((binaryQuotientProgram.exec source) sOUT).length := by
+            exact congrArg List.length
+              (quotientResultWrapperStacks_at_quotient
+                M S₄ source ⟨sOUT, by decide⟩)
+      _ ≤ dividend.length :=
+        binaryQuotientProgram_output_length_le
+          width d marks dividend source hInput
+      _ = width := by simp [dividend, width]
 
   have hNextAtDivision : S₄ (nextInputBuffer M) = [] := by
     exact quotientSetupAtDivision_nextInput
@@ -372,6 +393,26 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       quotientTerminalBranch_evalsTo M SPost (quotientReturnState M)
         nrBits wBits dBits rBits seenBits
         hOutTerminal hNextPost hQPost rfl rfl rfl rfl rfl
+
+    have hTerminalCleanupBounds :=
+      quotientResultWrapperStacks_fiveCleanupStackLengths_le
+        M S₄ source width d marks dividend hInput
+        (by simp [dividend, width])
+    have hNRBound : nrBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [nrBits, SPost] using hTerminalCleanupBounds.1
+    have hWBound : wBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [wBits, SPost] using hTerminalCleanupBounds.2.1
+    have hDBound : dBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [dBits, SPost] using hTerminalCleanupBounds.2.2.1
+    have hRBound : rBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [rBits, SPost] using hTerminalCleanupBounds.2.2.2.1
+    have hSeenBound : seenBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [seenBits, SPost] using hTerminalCleanupBounds.2.2.2.2
+    have hBranchBound :
+        hBranch.steps ≤
+          5 * quotientDivisionStackLengthBound width + 10 := by
+      rw [hBranchSteps]
+      omega
 
     let terminalFinal : Turing.TM2.Cfg
         (QuotientLiftGlobalAlphabet M)
