@@ -228,12 +228,12 @@ theorem quotientRestartFactorization_halts_evalsInTime
           M q hq S state hInv
       rcases hRoundResult.1 with hTerminal | hRestart
       · rcases hTerminal with
-          ⟨_hLabel, hState, _hEncoding, _hAccumulator, hQuotientEmpty,
+          ⟨hLabel, hState, _hEncoding, _hAccumulator, hQuotientEmpty,
             hMinFacEmpty, hNextEmpty, hCofactorEmpty, hCopyEmpty⟩
         exact ⟨roundFinal,
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
-          hRoundTime, rfl, hState, hQuotientEmpty, hMinFacEmpty,
+          hRoundTime, hLabel, hState, hQuotientEmpty, hMinFacEmpty,
           hNextEmpty, hCofactorEmpty, hCopyEmpty⟩
       · rcases hRestart with
           ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant,
