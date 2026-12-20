@@ -316,7 +316,6 @@ theorem cubicPhase_norm (j : ℕ) (c x : ℝ) (y : ℂ) :
   rw [norm_mul, norm_pow, Complex.norm_exp]
   congr 2
   simp [Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im]
-  ring
 
 theorem vertical_cube_im (K s : ℝ) :
     (((⟨K, s⟩ : ℂ)) ^ 3).im = 3 * K ^ 2 * s - s ^ 3 := by
