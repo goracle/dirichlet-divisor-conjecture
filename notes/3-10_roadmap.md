@@ -162,8 +162,8 @@ combined-table labels. For a remaining quotient suffix `bits` and dispatcher
 seed `seedScratch`, streaming costs `|bits|+1`, and restoring the scratch
 word `bits.reverse ++ seedScratch` costs `|bits|+|seedScratch|+1`.
 The theorem ends at the real five-stack restart-cleanup entry and retains the
-live wrapper stack snapshot. Its source and aggregator import are committed,
-but this new theorem awaits the next local build.
+live wrapper stack snapshot. The user has confirmed the full repository build
+green with the theorem and its aggregator import.
 
 **Timed complete nonterminal restart suffix (user-confirmed green, 2026-12-20):**
 `HighBandBinaryQuotientTM2NonterminalCleanupTime.lean` composes all five
@@ -184,8 +184,8 @@ transition. It also composes each one-step prefix with the exact timed
 nonterminal stream/restore/five-stack-cleanup suffix, returning prefix,
 suffix, and whole-run witnesses with the additive step-count identity.
 The two branches differ in their scratch seed (`[false]` versus
-`[bit,true]`) but use the same timed suffix. The source and umbrella import
-are committed, but the module awaits local build validation.
+`[bit,true]`) but use the same timed suffix. The user has confirmed the
+full repository build green with this module and its umbrella import.
 
 **Timed restart-loader bridge (source-added; awaiting build validation):**
 `HighBandBinaryQuotientTM2RestartLoadTime.lean` upgrades the existing
@@ -214,8 +214,8 @@ therefore has an exact cost of
 `1 + (|sNR|+1) + (|sW|+1) + (|sD|+1) + (|sR|+1) + (|sSEEN|+1) + 2 + 2`,
 where the last two terms are the singleton `sQ` clear and singleton
 next-input drain, respectively. The endpoint is the actual halted global
-configuration and preserves the factor accumulator. The source and umbrella
-import are committed, but this module awaits local build validation.
+configuration and preserves the factor accumulator. The user has confirmed
+the full repository build green with this module and its umbrella import.
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
