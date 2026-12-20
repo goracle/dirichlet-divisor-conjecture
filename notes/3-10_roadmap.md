@@ -220,8 +220,9 @@ and the existing factor-round setup/compiler majorant. Its endpoint is the
 compiled quotient-program return configuration. The theorem now also exposes
 the exact `HighBandBinaryQuotientSetupStart` contract for that same return
 snapshot, allowing the post-division arithmetic proof to consume precisely
-the stacks that were timed. The user has confirmed the full repository build
-green for the factor-round theorem and its setup-contract extension.
+the stacks that were timed. The user confirmed the base timed factor-round theorem green. A follow-up
+source edit exposes the exact setup contract for that return snapshot; this
+extension awaits local build validation.
 
 **Timed complete factor round plus post-division dispatch (source-added; awaiting build validation):**
 `HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime.lean` uses the
