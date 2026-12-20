@@ -164,13 +164,12 @@ theorem entireO0_error (p : ℕ) (vn vd sn sd : ℕ)
     have : (sd : ℝ) ≠ 0 := by positivity
     have : (vd : ℝ) ≠ 0 := by positivity
     field_simp
-    ring
   have h := sqrtRatFx_error p _ _ (by positivity) c hc0 hc
   apply val_diag_error
   have e : (((-(sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℤ) : ℤ)) : ℝ) / 2 ^ p -
-      (-c) = (sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℝ) / 2 ^ p - c := by
+      (-c) = -((sqrtRatFx p ((vn * sd) ^ 2) (2 * (vd * sn) ^ 2) : ℝ) / 2 ^ p - c) := by
     push_cast; ring
-  rw [e]
+  rw [e, abs_neg]
   exact h
 
 /-- Fixed-point `w = π v²/σ` for `σ = sn/sd`, `v = vn/vd`. -/
@@ -200,11 +199,12 @@ theorem wFxRat_error (p P : ℕ) (vn vd sn sd : ℕ)
     push_cast
     field_simp
   rw [hXd] at h1
+  have h1' : |(wFxRat p P vn vd sn sd : ℝ) - (piFx P : ℝ) / 2 ^ P * q * 2 ^ p| ≤ 1 / 2 := h1
   have hw : mordellW ((sn : ℝ) / sd) ((vn : ℝ) / vd) = Real.pi * q := by
     unfold mordellW
     rw [hq, mul_div_assoc]
-  rw [hw]
-  generalize (wFxRat p P vn vd sn sd : ℝ) = r at h1 ⊢
+  rw [hw, ← hq]
+  generalize (wFxRat p P vn vd sn sd : ℝ) = r at h1' ⊢
   have key : r / 2 ^ p - Real.pi * q =
       (r - (piFx P : ℝ) / 2 ^ P * q * 2 ^ p) / 2 ^ p +
         ((piFx P : ℝ) / 2 ^ P - Real.pi) * q := by
@@ -220,7 +220,6 @@ theorem wFxRat_error (p P : ℕ) (vn vd sn sd : ℕ)
       20 * ((P : ℝ) + 1) / 2 ^ P * q := by
     rw [abs_mul, abs_of_nonneg hq0]
     exact mul_le_mul_of_nonneg_right hpi hq0
-  rw [hq] at a2
   linarith
 
 end ThreeTen

@@ -475,9 +475,7 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_canonical
   have hMreal :
       (256 : ℝ) ≤ (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) := by
     calc
-      (256 : ℝ) = 64 * 4 := by norm_num
-      _ ≤ 64 * (Real.log (N : ℝ)) ^ 2 :=
-        mul_le_mul_of_nonneg_left (by nlinarith) (by norm_num)
+      (256 : ℝ) ≤ 256 * (Real.log (N : ℝ)) ^ 2 := by nlinarith
       _ ≤ (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) := hMlower
   have hM : 256 ≤ highBandKernelDyadicNodeCount (N : ℝ) := by
     exact_mod_cast hMreal
@@ -493,7 +491,7 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_canonical
   exact highBandDyadicInteriorPairSet_trapezoid_error
     N Y (9 * (Real.log (N : ℝ)) ^ 2) H J
     (highBandKernelDyadicNodeCount N)
-    hH (by positivity) hM hwindow
+    hH (mul_nonneg (by norm_num) (sq_nonneg _)) hM hwindow
 
 
 
@@ -526,7 +524,7 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
       1 / (N : ℝ) := by
   have hNexp : Real.exp 2 ≤ (N : ℝ) :=
     le_trans (le_max_left _ _) hN
-  have hNpos : 0 < (N : ℝ) := lt_trans (by norm_num) hNexp
+  have hNpos : 0 < (N : ℝ) := lt_of_lt_of_le (Real.exp_pos 2) hNexp
   have hlog : 2 ≤ Real.log (N : ℝ) := by
     have h := Real.log_le_log (Real.exp_pos 2) hNexp
     simpa using h
@@ -538,7 +536,7 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
           (highBandKernelDyadicNodeCount N : ℝ) := by
       calc
         16 * (Real.log (N : ℝ)) ^ 2 ≤
-            256 * (Real.log (N : ℝ)) ^ 2 := by positivity
+            256 * (Real.log (N : ℝ)) ^ 2 := by nlinarith [sq_nonneg (Real.log (N : ℝ))]
         _ ≤ (highBandKernelDyadicNodeCount N : ℝ) := hMlower
     have hsqrt := Real.sqrt_le_sqrt hsq
     have hsqroot :
@@ -560,9 +558,9 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
   let E : ℝ :=
     Real.exp (-Real.sqrt (highBandKernelDyadicNodeCount N : ℝ) / 4)
   have hB : B ≤ (N : ℝ) := by simpa [B] using hBudget
-  have hA0 : 0 ≤ A := by
-    dsimp [A]
-    positivity
+  have hA0 : 0 ≤ A :=
+    mul_nonneg (mul_nonneg (by norm_num) highBandAliasFourierConstant_pos.le)
+      (tsum_nonneg (fun n => by positivity))
   have hE0 : 0 ≤ E := by
     dsimp [E]
     exact Real.exp_nonneg _
@@ -603,7 +601,7 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
               (H * (2 : ℝ) ^ (j + 1)),
             highBandPairKernelApproxContribution (N : ℝ)
               (H * (2 : ℝ) ^ (j + 1)) p
-              (highBandKernelTrapezoidValue (highBandKernelDyadicNodeCount N))| ≤
+              (highBandKernelTrapezoidValue (highBandKernelDyadicNodeCount N)))| ≤
         B * (A * E) := by
     calc
       _ ≤ B *
