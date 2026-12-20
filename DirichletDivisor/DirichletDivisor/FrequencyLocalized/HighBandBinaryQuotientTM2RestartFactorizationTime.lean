@@ -95,24 +95,27 @@ theorem quotientRestartFactorRound_successor_evalsInTime
         ∧ extraSteps ≤
           2 * (Computability.encodeNat q).length +
             5 * quotientDivisionStackLengthBound
-              ((Computability.encodeNat q).length + 1) + 10 := by
+              ((Computability.encodeNat q).length + 1) + 10
+        ∧ final.stk (persistentCopyScratch M) = [] := by
   have hq0 : 0 < q := by omega
   obtain ⟨final, extraSteps, hTime, _hControl, hOutcome⟩ :=
     quotientRestartFactorRoundAndDispatch_evalsInTime
       M S state q (Computability.encodeNat q).reverse
       hInv.quotientEmpty hInv.minFacEmpty hInv.nextInput
-      hInv.persistentCofactor hInv.persistentCopyScratchEmpty
-      (by simp [List.reverse_reverse]) hq0
+      hInv.persistentCofactor (by simp [List.reverse_reverse])
+      hInv.persistentCopyScratchEmpty hq0
   have hOneEncoding : Computability.encodeNat (1 : ℕ) = [true] := by
     first | rfl | decide | simp [Computability.encodeNat, Computability.encodeNum]
   have hQuotientPositive : 0 < q / Nat.minFac q :=
     Nat.div_pos (Nat.minFac_le hq0) (Nat.minFac_pos q)
   have hExtraBound := hOutcome.2.1
   have hCopyBound := hOutcome.2.2
+  have hCopyEmpty : final.stk (persistentCopyScratch M) = [] := by
+    rw [hCopyBound, hInv.persistentCopyScratchEmpty]
   rcases hOutcome.1 with hterminal | heven | hodd
   · exact ⟨final, extraSteps, hTime,
       Or.inl ⟨hterminal.1, hterminal.2.1, hterminal.2.2⟩,
-      hExtraBound⟩
+      hExtraBound, hCopyEmpty⟩
   · obtain ⟨tail, hLab, hVar, hEnc, hQE, hMFE, hNB, hCof, hAcc⟩ := heven
     have hQuotientNeOne : q / Nat.minFac q ≠ 1 := by
       intro hOne
@@ -144,7 +147,7 @@ theorem quotientRestartFactorRound_successor_evalsInTime
       ⟨hQE, hMFE, hCopy', hNext', hCofactor'⟩
     exact ⟨final, extraSteps, hTime,
       Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩,
-      hExtraBound⟩
+      hExtraBound, hCopyEmpty⟩
   · obtain ⟨bit, tail, hLab, hVar, hEnc, hQE, hMFE, hNB, hCof, hAcc⟩ := hodd
     have hQuotientNeOne : q / Nat.minFac q ≠ 1 := by
       intro hOne
@@ -176,7 +179,7 @@ theorem quotientRestartFactorRound_successor_evalsInTime
       ⟨hQE, hMFE, hCopy', hNext', hCofactor'⟩
     exact ⟨final, extraSteps, hTime,
       Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩,
-      hExtraBound⟩
+      hExtraBound, hCopyEmpty⟩
 
 /-- Strong induction on the remaining cofactor composes all timed rounds.
 The total allowance is the sum of the per-round factor/dispatch allowances
@@ -213,7 +216,7 @@ theorem quotientRestartFactorization_halts_evalsInTime
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
           hRoundTime, hTerminal.1, by
-            rw [hRoundResult.2.2, hInv.persistentCopyScratchEmpty]⟩
+            hRoundResult.2.2⟩
       · rcases hRestart with
           ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant,
             _hAccumulator⟩
