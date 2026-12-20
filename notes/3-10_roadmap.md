@@ -331,21 +331,33 @@ the timed halt, the decoded factor sequence, product equal to the input,
 and the same `C*n^(2*epsilon)` bound. This is stronger than having the
 timed and arithmetic-correctness theorems separately.
 
-**Validation boundary:** the earlier clean-restart / dispatcher batch was
-user-confirmed build-green. The subsequent initial-round quantitative
-extension (commits `6a25045`, `14f25bb`), terminal timer bridge
-(`2ca4b6e`), and the new timed-correctness module are newer source additions
-and have not yet been validated by the user's local build. Do not yet treat
-the full public (n^{2epsilon}) statement or the combined correctness theorem
-as compiled.
+**Timed canonical output packaging (source-added 2026-12-20; not yet locally build-confirmed):**
+`HighBandBinaryQuotientTM2TerminalFinalStacks.lean` factors the terminal
+seven-write cleanup into short update-chain lemmas. The strengthened public
+and restart termination theorems now carry: halt label, the exact combined
+machine initial state, all sixteen quotient stacks empty, every embedded
+minFac stack empty, and the persistent next-input, cofactor, and copy-scratch
+stacks empty. The factor accumulator is left as the designated output.
+`HighBandBinaryQuotientTM2TimedCorrectness.lean` then proves this endpoint
+is exactly Mathlib's `Turing.haltList` for that accumulator and exposes
+`quotientInitialFactorization_TM2OutputsInTime`: under
+`HighBandSubexponentialBitTime M.machine.time`, the combined machine has a
+genuine timed-output witness with cost `C*n^(2*epsilon)`, and the output
+decodes to the canonical minFac factor sequence whose product is n.
 
-**Remaining factoring-runtime obligations:** (1) validate the latest source
-batch in the local build; (2) determine whether the actual halted stack state
-matches Mathlib's canonical `TM2OutputsInTime` halt-list shape, or formalize
-the appropriate output-view adapter; (3) if a canonical output witness is
-needed, complete that packaging without changing the underlying runtime
-bound. The public-input-to-halt trace and the decoded product theorem already
-exist separately; their latest timed composition is now source-added.
+**Validation boundary:** the clean-restart timing/dispatcher batch was
+user-confirmed build-green. The later quantitative endpoint strengthening,
+scratch-stack postconditions, terminal-final-stack lemmas, and canonical
+`TM2OutputsInTime` packaging are all newer source additions and have not
+yet been validated by the user's local build. No successful build is claimed
+for this batch.
+
+**Remaining factoring-runtime obligations:** validate the latest source
+batch with the local build and repair its first diagnostics. If green, the
+next substantive task is to connect the conditional minFac subexponential
+bit-time premise to the exact factoring-machine assumptions used in the
+main (N^{3/10+o(1)}) theorem; the machine-level output contract is now
+source-packaged rather than awaiting a structural adapter.
 
 **New source-level stack-growth estimate (added 2026-12-20; local build pending):**
 `HighBandBinaryQuotientProgStackBounds.lean` proves that for any well-formed
