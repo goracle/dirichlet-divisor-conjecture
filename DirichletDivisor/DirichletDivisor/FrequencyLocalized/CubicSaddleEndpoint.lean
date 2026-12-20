@@ -51,8 +51,8 @@ theorem saddle_closing_eq (i : ℕ) (c β R : ℝ) (hR : R ≠ 0) :
     have e2 : (K : ℂ) - (R : ℂ) * uRot = Complex.I * (K : ℂ) := by
       rw [hu]
       ring
-    simp only []
     rw [e1, e2]
+    all_goals rfl
   rw [h1, intervalIntegral.integral_mul_const]
   have h2 : (∫ t in (0 : ℝ)..1, h (K * (1 - t))) = ∫ s in (0 : ℝ)..1, h (K * s) := by
     have := intervalIntegral.integral_comp_sub_left (fun s => h (K * s)) (a := 0) (b := 1) 1
@@ -65,6 +65,7 @@ theorem saddle_closing_eq (i : ℕ) (c β R : ℝ) (hR : R ≠ 0) :
   have hKc : (K : ℂ) ≠ 0 := by exact_mod_cast hK0
   push_cast
   field_simp
+  all_goals rfl
 
 end ThreeTen
 end DirichletDivisor
