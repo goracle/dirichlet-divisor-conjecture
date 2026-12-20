@@ -92,7 +92,12 @@ theorem quotientInitialFactorRound_successor_evalsInTime
           (quotientInitialDivisionTimeBound M n + extraSteps))
         ∧ (
           (final.l = none
-            ∧ Computability.encodeNat (n / Nat.minFac n) = [true])
+            ∧ Computability.encodeNat (n / Nat.minFac n) = [true]
+            ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+            ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+            ∧ final.stk (nextInputBuffer M) = []
+            ∧ final.stk (persistentCofactor M) = []
+            ∧ final.stk (persistentCopyScratch M) = [])
           ∨ (final.l = some (Sum.inr (.inl (true, true)))
             ∧ final.var = quotientEmbedState M none
             ∧ 1 < n / Nat.minFac n
@@ -371,6 +376,63 @@ theorem quotientInitialFactorRound_successor_evalsInTime
         _ = quotientInitialDivisionTimeBound M n + hBranch'.steps :=
           Nat.add_comm _ _
 
+    have hSourceScratch :=
+      quotientPostDivision_scratchStacks_empty
+        M SPost source width d marks dividend hInput
+        (by
+          intro i
+          exact quotientResultWrapperStacks_at_quotient M S₄ source i)
+    rcases hSourceScratch with
+      ⟨hCNT, hTMP, hNT, hPREV, hBOR, hDT, hS, hX, hQ, hQMSB⟩
+
+    have hQuotientFinalEmpty :
+        ∀ i : Fin nStacks, terminalFinal.stk (quotientStack M i) = [] := by
+      intro i
+      fin_cases i <;>
+        simp [terminalFinal, quotientOneTerminalDispatchStacks,
+          quotientStack, sW, sCNT, sNR, sD, sR, sNT, sPREV,
+          sBOR, sS, sX, sDT, sTMP, sQ, sQMSB, sOUT, sSEEN,
+          hCNT, hTMP, hNT, hPREV, hBOR, hDT, hS, hX, hQ, hQMSB]
+
+    have hMinFacPostEmpty :
+        ∀ k : M.machine.tm.K, SPost (Sum.inl k) = [] := by
+      intro k
+      by_cases hk : k = M.machine.tm.k₁
+      · subst k
+        change S₄ (Sum.inl M.machine.tm.k₁) = []
+        simpa [quotientFactorOutputStack] using
+          quotientSetupAtDivision_factorOutput_empty M Sret factorBits width
+      · change S₄ (Sum.inl k) = []
+        rw [quotientSetupAtDivision_preserves_minFacStack
+          M Sret factorBits width k hk]
+        exact hOther k hk
+
+    have hMinFacFinalEmpty :
+        ∀ k : M.machine.tm.K, terminalFinal.stk (Sum.inl k) = [] := by
+      intro k
+      have hPreserves :
+          terminalFinal.stk (Sum.inl k) = SPost (Sum.inl k) := by
+        simp [terminalFinal, quotientOneTerminalDispatchStacks,
+          Function.update_of_ne, quotientStack_ne_minFacStack,
+          nextInputBuffer]
+      rw [hPreserves]
+      exact hMinFacPostEmpty k
+
+    have hCofactorPostEmpty :
+        SPost (persistentCofactor M) = [] := by
+      change S₄ (persistentCofactor M) = []
+      exact hCofactorSetup
+
+    have hCofactorFinalEmpty :
+        terminalFinal.stk (persistentCofactor M) = [] := by
+      simp [terminalFinal, quotientOneTerminalDispatchStacks,
+        Function.update_of_ne, quotientStack_ne_persistentCofactor,
+        nextInputBuffer, persistentCofactor, hCofactorPostEmpty]
+
+    have hNextFinalEmpty :
+        terminalFinal.stk (nextInputBuffer M) = [] := by
+      simp [terminalFinal, hNextPost, nextInputBuffer]
+
     have hTerminalCopy :
         terminalFinal.stk (persistentCopyScratch M) = [] := by
       have hBranchCopy :
@@ -385,7 +447,9 @@ theorem quotientInitialFactorRound_successor_evalsInTime
       rw [hBranchCopy]
       exact hSPostCopyScratch
     refine ⟨terminalFinal, hBranch'.steps, ?_,
-      Or.inl ⟨rfl, hterminal⟩, ?_, hTerminalCopy⟩
+      Or.inl ⟨rfl, hterminal, hQuotientFinalEmpty, hMinFacFinalEmpty,
+        hNextFinalEmpty, hCofactorFinalEmpty, hTerminalCopy⟩,
+      ?_, hTerminalCopy⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
     · show hBranch'.steps ≤
         2 * width + 5 * quotientDivisionStackLengthBound width + 10
