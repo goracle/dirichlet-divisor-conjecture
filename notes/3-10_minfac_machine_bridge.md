@@ -112,34 +112,43 @@ samples, fixed-point phase and real-exponential wrappers, and transfer
 entrywise errors through the normalized finite mean without an extra
 sample-count factor.
 
-The same module now records the exact primitive
+The same module records the exact primitive
 `P(x)=∫[-1,x] eta(u) du`, proves
 `highThetaBand(v)=P(6v-5)-P(3v-5)`, and transfers a uniform primitive
 error `eps` to the complete weighted cutoff
 `highThetaBand(v)*v^(-2)` with error at most `9*eps/2` on the active
-support. This is an exact analytic adapter, not yet a numerical primitive
-evaluator: the hypothesis `primitiveApprox` is still abstract.
+support.
 
-**Next high-mode implementation checkpoint:** construct a uniform,
-algorithmically evaluable approximation to `P(x)` from the certified
-dyadic `eta` samples, including the endpoint clamp outside `[-1,1]`.
-A promising route is the period-2 Fourier expansion of `eta`: its Fourier
-coefficients are half of `Fs(0,0,-n/2)`, and the existing Gevrey estimate
-`Fs_norm_le_exp` gives stretched-exponential coefficient decay. Truncate
-at `K=C(log N)^2`, approximate the coefficients by a dyadic-grid DFT
-(using the existing pointwise `eta` certificates), and integrate the
-finite Fourier series explicitly. The finite primitive is
-`P_K(x)=c_0(x+1)+Σ_{0<|n|<=K} c_n
-(e^{π i n x}-(-1)^n)/(π i n)`.
-The proof ledger must separately cover Fourier truncation, DFT aliasing,
-fixed-point sample/phase/reciprocal-`π` errors, endpoint rounding, and the
-final uniform primitive error. Then combine with the already-green kernel
-sample mean and pair-set multiplier: since that multiplier is at most N,
-the uniform kernel approximation error must be at most `N^(-2)` to leave
-at most `1/N` in the aggregate. Finally prove the polylogarithmic
-bit-operation cost for coefficient construction and per-node primitive
-evaluation. The analytic kernel trapezoid/alias theorem and pair budget are
-closed; do not spend time reopening them.
+**Source-added composition layer (after the last user-confirmed green source
+baseline `41301721`; build status not yet reconfirmed):**
+`highBandKernelFixedPointTrapezoid_total_error_of_primitive` now composes
+the abstract primitive certificate with nodewise fixed-point weight and
+phase certificates and the normalized finite-mean error theorem. Its
+conclusion is the analytic alias tail plus the explicit numerical sample
+error. Follow-up commits `ec38fca9` and `4eeaf71c` repair the weight
+cast/import and expose the required dyadic precision hypothesis. This is a
+useful end-to-end *conditional* theorem, but `primitiveApprox`, the
+nodewise weight approximations, and the phase approximations are still
+inputs; these commits should be kept marked build-pending until a newer
+full build is reported.
+
+**Next high-mode implementation checkpoint:** construct the actual uniform,
+algorithmically evaluable approximation to `P(x)), including endpoint
+clamping, and construct the fixed-point reciprocal of `bumpMass` rather
+than treating the `massInv` certificate as an oracle. The proposed
+period-2 Fourier/DFT implementation, with coefficient decay inherited from
+`Fs_norm_le_exp`, is specified in
+`notes/3-10_high_band_primitive_evaluator.md`. Its proof obligations are
+Fourier truncation, dyadic DFT aliasing, the unnormalized bump-mass
+quadrature and reciprocal, fixed-point sample/phase/reciprocal-`π` errors,
+endpoint rounding, and the final uniform primitive error. Then instantiate
+the source-added composition theorem, combine it with the already-green
+kernel sample mean and pair-set multiplier, and make the uniform kernel
+approximation error at most `N^(-2)` so the aggregate remains at most
+`1/N`. Finally prove the polylogarithmic bit-operation cost for
+coefficient construction and per-node primitive evaluation. The analytic
+kernel trapezoid/alias theorem and pair budget are closed; do not reopen
+them.
 
 The aggregate signed tail bound `<=1/N` and repeated-factorization
 machine-to-window theorem are already build-green. The only factoring
