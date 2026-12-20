@@ -11,6 +11,14 @@
 > (`N^(29/90)` at current parameters, too slow) but re-balances to the exponent `11/36 ~ 0.3056` with `H=N^(1/18)`, `X0=N^(11/36)`, `Y=N^(13/36)`.
 > Decision: the target stays 3/10; the elementary route is insurance only.
 
+> **Current analytic implementation checkpoint (2026-12-20):** use
+> `notes/3-10_hiary_formalization_plan.md` §9.5 rather than this older
+> feasibility snapshot for the live Lemma 5.4-5.6 status. Since the 2026-12-17
+> assessment, source additions now include a uniform-in-`alpha` Fresnel
+> bound for the quadratic integral and a corresponding outer-`y` estimate,
+> plus endpoint/far-stationary-region bounds. These additions are present in
+> `QuadFresnel.lean` and `QuadAssemble.lean`, but are not yet build-confirmed.
+
 ## Authoritative live checkpoint (2026-12-20; timed public-input-to-halt build-green)
 
 This section supersedes older progress snapshots and stale "awaiting
@@ -312,8 +320,10 @@ quotient program and its established cost estimate gives
 `initialStackLength + n*(14*w+21) + 7*w + 7` for each of the 16 quotient
 stacks. This is intended to control the five retained stack lengths charged
 by terminal and nonterminal cleanup. The generic lemma and its specialization
-are committed and imported by the umbrella module, but this new increment
-has not yet been validated by the user's local build; it does not yet prove
+are committed and imported by the umbrella module. Claude's follow-up source
+correction in commit `da388b2` adjusts the `Function.update` direction,
+sequential arithmetic, and Bool-typed loop hypotheses; the latest version
+still has not been validated by the user's local build. It does not yet prove
 the dispatcher suffix bound on its own.
 
 **Timed quotient-one terminal branch (user-confirmed green, 2026-12-20):**
