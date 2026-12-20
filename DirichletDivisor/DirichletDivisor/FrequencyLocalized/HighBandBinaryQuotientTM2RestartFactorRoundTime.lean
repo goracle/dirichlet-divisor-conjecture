@@ -520,7 +520,7 @@ theorem quotientRestartFactorRound_evalsInTime
 
   refine ⟨finalState, ?_, hSetup⟩
   rw [hFinalBound] at hAllBound
-  exact ⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩
+  exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
 end HighBandBinaryQuotientTM2RestartFactorRoundTime
 end ThreeTen
