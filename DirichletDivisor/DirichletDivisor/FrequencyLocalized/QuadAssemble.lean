@@ -173,5 +173,25 @@ theorem quad_far_alpha_le (α β b : ℝ) (hβ : 0 < β) (hb : 0 ≤ b) (hα : 2
   rw [intervalIntegral.integral_const_mul, norm_mul, hC, one_mul]
   exact h
 
+/-- The Gaussian exponent in `quad_zero_le` simplifies to `π α² / (4β)`. -/
+theorem quad_gauss_exponent (α β : ℝ) (hβ : 0 < β) :
+    2 * Real.pi * β * (Real.pi * Real.sqrt 2 * α / (4 * Real.pi * β)) ^ 2 =
+      Real.pi * α ^ 2 / (4 * β) := by
+  have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  have hb : β ≠ 0 := hβ.ne'
+  rw [div_pow, mul_pow, mul_pow, h2]
+  field_simp
+  ring
+
+/-- Simplified head bound. -/
+theorem quad_zero_le_simple (α β a : ℝ) (hβ : 0 < β) (ha : 0 < a) (hα : α < 2 * β * a) :
+    ‖∫ x in (0 : ℝ)..a, quadPhase α β (x : ℂ)‖ ≤
+      Real.exp (Real.pi * α ^ 2 / (4 * β)) * Real.sqrt (Real.pi / (2 * Real.pi * β)) +
+        1 / (2 * Real.pi * (2 * β * a - α)) := by
+  have h := quad_zero_le α β a hβ ha hα
+  rw [quad_gauss_exponent α β hβ] at h
+  exact h
+
 end ThreeTen
 end DirichletDivisor
