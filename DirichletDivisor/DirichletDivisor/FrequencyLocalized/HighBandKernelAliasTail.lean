@@ -114,6 +114,73 @@ theorem highBand_alias_exp_sqrt_le_inv_sq
         Real.exp_add, hlog]
       field_simp
 
+
+/-- Stretched-exponential decay in sqrt(n) is eventually dominated by
+the reciprocal-square sequence. The threshold depends explicitly on c. -/
+theorem highBand_exp_neg_sqrt_nat_le_inv_sq_eventually
+    (c : ℝ) (hc : 0 < c) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      Real.exp (-c * Real.sqrt (n : ℝ)) ≤
+        (((n : ℝ) ^ 2)⁻¹) := by
+  obtain ⟨N, hN⟩ := exists_nat_gt ((8 / c) ^ 4)
+  have hquarter_eq :
+      ((8 / c) ^ 4) ^ (1 / 4 : ℝ) = 8 / c := by
+    rw [← Real.rpow_natCast]
+    rw [← Real.rpow_mul (le_of_lt (by positivity : 0 < 8 / c))]
+    norm_num
+  filter_upwards [Filter.eventually_ge_atTop N] with n hn
+  have hnN : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hnlarge : (8 / c) ^ 4 ≤ (n : ℝ) := le_trans (le_of_lt hN) hnN
+  have hquarter :
+      8 / c ≤ (n : ℝ) ^ (1 / 4 : ℝ) := by
+    have h := Real.rpow_le_rpow (by positivity) hnlarge
+      (by norm_num : (0 : ℝ) ≤ (1 / 4 : ℝ))
+    rw [hquarter_eq] at h
+    exact h
+  have hnpos : 0 < (n : ℝ) := by
+    have hposN : 0 < (N : ℝ) := by
+      have htmp : 0 < (8 / c) ^ 4 := by positivity
+      exact lt_trans htmp hN
+    exact lt_of_lt_of_le hposN hnN
+  have hnroot : 0 ≤ (n : ℝ) ^ (1 / 4 : ℝ) := by positivity
+  have hroot :
+      Real.sqrt (n : ℝ) =
+        (n : ℝ) ^ (1 / 4 : ℝ) * (n : ℝ) ^ (1 / 4 : ℝ) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_add hnpos]
+    congr 1
+    norm_num
+  have hcquarter : 8 ≤ c * (n : ℝ) ^ (1 / 4 : ℝ) := by
+    calc
+      8 = (8 / c) * c := by field_simp
+      _ ≤ (n : ℝ) ^ (1 / 4 : ℝ) * c :=
+        mul_le_mul_of_nonneg_right hquarter (le_of_lt hc)
+      _ = c * (n : ℝ) ^ (1 / 4 : ℝ) := by ring
+  have hmain :
+      8 * (n : ℝ) ^ (1 / 4 : ℝ) ≤
+        c * Real.sqrt (n : ℝ) := by
+    rw [hroot]
+    have hmul := mul_le_mul_of_nonneg_right hcquarter hnroot
+    nlinarith
+  have hlog :=
+    Real.log_le_rpow_div (Nat.cast_nonneg n)
+      (by norm_num : (0 : ℝ) < (1 / 4 : ℝ))
+  have hlog' :
+      Real.log (n : ℝ) ≤ 4 * (n : ℝ) ^ (1 / 4 : ℝ) := by
+    simpa using hlog
+  have hexp : -c * Real.sqrt (n : ℝ) ≤
+      -2 * Real.log (n : ℝ) := by
+    linarith
+  calc
+    Real.exp (-c * Real.sqrt (n : ℝ))
+        ≤ Real.exp (-2 * Real.log (n : ℝ)) :=
+          Real.exp_le_exp.mpr hexp
+    _ = ((n : ℝ) ^ 2)⁻¹ := by
+      rw [show -2 * Real.log (n : ℝ) =
+        -Real.log ((n : ℝ) ^ 2) by rw [Real.log_pow]; ring]
+      rw [Real.exp_neg, Real.exp_log (by positivity)]
+      simp
+
+
 /-- Entrywise majorant for both signs of the noncentral alias. -/
 theorem highBandKernelAliasPair_le_inv_sq
     (M U ξ : ℝ) (n : ℕ)
