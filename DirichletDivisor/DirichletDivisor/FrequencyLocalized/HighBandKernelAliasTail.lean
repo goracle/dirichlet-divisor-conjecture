@@ -126,16 +126,18 @@ theorem highBandKernelAliasPair_le_inv_sq
   let m : ℝ := (n + 1 : ℕ)
   have hm1 : 1 ≤ m := by dsimp [m]; exact_mod_cast (show 1 ≤ n + 1 by omega)
   have hfreq := highBand_alias_frequency_abs_lower M U ξ n hM hU hMU hξ
+  have hfreqLeft : m * (M / 2) ≤ |ξ - m * M| := by
+    nlinarith [hfreq.1]
+  have hfreqRight : m * (M / 2) ≤ |ξ + m * M| := by
+    nlinarith [hfreq.2]
   have hsqrtLeft :
       Real.sqrt (m * (M / 2)) ≤
-        Real.sqrt |ξ - m * M| := by
-    apply Real.sqrt_le_sqrt
-    simpa [m] using hfreq.1
+        Real.sqrt |ξ - m * M| :=
+    Real.sqrt_le_sqrt hfreqLeft
   have hsqrtRight :
       Real.sqrt (m * (M / 2)) ≤
-        Real.sqrt |ξ + m * M| := by
-    apply Real.sqrt_le_sqrt
-    simpa [m] using hfreq.2
+        Real.sqrt |ξ + m * M| :=
+    Real.sqrt_le_sqrt hfreqRight
   have hsqrtMul :
       Real.sqrt (m * (M / 2)) =
         Real.sqrt m * Real.sqrt (M / 2) := by
@@ -144,20 +146,38 @@ theorem highBandKernelAliasPair_le_inv_sq
       highBandAliasDecayConstant * Real.sqrt (M / 2) := rfl
   have hA0 : 0 ≤ highBandAliasDecayConstant :=
     le_of_lt highBandAliasDecayConstant_pos
+  have hscaledLeft :
+      highBandAliasScale M * Real.sqrt m ≤
+        highBandAliasDecayConstant * Real.sqrt |ξ - m * M| := by
+    calc
+      highBandAliasScale M * Real.sqrt m =
+          highBandAliasDecayConstant *
+            Real.sqrt (m * (M / 2)) := by
+              rw [hscale, ← hsqrtMul]
+              ring
+      _ ≤ highBandAliasDecayConstant * Real.sqrt |ξ - m * M| :=
+        mul_le_mul_of_nonneg_left hsqrtLeft hA0
+  have hscaledRight :
+      highBandAliasScale M * Real.sqrt m ≤
+        highBandAliasDecayConstant * Real.sqrt |ξ + m * M| := by
+    calc
+      highBandAliasScale M * Real.sqrt m =
+          highBandAliasDecayConstant *
+            Real.sqrt (m * (M / 2)) := by
+              rw [hscale, ← hsqrtMul]
+              ring
+      _ ≤ highBandAliasDecayConstant * Real.sqrt |ξ + m * M| :=
+        mul_le_mul_of_nonneg_left hsqrtRight hA0
   have hleftExp :
       Real.exp (-(highBandAliasDecayConstant *
         Real.sqrt |ξ - m * M|)) ≤
-        Real.exp (-highBandAliasScale M * Real.sqrt m) := by
-    apply Real.exp_le_exp.mpr
-    rw [hscale, hsqrtMul] at hsqrtLeft
-    exact neg_le_neg (mul_le_mul_of_nonneg_left hsqrtLeft hA0)
+        Real.exp (-highBandAliasScale M * Real.sqrt m) :=
+    Real.exp_le_exp.mpr (neg_le_neg hscaledLeft)
   have hrightExp :
       Real.exp (-(highBandAliasDecayConstant *
         Real.sqrt |ξ + m * M|)) ≤
-        Real.exp (-highBandAliasScale M * Real.sqrt m) := by
-    apply Real.exp_le_exp.mpr
-    rw [hscale, hsqrtMul] at hsqrtRight
-    exact neg_le_neg (mul_le_mul_of_nonneg_left hsqrtRight hA0)
+        Real.exp (-highBandAliasScale M * Real.sqrt m) :=
+    Real.exp_le_exp.mpr (neg_le_neg hscaledRight)
   have hpow :
       Real.exp (-highBandAliasScale M * Real.sqrt m) ≤
         Real.exp (-highBandAliasScale M / 2) * (m ^ 2)⁻¹ :=
