@@ -1,0 +1,162 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.CubicContourShift
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Rotated-contour Gaussian (Hiary Lemmas 5.5 / 5.6, `x`-contour at angle `-π/4`; WP C6)
+
+For the quadratic phase `e(α y - β y²)` the real segment `[0, K]` is deformed to the ray at angle
+`-π/4` plus a vertical closing segment.  On the ray `y = r u` with `u = e^{-iπ/4}` we have
+`u² = -i`, so the pure Gaussian `e(-β y²)` becomes the real Gaussian `e^{-2πβ r²}`.  The closing
+segment is a vertical segment at `Re y = K = R√2/2` and has size at most `1/(4πβK)`.
+-/
+
+open Complex MeasureTheory intervalIntegral
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- The rotation `u = e^{-iπ/4}`. -/
+noncomputable def uRot : ℂ := ⟨Real.sqrt 2 / 2, -(Real.sqrt 2 / 2)⟩
+
+theorem uRot_sq : uRot ^ 2 = -Complex.I := by
+  have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  apply Complex.ext <;> simp [uRot, pow_two] <;> nlinarith [h2]
+
+/-- The quadratic phase `e(α y - β y²)`. -/
+noncomputable def quadPhase (α β : ℝ) (y : ℂ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α : ℂ) * y - (β : ℂ) * y ^ 2))
+
+theorem quadPhase_differentiable (α β : ℝ) : Differentiable ℂ (quadPhase α β) := by
+  unfold quadPhase
+  fun_prop
+
+/-- Ray parametrisation along an arbitrary direction. -/
+theorem ray_param_gen (g : ℂ → ℂ) (u : ℂ) (R : ℝ) (hR : R ≠ 0) :
+    (∫ t in (0 : ℝ)..1, g (0 + (t : ℂ) * (((R : ℂ) * u) - 0)) * (((R : ℂ) * u) - 0)) =
+      u * ∫ r in (0 : ℝ)..R, g ((r : ℂ) * u) := by
+  have h1 : ∀ t : ℝ, g (0 + (t : ℂ) * (((R : ℂ) * u) - 0)) * (((R : ℂ) * u) - 0) =
+      ((R : ℂ) * u) * g (((R * t : ℝ) : ℂ) * u) := by
+    intro t
+    have : (0 : ℂ) + (t : ℂ) * (((R : ℂ) * u) - 0) = ((R * t : ℝ) : ℂ) * u := by
+      push_cast; ring
+    rw [this]; ring
+  simp only [h1]
+  rw [intervalIntegral.integral_const_mul]
+  have h2 := intervalIntegral.integral_comp_mul_left
+    (fun r : ℝ => g ((r : ℂ) * u)) (a := 0) (b := 1) hR
+  simp only [mul_zero, mul_one] at h2
+  rw [h2, Complex.real_smul]
+  have hRc : (R : ℂ) ≠ 0 := by exact_mod_cast hR
+  push_cast
+  field_simp
+
+/-- Decomposition of the real integral into the `-π/4` ray and a closing segment. -/
+theorem quad_ray_decomposition (α β K R : ℝ) (hR : R ≠ 0) :
+    (∫ y in (0 : ℝ)..K, quadPhase α β (y : ℂ)) =
+      uRot * (∫ r in (0 : ℝ)..R, quadPhase α β ((r : ℂ) * uRot)) +
+        ∫ t in (0 : ℝ)..1,
+          quadPhase α β (((R : ℂ) * uRot) + (t : ℂ) * ((K : ℂ) - ((R : ℂ) * uRot))) *
+            ((K : ℂ) - ((R : ℂ) * uRot)) := by
+  rw [real_segment_integral_eq_two_segments _ (quadPhase_differentiable α β) K
+    ((R : ℂ) * uRot), ray_param_gen _ uRot R hR]
+
+/-- On the ray the pure Gaussian phase is the real Gaussian `e^{-2πβ r²}`. -/
+theorem quadPhase_zero_ray (β r : ℝ) :
+    quadPhase 0 β ((r : ℂ) * uRot) = ((Real.exp (-(2 * Real.pi * β * r ^ 2)) : ℝ) : ℂ) := by
+  unfold quadPhase
+  rw [Complex.ofReal_exp]
+  congr 1
+  push_cast
+  linear_combination (-(2 * (Real.pi : ℂ) * (β : ℂ) * (r : ℂ) ^ 2 * Complex.I)) * uRot_sq
+    + (2 * (Real.pi : ℂ) * (β : ℂ) * (r : ℂ) ^ 2) * Complex.I_sq
+
+/-- Modulus of the pure Gaussian phase at `a + i s`. -/
+theorem quadPhase_zero_norm (β a s : ℝ) :
+    ‖quadPhase 0 β (⟨a, s⟩ : ℂ)‖ = Real.exp (4 * Real.pi * β * a * s) := by
+  unfold quadPhase
+  rw [Complex.norm_exp]
+  congr 1
+  simp [Complex.mul_re, Complex.mul_im, pow_two]
+  ring
+
+/-- Elementary integral `∫₀¹ e^{-c(1-t)} dt ≤ 1/c`. -/
+theorem integral_exp_one_sub_le (c : ℝ) (hc : 0 < c) :
+    (∫ t in (0 : ℝ)..1, Real.exp (-c * (1 - t))) ≤ 1 / c := by
+  have hder : ∀ t : ℝ, HasDerivAt (fun t : ℝ => Real.exp (-c * (1 - t)) / c)
+      (Real.exp (-c * (1 - t))) t := by
+    intro t
+    have h1 : HasDerivAt (fun t : ℝ => -c * (1 - t)) c t := by
+      have h := ((hasDerivAt_id t).const_sub 1).const_mul (-c)
+      convert h using 1
+      ring
+    have h2 := h1.exp.div_const c
+    convert h2 using 1
+    field_simp
+  have hcont : Continuous fun t : ℝ => Real.exp (-c * (1 - t)) := by fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hder t)
+    (hcont.intervalIntegrable _ _)]
+  have : Real.exp (-c * (1 - 1)) / c - Real.exp (-c * (1 - 0)) / c =
+      (1 - Real.exp (-c)) / c := by
+    simp
+    ring
+  rw [this]
+  have hpos := Real.exp_pos (-c)
+  rw [div_le_div_iff_of_pos_right hc]
+  linarith
+
+/-- **Closing segment bound** for the pure Gaussian at `K = R√2/2`. -/
+theorem gaussian_vertical_le (β R : ℝ) (hβ : 0 < β) (hR : 0 < R) :
+    ‖∫ t in (0 : ℝ)..1,
+        quadPhase 0 β (((R : ℂ) * uRot) + (t : ℂ) *
+          (((R * (Real.sqrt 2 / 2) : ℝ) : ℂ) - ((R : ℂ) * uRot))) *
+          (((R * (Real.sqrt 2 / 2) : ℝ) : ℂ) - ((R : ℂ) * uRot))‖ ≤
+      1 / (4 * Real.pi * β * (R * (Real.sqrt 2 / 2))) := by
+  set K : ℝ := R * (Real.sqrt 2 / 2) with hK
+  have hKpos : 0 < K := by positivity
+  have hpt : ∀ t : ℝ, ((R : ℂ) * uRot) + (t : ℂ) * (((K : ℝ) : ℂ) - ((R : ℂ) * uRot)) =
+      (⟨K, K * (t - 1)⟩ : ℂ) := by
+    intro t
+    apply Complex.ext <;> simp [uRot, hK] <;> ring
+  have hdiff : ((K : ℝ) : ℂ) - ((R : ℂ) * uRot) = ((K : ℝ) : ℂ) * Complex.I := by
+    apply Complex.ext <;> simp [uRot, hK] <;> ring
+  have hnorm : ∀ t : ℝ,
+      ‖quadPhase 0 β (((R : ℂ) * uRot) + (t : ℂ) * (((K : ℝ) : ℂ) - ((R : ℂ) * uRot))) *
+        (((K : ℝ) : ℂ) - ((R : ℂ) * uRot))‖ =
+      K * Real.exp (-(4 * Real.pi * β * K ^ 2) * (1 - t)) := by
+    intro t
+    rw [hpt t, hdiff, norm_mul, quadPhase_zero_norm, norm_mul, Complex.norm_real,
+      Complex.norm_I, mul_one, Real.norm_eq_abs, abs_of_pos hKpos, mul_comm]
+    congr 2
+    ring
+  set c : ℝ := 4 * Real.pi * β * K ^ 2 with hc
+  have hcpos : 0 < c := by positivity
+  refine (intervalIntegral.norm_integral_le_integral_norm (by norm_num : (0 : ℝ) ≤ 1)).trans ?_
+  simp only [hnorm]
+  rw [intervalIntegral.integral_const_mul]
+  have h := integral_exp_one_sub_le c hcpos
+  calc K * ∫ t in (0 : ℝ)..1, Real.exp (-c * (1 - t)) ≤ K * (1 / c) :=
+        mul_le_mul_of_nonneg_left h hKpos.le
+    _ = 1 / (4 * Real.pi * β * K) := by
+        rw [hc]; field_simp
+
+/-- **Rotated Gaussian (Lemma 5.5/5.6 building block).**  The Fresnel-type integral
+`∫₀^K e(-β x²) dx` equals `e^{-iπ/4} ∫₀^R e^{-2πβ r²} dr` up to `1/(4πβK)`, `K = R√2/2`. -/
+theorem gaussian_rotation (β R : ℝ) (hβ : 0 < β) (hR : 0 < R) :
+    ‖(∫ x in (0 : ℝ)..(R * (Real.sqrt 2 / 2)), quadPhase 0 β (x : ℂ)) -
+        uRot * (((∫ r in (0 : ℝ)..R, Real.exp (-(2 * Real.pi * β * r ^ 2)) : ℝ)) : ℂ)‖ ≤
+      1 / (4 * Real.pi * β * (R * (Real.sqrt 2 / 2))) := by
+  have hdec := quad_ray_decomposition 0 β (R * (Real.sqrt 2 / 2)) R hR.ne'
+  have hray : (∫ r in (0 : ℝ)..R, quadPhase 0 β ((r : ℂ) * uRot)) =
+      (((∫ r in (0 : ℝ)..R, Real.exp (-(2 * Real.pi * β * r ^ 2)) : ℝ)) : ℂ) := by
+    rw [← intervalIntegral.integral_ofReal]
+    exact intervalIntegral.integral_congr fun r _ => quadPhase_zero_ray β r
+  rw [hdec, hray, add_sub_cancel_left]
+  exact gaussian_vertical_le β R hβ hR
+
+end ThreeTen
+end DirichletDivisor
