@@ -3,38 +3,44 @@
 > **Authoritative status (2026-12-20).** The user-confirmed green source
 > baseline is `41301721`. The analytic Fourier/trapezoid/pair-budget chain
 > and fixed-point bump/real-exponential foundations listed below were green
-> at that point. The current source tree also contains later commits
-> `28dd6e21`, `ec38fca9`, and `4eeaf71c`: they add an abstract-primitive
-> end-to-end trapezoid error theorem and repair its weight/cast/import and
-> dyadic-precision interfaces. Those post-baseline Lean edits are present
-> on main, but I have not treated them as build-confirmed without a newer
-> user-reported build. My documentation-only additions do not change Lean
-> compilation.
+> at that point. Later source commits add (i) an abstract-primitive
+> fixed-point trapezoid composition theorem, (ii) exact grid-node phase and
+> coordinate adapters, and (iii) a fixed-point bump-mass/Riemann-sum and
+> reciprocal module. Those post-baseline Lean edits are on `main`, but have
+> not been confirmed by a newer full build. In particular,
+> `FixedPointBumpMass.lean` is not yet imported by the FrequencyLocalized
+> umbrella and its analytic Riemann-error hypothesis is still abstract.
+> My documentation edits do not change Lean compilation.
 
-> **Closed green analytic chain:** the Fourier coefficient/summability and
-> alias-tail chain; the `ceil(256 log^2 N)` periodic trapezoid rule; the
-> shared once-per-product pair budget and analytic `1/N) dyadic-interior
-> quadrature bound; the fixed-point real exponential on nonpositive dyadic
-> arguments; the dyadic Gevrey-bump evaluator with explicit rounding /
-> repeated-squaring error; and normalized dyadic `eta)-sample certificates.
-> The exact primitive representation
-> `highThetaBand(v)=P(6v-5)-P(3v-5)` and its `9/2)-factor weight transfer
-> are also present.
+> **Closed green analytic chain at the confirmed baseline:** the Fourier
+> coefficient/summability and alias-tail chain; the current source's
+> `ceil(64 log^2 N)` periodic trapezoid rule; the shared once-per-product
+> pair budget and analytic `1/N` dyadic-interior quadrature bound; the
+> fixed-point real exponential on nonpositive dyadic arguments; the dyadic
+> Gevrey-bump evaluator with explicit rounding/repeated-squaring error; and
+> normalized dyadic `eta)-sample certificates. The exact primitive
+> representation `highThetaBand(v)=P(6v-5)-P(3v-5)` and its
+> `9/2)-factor weight transfer are also present.
 
-> **Live high-mode frontier:** the current tree now includes
-> `highBandKernelFixedPointTrapezoid_total_error_of_primitive`, which
-> composes the abstract uniform primitive approximation with per-node
-> fixed-point weight/phase certificates and the finite-mean error theorem.
-> It still assumes the function `primitiveApprox` and the nodewise
-> arithmetic/phase certificates. The next substantive construction is a
-> finite, uniform approximation to `P(x)=∫[-1,x] eta(u)du), including a
-> computable certificate for `bumpMass^(-1)`; the proposed period-2
-> Fourier/DFT design is recorded in
-> `notes/3-10_high_band_primitive_evaluator.md`. After that, instantiate
-> actual modularly reduced phases and weights, choose precision so the
-> uniform kernel error is at most `N^(-2)` (the green pair multiplier is
-> at most N), and prove the polylogarithmic bit-time ledger. Do not reopen
-> the analytic trapezoid/alias or pair-budget results.
+> **Live high-mode frontier:** the current tree additionally has
+> `highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes`, which
+> pins the abstract primitive/weight/phase composition to the actual
+> periodic trapezoid nodes. It still takes `primitiveApprox`, fixed-point
+> weight values, and phase values as inputs with uniform error certificates.
+> The new `FixedPointBumpMass.lean` now separates the grid exponent
+> `r=O(log log N)), argument precision `pArg=O(log N)), and output scale
+> `q=O(log N)`; hence its `2^(r+1))-sample mass sum can stay polylogarithmic.
+> But `bumpMassFixed_error_of_riemann` still assumes the analytic left
+> Riemann-sum error, and the file is not imported by the umbrella. Close that
+> gap using the period-2 Fourier series of `eta`: the exact zero-frequency
+> grid alias identity controls `(2/M_eta) Σ bump(t_j)-bumpMass` because
+> `bump=bumpMass*eta) and `∫ eta=1`. The same coefficient/tail work then
+> supports a certified DFT table for the nonzero modes and the uniform
+> primitive approximation. After that, instantiate modularly reduced
+> fixed-point phases and weights, target uniform kernel error `N^(-2)`
+> (the green pair multiplier is at most N), and prove the polylogarithmic
+> bit-time ledger. Do not reopen the analytic kernel alias or pair-budget
+> results.
 
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
