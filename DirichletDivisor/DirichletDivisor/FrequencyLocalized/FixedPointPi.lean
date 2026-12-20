@@ -42,7 +42,9 @@ theorem atanPart_hasDerivAt (n : ℕ) (x : ℝ) :
   have h := HasDerivAt.sum (u := range n)
     (A := fun (k : ℕ) (y : ℝ) => (-1 : ℝ) ^ k * y ^ (2 * k + 1) / (2 * (k : ℝ) + 1))
     (A' := fun k : ℕ => (-x ^ 2) ^ k) (x := x) (fun k _ => hk k)
-  exact h
+  convert h using 1
+  funext y
+  simp [atanPart, Finset.sum_apply]
 
 theorem atan_deriv_nonneg_aux (n : ℕ) (x s : ℝ) (hs : s = 1 ∨ s = -1) :
     0 ≤ x ^ (2 * n) + s * (1 / (1 + x ^ 2) - ∑ k ∈ range n, (-x ^ 2) ^ k) := by
@@ -72,7 +74,7 @@ theorem atan_deriv_nonneg_aux (n : ℕ) (x s : ℝ) (hs : s = 1 ∨ s = -1) :
   rcases hs with rfl | rfl
   · have := neg_abs_le ((-x ^ 2) ^ n / (1 + x ^ 2))
     linarith
-  · have := neg_le_abs ((-x ^ 2) ^ n / (1 + x ^ 2))
+  · have := le_abs_self ((-x ^ 2) ^ n / (1 + x ^ 2))
     linarith
 
 /-- Alternating-series remainder bound for `arctan` on `x ≥ 0`. -/
@@ -116,7 +118,7 @@ theorem atanInv_term_error (P m k : ℕ) (hm : 1 ≤ m) :
         ((m : ℝ)⁻¹) ^ (2 * k + 1) / (2 * (k : ℝ) + 1)| ≤ 1 / 2 ^ P := by
   have hD : (0 : ℝ) < 2 ^ P := by positivity
   have hd : 0 < (2 * k + 1) * m ^ (2 * k + 1) :=
-    Nat.mul_pos (by omega) (Nat.pos_pow_of_pos _ hm)
+    Nat.mul_pos (by omega) (Nat.pow_pos (by omega : 0 < m))
   obtain ⟨d, hdef⟩ : ∃ d : ℕ, d = (2 * k + 1) * m ^ (2 * k + 1) := ⟨_, rfl⟩
   rw [← hdef] at hd ⊢
   have hdR : (d : ℝ) = (2 * (k : ℝ) + 1) * (m : ℝ) ^ (2 * k + 1) := by
@@ -152,10 +154,12 @@ theorem atanInvFx_error (P m n : ℕ) (hm : 1 ≤ m) :
         ((((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℝ)) / 2 ^ P -
           ((m : ℝ)⁻¹) ^ (2 * k + 1) / (2 * (k : ℝ) + 1)) := by
     unfold atanInvFx atanPart
-    push_cast
+    simp only [Int.cast_sum, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
+      Int.cast_natCast]
     rw [Finset.sum_div, ← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl
     intro k _
+    generalize (((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℝ)) = q
     ring
   rw [hdiff]
   calc |∑ k ∈ range n, (-1 : ℝ) ^ k *
