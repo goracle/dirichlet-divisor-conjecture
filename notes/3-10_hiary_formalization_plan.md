@@ -350,3 +350,22 @@ Separately (TM2 wrapper): `HighBandBinaryQuotientTM2RestartIteration` (round-to-
 invariant, built green) and `HighBandBinaryQuotientTM2Halting` (the repeated minFac wrapper halts on
 every positive input, built green). Not yet proved: the final factor-accumulator contents and a step
 count.
+
+## 9.4 Lemmas 5.4-5.6 scoping (2026-12-19; paraphrased from arXiv 0711.5005 §5)
+
+Lemma 5.3 accuracy is done (`CubicLemma53`); cost bounds and the `nu`, `Lambda` ranges remain unformalized.
+
+- **Lemma 5.4** (`|x| >= 1/4` part): double integral over `y in [0,K1]`, `x in [w,z]` of
+  `y^j e(c y^3 - x y) F(K; a + alpha x, b)`, `|c K1^2| < 1/48`. Proof: Cauchy shift of the `y`-contour to a
+  ray at angle `-pi/6` plus a vertical segment at `y = K1`; the ray part decays like `e^{-y/6}`; truncate,
+  split into unit pieces, Taylor-expand to polynomials; the remaining `x`-integrals are of the
+  quadratic-sum type already handled by the C5 far/near evaluators.
+- **Lemma 5.5**: double integral with inner `x in [0,w]` carrying `e((alpha - theta y) x - beta x^2)`; two
+  cases (`beta` small: Taylor in `x`, Airy-type pieces; `beta` large: stationary point `(alpha - theta y)/(2 beta)`,
+  rotate the `x`-contour by `pi/4`, Gaussian in closed form). Needs Airy-type integral evaluators.
+- **Lemma 5.6**: tail `x in (1/4, infinity)` (or mirror), summed against `e(a k + b k^2)`; same `y`-contour shift,
+  then `x`-contour rotated to `+-pi/4`, incomplete-Gamma pieces, Fresnel factor, reduce to `O(nu)` quadratic sums.
+
+Suggested order: (1) exact Cauchy contour-shift lemma for `y -> y^j e(c y^3 - x y)` on the triangle
+`0, K1, ray`; (2) decay/truncation bound for the ray; (3) polynomial (Taylor) reduction to quadratic sums.
+Airy-type evaluators and the rotated Gaussian are the main new analysis (no Airy function in Tau Ceti).
