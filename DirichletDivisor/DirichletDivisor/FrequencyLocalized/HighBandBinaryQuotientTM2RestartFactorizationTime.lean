@@ -243,7 +243,7 @@ theorem quotientRestartFactorization_halts_evalsInTime
         have hDecrease :
             q / Nat.minFac q < q :=
           Nat.div_lt_self (by omega) hMinFacPrime.one_lt
-        obtain ⟨final, nextSteps, hNextTime, hFinalHalt,
+        obtain ⟨final, nextSteps, hNextTime, hFinalHalt, hFinalState,
             hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
             hFinalCofactorEmpty, hFinalCopyScratch⟩ :=
           ih (q / Nat.minFac q) hDecrease hNextGtOne
@@ -303,7 +303,7 @@ theorem quotientRestartFactorization_halts_evalsInTime
               exact Nat.add_le_add hNextTimed.steps_le_m hRoundTimed.steps_le_m
             _ = roundAllowance + nextSteps := Nat.add_comm _ _
         refine ⟨final, roundAllowance + nextSteps, ?_,
-          hFinalHalt, hFinalQuotientEmpty, hFinalMinFacEmpty,
+          hFinalHalt, hFinalState, hFinalQuotientEmpty, hFinalMinFacEmpty,
           hFinalNextEmpty, hFinalCofactorEmpty, hFinalCopyScratch⟩
         exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
