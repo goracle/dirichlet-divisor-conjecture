@@ -46,6 +46,7 @@ open HighBandBinaryQuotientTM2DispatchTime
 open HighBandBinaryQuotientTM2TerminalTime
 open HighBandBinaryQuotientTM2InitialCallTime
 open HighBandBinaryQuotientTM2RestartFactorizationTime
+open HighBandBinaryQuotientTM2CleanupLengthBound
 
 /-- Closed-form allowance for the timed public-input prelude, first minFac
 call, first factor setup, and first compiled quotient execution. -/
@@ -94,7 +95,11 @@ theorem quotientInitialFactorRound_successor_evalsInTime
             ∧ final.var = quotientEmbedState M none
             ∧ 1 < n / Nat.minFac n
             ∧ QuotientRestartStateInvariant M
-                (n / Nat.minFac n) final.stk)) := by
+                (n / Nat.minFac n) final.stk))
+        ∧ extraSteps ≤
+          2 * ((Computability.encodeNat n).length + 1) +
+            5 * quotientDivisionStackLengthBound
+              ((Computability.encodeNat n).length + 1) + 10 := by
   classical
   obtain ⟨base, finalState, hDivisionNonempty, hSetup,
     hCofactorEmpty⟩ :=
@@ -168,6 +173,23 @@ theorem quotientInitialFactorRound_successor_evalsInTime
       _ = Computability.encodeNat (n / Nat.minFac n) := by
         rw [hDividendValue, hDivisorValue]
 
+  have hOutputWidth :
+      (Computability.encodeNat (n / Nat.minFac n)).length ≤ width := by
+    calc
+      (Computability.encodeNat (n / Nat.minFac n)).length =
+          (SPost (quotientStack M ⟨sOUT, by decide⟩)).length := by
+            exact congrArg List.length hOut.symm
+      _ = ((binaryQuotientProgram.exec source) sOUT).length := by
+            exact congrArg List.length
+              (quotientResultWrapperStacks_at_quotient
+                M S₄ source ⟨sOUT, by decide⟩)
+      _ ≤ (false :: cofactorBits.reverse).length :=
+        binaryQuotientProgram_output_length_le
+          width (highBandBinaryValueLSB factorBits)
+          (List.replicate width true)
+          (false :: cofactorBits.reverse) source hInput
+      _ = width := by simp [width]
+
   have hNextAtDivision : S₄ (nextInputBuffer M) = [] := by
     exact quotientSetupAtDivision_nextInput
       M Sret factorBits width hSetup'.nextInputEmpty
@@ -219,10 +241,36 @@ theorem quotientInitialFactorRound_successor_evalsInTime
     let dBits := SPost (quotientStack M ⟨sD, by decide⟩)
     let rBits := SPost (quotientStack M ⟨sR, by decide⟩)
     let seenBits := SPost (quotientStack M ⟨sSEEN, by decide⟩)
-    obtain ⟨hBranch, _hBranchSteps⟩ :=
+    obtain ⟨hBranch, hBranchSteps⟩ :=
       quotientTerminalBranch_evalsTo M SPost (quotientReturnState M)
         nrBits wBits dBits rBits seenBits
         hOutTerminal hNextPost hQPost rfl rfl rfl rfl rfl
+
+    have hTerminalCleanupBounds :=
+      quotientResultWrapperStacks_fiveCleanupStackLengths_le
+        M S₄ source width (highBandBinaryValueLSB factorBits)
+        (List.replicate width true) (false :: cofactorBits.reverse) hInput
+        (by simp [width])
+    have hNRBound : nrBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [nrBits, SPost] using hTerminalCleanupBounds.1
+    have hWBound : wBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [wBits, SPost] using hTerminalCleanupBounds.2.1
+    have hDBound : dBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [dBits, SPost] using hTerminalCleanupBounds.2.2.1
+    have hRBound : rBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [rBits, SPost] using hTerminalCleanupBounds.2.2.2.1
+    have hSeenBound : seenBits.length ≤ quotientDivisionStackLengthBound width := by
+      simpa [seenBits, SPost] using hTerminalCleanupBounds.2.2.2.2
+    have hBranchBound :
+        hBranch.steps ≤
+          5 * quotientDivisionStackLengthBound width + 10 := by
+      have hBranchSteps' :
+          hBranch.steps =
+            1 + (nrBits.length + 1 + (wBits.length + 1 + (dBits.length + 1 +
+              (rBits.length + 1 + (seenBits.length + 1 + (2 + 2)))))) :=
+        hBranchSteps
+      rw [hBranchSteps']
+      omega
 
     let terminalFinal : Turing.TM2.Cfg
         (QuotientLiftGlobalAlphabet M)
@@ -247,14 +295,14 @@ theorem quotientInitialFactorRound_successor_evalsInTime
               (quotientStack M ⟨sQ, by decide⟩) [])
             (nextInputBuffer M) [] }
 
-    have hBranch' :
-        StateTransition.EvalsTo
+    obtain ⟨hBranch', hBranchCastSteps⟩ :
+        ∃ h' : StateTransition.EvalsTo
           (Turing.TM2.step (highBandMinFacQuotientProgram M))
           { l := some (Sum.inr quotientPrepareNextInputLabel)
             var := quotientReturnState M
             stk := SPost }
-          (some terminalFinal) := by
-      simpa [terminalFinal] using hBranch
+          (some terminalFinal), h'.steps = hBranch.steps :=
+      evalsTo_cast_end hBranch rfl
 
     obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
     let hDivisionRun :
@@ -301,16 +349,49 @@ theorem quotientInitialFactorRound_successor_evalsInTime
           Nat.add_comm _ _
 
     refine ⟨terminalFinal, hBranch'.steps, ?_,
-      Or.inl ⟨rfl, hterminal⟩⟩
-    exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+      Or.inl ⟨rfl, hterminal⟩, ?_⟩
+    · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    · show hBranch'.steps ≤
+        2 * width + 5 * quotientDivisionStackLengthBound width + 10
+      rw [hBranchCastSteps]
+      omega
 
   · rcases heven with ⟨tail, hEncoding⟩
     have hOutEven :
         SPost (quotientStack M ⟨sOUT, by decide⟩) = false :: tail := by
       rw [hOut, hEncoding]
-    obtain ⟨_hPrefix, _hSuffix, hBranch, _hBranchFacts⟩ :=
-      quotientEvenRestartBranch_evalsTo M (quotientReturnState M)
+    have hTailLe : tail.length ≤ width := by
+      have h := hOutputWidth
+      rw [hEncoding] at h
+      simp only [List.length_cons] at h
+      omega
+    obtain ⟨hPrefix, hPrefixSteps⟩ :=
+      quotientEvenDispatch_evalsTo M (quotientReturnState M)
         SPost tail hOutEven hNextPost hQPost
+    obtain ⟨hSuffix, hSuffixBound⟩ :=
+      quotientEvenDispatch_suffix_steps_le M S₄ source width
+        (highBandBinaryValueLSB factorBits) (List.replicate width true)
+        (false :: cofactorBits.reverse) tail hInput (by simp [width]) hTailLe
+    let hBranch := StateTransition.EvalsTo.trans
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientPrepareNextInputLabel)
+        var := quotientReturnState M
+        stk := SPost }
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some false)
+        stk := quotientEvenNonterminalDispatchStacks M SPost tail }
+      (some
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientEvenNonterminalDispatchStacks M SPost tail) tail [false] })
+      hPrefix hSuffix
+    have hBranchBound :
+        hBranch.steps ≤
+          2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
+      have h : hBranch.steps = hSuffix.steps + hPrefix.steps := rfl
+      rw [h, hPrefixSteps]
+      omega
 
     let evenFinal : Turing.TM2.Cfg
         (QuotientLiftGlobalAlphabet M)
@@ -321,14 +402,14 @@ theorem quotientInitialFactorRound_successor_evalsInTime
         stk := quotientNonterminalRestartResultStacks M
           (quotientEvenNonterminalDispatchStacks M SPost tail) tail [false] }
 
-    have hBranch' :
-        StateTransition.EvalsTo
+    obtain ⟨hBranch', hBranchCastSteps⟩ :
+        ∃ h' : StateTransition.EvalsTo
           (Turing.TM2.step (highBandMinFacQuotientProgram M))
           { l := some (Sum.inr quotientPrepareNextInputLabel)
             var := quotientReturnState M
             stk := SPost }
-          (some evenFinal) := by
-      simpa [evenFinal] using hBranch
+          (some evenFinal), h'.steps = hBranch.steps :=
+      evalsTo_cast_end hBranch rfl
 
     obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
     let hDivisionRun :
@@ -430,16 +511,51 @@ theorem quotientInitialFactorRound_successor_evalsInTime
       ⟨hEvenQuotientEmpty, hEvenMinFacEmpty, hNext', hCofactor'⟩
 
     refine ⟨evenFinal, hBranch'.steps, ?_,
-      Or.inr ⟨rfl, rfl, hQuotientGtOne, hInv⟩⟩
-    exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+      Or.inr ⟨rfl, rfl, hQuotientGtOne, hInv⟩, ?_⟩
+    · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    · show hBranch'.steps ≤
+        2 * width + 5 * quotientDivisionStackLengthBound width + 10
+      rw [hBranchCastSteps]
+      exact hBranchBound
 
   · rcases hodd with ⟨bit, tail, hEncoding⟩
     have hOutOdd :
         SPost (quotientStack M ⟨sOUT, by decide⟩) = true :: bit :: tail := by
       rw [hOut, hEncoding]
-    obtain ⟨_hPrefix, _hSuffix, hBranch, _hBranchFacts⟩ :=
-      quotientOddRestartBranch_evalsTo M (quotientReturnState M)
+    have hTailLe : tail.length ≤ width := by
+      have h := hOutputWidth
+      rw [hEncoding] at h
+      simp only [List.length_cons] at h
+      omega
+    obtain ⟨hPrefix, hPrefixSteps⟩ :=
+      quotientOddDispatch_evalsTo M (quotientReturnState M)
         SPost bit tail hOutOdd hNextPost hQPost
+    obtain ⟨hSuffix, hSuffixBound⟩ :=
+      quotientOddDispatch_suffix_steps_le M S₄ source width
+        (highBandBinaryValueLSB factorBits) (List.replicate width true)
+        (false :: cofactorBits.reverse) hInput (by simp [width]) hQPost
+        bit tail hTailLe
+    let hBranch := StateTransition.EvalsTo.trans
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientPrepareNextInputLabel)
+        var := quotientReturnState M
+        stk := SPost }
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some bit)
+        stk := quotientOddAfterSecondScratchPush M SPost bit tail }
+      (some
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientOddAfterSecondScratchPush M SPost bit tail)
+            tail [bit, true] })
+      hPrefix hSuffix
+    have hBranchBound :
+        hBranch.steps ≤
+          2 * width + 5 * quotientDivisionStackLengthBound width + 10 := by
+      have h : hBranch.steps = hSuffix.steps + hPrefix.steps := rfl
+      rw [h, hPrefixSteps]
+      omega
 
     let oddFinal : Turing.TM2.Cfg
         (QuotientLiftGlobalAlphabet M)
@@ -451,14 +567,14 @@ theorem quotientInitialFactorRound_successor_evalsInTime
           (quotientOddAfterSecondScratchPush M SPost bit tail)
           tail [bit, true] }
 
-    have hBranch' :
-        StateTransition.EvalsTo
+    obtain ⟨hBranch', hBranchCastSteps⟩ :
+        ∃ h' : StateTransition.EvalsTo
           (Turing.TM2.step (highBandMinFacQuotientProgram M))
           { l := some (Sum.inr quotientPrepareNextInputLabel)
             var := quotientReturnState M
             stk := SPost }
-          (some oddFinal) := by
-      simpa [oddFinal] using hBranch
+          (some oddFinal), h'.steps = hBranch.steps :=
+      evalsTo_cast_end hBranch rfl
 
     obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
     let hDivisionRun :
@@ -560,8 +676,12 @@ theorem quotientInitialFactorRound_successor_evalsInTime
       ⟨hOddQuotientEmpty, hOddMinFacEmpty, hNext', hCofactor'⟩
 
     refine ⟨oddFinal, hBranch'.steps, ?_,
-      Or.inr ⟨rfl, rfl, hQuotientGtOne, hInv⟩⟩
-    exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+      Or.inr ⟨rfl, rfl, hQuotientGtOne, hInv⟩, ?_⟩
+    · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    · show hBranch'.steps ≤
+        2 * width + 5 * quotientDivisionStackLengthBound width + 10
+      rw [hBranchCastSteps]
+      exact hBranchBound
 
 /-- The timed first public round is followed by the already-proved timed
 strong-induction tail. This gives one actual public-input-to-halt execution
@@ -583,7 +703,7 @@ theorem quotientInitialFactorization_halts_evalsInTime
   classical
   obtain ⟨roundFinal, extraSteps, hRoundTime, hRoundResult⟩ :=
     quotientInitialFactorRound_successor_evalsInTime M n hn
-  rcases hRoundResult with hTerminal | hRestart
+  rcases hRoundResult.1 with hTerminal | hRestart
   · exact ⟨roundFinal,
       quotientInitialDivisionTimeBound M n + extraSteps,
       hRoundTime, hTerminal.1⟩
