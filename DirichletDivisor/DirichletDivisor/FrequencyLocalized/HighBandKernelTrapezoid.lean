@@ -677,9 +677,11 @@ theorem highBandKernelTrapezoidValue_error_le_inv_of_node_budget
       _ = highBandAliasScale Meff := by
         simp [highBandAliasScale, highBandAliasDecayConstant]
   have hA : 8 ≤ highBandAliasScale Meff := by
-    exact le_trans (by norm_num : (8 : ℝ) ≤ 4 * 2)
-      (mul_le_mul_of_nonneg_left hL (by norm_num))
-      |>.trans hscale
+    calc
+      8 ≤ 4 * 2 := by norm_num
+      _ ≤ 4 * Real.log N :=
+        mul_le_mul_of_nonneg_left hL (by norm_num)
+      _ ≤ highBandAliasScale Meff := hscale
   have hMU : 2 * (9 * (Real.log N) ^ 2) ≤ Meff := by
     dsimp [Meff]
     nlinarith [hM]
@@ -695,7 +697,8 @@ theorem highBandKernelTrapezoidValue_error_le_inv_of_node_budget
           ≤ Real.exp (-2 * Real.log N) :=
             Real.exp_le_exp.mpr (by nlinarith [hscaleHalf])
       _ = N ^ (-(2 : ℝ)) := by
-        rw [← Real.rpow_def_of_pos hNpos]
+        rw [Real.rpow_def_of_pos hNpos]
+        congr 1
         ring
   have hS : 0 ≤
       (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
