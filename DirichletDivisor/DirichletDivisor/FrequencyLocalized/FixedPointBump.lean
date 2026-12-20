@@ -98,6 +98,7 @@ theorem bumpDyadicExponentNumerator_bounds
     Nat.pow_le_pow_right (by decide : 0 < 2) hqp
   have hpow : (2 : ℤ) ^ (2 * p) ≤ (2 : ℤ) ^ q := by
     exact_mod_cast hpowNat
+  have hUsq : 0 ≤ U * U := mul_self_nonneg U
   have hDle : D ≤ A := by
     dsimp [D, A, bumpDyadicDenominator]
     omega
@@ -114,19 +115,20 @@ theorem bumpDyadicExponentNumerator_bounds
     have hprod := mul_nonneg hA0 (sub_nonneg.mpr hDone)
     nlinarith
   have hTupper : rdivG (-A) D ≤ A := by omega
+  have hcast : (A : ℝ) = (2 : ℝ) ^ q := by
+    dsimp [A]
+    norm_cast
   have hTlower' : -(2 : ℝ) ^ q ≤
-      (rdivG (-A) D : ℤ) := by
-    have hcast : (A : ℝ) = (2 : ℝ) ^ q := by
-      dsimp [A]
-      norm_cast
-    have h := hTlower
-    exact_mod_cast (by rw [← hcast]; exact h)
-  have hTupper' : (rdivG (-A) D : ℤ) ≤ (2 : ℝ) ^ q := by
-    have hcast : (A : ℝ) = (2 : ℝ) ^ q := by
-      dsimp [A]
-      norm_cast
-    have h := hTupper
-    exact_mod_cast (by rw [← hcast]; exact h)
+      ((rdivG (-A) D : ℤ) : ℝ) := by
+    have h : -(A : ℝ) ≤ ((rdivG (-A) D : ℤ) : ℝ) := by
+      exact_mod_cast hTlower
+    rw [hcast] at h
+    exact h
+  have hTupper' : ((rdivG (-A) D : ℤ) : ℝ) ≤ (2 : ℝ) ^ q := by
+    have h : ((rdivG (-A) D : ℤ) : ℝ) ≤ (A : ℝ) := by
+      exact_mod_cast hTupper
+    rw [hcast] at h
+    exact h
   constructor
   · rw [abs_le]
     constructor
