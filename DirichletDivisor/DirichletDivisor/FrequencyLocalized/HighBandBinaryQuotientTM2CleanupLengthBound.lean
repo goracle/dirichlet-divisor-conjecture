@@ -23,6 +23,7 @@ namespace HighBandBinaryQuotientTM2CleanupLengthBound
 open HighBandBinaryQuotientProgram
 open HighBandBinaryQuotientProgram.Prog
 open HighBandBinaryQuotientComposition
+open HighBandBinaryQuotientExec
 open HighBandBinaryQuotientProgStackBounds
 open HighBandBinaryQuotientTM2SetupSourceInput
 open HighBandBinaryQuotientTM2PostDivision
@@ -73,6 +74,54 @@ theorem quotientPostDivisionStack_length_le
   rw [hPost i]
   exact binaryQuotientExec_stack_length_le
     w d marks bits source hInput hBits i hInitial
+
+/-- The five stacks cleared by both terminal and nonterminal branches
+are all bounded by the same width-only estimate at the post-division port.
+The input contract gives width-sized dividend, width-marker, and divisor
+stacks, while remainder and seen-marker start empty. -/
+theorem quotientFiveCleanupStackLengths_le
+    (M : HighBandMinFacMachine)
+    (SPost : QuotientControllerGadgetStacks M)
+    (source : Stacks)
+    (w d : ℕ) (marks bits : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks bits source)
+    (hBits : bits.length = w)
+    (hPost : ∀ i : Fin nStacks,
+      SPost (quotientStack M i) =
+        binaryQuotientProgram.exec source i.val) :
+    (SPost (quotientStack M ⟨sNR, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (SPost (quotientStack M ⟨sW, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (SPost (quotientStack M ⟨sD, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (SPost (quotientStack M ⟨sR, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (SPost (quotientStack M ⟨sSEEN, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w := by
+  have hNR0 : (source sNR).length ≤ w := by
+    rw [hInput.dividendStack, hBits]
+  have hW0 : (source sW).length ≤ w := by
+    rw [hInput.widthStack, hInput.marksWidth]
+  have hD0 : (source sD).length ≤ w := by
+    rw [hInput.divisorStack, highBandBinaryBitsW_length]
+  have hR0 : (source sR).length ≤ w := by
+    rw [hInput.remainderEmpty]
+    simp
+  have hSeen0 : (source sSEEN).length ≤ w := by
+    rw [hInput.seenEmpty]
+    simp
+  exact ⟨
+    quotientPostDivisionStack_length_le M SPost source
+      w d marks bits hInput hBits hPost ⟨sNR, by decide⟩ hNR0,
+    quotientPostDivisionStack_length_le M SPost source
+      w d marks bits hInput hBits hPost ⟨sW, by decide⟩ hW0,
+    quotientPostDivisionStack_length_le M SPost source
+      w d marks bits hInput hBits hPost ⟨sD, by decide⟩ hD0,
+    quotientPostDivisionStack_length_le M SPost source
+      w d marks bits hInput hBits hPost ⟨sR, by decide⟩ hR0,
+    quotientPostDivisionStack_length_le M SPost source
+      w d marks bits hInput hBits hPost ⟨sSEEN, by decide⟩ hSeen0⟩
 
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
