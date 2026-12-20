@@ -39,6 +39,8 @@ open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientTM2RestartPrepareTime
 open HighBandBinaryQuotientTM2FactorRoundTime
 open HighBandBinaryQuotientTM2LiftOver
+open HighBandBinaryQuotientTM2Step
+open HighBandBinaryQuotientTM2Compiler
 open HighBandBinaryQuotientTM2CompileTimeCost
 open HighBandBinaryQuotientTM2SetupSourceInput
 
@@ -127,7 +129,7 @@ theorem quotientRestartFactorRound_evalsInTime
                     (quotientNextWord M loadBits)))
                 (Computability.encodeNat q) (Sum.inr i))
               (highBandMinFacHaltConfig M q).stk)
-            Computability.encodeNat (Nat.minFac q)
+            (Computability.encodeNat (Nat.minFac q))
             ((Computability.encodeNat q).length + 1))
           (quotientConfig binaryQuotientProgram none finalState
             (Prog.exec binaryQuotientProgram
@@ -141,7 +143,7 @@ theorem quotientRestartFactorRound_evalsInTime
                           (quotientNextWord M loadBits)))
                       (Computability.encodeNat q) (Sum.inr i))
                     (highBandMinFacHaltConfig M q).stk)
-                  Computability.encodeNat (Nat.minFac q)
+                  (Computability.encodeNat (Nat.minFac q))
                   ((Computability.encodeNat q).length + 1)))))))
         (quotientRestartFactorRoundTimeBound M q loadBits)) := by
   classical
