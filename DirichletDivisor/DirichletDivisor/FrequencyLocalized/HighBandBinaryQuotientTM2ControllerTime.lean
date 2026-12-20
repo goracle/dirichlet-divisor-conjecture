@@ -422,7 +422,8 @@ theorem quotientPrepareNextInputLoop_evalsTo
         stk := S }
   let pushState := quotientPrepareNextInputLoopPushStacks M
   let runState := quotientPrepareNextInputLoopRunStacks M
-  let Inv := fun S bits => S (quotientStreamOutStack M) = bits
+  let Inv : QuotientControllerStreamStacks M → List Bool → Prop :=
+    fun S bits => S (quotientStreamOutStack M) = bits
   have hDone : ∀ S state, Inv S [] →
       Turing.TM2.step (highBandMinFacQuotientProgram M)
         (active S state []) =
@@ -517,7 +518,8 @@ theorem quotientRestoreCofactor_evalsTo
         stk := S }
   let pushState := quotientRestoreCofactorPushStacks M
   let runState := quotientRestoreCofactorRunStacks M
-  let Inv := fun S bits => S (quotientRestoreScratchStack M) = bits
+  let Inv : QuotientRestoreCofactorStacks M → List Bool → Prop :=
+    fun S bits => S (quotientRestoreScratchStack M) = bits
   have hDone : ∀ S state, Inv S [] →
       Turing.TM2.step (highBandMinFacQuotientProgram M)
         (active S state []) =
@@ -619,11 +621,12 @@ theorem quotientClearStack_evalsTo
       { l := some nextLabel
         var := quotientEmbedState M none
         stk := Function.update S (quotientStack M i) [] }
-  let pushState := fun S (_ : Bool) bits =>
+  let pushState := fun (S : QuotientCleanupStacks M) (_ : Bool) (bits : List Bool) =>
     quotientClearStackPopStacks M S i bits
-  let runState := fun S (_ : List Bool) =>
+  let runState := fun (S : QuotientCleanupStacks M) (_ : List Bool) =>
     Function.update S (quotientStack M i) []
-  let Inv := fun S bits => S (quotientStack M i) = bits
+  let Inv : QuotientCleanupStacks M → List Bool → Prop :=
+    fun S bits => S (quotientStack M i) = bits
   have hDone : ∀ S state, Inv S [] →
       Turing.TM2.step P (active S state []) =
         some (finish (runState S [])) := by
