@@ -1079,3 +1079,13 @@ public-input-to-halt theorem. Its former build-pending status is superseded
 by the user-confirmed green baseline above.
 Keep the previous completion estimate unchanged until the next local lake
 build passes.
+
+**Public-input total-time envelope (source-added 2026-12-20; not build-confirmed):**
+`InitialFactorizationTime` now exposes `extraSteps <= 2(L+1)+5B(L+1)+10` for the first
+public round (via the exact even/odd/terminal dispatcher suffix bounds). `TotalTime` adds
+`quotientInitialRoundBudget_le`, `quotientInitialRoundBudget_rpow_envelope`, the generic
+`quotientInitialFactorization_halts_evalsInTime_le_real`, and
+`quotientInitialFactorization_halts_evalsInTime_rpow_envelope`: under
+`HighBandSubexponentialBitTime M.machine.time`, for every `n>0` the public-input execution
+halts (`final.l = none`) in at most `C*n^(2*epsilon)` steps. Remaining: combine with the
+accumulator/product correctness result and package as one `TM2OutputsInTime` witness.
