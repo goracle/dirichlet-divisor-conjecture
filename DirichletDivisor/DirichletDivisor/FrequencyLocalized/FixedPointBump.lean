@@ -146,9 +146,10 @@ theorem bumpDyadicFixed_error
       _ = A / (2 * B) := by ring
   have hx : x ≤ 0 := by
     dsimp [x]
-    exact div_nonpos_of_nonpos_of_nonneg
-      (mul_nonpos_of_nonpos_of_nonneg (by exact_mod_cast hTneg) (by positivity))
-      (by positivity)
+    have hTreal : (T : ℝ) ≤ 0 := by exact_mod_cast hTnonpos
+    have hdiv : (T : ℝ) / B ≤ 0 :=
+      div_nonpos_of_nonpos_of_nonneg hTreal (by positivity)
+    exact mul_nonpos_of_nonpos_of_nonneg hdiv (by positivity)
   have hy : -A / (D : ℝ) ≤ 0 := by
     apply div_nonpos_of_nonpos_of_nonneg
     · positivity
