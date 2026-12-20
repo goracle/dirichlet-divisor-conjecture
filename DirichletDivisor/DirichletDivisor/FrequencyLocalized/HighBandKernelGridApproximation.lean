@@ -544,5 +544,217 @@ theorem highBandKernelFloorGridTable_uniform_error
   exact highBandKernelFloorGridTable_error
     q hq U ε table hU hε hTable ξ hξ
 
+
+
+/-- A general approximate kernel contribution.  The approximation may be
+an exact rational-grid lookup or any certified fixed-point evaluator. -/
+noncomputable def highBandPairKernelApproxContribution
+    (N T : ℝ) (p : ℕ × ℕ) (approx : ℝ → ℝ) : ℝ :=
+  ((p.1 : ℝ) / T) *
+    approx ((T / (p.1 : ℝ)) *
+      (N - (p.1 : ℝ) * (p.2 : ℝ)))
+
+/-- One-pair error transfer from a uniform kernel approximation. -/
+theorem highBandPairKernelContribution_approx_error
+    (N T W ε : ℝ) (p : ℕ × ℕ) (approx : ℝ → ℝ)
+    (hT : 0 < T) (hW : 0 ≤ W) (hε : 0 ≤ ε)
+    (hweight : (p.1 : ℝ) / T ≤ W)
+    (happrox : |highBandKernel
+        ((T / (p.1 : ℝ)) *
+          (N - (p.1 : ℝ) * (p.2 : ℝ))) -
+        approx ((T / (p.1 : ℝ)) *
+          (N - (p.1 : ℝ) * (p.2 : ℝ)))| ≤ ε) :
+    |highBandPairKernelContribution N T p -
+        highBandPairKernelApproxContribution N T p approx| ≤
+      W * ε := by
+  have hweight0 : 0 ≤ (p.1 : ℝ) / T :=
+    div_nonneg (Nat.cast_nonneg _) hT.le
+  calc
+    |highBandPairKernelContribution N T p -
+        highBandPairKernelApproxContribution N T p approx|
+      = ((p.1 : ℝ) / T) *
+          |highBandKernel
+              ((T / (p.1 : ℝ)) *
+                (N - (p.1 : ℝ) * (p.2 : ℝ))) -
+            approx ((T / (p.1 : ℝ)) *
+              (N - (p.1 : ℝ) * (p.2 : ℝ)))| := by
+                simp [highBandPairKernelContribution,
+                  highBandPairKernelApproxContribution, mul_sub,
+                  abs_mul, abs_of_nonneg hweight0]
+    _ ≤ ((p.1 : ℝ) / T) * ε :=
+      mul_le_mul_of_nonneg_left happrox hweight0
+    _ ≤ W * ε :=
+      mul_le_mul_of_nonneg_right hweight hε
+
+/-- An entrywise kernel approximation with error epsilon gives a complete
+dyadic-interior sum error bounded using the common once-per-product pair
+set.  Each band interior is a subset of that one pair set. -/
+theorem highBandDyadicInteriorPairSet_approx_error
+    (N Y : ℕ) (U H ε : ℝ) (J : ℕ) (approx : ℝ → ℝ)
+    (hH : 0 < H) (hε : 0 ≤ ε)
+    (hApprox : ∀ j ∈ Finset.range J,
+      ∀ p ∈ highBandBandInteriorPairSet N Y U H
+          (H * (2 : ℝ) ^ (j + 1)),
+        |highBandKernel
+            ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
+              ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ))) -
+          approx
+            ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
+              ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ)))| ≤ ε) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p approx)| ≤
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) * ε := by
+  let T : ℕ → ℝ := fun j => H * (2 : ℝ) ^ (j + 1)
+  let S : ℕ → Finset (ℕ × ℕ) :=
+    fun j => highBandBandInteriorPairSet N Y U H (T j)
+  let bandError : ℕ → ℝ := fun j =>
+    (∑ p ∈ S j, highBandPairKernelContribution (N : ℝ) (T j) p) -
+      (∑ p ∈ S j,
+        highBandPairKernelApproxContribution (N : ℝ) (T j) p approx)
+  have hT : ∀ j ∈ Finset.range J, 0 < T j := by
+    intro j hj
+    dsimp [T]
+    positivity
+  have hweight : ∀ j ∈ Finset.range J, ∀ p ∈ S j,
+      (p.1 : ℝ) / T j ≤ (Y : ℝ) / H := by
+    intro j hj p hp
+    have hHT : H ≤ T j := by
+      dsimp [T]
+      have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (j + 1) :=
+        one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+      calc
+        H = H * 1 := by ring
+        _ ≤ H * (2 : ℝ) ^ (j + 1) :=
+          mul_le_mul_of_nonneg_left hpow hH.le
+    exact highBandBandInteriorPairSet_prefactor_le
+      N Y U H (T j) hH hHT hp
+  have hsubset : ∀ j ∈ Finset.range J,
+      S j ⊆ highBandFactorizationPairSet N Y U H := by
+    intro j hj p hp
+    exact (Finset.mem_filter.mp hp).1
+  have hcard : ∀ j ∈ Finset.range J,
+      ((S j).card : ℝ) ≤
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) := by
+    intro j hj
+    have hn := Finset.card_le_card (hsubset j hj)
+    exact_mod_cast hn
+  have hW : 0 ≤ (Y : ℝ) / H := by positivity
+  have hbandError :
+      ∀ j ∈ Finset.range J,
+        |bandError j| ≤
+          ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+            ((Y : ℝ) / H) * ε := by
+    intro j hj
+    have hsum :
+        (∑ p ∈ S j, highBandPairKernelContribution (N : ℝ) (T j) p) -
+          (∑ p ∈ S j,
+            highBandPairKernelApproxContribution (N : ℝ) (T j) p approx) =
+          ∑ p ∈ S j,
+            (highBandPairKernelContribution (N : ℝ) (T j) p -
+              highBandPairKernelApproxContribution (N : ℝ) (T j) p approx) := by
+      rw [Finset.sum_sub_distrib]
+    calc
+      |bandError j|
+          = |∑ p ∈ S j,
+              (highBandPairKernelContribution (N : ℝ) (T j) p -
+                highBandPairKernelApproxContribution (N : ℝ) (T j) p approx)| := by
+                  simp only [bandError]
+                  rw [hsum]
+      _ ≤ ∑ p ∈ S j,
+            |highBandPairKernelContribution (N : ℝ) (T j) p -
+              highBandPairKernelApproxContribution (N : ℝ) (T j) p approx| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _p ∈ S j, ((Y : ℝ) / H) * ε := by
+        apply Finset.sum_le_sum
+        intro p hp
+        exact highBandPairKernelContribution_approx_error
+          (N : ℝ) (T j) ((Y : ℝ) / H) ε p approx
+          (hT j hj) hW hε (hweight j hj p hp)
+          (by
+            simpa [T] using hApprox j hj p hp)
+      _ ≤ ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+            ((Y : ℝ) / H) * ε := by
+        calc
+          _ = ((S j).card : ℝ) * (((Y : ℝ) / H) * ε) := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+          _ ≤ ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+                (((Y : ℝ) / H) * ε) :=
+            mul_le_mul_of_nonneg_right (hcard j hj) (mul_nonneg hW hε)
+          _ = ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+                ((Y : ℝ) / H) * ε := by ring
+  have hsum :
+      (∑ j ∈ Finset.range J,
+          ∑ p ∈ S j, highBandPairKernelContribution (N : ℝ) (T j) p) -
+        (∑ j ∈ Finset.range J,
+          ∑ p ∈ S j,
+            highBandPairKernelApproxContribution (N : ℝ) (T j) p approx) =
+        ∑ j ∈ Finset.range J, bandError j := by
+    simp only [bandError]
+    rw [Finset.sum_sub_distrib]
+  calc
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ S j, highBandPairKernelContribution (N : ℝ) (T j) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ S j,
+          highBandPairKernelApproxContribution (N : ℝ) (T j) p approx)|
+      = |∑ j ∈ Finset.range J, bandError j| := by rw [hsum]
+    _ ≤ ∑ j ∈ Finset.range J, |bandError j| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _j ∈ Finset.range J,
+          ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+            ((Y : ℝ) / H) * ε := by
+      apply Finset.sum_le_sum
+      intro j hj
+      exact hbandError j hj
+    _ = (J : ℝ) *
+          ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+            ((Y : ℝ) / H) * ε := by
+      rw [Finset.sum_const, nsmul_eq_mul, Finset.card_range]
+      ring
+
+/-- The floor-grid table approximation has a complete dyadic-interior
+error bound.  The first term is the mesh error and epsilon is the certified
+error of each stored table value. -/
+theorem highBandDyadicInteriorPairSet_floorGridTable_error
+    (N Y : ℕ) (U H ε : ℝ) (J q : ℕ) (table : ℤ → ℝ)
+    (hH : 0 < H) (hq : 0 < q) (hU : 0 ≤ U) (hε : 0 ≤ ε)
+    (hTable : ∀ i ∈ highBandKernelFloorGridIndexRange q U,
+      |table i - highBandKernel ((i : ℝ) / (q : ℝ))| ≤ ε) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1))
+            p (highBandKernelFloorGridTable q table))| ≤
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) * (12 * Real.pi / (q : ℝ) + ε) := by
+  apply highBandDyadicInteriorPairSet_approx_error
+    N Y U H (12 * Real.pi / (q : ℝ) + ε) J
+    (highBandKernelFloorGridTable q table) hH (by positivity)
+  intro j hj p hp
+  have hfreq := highBandBandInteriorPairSet_frequency_abs_le
+    N Y U H (H * (2 : ℝ) ^ (j + 1))
+    (by positivity) hU hp
+  exact highBandKernelFloorGridTable_error
+    q hq U ε table hU hε hTable
+    ((H * (2 : ℝ) ^ (j + 1) / (p.1 : ℝ)) *
+      ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ))) hfreq
+
 end ThreeTen
 end DirichletDivisor
