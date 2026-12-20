@@ -342,11 +342,14 @@ theorem highBand_tm2_factorization_work_rpow_envelope
           (mul_le_mul_of_nonneg_left hLogCube (by positivity))
           (by positivity)
     _ = C_work * (N : ℝ) ^ (3 / 10 + η) := by
-        dsimp [C_work, ε]
-        have hexp : η / 3 + 2 * (η / 3) = η := by ring
-        rw [← Real.rpow_add hNpos]
-        rw [hexp]
-        rw [← Real.rpow_add hNpos]
+        have hpow_eps :
+            (N : ℝ) ^ ε * (N : ℝ) ^ (2 * ε) = (N : ℝ) ^ η := by
+          rw [← Real.rpow_add hNpos]
+          congr 1
+          dsimp [ε]
+          ring
+        rw [hpow_eps, ← Real.rpow_add hNpos]
+        dsimp [C_work]
         ring
 
 
