@@ -710,5 +710,70 @@ theorem rayOsc_moment_eq (j k : ℕ) (x T : ℝ) :
   rw [this]
   ring
 
+/-- **Size of exponential moments.**  If `Re a ≥ b > 0` then
+`‖∫₀ᵀ r^p e^{-a r} dr‖ ≤ (2/b)^{p+1} p!`, uniformly in `T ≥ 0`. -/
+theorem exp_moment_norm_le (a : ℂ) (b : ℝ) (hb : 0 < b) (hab : b ≤ a.re) (p : ℕ)
+    (T : ℝ) (hT : 0 ≤ T) :
+    ‖∫ r in (0 : ℝ)..T, ((r : ℂ) ^ p) * Complex.exp (-a * (r : ℂ))‖ ≤
+      (2 / b) ^ (p + 1) * (p.factorial : ℝ) := by
+  set K : ℝ := (2 / b) ^ p * (p.factorial : ℝ) with hK
+  have hKnn : 0 ≤ K := by positivity
+  have hcont : Continuous fun r : ℝ => ((r : ℂ) ^ p) * Complex.exp (-a * (r : ℂ)) := by
+    fun_prop
+  have hpt : ∀ r ∈ Set.Icc (0 : ℝ) T,
+      ‖((r : ℂ) ^ p) * Complex.exp (-a * (r : ℂ))‖ ≤ K * Real.exp (-(b / 2) * r) := by
+    intro r hr
+    have hr0 : 0 ≤ r := hr.1
+    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0,
+      Complex.norm_exp]
+    have hre : (-a * (r : ℂ)).re = -a.re * r := by
+      simp [Complex.mul_re]
+    rw [hre]
+    have h1 : r ^ p * Real.exp (-a.re * r) ≤ r ^ p * Real.exp (-b * r) :=
+      mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith)) (pow_nonneg hr0 p)
+    refine h1.trans ?_
+    have hf : (0 : ℝ) < (p.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos p
+    have h := Real.pow_div_factorial_le_exp (b * r / 2) (by positivity) p
+    rw [div_le_iff₀ hf] at h
+    have hrp : r ^ p = (2 / b) ^ p * (b * r / 2) ^ p := by
+      rw [← mul_pow]; field_simp
+    have hexp : Real.exp (b * r / 2) * Real.exp (-b * r) = Real.exp (-(b / 2) * r) := by
+      rw [← Real.exp_add]; congr 1; ring
+    calc r ^ p * Real.exp (-b * r)
+        = (2 / b) ^ p * ((b * r / 2) ^ p * Real.exp (-b * r)) := by rw [hrp]; ring
+      _ ≤ (2 / b) ^ p * ((Real.exp (b * r / 2) * (p.factorial : ℝ)) * Real.exp (-b * r)) := by
+          refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h (Real.exp_pos _).le)
+            (by positivity)
+      _ = K * Real.exp (-(b / 2) * r) := by rw [hK, ← hexp]; ring
+  have hderiv : ∀ r ∈ Set.uIcc (0 : ℝ) T,
+      HasDerivAt (fun r : ℝ => -(2 / b) * Real.exp (-(b / 2) * r)) (Real.exp (-(b / 2) * r)) r := by
+    intro r _
+    have h1 : HasDerivAt (fun r : ℝ => -(b / 2) * r) (-(b / 2) * 1) r :=
+      (hasDerivAt_id' r).const_mul _
+    have h2 := (h1.exp).const_mul (-(2 / b))
+    convert h2 using 1
+    field_simp
+  have hint : IntervalIntegrable (fun r : ℝ => Real.exp (-(b / 2) * r)) MeasureTheory.volume 0 T :=
+    (by fun_prop : Continuous fun r : ℝ => Real.exp (-(b / 2) * r)).intervalIntegrable _ _
+  have hI : ∫ r in (0 : ℝ)..T, Real.exp (-(b / 2) * r) =
+      -(2 / b) * Real.exp (-(b / 2) * T) - -(2 / b) * Real.exp (-(b / 2) * 0) :=
+    integral_eq_sub_of_hasDerivAt hderiv hint
+  have hI2 : ∫ r in (0 : ℝ)..T, Real.exp (-(b / 2) * r) ≤ 2 / b := by
+    rw [hI]
+    simp
+    have := Real.exp_pos (-(b / 2) * T)
+    have h2b : 0 < 2 / b := by positivity
+    nlinarith [mul_pos h2b this]
+  calc ‖∫ r in (0 : ℝ)..T, ((r : ℂ) ^ p) * Complex.exp (-a * (r : ℂ))‖
+      ≤ ∫ r in (0 : ℝ)..T, ‖((r : ℂ) ^ p) * Complex.exp (-a * (r : ℂ))‖ :=
+        intervalIntegral.norm_integral_le_integral_norm hT
+    _ ≤ ∫ r in (0 : ℝ)..T, K * Real.exp (-(b / 2) * r) :=
+        intervalIntegral.integral_mono_on hT hcont.norm.intervalIntegrable
+          (hint.const_mul K) fun r hr => hpt r hr
+    _ = K * ∫ r in (0 : ℝ)..T, Real.exp (-(b / 2) * r) := by
+        rw [intervalIntegral.integral_const_mul]
+    _ ≤ K * (2 / b) := mul_le_mul_of_nonneg_left hI2 hKnn
+    _ = (2 / b) ^ (p + 1) * (p.factorial : ℝ) := by rw [hK]; ring
+
 end ThreeTen
 end DirichletDivisor
