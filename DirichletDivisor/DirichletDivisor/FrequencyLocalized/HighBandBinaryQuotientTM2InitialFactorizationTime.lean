@@ -830,18 +830,27 @@ theorem quotientInitialFactorization_halts_evalsInTime
             (highBandMinFacQuotientInput M n))
           (some final) totalSteps)
         ∧ final.l = none
+        ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
+        ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
+        ∧ final.stk (nextInputBuffer M) = []
+        ∧ final.stk (persistentCofactor M) = []
         ∧ final.stk (persistentCopyScratch M) = [] := by
   classical
   obtain ⟨roundFinal, extraSteps, hRoundTime, hRoundResult⟩ :=
     quotientInitialFactorRound_successor_evalsInTime M n hn
   rcases hRoundResult.1 with hTerminal | hRestart
-  · exact ⟨roundFinal,
+  · rcases hTerminal with
+      ⟨hHalt, _hEncoding, hQuotientEmpty, hMinFacEmpty,
+        hNextEmpty, hCofactorEmpty, hCopyEmpty⟩
+    exact ⟨roundFinal,
       quotientInitialDivisionTimeBound M n + extraSteps,
-      hRoundTime, hTerminal.1, hRoundResult.2.2⟩
+      hRoundTime, hHalt, hQuotientEmpty, hMinFacEmpty,
+      hNextEmpty, hCofactorEmpty, hCopyEmpty⟩
   · rcases hRestart with
       ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant⟩
     obtain ⟨final, nextSteps, hNextTime, hFinalHalt,
-        hFinalCopyScratch⟩ :=
+        hFinalQuotientEmpty, hFinalMinFacEmpty, hFinalNextEmpty,
+        hFinalCofactorEmpty, hFinalCopyScratch⟩ :=
       quotientRestartFactorization_halts_evalsInTime M
         (n / Nat.minFac n) hNextGtOne
         roundFinal.stk (quotientEmbedState M none) hNextInvariant
@@ -904,7 +913,8 @@ theorem quotientInitialFactorization_halts_evalsInTime
         _ = roundAllowance + nextSteps := Nat.add_comm _ _
 
     refine ⟨final, roundAllowance + nextSteps, ?_,
-      hFinalHalt, hFinalCopyScratch⟩
+      hFinalHalt, hFinalQuotientEmpty, hFinalMinFacEmpty,
+      hFinalNextEmpty, hFinalCofactorEmpty, hFinalCopyScratch⟩
     exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
 end HighBandBinaryQuotientTM2InitialFactorizationTime
