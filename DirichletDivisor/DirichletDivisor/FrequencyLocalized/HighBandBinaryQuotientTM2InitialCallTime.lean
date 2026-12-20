@@ -270,8 +270,12 @@ theorem quotientInitialToMinFacReturn_evalsInTime
     · subst k
       change Sfinal (.inl M.machine.tm.k₀) =
         (c₀.stk M.machine.tm.k₀).map some
-      rw [hInput]
-      simp [highBandMinFacQuotientInput, quotientInitList_input, bits]
+      rw [hInput, show c₀.stk M.machine.tm.k₀ =
+        List.map M.machine.inputAlphabet.invFun bits from
+          quotientInitList_input M.machine.tm _]
+      first
+        | rfl
+        | simp [highBandMinFacQuotientInput, bits]
     · have hEmpty : Sfinal (.inl k) = [] := hOtherMinFac k hk
       have hInit : c₀.stk k = [] :=
         quotientInitList_other M.machine.tm
