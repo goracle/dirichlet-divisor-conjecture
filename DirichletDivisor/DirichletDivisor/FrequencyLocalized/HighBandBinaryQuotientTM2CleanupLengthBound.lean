@@ -3,6 +3,7 @@ module
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientProgStackBounds
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2PostDivision
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2SetupSourceInput
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerRestartRun
 
 @[expose] public section
 
@@ -162,6 +163,206 @@ theorem quotientResultWrapperStacks_fiveCleanupStackLengths_le
     w d marks bits hInput hBits
   intro i
   exact quotientResultWrapperStacks_at_quotient M base source i
+
+private theorem quotientStack_ne_streamOut
+    (M : HighBandMinFacMachine) (i : Fin nStacks)
+    (h : i ≠ quotientStreamOutIndex) :
+    quotientStack M i ≠ quotientStreamOutStack M := by
+  intro heq
+  apply h
+  apply quotientStack_injective M
+  simpa [quotientStreamOutStack] using heq
+
+private theorem quotientStack_ne_streamScratch
+    (M : HighBandMinFacMachine) (i : Fin nStacks)
+    (h : i ≠ quotientStreamScratchIndex) :
+    quotientStack M i ≠ quotientStreamScratchStack M := by
+  intro heq
+  apply h
+  apply quotientStack_injective M
+  simpa [quotientStreamScratchStack] using heq
+
+/-- Streaming the output quotient changes only sOUT, sQ, and the
+next-input buffer. Every other quotient stack is preserved verbatim. -/
+theorem quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits : List Bool) (i : Fin nStacks)
+    (hOut : i ≠ quotientStreamOutIndex)
+    (hScratch : i ≠ quotientStreamScratchIndex) :
+    quotientPrepareNextInputLoopRunStacks M S bits
+      (quotientStack M i) = S (quotientStack M i) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  have hOutStack := quotientStack_ne_streamOut M i hOut
+  have hScratchStack := quotientStack_ne_streamScratch M i hScratch
+  have hNextStack : quotientStack M i ≠ nextInputBuffer M :=
+    quotientStack_ne_nextInput M i
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientStreamOutStack M) []
+        (quotientStack M i) = S (quotientStack M i)
+      exact Function.update_of_ne (Ne.symm hOutStack) [] S
+  | cons bit bits ih =>
+      change quotientPrepareNextInputLoopRunStacks M
+        (quotientPrepareNextInputLoopPushStacks M S bit bits) bits
+        (quotientStack M i) = S (quotientStack M i)
+      have htail :=
+        ih (quotientPrepareNextInputLoopPushStacks M S bit bits)
+      rw [htail]
+      dsimp [quotientPrepareNextInputLoopPushStacks]
+      exact (Function.update_of_ne (Ne.symm hScratchStack) _ _).trans
+        ((Function.update_of_ne (Ne.symm hNextStack) _ _).trans
+          (Function.update_of_ne (Ne.symm hOutStack) _ _))
+
+/-- Cofactor restoration changes only sQ and the persistent cofactor
+stack. Every other quotient stack is preserved verbatim. -/
+theorem quotientRestoreCofactorRunStacks_preserves_quotientStack
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M)
+    (bits : List Bool) (i : Fin nStacks)
+    (hScratch : i ≠ quotientStreamScratchIndex) :
+    quotientRestoreCofactorRunStacks M S bits
+      (quotientStack M i) = S (quotientStack M i) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  have hScratchStack := quotientStack_ne_streamScratch M i hScratch
+  have hCofactorStack :
+      quotientStack M i ≠ quotientRestoreCofactorStack M :=
+    quotientStack_ne_persistentCofactor M i
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientRestoreScratchStack M) []
+        (quotientStack M i) = S (quotientStack M i)
+      exact Function.update_of_ne
+        (Ne.symm hScratchStack) [] S
+  | cons bit bits ih =>
+      change quotientRestoreCofactorRunStacks M
+        (quotientRestoreCofactorPushStacks M S bit bits) bits
+        (quotientStack M i) = S (quotientStack M i)
+      have htail :=
+        ih (quotientRestoreCofactorPushStacks M S bit bits)
+      rw [htail]
+      dsimp [quotientRestoreCofactorPushStacks]
+      exact (Function.update_of_ne
+          (Ne.symm hCofactorStack) _ _).trans
+        (Function.update_of_ne
+          (Ne.symm hScratchStack) _ _)
+
+/-- The five cleanup stacks keep their division-return lengths throughout
+both the quotient-output streaming loop and persistent-cofactor restoration.
+Consequently the same quadratic width bound applies at cleanup entry. -/
+theorem quotientFiveCleanupStackLengths_after_stream_restore_le
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M)
+    (source : Stacks)
+    (w d : ℕ) (marks dividend : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks dividend source)
+    (hDividend : dividend.length = w)
+    (quotientBits seedScratch : List Bool) :
+    let SPost := quotientResultWrapperStacks M base source
+    let Sstream := quotientPrepareNextInputLoopRunStacks M SPost quotientBits
+    let Srestore := quotientRestoreCofactorRunStacks M Sstream
+      (quotientBits.reverse ++ seedScratch)
+    (Srestore (quotientStack M ⟨sNR, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (Srestore (quotientStack M ⟨sW, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (Srestore (quotientStack M ⟨sD, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (Srestore (quotientStack M ⟨sR, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w
+    ∧ (Srestore (quotientStack M ⟨sSEEN, by decide⟩)).length ≤
+        quotientDivisionStackLengthBound w := by
+  dsimp
+  let SPost := quotientResultWrapperStacks M base source
+  let Sstream := quotientPrepareNextInputLoopRunStacks M SPost quotientBits
+  let Srestore := quotientRestoreCofactorRunStacks M Sstream
+    (quotientBits.reverse ++ seedScratch)
+  have hBase :=
+    quotientResultWrapperStacks_fiveCleanupStackLengths_le
+      M base source w d marks dividend hInput hDividend
+  have hNRStream :
+      Sstream (quotientStack M ⟨sNR, by decide⟩) =
+        SPost (quotientStack M ⟨sNR, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M SPost quotientBits ⟨sNR, by decide⟩ (by decide) (by decide)
+  have hWStream :
+      Sstream (quotientStack M ⟨sW, by decide⟩) =
+        SPost (quotientStack M ⟨sW, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M SPost quotientBits ⟨sW, by decide⟩ (by decide) (by decide)
+  have hDStream :
+      Sstream (quotientStack M ⟨sD, by decide⟩) =
+        SPost (quotientStack M ⟨sD, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M SPost quotientBits ⟨sD, by decide⟩ (by decide) (by decide)
+  have hRStream :
+      Sstream (quotientStack M ⟨sR, by decide⟩) =
+        SPost (quotientStack M ⟨sR, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M SPost quotientBits ⟨sR, by decide⟩ (by decide) (by decide)
+  have hSeenStream :
+      Sstream (quotientStack M ⟨sSEEN, by decide⟩) =
+        SPost (quotientStack M ⟨sSEEN, by decide⟩) :=
+    quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
+      M SPost quotientBits ⟨sSEEN, by decide⟩ (by decide) (by decide)
+  have hNRRestore :
+      Srestore (quotientStack M ⟨sNR, by decide⟩) =
+        Sstream (quotientStack M ⟨sNR, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sNR, by decide⟩ (by decide)
+  have hWRestore :
+      Srestore (quotientStack M ⟨sW, by decide⟩) =
+        Sstream (quotientStack M ⟨sW, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sW, by decide⟩ (by decide)
+  have hDRestore :
+      Srestore (quotientStack M ⟨sD, by decide⟩) =
+        Sstream (quotientStack M ⟨sD, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sD, by decide⟩ (by decide)
+  have hRRestore :
+      Srestore (quotientStack M ⟨sR, by decide⟩) =
+        Sstream (quotientStack M ⟨sR, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sR, by decide⟩ (by decide)
+  have hSeenRestore :
+      Srestore (quotientStack M ⟨sSEEN, by decide⟩) =
+        Sstream (quotientStack M ⟨sSEEN, by decide⟩) :=
+    quotientRestoreCofactorRunStacks_preserves_quotientStack
+      M Sstream (quotientBits.reverse ++ seedScratch)
+      ⟨sSEEN, by decide⟩ (by decide)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · calc
+      (Srestore (quotientStack M ⟨sNR, by decide⟩)).length =
+          (SPost (quotientStack M ⟨sNR, by decide⟩)).length := by
+            rw [hNRRestore, hNRStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.1
+  · calc
+      (Srestore (quotientStack M ⟨sW, by decide⟩)).length =
+          (SPost (quotientStack M ⟨sW, by decide⟩)).length := by
+            rw [hWRestore, hWStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.2.1
+  · calc
+      (Srestore (quotientStack M ⟨sD, by decide⟩)).length =
+          (SPost (quotientStack M ⟨sD, by decide⟩)).length := by
+            rw [hDRestore, hDStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.2.2.1
+  · calc
+      (Srestore (quotientStack M ⟨sR, by decide⟩)).length =
+          (SPost (quotientStack M ⟨sR, by decide⟩)).length := by
+            rw [hRRestore, hRStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.2.2.2.1
+  · calc
+      (Srestore (quotientStack M ⟨sSEEN, by decide⟩)).length =
+          (SPost (quotientStack M ⟨sSEEN, by decide⟩)).length := by
+            rw [hSeenRestore, hSeenStream]
+      _ ≤ quotientDivisionStackLengthBound w := hBase.2.2.2.2
 
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
