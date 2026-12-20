@@ -762,17 +762,19 @@ theorem quotientInitialFactorization_halts_evalsInTime
           (Turing.initList (highBandMinFacQuotientFinTM2 M)
             (highBandMinFacQuotientInput M n))
           (some final) totalSteps)
-        ∧ final.l = none := by
+        ∧ final.l = none
+        ∧ final.stk (persistentCopyScratch M) = [] := by
   classical
   obtain ⟨roundFinal, extraSteps, hRoundTime, hRoundResult⟩ :=
     quotientInitialFactorRound_successor_evalsInTime M n hn
   rcases hRoundResult.1 with hTerminal | hRestart
   · exact ⟨roundFinal,
       quotientInitialDivisionTimeBound M n + extraSteps,
-      hRoundTime, hTerminal.1⟩
+      hRoundTime, hTerminal.1, hRoundResult.2.2⟩
   · rcases hRestart with
       ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant⟩
-    obtain ⟨final, nextSteps, hNextTime, hFinalHalt⟩ :=
+    obtain ⟨final, nextSteps, hNextTime, hFinalHalt,
+        hFinalCopyScratch⟩ :=
       quotientRestartFactorization_halts_evalsInTime M
         (n / Nat.minFac n) hNextGtOne
         roundFinal.stk (quotientEmbedState M none) hNextInvariant
@@ -834,7 +836,8 @@ theorem quotientInitialFactorization_halts_evalsInTime
           exact Nat.add_le_add hNextTimed.steps_le_m hRoundTimed.steps_le_m
         _ = roundAllowance + nextSteps := Nat.add_comm _ _
 
-    refine ⟨final, roundAllowance + nextSteps, ?_, hFinalHalt⟩
+    refine ⟨final, roundAllowance + nextSteps, ?_,
+      hFinalHalt, hFinalCopyScratch⟩
     exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
 end HighBandBinaryQuotientTM2InitialFactorizationTime
