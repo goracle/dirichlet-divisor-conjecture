@@ -6,6 +6,7 @@ public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Setup
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerRestartRun
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerNonterminalBranch
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerGadgets
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2NonterminalCleanupTime
 
 @[expose] public section
 
@@ -33,6 +34,7 @@ open HighBandBinaryQuotientTM2PostDivision
 open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2LiftOver
 open HighBandBinaryQuotientTM2ControllerLift
+open HighBandBinaryQuotientTM2NonterminalCleanupTime
 open HighBandBinaryQuotientPersistentLayout
 
 /-- Common upper bound for any quotient work stack after source division,
@@ -632,6 +634,137 @@ theorem quotientFiveCleanupStackLengths_stream_restore_of_bounds
           (S (quotientStack M ⟨sSEEN, by decide⟩)).length := by
             rw [hSeenRestore, hSeenStream]
       _ ≤ quotientDivisionStackLengthBound w := hBase.2.2.2.2
+
+/-- The exact nonterminal stream/restore/cleanup timer is at most
+2*w + 5*B(w) + 9 once the emitted quotient has at most w bits, its dispatch
+seed has at most two bits, and the five retained work stacks satisfy B(w). -/
+theorem quotientNonterminalRestartSuffix_steps_le
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (state : Option Bool)
+    (w : ℕ) (bits seedScratch : List Bool)
+    (hOut : S (quotientStreamOutStack M) = bits)
+    (hScratch : S (quotientStreamScratchStack M) = seedScratch)
+    (hBits : bits.length ≤ w)
+    (hSeed : seedScratch.length ≤ 2)
+    (hCleanup :
+      let Sstream := quotientPrepareNextInputLoopRunStacks M S bits
+      let Srestore := quotientRestoreCofactorRunStacks M Sstream
+        (bits.reverse ++ seedScratch)
+      (Srestore (quotientStack M ⟨sNR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+      ∧ (Srestore (quotientStack M ⟨sW, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+      ∧ (Srestore (quotientStack M ⟨sD, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+      ∧ (Srestore (quotientStack M ⟨sR, by decide⟩)).length ≤ quotientDivisionStackLengthBound w
+      ∧ (Srestore (quotientStack M ⟨sSEEN, by decide⟩)).length ≤ quotientDivisionStackLengthBound w) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      (some
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M S bits seedScratch }),
+      hRun.steps ≤
+        2 * w + 5 * quotientDivisionStackLengthBound w + 9 := by
+  obtain ⟨hRun, hSteps⟩ :=
+    quotientNonterminalRestartSuffix_evalsTo
+      M S state bits seedScratch hOut hScratch
+  refine ⟨hRun, ?_⟩
+  dsimp at hCleanup
+  rw [hSteps]
+  simp only [List.length_append, List.length_reverse]
+  omega
+
+/-- At an even dispatch snapshot, the exact nonterminal suffix has the
+same quadratic cleanup bound, with a one-bit seed. -/
+theorem quotientEvenDispatch_suffix_steps_le
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M) (source : Stacks)
+    (w d : ℕ) (marks dividend bits : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks dividend source)
+    (hDividend : dividend.length = w)
+    (hBits : bits.length ≤ w) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some false)
+        stk := quotientEvenNonterminalDispatchStacks
+          M (quotientResultWrapperStacks M base source) bits }
+      (some
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientEvenNonterminalDispatchStacks
+              M (quotientResultWrapperStacks M base source) bits) bits [false] }),
+      hRun.steps ≤
+        2 * w + 5 * quotientDivisionStackLengthBound w + 9 := by
+  have hOut :=
+    quotientEvenNonterminalDispatchStacks_out M
+      (quotientResultWrapperStacks M base source) bits
+  have hScratch :=
+    quotientEvenNonterminalDispatchStacks_scratch M
+      (quotientResultWrapperStacks M base source) bits
+  have hBase :=
+    quotientEvenDispatch_fiveCleanupStackLengths_le
+      M base source w d marks dividend bits hInput hDividend
+  have hCleanup :=
+    quotientFiveCleanupStackLengths_stream_restore_of_bounds
+      M (quotientEvenNonterminalDispatchStacks
+        M (quotientResultWrapperStacks M base source) bits)
+      w bits [false] hBase
+  have hSeed : ([false] : List Bool).length ≤ 2 := by decide
+  exact quotientNonterminalRestartSuffix_steps_le
+    M (quotientEvenNonterminalDispatchStacks
+        M (quotientResultWrapperStacks M base source) bits)
+    (some false) w bits [false] hOut hScratch hBits hSeed hCleanup
+
+/-- At an odd dispatch snapshot, the exact nonterminal suffix has the same
+quadratic cleanup bound, with a two-bit seed. -/
+theorem quotientOddDispatch_suffix_steps_le
+    (M : HighBandMinFacMachine)
+    (base : WrapperStacks M) (source : Stacks)
+    (w d : ℕ) (marks dividend : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks dividend source)
+    (hDividend : dividend.length = w)
+    (bit : Bool) (bits : List Bool)
+    (hBits : bits.length ≤ w) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
+        var := quotientEmbedState M (some bit)
+        stk := quotientOddAfterSecondScratchPush
+          M (quotientResultWrapperStacks M base source) bit bits }
+      (some
+        { l := some (Sum.inr (.inl (true, true)))
+          var := quotientEmbedState M none
+          stk := quotientNonterminalRestartResultStacks M
+            (quotientOddAfterSecondScratchPush
+              M (quotientResultWrapperStacks M base source) bit bits)
+            bits [bit, true] }),
+      hRun.steps ≤
+        2 * w + 5 * quotientDivisionStackLengthBound w + 9 := by
+  have hOut :=
+    quotientOddAfterSecondScratchPush_output M
+      (quotientResultWrapperStacks M base source) bit bits
+  have hScratch :=
+    quotientOddAfterSecondScratchPush_scratch M
+      (quotientResultWrapperStacks M base source) bit bits
+      (quotientResultWrapperStacks M base source
+        (quotientStack M ⟨sQ, by decide⟩) = [] |>.elim (by simp) (by simp))
+  have hBase :=
+    quotientOddDispatch_fiveCleanupStackLengths_le
+      M base source w d marks dividend hInput hDividend bit bits
+  have hCleanup :=
+    quotientFiveCleanupStackLengths_stream_restore_of_bounds
+      M (quotientOddAfterSecondScratchPush
+        M (quotientResultWrapperStacks M base source) bit bits)
+      w bits [bit, true] hBase
+  have hSeed : ([bit, true] : List Bool).length ≤ 2 := by decide
+  exact quotientNonterminalRestartSuffix_steps_le
+    M (quotientOddAfterSecondScratchPush
+        M (quotientResultWrapperStacks M base source) bit bits)
+    (some bit) w bits [bit, true] hOut hScratch hBits hSeed hCleanup
 
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
