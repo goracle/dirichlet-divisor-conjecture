@@ -583,5 +583,27 @@ theorem highBandKernelTrapezoidValue_error
     _ = highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ := by
       ring
 
+
+
+/-- Fully explicit trapezoidal error bound. Once the effective alias
+spacing 3M/4 exceeds twice the interior frequency cutoff, and its
+square-root decay scale is at least eight, the kernel approximation error
+is bounded by an exponentially small factor times the universal reciprocal
+square sum. -/
+theorem highBandKernelTrapezoidValue_error_le_explicit
+    (M : ℕ) (hM : 0 < M) (U ξ : ℝ)
+    (hU : 0 ≤ U) (hξ : |ξ| ≤ U)
+    (hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
+    (hA : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ))) :
+    |highBandKernel ξ - highBandKernelTrapezoidValue M ξ| ≤
+      2 * highBandAliasFourierConstant *
+        Real.exp (-highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+  exact (highBandKernelTrapezoidValue_error M hM U ξ
+    hU hξ hMU hA).trans
+      (highBandKernelAliasPairSeries_le
+        ((3 / 4 : ℝ) * (M : ℝ)) U ξ
+        (by positivity) hU hMU hξ hA)
+
 end ThreeTen
 end DirichletDivisor
