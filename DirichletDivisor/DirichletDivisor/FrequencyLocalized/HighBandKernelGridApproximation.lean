@@ -300,5 +300,92 @@ theorem highBandDyadicInteriorPairSet_grid_error
       J T S grid hδ hW hT hgrid' hweight hcardR
   simpa [T, S] using hbound
 
+
+/-! ## A canonical rational frequency grid -/
+
+/-- Integer index of the lower rational grid point. -/
+def highBandKernelFloorGridIndex (q : ℕ) (ξ : ℝ) : ℤ :=
+  Int.floor ((q : ℝ) * ξ)
+
+/-- Rational grid point immediately below ξ, with mesh 1/q. -/
+noncomputable def highBandKernelFloorGrid (q : ℕ) (ξ : ℝ) : ℝ :=
+  (highBandKernelFloorGridIndex q ξ : ℝ) / (q : ℝ)
+
+/-- Every real number lies between its lower grid point and that point plus
+one mesh width. -/
+theorem highBandKernelFloorGrid_bracket
+    (q : ℕ) (hq : 0 < q) (ξ : ℝ) :
+    highBandKernelFloorGrid q ξ ≤ ξ ∧
+      ξ ≤ highBandKernelFloorGrid q ξ + 1 / (q : ℝ) := by
+  have hqR : 0 < (q : ℝ) := Nat.cast_pos.mpr hq
+  have hfloor := Int.floor_le ((q : ℝ) * ξ)
+  have hceil := (Int.lt_floor_add_one ((q : ℝ) * ξ)).le
+  constructor
+  · apply (div_le_iff₀ hqR).2
+    simpa [highBandKernelFloorGrid, highBandKernelFloorGridIndex] using hfloor
+  · have hupper :
+        (q : ℝ) * ξ ≤
+          (highBandKernelFloorGridIndex q ξ : ℝ) + 1 := by
+      simpa [highBandKernelFloorGridIndex] using hceil
+    have hdiv :
+        ξ ≤ ((highBandKernelFloorGridIndex q ξ : ℝ) + 1) / (q : ℝ) :=
+      (le_div_iff₀ hqR).2 hupper
+    calc
+      ξ ≤ ((highBandKernelFloorGridIndex q ξ : ℝ) + 1) / (q : ℝ) := hdiv
+      _ = highBandKernelFloorGrid q ξ + 1 / (q : ℝ) := by
+        simp [highBandKernelFloorGrid]
+        ring
+
+/-- Uniform mesh error for the canonical floor grid. -/
+theorem highBandKernelFloorGrid_error
+    (q : ℕ) (hq : 0 < q) (ξ : ℝ) :
+    |ξ - highBandKernelFloorGrid q ξ| ≤ 1 / (q : ℝ) := by
+  obtain ⟨hlo, hhi⟩ := highBandKernelFloorGrid_bracket q hq ξ
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- Kernel evaluated at the canonical rational floor-grid point. -/
+noncomputable def highBandKernelFloorGridValue
+    (q : ℕ) (ξ : ℝ) : ℝ :=
+  highBandKernel (highBandKernelFloorGrid q ξ)
+
+/-- The deterministic floor-grid approximation has kernel error 12*pi/q. -/
+theorem highBandKernelFloorGridValue_error
+    (q : ℕ) (hq : 0 < q) (ξ : ℝ) :
+    |highBandKernel ξ - highBandKernelFloorGridValue q ξ| ≤
+      12 * Real.pi / (q : ℝ) := by
+  have hgrid := highBandKernelFloorGrid_error q hq ξ
+  have h := highBandKernel_grid_error ξ (highBandKernelFloorGrid q ξ)
+    (1 / (q : ℝ)) (by positivity) hgrid
+  simpa [highBandKernelFloorGridValue] using h
+
+/-- Finite dyadic interior error for the canonical rational floor grid. -/
+theorem highBandDyadicInteriorPairSet_floorGrid_error
+    (N Y : ℕ) (U H : ℝ) (J q : ℕ)
+    (hq : 0 < q) (hH : 0 < H) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelGridContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandKernelFloorGrid q))| ≤
+      (J : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) * (12 * Real.pi / (q : ℝ)) := by
+  have hgrid : ∀ j ∈ Finset.range J, ∀ ξ : ℝ,
+      |ξ - highBandKernelFloorGrid q ξ| ≤ 1 / (q : ℝ) := by
+    intro j hj ξ
+    exact highBandKernelFloorGrid_error q hq ξ
+  have h := highBandDyadicInteriorPairSet_grid_error
+    N Y U H (1 / (q : ℝ)) J (highBandKernelFloorGrid q)
+    hH (by positivity) hgrid
+  simpa only [show 12 * Real.pi * (1 / (q : ℝ)) =
+      12 * Real.pi / (q : ℝ) by ring] using h
+
 end ThreeTen
 end DirichletDivisor
