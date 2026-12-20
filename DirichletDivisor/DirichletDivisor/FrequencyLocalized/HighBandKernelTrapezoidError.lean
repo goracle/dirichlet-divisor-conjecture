@@ -529,24 +529,16 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
     have h := Real.log_le_log (Real.exp_pos 2) hNexp
     simpa using h
   have hMlower := highBandKernelDyadicNodeCount_lower (N : ℝ)
-  have hroot : 4 * Real.log (N : ℝ) ≤
+  have hroot : 16 * Real.log (N : ℝ) ≤
       Real.sqrt (highBandKernelDyadicNodeCount N : ℝ) := by
     have hsq :
-        16 * (Real.log (N : ℝ)) ^ 2 ≤
+        (16 * Real.log (N : ℝ)) ^ 2 ≤
           (highBandKernelDyadicNodeCount N : ℝ) := by
-      calc
-        16 * (Real.log (N : ℝ)) ^ 2 ≤
-            256 * (Real.log (N : ℝ)) ^ 2 := by nlinarith [sq_nonneg (Real.log (N : ℝ))]
-        _ ≤ (highBandKernelDyadicNodeCount N : ℝ) := hMlower
-    have hsqrt := Real.sqrt_le_sqrt hsq
-    have hsqroot :
-        Real.sqrt (16 * (Real.log (N : ℝ)) ^ 2) =
-          4 * Real.log (N : ℝ) := by
-      rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 16),
-        Real.sqrt_sq_eq_abs, abs_of_nonneg (by linarith : 0 ≤ Real.log (N : ℝ))]
-      norm_num
-    rw [hsqroot] at hsqrt
-    exact hsqrt
+      have hexp : (16 * Real.log (N : ℝ)) ^ 2 =
+          256 * (Real.log (N : ℝ)) ^ 2 := by ring
+      rw [hexp]
+      exact hMlower
+    exact le_trans (le_abs_self _) (Real.abs_le_sqrt hsq)
   let B : ℝ :=
     (J : ℝ) *
       ((highBandFactorizationPairSet N Y
@@ -580,7 +572,7 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
     calc
       Real.exp (-Real.sqrt (highBandKernelDyadicNodeCount N : ℝ) / 4)
           ≤ Real.exp (-4 * Real.log (N : ℝ)) :=
-            Real.exp_le_exp.mpr (by nlinarith [hroot])
+            Real.exp_le_exp.mpr (by linarith [hroot])
       _ = (N : ℝ) ^ (-4 : ℝ) := by
             rw [Real.rpow_def_of_pos hNpos]
             congr 1
@@ -644,7 +636,9 @@ theorem highBandDyadicInteriorPairSet_trapezoid_error_le_inv_of_pair_budget
       rw [← Real.rpow_natCast, ← Real.rpow_add hNpos]
       norm_num
     _ ≤ 1 / (N : ℝ) := by
-      have hN1 : 1 ≤ (N : ℝ) := by linarith
+      have hN1 : 1 ≤ (N : ℝ) := by
+        have h1 := Real.one_le_exp (by norm_num : (0 : ℝ) ≤ 2)
+        linarith
       calc
         (N : ℝ) ^ (-2 : ℝ) ≤ (N : ℝ) ^ (-1 : ℝ) :=
           Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)
