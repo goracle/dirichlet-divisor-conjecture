@@ -842,5 +842,62 @@ theorem vertical_integral_norm_le (j : ℕ) (c x R : ℝ) (hR : 0 ≤ R) (hx : 1
   rw [this]
   nlinarith [pow_nonneg hR j, mul_nonneg (pow_nonneg hR j) hR]
 
+/-- The real part of the ray frequency is `π x`. -/
+theorem rayFreq_re (x : ℝ) : (rayFreq x).re = Real.pi * x := by
+  simp [rayFreq, omega6, Complex.mul_re, Complex.mul_im] <;> ring
+
+/-- Size of each ray moment: `‖∫₀ᵀ r^k g(r) dr‖ ≤ (2/(π x))^{j+k+1} (j+k)!`. -/
+theorem rayOsc_moment_norm_le (j k : ℕ) (x T : ℝ) (hx : 1 / 4 ≤ x) (hT : 0 ≤ T) :
+    ‖∫ r in (0 : ℝ)..T, ((r : ℂ) ^ k) * rayOsc j x r‖ ≤
+      (2 / (Real.pi * x)) ^ (j + k + 1) * ((j + k).factorial : ℝ) := by
+  rw [rayOsc_moment_eq, norm_mul, norm_pow, omega6_norm, one_pow, one_mul]
+  exact exp_moment_norm_le (rayFreq x) (Real.pi * x)
+    (mul_pos Real.pi_pos (by linarith)) (le_of_eq (rayFreq_re x).symm) (j + k) T hT
+
+/-- **Lemma 5.4, end-to-end form.**  For `x ≥ 1/4`, `|c| R² ≤ 1/36`,
+`0 ≤ T ≤ R`, `2π|c|T³ ≤ 1`, the real-line integral on `[0, R√3/2]` is bounded by
+truncation error + Taylor error + the closing vertical segment `R^{j+1}` + the explicit
+moment sum `∑_{m<n} (2π|c|)^m/m! · (2/(πx))^{j+3m+1} (j+3m)!`. -/
+theorem cubic_lemma54_final (j : ℕ) (c x R T : ℝ) (n : ℕ) (hR : 0 < R) (hT : 0 ≤ T)
+    (hTR : T ≤ R) (hn : 0 < n) (hx : 1 / 4 ≤ x) (hcR : |c| * R ^ 2 ≤ 1 / 36)
+    (hz : 2 * Real.pi * |c| * T ^ 3 ≤ 1) :
+    ‖∫ y in (0 : ℝ)..(R * (Real.sqrt 3 / 2)), cubicPhaseIntegrand j c x (y : ℂ)‖ ≤
+      4 ^ (j + 1) * (j.factorial : ℝ) * Real.exp (-(T / 4)) +
+        4 ^ (j + 1) * (j.factorial : ℝ) *
+          ((2 * Real.pi * |c| * T ^ 3) ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n))) +
+        R ^ (j + 1) +
+        ∑ m ∈ Finset.range n, (2 * Real.pi * |c|) ^ m / (m.factorial : ℝ) *
+          ((2 / (Real.pi * x)) ^ (j + 3 * m + 1) * ((j + 3 * m).factorial : ℝ)) := by
+  have hdec := cubic_lemma54_decomp j c x (R * (Real.sqrt 3 / 2)) R T n hR.ne' hT hTR hn hx
+    hcR hz
+  have hV := vertical_integral_norm_le j c x R hR.le hx hcR
+  set I := ∫ y in (0 : ℝ)..(R * (Real.sqrt 3 / 2)), cubicPhaseIntegrand j c x (y : ℂ) with hI
+  set Mn : ℂ := omega6 * (∑ m ∈ Finset.range n,
+          (((2 * Real.pi * c) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+            ∫ r in (0 : ℝ)..T, ((r : ℂ) ^ (3 * m)) * rayOsc j x r) with hMn
+  set V : ℂ := ∫ t in (0 : ℝ)..1,
+          cubicPhaseIntegrand j c x (((R : ℂ) * omega6) + (t : ℂ) *
+            (((R * (Real.sqrt 3 / 2) : ℝ) : ℂ) - ((R : ℂ) * omega6))) *
+            (((R * (Real.sqrt 3 / 2) : ℝ) : ℂ) - ((R : ℂ) * omega6)) with hVdef
+  have hM : ‖Mn‖ ≤ ∑ m ∈ Finset.range n, (2 * Real.pi * |c|) ^ m / (m.factorial : ℝ) *
+          ((2 / (Real.pi * x)) ^ (j + 3 * m + 1) * ((j + 3 * m).factorial : ℝ)) := by
+    rw [hMn, norm_mul, omega6_norm, one_mul]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ => ?_)
+    rw [norm_mul]
+    have hco : ‖((((2 * Real.pi * c) ^ m / (m.factorial : ℝ) : ℝ)) : ℂ)‖ =
+        (2 * Real.pi * |c|) ^ m / (m.factorial : ℝ) := by
+      rw [Complex.norm_real, Real.norm_eq_abs]
+      simp [abs_div, abs_mul, abs_pow, abs_of_pos Real.pi_pos]
+    rw [hco]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    exact rayOsc_moment_norm_le j (3 * m) x T hx hT
+  have hsplit : I = (I - Mn - V) + V + Mn := by ring
+  calc ‖I‖ = ‖(I - Mn - V) + V + Mn‖ := by rw [← hsplit]
+    _ ≤ ‖I - Mn - V‖ + ‖V‖ + ‖Mn‖ := by
+        refine (norm_add_le _ _).trans ?_
+        have := norm_add_le (I - Mn - V) V
+        linarith
+    _ ≤ _ := by linarith [hdec, hV, hM]
+
 end ThreeTen
 end DirichletDivisor
