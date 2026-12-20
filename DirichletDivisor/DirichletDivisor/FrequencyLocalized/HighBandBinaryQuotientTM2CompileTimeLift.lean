@@ -90,7 +90,10 @@ theorem quotientLift_iterate_over
                 Turing.TM2.step (highBandMinFacQuotientProgram M)
                   (lift cmid) := by
               apply quotientLift_step_mem_over M base
-              simp [Turing.TM2.step, hOldStep]
+              first
+                | exact hOldStep
+                | (rw [Option.mem_def]; exact hOldStep)
+                | simpa using hOldStep
             simpa using hmem
           simpa [newNext, hLiftStep] using congrArg
             (fun z => z.bind
@@ -99,7 +102,7 @@ theorem quotientLift_iterate_over
 
 /-- Lift any exact standalone quotient transition-count witness to the
 combined table.  The number of TM2 transitions is preserved *exactly*. -/
-theorem quotientLift_evalsTo_over
+noncomputable def quotientLift_evalsTo_over
     (M : HighBandMinFacMachine) (base : WrapperStacks M)
     {c d : Turing.TM2.Cfg QuotientGamma
       (ProgNode binaryQuotientProgram) (Option Bool)}
