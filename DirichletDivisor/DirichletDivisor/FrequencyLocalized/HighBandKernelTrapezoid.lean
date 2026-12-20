@@ -605,5 +605,144 @@ theorem highBandKernelTrapezoidValue_error_le_explicit
         ((3 / 4 : ℝ) * (M : ℝ)) U ξ
         (by positivity) hU hMU hξ hA)
 
+
+
+/-- A fixed constant controlling the square-root alias tail after summing
+the universal reciprocal-square majorant. -/
+noncomputable def highBandKernelTrapezoidPrecisionConstant : ℝ :=
+  1 + 2 * highBandAliasFourierConstant *
+    (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))
+
+/-- The precision constant is positive. -/
+theorem highBandKernelTrapezoidPrecisionConstant_pos :
+    0 < highBandKernelTrapezoidPrecisionConstant := by
+  unfold highBandKernelTrapezoidPrecisionConstant
+  have hS : 0 ≤
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+    apply tsum_nonneg
+    intro n
+    positivity
+  positivity
+
+/-- A polylogarithmic number of equally spaced samples suffices for
+1/N absolute kernel accuracy. More precisely, if
+M >= 64*(log N)^2 and N is above a fixed absolute threshold, the
+trapezoidal rule has error at most 1/N for every |xi| <= 9*(log N)^2.
+The node count is O((log N)^2). -/
+theorem highBandKernelTrapezoidValue_error_le_inv_of_node_budget
+    (N : ℝ) (M : ℕ) (ξ : ℝ)
+    (hN : highBandKernelTrapezoidPrecisionConstant ≤ N)
+    (hNexp : Real.exp 2 ≤ N)
+    (hM : 64 * (Real.log N) ^ 2 ≤ (M : ℝ))
+    (hξ : |ξ| ≤ 9 * (Real.log N) ^ 2) :
+    |highBandKernel ξ - highBandKernelTrapezoidValue M ξ| ≤ 1 / N := by
+  have hNpos : 0 < N := lt_of_lt_of_le (by positivity) hNexp
+  have hL : 2 ≤ Real.log N := by
+    have h := Real.log_le_log (by positivity : 0 < Real.exp 2) hNexp
+    simpa using h
+  have hL0 : 0 ≤ Real.log N := by linarith
+  have hMpos : 0 < M := by
+    have hlarge : 0 < 64 * (Real.log N) ^ 2 := by positivity
+    exact_mod_cast (lt_of_lt_of_le hlarge hM)
+  have hU : 0 ≤ 9 * (Real.log N) ^ 2 := by positivity
+  let Meff : ℝ := (3 / 4 : ℝ) * (M : ℝ)
+  have hMeff : 24 * (Real.log N) ^ 2 ≤ Meff / 2 := by
+    dsimp [Meff]
+    nlinarith [hM]
+  have hsqrt24 : Real.sqrt 24 = 2 * Real.sqrt 6 := by
+    rw [show (24 : ℝ) = 4 * 6 by norm_num,
+      Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4)]
+    norm_num
+  have hrootEq :
+      Real.sqrt (24 * (Real.log N) ^ 2) =
+        2 * Real.sqrt 6 * Real.log N := by
+    rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 24),
+      Real.sqrt_sq_eq_abs, abs_of_nonneg hL0, hsqrt24]
+  have hroot :
+      2 * Real.sqrt 6 * Real.log N ≤ Real.sqrt (Meff / 2) := by
+    have h := Real.sqrt_le_sqrt hMeff
+    rw [hrootEq] at h
+    exact h
+  have hsqrt6 : 0 < Real.sqrt 6 :=
+    Real.sqrt_pos.2 (by norm_num)
+  have hscale : 4 * Real.log N ≤ highBandAliasScale Meff := by
+    calc
+      4 * Real.log N =
+          (2 / Real.sqrt 6) *
+            (2 * Real.sqrt 6 * Real.log N) := by
+              field_simp
+              ring
+      _ ≤ (2 / Real.sqrt 6) * Real.sqrt (Meff / 2) :=
+        mul_le_mul_of_nonneg_left hroot (by positivity)
+      _ = highBandAliasScale Meff := by
+        simp [highBandAliasScale, highBandAliasDecayConstant]
+  have hA : 8 ≤ highBandAliasScale Meff := by
+    exact le_trans (by norm_num : (8 : ℝ) ≤ 4 * 2)
+      (mul_le_mul_of_nonneg_left hL (by norm_num))
+      |>.trans hscale
+  have hMU : 2 * (9 * (Real.log N) ^ 2) ≤ Meff := by
+    dsimp [Meff]
+    nlinarith [hM]
+  have htrapezoid :=
+    highBandKernelTrapezoidValue_error_le_explicit
+      M hMpos (9 * (Real.log N) ^ 2) ξ hU hξ hMU hA
+  have hExp :
+      Real.exp (-highBandAliasScale Meff / 2) ≤ N ^ (-(2 : ℝ)) := by
+    have hscaleHalf : 2 * Real.log N ≤ highBandAliasScale Meff / 2 := by
+      nlinarith [hscale]
+    calc
+      Real.exp (-highBandAliasScale Meff / 2)
+          ≤ Real.exp (-2 * Real.log N) :=
+            Real.exp_le_exp.mpr (by nlinarith [hscaleHalf])
+      _ = N ^ (-(2 : ℝ)) := by
+        rw [← Real.rpow_def_of_pos hNpos]
+        ring
+  have hS : 0 ≤
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+    apply tsum_nonneg
+    intro n
+    positivity
+  have hC : 0 ≤ 2 * highBandAliasFourierConstant *
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+    mul_nonneg (mul_nonneg (by norm_num)
+      highBandAliasFourierConstant_pos.le) hS
+  have hK :
+      2 * highBandAliasFourierConstant *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))
+        ≤ highBandKernelTrapezoidPrecisionConstant := by
+    unfold highBandKernelTrapezoidPrecisionConstant
+    linarith
+  have hNinv :
+      highBandKernelTrapezoidPrecisionConstant * N ^ (-(2 : ℝ)) ≤
+        1 / N := by
+    calc
+      highBandKernelTrapezoidPrecisionConstant * N ^ (-(2 : ℝ))
+          ≤ N * N ^ (-(2 : ℝ)) :=
+            mul_le_mul_of_nonneg_right hN
+              (Real.rpow_nonneg hNpos.le _)
+      _ = 1 / N := by
+        rw [← Real.rpow_one N, ← Real.rpow_add hNpos]
+        norm_num
+  calc
+    |highBandKernel ξ - highBandKernelTrapezoidValue M ξ|
+      ≤ 2 * highBandAliasFourierConstant *
+          Real.exp (-highBandAliasScale Meff / 2) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+          simpa [Meff] using htrapezoid
+    _ ≤ (2 * highBandAliasFourierConstant *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) *
+            N ^ (-(2 : ℝ)) := by
+          calc
+            _ = (2 * highBandAliasFourierConstant *
+                  (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) *
+                  Real.exp (-highBandAliasScale Meff / 2) := by ring
+            _ ≤ (2 * highBandAliasFourierConstant *
+                  (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) *
+                  N ^ (-(2 : ℝ)) :=
+              mul_le_mul_of_nonneg_left hExp hC
+    _ ≤ highBandKernelTrapezoidPrecisionConstant * N ^ (-(2 : ℝ)) :=
+      mul_le_mul_of_nonneg_right hK (Real.rpow_nonneg hNpos.le _)
+    _ ≤ 1 / N := hNinv
+
 end ThreeTen
 end DirichletDivisor
