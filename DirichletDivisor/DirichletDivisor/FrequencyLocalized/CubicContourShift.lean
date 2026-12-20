@@ -512,5 +512,46 @@ theorem ray_taylor_integral (j : ℕ) (c x T : ℝ) (n : ℕ) (hT : 0 ≤ T) (hn
             ≤ 4 ^ j * (j.factorial : ℝ) * Kc * 4 := mul_le_mul_of_nonneg_left hI4 hnn
           _ = 4 ^ (j + 1) * (j.factorial : ℝ) * Kc := by ring
 
+/-! ### Moment decomposition of the Taylor main term -/
+
+/-- The oscillatory part `g(r) = (rω)^j e^{-2πi x rω}` of the ray integrand. -/
+noncomputable def rayOsc (j : ℕ) (x r : ℝ) : ℂ :=
+  ((r : ℂ) * omega6) ^ j *
+    Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6))))
+
+theorem rayOsc_continuous (j : ℕ) (x : ℝ) : Continuous (rayOsc j x) := by
+  unfold rayOsc
+  fun_prop
+
+/-- **Moment decomposition.**  The Taylor main term is a finite combination of the moments
+`∫₀ᵀ r^{3m} g(r) dr`, which are the quadratic-sum inputs of Lemma 5.4. -/
+theorem ray_taylor_main_eq (j : ℕ) (c x T : ℝ) (n : ℕ) :
+    (∫ r in (0 : ℝ)..T,
+        ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+          rayOsc j x r) =
+      ∑ m ∈ Finset.range n,
+        (((2 * Real.pi * c) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+          ∫ r in (0 : ℝ)..T, ((r : ℂ) ^ (3 * m)) * rayOsc j x r := by
+  have e : ∀ r : ℝ,
+      ((∑ m ∈ Finset.range n, (2 * Real.pi * c * r ^ 3) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+          rayOsc j x r =
+        ∑ m ∈ Finset.range n,
+          (((2 * Real.pi * c) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+            (((r : ℂ) ^ (3 * m)) * rayOsc j x r) := by
+    intro r
+    push_cast
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    ring
+  simp_rw [e]
+  have hcont : ∀ m : ℕ, Continuous fun r : ℝ =>
+      (((2 * Real.pi * c) ^ m / (m.factorial : ℝ) : ℝ) : ℂ) *
+        (((r : ℂ) ^ (3 * m)) * rayOsc j x r) := fun m => by
+    have := rayOsc_continuous j x
+    fun_prop
+  rw [intervalIntegral.integral_finset_sum (fun m _ => (hcont m).intervalIntegrable _ _)]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [intervalIntegral.integral_const_mul]
+
 end ThreeTen
 end DirichletDivisor
