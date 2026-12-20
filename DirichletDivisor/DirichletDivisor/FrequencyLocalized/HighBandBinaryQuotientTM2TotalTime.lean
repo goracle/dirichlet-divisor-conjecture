@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandMachineContract
+public import DirichletDivisor.FrequencyLocalized.HighBandWindowCost
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2RestartFactorizationTime
 
 @[expose] public section
@@ -41,9 +42,10 @@ theorem highBandRepeatedMinFacCount_div_minFac
     simpa [Nat.sub_add_cancel hq2] using
       highBandRepeatedMinFacOutput_add_two (q - 2)
   have hlen := congrArg List.length hrec
-  rw [highBandRepeatedMinFacOutput_length,
-    highBandRepeatedMinFacOutput_length] at hlen
-  simp only [List.length_cons] at hlen
+  have hcount :
+      highBandRepeatedMinFacCount q =
+        1 + highBandRepeatedMinFacCount (q / Nat.minFac q) := by
+    simpa only [List.length_cons, highBandRepeatedMinFacOutput_length] using hlen
   omega
 
 /-- Every positive binary input has a subpower bound for the square of its
