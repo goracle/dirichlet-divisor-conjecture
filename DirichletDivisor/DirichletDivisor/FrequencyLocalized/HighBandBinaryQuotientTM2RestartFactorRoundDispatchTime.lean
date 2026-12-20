@@ -552,9 +552,13 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
       have hTerminalCopy :
           terminalFinal.stk (persistentCopyScratch M) =
             SPost (persistentCopyScratch M) := by
-        simp [terminalFinal, quotientOneTerminalDispatchStacks,
-          Function.update_of_ne, quotientStack_ne_persistentCopyScratch,
-          nextInputBuffer, persistentCopyScratch]
+        show Function.update _ _ _ (persistentCopyScratch M) = _
+        unfold quotientOneTerminalDispatchStacks
+        repeat
+          first
+            | (refine (Function.update_of_ne ?_ _ _).trans ?_
+               · simp [persistentCopyScratch, quotientStack, nextInputBuffer])
+            | rfl
       exact hTerminalCopy.trans hSPostCopy
 
   · rcases heven with ⟨tail, hEncoding⟩
