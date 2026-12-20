@@ -311,17 +311,15 @@ theorem cubic_vdc_second_neg (c d e : ℝ) (a b μ K1 : ℝ) (j : ℕ)
     ‖∫ x in a..b, (((x / K1) ^ j : ℝ) : ℂ) *
         vdcE (fun y => c * y ^ 3 + d * y ^ 2 + e * y) x‖ ≤
       4 * (b / K1) ^ j / Real.sqrt μ := by
-  rw [vdc_norm_neg_phase _ _ a b hab]
   have h := cubic_vdc_second (-c) (-d) (-e) a b μ K1 j hab ha hμ hK1
     (fun x hx => by have := hup x hx; linarith)
-  refine le_trans (le_of_eq ?_) h
-  congr 2
-  refine intervalIntegral.integral_congr (fun x _ => ?_)
-  show _ = _
-  congr 2
-  simp only [vdcE]
-  congr 3
-  ring
+  have hφeq : (fun y : ℝ => -(c * y ^ 3 + d * y ^ 2 + e * y)) =
+      fun y : ℝ => -c * y ^ 3 + -d * y ^ 2 + -e * y := by
+    funext y; ring
+  have e1 := vdc_norm_neg_phase (fun y : ℝ => c * y ^ 3 + d * y ^ 2 + e * y)
+    (fun x : ℝ => (x / K1) ^ j) a b hab
+  rw [hφeq] at e1
+  exact e1.trans_le h
 
 end ThreeTen
 end DirichletDivisor
