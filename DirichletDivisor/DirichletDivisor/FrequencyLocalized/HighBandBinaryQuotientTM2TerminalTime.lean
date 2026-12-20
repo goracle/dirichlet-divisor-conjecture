@@ -79,6 +79,15 @@ private theorem listLoopAny_evalsTo
       rw [hTailSteps]
       simp
 
+/-- Re-index an `EvalsTo` witness along an equality of end configurations,
+keeping the step count. -/
+private theorem evalsTo_cast_end
+    {C : Type*} {step : C → Option C} {a b b' : C}
+    (h : StateTransition.EvalsTo step a (some b)) (hb : b = b') :
+    ∃ h' : StateTransition.EvalsTo step a (some b'), h'.steps = h.steps := by
+  subst hb
+  exact ⟨h, rfl⟩
+
 /-- Time the terminal next-input drain for an arbitrary buffer word. It
 takes exactly one transition per symbol plus the final empty-buffer halt. -/
 theorem quotientTerminalBuffer_evalsTo
@@ -126,10 +135,12 @@ theorem quotientTerminalBuffer_evalsTo
     fun S bits => S (nextInputBuffer M) = bits
 
   have hPopEq :
-      ∀ S bits, S (nextInputBuffer M) = bits →
+      ∀ (S : QuotientTerminalCleanupStacks M)
+        (l : List (QuotientLiftGlobalAlphabet M (nextInputBuffer M))),
+        S (nextInputBuffer M) = l →
         quotientTerminalClearNextInputBufferPopStacks M S =
-          Function.update S (nextInputBuffer M) bits := by
-    intro S bits h
+          Function.update S (nextInputBuffer M) l.tail := by
+    intro S l h
     funext k
     by_cases hk : k = nextInputBuffer M
     · subst k
@@ -140,7 +151,7 @@ theorem quotientTerminalBuffer_evalsTo
         quotientTerminalClearNextInputBufferPopStacks_of_ne
           M S k (Ne.symm hk)
       rw [hother]
-      exact (Function.update_of_ne hk bits S).symm
+      exact (Function.update_of_ne hk l.tail S).symm
 
   have hDone : ∀ S state, Inv S [] →
       Turing.TM2.step (highBandMinFacQuotientProgram M)
@@ -149,7 +160,8 @@ theorem quotientTerminalBuffer_evalsTo
     intro S state hInv
     have hAux :=
       quotientClearNextInputBufferStmt_empty_step M S state hInv
-    have hPop := hPopEq S [] hInv
+    have hPop : quotientTerminalClearNextInputBufferPopStacks M S =
+        Function.update S (nextInputBuffer M) [] := hPopEq S [] hInv
     have hTable :
         Turing.TM2.stepAux
           (highBandMinFacQuotientProgram M
@@ -168,7 +180,8 @@ theorem quotientTerminalBuffer_evalsTo
     intro S state head bits hInv
     have hAux :=
       quotientClearNextInputBufferStmt_present_step M S state head bits hInv
-    have hPop := hPopEq S bits hInv
+    have hPop : quotientTerminalClearNextInputBufferPopStacks M S =
+        Function.update S (nextInputBuffer M) bits := hPopEq S (head :: bits) hInv
     have hTable :
         Turing.TM2.stepAux
           (highBandMinFacQuotientProgram M
@@ -206,7 +219,14 @@ theorem quotientTerminalBuffer_evalsTo
       (Turing.TM2.step (highBandMinFacQuotientProgram M))
       active finish pushState runState Inv hDone hCons hRun
       S state bits hBuffer
-  exact ⟨hRun, hSteps⟩
+  have hEnd : finish (runState S bits) =
+      { l := none
+        var := Sum.inr (.inl (.inr none))
+        stk := Function.update S (nextInputBuffer M) [] } := by
+    have hU : runState S bits = Function.update S (nextInputBuffer M) [] := rfl
+    simp only [finish, hU]
+  obtain ⟨hRun', hRunSteps⟩ := evalsTo_cast_end hRun hEnd
+  exact ⟨hRun', by rw [hRunSteps]; exact hSteps⟩
 
 private theorem quotientTerminalTime_update_stack_ne
     (M : HighBandMinFacMachine)
@@ -274,7 +294,7 @@ theorem quotientTerminalCleanup_evalsTo
             ((dBits.length + 1) +
               ((rBits.length + 1) +
                 ((seenBits.length + 1) +
-                  ((qBits.length + 1) + (bufferBits.length + 1))))) := by
+                  ((qBits.length + 1) + (bufferBits.length + 1)))))) := by
   let iNR : Fin nStacks := ⟨sNR, by decide⟩
   let iW : Fin nStacks := ⟨sW, by decide⟩
   let iD : Fin nStacks := ⟨sD, by decide⟩
@@ -565,7 +585,7 @@ theorem quotientTerminalBranch_evalsTo
             ((wBits.length + 1) +
               ((dBits.length + 1) +
                 ((rBits.length + 1) +
-                  ((seenBits.length + 1) + (2 + 2))))) := by
+                  ((seenBits.length + 1) + (2 + 2)))))) := by
   let Sdispatch := quotientOneTerminalDispatchStacks M S
   have hNR' :
       Sdispatch (quotientStack M ⟨sNR, by decide⟩) = nrBits :=

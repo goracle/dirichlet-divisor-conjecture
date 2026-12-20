@@ -308,6 +308,26 @@ theorem quotientNonterminalRestartSuffix_evalsTo
   have hAllSteps :
       hAll.steps = hCleanup.steps + hPrefix.steps := rfl
   refine ⟨hAll, ?_⟩
+  have e1 : nrBits.length =
+      (quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sNR, by decide⟩)).length := rfl
+  have e2 : wBits.length =
+      (quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sW, by decide⟩)).length := rfl
+  have e3 : dBits.length =
+      (quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sD, by decide⟩)).length := rfl
+  have e4 : rBits.length =
+      (quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sR, by decide⟩)).length := rfl
+  have e5 : seenBits.length =
+      (quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sSEEN, by decide⟩)).length := rfl
   rw [hAllSteps, hPrefixSteps, hCleanupSteps]
   omega
 
