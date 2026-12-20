@@ -621,5 +621,49 @@ theorem cubic_lemma54_decomp (j : ℕ) (c x K R T : ℝ) (n : ℕ) (hR : R ≠ 0
     _ = ‖A - B‖ + ‖B - Mn‖ := by rw [norm_mul, norm_mul, omega6_norm, one_mul, one_mul]
     _ ≤ _ := add_le_add h1 h2'
 
+/-! ### Exponential moments by integration by parts -/
+
+/-- Antiderivative of `e^{-a z}`. -/
+theorem hasDerivAt_neg_exp_div (a : ℂ) (ha : a ≠ 0) (z : ℂ) :
+    HasDerivAt (fun z : ℂ => -Complex.exp (-a * z) / a) (Complex.exp (-a * z)) z := by
+  have h := (((hasDerivAt_id' z).const_mul (-a)).cexp).neg.div_const a
+  convert h using 1
+  first
+    | (field_simp; done)
+    | (field_simp; ring)
+
+/-- **Integration by parts for exponential moments.**
+`∫₀ᵀ r^{p+1} e^{-a r} = -T^{p+1} e^{-aT}/a + ((p+1)/a) ∫₀ᵀ r^p e^{-a r}`. -/
+theorem exp_moment_rec (a : ℂ) (ha : a ≠ 0) (p : ℕ) (T : ℝ) :
+    (∫ r in (0 : ℝ)..T, ((r : ℂ) ^ (p + 1)) * Complex.exp (-a * (r : ℂ))) =
+      -((T : ℂ) ^ (p + 1) * Complex.exp (-a * (T : ℂ))) / a +
+        (((p : ℂ) + 1) / a) * ∫ r in (0 : ℝ)..T, ((r : ℂ) ^ p) * Complex.exp (-a * (r : ℂ)) := by
+  have hu : ∀ x ∈ Set.uIcc (0 : ℝ) T,
+      HasDerivAt (fun r : ℝ => (r : ℂ) ^ (p + 1)) (((p : ℂ) + 1) * (x : ℂ) ^ p) x := by
+    intro x _
+    have h := (hasDerivAt_pow (p + 1) (x : ℂ)).comp_ofReal
+    convert h using 1
+    simp
+  have hv : ∀ x ∈ Set.uIcc (0 : ℝ) T,
+      HasDerivAt (fun r : ℝ => -Complex.exp (-a * (r : ℂ)) / a)
+        (Complex.exp (-a * (x : ℂ))) x := by
+    intro x _
+    exact (hasDerivAt_neg_exp_div a ha (x : ℂ)).comp_ofReal
+  have hu' : IntervalIntegrable (fun x : ℝ => ((p : ℂ) + 1) * (x : ℂ) ^ p)
+      MeasureTheory.volume 0 T :=
+    (by fun_prop : Continuous fun x : ℝ => ((p : ℂ) + 1) * (x : ℂ) ^ p).intervalIntegrable _ _
+  have hv' : IntervalIntegrable (fun x : ℝ => Complex.exp (-a * (x : ℂ)))
+      MeasureTheory.volume 0 T :=
+    (by fun_prop : Continuous fun x : ℝ => Complex.exp (-a * (x : ℂ))).intervalIntegrable _ _
+  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul hu hv hu' hv'
+  rw [hparts]
+  have hpt : ∀ r : ℝ, ((p : ℂ) + 1) * (r : ℂ) ^ p * (-Complex.exp (-a * (r : ℂ)) / a) =
+      -(((p : ℂ) + 1) / a) * ((r : ℂ) ^ p * Complex.exp (-a * (r : ℂ))) := by
+    intro r; ring
+  simp_rw [hpt]
+  rw [intervalIntegral.integral_const_mul]
+  simp
+  ring
+
 end ThreeTen
 end DirichletDivisor
