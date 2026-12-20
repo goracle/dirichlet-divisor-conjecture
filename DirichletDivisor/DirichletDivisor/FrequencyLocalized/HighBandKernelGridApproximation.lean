@@ -475,5 +475,63 @@ theorem highBandDyadicInteriorPairSet_floorGrid_error
   simpa only [show 12 * Real.pi * (1 / (q : ℝ)) =
       12 * Real.pi / (q : ℝ) by ring] using h
 
+
+
+/-- A finite table is read at the floor-grid index.  Values outside the
+explicit range are irrelevant to every band-interior contribution. -/
+def highBandKernelFloorGridTable
+    (q : ℕ) (table : ℤ → ℝ) (ξ : ℝ) : ℝ :=
+  table (highBandKernelFloorGridIndex q ξ)
+
+/-- If each stored table value approximates the exact kernel at its rational
+grid point to error epsilon, then every frequency in [-U,U] is approximated
+to error 12*pi/q + epsilon. -/
+theorem highBandKernelFloorGridTable_error
+    (q : ℕ) (hq : 0 < q) (U ε : ℝ) (table : ℤ → ℝ)
+    (hU : 0 ≤ U) (hε : 0 ≤ ε)
+    (hTable : ∀ i ∈ highBandKernelFloorGridIndexRange q U,
+      |table i - highBandKernel ((i : ℝ) / (q : ℝ))| ≤ ε)
+    (ξ : ℝ) (hξ : |ξ| ≤ U) :
+    |highBandKernel ξ - highBandKernelFloorGridTable q table ξ| ≤
+      12 * Real.pi / (q : ℝ) + ε := by
+  let i : ℤ := highBandKernelFloorGridIndex q ξ
+  have hi : i ∈ highBandKernelFloorGridIndexRange q U := by
+    exact highBandKernelFloorGridIndex_mem_range q U ξ hξ
+  have hgrid : highBandKernelFloorGridValue q ξ =
+      highBandKernel ((i : ℝ) / (q : ℝ)) := by
+    simp [highBandKernelFloorGridValue, highBandKernelFloorGrid,
+      highBandKernelFloorGridIndex, i]
+  have hkernel := highBandKernelFloorGridValue_error q hq ξ
+  have htab := hTable i hi
+  calc
+    |highBandKernel ξ - highBandKernelFloorGridTable q table ξ|
+      = |(highBandKernel ξ - highBandKernelFloorGridValue q ξ) +
+          (highBandKernelFloorGridValue q ξ -
+            highBandKernelFloorGridTable q table ξ)| := by
+              congr 1
+              simp [highBandKernelFloorGridTable]
+              ring
+    _ ≤ |highBandKernel ξ - highBandKernelFloorGridValue q ξ| +
+          |highBandKernelFloorGridValue q ξ -
+            highBandKernelFloorGridTable q table ξ| :=
+      abs_add _ _
+    _ ≤ 12 * Real.pi / (q : ℝ) + ε := by
+      rw [hgrid]
+      exact add_le_add hkernel (by simpa [highBandKernelFloorGridTable, i] using htab)
+
+/-- The finite table provides a uniform grid function on all real
+frequencies; its values are selected by the canonical floor-grid index. -/
+theorem highBandKernelFloorGridTable_uniform_error
+    (q : ℕ) (hq : 0 < q) (U ε : ℝ) (table : ℤ → ℝ)
+    (hU : 0 ≤ U) (hε : 0 ≤ ε)
+    (hTable : ∀ i ∈ highBandKernelFloorGridIndexRange q U,
+      |table i - highBandKernel ((i : ℝ) / (q : ℝ))| ≤ ε) :
+    ∀ ξ : ℝ, |ξ| ≤ U →
+      |highBandKernel ξ - highBandKernelFloorGridTable q table ξ| ≤
+        12 * Real.pi / (q : ℝ) + ε := by
+  intro ξ hξ
+  exact highBandKernelFloorGridTable_error
+    q hq U ε table hU hε hTable ξ hξ
+
 end ThreeTen
 end DirichletDivisor
