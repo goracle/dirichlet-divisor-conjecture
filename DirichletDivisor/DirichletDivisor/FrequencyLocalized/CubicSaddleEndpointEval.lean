@@ -40,8 +40,13 @@ theorem endPolyP_eval (i : ℕ) (c β K : ℝ) (n : ℕ) (w : ℝ) :
       ((K : ℂ) - Complex.I * (w : ℂ)) ^ i *
         ∑ m ∈ Finset.range n, (endKappa c β K w) ^ m / (m.factorial : ℂ) := by
   unfold endPolyP
-  simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_C,
-    Polynomial.eval_X, Polynomial.eval_finset_sum, endKappaP_eval, div_eq_mul_inv]
+  first
+    | simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_sub,
+        Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_finsetSum, endKappaP_eval,
+        div_eq_mul_inv]
+    | simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_sub,
+        Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_finset_sum, endKappaP_eval,
+        div_eq_mul_inv]
 
 theorem saddleEndpointPoly_pt (i : ℕ) (c β K : ℝ) (n : ℕ) (w : ℝ) :
     saddleEndpointPoly i c β K n w =
@@ -63,7 +68,8 @@ theorem saddleEndpointPoly_pt (i : ℕ) (c β K : ℝ) (n : ℕ) (w : ℝ) :
     unfold saddleEndpointPoly
     rw [hexp, hev]
     ring
-  rw [h1, hs, mul_assoc, Finset.sum_mul, Finset.mul_sum]
+  rw [h1, hs]
+  simp only [Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl (fun p _ => ?_)
   ring
 
