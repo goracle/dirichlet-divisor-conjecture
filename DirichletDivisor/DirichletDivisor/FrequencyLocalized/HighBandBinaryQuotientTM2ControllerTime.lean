@@ -1,0 +1,386 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerFactorSaveRun
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerDividendRun
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerTransferDivisorTrace
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2CompileTime
+
+@[expose] public section
+
+/-!
+# Exact transition counts for one-symbol controller loops
+
+The combined wrapper is built from finite-control TM2 statements.  Each
+controller iteration consumes one stack symbol in one TM2 transition; the
+empty-stack branch consumes one final transition.  This generic lemma turns
+that explicit loop shape into an exact EvalsTo witness.
+
+The first applications cover the minFac factor-capture loop, dividend
+preparation, and transfer of the saved factor into the quotient divisor
+stack.  Each is counted in the actual combined finite table.
+-/
+
+namespace DirichletDivisor
+namespace ThreeTen
+namespace HighBandBinaryQuotientTM2ControllerTime
+
+open StateTransition
+open HighBandBinaryQuotientProgram
+open HighBandBinaryQuotientTM2Compiler
+open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientTM2ControllerLift
+open HighBandBinaryQuotientTM2CompileTime
+
+/-- A single concrete transition is an EvalsTo witness with one step. -/
+private def evalsTo_of_step
+    {σ : Type*} (step : σ → Option σ) (a b : σ)
+    (h : step a = some b) :
+    StateTransition.EvalsTo step a (some b) := by
+  refine ⟨1, ?_⟩
+  simpa [Function.iterate_one] using h
+
+/-- Generic timing theorem for a loop that consumes one Boolean symbol at
+each iteration and takes one final transition at exhaustion.  The invariant
+records that the input stack still contains exactly the unconsumed suffix.
+-/
+theorem listLoop_evalsTo
+    {S C : Type*}
+    (step : C → Option C)
+    (active : S → Option Bool → List Bool → C)
+    (finish : S → C)
+    (pushState : S → Bool → List Bool → S)
+    (runState : S → List Bool → S)
+    (Inv : S → List Bool → Prop)
+    (hDone : ∀ s state, Inv s [] →
+      step (active s state []) = some (finish (runState s [])))
+    (hCons : ∀ s state bit bits, Inv s (bit :: bits) →
+      step (active s state (bit :: bits)) =
+          some (active (pushState s bit bits) (some bit) bits)
+        ∧ Inv (pushState s bit bits) bits)
+    (hRun : ∀ s bit bits,
+      runState s (bit :: bits) = runState (pushState s bit bits) bits) :
+    ∀ s state bits, Inv s bits →
+      ∃ hRun : StateTransition.EvalsTo step
+        (active s state bits) (some (finish (runState s bits))),
+        hRun.steps = bits.length + 1 := by
+  intro s state bits
+  induction bits generalizing s state with
+  | nil =>
+      intro hInv
+      exact ⟨evalsTo_of_step step _ _ (hDone s state hInv), by simp⟩
+  | cons bit bits ih =>
+      intro hInv
+      obtain ⟨hHeadEq, hInv'⟩ := hCons s state bit bits hInv
+      let hHead := evalsTo_of_step step _ _ hHeadEq
+      obtain ⟨hTail, hTailSteps⟩ :=
+        ih (pushState s bit bits) (some bit) hInv'
+      have hTrans := StateTransition.EvalsTo.trans step
+        (active s state (bit :: bits))
+        (active (pushState s bit bits) (some bit) bits)
+        (some (finish (runState (pushState s bit bits) bits)))
+        hHead hTail
+      have hFinal :
+          StateTransition.EvalsTo step
+            (active s state (bit :: bits))
+            (some (finish (runState s (bit :: bits)))) := by
+        simpa [hRun s bit bits] using hTrans
+      refine ⟨hFinal, ?_⟩
+      simp [hTailSteps, hHead, evalsTo_of_step, List.length_cons]
+
+/-- The combined table takes one transition for every saved minFac output
+bit and one final transition to write the factor delimiter and enter
+divisor alignment. -/
+theorem quotientSaveFactor_evalsTo
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (state : Option Bool) (bits : List Bool)
+    (hOutput :
+      S (quotientFactorOutputStack M) =
+        quotientFactorOutputWord M bits) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      (some
+        { l := some (Sum.inr quotientAlignDivisorLabel)
+          var := quotientEmbedState M none
+          stk := quotientSaveFactorRunStacks M S bits }),
+      hRun.steps = bits.length + 1 := by
+  let active : QuotientControllerGadgetStacks M →
+      Option Bool → List Bool →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S state _ =>
+      { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+        var := quotientEmbedState M state
+        stk := S }
+  let finish : QuotientControllerGadgetStacks M →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S =>
+      { l := some (Sum.inr quotientAlignDivisorLabel)
+        var := quotientEmbedState M none
+        stk := S }
+  let pushState := quotientSaveFactorPushStacks M
+  let runState := quotientSaveFactorRunStacks M
+  let Inv := fun S bits =>
+    S (quotientFactorOutputStack M) = quotientFactorOutputWord M bits
+  have hDone : ∀ S state, Inv S [] →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state []) =
+        some (finish (runState S [])) := by
+    intro S state hInv
+    have hOutput' : S (quotientFactorOutputStack M) = [] := by
+      simpa [Inv, quotientFactorOutputWord] using hInv
+    have hAux := quotientSaveFactorStmt_empty_step M S state hOutput'
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M
+            (Sum.inr quotientControllerMinFacReturnLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr quotientAlignDivisorLabel)
+            var := quotientEmbedState M none
+            stk := quotientSaveFactorDoneStacks M S } := by
+      simpa using hAux
+    simpa [active, finish, runState, quotientSaveFactorRunStacks] using
+      (by
+        change Turing.TM2.step
+          (highBandMinFacQuotientProgram M)
+          { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+            var := quotientEmbedState M state
+            stk := S } =
+          some { l := some (Sum.inr quotientAlignDivisorLabel)
+            var := quotientEmbedState M none
+            stk := quotientSaveFactorDoneStacks M S }
+        simp [Turing.TM2.step, hTable])
+  have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state (bit :: bits)) =
+          some (active (pushState S bit bits) (some bit) bits)
+        ∧ Inv (pushState S bit bits) bits := by
+    intro S state bit bits hInv
+    have hAux := quotientSaveFactorStmt_present_step M S state bit bits hInv
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M
+            (Sum.inr quotientControllerMinFacReturnLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+            var := quotientEmbedState M (some bit)
+            stk := quotientSaveFactorPushStacks M S bit bits } := by
+      simpa using hAux
+    have hStep :
+        Turing.TM2.step (highBandMinFacQuotientProgram M)
+          (active S state (bit :: bits)) =
+            some (active (pushState S bit bits) (some bit) bits) := by
+      simpa [active, Turing.TM2.step] using congrArg some hTable
+    have hInv' : Inv (pushState S bit bits) bits := by
+      exact quotientSaveFactorPushStacks_output M S bit bits
+    exact ⟨hStep, hInv'⟩
+  have hRun : ∀ S bit bits,
+      runState S (bit :: bits) = runState (pushState S bit bits) bits := by
+    intro S bit bits
+    rfl
+  obtain ⟨hRun, hSteps⟩ :=
+    listLoop_evalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      active finish pushState runState Inv hDone hCons hRun
+      S state bits hOutput
+  exact ⟨hRun, hSteps⟩
+
+/-- Transfer of the saved factor bits into the quotient divisor stack takes
+one TM2 transition per factor bit plus the final transition into the quotient
+syntax-tree root. -/
+theorem quotientTransferDivisor_evalsTo
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (state : Option Bool) (word : List Bool)
+    (hQ : S (quotientTransferQStack M) = word) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientTransferDivisorLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      (some
+        { l := some (Sum.inr
+            (quotientProgramNodeLabel (progNodeEntry binaryQuotientProgram)))
+          var := quotientEmbedState M none
+          stk := quotientTransferDivisorRunStacks M S word }),
+      hRun.steps = word.length + 1 := by
+  let active : QuotientControllerGadgetStacks M →
+      Option Bool → List Bool →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S state _ =>
+      { l := some (Sum.inr quotientTransferDivisorLabel)
+        var := quotientEmbedState M state
+        stk := S }
+  let finish : QuotientControllerGadgetStacks M →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S =>
+      { l := some (Sum.inr
+          (quotientProgramNodeLabel (progNodeEntry binaryQuotientProgram)))
+        var := quotientEmbedState M none
+        stk := S }
+  let pushState := quotientTransferDivisorPushStacks M
+  let runState := quotientTransferDivisorRunStacks M
+  let Inv := fun S bits => S (quotientTransferQStack M) = bits
+  have hDone : ∀ S state, Inv S [] →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state []) =
+        some (finish (runState S [])) := by
+    intro S state hInv
+    have hAux := quotientTransferDivisorStmt_empty_step M S state hInv
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M (Sum.inr quotientTransferDivisorLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr
+              (quotientProgramNodeLabel (progNodeEntry binaryQuotientProgram)))
+            var := quotientEmbedState M none
+            stk := quotientTransferDivisorDoneStacks M S } := by
+      change Turing.TM2.stepAux (quotientTransferDivisorStmt M)
+        (quotientEmbedState M state) S = _
+      exact hAux
+    have hStep :
+        Turing.TM2.step (highBandMinFacQuotientProgram M)
+          (active S state []) = some (finish (runState S [])) := by
+      simpa [active, finish, runState, quotientTransferDivisorRunStacks,
+        Turing.TM2.step] using congrArg some hTable
+    exact hStep
+  have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state (bit :: bits)) =
+          some (active (pushState S bit bits) (some bit) bits)
+        ∧ Inv (pushState S bit bits) bits := by
+    intro S state bit bits hInv
+    have hAux := quotientTransferDivisorStmt_present_step M S state bit bits hInv
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M (Sum.inr quotientTransferDivisorLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr quotientTransferDivisorLabel)
+            var := quotientEmbedState M (some bit)
+            stk := quotientTransferDivisorPushStacks M S bit bits } := by
+      change Turing.TM2.stepAux (quotientTransferDivisorStmt M)
+        (quotientEmbedState M state) S = _
+      exact hAux
+    have hStep :
+        Turing.TM2.step (highBandMinFacQuotientProgram M)
+          (active S state (bit :: bits)) =
+            some (active (pushState S bit bits) (some bit) bits) := by
+      simpa [active, Turing.TM2.step] using congrArg some hTable
+    have hInv' : Inv (pushState S bit bits) bits := by
+      exact quotientTransferDivisorPushStacks_q M S bit bits
+    exact ⟨hStep, hInv'⟩
+  have hRun : ∀ S bit bits,
+      runState S (bit :: bits) = runState (pushState S bit bits) bits := by
+    intro S bit bits
+    rfl
+  obtain ⟨hRun, hSteps⟩ :=
+    listLoop_evalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      active finish pushState runState Inv hDone hCons hRun
+      S state word hQ
+  exact ⟨hRun, hSteps⟩
+
+/-- Dividend preparation over the persistent cofactor has exact transition
+count equal to its bit length plus one final handoff into the minFac table. -/
+theorem quotientPrepareDividend_evalsTo
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (state : Option Bool) (bits : List Bool)
+    (hCofactor :
+      S (persistentCofactor M) = quotientCofactorWord M bits) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientPrepareDividendLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      (some
+        { l := some (Sum.inl M.machine.tm.main)
+          var := Sum.inl M.machine.tm.initialState
+          stk := quotientPrepareDividendRunStacks M S bits }),
+      hRun.steps = bits.length + 1 := by
+  let active : QuotientControllerGadgetStacks M →
+      Option Bool → List Bool →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S state _ =>
+      { l := some (Sum.inr quotientPrepareDividendLabel)
+        var := quotientEmbedState M state
+        stk := S }
+  let finish : QuotientControllerGadgetStacks M →
+      Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+        (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M) :=
+    fun S =>
+      { l := some (Sum.inl M.machine.tm.main)
+        var := Sum.inl M.machine.tm.initialState
+        stk := S }
+  let pushState := quotientPrepareDividendPushStacks M
+  let runState := quotientPrepareDividendRunStacks M
+  let Inv := fun S bits =>
+    S (persistentCofactor M) = quotientCofactorWord M bits
+  have hDone : ∀ S state, Inv S [] →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state []) =
+        some (finish (runState S [])) := by
+    intro S state hInv
+    have hAux := quotientPrepareDividendStmt_empty_step M S state hInv
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M (Sum.inr quotientPrepareDividendLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inl M.machine.tm.main)
+            var := Sum.inl M.machine.tm.initialState
+            stk := quotientPrepareDividendRunStacks M S [] } := by
+      change Turing.TM2.stepAux (quotientPrepareDividendStmt M)
+        (quotientEmbedState M state) S = _
+      exact hAux
+    have hStep :
+        Turing.TM2.step (highBandMinFacQuotientProgram M)
+          (active S state []) = some (finish (runState S [])) := by
+      simpa [active, finish, runState, Turing.TM2.step] using congrArg some hTable
+    exact hStep
+  have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
+      Turing.TM2.step (highBandMinFacQuotientProgram M)
+        (active S state (bit :: bits)) =
+          some (active (pushState S bit bits) (some bit) bits)
+        ∧ Inv (pushState S bit bits) bits := by
+    intro S state bit bits hInv
+    have hAux := quotientPrepareDividendStmt_present_step M S state bit bits hInv
+    have hTable :
+        Turing.TM2.stepAux
+          (highBandMinFacQuotientProgram M (Sum.inr quotientPrepareDividendLabel))
+          (quotientEmbedState M state) S =
+          { l := some (Sum.inr quotientPrepareDividendLabel)
+            var := quotientEmbedState M (some bit)
+            stk := quotientPrepareDividendPushStacks M S bit bits } := by
+      change Turing.TM2.stepAux (quotientPrepareDividendStmt M)
+        (quotientEmbedState M state) S = _
+      exact hAux
+    have hStep :
+        Turing.TM2.step (highBandMinFacQuotientProgram M)
+          (active S state (bit :: bits)) =
+            some (active (pushState S bit bits) (some bit) bits) := by
+      simpa [active, Turing.TM2.step] using congrArg some hTable
+    have hInv' : Inv (pushState S bit bits) bits := by
+      exact quotientPrepareDividendPushStacks_cofactor M S bit bits
+    exact ⟨hStep, hInv'⟩
+  have hRun : ∀ S bit bits,
+      runState S (bit :: bits) = runState (pushState S bit bits) bits := by
+    intro S bit bits
+    rfl
+  obtain ⟨hRun, hSteps⟩ :=
+    listLoop_evalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      active finish pushState runState Inv hDone hCons hRun
+      S state bits hCofactor
+  exact ⟨hRun, hSteps⟩
+
+end HighBandBinaryQuotientTM2ControllerTime
+end ThreeTen
+end DirichletDivisor
