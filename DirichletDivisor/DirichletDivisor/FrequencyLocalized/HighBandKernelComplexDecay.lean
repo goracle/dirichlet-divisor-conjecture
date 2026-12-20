@@ -81,8 +81,16 @@ theorem highBandKernel_abs_le_complex_exp (ξ : ℝ) :
       (3 / 5) * 2 ^ 20 *
         Real.exp (-((2 / Real.sqrt 6) * Real.sqrt |ξ|)) := by
   have hcomplex := highBandKernelComplexFourier_norm_le_exp ξ
-  rw [highBandKernel_eq_complex_re] at hcomplex
-  exact (Complex.abs_re_le_norm _).trans hcomplex
+  have hEq : highBandKernel ξ =
+      (highBandKernelComplexFourier ξ).re := by
+    simpa only [highBandKernelComplexFourier] using
+      (highBandKernel_eq_complex_re ξ)
+  calc
+    |highBandKernel ξ| = |(highBandKernelComplexFourier ξ).re| := by rw [hEq]
+    _ ≤ ‖highBandKernelComplexFourier ξ‖ :=
+      Complex.abs_re_le_norm _
+    _ ≤ (3 / 5) * 2 ^ 20 *
+        Real.exp (-((2 / Real.sqrt 6) * Real.sqrt |ξ|)) := hcomplex
 
 end ThreeTen
 end DirichletDivisor
