@@ -3,6 +3,8 @@ module
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelTrapezoid
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelTrapezoidError
 public import DirichletDivisor.FrequencyLocalized.FixedPointArith
+public import DirichletDivisor.FrequencyLocalized.FixedPointExpWide
+public import DirichletDivisor.FrequencyLocalized.FixedPointRealExp
 
 @[expose] public section
 
@@ -328,6 +330,75 @@ theorem highBandDyadicInteriorPairSet_fixedPointKernel_sum_error
         mul_le_mul_of_nonneg_left hpow hH.le
   exact highBandBandInteriorPairSet_frequency_abs_le
     N Y U H (H * (2 : ℝ) ^ (j + 1)) hT hU hp
+
+
+/-- Fixed-point oscillatory phase produced by the range-reduced wide
+complex exponential routine. -/
+def highBandKernelFixedPointPhase (p : ℕ) (T : ℤ) : GFx :=
+  GFx.expIwide p T
+
+/-- The wide complex exponential gives a certified phase value at scale
+p+2. An additional bound for the rational phase argument transfers this
+to the exact oscillatory phase needed by a high-band sample. -/
+theorem highBandKernelFixedPointPhase_error
+    (p : ℕ) (hp : 5 ≤ p) (T : ℤ) (θ εθ : ℝ)
+    (hT : |(T : ℝ)| ≤ 4 * 2 ^ p)
+    (hεθ : 0 ≤ εθ)
+    (hphase :
+      ‖Complex.exp
+          (Complex.I * (((T : ℝ) / 2 ^ p : ℝ) : ℂ)) -
+        Complex.exp (Complex.I * (θ : ℂ))‖ ≤ εθ) :
+    ‖GFx.val (p + 2) (highBandKernelFixedPointPhase p T) -
+        Complex.exp (Complex.I * (θ : ℂ))‖ ≤
+      (18 * (((p + 2 : ℕ) : ℝ) + 4) + 4) / 2 ^ (p + 2) + εθ := by
+  have hw := GFx.expIwide_error p hp T hT
+  calc
+    ‖GFx.val (p + 2) (highBandKernelFixedPointPhase p T) -
+        Complex.exp (Complex.I * (θ : ℂ))‖
+      ≤ ‖GFx.val (p + 2) (GFx.expIwide p T) -
+            Complex.exp
+              (Complex.I * (((T : ℝ) / 2 ^ p : ℝ) : ℂ))‖ +
+          ‖Complex.exp
+              (Complex.I * (((T : ℝ) / 2 ^ p : ℝ) : ℂ)) -
+            Complex.exp (Complex.I * (θ : ℂ))‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ (18 * (((p + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p + 2) + εθ :=
+      add_le_add hw hphase
+
+/-- Fixed-point real exponential produced by range-reduced repeated
+squaring. The argument certificate below is intentionally explicit: it
+isolates the rational exponent reduction from the fixed-point Horner and
+squaring arithmetic. -/
+def highBandKernelFixedPointRealExp
+    (q k : ℕ) (T : ℤ) : GFx :=
+  GFx.expRealWide q k T
+
+/-- Certified real exponential at an exact target once the rational
+range-reduced exponent has been related to that target. -/
+theorem highBandKernelFixedPointRealExp_error
+    (q k : ℕ) (T : ℤ) (x εx : ℝ)
+    (hT : |(T : ℝ)| ≤ 2 ^ q) (hTneg : (T : ℤ) ≤ 0)
+    (hεx : 0 ≤ εx)
+    (harg :
+      ‖Complex.exp ((((T : ℝ) / 2 ^ q : ℝ) : ℂ) : ℂ) ^ (2 ^ k) -
+        (Real.exp (-x) : ℂ)‖ ≤ εx) :
+    ‖GFx.val q (highBandKernelFixedPointRealExp q k T) -
+        (Real.exp (-x) : ℂ)‖ ≤
+      realExpSquareError q
+        (2 * ((q : ℝ) + 4) / 2 ^ q) k + εx := by
+  have hw := GFx.expRealWide_error q k T hT hTneg
+  calc
+    ‖GFx.val q (highBandKernelFixedPointRealExp q k T) -
+        (Real.exp (-x) : ℂ)‖
+      ≤ ‖GFx.val q (GFx.expRealWide q k T) -
+            Complex.exp ((((T : ℝ) / 2 ^ q : ℝ) : ℂ)) ^ (2 ^ k)‖ +
+          ‖Complex.exp ((((T : ℝ) / 2 ^ q : ℝ) : ℂ)) ^ (2 ^ k) -
+            (Real.exp (-x) : ℂ)‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ realExpSquareError q
+          (2 * ((q : ℝ) + 4) / 2 ^ q) k + εx :=
+      add_le_add hw harg
 
 end ThreeTen
 end DirichletDivisor
