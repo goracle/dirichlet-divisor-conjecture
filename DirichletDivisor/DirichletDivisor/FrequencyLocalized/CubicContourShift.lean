@@ -392,7 +392,7 @@ theorem ray_integrand_taylor (j : ℕ) (c x r : ℝ) (n : ℕ) (hn : 0 < n)
           (((r : ℂ) * omega6) ^ j *
             Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))))‖ ≤
       ‖((r : ℂ) * omega6) ^ j *
-          Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6)))))‖ *
+          Complex.exp (-(2 * (Real.pi : ℂ) * Complex.I * ((x : ℂ) * ((r : ℂ) * omega6))))‖ *
         (|2 * Real.pi * c * r ^ 3| ^ n * ((n.succ : ℝ) / ((n.factorial : ℝ) * n))) := by
   rw [cubicPhase_ray_factor]
   have h : ((r : ℂ) * omega6) ^ j *
