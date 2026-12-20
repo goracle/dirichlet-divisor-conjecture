@@ -405,6 +405,11 @@ Airy-type evaluators and the rotated Gaussian are the main new analysis (no Airy
   `quad_zero_le_simple` put the Gaussian head bound into the simpler exponent
   `pi*alpha^2/(4*beta)`. Together with `lemma55_neg_alpha`, this provides source-level bounds
   at both far ends and a uniform-in-`alpha) global fallback.
+- **Also added (not build-confirmed):** `QuadFresnel.lemma55_far` (`theta >= 0`, `alpha - theta*K > 2*beta*w`: the
+  outer-`y` double integral is at most `K^(j+1)*(1/(sqrt2*pi*g)+1/(2*pi*g))`, `g = alpha - theta*K - 2*beta*w`)
+  and `quad_tail_converges` (`int_a^n e(alpha x - beta x^2) dx` converges along `n : N` and the limit has norm
+  at most `4/sqrt(beta)`; Cauchy via `quad_interval_le`). Remaining regime for the `y`-integral: the
+  stationary point `(alpha - theta*y)/(2*beta)` crossing `[0,w]` as `y` varies.
 - **Not done:** a parameter-sharp treatment of the central/stationary regime and the actual
   outer-`y) contour shift or cancellation; selection of split point `a) against Hiary's exact
   parameter ranges; the optimized `x -> infinity` Fresnel/incomplete-Gamma tail (the current
