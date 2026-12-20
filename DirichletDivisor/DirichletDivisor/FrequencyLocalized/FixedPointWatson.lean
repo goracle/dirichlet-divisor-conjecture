@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.FixedPointArith
+public import DirichletDivisor.FrequencyLocalized.FixedPointHorner
 public import DirichletDivisor.FrequencyLocalized.MordellKernelEval
 
 @[expose] public section
@@ -188,15 +189,29 @@ def watsonFx (p N : ℕ) (ρre : ℤ) (that : GFx) : GFx :=
 theorem val_watsonPh_zero (p : ℕ) (ρre : ℤ) : val p (watsonPh p ρre 0) = 1 := by
   apply Complex.ext
   · simp [val, watsonPh]
-    field_simp
   · simp [val, watsonPh]
 
 theorem watsonStep_error (p : ℕ) (ρre : ℤ) (ρ : ℝ) (m : ℕ) :
     ‖val p (⟨0, (2 * (m : ℤ) + 1) * ρre⟩ : GFx) - Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ)‖ =
       (2 * (m : ℝ) + 1) * |(ρre : ℝ) / 2 ^ p - ρ| := by
+  have hre : (val p (⟨0, (2 * (m : ℤ) + 1) * ρre⟩ : GFx)).re = 0 := by
+    simp [val]
+  have him : (val p (⟨0, (2 * (m : ℤ) + 1) * ρre⟩ : GFx)).im =
+      (2 * (m : ℝ) + 1) * ((ρre : ℝ) / 2 ^ p) := by
+    simp [val]
+    ring
+  have hc : Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ) = ⟨0, (2 * (m : ℝ) + 1) * ρ⟩ := by
+    apply Complex.ext <;> simp <;> ring
   have h : val p (⟨0, (2 * (m : ℤ) + 1) * ρre⟩ : GFx) - Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ) =
       Complex.I * (((2 * (m : ℝ) + 1) * ((ρre : ℝ) / 2 ^ p - ρ) : ℝ) : ℂ) := by
-    apply Complex.ext <;> simp [val] <;> ring
+    rw [hc]
+    apply Complex.ext
+    · simp only [Complex.sub_re, Complex.mul_re, Complex.I_re, Complex.I_im,
+        Complex.ofReal_re, Complex.ofReal_im, hre]
+      ring
+    · simp only [Complex.sub_im, Complex.mul_im, Complex.I_re, Complex.I_im,
+        Complex.ofReal_re, Complex.ofReal_im, him]
+      ring
   rw [h, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul,
     abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * (m : ℝ) + 1)]
 
@@ -242,7 +257,7 @@ theorem watsonFx_error (σ v : ℝ) (hv : 0 < v) (hσ : 0 < σ) (p N : ℕ) (ρr
   have hchain := GFx.chain_error p (watsonP ρ) (GFx.watsonPh p ρre)
     (fun m => Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ))
     (fun m => (⟨0, (2 * (m : ℤ) + 1) * ρre⟩ : GFx)) N 1 0 (2 * (N : ℝ) * γρ)
-    (fun m _ => rfl) (fun m _ => rfl) hcn hchn hγ hγ0
+    (fun m _ => rfl) (fun m _ => rfl) hcn hchn hγ (by positivity)
     (by simp [watsonP]) (by norm_num)
     (by rw [GFx.val_watsonPh_zero]; simp [watsonP]) le_rfl
   set Eb : ℝ := 4 * (2 * (N : ℝ) * γρ + 1 / 2 ^ p) with hEb
