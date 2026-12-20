@@ -98,5 +98,47 @@ theorem quad_neg_alpha_le (α β b : ℝ) (hβ : 0 < β) (hb : 0 ≤ b) (hα : �
   have h := quad_split_le α β 0 b hβ hb (by simpa using hα)
   simpa [intervalIntegral.integral_same] using h
 
+/-- **Lemma 5.5, `α < 0` regime, outer `y`-integral.**  With no stationary point for any
+`y ∈ [0,K]` (`α - θy < 0` since `θ, y ≥ 0`), the inner `x`-integral is uniformly `O(1/|α|)`,
+so the double integral of `y^j e(c y³) ∫₀^w e((α-θy)x - βx²) dx` is at most
+`K^{j+1} (1/(√2π|α|) + 1/(2π|α|))`. -/
+theorem lemma55_neg_alpha (α β θ c K w : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+    (hw : 0 ≤ w) (hθ : 0 ≤ θ) (hα : α < 0) :
+    ‖∫ y in (0 : ℝ)..K,
+        (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))) *
+          ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤
+      K ^ j * (1 / (Real.sqrt 2 * Real.pi * (-α)) + 1 / (2 * Real.pi * (-α))) * K := by
+  have hs : 0 < -α := by linarith
+  have hs2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hB : ∀ y ∈ Set.uIoc (0 : ℝ) K,
+      ‖(((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))) *
+          ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤
+        K ^ j * (1 / (Real.sqrt 2 * Real.pi * (-α)) + 1 / (2 * Real.pi * (-α))) := by
+    intro y hy
+    rw [Set.uIoc_of_le hK] at hy
+    obtain ⟨hy0, hyK⟩ := hy
+    have hyθ : 0 ≤ θ * y := mul_nonneg hθ hy0.le
+    have hneg : α - θ * y < 0 := by linarith
+    have hin := quad_neg_alpha_le (α - θ * y) β w hβ hw hneg
+    have hst : -α ≤ -(α - θ * y) := by linarith
+    have h1 : 1 / (Real.sqrt 2 * Real.pi * (-(α - θ * y))) ≤
+        1 / (Real.sqrt 2 * Real.pi * (-α)) :=
+      one_div_le_one_div_of_le (mul_pos (mul_pos hs2 Real.pi_pos) hs)
+        (mul_le_mul_of_nonneg_left hst (mul_pos hs2 Real.pi_pos).le)
+    have h2 : 1 / (2 * Real.pi * (-(α - θ * y))) ≤ 1 / (2 * Real.pi * (-α)) :=
+      one_div_le_one_div_of_le (mul_pos (mul_pos two_pos Real.pi_pos) hs)
+        (mul_le_mul_of_nonneg_left hst (mul_pos two_pos Real.pi_pos).le)
+    have hinner := hin.trans (add_le_add h1 h2)
+    have hexp : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))‖ = 1 := by
+      have := lin_exp_norm (c * y ^ 3) 1
+      push_cast at this
+      simpa using this
+    rw [norm_mul, norm_mul, hexp, mul_one, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg hy0.le]
+    exact mul_le_mul (pow_le_pow_left₀ hy0.le hyK j) hinner (norm_nonneg _) (pow_nonneg hK j)
+  have := intervalIntegral.norm_integral_le_of_norm_le_const hB
+  rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ K - 0), sub_zero] at this
+  exact this
+
 end ThreeTen
 end DirichletDivisor
