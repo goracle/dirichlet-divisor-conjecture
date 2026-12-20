@@ -75,8 +75,8 @@ theorem highBandKernelFixedPointSample_error
         · exact mul_le_mul hweight hb (norm_nonneg _) (by positivity)
         · exact mul_le_mul_of_nonneg_left hphase hw0
       _ ≤ εw * (1 + εz) + (9 / 4) * εz :=
-        add_le_add_left
-          (mul_le_mul_of_nonneg_right hwBound hεz) _
+        add_le_add le_rfl
+          (mul_le_mul_of_nonneg_right hwBound hεz)
   have hround := GFx.mulR_error p weight phase
   calc
     ‖GFx.val p (highBandKernelFixedPointSample p weight phase) -
@@ -143,9 +143,7 @@ theorem highBandKernelFixedPointDiscreteMean_error
       _ = (M : ℝ) * ε := by simp
   have hnormA : ‖a‖ = 1 / (M : ℝ) := by
     dsimp [a]
-    rw [norm_inv, Complex.norm_natCast, Real.norm_eq_abs,
-      abs_of_pos (Nat.cast_pos.mpr hM)]
-    ring
+    rw [norm_inv, Complex.norm_natCast, one_div]
   have hmean :
       highBandKernelFixedPointDiscreteMean p M samples -
           highBandKernelDiscreteMean M ξ =
@@ -184,6 +182,7 @@ theorem highBandKernelFixedPointTrapezoidValue_error
     highBandKernelFixedPointTrapezoidValue
   rw [← mul_sub]
   rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4 / 3)]
+  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
   calc
     |(highBandKernelDiscreteMean M ξ).re -
         (highBandKernelFixedPointDiscreteMean p M samples).re|
@@ -206,7 +205,7 @@ theorem highBandKernelFixedPointTrapezoid_total_error
         highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j)‖ ≤ ε) :
     |highBandKernel ξ -
         highBandKernelFixedPointTrapezoidValue p M samples| ≤
-      highBandAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+      highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
         (4 / 3 : ℝ) * ε := by
   have hanalytic := highBandKernelTrapezoidValue_error
     M hM U ξ hU hξ hMU hA
@@ -219,7 +218,7 @@ theorem highBandKernelFixedPointTrapezoid_total_error
           |highBandKernelTrapezoidValue M ξ -
             highBandKernelFixedPointTrapezoidValue p M samples| :=
         abs_sub_le _ _ _
-    _ ≤ highBandAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+    _ ≤ highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
           (4 / 3 : ℝ) * ε :=
         add_le_add hanalytic hfixed
 
@@ -281,7 +280,7 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_factors
         highBandKernelFixedPointTrapezoidValue p M
           (fun j => highBandKernelFixedPointSample p
             (weights j) (phases j))| ≤
-      highBandAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+      highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
         (4 / 3 : ℝ) *
           (1 / 2 ^ p + εw * (1 + εz) + (9 / 4) * εz) := by
   apply highBandKernelFixedPointTrapezoid_total_error
