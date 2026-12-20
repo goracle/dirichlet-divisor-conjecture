@@ -347,7 +347,6 @@ theorem quotientPrepareDividend_evalsTo
     have hStep :
         Turing.TM2.step (highBandMinFacQuotientProgram M)
           (active S state []) = some (finish (runState S [])) := by
-      rw [hSnap] at hTable
       simpa [active, finish, runState, Turing.TM2.step] using congrArg some hTable
     exact hStep
   have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
@@ -653,7 +652,10 @@ theorem quotientClearStack_evalsTo
         Turing.TM2.step P (active S state []) =
           some (finish (runState S [])) := by
       rw [hSnap] at hTable
-      simpa [active, finish, runState, Turing.TM2.step] using congrArg some hTable
+      first
+        | simpa [active, finish, runState, Turing.TM2.step] using congrArg some hTable
+        | (simp [active, finish, runState, Turing.TM2.step]; convert hTable using 2)
+        | (simp [active, finish, runState, Turing.TM2.step]; exact hTable)
     exact hStep
   have hCons : ∀ S state bit bits, Inv S (bit :: bits) →
       Turing.TM2.step P (active S state (bit :: bits)) =
@@ -703,8 +705,10 @@ theorem quotientClearStack_evalsTo
       hDone hCons hRun S state bits hStack
   first
     | exact ⟨hRun, hSteps⟩
-    | exact ⟨by simpa [active, finish, runState] using hRun, by simpa using hSteps⟩
-    | (refine ⟨?_, ?_⟩ <;> first | exact hRun | exact hSteps)
+    | (refine ⟨?_, ?_⟩
+       · convert hRun using 2
+       · convert hSteps using 2)
+    | exact ⟨cast (by congr) hRun, by simp⟩
 
 /-- A genuine global-table step at the divisor-alignment label. -/
 private theorem quotientAlignDivisor_step
