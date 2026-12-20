@@ -27,6 +27,7 @@ open HighBandBinaryQuotientTM2Lift
 open HighBandBinaryQuotientTM2ControllerLift
 open HighBandBinaryQuotientPersistentLayout
 open HighBandBinaryQuotientTM2InitialInput
+open HighBandBinaryQuotientProgram
 
 /-- Convert a finite EvalsTo witness into the reflexive-transitive
 reachability relation for the same deterministic transition function. -/
@@ -161,8 +162,8 @@ theorem quotientInitialFactorization_halts_evalsInTime_with_decoded_factors
   refine ⟨C_total, hC_total, ?_⟩
   intro n hn
   obtain ⟨timedFinal, totalSteps, hTimedNonempty, hTimedHalt,
-      hTimedState, hFinalQuotientEmpty, hFinalMinFacEmpty,
-      hFinalNextEmpty, hFinalCofactorEmpty, hFinalCopyScratch,
+      hTimedState, hFinalCopyScratch, hFinalQuotientEmpty,
+      hFinalMinFacEmpty, hFinalNextEmpty, hFinalCofactorEmpty,
       hStepsBound⟩ :=
     hTimeBound n hn
   obtain ⟨correctFinal, hCorrectReach, hCorrectHalt,
@@ -199,15 +200,15 @@ private theorem quotientHaltedCfg_eq_haltList
     final = Turing.haltList (highBandMinFacQuotientFinTM2 M)
       (final.stk (factorAccumulator M)) := by
   cases final with
-  | mk label state stacks =>
+  | mk label state stk0 =>
       change label = none at hLabel
       change state = (highBandMinFacQuotientFinTM2 M).initialState at hState
       subst label
       subst state
       have hStacks :
-          stacks =
+          stk0 =
             (Turing.haltList (highBandMinFacQuotientFinTM2 M)
-              (stacks (factorAccumulator M))).stk := by
+              (stk0 (factorAccumulator M))).stk := by
         funext k
         rcases k with k | aux
         · simpa [Turing.haltList, highBandMinFacQuotientFinTM2] using
@@ -225,8 +226,18 @@ private theorem quotientHaltedCfg_eq_haltList
                 persistentCopyScratch] using hCopy
           · simpa [Turing.haltList, highBandMinFacQuotientFinTM2,
               quotientStack] using hQuotient i
-      cases hStacks
-      rfl
+      have hl : (Turing.haltList (highBandMinFacQuotientFinTM2 M)
+          (stk0 (factorAccumulator M))).l = none := rfl
+      have hv : (Turing.haltList (highBandMinFacQuotientFinTM2 M)
+          (stk0 (factorAccumulator M))).var =
+          (highBandMinFacQuotientFinTM2 M).initialState := rfl
+      generalize Turing.haltList (highBandMinFacQuotientFinTM2 M)
+          (stk0 (factorAccumulator M)) = H at hl hv hStacks ⊢
+      rcases H with ⟨l', v', s'⟩
+      dsimp only at hl hv hStacks
+      subst hl
+      subst hv
+      rw [hStacks]
 
 /-- The quantitative public-input theorem is a genuine TM2OutputsInTime
 witness for the combined finite machine, with the raw factor-accumulator
@@ -274,7 +285,14 @@ theorem quotientInitialFactorization_TM2OutputsInTime
         (highBandMinFacQuotientInput M n))
       (some (Turing.haltList (highBandMinFacQuotientFinTM2 M)
         (final.stk (factorAccumulator M)))) totalSteps
-    simpa [hEndpoint] using hRun
+    have h2 : (some (Turing.haltList (highBandMinFacQuotientFinTM2 M)
+        (final.stk (factorAccumulator M))) :
+          Option (Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+            (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M))) =
+        some final := by
+      rw [← hEndpoint]
+    rw [h2]
+    exact hRun
   exact ⟨final, totalSteps, ⟨hOutput⟩, hDecoded, hProduct, hBound⟩
 
 end HighBandBinaryQuotientTM2TimedCorrectness
