@@ -41,26 +41,42 @@ local `HighBandMinFacMachine` plus
 36k-line proof into this repository; that result remains an explicit
 conditional input and is AI-generated/not human-audited.
 
-**New machine-to-window bridge (source-added 2026-12-20; awaiting local
-build):** `HighBandFactorizationMachineBridge.lean` takes the actual
+**Machine-to-window bridge (user-confirmed build-green 2026-12-20):**
+`HighBandFactorizationMachineBridge.lean` takes the actual
 repeated-factorization TM2 time envelope and feeds it into the once-per-
 product high-band window ledger. The per-product factorization charge is
 `C_machine * m^epsilon`, with the divisor-expansion schoolbook bit-cost
-charged separately and the active-band divisor enumeration handled by the
+charged separately and active-band divisor enumeration handled by the
 divisor-function envelope. The theorem also carries the genuine timed
 factorization output, canonical decode, and product correctness. This is a
-direct whole-factorization-machine bridge, rather than rebuilding the
-repeated-call cost from a per-call arithmetic proxy. The new module is
-imported by `FrequencyLocalized.lean`, but has not yet been covered by the
-user's green build.
+direct whole-factorization-machine bridge, rather than rebuilding repeated-
+call cost from a per-call arithmetic proxy. The user has confirmed the
+full repository build green with this module imported.
 
-**Next checkpoint:** validate the new machine-to-window bridge. Once green,
-the fixed repeated-factorization machine and the high-band once-per-product
-cost ledger are connected under the same explicit external minFac premise.
-What remains for the global 3/10 theorem is assembly with the smooth
-high-band interior/tail identities and the other frequency regimes; this
-file's conditional factoring input is not itself the completed global
-divisor-sum proof.
+**Clean asymptotic factoring-work theorem (source-added after that green
+build; awaiting validation):** `highBand_tm2_factorization_work_rpow_envelope`
+absorbs the finite-band count and the outer logarithmic factors into an
+arbitrary additional power, giving a uniform `C_eta * N^(3/10+eta)`
+bound for the completed factorization runtime proxy plus divisor generation
+and band bookkeeping. This is a clean asymptotic corollary of the already
+green balanced-window theorem; it has not yet been covered by the user's
+build confirmation.
+
+**High-band kernel regularity (source-added after that green build; awaiting
+validation):** `HighBandKernelRegularity.lean` proves
+`|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`.
+Consequently a value evaluated at a nearby frequency-grid point has
+absolute error at most `12*pi*gridSpacing`. This gives a quantitative
+regularity input for a future certified kernel table, but does not itself
+implement the fixed-point table or its bit-time bound.
+
+**Next checkpoint:** build-validate the two new high-mode results. After
+that, the remaining factoring premise is still the explicit external
+single-call minFac theorem. The remaining high-band implementation gap is
+the certified numerical evaluation/bit-cost of the kernel, followed by
+global error and scale assembly with the other frequency regimes. This
+conditional factoring input is not itself the completed global divisor-sum
+proof.
 
 ---
 
