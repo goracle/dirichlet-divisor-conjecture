@@ -354,8 +354,7 @@ def highBandKernelFloorGridIndexRange (q : ℕ) (U : ℝ) : Finset ℤ :=
 
 /-- A frequency bounded by U uses an index in the explicit finite grid range. -/
 theorem highBandKernelFloorGridIndex_mem_range
-    (q : ℕ) (hq : 0 < q) (U ξ : ℝ)
-    (hU : 0 ≤ U) (hξ : |ξ| ≤ U) :
+    (q : ℕ) (U ξ : ℝ) (hξ : |ξ| ≤ U) :
     highBandKernelFloorGridIndex q ξ ∈
       highBandKernelFloorGridIndexRange q U := by
   have hq0 : 0 ≤ (q : ℝ) := Nat.cast_nonneg q
@@ -366,7 +365,7 @@ theorem highBandKernelFloorGridIndex_mem_range
     mul_le_mul_of_nonneg_left hξ'.2 hq0
   have hfloorHi :
       Int.floor ((q : ℝ) * ξ) ≤ Int.floor ((q : ℝ) * U) :=
-    Int.floor_mono hargHi
+    floor_mono hargHi
   have hfloorLoReal :
       ((Int.floor (-(q : ℝ) * U) : ℤ) : ℝ) - 1 ≤
         ((Int.floor ((q : ℝ) * ξ) : ℤ) : ℝ) := by
@@ -413,7 +412,7 @@ theorem highBandBandInteriorPairSet_frequency_abs_le
     have := mul_lt_mul_of_pos_left hInterior hscale
     have hcancel :
         (T / (p.1 : ℝ)) * ((p.1 : ℝ) * U / T) = U := by
-      field_simp
+      field_simp [ne_of_gt hT, ne_of_gt hapos]
     rw [hcancel] at this
     exact this.le
   rw [abs_mul, abs_of_pos hscale]
@@ -429,8 +428,8 @@ theorem highBandBandInteriorPairSet_gridIndex_mem_range
         ((T / (p.1 : ℝ)) *
           ((N : ℝ) - (p.1 : ℝ) * (p.2 : ℝ))) ∈
       highBandKernelFloorGridIndexRange q U := by
-  exact highBandKernelFloorGridIndex_mem_range q hq U _
-    hU (highBandBandInteriorPairSet_frequency_abs_le
+  exact highBandKernelFloorGridIndex_mem_range q U _
+    (highBandBandInteriorPairSet_frequency_abs_le
       N Y U H hp hT hU hp)
 
 /-- Kernel evaluated at the canonical rational floor-grid point. -/
