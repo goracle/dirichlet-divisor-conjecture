@@ -170,10 +170,8 @@ setup, and the compiled binary quotient. It ends at the real combined-table
 division-return port. For (L=|encodeNat(n)|), (e=|encodeNat(minFac(n))|),
 (w=L+1), and (C=progNodeCount(binaryQuotientProgram)), its explicit
 allowance is
-[
-M.machine.time(L)+3L+3 + (2e+2w+4)
-  + Cigl(w(14w+21)+7w+8igr).
-]
+`M.machine.time(L) + 3*L + 3 + (2*e + 2*w + 4)
+  + C*(w*(14*w + 21) + 7*w + 8)`.
 The setup contract is derived from the actual first-call stack snapshot,
 not assumed as an independent precondition. This theorem currently stops
 before the quotient-one/even/odd dispatcher suffix; it is not yet a timed
