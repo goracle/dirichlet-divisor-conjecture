@@ -64,10 +64,14 @@ theorem quotientInitialPrelude_evalsTo
 
   have hS₁Scratch :
       S₁ (persistentCopyScratchStack M) = bits.reverse := by
+    have hInputNeScratch :
+        persistentInputStack M ≠ persistentCopyScratchStack M := by
+      intro h
+      cases h
     rw [persistentCopyInputRunStacks_scratch]
     simp [S₀, quotientInitialPersistentStacks, persistentInputStack,
       persistentCopyScratchStack, Function.update_of_ne,
-      persistentInput_ne_scratch]
+      hInputNeScratch]
 
   have hRestoreInput :
       S₁ (persistentCofactorStack M) = [] := by
