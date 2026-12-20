@@ -36,16 +36,27 @@ kept source-compatible with the existing `DirichletDivisor` and
 | `QuadMomentBridge` | Dictionary steps 1-2 of the evaluator-contract note, exact: key reduction mod `K`, `K²`; endpoint phase `=1`; `F(K,j;q₁/K,q₂/K²) = moment + 1`; `quadMomentSpec_of_paper` turns a paper-form evaluator (accuracy on `a,b∈[0,1)`) into `QuadMomentSpec` |
 | `Costs`, `CostPlan`, `LowSide` | Counted-call cost ledger and the low-side Sladkey charge |
 
-## Recent high-mode factoring bridge
+## Recent high-mode factoring and kernel regularity
 
 `HighBandFactorizationMachineBridge` connects the validated public-input
 repeated-factorization TM2 output/time theorem to the once-per-product
 high-band work ledger. For each positive product m, it charges the actual
 whole-factorization TM2 runtime, then separately charges the proved
 schoolbook divisor-expansion bit cost and active-band divisor enumeration.
-The result remains conditional on the external single-call
-`Nat.minFac` subexponential-time contract. The new bridge is source-added
-and awaits the next local full-build confirmation.
+The user has confirmed the full repository build green with this bridge
+and its umbrella import. The result remains conditional on the external
+single-call `Nat.minFac` subexponential-time contract.
+
+The source-added `highBand_tm2_factorization_work_rpow_envelope` theorem
+packages the balanced-window estimate as a clean `C_eta N^(3/10+eta)`
+bound. It was added after the last green build and awaits validation.
+
+`HighBandKernelRegularity` adds the explicit global estimate
+`|highBandKernel(xi)-highBandKernel(zeta)| <= 12*pi*|xi-zeta|`, plus a
+grid-spacing error corollary. This is an analytic regularity input for a
+certified kernel table, not yet the numerical table or its bit-cost proof.
+The new module is imported by `FrequencyLocalized.lean`, but awaits the
+next full build.
 
 ## Shared dependencies left in place
 
