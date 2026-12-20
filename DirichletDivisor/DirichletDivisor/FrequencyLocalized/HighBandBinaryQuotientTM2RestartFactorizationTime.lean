@@ -79,6 +79,7 @@ theorem quotientRestartFactorRound_successor_evalsInTime
               (Computability.encodeNat q).reverse + extraSteps))
         ∧ (
           (final.l = none
+            ∧ final.var = (highBandMinFacQuotientFinTM2 M).initialState
             ∧ Computability.encodeNat (q / Nat.minFac q) = [true]
             ∧ final.stk (factorAccumulator M) =
                 quotientFactorAccumulatorPush M
@@ -212,6 +213,7 @@ theorem quotientRestartFactorization_halts_evalsInTime
               stk := S }
             (some final) totalSteps)
           ∧ final.l = none
+          ∧ final.var = (highBandMinFacQuotientFinTM2 M).initialState
           ∧ (∀ i : Fin nStacks, final.stk (quotientStack M i) = [])
           ∧ (∀ k : M.machine.tm.K, final.stk (Sum.inl k) = [])
           ∧ final.stk (nextInputBuffer M) = []
@@ -226,12 +228,12 @@ theorem quotientRestartFactorization_halts_evalsInTime
           M q hq S state hInv
       rcases hRoundResult.1 with hTerminal | hRestart
       · rcases hTerminal with
-          ⟨_hLabel, _hEncoding, _hAccumulator, hQuotientEmpty,
+          ⟨_hLabel, hState, _hEncoding, _hAccumulator, hQuotientEmpty,
             hMinFacEmpty, hNextEmpty, hCofactorEmpty, hCopyEmpty⟩
         exact ⟨roundFinal,
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
-          hRoundTime, rfl, hQuotientEmpty, hMinFacEmpty,
+          hRoundTime, rfl, hState, hQuotientEmpty, hMinFacEmpty,
           hNextEmpty, hCofactorEmpty, hCopyEmpty⟩
       · rcases hRestart with
           ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant,
