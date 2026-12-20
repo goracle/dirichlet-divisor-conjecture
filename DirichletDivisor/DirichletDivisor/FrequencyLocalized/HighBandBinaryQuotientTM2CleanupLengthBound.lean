@@ -727,6 +727,8 @@ theorem quotientOddDispatch_suffix_steps_le
     (w d : ℕ) (marks dividend : List Bool)
     (hInput : HighBandBinaryQuotientInput w d marks dividend source)
     (hDividend : dividend.length = w)
+    (hQ : quotientResultWrapperStacks M base source
+      (quotientStack M ⟨sQ, by decide⟩) = [])
     (bit : Bool) (bits : List Bool)
     (hBits : bits.length ≤ w) :
     ∃ hRun : StateTransition.EvalsTo
@@ -749,9 +751,7 @@ theorem quotientOddDispatch_suffix_steps_le
       (quotientResultWrapperStacks M base source) bit bits
   have hScratch :=
     quotientOddAfterSecondScratchPush_scratch M
-      (quotientResultWrapperStacks M base source) bit bits
-      (quotientResultWrapperStacks M base source
-        (quotientStack M ⟨sQ, by decide⟩) = [] |>.elim (by simp) (by simp))
+      (quotientResultWrapperStacks M base source) bit bits hQ
   have hBase :=
     quotientOddDispatch_fiveCleanupStackLengths_le
       M base source w d marks dividend hInput hDividend bit bits
