@@ -91,9 +91,10 @@ theorem integral_exp_one_sub_le (c : ℝ) (hc : 0 < c) :
       (Real.exp (-c * (1 - t))) t := by
     intro t
     have h1 : HasDerivAt (fun t : ℝ => -c * (1 - t)) c t := by
-      have h := ((hasDerivAt_id t).const_sub 1).const_mul (-c)
-      convert h using 1
-      ring
+      have h := ((hasDerivAt_id' t).const_sub 1).const_mul (-c)
+      have e : (-c * -1 : ℝ) = c := by ring
+      rw [e] at h
+      exact h
     have h2 := h1.exp.div_const c
     convert h2 using 1
     field_simp
