@@ -215,8 +215,7 @@ theorem quotientRestartFactorization_halts_evalsInTime
       · exact ⟨roundFinal,
           quotientRestartFactorRoundTimeBound M q
             (Computability.encodeNat q).reverse + extraSteps,
-          hRoundTime, hTerminal.1, by
-            hRoundResult.2.2⟩
+          hRoundTime, hTerminal.1, hRoundResult.2.2⟩
       · rcases hRestart with
           ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant,
             _hAccumulator⟩
