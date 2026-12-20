@@ -190,7 +190,10 @@ theorem highBandKernelFixedPointTrapezoidValue_error
         (highBandKernelFixedPointDiscreteMean p M samples).re|
       ≤ ‖highBandKernelDiscreteMean M ξ -
           highBandKernelFixedPointDiscreteMean p M samples‖ :=
-        Complex.abs_re_le_norm _
+        by
+          have h := Complex.abs_re_le_norm (highBandKernelDiscreteMean M ξ -
+            highBandKernelFixedPointDiscreteMean p M samples)
+          rwa [Complex.sub_re] at h
     _ ≤ ε := by
       simpa only [norm_sub_rev] using hmean
 
