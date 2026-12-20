@@ -178,10 +178,21 @@ The source and aggregator import are committed, but this theorem awaits the
 next local build.
 
 **Remaining single-table timing obligation:** time the one- versus two-symbol
-output-dispatch prefixes, the quotient-one six-stack cleanup and next-input
-drain, and the persistent input reload. Then compose these per-round bounds
-across the repeated cofactor sequence and package the public combined machine
-as one `TM2OutputsInTime` witness.
+nonterminal output-dispatch prefixes and the persistent input reload. Then
+compose these per-round bounds across the repeated cofactor sequence and
+package the public combined machine as one `TM2OutputsInTime` witness.
+
+**Timed quotient-one terminal branch (source-added; awaiting build validation):**
+`HighBandBinaryQuotientTM2TerminalTime.lean` adds the generic dependent-
+alphabet stack-loop timer for the temporary next-input buffer, then composes
+the six quotient-stack clearing loops and the final buffer drain. It also
+times the one-transition quotient-one dispatcher prefix. The terminal suffix
+therefore has an exact cost of
+`1 + (|sNR|+1) + (|sW|+1) + (|sD|+1) + (|sR|+1) + (|sSEEN|+1) + 2 + 2`,
+where the last two terms are the singleton `sQ` clear and singleton
+next-input drain, respectively. The endpoint is the actual halted global
+configuration and preserves the factor accumulator. The source and umbrella
+import are committed, but this module awaits local build validation.
 **Build-validated arithmetic bridge:** `HighBandBinaryQuotientFactorFit`
 proves that if `Nat.minFac n ≤ n`, then the factor's canonical `encodeNat`
 word fits in the cofactor's prepared dividend width. This is the exact
