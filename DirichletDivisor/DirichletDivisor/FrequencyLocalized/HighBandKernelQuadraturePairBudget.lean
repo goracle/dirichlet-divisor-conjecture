@@ -180,7 +180,16 @@ theorem highBandDyadicPairBudget_le_self :
             ((N : ℝ) ^ (3 / 10 : ℝ) *
               (19 * (L + 1) ^ 2) * D) := by
           apply mul_le_mul_of_nonneg_left
-          apply mul_le_mul_of_nonneg_right hlogPair
+          calc
+            (N : ℝ) ^ (3 / 10 : ℝ) *
+                (18 * L ^ 2 + 1) * D
+              = ((N : ℝ) ^ (3 / 10 : ℝ) * D) *
+                  (18 * L ^ 2 + 1) := by ring
+            _ ≤ ((N : ℝ) ^ (3 / 10 : ℝ) * D) *
+                  (19 * (L + 1) ^ 2) :=
+              mul_le_mul_of_nonneg_left hlogPair (by positivity)
+            _ = (N : ℝ) ^ (3 / 10 : ℝ) *
+                  (19 * (L + 1) ^ 2) * D := by ring
           positivity
   have hYoverH0 : 0 ≤ (Y : ℝ) / H :=
     div_nonneg (Nat.cast_nonneg _) hHpos.le
