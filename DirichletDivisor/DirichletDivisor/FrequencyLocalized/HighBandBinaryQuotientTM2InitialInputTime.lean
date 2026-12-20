@@ -148,8 +148,7 @@ theorem quotientInitialCopy_evalsTo
         ∧ Inv (pushState S x xs) xs := by
     intro S state x xs hInv
     have hSource :=
-      highBandMinFacPersistent_copyInput_step M S x xs
-        (persistentControllerEmbedState M state) hInv
+      highBandMinFacPersistent_copyInput_step M S x xs state hInv
     have hLift := persistentControllerStep_lift M phase (by decide)
       (highBandMinFacPersistentCfg M (Sum.inr phase) state S) rfl
     rw [hSource] at hLift
@@ -248,8 +247,7 @@ theorem quotientInitialRestorePass_evalsTo
         ∧ Inv (pushState S x xs) xs := by
     intro S state x xs hInv
     have hSource :=
-      highBandMinFacPersistent_restoreInput_step M S x xs
-        (persistentControllerEmbedState M state) hInv
+      highBandMinFacPersistent_restoreInput_step M S x xs state hInv
     have hLift := persistentControllerStep_lift M phase (by decide)
       (highBandMinFacPersistentCfg M (Sum.inr phase) state S) rfl
     rw [hSource] at hLift
@@ -353,8 +351,7 @@ theorem quotientRestartLoadInput_evalsTo
         ∧ Inv (pushState S x xs) xs := by
     intro S state x xs hInv
     have hSource :=
-      highBandMinFacPersistent_loadInput_step M S x xs
-        (persistentControllerEmbedState M state) hInv
+      highBandMinFacPersistent_loadInput_step M S x xs state hInv
     have hLift := persistentControllerStep_lift M phase (by decide)
       (highBandMinFacPersistentCfg M (Sum.inr phase) state S) rfl
     rw [hSource] at hLift
@@ -371,7 +368,7 @@ theorem quotientRestartLoadInput_evalsTo
       have hNe : persistentNextInputStack M ≠ persistentInputStack M := by
         exact persistentNextInput_ne_input M
       simp [Inv, pushState, persistentLoadInputPushStacks,
-        persistentNextInputStack, persistentInputStack, hNe]
+        persistentNextInputStack, persistentInputStack, hNe.symm]
     exact ⟨hStep, hInv'⟩
   have hRun : ∀ S x xs,
       runState S (x :: xs) = runState (pushState S x xs) xs := by
