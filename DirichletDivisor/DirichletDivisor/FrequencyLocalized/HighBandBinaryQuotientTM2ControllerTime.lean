@@ -5,6 +5,8 @@ public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2Contr
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerTransferDivisorTrace
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerRestartRun
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerStackClearRun
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerRestoreWidthTrace
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerAlignTrace
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2CompileTime
 
 @[expose] public section
@@ -687,6 +689,207 @@ theorem quotientClearStack_evalsTo
       (Turing.TM2.step P) active finish pushState runState Inv
       hDone hCons hRun S state bits hStack
   exact ⟨hRun, hSteps⟩
+
+/-- A genuine global-table step at the divisor-alignment label. -/
+private theorem quotientAlignDivisor_step
+    (M : HighBandMinFacMachine)
+    (state : Option Bool)
+    (S : QuotientControllerGadgetStacks M)
+    (c : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M))
+    (hStep : Turing.TM2.stepAux (quotientAlignDivisorStmt M)
+      (quotientEmbedState M state) S = c) :
+    Turing.TM2.step (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientAlignDivisorLabel)
+        var := quotientEmbedState M state
+        stk := S } = some c := by
+  change some (Turing.TM2.stepAux
+    (highBandMinFacQuotientProgram M (Sum.inr quotientAlignDivisorLabel))
+    (quotientEmbedState M state) S) = some c
+  rw [show highBandMinFacQuotientProgram M
+    (Sum.inr quotientAlignDivisorLabel) = quotientAlignDivisorStmt M by rfl,
+    hStep]
+
+/-- Divisor alignment consumes exactly one transition per dividend-width
+marker, plus one final transition into width restoration. Matched positions
+consume a factor marker; remaining positions pad the divisor with zeroes. -/
+theorem quotientAlignDivisor_evalsTo
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (state : Option Bool) (w e : ℕ) (he : e ≤ w)
+    (hWidth : S (quotientAlignWidthStack M) = List.replicate w true)
+    (hCount : S (quotientAlignCountStack M) = List.replicate e true) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientAlignDivisorLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      (some
+        { l := some (Sum.inr quotientRestoreWidthLabel)
+          var := quotientEmbedState M none
+          stk := quotientAlignRunStacks M S w e }),
+      hRun.steps = w + 1 := by
+  induction w generalizing e S state with
+  | zero =>
+      have he0 : e = 0 := by omega
+      subst e
+      have hWidth0 : S (quotientAlignWidthStack M) = [] := by
+        simpa using hWidth
+      have hCount0 : S (quotientAlignCountStack M) = [] := by
+        simpa using hCount
+      have hAux := quotientAlignDivisorStmt_done_step M S state hWidth0 hCount0
+      have hStep := quotientAlignDivisor_step M state S _ hAux
+      have hRun := evalsTo_of_step
+        (Turing.TM2.step (highBandMinFacQuotientProgram M))
+        _ _ hStep
+      refine ⟨hRun, ?_⟩
+      simp [quotientAlignRunStacks, quotientAlignRunStacksAux]
+  | succ w ih =>
+      cases e with
+      | zero =>
+          have hWidth' :
+              S (quotientAlignWidthStack M) =
+                true :: List.replicate w true := by
+            simpa using hWidth
+          have hCount' : S (quotientAlignCountStack M) = [] := by
+            simpa using hCount
+          have hAux :=
+            quotientAlignDivisorStmt_pad_step M S state
+              (List.replicate w true) hWidth' hCount'
+          have hStep := quotientAlignDivisor_step M state S _ hAux
+          let S' := quotientAlignPadStacks M S (List.replicate w true)
+          have hWidthNext :
+              S' (quotientAlignWidthStack M) = List.replicate w true := by
+            simpa [S'] using quotientAlignPadStacks_width M S _
+          have hCountNext : S' (quotientAlignCountStack M) = [] := by
+            simpa [S'] using quotientAlignPadStacks_count M S _
+          obtain ⟨hTail, hTailSteps⟩ :=
+            ih (e := 0) (S := S') (state := none) (by omega)
+              hWidthNext hCountNext
+          let hHead := evalsTo_of_step
+            (Turing.TM2.step (highBandMinFacQuotientProgram M))
+            _ _ hStep
+          have hTrans := StateTransition.EvalsTo.trans
+            (Turing.TM2.step (highBandMinFacQuotientProgram M))
+            _ _ _ hHead hTail
+          refine ⟨?_, ?_⟩
+          · simpa [S', quotientAlignRunStacks, quotientAlignRunStacksAux] using hTrans
+          · change hTail.steps + 1 = (w + 1) + 1
+            rw [hTailSteps]
+            omega
+      | succ e =>
+          have he' : e ≤ w := by omega
+          have hWidth' :
+              S (quotientAlignWidthStack M) =
+                true :: List.replicate w true := by
+            simpa using hWidth
+          have hCount' :
+              S (quotientAlignCountStack M) =
+                true :: List.replicate e true := by
+            simpa using hCount
+          have hAux :=
+            quotientAlignDivisorStmt_matched_step M S state
+              (List.replicate w true) (List.replicate e true)
+              hWidth' hCount'
+          have hStep := quotientAlignDivisor_step M state S _ hAux
+          let S' := quotientAlignMatchedStacks M S
+            (List.replicate w true) (List.replicate e true)
+          have hWidthNext :
+              S' (quotientAlignWidthStack M) = List.replicate w true := by
+            simpa [S'] using quotientAlignMatchedStacks_width M S _ _
+          have hCountNext :
+              S' (quotientAlignCountStack M) = List.replicate e true := by
+            simpa [S'] using quotientAlignMatchedStacks_count M S _ _
+          obtain ⟨hTail, hTailSteps⟩ :=
+            ih (e := e) (S := S') (state := some true) he'
+              hWidthNext hCountNext
+          let hHead := evalsTo_of_step
+            (Turing.TM2.step (highBandMinFacQuotientProgram M))
+            _ _ hStep
+          have hTrans := StateTransition.EvalsTo.trans
+            (Turing.TM2.step (highBandMinFacQuotientProgram M))
+            _ _ _ hHead hTail
+          refine ⟨?_, ?_⟩
+          · simpa [S', quotientAlignRunStacks, quotientAlignRunStacksAux] using hTrans
+          · change hTail.steps + 1 = (w + 1) + 1
+            rw [hTailSteps]
+            omega
+
+/-- A genuine global-table step at the width-restoration label. -/
+private theorem quotientRestoreWidth_step
+    (M : HighBandMinFacMachine)
+    (state : Option Bool)
+    (S : QuotientControllerGadgetStacks M)
+    (c : Turing.TM2.Cfg (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M) (QuotientLiftGlobalState M))
+    (hStep : Turing.TM2.stepAux (quotientRestoreWidthStmt M)
+      (quotientEmbedState M state) S = c) :
+    Turing.TM2.step (highBandMinFacQuotientProgram M)
+      { l := some (Sum.inr quotientRestoreWidthLabel)
+        var := quotientEmbedState M state
+        stk := S } = some c := by
+  change some (Turing.TM2.stepAux
+    (highBandMinFacQuotientProgram M (Sum.inr quotientRestoreWidthLabel))
+    (quotientEmbedState M state) S) = some c
+  rw [show highBandMinFacQuotientProgram M
+    (Sum.inr quotientRestoreWidthLabel) = quotientRestoreWidthStmt M by rfl,
+    hStep]
+
+/-- Restoring the width markers to sW takes exactly one transition per
+marker and one final empty-stash transition into divisor transfer. -/
+theorem quotientRestoreWidth_evalsTo
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (state : Option Bool) (w : ℕ)
+    (hStash :
+      S (quotientAlignStashStack M) = List.replicate w true) :
+    ∃ hRun : StateTransition.EvalsTo
+      (Turing.TM2.step (highBandMinFacQuotientProgram M))
+      { l := some (Sum.inr quotientRestoreWidthLabel)
+        var := quotientEmbedState M state
+        stk := S }
+      (some
+        { l := some (Sum.inr quotientTransferDivisorLabel)
+          var := quotientEmbedState M none
+          stk := quotientRestoreWidthRunStacks M w S }),
+      hRun.steps = w + 1 := by
+  induction w generalizing S state with
+  | zero =>
+      have hEmpty : S (quotientAlignStashStack M) = [] := by
+        simpa using hStash
+      have hAux := quotientRestoreWidthStmt_empty_step M S state hEmpty
+      have hStep := quotientRestoreWidth_step M state S _ hAux
+      have hRun := evalsTo_of_step
+        (Turing.TM2.step (highBandMinFacQuotientProgram M))
+        _ _ hStep
+      refine ⟨hRun, ?_⟩
+      simp [quotientRestoreWidthRunStacks]
+  | succ w ih =>
+      have hHead :
+          S (quotientAlignStashStack M) =
+            true :: List.replicate w true := by
+        simpa using hStash
+      have hAux := quotientRestoreWidthStmt_present_step M S state
+        (List.replicate w true) hHead
+      have hStep := quotientRestoreWidth_step M state S _ hAux
+      let S' := quotientRestoreWidthPushStacks M S (List.replicate w true)
+      have hStash' :
+          S' (quotientAlignStashStack M) = List.replicate w true := by
+        simpa [S'] using quotientRestoreWidthPushStacks_stash M S _
+      obtain ⟨hTail, hTailSteps⟩ :=
+        ih (S := S') (state := some true) hStash'
+      let hHeadRun := evalsTo_of_step
+        (Turing.TM2.step (highBandMinFacQuotientProgram M))
+        _ _ hStep
+      have hTrans := StateTransition.EvalsTo.trans
+        (Turing.TM2.step (highBandMinFacQuotientProgram M))
+        _ _ _ hHeadRun hTail
+      refine ⟨?_, ?_⟩
+      · simpa [S', quotientRestoreWidthRunStacks] using hTrans
+      · change hTail.steps + 1 = (w + 1) + 1
+        rw [hTailSteps]
+        omega
+
 end HighBandBinaryQuotientTM2ControllerTime
 end ThreeTen
 end DirichletDivisor
