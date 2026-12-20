@@ -55,6 +55,7 @@ theorem binaryQuotientExec_stack_length_le
       quotientDivisionStackLengthBound w := by
   have hGrowth :=
     binaryQuotientProgram_stack_length_le w d marks bits S hInput i
+  rw [hBits] at hGrowth
   unfold quotientDivisionStackLengthBound
   omega
 
@@ -136,7 +137,7 @@ compiled source result on each reserved quotient stack. -/
     (i : Fin nStacks) :
     quotientResultWrapperStacks M base source (quotientStack M i) =
       binaryQuotientProgram.exec source i.val := by
-  simp [quotientResultWrapperStacks, quotientStackView]
+  simp [quotientResultWrapperStacks, HighBandBinaryQuotientTM2Step.quotientStackView]
 
 /-- The five cleanup-stack estimates apply directly to the actual
 post-division wrapper snapshot, with no additional stack-view hypothesis. -/
@@ -175,7 +176,7 @@ private theorem quotientStack_ne_streamOut
   intro heq
   apply h
   apply quotientStack_injective M
-  simpa [quotientStreamOutStack] using heq
+  exact heq
 
 private theorem quotientStack_ne_streamScratch
     (M : HighBandMinFacMachine) (i : Fin nStacks)
@@ -184,7 +185,7 @@ private theorem quotientStack_ne_streamScratch
   intro heq
   apply h
   apply quotientStack_injective M
-  simpa [quotientStreamScratchStack] using heq
+  exact heq
 
 /-- Streaming the output quotient changes only sOUT, sQ, and the
 next-input buffer. Every other quotient stack is preserved verbatim. -/
@@ -206,7 +207,7 @@ theorem quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
   | nil =>
       change Function.update S (quotientStreamOutStack M) []
         (quotientStack M i) = S (quotientStack M i)
-      exact Function.update_of_ne (Ne.symm hOutStack) [] S
+      exact Function.update_of_ne hOutStack [] S
   | cons bit bits ih =>
       change quotientPrepareNextInputLoopRunStacks M
         (quotientPrepareNextInputLoopPushStacks M S bit bits) bits
@@ -215,9 +216,9 @@ theorem quotientPrepareNextInputLoopRunStacks_preserves_quotientStack
         ih (quotientPrepareNextInputLoopPushStacks M S bit bits)
       rw [htail]
       dsimp [quotientPrepareNextInputLoopPushStacks]
-      exact (Function.update_of_ne (Ne.symm hScratchStack) _ _).trans
-        ((Function.update_of_ne (Ne.symm hNextStack) _ _).trans
-          (Function.update_of_ne (Ne.symm hOutStack) _ _))
+      exact (Function.update_of_ne hScratchStack _ _).trans
+        ((Function.update_of_ne hNextStack _ _).trans
+          (Function.update_of_ne hOutStack _ _))
 
 /-- Cofactor restoration changes only sQ and the persistent cofactor
 stack. Every other quotient stack is preserved verbatim. -/
@@ -239,7 +240,7 @@ theorem quotientRestoreCofactorRunStacks_preserves_quotientStack
       change Function.update S (quotientRestoreScratchStack M) []
         (quotientStack M i) = S (quotientStack M i)
       exact Function.update_of_ne
-        (Ne.symm hScratchStack) [] S
+        hScratchStack [] S
   | cons bit bits ih =>
       change quotientRestoreCofactorRunStacks M
         (quotientRestoreCofactorPushStacks M S bit bits) bits
@@ -249,9 +250,9 @@ theorem quotientRestoreCofactorRunStacks_preserves_quotientStack
       rw [htail]
       dsimp [quotientRestoreCofactorPushStacks]
       exact (Function.update_of_ne
-          (Ne.symm hCofactorStack) _ _).trans
+          hCofactorStack _ _).trans
         (Function.update_of_ne
-          (Ne.symm hScratchStack) _ _)
+          hScratchStack _ _)
 
 /-- The five cleanup stacks keep their division-return lengths throughout
 both the quotient-output streaming loop and persistent-cofactor restoration.
@@ -392,13 +393,13 @@ theorem quotientEvenDispatch_preserves_cleanup_stack
       (quotientStack M i) = S (quotientStack M i) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  have hOut' := quotientCleanupIndex_ne_out M i hOut
-  have hQ' := quotientCleanupIndex_ne_q M i hQ
+  have hOut' := quotientCleanupIndex_ne_out i hOut
+  have hQ' := quotientCleanupIndex_ne_q i hQ
   have hNext := quotientStack_ne_nextInput M i
   unfold quotientEvenNonterminalDispatchStacks quotientStreamOutStack
     quotientStreamScratchStack
   rw [Function.update_of_ne (Ne.symm hQ'),
-    Function.update_of_ne (Ne.symm hNext),
+    Function.update_of_ne hNext,
     Function.update_of_ne (Ne.symm hOut')]
   rfl
 
@@ -414,8 +415,8 @@ theorem quotientOddDispatch_preserves_cleanup_stack
       (quotientStack M i) = S (quotientStack M i) := by
   classical
   letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
-  have hOut' := quotientCleanupIndex_ne_out M i hOut
-  have hQ' := quotientCleanupIndex_ne_q M i hQ
+  have hOut' := quotientCleanupIndex_ne_out i hOut
+  have hQ' := quotientCleanupIndex_ne_q i hQ
   have hNext := quotientStack_ne_nextInput M i
   unfold quotientOddAfterSecondScratchPush
     quotientOddAfterSecondBufferPush
@@ -424,10 +425,10 @@ theorem quotientOddDispatch_preserves_cleanup_stack
     quotientOddAfterFirstBufferPush
     quotientOddAfterFirstPop
   rw [Function.update_of_ne (Ne.symm hQ'),
-    Function.update_of_ne (Ne.symm hNext),
+    Function.update_of_ne hNext,
     Function.update_of_ne (Ne.symm hOut'),
     Function.update_of_ne (Ne.symm hQ'),
-    Function.update_of_ne (Ne.symm hNext),
+    Function.update_of_ne hNext,
     Function.update_of_ne (Ne.symm hOut')]
   rfl
 
@@ -760,7 +761,7 @@ theorem quotientOddDispatch_suffix_steps_le
       M (quotientOddAfterSecondScratchPush
         M (quotientResultWrapperStacks M base source) bit bits)
       w bits [bit, true] hBase
-  have hSeed : ([bit, true] : List Bool).length ≤ 2 := by decide
+  have hSeed : ([bit, true] : List Bool).length ≤ 2 := by simp
   exact quotientNonterminalRestartSuffix_steps_le
     M (quotientOddAfterSecondScratchPush
         M (quotientResultWrapperStacks M base source) bit bits)
@@ -771,13 +772,11 @@ stream; it never increases the number of bits. -/
 private theorem highBandStripAux_length_le :
     ∀ (seen : Bool) (bits acc : List Bool),
       (highBandStripAux seen bits acc).length ≤ bits.length + acc.length := by
-  intro seen bits
+  intro seen bits acc
   induction bits generalizing seen acc with
   | nil =>
-      intro seen acc
       simp [highBandStripAux]
   | cons bit bits ih =>
-      intro seen acc
       cases bit with
       | false =>
           cases seen with
