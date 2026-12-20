@@ -792,6 +792,90 @@ theorem quotientSetupAtDivision_nextInput
       (by intro heq; cases heq) (by intro heq; cases heq)
       (by intro heq; cases heq) (by intro heq; cases heq)).trans hNext)))
 
+/-- After the setup pipeline, every embedded minFac stack other
+than its designated output stack is unchanged. -/
+theorem quotientSetupAtDivision_preserves_minFacStack
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (factorBits : List Bool) (width : ℕ)
+    (k : M.machine.tm.K) (hk : k ≠ M.machine.tm.k₁) :
+    quotientSetupAtDivision M S factorBits width (Sum.inl k) =
+      S (Sum.inl k) := by
+  unfold quotientSetupAtDivision
+  have hSave :
+      quotientSaveFactorRunStacks M S factorBits (Sum.inl k) = S (Sum.inl k) :=
+    quotientSaveFactorRunStacks_preserves M S factorBits (Sum.inl k)
+      (by
+        intro h
+        have h' : k = M.machine.tm.k₁ := by
+          simpa [quotientFactorOutputStack] using congrArg Sum.get h
+        exact hk h')
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hAlign :=
+    quotientAlignRunStacks_preserves M
+      (quotientSaveFactorRunStacks M S factorBits) width factorBits.length
+      (Sum.inl k)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hWidth :=
+    quotientRestoreWidthRunStacks_preserves M
+      (quotientAlignRunStacks M
+        (quotientSaveFactorRunStacks M S factorBits) width factorBits.length)
+      width (Sum.inl k)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hTransfer :=
+    quotientTransferDivisorRunStacks_preserves M
+      (quotientRestoreWidthRunStacks M width
+        (quotientAlignRunStacks M
+          (quotientSaveFactorRunStacks M S factorBits) width factorBits.length))
+      factorBits.reverse (Sum.inl k)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  exact hTransfer.trans (hWidth.trans (hAlign.trans hSave))
+
+/-- Factor-save consumes the designated minFac output stack, and the later
+alignment/restore/transfer phases do not touch it. -/
+theorem quotientSetupAtDivision_factorOutput_empty
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M)
+    (factorBits : List Bool) (width : ℕ) :
+    quotientSetupAtDivision M S factorBits width
+      (quotientFactorOutputStack M) = [] := by
+  unfold quotientSetupAtDivision
+  have hSave :
+      quotientSaveFactorRunStacks M S factorBits
+        (quotientFactorOutputStack M) = [] :=
+    quotientSaveFactorRunStacks_output M S factorBits
+  have hAlign :=
+    quotientAlignRunStacks_preserves M
+      (quotientSaveFactorRunStacks M S factorBits) width factorBits.length
+      (quotientFactorOutputStack M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hWidth :=
+    quotientRestoreWidthRunStacks_preserves M
+      (quotientAlignRunStacks M
+        (quotientSaveFactorRunStacks M S factorBits) width factorBits.length)
+      width (quotientFactorOutputStack M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  have hTransfer :=
+    quotientTransferDivisorRunStacks_preserves M
+      (quotientRestoreWidthRunStacks M width
+        (quotientAlignRunStacks M
+          (quotientSaveFactorRunStacks M S factorBits) width factorBits.length))
+      factorBits.reverse (quotientFactorOutputStack M)
+      (by intro h; cases h)
+      (by intro h; cases h)
+  exact hTransfer.trans (hWidth.trans (hAlign.trans hSave))
+
 end HighBandBinaryQuotientTM2SetupSourceInput
 end ThreeTen
 end DirichletDivisor
