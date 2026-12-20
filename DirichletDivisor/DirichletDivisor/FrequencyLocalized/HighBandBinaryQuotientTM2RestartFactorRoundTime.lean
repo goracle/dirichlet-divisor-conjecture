@@ -126,7 +126,7 @@ theorem quotientRestartFactorRound_evalsInTime
                     (quotientNextWord M loadBits)))
                 (Computability.encodeNat q) (Sum.inr i))
               (highBandMinFacHaltConfig M q).stk)
-            (Computability.encodeNat (Nat.minFac q)).reverse
+            Computability.encodeNat (Nat.minFac q)
             ((Computability.encodeNat q).length + 1))
           (quotientConfig binaryQuotientProgram none finalState
             (Prog.exec binaryQuotientProgram
@@ -140,7 +140,7 @@ theorem quotientRestartFactorRound_evalsInTime
                           (quotientNextWord M loadBits)))
                       (Computability.encodeNat q) (Sum.inr i))
                     (highBandMinFacHaltConfig M q).stk)
-                  (Computability.encodeNat (Nat.minFac q)).reverse
+                  Computability.encodeNat (Nat.minFac q)
                   ((Computability.encodeNat q).length + 1)))))))
         (quotientRestartFactorRoundTimeBound M q loadBits)) := by
   classical
@@ -279,7 +279,7 @@ theorem quotientRestartFactorRound_evalsInTime
       quotientMinFacCfgOver M base c₁ = minFacReturn := by
     apply tm2Cfg_ext
     · simp [quotientMinFacCfgOver, minFacReturn, c₁]
-    · rfl
+    · simp [quotientMinFacCfgOver, minFacReturn, c₁]
     · intro k
       cases k <;> rfl
 
@@ -458,7 +458,7 @@ theorem quotientRestartFactorRound_evalsInTime
   have hPrepCastSteps : hPrep.steps = prepCost := by
     simpa [prepCost, cofactorBits] using hPrepSteps
   have hMinFacCost : hMinFacTime.steps ≤ minFacCost := by
-    exact hMinFacTime.steps_le_m
+    simpa [minFacCost, cofactorBits] using hMinFacTime.steps_le_m
   have hFactorCost : hFactorTime.steps ≤ factorCost := by
     simpa [factorCost, cofactorBits, factorBits] using hFactorTime.steps_le_m
 
