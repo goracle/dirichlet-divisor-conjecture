@@ -287,7 +287,6 @@ theorem bumpMassInvFixed_error
       |((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) : ℝ) /
           (2 : ℝ) ^ q - m⁻¹| ≤
         1 / (2 * (2 : ℝ) ^ q) := by
-    have hscaled := div_le_div_of_nonneg_right hround (le_of_lt hqpos)
     have hpow :
         ((2 : ℤ) ^ (2 * q) : ℝ) /
             (massFixed.re : ℝ) / (2 : ℝ) ^ q = m⁻¹ := by
@@ -303,27 +302,35 @@ theorem bumpMassInvFixed_error
           ((2 : ℤ) ^ (2 * q) : ℝ) /
             (massFixed.re : ℝ) / (2 : ℝ) ^ q| ≤
           1 / (2 * (2 : ℝ) ^ q) := by
-      have hAbs := abs_div ((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) -
-        ((2 : ℤ) ^ (2 * q) : ℤ) / massFixed.re) (2 : ℝ) ^ q
-      rw [abs_of_pos hqpos]
-      exact (div_le_div_iff_of_pos_right hqpos).2 (by simpa using hround)
+      rw [← sub_div, abs_div, abs_of_pos hqpos]
+      calc
+        |((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) : ℝ) -
+            ((2 : ℤ) ^ (2 * q) : ℝ) / (massFixed.re : ℝ)| /
+              (2 : ℝ) ^ q
+          ≤ (1 / 2) / (2 : ℝ) ^ q :=
+            div_le_div_of_nonneg_right hround (le_of_lt hqpos)
+        _ = 1 / (2 * (2 : ℝ) ^ q) := by ring
     simpa [hpow] using hscaled'
   have hinv :
       |m⁻¹ - bumpMass⁻¹| ≤ 32 * εM := by
     have hmasspos : 0 < bumpMass := bumpMass_pos
     have hprodlo : (1 / 32 : ℝ) ≤ m * bumpMass := by
-      nlinarith [hmlo, hmass_ge_dummy]
+      calc
+        (1 / 32 : ℝ) = (1 / 8) * (1 / 4) := by norm_num
+        _ ≤ m * bumpMass :=
+          mul_le_mul hmlo bumpMass_ge (by norm_num) hmasspos.le
     have hidentity :
         m⁻¹ - bumpMass⁻¹ = (bumpMass - m) / (m * bumpMass) := by
       field_simp
       ring
     rw [hidentity, abs_div, abs_of_pos (mul_pos hmnop hmasspos)]
-    have hMulp : (1 / 32 : ℝ) ≤ m * bumpMass := hprodlo
     calc
       |bumpMass - m| / (m * bumpMass)
-        ≤ εM / (1 / 32) := by
-          apply div_le_div_of_nonneg_left (by positivity) ?_ hMulp
-          exact hmasspos.le
+        ≤ εM / (m * bumpMass) :=
+          div_le_div_of_nonneg_right (by simpa [abs_sub_comm] using hmerror)
+            (le_of_lt (mul_pos hmnop hmasspos))
+      _ ≤ εM / (1 / 32) := by
+          exact div_le_div_of_nonneg_left hεM hprodlo
       _ = 32 * εM := by ring
   have hvalInv :
       val q (bumpMassInvFixed q massFixed) =
