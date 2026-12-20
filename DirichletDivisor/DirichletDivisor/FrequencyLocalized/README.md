@@ -68,6 +68,17 @@ fixed-point grid values and their bit-time remain open. The clean asymptotic
 factoring-work corollary and both kernel modules were added after the latest
 user-confirmed green build and await validation.
 
+## High-band complex Fourier decay (source-added; awaiting build)
+
+`HighBandKernelComplexDecay` packages the active kernel as its full complex
+Fourier integral and proves
+`norm(highBandKernelComplexFourier xi) <= (3/5)*2^20 *
+exp(-(2/sqrt 6)*sqrt(abs xi))`. This strengthens the real-part decay
+already in `BandWeight` and is the analytic input needed for Fourier
+aliasing and periodic trapezoidal quadrature. It is imported by the
+frequency-localized umbrella, but remains post-green source until the next
+full local build.
+
 ## Shared dependencies left in place
 
 `Gevrey` and `FsDecay` remain general analytic infrastructure. Smoothing-defect,
