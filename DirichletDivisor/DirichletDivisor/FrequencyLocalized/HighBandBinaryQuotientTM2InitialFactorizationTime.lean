@@ -302,7 +302,7 @@ theorem quotientInitialFactorRound_successor_evalsInTime
             var := quotientReturnState M
             stk := SPost }
           (some terminalFinal), h'.steps = hBranch.steps :=
-      evalsTo_cast_end hBranch rfl
+      evalsTo_cast_end hBranch (by first | rfl | simp [terminalFinal])
 
     obtain ⟨hDivisionTimed⟩ := hDivisionNonempty
     let hDivisionRun :
