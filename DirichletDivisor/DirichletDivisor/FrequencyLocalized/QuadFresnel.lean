@@ -71,7 +71,7 @@ theorem fresnel_le (β L : ℝ) (hβ : 0 < β) :
       (fun x : ℝ => quadPhase 0 β (x : ℂ))
     beta_reduce at hcomp
     simp only [quadPhase_zero_even, neg_neg, neg_zero] at hcomp
-    rw [intervalIntegral.integral_symm L 0, norm_neg, ← hcomp] at *
+    rw [intervalIntegral.integral_symm L 0, norm_neg, ← hcomp]
     exact h
 
 /-- **Uniform van der Corput bound**: for every `α`, `β > 0`, `b ≥ 0`. -/
