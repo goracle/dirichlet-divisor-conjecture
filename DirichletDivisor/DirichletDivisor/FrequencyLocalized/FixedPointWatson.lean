@@ -163,5 +163,133 @@ theorem watsonApprox_eq (σ v : ℝ) (hv : 0 < v) (hσ : 0 < σ) (N : ℕ) :
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl (fun m _ => watson_term_eq σ v hv hσ m)
 
+namespace GFx
+
+/-- Exact sum of the first `n` terms of a fixed-point sequence. -/
+def sumFx (f : ℕ → GFx) : ℕ → GFx
+  | 0 => gzero
+  | n + 1 => add (sumFx f n) (f n)
+
+theorem val_sumFx (p : ℕ) (f : ℕ → GFx) (n : ℕ) :
+    val p (sumFx f n) = ∑ m ∈ range n, val p (f m) := by
+  induction n with
+  | zero => simp [sumFx, val_gzero]
+  | succ n ih => rw [sumFx, val_add, ih, Finset.sum_range_succ]
+
+/-- The fixed-point chain `P̂ 0 = 1`, `P̂ (m+1) = P̂ m · (i (2m+1) ρ̂)`, with `ρ̂ = ρre / 2^p`. -/
+def watsonPh (p : ℕ) (ρre : ℤ) : ℕ → GFx
+  | 0 => ⟨(2 : ℤ) ^ p, 0⟩
+  | m + 1 => mulR p (watsonPh p ρre m) ⟨0, (2 * (m : ℤ) + 1) * ρre⟩
+
+/-- Fixed-point Watson series: `t̂ · ∑_{m<N} P̂ m`. -/
+def watsonFx (p N : ℕ) (ρre : ℤ) (that : GFx) : GFx :=
+  mulR p that (sumFx (watsonPh p ρre) N)
+
+theorem val_watsonPh_zero (p : ℕ) (ρre : ℤ) : val p (watsonPh p ρre 0) = 1 := by
+  apply Complex.ext
+  · simp [val, watsonPh]
+    field_simp
+  · simp [val, watsonPh]
+
+theorem watsonStep_error (p : ℕ) (ρre : ℤ) (ρ : ℝ) (m : ℕ) :
+    ‖val p (⟨0, (2 * (m : ℤ) + 1) * ρre⟩ : GFx) - Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ)‖ =
+      (2 * (m : ℝ) + 1) * |(ρre : ℝ) / 2 ^ p - ρ| := by
+  have h : val p (⟨0, (2 * (m : ℤ) + 1) * ρre⟩ : GFx) - Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ) =
+      Complex.I * (((2 * (m : ℝ) + 1) * ((ρre : ℝ) / 2 ^ p - ρ) : ℝ) : ℂ) := by
+    apply Complex.ext <;> simp [val] <;> ring
+  rw [h, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul,
+    abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * (m : ℝ) + 1)]
+
+end GFx
+
+theorem watsonFx_error (σ v : ℝ) (hv : 0 < v) (hσ : 0 < σ) (p N : ℕ) (ρre : ℤ) (that : GFx)
+    (γρ εt Rb : ℝ)
+    (hρ : 2 * (N : ℝ) * (σ / (2 * Real.pi * v ^ 2)) ≤ 1 / 2)
+    (hγρ : |(ρre : ℝ) / 2 ^ p - σ / (2 * Real.pi * v ^ 2)| ≤ γρ)
+    (hγ : 2 * (N : ℝ) * γρ ≤ 1 / 4) (hγ0 : 0 ≤ γρ)
+    (ht : ‖GFx.val p that - (mordellRate v)⁻¹‖ ≤ εt) (hε0 : 0 ≤ εt)
+    (hR : ‖(mordellRate v)⁻¹‖ ≤ Rb) :
+    ‖GFx.val p (GFx.watsonFx p N ρre that) - watsonApprox σ v N‖ ≤
+      1 / 2 ^ p + (Rb + εt) * ((N : ℝ) * (4 * (2 * (N : ℝ) * γρ + 1 / 2 ^ p))) +
+        εt * (N : ℝ) := by
+  obtain ⟨ρ, hρdef⟩ : ∃ ρ : ℝ, ρ = σ / (2 * Real.pi * v ^ 2) := ⟨_, rfl⟩
+  rw [← hρdef] at hρ hγρ
+  have hρ0 : 0 ≤ ρ := by rw [hρdef]; positivity
+  have hD : (0 : ℝ) < 2 ^ p := by positivity
+  have hc0 : (0 : ℝ) ≤ 1 / 2 ^ p := by positivity
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  -- chain hypotheses
+  have hcn : ∀ m < N, ‖Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ)‖ ≤ 1 / 2 := by
+    intro m hm
+    have hmR : (m : ℝ) + 1 ≤ N := by exact_mod_cast hm
+    have : ‖Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ)‖ = (2 * (m : ℝ) + 1) * ρ := by
+      have e : Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ) =
+          Complex.I * (((2 * (m : ℝ) + 1) * ρ : ℝ) : ℂ) := by push_cast; ring
+      rw [e, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (by positivity)]
+    rw [this]
+    have h1 : (2 * (m : ℝ) + 1) * ρ ≤ 2 * (N : ℝ) * ρ :=
+      mul_le_mul_of_nonneg_right (by linarith) hρ0
+    linarith
+  have hchn : ∀ m < N, ‖GFx.val p (⟨0, (2 * (m : ℤ) + 1) * ρre⟩ : GFx) -
+      Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ)‖ ≤ 2 * (N : ℝ) * γρ := by
+    intro m hm
+    have hmR : (m : ℝ) + 1 ≤ N := by exact_mod_cast hm
+    rw [GFx.watsonStep_error]
+    calc (2 * (m : ℝ) + 1) * |(ρre : ℝ) / 2 ^ p - ρ| ≤ (2 * (N : ℝ)) * γρ :=
+          mul_le_mul (by linarith) hγρ (abs_nonneg _) (by positivity)
+      _ = 2 * (N : ℝ) * γρ := by ring
+  have hchain := GFx.chain_error p (watsonP ρ) (GFx.watsonPh p ρre)
+    (fun m => Complex.I * (2 * (m : ℂ) + 1) * (ρ : ℂ))
+    (fun m => (⟨0, (2 * (m : ℤ) + 1) * ρre⟩ : GFx)) N 1 0 (2 * (N : ℝ) * γρ)
+    (fun m _ => rfl) (fun m _ => rfl) hcn hchn hγ hγ0
+    (by simp [watsonP]) (by norm_num)
+    (by rw [GFx.val_watsonPh_zero]; simp [watsonP]) le_rfl
+  set Eb : ℝ := 4 * (2 * (N : ℝ) * γρ + 1 / 2 ^ p) with hEb
+  have hPnorm : ∀ m ∈ range N, ‖watsonP ρ m‖ ≤ 1 := fun m hm =>
+    (hchain m (Finset.mem_range.1 hm).le).1
+  have hPerr : ∀ m ∈ range N,
+      ‖GFx.val p (GFx.watsonPh p ρre m) - watsonP ρ m‖ ≤ Eb := by
+    intro m hm
+    have := (hchain m (Finset.mem_range.1 hm).le).2
+    rw [hEb]; linarith
+  set S : ℂ := ∑ m ∈ range N, watsonP ρ m with hS
+  have hSn : ‖S‖ ≤ N := by
+    calc ‖S‖ ≤ ∑ m ∈ range N, ‖watsonP ρ m‖ := norm_sum_le _ _
+      _ ≤ ∑ _m ∈ range N, (1 : ℝ) := Finset.sum_le_sum hPnorm
+      _ = N := by simp
+  have hSerr : ‖GFx.val p (GFx.sumFx (GFx.watsonPh p ρre) N) - S‖ ≤ N * Eb := by
+    rw [GFx.val_sumFx, hS, ← Finset.sum_sub_distrib]
+    calc ‖∑ m ∈ range N, (GFx.val p (GFx.watsonPh p ρre m) - watsonP ρ m)‖
+        ≤ ∑ m ∈ range N, ‖GFx.val p (GFx.watsonPh p ρre m) - watsonP ρ m‖ := norm_sum_le _ _
+      _ ≤ ∑ _m ∈ range N, Eb := Finset.sum_le_sum hPerr
+      _ = N * Eb := by simp
+  have hthat : ‖GFx.val p that‖ ≤ Rb + εt := by
+    calc ‖GFx.val p that‖ = ‖(mordellRate v)⁻¹ + (GFx.val p that - (mordellRate v)⁻¹)‖ := by
+          congr 1; ring
+      _ ≤ ‖(mordellRate v)⁻¹‖ + ‖GFx.val p that - (mordellRate v)⁻¹‖ := norm_add_le _ _
+      _ ≤ Rb + εt := add_le_add hR ht
+  rw [watsonApprox_eq σ v hv hσ N, ← hρdef, ← hS]
+  have hr := GFx.mulR_error p that (GFx.sumFx (GFx.watsonPh p ρre) N)
+  have hsplit : GFx.val p that * GFx.val p (GFx.sumFx (GFx.watsonPh p ρre) N) -
+      (mordellRate v)⁻¹ * S =
+      GFx.val p that * (GFx.val p (GFx.sumFx (GFx.watsonPh p ρre) N) - S) +
+        (GFx.val p that - (mordellRate v)⁻¹) * S := by ring
+  have h2 : ‖GFx.val p that * GFx.val p (GFx.sumFx (GFx.watsonPh p ρre) N) -
+      (mordellRate v)⁻¹ * S‖ ≤ (Rb + εt) * (N * Eb) + εt * N := by
+    rw [hsplit]
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [norm_mul]
+      exact mul_le_mul hthat hSerr (norm_nonneg _) (by linarith [norm_nonneg (GFx.val p that)])
+    · rw [norm_mul]
+      exact mul_le_mul ht hSn (norm_nonneg _) hε0
+  calc ‖GFx.val p (GFx.watsonFx p N ρre that) - (mordellRate v)⁻¹ * S‖
+      ≤ ‖GFx.val p (GFx.watsonFx p N ρre that) -
+          GFx.val p that * GFx.val p (GFx.sumFx (GFx.watsonPh p ρre) N)‖ +
+        ‖GFx.val p that * GFx.val p (GFx.sumFx (GFx.watsonPh p ρre) N) -
+          (mordellRate v)⁻¹ * S‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ p + ((Rb + εt) * (N * Eb) + εt * N) := add_le_add hr h2
+    _ = _ := by rw [hEb]; ring
+
 end ThreeTen
 end DirichletDivisor
