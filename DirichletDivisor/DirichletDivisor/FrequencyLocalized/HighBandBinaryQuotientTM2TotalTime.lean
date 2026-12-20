@@ -19,10 +19,9 @@ trace into a uniform time bound:
   divisor-count envelope already used in the analytic ledger;
 * the square of the binary input length is bounded by n^epsilon for every
   positive epsilon, allowing the quadratic controller/division overhead to
-  be absorbed into the same subpower envelope as the single-call minFac time.
-
-No global TM2 time bound is claimed here; these are the two reusable
-arithmetic components of that proof.
+  be absorbed into the same subpower envelope as the single-call minFac time;
+* the clean-restart induction composes these uniform round budgets and gives
+  a real-power bound for the total repeated-factorization time.
 -/
 
 namespace DirichletDivisor
@@ -31,6 +30,11 @@ namespace HighBandBinaryQuotientTM2TotalTime
 
 open HighBandBinaryQuotientTM2CleanupLengthBound
 open HighBandBinaryQuotientTM2RestartFactorRoundTime
+open HighBandBinaryQuotientTM2RestartFactorizationTime
+open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientTM2ControllerLift
+open HighBandBinaryQuotientPersistentLayout
+open HighBandBinaryQuotientTM2RestartIteration
 open HighBandBinaryQuotientProgram
 
 /-- One smallest-prime-factor extraction removes precisely the head of the
