@@ -77,68 +77,16 @@ theorem bumpDyadicDenominator_pos
     0 < bumpDyadicDenominator p U := by
   exact sub_pos.mpr hU
 
-/-- The rounded exponent numerator is nonpositive and remains in the unit
-input range, provided q≥2p and the dyadic input is strictly inside (-1,1). -/
-theorem bumpDyadicExponentNumerator_bounds
-    (p q : ℕ) (U : ℤ) (hqp : 2 * p ≤ q)
-    (hU : U * U < (2 : ℤ) ^ (2 * p)) :
-    |(bumpDyadicExponentNumerator p q U : ℝ)| ≤ 2 ^ q ∧
-      bumpDyadicExponentNumerator p q U ≤ 0 := by
-  let D : ℤ := bumpDyadicDenominator p U
-  let A : ℤ := (2 : ℤ) ^ q
-  have hDpos : 0 < D := by
-    dsimp [D, bumpDyadicDenominator]
-    exact sub_pos.mpr hU
-  have hDle : D ≤ A := by
-    dsimp [D, A, bumpDyadicDenominator]
-    have hpow : (2 : ℤ) ^ (2 * p) ≤ (2 : ℤ) ^ q :=
-      Int.pow_le_pow_right₀ (by norm_num) hqp
-    omega
-  have hApos : 0 < A := by dsimp [A]; positivity
-  have hnumerator : -2 * A + D ≤ 0 := by omega
-  have hdenominator : 0 < 2 * D := by omega
-  have hqcast : ((A : ℤ) : ℝ) = (2 : ℝ) ^ q := by
-    dsimp [A]
-    norm_cast
-  have hTnonpos :
-      rdivG (-A) D ≤ 0 := by
-    unfold rdivG
-    exact Int.ediv_nonpos_of_nonpos_of_nonneg hnumerator (le_of_lt hdenominator)
-  have hTlower :
-      -A ≤ rdivG (-A) D := by
-    unfold rdivG
-    have hmul : -2 * A ≤ (-A) * (2 * D) := by
-      have hA0 : 0 ≤ A := le_of_lt hApos
-      have hD1 : 1 ≤ D := by omega
-      nlinarith
-    have hnum : -2 * A + D ≥ (-A) * (2 * D) := by
-      nlinarith [hDpos, hDle, hApos]
-    have hdiv := Int.le_ediv_iff_mul_le (by omega : 0 < 2 * D)
-    exact (hdiv.mpr hnum)
-  constructor
-  · rw [abs_le]
-    constructor
-    · have hcast : ((rdivG (-A) D : ℤ) : ℝ) ≥ -(2 : ℝ) ^ q := by
-        exact_mod_cast hTlower
-      rw [← hqcast] at hcast
-      exact hcast
-    · have hcast : ((rdivG (-A) D : ℤ) : ℝ) ≤ (2 : ℝ) ^ q := by
-        have : rdivG (-A) D ≤ 0 := hTnonpos
-        have : -A ≤ rdivG (-A) D := hTlower
-        have hApos' : 0 ≤ A := le_of_lt hApos
-        have : rdivG (-A) D ≤ A := by omega
-        exact_mod_cast this
-      exact hcast
-  · simpa [bumpDyadicExponentNumerator, D, A] using hTnonpos
-
 /-- The fixed-point bump sample approximates the exact unnormalized Gevrey
 bump. The division error contributes 2^(2p-q-1); the range-reduced
 exponential contributes the requested 2^-p. The precision budget for
 repeated squaring is explicit. -/
 theorem bumpDyadicFixed_error
     (p q : ℕ) (U : ℤ)
-    (hqp : 2 * p ≤ q)
-    (hU : U * U < (2 : ℤ) ^ (2 * p))
+    (hD : 0 < bumpDyadicDenominator p U)
+    (hTbound :
+      |(bumpDyadicExponentNumerator p q U : ℝ)| ≤ 2 ^ q)
+    (hTnonpos : bumpDyadicExponentNumerator p q U ≤ 0)
     (hbudget :
       (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
         (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
@@ -154,14 +102,11 @@ theorem bumpDyadicFixed_error
   let B : ℝ := (2 : ℝ) ^ q
   let x : ℝ := (T : ℝ) / B * A
   have hDpos : 0 < D := by
-    dsimp [D, bumpDyadicDenominator]
-    exact sub_pos.mpr hU
-  have hTbounds :=
-    bumpDyadicExponentNumerator_bounds p q U hqp hU
+    simpa [D] using hD
   have hTabs : |(T : ℝ)| ≤ 2 ^ q := by
-    simpa [T, B] using hTbounds.1
+    simpa [T] using hTbound
   have hTneg : T ≤ 0 := by
-    simpa [T] using hTbounds.2
+    simpa [T] using hTnonpos
   have hwide :
       ‖val q (expRealWide q (2 * p) T) -
           (Real.exp x : ℂ)‖ ≤ 1 / 2 ^ p := by
