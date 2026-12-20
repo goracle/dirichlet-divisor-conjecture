@@ -656,7 +656,9 @@ theorem quotientInitialFactorization_halts_evalsInTime_le_real
   · rcases hRestart with
       ⟨hRestartLabel, hRestartState, hNextGtOne, hNextInvariant⟩
     have hMinFacPrime : Nat.Prime (Nat.minFac n) :=
-      Nat.minFac_prime (by omega)
+      Nat.minFac_prime (by
+        rintro rfl
+        simp at hNextGtOne)
     have hDecrease : n / Nat.minFac n < n :=
       Nat.div_lt_self hn hMinFacPrime.one_lt
     obtain ⟨final, nextSteps, hNextTime, hFinalHalt, hNextCost⟩ :=
@@ -802,7 +804,7 @@ theorem quotientInitialFactorization_halts_evalsInTime_rpow_envelope
     · have hn1' : n = 1 := by omega
       subst hn1'
       have hz : highBandRepeatedMinFacCount (1 / Nat.minFac 1) = 0 := by
-        simp [highBandRepeatedMinFacCount, highBandRepeatedMinFacOutput]
+        simp [highBandRepeatedMinFacCount]
       rw [hz]
       simp only [Nat.cast_zero]
       positivity
