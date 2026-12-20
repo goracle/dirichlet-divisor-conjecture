@@ -86,7 +86,44 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
           (some final)
           (quotientRestartFactorRoundTimeBound M q loadBits + extraSteps))
         ∧ (final.l = none ∨
-            final.l = some (Sum.inr (.inl (true, true)))) := by
+            final.l = some (Sum.inr (.inl (true, true))))
+        ∧ (
+          (final.l = none
+            ∧ Computability.encodeNat (q / Nat.minFac q) = [true]
+            ∧ final.stk (factorAccumulator M) =
+                quotientFactorAccumulatorPush M
+                  (Computability.encodeNat (Nat.minFac q)).reverse
+                  (S (factorAccumulator M)))
+          ∨ (∃ tail : List Bool,
+            final.l = some (Sum.inr (.inl (true, true)))
+            ∧ Computability.encodeNat (q / Nat.minFac q) = false :: tail
+            ∧ (∀ i : Fin nStacks,
+                final.stk (quotientStack M i) = [])
+            ∧ (∀ k : M.machine.tm.K,
+                final.stk (Sum.inl k) = [])
+            ∧ final.stk (nextInputBuffer M) =
+                quotientNextWord M (tail.reverse ++ [false])
+            ∧ final.stk (persistentCofactor M) =
+                quotientCofactorWord M (false :: tail)
+            ∧ final.stk (factorAccumulator M) =
+                quotientFactorAccumulatorPush M
+                  (Computability.encodeNat (Nat.minFac q)).reverse
+                  (S (factorAccumulator M)))
+          ∨ (∃ bit : Bool, ∃ tail : List Bool,
+            final.l = some (Sum.inr (.inl (true, true)))
+            ∧ Computability.encodeNat (q / Nat.minFac q) = true :: bit :: tail
+            ∧ (∀ i : Fin nStacks,
+                final.stk (quotientStack M i) = [])
+            ∧ (∀ k : M.machine.tm.K,
+                final.stk (Sum.inl k) = [])
+            ∧ final.stk (nextInputBuffer M) =
+                quotientNextWord M (tail.reverse ++ [bit, true])
+            ∧ final.stk (persistentCofactor M) =
+                quotientCofactorWord M (true :: bit :: tail)
+            ∧ final.stk (factorAccumulator M) =
+                quotientFactorAccumulatorPush M
+                  (Computability.encodeNat (Nat.minFac q)).reverse
+                  (S (factorAccumulator M)))) := by
   classical
   let cofactorBits := Computability.encodeNat q
   let factorBits := Computability.encodeNat (Nat.minFac q)
@@ -209,6 +246,103 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     change (Prog.exec binaryQuotientProgram source) sQ = []
     exact hSourceQEmpty
 
+  let width := cofactorBits.length + 1
+  let d := highBandBinaryValueLSB factorBits
+  let marks := List.replicate width true
+  let dividend := false :: cofactorBits.reverse
+
+  have hSretCofactor :
+      Sret (persistentCofactor M) = [] := by
+    change quotientPrepareDividendRunStacks M SLoaded cofactorBits
+      (persistentCofactor M) = []
+    exact quotientPrepareDividendRunStacks_cofactor M SLoaded cofactorBits
+
+  have hAccumulator₀ :
+      S₀ (.inr (false, true)) = S (factorAccumulator M) := by
+    first
+    | rfl
+    | simp [S₀, persistentStacksOfQuotient,
+        persistentControllerStack, factorAccumulator]
+
+  have hAccumulatorInputNe :
+      (.inr (false, true) : PersistentControllerStackIndex M) ≠
+        persistentInputStack M := by
+    intro h
+    cases h
+
+  have hAccumulatorNextNe :
+      (.inr (false, true) : PersistentControllerStackIndex M) ≠
+        persistentNextInputStack M := by
+    intro h
+    cases h
+
+  have hAccumulatorLoaded :
+      S₁ (.inr (false, true)) = S (factorAccumulator M) :=
+    (persistentLoadInputRunStacks_preserves M S₀ loadWord
+      (.inr (false, true)) hAccumulatorInputNe hAccumulatorNextNe).trans
+      hAccumulator₀
+
+  have hLoadedAccumulator :
+      SLoaded (factorAccumulator M) = S (factorAccumulator M) := by
+    change cast (congrArg List
+      (persistentControllerStackAlphabet M (.inr (false, true))))
+      (S₁ (.inr (false, true))) = S (factorAccumulator M)
+    rw [hAccumulatorLoaded]
+    rfl
+
+  have hPreparedAccumulator :
+      SPrepared (factorAccumulator M) = S (factorAccumulator M) := by
+    exact
+      (quotientPrepareDividendRunStacks_preserves M SLoaded cofactorBits
+        (factorAccumulator M)
+        (by intro h; cases h)
+        (by intro h; cases h)
+        (by intro h; cases h)).trans hLoadedAccumulator
+
+  have hSretAccumulator :
+      Sret (factorAccumulator M) = S (factorAccumulator M) := by
+    change base (.inl (false, true)) = S (factorAccumulator M)
+    simpa [base, SPrepared] using hPreparedAccumulator
+
+  have hOther :
+      ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
+        Sret (Sum.inl k) = [] := by
+    intro k hk
+    simp [Sret, quotientMinFacStacksOver,
+      highBand_minFac_halt_other_stack_empty M q k hk]
+
+  have hCofactorSetup :
+      S₄ (persistentCofactor M) = [] := by
+    calc
+      S₄ (persistentCofactor M) =
+          Sret (persistentCofactor M) :=
+        quotientSetupAtDivision_preserves_persistentCofactor
+          M Sret factorBits width
+      _ = [] := hSretCofactor
+
+  have hAccumulatorSetup :
+      S₄ (factorAccumulator M) =
+        quotientFactorAccumulatorPush M factorBits.reverse
+          (S (factorAccumulator M)) := by
+    calc
+      S₄ (factorAccumulator M) =
+          quotientSaveFactorRunStacks M Sret factorBits
+            (factorAccumulator M) :=
+        quotientSetupAtDivision_factorAccumulator M Sret factorBits width
+      _ = quotientFactorAccumulatorPush M factorBits.reverse
+            (Sret (factorAccumulator M)) :=
+        quotientSaveFactorRunStacks_accumulator M Sret factorBits
+      _ = quotientFactorAccumulatorPush M factorBits.reverse
+            (S (factorAccumulator M)) := by
+        rw [hSretAccumulator]
+
+  have hSPostAccumulator :
+      SPost (factorAccumulator M) = S₄ (factorAccumulator M) := by
+    simp [SPost, quotientResultWrapperStacks, quotientLiftStacksOver]
+
+  have hquotientValue :
+      highBandBinaryValueLSB factorBits = Nat.minFac q := hDivisorValue
+
   have hquotientPos : 0 < q / Nat.minFac q :=
     Nat.div_pos (Nat.minFac_le hq) (Nat.minFac_pos q)
 
@@ -283,8 +417,21 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         _ = quotientRestartFactorRoundTimeBound M q loadBits + hBranch'.steps :=
           Nat.add_comm _ _
 
-    refine ⟨terminalFinal, hBranch'.steps, ?_, Or.inl rfl⟩
-    exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    have hTerminalAccumulator :
+        terminalFinal.stk (factorAccumulator M) =
+          quotientFactorAccumulatorPush M factorBits.reverse
+            (S (factorAccumulator M)) := by
+      calc
+        terminalFinal.stk (factorAccumulator M) = SPost (factorAccumulator M) := by
+          simpa [terminalFinal] using
+            quotientTerminalCleanupSnapshot_preserves_factorAccumulator M SPost
+        _ = S₄ (factorAccumulator M) := hSPostAccumulator
+        _ = quotientFactorAccumulatorPush M factorBits.reverse
+              (S (factorAccumulator M)) := hAccumulatorSetup
+
+    refine ⟨terminalFinal, hBranch'.steps, ?_, Or.inl rfl, ?_⟩
+    · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    · exact Or.inl ⟨rfl, hterminal, hTerminalAccumulator⟩
 
   · rcases heven with ⟨tail, hEncoding⟩
     have hOutEven :
@@ -334,8 +481,54 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         _ = quotientRestartFactorRoundTimeBound M q loadBits + hBranch'.steps :=
           Nat.add_comm _ _
 
-    refine ⟨evenFinal, hBranch'.steps, ?_, Or.inr rfl⟩
-    exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    have hFull :=
+      quotientEvenNonterminalRestartResultStacks_allMachineWorkEmpty
+        M Sret factorBits width d marks dividend tail hInput hOther
+    have hBuffers :=
+      quotientEvenRestartEndpoint_buffers
+        M Sret cofactorBits factorBits tail hCofactorSetup
+    have hEvenQuotientEmpty :
+        ∀ i : Fin nStacks, evenFinal.stk (quotientStack M i) = [] := by
+      intro i
+      simpa [evenFinal, quotientEvenRestartEndpoint, S₄, source] using hFull.1 i
+    have hEvenMinFacEmpty :
+        ∀ k : M.machine.tm.K, evenFinal.stk (Sum.inl k) = [] := by
+      intro k
+      simpa [evenFinal, quotientEvenRestartEndpoint, S₄, source] using hFull.2 k
+    have hEvenNext :
+        evenFinal.stk (nextInputBuffer M) =
+          quotientNextWord M (tail.reverse ++ [false]) := by
+      simpa [evenFinal, quotientEvenRestartEndpoint, S₄, source] using hBuffers.1
+    have hEvenCofactor :
+        evenFinal.stk (persistentCofactor M) =
+          quotientCofactorWord M (false :: tail) := by
+      simpa [evenFinal, quotientEvenRestartEndpoint, S₄, source] using hBuffers.2
+    have hEvenAccumulator :
+        evenFinal.stk (factorAccumulator M) =
+          quotientFactorAccumulatorPush M factorBits.reverse
+            (S (factorAccumulator M)) := by
+      calc
+        evenFinal.stk (factorAccumulator M) =
+            quotientNonterminalRestartResultStacks M
+              (quotientEvenNonterminalDispatchStacks M SPost tail)
+              tail [false] (factorAccumulator M) := rfl
+        _ = quotientEvenNonterminalDispatchStacks M SPost tail
+              (factorAccumulator M) :=
+          quotientNonterminalRestartResultStacks_preserves_factorAccumulator
+            M (quotientEvenNonterminalDispatchStacks M SPost tail)
+              tail [false]
+        _ = SPost (factorAccumulator M) :=
+          quotientEvenNonterminalDispatchStacks_preserves_factorAccumulator
+            M SPost tail
+        _ = S₄ (factorAccumulator M) := hSPostAccumulator
+        _ = quotientFactorAccumulatorPush M factorBits.reverse
+              (S (factorAccumulator M)) := hAccumulatorSetup
+
+    refine ⟨evenFinal, hBranch'.steps, ?_, Or.inr rfl, ?_⟩
+    · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    · exact Or.inr (Or.inl ⟨tail, rfl, hEncoding,
+        hEvenQuotientEmpty, hEvenMinFacEmpty, hEvenNext,
+        hEvenCofactor, hEvenAccumulator⟩)
 
   · rcases hodd with ⟨bit, tail, hEncoding⟩
     have hOutOdd :
@@ -385,8 +578,54 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
         _ = quotientRestartFactorRoundTimeBound M q loadBits + hBranch'.steps :=
           Nat.add_comm _ _
 
-    refine ⟨oddFinal, hBranch'.steps, ?_, Or.inr rfl⟩
-    exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    have hFull :=
+      quotientOddNonterminalRestartResultStacks_allMachineWorkEmpty
+        M Sret factorBits width d marks dividend bit tail hInput hOther
+    have hBuffers :=
+      quotientOddRestartEndpoint_buffers
+        M Sret cofactorBits factorBits bit tail hCofactorSetup hNextAtDivision
+    have hOddQuotientEmpty :
+        ∀ i : Fin nStacks, oddFinal.stk (quotientStack M i) = [] := by
+      intro i
+      simpa [oddFinal, quotientOddRestartEndpoint, S₄, source] using hFull.1 i
+    have hOddMinFacEmpty :
+        ∀ k : M.machine.tm.K, oddFinal.stk (Sum.inl k) = [] := by
+      intro k
+      simpa [oddFinal, quotientOddRestartEndpoint, S₄, source] using hFull.2 k
+    have hOddNext :
+        oddFinal.stk (nextInputBuffer M) =
+          quotientNextWord M (tail.reverse ++ [bit, true]) := by
+      simpa [oddFinal, quotientOddRestartEndpoint, S₄, source] using hBuffers.1
+    have hOddCofactor :
+        oddFinal.stk (persistentCofactor M) =
+          quotientCofactorWord M (true :: bit :: tail) := by
+      simpa [oddFinal, quotientOddRestartEndpoint, S₄, source] using hBuffers.2
+    have hOddAccumulator :
+        oddFinal.stk (factorAccumulator M) =
+          quotientFactorAccumulatorPush M factorBits.reverse
+            (S (factorAccumulator M)) := by
+      calc
+        oddFinal.stk (factorAccumulator M) =
+            quotientNonterminalRestartResultStacks M
+              (quotientOddAfterSecondScratchPush M SPost bit tail)
+              tail [bit, true] (factorAccumulator M) := rfl
+        _ = quotientOddAfterSecondScratchPush M SPost bit tail
+              (factorAccumulator M) :=
+          quotientNonterminalRestartResultStacks_preserves_factorAccumulator
+            M (quotientOddAfterSecondScratchPush M SPost bit tail)
+              tail [bit, true]
+        _ = SPost (factorAccumulator M) :=
+          quotientOddAfterSecondScratchPush_preserves_factorAccumulator
+            M SPost bit tail
+        _ = S₄ (factorAccumulator M) := hSPostAccumulator
+        _ = quotientFactorAccumulatorPush M factorBits.reverse
+              (S (factorAccumulator M)) := hAccumulatorSetup
+
+    refine ⟨oddFinal, hBranch'.steps, ?_, Or.inr rfl, ?_⟩
+    · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+    · exact Or.inr (Or.inr ⟨bit, tail, rfl, hEncoding,
+        hOddQuotientEmpty, hOddMinFacEmpty, hOddNext,
+        hOddCofactor, hOddAccumulator⟩)
 
 end HighBandBinaryQuotientTM2RestartFactorRoundDispatchTime
 end ThreeTen
