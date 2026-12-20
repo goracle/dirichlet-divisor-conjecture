@@ -23,6 +23,8 @@ open HighBandBinaryQuotientProgram.Prog
 open HighBandBinaryQuotientExec
 open HighBandBinaryQuotientComposition
 open HighBandBinaryQuotientTM2PostDivisionArithmetic
+open HighBandBinaryQuotientTM2ControllerLift
+open HighBandBinaryQuotientPersistentLayout
 
 /-- Complete source execution empties all ten quotient scratch stacks that
 are not among the six stacks explicitly cleared by the terminal controller. -/
@@ -131,6 +133,51 @@ theorem binaryQuotientProgram_exec_scratch_empty
         highBandBinaryQuotient_exec_preserves_of_uses_false
           stripQuotient S₁ sX (by decide)
       _ = [] := hX
+
+/-- Transfer the ten source-level scratch postconditions to the actual
+persistent-controller quotient-stack view immediately after division. -/
+theorem quotientPostDivision_scratchStacks_empty
+    (M : HighBandMinFacMachine)
+    (SPost : QuotientControllerGadgetStacks M)
+    (source : Stacks)
+    (w d : ℕ) (marks bits : List Bool)
+    (hInput : HighBandBinaryQuotientInput w d marks bits source)
+    (hPost : ∀ i : Fin nStacks,
+      SPost (quotientStack M i) =
+        binaryQuotientProgram.exec source i.val) :
+    SPost (quotientStack M ⟨sCNT, by decide⟩) = []
+    ∧ SPost (quotientStack M ⟨sTMP, by decide⟩) = []
+    ∧ SPost (quotientStack M ⟨sNT, by decide⟩) = []
+    ∧ SPost (quotientStack M ⟨sPREV, by decide⟩) = []
+    ∧ SPost (quotientStack M ⟨sBOR, by decide⟩) = []
+    ∧ SPost (quotientStack M ⟨sDT, by decide⟩) = []
+    ∧ SPost (quotientStack M ⟨sS, by decide⟩) = []
+    ∧ SPost (quotientStack M ⟨sX, by decide⟩) = []
+    ∧ SPost (quotientStack M ⟨sQ, by decide⟩) = []
+    ∧ SPost (quotientStack M ⟨sQMSB, by decide⟩) = [] := by
+  have hSource :=
+    binaryQuotientProgram_exec_scratch_empty w d marks bits source hInput
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hPost ⟨sCNT, by decide⟩]
+    exact hSource.1
+  · rw [hPost ⟨sTMP, by decide⟩]
+    exact hSource.2.1
+  · rw [hPost ⟨sNT, by decide⟩]
+    exact hSource.2.2.1
+  · rw [hPost ⟨sPREV, by decide⟩]
+    exact hSource.2.2.2.1
+  · rw [hPost ⟨sBOR, by decide⟩]
+    exact hSource.2.2.2.2.1
+  · rw [hPost ⟨sDT, by decide⟩]
+    exact hSource.2.2.2.2.2.1
+  · rw [hPost ⟨sS, by decide⟩]
+    exact hSource.2.2.2.2.2.2.1
+  · rw [hPost ⟨sX, by decide⟩]
+    exact hSource.2.2.2.2.2.2.2.1
+  · rw [hPost ⟨sQ, by decide⟩]
+    exact hSource.2.2.2.2.2.2.2.2.1
+  · rw [hPost ⟨sQMSB, by decide⟩]
+    exact hSource.2.2.2.2.2.2.2.2.2
 
 end HighBandBinaryQuotientTM2PostDivisionScratch
 end ThreeTen
