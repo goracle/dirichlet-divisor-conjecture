@@ -59,12 +59,12 @@ theorem saddle_endpoint_main_bound (i : ℕ) (c β K T : ℝ) (n : ℕ) (hn : 0 
   have hfc := saddleEndpoint_f_continuous i c β K
   have hpc := saddleEndpointPoly_continuous i c β K n
   have hadj := intervalIntegral.integral_add_adjacent_intervals
-    (hfc.intervalIntegrable 0 T) (hfc.intervalIntegrable T K)
+    (hfc.intervalIntegrable (μ := MeasureTheory.volume) 0 T) (hfc.intervalIntegrable (μ := MeasureTheory.volume) T K)
   have hsplit : saddleEndpointInt i c β K - ∫ w in (0 : ℝ)..T, saddleEndpointPoly i c β K n w =
       (∫ w in (0 : ℝ)..T, (saddleIntegrand i c β ((K : ℂ) - Complex.I * (w : ℂ)) -
           saddleEndpointPoly i c β K n w)) +
         ∫ w in T..K, saddleIntegrand i c β ((K : ℂ) - Complex.I * (w : ℂ)) := by
-    rw [intervalIntegral.integral_sub (hfc.intervalIntegrable 0 T) (hpc.intervalIntegrable 0 T)]
+    rw [intervalIntegral.integral_sub (hfc.intervalIntegrable (μ := MeasureTheory.volume) 0 T) (hpc.intervalIntegrable (μ := MeasureTheory.volume) 0 T)]
     unfold saddleEndpointInt
     rw [← hadj]
     ring
