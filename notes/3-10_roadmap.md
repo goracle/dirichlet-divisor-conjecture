@@ -451,6 +451,8 @@ error <= 1/N. The retained end-to-end theorem explicitly takes the maximum
 of the pair-budget threshold and the trapezoid numerical threshold.
 
 **Remaining high-mode work:** build-validate the Fourier/quadrature/pair-
+
+**Certified real-exponential primitive (source-added after the latest green build; awaiting validation):** FixedPointRealExp.lean now reuses the rounded Horner chain to evaluate real exp on [-1,1], and extends it to nonpositive dyadic exponents by repeated squaring. The error recurrence is explicit, and expRealWide_error_le gives a final 2^-p accuracy guarantee under the working-precision budget 4^k*(2(q+4)+1) <= 2^q/2^p. This is the first arithmetic evaluator primitive aimed directly at the Gevrey bump rather than the Mordell transform. It still needs to be connected to the rational reciprocal 1/(1-u^2), the normalization bumpMass, and the remaining phase/weight operations.
 budget modules, then construct certified fixed-point values for the
 periodized Gevrey integrand at the M=O((log N)^2) sample points and charge
 their bit-time across all actual pair evaluations. Finally combine this
