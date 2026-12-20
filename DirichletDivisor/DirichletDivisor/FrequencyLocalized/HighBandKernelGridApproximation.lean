@@ -101,5 +101,74 @@ theorem highBandPairKernelGrid_sum_error
       rw [Finset.sum_const, nsmul_eq_mul]
     _ = (S.card : ℝ) * W * (12 * Real.pi * δ) := by ring
 
+
+
+/-- Aggregate grid error over a finite dyadic family.  The frequency scale,
+interior pair set, and grid may vary by band.  If every band has at most C
+pairs and every Poisson prefactor is at most W, the complete sum has error
+at most J*C*W*12*pi*delta. -/
+theorem highBandPairKernelGrid_bands_sum_error
+    (N δ W C : ℝ) (J : ℕ)
+    (T : ℕ → ℝ) (S : ℕ → Finset (ℕ × ℕ))
+    (grid : ℕ → ℝ → ℝ)
+    (hδ : 0 ≤ δ) (hW : 0 ≤ W) (hC : 0 ≤ C)
+    (hT : ∀ j ∈ Finset.range J, 0 < T j)
+    (hgrid : ∀ j ∈ Finset.range J, ∀ ξ : ℝ,
+      |ξ - grid j ξ| ≤ δ)
+    (hweight : ∀ j ∈ Finset.range J, ∀ p ∈ S j,
+      (p.1 : ℝ) / T j ≤ W)
+    (hcard : ∀ j ∈ Finset.range J, (S j).card ≤ C) :
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ S j, highBandPairKernelContribution N (T j) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ S j, highBandPairKernelGridContribution N (T j) p
+          (grid j))| ≤
+      (J : ℝ) * C * W * (12 * Real.pi * δ) := by
+  let bandError : ℕ → ℝ := fun j =>
+    (∑ p ∈ S j, highBandPairKernelContribution N (T j) p) -
+      (∑ p ∈ S j, highBandPairKernelGridContribution N (T j) p
+        (grid j))
+  have hbandError :
+      ∀ j ∈ Finset.range J,
+        |bandError j| ≤ C * (W * (12 * Real.pi * δ)) := by
+    intro j hj
+    have hsingle := highBandPairKernelGrid_sum_error
+      N (T j) δ W (S j) (grid j)
+      (hT j hj) hδ (hgrid j hj) (hweight j hj)
+    have hcardR : ((S j).card : ℝ) ≤ C := by
+      exact_mod_cast hcard j hj
+    calc
+      |bandError j|
+          ≤ ((S j).card : ℝ) * (W * (12 * Real.pi * δ)) := by
+            simpa [bandError, mul_assoc] using hsingle
+      _ ≤ C * (W * (12 * Real.pi * δ)) :=
+        mul_le_mul_of_nonneg_right hcardR (by positivity)
+  have hsum :
+      (∑ j ∈ Finset.range J,
+          ∑ p ∈ S j, highBandPairKernelContribution N (T j) p) -
+        (∑ j ∈ Finset.range J,
+          ∑ p ∈ S j, highBandPairKernelGridContribution N (T j) p
+            (grid j)) =
+        ∑ j ∈ Finset.range J, bandError j := by
+    simp only [bandError]
+    rw [Finset.sum_sub_distrib]
+  calc
+    |(∑ j ∈ Finset.range J,
+        ∑ p ∈ S j, highBandPairKernelContribution N (T j) p) -
+      (∑ j ∈ Finset.range J,
+        ∑ p ∈ S j, highBandPairKernelGridContribution N (T j) p
+          (grid j))|
+      = |∑ j ∈ Finset.range J, bandError j| := by rw [hsum]
+    _ ≤ ∑ j ∈ Finset.range J, |bandError j| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _j ∈ Finset.range J, C * (W * (12 * Real.pi * δ)) := by
+      apply Finset.sum_le_sum
+      intro j hj
+      exact hbandError j hj
+    _ = (J : ℝ) * (C * (W * (12 * Real.pi * δ))) := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+    _ = (J : ℝ) * C * W * (12 * Real.pi * δ) := by ring
+
+
 end ThreeTen
 end DirichletDivisor
