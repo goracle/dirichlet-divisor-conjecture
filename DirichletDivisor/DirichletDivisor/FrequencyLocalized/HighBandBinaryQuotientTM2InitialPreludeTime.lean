@@ -111,7 +111,7 @@ theorem quotientInitialPrelude_evalsTo
           (Sum.inr (Sum.inr none)) S₁) := by
     unfold persistentControllerLiftCfgRouted
     congr 1
-    first
+    all_goals first
       | rfl
       | (simp only [highBandMinFacPersistentCfg, Option.map_some]; rfl)
 
