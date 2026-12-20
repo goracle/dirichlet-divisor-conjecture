@@ -609,7 +609,15 @@ theorem quotientTerminalBranch_evalsTo
         { l := some (Sum.inr quotientTerminalClearDividendLabel)
           var := quotientEmbedState M none
           stk := Sdispatch } := by
-    simpa [Turing.TM2.step] using congrArg some hDispatchStep
+    change
+      some (Turing.TM2.stepAux
+        (highBandMinFacQuotientProgram M
+          (Sum.inr quotientPrepareNextInputLabel))
+        state S) = _
+    rw [show highBandMinFacQuotientProgram M
+      (Sum.inr quotientPrepareNextInputLabel) =
+        quotientPrepareNextInputStmt M from rfl, hDispatchStep]
+    rfl
   let hDispatchRun := evalsTo_of_step
     (Turing.TM2.step (highBandMinFacQuotientProgram M))
     { l := some (Sum.inr quotientPrepareNextInputLabel)
