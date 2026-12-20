@@ -184,5 +184,82 @@ theorem vdc_first_derivative (φ φ' φ'' : ℝ → ℝ) (a b lam : ℝ) (hab : 
         hTail
     _ = 3 / (2 * Real.pi * lam) := by ring
 
+theorem vdcE_continuous (φ φ' : ℝ → ℝ) (hφ : ∀ x, HasDerivAt φ (φ' x) x) :
+    Continuous (vdcE φ) := by
+  have hφc : Continuous φ :=
+    continuous_iff_continuousAt.2 fun x => (hφ x).continuousAt
+  unfold vdcE
+  exact Complex.continuous_exp.comp
+    (continuous_const.mul (Complex.continuous_ofReal.comp hφc))
+
+/-- **Weighted first-derivative test.**  For a nonnegative nondecreasing `C¹` weight `g`,
+`‖∫_a^b g e(φ)‖ ≤ 2 g(b) · 3/(2πλ)`. -/
+theorem vdc_weighted (φ φ' φ'' g g' : ℝ → ℝ) (a b lam : ℝ) (hab : a ≤ b)
+    (hlam : 0 < lam)
+    (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
+    (hφ'' : Continuous φ'')
+    (hge : ∀ x ∈ Set.Icc a b, lam ≤ φ' x)
+    (hmono : ∀ x ∈ Set.Icc a b, 0 ≤ φ'' x)
+    (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : Continuous g')
+    (hg0 : ∀ x ∈ Set.Icc a b, 0 ≤ g x)
+    (hgm : ∀ x ∈ Set.Icc a b, 0 ≤ g' x) :
+    ‖∫ x in a..b, (g x : ℂ) * vdcE φ x‖ ≤
+      2 * g b * (3 / (2 * Real.pi * lam)) := by
+  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
+  have hC : 0 ≤ 3 / (2 * Real.pi * lam) := by positivity
+  have hEc := vdcE_continuous φ φ' hφ
+  let F : ℝ → ℂ := fun x => ∫ t in a..x, vdcE φ t
+  have hFd : ∀ x, HasDerivAt F (vdcE φ x) x := fun x =>
+    (hEc.integral_hasStrictDerivAt a x).hasDerivAt
+  have hFc : Continuous F :=
+    continuous_iff_continuousAt.2 fun x => (hFd x).continuousAt
+  have hFa : F a = 0 := by
+    simp [F]
+  have hFbound : ∀ x ∈ Set.Icc a b, ‖F x‖ ≤ 3 / (2 * Real.pi * lam) := by
+    intro x hx
+    exact vdc_first_derivative φ φ' φ'' a x lam hx.1 hlam hφ hφ' hφ''
+      (fun y hy => hge y ⟨hy.1, hy.2.trans hx.2⟩)
+      (fun y hy => hmono y ⟨hy.1, hy.2.trans hx.2⟩)
+  have hgc : Continuous g :=
+    continuous_iff_continuousAt.2 fun x => (hg x).continuousAt
+  have hIBP := intervalIntegral.integral_mul_deriv_eq_deriv_mul
+    (a := a) (b := b) (u := fun x => (g x : ℂ)) (u' := fun x => (g' x : ℂ))
+    (v := F) (v' := fun x => vdcE φ x)
+    (fun x _ => (hg x).ofReal_comp) (fun x _ => hFd x)
+    ((Complex.continuous_ofReal.comp hg').intervalIntegrable _ _)
+    (hEc.intervalIntegrable _ _)
+  rw [hFa, mul_zero, sub_zero] at hIBP
+  rw [hIBP]
+  have hT : ‖∫ x in a..b, (g' x : ℂ) * F x‖ ≤
+      (g b - g a) * (3 / (2 * Real.pi * lam)) := by
+    have hint : IntervalIntegrable
+        (fun x => g' x * (3 / (2 * Real.pi * lam))) MeasureTheory.volume a b :=
+      (hg'.mul continuous_const).intervalIntegrable _ _
+    have h1 := intervalIntegral.norm_integral_le_of_norm_le hab
+      (f := fun x => (g' x : ℂ) * F x)
+      (g := fun x => g' x * (3 / (2 * Real.pi * lam)))
+      (Filter.Eventually.of_forall fun x hx => by
+        have hx' : x ∈ Set.Icc a b := ⟨hx.1.le, hx.2⟩
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hgm x hx')]
+        exact mul_le_mul_of_nonneg_left (hFbound x hx') (hgm x hx'))
+      hint
+    refine h1.trans (le_of_eq ?_)
+    rw [intervalIntegral.integral_mul_const]
+    congr 1
+    exact intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun x _ => hg x) ((hg'.intervalIntegrable _ _))
+  have hB : ‖(g b : ℂ) * F b‖ ≤ g b * (3 / (2 * Real.pi * lam)) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hg0 b ⟨hab, le_rfl⟩)]
+    exact mul_le_mul_of_nonneg_left (hFbound b ⟨hab, le_rfl⟩)
+      (hg0 b ⟨hab, le_rfl⟩)
+  have hga := hg0 a ⟨le_rfl, hab⟩
+  calc
+    ‖(g b : ℂ) * F b - ∫ x in a..b, (g' x : ℂ) * F x‖
+        ≤ ‖(g b : ℂ) * F b‖ + ‖∫ x in a..b, (g' x : ℂ) * F x‖ :=
+      norm_sub_le _ _
+    _ ≤ g b * (3 / (2 * Real.pi * lam)) +
+          (g b - g a) * (3 / (2 * Real.pi * lam)) := add_le_add hB hT
+    _ ≤ 2 * g b * (3 / (2 * Real.pi * lam)) := by nlinarith [mul_nonneg hga hC]
+
 end ThreeTen
 end DirichletDivisor
