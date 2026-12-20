@@ -108,7 +108,7 @@ theorem quotientRestartPrepareDividend_evalsTo
       M SLoaded (Sum.inl M.machine.tm.initialState)
       cofactorBits hCofactorPrepared
 
-  have hAll := StateTransition.EvalsTo.trans
+  let hAll := StateTransition.EvalsTo.trans
     (Turing.TM2.step (highBandMinFacQuotientProgram M))
     { l := some (Sum.inr (.inl (true, true)))
       var := state
