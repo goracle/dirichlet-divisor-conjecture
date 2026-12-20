@@ -50,6 +50,15 @@ private def evalsTo_of_step
     | exact h
     | simpa [Function.iterate_one, flip, Option.bind] using h
 
+/-- Re-index an `EvalsTo` witness along an equality of end configurations,
+keeping the step count. -/
+private theorem evalsTo_cast_end
+    {C : Type*} {step : C → Option C} {a b b' : C}
+    (h : StateTransition.EvalsTo step a (some b)) (hb : b = b') :
+    ∃ h' : StateTransition.EvalsTo step a (some b'), h'.steps = h.steps := by
+  subst hb
+  exact ⟨h, rfl⟩
+
 /-- The factor-save statement's first pop ignores the incoming global
 control state: the handler replaces it using only the popped output symbol. -/
 private theorem quotientSaveFactor_stepAux_state_irrel
@@ -339,22 +348,11 @@ theorem quotientSetupAtDivision_evalsTo_quotientRoot
           (quotientControllerSourceStackView M S₄)) := by
     simp [quotientLiftCfgOver, quotientConfig, hView]
 
-  have hSetup :
-      StateTransition.EvalsTo
-        (Turing.TM2.step (highBandMinFacQuotientProgram M))
-        { l := some (Sum.inr quotientControllerMinFacReturnLabel)
-          var := state
-          stk := S }
-        (some (quotientLiftCfgOver M quotientControllerDivisionReturnLabel S₄
-          (quotientConfig binaryQuotientProgram
-            (some (progNodeEntry binaryQuotientProgram)) none
-            (quotientControllerSourceStackView M S₄)))) := by
-    rw [← hRoot]
-    exact hSetupRaw
+  obtain ⟨hSetup, hSetupCastSteps⟩ := evalsTo_cast_end hSetupRaw hRoot
 
-  refine ⟨?_, ?_⟩
-  · simpa [w, e, S₁, S₂, S₃, S₄, quotientSetupAtDivision] using hSetup
-  · simpa [w, e, S₁, S₂, S₃, S₄] using hSetupSteps
+  refine ⟨hSetup, ?_⟩
+  rw [hSetupCastSteps]
+  exact hSetupSteps
 
 /-- Time the factor-save/alignment/restore/transfer setup and the complete
 compiled quotient call, starting at the actual minFac-return control state.
