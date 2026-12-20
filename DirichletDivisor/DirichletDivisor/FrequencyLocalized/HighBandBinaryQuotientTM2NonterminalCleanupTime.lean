@@ -328,7 +328,7 @@ theorem quotientNonterminalRestartSuffix_evalsTo
       (quotientRestoreCofactorRunStacks M
         (quotientPrepareNextInputLoopRunStacks M S bits)
         (bits.reverse ++ seedScratch) (quotientStack M ⟨sSEEN, by decide⟩)).length := rfl
-  rw [hAllSteps, hPrefixSteps, hCleanupSteps]
+  rw [hAllSteps, hPrefixSteps, hCleanupSteps, e1, e2, e3, e4, e5]
   omega
 
 end HighBandBinaryQuotientTM2NonterminalCleanupTime

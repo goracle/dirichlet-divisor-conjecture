@@ -224,7 +224,7 @@ theorem quotientTerminalBuffer_evalsTo
         var := Sum.inr (.inl (.inr none))
         stk := Function.update S (nextInputBuffer M) [] } := by
     have hU : runState S bits = Function.update S (nextInputBuffer M) [] := rfl
-    simp only [finish, hU]
+    simp only [finish, hU, Function.update_idem]
   obtain ⟨hRun', hRunSteps⟩ := evalsTo_cast_end hRun hEnd
   exact ⟨hRun', by rw [hRunSteps]; exact hSteps⟩
 
@@ -503,7 +503,7 @@ theorem quotientTerminalCleanup_evalsTo
             ((dBits.length + 1) +
               ((rBits.length + 1) +
                 ((seenBits.length + 1) +
-                  ((qBits.length + 1) + (bufferBits.length + 1))))) := by
+                  ((qBits.length + 1) + (bufferBits.length + 1)))))) := by
       rw [hNRSteps, hWSteps, hDSteps, hRSteps, hSeenSteps, hQSteps, hBufferSteps]
 
 private theorem quotientOneTerminalDispatch_preserves_other
@@ -637,7 +637,6 @@ theorem quotientTerminalBranch_evalsTo
     rw [show highBandMinFacQuotientProgram M
       (Sum.inr quotientPrepareNextInputLabel) =
         quotientPrepareNextInputStmt M from rfl, hDispatchStep]
-    rfl
   let hDispatchRun := evalsTo_of_step
     (Turing.TM2.step (highBandMinFacQuotientProgram M))
     { l := some (Sum.inr quotientPrepareNextInputLabel)
@@ -689,17 +688,18 @@ theorem quotientTerminalBranch_evalsTo
           ((wBits.length + 1) +
             ((dBits.length + 1) +
               ((rBits.length + 1) +
-                ((seenBits.length + 1) + (2 + 2)))) := by
-    rw [hCleanupSteps]
+                ((seenBits.length + 1) + (2 + 2))))) := by
+    rw [hCleanupSteps] <;> rfl
   calc
-    hAll.steps = hDispatchRun.steps + hCleanup.steps := rfl
+    hAll.steps = hCleanup.steps + hDispatchRun.steps := rfl
     _ = 1 + ((nrBits.length + 1) +
           ((wBits.length + 1) +
             ((dBits.length + 1) +
               ((rBits.length + 1) +
-                ((seenBits.length + 1) + (2 + 2))))) := by
-      rw [hCleanupExact]
-      simp [hDispatchRun, evalsTo_of_step]
+                ((seenBits.length + 1) + (2 + 2)))))) := by
+      have h1 : hDispatchRun.steps = 1 := rfl
+      rw [hCleanupExact, h1]
+      omega
 
 end HighBandBinaryQuotientTM2TerminalTime
 end ThreeTen
