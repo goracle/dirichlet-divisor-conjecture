@@ -286,6 +286,19 @@ theorem quotientNonterminalRestartSuffix_evalsTo
     quotientRestartCleanup_evalsTo M Srestore none
       nrBits wBits dBits rBits seenBits rfl rfl rfl rfl rfl
 
+  have hCleanupSteps' : hCleanup.steps =
+      ((quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sNR, by decide⟩)).length + 1) + (((quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sW, by decide⟩)).length + 1) + (((quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sD, by decide⟩)).length + 1) + (((quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sR, by decide⟩)).length + 1) + ((quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch) (quotientStack M ⟨sSEEN, by decide⟩)).length + 1)))) := hCleanupSteps
+
   let hAll := StateTransition.EvalsTo.trans
     (Turing.TM2.step (highBandMinFacQuotientProgram M))
     { l := some (Sum.inr quotientPrepareNextInputLoopLabel)
@@ -328,13 +341,8 @@ theorem quotientNonterminalRestartSuffix_evalsTo
       (quotientRestoreCofactorRunStacks M
         (quotientPrepareNextInputLoopRunStacks M S bits)
         (bits.reverse ++ seedScratch) (quotientStack M ⟨sSEEN, by decide⟩)).length := rfl
-  rw [hAllSteps, hPrefixSteps, hCleanupSteps]
-  first
-    | omega
-    | (simp only [nrBits, wBits, dBits, rBits, seenBits, Srestore, Sstream,
-        scratchBits, iNR, iW, iD, iR, iSeen]
-       omega)
-    | (rw [e1, e2, e3, e4, e5]; omega)
+  rw [hAllSteps, hPrefixSteps, hCleanupSteps']
+  omega
 
 end HighBandBinaryQuotientTM2NonterminalCleanupTime
 end ThreeTen
