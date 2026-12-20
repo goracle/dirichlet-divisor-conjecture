@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2InitialPreludeTime
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2MinFacCall
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2FactorRoundTime
 
 @[expose] public section
 
@@ -34,6 +35,11 @@ open HighBandBinaryQuotientTM2InitialInputTime
 open HighBandBinaryQuotientTM2InitialPreludeTime
 open HighBandBinaryQuotientTM2MinFacCall
 open HighBandBinaryQuotientTM2Lift
+open HighBandBinaryQuotientProgram
+open HighBandBinaryQuotientProgram.Prog
+open HighBandBinaryQuotientTM2FactorRoundTime
+open HighBandBinaryQuotientTM2SetupSourceInput
+open HighBandBinaryQuotientTM2CompileTimeCost
 
 /-- A finite TM2 configuration is determined by its label, state, and
 dependent stack family. -/
@@ -203,11 +209,16 @@ theorem quotientInitialToMinFacReturn_evalsInTime
         (some (quotientMinFacCfgOver M base
           (highBandMinFacHaltConfig M n)))
         (M.machine.time (Computability.encodeNat n).length +
-          3 * (Computability.encodeNat n).length + 3)) := by
+          3 * (Computability.encodeNat n).length + 3))
+      ∧ (0 < n → HighBandBinaryQuotientSetupStart M
+          (Computability.encodeNat n)
+          (Computability.encodeNat (Nat.minFac n))
+          (quotientMinFacStacksOver M base
+            (highBandMinFacHaltConfig M n).stk)) := by
   classical
   let bits := Computability.encodeNat n
   obtain ⟨Sfinal, hPrelude, hPreludeSteps, hInput, hCofactor,
-    _hScratch, _hNext, _hAccumulator, hOtherMinFac⟩ :=
+    _hScratch, hNextEmpty, _hAccumulator, hOtherMinFac⟩ :=
     quotientInitialPrelude_evalsTo M n
   let S₀ : QuotientControllerGadgetStacks M :=
     persistentControllerLiftStacks M Sfinal
@@ -348,7 +359,280 @@ theorem quotientInitialToMinFacReturn_evalsInTime
     rw [hAllSteps]
     omega
 
-  refine ⟨base, ?_⟩
+  let SLoaded : QuotientControllerGadgetStacks M := S₀
+  let SPrepared : QuotientControllerGadgetStacks M :=
+    quotientPrepareDividendRunStacks M SLoaded bits
+  let factorBits := Computability.encodeNat (Nat.minFac n)
+  let c₁ := highBandMinFacHaltConfig M n
+  let Sret : QuotientControllerGadgetStacks M :=
+    quotientMinFacStacksOver M base c₁.stk
+
+  have hLoadedNext : SLoaded (nextInputBuffer M) = [] := by
+    change cast (congrArg List
+      (persistentControllerStackAlphabet M (.inr (false, false))))
+      (Sfinal (.inr (false, false))) = []
+    rw [hNextEmpty]
+    rfl
+
+  have hNextPrepared : SPrepared (nextInputBuffer M) = [] := by
+    calc
+      SPrepared (nextInputBuffer M) = SLoaded (nextInputBuffer M) := by
+        exact HighBandBinaryQuotientTM2MinFacCall.quotientPrepareDividendRunStacks_preserves
+          M SLoaded bits (nextInputBuffer M)
+          (by intro h; cases h)
+          (by intro h; cases h)
+          (by intro h; cases h)
+      _ = [] := hLoadedNext
+
+  have hFactorFits (hn : 0 < n) :
+      factorBits.length ≤ bits.length := by
+    dsimp [factorBits, bits]
+    rw [highBand_minFac_machine_encode_length M (Nat.minFac n),
+      highBand_minFac_machine_encode_length M n]
+    exact Nat.size_le_size (Nat.minFac_le hn)
+
+  have hFactorPositive (hn : 0 < n) :
+      0 < highBandBinaryValueLSB factorBits := by
+    rw [highBandBinaryValueLSB_encodeNat]
+    exact Nat.minFac_pos n
+
+  have hNextSret : Sret (nextInputBuffer M) = [] := by
+    change base (.inl (false, false)) = []
+    exact hNextPrepared
+
+  have hFactorOutput :
+      Sret (quotientFactorOutputStack M) =
+        quotientFactorOutputWord M factorBits := by
+    calc
+      Sret (quotientFactorOutputStack M) =
+          (c₁.stk M.machine.tm.k₁).map some := rfl
+      _ = (highBandMinFacOutput M n).map some := by
+        rw [highBand_minFac_halt_output_stack]
+      _ = quotientFactorOutputWord M factorBits := by
+        dsimp [factorBits]
+        exact (quotientFactorOutputWord_encodeNat M n).symm
+
+  have hDividend :
+      Sret (quotientStack M quotientDividendNRIndex) =
+        false :: bits.reverse := by
+    change SPrepared (quotientStack M quotientDividendNRIndex) =
+      false :: bits.reverse
+    have h :=
+      quotientPrepareDividendRunStacks_dividend M SLoaded bits
+    rw [show SLoaded (quotientStack M quotientDividendNRIndex) = [] by
+      simp [SLoaded, S₀]] at h
+    change quotientPrepareDividendRunStacks M SLoaded bits
+        (quotientStack M quotientDividendNRIndex) = false :: bits.reverse
+    first
+      | exact h
+      | (refine h.trans ?_
+         first
+           | rfl
+           | (simp [quotientDividendWord]; done)
+           | (simp [quotientDividendWord]
+              exact congrArg (List.cons false) (List.append_nil _))
+           | (simp [quotientDividendWord]; rfl))
+
+  have hWidth :
+      Sret (quotientStack M quotientDividendWidthIndex) =
+        List.replicate (bits.length + 1) true := by
+    change SPrepared (quotientStack M quotientDividendWidthIndex) =
+      List.replicate (bits.length + 1) true
+    have h :=
+      quotientPrepareDividendRunStacks_width M SLoaded bits
+    rw [show SLoaded (quotientStack M quotientDividendWidthIndex) = [] by
+      simp [SLoaded, S₀]] at h
+    change quotientPrepareDividendRunStacks M SLoaded bits
+        (quotientStack M quotientDividendWidthIndex) =
+      List.replicate (bits.length + 1) true
+    first
+      | exact h
+      | (refine h.trans ?_
+         first
+           | rfl
+           | (simp [quotientWidthWord]; done)
+           | (simp [quotientWidthWord]; rfl))
+
+  have hScratch :
+      ∀ i : Fin nStacks,
+        i ≠ quotientDividendNRIndex →
+        i ≠ quotientDividendWidthIndex →
+        Sret (quotientStack M i) = [] := by
+    intro i hiNR hiW
+    change SPrepared (quotientStack M i) = []
+    calc
+      SPrepared (quotientStack M i) =
+          SLoaded (quotientStack M i) :=
+        quotientPrepareDividendRunStacks_preserves_quotientStack
+          M SLoaded bits i hiNR hiW
+      _ = [] := by simp [SLoaded, S₀]
+
+  have hSetup (hn : 0 < n) :
+      HighBandBinaryQuotientSetupStart M bits factorBits Sret := by
+    refine
+      { factorFits := hFactorFits hn
+        factorPositive := hFactorPositive hn
+        nextInputEmpty := hNextSret
+        factorOutput := hFactorOutput
+        dividend := hDividend
+        width := hWidth
+        divisorEmpty := hScratch quotientAlignDivisorIndex (by decide) (by decide)
+        factorBufferEmpty := hScratch quotientFactorQIndex (by decide) (by decide)
+        factorCountEmpty := hScratch quotientFactorCountIndex (by decide) (by decide)
+        stashEmpty := hScratch quotientAlignStashIndex (by decide) (by decide)
+        remainderEmpty := hScratch ⟨sR, by decide⟩ (by decide) (by decide)
+        temporaryEmpty := hScratch ⟨sTMP, by decide⟩ (by decide) (by decide)
+        dividendCopyEmpty := hScratch ⟨sNT, by decide⟩ (by decide) (by decide)
+        previousBitEmpty := hScratch ⟨sPREV, by decide⟩ (by decide) (by decide)
+        borrowEmpty := hScratch ⟨sBOR, by decide⟩ (by decide) (by decide)
+        differenceEmpty := hScratch ⟨sDT, by decide⟩ (by decide) (by decide)
+        shiftedEmpty := hScratch ⟨sS, by decide⟩ (by decide) (by decide)
+        candidateEmpty := hScratch ⟨sX, by decide⟩ (by decide) (by decide)
+        quotientMSBEmpty := hScratch ⟨sQMSB, by decide⟩ (by decide) (by decide)
+        outputEmpty := hScratch ⟨sOUT, by decide⟩ (by decide) (by decide)
+        seenEmpty := hScratch ⟨sSEEN, by decide⟩ (by decide) (by decide) }
+
+  refine ⟨base, ?_, ?_⟩
+  · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
+  · intro hn
+    simpa [Sret, factorBits, bits, c₁] using hSetup hn
+
+/-- Starting at the actual public finite-machine input, run the initial
+persistent-input prelude, dividend preparation, minFac call, factor capture,
+divisor setup, and the compiled binary quotient program. This is the first
+complete timed quotient execution; the dispatcher suffix and later restart
+rounds are separate. -/
+theorem quotientInitialToDivisionReturn_evalsInTime
+    (M : HighBandMinFacMachine) (n : ℕ) (hn : 0 < n) :
+    ∃ finalState : Option Bool,
+      Nonempty (StateTransition.EvalsToInTime
+        (Turing.TM2.step (highBandMinFacQuotientProgram M))
+        (Turing.initList (highBandMinFacQuotientFinTM2 M)
+          (highBandMinFacQuotientInput M n))
+        (some (quotientLiftCfgOver M quotientControllerDivisionReturnLabel
+          (quotientSetupAtDivision M
+            (quotientMinFacStacksOver M
+              (Classical.choose
+                (Classical.choose
+                  (quotientInitialToMinFacReturn_evalsInTime M n)))
+              (highBandMinFacHaltConfig M n).stk)
+            (Computability.encodeNat (Nat.minFac n))
+            ((Computability.encodeNat n).length + 1))
+          (quotientConfig binaryQuotientProgram none finalState
+            (Prog.exec binaryQuotientProgram
+              (quotientControllerSourceStackView M
+                (quotientSetupAtDivision M
+                  (quotientMinFacStacksOver M
+                    (Classical.choose
+                      (Classical.choose
+                        (quotientInitialToMinFacReturn_evalsInTime M n)))
+                    (highBandMinFacHaltConfig M n).stk)
+                  (Computability.encodeNat (Nat.minFac n))
+                  ((Computability.encodeNat n).length + 1)))))))
+        ((M.machine.time (Computability.encodeNat n).length +
+            3 * (Computability.encodeNat n).length + 3) +
+          ((2 * (Computability.encodeNat (Nat.minFac n)).length +
+              2 * ((Computability.encodeNat n).length + 1) + 4) +
+            progNodeCount binaryQuotientProgram *
+              ((false :: (Computability.encodeNat n).reverse).length *
+                (14 * ((Computability.encodeNat n).length + 1) + 21) +
+                7 * ((Computability.encodeNat n).length + 1) + 8)))) := by
+  classical
+  obtain ⟨base, hInitialNonempty, hSetup⟩ :=
+    quotientInitialToMinFacReturn_evalsInTime M n
+  have hInitialSetup := hSetup hn
+  let cofactorBits := Computability.encodeNat n
+  let factorBits := Computability.encodeNat (Nat.minFac n)
+  let c₁ := highBandMinFacHaltConfig M n
+  let Sret : QuotientControllerGadgetStacks M :=
+    quotientMinFacStacksOver M base c₁.stk
+  let minFacReturn : Turing.TM2.Cfg
+      (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M)
+      (QuotientLiftGlobalState M) :=
+    { l := some (Sum.inr quotientControllerMinFacReturnLabel)
+      var := Sum.inl M.machine.tm.initialState
+      stk := Sret }
+
+  have hReturnCfg :
+      quotientMinFacCfgOver M base c₁ = minFacReturn := by
+    apply tm2Cfg_ext
+    · simp [quotientMinFacCfgOver, minFacReturn, c₁]
+    · simp [quotientMinFacCfgOver, minFacReturn, c₁]
+    · intro k
+      cases k <;> rfl
+
+  obtain ⟨hInitialTimed⟩ := hInitialNonempty
+  let hInitialRun :
+      StateTransition.EvalsTo
+        (Turing.TM2.step (highBandMinFacQuotientProgram M))
+        (Turing.initList (highBandMinFacQuotientFinTM2 M)
+          (highBandMinFacQuotientInput M n))
+        (some minFacReturn) := by
+    rw [← hReturnCfg]
+    exact ⟨hInitialTimed.steps, hInitialTimed.evals_in_steps⟩
+
+  obtain ⟨finalState, hFactorNonempty⟩ :=
+    quotientSetupAndDivision_evalsInTime
+      M Sret (Sum.inl M.machine.tm.initialState)
+      cofactorBits factorBits hInitialSetup
+  obtain ⟨hFactorTimed⟩ := hFactorNonempty
+
+  let divisionFinal : Turing.TM2.Cfg
+      (QuotientLiftGlobalAlphabet M)
+      (QuotientLiftGlobalLabel M)
+      (QuotientLiftGlobalState M) :=
+    quotientLiftCfgOver M quotientControllerDivisionReturnLabel
+      (quotientSetupAtDivision M Sret factorBits (cofactorBits.length + 1))
+      (quotientConfig binaryQuotientProgram none finalState
+        (Prog.exec binaryQuotientProgram
+          (quotientControllerSourceStackView M
+            (quotientSetupAtDivision M Sret factorBits
+              (cofactorBits.length + 1))))
+
+  let hFactorRun :
+      StateTransition.EvalsTo
+        (Turing.TM2.step (highBandMinFacQuotientProgram M))
+        minFacReturn (some divisionFinal) :=
+    ⟨hFactorTimed.steps, hFactorTimed.evals_in_steps⟩
+
+  let hAll := StateTransition.EvalsTo.trans
+    (Turing.TM2.step (highBandMinFacQuotientProgram M))
+    (Turing.initList (highBandMinFacQuotientFinTM2 M)
+      (highBandMinFacQuotientInput M n))
+    minFacReturn (some divisionFinal) hInitialRun hFactorRun
+
+  let factorBound :=
+    (2 * factorBits.length + 2 * (cofactorBits.length + 1) + 4) +
+      progNodeCount binaryQuotientProgram *
+        ((false :: cofactorBits.reverse).length *
+          (14 * (cofactorBits.length + 1) + 21) +
+          7 * (cofactorBits.length + 1) + 8)
+  let initialBound :=
+    M.machine.time cofactorBits.length + 3 * cofactorBits.length + 3
+
+  have hAllBound : hAll.steps ≤ initialBound + factorBound := by
+    calc
+      hAll.steps = hFactorRun.steps + hInitialRun.steps := rfl
+      _ ≤ factorBound + initialBound :=
+        Nat.add_le_add hFactorTimed.steps_le_m hInitialTimed.steps_le_m
+      _ = initialBound + factorBound := Nat.add_comm _ _
+
+  have hInitialBound :
+      initialBound =
+        M.machine.time (Computability.encodeNat n).length +
+          3 * (Computability.encodeNat n).length + 3 := rfl
+  have hFactorBound :
+      factorBound =
+        ((2 * (Computability.encodeNat (Nat.minFac n)).length +
+            2 * ((Computability.encodeNat n).length + 1) + 4) +
+          progNodeCount binaryQuotientProgram *
+            ((false :: (Computability.encodeNat n).reverse).length *
+              (14 * ((Computability.encodeNat n).length + 1) + 21) +
+              7 * ((Computability.encodeNat n).length + 1) + 8)) := rfl
+
+  refine ⟨finalState, ?_⟩
+  rw [hInitialBound, hFactorBound] at hAllBound
   exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
 
 end HighBandBinaryQuotientTM2InitialCallTime
