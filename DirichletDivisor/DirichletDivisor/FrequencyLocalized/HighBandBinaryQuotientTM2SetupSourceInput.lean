@@ -808,7 +808,10 @@ theorem quotientSetupAtDivision_preserves_minFacStack
       (by
         intro h
         have h' : k = M.machine.tm.k₁ := by
-          simpa [quotientFactorOutputStack] using congrArg Sum.get h
+          first
+            | (simp [quotientFactorOutputStack] at h; exact h)
+            | exact Sum.inl.inj h
+            | (unfold quotientFactorOutputStack at h; exact Sum.inl.inj h)
         exact hk h')
       (by intro h; cases h)
       (by intro h; cases h)
