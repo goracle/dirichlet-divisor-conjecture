@@ -73,20 +73,24 @@ absolute error at most `12*pi*gridSpacing`.
 green build; awaiting validation):** `HighBandKernelGridApproximation.lean`
 defines a grid-sampled version of the actual Poisson-weighted divisor-pair
 contribution. It proves the pointwise error for one pair and the finite-sum
-bound `|S|*W*12*pi*delta` when every prefactor is bounded by W. Its
-multi-band version proves `J*C*W*12*pi*delta` for J bands, each containing
-at most C pairs. The grid itself is deliberately an abstract function: this
-isolates the analytic precision requirement without falsely claiming a
-certified fixed-point table or its cost has been implemented.
+bound `|S|*W*12*pi*delta` when every prefactor is bounded by W. The actual
+band-interior specialization proves `a/T <= Y/H). The dyadic-family
+specialization uses the same common once-per-product pair set at every band
+and bounds the complete error by
+`J*|highBandFactorizationPairSet|*(Y/H)*12*pi*delta`. This avoids
+multiplying the factorization-pair count by the number of bands. The grid
+itself is deliberately an abstract function: this isolates the analytic
+precision requirement without falsely claiming a certified fixed-point
+table or its cost has been implemented.
 
 **Next checkpoint:** build-validate the clean
-`N^(3/10+eta)` factoring-work corollary and the two new kernel modules.
-Then instantiate the abstract sum estimate on the actual band-interior
-pair sets, choose grid spacing to close the global high-mode error budget,
-and prove the cost of computing the certified grid values. The remaining
-factoring premise is the explicit external single-call minFac theorem.
-This conditional factoring input is not itself the completed global
-divisor-sum proof.
+`N^(3/10+eta)` factoring-work corollary and the two kernel modules. The
+analytic grid-error transfer is now specialized to the actual band
+interiors; what remains is to choose grid spacing to close the global
+high-mode error budget and prove the cost of computing certified grid
+values. The remaining factoring premise is the explicit external single-
+call minFac theorem. This conditional factoring input is not itself the
+completed global divisor-sum proof.
 
 ---
 
