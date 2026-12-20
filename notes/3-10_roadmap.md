@@ -29,7 +29,7 @@
 > weight values, and phase values as inputs with uniform error certificates.
 > The new `FixedPointBumpMass.lean` separates the grid exponent
 > `r=O(log log N)`, argument precision `pArg=O(log N)`, and output scale
-> `q=O(log N)`; hence its `2^(r+1))-sample mass sum can stay polylogarithmic.
+> `q=O(log N)`; hence its `2^(r+1)`-sample mass sum can stay polylogarithmic.
 > The new `HighBandEtaFourierCoefficients.lean` adds the continuous
 > period-2 eta periodization, exact coefficient identity
 > `c[n]=(1/2)Fs(0,0,-n/2)`, stretched-exponential coefficient decay,
