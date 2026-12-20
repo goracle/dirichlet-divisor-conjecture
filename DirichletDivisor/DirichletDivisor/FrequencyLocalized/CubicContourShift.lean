@@ -159,8 +159,10 @@ theorem ray_cubic_norm (j : ℕ) (c x r : ℝ) (hr : 0 ≤ r) :
   rw [norm_mul, norm_pow, norm_mul, Complex.norm_real, omega6_norm, mul_one,
     Real.norm_eq_abs, abs_of_nonneg hr, Complex.norm_exp]
   congr 2
-  rw [mul_pow, omega6_cube, show ((r : ℂ) ^ 3) = ((r ^ 3 : ℝ) : ℂ) by push_cast; ring]
-  simp [omega6, Complex.mul_re, Complex.mul_im]
+  have hre : ((r : ℂ) ^ 3).re = r ^ 3 := by
+    rw [← Complex.ofReal_pow]; exact Complex.ofReal_re _
+  rw [mul_pow, omega6_cube]
+  simp [omega6, Complex.mul_re, Complex.mul_im, hre]
   ring_nf
 
 /-- Exponential decay on the ray when `x ≥ 1/4` and `|c| r² ≤ 1/36`. -/
