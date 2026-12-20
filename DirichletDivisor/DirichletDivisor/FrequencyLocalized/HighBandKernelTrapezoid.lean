@@ -403,7 +403,7 @@ theorem highBandKernelAliasPairSeries_pnat
     _ = ∑' n : ℕ, (fun m : ℕ =>
             ‖highBandKernelComplexFourier (ξ - M * (m : ℝ))‖ +
               ‖highBandKernelComplexFourier (ξ + M * (m : ℝ))‖) (n + 1) :=
-        tsum_pnat_eq_tsum_succ (fun m : ℕ =>
+        tsum_pnat_eq_tsum_succ (f := fun m : ℕ =>
             ‖highBandKernelComplexFourier (ξ - M * (m : ℝ))‖ +
               ‖highBandKernelComplexFourier (ξ + M * (m : ℝ))‖)
     _ = ∑' n : ℕ, highBandKernelAliasPair M ξ n := tsum_congr hcongr
@@ -624,7 +624,11 @@ theorem highBandKernelTrapezoidPrecisionConstant_pos :
     apply tsum_nonneg
     intro n
     positivity
-  positivity
+  have hC := highBandAliasFourierConstant_pos
+  have h2 : 0 ≤ 2 * highBandAliasFourierConstant *
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+    mul_nonneg (mul_nonneg (by norm_num) hC.le) hS
+  linarith
 
 /-- A polylogarithmic number of equally spaced samples suffices for
 1/N absolute kernel accuracy. More precisely, if
@@ -726,8 +730,9 @@ theorem highBandKernelTrapezoidValue_error_le_inv_of_node_budget
             mul_le_mul_of_nonneg_right hN
               (Real.rpow_nonneg hNpos.le _)
       _ = 1 / N := by
-        rw [← Real.rpow_one N, ← Real.rpow_add hNpos]
-        norm_num
+        rw [Real.rpow_neg hNpos.le, Real.rpow_two]
+        field_simp
+        try ring
   calc
     |highBandKernel ξ - highBandKernelTrapezoidValue M ξ|
       ≤ 2 * highBandAliasFourierConstant *
