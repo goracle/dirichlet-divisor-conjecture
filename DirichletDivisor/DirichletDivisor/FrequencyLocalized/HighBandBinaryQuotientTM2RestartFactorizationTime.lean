@@ -89,7 +89,11 @@ theorem quotientRestartFactorRound_successor_evalsInTime
             ∧ final.stk (factorAccumulator M) =
                 quotientFactorAccumulatorPush M
                   (Computability.encodeNat (Nat.minFac q)).reverse
-                  (S (factorAccumulator M)))) := by
+                  (S (factorAccumulator M))))
+        ∧ extraSteps ≤
+          2 * (Computability.encodeNat q).length +
+            5 * quotientDivisionStackLengthBound
+              ((Computability.encodeNat q).length + 1) + 10 := by
   have hq0 : 0 < q := by omega
   obtain ⟨final, extraSteps, hTime, _hControl, hOutcome⟩ :=
     quotientRestartFactorRoundAndDispatch_evalsInTime
@@ -100,9 +104,11 @@ theorem quotientRestartFactorRound_successor_evalsInTime
     first | rfl | decide | simp [Computability.encodeNat, Computability.encodeNum]
   have hQuotientPositive : 0 < q / Nat.minFac q :=
     Nat.div_pos (Nat.minFac_le hq0) (Nat.minFac_pos q)
-  rcases hOutcome with hterminal | heven | hodd
+  have hExtraBound := hOutcome.2
+  rcases hOutcome.1 with hterminal | heven | hodd
   · exact ⟨final, extraSteps, hTime,
-      Or.inl ⟨hterminal.1, hterminal.2.1, hterminal.2.2⟩⟩
+      Or.inl ⟨hterminal.1, hterminal.2.1, hterminal.2.2⟩,
+      hExtraBound⟩
   · obtain ⟨tail, hLab, hVar, hEnc, hQE, hMFE, hNB, hCof, hAcc⟩ := heven
     have hQuotientNeOne : q / Nat.minFac q ≠ 1 := by
       intro hOne
@@ -131,7 +137,8 @@ theorem quotientRestartFactorRound_successor_evalsInTime
         (q / Nat.minFac q) final.stk :=
       ⟨hQE, hMFE, hNext', hCofactor'⟩
     exact ⟨final, extraSteps, hTime,
-      Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩⟩
+      Or.inr ⟨hLab, hVar, hQuotientGtOne, hInv', hAcc⟩,
+      hExtraBound⟩
   · obtain ⟨bit, tail, hLab, hVar, hEnc, hQE, hMFE, hNB, hCof, hAcc⟩ := hodd
     have hQuotientNeOne : q / Nat.minFac q ≠ 1 := by
       intro hOne
