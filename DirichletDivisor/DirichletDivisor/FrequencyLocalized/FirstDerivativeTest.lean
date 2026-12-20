@@ -1,0 +1,189 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.QuadFresnel
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# General first-derivative (van der Corput) test
+
+For a real `C²` phase `φ` with `φ' ≥ λ > 0` and `φ'' ≥ 0` on `[a,b]`,
+`‖∫_a^b e(φ(x)) dx‖ ≤ 3/(2πλ)`.  This is the no-stationary-point estimate used for the
+`y`-integrals of Hiary's Lemmas 5.5/5.6 away from the saddle region.
+Proof: `E = G' + E·c` with `G = E/(2πi φ')` and `c = φ''/(2πi φ'²)`; the remainder is bounded by
+`∫ φ''/(2π φ'²) = (1/2π)(1/φ'(a) - 1/φ'(b))`.
+-/
+
+open Complex MeasureTheory intervalIntegral
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- The unimodular oscillation `e(φ(x)) = exp(2π i φ(x))`. -/
+noncomputable def vdcE (φ : ℝ → ℝ) (x : ℝ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (φ x : ℂ))
+
+/-- The constant `2π i`. -/
+noncomputable def vdcKappa : ℂ := 2 * (Real.pi : ℂ) * Complex.I
+
+theorem vdcE_norm (φ : ℝ → ℝ) (x : ℝ) : ‖vdcE φ x‖ = 1 := by
+  unfold vdcE
+  rw [Complex.norm_exp]
+  simp
+
+theorem vdcKappa_norm : ‖vdcKappa‖ = 2 * Real.pi := by
+  unfold vdcKappa
+  simp [abs_of_pos Real.pi_pos]
+
+theorem vdcKappa_ne : vdcKappa ≠ 0 := by
+  unfold vdcKappa
+  simp [Real.pi_ne_zero]
+
+theorem vdc_first_derivative (φ φ' φ'' : ℝ → ℝ) (a b lam : ℝ) (hab : a ≤ b)
+    (hlam : 0 < lam)
+    (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hφ' : ∀ x, HasDerivAt φ' (φ'' x) x)
+    (hφ'' : Continuous φ'')
+    (hge : ∀ x ∈ Set.Icc a b, lam ≤ φ' x)
+    (hmono : ∀ x ∈ Set.Icc a b, 0 ≤ φ'' x) :
+    ‖∫ x in a..b, vdcE φ x‖ ≤ 3 / (2 * Real.pi * lam) := by
+  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
+  have hφ'c : Continuous φ' :=
+    continuous_iff_continuousAt.2 fun x => (hφ' x).continuousAt
+  have hpos : ∀ x ∈ Set.Icc a b, 0 < φ' x :=
+    fun x hx => lt_of_lt_of_le hlam (hge x hx)
+  have hE : ∀ x, HasDerivAt (vdcE φ)
+      (vdcE φ x * (vdcKappa * (φ' x : ℂ))) x := by
+    intro x
+    have h1 : HasDerivAt (fun y : ℝ => (φ y : ℂ)) (φ' x : ℂ) x :=
+      (hφ x).ofReal_comp
+    have h2 : HasDerivAt (fun y : ℝ => vdcKappa * (φ y : ℂ))
+        (vdcKappa * (φ' x : ℂ)) x := h1.const_mul vdcKappa
+    exact h2.cexp
+  have hEc : Continuous (vdcE φ) :=
+    continuous_iff_continuousAt.2 fun x => (hE x).continuousAt
+  -- G and its derivative
+  let G : ℝ → ℂ := fun x => vdcE φ x / (vdcKappa * (φ' x : ℂ))
+  let cc : ℝ → ℂ := fun x => (φ'' x : ℂ) / (vdcKappa * (φ' x : ℂ) ^ 2)
+  let D : ℝ → ℂ := fun x => vdcE φ x - vdcE φ x * cc x
+  have hG : ∀ x ∈ Set.uIcc a b, HasDerivAt G (D x) x := by
+    intro x hx
+    rw [Set.uIcc_of_le hab] at hx
+    have hne : (φ' x : ℂ) ≠ 0 := by exact_mod_cast (hpos x hx).ne'
+    have hd : HasDerivAt (fun y : ℝ => vdcKappa * (φ' y : ℂ))
+        (vdcKappa * (φ'' x : ℂ)) x :=
+      ((hφ' x).ofReal_comp).const_mul vdcKappa
+    have hden : vdcKappa * (φ' x : ℂ) ≠ 0 := mul_ne_zero vdcKappa_ne hne
+    have hq := (hE x).div hd hden
+    refine hq.congr_deriv ?_
+    have hk := vdcKappa_ne
+    simp only [D, cc]
+    field_simp
+    ring
+  have hccont : ContinuousOn cc (Set.Icc a b) := by
+    apply ContinuousOn.div
+    · exact (Complex.continuous_ofReal.comp hφ'').continuousOn
+    · exact (continuous_const.mul
+        ((Complex.continuous_ofReal.comp hφ'c).pow 2)).continuousOn
+    · intro x hx
+      have hne : (φ' x : ℂ) ≠ 0 := by exact_mod_cast (hpos x hx).ne'
+      exact mul_ne_zero vdcKappa_ne (pow_ne_zero 2 hne)
+  have hEcc : ContinuousOn (fun x => vdcE φ x * cc x) (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    exact hEc.continuousOn.mul hccont
+  have hDcont : ContinuousOn D (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    exact hEc.continuousOn.sub (by
+      have := hEcc
+      rw [Set.uIcc_of_le hab] at this
+      exact this)
+  have hDint : IntervalIntegrable D volume a b :=
+    hDcont.intervalIntegrable
+  have hEccint : IntervalIntegrable (fun x => vdcE φ x * cc x) volume a b :=
+    hEcc.intervalIntegrable
+  have hFTC : ∫ x in a..b, D x = G b - G a :=
+    integral_eq_sub_of_hasDerivAt hG hDint
+  have hsplit : ∫ x in a..b, vdcE φ x =
+      (∫ x in a..b, D x) + ∫ x in a..b, vdcE φ x * cc x := by
+    rw [← intervalIntegral.integral_add hDint hEccint]
+    refine intervalIntegral.integral_congr (fun x _ => ?_)
+    simp only [D]
+    ring
+  -- bounds on G
+  have hGnorm : ∀ x ∈ Set.Icc a b, ‖G x‖ ≤ 1 / (2 * Real.pi * lam) := by
+    intro x hx
+    show ‖vdcE φ x / (vdcKappa * (φ' x : ℂ))‖ ≤ _
+    rw [norm_div, vdcE_norm, norm_mul, vdcKappa_norm, Complex.norm_real,
+      Real.norm_of_nonneg (hpos x hx).le]
+    apply one_div_le_one_div_of_le (by positivity)
+    exact mul_le_mul_of_nonneg_left (hge x hx) (by positivity)
+  -- bound on the remainder
+  have hnormcc : ∀ x ∈ Set.Icc a b,
+      ‖vdcE φ x * cc x‖ = φ'' x / (2 * Real.pi * φ' x ^ 2) := by
+    intro x hx
+    show ‖vdcE φ x * ((φ'' x : ℂ) / (vdcKappa * (φ' x : ℂ) ^ 2))‖ = _
+    rw [norm_mul, vdcE_norm, one_mul, norm_div, norm_mul, norm_pow,
+      vdcKappa_norm, Complex.norm_real, Complex.norm_real,
+      Real.norm_of_nonneg (hmono x hx), Real.norm_of_nonneg (hpos x hx).le]
+  have hH : ∀ x ∈ Set.uIcc a b,
+      HasDerivAt (fun y => -(1 / (2 * Real.pi)) * (φ' y)⁻¹)
+        (φ'' x / (2 * Real.pi * φ' x ^ 2)) x := by
+    intro x hx
+    rw [Set.uIcc_of_le hab] at hx
+    have hne : φ' x ≠ 0 := (hpos x hx).ne'
+    have h := ((hφ' x).inv hne).const_mul (-(1 / (2 * Real.pi)))
+    refine h.congr_deriv ?_
+    have hp : Real.pi ≠ 0 := Real.pi_ne_zero
+    field_simp
+  have hHcont : ContinuousOn (fun x => φ'' x / (2 * Real.pi * φ' x ^ 2))
+      (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    apply ContinuousOn.div hφ''.continuousOn
+    · exact (continuous_const.mul (hφ'c.pow 2)).continuousOn
+    · intro x hx
+      have := hpos x hx
+      positivity
+  have hHint : IntervalIntegrable
+      (fun x => φ'' x / (2 * Real.pi * φ' x ^ 2)) volume a b :=
+    hHcont.intervalIntegrable
+  have hHFTC : ∫ x in a..b, φ'' x / (2 * Real.pi * φ' x ^ 2) =
+      -(1 / (2 * Real.pi)) * (φ' b)⁻¹ - (-(1 / (2 * Real.pi)) * (φ' a)⁻¹) :=
+    integral_eq_sub_of_hasDerivAt hH hHint
+  have hTail : ‖∫ x in a..b, vdcE φ x * cc x‖ ≤ 1 / (2 * Real.pi * lam) := by
+    have h1 := intervalIntegral.norm_integral_le_integral_norm
+      (f := fun x => vdcE φ x * cc x) (a := a) (b := b) hab
+    have h2 : ∫ x in a..b, ‖vdcE φ x * cc x‖ =
+        ∫ x in a..b, φ'' x / (2 * Real.pi * φ' x ^ 2) := by
+      refine intervalIntegral.integral_congr (fun x hx => ?_)
+      rw [Set.uIcc_of_le hab] at hx
+      exact hnormcc x hx
+    rw [h2, hHFTC] at h1
+    refine h1.trans ?_
+    have hbpos : 0 < (φ' b)⁻¹ := inv_pos.mpr (hpos b ⟨hab, le_rfl⟩)
+    have hainv : (φ' a)⁻¹ ≤ lam⁻¹ := by
+      rw [← one_div, ← one_div]
+      exact one_div_le_one_div_of_le hlam (hge a ⟨le_rfl, hab⟩)
+    have h3 : 0 < 1 / (2 * Real.pi) := by positivity
+    have h4 : -(1 / (2 * Real.pi)) * (φ' b)⁻¹ -
+        (-(1 / (2 * Real.pi)) * (φ' a)⁻¹) ≤
+        (1 / (2 * Real.pi)) * lam⁻¹ := by
+      nlinarith [mul_pos h3 hbpos, mul_le_mul_of_nonneg_left hainv h3.le]
+    refine h4.trans (le_of_eq ?_)
+    field_simp
+  calc
+    ‖∫ x in a..b, vdcE φ x‖
+        = ‖(G b - G a) + ∫ x in a..b, vdcE φ x * cc x‖ := by
+      rw [hsplit, hFTC]
+    _ ≤ ‖G b - G a‖ + ‖∫ x in a..b, vdcE φ x * cc x‖ := norm_add_le _ _
+    _ ≤ (‖G b‖ + ‖G a‖) + ‖∫ x in a..b, vdcE φ x * cc x‖ := by
+      have := norm_sub_le (G b) (G a)
+      linarith
+    _ ≤ (1 / (2 * Real.pi * lam) + 1 / (2 * Real.pi * lam)) +
+          1 / (2 * Real.pi * lam) :=
+      add_le_add (add_le_add (hGnorm b ⟨hab, le_rfl⟩) (hGnorm a ⟨le_rfl, hab⟩))
+        hTail
+    _ = 3 / (2 * Real.pi * lam) := by ring
+
+end ThreeTen
+end DirichletDivisor
