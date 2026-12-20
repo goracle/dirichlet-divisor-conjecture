@@ -354,23 +354,9 @@ theorem quotientSetupAtDivision_evalsTo_quotientRoot
     rw [← hRoot]
     exact hSetupRaw
 
-  simpa [w, e, S₁, S₂, S₃, S₄, quotientSetupAtDivision] using
-    (show
-      (∃ hRun : StateTransition.EvalsTo
-        (Turing.TM2.step (highBandMinFacQuotientProgram M))
-        { l := some (Sum.inr quotientControllerMinFacReturnLabel)
-          var := state
-          stk := S }
-        (some (quotientLiftCfgOver M quotientControllerDivisionReturnLabel
-          (quotientSetupAtDivision M S factorBits (cofactorBits.length + 1))
-          (quotientConfig binaryQuotientProgram
-            (some (progNodeEntry binaryQuotientProgram)) none
-            (quotientControllerSourceStackView M
-              (quotientSetupAtDivision M S factorBits
-                (cofactorBits.length + 1)))))),
-        hRun.steps =
-          2 * factorBits.length + 2 * (cofactorBits.length + 1) + 4)
-      from ⟨hSetup, hSetupSteps⟩)
+  refine ⟨?_, ?_⟩
+  · simpa [w, e, S₁, S₂, S₃, S₄, quotientSetupAtDivision] using hSetup
+  · simpa [w, e, S₁, S₂, S₃, S₄] using hSetupSteps
 
 /-- Time the factor-save/alignment/restore/transfer setup and the complete
 compiled quotient call, starting at the actual minFac-return control state.
@@ -458,8 +444,17 @@ theorem quotientSetupAndDivision_evalsInTime
     change hQuotientRun.steps + hSetup.steps ≤ _
     have hQuotientSteps :
         hQuotientRun.steps = hQuotientTime.steps := rfl
-    rw [hQuotientSteps, hSetupCost]
-    exact Nat.add_le_add_left hQuotientTime.steps_le_m _
+    calc
+      hQuotientTime.steps + hSetup.steps ≤
+          progNodeCount binaryQuotientProgram *
+            (dividend.length * (14 * w + 21) + 7 * w + 8) +
+              (2 * factorBits.length + 2 * (cofactorBits.length + 1) + 4) :=
+        Nat.add_le_add_right hQuotientTime.steps_le_m _
+      _ =
+          (2 * factorBits.length + 2 * (cofactorBits.length + 1) + 4) +
+            progNodeCount binaryQuotientProgram *
+              (dividend.length * (14 * w + 21) + 7 * w + 8) :=
+        Nat.add_comm _ _
 
   refine ⟨finalState, ?_⟩
   have hBoundEq :
