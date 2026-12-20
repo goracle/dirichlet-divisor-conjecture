@@ -233,3 +233,4 @@ The active direct-frequency architecture is collected under
 `DirichletDivisor.FrequencyLocalized`. It keeps the exact Riesz/Bernoulli reduction,
 frequency-first regrouping, low-side cost, and smooth high-band Poisson kernel together.
 -/
+import DirichletDivisor.FrequencyLocalized.CubicSaddleGaussBase
