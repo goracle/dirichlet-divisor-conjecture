@@ -57,22 +57,13 @@ private theorem listLoop_globalState_evalsTo
   induction bits generalizing s state with
   | nil =>
       intro hInv
-      refine ⟨?_, rfl⟩
-      refine ⟨1, ?_⟩
-      first
-        | exact hDone s state hInv
-        | simpa [Function.iterate_one, flip, Option.bind] using hDone s state hInv
+      refine ⟨evalsTo_of_step step _ _ (hDone s state hInv), ?_⟩
+      rfl
   | cons x xs ih =>
       intro hInv
       obtain ⟨hHeadEq, hInv'⟩ := hCons s state x xs hInv
-      have hHead : StateTransition.EvalsTo step
-          (active s state (x :: xs))
-          (some (active (pushState s x xs)
-            (nextState s state x xs) xs)) := by
-        refine ⟨1, ?_⟩
-        first
-          | exact hHeadEq
-          | simpa [Function.iterate_one, flip, Option.bind] using hHeadEq
+      let hHead := evalsTo_of_step step _ _ hHeadEq
+      have hHeadSteps : hHead.steps = 1 := rfl
       obtain ⟨hTail, hTailSteps⟩ :=
         ih (pushState s x xs) (nextState s state x xs) hInv'
       rw [hRun s x xs]
@@ -81,8 +72,8 @@ private theorem listLoop_globalState_evalsTo
         (active (pushState s x xs) (nextState s state x xs) xs)
         (some (finish (runState (pushState s x xs) xs)))
         hHead hTail, ?_⟩
-      change hTail.steps + 1 = (x :: xs).length + 1
-      rw [hTailSteps]
+      change hTail.steps + hHead.steps = (x :: xs).length + 1
+      rw [hHeadSteps, hTailSteps]
       simp
 
 /-- Run the persistent next-input loop from an arbitrary global internal
@@ -149,9 +140,9 @@ theorem quotientRestartLoadInput_evalsTo_from_global_state
         M phase (by decide) state S
     rw [hSource] at hLift
     simpa [active, finish, runState, persistentLoadInputRunStacks,
-      persistentLoadInputDoneStacks, persistentControllerLiftCfgRouted,
-      persistentControllerTargetLabel, persistentControllerEmbedState,
-      persistentControllerLiftStacks,
+      persistentLoadInputDoneStacks, highBandMinFacPersistentCfg,
+      persistentControllerLiftCfgRouted, persistentControllerTargetLabel,
+      persistentControllerEmbedState, persistentControllerLiftStacks,
       persistentControllerRouteMainThroughDividend, phase] using hLift
 
   have hCons : ∀ S state x xs, Inv S (x :: xs) →
@@ -173,8 +164,9 @@ theorem quotientRestartLoadInput_evalsTo_from_global_state
           some (active (pushState S x xs)
             (nextState S state x xs) xs) := by
       simpa [active, pushState, nextState, persistentLoadInputPushStacks,
-        persistentControllerLiftCfgRouted, persistentControllerTargetLabel,
-        persistentControllerEmbedState, persistentControllerLiftStacks,
+        highBandMinFacPersistentCfg, persistentControllerLiftCfgRouted,
+        persistentControllerTargetLabel, persistentControllerEmbedState,
+        persistentControllerLiftStacks,
         persistentControllerRouteMainThroughDividend, phase] using hLift
     have hInv' : Inv (pushState S x xs) xs := by
       have hNe : persistentNextInputStack M ≠ persistentInputStack M :=
@@ -240,7 +232,7 @@ theorem quotientRestartLoadInput_evalsTo
       M S₀ state loadWord hNext'
 
   rw [hLift] at hRun
-  exact ⟨hRun, hSteps⟩
+  exact ⟨hRun, by simpa [loadWord] using hSteps⟩
 
 end HighBandBinaryQuotientTM2RestartLoadTime
 end ThreeTen
