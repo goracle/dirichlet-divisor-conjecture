@@ -147,32 +147,6 @@ theorem quotientPrepareDividendDoneStacks_preserves
     ((Function.update_of_ne hDividend _ _).trans
       (Function.update_of_ne hCofactor _ _))
 
-/-- The complete dividend-preparation snapshot preserves every wrapper stack
-outside its cofactor, dividend, and width resources. -/
-theorem quotientPrepareDividendRunStacks_preserves
-    (M : HighBandMinFacMachine)
-    (S : QuotientControllerGadgetStacks M) (bits : List Bool)
-    (k : HighBandMinFacQuotientStackIndex M)
-    (hCofactor : k ≠ persistentCofactor M)
-    (hDividend : k ≠ quotientStack M quotientDividendNRIndex)
-    (hWidth : k ≠ quotientStack M quotientDividendWidthIndex) :
-    quotientPrepareDividendRunStacks M S bits k = S k := by
-  classical
-  induction bits generalizing S with
-  | nil =>
-      simpa [quotientPrepareDividendRunStacks] using
-        quotientPrepareDividendDoneStacks_preserves
-          M S k hCofactor hDividend hWidth
-  | cons bit bits ih =>
-      change quotientPrepareDividendRunStacks M
-        (quotientPrepareDividendPushStacks M S bit bits) bits k = S k
-      calc
-        _ = quotientPrepareDividendPushStacks M S bit bits k :=
-          ih (quotientPrepareDividendPushStacks M S bit bits)
-        _ = S k :=
-          quotientPrepareDividendPushStacks_preserves
-            M S bit bits k hCofactor hDividend hWidth
-
 /-- The terminal snapshot has an empty persistent cofactor. -/
 theorem quotientPrepareDividendDoneStacks_cofactor
     (M : HighBandMinFacMachine)
@@ -338,6 +312,32 @@ noncomputable def quotientPrepareDividendRunStacks
   | bit :: bits =>
       quotientPrepareDividendRunStacks M
         (quotientPrepareDividendPushStacks M S bit bits) bits
+
+/-- The complete dividend-preparation snapshot preserves every wrapper stack
+outside its cofactor, dividend, and width resources. -/
+theorem quotientPrepareDividendRunStacks_preserves
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M) (bits : List Bool)
+    (k : HighBandMinFacQuotientStackIndex M)
+    (hCofactor : k ≠ persistentCofactor M)
+    (hDividend : k ≠ quotientStack M quotientDividendNRIndex)
+    (hWidth : k ≠ quotientStack M quotientDividendWidthIndex) :
+    quotientPrepareDividendRunStacks M S bits k = S k := by
+  classical
+  induction bits generalizing S with
+  | nil =>
+      simpa [quotientPrepareDividendRunStacks] using
+        quotientPrepareDividendDoneStacks_preserves
+          M S k hCofactor hDividend hWidth
+  | cons bit bits ih =>
+      change quotientPrepareDividendRunStacks M
+        (quotientPrepareDividendPushStacks M S bit bits) bits k = S k
+      calc
+        _ = quotientPrepareDividendPushStacks M S bit bits k :=
+          ih (quotientPrepareDividendPushStacks M S bit bits)
+        _ = S k :=
+          quotientPrepareDividendPushStacks_preserves
+            M S bit bits k hCofactor hDividend hWidth
 
 /-- The preparation loop empties the persistent cofactor stack. -/
 theorem quotientPrepareDividendRunStacks_cofactor
