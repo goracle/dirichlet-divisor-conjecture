@@ -304,14 +304,22 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
   have hSretAccumulator :
       Sret (factorAccumulator M) = S (factorAccumulator M) := by
     change base (.inl (false, true)) = S (factorAccumulator M)
-    simpa [base, SPrepared] using hPreparedAccumulator
+    first
+      | exact hPreparedAccumulator
+      | simpa [base, SPrepared] using hPreparedAccumulator
 
   have hOther :
       ∀ k : M.machine.tm.K, k ≠ M.machine.tm.k₁ →
         Sret (Sum.inl k) = [] := by
     intro k hk
-    simp [Sret, quotientMinFacStacksOver,
-      highBand_minFac_halt_other_stack_empty M q k hk]
+    have h := highBand_minFac_halt_other_stack_empty M q k hk
+    first
+      | (show quotientMinFacStacksOver M base c₁.stk (Sum.inl k) = []
+         simp only [quotientMinFacStacksOver]
+         exact h)
+      | (simp [Sret, quotientMinFacStacksOver]
+         exact h)
+      | simp [Sret, quotientMinFacStacksOver, c₁, h]
 
   have hCofactorSetup :
       S₄ (persistentCofactor M) = [] := by
@@ -340,7 +348,10 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
 
   have hSPostAccumulator :
       SPost (factorAccumulator M) = S₄ (factorAccumulator M) := by
-    simp [SPost, quotientResultWrapperStacks, quotientLiftStacksOver]
+    first
+      | rfl
+      | simp [SPost, quotientResultWrapperStacks, quotientLiftStacksOver,
+          factorAccumulator]
 
   have hquotientPos : 0 < q / Nat.minFac q :=
     Nat.div_pos (Nat.minFac_le hq) (Nat.minFac_pos q)
