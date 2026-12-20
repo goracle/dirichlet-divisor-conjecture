@@ -183,5 +183,72 @@ theorem ray_cubic_norm_le (j : ℕ) (c x r : ℝ) (hr : 0 ≤ r) (hx : 1 / 4 ≤
     mul_le_mul_of_nonneg_left hx (by positivity : (0 : ℝ) ≤ Real.pi * r), Real.pi_pos,
     mul_nonneg Real.pi_pos.le hr]
 
+/-- `r^j e^{-r/2} ≤ 4^j j! e^{-r/4}`. -/
+theorem pow_mul_exp_neg_half_le (j : ℕ) (r : ℝ) (hr : 0 ≤ r) :
+    r ^ j * Real.exp (-(r / 2)) ≤ 4 ^ j * (j.factorial : ℝ) * Real.exp (-(r / 4)) := by
+  have h := Real.pow_div_factorial_le_exp (r / 4) (by positivity) j
+  have hf : (0 : ℝ) < (j.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos j
+  have h1 : r ^ j ≤ 4 ^ j * (j.factorial : ℝ) * Real.exp (r / 4) := by
+    rw [div_pow, div_le_iff₀ hf] at h
+    have : r ^ j = 4 ^ j * ((r / 4) ^ j) := by rw [div_pow]; field_simp
+    rw [this]
+    calc 4 ^ j * (r / 4) ^ j ≤ 4 ^ j * (Real.exp (r / 4) * (j.factorial : ℝ)) :=
+          mul_le_mul_of_nonneg_left (by simpa [div_pow] using h) (by positivity)
+      _ = 4 ^ j * (j.factorial : ℝ) * Real.exp (r / 4) := by ring
+  calc r ^ j * Real.exp (-(r / 2))
+      ≤ (4 ^ j * (j.factorial : ℝ) * Real.exp (r / 4)) * Real.exp (-(r / 2)) :=
+        mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
+    _ = 4 ^ j * (j.factorial : ℝ) * Real.exp (-(r / 4)) := by
+        rw [mul_assoc, ← Real.exp_add]
+        congr 2
+        ring
+
+/-- **Tail of the ray integral.**  For `x ≥ 1/4` and `|c| R² ≤ 1/36`, the part of the ray integral
+beyond `r = T` is at most `4^(j+1) j! e^{-T/4}`. -/
+theorem ray_tail_integral_le (j : ℕ) (c x T R : ℝ) (hT : 0 ≤ T) (hTR : T ≤ R)
+    (hx : 1 / 4 ≤ x) (hc : |c| * R ^ 2 ≤ 1 / 36) :
+    ‖∫ r in T..R, ((r : ℂ) * omega6) ^ j * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        ((c : ℂ) * ((r : ℂ) * omega6) ^ 3 - (x : ℂ) * ((r : ℂ) * omega6)))‖ ≤
+      4 ^ (j + 1) * (j.factorial : ℝ) * Real.exp (-(T / 4)) := by
+  have hcont : Continuous fun r : ℝ => ((r : ℂ) * omega6) ^ j *
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        ((c : ℂ) * ((r : ℂ) * omega6) ^ 3 - (x : ℂ) * ((r : ℂ) * omega6))) := by
+    fun_prop
+  have hpt : ∀ r ∈ Set.Icc T R, ‖((r : ℂ) * omega6) ^ j * Complex.exp (2 * (Real.pi : ℂ) *
+      Complex.I * ((c : ℂ) * ((r : ℂ) * omega6) ^ 3 - (x : ℂ) * ((r : ℂ) * omega6)))‖ ≤
+      4 ^ j * (j.factorial : ℝ) * Real.exp (-(r / 4)) := by
+    intro r hr
+    have hr0 : 0 ≤ r := hT.trans hr.1
+    have hcr : |c| * r ^ 2 ≤ 1 / 36 := by
+      refine le_trans (mul_le_mul_of_nonneg_left ?_ (abs_nonneg c)) hc
+      exact pow_le_pow_left₀ hr0 hr.2 2
+    exact (ray_cubic_norm_le j c x r hr0 hx hcr).trans (pow_mul_exp_neg_half_le j r hr0)
+  have hderiv : ∀ r ∈ Set.uIcc T R,
+      HasDerivAt (fun r : ℝ => -4 * Real.exp (-(r / 4))) (Real.exp (-(r / 4))) r := by
+    intro r _
+    have h1 : HasDerivAt (fun r : ℝ => -(r / 4)) (-(1 / 4)) r :=
+      ((hasDerivAt_id r).div_const 4).neg
+    have h2 := (h1.exp).const_mul (-4)
+    convert h2 using 1
+    ring
+  have hint : IntervalIntegrable (fun r : ℝ => Real.exp (-(r / 4))) MeasureTheory.volume T R :=
+    (by fun_prop : Continuous fun r : ℝ => Real.exp (-(r / 4))).intervalIntegrable _ _
+  have hI : ∫ r in T..R, Real.exp (-(r / 4)) = -4 * Real.exp (-(R / 4)) - -4 * Real.exp (-(T / 4)) :=
+    integral_eq_sub_of_hasDerivAt hderiv hint
+  have hK : 0 ≤ 4 ^ j * (j.factorial : ℝ) := by positivity
+  calc _ ≤ ∫ r in T..R, ‖((r : ℂ) * omega6) ^ j * Complex.exp (2 * (Real.pi : ℂ) *
+        Complex.I * ((c : ℂ) * ((r : ℂ) * omega6) ^ 3 - (x : ℂ) * ((r : ℂ) * omega6)))‖ :=
+        intervalIntegral.norm_integral_le_integral_norm hTR
+    _ ≤ ∫ r in T..R, 4 ^ j * (j.factorial : ℝ) * Real.exp (-(r / 4)) := by
+        refine intervalIntegral.integral_mono_on hTR ?_ (hint.const_mul _) fun r hr => hpt r hr
+        exact hcont.norm.intervalIntegrable _ _
+    _ = 4 ^ j * (j.factorial : ℝ) * (-4 * Real.exp (-(R / 4)) - -4 * Real.exp (-(T / 4))) := by
+        rw [intervalIntegral.integral_const_mul, hI]
+    _ ≤ 4 ^ (j + 1) * (j.factorial : ℝ) * Real.exp (-(T / 4)) := by
+        have hR := (Real.exp_pos (-(R / 4))).le
+        have : 4 ^ (j + 1) = 4 ^ j * (4 : ℝ) := by ring
+        rw [this]
+        nlinarith [mul_nonneg hK hR, Real.exp_pos (-(T / 4))]
+
 end ThreeTen
 end DirichletDivisor
