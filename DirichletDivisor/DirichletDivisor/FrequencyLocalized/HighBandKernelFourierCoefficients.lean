@@ -112,7 +112,6 @@ theorem highBandKernelPeriodicFourierCoeff_eq
   rw [AddCircle.fourierCoeffOn_eq_integral
     (f := highBandKernelPeriodicIntegrand ξ) (n := n)
     (hab := show (2 / 3 : ℝ) < 2 by norm_num)]
-  simp only [smul_eq_mul]
   have hpoint :
       ∀ v ∈ Set.uIcc (2 / 3 : ℝ) 2,
         AddCircle.fourier (-n) (v : AddCircle (2 - 2 / 3 : ℝ)) •
@@ -124,7 +123,7 @@ theorem highBandKernelPeriodicFourierCoeff_eq
     rw [AddCircle.fourier_coe_apply, smul_eq_mul,
       highBandKernelPeriodicIntegrand]
     have hphase :
-        (2 * Real.pi * Complex.I * (-(n : ℤ)) * v /
+        (2 * Real.pi * Complex.I * ((-n : ℤ) : ℂ) * v /
             (2 - 2 / 3 : ℝ)) +
           (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I) =
           (((2 * Real.pi *
@@ -135,19 +134,19 @@ theorem highBandKernelPeriodicFourierCoeff_eq
       ring
     calc
       Complex.exp
-          (2 * Real.pi * Complex.I * (-(n : ℤ)) * v /
+          (2 * Real.pi * Complex.I * ((-n : ℤ) : ℂ) * v /
             (2 - 2 / 3 : ℝ)) *
           (((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
             Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I))
         = ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
             (Complex.exp
-              (2 * Real.pi * Complex.I * (-(n : ℤ)) * v /
+              (2 * Real.pi * Complex.I * ((-n : ℤ) : ℂ) * v /
                 (2 - 2 / 3 : ℝ)) *
              Complex.exp (((2 * Real.pi * ξ * v : ℝ) : ℂ) *
                Complex.I)) := by ring
       _ = ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ) *
             Complex.exp
-              ((2 * Real.pi * Complex.I * (-(n : ℤ)) * v /
+              ((2 * Real.pi * Complex.I * ((-n : ℤ) : ℂ) * v /
                   (2 - 2 / 3 : ℝ)) +
                 (((2 * Real.pi * ξ * v : ℝ) : ℂ) * Complex.I)) := by
               rw [← Complex.exp_add]
@@ -166,7 +165,7 @@ theorem highBandKernelPeriodicFourierCoeff_eq
     intro v hv
     exact hpoint v hv
   rw [hintegral]
-  norm_num [highBandKernelComplexFourier, highBandKernelPeriodicIntegrand,
+  norm_num [Complex.real_smul, highBandKernelComplexFourier, highBandKernelPeriodicIntegrand,
     highBandKernelPeriod]
 
 /-- Gevrey decay of the Fourier coefficients, inherited directly from the
