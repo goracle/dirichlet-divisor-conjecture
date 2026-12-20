@@ -548,8 +548,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     refine ⟨terminalFinal, hBranch'.steps, ?_, Or.inl rfl, ?_, ?_⟩
     · exact ⟨⟨⟨hAll.steps, hAll.evals_in_steps⟩, hAllBound⟩⟩
     · exact Or.inl ⟨rfl, hterminal, hTerminalAccumulator⟩
-    · simpa [cofactorBits, width] using hBranch'Bound
-    · have hTerminalCopy :
+    · refine ⟨by simpa [cofactorBits, width] using hBranch'Bound, ?_⟩
+      have hTerminalCopy :
           terminalFinal.stk (persistentCopyScratch M) =
             SPost (persistentCopyScratch M) := by
         simp [terminalFinal, quotientOneTerminalDispatchStacks,
@@ -708,8 +708,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     · exact Or.inr (Or.inl ⟨tail, rfl, rfl, hEncoding,
         hEvenQuotientEmpty, hEvenMinFacEmpty, hEvenNext,
         hEvenCofactor, hEvenAccumulator⟩)
-    · simpa [cofactorBits, width] using hBranch'Bound
-    · have hDispatchCopy :=
+    · refine ⟨by simpa [cofactorBits, width] using hBranch'Bound, ?_⟩
+      have hDispatchCopy :=
         quotientEvenNonterminalDispatchStacks_preserves_copyScratch
           M SPost tail
       have hFinalCopy :
@@ -876,8 +876,8 @@ theorem quotientRestartFactorRoundAndDispatch_evalsInTime
     · exact Or.inr (Or.inr ⟨bit, tail, rfl, rfl, hEncoding,
         hOddQuotientEmpty, hOddMinFacEmpty, hOddNext,
         hOddCofactor, hOddAccumulator⟩)
-    · simpa [cofactorBits, width] using hBranch'Bound
-    · have hDispatchCopy :=
+    · refine ⟨by simpa [cofactorBits, width] using hBranch'Bound, ?_⟩
+      have hDispatchCopy :=
         quotientOddAfterSecondScratchPush_preserves_copyScratch
           M SPost bit tail
       have hFinalCopy :
