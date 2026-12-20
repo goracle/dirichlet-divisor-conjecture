@@ -36,6 +36,17 @@ kept source-compatible with the existing `DirichletDivisor` and
 | `QuadMomentBridge` | Dictionary steps 1-2 of the evaluator-contract note, exact: key reduction mod `K`, `K²`; endpoint phase `=1`; `F(K,j;q₁/K,q₂/K²) = moment + 1`; `quadMomentSpec_of_paper` turns a paper-form evaluator (accuracy on `a,b∈[0,1)`) into `QuadMomentSpec` |
 | `Costs`, `CostPlan`, `LowSide` | Counted-call cost ledger and the low-side Sladkey charge |
 
+## Recent high-mode factoring bridge
+
+`HighBandFactorizationMachineBridge` connects the validated public-input
+repeated-factorization TM2 output/time theorem to the once-per-product
+high-band work ledger. For each positive product m, it charges the actual
+whole-factorization TM2 runtime, then separately charges the proved
+schoolbook divisor-expansion bit cost and active-band divisor enumeration.
+The result remains conditional on the external single-call
+`Nat.minFac` subexponential-time contract. The new bridge is source-added
+and awaits the next local full-build confirmation.
+
 ## Shared dependencies left in place
 
 `Gevrey` and `FsDecay` remain general analytic infrastructure. Smoothing-defect,
