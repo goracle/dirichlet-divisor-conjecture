@@ -21,18 +21,37 @@ namespace ThreeTen
 private noncomputable def highBandFourierCoefficientDecayConstant : ℝ :=
   highBandAliasDecayConstant * Real.sqrt ((3 / 4 : ℝ) / 2)
 
-private def highBandFourierCoefficientLeadingConstant : ℝ :=
+private noncomputable def highBandFourierCoefficientLeadingConstant : ℝ :=
   (3 / 4 : ℝ) * highBandAliasFourierConstant
 
 private theorem highBandFourierCoefficientDecayConstant_pos :
     0 < highBandFourierCoefficientDecayConstant := by
   unfold highBandFourierCoefficientDecayConstant
-  positivity
+  exact mul_pos highBandAliasDecayConstant_pos (Real.sqrt_pos.mpr (by norm_num))
 
 private theorem highBandFourierCoefficientLeadingConstant_nonneg :
     0 ≤ highBandFourierCoefficientLeadingConstant := by
   unfold highBandFourierCoefficientLeadingConstant
-  positivity
+  exact mul_nonneg (by norm_num) highBandAliasFourierConstant_pos.le
+
+private theorem highBand_aux_neg (ξ A : ℝ) (h : 2 * |ξ| ≤ A) :
+    ξ - A ≤ 0 ∧ A / 2 ≤ |ξ - A| := by
+  have h0 := abs_nonneg ξ
+  have h1 := le_abs_self ξ
+  have h2 := neg_abs_le ξ
+  have hn : ξ - A ≤ 0 := by linarith
+  refine ⟨hn, ?_⟩
+  rw [abs_of_nonpos hn]
+  linarith
+
+private theorem highBand_aux_pos (ξ A B : ℝ) (h : 2 * |ξ| ≤ A) (hAB : A ≤ B) :
+    0 ≤ ξ + B ∧ A / 2 ≤ |ξ + B| := by
+  have h0 := abs_nonneg ξ
+  have h2 := neg_abs_le ξ
+  have hn : 0 ≤ ξ + B := by linarith
+  refine ⟨hn, ?_⟩
+  rw [abs_of_nonneg hn]
+  linarith
 
 private theorem highBand_nat_pow_inv_summable :
     Summable (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) := by
@@ -47,13 +66,14 @@ private theorem highBandKernelComplexFourier_sub_nat_summable
   let c : ℝ := highBandFourierCoefficientDecayConstant
   let C : ℝ := highBandAliasFourierConstant
   have hα : 0 < α := by norm_num [α]
-  have hc : 0 < c := by positivity
+  have hc : 0 < c := highBandFourierCoefficientDecayConstant_pos
   obtain ⟨N, hN⟩ := exists_nat_gt (2 * |ξ| / α)
   have hfrequency : ∀ᶠ n : ℕ in Filter.atTop,
       2 * |ξ| ≤ α * (n : ℝ) := by
     filter_upwards [Filter.eventually_ge_atTop N] with n hn
     have hnR : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    exact (div_le_iff₀ hα).mp (le_trans (le_of_lt hN) hnR)
+    have h := (div_le_iff₀ hα).mp (le_trans (le_of_lt hN) hnR)
+    linarith
   have hexp := highBand_exp_neg_sqrt_nat_le_inv_sq_eventually c hc
   have hbound : ∀ᶠ n : ℕ in Filter.atTop,
       ‖highBandKernelComplexFourier (ξ - α * (n : ℝ))‖ ≤
@@ -65,14 +85,7 @@ private theorem highBandKernelComplexFourier_sub_nat_summable
 
     have hξlo : -|ξ| ≤ ξ := neg_abs_le ξ
     have hξhi : ξ ≤ |ξ| := le_abs_self ξ
-    have hnonpos : ξ - α * (n : ℝ) ≤ 0 := by
-      have : |ξ| ≤ α * (n : ℝ) / 2 := by linarith
-      linarith
-    have hfreqAbs :
-        α * (n : ℝ) / 2 ≤ |ξ - α * (n : ℝ)| := by
-      rw [abs_of_nonpos hnonpos]
-      have : |ξ| ≤ α * (n : ℝ) / 2 := by linarith
-      linarith
+    obtain ⟨hnonpos, hfreqAbs⟩ := highBand_aux_neg ξ (α * (n : ℝ)) hfreq
     have hsqrtFreq :
         Real.sqrt (α / 2) * Real.sqrt (n : ℝ) ≤
           Real.sqrt |ξ - α * (n : ℝ)| := by
@@ -101,11 +114,11 @@ private theorem highBandKernelComplexFourier_sub_nat_summable
         Real.exp (-(highBandAliasDecayConstant *
           Real.sqrt |ξ - α * (n : ℝ)|)) ≤
           Real.exp (-c * Real.sqrt (n : ℝ)) :=
-      Real.exp_le_exp.mpr (neg_le_neg hscaled)
+      Real.exp_le_exp.mpr (by rw [neg_mul]; exact neg_le_neg hscaled)
     have hfourier :=
       highBandKernelComplexFourier_norm_le_exp
         (ξ - α * (n : ℝ))
-    have hconst : 0 ≤ C := by positivity
+    have hconst : 0 ≤ C := highBandAliasFourierConstant_pos.le
     calc
       ‖highBandKernelComplexFourier (ξ - α * (n : ℝ))‖
           ≤ C * Real.exp (-(highBandAliasDecayConstant *
@@ -134,13 +147,14 @@ private theorem highBandKernelComplexFourier_add_succ_nat_summable
   let c : ℝ := highBandFourierCoefficientDecayConstant
   let C : ℝ := highBandAliasFourierConstant
   have hα : 0 < α := by norm_num [α]
-  have hc : 0 < c := by positivity
+  have hc : 0 < c := highBandFourierCoefficientDecayConstant_pos
   obtain ⟨N, hN⟩ := exists_nat_gt (2 * |ξ| / α)
   have hfrequency : ∀ᶠ n : ℕ in Filter.atTop,
       2 * |ξ| ≤ α * (n : ℝ) := by
     filter_upwards [Filter.eventually_ge_atTop N] with n hn
     have hnR : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    exact (div_le_iff₀ hα).mp (le_trans (le_of_lt hN) hnR)
+    have h := (div_le_iff₀ hα).mp (le_trans (le_of_lt hN) hnR)
+    linarith
   have hexp := highBand_exp_neg_sqrt_nat_le_inv_sq_eventually c hc
   have hbound : ∀ᶠ n : ℕ in Filter.atTop,
       ‖highBandKernelComplexFourier
@@ -153,21 +167,10 @@ private theorem highBandKernelComplexFourier_add_succ_nat_summable
 
     have hξlo : -|ξ| ≤ ξ := neg_abs_le ξ
     have hξhi : ξ ≤ |ξ| := le_abs_self ξ
-    have hnonneg : 0 ≤ ξ + α * ((n + 1 : ℕ) : ℝ) := by
-      have hnplus : (n : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by
-        exact_mod_cast Nat.le_succ n
-      have hlarge : 2 * |ξ| ≤ α * ((n + 1 : ℕ) : ℝ) :=
-        le_trans hfreq (mul_le_mul_of_nonneg_left hnplus hα.le)
-      linarith
-    have hfreqAbs :
-        α * (n : ℝ) / 2 ≤
-          |ξ + α * ((n + 1 : ℕ) : ℝ)| := by
-      rw [abs_of_nonneg hnonneg]
-      have hnplus : (n : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by
-        exact_mod_cast Nat.le_succ n
-      have hlarge : 2 * |ξ| ≤ α * ((n + 1 : ℕ) : ℝ) :=
-        le_trans hfreq (mul_le_mul_of_nonneg_left hnplus hα.le)
-      linarith
+    have hnplus : (n : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by
+      exact_mod_cast Nat.le_succ n
+    obtain ⟨hnonneg, hfreqAbs⟩ := highBand_aux_pos ξ (α * (n : ℝ))
+      (α * ((n + 1 : ℕ) : ℝ)) hfreq (mul_le_mul_of_nonneg_left hnplus hα.le)
     have hsqrtFreq :
         Real.sqrt (α / 2) * Real.sqrt (n : ℝ) ≤
           Real.sqrt |ξ + α * ((n + 1 : ℕ) : ℝ)| := by
@@ -193,11 +196,11 @@ private theorem highBandKernelComplexFourier_add_succ_nat_summable
         Real.exp (-(highBandAliasDecayConstant *
           Real.sqrt |ξ + α * ((n + 1 : ℕ) : ℝ)|)) ≤
           Real.exp (-c * Real.sqrt (n : ℝ)) :=
-      Real.exp_le_exp.mpr (neg_le_neg hscaled)
+      Real.exp_le_exp.mpr (by rw [neg_mul]; exact neg_le_neg hscaled)
     have hfourier :=
       highBandKernelComplexFourier_norm_le_exp
         (ξ + α * ((n + 1 : ℕ) : ℝ))
-    have hconst : 0 ≤ C := by positivity
+    have hconst : 0 ≤ C := highBandAliasFourierConstant_pos.le
     calc
       ‖highBandKernelComplexFourier
           (ξ + α * ((n + 1 : ℕ) : ℝ))‖
@@ -238,20 +241,21 @@ theorem highBandKernelPeriodicFourierCoeff_summable
     exact Summable.of_norm_bounded
       (h.mul_left (3 / 4 : ℝ)) hcoeff
   · have h := highBandKernelComplexFourier_add_succ_nat_summable ξ
+    have h' : Summable (fun n : ℕ =>
+        ‖highBandKernelComplexFourier (ξ + (3 / 4 : ℝ) * (n : ℝ))‖) :=
+      (summable_nat_add_iff 1).mp h
     have hcoeff : ∀ n : ℕ,
-        ‖highBandKernelPeriodicFourierCoeff ξ (-((n : ℤ) + 1))‖ ≤
+        ‖highBandKernelPeriodicFourierCoeff ξ (-(n : ℤ))‖ ≤
           (3 / 4 : ℝ) *
-            ‖highBandKernelComplexFourier
-              (ξ + (3 / 4 : ℝ) * ((n + 1 : ℕ) : ℝ))‖ := by
+            ‖highBandKernelComplexFourier (ξ + (3 / 4 : ℝ) * (n : ℝ))‖ := by
       intro n
-      rw [highBandKernelPeriodicFourierCoeff_eq]
-      rw [Int.cast_neg, Int.cast_add, Int.cast_natCast]
+      have e : ξ - (3 / 4 : ℝ) * ((-(n : ℤ) : ℤ) : ℝ) = ξ + (3 / 4 : ℝ) * (n : ℝ) := by
+        push_cast; ring
+      rw [highBandKernelPeriodicFourierCoeff_eq, e]
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
         abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 4)]
-      ring_nf
-      exact le_rfl
     exact Summable.of_norm_bounded
-      (h.mul_left (3 / 4 : ℝ)) hcoeff
+      (h'.mul_left (3 / 4 : ℝ)) hcoeff
 
 end ThreeTen
 end DirichletDivisor
