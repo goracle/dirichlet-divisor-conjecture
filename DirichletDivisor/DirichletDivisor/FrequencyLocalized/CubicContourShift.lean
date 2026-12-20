@@ -128,5 +128,56 @@ theorem cubic_contour_shift (j : ℕ) (c x K : ℝ) (p : ℂ) :
                 (x : ℂ) * (p + (t : ℂ) * ((K : ℂ) - p))))) * ((K : ℂ) - p) :=
   real_segment_integral_eq_two_segments _ (cubic_integrand_differentiable j c x) K p
 
+/-! ### Decay on the ray at angle `-π/6` -/
+
+/-- `ω = e^{-iπ/6} = √3/2 - i/2`. -/
+noncomputable def omega6 : ℂ := ⟨Real.sqrt 3 / 2, -1 / 2⟩
+
+theorem omega6_norm : ‖omega6‖ = 1 := by
+  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hn : Complex.normSq omega6 = 1 := by
+    simp only [Complex.normSq_apply, omega6]
+    nlinarith [h3]
+  have h2 : ‖omega6‖ ^ 2 = 1 := by rw [Complex.sq_norm]; exact hn
+  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).1 h2
+
+theorem omega6_cube : omega6 ^ 3 = -Complex.I := by
+  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  apply Complex.ext
+  · simp [pow_succ, omega6, Complex.mul_re, Complex.mul_im]
+    nlinarith [h3]
+  · simp [pow_succ, omega6, Complex.mul_re, Complex.mul_im]
+    nlinarith [h3]
+
+/-- On the ray `y = r ω`, the cubic integrand has modulus `r^j exp(2π c r³ - π x r)`. -/
+theorem ray_cubic_norm (j : ℕ) (c x r : ℝ) (hr : 0 ≤ r) :
+    ‖((r : ℂ) * omega6) ^ j * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        ((c : ℂ) * ((r : ℂ) * omega6) ^ 3 - (x : ℂ) * ((r : ℂ) * omega6)))‖ =
+      r ^ j * Real.exp (2 * Real.pi * c * r ^ 3 - Real.pi * x * r) := by
+  rw [norm_mul, norm_pow, norm_mul, Complex.norm_real, omega6_norm, mul_one,
+    Real.norm_eq_abs, abs_of_nonneg hr, Complex.norm_exp]
+  congr 2
+  rw [mul_pow, omega6_cube]
+  simp [omega6, Complex.mul_re, Complex.mul_im]
+  ring_nf
+
+/-- Exponential decay on the ray when `x ≥ 1/4` and `|c| r² ≤ 1/36`. -/
+theorem ray_cubic_norm_le (j : ℕ) (c x r : ℝ) (hr : 0 ≤ r) (hx : 1 / 4 ≤ x)
+    (hc : |c| * r ^ 2 ≤ 1 / 36) :
+    ‖((r : ℂ) * omega6) ^ j * Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
+        ((c : ℂ) * ((r : ℂ) * omega6) ^ 3 - (x : ℂ) * ((r : ℂ) * omega6)))‖ ≤
+      r ^ j * Real.exp (-(r / 2)) := by
+  rw [ray_cubic_norm j c x r hr]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (pow_nonneg hr j)
+  have hpi := Real.pi_gt_three
+  have h1 : c * r ^ 3 ≤ r / 36 := by
+    have : c * r ^ 3 ≤ |c| * r ^ 2 * r := by
+      calc c * r ^ 3 ≤ |c| * r ^ 3 := mul_le_mul_of_nonneg_right (le_abs_self c) (by positivity)
+        _ = |c| * r ^ 2 * r := by ring
+    nlinarith [mul_le_mul_of_nonneg_right hc hr]
+  nlinarith [mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 2 * Real.pi),
+    mul_le_mul_of_nonneg_left hx (by positivity : (0 : ℝ) ≤ Real.pi * r), Real.pi_pos,
+    mul_nonneg Real.pi_pos.le hr]
+
 end ThreeTen
 end DirichletDivisor
