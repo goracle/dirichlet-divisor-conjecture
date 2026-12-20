@@ -248,5 +248,24 @@ theorem highBandKernelCharacterAverage_eq
         _ = 0 := hsumRangeZero
     simp [hsum, hd]
 
+
+
+/-- After evaluating the finite character averages, only Fourier modes
+divisible by M survive. This is the exact finite-sample alias identity
+before reindexing the surviving modes by their quotient. -/
+theorem highBandKernelDiscreteMean_eq_multiples_filtered_tsum
+    (M : ℕ) (hM : 0 < M) (ξ : ℝ)
+    (hcoeff : Summable (highBandKernelPeriodicFourierCoeff ξ)) :
+    highBandKernelDiscreteMean M ξ =
+      ∑' n : ℤ,
+        if (M : ℤ) ∣ n then
+          highBandKernelPeriodicFourierCoeff ξ n
+        else 0 := by
+  rw [highBandKernelDiscreteMean_eq_tsum M ξ hcoeff]
+  apply tsum_congr
+  intro n
+  rw [highBandKernelCharacterAverage_eq M hM n]
+  split_ifs <;> simp
+
 end ThreeTen
 end DirichletDivisor
