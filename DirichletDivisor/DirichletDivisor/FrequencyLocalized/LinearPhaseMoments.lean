@@ -55,7 +55,6 @@ theorem linMom_eq (α : ℝ) (p : ℕ) (w : ℝ) :
     linMom α p w = ∫ r in (0 : ℝ)..w, ((r : ℂ) ^ p) * Complex.exp (-linA α * (r : ℂ)) := by
   unfold linMom
   refine intervalIntegral.integral_congr (fun x _ => ?_)
-  dsimp only
   rw [linA_exp]
 
 theorem linMom_zero (α : ℝ) (hα : α ≠ 0) (w : ℝ) :
@@ -140,7 +139,7 @@ theorem linMom_norm_le (α w c : ℝ) (hα : α ≠ 0) (hw : 0 ≤ w)
       nlinarith [mul_le_mul_of_nonneg_left hcm this]
     have hX : 0 ≤ c * (max w c) ^ p * max w c := by positivity
     have hF0 : 0 ≤ F := by linarith
-    rw [pow_succ] at t1 ⊢
+    rw [pow_succ (max w c) p] at t1 ⊢
     nlinarith [mul_nonneg hX (sub_nonneg.2 hF1), mul_nonneg hX hF0]
 
 end ThreeTen
