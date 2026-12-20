@@ -83,8 +83,8 @@ theorem highBandKernel_abs_le_complex_exp (ξ : ℝ) :
   have hcomplex := highBandKernelComplexFourier_norm_le_exp ξ
   have hEq : highBandKernel ξ =
       (highBandKernelComplexFourier ξ).re := by
-    simpa only [highBandKernelComplexFourier] using
-      (highBandKernel_eq_complex_re ξ)
+    rw [highBandKernel_eq_complex_re]
+    rfl
   calc
     |highBandKernel ξ| = |(highBandKernelComplexFourier ξ).re| := by rw [hEq]
     _ ≤ ‖highBandKernelComplexFourier ξ‖ :=
