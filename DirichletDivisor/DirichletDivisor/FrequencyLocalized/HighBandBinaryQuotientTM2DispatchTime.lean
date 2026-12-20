@@ -196,7 +196,7 @@ theorem quotientEvenRestartBranch_evalsTo
             var := quotientEmbedState M none
             stk := quotientNonterminalRestartResultStacks M
               (quotientEvenNonterminalDispatchStacks M S bits) bits [false] }),
-        hPrefix.steps = 1 ∧ hRun.steps = hPrefix.steps + hSuffix.steps := by
+        hPrefix.steps = 1 ∧ hRun.steps = hSuffix.steps + hPrefix.steps := by
   let Sdispatch := quotientEvenNonterminalDispatchStacks M S bits
   have hOut' :
       Sdispatch (quotientStreamOutStack M) = bits :=
@@ -266,7 +266,7 @@ theorem quotientOddRestartBranch_evalsTo
             var := quotientEmbedState M none
             stk := quotientNonterminalRestartResultStacks M
               (quotientOddAfterSecondScratchPush M S bit bits) bits [bit, true] }),
-        hPrefix.steps = 1 ∧ hRun.steps = hPrefix.steps + hSuffix.steps := by
+        hPrefix.steps = 1 ∧ hRun.steps = hSuffix.steps + hPrefix.steps := by
   let Sdispatch := quotientOddAfterSecondScratchPush M S bit bits
   have hOut' :
       Sdispatch (quotientStreamOutStack M) = bits :=
