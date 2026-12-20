@@ -17,8 +17,11 @@
 > include a uniform-in-`alpha` Fresnel bound for the quadratic integral and a
 > corresponding outer-`y` estimate, plus endpoint/far-stationary-region
 > bounds in `QuadFresnel.lean` and `QuadAssemble.lean`. The user has now
-> confirmed a full repository build green across the current analytic and
-> factoring modules.
+> The user confirmed a full repository build green for the working tree
+> as it stood at that report. Commits made afterward—including
+> `HighBandFactorizationMachineBridge.lean` and the latest
+> `ThetaEvalNoDirect*` low-band additions—are post-validation and still need
+> the next full build; do not count them as green yet.
 >
 > **Effort-weighted assessment (2026-12-20):** the repeated-factorization
 > TM2 itself is about 90-95% complete under the explicit external single-call
