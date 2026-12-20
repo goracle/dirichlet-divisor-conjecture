@@ -117,6 +117,7 @@ theorem thetaTauRat_dual {D : ℕ} {τ : ℝ} (h : ThetaTauRat D τ) (hτ : 0 < 
     (z / (2 * (((u' : ℤ) : ℝ) / (2 * (m : ℝ))))) _ ?_
   push_cast
   field_simp
+  norm_num
 
 /-- Every dual-level coefficient is zero or at least `1/(2D)`. -/
 theorem thetaTauRat_dual_zero_or_lower {D : ℕ} {τ : ℝ} (h : ThetaTauRat D τ) (hτ : 0 < τ)
