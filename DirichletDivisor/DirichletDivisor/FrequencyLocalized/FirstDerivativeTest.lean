@@ -293,8 +293,9 @@ theorem cubic_vdc_weighted (c d e : ℝ) (a b lam K1 : ℝ) (j : ℕ)
   have hg : ∀ x : ℝ, HasDerivAt (fun y : ℝ => (y / K1) ^ j)
       ((j : ℝ) * (x / K1) ^ (j - 1) * (1 / K1)) x := by
     intro x
-    have h := ((hasDerivAt_id x).div_const K1).pow j
-    simpa using h
+    have h := (hasDerivAt_pow j (x / K1)).comp x
+      ((hasDerivAt_id x).div_const K1)
+    exact h.congr_deriv (by first | rfl | simp)
   have hg' : Continuous (fun x : ℝ => (j : ℝ) * (x / K1) ^ (j - 1) * (1 / K1)) := by
     fun_prop
   exact (vdc_weighted (fun y => c * y ^ 3 + d * y ^ 2 + e * y)
