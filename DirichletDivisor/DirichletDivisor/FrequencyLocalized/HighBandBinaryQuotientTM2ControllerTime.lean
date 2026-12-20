@@ -3,6 +3,8 @@ module
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerFactorSaveRun
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerDividendRun
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerTransferDivisorTrace
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerRestartRun
+public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2ControllerStackClearRun
 public import DirichletDivisor.FrequencyLocalized.HighBandBinaryQuotientTM2CompileTime
 
 @[expose] public section
@@ -86,7 +88,9 @@ theorem listLoop_evalsTo
             (some (finish (runState s (bit :: bits)))) := by
         simpa [hRun s bit bits] using hTrans
       refine ⟨hFinal, ?_⟩
-      simp [hTailSteps, hHead, evalsTo_of_step, List.length_cons]
+      change hTail.steps + 1 = (bit :: bits).length + 1
+      rw [hTailSteps]
+      simp
 
 /-- The combined table takes one transition for every saved minFac output
 bit and one final transition to write the factor delimiter and enter
