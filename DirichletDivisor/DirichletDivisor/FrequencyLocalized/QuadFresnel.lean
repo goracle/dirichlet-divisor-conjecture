@@ -178,5 +178,44 @@ theorem quad_uniform_interval_le (α β a b : ℝ) (hβ : 0 < β) :
   have h3 : 4 / Real.sqrt β = 2 / Real.sqrt β + 2 / Real.sqrt β := by ring
   linarith
 
+/-- **The infinite tail converges** (Lemma 5.6): `∫_a^n e(αx - βx²) dx` converges as
+`n → ∞` along the naturals, and the limit has norm at most `4/√β`. -/
+theorem quad_tail_converges (α β a : ℝ) (hβ : 0 < β) :
+    ∃ L : ℂ, Filter.Tendsto (fun n : ℕ => ∫ x in a..(n : ℝ), quadPhase α β (x : ℂ))
+        Filter.atTop (nhds L) ∧ ‖L‖ ≤ 4 / Real.sqrt β := by
+  have hc : Continuous fun x : ℝ => quadPhase α β (x : ℂ) :=
+    (quadPhase_differentiable α β).continuous.comp Complex.continuous_ofReal
+  have hI : ∀ s t : ℝ, IntervalIntegrable (fun x : ℝ => quadPhase α β (x : ℂ))
+      MeasureTheory.volume s t := fun s t => hc.intervalIntegrable s t
+  have hs2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hK0 : 0 < 1 / (Real.sqrt 2 * Real.pi) + 1 / (2 * Real.pi) := by positivity
+  have hcauchy : CauchySeq (fun n : ℕ => ∫ x in a..(n : ℝ), quadPhase α β (x : ℂ)) := by
+    rw [Metric.cauchySeq_iff']
+    intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_gt
+      (((1 / (Real.sqrt 2 * Real.pi) + 1 / (2 * Real.pi)) / ε + α) / (2 * β))
+    refine ⟨N, fun n hn => ?_⟩
+    have hN' := (div_lt_iff₀ (by positivity : (0 : ℝ) < 2 * β)).mp hN
+    have hgt : (1 / (Real.sqrt 2 * Real.pi) + 1 / (2 * Real.pi)) / ε < 2 * β * N - α := by
+      nlinarith
+    have hg : 0 < 2 * β * N - α := lt_trans (by positivity) hgt
+    have hlt : α < 2 * β * N := by linarith
+    have hint := intervalIntegral.integral_interval_sub_left
+      (hI a (n : ℝ)) (hI a (N : ℝ))
+    rw [dist_eq_norm, hint]
+    have hb := quad_interval_le α β (N : ℝ) (n : ℝ) hβ (Nat.cast_le.mpr hn) hlt
+    have key : 1 / (Real.sqrt 2 * Real.pi * (2 * β * N - α)) +
+        1 / (2 * Real.pi * (2 * β * N - α)) =
+        (1 / (Real.sqrt 2 * Real.pi) + 1 / (2 * Real.pi)) / (2 * β * N - α) := by
+      field_simp
+    rw [key] at hb
+    refine hb.trans_lt ?_
+    rw [div_lt_iff₀ hg]
+    have := (div_lt_iff₀ hε).mp hgt
+    linarith
+  obtain ⟨L, hL⟩ := cauchySeq_tendsto_of_complete hcauchy
+  exact ⟨L, hL, le_of_tendsto' hL.norm
+    (fun n => quad_uniform_interval_le α β a (n : ℝ) hβ)⟩
+
 end ThreeTen
 end DirichletDivisor
