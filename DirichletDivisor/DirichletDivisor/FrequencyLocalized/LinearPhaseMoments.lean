@@ -142,5 +142,38 @@ theorem linMom_norm_le (α w c : ℝ) (hα : α ≠ 0) (hw : 0 ≤ w)
     rw [pow_succ (max w c) p] at t1 ⊢
     nlinarith [mul_nonneg hX (sub_nonneg.2 hF1), mul_nonneg hX hF0]
 
+/-- **Lemma 5.5, small-`β` branch (explicit form).**  For `α ≠ 0`, `0 ≤ β`, `0 ≤ w`,
+`2πβw² ≤ 1`, `c = 1/(2π|α|)`:
+`‖∫₀^w e(αx - βx²) dx‖ ≤ ∑_{m<n} ((2πβ)^m/m!) · 2 (2m+1)! c max(w,c)^{2m}
+  + w (2πβw²)^n (n+1)/(n!·n)`. -/
+theorem quad_small_beta_explicit (α β w c : ℝ) (n : ℕ) (hn : 0 < n) (hα : α ≠ 0)
+    (hβ : 0 ≤ β) (hw : 0 ≤ w) (hz : 2 * Real.pi * β * w ^ 2 ≤ 1)
+    (hc : c = (2 * Real.pi * |α|)⁻¹) :
+    ‖∫ x in (0 : ℝ)..w, quadPhase α β (x : ℂ)‖ ≤
+      ∑ m ∈ Finset.range n, ((2 * Real.pi * β) ^ m / (m.factorial : ℝ)) *
+          (2 * (((2 * m + 1).factorial : ℕ) : ℝ) * c * (max w c) ^ (2 * m)) +
+        w * ((2 * Real.pi * β * w ^ 2) ^ n * ((n.succ : ℝ) * ((n.factorial : ℝ) * n)⁻¹)) := by
+  have h := quad_small_beta α β w n hn hβ hw hz
+  have hS : ‖∑ m ∈ Finset.range n,
+          ((((-(2 * Real.pi * β) : ℝ) : ℂ) * Complex.I) ^ m / (m.factorial : ℂ)) *
+            ∫ x in (0 : ℝ)..w, ((x : ℂ) ^ (2 * m)) *
+              Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((α : ℂ) * (x : ℂ)))‖ ≤
+      ∑ m ∈ Finset.range n, ((2 * Real.pi * β) ^ m / (m.factorial : ℝ)) *
+          (2 * (((2 * m + 1).factorial : ℕ) : ℝ) * c * (max w c) ^ (2 * m)) := by
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ => ?_)
+    rw [norm_mul]
+    have hco : ‖(((-(2 * Real.pi * β) : ℝ) : ℂ) * Complex.I) ^ m / (m.factorial : ℂ)‖ =
+        (2 * Real.pi * β) ^ m / (m.factorial : ℝ) := by
+      rw [norm_div, norm_pow, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
+        Real.norm_eq_abs, abs_neg, abs_of_nonneg (by positivity), Complex.norm_natCast]
+    rw [hco]
+    exact mul_le_mul_of_nonneg_left (linMom_norm_le α w c hα hw hc (2 * m)) (by positivity)
+  have key : ∀ (I S : ℂ) (a b : ℝ), ‖I - S‖ ≤ a → ‖S‖ ≤ b → ‖I‖ ≤ a + b := by
+    intro I S a b h1 h2
+    have := norm_sub_norm_le I S
+    linarith
+  have := key _ _ _ _ h hS
+  linarith
+
 end ThreeTen
 end DirichletDivisor
