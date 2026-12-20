@@ -872,6 +872,162 @@ theorem quotientTerminalBranch_steps_le
   rw [hSteps]
   omega
 
+private theorem quotientStreamOut_ne_copyScratch
+    (M : HighBandMinFacMachine) :
+    quotientStreamOutStack M ≠ persistentCopyScratch M := by
+  exact quotientStack_ne_persistentCopyScratch M ⟨sOUT, by decide⟩
+
+private theorem quotientStreamScratch_ne_copyScratch
+    (M : HighBandMinFacMachine) :
+    quotientStreamScratchStack M ≠ persistentCopyScratch M := by
+  exact quotientStack_ne_persistentCopyScratch M ⟨sQ, by decide⟩
+
+private theorem quotientNextInput_ne_copyScratch
+    (M : HighBandMinFacMachine) :
+    nextInputBuffer M ≠ persistentCopyScratch M := by
+  simp [nextInputBuffer, persistentCopyScratch]
+
+private theorem quotientRestoreScratch_ne_copyScratch
+    (M : HighBandMinFacMachine) :
+    quotientRestoreScratchStack M ≠ persistentCopyScratch M := by
+  exact quotientStreamScratch_ne_copyScratch M
+
+private theorem quotientRestoreCofactor_ne_copyScratch
+    (M : HighBandMinFacMachine) :
+    quotientRestoreCofactorStack M ≠ persistentCopyScratch M := by
+  simp [quotientRestoreCofactorStack, persistentCofactor,
+    persistentCopyScratch]
+
+/-- Output-bit streaming does not touch the persistent copy scratch. -/
+theorem quotientPrepareNextInputLoopRunStacks_preserves_copyScratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M) (bits : List Bool) :
+    quotientPrepareNextInputLoopRunStacks M S bits
+      (persistentCopyScratch M) = S (persistentCopyScratch M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientStreamOutStack M) []
+        (persistentCopyScratch M) = S (persistentCopyScratch M)
+      exact Function.update_of_ne
+        (Ne.symm (quotientStreamOut_ne_copyScratch M)) [] S
+  | cons bit bits ih =>
+      change quotientPrepareNextInputLoopRunStacks M
+        (quotientPrepareNextInputLoopPushStacks M S bit bits) bits
+        (persistentCopyScratch M) = S (persistentCopyScratch M)
+      rw [ih]
+      dsimp [quotientPrepareNextInputLoopPushStacks]
+      exact (Function.update_of_ne
+          (Ne.symm (quotientStreamScratch_ne_copyScratch M)) _ _).trans
+        ((Function.update_of_ne
+          (Ne.symm (quotientNextInput_ne_copyScratch M)) _ _).trans
+          (Function.update_of_ne
+            (Ne.symm (quotientStreamOut_ne_copyScratch M)) _ _))
+
+/-- Cofactor restoration does not touch the persistent copy scratch. -/
+theorem quotientRestoreCofactorRunStacks_preserves_copyScratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientRestoreCofactorStacks M) (bits : List Bool) :
+    quotientRestoreCofactorRunStacks M S bits
+      (persistentCopyScratch M) = S (persistentCopyScratch M) := by
+  classical
+  letI : DecidableEq M.machine.tm.K := M.machine.tm.kDecidableEq
+  induction bits generalizing S with
+  | nil =>
+      change Function.update S (quotientRestoreScratchStack M) []
+        (persistentCopyScratch M) = S (persistentCopyScratch M)
+      exact Function.update_of_ne
+        (Ne.symm (quotientRestoreScratch_ne_copyScratch M)) [] S
+  | cons bit bits ih =>
+      change quotientRestoreCofactorRunStacks M
+        (quotientRestoreCofactorPushStacks M S bit bits) bits
+        (persistentCopyScratch M) = S (persistentCopyScratch M)
+      rw [ih]
+      dsimp [quotientRestoreCofactorPushStacks]
+      exact (Function.update_of_ne
+          (Ne.symm (quotientRestoreCofactor_ne_copyScratch M)) _ _).trans
+        (Function.update_of_ne
+          (Ne.symm (quotientRestoreScratch_ne_copyScratch M)) _ _)
+
+/-- The normal five-stack cleanup preserves the persistent copy scratch. -/
+theorem quotientFiveStackCleanupSnapshot_preserves_copyScratch
+    (M : HighBandMinFacMachine) (S : QuotientCleanupStacks M) :
+    quotientFiveStackCleanupSnapshot M S (persistentCopyScratch M) =
+      S (persistentCopyScratch M) := by
+  classical
+  unfold quotientFiveStackCleanupSnapshot
+  have hNR := quotientStack_ne_persistentCopyScratch M ⟨sNR, by decide⟩
+  have hW := quotientStack_ne_persistentCopyScratch M ⟨sW, by decide⟩
+  have hD := quotientStack_ne_persistentCopyScratch M ⟨sD, by decide⟩
+  have hR := quotientStack_ne_persistentCopyScratch M ⟨sR, by decide⟩
+  have hSeen := quotientStack_ne_persistentCopyScratch M ⟨sSEEN, by decide⟩
+  exact (Function.update_of_ne (Ne.symm hSeen) _ _).trans
+    ((Function.update_of_ne (Ne.symm hR) _ _).trans
+      ((Function.update_of_ne (Ne.symm hD) _ _).trans
+        ((Function.update_of_ne (Ne.symm hW) _ _).trans
+          (Function.update_of_ne (Ne.symm hNR) _ _))))
+
+/-- The whole stream/restore/restart-cleanup suffix preserves the copy
+scratch stack exactly. -/
+theorem quotientNonterminalRestartResultStacks_preserves_copyScratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerStreamStacks M)
+    (bits seedScratch : List Bool) :
+    quotientNonterminalRestartResultStacks M S bits seedScratch
+      (persistentCopyScratch M) = S (persistentCopyScratch M) := by
+  unfold quotientNonterminalRestartResultStacks
+  have hCleanup :=
+    quotientFiveStackCleanupSnapshot_preserves_copyScratch M
+      (quotientRestoreCofactorRunStacks M
+        (quotientPrepareNextInputLoopRunStacks M S bits)
+        (bits.reverse ++ seedScratch))
+  have hRestore :=
+    quotientRestoreCofactorRunStacks_preserves_copyScratch M
+      (quotientPrepareNextInputLoopRunStacks M S bits)
+      (bits.reverse ++ seedScratch)
+  have hStream :=
+    quotientPrepareNextInputLoopRunStacks_preserves_copyScratch M S bits
+  exact hCleanup.trans (hRestore.trans hStream)
+
+/-- The even dispatch touches only quotient output/scratch and the
+next-input buffer, never the persistent copy scratch. -/
+theorem quotientEvenNonterminalDispatchStacks_preserves_copyScratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M) (bits : List Bool) :
+    quotientEvenNonterminalDispatchStacks M S bits
+      (persistentCopyScratch M) = S (persistentCopyScratch M) := by
+  classical
+  unfold quotientEvenNonterminalDispatchStacks
+  rw [Function.update_of_ne
+      (Ne.symm (quotientStack_ne_persistentCopyScratch M ⟨sQ, by decide⟩)),
+    Function.update_of_ne (Ne.symm (quotientNextInput_ne_copyScratch M)),
+    Function.update_of_ne
+      (Ne.symm (quotientStack_ne_persistentCopyScratch M ⟨sOUT, by decide⟩))]
+  rfl
+
+/-- The odd dispatcher touches only quotient output/scratch and the
+next-input buffer, never the persistent copy scratch. -/
+theorem quotientOddAfterSecondScratchPush_preserves_copyScratch
+    (M : HighBandMinFacMachine)
+    (S : QuotientControllerGadgetStacks M) (bit : Bool) (bits : List Bool) :
+    quotientOddAfterSecondScratchPush M S bit bits
+      (persistentCopyScratch M) = S (persistentCopyScratch M) := by
+  classical
+  unfold quotientOddAfterSecondScratchPush
+    quotientOddAfterSecondBufferPush
+    quotientOddAfterSecondPop
+    quotientOddAfterFirstScratchPush
+    quotientOddAfterFirstBufferPush
+    quotientOddAfterFirstPop
+  simp only [Function.update_of_ne
+    (Ne.symm (quotientStack_ne_persistentCopyScratch M ⟨sQ, by decide⟩)),
+    Function.update_of_ne
+    (Ne.symm (quotientNextInput_ne_copyScratch M)),
+    Function.update_of_ne
+    (Ne.symm (quotientStack_ne_persistentCopyScratch M ⟨sOUT, by decide⟩))]
+  rfl
+
 end HighBandBinaryQuotientTM2CleanupLengthBound
 end ThreeTen
 end DirichletDivisor
