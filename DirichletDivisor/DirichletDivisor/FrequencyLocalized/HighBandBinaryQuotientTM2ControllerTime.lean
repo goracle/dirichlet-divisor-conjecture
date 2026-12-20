@@ -657,7 +657,7 @@ theorem quotientClearStack_evalsTo
               (quotientEmbedState M state) S) = some (finish (runState S []))
            rw [hTable]
            refine congrArg some ?_
-           change (_ : Turing.TM2.Cfg _ _ _) = _
+           simp only [finish, runState]
            congr 1
            funext j
            by_cases hj : j = quotientStack M i
