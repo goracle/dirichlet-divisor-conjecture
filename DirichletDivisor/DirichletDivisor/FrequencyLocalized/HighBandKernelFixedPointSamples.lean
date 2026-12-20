@@ -746,6 +746,37 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_primitive
 
 
 
+theorem highBandKernelPeriod_pos' : (0 : ℝ) < highBandKernelPeriod := by
+  unfold highBandKernelPeriod
+  norm_num
+
+/-- Real representative in (2/3, 2] of the j-th equally spaced circle node. -/
+noncomputable def highBandKernelGridNodeCoordinate (M j : ℕ) : ℝ :=
+  toIocMod highBandKernelPeriod_pos' (2 / 3 : ℝ)
+    ((j : ℝ) * highBandKernelPeriod / (M : ℝ))
+
+theorem highBandKernelGridNodeCoordinate_mem (M j : ℕ) :
+    2 / 3 ≤ highBandKernelGridNodeCoordinate M j ∧
+      highBandKernelGridNodeCoordinate M j ≤ 2 := by
+  have h := toIocMod_mem_Ioc highBandKernelPeriod_pos' (2 / 3 : ℝ)
+    ((j : ℝ) * highBandKernelPeriod / (M : ℝ))
+  have hp : highBandKernelPeriod = 4 / 3 := rfl
+  unfold highBandKernelGridNodeCoordinate
+  constructor
+  · exact h.1.le
+  · have := h.2
+    rw [hp] at this
+    linarith
+
+theorem highBandKernelGridNodeCoordinate_coe (M j : ℕ) :
+    ((highBandKernelGridNodeCoordinate M j : ℝ) :
+        AddCircle highBandKernelPeriod) = highBandKernelGridPoint M j := by
+  unfold highBandKernelGridNodeCoordinate highBandKernelGridPoint
+  rw [← self_sub_toIocDiv_zsmul highBandKernelPeriod_pos' (2 / 3 : ℝ)
+    ((j : ℝ) * highBandKernelPeriod / (M : ℝ))]
+  rw [AddCircle.coe_sub, AddCircle.coe_zsmul, AddCircle.coe_period,
+    smul_zero, sub_zero]
+
 /-- Exact oscillatory phase at a real representative of a trapezoid node. -/
 noncomputable def highBandKernelGridNodePhase
     (M j : ℕ) (ξ : ℝ) : ℂ :=
@@ -767,6 +798,24 @@ theorem highBandKernelGridNodePhase_norm
     simp [Complex.mul_re]
   rw [hreal]
   simp
+
+theorem highBandKernelPeriodicFunction_gridPoint_factor'
+    (M j : ℕ) (ξ : ℝ) :
+    highBandKernelPeriodicFunction ξ (highBandKernelGridPoint M j) =
+      ((highThetaBand (highBandKernelGridNodeCoordinate M j) *
+        (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) : ℝ) : ℂ) *
+        highBandKernelGridNodePhase M j ξ := by
+  rw [← highBandKernelGridNodeCoordinate_coe]
+  have hmem := toIocMod_mem_Ioc highBandKernelPeriod_pos' (2 / 3 : ℝ)
+    ((j : ℝ) * highBandKernelPeriod / (M : ℝ))
+  unfold highBandKernelPeriodicFunction
+  show AddCircle.liftIoc highBandKernelPeriod (2 / 3 : ℝ)
+    (highBandKernelPeriodicIntegrand ξ)
+    ((highBandKernelGridNodeCoordinate M j : ℝ) :
+      AddCircle highBandKernelPeriod) = _
+  rw [AddCircle.liftIoc_coe_apply hmem]
+  unfold highBandKernelPeriodicIntegrand highBandKernelGridNodePhase
+  rw [mul_comm Complex.I]
 
 /-- End-to-end fixed-point trapezoid certificate with the actual circle
 grid nodes. The primitive approximation certifies the cutoff weight, and
@@ -794,7 +843,7 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes
     |highBandKernel ξ -
         highBandKernelFixedPointTrapezoidValue p M
           (fun j => highBandKernelFixedPointSample p (weights j) (phases j))| ≤
-      highBandAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+      highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
         (4 / 3 : ℝ) *
           (1 / 2 ^ p +
             (εarith + (9 / 2 : ℝ) * εF) * (1 + εz) +
@@ -805,15 +854,14 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes
     weights phases (fun j => highBandKernelGridNodePhase M j ξ)
     εF εarith εz hεF hεarith hεz
   · intro j hj
-    exact highBandKernelGridNodeCoordinate_mem M j hM (Finset.mem_range.mp hj)
+    exact highBandKernelGridNodeCoordinate_mem M j
   · exact hprimitive
   · exact harith
   · intro j hj
     exact highBandKernelGridNodePhase_norm M j ξ
   · exact hphase
   · intro j hj
-    exact highBandKernelPeriodicFunction_gridPoint_factor
-      M j hM (Finset.mem_range.mp hj) ξ
+    exact highBandKernelPeriodicFunction_gridPoint_factor' M j ξ
 
 end ThreeTen
 end DirichletDivisor
