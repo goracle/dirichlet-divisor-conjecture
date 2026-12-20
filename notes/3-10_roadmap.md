@@ -1,37 +1,47 @@
 # Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
-> **Authoritative later update (2026-12-20; user-confirmed full build green through current HEAD `41301721`).**
-> This supersedes the older “source-added after the latest green build” and
-> “awaiting validation” wording in the historical sections below. The green
-> high-mode chain now includes the Fourier coefficient/summability and alias
-> tail chain; the `ceil(256 log^2 N)` periodic trapezoid rule; the shared
-> once-per-product pair budget and analytic `1/N` dyadic-interior quadrature
-> bound; the real-exponential fixed-point evaluator on nonpositive dyadic
-> arguments; the dyadic Gevrey-bump evaluator and its explicit rounding /
-> repeated-squaring error; normalized dyadic `eta` sample certificates;
-> and the exact primitive representation
-> `highThetaBand v = P(6v-5)-P(3v-5)`, together with the
-> `9/2`-factor transfer from uniform primitive error to the full
-> `highThetaBand(v) * v^(-2)` weight. The fixed-point sample layer also has
-> the finite-mean error transfer, phase wrapper, and real-exponential wrapper.
->
-> **Live high-mode frontier:** the primitive identity and transfer estimate
-> are now present, but the repository still needs an actual uniform,
-> algorithmically evaluable approximation to `P(x)=∫[-1,x] eta(u)du`
-> built from the certified dyadic samples (including interpolation or
-> endpoint handling). Then instantiate the per-node weight/phase certificates
-> for the periodized kernel, choose precision so that the numerical sample
-> error survives the global pair multiplier with total error at most
-> `1/N`, and prove the bit-time bound for the `O(log^2 N)` nodes per
-> kernel evaluation. The analytic trapezoid/alias error and shared pair
-> budget are already green; do not reopen them as outstanding tasks.
->
-> The repeated-factorization TM2 is also user-confirmed green through the
-> complete timed public-input-to-halt chain, decoded-factor/product
-> correctness, and the machine-to-window bridge, conditional on the external
-> single-call `Nat.minFac` time hypothesis. The remaining factoring
-> qualification is that external premise and its provenance/audit, not a
-> missing local repeated-call wrapper or divisor-generation cost model.
+> **Authoritative status (2026-12-20).** The user-confirmed green source
+> baseline is `41301721`. The analytic Fourier/trapezoid/pair-budget chain
+> and fixed-point bump/real-exponential foundations listed below were green
+> at that point. The current source tree also contains later commits
+> `28dd6e21`, `ec38fca9`, and `4eeaf71c`: they add an abstract-primitive
+> end-to-end trapezoid error theorem and repair its weight/cast/import and
+> dyadic-precision interfaces. Those post-baseline Lean edits are present
+> on main, but I have not treated them as build-confirmed without a newer
+> user-reported build. My documentation-only additions do not change Lean
+> compilation.
+
+> **Closed green analytic chain:** the Fourier coefficient/summability and
+> alias-tail chain; the `ceil(256 log^2 N)` periodic trapezoid rule; the
+> shared once-per-product pair budget and analytic `1/N) dyadic-interior
+> quadrature bound; the fixed-point real exponential on nonpositive dyadic
+> arguments; the dyadic Gevrey-bump evaluator with explicit rounding /
+> repeated-squaring error; and normalized dyadic `eta)-sample certificates.
+> The exact primitive representation
+> `highThetaBand(v)=P(6v-5)-P(3v-5)` and its `9/2)-factor weight transfer
+> are also present.
+
+> **Live high-mode frontier:** the current tree now includes
+> `highBandKernelFixedPointTrapezoid_total_error_of_primitive`, which
+> composes the abstract uniform primitive approximation with per-node
+> fixed-point weight/phase certificates and the finite-mean error theorem.
+> It still assumes the function `primitiveApprox` and the nodewise
+> arithmetic/phase certificates. The next substantive construction is a
+> finite, uniform approximation to `P(x)=∫[-1,x] eta(u)du), including a
+> computable certificate for `bumpMass^(-1)`; the proposed period-2
+> Fourier/DFT design is recorded in
+> `notes/3-10_high_band_primitive_evaluator.md`. After that, instantiate
+> actual modularly reduced phases and weights, choose precision so the
+> uniform kernel error is at most `N^(-2)` (the green pair multiplier is
+> at most N), and prove the polylogarithmic bit-time ledger. Do not reopen
+> the analytic trapezoid/alias or pair-budget results.
+
+> The repeated-factorization TM2 is user-confirmed green through the complete
+> timed public-input-to-halt chain, decoded-factor/product correctness, and
+> the machine-to-window bridge, conditional on the external single-call
+> `Nat.minFac` time hypothesis. The remaining factoring qualification is
+> that external premise and its provenance/audit, not a missing local
+> repeated-call wrapper or divisor-generation cost model.
 
 > Historical independent status snapshot (2026-12-17; about 48%): `notes/3-10_status_report_2026-12-17.md`. The current 2026-12-20 effort-weighted estimate below supersedes that snapshot (about 50–55%).
 
