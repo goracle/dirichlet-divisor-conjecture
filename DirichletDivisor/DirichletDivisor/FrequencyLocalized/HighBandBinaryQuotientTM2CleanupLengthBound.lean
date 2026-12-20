@@ -999,12 +999,16 @@ theorem quotientEvenNonterminalDispatchStacks_preserves_copyScratch
       (persistentCopyScratch M) = S (persistentCopyScratch M) := by
   classical
   unfold quotientEvenNonterminalDispatchStacks
-  rw [Function.update_of_ne
-      (Ne.symm (quotientStack_ne_persistentCopyScratch M ⟨sQ, by decide⟩)),
-    Function.update_of_ne (Ne.symm (quotientNextInput_ne_copyScratch M)),
-    Function.update_of_ne
-      (Ne.symm (quotientStack_ne_persistentCopyScratch M ⟨sOUT, by decide⟩))]
-  rfl
+  have h1 := Ne.symm (quotientStack_ne_persistentCopyScratch M ⟨sQ, by decide⟩)
+  have h2 := Ne.symm (quotientNextInput_ne_copyScratch M)
+  have h3 := Ne.symm (quotientStack_ne_persistentCopyScratch M ⟨sOUT, by decide⟩)
+  first
+    | (simp only [Function.update_of_ne h1, Function.update_of_ne h2,
+        Function.update_of_ne h3])
+    | (erw [Function.update_of_ne h3, Function.update_of_ne h2,
+        Function.update_of_ne h1])
+    | (simp [Function.update_of_ne, h1, h2, h3])
+    | (simp [Function.update, dif_neg h1, dif_neg h2, dif_neg h3])
 
 /-- The odd dispatcher touches only quotient output/scratch and the
 next-input buffer, never the persistent copy scratch. -/
