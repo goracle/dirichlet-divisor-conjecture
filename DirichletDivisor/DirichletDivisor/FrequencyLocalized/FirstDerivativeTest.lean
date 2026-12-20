@@ -340,7 +340,6 @@ theorem vdc_weighted_neg (φ φ' φ'' g g' : ℝ → ℝ) (a b lam : ℝ) (hab :
     show (g x : ℂ) * vdcE φ x =
       (starRingEnd ℂ) ((g x : ℂ) * vdcE (fun y => -φ y) x)
     rw [vdcE_neg_conj φ x, map_mul, Complex.conj_ofReal]
-    simp
   rw [hconj, RCLike.norm_conj]
   exact h
 
