@@ -749,5 +749,51 @@ theorem highBandKernelTrapezoidValue_error_le_inv_of_node_budget
       mul_le_mul_of_nonneg_right hK (Real.rpow_nonneg hNpos.le _)
     _ ≤ 1 / N := hNinv
 
+
+
+/-- Absolute threshold beyond which the O(log^2 N)-node rule has enough
+samples and enough exponential alias separation for a 1/N error target. -/
+noncomputable def highBandKernelTrapezoidN0 : ℝ :=
+  max (Real.exp 2) highBandKernelTrapezoidPrecisionConstant
+
+/-- Canonical node count: the least integer not smaller than
+64*(log N)^2. -/
+noncomputable def highBandKernelTrapezoidNodeCount (N : ℝ) : ℕ :=
+  Nat.ceil (64 * (Real.log N) ^ 2)
+
+/-- The canonical node count is at least the required logarithmic budget. -/
+theorem highBandKernelTrapezoidNodeCount_lower
+    (N : ℝ) :
+    64 * (Real.log N) ^ 2 ≤
+      (highBandKernelTrapezoidNodeCount N : ℝ) :=
+  Nat.le_ceil _
+
+/-- The canonical node count is less than one above its logarithmic budget. -/
+theorem highBandKernelTrapezoidNodeCount_upper
+    (N : ℝ) :
+    (highBandKernelTrapezoidNodeCount N : ℝ) <
+      64 * (Real.log N) ^ 2 + 1 :=
+  Nat.ceil_lt_add_one (by positivity)
+
+/-- Fully instantiated O(log^2 N)-node quadrature theorem. The canonical
+ceiling node count gives kernel error at most 1/N for every frequency in the
+high-band interior range [-9(log N)^2, 9(log N)^2], once N exceeds the fixed
+absolute threshold. -/
+theorem highBandKernelTrapezoidValue_error_le_inv
+    (N ξ : ℝ)
+    (hN : highBandKernelTrapezoidN0 ≤ N)
+    (hξ : |ξ| ≤ 9 * (Real.log N) ^ 2) :
+    |highBandKernel ξ -
+        highBandKernelTrapezoidValue
+          (highBandKernelTrapezoidNodeCount N) ξ| ≤ 1 / N := by
+  have hNexp : Real.exp 2 ≤ N :=
+    le_trans (le_max_left _ _) hN
+  have hNprecision : highBandKernelTrapezoidPrecisionConstant ≤ N :=
+    le_trans (le_max_right _ _) hN
+  exact highBandKernelTrapezoidValue_error_le_inv_of_node_budget
+    N (highBandKernelTrapezoidNodeCount N) ξ
+    hNprecision hNexp
+    (highBandKernelTrapezoidNodeCount_lower N) hξ
+
 end ThreeTen
 end DirichletDivisor
