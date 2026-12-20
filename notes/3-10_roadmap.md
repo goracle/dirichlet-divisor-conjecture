@@ -423,19 +423,33 @@ and proves the same stretched-exponential norm bound as the real kernel:
 ]
 This complex decay is the key input for Fourier aliasing.
 
-**Remaining high-mode numerical task:** a literal uniform frequency grid is
-not automatically the right implementation, since its global index range
-can be too large at the precision demanded by the full pair-sum error.
-The new complex Fourier decay points to a better route: periodize the
-compactly supported Gevrey integrand and use the periodic trapezoidal rule.
-Its alias terms are samples of the complex Fourier transform at frequencies
-separated by the grid size; the stretched-exponential bound should make the
-alias error exponentially small in the square root of the number of nodes.
-The next proof target is the exact Poisson/Fourier alias identity and its
-finite-sample formula, followed by an explicit alias-tail estimate and a
-certified fixed-point cost for the quadrature nodes. The current floor-grid
-and finite-table theorems isolate the precision interface but do not yet
-implement a bit-cost evaluator.
+**Periodic trapezoidal kernel evaluator (source-added after the user's last green
+build; awaiting validation):** `HighBandKernelFourierCoefficients.lean`
+defines the periodized Gevrey integrand and proves its exact Fourier
+coefficient formula
+`c_n(xi)=(3/4)*K_complex(xi-3*n/4)`. Its finite-sample theorem states
+that averaging M equally spaced samples selects precisely the Fourier
+coefficients at indices divisible by M. `HighBandKernelFourierSummability.lean`
+then proves absolute summability of the full shifted coefficient sequence
+from the complex stretched-exponential decay. `HighBandKernelTrapezoidError.lean`
+normalizes the sample mean by 4/3 (so the central coefficient is exactly
+the complex kernel), bounds the noncentral aliases, and takes real parts
+to obtain
+`|K(xi)-Q_M(xi)| <= 2*C0*exp(-sqrt(M)/4)*sum_{n>=0}(n+1)^(-2)`
+for `M>=256`, `|xi|<=U), and `8*U<=3*M`. Its final theorem propagates
+that uniform error through the actual dyadic high-band interiors using the
+shared common pair set, giving
+`J*|P_common|*(Y/H)*2*C0*exp(-sqrt(M)/4)*sum_{n>=0}(n+1)^(-2)`.
+
+The remaining numerical task is now much narrower: choose an integer sample
+count M at the scale `max(256, 8U/3)`, instantiate U with the high-band
+cutoff (currently `9(log N)^2`), and formalize the certified fixed-point
+cost of evaluating the periodized Gevrey integrand at those M sample points.
+The alias analysis shows that M=O((log N)^2) is sufficient for inverse-
+polynomial accuracy at the kernel level. The complete high-mode implementation
+still needs the bit-time/precision ledger for those certified sample values
+and its final error-budget coupling. The additions in this paragraph are
+post-green source and await the next user build.
 
 The exact finite-band Poisson/product-fiber decomposition and aggregate
 signed-tail error `<=1/N` remain part of the already build-validated
