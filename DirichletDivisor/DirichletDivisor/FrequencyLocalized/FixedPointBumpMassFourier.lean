@@ -3084,7 +3084,7 @@ theorem highBandKernelGridPhaseNumerator_angle_error
             2 * Real.pi * ((X : ℝ) / 2 ^ s) * (A / D) =
           (2 * ((X : ℝ) / 2 ^ s) * (A / D)) *
             ((piFx p0 : ℝ) / 2 ^ p0 - Real.pi) by ring]
-      rw [abs_mul, abs_mul]
+      rw [abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
       ring
     have hXiAbs : |(X : ℝ) / 2 ^ s| ≤ U := by
       simpa [hXi] using hXiBound
@@ -3176,13 +3176,25 @@ theorem highBandKernelFixedPointPhaseFromDyadicFrequency_error
       have hvabs : |highBandKernelGridNodeCoordinate M j| ≤ 2 := by
         rw [abs_of_nonneg hvpos.le]
         exact hv.2
+      have hpi4 : Real.pi ≤ 4 := Real.pi_lt_four.le
+      have hpiXi : Real.pi * |ξ| ≤ 4 * U :=
+        mul_le_mul hpi4 hXiBound (abs_nonneg ξ) (by norm_num)
+      have hpiXiV :
+          Real.pi * |ξ| *
+              |highBandKernelGridNodeCoordinate M j| ≤
+            (4 * U) * 2 :=
+        mul_le_mul hpiXi hvabs
+          (mul_nonneg Real.pi_pos.le (abs_nonneg ξ))
+          (by norm_num)
       calc
         2 * Real.pi * |ξ| *
             |highBandKernelGridNodeCoordinate M j|
-          ≤ 2 * 4 * U * 2 := by
-              nlinarith [Real.pi_lt_four, hXiBound, hU]
-        _ ≤ (2 : ℝ) ^ (k + 1) := by
-              exact le_trans (by nlinarith) hRange
+          = 2 * (Real.pi * |ξ| *
+              |highBandKernelGridNodeCoordinate M j|) := by ring
+        _ ≤ 2 * ((4 * U) * 2) :=
+          mul_le_mul_of_nonneg_left hpiXiV (by norm_num)
+        _ = 16 * U := by ring
+        _ ≤ (2 : ℝ) ^ (k + 1) := hRange
     have hsmall : 80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
           1 / (2 * 2 ^ p0) ≤ 1 := hAngleSmall
     have hTscaled :
