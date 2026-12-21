@@ -1153,13 +1153,13 @@ private theorem highBandEtaSpectral_outer_roundoff_bound
         _ = 2 ^ (24 * (n + 1)) := by
           rw [show 24 * (n + 1) = 24 * n + 24 by omega,
             pow_add]
-          norm_num
+          ring
 
 /-- The canonical outer dyadic phase cutoff satisfies the range, angle,
 and signed-frequency mode hypotheses of the rational-node phase theorem. -/
 theorem highBandEtaSpectralOuterPhasePrecisionContract
     (N : ℕ) (hN : 2 ≤ N) :
-    let λ := highBandEtaSpectralLogBits N
+    let lgN := highBandEtaSpectralLogBits N
     let s := highBandEtaSpectralFrequencyBits N
     let p0 := highBandEtaSpectralPiBits N
     let k := highBandEtaSpectralRangeBits N
@@ -1176,19 +1176,19 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
     highBandEtaSpectralRangeBits,
     highBandEtaSpectralPhaseModeCutoff,
     highBandEtaSpectralFrequencyEnvelope]
-  let λ : ℕ := Nat.clog 2 N
-  let s : ℕ := 4 * λ
-  let p0 : ℕ := 30 * λ
-  let k : ℕ := 8 * λ + 12
+  let lgN : ℕ := Nat.clog 2 N
+  let s : ℕ := 4 * lgN
+  let p0 : ℕ := 30 * lgN
+  let k : ℕ := 8 * lgN + 12
   let A : ℝ := 9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s
   let Lphase : ℕ := 2 * (Nat.ceil A + 1)
-  have hλ : 1 ≤ λ := by
-    dsimp [λ]
+  have hlgN : 1 ≤ lgN := by
+    dsimp [lgN]
     exact Nat.clog_pos Nat.one_lt_two (by omega)
-  have hNpowNat : N ≤ 2 ^ λ := by
-    dsimp [λ]
+  have hNpowNat : N ≤ 2 ^ lgN := by
+    dsimp [lgN]
     exact Nat.le_pow_clog Nat.one_lt_two N
-  have hNpow : (N : ℝ) ≤ (2 : ℝ) ^ λ := by
+  have hNpow : (N : ℝ) ≤ (2 : ℝ) ^ lgN := by
     exact_mod_cast hNpowNat
   have hNpos : 0 < (N : ℝ) := by positivity
   have hNge1 : 1 ≤ (N : ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
@@ -1200,119 +1200,119 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
         Real.log_le_sub_one_of_pos hNpos
       _ ≤ (N : ℝ) := by linarith
   have hlogSq :
-      (Real.log (N : ℝ)) ^ 2 ≤ (2 : ℝ) ^ (2 * λ) := by
+      (Real.log (N : ℝ)) ^ 2 ≤ (2 : ℝ) ^ (2 * lgN) := by
     have h := mul_le_mul_of_nonneg hlogLe hNpow
       hlogNonneg (by positivity)
     calc
       (Real.log (N : ℝ)) ^ 2
           ≤ (N : ℝ) ^ 2 := by nlinarith [hlogNonneg, hlogLe]
-      _ ≤ ((2 : ℝ) ^ λ) ^ 2 :=
+      _ ≤ ((2 : ℝ) ^ lgN) ^ 2 :=
         mul_self_le_mul_self hNpow
-      _ = (2 : ℝ) ^ (2 * λ) := by
+      _ = (2 : ℝ) ^ (2 * lgN) := by
         rw [← pow_mul]
         norm_num
   have hA :
-      A ≤ 9 * (2 : ℝ) ^ (6 * λ) := by
+      A ≤ 9 * (2 : ℝ) ^ (6 * lgN) := by
     dsimp [A]
     calc
       9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s
-          ≤ 9 * (2 : ℝ) ^ (2 * λ) * (2 : ℝ) ^ (4 * λ) :=
+          ≤ 9 * (2 : ℝ) ^ (2 * lgN) * (2 : ℝ) ^ (4 * lgN) :=
             mul_le_mul_of_nonneg_right
               (mul_le_mul_of_nonneg_left hlogSq (by norm_num))
               (by positivity)
-      _ = 9 * (2 : ℝ) ^ (6 * λ) := by
+      _ = 9 * (2 : ℝ) ^ (6 * lgN) := by
         rw [← pow_add]
         congr 1
         dsimp [s]
         omega
   have hceil :
-      (Nat.ceil A : ℝ) ≤ 9 * (2 : ℝ) ^ (6 * λ) + 1 := by
+      (Nat.ceil A : ℝ) ≤ 9 * (2 : ℝ) ^ (6 * lgN) + 1 := by
     have hceil' := Nat.ceil_lt_add_one (show 0 ≤ A by
       dsimp [A]
       positivity)
     linarith
-  have hpow1 : (1 : ℝ) ≤ (2 : ℝ) ^ (6 * λ) :=
+  have hpow1 : (1 : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) :=
     one_le_pow₀ (by norm_num)
   have hLphase :
-      (Lphase : ℝ) ≤ (2 : ℝ) ^ (6 * λ + 5) := by
+      (Lphase : ℝ) ≤ (2 : ℝ) ^ (6 * lgN + 5) := by
     dsimp [Lphase]
     push_cast
     calc
       2 * ((Nat.ceil A : ℝ) + 1)
-          ≤ 2 * (9 * (2 : ℝ) ^ (6 * λ) + 2) :=
+          ≤ 2 * (9 * (2 : ℝ) ^ (6 * lgN) + 2) :=
             mul_le_mul_of_nonneg_left (by linarith) (by norm_num)
-      _ ≤ 22 * (2 : ℝ) ^ (6 * λ) := by
+      _ ≤ 22 * (2 : ℝ) ^ (6 * lgN) := by
         nlinarith [hpow1]
-      _ ≤ 32 * (2 : ℝ) ^ (6 * λ) := by
+      _ ≤ 32 * (2 : ℝ) ^ (6 * lgN) := by
         nlinarith [hpow1]
-      _ = (2 : ℝ) ^ (6 * λ + 5) := by
+      _ = (2 : ℝ) ^ (6 * lgN + 5) := by
         rw [show (32 : ℝ) = (2 : ℝ) ^ 5 by norm_num,
           ← pow_add]
-  have hRangeExp : 6 * λ + 9 ≤ k + 1 := by
+  have hRangeExp : 6 * lgN + 9 ≤ k + 1 := by
     dsimp [k]
     omega
   have hRangePowNat :
-      2 ^ (6 * λ + 9) ≤ 2 ^ (k + 1) :=
+      2 ^ (6 * lgN + 9) ≤ 2 ^ (k + 1) :=
     Nat.pow_le_pow_right (by omega : 0 < 2) hRangeExp
   have hRangePow :
-      (2 : ℝ) ^ (6 * λ + 9) ≤ (2 : ℝ) ^ (k + 1) := by
+      (2 : ℝ) ^ (6 * lgN + 9) ≤ (2 : ℝ) ^ (k + 1) := by
     exact_mod_cast hRangePowNat
   have hRange :
       16 * (Lphase : ℝ) ≤ (2 : ℝ) ^ (k + 1) := by
     calc
       16 * (Lphase : ℝ)
-          ≤ 16 * (2 : ℝ) ^ (6 * λ + 5) :=
+          ≤ 16 * (2 : ℝ) ^ (6 * lgN + 5) :=
         mul_le_mul_of_nonneg_left hLphase (by norm_num)
-      _ = (2 : ℝ) ^ (6 * λ + 9) := by
+      _ = (2 : ℝ) ^ (6 * lgN + 9) := by
         rw [show (16 : ℝ) = (2 : ℝ) ^ 4 by norm_num,
           ← pow_add]
       _ ≤ (2 : ℝ) ^ (k + 1) := hRangePow
   have hlinearNat :
-      1280 * (30 * λ + 1) ≤ 2 ^ (24 * λ) :=
-    highBandEtaSpectral_outer_roundoff_bound λ hλ
+      1280 * (30 * lgN + 1) ≤ 2 ^ (24 * lgN) :=
+    highBandEtaSpectral_outer_roundoff_bound lgN hlgN
   have hlinear :
-      1280 * (30 * (λ : ℝ) + 1) ≤ (2 : ℝ) ^ (24 * λ) := by
+      1280 * (30 * (lgN : ℝ) + 1) ≤ (2 : ℝ) ^ (24 * lgN) := by
     exact_mod_cast hlinearNat
   have hpowDen :
-      (2 : ℝ) ^ (30 * λ) =
-        (2 : ℝ) ^ (6 * λ + 5) * (2 : ℝ) ^ (24 * λ - 5) := by
-    have hsum : (6 * λ + 5) + (24 * λ - 5) = 30 * λ := by omega
+      (2 : ℝ) ^ (30 * lgN) =
+        (2 : ℝ) ^ (6 * lgN + 5) * (2 : ℝ) ^ (24 * lgN - 5) := by
+    have hsum : (6 * lgN + 5) + (24 * lgN - 5) = 30 * lgN := by omega
     rw [← hsum, pow_add]
   have hmargin :
-      40 * (30 * (λ : ℝ) + 1) ≤
-        (2 : ℝ) ^ (24 * λ - 5) := by
+      40 * (30 * (lgN : ℝ) + 1) ≤
+        (2 : ℝ) ^ (24 * lgN - 5) := by
     have hpowdiv :
-        (2 : ℝ) ^ (24 * λ) =
-          32 * (2 : ℝ) ^ (24 * λ - 5) := by
-      have hsum : (24 * λ - 5) + 5 = 24 * λ := by omega
+        (2 : ℝ) ^ (24 * lgN) =
+          32 * (2 : ℝ) ^ (24 * lgN - 5) := by
+      have hsum : (24 * lgN - 5) + 5 = 24 * lgN := by omega
       rw [← hsum, pow_add]
       norm_num
     rw [hpowdiv] at hlinear
     nlinarith
   have hAngleFirst :
-      20 * (Lphase : ℝ) * (30 * (λ : ℝ) + 1) /
-          (2 : ℝ) ^ (30 * λ) ≤ 1 / 2 := by
+      20 * (Lphase : ℝ) * (30 * (lgN : ℝ) + 1) /
+          (2 : ℝ) ^ (30 * lgN) ≤ 1 / 2 := by
     have hmul :
-        20 * (Lphase : ℝ) * (30 * (λ : ℝ) + 1) ≤
-          20 * (2 : ℝ) ^ (6 * λ + 5) * (30 * (λ : ℝ) + 1) :=
+        20 * (Lphase : ℝ) * (30 * (lgN : ℝ) + 1) ≤
+          20 * (2 : ℝ) ^ (6 * lgN + 5) * (30 * (lgN : ℝ) + 1) :=
       mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hLphase (by norm_num))
         (by positivity)
     have hsmall :
-        20 * (2 : ℝ) ^ (6 * λ + 5) *
-            (30 * (λ : ℝ) + 1) /
-          (2 : ℝ) ^ (30 * λ) ≤ 1 / 2 := by
+        20 * (2 : ℝ) ^ (6 * lgN + 5) *
+            (30 * (lgN : ℝ) + 1) /
+          (2 : ℝ) ^ (30 * lgN) ≤ 1 / 2 := by
       rw [hpowDen]
       apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-        (2 : ℝ) ^ (6 * λ + 5) * (2 : ℝ) ^ (24 * λ - 5))).2
+        (2 : ℝ) ^ (6 * lgN + 5) * (2 : ℝ) ^ (24 * lgN - 5))).2
       nlinarith [hmargin]
     exact (div_le_div_of_nonneg_right hmul (by positivity)).trans hsmall
   have hAngleSecond :
-      1 / (2 * (2 : ℝ) ^ (30 * λ)) ≤ 1 / 2 := by
-    have hpow : 1 ≤ (2 : ℝ) ^ (30 * λ) :=
+      1 / (2 * (2 : ℝ) ^ (30 * lgN)) ≤ 1 / 2 := by
+    have hpow : 1 ≤ (2 : ℝ) ^ (30 * lgN) :=
       one_le_pow₀ (by norm_num)
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-      2 * (2 : ℝ) ^ (30 * λ))).2
+      2 * (2 : ℝ) ^ (30 * lgN))).2
     nlinarith
   have hAngle :
       20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
@@ -1338,11 +1338,11 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
       push_cast
       nlinarith [hscaled, hceilLower]
     nlinarith
-  exact ⟨by simpa [Lphase, k, λ] using hRange,
-    by simpa [Lphase, p0, λ] using hAngle,
+  exact ⟨by simpa [Lphase, k, lgN] using hRange,
+    by simpa [Lphase, p0, lgN] using hAngle,
     by
       intro X hX
-      simpa [s, Lphase, λ, highBandEtaSpectralFrequencyEnvelope] using
+      simpa [s, Lphase, lgN, highBandEtaSpectralFrequencyEnvelope] using
         hMode X hX⟩
 
 end ThreeTen
