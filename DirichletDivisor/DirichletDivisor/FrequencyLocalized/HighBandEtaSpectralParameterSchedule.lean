@@ -2155,5 +2155,64 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
     highBandEtaSpectralOutputBits,
     highBandEtaSpectralOutputBits_eq] using hresult
 
+
+
+/-- Both the primitive Fourier modes and the outer kernel-node phases
+satisfy the same quantitative phase-error bound under the common schedule. -/
+theorem highBandEtaSpectralScheduledPhaseErrors :
+    ∃ N₀ : ℕ, 8 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        highBandEtaSpectralPrimitivePhaseErrorBound
+            (highBandEtaSpectralPiBits N)
+            (highBandEtaSpectralRangeBits N)
+            (highBandEtaSpectralPrimitiveCutoff N) ≤
+          1 / (2 : ℝ) ^
+            (9 * highBandEtaSpectralLogBits N) ∧
+        highBandEtaSpectralPrimitivePhaseErrorBound
+            (highBandEtaSpectralPiBits N)
+            (highBandEtaSpectralRangeBits N)
+            (highBandEtaSpectralPhaseModeCutoff N) ≤
+          1 / (2 : ℝ) ^
+            (9 * highBandEtaSpectralLogBits N) := by
+  obtain ⟨Ntarget, hNtarget, hTarget⟩ :=
+    highBandEtaSpectralGridTarget_eventually_le_sixth_power
+  let N₀ := max Ntarget 8
+  have hN₀ : 8 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_max_right _ _
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN
+  have hNtarget' : Ntarget ≤ N := by
+    exact le_trans (le_max_left _ _) hN
+  have hN8 : 8 ≤ N := le_trans hN₀ hN
+  have hTargetN : highBandEtaSpectralGridTarget N ≤ N ^ 6 :=
+    hTarget N hNtarget'
+  have hLdyadic :
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ) ≤
+        (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N) :=
+    highBandEtaSpectralPrimitiveCutoff_le_dyadic N hTargetN
+  have hLphase :
+      (highBandEtaSpectralPhaseModeCutoff N : ℝ) ≤
+        (2 : ℝ) ^
+          (6 * highBandEtaSpectralLogBits N + 5) :=
+    highBandEtaSpectralPhaseModeCutoff_le_dyadic N (by omega)
+  have hLdyadic' :
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ) ≤
+        (2 : ℝ) ^
+          (6 * highBandEtaSpectralLogBits N + 5) := by
+    calc
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ)
+          ≤ (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N) := hLdyadic
+      _ ≤ (2 : ℝ) ^
+          (6 * highBandEtaSpectralLogBits N + 5) := by
+            apply Real.rpow_le_rpow_of_exponent_le
+            · norm_num
+            · norm_num
+  exact ⟨
+    highBandEtaSpectralPrimitivePhaseErrorBound_le
+      N (highBandEtaSpectralPrimitiveCutoff N) hN8 hLdyadic',
+    highBandEtaSpectralPrimitivePhaseErrorBound_le
+      N (highBandEtaSpectralPhaseModeCutoff N) hN8 hLphase⟩
+
 end ThreeTen
 end DirichletDivisor
