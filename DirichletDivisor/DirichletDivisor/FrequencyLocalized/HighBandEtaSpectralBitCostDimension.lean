@@ -1007,6 +1007,118 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_s
   exact ⟨hnumPhase, hanchorPhase, hsub⟩
 
 
+
+
+/-- For each nonzero retained mode, charge both endpoint phase
+constructions and their exact subtraction, followed by both rounded
+products of the positive and negative Fourier-mode terms. -/
+theorem highBandEtaSpectralPrimitiveModeTermFullRawBitLengths_le_of_schedule
+    (N m : ℕ) (num den : ℤ)
+    (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmle : m ≤ highBandEtaSpectralPrimitiveCutoff N)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hnumBound :
+      |(num : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5))
+    (hdenBound :
+      |(den : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5))
+    (hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
+    (hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
+    (highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_schedule
+        N num den (-(m : ℤ)) (by omega) hTarget hden hx
+        hnumBound hdenBound
+        (by
+          have hmreal : (m : ℝ) ≤
+              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+            exact_mod_cast hmle
+          rw [Int.cast_neg, abs_neg, Int.cast_natCast,
+            abs_of_nonneg (by positivity)]
+          exact hmreal)) ∧
+    highBandEtaSpectralTwoMulRawBitLengths
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralFixedPointDFTCoefficient
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (m : ℤ))
+      (highBandEtaSpectralPositiveModeScalar
+        (highBandEtaSpectralOutputBits N) m)
+      (GFx.sub
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) num den (-(m : ℤ)))
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) (-den) den (-(m : ℤ))))
+      309 2 4 ∧
+    (highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_schedule
+        N num den (m : ℤ) (by omega) hTarget hden hx
+        hnumBound hdenBound
+        (by
+          have hmreal : (m : ℝ) ≤
+              (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+            exact_mod_cast hmle
+          rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+          exact hmreal)) ∧
+    highBandEtaSpectralTwoMulRawBitLengths
+      (highBandEtaSpectralOutputBits N)
+      (highBandEtaSpectralFixedPointDFTCoefficient
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (-(m : ℤ)))
+      (highBandEtaSpectralNegativeModeScalar
+        (highBandEtaSpectralOutputBits N) m)
+      (GFx.sub
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) num den (m : ℤ))
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) (-den) den (m : ℤ)))
+      309 2 4 := by
+  have hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+    exact_mod_cast hmle
+  have hpositivePhase :=
+    highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_schedule
+      N num den (-(m : ℤ)) (by omega) hTarget hden hx
+      hnumBound hdenBound
+      (by
+        rw [Int.cast_neg, abs_neg, Int.cast_natCast,
+          abs_of_nonneg (by positivity)]
+        exact hmode)
+  have hnegativePhase :=
+    highBandEtaSpectralPrimitiveEndpointPhaseDifferenceRawBitLengths_le_of_schedule
+      N num den (m : ℤ) (by omega) hTarget hden hx
+      hnumBound hdenBound
+      (by
+        rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+        exact hmode)
+  have hpositiveTerm :=
+    highBandEtaSpectralPositiveModeTermRawBitLengths_le_of_schedule
+      N m num den hN hTarget hm hmode hden hx hbudget hsmall
+  have hnegativeTerm :=
+    highBandEtaSpectralNegativeModeTermRawBitLengths_le_of_schedule
+      N m num den hN hTarget hm hmode hden hx hbudget hsmall
+  exact ⟨hpositivePhase, hpositiveTerm, hnegativePhase, hnegativeTerm⟩
+
+
 /-! ## Support-clamped rational primitive endpoints -/
 
 /-- The rational endpoint actually presented to the interior primitive
