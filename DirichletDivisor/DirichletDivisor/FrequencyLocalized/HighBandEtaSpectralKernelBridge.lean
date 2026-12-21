@@ -150,5 +150,270 @@ theorem val_highBandEtaSpectralKernelNodeWeightFixedPoint
               (highBandKernelGridNodeDenominator M))) := by
   simp [highBandEtaSpectralKernelNodeWeightFixedPoint]
 
+
+
+/-- Arithmetic error from the spectral primitive endpoints and the
+fixed-point reciprocal square at one actual trapezoid node. -/
+def highBandEtaSpectralKernelNodeWeightErrorBound
+    (r pArg p0 k L : ℕ) : ℝ :=
+  let q : ℕ := p0 + k + 2
+  let εP : ℝ :=
+    highBandEtaSpectralPrimitiveFixedPointErrorBound r pArg p0 k L +
+      2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+        (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹))
+  let εR : ℝ := 1 / (2 * 2 ^ q)
+  1 / 2 ^ q + 2 * εP * (9 / 4 + εR) + εR
+
+/-- The generated spectral fixed-point table approximates the actual high-
+band Poisson weight at every rational trapezoid node. The endpoint table is
+clamped, so no extra support hypotheses are needed for 3v-5 or 6v-5. -/
+theorem highBandEtaSpectralKernelNodeWeightFixedPoint_error :
+    ∃ L₀ : ℕ, ∀ r pArg p0 k L M j : ℕ,
+      L₀ ≤ L →
+      0 < M → j < M →
+      8 ≤ p0 + k + 2 →
+      1 ≤ r → r ≤ pArg →
+      r ≤ p0 + k + 2 →
+      2 * pArg ≤ p0 + k + 2 →
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg →
+      8 ≤ Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) →
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8 →
+      2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2) →
+      16 * (L : ℝ) ≤ 2 ^ (k + 1) →
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 →
+      5 ≤ p0 + k →
+      highBandEtaSpectralAliasCutoff ≤
+        2 ^ (r + 1) - (L + 1) →
+      L + 1 ≤ 2 ^ (r + 1) →
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralKernelNodeWeightFixedPoint
+            r pArg p0 k L M j) -
+        (GFx.highBandKernelWeightFromPrimitive
+          GFx.highBandEtaPrimitive
+          (highBandKernelGridNodeCoordinate M j) : ℂ)‖ ≤
+        highBandEtaSpectralKernelNodeWeightErrorBound
+          r pArg p0 k L := by
+  obtain ⟨L₀, hprimitive⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal_total_error
+  refine ⟨L₀, ?_⟩
+  intro r pArg p0 k L M j hL hM hj hq hr hrArg hrq hqp
+    hbudget hA hsmall hsize hRangeL hAngleSmallL hp0 hcut hgrid
+  let q : ℕ := p0 + k + 2
+  let num : ℤ := highBandKernelGridNodeNumerator M j
+  let den : ℤ := highBandKernelGridNodeDenominator M
+  let v : ℝ := highBandKernelGridNodeCoordinate M j
+  let xU : ℝ := ((6 * num - 5 * den : ℤ) : ℝ) / (den : ℝ)
+  let xL : ℝ := ((3 * num - 5 * den : ℤ) : ℝ) / (den : ℝ)
+  let upper : GFx :=
+    highBandEtaSpectralPrimitiveRealFixedPoint
+      r pArg p0 k L (6 * num - 5 * den) den
+  let lower : GFx :=
+    highBandEtaSpectralPrimitiveRealFixedPoint
+      r pArg p0 k L (3 * num - 5 * den) den
+  let cut : GFx := GFx.sub upper lower
+  let recip : GFx :=
+    highBandEtaSpectralReciprocalSquareFixedPoint q num den
+  let θ : ℝ := highThetaBand v
+  let g : ℝ := ((den : ℝ) / (num : ℝ)) ^ 2
+  let εP : ℝ :=
+    highBandEtaSpectralPrimitiveFixedPointErrorBound r pArg p0 k L +
+      2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+        (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹))
+  let εR : ℝ := 1 / (2 * 2 ^ q)
+  have hnum : 0 < num := by
+    dsimp [num]
+    exact highBandKernelGridNodeNumerator_pos M j hM hj
+  have hden : 0 < den := by
+    dsimp [den]
+    exact highBandKernelGridNodeDenominator_pos M hM
+  have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
+  have hnumR : 0 < (num : ℝ) := by exact_mod_cast hnum
+  have hvMem := highBandKernelGridNodeCoordinate_mem M j hM hj
+  have hvLo : 2 / 3 ≤ v := by simpa [v] using hvMem.1
+  have hvHi : v ≤ 2 := by simpa [v] using hvMem.2
+  have hvPos : 0 < v := lt_of_lt_of_le (by norm_num) hvLo
+  have hvNode : v = (num : ℝ) / (den : ℝ) := by
+    simpa [v, num, den] using
+      highBandKernelGridNodeCoordinate_eq_rational M j hM hj
+  have hxU : xU = 6 * v - 5 := by
+    dsimp [xU]
+    rw [show (num : ℝ) / (den : ℝ) = v by simpa using hvNode.symm]
+    push_cast
+    field_simp [ne_of_gt hdenR]
+    <;> ring
+  have hxL : xL = 3 * v - 5 := by
+    dsimp [xL]
+    rw [show (num : ℝ) / (den : ℝ) = v by simpa using hvNode.symm]
+    push_cast
+    field_simp [ne_of_gt hdenR]
+    <;> ring
+  have hupper :=
+    hprimitive r pArg p0 k L (6 * num - 5 * den) den
+      hL hden hq hr hrArg hrq hqp hbudget hA hsmall hsize
+      hRangeL hAngleSmallL hp0 hcut hgrid
+  have hlower :=
+    hprimitive r pArg p0 k L (3 * num - 5 * den) den
+      hL hden hq hr hrArg hrq hqp hbudget hA hsmall hsize
+      hRangeL hAngleSmallL hp0 hcut hgrid
+  have hPupper :
+      |highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+          r pArg p0 k L (6 * num - 5 * den) den -
+        GFx.highBandEtaPrimitive xU| ≤ εP := by
+    simpa [εP, xU] using hupper
+  have hPlower :
+      |highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+          r pArg p0 k L (3 * num - 5 * den) den -
+        GFx.highBandEtaPrimitive xL| ≤ εP := by
+    simpa [εP, xL] using hlower
+  have htheta :
+      θ = GFx.highBandEtaPrimitive xU -
+        GFx.highBandEtaPrimitive xL := by
+    dsimp [θ]
+    rw [GFx.highThetaBand_eq_etaPrimitive, hxU, hxL]
+  have hupperVal :
+      val q upper =
+        ((highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+          r pArg p0 k L (6 * num - 5 * den) den : ℝ) : ℂ) := by
+    dsimp [upper, q]
+    exact val_highBandEtaSpectralPrimitiveRealFixedPoint
+      r pArg p0 k L (6 * num - 5 * den) den
+  have hlowerVal :
+      val q lower =
+        ((highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+          r pArg p0 k L (3 * num - 5 * den) den : ℝ) : ℂ) := by
+    dsimp [lower, q]
+    exact val_highBandEtaSpectralPrimitiveRealFixedPoint
+      r pArg p0 k L (3 * num - 5 * den) den
+  have hcutval :
+      val q cut =
+        (((highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+              r pArg p0 k L (6 * num - 5 * den) den -
+            highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+              r pArg p0 k L (3 * num - 5 * den) den : ℝ)) : ℂ) := by
+    dsimp [cut]
+    rw [val_sub, hupperVal, hlowerVal, Complex.ofReal_sub]
+  have hcutErr : ‖val q cut - (θ : ℂ)‖ ≤ 2 * εP := by
+    rw [hcutval, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+    rw [htheta]
+    have hdecomp :
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+            r pArg p0 k L (6 * num - 5 * den) den -
+          highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+            r pArg p0 k L (3 * num - 5 * den) den) -
+          (GFx.highBandEtaPrimitive xU -
+            GFx.highBandEtaPrimitive xL) =
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+            r pArg p0 k L (6 * num - 5 * den) den -
+          GFx.highBandEtaPrimitive xU) -
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+            r pArg p0 k L (3 * num - 5 * den) den -
+          GFx.highBandEtaPrimitive xL) := by ring
+    rw [hdecomp]
+    calc
+      |(highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+            r pArg p0 k L (6 * num - 5 * den) den -
+          GFx.highBandEtaPrimitive xU) -
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+            r pArg p0 k L (3 * num - 5 * den) den -
+          GFx.highBandEtaPrimitive xL)|
+        ≤ |highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+              r pArg p0 k L (6 * num - 5 * den) den -
+            GFx.highBandEtaPrimitive xU| +
+          |highBandEtaSpectralPrimitiveFiniteSumFixedPointClampedReal
+              r pArg p0 k L (3 * num - 5 * den) den -
+            GFx.highBandEtaPrimitive xL| := abs_sub _ _
+      _ ≤ εP + εP := add_le_add hPupper hPlower
+      _ = 2 * εP := by ring
+  have hthetaRange :=
+    GFx.highThetaBand_mem_unit_interval v (le_trans (by norm_num) hvLo)
+  have hthetaNorm : ‖(θ : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    rw [abs_of_nonneg (by dsimp [θ]; exact hthetaRange.1)]
+    exact hthetaRange.2
+  have hpowEq : v ^ (-2 : ℝ) = g := by
+    dsimp [g]
+    rw [Real.rpow_neg, Real.rpow_natCast, hvNode]
+    field_simp [ne_of_gt hnumR]
+    <;> ring
+  have hg0 : 0 ≤ g := by dsimp [g]; positivity
+  have hgBound : g ≤ 9 / 4 := by
+    rw [← hpowEq]
+    calc
+      v ^ (-2 : ℝ) ≤ (2 / 3 : ℝ) ^ (-2 : ℝ) :=
+        Real.rpow_le_rpow_of_nonpos (by norm_num) hvLo (by norm_num)
+      _ = 9 / 4 := by norm_num
+  have hrecip :
+      ‖val q recip - (g : ℂ)‖ ≤ εR := by
+    dsimp [recip, εR, g, q]
+    exact highBandEtaSpectralReciprocalSquareFixedPoint_error
+      (p0 + k + 2) num den hnum
+  have hrecipNorm : ‖val q recip‖ ≤ 9 / 4 + εR := by
+    calc
+      ‖val q recip‖ = ‖(g : ℂ) + (val q recip - (g : ℂ))‖ := by
+        congr 1
+        ring
+      _ ≤ ‖(g : ℂ)‖ + ‖val q recip - (g : ℂ)‖ :=
+        norm_add_le _ _
+      _ ≤ 9 / 4 + εR := by
+        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hg0]
+        linarith
+  have hproduct :
+      ‖val q cut * val q recip -
+        (θ : ℂ) * (g : ℂ)‖ ≤
+        2 * εP * (9 / 4 + εR) + εR := by
+    have hdecomp :
+        val q cut * val q recip - (θ : ℂ) * (g : ℂ) =
+          (val q cut - (θ : ℂ)) * val q recip +
+            (θ : ℂ) * (val q recip - (g : ℂ)) := by ring
+    rw [hdecomp]
+    calc
+      ‖(val q cut - (θ : ℂ)) * val q recip +
+          (θ : ℂ) * (val q recip - (g : ℂ))‖
+        ≤ ‖(val q cut - (θ : ℂ)) * val q recip‖ +
+            ‖(θ : ℂ) * (val q recip - (g : ℂ))‖ :=
+          norm_add_le _ _
+      _ = ‖val q cut - (θ : ℂ)‖ * ‖val q recip‖ +
+            ‖(θ : ℂ)‖ * ‖val q recip - (g : ℂ)‖ := by
+              rw [norm_mul, norm_mul]
+      _ ≤ 2 * εP * (9 / 4 + εR) + εR := by
+        have hεP : 0 ≤ εP := by
+          have := norm_nonneg (val q cut - (θ : ℂ))
+          linarith
+        apply add_le_add
+        · exact mul_le_mul hcutErr hrecipNorm
+            (norm_nonneg _) hεP
+        · exact mul_le_mul hthetaNorm hrecip
+            (norm_nonneg _) (by positivity)
+  have hrounded :
+      ‖val q (GFx.mulR q cut recip) -
+        val q cut * val q recip‖ ≤ 1 / 2 ^ q :=
+    GFx.mulR_error q cut recip
+  have htarget :
+      GFx.highBandKernelWeightFromPrimitive GFx.highBandEtaPrimitive v =
+        θ * v ^ (-2 : ℝ) := by
+    simp [GFx.highBandKernelWeightFromPrimitive, θ]
+  change ‖val q (GFx.mulR q cut recip) -
+      (GFx.highBandKernelWeightFromPrimitive
+        GFx.highBandEtaPrimitive v : ℂ)‖ ≤ _
+  rw [htarget, hpowEq]
+  calc
+    ‖val q (GFx.mulR q cut recip) -
+        (θ * g : ℝ)‖
+      ≤ ‖val q (GFx.mulR q cut recip) -
+            val q cut * val q recip‖ +
+          ‖val q cut * val q recip -
+            (θ : ℂ) * (g : ℂ)‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q +
+        (2 * εP * (9 / 4 + εR) + εR) :=
+      add_le_add hrounded hproduct
+    _ = highBandEtaSpectralKernelNodeWeightErrorBound
+        r pArg p0 k L := by
+      simp [highBandEtaSpectralKernelNodeWeightErrorBound, εP, εR, q]
+      ring
+
 end ThreeTen
 end DirichletDivisor
