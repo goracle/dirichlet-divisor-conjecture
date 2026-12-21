@@ -792,13 +792,12 @@ theorem highBandKernelGridNodeCoordinate_eq_rational
     (highBandKernelGridNodeNumerator M j : ℝ) /
       (highBandKernelGridNodeDenominator M : ℝ)
   have hMcast : 0 < (M : ℝ) := by exact_mod_cast hM
-  have hden : 0 < (highBandKernelGridNodeDenominator M : ℝ) := by
-    dsimp [highBandKernelGridNodeDenominator]
-    positivity
   have hperiod : highBandKernelPeriod = 4 / 3 := by
     unfold highBandKernelPeriod
     norm_num
-  have hjcast : (j : ℝ) < (M : ℝ) := by exact_mod_cast hj
+  have hp : (2 / 3 : ℝ) + highBandKernelPeriod = 2 := by
+    rw [hperiod]
+    norm_num
   change toIocMod highBandKernelPeriod_pos' (2 / 3 : ℝ) t = c
   rw [toIocMod_eq_iff]
   by_cases hcut : 2 * j ≤ M
@@ -809,33 +808,31 @@ theorem highBandKernelGridNodeCoordinate_eq_rational
       push_cast
       ring
     have hc : c = t + 4 / 3 := by
-      rw [hnum, highBandKernelGridNodeDenominator, hperiod] at c
-      dsimp [c, t]
+      dsimp [c, highBandKernelGridNodeDenominator]
+      rw [hnum, hperiod]
+      dsimp [t]
       field_simp
       <;> ring
-    have hjnonneg : 0 ≤ (j : ℝ) := by positivity
-    have hcgt : 2 / 3 < c := by
+    have ht0 : 0 ≤ t := by
+      dsimp [t]
+      rw [hperiod]
+      positivity
+    have htBound : t ≤ 2 / 3 := by
+      dsimp [t]
+      rw [hperiod]
+      apply (div_le_iff₀ hMcast).2
+      have hcutCast : 2 * (j : ℝ) ≤ (M : ℝ) := by
+        exact_mod_cast hcut
+      nlinarith
+    refine ⟨?_, ⟨-1, ?_⟩⟩
+    · change 2 / 3 < c ∧ c ≤ 2 / 3 + highBandKernelPeriod
       rw [hc]
-      have ht : 0 ≤ t := by
-        dsimp [t]
-        rw [hperiod]
-        positivity
-      linarith
-    have hcle : c ≤ 2 := by
-      rw [hc]
-      have hcast : (2 * (j : ℝ)) ≤ (M : ℝ) := by exact_mod_cast hcut
-      have hbound : t ≤ 2 / 3 := by
-        dsimp [t]
-        rw [hperiod]
-        apply (div_le_iff₀ hMcast).2
-        nlinarith
-      linarith
-    refine ⟨⟨hcgt, hcle⟩, ⟨-1, ?_⟩⟩
-    rw [hc]
-    dsimp [t]
-    rw [hperiod]
-    simp
-    ring
+      constructor <;> linarith [ht0, htBound, hp]
+    · rw [hc]
+      dsimp [t]
+      rw [hperiod]
+      simp
+      ring
   · have hcut' : M < 2 * j := by omega
     have hnum :
         (highBandKernelGridNodeNumerator M j : ℝ) =
@@ -844,29 +841,35 @@ theorem highBandKernelGridNodeCoordinate_eq_rational
       push_cast
       ring
     have hc : c = t := by
-      rw [hnum, highBandKernelGridNodeDenominator, hperiod] at c
-      dsimp [c, t]
+      dsimp [c, highBandKernelGridNodeDenominator]
+      rw [hnum, hperiod]
+      dsimp [t]
       field_simp
       <;> ring
-    have hct : 2 / 3 < c := by
-      rw [hc]
+    have htBound : 2 / 3 < t := by
       dsimp [t]
       rw [hperiod]
       apply (lt_div_iff₀ hMcast).2
-      have hcast : (M : ℝ) < 2 * (j : ℝ) := by exact_mod_cast hcut'
+      have hcutCast : (M : ℝ) < 2 * (j : ℝ) := by
+        exact_mod_cast hcut'
       nlinarith
-    have hcle : c ≤ 2 := by
-      rw [hc]
+    have htUpper : t < 4 / 3 := by
       dsimp [t]
       rw [hperiod]
-      apply (le_trans ?_ (by norm_num : (4 / 3 : ℝ) ≤ 2))
       apply (div_lt_iff₀ hMcast).2
+      have hjCast : (j : ℝ) < (M : ℝ) := by
+        exact_mod_cast hj
       nlinarith
-    refine ⟨⟨hct, hcle⟩, ⟨0, ?_⟩⟩
-    rw [hc]
-    dsimp [t]
-    simp
-
+    refine ⟨?_, ⟨0, ?_⟩⟩
+    · change 2 / 3 < c ∧ c ≤ 2 / 3 + highBandKernelPeriod
+      rw [hc]
+      constructor
+      · exact htBound
+      · rw [hp]
+        exact le_trans htUpper.le (by norm_num : (4 / 3 : ℝ) ≤ 2)
+    · rw [hc]
+      dsimp [t]
+      simp
 theorem highBandKernelGridNodeCoordinate_coe (M j : ℕ) :
     ((highBandKernelGridNodeCoordinate M j : ℝ) :
         AddCircle highBandKernelPeriod) = highBandKernelGridPoint M j := by
