@@ -1034,6 +1034,62 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
       (24 * C) (3 * Q) hphaseBound
   ⟩
 
+/-- The common retained-mode precision contract turns the preceding
+phase-numerator ledger into explicit scheduled O(log N) bit widths. -/
+theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le_of_schedule
+    (N j : ℕ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hmode :
+      |(m : ℝ)| ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ))
+    (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
+    highBandEtaSpectralPhaseNumeratorRawBitLengths_le
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralGridExponent N) j
+      (highBandEtaSpectralOutputBits N) m 1
+      (by
+        dsimp [highBandEtaSpectralPiBits, highBandEtaSpectralLogBits]
+        have hlog : 1 ≤ Nat.clog 2 N :=
+          Nat.clog_pos (by norm_num : 1 < 2) (by omega)
+        omega)
+      (by
+        dsimp [highBandEtaSpectralOutputBits]
+        omega)
+      (by
+        dsimp [highBandEtaSpectralArgumentBits,
+          highBandEtaSpectralOutputBits, highBandEtaSpectralPiBits,
+          highBandEtaSpectralRangeBits]
+        omega)
+      (highBandEtaSpectralRetainedModePrecisionContract
+        N (by omega) hTarget).2.1
+      (by simpa using hj)
+      (by
+        let L := highBandEtaSpectralPrimitiveCutoff N
+        let k := highBandEtaSpectralRangeBits N
+        let q := highBandEtaSpectralOutputBits N
+        have hcontract :=
+          highBandEtaSpectralRetainedModePrecisionContract
+            N (by omega) hTarget
+        rcases hcontract with
+          ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8, hsize,
+            hRangeL, hAngleSmallL, hcut, hgrid, hA⟩
+        have hL : (L : ℝ) ≤ (2 : ℝ) ^ (k + 1) := by
+          dsimp [L, k]
+          nlinarith [hRangeL]
+        have hpow : (2 : ℝ) ^ (k + 1) ≤ (2 : ℝ) ^ q := by
+          dsimp [k, q, highBandEtaSpectralOutputBits,
+            highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]
+          apply pow_le_pow_right₀ (by norm_num)
+          omega
+        calc
+          |(m : ℝ)| ≤ (L : ℝ) := by
+            simpa [L] using hmode
+          _ ≤ (2 : ℝ) ^ (k + 1) := hL
+          _ ≤ (2 : ℝ) ^ q := hpow
+          _ = (1 : ℝ) * (2 : ℝ) ^ q := by ring)
+
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
 theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
