@@ -363,6 +363,119 @@ theorem highBandEtaPrimitiveDyadicLeftSum_error
     _ ≤ 16 * h := hwidthBound
     _ = 16 / (2 : ℝ) ^ r := by simp [h]
 
+/-! ## Propagation of fixed-point eta sample errors into the primitive -/
+
+/-- Fixed-point left sum built from an arbitrary table of eta approximants. -/
+noncomputable def highBandEtaPrimitiveDyadicSampleApprox
+    (r q k : ℕ) (samples : ℕ → GFx) : ℝ :=
+  (1 / (2 : ℝ) ^ r) *
+    ∑ j ∈ Finset.range k, (GFx.val q (samples j)).re
+
+/-- The primitive error is the analytic grid error plus twice the uniform
+entrywise eta-sample error. The factor two is the total interval length. -/
+theorem highBandEtaPrimitiveDyadicSampleApprox_error
+    (r pArg q k : ℕ) (hrArg : r ≤ pArg)
+    (hk : k ≤ 2 ^ (r + 1))
+    (samples : ℕ → GFx) (ε : ℝ) (hε : 0 ≤ ε)
+    (hsample : ∀ j ∈ Finset.range k,
+      ‖GFx.val q (samples j) -
+        (eta (bumpMassGridPoint r pArg j) : ℂ)‖ ≤ ε) :
+    |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+      highBandEtaPrimitiveDyadicSampleApprox r q k samples| ≤
+      16 / (2 : ℝ) ^ r + 2 * ε := by
+  let h : ℝ := 1 / (2 : ℝ) ^ r
+  have hanalytic :=
+    highBandEtaPrimitiveDyadicLeftSum_error r pArg k hrArg hk
+  have hrealSample :
+      ∀ j ∈ Finset.range k,
+        |(GFx.val q (samples j)).re -
+          eta (bumpMassGridPoint r pArg j)| ≤ ε := by
+    intro j hj
+    have h := Complex.abs_re_le_norm
+      (GFx.val q (samples j) -
+        (eta (bumpMassGridPoint r pArg j) : ℂ))
+    have h' :
+        |(GFx.val q (samples j) -
+          (eta (bumpMassGridPoint r pArg j) : ℂ)).re| ≤ ε :=
+      h.trans (hsample j hj)
+    simpa [Complex.sub_re] using h'
+  have hsumError :
+      |(∑ j ∈ Finset.range k,
+          eta (bumpMassGridPoint r pArg j)) -
+        (∑ j ∈ Finset.range k,
+          (GFx.val q (samples j)).re)| ≤
+        (k : ℝ) * ε := by
+    have hsum :
+        (∑ j ∈ Finset.range k,
+            eta (bumpMassGridPoint r pArg j)) -
+          (∑ j ∈ Finset.range k,
+            (GFx.val q (samples j)).re) =
+          ∑ j ∈ Finset.range k,
+            (eta (bumpMassGridPoint r pArg j) -
+              (GFx.val q (samples j)).re) := by
+      rw [Finset.sum_sub_distrib]
+    rw [hsum]
+    calc
+      |∑ j ∈ Finset.range k,
+          (eta (bumpMassGridPoint r pArg j) -
+            (GFx.val q (samples j)).re)|
+        ≤ ∑ j ∈ Finset.range k,
+            |eta (bumpMassGridPoint r pArg j) -
+              (GFx.val q (samples j)).re| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _j ∈ Finset.range k, ε := by
+        apply Finset.sum_le_sum
+        intro j hj
+        simpa [abs_sub_comm] using hrealSample j hj
+      _ = (k : ℝ) * ε := by simp
+  have hMwidth : (2 ^ (r + 1) : ℕ) * h = 2 := by
+    dsimp [h]
+    rw [pow_succ]
+    push_cast
+    field_simp
+    ring
+  have hkWidth : h * (k : ℝ) ≤ 2 := by
+    have hkR : (k : ℝ) ≤ (2 ^ (r + 1) : ℕ) := by exact_mod_cast hk
+    calc
+      h * (k : ℝ) ≤ h * (2 ^ (r + 1) : ℕ) :=
+        mul_le_mul_of_nonneg_left hkR (by positivity)
+      _ = 2 := by rw [mul_comm, hMwidth]
+  have hsampleError :
+      |highBandEtaPrimitiveDyadicLeftSum r pArg k -
+        highBandEtaPrimitiveDyadicSampleApprox r q k samples| ≤
+        2 * ε := by
+    unfold highBandEtaPrimitiveDyadicLeftSum
+      highBandEtaPrimitiveDyadicSampleApprox
+    rw [show (1 / (2 : ℝ) ^ r : ℝ) = h by rfl]
+    rw [show (1 / (2 : ℝ) ^ r : ℝ) = h by rfl]
+    rw [← mul_sub]
+    calc
+      |h *
+          ((∑ j ∈ Finset.range k,
+              eta (bumpMassGridPoint r pArg j)) -
+            ∑ j ∈ Finset.range k,
+              (GFx.val q (samples j)).re)|
+        = h * |(∑ j ∈ Finset.range k,
+              eta (bumpMassGridPoint r pArg j)) -
+            ∑ j ∈ Finset.range k,
+              (GFx.val q (samples j)).re| := by
+              rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ h)]
+      _ ≤ h * ((k : ℝ) * ε) :=
+        mul_le_mul_of_nonneg_left hsumError (by positivity)
+      _ ≤ 2 * ε := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_right hkWidth hε
+  calc
+    |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+        highBandEtaPrimitiveDyadicSampleApprox r q k samples|
+      ≤ |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
+            highBandEtaPrimitiveDyadicLeftSum r pArg k| +
+          |highBandEtaPrimitiveDyadicLeftSum r pArg k -
+            highBandEtaPrimitiveDyadicSampleApprox r q k samples| :=
+        abs_sub_le _ _ _
+    _ ≤ 16 / (2 : ℝ) ^ r + 2 * ε :=
+      add_le_add hanalytic hsampleError
+
 /-- The shifted circle grid point is exactly the dyadic sample point used by
 the fixed-point bump-mass sum. -/
 theorem bumpMassEtaGridPoint_sub_one_eq_gridPoint
