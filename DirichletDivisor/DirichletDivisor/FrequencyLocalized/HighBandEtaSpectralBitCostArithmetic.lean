@@ -2500,7 +2500,6 @@ theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
         push_cast
         ring
       _ = (Cden * Cden : ℕ) * (2 : ℝ) ^ (R + R) := by
-        rw [show 2 * R = R + R by omega]
         ring
       _ = (Cden * Cden : ℕ) * (2 : ℝ) ^ (2 * R) := by
         rw [show 2 * R = R + R by omega]
@@ -2516,7 +2515,6 @@ theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
         push_cast
         ring
       _ = (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (R + R) := by
-        rw [show 2 * R = R + R by omega]
         ring
       _ = (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (2 * R) := by
         rw [show 2 * R = R + R by omega]
