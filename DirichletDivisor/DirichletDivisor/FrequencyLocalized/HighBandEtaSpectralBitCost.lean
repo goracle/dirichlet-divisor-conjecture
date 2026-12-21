@@ -292,6 +292,42 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
   exact max_le (by simpa [scale] using hRe)
     (by simpa [scale] using hIm)
 
+/-- Fixed-point Gaussian multiplication is commutative at the
+integer-word level: both output numerators are symmetric integer
+polynomials before the same rounded division is applied. -/
+theorem highBandEtaSpectralMulR_comm (p : ℕ) (a b : GFx) :
+    GFx.mulR p a b = GFx.mulR p b a := by
+  cases a with
+  | mk ar ai =>
+    cases b with
+    | mk br bi =>
+      change
+        GFx.mk (GFx.rdiv (ar * br - ai * bi) p)
+          (GFx.rdiv (ar * bi + ai * br) p) =
+        GFx.mk (GFx.rdiv (br * ar - bi * ai) p)
+          (GFx.rdiv (br * ai + bi * ar) p)
+      congr 1 <;> ring
+
+/-- The sharp axis-multiplier estimate also applies when the real or
+imaginary-axis word is the right input. Commutativity moves it to the
+left input without changing any integer intermediate. -/
+theorem highBandEtaSpectralCoordinateMagnitude_mulR_axis_right_le
+    (p : ℕ) (a b : GFx) (A B : ℝ)
+    (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      A * (2 : ℝ) ^ p)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      B * (2 : ℝ) ^ p)
+    (haxis : b.re = 0 ∨ b.im = 0) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.mulR p a b) ≤
+      A * B * (2 : ℝ) ^ p + 1 := by
+  rw [highBandEtaSpectralMulR_comm p a b]
+  have h := highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
+    p b a B A hB hA hb ha haxis
+  calc
+    _ ≤ B * A * (2 : ℝ) ^ p + 1 := h
+    _ = A * B * (2 : ℝ) ^ p + 1 := by ring
+
 /-- Every rounded reciprocal-factorial coefficient used by the
 exponential Horner evaluator has integer coordinates bounded by two fixed-
 point units. -/
@@ -651,7 +687,7 @@ theorem highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le_of_grid_bound
     (hbudget :
       (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
         (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
-    (hgrid : ∀ j, j < 2 ^ (r + 1) →
+    (hgrid : ∀ j, 0 < j → j < 2 ^ (r + 1) →
       GFx.bumpMassGridNumerator r pArg j *
           GFx.bumpMassGridNumerator r pArg j <
         (2 : ℤ) ^ (2 * pArg)) :
@@ -661,8 +697,13 @@ theorem highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le_of_grid_bound
   apply highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le
     r pArg q hrq
   intro j hj
-  exact highBandEtaSpectralBumpMassGridSample_coordinateMagnitude_le
-    r pArg q j hqp (hgrid j hj) hbudget
+  by_cases hj0 : j = 0
+  · subst j
+    simp [GFx.bumpMassGridSample,
+      highBandEtaSpectralCoordinateMagnitude, GFx.gzero]
+  · exact highBandEtaSpectralBumpMassGridSample_coordinateMagnitude_le
+      r pArg q j hqp
+      (hgrid j (Nat.pos_of_ne_zero hj0) hj) hbudget
 
 /-- The reciprocal-normalization word has bounded coordinates whenever
 the certified mass error is at most 1/8. The lower bound bumpMass≥1/4
