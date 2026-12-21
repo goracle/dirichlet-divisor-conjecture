@@ -129,6 +129,8 @@ theorem highBandEtaSpectralPhaseNumerator_angle_error
           mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_left hxabs (abs_nonneg _))
             (abs_nonneg _)
+      _ = |(m : ℝ)| *
+            |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi| := by ring
       _ ≤ |(m : ℝ)| *
             (20 * ((p0 : ℝ) + 1) / 2 ^ p0) :=
           mul_le_mul_of_nonneg_left hpi (abs_nonneg _)
