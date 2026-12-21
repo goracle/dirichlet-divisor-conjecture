@@ -1241,8 +1241,7 @@ private theorem highBandEtaSpectral_linear_phase_square
 /-- With the widened (p0,k,q) schedule, the repeated-squaring part of
 every rational primitive phase is at most 2^(-10 lambda). -/
 theorem highBandEtaSpectralPhaseRepeatedSquaringError_le
-    (N : ℕ) (hN : 8 ≤ N)
-    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
+    (N : ℕ) (hN : 8 ≤ N) :
     realExpSquareError
         (highBandEtaSpectralOutputBits N)
         ((18 * (((highBandEtaSpectralOutputBits N + 4 : ℕ) : ℝ) + 0) + 4) /
@@ -1259,33 +1258,20 @@ theorem highBandEtaSpectralPhaseRepeatedSquaringError_le
     have hNpow : N ≤ 2 ^ λ := by
       dsimp [λ, highBandEtaSpectralLogBits]
       exact Nat.le_pow_clog Nat.one_lt_two N
-    have hpow : 2 ^ λ ≤ 2 ^ 2 :=
-      Nat.pow_le_pow_right (by omega) hλ'
+    have hpow : 2 ^ λ ≤ 4 := by
+      have hpow' : 2 ^ λ ≤ 2 ^ 2 :=
+        Nat.pow_le_pow_right (by omega) hλ'
+      norm_num at hpow'
+      exact hpow'
     omega
   have hp0 : p0 = 36 * λ := by rfl
   have hk : k = 16 * λ + 12 := by rfl
   have hq : q = 54 * λ + 14 := by
     dsimp [q, p0, k]
     omega
-  have hLpowNat :
-      highBandEtaSpectralPrimitiveCutoff N ≤ N ^ 6 := by
-    have hL :
-        highBandEtaSpectralPrimitiveCutoff N ≤
-          highBandEtaSpectralGridTarget N := by
-      unfold highBandEtaSpectralGridTarget
-      omega
-    exact hL.trans hTarget
-  have hNpowNat : N ^ 6 ≤ 2 ^ (6 * λ) := by
-    have hN : N ≤ 2 ^ λ := by
-      dsimp [λ, highBandEtaSpectralLogBits]
-      exact Nat.le_pow_clog Nat.one_lt_two N
-    calc
-      N ^ 6 ≤ (2 ^ λ) ^ 6 := Nat.pow_le_pow_left hN 6
-      _ = 2 ^ (6 * λ) := by rw [pow_mul']
-  have hLpow :
-      (highBandEtaSpectralPrimitiveCutoff N : ℝ) ≤
-        (2 : ℝ) ^ (6 * λ) := by
-    exact_mod_cast hLpowNat.trans hNpowNat
+  have hNpow : N ≤ 2 ^ λ := by
+    dsimp [λ, highBandEtaSpectralLogBits]
+    exact Nat.le_pow_clog Nat.one_lt_two N
   have hnum :
       18 * (((q + 4 : ℕ) : ℝ)) + 5 ≤
         1000 * ((λ : ℝ) + 1) := by
@@ -1299,69 +1285,42 @@ theorem highBandEtaSpectralPhaseRepeatedSquaringError_le
   have hlinear :
       1000 * (λ + 1) ≤ 2 ^ (12 * λ - 10) :=
     highBandEtaSpectral_linear_phase_square λ hλ
-  have hdenPow :
-      (2 : ℝ) ^ q =
-        (2 : ℝ) ^ (32 * λ + 24) *
-          (2 : ℝ) ^ (22 * λ - 10) := by
-    rw [hq, show 54 * λ + 14 = (32 * λ + 24) + (22 * λ - 10) by omega,
-      pow_add]
-  have hE :
-      (2 : ℝ) ^ (32 * λ + 24) *
-          ((18 * (((q : ℕ) : ℝ) + 4) + 5) / (2 : ℝ) ^ q) ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+  have hsmallNum :
+      18 * (((q : ℕ) : ℝ) + 4) + 5 ≤
+        (2 : ℝ) ^ (12 * λ - 10) := by
     have hnum' :
         18 * (((q : ℕ) : ℝ) + 4) + 5 ≤
           1000 * ((λ : ℝ) + 1) := by
       simpa [hq] using hnum
-    rw [hdenPow]
-    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-      (2 : ℝ) ^ (32 * λ + 24) *
-        (2 : ℝ) ^ (22 * λ - 10))).2
-    have hpow :
-        1000 * ((λ : ℝ) + 1) ≤
-          (2 : ℝ) ^ (12 * λ - 10) := by exact_mod_cast hlinear
-    have hcancel :
-        32 * λ + 24 + 10 * λ = 42 * λ + 24 := by omega
-    have hbound :
-        1000 * ((λ : ℝ) + 1) *
-            (2 : ℝ) ^ (32 * λ + 24) ≤
-          (2 : ℝ) ^ (42 * λ + 14) := by
-      have hsum :
-          32 * λ + 24 + (12 * λ - 10) =
-            44 * λ + 14 := by omega
-      have hpowid :
-          (2 : ℝ) ^ (44 * λ + 14) =
-            (2 : ℝ) ^ (32 * λ + 24) *
-              (2 : ℝ) ^ (12 * λ - 10) := by
-        rw [← pow_add]
-        congr 1
-        omega
-      have hmul := mul_le_mul_of_nonneg_left hpow (by positivity :
-        (0 : ℝ) ≤ (2 : ℝ) ^ (32 * λ + 24))
-      rw [hpowid] at hmul
-      have hexp :
-          (2 : ℝ) ^ (44 * λ + 14) ≤
-            (2 : ℝ) ^ (42 * λ + 24) := by
-        apply Real.rpow_le_rpow_of_exponent_le
-        · norm_num
-        · exact_mod_cast (by omega : 44 * λ + 14 ≤ 42 * λ + 24)
-      linarith
-    have hleft :
+    have hpow : 1000 * ((λ : ℝ) + 1) ≤
+        (2 : ℝ) ^ (12 * λ - 10) := by
+      exact_mod_cast hlinear
+    exact hnum'.trans hpow
+  have htargetDiv :
+      (1 / (2 : ℝ) ^ (10 * λ)) *
+          (2 : ℝ) ^ (54 * λ + 14) =
+        (2 : ℝ) ^ (44 * λ + 14) := by
+    rw [show 54 * λ + 14 =
+      10 * λ + (44 * λ + 14) by omega, pow_add]
+    field_simp
+  have hpowNumerator :
+      (2 : ℝ) ^ (44 * λ + 14) =
         (2 : ℝ) ^ (32 * λ + 24) *
-            (18 * (((q : ℕ) : ℝ) + 4) + 5) ≤
-          (2 : ℝ) ^ (42 * λ + 24) := by
-      exact (mul_le_mul_of_nonneg_left hnum'
-        (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (32 * λ + 24))).trans hbound
-    have hright :
-        (2 : ℝ) ^ (42 * λ + 24) =
-          (2 : ℝ) ^ (32 * λ + 24) *
-            (2 : ℝ) ^ (10 * λ) := by
-      rw [← pow_add]
-      congr 1
-      omega
-    rw [hright]
-    exact (div_le_iff₀ (by positivity)).2 (by
-      nlinarith [hleft])
+          (2 : ℝ) ^ (12 * λ - 10) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  have hE :
+      (2 : ℝ) ^ (32 * λ + 24) *
+          ((18 * (((q : ℕ) : ℝ) + 4) + 5) /
+            (2 : ℝ) ^ q) ≤
+        1 / (2 : ℝ) ^ (10 * λ) := by
+    rw [hq]
+    rw [mul_div_assoc]
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+      (2 : ℝ) ^ (54 * λ + 14))).2
+    rw [htargetDiv, hpowNumerator]
+    exact mul_le_mul_of_nonneg_left hsmallNum (by positivity)
   have he0 :
       0 ≤ (18 * (((q + 4 : ℕ) : ℝ)) + 4) /
         2 ^ q := by positivity
