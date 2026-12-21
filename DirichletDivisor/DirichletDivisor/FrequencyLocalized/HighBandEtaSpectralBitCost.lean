@@ -1426,46 +1426,6 @@ theorem highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
   simpa [p0, k, q, highBandEtaSpectralOutputBits,
     highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits] using hresult
 
-/-- An endpoint-to-anchor phase difference is bounded by the sum of the
-two rational-phase coordinate bounds. -/
-theorem highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
-    (N : ℕ) (num den : ℤ) (m : ℤ)
-    (hN : 8 ≤ N)
-    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
-    (hden : 0 < den)
-    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
-    (hmode :
-      |(m : ℝ)| ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
-    highBandEtaSpectralCoordinateMagnitude
-        (GFx.sub
-          (highBandEtaSpectralRationalPhase
-            (highBandEtaSpectralPiBits N)
-            (highBandEtaSpectralRangeBits N) num den m)
-          (highBandEtaSpectralRationalPhase
-            (highBandEtaSpectralPiBits N)
-            (highBandEtaSpectralRangeBits N) (-den) den m)) ≤
-      4 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
-  have hX :=
-    highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
-      N num den m hN hTarget hden hx hmode
-  have hStart :=
-    highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
-      N (-den) den m hN hTarget hden (by
-        rw [neg_div, abs_neg, abs_of_pos (by exact_mod_cast hden)]
-        norm_num) hmode
-  have hsum :=
-    highBandEtaSpectralCoordinateMagnitude_sub_le
-      (highBandEtaSpectralRationalPhase
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N) num den m)
-      (highBandEtaSpectralRationalPhase
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N) (-den) den m)
-      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)
-      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)
-      hX hStart
-  simpa [two_mul] using hsum
-
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
@@ -1508,6 +1468,46 @@ theorem highBandEtaSpectralCoordinateMagnitude_sub_le
       (abs_sub_le (a.re : ℝ) (b.re : ℝ)).trans (add_le_add hAre hBre)
   · simpa only [Int.cast_sub] using
       (abs_sub_le (a.im : ℝ) (b.im : ℝ)).trans (add_le_add hAim hBim)
+
+/-- An endpoint-to-anchor phase difference is bounded by the sum of the
+two rational-phase coordinate bounds. -/
+theorem highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
+    (N : ℕ) (num den : ℤ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hmode :
+      |(m : ℝ)| ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (GFx.sub
+          (highBandEtaSpectralRationalPhase
+            (highBandEtaSpectralPiBits N)
+            (highBandEtaSpectralRangeBits N) num den m)
+          (highBandEtaSpectralRationalPhase
+            (highBandEtaSpectralPiBits N)
+            (highBandEtaSpectralRangeBits N) (-den) den m)) ≤
+      4 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  have hX :=
+    highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
+      N num den m hN hTarget hden hx hmode
+  have hStart :=
+    highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
+      N (-den) den m hN hTarget hden (by
+        rw [neg_div, abs_neg, abs_of_pos (by exact_mod_cast hden)]
+        norm_num) hmode
+  have hsum :=
+    highBandEtaSpectralCoordinateMagnitude_sub_le
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den m)
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (-den) den m)
+      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)
+      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)
+      hX hStart
+  simpa [two_mul] using hsum
 
 /-- Coordinate growth of an exact finite sum of fixed-point words. The
 bound is linear in the number of summands, with no hidden complex-norm
