@@ -2617,6 +2617,201 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAtGFx_error
 
 
 
+/-- Fixed-point high-band weight built from two Fourier-certified eta
+primitive accumulators and the exact rational node reciprocal square. -/
+def highBandKernelFixedPointWeightFromFourier
+    (r pArg q M j : ℕ) : GFx :=
+  mulR q
+    (sub
+      (highBandEtaPrimitiveFourierDyadicApproxAtGFx r pArg q
+        (6 * highBandKernelGridNodeCoordinate M j - 5))
+      (highBandEtaPrimitiveFourierDyadicApproxAtGFx r pArg q
+        (3 * highBandKernelGridNodeCoordinate M j - 5)))
+    (highBandKernelGridInvSquare q M j)
+
+/-- The generated fixed-point high-band weight has an explicit error
+certificate. No primitive table, reciprocal-square value, or per-node
+weight is supplied externally; only the global dyadic precision parameters
+and the grid index are inputs. -/
+theorem highBandKernelFixedPointWeightFromFourier_error
+    (r pArg q M j : ℕ) (hM : 0 < M) (hj : j < M)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg) (hrq : r ≤ q)
+    (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : bumpMassFourierGridError r pArg q ≤ 1 / 8) :
+    ‖val q (highBandKernelFixedPointWeightFromFourier
+        r pArg q M j) -
+      ((highThetaBand (highBandKernelGridNodeCoordinate M j) *
+        (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) : ℝ) : ℂ)‖ ≤
+      1 / 2 ^ q +
+        2 * (20 / (2 : ℝ) ^ r +
+          1 / 2 ^ q +
+          2 * highBandEtaDyadicFourierError pArg pArg q r) *
+            (9 / 4 + 1 / (2 * (2 : ℝ) ^ q)) +
+        1 / (2 * (2 : ℝ) ^ q) := by
+  let v : ℝ := highBandKernelGridNodeCoordinate M j
+  let εP : ℝ :=
+    20 / (2 : ℝ) ^ r +
+      1 / 2 ^ q +
+      2 * highBandEtaDyadicFourierError pArg pArg q r
+  let εV : ℝ := 1 / (2 * (2 : ℝ) ^ q)
+  let upper : GFx :=
+    highBandEtaPrimitiveFourierDyadicApproxAtGFx r pArg q (6 * v - 5)
+  let lower : GFx :=
+    highBandEtaPrimitiveFourierDyadicApproxAtGFx r pArg q (3 * v - 5)
+  let invSquare : GFx := highBandKernelGridInvSquare q M j
+  have hEtaError :
+      0 ≤ highBandEtaDyadicFourierError pArg pArg q r :=
+    highBandEtaDyadicFourierError_nonneg pArg pArg q r
+  have hεP : 0 ≤ εP := by
+    dsimp [εP]
+    positivity
+  have hεV : 0 ≤ εV := by
+    dsimp [εV]
+    positivity
+  have hvMem := highBandKernelGridNodeCoordinate_mem M j
+  have hvpos : 0 < v := by dsimp [v]; linarith [hvMem.1]
+  have hcut := highThetaBand_mem_unit_interval v (le_of_lt hvpos)
+  have hpow0 : 0 ≤ v ^ (-2 : ℝ) :=
+    Real.rpow_nonneg hvpos.le _
+  have hpow1 : v ^ (-2 : ℝ) ≤ 9 / 4 := by
+    calc
+      v ^ (-2 : ℝ) ≤ (2 / 3 : ℝ) ^ (-2 : ℝ) :=
+        Real.rpow_le_rpow_of_nonpos (by norm_num) hvMem.1 (by norm_num)
+      _ = 9 / 4 := by norm_num
+  have hupper :
+      ‖val q upper -
+        (highBandEtaPrimitive (6 * v - 5) : ℂ)‖ ≤ εP := by
+    exact highBandEtaPrimitiveFourierDyadicApproxAtGFx_error
+      r pArg q (6 * v - 5) hr hrArg hrq hqp hbudget hA hsmall
+  have hlower :
+      ‖val q lower -
+        (highBandEtaPrimitive (3 * v - 5) : ℂ)‖ ≤ εP := by
+    exact highBandEtaPrimitiveFourierDyadicApproxAtGFx_error
+      r pArg q (3 * v - 5) hr hrArg hrq hqp hbudget hA hsmall
+  have hdiff :
+      ‖val q (sub upper lower) -
+        (highThetaBand v : ℂ)‖ ≤ 2 * εP := by
+    rw [val_sub, highThetaBand_eq_etaPrimitive]
+    have heq :
+        val q upper - val q lower -
+          ((highBandEtaPrimitive (6 * v - 5) -
+            highBandEtaPrimitive (3 * v - 5) : ℝ) : ℂ) =
+        (val q upper -
+            (highBandEtaPrimitive (6 * v - 5) : ℂ)) -
+          (val q lower -
+            (highBandEtaPrimitive (3 * v - 5) : ℂ)) := by
+      push_cast
+      ring
+    rw [heq]
+    calc
+      ‖(val q upper -
+          (highBandEtaPrimitive (6 * v - 5) : ℂ)) -
+        (val q lower -
+          (highBandEtaPrimitive (3 * v - 5) : ℂ))‖
+        ≤ ‖val q upper -
+              (highBandEtaPrimitive (6 * v - 5) : ℂ)‖ +
+            ‖val q lower -
+              (highBandEtaPrimitive (3 * v - 5) : ℂ)‖ :=
+          norm_sub_le _ _
+      _ ≤ εP + εP := add_le_add hupper hlower
+      _ = 2 * εP := by ring
+  have hinvSquare :
+      ‖val q invSquare -
+        ((v ^ (-2 : ℝ) : ℝ) : ℂ)‖ ≤ εV := by
+    simpa [invSquare, v, εV] using
+      highBandKernelGridInvSquare_error q M j hM hj
+  have hinvSquareNorm :
+      ‖val q invSquare‖ ≤ 9 / 4 + εV := by
+    calc
+      ‖val q invSquare‖ =
+          ‖((v ^ (-2 : ℝ) : ℝ) : ℂ) +
+            (val q invSquare -
+              ((v ^ (-2 : ℝ) : ℝ) : ℂ))‖ := by
+                congr 1
+                ring
+      _ ≤ ‖((v ^ (-2 : ℝ) : ℝ) : ℂ)‖ +
+            ‖val q invSquare -
+              ((v ^ (-2 : ℝ) : ℝ) : ℂ)‖ := norm_add_le _ _
+      _ ≤ v ^ (-2 : ℝ) + εV := by
+          rw [Complex.norm_real, Real.norm_eq_abs,
+            abs_of_nonneg hpow0]
+          exact add_le_add le_rfl hinvSquare
+      _ ≤ 9 / 4 + εV := add_le_add_right hpow1 _
+  have hprod :
+      ‖val q (sub upper lower) * val q invSquare -
+        ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ)‖ ≤
+        2 * εP * (9 / 4 + εV) + εV := by
+    have hfactor :
+        val q (sub upper lower) * val q invSquare -
+            (highThetaBand v : ℂ) *
+              ((v ^ (-2 : ℝ) : ℝ) : ℂ) =
+          (val q (sub upper lower) - (highThetaBand v : ℂ)) *
+              val q invSquare +
+            (highThetaBand v : ℂ) *
+              (val q invSquare -
+                ((v ^ (-2 : ℝ) : ℝ) : ℂ)) := by ring
+    have hcutNorm :
+        ‖(highThetaBand v : ℂ)‖ = highThetaBand v := by
+      rw [Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg hcut.1]
+    calc
+      ‖val q (sub upper lower) * val q invSquare -
+          ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ)‖
+        = ‖(val q (sub upper lower) - (highThetaBand v : ℂ)) *
+              val q invSquare +
+            (highThetaBand v : ℂ) *
+              (val q invSquare -
+                ((v ^ (-2 : ℝ) : ℝ) : ℂ))‖ := by
+              rw [← hfactor]
+              rw [Complex.ofReal_mul]
+      _ ≤ ‖(val q (sub upper lower) - (highThetaBand v : ℂ)) *
+              val q invSquare‖ +
+            ‖(highThetaBand v : ℂ) *
+              (val q invSquare -
+                ((v ^ (-2 : ℝ) : ℝ) : ℂ))‖ := norm_add_le _ _
+      _ = ‖val q (sub upper lower) - (highThetaBand v : ℂ)‖ *
+            ‖val q invSquare‖ +
+          highBandEtaPrimitiveFourierDyadicApproxAtGFx r pArg q 0 * 0 +
+            highBandEtaPrimitiveFourierDyadicApproxAtGFx r pArg q 0 * 0 := by
+              rw [norm_mul, norm_mul, hcutNorm]
+              ring
+      _ ≤ 2 * εP * (9 / 4 + εV) + εV := by
+            calc
+              _ ≤ (2 * εP) * (9 / 4 + εV) +
+                    highBandThetaValueBound v *
+                      εV := by
+                      have h1 :=
+                        mul_le_mul hdiff hinvSquareNorm
+                          (norm_nonneg _) (by positivity)
+                      rw [highBandThetaValueBound]
+                      nlinarith
+              _ ≤ 2 * εP * (9 / 4 + εV) + εV := by
+                    have htheta :
+                        highBandThetaValueBound v ≤ 1 := by
+                      exact hcut.2
+                    nlinarith
+  have hround := mulR_error q (sub upper lower) invSquare
+  calc
+    ‖val q (highBandKernelFixedPointWeightFromFourier
+        r pArg q M j) -
+      ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ)‖
+      ≤ ‖val q (mulR q (sub upper lower) invSquare) -
+            val q (sub upper lower) * val q invSquare‖ +
+          ‖val q (sub upper lower) * val q invSquare -
+            ((highThetaBand v * v ^ (-2 : ℝ) : ℝ) : ℂ)‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q + (2 * εP * (9 / 4 + εV) + εV) := by
+        apply add_le_add hround hprod
+    _ = _ := by
+        simp [highBandKernelFixedPointWeightFromFourier,
+          upper, lower, invSquare, εP, εV]
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
