@@ -1,0 +1,137 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.QuadFresnel
+
+@[expose] public section
+
+set_option linter.style.whitespace false
+
+/-!
+# Central regime of the outer `y`-integral (Hiary Lemma 5.5)
+
+The inner integral `∫₀^w e((α-θy)x - βx²) dx` is `O(1/g)` when the stationary point is at
+distance `g` from `[0,w]`, and `O(1/√β)` always.  Splitting `[0,K]` at cut points `t1 ≤ t2`
+(far above the window on `[0,t1]`, far below on `[t2,K]`, anything in the middle) gives
+`lemma55_central`.
+-/
+
+open Complex MeasureTheory intervalIntegral
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+/-- The integrand of the outer `y`-integral. -/
+noncomputable def quadOuterTerm (α β θ c w : ℝ) (j : ℕ) (y : ℝ) : ℂ :=
+  (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))) *
+    ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)
+
+theorem quadOuterTerm_continuous (α β θ c w : ℝ) (j : ℕ) :
+    Continuous (quadOuterTerm α β θ c w j) := by
+  have hjoint : Continuous (Function.uncurry fun (y x : ℝ) =>
+      quadPhase (α - θ * y) β (x : ℂ)) := by
+    unfold quadPhase
+    fun_prop
+  have hinner : Continuous fun y : ℝ => ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ) := by
+    first
+      | exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+          (f := fun y x => quadPhase (α - θ * y) β (x : ℂ)) hjoint 0 w
+      | exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
+          (f := fun y x => quadPhase (α - θ * y) β (x : ℂ)) (a₀ := 0) hjoint continuous_const
+  have hfac : Continuous fun y : ℝ =>
+      ((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3)) := by
+    fun_prop
+  exact hfac.mul hinner
+
+theorem quadOuterTerm_norm_le (α β θ c w K : ℝ) (j : ℕ) (y : ℝ) (hy0 : 0 ≤ y) (hyK : y ≤ K) :
+    ‖quadOuterTerm α β θ c w j y‖ ≤
+      K ^ j * ‖∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ := by
+  unfold quadOuterTerm
+  have hexp : ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))‖ = 1 := by
+    have := lin_exp_norm (c * y ^ 3) 1
+    push_cast at this
+    simpa using this
+  rw [norm_mul, norm_mul, hexp, mul_one, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg hy0]
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hy0 hyK j) (norm_nonneg _)
+
+/-- Constant bound for the inner integral on a sub-interval gives a bound for the piece. -/
+theorem quadOuter_piece_le (α β θ c w K : ℝ) (j : ℕ) (hK : 0 ≤ K) (a b B : ℝ)
+    (ha : 0 ≤ a) (hab : a ≤ b) (hbK : b ≤ K)
+    (hin : ∀ y ∈ Set.Icc a b, ‖∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤ B) :
+    ‖∫ y in a..b, quadOuterTerm α β θ c w j y‖ ≤ K ^ j * B * (b - a) := by
+  have hB : ∀ y ∈ Set.uIoc a b, ‖quadOuterTerm α β θ c w j y‖ ≤ K ^ j * B := by
+    intro y hy
+    rw [Set.uIoc_of_le hab] at hy
+    obtain ⟨h1, h2⟩ := hy
+    exact le_trans (quadOuterTerm_norm_le α β θ c w K j y (by linarith) (by linarith))
+      (mul_le_mul_of_nonneg_left (hin y ⟨h1.le, h2⟩) (pow_nonneg hK j))
+  have := intervalIntegral.norm_integral_le_of_norm_le_const hB
+  rw [abs_of_nonneg (sub_nonneg.mpr hab)] at this
+  exact this
+
+theorem farBound_mono (g g0 : ℝ) (hg0 : 0 < g0) (hg : g0 ≤ g) :
+    1 / (Real.sqrt 2 * Real.pi * g) + 1 / (2 * Real.pi * g) ≤
+      1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0) := by
+  have hs2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hpi : 0 < Real.pi := Real.pi_pos
+  apply add_le_add
+  · apply one_div_le_one_div_of_le (by positivity)
+    exact mul_le_mul_of_nonneg_left hg (by positivity)
+  · apply one_div_le_one_div_of_le (by positivity)
+    exact mul_le_mul_of_nonneg_left hg (by positivity)
+
+/-- **Lemma 5.5, outer `y`-integral with a central window.**  If the stationary point is at
+distance at least `g0` above the window on `[0,t1]` and at least `g0` below it on `[t2,K]`,
+the double integral is at most `K^j (t1 F + (t2-t1) 4/√β + (K-t2) F)`,
+`F = 1/(√2 π g0) + 1/(2 π g0)`. -/
+theorem lemma55_central (α β θ c K w g0 t1 t2 : ℝ) (j : ℕ) (hβ : 0 < β) (hK : 0 ≤ K)
+    (hw : 0 ≤ w) (hg0 : 0 < g0) (h1 : 0 ≤ t1) (h12 : t1 ≤ t2) (h2 : t2 ≤ K)
+    (hup : ∀ y ∈ Set.Icc (0 : ℝ) t1, 2 * β * w + g0 ≤ α - θ * y)
+    (hlow : ∀ y ∈ Set.Icc t2 K, α - θ * y ≤ -g0) :
+    ‖∫ y in (0 : ℝ)..K,
+        (((y : ℂ) ^ j) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((c : ℂ) * (y : ℂ) ^ 3))) *
+          ∫ x in (0 : ℝ)..w, quadPhase (α - θ * y) β (x : ℂ)‖ ≤
+      K ^ j * (t1 * (1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0)) +
+        (t2 - t1) * (4 / Real.sqrt β) +
+        (K - t2) * (1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0))) := by
+  have hcont := quadOuterTerm_continuous α β θ c w j
+  have hint : ∀ a b : ℝ, IntervalIntegrable (quadOuterTerm α β θ c w j) volume a b :=
+    fun a b => hcont.intervalIntegrable a b
+  have hsplit : (∫ y in (0 : ℝ)..K, quadOuterTerm α β θ c w j y) =
+      (∫ y in (0 : ℝ)..t1, quadOuterTerm α β θ c w j y) +
+        (∫ y in t1..t2, quadOuterTerm α β θ c w j y) +
+          (∫ y in t2..K, quadOuterTerm α β θ c w j y) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hint 0 t1) (hint t1 K),
+      ← intervalIntegral.integral_add_adjacent_intervals (hint t1 t2) (hint t2 K)]
+    ring
+  have p1 : ‖∫ y in (0 : ℝ)..t1, quadOuterTerm α β θ c w j y‖ ≤
+      K ^ j * (1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0)) * (t1 - 0) := by
+    apply quadOuter_piece_le α β θ c w K j hK 0 t1 _ le_rfl h1 (by linarith)
+    intro y hy
+    have hy' := hup y hy
+    have hfar := quad_far_alpha_le (α - θ * y) β w hβ hw (by linarith)
+    refine le_trans hfar (farBound_mono _ g0 hg0 (by linarith))
+  have p2 : ‖∫ y in t1..t2, quadOuterTerm α β θ c w j y‖ ≤
+      K ^ j * (4 / Real.sqrt β) * (t2 - t1) := by
+    apply quadOuter_piece_le α β θ c w K j hK t1 t2 _ h1 h12 h2
+    intro y _
+    exact quad_uniform_le _ β w hβ hw
+  have p3 : ‖∫ y in t2..K, quadOuterTerm α β θ c w j y‖ ≤
+      K ^ j * (1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0)) * (K - t2) := by
+    apply quadOuter_piece_le α β θ c w K j hK t2 K _ (by linarith) h2 le_rfl
+    intro y hy
+    have hy' := hlow y hy
+    have hneg := quad_neg_alpha_le (α - θ * y) β w hβ hw (by linarith)
+    refine le_trans hneg (farBound_mono _ g0 hg0 (by linarith))
+  have hmain : ‖∫ y in (0 : ℝ)..K, quadOuterTerm α β θ c w j y‖ ≤
+      K ^ j * (1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0)) * (t1 - 0) +
+        K ^ j * (4 / Real.sqrt β) * (t2 - t1) +
+        K ^ j * (1 / (Real.sqrt 2 * Real.pi * g0) + 1 / (2 * Real.pi * g0)) * (K - t2) := by
+    rw [hsplit]
+    refine le_trans (norm_add₃_le) ?_
+    linarith
+  refine le_trans hmain (le_of_eq ?_)
+  ring
+
+end ThreeTen
+end DirichletDivisor
