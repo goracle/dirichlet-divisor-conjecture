@@ -737,7 +737,7 @@ theorem highBandEtaSpectralBumpMass_le_two :
       (DirichletDivisor.bump_continuous.intervalIntegrable _ _)
       (continuous_const.intervalIntegrable _ _)
       (fun x _ =>
-        (DirichletDivisor.ThreeTen.GFx.highBandFixedPoint_bump_nonneg_le_one
+        (DirichletDivisor.ThreeTen.highBandFixedPoint_bump_nonneg_le_one
           x).2)
   have h2 : ∫ x in (-1 : ℝ)..1, (1 : ℝ) = 2 := by norm_num
   linarith
@@ -960,8 +960,9 @@ theorem highBandEtaSpectralMassGridRoundingError_le_one_sixteenth
           64 * (2 : ℝ) ^ (2 * p) := by
       rw [pow_add]
       norm_num
+      ring
     rw [hpowid] at hpowgap
-    exact hpowgap
+    linarith
   have hqInv :
       1 / (2 : ℝ) ^ q ≤ 1 / 64 := by
     apply (div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1)
@@ -1064,7 +1065,7 @@ theorem highBandEtaSpectralPrimitiveScheduledError :
               (highBandEtaSpectralRangeBits N)
               (highBandEtaSpectralPrimitiveCutoff N)
               num den -
-            GFx.highBandEtaPrimitive ((num : ℝ) / (den : ℝ))| ≤
+            highBandEtaPrimitive ((num : ℝ) / (den : ℝ))| ≤
           highBandEtaSpectralPrimitiveFixedPointErrorBound
               (highBandEtaSpectralGridExponent N)
               (highBandEtaSpectralArgumentBits N)
@@ -1076,10 +1077,12 @@ theorem highBandEtaSpectralPrimitiveScheduledError :
               (-Real.sqrt
                 (highBandEtaSpectralPrimitiveCutoff N : ℝ)) *
             (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
-  obtain ⟨N₀, hN₀, hcontract⟩ :=
-    highBandEtaSpectralCompletePrimitivePrecisionContract_eventually
+  obtain ⟨N₀, hN₀, hTargetEv⟩ :=
+    highBandEtaSpectralGridTarget_eventually_le_sixth_power
   refine ⟨N₀, hN₀, ?_⟩
   intro N hN num den hden
+  have hN2 : 2 ≤ N := le_trans hN₀ hN
+  have hT := hTargetEv N hN
   let lgN := highBandEtaSpectralLogBits N
   let r := highBandEtaSpectralGridExponent N
   let L := highBandEtaSpectralPrimitiveCutoff N
@@ -1087,7 +1090,10 @@ theorem highBandEtaSpectralPrimitiveScheduledError :
   let p0 := highBandEtaSpectralPiBits N
   let k := highBandEtaSpectralRangeBits N
   let q := p0 + k + 2
-  have hbundle := hcontract N hN
+  have hbundle :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract N hN2
+  have hret0 :=
+    highBandEtaSpectralRetainedModePrecisionContract N hN2 hT
   have hbundle' :
       highBandEtaSpectralFixedPointCutoffThreshold ≤ L ∧
       (1 ≤ r ∧
@@ -1108,14 +1114,8 @@ theorem highBandEtaSpectralPrimitiveScheduledError :
       (4 : ℝ) ^ (2 * pArg) *
           (2 * ((q : ℝ) + 4) + 1) ≤
         (2 : ℝ) ^ q / (2 : ℝ) ^ pArg ∧
-      GFx.bumpMassFourierGridError r pArg q ≤ 1 / 8 := by
-    simpa [lgN, r, L, pArg, p0, k, q,
-      highBandEtaSpectralLogBits,
-      highBandEtaSpectralGridExponent,
-      highBandEtaSpectralPrimitiveCutoff,
-      highBandEtaSpectralArgumentBits,
-      highBandEtaSpectralPiBits,
-      highBandEtaSpectralRangeBits] using hbundle
+      GFx.bumpMassFourierGridError r pArg q ≤ 1 / 8 :=
+    ⟨hbundle.1, hret0, hbundle.2.1, hbundle.2.2⟩
   rcases hbundle' with ⟨hL₀, hret, hbudget, hsmall⟩
   rcases hret with
     ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8,
