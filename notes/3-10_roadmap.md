@@ -78,8 +78,11 @@
 > specialization of the zero/mode bounds to the expanded output precision,
 > and the final (4/3\le2) remainder-factor step. A duplicate local
 > declaration introduced during the first repair was removed in the second
-> commit. These are source-level repairs only: the full floor-grid/remainder
-> batch remains build-pending until a fresh local Lake build is confirmed.
+> commit. Commit `bfefd8a` additionally normalizes the two outer mode-error
+> inequalities at their use sites, so the common bound is converted between
+> (2^k(1/d)) and (2^k/d) without changing the earlier precision estimates.
+> These are source-level repairs only: the full floor-grid/remainder batch
+> remains build-pending until a fresh local Lake build is confirmed.
 > GitHub reports no CI status checks or push-triggered workflow runs for the
 > repair commit. Remaining high-mode work is the bit-cost charge for DFT,
 > reciprocal/phase tables, and O(log^2 N) mode/node assembly, followed by
