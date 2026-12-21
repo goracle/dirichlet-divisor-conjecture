@@ -548,6 +548,171 @@ theorem highBandEtaSpectral_exp_neg_le_inv_pow
       rw [hexp]
       ring
 
+
+
+/-- The dyadic logarithm is at least three once N≥8. -/
+theorem highBandEtaSpectralLogBits_ge_three
+    (N : ℕ) (hN : 8 ≤ N) :
+    3 ≤ highBandEtaSpectralLogBits N := by
+  by_contra h
+  have hλ : highBandEtaSpectralLogBits N ≤ 2 := by omega
+  have hNpow : N ≤ 2 ^ highBandEtaSpectralLogBits N := by
+    dsimp [highBandEtaSpectralLogBits]
+    exact Nat.le_pow_clog Nat.one_lt_two N
+  have hpow : 2 ^ highBandEtaSpectralLogBits N ≤ 4 := by
+    have h := Nat.pow_le_pow_right (by omega : 0 < 2) hλ
+    norm_num at h
+    exact h
+  omega
+
+/-- The primitive cutoff and the DFT alias gap both contain the
+logarithmic-squared tail scale 90000(log N)^2. -/
+theorem highBandEtaSpectralLogTailBounds
+    (N : ℕ) :
+    90000 * (Real.log (N : ℝ)) ^ 2 ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) ∧
+    90000 * (Real.log (N : ℝ)) ^ 2 ≤
+        ((highBandEtaSpectralGridSize N : ℝ)) ∧
+    90000 * (Real.log (N : ℝ)) ^ 2 ≤
+        ((highBandEtaSpectralGridSize N -
+          (highBandEtaSpectralPrimitiveCutoff N + 1) : ℕ) : ℝ) := by
+  have hlogPow :
+      Real.log ((N : ℝ) ^ 100) =
+        100 * Real.log (N : ℝ) := by
+    rw [Real.log_pow]
+  have hA :
+      9 * (Real.log ((N : ℝ) ^ 100)) ^ 2 =
+        90000 * (Real.log (N : ℝ)) ^ 2 := by
+    rw [hlogPow]
+    ring
+  let A : ℝ := 9 * (Real.log ((N : ℝ) ^ 100)) ^ 2
+  have hceil : A ≤ (Nat.ceil A : ℝ) := Nat.le_ceil A
+  have hceilLe :
+      Nat.ceil (9 * (Real.log ((N : ℝ) ^ 100)) ^ 2) ≤
+        highBandEtaSpectralPrimitiveCutoff N :=
+    highBandEtaSpectralPrimitiveLogCeil_le N
+  have hL :
+      (Nat.ceil A : ℝ) ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+    exact_mod_cast hceilLe
+  have hAliasNat :
+      Nat.ceil (9 * (Real.log ((N : ℝ) ^ 100)) ^ 2) ≤
+        highBandEtaSpectralAliasGap N := by
+    dsimp [highBandEtaSpectralAliasGap]
+    omega
+  have hAlias :
+      90000 * (Real.log (N : ℝ)) ^ 2 ≤
+        (highBandEtaSpectralAliasGap N : ℝ) := by
+    calc
+      90000 * (Real.log (N : ℝ)) ^ 2 = A := by
+        dsimp [A]
+        rw [← hA]
+      _ ≤ (Nat.ceil A : ℝ) := hceil
+      _ ≤ (highBandEtaSpectralAliasGap N : ℝ) := by
+        exact_mod_cast hAliasNat
+  have hGridNat :
+      highBandEtaSpectralAliasGap N ≤
+        highBandEtaSpectralGridSize N :=
+    highBandEtaSpectralAliasGap_le_gridSize N
+  have hGrid :
+      90000 * (Real.log (N : ℝ)) ^ 2 ≤
+        (highBandEtaSpectralGridSize N : ℝ) :=
+    hAlias.trans (by exact_mod_cast hGridNat)
+  have hGapNat :
+      highBandEtaSpectralAliasGap N ≤
+        highBandEtaSpectralGridSize N -
+          (highBandEtaSpectralPrimitiveCutoff N + 1) :=
+    highBandEtaSpectralLogGap_le_grid_gap N
+  have hsub :
+      highBandEtaSpectralPrimitiveCutoff N + 1 ≤
+        highBandEtaSpectralGridSize N := by
+    have h := highBandEtaSpectralGridTarget_le_size N
+    unfold highBandEtaSpectralGridTarget at h
+    omega
+  have hGap :
+      90000 * (Real.log (N : ℝ)) ^ 2 ≤
+        ((highBandEtaSpectralGridSize N -
+          (highBandEtaSpectralPrimitiveCutoff N + 1) : ℕ) : ℝ) := by
+    calc
+      90000 * (Real.log (N : ℝ)) ^ 2
+          ≤ (highBandEtaSpectralAliasGap N : ℝ) := hAlias
+      _ ≤ ((highBandEtaSpectralGridSize N -
+          (highBandEtaSpectralPrimitiveCutoff N + 1) : ℕ) : ℝ) := by
+        exact_mod_cast hGapNat
+  exact ⟨by
+      calc
+        90000 * (Real.log (N : ℝ)) ^ 2
+            = A := by dsimp [A]; rw [← hA]
+        _ ≤ (Nat.ceil A : ℝ) := hceil
+        _ ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ) := hL,
+    hGrid, hGap⟩
+
+/-- A logarithmic exponential tail, including a fixed dyadic
+coefficient, is bounded by an inverse dyadic power. -/
+theorem highBandEtaSpectral_exp_coeff_le_inv_dyadic
+    (N e a b : ℕ) (hN : 8 ≤ N) (x : ℝ)
+    (hx : (e : ℝ) * Real.log (N : ℝ) ≤ x)
+    (hmargin :
+      a + b ≤ e * (highBandEtaSpectralLogBits N - 1)) :
+    (2 : ℝ) ^ a * Real.exp (-x) ≤
+      1 / (2 : ℝ) ^ b := by
+  let λ := highBandEtaSpectralLogBits N
+  have hλ : 3 ≤ λ :=
+    highBandEtaSpectralLogBits_ge_three N hN
+  have hNlower : 2 ^ (λ - 1) ≤ N := by
+    have hlt : 2 ^ (λ - 1) < N := by
+      dsimp [λ, highBandEtaSpectralLogBits]
+      exact Nat.pow_pred_clog_lt_self 2 (by omega : 1 < N)
+    omega
+  have hExp := highBandEtaSpectral_exp_neg_le_inv_pow
+    N e (by omega) x hx
+  have hNpowNat : 2 ^ (e * (λ - 1)) ≤ N ^ e := by
+    have hpow := Nat.pow_le_pow_left hNlower e
+    have heq : (2 ^ (λ - 1)) ^ e = 2 ^ (e * (λ - 1)) := by
+      rw [pow_mul]
+      congr 1
+      omega
+    rw [← heq] at hpow
+    exact hpow
+  have hNpow :
+      (2 : ℝ) ^ (e * (λ - 1)) ≤ (N : ℝ) ^ e := by
+    exact_mod_cast hNpowNat
+  have hInvN :
+      1 / (N : ℝ) ^ e ≤
+        1 / (2 : ℝ) ^ (e * (λ - 1)) :=
+    one_div_le_one_div_of_le (by positivity) hNpow
+  have hA : a ≤ e * (λ - 1) := by omega
+  have hrem : b ≤ e * (λ - 1) - a := by omega
+  have hpowFactor :
+      (2 : ℝ) ^ a /
+          (2 : ℝ) ^ (e * (λ - 1)) =
+        1 / (2 : ℝ) ^ (e * (λ - 1) - a) := by
+    rw [show e * (λ - 1) = a + (e * (λ - 1) - a) by omega,
+      pow_add]
+    field_simp
+  have hpowNat :
+      2 ^ b ≤ 2 ^ (e * (λ - 1) - a) :=
+    Nat.pow_le_pow_right (by omega : 0 < 2) hrem
+  have hpow :
+      (2 : ℝ) ^ b ≤
+        (2 : ℝ) ^ (e * (λ - 1) - a) := by
+    exact_mod_cast hpowNat
+  have hInv :
+      1 / (2 : ℝ) ^ (e * (λ - 1) - a) ≤
+        1 / (2 : ℝ) ^ b :=
+    one_div_le_one_div_of_le (by positivity) hpow
+  calc
+    (2 : ℝ) ^ a * Real.exp (-x)
+        ≤ (2 : ℝ) ^ a * (1 / (N : ℝ) ^ e) :=
+      mul_le_mul_of_nonneg_left hExp (by positivity)
+    _ ≤ (2 : ℝ) ^ a *
+        (1 / (2 : ℝ) ^ (e * (λ - 1))) :=
+      mul_le_mul_of_nonneg_left hInvN (by positivity)
+    _ = (2 : ℝ) ^ a /
+        (2 : ℝ) ^ (e * (λ - 1)) := by ring
+    _ = 1 / (2 : ℝ) ^ (e * (λ - 1) - a) := hpowFactor
+    _ ≤ 1 / (2 : ℝ) ^ b := hInv
+
 /-- The analytic part of the floor-grid error—the frequency discretization
 and the outer trapezoid alias tail—is O(N^-4) for the selected schedule. -/
 theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
