@@ -777,10 +777,7 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
     dsimp [S]
     omega
   have hq66 : q ≤ 66 * S := by
-    dsimp [q, p0, k, S, ℓ, highBandEtaSpectralOutputBits,
-      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
-      highBandEtaSpectralLogBits]
-    omega
+    simpa [q, S, ℓ] using highBandEtaSpectralOutputBits_le_66_scale N
   have hp0 : 5 ≤ p0 + k := by
     simpa [p0, k, highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits] using hp0k
