@@ -102,7 +102,6 @@ theorem polyExpSum_row_eq_dft (R N l : ℕ) [NeZero R] (hNR : N ≤ R) (m₁ : �
   rw [cubicOffsetPoly_eval, show (m₁ : ℝ) / (R : ℝ) * (k : ℝ) + b * (k : ℝ) ^ 2 + c * (k : ℝ) ^ 3
       = (m₁ : ℝ) / (R : ℝ) * (k : ℝ) + (b * (k : ℝ) ^ 2 + c * (k : ℝ) ^ 3) by ring,
     unitPhase_add]
-  ring
 
 /-- **Table row = radix-two FFT product.**  For `R = 2^T` the whole row (all `m₁`) is the
 Cooley–Tukey product of butterfly/twiddle factors applied to the padded input. -/
