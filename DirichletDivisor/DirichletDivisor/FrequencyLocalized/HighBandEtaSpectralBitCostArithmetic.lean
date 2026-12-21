@@ -655,12 +655,8 @@ theorem highBandEtaSpectralRdivGRawBitLength_bounds
       (2 * d) (2 * Cd) q hden
   ⟩
 
-/-- Raw-width ledger for constructing the integer numerator of a
-dyadic mass-grid point. The factors are the signed displacement j-2^r
-and the dyadic scale 2^(p-r); their product is the actual numerator U. -/
-theorem highBandEtaSpectralBumpMassGridNumeratorRawBitLengths_le
-    (r pArg j : ℕ) (hrArg : r ≤ pArg)
-    (hj : j < 2 ^ (r + 1)) :
+abbrev highBandEtaSpectralBumpMassGridNumeratorRawBitLengths
+    (r pArg j : ℕ) : Prop :=
     highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ r) ≤ r + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength (j : ℤ) ≤ r + 2 ∧
     highBandEtaSpectralSignedIntegerBitLength (-((2 : ℤ) ^ r)) ≤ r + 1 ∧
@@ -669,7 +665,15 @@ theorem highBandEtaSpectralBumpMassGridNumeratorRawBitLengths_le
     highBandEtaSpectralSignedIntegerBitLength
         ((2 : ℤ) ^ (pArg - r)) ≤ pArg - r + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength
-        (GFx.bumpMassGridNumerator r pArg j) ≤ pArg + 1 := by
+        (GFx.bumpMassGridNumerator r pArg j) ≤ pArg + 1
+
+/-- Raw-width ledger for constructing the integer numerator of a
+dyadic mass-grid point. The factors are the signed displacement j-2^r
+and the dyadic scale 2^(p-r); their product is the actual numerator U. -/
+theorem highBandEtaSpectralBumpMassGridNumeratorRawBitLengths_le
+    (r pArg j : ℕ) (hrArg : r ≤ pArg)
+    (hj : j < 2 ^ (r + 1)) :
+    highBandEtaSpectralBumpMassGridNumeratorRawBitLengths r pArg j := by
   let a : ℤ := -((2 : ℤ) ^ r) + (j : ℤ)
   let b : ℤ := (2 : ℤ) ^ (pArg - r)
   have hpow : (2 : ℤ) ^ (r + 1) = 2 * (2 : ℤ) ^ r := by
@@ -741,15 +745,8 @@ abbrev highBandEtaSpectralRdivGRawBitLengths
     highBandEtaSpectralSignedIntegerBitLength (2 * d) ≤
       q + Nat.clog 2 (2 * Cd) + 1
 
-/-- Raw-width ledger for the rounded exponent division in one dyadic
-bump sample. It includes the grid numerator, its square, the exact positive
-denominator 2^(2p)-U^2, the negated 2^q dividend, the doubled dividend,
-both temporaries of rdivG, and the returned exponent integer. -/
-theorem highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
-    (p q : ℕ) (U : ℤ)
-    (hqp : 2 * p ≤ q)
-    (hU : U * U < (2 : ℤ) ^ (2 * p))
-    (hUabs : |(U : ℝ)| ≤ (2 : ℝ) ^ p) :
+abbrev highBandEtaSpectralBumpDyadicExponentRawBitLengths
+    (p q : ℕ) (U : ℤ) : Prop :=
     highBandEtaSpectralSignedIntegerBitLength U ≤ p + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ (2 * p)) ≤
       2 * p + 1 ∧
@@ -763,7 +760,18 @@ theorem highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
     highBandEtaSpectralRdivGRawBitLengths
       (-((2 : ℤ) ^ q)) (GFx.bumpDyadicDenominator p U) 1 1 q ∧
     highBandEtaSpectralSignedIntegerBitLength
-        (GFx.bumpDyadicExponentNumerator p q U) ≤ q + 1 := by
+        (GFx.bumpDyadicExponentNumerator p q U) ≤ q + 1
+
+/-- Raw-width ledger for the rounded exponent division in one dyadic
+bump sample. It includes the grid numerator, its square, the exact positive
+denominator 2^(2p)-U^2, the negated 2^q dividend, the doubled dividend,
+both temporaries of rdivG, and the returned exponent integer. -/
+theorem highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
+    (p q : ℕ) (U : ℤ)
+    (hqp : 2 * p ≤ q)
+    (hU : U * U < (2 : ℤ) ^ (2 * p))
+    (hUabs : |(U : ℝ)| ≤ (2 : ℝ) ^ p) :
+    highBandEtaSpectralBumpDyadicExponentRawBitLengths p q U := by
   have hpowCast (n : ℕ) :
       (((2 : ℤ) ^ n : ℤ) : ℝ) = (2 : ℝ) ^ n := by
     push_cast
@@ -1293,12 +1301,8 @@ theorem highBandEtaSpectralExpCoeff_coordinateMagnitude_le
     |((0 : ℤ) : ℝ)| ≤ 2 * (2 : ℝ) ^ p
   exact max_le hcoef (by norm_num)
 
-/-- The Taylor coefficient's rational division has explicit raw
-widths. Its factorial denominator can require O((p+4)^2) bits, so this
-bound deliberately records that larger temporary instead of silently
-treating it as a p-bit fixed-point word. -/
-theorem highBandEtaSpectralExpCoeffRawBitLengths_le
-    (p k : ℕ) (hk : k ≤ p + 4) :
+abbrev highBandEtaSpectralExpCoeffRawBitLengths
+    (p k : ℕ) : Prop :=
     highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ p) ≤
         (p + 4) ^ 2 + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength (k.factorial : ℤ) ≤
@@ -1310,7 +1314,15 @@ theorem highBandEtaSpectralExpCoeffRawBitLengths_le
         (2 * (k.factorial : ℤ)) ≤
         (p + 4) ^ 2 + Nat.clog 2 2 + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength (GFx.expCoeff p k).re ≤
-        p + Nat.clog 2 2 + 1 := by
+        p + Nat.clog 2 2 + 1
+
+/-- The Taylor coefficient's rational division has explicit raw
+widths. Its factorial denominator can require O((p+4)^2) bits, so this
+bound deliberately records that larger temporary instead of silently
+treating it as a p-bit fixed-point word. -/
+theorem highBandEtaSpectralExpCoeffRawBitLengths_le
+    (p k : ℕ) (hk : k ≤ p + 4) :
+    highBandEtaSpectralExpCoeffRawBitLengths p k := by
   let q : ℕ := (p + 4) ^ 2
   have hbase : p + 4 ≤ 2 ^ (p + 4) :=
     (Nat.lt_pow_self (a := 2) (n := p + 4) (by decide)).le
