@@ -46,10 +46,10 @@ theorem bump_hasDerivAt_of_sq_lt_one
         (1 : Polynomial ℝ) (1 - u ^ 2))
   have harg :
       HasDerivAt (fun x : ℝ => 1 - x ^ 2) (-2 * u) u := by
-    convert (hasDerivAt_const u (1 : ℝ)).sub
-      ((hasDerivAt_id u).pow 2) using 1 <;> norm_num <;> ring
+    have h := (hasDerivAt_const u (1 : ℝ)).sub (hasDerivAt_pow 2 u)
+    exact h.congr_deriv (by norm_num <;> ring)
   have hcomp := hglue.comp u harg
-  simpa [bump] using hcomp
+  first | exact hcomp | simpa [bump, Function.comp_def] using hcomp
 
 /-- On the open support interval, the derivative of normalized eta is
 bounded by eight. This coarse constant is enough for a polylogarithmic
@@ -63,14 +63,14 @@ theorem eta_deriv_abs_le_eight
     positivity
   have hbumpeq : bump u = Real.exp (-x) := by
     rw [bump_eq_exp u hu]
-    dsimp [x]
+    simp only [x, one_div]
   have hpow := pow_mul_exp_neg_le x hxpos.le 2 (by norm_num)
   have hexp1 : 2 ≤ Real.exp 1 := by
     have h := Real.add_one_le_exp (1 : ℝ)
     linarith
   have hratio : (2 / Real.exp 1) ^ 2 ≤ 1 := by
     have hfrac : 2 / Real.exp 1 ≤ 1 :=
-      (div_le_iff₀ (Real.exp_pos 1)).2 hexp1
+      (div_le_iff₀ (Real.exp_pos 1)).2 (by linarith)
     have hfrac0 : 0 ≤ 2 / Real.exp 1 := by positivity
     nlinarith
   have hpow' : x ^ 2 * Real.exp (-x) ≤ 1 := by
@@ -85,7 +85,7 @@ theorem eta_deriv_abs_le_eight
         ((((1 - u ^ 2 : ℝ)⁻¹) ^ 2 * bump u) * (-2 * u)) /
           bumpMass := by
     have h := (bump_hasDerivAt_of_sq_lt_one u hu).div_const bumpMass
-    simpa [eta] using h.deriv
+    first | exact h.deriv | simpa [eta] using h.deriv
   rw [hetaDeriv, hbumpeq, show (1 - u ^ 2 : ℝ)⁻¹ = x by rfl]
   have hnum :
       |(x ^ 2 * Real.exp (-x)) * (-2 * u)| =
@@ -97,7 +97,7 @@ theorem eta_deriv_abs_le_eight
       _ = (x ^ 2 * Real.exp (-x)) * (2 * |u|) := by
         rw [abs_of_nonneg ha, abs_mul, abs_neg,
           abs_of_nonneg (by norm_num : (0 : ℝ) ≤ (2 : ℝ))]
-        ring
+        try ring
   have hnumerator :
       |(x ^ 2 * Real.exp (-x)) * (-2 * u)| ≤ 2 := by
     rw [hnum]
@@ -129,9 +129,7 @@ theorem eta_abs_sub_le_eight
   rcases lt_trichotomy a b with hab | hab | hba
   · obtain ⟨c, hc, hcslope⟩ :=
       exists_deriv_eq_slope eta hab
-        (eta_continuous.continuousOn.mono (by
-          intro x hx
-          exact ⟨le_trans ha hx.1, le_trans hx.2 hb'⟩))
+        eta_continuous.continuousOn
         ((eta_contDiff.differentiable (by norm_num)).differentiableOn)
     have hcabs : |c| < 1 :=
       abs_lt.mpr ⟨lt_of_le_of_lt ha hc.1, lt_of_lt_of_le hc.2 hb'⟩
@@ -165,7 +163,7 @@ theorem bumpMassGridPoint_eq_uniform
   push_cast
   rw [← hpow]
   field_simp
-  ring
+  try ring
 
 /-! ## Dyadic primitive quadrature from the explicit Lipschitz bound -/
 
@@ -182,8 +180,7 @@ theorem highBandEtaPrimitive_eq_sum_cell_integrals
     (r pArg k : ℕ) (hrArg : r ≤ pArg) :
     highBandEtaPrimitive (bumpMassGridPoint r pArg k) =
       ∑ j ∈ Finset.range k,
-        ∫ u in bumpMassGridPoint r pArg j ..
-          bumpMassGridPoint r pArg (j + 1), eta u := by
+        ∫ u in (bumpMassGridPoint r pArg j)..(bumpMassGridPoint r pArg (j + 1)), eta u := by
   induction k with
   | zero =>
       have hzero :
@@ -206,8 +203,7 @@ its width. -/
 theorem eta_dyadic_left_cell_error
     (r pArg j : ℕ) (hrArg : r ≤ pArg)
     (hj : j + 1 ≤ 2 ^ (r + 1)) :
-    |(∫ u in bumpMassGridPoint r pArg j ..
-          bumpMassGridPoint r pArg (j + 1), eta u) -
+    |(∫ u in (bumpMassGridPoint r pArg j)..(bumpMassGridPoint r pArg (j + 1)), eta u) -
       (1 / (2 : ℝ) ^ r) * eta (bumpMassGridPoint r pArg j)| ≤
       8 * (1 / (2 : ℝ) ^ r) ^ 2 := by
   let a : ℝ := bumpMassGridPoint r pArg j
@@ -218,43 +214,43 @@ theorem eta_dyadic_left_cell_error
   have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
     rw [pow_succ]
     ring
-  have ha : -1 ≤ a ∧ a ≤ 1 := by
-    rw [haCoord]
-    constructor
-    · dsimp [a]
-      positivity
-    · have hjR : (j : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by
-        exact_mod_cast (Nat.le_trans (Nat.le_succ j) hj)
-      dsimp [a]
-      rw [hpow]
-      have hden : 0 < (2 : ℝ) ^ r := by positivity
-      nlinarith
-  have hb : -1 ≤ b ∧ b ≤ 1 := by
-    rw [hbCoord]
-    constructor
-    · dsimp [b]
-      positivity
-    · have hjR : ((j + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by
-        exact_mod_cast hj
-      dsimp [b]
-      rw [hpow]
-      have hden : 0 < (2 : ℝ) ^ r := by positivity
-      nlinarith
+  have hden : (0 : ℝ) < (2 : ℝ) ^ r := by positivity
+  have hha : a = -1 + (j : ℝ) / (2 : ℝ) ^ r := haCoord
+  have hhb : b = -1 + ((j + 1 : ℕ) : ℝ) / (2 : ℝ) ^ r := hbCoord
+  have hj0 : (0 : ℝ) ≤ (j : ℝ) / (2 : ℝ) ^ r := by positivity
+  have hj1 : (0 : ℝ) ≤ ((j + 1 : ℕ) : ℝ) / (2 : ℝ) ^ r := by positivity
+  have hjR : (j : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by
+    exact_mod_cast (Nat.le_trans (Nat.le_succ j) hj)
+  have hj1R : ((j + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by
+    exact_mod_cast hj
+  have hjD : (j : ℝ) / (2 : ℝ) ^ r ≤ 2 := by
+    rw [div_le_iff₀ hden]
+    rw [hpow] at hjR
+    linarith
+  have hj1D : ((j + 1 : ℕ) : ℝ) / (2 : ℝ) ^ r ≤ 2 := by
+    rw [div_le_iff₀ hden]
+    rw [hpow] at hj1R
+    linarith
+  have ha : -1 ≤ a ∧ a ≤ 1 := ⟨by linarith, by linarith⟩
+  have hb : -1 ≤ b ∧ b ≤ 1 := ⟨by linarith, by linarith⟩
+  have hhpos : 0 < h := by
+    show (0 : ℝ) < 1 / (2 : ℝ) ^ r
+    positivity
   have hdiff : b - a = h := by
-    rw [haCoord, hbCoord]
-    dsimp [a, b, h]
+    rw [hha, hhb]
+    show (-1 + ((j + 1 : ℕ) : ℝ) / (2 : ℝ) ^ r) -
+      (-1 + (j : ℝ) / (2 : ℝ) ^ r) = 1 / (2 : ℝ) ^ r
     push_cast
-    field_simp
     ring
   have hab : a ≤ b := by linarith
   have hpoint :
       ∀ t ∈ Set.Icc a b,
         -8 * h ≤ eta t - eta a ∧ eta t - eta a ≤ 8 * h := by
     intro t ht
-    have hlip := eta_abs_sub_le_eight t a
+    have hlip := eta_abs_sub_le_eight a t
+      ha.1 ha.2
       (le_trans ha.1 ht.1)
       (le_trans ht.2 hb.2)
-      ha.1 ha.2
     have hdist : |t - a| ≤ h := by
       rw [abs_of_nonneg (sub_nonneg.mpr ht.1)]
       linarith [ht.2, hdiff]
@@ -293,12 +289,12 @@ theorem eta_dyadic_left_cell_error
       (eta_continuous.intervalIntegrable _ _)
       (continuous_const.intervalIntegrable _ _)]
     rw [intervalIntegral.integral_const, smul_eq_mul, hdiff]
-    ring
+    try ring
   have hbounds :
       -8 * h ^ 2 ≤ (∫ t in a..b, (eta t - eta a)) ∧
         (∫ t in a..b, (eta t - eta a)) ≤ 8 * h ^ 2 := by
-    exact ⟨by simpa [hlowerConst] using hlower,
-      by simpa [hupperConst] using hupper⟩
+    exact ⟨by linarith [hlower, hlowerConst],
+      by linarith [hupper, hupperConst]⟩
   rw [hdiffIntegral]
   exact abs_le.mpr hbounds
 
@@ -317,29 +313,27 @@ theorem highBandEtaPrimitiveDyadicLeftSum_error
       highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
         highBandEtaPrimitiveDyadicLeftSum r pArg k =
       ∑ j ∈ Finset.range k,
-        ((∫ u in bumpMassGridPoint r pArg j ..
-            bumpMassGridPoint r pArg (j + 1), eta u) -
+        ((∫ u in (bumpMassGridPoint r pArg j)..(bumpMassGridPoint r pArg (j + 1)), eta u) -
           h * eta (bumpMassGridPoint r pArg j)) := by
     rw [hsum, highBandEtaPrimitiveDyadicLeftSum]
     dsimp [h]
     rw [← Finset.mul_sum, Finset.sum_sub_distrib]
   have hMwidth : (M : ℝ) * h = 2 := by
     dsimp [M, h]
+    push_cast
     rw [pow_succ]
     field_simp
-    ring
+    try ring
   have hkR : (k : ℝ) ≤ (M : ℝ) := by
     exact_mod_cast hk
   have hsumBound :
       |∑ j ∈ Finset.range k,
-        ((∫ u in bumpMassGridPoint r pArg j ..
-            bumpMassGridPoint r pArg (j + 1), eta u) -
+        ((∫ u in (bumpMassGridPoint r pArg j)..(bumpMassGridPoint r pArg (j + 1)), eta u) -
           h * eta (bumpMassGridPoint r pArg j))| ≤
         (k : ℝ) * (8 * h ^ 2) := by
     calc
       _ ≤ ∑ j ∈ Finset.range k,
-          |(∫ u in bumpMassGridPoint r pArg j ..
-              bumpMassGridPoint r pArg (j + 1), eta u) -
+          |(∫ u in (bumpMassGridPoint r pArg j)..(bumpMassGridPoint r pArg (j + 1)), eta u) -
             h * eta (bumpMassGridPoint r pArg j)| :=
         Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ _j ∈ Finset.range k, 8 * h ^ 2 := by
@@ -362,12 +356,13 @@ theorem highBandEtaPrimitiveDyadicLeftSum_error
     |highBandEtaPrimitive (bumpMassGridPoint r pArg k) -
         highBandEtaPrimitiveDyadicLeftSum r pArg k|
       = |∑ j ∈ Finset.range k,
-          ((∫ u in bumpMassGridPoint r pArg j ..
-              bumpMassGridPoint r pArg (j + 1), eta u) -
+          ((∫ u in (bumpMassGridPoint r pArg j)..(bumpMassGridPoint r pArg (j + 1)), eta u) -
             h * eta (bumpMassGridPoint r pArg j))| := by rw [hdiff]
     _ ≤ (k : ℝ) * (8 * h ^ 2) := hsumBound
     _ ≤ 16 * h := hwidthBound
-    _ = 16 / (2 : ℝ) ^ r := by simp [h]
+    _ = 16 / (2 : ℝ) ^ r := by
+        dsimp only [h]
+        ring
 
 /-! ## Propagation of fixed-point eta sample errors into the primitive -/
 
@@ -439,7 +434,7 @@ theorem highBandEtaPrimitiveDyadicSampleApprox_error
     rw [pow_succ]
     push_cast
     field_simp
-    ring
+    try ring
   have hkWidth : h * (k : ℝ) ≤ 2 := by
     have hkR : (k : ℝ) ≤ ((2 ^ (r + 1) : ℕ) : ℝ) := by exact_mod_cast hk
     calc
@@ -452,7 +447,6 @@ theorem highBandEtaPrimitiveDyadicSampleApprox_error
         2 * ε := by
     unfold highBandEtaPrimitiveDyadicLeftSum
       highBandEtaPrimitiveDyadicSampleApprox
-    rw [show (1 / (2 : ℝ) ^ r : ℝ) = h by rfl]
     rw [show (1 / (2 : ℝ) ^ r : ℝ) = h by rfl]
     rw [← mul_sub]
     calc
@@ -482,12 +476,30 @@ theorem highBandEtaPrimitiveDyadicSampleApprox_error
     _ ≤ 16 / (2 : ℝ) ^ r + 2 * ε :=
       add_le_add hanalytic hsampleError
 
+/-- The j-th point of the uniform M-point grid on the period-two circle. -/
+noncomputable def bumpMassEtaGridPoint (M j : ℕ) :
+    AddCircle highBandEtaPeriod :=
+  (((j : ℝ) * highBandEtaPeriod / (M : ℝ)) :
+    AddCircle highBandEtaPeriod)
+
+/-- The translated eta value sampled at the j-th normalization-grid point.
+The translation by one converts the circle grid into the interval grid
+`-1 + 2j/M`. -/
+noncomputable def bumpMassEtaGridSample (M j : ℕ) : ℂ :=
+  highBandEtaPeriodicFunction
+    (bumpMassEtaGridPoint M j - ((1 : ℝ) : AddCircle highBandEtaPeriod))
+
+/-- The normalized finite mean of the translated eta samples. -/
+noncomputable def bumpMassEtaGridMean (M : ℕ) : ℂ :=
+  (M : ℂ)⁻¹ *
+    ∑ j ∈ Finset.range M, bumpMassEtaGridSample M j
+
 /-- The shifted circle grid point is exactly the dyadic sample point used by
 the fixed-point bump-mass sum. -/
 theorem bumpMassEtaGridPoint_sub_one_eq_gridPoint
     (r pArg j : ℕ) (hrArg : r ≤ pArg) :
     bumpMassEtaGridPoint (2 ^ (r + 1)) j -
-        (1 : AddCircle highBandEtaPeriod) =
+        ((1 : ℝ) : AddCircle highBandEtaPeriod) =
       (bumpMassGridPoint r pArg j : AddCircle highBandEtaPeriod) := by
   rw [bumpMassEtaGridPoint, ← AddCircle.coe_sub]
   have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
@@ -573,29 +585,11 @@ theorem bumpMassEtaGridMean_eq_dyadic_eta_mean
   exact bumpMassEtaGridSample_eq_eta r pArg j hrArg
     (Finset.mem_range.mp hj)
 
-/-- The j-th point of the uniform M-point grid on the period-two circle. -/
-noncomputable def bumpMassEtaGridPoint (M j : ℕ) :
-    AddCircle highBandEtaPeriod :=
-  (((j : ℝ) * highBandEtaPeriod / (M : ℝ)) :
-    AddCircle highBandEtaPeriod)
-
-/-- The translated eta value sampled at the j-th normalization-grid point.
-The translation by one converts the circle grid into the interval grid
-`-1 + 2j/M`. -/
-noncomputable def bumpMassEtaGridSample (M j : ℕ) : ℂ :=
-  highBandEtaPeriodicFunction
-    (bumpMassEtaGridPoint M j - (1 : AddCircle highBandEtaPeriod))
-
-/-- The normalized finite mean of the translated eta samples. -/
-noncomputable def bumpMassEtaGridMean (M : ℕ) : ℂ :=
-  (M : ℂ)⁻¹ *
-    ∑ j ∈ Finset.range M, bumpMassEtaGridSample M j
-
 /-- A Fourier coefficient after translating the periodized eta function
 by one unit. -/
 noncomputable def bumpMassEtaShiftedFourierCoeff (n : ℤ) : ℂ :=
   highBandEtaPeriodicFourierCoeff n *
-    AddCircle.fourier n (-1 : AddCircle highBandEtaPeriod)
+    AddCircle.fourier n ((-1 : ℝ) : AddCircle highBandEtaPeriod)
 
 /-- The finite average of the n-th Fourier character on the period-two
 M-point grid. -/
@@ -611,6 +605,7 @@ theorem bumpMassEtaFourier_add_argument
       AddCircle.fourier n x * AddCircle.fourier n y := by
   rw [AddCircle.fourier_apply, zsmul_add, AddCircle.toCircle_add,
     AddCircle.fourier_apply, AddCircle.fourier_apply]
+  first | exact Circle.coe_mul _ _ | simp
 
 /-- The character at the j-th circle-grid point is the j-th power of the
 same root of unity used by the high-band trapezoidal rule. -/
@@ -631,7 +626,7 @@ theorem bumpMassEtaGridPoint_character
           (2 * Real.pi * Complex.I * (n : ℂ) / (M : ℂ)) := by
     push_cast
     field_simp [hMne, hDne]
-    ring
+    try ring
   rw [hphase, Complex.exp_natCast_mul]
   rfl
 
@@ -707,20 +702,23 @@ theorem bumpMassEtaShiftedFourier_hasSum
       (fun n : ℤ =>
         bumpMassEtaShiftedFourierCoeff n • AddCircle.fourier n x)
       (highBandEtaPeriodicFunction
-        (x - (1 : AddCircle highBandEtaPeriod))) := by
+        (x - ((1 : ℝ) : AddCircle highBandEtaPeriod))) := by
   have h :=
     highBandEtaPeriodicFunction_fourier_hasSum
-      (x - (1 : AddCircle highBandEtaPeriod))
+      (x - ((1 : ℝ) : AddCircle highBandEtaPeriod))
       highBandEtaPeriodicFourierCoeff_summable
   have hterms : ∀ n : ℤ,
       highBandEtaPeriodicFourierCoeff n *
           AddCircle.fourier n
-            (x - (1 : AddCircle highBandEtaPeriod)) =
+            (x - ((1 : ℝ) : AddCircle highBandEtaPeriod)) =
         bumpMassEtaShiftedFourierCoeff n *
           AddCircle.fourier n x := by
     intro n
-    rw [sub_eq_add_neg, bumpMassEtaFourier_add_argument]
-    simp [bumpMassEtaShiftedFourierCoeff]
+    have hneg : -((1 : ℝ) : AddCircle highBandEtaPeriod) =
+        ((-1 : ℝ) : AddCircle highBandEtaPeriod) :=
+      (AddCircle.coe_neg (x := (1 : ℝ))).symm
+    rw [sub_eq_add_neg, hneg, bumpMassEtaFourier_add_argument]
+    simp only [bumpMassEtaShiftedFourierCoeff]
     ring
   simpa only [smul_eq_mul, hterms] using h
 
@@ -836,22 +834,15 @@ M is even. -/
 theorem bumpMassEtaShiftPhase_eq_one
     (M : ℕ) (hMeven : Even M) (k : ℤ) :
     AddCircle.fourier ((M : ℤ) * k)
-        (-1 : AddCircle highBandEtaPeriod) = 1 := by
+        ((-1 : ℝ) : AddCircle highBandEtaPeriod) = 1 := by
   rcases hMeven with ⟨m, hm⟩
   have hM : M = 2 * m := by omega
-  rw [AddCircle.fourier_coe_apply]
-  have hphase :
-      2 * Real.pi * Complex.I * (((M : ℤ) * k : ℤ) : ℂ) *
-          (-1 : ℂ) / (highBandEtaPeriod : ℂ) =
-        ((-(m : ℤ) * k : ℤ) : ℂ) *
-          (2 * Real.pi * Complex.I) := by
-    rw [hM]
-    norm_num [highBandEtaPeriod]
-    push_cast
-    ring
-  rw [hphase]
-  exact (Complex.exp_eq_one_iff).2
-    ⟨-(m : ℤ) * k, by ring⟩
+  subst hM
+  rw [AddCircle.fourier_coe_apply, Complex.exp_eq_one_iff]
+  refine ⟨-(m : ℤ) * k, ?_⟩
+  simp only [highBandEtaPeriod]
+  push_cast
+  ring
 
 /-- For an even grid, the translated eta grid mean is the ordinary Fourier
 alias sum, with no residual translation phase. -/
@@ -863,8 +854,8 @@ theorem bumpMassEtaGridMean_eq_eta_alias_tsum
   rw [bumpMassEtaGridMean_eq_integer_alias_tsum M hM]
   apply tsum_congr
   intro k
-  simp [bumpMassEtaShiftedFourierCoeff,
-    bumpMassEtaShiftPhase_eq_one M hMeven k]
+  simp only [bumpMassEtaShiftedFourierCoeff,
+    bumpMassEtaShiftPhase_eq_one M hMeven k, mul_one]
 
 
 
@@ -882,6 +873,14 @@ noncomputable def bumpMassEtaAliasPair (M n : ℕ) : ℝ :=
 noncomputable def bumpMassEtaAliasPairSeries (M : ℕ) : ℝ :=
   ∑' n : ℕ, bumpMassEtaAliasPair M n
 
+theorem bumpMassEtaAliasPairSeries_nonneg (M : ℕ) :
+    0 ≤ bumpMassEtaAliasPairSeries M :=
+  tsum_nonneg (fun n => by unfold bumpMassEtaAliasPair; positivity)
+
+theorem bumpMass_reciprocal_sq_series_nonneg :
+    0 ≤ ∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) :=
+  tsum_nonneg (fun n => by positivity)
+
 /-- Each noncentral alias pair has a reciprocal-square majorant with an
 explicit stretched-exponential prefactor. -/
 theorem bumpMassEtaAliasPair_le
@@ -896,18 +895,18 @@ theorem bumpMassEtaAliasPair_le
   have hx1 : 1 ≤ x := by
     dsimp [x]
     exact_mod_cast (show 1 ≤ n + 1 by omega)
+  have hxeq : x = (n : ℝ) + 1 := by simp [x]
   have hcastPos :
       |(((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)| =
         (M : ℝ) * x := by
-    rw [Int.cast_mul]
+    rw [hxeq]
     push_cast
-    rw [abs_of_nonneg
-      (mul_nonneg (Nat.cast_nonneg M) (Nat.cast_nonneg (n + 1)))]
-    rfl
+    rw [abs_of_nonneg (by positivity)]
   have hcastNeg :
       |(-((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)| =
         (M : ℝ) * x := by
-    rw [Int.cast_neg, abs_neg, hcastPos]
+    rw [abs_neg]
+    exact hcastPos
   have hrootPos :
       Real.sqrt
         (2 * |(((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)|) =
@@ -915,7 +914,6 @@ theorem bumpMassEtaAliasPair_le
     rw [hcastPos]
     have hfactor : 2 * ((M : ℝ) * x) = (2 * (M : ℝ)) * x := by ring
     rw [hfactor, Real.sqrt_mul (by positivity)]
-    rfl
   have hrootNeg :
       Real.sqrt
         (2 * |(-((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)|) =
@@ -923,7 +921,6 @@ theorem bumpMassEtaAliasPair_le
     rw [hcastNeg]
     have hfactor : 2 * ((M : ℝ) * x) = (2 * (M : ℝ)) * x := by ring
     rw [hfactor, Real.sqrt_mul (by positivity)]
-    rfl
   have hcoeffPos :
       ‖highBandEtaPeriodicFourierCoeff
           ((M : ℤ) * ((n + 1 : ℕ) : ℤ))‖ ≤
@@ -940,7 +937,7 @@ theorem bumpMassEtaAliasPair_le
     have h :=
       highBandEtaPeriodicFourierCoeff_norm_le
         (-((M : ℤ) * ((n + 1 : ℕ) : ℤ)))
-    rw [hrootNeg] at h
+    rw [Int.cast_neg, hrootNeg] at h
     simpa [A] using h
   have hexp :=
     highBand_alias_exp_sqrt_le_inv_sq A x hA hx1
@@ -952,7 +949,7 @@ theorem bumpMassEtaAliasPair_le
       _ ≤ 2 ^ 15 * Real.exp (-(A * Real.sqrt x)) :=
         hcoeffPos
       _ ≤ 2 ^ 15 * (Real.exp (-A / 2) * (x ^ 2)⁻¹) :=
-        mul_le_mul_of_nonneg_left hexp (by positivity)
+        mul_le_mul_of_nonneg_left (by rwa [neg_mul] at hexp) (by positivity)
   have hneg :
       ‖highBandEtaPeriodicFourierCoeff
           (-((M : ℤ) * ((n + 1 : ℕ) : ℤ)))‖ ≤
@@ -961,7 +958,7 @@ theorem bumpMassEtaAliasPair_le
       _ ≤ 2 ^ 15 * Real.exp (-(A * Real.sqrt x)) :=
         hcoeffNeg
       _ ≤ 2 ^ 15 * (Real.exp (-A / 2) * (x ^ 2)⁻¹) :=
-        mul_le_mul_of_nonneg_left hexp (by positivity)
+        mul_le_mul_of_nonneg_left (by rwa [neg_mul] at hexp) (by positivity)
   unfold bumpMassEtaAliasPair
   calc
     _ ≤ 2 ^ 15 * (Real.exp (-A / 2) * (x ^ 2)⁻¹) +
@@ -1032,8 +1029,8 @@ theorem highBandEtaPeriodicFourierCoeff_zero :
     rw [highBandEtaIntegralTransform_eq_Fs 0]
     simp [highBandEtaPeriodicIntegrand, intervalIntegral.integral_ofReal,
       eta_integral]
-  rw [highBandEtaPeriodicFourierCoeff_eq, hFs]
-  norm_num
+  rw [highBandEtaPeriodicFourierCoeff_eq]
+  simp only [Int.cast_zero, neg_zero, zero_div, hFs, mul_one]
 
 /-- Split the integer alias series into its central coefficient and the
 positive and negative noncentral aliases. -/
@@ -1112,7 +1109,10 @@ theorem bumpMassEtaGridMean_error_le_aliasPairSeries
       bumpMassEtaAliasPairSeries M := by
     rw [hposEq, hnegEq]
     rw [← Summable.tsum_add hposNatShift.norm hnegNatShift.norm]
-    simp [g, bumpMassEtaAliasPair, mul_neg]
+    unfold bumpMassEtaAliasPairSeries
+    apply tsum_congr
+    intro n
+    simp only [g, bumpMassEtaAliasPair, mul_neg]
   calc
     ‖bumpMassEtaGridMean M - (1 / 2 : ℂ)‖
         = ‖(∑' n : ℕ+, g (n : ℤ)) +
@@ -1189,7 +1189,7 @@ theorem bumpMassGridRiemannSum_eq_mean
     push_cast
     rw [pow_succ]
     field_simp
-    ring
+    try ring
   have hwidth :
       ((1 / (2 : ℝ) ^ r : ℝ) : ℂ) *
         ((2 ^ (r + 1) : ℕ) : ℂ) = 2 := by
@@ -1200,7 +1200,8 @@ theorem bumpMassGridRiemannSum_eq_mean
     _ = ((1 / (2 : ℝ) ^ r : ℝ) : ℂ) *
           ∑ j ∈ Finset.range (2 ^ (r + 1)),
             (bump (bumpMassGridPoint r pArg j) : ℂ) := by
-          simp only [Complex.ofReal_mul, map_sum]
+          push_cast
+          try rfl
     _ = ((1 / (2 : ℝ) ^ r : ℝ) : ℂ) *
           ((bumpMass : ℂ) *
             ∑ j ∈ Finset.range (2 ^ (r + 1)),
@@ -1244,15 +1245,15 @@ theorem bumpMassGridRiemann_error_le_aliasPairSeries
         ((bumpMassEtaGridMean M).re : ℂ) := by
     apply Complex.ext <;> simp [hmeanIm]
   have hcomplex :
-      (((1 / (2 : ℝ) ^ r) *
+      ((((1 / (2 : ℝ) ^ r) *
           ∑ j ∈ Finset.range (2 ^ (r + 1)),
             bump (bumpMassGridPoint r pArg j) -
-        bumpMass) : ℂ) =
+        bumpMass : ℝ)) : ℂ) =
         (bumpMass : ℂ) * (2 : ℂ) *
           bumpMassEtaGridMean M - (bumpMass : ℂ) := by
-    rw [Complex.ofReal_sub, bumpMassGridRiemannSum_eq_mean r pArg hrArg]
-    simp [M]
-    ring
+    have h := bumpMassGridRiemannSum_eq_mean r pArg hrArg
+    push_cast at h ⊢
+    rw [h]
   have hreal :
       (1 / (2 : ℝ) ^ r) *
           ∑ j ∈ Finset.range (2 ^ (r + 1)),
@@ -1260,18 +1261,17 @@ theorem bumpMassGridRiemann_error_le_aliasPairSeries
         bumpMass =
         bumpMass *
           (2 * (bumpMassEtaGridMean M).re - 1) := by
-    have h := congrArg Complex.re hcomplex
-    rw [hmeanReal] at h
-    calc
-      _ = bumpMass * (2 * (bumpMassEtaGridMean M).re) - bumpMass := by
-        simpa using h
-      _ = bumpMass *
-          (2 * (bumpMassEtaGridMean M).re - 1) := by ring
+    apply Complex.ofReal_injective
+    push_cast at hcomplex ⊢
+    linear_combination hcomplex + ((bumpMass : ℂ) * 2) * hmeanReal
   have hmeanNorm :
       ‖bumpMassEtaGridMean M - (1 / 2 : ℂ)‖ =
         |(bumpMassEtaGridMean M).re - 1 / 2| := by
-    rw [hmeanReal]
-    simp [Complex.norm_real]
+    have e : bumpMassEtaGridMean M - (1 / 2 : ℂ) =
+        (((bumpMassEtaGridMean M).re - 1 / 2 : ℝ) : ℂ) := by
+      push_cast
+      linear_combination hmeanReal
+    rw [e, Complex.norm_real, Real.norm_eq_abs]
   have habs :
       |2 * (bumpMassEtaGridMean M).re - 1| =
         2 * |(bumpMassEtaGridMean M).re - 1 / 2| := by
@@ -1293,7 +1293,7 @@ theorem bumpMassGridRiemann_error_le_aliasPairSeries
           ring
     _ ≤ 2 * bumpMass * bumpMassEtaAliasPairSeries M :=
       mul_le_mul_of_nonneg_left hmeanError
-        (by positivity)
+        (by have := bumpMass_pos; positivity)
 
 
 /-- The fixed-point bump-mass evaluator now has a complete error theorem:
@@ -1314,7 +1314,8 @@ theorem bumpMassFixed_error_of_fourier_alias
   exact bumpMassFixed_error_of_riemann
     r pArg q hr hrArg hrq hqp hbudget
     (2 * bumpMass * bumpMassEtaAliasPairSeries (2 ^ (r + 1)))
-    (by positivity)
+    (mul_nonneg (by have := bumpMass_pos; linarith)
+      (bumpMassEtaAliasPairSeries_nonneg _))
     (bumpMassGridRiemann_error_le_aliasPairSeries r pArg hrArg)
 
 /-- Fully explicit Fourier-tail version of the fixed-point normalization
@@ -1357,9 +1358,11 @@ theorem bumpMassFixed_error_of_fourier_alias_explicit
         1 / 2 ^ q +
           2 * (1 / 2 ^ pArg +
             (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
-          apply add_le_add_right
-          apply mul_le_mul_of_nonneg_left halias
-          positivity
+          have hmul := mul_le_mul_of_nonneg_left halias
+            (show (0 : ℝ) ≤ 2 * bumpMass by
+              have := bumpMass_pos
+              positivity)
+          linarith
 
 
 /-- The reciprocal normalization is also certified by the Fourier-built
@@ -1408,6 +1411,8 @@ theorem bumpMassInvFixed_error_of_fourier_alias_explicit
           (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q))
   have hεM : 0 ≤ εM := by
     dsimp [εM]
+    have := bumpMass_pos
+    have := bumpMass_reciprocal_sq_series_nonneg
     positivity
   have hmass := bumpMassFixed_error_of_fourier_alias_explicit
     r pArg q hr hrArg hrq hqp hbudget hA
@@ -1487,6 +1492,8 @@ theorem highBandKernelFixedPointEtaDyadic_error_of_fourier_alias_explicit
   let εm : ℝ := 1 / (2 * (2 : ℝ) ^ q) + 32 * εM
   have hεM : 0 ≤ εM := by
     dsimp [εM]
+    have := bumpMass_pos
+    have := bumpMass_reciprocal_sq_series_nonneg
     positivity
   have hεm : 0 ≤ εm := by
     dsimp [εm]
@@ -1600,8 +1607,9 @@ theorem bumpMassGridNumerator_sq_lt
   have hUlo : -(2 : ℝ) ^ pArg < (U : ℝ) := by
     calc
       -(2 : ℝ) ^ pArg = -((2 : ℝ) ^ r * B) := by rw [hscale]
-      _ < (-(2 : ℝ) ^ r + (j : ℝ)) * B :=
-        mul_lt_mul_of_pos_right hcoeflo hB
+      _ < (-(2 : ℝ) ^ r + (j : ℝ)) * B := by
+        have := mul_lt_mul_of_pos_right hcoeflo hB
+        linarith
       _ = (U : ℝ) := hUeq.symm
   have hUhi : (U : ℝ) < (2 : ℝ) ^ pArg := by
     calc
@@ -1613,7 +1621,10 @@ theorem bumpMassGridNumerator_sq_lt
     abs_lt.mpr ⟨hUlo, hUhi⟩
   have hsq :
       (U : ℝ) ^ 2 < ((2 : ℝ) ^ pArg) ^ 2 :=
-    sq_lt_sq₀ (abs_nonneg _) (by positivity) hUabs
+    by
+      have h := (sq_lt_sq₀ (abs_nonneg (U : ℝ))
+        (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ pArg)).2 hUabs
+      rwa [sq_abs] at h
   have hpow2 : ((2 : ℝ) ^ pArg) ^ 2 =
       (2 : ℝ) ^ (2 * pArg) := by
     rw [show 2 * pArg = pArg * 2 by omega, pow_mul]
@@ -1658,7 +1669,17 @@ theorem highBandKernelFixedPointEtaGridSample_error_of_fourier_alias
     have heta : eta (bumpMassGridPoint r pArg 0) = 0 := by
       rw [hpoint]
       exact eta_eq_zero (-1) (by norm_num)
-    simp [highBandKernelFixedPointEtaGridSample, hpoint, heta]
+    have hz : highBandKernelFixedPointEtaGridSample r pArg q 0 = gzero := by
+      simp [highBandKernelFixedPointEtaGridSample]
+    have hE : 0 ≤ highBandEtaDyadicFourierError pArg pArg q r := by
+      have hseries : 0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+        tsum_nonneg (fun n => by positivity)
+      have hbm := bumpMass_pos
+      unfold highBandEtaDyadicFourierError
+        bumpMassInverseFourierError bumpMassFourierGridError
+      positivity
+    rw [hz, val_gzero, heta]
+    simpa using hE
   · have hjpos : 0 < j := Nat.pos_of_ne_zero hj0
     have hU := bumpMassGridNumerator_sq_lt r pArg j hrArg hjpos hj
     have hpoint :
@@ -1702,6 +1723,7 @@ theorem highBandEtaPrimitiveFourierDyadicApprox_error
       0 ≤ highBandEtaDyadicFourierError pArg pArg q r := by
     unfold highBandEtaDyadicFourierError
       bumpMassInverseFourierError bumpMassFourierGridError
+    have hbm := bumpMass_pos
     positivity
   apply highBandEtaPrimitiveDyadicSampleApprox_error
     r pArg q k hrArg hk
@@ -1753,7 +1775,7 @@ theorem highBandEtaPrimitive_eq_zero_of_le
       rw [Set.uIcc_of_le h] at hu
       apply eta_eq_zero
       rw [abs_of_nonpos (le_trans hu.2 (by norm_num))]
-      linarith
+      linarith [hu.2]
     calc
       (∫ u in x..(-1 : ℝ), eta u)
           = ∫ u in x..(-1 : ℝ), (0 : ℝ) :=
@@ -1773,8 +1795,8 @@ theorem highBandEtaPrimitive_eq_one_of_ge
       intro u hu
       rw [Set.uIcc_of_le h] at hu
       apply eta_eq_zero
-      rw [abs_of_nonneg hu.1]
-      linarith
+      rw [abs_of_nonneg (by linarith [hu.1])]
+      linarith [hu.1]
     calc
       (∫ u in (1 : ℝ)..x, eta u)
           = ∫ u in (1 : ℝ)..x, (0 : ℝ) :=
@@ -1784,7 +1806,7 @@ theorem highBandEtaPrimitive_eq_one_of_ge
     (eta_intervalIntegrable (-1) 1)
     (eta_intervalIntegrable 1 x)
   unfold highBandEtaPrimitive
-  rw [hjoin, eta_integral, hzero]
+  rw [← hjoin, eta_integral, hzero]
   ring
 
 /-- Clamping the argument does not change the normalized eta primitive,
@@ -1832,8 +1854,8 @@ theorem highBandEtaPrimitive_mem_unit_interval (x : ℝ) :
       have hsum :
           1 = highBandEtaPrimitive x +
             ∫ u in x..(1 : ℝ), eta u := by
-        rw [← hjoin, eta_integral]
-        rfl
+        unfold highBandEtaPrimitive
+        linarith [hjoin, eta_integral]
       constructor
       · simpa [highBandEtaPrimitive] using hleftNonneg
       · linarith
@@ -1869,40 +1891,42 @@ theorem highBandEta_le_four (u : ℝ) :
       simp [eta, div_eq_mul_inv]]
     calc
       bump u * bumpMass⁻¹ ≤ 1 * 4 :=
-        mul_le_mul hbump.2 hinv.2 hbump.1 (by norm_num)
+        mul_le_mul hbump.2 hinv.2 (inv_nonneg.mpr bumpMass_pos.le) (by norm_num)
       _ = 4 := by ring
+
+/-- Ordered-argument form of the four-Lipschitz bound. -/
+theorem highBandEtaPrimitive_abs_sub_le_four_aux
+    (a b : ℝ) (hab : a ≤ b) :
+    |highBandEtaPrimitive b - highBandEtaPrimitive a| ≤
+      4 * |b - a| := by
+  have hnonneg : 0 ≤ ∫ u in a..b, eta u :=
+    intervalIntegral.integral_nonneg hab
+      (fun u hu => (highBandEta_le_four u).1)
+  have hupper :
+      ∫ u in a..b, eta u ≤
+        ∫ u in a..b, (4 : ℝ) := by
+    apply intervalIntegral.integral_mono_on hab
+      (eta_continuous.intervalIntegrable _ _)
+      (continuous_const.intervalIntegrable _ _)
+    intro u hu
+    exact (highBandEta_le_four u).2
+  have hconst :
+      (∫ u in a..b, (4 : ℝ)) = 4 * (b - a) := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  rw [highBandEtaPrimitive_sub a b, abs_of_nonneg hnonneg,
+    abs_of_nonneg (sub_nonneg.mpr hab)]
+  exact hupper.trans hconst.le
 
 /-- The normalized eta primitive is four-Lipschitz on [-1,1]. -/
 theorem highBandEtaPrimitive_abs_sub_le_four
-    (a b : ℝ) (ha : -1 ≤ a) (ha' : a ≤ 1)
-    (hb : -1 ≤ b) (hb' : b ≤ 1) :
+    (a b : ℝ) (_ha : -1 ≤ a) (_ha' : a ≤ 1)
+    (_hb : -1 ≤ b) (_hb' : b ≤ 1) :
     |highBandEtaPrimitive b - highBandEtaPrimitive a| ≤
       4 * |b - a| := by
   rcases le_total a b with hab | hba
-  · have hnonneg : 0 ≤ ∫ u in a..b, eta u :=
-      intervalIntegral.integral_nonneg hab
-        (fun u hu => (highBandEta_le_four u).1)
-    have hupper :
-        ∫ u in a..b, eta u ≤
-          ∫ u in a..b, (4 : ℝ) := by
-      apply intervalIntegral.integral_mono_on hab
-        (eta_continuous.intervalIntegrable _ _)
-        (continuous_const.intervalIntegrable _ _)
-      intro u hu
-      exact (highBandEta_le_four u).2
-    have hconst :
-        (∫ u in a..b, (4 : ℝ)) = 4 * (b - a) := by
-      rw [intervalIntegral.integral_const, smul_eq_mul]
-    rw [highBandEtaPrimitive_sub a b]
-    rw [abs_of_nonneg hnonneg]
-    calc
-      ∫ u in a..b, eta u ≤ 4 * (b - a) := by
-        rw [← hconst]
-        exact hupper
-      _ = 4 * |b - a| := by
-        rw [abs_of_nonneg (sub_nonneg.mpr hab)]
-  · have h := highBandEtaPrimitive_abs_sub_le_four
-      b a hb hb' ha ha'
+  · exact highBandEtaPrimitive_abs_sub_le_four_aux a b hab
+  · have h := highBandEtaPrimitive_abs_sub_le_four_aux b a hba
     simpa [abs_sub_comm] using h
 
 /-- Left-grid coordinate selected by the natural floor of a clamped
@@ -1926,7 +1950,7 @@ theorem highBandEtaPrimitiveFourierGridIndex_le
     highBandEtaPrimitiveFourierGridIndex r x ≤ 2 ^ (r + 1) := by
   apply Nat.floor_le_of_le
   have hc := highBandEtaPrimitiveClamp_mem x
-  dsimp [highBandEtaPrimitiveFourierGridIndex]
+  push_cast
   have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
     rw [pow_succ]
     ring
@@ -1953,9 +1977,10 @@ theorem highBandEtaPrimitiveFourierGridIndex_gap
   let t : ℝ := (c + 1) * (2 : ℝ) ^ r
   let k : ℕ := highBandEtaPrimitiveFourierGridIndex r x
   have hc := highBandEtaPrimitiveClamp_mem x
+  have hc1 : -1 ≤ c := hc.1
   have ht0 : 0 ≤ t := by
-    dsimp [t, c]
-    positivity
+    have h1 : 0 ≤ c + 1 := by linarith
+    exact mul_nonneg h1 (by positivity)
   have hfloorlo : (k : ℝ) ≤ t := by
     simpa [k, t, c, highBandEtaPrimitiveFourierGridIndex] using
       (Nat.floor_le ht0)
@@ -1976,6 +2001,7 @@ theorem highBandEtaPrimitiveFourierGridIndex_gap
   constructor
   · exact div_nonneg (by linarith) hden.le
   · apply (div_le_iff₀ hden).2
+    have h1 : (1 : ℝ) / (2 : ℝ) ^ r * (2 : ℝ) ^ r = 1 := by field_simp
     linarith
 
 /-- Explicit uniform primitive approximation error on all real arguments.
@@ -2004,8 +2030,7 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAt_error
   have hgridlo :
       -1 ≤ bumpMassGridPoint r pArg k := by
     rw [bumpMassGridPoint_eq_uniform r pArg k hrArg]
-    have hk0 : 0 ≤ (k : ℝ) := by positivity
-    dsimp [k]
+    have hk0 : 0 ≤ (k : ℝ) / (2 : ℝ) ^ r := by positivity
     linarith
   have hgridhi :
       bumpMassGridPoint r pArg k ≤ 1 := by
@@ -2015,8 +2040,10 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAt_error
       rw [pow_succ]
       ring
     have hden : 0 < (2 : ℝ) ^ r := by positivity
-    apply (div_le_iff₀ hden).2
     rw [hpow] at hkR
+    have h1 : (k : ℝ) / (2 : ℝ) ^ r ≤ 2 := by
+      rw [div_le_iff₀ hden]
+      linarith
     linarith
   have hprimApprox :=
     highBandEtaPrimitiveFourierDyadicApprox_error
@@ -2024,8 +2051,8 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAt_error
   have hclamp := highBandEtaPrimitive_eq_clamp x
   have hmove0 :
       |highBandEtaPrimitive x - highBandEtaPrimitive c| = 0 := by
-    rw [hclamp]
-    simp
+    have h0 : highBandEtaPrimitive x = highBandEtaPrimitive c := hclamp
+    rw [h0, sub_self, abs_zero]
   have hprimMove :
       |highBandEtaPrimitive c -
         highBandEtaPrimitive (bumpMassGridPoint r pArg k)| ≤
@@ -2035,7 +2062,7 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAt_error
       hgridlo hgridhi hc.1 hc.2
     have habs :
         |c - bumpMassGridPoint r pArg k| ≤ 1 / (2 : ℝ) ^ r :=
-      hgap.2
+      (abs_of_nonneg hgap.1).le.trans hgap.2
     calc
       |highBandEtaPrimitive c -
           highBandEtaPrimitive (bumpMassGridPoint r pArg k)|
@@ -2074,7 +2101,6 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAt_error
     _ ≤ 0 + (4 / (2 : ℝ) ^ r +
           (16 / (2 : ℝ) ^ r +
             2 * highBandEtaDyadicFourierError pArg pArg q r)) := by
-          rw [hclamp] at hmove0
           rw [hmove0]
           calc
             |highBandEtaPrimitive c -
@@ -2101,6 +2127,7 @@ theorem highBandEtaDyadicFourierError_nonneg
     tsum_nonneg (fun n => by positivity)
   unfold highBandEtaDyadicFourierError
     bumpMassInverseFourierError bumpMassFourierGridError
+  have hbm := bumpMass_pos
   positivity
 
 /-- High-band trapezoidal error with the primitive approximation now
@@ -2163,7 +2190,9 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_fourier_primitive
   exact highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes
     p M hM U ξ hU hξ hMU hAlias
     (highBandEtaPrimitiveFourierDyadicApproxAt r pArg q)
-    weights phases εarith εz hεF hεarith hεz
+    weights phases
+    (20 / (2 : ℝ) ^ r + 2 * highBandEtaDyadicFourierError pArg pArg q r)
+    εarith εz hεF hεarith hεz
     hprimitive harith hphase
 
 
@@ -2196,55 +2225,74 @@ theorem highBandKernelGridNodeCoordinate_eq_rational
   have hperiod : highBandKernelPeriod = 4 / 3 := by
     rfl
   change toIocMod highBandKernelPeriod_pos' (2 / 3 : ℝ) raw = c
+  have hMne : (M : ℝ) ≠ 0 := hMpos.ne'
+  have hden : (highBandKernelGridNodeDenominator M : ℝ) = 3 * (M : ℝ) := by
+    unfold highBandKernelGridNodeDenominator
+    push_cast
+    ring
+  have hM3 : (0 : ℝ) < 3 * (M : ℝ) := by linarith
+  have hj0 : (0 : ℝ) ≤ (j : ℝ) := by positivity
   by_cases hhalf : 2 * j ≤ M
   · have hhalfR : 2 * (j : ℝ) ≤ (M : ℝ) := by exact_mod_cast hhalf
+    have hnum : (highBandKernelGridNodeNumerator M j : ℝ) =
+        4 * (j : ℝ) + 4 * (M : ℝ) := by
+      unfold highBandKernelGridNodeNumerator
+      rw [if_pos hhalf]
+      push_cast
+      ring
+    have hc : c = (4 * (j : ℝ) + 4 * (M : ℝ)) / (3 * (M : ℝ)) := by
+      show (highBandKernelGridNodeNumerator M j : ℝ) /
+        (highBandKernelGridNodeDenominator M : ℝ) = _
+      rw [hnum, hden]
     have hmem : c ∈ Set.Ioc (2 / 3 : ℝ)
         ((2 / 3 : ℝ) + highBandKernelPeriod) := by
       change (2 / 3 : ℝ) < c ∧ c ≤
         (2 / 3 : ℝ) + highBandKernelPeriod
-      rw [hperiod]
+      rw [hperiod, hc]
       constructor
-      · dsimp [c, highBandKernelGridNodeNumerator,
-          highBandKernelGridNodeDenominator, hhalf]
-        field_simp
-        nlinarith [hMpos, show 0 ≤ (j : ℝ) by positivity]
-      · dsimp [c, highBandKernelGridNodeNumerator,
-          highBandKernelGridNodeDenominator, hhalf]
-        field_simp
-        nlinarith [hMpos, hhalfR]
+      · rw [lt_div_iff₀ hM3]
+        linarith
+      · rw [div_le_iff₀ hM3]
+        linarith
     have hshift :
         raw = c + (-1 : ℤ) • highBandKernelPeriod := by
-      dsimp [raw, c, highBandKernelGridNodeNumerator,
-        highBandKernelGridNodeDenominator, hhalf]
-      rw [hperiod]
-      push_cast
+      show (j : ℝ) * highBandKernelPeriod / (M : ℝ) =
+        c + (-1 : ℤ) • highBandKernelPeriod
+      rw [hc, hperiod]
+      simp only [zsmul_eq_mul, Int.cast_neg, Int.cast_one]
       field_simp
-      ring
+      try ring
     exact (toIocMod_eq_iff highBandKernelPeriod_pos').2
       ⟨hmem, -1, hshift⟩
   · have hhalfR : (M : ℝ) < 2 * (j : ℝ) := by
       exact_mod_cast (Nat.lt_of_not_ge hhalf)
+    have hnum : (highBandKernelGridNodeNumerator M j : ℝ) =
+        4 * (j : ℝ) := by
+      unfold highBandKernelGridNodeNumerator
+      rw [if_neg hhalf]
+      push_cast
+      ring
+    have hc : c = (4 * (j : ℝ)) / (3 * (M : ℝ)) := by
+      show (highBandKernelGridNodeNumerator M j : ℝ) /
+        (highBandKernelGridNodeDenominator M : ℝ) = _
+      rw [hnum, hden]
     have hmem : c ∈ Set.Ioc (2 / 3 : ℝ)
         ((2 / 3 : ℝ) + highBandKernelPeriod) := by
       change (2 / 3 : ℝ) < c ∧ c ≤
         (2 / 3 : ℝ) + highBandKernelPeriod
-      rw [hperiod]
+      rw [hperiod, hc]
       constructor
-      · dsimp [c, highBandKernelGridNodeNumerator,
-          highBandKernelGridNodeDenominator, hhalf]
-        field_simp
-        nlinarith [hMpos, hhalfR]
-      · dsimp [c, highBandKernelGridNodeNumerator,
-          highBandKernelGridNodeDenominator, hhalf]
-        field_simp
-        nlinarith [hMpos, hjR]
+      · rw [lt_div_iff₀ hM3]
+        linarith
+      · rw [div_le_iff₀ hM3]
+        linarith
     have hshift : raw = c + (0 : ℤ) • highBandKernelPeriod := by
-      dsimp [raw, c, highBandKernelGridNodeNumerator,
-        highBandKernelGridNodeDenominator, hhalf]
-      rw [hperiod]
-      push_cast
+      show (j : ℝ) * highBandKernelPeriod / (M : ℝ) =
+        c + (0 : ℤ) • highBandKernelPeriod
+      rw [hc, hperiod]
+      simp only [zsmul_eq_mul, Int.cast_zero, zero_mul, add_zero]
       field_simp
-      ring
+      try ring
     exact (toIocMod_eq_iff highBandKernelPeriod_pos').2
       ⟨hmem, 0, hshift⟩
 
@@ -2276,7 +2324,7 @@ All input data are exact integers from the trapezoid grid index. -/
 theorem highBandKernelGridInvSquare_error
     (q M j : ℕ) (hM : 0 < M) (hj : j < M) :
     ‖GFx.val q (highBandKernelGridInvSquare q M j) -
-      ((highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) : ℂ)‖ ≤
+      (((highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) : ℝ) : ℂ)‖ ≤
         1 / (2 * (2 : ℝ) ^ q) := by
   let D : ℝ := (highBandKernelGridNodeDenominator M : ℝ)
   let A : ℝ := (highBandKernelGridNodeNumerator M j : ℝ)
@@ -2309,12 +2357,12 @@ theorem highBandKernelGridInvSquare_error
   have hscaled :
       |(R : ℝ) / (2 : ℝ) ^ q - (D / A) ^ 2| ≤
         1 / (2 * (2 : ℝ) ^ q) := by
-    have htarget :
-        (D / A) ^ 2 * (2 : ℝ) ^ q =
-          (2 : ℝ) ^ q * D ^ 2 / A ^ 2 := by
+    have hA0 : A ≠ 0 := hApos.ne'
+    have hq0 : (2 : ℝ) ^ q ≠ 0 := hqpos.ne'
+    have e : (R : ℝ) / (2 : ℝ) ^ q - (D / A) ^ 2 =
+        ((R : ℝ) - (2 : ℝ) ^ q * D ^ 2 / A ^ 2) / (2 : ℝ) ^ q := by
       field_simp
-      ring
-    rw [← sub_div, htarget, abs_div, abs_of_pos hqpos]
+    rw [e, abs_div, abs_of_pos hqpos]
     have hsub :
         |(R : ℝ) - (2 : ℝ) ^ q * D ^ 2 / A ^ 2| ≤ 1 / 2 :=
       hroundCast
@@ -2329,22 +2377,23 @@ theorem highBandKernelGridInvSquare_error
       (highBandKernelGridNodeCoordinate M j) ^ (-2 : ℝ) =
         (D / A) ^ 2 := by
     rw [hcoord]
-    dsimp [D, A, highBandKernelGridNodeDenominator,
-      highBandKernelGridNodeNumerator]
     have hpos : 0 <
         ((highBandKernelGridNodeNumerator M j : ℝ) /
-          (highBandKernelGridNodeDenominator M : ℝ)) := by
-      positivity
+          (highBandKernelGridNodeDenominator M : ℝ)) :=
+      div_pos hApos hDpos
     rw [Real.rpow_neg hpos.le,
       show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
-      Real.rpow_natCast]
-    field_simp
+      Real.rpow_natCast, ← inv_pow, inv_div]
   have hval :
       GFx.val q (highBandKernelGridInvSquare q M j) =
-        ((R : ℝ) / (2 : ℝ) ^ q : ℂ) := by
-    apply Complex.ext <;> simp [GFx.val, highBandKernelGridInvSquare, R]
-  rw [hval, hnode, Complex.norm_real]
-  simpa [Real.norm_eq_abs] using hscaled
+        (((R : ℝ) / (2 : ℝ) ^ q : ℝ) : ℂ) := by
+    apply Complex.ext
+    · simp only [GFx.val, highBandKernelGridInvSquare, R, Complex.ofReal_re]
+    · simp only [GFx.val, highBandKernelGridInvSquare,
+        Complex.ofReal_im, Int.cast_zero, zero_div]
+  rw [hval, hnode, ← Complex.ofReal_sub, Complex.norm_real,
+    Real.norm_eq_abs]
+  exact hscaled
 
 
 
@@ -2420,7 +2469,7 @@ theorem highBandEtaPrimitiveDyadicGFxApprox_error
       ∑ j ∈ Finset.range k,
         val q (highBandKernelFixedPointEtaGridSample r pArg q j) by
           exact val_highBandEtaPrimitiveDyadicGFxSum r pArg q k]
-    rw [Sη, Finset.sum_sub_distrib]
+    exact (Finset.sum_sub_distrib _ _).symm
   have hsumError :
       ‖val q samples - Sη‖ ≤
         (k : ℝ) * highBandEtaDyadicFourierError pArg pArg q r := by
@@ -2445,9 +2494,10 @@ theorem highBandEtaPrimitiveDyadicGFxApprox_error
   have hw0 : 0 ≤ w := by dsimp [w]; positivity
   have hMwidth : (M : ℝ) * w = 2 := by
     dsimp [M, w]
+    push_cast
     rw [pow_succ]
     field_simp
-    ring
+    try ring
   have hkR : (k : ℝ) ≤ (M : ℝ) := by
     exact_mod_cast hk
   have hwk : w * (k : ℝ) ≤ 2 := by
@@ -2552,8 +2602,7 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAtGFx_error
   have hgridlo :
       -1 ≤ bumpMassGridPoint r pArg k := by
     rw [bumpMassGridPoint_eq_uniform r pArg k hrArg]
-    have hk0 : 0 ≤ (k : ℝ) := by positivity
-    dsimp [k]
+    have hk0 : 0 ≤ (k : ℝ) / (2 : ℝ) ^ r := by positivity
     linarith
   have hgridhi :
       bumpMassGridPoint r pArg k ≤ 1 := by
