@@ -2351,5 +2351,110 @@ theorem highBandEtaSpectralPhase_coordinateMagnitude_le
       highBandEtaSpectralCoordinateMagnitude_le_of_val_norm q phase 2 hnorm
 
 
+
+
+/-! ## Rational endpoint offset division -/
+
+/-- Raw-width ledger for the generated fixed-point representation of
+x+1 at a rational endpoint x=num/den. The ledger charges the exact
+endpoint addition, multiplication by 2^q, both raw rdivG temporaries,
+and the returned rounded quotient. -/
+abbrev highBandEtaSpectralRationalOffsetRawBitLengths
+    (q R : ℕ) (num den : ℤ) (Cnum Cden : ℕ) : Prop :=
+  highBandEtaSpectralSignedIntegerBitLength (num + den) ≤
+    R + Nat.clog 2 (Cnum + Cden) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      ((2 : ℤ) ^ q * (num + den)) ≤
+    q + R + Nat.clog 2 (Cnum + Cden) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength den ≤
+    q + R + Nat.clog 2 Cden + 1 ∧
+  highBandEtaSpectralRdivGRawBitLengths
+    ((2 : ℤ) ^ q * (num + den)) den (Cnum + Cden) Cden (q + R) ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (GFx.rdivG ((2 : ℤ) ^ q * (num + den)) den) ≤
+    q + R + Nat.clog 2 (Cnum + Cden + 1) + 1
+
+/-- The rational offset's integer temporaries are bounded from independent
+magnitude envelopes for the endpoint numerator and denominator. Positivity
+of the denominator is the only division-side condition. -/
+theorem highBandEtaSpectralRationalOffsetRawBitLengths_le
+    (q R : ℕ) (num den : ℤ) (Cnum Cden : ℕ)
+    (hnum : |(num : ℝ)| ≤ (Cnum : ℝ) * (2 : ℝ) ^ R)
+    (hdenBound : |(den : ℝ)| ≤ (Cden : ℝ) * (2 : ℝ) ^ R)
+    (hden : 0 < den) :
+    highBandEtaSpectralRationalOffsetRawBitLengths
+      q R num den Cnum Cden := by
+  let Csum : ℕ := Cnum + Cden
+  let x : ℤ := (2 : ℤ) ^ q * (num + den)
+  have hsumAbs :
+      |((num + den : ℤ) : ℝ)| ≤
+        (Csum : ℕ) * (2 : ℝ) ^ R := by
+    calc
+      |((num + den : ℤ) : ℝ)| =
+          |(num : ℝ) + (den : ℝ)| := by push_cast; rfl
+      _ ≤ |(num : ℝ)| + |(den : ℝ)| :=
+        abs_add_le _ _
+      _ ≤ (Cnum : ℝ) * (2 : ℝ) ^ R +
+            (Cden : ℝ) * (2 : ℝ) ^ R :=
+        add_le_add hnum hdenBound
+      _ = (Csum : ℕ) * (2 : ℝ) ^ R := by
+        dsimp [Csum]
+        push_cast
+        ring
+  have hqCast :
+      (((2 : ℤ) ^ q : ℤ) : ℝ) = (2 : ℝ) ^ q := by
+    push_cast
+    rfl
+  have hxAbs :
+      |(x : ℝ)| ≤ (Csum : ℕ) * (2 : ℝ) ^ (q + R) := by
+    dsimp [x]
+    rw [Int.cast_mul, abs_mul, hqCast,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ q)]
+    calc
+      (2 : ℝ) ^ q * |((num + den : ℤ) : ℝ)|
+          ≤ (2 : ℝ) ^ q *
+              ((Csum : ℕ) * (2 : ℝ) ^ R) :=
+        mul_le_mul_of_nonneg_left hsumAbs (by positivity)
+      _ = (Csum : ℕ) * (2 : ℝ) ^ (q + R) := by
+        rw [← pow_add]
+        ring
+  have hRle : R ≤ q + R := by omega
+  have hpow :
+      (2 : ℝ) ^ R ≤ (2 : ℝ) ^ (q + R) := by
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by norm_num : 0 < 2) hRle)
+  have hdenWide :
+      |(den : ℝ)| ≤ (Cden : ℝ) * (2 : ℝ) ^ (q + R) :=
+    hdenBound.trans
+      (mul_le_mul_of_nonneg_left hpow (by positivity))
+  have hraw :=
+    highBandEtaSpectralRdivGRawBitLength_bounds
+      x den Csum Cden (q + R) hxAbs hdenWide
+  have hdenZ : (1 : ℤ) ≤ den := by omega
+  have hdenReal : (1 : ℝ) ≤ (den : ℝ) := by exact_mod_cast hdenZ
+  have hround := highBandEtaSpectralRdivGAbs_le x den hden
+  have houtputAbs :
+      |((GFx.rdivG x den : ℤ) : ℝ)| ≤
+        (Csum : ℕ) * (2 : ℝ) ^ (q + R) + 1 := by
+    calc
+      _ ≤ |(x : ℝ)| / (den : ℝ) + 1 := hround
+      _ ≤ |(x : ℝ)| + 1 := by
+        have hdiv := div_le_self (abs (x : ℝ)) hdenReal
+        linarith
+      _ ≤ (Csum : ℕ) * (2 : ℝ) ^ (q + R) + 1 := by
+        exact add_le_add_right hxAbs 1
+  exact ⟨
+    highBandEtaSpectralIntegerAddBitLength_le
+      num den Cnum Cden R hnum hdenBound,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      x Csum (q + R) hxAbs,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      den Cden (q + R) hdenWide,
+    hraw,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
+      (GFx.rdivG x den) Csum (q + R) houtputAbs
+  ⟩
+
+
 end ThreeTen
 end DirichletDivisor
