@@ -3486,10 +3486,6 @@ theorem highBandKernelFixedPointDyadicFloorGridValue_error
       highBandKernelFloorGridIndex]
     congr 1
     norm_cast
-  have hgridErr :
-      |ξ - ξgrid| ≤ 1 / (2 : ℝ) ^ s := by
-    have h := highBandKernelFloorGrid_error qfreq hqfreq ξ
-    simpa [ξgrid, qfreq] using h
   have hbracket :=
     highBandKernelFloorGrid_bracket qfreq hqfreq ξ
   have hgridBound : |ξgrid| ≤ Ugrid := by
@@ -3713,15 +3709,6 @@ theorem highBandKernelFixedPointDyadicFloorGrid_uniform_error
                   1 / (2 * 2 ^ p0))) ≤
       highBandKernelFourierFloorGridError p0 k s M r pArg U := by
     dsimp [highBandKernelFourierFloorGridError, q, Ugrid]
-    have hsum0 :
-        0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
-      tsum_nonneg (fun n => by positivity)
-    have hconst :
-        0 ≤ 2 * highBandAliasFourierConstant *
-          Real.exp
-            (-highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) / 2) *
-          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
-      positivity
     exact add_le_add_right halias _
   calc
     |highBandKernel ξ -
@@ -3796,12 +3783,25 @@ theorem highBandDyadicInteriorPairSet_fourierFixedPoint_sum_error
           ((Y : ℝ) / H) *
             highBandKernelFourierFloorGridError
               p0 k s M r pArg U := by
+  have hZeta :
+      0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+    tsum_nonneg (fun n => by positivity)
+  have hEta :
+      0 ≤ highBandEtaDyadicFourierError
+        pArg pArg (p0 + k + 2) r :=
+    highBandEtaDyadicFourierError_nonneg
+      pArg pArg (p0 + k + 2) r
+  have hKernelError :
+      0 ≤ highBandKernelFourierFloorGridError
+        p0 k s M r pArg U := by
+    unfold highBandKernelFourierFloorGridError
+    positivity
   apply highBandDyadicInteriorPairSet_fixedPointKernel_sum_error
     N Y U H
     (highBandKernelFourierFloorGridError p0 k s M r pArg U)
     J (highBandKernelFixedPointDyadicFloorGridValue
       p0 k s M r pArg)
-    hH hU (by positivity)
+    hH hU hKernelError
   intro ξ hξ
   exact highBandKernelFixedPointDyadicFloorGrid_uniform_error
     p0 k s M r pArg U hM hU
