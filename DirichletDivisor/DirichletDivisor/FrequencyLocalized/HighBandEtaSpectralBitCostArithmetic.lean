@@ -2637,5 +2637,47 @@ theorem highBandEtaSpectralSubRawBitLengths_le
   ⟩
 
 
+
+
+/-- Raw-width ledger for exact coordinatewise addition of two Gaussian
+fixed-point words. -/
+abbrev highBandEtaSpectralAddRawBitLengths
+    (q : ℕ) (a b : GFx) (A B : ℕ) : Prop :=
+  highBandEtaSpectralSignedIntegerBitLength (a.re + b.re) ≤
+    q + Nat.clog 2 (A + B) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength (a.im + b.im) ≤
+    q + Nat.clog 2 (A + B) + 1
+
+/-- Both coordinate sums have explicit bit lengths under the usual
+coordinate-magnitude envelopes for their operands. -/
+theorem highBandEtaSpectralAddRawBitLengths_le
+    (q : ℕ) (a b : GFx) (A B : ℕ)
+    (ha :
+      highBandEtaSpectralCoordinateMagnitude a ≤
+        (A : ℝ) * (2 : ℝ) ^ q)
+    (hb :
+      highBandEtaSpectralCoordinateMagnitude b ≤
+        (B : ℝ) * (2 : ℝ) ^ q) :
+    highBandEtaSpectralAddRawBitLengths q a b A B := by
+  have hAre :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      a ((A : ℝ) * (2 : ℝ) ^ q) ha
+  have hAim :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      a ((A : ℝ) * (2 : ℝ) ^ q) ha
+  have hBre :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      b ((B : ℝ) * (2 : ℝ) ^ q) hb
+  have hBim :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      b ((B : ℝ) * (2 : ℝ) ^ q) hb
+  exact ⟨
+    highBandEtaSpectralIntegerAddBitLength_le
+      a.re b.re A B q hAre hBre,
+    highBandEtaSpectralIntegerAddBitLength_le
+      a.im b.im A B q hAim hBim
+  ⟩
+
+
 end ThreeTen
 end DirichletDivisor
