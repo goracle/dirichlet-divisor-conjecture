@@ -1926,6 +1926,184 @@ theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
           (highBandEtaSpectralPhaseSquarePrefix N j m s) 2 2) from
       ⟨hpi, hphase, hcoeff, hhorner, hinner, houter⟩)
 
+/-- Complete raw-integer ledger for a nonzero dyadic bump-mass
+sample. It combines the grid-numerator factors, the exact denominator and
+rounded exponent division, every factorial-backed Taylor coefficient,
+all Horner steps, and all 2p rounded squarings. -/
+theorem highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
+    (N j : ℕ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hj0 : 0 < j)
+    (hj : j < 2 ^ (highBandEtaSpectralGridExponent N + 1)) :
+    highBandEtaSpectralBumpMassGridNumeratorRawBitLengths_le
+      (highBandEtaSpectralGridExponent N)
+      (highBandEtaSpectralArgumentBits N) j
+      (highBandEtaSpectralRetainedModePrecisionContract
+        N (by omega) hTarget).2.1.1
+      (by simpa using hj) ∧
+    highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralOutputBits N)
+      (GFx.bumpMassGridNumerator
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N) j)
+      (highBandEtaSpectralRetainedModePrecisionContract
+        N (by omega) hTarget).2.2.1
+      (GFx.bumpMassGridNumerator_sq_lt
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N) j
+        (highBandEtaSpectralRetainedModePrecisionContract
+          N (by omega) hTarget).2.1.1
+        (by exact_mod_cast hj0)
+        (by simpa using hj))
+      (by
+        have hpoint :=
+          bumpMassGridPoint_mem_unit_interval
+            (highBandEtaSpectralGridExponent N)
+            (highBandEtaSpectralArgumentBits N) j
+            (highBandEtaSpectralRetainedModePrecisionContract
+              N (by omega) hTarget).2.1.1
+            (by simpa using hj)
+        have hpointAbs : |bumpMassGridPoint
+            (highBandEtaSpectralGridExponent N)
+            (highBandEtaSpectralArgumentBits N) j| ≤ 1 :=
+          abs_le.mpr hpoint
+        rw [bumpMassGridPoint_eq_numerator_div] at hpointAbs
+        have hdenPos : (0 : ℝ) <
+            (2 : ℝ) ^ highBandEtaSpectralArgumentBits N := by positivity
+        have hdiv :
+            |((GFx.bumpMassGridNumerator
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N) j : ℤ) : ℝ)| /
+                (2 : ℝ) ^ highBandEtaSpectralArgumentBits N ≤ 1 := by
+          simpa [abs_div, abs_of_pos hdenPos] using hpointAbs
+        exact (div_le_iff₀ hdenPos).1 hdiv) ∧
+    (∀ a, a ≤ highBandEtaSpectralOutputBits N + 4 →
+      highBandEtaSpectralExpCoeffRawBitLengths_le
+        (highBandEtaSpectralOutputBits N) a (by omega)) ∧
+    (∀ n, n < highBandEtaSpectralOutputBits N + 4 →
+      highBandEtaSpectralHornerStepRawBitLengths
+        (highBandEtaSpectralOutputBits N) n
+        (⟨GFx.bumpDyadicExponentNumerator
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralOutputBits N)
+          (GFx.bumpMassGridNumerator
+            (highBandEtaSpectralGridExponent N)
+            (highBandEtaSpectralArgumentBits N) j), 0⟩ : GFx)
+        (GFx.expCoeff (highBandEtaSpectralOutputBits N)) 2) ∧
+    (∀ s, s < 2 * highBandEtaSpectralArgumentBits N →
+      highBandEtaSpectralMulRRawBitLengths
+        (highBandEtaSpectralOutputBits N)
+        (GFx.squareN (highBandEtaSpectralOutputBits N) s
+          (GFx.expReal (highBandEtaSpectralOutputBits N)
+            (GFx.bumpDyadicExponentNumerator
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralOutputBits N)
+              (GFx.bumpMassGridNumerator
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N) j)))
+        (GFx.squareN (highBandEtaSpectralOutputBits N) s
+          (GFx.expReal (highBandEtaSpectralOutputBits N)
+            (GFx.bumpDyadicExponentNumerator
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralOutputBits N)
+              (GFx.bumpMassGridNumerator
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N) j)))
+        2 2 ∧
+      highBandEtaSpectralMulRCoordinateBitLengths
+        (highBandEtaSpectralOutputBits N)
+        (GFx.squareN (highBandEtaSpectralOutputBits N) s
+          (GFx.expReal (highBandEtaSpectralOutputBits N)
+            (GFx.bumpDyadicExponentNumerator
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralOutputBits N)
+              (GFx.bumpMassGridNumerator
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N) j)))
+        (GFx.squareN (highBandEtaSpectralOutputBits N) s
+          (GFx.expReal (highBandEtaSpectralOutputBits N)
+            (GFx.bumpDyadicExponentNumerator
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralOutputBits N)
+              (GFx.bumpMassGridNumerator
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N) j)))
+        2 2) := by
+  let r := highBandEtaSpectralGridExponent N
+  let p := highBandEtaSpectralArgumentBits N
+  let q := highBandEtaSpectralOutputBits N
+  let U := GFx.bumpMassGridNumerator r p j
+  let T := GFx.bumpDyadicExponentNumerator p q U
+  have hcontract :=
+    highBandEtaSpectralRetainedModePrecisionContract N (by omega) hTarget
+  rcases hcontract with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8, hsize,
+      hRangeL, hAngleSmallL, hcut, hgrid, hA⟩
+  have hU :=
+    GFx.bumpMassGridNumerator_sq_lt r p j hrArg hj0 (by simpa [r] using hj)
+  have hpoint := bumpMassGridPoint_mem_unit_interval r p j hrArg
+    (by simpa [r] using hj)
+  have hpointAbs : |bumpMassGridPoint r p j| ≤ 1 :=
+    abs_le.mpr hpoint
+  rw [bumpMassGridPoint_eq_numerator_div] at hpointAbs
+  have hpPos : (0 : ℝ) < (2 : ℝ) ^ p := by positivity
+  have hUdiv : |(U : ℝ)| / (2 : ℝ) ^ p ≤ 1 := by
+    simpa [U, abs_div, abs_of_pos hpPos] using hpointAbs
+  have hUabs : |(U : ℝ)| ≤ (2 : ℝ) ^ p :=
+    (div_le_iff₀ hpPos).1 hUdiv
+  have hcomplete :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract N (by omega)
+  rcases hcomplete with ⟨hL₀, hbudget, hsmall⟩
+  have hbudget' :
+      (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p := by
+    simpa [p, q, highBandEtaSpectralArgumentBits,
+      highBandEtaSpectralOutputBits, highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits] using hbudget
+  have hTbound :=
+    GFx.bumpDyadicExponentNumerator_bounds p q U hqp hU
+  have hTq : |(T : ℝ)| ≤ (2 : ℝ) ^ q := by
+    simpa [T] using hTbound.1
+  have hgridRaw :=
+    highBandEtaSpectralBumpMassGridNumeratorRawBitLengths_le
+      r p j hrArg (by simpa [r] using hj)
+  have hexpRaw :=
+    highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
+      p q U hqp hU hUabs
+  have hcoeff :
+      ∀ a, a ≤ q + 4 →
+        highBandEtaSpectralExpCoeffRawBitLengths_le q a (by omega) := by
+    intro a ha
+    exact highBandEtaSpectralExpCoeffRawBitLengths_le q a (by omega)
+  have hhorner :=
+    highBandEtaSpectralExpRealHornerStepRawBitLengths_le q T hTq
+  have hsquares :=
+    highBandEtaSpectralBumpDyadicSquareRawBitLengths_le
+      p q U hqp hU hbudget'
+  simpa [highBandEtaSpectralBumpMassGridNumeratorRawBitLengths_le,
+    highBandEtaSpectralBumpDyadicExponentRawBitLengths_le,
+    r, p, q, U, T] using
+    (show
+      highBandEtaSpectralBumpMassGridNumeratorRawBitLengths_le r p j hrArg
+        (by simpa [r] using hj) ∧
+      highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
+        p q U hqp hU hUabs ∧
+      (∀ a, a ≤ q + 4 →
+        highBandEtaSpectralExpCoeffRawBitLengths_le q a (by omega)) ∧
+      (∀ n, n < q + 4 →
+        highBandEtaSpectralHornerStepRawBitLengths q n
+          (⟨T, 0⟩ : GFx) (GFx.expCoeff q) 2) ∧
+      (∀ s, s < 2 * p →
+        highBandEtaSpectralMulRRawBitLengths q
+          (GFx.squareN q s (GFx.expReal q T))
+          (GFx.squareN q s (GFx.expReal q T)) 2 2 ∧
+        highBandEtaSpectralMulRCoordinateBitLengths q
+          (GFx.squareN q s (GFx.expReal q T))
+          (GFx.squareN q s (GFx.expReal q T)) 2 2) from
+      ⟨hgridRaw, hexpRaw, hcoeff, hhorner, hsquares⟩)
+
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
 theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
