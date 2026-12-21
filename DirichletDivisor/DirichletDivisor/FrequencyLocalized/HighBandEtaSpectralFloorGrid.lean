@@ -555,12 +555,12 @@ theorem highBandEtaSpectralLogBits_ge_three
     (N : ℕ) (hN : 8 ≤ N) :
     3 ≤ highBandEtaSpectralLogBits N := by
   by_contra h
-  have hλ : highBandEtaSpectralLogBits N ≤ 2 := by omega
+  have hlam : highBandEtaSpectralLogBits N ≤ 2 := by omega
   have hNpow : N ≤ 2 ^ highBandEtaSpectralLogBits N := by
     dsimp [highBandEtaSpectralLogBits]
     exact Nat.le_pow_clog Nat.one_lt_two N
   have hpow : 2 ^ highBandEtaSpectralLogBits N ≤ 4 := by
-    have h := Nat.pow_le_pow_right (by omega : 0 < 2) hλ
+    have h := Nat.pow_le_pow_right (by omega : 0 < 2) hlam
     norm_num at h
     exact h
   omega
@@ -580,6 +580,7 @@ theorem highBandEtaSpectralLogTailBounds
       Real.log ((N : ℝ) ^ 100) =
         100 * Real.log (N : ℝ) := by
     rw [Real.log_pow]
+    norm_num
   have hA :
       9 * (Real.log ((N : ℝ) ^ 100)) ^ 2 =
         90000 * (Real.log (N : ℝ)) ^ 2 := by
@@ -594,7 +595,7 @@ theorem highBandEtaSpectralLogTailBounds
   have hL :
       (Nat.ceil A : ℝ) ≤
         (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
-    exact_mod_cast hceilLe
+    exact Nat.cast_le.mpr hceilLe
   have hAliasNat :
       Nat.ceil (9 * (Real.log ((N : ℝ) ^ 100)) ^ 2) ≤
         highBandEtaSpectralAliasGap N := by
@@ -609,7 +610,7 @@ theorem highBandEtaSpectralLogTailBounds
         rw [← hA]
       _ ≤ (Nat.ceil A : ℝ) := hceil
       _ ≤ (highBandEtaSpectralAliasGap N : ℝ) := by
-        exact_mod_cast hAliasNat
+        exact Nat.cast_le.mpr hAliasNat
   have hGridNat :
       highBandEtaSpectralAliasGap N ≤
         highBandEtaSpectralGridSize N :=
@@ -656,49 +657,49 @@ theorem highBandEtaSpectral_exp_coeff_le_inv_dyadic
       a + b ≤ e * (highBandEtaSpectralLogBits N - 1)) :
     (2 : ℝ) ^ a * Real.exp (-x) ≤
       1 / (2 : ℝ) ^ b := by
-  let λ := highBandEtaSpectralLogBits N
-  have hλ : 3 ≤ λ :=
+  let lgN := highBandEtaSpectralLogBits N
+  have hlam : 3 ≤ lgN :=
     highBandEtaSpectralLogBits_ge_three N hN
-  have hNlower : 2 ^ (λ - 1) ≤ N := by
-    have hlt : 2 ^ (λ - 1) < N := by
-      dsimp [λ, highBandEtaSpectralLogBits]
+  have hNlower : 2 ^ (lgN - 1) ≤ N := by
+    have hlt : 2 ^ (lgN - 1) < N := by
+      dsimp [lgN, highBandEtaSpectralLogBits]
       exact Nat.pow_pred_clog_lt_self 2 (by omega : 1 < N)
     omega
   have hExp := highBandEtaSpectral_exp_neg_le_inv_pow
     N e (by omega) x hx
-  have hNpowNat : 2 ^ (e * (λ - 1)) ≤ N ^ e := by
+  have hNpowNat : 2 ^ (e * (lgN - 1)) ≤ N ^ e := by
     have hpow := Nat.pow_le_pow_left hNlower e
-    have heq : (2 ^ (λ - 1)) ^ e = 2 ^ (e * (λ - 1)) := by
+    have heq : (2 ^ (lgN - 1)) ^ e = 2 ^ (e * (lgN - 1)) := by
       rw [pow_mul]
       congr 1
       omega
     rw [← heq] at hpow
     exact hpow
   have hNpow :
-      (2 : ℝ) ^ (e * (λ - 1)) ≤ (N : ℝ) ^ e := by
+      (2 : ℝ) ^ (e * (lgN - 1)) ≤ (N : ℝ) ^ e := by
     exact_mod_cast hNpowNat
   have hInvN :
       1 / (N : ℝ) ^ e ≤
-        1 / (2 : ℝ) ^ (e * (λ - 1)) :=
+        1 / (2 : ℝ) ^ (e * (lgN - 1)) :=
     one_div_le_one_div_of_le (by positivity) hNpow
-  have hA : a ≤ e * (λ - 1) := by omega
-  have hrem : b ≤ e * (λ - 1) - a := by omega
+  have hA : a ≤ e * (lgN - 1) := by omega
+  have hrem : b ≤ e * (lgN - 1) - a := by omega
   have hpowFactor :
       (2 : ℝ) ^ a /
-          (2 : ℝ) ^ (e * (λ - 1)) =
-        1 / (2 : ℝ) ^ (e * (λ - 1) - a) := by
-    rw [show e * (λ - 1) = a + (e * (λ - 1) - a) by omega,
+          (2 : ℝ) ^ (e * (lgN - 1)) =
+        1 / (2 : ℝ) ^ (e * (lgN - 1) - a) := by
+    rw [show e * (lgN - 1) = a + (e * (lgN - 1) - a) by omega,
       pow_add]
     field_simp
   have hpowNat :
-      2 ^ b ≤ 2 ^ (e * (λ - 1) - a) :=
+      2 ^ b ≤ 2 ^ (e * (lgN - 1) - a) :=
     Nat.pow_le_pow_right (by omega : 0 < 2) hrem
   have hpow :
       (2 : ℝ) ^ b ≤
-        (2 : ℝ) ^ (e * (λ - 1) - a) := by
+        (2 : ℝ) ^ (e * (lgN - 1) - a) := by
     exact_mod_cast hpowNat
   have hInv :
-      1 / (2 : ℝ) ^ (e * (λ - 1) - a) ≤
+      1 / (2 : ℝ) ^ (e * (lgN - 1) - a) ≤
         1 / (2 : ℝ) ^ b :=
     one_div_le_one_div_of_le (by positivity) hpow
   calc
@@ -706,11 +707,11 @@ theorem highBandEtaSpectral_exp_coeff_le_inv_dyadic
         ≤ (2 : ℝ) ^ a * (1 / (N : ℝ) ^ e) :=
       mul_le_mul_of_nonneg_left hExp (by positivity)
     _ ≤ (2 : ℝ) ^ a *
-        (1 / (2 : ℝ) ^ (e * (λ - 1))) :=
+        (1 / (2 : ℝ) ^ (e * (lgN - 1))) :=
       mul_le_mul_of_nonneg_left hInvN (by positivity)
     _ = (2 : ℝ) ^ a /
-        (2 : ℝ) ^ (e * (λ - 1)) := by ring
-    _ = 1 / (2 : ℝ) ^ (e * (λ - 1) - a) := hpowFactor
+        (2 : ℝ) ^ (e * (lgN - 1)) := by ring
+    _ = 1 / (2 : ℝ) ^ (e * (lgN - 1) - a) := hpowFactor
     _ ≤ 1 / (2 : ℝ) ^ b := hInv
 
 
@@ -722,13 +723,13 @@ theorem highBandEtaSpectralLogBits_ge_ten
     (N : ℕ) (hN : 1024 ≤ N) :
     10 ≤ highBandEtaSpectralLogBits N := by
   by_contra h
-  have hλ : highBandEtaSpectralLogBits N ≤ 9 := by omega
+  have hlam : highBandEtaSpectralLogBits N ≤ 9 := by omega
   have hNpow : N ≤ 2 ^ highBandEtaSpectralLogBits N := by
     dsimp [highBandEtaSpectralLogBits]
     exact Nat.le_pow_clog Nat.one_lt_two N
   have hpow :
       2 ^ highBandEtaSpectralLogBits N ≤ 2 ^ 9 :=
-    Nat.pow_le_pow_right (by omega : 0 < 2) hλ
+    Nat.pow_le_pow_right (by omega : 0 < 2) hlam
   norm_num at hpow
   omega
 
@@ -742,12 +743,12 @@ theorem highBandEtaSpectralBumpMassFourierError_le
         (highBandEtaSpectralOutputBits N) ≤
       2 ^ 3 / (2 : ℝ) ^
         (10 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let r := highBandEtaSpectralGridExponent N
   let p := highBandEtaSpectralArgumentBits N
   let q := highBandEtaSpectralOutputBits N
   let G := highBandEtaSpectralGridSize N
-  have hλ : 3 ≤ λ := highBandEtaSpectralLogBits_ge_three N hN
+  have hlam : 3 ≤ lgN := highBandEtaSpectralLogBits_ge_three N hN
   have htail := highBandEtaSpectralLogTailBounds N
   rcases htail with ⟨_hL, hG, _hgap⟩
   have hroot :
@@ -769,9 +770,9 @@ theorem highBandEtaSpectralBumpMassFourierError_le
   have hmassTail :
       (2 : ℝ) ^ 19 *
         Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2) ≤
-          1 / (2 : ℝ) ^ (10 * λ) := by
+          1 / (2 : ℝ) ^ (10 * lgN) := by
     apply highBandEtaSpectral_exp_coeff_le_inv_dyadic
-      N 200 19 (10 * λ) hN _
+      N 200 19 (10 * lgN) hN _
     · linarith
     · omega
   have hseries :
@@ -789,7 +790,7 @@ theorem highBandEtaSpectralBumpMassFourierError_le
           ((2 : ℝ) ^ 16 *
             Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2) *
             (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+        1 / (2 : ℝ) ^ (10 * lgN) := by
     have hfactor : 2 * DirichletDivisor.bumpMass ≤ 4 := by
       nlinarith [hmass.1, hmass.2]
     have hprod :
@@ -811,40 +812,40 @@ theorem highBandEtaSpectralBumpMassFourierError_le
               · positivity
       _ = (2 : ℝ) ^ 19 *
           Real.exp (-Real.sqrt (2 * (G : ℝ)) / 2) := by ring
-      _ ≤ 1 / (2 : ℝ) ^ (10 * λ) := hmassTail
-  have hp : p = 10 * λ := by rfl
-  have hq : q = 52 * λ + 14 := by
+      _ ≤ 1 / (2 : ℝ) ^ (10 * lgN) := hmassTail
+  have hp : p = 10 * lgN := by rfl
+  have hq : q = 52 * lgN + 14 := by
     rw [highBandEtaSpectralOutputBits_eq]
     rfl
   have hround1 :
       1 / (2 : ℝ) ^ q ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+        1 / (2 : ℝ) ^ (10 * lgN) := by
     apply one_div_le_one_div_of_le (by positivity)
     exact_mod_cast
       (Nat.pow_le_pow_right (by omega : 0 < 2)
-        (by omega : 10 * λ ≤ q))
+        (by omega : 10 * lgN ≤ q))
   have hround2 :
       1 / (2 : ℝ) ^ p ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+        1 / (2 : ℝ) ^ (10 * lgN) := by
     simp [hp]
   have hround3 :
       (2 : ℝ) ^ (2 * p) /
           (2 * (2 : ℝ) ^ q) ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+        1 / (2 : ℝ) ^ (10 * lgN) := by
     rw [hp, hq]
-    have hnat : 30 * λ + 1 ≤ 52 * λ + 14 := by omega
+    have hnat : 30 * lgN + 1 ≤ 52 * lgN + 14 := by omega
     have hpowNat :
-        2 ^ (30 * λ + 1) ≤ 2 ^ (52 * λ + 14) :=
+        2 ^ (30 * lgN + 1) ≤ 2 ^ (52 * lgN + 14) :=
       Nat.pow_le_pow_right (by omega : 0 < 2) hnat
     have hpow :
-        (2 : ℝ) ^ (30 * λ + 1) ≤
-          (2 : ℝ) ^ (52 * λ + 14) := by exact_mod_cast hpowNat
+        (2 : ℝ) ^ (30 * lgN + 1) ≤
+          (2 : ℝ) ^ (52 * lgN + 14) := by exact_mod_cast hpowNat
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-      2 * (2 : ℝ) ^ (52 * λ + 14))).2
+      2 * (2 : ℝ) ^ (52 * lgN + 14))).2
     have hident :
-        (2 : ℝ) ^ (30 * λ + 1) =
-          (2 : ℝ) ^ (20 * λ) *
-            (2 : ℝ) ^ (10 * λ + 1) := by
+        (2 : ℝ) ^ (30 * lgN + 1) =
+          (2 : ℝ) ^ (20 * lgN) *
+            (2 : ℝ) ^ (10 * lgN + 1) := by
       rw [← pow_add]
       congr 1
       omega
@@ -854,18 +855,18 @@ theorem highBandEtaSpectralBumpMassFourierError_le
       1 / (2 : ℝ) ^ q +
         2 * (1 / (2 : ℝ) ^ p +
           (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) ≤
-      5 / (2 : ℝ) ^ (10 * λ) := by
+      5 / (2 : ℝ) ^ (10 * lgN) := by
     calc
       1 / (2 : ℝ) ^ q +
           2 * (1 / (2 : ℝ) ^ p +
             (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q))
-        ≤ 1 / (2 : ℝ) ^ (10 * λ) +
-            2 * (1 / (2 : ℝ) ^ (10 * λ) +
-              1 / (2 : ℝ) ^ (10 * λ)) :=
+        ≤ 1 / (2 : ℝ) ^ (10 * lgN) +
+            2 * (1 / (2 : ℝ) ^ (10 * lgN) +
+              1 / (2 : ℝ) ^ (10 * lgN)) :=
           add_le_add hround1
             (mul_le_mul_of_nonneg_left
               (add_le_add hround2 hround3) (by norm_num))
-      _ = 5 / (2 : ℝ) ^ (10 * λ) := by ring
+      _ = 5 / (2 : ℝ) ^ (10 * lgN) := by ring
   unfold GFx.bumpMassFourierGridError
   dsimp [r, p, q, G]
   calc
@@ -878,10 +879,10 @@ theorem highBandEtaSpectralBumpMassFourierError_le
         2 * (1 / (2 : ℝ) ^ p +
           (2 : ℝ) ^ (2 * p) /
             (2 * (2 : ℝ) ^ q))
-      ≤ 1 / (2 : ℝ) ^ (10 * λ) +
-          5 / (2 : ℝ) ^ (10 * λ) :=
+      ≤ 1 / (2 : ℝ) ^ (10 * lgN) +
+          5 / (2 : ℝ) ^ (10 * lgN) :=
         add_le_add hAlias hround
-    _ = 2 ^ 3 / (2 : ℝ) ^ (10 * λ) := by ring
+    _ = 2 ^ 3 / (2 : ℝ) ^ (10 * lgN) := by ring
 
 
 
@@ -895,20 +896,20 @@ theorem highBandEtaSpectralBumpMassInverseError_le
         (highBandEtaSpectralOutputBits N) ≤
       2 ^ 9 / (2 : ℝ) ^
         (10 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let q := highBandEtaSpectralOutputBits N
-  have hλ : 3 ≤ λ := highBandEtaSpectralLogBits_ge_three N hN
-  have hq : q = 52 * λ + 14 := by
+  have hlam : 3 ≤ lgN := highBandEtaSpectralLogBits_ge_three N hN
+  have hq : q = 52 * lgN + 14 := by
     rw [highBandEtaSpectralOutputBits_eq]
     rfl
-  have hqle : 10 * λ ≤ q := by omega
+  have hqle : 10 * lgN ≤ q := by omega
   have hpow :
-      (2 : ℝ) ^ (10 * λ) ≤ (2 : ℝ) ^ q := by
+      (2 : ℝ) ^ (10 * lgN) ≤ (2 : ℝ) ^ q := by
     exact_mod_cast
       (Nat.pow_le_pow_right (by omega : 0 < 2) hqle)
   have hround :
       1 / (2 * (2 : ℝ) ^ q) ≤
-        1 / (2 : ℝ) ^ (10 * λ) := by
+        1 / (2 : ℝ) ^ (10 * lgN) := by
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
       2 * (2 : ℝ) ^ q)).2
     nlinarith
@@ -921,15 +922,15 @@ theorem highBandEtaSpectralBumpMassInverseError_le
           (highBandEtaSpectralGridExponent N)
           (highBandEtaSpectralArgumentBits N) q ≤
         (1 + 32 * 8) /
-          (2 : ℝ) ^ (10 * λ) := by
+          (2 : ℝ) ^ (10 * lgN) := by
     exact add_le_add hround (mul_le_mul_of_nonneg_left hmass (by norm_num))
   calc
     1 / (2 * (2 : ℝ) ^ q) +
         32 * GFx.bumpMassFourierGridError
           (highBandEtaSpectralGridExponent N)
           (highBandEtaSpectralArgumentBits N) q
-      ≤ (1 + 32 * 8) / (2 : ℝ) ^ (10 * λ) := hsum
-    _ ≤ 2 ^ 9 / (2 : ℝ) ^ (10 * λ) := by norm_num
+      ≤ (1 + 32 * 8) / (2 : ℝ) ^ (10 * lgN) := hsum
+    _ ≤ 2 ^ 9 / (2 : ℝ) ^ (10 * lgN) := by norm_num
 
 /-- The normalized eta-sample evaluator is exponentially accurate under
 the common pArg/q schedule. -/
@@ -942,19 +943,19 @@ theorem highBandEtaSpectralDyadicFourierError_le
         (highBandEtaSpectralGridExponent N) ≤
       2 ^ 10 / (2 : ℝ) ^
         (10 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let p := highBandEtaSpectralArgumentBits N
   let q := highBandEtaSpectralOutputBits N
   let r := highBandEtaSpectralGridExponent N
-  let D : ℝ := (2 : ℝ) ^ (10 * λ)
-  have hλ : 3 ≤ λ := highBandEtaSpectralLogBits_ge_three N hN
-  have hp : p = 10 * λ := by rfl
-  have hq : q = 52 * λ + 14 := by
+  let D : ℝ := (2 : ℝ) ^ (10 * lgN)
+  have hlam : 3 ≤ lgN := highBandEtaSpectralLogBits_ge_three N hN
+  have hp : p = 10 * lgN := by rfl
+  have hq : q = 52 * lgN + 14 := by
     rw [highBandEtaSpectralOutputBits_eq]
     rfl
-  have hqle : 10 * λ ≤ q := by omega
+  have hqle : 10 * lgN ≤ q := by omega
   have hpowNat :
-      2 ^ (10 * λ) ≤ 2 ^ q :=
+      2 ^ (10 * lgN) ≤ 2 ^ q :=
     Nat.pow_le_pow_right (by omega : 0 < 2) hqle
   have hpow :
       D ≤ (2 : ℝ) ^ q := by
@@ -969,36 +970,36 @@ theorem highBandEtaSpectralDyadicFourierError_le
       (2 : ℝ) ^ (2 * p) /
           (2 * (2 : ℝ) ^ q) ≤ 1 / D := by
     rw [hp, hq]
-    have hnat : 30 * λ + 1 ≤ 52 * λ + 14 := by omega
+    have hnat : 30 * lgN + 1 ≤ 52 * lgN + 14 := by omega
     have hpowNat' :
-        2 ^ (30 * λ + 1) ≤ 2 ^ (52 * λ + 14) :=
+        2 ^ (30 * lgN + 1) ≤ 2 ^ (52 * lgN + 14) :=
       Nat.pow_le_pow_right (by omega : 0 < 2) hnat
     have hpow' :
-        (2 : ℝ) ^ (30 * λ + 1) ≤
-          (2 : ℝ) ^ (52 * λ + 14) := by exact_mod_cast hpowNat'
+        (2 : ℝ) ^ (30 * lgN + 1) ≤
+          (2 : ℝ) ^ (52 * lgN + 14) := by exact_mod_cast hpowNat'
     have hident :
-        (2 : ℝ) ^ (30 * λ + 1) =
-          (2 : ℝ) ^ (20 * λ) *
-            (2 : ℝ) ^ (10 * λ + 1) := by
+        (2 : ℝ) ^ (30 * lgN + 1) =
+          (2 : ℝ) ^ (20 * lgN) *
+            (2 : ℝ) ^ (10 * lgN + 1) := by
       rw [← pow_add]
       congr 1
       omega
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-      2 * (2 : ℝ) ^ (52 * λ + 14))).2
-    rw [show (2 : ℝ) ^ (2 * (10 * λ)) =
-      (2 : ℝ) ^ (20 * λ) by congr 1 <;> omega]
+      2 * (2 : ℝ) ^ (52 * lgN + 14))).2
+    rw [show (2 : ℝ) ^ (2 * (10 * lgN)) =
+      (2 : ℝ) ^ (20 * lgN) by congr 1 <;> omega]
     rw [hident] at hpow'
     nlinarith
   have hinv :
       GFx.bumpMassInverseFourierError r p q ≤ 2 ^ 9 / D := by
-    simpa [r, p, q, D, λ, highBandEtaSpectralArgumentBits,
+    simpa [r, p, q, D, lgN, highBandEtaSpectralArgumentBits,
       highBandEtaSpectralOutputBits] using
       highBandEtaSpectralBumpMassInverseError_le N hN
   have hinvOne :
       GFx.bumpMassInverseFourierError r p q ≤ 1 := by
     have hD : (2 : ℝ) ^ 9 ≤ D := by
       dsimp [D]
-      have hnat : 9 ≤ 10 * λ := by omega
+      have hnat : 9 ≤ 10 * lgN := by omega
       exact_mod_cast
         (Nat.pow_le_pow_right (by omega : 0 < 2) hnat)
     have hratio' : (2 : ℝ) ^ 9 / D ≤ 1 :=
@@ -1048,12 +1049,12 @@ theorem highBandEtaSpectralDyadicFourierError_le
         ≤ 11 / D + 2 ^ 9 / D :=
           add_le_add hsample hinv
       _ ≤ 2 ^ 10 / D := by norm_num
-  simpa [p, q, r, D, λ] using htotal
+  simpa [p, q, r, D, lgN] using htotal
 
 
 
 /-- The DFT coefficient error, including the finite-DFT aliases, is
-uniformly bounded by 32·2^(-9λ) under the common schedule. -/
+uniformly bounded by 32·2^(-9lgN) under the common schedule. -/
 theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
     (N : ℕ) (hN : 1024 ≤ N)
     (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
@@ -1065,7 +1066,7 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
         (highBandEtaSpectralPrimitiveCutoff N) ≤
       2 ^ 5 / (2 : ℝ) ^
         (9 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let r := highBandEtaSpectralGridExponent N
   let pArg := highBandEtaSpectralArgumentBits N
   let p0 := highBandEtaSpectralPiBits N
@@ -1074,36 +1075,36 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
   let q := p0 + k + 2
   let G := highBandEtaSpectralGridSize N
   let gap : ℕ := G - (L + 1)
-  let E : ℝ := 1 / (2 : ℝ) ^ (9 * λ)
-  have hλ : 10 ≤ λ := highBandEtaSpectralLogBits_ge_ten N hN
-  have hr : r ≤ 6 * λ :=
+  let E : ℝ := 1 / (2 : ℝ) ^ (9 * lgN)
+  have hlam : 10 ≤ lgN := highBandEtaSpectralLogBits_ge_ten N hN
+  have hr : r ≤ 6 * lgN :=
     highBandEtaSpectralGridExponent_le_sixLogBits N hTarget
   have hL :
-      (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ) :=
+      (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) :=
     highBandEtaSpectralPrimitiveCutoff_le_dyadic N hTarget
   have hLphase :
-      (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ + 5) := by
+      (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN + 5) := by
     calc
-      (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ) := hL
-      _ ≤ (2 : ℝ) ^ (6 * λ + 5) := by
+      (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) := hL
+      _ ≤ (2 : ℝ) ^ (6 * lgN + 5) := by
         apply Real.rpow_le_rpow_of_exponent_le
         · norm_num
-        · exact_mod_cast (by omega : 6 * λ ≤ 6 * λ + 5)
+        · exact_mod_cast (by omega : 6 * lgN ≤ 6 * lgN + 5)
   have hphase :
       highBandEtaSpectralPrimitivePhaseErrorBound p0 k L ≤ E := by
-    dsimp [E, p0, k, λ, highBandEtaSpectralPiBits,
+    dsimp [E, p0, k, lgN, highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits, highBandEtaSpectralLogBits] at *
     exact highBandEtaSpectralPrimitivePhaseErrorBound_le N L hN hLphase
   have heta :
       GFx.highBandEtaDyadicFourierError pArg pArg q r ≤
-        2 ^ 10 / (2 : ℝ) ^ (10 * λ) := by
-    dsimp [pArg, q, r, λ, highBandEtaSpectralArgumentBits,
+        2 ^ 10 / (2 : ℝ) ^ (10 * lgN) := by
+    dsimp [pArg, q, r, lgN, highBandEtaSpectralArgumentBits,
       highBandEtaSpectralOutputBits, highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits, highBandEtaSpectralLogBits]
     exact highBandEtaSpectralDyadicFourierError_le N (by omega)
-  have hpowλ :
-      (2 : ℝ) ^ (10 * λ) ≤ (2 : ℝ) ^ q := by
-    have hq : q = 52 * λ + 14 := by
+  have hpowlgN :
+      (2 : ℝ) ^ (10 * lgN) ≤ (2 : ℝ) ^ q := by
+    have hq : q = 52 * lgN + 14 := by
       dsimp [q, p0, k, highBandEtaSpectralPiBits,
         highBandEtaSpectralRangeBits]
       omega
@@ -1112,25 +1113,25 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
     · norm_num
     · omega
   have hetaE : heta ≤ E := by
-    have hD : (2 : ℝ) ^ 10 ≤ (2 : ℝ) ^ λ := by
-      have hNat : 10 ≤ λ := hλ
+    have hD : (2 : ℝ) ^ 10 ≤ (2 : ℝ) ^ lgN := by
+      have hNat : 10 ≤ lgN := hlam
       exact_mod_cast
         (Nat.pow_le_pow_right (by omega : 0 < 2) hNat)
     have hratio :
-        (2 : ℝ) ^ 10 / (2 : ℝ) ^ (10 * λ) ≤
-          1 / (2 : ℝ) ^ (9 * λ) := by
+        (2 : ℝ) ^ 10 / (2 : ℝ) ^ (10 * lgN) ≤
+          1 / (2 : ℝ) ^ (9 * lgN) := by
       have hpow :
-          (2 : ℝ) ^ 10 * (2 : ℝ) ^ (9 * λ) ≤
-            (2 : ℝ) ^ (10 * λ) := by
-        have hsum : 10 + 9 * λ ≤ 10 * λ := by omega
+          (2 : ℝ) ^ 10 * (2 : ℝ) ^ (9 * lgN) ≤
+            (2 : ℝ) ^ (10 * lgN) := by
+        have hsum : 10 + 9 * lgN ≤ 10 * lgN := by omega
         have hpow' :
-            (2 : ℝ) ^ (10 + 9 * λ) ≤ (2 : ℝ) ^ (10 * λ) := by
+            (2 : ℝ) ^ (10 + 9 * lgN) ≤ (2 : ℝ) ^ (10 * lgN) := by
           apply Real.rpow_le_rpow_of_exponent_le
           · norm_num
           · exact_mod_cast hsum
         have hident :
-            (2 : ℝ) ^ (10 + 9 * λ) =
-              (2 : ℝ) ^ 10 * (2 : ℝ) ^ (9 * λ) := by
+            (2 : ℝ) ^ (10 + 9 * lgN) =
+              (2 : ℝ) ^ 10 * (2 : ℝ) ^ (9 * lgN) := by
           rw [pow_add]
         rw [hident] at hpow'
         exact hpow'
@@ -1139,11 +1140,11 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
     exact heta.trans (by
       dsimp [E]
       calc
-        2 ^ 10 / (2 : ℝ) ^ (10 * λ)
-            = (2 : ℝ) ^ 10 / (2 : ℝ) ^ (10 * λ) := by norm_num
-        _ ≤ 1 / (2 : ℝ) ^ (9 * λ) := hratio)
+        2 ^ 10 / (2 : ℝ) ^ (10 * lgN)
+            = (2 : ℝ) ^ 10 / (2 : ℝ) ^ (10 * lgN) := by norm_num
+        _ ≤ 1 / (2 : ℝ) ^ (9 * lgN) := hratio)
   have hphaseOne : highBandEtaSpectralPrimitivePhaseErrorBound p0 k L ≤ 1 := by
-    have hpow : (2 : ℝ) ^ (9 * λ) ≥ 1 := by positivity
+    have hpow : (2 : ℝ) ^ (9 * lgN) ≥ 1 := by positivity
     dsimp [E] at hphase
     exact hphase.trans (by
       apply (div_le_one (by positivity)).2
@@ -1170,7 +1171,7 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
       (2 : ℝ) ^ 17 * Real.exp (-Real.sqrt (gap : ℝ)) ≤ E := by
     dsimp [E]
     apply highBandEtaSpectral_exp_coeff_le_inv_dyadic
-      N 300 17 (9 * λ) (by omega) (Real.sqrt (gap : ℝ)) _
+      N 300 17 (9 * lgN) (by omega) (Real.sqrt (gap : ℝ)) _
     · linarith
     · omega
   have hseries :
@@ -1188,7 +1189,7 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
           mul_le_mul_of_nonneg_left hseries.2
             (by positivity)
       _ ≤ E := htailAlias
-  have hq : q = 52 * λ + 14 := by
+  have hq : q = 52 * lgN + 14 := by
     dsimp [q, p0, k, highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits]
     omega
@@ -1200,16 +1201,16 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
       (by rw [hq]; omega))
   have hroundR :
       4 * (2 ^ (r + 1) : ℝ) / (2 * (2 : ℝ) ^ q) ≤ E := by
-    have hrNat : r + 2 + 9 * λ ≤ q := by rw [hq]; omega
+    have hrNat : r + 2 + 9 * lgN ≤ q := by rw [hq]; omega
     have hpowNat :
-        2 ^ (r + 2 + 9 * λ) ≤ 2 ^ q :=
+        2 ^ (r + 2 + 9 * lgN) ≤ 2 ^ q :=
       Nat.pow_le_pow_right (by omega : 0 < 2) hrNat
     have hpow :
-        (2 : ℝ) ^ (r + 2 + 9 * λ) ≤ (2 : ℝ) ^ q := by
+        (2 : ℝ) ^ (r + 2 + 9 * lgN) ≤ (2 : ℝ) ^ q := by
       exact_mod_cast hpowNat
     have hiden :
-        4 * (2 ^ (r + 1) : ℝ) * (2 : ℝ) ^ (9 * λ) =
-          2 * (2 : ℝ) ^ (r + 2 + 9 * λ) := by
+        4 * (2 ^ (r + 1) : ℝ) * (2 : ℝ) ^ (9 * lgN) =
+          2 * (2 : ℝ) ^ (r + 2 + 9 * lgN) := by
       rw [← pow_add]
       norm_num
     dsimp [E]
@@ -1271,7 +1272,7 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
         simpa [q, add_assoc, add_left_comm, add_comm] using htotal
       _ = 17 * E := by ring
     exact le_trans this (by dsimp [E]; norm_num)
-  simpa [r, pArg, p0, k, L, E, λ,
+  simpa [r, pArg, p0, k, L, E, lgN,
     highBandEtaSpectralGridExponent,
     highBandEtaSpectralArgumentBits,
     highBandEtaSpectralPiBits,
@@ -1281,7 +1282,7 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
 
 
 /-- The per-mode scalar rounding error is also below the common
-2^(-9λ) phase/DFT precision. -/
+2^(-9lgN) phase/DFT precision. -/
 theorem highBandEtaSpectralModeScalarError_le
     (N : ℕ) (hN : 1024 ≤ N)
     (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
@@ -1290,72 +1291,72 @@ theorem highBandEtaSpectralModeScalarError_le
         (highBandEtaSpectralPrimitiveCutoff N) ≤
       2 / (2 : ℝ) ^
         (9 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let q := highBandEtaSpectralOutputBits N
   let L := highBandEtaSpectralPrimitiveCutoff N
-  have hλ : 10 ≤ λ := highBandEtaSpectralLogBits_ge_ten N hN
+  have hlam : 10 ≤ lgN := highBandEtaSpectralLogBits_ge_ten N hN
   have hL :
-      (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ) :=
+      (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) :=
     highBandEtaSpectralPrimitiveCutoff_le_dyadic N hTarget
-  have hq : q = 52 * λ + 14 := by
+  have hq : q = 52 * lgN + 14 := by
     rw [highBandEtaSpectralOutputBits_eq]
     rfl
   have hlinearNat :
       20 * (((q + 1 : ℕ) : ℝ)) ≤
-        (2 : ℝ) ^ (10 * λ) := by
+        (2 : ℝ) ^ (10 * lgN) := by
     rw [hq]
-    have hlinear := highBandEtaSpectral_linear_phase_angle λ
-      (by omega : 3 ≤ λ)
-    have hcast : (30000 : ℝ) * ((λ : ℝ) + 1) ≤
-        (2 : ℝ) ^ (10 * λ) := by
+    have hlinear := highBandEtaSpectral_linear_phase_angle lgN
+      (by omega : 3 ≤ lgN)
+    have hcast : (30000 : ℝ) * ((lgN : ℝ) + 1) ≤
+        (2 : ℝ) ^ (10 * lgN) := by
       exact_mod_cast hlinear
     push_cast
     nlinarith
   have hlinear :
       20 * ((q : ℝ) + 1) ≤
-        (2 : ℝ) ^ (10 * λ) := by
+        (2 : ℝ) ^ (10 * lgN) := by
     exact_mod_cast hlinearNat
   have hlarge :
       (L : ℝ) * (20 * ((q : ℝ) + 1)) ≤
-        (2 : ℝ) ^ (16 * λ) := by
+        (2 : ℝ) ^ (16 * lgN) := by
     calc
       (L : ℝ) * (20 * ((q : ℝ) + 1))
-          ≤ (2 : ℝ) ^ (6 * λ) * (2 : ℝ) ^ (10 * λ) :=
+          ≤ (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (10 * lgN) :=
         mul_le_mul hL hlinear (by positivity) (by positivity)
-      _ = (2 : ℝ) ^ (16 * λ) := by
+      _ = (2 : ℝ) ^ (16 * lgN) := by
         rw [← pow_add]
         congr 1
         omega
   have hden :
-      (2 : ℝ) ^ (16 * λ) / (2 : ℝ) ^ q ≤
-        1 / (2 : ℝ) ^ (9 * λ) := by
-    have hq' : 16 * λ + 9 * λ ≤ q := by rw [hq]; omega
+      (2 : ℝ) ^ (16 * lgN) / (2 : ℝ) ^ q ≤
+        1 / (2 : ℝ) ^ (9 * lgN) := by
+    have hq' : 16 * lgN + 9 * lgN ≤ q := by rw [hq]; omega
     have hpow :
-        (2 : ℝ) ^ (16 * λ + 9 * λ) ≤
+        (2 : ℝ) ^ (16 * lgN + 9 * lgN) ≤
           (2 : ℝ) ^ q := by
       apply Real.rpow_le_rpow_of_exponent_le
       · norm_num
       · exact_mod_cast hq'
     apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ q)).2
     have hident :
-        (2 : ℝ) ^ (16 * λ + 9 * λ) =
-          (2 : ℝ) ^ (16 * λ) * (2 : ℝ) ^ (9 * λ) := by
+        (2 : ℝ) ^ (16 * lgN + 9 * lgN) =
+          (2 : ℝ) ^ (16 * lgN) * (2 : ℝ) ^ (9 * lgN) := by
       rw [← pow_add]
     rw [hident] at hpow
     nlinarith
   have hfirst :
       2 / (2 : ℝ) ^ q ≤
-        1 / (2 : ℝ) ^ (9 * λ) := by
-    have hq' : 9 * λ + 1 ≤ q := by rw [hq]; omega
+        1 / (2 : ℝ) ^ (9 * lgN) := by
+    have hq' : 9 * lgN + 1 ≤ q := by rw [hq]; omega
     have hpowNat :
-        2 ^ (9 * λ + 1) ≤ 2 ^ q :=
+        2 ^ (9 * lgN + 1) ≤ 2 ^ q :=
       Nat.pow_le_pow_right (by omega : 0 < 2) hq'
     have hpow :
-        (2 : ℝ) ^ (9 * λ + 1) ≤ (2 : ℝ) ^ q := by exact_mod_cast hpowNat
+        (2 : ℝ) ^ (9 * lgN + 1) ≤ (2 : ℝ) ^ q := by exact_mod_cast hpowNat
     apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ q)).2
     have hident :
-        (2 : ℝ) ^ (9 * λ + 1) =
-          2 * (2 : ℝ) ^ (9 * λ) := by
+        (2 : ℝ) ^ (9 * lgN + 1) =
+          2 * (2 : ℝ) ^ (9 * lgN) := by
       rw [pow_succ]
       norm_num
     rw [hident] at hpow
@@ -1363,13 +1364,13 @@ theorem highBandEtaSpectralModeScalarError_le
   have hsecond :
       (L : ℝ) * (20 * ((q : ℝ) + 1)) /
           (2 : ℝ) ^ q ≤
-        1 / (2 : ℝ) ^ (9 * λ) := by
+        1 / (2 : ℝ) ^ (9 * lgN) := by
     calc
       (L : ℝ) * (20 * ((q : ℝ) + 1)) /
           (2 : ℝ) ^ q
-        ≤ (2 : ℝ) ^ (16 * λ) / (2 : ℝ) ^ q :=
+        ≤ (2 : ℝ) ^ (16 * lgN) / (2 : ℝ) ^ q :=
           div_le_div_of_nonneg_right hlarge (by positivity)
-      _ ≤ 1 / (2 : ℝ) ^ (9 * λ) := hden
+      _ ≤ 1 / (2 : ℝ) ^ (9 * lgN) := hden
   unfold highBandEtaSpectralModeScalarError
   dsimp [q, L]
   calc
@@ -1377,11 +1378,11 @@ theorem highBandEtaSpectralModeScalarError_le
         (highBandEtaSpectralPrimitiveCutoff N : ℝ) *
           (20 * ((highBandEtaSpectralOutputBits N : ℝ) + 1) /
             2 ^ highBandEtaSpectralOutputBits N)
-      ≤ 1 / (2 : ℝ) ^ (9 * λ) +
-          1 / (2 : ℝ) ^ (9 * λ) := by
+      ≤ 1 / (2 : ℝ) ^ (9 * lgN) +
+          1 / (2 : ℝ) ^ (9 * lgN) := by
         apply add_le_add hfirst
         simpa [div_eq_mul_inv, mul_assoc] using hsecond
-    _ = 2 / (2 : ℝ) ^ (9 * λ) := by ring
+    _ = 2 / (2 : ℝ) ^ (9 * lgN) := by ring
 
 /-- The full fixed-point primitive accumulator has error
 O(2^(-3 log₂N)); the O(L) mode sum is absorbed by the six-logarithm
@@ -1397,23 +1398,23 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
         (highBandEtaSpectralPrimitiveCutoff N) ≤
       2 ^ 22 / (2 : ℝ) ^
         (3 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let r := highBandEtaSpectralGridExponent N
   let pArg := highBandEtaSpectralArgumentBits N
   let p0 := highBandEtaSpectralPiBits N
   let k := highBandEtaSpectralRangeBits N
   let L := highBandEtaSpectralPrimitiveCutoff N
   let q := p0 + k + 2
-  let E : ℝ := 1 / (2 : ℝ) ^ (9 * λ)
-  have hλ : 10 ≤ λ := highBandEtaSpectralLogBits_ge_ten N hN
+  let E : ℝ := 1 / (2 : ℝ) ^ (9 * lgN)
+  have hlam : 10 ≤ lgN := highBandEtaSpectralLogBits_ge_ten N hN
   have hTarget' : highBandEtaSpectralGridTarget N ≤ N ^ 6 := hTarget
   have hL :
-      (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ) :=
+      (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) :=
     highBandEtaSpectralPrimitiveCutoff_le_dyadic N hTarget'
   have hcoeff :
       highBandEtaSpectralPrimitiveCoefficientErrorBound r pArg p0 k L ≤
         2 ^ 5 * E := by
-    simpa [r, pArg, p0, k, L, λ, E,
+    simpa [r, pArg, p0, k, L, lgN, E,
       highBandEtaSpectralGridExponent,
       highBandEtaSpectralArgumentBits,
       highBandEtaSpectralPiBits,
@@ -1423,23 +1424,23 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
   have hphase :
       highBandEtaSpectralPrimitivePhaseErrorBound p0 k L ≤ E := by
     have hLphase :
-        (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ + 5) := by
+        (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN + 5) := by
       calc
-        (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ) := hL
-        _ ≤ (2 : ℝ) ^ (6 * λ + 5) := by positivity
-    simpa [p0, k, λ, E,
+        (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) := hL
+        _ ≤ (2 : ℝ) ^ (6 * lgN + 5) := by positivity
+    simpa [p0, k, lgN, E,
       highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits,
       highBandEtaSpectralLogBits] using
       highBandEtaSpectralPrimitivePhaseErrorBound_le N L hN hLphase
   have hscalar :
       highBandEtaSpectralModeScalarError q L ≤ 2 * E := by
-    simpa [q, p0, k, L, λ, E,
+    simpa [q, p0, k, L, lgN, E,
       highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits,
       highBandEtaSpectralOutputBits] using
       highBandEtaSpectralModeScalarError_le N hN hTarget'
-  have hq : q = 52 * λ + 14 := by
+  have hq : q = 52 * lgN + 14 := by
     dsimp [q, p0, k, highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits]
     omega
@@ -1453,27 +1454,27 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
   have hround15 :
       (2 ^ 14 : ℝ) / (2 : ℝ) ^ q ≤ E := by
     dsimp [E]
-    have hq' : 9 * λ + 14 ≤ q := by rw [hq]; omega
+    have hq' : 9 * lgN + 14 ≤ q := by rw [hq]; omega
     have hpowNat :
-        2 ^ (9 * λ + 14) ≤ 2 ^ q :=
+        2 ^ (9 * lgN + 14) ≤ 2 ^ q :=
       Nat.pow_le_pow_right (by omega : 0 < 2) hq'
     have hpow :
-        (2 : ℝ) ^ (9 * λ + 14) ≤ (2 : ℝ) ^ q := by exact_mod_cast hpowNat
+        (2 : ℝ) ^ (9 * lgN + 14) ≤ (2 : ℝ) ^ q := by exact_mod_cast hpowNat
     apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ q)).2
     have hid :
-        (2 : ℝ) ^ (9 * λ + 14) =
-          (2 ^ 14 : ℝ) * (2 : ℝ) ^ (9 * λ) := by
+        (2 : ℝ) ^ (9 * lgN + 14) =
+          (2 ^ 14 : ℝ) * (2 : ℝ) ^ (9 * lgN) := by
       rw [pow_add]
     rw [hid] at hpow
     nlinarith
   have hEone : E ≤ 1 / 4 := by
-    have hpow : 4 ≤ (2 : ℝ) ^ (9 * λ) := by
-      have hn : 2 ≤ 9 * λ := by omega
-      have hnat : 2 ^ 2 ≤ 2 ^ (9 * λ) :=
+    have hpow : 4 ≤ (2 : ℝ) ^ (9 * lgN) := by
+      have hn : 2 ≤ 9 * lgN := by omega
+      have hnat : 2 ^ 2 ≤ 2 ^ (9 * lgN) :=
         Nat.pow_le_pow_right (by omega : 0 < 2) hn
       exact_mod_cast hnat
     dsimp [E]
-    apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ (9 * λ))).2
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ (9 * lgN))).2
     norm_num at hpow ⊢
     nlinarith
   have hscalarOne :
@@ -1603,44 +1604,44 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
 
   have hbound :
       highBandEtaSpectralPrimitiveFixedPointErrorBound r pArg p0 k L ≤
-        2 ^ 22 / (2 : ℝ) ^ (3 * λ) := by
+        2 ^ 22 / (2 : ℝ) ^ (3 * lgN) := by
     unfold highBandEtaSpectralPrimitiveFixedPointErrorBound
     dsimp [q, E]
     have hmode' := hmode
     have hzero' := hzero
     have htwice :
-        2 * (L : ℝ) * (2 ^ 20 / (2 : ℝ) ^ (9 * λ)) ≤
-          2 ^ 21 / (2 : ℝ) ^ (3 * λ) := by
-      have hL' : (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ) := hL
+        2 * (L : ℝ) * (2 ^ 20 / (2 : ℝ) ^ (9 * lgN)) ≤
+          2 ^ 21 / (2 : ℝ) ^ (3 * lgN) := by
+      have hL' : (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) := hL
       calc
-        2 * (L : ℝ) * (2 ^ 20 / (2 : ℝ) ^ (9 * λ))
-          ≤ 2 * (2 : ℝ) ^ (6 * λ) *
-              (2 ^ 20 / (2 : ℝ) ^ (9 * λ)) :=
+        2 * (L : ℝ) * (2 ^ 20 / (2 : ℝ) ^ (9 * lgN))
+          ≤ 2 * (2 : ℝ) ^ (6 * lgN) *
+              (2 ^ 20 / (2 : ℝ) ^ (9 * lgN)) :=
             mul_le_mul_of_nonneg_right
               (mul_le_mul_of_nonneg_left hL' (by norm_num))
               (by positivity)
-        _ = 2 ^ 21 / (2 : ℝ) ^ (3 * λ) := by
+        _ = 2 ^ 21 / (2 : ℝ) ^ (3 * lgN) := by
           rw [← pow_add]
           congr 1
           ring
     have hzero'' :
-        2 ^ 7 / (2 : ℝ) ^ (9 * λ) ≤
-          2 ^ 21 / (2 : ℝ) ^ (3 * λ) := by
+        2 ^ 7 / (2 : ℝ) ^ (9 * lgN) ≤
+          2 ^ 21 / (2 : ℝ) ^ (3 * lgN) := by
       apply (div_le_div_iff₀ (by positivity) (by positivity)).2
       have hpow :
-          (2 : ℝ) ^ (3 * λ) ≤ (2 : ℝ) ^ (9 * λ) :=
+          (2 : ℝ) ^ (3 * lgN) ≤ (2 : ℝ) ^ (9 * lgN) :=
         Real.rpow_le_rpow_of_exponent_le (by norm_num) (by omega)
       nlinarith [hpow]
     calc
-      _ ≤ 2 ^ 7 * (1 / (2 : ℝ) ^ (9 * λ)) +
+      _ ≤ 2 ^ 7 * (1 / (2 : ℝ) ^ (9 * lgN)) +
           2 * (L : ℝ) *
-            (2 ^ 20 * (1 / (2 : ℝ) ^ (9 * λ))) := by
+            (2 ^ 20 * (1 / (2 : ℝ) ^ (9 * lgN))) := by
               exact add_le_add hzero' (mul_le_mul_of_nonneg_left hmode' (by positivity))
-      _ ≤ 2 ^ 22 / (2 : ℝ) ^ (3 * λ) := by
+      _ ≤ 2 ^ 22 / (2 : ℝ) ^ (3 * lgN) := by
         have hsecond := htwice
         have hfirst := hzero''
         nlinarith
-  simpa [r, pArg, p0, k, L, λ,
+  simpa [r, pArg, p0, k, L, lgN,
     highBandEtaSpectralGridExponent,
     highBandEtaSpectralArgumentBits,
     highBandEtaSpectralPiBits,
@@ -1804,24 +1805,24 @@ theorem highBandEtaSpectralKernelNodeWeightErrorBound_le
         (highBandEtaSpectralPrimitiveCutoff N) ≤
       2 ^ 27 / (2 : ℝ) ^
         (3 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let r := highBandEtaSpectralGridExponent N
   let pArg := highBandEtaSpectralArgumentBits N
   let p0 := highBandEtaSpectralPiBits N
   let k := highBandEtaSpectralRangeBits N
   let L := highBandEtaSpectralPrimitiveCutoff N
   let q := p0 + k + 2
-  let E : ℝ := 1 / (2 : ℝ) ^ (3 * λ)
+  let E : ℝ := 1 / (2 : ℝ) ^ (3 * lgN)
   let εP : ℝ :=
     highBandEtaSpectralPrimitiveFixedPointErrorBound r pArg p0 k L +
       2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
         (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹))
   let εR : ℝ := 1 / (2 * (2 : ℝ) ^ q)
-  have hλ : 10 ≤ λ := highBandEtaSpectralLogBits_ge_ten N hN
+  have hlam : 10 ≤ lgN := highBandEtaSpectralLogBits_ge_ten N hN
   have hfixed :
       highBandEtaSpectralPrimitiveFixedPointErrorBound r pArg p0 k L ≤
         2 ^ 22 * E := by
-    simpa [r, pArg, p0, k, L, λ, E,
+    simpa [r, pArg, p0, k, L, lgN, E,
       highBandEtaSpectralGridExponent,
       highBandEtaSpectralArgumentBits,
       highBandEtaSpectralPiBits,
@@ -1844,7 +1845,7 @@ theorem highBandEtaSpectralKernelNodeWeightErrorBound_le
       (2 : ℝ) ^ 18 * Real.exp (-Real.sqrt (L : ℝ)) ≤ E := by
     dsimp [E]
     apply highBandEtaSpectral_exp_coeff_le_inv_dyadic
-      N 300 18 (3 * λ) hN (Real.sqrt (L : ℝ)) _
+      N 300 18 (3 * lgN) hN (Real.sqrt (L : ℝ)) _
     · linarith
     · omega
   have hseries :
@@ -1866,12 +1867,12 @@ theorem highBandEtaSpectralKernelNodeWeightErrorBound_le
     calc
       _ ≤ 2 ^ 22 * E + E := add_le_add hfixed htail
       _ ≤ 2 ^ 23 * E := by nlinarith
-  have hq : q = 52 * λ + 14 := by
+  have hq : q = 52 * lgN + 14 := by
     dsimp [q, p0, k, highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits]
     omega
-  have hqPow : (2 : ℝ) ^ (3 * λ) ≤ (2 : ℝ) ^ q := by
-    have hqNat : 3 * λ ≤ q := by rw [hq]; omega
+  have hqPow : (2 : ℝ) ^ (3 * lgN) ≤ (2 : ℝ) ^ q := by
+    have hqNat : 3 * lgN ≤ q := by rw [hq]; omega
     exact_mod_cast
       (Nat.pow_le_pow_right (by omega : 0 < 2) hqNat)
   have hround : 1 / (2 : ℝ) ^ q ≤ E := by
@@ -1888,7 +1889,7 @@ theorem highBandEtaSpectralKernelNodeWeightErrorBound_le
   have hfactor : 9 / 4 + εR ≤ 4 := by
     have hsmall : εR ≤ 1 := by
       exact le_trans hR.2 (by
-        have hpow : 1 ≤ (2 : ℝ) ^ (3 * λ) := by positivity
+        have hpow : 1 ≤ (2 : ℝ) ^ (3 * lgN) := by positivity
         dsimp [E]
         apply (div_le_one (by positivity)).2
         linarith)
@@ -1926,8 +1927,8 @@ theorem highBandEtaSpectralKernelArithmeticRemainder_le
     highBandEtaSpectralKernelArithmeticRemainder N ≤
       2 ^ 31 / (2 : ℝ) ^
         (3 * highBandEtaSpectralLogBits N) := by
-  let λ := highBandEtaSpectralLogBits N
-  let E : ℝ := 1 / (2 : ℝ) ^ (3 * λ)
+  let lgN := highBandEtaSpectralLogBits N
+  let E : ℝ := 1 / (2 : ℝ) ^ (3 * lgN)
   let werr := highBandEtaSpectralKernelNodeWeightErrorBound
     (highBandEtaSpectralGridExponent N)
     (highBandEtaSpectralArgumentBits N)
@@ -1939,9 +1940,9 @@ theorem highBandEtaSpectralKernelArithmeticRemainder_le
     (highBandEtaSpectralRangeBits N)
     (highBandEtaSpectralPhaseModeCutoff N)
   let q := highBandEtaSpectralOutputBits N
-  have hλ : 10 ≤ λ := highBandEtaSpectralLogBits_ge_ten N hN
+  have hlam : 10 ≤ lgN := highBandEtaSpectralLogBits_ge_ten N hN
   have hwerr : werr ≤ 2 ^ 27 * E := by
-    simpa [werr, E, λ,
+    simpa [werr, E, lgN,
       highBandEtaSpectralGridExponent,
       highBandEtaSpectralArgumentBits,
       highBandEtaSpectralPiBits,
@@ -1966,7 +1967,7 @@ theorem highBandEtaSpectralKernelArithmeticRemainder_le
       · norm_num
       · omega
     exact (by simpa [perr] using h).trans hstrong
-  have hq : q = 52 * λ + 14 := by
+  have hq : q = 52 * lgN + 14 := by
     rw [highBandEtaSpectralOutputBits_eq]
     rfl
   have hround : 1 / (2 : ℝ) ^ q ≤ E := by
@@ -2005,7 +2006,7 @@ theorem highBandEtaSpectralKernelArithmeticRemainder_le
         add_le_add (add_le_add hround hweightTerm) hphaseFactor
       _ ≤ 2 ^ 29 * E := by nlinarith
   unfold highBandEtaSpectralKernelArithmeticRemainder
-  dsimp [werr, perr, q, λ, E]
+  dsimp [werr, perr, q, lgN, E]
   have hnonneg : 0 ≤
       1 / (2 : ℝ) ^ (highBandEtaSpectralOutputBits N) +
         highBandEtaSpectralKernelNodeWeightErrorBound
