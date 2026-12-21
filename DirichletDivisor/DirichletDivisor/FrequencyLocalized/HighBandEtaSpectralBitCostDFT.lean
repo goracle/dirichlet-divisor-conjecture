@@ -3036,5 +3036,111 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScale
   ⟩
 
 
+
+
+/-- Raw rational-phase numerator ledger for the concrete trapezoid nodes,
+with the grid numerator, dyadic denominator, and signed frequency kept at
+their natural separate scales. The integer node numerator is at most 6M,
+the unscaled denominator is exactly 3M, and multiplying the latter by 2^s
+adds s bits. -/
+theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengthsOfIndependentScales_le
+    (p0 Qnum Qm s M j : ℕ) (X : ℤ) (C : ℕ)
+    (hp0 : 1 ≤ p0)
+    (hM : 0 < M) (hj : j < M)
+    (hMbound : M ≤ C * 2 ^ Qnum)
+    (hX : 2 * |(X : ℝ)| ≤ (2 : ℝ) ^ Qm)
+    (hdenScale : Qnum + s ≤ p0 + Qm + Qnum) :
+    highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScales
+      p0 Qnum (Qnum + s) Qm
+      (highBandKernelGridNodeNumerator M j)
+      (highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s)
+      (-(2 * X))
+      (6 * C) (3 * C) 1 := by
+  have hMreal : (M : ℝ) ≤ (C : ℝ) * (2 : ℝ) ^ Qnum := by
+    exact_mod_cast hMbound
+  have hnodePos :=
+    highBandKernelGridNodeNumerator_pos M j hM hj
+  have hnodeUpper :
+      highBandKernelGridNodeNumerator M j ≤ 6 * (M : ℤ) := by
+    by_cases hcut : 2 * j ≤ M
+    · simp [highBandKernelGridNodeNumerator, hcut]
+      omega
+    · simp [highBandKernelGridNodeNumerator, hcut]
+      omega
+  have hnodeRealNonneg :
+      0 ≤ (highBandKernelGridNodeNumerator M j : ℝ) := by
+    exact_mod_cast (le_of_lt hnodePos)
+  have hnumBound :
+      |(highBandKernelGridNodeNumerator M j : ℝ)| ≤
+        (6 * C : ℕ) * (2 : ℝ) ^ Qnum := by
+    calc
+      _ = (highBandKernelGridNodeNumerator M j : ℝ) :=
+        abs_of_nonneg hnodeRealNonneg
+      _ ≤ 6 * (M : ℝ) := by exact_mod_cast hnodeUpper
+      _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ Qnum :=
+        mul_le_mul_of_nonneg_left hMreal (by norm_num)
+      _ = (6 * C : ℕ) * (2 : ℝ) ^ Qnum := by
+        push_cast
+        ring
+  have hdenEq :
+      (highBandKernelGridNodeDenominator M : ℝ) =
+        3 * (M : ℝ) := by
+    simp [highBandKernelGridNodeDenominator]
+  have hdenBaseBound :
+      |(highBandKernelGridNodeDenominator M : ℝ)| ≤
+        (3 * C : ℕ) * (2 : ℝ) ^ Qnum := by
+    rw [hdenEq, abs_of_nonneg (by positivity)]
+    calc
+      3 * (M : ℝ) ≤ 3 * (C : ℝ) * (2 : ℝ) ^ Qnum :=
+        mul_le_mul_of_nonneg_left hMreal (by norm_num)
+      _ = (3 * C : ℕ) * (2 : ℝ) ^ Qnum := by
+        push_cast
+        ring
+  have hdenCast :
+      (((highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s : ℤ) : ℝ)) =
+        (highBandKernelGridNodeDenominator M : ℝ) *
+          (2 : ℝ) ^ s := by
+    push_cast
+    rfl
+  have hdenBound :
+      |((highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s : ℤ) : ℝ)| ≤
+        (3 * C : ℕ) * (2 : ℝ) ^ (Qnum + s) := by
+    rw [hdenCast, abs_mul,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ s)]
+    calc
+      |(highBandKernelGridNodeDenominator M : ℝ)| *
+          (2 : ℝ) ^ s ≤
+        ((3 * C : ℕ) * (2 : ℝ) ^ Qnum) * (2 : ℝ) ^ s :=
+          mul_le_mul_of_nonneg_right hdenBaseBound (by positivity)
+      _ = (3 * C : ℕ) * (2 : ℝ) ^ (Qnum + s) := by
+        push_cast
+        rw [← pow_add]
+        ring
+  have hmodeBound :
+      |((-(2 * X) : ℤ) : ℝ)| ≤
+        (1 : ℕ) * (2 : ℝ) ^ Qm := by
+    have hcast : ((2 * X : ℤ) : ℝ) = 2 * (X : ℝ) := by
+      push_cast
+      ring
+    rw [Int.cast_neg, abs_neg, hcast, abs_mul,
+      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    calc
+      2 * |(X : ℝ)| ≤ (2 : ℝ) ^ Qm := hX
+      _ = (1 : ℕ) * (2 : ℝ) ^ Qm := by ring
+  have hnodeDenPos :
+      0 < highBandKernelGridNodeDenominator M :=
+    highBandKernelGridNodeDenominator_pos M hM
+  have hdenPos :
+      0 < highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s :=
+    mul_pos hnodeDenPos (by positivity)
+  exact highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScales_le
+    p0 Qnum (Qnum + s) Qm
+    (highBandKernelGridNodeNumerator M j)
+    (highBandKernelGridNodeDenominator M * (2 : ℤ) ^ s)
+    (-(2 * X))
+    (6 * C) (3 * C) 1
+    hp0 hnumBound hdenBound hmodeBound hdenScale hdenPos
+
+
 end ThreeTen
 end DirichletDivisor
