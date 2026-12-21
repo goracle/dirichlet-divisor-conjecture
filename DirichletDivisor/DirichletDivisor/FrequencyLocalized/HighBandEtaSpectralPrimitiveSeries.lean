@@ -490,7 +490,7 @@ theorem highBandEtaPrimitive_eq_finite_spectral_sum_add_tail
           rw [← hposSplit, ← hnegSplit]
     _ = highBandEtaSpectralPrimitiveFiniteSum L x +
           ∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k := by
-          rw [hposFinite, hnegFinite, hzero, htailSplit]
+          rw [← hposFinite, ← hnegFinite, ← hzero, htailSplit]
           simp [highBandEtaSpectralPrimitiveFiniteSum]
           abel
 
