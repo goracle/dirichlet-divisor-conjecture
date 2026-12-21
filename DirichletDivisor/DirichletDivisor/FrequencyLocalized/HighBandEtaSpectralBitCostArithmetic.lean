@@ -2497,10 +2497,14 @@ theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
       |(den : ℝ)| ^ 2 ≤
           ((Cden : ℝ) * (2 : ℝ) ^ R) ^ 2 :=
         pow_le_pow_left₀ (abs_nonneg _) hdenBound 2
-      _ = (Cden * Cden : ℕ) * (2 : ℝ) ^ (2 * R) := by
+      _ = (Cden * Cden : ℕ) * ((2 : ℝ) ^ R) ^ 2 := by
         push_cast
-        rw [← pow_mul, ← pow_add]
         ring
+      _ = (Cden * Cden : ℕ) * (2 : ℝ) ^ (R + R) := by
+        rw [← pow_add]
+      _ = (Cden * Cden : ℕ) * (2 : ℝ) ^ (2 * R) := by
+        congr 1
+        omega
   have hnumSq :
       |((num ^ 2 : ℤ) : ℝ)| ≤
         (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (2 * R) := by
@@ -2509,10 +2513,14 @@ theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
       |(num : ℝ)| ^ 2 ≤
           ((Cnum : ℝ) * (2 : ℝ) ^ R) ^ 2 :=
         pow_le_pow_left₀ (abs_nonneg _) hnumBound 2
-      _ = (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (2 * R) := by
+      _ = (Cnum * Cnum : ℕ) * ((2 : ℝ) ^ R) ^ 2 := by
         push_cast
-        rw [← pow_mul, ← pow_add]
         ring
+      _ = (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (R + R) := by
+        rw [← pow_add]
+      _ = (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (2 * R) := by
+        congr 1
+        omega
   have hqCast :
       (((2 : ℤ) ^ q : ℤ) : ℝ) = (2 : ℝ) ^ q := by
     push_cast
