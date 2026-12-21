@@ -3400,6 +3400,190 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights_and_dya
 
 
 
+/-! ## Arbitrary real frequency interface via the canonical dyadic floor grid -/
+
+/-- Actual fixed-point trapezoid output after replacing an arbitrary real
+frequency by its preceding dyadic rational with mesh 2^-s. -/
+noncomputable def highBandKernelFixedPointDyadicFloorGridValue
+    (p0 k s M r pArg : ℕ) (ξ : ℝ) : ℝ :=
+  highBandKernelFixedPointTrapezoidValue (p0 + k + 2) M
+    (fun j =>
+      highBandKernelFixedPointSample (p0 + k + 2)
+        (highBandKernelFixedPointWeightFromFourier
+          r pArg (p0 + k + 2) M j)
+        (highBandKernelFixedPointPhaseFromDyadicFrequency
+          p0 k s M j
+          (highBandKernelFloorGridIndex (2 ^ s) ξ))
+
+/-- Arbitrary real frequencies in [-U,U] are handled by first flooring to
+the dyadic rational grid and then using the generated fixed-point weight
+and phase tables. The sole extra cost is the already-proved Lipschitz
+grid error 12*pi*2^-s. -/
+theorem highBandKernelFixedPointDyadicFloorGridValue_error
+    (p0 k s M r pArg : ℕ) (ξ U : ℝ)
+    (hM : 0 < M) (hU : 0 ≤ U) (hξ : |ξ| ≤ U)
+    (hRange : 16 * (U + 1 / (2 : ℝ) ^ s) ≤
+      2 ^ (k + 1))
+    (hAngleSmall :
+      80 * (U + 1 / (2 : ℝ) ^ s) * ((p0 : ℝ) + 1) /
+          2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hP0 : 5 ≤ p0 + k)
+    (hMU : 2 * (U + 1 / (2 : ℝ) ^ s) ≤
+      (3 / 4 : ℝ) * (M : ℝ))
+    (hAlias : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hQArg : r ≤ p0 + k + 2)
+    (hQP : 2 * pArg ≤ p0 + k + 2)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8) :
+    |highBandKernel ξ -
+        highBandKernelFixedPointDyadicFloorGridValue
+          p0 k s M r pArg ξ| ≤
+      12 * Real.pi / (2 : ℝ) ^ s +
+        highBandKernelAliasPairSeries
+          ((3 / 4 : ℝ) * (M : ℝ))
+          (highBandKernelFloorGrid (2 ^ s) ξ) +
+        (4 / 3 : ℝ) *
+          (1 / 2 ^ (p0 + k + 2) +
+            (1 / (2 : ℝ) ^ (p0 + k + 2) +
+              2 * (20 / (2 : ℝ) ^ r +
+                1 / (2 : ℝ) ^ (p0 + k + 2) +
+                2 * highBandEtaDyadicFourierError pArg pArg
+                  (p0 + k + 2) r) *
+                  (9 / 4 + 1 /
+                    (2 * (2 : ℝ) ^ (p0 + k + 2))) +
+              1 / (2 * (2 : ℝ) ^ (p0 + k + 2))) *
+                (1 +
+                  realExpSquareError (p0 + k + 2)
+                    ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                      2 ^ (p0 + k + 2)) k +
+                  2 * (80 * (U + 1 / (2 : ℝ) ^ s) *
+                        ((p0 : ℝ) + 1) / 2 ^ p0 +
+                    1 / (2 * 2 ^ p0))) +
+            (9 / 4) *
+              (realExpSquareError (p0 + k + 2)
+                  ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                    2 ^ (p0 + k + 2)) k +
+                2 * (80 * (U + 1 / (2 : ℝ) ^ s) *
+                      ((p0 : ℝ) + 1) / 2 ^ p0 +
+                  1 / (2 * 2 ^ p0))) := by
+  let qfreq : ℕ := 2 ^ s
+  let X : ℤ := highBandKernelFloorGridIndex qfreq ξ
+  let ξgrid : ℝ := highBandKernelFloorGrid qfreq ξ
+  let Ugrid : ℝ := U + 1 / (2 : ℝ) ^ s
+  have hqfreq : 0 < qfreq := by
+    dsimp [qfreq]
+    positivity
+  have hXi : ξgrid = (X : ℝ) / 2 ^ s := by
+    dsimp [ξgrid, X, qfreq, highBandKernelFloorGrid,
+      highBandKernelFloorGridIndex]
+    congr 1
+    norm_cast
+  have hgridErr :
+      |ξ - ξgrid| ≤ 1 / (2 : ℝ) ^ s := by
+    have h := highBandKernelFloorGrid_error qfreq hqfreq ξ
+    simpa [ξgrid, qfreq] using h
+  have hbracket :=
+    highBandKernelFloorGrid_bracket qfreq hqfreq ξ
+  have hgridBound : |ξgrid| ≤ Ugrid := by
+    rw [abs_le]
+    constructor
+    · have hlow : ξgrid ≥ ξ - 1 / (2 : ℝ) ^ s := by
+        linarith [hbracket.2]
+      linarith [abs_le.mp hξ]
+    · have hhigh : ξgrid ≤ ξ := hbracket.1
+      linarith [abs_le.mp hξ]
+  have hUgrid : 0 ≤ Ugrid := by
+    dsimp [Ugrid]
+    positivity
+  have hdyadic :=
+    highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights_and_dyadic_frequency
+      p0 k s M r pArg X ξgrid Ugrid
+      hM hUgrid hgridBound hXi
+      (by simpa [Ugrid] using hRange)
+      (by simpa [Ugrid] using hAngleSmall)
+      hP0
+      (by simpa [Ugrid] using hMU)
+      hAlias hr hrArg hQArg hQP hbudget hA hsmall
+  have hfloor :
+      highBandKernelFloorGridValue qfreq ξ =
+        highBandKernel ξgrid := by
+    rfl
+  have hkernelGrid :
+      |highBandKernel ξ - highBandKernel ξgrid| ≤
+        12 * Real.pi / (2 : ℝ) ^ s := by
+    have h := highBandKernelFloorGridValue_error qfreq hqfreq ξ
+    simpa [hfloor, qfreq] using h
+  have happrox :
+      highBandKernelFixedPointDyadicFloorGridValue
+          p0 k s M r pArg ξ =
+        highBandKernelFixedPointTrapezoidValue (p0 + k + 2) M
+          (fun j =>
+            highBandKernelFixedPointSample (p0 + k + 2)
+              (highBandKernelFixedPointWeightFromFourier
+                r pArg (p0 + k + 2) M j)
+              (highBandKernelFixedPointPhaseFromDyadicFrequency
+                p0 k s M j X)) := by
+    simp [highBandKernelFixedPointDyadicFloorGridValue,
+      highBandKernelFixedPointTrapezoidValue,
+      ξgrid, X, qfreq]
+  rw [happrox]
+  calc
+    |highBandKernel ξ -
+        highBandKernelFixedPointTrapezoidValue (p0 + k + 2) M
+          (fun j =>
+            highBandKernelFixedPointSample (p0 + k + 2)
+              (highBandKernelFixedPointWeightFromFourier
+                r pArg (p0 + k + 2) M j)
+              (highBandKernelFixedPointPhaseFromDyadicFrequency
+                p0 k s M j X))|
+      ≤ |highBandKernel ξ - highBandKernel ξgrid| +
+          |highBandKernel ξgrid -
+            highBandKernelFixedPointTrapezoidValue (p0 + k + 2) M
+              (fun j =>
+                highBandKernelFixedPointSample (p0 + k + 2)
+                  (highBandKernelFixedPointWeightFromFourier
+                    r pArg (p0 + k + 2) M j)
+                  (highBandKernelFixedPointPhaseFromDyadicFrequency
+                    p0 k s M j X))| :=
+        abs_sub_le _ _ _
+    _ ≤ 12 * Real.pi / (2 : ℝ) ^ s +
+          highBandKernelAliasPairSeries
+            ((3 / 4 : ℝ) * (M : ℝ)) ξgrid +
+          (4 / 3 : ℝ) *
+            (1 / 2 ^ (p0 + k + 2) +
+              (1 / (2 : ℝ) ^ (p0 + k + 2) +
+                2 * (20 / (2 : ℝ) ^ r +
+                  1 / (2 : ℝ) ^ (p0 + k + 2) +
+                  2 * highBandEtaDyadicFourierError pArg pArg
+                    (p0 + k + 2) r) *
+                    (9 / 4 + 1 /
+                      (2 * (2 : ℝ) ^ (p0 + k + 2))) +
+                1 / (2 * (2 : ℝ) ^ (p0 + k + 2))) *
+                  (1 +
+                    realExpSquareError (p0 + k + 2)
+                      ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                        2 ^ (p0 + k + 2)) k +
+                    2 * (80 * Ugrid * ((p0 : ℝ) + 1) /
+                          2 ^ p0 +
+                      1 / (2 * 2 ^ p0))) +
+              (9 / 4) *
+                (realExpSquareError (p0 + k + 2)
+                    ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                      2 ^ (p0 + k + 2)) k +
+                  2 * (80 * Ugrid * ((p0 : ℝ) + 1) /
+                        2 ^ p0 +
+                    1 / (2 * 2 ^ p0))) :=
+      add_le_add (abs_of_nonneg (by positivity)) hdyadic
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
