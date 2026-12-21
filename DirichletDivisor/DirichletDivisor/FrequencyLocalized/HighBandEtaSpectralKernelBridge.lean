@@ -170,7 +170,6 @@ clamped, so no extra support hypotheses are needed for 3v-5 or 6v-5. -/
 theorem highBandEtaSpectralKernelNodeWeightFixedPoint_error :
     ∃ L₀ : ℕ, ∀ r pArg p0 k L M j : ℕ,
       L₀ ≤ L →
-      8 ≤ p0 + k + 2 →
       0 < M → j < M →
       8 ≤ p0 + k + 2 →
       1 ≤ r → r ≤ pArg →
