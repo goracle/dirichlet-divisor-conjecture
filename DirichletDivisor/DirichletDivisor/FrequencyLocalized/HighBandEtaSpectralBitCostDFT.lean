@@ -900,6 +900,250 @@ abbrev highBandEtaSpectralPhaseNumeratorRawBitLengths
         (highBandEtaSpectralPhaseNumerator p0 r pArg j m) ≤
         3 * Q + Nat.clog 2 (24 * C + 1) + 1
 
+/-- Convert a natural magnitude bound directly into a signed-integer
+width certificate. This helper is useful for the nonnegative operands in
+the Machin-series implementation. -/
+theorem highBandEtaSpectralNatIntegerBitLength_le
+    (n w : ℕ) (h : n ≤ 2 ^ w) :
+    highBandEtaSpectralSignedIntegerBitLength (n : ℤ) ≤ w + 1 := by
+  have hreal : |(((n : ℤ) : ℝ))| ≤ (2 : ℝ) ^ w := by
+    rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+    exact_mod_cast h
+  exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+    (n : ℤ) w hreal
+
+/-- Raw operand widths for one floored arctangent-series term in the
+Machin pi implementation. The base is at most 239, and k<P; hence the
+odd denominator factor and the fixed-base power are only O(P) bits. -/
+theorem highBandEtaSpectralAtanInvTermRawBitLengths_le
+    (P m k : ℕ) (hm : 1 ≤ m) (hm239 : m ≤ 239) (hk : k < P) :
+    highBandEtaSpectralSignedIntegerBitLength (m : ℤ) ≤ 9 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        ((2 * k + 1 : ℕ) : ℤ) ≤ 2 * P + 2 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        ((m ^ (2 * k + 1) : ℕ) : ℤ) ≤ 8 * (2 * P + 1) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (((2 * k + 1) * m ^ (2 * k + 1) : ℕ) : ℤ) ≤
+          18 * P + 10 ∧
+    highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ P) ≤ P + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        ((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℤ) ≤ P + 1 := by
+  let e : ℕ := 2 * k + 1
+  have he : e ≤ 2 * P + 1 := by
+    dsimp [e]
+    omega
+  have hepow : e ≤ 2 ^ e := by
+    have hlt : e < 2 ^ e :=
+      Nat.lt_pow_self (a := 2) (n := e) (by decide)
+    omega
+  have hepowP : e ≤ 2 ^ (2 * P + 1) := by
+    calc
+      e ≤ 2 ^ e := hepow
+      _ ≤ 2 ^ (2 * P + 1) :=
+        Nat.pow_le_pow_right (by norm_num : 0 < 2) he
+  have hm256 : m ≤ 256 := by omega
+  have hmPow : m ^ e ≤ 2 ^ (8 * e) := by
+    calc
+      m ^ e ≤ 256 ^ e := Nat.pow_le_pow_left hm256 e
+      _ = 2 ^ (8 * e) := by
+        rw [show (256 : ℕ) = 2 ^ 8 by norm_num, pow_mul]
+  have hmPowP : m ^ e ≤ 2 ^ (8 * (2 * P + 1)) := by
+    calc
+      m ^ e ≤ 2 ^ (8 * e) := hmPow
+      _ ≤ 2 ^ (8 * (2 * P + 1)) :=
+        Nat.pow_le_pow_right (by norm_num : 0 < 2) (by omega)
+  have hdenNat : e * m ^ e ≤ 2 ^ (9 * e) := by
+    calc
+      e * m ^ e ≤ 2 ^ e * 2 ^ (8 * e) :=
+        Nat.mul_le_mul hepow hmPow
+      _ = 2 ^ (e + 8 * e) := by rw [← pow_add]
+      _ = 2 ^ (9 * e) := by congr 1 <;> omega
+  have hdenNatP : e * m ^ e ≤ 2 ^ (18 * P + 9) := by
+    calc
+      e * m ^ e ≤ 2 ^ (9 * e) := hdenNat
+      _ ≤ 2 ^ (18 * P + 9) :=
+        Nat.pow_le_pow_right (by norm_num : 0 < 2) (by omega)
+  have hquotNat : 2 ^ P / (e * m ^ e) ≤ 2 ^ P :=
+    Nat.div_le_self _ _
+  have hmBits :
+      highBandEtaSpectralSignedIntegerBitLength (m : ℤ) ≤ 9 := by
+    have hmReal : |(m : ℝ)| ≤ (2 : ℝ) ^ 8 := by
+      rw [abs_of_nonneg (by positivity)]
+      have hmNat : m ≤ 2 ^ 8 := by omega
+      exact_mod_cast hmNat
+    exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (m : ℤ) 8 hmReal
+  have heBits :
+      highBandEtaSpectralSignedIntegerBitLength (e : ℤ) ≤ 2 * P + 2 := by
+    have heReal : |(e : ℝ)| ≤ (2 : ℝ) ^ (2 * P + 1) := by
+      rw [abs_of_nonneg (by positivity)]
+      exact_mod_cast hepowP
+    have h := highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (e : ℤ) (2 * P + 1) heReal
+    omega
+  have hmPowBits :
+      highBandEtaSpectralSignedIntegerBitLength (m ^ e : ℤ) ≤
+        8 * (2 * P + 1) + 1 := by
+    have hreal : |((m ^ e : ℕ) : ℝ)| ≤
+        (2 : ℝ) ^ (8 * (2 * P + 1)) := by
+      rw [abs_of_nonneg (by positivity)]
+      exact_mod_cast hmPowP
+    exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (m ^ e : ℤ) (8 * (2 * P + 1)) hreal
+  have hdenBits :
+      highBandEtaSpectralSignedIntegerBitLength (e * m ^ e : ℤ) ≤
+        18 * P + 10 := by
+    have hreal : |((e * m ^ e : ℕ) : ℝ)| ≤
+        (2 : ℝ) ^ (18 * P + 9) := by
+      rw [abs_of_nonneg (by positivity)]
+      exact_mod_cast hdenNatP
+    exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (e * m ^ e : ℤ) (18 * P + 9) hreal
+  have hnumBits :
+      highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ P) ≤ P + 1 := by
+    have hreal : |((2 ^ P : ℕ) : ℝ)| ≤ (2 : ℝ) ^ P := by
+      rw [abs_of_nonneg (by positivity)]
+      norm_cast
+    have hcast : ((2 : ℤ) ^ P) = (2 ^ P : ℕ) := by norm_cast
+    rw [hcast]
+    exact highBandEtaSpectralNatIntegerBitLength_le
+      (2 ^ P) P (Nat.le_refl _)
+  have hquotBits :
+      highBandEtaSpectralSignedIntegerBitLength
+          ((2 ^ P / (e * m ^ e) : ℕ) : ℤ) ≤ P + 1 :=
+    highBandEtaSpectralNatIntegerBitLength_le
+      (2 ^ P / (e * m ^ e)) P hquotNat
+  exact ⟨hmBits, heBits, hmPowBits, hdenBits, hnumBits, hquotBits⟩
+
+/-- The floored arctangent accumulator is bounded by P·2^P because it has
+P summands and each quotient is at most 2^P. Its signed width is at most
+2P+1 bits. -/
+theorem highBandEtaSpectralAtanInvFx_abs_le
+    (P m : ℕ) (hm : 1 ≤ m) :
+    |(atanInvFx P m P : ℝ)| ≤ (2 : ℝ) ^ (2 * P) := by
+  have hterm (k : ℕ) :
+      |(-1 : ℝ) ^ k *
+        (((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℝ))| ≤
+          (2 : ℝ) ^ P := by
+    rw [abs_mul]
+    have hsign : |(-1 : ℝ) ^ k| = 1 := by simp
+    rw [hsign, one_mul, abs_of_nonneg (by positivity)]
+    have hquot :
+        2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) ≤ 2 ^ P :=
+      Nat.div_le_self _ _
+    exact_mod_cast hquot
+  have hsum :
+      |(atanInvFx P m P : ℝ)| ≤
+        (P : ℝ) * (2 : ℝ) ^ P := by
+    unfold atanInvFx
+    simp only [Int.cast_sum, Int.cast_mul, Int.cast_pow, Int.cast_neg,
+      Int.cast_one, Int.cast_natCast]
+    calc
+      _ ≤ ∑ k ∈ Finset.range P,
+          |(-1 : ℝ) ^ k *
+            (((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℝ))| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _k ∈ Finset.range P, (2 : ℝ) ^ P := by
+        apply Finset.sum_le_sum
+        intro k hk
+        exact hterm k
+      _ = (P : ℝ) * (2 : ℝ) ^ P := by simp
+  have hPnat : P ≤ 2 ^ P :=
+    Nat.le_pow_clog Nat.one_lt_two P
+  have hP : (P : ℝ) ≤ (2 : ℝ) ^ P := by exact_mod_cast hPnat
+  calc
+    |(atanInvFx P m P : ℝ)|
+        ≤ (P : ℝ) * (2 : ℝ) ^ P := hsum
+    _ ≤ (2 : ℝ) ^ P * (2 : ℝ) ^ P :=
+      mul_le_mul_of_nonneg_right hP (by positivity)
+    _ = (2 : ℝ) ^ (2 * P) := by
+      rw [show 2 * P = P + P by omega, ← pow_add]
+
+/-- The complete Machin construction has explicit widths for both floored
+arctangent accumulators, their integer multipliers, and the final difference.
+The per-term theorem above separately bounds the raw power and denominator
+temporaries in each of the two actual series. -/
+theorem highBandEtaSpectralMachinPiRawBitLengths_le
+    (P : ℕ) :
+    (∀ k, k < P →
+      highBandEtaSpectralAtanInvTermRawBitLengths_le
+        P 5 k (by norm_num) (by norm_num) ·) ∧
+    (∀ k, k < P →
+      highBandEtaSpectralAtanInvTermRawBitLengths_le
+        P 239 k (by norm_num) (by norm_num) ·) ∧
+    highBandEtaSpectralSignedIntegerBitLength (atanInvFx P 5 P) ≤
+      2 * P + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (16 * atanInvFx P 5 P) ≤
+      2 * P + 5 ∧
+    highBandEtaSpectralSignedIntegerBitLength (atanInvFx P 239 P) ≤
+      2 * P + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (4 * atanInvFx P 239 P) ≤
+      2 * P + 3 ∧
+    highBandEtaSpectralSignedIntegerBitLength (piFx P) ≤
+      2 * P + 6 := by
+  have hA5 := highBandEtaSpectralAtanInvFx_abs_le P 5 (by norm_num)
+  have hA239 := highBandEtaSpectralAtanInvFx_abs_le P 239 (by norm_num)
+  have hA5Bits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (atanInvFx P 5 P) (2 * P) hA5
+  have hA239Bits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (atanInvFx P 239 P) (2 * P) hA239
+  have h16mag :
+      |((16 * atanInvFx P 5 P : ℤ) : ℝ)| ≤
+        (2 : ℝ) ^ (2 * P + 4) := by
+    rw [Int.cast_mul, abs_mul]
+    calc
+      _ = 16 * |(atanInvFx P 5 P : ℝ)| := by norm_num
+      _ ≤ 16 * (2 : ℝ) ^ (2 * P) :=
+        mul_le_mul_of_nonneg_left hA5 (by norm_num)
+      _ = (2 : ℝ) ^ (2 * P + 4) := by rw [pow_add]; norm_num
+  have h4mag :
+      |((4 * atanInvFx P 239 P : ℤ) : ℝ)| ≤
+        (2 : ℝ) ^ (2 * P + 2) := by
+    rw [Int.cast_mul, abs_mul]
+    calc
+      _ = 4 * |(atanInvFx P 239 P : ℝ)| := by norm_num
+      _ ≤ 4 * (2 : ℝ) ^ (2 * P) :=
+        mul_le_mul_of_nonneg_left hA239 (by norm_num)
+      _ = (2 : ℝ) ^ (2 * P + 2) := by rw [pow_add]; norm_num
+  have hpiMag :
+      |(piFx P : ℝ)| ≤ (2 : ℝ) ^ (2 * P + 5) := by
+    unfold piFx
+    rw [Int.cast_sub]
+    calc
+      _ ≤ |((16 * atanInvFx P 5 P : ℤ) : ℝ)| +
+          |((4 * atanInvFx P 239 P : ℤ) : ℝ)| :=
+        abs_sub_le _ _
+      _ ≤ (2 : ℝ) ^ (2 * P + 4) +
+          (2 : ℝ) ^ (2 * P + 2) :=
+        add_le_add h16mag h4mag
+      _ ≤ (2 : ℝ) ^ (2 * P + 5) := by
+        have hpow : (2 : ℝ) ^ (2 * P + 2) ≤
+            (2 : ℝ) ^ (2 * P + 4) := by
+          apply pow_le_pow_right₀ (by norm_num)
+          omega
+        rw [show 2 * P + 5 = 1 + (2 * P + 4) by omega, pow_add]
+        nlinarith [hpow]
+  have h16bits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (16 * atanInvFx P 5 P) (2 * P + 4) h16mag
+  have h4bits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (4 * atanInvFx P 239 P) (2 * P + 2) h4mag
+  have hpiBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (piFx P) (2 * P + 5) hpiMag
+  exact ⟨
+    (by intro k hk
+        exact highBandEtaSpectralAtanInvTermRawBitLengths_le
+          P 5 k (by norm_num) (by norm_num) hk),
+    (by intro k hk
+        exact highBandEtaSpectralAtanInvTermRawBitLengths_le
+          P 239 k (by norm_num) (by norm_num) hk),
+    hA5Bits, h16bits, hA239Bits, h4bits, hpiBits
+  ⟩
+
 /-- Raw integer-width accounting for a spectral DFT character numerator.
 The numerator contains two successive products, first piFx·m and then
 multiplication by the dyadic grid numerator, followed by the rational
