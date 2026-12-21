@@ -692,8 +692,15 @@ theorem highBandEtaSpectralRationalOffsetFixedPoint_error
           (2 : ℝ) ^ q * ((num : ℝ) / (den : ℝ) + 1)| ≤ 1 / 2 := by
       simpa [R, hsum, div_eq_mul_inv, mul_add, mul_assoc,
         mul_left_comm, mul_comm] using hround
-    rw [← sub_div, abs_div,
-      abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ q)]
+    have heq :
+        (R : ℝ) / (2 : ℝ) ^ q -
+            ((num : ℝ) / (den : ℝ) + 1) =
+          ((R : ℝ) -
+            (2 : ℝ) ^ q * ((num : ℝ) / (den : ℝ) + 1)) /
+            (2 : ℝ) ^ q := by
+      field_simp
+    rw [heq, abs_div,
+      abs_of_pos (by positivity : (0 : ℝ) < 2 ^ q)]
     calc
       |(R : ℝ) -
           (2 : ℝ) ^ q * ((num : ℝ) / (den : ℝ) + 1)| /
