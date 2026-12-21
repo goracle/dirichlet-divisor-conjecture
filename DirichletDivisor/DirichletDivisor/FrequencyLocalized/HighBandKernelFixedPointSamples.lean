@@ -805,12 +805,12 @@ theorem highBandKernelGridNodeCoordinate_eq_rational
         (highBandKernelGridNodeNumerator M j : ℝ) =
           4 * (j : ℝ) + 4 * (M : ℝ) := by
       simp [highBandKernelGridNodeNumerator, hcut]
-      push_cast
-      ring
     have hc : c = t + 4 / 3 := by
       dsimp [c, highBandKernelGridNodeDenominator]
-      rw [hnum, hperiod]
+      rw [hnum]
       dsimp [t]
+      rw [hperiod]
+      push_cast
       field_simp
       <;> ring
     have ht0 : 0 ≤ t := by
@@ -832,18 +832,17 @@ theorem highBandKernelGridNodeCoordinate_eq_rational
       dsimp [t]
       rw [hperiod]
       simp
-      ring
   · have hcut' : M < 2 * j := by omega
     have hnum :
         (highBandKernelGridNodeNumerator M j : ℝ) =
           4 * (j : ℝ) := by
       simp [highBandKernelGridNodeNumerator, hcut]
-      push_cast
-      ring
     have hc : c = t := by
       dsimp [c, highBandKernelGridNodeDenominator]
-      rw [hnum, hperiod]
+      rw [hnum]
       dsimp [t]
+      rw [hperiod]
+      push_cast
       field_simp
       <;> ring
     have htBound : 2 / 3 < t := by
