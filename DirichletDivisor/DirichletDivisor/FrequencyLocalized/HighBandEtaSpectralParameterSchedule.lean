@@ -460,7 +460,9 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
         (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (30 * lgN))).2
       have hA6 : (0 : ℝ) < (2 : ℝ) ^ (6 * lgN) := by positivity
       have hm := mul_le_mul_of_nonneg_left hangleBase hA6.le
-      linarith
+      have hl : (0 : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) * (lgN : ℝ) :=
+        mul_nonneg hA6.le (Nat.cast_nonneg lgN)
+      linarith [hl, hA6]
     exact (div_le_div_of_nonneg_right hmul (by positivity)).trans hdiv
   have hAngleSecond :
       1 / (2 * (2 : ℝ) ^ (36 * lgN)) ≤ 1 / 2 := by
@@ -1665,15 +1667,28 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_le
     _ ≤ 1 / (2 : ℝ) ^ (10 * lgN) +
         1 / (2 : ℝ) ^ (10 * lgN) :=
       add_le_add hExp'' hAngle
-    _ = 1 / (2 : ℝ) ^ (9 * lgN) := by
-      have hpow : 1 ≤ (2 : ℝ) ^ lgN := one_le_pow₀ (by norm_num)
+    _ ≤ 1 / (2 : ℝ) ^ (9 * lgN) := by
+      have h2 : (2 : ℝ) ≤ (2 : ℝ) ^ lgN := by
+        calc (2 : ℝ) = (2 : ℝ) ^ 1 := by norm_num
+          _ ≤ (2 : ℝ) ^ lgN :=
+            pow_le_pow_right₀ (by norm_num) (by omega)
       have hpowid :
           (2 : ℝ) ^ (10 * lgN) =
-            2 * (2 : ℝ) ^ (9 * lgN) := by
-        rw [show 10 * lgN = 9 * lgN + 1 by omega, pow_succ]
-        ring
-      rw [hpowid]
-      ring
+            (2 : ℝ) ^ (9 * lgN) * (2 : ℝ) ^ lgN := by
+        rw [← pow_add]
+        congr 1
+        omega
+      have hp9 : (0 : ℝ) < (2 : ℝ) ^ (9 * lgN) := by positivity
+      have hge : 2 * (2 : ℝ) ^ (9 * lgN) ≤ (2 : ℝ) ^ (10 * lgN) := by
+        have := mul_le_mul_of_nonneg_left h2 hp9.le
+        rw [hpowid]
+        linarith
+      have h1 := one_div_le_one_div_of_le
+        (by positivity : (0 : ℝ) < 2 * (2 : ℝ) ^ (9 * lgN)) hge
+      have h3 : 1 / (2 * (2 : ℝ) ^ (9 * lgN)) +
+          1 / (2 * (2 : ℝ) ^ (9 * lgN)) =
+          1 / (2 : ℝ) ^ (9 * lgN) := by ring
+      linarith
 
 /-! ## Outer signed-frequency phase precision -/
 
