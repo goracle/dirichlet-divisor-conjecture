@@ -291,7 +291,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     (N : ℕ) (hN : 2 ≤ N)
     (hTarget :
       highBandEtaSpectralGridTarget N ≤ N ^ 6) :
-    let λ := highBandEtaSpectralLogBits N
+    let lgN := highBandEtaSpectralLogBits N
     let r := highBandEtaSpectralGridExponent N
     let L := highBandEtaSpectralPrimitiveCutoff N
     let pArg := highBandEtaSpectralArgumentBits N
@@ -319,18 +319,18 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     highBandEtaSpectralArgumentBits,
     highBandEtaSpectralPiBits,
     highBandEtaSpectralRangeBits]
-  let λ : ℕ := Nat.clog 2 N
+  let lgN : ℕ := Nat.clog 2 N
   let r : ℕ := Nat.clog 2 (highBandEtaSpectralGridTarget N)
   let L : ℕ := highBandEtaSpectralPrimitiveCutoff N
-  let pArg : ℕ := 6 * λ
-  let p0 : ℕ := 30 * λ
-  let k : ℕ := 8 * λ + 12
+  let pArg : ℕ := 6 * lgN
+  let p0 : ℕ := 30 * lgN
+  let k : ℕ := 8 * lgN + 12
   let q : ℕ := p0 + k + 2
-  have hλ : 1 ≤ λ := by
-    dsimp [λ]
+  have hlgN : 1 ≤ lgN := by
+    dsimp [lgN]
     exact Nat.clog_pos Nat.one_lt_two (by omega)
-  have hNpow : N ≤ 2 ^ λ := by
-    dsimp [λ]
+  have hNpow : N ≤ 2 ^ lgN := by
+    dsimp [lgN]
     exact Nat.le_pow_clog Nat.one_lt_two N
   have hLtarget :
       L ≤ highBandEtaSpectralGridTarget N := by
@@ -338,18 +338,18 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     unfold highBandEtaSpectralGridTarget
     omega
   have hLnat : L ≤ N ^ 6 := hLtarget.trans hTarget
-  have hN6 : N ^ 6 ≤ 2 ^ (6 * λ) := by
+  have hN6 : N ^ 6 ≤ 2 ^ (6 * lgN) := by
     calc
-      N ^ 6 ≤ (2 ^ λ) ^ 6 :=
+      N ^ 6 ≤ (2 ^ lgN) ^ 6 :=
         Nat.pow_le_pow_left hNpow 6
-      _ = 2 ^ (6 * λ) := by
+      _ = 2 ^ (6 * lgN) := by
         rw [pow_mul']
-  have hLpowNat : L ≤ 2 ^ (6 * λ) := hLnat.trans hN6
+  have hLpowNat : L ≤ 2 ^ (6 * lgN) := hLnat.trans hN6
   have hLpow :
-      (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ) := by
+      (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) := by
     exact_mod_cast hLpowNat
-  have hrle : r ≤ 6 * λ := by
-    dsimp [r, λ]
+  have hrle : r ≤ 6 * lgN := by
+    dsimp [r, lgN]
     exact highBandEtaSpectralGridExponent_le_sixLogBits
       N hTarget
   have hMtarget :=
@@ -374,7 +374,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
   have hpArg : r ≤ pArg := by
     dsimp [pArg]
     exact hrle
-  have hqval : q = 38 * λ + 14 := by
+  have hqval : q = 38 * lgN + 14 := by
     dsimp [q, p0, k]
     omega
   have hrq : r ≤ q := by
@@ -385,7 +385,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     dsimp [pArg]
     omega
   have hrp0k : r ≤ p0 + k := by
-    rw [show p0 + k = 38 * λ + 12 by
+    rw [show p0 + k = 38 * lgN + 12 by
       dsimp [p0, k]
       omega]
     omega
@@ -400,59 +400,59 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     rw [hqval]
     omega
   have hRangeL : 16 * (L : ℝ) ≤ (2 : ℝ) ^ (k + 1) := by
-    have hexpNat : 6 * λ + 4 ≤ k + 1 := by
+    have hexpNat : 6 * lgN + 4 ≤ k + 1 := by
       dsimp [k]
       omega
     have hpowNat :
-        2 ^ (6 * λ + 4) ≤ 2 ^ (k + 1) :=
+        2 ^ (6 * lgN + 4) ≤ 2 ^ (k + 1) :=
       Nat.pow_le_pow_right (by omega : 0 < 2) hexpNat
     calc
       16 * (L : ℝ)
-          ≤ 16 * (2 : ℝ) ^ (6 * λ) :=
+          ≤ 16 * (2 : ℝ) ^ (6 * lgN) :=
             mul_le_mul_of_nonneg_left hLpow (by norm_num)
-      _ = (2 : ℝ) ^ (6 * λ + 4) := by
-            rw [show (6 * λ + 4 : ℕ) = 4 + 6 * λ by omega,
+      _ = (2 : ℝ) ^ (6 * lgN + 4) := by
+            rw [show (6 * lgN + 4 : ℕ) = 4 + 6 * lgN by omega,
               pow_add]
             norm_num
       _ ≤ (2 : ℝ) ^ (k + 1) := by
             exact_mod_cast hpowNat
   have hangleBaseNat :
-      40 * (30 * λ + 1) ≤ 2 ^ (24 * λ) :=
-    highBandEtaSpectral_linear_roundoff_bound λ hλ
+      40 * (30 * lgN + 1) ≤ 2 ^ (24 * lgN) :=
+    highBandEtaSpectral_linear_roundoff_bound lgN hlgN
   have hangleBase :
-      40 * (30 * (λ : ℝ) + 1) ≤
-        (2 : ℝ) ^ (24 * λ) := by
+      40 * (30 * (lgN : ℝ) + 1) ≤
+        (2 : ℝ) ^ (24 * lgN) := by
     exact_mod_cast hangleBaseNat
   have hAngleFirst :
-      20 * (L : ℝ) * (30 * (λ : ℝ) + 1) /
-          (2 : ℝ) ^ (30 * λ) ≤ 1 / 2 := by
+      20 * (L : ℝ) * (30 * (lgN : ℝ) + 1) /
+          (2 : ℝ) ^ (30 * lgN) ≤ 1 / 2 := by
     have hmul :
-        20 * (L : ℝ) * (30 * (λ : ℝ) + 1) ≤
-          20 * (2 : ℝ) ^ (6 * λ) * (30 * (λ : ℝ) + 1) :=
+        20 * (L : ℝ) * (30 * (lgN : ℝ) + 1) ≤
+          20 * (2 : ℝ) ^ (6 * lgN) * (30 * (lgN : ℝ) + 1) :=
       mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hLpow (by norm_num))
         (by positivity)
     have hexp :
-        (2 : ℝ) ^ (30 * λ) =
-          (2 : ℝ) ^ (6 * λ) * (2 : ℝ) ^ (24 * λ) := by
+        (2 : ℝ) ^ (30 * lgN) =
+          (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (24 * lgN) := by
       rw [← pow_add]
       congr 1
       omega
     have hdiv :
-        20 * (2 : ℝ) ^ (6 * λ) * (30 * (λ : ℝ) + 1) /
-            (2 : ℝ) ^ (30 * λ) ≤ 1 / 2 := by
+        20 * (2 : ℝ) ^ (6 * lgN) * (30 * (lgN : ℝ) + 1) /
+            (2 : ℝ) ^ (30 * lgN) ≤ 1 / 2 := by
       rw [hexp]
       apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-        (2 : ℝ) ^ (6 * λ) * (2 : ℝ) ^ (24 * λ))).2
+        (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (24 * lgN))).2
       nlinarith [hangleBase,
-        show 0 < (2 : ℝ) ^ (6 * λ) by positivity]
+        show 0 < (2 : ℝ) ^ (6 * lgN) by positivity]
     exact (div_le_div_of_nonneg_right hmul (by positivity)).trans hdiv
   have hAngleSecond :
-      1 / (2 * (2 : ℝ) ^ (30 * λ)) ≤ 1 / 2 := by
-    have hpow : 1 ≤ (2 : ℝ) ^ (30 * λ) :=
+      1 / (2 * (2 : ℝ) ^ (30 * lgN)) ≤ 1 / 2 := by
+    have hpow : 1 ≤ (2 : ℝ) ^ (30 * lgN) :=
       one_le_pow₀ (by norm_num)
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-      2 * (2 : ℝ) ^ (30 * λ))).2
+      2 * (2 : ℝ) ^ (30 * lgN))).2
     nlinarith
   have hAngleSmall :
       20 * (L : ℝ) * ((p0 : ℝ) + 1) / (2 : ℝ) ^ p0 +
@@ -491,17 +491,17 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
       (2 * ((2 ^ (r + 1) : ℕ) : ℝ))
     nlinarith
   exact ⟨hrpos,
-    by simpa [r, pArg, λ] using hpArg,
-    by simpa [r, q, λ] using hrq,
-    by simpa [pArg, q, λ] using hqp,
-    by simpa [r, p0, k, λ] using hrp0k,
-    by simpa [p0, k, λ] using hp0k,
-    by simpa [q, p0, k, λ] using hq8,
-    by simpa [r, q, λ] using hsize,
-    by simpa [L, k, λ] using hRangeL,
-    by simpa [L, p0, λ] using hAngleSmall,
-    by simpa [L, r, λ] using hcut,
-    by simpa [L, r, λ] using hgrid,
+    by simpa [r, pArg, lgN] using hpArg,
+    by simpa [r, q, lgN] using hrq,
+    by simpa [pArg, q, lgN] using hqp,
+    by simpa [r, p0, k, lgN] using hrp0k,
+    by simpa [p0, k, lgN] using hp0k,
+    by simpa [q, p0, k, lgN] using hq8,
+    by simpa [r, q, lgN] using hsize,
+    by simpa [L, k, lgN] using hRangeL,
+    by simpa [L, p0, lgN] using hAngleSmall,
+    by simpa [L, r, lgN] using hcut,
+    by simpa [L, r, lgN] using hgrid,
     by simpa [r] using hA⟩
 
 end ThreeTen
