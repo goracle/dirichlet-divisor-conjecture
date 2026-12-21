@@ -373,6 +373,27 @@ theorem highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
   exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
     x (w + Nat.clog 2 C) (h.trans hscale)
 
+/-- Absorb the final rounding-unit additive term into one extra
+binary coefficient bit. -/
+theorem highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
+    (x : ℤ) (C p : ℕ)
+    (h : |(x : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ p + 1) :
+    highBandEtaSpectralSignedIntegerBitLength x ≤
+      p + Nat.clog 2 (C + 1) + 1 := by
+  have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ p :=
+    one_le_pow₀ (by norm_num)
+  have hbound :
+      |(x : ℝ)| ≤ (C + 1 : ℕ) * (2 : ℝ) ^ p := by
+    calc
+      |(x : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ p + 1 := h
+      _ ≤ (C : ℝ) * (2 : ℝ) ^ p + (2 : ℝ) ^ p := by
+        nlinarith [hscale]
+      _ = (C + 1 : ℕ) * (2 : ℝ) ^ p := by
+        push_cast
+        ring
+  exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+    x (C + 1) p hbound
+
 /-- The exact integer product temporary has width at most the sum of
 the operand precisions plus the logarithmic coefficient overhead. -/
 theorem highBandEtaSpectralIntegerProductBitLength_le
@@ -725,6 +746,50 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
   unfold highBandEtaSpectralCoordinateMagnitude
   exact max_le (by simpa [scale] using hRe)
     (by simpa [scale] using hIm)
+
+/-- The two stored coordinates after GFx.mulR also have explicit
+widths, including the one-unit rounding allowance. -/
+theorem highBandEtaSpectralMulRCoordinateBitLengths_le
+    (p : ℕ) (a b : GFx) (A B : ℕ)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      (A : ℝ) * (2 : ℝ) ^ p)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      (B : ℝ) * (2 : ℝ) ^ p) :
+    highBandEtaSpectralSignedIntegerBitLength (GFx.mulR p a b).re ≤
+      p + Nat.clog 2 (2 * A * B + 1) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (GFx.mulR p a b).im ≤
+      p + Nat.clog 2 (2 * A * B + 1) + 1 := by
+  have hmul :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_le
+      p a b (A : ℝ) (B : ℝ) (by positivity) (by positivity) ha hb
+  have hRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (GFx.mulR p a b) (2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ p + 1) hmul
+  have hIm :=
+    highBandEtaSpectralCoordinateMagnitude_im_le
+      (GFx.mulR p a b) (2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ p + 1) hmul
+  have hRe' :
+      |((GFx.mulR p a b).re : ℝ)| ≤
+        (2 * A * B : ℕ) * (2 : ℝ) ^ p + 1 := by
+    calc
+      _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ p + 1 := hRe
+      _ = (2 * A * B : ℕ) * (2 : ℝ) ^ p + 1 := by
+        push_cast
+        ring
+  have hIm' :
+      |((GFx.mulR p a b).im : ℝ)| ≤
+        (2 * A * B : ℕ) * (2 : ℝ) ^ p + 1 := by
+    calc
+      _ ≤ 2 * (A : ℝ) * (B : ℝ) * (2 : ℝ) ^ p + 1 := hIm
+      _ = (2 * A * B : ℕ) * (2 : ℝ) ^ p + 1 := by
+        push_cast
+        ring
+  exact ⟨
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
+      (GFx.mulR p a b).re (2 * A * B) p hRe',
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
+      (GFx.mulR p a b).im (2 * A * B) p hIm'
+  ⟩
 
 /-- Multiplication by a word on either coordinate axis uses only
 one integer product in each output coordinate. This sharper estimate is
