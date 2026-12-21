@@ -432,11 +432,10 @@ theorem highBandEtaSpectralFixedPointDFTSum_error
           AddCircle highBandEtaPeriod))
       εη εχ H hεη hεχ hH
       (hetaBound j hj)
-      (by simpa using
-        (AddCircle.fourier_norm
-          (n := -m)
-          (x := (bumpMassGridPoint r pArg j :
-            AddCircle highBandEtaPeriod))))
+      (by
+        first
+          | exact Circle.norm_coe _
+          | (rw [AddCircle.fourier_apply]; exact Circle.norm_coe _))
       (by simpa [q] using hsample j hj)
       (by simpa [q] using hphase j hj)
   have hdiff :
