@@ -43,3 +43,5 @@ New file (source-complete, pending user build): `QuadHalfLineAsymp`. For `a < 0`
 ## Progress log (2026-12-21, QuadOuterLeading)
 
 New file (source-complete, pending user build): `QuadOuterLeading`. `quadOuter_leading_replace`: on an outer `y`-piece `[a,b]` inside `[0,K]` where `alpha - theta y <= -g < 0`, replacing `V(alpha - theta y, beta)` by the leading term `quadLeadingTerm = 1/(2 pi i (theta y - alpha))` costs at most `K^j (b-a) 2 (4 pi beta)^-2 / (g/(2 beta))^3`. Remaining for this branch: the window-end regime `|2 beta w - (alpha - theta y)| < g0`, the positive-`a` side, and integrating `y^j e(c y^3) / (alpha - theta y)` against the Airy phase.
+
+`QuadHalfLineAsymp` also has the `a > 0` side (`quadHalfLineValue_pos_first_order`): `V(a,beta) = 2 e(a^2/4beta) F_inf - 1/(2 pi i a) + O(beta/a^3)` (full Gaussian value plus the endpoint term). Both signs now have explicit first-order forms.
