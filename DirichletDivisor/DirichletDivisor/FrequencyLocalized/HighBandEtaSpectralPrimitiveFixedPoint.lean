@@ -517,7 +517,7 @@ theorem highBandEtaSpectralPositiveModeScalar_error
             ‖val q inv -
               (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ := by
           apply add_le_add hround
-          rw [hunit, ← mul_sub]
+          rw [hunit, ← mul_sub, norm_mul, hunitNorm, one_mul]
     _ ≤ 1 / 2 ^ q +
           (1 / 2 ^ q +
             (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q)) := by
@@ -554,7 +554,7 @@ theorem highBandEtaSpectralNegativeModeScalar_error
             ‖val q inv -
               (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ := by
           apply add_le_add hround
-          rw [hunit, ← mul_sub]
+          rw [hunit, ← mul_sub, norm_mul, hunitNorm, one_mul]
     _ ≤ 1 / 2 ^ q +
           (1 / 2 ^ q +
             (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q)) := by
