@@ -107,6 +107,7 @@ import DirichletDivisor.FrequencyLocalized.QuadCentral
 import DirichletDivisor.FrequencyLocalized.QuadFresnelExact
 import DirichletDivisor.FrequencyLocalized.QuadFresnelLinear
 import DirichletDivisor.FrequencyLocalized.QuadOuterEval
+import DirichletDivisor.FrequencyLocalized.QuadOuterAiry
 import DirichletDivisor.FrequencyLocalized.FirstDerivativeTest
 import DirichletDivisor.FrequencyLocalized.SecondDerivativeTest
 import DirichletDivisor.FrequencyLocalized.ThirdDerivativeTest
