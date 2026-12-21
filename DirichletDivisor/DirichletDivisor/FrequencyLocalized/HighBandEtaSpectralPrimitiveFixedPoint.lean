@@ -1732,12 +1732,85 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_uniform_error
           mul_le_mul_of_nonneg_right hm hphaseFactor
         _ = 20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 := by ring
     linarith
-  exact highBandEtaSpectralFixedPointFourierCoeff_error_of_fourier_samples
-    r pArg p0 k L m hr hrArg hrq hqp hbudget hA hsmall hsize
-    hRange hAngleSmall hp0 hcut hgrid hm
-    |> (fun h => by
-      simpa [highBandEtaSpectralPrimitiveCoefficientErrorBound,
-        highBandEtaSpectralPrimitivePhaseErrorBound] using h)
-
+  let q : ℕ := p0 + k + 2
+  let η : ℝ := highBandEtaDyadicFourierError pArg pArg q r
+  let δm : ℝ :=
+    20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+      1 / (2 * 2 ^ p0)
+  let δL : ℝ :=
+    20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+      1 / (2 * 2 ^ p0)
+  let e0 : ℝ :=
+    realExpSquareError q
+      ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k
+  let χm : ℝ := e0 + 2 * δm
+  let χL : ℝ := e0 + 2 * δL
+  let Em : ℝ := η * (1 + χm) + 4 * χm
+  let EL : ℝ := η * (1 + χL) + 4 * χL
+  have hη : 0 ≤ η := by
+    dsimp [η]
+    exact highBandEtaDyadicFourierError_nonneg pArg pArg q r
+  have hχ : χm ≤ χL := by
+    have hδ : δm ≤ δL := by
+      dsimp [δm, δL]
+      calc
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+            1 / (2 * 2 ^ p0)
+            = |(m : ℝ)| *
+                (20 * ((p0 : ℝ) + 1) / 2 ^ p0) +
+                1 / (2 * 2 ^ p0) := by ring
+        _ ≤ (L : ℝ) *
+                (20 * ((p0 : ℝ) + 1) / 2 ^ p0) +
+                1 / (2 * 2 ^ p0) := by
+          apply add_le_add_right
+          exact mul_le_mul_of_nonneg_right hm (by positivity)
+        _ = 20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                1 / (2 * 2 ^ p0) := by ring
+    dsimp [χm, χL]
+    exact add_le_add_left (mul_le_mul_of_nonneg_left hδ (by norm_num)) e0
+  have hE : Em ≤ EL := by
+    dsimp [Em, EL]
+    have hfirst :
+        η * (1 + χm) ≤ η * (1 + χL) :=
+      mul_le_mul_of_nonneg_left (add_le_add_left hχ 1) hη
+    have hsecond : 4 * χm ≤ 4 * χL :=
+      mul_le_mul_of_nonneg_left hχ (by norm_num)
+    exact add_le_add hfirst hsecond
+  have hfixed :=
+    highBandEtaSpectralFixedPointFourierCoeff_error_of_fourier_samples
+      r pArg p0 k L m hr hrArg hrq hqp hbudget hA hsmall hsize
+      hRange hAngleSmall hp0 hcut hgrid hm
+  have hfixed' :
+      ‖val q
+          (highBandEtaSpectralFixedPointDFTCoefficient
+            r pArg p0 k m) -
+        highBandEtaPeriodicFourierCoeff m‖ ≤
+      1 / 2 ^ q +
+        2 * (1 / 2 ^ q + Em) +
+        4 * (2 ^ (r + 1) : ℝ) / (2 * 2 ^ q) +
+        2 ^ 16 *
+          Real.exp (-Real.sqrt
+            ((2 ^ (r + 1) - (L + 1) : ℕ) : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+    simpa [q, η, δm, e0, χm, Em] using hfixed
+  have htarget :
+      1 / 2 ^ q +
+        2 * (1 / 2 ^ q + Em) +
+        4 * (2 ^ (r + 1) : ℝ) / (2 * 2 ^ q) +
+        2 ^ 16 *
+          Real.exp (-Real.sqrt
+            ((2 ^ (r + 1) - (L + 1) : ℕ) : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) ≤
+      1 / 2 ^ q +
+        2 * (1 / 2 ^ q + EL) +
+        4 * (2 ^ (r + 1) : ℝ) / (2 * 2 ^ q) +
+        2 ^ 16 *
+          Real.exp (-Real.sqrt
+            ((2 ^ (r + 1) - (L + 1) : ℕ) : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+    linarith
+  have hresult := hfixed'.trans htarget
+  simpa [highBandEtaSpectralPrimitiveCoefficientErrorBound,
+    highBandEtaSpectralPrimitivePhaseErrorBound, q, χL, EL, η] using hresult
 end ThreeTen
 end DirichletDivisor
