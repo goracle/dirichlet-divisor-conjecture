@@ -103,7 +103,9 @@ theorem highBandEtaSpectral_nodeCount_le_scale (N : ℕ) (hN : 2 ≤ N) :
     calc
       (highBandKernelDyadicNodeCount (N : ℝ) : ℝ)
           < 256 * (Real.log (N : ℝ)) ^ 2 + 1 :=
-        highBandKernelDyadicNodeCount_upper (N : ℝ)
+        (by
+          unfold highBandKernelDyadicNodeCount
+          exact Nat.ceil_lt_add_one (by positivity))
       _ ≤ 256 * ((highBandEtaSpectralScaleParameter N : ℕ) : ℝ) ^ 2 + 1 := by
         linarith [hsq]
       _ ≤ ((257 * highBandEtaSpectralScaleParameter N ^ 2 + 1 : ℕ) : ℝ) := by
@@ -113,6 +115,30 @@ theorem highBandEtaSpectral_nodeCount_le_scale (N : ℕ) (hN : 2 ≤ N) :
       257 * highBandEtaSpectralScaleParameter N ^ 2 + 1 := by
     exact_mod_cast hreal
   exact Nat.lt_succ_iff.mp hnat
+
+/-- Pure arithmetic for the cutoff scaling. -/
+theorem highBandEtaSpectral_dim_arith_L {T c S B : ℕ} (hS : 0 < S ^ 2)
+    (hL : c ≤ T + 90000 * S ^ 2) (hB : T + 90000 ≤ B) :
+    c ≤ B * S ^ 2 := by
+  calc
+    c ≤ T + 90000 * S ^ 2 := hL
+    _ ≤ T * S ^ 2 + 90000 * S ^ 2 :=
+      Nat.add_le_add_right (Nat.le_mul_of_pos_right _ hS) _
+    _ = (T + 90000) * S ^ 2 := by ring
+    _ ≤ B * S ^ 2 := Nat.mul_le_mul_right _ hB
+
+/-- Pure arithmetic for the grid scaling. -/
+theorem highBandEtaSpectral_dim_arith_grid {G Gt K S B : ℕ} (hS : 0 < S ^ 2)
+    (hG : G ≤ 4 * Gt) (hT : Gt ≤ K + 180000 * S ^ 2)
+    (hB : 4 * K + 720000 ≤ B) : G ≤ B * S ^ 2 := by
+  calc
+    G ≤ 4 * Gt := hG
+    _ ≤ 4 * (K + 180000 * S ^ 2) := Nat.mul_le_mul_left 4 hT
+    _ = 4 * K + 720000 * S ^ 2 := by ring
+    _ ≤ 4 * K * S ^ 2 + 720000 * S ^ 2 :=
+      Nat.add_le_add_right (Nat.le_mul_of_pos_right _ hS) _
+    _ = (4 * K + 720000) * S ^ 2 := by ring
+    _ ≤ B * S ^ 2 := Nat.mul_le_mul_right _ hB
 
 /-- The selected primitive cutoff, spectral DFT grid and outer trapezoid
 node count are all bounded by one absolute constant times
@@ -186,37 +212,14 @@ theorem highBandEtaSpectralScheduleDimensionBounds
   have hB_nodes : 257 ≤ highBandEtaSpectralDimensionConstant := by
     dsimp only [highBandEtaSpectralDimensionConstant]
     exact le_trans (le_max_right _ _) (le_max_right _ _)
-  generalize highBandEtaSpectralFixedPointCutoffThreshold +
-    highBandEtaSpectralAliasCutoff + 2 ^ 20 + 1 = K at hTarget hB_grid
-  have hGrid :
-      highBandEtaSpectralGridSize N ≤ 4 * K + 720000 * S ^ 2 :=
-    calc
-      highBandEtaSpectralGridSize N
-          ≤ 4 * highBandEtaSpectralGridTarget N := hGridLt.le
-      _ ≤ 4 * (K + 180000 * S ^ 2) := Nat.mul_le_mul_left 4 hTarget
-      _ = 4 * K + 720000 * S ^ 2 := by ring
   have hLscaled :
       highBandEtaSpectralPrimitiveCutoff N ≤
-        highBandEtaSpectralDimensionConstant * S ^ 2 := by
-    calc
-      highBandEtaSpectralPrimitiveCutoff N
-          ≤ highBandEtaSpectralFixedPointCutoffThreshold + 90000 * S ^ 2 := hL
-      _ ≤ highBandEtaSpectralFixedPointCutoffThreshold * S ^ 2 + 90000 * S ^ 2 :=
-        Nat.add_le_add_right
-          (Nat.le_mul_of_pos_right _ hS2') _
-      _ = (highBandEtaSpectralFixedPointCutoffThreshold + 90000) * S ^ 2 := by ring
-      _ ≤ highBandEtaSpectralDimensionConstant * S ^ 2 :=
-        Nat.mul_le_mul_right _ hB_L
+        highBandEtaSpectralDimensionConstant * S ^ 2 :=
+    highBandEtaSpectral_dim_arith_L hS2' hL hB_L
   have hGridScaled :
       highBandEtaSpectralGridSize N ≤
-        highBandEtaSpectralDimensionConstant * S ^ 2 := by
-    calc
-      highBandEtaSpectralGridSize N ≤ 4 * K + 720000 * S ^ 2 := hGrid
-      _ ≤ 4 * K * S ^ 2 + 720000 * S ^ 2 :=
-        Nat.add_le_add_right (Nat.le_mul_of_pos_right _ hS2') _
-      _ = (4 * K + 720000) * S ^ 2 := by ring
-      _ ≤ highBandEtaSpectralDimensionConstant * S ^ 2 :=
-        Nat.mul_le_mul_right _ hB_grid
+        highBandEtaSpectralDimensionConstant * S ^ 2 :=
+    highBandEtaSpectral_dim_arith_grid hS2' hGridLt.le hTarget hB_grid
   exact ⟨hLscaled, hGridScaled, hnodes.trans (Nat.mul_le_mul_right _ hB_nodes)⟩
 
 /-- The actual precision schedule is linear in the logarithmic scale:
