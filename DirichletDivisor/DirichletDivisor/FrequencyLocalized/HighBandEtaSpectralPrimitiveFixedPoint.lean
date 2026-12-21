@@ -650,14 +650,14 @@ theorem mulR_mulR_error
       ≤ ‖val q (mulR q ab c) - val q ab * val q c‖ +
           ‖val q ab * val q c - A * B * C‖ :=
         norm_sub_le_norm_sub_add_norm_sub _ _ _
-    _ ≤ 1 / 2 ^ q + εab * (Mc + εc) + Ma * Mb * εc :=
+    _ ≤ 1 / 2 ^ q + (εab * (Mc + εc) + Ma * Mb * εc) :=
       add_le_add (mulR_error q ab c) hlast
     _ = 1 / 2 ^ q +
         (1 / 2 ^ q + εa * (Mb + εb) + Ma * εb) *
           (Mc + εc) +
         Ma * Mb * εc := by
       simp [εab]
-      ring
+      try ring
 
 end GFx
 
