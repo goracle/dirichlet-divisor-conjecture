@@ -74,6 +74,7 @@ import DirichletDivisor.FrequencyLocalized.CubicTotalCalls
 import DirichletDivisor.FrequencyLocalized.LowModeTotalCalls
 import DirichletDivisor.FrequencyLocalized.LowMidOracleLedger
 import DirichletDivisor.FrequencyLocalized.LowMidEvalCost
+import DirichletDivisor.FrequencyLocalized.LowMidBitCost
 import DirichletDivisor.FrequencyLocalized.LowEvaluatorContract
 import DirichletDivisor.FrequencyLocalized.MidEvaluatorContract
 import DirichletDivisor.FrequencyLocalized.MomentOracle
