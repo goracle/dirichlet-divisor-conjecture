@@ -1651,8 +1651,8 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
         2 ^ 22 / (2 : ℝ) ^ (3 * lgN) := by
     unfold highBandEtaSpectralPrimitiveFixedPointErrorBound
     dsimp [q, E]
-    have hzero' := by simpa [q, E] using hzero
-    have hmode' := by simpa [q, E] using hmode
+    have hzero' := by simpa only [q, E] using hzero
+    have hmode' := by simpa only [q, E] using hmode
     have htwice :
         2 * (L : ℝ) * (2 ^ 20 / (2 : ℝ) ^ (9 * lgN)) ≤
           2 ^ 21 / (2 : ℝ) ^ (3 * lgN) := by
