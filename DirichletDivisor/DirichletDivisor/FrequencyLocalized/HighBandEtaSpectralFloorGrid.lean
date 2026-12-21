@@ -1915,5 +1915,143 @@ theorem highBandEtaSpectralKernelNodeWeightErrorBound_le
           (3 * highBandEtaSpectralLogBits N) := by
         rfl
 
+
+
+/-- The complete fixed-point arithmetic remainder at a kernel node is
+O(2^(-3 log₂N)); it includes the primitive-derived weight and signed phase
+certificates as well as the final fixed-point product rounding. -/
+theorem highBandEtaSpectralKernelArithmeticRemainder_le
+    (N : ℕ) (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
+    highBandEtaSpectralKernelArithmeticRemainder N ≤
+      2 ^ 31 / (2 : ℝ) ^
+        (3 * highBandEtaSpectralLogBits N) := by
+  let λ := highBandEtaSpectralLogBits N
+  let E : ℝ := 1 / (2 : ℝ) ^ (3 * λ)
+  let werr := highBandEtaSpectralKernelNodeWeightErrorBound
+    (highBandEtaSpectralGridExponent N)
+    (highBandEtaSpectralArgumentBits N)
+    (highBandEtaSpectralPiBits N)
+    (highBandEtaSpectralRangeBits N)
+    (highBandEtaSpectralPrimitiveCutoff N)
+  let perr := highBandEtaSpectralPrimitivePhaseErrorBound
+    (highBandEtaSpectralPiBits N)
+    (highBandEtaSpectralRangeBits N)
+    (highBandEtaSpectralPhaseModeCutoff N)
+  let q := highBandEtaSpectralOutputBits N
+  have hλ : 10 ≤ λ := highBandEtaSpectralLogBits_ge_ten N hN
+  have hwerr : werr ≤ 2 ^ 27 * E := by
+    simpa [werr, E, λ,
+      highBandEtaSpectralGridExponent,
+      highBandEtaSpectralArgumentBits,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits,
+      highBandEtaSpectralPrimitiveCutoff] using
+      highBandEtaSpectralKernelNodeWeightErrorBound_le N hN hTarget
+  have hphaseCut :
+      (highBandEtaSpectralPhaseModeCutoff N : ℝ) ≤
+        (2 : ℝ) ^
+          (6 * highBandEtaSpectralLogBits N + 5) :=
+    highBandEtaSpectralPhaseModeCutoff_le_dyadic N (by omega)
+  have hphase :
+      perr ≤ E := by
+    have h := highBandEtaSpectralPrimitivePhaseErrorBound_le
+      N (highBandEtaSpectralPhaseModeCutoff N) hN hphaseCut
+    have hstrong :
+        1 / (2 : ℝ) ^
+            (9 * highBandEtaSpectralLogBits N) ≤ E := by
+      dsimp [E]
+      apply one_div_le_one_div_of_le (by positivity)
+      apply Real.rpow_le_rpow_of_exponent_le
+      · norm_num
+      · omega
+    exact (by simpa [perr] using h).trans hstrong
+  have hq : q = 52 * λ + 14 := by
+    rw [highBandEtaSpectralOutputBits_eq]
+    rfl
+  have hround : 1 / (2 : ℝ) ^ q ≤ E := by
+    dsimp [E]
+    apply one_div_le_one_div_of_le (by positivity)
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by omega : 0 < 2)
+        (by rw [hq]; omega))
+  have hphaseOne : perr ≤ 1 := by
+    have hE : E ≤ 1 := by
+      dsimp [E]
+      apply (div_le_one (by positivity)).2
+      positivity
+    exact hphase.trans hE
+  have hweightFactor : 1 + perr ≤ 2 := by linarith
+  have hphaseFactor : 9 / 4 * perr ≤ 3 * E := by
+    calc
+      9 / 4 * perr ≤ 9 / 4 * E :=
+        mul_le_mul_of_nonneg_left hphase (by norm_num)
+      _ ≤ 3 * E := by nlinarith [show 0 ≤ E from by positivity]
+  have hweightTerm :
+      werr * (1 + perr) ≤ 2 ^ 28 * E := by
+    calc
+      werr * (1 + perr)
+          ≤ (2 ^ 27 * E) * (1 + perr) :=
+        mul_le_mul_of_nonneg_right hwerr (by positivity)
+      _ ≤ (2 ^ 27 * E) * 2 :=
+        mul_le_mul_of_nonneg_left hweightFactor (by positivity)
+      _ = 2 ^ 28 * E := by ring
+  have hinside :
+      1 / (2 : ℝ) ^ q +
+        werr * (1 + perr) + 9 / 4 * perr ≤
+      2 ^ 29 * E := by
+    calc
+      _ ≤ E + 2 ^ 28 * E + 3 * E :=
+        add_le_add (add_le_add hround hweightTerm) hphaseFactor
+      _ ≤ 2 ^ 29 * E := by nlinarith
+  unfold highBandEtaSpectralKernelArithmeticRemainder
+  dsimp [werr, perr, q, λ, E]
+  have hnonneg : 0 ≤
+      1 / (2 : ℝ) ^ (highBandEtaSpectralOutputBits N) +
+        highBandEtaSpectralKernelNodeWeightErrorBound
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N)
+          (highBandEtaSpectralPrimitiveCutoff N) *
+          (1 +
+            highBandEtaSpectralPrimitivePhaseErrorBound
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralRangeBits N)
+              (highBandEtaSpectralPhaseModeCutoff N)) +
+        9 / 4 *
+          highBandEtaSpectralPrimitivePhaseErrorBound
+            (highBandEtaSpectralPiBits N)
+            (highBandEtaSpectralRangeBits N)
+            (highBandEtaSpectralPhaseModeCutoff N) := by
+    positivity
+  have hfactor : (4 / 3 : ℝ) ≤ 2 := by norm_num
+  calc
+    (4 / 3 : ℝ) *
+        (1 / (2 : ℝ) ^ (highBandEtaSpectralOutputBits N) +
+          highBandEtaSpectralKernelNodeWeightErrorBound
+            (highBandEtaSpectralGridExponent N)
+            (highBandEtaSpectralArgumentBits N)
+            (highBandEtaSpectralPiBits N)
+            (highBandEtaSpectralRangeBits N)
+            (highBandEtaSpectralPrimitiveCutoff N) *
+            (1 +
+              highBandEtaSpectralPrimitivePhaseErrorBound
+                (highBandEtaSpectralPiBits N)
+                (highBandEtaSpectralRangeBits N)
+                (highBandEtaSpectralPhaseModeCutoff N)) +
+          9 / 4 *
+            highBandEtaSpectralPrimitivePhaseErrorBound
+              (highBandEtaSpectralPiBits N)
+              (highBandEtaSpectralRangeBits N)
+              (highBandEtaSpectralPhaseModeCutoff N))
+      ≤ 2 * (2 ^ 29 * E) := by
+        exact mul_le_mul_of_nonneg_left hinside (by norm_num)
+    _ = 2 ^ 30 * E := by ring
+    _ ≤ 2 ^ 31 * E := by
+      nlinarith [show 0 ≤ E from by positivity]
+    _ = 2 ^ 31 / (2 : ℝ) ^
+          (3 * highBandEtaSpectralLogBits N) := by rfl
+
 end ThreeTen
 end DirichletDivisor
