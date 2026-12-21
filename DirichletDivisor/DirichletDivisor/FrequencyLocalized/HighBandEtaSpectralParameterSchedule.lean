@@ -688,16 +688,13 @@ theorem highBandEtaSpectralArgumentArithmeticBudget
     exact_mod_cast hlinearNat
   have hq : highBandEtaSpectralOutputBits N = 38 * lgN + 14 := by
     rw [highBandEtaSpectralOutputBits_eq]
-    rfl
   have hp : highBandEtaSpectralArgumentBits N = 6 * lgN := by
     rfl
   have hfour :
       (4 : ℝ) ^ (2 * (6 * lgN)) = (2 : ℝ) ^ (24 * lgN) := by
-    calc
-      (4 : ℝ) ^ (2 * (6 * lgN))
-          = ((2 : ℝ) ^ 2) ^ (12 * lgN) := by norm_num
-      _ = (2 : ℝ) ^ (2 * (12 * lgN)) := by rw [pow_mul]
-      _ = (2 : ℝ) ^ (24 * lgN) := by congr 1 <;> omega
+    rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num, ← pow_mul]
+    congr 1
+    omega
   have hfactor :
       2 * (((38 * lgN + 14 : ℕ) : ℝ) + 4) + 1 =
         76 * (lgN : ℝ) + 37 := by
