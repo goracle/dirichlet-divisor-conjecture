@@ -71,7 +71,7 @@
 > `highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights`
 > therefore no longer needs an externally supplied per-node weight table.
 >
-> The last numerical table has also been constructed for dyadic-rational
+> The last numerical table was constructed first for dyadic-rational
 > frequencies. `highBandKernelGridPhaseNumerator` forms the rounded
 > rational node angle using the fixed-point Machin approximation to pi;
 > `highBandKernelFixedPointPhaseFromDyadicFrequency` evaluates a
@@ -79,22 +79,37 @@
 > theorem includes the pi-series remainder, rounded-division ulp, and
 > accumulated square error. The composite
 > `highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights_and_dyadic_frequency`
-> now feeds both generated weight and phase tables into the actual
-> trapezoid ledger for `xi = X/2^s), under explicit range and precision
-> hypotheses. At this interface the only remaining inputs are global
-> precision/range choices; there are no per-node weight or phase oracles.
+> feeds both generated weight and phase tables into the actual trapezoid
+> ledger for `xi = X/2^s`, under explicit range and precision hypotheses.
 >
-> Remaining high-mode work: (1) convert the actual input frequencies to a
-> dyadic rational representation with a certified error small enough for
-> the kernel Lipschitz bound; (2) choose (r,pArg,p0,k,s,q) explicitly as
-> functions of (N) to meet the (N^{-2}) kernel-error target and the
-> existing pair multiplier; (3) prove the bit-cost ledger for the integer
-> division, fixed-point pi, bump and primitive table, reciprocal-square,
-> exponential initialization, and repeated squaring; and (4) plug that
-> numerical evaluator into the once-per-product pair ledger. This new
-> source batch and its umbrella import remain build-pending: the user's
-> preceding green build predates these edits, and no Lean build has been run
-> in this session.
+> **Arbitrary-frequency and pair-ledger bridge (source committed
+> 2026-12-20; build validation pending):** the actual frequencies in the
+> high-band pair sum are arbitrary reals, but
+> `HighBandKernelGridApproximation.lean` already provides the canonical
+> floor grid with mesh (1/q) and kernel error (12\pi/q). The new
+> `highBandKernelFixedPointDyadicFloorGridValue` chooses (q=2^s), so
+> every floor-grid point is exactly a dyadic rational and can use the
+> generated phase table. Its frequency magnitude is bounded by
+> (U+2^{-s}), which is carried into both the alias separation and the
+> phase-angle range conditions. The theorem
+> `highBandKernelFixedPointDyadicFloorGrid_uniform_error` gives a
+> frequency-independent error bound for every real (|\xi|\le U), adding
+> the (12\pi 2^{-s}) interpolation error to the Fourier alias, weight,
+> primitive, and phase arithmetic errors.
+>
+> The theorem
+> `highBandDyadicInteriorPairSet_fourierFixedPoint_sum_error` now
+> propagates this generated evaluator through the actual dyadic interior
+> product-fiber sums, charging the common once-per-product pair set once.
+> Thus the high-band numerical evaluator is now connected to the analytic
+> pair ledger at the source-theorem level; the remaining work is to choose
+> `r,pArg,p0,k,s,q` explicitly as functions of (N) to meet the (N^{-2})
+> kernel-error target and existing pair multiplier, and to prove the bit-cost
+> ledger for the integer divisions, fixed-point pi, bump and primitive
+> tables, reciprocal-squares, exponential initialization, and repeated
+> squaring. This entire source batch and the umbrella import remain
+> build-pending: the user's preceding green build predates these edits, and
+> no Lean build has been run in this session.
 >
 > **Live high-mode frontier:** the current tree additionally has
 > `highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes`, which
