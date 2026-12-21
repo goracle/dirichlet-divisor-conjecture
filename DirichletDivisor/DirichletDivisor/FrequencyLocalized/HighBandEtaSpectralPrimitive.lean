@@ -490,7 +490,7 @@ theorem highBandEtaFourierCoeff_abs_lower_bound_uniform :
     nlinarith
   have hinv :
       (((t : ℝ) ^ 2)⁻¹) ≤ (((j + 1 : ℝ) ^ 2)⁻¹) :=
-    one_div_le_one_div_of_le (by positivity) hsq
+    inv_anti₀ (by positivity) hsq
   have hcoeff := highBandEtaPeriodicFourierCoeff_norm_le n
   calc
     ‖highBandEtaPeriodicFourierCoeff n‖
