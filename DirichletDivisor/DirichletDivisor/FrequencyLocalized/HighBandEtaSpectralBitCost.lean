@@ -1509,6 +1509,169 @@ theorem highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_sch
       hX hStart
   simpa [two_mul] using hsum
 
+/-- The positive integration scalar has O(2^q) integer coordinates.
+Its exact complex value has norm at most one, and its scheduled arithmetic
+error is at most one. -/
+theorem highBandEtaSpectralPositiveModeScalar_coordinateMagnitude_le_of_schedule
+    (N m : ℕ) (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralPositiveModeScalar
+          (highBandEtaSpectralOutputBits N) m) ≤
+      2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let q := highBandEtaSpectralOutputBits N
+  have hscalarL :=
+    highBandEtaSpectralModeScalarError_le N hN hTarget
+  have hscalar :
+      highBandEtaSpectralModeScalarError q m ≤
+        2 / (2 : ℝ) ^
+          (9 * highBandEtaSpectralLogBits N) := by
+    unfold highBandEtaSpectralModeScalarError at hscalarL ⊢
+    have hm' : (m : ℝ) ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := hmode
+    have hfactor :
+        0 ≤ 20 * ((q : ℝ) + 1) / (2 : ℝ) ^ q := by
+      positivity
+    have hmul := mul_le_mul_of_nonneg_right hm' hfactor
+    exact add_le_add le_rfl hmul |>.trans (by simpa [q] using hscalarL)
+  have hscalarOne :
+      highBandEtaSpectralModeScalarError q m ≤ 1 := by
+    have hpow :
+        1 ≤ (2 : ℝ) ^
+          (9 * highBandEtaSpectralLogBits N) :=
+      one_le_pow₀ (by norm_num)
+    have hone :
+        2 / (2 : ℝ) ^
+          (9 * highBandEtaSpectralLogBits N) ≤ 1 := by
+      apply (div_le_one (by positivity)).2
+      nlinarith [hpow]
+    exact hscalar.trans hone
+  have htargetNorm :
+      ‖(-Complex.I *
+        (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ ≤ 1 := by
+    rw [norm_mul, Complex.norm_I]
+    have hmR : 1 ≤ (m : ℝ) := by
+      exact_mod_cast (show 1 ≤ m by omega)
+    have hpi : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
+    have hden : 1 ≤ Real.pi * (m : ℝ) :=
+      mul_le_mul hpi hmR (by norm_num) (by norm_num)
+    have hinv :
+        |(Real.pi * (m : ℝ))⁻¹| ≤ 1 := by
+      rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos (by positivity)))]
+      exact (inv_le_one₀ (by positivity)).2 hden
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    exact hinv
+  have herror :=
+    highBandEtaSpectralPositiveModeScalar_error
+      q m (by dsimp [q, highBandEtaSpectralOutputBits,
+        highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]; omega) hm
+  have hnorm :
+      ‖GFx.val q (highBandEtaSpectralPositiveModeScalar q m)‖ ≤ 2 := by
+    calc
+      _ = ‖(-Complex.I *
+          (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)) +
+          (GFx.val q (highBandEtaSpectralPositiveModeScalar q m) -
+            (-Complex.I *
+              (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)))‖ := by
+                congr 1
+                ring
+      _ ≤ ‖(-Complex.I *
+            (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ +
+          ‖GFx.val q (highBandEtaSpectralPositiveModeScalar q m) -
+            (-Complex.I *
+              (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ := norm_add_le _ _
+      _ ≤ 1 + highBandEtaSpectralModeScalarError q m :=
+        add_le_add htargetNorm (by simpa [q,
+          highBandEtaSpectralModeScalarError] using herror)
+      _ ≤ 2 := by linarith
+  have hwidth :=
+    highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+      q (highBandEtaSpectralPositiveModeScalar q m) 2 hnorm
+  simpa [q] using hwidth
+
+/-- The negative integration scalar has the same fixed-point coordinate
+bound, with the conjugate imaginary sign. -/
+theorem highBandEtaSpectralNegativeModeScalar_coordinateMagnitude_le_of_schedule
+    (N m : ℕ) (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralNegativeModeScalar
+          (highBandEtaSpectralOutputBits N) m) ≤
+      2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let q := highBandEtaSpectralOutputBits N
+  have hscalarL :=
+    highBandEtaSpectralModeScalarError_le N hN hTarget
+  have hscalar :
+      highBandEtaSpectralModeScalarError q m ≤
+        2 / (2 : ℝ) ^
+          (9 * highBandEtaSpectralLogBits N) := by
+    unfold highBandEtaSpectralModeScalarError at hscalarL ⊢
+    have hfactor :
+        0 ≤ 20 * ((q : ℝ) + 1) / (2 : ℝ) ^ q := by
+      positivity
+    have hmul := mul_le_mul_of_nonneg_right hmode hfactor
+    exact (add_le_add le_rfl hmul).trans (by simpa [q] using hscalarL)
+  have hscalarOne :
+      highBandEtaSpectralModeScalarError q m ≤ 1 := by
+    have hpow :
+        1 ≤ (2 : ℝ) ^
+          (9 * highBandEtaSpectralLogBits N) :=
+      one_le_pow₀ (by norm_num)
+    have hone :
+        2 / (2 : ℝ) ^
+          (9 * highBandEtaSpectralLogBits N) ≤ 1 := by
+      apply (div_le_one (by positivity)).2
+      nlinarith [hpow]
+    exact hscalar.trans hone
+  have htargetNorm :
+      ‖(Complex.I *
+        (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ ≤ 1 := by
+    rw [norm_mul, Complex.norm_I]
+    have hmR : 1 ≤ (m : ℝ) := by
+      exact_mod_cast (show 1 ≤ m by omega)
+    have hpi : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
+    have hden : 1 ≤ Real.pi * (m : ℝ) :=
+      mul_le_mul hpi hmR (by norm_num) (by norm_num)
+    have hinv :
+        |(Real.pi * (m : ℝ))⁻¹| ≤ 1 := by
+      rw [abs_of_pos (inv_pos.mpr (mul_pos Real.pi_pos (by positivity)))]
+      exact (inv_le_one₀ (by positivity)).2 hden
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    exact hinv
+  have herror :=
+    highBandEtaSpectralNegativeModeScalar_error
+      q m (by dsimp [q, highBandEtaSpectralOutputBits,
+        highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]; omega) hm
+  have hnorm :
+      ‖GFx.val q (highBandEtaSpectralNegativeModeScalar q m)‖ ≤ 2 := by
+    calc
+      _ = ‖(Complex.I *
+          (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)) +
+          (GFx.val q (highBandEtaSpectralNegativeModeScalar q m) -
+            (Complex.I *
+              (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)))‖ := by
+                congr 1
+                ring
+      _ ≤ ‖(Complex.I *
+            (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ +
+          ‖GFx.val q (highBandEtaSpectralNegativeModeScalar q m) -
+            (Complex.I *
+              (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ := norm_add_le _ _
+      _ ≤ 1 + highBandEtaSpectralModeScalarError q m :=
+        add_le_add htargetNorm (by simpa [q,
+          highBandEtaSpectralModeScalarError] using herror)
+      _ ≤ 2 := by linarith
+  have hwidth :=
+    highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+      q (highBandEtaSpectralNegativeModeScalar q m) 2 hnorm
+  simpa [q] using hwidth
+
 /-- Coordinate growth of an exact finite sum of fixed-point words. The
 bound is linear in the number of summands, with no hidden complex-norm
 conversion factor. -/
