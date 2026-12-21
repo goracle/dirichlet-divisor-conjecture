@@ -426,7 +426,8 @@ theorem bumpMassEtaAliasPair_le
         (M : ℝ) * x := by
     rw [Int.cast_mul]
     push_cast
-    rw [abs_of_nonneg (mul_nonneg (Nat.cast_nonneg M) (Nat.cast_nonneg (n + 1))]
+    rw [abs_of_nonneg
+      (mul_nonneg (Nat.cast_nonneg M) (Nat.cast_nonneg (n + 1))]
     rfl
   have hcastNeg :
       |(-((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)| =
@@ -445,7 +446,6 @@ theorem bumpMassEtaAliasPair_le
         (2 * |(-((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)|) =
         A * Real.sqrt x := by
     rw [hcastNeg]
-    rw [hcastPos] at hrootPos
     have hfactor : 2 * ((M : ℝ) * x) = (2 * (M : ℝ)) * x := by ring
     rw [hfactor, Real.sqrt_mul (by positivity)]
     rfl
