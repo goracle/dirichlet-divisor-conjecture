@@ -774,7 +774,7 @@ theorem highBandEtaSpectralZeroModeTerm_coordinateMagnitude_le_of_schedule
 the coefficient/offset product and every raw GFx.mulR temporary. -/
 theorem highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
     (N : ℕ) (num den : ℤ)
-    (hN : 1024 ≤ N)
+    (_hN : 1024 ≤ N)
     (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
     (hden : 0 < den)
     (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
@@ -789,40 +789,40 @@ theorem highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
         (highBandEtaSpectralGridExponent N)
         (highBandEtaSpectralArgumentBits N)
         (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
-    highBandEtaSpectralMulRRawBitLengths_le
-      (highBandEtaSpectralOutputBits N)
-      (highBandEtaSpectralFixedPointDFTCoefficient
-        (highBandEtaSpectralGridExponent N)
-        (highBandEtaSpectralArgumentBits N)
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N) 0)
-      (highBandEtaSpectralRationalOffsetFixedPoint
-        (highBandEtaSpectralOutputBits N) num den)
-      309 3
-      (highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
-        N 0 (by omega) hTarget (by simp) hbudget hsmall)
-      (highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+    ∃ hcoeff : highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) 0) ≤
+        309 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N,
+    ∃ hoff : highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralRationalOffsetFixedPoint
+          (highBandEtaSpectralOutputBits N) num den) ≤
+        3 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N,
+      highBandEtaSpectralMulRRawBitLengths_le
         (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) 0)
         (highBandEtaSpectralRationalOffsetFixedPoint
           (highBandEtaSpectralOutputBits N) num den)
-        3 ?hoffNorm) ∧
-    highBandEtaSpectralMulRCoordinateBitLengths_le
-      (highBandEtaSpectralOutputBits N)
-      (highBandEtaSpectralFixedPointDFTCoefficient
-        (highBandEtaSpectralGridExponent N)
-        (highBandEtaSpectralArgumentBits N)
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N) 0)
-      (highBandEtaSpectralRationalOffsetFixedPoint
-        (highBandEtaSpectralOutputBits N) num den)
-      309 3
-      (highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
-        N 0 (by omega) hTarget (by simp) hbudget hsmall)
-      (highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+        309 3 hcoeff hoff ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le
         (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) 0)
         (highBandEtaSpectralRationalOffsetFixedPoint
           (highBandEtaSpectralOutputBits N) num den)
-        3 ?hoffNorm) := by
+        309 3 hcoeff hoff := by
+  have hcoeff :=
+    highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
+      N 0 (by omega) hTarget (by simp) hbudget hsmall
   have hoffError :=
     highBandEtaSpectralRationalOffsetFixedPoint_error
       (highBandEtaSpectralOutputBits N) num den hden
@@ -862,32 +862,29 @@ theorem highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
       (highBandEtaSpectralOutputBits N)
       (highBandEtaSpectralRationalOffsetFixedPoint
         (highBandEtaSpectralOutputBits N) num den) 3 hoffNorm
-  exact ⟨
-    highBandEtaSpectralMulRRawBitLengths_le
-      (highBandEtaSpectralOutputBits N)
-      (highBandEtaSpectralFixedPointDFTCoefficient
-        (highBandEtaSpectralGridExponent N)
-        (highBandEtaSpectralArgumentBits N)
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N) 0)
-      (highBandEtaSpectralRationalOffsetFixedPoint
-        (highBandEtaSpectralOutputBits N) num den)
-      309 3
-      (highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
-        N 0 (by omega) hTarget (by simp) hbudget hsmall) hoff,
-    highBandEtaSpectralMulRCoordinateBitLengths_le
-      (highBandEtaSpectralOutputBits N)
-      (highBandEtaSpectralFixedPointDFTCoefficient
-        (highBandEtaSpectralGridExponent N)
-        (highBandEtaSpectralArgumentBits N)
-        (highBandEtaSpectralPiBits N)
-        (highBandEtaSpectralRangeBits N) 0)
-      (highBandEtaSpectralRationalOffsetFixedPoint
-        (highBandEtaSpectralOutputBits N) num den)
-      309 3
-      (highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_schedule
-        N 0 (by omega) hTarget (by simp) hbudget hsmall) hoff
-  ⟩
+  exact ⟨hcoeff, hoff,
+    ⟨
+      highBandEtaSpectralMulRRawBitLengths_le
+        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) 0)
+        (highBandEtaSpectralRationalOffsetFixedPoint
+          (highBandEtaSpectralOutputBits N) num den)
+        309 3 hcoeff hoff,
+      highBandEtaSpectralMulRCoordinateBitLengths_le
+        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) 0)
+        (highBandEtaSpectralRationalOffsetFixedPoint
+          (highBandEtaSpectralOutputBits N) num den)
+        309 3 hcoeff hoff
+    ⟩⟩
 
 /-- The entire finite symmetric primitive table has a coordinate bound
 linear in the retained mode count L. Both signs use the common per-mode
