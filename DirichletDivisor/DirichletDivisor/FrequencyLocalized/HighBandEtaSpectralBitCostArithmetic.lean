@@ -2050,12 +2050,12 @@ theorem highBandEtaSpectralBumpMassGridSumPrefixBitLengths_le
       |((((Finset.range n).sum
           (fun j => (GFx.bumpMassGridSample r pArg q j).re) : ℤ) : ℝ)| ≤
         (2 * n : ℕ) * (2 : ℝ) ^ q := by
-    simpa only [terms] using hRe
+    simpa [terms] using hRe
   have hIm'' :
       |((((Finset.range n).sum
           (fun j => (GFx.bumpMassGridSample r pArg q j).im) : ℤ) : ℝ)| ≤
         (2 * n : ℕ) * (2 : ℝ) ^ q := by
-    simpa only [terms] using hIm
+    simpa [terms] using hIm
   exact ⟨
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
       ((Finset.range n).sum
@@ -2078,7 +2078,7 @@ theorem highBandEtaSpectralBumpMassFixedRawBitLengths_le
         2 * (2 : ℝ) ^ q) :
     (∀ n, n ≤ 2 ^ (r + 1) →
       highBandEtaSpectralBumpMassGridSumPrefixBitLengths_le
-        r pArg q n · hsample) ∧
+        r pArg q n hsample) ∧
     highBandEtaSpectralMulRRawBitLengths_le
       q (GFx.bumpMassGridWidth r q)
         (GFx.bumpMassGridSum r pArg q)
