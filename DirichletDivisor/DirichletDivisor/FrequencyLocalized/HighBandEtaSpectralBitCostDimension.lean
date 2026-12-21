@@ -364,5 +364,111 @@ theorem highBandEtaSpectralPrimitiveWordWidth_eventually :
   · exact hwidth.2.trans htotal
 
 
+
+
+/-- Scheduled raw-width ledger for every rational outer trapezoid-node
+phase in the active dyadic frequency envelope. The node count is O(S²),
+the node and mode magnitudes fit 2^(6ℓ+5), and the denominator contributes
+only the additional 4ℓ bits from the dyadic frequency scale. Consequently
+the rdivG numerator and denominator temporaries fit below the actual
+p0+Qmode+Qnode scale, rather than the much coarser common-scale bound. -/
+theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le_of_schedule
+    (N j : ℕ) (X : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hj : j < highBandKernelDyadicNodeCount (N : ℝ))
+    (hfrequency :
+      |(X : ℝ) /
+        (2 : ℝ) ^ highBandEtaSpectralFrequencyBits N| ≤
+          highBandEtaSpectralFrequencyEnvelope N) :
+    highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScales
+      (highBandEtaSpectralPiBits N)
+      (6 * highBandEtaSpectralLogBits N + 5)
+      (10 * highBandEtaSpectralLogBits N + 5)
+      (6 * highBandEtaSpectralLogBits N + 5)
+      (highBandKernelGridNodeNumerator
+        (highBandKernelDyadicNodeCount (N : ℝ)) j)
+      (highBandKernelGridNodeDenominator
+        (highBandKernelDyadicNodeCount (N : ℝ)) *
+          (2 : ℤ) ^ highBandEtaSpectralFrequencyBits N)
+      (-(2 * X))
+      (6 * highBandEtaSpectralDimensionConstant)
+      (3 * highBandEtaSpectralDimensionConstant) 1 := by
+  let ℓ := highBandEtaSpectralLogBits N
+  let S := highBandEtaSpectralScaleParameter N
+  let Q := 6 * ℓ + 5
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let C := highBandEtaSpectralDimensionConstant
+  have hN2 : 2 ≤ N := by omega
+  have hlog : 1 ≤ ℓ := by
+    dsimp [ℓ, highBandEtaSpectralLogBits]
+    exact Nat.clog_pos Nat.one_lt_two (by omega)
+  have hS : S = ℓ + 1 := by
+    rfl
+  have hSle : S ≤ 2 ^ S :=
+    highBandEtaSpectral_scale_le_two_pow S
+  have hSsq : S ^ 2 ≤ 2 ^ (2 * S) := by
+    calc
+      S ^ 2 = S * S := by ring
+      _ ≤ 2 ^ S * 2 ^ S :=
+        Nat.mul_le_mul hSle hSle
+      _ = 2 ^ (2 * S) := by
+        rw [← pow_add]
+        congr 1
+        omega
+  have h2S : 2 * S ≤ Q := by
+    dsimp [S, Q, ℓ, highBandEtaSpectralScaleParameter,
+      highBandEtaSpectralLogBits]
+    omega
+  have hpow : 2 ^ (2 * S) ≤ 2 ^ Q :=
+    Nat.pow_le_pow_right (by norm_num : 0 < 2) h2S
+  have hdim := highBandEtaSpectralScheduleDimensionBounds N hN2
+  have hMbound : M ≤ C * 2 ^ Q := by
+    calc
+      M ≤ C * S ^ 2 := by simpa [M, C, S] using hdim.2.2
+      _ ≤ C * 2 ^ (2 * S) :=
+        Nat.mul_le_mul_left C hSsq
+      _ ≤ C * 2 ^ Q :=
+        Nat.mul_le_mul_left C hpow
+  have hlogReal : 0 < Real.log (N : ℝ) := by
+    apply Real.log_pos
+    exact_mod_cast (show 1 < N by omega)
+  have hMrealPos :
+      (0 : ℝ) < 256 * (Real.log (N : ℝ)) ^ 2 := by
+    positivity
+  have hMpos : 0 < M := by
+    have hlower := highBandKernelDyadicNodeCount_lower (N : ℝ)
+    have hMreal : (0 : ℝ) < (M : ℝ) :=
+      lt_of_lt_of_le hMrealPos hlower
+    exact_mod_cast hMreal
+  have houter :=
+    highBandEtaSpectralOuterPhasePrecisionContract N hN2
+  rcases houter with ⟨_, _, hcut⟩
+  have hXcut :
+      2 * |(X : ℝ)| ≤
+        (highBandEtaSpectralPhaseModeCutoff N : ℝ) :=
+    hcut X (by simpa [highBandEtaSpectralFrequencyBits] using hfrequency)
+  have hphaseCut :=
+    highBandEtaSpectralPhaseModeCutoff_le_dyadic N hN2
+  have hX :
+      2 * |(X : ℝ)| ≤ (2 : ℝ) ^ Q := by
+    exact hXcut.trans (by simpa [Q, ℓ] using hphaseCut)
+  have hp0 : 1 ≤ highBandEtaSpectralPiBits N := by
+    dsimp [highBandEtaSpectralPiBits, highBandEtaSpectralLogBits]
+    omega
+  have hdenScale :
+      Q + highBandEtaSpectralFrequencyBits N ≤
+        highBandEtaSpectralPiBits N + Q + Q := by
+    dsimp [Q, ℓ, highBandEtaSpectralFrequencyBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralLogBits]
+    omega
+  simpa [ℓ, Q, M, C] using
+    highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengthsOfIndependentScales_le
+      (highBandEtaSpectralPiBits N) Q Q
+      (highBandEtaSpectralFrequencyBits N)
+      (highBandKernelDyadicNodeCount (N : ℝ)) j X C
+      hp0 hMpos hj hMbound hX hdenScale
+
+
 end ThreeTen
 end DirichletDivisor
