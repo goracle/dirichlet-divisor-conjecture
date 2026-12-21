@@ -1015,7 +1015,7 @@ theorem highBandEtaSpectralRdivGAbs_le
   have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
   have htriangle :
       |((GFx.rdivG x d : ℤ) : ℝ)| ≤
-        |((GFx.rdivG x d : ℝ) - (x : ℝ) / (d : ℝ)| +
+        |((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)| +
           |(x : ℝ) / (d : ℝ)| := by
     calc
       |((GFx.rdivG x d : ℤ) : ℝ)|
@@ -1027,7 +1027,7 @@ theorem highBandEtaSpectralRdivGAbs_le
     rw [abs_div, abs_of_pos hdR]
   calc
     |((GFx.rdivG x d : ℤ) : ℝ)|
-        ≤ |((GFx.rdivG x d : ℝ) - (x : ℝ) / (d : ℝ)| +
+        ≤ |((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)| +
             |(x : ℝ) / (d : ℝ)| := htriangle
     _ ≤ (1 / 2 : ℝ) + |(x : ℝ) / (d : ℝ)| :=
       add_le_add hround le_rfl
