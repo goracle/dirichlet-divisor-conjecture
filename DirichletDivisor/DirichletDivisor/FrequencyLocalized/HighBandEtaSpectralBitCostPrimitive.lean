@@ -324,7 +324,6 @@ theorem highBandEtaSpectralRealAxisRecipRawBitLengths_le
             (2 : ℝ) ^ (2 * q) :=
         mul_le_mul hAre hscaleAbs.le (abs_nonneg _) (by positivity)
       _ = (A : ℝ) * (2 : ℝ) ^ (3 * q) := by
-        rw [show 3 * q = q + 2 * q by omega, ← pow_add]
         ring
   have hdenSq :
       |((a.re * a.re : ℤ) : ℝ)| ≤
@@ -335,7 +334,6 @@ theorem highBandEtaSpectralRealAxisRecipRawBitLengths_le
             ((A : ℝ) * (2 : ℝ) ^ q) :=
         mul_le_mul hAre hAre (abs_nonneg _) (by positivity)
       _ = (A * A : ℕ) * (2 : ℝ) ^ (2 * q) := by
-        rw [show 2 * q = q + q by omega, ← pow_add]
         push_cast
         ring
   have hden :
@@ -371,6 +369,7 @@ theorem highBandEtaSpectralRealAxisRecipRawBitLengths_le
       (-(a.im * scale)) (a.re * a.re + a.im * a.im)
       0 (A * A) (3 * q)
       (by simp [him]) hden
+  simp only [Nat.mul_zero, Nat.zero_add] at hImDiv
   exact ⟨
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
       ((2 : ℤ) ^ q) q (by
