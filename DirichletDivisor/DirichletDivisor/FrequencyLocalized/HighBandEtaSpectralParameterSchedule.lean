@@ -1345,5 +1345,179 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
       simpa [s, Lphase, lgN, highBandEtaSpectralFrequencyEnvelope] using
         hMode X hX⟩
 
+
+
+/-- The generated spectral tables now give an unconditional eventual
+fixed-point trapezoid approximation to the high-band kernel for every
+signed dyadic frequency in the active window. The sample count is the
+project's canonical ceil(256 log² N) count. -/
+theorem highBandEtaSpectralKernelTrapezoidScheduledError :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ (N : ℝ) →
+        ∀ X : ℤ,
+          |(X : ℝ) /
+              2 ^ highBandEtaSpectralFrequencyBits N| ≤
+            highBandEtaSpectralFrequencyEnvelope N →
+          |highBandKernel ((X : ℝ) /
+                2 ^ highBandEtaSpectralFrequencyBits N) -
+            highBandKernelFixedPointTrapezoidValue
+              (highBandEtaSpectralOutputBits N)
+              (highBandKernelDyadicNodeCount (N : ℝ))
+              (fun j =>
+                highBandKernelFixedPointSample
+                  (highBandEtaSpectralOutputBits N)
+                  (highBandEtaSpectralKernelNodeWeightFixedPoint
+                    (highBandEtaSpectralGridExponent N)
+                    (highBandEtaSpectralArgumentBits N)
+                    (highBandEtaSpectralPiBits N)
+                    (highBandEtaSpectralRangeBits N)
+                    (highBandEtaSpectralPrimitiveCutoff N)
+                    (highBandKernelDyadicNodeCount (N : ℝ)) j)
+                  (highBandEtaSpectralKernelNodePhaseSignedFixedPoint
+                    (highBandEtaSpectralPiBits N)
+                    (highBandEtaSpectralRangeBits N)
+                    (highBandEtaSpectralPhaseModeCutoff N)
+                    (highBandEtaSpectralFrequencyBits N)
+                    (highBandKernelDyadicNodeCount (N : ℝ)) j X))| ≤
+          highBandKernelAliasPairSeries
+              ((3 / 4 : ℝ) *
+                (highBandKernelDyadicNodeCount (N : ℝ) : ℝ))
+              ((X : ℝ) /
+                2 ^ highBandEtaSpectralFrequencyBits N) +
+          (4 / 3 : ℝ) *
+            (1 / 2 ^ highBandEtaSpectralOutputBits N +
+              highBandEtaSpectralKernelNodeWeightErrorBound
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N)
+                (highBandEtaSpectralPiBits N)
+                (highBandEtaSpectralRangeBits N)
+                (highBandEtaSpectralPrimitiveCutoff N) *
+                (1 +
+                  highBandEtaSpectralPrimitivePhaseErrorBound
+                    (highBandEtaSpectralPiBits N)
+                    (highBandEtaSpectralRangeBits N)
+                    (highBandEtaSpectralPhaseModeCutoff N)) +
+              (9 / 4 : ℝ) *
+                highBandEtaSpectralPrimitivePhaseErrorBound
+                  (highBandEtaSpectralPiBits N)
+                  (highBandEtaSpectralRangeBits N)
+                  (highBandEtaSpectralPhaseModeCutoff N)) := by
+  obtain ⟨Nprec, hNprec, hPrecisionEventually⟩ :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract_eventually
+  obtain ⟨Ntarget, hNtarget, hGridTargetEventually⟩ :=
+    highBandEtaSpectralGridTarget_eventually_le_sixth_power
+  let N₀ : ℝ :=
+    max (max (Nprec : ℝ) (Ntarget : ℝ)) highBandKernelTrapezoidN0
+  have hN₀ : 2 ≤ N₀ := by
+    dsimp [N₀]
+    have hprec2 : (2 : ℝ) ≤ (Nprec : ℝ) := by exact_mod_cast hNprec
+    exact le_trans hprec2 (le_trans (le_max_left _ _) (le_max_left _ _))
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN X hX
+  let λ : ℕ := highBandEtaSpectralLogBits N
+  let r : ℕ := highBandEtaSpectralGridExponent N
+  let L : ℕ := highBandEtaSpectralPrimitiveCutoff N
+  let pArg : ℕ := highBandEtaSpectralArgumentBits N
+  let p0 : ℕ := highBandEtaSpectralPiBits N
+  let k : ℕ := highBandEtaSpectralRangeBits N
+  let q : ℕ := p0 + k + 2
+  let Lphase : ℕ := highBandEtaSpectralPhaseModeCutoff N
+  let s : ℕ := highBandEtaSpectralFrequencyBits N
+  let M : ℕ := highBandKernelDyadicNodeCount (N : ℝ)
+  let U : ℝ := highBandEtaSpectralFrequencyEnvelope N
+  have hNprecReal : (Nprec : ℝ) ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) (le_trans (le_max_left _ _) hN)
+  have hNprecNat : Nprec ≤ N := by exact_mod_cast hNprecReal
+  have hNtargetReal : (Ntarget : ℝ) ≤ (N : ℝ) :=
+    le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hN
+  have hNtargetNat : Ntarget ≤ N := by exact_mod_cast hNtargetReal
+  have hNkernel : highBandKernelTrapezoidN0 ≤ (N : ℝ) :=
+    le_trans (le_max_right _ _) hN
+  have hNexp : Real.exp 2 ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hNkernel
+  have hN2 : 2 ≤ N := by
+    have hlog2 : (2 : ℝ) < Real.exp 2 := by
+      have h := Real.add_one_le_exp 2
+      norm_num at h
+      linarith
+    exact_mod_cast (le_trans hlog2.le hNexp)
+  have hcontract :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract
+      N hN2 (hGridTargetEventually N hNtargetNat)
+  rcases hcontract with ⟨hL₀, hret, hbudget, hsmall⟩
+  rcases hret with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8,
+      hsize, hRangeL, hAngleSmallL, hcut, hgrid, hAη⟩
+  have hphaseContract :=
+    highBandEtaSpectralOuterPhasePrecisionContract N hN2
+  rcases hphaseContract with
+    ⟨hRangePhase, hAngleSmallPhase, hMode⟩
+  have hs : 1 ≤ s := by
+    dsimp [s, highBandEtaSpectralFrequencyBits, λ]
+    omega
+  have hMlower :
+      256 * (Real.log (N : ℝ)) ^ 2 ≤ (M : ℝ) := by
+    dsimp [M]
+    exact highBandKernelDyadicNodeCount_lower (N : ℝ)
+  have hlog : 2 ≤ Real.log (N : ℝ) := by
+    have h := Real.log_le_log (Real.exp_pos 2) hNexp
+    simpa using h
+  have hM256 : 256 ≤ M := by
+    have h256 :
+        (256 : ℝ) ≤ 256 * (Real.log (N : ℝ)) ^ 2 := by
+      nlinarith [hlog]
+    exact_mod_cast h256.trans hMlower
+  have hM : 0 < M := by omega
+  have hU : 0 ≤ U := by
+    dsimp [U, highBandEtaSpectralFrequencyEnvelope]
+    positivity
+  have hwindow : 8 * U ≤ 3 * (M : ℝ) := by
+    have hUeq : 8 * U = 72 * (Real.log (N : ℝ)) ^ 2 := by
+      dsimp [U, highBandEtaSpectralFrequencyEnvelope]
+      ring
+    rw [hUeq]
+    calc
+      72 * (Real.log (N : ℝ)) ^ 2
+          ≤ 768 * (Real.log (N : ℝ)) ^ 2 := by
+            have hsq : 0 ≤ (Real.log (N : ℝ)) ^ 2 := sq_nonneg _
+            nlinarith
+      _ = 3 * (256 * (Real.log (N : ℝ)) ^ 2) := by ring
+      _ ≤ 3 * (M : ℝ) :=
+        mul_le_mul_of_nonneg_left hMlower (by norm_num)
+  have hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ) := by
+    nlinarith [hwindow]
+  have hScaleEq := highBandAliasScale_three_quarter M
+  have hsqrt256 : (16 : ℝ) ≤ Real.sqrt (M : ℝ) := by
+    have hMreal : (256 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
+    have hroot : Real.sqrt (256 : ℝ) ≤ Real.sqrt (M : ℝ) :=
+      Real.sqrt_le_sqrt hMreal
+    norm_num at hroot
+    exact hroot
+  have hA : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)) := by
+    rw [hScaleEq]
+    linarith
+  have hphaseMode :
+      2 * |(X : ℝ)| ≤ Lphase := by
+    exact hMode X (by
+      simpa [U, s, highBandEtaSpectralFrequencyEnvelope,
+        highBandEtaSpectralFrequencyBits, λ] using hX)
+  have hresult :=
+    Classical.choose_spec highBandEtaSpectralKernelTrapezoidSigned_total_error
+      r pArg p0 k L Lphase s M X U
+      hL₀ hq8 hM hU hX hMU hA hs hr hrArg hrq hqp
+      hbudget hAη hsmall hsize hRangeL hAngleSmallL hp0k
+      hcut hgrid hRangePhase hAngleSmallPhase hphaseMode
+  simpa [r, pArg, p0, k, L, Lphase, s, M, U, q,
+    highBandEtaSpectralGridExponent,
+    highBandEtaSpectralArgumentBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits,
+    highBandEtaSpectralPrimitiveCutoff,
+    highBandEtaSpectralPhaseModeCutoff,
+    highBandEtaSpectralFrequencyBits,
+    highBandEtaSpectralFrequencyEnvelope,
+    highBandEtaSpectralOutputBits,
+    highBandEtaSpectralOutputBits_eq] using hresult
+
 end ThreeTen
 end DirichletDivisor
