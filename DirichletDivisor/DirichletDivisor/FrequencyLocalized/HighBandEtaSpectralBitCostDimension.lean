@@ -1407,5 +1407,147 @@ theorem highBandEtaSpectralKernelNodeReciprocalSquareCoordinateMagnitude_le_of_s
       q (highBandEtaSpectralReciprocalSquareFixedPoint q n d) 3 hvalNorm
 
 
+
+
+/-- Full final-stage raw ledger for a scheduled kernel node weight:
+endpoint affine/clamp/offset arithmetic, reciprocal-square division,
+the exact subtraction of the two primitive values, and the final rounded
+complex multiplication. -/
+abbrev highBandEtaSpectralKernelNodeWeightFinalRawBitLengths
+    (N j : ℕ) : Prop :=
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let L := highBandEtaSpectralPrimitiveCutoff N
+  let q := highBandEtaSpectralOutputBits N
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let n := highBandKernelGridNodeNumerator M j
+  let d := highBandKernelGridNodeDenominator M
+  let u := 6 * n - 5 * d
+  let l := 3 * n - 5 * d
+  let upper := highBandEtaSpectralPrimitiveRealFixedPoint
+    r pArg p0 k L u d
+  let lower := highBandEtaSpectralPrimitiveRealFixedPoint
+    r pArg p0 k L l d
+  let difference := GFx.sub upper lower
+  let reciprocal := highBandEtaSpectralReciprocalSquareFixedPoint q n d
+  let A := 1855 + 19794 * L
+  highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths N j ∧
+  highBandEtaSpectralSubRawBitLengths q upper lower A A ∧
+  highBandEtaSpectralMulRRawBitLengths q difference reciprocal
+    (2 * A) 3 ∧
+  highBandEtaSpectralMulRCoordinateBitLengths q difference reciprocal
+    (2 * A) 3
+
+/-- All raw integer widths in the generated final node-weight computation
+are bounded for all sufficiently large N, uniformly over the trapezoid
+nodes. The primitive values use the existing support-clamped coordinate
+bound; their exact subtraction and the final rounded product are then
+charged with explicit input envelopes. -/
+theorem highBandEtaSpectralKernelNodeWeightFinalRawBitLengths_eventually :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ j, j < highBandKernelDyadicNodeCount (N : ℝ) →
+          highBandEtaSpectralKernelNodeWeightFinalRawBitLengths N j := by
+  obtain ⟨Nprim, hNprim, hprimitive⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSumClamped_coordinateMagnitude_eventually
+  let N₀ := max Nprim 1024
+  have hN₀ : 1024 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_max_right _ _
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN j hj
+  have hNbase : 1024 ≤ N :=
+    le_trans hN₀ hN
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let L := highBandEtaSpectralPrimitiveCutoff N
+  let q := highBandEtaSpectralOutputBits N
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let n := highBandKernelGridNodeNumerator M j
+  let d := highBandKernelGridNodeDenominator M
+  let u := 6 * n - 5 * d
+  let l := 3 * n - 5 * d
+  let upper := highBandEtaSpectralPrimitiveRealFixedPoint
+    r pArg p0 k L u d
+  let lower := highBandEtaSpectralPrimitiveRealFixedPoint
+    r pArg p0 k L l d
+  let difference := GFx.sub upper lower
+  let reciprocal := highBandEtaSpectralReciprocalSquareFixedPoint q n d
+  let A := 1855 + 19794 * L
+  have hnode :=
+    highBandEtaSpectralKernelNodeIntegerMagnitudeBounds_le_of_schedule
+      N j (by omega) hj
+  rcases hnode with ⟨hM, hnpos, hdpos, _hnBound, _hdBound⟩
+  have hupperPrimitive :=
+    hprimitive N (le_trans (le_max_left _ _) hN)
+      u d hdpos
+  have hlowerPrimitive :=
+    hprimitive N (le_trans (le_max_left _ _) hN)
+      l d hdpos
+  have hupperRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        r pArg p0 k L u d)
+      ((A : ℝ) * (2 : ℝ) ^ q) hupperPrimitive
+  have hlowerRe :=
+    highBandEtaSpectralCoordinateMagnitude_re_le
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+        r pArg p0 k L l d)
+      ((A : ℝ) * (2 : ℝ) ^ q) hlowerPrimitive
+  have hupperCoord :
+      highBandEtaSpectralCoordinateMagnitude upper ≤
+        (A : ℝ) * (2 : ℝ) ^ q := by
+    simpa [upper, highBandEtaSpectralPrimitiveRealFixedPoint,
+      highBandEtaSpectralCoordinateMagnitude] using hupperRe
+  have hlowerCoord :
+      highBandEtaSpectralCoordinateMagnitude lower ≤
+        (A : ℝ) * (2 : ℝ) ^ q := by
+    simpa [lower, highBandEtaSpectralPrimitiveRealFixedPoint,
+      highBandEtaSpectralCoordinateMagnitude] using hlowerRe
+  have hsubCoord' :=
+    highBandEtaSpectralCoordinateMagnitude_sub_le
+      upper lower ((A : ℝ) * (2 : ℝ) ^ q)
+      ((A : ℝ) * (2 : ℝ) ^ q) hupperCoord hlowerCoord
+  have hsubCoord :
+      highBandEtaSpectralCoordinateMagnitude difference ≤
+        (2 * A : ℕ) * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ (A : ℝ) * (2 : ℝ) ^ q +
+            (A : ℝ) * (2 : ℝ) ^ q := hsubCoord'
+      _ = (2 * A : ℕ) * (2 : ℝ) ^ q := by
+        push_cast
+        ring
+  have hrecipCoord :=
+    highBandEtaSpectralKernelNodeReciprocalSquareCoordinateMagnitude_le_of_schedule
+      N j (by omega) hj
+  have hsubRaw :=
+    highBandEtaSpectralSubRawBitLengths_le
+      q upper lower A A hupperCoord hlowerCoord
+  have hmulRaw :=
+    highBandEtaSpectralMulRRawBitLengths_le
+      q difference reciprocal (2 * A) 3 hsubCoord hrecipCoord
+  have hmulCoord :=
+    highBandEtaSpectralMulRCoordinateBitLengths_le
+      q difference reciprocal (2 * A) 3 hsubCoord hrecipCoord
+  have harithmetic :=
+    highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths_le_of_schedule
+      N j (by omega) hj
+  simpa [highBandEtaSpectralKernelNodeWeightFinalRawBitLengths,
+    r, pArg, p0, k, L, q, M, n, d, u, l, upper, lower,
+    difference, reciprocal, A] using
+    (show
+      highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths N j ∧
+      highBandEtaSpectralSubRawBitLengths q upper lower A A ∧
+      highBandEtaSpectralMulRRawBitLengths q difference reciprocal
+        (2 * A) 3 ∧
+      highBandEtaSpectralMulRCoordinateBitLengths q difference reciprocal
+        (2 * A) 3 from
+      ⟨harithmetic, hsubRaw, hmulRaw, hmulCoord⟩)
+
+
 end ThreeTen
 end DirichletDivisor
