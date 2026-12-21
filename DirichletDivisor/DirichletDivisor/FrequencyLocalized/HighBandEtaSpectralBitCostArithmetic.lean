@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralFloorGrid
+public import DirichletDivisor.FrequencyLocalized.FixedPointBumpMassFourier
 
 @[expose] public section
 
@@ -36,6 +37,23 @@ word, viewed as a real number. -/
 def highBandEtaSpectralCoordinateMagnitude (a : GFx) : ℝ :=
   max |(a.re : ℝ)| |(a.im : ℝ)|
 
+/-- Project a coordinate bound from the maximum-coordinate envelope. -/
+theorem highBandEtaSpectralCoordinateMagnitude_re_le
+    (a : GFx) (B : ℝ)
+    (h : highBandEtaSpectralCoordinateMagnitude a ≤ B) :
+    |(a.re : ℝ)| ≤ B := by
+  change max |(a.re : ℝ)| |(a.im : ℝ)| ≤ B at h
+  exact (le_max_left _ _).trans h
+
+/-- Project the imaginary-coordinate bound from the maximum-coordinate
+envelope. -/
+theorem highBandEtaSpectralCoordinateMagnitude_im_le
+    (a : GFx) (B : ℝ)
+    (h : highBandEtaSpectralCoordinateMagnitude a ≤ B) :
+    |(a.im : ℝ)| ≤ B := by
+  change max |(a.re : ℝ)| |(a.im : ℝ)| ≤ B at h
+  exact (le_max_right _ _).trans h
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
@@ -43,20 +61,16 @@ theorem highBandEtaSpectralCoordinateMagnitude_add_le
     (ha : highBandEtaSpectralCoordinateMagnitude a ≤ A)
     (hb : highBandEtaSpectralCoordinateMagnitude b ≤ B) :
     highBandEtaSpectralCoordinateMagnitude (GFx.add a b) ≤ A + B := by
-  have hAre : |(a.re : ℝ)| ≤ A :=
-    le_trans (le_max_left _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using ha)
-  have hAim : |(a.im : ℝ)| ≤ A :=
-    le_trans (le_max_right _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using ha)
-  have hBre : |(b.re : ℝ)| ≤ B :=
-    le_trans (le_max_left _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using hb)
-  have hBim : |(b.im : ℝ)| ≤ B :=
-    le_trans (le_max_right _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using hb)
+  have hAre := highBandEtaSpectralCoordinateMagnitude_re_le a A ha
+  have hAim := highBandEtaSpectralCoordinateMagnitude_im_le a A ha
+  have hBre := highBandEtaSpectralCoordinateMagnitude_re_le b B hb
+  have hBim := highBandEtaSpectralCoordinateMagnitude_im_le b B hb
   unfold highBandEtaSpectralCoordinateMagnitude GFx.add
   apply max_le
   · simpa only [Int.cast_add] using
-      (abs_add (a.re : ℝ) (b.re : ℝ)).trans (add_le_add hAre hBre)
+      (abs_add_le (a.re : ℝ) (b.re : ℝ)).trans (add_le_add hAre hBre)
   · simpa only [Int.cast_add] using
-      (abs_add (a.im : ℝ) (b.im : ℝ)).trans (add_le_add hAim hBim)
+      (abs_add_le (a.im : ℝ) (b.im : ℝ)).trans (add_le_add hAim hBim)
 
 /-- Exact subtraction obeys the same coordinate growth bound as addition. -/
 theorem highBandEtaSpectralCoordinateMagnitude_sub_le
@@ -64,20 +78,18 @@ theorem highBandEtaSpectralCoordinateMagnitude_sub_le
     (ha : highBandEtaSpectralCoordinateMagnitude a ≤ A)
     (hb : highBandEtaSpectralCoordinateMagnitude b ≤ B) :
     highBandEtaSpectralCoordinateMagnitude (GFx.sub a b) ≤ A + B := by
-  have hAre : |(a.re : ℝ)| ≤ A :=
-    le_trans (le_max_left _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using ha)
-  have hAim : |(a.im : ℝ)| ≤ A :=
-    le_trans (le_max_right _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using ha)
-  have hBre : |(b.re : ℝ)| ≤ B :=
-    le_trans (le_max_left _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using hb)
-  have hBim : |(b.im : ℝ)| ≤ B :=
-    le_trans (le_max_right _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using hb)
+  have hAre := highBandEtaSpectralCoordinateMagnitude_re_le a A ha
+  have hAim := highBandEtaSpectralCoordinateMagnitude_im_le a A ha
+  have hBre := highBandEtaSpectralCoordinateMagnitude_re_le b B hb
+  have hBim := highBandEtaSpectralCoordinateMagnitude_im_le b B hb
   unfold highBandEtaSpectralCoordinateMagnitude GFx.sub
   apply max_le
   · simpa only [Int.cast_sub] using
-      (abs_sub_le (a.re : ℝ) (b.re : ℝ)).trans (add_le_add hAre hBre)
+      (by simpa only [sub_zero, zero_sub, abs_neg] using
+        (abs_sub_le (a.re : ℝ) 0 (b.re : ℝ))).trans (add_le_add hAre hBre)
   · simpa only [Int.cast_sub] using
-      (abs_sub_le (a.im : ℝ) (b.im : ℝ)).trans (add_le_add hAim hBim)
+      (by simpa only [sub_zero, zero_sub, abs_neg] using
+        (abs_sub_le (a.im : ℝ) 0 (b.im : ℝ))).trans (add_le_add hAim hBim)
 
 
 /-- Coordinate growth of an exact finite sum of fixed-point words. The
@@ -132,7 +144,7 @@ theorem highBandEtaSpectralCoordinateMagnitude_rangeSum_le
         calc
           _ ≤ |(((Finset.range L).sum
                 (fun j => (terms j).re) : ℤ) : ℝ)| +
-              |(terms L).re| := abs_add _ _
+              |(terms L).re| := abs_add_le _ _
           _ ≤ (L : ℝ) * A + A := add_le_add hprevRe hlastRe
           _ = ((L + 1 : ℕ) : ℝ) * A := by push_cast; ring
       have hIm :
@@ -143,7 +155,7 @@ theorem highBandEtaSpectralCoordinateMagnitude_rangeSum_le
         calc
           _ ≤ |(((Finset.range L).sum
                 (fun j => (terms j).im) : ℤ) : ℝ)| +
-              |(terms L).im| := abs_add _ _
+              |(terms L).im| := abs_add_le _ _
           _ ≤ (L : ℝ) * A + A := add_le_add hprevIm hlastIm
           _ = ((L + 1 : ℕ) : ℝ) * A := by push_cast; ring
       unfold highBandEtaSpectralCoordinateMagnitude
@@ -212,30 +224,26 @@ theorem highBandEtaSpectralMulRRawNumeratorMagnitude_le
     |((a.re * b.im + a.im * b.re : ℤ) : ℝ)| ≤
         2 * A * B * (2 : ℝ) ^ (2 * p) := by
   let scale : ℝ := (2 : ℝ) ^ p
-  have hAre : |(a.re : ℝ)| ≤ A * scale :=
-    le_trans (le_max_left _ _) (by simpa [scale] using ha)
-  have hAim : |(a.im : ℝ)| ≤ A * scale :=
-    le_trans (le_max_right _ _) (by simpa [scale] using ha)
-  have hBre : |(b.re : ℝ)| ≤ B * scale :=
-    le_trans (le_max_left _ _) (by simpa [scale] using hb)
-  have hBim : |(b.im : ℝ)| ≤ B * scale :=
-    le_trans (le_max_right _ _) (by simpa [scale] using hb)
+  have hAre := highBandEtaSpectralCoordinateMagnitude_re_le a (A * scale) ha
+  have hAim := highBandEtaSpectralCoordinateMagnitude_im_le a (A * scale) ha
+  have hBre := highBandEtaSpectralCoordinateMagnitude_re_le b (B * scale) hb
+  have hBim := highBandEtaSpectralCoordinateMagnitude_im_le b (B * scale) hb
   have hmulRR :
       |(a.re : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAre hBre (abs_nonneg _) (mul_nonneg hB (by positivity))
+    exact mul_le_mul hAre hBre (abs_nonneg _) (mul_nonneg hA (by positivity))
   have hmulII :
       |(a.im : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAim hBim (abs_nonneg _) (mul_nonneg hB (by positivity))
+    exact mul_le_mul hAim hBim (abs_nonneg _) (mul_nonneg hA (by positivity))
   have hmulRI :
       |(a.re : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAre hBim (abs_nonneg _) (mul_nonneg hB (by positivity))
+    exact mul_le_mul hAre hBim (abs_nonneg _) (mul_nonneg hA (by positivity))
   have hmulIR :
       |(a.im : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAim hBre (abs_nonneg _) (mul_nonneg hB (by positivity))
+    exact mul_le_mul hAim hBre (abs_nonneg _) (mul_nonneg hA (by positivity))
   constructor
   · calc
       |((a.re * b.re - a.im * b.im : ℤ) : ℝ)|
@@ -243,28 +251,37 @@ theorem highBandEtaSpectralMulRRawNumeratorMagnitude_le
               (a.im : ℝ) * (b.im : ℝ)| := by push_cast; rfl
       _ ≤ |(a.re : ℝ) * (b.re : ℝ)| +
             |(a.im : ℝ) * (b.im : ℝ)| :=
-          abs_sub_le _ _
+          (by simpa only [sub_zero, zero_sub, abs_neg] using
+            (abs_sub_le _ 0 _))
       _ ≤ (A * scale) * (B * scale) +
             (A * scale) * (B * scale) :=
           add_le_add hmulRR hmulII
+      _ = 2 * A * B * (scale * scale) := by ring
       _ = 2 * A * B * (2 : ℝ) ^ (2 * p) := by
-        dsimp [scale]
-        rw [← pow_mul]
-        ring
+        have hscaleSq : scale * scale = (2 : ℝ) ^ (2 * p) := by
+          dsimp [scale]
+          calc
+            _ = (2 : ℝ) ^ (p + p) := by rw [← pow_add]
+            _ = (2 : ℝ) ^ (2 * p) := by congr 1; omega
+        rw [hscaleSq]
   · calc
       |((a.re * b.im + a.im * b.re : ℤ) : ℝ)|
           = |(a.re : ℝ) * (b.im : ℝ) +
               (a.im : ℝ) * (b.re : ℝ)| := by push_cast; rfl
       _ ≤ |(a.re : ℝ) * (b.im : ℝ)| +
             |(a.im : ℝ) * (b.re : ℝ)| :=
-          abs_add _ _
+          abs_add_le _ _
       _ ≤ (A * scale) * (B * scale) +
             (A * scale) * (B * scale) :=
           add_le_add hmulRI hmulIR
+      _ = 2 * A * B * (scale * scale) := by ring
       _ = 2 * A * B * (2 : ℝ) ^ (2 * p) := by
-        dsimp [scale]
-        rw [← pow_mul]
-        ring
+        have hscaleSq : scale * scale = (2 : ℝ) ^ (2 * p) := by
+          dsimp [scale]
+          calc
+            _ = (2 : ℝ) ^ (p + p) := by rw [← pow_add]
+            _ = (2 : ℝ) ^ (2 * p) := by congr 1; omega
+        rw [hscaleSq]
 
 /-- Raw numerator and denominator magnitudes for the nearest-integer
 dyadic division used by GFx.rdiv. -/
@@ -278,7 +295,7 @@ theorem highBandEtaSpectralRdivRawMagnitude_bounds
   · calc
       |((2 * x + (2 : ℤ) ^ p : ℤ) : ℝ)|
           = |2 * (x : ℝ) + (2 : ℝ) ^ p| := by push_cast; rfl
-      _ ≤ |2 * (x : ℝ)| + |(2 : ℝ) ^ p| := abs_add _ _
+      _ ≤ |2 * (x : ℝ)| + |(2 : ℝ) ^ p| := abs_add_le _ _
       _ = 2 * |(x : ℝ)| + (2 : ℝ) ^ p := by
         rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2),
           abs_of_nonneg (by positivity : (0:ℝ)≤(2:ℝ)^p)]
@@ -297,10 +314,10 @@ theorem highBandEtaSpectralRdivGRawMagnitude_bounds
   · calc
       |((2 * x + d : ℤ) : ℝ)|
           = |2 * (x : ℝ) + (d : ℝ)| := by push_cast; rfl
-      _ ≤ |2 * (x : ℝ)| + |(d : ℝ)| := abs_add _ _
+      _ ≤ |2 * (x : ℝ)| + |(d : ℝ)| := abs_add_le _ _
       _ = 2 * |(x : ℝ)| + |(d : ℝ)| := by
         rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2)]
-  · rw [Int.cast_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2)]
+  · norm_num [Int.cast_mul, abs_mul]
 
 /-- The rounded integer division used by GFx has an explicit magnitude
 bound: its output is at most |x|/2^p plus one. -/
@@ -317,13 +334,19 @@ theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
       |((GFx.rdiv x p : ℤ) : ℝ)|
           = |(((GFx.rdiv x p : ℤ) : ℝ) - (x : ℝ) / (2 : ℝ) ^ p) +
               (x : ℝ) / (2 : ℝ) ^ p| := by congr 1 <;> ring
-      _ ≤ _ := abs_add _ _
+      _ ≤ _ := abs_add_le _ _
   have hdiv :
       |(x : ℝ) / (2 : ℝ) ^ p| =
         |(x : ℝ)| / (2 : ℝ) ^ p := by
     rw [abs_div, abs_of_pos hscale]
-  rw [hdiv]
-  linarith
+  calc
+    |((GFx.rdiv x p : ℤ) : ℝ)|
+        ≤ |((GFx.rdiv x p : ℤ) : ℝ) - (x : ℝ) / (2 : ℝ) ^ p| +
+            |(x : ℝ) / (2 : ℝ) ^ p| := htriangle
+    _ ≤ (1 / 2 : ℝ) + |(x : ℝ)| / (2 : ℝ) ^ p := by
+      rw [hdiv]
+      exact add_le_add hround le_rfl
+    _ ≤ |(x : ℝ)| / (2 : ℝ) ^ p + 1 := by linarith
 
 /-- The companion rounded rational division has the same magnitude
 estimate, with its positive integer denominator left explicit. -/
@@ -341,12 +364,18 @@ theorem highBandEtaSpectralRdivGAbs_le
       |((GFx.rdivG x d : ℤ) : ℝ)|
           = |(((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)) +
               (x : ℝ) / (d : ℝ)| := by congr 1 <;> ring
-      _ ≤ _ := abs_add _ _
+      _ ≤ _ := abs_add_le _ _
   have hdiv :
       |(x : ℝ) / (d : ℝ)| = |(x : ℝ)| / (d : ℝ) := by
     rw [abs_div, abs_of_pos hdR]
-  rw [hdiv]
-  linarith
+  calc
+    |((GFx.rdivG x d : ℤ) : ℝ)|
+        ≤ |((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)| +
+            |(x : ℝ) / (d : ℝ)| := htriangle
+    _ ≤ (1 / 2 : ℝ) + |(x : ℝ)| / (d : ℝ) := by
+      rw [hdiv]
+      exact add_le_add hround le_rfl
+    _ ≤ |(x : ℝ)| / (d : ℝ) + 1 := by linarith
 
 /-- One rounded complex multiplication preserves a linear fixed-point
 coordinate bound. If both inputs have O(2^p)-sized coordinates, then the
@@ -363,30 +392,26 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
       2 * A * B * (2 : ℝ) ^ p + 1 := by
   let scale : ℝ := (2 : ℝ) ^ p
   have hscale : 0 < scale := by dsimp [scale]; positivity
-  have hAre : |(a.re : ℝ)| ≤ A * scale :=
-    le_trans (le_max_left _ _) (by simpa [scale] using ha)
-  have hAim : |(a.im : ℝ)| ≤ A * scale :=
-    le_trans (le_max_right _ _) (by simpa [scale] using ha)
-  have hBre : |(b.re : ℝ)| ≤ B * scale :=
-    le_trans (le_max_left _ _) (by simpa [scale] using hb)
-  have hBim : |(b.im : ℝ)| ≤ B * scale :=
-    le_trans (le_max_right _ _) (by simpa [scale] using hb)
+  have hAre := highBandEtaSpectralCoordinateMagnitude_re_le a (A * scale) ha
+  have hAim := highBandEtaSpectralCoordinateMagnitude_im_le a (A * scale) ha
+  have hBre := highBandEtaSpectralCoordinateMagnitude_re_le b (B * scale) hb
+  have hBim := highBandEtaSpectralCoordinateMagnitude_im_le b (B * scale) hb
   have hmulRR :
       |(a.re : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAre hBre (abs_nonneg _) (mul_nonneg hB hscale.le)
+    exact mul_le_mul hAre hBre (abs_nonneg _) (mul_nonneg hA hscale.le)
   have hmulII :
       |(a.im : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAim hBim (abs_nonneg _) (mul_nonneg hB hscale.le)
+    exact mul_le_mul hAim hBim (abs_nonneg _) (mul_nonneg hA hscale.le)
   have hmulRI :
       |(a.re : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAre hBim (abs_nonneg _) (mul_nonneg hB hscale.le)
+    exact mul_le_mul hAre hBim (abs_nonneg _) (mul_nonneg hA hscale.le)
   have hmulIR :
       |(a.im : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
-    exact mul_le_mul hAim hBre (abs_nonneg _) (mul_nonneg hB hscale.le)
+    exact mul_le_mul hAim hBre (abs_nonneg _) (mul_nonneg hA hscale.le)
   have hnumRe :
       |((a.re * b.re - a.im * b.im : ℤ) : ℝ)| ≤
         2 * A * B * scale ^ 2 := by
@@ -396,7 +421,8 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
               (a.im : ℝ) * (b.im : ℝ)| := by push_cast; rfl
       _ ≤ |(a.re : ℝ) * (b.re : ℝ)| +
             |(a.im : ℝ) * (b.im : ℝ)| :=
-          abs_sub_le _ _
+          (by simpa only [sub_zero, zero_sub, abs_neg] using
+            (abs_sub_le _ 0 _))
       _ ≤ (A * scale) * (B * scale) +
             (A * scale) * (B * scale) :=
           add_le_add hmulRR hmulII
@@ -410,7 +436,7 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
               (a.im : ℝ) * (b.re : ℝ)| := by push_cast; rfl
       _ ≤ |(a.re : ℝ) * (b.im : ℝ)| +
             |(a.im : ℝ) * (b.re : ℝ)| :=
-          abs_add _ _
+          abs_add_le _ _
       _ ≤ (A * scale) * (B * scale) +
             (A * scale) * (B * scale) :=
           add_le_add hmulRI hmulIR
@@ -465,14 +491,10 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
       A * B * (2 : ℝ) ^ p + 1 := by
   let scale : ℝ := (2 : ℝ) ^ p
   have hscale : 0 < scale := by dsimp [scale]; positivity
-  have hAre : |(a.re : ℝ)| ≤ A * scale :=
-    le_trans (le_max_left _ _) (by simpa [scale, highBandEtaSpectralCoordinateMagnitude] using ha)
-  have hAim : |(a.im : ℝ)| ≤ A * scale :=
-    le_trans (le_max_right _ _) (by simpa [scale, highBandEtaSpectralCoordinateMagnitude] using ha)
-  have hBre : |(b.re : ℝ)| ≤ B * scale :=
-    le_trans (le_max_left _ _) (by simpa [scale, highBandEtaSpectralCoordinateMagnitude] using hb)
-  have hBim : |(b.im : ℝ)| ≤ B * scale :=
-    le_trans (le_max_right _ _) (by simpa [scale, highBandEtaSpectralCoordinateMagnitude] using hb)
+  have hAre := highBandEtaSpectralCoordinateMagnitude_re_le a (A * scale) ha
+  have hAim := highBandEtaSpectralCoordinateMagnitude_im_le a (A * scale) ha
+  have hBre := highBandEtaSpectralCoordinateMagnitude_re_le b (B * scale) hb
+  have hBim := highBandEtaSpectralCoordinateMagnitude_im_le b (B * scale) hb
   have hprod : ∀ x y : ℤ,
       |(x : ℝ)| ≤ A * scale → |(y : ℝ)| ≤ B * scale →
       |((x * y : ℤ) : ℝ)| ≤ A * B * scale ^ 2 := by
@@ -481,7 +503,7 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
       |((x * y : ℤ) : ℝ)| = |(x : ℝ) * (y : ℝ)| := by simp
       _ = |(x : ℝ)| * |(y : ℝ)| := abs_mul _ _
       _ ≤ (A * scale) * (B * scale) :=
-        mul_le_mul hx hy (abs_nonneg _) (mul_nonneg hB hscale.le)
+        mul_le_mul hx hy (abs_nonneg _) (mul_nonneg hA hscale.le)
       _ = A * B * scale ^ 2 := by ring
   have hnumRe :
       |((a.re * b.re - a.im * b.im : ℤ) : ℝ)| ≤
@@ -539,7 +561,7 @@ theorem highBandEtaSpectralMulR_comm (p : ℕ) (a b : GFx) :
           (GFx.rdiv (ar * bi + ai * br) p) =
         GFx.mk (GFx.rdiv (br * ar - bi * ai) p)
           (GFx.rdiv (br * ai + bi * ar) p)
-      congr 1 <;> ring
+      congr 1 <;> ring_nf
 
 /-- The sharp axis-multiplier estimate also applies when the real or
 imaginary-axis word is the right input. Commutativity moves it to the
@@ -589,7 +611,7 @@ theorem highBandEtaSpectralExpCoeff_coordinateMagnitude_le
       _ ≤ (2 : ℝ) ^ p + 1 := by
         rw [hnum, abs_of_nonneg (by positivity : 0 ≤ (2 : ℝ) ^ p)]
         exact add_le_add_right
-          (div_le_self (by positivity) hfactReal) 1
+          (div_le_self (show 0 ≤ (2 : ℝ) ^ p by positivity) hfactReal) 1
       _ ≤ 2 * (2 : ℝ) ^ p := by nlinarith [hscale]
   change max
     |((GFx.rdivG ((2 : ℤ) ^ p) (k.factorial : ℤ) : ℤ) : ℝ)|
@@ -609,7 +631,7 @@ theorem highBandEtaSpectralHornerCoordinateMagnitude_le
       B * (2 : ℝ) ^ p) :
     highBandEtaSpectralCoordinateMagnitude (GFx.horner p z coeff n) ≤
       (n : ℝ) * (B + 1) * (2 : ℝ) ^ p := by
-  induction n with
+  induction n generalizing coeff with
   | zero =>
       simp [GFx.horner, GFx.gzero, highBandEtaSpectralCoordinateMagnitude]
   | succ n ih =>
@@ -664,7 +686,10 @@ theorem highBandEtaSpectralExpICoordinateMagnitude_le
   have hz : highBandEtaSpectralCoordinateMagnitude z ≤
       (1 : ℝ) * (2 : ℝ) ^ p := by
     dsimp [z, highBandEtaSpectralCoordinateMagnitude]
-    exact max_le (by norm_num) hT
+    exact max_le (by norm_num)
+      (by calc
+        |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+        _ = 1 * (2 : ℝ) ^ p := by ring)
   have hcoeff : ∀ j, highBandEtaSpectralCoordinateMagnitude
       (GFx.expCoeff p j) ≤ (2 : ℝ) * (2 : ℝ) ^ p := by
     intro j
@@ -674,7 +699,11 @@ theorem highBandEtaSpectralExpICoordinateMagnitude_le
       p (p + 4) z (GFx.expCoeff p) 1 2
       (by norm_num) (by norm_num) (by norm_num) hz
       (Or.inl rfl) hcoeff
-  simpa [GFx.expI, z] using hhorner
+  calc
+    highBandEtaSpectralCoordinateMagnitude (GFx.expI p T)
+        ≤ ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := by
+          simpa [GFx.expI, z] using hhorner
+    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by ring
 
 /-- The real-axis exponential Horner table has the same O(p) integer
 coordinate magnitude bound at every prefix. -/
@@ -687,7 +716,11 @@ theorem highBandEtaSpectralExpRealCoordinateMagnitude_le
   have hz : highBandEtaSpectralCoordinateMagnitude z ≤
       (1 : ℝ) * (2 : ℝ) ^ p := by
     dsimp [z, highBandEtaSpectralCoordinateMagnitude]
-    exact max_le hT (by norm_num)
+    exact max_le
+      (by calc
+        |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+        _ = 1 * (2 : ℝ) ^ p := by ring)
+      (by norm_num)
   have hcoeff : ∀ j, highBandEtaSpectralCoordinateMagnitude
       (GFx.expCoeff p j) ≤ (2 : ℝ) * (2 : ℝ) ^ p := by
     intro j
@@ -697,7 +730,11 @@ theorem highBandEtaSpectralExpRealCoordinateMagnitude_le
       p (p + 4) z (GFx.expCoeff p) 1 2
       (by norm_num) (by norm_num) (by norm_num) hz
       (Or.inr rfl) hcoeff
-  simpa [GFx.expReal, z] using hhorner
+  calc
+    highBandEtaSpectralCoordinateMagnitude (GFx.expReal p T)
+        ≤ ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := by
+          simpa [GFx.expReal, z] using hhorner
+    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by ring
 
 /-- Every intermediate rounded square in a range-reduced real
 exponential has O(2^q) integer coordinates. The proof uses the existing
@@ -885,7 +922,6 @@ theorem highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le
       simpa [GFx.bumpMassFixed] using hfixed
     _ = 2 * (2 ^ (r + 1) : ℝ) * (2 : ℝ) ^ q + 1 := by
       simp [M]
-      ring
 
 /-- The actual mass-grid sample has O(2^q) coordinates, provided
 its dyadic numerator is strictly inside the bump support. The special
@@ -954,8 +990,8 @@ theorem highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
   have hmassPos : 0 < bumpMass := bumpMass_pos
   have hmassLower : 1 / 4 ≤ bumpMass := bumpMass_ge
   have htargetNorm : ‖(bumpMass⁻¹ : ℂ)‖ ≤ 4 := by
-    rw [Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos (inv_pos hmassPos)]
+    rw [norm_inv, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos hmassPos]
     apply (inv_le_iff₀ hmassPos).2
     nlinarith [hmassLower]
   have hpow : 1 ≤ (2 : ℝ) ^ q :=
@@ -965,8 +1001,8 @@ theorem highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
       2 * (2 : ℝ) ^ q)).2
     nlinarith [hpow]
-  have hmassError : 32 * εM ≤ 4 :=
-    mul_le_mul_of_nonneg_left hsmall (by norm_num)
+  have hmassError : 32 * εM ≤ 4 := by
+    nlinarith [hsmall]
   have herror :
       ‖GFx.val q (GFx.bumpMassInvFixed q massFixed) -
         (bumpMass⁻¹ : ℂ)‖ ≤ 5 := by
