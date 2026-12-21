@@ -984,8 +984,9 @@ theorem highBandEtaSpectralDyadicFourierError_le
       have hnat : 9 ≤ 10 * λ := by omega
       exact_mod_cast
         (Nat.pow_le_pow_right (by omega : 0 < 2) hnat)
-    apply (div_le_one (by positivity : 0 < D)).mp at hinv
-    nlinarith
+    have hratio' : (2 : ℝ) ^ 9 / D ≤ 1 :=
+      (div_le_one (by positivity : 0 < D)).2 hD
+    exact hinv.trans hratio'
   have hsample :
       1 / (2 : ℝ) ^ q +
         (1 / (2 : ℝ) ^ p +
@@ -1005,8 +1006,18 @@ theorem highBandEtaSpectralDyadicFourierError_le
             (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
             (4 + GFx.bumpMassInverseFourierError r p q)
         ≤ 1 / D + (2 / D) * 5 := by
-          exact add_le_add hroundQ
-            (mul_le_mul hterm hfactor (by positivity) (by positivity))
+          have hprod :
+              (1 / (2 : ℝ) ^ p +
+                  (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+                (4 + GFx.bumpMassInverseFourierError r p q) ≤
+              (2 / D) * 5 := by
+            calc
+              _ ≤ (2 / D) *
+                  (4 + GFx.bumpMassInverseFourierError r p q) :=
+                mul_le_mul_of_nonneg_right hterm (by positivity)
+              _ ≤ (2 / D) * 5 :=
+                mul_le_mul_of_nonneg_left hfactor (by positivity)
+          exact add_le_add hroundQ hprod
       _ = 11 / D := by ring
   have htotal :
       GFx.highBandEtaDyadicFourierError p p q r ≤ 2 ^ 10 / D := by
