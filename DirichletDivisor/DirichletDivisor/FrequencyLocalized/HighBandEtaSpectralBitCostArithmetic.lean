@@ -2720,5 +2720,35 @@ theorem highBandEtaSpectralExpCoeffRawBitLengths_le_5000_mul_sq
   ⟩
 
 
+
+
+/-- Uniform quadratic-width form of the Taylor coefficient ledger. It
+records the factorial-backed division intermediates without pretending
+they fit in the output-precision word itself. -/
+abbrev highBandEtaSpectralExpCoeffScaledRawBitLengths
+    (p k S : ℕ) : Prop :=
+  highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ p) ≤
+      5000 * S ^ 2 ∧
+  highBandEtaSpectralSignedIntegerBitLength (k.factorial : ℤ) ≤
+      5000 * S ^ 2 ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (2 * ((2 : ℤ) ^ p) + (k.factorial : ℤ)) ≤
+      5000 * S ^ 2 ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (2 * (k.factorial : ℤ)) ≤
+      5000 * S ^ 2 ∧
+  highBandEtaSpectralSignedIntegerBitLength (GFx.expCoeff p k).re ≤
+      5000 * S ^ 2
+
+/-- The scheduled Taylor coefficient construction satisfies the
+quadratic-width ledger whenever p≤66S. -/
+theorem highBandEtaSpectralExpCoeffScaledRawBitLengths_le
+    (p k S : ℕ) (hS : 1 ≤ S)
+    (hp : p ≤ 66 * S) (hk : k ≤ p + 4) :
+    highBandEtaSpectralExpCoeffScaledRawBitLengths p k S :=
+  highBandEtaSpectralExpCoeffRawBitLengths_le_5000_mul_sq
+    p k S hS hp hk
+
+
 end ThreeTen
 end DirichletDivisor
