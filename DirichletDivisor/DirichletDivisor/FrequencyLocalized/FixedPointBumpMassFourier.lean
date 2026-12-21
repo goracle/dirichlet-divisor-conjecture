@@ -427,7 +427,7 @@ theorem bumpMassEtaAliasPair_le
     rw [Int.cast_mul]
     push_cast
     rw [abs_of_nonneg
-      (mul_nonneg (Nat.cast_nonneg M) (Nat.cast_nonneg (n + 1))]
+      (mul_nonneg (Nat.cast_nonneg M) (Nat.cast_nonneg (n + 1)))]
     rfl
   have hcastNeg :
       |(-((M : ℤ) * ((n + 1 : ℕ) : ℤ) : ℤ) : ℝ)| =
