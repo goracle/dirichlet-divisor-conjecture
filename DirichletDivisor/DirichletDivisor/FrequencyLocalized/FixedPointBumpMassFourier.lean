@@ -2246,11 +2246,11 @@ theorem highBandKernelGridInvSquare_error
       |(R : ℝ) / (2 : ℝ) ^ q - (D / A) ^ 2| ≤
         1 / (2 * (2 : ℝ) ^ q) := by
     have htarget :
-        ((2 : ℝ) ^ q * D ^ 2 / A ^ 2) / (2 : ℝ) ^ q =
-          (D / A) ^ 2 := by
+        (D / A) ^ 2 * (2 : ℝ) ^ q =
+          (2 : ℝ) ^ q * D ^ 2 / A ^ 2 := by
       field_simp
       ring
-    rw [← sub_div, abs_div, abs_of_pos hqpos]
+    rw [← sub_div, htarget, abs_div, abs_of_pos hqpos]
     have hsub :
         |(R : ℝ) - (2 : ℝ) ^ q * D ^ 2 / A ^ 2| ≤ 1 / 2 :=
       hroundCast
