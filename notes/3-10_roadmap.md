@@ -128,18 +128,38 @@
 > here to verify it. Keep the Fresnel errors separate from the high-mode cost
 > chain. The next isolated check remains a serial build of
 > `DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostArithmetic`.
-> Commit `6968936` then fixes the next isolated-build diagnostics in
-> `HighBandEtaSpectralBitCostArithmetic.lean`: cast normalization for the
-> dyadic rdiv denominator, simplification of the Horner multiplier bound after
-> monotonicity, and the real-inverse/division bridge in the bump-mass reciprocal
-> norm estimate. Like the preceding arithmetic repairs, this is a source-only
-> change and remains **awaiting local Lake validation**. The latest build log
-> also still contains the independent errors in Claude's
-> `QuadFresnelTail.lean`; those are kept separate from this high-mode lane.
-> Still open are exact bounds for every raw integer numerator/denominator
-> temporary (not just stored GFx words), conversion of coordinate bounds
-> into explicit integer bit lengths, the outer rational-node weight/phase
-> tables, and global regime runtime assembly.
+> The user has now confirmed a full repository build green (2026-12-21)
+> after the preceding high-band arithmetic repairs, including the fixes in
+> commit `6968936`. This supersedes the earlier build-pending note for that
+> baseline. The following post-green source delta begins the explicit
+> integer-width proof layer and is **awaiting local Lake validation**:
+>
+> - Commit `fd1eceb` introduces the signed-integer bit-length measure
+>   `Nat.log 2 x.natAbs + 1), proves its power-of-two magnitude certificate,
+>   converts coordinate magnitude bounds into explicit widths, and bounds the
+>   raw numerator/denominator temporaries in both dyadic `rdiv` and rational
+>   `rdivG`.
+> - Commits `221b805`, `1974369`, and `5980a0e` compose those lemmas with
+>   the actual `GFx.mulR) implementation: four coordinate products, the two
+>   Gaussian sum/difference numerators, both rounding-bias numerators, the
+>   shared dyadic denominator, and both rounded output coordinates now have
+>   explicit bit-width bounds. The two follow-up commits normalize the
+>   dyadic exponent identity in the generic product proof.
+> - Commit `3f6c6fc` adds the one-unit rounding allowance needed to turn the
+>   stored multiplication coordinate envelope into an integer-width bound.
+> - Commit `971c7d4` propagates the bit-width ledger through DFT summands,
+>   the unnormalized sample accumulator, the normalized DFT coefficient, and
+>   scheduled Fourier-character/rational-endpoint phase words. The accumulator
+>   width explicitly records the `77·2^(r+1)` sample-growth factor; the
+>   normalized coefficient uses the 309-coordinate envelope.
+>
+> No GitHub CI checks are reported, and these post-green additions have not
+> yet been locally compiled. Keep Claude's independent `QuadFresnelTail.lean`
+> errors separate from this high-mode lane. Remaining work is to charge raw
+> exponential/Horner/squaring temporaries, the reciprocal and scalar tables,
+> primitive-mode products, the outer rational-node weight/phase tables, and
+> then assemble the explicit scheduled maximum word width into the existing
+> schoolbook setup/query cost theorems and global regime runtime.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
