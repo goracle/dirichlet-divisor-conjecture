@@ -1,16 +1,15 @@
 # Roadmap: deterministic $N^{3/10+o(1)}$ divisor-sum algorithm
 
-> **Authoritative status (2026-12-20).** The user-confirmed green source
-> baseline is `41301721`. The analytic Fourier/trapezoid/pair-budget chain
-> and fixed-point bump/real-exponential foundations listed below were green
-> at that point. Later source commits add (i) an abstract-primitive
-> fixed-point trapezoid composition theorem, (ii) exact grid-node phase and
-> coordinate adapters, and (iii) a fixed-point bump-mass/Riemann-sum and
-> reciprocal module. Those post-baseline Lean edits are on `main`, but have
-> not been confirmed by a newer full build. In particular,
-> `FixedPointBumpMass.lean` is not yet imported by the FrequencyLocalized
-> umbrella and its analytic Riemann-error hypothesis is still abstract.
-> My documentation edits do not change Lean compilation.
+> **Authoritative status (2026-12-20).** The user has confirmed a full
+> repository build green through the Fourier bump-mass alias proof, normalized
+> eta-sample/primitive interface, generated rational-node weights and phases,
+> arbitrary-real floor-grid evaluator, once-per-product pair-ledger bridge,
+> complete timed decoded-factorization machine, and machine-to-window bridge.
+> `FixedPointBumpMass.lean` is imported transitively through
+> `FixedPointBumpMassFourier.lean`; its older abstract Riemann-error interface
+> is bypassed by the concrete Fourier-alias theorem. The next source delta
+> adds a spectral cutoff lemma and umbrella import; that delta has not yet
+> been included in the user's confirmed green build.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
@@ -22,8 +21,7 @@
 > representation `highThetaBand(v)=P(6v-5)-P(3v-5)` and its
 > `9/2`-factor weight transfer are also present.
 
-> **High-mode bump-mass Fourier completion (source committed 2026-12-20;
-> build validation pending):** `FixedPointBumpMassFourier.lean` is imported
+> **High-mode bump-mass Fourier completion (user-confirmed build-green 2026-12-20):** `FixedPointBumpMassFourier.lean` is imported
 > by `FrequencyLocalized.lean`. It identifies the translated period-two
 > eta-circle grid with the actual `bumpMassGridPoint` samples (including
 > the identified endpoint), proves the finite-character divisibility filter,
@@ -82,8 +80,7 @@
 > feeds both generated weight and phase tables into the actual trapezoid
 > ledger for `xi = X/2^s`, under explicit range and precision hypotheses.
 >
-> **Arbitrary-frequency and pair-ledger bridge (source committed
-> 2026-12-20; build validation pending):** the actual frequencies in the
+> **Arbitrary-frequency and pair-ledger bridge (user-confirmed build-green 2026-12-20):** the actual frequencies in the
 > high-band pair sum are arbitrary reals, but
 > `HighBandKernelGridApproximation.lean` already provides the canonical
 > floor grid with mesh (1/q) and kernel error (12\pi/q). The new
@@ -102,14 +99,13 @@
 > propagates this generated evaluator through the actual dyadic interior
 > product-fiber sums, charging the common once-per-product pair set once.
 > Thus the high-band numerical evaluator is now connected to the analytic
-> pair ledger at the source-theorem level; the remaining work is to choose
-> `r,pArg,p0,k,s,q` explicitly as functions of (N) to meet the (N^{-2})
-> kernel-error target and existing pair multiplier, and to prove the bit-cost
-> ledger for the integer divisions, fixed-point pi, bump and primitive
-> tables, reciprocal-squares, exponential initialization, and repeated
-> squaring. This entire source batch and the umbrella import remain
-> build-pending: the user's preceding green build predates these edits, and
-> no Lean build has been run in this session.
+> pair ledger at the source-theorem level. The user's green build includes
+> this entire correctness and analytic-error chain. The remaining numerical
+> work is to choose `r,pArg,p0,k,s,q` explicitly as functions of (N) to meet
+> the (N^{-2}) kernel-error target with the actual pair multiplier, and to
+> prove the bit-cost ledger for integer divisions, fixed-point pi, bump and
+> primitive tables, reciprocal-squares, exponential initialization, and
+> repeated squaring.
 >
 > **Earlier high-mode frontier snapshot (superseded by the 2026-12-20
 > Fourier/primitive/weight/phase additions above):** the prior snapshot still
@@ -118,8 +114,8 @@
 > current source state. The new declarations above now supply the Fourier
 > bump-mass alias error, normalized eta sample bridge, concrete primitive
 > table, generated rational-node weights, generated dyadic-rational phases,
-> arbitrary-real floor-grid wrapper, and pair-ledger propagation. They remain
-> build-pending until a subsequent full local Lean build succeeds.
+> arbitrary-real floor-grid wrapper, and pair-ledger propagation. These
+> declarations were subsequently included in the user's full green build.
 >
 > **Primitive-grid complexity audit:** the concrete primitive accumulator
 > currently uses a first-order left-grid rule. Its analytic error contains
@@ -131,15 +127,18 @@
 > evaluator. Do not claim an (N^{-2}) parameter specialization with this
 > first-order table.
 >
-> **Next mathematical route:** use the existing eta Fourier coefficient
-> estimate ( |c_n|\le2^{15}e^{-\sqrt{2|n|}} ). Integrating a nonzero
-> Fourier mode divides by (\pi i n), so truncating the primitive after
-> (L=O(\log^2N)) modes should have stretched-exponential tail
-> (e^{-c\sqrt L}). The period-two eta grid already has an exact DFT alias
-> identity; the promising next step is a certified finite DFT of normalized
-> eta samples (using the Fourier-built mass reciprocal and rational phase
-> table), followed by the integrated Fourier series. The termwise primitive
-> identity and the numerical DFT coefficient table remain open.
+> **Spectral primitive route (active).** The existing eta Fourier coefficient
+> estimate is ( |c_n|\le2^{15}e^{-\sqrt{2|n|}} ). Integrating a nonzero
+> Fourier mode divides by (\pi i n), so an (L=O(\log^2N)) truncation has a
+> stretched-exponential tail (e^{-c\sqrt L}). The new
+> `HighBandEtaSpectralPrimitive.lean` proves the exponent split
+> (\sqrt{2n}\ge\sqrt L+\sqrt n/3) and, for both positive and negative
+> frequencies, an eventual coefficient majorant
+> (2^{15}e^{-\sqrt L}n^{-2}) above the cutoff. This is the first explicit
+> summable cutoff envelope. Still open: sum that envelope into a uniform
+> Fourier tail, prove the termwise integrated-Fourier primitive identity,
+> and build the finite DFT coefficient table from normalized eta samples
+> using the Fourier-built mass reciprocal and rational phase table.
 >
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
@@ -148,7 +147,7 @@
 > that external premise and its provenance/audit, not a missing local
 > repeated-call wrapper or divisor-generation cost model.
 
-> Historical independent status snapshot (2026-12-17; about 48%): `notes/3-10_status_report_2026-12-17.md`. The current 2026-12-20 effort-weighted estimate below supersedes that snapshot (about 50–55%).
+> Historical independent status snapshot (2026-12-17; about 48%): `notes/3-10_status_report_2026-12-17.md`. The current 2026-12-20 effort-weighted estimate below supersedes that snapshot.
 
 > **Hiary feasibility assessment (2026-12-17 night): see `notes/3-10_hiary_feasibility_assessment.md`.** Findings: (1) the
 > `|q3| <= K` concern (R1) is closed: Hiary's Theorem 2.2 needs `c in [0,K^(mu-3)]` with `mu <= 1`, the proved `|q3| <= 2K` is repaired by the
@@ -913,31 +912,30 @@ This removes the former kernel-decay bottleneck. `BandTail` proves the actual `p
 
 ## Progress estimate (2026-12-20; effort-weighted refresh)
 
-The best current estimate is **about 50–55% of the complete
-self-contained deterministic N^(3/10+o(1)) formalization**. This is an
-effort-weighted engineering estimate, not a theorem-coverage statistic.
-The uncertainty is dominated by the constructive Hiary evaluators and the
-final all-regime error/runtime assembly.
+The best current estimate is **about 55–60% (central estimate 57%) of the
+complete self-contained deterministic N^(3/10+o(1)) formalization**. This is
+an effort-weighted engineering estimate, not a theorem-coverage statistic.
+The uncertainty is dominated by the constructive Hiary evaluators, the
+spectral fixed-point high-mode evaluator and bit-cost ledger, and the final
+all-regime error/runtime assembly.
 
 | Milestone | Current estimate | What remains |
 |---|---:|---|
 | Analytic reduction, frequency split, small columns, low-side forest, high-band kernel/Poisson identities and arithmetic regrouping | 85–90% | Final global error/runtime assembly, evaluator interfaces, and any remaining small-column details. |
-| High-band Poisson/lattice decomposition, once-per-product factorization, divisor generation and band bookkeeping | 95–98% | Machine-to-window bridge, clean N^(3/10+eta) work bound, kernel regularity and complex decay are build-green. Validate the new Fourier/trapezoid/pair-budget chain; then implement and charge certified fixed-point sample evaluation and finish global assembly. |
+| High-band Poisson/lattice decomposition, once-per-product factorization, divisor generation and band bookkeeping | 95–98% | Machine-to-window bridge, clean N^(3/10+eta) work bound, kernel regularity/complex decay, Fourier bump-mass aliasing, generated trapezoid weights/phases, arbitrary-frequency evaluator and pair-ledger bridge are user-build-green. Still need an explicit polylogarithmic spectral primitive, parameter specialization and bit-cost charge. |
 | Repeated-factorization TM2, conditional on the external single-call minFac machine | 95% | Public-input execution, halting, factor/product correctness, canonical output and C*n^(2*epsilon) timed-output theorem are build-green. The remaining factoring dependency is the explicit external minFac premise, not a local wrapper gap. |
 | Low-band evaluator | Accuracy/contract layer complete; bit-cost implementation incomplete | Finish certified fixed-point operations and prove the bit-cost envelope; settle the small-tau cost branch in the application. |
 | Middle-band Hiary evaluator | ~10–15% | Quadratic saddle/contour evaluation, cubic saddle/Airy terms, shared interpolation/FFT table, certified numerical execution and bit costs. The q3 half-split issue is resolved. |
 | End-to-end theorem and axiom audit | 10–15% | Combine small columns, low/mid/high modes and the Sladkey forest into one error budget and runtime theorem; audit all remaining paper-form and external hypotheses. |
 
-The repeated-factorization machine itself is essentially complete
-under its explicit external single-call minFac premise. Its public input,
-termination, decoded output, product correctness, timed-output theorem,
-and direct machine-to-window bridge are green. The clean asymptotic work
-corollary and kernel regularity/complex decay are also covered by the user's
-green build. The new Fourier/trapezoid/pair-budget batch is source-added
-after that build and awaits validation. Once it is green, the principal
-high-mode implementation gap is certified fixed-point evaluation of the
-periodized kernel and a bit-cost charge for its O(log^2 N) samples per
-interior contribution, followed by global regime assembly.
+The repeated-factorization machine is essentially complete under its
+explicit external single-call minFac premise. Its public input, termination,
+decoded output, product correctness, timed-output theorem, and direct
+machine-to-window bridge are green. The Fourier/trapezoid/pair-budget chain
+is also user-build-green. The principal high-mode implementation gap is now
+the polylogarithmic spectral primitive and its fixed-point/DFT bit-cost
+charge, followed by explicit error-parameter specialization and global
+regime assembly.
 
 Thus the mathematical reduction and high-band arithmetic accounting are
 much further along than the entire executable proof. The dominant remaining
@@ -1229,7 +1227,7 @@ nonterminal restart branch. The current nonterminal loop and cleanup
 additions are recorded in the authoritative live checkpoint at the top of
 this roadmap and await their next local build.
 
-## Single-table repeated execution and termination (2026-12-19; user-build-green)
+## Historical single-table repeated execution and termination (2026-12-19; superseded by the timed decoded-output results below)
 
 The user confirmed a green build through
 `HighBandBinaryQuotientTM2Halting.lean`, imported by
@@ -1253,11 +1251,11 @@ The user confirmed a green build through
   configuration and proves that the single fixed combined TM2 reaches
   `final.l = none` for every positive input.
 
-This closes repeated execution and halting, but not output correctness or
-timed execution. The next target is to prove that the delimiter-separated
-`factorAccumulator` decodes to the emitted factors and that their product is
-the input. Afterward, prove the single-run `TM2OutputsInTime` witness and
-the additive bound for all wrapper phases.
+This historical checkpoint closed repeated execution and halting only.
+Output correctness, timed execution and the single-run `TM2OutputsInTime`
+witness were subsequently completed; see the user-confirmed green
+`HighBandBinaryQuotientTM2TimedCorrectness.lean` and
+`HighBandFactorizationMachineBridge.lean` checkpoints above.
 
 ## Factor-round composition and global-state bridge (2026-12-18; user-confirmed green)
 
@@ -1337,12 +1335,13 @@ by the user-confirmed green baseline above.
 Keep the previous completion estimate unchanged until the next local lake
 build passes.
 
-**Public-input total-time envelope (source-added 2026-12-20; not build-confirmed):**
+**Public-input total-time envelope (historical source-added checkpoint; superseded by the user-confirmed green timed decoded-output result above):**
 `InitialFactorizationTime` now exposes `extraSteps <= 2(L+1)+5B(L+1)+10` for the first
 public round (via the exact even/odd/terminal dispatcher suffix bounds). `TotalTime` adds
 `quotientInitialRoundBudget_le`, `quotientInitialRoundBudget_rpow_envelope`, the generic
 `quotientInitialFactorization_halts_evalsInTime_le_real`, and
 `quotientInitialFactorization_halts_evalsInTime_rpow_envelope`: under
 `HighBandSubexponentialBitTime M.machine.time`, for every `n>0` the public-input execution
-halts (`final.l = none`) in at most `C*n^(2*epsilon)` steps. Remaining: combine with the
-accumulator/product correctness result and package as one `TM2OutputsInTime` witness.
+halts (`final.l = none`) in at most `C*n^(2*epsilon)` steps. The later timed-correctness
+module identifies this endpoint with the decoded accumulator/product endpoint and packages
+the result as a genuine `TM2OutputsInTime` witness.
