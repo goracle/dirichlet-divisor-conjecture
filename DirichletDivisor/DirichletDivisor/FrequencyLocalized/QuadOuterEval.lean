@@ -119,5 +119,23 @@ theorem quadOuter_replace_inner' (α β θ c w K : ℝ) (j : ℕ) (hβ : 0 < β)
   quadOuter_replace_inner α β θ c w K j hβ hK a b g0 ha hab hbK hg0 hgap
     (quadOuterExact_intervalIntegrable α β θ c j a b)
 
+
+/-- The exact half-line value obeys the uniform van der Corput bound. -/
+theorem quadHalfLineValue_norm_le (α β : ℝ) (hβ : 0 < β) :
+    ‖quadHalfLineValue α β‖ ≤ 4 / Real.sqrt β :=
+  le_of_tendsto (quad_half_line_tendsto' α β hβ).norm
+    (by
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+      exact quad_uniform_le α β t hβ ht)
+
+/-- With no stationary point (`α < 0`) the exact half-line value is `O(1/|α|)`. -/
+theorem quadHalfLineValue_norm_le_neg (α β : ℝ) (hβ : 0 < β) (hα : α < 0) :
+    ‖quadHalfLineValue α β‖ ≤
+      1 / (Real.sqrt 2 * Real.pi * (-α)) + 1 / (2 * Real.pi * (-α)) :=
+  le_of_tendsto (quad_half_line_tendsto' α β hβ).norm
+    (by
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+      exact quad_neg_alpha_le α β t hβ ht hα)
+
 end ThreeTen
 end DirichletDivisor

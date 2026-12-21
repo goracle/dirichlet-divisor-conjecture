@@ -25,3 +25,9 @@ Every case reduces to the Airy-type integral (5.27): `(1/Delta^u) int_0^Delta y^
 * The `Quad*` bound files are only the negligible-region tools (e.g. `tau_2(y) >= L` with exponential decay). They do not prove Lemma 5.5.
 * The three genuinely new analytic pieces are: (a) the no-saddle (5.27) evaluator for general `eta4, eta3`; (b) the exact (not bound) `x`-contour rotation identity; (c) the Taylor-in-`(alpha1 - theta y)^-r` reductions to (5.27).
 * Suggested first target: (b), since `GaussianContourShift` already contains the geometry (`quad_ray_decomposition`, `ray_param_gen`) and only the norm estimates have to be replaced by the identity.
+
+## Progress log (2026-12-21, later)
+
+New files (source-complete, pending user build): `QuadFresnelExact` (exact half-line Fresnel limit, alpha = 0), `QuadFresnelLinear` (completing the square; `quad_half_line_tendsto`, `quadHalfLineValue`, `quad_finite_interval_error`), `QuadOuterEval` (`quadOuter_replace_inner'`: outer y-piece with inner integral replaced by the exact half-line value, error `K^j (C/g0)(b-a)` when `alpha - theta y <= 2 beta w - g0`; continuity of `quadHalfLineValue`; uniform and `1/|alpha|` bounds on the value).
+
+This covers the case-map row "stationary point left of the window end by at least g0" as an *evaluation* (the inner integral is replaced by a closed form `e(alpha'^2/4beta) (F_inf + F(alpha'/2beta))`). Still open: the `y`-integral of that closed form (Taylor in `(alpha1 - theta y)` to (5.27)), the window-end regime `|2 beta w - (alpha - theta y)| < g0`, and the `beta <= L` regime.
