@@ -876,13 +876,14 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples
       ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k +
       2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
         1 / (2 * 2 ^ p0))
-  have hεη : 0 ≤ εη := by
-    dsimp [εη]
-    unfold highBandEtaDyadicFourierError
-    positivity
+  have hεη : 0 ≤ εη :=
+    highBandEtaDyadicFourierError_nonneg pArg pArg q r
   have hεχ : 0 ≤ εχ := by
-    dsimp [εχ]
-    positivity
+    have he0 : 0 ≤ (18 * ((q : ℝ) + 4) + 4) / 2 ^ q := by positivity
+    have hexp := realExpSquareError_nonneg q ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) he0 k
+    have hrest : 0 ≤ 2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0)) := by positivity
+    exact add_nonneg hexp hrest
   have hsample :
       ∀ j ∈ Finset.range (2 ^ (r + 1)),
         ‖val q
@@ -907,7 +908,7 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples
       hRange hAngleSmall hp0
   have hresult :=
     highBandEtaSpectralFixedPointDFTCoefficient_error_of_eta_samples
-      r pArg p0 k m hεη hεχ hrArg hsize hsample hphase
+      r pArg p0 k m εη εχ hεη hεχ hrArg hsize hsample hphase
   simpa [q, εη, εχ] using hresult
 
 end ThreeTen
