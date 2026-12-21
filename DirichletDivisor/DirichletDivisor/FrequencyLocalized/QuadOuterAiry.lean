@@ -78,6 +78,51 @@ theorem quadOuterExact_phase (α β θ c : ℝ) (hβ : β ≠ 0) (j : ℕ) (y : 
           (fresnelInf β + fresnelPrim β ((α - θ * y) / (2 * β))) := by ring
     _ = _ := by rw [hexp]
 
+theorem fresnelPrim_neg (β s : ℝ) : fresnelPrim β (-s) = -fresnelPrim β s := by
+  unfold fresnelPrim
+  have h := intervalIntegral.integral_comp_neg (a := 0) (b := s)
+    (fun x : ℝ => quadPhase 0 β (x : ℂ))
+  simp only [neg_zero] at h
+  have h2 : (∫ x in (0 : ℝ)..s, quadPhase 0 β (((-x : ℝ)) : ℂ)) =
+      ∫ x in (0 : ℝ)..s, quadPhase 0 β (x : ℂ) :=
+    intervalIntegral.integral_congr fun x _ => quadPhase_zero_even β x
+  have h3 : (∫ x in (-s)..0, quadPhase 0 β (x : ℂ)) =
+      ∫ x in (0 : ℝ)..s, quadPhase 0 β (x : ℂ) := by rw [← h]; exact h2
+  have hcont : Continuous fun x : ℝ => quadPhase 0 β (x : ℂ) :=
+    (quadPhase_differentiable 0 β).continuous.comp Complex.continuous_ofReal
+  have h4 := intervalIntegral.integral_add_adjacent_intervals
+    (hcont.intervalIntegrable (-s) 0) (hcont.intervalIntegrable 0 (-s))
+  rw [intervalIntegral.integral_same] at h4
+  have h5 : (∫ x in (0 : ℝ)..(-s), quadPhase 0 β (x : ℂ)) =
+      -∫ x in (-s)..0, quadPhase 0 β (x : ℂ) := by
+    rw [intervalIntegral.integral_symm]
+  rw [h5, h3]
+
+theorem fresnelPrim_zero (β : ℝ) : fresnelPrim β 0 = 0 := by
+  simp [fresnelPrim]
+
+theorem quadHalfLineValue_zero (β : ℝ) : quadHalfLineValue 0 β = fresnelInf β := by
+  rw [quadHalfLineValue_eq]
+  simp [fresnelPrim_zero]
+
+/-- **Fresnel tail.**  For `s > 0`, `‖F∞ - F(s)‖ ≤ C/(2βs)`, `C = 1/(√2π) + 1/(2π)`. -/
+theorem fresnelInf_sub_prim_le (β s : ℝ) (hβ : 0 < β) (hs : 0 < s) :
+    ‖fresnelInf β - fresnelPrim β s‖ ≤
+      1 / (Real.sqrt 2 * Real.pi * (2 * β * s)) + 1 / (2 * Real.pi * (2 * β * s)) := by
+  have h := quad_finite_interval_error 0 β s hβ (by positivity)
+  rw [quadHalfLineValue_zero, sub_zero] at h
+  rw [norm_sub_rev]
+  simpa [fresnelPrim, sub_zero] using h
+
+/-- For `τ < 0`, `‖F∞ + F(τ)‖ ≤ C/(2β|τ|)`. -/
+theorem fresnelInf_add_prim_neg_le (β τ : ℝ) (hβ : 0 < β) (hτ : τ < 0) :
+    ‖fresnelInf β + fresnelPrim β τ‖ ≤
+      1 / (Real.sqrt 2 * Real.pi * (2 * β * (-τ))) +
+        1 / (2 * Real.pi * (2 * β * (-τ))) := by
+  have h := fresnelInf_sub_prim_le β (-τ) hβ (by linarith)
+  rw [fresnelPrim_neg, neg_neg] at h
+  simpa [sub_neg_eq_add] using h
+
 theorem fresnelPrim_continuous (β : ℝ) : Continuous fun s : ℝ => fresnelPrim β s := by
   have hcont : Continuous fun x : ℝ => quadPhase 0 β (x : ℂ) :=
     (quadPhase_differentiable 0 β).continuous.comp Complex.continuous_ofReal
