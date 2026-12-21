@@ -672,8 +672,12 @@ theorem highBandEtaSpectralPrimitiveFiniteSumClampedReal_error :
   by_cases hxlo : x ≤ -1
   · simp [highBandEtaSpectralPrimitiveFiniteSumClampedReal,
       hxlo, highBandEtaPrimitive_eq_zero_of_le_neg_one x hxlo]
+    first
+      | positivity
+      | exact mul_nonneg (by positivity) (tsum_nonneg fun k => by positivity)
   · by_cases hxhi : 1 ≤ x
     · have hendpoint := hinside L 1 hL (by norm_num) le_rfl
+      rw [highBandEtaPrimitive_eq_one_of_one_le 1 le_rfl] at hendpoint
       simpa [highBandEtaSpectralPrimitiveFiniteSumClampedReal,
         hxlo, hxhi, highBandEtaPrimitive_eq_one_of_one_le x hxhi] using
           hendpoint
@@ -798,11 +802,8 @@ theorem highBandEtaSpectralPrimitiveLogCutoff_error :
     have hsq : (3 * Real.log (N : ℝ)) ^ 2 = X := by
       dsimp [X]
       ring
-    rw [← hsq]
-    have hroot := Real.sq_sqrt hXnonneg
-    have hrootNonneg := Real.sqrt_nonneg X
     have hleftNonneg : 0 ≤ 3 * Real.log (N : ℝ) := by positivity
-    nlinarith
+    rw [← hsq, Real.sqrt_sq hleftNonneg]
   have hrootL :
       3 * Real.log (N : ℝ) ≤ Real.sqrt (L : ℝ) :=
     le_trans hrootX (Real.sqrt_le_sqrt hXL)
