@@ -181,8 +181,6 @@ theorem highBandEtaSpectralFixedPointPhase_error
     have htheta : |θ| ≤ 2 ^ (k + 1) := by
       dsimp [θ]
       rw [abs_mul, abs_mul, abs_neg]
-      have hxmem :=
-        bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
       have hxabs : |bumpMassGridPoint r pArg j| ≤ 1 := by
         rw [abs_le]
         constructor <;> linarith
@@ -202,9 +200,6 @@ theorem highBandEtaSpectralFixedPointPhase_error
     have hTscaled :
         |(T : ℝ) / 2 ^ p0| ≤
           (2 : ℝ) ^ (k + 1) + 1 := by
-      have h := abs_sub_le
-        ((T : ℝ) / 2 ^ p0) θ
-        (0 : ℝ)
       have htriangle :
           |(T : ℝ) / 2 ^ p0| ≤
             |(T : ℝ) / 2 ^ p0 - θ| + |θ| := by
