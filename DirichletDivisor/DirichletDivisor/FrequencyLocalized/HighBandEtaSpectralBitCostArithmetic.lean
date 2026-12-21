@@ -340,7 +340,14 @@ theorem highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
     (h : |(x : ℝ)| ≤ (2 : ℝ) ^ w) :
     highBandEtaSpectralSignedIntegerBitLength x ≤ w + 1 := by
   have hnat : x.natAbs ≤ 2 ^ w := by
-    exact_mod_cast h
+    have hcast : ((x.natAbs : ℕ) : ℝ) = |(x : ℝ)| := by
+      rw [← Int.cast_abs, Int.abs_eq_natAbs]
+      simp
+    have h2 : ((x.natAbs : ℕ) : ℝ) ≤ ((2 ^ w : ℕ) : ℝ) := by
+      rw [hcast]
+      push_cast
+      exact h
+    exact_mod_cast h2
   have hlog : Nat.log 2 x.natAbs ≤ w := by
     calc
       Nat.log 2 x.natAbs ≤ Nat.log 2 (2 ^ w) :=
@@ -419,7 +426,7 @@ theorem highBandEtaSpectralIntegerProductBitLength_le
       _ = (C * D : ℝ) * (2 : ℝ) ^ (2 * p) := by
         rw [show p + p = 2 * p by omega]
   exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
-    (x * y) (C * D) (2 * p) hprod
+    (x * y) (C * D) (2 * p) (by push_cast; exact hprod)
 
 /-- The numerator passed to GFx.rdiv includes the rounding bias 2^p.
 If its input is bounded at the (possibly larger) scale 2^q, with p≤q,
