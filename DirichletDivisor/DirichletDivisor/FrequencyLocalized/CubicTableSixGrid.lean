@@ -94,7 +94,6 @@ theorem six_grid_count_le (M N : ℝ) (hM : 1 ≤ M) (hMN : M ^ 3 ≤ N) :
     gcongr
   refine le_trans hprod (le_of_eq ?_)
   field_simp
-  ring
 
 /-- **Table size against the budget.**  With `M ≤ Λ N` and `N ≤ Λ Kμ` (`Kμ = K^μ`), the
 six-variable grid has at most `105⁶ Λ⁵ Kμ⁴ = 105⁶ Λ⁵ K^{4μ}` points. -/
