@@ -642,17 +642,29 @@ theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
           Real.exp (-Real.sqrt (M : ℝ) / 4) *
           (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤
         4 * highBandAliasFourierConstant / (N : ℝ) ^ 4 := by
+    have hseriesProduct :
+        Real.exp (-Real.sqrt (M : ℝ) / 4) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤
+          (1 / (N : ℝ) ^ 4) * 2 := by
+      calc
+        Real.exp (-Real.sqrt (M : ℝ) / 4) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))
+          ≤ Real.exp (-Real.sqrt (M : ℝ) / 4) * 2 :=
+            mul_le_mul_of_nonneg_left hseries.2
+              (Real.exp_pos _).le
+        _ ≤ (1 / (N : ℝ) ^ 4) * 2 :=
+          mul_le_mul_of_nonneg_right hExp (by norm_num)
     calc
       2 * highBandAliasFourierConstant *
           Real.exp (-Real.sqrt (M : ℝ) / 4) *
           (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))
-        ≤ 2 * highBandAliasFourierConstant *
-            ((1 / (N : ℝ) ^ 4) * 2) := by
-              apply mul_le_mul_of_nonneg_left
-              · exact mul_le_mul_of_nonneg_left hseries.2 (by positivity)
-                |> le_trans (by norm_num : (2 : ℝ) ≤ 2)
-              · positivity
-        _ = 4 * highBandAliasFourierConstant / (N : ℝ) ^ 4 := by ring
+        = (2 * highBandAliasFourierConstant) *
+            (Real.exp (-Real.sqrt (M : ℝ) / 4) *
+              (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) := by ring
+      _ ≤ (2 * highBandAliasFourierConstant) *
+            ((1 / (N : ℝ) ^ 4) * 2) :=
+          mul_le_mul_of_nonneg_left hseriesProduct (by positivity)
+      _ = 4 * highBandAliasFourierConstant / (N : ℝ) ^ 4 := by ring
   have hmeshTerm :
       12 * Real.pi / (2 : ℝ) ^ s ≤
         12 * Real.pi / (N : ℝ) ^ 4 := by
