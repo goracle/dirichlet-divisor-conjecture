@@ -1501,6 +1501,63 @@ theorem highBandKernelFixedPointEtaDyadic_error_of_fourier_alias_explicit
   simpa [εm, εM] using hsample
 
 
+/-- Explicit total error of the Fourier-certified fixed-point bump-mass
+grid, including the eta Fourier alias tail and all arithmetic terms. -/
+noncomputable def bumpMassFourierGridError
+    (r pArg q : ℕ) : ℝ :=
+  2 * bumpMass *
+      ((2 : ℝ) ^ 16 *
+        Real.exp
+          (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+        (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+    1 / 2 ^ q +
+      2 * (1 / 2 ^ pArg +
+        (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q))
+
+/-- Explicit reciprocal error propagated from the Fourier-certified mass. -/
+noncomputable def bumpMassInverseFourierError
+    (r pArg q : ℕ) : ℝ :=
+  1 / (2 * (2 : ℝ) ^ q) +
+    32 * bumpMassFourierGridError r pArg q
+
+/-- Explicit error of one normalized dyadic eta sample when its normalizing
+mass is computed by the Fourier-certified fixed-point grid. -/
+noncomputable def highBandEtaDyadicFourierError
+    (p pArg q r : ℕ) : ℝ :=
+  1 / 2 ^ q +
+    (1 / 2 ^ p +
+      (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+        (4 + bumpMassInverseFourierError r pArg q) +
+    bumpMassInverseFourierError r pArg q
+
+/-- A concise bound interface for the fully expanded normalized eta-sample
+certificate. -/
+theorem highBandKernelFixedPointEtaDyadic_error_of_fourier_alias_bound
+    (p pArg q r : ℕ) (U : ℤ)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg) (hrq : r ≤ q)
+    (hqp : 2 * pArg ≤ q) (hSampleQP : 2 * p ≤ q)
+    (hbudgetMass :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hbudgetSample :
+      (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ p)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : bumpMassFourierGridError r pArg q ≤ 1 / 8)
+    (hU : U * U < (2 : ℤ) ^ (2 * p)) :
+    ‖GFx.val q
+        (highBandKernelFixedPointEtaDyadic p q U
+          (bumpMassInvFixed q (bumpMassFixed r pArg q))) -
+        (eta ((U : ℝ) / 2 ^ p) : ℂ)‖ ≤
+      highBandEtaDyadicFourierError p pArg q r := by
+  simpa [highBandEtaDyadicFourierError,
+    bumpMassInverseFourierError, bumpMassFourierGridError] using
+    (highBandKernelFixedPointEtaDyadic_error_of_fourier_alias_explicit
+      p pArg q r U hr hrArg hrq hqp hSampleQP hbudgetMass
+      hbudgetSample hA (by simpa [bumpMassFourierGridError] using hsmall) hU)
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
