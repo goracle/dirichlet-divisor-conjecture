@@ -802,10 +802,13 @@ theorem highBandEtaSpectralKernelNodePhaseSignedFixedPoint_error
     rw [abs_of_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 2 / 3) hvlo)]
     linarith [le_trans hvhi hpow]
   have hmBound : |(m : ℝ)| ≤ (Lphase : ℝ) := by
-    dsimp [m]
-    rw [Int.cast_neg, abs_neg, Int.cast_mul, abs_mul,
-      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ (2 : ℝ))]
-    nlinarith [hmode]
+    have h2 : |(m : ℝ)| = 2 * |(X : ℝ)| := by
+      dsimp [m]
+      push_cast
+      rw [abs_neg, abs_mul]
+      norm_num
+    rw [h2]
+    linarith [hmode]
   have hphase :=
     highBandEtaSpectralRationalPhase_circle_error_of_mode_bound
       p0 k Lphase num den' m hden' hx hRangeL

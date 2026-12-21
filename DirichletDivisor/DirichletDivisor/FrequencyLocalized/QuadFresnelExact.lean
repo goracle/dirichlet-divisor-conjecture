@@ -56,7 +56,6 @@ theorem fresnel_half_line_tendsto (β : ℝ) (hβ : 0 < β) :
     simp only
     rw [intervalIntegral.integral_ofReal.symm]
     refine intervalIntegral.integral_congr fun r _ => ?_
-    simp only
     rw [quadPhase_zero_ray]
     congr 2
     ring
