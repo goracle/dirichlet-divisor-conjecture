@@ -1,6 +1,7 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostArithmetic
+public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostDimension
 
 @[expose] public section
 
@@ -2699,7 +2700,7 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
         abs_of_nonneg hnodeRealNonneg
       _ ≤ 6 * (M : ℝ) := by exact_mod_cast hnodeUpper
       _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ Q :=
-        mul_le_mul_of_nonneg_left hMreal (by norm_num)
+        mul_le_mul_of_nonneg_left hMreal (by norm_num : (0 : ℝ) ≤ 6)
       _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ (2 * Q) :=
         mul_le_mul_of_nonneg_left hQtwo (by positivity : (0 : ℝ) ≤ 6 * (C : ℝ))
       _ = (6 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
@@ -2715,7 +2716,7 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le
     rw [hdenEq, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 3 * (M : ℝ))]
     calc
       3 * (M : ℝ) ≤ 3 * (C : ℝ) * (2 : ℝ) ^ Q :=
-        mul_le_mul_of_nonneg_left hMreal (by norm_num)
+        mul_le_mul_of_nonneg_left hMreal (by norm_num : (0 : ℝ) ≤ 3)
       _ = (3 * C : ℕ) * (2 : ℝ) ^ Q := by
         push_cast
         ring
@@ -2847,8 +2848,7 @@ theorem highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfScales_le
         ring
       _ = (24 * Cm * Cnum : ℕ) *
             (2 : ℝ) ^ (p0 + 2 * Q) := by
-        congr 1
-        omega
+        rw [show p0 + 2 * Q = p0 + Q + Q by omega]
   have hdenScale :
       (2 : ℝ) ^ Q ≤ (2 : ℝ) ^ (p0 + 2 * Q) := by
     exact_mod_cast
@@ -3074,7 +3074,7 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengthsOfIndependentSca
         abs_of_nonneg hnodeRealNonneg
       _ ≤ 6 * (M : ℝ) := by exact_mod_cast hnodeUpper
       _ ≤ 6 * (C : ℝ) * (2 : ℝ) ^ Qnum :=
-        mul_le_mul_of_nonneg_left hMreal (by norm_num)
+        mul_le_mul_of_nonneg_left hMreal (by norm_num : (0 : ℝ) ≤ 6)
       _ = (6 * C : ℕ) * (2 : ℝ) ^ Qnum := by
         push_cast
         ring
@@ -3085,10 +3085,10 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengthsOfIndependentSca
   have hdenBaseBound :
       |(highBandKernelGridNodeDenominator M : ℝ)| ≤
         (3 * C : ℕ) * (2 : ℝ) ^ Qnum := by
-    rw [hdenEq, abs_of_nonneg (by positivity)]
+    rw [hdenEq, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 3 * (M : ℝ))]
     calc
       3 * (M : ℝ) ≤ 3 * (C : ℝ) * (2 : ℝ) ^ Qnum :=
-        mul_le_mul_of_nonneg_left hMreal (by norm_num)
+        mul_le_mul_of_nonneg_left hMreal (by norm_num : (0 : ℝ) ≤ 3)
       _ = (3 * C : ℕ) * (2 : ℝ) ^ Qnum := by
         push_cast
         ring
@@ -3110,7 +3110,6 @@ theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengthsOfIndependentSca
           mul_le_mul_of_nonneg_right hdenBaseBound (by positivity)
       _ = (3 * C : ℕ) * (2 : ℝ) ^ (Qnum + s) := by
         push_cast
-        rw [← pow_add]
         ring
   have hmodeBound :
       |((-(2 * X) : ℤ) : ℝ)| ≤
@@ -3189,7 +3188,9 @@ theorem highBandEtaSpectralRationalPhasePrefixCoordinateMagnitude_le
           |(num : ℝ) / (den : ℝ)|
         ≤ 4 * |(m : ℝ)| * 1 :=
           mul_le_mul hpim hx (by positivity) (by positivity)
-      _ ≤ 16 * |(m : ℝ)| := by nlinarith
+      _ ≤ 16 * |(m : ℝ)| := by
+        have := abs_nonneg (m : ℝ)
+        linarith
       _ ≤ (2 : ℝ) ^ (k + 1) := hRange
   have htriangle :
       |(T : ℝ) / 2 ^ p0| ≤
@@ -3249,10 +3250,10 @@ theorem highBandEtaSpectralRationalPhasePrefixCoordinateMagnitude_le
     hmono.trans (by simpa [q, e] using hRepeated)
   have hsquare :=
     GFx.squareN_error q s (GFx.expIwide (p0 + k) T)
-      w e hw he hbase'
+      w e hw.le he hbase'
   have hwpow : ‖w ^ (2 ^ s)‖ ≤ 1 := by
     rw [norm_pow]
-    exact pow_le_one₀ (norm_nonneg _) (by rw [hw]; norm_num)
+    exact pow_le_one₀ (norm_nonneg _) (by rw [hw])
   have hnorm :
       ‖GFx.val q
           (GFx.squareN q s (GFx.expIwide (p0 + k) T))‖ ≤ 2 := by
@@ -3354,7 +3355,9 @@ theorem highBandEtaSpectralRationalPhaseNumerator_abs_le_of_angle_contract
           |(num : ℝ) / (den : ℝ)|
         ≤ 4 * |(m : ℝ)| * 1 :=
           mul_le_mul hpim hx (by positivity) (by positivity)
-      _ ≤ 16 * |(m : ℝ)| := by nlinarith
+      _ ≤ 16 * |(m : ℝ)| := by
+        have := abs_nonneg (m : ℝ)
+        linarith
       _ ≤ (2 : ℝ) ^ (k + 1) := hRange
   have htriangle :
       |(T : ℝ) / 2 ^ p0| ≤
