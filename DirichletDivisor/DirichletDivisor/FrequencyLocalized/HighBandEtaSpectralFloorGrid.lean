@@ -1692,14 +1692,17 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
         _ ≤ (2 : ℝ) ^ 21 * (2 : ℝ) ^ (9 * lgN) :=
           mul_le_mul_of_nonneg_left hpow (by positivity)
     calc
-      _ ≤ 2 ^ 7 * (1 / (2 : ℝ) ^ (9 * lgN)) +
+      _ ≤ 2 ^ 7 / (2 : ℝ) ^ (9 * lgN) +
           2 * (L : ℝ) *
-            (2 ^ 20 * (1 / (2 : ℝ) ^ (9 * lgN))) := by
-              exact add_le_add hzero' (mul_le_mul_of_nonneg_left hmode' (by positivity))
-      _ ≤ 2 ^ 22 / (2 : ℝ) ^ (3 * lgN) := by
-        have hsecond := htwice
-        have hfirst := hzero''
-        nlinarith
+            (2 ^ 20 / (2 : ℝ) ^ (9 * lgN)) := by
+              exact add_le_add hzero'
+                (mul_le_mul_of_nonneg_left hmode' (by positivity))
+      _ ≤ 2 ^ 21 / (2 : ℝ) ^ (3 * lgN) +
+          2 ^ 21 / (2 : ℝ) ^ (3 * lgN) :=
+        add_le_add hzero'' htwice
+      _ = 2 ^ 22 / (2 : ℝ) ^ (3 * lgN) := by
+        rw [← add_div]
+        norm_num
   simpa [r, pArg, p0, k, L, lgN,
     highBandEtaSpectralGridExponent,
     highBandEtaSpectralArgumentBits,
