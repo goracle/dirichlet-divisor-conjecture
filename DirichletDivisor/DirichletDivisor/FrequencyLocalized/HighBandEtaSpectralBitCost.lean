@@ -909,6 +909,150 @@ theorem highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le
       M terms (77 * (2 : ℝ) ^ q) (by positivity) hterms
   simpa [highBandEtaSpectralFixedPointDFTSum, q, M, terms] using hsum
 
+/-- The direct phase-error certificate for each Fourier character
+implies the coordinate-width hypothesis needed by the DFT accumulator. -/
+theorem highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le_of_phase_error
+    (r pArg p0 k : ℕ) (m : ℤ) (ε : ℝ)
+    (hEta : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.highBandKernelFixedPointEtaGridSample
+          r pArg (p0 + k + 2) j) ≤
+        19 * (2 : ℝ) ^ (p0 + k + 2))
+    (hε : ε ≤ 1)
+    (hPhase : ∀ j, j < 2 ^ (r + 1) →
+      ‖GFx.val (p0 + k + 2)
+          (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) -
+        AddCircle.fourier (-m)
+          (bumpMassGridPoint r pArg j :
+            AddCircle highBandEtaPeriod)‖ ≤ ε) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) ≤
+      (2 ^ (r + 1) : ℝ) * 77 *
+        (2 : ℝ) ^ (p0 + k + 2) := by
+  apply highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le
+    r pArg p0 k m hEta
+  intro j hj
+  exact highBandEtaSpectralPhase_coordinateMagnitude_le
+    (p0 + k + 2)
+    (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)
+    (AddCircle.fourier (-m)
+      (bumpMassGridPoint r pArg j : AddCircle highBandEtaPeriod))
+    ε
+    (by
+      first
+        | exact Circle.norm_coe _
+        | (rw [AddCircle.fourier_apply]; exact Circle.norm_coe _))
+    (hPhase j hj) hε
+
+/-- The fixed-point reciprocal of the DFT grid size has coordinate
+magnitude at most ((1/M+2^{-q})2^q). This retains the cancellation by
+the grid size when it multiplies the unnormalized DFT accumulator. -/
+theorem highBandEtaSpectralInverseGridScale_coordinateMagnitude_le
+    (q r : ℕ) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralInverseGridScale q r) ≤
+      (1 / (2 ^ (r + 1) : ℕ) +
+        1 / (2 : ℝ) ^ q) * (2 : ℝ) ^ q := by
+  let M : ℝ := (2 ^ (r + 1) : ℕ)
+  have hM : 0 < M := by dsimp [M]; positivity
+  have hden : (0 : ℤ) < (2 : ℤ) ^ (r + 1) := by positivity
+  have hround := highBandEtaSpectralRdivGAbs_le
+    ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) hden
+  have hnum :
+      |(((2 : ℤ) ^ q : ℤ) : ℝ)| = (2 : ℝ) ^ q := by
+    rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ q)]
+    push_cast
+    rfl
+  have hdenCast :
+      (((2 : ℤ) ^ (r + 1) : ℤ) : ℝ) = M := by
+    simp [M]
+  have hreal :
+      |((GFx.rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) : ℤ) : ℝ)| ≤
+        (2 : ℝ) ^ q / M + 1 := by
+    simpa [hnum, hdenCast] using hround
+  have htarget :
+      (2 : ℝ) ^ q / M + 1 =
+        (1 / M + 1 / (2 : ℝ) ^ q) * (2 : ℝ) ^ q := by
+    field_simp
+    ring
+  change max
+    |((GFx.rdivG ((2 : ℤ) ^ q) ((2 : ℤ) ^ (r + 1)) : ℤ) : ℝ)|
+    |((0 : ℤ) : ℝ)| ≤
+      (1 / M + 1 / (2 : ℝ) ^ q) * (2 : ℝ) ^ q
+  rw [htarget]
+  exact max_le hreal (by positivity)
+
+/-- The normalized finite DFT coefficient has O(2^q) integer
+coordinates. The reciprocal grid factor cancels the M in the unnormalized
+DFT sum; only the two rounded-product ulps remain. -/
+theorem highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hEta : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.highBandKernelFixedPointEtaGridSample
+          r pArg (p0 + k + 2) j) ≤
+        19 * (2 : ℝ) ^ (p0 + k + 2))
+    (hPhase : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) ≤
+        2 * (2 : ℝ) ^ (p0 + k + 2)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m) ≤
+      309 * (2 : ℝ) ^ (p0 + k + 2) := by
+  let q : ℕ := p0 + k + 2
+  let M : ℝ := (2 ^ (r + 1) : ℕ)
+  have hsum :=
+    highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le
+      r pArg p0 k m hEta hPhase
+  have hsum' :
+      highBandEtaSpectralCoordinateMagnitude
+          (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) ≤
+        (77 * M) * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ M * 77 * (2 : ℝ) ^ q := by
+        simpa [M, q] using hsum
+      _ = (77 * M) * (2 : ℝ) ^ q := by ring
+  have hscaleWord :=
+    highBandEtaSpectralInverseGridScale_coordinateMagnitude_le q r
+  have hscaleNonneg :
+      0 ≤ (1 / M + 1 / (2 : ℝ) ^ q) := by positivity
+  have hprod :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_le
+      q
+      (highBandEtaSpectralInverseGridScale q r)
+      (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m)
+      (1 / M + 1 / (2 : ℝ) ^ q) (77 * M)
+      hscaleNonneg (by positivity) hscaleWord hsum'
+  have hMscale : M ≤ (2 : ℝ) ^ q := by
+    exact_mod_cast hsize
+  have hratio :
+      (1 / M + 1 / (2 : ℝ) ^ q) * (77 * M) ≤ 154 := by
+    have hsplit :
+        (1 / M + 1 / (2 : ℝ) ^ q) * (77 * M) =
+          77 * (1 + M / (2 : ℝ) ^ q) := by
+      field_simp
+      ring
+    rw [hsplit]
+    have hfrac : M / (2 : ℝ) ^ q ≤ 1 :=
+      (div_le_one (by positivity)).2 hMscale
+    nlinarith
+  have hscale : (1 : ℝ) ≤ (2 : ℝ) ^ q :=
+    one_le_pow₀ (by norm_num)
+  calc
+    _ ≤ 2 *
+        ((1 / M + 1 / (2 : ℝ) ^ q) * (77 * M)) *
+          (2 : ℝ) ^ q + 1 := by
+      simpa [q, M, highBandEtaSpectralFixedPointDFTCoefficient] using hprod
+    _ ≤ 2 * 154 * (2 : ℝ) ^ q + 1 := by
+      exact add_le_add
+        (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hratio (by norm_num))
+          (by positivity))
+        le_rfl
+    _ ≤ 309 * (2 : ℝ) ^ q := by nlinarith [hscale]
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
