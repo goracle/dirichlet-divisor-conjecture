@@ -48,7 +48,7 @@ as the combined primitive/alias target. The DFT grid has M=2^(r+1) points. -/
 noncomputable def highBandEtaSpectralGridExponent (N : ℕ) : ℕ :=
   Nat.clog 2 (highBandEtaSpectralGridTarget N)
 
-def highBandEtaSpectralGridSize (N : ℕ) : ℕ :=
+noncomputable def highBandEtaSpectralGridSize (N : ℕ) : ℕ :=
   2 ^ (highBandEtaSpectralGridExponent N + 1)
 
 /-- Dyadic interpolation precision for the outer frequency floor grid. -/
@@ -171,13 +171,12 @@ theorem highBandEtaSpectralGridSize_lt_four_target
     dsimp [r, T, highBandEtaSpectralGridExponent]
     exact Nat.pow_pred_clog_lt_self 2 hTarget
   have htwo : 2 ^ r = 2 * 2 ^ (r - 1) := by
-    rw [pow_succ]
     have hpredPos : 1 ≤ r := by
       have := Nat.clog_pos Nat.one_lt_two hTarget
       omega
-    have hpredEq : r - 1 + 1 = r := by omega
-    rw [← hpredEq]
-    ring
+    have hrr : r = (r - 1) + 1 := by omega
+    calc 2 ^ r = 2 ^ ((r - 1) + 1) := by rw [← hrr]
+      _ = 2 * 2 ^ (r - 1) := by rw [pow_succ]; ring
   have htwo' : 2 ^ r < 2 * T := by
     rw [htwo]
     exact Nat.mul_lt_mul_of_pos_left hpred (by omega)
@@ -238,9 +237,9 @@ theorem highBandEtaSpectralGridExponent_le_sixLogBits
     highBandEtaSpectralGridTarget N
         ≤ N ^ 6 := hTarget
     _ ≤ (2 ^ highBandEtaSpectralLogBits N) ^ 6 :=
-      Nat.pow_le_pow_left hN
+      Nat.pow_le_pow_left hN 6
     _ = 2 ^ (6 * highBandEtaSpectralLogBits N) := by
-      rw [pow_mul]
+      rw [pow_mul']
 
 /-- Under the eventual N^6 target bound, the DFT exponent is no larger
 than the argument precision. -/
