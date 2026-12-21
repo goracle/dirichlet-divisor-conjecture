@@ -1611,8 +1611,12 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
         dsimp [Ugrid]
         ring
       _ ≤ 72 * (Real.log (N : ℝ)) ^ 2 + 8 := by
+        have h8 : 8 / (2 : ℝ) ^ s ≤ 8 := by
+          have h := mul_le_mul_of_nonneg_left hdelta (by norm_num : (0 : ℝ) ≤ 8)
+          have e : 8 / (2 : ℝ) ^ s = 8 * (1 / (2 : ℝ) ^ s) := by ring
+          linarith
         rw [hUeq]
-        exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hdelta (by norm_num))
+        linarith
       _ ≤ 768 * (Real.log (N : ℝ)) ^ 2 := hbase
       _ = 3 * (256 * (Real.log (N : ℝ)) ^ 2) := by ring
       _ ≤ 3 * (M : ℝ) :=
