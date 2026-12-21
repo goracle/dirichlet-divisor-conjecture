@@ -14,17 +14,6 @@ fixed-point precision schedule. -/
 def highBandEtaSpectralScaleParameter (N : ℕ) : ℕ :=
   highBandEtaSpectralLogBits N + 1
 
-/-- Absolute dimension constant for all three high-mode tables. It contains
-only the fixed analytic thresholds and fixed alias cutoff; it is independent
-of N. -/
-noncomputable def highBandEtaSpectralDimensionConstant : ℕ :=
-  let K :=
-    highBandEtaSpectralFixedPointCutoffThreshold +
-      highBandEtaSpectralAliasCutoff + 2 ^ 20 + 1
-  max
-    (highBandEtaSpectralFixedPointCutoffThreshold + 90000)
-    (max (4 * K + 720000) 257)
-
 /-- `log N ≤ ℓ` where `ℓ = ⌈log₂ N⌉`. -/
 theorem highBandEtaSpectral_log_le_logBits (N : ℕ) (hN : 2 ≤ N) :
     Real.log (N : ℝ) ≤ (highBandEtaSpectralLogBits N : ℝ) := by

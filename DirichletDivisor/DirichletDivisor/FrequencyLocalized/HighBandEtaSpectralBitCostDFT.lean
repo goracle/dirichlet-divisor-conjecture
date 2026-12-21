@@ -1,7 +1,6 @@
 module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostArithmetic
-public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostDimension
 
 @[expose] public section
 
@@ -3397,6 +3396,17 @@ theorem highBandEtaSpectralRationalPhaseNumerator_abs_le_of_angle_contract
 
 
 
+
+/-- Absolute dimension constant for all three high-mode tables. It contains
+only the fixed analytic thresholds and fixed alias cutoff; it is independent
+of N. -/
+noncomputable def highBandEtaSpectralDimensionConstant : ℕ :=
+  let K :=
+    highBandEtaSpectralFixedPointCutoffThreshold +
+      highBandEtaSpectralAliasCutoff + 2 ^ 20 + 1
+  max
+    (highBandEtaSpectralFixedPointCutoffThreshold + 90000)
+    (max (4 * K + 720000) 257)
 
 /-- Complete raw-arithmetic ledger for a scheduled rational endpoint
 phase in the primitive evaluator. The endpoint numerator and denominator
