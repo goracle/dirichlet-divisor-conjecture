@@ -755,7 +755,7 @@ theorem bumpMassGridRiemann_error_le_aliasPairSeries
     refine ⟨2 ^ r, ?_⟩
     dsimp [M]
     rw [pow_succ]
-    rfl
+    ring
   have hmeanIm :
       (bumpMassEtaGridMean M).im = 0 := by
     rw [bumpMassEtaGridMean_eq_dyadic_eta_mean r pArg hrArg]
@@ -783,7 +783,11 @@ theorem bumpMassGridRiemann_error_le_aliasPairSeries
           (2 * (bumpMassEtaGridMean M).re - 1) := by
     have h := congrArg Complex.re hcomplex
     rw [hmeanReal] at h
-    simpa using h
+    calc
+      _ = bumpMass * (2 * (bumpMassEtaGridMean M).re) - bumpMass := by
+        simpa using h
+      _ = bumpMass *
+          (2 * (bumpMassEtaGridMean M).re - 1) := by ring
   have hmeanNorm :
       ‖bumpMassEtaGridMean M - (1 / 2 : ℂ)‖ =
         |(bumpMassEtaGridMean M).re - 1 / 2| := by
