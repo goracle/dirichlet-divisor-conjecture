@@ -101,9 +101,11 @@ theorem highBandEtaSpectralInversePiMode_error
   have hmInt : 0 < (m : ℤ) := by exact_mod_cast hm
   have hpiInt : 0 < piFx q := piFx_pos_of_eight_le q hq
   have hdenInt : 0 < d.re * d.re + d.im * d.im := by
-    dsimp [d, highBandEtaSpectralPiModeDenominator]
-    simp
-    positivity
+    have hmp := mul_pos hmInt hpiInt
+    have hre : d.re = (m : ℤ) * piFx q := rfl
+    have him : d.im = 0 := rfl
+    rw [hre, him]
+    nlinarith
   have hvalD :
       val q d = (A : ℂ) := by
     dsimp [d, A]
@@ -122,7 +124,7 @@ theorem highBandEtaSpectralInversePiMode_error
       dsimp [A]
       ring
     rw [← heq]
-    exact h
+    linarith [h]
   have hBlo : 3 * (m : ℝ) ≤ B := by
     dsimp [B]
     exact mul_le_mul_of_nonneg_right
@@ -181,10 +183,6 @@ theorem highBandEtaSpectralInversePiMode_error
     _ = 1 / 2 ^ q +
         (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q) := by
       rfl
-
-end ThreeTen
-end DirichletDivisor
-
 
 /-! ## Fixed-point characters at arbitrary rational endpoints -/
 
