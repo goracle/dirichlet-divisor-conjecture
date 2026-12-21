@@ -912,11 +912,7 @@ theorem highBandEtaSpectralNatIntegerBitLength_le
   exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
     (n : ℤ) w hreal
 
-/-- Raw operand widths for one floored arctangent-series term in the
-Machin pi implementation. The base is at most 239, and k<P; hence the
-odd denominator factor and the fixed-base power are only O(P) bits. -/
-theorem highBandEtaSpectralAtanInvTermRawBitLengths_le
-    (P m k : ℕ) (hm239 : m ≤ 239) (hk : k < P) :
+abbrev highBandEtaSpectralAtanInvTermRawBitLengths (P m k : ℕ) : Prop :=
     highBandEtaSpectralSignedIntegerBitLength (m : ℤ) ≤ 9 ∧
     highBandEtaSpectralSignedIntegerBitLength
         ((2 * k + 1 : ℕ) : ℤ) ≤ 2 * P + 2 ∧
@@ -931,7 +927,14 @@ theorem highBandEtaSpectralAtanInvTermRawBitLengths_le
     highBandEtaSpectralSignedIntegerBitLength
         (((-1 : ℤ) ^ k *
           ((2 ^ P / ((2 * k + 1) * m ^ (2 * k + 1)) : ℕ) : ℤ)) : ℤ) ≤
-      P + 1 := by
+      P + 1
+
+/-- Raw operand widths for one floored arctangent-series term in the
+Machin pi implementation. The base is at most 239, and k<P; hence the
+odd denominator factor and the fixed-base power are only O(P) bits. -/
+theorem highBandEtaSpectralAtanInvTermRawBitLengths_le
+    (P m k : ℕ) (hm239 : m ≤ 239) (hk : k < P) :
+    highBandEtaSpectralAtanInvTermRawBitLengths P m k := by
   let e : ℕ := 2 * k + 1
   have he : e ≤ 2 * P + 1 := by
     dsimp [e]
@@ -1073,7 +1076,7 @@ theorem highBandEtaSpectralAtanInvFx_abs_le
         exact hterm k
       _ = (P : ℝ) * (2 : ℝ) ^ P := by simp
   have hPnat : P ≤ 2 ^ P :=
-    Nat.le_pow_clog Nat.one_lt_two P
+    (Nat.lt_pow_self (a := 2) (n := P) (by decide)).le
   have hP : (P : ℝ) ≤ (2 : ℝ) ^ P := by exact_mod_cast hPnat
   calc
     |(atanInvFx P m P : ℝ)|
@@ -1089,12 +1092,10 @@ The per-term theorem above separately bounds the raw power and denominator
 temporaries in each of the two actual series. -/
 theorem highBandEtaSpectralMachinPiRawBitLengths_le
     (P : ℕ) :
-    (∀ k, ∀ hk : k < P,
-      highBandEtaSpectralAtanInvTermRawBitLengths_le
-        P 5 k (by norm_num) hk) ∧
-    (∀ k, ∀ hk : k < P,
-      highBandEtaSpectralAtanInvTermRawBitLengths_le
-        P 239 k (by norm_num) hk) ∧
+    (∀ k, k < P →
+      highBandEtaSpectralAtanInvTermRawBitLengths P 5 k) ∧
+    (∀ k, k < P →
+      highBandEtaSpectralAtanInvTermRawBitLengths P 239 k) ∧
     highBandEtaSpectralSignedIntegerBitLength (atanInvFx P 5 P) ≤
       2 * P + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength (16 * atanInvFx P 5 P) ≤
