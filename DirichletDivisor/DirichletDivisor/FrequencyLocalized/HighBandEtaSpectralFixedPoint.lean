@@ -1014,7 +1014,8 @@ theorem highBandEtaSpectralGridCoefficient_noncentral_alias_bound :
   have hmlo : -(L : ℝ) ≤ (m : ℝ) := hmrange.1
   have hmhi : (m : ℝ) ≤ (L : ℝ) := hmrange.2
   have hMcast : (M : ℝ) = (R : ℝ) + (L : ℝ) + 1 := by
-    exact_mod_cast hRdecomp
+    have h : (R : ℝ) + ((L : ℝ) + 1) = (M : ℝ) := by exact_mod_cast hRdecomp
+    linarith
   have hplusInj :
       Function.Injective (fun j : ℕ =>
         m + (M : ℤ) * ((j + 1 : ℕ) : ℤ)) := by
@@ -1070,7 +1071,8 @@ theorem highBandEtaSpectralGridCoefficient_noncentral_alias_bound :
       rw [abs_of_nonneg hplusNonneg]
       exact hplusLower
     have hbound := hCoeffBound R hN₀ j
-      (m + (M : ℤ) * ((j + 1 : ℕ) : ℤ)) hplusAbs
+      (m + (M : ℤ) * ((j + 1 : ℕ) : ℤ))
+      (by push_cast; exact hplusAbs)
     simpa [A, plus] using hbound
   have hminusPoint : ∀ j : ℕ,
       ‖minus j‖ ≤ A * (((j + 1 : ℝ) ^ 2)⁻¹) := by
@@ -1091,10 +1093,12 @@ theorem highBandEtaSpectralGridCoefficient_noncentral_alias_bound :
     have hminusAbs :
         (R + j + 1 : ℝ) ≤
           |((m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ)) : ℤ) : ℝ)| := by
-      rw [abs_of_nonpos (le_trans hminusUpper (by positivity))]
+      have hnn : (0 : ℝ) ≤ (R : ℝ) + (j : ℝ) + 1 := by positivity
+      rw [abs_of_nonpos (le_trans hminusUpper (by linarith))]
       linarith
     have hbound := hCoeffBound R hN₀ j
-      (m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ))) hminusAbs
+      (m + (M : ℤ) * (-((j + 1 : ℕ) : ℤ)))
+      (by push_cast; exact hminusAbs)
     simpa [A, minus] using hbound
   have hbase0 :
       Summable (fun j : ℕ => ((j : ℝ) ^ 2)⁻¹) :=
@@ -1154,7 +1158,7 @@ theorem highBandEtaSpectralGridCoefficient_noncentral_alias_bound :
           ∑' a : ℤ, f a := by
             rw [highBandEtaSpectralGridCoefficient_eq_alias_tsum
               M (by positivity) hMeven m]
-            simp [f]
+            try simp [f]
       _ = (∑' j : ℕ, plus j) + f 0 + (∑' j : ℕ, minus j) := hsplit
       _ = _ := by rw [hzero]; ring
   have hdiff :
@@ -1244,7 +1248,7 @@ theorem highBandEtaSpectralFixedPointFourierCoeff_error_of_fourier_samples
                 ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
                   2 ^ (p0 + k + 2)) k +
               2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
-                1 / (2 * 2 ^ p0))) +
+                1 / (2 * 2 ^ p0)))) +
         4 * (2 ^ (r + 1) : ℝ) /
           (2 * (2 : ℝ) ^ (p0 + k + 2)) +
         2 ^ 16 *
