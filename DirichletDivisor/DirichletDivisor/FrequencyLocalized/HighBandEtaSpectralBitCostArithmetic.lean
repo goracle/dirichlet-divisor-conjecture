@@ -812,7 +812,6 @@ theorem highBandEtaSpectralBumpDyadicExponentRawBitLengths_le
       ring
     rw [heq, Int.cast_neg, abs_neg, hpowCast,
       abs_of_nonneg (by positivity)]
-    norm_num [pow_succ]
   have h2xbits :=
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
       (2 * (-((2 : ℤ) ^ q))) (q + 1) h2xabs
