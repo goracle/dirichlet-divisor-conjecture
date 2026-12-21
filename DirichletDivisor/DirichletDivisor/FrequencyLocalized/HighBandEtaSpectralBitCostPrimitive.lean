@@ -511,6 +511,161 @@ theorem highBandEtaSpectralInversePiMode_coordinateMagnitude_le_of_schedule
     (highBandEtaSpectralModeScalarError_le_one_of_schedule
       N m hN hTarget hm hmode)
 
+/-- Complete raw bit-width ledger for the positive and negative
+integration scalars. It includes the internal pi-m reciprocal divisions,
+the stored reciprocal, and both final rounded multiplications by ±i. -/
+theorem highBandEtaSpectralModeScalarRawBitLengths_le_of_schedule
+    (N m : ℕ) (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hm : 0 < m)
+    (hmode : (m : ℝ) ≤
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralInversePiModeRawBitLengths_le
+      (highBandEtaSpectralOutputBits N) m (by
+        dsimp [highBandEtaSpectralOutputBits,
+          highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]
+        have hl := highBandEtaSpectralLogBits_ge_ten N hN
+        omega) ∧
+    (highBandEtaSpectralMulRRawBitLengths_le
+        (highBandEtaSpectralOutputBits N)
+        ⟨0, -((2 : ℤ) ^ highBandEtaSpectralOutputBits N)⟩
+        (highBandEtaSpectralInversePiMode
+          (highBandEtaSpectralOutputBits N) m)
+        1 2
+        (by
+          unfold highBandEtaSpectralCoordinateMagnitude
+          push_cast
+          rw [abs_zero, abs_neg,
+            abs_of_nonneg (by positivity : (0 : ℝ) ≤
+              (2 : ℝ) ^ highBandEtaSpectralOutputBits N)]
+          apply max_le
+          · positivity
+          · nlinarith) 
+        (highBandEtaSpectralInversePiMode_coordinateMagnitude_le_of_schedule
+          N m hN hTarget hm hmode) ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le
+        (highBandEtaSpectralOutputBits N)
+        ⟨0, -((2 : ℤ) ^ highBandEtaSpectralOutputBits N)⟩
+        (highBandEtaSpectralInversePiMode
+          (highBandEtaSpectralOutputBits N) m)
+        1 2
+        (by
+          unfold highBandEtaSpectralCoordinateMagnitude
+          push_cast
+          rw [abs_zero, abs_neg,
+            abs_of_nonneg (by positivity : (0 : ℝ) ≤
+              (2 : ℝ) ^ highBandEtaSpectralOutputBits N)]
+          apply max_le
+          · positivity
+          · nlinarith)
+        (highBandEtaSpectralInversePiMode_coordinateMagnitude_le_of_schedule
+          N m hN hTarget hm hmode)) ∧
+    (highBandEtaSpectralMulRRawBitLengths_le
+        (highBandEtaSpectralOutputBits N)
+        ⟨0, (2 : ℤ) ^ highBandEtaSpectralOutputBits N⟩
+        (highBandEtaSpectralInversePiMode
+          (highBandEtaSpectralOutputBits N) m)
+        1 2
+        (by
+          unfold highBandEtaSpectralCoordinateMagnitude
+          push_cast
+          rw [abs_zero,
+            abs_of_nonneg (by positivity : (0 : ℝ) ≤
+              (2 : ℝ) ^ highBandEtaSpectralOutputBits N)]
+          apply max_le
+          · positivity
+          · nlinarith)
+        (highBandEtaSpectralInversePiMode_coordinateMagnitude_le_of_schedule
+          N m hN hTarget hm hmode) ∧
+      highBandEtaSpectralMulRCoordinateBitLengths_le
+        (highBandEtaSpectralOutputBits N)
+        ⟨0, (2 : ℤ) ^ highBandEtaSpectralOutputBits N⟩
+        (highBandEtaSpectralInversePiMode
+          (highBandEtaSpectralOutputBits N) m)
+        1 2
+        (by
+          unfold highBandEtaSpectralCoordinateMagnitude
+          push_cast
+          rw [abs_zero,
+            abs_of_nonneg (by positivity : (0 : ℝ) ≤
+              (2 : ℝ) ^ highBandEtaSpectralOutputBits N)]
+          apply max_le
+          · positivity
+          · nlinarith)
+        (highBandEtaSpectralInversePiMode_coordinateMagnitude_le_of_schedule
+          N m hN hTarget hm hmode)) := by
+  have hq : 1 ≤ highBandEtaSpectralOutputBits N := by
+    dsimp [highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]
+    have hl := highBandEtaSpectralLogBits_ge_ten N hN
+    omega
+  have hrecip :=
+    highBandEtaSpectralInversePiModeRawBitLengths_le
+      (highBandEtaSpectralOutputBits N) m hq
+  have hinv :=
+    highBandEtaSpectralInversePiMode_coordinateMagnitude_le_of_schedule
+      N m hN hTarget hm hmode
+  have hnegUnit :
+      highBandEtaSpectralCoordinateMagnitude
+        (⟨0, -((2 : ℤ) ^ highBandEtaSpectralOutputBits N)⟩ : GFx) ≤
+        (1 : ℝ) * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+    unfold highBandEtaSpectralCoordinateMagnitude
+    push_cast
+    rw [abs_zero, abs_neg,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N)]
+    apply max_le
+    · positivity
+    · nlinarith
+  have hposUnit :
+      highBandEtaSpectralCoordinateMagnitude
+        (⟨0, (2 : ℤ) ^ highBandEtaSpectralOutputBits N⟩ : GFx) ≤
+        (1 : ℝ) * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+    unfold highBandEtaSpectralCoordinateMagnitude
+    push_cast
+    rw [abs_zero,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N)]
+    apply max_le
+    · positivity
+    · nlinarith
+  exact ⟨hrecip,
+    ⟨
+      ⟨
+        by simpa [highBandEtaSpectralPositiveModeScalar] using
+          highBandEtaSpectralMulRRawBitLengths_le
+            (highBandEtaSpectralOutputBits N)
+            ⟨0, -((2 : ℤ) ^ highBandEtaSpectralOutputBits N)⟩
+            (highBandEtaSpectralInversePiMode
+              (highBandEtaSpectralOutputBits N) m)
+            1 2 hnegUnit hinv,
+        by simpa [highBandEtaSpectralPositiveModeScalar] using
+          highBandEtaSpectralMulRCoordinateBitLengths_le
+            (highBandEtaSpectralOutputBits N)
+            ⟨0, -((2 : ℤ) ^ highBandEtaSpectralOutputBits N)⟩
+            (highBandEtaSpectralInversePiMode
+              (highBandEtaSpectralOutputBits N) m)
+            1 2 hnegUnit hinv
+      ⟩,
+      ⟨
+        by simpa [highBandEtaSpectralNegativeModeScalar] using
+          highBandEtaSpectralMulRRawBitLengths_le
+            (highBandEtaSpectralOutputBits N)
+            ⟨0, (2 : ℤ) ^ highBandEtaSpectralOutputBits N⟩
+            (highBandEtaSpectralInversePiMode
+              (highBandEtaSpectralOutputBits N) m)
+            1 2 hposUnit hinv,
+        by simpa [highBandEtaSpectralNegativeModeScalar] using
+          highBandEtaSpectralMulRCoordinateBitLengths_le
+            (highBandEtaSpectralOutputBits N)
+            ⟨0, (2 : ℤ) ^ highBandEtaSpectralOutputBits N⟩
+            (highBandEtaSpectralInversePiMode
+              (highBandEtaSpectralOutputBits N) m)
+            1 2 hposUnit hinv
+      ⟩
+    ⟩
+  ⟩
+
 /-- Every raw integer temporary in both rounded products
 forming a scheduled positive-frequency primitive term has an explicit
 signed bit width. -/
