@@ -1175,11 +1175,17 @@ theorem highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths_le_of_schedul
       |(u : ℝ)| ≤ (51 * C : ℕ) * (2 : ℝ) ^ Q := by
     dsimp [u, n, d]
     calc
-      |(6 * highBandKernelGridNodeNumerator M j -
-          5 * highBandKernelGridNodeDenominator M : ℤ) : ℝ|
-        ≤ 6 * |(highBandKernelGridNodeNumerator M j : ℝ)| +
-            5 * |(highBandKernelGridNodeDenominator M : ℝ)| :=
+      _ = |6 * (highBandKernelGridNodeNumerator M j : ℝ) -
+            5 * (highBandKernelGridNodeDenominator M : ℝ)| := by
+          push_cast
+          rfl
+      _ ≤ |6 * (highBandKernelGridNodeNumerator M j : ℝ)| +
+            |5 * (highBandKernelGridNodeDenominator M : ℝ)| :=
           abs_sub_le _ _ _
+      _ = 6 * |(highBandKernelGridNodeNumerator M j : ℝ)| +
+            5 * |(highBandKernelGridNodeDenominator M : ℝ)| := by
+          rw [abs_mul, abs_mul]
+          norm_num
       _ ≤ 6 * ((6 * C : ℕ) * (2 : ℝ) ^ Q) +
             5 * ((3 * C : ℕ) * (2 : ℝ) ^ Q) :=
         add_le_add
@@ -1192,11 +1198,17 @@ theorem highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths_le_of_schedul
       |(l : ℝ)| ≤ (33 * C : ℕ) * (2 : ℝ) ^ Q := by
     dsimp [l, n, d]
     calc
-      |(3 * highBandKernelGridNodeNumerator M j -
-          5 * highBandKernelGridNodeDenominator M : ℤ) : ℝ|
-        ≤ 3 * |(highBandKernelGridNodeNumerator M j : ℝ)| +
-            5 * |(highBandKernelGridNodeDenominator M : ℝ)| :=
+      _ = |3 * (highBandKernelGridNodeNumerator M j : ℝ) -
+            5 * (highBandKernelGridNodeDenominator M : ℝ)| := by
+          push_cast
+          rfl
+      _ ≤ |3 * (highBandKernelGridNodeNumerator M j : ℝ)| +
+            |5 * (highBandKernelGridNodeDenominator M : ℝ)| :=
           abs_sub_le _ _ _
+      _ = 3 * |(highBandKernelGridNodeNumerator M j : ℝ)| +
+            5 * |(highBandKernelGridNodeDenominator M : ℝ)| := by
+          rw [abs_mul, abs_mul]
+          norm_num
       _ ≤ 3 * ((6 * C : ℕ) * (2 : ℝ) ^ Q) +
             5 * ((3 * C : ℕ) * (2 : ℝ) ^ Q) :=
         add_le_add
@@ -1297,7 +1309,10 @@ theorem highBandEtaSpectralKernelNodeWeightArithmeticRawBitLengths_le_of_schedul
     highBandEtaSpectralReciprocalSquareRawBitLengths_le
       (highBandEtaSpectralOutputBits N) Q n d
       (6 * C) (3 * C)
-      (by exact_mod_cast hnpos)
+      (by
+        have hnOne : (1 : ℤ) ≤
+            highBandKernelGridNodeNumerator M j := by omega
+        exact_mod_cast hnOne)
       hdAbs hnAbs
   exact ⟨huBits, hlBits, huPlusDBits, hdSubUBits,
     hlPlusDBits, hdSubLBits, hoffUpper, hoffLower, hrecip⟩
