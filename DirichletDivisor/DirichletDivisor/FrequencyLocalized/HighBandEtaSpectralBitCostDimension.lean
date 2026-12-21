@@ -222,6 +222,129 @@ theorem highBandEtaSpectralScheduleDimensionBounds
     highBandEtaSpectral_dim_arith_grid hS2' hGridLt.le hTarget hB_grid
   exact ⟨hLscaled, hGridScaled, hnodes.trans (Nat.mul_le_mul_right _ hB_nodes)⟩
 
+/-- Absolute coefficient for the actual signed-word width. It is
+independent of N; the scale dependence is supplied by the theorem below. -/
+noncomputable def highBandEtaSpectralWordWidthConstant : ℕ :=
+  Nat.clog 2
+    (1855 + 19794 * highBandEtaSpectralDimensionConstant) + 69
+
+/-- The elementary inequality S≤2^S, kept explicit for the conversion
+from a quadratic table-size bound to a logarithmic bit-width bound. -/
+theorem highBandEtaSpectral_scale_le_two_pow (S : ℕ) :
+    S ≤ 2 ^ S := by
+  induction S with
+  | zero => simp
+  | succ S ih =>
+      have hpow : 1 ≤ 2 ^ S := by positivity
+      calc
+        S + 1 ≤ 2 ^ S + 1 := Nat.add_le_add_right ih 1
+        _ ≤ 2 ^ S + 2 ^ S := Nat.add_le_add_left hpow _
+        _ = 2 ^ (S + 1) := by
+          rw [pow_succ]
+          omega
+
+/-- The support-clamped primitive's stored real and imaginary integer
+coordinates both fit in W·S signed bits for one absolute W and
+S=⌈log₂N⌉+1. This is the first end-to-end use of the coordinate-derived
+width ledger in the schoolbook bit-cost interface. -/
+theorem highBandEtaSpectralPrimitiveWordWidth_eventually :
+    ∃ N₀ : ℕ, 1024 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ N →
+        ∀ num den : ℤ, 0 < den →
+          highBandEtaSpectralSignedIntegerBitLength
+              (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N)
+                (highBandEtaSpectralPiBits N)
+                (highBandEtaSpectralRangeBits N)
+                (highBandEtaSpectralPrimitiveCutoff N) num den).re ≤
+            highBandEtaSpectralWordWidthConstant *
+              highBandEtaSpectralScaleParameter N ∧
+          highBandEtaSpectralSignedIntegerBitLength
+              (highBandEtaSpectralPrimitiveFiniteSumFixedPointClamped
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N)
+                (highBandEtaSpectralPiBits N)
+                (highBandEtaSpectralRangeBits N)
+                (highBandEtaSpectralPrimitiveCutoff N) num den).im ≤
+            highBandEtaSpectralWordWidthConstant *
+              highBandEtaSpectralScaleParameter N := by
+  obtain ⟨N₀, hN₀, hbits⟩ :=
+    highBandEtaSpectralPrimitiveFiniteSumClampedBitLengths_eventually
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN num den hden
+  let S := highBandEtaSpectralScaleParameter N
+  let K := 1855 + 19794 * highBandEtaSpectralDimensionConstant
+  have hS : 1 ≤ S := by
+    dsimp [S, highBandEtaSpectralScaleParameter]
+    omega
+  have hS2 : 0 < S ^ 2 := by positivity
+  have hdim :=
+    highBandEtaSpectralScheduleDimensionBounds N (by omega)
+  have hL : highBandEtaSpectralPrimitiveCutoff N ≤
+      highBandEtaSpectralDimensionConstant * S ^ 2 := by
+    simpa [S] using hdim.1
+  have hcoeff :
+      1855 + 19794 * highBandEtaSpectralPrimitiveCutoff N ≤
+        K * S ^ 2 := by
+    calc
+      _ ≤ 1855 * S ^ 2 +
+          19794 * (highBandEtaSpectralDimensionConstant * S ^ 2) := by
+        exact Nat.add_le_add
+          (Nat.le_mul_of_pos_right _ hS2)
+          (Nat.mul_le_mul_left 19794 hL)
+      _ = K * S ^ 2 := by
+        dsimp [K]
+        ring
+  have hSle : S ≤ 2 ^ S :=
+    highBandEtaSpectral_scale_le_two_pow S
+  have hSsq : S ^ 2 ≤ 2 ^ (2 * S) := by
+    calc
+      S ^ 2 = S * S := by ring
+      _ ≤ 2 ^ S * 2 ^ S :=
+        Nat.mul_le_mul hSle hSle
+      _ = 2 ^ (2 * S) := by
+        rw [← pow_add]
+        congr 1
+        omega
+  have hk0 : K ≤ 2 ^ Nat.clog 2 K := by
+    exact Nat.le_pow_clog Nat.one_lt_two K
+  have hpow :
+      1855 + 19794 * highBandEtaSpectralPrimitiveCutoff N ≤
+        2 ^ (Nat.clog 2 K + 2 * S) := by
+    calc
+      _ ≤ K * S ^ 2 := hcoeff
+      _ ≤ 2 ^ Nat.clog 2 K * 2 ^ (2 * S) :=
+        Nat.mul_le_mul hk0 hSsq
+      _ = 2 ^ (Nat.clog 2 K + 2 * S) := by
+        rw [← pow_add]
+  have hclog :
+      Nat.clog 2
+          (1855 + 19794 * highBandEtaSpectralPrimitiveCutoff N) ≤
+        Nat.clog 2 K + 2 * S :=
+    Nat.clog_le_of_le_pow hpow
+  have hprecision :=
+    highBandEtaSpectralSchedulePrecisionBounds N
+  have hq : highBandEtaSpectralOutputBits N ≤ 66 * S := by
+    simpa [S] using hprecision.2.2.2
+  have hwidth := hbits N hN num den hden
+  have htotal :
+      highBandEtaSpectralOutputBits N +
+          Nat.clog 2 (1855 + 19794 *
+            highBandEtaSpectralPrimitiveCutoff N) + 1 ≤
+        (Nat.clog 2 K + 69) * S := by
+    calc
+      _ ≤ 66 * S + (Nat.clog 2 K + 2 * S) + 1 :=
+        Nat.add_le_add (Nat.add_le_add hq hclog) le_rfl
+      _ = 68 * S + (Nat.clog 2 K + 1) := by omega
+      _ ≤ 68 * S + (Nat.clog 2 K + 1) * S :=
+        Nat.add_le_add_left
+          (Nat.le_mul_of_pos_right _ (by omega : 0 < S)) _
+      _ = (Nat.clog 2 K + 69) * S := by ring
+  constructor
+  · exact hwidth.1.trans htotal
+  · exact hwidth.2.trans htotal
+
 /-- The actual precision schedule is linear in the logarithmic scale:
 argument bits 10s, pi bits 36s, range bits at most 28s, output bits at
 most 66s. -/
