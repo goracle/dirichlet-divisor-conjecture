@@ -225,25 +225,18 @@ theorem highBandEtaFourierTerm_intervalIntegral_norm_bound
     (n : ℤ) (x : ℝ) (hxlo : -1 ≤ x) (hxhi : x ≤ 1) :
     ‖∫ u in (-1 : ℝ)..x, highBandEtaFourierTerm n u‖ ≤
       2 * ‖highBandEtaPeriodicFourierCoeff n‖ := by
-  have hnorm :=
-    intervalIntegral.norm_integral_le_integral_norm
-      (f := fun u : ℝ => highBandEtaFourierTerm n u) hxlo
-  calc
-    ‖∫ u in (-1 : ℝ)..x, highBandEtaFourierTerm n u‖
-      ≤ ∫ u in (-1 : ℝ)..x, ‖highBandEtaFourierTerm n u‖ := hnorm
-    _ = ∫ u in (-1 : ℝ)..x,
-          ‖highBandEtaPeriodicFourierCoeff n‖ := by
-          apply intervalIntegral.integral_congr
-          intro u hu
-          exact highBandEtaFourierTerm_norm n u
-    _ = (x + 1) * ‖highBandEtaPeriodicFourierCoeff n‖ := by
-          rw [intervalIntegral.integral_const]
-          simp [smul_eq_mul]
-          ring
-    _ ≤ 2 * ‖highBandEtaPeriodicFourierCoeff n‖ := by
-          have hlen0 : 0 ≤ x + 1 := by linarith
-          have hlen2 : x + 1 ≤ 2 := by linarith
-          exact mul_le_mul_of_nonneg_right hlen2 (norm_nonneg _)
+  have h :=
+    intervalIntegral.norm_integral_le_of_norm_le_const
+      (f := fun u : ℝ => highBandEtaFourierTerm n u)
+      (a := (-1 : ℝ)) (b := x)
+      (C := ‖highBandEtaPeriodicFourierCoeff n‖)
+      (fun u _ => (highBandEtaFourierTerm_norm n u).le)
+  have habs : |x - (-1 : ℝ)| ≤ 2 := by
+    rw [abs_le]
+    constructor <;> linarith
+  have hm := mul_le_mul_of_nonneg_left habs
+    (norm_nonneg (highBandEtaPeriodicFourierCoeff n))
+  linarith
 
 /-- The integrated positive and negative Fourier tails above cutoff L.
 The sequence is arranged in matched positive/negative pairs. -/
@@ -278,14 +271,17 @@ theorem highBandEtaSpectralIntegratedTail_norm_tsum_bound :
   have hplusInj :
       Function.Injective (fun k : ℕ => ((L + 1 + k : ℕ) : ℤ)) := by
     intro a b hab
+    have hab' : ((L + 1 + a : ℕ) : ℤ) = ((L + 1 + b : ℕ) : ℤ) := hab
     have hcast : L + 1 + a = L + 1 + b := by
-      exact_mod_cast hab
+      exact_mod_cast hab'
     omega
   have hminusInj :
       Function.Injective (fun k : ℕ => -((L + 1 + k : ℕ) : ℤ)) := by
     intro a b hab
+    have hab' : ((L + 1 + a : ℕ) : ℤ) = ((L + 1 + b : ℕ) : ℤ) :=
+      neg_inj.mp hab
     have hcast : L + 1 + a = L + 1 + b := by
-      exact_mod_cast (neg_inj.mp hab)
+      exact_mod_cast hab'
     omega
   have hcplus : Summable cplus := by
     exact highBandEtaPeriodicFourierCoeff_summable.norm.comp_injective hplusInj
@@ -331,7 +327,7 @@ theorem highBandEtaSpectralIntegratedTail_norm_tsum_bound :
           Summable.tsum_le_tsum hpoint htailNorm hmajor
       _ = 2 * (∑' k : ℕ, coeffPair k) := by rw [tsum_mul_left]
   have hnormTsum : ‖∑' k : ℕ, tail k‖ ≤ ∑' k : ℕ, ‖tail k‖ :=
-    norm_tsum_le_tsum_norm htailSummable
+    norm_tsum_le_tsum_norm htailNorm
   calc
     ‖∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k‖
       ≤ 2 * (∑' k : ℕ, coeffPair k) :=
