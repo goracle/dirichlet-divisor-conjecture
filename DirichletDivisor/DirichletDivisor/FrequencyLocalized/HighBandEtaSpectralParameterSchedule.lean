@@ -1485,8 +1485,12 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
     highBandEtaSpectralOuterPhasePrecisionContract N hN2
   rcases hphaseContract with
     ⟨hRangePhase, hAngleSmallPhase, hMode⟩
+  have hlgPos : 1 ≤ highBandEtaSpectralLogBits N := by
+    dsimp [highBandEtaSpectralLogBits]
+    exact Nat.clog_pos Nat.one_lt_two hN2
   have hs : 1 ≤ s := by
-    dsimp [s, highBandEtaSpectralFrequencyBits, lgN]
+    show 1 ≤ highBandEtaSpectralFrequencyBits N
+    unfold highBandEtaSpectralFrequencyBits
     omega
   have hMlower :
       256 * (Real.log (N : ℝ)) ^ 2 ≤ (M : ℝ) := by
@@ -1498,7 +1502,9 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
   have hM256 : 256 ≤ M := by
     have h256 :
         (256 : ℝ) ≤ 256 * (Real.log (N : ℝ)) ^ 2 := by
-      nlinarith [hlog]
+      have hsq : (2 : ℝ) ^ 2 ≤ (Real.log (N : ℝ)) ^ 2 :=
+        pow_le_pow_left₀ (by norm_num) hlog 2
+      linarith [hsq]
     exact_mod_cast h256.trans hMlower
   have hM : 0 < M := by omega
   have hU : 0 ≤ U := by
@@ -1513,12 +1519,12 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
       72 * (Real.log (N : ℝ)) ^ 2
           ≤ 768 * (Real.log (N : ℝ)) ^ 2 := by
             have hsq : 0 ≤ (Real.log (N : ℝ)) ^ 2 := sq_nonneg _
-            nlinarith
+            linarith
       _ = 3 * (256 * (Real.log (N : ℝ)) ^ 2) := by ring
       _ ≤ 3 * (M : ℝ) :=
         mul_le_mul_of_nonneg_left hMlower (by norm_num)
   have hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ) := by
-    nlinarith [hwindow]
+    linarith [hwindow]
   have hScaleEq := highBandAliasScale_three_quarter M
   have hsqrt256 : (16 : ℝ) ≤ Real.sqrt (M : ℝ) := by
     have hMreal : (256 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
