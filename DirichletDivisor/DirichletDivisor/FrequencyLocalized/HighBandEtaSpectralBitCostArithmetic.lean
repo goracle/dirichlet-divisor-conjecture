@@ -2,6 +2,7 @@ module
 
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralFloorGrid
 public import DirichletDivisor.FrequencyLocalized.FixedPointBumpMassFourier
+public import DirichletDivisor.FrequencyLocalized.HighBandKernelFixedPointSamples
 
 @[expose] public section
 
@@ -1324,8 +1325,11 @@ theorem highBandEtaSpectralExpCoeff_coordinateMagnitude_le
             ((k.factorial : ℤ) : ℝ) + 1 := hround
       _ ≤ (2 : ℝ) ^ p + 1 := by
         rw [hnum, abs_of_nonneg (by positivity : 0 ≤ (2 : ℝ) ^ p)]
-        have hdiv :=
-          div_le_self (show 0 ≤ (2 : ℝ) ^ p by positivity) hfactReal
+        have hdiv :
+            (2 : ℝ) ^ p / ((k.factorial : ℤ) : ℝ) ≤
+              (2 : ℝ) ^ p := by
+          apply (div_le_iff₀ hfactReal).2
+          nlinarith [hfactReal]
         nlinarith [hdiv]
       _ ≤ 2 * (2 : ℝ) ^ p := by nlinarith [hscale]
   change max
@@ -1427,7 +1431,7 @@ theorem highBandEtaSpectralHornerCoordinateMagnitude_le
       B * (2 : ℝ) ^ p) :
     highBandEtaSpectralCoordinateMagnitude (GFx.horner p z coeff n) ≤
       (n : ℝ) * (B + 1) * (2 : ℝ) ^ p := by
-  induction n generalizing coeff with
+  induction n generalizing coeff hcoeff with
   | zero =>
       simp [GFx.horner, GFx.gzero, highBandEtaSpectralCoordinateMagnitude]
   | succ n ih =>
@@ -1574,11 +1578,14 @@ theorem highBandEtaSpectralExpICoordinateMagnitude_le
       p (p + 4) z (GFx.expCoeff p) 1 2
       (by norm_num) (by norm_num) (by norm_num) hz
       (Or.inl rfl) hcoeff
+  have hhorner' :
+      highBandEtaSpectralCoordinateMagnitude (GFx.expI p T) ≤
+        ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := by
+    simpa [GFx.expI, z] using hhorner
   calc
     highBandEtaSpectralCoordinateMagnitude (GFx.expI p T)
-        ≤ ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := by
-          simpa [GFx.expI, z] using hhorner
-    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by ring
+        ≤ ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := hhorner'
+    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by norm_num
 
 /-- The real-axis exponential Horner table has the same O(p) integer
 coordinate magnitude bound at every prefix. -/
@@ -1605,11 +1612,14 @@ theorem highBandEtaSpectralExpRealCoordinateMagnitude_le
       p (p + 4) z (GFx.expCoeff p) 1 2
       (by norm_num) (by norm_num) (by norm_num) hz
       (Or.inr rfl) hcoeff
+  have hhorner' :
+      highBandEtaSpectralCoordinateMagnitude (GFx.expReal p T) ≤
+        ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := by
+    simpa [GFx.expReal, z] using hhorner
   calc
     highBandEtaSpectralCoordinateMagnitude (GFx.expReal p T)
-        ≤ ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := by
-          simpa [GFx.expReal, z] using hhorner
-    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by ring
+        ≤ ((p + 4 : ℕ) : ℝ) * (2 + 1) * (2 : ℝ) ^ p := hhorner'
+    _ = 3 * ((p + 4 : ℕ) : ℝ) * (2 : ℝ) ^ p := by norm_num
 
 /-- Every Horner multiplication and exact coefficient-addition
 stage in the imaginary-axis Taylor initializer has the preceding raw
@@ -1625,7 +1635,9 @@ theorem highBandEtaSpectralExpIHornerStepRawBitLengths_le
     p n (⟨0, T⟩ : GFx) (GFx.expCoeff p) 2
     (by
       dsimp [highBandEtaSpectralCoordinateMagnitude]
-      exact max_le (by norm_num) (by calc |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+      exact max_le (by norm_num) (by
+        calc
+          |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
           _ = 1 * (2 : ℝ) ^ p := by ring))
     (Or.inl rfl)
     (by
@@ -1645,7 +1657,9 @@ theorem highBandEtaSpectralExpRealHornerStepRawBitLengths_le
     p n (⟨T, 0⟩ : GFx) (GFx.expCoeff p) 2
     (by
       dsimp [highBandEtaSpectralCoordinateMagnitude]
-      exact max_le (by calc |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+      exact max_le (by
+        calc
+          |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
           _ = 1 * (2 : ℝ) ^ p := by ring) (by norm_num))
     (Or.inr rfl)
     (by
