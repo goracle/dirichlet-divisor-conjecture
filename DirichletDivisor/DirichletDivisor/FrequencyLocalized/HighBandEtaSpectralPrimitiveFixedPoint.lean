@@ -1406,7 +1406,12 @@ theorem highBandEtaSpectralZeroModeTermFixedPoint_product_error
       ‖(val q a - A) * val q b + A * (val q b - B)‖
         ≤ ‖val q a - A‖ * ‖val q b‖ +
             ‖A‖ * ‖val q b - B‖ := by
-              rw [norm_add_le, norm_mul, norm_mul]
+              calc
+                ‖(val q a - A) * val q b + A * (val q b - B)‖
+                    ≤ ‖(val q a - A) * val q b‖ +
+                        ‖A * (val q b - B)‖ := norm_add_le _ _
+                _ = ‖val q a - A‖ * ‖val q b‖ +
+                      ‖A‖ * ‖val q b - B‖ := by rw [norm_mul, norm_mul]
       _ ≤ εcoeff * (2 + εb) + (2 ^ 15 : ℝ) * εb := by
         apply add_le_add
         · exact mul_le_mul (by simpa [a, A, q] using hcoeff)
@@ -1562,17 +1567,11 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_error_of_modes
             linarith
       _ ≤ εzero + ((L : ℝ) * εmode + (L : ℝ) * εmode) :=
             add_le_add_left (add_le_add hP hQ) εzero
-  calc
-    ‖val q
-        (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
-          r pArg p0 k L num den) -
-      GFx.highBandEtaSpectralPrimitiveFiniteSum L x‖
-      = ‖(val q zeroTerm + (P + Q)) -
-          (highBandEtaSpectralPrimitiveMode 0 x + (P0 + Q0))‖ := by
-            simpa using hsum
-    _ ≤ εzero + 2 * (L : ℝ) * εmode := by
-      have hsum' := hsum
-      nlinarith
+  have hconst :
+      εzero + (L : ℝ) * εmode + (L : ℝ) * εmode =
+        εzero + 2 * (L : ℝ) * εmode := by ring
+  rw [← hconst]
+  exact hsum
 
 end ThreeTen
 end DirichletDivisor
