@@ -2679,5 +2679,46 @@ theorem highBandEtaSpectralAddRawBitLengths_le
   ⟩
 
 
+
+
+/-- Every raw integer temporary in a Taylor coefficient division is at
+most 5000 S^2 bits under the scheduled output-precision bound p≤66S.
+This deliberately preserves the factorial-denominator O(p^2) growth. -/
+theorem highBandEtaSpectralExpCoeffRawBitLengths_le_5000_mul_sq
+    (p k S : ℕ) (hS : 1 ≤ S)
+    (hp : p ≤ 66 * S) (hk : k ≤ p + 4) :
+    highBandEtaSpectralSignedIntegerBitLength ((2 : ℤ) ^ p) ≤
+        5000 * S ^ 2 ∧
+    highBandEtaSpectralSignedIntegerBitLength (k.factorial : ℤ) ≤
+        5000 * S ^ 2 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * ((2 : ℤ) ^ p) + (k.factorial : ℤ)) ≤
+        5000 * S ^ 2 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (2 * (k.factorial : ℤ)) ≤
+        5000 * S ^ 2 ∧
+    highBandEtaSpectralSignedIntegerBitLength (GFx.expCoeff p k).re ≤
+        5000 * S ^ 2 := by
+  have hcoeff := highBandEtaSpectralExpCoeffRawBitLengths_le p k hk
+  rcases hcoeff with ⟨hpow, hfac, hnum, hden, hout⟩
+  have hp4 : p + 4 ≤ 70 * S := by omega
+  have hp4sq : (p + 4) ^ 2 ≤ 4900 * S ^ 2 := by
+    nlinarith
+  have hbase : (p + 4) ^ 2 + 3 ≤ 5000 * S ^ 2 := by
+    have hSsq : 1 ≤ S ^ 2 := Nat.one_le_pow 2 S hS
+    nlinarith
+  have houtBound : p + Nat.clog 2 2 + 1 ≤ 5000 * S ^ 2 := by
+    norm_num [Nat.clog]
+    have hSle : S ≤ S ^ 2 := by nlinarith
+    omega
+  exact ⟨
+    hpow.trans (by omega),
+    hfac.trans (by omega),
+    hnum.trans (by norm_num [Nat.clog]; omega),
+    hden.trans (by norm_num [Nat.clog]; omega),
+    hout.trans houtBound
+  ⟩
+
+
 end ThreeTen
 end DirichletDivisor
