@@ -1464,7 +1464,8 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
         ∀ X : ℤ,
           |(X : ℝ) /
               2 ^ highBandEtaSpectralFrequencyBits N| ≤
-            highBandEtaSpectralFrequencyEnvelope N →
+            highBandEtaSpectralFrequencyEnvelope N +
+              1 / 2 ^ highBandEtaSpectralFrequencyBits N →
           |highBandKernel ((X : ℝ) /
                 2 ^ highBandEtaSpectralFrequencyBits N) -
             highBandKernelFixedPointTrapezoidValue
@@ -1557,7 +1558,7 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
     ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8,
       hsize, hRangeL, hAngleSmallL, hcut, hgrid, hAη⟩
   have hphaseContract :=
-    highBandEtaSpectralOuterPhasePrecisionContract N hN2
+    highBandEtaSpectralOuterPhasePrecisionContract_floorGrid N hN2
   rcases hphaseContract with
     ⟨hRangePhase, hAngleSmallPhase, hMode⟩
   have hlgPos : 1 ≤ highBandEtaSpectralLogBits N := by
@@ -1585,21 +1586,36 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
   have hU : 0 ≤ U := by
     dsimp [U, highBandEtaSpectralFrequencyEnvelope]
     positivity
-  have hwindow : 8 * U ≤ 3 * (M : ℝ) := by
+  have hdelta : 1 / (2 : ℝ) ^ s ≤ 1 := by
+    have hsPow : 1 ≤ (2 : ℝ) ^ s := one_le_pow₀ (by norm_num)
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).2
+    linarith
+  let Ugrid : ℝ := U + 1 / (2 : ℝ) ^ s
+  have hwindow : 8 * Ugrid ≤ 3 * (M : ℝ) := by
     have hUeq : 8 * U = 72 * (Real.log (N : ℝ)) ^ 2 := by
       dsimp [U, highBandEtaSpectralFrequencyEnvelope]
       ring
-    rw [hUeq]
+    have hlogSq : 4 ≤ (Real.log (N : ℝ)) ^ 2 := by
+      nlinarith [hlog]
+    have hbase : 72 * (Real.log (N : ℝ)) ^ 2 + 8 ≤
+        768 * (Real.log (N : ℝ)) ^ 2 := by
+      nlinarith [hlogSq]
     calc
-      72 * (Real.log (N : ℝ)) ^ 2
-          ≤ 768 * (Real.log (N : ℝ)) ^ 2 := by
-            have hsq : 0 ≤ (Real.log (N : ℝ)) ^ 2 := sq_nonneg _
-            linarith
+      8 * Ugrid = 8 * U + 8 / (2 : ℝ) ^ s := by
+        dsimp [Ugrid]
+        ring
+      _ ≤ 72 * (Real.log (N : ℝ)) ^ 2 + 8 := by
+        rw [hUeq]
+        exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hdelta (by norm_num))
+      _ ≤ 768 * (Real.log (N : ℝ)) ^ 2 := hbase
       _ = 3 * (256 * (Real.log (N : ℝ)) ^ 2) := by ring
       _ ≤ 3 * (M : ℝ) :=
         mul_le_mul_of_nonneg_left hMlower (by norm_num)
-  have hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ) := by
+  have hMU : 2 * Ugrid ≤ (3 / 4 : ℝ) * (M : ℝ) := by
     linarith [hwindow]
+  have hUgrid : 0 ≤ Ugrid := by
+    dsimp [Ugrid]
+    positivity
   have hScaleEq := highBandAliasScale_three_quarter M
   have hsqrt256 : (16 : ℝ) ≤ Real.sqrt (M : ℝ) := by
     have hMreal : (256 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM256
@@ -1613,16 +1629,16 @@ theorem highBandEtaSpectralKernelTrapezoidScheduledError :
   have hphaseMode :
       2 * |(X : ℝ)| ≤ Lphase := by
     exact hMode X (by
-      simpa [U, s, highBandEtaSpectralFrequencyEnvelope,
+      simpa [Ugrid, U, s, highBandEtaSpectralFrequencyEnvelope,
         highBandEtaSpectralFrequencyBits, lgN] using hX)
   have hresult :=
     Classical.choose_spec highBandEtaSpectralKernelTrapezoidSigned_total_error
-      r pArg p0 k L Lphase s M X U
+      r pArg p0 k L Lphase s M X Ugrid
       (highBandEtaSpectralFixedPointCutoffThreshold_ge_kernel.trans hL₀)
-      hq8 hM hU hX hMU hA hs hr hrArg hrq hqp
+      hq8 hM hUgrid hX hMU hA hs hr hrArg hrq hqp
       hbudget hAη hsmall hsize hRangeL hAngleSmallL hp0k
       hcut hgrid hRangePhase hAngleSmallPhase hphaseMode
-  simpa [r, pArg, p0, k, L, Lphase, s, M, U, q,
+  simpa [r, pArg, p0, k, L, Lphase, s, M, U, Ugrid, q,
     highBandEtaSpectralGridExponent,
     highBandEtaSpectralArgumentBits,
     highBandEtaSpectralPiBits,
