@@ -61,7 +61,7 @@ theorem val_bumpMassGridWidth (r q : ℕ) (hrq : r ≤ q) :
     push_cast
     rw [h2]
     field_simp
-  · simp [val, bumpMassGridWidth]
+  · simp only [val, bumpMassGridWidth, Complex.ofReal_im, Int.cast_zero, zero_div]
 
 /-- The value of the fixed-point grid sum is the sum of the represented
 complex sample values. -/
@@ -374,7 +374,9 @@ theorem bumpMassInvFixed_error
       val q (bumpMassInvFixed q massFixed) =
         ((((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) : ℝ) /
           (2 : ℝ) ^ q : ℝ) : ℂ) := by
-    apply Complex.ext <;> simp [val, bumpMassInvFixed]
+    apply Complex.ext
+    · simp only [val, bumpMassInvFixed, Complex.ofReal_re]
+    · simp only [val, bumpMassInvFixed, Complex.ofReal_im, Int.cast_zero, zero_div]
   have hreal :
       |((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) : ℝ) /
           (2 : ℝ) ^ q - bumpMass⁻¹| ≤

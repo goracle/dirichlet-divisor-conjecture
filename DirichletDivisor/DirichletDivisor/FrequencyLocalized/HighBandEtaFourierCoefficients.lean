@@ -75,7 +75,8 @@ theorem highBandEtaIntegralTransform_eq_Fs (ξ : ℝ) :
   apply intervalIntegral.integral_congr
   intro u hu
   by_cases hlt : |u| < 1
-  · rw [hk_of_lt 0 0 0 u hlt, iteratedDeriv_zero]
+  · beta_reduce
+    rw [hk_of_lt 0 0 0 u hlt, iteratedDeriv_zero]
     simp [highBandEtaPeriodicIntegrand, fc, Ek]
   · have heta : eta u = 0 := eta_eq_zero u (not_lt.mp hlt)
     have hk0 : hk 0 0 0 u = 0 := hk_of_not_lt 0 0 0 u hlt
@@ -104,7 +105,7 @@ theorem highBandEtaPeriodicFourierCoeff_eq (n : ℤ) :
     rw [AddCircle.fourier_coe_apply, smul_eq_mul]
     have hphase :
         (2 * Real.pi * Complex.I * ((-n : ℤ) : ℂ) * u /
-            (1 - (-1 : ℝ))) =
+            (((1 - (-1 : ℝ) : ℝ)) : ℂ)) =
           (((2 * Real.pi * (-(n : ℝ) / 2) * u : ℝ) : ℂ) *
             Complex.I) := by
       push_cast
@@ -137,7 +138,7 @@ theorem highBandEtaPeriodicFourierCoeff_norm_le (n : ℤ) :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have habs : |-(n : ℝ) / 2| = |(n : ℝ)| / 2 := by
     rw [abs_div, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    ring
+    try ring
   have hsqrt :
       2 * Real.sqrt (|-(n : ℝ) / 2|) =
         Real.sqrt (2 * |(n : ℝ)|) := by
@@ -148,8 +149,9 @@ theorem highBandEtaPeriodicFourierCoeff_norm_le (n : ℤ) :
   calc
     ‖(1 / 2 : ℂ) * Fs 0 0 (-(n : ℝ) / 2)‖
         = (1 / 2 : ℝ) * ‖Fs 0 0 (-(n : ℝ) / 2)‖ := by
-            rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
-              abs_of_nonneg (by norm_num)]
+            rw [norm_mul]
+            congr 1
+            first | norm_num | simp
     _ ≤ (1 / 2 : ℝ) *
           (2 ^ 16 * Real.exp
             (-(2 * Real.sqrt |-(n : ℝ) / 2|))) :=
@@ -216,7 +218,7 @@ private theorem highBandEtaFourierCoeff_nat_summable :
           ≤ C * Real.exp (-(Real.sqrt 2 * Real.sqrt (n : ℝ))) := by
             simpa [C] using hcoeff
       _ ≤ C * ((n : ℝ) ^ 2)⁻¹ :=
-        mul_le_mul_of_nonneg_left hn (le_of_lt hC)
+        mul_le_mul_of_nonneg_left (by rwa [neg_mul] at hn) (le_of_lt hC)
   exact Summable.of_norm_bounded_eventually_nat
     ((highBandEta_nat_pow_inv_summable).mul_left C) hbound
 
@@ -247,7 +249,7 @@ private theorem highBandEtaFourierCoeff_neg_nat_summable :
           ≤ C * Real.exp (-(Real.sqrt 2 * Real.sqrt (n : ℝ))) := by
             simpa [C] using hcoeff
       _ ≤ C * ((n : ℝ) ^ 2)⁻¹ :=
-        mul_le_mul_of_nonneg_left hn (le_of_lt hC)
+        mul_le_mul_of_nonneg_left (by rwa [neg_mul] at hn) (le_of_lt hC)
   exact Summable.of_norm_bounded_eventually_nat
     ((highBandEta_nat_pow_inv_summable).mul_left C) hbound
 
