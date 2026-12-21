@@ -3588,14 +3588,19 @@ theorem highBandKernelFixedPointDyadicFloorGridValue_error
     norm_cast
   have hbracket :=
     highBandKernelFloorGrid_bracket qfreq hqfreq ξ
+  have hqR : ((qfreq : ℕ) : ℝ) = (2 : ℝ) ^ s := by simp [qfreq]
+  have hUg : Ugrid = U + 1 / (2 : ℝ) ^ s := rfl
+  have hpos0 : 0 ≤ 1 / (2 : ℝ) ^ s := by positivity
+  have hb1 : ξgrid ≤ ξ := hbracket.1
+  have hb2 : ξ ≤ ξgrid + 1 / (2 : ℝ) ^ s := by
+    have h := hbracket.2
+    rw [hqR] at h
+    exact h
   have hgridBound : |ξgrid| ≤ Ugrid := by
     rw [abs_le]
     constructor
-    · have hlow : ξgrid ≥ ξ - 1 / (2 : ℝ) ^ s := by
-        linarith [hbracket.2]
-      linarith [abs_le.mp hξ]
-    · have hhigh : ξgrid ≤ ξ := hbracket.1
-      linarith [abs_le.mp hξ]
+    · linarith [abs_le.mp hξ, hb2, hUg]
+    · linarith [abs_le.mp hξ, hb1, hUg, hpos0]
   have hUgrid : 0 ≤ Ugrid := by
     dsimp [Ugrid]
     positivity
@@ -3676,7 +3681,7 @@ theorem highBandKernelFixedPointDyadicFloorGridValue_error
                       2 ^ (p0 + k + 2)) k +
                   2 * (80 * Ugrid * ((p0 : ℝ) + 1) /
                         2 ^ p0 +
-                    1 / (2 * 2 ^ p0))) :=
+                    1 / (2 * 2 ^ p0)))) :=
       by
         have := add_le_add hkernelGrid hdyadic
         first
