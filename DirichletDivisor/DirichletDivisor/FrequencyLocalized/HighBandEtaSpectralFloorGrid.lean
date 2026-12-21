@@ -1086,8 +1086,9 @@ theorem highBandEtaSpectralPrimitiveCoefficientErrorBound_le
     calc
       (L : ℝ) ≤ (2 : ℝ) ^ (6 * λ) := hL
       _ ≤ (2 : ℝ) ^ (6 * λ + 5) := by
-        have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ 5 := by norm_num
-        nlinarith [hpow, show 0 ≤ (2 : ℝ) ^ (6 * λ) by positivity]
+        apply Real.rpow_le_rpow_of_exponent_le
+        · norm_num
+        · exact_mod_cast (by omega : 6 * λ ≤ 6 * λ + 5)
   have hphase :
       highBandEtaSpectralPrimitivePhaseErrorBound p0 k L ≤ E := by
     dsimp [E, p0, k, λ, highBandEtaSpectralPiBits,
@@ -1587,8 +1588,14 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
             (1 + highBandEtaSpectralModeScalarError q L) +
           (2 ^ 15 : ℝ) * highBandEtaSpectralModeScalarError q L) *
             (2 + 2 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L) ≤
-          (2 ^ 19 : ℝ) * E :=
-      mul_le_mul_of_nonneg_right hinner (by linarith [hfac2])
+          (2 ^ 19 : ℝ) * E := by
+      calc
+        _ ≤ (2 ^ 17 : ℝ) * E *
+            (2 + 2 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L) :=
+          mul_le_mul_of_nonneg_right hinner (by positivity)
+        _ ≤ (2 ^ 17 : ℝ) * E * 4 :=
+          mul_le_mul_of_nonneg_left hfac2 (by positivity)
+        _ = (2 ^ 19 : ℝ) * E := by ring
     calc
       _ ≤ E + (2 ^ 19 : ℝ) * E + (2 ^ 17 : ℝ) * E :=
         add_le_add (add_le_add hround hinnerOuter) hlast
