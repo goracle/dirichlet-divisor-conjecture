@@ -3664,11 +3664,19 @@ theorem highBandKernelFixedPointDyadicFloorGrid_uniform_error
       p0 k s M r pArg ξ U hM hU hξ
       hRange hAngleSmall hP0 hMU hAlias hr hrArg hQArg hQP
       hbudget hA hsmall
+  have hMUalias :
+      2 * Ugrid ≤ (3 / 4 : ℝ) * (M : ℝ) := by
+    simpa [Ugrid] using hMU
+  have hthreeQuarter :
+      (3 / 4 : ℝ) * (M : ℝ) ≤ (M : ℝ) := by
+    have hMnonneg : 0 ≤ (M : ℝ) := by positivity
+    nlinarith
+  have hMUfull : 2 * Ugrid ≤ (M : ℝ) :=
+    le_trans hMUalias hthreeQuarter
   have halias :=
     highBandKernelAliasPairSeries_le_explicit
       ((3 / 4 : ℝ) * (M : ℝ)) Ugrid ξgrid
-      (by positivity) (by positivity)
-      (by simpa [Ugrid] using hMU) hgridBound
+      (by positivity) (by positivity) hMUfull hgridBound
       (by simpa using hAlias)
   have hsplit :
       highBandKernelAliasPairSeries
