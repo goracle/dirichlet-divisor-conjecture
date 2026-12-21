@@ -540,12 +540,10 @@ theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
   have hq66 : q ≤ 66 * S := by
     simpa [q, S, ℓ] using highBandEtaSpectralOutputBits_le_66_scale N
   have hp0 : 5 ≤ p0 + k := by
-    dsimp [p0, k, highBandEtaSpectralPiBits,
-      highBandEtaSpectralRangeBits, highBandEtaSpectralLogBits]
+    change 5 ≤ 36 * ℓ + (16 * ℓ + 12)
     omega
   have hp0pos : 1 ≤ p0 := by
-    dsimp [p0, highBandEtaSpectralPiBits,
-      highBandEtaSpectralLogBits]
+    change 1 ≤ 36 * ℓ
     omega
   have houter :=
     highBandEtaSpectralOuterPhasePrecisionContract N hN2
@@ -593,8 +591,7 @@ theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
         (highBandKernelGridNodeDenominator M : ℝ))]
     <;> ring
   have hs : 1 ≤ s := by
-    dsimp [s, highBandEtaSpectralFrequencyBits,
-      highBandEtaSpectralLogBits]
+    change 1 ≤ 4 * ℓ
     omega
   have hpowNat : 2 ≤ 2 ^ s := by
     calc
@@ -604,12 +601,14 @@ theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
   have hpow : (2 : ℝ) ≤ (2 : ℝ) ^ s := by
     exact_mod_cast hpowNat
   have hx : |(num : ℝ) / (den : ℝ)| ≤ 1 := by
-    rw [hratio, abs_div,
-      abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)]
-    apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).2
-    rw [abs_of_nonneg (le_trans
-      (by norm_num : (0 : ℝ) ≤ 2 / 3) hvlo)]
-    linarith [le_trans hvhi hpow]
+    have hx' : |x| ≤ 1 := by
+      rw [hratio, abs_div,
+        abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)]
+      apply (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).2
+      rw [abs_of_nonneg (le_trans
+        (by norm_num : (0 : ℝ) ≤ 2 / 3) hvlo)]
+      linarith [le_trans hvhi hpow]
+    simpa [x] using hx'
   have hmAbs : |(m : ℝ)| = 2 * |(X : ℝ)| := by
     dsimp [m]
     rw [Int.cast_neg, abs_neg]
@@ -668,9 +667,7 @@ theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
       _ = (2 : ℝ) ^ q := by
         simp [q, p0, k, highBandEtaSpectralOutputBits]
   have hq10 : 10 ≤ q := by
-    dsimp [q, p0, k, highBandEtaSpectralOutputBits,
-      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
-      highBandEtaSpectralLogBits]
+    change 10 ≤ 36 * ℓ + (16 * ℓ + 12) + 2
     omega
   have hRepeated0 :=
     highBandEtaSpectralPhaseRepeatedSquaringError_le N hN
