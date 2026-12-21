@@ -112,18 +112,22 @@
 > (schedule and operation/bit-cost bounds). It also moves the addition,
 > range-sum, and term-sum lemmas before their first uses, removing four
 > forward references in the previous file. This is a structural mitigation,
-> **not yet build-validated**. The subsequent compiler log did report
-> concrete errors in `HighBandEtaSpectralBitCostArithmetic.lean`, as well as
-> independent proof failures in the Hiary-owned `QuadFresnelTail.lean`.
-> Commit `4e97f1e` repairs the arithmetic module's absolute-value triangle
-> lemma applications, coordinate projections, multiplication monotonicity
-> hypotheses, dyadic-division magnitude estimates, Horner induction
-> generalization, reciprocal norm bound, and missing direct import of the
-> Fourier-certified eta constructor. These are source-level repairs only:
-> there is no local Lake run or GitHub CI status confirming them yet. Keep the
-> Fresnel errors separate from the high-mode cost chain. The next isolated
-> check remains a serial build of
-> `DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCost`.
+> **not yet build-validated**. The compiler log after the first source
+> repair exposed the concrete remaining errors in
+> `HighBandEtaSpectralBitCostArithmetic.lean`, alongside independent
+> failures in the Hiary-owned `QuadFresnelTail.lean`. Commit `4e97f1e`
+> added the direct Fourier-certified eta import and the first arithmetic
+> proof corrections. Follow-up commit `cc7ca0e` addresses the diagnostics
+> from that build: coordinate subtraction triangle proofs, real-cast
+> alignment in the finite-sum estimate, explicitly typed three-point
+> absolute-value inequalities for raw multiplication numerators, the
+> malformed real cast in the dyadic denominator lemma, factorial quotient
+> ordering, the Horner growth step, the reciprocal norm estimate, and the
+> eta-constructor namespace. These remain source-level repairs only: the
+> commit has no GitHub status checks, and no local Lake build is available
+> here to verify it. Keep the Fresnel errors separate from the high-mode cost
+> chain. The next isolated check remains a serial build of
+> `DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralBitCostArithmetic`.
 > Still open are exact bounds for every raw integer numerator/denominator
 > temporary (not just stored GFx words), conversion of coordinate bounds
 > into explicit integer bit lengths, the outer rational-node weight/phase
