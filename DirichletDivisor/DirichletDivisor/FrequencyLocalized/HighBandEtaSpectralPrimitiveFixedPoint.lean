@@ -461,3 +461,107 @@ theorem highBandEtaSpectralRationalPhase_circle_error
 
 end ThreeTen
 end DirichletDivisor
+
+
+/-! ## Fixed-point integration factors for positive and negative modes -/
+
+/-- The fixed-point scalar -i/(πm), used to integrate a positive Fourier
+mode. The exact unit imaginary factor is represented by an integer 2^q. -/
+noncomputable def highBandEtaSpectralPositiveModeScalar
+    (q m : ℕ) : GFx :=
+  GFx.mulR q ⟨0, -((2 : ℤ) ^ q)⟩
+    (highBandEtaSpectralInversePiMode q m)
+
+/-- The fixed-point scalar +i/(πm), used to integrate a negative Fourier
+mode. -/
+noncomputable def highBandEtaSpectralNegativeModeScalar
+    (q m : ℕ) : GFx :=
+  GFx.mulR q ⟨0, (2 : ℤ) ^ q⟩
+    (highBandEtaSpectralInversePiMode q m)
+
+/-- The exact fixed-point representation of -i at scale q. -/
+theorem val_fixedPoint_negI (q : ℕ) :
+    val q ⟨0, -((2 : ℤ) ^ q)⟩ = -Complex.I := by
+  apply Complex.ext <;> simp [val]
+
+/-- The exact fixed-point representation of +i at scale q. -/
+theorem val_fixedPoint_I (q : ℕ) :
+    val q ⟨0, (2 : ℤ) ^ q⟩ = Complex.I := by
+  apply Complex.ext <;> simp [val]
+
+/-- The integrated positive-mode scalar has an explicit error bound. -/
+theorem highBandEtaSpectralPositiveModeScalar_error
+    (q m : ℕ) (hq : 8 ≤ q) (hm : 0 < m) :
+    ‖val q (highBandEtaSpectralPositiveModeScalar q m) -
+      (-Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ ≤
+      2 / 2 ^ q +
+        (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q) := by
+  let inv := highBandEtaSpectralInversePiMode q m
+  let unit : GFx := ⟨0, -((2 : ℤ) ^ q)⟩
+  have hinv := highBandEtaSpectralInversePiMode_error q m hq hm
+  have hround := GFx.mulR_error q unit inv
+  have hunit : val q unit = -Complex.I := by
+    exact val_fixedPoint_negI q
+  have hunitNorm : ‖val q unit‖ = 1 := by
+    rw [hunit]
+    simp
+  calc
+    ‖val q (highBandEtaSpectralPositiveModeScalar q m) -
+        (-Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖
+      ≤ ‖val q (GFx.mulR q unit inv) - val q unit * val q inv‖ +
+          ‖val q unit * val q inv -
+            (-Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q +
+          ‖val q unit‖ *
+            ‖val q inv -
+              (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ := by
+          apply add_le_add hround
+          rw [hunit, ← mul_sub]
+    _ ≤ 1 / 2 ^ q +
+          (1 / 2 ^ q +
+            (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q)) := by
+          rw [hunitNorm, one_mul]
+          exact add_le_add le_rfl hinv
+    _ = 2 / 2 ^ q +
+          (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q) := by ring
+
+/-- The integrated negative-mode scalar has an explicit error bound. -/
+theorem highBandEtaSpectralNegativeModeScalar_error
+    (q m : ℕ) (hq : 8 ≤ q) (hm : 0 < m) :
+    ‖val q (highBandEtaSpectralNegativeModeScalar q m) -
+      (Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ ≤
+      2 / 2 ^ q +
+        (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q) := by
+  let inv := highBandEtaSpectralInversePiMode q m
+  let unit : GFx := ⟨0, (2 : ℤ) ^ q⟩
+  have hinv := highBandEtaSpectralInversePiMode_error q m hq hm
+  have hround := GFx.mulR_error q unit inv
+  have hunit : val q unit = Complex.I := by
+    exact val_fixedPoint_I q
+  have hunitNorm : ‖val q unit‖ = 1 := by
+    rw [hunit]
+    simp
+  calc
+    ‖val q (highBandEtaSpectralNegativeModeScalar q m) -
+        (Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖
+      ≤ ‖val q (GFx.mulR q unit inv) - val q unit * val q inv‖ +
+          ‖val q unit * val q inv -
+            (Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ))‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 1 / 2 ^ q +
+          ‖val q unit‖ *
+            ‖val q inv -
+              (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)‖ := by
+          apply add_le_add hround
+          rw [hunit, ← mul_sub]
+    _ ≤ 1 / 2 ^ q +
+          (1 / 2 ^ q +
+            (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q)) := by
+          rw [hunitNorm, one_mul]
+          exact add_le_add le_rfl hinv
+    _ = 2 / 2 ^ q +
+          (m : ℝ) * (20 * ((q : ℝ) + 1) / 2 ^ q) := by ring
+
+end ThreeTen
+end DirichletDivisor
