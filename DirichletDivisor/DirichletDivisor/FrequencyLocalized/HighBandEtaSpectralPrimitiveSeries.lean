@@ -452,24 +452,24 @@ theorem highBandEtaPrimitive_eq_finite_spectral_sum_add_tail
     symm
     simpa [posTail, negTail, f, highBandEtaSpectralIntegratedTail] using
       htailHas.tsum_eq
-  have hposFinite :
-      (∑ k ∈ Finset.range L,
-          highBandEtaSpectralPrimitiveMode
-            (-((k + 1 : ℕ) : ℤ)) x) =
-        ∑ k ∈ Finset.range L, posSeq k := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    dsimp [posSeq, f]
-    exact (highBandEtaFourierTerm_integral_eq_primitiveMode
-      (-((k + 1 : ℕ) : ℤ)) x).symm
   have hnegFinite :
       (∑ k ∈ Finset.range L,
           highBandEtaSpectralPrimitiveMode
-            ((k + 1 : ℕ) : ℤ) x) =
+            (-((k + 1 : ℕ) : ℤ)) x) =
         ∑ k ∈ Finset.range L, negSeq k := by
     apply Finset.sum_congr rfl
     intro k hk
     dsimp [negSeq, f]
+    exact (highBandEtaFourierTerm_integral_eq_primitiveMode
+      (-((k + 1 : ℕ) : ℤ)) x).symm
+  have hposFinite :
+      (∑ k ∈ Finset.range L,
+          highBandEtaSpectralPrimitiveMode
+            ((k + 1 : ℕ) : ℤ) x) =
+        ∑ k ∈ Finset.range L, posSeq k := by
+    apply Finset.sum_congr rfl
+    intro k hk
+    dsimp [posSeq, f]
     exact (highBandEtaFourierTerm_integral_eq_primitiveMode
       ((k + 1 : ℕ) : ℤ) x).symm
   have hzero :
