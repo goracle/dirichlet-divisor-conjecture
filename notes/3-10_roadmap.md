@@ -146,11 +146,14 @@
 > the exact alias formula
 > (\widetilde c_m=\sum_{k\in\mathbb Z}c_{m+kM}) for even grid size M, with
 > the translation phase canceled exactly. In particular the DFT's continuous
-> target is now explicit, not an informal sampling proposal. Still open:
-> bound the noncentral aliases uniformly for |m|≤L using the summed-tail
-> estimate, replace exact samples by the existing fixed-point eta table with
-> a certified DFT arithmetic error, and prove the termwise integrated-Fourier
-> primitive identity and its uniform truncation error.
+> target is now explicit, not an informal sampling proposal. The theorem
+> `highBandEtaSpectralGridCoefficient_eq_dyadic_eta_sum` further identifies
+> this DFT with the exact `bumpMassGridPoint` eta samples on the power-of-two
+> grid already used by the fixed-point evaluator. Still open: bound the
+> noncentral aliases uniformly for |m|≤L using the summed-tail estimate,
+> replace exact samples by the existing fixed-point eta table with a certified
+> DFT arithmetic error, and prove the termwise integrated-Fourier primitive
+> identity and its uniform truncation error.
 >
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
