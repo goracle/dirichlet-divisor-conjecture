@@ -32,7 +32,7 @@ noncomputable def highBandEtaSpectralKernelDyadicValue
           (highBandEtaSpectralRangeBits N)
           (highBandEtaSpectralPhaseModeCutoff N)
           (highBandEtaSpectralFrequencyBits N)
-          (highBandKernelDyadicNodeCount (N : ℝ)) j X)
+          (highBandKernelDyadicNodeCount (N : ℝ)) j X))
 
 /-- The scheduled fixed-point arithmetic remainder is independent of the
 frequency index. The frequency-dependent part of the error is only the
@@ -125,8 +125,10 @@ theorem highBandEtaSpectralKernelFloorGrid_bracket
     constructor
     · rw [hgrid]
       exact hbracket.1
-    · rw [hgrid, hqCast]
-      exact hbracket.2
+    · rw [hgrid]
+      have h2 := hbracket.2
+      rw [hqCast] at h2
+      exact h2
   have hmesh : 0 ≤ 1 / (2 : ℝ) ^ s := by positivity
   have herr : |ξ - ξgrid| ≤ 1 / (2 : ℝ) ^ s := by
     rw [abs_le]
@@ -138,7 +140,7 @@ theorem highBandEtaSpectralKernelFloorGrid_bracket
       linarith [hbracket'.2]
     · have hξhi := (abs_le.mp hξ).2
       linarith [hbracket'.1]
-  simpa [s, X, ξgrid] using ⟨herr, hgridBound⟩
+  exact ⟨herr, hgridBound⟩
 
 /-- Arbitrary real frequencies in the active high-band window are now
 handled by the spectral fixed-point evaluator. The only additional error
@@ -180,15 +182,22 @@ theorem highBandEtaSpectralKernelFloorGridUniformError :
   have hXi :
       ξgrid = (X : ℝ) / (2 : ℝ) ^ s := by
     dsimp [ξgrid, X]
+    unfold highBandKernelFloorGrid
     rw [hqCast]
   have hfloorErr :
       |ξ - ξgrid| ≤ 1 / (2 : ℝ) ^ s := by
-    simpa [ξgrid, X, s] using hbracket.1
+    have h1 := hbracket.1
+    rw [hXi]
+    exact h1
   have hkernelGrid :
       |highBandKernel ξ - highBandKernel ξgrid| ≤
         12 * Real.pi / (2 : ℝ) ^ s := by
-    exact highBandKernel_grid_error ξ ξgrid
+    have h := highBandKernel_grid_error ξ ξgrid
       (1 / (2 : ℝ) ^ s) hfloorErr
+    have e : 12 * Real.pi * (1 / (2 : ℝ) ^ s) = 12 * Real.pi / (2 : ℝ) ^ s := by
+      ring
+    rw [e] at h
+    exact h
   have hdyadic' :
       |highBandKernel ξgrid -
           highBandEtaSpectralKernelDyadicValue N X| ≤
@@ -200,10 +209,10 @@ theorem highBandEtaSpectralKernelFloorGridUniformError :
         |(X : ℝ) / (2 : ℝ) ^ s| ≤
           highBandEtaSpectralFrequencyEnvelope N +
             1 / 2 ^ highBandEtaSpectralFrequencyBits N := by
-      simpa [s, X, ξgrid, highBandKernelFloorGridIndex,
-        highBandKernelFloorGrid] using hbracket.2
-    have h := hdyadic N hN X (by simpa [s] using hfrequency)
-    simpa [hXi, s] using h
+      exact hbracket.2
+    have h := hdyadic N hN X hfrequency
+    rw [hXi]
+    exact h
   have hvalue :
       highBandEtaSpectralKernelFloorGridValue N ξ =
         highBandEtaSpectralKernelDyadicValue N X := by
