@@ -426,7 +426,7 @@ theorem highBandEtaSpectralIntegerProductBitLength_le
       _ = (C * D : ℝ) * (2 : ℝ) ^ (2 * p) := by
         rw [show p + p = 2 * p by omega]
   exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
-    (x * y) (C * D) (2 * p) (by push_cast; exact hprod)
+    (x * y) (C * D) (2 * p) (by push_cast at hprod ⊢; exact hprod)
 
 /-- The numerator passed to GFx.rdiv includes the rounding bias 2^p.
 If its input is bounded at the (possibly larger) scale 2^q, with p≤q,
