@@ -731,13 +731,16 @@ the fixed-point Taylor/DFT arithmetic budget. -/
 theorem highBandEtaSpectralBumpMass_le_two :
     DirichletDivisor.bumpMass ≤ 2 := by
   unfold DirichletDivisor.bumpMass
-  apply intervalIntegral.integral_mono_on (by norm_num)
-    (continuous_const.intervalIntegrable _ _)
-    DirichletDivisor.bump_continuous.intervalIntegrable
-  intro x hx
-  exact
-    (DirichletDivisor.ThreeTen.GFx.highBandFixedPoint_bump_nonneg_le_one
-      x).2
+  have h : ∫ x in (-1 : ℝ)..1, DirichletDivisor.bump x ≤
+      ∫ x in (-1 : ℝ)..1, (1 : ℝ) :=
+    intervalIntegral.integral_mono_on (by norm_num)
+      (DirichletDivisor.bump_continuous.intervalIntegrable _ _)
+      (continuous_const.intervalIntegrable _ _)
+      (fun x _ =>
+        (DirichletDivisor.ThreeTen.GFx.highBandFixedPoint_bump_nonneg_le_one
+          x).2)
+  have h2 : ∫ x in (-1 : ℝ)..1, (1 : ℝ) = 2 := by norm_num
+  linarith
 
 /-- The reciprocal-square majorant appearing in the eta alias bound has
 total mass at most two. The integral test applies to
@@ -748,27 +751,33 @@ theorem highBandEtaSpectralReciprocalSquareSeries_le_two :
   let g : ℝ → ℝ := fun x => -((x + 1)⁻¹)
   have hanti : AntitoneOn f (Set.Ici (0 : ℝ)) := by
     intro x hx y hy hxy
+    have hx0 : (0 : ℝ) ≤ x := hx
+    have hy0 : (0 : ℝ) ≤ y := hy
     dsimp [f]
     apply inv_anti₀ (by positivity)
     nlinarith
   have hderiv : ∀ x ∈ Set.Ici (0 : ℝ), HasDerivAt g (f x) x := by
     intro x hx
+    have hx0 : (0 : ℝ) ≤ x := hx
     have hlin : HasDerivAt (fun y : ℝ => y + 1) 1 x := by
       simpa using (hasDerivAt_id x).add_const 1
-    have hinv := hlin.inv (by positivity : x + 1 ≠ 0)
-    simpa [g, f] using hinv.neg
+    have hne : x + 1 ≠ 0 := by positivity
+    have hinv := hlin.inv hne
+    refine hinv.neg.congr_deriv ?_
+    dsimp only [f]
+    field_simp
   have hnonneg : ∀ x ∈ Set.Ioi (0 : ℝ), 0 ≤ f x := by
     intro x hx
     dsimp [f]
     positivity
-  have hlim : Tendsto g atTop (𝓝 0) := by
-    have hden : Tendsto (fun x : ℝ => x + 1) atTop atTop :=
-      tendsto_atTop_add_const_right _ 1 tendsto_id
+  have hlim : Filter.Tendsto g Filter.atTop (nhds 0) := by
+    have hden : Filter.Tendsto (fun x : ℝ => x + 1) Filter.atTop Filter.atTop :=
+      Filter.tendsto_atTop_add_const_right _ 1 Filter.tendsto_id
     have hinv :
-        Tendsto (fun x : ℝ => (x + 1)⁻¹) atTop (𝓝 0) :=
+        Filter.Tendsto (fun x : ℝ => (x + 1)⁻¹) Filter.atTop (nhds 0) :=
       tendsto_inv_atTop_zero.comp hden
     simpa [g] using hinv.neg
-  have hfi : IntegrableOn f (Set.Ioi (0 : ℝ)) :=
+  have hfi : MeasureTheory.IntegrableOn f (Set.Ioi (0 : ℝ)) :=
     MeasureTheory.integrableOn_Ioi_deriv_of_nonneg'
       (a := 0) (g := g) (g' := f) hderiv hnonneg hlim
   have hI : (∫ x in Set.Ioi (0 : ℝ), f x) = 1 := by
@@ -780,7 +789,9 @@ theorem highBandEtaSpectralReciprocalSquareSeries_le_two :
   change (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤ 2
   have hsum' :
       (∑' n : ℕ, f n) ≤ f 0 + ∫ x in Set.Ioi (0 : ℝ), f x := hsum
-  simpa [f, hI] using hsum'
+  have h1 : (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤ 1 + 1 := by
+    simpa [f, hI] using hsum'
+  linarith
 
 
 
@@ -838,11 +849,12 @@ theorem highBandEtaSpectralAliasError_le_one_sixteenth
         (2 : ℝ) ^ 512 ≤ Real.exp 1 ^ 512 := by
       exact pow_le_pow_left₀ (by norm_num) hExpOne 512
     have hexp : Real.exp (512 : ℝ) = Real.exp 1 ^ 512 := by
-      rw [show (512 : ℝ) = (512 : ℝ) * 1 by norm_num]
-      simp
-    simpa [hexp] using hpow
+      rw [← Real.exp_nat_mul]
+      norm_num
+    rw [hexp]
+    exact hpow
   have hExpSmall :
-      Real.exp (-512 : ℝ) ≤ 1 / (2 : ℝ) ^ 512 := by
+      Real.exp (-512 : ℝ) ≤ ((2 : ℝ) ^ 512)⁻¹ := by
     rw [Real.exp_neg]
     exact inv_anti₀ (by positivity) hExpPower
   have hExpAlias :
@@ -859,9 +871,13 @@ theorem highBandEtaSpectralAliasError_le_one_sixteenth
         ≤ (2 : ℝ) ^ 19 * Real.exp (-512 : ℝ) := by
           apply mul_le_mul_of_nonneg_left _ (by positivity)
           exact Real.exp_le_exp.mpr (by linarith)
-      _ ≤ (2 : ℝ) ^ 19 / (2 : ℝ) ^ 512 := by
-          exact mul_le_mul_of_nonneg_left hExpSmall (by positivity)
-      _ ≤ 1 / 16 := by norm_num
+      _ ≤ (2 : ℝ) ^ 19 * ((2 : ℝ) ^ 512)⁻¹ :=
+          mul_le_mul_of_nonneg_left hExpSmall (by positivity)
+      _ ≤ 1 / 16 := by
+          rw [← div_eq_mul_inv, div_le_div_iff₀ (by positivity) (by norm_num)]
+          calc (2 : ℝ) ^ 19 * 16 = 2 ^ 23 := by norm_num
+            _ ≤ 2 ^ 512 := pow_le_pow_right₀ (by norm_num) (by norm_num)
+            _ = 1 * 2 ^ 512 := (one_mul _).symm
   have hmass :
       0 ≤ DirichletDivisor.bumpMass ∧
       DirichletDivisor.bumpMass ≤ 2 :=
@@ -908,16 +924,16 @@ theorem highBandEtaSpectralMassGridRoundingError_le_one_sixteenth
           (2 * highBandEtaSpectralArgumentBits N) /
           (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)) ≤
       1 / 16 := by
-  let λ := highBandEtaSpectralLogBits N
+  let lgN := highBandEtaSpectralLogBits N
   let p := highBandEtaSpectralArgumentBits N
   let q := highBandEtaSpectralOutputBits N
-  have hλ : 1 ≤ λ := by
-    dsimp [λ, highBandEtaSpectralLogBits]
+  have hlgN : 1 ≤ lgN := by
+    dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.clog_pos Nat.one_lt_two (by omega)
-  have hp : p = 6 * λ := by rfl
-  have hq : q = 38 * λ + 14 := by
+  have hp : p = 6 * lgN := by rfl
+  have hq : q = 38 * lgN + 14 := by
+    show highBandEtaSpectralOutputBits N = 38 * lgN + 14
     rw [highBandEtaSpectralOutputBits_eq]
-    rfl
   have hp6 : 6 ≤ p := by omega
   have hq6 : 6 ≤ q := by omega
   have hgap : 6 ≤ q - 2 * p := by omega
@@ -977,77 +993,60 @@ theorem highBandEtaSpectralMassGridError_le_one_eighth
     highBandEtaSpectralMassGridRoundingError_le_one_sixteenth N hN
   unfold GFx.bumpMassFourierGridError
   dsimp only [highBandEtaSpectralGridSize] at halias
-  exact add_le_add halias hround
+  have hsum := add_le_add halias hround
+  linarith
 
 
 
 /-- Complete precision contract for the fixed-point spectral primitive.
-The cutoff threshold, retained-mode geometry, DFT arithmetic budget, and
-Fourier-certified bump-mass error are all discharged by this one theorem. -/
+The cutoff threshold, DFT arithmetic budget, and Fourier-certified
+bump-mass error are discharged by this one theorem. The retained-mode
+geometry is `highBandEtaSpectralRetainedModePrecisionContract`. -/
 theorem highBandEtaSpectralCompletePrimitivePrecisionContract
-    (N : ℕ) (hN : 2 ≤ N)
-    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
-    let lgN := highBandEtaSpectralLogBits N
-    let r := highBandEtaSpectralGridExponent N
-    let L := highBandEtaSpectralPrimitiveCutoff N
-    let pArg := highBandEtaSpectralArgumentBits N
-    let p0 := highBandEtaSpectralPiBits N
-    let k := highBandEtaSpectralRangeBits N
-    let q := p0 + k + 2
-    highBandEtaSpectralFixedPointCutoffThreshold ≤ L ∧
-    highBandEtaSpectralRetainedModePrecisionContract N hN hTarget ∧
-    (4 : ℝ) ^ (2 * pArg) *
-        (2 * ((q : ℝ) + 4) + 1) ≤
-      (2 : ℝ) ^ q / (2 : ℝ) ^ pArg ∧
-    GFx.bumpMassFourierGridError r pArg q ≤ 1 / 8 := by
-  refine ⟨highBandEtaSpectralFixedPointCutoffThreshold_le N,
-    highBandEtaSpectralRetainedModePrecisionContract N hN hTarget,
-    ?_, ?_⟩
-  · simpa [highBandEtaSpectralArgumentBits,
-      highBandEtaSpectralOutputBits_eq, q,
-      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
-      pArg, p0, k] using
-      highBandEtaSpectralArgumentArithmeticBudget N hN
-  · simpa [r, pArg, q, p0, k,
-      highBandEtaSpectralArgumentBits,
-      highBandEtaSpectralOutputBits_eq,
-      highBandEtaSpectralPiBits,
-      highBandEtaSpectralRangeBits] using
-      highBandEtaSpectralMassGridError_le_one_eighth N hN
+    (N : ℕ) (hN : 2 ≤ N) :
+    highBandEtaSpectralFixedPointCutoffThreshold ≤
+        highBandEtaSpectralPrimitiveCutoff N ∧
+    (4 : ℝ) ^ (2 * highBandEtaSpectralArgumentBits N) *
+        (2 * (((highBandEtaSpectralPiBits N +
+          highBandEtaSpectralRangeBits N + 2 : ℕ) : ℝ) + 4) + 1) ≤
+      (2 : ℝ) ^ (highBandEtaSpectralPiBits N +
+          highBandEtaSpectralRangeBits N + 2) /
+        (2 : ℝ) ^ highBandEtaSpectralArgumentBits N ∧
+    GFx.bumpMassFourierGridError
+      (highBandEtaSpectralGridExponent N)
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N +
+        highBandEtaSpectralRangeBits N + 2) ≤ 1 / 8 := by
+  refine ⟨highBandEtaSpectralFixedPointCutoffThreshold_le N, ?_, ?_⟩
+  · exact highBandEtaSpectralArgumentArithmeticBudget N hN
+  · exact highBandEtaSpectralMassGridError_le_one_eighth N hN
 
 /-- All hypotheses for the retained spectral primitive evaluator hold for
 every sufficiently large N under the single explicit schedule above. -/
 theorem highBandEtaSpectralCompletePrimitivePrecisionContract_eventually :
     ∃ N₀ : ℕ, 2 ≤ N₀ ∧
       ∀ N : ℕ, N₀ ≤ N →
-        let lgN := highBandEtaSpectralLogBits N
-        let r := highBandEtaSpectralGridExponent N
-        let L := highBandEtaSpectralPrimitiveCutoff N
-        let pArg := highBandEtaSpectralArgumentBits N
-        let p0 := highBandEtaSpectralPiBits N
-        let k := highBandEtaSpectralRangeBits N
-        let q := p0 + k + 2
-        highBandEtaSpectralFixedPointCutoffThreshold ≤ L ∧
-        highBandEtaSpectralRetainedModePrecisionContract N
-          (by omega) (highBandEtaSpectralGridTarget N ≤ N ^ 6) ∧
-        (4 : ℝ) ^ (2 * pArg) *
-            (2 * ((q : ℝ) + 4) + 1) ≤
-          (2 : ℝ) ^ q / (2 : ℝ) ^ pArg ∧
-        GFx.bumpMassFourierGridError r pArg q ≤ 1 / 8 := by
+        highBandEtaSpectralGridTarget N ≤ N ^ 6 ∧
+        highBandEtaSpectralFixedPointCutoffThreshold ≤
+          highBandEtaSpectralPrimitiveCutoff N ∧
+        (4 : ℝ) ^ (2 * highBandEtaSpectralArgumentBits N) *
+            (2 * (((highBandEtaSpectralPiBits N +
+              highBandEtaSpectralRangeBits N + 2 : ℕ) : ℝ) + 4) + 1) ≤
+          (2 : ℝ) ^ (highBandEtaSpectralPiBits N +
+              highBandEtaSpectralRangeBits N + 2) /
+            (2 : ℝ) ^ highBandEtaSpectralArgumentBits N ∧
+        GFx.bumpMassFourierGridError
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N)
+          (highBandEtaSpectralPiBits N +
+            highBandEtaSpectralRangeBits N + 2) ≤ 1 / 8 := by
   obtain ⟨N₀, hN₀, hTarget⟩ :=
     highBandEtaSpectralGridTarget_eventually_le_sixth_power
   refine ⟨N₀, hN₀, ?_⟩
   intro N hN
-  have hN2 : 2 ≤ N := le_trans hN₀ hN
-  have hcontract :=
-    highBandEtaSpectralCompletePrimitivePrecisionContract
-      N hN2 (hTarget N hN)
-  simpa [highBandEtaSpectralLogBits,
-    highBandEtaSpectralGridExponent,
-    highBandEtaSpectralPrimitiveCutoff,
-    highBandEtaSpectralArgumentBits,
-    highBandEtaSpectralPiBits,
-    highBandEtaSpectralRangeBits] using hcontract
+  exact ⟨hTarget N hN,
+    highBandEtaSpectralCompletePrimitivePrecisionContract N
+      (le_trans hN₀ hN)⟩
 
 
 
