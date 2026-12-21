@@ -396,8 +396,7 @@ theorem highBandEtaSpectralIntegerProductBitLength_le
       _ = (C * D : ℝ) * (2 : ℝ) ^ (p + p) := by
         rw [← pow_add]
       _ = (C * D : ℝ) * (2 : ℝ) ^ (2 * p) := by
-        congr 2
-        omega
+        rw [show p + p = 2 * p by omega]
   exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
     (x * y) (C * D) (2 * p) hprod
 
