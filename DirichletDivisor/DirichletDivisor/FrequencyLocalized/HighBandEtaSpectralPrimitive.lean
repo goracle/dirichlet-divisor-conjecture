@@ -428,5 +428,95 @@ theorem highBandEtaFourierCoeff_neg_cutoff_bound_uniform :
             _ = 2 ^ 15 * Real.exp (-Real.sqrt (L : ℝ)) *
                   (((n : ℝ) ^ 2)⁻¹) := by ring
 
+
+/-- A version of the stretched-exponential cutoff bound stated directly
+for an arbitrary integer frequency known to be far from zero. Its threshold
+is uniform in both the cutoff and the alias index. -/
+theorem highBandEtaFourierCoeff_abs_lower_bound_uniform :
+    ∃ N₀ : ℕ, ∀ R : ℕ, N₀ ≤ R →
+      ∀ j : ℕ, ∀ n : ℤ,
+        ((R + j + 1 : ℕ) : ℝ) ≤ |(n : ℝ)| →
+          ‖highBandEtaPeriodicFourierCoeff n‖ ≤
+            2 ^ 15 * Real.exp (-Real.sqrt (R : ℝ)) *
+              (((j + 1 : ℝ) ^ 2)⁻¹) := by
+  have hdecay :=
+    highBand_exp_neg_sqrt_nat_le_inv_sq_eventually
+      (1 / 3 : ℝ) (by norm_num)
+  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 hdecay
+  refine ⟨N₀, ?_⟩
+  intro R hR j n hn
+  let t : ℕ := R + j + 1
+  have htN₀ : N₀ ≤ t := by dsimp [t]; omega
+  have htpos : 0 < (t : ℝ) := by
+    dsimp [t]
+    positivity
+  have htdecay := hN₀ t htN₀
+  have hsplit := highBandEtaFourier_sqrt_split R t (by dsimp [t]; omega)
+  have htwice : 2 * (t : ℝ) ≤ 2 * |(n : ℝ)| := by
+    have hcast : (t : ℝ) = (R : ℝ) + (j : ℝ) + 1 := by
+      dsimp [t]
+      push_cast
+      ring
+    rw [hcast]
+    nlinarith [hn]
+  have hroots : Real.sqrt (2 * (t : ℝ)) ≤
+      Real.sqrt (2 * |(n : ℝ)|) :=
+    Real.sqrt_le_sqrt htwice
+  have hsplit' :
+      Real.sqrt (2 * |(n : ℝ)|) ≥
+        Real.sqrt (R : ℝ) + Real.sqrt (t : ℝ) / 3 :=
+    le_trans hsplit hroots
+  have hexp :
+      Real.exp (-Real.sqrt (2 * |(n : ℝ)|)) ≤
+        Real.exp (-Real.sqrt (R : ℝ)) *
+          Real.exp (-(1 / 3 : ℝ) * Real.sqrt (t : ℝ)) := by
+    calc
+      Real.exp (-Real.sqrt (2 * |(n : ℝ)|))
+          ≤ Real.exp (-Real.sqrt (R : ℝ) -
+              (1 / 3 : ℝ) * Real.sqrt (t : ℝ)) :=
+            Real.exp_le_exp.mpr (by nlinarith [hsplit'])
+      _ = Real.exp (-Real.sqrt (R : ℝ)) *
+            Real.exp (-(1 / 3 : ℝ) * Real.sqrt (t : ℝ)) := by
+            rw [← Real.exp_add]
+            congr 1
+            ring
+  have hjt : (j + 1 : ℝ) ≤ (t : ℝ) := by
+    dsimp [t]
+    push_cast
+    nlinarith
+  have hsq : ((j + 1 : ℝ) ^ 2) ≤ (t : ℝ) ^ 2 := by
+    have hj0 : 0 ≤ (j + 1 : ℝ) := by positivity
+    have ht0 : 0 ≤ (t : ℝ) := by positivity
+    nlinarith
+  have hinv :
+      (((t : ℝ) ^ 2)⁻¹) ≤ (((j + 1 : ℝ) ^ 2)⁻¹) :=
+    one_div_le_one_div_of_le (by positivity) hsq
+  have hcoeff := highBandEtaPeriodicFourierCoeff_norm_le n
+  calc
+    ‖highBandEtaPeriodicFourierCoeff n‖
+        ≤ 2 ^ 15 * Real.exp (-Real.sqrt (2 * |(n : ℝ)|)) := hcoeff
+    _ ≤ 2 ^ 15 *
+          (Real.exp (-Real.sqrt (R : ℝ)) *
+            Real.exp (-(1 / 3 : ℝ) * Real.sqrt (t : ℝ))) :=
+          mul_le_mul_of_nonneg_left hexp (by positivity)
+    _ ≤ 2 ^ 15 * Real.exp (-Real.sqrt (R : ℝ)) *
+          (((t : ℝ) ^ 2)⁻¹) := by
+          calc
+            2 ^ 15 *
+                (Real.exp (-Real.sqrt (R : ℝ)) *
+                  Real.exp (-(1 / 3 : ℝ) * Real.sqrt (t : ℝ)))
+                = (2 ^ 15 * Real.exp (-Real.sqrt (R : ℝ))) *
+                    Real.exp (-(1 / 3 : ℝ) * Real.sqrt (t : ℝ)) := by ring
+            _ ≤ (2 ^ 15 * Real.exp (-Real.sqrt (R : ℝ))) *
+                  (((t : ℝ) ^ 2)⁻¹) :=
+              mul_le_mul_of_nonneg_left htdecay
+                (mul_nonneg (by positivity)
+                  (Real.exp_pos (-Real.sqrt (R : ℝ))).le)
+            _ = 2 ^ 15 * Real.exp (-Real.sqrt (R : ℝ)) *
+                  (((t : ℝ) ^ 2)⁻¹) := by ring
+    _ ≤ 2 ^ 15 * Real.exp (-Real.sqrt (R : ℝ)) *
+          (((j + 1 : ℝ) ^ 2)⁻¹) :=
+      mul_le_mul_of_nonneg_left hinv (by positivity)
+
 end ThreeTen
 end DirichletDivisor
