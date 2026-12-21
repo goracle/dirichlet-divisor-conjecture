@@ -2456,5 +2456,136 @@ theorem highBandEtaSpectralRationalOffsetRawBitLengths_le
   ⟩
 
 
+
+
+/-! ## Rational-node reciprocal-square division -/
+
+/-- Raw-width ledger for the generated reciprocal-square word at a
+positive rational node num/den. It charges both integer squares, the
+precision-scaled numerator, the two rdivG rounding temporaries, and the
+stored reciprocal-square integer. -/
+abbrev highBandEtaSpectralReciprocalSquareRawBitLengths
+    (q R : ℕ) (num den : ℤ) (Cnum Cden : ℕ) : Prop :=
+  highBandEtaSpectralSignedIntegerBitLength (den ^ 2) ≤
+    2 * R + Nat.clog 2 (Cden * Cden) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength (num ^ 2) ≤
+    2 * R + Nat.clog 2 (Cnum * Cnum) + 1 ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      ((2 : ℤ) ^ q * den ^ 2) ≤
+    q + 2 * R + Nat.clog 2 (Cden * Cden) + 1 ∧
+  highBandEtaSpectralRdivGRawBitLengths
+      ((2 : ℤ) ^ q * den ^ 2) (num ^ 2)
+      (Cden * Cden) (Cnum * Cnum) (q + 2 * R) ∧
+  highBandEtaSpectralSignedIntegerBitLength
+      (GFx.rdivG ((2 : ℤ) ^ q * den ^ 2) (num ^ 2)) ≤
+    q + 2 * R + Nat.clog 2 (Cden * Cden + 1) + 1
+
+/-- The reciprocal-square integer division has explicit raw widths from
+magnitude bounds on a positive node numerator and its denominator. -/
+theorem highBandEtaSpectralReciprocalSquareRawBitLengths_le
+    (q R : ℕ) (num den : ℤ) (Cnum Cden : ℕ)
+    (hnum : (1 : ℝ) ≤ (num : ℝ))
+    (hdenBound : |(den : ℝ)| ≤ (Cden : ℝ) * (2 : ℝ) ^ R)
+    (hnumBound : |(num : ℝ)| ≤ (Cnum : ℝ) * (2 : ℝ) ^ R) :
+    highBandEtaSpectralReciprocalSquareRawBitLengths
+      q R num den Cnum Cden := by
+  have hdenSq :
+      |((den ^ 2 : ℤ) : ℝ)| ≤
+        (Cden * Cden : ℕ) * (2 : ℝ) ^ (2 * R) := by
+    rw [Int.cast_pow, abs_pow]
+    calc
+      |(den : ℝ)| ^ 2 ≤
+          ((Cden : ℝ) * (2 : ℝ) ^ R) ^ 2 :=
+        pow_le_pow_left₀ (abs_nonneg _) hdenBound 2
+      _ = (Cden * Cden : ℕ) * (2 : ℝ) ^ (2 * R) := by
+        push_cast
+        rw [← pow_mul, ← pow_add]
+        ring
+  have hnumSq :
+      |((num ^ 2 : ℤ) : ℝ)| ≤
+        (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (2 * R) := by
+    rw [Int.cast_pow, abs_pow]
+    calc
+      |(num : ℝ)| ^ 2 ≤
+          ((Cnum : ℝ) * (2 : ℝ) ^ R) ^ 2 :=
+        pow_le_pow_left₀ (abs_nonneg _) hnumBound 2
+      _ = (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (2 * R) := by
+        push_cast
+        rw [← pow_mul, ← pow_add]
+        ring
+  have hqCast :
+      (((2 : ℤ) ^ q : ℤ) : ℝ) = (2 : ℝ) ^ q := by
+    push_cast
+    rfl
+  have hscaled :
+      |(((2 : ℤ) ^ q * den ^ 2 : ℤ) : ℝ)| ≤
+        (Cden * Cden : ℕ) * (2 : ℝ) ^ (q + 2 * R) := by
+    rw [Int.cast_mul, abs_mul, hqCast,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ q)]
+    calc
+      (2 : ℝ) ^ q * |((den ^ 2 : ℤ) : ℝ)|
+          ≤ (2 : ℝ) ^ q *
+              ((Cden * Cden : ℕ) * (2 : ℝ) ^ (2 * R)) :=
+        mul_le_mul_of_nonneg_left hdenSq (by positivity)
+      _ = (Cden * Cden : ℕ) *
+            (2 : ℝ) ^ (q + 2 * R) := by
+        rw [← pow_add]
+        ring
+  have hdenWide :
+      |((num ^ 2 : ℤ) : ℝ)| ≤
+        (Cnum * Cnum : ℕ) * (2 : ℝ) ^ (q + 2 * R) := by
+    have hpow :
+        (2 : ℝ) ^ (2 * R) ≤ (2 : ℝ) ^ (q + 2 * R) := by
+      exact_mod_cast
+        (Nat.pow_le_pow_right (by norm_num : 0 < 2)
+          (by omega : 2 * R ≤ q + 2 * R))
+    exact hnumSq.trans
+      (mul_le_mul_of_nonneg_left hpow (by positivity))
+  have hnumPos : 0 < num := by exact_mod_cast hnum
+  have hdenPos : 0 < num ^ 2 := by positivity
+  have hraw :=
+    highBandEtaSpectralRdivGRawBitLength_bounds
+      ((2 : ℤ) ^ q * den ^ 2) (num ^ 2)
+      (Cden * Cden) (Cnum * Cnum) (q + 2 * R)
+      hscaled hdenWide
+  have hdenReal : (1 : ℝ) ≤ (num ^ 2 : ℤ) := by
+    have hnumZ : (1 : ℤ) ≤ num := by omega
+    have hnumNat : (1 : ℤ) ≤ num := hnumZ
+    have hnumSqZ : (1 : ℤ) ≤ num ^ 2 := by nlinarith
+    exact_mod_cast hnumSqZ
+  have hround :=
+    highBandEtaSpectralRdivGAbs_le
+      ((2 : ℤ) ^ q * den ^ 2) (num ^ 2) hdenPos
+  have houtputAbs :
+      |((GFx.rdivG ((2 : ℤ) ^ q * den ^ 2)
+          (num ^ 2) : ℤ) : ℝ)| ≤
+        (Cden * Cden : ℕ) *
+          (2 : ℝ) ^ (q + 2 * R) + 1 := by
+    calc
+      _ ≤
+          |(((2 : ℤ) ^ q * den ^ 2 : ℤ) : ℝ)| /
+            (num ^ 2 : ℝ) + 1 := hround
+      _ ≤
+          |(((2 : ℤ) ^ q * den ^ 2 : ℤ) : ℝ)| + 1 := by
+        have hdiv := div_le_self
+          (abs (((2 : ℤ) ^ q * den ^ 2 : ℤ) : ℝ)) hdenReal
+        linarith
+      _ ≤ (Cden * Cden : ℕ) *
+          (2 : ℝ) ^ (q + 2 * R) + 1 := by
+        exact add_le_add_right hscaled 1
+  exact ⟨
+    highBandEtaSpectralIntegerProductBitLength_le
+      den den Cden Cden R hdenBound hdenBound,
+    highBandEtaSpectralIntegerProductBitLength_le
+      num num Cnum Cnum R hnumBound hnumBound,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      ((2 : ℤ) ^ q * den ^ 2) (Cden * Cden) (q + 2 * R) hscaled,
+    hraw,
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
+      (GFx.rdivG ((2 : ℤ) ^ q * den ^ 2) (num ^ 2))
+      (Cden * Cden) (q + 2 * R) houtputAbs
+  ⟩
+
+
 end ThreeTen
 end DirichletDivisor
