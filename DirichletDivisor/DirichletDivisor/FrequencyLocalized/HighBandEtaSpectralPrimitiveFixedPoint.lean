@@ -1573,5 +1573,145 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_error_of_modes
   rw [← hconst]
   exact hsum
 
+
+
+/-! ## Uniform error bounds from one precision contract -/
+
+/-- Uniform rational-phase error for all modes up to cutoff L. -/
+def highBandEtaSpectralPrimitivePhaseErrorBound
+    (p0 k L : ℕ) : ℝ :=
+  realExpSquareError (p0 + k + 2)
+    ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+      2 ^ (p0 + k + 2)) k +
+    2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) /
+      2 ^ p0 + 1 / (2 * 2 ^ p0))
+
+/-- A single range and angle contract gives the same phase-error bound for
+every signed frequency |m|≤L and every rational endpoint in [-1,1]. -/
+theorem highBandEtaSpectralRationalPhase_circle_error_of_mode_bound
+    (p0 k L : ℕ) (num den : ℤ) (m : ℤ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hRangeL : 16 * (L : ℝ) ≤ 2 ^ (k + 1))
+    (hAngleSmallL :
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hm : |(m : ℝ)| ≤ (L : ℝ)) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralRationalPhase p0 k num den m) -
+      AddCircle.fourier (-m)
+        (((num : ℝ) / (den : ℝ)) :
+          AddCircle highBandEtaPeriod)‖ ≤
+      highBandEtaSpectralPrimitivePhaseErrorBound p0 k L := by
+  have hRange :
+      16 * |(m : ℝ)| ≤ 2 ^ (k + 1) := by
+    calc
+      16 * |(m : ℝ)| ≤ 16 * (L : ℝ) :=
+        mul_le_mul_of_nonneg_left hm (by norm_num)
+      _ ≤ 2 ^ (k + 1) := hRangeL
+  have hphaseFactor :
+      0 ≤ 20 * ((p0 : ℝ) + 1) / 2 ^ p0 := by positivity
+  have hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1 := by
+    have hterm :
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 ≤
+          20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 := by
+      calc
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0
+            = |(m : ℝ)| *
+                (20 * ((p0 : ℝ) + 1) / 2 ^ p0) := by ring
+        _ ≤ (L : ℝ) *
+              (20 * ((p0 : ℝ) + 1) / 2 ^ p0) :=
+          mul_le_mul_of_nonneg_right hm hphaseFactor
+        _ = 20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 := by ring
+    linarith
+  have h :=
+    highBandEtaSpectralRationalPhase_circle_error
+      p0 k num den m hden hx hRange hAngleSmall hp0
+  simpa [highBandEtaSpectralPrimitivePhaseErrorBound] using
+    (h.trans (by
+      dsimp [highBandEtaSpectralPrimitivePhaseErrorBound]
+      exact le_of_eq rfl))
+
+/-- Uniform coefficient error for every Fourier mode |m|≤L, expressed
+using the same parameter contract as the phase table and the noncentral
+alias separation. -/
+def highBandEtaSpectralPrimitiveCoefficientErrorBound
+    (r pArg p0 k L : ℕ) : ℝ :=
+  let q : ℕ := p0 + k + 2
+  let εχ : ℝ := highBandEtaSpectralPrimitivePhaseErrorBound p0 k L
+  1 / 2 ^ q +
+    2 * (1 / 2 ^ q +
+      highBandEtaDyadicFourierError pArg pArg q r * (1 + εχ) +
+      4 * εχ) +
+    4 * (2 ^ (r + 1) : ℝ) / (2 * 2 ^ q) +
+    2 ^ 16 *
+      Real.exp (-Real.sqrt
+        ((2 ^ (r + 1) - (L + 1) : ℕ) : ℝ)) *
+      (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹))
+
+/-- The fixed-point DFT coefficient approximation is uniform on the
+entire retained band once all sample, range, precision, and alias-separation
+conditions are supplied once. -/
+theorem highBandEtaSpectralFixedPointDFTCoefficient_uniform_error
+    (r pArg p0 k L : ℕ) (m : ℤ)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ p0 + k + 2) (hqp : 2 * pArg ≤ p0 + k + 2)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hRangeL : 16 * (L : ℝ) ≤ 2 ^ (k + 1))
+    (hAngleSmallL :
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hcut : highBandEtaSpectralAliasCutoff ≤
+      2 ^ (r + 1) - (L + 1))
+    (hgrid : L + 1 ≤ 2 ^ (r + 1))
+    (hm : |(m : ℝ)| ≤ (L : ℝ)) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m) -
+      highBandEtaPeriodicFourierCoeff m‖ ≤
+      highBandEtaSpectralPrimitiveCoefficientErrorBound
+        r pArg p0 k L := by
+  have hRange :
+      16 * |(m : ℝ)| ≤ 2 ^ (k + 1) := by
+    calc
+      16 * |(m : ℝ)| ≤ 16 * (L : ℝ) :=
+        mul_le_mul_of_nonneg_left hm (by norm_num)
+      _ ≤ 2 ^ (k + 1) := hRangeL
+  have hphaseFactor :
+      0 ≤ 20 * ((p0 : ℝ) + 1) / 2 ^ p0 := by positivity
+  have hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1 := by
+    have hterm :
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 ≤
+          20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 := by
+      calc
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0
+            = |(m : ℝ)| *
+                (20 * ((p0 : ℝ) + 1) / 2 ^ p0) := by ring
+        _ ≤ (L : ℝ) *
+              (20 * ((p0 : ℝ) + 1) / 2 ^ p0) :=
+          mul_le_mul_of_nonneg_right hm hphaseFactor
+        _ = 20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 := by ring
+    linarith
+  exact highBandEtaSpectralFixedPointFourierCoeff_error_of_fourier_samples
+    r pArg p0 k L m hr hrArg hrq hqp hbudget hA hsmall hsize
+    hRange hAngleSmall hp0 hcut hgrid hm
+    |> (fun h => by
+      simpa [highBandEtaSpectralPrimitiveCoefficientErrorBound,
+        highBandEtaSpectralPrimitivePhaseErrorBound] using h)
+
 end ThreeTen
 end DirichletDivisor
