@@ -501,10 +501,14 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     by simpa [p0, k, lgN] using hp0k,
     by simpa [q, p0, k, lgN] using hq8,
     by simpa [r, q, lgN] using hsize,
-    by simpa [L, k, lgN] using hRangeL,
-    by simpa [L, p0, lgN] using hAngleSmall,
-    by simpa [L, r, lgN] using hcut,
-    by simpa [L, r, lgN] using hgrid,
+    by simpa [L, k, lgN,
+      highBandEtaSpectralPrimitiveCutoff] using hRangeL,
+    by simpa [L, p0, lgN,
+      highBandEtaSpectralPrimitiveCutoff] using hAngleSmall,
+    by simpa [L, r, lgN,
+      highBandEtaSpectralPrimitiveCutoff] using hcut,
+    by simpa [L, r, lgN,
+      highBandEtaSpectralPrimitiveCutoff] using hgrid,
     by simpa [r] using hA⟩
 
 
