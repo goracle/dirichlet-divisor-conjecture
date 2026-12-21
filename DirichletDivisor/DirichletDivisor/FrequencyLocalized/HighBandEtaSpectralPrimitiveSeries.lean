@@ -483,16 +483,15 @@ theorem highBandEtaPrimitive_eq_finite_spectral_sum_add_tail
               x hxlo hxhi
     _ = (∑' k : ℕ, posSeq k) + f 0 +
           (∑' k : ℕ, negSeq k) := hwhole
-    _ = ((∑ k ∈ Finset.range L, posSeq k) +
-          ∑' k : ℕ, posTail k) + f 0 +
-          ((∑ k ∈ Finset.range L, negSeq k) +
-            ∑' k : ℕ, negTail k) := by
+    _ = ((∑ k ∈ Finset.range L, negSeq k) + f 0 +
+          (∑ k ∈ Finset.range L, posSeq k)) +
+          ((∑' k : ℕ, posTail k) + ∑' k : ℕ, negTail k) := by
           rw [← hposSplit, ← hnegSplit]
+          abel
     _ = highBandEtaSpectralPrimitiveFiniteSum L x +
           ∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k := by
-          rw [← hposFinite, ← hnegFinite, ← hzero, htailSplit]
+          rw [← hnegFinite, ← hposFinite, ← hzero, htailSplit]
           simp [highBandEtaSpectralPrimitiveFiniteSum]
-          abel
 
 /-- Uniform finite-mode primitive approximation error. The exact symmetric
 truncation loses only the integrated positive and negative Fourier tails. -/
