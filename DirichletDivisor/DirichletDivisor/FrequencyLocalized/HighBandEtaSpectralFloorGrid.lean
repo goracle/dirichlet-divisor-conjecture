@@ -243,5 +243,256 @@ theorem highBandEtaSpectralKernelFloorGridUniformError :
           highBandKernelFloorGrid]
         ring
 
+
+
+/-! ## Explicit uniform kernel remainder and pair-sum transfer -/
+
+/-- The alias and arithmetic remainder after replacing the real frequency
+by its lower dyadic floor-grid point. -/
+noncomputable def highBandEtaSpectralKernelGlobalFloorGridError
+    (N : ℕ) : ℝ :=
+  12 * Real.pi /
+      2 ^ highBandEtaSpectralFrequencyBits N +
+    2 * highBandAliasFourierConstant *
+      Real.exp
+        (-Real.sqrt
+          (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) / 4) *
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) +
+    highBandEtaSpectralKernelArithmeticRemainder N
+
+/-- All terms in the explicit floor-grid kernel remainder are nonnegative. -/
+theorem highBandEtaSpectralKernelGlobalFloorGridError_nonneg
+    (N : ℕ) :
+    0 ≤ highBandEtaSpectralKernelGlobalFloorGridError N := by
+  have hseries :
+      0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+    tsum_nonneg (fun n => by positivity)
+  have hweight :=
+    highBandEtaSpectralKernelNodeWeightErrorBound_nonneg
+      (highBandEtaSpectralGridExponent N)
+      (highBandEtaSpectralArgumentBits N)
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N)
+      (highBandEtaSpectralPrimitiveCutoff N)
+  have hphase :=
+    highBandEtaSpectralPrimitivePhaseErrorBound_nonneg
+      (highBandEtaSpectralPiBits N)
+      (highBandEtaSpectralRangeBits N)
+      (highBandEtaSpectralPhaseModeCutoff N)
+  have hArithmetic :
+      0 ≤ highBandEtaSpectralKernelArithmeticRemainder N := by
+    unfold highBandEtaSpectralKernelArithmeticRemainder
+    positivity
+  unfold highBandEtaSpectralKernelGlobalFloorGridError
+  positivity
+
+/-- The arbitrary-real floor-grid evaluator has a fully explicit,
+frequency-independent error bound. The continuous Fourier alias series
+has been replaced by its square-root-exponential majorant. -/
+theorem highBandEtaSpectralKernelFloorGridUniformError_explicit :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ (N : ℝ) →
+        ∀ ξ : ℝ,
+          |ξ| ≤ highBandEtaSpectralFrequencyEnvelope N →
+          |highBandKernel ξ -
+              highBandEtaSpectralKernelFloorGridValue N ξ| ≤
+            highBandEtaSpectralKernelGlobalFloorGridError N := by
+  obtain ⟨Nfloor, hNfloor, hfloor⟩ :=
+    highBandEtaSpectralKernelFloorGridUniformError
+  let N₀ : ℝ := max Nfloor highBandKernelTrapezoidN0
+  have hN₀ : 2 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_trans hNfloor (le_max_left _ _)
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN ξ hξ
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  let s := highBandEtaSpectralFrequencyBits N
+  let U := highBandEtaSpectralFrequencyEnvelope N
+  let aliasM : ℝ := (3 / 4 : ℝ) * (M : ℝ)
+  let Ugrid : ℝ := U + 1 / (2 : ℝ) ^ s
+  have hNfloor' : Nfloor ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hN
+  have hNkernel : highBandKernelTrapezoidN0 ≤ (N : ℝ) :=
+    le_trans (le_max_right _ _) hN
+  have hNexp : Real.exp 2 ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hNkernel
+  have hlog : 2 ≤ Real.log (N : ℝ) := by
+    have h := Real.log_le_log (Real.exp_pos 2) hNexp
+    simpa using h
+  have hMlower :
+      256 * (Real.log (N : ℝ)) ^ 2 ≤ (M : ℝ) := by
+    dsimp [M]
+    exact highBandKernelDyadicNodeCount_lower (N : ℝ)
+  have hM256Real : (256 : ℝ) ≤ (M : ℝ) := by
+    have hlogSq : (4 : ℝ) ≤ (Real.log (N : ℝ)) ^ 2 := by
+      have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2)
+        hlog 2
+      nlinarith
+    calc
+      (256 : ℝ) ≤ 256 * (Real.log (N : ℝ)) ^ 2 := by nlinarith
+      _ ≤ (M : ℝ) := hMlower
+  have hM256 : 256 ≤ M := by exact_mod_cast hM256Real
+  have hMpos : 0 < (M : ℝ) := by positivity
+  have hU : 0 ≤ U := by
+    dsimp [U, highBandEtaSpectralFrequencyEnvelope]
+    positivity
+  have hspos : 0 < (2 : ℝ) ^ s := by positivity
+  have hdelta : 1 / (2 : ℝ) ^ s ≤ 1 := by
+    apply (div_le_iff₀ hspos).2
+    have hpow : 1 ≤ (2 : ℝ) ^ s := one_le_pow₀ (by norm_num)
+    linarith
+  have hUeq : 8 * U = 72 * (Real.log (N : ℝ)) ^ 2 := by
+    dsimp [U, highBandEtaSpectralFrequencyEnvelope]
+    ring
+  have hwindow : 8 * Ugrid ≤ 3 * (M : ℝ) := by
+    have hlogSq : (4 : ℝ) ≤ (Real.log (N : ℝ)) ^ 2 := by
+      have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2)
+        hlog 2
+      nlinarith
+    have hbase :
+        72 * (Real.log (N : ℝ)) ^ 2 + 8 ≤
+          768 * (Real.log (N : ℝ)) ^ 2 := by
+      nlinarith
+    calc
+      8 * Ugrid = 8 * U + 8 / (2 : ℝ) ^ s := by
+        dsimp [Ugrid]
+        ring
+      _ ≤ 72 * (Real.log (N : ℝ)) ^ 2 + 8 := by
+        rw [hUeq]
+        have h8 : 8 / (2 : ℝ) ^ s ≤ 8 :=
+          mul_le_mul_of_nonneg_left hdelta (by norm_num)
+        linarith
+      _ ≤ 768 * (Real.log (N : ℝ)) ^ 2 := hbase
+      _ = 3 * (256 * (Real.log (N : ℝ)) ^ 2) := by ring
+      _ ≤ 3 * (M : ℝ) :=
+        mul_le_mul_of_nonneg_left hMlower (by norm_num)
+  have hAliasWindow : 2 * Ugrid ≤ aliasM := by
+    dsimp [aliasM]
+    linarith [hwindow]
+  have hAliasScale :
+      8 ≤ highBandAliasScale aliasM := by
+    dsimp [aliasM]
+    rw [highBandAliasScale_three_quarter M]
+    have hroot : (16 : ℝ) ≤ Real.sqrt (M : ℝ) := by
+      have h := Real.sqrt_le_sqrt hM256Real
+      norm_num at h
+      exact h
+    linarith
+  have hgridBracket :=
+    highBandEtaSpectralKernelFloorGrid_bracket N ξ U hU hξ
+  let ξgrid := highBandKernelFloorGrid
+    (2 ^ highBandEtaSpectralFrequencyBits N) ξ
+  have hgridFreq : |ξgrid| ≤ Ugrid := by
+    simpa [ξgrid, Ugrid, s] using hgridBracket.2
+  have hgridError := hfloor N hNfloor' ξ hξ
+  have halias :=
+    highBandKernelAliasPairSeries_le_explicit
+      aliasM Ugrid ξgrid hMpos hU.le hAliasWindow
+      hgridFreq hAliasScale
+  have hscaleEq :
+      highBandAliasScale aliasM =
+        Real.sqrt (M : ℝ) / 2 := by
+    dsimp [aliasM]
+    exact highBandAliasScale_three_quarter M
+  have halias' :
+      highBandKernelAliasPairSeries aliasM ξgrid ≤
+        2 * highBandAliasFourierConstant *
+          Real.exp (-Real.sqrt (M : ℝ) / 4) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) := by
+    have h := halias
+    rw [hscaleEq,
+      show -(Real.sqrt (M : ℝ) / 2) / 2 =
+        -Real.sqrt (M : ℝ) / 4 by ring] at h
+    exact h
+  unfold highBandEtaSpectralKernelGlobalFloorGridError
+  dsimp [M, s, aliasM, ξgrid] at *
+  linarith [hgridError, halias']
+
+/-- The concrete scheduled kernel evaluator propagates through every
+high-band dyadic interior. It pays exactly the existing once-per-product
+factorization-pair budget, not a new pair set for each band. -/
+theorem highBandEtaSpectralDyadicInteriorPairSumError :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N Y : ℕ, ∀ H : ℝ,
+        N₀ ≤ (N : ℝ) →
+        Y ^ 30 ≤ N ^ 11 →
+        (N : ℝ) ^ (1 / 15 : ℝ) ≤ H →
+        |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1)),
+              highBandPairKernelContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p) -
+          (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+            ∑ p ∈ highBandBandInteriorPairSet N Y
+                (9 * (Real.log (N : ℝ)) ^ 2) H
+                (H * (2 : ℝ) ^ (j + 1)),
+              highBandPairKernelApproxContribution (N : ℝ)
+                (H * (2 : ℝ) ^ (j + 1)) p
+                (highBandEtaSpectralKernelFloorGridValue N))| ≤
+          (N : ℝ) *
+            highBandEtaSpectralKernelGlobalFloorGridError N := by
+  obtain ⟨Nfloor, hNfloor, hfloor⟩ :=
+    highBandEtaSpectralKernelFloorGridUniformError_explicit
+  obtain ⟨Cpair, Npair, hCpair, hNpair, hpair⟩ :=
+    highBandDyadicPairBudget_le_self
+  let N₀ : ℝ := max Nfloor Npair
+  have hN₀ : 2 ≤ N₀ := by
+    dsimp [N₀]
+    exact le_trans hNfloor (le_max_left _ _)
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N Y H hN hY hH
+  have hNfloor' : Nfloor ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hN
+  have hNpair' : Npair ≤ (N : ℝ) :=
+    le_trans (le_max_right _ _) hN
+  have hNreal : 0 < (N : ℝ) := by
+    exact_mod_cast (show 0 < N by omega)
+  have hHpos : 0 < H :=
+    lt_of_lt_of_le (Real.rpow_pos_of_pos hNreal _) hH
+  let U : ℝ := 9 * (Real.log (N : ℝ)) ^ 2
+  let ε : ℝ := highBandEtaSpectralKernelGlobalFloorGridError N
+  have hU : 0 ≤ U := by dsimp [U]; positivity
+  have hε : 0 ≤ ε := by
+    dsimp [ε]
+    exact highBandEtaSpectralKernelGlobalFloorGridError_nonneg N
+  have happrox : ∀ ξ : ℝ, |ξ| ≤ U →
+      |highBandKernel ξ -
+        highBandEtaSpectralKernelFloorGridValue N ξ| ≤ ε := by
+    intro ξ hξ
+    have h := hfloor N hNfloor' ξ (by simpa [U,
+      highBandEtaSpectralFrequencyEnvelope] using hξ)
+    simpa [ε] using h
+  have hsum :=
+    highBandDyadicInteriorPairSet_fixedPointKernel_sum_error
+      N Y U H ε (highBandFiniteBandCount N)
+      (highBandEtaSpectralKernelFloorGridValue N)
+      hHpos hU hε happrox
+  have hbudget :
+      (highBandFiniteBandCount N : ℝ) *
+        ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+          ((Y : ℝ) / H) ≤ (N : ℝ) := by
+    have h := hpair N Y H hNpair' hY hH
+    simpa [U] using h
+  calc
+    |(∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p) -
+      (∑ j ∈ Finset.range (highBandFiniteBandCount N),
+        ∑ p ∈ highBandBandInteriorPairSet N Y U H
+            (H * (2 : ℝ) ^ (j + 1)),
+          highBandPairKernelApproxContribution (N : ℝ)
+            (H * (2 : ℝ) ^ (j + 1)) p
+            (highBandEtaSpectralKernelFloorGridValue N))|
+      ≤ (highBandFiniteBandCount N : ℝ) *
+          ((highBandFactorizationPairSet N Y U H).card : ℝ) *
+            ((Y : ℝ) / H) * ε := hsum
+    _ ≤ (N : ℝ) * ε :=
+      mul_le_mul_of_nonneg_right hbudget hε
+    _ = (N : ℝ) *
+        highBandEtaSpectralKernelGlobalFloorGridError N := by rfl
+
 end ThreeTen
 end DirichletDivisor
