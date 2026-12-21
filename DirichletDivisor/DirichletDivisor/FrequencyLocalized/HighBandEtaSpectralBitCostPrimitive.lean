@@ -294,8 +294,8 @@ theorem highBandEtaSpectralRealAxisRecipRawBitLengths_le
         (2 * (a.re * a.re + a.im * a.im)) ≤
           3 * q + Nat.clog 2 (2 * (A * A)) + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength
-        (2 * (-(a.im * ((2 : ℤ) ^ q * 2 ^ q)) +
-          (a.re * a.re + a.im * a.im))) ≤
+        (2 * (-(a.im * ((2 : ℤ) ^ q * 2 ^ q))) +
+          (a.re * a.re + a.im * a.im)) ≤
           3 * q + Nat.clog 2 (A * A) + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength
         (2 * (a.re * a.re + a.im * a.im)) ≤
