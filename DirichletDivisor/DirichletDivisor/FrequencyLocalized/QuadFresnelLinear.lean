@@ -134,5 +134,44 @@ theorem quad_half_line_tendsto (α β : ℝ) (hβ : 0 < β) :
     ∫ x in (0 : ℝ)..τ, quadPhase 0 β (x : ℂ)) = _
   rw [hshift t, add_comm]
 
+
+/-- The exact value of `∫₀^∞ e(αx - βx²) dx` (as an improper limit). -/
+noncomputable def quadHalfLineValue (α β : ℝ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (((α ^ 2 / (4 * β) : ℝ)) : ℂ)) *
+    (uRot * ((Real.sqrt (Real.pi / (2 * Real.pi * β)) / 2 : ℝ) : ℂ) +
+      ∫ x in (0 : ℝ)..(α / (2 * β)), quadPhase 0 β (x : ℂ))
+
+theorem quad_half_line_tendsto' (α β : ℝ) (hβ : 0 < β) :
+    Tendsto (fun t : ℝ => ∫ x in (0 : ℝ)..t, quadPhase α β (x : ℂ)) atTop
+      (𝓝 (quadHalfLineValue α β)) :=
+  quad_half_line_tendsto α β hβ
+
+/-- **Finite interval versus the exact half-line value.**  If `α < 2βK`, then
+`‖∫₀^K e(αx - βx²) dx - V‖ ≤ 1/(√2 π g) + 1/(2π g)`, `g = 2βK - α`. -/
+theorem quad_finite_interval_error (α β K : ℝ) (hβ : 0 < β) (hg : α < 2 * β * K) :
+    ‖(∫ x in (0 : ℝ)..K, quadPhase α β (x : ℂ)) - quadHalfLineValue α β‖ ≤
+      1 / (Real.sqrt 2 * Real.pi * (2 * β * K - α)) +
+        1 / (2 * Real.pi * (2 * β * K - α)) := by
+  have hlim := quad_half_line_tendsto' α β hβ
+  have hcont : Continuous fun x : ℝ => quadPhase α β (x : ℂ) :=
+    (quadPhase_differentiable α β).continuous.comp Complex.continuous_ofReal
+  have hI : ∀ a b : ℝ, IntervalIntegrable (fun x : ℝ => quadPhase α β (x : ℂ))
+      MeasureTheory.volume a b := fun a b => hcont.intervalIntegrable a b
+  have hev : ∀ᶠ t : ℝ in atTop,
+      ‖(∫ x in (0 : ℝ)..K, quadPhase α β (x : ℂ)) -
+          ∫ x in (0 : ℝ)..t, quadPhase α β (x : ℂ)‖ ≤
+        1 / (Real.sqrt 2 * Real.pi * (2 * β * K - α)) +
+          1 / (2 * Real.pi * (2 * β * K - α)) := by
+    filter_upwards [eventually_ge_atTop K] with t ht
+    have hb := quad_interval_le α β K t hβ ht hg
+    rw [norm_sub_rev, intervalIntegral.integral_interval_sub_left (hI 0 t) (hI 0 K)]
+    exact hb
+  have h2 : Tendsto (fun t : ℝ =>
+      ‖(∫ x in (0 : ℝ)..K, quadPhase α β (x : ℂ)) -
+          ∫ x in (0 : ℝ)..t, quadPhase α β (x : ℂ)‖) atTop
+      (𝓝 ‖(∫ x in (0 : ℝ)..K, quadPhase α β (x : ℂ)) - quadHalfLineValue α β‖) :=
+    (tendsto_const_nhds.sub hlim).norm
+  exact le_of_tendsto h2 hev
+
 end ThreeTen
 end DirichletDivisor
