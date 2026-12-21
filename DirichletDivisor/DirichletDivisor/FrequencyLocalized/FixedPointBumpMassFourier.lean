@@ -920,6 +920,64 @@ theorem bumpMassFixed_error_of_fourier_alias_explicit
           positivity
 
 
+/-- The reciprocal normalization is also certified by the Fourier-built
+mass evaluator. This theorem is the complete mass-and-reciprocal bridge
+needed before turning unnormalized fixed-point bump samples into normalized
+eta samples. -/
+theorem bumpMassInvFixed_error_of_fourier_alias_explicit
+    (r pArg q : ℕ) (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ q) (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      2 * bumpMass *
+          ((2 : ℝ) ^ 16 *
+            Real.exp
+              (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+        1 / 2 ^ q +
+          2 * (1 / 2 ^ pArg +
+            (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) ≤
+          1 / 8) :
+    ‖val q
+        (bumpMassInvFixed q (bumpMassFixed r pArg q)) -
+        (bumpMass⁻¹ : ℂ)‖ ≤
+      1 / (2 * (2 : ℝ) ^ q) +
+        32 *
+          (2 * bumpMass *
+              ((2 : ℝ) ^ 16 *
+                Real.exp
+                  (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+                (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+            1 / 2 ^ q +
+              2 * (1 / 2 ^ pArg +
+                (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q))) := by
+  let εM : ℝ :=
+    2 * bumpMass *
+        ((2 : ℝ) ^ 16 *
+          Real.exp
+            (-Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) / 2) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))) +
+      1 / 2 ^ q +
+        2 * (1 / 2 ^ pArg +
+          (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q))
+  have hεM : 0 ≤ εM := by
+    dsimp [εM]
+    positivity
+  have hmass := bumpMassFixed_error_of_fourier_alias_explicit
+    r pArg q hr hrArg hrq hqp hbudget hA
+  have hmass' :
+      ‖val q (bumpMassFixed r pArg q) - (bumpMass : ℂ)‖ ≤ εM := by
+    simpa [εM] using hmass
+  have hinv := bumpMassInvFixed_error
+    q (bumpMassFixed r pArg q) εM hεM (by simpa [εM] using hsmall)
+    hmass'
+  simpa [εM] using hinv
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
