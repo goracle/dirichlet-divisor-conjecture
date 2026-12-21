@@ -3391,6 +3391,108 @@ theorem highBandKernelFixedPointPhaseFromDyadicFrequency_error
           simpa [θ] using hexpAngle
 
 
+/-- Fully generated phase table for a dyadic rational frequency. The
+large angle is handled by k fixed-point squarings after dyadic range
+reduction; the only precision conditions are the explicit pi-tail and
+small-angle bounds. -/
+theorem highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights_and_dyadic_frequency
+    (p0 k s M r pArg : ℕ) (X : ℤ) (ξ U : ℝ)
+    (hM : 0 < M) (hU : 0 ≤ U) (hξ : |ξ| ≤ U)
+    (hXi : ξ = (X : ℝ) / 2 ^ s)
+    (hRange : 16 * U ≤ 2 ^ (k + 1))
+    (hAngleSmall :
+      80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hP0 : 5 ≤ p0 + k)
+    (hMU : 2 * U ≤ (3 / 4 : ℝ) * (M : ℝ))
+    (hAlias : 8 ≤ highBandAliasScale ((3 / 4 : ℝ) * (M : ℝ)))
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hQArg : r ≤ p0 + k + 2)
+    (hQP : 2 * pArg ≤ p0 + k + 2)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8) :
+    |highBandKernel ξ -
+        highBandKernelFixedPointTrapezoidValue (p0 + k + 2) M
+          (fun j =>
+            highBandKernelFixedPointSample (p0 + k + 2)
+              (highBandKernelFixedPointWeightFromFourier
+                r pArg (p0 + k + 2) M j)
+              (highBandKernelFixedPointPhaseFromDyadicFrequency
+                p0 k s M j X))| ≤
+      highBandKernelAliasPairSeries ((3 / 4 : ℝ) * (M : ℝ)) ξ +
+        (4 / 3 : ℝ) *
+          (1 / 2 ^ (p0 + k + 2) +
+            (1 / (2 : ℝ) ^ (p0 + k + 2) +
+              2 * (20 / (2 : ℝ) ^ r +
+                1 / (2 : ℝ) ^ (p0 + k + 2) +
+                2 * highBandEtaDyadicFourierError pArg pArg
+                  (p0 + k + 2) r) *
+                  (9 / 4 + 1 /
+                    (2 * (2 : ℝ) ^ (p0 + k + 2))) +
+              1 / (2 * (2 : ℝ) ^ (p0 + k + 2))) *
+                (1 +
+                  realExpSquareError (p0 + k + 2)
+                    ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                      2 ^ (p0 + k + 2)) k +
+                  2 * (80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                    1 / (2 * 2 ^ p0))) +
+            (9 / 4) *
+              (realExpSquareError (p0 + k + 2)
+                  ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                    2 ^ (p0 + k + 2)) k +
+                2 * (80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                  1 / (2 * 2 ^ p0)))) := by
+  let q : ℕ := p0 + k + 2
+  let e0 : ℝ :=
+    (18 * ((q : ℝ) + 4) + 4) / 2 ^ q
+  let eAngle : ℝ :=
+    80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+      1 / (2 * 2 ^ p0)
+  let εz : ℝ := realExpSquareError q e0 k + 2 * eAngle
+  have he0 : 0 ≤ e0 := by
+    dsimp [e0]
+    positivity
+  have heAngle : 0 ≤ eAngle := by
+    dsimp [eAngle]
+    positivity
+  have hεz : 0 ≤ εz := by
+    dsimp [εz]
+    exact add_nonneg
+      (realExpSquareError_nonneg q e0 he0 k)
+      (mul_nonneg (by norm_num) heAngle)
+  have hphase :
+      ∀ j ∈ Finset.range M,
+        ‖val q
+            (highBandKernelFixedPointPhaseFromDyadicFrequency
+              p0 k s M j X) -
+          highBandKernelGridNodePhase M j ξ‖ ≤ εz := by
+    intro j hj
+    have h :=
+      highBandKernelFixedPointPhaseFromDyadicFrequency_error
+        p0 k s M j X ξ U hM
+        (Finset.mem_range.mp hj) hXi hU hξ hRange hAngleSmall hP0
+    simpa [q, e0, eAngle, εz] using h
+  have hsmallQ :
+      bumpMassFourierGridError r pArg q ≤ 1 / 8 := by
+    simpa [q] using hsmall
+  exact highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights
+    q M r pArg hM U ξ hU hξ
+    (by simpa [q] using hMU) hAlias
+    hr hrArg (by simpa [q] using hQArg)
+    (by simpa [q] using hQP)
+    (by simpa [q] using hbudget) hA hsmallQ
+    (fun j =>
+      highBandKernelFixedPointPhaseFromDyadicFrequency p0 k s M j X)
+    εz hεz hphase
+
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
