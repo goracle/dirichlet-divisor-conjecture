@@ -825,6 +825,90 @@ theorem highBandEtaSpectralEtaGridSample_coordinateMagnitude_le
         _ ≤ 19 * (2 : ℝ) ^ q := by nlinarith [hscale]
     simpa [GFx.highBandKernelFixedPointEtaGridSample, hj0] using hmul'
 
+/-- A phase word approximating a unit-circle character within
+absolute error at most one has integer coordinates at most twice the
+fixed-point scale. -/
+theorem highBandEtaSpectralPhase_coordinateMagnitude_le
+    (q : ℕ) (phase : GFx) (χ : ℂ) (ε : ℝ)
+    (hχ : ‖χ‖ = 1)
+    (herror : ‖GFx.val q phase - χ‖ ≤ ε)
+    (hε : ε ≤ 1) :
+    highBandEtaSpectralCoordinateMagnitude phase ≤
+      2 * (2 : ℝ) ^ q := by
+  have hnorm : ‖GFx.val q phase‖ ≤ 2 := by
+    calc
+      _ = ‖χ + (GFx.val q phase - χ)‖ := by congr 1; ring
+      _ ≤ ‖χ‖ + ‖GFx.val q phase - χ‖ := norm_add_le _ _
+      _ ≤ 1 + ε := add_le_add (le_of_eq hχ) herror
+      _ ≤ 2 := by linarith
+  calc
+    highBandEtaSpectralCoordinateMagnitude phase
+        ≤ 2 * (2 : ℝ) ^ q :=
+      highBandEtaSpectralCoordinateMagnitude_le_of_val_norm q phase 2 hnorm
+
+/-- One DFT summand is the product of a normalized eta sample and a
+unit-circle phase word. The generic rounded-product estimate therefore
+bounds its integer coordinates by 77 fixed-point units. -/
+theorem highBandEtaSpectralDFTSummand_coordinateMagnitude_le
+    (q : ℕ) (sample phase : GFx)
+    (hsample :
+      highBandEtaSpectralCoordinateMagnitude sample ≤
+        19 * (2 : ℝ) ^ q)
+    (hphase :
+      highBandEtaSpectralCoordinateMagnitude phase ≤
+        2 * (2 : ℝ) ^ q) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.mulR q sample phase) ≤
+      77 * (2 : ℝ) ^ q := by
+  have hprod :=
+    highBandEtaSpectralCoordinateMagnitude_mulR_le
+      q sample phase 19 2 (by norm_num) (by norm_num)
+      hsample hphase
+  have hscale : 1 ≤ (2 : ℝ) ^ q :=
+    one_le_pow₀ (by norm_num)
+  calc
+    _ ≤ 2 * 19 * 2 * (2 : ℝ) ^ q + 1 := by
+      simpa only [mul_assoc, mul_left_comm, mul_comm] using hprod
+    _ ≤ 77 * (2 : ℝ) ^ q := by nlinarith [hscale]
+
+/-- The complete signed DFT numerator accumulator has coordinate width
+linear in the number M of dyadic sample nodes. This bounds the actual
+integer coordinates before the subsequent fixed-point normalization. -/
+theorem highBandEtaSpectralFixedPointDFTSum_coordinateMagnitude_le
+    (r pArg p0 k : ℕ) (m : ℤ)
+    (hEta : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (GFx.highBandKernelFixedPointEtaGridSample
+          r pArg (p0 + k + 2) j) ≤
+        19 * (2 : ℝ) ^ (p0 + k + 2))
+    (hPhase : ∀ j, j < 2 ^ (r + 1) →
+      highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) ≤
+        2 * (2 : ℝ) ^ (p0 + k + 2)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointDFTSum r pArg p0 k m) ≤
+      (2 ^ (r + 1) : ℝ) * 77 *
+        (2 : ℝ) ^ (p0 + k + 2) := by
+  let q : ℕ := p0 + k + 2
+  let M : ℕ := 2 ^ (r + 1)
+  let terms : ℕ → GFx := fun j =>
+    GFx.mulR q
+      (GFx.highBandKernelFixedPointEtaGridSample r pArg q j)
+      (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)
+  have hterms : ∀ j, j < M →
+      highBandEtaSpectralCoordinateMagnitude (terms j) ≤
+        77 * (2 : ℝ) ^ q := by
+    intro j hj
+    exact highBandEtaSpectralDFTSummand_coordinateMagnitude_le
+      q
+      (GFx.highBandKernelFixedPointEtaGridSample r pArg q j)
+      (highBandEtaSpectralFixedPointPhase p0 k r pArg j m)
+      (by simpa [q, M] using hEta j hj)
+      (by simpa [q, M] using hPhase j hj)
+  have hsum :=
+    highBandEtaSpectralCoordinateMagnitude_rangeSum_le
+      M terms (77 * (2 : ℝ) ^ q) (by positivity) hterms
+  simpa [highBandEtaSpectralFixedPointDFTSum, q, M, terms] using hsum
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
