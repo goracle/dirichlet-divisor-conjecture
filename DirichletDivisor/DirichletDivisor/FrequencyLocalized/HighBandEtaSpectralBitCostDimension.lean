@@ -1457,13 +1457,6 @@ theorem highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedul
   have hsumBits :=
     highBandEtaSpectralPrimitiveFiniteSumBitLengths_le_of_schedule
       N L num den hN hTarget (by rfl) hden hx hbudget hsmall
-  have hsumDef :
-      highBandEtaSpectralPrimitiveFiniteSumFixedPoint r pArg p0 k L num den =
-        GFx.add zeroTerm innerSum := by
-    simp [highBandEtaSpectralPrimitiveFiniteSumFixedPoint,
-      highBandEtaSpectralFixedPointTermSum,
-      zeroTerm, innerSum, posSum, negSum, posTerms, negTerms,
-      r, pArg, p0, k, q, highBandEtaSpectralOutputBits]
   have hfull :
       highBandEtaSpectralRationalOffsetRawBitLengths
         q (6 * highBandEtaSpectralLogBits N + 5)
@@ -1504,7 +1497,7 @@ theorem highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedul
         q + Nat.clog 2 (1855 + 19794 * L) + 1) := by
     refine ⟨hoffset, hzeroRaw.1, ?_, hprefix, haddInner, haddOuter, ?_⟩
     · exact hmodeRaw
-    · simpa [hsumDef, q, L, r, pArg, p0, k] using hsumBits
+    · simpa [q, r, pArg, p0, k] using hsumBits
   simpa [highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths,
     q, L, r, pArg, p0, k, posTerms, negTerms,
     posSum, negSum, zeroTerm, innerSum] using hfull
