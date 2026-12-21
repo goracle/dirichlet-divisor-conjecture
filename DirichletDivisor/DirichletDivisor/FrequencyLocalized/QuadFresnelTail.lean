@@ -56,6 +56,7 @@ theorem quadPhase_zero_hasDerivAt (β : ℝ) (z : ℂ) :
   unfold quadPhase
   convert h2 using 1
   unfold fresnelK
+  push_cast
   ring
 
 /-- The explicit antiderivative `Ψ(z) = φ(z) (A/z + B/z³)`, `A = -1/K`, `B = 1/K²`. -/
@@ -74,8 +75,15 @@ theorem fresnelPsi_hasDerivAt (β : ℝ) (hβ : 0 < β) (z : ℂ) (hz : z ≠ 0)
     hpow3.inv hz3
   have hg := (hinv.const_mul (-1 / fresnelK β)).add (hinv3.const_mul (1 / fresnelK β ^ 2))
   have hmul := (quadPhase_zero_hasDerivAt β z).mul hg
+  have hmul' : HasDerivAt
+      (fun w : ℂ => quadPhase 0 β w *
+        ((-1 / fresnelK β) * w⁻¹ + (1 / fresnelK β ^ 2) * (w ^ 3)⁻¹))
+      (quadPhase 0 β z * (-(fresnelK β * z)) *
+          ((-1 / fresnelK β) * z⁻¹ + (1 / fresnelK β ^ 2) * (z ^ 3)⁻¹) +
+        quadPhase 0 β z * ((-1 / fresnelK β) * (-(z ^ 2)⁻¹) +
+          (1 / fresnelK β ^ 2) * (-(3 * z ^ 2) / (z ^ 3) ^ 2))) z := hmul
   unfold fresnelPsi
-  convert hmul using 1
+  convert hmul' using 1
   field_simp
   ring
 
@@ -126,12 +134,19 @@ theorem fresnel_tail_identity (β : ℝ) (hβ : 0 < β) (s t : ℝ) (hs : 0 < s)
       (∫ x in s..t, quadPhase 0 β (x : ℂ)) -
         3 * (1 / fresnelK β ^ 2) *
           ∫ x in s..t, quadPhase 0 β (x : ℂ) * ((x : ℂ) ^ 4)⁻¹ := by
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub
-      (hcont.intervalIntegrable s t) ((continuousOn_const.mul hcI2).intervalIntegrable)]
-    refine intervalIntegral.integral_congr fun x _ => ?_
-    ring
+    have hg2 : IntervalIntegrable (fun x : ℝ =>
+        3 * (1 / fresnelK β ^ 2) * (quadPhase 0 β (x : ℂ) * ((x : ℂ) ^ 4)⁻¹))
+        MeasureTheory.volume s t :=
+      (continuousOn_const.mul hcI2).intervalIntegrable
+    have h1 := intervalIntegral.integral_sub (hcont.intervalIntegrable s t) hg2
+    have h2 : (∫ x in s..t,
+        quadPhase 0 β (x : ℂ) * (1 - 3 * (1 / fresnelK β ^ 2) * ((x : ℂ) ^ 4)⁻¹)) =
+        ∫ x in s..t, (quadPhase 0 β (x : ℂ) -
+          3 * (1 / fresnelK β ^ 2) * (quadPhase 0 β (x : ℂ) * ((x : ℂ) ^ 4)⁻¹)) :=
+      intervalIntegral.integral_congr fun x _ => by ring
+    rw [h2, h1, intervalIntegral.integral_const_mul]
   rw [hsplit] at hFTC
-  linear_combination -hFTC
+  linear_combination hFTC
 
 /-- `‖∫_s^t φ u⁻⁴‖ ≤ s⁻³/3`. -/
 theorem fresnel_tail_remainder_le (β : ℝ) (s t : ℝ) (hs : 0 < s) (hst : s ≤ t) :
@@ -154,8 +169,7 @@ theorem fresnel_tail_remainder_le (β : ℝ) (s t : ℝ) (hs : 0 < s) (hst : s �
         simpa using hasDerivAt_pow 3 x
       have := (h3.inv (pow_ne_zero 3 hx0)).neg.div_const 3
       convert this using 1
-      field_simp
-      ring
+      field_simp <;> ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd]
     · ring
     · exact (continuousOn_id.pow 4 |>.inv₀ fun x hx => pow_ne_zero 4 (hpos x hx).ne')
@@ -209,7 +223,7 @@ theorem fresnelInf_sub_prim_first_order (β s : ℝ) (hβ : 0 < β) (hs : 0 < s)
   have hI : ∀ a b : ℝ, IntervalIntegrable (fun x : ℝ => quadPhase 0 β (x : ℂ))
       MeasureTheory.volume a b := fun a b => hcont.intervalIntegrable a b
   have hbound : ∀ᶠ t : ℝ in atTop, ‖E t‖ ≤
-      ‖1 / fresnelK β ^ 2‖ / s ^ 3 + (‖1 / fresnelK β‖ + ‖1 / fresnelK β ^ 2‖) / t := by
+      (‖1 / fresnelK β‖ + ‖1 / fresnelK β ^ 2‖) / t + ‖1 / fresnelK β ^ 2‖ / s ^ 3 := by
     filter_upwards [eventually_ge_atTop (max s 1)] with t ht
     have hst : s ≤ t := le_trans (le_max_left _ _) ht
     have ht1 : 1 ≤ t := le_trans (le_max_right _ _) ht
@@ -240,10 +254,10 @@ theorem fresnelInf_sub_prim_first_order (β s : ℝ) (hβ : 0 < β) (hs : 0 < s)
     have h1 : Tendsto E atTop (𝓝 ((fresnelInf β - fresnelPrim β s) + fresnelPsi β (s : ℂ))) :=
       (hlim.sub tendsto_const_nhds).add tendsto_const_nhds
     exact h1.norm
-  have hg : Tendsto (fun t : ℝ => ‖1 / fresnelK β ^ 2‖ / s ^ 3 + (‖1 / fresnelK β‖ + ‖1 / fresnelK β ^ 2‖) / t) atTop
-      (𝓝 (‖1 / fresnelK β ^ 2‖ / s ^ 3 + 0)) :=
-    tendsto_const_nhds.add (tendsto_const_nhds.div_atTop tendsto_id)
-  rw [add_zero] at hg
+  have hg : Tendsto (fun t : ℝ => (‖1 / fresnelK β‖ + ‖1 / fresnelK β ^ 2‖) / t + ‖1 / fresnelK β ^ 2‖ / s ^ 3) atTop
+      (𝓝 (0 + ‖1 / fresnelK β ^ 2‖ / s ^ 3)) :=
+    (tendsto_const_nhds.div_atTop tendsto_id).add tendsto_const_nhds
+  rw [zero_add] at hg
   have hmain : ‖(fresnelInf β - fresnelPrim β s) + fresnelPsi β (s : ℂ)‖ ≤ ‖1 / fresnelK β ^ 2‖ / s ^ 3 :=
     le_of_tendsto_of_tendsto hEt hg hbound
   -- relate `-Ψ(s)` to the first-order term
@@ -259,7 +273,7 @@ theorem fresnelInf_sub_prim_first_order (β s : ℝ) (hβ : 0 < β) (hs : 0 < s)
   refine (norm_sub_le _ _).trans ?_
   have hφB : ‖quadPhase 0 β (s : ℂ) * ((1 / fresnelK β ^ 2) * ((s : ℂ) ^ 3)⁻¹)‖ = ‖1 / fresnelK β ^ 2‖ / s ^ 3 := by
     rw [norm_mul, quadPhase_zero_real_norm, one_mul, norm_mul, norm_inv, norm_pow,
-      Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs, div_eq_mul_inv]
+      Complex.norm_real, Real.norm_eq_abs, abs_of_pos hs] <;> ring
   rw [hφB]
   calc _ ≤ ‖1 / fresnelK β ^ 2‖ / s ^ 3 + ‖1 / fresnelK β ^ 2‖ / s ^ 3 := add_le_add hmain le_rfl
     _ = 2 * ‖1 / fresnelK β ^ 2‖ / s ^ 3 := by ring
