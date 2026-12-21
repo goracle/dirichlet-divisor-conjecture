@@ -189,13 +189,20 @@
 > `highBandEtaSpectralPrimitiveMode` and
 > `highBandEtaFourierTerm_integral_eq_primitiveMode`, giving a closed form
 > for every integrated mode (the zero mode separately, and nonzero modes via
-> the Fourier derivative theorem). This closes the analytic termwise
-> integration and per-mode antiderivative identities at the source level;
-> the new source has not yet been build-validated. Still open: combine the
-> finite low-mode coefficient and phase approximations into a fixed-point
-> primitive sum, bound the two-sided integrated high-mode tail, charge
-> finite-mode arithmetic, and choose (L,M,r,pArg,p0,k) as functions of N so
-> the total primitive error and bit cost are polylogarithmic.
+> the Fourier derivative theorem). The latest source delta adds
+> `highBandEtaFourierTerm_intervalIntegral_norm_bound` and
+> `highBandEtaSpectralIntegratedTail_norm_tsum_bound`: the two-sided
+> integrated primitive tail is at most
+> (2^{17}e^{-\sqrt L}\sum_{k\ge0}(k+1)^{-2}), uniformly for x∈[-1,1].
+> The new `highBandEtaSpectralPrimitiveFiniteSum`,
+> `highBandEtaPrimitive_eq_finite_spectral_sum_add_tail`, and
+> `highBandEtaSpectralPrimitiveFiniteSum_error` give an exact decomposition
+> into the symmetric finite Fourier sum and a uniform truncation-error bound.
+> These additions are source-committed but have not yet been included in a
+> user-confirmed green build. Still open: combine the finite low-mode
+> coefficient and phase approximations into a fixed-point primitive sum,
+> charge its finite-mode arithmetic, and choose (L,M,r,pArg,p0,k) as
+> functions of N so the total primitive error and bit cost are polylogarithmic.
 >
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
