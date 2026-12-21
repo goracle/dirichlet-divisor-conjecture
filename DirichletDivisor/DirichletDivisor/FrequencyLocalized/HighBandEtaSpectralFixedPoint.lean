@@ -1180,5 +1180,95 @@ theorem highBandEtaSpectralGridCoefficient_noncentral_alias_bound :
       dsimp [A]
       ring
 
+
+/-- A named witness for the minimum Fourier-tail cutoff needed by the
+uniform noncentral-alias estimate. This is defined from the existence
+theorem above, not introduced as an independent numerical assumption. -/
+noncomputable def highBandEtaSpectralAliasCutoff : ℕ :=
+  Classical.choose highBandEtaSpectralGridCoefficient_noncentral_alias_bound
+
+/-- The noncentral-alias bound at the canonical chosen cutoff. -/
+theorem highBandEtaSpectralGridCoefficient_noncentral_alias_bound_of_cutoff
+    (L M : ℕ) (m : ℤ)
+    (hcut : highBandEtaSpectralAliasCutoff ≤ M - (L + 1))
+    (hLM : L + 1 ≤ M) (hMeven : Even M)
+    (hm : |(m : ℝ)| ≤ (L : ℝ)) :
+    ‖highBandEtaSpectralGridCoefficient M m -
+        highBandEtaPeriodicFourierCoeff m‖ ≤
+      2 ^ 16 * Real.exp (-Real.sqrt ((M - (L + 1) : ℕ) : ℝ)) *
+        (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+  have hspec :=
+    Classical.choose_spec highBandEtaSpectralGridCoefficient_noncentral_alias_bound
+  exact hspec L M m hcut hLM hMeven hm
+
+/-- End-to-end fixed-point approximation to the continuous Fourier
+coefficient c_m. The error is the explicit fixed-point DFT arithmetic
+ledger plus the exponentially small noncentral-alias tail. -/
+theorem highBandEtaSpectralFixedPointFourierCoeff_error_of_fourier_samples
+    (r pArg p0 k L : ℕ) (m : ℤ)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ p0 + k + 2) (hqp : 2 * pArg ≤ p0 + k + 2)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hRange : 16 * |(m : ℝ)| ≤ 2 ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hcut : highBandEtaSpectralAliasCutoff ≤
+      2 ^ (r + 1) - (L + 1))
+    (hgrid : L + 1 ≤ 2 ^ (r + 1))
+    (hm : |(m : ℝ)| ≤ (L : ℝ)) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m) -
+      highBandEtaPeriodicFourierCoeff m‖ ≤
+      1 / 2 ^ (p0 + k + 2) +
+        2 * (1 / 2 ^ (p0 + k + 2) +
+          highBandEtaDyadicFourierError pArg pArg
+            (p0 + k + 2) r *
+            (1 +
+              realExpSquareError (p0 + k + 2)
+                ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                  2 ^ (p0 + k + 2)) k +
+              2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                1 / (2 * 2 ^ p0))) +
+          4 * (realExpSquareError (p0 + k + 2)
+                ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                  2 ^ (p0 + k + 2)) k +
+              2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                1 / (2 * 2 ^ p0))) +
+        4 * (2 ^ (r + 1) : ℝ) /
+          (2 * (2 : ℝ) ^ (p0 + k + 2)) +
+        2 ^ 16 *
+          Real.exp (-Real.sqrt ((2 ^ (r + 1) - (L + 1) : ℕ) : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+  have hfixed :=
+    highBandEtaSpectralFixedPointDFTCoefficient_error_of_fourier_samples
+      r pArg p0 k m hr hrArg hrq hqp hbudget hA hsmall hsize
+      hRange hAngleSmall hp0
+  have halias :=
+    highBandEtaSpectralGridCoefficient_noncentral_alias_bound_of_cutoff
+      L (2 ^ (r + 1)) m hcut hgrid
+      (highBandEtaSpectralGridSize_even r) hm
+  calc
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k m) -
+        highBandEtaPeriodicFourierCoeff m‖
+      ≤ ‖val (p0 + k + 2)
+            (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k m) -
+            highBandEtaSpectralGridCoefficient (2 ^ (r + 1)) m‖ +
+          ‖highBandEtaSpectralGridCoefficient (2 ^ (r + 1)) m -
+            highBandEtaPeriodicFourierCoeff m‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ _ := add_le_add hfixed halias
+
 end ThreeTen
 end DirichletDivisor
