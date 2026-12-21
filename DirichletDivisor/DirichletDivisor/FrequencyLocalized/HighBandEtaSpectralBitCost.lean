@@ -1283,6 +1283,189 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_coordinateMagnitude_le_of_sc
     highBandEtaSpectralPiBits,
     highBandEtaSpectralRangeBits] using hresult
 
+/-- A rational primitive endpoint phase has O(2^q) integer
+coordinates under the same retained-mode phase-error envelope as the DFT
+characters. -/
+theorem highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_error_envelope
+    (p0 k : ℕ) (num den : ℤ) (m : ℤ) (L : ℕ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hmode : |(m : ℝ)| ≤ (L : ℝ))
+    (hRangeL : 16 * (L : ℝ) ≤ 2 ^ (k + 1))
+    (hAngleSmallL :
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hEnvelope :
+      GFx.realExpSquareError (p0 + k + 2)
+          ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+            2 ^ (p0 + k + 2)) k +
+        2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) ≤ 1) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralRationalPhase p0 k num den m) ≤
+      2 * (2 : ℝ) ^ (p0 + k + 2) := by
+  have hRangeM :
+      16 * |(m : ℝ)| ≤ 2 ^ (k + 1) :=
+    (mul_le_mul_of_nonneg_left hmode (by norm_num)).trans hRangeL
+  have hangleMul :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) ≤
+        20 * (L : ℝ) * ((p0 : ℝ) + 1) := by
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hmode (by norm_num))
+      (by positivity)
+  have hangleM :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤
+        20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) := by
+    exact add_le_add
+      (div_le_div_of_nonneg_right hangleMul (by positivity))
+      le_rfl
+  have hAngleSmallM :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1 :=
+    hangleM.trans hAngleSmallL
+  have hphase :=
+    highBandEtaSpectralRationalPhase_error
+      p0 k num den m hden hx hRangeM hAngleSmallM hp0
+  have herror :
+      ‖GFx.val (p0 + k + 2)
+          (highBandEtaSpectralRationalPhase p0 k num den m) -
+        Complex.exp
+          (Complex.I *
+            ((-Real.pi * (m : ℝ) *
+              ((num : ℝ) / (den : ℝ)) : ℝ) : ℂ))‖ ≤
+        GFx.realExpSquareError (p0 + k + 2)
+            ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+              2 ^ (p0 + k + 2)) k +
+          2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+            1 / (2 * 2 ^ p0)) := by
+    calc
+      _ ≤ GFx.realExpSquareError (p0 + k + 2)
+              ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+                2 ^ (p0 + k + 2)) k +
+            2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+              1 / (2 * 2 ^ p0)) := hphase
+      _ ≤ _ := add_le_add_left
+        (mul_le_mul_of_nonneg_left hangleM (by norm_num))
+        _
+  have hunit :
+      ‖Complex.exp
+          (Complex.I *
+            ((-Real.pi * (m : ℝ) *
+              ((num : ℝ) / (den : ℝ)) : ℝ) : ℂ))‖ = 1 := by
+    rw [Complex.norm_exp]
+    simp [Complex.mul_re]
+  exact highBandEtaSpectralPhase_coordinateMagnitude_le
+    (p0 + k + 2)
+    (highBandEtaSpectralRationalPhase p0 k num den m)
+    (Complex.exp
+      (Complex.I *
+        ((-Real.pi * (m : ℝ) *
+          ((num : ℝ) / (den : ℝ)) : ℝ) : ℂ)))
+    (GFx.realExpSquareError (p0 + k + 2)
+        ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p0 + k + 2)) k +
+      2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0)))
+    hunit herror hEnvelope
+
+/-- The common schedule supplies the phase-error envelope for every
+primitive mode and every rational endpoint in the support interval. -/
+theorem highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
+    (N : ℕ) (num den : ℤ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hmode :
+      |(m : ℝ)| ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralRationalPhase
+          (highBandEtaSpectralPiBits N)
+          (highBandEtaSpectralRangeBits N) num den m) ≤
+      2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  let lgN := highBandEtaSpectralLogBits N
+  let L := highBandEtaSpectralPrimitiveCutoff N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := p0 + k + 2
+  have hcontract :=
+    highBandEtaSpectralRetainedModePrecisionContract N (by omega) hTarget
+  rcases hcontract with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0, hq8, hsize,
+      hRangeL, hAngleSmallL, hcut, hgrid, hA⟩
+  have hLdyadic :
+      (L : ℝ) ≤
+        (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5) := by
+    calc
+      (L : ℝ) ≤ (2 : ℝ) ^ (6 * lgN) :=
+        highBandEtaSpectralPrimitiveCutoff_le_dyadic N hTarget
+      _ ≤ (2 : ℝ) ^ (6 * lgN + 5) :=
+        pow_le_pow_right₀ (by norm_num) (by omega)
+  have hphaseBound :=
+    highBandEtaSpectralPrimitivePhaseErrorBound_le N L hN hLdyadic
+  have hphaseBound' :
+      GFx.realExpSquareError q
+          ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k +
+        2 * (20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) ≤ 1 := by
+    have hone :
+        1 / (2 : ℝ) ^ (9 * lgN) ≤ 1 := by
+      apply (div_le_one (by positivity)).2
+      exact one_le_pow₀ (by norm_num)
+    calc
+      _ = highBandEtaSpectralPrimitivePhaseErrorBound p0 k L := by rfl
+      _ ≤ 1 / (2 : ℝ) ^ (9 * lgN) := by
+        simpa [p0, k, L, lgN] using hphaseBound
+      _ ≤ 1 := hone
+  have hresult :=
+    highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_error_envelope
+      p0 k num den m L hden hx hmode hRangeL hAngleSmallL hp0 hphaseBound'
+  simpa [p0, k, q, highBandEtaSpectralOutputBits,
+    highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits] using hresult
+
+/-- An endpoint-to-anchor phase difference is bounded by the sum of the
+two rational-phase coordinate bounds. -/
+theorem highBandEtaSpectralRationalPhaseDifference_coordinateMagnitude_le_of_schedule
+    (N : ℕ) (num den : ℤ) (m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hmode :
+      |(m : ℝ)| ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (GFx.sub
+          (highBandEtaSpectralRationalPhase
+            (highBandEtaSpectralPiBits N)
+            (highBandEtaSpectralRangeBits N) num den m)
+          (highBandEtaSpectralRationalPhase
+            (highBandEtaSpectralPiBits N)
+            (highBandEtaSpectralRangeBits N) (-den) den m)) ≤
+      4 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N := by
+  have hX :=
+    highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
+      N num den m hN hTarget hden hx hmode
+  have hStart :=
+    highBandEtaSpectralRationalPhase_coordinateMagnitude_le_of_schedule
+      N (-den) den m hN hTarget hden (by
+        rw [neg_div, abs_neg, abs_of_pos (by exact_mod_cast hden)]
+        norm_num) hmode
+  have hsum :=
+    highBandEtaSpectralCoordinateMagnitude_sub_le
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) num den m)
+      (highBandEtaSpectralRationalPhase
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N) (-den) den m)
+      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)
+      (2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N)
+      hX hStart
+  simpa [two_mul] using hsum
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
