@@ -476,6 +476,13 @@ theorem highBandEtaSpectralIntegerSubBitLength_le
   exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
     (x - y) (C + D) p hsub
 
+abbrev highBandEtaSpectralAddBitLengths
+    (p : ℕ) (a b : GFx) (A B : ℕ) : Prop :=
+  highBandEtaSpectralSignedIntegerBitLength (GFx.add a b).re ≤
+        p + Nat.clog 2 (A + B) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (GFx.add a b).im ≤
+        p + Nat.clog 2 (A + B) + 1
+
 /-- Bit-width propagation for an exact Gaussian fixed-point addition. -/
 theorem highBandEtaSpectralCoordinateMagnitude_addBitLengths_le
     (p : ℕ) (a b : GFx) (A B : ℕ)
@@ -483,10 +490,7 @@ theorem highBandEtaSpectralCoordinateMagnitude_addBitLengths_le
       (A : ℝ) * (2 : ℝ) ^ p)
     (hb : highBandEtaSpectralCoordinateMagnitude b ≤
       (B : ℝ) * (2 : ℝ) ^ p) :
-    highBandEtaSpectralSignedIntegerBitLength (GFx.add a b).re ≤
-        p + Nat.clog 2 (A + B) + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength (GFx.add a b).im ≤
-        p + Nat.clog 2 (A + B) + 1 := by
+    highBandEtaSpectralAddBitLengths p a b A B := by
   have hadd :=
     highBandEtaSpectralCoordinateMagnitude_add_le
       a b ((A : ℝ) * (2 : ℝ) ^ p) ((B : ℝ) * (2 : ℝ) ^ p) ha hb
@@ -651,16 +655,8 @@ theorem highBandEtaSpectralRdivGRawBitLength_bounds
       (2 * d) (2 * Cd) q hden
   ⟩
 
-/-- Every integer temporary in one GFx.mulR operation has an explicit
-binary width. The statement includes the four coordinate products, the
-real and imaginary product numerators, the two rounding-bias numerators,
-and their shared dyadic denominator. -/
-theorem highBandEtaSpectralMulRRawBitLengths_le
-    (p : ℕ) (a b : GFx) (A B : ℕ)
-    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
-      (A : ℝ) * (2 : ℝ) ^ p)
-    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
-      (B : ℝ) * (2 : ℝ) ^ p) :
+abbrev highBandEtaSpectralMulRRawBitLengths
+    (p : ℕ) (a b : GFx) (A B : ℕ) : Prop :=
     highBandEtaSpectralSignedIntegerBitLength (a.re * b.re) ≤
         2 * p + Nat.clog 2 (A * B) + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength (a.im * b.im) ≤
@@ -682,7 +678,19 @@ theorem highBandEtaSpectralMulRRawBitLengths_le
         (2 * (a.re * b.im + a.im * b.re) + (2 : ℤ) ^ p) ≤
         2 * p + Nat.clog 2 (2 * (2 * A * B) + 1) + 1 ∧
     highBandEtaSpectralSignedIntegerBitLength
-        ((2 : ℤ) ^ (p + 1)) ≤ p + 2 := by
+        ((2 : ℤ) ^ (p + 1)) ≤ p + 2
+
+/-- Every integer temporary in one GFx.mulR operation has an explicit
+binary width. The statement includes the four coordinate products, the
+real and imaginary product numerators, the two rounding-bias numerators,
+and their shared dyadic denominator. -/
+theorem highBandEtaSpectralMulRRawBitLengths_le
+    (p : ℕ) (a b : GFx) (A B : ℕ)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      (A : ℝ) * (2 : ℝ) ^ p)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      (B : ℝ) * (2 : ℝ) ^ p) :
+    highBandEtaSpectralMulRRawBitLengths p a b A B := by
   have hAre :=
     highBandEtaSpectralCoordinateMagnitude_re_le a
       ((A : ℝ) * (2 : ℝ) ^ p) ha
@@ -900,6 +908,13 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
   exact max_le (by simpa [scale] using hRe)
     (by simpa [scale] using hIm)
 
+abbrev highBandEtaSpectralMulRCoordinateBitLengths
+    (p : ℕ) (a b : GFx) (A B : ℕ) : Prop :=
+    highBandEtaSpectralSignedIntegerBitLength (GFx.mulR p a b).re ≤
+      p + Nat.clog 2 (2 * A * B + 1) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength (GFx.mulR p a b).im ≤
+      p + Nat.clog 2 (2 * A * B + 1) + 1
+
 /-- The two stored coordinates after GFx.mulR also have explicit
 widths, including the one-unit rounding allowance. -/
 theorem highBandEtaSpectralMulRCoordinateBitLengths_le
@@ -908,10 +923,7 @@ theorem highBandEtaSpectralMulRCoordinateBitLengths_le
       (A : ℝ) * (2 : ℝ) ^ p)
     (hb : highBandEtaSpectralCoordinateMagnitude b ≤
       (B : ℝ) * (2 : ℝ) ^ p) :
-    highBandEtaSpectralSignedIntegerBitLength (GFx.mulR p a b).re ≤
-      p + Nat.clog 2 (2 * A * B + 1) + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength (GFx.mulR p a b).im ≤
-      p + Nat.clog 2 (2 * A * B + 1) + 1 := by
+    highBandEtaSpectralMulRCoordinateBitLengths p a b A B := by
   have hmul :=
     highBandEtaSpectralCoordinateMagnitude_mulR_le
       p a b (A : ℝ) (B : ℝ) (by positivity) (by positivity) ha hb
@@ -1118,7 +1130,9 @@ theorem highBandEtaSpectralExpCoeffRawBitLengths_le
         Nat.pow_le_pow_left hbase _
       _ = 2 ^ q := by
         rw [← pow_mul]
-        rfl
+        congr 1
+        dsimp [q]
+        ring
   have hfac : k.factorial ≤ 2 ^ q := hfac0.trans hfacPow
   have hpq : p ≤ q := by
     dsimp [q]
@@ -1131,16 +1145,16 @@ theorem highBandEtaSpectralExpCoeffRawBitLengths_le
     have hcast : (((2 : ℤ) ^ p : ℤ) : ℝ) = (2 : ℝ) ^ p := by
       push_cast
       rfl
-    rw [hcast, abs_of_nonneg (by positivity)]
+    rw [hcast, abs_of_nonneg (by positivity), one_mul]
     exact_mod_cast hpowNat
   have hd :
       |((k.factorial : ℤ) : ℝ)| ≤
         (1 : ℝ) * (2 : ℝ) ^ q := by
-    rw [Int.cast_natCast, abs_of_nonneg (by positivity)]
+    rw [Int.cast_natCast, abs_of_nonneg (by positivity), one_mul]
     exact_mod_cast hfac
   have hraw :=
     highBandEtaSpectralRdivGRawBitLength_bounds
-      ((2 : ℤ) ^ p) (k.factorial : ℤ) 1 1 q hx hd
+      ((2 : ℤ) ^ p) (k.factorial : ℤ) 1 1 q (by exact_mod_cast hx) (by exact_mod_cast hd)
   have hxwidth :=
     highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
       ((2 : ℤ) ^ p) q (by
@@ -1220,6 +1234,17 @@ theorem highBandEtaSpectralHornerCoordinateMagnitude_le
           push_cast
           ring
 
+abbrev highBandEtaSpectralHornerStepRawBitLengths
+    (p n : ℕ) (z : GFx) (coeff : ℕ → GFx) (B : ℕ) : Prop :=
+  (highBandEtaSpectralMulRRawBitLengths
+        p z (GFx.horner p z (fun j => coeff (j + 1)) n) 1 (n * (B + 1)) ∧
+      highBandEtaSpectralMulRCoordinateBitLengths
+        p z (GFx.horner p z (fun j => coeff (j + 1)) n) 1 (n * (B + 1))) ∧
+    highBandEtaSpectralAddBitLengths
+      p (coeff 0)
+      (GFx.mulR p z (GFx.horner p z (fun j => coeff (j + 1)) n))
+      B (n * (B + 1) + 1)
+
 /-- Bit-level accounting for one Horner recurrence step. It charges
 every raw multiplication/division temporary in z·tail and the subsequent
 exact coefficient addition, using the O(n·2^p) tail bound from the
@@ -1231,72 +1256,14 @@ theorem highBandEtaSpectralHornerStepRawBitLengths_le
     (haxis : z.re = 0 ∨ z.im = 0)
     (hcoeff : ∀ j, highBandEtaSpectralCoordinateMagnitude (coeff j) ≤
       (B : ℝ) * (2 : ℝ) ^ p) :
-    (highBandEtaSpectralMulRRawBitLengths_le
-        p z (GFx.horner p z (fun j => coeff (j + 1)) n)
-        1 (n * (B + 1)) hz
-        (by
-          have htail :=
-            highBandEtaSpectralHornerCoordinateMagnitude_le
-              p n z (fun j => coeff (j + 1)) 1 (B : ℝ)
-              (by norm_num) (by norm_num) (by positivity)
-              hz haxis (by intro j; exact hcoeff (j + 1))
-          calc
-            highBandEtaSpectralCoordinateMagnitude
-                (GFx.horner p z (fun j => coeff (j + 1)) n)
-                ≤ (n : ℝ) * ((B : ℝ) + 1) * (2 : ℝ) ^ p := htail
-            _ = (n * (B + 1) : ℕ) * (2 : ℝ) ^ p := by
-              push_cast
-              ring) ∧
-      highBandEtaSpectralMulRCoordinateBitLengths_le
-        p z (GFx.horner p z (fun j => coeff (j + 1)) n)
-        1 (n * (B + 1)) hz
-        (by
-          have htail :=
-            highBandEtaSpectralHornerCoordinateMagnitude_le
-              p n z (fun j => coeff (j + 1)) 1 (B : ℝ)
-              (by norm_num) (by norm_num) (by positivity)
-              hz haxis (by intro j; exact hcoeff (j + 1))
-          calc
-            highBandEtaSpectralCoordinateMagnitude
-                (GFx.horner p z (fun j => coeff (j + 1)) n)
-                ≤ (n : ℝ) * ((B : ℝ) + 1) * (2 : ℝ) ^ p := htail
-            _ = (n * (B + 1) : ℕ) * (2 : ℝ) ^ p := by
-              push_cast
-              ring)) ∧
-    highBandEtaSpectralCoordinateMagnitude_addBitLengths_le
+    (highBandEtaSpectralMulRRawBitLengths
+        p z (GFx.horner p z (fun j => coeff (j + 1)) n) 1 (n * (B + 1)) ∧
+      highBandEtaSpectralMulRCoordinateBitLengths
+        p z (GFx.horner p z (fun j => coeff (j + 1)) n) 1 (n * (B + 1))) ∧
+    highBandEtaSpectralAddBitLengths
       p (coeff 0)
       (GFx.mulR p z (GFx.horner p z (fun j => coeff (j + 1)) n))
-      B (n * (B + 1) + 1)
-      (hcoeff 0)
-      (by
-        have htail :=
-          highBandEtaSpectralHornerCoordinateMagnitude_le
-            p n z (fun j => coeff (j + 1)) 1 (B : ℝ)
-            (by norm_num) (by norm_num) (by positivity)
-            hz haxis (by intro j; exact hcoeff (j + 1))
-        have hmul :=
-          highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
-            p z (GFx.horner p z (fun j => coeff (j + 1)) n)
-            1 ((n : ℝ) * ((B : ℝ) + 1))
-            (by norm_num) (by positivity) hz htail haxis
-        have hscale : 1 ≤ (2 : ℝ) ^ p :=
-          one_le_pow₀ (by norm_num)
-        have hmul' :
-            highBandEtaSpectralCoordinateMagnitude
-                (GFx.mulR p z
-                  (GFx.horner p z (fun j => coeff (j + 1)) n)) ≤
-              ((n * (B + 1) + 1 : ℕ) : ℝ) * (2 : ℝ) ^ p := by
-          calc
-            _ ≤ 1 * ((n : ℝ) * ((B : ℝ) + 1)) *
-                  (2 : ℝ) ^ p + 1 := hmul
-            _ ≤ ((n : ℝ) * ((B : ℝ) + 1)) *
-                  (2 : ℝ) ^ p + (2 : ℝ) ^ p := by
-              nlinarith [hscale]
-            _ = ((n * (B + 1) + 1 : ℕ) : ℝ) *
-                  (2 : ℝ) ^ p := by
-              push_cast
-              ring
-        exact hmul') := by
+      B (n * (B + 1) + 1) := by
   have htail :=
     highBandEtaSpectralHornerCoordinateMagnitude_le
       p n z (fun j => coeff (j + 1)) 1 (B : ℝ)
@@ -1314,11 +1281,11 @@ theorem highBandEtaSpectralHornerStepRawBitLengths_le
   have hraw :=
     highBandEtaSpectralMulRRawBitLengths_le
       p z (GFx.horner p z (fun j => coeff (j + 1)) n)
-      1 (n * (B + 1)) hz htail'
+      1 (n * (B + 1)) (by exact_mod_cast hz) htail'
   have hstored :=
     highBandEtaSpectralMulRCoordinateBitLengths_le
       p z (GFx.horner p z (fun j => coeff (j + 1)) n)
-      1 (n * (B + 1)) hz htail'
+      1 (n * (B + 1)) (by exact_mod_cast hz) htail'
   have hmul :=
     highBandEtaSpectralCoordinateMagnitude_mulR_axis_le
       p z (GFx.horner p z (fun j => coeff (j + 1)) n)
@@ -1414,26 +1381,14 @@ theorem highBandEtaSpectralExpIHornerStepRawBitLengths_le
     (p : ℕ) (T : ℤ)
     (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ p) :
     ∀ n, n < p + 4 →
-      highBandEtaSpectralHornerStepRawBitLengths_le
-        p n (⟨0, T⟩ : GFx) (GFx.expCoeff p) 2
-        (by
-          dsimp [highBandEtaSpectralCoordinateMagnitude]
-          exact max_le (by norm_num)
-            (by calc
-              |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
-              _ = 1 * (2 : ℝ) ^ p := by ring))
-        (Or.inl rfl)
-        (by
-          intro j
-          exact highBandEtaSpectralExpCoeff_coordinateMagnitude_le p j) := by
+      highBandEtaSpectralHornerStepRawBitLengths
+        p n (⟨0, T⟩ : GFx) (GFx.expCoeff p) 2 := by
   intro n hn
   exact highBandEtaSpectralHornerStepRawBitLengths_le
     p n (⟨0, T⟩ : GFx) (GFx.expCoeff p) 2
     (by
       dsimp [highBandEtaSpectralCoordinateMagnitude]
-      exact max_le (by norm_num)
-        (by calc
-          |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+      exact max_le (by norm_num) (by calc |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
           _ = 1 * (2 : ℝ) ^ p := by ring))
     (Or.inl rfl)
     (by
@@ -1446,29 +1401,15 @@ theorem highBandEtaSpectralExpRealHornerStepRawBitLengths_le
     (p : ℕ) (T : ℤ)
     (hT : |(T : ℝ)| ≤ (2 : ℝ) ^ p) :
     ∀ n, n < p + 4 →
-      highBandEtaSpectralHornerStepRawBitLengths_le
-        p n (⟨T, 0⟩ : GFx) (GFx.expCoeff p) 2
-        (by
-          dsimp [highBandEtaSpectralCoordinateMagnitude]
-          exact max_le
-            (by calc
-              |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
-              _ = 1 * (2 : ℝ) ^ p := by ring)
-            (by norm_num))
-        (Or.inr rfl)
-        (by
-          intro j
-          exact highBandEtaSpectralExpCoeff_coordinateMagnitude_le p j) := by
+      highBandEtaSpectralHornerStepRawBitLengths
+        p n (⟨T, 0⟩ : GFx) (GFx.expCoeff p) 2 := by
   intro n hn
   exact highBandEtaSpectralHornerStepRawBitLengths_le
     p n (⟨T, 0⟩ : GFx) (GFx.expCoeff p) 2
     (by
       dsimp [highBandEtaSpectralCoordinateMagnitude]
-      exact max_le
-        (by calc
-          |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
-          _ = 1 * (2 : ℝ) ^ p := by ring)
-        (by norm_num))
+      exact max_le (by calc |(T : ℝ)| ≤ (2 : ℝ) ^ p := hT
+          _ = 1 * (2 : ℝ) ^ p := by ring) (by norm_num))
     (Or.inr rfl)
     (by
       intro j
@@ -1659,20 +1600,12 @@ theorem highBandEtaSpectralExpRealWideSquareRawBitLengths_le
       (4 : ℝ) ^ k * (2 * ((q : ℝ) + 4) + 1) ≤
         (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
     ∀ j, j < k →
-      highBandEtaSpectralMulRRawBitLengths_le
+      highBandEtaSpectralMulRRawBitLengths
         q (GFx.squareN q j (GFx.expReal q T))
-          (GFx.squareN q j (GFx.expReal q T)) 2 2
-        (highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
-          p q k T hT hTneg hbudget j (by omega))
-        (highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
-          p q k T hT hTneg hbudget j (by omega)) ∧
-      highBandEtaSpectralMulRCoordinateBitLengths_le
+          (GFx.squareN q j (GFx.expReal q T)) 2 2 ∧
+      highBandEtaSpectralMulRCoordinateBitLengths
         q (GFx.squareN q j (GFx.expReal q T))
-          (GFx.squareN q j (GFx.expReal q T)) 2 2
-        (highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
-          p q k T hT hTneg hbudget j (by omega))
-        (highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
-          p q k T hT hTneg hbudget j (by omega)) := by
+          (GFx.squareN q j (GFx.expReal q T)) 2 2 := by
   intro j hj
   have hstage :=
     highBandEtaSpectralExpRealWideIntermediateCoordinateMagnitude_le
@@ -1680,14 +1613,14 @@ theorem highBandEtaSpectralExpRealWideSquareRawBitLengths_le
   have hraw :=
     highBandEtaSpectralMulRRawBitLengths_le
       q (GFx.squareN q j (GFx.expReal q T))
-        (GFx.squareN q j (GFx.expReal q T)) 2 2 hstage hstage
+        (GFx.squareN q j (GFx.expReal q T)) 2 2
+        (by exact_mod_cast hstage) (by exact_mod_cast hstage)
   have hstored :=
     highBandEtaSpectralMulRCoordinateBitLengths_le
       q (GFx.squareN q j (GFx.expReal q T))
-        (GFx.squareN q j (GFx.expReal q T)) 2 2 hstage hstage
-  constructor
-  · simpa [GFx.squareN] using hraw
-  · simpa [GFx.squareN] using hstored
+        (GFx.squareN q j (GFx.expReal q T)) 2 2
+        (by exact_mod_cast hstage) (by exact_mod_cast hstage)
+  exact ⟨hraw, hstored⟩
 
 /-- The actual dyadic bump's repeated squarings inherit the same raw
 temporary-width ledger, for all of its 2p rounded-square stages. -/
@@ -1699,28 +1632,20 @@ theorem highBandEtaSpectralBumpDyadicSquareRawBitLengths_le
       (4 : ℝ) ^ (2 * p) * (2 * ((q : ℝ) + 4) + 1) ≤
         (2 : ℝ) ^ q / (2 : ℝ) ^ p) :
     ∀ j, j < 2 * p →
-      highBandEtaSpectralMulRRawBitLengths_le
+      highBandEtaSpectralMulRRawBitLengths
         q (GFx.squareN q j
             (GFx.expReal q
               (GFx.bumpDyadicExponentNumerator p q U)))
           (GFx.squareN q j
             (GFx.expReal q
-              (GFx.bumpDyadicExponentNumerator p q U))) 2 2
-        (highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
-          p q U hqp hU hbudget j (by omega))
-        (highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
-          p q U hqp hU hbudget j (by omega)) ∧
-      highBandEtaSpectralMulRCoordinateBitLengths_le
+              (GFx.bumpDyadicExponentNumerator p q U))) 2 2 ∧
+      highBandEtaSpectralMulRCoordinateBitLengths
         q (GFx.squareN q j
             (GFx.expReal q
               (GFx.bumpDyadicExponentNumerator p q U)))
           (GFx.squareN q j
             (GFx.expReal q
-              (GFx.bumpDyadicExponentNumerator p q U))) 2 2
-        (highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
-          p q U hqp hU hbudget j (by omega))
-        (highBandEtaSpectralBumpDyadicIntermediateCoordinateMagnitude_le
-          p q U hqp hU hbudget j (by omega)) := by
+              (GFx.bumpDyadicExponentNumerator p q U))) 2 2 := by
   have hnum :=
     GFx.bumpDyadicExponentNumerator_bounds p q U hqp hU
   exact highBandEtaSpectralExpRealWideSquareRawBitLengths_le
