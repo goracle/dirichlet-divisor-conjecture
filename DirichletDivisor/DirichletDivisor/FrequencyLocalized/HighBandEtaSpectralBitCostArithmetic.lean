@@ -253,25 +253,21 @@ theorem highBandEtaSpectralMulRRawNumeratorMagnitude_le
       |(a.re : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
     have hAscale : 0 ≤ A * scale := mul_nonneg hA (by positivity)
-    have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
     exact mul_le_mul hAre hBre (abs_nonneg _) hAscale
   have hmulII :
       |(a.im : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
     have hAscale : 0 ≤ A * scale := mul_nonneg hA (by positivity)
-    have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
     exact mul_le_mul hAim hBim (abs_nonneg _) hAscale
   have hmulRI :
       |(a.re : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
     have hAscale : 0 ≤ A * scale := mul_nonneg hA (by positivity)
-    have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
     exact mul_le_mul hAre hBim (abs_nonneg _) hAscale
   have hmulIR :
       |(a.im : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
     rw [abs_mul]
     have hAscale : 0 ≤ A * scale := mul_nonneg hA (by positivity)
-    have hBscale : 0 ≤ B * scale := mul_nonneg hB (by positivity)
     exact mul_le_mul hAim hBre (abs_nonneg _) hAscale
   constructor
   · calc
