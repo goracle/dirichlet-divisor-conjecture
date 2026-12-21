@@ -4,6 +4,9 @@ public import DirichletDivisor.FrequencyLocalized.FixedPointBumpMass
 public import DirichletDivisor.FrequencyLocalized.HighBandEtaFourierCoefficients
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelTrapezoid
 public import DirichletDivisor.FrequencyLocalized.HighBandKernelFixedPointSamples
+public import DirichletDivisor.FrequencyLocalized.FixedPointPi
+public import DirichletDivisor.FrequencyLocalized.FixedPointExpWide
+public import DirichletDivisor.FrequencyLocalized.FixedPointRealExp
 
 @[expose] public section
 
