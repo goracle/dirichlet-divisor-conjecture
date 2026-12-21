@@ -1194,24 +1194,24 @@ theorem highBandEtaSpectralPrimitiveScheduledError :
 frequency-window factor U=9(log N)^2. -/
 private theorem highBandEtaSpectral_outer_roundoff_bound
     (n : ℕ) (hn : 1 ≤ n) :
-    1280 * (30 * n + 1) ≤ 2 ^ (24 * n) := by
+    1280 * (36 * n + 1) ≤ 2 ^ (30 * n) := by
   induction n, hn using Nat.le_induction with
   | base =>
       norm_num
   | succ n hn ih =>
       have hstep :
-          1280 * (30 * (n + 1) + 1) ≤
-            2 ^ 24 * (1280 * (30 * n + 1)) := by
+          1280 * (36 * (n + 1) + 1) ≤
+            2 ^ 30 * (1280 * (36 * n + 1)) := by
         omega
       calc
-        1280 * (30 * (n + 1) + 1)
-            ≤ 2 ^ 24 * (1280 * (30 * n + 1)) := hstep
-        _ ≤ 2 ^ 24 * 2 ^ (24 * n) :=
-          Nat.mul_le_mul_left (2 ^ 24) ih
-        _ = 2 ^ (24 * (n + 1)) := by
-          rw [show 24 * (n + 1) = 24 * n + 24 by omega,
+        1280 * (36 * (n + 1) + 1)
+            ≤ 2 ^ 30 * (1280 * (36 * n + 1)) := hstep
+        _ ≤ 2 ^ 30 * 2 ^ (30 * n) :=
+          Nat.mul_le_mul_left (2 ^ 30) ih
+        _ = 2 ^ (30 * (n + 1)) := by
+          rw [show 30 * (n + 1) = 30 * n + 30 by omega,
             pow_add]
-          ring
+          norm_num
 
 /-- The canonical outer dyadic phase cutoff satisfies the range, angle,
 and signed-frequency mode hypotheses of the rational-node phase theorem. -/
@@ -1236,8 +1236,8 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
     highBandEtaSpectralFrequencyEnvelope]
   let lgN : ℕ := Nat.clog 2 N
   let s : ℕ := 4 * lgN
-  let p0 : ℕ := 30 * lgN
-  let k : ℕ := 8 * lgN + 12
+  let p0 : ℕ := 36 * lgN
+  let k : ℕ := 16 * lgN + 12
   let A : ℝ := 9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s
   let Lphase : ℕ := 2 * (Nat.ceil A + 1)
   have hlgN : 1 ≤ lgN := by
@@ -1314,55 +1314,58 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
       _ = (2 : ℝ) ^ (6 * lgN + 9) := by ring
       _ ≤ (2 : ℝ) ^ (k + 1) := hRangePow
   have hlinearNat :
-      1280 * (30 * lgN + 1) ≤ 2 ^ (24 * lgN) :=
+      1280 * (36 * lgN + 1) ≤ 2 ^ (30 * lgN) :=
     highBandEtaSpectral_outer_roundoff_bound lgN hlgN
   have hlinear :
-      1280 * (30 * (lgN : ℝ) + 1) ≤ (2 : ℝ) ^ (24 * lgN) := by
+      1280 * (36 * (lgN : ℝ) + 1) ≤
+        (2 : ℝ) ^ (30 * lgN) := by
     exact_mod_cast hlinearNat
   have hpowDen :
-      (2 : ℝ) ^ (30 * lgN) =
-        (2 : ℝ) ^ (6 * lgN + 5) * (2 : ℝ) ^ (24 * lgN - 5) := by
-    have hsum : (6 * lgN + 5) + (24 * lgN - 5) = 30 * lgN := by omega
+      (2 : ℝ) ^ (36 * lgN) =
+        (2 : ℝ) ^ (6 * lgN + 5) *
+          (2 : ℝ) ^ (30 * lgN - 5) := by
+    have hsum : (6 * lgN + 5) + (30 * lgN - 5) = 36 * lgN := by omega
     rw [← hsum, pow_add]
   have hmargin :
-      40 * (30 * (lgN : ℝ) + 1) ≤
-        (2 : ℝ) ^ (24 * lgN - 5) := by
+      40 * (36 * (lgN : ℝ) + 1) ≤
+        (2 : ℝ) ^ (30 * lgN - 5) := by
     have hpowdiv :
-        (2 : ℝ) ^ (24 * lgN) =
-          32 * (2 : ℝ) ^ (24 * lgN - 5) := by
-      have hsum : (24 * lgN - 5) + 5 = 24 * lgN := by omega
-      have h5 : (2 : ℝ) ^ (24 * lgN) = (2 : ℝ) ^ ((24 * lgN - 5) + 5) := by
-        rw [hsum]
+        (2 : ℝ) ^ (30 * lgN) =
+          32 * (2 : ℝ) ^ (30 * lgN - 5) := by
+      have hsum : (30 * lgN - 5) + 5 = 30 * lgN := by omega
+      have h5 : (2 : ℝ) ^ (30 * lgN) =
+          (2 : ℝ) ^ ((30 * lgN - 5) + 5) := by rw [hsum]
       rw [h5, pow_add]
       ring
     rw [hpowdiv] at hlinear
     linarith
   have hAngleFirst :
-      20 * (Lphase : ℝ) * (30 * (lgN : ℝ) + 1) /
-          (2 : ℝ) ^ (30 * lgN) ≤ 1 / 2 := by
+      20 * (Lphase : ℝ) * (36 * (lgN : ℝ) + 1) /
+          (2 : ℝ) ^ (36 * lgN) ≤ 1 / 2 := by
     have hmul :
-        20 * (Lphase : ℝ) * (30 * (lgN : ℝ) + 1) ≤
-          20 * (2 : ℝ) ^ (6 * lgN + 5) * (30 * (lgN : ℝ) + 1) :=
+        20 * (Lphase : ℝ) * (36 * (lgN : ℝ) + 1) ≤
+          20 * (2 : ℝ) ^ (6 * lgN + 5) * (36 * (lgN : ℝ) + 1) :=
       mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hLphase (by norm_num))
         (by positivity)
     have hsmall :
         20 * (2 : ℝ) ^ (6 * lgN + 5) *
-            (30 * (lgN : ℝ) + 1) /
-          (2 : ℝ) ^ (30 * lgN) ≤ 1 / 2 := by
+            (36 * (lgN : ℝ) + 1) /
+          (2 : ℝ) ^ (36 * lgN) ≤ 1 / 2 := by
       rw [hpowDen]
       apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-        (2 : ℝ) ^ (6 * lgN + 5) * (2 : ℝ) ^ (24 * lgN - 5))).2
+        (2 : ℝ) ^ (6 * lgN + 5) *
+          (2 : ℝ) ^ (30 * lgN - 5))).2
       have hA5 : (0 : ℝ) ≤ (2 : ℝ) ^ (6 * lgN + 5) := by positivity
       have hm := mul_le_mul_of_nonneg_left hmargin hA5
       linarith
     exact (div_le_div_of_nonneg_right hmul (by positivity)).trans hsmall
   have hAngleSecond :
-      1 / (2 * (2 : ℝ) ^ (30 * lgN)) ≤ 1 / 2 := by
-    have hpow : 1 ≤ (2 : ℝ) ^ (30 * lgN) :=
+      1 / (2 * (2 : ℝ) ^ (36 * lgN)) ≤ 1 / 2 := by
+    have hpow : 1 ≤ (2 : ℝ) ^ (36 * lgN) :=
       one_le_pow₀ (by norm_num)
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
-      2 * (2 : ℝ) ^ (30 * lgN))).2
+      2 * (2 : ℝ) ^ (36 * lgN))).2
     linarith
   have hAngle :
       20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
@@ -1396,10 +1399,7 @@ theorem highBandEtaSpectralOuterPhasePrecisionContract
     by
       intro X hX
       simpa [s, Lphase, lgN, highBandEtaSpectralFrequencyEnvelope] using
-        hMode X hX⟩
-
-
-
+        hMode X hX
 /-- The outer phase cutoff also covers the lower dyadic floor grid: its
 integer numerator can be one mesh cell beyond the active real-frequency
 window, and the extra +1 in the ceiling definition absorbs that cell. -/
