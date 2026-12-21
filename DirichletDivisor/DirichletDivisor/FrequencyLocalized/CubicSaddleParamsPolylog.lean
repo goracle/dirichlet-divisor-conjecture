@@ -50,7 +50,7 @@ theorem log_factorial_le (k : ℕ) :
     exact_mod_cast Nat.factorial_le_pow k
   calc Real.log ((k.factorial : ℕ) : ℝ) ≤ Real.log ((k : ℝ) ^ k) :=
         Real.log_le_log hpos hle
-    _ = (k : ℝ) * Real.log (k : ℝ) := Real.log_pow k (k : ℝ)
+    _ = (k : ℝ) * Real.log (k : ℝ) := by rw [Real.log_pow]
 
 end ThreeTen
 end DirichletDivisor
