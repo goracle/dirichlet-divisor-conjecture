@@ -35,7 +35,10 @@ theorem highBandEtaFourierTerm_norm (n : ℤ) (x : ℝ) :
 /-- Each pulled-back Fourier summand is continuous on the real line. -/
 theorem highBandEtaFourierTerm_continuous (n : ℤ) :
     Continuous (highBandEtaFourierTerm n) := by
-  fun_prop
+  unfold highBandEtaFourierTerm
+  exact continuous_const.smul
+    ((AddCircle.fourier n).continuous.comp
+      (AddCircle.continuous_mk' _))
 
 /-- On the fundamental interval (-1,1], the periodized eta function is the
 original normalized bump eta. -/
@@ -79,7 +82,6 @@ theorem highBandEtaFourierTerm_intervalIntegral_hasSum
     filter_upwards [] with u
     intro hu
     rw [highBandEtaFourierTerm_norm]
-    rfl
   have hboundSummable :
       ∀ᵐ u ∂volume, u ∈ Ι (-1 : ℝ) x →
         Summable (fun n : ℤ => bound n u) := by
@@ -89,6 +91,8 @@ theorem highBandEtaFourierTerm_intervalIntegral_hasSum
   have hboundIntegrable :
       IntervalIntegrable
         (fun u : ℝ => ∑' n : ℤ, bound n u) volume (-1) x := by
+    show IntervalIntegrable
+      (fun _ : ℝ => ∑' n : ℤ, ‖highBandEtaPeriodicFourierCoeff n‖) volume (-1) x
     exact intervalIntegrable_const
   have hpoint :
       ∀ᵐ u ∂volume, u ∈ Ι (-1 : ℝ) x →
@@ -138,15 +142,42 @@ theorem highBandEtaFourierModeAntiderivative_hasDerivAt
             AddCircle.fourier n
               ((-1 : ℝ) : AddCircle highBandEtaPeriod)))
       (AddCircle.fourier n (x : AddCircle highBandEtaPeriod)) x := by
-  have hbase :=
-    AddCircle.hasDerivAt_div_mul_fourier_neg
-      (T := highBandEtaPeriod) (hT := inferInstance)
-      (n := -n) (neg_ne_zero.mpr hn) x
-  simpa only [neg_neg] using hbase.sub_const
+  have hbase :
+      HasDerivAt
+        (fun y : ℝ =>
+          ((highBandEtaPeriod : ℂ) /
+              (-2 * Real.pi * Complex.I * (-n : ℂ))) *
+            AddCircle.fourier n (y : AddCircle highBandEtaPeriod))
+        (AddCircle.fourier n (x : AddCircle highBandEtaPeriod)) x := by
+    have h0 :=
+      AddCircle.hasDerivAt_div_mul_fourier_neg
+        (T := highBandEtaPeriod) (hT := inferInstance)
+        (n := -n) (neg_ne_zero.mpr hn) x
+    simpa only [neg_neg, Int.cast_neg] using h0
+  have hsub := hbase.sub_const
     (((highBandEtaPeriod : ℂ) /
         (-2 * Real.pi * Complex.I * (-n : ℂ))) *
       AddCircle.fourier n
         ((-1 : ℝ) : AddCircle highBandEtaPeriod))
+  have e :
+      (fun y : ℝ =>
+        ((highBandEtaPeriod : ℂ) /
+            (-2 * Real.pi * Complex.I * (-n : ℂ))) *
+          (AddCircle.fourier n (y : AddCircle highBandEtaPeriod) -
+            AddCircle.fourier n
+              ((-1 : ℝ) : AddCircle highBandEtaPeriod))) =
+      (fun y : ℝ =>
+        ((highBandEtaPeriod : ℂ) /
+            (-2 * Real.pi * Complex.I * (-n : ℂ))) *
+          AddCircle.fourier n (y : AddCircle highBandEtaPeriod) -
+        ((highBandEtaPeriod : ℂ) /
+            (-2 * Real.pi * Complex.I * (-n : ℂ))) *
+          AddCircle.fourier n
+            ((-1 : ℝ) : AddCircle highBandEtaPeriod)) := by
+    funext y
+    exact mul_sub _ _ _
+  rw [e]
+  exact hsub
 
 /-- The anchored primitive mode differentiates to the nth eta Fourier
 summand whenever n is nonzero. -/
@@ -157,8 +188,19 @@ theorem highBandEtaSpectralPrimitiveMode_hasDerivAt
   have h :=
     (highBandEtaFourierModeAntiderivative_hasDerivAt n hn x).const_mul
       (highBandEtaPeriodicFourierCoeff n)
-  simpa [highBandEtaSpectralPrimitiveMode, hn,
-    highBandEtaFourierTerm, smul_eq_mul, mul_comm] using h
+  have hmode : highBandEtaSpectralPrimitiveMode n =
+      fun y : ℝ =>
+        highBandEtaPeriodicFourierCoeff n *
+          (((highBandEtaPeriod : ℂ) /
+              (-2 * Real.pi * Complex.I * (-n : ℂ))) *
+            (AddCircle.fourier n (y : AddCircle highBandEtaPeriod) -
+              AddCircle.fourier n
+                ((-1 : ℝ) : AddCircle highBandEtaPeriod))) := by
+    funext y
+    unfold highBandEtaSpectralPrimitiveMode
+    rw [if_neg hn, smul_eq_mul]
+  rw [hmode]
+  exact h.congr_deriv (by simp only [highBandEtaFourierTerm, smul_eq_mul])
 
 /-- Exact closed form for the interval integral of each Fourier mode. -/
 theorem highBandEtaFourierTerm_integral_eq_primitiveMode
