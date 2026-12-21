@@ -334,7 +334,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
     exact Nat.le_pow_clog Nat.one_lt_two N
   have hLtarget :
       L ≤ highBandEtaSpectralGridTarget N := by
-    dsimp [L, highBandEtaSpectralPrimitiveCutoff]
+    show highBandEtaSpectralPrimitiveCutoff N ≤ _
     unfold highBandEtaSpectralGridTarget
     omega
   have hLnat : L ≤ N ^ 6 := hLtarget.trans hTarget
@@ -444,8 +444,8 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
       rw [hexp]
       apply (div_le_iff₀ (by positivity : (0 : ℝ) <
         (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (24 * lgN))).2
-      nlinarith [hangleBase,
-        show 0 < (2 : ℝ) ^ (6 * lgN) by positivity]
+      have hA6 : (0 : ℝ) < (2 : ℝ) ^ (6 * lgN) := by positivity
+      linarith [mul_le_mul_of_nonneg_left hangleBase hA6.le]
     exact (div_le_div_of_nonneg_right hmul (by positivity)).trans hdiv
   have hAngleSecond :
       1 / (2 * (2 : ℝ) ^ (30 * lgN)) ≤ 1 / 2 := by
@@ -453,7 +453,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
       one_le_pow₀ (by norm_num)
     apply (div_le_iff₀ (by positivity : (0 : ℝ) <
       2 * (2 : ℝ) ^ (30 * lgN))).2
-    nlinarith
+    linarith
   have hAngleSmall :
       20 * (L : ℝ) * ((p0 : ℝ) + 1) / (2 : ℝ) ^ p0 +
         1 / (2 * (2 : ℝ) ^ p0) ≤ 1 := by
@@ -462,6 +462,7 @@ theorem highBandEtaSpectralRetainedModePrecisionContract
       L + 1 ≤ 2 ^ (r + 1) := by
     have hLlo :
         L + 1 ≤ highBandEtaSpectralGridTarget N := by
+      show highBandEtaSpectralPrimitiveCutoff N + 1 ≤ _
       unfold highBandEtaSpectralGridTarget
       omega
     have hsize' :
