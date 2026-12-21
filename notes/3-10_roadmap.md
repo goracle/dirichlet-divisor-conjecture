@@ -8,7 +8,8 @@
 > `FixedPointBumpMass.lean` is imported transitively through
 > `FixedPointBumpMassFourier.lean`; its older abstract Riemann-error interface
 > is bypassed by the concrete Fourier-alias theorem. The next source delta
-> adds a spectral cutoff lemma and umbrella import; that delta has not yet
+> adds `HighBandEtaSpectralPrimitive.lean` and its umbrella import. It now
+> includes a two-sided summed-tail bound, but this spectral delta has not yet
 > been included in the user's confirmed green build.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
@@ -134,9 +135,12 @@
 > `HighBandEtaSpectralPrimitive.lean` proves the exponent split
 > (\sqrt{2n}\ge\sqrt L+\sqrt n/3) and, for both positive and negative
 > frequencies, an eventual coefficient majorant
-> (2^{15}e^{-\sqrt L}n^{-2}) above the cutoff. This is the first explicit
-> summable cutoff envelope. Still open: sum that envelope into a uniform
-> Fourier tail, prove the termwise integrated-Fourier primitive identity,
+> (2^{15}e^{-\sqrt L}n^{-2}) above the cutoff. The theorem
+> `highBandEtaFourierCoeff_twoSided_tail_sum_bound` sums both sides of the
+> spectrum and bounds the complete coefficient tail by
+> (2^{16}e^{-\sqrt L}\sum_{k\ge0}(k+1)^{-2}) for every cutoff above a fixed
+> threshold. Still open: prove the termwise integrated-Fourier primitive
+> identity, turn this coefficient tail into the uniform primitive error,
 > and build the finite DFT coefficient table from normalized eta samples
 > using the Fourier-built mass reciprocal and rational phase table.
 >
