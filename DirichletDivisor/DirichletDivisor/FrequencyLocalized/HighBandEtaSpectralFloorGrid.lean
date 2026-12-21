@@ -886,7 +886,20 @@ theorem highBandEtaSpectralBumpMassFourierError_le
       ≤ 1 / (2 : ℝ) ^ (10 * lgN) +
           (1 / (2 : ℝ) ^ (10 * lgN) +
             4 / (2 : ℝ) ^ (10 * lgN)) := by
-          exact add_le_add hAlias (add_le_add hround1 hround)
+          calc
+            _ = (2 * DirichletDivisor.bumpMass *
+                ((2 : ℝ) ^ 16 *
+                  Real.exp
+                    (-Real.sqrt (2 * ((2 ^ (highBandEtaSpectralGridExponent N + 1) : ℕ) : ℝ)) / 2) *
+                  (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)))) +
+                (1 / (2 : ℝ) ^ q +
+                  2 * (1 / (2 : ℝ) ^ p +
+                    (2 : ℝ) ^ (2 * p) /
+                      (2 * (2 : ℝ) ^ q))) := by ring
+            _ ≤ 1 / (2 : ℝ) ^ (10 * lgN) +
+                (1 / (2 : ℝ) ^ (10 * lgN) +
+                  4 / (2 : ℝ) ^ (10 * lgN)) :=
+              add_le_add hAlias (add_le_add hround1 hround)
     _ ≤ 2 ^ 3 / (2 : ℝ) ^ (10 * lgN) := by
       apply div_le_div_of_nonneg_right _ (by positivity)
       norm_num
@@ -1535,7 +1548,7 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
       calc
         _ ≤ highBandEtaSpectralPrimitiveCoefficientErrorBound
               r pArg p0 k L * 3 :=
-          mul_le_mul_of_nonneg_left hfac (by positivity)
+          mul_le_mul_of_nonneg_left hfac hcoeff0
         _ ≤ (32 * E) * 3 :=
           mul_le_mul_of_nonneg_right hcoeff' (by norm_num)
     have hround15' :
@@ -1607,7 +1620,7 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
             (2 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L) :=
           mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_left hfac1 (by norm_num))
-            (by linarith [hscalar0])
+            (by linarith [hphase0])
         _ ≤ (2 ^ 15 : ℝ) * 2 * (2 * E) :=
           mul_le_mul_of_nonneg_left hphaseTwice (by norm_num)
         _ = (2 ^ 17 : ℝ) * E := by ring
@@ -1621,9 +1634,10 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_le
       calc
         _ ≤ (2 ^ 17 : ℝ) * E *
             (2 + 2 * highBandEtaSpectralPrimitivePhaseErrorBound p0 k L) :=
-          mul_le_mul_of_nonneg_right hinner (by positivity)
+          mul_le_mul_of_nonneg_right hinner (by linarith [hphase0])
         _ ≤ (2 ^ 17 : ℝ) * E * 4 :=
-          mul_le_mul_of_nonneg_left hfac2 (by positivity)
+          mul_le_mul_of_nonneg_left hfac2
+            (mul_nonneg (by norm_num) hE0)
         _ = (2 ^ 19 : ℝ) * E := by ring
     calc
       _ ≤ E + (2 ^ 19 : ℝ) * E + (2 ^ 17 : ℝ) * E :=
@@ -2132,7 +2146,9 @@ theorem highBandEtaSpectralKernelArithmeticRemainder_le
     _ ≤ 2 ^ 31 * E := by
       nlinarith [show 0 ≤ E from by positivity]
     _ = 2 ^ 31 / (2 : ℝ) ^
-          (3 * highBandEtaSpectralLogBits N) := by rfl
+          (3 * highBandEtaSpectralLogBits N) := by
+      dsimp [E]
+      ring
 
 
 
