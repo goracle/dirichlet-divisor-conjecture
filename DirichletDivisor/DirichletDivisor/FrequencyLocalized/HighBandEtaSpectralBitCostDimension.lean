@@ -375,7 +375,6 @@ p0+Qmode+Qnode scale, rather than the much coarser common-scale bound. -/
 theorem highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le_of_schedule
     (N j : ℕ) (X : ℤ)
     (hN : 8 ≤ N)
-    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
     (hj : j < highBandKernelDyadicNodeCount (N : ℝ))
     (hfrequency :
       |(X : ℝ) /
@@ -686,7 +685,7 @@ theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
     highBandEtaSpectralMachinPiRawBitLengths_le p0
   have hnumerator :=
     highBandEtaSpectralKernelNodePhaseNumeratorRawBitLengths_le_of_schedule
-      N j X hN hTarget hj hfrequency
+      N j X hN hj hfrequency
   have hcoeff :
       ∀ a, a ≤ q + 4 →
         highBandEtaSpectralExpCoeffRawBitLengths q a := by
