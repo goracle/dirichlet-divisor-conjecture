@@ -30,6 +30,7 @@ import DirichletDivisor.FrequencyLocalized.CubicQ3
 import DirichletDivisor.FrequencyLocalized.CubicTableBudget
 import DirichletDivisor.FrequencyLocalized.CubicTableSixGrid
 import DirichletDivisor.FrequencyLocalized.SixGridEtaLipschitz
+import DirichletDivisor.FrequencyLocalized.SixGridCellOffset
 import DirichletDivisor.FrequencyLocalized.CubicTableInterp
 import DirichletDivisor.FrequencyLocalized.CubicTableGrid
 import DirichletDivisor.FrequencyLocalized.CubicTableGridCount
