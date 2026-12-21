@@ -732,5 +732,195 @@ theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
     p0, k, q, M, num, den, m, T, ℓ] using hfull
 
 
+
+
+/-- Full raw-width certificate for a rational Fourier phase used inside
+the support-clamped primitive. The endpoint numerator/denominator and the
+retained mode are each on the O(log N) scale; the phase numerator is
+therefore strictly below the output precision budget. -/
+theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedule
+    (N : ℕ) (num den m : ℤ)
+    (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hnumBound :
+      |(num : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5))
+    (hdenBound :
+      |(den : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5))
+    (hmode :
+      |(m : ℝ)| ≤ (highBandEtaSpectralPrimitiveCutoff N : ℝ)) :
+    highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths
+      N num den m := by
+  let ℓ := highBandEtaSpectralLogBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let q := highBandEtaSpectralOutputBits N
+  let Q := 6 * ℓ + 5
+  let T := highBandEtaSpectralRationalPhaseNumerator p0 num den m
+  have hN2 : 2 ≤ N := by omega
+  have hcontract :=
+    highBandEtaSpectralRetainedModePrecisionContract N hN2 hTarget
+  rcases hcontract with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8, hsize,
+      hRangeL, hAngleSmallL, hAlias, hLplus, hroot⟩
+  have hlog : 1 ≤ ℓ := by
+    dsimp [ℓ, highBandEtaSpectralLogBits]
+    exact Nat.clog_pos Nat.one_lt_two hN2
+  have hp0 : 5 ≤ p0 + k := by
+    simpa [p0, k, highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits] using hp0k
+  have hp0pos : 1 ≤ p0 := by
+    dsimp [p0, highBandEtaSpectralPiBits,
+      highBandEtaSpectralLogBits]
+    omega
+  have hLtarget :
+      highBandEtaSpectralPrimitiveCutoff N ≤
+        highBandEtaSpectralGridTarget N := by
+    unfold highBandEtaSpectralGridTarget
+    omega
+  have hLnat :
+      highBandEtaSpectralPrimitiveCutoff N ≤ N ^ 6 :=
+    hLtarget.trans hTarget
+  have hNpow : N ≤ 2 ^ ℓ := by
+    dsimp [ℓ, highBandEtaSpectralLogBits]
+    exact Nat.le_pow_clog Nat.one_lt_two N
+  have hN6 : N ^ 6 ≤ 2 ^ (6 * ℓ) := by
+    calc
+      N ^ 6 ≤ (2 ^ ℓ) ^ 6 :=
+        Nat.pow_le_pow_left hNpow 6
+      _ = 2 ^ (6 * ℓ) := by
+        rw [pow_mul']
+  have hLpowNat :
+      highBandEtaSpectralPrimitiveCutoff N ≤ 2 ^ (6 * ℓ) :=
+    hLnat.trans hN6
+  have hLpow :
+      (highBandEtaSpectralPrimitiveCutoff N : ℝ) ≤
+        (2 : ℝ) ^ (6 * ℓ) := by
+    exact_mod_cast hLpowNat
+  have hmodeQ :
+      |(m : ℝ)| ≤ (1 : ℝ) * (2 : ℝ) ^ Q := by
+    calc
+      |(m : ℝ)| ≤
+          (highBandEtaSpectralPrimitiveCutoff N : ℝ) := hmode
+      _ ≤ (2 : ℝ) ^ (6 * ℓ) := hLpow
+      _ ≤ (2 : ℝ) ^ Q := by
+        apply pow_le_pow_right₀ (by norm_num)
+        dsimp [Q]
+        omega
+      _ = (1 : ℝ) * (2 : ℝ) ^ Q := by ring
+  have hRange :
+      16 * |(m : ℝ)| ≤ (2 : ℝ) ^ (k + 1) := by
+    calc
+      16 * |(m : ℝ)| ≤ 16 * (highBandEtaSpectralPrimitiveCutoff N : ℝ) :=
+        mul_le_mul_of_nonneg_left hmode (by norm_num)
+      _ ≤ (2 : ℝ) ^ (k + 1) := by
+        simpa [k, highBandEtaSpectralRangeBits] using hRangeL
+  have hangleMul :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) ≤
+        20 * (highBandEtaSpectralPrimitiveCutoff N : ℝ) *
+          ((p0 : ℝ) + 1) :=
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hmode (by norm_num))
+      (by positivity)
+  have hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 := by
+    exact (add_le_add
+      (div_le_div_of_nonneg_right hangleMul (by positivity)) le_rfl)
+      (by simpa [p0, highBandEtaSpectralPiBits] using hAngleSmallL)
+  have hTsmall :=
+    highBandEtaSpectralRationalPhaseNumerator_abs_le_of_angle_contract
+      p0 k num den m hden hx hRange hAngleSmall
+  have hT : |(T : ℝ)| ≤ (2 : ℝ) ^ q := by
+    calc
+      |(T : ℝ)| ≤ 4 * (2 : ℝ) ^ (p0 + k) := by
+        simpa [T] using hTsmall
+      _ = (2 : ℝ) ^ (p0 + k + 2) := by
+        rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num,
+          ← pow_add]
+        congr 1
+        omega
+      _ = (2 : ℝ) ^ q := by
+        simp [q, p0, k, highBandEtaSpectralOutputBits]
+  have hq10 : 10 ≤ q := by
+    dsimp [q, p0, k, highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
+      highBandEtaSpectralLogBits]
+    omega
+  have hRepeated0 :=
+    highBandEtaSpectralPhaseRepeatedSquaringError_le N hN
+  have hone :
+      1 / (2 : ℝ) ^ (10 * ℓ) ≤ 1 := by
+    apply (div_le_one (by positivity)).2
+    exact one_le_pow₀ (by norm_num)
+  have hRepeated :
+      GFx.realExpSquareError q
+        ((18 * ((q : ℝ) + 4) + 4) / 2 ^ q) k ≤ 1 := by
+    have hsmall := hRepeated0.trans hone
+    simpa [q, p0, k, ℓ, highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
+      highBandEtaSpectralLogBits] using hsmall
+  have hpi :=
+    highBandEtaSpectralMachinPiRawBitLengths_le p0
+  have hnumerator :=
+    highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScales_le
+      p0 Q Q Q num den m
+      (3 * highBandEtaSpectralDimensionConstant)
+      (3 * highBandEtaSpectralDimensionConstant) 1
+      hp0pos hnumBound hdenBound hmodeQ
+      (by
+        dsimp [Q, p0, ℓ, highBandEtaSpectralPiBits,
+          highBandEtaSpectralLogBits]
+        omega)
+      hden
+  have hcoeff :
+      ∀ a, a ≤ q + 4 →
+        highBandEtaSpectralExpCoeffRawBitLengths q a := by
+    intro a ha
+    exact highBandEtaSpectralExpCoeffRawBitLengths_le q a ha
+  have hhorner :=
+    highBandEtaSpectralExpIHornerStepRawBitLengths_le q T hT
+  have hinner :=
+    highBandEtaSpectralExpIPow4RawBitLengths_le q T hq10 hT
+  have houter :=
+    highBandEtaSpectralRationalPhaseOuterSquareRawBitLengths_le
+      p0 k num den m hden hx hRange hAngleSmall hp0 hRepeated
+  have hfull :
+      highBandEtaSpectralMachinPiRawBitLengths p0 ∧
+      highBandEtaSpectralRationalPhaseNumeratorRawBitLengthsOfIndependentScales
+        p0 Q Q Q num den m
+        (3 * highBandEtaSpectralDimensionConstant)
+        (3 * highBandEtaSpectralDimensionConstant) 1 ∧
+      (∀ a, a ≤ q + 4 →
+        highBandEtaSpectralExpCoeffRawBitLengths q a) ∧
+      (∀ n, n < q + 4 →
+        highBandEtaSpectralHornerStepRawBitLengths
+          q n (⟨0, T⟩ : GFx) (GFx.expCoeff q) 2) ∧
+      (∀ s, s < 2 →
+        highBandEtaSpectralMulRRawBitLengths q
+          (GFx.squareN q s (GFx.expI q T))
+          (GFx.squareN q s (GFx.expI q T)) 2 2 ∧
+        highBandEtaSpectralMulRCoordinateBitLengths q
+          (GFx.squareN q s (GFx.expI q T))
+          (GFx.squareN q s (GFx.expI q T)) 2 2) ∧
+      (∀ s, s < k →
+        highBandEtaSpectralMulRRawBitLengths q
+          (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
+          (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
+          2 2 ∧
+        highBandEtaSpectralMulRCoordinateBitLengths q
+          (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
+          (highBandEtaSpectralRationalPhaseSquarePrefix p0 k num den m s)
+          2 2) := by
+    exact ⟨hpi, hnumerator, hcoeff, hhorner, hinner, houter⟩
+  simpa [highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths,
+    p0, k, q, Q, T, ℓ] using hfull
+
+
 end ThreeTen
 end DirichletDivisor
