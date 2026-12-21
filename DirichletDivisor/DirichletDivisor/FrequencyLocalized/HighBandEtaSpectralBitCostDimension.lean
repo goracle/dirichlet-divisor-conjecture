@@ -687,9 +687,10 @@ theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
       N j X hN hj hfrequency
   have hcoeff :
       ∀ a, a ≤ q + 4 →
-        highBandEtaSpectralExpCoeffRawBitLengths q a := by
+        highBandEtaSpectralExpCoeffScaledRawBitLengths q a S := by
     intro a ha
-    exact highBandEtaSpectralExpCoeffRawBitLengths_le q a ha
+    exact highBandEtaSpectralExpCoeffScaledRawBitLengths_le
+      q a S hS hq66 (by omega)
   have hhorner :=
     highBandEtaSpectralExpIHornerStepRawBitLengths_le q T hT
   have hinner :=
@@ -705,7 +706,7 @@ theorem highBandEtaSpectralKernelNodePhaseFullRawBitLengths_le_of_schedule
         (6 * highBandEtaSpectralDimensionConstant)
         (3 * highBandEtaSpectralDimensionConstant) 1 ∧
       (∀ a, a ≤ q + 4 →
-        highBandEtaSpectralExpCoeffRawBitLengths q a) ∧
+        highBandEtaSpectralExpCoeffScaledRawBitLengths q a S) ∧
       (∀ n, n < q + 4 →
         highBandEtaSpectralHornerStepRawBitLengths
           q n (⟨0, T⟩ : GFx) (GFx.expCoeff q) 2) ∧
@@ -761,6 +762,7 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
   let k := highBandEtaSpectralRangeBits N
   let q := highBandEtaSpectralOutputBits N
   let Q := 6 * ℓ + 5
+  let S := ℓ + 1
   let T := highBandEtaSpectralRationalPhaseNumerator p0 num den m
   have hN2 : 2 ≤ N := by omega
   have hcontract :=
@@ -771,6 +773,14 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
   have hlog : 1 ≤ ℓ := by
     dsimp [ℓ, highBandEtaSpectralLogBits]
     exact Nat.clog_pos Nat.one_lt_two (by omega)
+  have hS : 1 ≤ S := by
+    dsimp [S]
+    omega
+  have hq66 : q ≤ 66 * S := by
+    dsimp [q, p0, k, S, ℓ, highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
+      highBandEtaSpectralLogBits]
+    omega
   have hp0 : 5 ≤ p0 + k := by
     simpa [p0, k, highBandEtaSpectralPiBits,
       highBandEtaSpectralRangeBits] using hp0k
@@ -935,7 +945,7 @@ theorem highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths_le_of_schedul
           2 * (2 : ℝ) ^ q := by
     exact ⟨hpi, hnumerator, hcoeff, hhorner, hinner, houter, hphaseCoord'⟩
   simpa [highBandEtaSpectralPrimitiveEndpointPhaseFullRawBitLengths,
-    p0, k, q, Q, T, ℓ] using hfull
+    p0, k, q, Q, S, T, ℓ] using hfull
 
 
 
