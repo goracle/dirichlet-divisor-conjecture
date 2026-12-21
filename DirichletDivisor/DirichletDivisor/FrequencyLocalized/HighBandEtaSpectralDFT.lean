@@ -8,6 +8,8 @@ public import DirichletDivisor.FrequencyLocalized.FixedPointBumpMassFourier
 namespace DirichletDivisor
 namespace ThreeTen
 
+open GFx
+
 /-- The finite DFT coefficient of the normalized eta values on the same
 translated period-two dyadic grid used by the fixed-point bump-mass table.
 The character is evaluated at the translated sample point, so no residual
@@ -93,10 +95,7 @@ theorem highBandEtaSpectralFilteredTsum_affine
     · obtain ⟨k, hk⟩ := hd
       refine ⟨k, ?_⟩
       dsimp [affine]
-      calc
-        n = (n - m) + m := by ring
-        _ = (M : ℤ) * k + m := by rw [hk]
-        _ = m + (M : ℤ) * k := by ring
+      linarith [hk]
     · exact (hn (if_neg hd)).elim
   exact (hinj.tsum_eq hsupp).symm.trans
     (tsum_congr fun k => by
