@@ -54,11 +54,14 @@ def bumpMassFixed (r pArg q : ℕ) : GFx :=
 /-- The width encoding is exact at precision q. -/
 theorem val_bumpMassGridWidth (r q : ℕ) (hrq : r ≤ q) :
     val q (bumpMassGridWidth r q) = ((1 / (2 : ℝ) ^ r : ℝ) : ℂ) := by
-  apply Complex.ext <;> simp [val, bumpMassGridWidth]
+  apply Complex.ext
   · have hq : r + (q - r) = q := Nat.add_sub_of_le hrq
-    rw [← pow_add, hq]
+    have h2 : (2 : ℝ) ^ q = 2 ^ r * 2 ^ (q - r) := by rw [← pow_add, hq]
+    simp only [val, bumpMassGridWidth, Complex.ofReal_re]
+    push_cast
+    rw [h2]
     field_simp
-  · simp
+  · simp [val, bumpMassGridWidth]
 
 /-- The value of the fixed-point grid sum is the sum of the represented
 complex sample values. -/
@@ -94,13 +97,14 @@ theorem bumpMassGridSample_error
       rw [show (2 : ℝ) ^ r * (2 : ℝ) ^ (pArg - r) =
         (2 : ℝ) ^ pArg by exact hscale]
       field_simp
-      ring
+      try ring
     have hbump : bump (-1 : ℝ) = 0 := by
       unfold bump
       rw [show 1 - (-1 : ℝ) ^ 2 = 0 by norm_num]
       exact expNegInvGlue.zero
     rw [bumpMassGridSample, if_pos rfl, val_gzero, hpoint, hbump]
     simp
+    positivity
   · have hjpos : 0 < j := Nat.pos_of_ne_zero hj0
     let U : ℤ := bumpMassGridNumerator r pArg j
     let B : ℝ := (2 : ℝ) ^ (pArg - r)
@@ -130,13 +134,17 @@ theorem bumpMassGridSample_error
       abs_lt.mpr ⟨hUlo, hUhi⟩
     have hUreal : (U : ℝ) ^ 2 < (2 : ℝ) ^ (2 * pArg) := by
       have hpowR : (0 : ℝ) < (2 : ℝ) ^ pArg := by positivity
-      have hsq : (U : ℝ) ^ 2 < ((2 : ℝ) ^ pArg) ^ 2 :=
-        sq_lt_sq₀ (abs_nonneg _) hpowR.le hUabs
-      rw [show ((2 : ℝ) ^ pArg) ^ 2 = (2 : ℝ) ^ (2 * pArg) by
-        rw [← pow_mul]
-        norm_num]
+      have hsq : (U : ℝ) ^ 2 < ((2 : ℝ) ^ pArg) ^ 2 := by
+        have h := (sq_lt_sq₀ (abs_nonneg _) hpowR.le).2 hUabs
+        rwa [sq_abs] at h
+      have e : ((2 : ℝ) ^ pArg) ^ 2 = (2 : ℝ) ^ (2 * pArg) := by
+        rw [← pow_mul, mul_comm]
+      rw [e] at hsq
       exact hsq
-    have hUint : U * U < (2 : ℤ) ^ (2 * pArg) := by exact_mod_cast hUreal
+    have hUint : U * U < (2 : ℤ) ^ (2 * pArg) := by
+      have h : (U : ℝ) * (U : ℝ) < (2 : ℝ) ^ (2 * pArg) := by
+        rw [← sq]; exact hUreal
+      exact_mod_cast h
     have hpoint :
         bumpMassGridPoint r pArg j = (U : ℝ) / 2 ^ pArg := by
       simp [bumpMassGridPoint, U, bumpMassGridNumerator]
@@ -186,7 +194,9 @@ theorem bumpMassGridSum_error
     _ = (2 : ℝ) ^ (r + 1) *
           (1 / 2 ^ pArg +
             (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
-          simp [Finset.sum_const, nsmul_eq_mul]
+          simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+          push_cast
+          try ring
 
 /-- Arithmetic error of the fixed-point mass sum relative to the exact
 left Riemann sum. The analytic Riemann error is supplied separately. -/
@@ -215,7 +225,7 @@ theorem bumpMassFixed_error_of_riemann
     dsimp [M, w]
     rw [pow_succ]
     field_simp
-    ring
+    try ring
   have hwidth : val q (bumpMassGridWidth r q) = (w : ℂ) := by
     simpa [w] using val_bumpMassGridWidth r q hrq
   have hsum := bumpMassGridSum_error r pArg q hr hrArg hqp hbudget
@@ -245,8 +255,7 @@ theorem bumpMassFixed_error_of_riemann
       _ ≤ 1 / 2 ^ q + w *
             (M * (1 / 2 ^ pArg +
               (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q))) := by
-          apply add_le_add_left
-          exact mul_le_mul_of_nonneg_left hsum hw0
+          exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hsum hw0)
       _ = 1 / 2 ^ q +
             2 * (1 / 2 ^ pArg +
               (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
@@ -254,8 +263,14 @@ theorem bumpMassFixed_error_of_riemann
           ring
   have hRiemannComplex :
       ‖(w : ℂ) * S - (bumpMass : ℂ)‖ ≤ εR := by
-    rw [← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs]
-    simpa [w, S] using hRiemann
+    have hc : (w : ℂ) * S - (bumpMass : ℂ) =
+        (((1 / (2 : ℝ) ^ r) * ∑ j ∈ Finset.range (2 ^ (r + 1)),
+          bump (bumpMassGridPoint r pArg j) - bumpMass : ℝ) : ℂ) := by
+      dsimp only [w, S]
+      push_cast
+      ring
+    rw [hc, Complex.norm_real, Real.norm_eq_abs]
+    exact hRiemann
   calc
     ‖val q (bumpMassFixed r pArg q) - (bumpMass : ℂ)‖
       ≤ ‖val q (bumpMassFixed r pArg q) - (w : ℂ) * S‖ +
@@ -263,8 +278,8 @@ theorem bumpMassFixed_error_of_riemann
     _ ≤ εR + 1 / 2 ^ q +
         2 * (1 / 2 ^ pArg +
           (2 : ℝ) ^ (2 * pArg) / (2 * (2 : ℝ) ^ q)) := by
-      rw [add_comm (εR)]
-      exact add_le_add hprod hRiemannComplex
+      have := add_le_add hprod hRiemannComplex
+      linarith
 
 /-- The width encoding is exact at precision q. -/
 def bumpMassInvFixed (q : ℕ) (massFixed : GFx) : GFx :=
@@ -308,29 +323,32 @@ theorem bumpMassInvFixed_error
           (2 : ℝ) ^ q - m⁻¹| ≤
         1 / (2 * (2 : ℝ) ^ q) := by
     have hpow :
-        ((2 : ℤ) ^ (2 * q) : ℝ) /
+        (((2 : ℤ) ^ (2 * q) : ℤ) : ℝ) /
             (massFixed.re : ℝ) / (2 : ℝ) ^ q = m⁻¹ := by
       dsimp [m]
       have hmne : (massFixed.re : ℝ) ≠ 0 := by exact_mod_cast hden.ne'
+      have h2 : (((2 : ℤ) ^ (2 * q) : ℤ) : ℝ) = ((2 : ℝ) ^ q) ^ 2 := by
+        push_cast
+        rw [← pow_mul, mul_comm]
+      rw [h2]
       field_simp
-      rw [show (2 : ℝ) ^ (2 * q) = ((2 : ℝ) ^ q) ^ 2 by
-        rw [show 2 * q = q * 2 by omega, pow_mul]]
-      ring
+      try ring
     have hscaled' :
         |((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) : ℝ) /
             (2 : ℝ) ^ q -
-          ((2 : ℤ) ^ (2 * q) : ℝ) /
+          (((2 : ℤ) ^ (2 * q) : ℤ) : ℝ) /
             (massFixed.re : ℝ) / (2 : ℝ) ^ q| ≤
           1 / (2 * (2 : ℝ) ^ q) := by
       rw [← sub_div, abs_div, abs_of_pos hqpos]
       calc
         |((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) : ℝ) -
-            ((2 : ℤ) ^ (2 * q) : ℝ) / (massFixed.re : ℝ)| /
+            (((2 : ℤ) ^ (2 * q) : ℤ) : ℝ) / (massFixed.re : ℝ)| /
               (2 : ℝ) ^ q
           ≤ (1 / 2) / (2 : ℝ) ^ q :=
             div_le_div_of_nonneg_right hround (le_of_lt hqpos)
         _ = 1 / (2 * (2 : ℝ) ^ q) := by ring
-    simpa [hpow] using hscaled'
+    rw [hpow] at hscaled'
+    exact hscaled'
   have hinv :
       |m⁻¹ - bumpMass⁻¹| ≤ 32 * εM := by
     have hmasspos : 0 < bumpMass := bumpMass_pos
@@ -338,11 +356,11 @@ theorem bumpMassInvFixed_error
       calc
         (1 / 32 : ℝ) = (1 / 8) * (1 / 4) := by norm_num
         _ ≤ m * bumpMass :=
-          mul_le_mul hmlo bumpMass_ge (by norm_num) hmasspos.le
+          mul_le_mul hmlo bumpMass_ge (by norm_num) hmnop.le
     have hidentity :
         m⁻¹ - bumpMass⁻¹ = (bumpMass - m) / (m * bumpMass) := by
       field_simp
-      ring
+      try ring
     rw [hidentity, abs_div, abs_of_pos (mul_pos hmnop hmasspos)]
     calc
       |bumpMass - m| / (m * bumpMass)
@@ -350,12 +368,12 @@ theorem bumpMassInvFixed_error
           div_le_div_of_nonneg_right (by simpa [abs_sub_comm] using hmerror)
             (le_of_lt (mul_pos hmnop hmasspos))
       _ ≤ εM / (1 / 32) := by
-          exact div_le_div_of_nonneg_left hεM hprodlo
+          exact div_le_div_of_nonneg_left hεM (by norm_num) hprodlo
       _ = 32 * εM := by ring
   have hvalInv :
       val q (bumpMassInvFixed q massFixed) =
-        (((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) : ℝ) /
-          (2 : ℝ) ^ q : ℂ) := by
+        ((((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) : ℝ) /
+          (2 : ℝ) ^ q : ℝ) : ℂ) := by
     apply Complex.ext <;> simp [val, bumpMassInvFixed]
   have hreal :
       |((rdivG ((2 : ℤ) ^ (2 * q)) massFixed.re : ℤ) : ℝ) /
@@ -367,8 +385,8 @@ theorem bumpMassInvFixed_error
         abs_sub_le _ _ _
       _ ≤ 1 / (2 * (2 : ℝ) ^ q) + 32 * εM :=
         add_le_add hquot hinv
-  rw [hvalInv]
-  rw [Complex.norm_real]
+  rw [hvalInv, ← Complex.ofReal_inv, ← Complex.ofReal_sub, Complex.norm_real,
+    Real.norm_eq_abs]
   exact hreal
 
 end GFx
