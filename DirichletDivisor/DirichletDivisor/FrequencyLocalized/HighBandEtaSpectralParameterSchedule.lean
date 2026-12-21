@@ -676,52 +676,52 @@ theorem highBandEtaSpectralArgumentArithmeticBudget
         (2 * (((highBandEtaSpectralOutputBits N : ℕ) : ℝ) + 4) + 1) ≤
       (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
         (2 : ℝ) ^ highBandEtaSpectralArgumentBits N := by
-  let λ : ℕ := highBandEtaSpectralLogBits N
-  have hλ : 1 ≤ λ := by
-    dsimp [λ, highBandEtaSpectralLogBits]
+  let lgN : ℕ := highBandEtaSpectralLogBits N
+  have hlgN : 1 ≤ lgN := by
+    dsimp [lgN, highBandEtaSpectralLogBits]
     exact Nat.clog_pos Nat.one_lt_two (by omega)
   have hlinearNat :
-      76 * λ + 37 ≤ 2 ^ (8 * λ + 14) :=
-    highBandEtaSpectral_budget_linear λ hλ
+      76 * lgN + 37 ≤ 2 ^ (8 * lgN + 14) :=
+    highBandEtaSpectral_budget_linear lgN hlgN
   have hlinear :
-      76 * (λ : ℝ) + 37 ≤ (2 : ℝ) ^ (8 * λ + 14) := by
+      76 * (lgN : ℝ) + 37 ≤ (2 : ℝ) ^ (8 * lgN + 14) := by
     exact_mod_cast hlinearNat
-  have hq : highBandEtaSpectralOutputBits N = 38 * λ + 14 := by
+  have hq : highBandEtaSpectralOutputBits N = 38 * lgN + 14 := by
     rw [highBandEtaSpectralOutputBits_eq]
     rfl
-  have hp : highBandEtaSpectralArgumentBits N = 6 * λ := by
+  have hp : highBandEtaSpectralArgumentBits N = 6 * lgN := by
     rfl
   have hfour :
-      (4 : ℝ) ^ (2 * (6 * λ)) = (2 : ℝ) ^ (24 * λ) := by
+      (4 : ℝ) ^ (2 * (6 * lgN)) = (2 : ℝ) ^ (24 * lgN) := by
     calc
-      (4 : ℝ) ^ (2 * (6 * λ))
-          = ((2 : ℝ) ^ 2) ^ (12 * λ) := by norm_num
-      _ = (2 : ℝ) ^ (2 * (12 * λ)) := by rw [pow_mul]
-      _ = (2 : ℝ) ^ (24 * λ) := by congr 1 <;> omega
+      (4 : ℝ) ^ (2 * (6 * lgN))
+          = ((2 : ℝ) ^ 2) ^ (12 * lgN) := by norm_num
+      _ = (2 : ℝ) ^ (2 * (12 * lgN)) := by rw [pow_mul]
+      _ = (2 : ℝ) ^ (24 * lgN) := by congr 1 <;> omega
   have hfactor :
-      2 * (((38 * λ + 14 : ℕ) : ℝ) + 4) + 1 =
-        76 * (λ : ℝ) + 37 := by
+      2 * (((38 * lgN + 14 : ℕ) : ℝ) + 4) + 1 =
+        76 * (lgN : ℝ) + 37 := by
     push_cast
     ring
   have hquot :
-      (2 : ℝ) ^ (38 * λ + 14) /
-          (2 : ℝ) ^ (6 * λ) =
-        (2 : ℝ) ^ (32 * λ + 14) := by
+      (2 : ℝ) ^ (38 * lgN + 14) /
+          (2 : ℝ) ^ (6 * lgN) =
+        (2 : ℝ) ^ (32 * lgN + 14) := by
     have hpow :
-        (2 : ℝ) ^ (38 * λ + 14) =
-          (2 : ℝ) ^ (6 * λ) * (2 : ℝ) ^ (32 * λ + 14) := by
+        (2 : ℝ) ^ (38 * lgN + 14) =
+          (2 : ℝ) ^ (6 * lgN) * (2 : ℝ) ^ (32 * lgN + 14) := by
       rw [← pow_add]
       congr 1
       omega
     rw [hpow, mul_div_cancel_left₀ _ (by positivity)]
   rw [hp, hq, hfour, hfactor, hquot]
   calc
-    (2 : ℝ) ^ (24 * λ) *
-        (76 * (λ : ℝ) + 37)
-      ≤ (2 : ℝ) ^ (24 * λ) *
-          (2 : ℝ) ^ (8 * λ + 14) :=
+    (2 : ℝ) ^ (24 * lgN) *
+        (76 * (lgN : ℝ) + 37)
+      ≤ (2 : ℝ) ^ (24 * lgN) *
+          (2 : ℝ) ^ (8 * lgN + 14) :=
         mul_le_mul_of_nonneg_left hlinear (by positivity)
-    _ = (2 : ℝ) ^ (32 * λ + 14) := by
+    _ = (2 : ℝ) ^ (32 * lgN + 14) := by
       rw [← pow_add]
       congr 1
       omega
