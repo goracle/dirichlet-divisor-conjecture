@@ -52,8 +52,8 @@ theorem highBandEtaSpectralSetupWordOperations_le
     (hk : k ≤ 28 * S) (hq : q ≤ 66 * S) :
     highBandEtaSpectralSetupWordOperations M L J pArg p0 k q ≤
       (229 * B + 1182 * B ^ 2) * S ^ 5 := by
-  have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow 2 hS
-  have hS3 : 1 ≤ S ^ 3 := Nat.one_le_pow 3 hS
+  have hS2 : 1 ≤ S ^ 2 := Nat.one_le_pow 2 S hS
+  have hS3 : 1 ≤ S ^ 3 := Nat.one_le_pow 3 S hS
   have hS35 : S ^ 3 ≤ S ^ 5 :=
     Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
   have hphase :
@@ -83,7 +83,8 @@ theorem highBandEtaSpectralSetupWordOperations_le
     calc
       2 * L + 1 ≤ 2 * (B * S ^ 2) + 1 :=
         Nat.add_le_add_right (Nat.mul_le_mul_left 2 hL) 1
-      _ ≤ 3 * B * S ^ 2 := by omega
+      _ ≤ 3 * (B * S ^ 2) := by omega
+      _ = 3 * B * S ^ 2 := by ring
   have hterm1 :
       M * (2 * highBandEtaSpectralBumpSampleWordOperations pArg q + 4) ≤
         188 * B * S ^ 5 := by
@@ -123,13 +124,13 @@ theorem highBandEtaSpectralSetupWordOperations_le
       calc
         _ ≤ (8 * B * S ^ 2) * (108 * S) :=
           Nat.mul_le_mul
-            (Nat.mul_le_mul_left 8 hL) hphase8
+            (le_of_le_of_eq (Nat.mul_le_mul_left 8 hL) (by ring)) hphase8
         _ = 864 * B * S ^ 3 := by ring
     have hLterm :
         12 * L ≤ 12 * B * S ^ 3 := by
       calc
         12 * L ≤ 12 * B * S ^ 2 :=
-          Nat.mul_le_mul_left 12 hL
+          le_of_le_of_eq (Nat.mul_le_mul_left 12 hL) (by ring)
         _ ≤ 12 * B * S ^ 3 := by
           have hpow : S ^ 2 ≤ S ^ 3 :=
             Nat.pow_le_pow_right (by omega : 0 < S) (by omega)
