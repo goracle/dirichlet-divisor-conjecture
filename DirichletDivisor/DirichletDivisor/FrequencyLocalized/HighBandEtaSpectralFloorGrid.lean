@@ -866,6 +866,162 @@ theorem highBandEtaSpectralBumpMassFourierError_le
         add_le_add hAlias hround
     _ = 2 ^ 3 / (2 : ℝ) ^ (10 * λ) := by ring
 
+
+
+/-- The reciprocal bump-mass certificate inherits the same logarithmic
+precision with only the explicit factor 32 from reciprocal propagation. -/
+theorem highBandEtaSpectralBumpMassInverseError_le
+    (N : ℕ) (hN : 8 ≤ N) :
+    GFx.bumpMassInverseFourierError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤
+      2 ^ 9 / (2 : ℝ) ^
+        (10 * highBandEtaSpectralLogBits N) := by
+  let λ := highBandEtaSpectralLogBits N
+  let q := highBandEtaSpectralOutputBits N
+  have hλ : 3 ≤ λ := highBandEtaSpectralLogBits_ge_three N hN
+  have hq : q = 54 * λ + 14 := by
+    rw [highBandEtaSpectralOutputBits_eq]
+    rfl
+  have hqle : 10 * λ ≤ q := by omega
+  have hpow :
+      (2 : ℝ) ^ (10 * λ) ≤ (2 : ℝ) ^ q := by
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by omega : 0 < 2) hqle)
+  have hround :
+      1 / (2 * (2 : ℝ) ^ q) ≤
+        1 / (2 : ℝ) ^ (10 * λ) := by
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+      2 * (2 : ℝ) ^ q)).2
+    nlinarith
+  have hmass :=
+    highBandEtaSpectralBumpMassFourierError_le N hN
+  unfold GFx.bumpMassInverseFourierError
+  have hsum :
+      1 / (2 * (2 : ℝ) ^ q) +
+        32 * GFx.bumpMassFourierGridError
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N) q ≤
+        (1 + 32 * 8) /
+          (2 : ℝ) ^ (10 * λ) := by
+    exact add_le_add hround (mul_le_mul_of_nonneg_left hmass (by norm_num))
+  calc
+    1 / (2 * (2 : ℝ) ^ q) +
+        32 * GFx.bumpMassFourierGridError
+          (highBandEtaSpectralGridExponent N)
+          (highBandEtaSpectralArgumentBits N) q
+      ≤ (1 + 32 * 8) / (2 : ℝ) ^ (10 * λ) := hsum
+    _ ≤ 2 ^ 9 / (2 : ℝ) ^ (10 * λ) := by norm_num
+
+/-- The normalized eta-sample evaluator is exponentially accurate under
+the common pArg/q schedule. -/
+theorem highBandEtaSpectralDyadicFourierError_le
+    (N : ℕ) (hN : 8 ≤ N) :
+    GFx.highBandEtaDyadicFourierError
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N)
+        (highBandEtaSpectralGridExponent N) ≤
+      2 ^ 10 / (2 : ℝ) ^
+        (10 * highBandEtaSpectralLogBits N) := by
+  let λ := highBandEtaSpectralLogBits N
+  let p := highBandEtaSpectralArgumentBits N
+  let q := highBandEtaSpectralOutputBits N
+  let r := highBandEtaSpectralGridExponent N
+  let D : ℝ := (2 : ℝ) ^ (10 * λ)
+  have hλ : 3 ≤ λ := highBandEtaSpectralLogBits_ge_three N hN
+  have hp : p = 10 * λ := by rfl
+  have hq : q = 54 * λ + 14 := by
+    rw [highBandEtaSpectralOutputBits_eq]
+    rfl
+  have hqle : 10 * λ ≤ q := by omega
+  have hpowNat :
+      2 ^ (10 * λ) ≤ 2 ^ q :=
+    Nat.pow_le_pow_right (by omega : 0 < 2) hqle
+  have hpow :
+      D ≤ (2 : ℝ) ^ q := by
+    exact_mod_cast hpowNat
+  have hroundQ :
+      1 / (2 : ℝ) ^ q ≤ 1 / D :=
+    one_div_le_one_div_of_le (by positivity) hpow
+  have hroundP :
+      1 / (2 : ℝ) ^ p = 1 / D := by
+    simp [hp, D]
+  have hratio :
+      (2 : ℝ) ^ (2 * p) /
+          (2 * (2 : ℝ) ^ q) ≤ 1 / D := by
+    rw [hp, hq]
+    have hnat : 30 * λ + 1 ≤ 54 * λ + 14 := by omega
+    have hpowNat' :
+        2 ^ (30 * λ + 1) ≤ 2 ^ (54 * λ + 14) :=
+      Nat.pow_le_pow_right (by omega : 0 < 2) hnat
+    have hpow' :
+        (2 : ℝ) ^ (30 * λ + 1) ≤
+          (2 : ℝ) ^ (54 * λ + 14) := by exact_mod_cast hpowNat'
+    have hident :
+        (2 : ℝ) ^ (30 * λ + 1) =
+          (2 : ℝ) ^ (20 * λ) *
+            (2 : ℝ) ^ (10 * λ + 1) := by
+      rw [← pow_add]
+      congr 1
+      omega
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+      2 * (2 : ℝ) ^ (54 * λ + 14))).2
+    rw [show (2 : ℝ) ^ (2 * (10 * λ)) =
+      (2 : ℝ) ^ (20 * λ) by congr 1 <;> omega]
+    rw [hident] at hpow'
+    nlinarith
+  have hinv :
+      GFx.bumpMassInverseFourierError r p q ≤ 2 ^ 9 / D := by
+    simpa [r, p, q, D, λ, highBandEtaSpectralArgumentBits,
+      highBandEtaSpectralOutputBits] using
+      highBandEtaSpectralBumpMassInverseError_le N hN
+  have hinvOne :
+      GFx.bumpMassInverseFourierError r p q ≤ 1 := by
+    have hD : (2 : ℝ) ^ 9 ≤ D := by
+      dsimp [D]
+      have hnat : 9 ≤ 10 * λ := by omega
+      exact_mod_cast
+        (Nat.pow_le_pow_right (by omega : 0 < 2) hnat)
+    apply (div_le_one (by positivity : 0 < D)).mp at hinv
+    nlinarith
+  have hsample :
+      1 / (2 : ℝ) ^ q +
+        (1 / (2 : ℝ) ^ p +
+          (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+          (4 + GFx.bumpMassInverseFourierError r p q) ≤
+        11 / D := by
+    have hterm :
+        1 / (2 : ℝ) ^ p +
+          (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q) ≤ 2 / D :=
+      add_le_add (by rw [hroundP]) hratio
+    have hfactor :
+        4 + GFx.bumpMassInverseFourierError r p q ≤ 5 := by
+      linarith [hinvOne]
+    calc
+      1 / (2 : ℝ) ^ q +
+          (1 / (2 : ℝ) ^ p +
+            (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+            (4 + GFx.bumpMassInverseFourierError r p q)
+        ≤ 1 / D + (2 / D) * 5 := by
+          exact add_le_add hroundQ
+            (mul_le_mul hterm hfactor (by positivity) (by positivity))
+      _ = 11 / D := by ring
+  have htotal :
+      GFx.highBandEtaDyadicFourierError p p q r ≤ 2 ^ 10 / D := by
+    unfold GFx.highBandEtaDyadicFourierError
+    calc
+      1 / (2 : ℝ) ^ q +
+          (1 / (2 : ℝ) ^ p +
+            (2 : ℝ) ^ (2 * p) / (2 * (2 : ℝ) ^ q)) *
+            (4 + GFx.bumpMassInverseFourierError r p q) +
+          GFx.bumpMassInverseFourierError r p q
+        ≤ 11 / D + 2 ^ 9 / D :=
+          add_le_add hsample hinv
+      _ ≤ 2 ^ 10 / D := by norm_num
+  simpa [p, q, r, D, λ] using htotal
+
 /-- The analytic part of the floor-grid error—the frequency discretization
 and the outer trapezoid alias tail—is O(N^-4) for the selected schedule. -/
 theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
