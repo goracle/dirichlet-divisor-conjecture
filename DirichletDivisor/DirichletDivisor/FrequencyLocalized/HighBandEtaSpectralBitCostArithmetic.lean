@@ -324,8 +324,8 @@ theorem highBandEtaSpectralRdivRawMagnitude_bounds
       _ ≤ |2 * (x : ℝ)| + |(2 : ℝ) ^ p| :=
         highBandEtaSpectralRealAbsAdd_le _ _
       _ = 2 * |(x : ℝ)| + (2 : ℝ) ^ p := by
-        rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2),
-          abs_of_nonneg (by positivity : (0:ℝ)≤(2:ℝ)^p)]
+        rw [abs_mul]
+        norm_num
   · norm_cast
 
 /-- Raw numerator and denominator magnitudes for the nearest-integer
