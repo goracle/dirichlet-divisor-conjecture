@@ -654,7 +654,7 @@ theorem highBandEtaSpectralInverseGridScaleRawBitLengths_le
     highBandEtaSpectralInverseGridScaleRawBitLengths q r := by
   have hdenZ : (0 : ℤ) < (2 : ℤ) ^ (r + 1) := by positivity
   have hdenReal : 1 ≤ (((2 : ℤ) ^ (r + 1) : ℤ) : ℝ) := by
-    have hnat : 1 ≤ 2 ^ (r + 1) := by positivity
+    have hnat : 1 ≤ 2 ^ (r + 1) := Nat.one_le_two_pow
     exact_mod_cast hnat
   have hnumCast :
       (((2 : ℤ) ^ q : ℤ) : ℝ) = (2 : ℝ) ^ q := by
@@ -686,7 +686,7 @@ theorem highBandEtaSpectralInverseGridScaleRawBitLengths_le
   have hMpos : 0 < M := by dsimp [M]; positivity
   have hMge : 1 ≤ M := by
     dsimp [M]
-    exact_mod_cast (show 1 ≤ 2 ^ (r + 1) by positivity)
+    exact_mod_cast (show 1 ≤ 2 ^ (r + 1) from Nat.one_le_two_pow)
   have hqpos : 0 < (2 : ℝ) ^ q := by positivity
   have hqge : 1 ≤ (2 : ℝ) ^ q := one_le_pow₀ (by norm_num)
   have hfracM : 1 / M ≤ 1 :=
@@ -783,7 +783,7 @@ theorem highBandEtaSpectralDFTNormalizationRawBitLengths_le
   have hMpos : 0 < M := by dsimp [M]; positivity
   have hMge : 1 ≤ M := by
     dsimp [M]
-    exact_mod_cast (show 1 ≤ 2 ^ (r + 1) by positivity)
+    exact_mod_cast (show 1 ≤ 2 ^ (r + 1) from Nat.one_le_two_pow)
   have hqpos : 0 < (2 : ℝ) ^ (p0 + k + 2) := by positivity
   have hqge : 1 ≤ (2 : ℝ) ^ (p0 + k + 2) :=
     one_le_pow₀ (by norm_num)
