@@ -833,6 +833,587 @@ theorem highBandEtaSpectralDFTNormalizationRawBitLengths_le
     highBandEtaSpectralFixedPointDFTCoefficientBitLengths_le
       r pArg p0 k m hsize hEta hPhase⟩
 
+/-- The Machin fixed-point pi integer has a linear-precision
+magnitude bound. The additive Taylor truncation/rounding term is absorbed
+using p+1≤2^p for positive p. -/
+theorem highBandEtaSpectralPiFx_abs_le
+    (p : ℕ) (hp : 1 ≤ p) :
+    |(piFx p : ℝ)| ≤ 24 * (2 : ℝ) ^ p := by
+  have hpow : 0 < (2 : ℝ) ^ p := by positivity
+  have hpiError := piFx_error p
+  have hpiAbs : |Real.pi| ≤ 4 := by
+    rw [abs_of_pos Real.pi_pos]
+    exact Real.pi_lt_four.le
+  have hpiApprox :
+      |(piFx p : ℝ) / (2 : ℝ) ^ p| ≤
+        20 * ((p : ℝ) + 1) / (2 : ℝ) ^ p + 4 := by
+    calc
+      _ = |((piFx p : ℝ) / (2 : ℝ) ^ p - Real.pi) + Real.pi| := by
+        congr 1
+        ring
+      _ ≤ |(piFx p : ℝ) / (2 : ℝ) ^ p - Real.pi| +
+            |Real.pi| := abs_add_le _ _
+      _ ≤ 20 * ((p : ℝ) + 1) / (2 : ℝ) ^ p + 4 :=
+        add_le_add hpiError hpiAbs
+  have hpNat : p + 1 ≤ 2 ^ p := by
+    have hlt : p < 2 ^ p :=
+      Nat.lt_pow_self (a := 2) (n := p) (by decide)
+    omega
+  have hpReal : (p : ℝ) + 1 ≤ (2 : ℝ) ^ p := by
+    exact_mod_cast hpNat
+  have hsmall :
+      20 * ((p : ℝ) + 1) / (2 : ℝ) ^ p ≤ 20 := by
+    apply (div_le_iff₀ hpow).2
+    nlinarith [hpReal]
+  have hpiAbsScaled :
+      |(piFx p : ℝ)| / (2 : ℝ) ^ p ≤
+        20 * ((p : ℝ) + 1) / (2 : ℝ) ^ p + 4 := by
+    simpa [abs_div, abs_of_pos hpow] using hpiApprox
+  have hscaled := (div_le_iff₀ hpow).1 hpiAbsScaled
+  nlinarith
+
+/-- Raw integer-width accounting for a spectral DFT character numerator.
+The numerator contains two successive products, first piFx·m and then
+multiplication by the dyadic grid numerator, followed by the rational
+rounding division. All operands and division temporaries are explicit. -/
+theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
+    (p0 pArg r j Q : ℕ) (m : ℤ) (C : ℕ)
+    (hp0 : 1 ≤ p0) (hp0Q : p0 ≤ Q) (hArgQ : pArg ≤ Q)
+    (hrArg : r ≤ pArg) (hj : j < 2 ^ (r + 1))
+    (hm : |(m : ℝ)| ≤ (C : ℝ) * (2 : ℝ) ^ Q) :
+    highBandEtaSpectralSignedIntegerBitLength (piFx p0) ≤
+        Q + Nat.clog 2 24 + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength m ≤
+        Q + Nat.clog 2 C + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (GFx.bumpMassGridNumerator r pArg j) ≤ pArg + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (-(piFx p0) * m) ≤
+        2 * Q + Nat.clog 2 (24 * C) + 1 ∧
+    highBandEtaSpectralSignedIntegerBitLength
+        (-(piFx p0) * m *
+          GFx.bumpMassGridNumerator r pArg j) ≤
+        3 * Q + Nat.clog 2 (24 * C) + 1 ∧
+    highBandEtaSpectralRdivGRawBitLength_bounds
+      (-(piFx p0) * m * GFx.bumpMassGridNumerator r pArg j)
+      ((2 : ℤ) ^ pArg) (24 * C) 1 (3 * Q)
+      (by
+        have hpi := highBandEtaSpectralPiFx_abs_le p0 hp0
+        have hpow : (2 : ℝ) ^ p0 ≤ (2 : ℝ) ^ Q := by
+          exact_mod_cast
+            (Nat.pow_le_pow_right (by norm_num : 0 < 2) hp0Q)
+        have hpiQ :
+            |(piFx p0 : ℝ)| ≤ 24 * (2 : ℝ) ^ Q := by
+          calc
+            _ ≤ 24 * (2 : ℝ) ^ p0 := hpi
+            _ ≤ 24 * (2 : ℝ) ^ Q :=
+              mul_le_mul_of_nonneg_left hpow (by norm_num)
+        have hpoint := bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
+        have hpointAbs : |bumpMassGridPoint r pArg j| ≤ 1 :=
+          abs_le.mpr hpoint
+        have hpointEq := bumpMassGridPoint_eq_numerator_div r pArg j
+        rw [hpointEq] at hpointAbs
+        have hdenPos : 0 < (2 : ℝ) ^ pArg := by positivity
+        have hnumArg :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (2 : ℝ) ^ pArg := by
+          have hdiv :
+              |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| /
+                (2 : ℝ) ^ pArg ≤ 1 := by
+            simpa [abs_div, abs_of_pos hdenPos] using hpointAbs
+          exact (div_le_iff₀ hdenPos).1 hdiv
+        have hArgPow : (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ Q := by
+          exact_mod_cast
+            (Nat.pow_le_pow_right (by norm_num : 0 < 2) hArgQ)
+        have hnumArgQ :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (1 : ℝ) * (2 : ℝ) ^ Q := by
+          calc
+            _ ≤ (2 : ℝ) ^ pArg := hnumArg
+            _ ≤ (2 : ℝ) ^ Q := hArgPow
+            _ = (1 : ℝ) * (2 : ℝ) ^ Q := by ring
+        have hfirst :
+            |((-(piFx p0) * m : ℤ) : ℝ)| ≤
+              (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+          calc
+            _ = |(piFx p0 : ℝ)| * |(m : ℝ)| := by
+              push_cast
+              rw [abs_mul, abs_neg]
+            _ ≤ (24 * (2 : ℝ) ^ Q) *
+                  ((C : ℝ) * (2 : ℝ) ^ Q) :=
+              mul_le_mul hpiQ hm (abs_nonneg _) (by positivity)
+            _ = (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+              rw [show 2 * Q = Q + Q by omega, ← pow_add]
+              push_cast
+              ring
+        have hsecond :
+            |((-(piFx p0) * m *
+                GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+          calc
+            _ = |((-(piFx p0) * m : ℤ) : ℝ)| *
+                  |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| := by
+              push_cast
+              rw [abs_mul]
+            _ ≤ ((24 * C : ℕ) * (2 : ℝ) ^ (2 * Q)) *
+                  ((1 : ℝ) * (2 : ℝ) ^ Q) :=
+              mul_le_mul hfirst hnumArgQ (abs_nonneg _) (by positivity)
+            _ = (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+              rw [show 3 * Q = (2 * Q) + Q by omega, ← pow_add]
+              push_cast
+              ring
+        have hden :
+            |(((2 : ℤ) ^ pArg : ℤ) : ℝ)| ≤
+              (1 : ℝ) * (2 : ℝ) ^ (3 * Q) := by
+          have hcast :
+              (((2 : ℤ) ^ pArg : ℤ) : ℝ) = (2 : ℝ) ^ pArg := by
+            push_cast
+            rfl
+          rw [hcast, abs_of_nonneg (by positivity)]
+          have hExp : pArg ≤ 3 * Q := by omega
+          have hpow :
+              (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ (3 * Q) := by
+            exact_mod_cast
+              (Nat.pow_le_pow_right (by norm_num : 0 < 2) hExp)
+          calc
+            (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ (3 * Q) := hpow
+            _ = (1 : ℝ) * (2 : ℝ) ^ (3 * Q) := by ring
+        exact ⟨hsecond, hden⟩)
+    (by
+      have hpi := highBandEtaSpectralPiFx_abs_le p0 hp0
+      have hpow : (2 : ℝ) ^ p0 ≤ (2 : ℝ) ^ Q := by
+        exact_mod_cast
+          (Nat.pow_le_pow_right (by norm_num : 0 < 2) hp0Q)
+      have hpiQ :
+          |(piFx p0 : ℝ)| ≤ 24 * (2 : ℝ) ^ Q := by
+        calc
+          _ ≤ 24 * (2 : ℝ) ^ p0 := hpi
+          _ ≤ 24 * (2 : ℝ) ^ Q :=
+            mul_le_mul_of_nonneg_left hpow (by norm_num)
+      exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+        (piFx p0) 24 Q hpiQ)
+      (by
+        exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+          m C Q hm)
+      (by
+        have hpoint := bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
+        have hpointAbs : |bumpMassGridPoint r pArg j| ≤ 1 :=
+          abs_le.mpr hpoint
+        have hpointEq := bumpMassGridPoint_eq_numerator_div r pArg j
+        rw [hpointEq] at hpointAbs
+        have hdenPos : 0 < (2 : ℝ) ^ pArg := by positivity
+        have hdiv :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| /
+              (2 : ℝ) ^ pArg ≤ 1 := by
+          simpa [abs_div, abs_of_pos hdenPos] using hpointAbs
+        have hnumAbs :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (2 : ℝ) ^ pArg :=
+          (div_le_iff₀ hdenPos).1 hdiv
+        exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+          (GFx.bumpMassGridNumerator r pArg j) pArg hnumAbs)
+      (by
+        have hpi := highBandEtaSpectralPiFx_abs_le p0 hp0
+        have hpow : (2 : ℝ) ^ p0 ≤ (2 : ℝ) ^ Q := by
+          exact_mod_cast
+            (Nat.pow_le_pow_right (by norm_num : 0 < 2) hp0Q)
+        have hpiQ :
+            |(piFx p0 : ℝ)| ≤ 24 * (2 : ℝ) ^ Q := by
+          calc
+            _ ≤ 24 * (2 : ℝ) ^ p0 := hpi
+            _ ≤ 24 * (2 : ℝ) ^ Q :=
+              mul_le_mul_of_nonneg_left hpow (by norm_num)
+        have hfirst :
+            |((-(piFx p0) * m : ℤ) : ℝ)| ≤
+              (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+          calc
+            _ = |(piFx p0 : ℝ)| * |(m : ℝ)| := by
+              push_cast
+              rw [abs_mul, abs_neg]
+            _ ≤ (24 * (2 : ℝ) ^ Q) *
+                  ((C : ℝ) * (2 : ℝ) ^ Q) :=
+              mul_le_mul hpiQ hm (abs_nonneg _) (by positivity)
+            _ = (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+              rw [show 2 * Q = Q + Q by omega, ← pow_add]
+              push_cast
+              ring
+        exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+          (-(piFx p0) * m) (24 * C) (2 * Q) hfirst)
+      (by
+        have hpi := highBandEtaSpectralPiFx_abs_le p0 hp0
+        have hpow : (2 : ℝ) ^ p0 ≤ (2 : ℝ) ^ Q := by
+          exact_mod_cast
+            (Nat.pow_le_pow_right (by norm_num : 0 < 2) hp0Q)
+        have hpiQ :
+            |(piFx p0 : ℝ)| ≤ 24 * (2 : ℝ) ^ Q := by
+          calc
+            _ ≤ 24 * (2 : ℝ) ^ p0 := hpi
+            _ ≤ 24 * (2 : ℝ) ^ Q :=
+              mul_le_mul_of_nonneg_left hpow (by norm_num)
+        have hpoint := bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
+        have hpointAbs : |bumpMassGridPoint r pArg j| ≤ 1 :=
+          abs_le.mpr hpoint
+        have hpointEq := bumpMassGridPoint_eq_numerator_div r pArg j
+        rw [hpointEq] at hpointAbs
+        have hdenPos : 0 < (2 : ℝ) ^ pArg := by positivity
+        have hdiv :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| /
+              (2 : ℝ) ^ pArg ≤ 1 := by
+          simpa [abs_div, abs_of_pos hdenPos] using hpointAbs
+        have hnumAbs :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (2 : ℝ) ^ pArg :=
+          (div_le_iff₀ hdenPos).1 hdiv
+        have hnumQ :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (1 : ℝ) * (2 : ℝ) ^ Q := by
+          have hArgPow : (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ Q := by
+            exact_mod_cast
+              (Nat.pow_le_pow_right (by norm_num : 0 < 2) hArgQ)
+          calc
+            _ ≤ (2 : ℝ) ^ pArg := hnumAbs
+            _ ≤ (2 : ℝ) ^ Q := hArgPow
+            _ = (1 : ℝ) * (2 : ℝ) ^ Q := by ring
+        have hfirst :
+            |((-(piFx p0) * m : ℤ) : ℝ)| ≤
+              (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+          calc
+            _ = |(piFx p0 : ℝ)| * |(m : ℝ)| := by
+              push_cast
+              rw [abs_mul, abs_neg]
+            _ ≤ (24 * (2 : ℝ) ^ Q) *
+                  ((C : ℝ) * (2 : ℝ) ^ Q) :=
+              mul_le_mul hpiQ hm (abs_nonneg _) (by positivity)
+            _ = (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+              rw [show 2 * Q = Q + Q by omega, ← pow_add]
+              push_cast
+              ring
+        have hsecond :
+            |((-(piFx p0) * m *
+                GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+          calc
+            _ = |((-(piFx p0) * m : ℤ) : ℝ)| *
+                  |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| := by
+              push_cast
+              rw [abs_mul]
+            _ ≤ ((24 * C : ℕ) * (2 : ℝ) ^ (2 * Q)) *
+                  ((1 : ℝ) * (2 : ℝ) ^ Q) :=
+              mul_le_mul hfirst hnumQ (abs_nonneg _) (by positivity)
+            _ = (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+              rw [show 3 * Q = (2 * Q) + Q by omega, ← pow_add]
+              push_cast
+              ring
+        exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+          (-(piFx p0) * m *
+            GFx.bumpMassGridNumerator r pArg j)
+          (24 * C) (3 * Q) hsecond)
+      (by
+        exact highBandEtaSpectralRdivGRawBitLength_bounds
+          (-(piFx p0) * m * GFx.bumpMassGridNumerator r pArg j)
+          ((2 : ℤ) ^ pArg) (24 * C) 1 (3 * Q)
+          (by
+            have hpi := highBandEtaSpectralPiFx_abs_le p0 hp0
+            have hpow : (2 : ℝ) ^ p0 ≤ (2 : ℝ) ^ Q := by
+              exact_mod_cast
+                (Nat.pow_le_pow_right (by norm_num : 0 < 2) hp0Q)
+            have hpiQ :
+                |(piFx p0 : ℝ)| ≤ 24 * (2 : ℝ) ^ Q := by
+              calc
+                _ ≤ 24 * (2 : ℝ) ^ p0 := hpi
+                _ ≤ 24 * (2 : ℝ) ^ Q :=
+                  mul_le_mul_of_nonneg_left hpow (by norm_num)
+            have hpoint := bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
+            have hpointAbs : |bumpMassGridPoint r pArg j| ≤ 1 :=
+              abs_le.mpr hpoint
+            have hpointEq := bumpMassGridPoint_eq_numerator_div r pArg j
+            rw [hpointEq] at hpointAbs
+            have hdenPos : 0 < (2 : ℝ) ^ pArg := by positivity
+            have hdiv :
+                |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| /
+                  (2 : ℝ) ^ pArg ≤ 1 := by
+              simpa [abs_div, abs_of_pos hdenPos] using hpointAbs
+            have hnumAbs :
+                |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+                  (2 : ℝ) ^ pArg :=
+              (div_le_iff₀ hdenPos).1 hdiv
+            have hArgPow : (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ Q := by
+              exact_mod_cast
+                (Nat.pow_le_pow_right (by norm_num : 0 < 2) hArgQ)
+            have hnumQ :
+                |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+                  (1 : ℝ) * (2 : ℝ) ^ Q := by
+              calc
+                _ ≤ (2 : ℝ) ^ pArg := hnumAbs
+                _ ≤ (2 : ℝ) ^ Q := hArgPow
+                _ = (1 : ℝ) * (2 : ℝ) ^ Q := by ring
+            have hfirst :
+                |((-(piFx p0) * m : ℤ) : ℝ)| ≤
+                  (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+              calc
+                _ = |(piFx p0 : ℝ)| * |(m : ℝ)| := by
+                  push_cast
+                  rw [abs_mul, abs_neg]
+                _ ≤ (24 * (2 : ℝ) ^ Q) *
+                      ((C : ℝ) * (2 : ℝ) ^ Q) :=
+                  mul_le_mul hpiQ hm (abs_nonneg _) (by positivity)
+                _ = (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+                  rw [show 2 * Q = Q + Q by omega, ← pow_add]
+                  push_cast
+                  ring
+            have hsecond :
+                |((-(piFx p0) * m *
+                    GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+                  (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+              calc
+                _ = |((-(piFx p0) * m : ℤ) : ℝ)| *
+                      |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| := by
+                  push_cast
+                  rw [abs_mul]
+                _ ≤ ((24 * C : ℕ) * (2 : ℝ) ^ (2 * Q)) *
+                      ((1 : ℝ) * (2 : ℝ) ^ Q) :=
+                  mul_le_mul hfirst hnumQ (abs_nonneg _) (by positivity)
+                _ = (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+                  rw [show 3 * Q = (2 * Q) + Q by omega, ← pow_add]
+                  push_cast
+                  ring
+            exact hsecond)
+          (by
+            have hArgExp : pArg ≤ 3 * Q := by omega
+            have hpow : (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ (3 * Q) := by
+              exact_mod_cast
+                (Nat.pow_le_pow_right (by norm_num : 0 < 2) hArgExp)
+            have hcast :
+                (((2 : ℤ) ^ pArg : ℤ) : ℝ) = (2 : ℝ) ^ pArg := by
+              push_cast
+              rfl
+            rw [hcast, abs_of_nonneg (by positivity)]
+            calc
+              (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ (3 * Q) := hpow
+              _ = (1 : ℝ) * (2 : ℝ) ^ (3 * Q) := by ring))
+      (by
+        have hpi := highBandEtaSpectralPiFx_abs_le p0 hp0
+        have hpow : (2 : ℝ) ^ p0 ≤ (2 : ℝ) ^ Q := by
+          exact_mod_cast
+            (Nat.pow_le_pow_right (by norm_num : 0 < 2) hp0Q)
+        have hpiQ :
+            |(piFx p0 : ℝ)| ≤ 24 * (2 : ℝ) ^ Q := by
+          calc
+            _ ≤ 24 * (2 : ℝ) ^ p0 := hpi
+            _ ≤ 24 * (2 : ℝ) ^ Q :=
+              mul_le_mul_of_nonneg_left hpow (by norm_num)
+        have hpoint := bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
+        have hpointAbs : |bumpMassGridPoint r pArg j| ≤ 1 :=
+          abs_le.mpr hpoint
+        have hpointEq := bumpMassGridPoint_eq_numerator_div r pArg j
+        rw [hpointEq] at hpointAbs
+        have hdenPos : 0 < (2 : ℝ) ^ pArg := by positivity
+        have hdiv :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| /
+              (2 : ℝ) ^ pArg ≤ 1 := by
+          simpa [abs_div, abs_of_pos hdenPos] using hpointAbs
+        have hnumAbs :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (2 : ℝ) ^ pArg :=
+          (div_le_iff₀ hdenPos).1 hdiv
+        have hnumQ :
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (1 : ℝ) * (2 : ℝ) ^ Q := by
+          have hArgPow : (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ Q := by
+            exact_mod_cast
+              (Nat.pow_le_pow_right (by norm_num : 0 < 2) hArgQ)
+          calc
+            _ ≤ (2 : ℝ) ^ pArg := hnumAbs
+            _ ≤ (2 : ℝ) ^ Q := hArgPow
+            _ = (1 : ℝ) * (2 : ℝ) ^ Q := by ring
+        have hfirst :
+            |((-(piFx p0) * m : ℤ) : ℝ)| ≤
+              (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+          calc
+            _ = |(piFx p0 : ℝ)| * |(m : ℝ)| := by
+              push_cast
+              rw [abs_mul, abs_neg]
+            _ ≤ (24 * (2 : ℝ) ^ Q) *
+                  ((C : ℝ) * (2 : ℝ) ^ Q) :=
+              mul_le_mul hpiQ hm (abs_nonneg _) (by positivity)
+            _ = (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+              rw [show 2 * Q = Q + Q by omega, ← pow_add]
+              push_cast
+              ring
+        have hsecond :
+            |((-(piFx p0) * m *
+                GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+              (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+          calc
+            _ = |((-(piFx p0) * m : ℤ) : ℝ)| *
+                  |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| := by
+              push_cast
+              rw [abs_mul]
+            _ ≤ ((24 * C : ℕ) * (2 : ℝ) ^ (2 * Q)) *
+                  ((1 : ℝ) * (2 : ℝ) ^ Q) :=
+              mul_le_mul hfirst hnumQ (abs_nonneg _) (by positivity)
+            _ = (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+              rw [show 3 * Q = (2 * Q) + Q by omega, ← pow_add]
+              push_cast
+              ring
+        exact highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
+          (highBandEtaSpectralPhaseNumerator p0 r pArg j m)
+          (24 * C) (3 * Q)
+          (by
+            have hround :=
+              highBandEtaSpectralRdivGAbs_le
+                (-(piFx p0) * m * GFx.bumpMassGridNumerator r pArg j)
+                ((2 : ℤ) ^ pArg) (by positivity)
+            have hdenReal : 1 ≤ (((2 : ℤ) ^ pArg : ℤ) : ℝ) := by
+              have hnat : 1 ≤ 2 ^ pArg := by positivity
+              exact_mod_cast hnat
+            calc
+              |((highBandEtaSpectralPhaseNumerator p0 r pArg j m : ℤ) : ℝ)|
+                  ≤ |((-(piFx p0) * m *
+                        GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| /
+                        (((2 : ℤ) ^ pArg : ℤ) : ℝ) + 1 := by
+                    simpa [highBandEtaSpectralPhaseNumerator] using hround
+              _ ≤ (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) + 1 := by
+                    exact add_le_add
+                      (div_le_self hsecond hdenReal) le_rfl))
+      ⟩ := by
+  have hpi := highBandEtaSpectralPiFx_abs_le p0 hp0
+  have hp0pow : (2 : ℝ) ^ p0 ≤ (2 : ℝ) ^ Q := by
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by norm_num : 0 < 2) hp0Q)
+  have hpiQ : |(piFx p0 : ℝ)| ≤ 24 * (2 : ℝ) ^ Q := by
+    calc
+      _ ≤ 24 * (2 : ℝ) ^ p0 := hpi
+      _ ≤ 24 * (2 : ℝ) ^ Q :=
+        mul_le_mul_of_nonneg_left hp0pow (by norm_num)
+  have hpoint := bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
+  have hpointAbs : |bumpMassGridPoint r pArg j| ≤ 1 :=
+    abs_le.mpr hpoint
+  have hpointEq := bumpMassGridPoint_eq_numerator_div r pArg j
+  rw [hpointEq] at hpointAbs
+  have hargPos : 0 < (2 : ℝ) ^ pArg := by positivity
+  have hUdiv :
+      |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| /
+        (2 : ℝ) ^ pArg ≤ 1 := by
+    simpa [abs_div, abs_of_pos hargPos] using hpointAbs
+  have hU :
+      |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+        (2 : ℝ) ^ pArg :=
+    (div_le_iff₀ hargPos).1 hUdiv
+  have hUQ : |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+      (1 : ℝ) * (2 : ℝ) ^ Q := by
+    have hargPow : (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ Q := by
+      exact_mod_cast
+        (Nat.pow_le_pow_right (by norm_num : 0 < 2) hArgQ)
+    calc
+      _ ≤ (2 : ℝ) ^ pArg := hU
+      _ ≤ (2 : ℝ) ^ Q := hargPow
+      _ = (1 : ℝ) * (2 : ℝ) ^ Q := by ring
+  have hpiBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (piFx p0) 24 Q hpiQ
+  have hmBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      m C Q hm
+  have hUBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_pow
+      (GFx.bumpMassGridNumerator r pArg j) pArg hU
+  have hfirst :
+      |((-(piFx p0) * m : ℤ) : ℝ)| ≤
+        (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+    calc
+      _ = |(piFx p0 : ℝ)| * |(m : ℝ)| := by
+        push_cast
+        rw [abs_mul, abs_neg]
+      _ ≤ (24 * (2 : ℝ) ^ Q) *
+            ((C : ℝ) * (2 : ℝ) ^ Q) :=
+        mul_le_mul hpiQ hm (abs_nonneg _) (by positivity)
+      _ = (24 * C : ℕ) * (2 : ℝ) ^ (2 * Q) := by
+        rw [show 2 * Q = Q + Q by omega, ← pow_add]
+        push_cast
+        ring
+  have hsecond :
+      |((-(piFx p0) * m *
+          GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| ≤
+        (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+    calc
+      _ = |((-(piFx p0) * m : ℤ) : ℝ)| *
+            |((GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| := by
+        push_cast
+        rw [abs_mul]
+      _ ≤ ((24 * C : ℕ) * (2 : ℝ) ^ (2 * Q)) *
+            ((1 : ℝ) * (2 : ℝ) ^ Q) :=
+        mul_le_mul hfirst hUQ (abs_nonneg _) (by positivity)
+      _ = (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) := by
+        rw [show 3 * Q = (2 * Q) + Q by omega, ← pow_add]
+        push_cast
+        ring
+  have hfirstBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (-(piFx p0) * m) (24 * C) (2 * Q) hfirst
+  have hsecondBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+      (-(piFx p0) * m *
+        GFx.bumpMassGridNumerator r pArg j)
+      (24 * C) (3 * Q) hsecond
+  have hdenPos : (0 : ℤ) < (2 : ℤ) ^ pArg := by positivity
+  have hraw :=
+    highBandEtaSpectralRdivGRawBitLength_bounds
+      (-(piFx p0) * m * GFx.bumpMassGridNumerator r pArg j)
+      ((2 : ℤ) ^ pArg) (24 * C) 1 (3 * Q) hsecond
+      (by
+        have hargExp : pArg ≤ 3 * Q := by omega
+        have hargPow : (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ (3 * Q) := by
+          exact_mod_cast
+            (Nat.pow_le_pow_right (by norm_num : 0 < 2) hargExp)
+        have hargCast :
+            (((2 : ℤ) ^ pArg : ℤ) : ℝ) = (2 : ℝ) ^ pArg := by
+          push_cast
+          rfl
+        rw [hargCast, abs_of_nonneg (by positivity)]
+        calc
+          (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ (3 * Q) := hargPow
+          _ = (1 : ℝ) * (2 : ℝ) ^ (3 * Q) := by ring)
+  have hround :=
+    highBandEtaSpectralRdivGAbs_le
+      (-(piFx p0) * m * GFx.bumpMassGridNumerator r pArg j)
+      ((2 : ℤ) ^ pArg) hdenPos
+  have hdenReal : 1 ≤ (((2 : ℤ) ^ pArg : ℤ) : ℝ) := by
+    have hnat : 1 ≤ 2 ^ pArg := by positivity
+    exact_mod_cast hnat
+  have hphaseBound :
+      |((highBandEtaSpectralPhaseNumerator p0 r pArg j m : ℤ) : ℝ)| ≤
+        (24 * C : ℕ) * (2 : ℝ) ^ (3 * Q) + 1 := by
+    calc
+      _ ≤ |((-(piFx p0) * m *
+            GFx.bumpMassGridNumerator r pArg j : ℤ) : ℝ)| /
+              (((2 : ℤ) ^ pArg : ℤ) : ℝ) + 1 := by
+        simpa [highBandEtaSpectralPhaseNumerator] using hround
+      _ ≤ _ := add_le_add (div_le_self hsecond hdenReal) le_rfl
+  have hphaseBits :=
+    highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow_add_one
+      (highBandEtaSpectralPhaseNumerator p0 r pArg j m)
+      (24 * C) (3 * Q) hphaseBound
+  have hrawBitsDen :
+      highBandEtaSpectralRdivGRawBitLength_bounds
+        (-(piFx p0) * m * GFx.bumpMassGridNumerator r pArg j)
+        ((2 : ℤ) ^ pArg) (24 * C) 1 (3 * Q) hsecond
+        (by
+          have hargExp : pArg ≤ 3 * Q := by omega
+          have hargPow : (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ (3 * Q) := by
+            exact_mod_cast
+              (Nat.pow_le_pow_right (by norm_num : 0 < 2) hargExp)
+          have hargCast :
+              (((2 : ℤ) ^ pArg : ℤ) : ℝ) = (2 : ℝ) ^ pArg := by
+            push_cast
+            rfl
+          rw [hargCast, abs_of_nonneg (by positivity)]
+          calc
+            (2 : ℝ) ^ pArg ≤ (2 : ℝ) ^ (3 * Q) := hargPow
+            _ = (1 : ℝ) * (2 : ℝ) ^ (3 * Q) := by ring)
+  exact ⟨hpiBits, hmBits, hUBits, hfirstBits, hsecondBits,
+    hrawBitsDen, hphaseBits⟩
+
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
 theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
