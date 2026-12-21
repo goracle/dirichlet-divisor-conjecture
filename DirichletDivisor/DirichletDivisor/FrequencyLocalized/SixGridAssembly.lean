@@ -30,7 +30,10 @@ theorem sixOffsetPoly_eval (S : ℕ) (d1 d2 d3 : ℝ) (e : ℕ → ℝ) (x : ℝ
     (sixOffsetPoly S d1 d2 d3 e).eval x =
       d1 * x + d2 * x ^ 2 + d3 * x ^ 3 + ∑ s ∈ Finset.range S, e s * x ^ (s + 4) := by
   unfold sixOffsetPoly
-  rw [Polynomial.eval_add, cubicOffsetPoly_eval, Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_add, cubicOffsetPoly_eval]
+  first
+    | rw [Polynomial.eval_finsetSum]
+    | rw [Polynomial.eval_finset_sum]
   simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
 
 theorem sixOffset_phase_le (N S : ℕ) (d1 d2 d3 c : ℝ) (e : ℕ → ℝ)

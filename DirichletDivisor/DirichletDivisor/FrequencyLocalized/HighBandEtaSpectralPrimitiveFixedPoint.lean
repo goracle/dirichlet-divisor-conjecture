@@ -24,9 +24,11 @@ theorem val_highBandEtaSpectralPiModeDenominator
     val q (highBandEtaSpectralPiModeDenominator q m) =
       (((m : ℝ) * (piFx q : ℝ) / (2 : ℝ) ^ q : ℝ) : ℂ) := by
   apply Complex.ext
-  · simp [val, highBandEtaSpectralPiModeDenominator]
-    ring
-  · simp [val, highBandEtaSpectralPiModeDenominator]
+  · rw [Complex.ofReal_re]
+    simp [val, highBandEtaSpectralPiModeDenominator]
+    try ring
+  · rw [Complex.ofReal_im]
+    simp [val, highBandEtaSpectralPiModeDenominator]
 
 /-- The Machin approximation to pi is above 2 at every precision q >= 8.
 The crude bound 20(q+1) <= 2^q is sufficient. -/
@@ -61,8 +63,11 @@ theorem piFx_pos_of_eight_le
     (q : ℕ) (hq : 8 ≤ q) : 0 < piFx q := by
   have hden : 0 < (2 : ℝ) ^ q := by positivity
   have hscaled := piFx_scaled_gt_two q hq
-  have hreal : 0 < (piFx q : ℝ) :=
-    (lt_div_iff₀ hden).1 (by linarith)
+  have hreal : 0 < (piFx q : ℝ) := by
+    by_contra hneg
+    push Not at hneg
+    have h2 := div_nonpos_of_nonpos_of_nonneg hneg hden.le
+    linarith
   exact_mod_cast hreal
 
 /-- The rounded reciprocal of πm, represented at scale 2^-q. It uses the
@@ -87,8 +92,12 @@ theorem highBandEtaSpectralInversePiMode_error
   have hmR : 0 < (m : ℝ) := by exact_mod_cast hm
   have hmOne : 1 ≤ (m : ℝ) := by exact_mod_cast (show 1 ≤ m by omega)
   have hpiApprox := piFx_scaled_gt_two q hq
-  have hpiReal : 0 < (piFx q : ℝ) :=
-    (lt_div_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ q)).1 (by linarith)
+  have hpiReal : 0 < (piFx q : ℝ) := by
+    have hden2 : (0 : ℝ) < (2 : ℝ) ^ q := by positivity
+    by_contra hneg
+    push Not at hneg
+    have h2 := div_nonpos_of_nonpos_of_nonneg hneg hden2.le
+    linarith
   have hmInt : 0 < (m : ℤ) := by exact_mod_cast hm
   have hpiInt : 0 < piFx q := piFx_pos_of_eight_le q hq
   have hdenInt : 0 < d.re * d.re + d.im * d.im := by
