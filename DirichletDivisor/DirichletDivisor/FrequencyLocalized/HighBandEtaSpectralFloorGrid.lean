@@ -1788,5 +1788,132 @@ theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
     _ = (12 * Real.pi + 4 * highBandAliasFourierConstant) /
           (N : ℝ) ^ 4 := by ring
 
+
+
+/-- The generated kernel-node weight error is bounded by
+2^27·2^(-3 log₂N): the primitive accumulator contributes 2^22,
+and the analytic truncation tail is absorbed in the same scale. -/
+theorem highBandEtaSpectralKernelNodeWeightErrorBound_le
+    (N : ℕ) (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
+    highBandEtaSpectralKernelNodeWeightErrorBound
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralPiBits N)
+        (highBandEtaSpectralRangeBits N)
+        (highBandEtaSpectralPrimitiveCutoff N) ≤
+      2 ^ 27 / (2 : ℝ) ^
+        (3 * highBandEtaSpectralLogBits N) := by
+  let λ := highBandEtaSpectralLogBits N
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let L := highBandEtaSpectralPrimitiveCutoff N
+  let q := p0 + k + 2
+  let E : ℝ := 1 / (2 : ℝ) ^ (3 * λ)
+  let εP : ℝ :=
+    highBandEtaSpectralPrimitiveFixedPointErrorBound r pArg p0 k L +
+      2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+        (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹))
+  let εR : ℝ := 1 / (2 * (2 : ℝ) ^ q)
+  have hλ : 10 ≤ λ := highBandEtaSpectralLogBits_ge_ten N hN
+  have hfixed :
+      highBandEtaSpectralPrimitiveFixedPointErrorBound r pArg p0 k L ≤
+        2 ^ 22 * E := by
+    simpa [r, pArg, p0, k, L, λ, E,
+      highBandEtaSpectralGridExponent,
+      highBandEtaSpectralArgumentBits,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits,
+      highBandEtaSpectralPrimitiveCutoff] using
+      highBandEtaSpectralPrimitiveFixedPointErrorBound_le N hN hTarget
+  have htailBounds := highBandEtaSpectralLogTailBounds N
+  rcases htailBounds with ⟨hLtail, _hGrid, _hGap⟩
+  have hlog : 0 ≤ Real.log (N : ℝ) := by
+    apply Real.log_nonneg
+    exact_mod_cast (show 1 ≤ N by omega)
+  have hroot : 300 * Real.log (N : ℝ) ≤ Real.sqrt (L : ℝ) := by
+    have hsq :
+        (300 * Real.log (N : ℝ)) ^ 2 ≤ (L : ℝ) := by
+      nlinarith [hLtail]
+    have hsqrt := Real.sq_sqrt (show 0 ≤ (L : ℝ) by positivity)
+    have hnonneg := Real.sqrt_nonneg (L : ℝ)
+    nlinarith
+  have hFourierTail :
+      (2 : ℝ) ^ 18 * Real.exp (-Real.sqrt (L : ℝ)) ≤ E := by
+    dsimp [E]
+    apply highBandEtaSpectral_exp_coeff_le_inv_dyadic
+      N 300 18 (3 * λ) hN (Real.sqrt (L : ℝ)) _
+    · linarith
+    · omega
+  have hseries :
+      0 ≤ (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) ∧
+      (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) ≤ 2 :=
+    ⟨tsum_nonneg (fun j => by positivity),
+      highBandEtaSpectralReciprocalSquareSeries_le_two⟩
+  have htail :
+      2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) ≤ E := by
+    calc
+      2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹))
+        ≤ 2 ^ 18 * Real.exp (-Real.sqrt (L : ℝ)) :=
+          mul_le_mul_of_nonneg_left hseries.2 (by positivity)
+      _ ≤ E := hFourierTail
+  have hP : εP ≤ 2 ^ 23 * E := by
+    dsimp [εP]
+    calc
+      _ ≤ 2 ^ 22 * E + E := add_le_add hfixed htail
+      _ ≤ 2 ^ 23 * E := by nlinarith
+  have hq : q = 52 * λ + 14 := by
+    dsimp [q, p0, k, highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits]
+    omega
+  have hqPow : (2 : ℝ) ^ (3 * λ) ≤ (2 : ℝ) ^ q := by
+    have hqNat : 3 * λ ≤ q := by rw [hq]; omega
+    exact_mod_cast
+      (Nat.pow_le_pow_right (by omega : 0 < 2) hqNat)
+  have hround : 1 / (2 : ℝ) ^ q ≤ E := by
+    dsimp [E]
+    exact one_div_le_one_div_of_le (by positivity) hqPow
+  have hR : 0 ≤ εR ∧ εR ≤ E := by
+    constructor
+    · dsimp [εR]
+      positivity
+    · dsimp [εR, E]
+      apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+        2 * (2 : ℝ) ^ q)).2
+      nlinarith [hqPow]
+  have hfactor : 9 / 4 + εR ≤ 4 := by
+    have hsmall : εR ≤ 1 := by
+      exact le_trans hR.2 (by
+        have hpow : 1 ≤ (2 : ℝ) ^ (3 * λ) := by positivity
+        dsimp [E]
+        apply (div_le_one (by positivity)).2
+        linarith)
+    linarith
+  change
+    1 / (2 : ℝ) ^ q + 2 * εP * (9 / 4 + εR) + εR ≤
+      2 ^ 27 * E
+  have hmain :
+      2 * εP * (9 / 4 + εR) ≤ 2 * (2 ^ 23 * E) * 4 := by
+    calc
+      2 * εP * (9 / 4 + εR)
+          ≤ 2 * (2 ^ 23 * E) * (9 / 4 + εR) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hP (by norm_num))
+          (by positivity)
+      _ ≤ 2 * (2 ^ 23 * E) * 4 :=
+        mul_le_mul_of_nonneg_left hfactor (by positivity)
+  calc
+    1 / (2 : ℝ) ^ q + 2 * εP * (9 / 4 + εR) + εR
+        ≤ E + 2 * (2 ^ 23 * E) * 4 + E :=
+      add_le_add (add_le_add hround hmain) hR.2
+    _ ≤ 2 ^ 27 * E := by nlinarith
+    _ = 2 ^ 27 / (2 : ℝ) ^
+          (3 * highBandEtaSpectralLogBits N) := by
+        rfl
+
 end ThreeTen
 end DirichletDivisor
