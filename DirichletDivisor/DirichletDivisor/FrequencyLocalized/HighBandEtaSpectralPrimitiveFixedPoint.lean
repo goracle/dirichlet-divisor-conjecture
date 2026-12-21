@@ -1170,5 +1170,75 @@ theorem highBandEtaSpectralNegativeModeTermFixedPoint_product_error
   simpa [A, B, C, εs, εc, q, highBandEtaSpectralModeScalarError] using
     hgeneric
 
+
+
+/-! ## Exact identification with the analytic Fourier antiderivative -/
+
+/-- For a positive frequency m, the Fourier antiderivative factor from
+the period-two circle is exactly -i/(πm). -/
+theorem highBandEtaSpectralPrimitiveMode_pos_factor
+    (m : ℕ) (hm : 0 < m) :
+    (highBandEtaPeriod : ℂ) /
+        (-2 * Real.pi * Complex.I * (-(m : ℤ) : ℂ)) =
+      -Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ) := by
+  have hmC : (m : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt hm)
+  have hpiC : (Real.pi : ℂ) ≠ 0 := by
+    exact_mod_cast Real.pi_ne_zero
+  simp only [highBandEtaPeriod]
+  push_cast
+  field_simp [hmC, hpiC, Complex.I_ne_zero]
+  ring
+
+/-- For a negative frequency -m, the Fourier antiderivative factor is
+exactly +i/(πm). -/
+theorem highBandEtaSpectralPrimitiveMode_neg_factor
+    (m : ℕ) (hm : 0 < m) :
+    (highBandEtaPeriod : ℂ) /
+        (-2 * Real.pi * Complex.I * (-( -(m : ℤ)) : ℂ)) =
+      Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ) := by
+  have hmC : (m : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt hm)
+  have hpiC : (Real.pi : ℂ) ≠ 0 := by
+    exact_mod_cast Real.pi_ne_zero
+  simp only [highBandEtaPeriod]
+  push_cast
+  field_simp [hmC, hpiC, Complex.I_ne_zero]
+  ring
+
+/-- The exact analytic positive-mode primitive agrees with the continuous
+product targeted by the generated fixed-point term. -/
+theorem highBandEtaSpectralPrimitiveMode_pos_eq
+    (m : ℕ) (hm : 0 < m) (x : ℝ) :
+    highBandEtaSpectralPrimitiveMode (m : ℤ) x =
+      highBandEtaPeriodicFourierCoeff (m : ℤ) *
+        (-Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)) *
+        (AddCircle.fourier (m : ℤ)
+            (x : AddCircle highBandEtaPeriod) -
+          AddCircle.fourier (m : ℤ)
+            ((-1 : ℝ) : AddCircle highBandEtaPeriod)) := by
+  have hmne : (m : ℤ) ≠ 0 := by omega
+  unfold highBandEtaSpectralPrimitiveMode
+  rw [if_neg hmne, highBandEtaSpectralPrimitiveMode_pos_factor m hm]
+  simp only [smul_eq_mul]
+  ring
+
+/-- The exact analytic negative-mode primitive agrees with the continuous
+product targeted by the generated fixed-point term. -/
+theorem highBandEtaSpectralPrimitiveMode_neg_eq
+    (m : ℕ) (hm : 0 < m) (x : ℝ) :
+    highBandEtaSpectralPrimitiveMode (-(m : ℤ)) x =
+      highBandEtaPeriodicFourierCoeff (-(m : ℤ)) *
+        (Complex.I * (((Real.pi * (m : ℝ))⁻¹ : ℝ) : ℂ)) *
+        (AddCircle.fourier (-(m : ℤ))
+            (x : AddCircle highBandEtaPeriod) -
+          AddCircle.fourier (-(m : ℤ))
+            ((-1 : ℝ) : AddCircle highBandEtaPeriod)) := by
+  have hmne : (-(m : ℤ)) ≠ 0 := by omega
+  unfold highBandEtaSpectralPrimitiveMode
+  rw [if_neg hmne, highBandEtaSpectralPrimitiveMode_neg_factor m hm]
+  simp only [smul_eq_mul]
+  ring
+
 end ThreeTen
 end DirichletDivisor
