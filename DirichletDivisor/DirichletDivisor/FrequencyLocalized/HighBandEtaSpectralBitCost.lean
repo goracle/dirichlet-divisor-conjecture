@@ -642,6 +642,78 @@ theorem highBandEtaSpectralBumpMassGridSample_coordinateMagnitude_le
     exact highBandEtaSpectralBumpDyadicFixed_coordinateMagnitude_le
       pArg q (GFx.bumpMassGridNumerator r pArg j) hqp hU hbudget
 
+/-- Once the strict interior bound for the integer grid numerators
+is supplied, the preceding bump-sample estimates instantiate the complete
+fixed-point bump-mass table bound. -/
+theorem highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le_of_grid_bound
+    (r pArg q : ℕ) (hrq : r ≤ q)
+    (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hgrid : ∀ j, j < 2 ^ (r + 1) →
+      GFx.bumpMassGridNumerator r pArg j *
+          GFx.bumpMassGridNumerator r pArg j <
+        (2 : ℤ) ^ (2 * pArg)) :
+    highBandEtaSpectralCoordinateMagnitude
+        (GFx.bumpMassFixed r pArg q) ≤
+      2 * (2 ^ (r + 1) : ℝ) * (2 : ℝ) ^ q + 1 := by
+  apply highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le
+    r pArg q hrq
+  intro j hj
+  exact highBandEtaSpectralBumpMassGridSample_coordinateMagnitude_le
+    r pArg q j hqp (hgrid j hj) hbudget
+
+/-- The reciprocal-normalization word has bounded coordinates whenever
+the certified mass error is at most 1/8. The lower bound bumpMass≥1/4
+keeps the inverse a fixed-size real number. -/
+theorem highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
+    (q : ℕ) (massFixed : GFx) (εM : ℝ)
+    (hεM : 0 ≤ εM) (hsmall : εM ≤ 1 / 8)
+    (hmass :
+      ‖GFx.val q massFixed - (bumpMass : ℂ)‖ ≤ εM) :
+    highBandEtaSpectralCoordinateMagnitude
+        (GFx.bumpMassInvFixed q massFixed) ≤
+      9 * (2 : ℝ) ^ q := by
+  have hinvErr := GFx.bumpMassInvFixed_error
+    q massFixed εM hεM hsmall hmass
+  have hmassPos : 0 < bumpMass := bumpMass_pos
+  have hmassLower : 1 / 4 ≤ bumpMass := bumpMass_ge
+  have htargetNorm : ‖(bumpMass⁻¹ : ℂ)‖ ≤ 4 := by
+    rw [Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (inv_pos hmassPos)]
+    apply (inv_le_iff₀ hmassPos).2
+    nlinarith [hmassLower]
+  have hpow : 1 ≤ (2 : ℝ) ^ q :=
+    one_le_pow₀ (by norm_num)
+  have hround :
+      1 / (2 * (2 : ℝ) ^ q) ≤ 1 / 2 := by
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+      2 * (2 : ℝ) ^ q)).2
+    nlinarith [hpow]
+  have hmassError : 32 * εM ≤ 4 :=
+    mul_le_mul_of_nonneg_left hsmall (by norm_num)
+  have herror :
+      ‖GFx.val q (GFx.bumpMassInvFixed q massFixed) -
+        (bumpMass⁻¹ : ℂ)‖ ≤ 5 := by
+    calc
+      _ ≤ 1 / (2 * (2 : ℝ) ^ q) + 32 * εM := hinvErr
+      _ ≤ 1 / 2 + 4 := add_le_add hround hmassError
+      _ ≤ 5 := by norm_num
+  have hvalNorm :
+      ‖GFx.val q (GFx.bumpMassInvFixed q massFixed)‖ ≤ 9 := by
+    calc
+      _ = ‖(bumpMass⁻¹ : ℂ) +
+          (GFx.val q (GFx.bumpMassInvFixed q massFixed) -
+            (bumpMass⁻¹ : ℂ))‖ := by congr 1; ring
+      _ ≤ ‖(bumpMass⁻¹ : ℂ)‖ +
+          ‖GFx.val q (GFx.bumpMassInvFixed q massFixed) -
+            (bumpMass⁻¹ : ℂ)‖ := norm_add_le _ _
+      _ ≤ 4 + 5 := add_le_add htargetNorm herror
+      _ = 9 := by norm_num
+  exact highBandEtaSpectralCoordinateMagnitude_le_of_val_norm
+    q (GFx.bumpMassInvFixed q massFixed) 9 hvalNorm
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
