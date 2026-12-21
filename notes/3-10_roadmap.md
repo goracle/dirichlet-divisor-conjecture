@@ -8,11 +8,13 @@
 > `FixedPointBumpMass.lean` is imported transitively through
 > `FixedPointBumpMassFourier.lean`; its older abstract Riemann-error interface
 > is bypassed by the concrete Fourier-alias theorem. The post-baseline spectral source delta adds
-> `HighBandEtaSpectralPrimitive.lean` and `HighBandEtaSpectralDFT.lean`,
-> with both umbrella imports. It contains the two-sided coefficient-tail sum
-> bound and an exact finite-DFT alias identity for the translated eta grid.
-> This spectral delta has not yet been included in the user's confirmed
-> green build.
+> `HighBandEtaSpectralPrimitive.lean`, `HighBandEtaSpectralDFT.lean`,
+> and `HighBandEtaSpectralFixedPoint.lean), all imported by the umbrella.
+> It contains the two-sided coefficient-tail sum bound, exact finite-DFT
+> alias identity and dyadic eta-sample identification, plus a fixed-point
+> phase evaluator with an explicit pi/rounding/repeated-squaring error bound
+> against the `AddCircle.fourier` character. This spectral delta has not yet
+> been included in the user's confirmed green build.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
@@ -149,11 +151,14 @@
 > target is now explicit, not an informal sampling proposal. The theorem
 > `highBandEtaSpectralGridCoefficient_eq_dyadic_eta_sum` further identifies
 > this DFT with the exact `bumpMassGridPoint` eta samples on the power-of-two
-> grid already used by the fixed-point evaluator. Still open: bound the
-> noncentral aliases uniformly for |m|≤L using the summed-tail estimate,
-> replace exact samples by the existing fixed-point eta table with a certified
-> DFT arithmetic error, and prove the termwise integrated-Fourier primitive
-> identity and its uniform truncation error.
+> grid already used by the fixed-point evaluator. The new
+> `highBandEtaSpectralFixedPointPhase` uses the same grid's integer numerator,
+> fixed-point pi and range-reduced exponential; its error theorem is stated
+> directly against the `AddCircle.fourier` character. Still open: combine the
+> fixed-point eta and phase samples into a fully normalized finite DFT with a
+> summed arithmetic error, bound noncentral aliases uniformly for |m|≤L, and
+> prove the termwise integrated-Fourier primitive identity and its uniform
+> truncation error.
 >
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
