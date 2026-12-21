@@ -1,0 +1,315 @@
+module
+
+public import DirichletDivisor.FrequencyLocalized.HighBandEtaSpectralDFT
+
+@[expose] public section
+
+namespace DirichletDivisor
+namespace ThreeTen
+
+open GFx
+
+/-- The rounded integer numerator for the DFT character
+`exp(-pi * I * m * x_j)`, where `x_j` is the j-th dyadic eta point.
+The integer numerator of x_j is exactly `bumpMassGridNumerator`. -/
+def highBandEtaSpectralPhaseNumerator
+    (p0 r pArg j : ℕ) (m : ℤ) : ℤ :=
+  rdivG
+    (-(piFx p0) * m * bumpMassGridNumerator r pArg j)
+    ((2 : ℤ) ^ pArg)
+
+/-- A DFT character at a dyadic eta node, evaluated by a range-reduced
+fixed-point exponential followed by k rounded squarings. -/
+def highBandEtaSpectralFixedPointPhase
+    (p0 k r pArg j : ℕ) (m : ℤ) : GFx :=
+  squareN (p0 + k + 2) k
+    (expIwide (p0 + k)
+      (highBandEtaSpectralPhaseNumerator p0 r pArg j m))
+
+/-- Exact rational coordinate of a mass-grid point, expressed using the
+integer that is already fed to the normalized eta evaluator. -/
+theorem bumpMassGridPoint_eq_numerator_div
+    (r pArg j : ℕ) :
+    bumpMassGridPoint r pArg j =
+      (bumpMassGridNumerator r pArg j : ℝ) / 2 ^ pArg := by
+  simp [bumpMassGridPoint]
+
+/-- The dyadic mass-grid points are all in the closed interval [-1,1]. -/
+theorem bumpMassGridPoint_mem_unit_interval
+    (r pArg j : ℕ) (hrArg : r ≤ pArg)
+    (hj : j < 2 ^ (r + 1)) :
+    -1 ≤ bumpMassGridPoint r pArg j ∧
+      bumpMassGridPoint r pArg j ≤ 1 := by
+  rw [bumpMassGridPoint_eq_uniform r pArg j hrArg]
+  have hjR : (j : ℝ) < (2 : ℝ) ^ (r + 1) := by
+    exact_mod_cast hj
+  have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
+    rw [pow_succ]
+    ring
+  have hden : 0 < (2 : ℝ) ^ r := by positivity
+  constructor
+  · have hnonneg : 0 ≤ (j : ℝ) / (2 : ℝ) ^ r := by positivity
+    linarith
+  · rw [hpow] at hjR
+    have hfrac : (j : ℝ) / (2 : ℝ) ^ r < 2 :=
+      (div_lt_iff₀ hden).2 hjR
+    linarith
+
+/-- One rounded division and the Machin pi certificate give a small-angle
+approximation for every DFT character. The error is uniform in the dyadic
+node; only |m| appears. -/
+theorem highBandEtaSpectralPhaseNumerator_angle_error
+    (p0 r pArg j : ℕ) (m : ℤ)
+    (hrArg : r ≤ pArg) (hj : j < 2 ^ (r + 1)) :
+    |((highBandEtaSpectralPhaseNumerator p0 r pArg j m : ℤ) : ℝ) /
+          2 ^ p0 -
+        (-Real.pi * (m : ℝ) * bumpMassGridPoint r pArg j)| ≤
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) := by
+  let T : ℝ := highBandEtaSpectralPhaseNumerator p0 r pArg j m
+  let x : ℝ := bumpMassGridPoint r pArg j
+  let A : ℝ := (bumpMassGridNumerator r pArg j : ℝ)
+  let D : ℝ := (2 : ℝ) ^ pArg
+  have hDpos : 0 < D := by positivity
+  have hdenInt : (0 : ℤ) < (2 : ℤ) ^ pArg := by positivity
+  have hround :=
+    rdivG_error
+      (-(piFx p0) * m * bumpMassGridNumerator r pArg j)
+      ((2 : ℤ) ^ pArg) hdenInt
+  have hroundCast :
+      |T - (-(piFx p0 : ℝ) * (m : ℝ) * A / D)| ≤ 1 / 2 := by
+    simpa [T, highBandEtaSpectralPhaseNumerator, div_eq_mul_inv,
+      mul_assoc, mul_left_comm, mul_comm] using hround
+  have hx : x = A / D := by
+    dsimp [x, A, D]
+    exact bumpMassGridPoint_eq_numerator_div r pArg j
+  have hscale :
+      (-(piFx p0 : ℝ) * (m : ℝ) * A / D) / 2 ^ p0 =
+        -((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * (A / D) := by
+    field_simp
+    ring
+  have hroundScaled :
+      |T / 2 ^ p0 -
+        (-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x)| ≤
+        1 / (2 * 2 ^ p0) := by
+    rw [hx, ← hscale]
+    rw [← sub_div, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ p0)]
+    calc
+      |T - (-(piFx p0 : ℝ) * (m : ℝ) * A / D)| / 2 ^ p0
+        ≤ (1 / 2) / 2 ^ p0 :=
+          div_le_div_of_nonneg_right hroundCast (by positivity)
+      _ = 1 / (2 * 2 ^ p0) := by ring
+  have hxmem := bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
+  have hxabs : |x| ≤ 1 := by
+    rw [abs_le]
+    constructor <;> linarith
+  have hpi := piFx_error p0
+  have hpiScaled :
+      |(-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x) -
+        (-Real.pi * (m : ℝ) * x)| ≤
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 := by
+    have hfactor :
+        |(-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x) -
+            (-Real.pi * (m : ℝ) * x)| =
+          (|(m : ℝ)| * |x|) *
+            |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi| := by
+      have heq :
+          (-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x) -
+              (-Real.pi * (m : ℝ) * x) =
+            ((m : ℝ) * x) *
+              (Real.pi - (piFx p0 : ℝ) / 2 ^ p0) := by ring
+      rw [heq, abs_mul, abs_mul, abs_neg]
+      ring
+    rw [hfactor]
+    calc
+      (|(m : ℝ)| * |x|) *
+          |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi|
+        ≤ (|(m : ℝ)| * 1) *
+            |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi| :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hxabs (abs_nonneg _))
+            (abs_nonneg _)
+      _ ≤ |(m : ℝ)| *
+            (20 * ((p0 : ℝ) + 1) / 2 ^ p0) :=
+          mul_le_mul_of_nonneg_left hpi (abs_nonneg _)
+      _ = 20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 := by ring
+  calc
+    |T / 2 ^ p0 - (-Real.pi * (m : ℝ) * x)|
+      ≤ |T / 2 ^ p0 -
+            (-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x)| +
+          |(-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x) -
+            (-Real.pi * (m : ℝ) * x)| :=
+        abs_sub_le _ _ _
+    _ ≤ 1 / (2 * 2 ^ p0) +
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 :=
+      add_le_add hroundScaled hpiScaled
+    _ = 20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) := by ring
+
+/-- Certified fixed-point DFT phase. The exponential is initialized after
+k dyadic range-reduction bits and then squared k times, so large mode
+numbers do not require an out-of-range Taylor evaluation. -/
+theorem highBandEtaSpectralFixedPointPhase_error
+    (p0 k r pArg j : ℕ) (m : ℤ)
+    (hrArg : r ≤ pArg) (hj : j < 2 ^ (r + 1))
+    (hRange : 16 * |(m : ℝ)| ≤ 2 ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralFixedPointPhase p0 k r pArg j m) -
+      Complex.exp
+        (Complex.I *
+          ((-Real.pi * (m : ℝ) *
+            bumpMassGridPoint r pArg j : ℝ) : ℂ))‖ ≤
+      realExpSquareError (p0 + k + 2)
+        ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p0 + k + 2)) k +
+        2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) := by
+  let q : ℕ := p0 + k + 2
+  let T : ℤ := highBandEtaSpectralPhaseNumerator p0 r pArg j m
+  let e0 : ℝ :=
+    (18 * ((q : ℝ) + 4) + 4) / 2 ^ q
+  let θ : ℝ :=
+    -Real.pi * (m : ℝ) * bumpMassGridPoint r pArg j
+  have hAngle :=
+    highBandEtaSpectralPhaseNumerator_angle_error
+      p0 r pArg j m hrArg hj
+  have hTbound : |(T : ℝ)| ≤ 4 * 2 ^ (p0 + k) := by
+    have htheta : |θ| ≤ 2 ^ (k + 1) := by
+      dsimp [θ]
+      rw [abs_mul, abs_mul, abs_neg]
+      have hxmem :=
+        bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
+      have hxabs : |bumpMassGridPoint r pArg j| ≤ 1 := by
+        rw [abs_le]
+        constructor <;> linarith
+      have hpi4 : Real.pi ≤ 4 := Real.pi_lt_four.le
+      have hpim : Real.pi * |(m : ℝ)| ≤ 4 * |(m : ℝ)| :=
+        mul_le_mul_of_nonneg_right hpi4 (abs_nonneg _)
+      calc
+        Real.pi * |(m : ℝ)| *
+            |bumpMassGridPoint r pArg j|
+          ≤ 4 * |(m : ℝ)| * 1 :=
+            mul_le_mul hpim hxabs (by positivity) (by positivity)
+        _ ≤ 16 * |(m : ℝ)| := by nlinarith
+        _ ≤ 2 ^ (k + 1) := hRange
+    have hAngleBound :
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 := hAngleSmall
+    have hTscaled :
+        |(T : ℝ) / 2 ^ p0| ≤
+          (2 : ℝ) ^ (k + 1) + 1 := by
+      have h := abs_sub_le
+        ((T : ℝ) / 2 ^ p0) θ
+        (0 : ℝ)
+      have htriangle :
+          |(T : ℝ) / 2 ^ p0| ≤
+            |(T : ℝ) / 2 ^ p0 - θ| + |θ| := by
+        have := abs_sub_abs_le_abs_sub ((T : ℝ) / 2 ^ p0) θ
+        linarith
+      exact le_trans htriangle
+        (add_le_add hAngle htheta)
+    have hpow : (2 : ℝ) ^ (k + 1) + 1 ≤
+        4 * (2 : ℝ) ^ k := by
+      have hk : 1 ≤ (2 : ℝ) ^ k :=
+        one_le_pow₀ (by norm_num)
+      rw [pow_succ]
+      linarith
+    have hfinal : |(T : ℝ) / 2 ^ p0| ≤
+        4 * (2 : ℝ) ^ k :=
+      le_trans hTscaled (by linarith)
+    have hscalePos : 0 < (2 : ℝ) ^ p0 := by positivity
+    have hfinal' :
+        |(T : ℝ)| ≤
+          (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := by
+      have := hfinal
+      rw [abs_div, abs_of_pos hscalePos] at this
+      exact (div_le_iff₀ hscalePos).mp this
+    calc
+      |(T : ℝ)| ≤
+          (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := hfinal'
+      _ = 4 * 2 ^ (p0 + k) := by
+        rw [pow_add]
+        ring
+  have hbase :=
+    expIwide_error (p0 + k) hp0 T hTbound
+  have hbase' :
+      ‖val q (expIwide (p0 + k) T) -
+        Complex.exp
+          (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ))‖ ≤ e0 := by
+    simpa [q, e0] using hbase
+  have he0 : 0 ≤ e0 := by
+    dsimp [e0]
+    positivity
+  have htargetNorm :
+      ‖Complex.exp
+        (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ))‖ = 1 :=
+    norm_exp_I_mul _
+  have hsquare :=
+    squareN_error q k (expIwide (p0 + k) T)
+      (Complex.exp
+        (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ)))
+      e0 (by rw [htargetNorm]) he0 hbase'
+  have htarget :
+      Complex.exp
+          (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ)) ^
+          (2 ^ k) =
+        Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ)) := by
+    rw [← Complex.exp_natCast_mul]
+    congr 1
+    push_cast
+    field_simp [pow_add]
+    ring
+  have hangleSmall' :
+      |(T : ℝ) / 2 ^ p0 - θ| ≤ 1 :=
+    hAngle.trans hAngleSmall
+  have hexpAngle := complexExp_I_angle_sub_le
+    ((T : ℝ) / 2 ^ p0) θ hangleSmall'
+  have hsquare' :
+      ‖val q (squareN q k (expIwide (p0 + k) T)) -
+        Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ))‖ ≤
+        realExpSquareError q e0 k := by
+    rw [htarget] at hsquare
+    exact hsquare
+  have hdef : highBandEtaSpectralFixedPointPhase
+      p0 k r pArg j m =
+        squareN q k (expIwide (p0 + k) T) := by
+    simp [highBandEtaSpectralFixedPointPhase, q, T]
+  rw [hdef]
+  calc
+    ‖val q (squareN q k (expIwide (p0 + k) T)) -
+        Complex.exp (Complex.I * (θ : ℂ))‖
+      ≤ ‖val q (squareN q k (expIwide (p0 + k) T)) -
+            Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ))‖ +
+          ‖Complex.exp
+            (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ)) -
+              Complex.exp (Complex.I * (θ : ℂ))‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ realExpSquareError q e0 k +
+        2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) := by
+          apply add_le_add hsquare'
+          have h2 :
+              2 * |(T : ℝ) / 2 ^ p0 - θ| ≤
+                2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                  1 / (2 * 2 ^ p0)) := by
+            linarith
+          exact le_trans hexpAngle h2
+
+/-- The circle character is the exact oscillatory phase at its real
+representative. -/
+theorem highBandEtaSpectralCircleCharacter_eq
+    (m : ℤ) (x : ℝ) :
+    AddCircle.fourier (-m) (x : AddCircle highBandEtaPeriod) =
+      Complex.exp
+        (Complex.I * ((-Real.pi * (m : ℝ) * x : ℝ) : ℂ)) := by
+  rw [AddCircle.fourier_coe_apply]
+  simp only [highBandEtaPeriod]
+  push_cast
+  ring_nf
+
+end ThreeTen
+end DirichletDivisor
