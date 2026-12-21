@@ -7,10 +7,12 @@
 > complete timed decoded-factorization machine, and machine-to-window bridge.
 > `FixedPointBumpMass.lean` is imported transitively through
 > `FixedPointBumpMassFourier.lean`; its older abstract Riemann-error interface
-> is bypassed by the concrete Fourier-alias theorem. The next source delta
-> adds `HighBandEtaSpectralPrimitive.lean` and its umbrella import. It now
-> includes a two-sided summed-tail bound, but this spectral delta has not yet
-> been included in the user's confirmed green build.
+> is bypassed by the concrete Fourier-alias theorem. The post-baseline spectral source delta adds
+> `HighBandEtaSpectralPrimitive.lean` and `HighBandEtaSpectralDFT.lean`,
+> with both umbrella imports. It contains the two-sided coefficient-tail sum
+> bound and an exact finite-DFT alias identity for the translated eta grid.
+> This spectral delta has not yet been included in the user's confirmed
+> green build.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
@@ -139,10 +141,16 @@
 > `highBandEtaFourierCoeff_twoSided_tail_sum_bound` sums both sides of the
 > spectrum and bounds the complete coefficient tail by
 > (2^{16}e^{-\sqrt L}\sum_{k\ge0}(k+1)^{-2}) for every cutoff above a fixed
-> threshold. Still open: prove the termwise integrated-Fourier primitive
-> identity, turn this coefficient tail into the uniform primitive error,
-> and build the finite DFT coefficient table from normalized eta samples
-> using the Fourier-built mass reciprocal and rational phase table.
+> threshold. The new `HighBandEtaSpectralDFT.lean` defines the normalized
+> finite DFT coefficient on the same translated dyadic eta grid and proves
+> the exact alias formula
+> (\widetilde c_m=\sum_{k\in\mathbb Z}c_{m+kM}) for even grid size M, with
+> the translation phase canceled exactly. In particular the DFT's continuous
+> target is now explicit, not an informal sampling proposal. Still open:
+> bound the noncentral aliases uniformly for |m|≤L using the summed-tail
+> estimate, replace exact samples by the existing fixed-point eta table with
+> a certified DFT arithmetic error, and prove the termwise integrated-Fourier
+> primitive identity and its uniform truncation error.
 >
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
