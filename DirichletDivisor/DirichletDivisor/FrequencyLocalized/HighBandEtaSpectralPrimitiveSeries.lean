@@ -546,6 +546,8 @@ end ThreeTen
 end DirichletDivisor
 
 
+namespace DirichletDivisor
+namespace ThreeTen
 namespace GFx
 
 /-- The real-valued primitive approximation obtained by taking the real
@@ -555,7 +557,7 @@ noncomputable def highBandEtaSpectralPrimitiveFiniteSumReal
   (highBandEtaSpectralPrimitiveFiniteSum L x).re
 
 /-- Taking the real part does not enlarge the spectral truncation error.
-This is the real-valued interface needed by the integrated cutoff weight. -/
+This is the real-valued endpoint interface needed by the integrated cutoff. -/
 theorem highBandEtaSpectralPrimitiveFiniteSumReal_error :
     ∃ N₀ : ℕ, ∀ L : ℕ, ∀ x : ℝ,
       N₀ ≤ L → -1 ≤ x → x ≤ 1 →
@@ -586,67 +588,6 @@ theorem highBandEtaSpectralPrimitiveFiniteSumReal_error :
       Complex.abs_re_le_norm _
     _ ≤ 2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
           (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) := hnorm
-
-/-- High-band Poisson weight obtained from the real part of the finite
-spectral primitive. -/
-noncomputable def highBandKernelWeightFromSpectralPrimitive
-    (L : ℕ) (v : ℝ) : ℝ :=
-  highBandKernelWeightFromPrimitive
-    (highBandEtaSpectralPrimitiveFiniteSumReal L) v
-
-/-- The finite spectral primitive gives an explicit analytic approximation
-to the complete high-band Poisson weight. The factor 9/2 is the existing
-sharp transfer from two primitive endpoints and v^(-2) on [2/3,2]. -/
-theorem highBandKernelWeightFromSpectralPrimitive_error :
-    ∃ N₀ : ℕ, ∀ L : ℕ, ∀ v : ℝ,
-      N₀ ≤ L → 2 / 3 ≤ v → v ≤ 2 →
-      |highBandKernelWeightFromSpectralPrimitive L v -
-          highThetaBand v * v ^ (-2 : ℝ)| ≤
-        (9 / 2 : ℝ) * (2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
-          (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹))) := by
-  obtain ⟨N₀, hprimitive⟩ :=
-    highBandEtaSpectralPrimitiveFiniteSumReal_error
-  refine ⟨N₀, ?_⟩
-  intro L v hL hvlo hvhi
-  let ε : ℝ :=
-    2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
-      (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹))
-  have hε : 0 ≤ ε := by
-    dsimp [ε]
-    positivity
-  have hprimitive' : ∀ x : ℝ,
-      |highBandEtaSpectralPrimitiveFiniteSumReal L x -
-          highBandEtaPrimitive x| ≤ ε := by
-    intro x
-    by_cases hxlo : -1 ≤ x
-    · by_cases hxhi : x ≤ 1
-      · simpa [ε] using hprimitive L x hL hxlo hxhi
-      · have hzero : highBandEtaPrimitive x =
-            highBandEtaSpectralPrimitiveFiniteSumReal L x := by
-          have hsupport : 1 ≤ x := le_of_not_ge hxhi
-          have hprimitiveZero : highBandEtaPrimitive x = 1 := by
-            exact highBandEtaPrimitive_eq_one_of_one_le x hsupport
-          have hfiniteZero :
-              highBandEtaSpectralPrimitiveFiniteSumReal L x = 1 := by
-            exact highBandEtaSpectralPrimitiveFiniteSumReal_eq_one_of_one_le
-              L x hsupport
-          rw [hprimitiveZero, hfiniteZero]
-        rw [hzero]
-        simp
-    · have hsupport : x ≤ -1 := le_of_not_ge hxlo
-      have hprimitiveZero : highBandEtaPrimitive x = 0 := by
-        exact highBandEtaPrimitive_eq_zero_of_le_neg_one x hsupport
-      have hfiniteZero :
-          highBandEtaSpectralPrimitiveFiniteSumReal L x = 0 := by
-        exact highBandEtaSpectralPrimitiveFiniteSumReal_eq_zero_of_le_neg_one
-          L x hsupport
-      rw [hprimitiveZero, hfiniteZero]
-      simp
-  exact highBandKernelWeightFromPrimitive_error
-    (highBandEtaSpectralPrimitiveFiniteSumReal L) ε v
-    hε hvlo hvhi hprimitive'
-  
-end GFx
 
 end GFx
 end ThreeTen
