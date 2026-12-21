@@ -389,6 +389,43 @@ theorem bumpMassEtaGridMean_eq_integer_alias_tsum
   exact bumpMassEtaFilteredTsum_eq_integer_alias_tsum
     M hM bumpMassEtaShiftedFourierCoeff
 
+/-- The translation phase vanishes on every M-divisible Fourier mode when
+M is even. -/
+theorem bumpMassEtaShiftPhase_eq_one
+    (M : ℕ) (hMeven : Even M) (k : ℤ) :
+    AddCircle.fourier ((M : ℤ) * k)
+        (-1 : AddCircle highBandEtaPeriod) = 1 := by
+  rcases hMeven with ⟨m, hm⟩
+  have hM : M = 2 * m := by omega
+  rw [AddCircle.fourier_coe_apply]
+  have hphase :
+      2 * Real.pi * Complex.I * (((M : ℤ) * k : ℤ) : ℂ) *
+          (-1 : ℂ) / (highBandEtaPeriod : ℂ) =
+        ((-(m : ℤ) * k : ℤ) : ℂ) *
+          (2 * Real.pi * Complex.I) := by
+    rw [hM]
+    norm_num [highBandEtaPeriod]
+    push_cast
+    ring
+  rw [hphase]
+  exact (Complex.exp_eq_one_iff).2
+    ⟨-(m : ℤ) * k, by ring⟩
+
+/-- For an even grid, the translated eta grid mean is the ordinary Fourier
+alias sum, with no residual translation phase. -/
+theorem bumpMassEtaGridMean_eq_eta_alias_tsum
+    (M : ℕ) (hM : 0 < M) (hMeven : Even M) :
+    bumpMassEtaGridMean M =
+      ∑' k : ℤ,
+        highBandEtaPeriodicFourierCoeff ((M : ℤ) * k) := by
+  rw [bumpMassEtaGridMean_eq_integer_alias_tsum M hM]
+  apply tsum_congr
+  intro k
+  simp [bumpMassEtaShiftedFourierCoeff,
+    bumpMassEtaShiftPhase_eq_one M hMeven k]
+
+
+
 /-! ## Explicit stretched-exponential alias tail -/
 
 /-- A positive/negative pair of noncentral eta Fourier aliases, with the
@@ -816,40 +853,6 @@ theorem bumpMassGridRiemann_error_le_aliasPairSeries
       mul_le_mul_of_nonneg_left hmeanError
         (by positivity)
 
-/-- The translation phase vanishes on every M-divisible Fourier mode when
-M is even. -/
-theorem bumpMassEtaShiftPhase_eq_one
-    (M : ℕ) (hMeven : Even M) (k : ℤ) :
-    AddCircle.fourier ((M : ℤ) * k)
-        (-1 : AddCircle highBandEtaPeriod) = 1 := by
-  rcases hMeven with ⟨m, hm⟩
-  have hM : M = 2 * m := by omega
-  rw [AddCircle.fourier_coe_apply]
-  have hphase :
-      2 * Real.pi * Complex.I * (((M : ℤ) * k : ℤ) : ℂ) *
-          (-1 : ℂ) / (highBandEtaPeriod : ℂ) =
-        ((-(m : ℤ) * k : ℤ) : ℂ) *
-          (2 * Real.pi * Complex.I) := by
-    rw [hM]
-    norm_num [highBandEtaPeriod]
-    push_cast
-    ring
-  rw [hphase]
-  exact (Complex.exp_eq_one_iff).2
-    ⟨-(m : ℤ) * k, by ring⟩
-
-/-- For an even grid, the translated eta grid mean is the ordinary Fourier
-alias sum, with no residual translation phase. -/
-theorem bumpMassEtaGridMean_eq_eta_alias_tsum
-    (M : ℕ) (hM : 0 < M) (hMeven : Even M) :
-    bumpMassEtaGridMean M =
-      ∑' k : ℤ,
-        highBandEtaPeriodicFourierCoeff ((M : ℤ) * k) := by
-  rw [bumpMassEtaGridMean_eq_integer_alias_tsum M hM]
-  apply tsum_congr
-  intro k
-  simp [bumpMassEtaShiftedFourierCoeff,
-    bumpMassEtaShiftPhase_eq_one M hMeven k]
 
 end GFx
 end ThreeTen
