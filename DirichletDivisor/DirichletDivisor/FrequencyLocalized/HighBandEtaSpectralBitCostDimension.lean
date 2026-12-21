@@ -73,6 +73,13 @@ theorem highBandEtaSpectralScheduleDimensionBounds
   have hlog0 : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg hN1
   have hlogSq : (Real.log (N : ℝ)) ^ 2 ≤ (ell : ℝ) ^ 2 := by
     exact pow_le_pow_left₀ hlog0 hlog 2
+  have hell0 : (0 : ℝ) ≤ (ell : ℝ) := Nat.cast_nonneg ell
+  have hellS : (ell : ℝ) ≤ (S : ℝ) := by
+    dsimp [S]
+    push_cast
+    linarith
+  have hSsq : (ell : ℝ) ^ 2 ≤ (S : ℝ) ^ 2 := pow_le_pow_left₀ hell0 hellS 2
+  have hS2R : (1 : ℝ) ≤ (S : ℝ) ^ 2 := by exact_mod_cast hS2
   have hlog100 :
       Real.log ((N : ℝ) ^ 100) = 100 * Real.log (N : ℝ) := by
     rw [Real.log_pow]
@@ -88,16 +95,16 @@ theorem highBandEtaSpectralScheduleDimensionBounds
         rw [hlog100]
         ring
       _ ≤ 90000 * (ell : ℝ) ^ 2 + 1 := by
-        nlinarith [hlogSq]
+        linarith [hlogSq]
       _ ≤ 90000 * (S : ℝ) ^ 2 + 1 := by
-        dsimp [S]
-        nlinarith
+        linarith [hSsq]
   have hceilNat :
       Nat.ceil (9 * (Real.log ((N : ℝ) ^ 100)) ^ 2) ≤ 90000 * S ^ 2 := by
     have hcast :
         (Nat.ceil (9 * (Real.log ((N : ℝ) ^ 100)) ^ 2) : ℝ) <
           ((90000 * S ^ 2 + 1 : ℕ) : ℝ) := by
-      convert hceilReal using 1 <;> push_cast <;> ring
+      push_cast
+      exact hceilReal
     have hnat :
         Nat.ceil (9 * (Real.log ((N : ℝ) ^ 100)) ^ 2) <
           90000 * S ^ 2 + 1 := by
@@ -178,10 +185,9 @@ theorem highBandEtaSpectralScheduleDimensionBounds
           < 256 * (Real.log (N : ℝ)) ^ 2 + 1 :=
         highBandKernelDyadicNodeCount_upper (N : ℝ)
       _ ≤ 256 * (ell : ℝ) ^ 2 + 1 := by
-        nlinarith [hlogSq]
+        linarith [hlogSq]
       _ ≤ 257 * (S : ℝ) ^ 2 := by
-        dsimp [S]
-        nlinarith
+        linarith [hSsq, hS2R]
   have hJnat :
       highBandKernelDyadicNodeCount (N : ℝ) ≤ 257 * S ^ 2 := by
     exact_mod_cast hJreal.le
@@ -189,9 +195,9 @@ theorem highBandEtaSpectralScheduleDimensionBounds
       highBandKernelDyadicNodeCount (N : ℝ) ≤ B * S ^ 2 :=
     le_trans hJnat (Nat.mul_le_mul_right (S ^ 2) hB_nodes)
   refine ⟨?_, ?_, ?_⟩
-  · simpa [S, ell, B, highBandEtaSpectralScaleParameter] using hLscaled
-  · simpa [S, ell, B, highBandEtaSpectralScaleParameter] using hGridScaled
-  · simpa [S, ell, B, highBandEtaSpectralScaleParameter] using hJscaled
+  · exact hLscaled
+  · exact hGridScaled
+  · exact hJscaled
 
 /-- The actual precision schedule is linear in the logarithmic scale:
 argument bits 10s, pi bits 36s, range bits at most 28s, output bits at
