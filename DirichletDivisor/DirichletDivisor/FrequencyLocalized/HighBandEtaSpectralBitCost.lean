@@ -611,6 +611,30 @@ theorem highBandEtaSpectralBumpMassFixed_coordinateMagnitude_le
       hwidth hsum'' (Or.inr rfl)
   simpa [GFx.bumpMassFixed, M] using hfixed
 
+/-- The actual mass-grid sample has O(2^q) coordinates, provided
+its dyadic numerator is strictly inside the bump support. The special
+left endpoint is the exact zero word. -/
+theorem highBandEtaSpectralBumpMassGridSample_coordinateMagnitude_le
+    (r pArg q j : ℕ)
+    (hqp : 2 * pArg ≤ q)
+    (hU :
+      GFx.bumpMassGridNumerator r pArg j *
+          GFx.bumpMassGridNumerator r pArg j <
+        (2 : ℤ) ^ (2 * pArg))
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg) :
+    highBandEtaSpectralCoordinateMagnitude
+        (GFx.bumpMassGridSample r pArg q j) ≤
+      2 * (2 : ℝ) ^ q := by
+  by_cases hj : j = 0
+  · subst j
+    simp [GFx.bumpMassGridSample,
+      highBandEtaSpectralCoordinateMagnitude, GFx.gzero]
+  · rw [GFx.bumpMassGridSample, if_neg hj]
+    exact highBandEtaSpectralBumpDyadicFixed_coordinateMagnitude_le
+      pArg q (GFx.bumpMassGridNumerator r pArg j) hqp hU hbudget
+
 /-- Exact fixed-point addition adds coordinate magnitudes without
 any rounding loss. -/
 theorem highBandEtaSpectralCoordinateMagnitude_add_le
