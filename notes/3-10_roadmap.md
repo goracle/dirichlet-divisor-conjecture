@@ -111,31 +111,36 @@
 > build-pending: the user's preceding green build predates these edits, and
 > no Lean build has been run in this session.
 >
-> **Live high-mode frontier:** the current tree additionally has
-> `highBandKernelFixedPointTrapezoid_total_error_of_grid_nodes`, which
-> pins the abstract primitive/weight/phase composition to the actual
-> periodic trapezoid nodes. It still takes `primitiveApprox`, fixed-point
-> weight values, and phase values as inputs with uniform error certificates.
-> The new `FixedPointBumpMass.lean` separates the grid exponent
-> `r=O(log log N)`, argument precision `pArg=O(log N)`, and output scale
-> `q=O(log N)`; hence its `2^(r+1)`-sample mass sum can stay polylogarithmic.
-> The new `HighBandEtaFourierCoefficients.lean` adds the continuous
-> period-2 eta periodization, exact coefficient identity
-> `c[n]=(1/2)Fs(0,0,-n/2)`, stretched-exponential coefficient decay,
-> absolute summability, and Fourier reconstruction conditional on it.
-> Both new files are source additions after the last confirmed green build
-> and are not imported by the umbrella. The mass theorem
-> `bumpMassFixed_error_of_riemann` still assumes the analytic left
-> Riemann-sum error. Close it by formalizing the discrete grid character
-> filter and zero-frequency alias tail: `(2/M_eta) Σ bump(t_j)-bumpMass`
-> is controlled by the nonzero coefficients at multiples of `M_eta`,
-> since `bump=bumpMass*eta` and `∫ eta=1`. Then use the same coefficient
-> and DFT tail work for a certified low-mode table and uniform primitive.
-> Finally instantiate modular fixed-point phases and weights, target uniform
-> kernel error `N^(-2)` (the green pair multiplier is at most N), and prove
-> the polylogarithmic bit-time ledger. Do not reopen the analytic kernel
-> alias or pair-budget results.
-
+> **Earlier high-mode frontier snapshot (superseded by the 2026-12-20
+> Fourier/primitive/weight/phase additions above):** the prior snapshot still
+> treated the bump-mass Riemann error and the fixed-point primitive/weight/
+> phase tables as open abstract inputs. Those statements are no longer the
+> current source state. The new declarations above now supply the Fourier
+> bump-mass alias error, normalized eta sample bridge, concrete primitive
+> table, generated rational-node weights, generated dyadic-rational phases,
+> arbitrary-real floor-grid wrapper, and pair-ledger propagation. They remain
+> build-pending until a subsequent full local Lean build succeeds.
+>
+> **Primitive-grid complexity audit:** the concrete primitive accumulator
+> currently uses a first-order left-grid rule. Its analytic error contains
+> (20\cdot2^{-r}), and its sample count is (2^{r+1}). The theorem
+> `highBandEtaPrimitiveGridSamples_lower_bound` proves that requiring only
+> (20\cdot2^{-r}\le N^{-2}) forces at least (40N^2) grid samples.
+> Therefore this implementation closes the correctness and pair-ledger
+> interface, but it does **not** yet furnish a polylogarithmic primitive
+> evaluator. Do not claim an (N^{-2}) parameter specialization with this
+> first-order table.
+>
+> **Next mathematical route:** use the existing eta Fourier coefficient
+> estimate ( |c_n|\le2^{15}e^{-\sqrt{2|n|}} ). Integrating a nonzero
+> Fourier mode divides by (\pi i n), so truncating the primitive after
+> (L=O(\log^2N)) modes should have stretched-exponential tail
+> (e^{-c\sqrt L}). The period-two eta grid already has an exact DFT alias
+> identity; the promising next step is a certified finite DFT of normalized
+> eta samples (using the Fourier-built mass reciprocal and rational phase
+> table), followed by the integrated Fourier series. The termwise primitive
+> identity and the numerical DFT coefficient table remain open.
+>
 > The repeated-factorization TM2 is user-confirmed green through the complete
 > timed public-input-to-halt chain, decoded-factor/product correctness, and
 > the machine-to-window bridge, conditional on the external single-call
