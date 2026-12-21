@@ -182,7 +182,7 @@ theorem highBandEtaSpectralFixedPointPhase_error
   have hTbound : |(T : ℝ)| ≤ 4 * 2 ^ (p0 + k) := by
     have htheta : |θ| ≤ 2 ^ (k + 1) := by
       dsimp [θ]
-      rw [abs_mul, abs_mul, abs_neg]
+      rw [abs_mul, abs_mul, abs_neg, abs_of_pos Real.pi_pos]
       have hxabs : |bumpMassGridPoint r pArg j| ≤ 1 := by
         rw [abs_le]
         constructor <;> linarith
