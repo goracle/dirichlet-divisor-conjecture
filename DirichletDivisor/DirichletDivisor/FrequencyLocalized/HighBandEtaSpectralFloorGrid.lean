@@ -514,5 +514,159 @@ theorem highBandEtaSpectralDyadicInteriorPairSumError :
     _ = (N : ℝ) *
         highBandEtaSpectralKernelGlobalFloorGridError N := by rfl
 
+
+
+/-- Exponential tails dominate reciprocal powers of N once their exponent
+dominates the corresponding multiple of log N. -/
+theorem highBandEtaSpectral_exp_neg_le_inv_pow
+    (N m : ℕ) (hN : 1 ≤ N) (x : ℝ)
+    (hx : (m : ℝ) * Real.log (N : ℝ) ≤ x) :
+    Real.exp (-x) ≤ 1 / (N : ℝ) ^ m := by
+  have hNpos : 0 < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hpow : 0 < (N : ℝ) ^ m := by positivity
+  have hlogPow :
+      Real.log ((N : ℝ) ^ m) =
+        (m : ℝ) * Real.log (N : ℝ) := by
+    rw [Real.log_pow]
+  have hlogInv :
+      Real.log (((N : ℝ) ^ m)⁻¹) =
+        -((m : ℝ) * Real.log (N : ℝ)) := by
+    rw [Real.log_inv, hlogPow]
+  have hlogBound :
+      -x ≤ Real.log (((N : ℝ) ^ m)⁻¹) := by
+    rw [hlogInv]
+    linarith
+  have hexp :
+      Real.exp (Real.log (((N : ℝ) ^ m)⁻¹)) =
+        ((N : ℝ) ^ m)⁻¹ :=
+    Real.exp_log (inv_pos.mpr hpow)
+  calc
+    Real.exp (-x)
+        ≤ Real.exp (Real.log (((N : ℝ) ^ m)⁻¹)) :=
+      Real.exp_le_exp.mpr hlogBound
+    _ = 1 / (N : ℝ) ^ m := by
+      rw [hexp]
+      ring
+
+/-- The analytic part of the floor-grid error—the frequency discretization
+and the outer trapezoid alias tail—is O(N^-4) for the selected schedule. -/
+theorem highBandEtaSpectralKernelAnalyticFloorGridError_le_inv_fourth :
+    ∃ N₀ : ℝ, 2 ≤ N₀ ∧
+      ∀ N : ℕ, N₀ ≤ (N : ℝ) →
+        12 * Real.pi /
+            2 ^ highBandEtaSpectralFrequencyBits N +
+          2 * highBandAliasFourierConstant *
+            Real.exp
+              (-Real.sqrt
+                (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) / 4) *
+            (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) ≤
+          (12 * Real.pi + 4 * highBandAliasFourierConstant) /
+            (N : ℝ) ^ 4 := by
+  let N₀ : ℝ := highBandKernelTrapezoidN0
+  have hN₀ : 2 ≤ N₀ := by
+    dsimp [N₀, highBandKernelTrapezoidN0]
+    exact le_trans (by norm_num : (2 : ℝ) ≤ Real.exp 2)
+      (le_max_left _ _)
+  refine ⟨N₀, hN₀, ?_⟩
+  intro N hN
+  let λ := highBandEtaSpectralLogBits N
+  let s := highBandEtaSpectralFrequencyBits N
+  let M := highBandKernelDyadicNodeCount (N : ℝ)
+  have hNpos : 0 < (N : ℝ) := by
+    exact lt_of_lt_of_le (by norm_num) (le_trans hN₀ hN)
+  have hNge1 : 1 ≤ (N : ℝ) := by linarith
+  have hNexp : Real.exp 2 ≤ (N : ℝ) :=
+    le_trans (le_max_left _ _) hN
+  have hlog : 2 ≤ Real.log (N : ℝ) := by
+    have h := Real.log_le_log (Real.exp_pos 2) hNexp
+    simpa using h
+  have hlogNonneg : 0 ≤ Real.log (N : ℝ) := by linarith
+  have hNpowNat : N ≤ 2 ^ λ := by
+    dsimp [λ, highBandEtaSpectralLogBits]
+    exact Nat.le_pow_clog Nat.one_lt_two N
+  have hNpow : (N : ℝ) ≤ (2 : ℝ) ^ λ := by
+    exact_mod_cast hNpowNat
+  have hs : s = 4 * λ := by
+    dsimp [s, λ, highBandEtaSpectralFrequencyBits,
+      highBandEtaSpectralLogBits]
+    rfl
+  have hsPowNat : N ^ 4 ≤ 2 ^ (4 * λ) :=
+    Nat.pow_le_pow_left hNpowNat 4
+  have hsPow : (N : ℝ) ^ 4 ≤ (2 : ℝ) ^ s := by
+    have hcast : (N ^ 4 : ℝ) ≤ (2 ^ (4 * λ) : ℕ) := by
+      exact_mod_cast hsPowNat
+    simpa [hs] using hcast
+  have hmesh :
+      1 / (2 : ℝ) ^ s ≤ 1 / (N : ℝ) ^ 4 := by
+    have h := one_div_le_one_div_of_le (by positivity : (0 : ℝ) < (N : ℝ) ^ 4) hsPow
+    simpa using h
+  have hMlower :
+      256 * (Real.log (N : ℝ)) ^ 2 ≤ (M : ℝ) := by
+    dsimp [M]
+    exact highBandKernelDyadicNodeCount_lower (N : ℝ)
+  have hMreal : (256 : ℝ) ≤ (M : ℝ) := by
+    have hlogSq : (4 : ℝ) ≤ (Real.log (N : ℝ)) ^ 2 := by
+      have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2)
+        hlog 2
+      nlinarith
+    calc
+      (256 : ℝ) ≤ 256 * (Real.log (N : ℝ)) ^ 2 := by nlinarith
+      _ ≤ (M : ℝ) := hMlower
+  have hroot : 16 * Real.log (N : ℝ) ≤ Real.sqrt (M : ℝ) := by
+    have hroot' :
+        Real.sqrt (256 * (Real.log (N : ℝ)) ^ 2) ≤
+          Real.sqrt (M : ℝ) :=
+      Real.sqrt_le_sqrt hMlower
+    have hsq :
+        Real.sqrt (256 * (Real.log (N : ℝ)) ^ 2) =
+          16 * Real.log (N : ℝ) := by
+      have hEq :
+          256 * (Real.log (N : ℝ)) ^ 2 =
+            (16 * Real.log (N : ℝ)) ^ 2 := by ring
+      rw [hEq, Real.sqrt_sq (by positivity)]
+    rw [hsq] at hroot'
+    exact hroot'
+  have hExp :
+      Real.exp (-Real.sqrt (M : ℝ) / 4) ≤
+        1 / (N : ℝ) ^ 4 := by
+    apply highBandEtaSpectral_exp_neg_le_inv_pow N 4
+      (by exact_mod_cast (by omega : 1 ≤ N)) _
+    nlinarith [hroot]
+  have hseries :
+      0 ≤ (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ∧
+      (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤ 2 :=
+    ⟨tsum_nonneg (fun n => by positivity),
+      highBandEtaSpectralReciprocalSquareSeries_le_two⟩
+  have halias :
+      2 * highBandAliasFourierConstant *
+          Real.exp (-Real.sqrt (M : ℝ) / 4) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹)) ≤
+        4 * highBandAliasFourierConstant / (N : ℝ) ^ 4 := by
+    calc
+      2 * highBandAliasFourierConstant *
+          Real.exp (-Real.sqrt (M : ℝ) / 4) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))
+        ≤ 2 * highBandAliasFourierConstant *
+            ((1 / (N : ℝ) ^ 4) * 2) := by
+              apply mul_le_mul_of_nonneg_left
+              · exact mul_le_mul_of_nonneg_left hseries.2 (by positivity)
+                |> le_trans (by norm_num : (2 : ℝ) ≤ 2)
+              · positivity
+        _ = 4 * highBandAliasFourierConstant / (N : ℝ) ^ 4 := by ring
+  have hmeshTerm :
+      12 * Real.pi / (2 : ℝ) ^ s ≤
+        12 * Real.pi / (N : ℝ) ^ 4 := by
+    exact mul_le_mul_of_nonneg_left hmesh (by positivity)
+  calc
+    12 * Real.pi / (2 : ℝ) ^ s +
+        2 * highBandAliasFourierConstant *
+          Real.exp (-Real.sqrt (M : ℝ) / 4) *
+          (∑' n : ℕ, ((((n + 1 : ℕ) : ℝ) ^ 2)⁻¹))
+      ≤ 12 * Real.pi / (N : ℝ) ^ 4 +
+          4 * highBandAliasFourierConstant / (N : ℝ) ^ 4 :=
+        add_le_add hmeshTerm halias
+    _ = (12 * Real.pi + 4 * highBandAliasFourierConstant) /
+          (N : ℝ) ^ 4 := by ring
+
 end ThreeTen
 end DirichletDivisor
