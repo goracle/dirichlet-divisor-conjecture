@@ -595,10 +595,10 @@ theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
     (hphase :
       highBandEtaSpectralCoordinateMagnitude phase ≤
         2 * (2 : ℝ) ^ q) :
-    highBandEtaSpectralMulRRawBitLengths_le
-      q sample phase 19 2 hsample hphase ∧
-    highBandEtaSpectralMulRCoordinateBitLengths_le
-      q sample phase 19 2 hsample hphase := by
+    highBandEtaSpectralMulRRawBitLengths
+      q sample phase 19 2 ∧
+    highBandEtaSpectralMulRCoordinateBitLengths
+      q sample phase 19 2 := by
   exact ⟨
     highBandEtaSpectralMulRRawBitLengths_le
       q sample phase 19 2 hsample hphase,
