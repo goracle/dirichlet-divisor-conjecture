@@ -187,16 +187,29 @@
 >   denominator, and the returned phase integer all receive signed-width
 >   bounds. The final theorem instantiates these bounds using the existing
 >   retained-mode precision contract for every scheduled grid point and mode.
+> - Commits `786db2d`, `edce49c`, `9f900d6`, and `38acf86` add the raw
+>   Machin-series width ledger. For each `k<P` in both actual arctangent
+>   series (`m=5,239`), it bounds the odd factor, `m^(2k+1)`, the full
+>   denominator `(2k+1)m^(2k+1)`, the `2^P` numerator, quotient, and signed
+>   summand. The denominator is at most `2^(18P+9)`, so it needs at most
+>   `18P+10` signed bits. Each P-term accumulator is bounded by `2^(2P)`,
+>   and the final Machin `piFx P` word by `2^(2P+5)` (at most `2P+6` bits).
+>   Commit `e29ea1f` connects this Machin ledger to the scheduled phase
+>   numerator theorem, so the phase proof includes the arithmetic used to
+>   generate its pi input rather than treating that integer as opaque.
 >   These additions, like all source changes after the user-confirmed green
 >   baseline, are **awaiting local Lake validation**.
 >
 > No GitHub CI checks are reported, and these post-green additions have not
 > yet been locally compiled. Keep Claude's independent `QuadFresnelTail.lean`
-> errors separate from this high-mode lane. Remaining work is to charge raw
-> exponential/Horner/squaring temporaries, the reciprocal and scalar tables,
-> primitive-mode products, the outer rational-node weight/phase tables, and
-> then assemble the explicit scheduled maximum word width into the existing
-> schoolbook setup/query cost theorems and global regime runtime.
+> errors separate from this high-mode lane. The main raw temporary chains now
+> covered include Horner coefficient division, Horner multiply/add steps,
+> repeated squaring, DFT character numerators, DFT normalization, and the
+> Machin pi construction. Remaining work is to close the reciprocal and
+> integration-scalar generation internals, the outer rational-node
+> weight/phase tables (especially their raw rational-coordinate temporaries),
+> and then assemble the explicit scheduled maximum word width into the
+> existing schoolbook setup/query cost theorems and global regime runtime.
 
 > **Closed green analytic chain at the confirmed baseline:** the Fourier
 > coefficient/summability and alias-tail chain; the current source's
