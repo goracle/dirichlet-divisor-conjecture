@@ -3652,16 +3652,13 @@ theorem highBandKernelFixedPointDyadicFloorGrid_uniform_error
   have hgridBound : |ξgrid| ≤ Ugrid := by
     have hbracket :=
       highBandKernelFloorGrid_bracket (2 ^ s) (by positivity) ξ
+    have hlow : ξ - 1 / (2 : ℝ) ^ s ≤ ξgrid := by
+      have hh := sub_le_iff_le_add.mpr hbracket.2
+      simpa [ξgrid, Nat.cast_pow] using hh
+    have hhigh : ξgrid ≤ ξ := by
+      simpa [ξgrid, Nat.cast_pow] using hbracket.1
     rw [abs_le]
-    constructor
-    · have hlow : ξgrid ≥ ξ - 1 / (2 : ℝ) ^ s := by
-        dsimp [ξgrid]
-        rw [show (2 ^ s : ℕ) = 2 ^ s by rfl]
-        simpa using (sub_le_iff_le_add.mpr hbracket.2)
-      · linarith [abs_le.mp hξ]
-    · have hhigh : ξgrid ≤ ξ := by
-        exact hbracket.1
-      · linarith [abs_le.mp hξ]
+    constructor <;> linarith [abs_le.mp hξ]
   have hkernel :=
     highBandKernelFixedPointDyadicFloorGridValue_error
       p0 k s M r pArg ξ U hM hU hξ
