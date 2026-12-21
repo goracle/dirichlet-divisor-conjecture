@@ -2507,6 +2507,116 @@ theorem highBandEtaPrimitiveDyadicGFxApprox_error
 
 
 
+/-- Concrete fixed-point primitive approximation at an arbitrary real
+argument. The returned GFx value is built solely from the certified eta
+samples and integer fixed-point accumulation. -/
+def highBandEtaPrimitiveFourierDyadicApproxAtGFx
+    (r pArg q : ℕ) (x : ℝ) : GFx :=
+  highBandEtaPrimitiveDyadicGFxApprox r pArg q
+    (highBandEtaPrimitiveFourierGridIndex r x)
+
+/-- Uniform complex error of the actual integer fixed-point primitive
+evaluator. In addition to the analytic cell error and eta-sample error, the
+last fixed-point multiplication contributes one half-ulp. -/
+theorem highBandEtaPrimitiveFourierDyadicApproxAtGFx_error
+    (r pArg q : ℕ) (x : ℝ)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ q) (hqp : 2 * pArg ≤ q)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) * (2 * ((q : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ q / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall : bumpMassFourierGridError r pArg q ≤ 1 / 8) :
+    ‖val q (highBandEtaPrimitiveFourierDyadicApproxAtGFx r pArg q x) -
+      (highBandEtaPrimitive x : ℂ)‖ ≤
+      20 / (2 : ℝ) ^ r +
+        1 / 2 ^ q +
+        2 * highBandEtaDyadicFourierError pArg pArg q r := by
+  let c : ℝ := highBandEtaPrimitiveClamp x
+  let k : ℕ := highBandEtaPrimitiveFourierGridIndex r x
+  have hc := highBandEtaPrimitiveClamp_mem x
+  have hk := highBandEtaPrimitiveFourierGridIndex_le r x
+  have hgap := highBandEtaPrimitiveFourierGridIndex_gap r pArg x hrArg
+  have hgridlo :
+      -1 ≤ bumpMassGridPoint r pArg k := by
+    rw [bumpMassGridPoint_eq_uniform r pArg k hrArg]
+    have hk0 : 0 ≤ (k : ℝ) := by positivity
+    dsimp [k]
+    linarith
+  have hgridhi :
+      bumpMassGridPoint r pArg k ≤ 1 := by
+    rw [bumpMassGridPoint_eq_uniform r pArg k hrArg]
+    have hkR : (k : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by exact_mod_cast hk
+    have hpow : (2 : ℝ) ^ (r + 1) = 2 * (2 : ℝ) ^ r := by
+      rw [pow_succ]
+      ring
+    have hden : 0 < (2 : ℝ) ^ r := by positivity
+    apply (div_le_iff₀ hden).2
+    rw [hpow] at hkR
+    linarith
+  have hgridApprox :
+      ‖val q (highBandEtaPrimitiveDyadicGFxApprox r pArg q k) -
+        (highBandEtaPrimitive (bumpMassGridPoint r pArg k) : ℂ)‖ ≤
+        16 / (2 : ℝ) ^ r +
+          1 / 2 ^ q +
+          2 * highBandEtaDyadicFourierError pArg pArg q r :=
+    highBandEtaPrimitiveDyadicGFxApprox_error
+      r pArg q k hr hrArg hrq hqp hbudget hA hsmall hk
+  have hmoveAbs :
+      |highBandEtaPrimitive c -
+        highBandEtaPrimitive (bumpMassGridPoint r pArg k)| ≤
+        4 / (2 : ℝ) ^ r := by
+    have hlip := highBandEtaPrimitive_abs_sub_le_four
+      (bumpMassGridPoint r pArg k) c
+      hgridlo hgridhi hc.1 hc.2
+    calc
+      |highBandEtaPrimitive c -
+          highBandEtaPrimitive (bumpMassGridPoint r pArg k)|
+        ≤ 4 * |c - bumpMassGridPoint r pArg k| := by
+          simpa [abs_sub_comm] using hlip
+      _ = 4 * (c - bumpMassGridPoint r pArg k) := by
+          rw [abs_of_nonneg hgap.1]
+      _ ≤ 4 * (1 / (2 : ℝ) ^ r) :=
+        mul_le_mul_of_nonneg_left hgap.2 (by norm_num)
+      _ = 4 / (2 : ℝ) ^ r := by ring
+  have hmove :
+      ‖(highBandEtaPrimitive c : ℂ) -
+        (highBandEtaPrimitive (bumpMassGridPoint r pArg k) : ℂ)‖ ≤
+        4 / (2 : ℝ) ^ r := by
+    rw [Complex.norm_real]
+    exact hmoveAbs
+  have hclamp := highBandEtaPrimitive_eq_clamp x
+  have hclampC :
+      (highBandEtaPrimitive x : ℂ) =
+        (highBandEtaPrimitive c : ℂ) := by
+    exact congrArg Complex.ofReal hclamp
+  change ‖val q
+      (highBandEtaPrimitiveDyadicGFxApprox r pArg q
+        (highBandEtaPrimitiveFourierGridIndex r x)) -
+      (highBandEtaPrimitive x : ℂ)‖ ≤ _
+  rw [show highBandEtaPrimitiveFourierGridIndex r x = k by rfl,
+    hclampC]
+  calc
+    ‖val q (highBandEtaPrimitiveDyadicGFxApprox r pArg q k) -
+        (highBandEtaPrimitive c : ℂ)‖
+      ≤ ‖val q (highBandEtaPrimitiveDyadicGFxApprox r pArg q k) -
+            (highBandEtaPrimitive (bumpMassGridPoint r pArg k) : ℂ)‖ +
+          ‖(highBandEtaPrimitive (bumpMassGridPoint r pArg k) : ℂ) -
+            (highBandEtaPrimitive c : ℂ)‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ 16 / (2 : ℝ) ^ r +
+          1 / 2 ^ q +
+          2 * highBandEtaDyadicFourierError pArg pArg q r +
+          4 / (2 : ℝ) ^ r :=
+        add_le_add hgridApprox (by
+          simpa only [norm_sub_rev] using hmove)
+    _ = 20 / (2 : ℝ) ^ r +
+        1 / 2 ^ q +
+        2 * highBandEtaDyadicFourierError pArg pArg q r := by ring
+
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
