@@ -31,6 +31,158 @@ the numerical error bounds.
 namespace DirichletDivisor
 namespace ThreeTen
 
+/-- Maximum absolute signed-integer coordinate of a Gaussian fixed-point
+word, viewed as a real number. -/
+def highBandEtaSpectralCoordinateMagnitude (a : GFx) : ℝ :=
+  max |(a.re : ℝ)| |(a.im : ℝ)|
+
+/-- The rounded integer division used by GFx has an explicit magnitude
+bound: its output is at most |x|/2^p plus one. -/
+theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
+    |((GFx.rdiv x p : ℤ) : ℝ)| ≤
+      |(x : ℝ)| / (2 : ℝ) ^ p + 1 := by
+  have hround := GFx.rdiv_error x p
+  have hscale : 0 < (2 : ℝ) ^ p := by positivity
+  have htriangle :
+      |((GFx.rdiv x p : ℤ) : ℝ)| ≤
+        |((GFx.rdiv x p : ℤ) : ℝ) - (x : ℝ) / (2 : ℝ) ^ p| +
+          |(x : ℝ) / (2 : ℝ) ^ p| := by
+    calc
+      |((GFx.rdiv x p : ℤ) : ℝ)|
+          = |(((GFx.rdiv x p : ℤ) : ℝ) - (x : ℝ) / (2 : ℝ) ^ p) +
+              (x : ℝ) / (2 : ℝ) ^ p| := by congr 1 <;> ring
+      _ ≤ _ := abs_add _ _
+  have hdiv :
+      |(x : ℝ) / (2 : ℝ) ^ p| =
+        |(x : ℝ)| / (2 : ℝ) ^ p := by
+    rw [abs_div, abs_of_pos hscale]
+  rw [hdiv]
+  linarith
+
+/-- The companion rounded rational division has the same magnitude
+estimate, with its positive integer denominator left explicit. -/
+theorem highBandEtaSpectralRdivGAbs_le
+    (x d : ℤ) (hd : 0 < d) :
+    |((GFx.rdivG x d : ℤ) : ℝ)| ≤
+      |(x : ℝ)| / (d : ℝ) + 1 := by
+  have hround := GFx.rdivG_error x d hd
+  have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
+  have htriangle :
+      |((GFx.rdivG x d : ℤ) : ℝ)| ≤
+        |((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)| +
+          |(x : ℝ) / (d : ℝ)| := by
+    calc
+      |((GFx.rdivG x d : ℤ) : ℝ)|
+          = |(((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)) +
+              (x : ℝ) / (d : ℝ)| := by congr 1 <;> ring
+      _ ≤ _ := abs_add _ _
+  have hdiv :
+      |(x : ℝ) / (d : ℝ)| = |(x : ℝ)| / (d : ℝ) := by
+    rw [abs_div, abs_of_pos hdR]
+  rw [hdiv]
+  linarith
+
+/-- One rounded complex multiplication preserves a linear fixed-point
+coordinate bound. If both inputs have O(2^p)-sized coordinates, then the
+output coordinates also have O(2^p) size, with the exact quadratic
+constant shown here. -/
+theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
+    (p : ℕ) (a b : GFx) (A B : ℝ)
+    (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤
+      A * (2 : ℝ) ^ p)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤
+      B * (2 : ℝ) ^ p) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.mulR p a b) ≤
+      2 * A * B * (2 : ℝ) ^ p + 1 := by
+  let scale : ℝ := (2 : ℝ) ^ p
+  have hscale : 0 < scale := by dsimp [scale]; positivity
+  have hAre : |(a.re : ℝ)| ≤ A * scale :=
+    le_trans (le_max_left _ _) (by simpa [scale] using ha)
+  have hAim : |(a.im : ℝ)| ≤ A * scale :=
+    le_trans (le_max_right _ _) (by simpa [scale] using ha)
+  have hBre : |(b.re : ℝ)| ≤ B * scale :=
+    le_trans (le_max_left _ _) (by simpa [scale] using hb)
+  have hBim : |(b.im : ℝ)| ≤ B * scale :=
+    le_trans (le_max_right _ _) (by simpa [scale] using hb)
+  have hmulRR :
+      |(a.re : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
+    rw [abs_mul]
+    exact mul_le_mul hAre hBre (abs_nonneg _) (mul_nonneg hB hscale.le)
+  have hmulII :
+      |(a.im : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
+    rw [abs_mul]
+    exact mul_le_mul hAim hBim (abs_nonneg _) (mul_nonneg hB hscale.le)
+  have hmulRI :
+      |(a.re : ℝ) * (b.im : ℝ)| ≤ (A * scale) * (B * scale) := by
+    rw [abs_mul]
+    exact mul_le_mul hAre hBim (abs_nonneg _) (mul_nonneg hB hscale.le)
+  have hmulIR :
+      |(a.im : ℝ) * (b.re : ℝ)| ≤ (A * scale) * (B * scale) := by
+    rw [abs_mul]
+    exact mul_le_mul hAim hBre (abs_nonneg _) (mul_nonneg hB hscale.le)
+  have hnumRe :
+      |((a.re * b.re - a.im * b.im : ℤ) : ℝ)| ≤
+        2 * A * B * scale ^ 2 := by
+    calc
+      |((a.re * b.re - a.im * b.im : ℤ) : ℝ)|
+          = |(a.re : ℝ) * (b.re : ℝ) -
+              (a.im : ℝ) * (b.im : ℝ)| := by push_cast; rfl
+      _ ≤ |(a.re : ℝ) * (b.re : ℝ)| +
+            |(a.im : ℝ) * (b.im : ℝ)| :=
+          abs_sub_le _ _
+      _ ≤ (A * scale) * (B * scale) +
+            (A * scale) * (B * scale) :=
+          add_le_add hmulRR hmulII
+      _ = 2 * A * B * scale ^ 2 := by ring
+  have hnumIm :
+      |((a.re * b.im + a.im * b.re : ℤ) : ℝ)| ≤
+        2 * A * B * scale ^ 2 := by
+    calc
+      |((a.re * b.im + a.im * b.re : ℤ) : ℝ)|
+          = |(a.re : ℝ) * (b.im : ℝ) +
+              (a.im : ℝ) * (b.re : ℝ)| := by push_cast; rfl
+      _ ≤ |(a.re : ℝ) * (b.im : ℝ)| +
+            |(a.im : ℝ) * (b.re : ℝ)| :=
+          abs_add _ _
+      _ ≤ (A * scale) * (B * scale) +
+            (A * scale) * (B * scale) :=
+          add_le_add hmulRI hmulIR
+      _ = 2 * A * B * scale ^ 2 := by ring
+  have hRe :
+      |((GFx.mulR p a b).re : ℝ)| ≤ 2 * A * B * scale + 1 := by
+    calc
+      |((GFx.mulR p a b).re : ℝ)|
+          = |((GFx.rdiv
+              (a.re * b.re - a.im * b.im) p : ℤ) : ℝ)| := by
+                simp [GFx.mulR]
+      _ ≤ |((a.re * b.re - a.im * b.im : ℤ) : ℝ)| / scale + 1 := by
+            simpa [scale] using
+              highBandEtaSpectralRdivAbs_le
+                (a.re * b.re - a.im * b.im) p
+      _ ≤ (2 * A * B * scale ^ 2) / scale + 1 := by
+            exact add_le_add
+              (div_le_div_of_nonneg_right hnumRe hscale.le) le_rfl
+      _ = 2 * A * B * scale + 1 := by field_simp
+  have hIm :
+      |((GFx.mulR p a b).im : ℝ)| ≤ 2 * A * B * scale + 1 := by
+    calc
+      |((GFx.mulR p a b).im : ℝ)|
+          = |((GFx.rdiv
+              (a.re * b.im + a.im * b.re) p : ℤ) : ℝ)| := by
+                simp [GFx.mulR]
+      _ ≤ |((a.re * b.im + a.im * b.re : ℤ) : ℝ)| / scale + 1 := by
+            simpa [scale] using
+              highBandEtaSpectralRdivAbs_le
+                (a.re * b.im + a.im * b.re) p
+      _ ≤ (2 * A * B * scale ^ 2) / scale + 1 := by
+            exact add_le_add
+              (div_le_div_of_nonneg_right hnumIm hscale.le) le_rfl
+      _ = 2 * A * B * scale + 1 := by field_simp
+  unfold highBandEtaSpectralCoordinateMagnitude
+  exact max_le (by simpa [scale] using hRe)
+    (by simpa [scale] using hIm)
+
 /-- One extra logarithmic bit absorbs the small additive constants in the
 fixed-point precision schedule. -/
 def highBandEtaSpectralScaleParameter (N : ℕ) : ℕ :=
