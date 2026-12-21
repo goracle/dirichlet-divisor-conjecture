@@ -916,7 +916,7 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
       _ ≤ 24 * (2 : ℝ) ^ Q :=
         mul_le_mul_of_nonneg_left hp0pow (by norm_num)
   have hpoint := bumpMassGridPoint_mem_unit_interval r pArg j hrArg hj
-  have hpointAbs : |bumpMassGridPoint r pArg j| ≤ 1 :=
+  have hpointAbs : |GFx.bumpMassGridPoint r pArg j| ≤ 1 :=
     abs_le.mpr hpoint
   have hpointEq := bumpMassGridPoint_eq_numerator_div r pArg j
   rw [hpointEq] at hpointAbs
@@ -986,7 +986,7 @@ theorem highBandEtaSpectralPhaseNumeratorRawBitLengths_le
   have hraw :=
     highBandEtaSpectralRdivGRawBitLength_bounds
       (-(piFx p0) * m * GFx.bumpMassGridNumerator r pArg j)
-      ((2 : ℤ) ^ pArg) (24 * C) 1 (3 * Q) hsecond hden
+      ((2 : ℤ) ^ pArg) (24 * C) 1 (3 * Q) hsecond (by exact_mod_cast hden)
   have hdenPos : (0 : ℤ) < (2 : ℤ) ^ pArg := by positivity
   have hdenReal : 1 ≤ (((2 : ℤ) ^ pArg : ℤ) : ℝ) := by
     have hnat : 1 ≤ 2 ^ pArg := by positivity
