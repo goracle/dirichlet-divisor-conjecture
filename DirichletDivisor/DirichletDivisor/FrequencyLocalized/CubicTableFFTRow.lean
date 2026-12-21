@@ -25,6 +25,22 @@ open Finset Polynomial
 namespace DirichletDivisor
 namespace ThreeTen
 
+/-- Sum over `ZMod R` of a function of the representative equals the sum over `range R`. -/
+theorem sum_zmod_val_eq_sum_range' (R : ℕ) [NeZero R] (f : ℕ → ℂ) :
+    ∑ j : ZMod R, f j.val = ∑ k ∈ Finset.range R, f k := by
+  refine Finset.sum_nbij' (fun j : ZMod R => j.val) (fun k : ℕ => (k : ZMod R))
+    ?_ ?_ ?_ ?_ ?_
+  · intro j _
+    exact Finset.mem_range.mpr (ZMod.val_lt j)
+  · intro k _
+    exact Finset.mem_univ _
+  · intro j _
+    exact ZMod.natCast_zmod_val j
+  · intro k hk
+    exact ZMod.val_cast_of_lt (Finset.mem_range.mp hk)
+  · intro j _
+    rfl
+
 /-- The zero-padded input of the table row. -/
 noncomputable def tableRowInput (R N l : ℕ) (b c : ℝ) : ZMod R → ℂ := fun j =>
   if j.val < N then
@@ -63,7 +79,7 @@ theorem polyExpSum_row_eq_dft (R N l : ℕ) [NeZero R] (hNR : N ≤ R) (m₁ : �
     · simp only [hj, if_false]
       ring
   rw [Finset.sum_congr rfl (fun j _ => hterm j)]
-  rw [ZMod.sum_val_eq_sum_range
+  rw [sum_zmod_val_eq_sum_range' R
     (fun k : ℕ => if k < N then
             (((k : ℝ) : ℂ)) ^ l *
               (unitPhase ((m₁ : ℝ) / (R : ℝ) * (k : ℝ)) *
