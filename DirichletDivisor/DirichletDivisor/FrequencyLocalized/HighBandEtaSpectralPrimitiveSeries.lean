@@ -364,6 +364,161 @@ theorem highBandEtaPrimitive_eq_tsum_integrated_fourier
   rw [hreal] at hsum
   exact hsum.tsum_eq.symm
 
+
+/-- The explicit finite spectral primitive, retaining the zero mode and
+the L positive and L negative Fourier modes. -/
+noncomputable def highBandEtaSpectralPrimitiveFiniteSum
+    (L : ℕ) (x : ℝ) : ℂ :=
+  (∑ k ∈ Finset.range L,
+      highBandEtaSpectralPrimitiveMode (-((k + 1 : ℕ) : ℤ)) x) +
+    highBandEtaSpectralPrimitiveMode 0 x +
+  (∑ k ∈ Finset.range L,
+      highBandEtaSpectralPrimitiveMode ((k + 1 : ℕ) : ℤ) x)
+
+/-- Exact decomposition of the normalized eta primitive into its finite
+symmetric Fourier truncation and the paired positive/negative integrated
+tail. No approximation is involved in this identity. -/
+theorem highBandEtaPrimitive_eq_finite_spectral_sum_add_tail
+    (L : ℕ) (x : ℝ) (hxlo : -1 ≤ x) (hxhi : x ≤ 1) :
+    (highBandEtaPrimitive x : ℂ) =
+      highBandEtaSpectralPrimitiveFiniteSum L x +
+        ∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k := by
+  let f : ℤ → ℂ := fun n =>
+    ∫ u in (-1 : ℝ)..x, highBandEtaFourierTerm n u
+  let posSeq : ℕ → ℂ := fun k => f ((k : ℤ) + 1)
+  let negSeq : ℕ → ℂ := fun k => f (-((k : ℤ) + 1))
+  let posTail : ℕ → ℂ := fun k => f ((L + 1 + k : ℕ) : ℤ)
+  let negTail : ℕ → ℂ := fun k => f (-((L + 1 + k : ℕ) : ℤ))
+  have hseries :=
+    highBandEtaFourierTerm_intervalIntegral_hasSum x hxlo hxhi
+  have hf : Summable f := by
+    simpa [f] using hseries.summable
+  have hposInj : Function.Injective (fun k : ℕ => (k : ℤ) + 1) := by
+    intro a b hab
+    have hcast : (a : ℤ) = (b : ℤ) := by omega
+    exact_mod_cast hcast
+  have hnegInj : Function.Injective (fun k : ℕ => -((k : ℤ) + 1)) := by
+    intro a b hab
+    have hcast : (a : ℤ) = (b : ℤ) := by
+      have h := Int.neg_inj.mp hab
+      omega
+    exact_mod_cast hcast
+  have hpos : Summable posSeq := by
+    exact hf.comp_injective hposInj
+  have hneg : Summable negSeq := by
+    exact hf.comp_injective hnegInj
+  have hwhole :
+      (∑' n : ℤ, f n) =
+        (∑' k : ℕ, posSeq k) + f 0 + (∑' k : ℕ, negSeq k) :=
+    tsum_of_add_one_of_neg_add_one hpos hneg
+  have hposSplit :
+      (∑ k ∈ Finset.range L, posSeq k) +
+          ∑' k : ℕ, posTail k =
+        ∑' k : ℕ, posSeq k := by
+    have h := hpos.sum_add_tsum_nat_add L
+    simpa [posSeq, posTail, f, Nat.cast_add, Nat.cast_one,
+      Int.cast_add, Int.cast_one, Nat.add_assoc, Nat.add_comm,
+      Nat.add_left_comm] using h
+  have hnegSplit :
+      (∑ k ∈ Finset.range L, negSeq k) +
+          ∑' k : ℕ, negTail k =
+        ∑' k : ℕ, negSeq k := by
+    have h := hneg.sum_add_tsum_nat_add L
+    simpa [negSeq, negTail, f, Nat.cast_add, Nat.cast_one,
+      Int.cast_add, Int.cast_one, Nat.add_assoc, Nat.add_comm,
+      Nat.add_left_comm] using h
+  have hposTailInj :
+      Function.Injective (fun k : ℕ => ((L + 1 + k : ℕ) : ℤ)) := by
+    intro a b hab
+    have hcast : L + 1 + a = L + 1 + b := by exact_mod_cast hab
+    omega
+  have hnegTailInj :
+      Function.Injective (fun k : ℕ => -((L + 1 + k : ℕ) : ℤ)) := by
+    intro a b hab
+    have hcast : L + 1 + a = L + 1 + b := by
+      exact_mod_cast (Int.neg_inj.mp hab)
+    omega
+  have hposTailSummable : Summable posTail := by
+    exact hf.comp_injective hposTailInj
+  have hnegTailSummable : Summable negTail := by
+    exact hf.comp_injective hnegTailInj
+  have htailHas :
+      HasSum (fun k : ℕ => posTail k + negTail k)
+        ((∑' k : ℕ, posTail k) + ∑' k : ℕ, negTail k) :=
+    hposTailSummable.hasSum.add hnegTailSummable.hasSum
+  have htailSplit :
+      (∑' k : ℕ, posTail k) + ∑' k : ℕ, negTail k =
+        ∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k := by
+    symm
+    simpa [posTail, negTail, f, highBandEtaSpectralIntegratedTail] using
+      htailHas.tsum_eq
+  have hposFinite :
+      (∑ k ∈ Finset.range L,
+          highBandEtaSpectralPrimitiveMode
+            (-((k + 1 : ℕ) : ℤ)) x) =
+        ∑ k ∈ Finset.range L, posSeq k := by
+    apply Finset.sum_congr rfl
+    intro k hk
+    dsimp [posSeq, f]
+    exact (highBandEtaFourierTerm_integral_eq_primitiveMode
+      (-((k + 1 : ℕ) : ℤ)) x).symm
+  have hnegFinite :
+      (∑ k ∈ Finset.range L,
+          highBandEtaSpectralPrimitiveMode
+            ((k + 1 : ℕ) : ℤ) x) =
+        ∑ k ∈ Finset.range L, negSeq k := by
+    apply Finset.sum_congr rfl
+    intro k hk
+    dsimp [negSeq, f]
+    exact (highBandEtaFourierTerm_integral_eq_primitiveMode
+      ((k + 1 : ℕ) : ℤ) x).symm
+  have hzero :
+      highBandEtaSpectralPrimitiveMode 0 x = f 0 := by
+    dsimp [f]
+    exact (highBandEtaFourierTerm_integral_eq_primitiveMode 0 x).symm
+  calc
+    (highBandEtaPrimitive x : ℂ)
+        = ∑' n : ℤ, f n := by
+            exact highBandEtaPrimitive_eq_tsum_integrated_fourier
+              x hxlo hxhi
+    _ = (∑' k : ℕ, posSeq k) + f 0 +
+          (∑' k : ℕ, negSeq k) := hwhole
+    _ = ((∑ k ∈ Finset.range L, posSeq k) +
+          ∑' k : ℕ, posTail k) + f 0 +
+          ((∑ k ∈ Finset.range L, negSeq k) +
+            ∑' k : ℕ, negTail k) := by
+          rw [← hposSplit, ← hnegSplit]
+    _ = highBandEtaSpectralPrimitiveFiniteSum L x +
+          ∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k := by
+          rw [hposFinite, hnegFinite, hzero, htailSplit]
+          simp [highBandEtaSpectralPrimitiveFiniteSum]
+          abel
+
+/-- Uniform finite-mode primitive approximation error. The exact symmetric
+truncation loses only the integrated positive and negative Fourier tails. -/
+theorem highBandEtaSpectralPrimitiveFiniteSum_error :
+    ∃ N₀ : ℕ, ∀ L : ℕ, ∀ x : ℝ,
+      N₀ ≤ L → -1 ≤ x → x ≤ 1 →
+      ‖(highBandEtaPrimitive x : ℂ) -
+        highBandEtaSpectralPrimitiveFiniteSum L x‖ ≤
+        2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) := by
+  obtain ⟨N₀, htail⟩ :=
+    highBandEtaSpectralIntegratedTail_norm_tsum_bound
+  refine ⟨N₀, ?_⟩
+  intro L x hL hxlo hxhi
+  have hdecomp :=
+    highBandEtaPrimitive_eq_finite_spectral_sum_add_tail
+      L x hxlo hxhi
+  have hsub :
+      (highBandEtaPrimitive x : ℂ) -
+          highBandEtaSpectralPrimitiveFiniteSum L x =
+        ∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k := by
+    rw [hdecomp]
+    ring
+  rw [hsub]
+  exact htail L x hL hxlo hxhi
+
 end GFx
 end ThreeTen
 end DirichletDivisor
