@@ -1119,6 +1119,341 @@ theorem highBandEtaSpectralPrimitiveModeTermFullRawBitLengths_le_of_schedule
   exact ⟨hpositivePhase, hpositiveTerm, hnegativePhase, hnegativeTerm⟩
 
 
+
+
+/-- Complete raw-width ledger for a scheduled finite primitive at a
+rational endpoint. Besides all individual phase and mode-product
+operations, it contains the zero-mode offset division, both mode-sum
+accumulators at every prefix, and the final two exact accumulator adds. -/
+abbrev highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths
+    (N : ℕ) (num den : ℤ) : Prop :=
+  let q := highBandEtaSpectralOutputBits N
+  let L := highBandEtaSpectralPrimitiveCutoff N
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let posTerms : ℕ → GFx := fun j =>
+    highBandEtaSpectralPositiveModeTermFixedPoint
+      r pArg p0 k (j + 1) num den
+  let negTerms : ℕ → GFx := fun j =>
+    highBandEtaSpectralNegativeModeTermFixedPoint
+      r pArg p0 k (j + 1) num den
+  let posSum := highBandEtaSpectralFixedPointTermSum q L posTerms
+  let negSum := highBandEtaSpectralFixedPointTermSum q L negTerms
+  let zeroTerm :=
+    highBandEtaSpectralZeroModeTermFixedPoint r pArg p0 k num den
+  let innerSum := GFx.add posSum negSum
+  highBandEtaSpectralRationalOffsetRawBitLengths
+    q (6 * highBandEtaSpectralLogBits N + 5)
+    num den
+    (3 * highBandEtaSpectralDimensionConstant)
+    (3 * highBandEtaSpectralDimensionConstant) ∧
+  highBandEtaSpectralMulRRawBitLengths q
+    (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k 0)
+    (highBandEtaSpectralRationalOffsetFixedPoint q num den)
+    309 3 ∧
+  (∀ m : ℕ, 0 < m → m ≤ L →
+    highBandEtaSpectralPrimitiveModeTermFullRawBitLengths
+      N m num den) ∧
+  (∀ t : ℕ, t ≤ L →
+    (highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointTermSum q t posTerms).re ≤
+      q + Nat.clog 2 (9897 * t) + 1 ∧
+     highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointTermSum q t posTerms).im ≤
+      q + Nat.clog 2 (9897 * t) + 1) ∧
+    (highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointTermSum q t negTerms).re ≤
+      q + Nat.clog 2 (9897 * t) + 1 ∧
+     highBandEtaSpectralSignedIntegerBitLength
+        (highBandEtaSpectralFixedPointTermSum q t negTerms).im ≤
+      q + Nat.clog 2 (9897 * t) + 1)) ∧
+  highBandEtaSpectralAddRawBitLengths q posSum negSum
+    (9897 * L) (9897 * L) ∧
+  highBandEtaSpectralAddRawBitLengths q zeroTerm innerSum
+    1855 (2 * 9897 * L) ∧
+  (highBandEtaSpectralSignedIntegerBitLength
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+        r pArg p0 k L num den).re ≤
+      q + Nat.clog 2 (1855 + 19794 * L) + 1 ∧
+   highBandEtaSpectralSignedIntegerBitLength
+      (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+        r pArg p0 k L num den).im ≤
+      q + Nat.clog 2 (1855 + 19794 * L) + 1)
+
+/-- The complete rational-endpoint primitive ledger follows from the
+scheduled precision inequalities. All primitive phase construction and
+mode-term multiply stages are charged for every retained positive and
+negative mode; the exact finite accumulators are charged at every prefix. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths_le_of_schedule
+    (N : ℕ) (num den : ℤ)
+    (hN : 1024 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hnumBound :
+      |(num : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5))
+    (hdenBound :
+      |(den : ℝ)| ≤
+        (3 * highBandEtaSpectralDimensionConstant : ℕ) *
+          (2 : ℝ) ^ (6 * highBandEtaSpectralLogBits N + 5))
+    (hbudget :
+      (4 : ℝ) ^
+          (2 * highBandEtaSpectralArgumentBits N) *
+          (2 * ((highBandEtaSpectralOutputBits N : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ highBandEtaSpectralOutputBits N /
+          (2 : ℝ) ^ highBandEtaSpectralArgumentBits N)
+    (hsmall :
+      GFx.bumpMassFourierGridError
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N) ≤ 1 / 8) :
+    highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths N num den := by
+  let q := highBandEtaSpectralOutputBits N
+  let L := highBandEtaSpectralPrimitiveCutoff N
+  let r := highBandEtaSpectralGridExponent N
+  let pArg := highBandEtaSpectralArgumentBits N
+  let p0 := highBandEtaSpectralPiBits N
+  let k := highBandEtaSpectralRangeBits N
+  let posTerms : ℕ → GFx := fun j =>
+    highBandEtaSpectralPositiveModeTermFixedPoint
+      r pArg p0 k (j + 1) num den
+  let negTerms : ℕ → GFx := fun j =>
+    highBandEtaSpectralNegativeModeTermFixedPoint
+      r pArg p0 k (j + 1) num den
+  let posSum := highBandEtaSpectralFixedPointTermSum q L posTerms
+  let negSum := highBandEtaSpectralFixedPointTermSum q L negTerms
+  let zeroTerm :=
+    highBandEtaSpectralZeroModeTermFixedPoint r pArg p0 k num den
+  let innerSum := GFx.add posSum negSum
+  let A : ℝ := 9897 * (2 : ℝ) ^ q
+  have hA : 0 ≤ A := by dsimp [A]; positivity
+  have hoffset :=
+    highBandEtaSpectralRationalOffsetRawBitLengths_le
+      q (6 * highBandEtaSpectralLogBits N + 5)
+      num den
+      (3 * highBandEtaSpectralDimensionConstant)
+      (3 * highBandEtaSpectralDimensionConstant)
+      hnumBound hdenBound hden
+  have hzeroRaw :=
+    highBandEtaSpectralZeroModeTermRawBitLengths_le_of_schedule
+      N num den hN hTarget hden hx hbudget hsmall
+  have hmodeRaw :
+      ∀ m : ℕ, 0 < m → m ≤ L →
+        highBandEtaSpectralPrimitiveModeTermFullRawBitLengths
+          N m num den := by
+    intro m hm hmle
+    exact highBandEtaSpectralPrimitiveModeTermFullRawBitLengths_le_of_schedule
+      N m num den hN hTarget hm hmle hden hx
+      hnumBound hdenBound hbudget hsmall
+  have hposTerms :
+      ∀ j, j < L →
+        highBandEtaSpectralCoordinateMagnitude (posTerms j) ≤ A := by
+    intro j hj
+    have hm : 0 < j + 1 := by omega
+    have hmNat : j + 1 ≤ L := by omega
+    have hmReal : ((j + 1 : ℕ) : ℝ) ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+      exact_mod_cast hmNat
+    simpa [posTerms, A, q, r, pArg, p0, k,
+      highBandEtaSpectralOutputBits,
+      highBandEtaSpectralGridExponent,
+      highBandEtaSpectralArgumentBits,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits] using
+      highBandEtaSpectralPositiveModeTerm_coordinateMagnitude_le_of_schedule
+        N (j + 1) num den hN hTarget hm hmReal hden hx hbudget hsmall
+  have hnegTerms :
+      ∀ j, j < L →
+        highBandEtaSpectralCoordinateMagnitude (negTerms j) ≤ A := by
+    intro j hj
+    have hm : 0 < j + 1 := by omega
+    have hmNat : j + 1 ≤ L := by omega
+    have hmReal : ((j + 1 : ℕ) : ℝ) ≤
+        (highBandEtaSpectralPrimitiveCutoff N : ℝ) := by
+      exact_mod_cast hmNat
+    simpa [negTerms, A, q, r, pArg, p0, k,
+      highBandEtaSpectralOutputBits,
+      highBandEtaSpectralGridExponent,
+      highBandEtaSpectralArgumentBits,
+      highBandEtaSpectralPiBits,
+      highBandEtaSpectralRangeBits] using
+      highBandEtaSpectralNegativeModeTerm_coordinateMagnitude_le_of_schedule
+        N (j + 1) num den hN hTarget hm hmReal hden hx hbudget hsmall
+  have hprefix :
+      ∀ t : ℕ, t ≤ L →
+        (highBandEtaSpectralSignedIntegerBitLength
+            (highBandEtaSpectralFixedPointTermSum q t posTerms).re ≤
+          q + Nat.clog 2 (9897 * t) + 1 ∧
+         highBandEtaSpectralSignedIntegerBitLength
+            (highBandEtaSpectralFixedPointTermSum q t posTerms).im ≤
+          q + Nat.clog 2 (9897 * t) + 1) ∧
+        (highBandEtaSpectralSignedIntegerBitLength
+            (highBandEtaSpectralFixedPointTermSum q t negTerms).re ≤
+          q + Nat.clog 2 (9897 * t) + 1 ∧
+         highBandEtaSpectralSignedIntegerBitLength
+            (highBandEtaSpectralFixedPointTermSum q t negTerms).im ≤
+          q + Nat.clog 2 (9897 * t) + 1) := by
+    intro t ht
+    have hposCoord :=
+      highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
+        q t posTerms A hA (by
+          intro j hj
+          exact hposTerms j (lt_of_lt_of_le hj ht))
+    have hnegCoord :=
+      highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
+        q t negTerms A hA (by
+          intro j hj
+          exact hnegTerms j (lt_of_lt_of_le hj ht))
+    have hposScaled :
+        highBandEtaSpectralCoordinateMagnitude
+            (highBandEtaSpectralFixedPointTermSum q t posTerms) ≤
+          (9897 * t : ℕ) * (2 : ℝ) ^ q := by
+      calc
+        _ ≤ (t : ℝ) * A := hposCoord
+        _ = (9897 * t : ℕ) * (2 : ℝ) ^ q := by
+          dsimp [A]
+          push_cast
+          ring
+    have hnegScaled :
+        highBandEtaSpectralCoordinateMagnitude
+            (highBandEtaSpectralFixedPointTermSum q t negTerms) ≤
+          (9897 * t : ℕ) * (2 : ℝ) ^ q := by
+      calc
+        _ ≤ (t : ℝ) * A := hnegCoord
+        _ = (9897 * t : ℕ) * (2 : ℝ) ^ q := by
+          dsimp [A]
+          push_cast
+          ring
+    have hposRe :=
+      highBandEtaSpectralCoordinateMagnitude_re_le
+        (highBandEtaSpectralFixedPointTermSum q t posTerms)
+        ((9897 * t : ℕ) * (2 : ℝ) ^ q) hposScaled
+    have hposIm :=
+      highBandEtaSpectralCoordinateMagnitude_im_le
+        (highBandEtaSpectralFixedPointTermSum q t posTerms)
+        ((9897 * t : ℕ) * (2 : ℝ) ^ q) hposScaled
+    have hnegRe :=
+      highBandEtaSpectralCoordinateMagnitude_re_le
+        (highBandEtaSpectralFixedPointTermSum q t negTerms)
+        ((9897 * t : ℕ) * (2 : ℝ) ^ q) hnegScaled
+    have hnegIm :=
+      highBandEtaSpectralCoordinateMagnitude_im_le
+        (highBandEtaSpectralFixedPointTermSum q t negTerms)
+        ((9897 * t : ℕ) * (2 : ℝ) ^ q) hnegScaled
+    exact ⟨
+      ⟨
+        highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+          (highBandEtaSpectralFixedPointTermSum q t posTerms).re
+          (9897 * t) q hposRe,
+        highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+          (highBandEtaSpectralFixedPointTermSum q t posTerms).im
+          (9897 * t) q hposIm
+      ⟩,
+      ⟨
+        highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+          (highBandEtaSpectralFixedPointTermSum q t negTerms).re
+          (9897 * t) q hnegRe,
+        highBandEtaSpectralSignedIntegerBitLength_le_of_abs_le_mul_pow
+          (highBandEtaSpectralFixedPointTermSum q t negTerms).im
+          (9897 * t) q hnegIm
+      ⟩
+    ⟩
+  have hposSum :
+      highBandEtaSpectralCoordinateMagnitude posSum ≤
+        (9897 * L : ℕ) * (2 : ℝ) ^ q := by
+    simpa [posSum, L] using
+      (hposCoordAtFull := highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
+        q L posTerms A hA hposTerms)
+  have hnegSum :
+      highBandEtaSpectralCoordinateMagnitude negSum ≤
+        (9897 * L : ℕ) * (2 : ℝ) ^ q := by
+    simpa [negSum, L] using
+      (hnegCoordAtFull := highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
+        q L negTerms A hA hnegTerms)
+  have hinnerCoord' :=
+    highBandEtaSpectralCoordinateMagnitude_add_le
+      posSum negSum
+      ((9897 * L : ℕ) * (2 : ℝ) ^ q)
+      ((9897 * L : ℕ) * (2 : ℝ) ^ q) hposSum hnegSum
+  have hinnerCoord :
+      highBandEtaSpectralCoordinateMagnitude innerSum ≤
+        (2 * 9897 * L : ℕ) * (2 : ℝ) ^ q := by
+    calc
+      _ ≤ (9897 * L : ℕ) * (2 : ℝ) ^ q +
+          (9897 * L : ℕ) * (2 : ℝ) ^ q := hinnerCoord'
+      _ = (2 * 9897 * L : ℕ) * (2 : ℝ) ^ q := by
+        push_cast
+        ring
+  have hzeroCoord :=
+    highBandEtaSpectralZeroModeTerm_coordinateMagnitude_le_of_schedule
+      N num den hN hTarget hden hx hbudget hsmall
+  have haddInner :=
+    highBandEtaSpectralAddRawBitLengths_le
+      q posSum negSum (9897 * L) (9897 * L)
+      hposSum hnegSum
+  have haddOuter :=
+    highBandEtaSpectralAddRawBitLengths_le
+      q zeroTerm innerSum 1855 (2 * 9897 * L)
+      hzeroCoord hinnerCoord
+  have hsumBits :=
+    highBandEtaSpectralPrimitiveFiniteSumBitLengths_le_of_schedule
+      N L num den hN hTarget (by rfl) hden hx hbudget hsmall
+  have hsumDef :
+      highBandEtaSpectralPrimitiveFiniteSumFixedPoint r pArg p0 k L num den =
+        GFx.add zeroTerm innerSum := by
+    simp [highBandEtaSpectralPrimitiveFiniteSumFixedPoint,
+      zeroTerm, innerSum, posSum, negSum, posTerms, negTerms,
+      r, pArg, p0, k, q]
+  have hfull :
+      highBandEtaSpectralRationalOffsetRawBitLengths
+        q (6 * highBandEtaSpectralLogBits N + 5)
+        num den
+        (3 * highBandEtaSpectralDimensionConstant)
+        (3 * highBandEtaSpectralDimensionConstant) ∧
+      highBandEtaSpectralMulRRawBitLengths q
+        (highBandEtaSpectralFixedPointDFTCoefficient r pArg p0 k 0)
+        (highBandEtaSpectralRationalOffsetFixedPoint q num den)
+        309 3 ∧
+      (∀ m : ℕ, 0 < m → m ≤ L →
+        highBandEtaSpectralPrimitiveModeTermFullRawBitLengths
+          N m num den) ∧
+      (∀ t : ℕ, t ≤ L →
+        (highBandEtaSpectralSignedIntegerBitLength
+            (highBandEtaSpectralFixedPointTermSum q t posTerms).re ≤
+          q + Nat.clog 2 (9897 * t) + 1 ∧
+         highBandEtaSpectralSignedIntegerBitLength
+            (highBandEtaSpectralFixedPointTermSum q t posTerms).im ≤
+          q + Nat.clog 2 (9897 * t) + 1) ∧
+        (highBandEtaSpectralSignedIntegerBitLength
+            (highBandEtaSpectralFixedPointTermSum q t negTerms).re ≤
+          q + Nat.clog 2 (9897 * t) + 1 ∧
+         highBandEtaSpectralSignedIntegerBitLength
+            (highBandEtaSpectralFixedPointTermSum q t negTerms).im ≤
+          q + Nat.clog 2 (9897 * t) + 1) ∧
+      highBandEtaSpectralAddRawBitLengths q posSum negSum
+        (9897 * L) (9897 * L) ∧
+      highBandEtaSpectralAddRawBitLengths q zeroTerm innerSum
+        1855 (2 * 9897 * L) ∧
+      (highBandEtaSpectralSignedIntegerBitLength
+          (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+            r pArg p0 k L num den).re ≤
+        q + Nat.clog 2 (1855 + 19794 * L) + 1 ∧
+       highBandEtaSpectralSignedIntegerBitLength
+          (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+            r pArg p0 k L num den).im ≤
+        q + Nat.clog 2 (1855 + 19794 * L) + 1) := by
+    refine ⟨hoffset, hzeroRaw.1, ?_, hprefix, haddInner, haddOuter, ?_⟩
+    · exact hmodeRaw
+    · simpa [hsumDef] using hsumBits
+  simpa [highBandEtaSpectralPrimitiveFiniteSumCompleteRawBitLengths,
+    q, L, r, pArg, p0, k, posTerms, negTerms,
+    posSum, negSum, zeroTerm, innerSum] using hfull
+
+
 /-! ## Support-clamped rational primitive endpoints -/
 
 /-- The rational endpoint actually presented to the interior primitive
