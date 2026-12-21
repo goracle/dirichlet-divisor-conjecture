@@ -24,6 +24,122 @@ namespace DirichletDivisor
 namespace ThreeTen
 namespace GFx
 
+/-! ## An explicit derivative bound for the normalized bump -/
+
+/-- Interior derivative of the unnormalized Gevrey bump, obtained directly
+from the derivative formula for `expNegInvGlue`. -/
+theorem bump_hasDerivAt_of_sq_lt_one
+    (u : ℝ) (hu : u ^ 2 < 1) :
+    HasDerivAt bump
+      ((((1 - u ^ 2 : ℝ)⁻¹) ^ 2 * bump u) * (-2 * u)) u := by
+  have hz : 0 < 1 - u ^ 2 := by linarith
+  have hglue :
+      HasDerivAt expNegInvGlue
+        (((1 - u ^ 2 : ℝ)⁻¹) ^ 2 *
+          expNegInvGlue (1 - u ^ 2))
+        (1 - u ^ 2) := by
+    simpa using
+      (expNegInvGlue.hasDerivAt_polynomial_eval_inv_mul
+        (1 : Polynomial ℝ) (1 - u ^ 2))
+  have harg :
+      HasDerivAt (fun x : ℝ => 1 - x ^ 2) (-2 * u) u := by
+    convert (hasDerivAt_const u (1 : ℝ)).sub
+      ((hasDerivAt_id u).pow 2) using 1 <;> norm_num <;> ring
+  have hcomp := hglue.comp u harg
+  simpa [bump] using hcomp
+
+/-- On the open support interval, the derivative of normalized eta is
+bounded by eight. This coarse constant is enough for a polylogarithmic
+left-grid primitive evaluator. -/
+theorem eta_deriv_abs_le_eight
+    (u : ℝ) (hu : u ^ 2 < 1) :
+    |deriv eta u| ≤ 8 := by
+  let x : ℝ := (1 - u ^ 2)⁻¹
+  have hxpos : 0 < x := by
+    dsimp [x]
+    positivity
+  have hbumpeq : bump u = Real.exp (-x) := by
+    rw [bump_eq_exp u hu]
+    dsimp [x]
+  have hpow := pow_mul_exp_neg_le x hxpos.le 2 (by norm_num)
+  have hexp1 : 2 ≤ Real.exp 1 := by
+    have h := Real.add_one_le_exp (1 : ℝ)
+    linarith
+  have hratio : (2 / Real.exp 1) ^ 2 ≤ 1 := by
+    have hfrac : 2 / Real.exp 1 ≤ 1 :=
+      (div_le_iff₀ (Real.exp_pos 1)).2 hexp1
+    have hfrac0 : 0 ≤ 2 / Real.exp 1 := by positivity
+    nlinarith
+  have hpow' : x ^ 2 * Real.exp (-x) ≤ 1 := by
+    calc
+      x ^ 2 * Real.exp (-x) ≤ (2 / Real.exp 1) ^ 2 := hpow
+      _ ≤ 1 := hratio
+  have huabs : |u| ≤ 1 := by
+    rw [abs_le]
+    constructor <;> nlinarith
+  have hetaDeriv :
+      deriv eta u =
+        ((((1 - u ^ 2 : ℝ)⁻¹) ^ 2 * bump u) * (-2 * u)) /
+          bumpMass := by
+    have h := (bump_hasDerivAt_of_sq_lt_one u hu).div_const bumpMass
+    simpa [eta] using h.deriv
+  rw [hetaDeriv, hbumpeq, show (1 - u ^ 2 : ℝ)⁻¹ = x by rfl]
+  have hnum :
+      |(x ^ 2 * Real.exp (-x)) * (-2 * u)| =
+        (x ^ 2 * Real.exp (-x)) * (2 * |u|) := by
+    rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ x ^ 2 * Real.exp (-x)),
+      abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_neg]
+    ring
+  have hnumerator :
+      |(x ^ 2 * Real.exp (-x)) * (-2 * u)| ≤ 2 := by
+    rw [hnum]
+    calc
+      (x ^ 2 * Real.exp (-x)) * (2 * |u|)
+          ≤ 1 * (2 * 1) :=
+            mul_le_mul hpow' (by linarith) (by positivity) (by norm_num)
+      _ = 2 := by ring
+  have hinv : bumpMass⁻¹ ≤ 4 :=
+    highBandFixedPoint_bumpMass_inv_bounds.2
+  rw [abs_div, abs_of_pos bumpMass_pos]
+  calc
+    |(x ^ 2 * Real.exp (-x)) * (-2 * u)| / bumpMass
+        ≤ 2 / bumpMass :=
+          div_le_div_of_nonneg_right hnumerator bumpMass_pos.le
+    _ = 2 * bumpMass⁻¹ := by rw [div_eq_mul_inv]
+    _ ≤ 8 := by nlinarith
+
+/-- The normalized bump is eight-Lipschitz on its closed support interval.
+The mean-value point is interior, so no endpoint derivative estimate is
+needed. -/
+theorem eta_abs_sub_le_eight
+    (a b : ℝ)
+    (ha : -1 ≤ a) (ha' : a ≤ 1)
+    (hb : -1 ≤ b) (hb' : b ≤ 1) :
+    |eta b - eta a| ≤ 8 * |b - a| := by
+  rcases lt_trichotomy a b with hab | hab | hba
+  · obtain ⟨c, hc, hcslope⟩ :=
+      exists_deriv_eq_slope eta hab
+        (eta_continuous.continuousOn.mono (by
+          intro x hx
+          exact ⟨le_trans ha hx.1, le_trans hx.2 hb'⟩))
+        ((eta_contDiff.differentiable (by norm_num : 1 ≤ (2 : ℕ))).differentiableOn)
+    have hcabs : |c| < 1 :=
+      abs_lt.mpr ⟨lt_of_le_of_lt ha hc.1, lt_of_lt_of_le hc.2 hb'⟩
+    have hderiv := eta_deriv_abs_le_eight c (by
+      have := abs_lt.mp hcabs
+      nlinarith)
+    have hdiff : eta b - eta a = deriv eta c * (b - a) := by
+      rw [hcslope]
+      field_simp
+    calc
+      |eta b - eta a| = |deriv eta c| * |b - a| := by
+        rw [hdiff, abs_mul]
+      _ ≤ 8 * |b - a| :=
+        mul_le_mul_of_nonneg_right hderiv (abs_nonneg _)
+  · simp [hab]
+  · have h := eta_abs_sub_le_eight b a hb hb' ha ha'
+    simpa [abs_sub_comm] using h
+
 /-! ## Identification with the fixed-point dyadic grid -/
 
 /-- The exact dyadic coordinate represented by `bumpMassGridPoint`. -/
