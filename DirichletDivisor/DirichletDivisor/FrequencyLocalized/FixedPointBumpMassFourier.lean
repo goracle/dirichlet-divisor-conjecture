@@ -1959,11 +1959,14 @@ theorem highBandEtaPrimitiveFourierDyadicApproxAt_error
     apply (div_le_iff₀ hden).2
     rw [hpow] at hkR
     linarith
-  have hgridle : bumpMassGridPoint r pArg k ≤ c := hgap.1
   have hprimApprox :=
     highBandEtaPrimitiveFourierDyadicApprox_error
       r pArg q k hr hrArg hrq hqp hbudget hA hsmall hk
   have hclamp := highBandEtaPrimitive_eq_clamp x
+  have hmove0 :
+      |highBandEtaPrimitive x - highBandEtaPrimitive c| = 0 := by
+    rw [hclamp]
+    simp
   have hprimMove :
       |highBandEtaPrimitive c -
         highBandEtaPrimitive (bumpMassGridPoint r pArg k)| ≤
