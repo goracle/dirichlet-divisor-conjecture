@@ -181,14 +181,14 @@ theorem highBandEtaSpectralKernelFloorGridUniformError :
       ξgrid = (X : ℝ) / (2 : ℝ) ^ s := by
     dsimp [ξgrid, X]
     rw [hqCast]
+  have hfloorErr :
+      |ξ - ξgrid| ≤ 1 / (2 : ℝ) ^ s := by
+    simpa [ξgrid, X, s] using hbracket.1
   have hkernelGrid :
       |highBandKernel ξ - highBandKernel ξgrid| ≤
         12 * Real.pi / (2 : ℝ) ^ s := by
     exact highBandKernel_grid_error ξ ξgrid
-      (1 / (2 : ℝ) ^ s) (by
-        have h := hbracket.1
-        simpa [ξgrid, X, s, q, highBandKernelFloorGridIndex,
-          highBandKernelFloorGrid] using h)
+      (1 / (2 : ℝ) ^ s) hfloorErr
   have hdyadic' :
       |highBandKernel ξgrid -
           highBandEtaSpectralKernelDyadicValue N X| ≤
