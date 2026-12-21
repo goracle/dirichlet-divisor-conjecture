@@ -1812,5 +1812,210 @@ theorem highBandEtaSpectralFixedPointDFTCoefficient_uniform_error
   have hresult := hfixed'.trans htarget
   simpa [highBandEtaSpectralPrimitiveCoefficientErrorBound,
     highBandEtaSpectralPrimitivePhaseErrorBound, q, χL, EL, η] using hresult
+
+
+/-- One shared precision contract supplies every coefficient and endpoint
+phase certificate needed by the finite primitive table. This theorem
+discharges all per-mode hypotheses in the finite-sum error theorem. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_uniform_error
+    (r pArg p0 k L : ℕ) (num den : ℤ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hq : 8 ≤ p0 + k + 2)
+    (hr : 1 ≤ r) (hrArg : r ≤ pArg)
+    (hrq : r ≤ p0 + k + 2) (hqp : 2 * pArg ≤ p0 + k + 2)
+    (hbudget :
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg)
+    (hA : 8 ≤
+      Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)))
+    (hsmall :
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8)
+    (hsize : 2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2))
+    (hRangeL : 16 * (L : ℝ) ≤ 2 ^ (k + 1))
+    (hAngleSmallL :
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k)
+    (hcut : highBandEtaSpectralAliasCutoff ≤
+      2 ^ (r + 1) - (L + 1))
+    (hgrid : L + 1 ≤ 2 ^ (r + 1)) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+          r pArg p0 k L num den) -
+      GFx.highBandEtaSpectralPrimitiveFiniteSum L
+        ((num : ℝ) / (den : ℝ))‖ ≤
+      (1 / 2 ^ (p0 + k + 2) +
+        highBandEtaSpectralPrimitiveCoefficientErrorBound
+          r pArg p0 k L *
+          (2 + 1 / (2 * 2 ^ (p0 + k + 2))) +
+        (2 ^ 15 : ℝ) *
+          (1 / (2 * 2 ^ (p0 + k + 2)))) +
+      2 * (L : ℝ) *
+        (1 / 2 ^ (p0 + k + 2) +
+          (1 / 2 ^ (p0 + k + 2) +
+            highBandEtaSpectralPrimitiveCoefficientErrorBound
+              r pArg p0 k L *
+                (1 + highBandEtaSpectralModeScalarError
+                  (p0 + k + 2) 1) +
+            (2 ^ 15 : ℝ) *
+              highBandEtaSpectralModeScalarError
+                (p0 + k + 2) 1) *
+              (2 + 2 * highBandEtaSpectralPrimitivePhaseErrorBound
+                p0 k L) +
+          (2 ^ 15 : ℝ) *
+            (1 + highBandEtaSpectralModeScalarError
+              (p0 + k + 2) 1) *
+              (2 * highBandEtaSpectralPrimitivePhaseErrorBound
+                p0 k L)) := by
+  let q : ℕ := p0 + k + 2
+  let εcoeff : ℝ :=
+    highBandEtaSpectralPrimitiveCoefficientErrorBound r pArg p0 k L
+  let εphase : ℝ :=
+    highBandEtaSpectralPrimitivePhaseErrorBound p0 k L
+  let εzero : ℝ :=
+    1 / 2 ^ q + εcoeff * (2 + 1 / (2 * 2 ^ q)) +
+      (2 ^ 15 : ℝ) * (1 / (2 * 2 ^ q))
+  let εmode : ℝ :=
+    1 / 2 ^ q +
+      (1 / 2 ^ q +
+        εcoeff * (1 + highBandEtaSpectralModeScalarError q 1) +
+        (2 ^ 15 : ℝ) * highBandEtaSpectralModeScalarError q 1) *
+          (2 + 2 * εphase) +
+      (2 ^ 15 : ℝ) *
+        (1 + highBandEtaSpectralModeScalarError q 1) *
+          (2 * εphase)
+  have hcoeffNonneg : 0 ≤ εcoeff := by
+    dsimp [εcoeff, highBandEtaSpectralPrimitiveCoefficientErrorBound]
+    have hη :
+        0 ≤ highBandEtaDyadicFourierError pArg pArg
+          (p0 + k + 2) r :=
+      highBandEtaDyadicFourierError_nonneg pArg pArg (p0 + k + 2) r
+    have hseries :
+        0 ≤ (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) :=
+      tsum_nonneg (fun j => by positivity)
+    positivity
+  have hphaseNonneg : 0 ≤ εphase := by
+    dsimp [εphase, highBandEtaSpectralPrimitivePhaseErrorBound]
+    have he :
+        0 ≤
+          (18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+            2 ^ (p0 + k + 2) := by positivity
+    exact add_nonneg
+      (realExpSquareError_nonneg (p0 + k + 2) _ he)
+      (by positivity)
+  have hcoeff :
+      ∀ m : ℤ, |(m : ℝ)| ≤ (L : ℝ) →
+        ‖val q (highBandEtaSpectralFixedPointDFTCoefficient
+          r pArg p0 k m) - highBandEtaPeriodicFourierCoeff m‖ ≤ εcoeff := by
+    intro m hm
+    simpa [q, εcoeff] using
+      highBandEtaSpectralFixedPointDFTCoefficient_uniform_error
+        r pArg p0 k L m hr hrArg hrq hqp hbudget hA hsmall hsize
+        hRangeL hAngleSmallL hp0 hcut hgrid hm
+  have hphase :
+      ∀ m a : ℤ, |(m : ℝ)| ≤ (L : ℝ) →
+        |(a : ℝ) / (den : ℝ)| ≤ 1 →
+        ‖val q (highBandEtaSpectralRationalPhase
+          p0 k a den m) -
+          AddCircle.fourier (-m)
+            ((a : ℝ) / (den : ℝ) :
+              AddCircle highBandEtaPeriod)‖ ≤ εphase := by
+    intro m a hm ha
+    simpa [q, εphase] using
+      highBandEtaSpectralRationalPhase_circle_error_of_mode_bound
+        p0 k L a den m hden ha hRangeL hAngleSmallL hp0 hm
+  have hmodeBound (j : ℕ) (hj : j ∈ Finset.range L) :
+      |(((j + 1 : ℕ) : ℤ) : ℝ)| ≤ (L : ℝ) := by
+    have hj' : j < L := Finset.mem_range.mp hj
+    have hle : j + 1 ≤ L := by omega
+    have hcast : ((j + 1 : ℕ) : ℝ) ≤ (L : ℝ) := by
+      exact_mod_cast hle
+    rw [abs_of_nonneg (by positivity)]
+    exact hcast
+  have hmodeBoundNeg (j : ℕ) (hj : j ∈ Finset.range L) :
+      |(-((j + 1 : ℕ) : ℤ) : ℝ)| ≤ (L : ℝ) := by
+    rw [Int.cast_neg, abs_neg]
+    exact hmodeBound j hj
+  have hxStart : |(- (den : ℝ)) / (den : ℝ)| ≤ 1 := by
+    have hdenR : 0 < (den : ℝ) := by exact_mod_cast hden
+    have hratio : (- (den : ℝ)) / (den : ℝ) = -1 := by
+      field_simp
+    rw [hratio]
+    norm_num
+  have hzeroCoeff := hcoeff 0 (by simp)
+  have hzero :
+      ‖val q (highBandEtaSpectralZeroModeTermFixedPoint
+          r pArg p0 k num den) -
+        highBandEtaSpectralPrimitiveMode 0
+          ((num : ℝ) / (den : ℝ))‖ ≤ εzero := by
+    have hzeroProd :=
+      highBandEtaSpectralZeroModeTermFixedPoint_product_error
+        r pArg p0 k num den hden hx εcoeff hcoeffNonneg
+        (by simpa [q, εcoeff] using hzeroCoeff)
+    have hmode :
+        highBandEtaSpectralPrimitiveMode 0
+            ((num : ℝ) / (den : ℝ)) =
+          highBandEtaPeriodicFourierCoeff 0 *
+            ((((num : ℝ) / (den : ℝ) + 1 : ℝ)) : ℂ) := by
+      simp [highBandEtaSpectralPrimitiveMode]
+    rw [hmode]
+    simpa [q, εzero] using hzeroProd
+  have hpositive :
+      ∀ j ∈ Finset.range L,
+        ‖val q (highBandEtaSpectralPositiveModeTermFixedPoint
+            r pArg p0 k (j + 1) num den) -
+          highBandEtaSpectralPrimitiveMode
+            ((j + 1 : ℕ) : ℤ) ((num : ℝ) / (den : ℝ))‖ ≤ εmode := by
+    intro j hj
+    have hm : 0 < j + 1 := by omega
+    have hmBound := hmodeBound j hj
+    have hmBoundNeg := hmodeBoundNeg j hj
+    have hcoeff' := hcoeff ((j + 1 : ℕ) : ℤ) hmBound
+    have hphaseX :=
+      hphase (-( (j + 1 : ℕ) : ℤ)) num hmBoundNeg hx
+    have hphaseStart :=
+      hphase (-( (j + 1 : ℕ) : ℤ)) (-den) hmBoundNeg hxStart
+    have hmode' :=
+      highBandEtaSpectralPositiveModeTermFixedPoint_analytic_error
+        r pArg p0 k (j + 1) num den hm hq
+        εcoeff εphase hcoeffNonneg hphaseNonneg
+        (by simpa [q, εcoeff] using hcoeff')
+        (by simpa [q, εphase] using hphaseX)
+        (by simpa [q, εphase] using hphaseStart)
+    simpa [q, εmode, εcoeff, εphase] using hmode'
+  have hnegative :
+      ∀ j ∈ Finset.range L,
+        ‖val q (highBandEtaSpectralNegativeModeTermFixedPoint
+            r pArg p0 k (j + 1) num den) -
+          highBandEtaSpectralPrimitiveMode
+            (-((j + 1 : ℕ) : ℤ)) ((num : ℝ) / (den : ℝ))‖ ≤ εmode := by
+    intro j hj
+    have hm : 0 < j + 1 := by omega
+    have hmBound := hmodeBound j hj
+    have hmBoundNeg := hmodeBoundNeg j hj
+    have hcoeff' := hcoeff (-((j + 1 : ℕ) : ℤ)) hmBoundNeg
+    have hphaseX :=
+      hphase ((j + 1 : ℕ) : ℤ) num hmBound hx
+    have hphaseStart :=
+      hphase ((j + 1 : ℕ) : ℤ) (-den) hmBound hxStart
+    have hmode' :=
+      highBandEtaSpectralNegativeModeTermFixedPoint_analytic_error
+        r pArg p0 k (j + 1) num den hm hq
+        εcoeff εphase hcoeffNonneg hphaseNonneg
+        (by simpa [q, εcoeff] using hcoeff')
+        (by simpa [q, εphase] using hphaseX)
+        (by simpa [q, εphase] using hphaseStart)
+    simpa [q, εmode, εcoeff, εphase] using hmode'
+  have hfinite :=
+    highBandEtaSpectralPrimitiveFiniteSumFixedPoint_error_of_modes
+      r pArg p0 k L num den ((num : ℝ) / (den : ℝ))
+      εzero εmode
+      (by dsimp [εzero]; positivity)
+      (by dsimp [εmode]; positivity)
+      hzero hpositive hnegative
+  simpa [q, εzero, εmode, εcoeff, εphase] using hfinite
+
 end ThreeTen
 end DirichletDivisor
