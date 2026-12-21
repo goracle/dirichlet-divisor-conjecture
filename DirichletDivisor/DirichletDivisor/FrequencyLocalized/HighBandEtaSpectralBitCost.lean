@@ -169,14 +169,28 @@ theorem highBandEtaSpectralScheduleDimensionBounds
       highBandEtaSpectralPrimitiveCutoff N
           ≤ highBandEtaSpectralFixedPointCutoffThreshold + 90000 * S ^ 2 := hL
       _ ≤ (highBandEtaSpectralFixedPointCutoffThreshold + 90000) * S ^ 2 := by
-        nlinarith [hS2]
+        calc
+          highBandEtaSpectralFixedPointCutoffThreshold + 90000 * S ^ 2
+              ≤ highBandEtaSpectralFixedPointCutoffThreshold * S ^ 2 +
+                  90000 * S ^ 2 :=
+                Nat.add_le_add_right
+                  (Nat.mul_le_mul_left
+                    highBandEtaSpectralFixedPointCutoffThreshold hS2)
+                  (90000 * S ^ 2)
+          _ = (highBandEtaSpectralFixedPointCutoffThreshold + 90000) *
+                S ^ 2 := by ring
       _ ≤ B * S ^ 2 := Nat.mul_le_mul_right (S ^ 2) hB_L
   have hGridScaled :
       highBandEtaSpectralGridSize N ≤ B * S ^ 2 := by
     calc
       highBandEtaSpectralGridSize N ≤ 4 * K + 720000 * S ^ 2 := hGrid
       _ ≤ (4 * K + 720000) * S ^ 2 := by
-        nlinarith [hS2]
+        calc
+          4 * K + 720000 * S ^ 2
+              ≤ 4 * K * S ^ 2 + 720000 * S ^ 2 :=
+                Nat.add_le_add_right (Nat.mul_le_mul_left (4 * K) hS2)
+                  (720000 * S ^ 2)
+          _ = (4 * K + 720000) * S ^ 2 := by ring
       _ ≤ B * S ^ 2 := Nat.mul_le_mul_right (S ^ 2) hB_grid
   have hJreal :
       (highBandKernelDyadicNodeCount (N : ℝ) : ℝ) <
