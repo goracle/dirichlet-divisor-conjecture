@@ -470,6 +470,11 @@ end DirichletDivisor
 
 /-! ## Fixed-point integration factors for positive and negative modes -/
 
+namespace DirichletDivisor
+namespace ThreeTen
+
+open GFx
+
 /-- The fixed-point scalar -i/(πm), used to integrate a positive Fourier
 mode. The exact unit imaginary factor is represented by an integer 2^q. -/
 noncomputable def highBandEtaSpectralPositiveModeScalar
