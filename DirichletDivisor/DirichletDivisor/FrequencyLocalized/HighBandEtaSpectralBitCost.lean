@@ -183,6 +183,131 @@ theorem highBandEtaSpectralCoordinateMagnitude_mulR_le
   exact max_le (by simpa [scale] using hRe)
     (by simpa [scale] using hIm)
 
+/-- Exact fixed-point addition adds coordinate magnitudes without
+any rounding loss. -/
+theorem highBandEtaSpectralCoordinateMagnitude_add_le
+    (a b : GFx) (A B : ℝ)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤ A)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤ B) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.add a b) ≤ A + B := by
+  have hAre : |(a.re : ℝ)| ≤ A :=
+    le_trans (le_max_left _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using ha)
+  have hAim : |(a.im : ℝ)| ≤ A :=
+    le_trans (le_max_right _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using ha)
+  have hBre : |(b.re : ℝ)| ≤ B :=
+    le_trans (le_max_left _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using hb)
+  have hBim : |(b.im : ℝ)| ≤ B :=
+    le_trans (le_max_right _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using hb)
+  unfold highBandEtaSpectralCoordinateMagnitude GFx.add
+  apply max_le
+  · simpa only [Int.cast_add] using
+      (abs_add (a.re : ℝ) (b.re : ℝ)).trans (add_le_add hAre hBre)
+  · simpa only [Int.cast_add] using
+      (abs_add (a.im : ℝ) (b.im : ℝ)).trans (add_le_add hAim hBim)
+
+/-- Exact subtraction obeys the same coordinate growth bound as addition. -/
+theorem highBandEtaSpectralCoordinateMagnitude_sub_le
+    (a b : GFx) (A B : ℝ)
+    (ha : highBandEtaSpectralCoordinateMagnitude a ≤ A)
+    (hb : highBandEtaSpectralCoordinateMagnitude b ≤ B) :
+    highBandEtaSpectralCoordinateMagnitude (GFx.sub a b) ≤ A + B := by
+  have hAre : |(a.re : ℝ)| ≤ A :=
+    le_trans (le_max_left _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using ha)
+  have hAim : |(a.im : ℝ)| ≤ A :=
+    le_trans (le_max_right _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using ha)
+  have hBre : |(b.re : ℝ)| ≤ B :=
+    le_trans (le_max_left _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using hb)
+  have hBim : |(b.im : ℝ)| ≤ B :=
+    le_trans (le_max_right _ _) (by simpa [highBandEtaSpectralCoordinateMagnitude] using hb)
+  unfold highBandEtaSpectralCoordinateMagnitude GFx.sub
+  apply max_le
+  · simpa only [Int.cast_sub] using
+      (abs_sub_le (a.re : ℝ) (b.re : ℝ)).trans (add_le_add hAre hBre)
+  · simpa only [Int.cast_sub] using
+      (abs_sub_le (a.im : ℝ) (b.im : ℝ)).trans (add_le_add hAim hBim)
+
+/-- Coordinate growth of an exact finite sum of fixed-point words. The
+bound is linear in the number of summands, with no hidden complex-norm
+conversion factor. -/
+theorem highBandEtaSpectralCoordinateMagnitude_rangeSum_le
+    (L : ℕ) (terms : ℕ → GFx) (A : ℝ)
+    (hA : 0 ≤ A)
+    (hterms : ∀ j, j < L →
+      highBandEtaSpectralCoordinateMagnitude (terms j) ≤ A) :
+    highBandEtaSpectralCoordinateMagnitude
+        (⟨(Finset.range L).sum (fun j => (terms j).re),
+          (Finset.range L).sum (fun j => (terms j).im)⟩ : GFx) ≤
+      (L : ℝ) * A := by
+  induction L with
+  | zero =>
+      simp [highBandEtaSpectralCoordinateMagnitude]
+  | succ L ih =>
+      have hprev := ih (by
+        intro j hj
+        exact hterms j (by omega))
+      have hlast := hterms L (by omega)
+      have hprevRe :
+          |(((Finset.range L).sum (fun j => (terms j).re) : ℤ) : ℝ)| ≤
+            (L : ℝ) * A := by
+        exact le_trans (le_max_left _ _)
+          (by simpa [highBandEtaSpectralCoordinateMagnitude] using hprev)
+      have hprevIm :
+          |(((Finset.range L).sum (fun j => (terms j).im) : ℤ) : ℝ)| ≤
+            (L : ℝ) * A := by
+        exact le_trans (le_max_right _ _)
+          (by simpa [highBandEtaSpectralCoordinateMagnitude] using hprev)
+      have hlastRe : |(terms L).re| ≤ A := by
+        exact le_trans (le_max_left _ _)
+          (by simpa [highBandEtaSpectralCoordinateMagnitude] using hlast)
+      have hlastIm : |(terms L).im| ≤ A := by
+        exact le_trans (le_max_right _ _)
+          (by simpa [highBandEtaSpectralCoordinateMagnitude] using hlast)
+      have hReSum :
+          (Finset.range (L + 1)).sum (fun j => (terms j).re) =
+            (Finset.range L).sum (fun j => (terms j).re) + (terms L).re := by
+        exact Finset.sum_range_succ _ _
+      have hImSum :
+          (Finset.range (L + 1)).sum (fun j => (terms j).im) =
+            (Finset.range L).sum (fun j => (terms j).im) + (terms L).im := by
+        exact Finset.sum_range_succ _ _
+      have hRe :
+          |((((Finset.range (L + 1)).sum
+              (fun j => (terms j).re) : ℤ) : ℝ))| ≤
+            ((L + 1 : ℕ) : ℝ) * A := by
+        rw [hReSum, Int.cast_add]
+        calc
+          _ ≤ |(((Finset.range L).sum
+                (fun j => (terms j).re) : ℤ) : ℝ)| +
+              |(terms L).re| := abs_add _ _
+          _ ≤ (L : ℝ) * A + A := add_le_add hprevRe hlastRe
+          _ = ((L + 1 : ℕ) : ℝ) * A := by push_cast; ring
+      have hIm :
+          |((((Finset.range (L + 1)).sum
+              (fun j => (terms j).im) : ℤ) : ℝ))| ≤
+            ((L + 1 : ℕ) : ℝ) * A := by
+        rw [hImSum, Int.cast_add]
+        calc
+          _ ≤ |(((Finset.range L).sum
+                (fun j => (terms j).im) : ℤ) : ℝ)| +
+              |(terms L).im| := abs_add _ _
+          _ ≤ (L : ℝ) * A + A := add_le_add hprevIm hlastIm
+          _ = ((L + 1 : ℕ) : ℝ) * A := by push_cast; ring
+      unfold highBandEtaSpectralCoordinateMagnitude
+      exact max_le hRe hIm
+
+/-- The concrete spectral finite-mode accumulator has the same linear
+coordinate bound as the generic range-sum constructor. -/
+theorem highBandEtaSpectralFixedPointTermSum_coordinateMagnitude_le
+    (q L : ℕ) (terms : ℕ → GFx) (A : ℝ)
+    (hA : 0 ≤ A)
+    (hterms : ∀ j, j < L →
+      highBandEtaSpectralCoordinateMagnitude (terms j) ≤ A) :
+    highBandEtaSpectralCoordinateMagnitude
+        (highBandEtaSpectralFixedPointTermSum q L terms) ≤
+      (L : ℝ) * A := by
+  simpa [highBandEtaSpectralFixedPointTermSum] using
+    highBandEtaSpectralCoordinateMagnitude_rangeSum_le L terms A hA hterms
+
 /-- One extra logarithmic bit absorbs the small additive constants in the
 fixed-point precision schedule. -/
 def highBandEtaSpectralScaleParameter (N : ℕ) : ℕ :=
