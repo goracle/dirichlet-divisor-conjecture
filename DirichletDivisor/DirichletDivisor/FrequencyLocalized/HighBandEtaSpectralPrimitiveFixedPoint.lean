@@ -175,3 +175,282 @@ theorem highBandEtaSpectralInversePiMode_error
 
 end ThreeTen
 end DirichletDivisor
+
+
+/-! ## Fixed-point characters at arbitrary rational endpoints -/
+
+/-- Rounded numerator for the character exp(-π i m x), where x is
+represented exactly as num/den. -/
+def highBandEtaSpectralRationalPhaseNumerator
+    (p0 : ℕ) (num den : ℤ) (m : ℤ) : ℤ :=
+  rdivG (-(piFx p0) * m * num) den
+
+/-- Fixed-point rational character, evaluated by range reduction and
+repeated squaring. -/
+def highBandEtaSpectralRationalPhase
+    (p0 k : ℕ) (num den : ℤ) (m : ℤ) : GFx :=
+  squareN (p0 + k + 2) k
+    (expIwide (p0 + k)
+      (highBandEtaSpectralRationalPhaseNumerator p0 num den m))
+
+/-- The rational phase numerator approximates the exact angle after
+division by 2^p0. The denominator contributes one half-ulp; the Machin π
+error is multiplied by |m x|. -/
+theorem highBandEtaSpectralRationalPhaseNumerator_angle_error
+    (p0 : ℕ) (num den : ℤ) (m : ℤ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1) :
+    |((highBandEtaSpectralRationalPhaseNumerator p0 num den m : ℤ) : ℝ) /
+          2 ^ p0 -
+        (-Real.pi * (m : ℝ) * ((num : ℝ) / (den : ℝ)))| ≤
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) := by
+  let T : ℝ := highBandEtaSpectralRationalPhaseNumerator p0 num den m
+  let x : ℝ := (num : ℝ) / (den : ℝ)
+  let D : ℝ := (den : ℝ)
+  have hDpos : 0 < D := by exact_mod_cast hden
+  have hround :=
+    rdivG_error
+      (-(piFx p0) * m * num) den hden
+  have hroundCast :
+      |T - (-(piFx p0 : ℝ) * (m : ℝ) * (num : ℝ) / D)| ≤
+        1 / 2 := by
+    simpa [T, D, highBandEtaSpectralRationalPhaseNumerator,
+      Int.cast_mul, Int.cast_neg, div_eq_mul_inv,
+      mul_assoc, mul_left_comm, mul_comm] using hround
+  have hscale :
+      (-(piFx p0 : ℝ) * (m : ℝ) * (num : ℝ) / D) /
+          2 ^ p0 =
+        -((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x := by
+    dsimp [x, D]
+    field_simp
+    ring
+  have hroundScaled :
+      |T / 2 ^ p0 -
+        (-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x)| ≤
+        1 / (2 * 2 ^ p0) := by
+    rw [← hscale, ← sub_div, abs_div,
+      abs_of_pos (by positivity : (0 : ℝ) < 2 ^ p0)]
+    calc
+      |T - (-(piFx p0 : ℝ) * (m : ℝ) * (num : ℝ) / D)| /
+          2 ^ p0
+        ≤ (1 / 2) / 2 ^ p0 :=
+          div_le_div_of_nonneg_right hroundCast (by positivity)
+      _ = 1 / (2 * 2 ^ p0) := by ring
+  have hpi := piFx_error p0
+  have hpiScaled :
+      |(-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x) -
+        (-Real.pi * (m : ℝ) * x)| ≤
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 := by
+    have hfactor :
+        |(-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x) -
+            (-Real.pi * (m : ℝ) * x)| =
+          (|(m : ℝ)| * |x|) *
+            |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi| := by
+      have heq :
+          (-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x) -
+              (-Real.pi * (m : ℝ) * x) =
+            ((m : ℝ) * x) *
+              (Real.pi - (piFx p0 : ℝ) / 2 ^ p0) := by ring
+      rw [heq, abs_mul, abs_mul, abs_sub_comm]
+    rw [hfactor]
+    calc
+      (|(m : ℝ)| * |x|) *
+          |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi|
+        ≤ (|(m : ℝ)| * 1) *
+            |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi| :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hx (abs_nonneg _))
+            (abs_nonneg _)
+      _ = |(m : ℝ)| *
+            |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi| := by ring
+      _ ≤ |(m : ℝ)| *
+            (20 * ((p0 : ℝ) + 1) / 2 ^ p0) :=
+          mul_le_mul_of_nonneg_left hpi (abs_nonneg _)
+      _ = 20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 := by ring
+  calc
+    |T / 2 ^ p0 -
+        (-Real.pi * (m : ℝ) * x)|
+      ≤ |T / 2 ^ p0 -
+            (-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x)| +
+          |(-((piFx p0 : ℝ) / 2 ^ p0) * (m : ℝ) * x) -
+            (-Real.pi * (m : ℝ) * x)| :=
+        abs_sub_le _ _ _
+    _ ≤ 1 / (2 * 2 ^ p0) +
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 :=
+      add_le_add hroundScaled hpiScaled
+    _ = 20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) := by ring
+
+/-- The rational endpoint phase is certified directly against its exact
+oscillatory exponential. -/
+theorem highBandEtaSpectralRationalPhase_error
+    (p0 k : ℕ) (num den : ℤ) (m : ℤ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hRange : 16 * |(m : ℝ)| ≤ 2 ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralRationalPhase p0 k num den m) -
+      Complex.exp
+        (Complex.I *
+          ((-Real.pi * (m : ℝ) *
+            ((num : ℝ) / (den : ℝ)) : ℝ) : ℂ))‖ ≤
+      realExpSquareError (p0 + k + 2)
+        ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p0 + k + 2)) k +
+        2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) := by
+  let q : ℕ := p0 + k + 2
+  let T : ℤ := highBandEtaSpectralRationalPhaseNumerator p0 num den m
+  let θ : ℝ := -Real.pi * (m : ℝ) * ((num : ℝ) / (den : ℝ))
+  let e0 : ℝ :=
+    (18 * ((q : ℝ) + 4) + 4) / 2 ^ q
+  have hAngle :=
+    highBandEtaSpectralRationalPhaseNumerator_angle_error
+      p0 num den m hden hx
+  have hTbound : |(T : ℝ)| ≤ 4 * 2 ^ (p0 + k) := by
+    have htheta : |θ| ≤ 2 ^ (k + 1) := by
+      dsimp [θ]
+      rw [abs_mul, abs_mul, abs_neg, abs_of_pos Real.pi_pos]
+      have hpi4 : Real.pi ≤ 4 := Real.pi_lt_four.le
+      have hpim : Real.pi * |(m : ℝ)| ≤ 4 * |(m : ℝ)| :=
+        mul_le_mul_of_nonneg_right hpi4 (abs_nonneg _)
+      calc
+        Real.pi * |(m : ℝ)| *
+            |(num : ℝ) / (den : ℝ)|
+          ≤ 4 * |(m : ℝ)| * 1 :=
+            mul_le_mul hpim hx (by positivity) (by positivity)
+        _ ≤ 16 * |(m : ℝ)| := by
+          have := abs_nonneg (m : ℝ)
+          linarith
+        _ ≤ 2 ^ (k + 1) := hRange
+    have hAngleBound :
+        20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 := hAngleSmall
+    have hTscaled :
+        |(T : ℝ) / 2 ^ p0| ≤
+          (2 : ℝ) ^ (k + 1) + 1 := by
+      have htriangle :
+          |(T : ℝ) / 2 ^ p0| ≤
+            |(T : ℝ) / 2 ^ p0 - θ| + |θ| := by
+        have := abs_sub_abs_le_abs_sub ((T : ℝ) / 2 ^ p0) θ
+        linarith
+      have hA1 := le_trans hAngle hAngleBound
+      linarith [htriangle, hA1, htheta]
+    have hpow : (2 : ℝ) ^ (k + 1) + 1 ≤
+        4 * (2 : ℝ) ^ k := by
+      have hk : 1 ≤ (2 : ℝ) ^ k :=
+        one_le_pow₀ (by norm_num)
+      rw [pow_succ]
+      linarith
+    have hfinal : |(T : ℝ) / 2 ^ p0| ≤
+        4 * (2 : ℝ) ^ k :=
+      le_trans hTscaled (by linarith)
+    have hscalePos : 0 < (2 : ℝ) ^ p0 := by positivity
+    have hfinal' :
+        |(T : ℝ)| ≤
+          (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := by
+      have := hfinal
+      rw [abs_div, abs_of_pos hscalePos] at this
+      exact (div_le_iff₀ hscalePos).mp this
+    calc
+      |(T : ℝ)| ≤
+          (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := hfinal'
+      _ = 4 * 2 ^ (p0 + k) := by
+        rw [pow_add]
+        ring
+  have hbase :=
+    expIwide_error (p0 + k) hp0 T hTbound
+  have hbase' :
+      ‖val q (expIwide (p0 + k) T) -
+        Complex.exp
+          (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ))‖ ≤ e0 := by
+    simpa [q, e0] using hbase
+  have he0 : 0 ≤ e0 := by
+    dsimp [e0]
+    positivity
+  have htargetNorm :
+      ‖Complex.exp
+        (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ))‖ = 1 :=
+    norm_exp_I_mul _
+  have hsquare :=
+    squareN_error q k (expIwide (p0 + k) T)
+      (Complex.exp
+        (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ)))
+      e0 (by rw [htargetNorm]) he0 hbase'
+  have htarget :
+      Complex.exp
+          (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ)) ^
+          (2 ^ k) =
+        Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ)) := by
+    rw [← Complex.exp_natCast_mul]
+    congr 1
+    push_cast
+    field_simp [pow_add]
+    ring
+  have hangleSmall' :
+      |(T : ℝ) / 2 ^ p0 - θ| ≤ 1 :=
+    hAngle.trans hAngleSmall
+  have hexpAngle := complexExp_I_angle_sub_le
+    ((T : ℝ) / 2 ^ p0) θ hangleSmall'
+  have hsquare' :
+      ‖val q (squareN q k (expIwide (p0 + k) T)) -
+        Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ))‖ ≤
+        realExpSquareError q e0 k := by
+    rw [htarget] at hsquare
+    exact hsquare
+  have hdef : highBandEtaSpectralRationalPhase
+      p0 k num den m =
+        squareN q k (expIwide (p0 + k) T) := by
+    simp [highBandEtaSpectralRationalPhase, q, T]
+  rw [hdef]
+  calc
+    ‖val q (squareN q k (expIwide (p0 + k) T)) -
+        Complex.exp (Complex.I * (θ : ℂ))‖
+      ≤ ‖val q (squareN q k (expIwide (p0 + k) T)) -
+            Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ))‖ +
+          ‖Complex.exp
+            (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ)) -
+              Complex.exp (Complex.I * (θ : ℂ))‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ realExpSquareError q e0 k +
+        2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) := by
+          apply add_le_add hsquare'
+          have h2 :
+              2 * |(T : ℝ) / 2 ^ p0 - θ| ≤
+                2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+                  1 / (2 * 2 ^ p0)) := by
+            linarith
+          exact le_trans hexpAngle h2
+
+/-- The fixed-point rational character approximates the corresponding
+AddCircle Fourier character directly. -/
+theorem highBandEtaSpectralRationalPhase_circle_error
+    (p0 k : ℕ) (num den : ℤ) (m : ℤ)
+    (hden : 0 < den)
+    (hx : |(num : ℝ) / (den : ℝ)| ≤ 1)
+    (hRange : 16 * |(m : ℝ)| ≤ 2 ^ (k + 1))
+    (hAngleSmall :
+      20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k) :
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralRationalPhase p0 k num den m) -
+      AddCircle.fourier (-m)
+        (((num : ℝ) / (den : ℝ)) : AddCircle highBandEtaPeriod)‖ ≤
+      realExpSquareError (p0 + k + 2)
+        ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p0 + k + 2)) k +
+        2 * (20 * |(m : ℝ)| * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) := by
+  rw [← highBandEtaSpectralCircleCharacter_eq]
+  exact highBandEtaSpectralRationalPhase_error
+    p0 k num den m hden hx hRange hAngleSmall hp0
+
+end ThreeTen
+end DirichletDivisor
