@@ -1762,31 +1762,16 @@ products and division, every Taylor coefficient division, every Horner
 step, both inner expIpow4 squarings, and every outer range-reduction square. -/
 abbrev highBandEtaSpectralPhaseFullRawBitLengths
     (N j : ℕ) (m : ℤ) : Prop :=
+  let q := highBandEtaSpectralOutputBits N
+  let S := highBandEtaSpectralLogBits N + 1
   highBandEtaSpectralMachinPiRawBitLengths
       (highBandEtaSpectralPiBits N) ∧
   highBandEtaSpectralPhaseNumeratorRawBitLengths
       (highBandEtaSpectralPiBits N)
       (highBandEtaSpectralArgumentBits N)
-      (highBandEtaSpectralGridExponent N) j
-      (highBandEtaSpectralOutputBits N) m 1 ∧
-  (∀ a, a ≤ highBandEtaSpectralOutputBits N + 4 →
-    highBandEtaSpectralSignedIntegerBitLength
-        ((2 : ℤ) ^ highBandEtaSpectralOutputBits N) ≤
-          (highBandEtaSpectralOutputBits N + 4) ^ 2 + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength (a.factorial : ℤ) ≤
-          (highBandEtaSpectralOutputBits N + 4) ^ 2 + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength
-        (2 * ((2 : ℤ) ^ highBandEtaSpectralOutputBits N) +
-          (a.factorial : ℤ)) ≤
-          (highBandEtaSpectralOutputBits N + 4) ^ 2 +
-            Nat.clog 2 3 + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength
-        (2 * (a.factorial : ℤ)) ≤
-          (highBandEtaSpectralOutputBits N + 4) ^ 2 +
-            Nat.clog 2 2 + 1 ∧
-    highBandEtaSpectralSignedIntegerBitLength
-        (GFx.expCoeff (highBandEtaSpectralOutputBits N) a).re ≤
-          highBandEtaSpectralOutputBits N + Nat.clog 2 2 + 1) ∧
+      (highBandEtaSpectralGridExponent N) j q m 1 ∧
+  (∀ a, a ≤ q + 4 →
+    highBandEtaSpectralExpCoeffScaledRawBitLengths q a S) ∧
   (∀ n, n < highBandEtaSpectralOutputBits N + 4 →
     highBandEtaSpectralHornerStepRawBitLengths
       (highBandEtaSpectralOutputBits N) n
@@ -1852,6 +1837,7 @@ theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
   let p := highBandEtaSpectralPiBits N +
     highBandEtaSpectralRangeBits N
   let q := highBandEtaSpectralOutputBits N
+  let S := highBandEtaSpectralLogBits N + 1
   let T := highBandEtaSpectralPhaseNumerator
     (highBandEtaSpectralPiBits N)
     (highBandEtaSpectralGridExponent N)
@@ -1874,6 +1860,14 @@ theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
   have hlog : 1 ≤ highBandEtaSpectralLogBits N := by
     dsimp [highBandEtaSpectralLogBits]
     exact Nat.clog_pos (by norm_num) (by omega)
+  have hS : 1 ≤ S := by
+    dsimp [S]
+    omega
+  have hq66 : q ≤ 66 * S := by
+    dsimp [q, S, highBandEtaSpectralOutputBits,
+      highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits,
+      highBandEtaSpectralLogBits]
+    omega
   have hq10 : 10 ≤ q := by
     dsimp [q, highBandEtaSpectralOutputBits,
       highBandEtaSpectralPiBits, highBandEtaSpectralRangeBits]
@@ -1886,9 +1880,10 @@ theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
       N j m hN hTarget hmode hj
   have hcoeff :
       ∀ a, a ≤ q + 4 →
-        highBandEtaSpectralExpCoeffRawBitLengths q a := by
+        highBandEtaSpectralExpCoeffScaledRawBitLengths q a S := by
     intro a ha
-    exact highBandEtaSpectralExpCoeffRawBitLengths_le q a ha
+    exact highBandEtaSpectralExpCoeffScaledRawBitLengths_le
+      q a S hS hq66 (by omega)
   have hhorner :=
     highBandEtaSpectralExpIHornerStepRawBitLengths_le q T hTq
   have hinner :=
@@ -1896,7 +1891,7 @@ theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
   have houter :=
     highBandEtaSpectralPhaseOuterSquareRawBitLengths_le_of_schedule
       N j m hN hTarget hmode hj
-  simpa [highBandEtaSpectralPhaseFullRawBitLengths, q, T] using
+  simpa [highBandEtaSpectralPhaseFullRawBitLengths, q, S, T] using
     (show
       highBandEtaSpectralMachinPiRawBitLengths
           (highBandEtaSpectralPiBits N) ∧
@@ -1905,7 +1900,7 @@ theorem highBandEtaSpectralPhaseFullRawBitLengths_le_of_schedule
           (highBandEtaSpectralArgumentBits N)
           (highBandEtaSpectralGridExponent N) j q m 1 ∧
       (∀ a, a ≤ q + 4 →
-        highBandEtaSpectralExpCoeffRawBitLengths q a) ∧
+        highBandEtaSpectralExpCoeffScaledRawBitLengths q a S) ∧
       (∀ n, n < q + 4 →
         highBandEtaSpectralHornerStepRawBitLengths q n
           (⟨0, T⟩ : GFx) (GFx.expCoeff q) 2) ∧
