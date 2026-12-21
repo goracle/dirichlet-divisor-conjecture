@@ -257,19 +257,17 @@ noncomputable def highBandEtaSpectralIntegratedTail
 /-- Uniform two-sided tail bound for the integrated Fourier expansion of
 the eta primitive. It is exactly twice the coefficient-tail majorant,
 because each interval has length at most two. -/
-theorem highBandEtaSpectralIntegratedTail_norm_tsum_bound
-    (L : ℕ) (x : ℝ) (hxlo : -1 ≤ x) (hxhi : x ≤ 1)
-    (hL : highBandEtaSpectralAliasCutoff ≤ L) :
-    ‖∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k‖ ≤
-      2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
-        (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) := by
+theorem highBandEtaSpectralIntegratedTail_norm_tsum_bound :
+    ∃ N₀ : ℕ, ∀ L : ℕ, ∀ x : ℝ,
+      N₀ ≤ L → -1 ≤ x → x ≤ 1 →
+      ‖∑' k : ℕ, highBandEtaSpectralIntegratedTail L x k‖ ≤
+        2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (∑' k : ℕ, (((k + 1 : ℝ) ^ 2)⁻¹)) := by
   obtain ⟨N₀, hCoeffTail⟩ :=
     highBandEtaFourierCoeff_twoSided_tail_sum_bound
-  have hL' : N₀ ≤ L := by
-    have hspec :=
-      Classical.choose_spec highBandEtaSpectralGridCoefficient_noncentral_alias_bound
-    exact le_trans hspec.1 hL
-  have hcoeffBound := hCoeffTail L hL'
+  refine ⟨N₀, ?_⟩
+  intro L x hL hxlo hxhi
+  have hcoeffBound := hCoeffTail L hL
   let cplus : ℕ → ℝ := fun k =>
     ‖highBandEtaPeriodicFourierCoeff ((L + 1 + k : ℕ) : ℤ)‖
   let cminus : ℕ → ℝ := fun k =>
