@@ -2220,6 +2220,166 @@ theorem highBandEtaSpectralBumpMassNormalizationRawBitLengths_le_of_schedule
       (GFx.bumpMassFixed r p q).im A q hMassIm,
     hInvRaw, hInv⟩
 
+/-- Full raw-integer ledger for every normalized eta grid sample.
+It combines the per-sample bump evaluator, the shared mass-grid accumulator,
+the reciprocal setup, and the final rounded multiplication by the real
+normalization word. -/
+theorem highBandEtaSpectralEtaGridFullRawBitLengths_le_of_schedule
+    (N : ℕ) (hN : 8 ≤ N)
+    (hTarget : highBandEtaSpectralGridTarget N ≤ N ^ 6) :
+    ∃ hsample : ∀ j, j <
+        2 ^ (highBandEtaSpectralGridExponent N + 1) →
+        highBandEtaSpectralCoordinateMagnitude
+          (GFx.bumpMassGridSample
+            (highBandEtaSpectralGridExponent N)
+            (highBandEtaSpectralArgumentBits N)
+            (highBandEtaSpectralOutputBits N) j) ≤
+          2 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N,
+      highBandEtaSpectralBumpMassFixedRawBitLengths_le
+        (highBandEtaSpectralGridExponent N)
+        (highBandEtaSpectralArgumentBits N)
+        (highBandEtaSpectralOutputBits N)
+        (by
+          have hret :=
+            highBandEtaSpectralRetainedModePrecisionContract
+              N (by omega) hTarget
+          exact hret.2.2.1)
+        hsample ∧
+      ∃ hMassWide :
+        highBandEtaSpectralCoordinateMagnitude
+          (GFx.bumpMassFixed
+            (highBandEtaSpectralGridExponent N)
+            (highBandEtaSpectralArgumentBits N)
+            (highBandEtaSpectralOutputBits N)) ≤
+          (2 * 2 ^ (highBandEtaSpectralGridExponent N + 1) + 1 : ℕ) *
+            (2 : ℝ) ^ highBandEtaSpectralOutputBits N,
+        highBandEtaSpectralBumpMassInvFixedRawBitLengths_le
+          (highBandEtaSpectralOutputBits N)
+          (GFx.bumpMassFixed
+            (highBandEtaSpectralGridExponent N)
+            (highBandEtaSpectralArgumentBits N)
+            (highBandEtaSpectralOutputBits N))
+          (2 * 2 ^ (highBandEtaSpectralGridExponent N + 1) + 1)
+          hMassWide
+          (GFx.bumpMassFourierGridError
+            (highBandEtaSpectralGridExponent N)
+            (highBandEtaSpectralArgumentBits N)
+            (highBandEtaSpectralOutputBits N))
+          (by
+            dsimp [GFx.bumpMassFourierGridError]
+            have hmass0 : 0 ≤ bumpMass := bumpMass_pos.le
+            positivity)
+          (by
+            have hcomplete :=
+              highBandEtaSpectralCompletePrimitivePrecisionContract N (by omega)
+            exact hcomplete.2.2)
+          (by
+            simpa [GFx.bumpMassFourierGridError] using
+              (GFx.bumpMassFixed_error_of_fourier_alias_explicit
+                (highBandEtaSpectralGridExponent N)
+                (highBandEtaSpectralArgumentBits N)
+                (highBandEtaSpectralOutputBits N)
+                (by
+                  have hret :=
+                    highBandEtaSpectralRetainedModePrecisionContract
+                      N (by omega) hTarget
+                  exact hret.1)
+                (highBandEtaSpectralRetainedModePrecisionContract
+                  N (by omega) hTarget).2.1.1
+                (highBandEtaSpectralRetainedModePrecisionContract
+                  N (by omega) hTarget).2.2.1
+                (highBandEtaSpectralRetainedModePrecisionContract
+                  N (by omega) hTarget).2.2.2.1
+                (highBandEtaSpectralCompletePrimitivePrecisionContract
+                  N (by omega)).2.1
+                (highBandEtaSpectralRetainedModePrecisionContract
+                  N (by omega) hTarget).2.2.2.2.2.2.2.2.2.2.2.2.2)) ∧
+        highBandEtaSpectralCoordinateMagnitude
+          (GFx.bumpMassInvFixed
+            (highBandEtaSpectralOutputBits N)
+            (GFx.bumpMassFixed
+              (highBandEtaSpectralGridExponent N)
+              (highBandEtaSpectralArgumentBits N)
+              (highBandEtaSpectralOutputBits N))) ≤
+          9 * (2 : ℝ) ^ highBandEtaSpectralOutputBits N ∧
+        (∀ j, j < 2 ^ (highBandEtaSpectralGridExponent N + 1) →
+          j = 0 ∨ ∃ hj0 : 0 < j,
+            highBandEtaSpectralBumpMassGridSampleFullRawBitLengths_le_of_schedule
+              N j hN hTarget
+              (highBandEtaSpectralRetainedModePrecisionContract
+                N (by omega) hTarget).2.1.1
+              (highBandEtaSpectralRetainedModePrecisionContract
+                N (by omega) hTarget).2.2.2.1
+              hj0 (by assumption) ∧
+            highBandEtaSpectralMulRRawBitLengths_le
+              (highBandEtaSpectralOutputBits N)
+              (GFx.bumpDyadicFixed
+                (highBandEtaSpectralArgumentBits N)
+                (highBandEtaSpectralOutputBits N)
+                (GFx.bumpMassGridNumerator
+                  (highBandEtaSpectralGridExponent N)
+                  (highBandEtaSpectralArgumentBits N) j))
+              (GFx.bumpMassInvFixed
+                (highBandEtaSpectralOutputBits N)
+                (GFx.bumpMassFixed
+                  (highBandEtaSpectralGridExponent N)
+                  (highBandEtaSpectralArgumentBits N)
+                  (highBandEtaSpectralOutputBits N)))
+              2 9
+              (by
+                exact highBandEtaSpectralBumpDyadicFixed_coordinateMagnitude_le
+                  (highBandEtaSpectralArgumentBits N)
+                  (highBandEtaSpectralOutputBits N)
+                  (GFx.bumpMassGridNumerator
+                    (highBandEtaSpectralGridExponent N)
+                    (highBandEtaSpectralArgumentBits N) j)
+                  (highBandEtaSpectralRetainedModePrecisionContract
+                    N (by omega) hTarget).2.2.2.1
+                  (GFx.bumpMassGridNumerator_sq_lt
+                    (highBandEtaSpectralGridExponent N)
+                    (highBandEtaSpectralArgumentBits N) j
+                    (highBandEtaSpectralRetainedModePrecisionContract
+                      N (by omega) hTarget).2.1.1
+                    hj0
+                    (by assumption))
+                  (highBandEtaSpectralCompletePrimitivePrecisionContract
+                    N (by omega)).2.1)
+              (by assumption)) := by
+  let r := highBandEtaSpectralGridExponent N
+  let p := highBandEtaSpectralArgumentBits N
+  let q := highBandEtaSpectralOutputBits N
+  have hret :=
+    highBandEtaSpectralRetainedModePrecisionContract N (by omega) hTarget
+  rcases hret with
+    ⟨hr, hrArg, hrq, hqp, hrp0k, hp0k, hq8, hsize,
+      hRangeL, hAngleSmallL, hcut, hgrid, hA⟩
+  have hcomplete :=
+    highBandEtaSpectralCompletePrimitivePrecisionContract N (by omega)
+  rcases hcomplete with ⟨hL₀, hbudget, hsmall⟩
+  have hnorm :=
+    highBandEtaSpectralBumpMassNormalizationRawBitLengths_le_of_schedule
+      N hN hTarget hrArg hrq hqp hbudget hA hsmall
+  rcases hnorm with
+    ⟨hSampleRaw, ⟨hsample, hMassRaw, hMassReBits, hMassImBits,
+      ⟨hMassWide, hInvRaw, hInvCoord⟩⟩⟩
+  refine ⟨hsample, hMassRaw, hMassWide, hInvRaw, hInvCoord, ?_⟩
+  intro j hj
+  by_cases hj0 : j = 0
+  · exact Or.inl hj0
+  · have hjpos : 0 < j := Nat.pos_of_ne_zero hj0
+    have hU :=
+      GFx.bumpMassGridNumerator_sq_lt r p j hrArg hjpos (by simpa [r] using hj)
+    have hBump :=
+      highBandEtaSpectralBumpDyadicFixed_coordinateMagnitude_le
+        p q (GFx.bumpMassGridNumerator r p j) hqp hU hbudget
+    exact Or.inr ⟨hjpos,
+      hSampleRaw j (by simpa [r] using hj) |>.resolve_left hj0,
+      highBandEtaSpectralMulRRawBitLengths_le
+        q
+        (GFx.bumpDyadicFixed p q (GFx.bumpMassGridNumerator r p j))
+        (GFx.bumpMassInvFixed q (GFx.bumpMassFixed r p q))
+        2 9 hBump hInvCoord⟩
+
 /-- A finite DFT summand is now charged at integer-bit level, both for
 all raw GFx.mulR temporaries and for the two stored rounded coordinates. -/
 theorem highBandEtaSpectralDFTSummand_rawBitLengths_le
