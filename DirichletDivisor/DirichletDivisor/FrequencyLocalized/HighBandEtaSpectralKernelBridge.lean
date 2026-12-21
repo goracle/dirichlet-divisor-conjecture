@@ -536,14 +536,14 @@ theorem highBandEtaSpectralPrimitiveFixedPointErrorBound_nonneg
     have he :
         0 ≤ (18 * ((q : ℝ) + 4) + 4) / 2 ^ q := by positivity
     exact add_nonneg
-      (realExpSquareError_nonneg q _ he) (by positivity)
+      (realExpSquareError_nonneg q _ he k) (by positivity)
   have hcoeff :
       0 ≤ highBandEtaSpectralPrimitiveCoefficientErrorBound
         r pArg p0 k L := by
     dsimp [highBandEtaSpectralPrimitiveCoefficientErrorBound, q]
     positivity
   have hscalar :
-      0 ≤ highBandEtaSpectralModeScalarError q 1 := by
+      0 ≤ highBandEtaSpectralModeScalarError q L := by
     dsimp [highBandEtaSpectralModeScalarError]
     positivity
   dsimp [highBandEtaSpectralPrimitiveFixedPointErrorBound, q]
@@ -575,7 +575,7 @@ theorem highBandEtaSpectralPrimitivePhaseErrorBound_nonneg
       0 ≤ (18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
         2 ^ (p0 + k + 2) := by positivity
   exact add_nonneg
-    (realExpSquareError_nonneg (p0 + k + 2) _ he) (by positivity)
+    (realExpSquareError_nonneg (p0 + k + 2) _ he k) (by positivity)
 
 /-- Tables generated from the spectral primitive for every trapezoid node. -/
 noncomputable def highBandEtaSpectralKernelNodeWeights
