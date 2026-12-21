@@ -2017,5 +2017,103 @@ theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_uniform_error
       hzero hpositive hnegative
   simpa [q, εzero, εmode, εcoeff, εphase] using hfinite
 
+
+
+/-- Explicit error budget for the complete fixed-point finite spectral
+primitive, including the zero mode and both signs of all L nonzero modes. -/
+def highBandEtaSpectralPrimitiveFixedPointErrorBound
+    (r pArg p0 k L : ℕ) : ℝ :=
+  let q : ℕ := p0 + k + 2
+  let εc : ℝ :=
+    highBandEtaSpectralPrimitiveCoefficientErrorBound r pArg p0 k L
+  let εχ : ℝ := highBandEtaSpectralPrimitivePhaseErrorBound p0 k L
+  let ε0 : ℝ :=
+    1 / 2 ^ q + εc * (2 + 1 / (2 * 2 ^ q)) +
+      (2 ^ 15 : ℝ) * (1 / (2 * 2 ^ q))
+  let εm : ℝ :=
+    1 / 2 ^ q +
+      (1 / 2 ^ q +
+        εc * (1 + highBandEtaSpectralModeScalarError q 1) +
+        (2 ^ 15 : ℝ) * highBandEtaSpectralModeScalarError q 1) *
+          (2 + 2 * εχ) +
+      (2 ^ 15 : ℝ) *
+        (1 + highBandEtaSpectralModeScalarError q 1) * (2 * εχ)
+  ε0 + 2 * (L : ℝ) * εm
+
+/-- End-to-end error of the generated finite fixed-point spectral
+primitive on the support interval: fixed-point table error plus the
+analytic integrated Fourier tail. -/
+theorem highBandEtaSpectralPrimitiveFiniteSumFixedPoint_total_error :
+    ∃ L₀ : ℕ, ∀ r pArg p0 k L : ℕ, ∀ num den : ℤ,
+      L₀ ≤ L →
+      0 < den →
+      |(num : ℝ) / (den : ℝ)| ≤ 1 →
+      8 ≤ p0 + k + 2 →
+      1 ≤ r → r ≤ pArg →
+      r ≤ p0 + k + 2 →
+      2 * pArg ≤ p0 + k + 2 →
+      (4 : ℝ) ^ (2 * pArg) *
+          (2 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 1) ≤
+        (2 : ℝ) ^ (p0 + k + 2) / (2 : ℝ) ^ pArg →
+      8 ≤ Real.sqrt (2 * ((2 ^ (r + 1) : ℕ) : ℝ)) →
+      bumpMassFourierGridError r pArg (p0 + k + 2) ≤ 1 / 8 →
+      2 ^ (r + 1) ≤ 2 ^ (p0 + k + 2) →
+      16 * (L : ℝ) ≤ 2 ^ (k + 1) →
+      20 * (L : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 →
+      5 ≤ p0 + k →
+      highBandEtaSpectralAliasCutoff ≤
+        2 ^ (r + 1) - (L + 1) →
+      L + 1 ≤ 2 ^ (r + 1) →
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+            r pArg p0 k L num den) -
+        (highBandEtaPrimitive ((num : ℝ) / (den : ℝ)) : ℂ)‖ ≤
+        highBandEtaSpectralPrimitiveFixedPointErrorBound
+          r pArg p0 k L +
+          2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+            (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+  obtain ⟨L₀, htail⟩ :=
+    GFx.highBandEtaSpectralPrimitiveFiniteSum_error
+  refine ⟨L₀, ?_⟩
+  intro r pArg p0 k L num den hL hden hx hq hr hrArg hrq hqp
+    hbudget hA hsmall hsize hRangeL hAngleSmallL hp0 hcut hgrid
+  have hxlo : -1 ≤ (num : ℝ) / (den : ℝ) := (abs_le.mp hx).1
+  have hxhi : (num : ℝ) / (den : ℝ) ≤ 1 := (abs_le.mp hx).2
+  have hfinite :=
+    highBandEtaSpectralPrimitiveFiniteSumFixedPoint_uniform_error
+      r pArg p0 k L num den hden hx hq hr hrArg hrq hqp
+      hbudget hA hsmall hsize hRangeL hAngleSmallL hp0 hcut hgrid
+  have htailBound :=
+    htail L ((num : ℝ) / (den : ℝ)) hL hxlo hxhi
+  have hfinite' :
+      ‖val (p0 + k + 2)
+          (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+            r pArg p0 k L num den) -
+        GFx.highBandEtaSpectralPrimitiveFiniteSum L
+          ((num : ℝ) / (den : ℝ))‖ ≤
+        highBandEtaSpectralPrimitiveFixedPointErrorBound
+          r pArg p0 k L := by
+    simpa [highBandEtaSpectralPrimitiveFixedPointErrorBound] using hfinite
+  calc
+    ‖val (p0 + k + 2)
+        (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+          r pArg p0 k L num den) -
+        (highBandEtaPrimitive ((num : ℝ) / (den : ℝ)) : ℂ)‖
+      ≤ ‖val (p0 + k + 2)
+            (highBandEtaSpectralPrimitiveFiniteSumFixedPoint
+              r pArg p0 k L num den) -
+          GFx.highBandEtaSpectralPrimitiveFiniteSum L
+            ((num : ℝ) / (den : ℝ))‖ +
+          ‖GFx.highBandEtaSpectralPrimitiveFiniteSum L
+              ((num : ℝ) / (den : ℝ)) -
+            (highBandEtaPrimitive ((num : ℝ) / (den : ℝ)) : ℂ)‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ highBandEtaSpectralPrimitiveFixedPointErrorBound
+          r pArg p0 k L +
+        2 ^ 17 * Real.exp (-Real.sqrt (L : ℝ)) *
+          (∑' j : ℕ, (((j + 1 : ℝ) ^ 2)⁻¹)) := by
+      exact add_le_add hfinite' (by simpa [norm_sub_rev] using htailBound)
+
 end ThreeTen
 end DirichletDivisor
