@@ -1128,5 +1128,243 @@ theorem highBandEtaSpectralPrimitiveScheduledError :
       hr hrArg hrq hqp hbudget hA hsmall hsize
       hRangeL hAngleSmallL hp0k hcut hgrid
 
+
+
+/-! ## Outer signed-frequency phase precision -/
+
+/-- The outer phase budget has enough exponential room for the extra
+frequency-window factor U=9(log N)^2. -/
+private theorem highBandEtaSpectral_outer_roundoff_bound
+    (n : ℕ) (hn : 1 ≤ n) :
+    1280 * (30 * n + 1) ≤ 2 ^ (24 * n) := by
+  induction n, hn using Nat.le_induction with
+  | base =>
+      norm_num
+  | succ n hn ih =>
+      have hstep :
+          1280 * (30 * (n + 1) + 1) ≤
+            2 ^ 24 * (1280 * (30 * n + 1)) := by
+        omega
+      calc
+        1280 * (30 * (n + 1) + 1)
+            ≤ 2 ^ 24 * (1280 * (30 * n + 1)) := hstep
+        _ ≤ 2 ^ 24 * 2 ^ (24 * n) :=
+          Nat.mul_le_mul_left (2 ^ 24) ih
+        _ = 2 ^ (24 * (n + 1)) := by
+          rw [show 24 * (n + 1) = 24 * n + 24 by omega,
+            pow_add]
+          norm_num
+
+/-- The canonical outer dyadic phase cutoff satisfies the range, angle,
+and signed-frequency mode hypotheses of the rational-node phase theorem. -/
+theorem highBandEtaSpectralOuterPhasePrecisionContract
+    (N : ℕ) (hN : 2 ≤ N) :
+    let λ := highBandEtaSpectralLogBits N
+    let s := highBandEtaSpectralFrequencyBits N
+    let p0 := highBandEtaSpectralPiBits N
+    let k := highBandEtaSpectralRangeBits N
+    let Lphase := highBandEtaSpectralPhaseModeCutoff N
+    16 * (Lphase : ℝ) ≤ 2 ^ (k + 1) ∧
+    20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+      1 / (2 * 2 ^ p0) ≤ 1 ∧
+    ∀ X : ℤ,
+      |(X : ℝ) / 2 ^ s| ≤ highBandEtaSpectralFrequencyEnvelope N →
+      2 * |(X : ℝ)| ≤ Lphase := by
+  dsimp only [highBandEtaSpectralLogBits,
+    highBandEtaSpectralFrequencyBits,
+    highBandEtaSpectralPiBits,
+    highBandEtaSpectralRangeBits,
+    highBandEtaSpectralPhaseModeCutoff,
+    highBandEtaSpectralFrequencyEnvelope]
+  let λ : ℕ := Nat.clog 2 N
+  let s : ℕ := 4 * λ
+  let p0 : ℕ := 30 * λ
+  let k : ℕ := 8 * λ + 12
+  let Lphase : ℕ :=
+    2 * (Nat.ceil (9 * (Real.log (N : ℝ)) ^ 2 *
+      (2 : ℝ) ^ s) + 1)
+  have hλ : 1 ≤ λ := by
+    dsimp [λ]
+    exact Nat.clog_pos Nat.one_lt_two (by omega)
+  have hNpow : (N : ℝ) ≤ (2 : ℝ) ^ λ := by
+    have hNat : N ≤ 2 ^ λ := by
+      dsimp [λ]
+      exact Nat.le_pow_clog Nat.one_lt_two N
+    exact_mod_cast hNat
+  have hNpos : 0 < (N : ℝ) := by positivity
+  have hNge1 : 1 ≤ (N : ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+  have hlogNonneg : 0 ≤ Real.log (N : ℝ) :=
+    Real.log_nonneg hNge1
+  have hlogLe : Real.log (N : ℝ) ≤ (N : ℝ) := by
+    calc
+      Real.log (N : ℝ) ≤ (N : ℝ) - 1 :=
+        Real.log_le_sub_one_of_pos hNpos
+      _ ≤ (N : ℝ) := by linarith
+  have hlogPow :
+      9 * (Real.log (N : ℝ)) ^ 2 ≤
+        9 * (2 : ℝ) ^ (2 * λ) := by
+    calc
+      9 * (Real.log (N : ℝ)) ^ 2 ≤ 9 * (N : ℝ) ^ 2 :=
+        mul_le_mul_of_nonneg_left
+          (sq_le_sq₀ (by linarith) (by linarith) |>.mpr hlogLe)
+          (by norm_num)
+      _ ≤ 9 * ((2 : ℝ) ^ λ) ^ 2 :=
+        mul_le_mul_of_nonneg_left
+          (sq_le_sq₀ (by positivity) (by positivity) hNpow)
+          (by norm_num)
+      _ = 9 * (2 : ℝ) ^ (2 * λ) := by
+        rw [← pow_mul]
+        norm_num
+  have hprod :
+      9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s ≤
+        9 * (2 : ℝ) ^ (6 * λ) := by
+    calc
+      9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s
+          ≤ 9 * (2 : ℝ) ^ (2 * λ) * (2 : ℝ) ^ (4 * λ) :=
+            mul_le_mul_of_nonneg_right hlogPow (by positivity)
+      _ = 9 * (2 : ℝ) ^ (6 * λ) := by
+        rw [← pow_add]
+        congr 1
+        dsimp [s]
+        omega
+  have hceil :
+      (Nat.ceil
+          (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) : ℝ) ≤
+        9 * (2 : ℝ) ^ (6 * λ) + 1 := by
+    have hceil' := Nat.ceil_lt_add_one
+      (show 0 ≤ 9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s by positivity)
+    linarith
+  have hpow1 : (1 : ℝ) ≤ (2 : ℝ) ^ (6 * λ) :=
+    one_le_pow₀ (by norm_num)
+  have hLphase :
+      (Lphase : ℝ) ≤ (2 : ℝ) ^ (6 * λ + 5) := by
+    dsimp [Lphase]
+    have hceilNat :
+        (Nat.ceil
+          (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) : ℝ) ≤
+          9 * (2 : ℝ) ^ (6 * λ) + 1 := hceil
+    calc
+      2 * ((Nat.ceil
+          (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) : ℝ) + 1)
+          ≤ 2 * (9 * (2 : ℝ) ^ (6 * λ) + 2) :=
+            mul_le_mul_of_nonneg_left (by linarith) (by norm_num)
+      _ ≤ 22 * (2 : ℝ) ^ (6 * λ) :=
+        by nlinarith [hpow1]
+      _ ≤ 32 * (2 : ℝ) ^ (6 * λ) := by gcongr
+      _ = (2 : ℝ) ^ (6 * λ + 5) := by
+        rw [show (32 : ℝ) = (2 : ℝ) ^ 5 by norm_num,
+          ← pow_add]
+  have hRange :
+      16 * (Lphase : ℝ) ≤ (2 : ℝ) ^ (k + 1) := by
+    have hpow :
+        (2 : ℝ) ^ (6 * λ + 9) ≤ (2 : ℝ) ^ (k + 1) := by
+      apply Real.rpow_le_rpow_of_exponent_le
+      · norm_num
+      · dsimp [k]
+        omega
+    calc
+      16 * (Lphase : ℝ)
+          ≤ 16 * (2 : ℝ) ^ (6 * λ + 5) :=
+        mul_le_mul_of_nonneg_left hLphase (by norm_num)
+      _ = (2 : ℝ) ^ (6 * λ + 9) := by
+        rw [show (16 : ℝ) = (2 : ℝ) ^ 4 by norm_num,
+          ← pow_add]
+      _ ≤ (2 : ℝ) ^ (k + 1) := hpow
+  have hlinearNat :
+      1280 * (30 * λ + 1) ≤ 2 ^ (24 * λ) :=
+    highBandEtaSpectral_outer_roundoff_bound λ hλ
+  have hlinear :
+      1280 * (30 * (λ : ℝ) + 1) ≤ (2 : ℝ) ^ (24 * λ) := by
+    exact_mod_cast hlinearNat
+  have hAngleFirst :
+      20 * (Lphase : ℝ) * (30 * (λ : ℝ) + 1) /
+          (2 : ℝ) ^ (30 * λ) ≤ 1 / 2 := by
+    have hmul :
+        20 * (Lphase : ℝ) * (30 * (λ : ℝ) + 1) ≤
+          20 * (2 : ℝ) ^ (6 * λ + 5) * (30 * (λ : ℝ) + 1) :=
+      mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hLphase (by norm_num))
+        (by positivity)
+    have hexp :
+        (2 : ℝ) ^ (30 * λ) =
+          (2 : ℝ) ^ (6 * λ + 5) * (2 : ℝ) ^ (24 * λ - 5) := by
+      have hsub : 6 * λ + 5 + (24 * λ - 5) = 30 * λ := by omega
+      rw [← hsub, pow_add]
+    have hsmall :
+        20 * (2 : ℝ) ^ (6 * λ + 5) *
+            (30 * (λ : ℝ) + 1) /
+          (2 : ℝ) ^ (30 * λ) ≤ 1 / 2 := by
+      rw [hexp]
+      apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+        (2 : ℝ) ^ (6 * λ + 5) * (2 : ℝ) ^ (24 * λ - 5))).2
+      have hmargin :
+          40 * (30 * (λ : ℝ) + 1) ≤
+            (2 : ℝ) ^ (24 * λ - 5) := by
+        have hpowdiv :
+            (2 : ℝ) ^ (24 * λ) =
+              32 * (2 : ℝ) ^ (24 * λ - 5) := by
+          have heq : 24 * λ = (24 * λ - 5) + 5 := by omega
+          rw [heq, pow_add]
+          norm_num
+        rw [hpowdiv] at hlinear
+        nlinarith
+      nlinarith [hmargin]
+    exact (div_le_div_of_nonneg_right hmul (by positivity)).trans hsmall
+  have hAngleSecond :
+      1 / (2 * (2 : ℝ) ^ (30 * λ)) ≤ 1 / 2 := by
+    have hpow : 1 ≤ (2 : ℝ) ^ (30 * λ) :=
+      one_le_pow₀ (by norm_num)
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) <
+      2 * (2 : ℝ) ^ (30 * λ))).2
+    nlinarith
+  have hAngle :
+      20 * (Lphase : ℝ) * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1 := by
+    simpa [p0] using add_le_add hAngleFirst hAngleSecond
+  have hMode :
+      ∀ X : ℤ,
+        |(X : ℝ) / 2 ^ s| ≤ 9 * (Real.log (N : ℝ)) ^ 2 →
+        2 * |(X : ℝ)| ≤ Lphase := by
+    intro X hX
+    have hscaled :
+        |(X : ℝ)| ≤
+          9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s := by
+      have hdiv :
+          |(X : ℝ)| / (2 : ℝ) ^ s ≤
+            9 * (Real.log (N : ℝ)) ^ 2 := by
+        simpa [abs_div, abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)] using hX
+      exact (div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ s)).mp hdiv
+    have hceilNat :
+        (Nat.ceil
+          (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) : ℝ) ≤
+          (Lphase : ℝ) / 2 := by
+      simp only [Lphase]
+      have hceilLower := Nat.le_ceil
+        (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s)
+      exact_mod_cast (show
+        Nat.ceil (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) ≤
+          Nat.ceil (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) + 1 by omega)
+    have hXle :
+        |(X : ℝ)| ≤ (Lphase : ℝ) / 2 := by
+      have hceilReal :
+          9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s ≤
+            (Nat.ceil
+              (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) : ℝ) :=
+        Nat.le_ceil _
+      exact hscaled.trans (le_trans hceilReal (by
+        have : (Nat.ceil
+            (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) : ℝ) ≤
+            (Lphase : ℝ) / 2 := by
+              exact_mod_cast (show
+                Nat.ceil (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) ≤
+                  Nat.ceil (9 * (Real.log (N : ℝ)) ^ 2 * (2 : ℝ) ^ s) + 1 by omega)
+        exact this))
+    linarith
+  exact ⟨by simpa [Lphase, k, λ] using hRange,
+    by simpa [Lphase, p0, λ] using hAngle,
+    by
+      intro X hX
+      simpa [s, Lphase, λ] using hMode X hX⟩
+
 end ThreeTen
 end DirichletDivisor
