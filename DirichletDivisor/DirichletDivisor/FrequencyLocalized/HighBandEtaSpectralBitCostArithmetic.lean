@@ -993,7 +993,8 @@ theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
       |((GFx.rdiv x p : ℤ) : ℝ)|
           = |(((GFx.rdiv x p : ℤ) : ℝ) - (x : ℝ) / (2 : ℝ) ^ p) +
               (x : ℝ) / (2 : ℝ) ^ p| := by congr 1 <;> ring
-      _ ≤ _ := abs_add_le _ _
+      _ ≤ _ :=
+        highBandEtaSpectralRealAbsAdd_le _ _
   have hdiv :
       |(x : ℝ) / (2 : ℝ) ^ p| =
         |(x : ℝ)| / (2 : ℝ) ^ p := by
@@ -1002,10 +1003,10 @@ theorem highBandEtaSpectralRdivAbs_le (x : ℤ) (p : ℕ) :
     |((GFx.rdiv x p : ℤ) : ℝ)|
         ≤ |((GFx.rdiv x p : ℤ) : ℝ) - (x : ℝ) / (2 : ℝ) ^ p| +
             |(x : ℝ) / (2 : ℝ) ^ p| := htriangle
-    _ ≤ (1 / 2 : ℝ) + |(x : ℝ)| / (2 : ℝ) ^ p := by
-      rw [hdiv]
-      exact add_le_add hround le_rfl
-    _ ≤ |(x : ℝ)| / (2 : ℝ) ^ p + 1 := by linarith
+    _ ≤ (1 / 2 : ℝ) + |(x : ℝ) / (2 : ℝ) ^ p :=
+      add_le_add hround le_rfl
+    _ = |(x : ℝ)| / (2 : ℝ) ^ p + 1 / 2 := by rw [hdiv]
+    _ ≤ |(x : ℝ)| / (2 : ℝ) ^ p + 1 := by nlinarith
 
 /-- The companion rounded rational division has the same magnitude
 estimate, with its positive integer denominator left explicit. -/
@@ -1017,13 +1018,14 @@ theorem highBandEtaSpectralRdivGAbs_le
   have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
   have htriangle :
       |((GFx.rdivG x d : ℤ) : ℝ)| ≤
-        |((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)| +
+        |((GFx.rdivG x d : ℝ) - (x : ℝ) / (d : ℝ)| +
           |(x : ℝ) / (d : ℝ)| := by
     calc
       |((GFx.rdivG x d : ℤ) : ℝ)|
           = |(((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)) +
               (x : ℝ) / (d : ℝ)| := by congr 1 <;> ring
-      _ ≤ _ := abs_add_le _ _
+      _ ≤ _ :=
+        highBandEtaSpectralRealAbsAdd_le _ _
   have hdiv :
       |(x : ℝ) / (d : ℝ)| = |(x : ℝ)| / (d : ℝ) := by
     rw [abs_div, abs_of_pos hdR]
@@ -1031,10 +1033,10 @@ theorem highBandEtaSpectralRdivGAbs_le
     |((GFx.rdivG x d : ℤ) : ℝ)|
         ≤ |((GFx.rdivG x d : ℤ) : ℝ) - (x : ℝ) / (d : ℝ)| +
             |(x : ℝ) / (d : ℝ)| := htriangle
-    _ ≤ (1 / 2 : ℝ) + |(x : ℝ)| / (d : ℝ) := by
-      rw [hdiv]
-      exact add_le_add hround le_rfl
-    _ ≤ |(x : ℝ)| / (d : ℝ) + 1 := by linarith
+    _ ≤ (1 / 2 : ℝ) + |(x : ℝ) / (d : ℝ)| :=
+      add_le_add hround le_rfl
+    _ = (1 / 2 : ℝ) + |(x : ℝ)| / (d : ℝ) := by rw [hdiv]
+    _ ≤ |(x : ℝ)| / (d : ℝ) + 1 := by nlinarith
 
 /-- One rounded complex multiplication preserves a linear fixed-point
 coordinate bound. If both inputs have O(2^p)-sized coordinates, then the
@@ -2182,11 +2184,16 @@ theorem highBandEtaSpectralBumpMassInvFixed_coordinateMagnitude_le
   have hmassPos : 0 < bumpMass := bumpMass_pos
   have hmassLower : 1 / 4 ≤ bumpMass := bumpMass_ge
   have htargetNorm : ‖(bumpMass⁻¹ : ℂ)‖ ≤ 4 := by
-    rw [norm_inv, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos hmassPos]
-    rw [← one_div]
-    apply (div_le_iff₀ hmassPos).2
-    nlinarith [hmassLower]
+    have hinvPos : 0 < bumpMass⁻¹ := inv_pos.mpr hmassPos
+    have hrealBound : |bumpMass⁻¹| ≤ 4 := by
+      rw [abs_of_pos hinvPos]
+      change 1 / bumpMass ≤ 4
+      apply (div_le_iff₀ hmassPos).2
+      nlinarith [hmassLower]
+    calc
+      ‖(bumpMass⁻¹ : ℂ)‖ = |bumpMass⁻¹| := by
+        simpa using (Complex.norm_real bumpMass⁻¹)
+      _ ≤ 4 := hrealBound
   have hpow : 1 ≤ (2 : ℝ) ^ q :=
     one_le_pow₀ (by norm_num)
   have hround :
