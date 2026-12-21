@@ -3045,6 +3045,352 @@ theorem highBandKernelFixedPointTrapezoid_total_error_of_fourier_weights
 
 
 
+/-! ## Rational-frequency phase table with repeated fixed-point squaring -/
+
+/-- Integer numerator for the phase angle
+`2*pi*(X/2^s)*(nodeNumerator/nodeDenominator)`, scaled by
+`2^p0` and rounded to nearest. -/
+def highBandKernelGridPhaseNumerator
+    (p0 s M j : ℕ) (X : ℤ) : ℤ :=
+  rdivG
+    (2 * piFx p0 * X *
+      (highBandKernelGridNodeNumerator M j : ℤ))
+    ((2 : ℤ) ^ s *
+      (highBandKernelGridNodeDenominator M : ℤ))
+
+/-- A long-angle fixed-point phase. The initial exponential is evaluated
+after k dyadic range-reduction bits; k rounded squarings recover the target
+angle while preserving the output precision. -/
+def highBandKernelFixedPointPhaseFromDyadicFrequency
+    (p0 k s M j : ℕ) (X : ℤ) : GFx :=
+  squareN (p0 + k + 2) k
+    (expIwide (p0 + k)
+      (highBandKernelGridPhaseNumerator p0 s M j X))
+
+/-- The unit-circle exponential is Lipschitz in its real angle, with the
+coarse constant two. The small-angle hypothesis is exactly what the
+fixed-point exponential remainder theorem requires. -/
+theorem complexExp_I_angle_sub_le
+    (a b : ℝ) (hab : |a - b| ≤ 1) :
+    ‖Complex.exp (Complex.I * (a : ℂ)) -
+      Complex.exp (Complex.I * (b : ℂ))‖ ≤
+      2 * |a - b| := by
+  have hfactor :
+      Complex.exp (Complex.I * (a : ℂ)) -
+          Complex.exp (Complex.I * (b : ℂ)) =
+        Complex.exp (Complex.I * (b : ℂ)) *
+          (Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1) := by
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  have hnorm :
+      ‖Complex.I * ((a - b : ℝ) : ℂ)‖ ≤ 1 := by
+    rw [norm_mul, norm_I, Complex.norm_real, Real.norm_eq_abs]
+    exact hab
+  calc
+    ‖Complex.exp (Complex.I * (a : ℂ)) -
+        Complex.exp (Complex.I * (b : ℂ))‖
+      = ‖Complex.exp (Complex.I * (b : ℂ)) *
+          (Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1)‖ := by
+            rw [hfactor]
+    _ = ‖Complex.exp (Complex.I * (b : ℂ))‖ *
+          ‖Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1‖ := norm_mul _ _
+    _ = ‖Complex.exp (Complex.I * ((a - b : ℝ) : ℂ)) - 1‖ := by
+          rw [norm_exp_I_mul, one_mul]
+    _ ≤ 2 * ‖Complex.I * ((a - b : ℝ) : ℂ)‖ :=
+      Complex.norm_exp_sub_one_le hnorm
+    _ = 2 * |a - b| := by
+          rw [norm_mul, norm_I, Complex.norm_real, Real.norm_eq_abs]
+          ring
+
+/-- The rational phase numerator approximates the exact high-band phase
+angle. The error is a dyadic pi-series term plus one rounded-division ulp. -/
+theorem highBandKernelGridPhaseNumerator_angle_error
+    (p0 s M j : ℕ) (X : ℤ) (ξ U : ℝ)
+    (hM : 0 < M) (hj : j < M)
+    (hXi : ξ = (X : ℝ) / 2 ^ s)
+    (hU : 0 ≤ U) (hXiBound : |ξ| ≤ U) :
+    |((highBandKernelGridPhaseNumerator p0 s M j X : ℤ) : ℝ) /
+          2 ^ p0 -
+        2 * Real.pi * ξ * highBandKernelGridNodeCoordinate M j| ≤
+      80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) := by
+  let A : ℝ := highBandKernelGridNodeNumerator M j
+  let D : ℝ := highBandKernelGridNodeDenominator M
+  let T : ℝ := highBandKernelGridPhaseNumerator p0 s M j X
+  have hApos : 0 < A := by
+    dsimp [A]
+    exact_mod_cast highBandKernelGridNodeNumerator_pos M j hM hj
+  have hDpos : 0 < D := by
+    dsimp [D]
+    exact_mod_cast highBandKernelGridNodeDenominator_pos M hM
+  have hcoord :=
+    highBandKernelGridNodeCoordinate_eq_rational M j hM hj
+  have hTden :
+      0 < ((2 : ℤ) ^ s *
+        (highBandKernelGridNodeDenominator M : ℤ)) := by
+    positivity
+  have hround :=
+    rdivG_error
+      (2 * piFx p0 * X *
+        (highBandKernelGridNodeNumerator M j : ℤ))
+      ((2 : ℤ) ^ s *
+        (highBandKernelGridNodeDenominator M : ℤ))
+      hTden
+  have hroundCast :
+      |T -
+        (2 * (piFx p0 : ℝ) * (X : ℝ) * A /
+          ((2 : ℝ) ^ s * D))| ≤ 1 / 2 := by
+    simpa [T, highBandKernelGridPhaseNumerator, A, D,
+      div_eq_mul_inv, mul_assoc] using hround
+  have hscale :
+      ((2 * (piFx p0 : ℝ) * (X : ℝ) * A /
+          ((2 : ℝ) ^ s * D)) / 2 ^ p0) =
+        2 * ((piFx p0 : ℝ) / 2 ^ p0) *
+          ((X : ℝ) / 2 ^ s) * (A / D) := by
+    field_simp
+    ring
+  have hroundScaled :
+      |T / 2 ^ p0 -
+        2 * ((piFx p0 : ℝ) / 2 ^ p0) *
+          ((X : ℝ) / 2 ^ s) * (A / D)| ≤
+        1 / (2 * 2 ^ p0) := by
+    rw [← hscale]
+    rw [← sub_div, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ p0)]
+    calc
+      |T - (2 * (piFx p0 : ℝ) * (X : ℝ) * A /
+          ((2 : ℝ) ^ s * D))| / 2 ^ p0
+        ≤ (1 / 2) / 2 ^ p0 :=
+          div_le_div_of_nonneg_right hroundCast (by positivity)
+      _ = 1 / (2 * 2 ^ p0) := by ring
+  have hpi := piFx_error p0
+  have hvMem := highBandKernelGridNodeCoordinate_mem M j
+  have hvpos : 0 < highBandKernelGridNodeCoordinate M j := by
+    linarith [hvMem.1]
+  have hvabs :
+      |highBandKernelGridNodeCoordinate M j| ≤ 2 := by
+    rw [abs_of_nonneg hvpos.le]
+    exact hvMem.2
+  have hXi' : ξ = (X : ℝ) / 2 ^ s := hXi
+  have hpiScaled :
+      |2 * ((piFx p0 : ℝ) / 2 ^ p0) * ξ *
+          highBandKernelGridNodeCoordinate M j -
+        2 * Real.pi * ξ *
+          highBandKernelGridNodeCoordinate M j| ≤
+        80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 := by
+    rw [← hcoord, ← hXi']
+    have hmul :=
+      mul_le_mul_of_nonneg_left hpi
+        (by positivity : 0 ≤ 2 * |((X : ℝ) / 2 ^ s)| * |A / D|)
+    have hfactor :
+        |2 * ((piFx p0 : ℝ) / 2 ^ p0) * ((X : ℝ) / 2 ^ s) *
+            (A / D) -
+          2 * Real.pi * ((X : ℝ) / 2 ^ s) * (A / D)| =
+          (2 * |(X : ℝ) / 2 ^ s| * |A / D|) *
+            |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi| := by
+      rw [show
+        2 * ((piFx p0 : ℝ) / 2 ^ p0) * ((X : ℝ) / 2 ^ s) *
+              (A / D) -
+            2 * Real.pi * ((X : ℝ) / 2 ^ s) * (A / D) =
+          (2 * ((X : ℝ) / 2 ^ s) * (A / D)) *
+            ((piFx p0 : ℝ) / 2 ^ p0 - Real.pi) by ring]
+      rw [abs_mul, abs_mul]
+      ring
+    have hXiAbs : |(X : ℝ) / 2 ^ s| ≤ U := by
+      simpa [hXi] using hXiBound
+    have hAoverD : |A / D| ≤ 2 := by
+      rw [abs_div, abs_of_pos hDpos]
+      have hAupper :
+          A / D ≤ 2 := by
+        rw [← hcoord]
+        exact hvMem.2
+      have hApositive : 0 ≤ A / D := div_nonneg hApos.le hDpos.le
+      rw [abs_of_nonneg hApositive]
+      exact hAupper
+    rw [hfactor]
+    calc
+      (2 * |(X : ℝ) / 2 ^ s| * |A / D|) *
+          |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi|
+        ≤ (2 * U * 2) *
+            |(piFx p0 : ℝ) / 2 ^ p0 - Real.pi| :=
+          mul_le_mul_of_nonneg_right
+            (by nlinarith [hXiAbs, hAoverD]) (abs_nonneg _)
+      _ ≤ (2 * U * 2) *
+            (20 * ((p0 : ℝ) + 1) / 2 ^ p0) :=
+          mul_le_mul_of_nonneg_left hpi
+            (by positivity)
+      _ = 80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 := by ring
+  have hroundFinal :
+      |T / 2 ^ p0 -
+        2 * Real.pi * ξ *
+          highBandKernelGridNodeCoordinate M j| ≤
+        |T / 2 ^ p0 -
+          2 * ((piFx p0 : ℝ) / 2 ^ p0) * ξ *
+            highBandKernelGridNodeCoordinate M j| +
+        |2 * ((piFx p0 : ℝ) / 2 ^ p0) * ξ *
+            highBandKernelGridNodeCoordinate M j -
+          2 * Real.pi * ξ *
+            highBandKernelGridNodeCoordinate M j| :=
+    abs_sub_le _ _ _
+  calc
+    |T / 2 ^ p0 -
+        2 * Real.pi * ξ *
+          highBandKernelGridNodeCoordinate M j|
+      ≤ 1 / (2 * 2 ^ p0) +
+          80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 := by
+            exact le_trans hroundFinal
+              (add_le_add hroundScaled hpiScaled)
+    _ = 80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) := by ring
+
+/-- Long-angle fixed-point phase error from the rational node table. -/
+theorem highBandKernelFixedPointPhaseFromDyadicFrequency_error
+    (p0 k s M j : ℕ) (X : ℤ) (ξ U : ℝ)
+    (hM : 0 < M) (hj : j < M)
+    (hXi : ξ = (X : ℝ) / 2 ^ s)
+    (hU : 0 ≤ U) (hXiBound : |ξ| ≤ U)
+    (hRange : 16 * U ≤ 2 ^ (k + 1))
+    (hAngleSmall :
+      80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+        1 / (2 * 2 ^ p0) ≤ 1)
+    (hp0 : 5 ≤ p0 + k) :
+    ‖val (p0 + k + 2)
+        (highBandKernelFixedPointPhaseFromDyadicFrequency
+          p0 k s M j X) -
+      Complex.exp
+        (Complex.I *
+          ((2 * Real.pi * ξ *
+            highBandKernelGridNodeCoordinate M j : ℝ) : ℂ))‖ ≤
+      realExpSquareError (p0 + k + 2)
+        ((18 * (((p0 + k + 2 : ℕ) : ℝ) + 4) + 4) /
+          2 ^ (p0 + k + 2)) k +
+        2 * (80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) := by
+  let q : ℕ := p0 + k + 2
+  let T : ℤ := highBandKernelGridPhaseNumerator p0 s M j X
+  let e0 : ℝ :=
+    (18 * ((q : ℝ) + 4) + 4) / 2 ^ q
+  let θ : ℝ :=
+    2 * Real.pi * ξ * highBandKernelGridNodeCoordinate M j
+  have hAngle :=
+    highBandKernelGridPhaseNumerator_angle_error
+      p0 s M j X ξ U hM hj hXi hU hXiBound
+  have hTbound : |(T : ℝ)| ≤ 4 * 2 ^ (p0 + k) := by
+    have htheta : |θ| ≤ 2 ^ (k + 1) := by
+      dsimp [θ]
+      rw [abs_mul, abs_mul, abs_mul,
+        abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
+        abs_of_pos Real.pi_pos]
+      have hv := highBandKernelGridNodeCoordinate_mem M j
+      have hvpos : 0 < highBandKernelGridNodeCoordinate M j := by
+        linarith [hv.1]
+      have hvabs : |highBandKernelGridNodeCoordinate M j| ≤ 2 := by
+        rw [abs_of_nonneg hvpos.le]
+        exact hv.2
+      calc
+        2 * Real.pi * |ξ| *
+            |highBandKernelGridNodeCoordinate M j|
+          ≤ 2 * 4 * U * 2 := by
+              nlinarith [Real.pi_lt_four, hXiBound, hU]
+        _ ≤ (2 : ℝ) ^ (k + 1) := by
+              exact le_trans (by nlinarith) hRange
+    have hsmall : 80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0) ≤ 1 := hAngleSmall
+    have hTscaled :
+        |(T : ℝ) / 2 ^ p0| ≤
+          (2 : ℝ) ^ (k + 1) + 1 := by
+      have := hAngle
+      have h := abs_add
+        ((T : ℝ) / 2 ^ p0 - θ) θ
+      calc
+        |(T : ℝ) / 2 ^ p0|
+          ≤ |(T : ℝ) / 2 ^ p0 - θ| + |θ| :=
+            by simpa [sub_add_cancel] using h
+        _ ≤ (80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+              1 / (2 * 2 ^ p0)) + (2 : ℝ) ^ (k + 1) :=
+            add_le_add hAngle htheta
+        _ ≤ 1 + (2 : ℝ) ^ (k + 1) := add_le_add_right hsmall _
+    have hpow : (2 : ℝ) ^ (k + 1) + 1 ≤ 4 * (2 : ℝ) ^ k := by
+      have hk : 1 ≤ (2 : ℝ) ^ (k + 1) := by positivity
+      rw [pow_succ]
+      nlinarith
+    have hfinal :
+        |(T : ℝ) / 2 ^ p0| ≤ 4 * (2 : ℝ) ^ k :=
+      le_trans hTscaled (by linarith)
+    have hscalePos : 0 < (2 : ℝ) ^ p0 := by positivity
+    have hfinal' :
+        |(T : ℝ)| ≤ (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := by
+      have := hfinal
+      rw [abs_div, abs_of_pos hscalePos] at this
+      exact (div_le_iff₀ hscalePos).mp this
+    calc
+      |(T : ℝ)| ≤ (4 * (2 : ℝ) ^ k) * (2 : ℝ) ^ p0 := hfinal'
+      _ = 4 * 2 ^ (p0 + k) := by
+        rw [← pow_add]
+        ring
+  have hbase :=
+    expIwide_error (p0 + k) hp0 T hTbound
+  have hbase' :
+      ‖val q (expIwide (p0 + k) T) -
+        Complex.exp
+          (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ))‖ ≤ e0 := by
+    simpa [q, e0] using hbase
+  have he0 : 0 ≤ e0 := by
+    dsimp [e0]
+    positivity
+  have htargetNorm :
+      ‖Complex.exp
+        (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ))‖ = 1 :=
+    norm_exp_I_mul _
+  have hsquare :=
+    squareN_error q k (expIwide (p0 + k) T)
+      (Complex.exp
+        (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ)))
+      e0 (by rw [htargetNorm]; norm_num) he0 hbase'
+  have htarget :
+      Complex.exp
+          (Complex.I * (((T : ℝ) / 2 ^ (p0 + k) : ℝ) : ℂ)) ^
+          (2 ^ k) =
+        Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ)) := by
+    rw [← Complex.exp_nat_mul]
+    congr 1
+    push_cast
+    field_simp [pow_add]
+    ring
+  have hangleSmall' :
+      |(T : ℝ) / 2 ^ p0 - θ| ≤ 1 := by
+    exact hAngle.trans hAngleSmall
+  have hexpAngle := complexExp_I_angle_sub_le
+    ((T : ℝ) / 2 ^ p0) θ hangleSmall'
+  have hsquare' :
+      ‖val q (squareN q k (expIwide (p0 + k) T)) -
+        Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ))‖ ≤
+        realExpSquareError q e0 k := by
+    rw [htarget] at hsquare
+    exact hsquare
+  have hqdef : q = p0 + k + 2 := by rfl
+  have hdef : highBandKernelFixedPointPhaseFromDyadicFrequency
+      p0 k s M j X =
+        squareN q k (expIwide (p0 + k) T) := by
+    simp [highBandKernelFixedPointPhaseFromDyadicFrequency, q, T]
+  rw [hdef]
+  calc
+    ‖val q (squareN q k (expIwide (p0 + k) T)) -
+        Complex.exp (Complex.I * (θ : ℂ))‖
+      ≤ ‖val q (squareN q k (expIwide (p0 + k) T)) -
+            Complex.exp (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ))‖ +
+          ‖Complex.exp
+            (Complex.I * (((T : ℝ) / 2 ^ p0 : ℝ) : ℂ)) -
+              Complex.exp (Complex.I * (θ : ℂ))‖ :=
+        norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ realExpSquareError q e0 k +
+        2 * (80 * U * ((p0 : ℝ) + 1) / 2 ^ p0 +
+          1 / (2 * 2 ^ p0)) := by
+          apply add_le_add hsquare'
+          simpa [θ] using hexpAngle
+
+
 end GFx
 end ThreeTen
 end DirichletDivisor
